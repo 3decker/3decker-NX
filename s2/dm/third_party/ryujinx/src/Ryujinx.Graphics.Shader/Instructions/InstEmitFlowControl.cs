@@ -1,6 +1,7 @@
 using Ryujinx.Graphics.Shader.Decoders;
 using Ryujinx.Graphics.Shader.IntermediateRepresentation;
 using Ryujinx.Graphics.Shader.Translation;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using static Ryujinx.Graphics.Shader.IntermediateRepresentation.OperandHelper;
@@ -154,44 +155,52 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             InstExit op = context.GetOp<InstExit>();
 
+            // ponytail: an EXIT reached both with and without a PEXIT always takes the pushed address, as RET does with PRET
+            if (context.CurrBlock.SyncTargets.Count != 0)
+            {
+                EmitBrkContSync(context);
+                return;
+            }
+
             if (context.IsNonMain)
             {
                 context.TranslatorContext.GpuAccessor.Log("Invalid exit on non-main function.");
                 return;
             }
 
-            if (op.Ccc == Ccc.T)
+            EmitIfCondition(context, op.Ccc, () =>
             {
                 if (context.PrepareForReturn())
                 {
                     context.Return();
                 }
-            }
-            else
+            });
+        }
+
+        // EXIT, KIL, RET and the instructions that take an address off the stack also have a condition code, true in ordinary code.
+        private static void EmitIfCondition(EmitterContext context, Ccc ccc, Action emit)
+        {
+            Operand cond = GetCondition(context, ccc, IrConsts.False);
+
+            if (cond.Type == OperandType.Constant)
             {
-                Operand cond = GetCondition(context, op.Ccc, IrConsts.False);
-
-                // If the condition is always false, we don't need to do anything.
-                if (cond.Type != OperandType.Constant || cond.Value != IrConsts.False)
+                if (cond.Value != IrConsts.False)
                 {
-                    Operand lblSkip = Label();
-                    context.BranchIfFalse(lblSkip, cond);
-
-                    if (context.PrepareForReturn())
-                    {
-                        context.Return();
-                    }
-
-                    context.MarkLabel(lblSkip);
+                    emit();
                 }
+
+                return;
             }
+
+            Operand lblSkip = Label();
+            context.BranchIfFalse(lblSkip, cond);
+            emit();
+            context.MarkLabel(lblSkip);
         }
 
         public static void Kil(EmitterContext context)
         {
-            context.GetOp<InstKil>();
-
-            context.Discard();
+            EmitIfCondition(context, context.GetOp<InstKil>().Ccc, () => context.Discard());
         }
 
         public static void Pbk(EmitterContext context)
@@ -208,13 +217,51 @@ namespace Ryujinx.Graphics.Shader.Instructions
             EmitPbkPcntSsy(context);
         }
 
+        public static void Longjmp(EmitterContext context)
+        {
+            context.GetOp<InstLongjmp>();
+
+            EmitBrkContSync(context);
+        }
+
+        // PEXIT pushes the address the next EXIT goes to instead of ending the program
+        public static void Pexit(EmitterContext context)
+        {
+            context.GetOp<InstPexit>();
+
+            EmitPbkPcntSsy(context);
+        }
+
+        public static void Plongjmp(EmitterContext context)
+        {
+            context.GetOp<InstPlongjmp>();
+
+            EmitPbkPcntSsy(context);
+        }
+
+        // PRET pushes the address the next RET goes to, as SSY's for SYNC
+        public static void Pret(EmitterContext context)
+        {
+            if (context.GetOp<InstPret>().Ca)
+            {
+                throw new NotSupportedException("Maxwell PRET of an address in a constant buffer.");
+            }
+
+            EmitPbkPcntSsy(context);
+        }
+
         public static void Ret(EmitterContext context)
         {
-            context.GetOp<InstRet>();
+            InstRet op = context.GetOp<InstRet>();
 
-            if (context.IsNonMain)
+            // ponytail: a RET reached both with and without a PRET always takes the pushed address; a selector for the caller's, if a shader ever does so
+            if (context.CurrBlock.SyncTargets.Count != 0)
             {
-                context.Return();
+                EmitBrkContSync(context);
+            }
+            else if (context.IsNonMain)
+            {
+                EmitIfCondition(context, op.Ccc, () => context.Return());
             }
             else
             {
@@ -238,16 +285,11 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
         private static void EmitPbkPcntSsy(EmitterContext context)
         {
-            Dictionary<Block, Operand> consumers = context.CurrBlock.PushOpCodes.First(x => x.Op.Address == context.CurrOp.Address).Consumers;
+            HashSet<Block> consumers = context.CurrBlock.PushOpCodes.First(x => x.Op.Address == context.CurrOp.Address).Consumers;
 
-            foreach (KeyValuePair<Block, Operand> kv in consumers)
+            foreach (Block consumerBlock in consumers.Where(x => x.SyncSelector != null))
             {
-                Block consumerBlock = kv.Key;
-                Operand local = kv.Value;
-
-                int id = consumerBlock.SyncTargets[context.CurrOp.Address].PushOpId;
-
-                context.Copy(local, Const(id));
+                context.Copy(consumerBlock.SyncSelector, Const(consumerBlock.SyncTargets[context.CurrOp.Address].PushOpId));
             }
         }
 
@@ -263,16 +305,15 @@ namespace Ryujinx.Graphics.Shader.Instructions
             }
             else
             {
-                // TODO: Support CC here as well (condition).
-                foreach (SyncTarget target in targets.Values)
+                EmitIfCondition(context, new InstConditional(context.CurrOp.RawOpCode).Ccc, () =>
                 {
-                    PushOpInfo pushOpInfo = target.PushOpInfo;
+                    foreach (SyncTarget target in targets.Values)
+                    {
+                        Operand label = context.GetLabel(target.PushOpInfo.Op.GetAbsoluteAddress());
 
-                    Operand label = context.GetLabel(pushOpInfo.Op.GetAbsoluteAddress());
-                    Operand local = pushOpInfo.Consumers[context.CurrBlock];
-
-                    context.BranchIfTrue(label, context.ICompareEqual(local, Const(target.PushOpId)));
-                }
+                        context.BranchIfTrue(label, context.ICompareEqual(context.CurrBlock.SyncSelector, Const(target.PushOpId)));
+                    }
+                });
             }
         }
 

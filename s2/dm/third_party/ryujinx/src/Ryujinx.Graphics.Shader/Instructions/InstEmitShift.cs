@@ -17,7 +17,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcReg(context, op.SrcB);
             Operand srcC = GetSrcReg(context, op.SrcC);
 
-            EmitShf(context, op.MaxShift, srcA, srcB, srcC, op.Dest, op.M, left: true, op.WriteCC);
+            EmitShf(context, op.MaxShift, op.XModeShf, srcA, srcB, srcC, op.Dest, op.M, left: true, op.WriteCC);
         }
 
         public static void ShfRR(EmitterContext context)
@@ -28,7 +28,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcReg(context, op.SrcB);
             Operand srcC = GetSrcReg(context, op.SrcC);
 
-            EmitShf(context, op.MaxShift, srcA, srcB, srcC, op.Dest, op.M, left: false, op.WriteCC);
+            EmitShf(context, op.MaxShift, op.XModeShf, srcA, srcB, srcC, op.Dest, op.M, left: false, op.WriteCC);
         }
 
         public static void ShfLI(EmitterContext context)
@@ -39,7 +39,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = Const(op.Imm6);
             Operand srcC = GetSrcReg(context, op.SrcC);
 
-            EmitShf(context, op.MaxShift, srcA, srcB, srcC, op.Dest, op.M, left: true, op.WriteCC);
+            EmitShf(context, op.MaxShift, op.XModeShf, srcA, srcB, srcC, op.Dest, op.M, left: true, op.WriteCC);
         }
 
         public static void ShfRI(EmitterContext context)
@@ -50,7 +50,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = Const(op.Imm6);
             Operand srcC = GetSrcReg(context, op.SrcC);
 
-            EmitShf(context, op.MaxShift, srcA, srcB, srcC, op.Dest, op.M, left: false, op.WriteCC);
+            EmitShf(context, op.MaxShift, op.XModeShf, srcA, srcB, srcC, op.Dest, op.M, left: false, op.WriteCC);
         }
 
         public static void ShlR(EmitterContext context)
@@ -107,6 +107,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
         private static void EmitShf(
             EmitterContext context,
             MaxShift maxShift,
+            XModeShf mode,
             Operand srcA,
             Operand srcB,
             Operand srcC,
@@ -115,56 +116,69 @@ namespace Ryujinx.Graphics.Shader.Instructions
             bool left,
             bool writeCC)
         {
-            bool isLongShift = maxShift is MaxShift.U64 or MaxShift.S64;
-            bool signedShift = maxShift == MaxShift.S64;
-            int maxShiftConst = isLongShift ? 64 : 32;
-
-            if (mask)
+            if (maxShift == (MaxShift)1)
             {
-                srcB = context.BitwiseAnd(srcB, Const(maxShiftConst - 1));
+                throw new System.NotSupportedException("SHF width is reserved.");
             }
 
+            if (mode is XModeShf.X or XModeShf.Xhi)
+            {
+                throw new System.NotSupportedException("SHF extended flags are not supported.");
+            }
+
+            bool high = mode == XModeShf.Hi;
+
+            if (left && high)
+            {
+                throw new System.NotSupportedException("SHF left with an explicit high selector is reserved.");
+            }
+
+            bool wide = maxShift is MaxShift.U64 or MaxShift.S64;
+            bool signed = !left && maxShift == MaxShift.S64;
+
+            // All emitted 32-bit shifts must have counts in [0, 31], even inside a select.
+            Operand count = mask && wide ? context.BitwiseAnd(srcB, Const(63)) : srcB;
+            Operand bits = srcB.Type == OperandType.Constant
+                ? Const(srcB.Value & 31)
+                : context.BitwiseAnd(count, Const(31));
+            Operand fill = signed ? context.ShiftRightS32(srcC, Const(31)) : Const(0);
             Operand res;
 
-            if (left)
+            if (high)
             {
-                // res = (C << B) | (A >> (32 - B))
-                res = context.ShiftLeft(srcC, srcB);
-                res = context.BitwiseOr(res, context.ShiftRightU32(srcA, context.ISubtract(Const(32), srcB)));
-
-                if (isLongShift)
-                {
-                    // res = B >= 32 ? A << (B - 32) : res
-                    Operand lowerShift = context.ShiftLeft(srcA, context.ISubtract(srcB, Const(32)));
-
-                    Operand shiftGreaterThan31 = context.ICompareGreaterOrEqualUnsigned(srcB, Const(32));
-                    res = context.ConditionalSelect(shiftGreaterThan31, lowerShift, res);
-                }
+                res = signed ? context.ShiftRightS32(srcC, bits) : context.ShiftRightU32(srcC, bits);
             }
             else
             {
-                // res = (A >> B) | (C << (32 - B))
-                res = context.ShiftRightU32(srcA, srcB);
-                res = context.BitwiseOr(res, context.ShiftLeft(srcC, context.ISubtract(Const(32), srcB)));
-
-                if (isLongShift)
-                {
-                    // res = B >= 32 ? C >> (B - 32) : res
-                    Operand upperShift = signedShift
-                        ? context.ShiftRightS32(srcC, context.ISubtract(srcB, Const(32)))
-                        : context.ShiftRightU32(srcC, context.ISubtract(srcB, Const(32)));
-
-                    Operand shiftGreaterThan31 = context.ICompareGreaterOrEqualUnsigned(srcB, Const(32));
-                    res = context.ConditionalSelect(shiftGreaterThan31, upperShift, res);
-                }
+                res = EmitFunnelWord(context, srcA, bits, srcC, left);
             }
 
-            if (!mask)
+            if (wide || !mask)
             {
-                // Clamped shift value.
-                Operand isLessThanMax = context.ICompareLessUnsigned(srcB, Const(maxShiftConst));
+                Operand upper;
 
-                res = context.ConditionalSelect(isLessThanMax, res, Const(0));
+                if (high)
+                {
+                    upper = fill;
+                }
+                else if (!wide)
+                {
+                    // A clamped 32-bit shift returns the opposite word.
+                    upper = left ? srcA : srcC;
+                }
+                else
+                {
+                    upper = left
+                        ? context.ShiftLeft(srcA, bits)
+                        : signed ? context.ShiftRightS32(srcC, bits) : context.ShiftRightU32(srcC, bits);
+
+                    if (!mask)
+                    {
+                        upper = context.ConditionalSelect(context.ICompareLessUnsigned(count, Const(64)), upper, fill);
+                    }
+                }
+
+                res = context.ConditionalSelect(context.ICompareLessUnsigned(count, Const(32)), res, upper);
             }
 
             context.Copy(GetDest(rd), res);
@@ -173,18 +187,39 @@ namespace Ryujinx.Graphics.Shader.Instructions
             {
                 InstEmitAluHelper.SetZnFlags(context, res, writeCC);
             }
+        }
 
-            // TODO: X.
+        private static Operand EmitFunnelWord(EmitterContext context, Operand low, Operand bits, Operand high, bool left)
+        {
+            Operand carry = left ? low : high;
+            Operand inv;
+
+            if (bits.Type == OperandType.Constant)
+            {
+                if (bits.Value == 0)
+                {
+                    return left ? high : low;
+                }
+
+                inv = Const(32 - bits.Value);
+            }
+            else
+            {
+                // Split the complementary shift into 1 + (31 - bits). Zero bits then carry no data.
+                carry = left ? context.ShiftRightU32(carry, Const(1)) : context.ShiftLeft(carry, Const(1));
+                inv = context.ISubtract(Const(31), bits);
+            }
+
+            return left
+                ? context.BitwiseOr(context.ShiftLeft(high, bits), context.ShiftRightU32(carry, inv))
+                : context.BitwiseOr(context.ShiftRightU32(low, bits), context.ShiftLeft(carry, inv));
         }
 
         private static void EmitShl(EmitterContext context, Operand srcA, Operand srcB, int rd, bool mask)
         {
-            if (mask)
-            {
-                srcB = context.BitwiseAnd(srcB, Const(0x1f));
-            }
-
-            Operand res = context.ShiftLeft(srcA, srcB);
+            // Keep shift counts below 32 even when the clamped result selects zero.
+            Operand bits = context.BitwiseAnd(srcB, Const(31));
+            Operand res = context.ShiftLeft(srcA, bits);
 
             if (!mask)
             {
@@ -213,32 +248,19 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 srcA = context.BitfieldReverse(srcA);
             }
 
-            if (mask)
-            {
-                srcB = context.BitwiseAnd(srcB, Const(0x1f));
-            }
+            // Arithmetic shifts by 31 already replicate the sign into every bit.
+            Operand bits = isSigned && !mask
+                ? context.IMinimumU32(srcB, Const(31))
+                : context.BitwiseAnd(srcB, Const(31));
 
             Operand res = isSigned
-                ? context.ShiftRightS32(srcA, srcB)
-                : context.ShiftRightU32(srcA, srcB);
+                ? context.ShiftRightS32(srcA, bits)
+                : context.ShiftRightU32(srcA, bits);
 
-            if (!mask)
+            if (!mask && !isSigned)
             {
-                // Clamped shift value.
-                Operand resShiftBy32;
-
-                if (isSigned)
-                {
-                    resShiftBy32 = context.ShiftRightS32(srcA, Const(31));
-                }
-                else
-                {
-                    resShiftBy32 = Const(0);
-                }
-
                 Operand isLessThan32 = context.ICompareLessUnsigned(srcB, Const(32));
-
-                res = context.ConditionalSelect(isLessThan32, res, resShiftBy32);
+                res = context.ConditionalSelect(isLessThan32, res, Const(0));
             }
 
             // TODO: X, CC.

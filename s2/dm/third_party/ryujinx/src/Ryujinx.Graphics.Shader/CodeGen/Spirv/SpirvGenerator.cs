@@ -195,8 +195,90 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             return result;
         }
 
+        // Output planes are backed by shared workgroup memory. The wrapper's two barriers
+        // surround the entire body, so a lane that consumes another lane's output needs a
+        // separate barrier after the writers. Admit only a single, uniform phase boundary.
+        private static void OrderMeshPlaneReads(StructuredProgramInfo info, MeshShaderInfo mesh)
+        {
+            bool reads = false;
+            bool writes = false;
+            bool exits = false;
+
+            void Visit(IAstNode node)
+            {
+                switch (node)
+                {
+                    case AstBlock block:
+                        Visit(block.Condition);
+                        foreach (IAstNode child in block)
+                        {
+                            Visit(child);
+                        }
+                        break;
+                    case AstAssignment assignment:
+                        Visit(assignment.Source);
+                        break;
+                    case AstOperation op:
+                        Instruction inst = op.Inst & Instruction.Mask;
+                        exits |= inst is Instruction.Return or Instruction.Discard;
+                        if (op.StorageKind == StorageKind.SharedMemory && inst is Instruction.Load or Instruction.Store &&
+                            op.GetSource(0) is AstOperand { Type: OperandType.Constant } memory && memory.Value == mesh.PlaneMemoryId)
+                        {
+                            reads |= inst == Instruction.Load;
+                            writes |= inst == Instruction.Store;
+                        }
+                        for (int i = 0; i < op.SourcesCount; i++)
+                        {
+                            Visit(op.GetSource(i));
+                        }
+                        break;
+                }
+            }
+
+            for (int i = 1; i < info.Functions.Count; i++)
+            {
+                Visit(info.Functions[i].MainBlock);
+                if (reads || writes)
+                {
+                    throw new NotSupportedException("mesh plane read or write in a helper function");
+                }
+            }
+
+            AstBlock main = info.Functions[0].MainBlock;
+            IAstNode firstRead = null;
+            exits = false;
+            foreach (IAstNode node in main)
+            {
+                bool earlyExit = exits;
+                reads = writes = false;
+                Visit(node);
+                if (reads && firstRead == null)
+                {
+                    if (earlyExit || node is AstBlock { Type: AstBlockType.Else or AstBlockType.ElseIf })
+                    {
+                        throw new NotSupportedException("mesh plane read without a uniform phase boundary");
+                    }
+                    firstRead = node;
+                }
+                if (writes && firstRead != null)
+                {
+                    throw new NotSupportedException("interleaved mesh plane reads and writes");
+                }
+            }
+
+            if (firstRead != null)
+            {
+                main.AddBefore(firstRead, new AstOperation(Instruction.Barrier));
+            }
+        }
+
         private static void Generate(CodeGenContext context, StructuredProgramInfo info, int funcIndex)
         {
+            if (funcIndex == 0 && context.Properties.Mesh is { ReadsPlanes: true } mesh)
+            {
+                OrderMeshPlaneReads(info, mesh);
+            }
+
             (StructuredFunction function, SpvInstruction spvFunc) = context.GetFunction(funcIndex);
 
             context.CurrentFunction = function;

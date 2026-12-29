@@ -9,6 +9,15 @@ namespace Ryujinx.Graphics.Shader.Instructions
 {
     static class InstEmitHelper
     {
+        // nxnative: an instruction option without a rule. The build counts the shaders whose notes say "not implemented" as possibly wrong
+        public static void LogOption(EmitterContext context, bool used, string option)
+        {
+            if (used)
+            {
+                context.TranslatorContext.GpuAccessor.Log($"{context.CurrOp.Name} {option} is not implemented.");
+            }
+        }
+
         public static Operand GetZF()
         {
             return Register(0, RegisterType.Flag);

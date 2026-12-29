@@ -88,6 +88,15 @@ class ControlFlow(unittest.TestCase):
         msl = self.translate(*self.two_switches())
         self.assertEqual(len(re.findall(r'== (?:\w+\()?\d+', msl)), 2, msl)
 
+    def test_table_through_a_uniform_register(self):
+        # The same two switches with the table word in UR1 (ULDC c1[UR2 + offset]) and BRXU
+        program, c1 = self.two_switches()
+        uniform = [bits((0, 12, 0xabb), (12, 3, PT), (16, 8, 1), (24, 8, 2), (38, 16, offset), (54, 5, 1), (73, 3, 4), (91, 1, 1)) for offset in (0, 8)]
+        program[0], program[4] = uniform
+        for at in (1, 5): program[at] = (program[at][0], program[at][1] & ~0xfff | 0x958)
+        msl = self.translate(program, c1)
+        self.assertEqual(len(re.findall(r'== (?:\w+\()?\d+', msl)), 2, msl)
+
     def test_table_loaded_before_a_join(self):
         # 0: LDC R1, c1[R2 + 0]; 1, 2: two branches to 4; 3: work; 4: BRX R1 to 5 or 6; 5: jump to 7; 6: work; 7: exit. The register is loaded before the join the BRX comes after
         anchor = 5 * SIZE

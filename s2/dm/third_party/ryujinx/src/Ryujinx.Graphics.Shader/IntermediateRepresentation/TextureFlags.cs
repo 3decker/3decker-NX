@@ -15,6 +15,8 @@ namespace Ryujinx.Graphics.Shader.IntermediateRepresentation
         Offset = 1 << 6,
         Offsets = 1 << 7,
         Coherent = 1 << 8,
+        LodClamp = 1 << 9,    // the least level sampled, a source after the bias
+        Residency = 1 << 10,  // the result is 1.0 when a texel read is not resident, else 0.0
 
         // Preserve the surface instruction's OOB policy through IR. IGN drops
         // the operation; TRAP/unknown must not silently become IGN on Metal.

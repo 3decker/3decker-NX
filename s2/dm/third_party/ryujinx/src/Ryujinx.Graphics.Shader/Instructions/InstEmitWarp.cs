@@ -52,6 +52,12 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand pred = GetPredicate(context, op.SrcPred, op.SrcPredInv);
             Operand res = EmitVote(context, op.VoteMode, pred);
 
+            // Both outputs read the incoming predicate, even when VpDest aliases SrcPred.
+            if (op.Dest != RegisterConsts.RegisterZeroIndex)
+            {
+                context.Copy(GetDest(op.Dest), EmitBallot(context, pred));
+            }
+
             if (res != null)
             {
                 context.Copy(Register(op.VpDest, RegisterType.Predicate), res);
@@ -59,11 +65,6 @@ namespace Ryujinx.Graphics.Shader.Instructions
             else
             {
                 context.TranslatorContext.GpuAccessor.Log($"Invalid vote operation: {op.VoteMode}.");
-            }
-
-            if (op.Dest != RegisterConsts.RegisterZeroIndex)
-            {
-                context.Copy(GetDest(op.Dest), EmitBallot(context, pred));
             }
         }
 

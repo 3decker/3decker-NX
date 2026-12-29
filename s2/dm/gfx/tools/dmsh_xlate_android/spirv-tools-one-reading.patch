@@ -1,0 +1,147 @@
+diff --git a/source/val/validate_builtins.cpp b/source/val/validate_builtins.cpp
+index 891b8b3..b0e40d2 100644
+--- a/source/val/validate_builtins.cpp
++++ b/source/val/validate_builtins.cpp
+@@ -5289,10 +5289,11 @@ spv_result_t BuiltInsValidator::Run() {
+ 
+   // Second pass: validate every id reference in the module using
+   // rules in id_to_at_reference_checks_.
++  std::set<uint32_t> already_checked;
+   for (const Instruction& inst : _.ordered_instructions()) {
+     Update(inst);
+ 
+-    std::set<uint32_t> already_checked;
++    already_checked.clear();
+ 
+     for (const auto& operand : inst.operands()) {
+       if (!spvIsIdType(operand.type)) {
+@@ -5306,16 +5307,13 @@ spv_result_t BuiltInsValidator::Run() {
+         continue;
+       }
+ 
+-      if (!already_checked.insert(id).second) {
+-        // The instruction has already referenced this id.
+-        continue;
+-      }
+-
+       // Instruction references the id. Run all checks associated with the id
+       // on the instruction. id_to_at_reference_checks_ can be modified in the
+       // process, iterators are safe because it's a tree-based map.
++      // (They add checks for this instruction's own id alone.)
+       const auto it = id_to_at_reference_checks_.find(id);
+-      if (it != id_to_at_reference_checks_.end()) {
++      if (it != id_to_at_reference_checks_.end() &&
++          already_checked.insert(id).second) {
+         for (const auto& check : it->second) {
+           if (spv_result_t error = check(inst)) {
+             return error;
+diff --git a/source/val/validate_small_type_uses.cpp b/source/val/validate_small_type_uses.cpp
+index 69f61ee..73b8a2d 100644
+--- a/source/val/validate_small_type_uses.cpp
++++ b/source/val/validate_small_type_uses.cpp
+@@ -23,7 +23,7 @@ namespace val {
+ spv_result_t ValidateSmallTypeUses(ValidationState_t& _,
+                                    const Instruction* inst) {
+   if (!_.HasCapability(spv::Capability::Shader) || inst->type_id() == 0 ||
+-      !_.ContainsLimitedUseIntOrFloatType(inst->type_id())) {
++      !_.IsLimitedUseType(inst->type_id())) {
+     return SPV_SUCCESS;
+   }
+ 
+diff --git a/source/val/validation_state.cpp b/source/val/validation_state.cpp
+index b384d26..4aa64b7 100644
+--- a/source/val/validation_state.cpp
++++ b/source/val/validation_state.cpp
+@@ -26,6 +26,7 @@
+ 
+ #include "source/opcode.h"
+ #include "source/spirv_constant.h"
++#include "source/spirv_endian.h"
+ #include "source/spirv_target_env.h"
+ #include "source/table2.h"
+ #include "source/util/make_unique.h"
+@@ -140,16 +141,23 @@ bool IsInstructionInLayoutSection(ModuleLayoutSection layout, spv::Op op) {
+   return layout == InstructionLayoutSection(layout, op);
+ }
+ 
+-// Counts the number of instructions and functions in the file.
+-spv_result_t CountInstructions(void* user_data,
+-                               const spv_parsed_instruction_t* inst) {
+-  ValidationState_t& _ = *(reinterpret_cast<ValidationState_t*>(user_data));
+-  if (spv::Op(inst->opcode) == spv::Op::OpFunction) {
+-    _.increment_total_functions();
++// Counts the instructions and functions in the file by their word counts alone,
++// at least as many as a parse finds before it ends or fails.
++void CountInstructions(ValidationState_t* _, spv_endianness_t endian,
++                       const uint32_t* words, size_t num_words) {
++  for (size_t i = SPV_INDEX_INSTRUCTION; i < num_words;) {
++    const uint32_t word = spvFixWord(words[i], endian);
++    if (spv::Op(word & 0xffff) == spv::Op::OpFunction) {
++      _->increment_total_functions();
++    }
++    _->increment_total_instructions();
++    if (word >> 16 == 0) break;
++    i += word >> 16;
+   }
+-  _.increment_total_instructions();
++}
+ 
+-  return SPV_SUCCESS;
++spv_result_t StopAtFirstInstruction(void*, const spv_parsed_instruction_t*) {
++  return SPV_REQUESTED_TERMINATION;
+ }
+ 
+ spv_result_t setHeader(void* user_data, spv_endianness_t, uint32_t,
+@@ -243,8 +251,13 @@ ValidationState_t::ValidationState_t(const spv_const_context ctx,
+     hijacked_context.consumer = [](spv_message_level_t, const char*,
+                                    const spv_position_t&, const char*) {};
+     spvBinaryParse(&hijacked_context, this, words, num_words, setHeader,
+-                   CountInstructions,
++                   StopAtFirstInstruction,
+                    /* diagnostic = */ nullptr);
++    spv_const_binary_t binary = {words, num_words};
++    spv_endianness_t endian;
++    if (spvBinaryEndianness(&binary, &endian) == SPV_SUCCESS) {
++      CountInstructions(this, endian, words, num_words);
++    }
+     preallocateStorage();
+   }
+   UpdateFeaturesBasedOnSpirvVersion(&features_, version_);
+@@ -2273,6 +2286,12 @@ bool ValidationState_t::ContainsLimitedUseIntOrFloatType(uint32_t id) const {
+   return false;
+ }
+ 
++bool ValidationState_t::IsLimitedUseType(uint32_t id) {
++  const auto known = limited_use_types_.find(id);
++  if (known != limited_use_types_.end()) return known->second;
++  return limited_use_types_[id] = ContainsLimitedUseIntOrFloatType(id);
++}
++
+ bool ValidationState_t::ContainsRuntimeArray(uint32_t id) const {
+   const auto f = [](const Instruction* inst) {
+     return inst->opcode() == spv::Op::OpTypeRuntimeArray;
+diff --git a/source/val/validation_state.h b/source/val/validation_state.h
+index 23114b7..a1e8d3f 100644
+--- a/source/val/validation_state.h
++++ b/source/val/validation_state.h
+@@ -796,6 +796,10 @@ class ValidationState_t {
+   // 16-bit float that is not generally enabled for use.
+   bool ContainsLimitedUseIntOrFloatType(uint32_t id) const;
+ 
++  // The same, each type looked at once: only for after the whole module is
++  // registered, when its types and capabilities no longer change.
++  bool IsLimitedUseType(uint32_t id);
++
+   // Returns true if |id| is a type that contains a runtime-sized array.
+   // Does not consider a pointers as contains the array.
+   bool ContainsRuntimeArray(uint32_t id) const;
+@@ -1054,6 +1058,9 @@ class ValidationState_t {
+   /// The total number of functions in the binary.
+   size_t total_functions_ = 0;
+ 
++  /// IsLimitedUseType's answers.
++  std::unordered_map<uint32_t, bool> limited_use_types_;
++
+   /// IDs which have been forward declared but have not been defined
+   std::unordered_set<uint32_t> unresolved_forward_ids_;
+ 

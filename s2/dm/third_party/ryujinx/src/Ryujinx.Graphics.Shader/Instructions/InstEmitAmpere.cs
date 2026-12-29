@@ -13,6 +13,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
     static class AmpereOpcodes
     {
         public const int Bra = 0x947;
+        public const int BraU = 0x547;
         public const int Brx = 0x949;
         public const int Brxu = 0x958;   // BRX on a uniform register
         public const int Exit = 0x94d;
@@ -23,6 +24,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
         public const int IpaIdx = 0x526;
         public const int Ald = 0x321;
         public const int Ast = 0x322;
+        public const int IdpC = 0xa26;
         public const int Ldc = 0xb82;
         public const int Ldl = 0x983;
     }
@@ -56,18 +58,21 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             const InstProps B = InstProps.Bra;
 
-            // Control flow. Convergence barriers (BSSY 0x945, BSYNC 0x941, BREAK 0x942), WARPSYNC 0x948, DEPBAR 0x91a and NOP 0x918 only order the warp's
+            // Control flow. Convergence barriers (BSSY 0x945, BSYNC 0x941, BREAK 0x942), DEPBAR 0x91a and NOP 0x918 only order the warp's
             // threads: per thread they do nothing.
             X(AmpereOpcodes.Bra, InstName.Bra, InstEmit.ABra, B, writesRd: false);
+            X(AmpereOpcodes.BraU, InstName.Bra, InstEmit.ABra, B, writesRd: false);
             X(AmpereOpcodes.Brx, InstName.Brx, InstEmit.ABrx, B, writesRd: false);
             X(AmpereOpcodes.Brxu, InstName.Brx, InstEmit.ABrx, B, writesRd: false);
             X(AmpereOpcodes.Exit, InstName.Exit, InstEmit.AExit, B, writesRd: false);
             X(AmpereOpcodes.Kill, InstName.Kil, InstEmit.AKill, B, writesRd: false);
             X(AmpereOpcodes.Ret, InstName.Ret, InstEmit.ARet, B, writesRd: false);
             X(AmpereOpcodes.Call, InstName.Cal, InstEmit.ACall, B, writesRd: false);
+            X(0x948, InstName.Bar, InstEmit.AWarpSync, InstProps.None, writesRd: false);
+            X(0x348, InstName.Bar, InstEmit.AWarpSyncMask, InstProps.None, writesRd: false);
             // ERRBAR 0x9ab, which follows a MEMBAR, only orders error reporting. YIELD 0x946 (CuAssembler's sm_86 records: 0x...7946 is "YIELD ;") only lets the scheduler
             // run another of the warp's paths: Resident Evil 4's 21 compute shaders with it have it after MEMBAR; ERRBAR, before a branch.
-            foreach (int op in new[] { 0x918, 0x91a, 0x945, 0x941, 0x942, 0x946, 0x948, 0x9ab })
+            foreach (int op in new[] { 0x918, 0x91a, 0x945, 0x941, 0x942, 0x946, 0x9ab })
             {
                 X(op, InstName.Nop, InstEmit.ANop, InstProps.None, writesRd: false);
             }
@@ -75,16 +80,21 @@ namespace Ryujinx.Graphics.Shader.Instructions
             // 0xf55 and 0xf56 move convergence barrier B15 to and from R26 around warp shuffles (BMOV): Hyrule Warriors: Age of Imprisonment's pixel shaders
             // 02e49c189b769074 and 49241cf469c76830 save it before each block of SHFL and restore it after, 16 times each. With the barriers themselves no-ops,
             // they are too: no other instruction reads R26 after them, and the general register next to the barrier field (R15) is read live by an FMUL.
-            foreach (int op in new[] { 0xf55, 0xf56 })
+            // 0x355 and 0x356 are the same moves between a barrier and a general register, and 0x355 with .CLEAR clears the barrier. CCTL 0x98f, which follows a MEMBAR, drops or writes
+            // back a cache the host keeps coherent itself.
+            foreach (int op in new[] { 0xf55, 0xf56, 0x355, 0x356, 0x98f })
             {
                 X(op, InstName.Nop, InstEmit.ANop, InstProps.None, writesRd: false);
             }
+
+            Alu(0x15d, InstName.Nop, InstEmit.ANop, writesRd: false);   // NANOSLEEP: a pause in a loop that waits
 
             InstEmit.RegisterAmpereAlu(Alu, X);
             InstEmit.RegisterAmpereMemory(X);
             InstEmit.RegisterAmpereTensor(X);
             InstEmit.RegisterAmpereHalfCompare(Alu);
             InstEmit.RegisterAmpereGeometry(Alu, X);
+            InstEmit.RegisterAmpereTtu(X);
             InstEmit.RegisterAmpereMesh(X);   // after the geometry stages' ISBERD (0x923), which it keeps outside task / mesh programs
         }
 
@@ -107,6 +117,13 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             int opcode = (int)(lo & 0xfff);
 
+            // One that never runs (@!PT) is no instruction at all: the scans that read every instruction (the constant banks an indexed load can reach, stores) would
+            // otherwise take its operands into account
+            if ((lo >> 12 & 0xf) == 0xf)
+            {
+                return new InstOp(address, lo & ~0xffful, hi, InstName.Invalid, InstEmit.AUnsupported, InstProps.None);
+            }
+
             if (TryGet(opcode, out Entry e))
             {
                 return new InstOp(address, lo, hi, e.Name, e.Emitter, e.Props);
@@ -117,10 +134,10 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
         public static bool HasUniformGuard(int opcode) => TryGet(opcode, out Entry e) && e.UniformGuard;
 
-        // Whether the instruction reads a constant buffer word with its bank in bits 54..59: LDC, ULDC, or an ALU operation in form 3 or 5 (a uniform one has neither)
+        // LDC, ULDC and IDP.C have exact entries. Other non-uniform ALU forms 3 and 5 also read a bank from bits 54..58.
         public static bool ReadsConstantBank(AmpereOp x)
         {
-            if (x.Opcode is AmpereOpcodes.Ldc or 0xab9 or 0xabb)
+            if (x.Opcode is AmpereOpcodes.Ldc or 0xab9 or 0xabb or AmpereOpcodes.IdpC)
             {
                 return true;
             }
@@ -174,6 +191,44 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
         public static void ANop(EmitterContext context)
         {
+        }
+
+        // WARPSYNC with its thread mask in a register: the compiler puts one before a ray, which orders nothing the host does not. Where threads could hand each other words of shared
+        // memory it would have to be a barrier, and elsewhere it has not been seen: refused
+        public static void AWarpSyncMask(EmitterContext context)
+        {
+            if (context.Program.UsedFeatures.HasFlag(FeatureFlags.SharedMemory) ||
+                !context.Program.Any(function => function.Blocks.Any(block => block.OpCodes.Any(op => (op.RawOpCode & 0xfff) == 0x3d0))))
+            {
+                throw AFail(context, "WARPSYNC with its mask in a register, outside a program that traces rays");
+            }
+        }
+
+        // An unpredicated, full-mask WARPSYNC synchronizes the whole workgroup only
+        // when the group consists of exactly one guest warp. Host subgroup size and
+        // lane mapping need not match. Preserve the old no-op outside that case.
+        public static void AWarpSync(EmitterContext context)
+        {
+            AmpereOp x = new(context.CurrOp);
+            ShaderDefinitions defs = context.TranslatorContext.Definitions;
+            TranslationOptions options = context.TranslatorContext.Options;
+
+            if (x.Bits(12, 32) != RegisterConsts.PredicateTrueIndex || x.Imm32 != uint.MaxValue || x.Field(64, 105) != 7UL << 23 ||
+                options.TargetLanguage != TargetLanguage.Spirv || options.TargetApi != TargetApi.Vulkan ||
+                defs.Stage != ShaderStage.Compute || context.ResourceManager.Properties.Mesh != null ||
+                defs.ComputeLocalSizeX is < 1 or > 32 || defs.ComputeLocalSizeY is < 1 or > 32 || defs.ComputeLocalSizeZ is < 1 or > 32 ||
+                defs.ComputeLocalSizeX * defs.ComputeLocalSizeY * defs.ComputeLocalSizeZ != 32)
+            {
+                return;
+            }
+
+            // Entry only, before any branch, call or early exit. A back edge could
+            // re-enter with fewer active lanes even if the first visit was uniform.
+            if (!context.IsNonMain && context.CurrBlock.Address == context.Program.MainFunction.Address &&
+                context.CurrBlock.Predecessors.Count == 0)
+            {
+                context.Add(new Operation(Instruction.Barrier, EmitterContextInsts.BarrierAllMemory, (Operand)null));
+            }
         }
 
         private static NotSupportedException AFail(EmitterContext context, string what)
@@ -346,6 +401,15 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 return (2, 0x568 + (offset - sepSamplers));
             }
 
+            // Ray tracing structures come after the images and before a message row (control +0xb6, +0xb7; dmsh_build.py names the two counts only for a shader that has any): slot r's
+            // address at c[0] + 0x900 + 8 r (vka_drv_fill_stage). The image table's tail, where the other rows stay, has too little room for Star Wars Outlaws' 13
+            int accels = layout.Length > 9 ? ib + 8 * layout[8] : size;
+
+            if (offset >= accels && offset < accels + 8 * (layout.Length > 9 ? Math.Min(layout[9], 32) : 0))
+            {
+                return (0, 0x900 + (offset - accels));
+            }
+
             if (offset >= ib && offset < size)
             {
                 return (2, 0x120 + (offset - ib));
@@ -412,10 +476,11 @@ namespace Ryujinx.Graphics.Shader.Instructions
         // builds its own too: those it pushes (b12078fe3bce1273's at push block 1: 0x5a0083055d124, 32 bytes at 0x83055d1240) and those its pixel shaders load with LDG.64 from
         // its buffers. Read as a plain address, a game handle reached no memory pool: a dummy buffer, or 0 through the pool table. The word is read from global memory at the
         // address plus the offset: the storage pass traces the address (handle << 4) back to the handle's constant buffer word (GlobalToStorage.cs TryUnwrapHandle), and an
-        // address loaded from memory goes through the memory pool table. An offset past the size reads what lies there, where the hardware reads 0 (open: not checked)
+        // address loaded from memory goes through the memory pool table. The handle can cover only part of a pool.
         private static Operand ABindlessConstant(EmitterContext context, int ur, Operand index, int offset)
         {
-            if (ur == RegisterConsts.UniformZeroIndex)
+            // UR62 has URZ as its high word, so the decoded size is always zero.
+            if (ur >= RegisterConsts.UniformZeroIndex - 1)
             {
                 return Const(0);
             }
@@ -423,15 +488,42 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand lo = Register(ur, RegisterType.Uniform);
             Operand hi = Register(ur + 1, RegisterType.Uniform);
 
-            // The address, 49 bits: (handle & (2^45 - 1)) << 4
+            // Compare the unsigned byte offset and the handle's size in 16-byte units. An out-of-range word reads zero: the word is loaded all the same (a storage buffer
+            // and the memory pool table bound every read) and dropped. A branch around each word would keep the reads of one buffer in blocks of their own, where neither
+            // the host nor the driver can join them.
+            Operand inRange;
+            // The address, 49 bits: (handle & (2^45 - 1)) << 4, plus the index as a signed number
             Operand baseLo = context.ShiftLeft(lo, Const(4));
             Operand baseHi = context.BitwiseAnd(context.BitwiseOr(context.ShiftLeft(hi, Const(4)), context.ShiftRightU32(lo, Const(28))), Const(0x1ffff));
+            if (index.Type == OperandType.Constant)
+            {
+                offset = unchecked(index.Value + offset);
 
-            Operand add = context.IAdd(index, Const(offset));
-            Operand sum = context.IAdd(baseLo, add);
-            Operand carry = context.ConditionalSelect(context.ICompareLessUnsigned(sum, baseLo), Const(1), Const(0));
+                // Compare directly against the packed high word. Its low 13 address bits
+                // cannot change the answer. Clamp the threshold for wrapped offsets.
+                uint limit = (Math.Min(unchecked((uint)offset) >> 4, 0x7ffffu) << 13) | 0x1fffu;
+                inRange = context.ICompareLessUnsigned(Const(unchecked((int)limit)), hi);
+            }
+            else
+            {
+                inRange = context.ICompareLessUnsigned(context.ShiftRightU32(context.IAdd(index, Const(offset)), Const(4)), context.ShiftRightU32(hi, Const(13)));
 
-            return context.Load(StorageKind.GlobalMemory, sum, context.IAdd(baseHi, carry));
+                Operand start = context.IAdd(baseLo, index);
+                baseHi = context.IAdd(context.IAdd(baseHi, context.ShiftRightS32(index, Const(31))), Carry(start, baseLo));
+                baseLo = start;
+            }
+
+            if (offset != 0)
+            {
+                // A negative offset is in range only behind a larger index: borrow from the high word
+                Operand sum = context.IAdd(baseLo, Const(offset));
+                baseHi = context.IAdd(offset < 0 ? context.IAdd(baseHi, Const(-1)) : baseHi, Carry(sum, baseLo));
+                baseLo = sum;
+            }
+
+            return context.ConditionalSelect(inRange, context.Load(StorageKind.GlobalMemory, baseLo, baseHi), Const(0));
+
+            Operand Carry(Operand total, Operand part) => context.ConditionalSelect(context.ICompareLessUnsigned(total, part), Const(1), Const(0));
         }
 
         private static Operand AFloat(EmitterContext context, ASrc s, Instruction fpType = Instruction.FP32)
@@ -487,7 +579,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
         // ---- control flow ----
 
-        // BRA [.U] target: taken where the guard (handled here, not by the caller) and the condition predicate (87..90, a uniform one with bit 91) both hold.
+        // Both BRA forms combine the ordinary instruction guard with a second predicate.
         public static void ABra(EmitterContext context)
         {
             InstOp currOp = context.CurrOp;
@@ -500,7 +592,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             }
 
             Operand label = context.GetLabel(target);
-            Operand cond = AGuardAndCondition(context, op, op.Bit(91));
+            Operand cond = AGuardAndCondition(context, op);
 
             if (cond == null)
             {
@@ -512,8 +604,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
             }
         }
 
-        // The guard (12..15) and the condition predicate (87..90) of a branch-like instruction, ANDed; null when both are always true.
-        private static Operand AGuardAndCondition(EmitterContext context, AmpereOp op, bool uniformCondition)
+        // BRA.U 0x547 carries its uniform condition at 24..27. The ordinary BRA uses 87..90.
+        private static Operand AGuardAndCondition(EmitterContext context, AmpereOp op)
         {
             Operand result = null;
 
@@ -523,9 +615,11 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 result = op.PredInv ? context.BitwiseNot(g) : g;
             }
 
-            if (op.Bits(87, 90) != RegisterConsts.PredicateTrueIndex || op.Bit(90))
+            int cond = op.Opcode == AmpereOpcodes.BraU ? 24 : 87;
+
+            if (op.Bits(cond, cond + 4) != RegisterConsts.PredicateTrueIndex)
             {
-                Operand c = APred(context, op, 87, 90, uniformCondition);
+                Operand c = APred(context, op, cond, cond + 3, op.Bit(91));
                 result = result == null ? c : context.BitwiseAnd(result, c);
             }
 

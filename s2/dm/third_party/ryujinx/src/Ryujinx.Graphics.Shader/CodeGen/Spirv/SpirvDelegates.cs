@@ -138,8 +138,8 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             LogicalNot = context.LogicalNot;
 
             // UnaryFP32
-            DPdx = context.DPdx;
-            DPdy = context.DPdy;
+            DPdx = context.DPdxFine; // each row and column of the quad has its own difference, as the console works it out
+            DPdy = context.DPdyFine;
 
             // UnaryS32
             BitCount = context.BitCount;

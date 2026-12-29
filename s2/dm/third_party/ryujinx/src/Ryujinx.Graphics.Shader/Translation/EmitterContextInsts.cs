@@ -121,6 +121,9 @@ namespace Ryujinx.Graphics.Shader.Translation
             return dest;
         }
 
+        // Instruction.Barrier index for a rendezvous that also orders buffers and images.
+        public const int BarrierAllMemory = 1;
+
         public static Operand Barrier(this EmitterContext context)
         {
             return context.Add(Instruction.Barrier);

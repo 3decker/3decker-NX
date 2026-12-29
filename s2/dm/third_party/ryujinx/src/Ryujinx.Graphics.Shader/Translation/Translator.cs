@@ -439,7 +439,7 @@ namespace Ryujinx.Graphics.Shader.Translation
                 Operand predSkipLbl = null;
                 Operand guardPred = null;
 
-                if (a.Pred != RegisterConsts.PredicateTrueIndex && a.Opcode != Instructions.AmpereOpcodes.Bra)
+                if (a.Pred != RegisterConsts.PredicateTrueIndex && op.Name != InstName.Bra)
                 {
                     Operand label;
 
@@ -512,7 +512,8 @@ namespace Ryujinx.Graphics.Shader.Translation
                 {
                     Operand dest = operation.GetDest(d);
 
-                    if (dest != null && dest.Type == OperandType.Register && !locals.ContainsKey(dest.GetRegister()))
+                    // A frontend scratch shadow has no architectural write to defer.
+                    if (dest != null && dest.Type == OperandType.Register && dest.GetRegister().Type != RegisterType.Shadow && !locals.ContainsKey(dest.GetRegister()))
                     {
                         if (freeShadows.Count == 0 && shadows == RegisterConsts.ShadowsCount)
                         {
@@ -607,6 +608,11 @@ namespace Ryujinx.Graphics.Shader.Translation
             {
                 InstOp op = block.OpCodes[opIndex];
 
+                if (op.Emitter == null)
+                {
+                    context.TranslatorContext.GpuAccessor.Log($"Invalid instruction at 0x{op.Address:X6} (0x{op.RawOpCode:X16}).");
+                }
+
                 if (context.TranslatorContext.Options.Flags.HasFlag(TranslationFlags.DebugMode))
                 {
                     string instName;
@@ -618,8 +624,6 @@ namespace Ryujinx.Graphics.Shader.Translation
                     else
                     {
                         instName = "???";
-
-                        context.TranslatorContext.GpuAccessor.Log($"Invalid instruction at 0x{op.Address:X6} (0x{op.RawOpCode:X16}).");
                     }
 
                     string dbgComment = $"0x{op.Address:X6}: 0x{op.RawOpCode:X16} {instName}";
@@ -637,7 +641,7 @@ namespace Ryujinx.Graphics.Shader.Translation
 
                 Operand predSkipLbl = null;
 
-                if (Decoder.IsPopBranch(op.Name))
+                if (Decoder.IsPopBranch(op.Name) && (op.Name is not (InstName.Exit or InstName.Ret) || block.SyncTargets.Count != 0))
                 {
                     // If the instruction is a SYNC or BRK instruction with only one
                     // possible target address, then the instruction is basically

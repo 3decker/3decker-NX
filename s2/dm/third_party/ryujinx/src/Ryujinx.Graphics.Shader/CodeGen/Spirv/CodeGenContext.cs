@@ -31,6 +31,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
         public Dictionary<int, Instruction> ConstantBuffers { get; } = new();
         public Dictionary<int, Instruction> StorageBuffers { get; } = new();
 
+        public Instruction RayQueryVariable { get; set; }   // the ray query a shader's traversal steps share (RayQuery.cs), null in a shader without rays
         public Dictionary<int, Instruction> LocalMemories { get; } = new();
         public Dictionary<int, Instruction> SharedMemories { get; } = new();
 
@@ -100,6 +101,9 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
 
         // nxnative (after azmasm/switch2mac, MIT): a Switch 2 mesh program's per-vertex / per-primitive plane stores (MeshShaderInfo) go through this function (word, value)
         // straight into the mesh outputs; its body is written by SpirvGenerator.GenerateMeshEntry
+        private Instruction _meshPlaneLoad;
+        public Instruction MeshPlaneLoad => _meshPlaneLoad ??= Function(TypeU32(), Spv.Specification.FunctionControlMask.MaskNone, TypeFunction(TypeU32(), false, TypeU32()));
+        public bool HasMeshPlaneLoad => _meshPlaneLoad != null;
         private Instruction _meshPlaneStore;
         public Instruction MeshPlaneStore => _meshPlaneStore ??= Function(TypeVoid(), Spv.Specification.FunctionControlMask.MaskNone, TypeFunction(TypeVoid(), false, TypeU32(), TypeU32()));
         public bool HasMeshPlaneStore => _meshPlaneStore != null;

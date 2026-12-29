@@ -8,12 +8,12 @@ namespace Ryujinx.Graphics.Shader.Decoders
     class PushOpInfo
     {
         public InstOp Op { get; }
-        public Dictionary<Block, Operand> Consumers;
+        public HashSet<Block> Consumers;
 
         public PushOpInfo(InstOp op)
         {
             Op = op;
-            Consumers = new Dictionary<Block, Operand>();
+            Consumers = [];
         }
     }
 
@@ -40,6 +40,9 @@ namespace Ryujinx.Graphics.Shader.Decoders
         public List<InstOp> OpCodes { get; }
         public List<PushOpInfo> PushOpCodes { get; }
         public Dictionary<ulong, SyncTarget> SyncTargets { get; }
+
+        // Which of several SyncTargets was pushed last (its PushOpId); null with one target or none.
+        public Operand SyncSelector { get; set; }
 
         public Block(ulong address)
         {
@@ -101,9 +104,8 @@ namespace Ryujinx.Graphics.Shader.Decoders
             {
                 PushOpInfo pushOpInfo = syncTarget.PushOpInfo;
 
-                Operand local = pushOpInfo.Consumers[this];
                 pushOpInfo.Consumers.Remove(this);
-                pushOpInfo.Consumers.Add(rightBlock, local);
+                pushOpInfo.Consumers.Add(rightBlock);
             }
 
             foreach ((ulong key, SyncTarget value) in SyncTargets)

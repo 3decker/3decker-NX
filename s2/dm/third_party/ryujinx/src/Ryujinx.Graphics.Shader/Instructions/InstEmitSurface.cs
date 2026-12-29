@@ -332,7 +332,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 cbufSlot,   // nxnative: the handle's bank, as SULD / SUST take it (an NVN2 image handle in a uniform buffer)
                 imm);
 
-            Operand res = context.ImageAtomic(type, format, flags, setAndBinding, sources);
+            Operand res = EmitImageAtomic(context, type, format, flags, setAndBinding, sources);
 
             context.Copy(d, res);
         }
@@ -350,7 +350,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
             bool useComponents,
             bool byteAddress,
             bool isBindless,
-            int cbufSlot = TextureOperation.DefaultCbufSlot)
+            int cbufSlot = TextureOperation.DefaultCbufSlot,
+            RegisterType handleType = RegisterType.Gpr)
         {
             if (srcB == RegisterConsts.RegisterZeroIndex)
             {
@@ -379,7 +380,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             if (isBindless)
             {
-                sourcesList.Add(context.Copy(Register(srcC, RegisterType.Gpr)));
+                sourcesList.Add(context.Copy(Register(srcC, handleType)));
             }
 
             int coordsCount = type.Dimensions;
@@ -623,7 +624,30 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 cbufSlot,   // nxnative: the handle's bank, as SULD / SUST take it (an NVN2 image handle in a uniform buffer)
                 imm);
 
-            context.ImageAtomic(type, format, flags, setAndBinding, sources);
+            EmitImageAtomic(context, type, format, flags, setAndBinding, sources);
+        }
+
+        // INC and DEC wrap at a limit, the last source, which no image atomic of the host does: a compare-and-swap loop.
+        private static Operand EmitImageAtomic(EmitterContext context, SamplerType type, TextureFormat format, TextureFlags flags, SetBindingPair setAndBinding, Operand[] sources)
+        {
+            TextureFlags operation = flags & TextureFlags.AtomicMask;
+
+            if (operation is not (TextureFlags.Increment or TextureFlags.Decrement))
+            {
+                return context.ImageAtomic(type, format, flags, setAndBinding, sources);
+            }
+
+            flags = (flags & ~(TextureFlags.AtomicMask | TextureFlags.AtomicDiscardResult)) | TextureFlags.CAS;
+
+            Operand Swap(Operand expected, Operand value) => context.ImageAtomic(type, format, flags, setAndBinding, [.. sources[..^1], expected, value]);
+
+            Operand loop = Label();
+            context.MarkLabel(loop);
+            Operand current = Swap(Const(0), Const(0));   // reads the texel: 0 for 0 changes nothing
+            Operand previous = Swap(current, NextCount(context, operation == TextureFlags.Increment, current, sources[^1]));
+            context.BranchIfFalse(loop, context.ICompareEqual(previous, current));
+
+            return current;
         }
 
         private static void EmitSust(
@@ -639,7 +663,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
             bool useComponents,
             bool byteAddress,
             bool isBindless,
-            int cbufSlot = TextureOperation.DefaultCbufSlot)
+            int cbufSlot = TextureOperation.DefaultCbufSlot,
+            RegisterType handleType = RegisterType.Gpr)
         {
             SamplerType type = ConvertSamplerType(dimensions);
 
@@ -673,7 +698,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             if (isBindless)
             {
-                sourcesList.Add(context.Copy(Register(srcC, RegisterType.Gpr)));
+                sourcesList.Add(context.Copy(Register(srcC, handleType)));
             }
 
             int coordsCount = type.Dimensions;

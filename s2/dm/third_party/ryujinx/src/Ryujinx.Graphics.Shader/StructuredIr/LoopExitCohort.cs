@@ -86,9 +86,9 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
             return has;
         }
 
-        private static bool IsSubgroupInst(Instruction inst)
+        public static bool IsSubgroupInst(Instruction inst)
         {
-            return inst is Instruction.Ballot or Instruction.Shuffle or Instruction.ShuffleDown or Instruction.ShuffleUp or Instruction.ShuffleXor or
+            return inst is Instruction.Ballot or Instruction.Shuffle or Instruction.ShuffleDown or Instruction.ShuffleUp or Instruction.ShuffleXor or Instruction.QuadBroadcast or
                 Instruction.VoteAll or Instruction.VoteAllEqual or Instruction.VoteAny or Instruction.SubgroupBarrier;
         }
 

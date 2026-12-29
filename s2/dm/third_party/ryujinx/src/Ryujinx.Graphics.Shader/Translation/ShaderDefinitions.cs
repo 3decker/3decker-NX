@@ -214,6 +214,18 @@ namespace Ryujinx.Graphics.Shader.Translation
             }
         }
 
+        private int _centroidInputs;
+        private int _centreInputs;
+
+        // A fragment input read at the centroid of the samples covered (IPA's sample location 1), and never at the pixel's centre
+        public bool IsCentroidInput(int location) => (_centroidInputs & ~_centreInputs & (1 << location)) != 0;
+
+        public void AddInterpolatedInput(int location, bool centroid)
+        {
+            _centroidInputs |= centroid ? 1 << location : 0;
+            _centreInputs |= centroid ? 0 : 1 << location;
+        }
+
         public void EnableInputIndexing()
         {
             IaIndexing = true;

@@ -140,38 +140,39 @@ namespace Ryujinx.Graphics.Shader.Translation
             return new Function(ControlFlowGraph.Create(context.GetOperations()).Blocks, "ConvertDoubleToFloat", true, 2, 0);
         }
 
+        // Expand the F32 bit pattern into a binary64 register pair without native FP64.
+        internal static (Operand Low, Operand High) WidenFloat32(EmitterContext context, Operand value, bool absolute = false, bool negate = false)
+        {
+            Operand sign = absolute ? Const(0) : context.BitwiseAnd(value, Const(int.MinValue));
+            sign = negate ? context.BitwiseExclusiveOr(sign, Const(int.MinValue)) : sign;
+            Operand magnitude = context.BitwiseAnd(value, Const(int.MaxValue));
+
+            // Normalize subnormals by moving the leading one to bit 23. Zero
+            // gives a shift of 24. All other exponents need no shift.
+            Operand shift = context.IMaximumS32(context.ISubtract(Const(23), context.FindMSBU32(magnitude)), Const(0));
+            Operand normalized = context.ShiftLeft(magnitude, shift);
+            Operand low = context.ShiftLeft(normalized, Const(29));
+
+            // The shifted leading one contributes the exponent 1 for subnormals.
+            // Add the bias difference to the whole high word, mapping 255 to 2047.
+            Operand infinity = Const(0x7f800000);
+            Operand bias = context.ConditionalSelect(context.ICompareGreaterOrEqual(magnitude, infinity), Const(1792), Const(896));
+            Operand adjustment = context.ShiftLeft(context.ISubtract(bias, shift), Const(20));
+            Operand high = context.IAdd(context.ShiftRightU32(normalized, Const(3)), adjustment);
+            high = context.ConditionalSelect(context.ICompareEqual(magnitude, Const(0)), Const(0), high);
+
+            // Quiet NaNs while retaining the sign and payload.
+            high = context.ConditionalSelect(context.ICompareGreater(magnitude, infinity), context.BitwiseOr(high, Const(1 << 19)), high);
+            return (low, context.BitwiseOr(sign, high));
+        }
+
         private static Function GenerateConvertFloatToDoubleFunction()
         {
             EmitterContext context = new();
+            (Operand low, Operand high) = WidenFloat32(context, Argument(0));
 
-            Operand value = Argument(0);
-
-            Operand mantissa = context.BitwiseAnd(value, Const(0x7fffff));
-            Operand exp = context.BitwiseAnd(context.ShiftRightU32(value, Const(23)), Const(0xff));
-            Operand sign = context.ShiftRightS32(value, Const(31));
-
-            Operand notNaNOrInf = context.ICompareNotEqual(exp, Const(0xff));
-            Operand expNotZero = context.ICompareNotEqual(exp, Const(0));
-            Operand notDenorm = context.BitwiseOr(expNotZero, context.ICompareEqual(mantissa, Const(0)));
-
-            exp = context.IAdd(exp, Const(0x380));
-
-            Operand shiftDist = context.ISubtract(Const(32), context.FindMSBU32(mantissa));
-            Operand normExp = context.ISubtract(context.ISubtract(Const(1), shiftDist), Const(1));
-            Operand normMant = context.ShiftLeft(mantissa, shiftDist);
-
-            exp = context.ConditionalSelect(notNaNOrInf, exp, Const(0x7ff));
-            exp = context.ConditionalSelect(notDenorm, exp, normExp);
-            mantissa = context.ConditionalSelect(expNotZero, mantissa, normMant);
-
-            Operand resultLow = context.ShiftLeft(mantissa, Const(29));
-            Operand resultHigh = context.ShiftRightU32(mantissa, Const(3));
-
-            resultHigh = context.IAdd(resultHigh, context.ShiftLeft(exp, Const(20)));
-            resultHigh = context.IAdd(resultHigh, context.ShiftLeft(sign, Const(31)));
-
-            context.Copy(Argument(1), resultLow);
-            context.Copy(Argument(2), resultHigh);
+            context.Copy(Argument(1), low);
+            context.Copy(Argument(2), high);
             context.Return();
 
             return new Function(ControlFlowGraph.Create(context.GetOperations()).Blocks, "ConvertFloatToDouble", false, 1, 2);
@@ -342,7 +343,7 @@ namespace Ryujinx.Graphics.Shader.Translation
             EmitterContext context = new();
 
             Operand value = Argument(0);
-            Operand index = Argument(1);
+            Operand index = context.BitwiseAnd(Argument(1), Const(0x1f));   // only the low five bits name a lane (recorded on a Jetson Orin)
             Operand mask = Argument(2);
 
             Operand clamp = context.BitwiseAnd(mask, Const(0x1f));
@@ -414,7 +415,7 @@ namespace Ryujinx.Graphics.Shader.Translation
             EmitterContext context = new();
 
             Operand value = Argument(0);
-            Operand index = Argument(1);
+            Operand index = context.BitwiseAnd(Argument(1), Const(0x1f));   // only the low five bits name a lane (recorded on a Jetson Orin)
             Operand mask = Argument(2);
 
             Operand clamp = context.BitwiseAnd(mask, Const(0x1f));
@@ -552,21 +553,21 @@ namespace Ryujinx.Graphics.Shader.Translation
         {
             Operand lblLoopHead = Label();
             Operand oldValue = Local();
-            context.Copy(oldValue, context.Load(StorageKind.SharedMemory, id, wordOffset));
+            // Adjacent byte and half-word stores may update the same word concurrently.
+            context.Copy(oldValue, context.AtomicAdd(StorageKind.SharedMemory, Const(id), wordOffset, Const(0)));
 
             context.MarkLabel(lblLoopHead);
 
-            Operand newValue = opCallback(oldValue);
+            // Keep this attempt's expected word separate. The backend may defer the comparison
+            // until the branch, after oldValue has been updated with the returned word.
+            Operand expected = context.Copy(oldValue);
+            Operand newValue = opCallback(expected);
 
-            Operand casResult = context.AtomicCompareAndSwap(StorageKind.SharedMemory, id, wordOffset, oldValue, newValue);
+            Operand casResult = context.AtomicCompareAndSwap(StorageKind.SharedMemory, id, wordOffset, expected, newValue);
 
-            Operand casFail = context.ICompareNotEqual(casResult, oldValue);
-            // nxnative: a retry takes the value the exchange returned, not a new plain load: a plain reload can read a stale line, so the exchange never matches and the loop
-            // spins (uncraftablexd, PR #1796). A helper function's locals may be assigned more than once; the main program's sites keep their plain reload, as the Optimizer's
-            // PropagateCopy takes a local there as single-assignment
+            Operand retry = context.ICompareNotEqual(casResult, expected);
             context.Copy(oldValue, casResult);
-
-            context.BranchIfTrue(lblLoopHead, casFail);
+            context.BranchIfTrue(lblLoopHead, retry);
 
             return oldValue;
         }

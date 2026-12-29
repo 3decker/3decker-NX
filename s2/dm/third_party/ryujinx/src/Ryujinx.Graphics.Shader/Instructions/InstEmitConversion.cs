@@ -16,7 +16,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             Operand src = UnpackReg(context, op.SrcFmt, op.Sh, op.SrcB);
 
-            EmitF2F(context, op.SrcFmt, op.DstFmt, op.RoundMode, src, op.Dest, op.AbsB, op.NegB, op.Sat);
+            EmitF2F(context, op.SrcFmt, op.DstFmt, op.RoundMode, src, op.Dest, op.AbsB, op.NegB, op.Sat,
+                roundedHalf: op.SrcFmt == DstFmt.F32 && op.RoundMode == 0 && !op.WriteCC && !op.Ftz && !op.Sh);
         }
 
         public static void F2fI(EmitterContext context)
@@ -25,7 +26,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             Operand src = UnpackImm(context, op.SrcFmt, op.Sh, Imm20ToFloat(op.Imm20));
 
-            EmitF2F(context, op.SrcFmt, op.DstFmt, op.RoundMode, src, op.Dest, op.AbsB, op.NegB, op.Sat);
+            EmitF2F(context, op.SrcFmt, op.DstFmt, op.RoundMode, src, op.Dest, op.AbsB, op.NegB, op.Sat,
+                roundedHalf: op.SrcFmt == DstFmt.F32 && op.RoundMode == 0 && !op.WriteCC && !op.Ftz && !op.Sh);
         }
 
         public static void F2fC(EmitterContext context)
@@ -34,16 +36,31 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             Operand src = UnpackCbuf(context, op.SrcFmt, op.Sh, op.CbufSlot, op.CbufOffset);
 
-            EmitF2F(context, op.SrcFmt, op.DstFmt, op.RoundMode, src, op.Dest, op.AbsB, op.NegB, op.Sat);
+            EmitF2F(context, op.SrcFmt, op.DstFmt, op.RoundMode, src, op.Dest, op.AbsB, op.NegB, op.Sat,
+                roundedHalf: op.SrcFmt == DstFmt.F32 && op.RoundMode == 0 && !op.WriteCC && !op.Ftz && !op.Sh);
         }
 
         public static void F2iR(EmitterContext context)
         {
             InstF2iR op = context.GetOp<InstF2iR>();
 
-            Operand src = UnpackReg(context, op.SrcFmt, op.Sh, op.SrcB);
+            bool half = op.SrcFmt == DstFmt.F16 && !op.WriteCC && !op.Ftz;
+            Operand src;
+            if (half && op.IDstFmt is IDstFmt.U8 or IDstFmt.S8)
+            {
+                // Keep the selected lane's rounding when a preceding instruction packed the register.
+                // A direct unpack lets PropagatePack substitute the original, unrounded FP32 operand.
+                Operand lane = context.BitwiseAnd(GetSrcReg(context, op.SrcB), Const(op.Sh ? -65536 : 65535));
+                src = op.Sh ? context.UnpackHalf2x16High(lane) : context.UnpackHalf2x16Low(lane);
+                ((Operation)src.AsgOp).IsHalfByteSource = !op.Sh;
+            }
+            else
+            {
+                src = UnpackReg(context, op.SrcFmt, op.Sh, op.SrcB);
+            }
 
-            EmitF2I(context, op.SrcFmt, op.IDstFmt, op.RoundMode, src, op.Dest, op.AbsB, op.NegB);
+            EmitF2I(context, op.SrcFmt, op.IDstFmt, op.RoundMode, src, op.Dest, op.AbsB, op.NegB,
+                maxwell: half || (op.SrcFmt == DstFmt.F32 && !op.WriteCC && !op.Sh), flush: op.Ftz);
         }
 
         public static void F2iI(EmitterContext context)
@@ -52,7 +69,9 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             Operand src = UnpackImm(context, op.SrcFmt, op.Sh, Imm20ToFloat(op.Imm20));
 
-            EmitF2I(context, op.SrcFmt, op.IDstFmt, op.RoundMode, src, op.Dest, op.AbsB, op.NegB);
+            EmitF2I(context, op.SrcFmt, op.IDstFmt, op.RoundMode, src, op.Dest, op.AbsB, op.NegB,
+                // The split immediate carries its own sign and has no source modifiers.
+                maxwell: op.SrcFmt == DstFmt.F32 && !op.Sh && !op.WriteCC && !op.AbsB && !op.NegB, flush: op.Ftz);
         }
 
         public static void F2iC(EmitterContext context)
@@ -61,7 +80,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             Operand src = UnpackCbuf(context, op.SrcFmt, op.Sh, op.CbufSlot, op.CbufOffset);
 
-            EmitF2I(context, op.SrcFmt, op.IDstFmt, op.RoundMode, src, op.Dest, op.AbsB, op.NegB);
+            EmitF2I(context, op.SrcFmt, op.IDstFmt, op.RoundMode, src, op.Dest, op.AbsB, op.NegB,
+                maxwell: !op.WriteCC && (op.SrcFmt == DstFmt.F16 ? !op.Ftz : !op.Sh), flush: op.Ftz);
         }
 
         public static void I2fR(EmitterContext context)
@@ -69,8 +89,14 @@ namespace Ryujinx.Graphics.Shader.Instructions
             InstI2fR op = context.GetOp<InstI2fR>();
 
             Operand src = GetSrcReg(context, op.SrcB);
+            if ((op.SrcB & 1) == 0 && op.SrcB <= 252 &&
+                CanEmitI2fPair(op.ISrcFmt, op.DstFmt, op.Dest, op.ByteSel, op.AbsB, op.NegB, op.RoundMode, op.WriteCC))
+            {
+                EmitI2fPair(context, src, GetSrcReg(context, op.SrcB + 1), op.ISrcFmt, op.DstFmt, op.Dest, op.RoundMode);
+                return;
+            }
 
-            EmitI2F(context, op.ISrcFmt, op.DstFmt, src, op.ByteSel, op.Dest, op.AbsB, op.NegB);
+            EmitI2F(context, op.ISrcFmt, op.DstFmt, src, op.ByteSel, op.Dest, op.AbsB, op.NegB, op.RoundMode, op.WriteCC);
         }
 
         public static void I2fI(EmitterContext context)
@@ -79,7 +105,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             Operand src = GetSrcImm(context, Imm20ToSInt(op.Imm20));
 
-            EmitI2F(context, op.ISrcFmt, op.DstFmt, src, op.ByteSel, op.Dest, op.AbsB, op.NegB);
+            EmitI2F(context, op.ISrcFmt, op.DstFmt, src, op.ByteSel, op.Dest, op.AbsB, op.NegB, op.RoundMode, op.WriteCC);
         }
 
         public static void I2fC(EmitterContext context)
@@ -87,8 +113,14 @@ namespace Ryujinx.Graphics.Shader.Instructions
             InstI2fC op = context.GetOp<InstI2fC>();
 
             Operand src = GetSrcCbuf(context, op.CbufSlot, op.CbufOffset);
+            if ((op.CbufOffset & 1) == 0 &&
+                CanEmitI2fPair(op.ISrcFmt, op.DstFmt, op.Dest, op.ByteSel, op.AbsB, op.NegB, op.RoundMode, op.WriteCC))
+            {
+                EmitI2fPair(context, src, GetSrcCbuf(context, op.CbufSlot, op.CbufOffset + 1), op.ISrcFmt, op.DstFmt, op.Dest, op.RoundMode);
+                return;
+            }
 
-            EmitI2F(context, op.ISrcFmt, op.DstFmt, src, op.ByteSel, op.Dest, op.AbsB, op.NegB);
+            EmitI2F(context, op.ISrcFmt, op.DstFmt, src, op.ByteSel, op.Dest, op.AbsB, op.NegB, op.RoundMode, op.WriteCC);
         }
 
         public static void I2iR(EmitterContext context)
@@ -104,7 +136,17 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             InstI2iI op = context.GetOp<InstI2iI>();
 
-            Operand src = GetSrcImm(context, Imm20ToSInt(op.Imm20));
+            int immediate = Imm20ToSInt(op.Imm20);
+            if (op.Sat && op.NegB && !op.AbsB && !op.WriteCC && op.ByteSel == ByteSel.B0 &&
+                op.ISrcFmt == ISrcDstFmt.S32 && op.IDstFmt is ISrcDstFmt.U8 or ISrcDstFmt.U16 or ISrcDstFmt.U32)
+            {
+                // A signed 20-bit literal can always be negated exactly before saturation.
+                int value = (int)Math.Clamp(-(long)immediate, 0L, GetIntMax(op.IDstFmt));
+                context.Copy(GetDest(op.Dest), Const(value));
+                return;
+            }
+
+            Operand src = GetSrcImm(context, immediate);
 
             EmitI2I(context, op.ISrcFmt, op.IDstFmt, src, op.ByteSel, op.Dest, op.AbsB, op.NegB, op.Sat, op.WriteCC);
         }
@@ -127,7 +169,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
             int rd,
             bool absolute,
             bool negate,
-            bool saturate)
+            bool saturate,
+            bool roundedHalf = false)
         {
             Operand srcB = context.FPAbsNeg(src, absolute, negate, srcType.ToInstFPType());
 
@@ -157,7 +200,14 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             srcB = context.FPSaturate(srcB, saturate, dstType.ToInstFPType());
 
-            WriteFP(context, dstType, srcB, rd);
+            // Narrowed to a half, bits 39 to 40 say which way: 1 down, 2 up, 3 towards zero
+            if (srcType == DstFmt.F32 && dstType == DstFmt.F16 && ((int)roundingMode & 3) != 0)
+            {
+                context.Copy(GetDest(rd), APackHalf(context, srcB, (int)roundingMode & 3));
+                return;
+            }
+
+            WriteFP(context, dstType, srcB, rd, roundedHalf);
 
             // TODO: CC.
         }
@@ -170,7 +220,9 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand src,
             int rd,
             bool absolute,
-            bool negate)
+            bool negate,
+            bool maxwell = false,
+            bool flush = false)
         {
             if (dstType == IDstFmt.U64)
             {
@@ -179,21 +231,92 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             Instruction fpType = srcType.ToInstFPType();
 
-            bool isSignedInt = dstType is IDstFmt.S16 or IDstFmt.S32 or IDstFmt.S64;
+            bool maxwellF32 = maxwell && srcType == DstFmt.F32 &&
+                              (src.Type != OperandType.Constant || float.IsFinite(src.AsFloat()));
+            bool fullWidth = maxwellF32 && dstType is IDstFmt.U32 or IDstFmt.S32;
+            // Both packed half lanes are unpacked to exact FP32 values before rounding.
+            bool byteResult = (maxwellF32 || (maxwell && srcType == DstFmt.F16)) &&
+                              dstType is IDstFmt.U8 or IDstFmt.S8;
+            bool isSignedInt = dstType is IDstFmt.S16 or IDstFmt.S32 or IDstFmt.S64 ||
+                               (byteResult && dstType == IDstFmt.S8);
             bool isSmallInt = dstType is IDstFmt.U16 or IDstFmt.S16;
+            bool narrow = byteResult || (maxwellF32 && isSmallInt);
+            bool nonpositive = absolute && negate;
+
+            if ((fullWidth || (narrow && flush)) && src.Type == OperandType.Constant && !absolute && !negate)
+            {
+                // F20 constants are exact in double, including the region around the 32-bit bounds.
+                double value = flush && (src.Value & int.MaxValue) < 0x00800000 ? 0 : src.AsFloat();
+                double rounded = roundingMode switch
+                {
+                    RoundMode2.Round => Math.Round(value),
+                    RoundMode2.Floor => Math.Floor(value),
+                    RoundMode2.Ceil => Math.Ceiling(value),
+                    _ => Math.Truncate(value),
+                };
+
+                long result = (long)Math.Clamp(rounded, GetIntMin(dstType), GetIntMax(dstType));
+                context.Copy(GetDest(rd), Const(unchecked((int)result)));
+                return;
+            }
+
+            // -abs(x) cannot exceed zero. Its unsigned conversion saturates to zero.
+            if (fullWidth && nonpositive && !isSignedInt)
+            {
+                context.Copy(GetDest(rd), Const(0));
+                return;
+            }
+
+            bool clampBeforeCast = narrow || (fullWidth && nonpositive);
 
             Operand srcB = context.FPAbsNeg(src, absolute, negate, fpType);
+
+            // Only floor and ceil can distinguish a subnormal from zero in an integer result.
+            if (clampBeforeCast && flush &&
+                ((roundingMode == RoundMode2.Floor && isSignedInt && (!absolute || negate)) ||
+                 (roundingMode == RoundMode2.Ceil && !nonpositive)))
+            {
+                Operand tiny = context.FPCompareLess(context.FPAbsolute(srcB), Const(0x00800000));
+                srcB = context.ConditionalSelect(tiny, Const(0), srcB);
+            }
+
+            else if (!flush && fullWidth && nonpositive && roundingMode == RoundMode2.Floor)
+            {
+                // Read the original bits. Even FAbs may flush a subnormal before floor sees it.
+                Operand magnitude = context.BitwiseAnd(src, Const(int.MaxValue));
+                Operand tiny = context.ICompareLessUnsigned(context.ISubtract(magnitude, Const(1)), Const(0x007fffff));
+                srcB = context.ConditionalSelect(tiny, ConstF(-1), srcB);
+            }
+            else if (byteResult && srcType == DstFmt.F16 && !absolute && !negate &&
+                     (roundingMode == RoundMode2.Ceil || (isSignedInt && roundingMode == RoundMode2.Floor)))
+            {
+                // Direct rounding can execute at half precision. Widen only the nonzero
+                // subnormals whose integer result depends on their sign, preserving both zeros.
+                bool floor = roundingMode == RoundMode2.Floor;
+                Operand offset = context.ISubtract(src, Const(floor ? int.MinValue + 1 : 1));
+                Operand tiny = context.ICompareLessUnsigned(offset, Const(0x387fffff));
+                srcB = context.ConditionalSelect(tiny, ConstF(floor ? -1 : 1), srcB);
+            }
 
             srcB = roundingMode switch
             {
                 RoundMode2.Round => context.FPRound(srcB, fpType),
                 RoundMode2.Floor => context.FPFloor(srcB, fpType),
                 RoundMode2.Ceil => context.FPCeiling(srcB, fpType),
-                RoundMode2.Trunc => context.FPTruncate(srcB, fpType),
+                RoundMode2.Trunc when !clampBeforeCast => context.FPTruncate(srcB, fpType),
                 _ => srcB,
             };
 
-            if (!isSignedInt)
+            if (narrow)
+            {
+                // All narrow endpoints are exact floats. Clamp before converting to avoid overflow.
+                srcB = context.Add(fpType | Instruction.Clamp, Local(), srcB, ConstF(GetIntMin(dstType)), ConstF(GetIntMax(dstType)));
+            }
+            else if (fullWidth && nonpositive)
+            {
+                srcB = context.FPMaximum(srcB, ConstF(int.MinValue));
+            }
+            else if (!isSignedInt)
             {
                 // Negative float to uint cast is undefined, so we clamp the value before conversion.
                 Operand c0 = srcType == DstFmt.F64 ? context.PackDouble2x32(0.0) : ConstF(0);
@@ -214,7 +337,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
                     : context.FP32ConvertToU32(srcB);
             }
 
-            if (isSmallInt)
+            if (isSmallInt && !clampBeforeCast)
             {
                 int min = (int)GetIntMin(dstType);
                 int max = (int)GetIntMax(dstType);
@@ -231,6 +354,27 @@ namespace Ryujinx.Graphics.Shader.Instructions
             // TODO: CC.
         }
 
+        private static bool CanEmitI2fPair(ISrcFmt srcType, DstFmt dstType, int rd, ByteSel byteSel,
+            bool absolute, bool negate, RoundMode mode, bool writeCC)
+        {
+            return srcType is ISrcFmt.S64 or ISrcFmt.U64 &&
+                   (dstType == DstFmt.F32 || (dstType == DstFmt.F64 && (rd & 1) == 0 && rd <= 252)) &&
+                   byteSel == ByteSel.B0 && !absolute && !negate && !writeCC &&
+                   (mode == RoundMode.Rn || (mode == RoundMode.Rp && srcType == ISrcFmt.U64 && dstType == DstFmt.F32));
+        }
+
+        private static void EmitI2fPair(EmitterContext context, Operand low, Operand high, ISrcFmt srcType,
+            DstFmt dstType, int rd, RoundMode mode)
+        {
+            bool single = dstType == DstFmt.F32;
+            var result = ConvertIntegerPair(context, low, high, srcType == ISrcFmt.S64, single, (int)mode);
+            context.Copy(GetDest(rd), result.Low);
+            if (!single)
+            {
+                context.Copy(GetDest(rd + 1), result.High);
+            }
+        }
+
         private static void EmitI2F(
             EmitterContext context,
             ISrcFmt srcType,
@@ -239,7 +383,9 @@ namespace Ryujinx.Graphics.Shader.Instructions
             ByteSel byteSelection,
             int rd,
             bool absolute,
-            bool negate)
+            bool negate,
+            RoundMode roundMode = RoundMode.Rn,
+            bool writeCC = false)
         {
             bool isSignedInt =
                 srcType is ISrcFmt.S8 or
@@ -265,11 +411,29 @@ namespace Ryujinx.Graphics.Shader.Instructions
                     : context.BitfieldExtractU32(srcB, Const((int)byteSelection * 8), Const(size));
             }
 
+            if (dstType == DstFmt.F16 && (srcType is ISrcFmt.S16 or ISrcFmt.U16 or ISrcFmt.S32 or ISrcFmt.U32) &&
+                byteSelection == ByteSel.B0 && !absolute && !negate && !writeCC && roundMode != RoundMode.Rn)
+            {
+                if (isSmallInt && src.Type == OperandType.Constant)
+                {
+                    // Fold the B0 halfword of a sign-extended 20-bit literal before rounding.
+                    srcB = Const(isSignedInt ? (int)(short)src.Value : (ushort)src.Value);
+                }
+
+                context.Copy(GetDest(rd), DirectedIntegerHalf(context, srcB, isSignedInt, roundMode, isSmallInt));
+                return;
+            }
+
             if (dstType == DstFmt.F64)
             {
                 srcB = isSignedInt
                     ? context.IConvertS32ToFP64(srcB)
                     : context.IConvertU32ToFP64(srcB);
+            }
+            else if (dstType == DstFmt.F32 && (srcType is ISrcFmt.S32 or ISrcFmt.U32) &&
+                     byteSelection == ByteSel.B0 && !absolute && !negate && !writeCC && roundMode != RoundMode.Rn)
+            {
+                srcB = ConvertDirectedI2F(context, srcB, isSignedInt, roundMode);
             }
             else
             {
@@ -281,6 +445,82 @@ namespace Ryujinx.Graphics.Shader.Instructions
             WriteFP(context, dstType, srcB, rd);
 
             // TODO: CC.
+        }
+
+        private static Operand DirectedIntegerHalf(EmitterContext context, Operand src, bool signed, RoundMode mode, bool halfword)
+        {
+            // Every integer in binary16 range is exact in binary32. Nonzero integers
+            // are normal, so subtract the bias difference and drop 13 fraction bits.
+            // Out-of-range values clamp to max finite or infinity in the chosen direction.
+            const int rebase = 112 << 23;
+            if (src.Type == OperandType.Constant)
+            {
+                long value = signed ? src.Value : (long)(uint)src.Value;
+                bool up = mode == (value < 0 ? RoundMode.Rm : RoundMode.Rp);
+                int bits = BitConverter.SingleToInt32Bits(Math.Abs(value));
+                int code = Math.Clamp((bits - rebase + (up ? 0x1fff : 0)) >> 13, 0, up ? 0x7c00 : 0x7bff);
+                return Const(code | (value < 0 ? 0x8000 : 0));
+            }
+
+            Operand fp = signed ? context.IConvertS32ToFP32(src) : context.IConvertU32ToFP32(src);
+            Operand magnitude = signed ? context.BitwiseAnd(fp, Const(int.MaxValue)) : fp;
+            Operand sign = signed ? context.ShiftRightS32(src, Const(31)) : Const(0);
+            Operand away = mode switch
+            {
+                RoundMode.Rm => sign,
+                RoundMode.Rp => signed ? context.BitwiseNot(sign) : Const(-1),
+                _ => Const(0),
+            };
+
+            Operand bias = context.BitwiseAnd(away, Const(0x1fff));
+            Operand rebased = context.ISubtract(magnitude, Const(rebase));
+            Operand half = context.ShiftRightS32(context.IAdd(rebased, bias), Const(13));
+            // S16 fits. U16 reaches at most 0x7bff when truncated and 0x7c00 when rounded up.
+            half = halfword ? context.IMaximumS32(half, Const(0))
+                            : context.IClampS32(half, Const(0), context.ISubtract(Const(0x7bff), away));
+            return signed ? context.BitwiseOr(half, context.BitwiseAnd(halfword ? src : sign, Const(0x8000))) : half;
+        }
+
+        private static Operand ConvertDirectedI2F(EmitterContext context, Operand src, bool signed, RoundMode mode)
+        {
+            if (src.Type == OperandType.Constant)
+            {
+                // RZ and signed 20-bit literals are exact. Reinterpreted negative literals
+                // lie just below 2^32, where adjacent floats are 256 integers apart.
+                if (signed || src.Value >= 0)
+                {
+                    return ConstF(src.Value);
+                }
+
+                long value = (uint)src.Value;
+                return ConstF((value + (mode == RoundMode.Rp ? 255 : 0)) & ~255L);
+            }
+
+            // Drop only the bits beyond the 24-bit significand so conversion is exact.
+            // Signed MSB ignores the sign extension, including at negative powers of two.
+            Operand msb = signed ? context.FindMSBS32(src) : context.FindMSBU32(src);
+            Operand shift = context.IMaximumS32(context.ISubtract(msb, Const(23)), Const(0));
+            Operand mask = context.ShiftLeft(Const(-1), shift);
+
+            if (signed && mode == RoundMode.Rz)
+            {
+                Operand bias = context.BitwiseAnd(context.ShiftRightS32(src, Const(31)), context.BitwiseNot(mask));
+                src = context.IAdd(src, bias);
+            }
+
+            Operand lower = context.BitwiseAnd(src, mask);
+            Operand result = signed ? context.IConvertS32ToFP32(lower) : context.IConvertU32ToFP32(lower);
+
+            if (mode == RoundMode.Rp)
+            {
+                // A discarded remainder advances to the next float, also at 2^31 or 2^32.
+                // Negative floats have the reverse bit ordering.
+                Operand step = signed ? context.BitwiseOr(context.ShiftRightS32(src, Const(31)), Const(1)) : Const(1);
+                Operand adjust = context.ConditionalSelect(context.ICompareNotEqual(lower, src), step, Const(0));
+                result = context.IAdd(result, adjust);
+            }
+
+            return result;
         }
 
         private static void EmitI2I(
@@ -331,9 +571,47 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 int min = (int)GetIntMin(dstType);
                 int max = (int)GetIntMax(dstType);
 
-                src = dstIsSignedInt
-                    ? context.IClampS32(src, Const(min), Const(max))
-                    : context.IClampU32(src, Const(min), Const(max));
+                // Compare in the source domain when a sign change could invert the ordering.
+                bool aligned = srcType switch
+                {
+                    ISrcDstFmt.U8 or ISrcDstFmt.S8 => true,
+                    ISrcDstFmt.U16 or ISrcDstFmt.S16 => byteSelection is ByteSel.B0 or ByteSel.B2,
+                    _ => byteSelection == ByteSel.B0,
+                };
+                bool plain = aligned && !absolute && !negate && !writeCC;
+                bool negated = aligned && negate && !writeCC;
+
+                if (negated && absolute && srcIsSignedInt && !dstIsSignedInt)
+                {
+                    // -abs(x) is x for negative inputs, including the signed word minimum.
+                    src = Const(0);
+                }
+                else if ((plain || (negated && srcIsSmallInt)) && srcIsSignedInt && !dstIsSignedInt)
+                {
+                    // Negation after sign extension also makes the lane minimum positive.
+                    long upper = negate ? -GetIntMin(srcType) : GetIntMax(srcType);
+                    src = upper <= GetIntMax(dstType)
+                        ? context.IMaximumS32(src, Const(0))
+                        : context.IClampS32(src, Const(0), Const(max));
+                }
+                else if (plain && srcType == ISrcDstFmt.U32 && dstIsSignedInt)
+                {
+                    src = context.IMinimumU32(src, Const(max));
+                }
+                else
+                {
+                    src = dstIsSignedInt
+                        ? context.IClampS32(src, Const(min), Const(max))
+                        : context.IClampU32(src, Const(min), Const(max));
+                }
+            }
+            else if (dstType is ISrcDstFmt.U16 or ISrcDstFmt.U8 ||
+                (dstType is ISrcDstFmt.S16 && !srcIsSmallInt) ||
+                (dstType is ISrcDstFmt.S8 && srcType is not (ISrcDstFmt.U8 or ISrcDstFmt.S8)))
+            {
+                // Cut to the size, upper bits zero for signed results too (a saturated one keeps its sign): I2I results recorded on a console, for 32-bit sources.
+                // A signed value that is not cut (S8 to S16, S16 to S16) keeps its sign: no public result shows those
+                src = context.BitwiseAnd(src, Const(dstType is ISrcDstFmt.U16 or ISrcDstFmt.S16 ? 0xffff : 0xff));
             }
 
             context.Copy(GetDest(rd), src);
@@ -395,7 +673,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             throw new ArgumentException($"Invalid floating point type \"{floatType}\".");
         }
 
-        private static void WriteFP(EmitterContext context, DstFmt type, Operand srcB, int rd)
+        private static void WriteFP(EmitterContext context, DstFmt type, Operand srcB, int rd, bool roundedHalf = false)
         {
             Operand dest = GetDest(rd);
 
@@ -405,7 +683,9 @@ namespace Ryujinx.Graphics.Shader.Instructions
             }
             else if (type == DstFmt.F16)
             {
-                context.Copy(dest, context.PackHalf2x16(srcB, ConstF(0)));
+                Operand packed = context.PackHalf2x16(srcB, ConstF(0));
+                ((Operation)packed.AsgOp).IsRoundedHalfPack = roundedHalf;
+                context.Copy(dest, packed);
             }
             else /* if (type == FPType.FP64) */
             {

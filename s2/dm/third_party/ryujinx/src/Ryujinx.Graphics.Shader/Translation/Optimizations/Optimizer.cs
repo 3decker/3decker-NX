@@ -2,6 +2,7 @@ using Ryujinx.Graphics.Shader.IntermediateRepresentation;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using static Ryujinx.Graphics.Shader.IntermediateRepresentation.OperandHelper;
 
 namespace Ryujinx.Graphics.Shader.Translation.Optimizations
 {
@@ -110,6 +111,14 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
                             continue;
                         }
 
+                        if (operation.IsHalfByteSource && operation.Inst == Instruction.UnpackHalf2x16 &&
+                            operation.GetSource(0).AsgOp is Operation { Inst: Instruction.BitwiseAnd } mask &&
+                            mask.GetSource(1) is { Type: OperandType.Constant, Value: 65535 } &&
+                            mask.GetSource(0).AsgOp is Operation { Inst: Instruction.PackHalf2x16, IsRoundedHalfPack: true } pack)
+                        {
+                            RoundHalfForByte(block, node, operation, pack.GetSource(0));
+                        }
+
                         ConstantFolding.RunPass(resourceManager, operation);
                         Simplification.RunPass(operation);
 
@@ -147,6 +156,33 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
                 }
             }
             while (modified);
+        }
+
+        // Some drivers truncate a half pack or cancel the pack/unpack pair entirely.
+        // Keep the round-to-nearest-even boundary for this byte conversion only.
+        // Other users of the packed register still see its original representation.
+        private static void RoundHalfForByte(BasicBlock block, LinkedListNode<INode> node, Operation unpack, Operand src)
+        {
+            EmitterContext context = new();
+            Operand magnitude = context.BitwiseAnd(src, Const(int.MaxValue));
+            Operand odd = context.BitfieldExtractU32(src, Const(13), Const(1));
+            Operand biased = context.IAdd(context.IAdd(src, Const(0xfff)), odd);
+            Operand rounded = context.BitwiseAnd(biased, Const(-8192));
+
+            // Overflow already saturates to a byte. Keep nonfinite inputs out of the bias.
+            Operand large = context.ICompareGreaterOrEqualUnsigned(magnitude, Const(0x47800000));
+            rounded = context.ConditionalSelect(large, src, rounded);
+            // Below the normal half range, only zero versus nonzero affects a byte.
+            // Half the smallest subnormal, 2^-25, ties to zero.
+            Operand zero = context.ICompareLessOrEqualUnsigned(magnitude, Const(0x33000000));
+            rounded = context.ConditionalSelect(zero, Const(0), rounded);
+
+            foreach (Operation op in context.GetOperations())
+            {
+                block.Operations.AddBefore(node, op);
+            }
+
+            unpack.TurnIntoCopy(rounded);
         }
 
         private static void PropagateCopy(Operation copyOp)

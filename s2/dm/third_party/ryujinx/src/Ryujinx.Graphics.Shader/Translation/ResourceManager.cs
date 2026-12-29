@@ -195,6 +195,20 @@ namespace Ryujinx.Graphics.Shader.Translation
             return Properties.AddLocalMemory(new MemoryDefinition(name, type, arrayLength));
         }
 
+        private int _ttuStateMemoryId = -1;
+
+        // Private state of the ray tracing unit's instructions (InstEmitAmpereTtu): what the shader stored, and the results it loads
+        public int GetTtuStateMemoryId()
+        {
+            if (_ttuStateMemoryId < 0)
+            {
+                _ttuStateMemoryId = Properties.AddLocalMemory(new MemoryDefinition("ttu_state", AggregateType.Array | AggregateType.U32, Instructions.InstEmit.TtuStateWords, zeroInit: true));
+                Properties.HasRayQuery = true;
+            }
+
+            return _ttuStateMemoryId;
+        }
+
         public int GetConstantBufferBinding(int slot)
         {
             SetBindingPair setAndBinding = _cbSlotToBindingMap[slot];

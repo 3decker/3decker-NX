@@ -29,14 +29,14 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             InstTex op = context.GetOp<InstTex>();
 
-            EmitTex(context, TextureFlags.None, op.Dim, op.Lod, op.TidB, op.WMask, op.SrcA, op.SrcB, op.Dest, false, op.Dc, op.Aoffi);
+            EmitTex(context, TextureFlags.None, op.Dim, op.Lod, op.TidB, op.WMask, op.SrcA, op.SrcB, op.Dest, false, op.Dc, op.Aoffi, op.Lc);
         }
 
         public static void TexB(EmitterContext context)
         {
             InstTexB op = context.GetOp<InstTexB>();
 
-            EmitTex(context, TextureFlags.Bindless, op.Dim, op.Lodb, 0, op.WMask, op.SrcA, op.SrcB, op.Dest, false, op.Dc, op.Aoffib);
+            EmitTex(context, TextureFlags.Bindless, op.Dim, op.Lodb, 0, op.WMask, op.SrcA, op.SrcB, op.Dest, false, op.Dc, op.Aoffib, op.Lcb);
         }
 
         public static void Texs(EmitterContext context)
@@ -168,7 +168,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
             int rdIndex,
             bool isMultisample,
             bool hasDepthCompare,
-            bool hasOffset)
+            bool hasOffset,
+            bool hasLodClamp = false)
         {
             if (rdIndex == RegisterConsts.RegisterZeroIndex)
             {
@@ -200,7 +201,15 @@ namespace Ryujinx.Graphics.Shader.Instructions
             bool isArray = type.HasFlag(SamplerType.Array);
             bool isBindless = flags.HasFlag(TextureFlags.Bindless);
 
-            Operand arrayIndex = isArray ? Ra() : null;
+            Operand arrayIndex = isArray || hasLodClamp ? Ra() : null;
+            Operand leastLod = null;
+
+            if (hasLodClamp)
+            {
+                // The array index, or 0, with the least level in the high half, in 8.8 fixed point
+                leastLod = context.FPMultiply(context.IConvertU32ToFP32(context.ShiftRightU32(arrayIndex, Const(16))), ConstF(1f / 256f));
+                arrayIndex = context.BitwiseAnd(arrayIndex, Const(0xffff));
+            }
 
             List<Operand> sourcesList = [];
 
@@ -285,6 +294,14 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 flags |= TextureFlags.LodLevel;
             }
 
+            // Where an explicit level would be, before the offsets: the order GenerateTextureSample reads
+            if (isMultisample)
+            {
+                sourcesList.Add(Rb());
+
+                type |= SamplerType.Multisample;
+            }
+
             if (hasOffset)
             {
                 for (int index = 0; index < coordsCount; index++)
@@ -307,11 +324,11 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 flags |= TextureFlags.LodBias;
             }
 
-            if (isMultisample)
+            if (hasLodClamp && (flags & TextureFlags.LodLevel) == 0)
             {
-                sourcesList.Add(Rb());
+                sourcesList.Add(leastLod);
 
-                type |= SamplerType.Multisample;
+                flags |= TextureFlags.LodClamp;
             }
 
             Operand[] sources = sourcesList.ToArray();
@@ -949,6 +966,23 @@ namespace Ryujinx.Graphics.Shader.Instructions
             }
         }
 
+        // TXD's registers hold d/dx and d/dy of each coordinate in turn; the sample takes the whole d/dx vector, then d/dy.
+        private static void AddDerivatives(List<Operand> sources, IReadOnlyList<Operand> derivatives, bool is1DTo2D)
+        {
+            for (int axis = 0; axis < 2; axis++)
+            {
+                for (int index = axis; index < derivatives.Count; index += 2)
+                {
+                    sources.Add(derivatives[index]);
+                }
+
+                if (is1DTo2D)
+                {
+                    sources.Add(ConstF(0));
+                }
+            }
+        }
+
         private static void EmitTxd(
             EmitterContext context,
             TexDim dimensions,
@@ -1007,16 +1041,14 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 sourcesList.Add(context.BitwiseAnd(packedParams, Const(0xffff)));
             }
 
-            // Derivatives (X and Y).
-            for (int dIndex = 0; dIndex < 2 * coordsCount; dIndex++)
-            {
-                sourcesList.Add(Rb());
+            Operand[] derivatives = new Operand[2 * coordsCount];
 
-                if (is1DTo2D)
-                {
-                    sourcesList.Add(ConstF(0));
-                }
+            for (int dIndex = 0; dIndex < derivatives.Length; dIndex++)
+            {
+                derivatives[dIndex] = Rb();
             }
+
+            AddDerivatives(sourcesList, derivatives, is1DTo2D);
 
             if (hasOffset)
             {
@@ -1141,6 +1173,12 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 type = context.TranslatorContext.GpuAccessor.QuerySamplerType(imm);
             }
 
+            // A 1D texture is bound as a 2D one of height 1, as samples and fetches read it
+            if (Sample1DAs2D && (type & SamplerType.Mask) == SamplerType.Texture1D)
+            {
+                type = (type & ~SamplerType.Mask) | SamplerType.Texture2D;
+            }
+
             TextureFlags flags = isBindless ? TextureFlags.Bindless : TextureFlags.None;
             SetBindingPair setAndBinding;
 
@@ -1181,24 +1219,12 @@ namespace Ryujinx.Graphics.Shader.Instructions
                         TextureOperation.DefaultCbufSlot,
                         imm);
 
-                    if ((componentMask & 4) != 0)
+                    // The levels and the hardware's number for the texture's kind (0, 1) are not known here: 0. The third is the sample count.
+                    for (int compIndex = 0; compIndex < 4; compIndex++)
                     {
-                        // Skip first 2 components if necessary.
-                        if ((componentMask & 1) != 0)
+                        if ((componentMask & (1 << compIndex)) != 0 && GetDest() is Operand d)
                         {
-                            GetDest();
-                        }
-
-                        if ((componentMask & 2) != 0)
-                        {
-                            GetDest();
-                        }
-
-                        Operand d = GetDest();
-
-                        if (d != null)
-                        {
-                            context.Copy(d, context.TextureQuerySamples(type, flags, setAndBinding, sources));
+                            context.Copy(d, compIndex == 2 ? context.TextureQuerySamples(type, flags, setAndBinding, sources) : Const(0));
                         }
                     }
 

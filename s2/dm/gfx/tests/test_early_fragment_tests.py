@@ -2,11 +2,13 @@
 import ast
 from pathlib import Path
 import struct
+import sys
 import unittest
 
 path = Path(__file__).resolve().parents[1] / 'tools/dmsh_build.py'
 node = next(n for n in ast.parse(path.read_text()).body if isinstance(n, ast.FunctionDef) and n.name == 'early_fragment_tests')
-scope = {'struct': struct}
+sys.path.insert(0, str(path.parent)); import dmsh_ampere
+scope = {'struct': struct, 'dmsh_ampere': dmsh_ampere}
 exec(compile(ast.Module(body=[node], type_ignores=[]), str(path), 'exec'), scope)
 early = scope['early_fragment_tests']
 

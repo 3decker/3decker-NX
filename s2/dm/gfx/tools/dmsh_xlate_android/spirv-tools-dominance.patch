@@ -1,0 +1,157 @@
+diff --git a/source/val/basic_block.cpp b/source/val/basic_block.cpp
+index 9a358fc..be13341 100644
+--- a/source/val/basic_block.cpp
++++ b/source/val/basic_block.cpp
+@@ -15,6 +15,7 @@
+ #include "source/val/basic_block.h"
+ 
+ #include <algorithm>
++#include <unordered_map>
+ #include <vector>
+ 
+ namespace spvtools {
+@@ -77,22 +78,58 @@ void BasicBlock::RegisterSuccessors(
+   }
+ }
+ 
++void BasicBlock::NumberDominatorTree(
++    DominatorTree tree,
++    const std::vector<std::pair<BasicBlock*, BasicBlock*>>& edges) {
++  std::unordered_map<const BasicBlock*, std::vector<BasicBlock*>> children;
++  std::vector<BasicBlock*> roots;
++  for (const auto& edge : edges) {
++    if (edge.first == edge.second) {
++      roots.push_back(edge.first);
++    } else {
++      children[edge.second].push_back(edge.first);
++    }
++  }
++  size_t count = 0;
++  std::vector<std::pair<BasicBlock*, bool>> stack;  // (block, children done)
++  for (BasicBlock* root : roots) {
++    stack.emplace_back(root, false);
++    while (!stack.empty()) {
++      const auto top = stack.back();
++      stack.pop_back();
++      TreePlace& place = top.first->places_[tree];
++      if (top.second) {
++        place.last = count;
++        continue;
++      }
++      place.root = root;
++      place.first = ++count;
++      stack.emplace_back(top.first, true);
++      const auto found = children.find(top.first);
++      if (found == children.end()) continue;
++      for (BasicBlock* child : found->second) stack.emplace_back(child, false);
++    }
++  }
++}
++
++bool BasicBlock::dominates_in(DominatorTree tree,
++                              const BasicBlock& other) const {
++  if (this == &other) return true;
++  const TreePlace& a = places_[tree];
++  const TreePlace& b = other.places_[tree];
++  return a.root && a.root == b.root && a.first <= b.first && b.first <= a.last;
++}
++
+ bool BasicBlock::dominates(const BasicBlock& other) const {
+-  return (this == &other) ||
+-         !(other.dom_end() ==
+-           std::find(other.dom_begin(), other.dom_end(), this));
++  return dominates_in(kDom, other);
+ }
+ 
+ bool BasicBlock::structurally_dominates(const BasicBlock& other) const {
+-  return (this == &other) || !(other.structural_dom_end() ==
+-                               std::find(other.structural_dom_begin(),
+-                                         other.structural_dom_end(), this));
++  return dominates_in(kStructuralDom, other);
+ }
+ 
+ bool BasicBlock::structurally_postdominates(const BasicBlock& other) const {
+-  return (this == &other) || !(other.structural_pdom_end() ==
+-                               std::find(other.structural_pdom_begin(),
+-                                         other.structural_pdom_end(), this));
++  return dominates_in(kStructuralPostDom, other);
+ }
+ 
+ BasicBlock::DominatorIterator::DominatorIterator() : current_(nullptr) {}
+diff --git a/source/val/basic_block.h b/source/val/basic_block.h
+index be5657e..8209fcf 100644
+--- a/source/val/basic_block.h
++++ b/source/val/basic_block.h
+@@ -19,6 +19,7 @@
+ #include <cstdint>
+ #include <functional>
+ #include <memory>
++#include <utility>
+ #include <vector>
+ 
+ #include "source/latest_version_spirv_header.h"
+@@ -127,6 +128,17 @@ class BasicBlock {
+   /// @param[in] pdom_block The post dominator block
+   void SetImmediateStructuralPostDominator(BasicBlock* pdom_block);
+ 
++  /// The dominator trees a block has a place in
++  enum DominatorTree { kDom, kStructuralDom, kStructuralPostDom, kDomTrees };
++
++  /// Numbers a function's dominator tree once its immediate dominators are set,
++  /// so that dominance queries compare two intervals instead of walking the
++  /// chain of dominators, which is quadratic in deeply nested functions.
++  /// @p edges are the (block, immediate dominator) pairs of CalculateDominators
++  static void NumberDominatorTree(
++      DominatorTree tree,
++      const std::vector<std::pair<BasicBlock*, BasicBlock*>>& edges);
++
+   /// Returns the immediate dominator of this basic block
+   BasicBlock* immediate_dominator();
+ 
+@@ -267,6 +279,17 @@ class BasicBlock {
+   DominatorIterator structural_pdom_end();
+ 
+  private:
++  /// A block's place in a dominator tree: the tree's root (null: in no tree)
++  /// and the interval of visit numbers of the blocks it dominates
++  struct TreePlace {
++    const BasicBlock* root = nullptr;
++    size_t first = 0;
++    size_t last = 0;
++  };
++  bool dominates_in(DominatorTree tree, const BasicBlock& other) const;
++
++  TreePlace places_[kDomTrees];
++
+   /// Id of the BasicBlock
+   const uint32_t id_;
+ 
+diff --git a/source/val/validate_cfg.cpp b/source/val/validate_cfg.cpp
+index 247b78e..e3c5f34 100644
+--- a/source/val/validate_cfg.cpp
++++ b/source/val/validate_cfg.cpp
+@@ -1081,6 +1081,7 @@ spv_result_t PerformCfgChecks(ValidationState_t& _) {
+         if (edge.first != edge.second)
+           edge.first->SetImmediateDominator(edge.second);
+       }
++      BasicBlock::NumberDominatorTree(BasicBlock::kDom, edges);
+     }
+ 
+     auto& blocks = function.ordered_blocks();
+@@ -1132,6 +1133,7 @@ spv_result_t PerformCfgChecks(ValidationState_t& _) {
+           if (edge.first != edge.second)
+             edge.first->SetImmediateStructuralDominator(edge.second);
+         }
++        BasicBlock::NumberDominatorTree(BasicBlock::kStructuralDom, edges);
+ 
+         /// calculate post dominators
+         CFA<BasicBlock>::DepthFirstTraversal(
+@@ -1145,6 +1147,8 @@ spv_result_t PerformCfgChecks(ValidationState_t& _) {
+         for (auto edge : postdom_edges) {
+           edge.first->SetImmediateStructuralPostDominator(edge.second);
+         }
++        BasicBlock::NumberDominatorTree(BasicBlock::kStructuralPostDom,
++                                        postdom_edges);
+         /// calculate back edges.
+         CFA<BasicBlock>::DepthFirstTraversal(
+             function.pseudo_entry_block(),

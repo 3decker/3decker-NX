@@ -1,4 +1,4 @@
-"""The Vulkan library's direct_raw_loads (vk_android_spv.py): a straight vertex main whose raw global memory loads take their address from pointers in a storage
+"""The Vulkan library's direct_raw_loads (vk_android_spv.py): a vertex main whose raw global memory loads take their address from pointers in a storage
 buffer runs as a copy that finds each pointer's pool table entry once and reads every load directly behind an arithmetic check, with the original main after it for
 a vertex whose check failed.
 
@@ -66,7 +66,7 @@ uint gwide(uint lo, uint hi)
 
 void main()
 {
-    uint alo = io.w[0], ahi = io.w[1], blo = io.w[2], bhi = io.w[3], x = io.w[4];
+@PRE@    uint alo = io.w[0], ahi = io.w[1], blo = io.w[2], bhi = io.w[3], x = io.w[4];
     uint v0 = x, m0 = v0 * 48u, mh0, ml0; umulExtended(v0, 48u, mh0, ml0);
     uint r0l = m0 + alo, r0h = (mh0 + ahi) + (r0l < m0 ? 1u : 0u);
     uint r0 = gwide(r0l, r0h), r0a = g_w[0], r0b = g_w[1], r0c = g_w[2];
@@ -83,12 +83,20 @@ void main()
 SHADER = SHADER.replace('@ADDR@', ADDR).replace('@REC1@', REC.format(c=1)).replace('@REC3@', REC.format(c=3))
 for tag, p, c in (('B8', 'b', 8), ('B32', 'b', 32), ('B36', 'b', 36), ('B40', 'b', 40), ('B44', 'b', 44), ('A4', 'a', 4), ('A8', 'a', 8)):
     SHADER = SHADER.replace(f'@{tag}@', OFF.format(n=f'{p}{c}', p=p, c=c))
+# branches before the loads and after them, the later ones on loaded words (a failed check sends the copy the wrong way), as Ocarina of Time's wind shaders have
+PRE = '''    uint t, y = io.w[4];
+    if (y > 2u) t = y * 3u; else { t = 5u; if (y == 1u) t = 9u; }
+'''
+POST = '''    uint f = o0, g = o1, h = o2;
+    if ((f & 1u) != 0u) { t += g; if ((h & 2u) != 0u) t ^= 77u; }
+    o3 += t;
+'''
 LOADS = 6   # the calls main is left with after cache_raw_loads: four wide loads, the run of four and the run of two
 
 
-def build(d, more='', io='readonly'):
+def build(d, more='', io='readonly', pre=''):
     """the fixture as finish hands it to the pass → (module before, module after, the pass's result, spirv-val's result of the module after)"""
-    (d / 's.vert').write_text(SHADER.replace('@MORE@', more).replace('@IO@', io))
+    (d / 's.vert').write_text(SHADER.replace('@MORE@', more).replace('@IO@', io).replace('@PRE@', pre))
     r = subprocess.run(['glslangValidator', '-V', '--target-env', 'vulkan1.2', str(d / 's.vert'), '-o', str(d / 's.spv')], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
     m = spv.Module((d / 's.spv').read_bytes())
@@ -106,8 +114,8 @@ def copy_only(m):
     """the module without the original main's second run: what the copy alone gives"""
     x = spv.Module(m.data())
     a, e = x.function_range(x.entry_function())
-    br = max(k for k in range(a, e) if x.ins[k][0] & 0xffff == spv.OP_BRANCH_CONDITIONAL)
     end = max(k for k in range(a, e) if x.ins[k][0] & 0xffff == spv.OP_BRANCH)
+    br = next(k for k in range(a, e) if x.ins[k][0] & 0xffff == spv.OP_BRANCH_CONDITIONAL and x.ins[k][2] == x.ins[end][1])
     assert x.ins[br + 1][:2] == [2 << 16 | spv.OP_LABEL, x.ins[br][3]] and x.ins[end][1] == x.ins[br][2], 'main ends in `if (!ok) { the original }`'
     del x.ins[br + 2:end]
     return x
@@ -127,26 +135,32 @@ class GmemDirect(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             cls.before, cls.after, cls.n, cls.val = build(Path(t))
             cls.twice = build(Path(t), more='    io.w[9] = o0;\n', io='')          # main writes a buffer: it may not run twice
-            cls.branch = build(Path(t), more='    if (x == 7u) o3 = 0u;\n')          # main is not one block
+            cls.branch = build(Path(t), more='    if (x == 7u) o3 = 0u;\n')          # an output only some vertices write
+            cls.inside = build(Path(t), more='    if (x == 7u) alo = gwide(alo, ahi);\n    o3 ^= alo;\n')   # a load only some vertices make
+            cls.forked = build(Path(t), pre=PRE, more=POST)                       # branches around the loads, their results in local variables
 
     def test_valid(self):
-        self.assertEqual(self.val.returncode, 0, self.val.stdout + self.val.stderr)
+        for val in (self.val, self.forked[3]): self.assertEqual(val.returncode, 0, val.stdout + val.stderr)
 
     def test_shape(self):
         """every load of main is read directly in the copy: it calls nothing, and the original's calls are all still there, after it"""
-        self.assertEqual(self.n, LOADS)
+        self.assertEqual((self.n, self.forked[2]), (LOADS, LOADS))
         calls = lambda m: [x for x in m.ins[slice(*m.function_range(m.entry_function()))] if x[0] & 0xffff == spv.OP_FUNCTION_CALL]
         self.assertEqual(len(calls(self.before)), LOADS, 'four wide loads and two runs')
         self.assertEqual(calls(self.after), calls(self.before), 'the original main kept as it was')
         self.assertEqual(calls(copy_only(self.after)), [])
 
     def test_left_alone(self):
-        """a main that writes memory, or that branches, is not rewritten"""
-        for before, after, n, val in (self.twice, self.branch):
+        """a main that writes memory, or that writes an output or loads in a branch, is not rewritten"""
+        for before, after, n, val in (self.twice, self.branch, self.inside):
             self.assertEqual(n, 0)
             self.assertEqual(after.data(), before.data())
 
-    def test_same_outputs(self):
+    def test_same_outputs(self): self.same_outputs(self.before, self.after)
+
+    def test_same_outputs_around_branches(self): self.same_outputs(*self.forked[:2])
+
+    def same_outputs(self, before, after):
         table, pools, sink = pool_table(300)
         # two pools that touch: pool 151 ends where pool 152 starts (a record that leaves one goes on in the next, with another delta)
         s151, _, d151 = pools[150]; e2 = pools[151][0]
@@ -163,7 +177,7 @@ class GmemDirect(unittest.TestCase):
                   (mid, mid, M), (mid, mid, M - 1), (mid, mid, M - 3), (mid, mid, 0x10000000), (s_, mid, 0x05555556)]
         self.assertTrue(any(hinted(a) for a, _, _ in cases) and any(not hinted(a) and any(s_ <= a < e_ for s_, e_, _ in pools) for a, _, _ in cases),
                         'pointers found by the hint, and by the search')
-        alone = copy_only(self.after)
+        alone = copy_only(after)
         def held(ptr, first, last):   # the pool that holds a pointer holds the bytes first..last too
             return any(s_ <= ptr < e_ and s_ <= first and last < e_ for s_, e_, _ in pools)
         direct = fallback = 0
@@ -171,8 +185,8 @@ class GmemDirect(unittest.TestCase):
             io = {0: a & M, 1: a >> 32, 2: b & M, 3: b >> 32, 4: x}
             what = f'A {a:#x}, B {b:#x}, x {x:#x}'
             r0, r1 = [], []
-            want = outputs(self.before, table, io, r0)
-            self.assertEqual(outputs(self.after, table, io, r1), want, what)
+            want = outputs(before, table, io, r0)
+            self.assertEqual(outputs(after, table, io, r1), want, what)
             seen = set(r0)
             for addr, n in r1:   # nothing read that the original did not read, but a pool's bytes or the sink's
                 self.assertTrue((addr, n) in seen or sink <= addr and addr + n <= sink + 8192 or any(s_ + dl <= addr and addr + n <= e_ + dl for s_, e_, dl in pools),

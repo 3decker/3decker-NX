@@ -13,6 +13,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             return type switch
             {
+                IDstFmt.U8 => byte.MinValue,
+                IDstFmt.S8 => sbyte.MinValue,
                 IDstFmt.U16 => ushort.MinValue,
                 IDstFmt.S16 => short.MinValue,
                 IDstFmt.U32 => uint.MinValue,
@@ -25,6 +27,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             return type switch
             {
+                IDstFmt.U8 => byte.MaxValue,
+                IDstFmt.S8 => sbyte.MaxValue,
                 IDstFmt.U16 => ushort.MaxValue,
                 IDstFmt.S16 => short.MaxValue,
                 IDstFmt.U32 => uint.MaxValue,
@@ -132,8 +136,10 @@ namespace Ryujinx.Graphics.Shader.Instructions
                     zero = context.FP32ConvertToFP64(zero);
                 }
 
-                context.Copy(GetZF(), context.FPCompareEqual(dest, zero, fpType));
-                context.Copy(GetNF(), context.FPCompareLess(dest, zero, fpType));
+                // A result that is not a number sets both flags: what the condition codes NAN and the unordered comparisons read
+                Operand nan = context.IsNan(dest, fpType);
+                context.Copy(GetZF(), context.BitwiseOr(context.FPCompareEqual(dest, zero, fpType), nan));
+                context.Copy(GetNF(), context.BitwiseOr(context.FPCompareLess(dest, zero, fpType), nan));
             }
         }
 

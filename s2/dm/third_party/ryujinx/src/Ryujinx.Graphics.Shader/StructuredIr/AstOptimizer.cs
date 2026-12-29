@@ -27,9 +27,9 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
 
                         // Banana Native: a source with side effects is never propagated: its assignment stays (below), so a copy at the use ran it twice
                         // (nx2android c6b211c: Pokémon Legends: Z-A's culling compute shaders did each warp's atomic add twice, and the GPU time grew every frame)
-                        if (propVar.Defs.Count == 1 && isWorthPropagating && !HasSideEffects(assignment.Source))
+                        if (propVar.Defs.Count == 1 && isWorthPropagating && !HasSideEffects(assignment.Source) && !DependsOnPlace(assignment.Source))
                         {
-                            PropagateExpression(propVar, assignment.Source);
+                            PropagateExpression(propVar, assignment.Source, targetLanguage);
                         }
 
                         // Banana Native: not when the source has side effects: an atomic whose result is never read went with its assignment (nx2android 44eca7e:
@@ -58,6 +58,40 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
             };
         }
 
+        // Whether the value could be another one at its use, so that it has to be computed where the program has it:
+        // - a read moved to its use could pass a write in between and return the new value: two values swapped in shared memory became one value twice
+        // - so could a value made from a local with several assignments, such as a loop's: with next = a + b; a = b; b = next, the sum was made after a had changed
+        // - what a pixel's neighbours or a subgroup's other invocations take part in changes inside a branch or loop that only some of them enter
+        private static bool DependsOnPlace(IAstNode source)
+        {
+            if (source is AstOperand operand)
+            {
+                return operand.Defs.Count > 1;
+            }
+
+            if (source is not AstOperation operation)
+            {
+                return false;
+            }
+
+            for (int index = 0; index < operation.SourcesCount; index++)
+            {
+                if (operation.GetSource(index) is AstOperand { Defs.Count: > 1 })
+                {
+                    return true;
+                }
+            }
+
+            Instruction inst = operation.Inst & Instruction.Mask;
+
+            return inst switch
+            {
+                Instruction.Load => operation.StorageKind is not (StorageKind.Input or StorageKind.InputPerPatch or StorageKind.ConstantBuffer),
+                Instruction.ImageLoad or Instruction.TextureSample or Instruction.Lod or Instruction.Ddx or Instruction.Ddy or Instruction.SwizzleAdd => true,
+                _ => LoopExitCohort.IsSubgroupInst(inst),
+            };
+        }
+
         private static bool IsWorthPropagating(IAstNode source)
         {
             if (source is not AstOperation srcOp)
@@ -73,7 +107,7 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
             return srcOp.GetSource(0) is AstOperand || srcOp.Inst == Instruction.Copy;
         }
 
-        private static void PropagateExpression(AstOperand propVar, IAstNode source)
+        private static void PropagateExpression(AstOperand propVar, IAstNode source, TargetLanguage targetLanguage)
         {
             IAstNode[] uses = propVar.Uses.ToArray();
 
@@ -85,6 +119,13 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
                 }
                 else if (useNode is AstOperation useOperation)
                 {
+                    // SPIR-V calls pass the address of each argument local prepared by
+                    // StructuredProgram. Substituting its value loses that pointer.
+                    if (targetLanguage == TargetLanguage.Spirv && (useOperation.Inst & Instruction.Mask) == Instruction.Call)
+                    {
+                        continue;
+                    }
+
                     for (int srcIndex = 0; srcIndex < useOperation.SourcesCount; srcIndex++)
                     {
                         if (useOperation.GetSource(srcIndex) == propVar)

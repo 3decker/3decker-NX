@@ -18,6 +18,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             const InstProps N = InstProps.None;
 
+            x(0x237, InstName.Idp, AImma, N);
+            x(0x23d, InstName.Idp, ABmma, N);
             x(0x23c, InstName.Hfma2, AHmma, N);
             x(0x83b, InstName.Lds, ALdsm, N);
             x(0x23a, InstName.Mov, AMovm, N);
@@ -138,6 +140,178 @@ namespace Ryujinx.Graphics.Shader.Instructions
         private static Operand AHalf(EmitterContext context, Operand packed, int half)
         {
             return half == 0 ? context.UnpackHalf2x16Low(packed) : context.UnpackHalf2x16High(packed);
+        }
+
+        // Dense SM86 BMMA.88128. Each group of four lanes holds one 128-bit
+        // row of A and one 128-bit column of B. Each lane writes two columns.
+        public static void ABmma(EmitterContext context)
+        {
+            AmpereOp x = new(context.CurrOp);
+            if (x.Bits(12, 16) != 7 || x.Bits(40, 64) != 0 || x.Field(72, 105) is not (0x104 or 0x144))
+            {
+                throw AFail(context, "BMMA shape or controls");
+            }
+
+            ShaderDefinitions defs = context.TranslatorContext.Definitions;
+            int subgroup = context.TranslatorContext.GpuAccessor.QueryHostSubgroupSize();
+            if (defs.Stage != ShaderStage.Compute || subgroup is not (32 or 64) ||
+                (defs.ComputeLocalSizeX * defs.ComputeLocalSizeY * defs.ComputeLocalSizeZ) % 32 != 0)
+            {
+                throw AFail(context, "BMMA requires complete compute warps");
+            }
+
+            static bool Pair(int reg) => (reg & 1) == 0 && reg + 1 < RegisterConsts.RegisterZeroIndex;
+            if (!Pair(x.Rd) || (x.Rc != RegisterConsts.RegisterZeroIndex && !Pair(x.Rc)))
+            {
+                throw AFail(context, "BMMA register group");
+            }
+
+            bool useAnd = x.Bit(78);
+            Operand lane = ALaneId(context);
+            Operand aBase = context.BitwiseAnd(lane, Const(28));
+            Operand bBase = context.ShiftLeft(context.BitwiseAnd(lane, Const(3)), Const(3));
+            Operand[] sums = { AGpr(x.Rc), AGpr(x.Rc + 1) };
+            for (int j = 0; j < 4; j++)
+            {
+                Operand a = AShuffle(context, AGpr(x.Ra), context.IAdd(aBase, Const(j)));
+                for (int col = 0; col < 2; col++)
+                {
+                    Operand b = AShuffle(context, AGpr(x.Rb), context.IAdd(bBase, Const(4 * col + j)));
+                    Operand bits = useAnd ? context.BitwiseAnd(a, b) : context.BitwiseExclusiveOr(a, b);
+                    sums[col] = context.IAdd(sums[col], context.BitCount(bits));
+                }
+            }
+
+            // Sources may overlap either destination. Both results wrap modulo 2^32.
+            context.Copy(Register(x.Rd, RegisterType.Gpr), sums[0]);
+            context.Copy(Register(x.Rd + 1, RegisterType.Gpr), sums[1]);
+        }
+
+        // Dense SM86 IMMA. A row, B column and signed C/D accumulators are distributed
+        // over a full warp. Sparse, predicated and mixed element widths stay unsupported.
+        public static void AImma(EmitterContext context)
+        {
+            AmpereOp x = new(context.CurrOp);
+            ShaderDefinitions defs = context.TranslatorContext.Definitions;
+            int subgroup = context.TranslatorContext.GpuAccessor.QueryHostSubgroupSize();
+            int size = x.Bits(75, 76) | (x.Bits(85, 87) << 1);
+            int bits = x.Bit(83) ? 4 : 8;
+            bool valid = size switch
+            {
+                0 or 4 => bits == 8,
+                2 or 6 => bits == 4,
+                5 => true,
+                _ => false,
+            };
+
+            if (!valid || x.Bit(83) != x.Bit(84) || x.Bits(12, 16) != 7 || x.Bits(40, 64) != 0 ||
+                x.Bits(72, 75) != 4 || x.Bit(77) || x.Bits(79, 82) != 0 || x.Bits(87, 105) != 0)
+            {
+                throw AFail(context, "IMMA shape or controls");
+            }
+
+            if (defs.Stage != ShaderStage.Compute || subgroup is not (32 or 64) ||
+                (defs.ComputeLocalSizeX * defs.ComputeLocalSizeY * defs.ComputeLocalSizeZ) % 32 != 0)
+            {
+                throw AFail(context, "IMMA requires complete compute warps");
+            }
+
+            int rows = size < 4 ? 1 : 2;
+            int blocks = size == 6 || (size == 5 && bits == 8) ? 2 : 1;
+            int count = rows * 2;
+            bool packRows = size == 6; // m16n8k64, four-bit inputs.
+            static bool Aligned(int reg, int words) => reg == RegisterConsts.RegisterZeroIndex ||
+                (reg % words == 0 && reg + words <= RegisterConsts.RegisterZeroIndex);
+
+            if (!Aligned(x.Ra, rows * blocks) || !Aligned(x.Rb, blocks) || !Aligned(x.Rc, count) ||
+                !Aligned(x.Rd, count) || x.Rd == RegisterConsts.RegisterZeroIndex)
+            {
+                throw AFail(context, "IMMA register group");
+            }
+
+            // Lanes in a group of four own consecutive packets of K. A uses the
+            // current group and B uses the two groups for this lane's output columns.
+            Operand lane = ALaneId(context);
+            Operand aBase = context.BitwiseAnd(lane, Const(28));
+            Operand bBase = context.ShiftLeft(context.BitwiseAnd(lane, Const(3)), Const(3));
+            Operand[] sums = new Operand[count];
+            Operand[] a = new Operand[rows], b = new Operand[2];
+
+            Operand Extract(Operand v, int offset, bool signed) => signed
+                ? context.BitfieldExtractS32(v, Const(offset), Const(bits))
+                : context.BitfieldExtractU32(v, Const(offset), Const(bits));
+
+            for (int block = 0; block < blocks; block++)
+            {
+                for (int j = 0; j < 4; j++)
+                {
+                    Operand src = context.IAdd(aBase, Const(j));
+                    for (int row = 0; row < rows; row++)
+                    {
+                        a[row] = AShuffle(context, AGpr(x.Ra + block * rows + row), src);
+                    }
+                    for (int col = 0; col < 2; col++)
+                    {
+                        b[col] = AShuffle(context, AGpr(x.Rb + block), context.IAdd(bBase, Const(4 * col + j)));
+                    }
+
+                    for (int offset = 0; offset < 32; offset += bits)
+                    {
+                        Operand b0 = Extract(b[0], offset, x.Bit(78));
+                        Operand b1 = Extract(b[1], offset, x.Bit(78));
+                        for (int row = 0; row < (packRows ? 1 : rows); row++)
+                        {
+                            Operand v = Extract(a[row], offset, x.Bit(76));
+                            if (packRows)
+                            {
+                                // Share the multiply across rows using A0 + 2^16 * A1.
+                                Operand high = Extract(a[1], offset, x.Bit(76));
+                                v = context.IAdd(v, context.ShiftLeft(high, Const(16)));
+                            }
+
+                            for (int col = 0; col < 2; col++)
+                            {
+                                int i = 2 * row + col;
+                                Operand product = context.IMultiply(v, col == 0 ? b0 : b1);
+                                sums[i] = sums[i] == null ? product : context.IAdd(sums[i], product);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (packRows)
+            {
+                // Each dot is bounded by 64 * 15 * 15 = 14400. Biasing the
+                // low dot makes it nonnegative, canceling any borrow into the
+                // high dot. Recover both signed values before adding C.
+                for (int col = 0; col < 2; col++)
+                {
+                    Operand packed = sums[col];
+                    sums[col] = context.BitfieldExtractS32(packed, Const(0), Const(16));
+                    sums[2 + col] = context.BitfieldExtractS32(context.IAdd(packed, Const(0x8000)), Const(16), Const(16));
+                }
+            }
+
+            // A dot product fits in s32 (at most 32 * 255 * 255). Only adding
+            // C can overflow. Read every source before writing overlapping D.
+            for (int i = 0; i < count; i++)
+            {
+                Operand c = AGpr(x.Rc + i);
+                Operand sum = context.IAdd(sums[i], c);
+                if (x.Bit(82))
+                {
+                    Operand signChange = context.BitwiseAnd(context.BitwiseExclusiveOr(c, sum),
+                        context.BitwiseExclusiveOr(sums[i], sum));
+                    Operand limit = context.ConditionalSelect(context.ICompareLess(c, Const(0)), Const(int.MinValue), Const(int.MaxValue));
+                    sum = context.ConditionalSelect(context.ICompareLess(signChange, Const(0)), limit, sum);
+                }
+                sums[i] = sum;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                context.Copy(Register(x.Rd + i, RegisterType.Gpr), sums[i]);
+            }
         }
 
         // HMMA.16816 / .1688 Rd, Ra, Rb, Rc: D (16 x 8) = A (16 x 16, or 16 x 8) * B (16 x 8, or 8 x 8) + C. Size 75 / 78 (0 m16n8k8, 1 m16n8k16), F32 accumulator and result
@@ -360,14 +534,14 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
         // .FTZ (80) of HSETP2 / HSET2: a subnormal half compares as zero, as FSETP.FTZ's float does (AFtz). The lanes are unpacked to 32 bits, where a half's subnormals
         // are normal floats, so FlushDenormal's bound would never flush them: the half's own bound is 2^-14
-        private static (Operand[] A, Operand[] B) AHalfFtz(EmitterContext context, AmpereOp x, (Operand[] A, Operand[] B) src)
+        private static (Operand[] A, Operand[] B) AHalfFtz(EmitterContext context, AmpereOp x, (Operand[] A, Operand[] B) src, bool keepSign = false)
         {
             if (!x.Bit(80))
             {
                 return src;
             }
 
-            Operand[] Flush(Operand[] v) => [.. v.Select(l => context.ConditionalSelect(context.FPCompareLess(context.FPAbsolute(l), ConstF(6.1035156e-05f)), ConstF(0), l))];
+            Operand[] Flush(Operand[] v) => [.. v.Select(l => context.ConditionalSelect(context.FPCompareLess(context.FPAbsolute(l), ConstF(6.1035156e-05f)), keepSign ? context.BitwiseAnd(l, Const(int.MinValue)) : ConstF(0), l))];
 
             return (Flush(src.A), Flush(src.B));
         }
@@ -391,8 +565,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand p = APred(context, x, 87, 90);
             BoolOp bop = (BoolOp)x.Bits(69, 71);
 
-            ASetPred(context, x.Bits(81, 84), GetPredLogicalOp(context, bop, lo, p));
-            ASetPred(context, x.Bits(84, 87), GetPredLogicalOp(context, bop, hi, p));
+            ASetPredPair(context, x, GetPredLogicalOp(context, bop, lo, p), GetPredLogicalOp(context, bop, hi, p));
         }
 
         // HSET2 Rd, a, b, P: each half 1.0 (.BF, 71) or all ones where (comparison bop P) holds, else 0
@@ -419,21 +592,25 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             AmpereOp x = new(context.CurrOp);
 
-            if (x.Bit(78) || x.Bit(81) || x.Bit(82) || x.Bit(85))
+            if (x.Bit(78) || x.Bit(85))
             {
-                throw AFail(context, "HMNMX2 .F32 / .NAN / .XORSIGN / .BF16");
+                throw AFail(context, "HMNMX2 .F32 / .BF16");
             }
 
-            (Operand[] a, Operand[] b) = AHalfSecond(context, x);
+            (Operand[] a, Operand[] b) = AHalfFtz(context, x, AHalfSecond(context, x), keepSign: true);
             Operand p = APred(context, x, 87, 90);
             Operand[] r = new Operand[2];
+            (ASrc plainA, ASrc plainB) = ASecond(context, x, neg: false, abs: false);
 
             for (int i = 0; i < 2; i++)
             {
+                int lane = i;
                 r[i] = context.ConditionalSelect(p, context.FPMinimum(a[i], b[i]), context.FPMaximum(a[i], b[i]));
+                r[i] = AMinMaxModes(context, x, r[i], a[i], b[i], () => context.BitwiseExclusiveOr(
+                    AHalfLanes(context, plainA, x.Bits(74, 76))[lane], AHalfLanes(context, plainB, x.Bits(60, 62))[lane]));
             }
 
-            ASet(context, x, context.PackHalf2x16(r[0], r[1]));
+            ASet(context, x, AHalfFtzResult(context, x, context.PackHalf2x16(r[0], r[1])));
         }
     }
 }

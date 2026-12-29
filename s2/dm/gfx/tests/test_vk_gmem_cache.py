@@ -77,7 +77,7 @@ M = 0xffffffff
 def sg(v): return v - (1 << 32) if v & 0x80000000 else v
 
 
-BIN = {128: lambda a, b: (a + b) & M, 130: lambda a, b: (a - b) & M, 132: lambda a, b: (a * b) & M, 194: lambda a, b: a >> b, 196: lambda a, b: (a << b) & M,
+BIN = {128: lambda a, b: (a + b) & M, 130: lambda a, b: (a - b) & M, 132: lambda a, b: (a * b) & M, 194: lambda a, b: a >> b, 195: lambda a, b: sg(a) >> b & M, 196: lambda a, b: (a << b) & M,
        197: lambda a, b: a | b, 198: lambda a, b: a ^ b, 199: lambda a, b: a & b, 170: lambda a, b: a == b, 171: lambda a, b: a != b, 176: lambda a, b: a < b,
        178: lambda a, b: a <= b, 177: lambda a, b: sg(a) < sg(b), 179: lambda a, b: sg(a) <= sg(b), 172: lambda a, b: a > b, 173: lambda a, b: sg(a) > sg(b),
        174: lambda a, b: a >= b, 175: lambda a, b: sg(a) >= sg(b), 166: lambda a, b: a or b, 167: lambda a, b: a and b, 164: lambda a, b: a == b, 165: lambda a, b: a != b}
@@ -162,7 +162,11 @@ def run(m, table, io, mem=None, reads=None):
             elif op == 154: val[r] = any(val[x[3]])   # OpAny
             elif op == 155: val[r] = all(val[x[3]])   # OpAll
             elif op == 168: val[r] = not val[x[3]]   # OpLogicalNot
-            elif op == spv.OP_SELECT: val[r] = val[x[4]] if val[x[3]] else val[x[5]]
+            elif op == 200: val[r] = ~val[x[3]] & M   # OpNot
+            elif op == spv.OP_SELECT:
+                c, a1, a0 = (val[i] for i in x[3:6])
+                if isinstance(c, tuple): a1, a0 = (v if isinstance(v, tuple) else (v,) * len(c) for v in (a1, a0))   # (a vector variable not written yet reads as a plain 0)
+                val[r] = tuple(p if q else z for q, p, z in zip(c, a1, a0)) if isinstance(c, tuple) else a1 if c else a0
             elif op in (227, 241):   # the log's atomic load / or (no effect on what is read)
                 val[r] = 0
             elif op == 151: val[r] = (val[x[3]] * val[x[4]] & M, val[x[3]] * val[x[4]] >> 32)   # OpUMulExtended

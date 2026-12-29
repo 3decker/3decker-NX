@@ -25,6 +25,10 @@ namespace Ryujinx.Graphics.Shader.Instructions
             alu(0x009, InstName.Fmnmx, AFmnmx);
             alu(0x00a, InstName.Fset, AFset);
             alu(0x00b, InstName.Fsetp, AFsetp, writesRd: false);
+            alu(0x02a, InstName.Dsetp, ADsetp, writesRd: false);
+            alu(0x028, InstName.Dmul, ADmul);
+            alu(0x029, InstName.Dadd, ADadd);
+            alu(0x02b, InstName.Dfma, ADfma);
             alu(0x008, InstName.Sel, AFsel);
             alu(0x108, InstName.Mufu, AMufu);
             alu(0x105, InstName.F2i, AF2i);
@@ -34,11 +38,15 @@ namespace Ryujinx.Graphics.Shader.Instructions
             alu(0x045, InstName.I2f, AI2fp);
             alu(0x043, InstName.F2i, AF2ip);
             alu(0x107, InstName.F2f, AFrnd);
+            alu(0x113, InstName.F2f, AFrnd64);
             alu(0x104, InstName.F2f, AF2f);
+            alu(0x110, InstName.F2f, AF2f64);
+            alu(0x0ba, InstName.F2f, AF2fp, uniform: true);
             alu(0x03e, InstName.F2f, AF2fp);
             alu(0x030, InstName.Hadd2, AHadd2);
             alu(0x032, InstName.Hmul2, AHmul2);
             alu(0x031, InstName.Hfma2, AHfma2);
+            alu(0x035, InstName.Hfma2, AHfma2);   // HFMA2.MMA: another unit, the same results (recorded on a Jetson Orin)
             alu(0x002, InstName.Mov, AMov);
             alu(0x007, InstName.Sel, ASel);
             alu(0x087, InstName.Sel, ASel, uniform: true);
@@ -49,6 +57,11 @@ namespace Ryujinx.Graphics.Shader.Instructions
             alu(0x024, InstName.Imad, AImad);
             alu(0x0a4, InstName.Imad, AImad, uniform: true);
             alu(0x025, InstName.Imad, AImadWide);
+            x(0x215, InstName.Vabsdiff4, AVabsdiff4, N);
+            x(0x226, InstName.Idp, AIdp, N);
+            x(AmpereOpcodes.IdpC, InstName.Idp, AIdp, N);
+            x(0xc26, InstName.Idp, AIdp, N);
+            x(0x826, InstName.Idp, AIdp, N);
             alu(0x027, InstName.Imad, AImadHi);
             alu(0x0a5, InstName.Imad, AImadWide, uniform: true);
             alu(0x012, InstName.Lop3, ALop3);
@@ -59,6 +72,9 @@ namespace Ryujinx.Graphics.Shader.Instructions
             alu(0x091, InstName.Lea, ALea, uniform: true);
             alu(0x017, InstName.Imnmx, AImnmx);
             alu(0x085, InstName.Imnmx, AImnmx, uniform: true);
+            alu(0x038, InstName.I2i, AI2i);
+            alu(0x014, InstName.Vabsdiff, AVabsdiff);
+            x(0x21f, InstName.Psetp, APlop3Sign, N, writesRd: false);
             alu(0x013, InstName.I2i, AIabs);
             alu(0x016, InstName.Prmt, APrmt);
             alu(0x096, InstName.Prmt, APrmt, uniform: true);
@@ -71,6 +87,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             alu(0x01a, InstName.Bfe, ASgxt);
             alu(0x09a, InstName.Bfe, ASgxt, uniform: true);
             alu(0x01b, InstName.Bfe, ABmsk);
+            alu(0x09b, InstName.Bfe, ABmsk, uniform: true);
 
             x(0x882, InstName.Mov, AUMov, N, uniform: true);
             x(0x883, InstName.P2r, AUp2ur, N, uniform: true);
@@ -120,7 +137,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             (ASrc a, ASrc b) = ASecond(context, x);
 
             Operand fa = AFloat(context, a), fb = AFloat(context, b);
-            Operand res = AFmz(context, x, fa, fb, context.FPMultiply(fa, fb), ConstF(0));
+            Operand res = EmitFmz(context, x.Bit(76), fa, fb, context.FPMultiply(fa, fb), ConstF(0));
 
             // Bits 84..86: the product times 2^(v - 4) (4: no scale)
             int scale = x.Bits(84, 87);
@@ -144,15 +161,15 @@ namespace Ryujinx.Graphics.Shader.Instructions
             (ASrc a, ASrc b, ASrc c) = AAluSrcs(context, x);
 
             Operand fa = AFloat(context, a), fb = AFloat(context, b), fc = AFloat(context, c);
-            Operand res = AFmz(context, x, fa, fb, context.FPFusedMultiplyAdd(fa, fb, fc), fc);
+            Operand res = EmitFmz(context, x.Bit(76), fa, fb, context.FPFusedMultiplyAdd(fa, fb, fc), fc);
 
             ASet(context, x, context.FPSaturate(res, x.Bit(77)));
         }
 
-        // .FMZ (bit 76 of FMUL and FFMA, NAK's dnz): a product with a zero factor is zero, whatever the other factor (Direct3D 9's rule; Inf or NaN times 0 is 0, not NaN)
-        private static Operand AFmz(EmitterContext context, AmpereOp x, Operand a, Operand b, Operand res, Operand zeroProduct)
+        // .FMZ (Ampere: bit 76 of FMUL, FFMA, HMUL2 and HFMA2, NAK's dnz; Maxwell: value 2 of the FMZ field): a product with a zero factor is zero, whatever the other factor (Direct3D 9's rule; Inf or NaN times 0 is 0, not NaN)
+        private static Operand EmitFmz(EmitterContext context, bool fmz, Operand a, Operand b, Operand res, Operand zeroProduct)
         {
-            if (!x.Bit(76))
+            if (!fmz)
             {
                 return res;
             }
@@ -167,13 +184,98 @@ namespace Ryujinx.Graphics.Shader.Instructions
             AmpereOp x = new(context.CurrOp);
             (ASrc a, ASrc b) = ASecond(context, x);
 
+            // max.ftz(+0, x) returns x only for positive normals and +infinity.
+            // Subtract the lower bound then use one unsigned comparison to reject
+            // zeros, subnormals, negative values and NaNs of either sign.
+            if (x.Opcode == 0x209 && x.Bits(80, 91) == 0x781 && x.Bits(40, 62) == 0 &&
+                x.Bits(62, 80) == 0 && x.Bits(91, 105) == 0 &&
+                (x.Ra == RegisterConsts.RegisterZeroIndex || x.Rb == RegisterConsts.RegisterZeroIndex))
+            {
+                Operand value = AGet(context, x.Ra == RegisterConsts.RegisterZeroIndex ? b : a);
+                Operand offset = context.ISubtract(value, Const(0x00800000));
+                Operand keep = context.ICompareLessUnsigned(offset, Const(0x7f000001));
+                ASet(context, x, context.ConditionalSelect(keep, value, Const(0)));
+                return;
+            }
+
             Operand srcA = AFloat(context, a);
             Operand srcB = AFloat(context, b);
 
             // The predicate (87..90) picks the minimum where it holds
             Operand res = context.ConditionalSelect(APred(context, x, 87, 90), context.FPMinimum(srcA, srcB), context.FPMaximum(srcA, srcB));
 
-            ASet(context, x, res);
+            ASet(context, x, AMinMaxModes(context, x, res, srcA, srcB, () => context.BitwiseExclusiveOr(AGet(context, a), AGet(context, b))));
+        }
+
+        // FMNMX and HMNMX2 .NAN (81): the canonical NaN where either source is one, not the other source. .XORSIGN (82): the result takes the exclusive or of the sources' signs, read
+        // before their modifiers (clamping x to -b..b is min.xorsign(|x|, b)); a NaN from two NaNs, or from .NAN, stays canonical. signs: a word with that exclusive or in its top bit
+        private static Operand AMinMaxModes(EmitterContext context, AmpereOp x, Operand res, Operand a, Operand b, Func<Operand> signs)
+        {
+            if (!x.Bit(81) && !x.Bit(82))
+            {
+                return res;
+            }
+
+            Operand nanA = context.IsNan(a, Instruction.FP32);
+            Operand nanB = context.IsNan(b, Instruction.FP32);
+            Operand nan = x.Bit(81) ? context.BitwiseOr(nanA, nanB) : context.BitwiseAnd(nanA, nanB);
+
+            if (x.Bit(82))
+            {
+                res = context.BitwiseOr(context.BitwiseAnd(res, Const(int.MaxValue)), context.BitwiseAnd(signs(), Const(int.MinValue)));
+            }
+
+            return context.ConditionalSelect(nan, Const(int.MaxValue), res);
+        }
+
+        private static Operand AFloatSetComparison(EmitterContext context, AmpereOp x, ASrc a, ASrc b)
+        {
+            FComp op = (FComp)x.Bits(76, 80);
+            Operand left = AFloat(context, a);
+            Operand right = AFloat(context, b);
+
+            // Only the two-source SM86 layouts. Uniform ALU instructions have separate opcodes.
+            bool KnownForm() => x.Form switch
+            {
+                1 => x.Bits(40, 62) == 0 && !x.Bit(91),
+                4 => !x.Bit(91),
+                // Bit 91 names the buffer by a handle, whose uniform register is at 32..37.
+                5 => x.Bits(x.Bit(91) ? 38 : 32, 40) == 0 && x.Bits(59, 62) == 0 && (!x.Bit(91) || x.Bits(54, 59) == 0),
+                6 => x.Bits(38, 62) == 0 && x.Bit(91),
+                _ => false,
+            };
+
+            const int Exponent = 0x7f800000;
+
+            if (!x.Bit(80) || op is FComp.F or FComp.T or FComp.Num or FComp.Nan ||
+                (b.Kind == AKind.Imm && (b.Value & Exponent) != 0) ||
+                x.Rc != 0 || x.Bits(92, 105) != 0 || x.Bits(74, 76) == 3 ||
+                (x.Bits(0, 9) == 0x00a ? x.Bits(81, 87) != 0 : x.Rd != 0) || !KnownForm())
+            {
+                return GetFPComparison(context, op, left, right);
+            }
+
+            // Flushing preserves every ordering except between two zeros or subnormals.
+            // If both exponents are zero, both inputs compare equal regardless of sign.
+            bool leftZero = a.IsZeroReg;
+            // The early return excluded immediates with a nonzero exponent.
+            bool rightZero = b.IsZeroReg || b.Kind == AKind.Imm;
+            Operand bits = leftZero ? right : rightZero ? left : context.BitwiseOr(left, right);
+            Operand exponent = context.BitwiseAnd(bits, Const(Exponent));
+            if ((leftZero || rightZero) && op is FComp.Eq or FComp.Neu)
+            {
+                return op == FComp.Eq ? context.ICompareEqual(exponent, Const(0)) : context.ICompareNotEqual(exponent, Const(0));
+            }
+
+            // Each unordered relation is the complement of the inverse ordered one.
+            bool unordered = (op & FComp.Nan) != 0;
+            FComp ordered = unordered ? op ^ FComp.T : op;
+            Operand compare = GetFPComparison(context, ordered, left, right);
+            Operand result = (ordered & FComp.Eq) != 0
+                ? context.BitwiseOr(compare, context.ICompareEqual(exponent, Const(0)))
+                : context.BitwiseAnd(compare, context.ICompareNotEqual(exponent, Const(0)));
+
+            return unordered ? context.BitwiseNot(result) : result;
         }
 
         // FSET Rd, a, b: 1.0 where (a cmp b) bop P (87..90) holds, else 0.0
@@ -182,7 +284,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             AmpereOp x = new(context.CurrOp);
             (ASrc a, ASrc b) = ASecond(context, x);
 
-            Operand res = GetFPComparison(context, (FComp)x.Bits(76, 80), AFloat(context, a), AFloat(context, b));
+            Operand res = AFloatSetComparison(context, x, a, b);
             res = GetPredLogicalOp(context, (BoolOp)x.Bits(74, 76), res, APred(context, x, 87, 90));
 
             ASet(context, x, context.ConditionalSelect(res, ConstF(1), Const(0)));
@@ -194,11 +296,142 @@ namespace Ryujinx.Graphics.Shader.Instructions
             AmpereOp x = new(context.CurrOp);
             (ASrc a, ASrc b) = ASecond(context, x);
 
-            Operand cmp = GetFPComparison(context, (FComp)x.Bits(76, 80), AFloat(context, a), AFloat(context, b));
+            Operand cmp = AFloatSetComparison(context, x, a, b);
             Operand p = APred(context, x, 87, 90);
             BoolOp bop = (BoolOp)x.Bits(74, 76);
 
             ASetPredPair(context, x, GetPredLogicalOp(context, bop, cmp, p), GetPredLogicalOp(context, bop, context.BitwiseNot(cmp), p));
+        }
+
+        // DADD Rd, a, c / DMUL Rd, a, b / DFMA Rd, a, b, c: word pairs, an immediate being the high word, rounded as 78..79 say. MultiplyAddDouble gives the exact result
+        // from 32-bit integers, with or without FP64 on the host
+        public static void ADadd(EmitterContext context)
+        {
+            AmpereOp x = new(context.CurrOp);
+            (ASrc a, _, ASrc c) = AAluSrcs(context, x);
+
+            ASetDouble(context, x, AddDouble(context, ADouble(context, a), ADouble(context, c), (RoundMode)x.Bits(78, 80)));
+        }
+
+        public static void ADmul(EmitterContext context)
+        {
+            AmpereOp x = new(context.CurrOp);
+            (ASrc a, ASrc b, _) = AAluSrcs(context, x);
+
+            ASetDouble(context, x, MultiplyDouble(context, ADouble(context, a), ADouble(context, b), (RoundMode)x.Bits(78, 80)));
+        }
+
+        public static void ADfma(EmitterContext context)
+        {
+            AmpereOp x = new(context.CurrOp);
+            (ASrc a, ASrc b, ASrc c) = AAluSrcs(context, x);
+
+            ASetDouble(context, x, MultiplyAddDouble(context, ADouble(context, a), ADouble(context, b), ADouble(context, c), (RoundMode)x.Bits(78, 80)));
+        }
+
+        private static (Operand Low, Operand High) ADouble(EmitterContext context, ASrc s)
+        {
+            return DoubleModifiers(context, s.Kind == AKind.Imm ? (Const(0), Const(s.Value)) : (AGet(context, s), AGetHigh(context, s)), s.Abs, s.Neg);
+        }
+
+        private static void ASetDouble(EmitterContext context, AmpereOp x, (Operand Low, Operand High) res)
+        {
+            if (x.Rd != RegisterConsts.RegisterZeroIndex)
+            {
+                context.Copy(Register(x.Rd, RegisterType.Gpr), res.Low);
+                context.Copy(Register(x.Rd + 1, RegisterType.Gpr), res.High);
+            }
+        }
+
+        // SM86 DSETP compares binary64 values from word pairs, even on a host without FP64.
+        public static void ADsetp(EmitterContext context)
+        {
+            AmpereOp x = new(context.CurrOp);
+            FComp cmp = (FComp)x.Bits(76, 80);
+            BoolOp logic = (BoolOp)x.Bits(74, 76);
+
+            static bool Pair(int index, int zero) => index == zero || ((index & 1) == 0 && index + 1 < zero);
+
+            bool validB = x.Form switch
+            {
+                1 => Pair(x.Rb, RegisterConsts.RegisterZeroIndex) && x.Bits(40, 62) == 0,
+                2 => true, // The immediate supplies the high word. Bits 62 and 63 are data.
+                3 => x.Bits(32, 41) == 0 && x.Bits(59, 62) == 0,
+                7 => Pair(x.Bits(32, 38), RegisterConsts.UniformZeroIndex) && x.Bits(38, 62) == 0,
+                _ => false,
+            };
+
+            // Only the ordinary, single-predicate comparisons. MIN and MAX use different rules.
+            if (!validB || !Pair(x.Ra, RegisterConsts.RegisterZeroIndex) || x.Bit(91) != (x.Form == 7) ||
+                x.Rd != 0 || x.Rc != 0 || x.Bit(80) || x.Bits(92, 105) != 0 ||
+                cmp is FComp.F or FComp.T || logic > BoolOp.Xor || x.Bits(84, 87) != RegisterConsts.PredicateTrueIndex)
+            {
+                throw AFail(context, "DSETP operand");
+            }
+
+            (ASrc a, ASrc b) = ASecond(context, x);
+
+            (Operand Low, Operand High, Operand Magnitude, Operand Nan) Read(ASrc src)
+            {
+                Operand lo = src.Kind == AKind.Imm ? Const(0) : AGet(context, src);
+                Operand hi = src.Kind == AKind.Imm ? Const(src.Value) : AGetHigh(context, src);
+                Operand mag = context.BitwiseAnd(hi, Const(int.MaxValue));
+                hi = src.Abs ? mag : hi;
+                hi = src.Neg ? context.BitwiseExclusiveOr(hi, Const(int.MinValue)) : hi;
+
+                Operand inf = Const(0x7ff00000);
+                Operand nan = context.BitwiseOr(context.ICompareGreaterUnsigned(mag, inf),
+                    context.BitwiseAnd(context.ICompareEqual(mag, inf), context.ICompareNotEqual(lo, Const(0))));
+
+                return (lo, hi, mag, nan);
+            }
+
+            var left = Read(a);
+            var right = Read(b);
+            Operand nan = context.BitwiseOr(left.Nan, right.Nan);
+            Operand result;
+
+            if (cmp is FComp.Num or FComp.Nan)
+            {
+                result = cmp == FComp.Nan ? nan : context.BitwiseNot(nan);
+            }
+            else
+            {
+                // Reduce GT to LT and LE to !LT with the operands reversed.
+                FComp relation = (FComp)((int)cmp & 7);
+                if (relation is FComp.Le or FComp.Gt)
+                {
+                    (left, right) = (right, left);
+                }
+
+                Operand hiEqual = context.ICompareEqual(left.High, right.High);
+                Operand same = context.BitwiseAnd(hiEqual, context.ICompareEqual(left.Low, right.Low));
+                Operand magnitudes = context.BitwiseOr(left.Magnitude, right.Magnitude);
+                Operand lows = context.BitwiseOr(left.Low, right.Low);
+                Operand zeros = context.ICompareEqual(context.BitwiseOr(magnitudes, lows), Const(0));
+                result = context.BitwiseOr(same, zeros);
+
+                if (relation is not (FComp.Eq or FComp.Ne))
+                {
+                    // Opposite signs order by sign. Two negatives reverse unsigned order.
+                    Operand negative = context.ICompareLess(left.High, Const(0));
+                    Operand signsDiffer = context.ICompareLess(context.BitwiseExclusiveOr(left.High, right.High), Const(0));
+                    Operand rawLess = context.BitwiseOr(context.ICompareLessUnsigned(left.High, right.High),
+                        context.BitwiseAnd(hiEqual, context.ICompareLessUnsigned(left.Low, right.Low)));
+                    Operand less = context.ConditionalSelect(signsDiffer, negative, context.BitwiseExclusiveOr(negative, rawLess));
+                    result = context.BitwiseAnd(context.BitwiseNot(result), less);
+                }
+
+                if (relation is FComp.Le or FComp.Ne or FComp.Ge)
+                {
+                    result = context.BitwiseNot(result);
+                }
+
+                result = cmp >= FComp.Nan ? context.BitwiseOr(nan, result) : context.BitwiseAnd(context.BitwiseNot(nan), result);
+            }
+
+            Operand accum = APred(context, x, 87, 90);
+            ASetPred(context, x.Bits(81, 84), GetPredLogicalOp(context, logic, result, accum));
         }
 
         public static void AFsel(EmitterContext context)
@@ -236,10 +469,23 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 6 => context.UnpackDouble2x32High(context.FPReciprocal(context.PackDouble2x32(Const(0), res), Instruction.FP64)),
                 7 => context.UnpackDouble2x32High(context.FPReciprocalSquareRoot(context.PackDouble2x32(Const(0), res), Instruction.FP64)),
                 8 => context.FPSquareRoot(res),
+                9 => AHyperbolicTangent(context, res),
                 int op => throw AFail(context, $"MUFU op {op}"),
             };
 
             ASet(context, x, half ? context.PackHalf2x16(res, ConstF(0f)) : res);
+        }
+
+        // MUFU.TANH. Near zero the first form cancels, so the first three terms of the series replace it there: at the change both are within 2e-6 of the value
+        private static Operand AHyperbolicTangent(EmitterContext context, Operand x)
+        {
+            Operand far = context.FPSubtract(ConstF(1f), context.FPDivide(ConstF(2f),
+                context.FPAdd(context.FPExponentB2(context.FPMultiply(x, ConstF(2f / 0.6931472f))), ConstF(1f))));
+            Operand square = context.FPMultiply(x, x);
+            Operand series = context.FPAdd(context.FPMultiply(square, ConstF(2f / 15f)), ConstF(-1f / 3f));
+            Operand near = context.FPMultiply(x, context.FPAdd(context.FPMultiply(square, series), ConstF(1f)));
+
+            return context.ConditionalSelect(context.FPCompareLess(context.FPAbsNeg(x, true, false), ConstF(0.125f)), near, far);
         }
 
         // MUFU.SIN / COS take turns and use only their fraction, so a large argument keeps an exact angle. t * 2pi in float rounds away that fraction (at 2^20 turns a step of 0.4 rad), and
@@ -277,9 +523,52 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             Operand src = AGet(context, s);
 
+            // Scalar F32 NTZ. Bound the float before conversion, since a later integer clamp
+            // cannot repair an out-of-range cast. Unsigned floor equals truncation after clamping.
+            int round = x.Bits(78, 80);
+            bool narrow = signed ? size == 0 && round == 3 : size < 2 && (round is 1 or 3 || (size == 0 && round == 0));
+            if (narrow && x.Form == 1 && x.Ra == 0 && x.Field(40, 72) == 0 &&
+                x.Bits(73, 75) == 0 && x.Bit(77) && x.Field(80, 105) == 2ul << 4)
+            {
+                Operand clean = context.ConditionalSelect(context.IsNan(src), Const(0), src);
+                Operand value = context.Add(Instruction.FP32 | Instruction.Clamp, Local(), clean,
+                    ConstF(signed ? -128 : 0), ConstF(signed ? 127 : size == 0 ? 255 : 65535));
+                if (round == 0)
+                {
+                    value = context.FPRound(value);
+                }
+
+                ASet(context, x, signed ? context.FP32ConvertToS32(value) : context.FP32ConvertToU32(value));
+                return;
+            }
+
             if (srcSize == 1)
             {
                 src = x.Bits(60, 62) is 1 or 3 ? context.UnpackHalf2x16High(src) : context.UnpackHalf2x16Low(src);
+
+                // Unsigned NTZ, H0/H1. After clamping to nonnegative values the
+                // cast implements both floor and truncation. Byte nearest also fits.
+                RoundMode2 rounding = (RoundMode2)x.Bits(78, 80);
+                if (!signed && size < 2 && x.Form == 1 && x.Ra == 0 &&
+                    x.Bits(40, 60) == 0 && x.Bits(61, 72) == 0 && x.Bits(73, 75) == 0 &&
+                    x.Bit(77) && x.Bits(80, 105) == 1 << 4 &&
+                    (rounding is RoundMode2.Floor or RoundMode2.Trunc || (size == 0 && rounding == RoundMode2.Round)))
+                {
+                    // Translate +infinity to INT_MAX. Positive NaNs then wrap below
+                    // the lower bound, alongside negative values and negative NaNs.
+                    const int bias = 0x007fffff;
+                    int upper = size == 0 ? 0x437f0000 : 0x477fff00;
+                    Operand biased = context.IAdd(src, Const(bias));
+                    Operand bounded = context.IClampS32(biased, Const(bias), Const(upper + bias));
+                    Operand value = context.ISubtract(bounded, Const(bias));
+                    if (rounding == RoundMode2.Round)
+                    {
+                        value = context.FPRound(value);
+                    }
+
+                    ASet(context, x, context.FP32ConvertToU32(value));
+                    return;
+                }
             }
 
             EmitF2I(context, DstFmt.F32, dst, (RoundMode2)x.Bits(78, 80), src, x.Rd, s.Abs, s.Neg);
@@ -321,14 +610,29 @@ namespace Ryujinx.Graphics.Shader.Instructions
             {
                 bool signed = x.Bit(74);
                 Operand v = AGet(context, AOne(context, x, neg: false, abs: false));
-                Operand f = signed ? context.IConvertS32ToFP32(v) : context.IConvertU32ToFP32(v);
-                // f is an integer value, exact back in 32 bits unless it rounded up to 2^31 (signed) or 2^32, where it is above v anyway
-                Operand limit = ConstF(signed ? 2147483648f : 4294967296f);
-                Operand big = context.BitwiseNot(context.FPCompareLess(f, limit));
+                // Cap the initial conversion at the last in-range float. The next float (2^31 or 2^32)
+                // cannot convert back. Compare against the original integer so only .RP takes that last step.
+                Operand bounded = signed ? context.IMinimumS32(v, Const(0x7fffff80)) : context.IMinimumU32(v, Const(-256));
+                Operand f = signed ? context.IConvertS32ToFP32(bounded) : context.IConvertU32ToFP32(bounded);
                 Operand back = signed ? context.FP32ConvertToS32(f) : context.FP32ConvertToU32(f);
-                Operand gt = context.BitwiseOr(big, signed ? context.ICompareGreater(back, v) : context.ICompareGreaterUnsigned(back, v));
-                Operand lt = context.BitwiseAnd(context.BitwiseNot(big), signed ? context.ICompareLess(back, v) : context.ICompareLessUnsigned(back, v));
+                Operand gt = signed ? context.ICompareGreater(back, v) : context.ICompareGreaterUnsigned(back, v);
+                Operand lt = signed ? context.ICompareLess(back, v) : context.ICompareLessUnsigned(back, v);
                 ASet(context, x, ADirected(context, rnd, f, gt, lt, signed ? context.ICompareLess(v, Const(0)) : null));
+                return;
+            }
+
+            // To a half with .RM / .RP / .RZ. A byte is exact
+            if (srcSize != 0 && dstSize == 1 && rnd != 0)
+            {
+                bool signed = x.Bit(74);
+                Operand v = AGet(context, AOne(context, x, neg: false, abs: false));
+
+                if (srcSize == 1)
+                {
+                    v = signed ? context.BitfieldExtractS32(v, Const(select * 16), Const(16)) : context.BitfieldExtractU32(v, Const(select * 16), Const(16));
+                }
+
+                ASet(context, x, DirectedIntegerHalf(context, v, signed, (RoundMode)rnd, srcSize == 1));
                 return;
             }
 
@@ -364,18 +668,234 @@ namespace Ryujinx.Graphics.Shader.Instructions
             return r;
         }
 
+        // SM86 F2I from F64 to S64 or U64. Keep both result words until rounding and sign adjustment.
+        private static void AF2iDoubleToPair(EmitterContext context, AmpereOp x, Operand low, Operand high,
+            Operand exponent, Operand fraction, Operand negative, int rounding)
+        {
+            bool signed = x.Bit(72);
+            bool nearest = rounding == 0;
+            Operand upper = context.BitwiseOr(context.ShiftLeft(fraction, Const(11)), context.ShiftRightU32(low, Const(21)));
+            upper = context.BitwiseOr(upper, Const(int.MinValue));
+            Operand lower = context.ShiftLeft(low, Const(11));
+
+            // Shift the aligned significand by 0..63, retaining an extra guard bit for nearest even.
+            // Exponents outside that window are handled by the range checks below.
+            Operand distance = context.ISubtract(Const(nearest ? 1085 : 1086), exponent);
+            Operand whole = context.ICompareGreater(distance, Const(31));
+            Operand shift = context.BitwiseAnd(distance, Const(31));
+            Operand head = context.ConditionalSelect(whole, Const(0), upper);
+            Operand tail = context.ConditionalSelect(whole, upper, lower);
+            Operand cross = context.ShiftLeft(head, context.ISubtract(Const(31), shift));
+            Operand lo = context.BitwiseOr(context.ShiftRightU32(tail, shift), context.ShiftLeft(cross, Const(1)));
+            Operand hi = context.ShiftRightU32(head, shift);
+
+            // Unsigned floor already truncates after negative inputs clamp to zero.
+            bool directed = rounding == 2 || (signed && rounding == 1);
+            Operand tinyLow = Const(0);
+            Operand tinyHigh = Const(0);
+            if (nearest || directed)
+            {
+                Operand mask = context.ISubtract(context.ShiftLeft(Const(1), shift), Const(1));
+                Operand sticky = context.BitwiseOr(context.BitwiseAnd(tail, mask), context.ConditionalSelect(whole, lower, Const(0)));
+                Operand inc;
+                if (nearest)
+                {
+                    Operand oddOrSticky = context.BitwiseOr(context.BitwiseAnd(lo, Const(2)), sticky);
+                    Operand guard = context.BitwiseAnd(lo, Const(1));
+                    inc = context.ConditionalSelect(context.ICompareNotEqual(oddOrSticky, Const(0)), guard, Const(0));
+                    lo = context.BitwiseOr(context.ShiftRightU32(lo, Const(1)), context.ShiftLeft(hi, Const(31)));
+                    hi = context.ShiftRightU32(hi, Const(1));
+                }
+                else
+                {
+                    // Increment the magnitude only for a nonzero fraction directed away from zero.
+                    Operand step = rounding == 1
+                        ? context.ConditionalSelect(negative, Const(1), Const(0))
+                        : context.ConditionalSelect(negative, Const(0), Const(1));
+                    inc = context.ConditionalSelect(context.ICompareNotEqual(sticky, Const(0)), step, Const(0));
+
+                    // Below one the significand shift is out of range. Test both words
+                    // to distinguish signed zero from a subnormal before returning ±1.
+                    Operand bits = context.BitwiseOr(context.BitwiseAnd(high, Const(int.MaxValue)), low);
+                    Operand unit = context.ConditionalSelect(context.ICompareNotEqual(bits, Const(0)), step, Const(0));
+                    tinyLow = rounding == 1 ? context.ISubtract(Const(0), unit) : unit;
+                    tinyHigh = rounding == 1 ? tinyLow : Const(0);
+                }
+
+                Operand rounded = context.IAdd(lo, inc);
+                Operand carry = context.ICompareLessUnsigned(rounded, lo);
+                hi = context.IAdd(hi, context.ConditionalSelect(carry, Const(1), Const(0)));
+                lo = rounded;
+
+                if (nearest && !signed)
+                {
+                    // In [2^63, 2^64) the significand already fills both words and has no fractional bits.
+                    Operand fullWidth = context.ICompareEqual(exponent, Const(1086));
+                    lo = context.ConditionalSelect(fullWidth, lower, lo);
+                    hi = context.ConditionalSelect(fullWidth, upper, hi);
+                }
+            }
+
+            Operand overflow = context.ICompareGreater(exponent, Const(signed ? 1085 : 1086));
+            Operand tiny = context.ICompareLess(exponent, Const(nearest ? 1022 : 1023));
+            if (signed)
+            {
+                // Negating a pair borrows from its high word only when the low word is nonzero.
+                Operand sign = context.ShiftRightS32(high, Const(31));
+                Operand carry = context.ConditionalSelect(context.ICompareEqual(lo, Const(0)), sign, Const(0));
+                lo = context.ISubtract(context.BitwiseExclusiveOr(lo, sign), sign);
+                hi = context.ISubtract(context.BitwiseExclusiveOr(hi, sign), carry);
+                lo = context.ConditionalSelect(overflow, context.BitwiseNot(sign), lo);
+                hi = context.ConditionalSelect(overflow, context.BitwiseExclusiveOr(sign, Const(int.MaxValue)), hi);
+            }
+            else
+            {
+                tiny = context.BitwiseOr(tiny, negative);
+                lo = context.ConditionalSelect(overflow, Const(-1), lo);
+                hi = context.ConditionalSelect(overflow, Const(-1), hi);
+            }
+
+            Operand payload = context.ICompareNotEqual(context.BitwiseOr(fraction, low), Const(0));
+            Operand nan = context.BitwiseAnd(context.ICompareEqual(exponent, Const(2047)), payload);
+            lo = directed
+                ? context.ConditionalSelect(nan, Const(0), context.ConditionalSelect(tiny, tinyLow, lo))
+                : context.ConditionalSelect(context.BitwiseOr(tiny, nan), Const(0), lo);
+            hi = context.ConditionalSelect(nan, Const(int.MinValue), context.ConditionalSelect(tiny, tinyHigh, hi));
+            context.Copy(Register(x.Rd, RegisterType.Gpr), lo);
+            context.Copy(Register(x.Rd + 1, RegisterType.Gpr), hi);
+        }
+
+        // SM86 F2I from a binary64 register pair. Keep all input bits until rounding.
+        private static void AF2iFromDouble(EmitterContext context, AmpereOp x)
+        {
+            bool signed = x.Bit(72);
+            int rounding = x.Bits(78, 80);
+            bool pair = x.Bits(75, 77) == 3;
+            if (x.Form != 1 || x.Ra != 0 || (x.Rb != RegisterConsts.RegisterZeroIndex && ((x.Rb & 1) != 0 || x.Rb > 252)) ||
+                x.Bits(40, 64) != 0 || x.Bits(64, 72) != 0 || x.Bits(73, 75) != 0 || x.Bit(77) ||
+                (pair && ((x.Rd & 1) != 0 || x.Rd > 252)) || x.Bits(80, 84) != 0 || x.Bits(86, 105) != 0)
+            {
+                AConvertWide(context, x, "F2I from F64 operand");
+                return;
+            }
+
+            ASrc b = AOne(context, x);
+            AF2iFromDouble(context, x, AGet(context, b), AGetHigh(context, b));
+        }
+
+        private static void AF2iFromDouble(EmitterContext context, AmpereOp x, Operand low, Operand high)
+        {
+            bool signed = x.Bit(72);
+            int rounding = x.Bits(78, 80);
+            Operand exponent = context.BitfieldExtractU32(high, Const(20), Const(11));
+            Operand fraction = context.BitwiseAnd(high, Const(0xfffff));
+            Operand negative = context.ICompareLess(high, Const(0));
+            if (x.Bits(75, 77) == 3)
+            {
+                AF2iDoubleToPair(context, x, low, high, exponent, fraction, negative, rounding);
+                return;
+            }
+
+            Operand window = context.BitwiseOr(context.ShiftLeft(fraction, Const(11)), context.ShiftRightU32(low, Const(21)));
+            window = context.BitwiseOr(window, Const(int.MinValue));
+
+            // The leading one is at bit 31. Nearest-even keeps one extra guard bit.
+            // Values outside the active exponent range are selected separately below.
+            bool nearest = rounding == 0;
+            Operand shift = context.BitwiseAnd(context.ISubtract(Const(nearest ? 1053 : 1054), exponent), Const(31));
+            Operand magnitude = context.ShiftRightU32(window, shift);
+            if (nearest)
+            {
+                Operand guard = context.BitwiseAnd(magnitude, Const(1));
+                magnitude = context.ShiftRightU32(magnitude, Const(1));
+                Operand mask = context.ISubtract(context.ShiftLeft(Const(1), shift), Const(1));
+                Operand discarded = context.BitwiseAnd(window, mask);
+                Operand tail = context.BitwiseAnd(low, Const(0x1fffff));
+                Operand sticky = context.BitwiseOr(discarded, tail);
+                Operand oddOrSticky = context.BitwiseOr(context.BitwiseAnd(magnitude, Const(1)), sticky);
+                magnitude = context.IAdd(magnitude, context.ConditionalSelect(context.ICompareNotEqual(oddOrSticky, Const(0)), guard, Const(0)));
+
+                if (!signed)
+                {
+                    // In [2^31, 2^32) the window holds the entire integer. The low 21 bits
+                    // supply the fraction. Bias exact ties toward even and saturate on carry.
+                    Operand bias = context.IAdd(Const(0xfffff), context.BitwiseAnd(window, Const(1)));
+                    Operand rounded = context.IAdd(window, context.ShiftRightU32(context.IAdd(tail, bias), Const(21)));
+                    Operand full = context.IMaximumU32(window, rounded);
+                    magnitude = context.ConditionalSelect(context.ICompareEqual(exponent, Const(1054)), full, magnitude);
+                }
+            }
+
+            Operand tiny = context.ICompareLess(exponent, Const(nearest ? 1022 : 1023));
+            magnitude = context.ConditionalSelect(tiny, Const(0), magnitude);
+
+            // Unsigned floor is truncation after negatives clamp to zero. Otherwise
+            // increment the magnitude only when the direction is away from zero.
+            if (rounding == 2 || (rounding == 1 && signed))
+            {
+                Operand discarded = context.BitwiseExclusiveOr(context.ShiftLeft(magnitude, shift), window);
+                Operand tail = context.BitwiseAnd(low, Const(0x1fffff));
+                Operand fractionBits = context.BitwiseOr(discarded, tail);
+                // Below one, every nonzero bit except the sign contributes to the fraction.
+                Operand absoluteBits = context.BitwiseOr(context.BitwiseAnd(high, Const(int.MaxValue)), low);
+                Operand remainder = context.ConditionalSelect(tiny, absoluteBits, fractionBits);
+                Operand increment = context.ConditionalSelect(context.ICompareNotEqual(remainder, Const(0)), Const(1), Const(0));
+                if (signed)
+                {
+                    increment = rounding == 1
+                        ? context.ConditionalSelect(negative, increment, Const(0))
+                        : context.ConditionalSelect(negative, Const(0), increment);
+                }
+
+                Operand rounded = context.IAdd(magnitude, increment);
+                magnitude = signed ? rounded : context.IMaximumU32(magnitude, rounded);
+            }
+
+            Operand overflow = context.ICompareGreater(exponent, Const(signed ? 1053 : 1054));
+            Operand result;
+            if (signed)
+            {
+                if (nearest || rounding == 2)
+                {
+                    // The last rounding step can carry into bit 31.
+                    overflow = context.BitwiseOr(overflow, context.ICompareLess(magnitude, Const(0)));
+                }
+
+                Operand limit = context.ConditionalSelect(negative, Const(int.MinValue), Const(int.MaxValue));
+                result = context.ConditionalSelect(negative, context.ISubtract(Const(0), magnitude), magnitude);
+                result = context.ConditionalSelect(overflow, limit, result);
+            }
+            else
+            {
+                result = context.ConditionalSelect(overflow, Const(-1), magnitude);
+                result = context.ConditionalSelect(negative, Const(0), result);
+            }
+
+            // For a binary64 source, both integer destinations return the top bit on NaN.
+            Operand payload = context.ICompareNotEqual(context.BitwiseOr(fraction, low), Const(0));
+            Operand nan = context.BitwiseAnd(context.ICompareEqual(exponent, Const(2047)), payload);
+            ASet(context, x, context.ConditionalSelect(nan, Const(int.MinValue), result));
+        }
+
         // F2I.U64 Rd:Rd+1, b (F32): the layout of F2I. The compiler's 32-bit division takes its reciprocal this way: I2F, RCP, IADD 0x1ffffffe (2^64 and two ulps down), F2I.U64, then the high word
         // (Fire Emblem Fortune's Weave's Lighting compute shaders). The translator has 32-bit integers, so the two words are taken apart in float: a float's value has at most 24 significant
         // bits, so the high word and the rest are exact, and the result is exact for every value in range
         public static void AF2i64(EmitterContext context)
         {
             AmpereOp x = new(context.CurrOp);
-            ASrc s = AOne(context, x);
+            if (x.Bits(84, 86) == 3 && x.Bits(75, 77) is 2 or 3)
+            {
+                AF2iFromDouble(context, x);
+                return;
+            }
 
             if (x.Bits(84, 86) != 2 || x.Bits(75, 77) != 3 || x.Bit(72) || x.Bits(78, 80) != 3)
             {
-                throw AFail(context, "F2I to 64 bits other than an unsigned truncation of an F32");
+                AConvertWide(context, x, "F2I to 64 bits other than an unsigned truncation of an F32");
+                return;
             }
+
+            ASrc s = AOne(context, x);
 
             Operand f = AFloat(context, s);
             Operand hi = context.FP32ConvertToU32(context.FPMultiply(f, ConstF(1.0f / 4294967296.0f)));
@@ -392,22 +912,192 @@ namespace Ryujinx.Graphics.Shader.Instructions
             }
         }
 
-        // I2F.F32 Rd, b:b+1 (source size 3, a 64-bit register pair, low word first): the other half of that division. Signed at 74, as I2F. The two words are converted and added, which can round
-        // twice where the hardware rounds once; the sequence's correction steps take that, and a high word of zero, the case seen, is exact
+        // SM86 I2F.F64 preserves all 32 integer bits or a selected uniform halfword.
+        private static void AI2fWiden(EmitterContext context, AmpereOp x, bool halfword)
+        {
+            bool valid = x.Form switch
+            {
+                1 => x.Bits(40, 64) == 0,
+                4 => x.Bits(60, 62) == 0,
+                5 => x.Bits(32, 40) == 0 && x.Bits(59, 64) == 0,
+                6 => x.Bits(38, 60) == 0 && x.Bits(halfword ? 61 : 60, 64) == 0,
+                _ => false,
+            };
+
+            if (!valid || x.Ra != 0 || (x.Rd & 1) != 0 || x.Rd > 252 ||
+                x.Bits(64, 74) != 0 || x.Bits(77, 84) != 0 || x.Bits(86, 91) != 0 ||
+                x.Bit(91) != (x.Form == 6) || x.Bits(92, 105) != 0)
+            {
+                AConvertWide(context, x, "I2F.F64 operand");
+                return;
+            }
+
+            Operand value = AGet(context, AOne(context, x, neg: false, abs: false));
+            if (halfword)
+            {
+                Operand offset = Const(x.Bit(60) ? 16 : 0);
+                value = x.Bit(74) ? context.BitfieldExtractS32(value, offset, Const(16))
+                                  : context.BitfieldExtractU32(value, offset, Const(16));
+            }
+
+            Operand sign = Const(0);
+            Operand magnitude = value;
+            if (x.Bit(74))
+            {
+                // Unsigned magnitude also represents the signed minimum exactly.
+                Operand mask = context.ShiftRightS32(value, Const(31));
+                sign = context.BitwiseAnd(value, Const(int.MinValue));
+                magnitude = context.ISubtract(context.BitwiseExclusiveOr(value, mask), mask);
+            }
+
+            // Normalize to bit 31. The leading one adds one to the biased exponent.
+            Operand top = context.IMaximumS32(context.FindMSBU32(magnitude), Const(0));
+            Operand normalized = context.ShiftLeft(magnitude, context.ISubtract(Const(31), top));
+            // A halfword always fits in the upper 20 fraction bits.
+            Operand low = halfword ? Const(0) : context.ShiftLeft(normalized, Const(21));
+            Operand bias = context.ShiftLeft(context.IAdd(top, Const(1022)), Const(20));
+            Operand high = context.IAdd(context.ShiftRightU32(normalized, Const(11)), bias);
+            high = context.ConditionalSelect(context.ICompareEqual(magnitude, Const(0)), Const(0), context.BitwiseOr(sign, high));
+            context.Copy(Register(x.Rd, RegisterType.Gpr), low);
+            context.Copy(Register(x.Rd + 1, RegisterType.Gpr), high);
+        }
+
+        // SM86 lane I2F from a 64-bit integer. Normalize both words before any rounding.
+        private static void AI2fPair(EmitterContext context, AmpereOp x, bool single)
+        {
+            bool signed = x.Bit(74);
+            int mode = x.Bits(78, 80);
+            bool valid = x.Form switch
+            {
+                1 => (x.Rb == RegisterConsts.RegisterZeroIndex || ((x.Rb & 1) == 0 && x.Rb <= 252)) &&
+                     x.Bits(40, 64) == 0,
+                5 => (!single || (signed && mode == 0)) && x.Bits(32, 41) == 0 && x.Bits(59, 64) == 0,
+                6 => single && mode == (signed ? 0 : 2) && x.Bits(38, 64) == 0 &&
+                     (x.Rb == RegisterConsts.UniformZeroIndex || ((x.Rb & 1) == 0 && x.Rb <= 60)),
+                _ => false,
+            };
+
+            if (!valid || x.Ra != 0 || (!single && ((x.Rd & 1) != 0 || x.Rd > 252 || mode != 0)) ||
+                x.Bits(64, 74) != 0 || x.Bit(77) || x.Bits(80, 84) != 0 || x.Bits(86, 91) != 0 ||
+                x.Bit(91) != (x.Form == 6) || x.Bits(92, 105) != 0)
+            {
+                AConvertWide(context, x, single ? "I2F from 64 bits to F32 operand" : "I2F.F64 from integer pair");
+                return;
+            }
+
+            ASrc b = AOne(context, x, neg: false, abs: false);
+            Operand lo = AGet(context, b);
+            Operand hi = AGetHigh(context, b);
+            var result = ConvertIntegerPair(context, lo, hi, signed, single, mode);
+            if (single)
+            {
+                ASet(context, x, result.Low);
+                return;
+            }
+
+            context.Copy(Register(x.Rd, RegisterType.Gpr), result.Low);
+            context.Copy(Register(x.Rd + 1, RegisterType.Gpr), result.High);
+        }
+
+        private static (Operand Low, Operand High) ConvertIntegerPair(
+            EmitterContext context, Operand lo, Operand hi, bool signed, bool single, int mode)
+        {
+            Operand sign = Const(0);
+            if (signed)
+            {
+                // Negating the low word carries only when it was zero.
+                sign = context.BitwiseAnd(hi, Const(int.MinValue));
+                Operand mask = context.ShiftRightS32(hi, Const(31));
+                Operand carry = context.ConditionalSelect(context.ICompareEqual(lo, Const(0)), mask, Const(0));
+                lo = context.ISubtract(context.BitwiseExclusiveOr(lo, mask), mask);
+                hi = context.ISubtract(context.BitwiseExclusiveOr(hi, mask), carry);
+            }
+
+            // Align the leading one to bit 63. Splitting the cross-word shift keeps both counts below 32.
+            Operand small = context.ICompareEqual(hi, Const(0));
+            Operand head = context.ConditionalSelect(small, lo, hi);
+            Operand tail = context.ConditionalSelect(small, Const(0), lo);
+            Operand top = context.IMaximumS32(context.FindMSBU32(head), Const(0));
+            Operand shift = context.ISubtract(Const(31), top);
+            Operand cross = context.ShiftRightU32(context.ShiftRightU32(tail, Const(1)), top);
+            Operand upper = context.BitwiseOr(context.ShiftLeft(head, shift), cross);
+            Operand lower = context.ShiftLeft(tail, shift);
+
+            if (single)
+            {
+                // The normalized upper word is negative as an S32 for nonzero inputs.
+                // Arithmetic shift by 8 subtracts 2^24, restored by two exponent units.
+                Operand bump;
+                if (mode == 0)
+                {
+                    // RN adds 127, or 128 for an odd significand or a nonzero low word.
+                    Operand odd = context.BitfieldExtractU32(upper, Const(8), Const(1));
+                    bump = context.BitwiseOr(context.IMinimumU32(lower, Const(1)), odd);
+                }
+                else
+                {
+                    // Unsigned RP adds 255 or 256, rounding up iff any discarded bit is set.
+                    bump = context.IMinimumU32(lower, Const(1));
+                }
+
+                Operand adjusted = context.IAdd(context.IAdd(upper, Const(mode == 0 ? 127 : 255)), bump);
+                if (mode == 3 || (mode != 0 && (signed || mode == 1)))
+                {
+                    // Every other direction rounds up only a magnitude of the sign it points to
+                    adjusted = context.ConditionalSelect(Away(), adjusted, upper);
+                }
+
+                Operand retained = context.ShiftRightS32(adjusted, Const(8));
+                Operand offset = context.ConditionalSelect(small, Const(128), Const(160));
+                Operand scale = context.ShiftLeft(context.IAdd(offset, top), Const(23));
+                Operand bits = context.BitwiseOr(sign, context.IAdd(scale, retained));
+                return (context.ConditionalSelect(context.ICompareEqual(head, Const(0)), Const(0), bits), default);
+            }
+
+            // Keep 53 bits. At an exact midpoint, an odd retained bit breaks the tie upward.
+            Operand low = context.BitwiseOr(context.ShiftLeft(upper, Const(21)), context.ShiftRightU32(lower, Const(11)));
+            Operand discarded = context.BitwiseOr(context.BitwiseAnd(lower, Const(0x7ff)), context.BitwiseAnd(low, Const(1)));
+            Operand increment = mode == 0
+                ? context.ICompareGreater(discarded, Const(0x400))
+                : context.BitwiseAnd(context.ICompareNotEqual(context.BitwiseAnd(lower, Const(0x7ff)), Const(0)), Away());
+            Operand rounded = context.IAdd(low, context.ConditionalSelect(increment, Const(1), Const(0)));
+            Operand overflow = context.ICompareLessUnsigned(rounded, low);
+
+            // The leading one contributes one to the biased exponent. Carry can advance it again.
+            Operand bias = context.ConditionalSelect(small, Const(1022), Const(1054));
+            Operand exponent = context.ShiftLeft(context.IAdd(bias, top), Const(20));
+            Operand high = context.IAdd(exponent, context.ShiftRightU32(upper, Const(11)));
+            high = context.IAdd(high, context.ConditionalSelect(overflow, Const(1), Const(0)));
+            high = context.ConditionalSelect(context.ICompareEqual(head, Const(0)), Const(0), context.BitwiseOr(sign, high));
+            return (rounded, high);
+
+            Operand Away() => mode switch
+            {
+                1 => context.ICompareNotEqual(sign, Const(0)),
+                2 => context.ICompareEqual(sign, Const(0)),
+                _ => Const(IrConsts.False),
+            };
+        }
+
         public static void AI2f64(EmitterContext context)
         {
             AmpereOp x = new(context.CurrOp);
 
-            if (x.Bits(84, 86) != 3 || x.Bits(75, 77) != 2 || x.Opcode != 0x312)
+            bool halfword = x.Opcode == 0xd12 && x.Bits(84, 86) == 1;
+            if ((halfword || x.Bits(84, 86) == 2) && x.Bits(75, 77) == 3)
             {
-                throw AFail(context, "I2F from 64 bits other than a register pair to an F32");
+                AI2fWiden(context, x, halfword);
+                return;
             }
 
-            Operand lo = x.Rb >= RegisterConsts.RegisterZeroIndex ? Const(0) : Register(x.Rb, RegisterType.Gpr);
-            Operand hi = x.Rb + 1 >= RegisterConsts.RegisterZeroIndex ? Const(0) : Register(x.Rb + 1, RegisterType.Gpr);
-            Operand fh = x.Bit(74) ? context.IConvertS32ToFP32(hi) : context.IConvertU32ToFP32(hi);
+            bool single = x.Bits(75, 77) == 2 && x.Form is 5 or 6;
+            if (x.Bits(84, 86) == 3 && (single || x.Bits(75, 77) == 3))
+            {
+                AI2fPair(context, x, single);
+                return;
+            }
 
-            ASet(context, x, context.FPAdd(context.FPMultiply(fh, ConstF(4294967296.0f)), context.IConvertU32ToFP32(lo)));
+            AConvertWide(context, x, "I2F from 64 bits to F32 operand");
         }
 
         // I2FP.F32.S32 / .U32: signed at 74
@@ -420,26 +1110,69 @@ namespace Ryujinx.Graphics.Shader.Instructions
         }
 
         // F2IP.U8.F32.NTZ Rd, a, b, RZ (sm_86's float to integer convert and pack): a and b each rounded to an integer by F2I's mode (78..79: nearest even, floor, ceiling,
-        // truncation) and saturated to 0..255, NaN to 0, b in byte 0 and a in byte 1, the upper half zero; a = RZ leaves b alone in byte 0. The other fields follow F2I's:
-        // unsigned (72 clear), 8 bits (75..77 clear); 74 is set in every one met, the form NVIDIA prints .NTZ. The Legend of Zelda: Ocarina of Time's colour converters
+        // truncation) and saturated to 0..255, NaN to 0, b in byte 0 and a in byte 1, the upper half zero; a = RZ leaves b alone in byte 0. The recorded NTZ forms have bit 74 set.
+        // Bit 76 distinguishes S8 from U8. The Legend of Zelda: Ocarina of Time's colour converters
         // (99951da6e5cd38f5 +0x530 and nine others) quantize a block of BT.709 Y and CbCr values times 255 to the nearest, then join two results into four bytes with
         // PRMT 0x5410 and store them: the pixels' bytes come out in x order only with b low. Its foliage mesh shaders (740e2b04db624fb1 +0x370 and seven others) convert one
         // colour channel times 255 at a time with a = RZ and truncation (.TRUNC, 78..79 = 3), then shift the result by 16 or 24 into an RGBA8 word: b is in byte 0 there too.
-        // Any other encoding (a second form, C not RZ, other bits from 72 on) is refused rather than guessed
         public static void AF2ip(EmitterContext context)
         {
             AmpereOp x = new(context.CurrOp);
 
-            if (x.Form != 1 || x.Bits(40, 64) != 0 || x.Rc != RegisterConsts.RegisterZeroIndex || (x.Field(72, 96) & ~(3ul << 6)) != 1 << 2)
+            if (x.Form is not (1 or 4 or 5 or 6) || AStraySourceBits(x) || x.Bit(91) != (x.Form == 6))
             {
-                throw AFail(context, "F2IP other than .U8.F32.NTZ of two registers with RZ");
+                throw AFail(context, "F2IP source form");
             }
 
+            Operand srcA = AGpr(x.Ra);
+            Operand srcB = x.Form == 1 ? AGpr(x.Rb) : AGet(context, AOne(context, x, neg: false, abs: false));
             int round = x.Bits(78, 80);
 
-            Operand Byte(int reg)
+            // SM86 F2IP.S8.F32.NTZ, C = RZ. The upper two bytes are zero.
+            if (x.Rc == RegisterConsts.RegisterZeroIndex &&
+                (x.Field(72, 91) & ~(3ul << 6)) == ((1ul << 2) | (1ul << 4)) && x.Bits(92, 105) == 0)
             {
-                Operand f = AGpr(reg);
+                Operand SignedByte(Operand bits)
+                {
+                    Operand magnitude = context.BitwiseAnd(bits, Const(int.MaxValue));
+                    Operand nan = context.ICompareGreater(magnitude, Const(0x7f800000));
+                    bits = context.ConditionalSelect(nan, Const(0), bits);
+
+                    // Unsigned min caps negative magnitudes at -128. Signed min then caps positives
+                    // at 127, leaving negative encodings intact. Only finite values reach rounding.
+                    bits = context.IMinimumU32(bits, Const(unchecked((int)0xc3000000)));
+                    bits = context.IMinimumS32(bits, Const(0x42fe0000));
+                    Operand value = context.FP32ConvertToS32(round switch
+                    {
+                        0 => context.FPRound(bits),
+                        1 => context.FPFloor(bits),
+                        2 => context.FPCeiling(bits),
+                        _ => context.FPTruncate(bits),
+                    });
+                    return context.BitwiseAnd(value, Const(0xff));
+                }
+
+                Operand upper = context.ShiftLeft(SignedByte(srcA), Const(8));
+                ASet(context, x, context.BitwiseOr(upper, SignedByte(srcB)));
+                return;
+            }
+
+            if (x.Rc != RegisterConsts.RegisterZeroIndex || ((x.Field(72, 96) & ~(1ul << 19)) & ~(3ul << 6)) != 1 << 2)
+            {
+                throw AFail(context, "F2IP other than .U8 or .S8 of .F32.NTZ with RZ");
+            }
+
+            Operand Byte(Operand f)
+            {
+                if (round != 2 && x.Bits(96, 105) == 0)
+                {
+                    // Apply NTZ before the cast. Min and max can propagate NaN. Once
+                    // clamped to a byte, floor and truncation both use the cast directly.
+                    Operand clean = context.ConditionalSelect(context.IsNan(f), Const(0), f);
+                    Operand value = context.Add(Instruction.FP32 | Instruction.Clamp, Local(), clean, ConstF(0f), ConstF(255f));
+                    return context.FP32ConvertToU32(round == 0 ? context.FPRound(value) : value);
+                }
+
                 Operand r = round switch
                 {
                     0 => context.FPRound(f),
@@ -452,7 +1185,96 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 return context.ConditionalSelect(context.IsNan(f), Const(0), context.FP32ConvertToU32(v));
             }
 
-            ASet(context, x, x.Ra == RegisterConsts.RegisterZeroIndex ? Byte(x.Rb) : context.BitwiseOr(context.ShiftLeft(Byte(x.Ra), Const(8)), Byte(x.Rb)));
+            ASet(context, x, x.Ra == RegisterConsts.RegisterZeroIndex ? Byte(srcB) : context.BitwiseOr(context.ShiftLeft(Byte(srcA), Const(8)), Byte(srcB)));
+        }
+
+        // SM86 FRND.F64. Keep the two binary64 words intact on hosts without FP64.
+        public static void AFrnd64(EmitterContext context)
+        {
+            AmpereOp x = new(context.CurrOp);
+            int mode = x.Bits(78, 80);
+            static bool Pair(int r) => (r & 1) == 0 && r + 1 < RegisterConsts.RegisterZeroIndex;
+
+            bool valid = x.Form switch
+            {
+                1 => (Pair(x.Rb) || x.Rb == RegisterConsts.RegisterZeroIndex) && x.Bits(40, 64) == 0,
+                5 => x.Bits(32, 41) == 0 && x.Bits(59, 64) == 0,
+                _ => false,
+            };
+
+            if (!valid || !Pair(x.Rd) || x.Ra != 0 || x.Bits(64, 78) != 3 << 11 || x.Bits(80, 105) != 3 << 4)
+            {
+                AConvertWide(context, x, "FRND.F64 operand");
+                return;
+            }
+
+            ASrc src = AOne(context, x, neg: false, abs: false);
+            AFrndDouble(context, x, AGet(context, src), AGetHigh(context, src));
+        }
+
+        private static void AFrndDouble(EmitterContext context, AmpereOp x, Operand lo, Operand hi)
+        {
+            int mode = x.Bits(78, 80);
+            Operand sign = context.BitwiseAnd(hi, Const(int.MinValue));
+            Operand mag = context.BitwiseAnd(hi, Const(int.MaxValue));
+            Operand exponent = context.ShiftRightU32(mag, Const(20));
+
+            // For 1 <= |x| < 2^52 the guard bit is in position 0..51 of the fraction.
+            // Work in its word and clear every less significant bit, including the guard.
+            Operand index = context.ISubtract(Const(1074), exponent);
+            Operand upper = context.ICompareGreater(index, Const(31));
+            Operand word = context.ConditionalSelect(upper, hi, lo);
+            Operand guard = context.ShiftLeft(Const(1), context.BitwiseAnd(index, Const(31)));
+            Operand unit = context.ShiftLeft(guard, Const(1));
+            Operand mask = context.ISubtract(unit, Const(1));
+            Operand sum = word;
+            Operand small = sign;
+
+            if (mode == 0)
+            {
+                // Add just below half a unit, plus one if the retained integer is odd
+                // or the lower word breaks a tie. At index 31 the odd bit is in hi.
+                Operand odd = context.BitwiseAnd(word, unit);
+                Operand crossing = context.ConditionalSelect(context.ICompareEqual(index, Const(31)),
+                    context.BitwiseAnd(hi, Const(1)), Const(0));
+                Operand sticky = context.BitwiseOr(odd, context.ConditionalSelect(upper, lo, crossing));
+                Operand bias = context.ConditionalSelect(context.ICompareEqual(sticky, Const(0)), Const(-1), Const(0));
+                sum = context.IAdd(word, context.IAdd(guard, bias));
+
+                Operand aboveHalf = context.BitwiseOr(context.ICompareGreater(mag, Const(0x3fe00000)),
+                    context.BitwiseAnd(context.ICompareEqual(mag, Const(0x3fe00000)), context.ICompareNotEqual(lo, Const(0))));
+                small = context.BitwiseOr(sign, context.ConditionalSelect(aboveHalf, Const(0x3ff00000), Const(0)));
+            }
+            else if (mode is 1 or 2)
+            {
+                // Floor increases the magnitude of negative fractions, ceiling of positive ones.
+                Operand increase = mode == 1 ? context.ICompareLess(hi, Const(0)) : context.ICompareGreater(hi, Const(-1));
+                Operand sticky = context.BitwiseAnd(upper, context.ICompareNotEqual(lo, Const(0)));
+                Operand bias = context.ConditionalSelect(sticky, unit, mask);
+                sum = context.IAdd(word, context.ConditionalSelect(increase, bias, Const(0)));
+
+                Operand nonzero = context.ICompareNotEqual(context.BitwiseOr(mag, lo), Const(0));
+                int one = mode == 1 ? unchecked((int)0xbff00000) : 0x3ff00000;
+                small = context.ConditionalSelect(context.BitwiseAnd(increase, nonzero), Const(one), sign);
+            }
+
+            Operand rounded = context.BitwiseAnd(sum, context.BitwiseNot(mask));
+            Operand carry = mode == 3 ? Const(0) : context.ConditionalSelect(context.ICompareLessUnsigned(sum, word), Const(1), Const(0));
+            Operand low = context.ConditionalSelect(upper, Const(0), rounded);
+            Operand high = context.ConditionalSelect(upper, rounded, context.IAdd(hi, carry));
+
+            // Below one, preserve the sign even when rounding to zero. Already integral
+            // values and infinities pass through. Quiet NaNs retain sign and payload.
+            Operand tiny = context.ICompareLess(exponent, Const(1023));
+            Operand large = context.ICompareGreater(exponent, Const(1074));
+            Operand payload = context.BitwiseOr(context.BitwiseAnd(mag, Const(0xfffff)), lo);
+            Operand nan = context.BitwiseAnd(context.ICompareEqual(exponent, Const(2047)), context.ICompareNotEqual(payload, Const(0)));
+            Operand quiet = context.BitwiseOr(hi, context.ConditionalSelect(nan, Const(0x80000), Const(0)));
+            low = context.ConditionalSelect(large, lo, low);
+            high = context.ConditionalSelect(tiny, small, context.ConditionalSelect(large, quiet, high));
+
+            context.Copy(Register(x.Rd, RegisterType.Gpr), low);
+            context.Copy(Register(x.Rd + 1, RegisterType.Gpr), high);
         }
 
         // FRND: a float rounded to an integer value (78..80: nearest even, floor, ceiling, truncation).
@@ -481,7 +1303,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 src = AFloat(context, s);
             }
 
-            Operand res = x.Bits(78, 80) switch
+            int mode = x.Bits(78, 80);
+            Operand res = mode switch
             {
                 0 => context.FPRound(src),
                 1 => context.FPFloor(src),
@@ -489,7 +1312,139 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 _ => context.FPTruncate(src),
             };
 
+            // Only negative subnormals under floor and positive ones under ceiling can
+            // round away from zero. The host may flush even when the guest does not.
+            if (size == 2 && mode is 1 or 2 &&
+                x.Ra == 0 && x.Bits(64, 78) == 2 << 11 && x.Bits(81, 105) == 2 << 3 &&
+                ((x.Form == 1 && !s.IsZeroReg && x.Bits(40, 64) == 0) ||
+                 (x.Form == 5 && x.Bits(32, 40) == 0 && x.Bits(59, 64) == 0)))
+            {
+                if (x.Bit(80))
+                {
+                    Operand zero = Const(mode == 1 ? int.MinValue : 0);
+                    Operand distance = mode == 1 ? context.BitwiseExclusiveOr(src, zero) : src;
+                    res = context.ConditionalSelect(context.ICompareLessUnsigned(distance, Const(0x00800000)), zero, res);
+                }
+                else
+                {
+                    // Subtract the first subnormal of the required sign. Unsigned comparison
+                    // excludes both signed zeros and stops before the smallest normal.
+                    Operand distance = context.IAdd(src, Const(mode == 1 ? int.MaxValue : -1));
+                    Operand subnormal = context.ICompareLessUnsigned(distance, Const(0x007fffff));
+                    res = context.ConditionalSelect(subnormal, ConstF(mode == 1 ? -1f : 1f), res);
+                }
+            }
+
             ASet(context, x, size == 1 ? context.PackHalf2x16(res, ConstF(0f)) : res);
+        }
+
+        // Narrow the binary64 pair with 32-bit integer operations so tiny results survive host FTZ.
+        private static void AF2fNarrow(EmitterContext context, AmpereOp x)
+        {
+            int rounding = x.Bits(78, 80);
+            bool valid = x.Form switch
+            {
+                1 => (x.Rb == RegisterConsts.RegisterZeroIndex || ((x.Rb & 1) == 0 && x.Rb <= 252)) &&
+                     x.Bits(40, 62) == 0,
+                5 => x.Bits(32, 41) == 0 && x.Bits(59, 64) == 0,
+                _ => false,
+            };
+
+            if (!valid || x.Ra != 0 || rounding is not (0 or 3) || x.Bits(64, 75) != 0 ||
+                x.Bit(77) || x.Bits(80, 84) != 0 || x.Bits(86, 105) != 0)
+            {
+                AConvertWide(context, x, "F2F.F32.F64 operand");
+                return;
+            }
+
+            ASrc b = AOne(context, x);
+            Operand low = AGet(context, b);
+            Operand high = AGetHigh(context, b);
+            Operand sign = b.Abs ? Const(0) : context.BitwiseAnd(high, Const(int.MinValue));
+            sign = b.Neg ? context.BitwiseExclusiveOr(sign, Const(int.MinValue)) : sign;
+            AF2fNarrow(context, x, low, high, sign);
+        }
+
+        private static void AF2fNarrow(EmitterContext context, AmpereOp x, Operand low, Operand high, Operand sign)
+        {
+            int rounding = x.Bits(78, 80);
+            Operand exponent = context.BitfieldExtractU32(high, Const(20), Const(11));
+            Operand upper = context.BitwiseAnd(high, Const(0xfffff));
+            Operand window = context.BitwiseOr(context.ShiftLeft(upper, Const(4)), context.ShiftRightU32(low, Const(28)));
+            Operand fraction = context.ShiftRightU32(window, Const(1));
+
+            // Keep the implicit leading one. For a subnormal result, shift it into the fraction.
+            Operand shift = context.IClampS32(context.ISubtract(Const(897), exponent), Const(0), Const(25));
+            Operand retained;
+            if (rounding == 0)
+            {
+                // Keep one extra guard bit. All discarded bits and the retained LSB break ties.
+                Operand extended = context.BitwiseOr(window, Const(0x1000000));
+                Operand shifted = context.ShiftRightU32(extended, shift);
+                Operand mask = context.ISubtract(context.ShiftLeft(Const(1), shift), Const(1));
+                Operand sticky = context.BitwiseOr(context.BitwiseAnd(extended, mask), context.BitwiseAnd(low, Const(0x0fffffff)));
+                retained = context.ShiftRightU32(shifted, Const(1));
+                Operand oddOrSticky = context.BitwiseOr(context.BitwiseAnd(retained, Const(1)), sticky);
+                Operand guard = context.BitwiseAnd(shifted, Const(1));
+                retained = context.IAdd(retained, context.ConditionalSelect(context.ICompareNotEqual(oddOrSticky, Const(0)), guard, Const(0)));
+            }
+            else
+            {
+                retained = context.ShiftRightU32(context.BitwiseOr(fraction, Const(0x800000)), shift);
+            }
+
+            // Down and up: truncation, then one step away from zero when anything was dropped from a value of the sign they point to
+            Operand away = rounding switch
+            {
+                1 => context.ICompareNotEqual(sign, Const(0)),
+                2 => context.ICompareEqual(sign, Const(0)),
+                _ => null,
+            };
+
+            if (away != null)
+            {
+                Operand full = context.BitwiseOr(window, Const(0x1000000));
+                Operand below = context.BitwiseAnd(full, context.ISubtract(context.ShiftLeft(Const(2), shift), Const(1)));
+                Operand some = context.ICompareNotEqual(context.BitwiseOr(context.BitwiseAnd(high, Const(int.MaxValue)), low), Const(0));
+                Operand inexact = context.ICompareNotEqual(context.BitwiseOr(below, context.BitwiseAnd(low, Const(0x0fffffff))), Const(0));
+                inexact = context.BitwiseAnd(context.BitwiseAnd(inexact, some), away);
+                retained = context.IAdd(retained, context.ConditionalSelect(inexact, Const(1), Const(0)));
+            }
+
+            // The retained leading bit already contributes one to the biased exponent.
+            Operand bias = context.IMaximumS32(context.ISubtract(exponent, Const(897)), Const(0));
+            Operand result = context.IAdd(context.ShiftLeft(bias, Const(23)), retained);
+            Operand infinity = Const(0x7f800000);
+            Operand overflow = rounding == 0 ? infinity : away == null ? Const(0x7f7fffff) : context.ConditionalSelect(away, infinity, Const(0x7f7fffff));
+            result = context.ConditionalSelect(context.ICompareGreater(exponent, Const(1150)), overflow, result);
+            Operand special = context.ConditionalSelect(context.ICompareEqual(context.BitwiseOr(upper, low), Const(0)),
+                infinity, context.BitwiseOr(fraction, Const(0x7fc00000)));
+            result = context.ConditionalSelect(context.ICompareEqual(exponent, Const(2047)), special, result);
+            ASet(context, x, context.BitwiseOr(sign, result));
+        }
+
+        // SM86 F2F.F64.F32 writes a low/high pair without requiring host FP64.
+        public static void AF2f64(EmitterContext context)
+        {
+            AmpereOp x = new(context.CurrOp);
+            if (x.Bits(84, 86) == 3 && x.Bits(75, 77) == 2)
+            {
+                AF2fNarrow(context, x);
+                return;
+            }
+
+            if ((x.Rd & 1) != 0 || x.Rd > 252 || x.Ra != 0 || x.Form is not (1 or 5) ||
+                (x.Form == 1 ? x.Bits(40, 62) != 0 : x.Bits(32, 40) != 0 || x.Bits(59, 64) != 0) ||
+                x.Bits(64, 91) != ((3 << 11) | (2 << 20)) || x.Bits(91, 105) != 0)
+            {
+                AConvertWide(context, x, "F2F.F64.F32 operand");
+                return;
+            }
+
+            ASrc b = AOne(context, x);
+            (Operand low, Operand high) = HelperFunctionManager.WidenFloat32(context, AGet(context, b), b.Abs, b.Neg);
+            context.Copy(Register(x.Rd, RegisterType.Gpr), low);
+            context.Copy(Register(x.Rd + 1, RegisterType.Gpr), high);
         }
 
         // F2F: between half, single and double precision (sizes as F2I); a half lands in the low 16 bits
@@ -507,6 +1462,13 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             Operand src = AGet(context, s);
 
+            // Directed narrowing compares against the original float after writing Rd.
+            if (srcSize == 2 && dstSize == 1 && x.Bits(78, 80) != 0 &&
+                s.Kind == AKind.Reg && s.Value == x.Rd && !s.IsZeroReg)
+            {
+                src = context.Copy(src);
+            }
+
             if (srcSize == 1)
             {
                 src = x.Bits(60, 62) is 1 or 3 ? context.UnpackHalf2x16High(src) : context.UnpackHalf2x16Low(src);
@@ -517,7 +1479,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 src = context.PackDouble2x32(src, AGetHigh(context, s));
             }
 
-            EmitF2F(context, (DstFmt)srcSize, (DstFmt)dstSize, IntegerRound.Pass, src, x.Rd, s.Abs, s.Neg, false);
+            EmitF2F(context, (DstFmt)srcSize, (DstFmt)dstSize, 0, src, x.Rd, s.Abs, s.Neg, false);   // no Maxwell rounding (its .PASS reads as down for a half): 78..79 follow below
 
             // F2F.F16.F32 .RM / .RP / .RZ (78..79): the pack rounds to nearest; the half read back (exact in 32 bits) tells which side of the float it fell.
             // The read goes through a mask: the optimizer takes an unpack of a pack for the packed float itself (PropagatePack), which would skip the rounding
@@ -540,23 +1502,81 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             AmpereOp x = new(context.CurrOp);
 
-            if (x.Bit(72))
+            bool u = AUniform(context);
+            bool merge = x.Bit(78);
+            int rnd = x.Bits(79, 81);
+
+            // UF2FP states its sizes, half (75..77) from single (84..86). .H1 (72) belongs to .MERGE_C, which has no uniform form in the references
+            if (u ? merge || x.Bit(72) || x.Bits(75, 77) != 1 || x.Bits(84, 86) != 2 : x.Bit(72) && !merge)
             {
-                throw AFail(context, "F2FP bit 72");
+                throw AFail(context, "F2FP form");
             }
 
-            (ASrc a, ASrc b) = ASecond(context, x, abs: false);
+            // .RELU (75) and .BF16 (76) of the register form
+            bool relu = !u && x.Bit(75), brain = !u && x.Bit(76);
 
-            if (x.Bit(78))
+            if (merge && (relu || brain) || brain && rnd is 1 or 2)
             {
-                Operand low = context.PackHalf2x16(AFloat(context, b), ConstF(0f));
-                Operand high = context.ShiftLeft(Register(x.Rc, RegisterType.Gpr), Const(16));
+                throw AFail(context, "F2FP form");
+            }
 
-                ASet(context, x, context.BitwiseOr(high, low), AUniform(context));
+            (ASrc a, ASrc b) = ASecond(context, x, u, abs: false);
+
+            if (relu || brain)
+            {
+                Operand[] halves = new Operand[2];
+
+                for (int i = 0; i < 2; i++)
+                {
+                    Operand f = AFloat(context, i == 0 ? b : a);
+                    f = relu ? ARelu(context, f) : f;
+                    halves[i] = brain ? APackBrain(context, f, rnd == 3) : context.BitwiseAnd(APackHalf(context, f, rnd), Const(0xffff));
+                    halves[i] = context.ConditionalSelect(context.IsNan(f, Instruction.FP32), Const(0x7fff), halves[i]);
+                }
+
+                ASet(context, x, context.BitwiseOr(context.ShiftLeft(halves[1], Const(16)), halves[0]));
                 return;
             }
 
-            ASet(context, x, context.PackHalf2x16(AFloat(context, b), AFloat(context, a)), AUniform(context));
+            if (!merge && rnd == 0)
+            {
+                ASet(context, x, context.PackHalf2x16(AFloat(context, b), AFloat(context, a)), u);
+                return;
+            }
+
+            Operand low = APackHalf(context, AFloat(context, b), rnd);
+            Operand high = !merge ? context.ShiftLeft(APackHalf(context, AFloat(context, a), rnd), Const(16))
+                : x.Bit(72) ? context.BitwiseAnd(AGpr(x.Rc), Const(unchecked((int)0xffff0000)))
+                : context.ShiftLeft(AGpr(x.Rc), Const(16));
+
+            ASet(context, x, context.BitwiseOr(high, low), u);
+        }
+
+        // Everything below zero, and -0, to 0. A NaN stays one, which a maximum with zero would lose
+        private static Operand ARelu(EmitterContext context, Operand f) =>
+            context.ConditionalSelect(context.BitwiseOr(context.FPCompareLess(f, ConstF(0f)), context.ICompareEqual(f, Const(int.MinValue))), ConstF(0f), f);
+
+        // A float as a BF16, its high half: rounded to the nearest (even), or cut off
+        private static Operand APackBrain(EmitterContext context, Operand f, bool towardZero)
+        {
+            Operand odd = context.BitfieldExtractU32(f, Const(16), Const(1));
+
+            return context.ShiftRightU32(towardZero ? f : context.IAdd(f, context.IAdd(odd, Const(0x7fff))), Const(16));
+        }
+
+        // A float as a half in the low 16 bits, rounded as 78..79 of F2F ask. The read back goes through a mask: the optimizer takes an unpack of a pack for the packed float itself
+        private static Operand APackHalf(EmitterContext context, Operand f, int rnd)
+        {
+            Operand half = context.PackHalf2x16(f, ConstF(0f));
+
+            if (rnd == 0)
+            {
+                return half;
+            }
+
+            Operand back = context.UnpackHalf2x16Low(context.BitwiseAnd(half, Const(0xffff)));
+
+            return ADirected(context, rnd, half, context.FPCompareLess(f, back), context.FPCompareLess(back, f), context.FPCompareLess(f, ConstF(0f)));
         }
 
         // ---- packed halves ----
@@ -629,10 +1649,10 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 throw AFail(context, "BF16 half pair");
             }
 
-            if (x.Bit(79) && (x.Opcode & 0x1ff) is 0x031 or 0x032)
+            if (x.Bit(79) && (x.Opcode & 0x1ff) is 0x031 or 0x032 or 0x035)
             {
-                lo = context.FPMaximum(lo, ConstF(0));
-                hi = context.FPMaximum(hi, ConstF(0));
+                lo = ARelu(context, lo);
+                hi = ARelu(context, hi);
             }
 
             if (x.Bit(78))
@@ -641,13 +1661,27 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 return;
             }
 
-            ASet(context, x, context.PackHalf2x16(context.FPSaturate(lo, sat), context.FPSaturate(hi, sat)));
+            ASet(context, x, AHalfFtzResult(context, x, context.PackHalf2x16(context.FPSaturate(lo, sat), context.FPSaturate(hi, sat))));
+        }
+
+        // .FTZ (80): a denormal half of the result becomes a zero with its sign
+        private static Operand AHalfFtzResult(EmitterContext context, AmpereOp x, Operand res)
+        {
+            if (!x.Bit(80))
+            {
+                return res;
+            }
+
+            Operand low = context.ConditionalSelect(context.ICompareEqual(context.BitwiseAnd(res, Const(0x7c00)), Const(0)), Const(0x03ff), Const(0));
+            Operand high = context.ConditionalSelect(context.ICompareEqual(context.BitwiseAnd(res, Const(0x7c000000)), Const(0)), Const(0x03ff0000), Const(0));
+
+            return context.BitwiseAnd(res, context.BitwiseNot(context.BitwiseOr(low, high)));
         }
 
         public static void AHadd2(EmitterContext context)
         {
             AmpereOp x = new(context.CurrOp);
-            (Operand[] a, Operand[] b) = AHalfSecond(context, x);
+            (Operand[] a, Operand[] b) = AHalfFtz(context, x, AHalfSecond(context, x), keepSign: true);
 
             AHalfResult(context, x, context.FPAdd(a[0], b[0]), context.FPAdd(a[1], b[1]));
         }
@@ -655,15 +1689,19 @@ namespace Ryujinx.Graphics.Shader.Instructions
         public static void AHmul2(EmitterContext context)
         {
             AmpereOp x = new(context.CurrOp);
-            (Operand[] a, Operand[] b) = AHalfSecond(context, x);
+            (Operand[] a, Operand[] b) = AHalfFtz(context, x, AHalfSecond(context, x), keepSign: true);
 
-            AHalfResult(context, x, context.FPMultiply(a[0], b[0]), context.FPMultiply(a[1], b[1]));
+            Operand Lane(int i) => EmitFmz(context, x.Bit(76), a[i], b[i], context.FPMultiply(a[i], b[i]), ConstF(0));
+
+            AHalfResult(context, x, Lane(0), Lane(1));
         }
 
         public static void AHfma2(EmitterContext context)
         {
             AmpereOp x = new(context.CurrOp);
             (Operand[] a, Operand[] b, Operand[] c) = AHalfSrcs(context, x);
+            (a, b) = AHalfFtz(context, x, (a, b), keepSign: true);
+            (c, _) = AHalfFtz(context, x, (c, c), keepSign: true);
 
             // .H0_NH1 (86), named high lane first: the high lane reads B's low half, the low lane B's high half negated (a rotation by 90 degrees, what cross products and 2D rotations need).
             // Pokemon Pokopia's sun shadow mask crosses its two lanes without it (the shadow against the cloud map rather than the cascade fade), which lights cave floors and drops cloud shadows
@@ -672,7 +1710,9 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 b = [context.FPNegate(b[1]), b[0]];
             }
 
-            AHalfResult(context, x, context.FPFusedMultiplyAdd(a[0], b[0], c[0]), context.FPFusedMultiplyAdd(a[1], b[1], c[1]));
+            Operand Lane(int i) => EmitFmz(context, x.Bit(76), a[i], b[i], context.FPFusedMultiplyAdd(a[i], b[i], c[i]), c[i]);
+
+            AHalfResult(context, x, Lane(0), Lane(1));
         }
 
         // ---- moves ----
@@ -753,16 +1793,27 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 int offset = (int)x.SignedField(38, 54);
                 int rd = ARd(x, uniform: true);
 
-                for (int k = 0; k < (size == 5 ? 2 : 1) && rd + k < RegisterConsts.UniformZeroIndex; k++)
+                if (rd < RegisterConsts.UniformZeroIndex)
                 {
-                    Operand value = ABindlessConstant(context, x.Bits(24, 30), Const(0), (offset & ~3) + 4 * k);
+                    int ur = x.Bits(24, 30);
+                    Operand low = ABindlessConstant(context, ur, Const(0), offset & ~3);
 
                     if (size < 4)
                     {
-                        value = ExtractSmallInt(context, (LsSize)size, Const((offset & 3) * 8), value);
+                        low = ExtractSmallInt(context, (LsSize)size, Const((offset & 3) * 8), low);
                     }
 
-                    context.Copy(ADestReg(rd + k, uniform: true), value);
+                    // Both words use the original handle even when URd overlaps URa.
+                    Operand high = size == 5 && rd + 1 < RegisterConsts.UniformZeroIndex
+                        ? ABindlessConstant(context, ur, Const(0), (offset & ~3) + 4)
+                        : null;
+
+                    context.Copy(ADestReg(rd, uniform: true), low);
+
+                    if (high != null)
+                    {
+                        context.Copy(ADestReg(rd + 1, uniform: true), high);
+                    }
                 }
 
                 return;
@@ -794,13 +1845,16 @@ namespace Ryujinx.Graphics.Shader.Instructions
             }
 
             int rb = x.Bits(64, 72);
-            Operand index = rb == RegisterConsts.RegisterZeroIndex ? Const(0) : Register(rb, RegisterType.Gpr);
-            Operand addr = context.IAdd(index, Const((int)x.SignedField(38, 54)));
-            Operand word = context.BitwiseAnd(addr, Const(~3));
+            int displacement = (int)x.SignedField(38, 54);
+            bool literal = rb == RegisterConsts.RegisterZeroIndex;
+            Operand addr = literal ? Const(displacement) : context.IAdd(Register(rb, RegisterType.Gpr), Const(displacement));
+            // An aligned displacement stays apart from the index, so that the reads of one buffer at one index share their base address
+            bool aligned = !literal && (displacement & 3) == 0;
+            Operand word = literal ? Const(displacement & ~3) : context.BitwiseAnd(aligned ? Register(rb, RegisterType.Gpr) : addr, Const(~3));
 
             for (int k = 0; k < (size == 5 ? 2 : 1) && x.Rd + k < RegisterConsts.RegisterZeroIndex; k++)
             {
-                Operand value = ABindlessConstant(context, x.Bits(24, 30), context.IAdd(word, Const(4 * k)), 0);
+                Operand value = ABindlessConstant(context, x.Bits(24, 30), word, (aligned ? displacement : 0) + 4 * k);
 
                 if (size < 4)
                 {
@@ -918,7 +1972,10 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             AmpereOp x = new(context.CurrOp);
 
-            ASet(context, x, context.FPSwizzleAdd(Register(x.Ra, RegisterType.Gpr), Register(x.Rc, RegisterType.Gpr), x.Bits(32, 40)));
+            // Maxwell keeps the first pixel's two bits lowest, Volta and later keep them highest.
+            int mask = x.Bits(38, 40) | x.Bits(36, 38) << 2 | x.Bits(34, 36) << 4 | x.Bits(32, 34) << 6;
+
+            ASet(context, x, context.FPSwizzleAdd(Register(x.Ra, RegisterType.Gpr), Register(x.Rc, RegisterType.Gpr), mask));
         }
 
         // ---- integer ----
@@ -1090,6 +2147,83 @@ namespace Ryujinx.Graphics.Shader.Instructions
             return context.ConditionalSelect(APred(context, x, 87, 90, u), Const(1), Const(0));
         }
 
+        public static void AVabsdiff4(EmitterContext context)
+        {
+            AmpereOp x = new(context.CurrOp);
+            // Only full unsigned byte lanes with RZ as the merge word or accumulator.
+            if (x.Bits(40, 64) != 0 || x.Rc != RegisterConsts.RegisterZeroIndex ||
+                x.Bits(72, 75) != 0 || x.Bits(76, 105) != (7 << 5))
+            {
+                throw AFail(context, "VABSDIFF4 modifier");
+            }
+
+            Operand a = Register(x.Ra, RegisterType.Gpr);
+            Operand b = Register(x.Rb, RegisterType.Gpr);
+            bool accumulate = x.Bit(75);
+
+            Operand Difference(int offset)
+            {
+                Operand lhs = context.BitfieldExtractU32(a, Const(offset), Const(8));
+                Operand rhs = context.BitfieldExtractU32(b, Const(offset), Const(8));
+                return context.IAbsolute(context.ISubtract(lhs, rhs));
+            }
+
+            Operand result = Difference(0);
+            for (int offset = 8; offset < 32; offset += 8)
+            {
+                Operand diff = Difference(offset);
+                result = accumulate ? context.IAdd(result, diff)
+                                    : context.BitwiseOr(result, context.ShiftLeft(diff, Const(offset)));
+            }
+
+            ASet(context, x, result);
+        }
+
+        // Bit 76 selects IDP.2A, bit 77 its .H1 (seedds' decoding, nxnative, MIT, recorded on SM87).
+        // For IDP.4A, bit 91 selects a handle in form 5 or a uniform word in form 6.
+        public static void AIdp(EmitterContext context)
+        {
+            AmpereOp x = new(context.CurrOp);
+            bool invalidB = x.Form switch
+            {
+                1 => x.Bit(91) || x.Bits(40, 64) != 0,
+                4 => x.Bit(91),
+                5 when x.Bit(91) => x.Bits(38, 40) != 0 || x.Bits(54, 64) != 0,
+                5 => x.Bits(32, 38) != 0 || x.Bits(59, 64) != 0,
+                6 => !x.Bit(91) || x.Bits(38, 64) != 0,
+                _ => true,
+            };
+            // 77, with .2A only: B's high two bytes (.H1) instead of its low two
+            if (invalidB || x.Bit(72) || x.Bit(75) || (x.Bit(77) && !x.Bit(76)) || x.Bits(78, 91) != 0 ||
+                x.Bits(92, 105) != 0)
+            {
+                throw AFail(context, "IDP modifier");
+            }
+
+            Operand a = Register(x.Ra, RegisterType.Gpr);
+            Operand b = AGet(context, AOne(context, x, neg: false, abs: false));
+            Operand sum = Register(x.Rc, RegisterType.Gpr);
+            bool signedA = x.Bit(73);
+            bool signedB = x.Bit(74);
+            int width = x.Bit(76) ? 16 : 8;
+            int first = x.Bit(77) ? 2 : 0;
+
+            Operand Lane(Operand value, int i, int bits, bool signed)
+            {
+                Operand offset = Const(i * bits);
+                return signed ? context.BitfieldExtractS32(value, offset, Const(bits))
+                              : context.BitfieldExtractU32(value, offset, Const(bits));
+            }
+
+            for (int i = 0; i < 32 / width; i++)
+            {
+                Operand product = context.IMultiply(Lane(a, i, width, signedA), Lane(b, first + i, 8, signedB));
+                sum = context.IAdd(sum, product);
+            }
+
+            ASet(context, x, sum);
+        }
+
         // IMAD's sources: only C has a negation (75 where C is the 64-slot register, forms 1, 4, 5, 6; 63 where it is the immediate, constant or uniform register, forms 2, 3, 7).
         // The other slot's bit is no modifier of B: nvdisasm prints IMAD R4, R8, R9, R10 with bit 63 set in form 1, and IMAD R4, R8, R9, UR4 with bit 75 set in form 7 (Mesa NAK's OpIMad
         // takes no source modifiers at all). Negating B there made a * -b (found by uncraftablexd's per-instruction tester, PR #1800)
@@ -1133,17 +2267,37 @@ namespace Ryujinx.Graphics.Shader.Instructions
             ASet(context, x, res, u);
         }
 
+        // The addend pair of IMAD.WIDE and IMAD.HI. Negated it is the pair's bitwise not under .X (74), as IMAD's, else its 64-bit negation. The carry out of adding a negation is that of
+        // adding the not and then 1, which only a zero addend tells apart from adding the negation; that one is refused
+        private static (Operand Low, Operand High) AImadAddend(EmitterContext context, AmpereOp x, ASrc c)
+        {
+            Operand low = AGet(context, c);
+            Operand high = AGetHigh(context, c);
+
+            if (!c.Neg)
+            {
+                return (low, high);
+            }
+
+            if (x.Bit(74))
+            {
+                return (context.BitwiseNot(low), context.BitwiseNot(high));
+            }
+
+            if (x.Bits(81, 84) != RegisterConsts.PredicateTrueIndex)
+            {
+                throw AFail(context, "IMAD.WIDE / .HI carry out of a negated addend");
+            }
+
+            return (context.INegate(low), context.IAdd(context.BitwiseNot(high), context.ConditionalSelect(context.ICompareEqual(low, Const(0)), Const(1), Const(0))));
+        }
+
         // IMAD.WIDE Rd, a, b, c: the 64-bit a * b (signed 73) + the pair {c + 1:c}, to the pair {Rd + 1:Rd}
         public static void AImadWide(EmitterContext context)
         {
             AmpereOp x = new(context.CurrOp);
             bool u = AUniform(context);
             (ASrc a, ASrc b, ASrc c) = AImadSrcs(context, x, u);
-
-            if (c.Neg)
-            {
-                throw AFail(context, "IMAD.WIDE negation");
-            }
 
             Operand srcA = AGet(context, a);
             Operand srcB = AGet(context, b);
@@ -1156,7 +2310,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             if (!c.IsZeroReg || carryIn != null)
             {
-                Operand cLo = AGet(context, c);
+                (Operand cLo, Operand cHi) = AImadAddend(context, x, c);
                 Operand sum = context.IAdd(lo, cLo);
                 Operand carry = context.ConditionalSelect(context.ICompareLessUnsigned(sum, lo), Const(1), Const(0));
 
@@ -1168,7 +2322,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
                     sum = next;
                 }
 
-                Operand hi1 = context.IAdd(hi, AGetHigh(context, c));
+                Operand hi1 = context.IAdd(hi, cHi);
                 Operand hi2 = context.IAdd(hi1, carry);
 
                 carryOut = context.BitwiseOr(
@@ -1179,7 +2333,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             }
 
             // The carry out of the 64-bit addition, to the predicate at 81..84: the 64-bit division in Fire Emblem Fortune's Weave's Lighting compute shaders chains it into its next addition
-            ASetPred(context, x.Bits(81, 84), context.ICompareNotEqual(carryOut, Const(0)));
+            ASetPred(context, x.Bits(81, 84), context.ICompareNotEqual(carryOut, Const(0)), u);
 
             int rd = ARd(x, u);
             int zero = u ? RegisterConsts.UniformZeroIndex : RegisterConsts.RegisterZeroIndex;
@@ -1202,11 +2356,6 @@ namespace Ryujinx.Graphics.Shader.Instructions
             AmpereOp x = new(context.CurrOp);
             (ASrc a, ASrc b, ASrc c) = AImadSrcs(context, x);
 
-            if (c.Neg)
-            {
-                throw AFail(context, "IMAD.HI negation");
-            }
-
             Operand srcA = AGet(context, a);
             Operand srcB = AInt(context, b);
             Operand res = x.Bit(73) ? context.MultiplyHighS32(srcA, srcB) : context.MultiplyHighU32(srcA, srcB);
@@ -1216,7 +2365,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
             if (!c.IsZeroReg || carryIn != null)
             {
                 Operand lo = context.IMultiply(srcA, srcB);
-                Operand sum = context.IAdd(lo, AGet(context, c));
+                (Operand cLo, Operand cHi) = AImadAddend(context, x, c);
+                Operand sum = context.IAdd(lo, cLo);
                 Operand carry = context.ConditionalSelect(context.ICompareLessUnsigned(sum, lo), Const(1), Const(0));
 
                 if (carryIn != null)
@@ -1227,7 +2377,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
                     sum = next;
                 }
 
-                Operand hi1 = context.IAdd(res, AGetHigh(context, c));
+                Operand hi1 = context.IAdd(res, cHi);
                 Operand hi2 = context.IAdd(hi1, carry);
 
                 carryOut = context.BitwiseOr(
@@ -1276,56 +2426,66 @@ namespace Ryujinx.Graphics.Shader.Instructions
             bool wrap = x.Bit(75);
             bool right = x.Bit(76);
             bool high = x.Bit(80);
-            int max = wide ? 64 : 32;
-
             Operand lo = AGet(context, a);
             Operand sh = AGet(context, b);
             Operand hi = AGet(context, c);
 
-            if (wrap)
-            {
-                sh = context.BitwiseAnd(sh, Const(max - 1));
-            }
-            else
-            {
-                sh = context.IMinimumU32(sh, Const(max));
-            }
-
+            // Keep the guest count for word selection. Every emitted shift needs a count
+            // below 32, even in an arm discarded by a subsequent select.
+            bool oneWord = wrap && !wide;
+            Operand within = context.BitwiseAnd(sh, Const(31));
+            Operand Under32() => wrap
+                ? context.ICompareEqual(context.BitwiseAnd(sh, Const(32)), Const(0))
+                : context.ICompareLessUnsigned(sh, Const(32));
             Operand res;
 
-            if (!right && !high)
+            if (right == high)
             {
-                // the low word of {hi:lo} << sh
-                res = context.ConditionalSelect(context.ICompareLessUnsigned(sh, Const(32)), context.ShiftLeft(lo, sh), Const(0));
-            }
-            else if (right && high)
-            {
-                // the high word of {hi:lo} >> sh
-                Operand shr = signed ? context.ShiftRightS32(hi, context.IMinimumU32(sh, Const(31))) : context.ShiftRightU32(hi, sh);
-                res = signed ? shr : context.ConditionalSelect(context.ICompareLessUnsigned(sh, Const(32)), shr, Const(0));
-            }
-            else
-            {
-                // the other word of the funnel: left .HI, or right low
-                Operand inner = context.ICompareEqual(sh, Const(0));
-                Operand under32 = context.ICompareLessUnsigned(sh, Const(32));
-                Operand back = context.ISubtract(Const(32), sh);
-                Operand over = context.ISubtract(sh, Const(32));
-
-                if (!right)
+                // Left low and right high need only one input word.
+                if (right && signed)
                 {
-                    Operand v = context.BitwiseOr(context.ShiftLeft(hi, sh), context.ShiftRightU32(lo, back));
-                    v = context.ConditionalSelect(inner, hi, v);
-                    Operand big = context.ConditionalSelect(context.ICompareLessUnsigned(over, Const(32)), context.ShiftLeft(lo, over), Const(0));
-                    res = context.ConditionalSelect(under32, v, big);
+                    Operand count = wrap && wide ? context.BitwiseAnd(sh, Const(63)) : sh;
+                    res = context.ShiftRightS32(hi, oneWord ? within : context.IMinimumU32(count, Const(31)));
                 }
                 else
                 {
-                    Operand v = context.BitwiseOr(context.ShiftRightU32(lo, sh), context.ShiftLeft(hi, back));
-                    v = context.ConditionalSelect(inner, lo, v);
-                    Operand shiftedHi = signed ? context.ShiftRightS32(hi, context.IMinimumU32(over, Const(31))) : context.ShiftRightU32(hi, over);
-                    Operand big = signed ? shiftedHi : context.ConditionalSelect(context.ICompareLessUnsigned(over, Const(32)), shiftedHi, Const(0));
-                    res = context.ConditionalSelect(under32, v, big);
+                    res = right ? context.ShiftRightU32(hi, within) : context.ShiftLeft(lo, within);
+                    if (!oneWord)
+                    {
+                        res = context.ConditionalSelect(Under32(), res, Const(0));
+                    }
+                }
+            }
+            else
+            {
+                // Left high or right low. Split the complementary count into 1 + (31 - within)
+                // so a zero count shifts out the opposite word without a shift by 32.
+                Operand back = context.ISubtract(Const(31), within);
+                res = right
+                    ? context.BitwiseOr(context.ShiftRightU32(lo, within), context.ShiftLeft(context.ShiftLeft(hi, Const(1)), back))
+                    : context.BitwiseOr(context.ShiftLeft(hi, within), context.ShiftRightU32(context.ShiftRightU32(lo, Const(1)), back));
+
+                if (!oneWord)
+                {
+                    // The narrow count saturates at 32. A wide count can shift the
+                    // opposite word further, saturating at 64 unless wrapped.
+                    Operand other = right ? hi : lo;
+
+                    if (wide && right && signed)
+                    {
+                        Operand count = wrap ? within : context.IMinimumU32(context.ISubtract(sh, Const(32)), Const(31));
+                        other = context.ShiftRightS32(hi, count);
+                    }
+                    else if (wide)
+                    {
+                        other = right ? context.ShiftRightU32(hi, within) : context.ShiftLeft(lo, within);
+                        if (!wrap)
+                        {
+                            other = context.ConditionalSelect(context.ICompareLessUnsigned(sh, Const(64)), other, Const(0));
+                        }
+                    }
+
+                    res = context.ConditionalSelect(Under32(), res, other);
                 }
             }
 
@@ -1418,6 +2578,76 @@ namespace Ryujinx.Graphics.Shader.Instructions
             ASet(context, x, context.ConditionalSelect(APred(context, x, 87, 90, u), min, max), u);
         }
 
+        // I2I.{U8,U16,S16}.S32.SAT reads a signed word from B. The clamp already
+        // produces a full register with the required zero or sign extension.
+        public static void AI2i(EmitterContext context)
+        {
+            AmpereOp x = new(context.CurrOp);
+            int mode = x.Bits(76, 78);
+
+            if (x.Form is not (1 or 4 or 5 or 6) || x.Ra != 0 || x.Bits(64, 76) != 0 || x.Bits(78, 91) != 0 || x.Bit(91) != (x.Form == 6) || x.Bits(92, 105) != 0 || AStraySourceBits(x))
+            {
+                throw AFail(context, "I2I other than U8, S8, U16 or S16 from a saturated S32");
+            }
+
+            (int min, int max) = mode switch
+            {
+                0 => (0, 0xff),
+                1 => (-0x80, 0x7f),
+                2 => (0, 0xffff),
+                _ => (-0x8000, 0x7fff),
+            };
+
+            Operand value = x.Form == 1 ? AGpr(x.Rb) : AGet(context, AOne(context, x, neg: false, abs: false));
+
+            ASet(context, x, context.IClampS32(value, Const(min), Const(max)));
+        }
+
+        // Bits of the source slot at 32..63 that the form does not use: a register takes 8 of them, a uniform register 6, a constant's offset and bank 38..58, an immediate all
+        private static bool AStraySourceBits(AmpereOp x) => x.Form switch
+        {
+            1 => x.Bits(40, 64) != 0,
+            3 or 5 => x.Bits(32, 38) != 0 || x.Bits(59, 64) != 0,
+            6 or 7 => x.Bits(38, 64) != 0,
+            _ => false,
+        };
+
+        // VABSDIFF Rd, a, b, c: |a - b| + c in 32 bits, signed by bit 73. The decoding is seedds' (nxnative, MIT), recorded on SM87; any other field is refused
+        public static void AVabsdiff(EmitterContext context)
+        {
+            AmpereOp x = new(context.CurrOp);
+            (ASrc a, ASrc b, ASrc c) = AAluSrcs(context, x, neg: false, abs: false);
+
+            if (x.Bits(81, 84) != RegisterConsts.PredicateTrueIndex || x.Bit(72) || x.Bits(74, 81) != 0 || x.Bits(84, 91) != 0 || x.Bit(91) != (x.Form is 6 or 7) || AStraySourceBits(x) || x.Bits(92, 105) != 0)
+            {
+                throw AFail(context, "VABSDIFF predicate field or modifiers");
+            }
+
+            Operand srcA = AGet(context, a);
+            Operand srcB = AGet(context, b);
+            bool signed = x.Bit(73);
+            Operand min = signed ? context.IMinimumS32(srcA, srcB) : context.IMinimumU32(srcA, srcB);
+            Operand max = signed ? context.IMaximumS32(srcA, srcB) : context.IMaximumU32(srcA, srcB);
+
+            ASet(context, x, context.IAdd(context.ISubtract(max, min), AGet(context, c)));
+        }
+
+        // PLOP3.LUT Pd0, PT, Ra.SIGN, Rb.SIGN, Rc.SIGN, lut (72..79), 0 (0x21f): PLOP3 on the sign bits of three registers, what the compiler makes of a saturated
+        // addition's overflow test. The decoding is seedds' (nxnative, MIT), recorded on SM87; any other field is refused
+        public static void APlop3Sign(EmitterContext context)
+        {
+            AmpereOp x = new(context.CurrOp);
+
+            if (x.Bits(16, 24) != 0 || x.Bits(40, 64) != 0 || x.Bit(80) || x.Bits(84, 87) != RegisterConsts.PredicateTrueIndex || x.Bits(87, 105) != 0)
+            {
+                throw AFail(context, "PLOP3.SIGN with a second result or other fields");
+            }
+
+            Operand Sign(int reg) => context.ICompareLess(AGpr(reg), Const(0));
+
+            ASetPred(context, x.Bits(81, 84), APredLut(context, Sign(x.Ra), Sign(x.Rb), Sign(x.Rc), x.Bits(72, 80)));
+        }
+
         public static void AIabs(EmitterContext context)
         {
             AmpereOp x = new(context.CurrOp);
@@ -1432,44 +2662,13 @@ namespace Ryujinx.Graphics.Shader.Instructions
             bool u = AUniform(context);
             (ASrc a, ASrc b, ASrc c) = AAluSrcs(context, x, u, neg: false, abs: false);
 
-            if (x.Bits(72, 75) != 0)
+            PMode mode = (PMode)x.Bits(72, 75);
+            if (mode > PMode.Rc16)
             {
-                throw AFail(context, $"PRMT mode {x.Bits(72, 75)}");
+                throw AFail(context, $"PRMT mode {(int)mode}");
             }
 
-            Operand srcA = AGet(context, a);
-            Operand sel = AGet(context, b);
-            Operand srcC = AGet(context, c);
-            Operand res = Const(0);
-
-            for (int i = 0; i < 4; i++)
-            {
-                Operand byteValue;
-
-                if (sel.Type == OperandType.Constant)
-                {
-                    int s = (sel.Value >> (i * 4)) & 0xf;
-                    Operand src = (s & 4) != 0 ? srcC : srcA;
-                    byteValue = context.BitfieldExtractU32(src, Const((s & 3) * 8), Const(8));
-
-                    if ((s & 8) != 0)
-                    {
-                        byteValue = context.ShiftRightS32(context.ShiftLeft(byteValue, Const(24)), Const(31));
-                    }
-                }
-                else
-                {
-                    Operand s = context.BitfieldExtractU32(sel, Const(i * 4), Const(4));
-                    Operand src = context.ConditionalSelect(context.ICompareNotEqual(context.BitwiseAnd(s, Const(4)), Const(0)), srcC, srcA);
-                    byteValue = context.BitfieldExtractU32(src, context.ShiftLeft(context.BitwiseAnd(s, Const(3)), Const(3)), Const(8));
-                    Operand sign = context.ShiftRightS32(context.ShiftLeft(byteValue, Const(24)), Const(31));
-                    byteValue = context.ConditionalSelect(context.ICompareNotEqual(context.BitwiseAnd(s, Const(8)), Const(0)), sign, byteValue);
-                }
-
-                res = context.BitwiseOr(res, context.ShiftLeft(context.BitwiseAnd(byteValue, Const(0xff)), Const(i * 8)));
-            }
-
-            ASet(context, x, res, u);
+            ASet(context, x, PermuteBytes(context, mode, AGet(context, a), AGet(context, b), AGet(context, c)), u);
         }
 
         // POPC Rd, b: bit count (63: of the bitwise not)
@@ -1550,6 +2749,15 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             AmpereOp x = new(context.CurrOp);
             bool u = AUniform(context);
+            // SM86 UBMSK has a six-bit uniform destination and position.
+            // The width is either a uniform register or a full 32-bit immediate.
+            if (u && (!x.Bit(91) || x.Rd > 63 || x.Ra > 63 ||
+                      x.Form is not (1 or 4) || (x.Form == 1 && x.Bits(38, 64) != 0) ||
+                      x.Bits(64, 75) != 0 || x.Bits(76, 91) != 0 || x.Bits(92, 105) != 0))
+            {
+                throw AFail(context, "UBMSK operand");
+            }
+
             (ASrc sa, ASrc sb) = ASecond(context, x, u, neg: false, abs: false);
 
             Operand a = AGet(context, sa), b = AGet(context, sb);
@@ -1573,7 +2781,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             ASet(context, x, context.BitwiseAnd(mask0, context.BitwiseNot(above)), u);
         }
 
-        // 0x925 Rd (78..80 = 1, no predicate result): 1 for a covered pixel, 0 for a helper invocation. No table at hand names it (PIXLD.COVERED, perhaps). What it reads comes from the two shaders
+        // PIXLD Rd (0x925; no predicate result). Form 1, .COVMASK: the mask of the samples the primitive covers, 0 for a helper invocation, so 1 or 0 without multisampling. That fits the two shaders
         // that use it, Star Fox's quad efficiency views 46040940ce0fd49b and 826168691af2e211, which add it up over the quad through SHFL and FSWZADD: one takes sum - 1 as the index of a
         // 4-entry palette, so a shaded pixel's sum is at least 1; the other draws 0.03125 + 0.15625 sum in red.
         // Form 3 is the index of the sample the fragment runs for (Maxwell's PIXLD.MY_INDEX, numbered 5 there): PRAGMATA's pixel shaders (154) read it first and index the driver's sample
@@ -1595,8 +2803,9 @@ namespace Ryujinx.Graphics.Shader.Instructions
             }
 
             Operand helper = context.Load(StorageKind.Input, IoVariable.HelperInvocation);
+            Operand mask = context.Load(StorageKind.Input, IoVariable.SampleMask, null, Const(0));
 
-            ASet(context, x, context.ConditionalSelect(helper, Const(0), Const(1)), false);
+            ASet(context, x, context.ConditionalSelect(helper, Const(0), mask), false);
         }
 
         // ---- predicates ----
@@ -1626,20 +2835,16 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             AmpereOp x = new(context.CurrOp);
 
-            if (x.Bits(76, 78) != 0)
-            {
-                throw AFail(context, "UP2UR with a byte select");
-            }
-
             int mask = (int)x.Imm32 & 0xff;   // as P2R: bit 7 (PT's place) and above are not taken; bit 7 clears URa's bit
             int ra = x.Bits(24, 30);
-            Operand res = ra == RegisterConsts.UniformZeroIndex ? Const(0) : context.BitwiseAnd(Register(ra, RegisterType.Uniform), Const(~mask));
+            int shift = 8 * x.Bits(76, 78);   // the byte of URa the predicates go to
+            Operand res = ra == RegisterConsts.UniformZeroIndex ? Const(0) : context.BitwiseAnd(Register(ra, RegisterType.Uniform), Const(~(mask << shift)));
 
             for (int k = 0; k < 7; k++)
             {
                 if ((mask & (1 << k)) != 0)
                 {
-                    res = context.BitwiseOr(res, context.ConditionalSelect(APredReg(k, uniform: true), Const(1 << k), Const(0)));
+                    res = context.BitwiseOr(res, context.ConditionalSelect(APredReg(k, uniform: true), Const(1 << (k + shift)), Const(0)));
                 }
             }
 
@@ -1710,16 +2915,17 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             Operand vote = EmitVote(context, (VoteMode)x.Bits(72, 74), pred);
 
-            if (vote != null)
-            {
-                ASetPred(context, x.Bits(81, 84), vote, toUniform);
-            }
-
             int rd = ARd(x, toUniform);
 
             if (rd != (toUniform ? RegisterConsts.UniformZeroIndex : RegisterConsts.RegisterZeroIndex))
             {
                 context.Copy(ADestReg(rd, toUniform), EmitBallot(context, pred));
+            }
+
+            // The ballot must read the original lane predicate when Pd aliases the source.
+            if (vote != null)
+            {
+                ASetPred(context, x.Bits(81, 84), vote, toUniform);
             }
         }
 

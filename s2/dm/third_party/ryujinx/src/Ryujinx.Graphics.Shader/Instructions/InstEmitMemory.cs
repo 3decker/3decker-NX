@@ -24,6 +24,55 @@ namespace Ryujinx.Graphics.Shader.Instructions
             context.Copy(GetDest(op.Dest), res);
         }
 
+        // Maxwell packs the comparator and replacement in consecutive registers.
+        // CAS has its own width and layout fields, but uses the same signed offsets
+        // as ATOM (bytes) and ATOMS (words). Only packed 32-bit CAS is lowered.
+        public static void AtomCas(EmitterContext context)
+        {
+            InstAtomCas op = context.GetOp<InstAtomCas>();
+            ulong bits = context.CurrOp.RawOpCode;
+
+            if (((bits >> 49) & 1) != 0 || op.BcRz != 0 || op.SrcB >= RegisterConsts.RegisterZeroIndex - 1)
+            {
+                throw new System.NotSupportedException("Maxwell AtomCas requires a packed 32-bit register pair.");
+            }
+
+            int offset = (int)(bits >> 28) << 12 >> 12;
+            (Operand lo, Operand hi) = Get40BitsAddress(context, new Register(op.SrcA, RegisterType.Gpr), op.E, offset);
+
+            EmitPackedCas(context, StorageKind.GlobalMemory, lo, hi, op.SrcB, op.Dest);
+        }
+
+        public static void AtomsCas(EmitterContext context)
+        {
+            InstAtomsCas op = context.GetOp<InstAtomsCas>();
+            ulong bits = context.CurrOp.RawOpCode;
+
+            if (context.TranslatorContext.Definitions.Stage != ShaderStage.Compute)
+            {
+                throw new System.NotSupportedException("Maxwell AtomsCas requires a compute shader.");
+            }
+
+            if (((bits >> 52) & 0xf) != 4 || op.AtomsBcRz != 0 || op.SrcB >= RegisterConsts.RegisterZeroIndex - 1)
+            {
+                throw new System.NotSupportedException("Maxwell AtomsCas requires a packed 32-bit register pair.");
+            }
+
+            int words = (int)(bits >> 30) << 10 >> 10;
+            Operand index = context.IAdd(context.ShiftRightU32(GetSrcReg(context, op.SrcA), Const(2)), Const(words));
+
+            EmitPackedCas(context, StorageKind.SharedMemory, Const(context.ResourceManager.SharedMemoryId), index, op.SrcB, op.Dest);
+        }
+
+        private static void EmitPackedCas(EmitterContext context, StorageKind kind, Operand e0, Operand e1, int rb, int rd)
+        {
+            Operand expected = GetSrcReg(context, rb);
+            Operand replacement = GetSrcReg(context, rb + 1);
+            Operand old = context.AtomicCompareAndSwap(kind, e0, e1, expected, replacement);
+
+            context.Copy(GetDest(rd), old);
+        }
+
         public static void Atoms(EmitterContext context)
         {
             if (context.TranslatorContext.Definitions.Stage != ShaderStage.Compute)
@@ -110,6 +159,38 @@ namespace Ryujinx.Graphics.Shader.Instructions
             EmitLdg(context, op.LsSize, op.SrcA, op.Dest, Imm24ToSInt(op.Imm24), op.E);
         }
 
+        // LD and ST, on a generic address: global memory outside the windows onto local and shared memory that the driver sets below 4 GiB. A 32-bit address may lie in one: refused
+        public static void Ld(EmitterContext context)
+        {
+            InstLd op = context.GetOp<InstLd>();
+
+            if (IsGlobalAccess(context, op.E, op.SrcPred))
+            {
+                EmitLdg(context, op.LsSize, op.SrcA, op.Dest, op.Imm32, op.E);
+            }
+        }
+
+        public static void St(EmitterContext context)
+        {
+            InstSt op = context.GetOp<InstSt>();
+
+            if (IsGlobalAccess(context, op.E, op.SrcPred))
+            {
+                EmitStg(context, (LsSize2)op.LsSize, op.SrcA, op.Dest, op.Imm32, op.E);
+            }
+        }
+
+        private static bool IsGlobalAccess(EmitterContext context, bool extended, int pred)
+        {
+            if (extended && pred == RegisterConsts.PredicateTrueIndex)
+            {
+                return true;
+            }
+
+            context.TranslatorContext.GpuAccessor.Log("LD / ST of a 32-bit generic address or with a predicate operand is not implemented.");
+            return false;
+        }
+
         public static void Ldl(EmitterContext context)
         {
             InstLdl op = context.GetOp<InstLdl>();
@@ -134,7 +215,9 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             InstRed op = context.GetOp<InstRed>();
 
-            (Operand addrLow, Operand addrHigh) = Get40BitsAddress(context, new Register(op.SrcA, RegisterType.Gpr), op.E, op.Imm20);
+            int sOffset = (op.Imm20 << 12) >> 12;
+
+            (Operand addrLow, Operand addrHigh) = Get40BitsAddress(context, new Register(op.SrcA, RegisterType.Gpr), op.E, sOffset);
 
             EmitAtomicOp(context, StorageKind.GlobalMemory, (AtomOp)op.RedOp, op.RedSize, addrLow, addrHigh, GetDest(op.SrcB));
         }
@@ -200,17 +283,29 @@ namespace Ryujinx.Graphics.Shader.Instructions
             }
         }
 
-        // nxnative: a float atomic add (RED.F32.FTZ.RN and ATOM's float form), as a compare-and-swap loop on the word: neither SPIR-V as the chain uses it nor Metal's texture atomics have one. It was
+        // nxnative: a float atomic add, minimum or maximum (RED.F32.FTZ.RN and ATOM's float forms; F16x2: on each half), as a compare-and-swap loop on the word: neither SPIR-V as the chain uses it nor Metal's texture atomics have one. It was
         // dropped with a log line, so agl's scene analysis summed nothing: Ocarina of Time's probe_analyze reads the probes' luminance into a buffer the CPU turns into exposure, and at 0 the game took
         // its full correction, several times too bright. Returns the value before the add
-        private static Operand EmitAtomicAddF32(EmitterContext context, StorageKind storageKind, Operand e0, Operand e1, Operand value)
+        private static Operand EmitAtomicFloat(EmitterContext context, StorageKind storageKind, AtomOp op, AtomSize type, Operand e0, Operand e1, Operand value)
         {
             Operand lblRetry = Label();
             context.MarkLabel(lblRetry);
 
-            Operand expected = context.Load(storageKind, e0, e1);
-            Operand sum = context.FPAdd(expected, value);
-            Operand found = context.AtomicCompareAndSwap(storageKind, e0, e1, expected, sum);
+            // Read atomically on every attempt. Integer CAS preserves signed zeros and NaN payloads.
+            Operand expected = context.AtomicCompareAndSwap(storageKind, e0, e1, Const(0), Const(0));
+            Operand Combine(Operand a, Operand b) => op switch
+            {
+                AtomOp.Add => context.FPAdd(a, b),
+                AtomOp.Min => context.FPMinimum(a, b),
+                _ => context.FPMaximum(a, b),
+            };
+
+            Operand next = type == AtomSize.F32FtzRn
+                ? Combine(expected, value)
+                : context.PackHalf2x16(
+                    Combine(context.UnpackHalf2x16Low(expected), context.UnpackHalf2x16Low(value)),
+                    Combine(context.UnpackHalf2x16High(expected), context.UnpackHalf2x16High(value)));
+            Operand found = context.AtomicCompareAndSwap(storageKind, e0, e1, expected, next);
 
             context.BranchIfTrue(lblRetry, context.ICompareNotEqual(found, expected));
 
@@ -235,9 +330,9 @@ namespace Ryujinx.Graphics.Shader.Instructions
                     {
                         res = context.AtomicAdd(storageKind, e0, e1, value);
                     }
-                    else if (type == AtomSize.F32FtzRn)
+                    else if (type is AtomSize.F32FtzRn or AtomSize.F16x2FtzRn)
                     {
-                        res = EmitAtomicAddF32(context, storageKind, e0, e1, value);
+                        res = EmitAtomicFloat(context, storageKind, op, type, e0, e1, value);
                     }
                     else
                     {
@@ -254,6 +349,10 @@ namespace Ryujinx.Graphics.Shader.Instructions
                     {
                         res = context.AtomicMinU32(storageKind, e0, e1, value);
                     }
+                    else if (type is AtomSize.F32FtzRn or AtomSize.F16x2FtzRn)
+                    {
+                        res = EmitAtomicFloat(context, storageKind, op, type, e0, e1, value);
+                    }
                     else
                     {
                         context.TranslatorContext.GpuAccessor.Log($"Invalid reduction type: {type}.");
@@ -268,6 +367,10 @@ namespace Ryujinx.Graphics.Shader.Instructions
                     else if (type == AtomSize.U32)
                     {
                         res = context.AtomicMaxU32(storageKind, e0, e1, value);
+                    }
+                    else if (type is AtomSize.F32FtzRn or AtomSize.F16x2FtzRn)
+                    {
+                        res = EmitAtomicFloat(context, storageKind, op, type, e0, e1, value);
                     }
                     else
                     {
@@ -318,6 +421,9 @@ namespace Ryujinx.Graphics.Shader.Instructions
                         context.TranslatorContext.GpuAccessor.Log($"Invalid reduction type: {type}.");
                     }
 
+                    break;
+                case AtomOp.Inc or AtomOp.Dec when type is AtomSize.S32 or AtomSize.U32:
+                    res = EmitAtomicIncDec(context, storageKind, op, type, e0, e1, value);
                     break;
                 default:
                     context.TranslatorContext.GpuAccessor.Log($"Invalid atomic operation: {op}.");
@@ -568,7 +674,10 @@ namespace Ryujinx.Graphics.Shader.Instructions
             {
                 Operand carry = context.ICompareLessUnsigned(addrLow, offs);
 
-                addrHigh = context.IAdd(addrHigh, context.ConditionalSelect(carry, Const(1), Const(0)));
+                // Include the signed offset's high word in the carry selection.
+                // For negative offsets the carry cancels the borrow.
+                int offsetHigh = offset >> 31;
+                addrHigh = context.IAdd(addrHigh, context.ConditionalSelect(carry, Const(offsetHigh + 1), Const(offsetHigh)));
             }
 
             return (addrLow, addrHigh);

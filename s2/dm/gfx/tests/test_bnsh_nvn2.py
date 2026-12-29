@@ -3,6 +3,7 @@ control section's stage byte, and words in those slots that are not NVN2 stage r
 from pathlib import Path
 import struct
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -39,10 +40,45 @@ def bnsh(slots):
 
 
 class Nvn2SlotTests(unittest.TestCase):
+    def test_stage_programs_beside_the_unchanged_pairs(self):
+        # Two variations of the same pair, one of them seen twice in a file and again in a second file.
+        def program(name, slots):
+            found = split.bnsh_shaders(bnsh(slots), 0, name)
+            return (name, split.last_entries(found), split.var_pairs(found), {}), {s: split.skey(c, k) for _, s, c, k in found}
+        pair = {0: (0, 1), 4: (1, 2)}
+        g, gs = program('a', {**pair, 3: (2, 3)})
+        t, ts = program('a', {**pair, 1: (3, 4), 2: (4, 5)})
+        plain, ps = program('b', {**pair, 4: (1, 6)})
+        depth, ds = program('b', {0: pair[0], 3: (2, 7)})
+        def publish(rows, folder):
+            tables = split.split_tables(rows, [], [], [], 1, None, {}, None)
+            split.write_outputs(tables, folder, None, None, None, None)
+            return tables
+        with tempfile.TemporaryDirectory() as d:
+            a = publish([plain, t, g, g, ('c', *g[1:]), depth], d)
+            v, f = gs['vs'], gs['ps']
+            self.assertEqual((Path(d) / 'source-programs.tsv').read_bytes(), f'{v}\t{f}\t2\n{v}\t{ps["ps"]}\t1\n'.encode())
+            rows = [f'{v}\t{gs["gs"]}\t0\t0\t{f}\t2', f'{v}\t0\t{ts["hs"]}\t{ts["ds"]}\t{f}\t1', f'{v}\t{ds["gs"]}\t0\t0\t0\t1']
+            stage = Path(d) / 'stage-programs.tsv'
+            self.assertEqual(stage.read_text().splitlines(), rows)
+            b = publish([plain, program('a', pair)[0]], d)
+            self.assertEqual((a['pairs'], a['pso']), (b['pairs'], b['pso']))
+            self.assertFalse(stage.exists() and stage.stat().st_size)
+
     def test_task_and_mesh_slots(self):
         found = split.bnsh_shaders(bnsh({4: (0, 1), 7: (6, 2), 8: (7, 3)}), 0, 'Shader/x.bfsha')
         self.assertEqual(sorted(st for _, st, _, _ in found), ['ms', 'ps', 'ts'])
         self.assertEqual({st: code[0] for _, st, _, code in found}, {'ps': 1, 'ts': 2, 'ms': 3})
+
+    def test_mesh_pair_is_listed_for_preparation(self):
+        """The mesh shader stands in the vertex shader's column; the task shader is no part of the list, and the vertex tables stay without both"""
+        found = split.bnsh_shaders(bnsh({4: (0, 1), 7: (6, 2), 8: (7, 3)}), 0, 'Shader/x.bfsha')
+        tables = split.split_tables([('a', split.last_entries(found), split.var_pairs(found), {})], [], [], [], 1, None, {}, None)
+        key = {st: split.skey(c, code) for _, st, c, code in found}
+        with tempfile.TemporaryDirectory() as d:
+            split.write_outputs(tables, d, None, None, None, None)
+            self.assertEqual((Path(d) / 'source-programs.tsv').read_text(), f'{key["ms"]}\t{key["ps"]}\t1\n')
+        self.assertNotIn(key['ms'], tables['pairs'] + tables['pso'])
 
     def test_other_words_left_alone(self):
         """past slot 5, a word that points outside the file or at no NVN2 control section is not a stage record"""

@@ -16,7 +16,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcA = GetSrcReg(context, op.SrcA, isFP64: true);
             Operand srcB = GetSrcReg(context, op.SrcB, isFP64: true);
 
-            EmitFadd(context, Instruction.FP64, srcA, srcB, op.Dest, op.NegA, op.NegB, op.AbsA, op.AbsB, false, op.WriteCC);
+            EmitFadd(context, Instruction.FP64, srcA, srcB, op.Dest, op.NegA, op.NegB, op.AbsA, op.AbsB, false, op.WriteCC, round: op.RoundMode);
         }
 
         public static void DaddI(EmitterContext context)
@@ -26,7 +26,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcA = GetSrcReg(context, op.SrcA, isFP64: true);
             Operand srcB = GetSrcImm(context, Imm20ToFloat(op.Imm20), isFP64: true);
 
-            EmitFadd(context, Instruction.FP64, srcA, srcB, op.Dest, op.NegA, op.NegB, op.AbsA, op.AbsB, false, op.WriteCC);
+            EmitFadd(context, Instruction.FP64, srcA, srcB, op.Dest, op.NegA, op.NegB, op.AbsA, op.AbsB, false, op.WriteCC, round: op.RoundMode);
         }
 
         public static void DaddC(EmitterContext context)
@@ -36,7 +36,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcA = GetSrcReg(context, op.SrcA, isFP64: true);
             Operand srcB = GetSrcCbuf(context, op.CbufSlot, op.CbufOffset, isFP64: true);
 
-            EmitFadd(context, Instruction.FP64, srcA, srcB, op.Dest, op.NegA, op.NegB, op.AbsA, op.AbsB, false, op.WriteCC);
+            EmitFadd(context, Instruction.FP64, srcA, srcB, op.Dest, op.NegA, op.NegB, op.AbsA, op.AbsB, false, op.WriteCC, round: op.RoundMode);
         }
 
         public static void DfmaR(EmitterContext context)
@@ -47,7 +47,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcReg(context, op.SrcB, isFP64: true);
             Operand srcC = GetSrcReg(context, op.SrcC, isFP64: true);
 
-            EmitFfma(context, Instruction.FP64, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, false, op.WriteCC);
+            EmitFfma(context, Instruction.FP64, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, false, op.WriteCC, round: op.RoundMode);
         }
 
         public static void DfmaI(EmitterContext context)
@@ -58,7 +58,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcImm(context, Imm20ToFloat(op.Imm20), isFP64: true);
             Operand srcC = GetSrcReg(context, op.SrcC, isFP64: true);
 
-            EmitFfma(context, Instruction.FP64, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, false, op.WriteCC);
+            EmitFfma(context, Instruction.FP64, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, false, op.WriteCC, round: op.RoundMode);
         }
 
         public static void DfmaC(EmitterContext context)
@@ -69,7 +69,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcCbuf(context, op.CbufSlot, op.CbufOffset, isFP64: true);
             Operand srcC = GetSrcReg(context, op.SrcC, isFP64: true);
 
-            EmitFfma(context, Instruction.FP64, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, false, op.WriteCC);
+            EmitFfma(context, Instruction.FP64, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, false, op.WriteCC, round: op.RoundMode);
         }
 
         public static void DfmaRc(EmitterContext context)
@@ -80,7 +80,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcReg(context, op.SrcC, isFP64: true);
             Operand srcC = GetSrcCbuf(context, op.CbufSlot, op.CbufOffset, isFP64: true);
 
-            EmitFfma(context, Instruction.FP64, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, false, op.WriteCC);
+            EmitFfma(context, Instruction.FP64, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, false, op.WriteCC, round: op.RoundMode);
         }
 
         public static void DmulR(EmitterContext context)
@@ -90,7 +90,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcA = GetSrcReg(context, op.SrcA, isFP64: true);
             Operand srcB = GetSrcReg(context, op.SrcB, isFP64: true);
 
-            EmitFmul(context, Instruction.FP64, MultiplyScale.NoScale, srcA, srcB, op.Dest, op.NegA, false, op.WriteCC);
+            EmitFmul(context, Instruction.FP64, MultiplyScale.NoScale, srcA, srcB, op.Dest, op.NegA, false, op.WriteCC, round: op.RoundMode);
         }
 
         public static void DmulI(EmitterContext context)
@@ -100,7 +100,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcA = GetSrcReg(context, op.SrcA, isFP64: true);
             Operand srcB = GetSrcImm(context, Imm20ToFloat(op.Imm20), isFP64: true);
 
-            EmitFmul(context, Instruction.FP64, MultiplyScale.NoScale, srcA, srcB, op.Dest, op.NegA, false, op.WriteCC);
+            EmitFmul(context, Instruction.FP64, MultiplyScale.NoScale, srcA, srcB, op.Dest, op.NegA, false, op.WriteCC, round: op.RoundMode);
         }
 
         public static void DmulC(EmitterContext context)
@@ -110,7 +110,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcA = GetSrcReg(context, op.SrcA, isFP64: true);
             Operand srcB = GetSrcCbuf(context, op.CbufSlot, op.CbufOffset, isFP64: true);
 
-            EmitFmul(context, Instruction.FP64, MultiplyScale.NoScale, srcA, srcB, op.Dest, op.NegA, false, op.WriteCC);
+            EmitFmul(context, Instruction.FP64, MultiplyScale.NoScale, srcA, srcB, op.Dest, op.NegA, false, op.WriteCC, round: op.RoundMode);
         }
 
         public static void FaddR(EmitterContext context)
@@ -161,7 +161,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcReg(context, op.SrcB);
             Operand srcC = GetSrcReg(context, op.SrcC);
 
-            EmitFfma(context, Instruction.FP32, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, op.Sat, op.WriteCC);
+            EmitFfma(context, Instruction.FP32, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, op.Sat, op.WriteCC, op.Fmz == Fmz.Fmz);
         }
 
         public static void FfmaI(EmitterContext context)
@@ -172,7 +172,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcImm(context, Imm20ToFloat(op.Imm20));
             Operand srcC = GetSrcReg(context, op.SrcC);
 
-            EmitFfma(context, Instruction.FP32, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, op.Sat, op.WriteCC);
+            EmitFfma(context, Instruction.FP32, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, op.Sat, op.WriteCC, op.Fmz == Fmz.Fmz);
         }
 
         public static void FfmaC(EmitterContext context)
@@ -183,7 +183,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcCbuf(context, op.CbufSlot, op.CbufOffset);
             Operand srcC = GetSrcReg(context, op.SrcC);
 
-            EmitFfma(context, Instruction.FP32, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, op.Sat, op.WriteCC);
+            EmitFfma(context, Instruction.FP32, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, op.Sat, op.WriteCC, op.Fmz == Fmz.Fmz);
         }
 
         public static void FfmaRc(EmitterContext context)
@@ -194,7 +194,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcReg(context, op.SrcC);
             Operand srcC = GetSrcCbuf(context, op.CbufSlot, op.CbufOffset);
 
-            EmitFfma(context, Instruction.FP32, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, op.Sat, op.WriteCC);
+            EmitFfma(context, Instruction.FP32, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, op.Sat, op.WriteCC, op.Fmz == Fmz.Fmz);
         }
 
         public static void Ffma32i(EmitterContext context)
@@ -205,7 +205,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcImm(context, op.Imm32);
             Operand srcC = GetSrcReg(context, op.Dest);
 
-            EmitFfma(context, Instruction.FP32, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, op.Sat, op.WriteCC);
+            EmitFfma(context, Instruction.FP32, srcA, srcB, srcC, op.Dest, op.NegA, op.NegC, op.Sat, op.WriteCC, op.Fmz == Fmz.Fmz);
         }
 
         public static void FmulR(EmitterContext context)
@@ -215,7 +215,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcA = GetSrcReg(context, op.SrcA);
             Operand srcB = GetSrcReg(context, op.SrcB);
 
-            EmitFmul(context, Instruction.FP32, op.Scale, srcA, srcB, op.Dest, op.NegA, op.Sat, op.WriteCC);
+            EmitFmul(context, Instruction.FP32, op.Scale, srcA, srcB, op.Dest, op.NegA, op.Sat, op.WriteCC, op.Fmz == Fmz.Fmz);
         }
 
         public static void FmulI(EmitterContext context)
@@ -225,7 +225,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcA = GetSrcReg(context, op.SrcA);
             Operand srcB = GetSrcImm(context, Imm20ToFloat(op.Imm20));
 
-            EmitFmul(context, Instruction.FP32, op.Scale, srcA, srcB, op.Dest, op.NegA, op.Sat, op.WriteCC);
+            EmitFmul(context, Instruction.FP32, op.Scale, srcA, srcB, op.Dest, op.NegA, op.Sat, op.WriteCC, op.Fmz == Fmz.Fmz);
         }
 
         public static void FmulC(EmitterContext context)
@@ -235,7 +235,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcA = GetSrcReg(context, op.SrcA);
             Operand srcB = GetSrcCbuf(context, op.CbufSlot, op.CbufOffset);
 
-            EmitFmul(context, Instruction.FP32, op.Scale, srcA, srcB, op.Dest, op.NegA, op.Sat, op.WriteCC);
+            EmitFmul(context, Instruction.FP32, op.Scale, srcA, srcB, op.Dest, op.NegA, op.Sat, op.WriteCC, op.Fmz == Fmz.Fmz);
         }
 
         public static void Fmul32i(EmitterContext context)
@@ -245,7 +245,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcA = GetSrcReg(context, op.SrcA);
             Operand srcB = GetSrcImm(context, op.Imm32);
 
-            EmitFmul(context, Instruction.FP32, MultiplyScale.NoScale, srcA, srcB, op.Dest, false, op.Sat, op.WriteCC);
+            EmitFmul(context, Instruction.FP32, MultiplyScale.NoScale, srcA, srcB, op.Dest, false, op.Sat, op.WriteCC, op.Fmz == Fmz.Fmz);
         }
 
         public static void Hadd2R(EmitterContext context)
@@ -296,7 +296,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand[] srcB = GetHalfSrc(context, op.BSwizzle, op.SrcB, op.NegA, false);
             Operand[] srcC = GetHalfSrc(context, op.CSwizzle, op.SrcC, op.NegC, false);
 
-            EmitHfma2(context, op.OFmt, srcA, srcB, srcC, op.Dest, op.Sat);
+            EmitHfma2(context, op.OFmt, srcA, srcB, srcC, op.Dest, op.Sat, fmz: op.Fmz == Fmz.Fmz);
         }
 
         public static void Hfma2I(EmitterContext context)
@@ -307,7 +307,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand[] srcB = GetHalfSrc(context, op.BimmH0, op.BimmH1);
             Operand[] srcC = GetHalfSrc(context, op.CSwizzle, op.SrcC, op.NegC, false);
 
-            EmitHfma2(context, op.OFmt, srcA, srcB, srcC, op.Dest, op.Sat);
+            EmitHfma2(context, op.OFmt, srcA, srcB, srcC, op.Dest, op.Sat, fmz: op.Fmz == Fmz.Fmz);
         }
 
         public static void Hfma2C(EmitterContext context)
@@ -318,7 +318,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand[] srcB = GetHalfSrc(context, HalfSwizzle.F32, op.CbufSlot, op.CbufOffset, op.NegA, false);
             Operand[] srcC = GetHalfSrc(context, op.CSwizzle, op.SrcC, op.NegC, false);
 
-            EmitHfma2(context, op.OFmt, srcA, srcB, srcC, op.Dest, op.Sat);
+            EmitHfma2(context, op.OFmt, srcA, srcB, srcC, op.Dest, op.Sat, fmz: op.Fmz == Fmz.Fmz);
         }
 
         public static void Hfma2Rc(EmitterContext context)
@@ -329,7 +329,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand[] srcB = GetHalfSrc(context, op.CSwizzle, op.SrcC, op.NegA, false);
             Operand[] srcC = GetHalfSrc(context, HalfSwizzle.F32, op.CbufSlot, op.CbufOffset, op.NegC, false);
 
-            EmitHfma2(context, op.OFmt, srcA, srcB, srcC, op.Dest, op.Sat);
+            EmitHfma2(context, op.OFmt, srcA, srcB, srcC, op.Dest, op.Sat, fmz: op.Fmz == Fmz.Fmz);
         }
 
         public static void Hfma232i(EmitterContext context)
@@ -340,7 +340,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand[] srcB = GetHalfSrc(context, op.Imm);
             Operand[] srcC = GetHalfSrc(context, HalfSwizzle.F16, op.Dest, op.NegC, false);
 
-            EmitHfma2(context, OFmt.F16, srcA, srcB, srcC, op.Dest, saturate: false);
+            EmitHfma2(context, OFmt.F16, srcA, srcB, srcC, op.Dest, saturate: false, fmz: op.Fmz == Fmz.Fmz);
         }
 
         public static void Hmul2R(EmitterContext context)
@@ -350,7 +350,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand[] srcA = GetHalfSrc(context, op.ASwizzle, op.SrcA, false, op.AbsA);
             Operand[] srcB = GetHalfSrc(context, op.BSwizzle, op.SrcB, op.NegA, op.AbsB);
 
-            EmitHadd2Hmul2(context, op.OFmt, srcA, srcB, isAdd: false, op.Dest, op.Sat);
+            EmitHadd2Hmul2(context, op.OFmt, srcA, srcB, isAdd: false, op.Dest, op.Sat, fmz: op.Fmz == Fmz.Fmz);
         }
 
         public static void Hmul2I(EmitterContext context)
@@ -360,7 +360,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand[] srcA = GetHalfSrc(context, op.ASwizzle, op.SrcA, op.NegA, op.AbsA);
             Operand[] srcB = GetHalfSrc(context, op.BimmH0, op.BimmH1);
 
-            EmitHadd2Hmul2(context, op.OFmt, srcA, srcB, isAdd: false, op.Dest, op.Sat);
+            EmitHadd2Hmul2(context, op.OFmt, srcA, srcB, isAdd: false, op.Dest, op.Sat, fmz: op.Fmz == Fmz.Fmz);
         }
 
         public static void Hmul2C(EmitterContext context)
@@ -370,7 +370,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand[] srcA = GetHalfSrc(context, op.ASwizzle, op.SrcA, false, op.AbsA);
             Operand[] srcB = GetHalfSrc(context, HalfSwizzle.F32, op.CbufSlot, op.CbufOffset, op.NegA, op.AbsB);
 
-            EmitHadd2Hmul2(context, op.OFmt, srcA, srcB, isAdd: false, op.Dest, op.Sat);
+            EmitHadd2Hmul2(context, op.OFmt, srcA, srcB, isAdd: false, op.Dest, op.Sat, fmz: op.Fmz == Fmz.Fmz);
         }
 
         public static void Hmul232i(EmitterContext context)
@@ -380,7 +380,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand[] srcA = GetHalfSrc(context, op.ASwizzle, op.SrcA, false, false);
             Operand[] srcB = GetHalfSrc(context, op.Imm32);
 
-            EmitHadd2Hmul2(context, OFmt.F16, srcA, srcB, isAdd: false, op.Dest, op.Sat);
+            EmitHadd2Hmul2(context, OFmt.F16, srcA, srcB, isAdd: false, op.Dest, op.Sat, fmz: op.Fmz == Fmz.Fmz);
         }
 
         private static void EmitFadd(
@@ -394,9 +394,16 @@ namespace Ryujinx.Graphics.Shader.Instructions
             bool absoluteA,
             bool absoluteB,
             bool saturate,
-            bool writeCC)
+            bool writeCC,
+            RoundMode round = RoundMode.Rn)
         {
             bool isFP64 = fpType == Instruction.FP64;
+
+            if (isFP64 && !context.TranslatorContext.GpuAccessor.QueryHostSupportsShaderFloat64())
+            {
+                SetDoubleWords(context, AddDouble(context, DoubleWords(context, srcA, absoluteA, negateA), DoubleWords(context, srcB, absoluteB, negateB), round), rd, writeCC);
+                return;
+            }
 
             srcA = context.FPAbsNeg(srcA, absoluteA, negateA, fpType);
             srcB = context.FPAbsNeg(srcB, absoluteB, negateB, fpType);
@@ -418,14 +425,24 @@ namespace Ryujinx.Graphics.Shader.Instructions
             bool negateB,
             bool negateC,
             bool saturate,
-            bool writeCC)
+            bool writeCC,
+            bool fmz = false,
+            RoundMode round = RoundMode.Rn)
         {
             bool isFP64 = fpType == Instruction.FP64;
+
+            if (isFP64 && !context.TranslatorContext.GpuAccessor.QueryHostSupportsShaderFloat64())
+            {
+                SetDoubleWords(context, MultiplyAddDouble(context, DoubleWords(context, srcA, false, false), DoubleWords(context, srcB, false, negateB),
+                    DoubleWords(context, srcC, false, negateC), round), rd, writeCC);
+                return;
+            }
 
             srcB = context.FPNegate(srcB, negateB, fpType);
             srcC = context.FPNegate(srcC, negateC, fpType);
 
-            Operand res = context.FPSaturate(context.FPFusedMultiplyAdd(srcA, srcB, srcC, fpType), saturate, fpType);
+            Operand res = context.FPFusedMultiplyAdd(srcA, srcB, srcC, fpType);
+            res = context.FPSaturate(EmitFmz(context, fmz, srcA, srcB, res, srcC), saturate, fpType);
 
             SetDest(context, res, rd, isFP64);
 
@@ -441,9 +458,17 @@ namespace Ryujinx.Graphics.Shader.Instructions
             int rd,
             bool negateB,
             bool saturate,
-            bool writeCC)
+            bool writeCC,
+            bool fmz = false,
+            RoundMode round = RoundMode.Rn)
         {
             bool isFP64 = fpType == Instruction.FP64;
+
+            if (isFP64 && !context.TranslatorContext.GpuAccessor.QueryHostSupportsShaderFloat64())
+            {
+                SetDoubleWords(context, MultiplyDouble(context, DoubleWords(context, srcA, false, false), DoubleWords(context, srcB, false, negateB), round), rd, writeCC);
+                return;
+            }
 
             srcB = context.FPNegate(srcB, negateB, fpType);
 
@@ -473,7 +498,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 srcA = context.FPMultiply(srcA, scaleConst, fpType);
             }
 
-            Operand res = context.FPSaturate(context.FPMultiply(srcA, srcB, fpType), saturate, fpType);
+            Operand res = context.FPMultiply(srcA, srcB, fpType);
+            res = context.FPSaturate(EmitFmz(context, fmz, srcA, srcB, res, ConstF(0)), saturate, fpType);
 
             SetDest(context, res, rd, isFP64);
 
@@ -487,7 +513,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand[] srcB,
             bool isAdd,
             int rd,
-            bool saturate)
+            bool saturate,
+            bool fmz = false)
         {
             Operand[] res = new Operand[2];
 
@@ -499,7 +526,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 }
                 else
                 {
-                    res[index] = context.FPMultiply(srcA[index], srcB[index]);
+                    res[index] = EmitFmz(context, fmz, srcA[index], srcB[index], context.FPMultiply(srcA[index], srcB[index]), ConstF(0));
                 }
 
                 res[index] = context.FPSaturate(res[index], saturate);
@@ -515,13 +542,14 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand[] srcB,
             Operand[] srcC,
             int rd,
-            bool saturate)
+            bool saturate,
+            bool fmz = false)
         {
             Operand[] res = new Operand[2];
 
             for (int index = 0; index < res.Length; index++)
             {
-                res[index] = context.FPFusedMultiplyAdd(srcA[index], srcB[index], srcC[index]);
+                res[index] = EmitFmz(context, fmz, srcA[index], srcB[index], context.FPFusedMultiplyAdd(srcA[index], srcB[index], srcC[index]), srcC[index]);
                 res[index] = context.FPSaturate(res[index], saturate);
             }
 

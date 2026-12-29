@@ -20,16 +20,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand res = GetPredLogicalOp(context, op.BoolOpAB, srcA, srcB);
             res = GetPredLogicalOp(context, op.BoolOpC, res, srcC);
 
-            Operand dest = GetDest(op.Dest);
-
-            if (op.BVal)
-            {
-                context.Copy(dest, context.ConditionalSelect(res, ConstF(1), ConstF(0)));
-            }
-            else
-            {
-                context.Copy(dest, res);
-            }
+            EmitBooleanResult(context, res, op.Dest, op.BVal, op.WriteCC);
         }
 
         public static void Psetp(EmitterContext context)
@@ -40,7 +31,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = context.BitwiseNot(Register(op.Src1Pred, RegisterType.Predicate), op.Src1PredInv);
 
             Operand p0Res = GetPredLogicalOp(context, op.BoolOpAB, srcA, srcB);
-            Operand p1Res = context.BitwiseNot(p0Res);
+            // nxnative: the second result inverts the first source, not the combination (Mesa NAK OpPSetP, checked on hardware by its test_op_psetp)
+            Operand p1Res = GetPredLogicalOp(context, op.BoolOpAB, context.BitwiseNot(srcA), srcB);
             Operand srcPred = GetPredicate(context, op.SrcPred, op.SrcPredInv);
 
             p0Res = GetPredLogicalOp(context, op.BoolOpC, p0Res, srcPred);

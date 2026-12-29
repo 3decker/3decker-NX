@@ -45,15 +45,17 @@ static class SwshXlate
     {
         readonly byte[] _code; readonly JsonObject _job; int _binding = 1; public readonly List<string> Notes = new();
         readonly byte[] _c1;
-        public Accessor(byte[] code, JsonObject job, Dictionary<int, SamplerType> imageTypes = null, Dictionary<int, SamplerType> textureTypes = null) { if (job["geometry_topology"] != null) _binding = 40; _code = code; _job = job; _c1 = job["c1"] is JsonNode h ? Convert.FromHexString((string)h) : Array.Empty<byte>(); _imageTypes = imageTypes; _textureTypes = textureTypes; }
+        public Accessor(byte[] code, JsonObject job, Dictionary<(int, int), SamplerType> imageTypes = null, Dictionary<int, SamplerType> textureTypes = null) { if (job["geometry_topology"] != null) _binding = 40; _code = code; _job = job; _c1 = job["c1"] is JsonNode h ? Convert.FromHexString((string)h) : Array.Empty<byte>(); _imageTypes = imageTypes; _textureTypes = textureTypes; }
         // A texture query on an image handle (TXQ on c2 0x120 + 8 r: Unreal's GetDimensions on the RWTexture3D a compute shader writes) asks the type of that handle, which a table built
         // without the game's PC shaders does not answer, and the 2D default took a 3D image's depth from its width. The shader's own surface instructions give the image's type: the
-        // first translation records that a query went unanswered (ImageQueryGuessed), and Main translates again with the types of the images it found, by c2 handle (ImageTypesOf)
-        readonly Dictionary<int, SamplerType> _imageTypes; public bool ImageQueryGuessed;
-        public static Dictionary<int, SamplerType> ImageTypesOf(ShaderProgram p)
+        // first translation records that a query went unanswered (ImageQueryGuessed), and Main translates again with the types of the images it found, by constant buffer and handle
+        // (ImageTypesOf). Unreal Engine 5 on the Switch 2 keeps its image handles in its own uniform buffer c[3], where the answer table has no slot at all: its lighting volume was asked
+        // for its size as a 2D image, got 0 x 0 x 1 and was filled in one layer of 64
+        readonly Dictionary<(int, int), SamplerType> _imageTypes; public bool ImageQueryGuessed;
+        public static Dictionary<(int, int), SamplerType> ImageTypesOf(ShaderProgram p)
         {
-            var types = new Dictionary<int, SamplerType>();
-            foreach (var im in p.Info.Images) if (im.CbufSlot == 2 || im.CbufSlot < 0) types[im.HandleIndex] = im.Type & (SamplerType.Mask | SamplerType.Array);
+            var types = new Dictionary<(int, int), SamplerType>();
+            foreach (var im in p.Info.Images) types[(im.CbufSlot < 0 ? 2 : im.CbufSlot, im.HandleIndex)] = im.Type & (SamplerType.Mask | SamplerType.Array);
             return types;
         }
         // The same for a texture (Princess Peach: Showtime!'s size query on a volume it also samples, 1,463 of its shaders). A handle ORs a texture word and a sampler word, and the query's has
@@ -126,9 +128,10 @@ static class SwshXlate
         {
             int slot = Slot(handle, cbufSlot, false), islot = Slot(handle, cbufSlot, true);
             string t = (slot >= 0 ? Get("tex", slot) : null) ?? (islot >= 0 ? Get("img", islot) : null);
-            if (t == null && islot >= 0 && cbufSlot < 0)
+            bool ownBuffer = cbufSlot >= 0 && cbufSlot != 2;   // a handle the game keeps in its own uniform buffer
+            if (t == null && (islot >= 0 && cbufSlot < 0 || ownBuffer))
             {
-                if (_imageTypes != null && _imageTypes.TryGetValue(handle, out SamplerType it)) { Notes.Add($"texture handle {handle:X} is image slot {islot}: type {it} from the shader's image instructions"); return it; }
+                if (_imageTypes != null && _imageTypes.TryGetValue((ownBuffer ? cbufSlot : 2, handle), out SamplerType it)) { Notes.Add($"texture handle {handle:X} is {(ownBuffer ? $"an image in constant buffer {cbufSlot}" : $"image slot {islot}")}: type {it} from the shader's image instructions"); return it; }
                 ImageQueryGuessed = true;
             }
             if (t == null && slot >= 0 && islot < 0)
@@ -230,6 +233,9 @@ static class SwshXlate
         };
     }
 
+    // Where the translator failed, for an exception that is not its own refusal of something (NotSupportedException says what): a phone's log has only this one line
+    static string Where(Exception e) => e is NotSupportedException || e.StackTrace is not string t ? "" : " in " + t.Split('\n')[0].Trim().Split('(')[0].Replace("at Ryujinx.Graphics.Shader.", "").Replace("at ", "");
+
     static int Main(string[] args)
     {
         if (args.Length == 1 && args[0] == "--source-sha")   // first 16 digits of the sha256 of the embedded Program.cs + csproj (same convention as dmsh_chain.py)
@@ -254,7 +260,7 @@ static class SwshXlate
                 var ctx = Translator.CreateContext(0, acc, new TranslationOptions(TargetLanguage.Spirv, TargetApi.Vulkan, flags));
                 bool geometry = job["geometry_topology"] != null;
                 ShaderProgram p = ctx.Translate(geometry);
-                Dictionary<int, SamplerType> imageTypes = null, textureTypes = null;
+                Dictionary<(int, int), SamplerType> imageTypes = null; Dictionary<int, SamplerType> textureTypes = null;
                 if (acc.ImageQueryGuessed && (imageTypes = Accessor.ImageTypesOf(p)).Count == 0) imageTypes = null;   // a query on an image handle went unanswered: again with the images' types (see Accessor)
                 if ((textureTypes = acc.TextureTypesOf(p)).Count == 0) textureTypes = null;   // and on a texture word: again with the types its other instructions gave it
                 if (imageTypes != null || textureTypes != null)
@@ -298,7 +304,7 @@ static class SwshXlate
                 File.WriteAllText(Path.Combine(outDir, key + ".res.json"), res.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
                 ok++;
             }
-            catch (Exception e) { bad++; Console.Error.WriteLine($"[RED] {key}: {e.GetType().Name}: {e.Message.Split('\n')[0]}"); if (Environment.GetEnvironmentVariable("DMSH_STACK") != null) Console.Error.WriteLine(e.StackTrace); }
+            catch (Exception e) { bad++; Console.Error.WriteLine($"[RED] {key}: {e.GetType().Name}: {e.Message.Split('\n')[0]}{Where(e)}"); if (Environment.GetEnvironmentVariable("DMSH_STACK") != null) Console.Error.WriteLine(e.StackTrace); }
         }
         Console.WriteLine($"translated: {ok} ok, {bad} failed");
         return bad == 0 ? 0 : 1;

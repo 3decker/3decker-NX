@@ -73,9 +73,36 @@ class UnityPassPairsTests(unittest.TestCase):
             return struct.pack('<4i', 0, 0, len(ctl), len(code)) + ctl + code
         programs = [(19, 0, decoded(vertex)), (19, 8, decoded(fragment))]
         pairs, found = self.read(obj, programs)
-        self.assertEqual(pairs, {(key(vertex), key(fragment))})
+        self.assertEqual(pairs, {(key(vertex), key(fragment)), (key(vertex), key(fragment), 'play')})
         self.assertEqual(split.var_pairs(found), set())  # The two blob indices alone cannot pair them.
         self.assertEqual([p[1:] for p in found], [vertex, fragment])
+
+    def test_play_pairs_follow_the_keywords_in_force(self):
+        plain, fog = shader('vs'), shader('vs', tag=1)
+        base, fogged, bump, bump_fog = (shader('ps', tag=i) for i in range(4))
+        other = shader('vs', tag=9)   # another pass
+        obj = shader_object(shader_pass([0, 1], [2, 3, 4, 5]), shader_pass([6], [2]))
+        programs = {(19, i): p for i, p in enumerate((plain, fog, base, fogged, bump, bump_fog, other))}
+        words = {(19, 1): {'FOG'}, (19, 3): {'FOG'}, (19, 4): {'BUMP'}, (19, 5): {'FOG', 'BUMP'}}   # BUMP is the pixel stage's own
+        want = {(plain, base), (fog, fogged), (plain, bump), (fog, bump_fog), (other, base)}
+        self.assertEqual(split.unity_play_pairs(obj, programs, words), {(key(v), key(f), 'play') for v, f in want})
+
+    def test_legacy_other_stages_follow_the_same_keywords_and_platform(self):
+        v, f, g, g2, h, d = (shader(s, tag=i) for i, s in enumerate(('vs', 'ps', 'gs', 'gs', 'hs', 'ds')))
+        def stage(*indices): return {'m_SubPrograms': [{'m_BlobIndex': i} for i in indices]}
+        obj = shader_object(dict(shader_pass([0], [1]), progGeometry=stage(2, 3, 6)),
+                            dict(shader_pass([0], [1]), progHull=stage(4), progDomain=stage(5)))
+        programs = {(19, i): p for i, p in enumerate((v, f, g, g2, h, d))}
+        programs[20, 6] = shader('gs', tag=7)
+        pairs = split.unity_play_pairs(obj, programs, {(19, 3): {'WIND'}})
+        found = [(f'/x#var{plat}.{i}', *p) for (plat, i), p in programs.items()]
+        tables = split.split_tables([('a', split.last_entries(found), pairs, {})], [], [], [], 1, None, {}, None)
+        with tempfile.TemporaryDirectory() as tmp:
+            split.write_outputs(tables, tmp, None, None, None, None)
+            self.assertEqual((Path(tmp) / 'source-programs.tsv').read_text(), f'{key(v)}\t{key(f)}\t1\n')
+            self.assertEqual((Path(tmp) / 'stage-programs.tsv').read_text().splitlines(),
+                             sorted(f'{key(v)}\t{middle}\t{key(f)}\t1' for middle in
+                                    (f'{key(g)}\t0\t0', f'{key(g2)}\t0\t0', f'0\t{key(h)}\t{key(d)}')))
 
     def test_combined_program_keeps_its_existing_pair(self):
         vertex, fragment = shader('vs'), shader('ps', (1,))
@@ -90,6 +117,33 @@ class UnityPassPairsTests(unittest.TestCase):
         self.assertEqual(pairs, set())
         self.assertEqual(split.var_pairs(found), {(key(vertex), key(fragment))})
 
+    def test_tied_keywords_cover_each_stage_without_multiplying_all_five(self):
+        fields = ('progVertex', 'progGeometry', 'progHull', 'progDomain', 'progFragment')
+        p, programs, groups = {}, {}, []
+        for field, st in zip(fields, ('vs', 'gs', 'hs', 'ds', 'ps')):
+            start = len(programs)
+            p[field] = {'m_SubPrograms': [{'m_BlobIndex': start + i} for i in range(6)]}
+            group = [shader(st, tag=i) for i in range(6)]
+            programs.update({(19, start + i): v for i, v in enumerate(group)})
+            groups.append(set(map(key, group)))
+        pairs = split.unity_play_pairs(shader_object(p), programs, {})
+        self.assertEqual({q for q in pairs if len(q) == 3}, {(v, f, 'play') for v in groups[0] for f in groups[-1]})
+        full = [q for q in pairs if len(q) == 5]
+        self.assertLessEqual(len(full), len(programs))
+        for i, keys in enumerate(groups): self.assertEqual({q[i] for q in full}, keys)
+
+    def test_combined_program_uses_nvn_stage_order(self):
+        stages = [shader(s, tag=i) for i, s in enumerate(('vs', 'ps', 'gs', 'hs', 'ds'))]
+        header = [0] * 6 + [-1] * 6 + [0] * 12
+        data = b''
+        for i, (_, ctl, code) in enumerate(stages):
+            header[6 + i], header[12 + i], header[18 + i] = len(data), len(ctl), len(code)
+            data += ctl + code
+        pairs, found = self.read(shader_object(shader_pass([0], [8])), [(19, 0, struct.pack('<24i', *header) + data)])
+        self.assertEqual(pairs, set())
+        v, f, g, h, d = map(key, stages)
+        self.assertEqual(split.var_pairs(found), {(v, f), (v, g, h, d, f)})
+
     def test_split_publishes_only_program_variations_for_preparation(self):
         vertex, fragment, other = shader('vs'), shader('ps', (1,)), shader('ps', (2,))
         pair = key(vertex), key(fragment)
@@ -102,6 +156,7 @@ class UnityPassPairsTests(unittest.TestCase):
             package = Path(d)
             split.write_outputs(tables, package, None, None, None, None)
             self.assertEqual((package / 'source-programs.tsv').read_text(), '\t'.join((*pair, '2')) + '\n')
+            self.assertEqual((package / 'source-programs.rule').read_text(), f'{split.SOURCE_PAIRS_RULE}\n')
         self.assertIn('\t'.join(cover), tables['pso'])
 
     def test_scanner_routes_legacy_cover_to_supplemental_table(self):

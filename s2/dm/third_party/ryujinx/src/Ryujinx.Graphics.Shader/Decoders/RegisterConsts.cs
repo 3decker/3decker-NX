@@ -7,7 +7,7 @@ namespace Ryujinx.Graphics.Shader.Decoders
         public const int FlagsCount = 4;
         public const int UniformsCount = 63;
         public const int UniformPredsCount = 7;
-        public const int ShadowsCount = 256;
+        public const int ShadowsCount = 512;   // Tears of the Kingdom's Switch 2 movie upscaler holds 362 at once
         public const int TotalCount = GprsCount + PredsCount + FlagsCount + UniformsCount + UniformPredsCount + ShadowsCount;
 
         public const int RegisterZeroIndex = GprsCount;

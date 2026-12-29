@@ -12,7 +12,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
     using SpvInstruction = Spv.Generator.Instruction;
     using SpvLiteralInteger = Spv.Generator.LiteralInteger;
 
-    static class Instructions
+    static partial class Instructions
     {
         private const MemorySemanticsMask DefaultMemorySemantics =
             MemorySemanticsMask.ImageMemory |
@@ -43,6 +43,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             Add(Instruction.Ballot,                   GenerateBallot);
             Add(Instruction.Barrier,                  GenerateBarrier);
             Add(Instruction.SubgroupBarrier,          GenerateSubgroupBarrier);
+            Add(Instruction.TtuStep,                  GenerateTtuStep);
             Add(Instruction.BitCount,                 GenerateBitCount);
             Add(Instruction.BitfieldExtractS32,       GenerateBitfieldExtractS32);
             Add(Instruction.BitfieldExtractU32,       GenerateBitfieldExtractU32);
@@ -129,6 +130,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             Add(Instruction.ShuffleDown,              GenerateShuffleDown);
             Add(Instruction.ShuffleUp,                GenerateShuffleUp);
             Add(Instruction.ShuffleXor,               GenerateShuffleXor);
+            Add(Instruction.QuadBroadcast,            GenerateQuadBroadcast);
             Add(Instruction.Sine,                     GenerateSine);
             Add(Instruction.SquareRoot,               GenerateSquareRoot);
             Add(Instruction.Store,                    GenerateStore);
@@ -240,20 +242,35 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
 
         private static OperationResult GenerateBarrier(CodeGenContext context, AstOperation operation)
         {
-            // Barrier on divergent control flow paths may cause the GPU to hang,
-            // so skip emitting the barrier for those cases.
-            if (!context.HostCapabilities.SupportsShaderBarrierDivergence &&
-                (context.CurrentBlock.Type != AstBlockType.Main || context.MayHaveReturned || !context.IsMainFunction))
+            // A control barrier must be reached by the entire patch. Dropping it
+            // would leave cross-invocation output reads unordered.
+            bool potentiallyDivergent = context.CurrentBlock.Type != AstBlockType.Main || context.MayHaveReturned || !context.IsMainFunction;
+            bool tessellation = context.Definitions.Stage == ShaderStage.TessellationControl;
+            if (tessellation && potentiallyDivergent)
+            {
+                throw new NotSupportedException("Potentially divergent tessellation control barrier.");
+            }
+
+            bool allMemory = operation.Index == EmitterContextInsts.BarrierAllMemory;
+            if ((allMemory || !context.HostCapabilities.SupportsShaderBarrierDivergence) && potentiallyDivergent)
             {
                 context.Logger.Log("Shader has barrier on potentially divergent block, the barrier will be removed.");
 
                 return OperationResult.Invalid;
             }
 
+            MemorySemanticsMask semantics = SharedSemantics(context);
+            if (allMemory)
+            {
+                semantics |= MemorySemanticsMask.UniformMemory | MemorySemanticsMask.ImageMemory;
+            }
+
+            // GLSL450 orders tessellation outputs across workgroup execution phases.
+            // Workgroup memory scope is invalid for this stage (Vulkan VUID 07320).
             context.ControlBarrier(
                 context.Constant(context.TypeU32(), Scope.Workgroup),
-                context.Constant(context.TypeU32(), Scope.Workgroup),
-                context.Constant(context.TypeU32(), SharedSemantics(context)));
+                context.Constant(context.TypeU32(), tessellation ? Scope.Invocation : Scope.Workgroup),
+                context.Constant(context.TypeU32(), tessellation ? MemorySemanticsMask.MaskNone : semantics));
 
             return OperationResult.Invalid;
         }
@@ -515,11 +532,15 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
 
         private static OperationResult GenerateDdx(CodeGenContext context, AstOperation operation)
         {
+            context.AddCapability(Capability.DerivativeControl);
+
             return GenerateUnaryFP32(context, operation, context.Delegates.DPdx);
         }
 
         private static OperationResult GenerateDdy(CodeGenContext context, AstOperation operation)
         {
+            context.AddCapability(Capability.DerivativeControl);
+
             return GenerateUnaryFP32(context, operation, context.Delegates.DPdy);
         }
 
@@ -603,6 +624,16 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
 
         private static OperationResult GenerateGroupMemoryBarrier(CodeGenContext context, AstOperation operation)
         {
+            // Vulkan GLSL450 prohibits Workgroup memory scope here (07320, 07321).
+            // Use the device fence since a guest CTA can span host subgroups.
+            // Check the final stage so vertex and geometry lowered to compute stay local.
+            if (context.TargetApi == TargetApi.Vulkan && context.Properties.Mesh == null &&
+                context.Definitions.Stage is ShaderStage.Vertex or ShaderStage.TessellationControl or
+                    ShaderStage.TessellationEvaluation or ShaderStage.Geometry or ShaderStage.Fragment)
+            {
+                return GenerateMemoryBarrier(context, operation);
+            }
+
             context.MemoryBarrier(context.Constant(context.TypeU32(), Scope.Workgroup), context.Constant(context.TypeU32(), DefaultMemorySemantics));
             return OperationResult.Invalid;
         }
@@ -1276,12 +1307,27 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             return new OperationResult(AggregateType.FP32, result);
         }
 
+        private static OperationResult GenerateQuadBroadcast(CodeGenContext context, AstOperation operation)
+        {
+            context.AddCapability(Capability.GroupNonUniformQuad);
+
+            SpvInstruction value = context.GetFP32(operation.GetSource(0));
+            SpvInstruction index = context.Constant(context.TypeU32(), ((AstOperand)operation.GetSource(1)).Value);
+
+            SpvInstruction result = context.GroupNonUniformQuadBroadcast(context.TypeFP32(), context.Constant(context.TypeU32(), (int)Scope.Subgroup), value, index);
+
+            return new OperationResult(AggregateType.FP32, result);
+        }
+
         private static OperationResult GenerateShuffleXor(CodeGenContext context, AstOperation operation)
         {
-            SpvInstruction value = context.GetFP32(operation.GetSource(0));
-            SpvInstruction index = context.GetU32(operation.GetSource(1));
+            // Only ShufflePass makes this form: a swap by 1 (horizontal), 2 (vertical) or 3 (diagonal) within the pixel quad
+            context.AddCapability(Capability.GroupNonUniformQuad);
 
-            SpvInstruction result = context.GroupNonUniformShuffleXor(context.TypeFP32(), context.Constant(context.TypeU32(), (int)Scope.Subgroup), value, index);
+            SpvInstruction value = context.GetFP32(operation.GetSource(0));
+            SpvInstruction direction = context.Constant(context.TypeU32(), ((AstOperand)operation.GetSource(1)).Value - 1);
+
+            SpvInstruction result = context.GroupNonUniformQuadSwap(context.TypeFP32(), context.Constant(context.TypeU32(), (int)Scope.Subgroup), value, direction);
 
             return new OperationResult(AggregateType.FP32, result);
         }
@@ -1316,8 +1362,9 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             SpvInstruction one = context.Constant(context.TypeFP32(), 1.0f);
             SpvInstruction minusOne = context.Constant(context.TypeFP32(), -1.0f);
             SpvInstruction zero = context.Constant(context.TypeFP32(), 0.0f);
-            SpvInstruction xLut = context.ConstantComposite(v4float, one, minusOne, one, zero);
-            SpvInstruction yLut = context.ConstantComposite(v4float, one, one, minusOne, one);
+            // Two bits for each pixel of the quad, the first pixel lowest: 0 x + y, 1 x - y, 2 y - x, 3 y.
+            SpvInstruction xLut = context.ConstantComposite(v4float, one, one, minusOne, zero);
+            SpvInstruction yLut = context.ConstantComposite(v4float, one, minusOne, one, one);
 
             SpvInstruction three = context.Constant(context.TypeU32(), 3);
 
@@ -1546,12 +1593,20 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
                 lodBias = Src(AggregateType.FP32);
             }
 
+            SpvInstruction lodClamp = (texOp.Flags & TextureFlags.LodClamp) != 0 ? Src(AggregateType.FP32) : null;
+
             if (!isGather && !intCoords && !isMultisample && !hasLodLevel && !hasDerivatives && context.Definitions.Stage != ShaderStage.Fragment)
             {
                 // Implicit LOD is only valid on fragment.
                 // Use the LOD bias as explicit LOD if available.
 
                 lod = lodBias ?? context.Constant(context.TypeFP32(), 0f);
+
+                if (lodClamp != null)
+                {
+                    lod = context.GlslFMax(context.TypeFP32(), lod, lodClamp);
+                    lodClamp = null;
+                }
 
                 lodBias = null;
                 hasLodBias = false;
@@ -1607,11 +1662,18 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
                 operandsList.Add(sample);
             }
 
+            if (lodClamp != null)
+            {
+                context.AddCapability(Capability.MinLod);
+                operandsMask |= ImageOperandsMask.MinLod;
+                operandsList.Add(lodClamp);
+            }
+
             bool colorIsVector = isGather || !isShadow;
 
             SpvInstruction resultType = colorIsVector ? context.TypeVector(context.TypeFP32(), 4) : context.TypeFP32();
 
-            if (intCoords)
+            if (intCoords && !IsImageOnly(texOp, declaration))
             {
                 image = context.Image(declaration.ImageType, image);
             }
@@ -1619,6 +1681,28 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             SpvInstruction[] operands = operandsList.ToArray();
 
             SpvInstruction result;
+
+            if ((texOp.Flags & TextureFlags.Residency) != 0)
+            {
+                context.AddCapability(Capability.SparseResidency);
+                SpvInstruction sparseType = context.TypeStruct(false, context.TypeS32(), resultType);
+
+                result = (intCoords, isGather, isShadow, hasLodLevel || hasDerivatives) switch
+                {
+                    (true, _, _, _) => context.ImageSparseFetch(sparseType, image, pCoords, operandsMask, operands),
+                    (_, true, true, _) => context.ImageSparseDrefGather(sparseType, image, pCoords, dRef, operandsMask, operands),
+                    (_, true, false, _) => context.ImageSparseGather(sparseType, image, pCoords, compIdx, operandsMask, operands),
+                    (_, _, true, true) => context.ImageSparseSampleDrefExplicitLod(sparseType, image, pCoords, dRef, operandsMask, operands),
+                    (_, _, true, false) => context.ImageSparseSampleDrefImplicitLod(sparseType, image, pCoords, dRef, operandsMask, operands),
+                    (_, _, false, true) => context.ImageSparseSampleExplicitLod(sparseType, image, pCoords, operandsMask, operands),
+                    _ => context.ImageSparseSampleImplicitLod(sparseType, image, pCoords, operandsMask, operands),
+                };
+
+                SpvInstruction resident = context.ImageSparseTexelsResident(context.TypeBool(), context.CompositeExtract(context.TypeS32(), result, 0));
+
+                return new OperationResult(AggregateType.FP32,
+                    context.Select(context.TypeFP32(), resident, context.Constant(context.TypeFP32(), 0f), context.Constant(context.TypeFP32(), 1f)));
+            }
 
             if (intCoords)
             {
@@ -1695,7 +1779,10 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             SamplerDeclaration declaration = context.Samplers[texOp.GetTextureSetAndBinding()];
             SpvInstruction image = GenerateSampledImageLoad(context, texOp, declaration, ref srcIndex);
 
-            image = context.Image(declaration.ImageType, image);
+            if (!IsImageOnly(texOp, declaration))
+            {
+                image = context.Image(declaration.ImageType, image);
+            }
 
             SpvInstruction result = context.ImageQuerySamples(context.TypeS32(), image);
 
@@ -1711,7 +1798,10 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             SamplerDeclaration declaration = context.Samplers[texOp.GetTextureSetAndBinding()];
             SpvInstruction image = GenerateSampledImageLoad(context, texOp, declaration, ref srcIndex);
 
-            image = context.Image(declaration.ImageType, image);
+            if (!IsImageOnly(texOp, declaration))
+            {
+                image = context.Image(declaration.ImageType, image);
+            }
 
             if (texOp.Index == 3)
             {
@@ -1984,10 +2074,15 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
         {
             // nxnative (after azmasm/switch2mac, MIT): a Switch 2 mesh program's store into its per-vertex / per-primitive planes goes straight into the mesh outputs
             // (CodeGenContext.MeshPlaneStore, written by SpirvGenerator.GenerateMeshEntry), so the values are not held twice
-            if (isStore && operation.StorageKind == StorageKind.SharedMemory && context.Properties.Mesh is { IsMesh: true } mesh && operation.SourcesCount == 3 &&
+            if (operation.StorageKind == StorageKind.SharedMemory && context.Properties.Mesh is { IsMesh: true } mesh && operation.SourcesCount == (isStore ? 3 : 2) &&
                 operation.GetSource(0) is AstOperand { Type: OperandType.Constant } memory && memory.Value == mesh.PlaneMemoryId)
             {
                 SpvInstruction word = context.Get(AggregateType.U32, operation.GetSource(1));
+                if (!isStore)
+                {
+                    return new OperationResult(AggregateType.U32, context.FunctionCall(context.TypeU32(), context.MeshPlaneLoad, word));
+                }
+
                 SpvInstruction value = context.Get(AggregateType.U32, operation.GetSource(2));
                 context.FunctionCall(context.TypeVoid(), context.MeshPlaneStore, word, value);
                 return OperationResult.Invalid;
@@ -2452,6 +2547,9 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             }
         }
 
+        // A query or texel fetch can use an image binding without the sampler used by other operations on that binding.
+        private static bool IsImageOnly(AstTextureOperation op, SamplerDeclaration declaration) => declaration.IsSeparate && !op.IsSeparate;
+
         private static SpvInstruction GenerateSampledImageLoad(CodeGenContext context, AstTextureOperation texOp, SamplerDeclaration declaration, ref int srcIndex)
         {
             SpvInstruction image = declaration.Image;
@@ -2500,7 +2598,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             }
             else
             {
-                image = context.Load(declaration.SampledImageType, image);
+                image = context.Load(IsImageOnly(texOp, declaration) ? declaration.ImageType : declaration.SampledImageType, image);
                 if (imageIndexed)
                 {
                     MarkNonUniform(context, image);

@@ -70,6 +70,9 @@ if __name__ == '__main__':
         t = tools_now()
         if t['xlate_source'].startswith(NO_RUN): sys.exit('[RED] ' + no_run_message(t['xlate_source']))
         if t['xlate_source'] != xlate_source_sha(): sys.exit(f'[RED] the translator was not built from the in-repo source (embedded {t["xlate_source"]} / in repo {xlate_source_sha()}): rebuild dmsh_xlate first')
+        # Updating the translator on a Mac without Metal must not erase the tested compiler pins.
+        for key in ('metal_macosx', 'metal_iphoneos'):
+            if t[key] == 'missing': sys.exit(f'[RED] cannot update the lock without {key}: install the selected Xcode Metal toolchain first')
         open(LOCK, 'w').write('# Translation chain tool fingerprints (written by tool_lock.py --update-lock; regenerate after changing tools and commit it)\n' + ''.join(f'{k}\t{v}\n' for k, v in t.items()))
         print('wrote', LOCK)
     elif a == ['--check-tools']:

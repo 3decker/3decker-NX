@@ -113,6 +113,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Glsl.Instructions
             Add(Instruction.ShuffleDown,              InstType.CallBinary,     "subgroupShuffleDown");
             Add(Instruction.ShuffleUp,                InstType.CallBinary,     "subgroupShuffleUp");
             Add(Instruction.ShuffleXor,               InstType.CallBinary,     "subgroupShuffleXor");
+            Add(Instruction.QuadBroadcast,            InstType.CallBinary,     "subgroupQuadBroadcast");
             Add(Instruction.Sine,                     InstType.CallUnary,      "sin");
             Add(Instruction.SquareRoot,               InstType.CallUnary,      "sqrt");
             Add(Instruction.Store,                    InstType.Special);

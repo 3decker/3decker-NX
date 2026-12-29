@@ -20,7 +20,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             InstMovI op = context.GetOp<InstMovI>();
 
-            context.Copy(GetDest(op.Dest), GetSrcImm(context, op.Imm20));
+            context.Copy(GetDest(op.Dest), GetSrcImm(context, Imm20ToSInt(op.Imm20)));
         }
 
         public static void MovC(EmitterContext context)
@@ -73,11 +73,19 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             // nxnative: PIXLD.MYINDEX is the index of the sample the fragment runs for. GLSLC reads it (RZ, offset 0) for gl_SampleID and to index the driver's sample position
             // table (c0 + 0x620, 438 pixel shaders of Metroid Prime Remastered's MaterialArchive.arc); a fragment function that reads it runs once per sample, in Metal too
-            // ([[sample_id]]). Upstream wrote nothing, so the register read as 0: sample 0. The other modes (coverage, sample offsets) and an address operand are not implemented.
-            if (op.PixMode == PixMode.MyIndex && op.SrcA == RegisterConsts.RegisterZeroIndex && op.Imm8 == 0 &&
+            // ([[sample_id]]). Upstream wrote nothing, so the register read as 0: sample 0.
+            // PIXLD.COVMASK reads coverage as bits without enabling per-sample shading. PIXLD.COVERED is 1 in a pixel the primitive covers and 0 in a helper (APixelCovered).
+            if (op.PixMode is PixMode.Covmask or PixMode.Covered or PixMode.MyIndex &&
+                op.SrcA == RegisterConsts.RegisterZeroIndex && op.Imm8 == 0 &&
                 op.DestPred == RegisterConsts.PredicateTrueIndex && context.TranslatorContext.Definitions.Stage == ShaderStage.Fragment)
             {
-                context.Copy(GetDest(op.Dest), context.Load(StorageKind.Input, IoVariable.SampleId));
+                Operand value = op.PixMode switch
+                {
+                    PixMode.Covmask => context.Load(StorageKind.Input, IoVariable.SampleMask, null, Const(0)),
+                    PixMode.Covered => context.ConditionalSelect(context.Load(StorageKind.Input, IoVariable.HelperInvocation), Const(0), Const(1)),
+                    _ => context.Load(StorageKind.Input, IoVariable.SampleId),
+                };
+                context.Copy(GetDest(op.Dest), value);
                 return;
             }
 
@@ -87,6 +95,14 @@ namespace Ryujinx.Graphics.Shader.Instructions
         public static void S2r(EmitterContext context)
         {
             InstS2r op = context.GetOp<InstS2r>();
+
+            context.Copy(GetDest(op.Dest), EmitSReg(context, op.SReg));
+        }
+
+        // CS2R reads the same special registers.
+        public static void Cs2r(EmitterContext context)
+        {
+            InstCs2r op = context.GetOp<InstCs2r>();
 
             context.Copy(GetDest(op.Dest), EmitSReg(context, op.SReg));
         }
@@ -125,6 +141,12 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
                 case SReg.ThreadKill:
                     src = context.TranslatorContext.Definitions.Stage == ShaderStage.Fragment ? context.Load(StorageKind.Input, IoVariable.ThreadKill) : Const(0);
+                    break;
+
+                // The clip-space W scale of the viewport: 1.0 while the viewport's W scaling is off, which NVN leaves off.
+                case SReg.WScaleFactorXY:
+                case SReg.WScaleFactorZ:
+                    src = ConstF(1);
                     break;
 
                 case SReg.InvocationInfo:

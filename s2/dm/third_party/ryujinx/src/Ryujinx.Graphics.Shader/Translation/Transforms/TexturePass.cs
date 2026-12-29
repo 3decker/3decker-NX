@@ -228,6 +228,12 @@ namespace Ryujinx.Graphics.Shader.Translation.Transforms
 
             int coordsCount = texOp.Type.Dimensions;
             int coordsIndex = isBindless || isIndexed ? 1 : 0;
+            // An indexed sampler follows the image index and precedes the coordinates.
+            // TextureQuerySize below only needs the image index.
+            if (texOp.SamplerBinding >= 0 && resourceManager.IsArrayOfTexturesOrImages(texOp.SamplerBinding, isImage: false))
+            {
+                coordsIndex++;
+            }
 
             int normCoordsCount = (texOp.Type & SamplerType.Mask) == SamplerType.TextureCube ? 2 : coordsCount;
 
@@ -407,6 +413,11 @@ namespace Ryujinx.Graphics.Shader.Translation.Transforms
             }
 
             if (hasLodBias)
+            {
+                sources[dstIndex++] = texOp.GetSource(srcIndex++);
+            }
+
+            if ((texOp.Flags & TextureFlags.LodClamp) != 0)
             {
                 sources[dstIndex++] = texOp.GetSource(srcIndex++);
             }

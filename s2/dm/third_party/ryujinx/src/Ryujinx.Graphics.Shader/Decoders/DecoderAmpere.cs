@@ -139,7 +139,7 @@ namespace Ryujinx.Graphics.Shader.Decoders
                             {
                                 EnqueueFunction(AmpereTarget(lastOp)).AddCaller(currentFunction);
                             }
-                            else if (last.Opcode == AmpereOpcodes.Bra || jumpCall)
+                            else if (lastOp.Name == InstName.Bra || jumpCall)
                             {
                                 Block succBlock = GetBlock(AmpereTarget(lastOp));
                                 currBlock.Successors.Add(succBlock);
@@ -189,7 +189,7 @@ namespace Ryujinx.Graphics.Shader.Decoders
         }
 
         // Whether execution never continues at the next instruction: an unconditional BRA, BRX, EXIT, KILL or RET. A CALL returns; a guarded or conditional
-        // one may not be taken. BRA and EXIT carry a condition predicate (87..90) besides the guard.
+        // one may not be taken. BRA and EXIT carry a condition predicate besides the guard.
         private static bool IsUnconditionalAmpere(AmpereOp op)
         {
             if (op.Opcode == AmpereOpcodes.Call)
@@ -198,6 +198,12 @@ namespace Ryujinx.Graphics.Shader.Decoders
             }
 
             if (op.Pred != RegisterConsts.PredicateTrueIndex || op.PredInv)
+            {
+                return false;
+            }
+
+            // The supported BRA.U encoding always has a live uniform condition.
+            if (op.Opcode == AmpereOpcodes.BraU)
             {
                 return false;
             }
@@ -240,6 +246,14 @@ namespace Ryujinx.Graphics.Shader.Decoders
 
                 switch (a.Opcode)
                 {
+                    case AmpereOpcodes.BraU:
+                        // SM86, aligned 16-byte target, UP0..UP6, .U, PT in the second condition slot.
+                        if (a.Bits(16, 24) != 0 || a.Bits(24, 27) == RegisterConsts.PredicateTrueIndex ||
+                            a.Bits(28, 36) != 0x10 || a.Bits(82, 87) != 0 || a.Bits(87, 92) != 0x17 || a.Bits(92, 105) != 0)
+                        {
+                            throw new NotSupportedException($"Ampere 547 at 0x{address:x}: BRA.U form ({a.Hi:x16}{a.Lo:x16})");
+                        }
+                        break;
                     case AmpereOpcodes.Ipa:
                         SetUserAttributeUses(definitions, context, a.Bits(64, 72) << 2, 1, false, false, false);
                         break;
@@ -263,11 +277,13 @@ namespace Ryujinx.Graphics.Shader.Decoders
                     case 0x987:
                         context.SetUsedFeature(FeatureFlags.LocalMemory);
                         break;
+                    case 0x83b: // LDSM
                     case 0x984:
                     case 0x388:
                     case 0x988:
                     case 0x98c:
                     case 0x38c:
+                    case 0x38d: // ATOMS.CAS and ATOMS.CAST
                     case 0xf8c:
                         context.SetUsedFeature(FeatureFlags.SharedMemory);
                         break;
@@ -278,6 +294,7 @@ namespace Ryujinx.Graphics.Shader.Decoders
                     case 0x3a8:
                     case 0x9a9:
                     case 0xb9b:
+                    case 0xf9b:
                     case 0x99b:
                     case 0x99d:
                     case 0x9a0:

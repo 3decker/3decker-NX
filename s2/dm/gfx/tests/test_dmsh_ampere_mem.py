@@ -123,7 +123,7 @@ class Bmsk(Translated):
 
 @unittest.skipUnless(os.environ.get('DMSH_TEST_XLATE'), 'set DMSH_TEST_XLATE to the offline translator')
 class PixelCovered(unittest.TestCase):
-    """0x925 as Star Fox's quad efficiency views encode it (826168691af2e211 +0x0): 1 for a covered pixel, 0 for a helper invocation"""
+    """0x925 as Star Fox's quad efficiency views encode it (826168691af2e211 +0x0): the samples covered, 0 for a helper invocation"""
     COVERED = (0x040e0200000e4000, 0x0000000000007925)
     OTHER = (0x040e0200000e8000, 0x0000000000007925)   # bits 78..80 = 2, not seen
     SPH = struct.pack('<32I', *([0x000c5482] + [0] * 4 + [0xb0000000] + [0] * 12 + [0xf] + [0] * 13))   # the game's: writes colour 0
@@ -144,7 +144,7 @@ class PixelCovered(unittest.TestCase):
         msl, log = self.run_job(self.COVERED)
         self.assertIsNotNone(msl, log)
         self.assertIn('simd_is_helper_thread()', msl)
-        self.assertRegex(msl, r'\? 0 : 1;')   # helper 0, covered 1
+        self.assertRegex(msl, r'(?s)as_type<float>\(int\(gl_SampleMaskIn\)\);.*\? 0 : as_type<int>')   # helper 0, else the covered samples
 
     def test_another_form_is_refused(self):
         msl, log = self.run_job(self.OTHER)

@@ -42,14 +42,14 @@ class SnowdropTests(unittest.TestCase):
         struct.pack_into('<3I', ctl, 0x748, 8, 8, 1)
         code[:4] = b'\x11\x07\x20\xe2'
         data = archive(record(b'x' + ctl + code, legacy=True), record(b''.join(shader('ps'))))
-        found = split.snowdrop_shaders(data, '/both encodings')
+        found = split.snowdrop_shaders(data, '/both encodings', split.GenState(0, False))
         self.assertEqual([s for _, s, _, _ in found], ['cs', 'ps'])
         self.assertEqual(found[0][2:], (bytes(ctl), bytes(code)))
 
     def test_zlib_cache_records_inside_zstd_archive_chunks(self):
         raw = record(b''.join(shader('ps')), legacy=True)
         data = archive(split.zstd_mod().compress(raw), record(b''.join(shader('vs'))))
-        found = split.snowdrop_shaders(data, '/nested')
+        found = split.snowdrop_shaders(data, '/nested', split.GenState(0, False))
         self.assertEqual([s for _, s, _, _ in found], ['vs', 'ps'])
         nested = [f for f in found if '#SDFZSTD@' in f[0]]
         self.assertEqual(len(nested), 1)
@@ -60,20 +60,20 @@ class SnowdropTests(unittest.TestCase):
         # not be read directly across the outer frame's block headers.
         raw = record(random.Random(0).randbytes(0x50000) + b''.join(shader('ps')), legacy=True)
         data = archive(split.zstd_mod().compress(raw))
-        found = split.snowdrop_shaders(data, '/large wrapped cache')
+        found = split.snowdrop_shaders(data, '/large wrapped cache', split.GenState(0, False))
         self.assertEqual(len(found), 1)
         self.assertIn('#SDFZSTD@', found[0][0])
         self.assertEqual(found[0][2:], shader('ps'))
 
     def test_false_frame_magic_and_non_shader_chunks_are_ignored(self):
         data = archive(split.ZSTD_MAGIC + b'not a frame', split.zstd_mod().compress(b'other asset'))
-        self.assertEqual(split.snowdrop_shaders(data, '/other assets'), [])
+        self.assertEqual(split.snowdrop_shaders(data, '/other assets', split.GenState(0, False)), [])
 
     def test_byte_packed_secondary_stages_and_separable_pairs(self):
         # A control can be at an unaligned offset; a single asset may hold two stages.
         raw = b'asset reflection\0x' + b''.join(shader('vs')) + b'variant' + b''.join(shader('ps'))
         data = archive(record(raw), record(b'x' + b''.join(shader('cs')), flags=0x404))
-        found = split.snowdrop_shaders(data, '/arbitrary-name')
+        found = split.snowdrop_shaders(data, '/arbitrary-name', split.GenState(0, False))
         self.assertEqual([s for _, s, _, _ in found], ['vs', 'ps', 'cs'])
         for (_, stage, ctl, code) in found:
             self.assertEqual((ctl, code), shader(stage))
@@ -93,18 +93,18 @@ class SnowdropTests(unittest.TestCase):
 
     def test_bare_frames_and_false_control_magics_are_not_shaders(self):
         data = archive(split.zstd_mod().compress(b''.join(shader('ps'))), record(b'other asset' + split.CTL_MAGIC + bytes(8)))
-        self.assertEqual(split.snowdrop_shaders(data, '/other assets'), [])
+        self.assertEqual(split.snowdrop_shaders(data, '/other assets', split.GenState(0, False)), [])
 
     def test_record_bounds_and_decoded_length_are_checked(self):
         for legacy in (False, True):
             with self.subTest(legacy=legacy):
                 data = archive(record(b''.join(shader('vs')), legacy=legacy))
                 with self.assertRaisesRegex(SystemExit, 'stored bytes out of bounds'):
-                    split.snowdrop_shaders(data[:-1], '/truncated')
+                    split.snowdrop_shaders(data[:-1], '/truncated', split.GenState(0, False))
                 bad = bytearray(data)
                 struct.pack_into('<I', bad, 56 + 12, 1)
                 with self.assertRaisesRegex(SystemExit, 'expected 1 raw bytes'):
-                    split.snowdrop_shaders(bytes(bad), '/bad raw size')
+                    split.snowdrop_shaders(bytes(bad), '/bad raw size', split.GenState(0, False))
 
     def test_dlc_romfs_has_no_main_and_joins_the_shader_union(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -105,7 +105,7 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
                     break;
 
                 case Instruction.FP32 | Instruction.Clamp:
-                    EvaluateFPTernary(operation, (x, y, z) => Math.Clamp(x, y, z));
+                    EvaluateFPTernary(operation, (x, y, z) => float.MinNumber(float.MaxNumber(x, y), z));   // a saturated NaN is 0
                     break;
 
                 case Instruction.FP32 | Instruction.CompareEqual:
@@ -129,7 +129,7 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
                     break;
 
                 case Instruction.FP32 | Instruction.CompareNotEqual:
-                    EvaluateFPBinary(operation, (x, y) => x != y);
+                    EvaluateFPBinary(operation, (x, y) => x < y || x > y);   // ordered, as the emitted FOrdNotEqual: false with a NaN
                     break;
 
                 case Instruction.FP32 | Instruction.Divide:
@@ -266,7 +266,7 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
             int lsb = operation.GetSource(1).Value;
             int length = operation.GetSource(2).Value;
 
-            return value.Extract(lsb, length);
+            return length == 0 ? 0 : value.Extract(lsb, length);
         }
 
         private static void UnpackHalf2x16(Operation operation)

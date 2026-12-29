@@ -1,4 +1,5 @@
 using Ryujinx.Graphics.Shader.IntermediateRepresentation;
+using System;
 
 using static Ryujinx.Graphics.Shader.IntermediateRepresentation.OperandHelper;
 
@@ -8,11 +9,16 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
     {
         private const int AllOnes = ~0;
 
+        // Units in the last place that a division starts below the reciprocal: the compiler's, and ours.
+        private const int ConsoleReciprocalBias = -2;
+        private const int HostReciprocalBias = -8;
+
         public static void RunPass(Operation operation)
         {
             switch (operation.Inst)
             {
                 case Instruction.Add:
+                    TryLowerReciprocalEstimate(operation);
                     TryEliminateBinaryOpCommutative(operation, 0);
                     break;
 
@@ -176,6 +182,26 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
             else if (IsConstEqual(y, comparand))
             {
                 operation.TurnIntoCopy(x);
+            }
+        }
+
+        private static void TryLowerReciprocalEstimate(Operation operation)
+        {
+            // The shader compiler divides whole numbers with a reciprocal made slightly too small:
+            //  as_float(as_int(1.0 / d) + -2)
+            // It then rounds every step to zero and corrects a quotient that is too small, never one that is too large.
+            // Vulkan allows 2.5 units of error in the division, and the steps here round to nearest,
+            // so the estimate has to start lower. The two refinement steps recover the difference.
+
+            Operand x = operation.GetSource(0);
+            Operand y = operation.GetSource(1);
+            int constIndex = IsConstEqual(x, ConsoleReciprocalBias) ? 0 : 1;
+
+            if (IsConstEqual(constIndex == 0 ? x : y, ConsoleReciprocalBias) &&
+                (constIndex == 0 ? y : x).AsgOp is Operation { Inst: Instruction.FP32 | Instruction.Divide } reciprocal &&
+                IsConstEqual(reciprocal.GetSource(0), BitConverter.SingleToInt32Bits(1f)))
+            {
+                operation.SetSource(constIndex, Const(HostReciprocalBias));
             }
         }
 

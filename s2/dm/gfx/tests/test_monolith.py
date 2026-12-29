@@ -75,7 +75,8 @@ class MonolithTests(unittest.TestCase):
         data, ctls, codes = program(['vs', 'gs', 'ps'])
         out = split.hcps_shaders(data, 0, '/test')
         self.assertEqual([(s, c, k) for _, s, c, k in out], list(zip(['vs', 'gs', 'ps'], ctls, codes)) * 2)
-        self.assertEqual(split.var_pairs(out), {(split.skey(ctls[0], codes[0]), split.skey(ctls[2], codes[2]))})
+        v, g, f = (split.skey(c, k) for c, k in zip(ctls, codes))
+        self.assertEqual(split.var_pairs(out), {(v, f), (v, g, '0', '0', f)})
 
     def test_xbc_payload_is_scanned_only_after_decoding(self):
         data = program(['vs', 'ps'])[0]

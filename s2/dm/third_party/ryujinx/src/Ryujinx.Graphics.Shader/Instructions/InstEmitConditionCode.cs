@@ -18,18 +18,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             res = GetPredLogicalOp(context, op.Bop, res, srcPred);
 
-            Operand dest = GetDest(op.Dest);
-
-            if (op.BVal)
-            {
-                context.Copy(dest, context.ConditionalSelect(res, ConstF(1), Const(0)));
-            }
-            else
-            {
-                context.Copy(dest, res);
-            }
-
-            // TODO: CC.
+            EmitBooleanResult(context, res, op.Dest, op.BVal, op.WriteCC);
         }
 
         public static void Csetp(EmitterContext context)
@@ -46,7 +35,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             context.Copy(Register(op.DestPred, RegisterType.Predicate), p0Res);
             context.Copy(Register(op.DestPredInv, RegisterType.Predicate), p1Res);
 
-            // TODO: CC.
+            LogOption(context, op.WriteCC, "condition code result");
         }
 
         private static Operand GetCondition(EmitterContext context, Ccc cond, int defaultCond = IrConsts.True)

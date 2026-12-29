@@ -46,6 +46,15 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
 
         public static void DeclareAll(CodeGenContext context, StructuredProgramInfo info)
         {
+            if (context.Properties.HasRayQuery)
+            {
+                context.AddCapability(Capability.RayQueryKHR);
+                context.AddExtension("SPV_KHR_ray_query");
+                context.RayQueryVariable = context.Variable(context.TypePointer(StorageClass.Private, context.TypeRayQueryKHR()), StorageClass.Private);
+                context.Name(context.RayQueryVariable, "ttu_rq");
+                context.AddGlobalVariable(context.RayQueryVariable);
+            }
+
             DeclareConstantBuffers(context, context.Properties.ConstantBuffers.Values);
             DeclareStorageBuffers(context, context.Properties.StorageBuffers.Values);
             DeclareMemories(context, context.Properties.LocalMemories, context.LocalMemories, StorageClass.Private);
@@ -284,7 +293,8 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
                     sampledImageType,
                     sampledImagePointerType,
                     sampledImageVariable,
-                    sampler.ArrayLength != 1));
+                    sampler.ArrayLength != 1,
+                    sampler.Separate));
                 context.SamplersTypes.Add(new(sampler.Set, sampler.Binding), sampler.Type);
 
                 context.Name(sampledImageVariable, sampler.Name);
@@ -743,6 +753,11 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
                     case PixelImap.ScreenLinear:
                         context.Decorate(spvVar, Decoration.NoPerspective);
                         break;
+                }
+
+                if (ioVariable == IoVariable.UserDefined && iq != PixelImap.Constant && !context.Definitions.IaIndexing && context.Definitions.IsCentroidInput(ioDefinition.Location))
+                {
+                    context.Decorate(spvVar, Decoration.Centroid);
                 }
             }
             else if (context.Definitions.TryGetTransformFeedbackOutput(

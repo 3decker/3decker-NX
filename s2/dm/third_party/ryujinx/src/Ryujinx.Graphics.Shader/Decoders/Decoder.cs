@@ -9,12 +9,19 @@ namespace Ryujinx.Graphics.Shader.Decoders
 {
     static partial class Decoder
     {
+        // nxnative: EXIT, always taken
+        private const ulong ExitOpCode = 0xe30000000007000f;
+
         private class Context
         {
             public AttributeUsage AttributeUsage { get; }
             public FeatureFlags UsedFeatures { get; private set; }
             public byte ClipDistancesWritten { get; private set; }
             public int Cb1DataSize { get; private set; }
+
+            // nxnative: the first address past the code that control flow leads to, and the first word that is no instruction
+            public ulong? PastEnd { get; set; }
+            public ulong? Unknown { get; set; }
 
             private readonly IGpuAccessor _gpuAccessor;
 
@@ -194,7 +201,15 @@ namespace Ryujinx.Graphics.Shader.Decoders
                 }
                 while (hasNewTarget);
 
+                SetSyncSelectors(blocks);
+
                 currentFunction.SetBlocks(blocks.ToArray());
+            }
+
+            // nxnative: a program read from the wrong start or cut short has both. What is left of it could loop for ever on the GPU
+            if (context.PastEnd is ulong end && context.Unknown is ulong unknown)
+            {
+                throw new NotSupportedException($"unknown instruction at 0x{unknown:X} and control flow past the end of the code at 0x{end:X}");
             }
 
             return new DecodedProgram(
@@ -276,9 +291,20 @@ namespace Ryujinx.Graphics.Shader.Decoders
                     bufferOffset = 0;
                 }
 
-                ulong opCode = buffer[bufferOffset++];
+                // nxnative: control flow can lead past the code (a guarded EXIT last, a jump to the end). Nothing is there to run, so the program ends, as in FillBlockAmpere
+                if (buffer.IsEmpty)
+                {
+                    context.PastEnd ??= address;
+                }
+
+                ulong opCode = buffer.IsEmpty ? ExitOpCode : buffer[bufferOffset++];
 
                 op = InstTable.GetOp(address, opCode);
+
+                if (op.Name == InstName.Invalid)
+                {
+                    context.Unknown ??= address;
+                }
 
                 if (op.Props.HasFlag(InstProps.TexB))
                 {
@@ -294,6 +320,9 @@ namespace Ryujinx.Graphics.Shader.Decoders
                         break;
                     case InstName.Pbk:
                     case InstName.Pcnt:
+                    case InstName.Pexit:
+                    case InstName.Plongjmp:
+                    case InstName.Pret:
                     case InstName.Ssy:
                         block.AddPushOp(op);
                         break;
@@ -316,6 +345,7 @@ namespace Ryujinx.Graphics.Shader.Decoders
                     case InstName.Atom:
                     case InstName.AtomCas:
                     case InstName.Red:
+                    case InstName.St:
                     case InstName.Stg:
                     case InstName.Suatom:
                     case InstName.SuatomB:
@@ -543,7 +573,7 @@ namespace Ryujinx.Graphics.Shader.Decoders
         {
             InstConditional condOp = new(op.RawOpCode);
 
-            if ((op.Name == InstName.Bra || op.Name == InstName.Exit) && condOp.Ccc != Ccc.T)
+            if ((op.Name is InstName.Bra or InstName.Exit or InstName.Kil || IsPopBranch(op.Name)) && condOp.Ccc != Ccc.T)
             {
                 return false;
             }
@@ -725,6 +755,9 @@ namespace Ryujinx.Graphics.Shader.Decoders
         {
             Brk,
             Cont,
+            Exit,
+            Longjmp,
+            Ret,
             Sync,
         }
 
@@ -783,6 +816,23 @@ namespace Ryujinx.Graphics.Shader.Decoders
                         branchStack.Pop();
                     }
                 }
+            }
+        }
+
+        // A pop that several pushes can reach needs to know which of them ran last. Each such block gets a register all of those pushes write: a register,
+        // because only those merge where paths meet (a local variable's one written constant was propagated into the pop, which always took its first target).
+        private static void SetSyncSelectors(List<Block> blocks)
+        {
+            int count = 0;
+
+            foreach (Block block in blocks.Where(x => x.SyncTargets.Count > 1))
+            {
+                if (count == RegisterConsts.ShadowsCount)
+                {
+                    throw new NotSupportedException("Maxwell: more pops with several targets than shadow registers");
+                }
+
+                block.SyncSelector = Register(count++, RegisterType.Shadow);
             }
         }
 
@@ -883,6 +933,9 @@ namespace Ryujinx.Graphics.Shader.Decoders
                     // the push and pop instruction types must match, so:
                     // - BRK can only consume addresses pushed by PBK.
                     // - CONT can only consume addresses pushed by PCNT.
+                    // - EXIT can only consume addresses pushed by PEXIT, and ends the program when none is found.
+                    // - LONGJMP can only consume addresses pushed by PLONGJMP.
+                    // - RET can only consume addresses pushed by PRET, or by the call when none is found.
                     // - SYNC can only consume addresses pushed by SSY.
                     if (found)
                     {
@@ -892,7 +945,7 @@ namespace Ryujinx.Graphics.Shader.Decoders
                             // just consumed the address from our push instruction.
                             if (current.SyncTargets.TryAdd(pushOp.Address, new SyncTarget(pushOpInfo, current.SyncTargets.Count)))
                             {
-                                pushOpInfo.Consumers.Add(current, Local());
+                                pushOpInfo.Consumers.Add(current);
                                 target.Predecessors.Add(current);
                                 current.Successors.Add(target);
                             }
@@ -921,7 +974,7 @@ namespace Ryujinx.Graphics.Shader.Decoders
 
         public static bool IsPopBranch(InstName name)
         {
-            return name is InstName.Brk or InstName.Cont or InstName.Sync;
+            return name is InstName.Brk or InstName.Cont or InstName.Exit or InstName.Longjmp or InstName.Ret or InstName.Sync;
         }
 
         private static MergeType GetMergeTypeFromPush(InstName name)
@@ -930,6 +983,9 @@ namespace Ryujinx.Graphics.Shader.Decoders
             {
                 InstName.Pbk => MergeType.Brk,
                 InstName.Pcnt => MergeType.Cont,
+                InstName.Pexit => MergeType.Exit,
+                InstName.Plongjmp => MergeType.Longjmp,
+                InstName.Pret => MergeType.Ret,
                 _ => MergeType.Sync,
             };
         }
@@ -940,6 +996,9 @@ namespace Ryujinx.Graphics.Shader.Decoders
             {
                 InstName.Brk => MergeType.Brk,
                 InstName.Cont => MergeType.Cont,
+                InstName.Exit => MergeType.Exit,
+                InstName.Longjmp => MergeType.Longjmp,
+                InstName.Ret => MergeType.Ret,
                 _ => MergeType.Sync,
             };
         }

@@ -22,6 +22,9 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
         // nxnative: a global memory access traced to no storage buffer goes through a physical storage buffer pointer (GlobalToStorage.TryGenerateRawStorageOp)
         public bool UsesPhysicalPointers { get; set; }
 
+        // the shader traces rays itself (InstEmitAmpereTtu): it declares a SPIR-V ray query
+        public bool HasRayQuery { get; set; }
+
         // nxnative (after azmasm/switch2mac, MIT): a Switch 2 task / mesh program's layout and stage memories (TranslatorContext.Translate)
         public MeshShaderInfo Mesh { get; set; }
 

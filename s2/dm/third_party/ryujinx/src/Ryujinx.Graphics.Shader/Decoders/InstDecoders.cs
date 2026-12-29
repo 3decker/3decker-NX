@@ -261,9 +261,11 @@ namespace Ryujinx.Graphics.Shader.Decoders
 
     enum IDstFmt
     {
+        U8 = 0,
         U16 = 1,
         U32 = 2,
         U64 = 3,
+        S8 = 4,
         S16 = 5,
         S32 = 6,
         S64 = 7,
@@ -2464,11 +2466,12 @@ namespace Ryujinx.Graphics.Shader.Decoders
         public int Dest => (int)(_opcode & 0xFF);
         public int SrcA => (int)((_opcode >> 8) & 0xFF);
         public int Imm => (int)(_opcode >> 20);
-        public HalfSwizzle ASwizzle => (HalfSwizzle)((_opcode >> 47) & 0x3);
+        // Bits 20 to 51 are the immediate, 57 to 63 the opcode: the options stand between them (52 negates C, 53 to 54 A's swizzle, 55 to 56 .FTZ and .FMZ)
+        public HalfSwizzle ASwizzle => (HalfSwizzle)((_opcode >> 53) & 0x3);
         public int Pred => (int)((_opcode >> 16) & 0x7);
         public bool PredInv => (_opcode & 0x80000) != 0;
-        public bool NegC => (_opcode & 0x8000000000000) != 0;
-        public Fmz Fmz => (Fmz)((_opcode >> 57) & 0x3);
+        public bool NegC => (_opcode & 0x10000000000000) != 0;
+        public Fmz Fmz => (Fmz)((_opcode >> 55) & 0x3);
     }
 
     readonly struct InstHmul2R

@@ -14,6 +14,16 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             InstDsetR op = context.GetOp<InstDsetR>();
 
+            if (!op.WriteCC && IsComparePair(op.SrcA) && IsComparePair(op.SrcB) &&
+                UseDoubleComparison(context, op.FComp, op.Bop))
+            {
+                Operand result = CompareDoubleWords(context, op.FComp, op.SrcA,
+                    GetSrcReg(context, op.SrcB), GetSrcReg(context, op.SrcB | 1),
+                    op.AbsA, op.AbsB, op.NegA, op.NegB);
+                EmitFsetResult(context, result, op.Bop, op.SrcPred, op.SrcPredInv, op.Dest, op.BVal, false);
+                return;
+            }
+
             Operand srcA = GetSrcReg(context, op.SrcA, isFP64: true);
             Operand srcB = GetSrcReg(context, op.SrcB, isFP64: true);
 
@@ -38,6 +48,16 @@ namespace Ryujinx.Graphics.Shader.Instructions
         public static void DsetI(EmitterContext context)
         {
             InstDsetI op = context.GetOp<InstDsetI>();
+
+            if (!op.WriteCC && IsComparePair(op.SrcA) && !op.AbsB && !op.NegB &&
+                UseDoubleComparison(context, op.FComp, op.Bop))
+            {
+                Operand result = CompareDoubleWords(context, op.FComp, op.SrcA,
+                    Const(0), Const(Imm20ToFloat(op.Imm20)),
+                    op.AbsA, op.AbsB, op.NegA, op.NegB);
+                EmitFsetResult(context, result, op.Bop, op.SrcPred, op.SrcPredInv, op.Dest, op.BVal, false);
+                return;
+            }
 
             Operand srcA = GetSrcReg(context, op.SrcA, isFP64: true);
             Operand srcB = GetSrcImm(context, Imm20ToFloat(op.Imm20), isFP64: true);
@@ -64,6 +84,16 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             InstDsetC op = context.GetOp<InstDsetC>();
 
+            if (!op.WriteCC && IsComparePair(op.SrcA) && (op.CbufOffset & 1) == 0 &&
+                UseDoubleComparison(context, op.FComp, op.Bop))
+            {
+                Operand result = CompareDoubleWords(context, op.FComp, op.SrcA,
+                    GetSrcCbuf(context, op.CbufSlot, op.CbufOffset), GetSrcCbuf(context, op.CbufSlot, op.CbufOffset + 1),
+                    op.AbsA, op.AbsB, op.NegA, op.NegB);
+                EmitFsetResult(context, result, op.Bop, op.SrcPred, op.SrcPredInv, op.Dest, op.BVal, false);
+                return;
+            }
+
             Operand srcA = GetSrcReg(context, op.SrcA, isFP64: true);
             Operand srcB = GetSrcCbuf(context, op.CbufSlot, op.CbufOffset, isFP64: true);
 
@@ -88,6 +118,16 @@ namespace Ryujinx.Graphics.Shader.Instructions
         public static void DsetpR(EmitterContext context)
         {
             InstDsetpR op = context.GetOp<InstDsetpR>();
+
+            if (op.DestPred != op.DestPredInv && IsComparePair(op.SrcA) && IsComparePair(op.SrcB) &&
+                UseDoubleComparison(context, op.FComp, op.Bop))
+            {
+                Operand result = CompareDoubleWords(context, op.FComp, op.SrcA,
+                    GetSrcReg(context, op.SrcB), GetSrcReg(context, op.SrcB | 1),
+                    op.AbsA, op.AbsB, op.NegA, op.NegB);
+                EmitFsetpResult(context, result, op.Bop, op.SrcPred, op.SrcPredInv, op.DestPred, op.DestPredInv);
+                return;
+            }
 
             Operand srcA = GetSrcReg(context, op.SrcA, isFP64: true);
             Operand srcB = GetSrcReg(context, op.SrcB, isFP64: true);
@@ -114,6 +154,16 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             InstDsetpI op = context.GetOp<InstDsetpI>();
 
+            if (op.DestPred != op.DestPredInv && IsComparePair(op.SrcA) && !op.AbsB && !op.NegB &&
+                UseDoubleComparison(context, op.FComp, op.Bop))
+            {
+                Operand result = CompareDoubleWords(context, op.FComp, op.SrcA,
+                    Const(0), Const(Imm20ToFloat(op.Imm20)),
+                    op.AbsA, op.AbsB, op.NegA, op.NegB);
+                EmitFsetpResult(context, result, op.Bop, op.SrcPred, op.SrcPredInv, op.DestPred, op.DestPredInv);
+                return;
+            }
+
             Operand srcA = GetSrcReg(context, op.SrcA, isFP64: true);
             Operand srcB = GetSrcImm(context, Imm20ToFloat(op.Imm20), isFP64: true);
 
@@ -139,6 +189,16 @@ namespace Ryujinx.Graphics.Shader.Instructions
         {
             InstDsetpC op = context.GetOp<InstDsetpC>();
 
+            if (op.DestPred != op.DestPredInv && IsComparePair(op.SrcA) && (op.CbufOffset & 1) == 0 &&
+                UseDoubleComparison(context, op.FComp, op.Bop))
+            {
+                Operand result = CompareDoubleWords(context, op.FComp, op.SrcA,
+                    GetSrcCbuf(context, op.CbufSlot, op.CbufOffset), GetSrcCbuf(context, op.CbufSlot, op.CbufOffset + 1),
+                    op.AbsA, op.AbsB, op.NegA, op.NegB);
+                EmitFsetpResult(context, result, op.Bop, op.SrcPred, op.SrcPredInv, op.DestPred, op.DestPredInv);
+                return;
+            }
+
             Operand srcA = GetSrcReg(context, op.SrcA, isFP64: true);
             Operand srcB = GetSrcCbuf(context, op.CbufSlot, op.CbufOffset, isFP64: true);
 
@@ -160,6 +220,82 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 isFP64: true);
         }
 
+        private static bool IsComparePair(int index)
+        {
+            return index == RegisterConsts.RegisterZeroIndex || ((index & 1) == 0 && index + 1 < RegisterConsts.RegisterZeroIndex);
+        }
+
+        private static bool UseDoubleComparison(EmitterContext context, FComp cmp, BoolOp logic)
+        {
+            return cmp is not (FComp.F or FComp.T) && logic <= BoolOp.Xor &&
+                !context.TranslatorContext.GpuAccessor.QueryHostSupportsShaderFloat64();
+        }
+
+        // The software FP64 fallback normally narrows each operand to FP32.
+        // Keep all 52 fraction bits for the comparison, including NaN payload bits.
+        private static Operand CompareDoubleWords(
+            EmitterContext context,
+            FComp cmp,
+            int ra,
+            Operand lowB,
+            Operand highB,
+            bool absA,
+            bool absB,
+            bool negA,
+            bool negB)
+        {
+            (Operand Low, Operand High, Operand Magnitude, Operand Nan) Prepare(Operand low, Operand high, bool abs, bool neg)
+            {
+                Operand mag = context.BitwiseAnd(high, Const(int.MaxValue));
+                Operand inf = Const(0x7ff00000);
+                Operand nan = context.BitwiseOr(context.ICompareGreaterUnsigned(mag, inf),
+                    context.BitwiseAnd(context.ICompareEqual(mag, inf), context.ICompareNotEqual(low, Const(0))));
+                high = abs ? mag : high;
+                high = neg ? context.BitwiseExclusiveOr(high, Const(int.MinValue)) : high;
+                return (low, high, mag, nan);
+            }
+
+            var left = Prepare(GetSrcReg(context, ra), GetSrcReg(context, ra | 1), absA, negA);
+            var right = Prepare(lowB, highB, absB, negB);
+            Operand unordered = context.BitwiseOr(left.Nan, right.Nan);
+            if (cmp is FComp.Nan or FComp.Num)
+            {
+                return cmp == FComp.Nan ? unordered : context.BitwiseNot(unordered);
+            }
+
+            FComp relation = cmp & ~FComp.Nan;
+            if (relation is FComp.Gt or FComp.Le)
+            {
+                (left, right) = (right, left);
+            }
+
+            // Equal words and either sign of zero compare equal. For two
+            // negatives the unsigned fraction order reverses.
+            Operand hiEqual = context.ICompareEqual(left.High, right.High);
+            Operand same = context.BitwiseAnd(hiEqual, context.ICompareEqual(left.Low, right.Low));
+            Operand mags = context.BitwiseOr(left.Magnitude, right.Magnitude);
+            Operand lows = context.BitwiseOr(left.Low, right.Low);
+            Operand zeros = context.ICompareEqual(context.BitwiseOr(mags, lows), Const(0));
+            Operand result = context.BitwiseOr(same, zeros);
+            if (relation is not (FComp.Eq or FComp.Ne))
+            {
+                Operand less = context.ConditionalSelect(hiEqual,
+                    context.ICompareLessUnsigned(left.Low, right.Low), context.ICompareLess(left.High, right.High));
+                Operand bothNegative = context.ICompareLess(context.BitwiseAnd(left.High, right.High), Const(0));
+                less = context.BitwiseExclusiveOr(less, bothNegative);
+                result = context.BitwiseAnd(context.BitwiseNot(result), less);
+            }
+
+            if (relation is FComp.Le or FComp.Ne or FComp.Ge)
+            {
+                result = context.BitwiseNot(result);
+            }
+
+            return cmp >= FComp.Nan
+                ? context.BitwiseOr(unordered, result)
+                : context.BitwiseAnd(context.BitwiseNot(unordered), result);
+        }
+
         public static void FcmpR(EmitterContext context)
         {
             InstFcmpR op = context.GetOp<InstFcmpR>();
@@ -168,7 +304,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcReg(context, op.SrcB);
             Operand srcC = GetSrcReg(context, op.SrcC);
 
-            EmitFcmp(context, op.FComp, srcA, srcB, srcC, op.Dest);
+            EmitFcmp(context, op.FComp, srcA, srcB, srcC, op.Dest, op.Ftz);
         }
 
         public static void FcmpI(EmitterContext context)
@@ -179,7 +315,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcImm(context, Imm20ToFloat(op.Imm20));
             Operand srcC = GetSrcReg(context, op.SrcC);
 
-            EmitFcmp(context, op.FComp, srcA, srcB, srcC, op.Dest);
+            EmitFcmp(context, op.FComp, srcA, srcB, srcC, op.Dest, op.Ftz);
         }
 
         public static void FcmpC(EmitterContext context)
@@ -190,7 +326,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcCbuf(context, op.CbufSlot, op.CbufOffset);
             Operand srcC = GetSrcReg(context, op.SrcC);
 
-            EmitFcmp(context, op.FComp, srcA, srcB, srcC, op.Dest);
+            EmitFcmp(context, op.FComp, srcA, srcB, srcC, op.Dest, op.Ftz);
         }
 
         public static void FcmpRc(EmitterContext context)
@@ -201,7 +337,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcB = GetSrcReg(context, op.SrcC);
             Operand srcC = GetSrcCbuf(context, op.CbufSlot, op.CbufOffset);
 
-            EmitFcmp(context, op.FComp, srcA, srcB, srcC, op.Dest);
+            EmitFcmp(context, op.FComp, srcA, srcB, srcC, op.Dest, op.Ftz);
         }
 
         public static void FsetR(EmitterContext context)
@@ -211,7 +347,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcA = GetSrcReg(context, op.SrcA);
             Operand srcB = GetSrcReg(context, op.SrcB);
 
-            EmitFset(context, op.FComp, op.Bop, srcA, srcB, op.SrcPred, op.SrcPredInv, op.Dest, op.AbsA, op.AbsB, op.NegA, op.NegB, op.BVal, op.WriteCC);
+            EmitFset(context, op.FComp, op.Bop, srcA, srcB, op.SrcPred, op.SrcPredInv, op.Dest, op.AbsA, op.AbsB, op.NegA, op.NegB, op.BVal, op.WriteCC, flush: op.Ftz);
         }
 
         public static void FsetC(EmitterContext context)
@@ -221,7 +357,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcA = GetSrcReg(context, op.SrcA);
             Operand srcB = GetSrcCbuf(context, op.CbufSlot, op.CbufOffset);
 
-            EmitFset(context, op.FComp, op.Bop, srcA, srcB, op.SrcPred, op.SrcPredInv, op.Dest, op.AbsA, op.AbsB, op.NegA, op.NegB, op.BVal, op.WriteCC);
+            EmitFset(context, op.FComp, op.Bop, srcA, srcB, op.SrcPred, op.SrcPredInv, op.Dest, op.AbsA, op.AbsB, op.NegA, op.NegB, op.BVal, op.WriteCC, flush: op.Ftz);
         }
 
         public static void FsetI(EmitterContext context)
@@ -231,7 +367,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
             Operand srcA = GetSrcReg(context, op.SrcA);
             Operand srcB = GetSrcImm(context, Imm20ToFloat(op.Imm20));
 
-            EmitFset(context, op.FComp, op.Bop, srcA, srcB, op.SrcPred, op.SrcPredInv, op.Dest, op.AbsA, op.AbsB, op.NegA, op.NegB, op.BVal, op.WriteCC);
+            EmitFset(context, op.FComp, op.Bop, srcA, srcB, op.SrcPred, op.SrcPredInv, op.Dest, op.AbsA, op.AbsB, op.NegA, op.NegB, op.BVal, op.WriteCC, flush: op.Ftz);
         }
 
         public static void FsetpR(EmitterContext context)
@@ -255,7 +391,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 op.AbsB,
                 op.NegA,
                 op.NegB,
-                op.WriteCC);
+                op.WriteCC, flush: op.Ftz);
         }
 
         public static void FsetpI(EmitterContext context)
@@ -279,7 +415,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 op.AbsB,
                 op.NegA,
                 op.NegB,
-                op.WriteCC);
+                op.WriteCC, flush: op.Ftz);
         }
 
         public static void FsetpC(EmitterContext context)
@@ -303,7 +439,7 @@ namespace Ryujinx.Graphics.Shader.Instructions
                 op.AbsB,
                 op.NegA,
                 op.NegB,
-                op.WriteCC);
+                op.WriteCC, flush: op.Ftz);
         }
 
         public static void Hset2R(EmitterContext context)
@@ -366,9 +502,50 @@ namespace Ryujinx.Graphics.Shader.Instructions
             EmitHsetp2(context, op.FComp, op.Bop, srcA, srcB, op.SrcPred, op.SrcPredInv, op.DestPred, op.DestPredInv, op.HAnd);
         }
 
-        private static void EmitFcmp(EmitterContext context, FComp cmpOp, Operand srcA, Operand srcB, Operand srcC, int rd)
+        public static void FchkR(EmitterContext context)
         {
-            Operand cmpRes = GetFPComparison(context, cmpOp, srcC, ConstF(0));
+            InstFchkR op = context.GetOp<InstFchkR>();
+
+            EmitFchk(context, GetSrcReg(context, op.SrcA), GetSrcReg(context, op.SrcB), op.DestPred);
+        }
+
+        public static void FchkI(EmitterContext context)
+        {
+            InstFchkI op = context.GetOp<InstFchkI>();
+
+            EmitFchk(context, GetSrcReg(context, op.SrcA), GetSrcImm(context, Imm20ToFloat(op.Imm20)), op.DestPred);
+        }
+
+        public static void FchkC(EmitterContext context)
+        {
+            InstFchkC op = context.GetOp<InstFchkC>();
+
+            EmitFchk(context, GetSrcReg(context, op.SrcA), GetSrcCbuf(context, op.CbufSlot, op.CbufOffset), op.DestPred);
+        }
+
+        // FCHK.DIVIDE Pd, a, b: true when a / b needs the compiler's slow path, because a step of the reciprocal's refinement can leave the range of normal
+        // numbers. The slow path is right for every input, so this answers true for any exponent near the ends of the range or a quotient near them.
+        // The signs do not matter.
+        private static void EmitFchk(EmitterContext context, Operand a, Operand b, int destPred)
+        {
+            Operand ea = context.BitfieldExtractU32(a, Const(23), Const(8));
+            Operand eb = context.BitfieldExtractU32(b, Const(23), Const(8));
+
+            Operand Outside(Operand value, int low, int high)
+            {
+                return context.ICompareGreaterUnsigned(context.ISubtract(value, Const(low)), Const(high - low));
+            }
+
+            Operand slow = context.BitwiseOr(Outside(ea, 26, 253), Outside(eb, 2, 252));
+            slow = context.BitwiseOr(slow, Outside(context.ISubtract(ea, eb), -124, 125));
+
+            context.Copy(Register(destPred, RegisterType.Predicate), slow);
+        }
+
+        private static void EmitFcmp(EmitterContext context, FComp cmpOp, Operand srcA, Operand srcB, Operand srcC, int rd, bool flush)
+        {
+            // Only the selector is compared as a float. Preserve the selected payload bits.
+            Operand cmpRes = GetFPComparison(context, cmpOp, srcC, ConstF(0), flush: flush);
 
             Operand res = context.ConditionalSelect(cmpRes, srcA, srcB);
 
@@ -390,18 +567,29 @@ namespace Ryujinx.Graphics.Shader.Instructions
             bool negateB,
             bool boolFloat,
             bool writeCC,
-            bool isFP64 = false)
+            bool isFP64 = false,
+            bool flush = false)
         {
             Instruction fpType = isFP64 ? Instruction.FP64 : Instruction.FP32;
 
             srcA = context.FPAbsNeg(srcA, absoluteA, negateA, fpType);
             srcB = context.FPAbsNeg(srcB, absoluteB, negateB, fpType);
 
-            Operand res = GetFPComparison(context, cmpOp, srcA, srcB, fpType);
+            Operand res = GetFPComparison(context, cmpOp, srcA, srcB, fpType, flush);
+            EmitFsetResult(context, res, logicOp, srcPred, srcPredInv, rd, boolFloat, writeCC);
+        }
+
+        private static void EmitFsetResult(
+            EmitterContext context, Operand res, BoolOp logicOp, int srcPred, bool srcPredInv, int rd, bool boolFloat, bool writeCC)
+        {
             Operand pred = GetPredicate(context, srcPred, srcPredInv);
 
-            res = GetPredLogicalOp(context, logicOp, res, pred);
+            EmitBooleanResult(context, GetPredLogicalOp(context, logicOp, res, pred), rd, boolFloat, writeCC);
+        }
 
+        // A comparison's result as a register: 1.0 / 0.0 or all ones / zero, and the condition codes of that value
+        private static void EmitBooleanResult(EmitterContext context, Operand res, int rd, bool boolFloat, bool writeCC)
+        {
             Operand dest = GetDest(rd);
 
             if (boolFloat)
@@ -435,14 +623,21 @@ namespace Ryujinx.Graphics.Shader.Instructions
             bool negateA,
             bool negateB,
             bool writeCC,
-            bool isFP64 = false)
+            bool isFP64 = false,
+            bool flush = false)
         {
             Instruction fpType = isFP64 ? Instruction.FP64 : Instruction.FP32;
 
             srcA = context.FPAbsNeg(srcA, absoluteA, negateA, fpType);
             srcB = context.FPAbsNeg(srcB, absoluteB, negateB, fpType);
 
-            Operand p0Res = GetFPComparison(context, cmpOp, srcA, srcB, fpType);
+            Operand p0Res = GetFPComparison(context, cmpOp, srcA, srcB, fpType, flush);
+            EmitFsetpResult(context, p0Res, logicOp, srcPred, srcPredInv, destPred, destPredInv);
+        }
+
+        private static void EmitFsetpResult(
+            EmitterContext context, Operand p0Res, BoolOp logicOp, int srcPred, bool srcPredInv, int destPred, int destPredInv)
+        {
             Operand p1Res = context.BitwiseNot(p0Res);
             Operand pred = GetPredicate(context, srcPred, srcPredInv);
 
@@ -522,7 +717,13 @@ namespace Ryujinx.Graphics.Shader.Instructions
             context.Copy(Register(destPredInv, RegisterType.Predicate), p1Res);
         }
 
-        private static Operand GetFPComparison(EmitterContext context, FComp cond, Operand srcA, Operand srcB, Instruction fpType = Instruction.FP32)
+        private static Operand GetFPComparison(
+            EmitterContext context,
+            FComp cond,
+            Operand srcA,
+            Operand srcB,
+            Instruction fpType = Instruction.FP32,
+            bool flush = false)
         {
             Operand res;
 
@@ -545,6 +746,46 @@ namespace Ryujinx.Graphics.Shader.Instructions
             }
             else
             {
+                if (flush && fpType == Instruction.FP32)
+                {
+                    const int MinNormal = 1 << 23;
+
+                    if (srcB.Type == OperandType.Constant)
+                    {
+                        // Flushing cannot change the ordering against a nonzero normal.
+                        // Compare against the boundary directly for RZ and tiny literals.
+                        if ((srcB.Value & int.MaxValue) < MinNormal)
+                        {
+                            FComp ordered = cond & ~FComp.Nan;
+                            if (ordered is FComp.Eq or FComp.Ne)
+                            {
+                                srcA = context.FPAbsolute(srcA);
+                            }
+
+                            srcB = Const(ordered is FComp.Lt or FComp.Ge ? MinNormal | int.MinValue : MinNormal);
+                            cond = (cond & FComp.Nan) | (ordered switch
+                            {
+                                FComp.Lt => FComp.Le,
+                                FComp.Gt or FComp.Ne => FComp.Ge,
+                                FComp.Ge => FComp.Gt,
+                                _ => FComp.Lt,
+                            });
+                        }
+                    }
+                    else
+                    {
+                        Operand Flush(Operand value)
+                        {
+                            // Both signs of zero compare identically.
+                            Operand tiny = context.FPCompareLess(context.FPAbsolute(value), Const(MinNormal));
+                            return context.ConditionalSelect(tiny, Const(0), value);
+                        }
+
+                        srcA = Flush(srcA);
+                        srcB = Flush(srcB);
+                    }
+                }
+
                 Instruction inst = (cond & ~FComp.Nan) switch
                 {
                     FComp.Lt => Instruction.CompareLess,

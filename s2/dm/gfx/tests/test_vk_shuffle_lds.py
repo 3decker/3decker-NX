@@ -56,14 +56,43 @@ void main()
 }
 '''
 
+# One value gathered lane by lane through a helper, in several blocks, a loop and beside direct shuffles of it, and a loop's changing value: what
+# DMSH_VK_MOD_SHUFFLE_ROWS keeps in rows of their own.
+KEPT = SHADER[:SHADER.index('shared uint other')] + '''float pick(const in float v, const in uint i, out bool ok)
+{
+    uint at = (gl_SubgroupInvocationID & ~31u) | i;
+    float r = uintBitsToFloat(subgroupShuffle(floatBitsToUint(v), at));
+    ok = at < gl_SubgroupSize;
+    return ok ? r : v;
+}
+void main()
+{
+    uint gid = gl_GlobalInvocationID.x, l = gl_SubgroupInvocationID & 31u, s = gl_SubgroupInvocationID & ~31u;
+    float f = uintBitsToFloat((src.w[gid * 4u] & 0x3fffffffu) | 0x20000000u);
+    uint c = src.w[gid * 4u + 1u], acc = 0u, w = c; bool ok;
+    acc += floatBitsToUint(pick(f, 3u, ok)); if (ok) acc ^= 5u;
+    acc += floatBitsToUint(pick(f, l ^ 9u, ok));
+    if ((gl_WorkGroupID.x & 1u) == 0u) acc += floatBitsToUint(pick(f, 31u - l, ok)) ^ subgroupShuffle(c, s | (l ^ 1u));
+    else acc ^= subgroupShuffle(floatBitsToUint(f), s | 7u);
+    for (uint i = 0u; i < (gl_WorkGroupID.x & 3u) + 2u; i++)
+    {
+        uint t = w * 3u + i;
+        w += subgroupShuffle(t, s | ((l + i) & 31u)) + floatBitsToUint(pick(f, i, ok));
+        if ((i & 1u) == 0u) w ^= subgroupShuffle(t, s | (31u - l));
+        w += subgroupShuffle(t, s | (l ^ 2u));
+    }
+    dst.w[gid * 4u] = acc; dst.w[gid * 4u + 1u] = w; dst.w[gid * 4u + 2u] = floatBitsToUint(pick(f, 30u, ok)); dst.w[gid * 4u + 3u] = subgroupShuffle(c, s | (l ^ 4u));
+}
+'''
+
 RUNNER = r'''#import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 int main(int argc, char **argv) {
     @autoreleasepool {
         id<MTLDevice> dev = MTLCreateSystemDefaultDevice(); NSError *e = nil;
         if (!dev) { printf("no Metal device\n"); return 2; }
-        NSData *lib_data = [NSData dataWithContentsOfFile:@(argv[1])];
-        id<MTLLibrary> lib = [dev newLibraryWithData:dispatch_data_create(lib_data.bytes, lib_data.length, nil, DISPATCH_DATA_DESTRUCTOR_DEFAULT) error:&e];
+        MTLCompileOptions *o = [MTLCompileOptions new]; o.languageVersion = MTLLanguageVersion2_3;   // (compiled here: Xcode's offline Metal compiler is a separate download)
+        id<MTLLibrary> lib = [dev newLibraryWithSource:[NSString stringWithContentsOfFile:@(argv[1]) encoding:NSUTF8StringEncoding error:&e] options:o error:&e];
         if (!lib) { printf("library: %s\n", e.localizedDescription.UTF8String); return 1; }
         id<MTLComputePipelineState> ps = [dev newComputePipelineStateWithFunction:[lib newFunctionWithName:@"check"] error:&e];
         if (!ps) { printf("pipeline: %s\n", e.localizedDescription.UTF8String); return 1; }
@@ -85,6 +114,13 @@ def compile_module(d, src=SHADER):
     (d / 's.comp').write_text(src)
     subprocess.run(['glslangValidator', '-V', '--target-env', 'vulkan1.1', str(d / 's.comp'), '-o', str(d / 's.spv')], check=True, capture_output=True)
     return spv.Module((d / 's.spv').read_bytes())
+
+
+def compile_ssa(d, src):   # (values instead of variables, as the translator's modules are when the library builder sees them)
+    compile_module(d, src)
+    subprocess.run(['spirv-opt', '--target-env=vulkan1.1', '--eliminate-local-single-block', '--eliminate-local-single-store', '--ssa-rewrite', '--eliminate-dead-code-aggressive',
+                    str(d / 's.spv'), '-o', str(d / 'o.spv')], check=True)
+    return (d / 'o.spv').read_bytes()
 
 
 def ops(m, op): return [x for x in m.ins if x[0] & 0xffff == op]
@@ -125,6 +161,25 @@ class ShuffleLdsRewrite(unittest.TestCase):
             xs = next(v for v, nm in m.names.items() if nm == 'dm_shuffle_rows')
             self.assertEqual(sum(1 for x in ops(m, spv.OP_STORE) if any(y[2] == x[1] and y[3] == xs for y in ops(m, spv.OP_ACCESS_CHAIN))), 1)
 
+    @unittest.skipUnless(shutil.which('spirv-opt'), 'needs spirv-opt')
+    def test_kept_rows(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); data = compile_ssa(d, KEPT); plain, kept = spv.Module(data), spv.Module(data)
+            self.assertEqual(spv.shuffle_lds(plain, 32768), 2 * 4 * 128)
+            self.assertEqual(spv.shuffle_lds(kept, 32768, keep=True), 4 * 4 * 128)   # f and the loop's t (c is exchanged in two blocks only)
+            self.assertEqual(ops(kept, spv.OP_GROUP_NON_UNIFORM_SHUFFLE), [])
+            # around the store of each, two for each exchange of c, two in the original helper that nothing calls any more
+            self.assertEqual(len(ops(kept, spv.OP_CONTROL_BARRIER)), 2 * 2 + 2 * 2 + 2)
+            self.assertGreater(len(ops(plain, spv.OP_CONTROL_BARRIER)), 10)
+            (d / 'r.spv').write_bytes(kept.data())
+            r = subprocess.run(['spirv-val', '--target-env', 'vulkan1.3', str(d / 'r.spv')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            m = spv.Module(data)
+            self.assertEqual(spv.shuffle_lds(m, 3 * 4 * 128, keep=True), 3 * 4 * 128)   # room for one row: the most used
+            m = spv.Module(data)
+            self.assertEqual(spv.shuffle_lds(m, 3 * 4 * 128 - 4, keep=True), 0)
+            self.assertEqual(m.data(), data)
+
     def test_left_alone(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d); m = compile_module(d)
@@ -135,35 +190,39 @@ class ShuffleLdsRewrite(unittest.TestCase):
                                                                                                                                          '#extension GL_KHR_shader_subgroup_ballot : require'))
             before = m.data()
             self.assertEqual(spv.shuffle_lds(m, 32768), 0)   # no shuffle
+            self.assertEqual(spv.shuffle_lds(m, 32768, keep=True), 0)
             self.assertEqual(m.data(), before)
 
 
-@unittest.skipUnless(shutil.which('glslangValidator') and shutil.which('xcrun') and shutil.which('clang') and SPIRV_CROSS.exists(), 'needs glslang, Xcode and spirv-cross')
+@unittest.skipUnless(shutil.which('glslangValidator') and sys.platform == 'darwin' and shutil.which('clang') and SPIRV_CROSS.exists(), 'needs glslang, Xcode and spirv-cross')
 class ShuffleLdsOnGpu(unittest.TestCase):
     def run_module(self, d, name, data):
         (d / f'{name}.spv').write_bytes(data)
         subprocess.run([str(SPIRV_CROSS), str(d / f'{name}.spv'), '--msl', '--msl-version', '20300', '--msl-decoration-binding', '--rename-entry-point', 'main', 'check', 'comp',
                         '--output', str(d / f'{name}.metal')], check=True)
-        subprocess.run(['xcrun', '-sdk', 'macosx', 'metal', '-c', '-O1', str(d / f'{name}.metal'), '-o', str(d / f'{name}.air')], check=True)
-        subprocess.run(['xcrun', '-sdk', 'macosx', 'metallib', str(d / f'{name}.air'), '-o', str(d / f'{name}.metallib')], check=True)
         if not (d / 'run').exists():
             (d / 'run.m').write_text(RUNNER)
             subprocess.run(['clang', '-fobjc-arc', '-O1', str(d / 'run.m'), '-framework', 'Metal', '-framework', 'Foundation', '-o', str(d / 'run')], check=True)
-        r = subprocess.run([str(d / 'run'), str(d / f'{name}.metallib')], capture_output=True)
+        r = subprocess.run([str(d / 'run'), str(d / f'{name}.metal')], capture_output=True)
         if r.returncode == 2: self.skipTest(r.stdout.decode().strip())
         self.assertEqual(r.returncode, 0, r.stdout[:200])
         return r.stdout
 
-    def test_same_output_as_the_instruction(self):
+    def same_output(self, src, keep):
         with tempfile.TemporaryDirectory() as d:
-            d = Path(d); m = compile_module(d)
+            d = Path(d); m = spv.Module(compile_ssa(d, src)) if keep else compile_module(d, src)
             ref = self.run_module(d, 'native', m.data())
-            self.assertTrue(spv.shuffle_lds(m, 32768))
+            self.assertTrue(spv.shuffle_lds(m, 32768, keep))
             out = self.run_module(d, 'lds', m.data())
             self.assertEqual(len(out), len(ref))
             diff = sum(1 for i in range(0, len(ref), 4) if ref[i:i + 4] != out[i:i + 4])
             self.assertEqual(diff, 0, f'{diff} of {len(ref) // 4} words differ')
             self.assertGreater(len(set(struct.unpack(f'<{len(ref) // 4}I', ref))), 1000)   # (the outputs carry data)
+
+    def test_same_output_as_the_instruction(self): self.same_output(SHADER, False)
+
+    @unittest.skipUnless(shutil.which('spirv-opt'), 'needs spirv-opt')
+    def test_same_output_with_kept_rows(self): self.same_output(KEPT, True)
 
 
 if __name__ == '__main__':
