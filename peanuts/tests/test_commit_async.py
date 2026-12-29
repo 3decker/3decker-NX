@@ -85,6 +85,11 @@ class CommitAsync(unittest.TestCase):
                 run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
                 self.assertEqual(0, run.returncode, run.stderr)
 
+    def test_a_refused_end_is_made_by_the_replay_thread(self):
+        for engine in ENGINES:
+            with self.subTest(engine=engine):
+                self.assertIn("if (!vka_enc_commit(commit_submit, &c, sizeof c)) { vka_enc_sync(); commit_submit(&c); }", self.read(engine, "vka_exec.c"))
+
     def test_the_queue_is_used_after_them(self):
         for engine in ENGINES:
             worker, dev, rec = (self.read(engine, f) for f in ("vka_worker.c", "vka_dev.c", "vka_exec.c"))
