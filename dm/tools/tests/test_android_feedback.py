@@ -73,6 +73,7 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['logtrace'], ' '.join(['true'] * 7))   # a GPU hang's submission list (reports #1126, #1130) does not fill the excerpt
         self.assertEqual(out['loghang'], '13' + ' true' * 7)   # a GPU hang's lines on what the GPU was doing: 13 at most
         self.assertEqual(out['lognew'], '13' + ' true' * 9)   # every kind of line the engine writes since 2.0.5, together: the same 13
+        self.assertEqual(out['logcopies'], 'true true')   # the pace cost line's new numbers stay on the phone unless logKinds has their word
         self.assertEqual(out['logkinds'], ' '.join(['true'] * 7))   # Feedback.logKinds: a kind taken out stays on the phone, the others go
         self.assertEqual(out['logspam'], ' '.join(['true'] * 11))   # a repeated block of six (report #65) as one copy and a count; the useful lines kept
 

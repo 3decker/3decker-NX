@@ -155,6 +155,11 @@ public final class FeedbackJvmTest {
                 sw.append(ok).append(off < kinds.length ? " " : "");
             }
             Feedback.logKinds = allKinds; log.delete(); System.out.println(sw);
+            // 3DECKER-NX: the pace cost line's new numbers (Mali) stay on the phone, and only they; with their word in logKinds they go
+            String pc = "[dm] [vk] pace cost up to frame 300, a frame: recording 9.0 ms = other records 2.0 (copies 1.0; the rest, state and what the draws took over their mean, 1.0)", us = "; copied again unchanged 41 % of 512 MB looked at (large read-only 300 MB 60 %, small 100 MB 10 %, shader buffers 100 MB 5 %, textures 12 MB 0 %)", rest = "; all queue submits 12.0 a frame";
+            java.nio.file.Files.write(log.toPath(), (pc + us + rest + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            boolean kept = Feedback.logExcerpt(log).contains(pc + rest); Feedback.logKinds = allKinds + " copies"; boolean sent = Feedback.logExcerpt(log).contains(pc + us + rest);
+            Feedback.logKinds = allKinds; log.delete(); System.out.println("logcopies\t" + kept + " " + sent);
             // spam (report #65): a block of six lines repeated hundreds of times, with logcat time/pid prefixes, between the useful lines
             StringBuilder m = new StringBuilder("[nxlaunch] build 3decker-nx-1.5.5\n");
             for (int i = 0; i < 100; i++) m.append("[dm] boot ").append(i).append('\n');
