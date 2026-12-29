@@ -1,5 +1,7 @@
 package dev.peanuts.build;
 
+import dev.nxnative.android.CleanLog;
+
 import java.io.Closeable;
 import java.io.EOFException;
 import java.io.File;
@@ -33,6 +35,8 @@ import java.util.zip.ZipOutputStream;
  * <li>{@link Zip}: the entries, each file read only up to the length it had when it was opened (a running build appends to its logs; nothing is locked) and cut
  *     to its first and last part past {@link #PER_FILE}, the whole kept under {@link #TOTAL}; only text files (.log, .txt, .json) whose name has nothing of
  *     keys go in, whatever a caller hands it;</li>
+ * <li>every entry goes in through CleanLog, the cleaning of the reports' lines: no paths, file names, mail or network addresses, player names or keys; an entry
+ *     that cannot be cleaned ends the whole bundle, so nothing goes in as it is;</li>
  * <li>{@link #redactEnv}: an env.txt line whose name looks like a secret keeps its name only;</li>
  * <li>{@link #validName}: the only file names the provider serves.</li>
  * </ul>
@@ -46,6 +50,8 @@ public final class BuildLogBundle {
     public static final long MAX_AGE = 24L * 3600 * 1000;
     public static final int KEEP = 5;
     private static final Pattern NAME = Pattern.compile("build-log-[0-9A-F]{16}-[0-9]{8}-[0-9]{6}(?:-[0-9a-f]{32})?\\.zip");
+    /** The names of the work folders this app makes, and of the packer's step logs: any other is the player's own */
+    private static final Pattern WORK = Pattern.compile("(?i)[0-9a-f]{16}(?:-mod-[0-9a-z]{1,32})?-work"), STEP = Pattern.compile("[a-z0-9_.-]{1,40}\\.log");
     private static final Pattern SECRET = Pattern.compile(".*(KEY|TOKEN|SECRET|PASS|AUTH|COOKIE|CREDENTIAL).*");
 
     private BuildLogBundle() {}
@@ -150,8 +156,9 @@ public final class BuildLogBundle {
         Map<String, Integer> n = new LinkedHashMap<>();
         List<Job> named = new ArrayList<>();
         for (Job j : out) {
-            int k = n.merge((j.mods ? "m/" : "j/") + j.label, 1, Integer::sum);
-            named.add(k == 1 ? j : new Job(j.dir, j.mods, j.label + "-" + k));
+            String l = WORK.matcher(j.label).matches() ? j.label : "work";   // a folder the player named is not told
+            int k = n.merge((j.mods ? "m/" : "j/") + l, 1, Integer::sum);
+            named.add(k == 1 && l.equals(j.label) ? j : new Job(j.dir, j.mods, k == 1 ? l : l + "-" + k));
         }
         return named;
     }
@@ -220,6 +227,9 @@ public final class BuildLogBundle {
 
     // ---- The zip ----
 
+    /** A step log's name in the zip; one the packer would not give is numbered instead */
+    public static String stepName(String name, int i) { return STEP.matcher(name).matches() ? name : "log-" + i + ".log"; }
+
     /** Whether a file may go into a bundle at all: a text file (.log, .txt, .json) whose name has nothing of keys, and nothing of a game */
     public static boolean allowed(String name) {
         String n = name.toLowerCase(Locale.ROOT);
@@ -236,6 +246,12 @@ public final class BuildLogBundle {
         return b + " bytes";
     }
 
+    /** The private data of an entry could not be removed: the bundle is not made */
+    public static final class Unclean extends IOException {
+        private static final long serialVersionUID = 1;
+        Unclean(IOException e) { super(e.getMessage(), e); }
+    }
+
     /**
      * The .zip being written: entries in the order added, each file cut past perFile (its head and its tail, at line ends, with a line that says so between),
      * files past the total listed in {@link #left} instead. The zip is written to &lt;name&gt;.part and takes its name on {@link #finish}, so a reader never
@@ -250,11 +266,14 @@ public final class BuildLogBundle {
         public long raw;
         /** What was cut, left out or could not be read, one sentence each, for the summary */
         public final List<String> cut = new ArrayList<>(), left = new ArrayList<>(), unreadable = new ArrayList<>();
+        private final String[] folders;
         private boolean done;
 
-        public Zip(File out) throws IOException { this(out, PER_FILE, HEAD, TOTAL); }
+        public Zip(File out, String... folders) throws IOException { this(out, PER_FILE, HEAD, TOTAL, folders); }
 
-        public Zip(File out, long perFile, long head, long total) throws IOException {
+        /** folders: the player's own, whose names may have spaces (CleanLog) */
+        public Zip(File out, long perFile, long head, long total, String... folders) throws IOException {
+            this.folders = folders;
             this.out = out;
             this.part = new File(out.getPath() + ".part");
             this.perFile = perFile;
@@ -275,10 +294,15 @@ public final class BuildLogBundle {
             return e;
         }
 
+        private String clean(String path, String text) throws IOException {
+            try { return path.endsWith(".json") ? CleanLog.json(text, folders) : path.endsWith("env.txt") ? CleanLog.env(text, folders) : CleanLog.text(text, folders); }
+            catch (IOException e) { throw new Unclean(e); }
+        }
+
         /** A text the bundle makes itself (the summary, the app's own messages); refused like a file when its name is not allowed */
         public void text(String path, String text) throws IOException {
             if (!allowed(path)) throw new IOException("not a bundle file: " + path);
-            byte[] b = text.getBytes(StandardCharsets.UTF_8);
+            byte[] b = clean(path, text).getBytes(StandardCharsets.UTF_8);
             z.putNextEntry(entry(path, System.currentTimeMillis()));
             z.write(b);
             z.closeEntry();
@@ -286,8 +310,8 @@ public final class BuildLogBundle {
             raw += b.length;
         }
 
-        /** A file, as it is now (its length when opened) and cut when long; false when it was not added (left out, not allowed, unreadable: said in the lists) */
-        public boolean file(String path, File f) {
+        /** A file, as it is now (its length when opened), cut when long and cleaned; false when it was not added (left out, not allowed, unreadable: said in the lists) */
+        public boolean file(String path, File f) throws Unclean {
             if (f == null || !f.isFile()) return false;
             if (!allowed(f.getName()) || !allowed(path)) { left.add(path + ": not a log file"); return false; }
             try (RandomAccessFile r = new RandomAccessFile(f, "r")) {
@@ -317,12 +341,15 @@ public final class BuildLogBundle {
                     System.arraycopy(t, ts, body, (int) keptHead + m.length, (int) keptTail);
                     cut.add(path + ": " + size(len) + ", its first " + size(keptHead) + " and last " + size(keptTail) + " kept");
                 }
+                body = clean(path, new String(body, StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8);
                 z.putNextEntry(entry(path, f.lastModified()));
                 z.write(body);
                 z.closeEntry();
                 files++;
                 raw += body.length;
                 return true;
+            } catch (Unclean e) {
+                throw e;   // not "could not be read": no bundle at all
             } catch (EOFException e) {
                 unreadable.add(path + ": it got shorter while it was read");
             } catch (IOException | RuntimeException e) {

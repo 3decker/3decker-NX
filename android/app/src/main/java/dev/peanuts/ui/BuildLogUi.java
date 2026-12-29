@@ -19,6 +19,8 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import dev.nxnative.android.CleanLog;
+import dev.nxnative.android.LogProvider;
 import dev.peanuts.build.BuildLog;
 import dev.peanuts.build.BuildLogBundle;
 import dev.peanuts.build.BuildLogProvider;
@@ -64,6 +66,8 @@ public final class BuildLogUi {
         TextView text = PUi.body(a, "");
         text.setVisibility(View.GONE);
         box.add(text, 0);   // in the bar's place: the bar goes when it shows
+        TextView cleaned = box.note(CLEANED);
+        cleaned.setVisibility(View.GONE);
         AlertDialog d = PUi.sheet(a, "Build log of " + shown, box).setPositiveButton("Share", null).setNeutralButton("Save to a folder", null).setNegativeButton("Cancel", null).show();
         Button share = d.getButton(AlertDialog.BUTTON_POSITIVE), save = d.getButton(AlertDialog.BUTTON_NEUTRAL);
         share.setEnabled(false);
@@ -87,6 +91,7 @@ public final class BuildLogUi {
                     return;
                 }
                 text.setText(contents(fm));
+                cleaned.setVisibility(View.VISIBLE);
                 share.setEnabled(true);
                 save.setEnabled(true);
                 share.setOnClickListener(v -> { d.dismiss(); send(a, fm.zip, fm.name); });
@@ -99,6 +104,86 @@ public final class BuildLogUi {
     static String contents(BuildLogShare.Made m) {
         return m.files + " files, " + BuildLogBundle.size(m.bytes) + ". Holds the build's step logs, its progress file, the app's own messages and a summary of this phone: "
                 + "its model, Android version, memory and free space. No keys, game files or saves." + (m.cut ? " Long logs are cut to their first and last part." : "");
+    }
+
+    /** Under what a sheet is about to share: the one line about private data (Feedback.cleanLine takes it out) */
+    static final String CLEANED = "Private data was removed. Look through it before posting it in public.";
+
+    /** A run's cleaned copy for a share: null when it could not be made, error says why */
+    private static final class Copies { File log, digest; String error; }
+
+    /**
+     * Shares a run's log, with its digest when there is one: every Share log of a run ends here. What goes is a cleaned copy ({@link CleanLog}) in the cache, made
+     * on a worker while the sheet waits (a log can have tens of MB), then Share; the log stays as it is. No copy, nothing is shared: the sheet says why
+     */
+    public static void shareClean(Activity a, File log, File digest) {
+        Context app = a.getApplicationContext();
+        Sheet.Body box = new Sheet.Body(a);
+        ProgressBar bar = Strip.card(a);
+        bar.setIndeterminate(true);
+        box.group(bar);
+        TextView text = PUi.body(a, CLEANED);
+        text.setVisibility(View.GONE);
+        box.add(text, 0);   // in the bar's place, as the build log's
+        AlertDialog d = PUi.sheet(a, "Share log", box).setPositiveButton("Share", null).setNegativeButton("Cancel", null).show();
+        Button share = d.getButton(AlertDialog.BUTTON_POSITIVE);
+        share.setEnabled(false);
+        java.util.concurrent.atomic.AtomicBoolean gone = new java.util.concurrent.atomic.AtomicBoolean();
+        d.setOnDismissListener(x -> gone.set(true));   // Cancel: a long log is not cleaned to its end for nobody
+        new Thread(() -> {
+            Copies c = new Copies();
+            try {
+                File dir = LogProvider.shareDir(app);
+                CleanLog.sweep(dir, System.currentTimeMillis());
+                String[] folders = BuildLogShare.folders(app);
+                File l = CleanLog.copy(log, dir, folders, gone::get);
+                c.digest = digest == null || !digest.isFile() ? null : CleanLog.copy(digest, dir, folders, gone::get);
+                c.log = l;
+            } catch (IOException | RuntimeException e) {
+                c.error = e.getMessage();
+                Log.w(TAG, "share log: " + e);
+            }
+            MAIN.post(() -> {
+                if (!alive(a) || gone.get() || !d.isShowing()) return;
+                bar.setVisibility(View.GONE);
+                text.setVisibility(View.VISIBLE);
+                if (c.log == null) {
+                    text.setText("The log was not shared: " + sentence(c.error));
+                    share.setVisibility(View.GONE);
+                    d.getButton(AlertDialog.BUTTON_NEGATIVE).setText("OK");
+                    return;
+                }
+                share.setEnabled(true);
+                share.setOnClickListener(v -> { d.dismiss(); sendClean(a, c.log, c.digest); });
+            });
+        }, "peanuts-share-clean").start();
+    }
+
+    /** The share menu for the cleaned copies, read-only */
+    private static void sendClean(Activity a, File log, File digest) {
+        Uri uri = LogProvider.uri(log), du = digest == null ? null : LogProvider.uri(digest);
+        Intent send = du == null ? new Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uri)
+                : new Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, new java.util.ArrayList<>(List.of(uri, du)));
+        send.setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "3decker-NX log " + log.getName());
+        ClipData clip = ClipData.newRawUri(log.getName(), uri);
+        if (du != null) clip.addItem(new ClipData.Item(du));
+        send.setClipData(clip);
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try { a.startActivity(Intent.createChooser(send, Lang.pick(a, "Share " + log.getName(), "Compartir " + log.getName(), "Compartilhar " + log.getName()))); }
+        catch (RuntimeException e) {
+            Log.w(TAG, "share log: " + e);
+            Toasts.makeText(a, "The log could not be shared from here. Settings › Help › Share log sends it.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** At the app's start: the copies made for sharing that are older than a day are deleted (the next Share log does it too) */
+    public static void sweep(Context c) {
+        Context app = c.getApplicationContext();
+        new Thread(() -> {
+            long now = System.currentTimeMillis();
+            CleanLog.sweep(LogProvider.shareDir(app), now);
+            BuildLogBundle.clean(BuildLogShare.outDir(app), now, BuildLogBundle.MAX_AGE, BuildLogBundle.KEEP);
+        }, "peanuts-share-sweep").start();
     }
 
     private static String sentence(String s) {
