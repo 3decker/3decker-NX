@@ -69,6 +69,11 @@ public final class RecommendJvmTest {
         check(Recommend.SYSTEM.equals(Recommend.resolveDriver("8", honor, inst, "a-qcom")), "the system driver reports the ID: the system driver");
         check("b-turnip".equals(Recommend.resolveDriver("18", honor, inst, "")) && "c-turnip".equals(Recommend.resolveDriver("18", honor, inst, "c-turnip")),
               "an installed driver known to report it, the main screen's pick first");
+        // 3DECKER-NX: the project's own test driver comes first by name and reports Turnip's ID, but only the player's own pick uses it
+        Map<String, Map<String, String>> own = new LinkedHashMap<>(); own.put("3decker-NX_Turnip_2026.12.28", turnip);
+        check(Recommend.resolveDriver("18", honor, own, "") == null && "3decker-NX_Turnip_2026.12.28".equals(Recommend.resolveDriver("18", honor, own, "3decker-NX_Turnip_2026.12.28")), "own driver alone");
+        own.put("b-turnip", turnip);
+        check("b-turnip".equals(Recommend.resolveDriver("18", honor, own, "")), "own driver beside another");
         check(Recommend.resolveDriver("18", honor, Map.of("d-unknown", facts()), "d-unknown") == null && Recommend.resolveDriver("99", honor, inst, "") == null
               && Recommend.resolveDriver(null, honor, inst, "") == null, "none known: the row is left out");
         // 3DECKER-NX: a minimum version ("8@0x80376006", Qualcomm 886.6): the phone's own older Qualcomm driver reports the same ID but is too old

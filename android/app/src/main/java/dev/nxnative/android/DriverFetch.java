@@ -68,6 +68,23 @@ public final class DriverFetch {
         {"faux123/panvk-faux123-driver-rp4pro", "PanVK faux123"},   // PEANUTS: PanVK with placed memory maps (#262)
     });
 
+    /** 3DECKER-NX: the download sources for this phone's GPU: REPOS, with the project's own driver (dev.peanuts.ui.OwnDriver) first on Adreno */
+    public static String[][] sources(String gpu) {
+        if (!dev.peanuts.ui.OwnDriver.offered(gpu)) return REPOS;
+        String[][] all = new String[REPOS.length + 1][];
+        all[0] = new String[] {dev.peanuts.ui.OwnDriver.REPO, dev.peanuts.ui.OwnDriver.LABEL};
+        System.arraycopy(REPOS, 0, all, 1, REPOS.length);
+        return all;
+    }
+
+    /** 3DECKER-NX: the own driver's newest date among release tags the app has read anyway (the update check, a source's page), kept so that the driver page can name a new one
+     *  without a request; ownNewest: null while none was read */
+    public static void ownSeen(android.content.Context c, java.util.Collection<String> tags) {
+        String d = dev.peanuts.ui.OwnDriver.newest(tags), had = ownNewest(c);
+        if (d != null && (had == null || d.compareTo(had) > 0)) c.getSharedPreferences("own_driver", 0).edit().putString("newest", d).apply();
+    }
+    public static String ownNewest(android.content.Context c) { return c.getSharedPreferences("own_driver", 0).getString("newest", null); }
+
     private static final long MAX_ZIP = 512L << 20;
     private static final Handler UI = new Handler(Looper.getMainLooper());
 

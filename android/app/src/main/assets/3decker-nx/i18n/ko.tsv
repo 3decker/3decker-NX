@@ -2414,6 +2414,15 @@ Turnip builds for Adreno, including an edition tuned for Snapdragon 8 Gen 2.	Sna
 Turnip builds, and Qualcomm's own drivers taken from other devices.	Turnip 빌드와 다른 기기에서 가져온 Qualcomm 자체 드라이버.
 Turnip built from Mesa every two weeks, with builds for some phones' quirks.	2주마다 Mesa에서 빌드한 Turnip, 일부 휴대폰의 특성에 맞춘 빌드 포함.
 Turnip test builds aimed at Adreno 8xx. Its author calls them unstable.	Adreno 8xx를 겨냥한 Turnip 테스트 빌드. 제작자는 불안정하다고 해요.
+3decker-NX Turnip (test)	3decker-NX Turnip (테스트)
+Our own Turnip build for Snapdragon phones, for Switch 1 and Switch 2 games. It is a test build, and the app never picks it by itself.	Snapdragon 휴대폰용으로 직접 만든 Turnip 빌드로, Switch 1과 Switch 2 게임에 써요. 테스트 빌드이며, 앱이 스스로 선택하는 일은 없어요.
+Your GPU is the only one this driver has been tested on.	이 드라이버를 테스트한 GPU는 이 휴대폰의 GPU뿐이에요.
+For your GPU we recommend staying on Turnip R2.	이 GPU에서는 Turnip R2를 계속 쓰는 것을 권장해요.
+For your GPU we recommend staying on Turnip R4.	이 GPU에서는 Turnip R4를 계속 쓰는 것을 권장해요.
+We do not recommend it for your GPU yet.	이 GPU에는 아직 권장하지 않아요.
+Not tested on your GPU: it may work, run slower, draw wrongly or close the game.	이 GPU에서는 테스트하지 않았어요. 잘 될 수도 있지만, 느려지거나 화면이 잘못 그려지거나 게임이 종료될 수 있어요.
+For Mario Kart World, stay on Turnip R2: with this driver a large texture shows less detail.	Mario Kart World는 Turnip R2를 계속 쓰세요. 이 드라이버에서는 큰 텍스처 하나가 덜 선명하게 보여요.
+New date available: {}	새 날짜 버전이 있어요: {}
 Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.	오픈 Mesa 드라이버 Turnip, Adreno 6xx, 7xx, 8xx용 하나의 빌드.
 Turnip tuned for Switch 1 games: one zip for Adreno 6xx and 7xx, one for Adreno 8xx. Keeps the GPU clock floor working without root.	Switch 1 게임에 맞춘 Turnip: Adreno 6xx·7xx용 zip 하나, 8xx용 하나. 루트 없이 GPU 클럭 하한이 작동해요.
 Turnip for Adreno 6xx only that keeps images compressed (UBWC): about 10 to 15% faster on those GPUs.	이미지를 압축(UBWC) 상태로 유지하는 Adreno 6xx 전용 Turnip: 해당 GPU에서 약 10~15% 빨라요.

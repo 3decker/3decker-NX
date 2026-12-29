@@ -337,7 +337,12 @@ final class GpuDriver {
         labels.add(Tx.s(R.string.game_download));   // DriverFetch: GitHub releases, only on a tap
         new PadFocus.Builder(a).setTitle(Tx.s(R.string.game_install_a_driver_zip_with))
                 .setItems(labels.toArray(new String[0]), (d, w) -> {
-                    if (w == zips.size() + 1) { DriverFetch.dialog(a, request); return; }
+                    if (w == zips.size() + 1) {
+                        // 3DECKER-NX: the app's own driver page has every source; this list is for a build of the module alone
+                        try { a.startActivity(new Intent().setClassName(a.getPackageName(), "dev.peanuts.ui.DriverActivity").putExtra("console", "s2")); }
+                        catch (android.content.ActivityNotFoundException e) { DriverFetch.dialog(a, request); }
+                        return;
+                    }
                     if (w == zips.size()) {
                         a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")   // some providers label zips otherwise
                                 .putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"application/zip", "application/x-zip-compressed", "application/octet-stream"}), request);

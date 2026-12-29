@@ -6146,6 +6146,23 @@
    ]
   },
   {
+   "id": "2.0.4-driver-propio-en-la-lista",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con Adreno, la página de driver de GPU ofrece ahora para descargar nuestro propio driver de prueba, 3decker-NX Turnip, con su fecha y un consejo para tu GPU. Es opcional: la app nunca lo elige sola, puedes tener varias fechas instaladas y avisa cuando hay una más nueva. Por ahora solo se ha probado en Adreno 750. En prueba.",
+    "pt": "Em celulares com Adreno, a página do driver de GPU agora oferece para baixar o nosso próprio driver de teste, 3decker-NX Turnip, com a data e um conselho para a sua GPU. É opcional: o app nunca o escolhe sozinho, você pode ter várias datas instaladas e ele avisa quando há uma mais nova. Por enquanto só foi testado na Adreno 750. Em teste.",
+    "en": "On Adreno phones the GPU driver page now offers our own test driver, 3decker-NX Turnip, to download, with its date and advice for your GPU. It is optional: the app never picks it by itself, several dates can stay installed, and it says when there is a newer one. So far it has only been tested on Adreno 750. Being tested."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "2.0.4-devil-may-cry-5-inicio",
    "version": "2.0.4",
    "date": "-",

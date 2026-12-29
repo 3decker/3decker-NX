@@ -164,7 +164,8 @@ launcher's **Download…** (`DriverFetch.java`) fetches a driver zip only when t
 [faux123/panvk-faux123-driver-rp4pro](https://github.com/faux123/panvk-faux123-driver-rp4pro) and, in the Mali APK, also
 [zenithblue-oss/panvk-kbase-android](https://github.com/zenithblue-oss/panvk-kbase-android), [GunaCharanTeja/panvk-kbase-android](https://github.com/GunaCharanTeja/panvk-kbase-android),
 [FristOneRR/FristOneRR-Panvk-Driver](https://github.com/FristOneRR/FristOneRR-Panvk-Driver) and [faux123/panvk-faux123-driver-rg556](https://github.com/faux123/panvk-faux123-driver-rg556);
-thanks to their authors. Each download keeps its own licence: Mesa's drivers (Turnip, PanVK, RADV) are mostly MIT-licensed, and a build can carry patches under
+thanks to their authors. On Adreno phones the list starts with this project's own driver, a modified build of Mesa's Turnip in this repository's `turnip-YYYY.MM.DD` pre-releases
+(`OwnDriver.java`): GPL-3.0 as a whole, with its complete source in the same release. Each download keeps its own licence: Mesa's drivers (Turnip, PanVK, RADV) are mostly MIT-licensed, and a build can carry patches under
 another licence (its repository says which); Qualcomm's Adreno driver binaries are proprietary.
 
 **The optional Mario Kart World camera and 2D layer aspect (`dm/host/android/mkw_wide.c`, with the five gates in `dm/games/0400C3F00006E000/patches.py`) is GPL-3.0-or-later.**

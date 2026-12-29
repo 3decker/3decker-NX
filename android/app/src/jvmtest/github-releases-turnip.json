@@ -1,0 +1,114 @@
+[
+ {
+  "tag_name": "v2.0.3",
+  "name": "3decker-NX 2.0.3",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-29T00:23:31Z",
+  "body": "## 3decker-NX 2.0.3",
+  "assets": [
+   {
+    "name": "3decker-nx-2.0.3.apk",
+    "size": 465313779,
+    "digest": "sha256:c376a1257c3183d9de2b1a897fe33b2e985ec88afa2bf43c964b06f87ea39bef",
+    "browser_download_url": "https://github.com/3decker/3decker-NX/releases/download/v2.0.3/3decker-nx-2.0.3.apk"
+   },
+   {
+    "name": "3decker-nx-legacy-2.0.3.apk",
+    "size": 405197436,
+    "digest": "sha256:4677d8db8b3f370b615dd78bf4f048b6b2f9cd1da30b6bd0d494197c4c2e5226",
+    "browser_download_url": "https://github.com/3decker/3decker-NX/releases/download/v2.0.3/3decker-nx-legacy-2.0.3.apk"
+   },
+   {
+    "name": "3decker-nx-mali-2.0.3.apk",
+    "size": 402582710,
+    "digest": "sha256:c2d8c6737cffa939d660891a30a8d4c9ebc128d33aa3d24b9e6da72d9ef19b02",
+    "browser_download_url": "https://github.com/3decker/3decker-NX/releases/download/v2.0.3/3decker-nx-mali-2.0.3.apk"
+   }
+  ]
+ },
+ {
+  "tag_name": "turnip-2026.12.28",
+  "name": "3decker-NX Turnip 2026.12.28 (GPU driver, test)",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-29T02:36:55Z",
+  "body": "**English** · [Español más abajo](#español)",
+  "assets": [
+   {
+    "name": "3decker-NX-Turnip-2026.12.28-source.zip",
+    "size": 115523,
+    "digest": "sha256:cdb9b974cb6f9dfe046b35ac1b647930d608d263a190a764982e63a4708752c3",
+    "browser_download_url": "https://github.com/3decker/3decker-NX/releases/download/turnip-2026.12.28/3decker-NX-Turnip-2026.12.28-source.zip"
+   },
+   {
+    "name": "3decker-NX-Turnip-2026.12.28.zip",
+    "size": 2755468,
+    "digest": "sha256:0ae6b6390d36d4da4c5faeafc7f0fc8a295dfbe258fe766418178790ef98e2e1",
+    "browser_download_url": "https://github.com/3decker/3decker-NX/releases/download/turnip-2026.12.28/3decker-NX-Turnip-2026.12.28.zip"
+   },
+   {
+    "name": "SHA256SUMS.txt",
+    "size": 205,
+    "digest": "sha256:5c3da9eaea9c49ac72c1c09de5db80da637ae6e969016ab5e3f69395c89ccea4",
+    "browser_download_url": "https://github.com/3decker/3decker-NX/releases/download/turnip-2026.12.28/SHA256SUMS.txt"
+   }
+  ]
+ },
+ {
+  "tag_name": "v2.0.2",
+  "name": "3decker-NX 2.0.2",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-28T18:59:23Z",
+  "body": "## 3decker-NX 2.0.2",
+  "assets": [
+   {
+    "name": "3decker-nx-2.0.2.apk",
+    "size": 465282151,
+    "digest": "sha256:83733353aad034be08d044910f21c97ef570116a010f9f7d59e31a15380cd16f",
+    "browser_download_url": "https://github.com/3decker/3decker-NX/releases/download/v2.0.2/3decker-nx-2.0.2.apk"
+   },
+   {
+    "name": "3decker-nx-legacy-2.0.2.apk",
+    "size": 405166824,
+    "digest": "sha256:9304d3a47dbbe2538ea3205892efc284a77c7ec8ef5184a18f65bdef91280560",
+    "browser_download_url": "https://github.com/3decker/3decker-NX/releases/download/v2.0.2/3decker-nx-legacy-2.0.2.apk"
+   },
+   {
+    "name": "3decker-nx-mali-2.0.2.apk",
+    "size": 402437410,
+    "digest": "sha256:cb4f63d0a7c87bfe0809614bf02ab2728f942de851323026bf45ac9cd87f7802",
+    "browser_download_url": "https://github.com/3decker/3decker-NX/releases/download/v2.0.2/3decker-nx-mali-2.0.2.apk"
+   }
+  ]
+ },
+ {
+  "tag_name": "v2.0.1",
+  "name": "3decker-NX 2.0.1",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-28T16:09:28Z",
+  "body": "## 3decker-NX 2.0.1\r",
+  "assets": [
+   {
+    "name": "3decker-nx-2.0.1.apk",
+    "size": 465020116,
+    "digest": "sha256:595619de64a4337375cc74658c7b7e14b91de6a277422666a8531a95eae05840",
+    "browser_download_url": "https://github.com/3decker/3decker-NX/releases/download/v2.0.1/3decker-nx-2.0.1.apk"
+   },
+   {
+    "name": "3decker-nx-legacy-2.0.1.apk",
+    "size": 404922301,
+    "digest": "sha256:30a4f9bf35ef9aae7f75a6e866d7b5427f642179ba0b963c261b90a5ca5f6724",
+    "browser_download_url": "https://github.com/3decker/3decker-NX/releases/download/v2.0.1/3decker-nx-legacy-2.0.1.apk"
+   },
+   {
+    "name": "3decker-nx-mali-2.0.1.apk",
+    "size": 402176503,
+    "digest": "sha256:47861acf412f25072e747a9f4dfa961a97b5b5ef83727fbcf68891509a2ebe31",
+    "browser_download_url": "https://github.com/3decker/3decker-NX/releases/download/v2.0.1/3decker-nx-mali-2.0.1.apk"
+   }
+  ]
+ }
+]

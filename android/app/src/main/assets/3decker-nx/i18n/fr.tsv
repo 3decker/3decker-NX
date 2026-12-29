@@ -2414,6 +2414,15 @@ Turnip builds for Adreno, including an edition tuned for Snapdragon 8 Gen 2.	Ver
 Turnip builds, and Qualcomm's own drivers taken from other devices.	Versions de Turnip et pilotes de Qualcomm repris d'autres appareils.
 Turnip built from Mesa every two weeks, with builds for some phones' quirks.	Turnip compilé à partir de Mesa toutes les deux semaines, avec des versions pour les particularités de certains téléphones.
 Turnip test builds aimed at Adreno 8xx. Its author calls them unstable.	Versions de test de Turnip visant l'Adreno 8xx. Leur auteur les dit instables.
+3decker-NX Turnip (test)	3decker-NX Turnip (en test)
+Our own Turnip build for Snapdragon phones, for Switch 1 and Switch 2 games. It is a test build, and the app never picks it by itself.	Notre propre version de Turnip pour les téléphones Snapdragon, pour les jeux Switch 1 et Switch 2. C'est une version de test, et l'app ne la choisit jamais d'elle-même.
+Your GPU is the only one this driver has been tested on.	Votre GPU est le seul sur lequel ce pilote a été testé.
+For your GPU we recommend staying on Turnip R2.	Pour votre GPU, nous recommandons de rester sur Turnip R2.
+For your GPU we recommend staying on Turnip R4.	Pour votre GPU, nous recommandons de rester sur Turnip R4.
+We do not recommend it for your GPU yet.	Nous ne le recommandons pas encore pour votre GPU.
+Not tested on your GPU: it may work, run slower, draw wrongly or close the game.	Pas testé sur votre GPU : il peut fonctionner, être plus lent, mal dessiner ou fermer le jeu.
+For Mario Kart World, stay on Turnip R2: with this driver a large texture shows less detail.	Pour Mario Kart World, restez sur Turnip R2 : avec ce pilote, une grande texture est moins détaillée.
+New date available: {}	Nouvelle date disponible : {}
 Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.	Turnip, le pilote libre de Mesa, en une seule version pour Adreno 6xx, 7xx et 8xx.
 Turnip tuned for Switch 1 games: one zip for Adreno 6xx and 7xx, one for Adreno 8xx. Keeps the GPU clock floor working without root.	Turnip réglé pour les jeux Switch 1 : un zip pour Adreno 6xx et 7xx, un pour Adreno 8xx. Maintient la fréquence minimale du GPU sans root.
 Turnip for Adreno 6xx only that keeps images compressed (UBWC): about 10 to 15% faster on those GPUs.	Turnip pour Adreno 6xx uniquement, qui garde les images compressées (UBWC) : environ 10 à 15 % plus rapide sur ces GPU.
