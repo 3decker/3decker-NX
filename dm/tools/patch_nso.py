@@ -744,6 +744,20 @@ def find_windows(insl):
         if any(has18(x) for x in seg): out.append(seg)
     return out
 
+def split_window(wseg):
+    """3DECKER-NX: a window whose store the code reaches through an unconditional b over a block that is not part of it. Plants vs. Zombies: Battle for Neighborville main+0x4e9064: ldxp x18,x17,[x12];
+    cmp; b.ne; cmp; b.ne; b 0x4e9094; <a loop exit that ends in ret>; 0x4e9094: add; stxp; cbnz. (the head up to its b, the tail from the b's target on), which run from one copy
+    (site_retry_window) while the block between stays where it is; None for any other window. Only a window that holds a ret or a br is looked at: site_window refuses both, so every such
+    window stopped the rewrite before, and no module rewritten before reads differently. After seedds/nxnative 58a6b06c (MIT), seen by itsdandesign-bit"""
+    if not any(x.mnemonic in ('ret', 'br') for x in wseg) or wseg[-1].address - wseg[0].address != 4 * (len(wseg) - 1): return None
+    k = next((n for n, x in enumerate(wseg) if x.mnemonic == 'b'), None)
+    if k is None: return None
+    t = next((n for n, x in enumerate(wseg) if x.address == wseg[k].operands[-1].imm), 0)
+    if t < k + 2 or wseg[t - 1].mnemonic not in ('b', 'br', 'ret'): return None   # the block between: at least one instruction, and it does not fall into the tail
+    head, tail = wseg[:k + 1], wseg[t:]
+    if any(x.mnemonic in ('b', 'bl', 'br', 'blr', 'ret', 'clrex', 'adr') for x in head[:-1] + tail) or sum(x.mnemonic in EXCL_ST for x in tail) != 1: return None
+    return head, tail
+
 def window_adrp(x, S, pc):
     """An adrp inside a window, copied to pc: the same page from the copy's address (x18 as its stand-in S). Pikmin 4 1.1.1 main+0x43da140 (Unreal Engine 4.26.2): ldaxr x9,[x9]; cmp; b.ne;
     adrp x10 + add x10 (the same address again for the store); mov x18,x26; stlxr w9,x8,[x10]; …; cbnz w9"""
@@ -808,7 +822,8 @@ def site_retry_window(parts):
     """A retry block (see retry_block) gets a patch copy of its own: it cannot jump into the window's copy, because the x18 stand-in would have to be loaded
     between its exclusive load and the store. parts = [(retry block, its fall-through), (window from the store on, the window's fall-through)] are copied one
     after the other under one prologue, each followed by its fall-through stub; branches to any copied instruction (between the parts, and the failed store's
-    branch back to the retry block's head) stay inside the copy, every other target leaves through an exit stub as in site_window"""
+    branch back to the retry block's head) stay inside the copy, every other target leaves through an exit stub as in site_window.
+    3DECKER-NX: a split window (split_window) is two such parts: its head ends in a b to its tail, so it has no fall-through (None) and no stub for one"""
     used = set()
     for seg, _ in parts:
         for x in seg: used |= regs_in(x)
@@ -816,16 +831,17 @@ def site_retry_window(parts):
     start = here()
     emit(STP(S, T, 31, -16)); emit_tp(T); emit_slot_addr(T, S, 'K18'); emit(LDRX(S, T))
     pos, at = {}, here()
-    for seg, _ in parts:
+    for seg, ft in parts:
         for x in seg: pos[x.address] = at; at += 4
-        at += 16
+        if ft is not None: at += 16
     exits, ex_targets = at, []
     for seg, ft in parts:
         for x in seg:
             w = struct.unpack('<I', x.bytes)[0]
             if has18(x): w = subst(x, S)
             m, pc = x.mnemonic, here()
-            if m in ('cbz', 'cbnz', 'tbz', 'tbnz') or m.startswith('b.'):
+            if m == 'b' and ft is None: w = B(pc, pos[x.operands[-1].imm])   # a split window's head to its tail
+            elif m in ('cbz', 'cbnz', 'tbz', 'tbnz') or m.startswith('b.'):
                 tgt = x.operands[-1].imm
                 if tgt not in pos and tgt not in ex_targets: ex_targets.append(tgt)
                 newt = pos[tgt] if tgt in pos else exits + 16 * ex_targets.index(tgt)
@@ -837,7 +853,7 @@ def site_retry_window(parts):
             else:
                 assert m not in ('adr', 'adrp', 'b', 'bl', 'br', 'blr', 'ret') and not (m == 'ldr' and '[' not in x.op_str), hex(x.address)
             emit(w)
-        emit(STRX(S, T)); emit(LDP(S, T, 31, -16)); emit(BX(here(), ft)); emit(NOP)
+        if ft is not None: emit(STRX(S, T)); emit(LDP(S, T, 31, -16)); emit(BX(here(), ft)); emit(NOP)
     for t in ex_targets:
         emit(STRX(S, T)); emit(LDP(S, T, 31, -16)); emit(BX(here(), t)); emit(NOP)
     return start
@@ -857,6 +873,7 @@ starts = set()
 # PEANUTS: a module without the table (MOD0's eh_frame_hdr start and end are the same offset: a mod's own subsdk built without one, as Luminescent's subsdk1
 # for Pokemon Brilliant Diamond) has no function starts to read; the bytes at ehs are then MOD0 itself and reading them as a table stopped the rewrite
 # (KeyError: 15). func_range() works without starts
+import nso_code
 if struct.unpack_from('<i', IMG, m0 + 16)[0] != struct.unpack_from('<i', IMG, m0 + 20)[0]:
     _, penc, cenc, tenc = IMG[ehs:ehs + 4]
     o = ehs + 4
@@ -871,7 +888,6 @@ starts = sorted(x for x in starts if x < TEXT_END)
 # ---- Linear scan to find all rewrite points (not relying on register read/write reports) ----
 # Data blocks in the text (nso_code.py: Absolum's main starts with 1.7 MB of them) are not code: words there that read as rewrite sites are left alone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import nso_code
 # PEANUTS(upstream-candidate): defined before the data blocks, which count in them too. The x18 scan and the spin wait search only read the original image, so they can run in worker processes.
 # PEANUTS(upstream-candidate) begin
 def in_forks(fn, jobs, phase=None):
@@ -1574,7 +1590,7 @@ def func_of(a):
     i = bisect.bisect_right(starts, a) - 1
     if i >= 0: return (starts[i], starts[i + 1] if i + 1 < len(starts) else TEXT_END)
     return (max((e for s, e in DATA_BLOCKS if e <= a), default=0), starts[0]) if starts else (a, a + 4)
-done = set(); windows = []; jumps = {}; tabjumps = {}; tailcalls = set(); retries = []
+done = set(); windows = []; jumps = {}; tabjumps = {}; tailcalls = set(); retries = []; splits = []
 def check_before_copy(insl, ctx, ld, idx, rb=None):   # PEANUTS(upstream-candidate): allow table-base adrp/add between b.hi and ldrsw (Crash N. Sane Trilogy)
     # PEANUTS(upstream-candidate) begin: the table base (adrp rb, #page; add rb, rb, #imm) may come between the b.hi and the load (Crash Bandicoot N. Sane Trilogy)
     """The index copied from the checked register before the check, far back (DRAGON QUEST XI S main+0x2dd8cd0: mov w0,w18, then 41 instructions with two other jump tables on x0, then
@@ -2462,12 +2478,18 @@ def analyse_fn(fa, fb):
     if os.getpid() != MAIN_PID: jumps, tabjumps = Tracked(), Tracked()   # a worker: only this function's tables, and a note of any read (Tracked)
     own_j, own_t = len(jumps), len(tabjumps)
     insl = disasm_fn(fa, fb)
-    ws = find_windows(insl)
+    ws, sp = find_windows(insl), []
+    for wseg in list(ws):   # 3DECKER-NX: split_window
+        parts = split_window(wseg)
+        if parts is None: continue
+        ws.remove(wseg)
+        if any(has18(x) for seg in parts for x in seg): sp.append([[x.address for x in seg] for seg in parts])
     done, tails, rets, proved = set(), [], [], None
     scheduled_dispatches = {}  # PEANUTS(upstream-candidate): return dispatch windows to the parent
     guarded = {}   # br → guard address of each table jump_guarded_tail resolved: nothing may land past the guard (checked after every function, below)
     for wseg in ws:
         done |= {x.address for x in wseg}
+    for head, tail in sp: done.update(head, tail)
     for j, ins in enumerate(insl):
         if ins.mnemonic == 'br' and ins.op_str == 'x18':
             base = width = None
@@ -2536,7 +2558,7 @@ def analyse_fn(fa, fb):
         if x.mnemonic in ('b', 'bl', 'cbz', 'cbnz', 'tbz', 'tbnz') or x.mnemonic.startswith('b.'):
             assert x.operands[-1].imm not in rmid, f'branch into retry block {x.address:x}'
     jl, tl = list(dict.items(jumps))[own_j:], list(dict.items(tabjumps))[own_t:]   # this function's tables, in the order found (dict.items: not a read Tracked notes)
-    return [[x.address for x in w] for w in ws], rets, rmid, tails, jl, tl, getattr(jumps, 'read', False) or getattr(tabjumps, 'read', False), scheduled_dispatches, guarded  # PEANUTS(upstream-candidate)
+    return [[x.address for x in w] for w in ws], rets, rmid, tails, jl, tl, getattr(jumps, 'read', False) or getattr(tabjumps, 'read', False), scheduled_dispatches, guarded, sp  # PEANUTS(upstream-candidate)
 # 3DECKER-NX: most functions with an x18 site hold neither a br x18 nor an exclusive window with x18 in it, and analyse_fn then finds nothing at all; yet each was decoded with
 # details, which was 70 % of a large Unreal main's rewrite (Princess Peach: Showtime!: 159 of 225 s). The words that can make it find something are searched on the bytes at once.
 # A function left out has no br x18 word, and no exclusive load with an x18 site (x18_words, the same decoder and test as has18) within a window's length, which is less than 16
@@ -2575,7 +2597,7 @@ guarded_tails = {}   # jump_guarded_tail's tables: br → guard
 proved_tables = {}   # 3DECKER-NX: jump_prove.py's: br → (function start, end, targets)
 for (fa, fb), r in zip(funcs, in_parallel(analyse_fn, funcs, 'functions')):
     if r[6]: r = analyse_fn(fa, fb)   # it read the jump tables: again with every earlier function's (jumps, tabjumps are this process's now)
-    wl, rets, rmid, tails, jl, tl, _, scheduled, guarded = r  # PEANUTS(upstream-candidate)
+    wl, rets, rmid, tails, jl, tl, _, scheduled, guarded, sp = r  # PEANUTS(upstream-candidate)
     scheduled_dispatches.update(scheduled)  # PEANUTS(upstream-candidate)
     guarded_tails.update({k: v for k, v in guarded.items() if not isinstance(v, tuple)}); proved_tables.update({k: v for k, v in guarded.items() if isinstance(v, tuple)})
     ws = [[dis(struct.unpack_from('<I', IMG, a)[0], a) for a in w] for w in wl]
@@ -2585,6 +2607,9 @@ for (fa, fb), r in zip(funcs, in_parallel(analyse_fn, funcs, 'functions')):
         assert not any(y in done for y in rb), f'retry block overlaps a window {rb[0]:x}'
         retries.append([([dis(struct.unpack_from('<I', IMG, a)[0], a) for a in rb], ft), ([dis(struct.unpack_from('<I', IMG, a)[0], a) for a in tail], wft)])
         done |= set(rb)
+    for parts in sp:
+        assert not any(y in done for seg in parts for y in seg), f'split window overlaps a window {parts[0][0]:x}'
+        splits.append([[dis(struct.unpack_from('<I', IMG, a)[0], a) for a in seg] for seg in parts]); done.update(*parts)
     for k, v in jl: jumps[k] = v
     for k, v in tl: tabjumps[k] = v
     tailcalls.update(tails)
@@ -2592,6 +2617,19 @@ for (fa, fb), r in zip(funcs, in_parallel(analyse_fn, funcs, 'functions')):
     for a_, tgt in tabjumps.items():
         if fa <= a_ < fb: assert not any(t in inwin and t not in heads for t in tgt), f'jump table target into window {a_:x}'
     rmid_all |= rmid
+copied = windows + [seg for parts in splits for seg in parts]   # 3DECKER-NX: every run of instructions a window's copy replaces
+if splits:   # 3DECKER-NX: nothing but the split window itself may enter it past its first instruction: its words there no longer run
+    own = {x.address for parts in splits for seg in parts for x in seg}; past = own - {parts[0][0].address for parts in splits}
+    for at, tgt in tabjumps.items(): assert not past.intersection(tgt), f'jump table target into window {at:x}'
+    for at, (base, width) in jumps.items(): assert not any(base <= a < base + 4 * width for a in past), f'jump table target into window {at:x}'
+    for start, end in CODE_RANGES:
+        for (word,), at in zip(struct.iter_unpack('<I', memoryview(IMG)[start:end]), range(start, end, 4)):
+            if word & 0x7C000000 == 0x14000000: disp, sign = word & 0x3FFFFFF, 1 << 25  # b / bl
+            elif word >> 24 == 0x54 or word & 0x7E000000 == 0x34000000: disp, sign = (word >> 5) & 0x7FFFF, 1 << 18  # b.cond / cbz / cbnz
+            elif word & 0x7E000000 == 0x36000000: disp, sign = (word >> 5) & 0x3FFF, 1 << 13  # tbz / tbnz
+            else: continue
+            assert at in own or at + 4 * ((disp ^ sign) - sign) not in past, f'branch into window {at:x}'
+    print('split exclusive windows: ' + ', '.join(f'{parts[0][0].address:x}' for parts in splits))
 if far_into:   # functions analysed in pieces (pieces above): their far b / bl, and every jump table's targets (a cut may follow a br x18), may not land inside a window or a retry block
     win_mid = {x.address for wseg in windows for x in wseg[1:]}
     for at, to in far_into: assert to not in win_mid and to not in rmid_all, f'far branch into a window or retry block {at:x}'
@@ -2643,7 +2681,7 @@ if GAP:   # PEANUTS(upstream): the gap's sites divided between the areas by the 
     front_holes = bisect.bisect_right(_holes, PATCH_OFF + REACH)
     back_holes = len(_holes) - bisect.bisect_left(_holes, BACK_MIN - 0x100000)
     gap_sites = sorted(a for a in (
-        *(w[0].address for w in windows), *(p[0][0][0].address for p in retries),
+        *(w[0].address for w in windows), *(p[0][0][0].address for p in retries), *(p[0][0].address for p in splits),
         *(a for a in kinds if a not in done),
     ) if SPLIT <= a < BACK_MIN)
     if gap_sites and front_holes:
@@ -2656,6 +2694,8 @@ for wseg in windows:
     use_area(wseg[0].address); st, lo, hi = site_window(wseg); stat('window'); put_branch(lo, st)
 for parts in retries:
     use_area(parts[0][0][0].address); st = site_retry_window(parts); stat('retry_window'); put_branch(parts[0][0][0].address, st)
+for head, tail in splits:
+    use_area(head[0].address); st = site_retry_window([(head, None), (tail, tail[-1].address + 4)]); stat('split_window'); put_branch(head[0].address, st)
 def below_sp_sites(sites):
     """{x18 site: bytes in use below sp} for functions that give their stack back and keep reading what they left under it. WWE 2K18 v327680 main+0x261724 builds a table of four
     pointers with stp x14,x12,[sp,#-0x20]!; stp x13,x16,[sp,#0x10]; mov x13,sp; add sp,sp,#0x20, then reads it through x13 in a loop full of x18 sites: their scratch save at sp-16
@@ -2731,7 +2771,7 @@ for off, oid, ow, why in obs:
     assert f'{w:08x}' == ow, f'observation gate original instruction mismatch {off:#x}: {w:08x}'
     # Any instruction site_obs can relocate: the gate frame saves x0–x28 and the flags and restores them (dm/host/entry.S), so the code around it sees its registers as they were
     # unless the callback writes one
-    assert off < TEXT_END and off not in kinds and not any(lo <= off < hi for wseg in windows for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]), f'observation gate conflicts with a rewrite site {off:#x}'
+    assert off < TEXT_END and off not in kinds and not any(lo <= off < hi for wseg in copied for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]), f'observation gate conflicts with a rewrite site {off:#x}'
     use_area(off); put_branch(off, site_obs(off, oid, w)); stat('obs')
 
 # ---- Address regions (every module that defines the SDK's VammManager: sdk) ----
@@ -2752,7 +2792,7 @@ def region_gates():
              (got, OBS_REGION_GOT | reg << 8, f'VammManager::AllocateAddressRegion: the new region\'s address in x{reg}, stored through the out pointer'),
              (free[0], OBS_REGION_FREE, 'VammManager::FreeAddressRegion entry: the address in x1')]
     for off, _, _ in sites:
-        if off >= TEXT_END or off in kinds or any(lo <= off < hi for wseg in windows for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]):
+        if off >= TEXT_END or off in kinds or any(lo <= off < hi for wseg in copied for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]):
             return [], f'no observation gate possible at {off:#x}'
     return [(off, oid, f'{struct.unpack_from("<I", IMG, off)[0]:08x}', why) for off, oid, why in sites], None
 region_obs, why_not = region_gates()
@@ -2767,7 +2807,7 @@ def stdalloc_gates():
     for name in ('_ZN2nn3mem17StandardAllocator10InitializeEPvm', '_ZN2nn3mem17StandardAllocator10InitializeEPvmb'):
         if name not in sym: continue
         off = sym[name][0]
-        if off >= TEXT_END or off in kinds or any(lo <= off < hi for wseg in windows for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]):
+        if off >= TEXT_END or off in kinds or any(lo <= off < hi for wseg in copied for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]):
             print(f'{NAME}: no StandardAllocator gate at {off:#x}: a rewrite site'); continue
         out.append((off, OBS_STDALLOC_INIT, f'{struct.unpack_from("<I", IMG, off)[0]:08x}', f'StandardAllocator::Initialize(void *, size_t{", bool" if name.endswith("b") else ""}) entry: the size in x2, capped when the address in x1 is null'))
     return out
@@ -2775,20 +2815,20 @@ region_obs += stdalloc_gates()
 # Unreal's FMallocBinned3 (above): the gate on the cut constructor call, a nop now; x0 is the object (the gate number's upper bits name the register, 0)
 if UE_CALLS:   # PEANUTS: every constructor call (#290)
     for call_off in UE_CALLS:
-        assert call_off not in kinds and not any(lo <= call_off < hi for wseg in windows for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]), f'FMallocBinned3 gate conflicts with a rewrite site {call_off:#x}'
+        assert call_off not in kinds and not any(lo <= call_off < hi for wseg in copied for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]), f'FMallocBinned3 gate conflicts with a rewrite site {call_off:#x}'
         region_obs.append((call_off, OBS_UE_MALLOC, f'{NOP:08x}', 'FMallocBinned3 constructor call (cut): the object in x0; the host puts its allocator\'s vtable in (hle_uemalloc.c)'))
 # Unreal's engine region (above): the gate on the store of its size, which the callback changes in that register and x1, the size the call asks for
 if UE_REGION is not None:
     assert UE_REGION_REG is not None, 'engine region gate has no size register'
-    assert UE_REGION not in kinds and not any(lo <= UE_REGION < hi for wseg in windows for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]), f'engine region gate conflicts with a rewrite site {UE_REGION:#x}'
+    assert UE_REGION not in kinds and not any(lo <= UE_REGION < hi for wseg in copied for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]), f'engine region gate conflicts with a rewrite site {UE_REGION:#x}'
     region_obs.append((UE_REGION, OBS_UE_REGION | UE_REGION_REG << 8, f'{struct.unpack_from("<I", IMG, UE_REGION)[0]:08x}',
                        f'Unreal\'s engine region: its size in x{UE_REGION_REG}, stored before nninitStartup reserves it; the host gives what the alias region has room for (hle_svc.c)'))
     if UE_REGION_X1 is not None:   # the request's size set again after the store (TRIANGLE STRATEGY): mov x1, xS, so it takes what the gate gave S
-        assert UE_REGION_X1 not in kinds and not any(lo <= UE_REGION_X1 < hi for wseg in windows for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]), f'engine region size conflicts with a rewrite site {UE_REGION_X1:#x}'
+        assert UE_REGION_X1 not in kinds and not any(lo <= UE_REGION_X1 < hi for wseg in copied for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]), f'engine region size conflicts with a rewrite site {UE_REGION_X1:#x}'
         struct.pack_into('<I', IMG, UE_REGION_X1, 0xAA0003E1 | UE_REGION_REG << 16)
 # sead's frame-rate controller (above): the gate on its sdiv, the dividend, the divisor and the controller's registers in the gate number's upper bits
 if SEAD_RATE is not None:
-    assert SEAD_RATE not in kinds and not any(lo <= SEAD_RATE < hi for wseg in windows for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]), f'frame-rate controller gate conflicts with a rewrite site {SEAD_RATE:#x}'
+    assert SEAD_RATE not in kinds and not any(lo <= SEAD_RATE < hi for wseg in copied for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]), f'frame-rate controller gate conflicts with a rewrite site {SEAD_RATE:#x}'
     region_obs.append((SEAD_RATE, OBS_SEAD_RATE | sead_param(SEAD_REGS) << 8, f'{struct.unpack_from("<I", IMG, SEAD_RATE)[0]:08x}',
                        f'sead\'s frame-rate controller: 60 / interval (w{SEAD_REGS[0]} / w{SEAD_REGS[1]}, the controller in x{SEAD_REGS[2]}); the host makes it the measured rate (hle_fpslock.c sead_rate)'))
 for off, oid, ow, why in region_obs: use_area(off); put_branch(off, site_obs(off, oid, int(ow, 16))); stat('obs')
@@ -2826,7 +2866,7 @@ def fs_site(off, orig):
     ob = bytes.fromhex(orig)
     assert IMG[off:off + len(ob)] == ob, f'frame step original bytes mismatch {off:#x}: {bytes(IMG[off:off + len(ob)]).hex()}'
     for o in range(off, off + len(ob), 4):
-        assert o not in kinds and not any(seg[0].address <= o < seg[-1].address + 4 for seg in windows), f'frame step site is a rewrite site {o:#x}'
+        assert o not in kinds and not any(seg[0].address <= o < seg[-1].address + 4 for seg in copied), f'frame step site is a rewrite site {o:#x}'
 def fs_put(off, words, why, kind='frame_step'):
     old = bytes(IMG[off:off + 4 * len(words)])
     for i, w in enumerate(words): struct.pack_into('<I', IMG, off + 4 * i, w)
@@ -3489,7 +3529,7 @@ with open(P('gates.tsv'), 'w', encoding='utf-8', newline='\n') as f:
 with open(P('sites.tsv'), 'w', encoding='utf-8', newline='\n') as f:
     for a in sorted(kinds):
         if a not in done: f.write(f'{a:#x}\t{kinds[a][0]}\n')
-    for wseg in windows: f.write(f'{wseg[0].address:#x}\tW\t{wseg[-1].address + 4:#x}\n')
+    for wseg in copied: f.write(f'{wseg[0].address:#x}\tW\t{wseg[-1].address + 4:#x}\n')
     for a, (b, c) in jumps.items(): f.write(f'{a:#x}\tJ\t{b:#x}\t{c}\n')
     for a, tgt in tabjumps.items(): f.write(f'{a:#x}\tT\t' + ' '.join(f'{t:#x}' for t in tgt) + '\n')   # offset-table jump and all its targets
     for t, bes, n in spin_sites: f.write(f'{t:#x}\tS\t' + ' '.join(f'{b:#x}' for b in bes) + '\n')   # spin wait: its head and the back-edges that enter its copy
@@ -3506,7 +3546,7 @@ def changed_runs():
         if IMG[o:o + 0x1000] != ORIG_TEXT[o:o + 0x1000]:
             words.update(w for w in range(o, min(o + 0x1000, TEXT_END), 4) if IMG[w:w + 4] != ORIG_TEXT[w:w + 4])
     moved = set()
-    for wseg in windows: moved.update(range(wseg[0].address, wseg[-1].address + 4, 4))
+    for wseg in copied: moved.update(range(wseg[0].address, wseg[-1].address + 4, 4))
     for g in spin_regions:
         for a in g['R']:
             n = g['nodes'][a]; pre = n.get('pre', 0)
@@ -3590,7 +3630,7 @@ def xmod_table():
             if to is None: far.append(f'{NAME}+{o:#x} holds the address {NAME}{t:+#x} (main{own + t:+#x} on the console): in no module'); continue
             if o & 7 or not TEXT_END <= o <= img_end - 8: far.append(f'{NAME}+{o:#x} holds the address of {to}+{own + t - mods[to][0]:#x}: the slot is not a word of the module\'s data'); continue
             ptrs.append((o, 'ptr', to, own + t - mods[to][0]))
-    win_mid = {x.address for wseg in windows for x in wseg[1:]}
+    win_mid = {x.address for wseg in windows for x in wseg[1:]} | {x.address for h_, t_ in splits for x in h_[1:] + t_}
     for t, frm in incoming:
         if t in win_mid or t in rmid_all: far.append(f'{frm} branches or points to {NAME}+{t:#x}: the middle of a window or retry block, which runs from its copy')
     if far:
