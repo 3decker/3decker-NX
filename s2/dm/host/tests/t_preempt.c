@@ -2,6 +2,14 @@
 // to model a host dispatch delay: it is guest-runnable as soon as StartThread or
 // a signal makes it ready, even though Mach still reports it stopped. Its payload
 // must precede the lower-priority caller's return, including delays over 5 ms.
+#include "../plat/plat.h"
+#include <stdatomic.h>
+// What a phone short of processors does to the thread that wakes another: it is runnable and gets no processor (off_cpu), which nobody can order from a kernel
+static _Atomic int off_cpu;
+static int test_run_state(plat_thread_t t) { return atomic_load(&off_cpu) ? 1 : plat_thread_run_state(t); }
+static int64_t test_cpu_us(plat_thread_t t) { return atomic_load(&off_cpu) ? 1000 : plat_thread_cpu_us(t); }
+#define plat_thread_run_state test_run_state
+#define plat_thread_cpu_us test_cpu_us
 #include "../hle_thread.c"
 #include <assert.h>
 #include <unistd.h>
@@ -74,7 +82,7 @@ static void condition_order(void) {
 static void *work(void *arg) {
     (void)arg;
     pthread_setspecific(g_keythr, &worker);
-    worker.mport = pthread_mach_thread_np(pthread_self());
+    worker.mport = plat_thread_of(pthread_self());
     if (wait_kind == 0) {
         pthread_mutex_lock(&G);
         worker_ready = 1;
@@ -104,7 +112,7 @@ static void *work(void *arg) {
 static void *dispatch(void *arg) {
     (void)arg;
     usleep(dispatch_us);
-    assert(thread_resume(worker.mport) == KERN_SUCCESS);
+    plat_thread_resume(worker.mport);
     return NULL;
 }
 static int delayed_wake(unsigned delay, int kind, int exclusion) {
@@ -135,7 +143,7 @@ static int delayed_wake(unsigned delay, int kind, int exclusion) {
         if (waiting) break;
         usleep(100);
     }
-    assert(thread_suspend(worker.mport) == KERN_SUCCESS);
+    assert(!plat_thread_suspend(worker.mport));
     dispatch_us = delay; assert(!pthread_create(&d, NULL, dispatch, NULL));
     if (kind == 0) { r[0] = worker.handle; svc_thread(0x09, r); }
     else if (kind == 4) { r[0] = event_write; svc_thread(0x11, r); }
@@ -143,7 +151,9 @@ static int delayed_wake(unsigned delay, int kind, int exclusion) {
     else { r[0] = (uint64_t)&mutex_word; svc_thread(0x1B, r); }
     assert(r[0] == 0);
     self->mask = self_mask;
-    pthread_mutex_lock(&G); int ordered = atomic_load(&payload) == 2 && worker.exited; pthread_mutex_unlock(&G);
+    pthread_mutex_lock(&G); int ordered = atomic_load(&payload) == 2 && worker.exited;
+    if (exclusion == 5) { worker.pause_req = 0; pthread_cond_broadcast(&worker.pcv); }   // the resume of the suspension: the thread stands still until then
+    pthread_mutex_unlock(&G);
     pthread_join(d, NULL); pthread_join(w, NULL);
     pthread_mutex_lock(&G); g_all = worker.all;
     unsigned slot = worker.handle - 0x1000; g_h[slot].type = O_FREE; g_h[slot].obj = NULL;
@@ -318,7 +328,7 @@ static void *request_work(void *arg) {
     atomic_store(&payload, 2);
     thread_exit(t); return NULL;
 }
-static int service_request_start(int calls) {
+static int service_request_start(int calls, unsigned off_us) {
     static thr_t t; uint64_t r[32] = {0};
     memset(&t, 0, sizeof t);
     pthread_cond_init(&t.cv, NULL); pthread_cond_init(&t.pcv, NULL);
@@ -328,9 +338,11 @@ static int service_request_start(int calls) {
     atomic_store(&request_busy, 0); atomic_store(&request_seen, 0); atomic_store(&payload, 0);
     pthread_t w; assert(!pthread_create(&w, NULL, request_work, &t));
     for (;;) { pthread_mutex_lock(&G); int ready = worker_ready; pthread_mutex_unlock(&G); if (ready) break; usleep(100); }
+    atomic_store(&off_cpu, off_us != 0);
     r[0] = t.handle; svc_thread(0x09, r); assert(r[0] == 0);
     int held = atomic_load(&payload) == 2;   // the worker finished before the starter came back
-    atomic_store(&request_busy, 1);          // the store the game makes after StartThread
+    if (off_us) usleep(off_us);
+    atomic_store(&request_busy, 1); atomic_store(&off_cpu, 0);          // the store the game makes after StartThread
     pthread_join(w, NULL);
     int seen = atomic_load(&request_seen), busy = atomic_load(&request_busy);
     pthread_mutex_lock(&G); g_all = t.all;
@@ -339,12 +351,12 @@ static int service_request_start(int calls) {
     pthread_cond_destroy(&t.cv); pthread_cond_destroy(&t.pcv);
     // Without a request the starter is held to the end, so the flag stays set (the old behaviour of every file system call); with one the worker sees the flag and clears it
     int ok = calls ? !held && seen == 1 && busy == 0 : held && seen == 0 && busy == 1;
-    printf("%s: started worker with %d service requests: starter held to its end %d, worker saw the flag %d, flag afterwards %d\n", ok ? "PASS" : "FAIL", calls, held, seen, busy);
+    printf("%s: started worker with %d service requests%s: starter held to its end %d, worker saw the flag %d, flag afterwards %d\n", ok ? "PASS" : "FAIL", calls, off_us ? ", the starter off the processor" : "", held, seen, busy);
     return ok;
 }
 int main(int argc, char **argv) {
     (void)argv;
-    alarm(10);
+    alarm(60);   // a hang: on a loaded PC all of it can take longer than the 10 s it had
     setenv("DM_PREEMPT", argc > 1 ? "1" : "0", 1);
     setenv("DM_YIELD_BACKOFF", "0", 1);   // plain yields only: a back-off sleep would end the yielding thread's handoff on its own
     main_handle = svc_thread_main_init();
@@ -352,8 +364,9 @@ int main(int argc, char **argv) {
     int ok = 1;
     ok &= native_wait_handoff();
     ok &= native_join_handoff();
-    ok &= service_request_start(0);
-    for (int i = 0; i < 20; i++) ok &= service_request_start(1 + i % 2);
+    ok &= service_request_start(0, 0);
+    for (int i = 0; i < 20; i++) ok &= service_request_start(1 + i % 2, 0);
+    for (int i = 0; i < 3; i++) ok &= service_request_start(1, 3000);   // 3DECKER-NX: the starter loses its processor for 3 ms before its store
     if (argc == 1) for (int kind = 0; kind <= 3; kind++) ok &= handoff_scope(kind);   // with every runnable peer checked (core_preempt), the busy peer holds the signaller by design
     for (int kind = 0; kind <= 4; kind++) if (kind != 3) {
         ok &= delayed_wake(1000, kind, 0);
