@@ -135,11 +135,13 @@ class Added(unittest.TestCase):
             subprocess.run(['git', 'init', '-q', t], check=True, capture_output=True)
             a, b, c, d = ('01000000000A0000', '01000000000B0000', '04000000000C0000', '01000000000D0000')
             put('changes/versions.tsv', '# v\n2.0.1\t-\n2.0.0\t2026-01-02\n1.4.0\t2026-01-01\n')
-            put('peanuts/release-titles.txt', f'{a}  A\n')
+            put('android/app/gradle.properties', f'x=1\nnxGames={a}\n')
             put(f'dm/games/{a}/game.tsv')
-            put(f'dm/games/{b}/game.tsv')   # not in release-titles.txt: not listed yet
+            put(f'dm/games/{b}/game.tsv')   # not in nxGames: not offered yet
             commit('v1.4.0')
-            put('peanuts/release-titles.txt', f'{a}  A\n{b}  B\n')
+            put('android/app/gradle.properties', f'x=1\nnxGames={a},{b},{d}\n')   # d has no profile yet
+            put('s2/android/app/gradle.properties', f'nxGames={c}\n')
+            put('s2/dm/games/04000000000E0000/game.tsv')   # a Switch 2 profile that is not offered
             put(f's2/dm/games/{c}/game.tsv')
             commit('v2.0.0')
             self.assertEqual(added.from_tags(repo, {d: '2.0.1', b: '1.0.0'}), {a: added.FIRST, b: '2.0.0', c: '2.0.0', d: '2.0.1'})
