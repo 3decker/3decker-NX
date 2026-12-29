@@ -41,7 +41,7 @@ enum { BLK_SHIFT = 10, BLK = 1 << BLK_SHIFT, NBLK = 256, MAX_RANGE = BLK * NBLK 
 // it was in no pool) could not see a write made in between: the old pool's pages were made writable when it was destroyed, and the game wrote the next pool's data into them
 // without a fault. A stamp older than born therefore counts as written (nvn_dirty_since_span, nvn_dirty_bounds_since). Atomic: a reader through a kept handle may read it while
 // the slot is registered again; it then sees either value, and the next check, after the release store of live, sees the new one
-typedef struct { uintptr_t base, end, mem; _Atomic uint8_t *state; _Atomic uint64_t *gen; uint8_t *ever; size_t cap; _Atomic int live, red, shared; _Atomic uint64_t born; } range_t;   // shared: how many other live ranges hold a page of this one (kept by add / remove); red: a write protection in it failed (logged once)
+typedef struct { uintptr_t base, end, mem; _Atomic uint8_t *state; _Atomic uint64_t *gen; uint8_t *ever; _Atomic uint8_t *edge; size_t ecap, cap; _Atomic int live, red, shared; _Atomic uint64_t born; } range_t;   // shared: how many other live ranges hold a page of this one (kept by add / remove); red: a write protection in it failed (logged once)
 static _Atomic(range_t *) g_blk[NBLK];
 static inline range_t *rg(int i) { return &atomic_load_explicit(&g_blk[i >> BLK_SHIFT], memory_order_acquire)[i & (BLK - 1)]; }
 static _Atomic int g_nr;
@@ -186,10 +186,20 @@ static void release_pages(range_t *r, uintptr_t p, uintptr_t q, _Atomic uint64_t
 // the host, Java could not start a thread. A whole run is one protection call's stretch (one texture's pages, nvn_dirty_protect), so releasing it splits nothing; the
 // cap bounds what a write next to many textures stamps. The textures over the run upload again at their next use, as the pages the game is overwriting would anyway
 static uintptr_t g_frun = 256;
-static void fault_run(range_t *r, uintptr_t *p, uintptr_t *q) {
-    size_t np = (r->end - r->base) >> g_shift; uintptr_t s = *p, e = *q;
-    while (s > 0 && *p - s < g_frun && atomic_load(&r->state[s - 1]) == PG_PROT) s--;
-    while (e + 1 < np && e - *q < g_frun && atomic_load(&r->state[e + 1]) == PG_PROT) e++;
+// 3DECKER-NX: DM_DIRTY_FAULT_WHOLE_KB=<KiB> (restart; default 0 = off): past that cap the run goes on to the ends of the texture the page was protected with, at most this far
+// each way. A game that writes a whole picture every frame (a movie) then faults about once a picture, not once every cap. The ends are marked in edge (page p: a protection
+// started at p or ended at p - 1), kept only with the switch on. A mark only stops the run early: one left by a texture that is gone costs faults, never a missed write, as every
+// page released is stamped. Up to the cap nothing changes, so a write never releases less than without the switch
+static uintptr_t g_fwhole;
+static int edge_at(const range_t *r, uintptr_t p) { return !r->edge || atomic_load_explicit(&r->edge[p], memory_order_relaxed); }
+static void edge_set(range_t *r, uintptr_t p, int on) { if (r->edge && p < (r->end - r->base) >> g_shift) atomic_store_explicit(&r->edge[p], (uint8_t)on, memory_order_relaxed); }
+// f: the faulting page; *p..*q: its block, widened here to the run
+static void fault_run(range_t *r, uintptr_t f, uintptr_t *p, uintptr_t *q) {
+    size_t np = (r->end - r->base) >> g_shift; uintptr_t s = *p, e = *q; int lo = !g_fwhole, hi = lo;   // lo, hi: an end was passed on that side
+    for (uintptr_t i = s; !lo && i <= f; i++) lo = edge_at(r, i);
+    for (uintptr_t i = f + 1; !hi && i <= e && i < np; i++) hi = edge_at(r, i);
+    while (s > 0 && (*p - s < g_frun || (!lo && *p - s < g_fwhole)) && atomic_load(&r->state[s - 1]) == PG_PROT) { s--; if (!lo) lo = edge_at(r, s); }
+    while (e + 1 < np && (e - *q < g_frun || (!hi && !edge_at(r, e + 1) && e - *q < g_fwhole)) && atomic_load(&r->state[e + 1]) == PG_PROT) { e++; if (!hi) hi = edge_at(r, e); }
     *p = s; *q = e;
 }
 // Release [lo, hi) in every live range over it. 1 = some range holds part of it
@@ -262,7 +272,7 @@ static int on_fault(void *addr, int is_write, void *uc) {
             if (atomic_load(&r->state[f]) != PG_NONE) released = 1;   // (protected, or being changed by another thread)
             if (atomic_load(&r->state[f]) == PG_PROT) {   // (a page this range never protected releases nothing around it)
                 if (g_bmask) block_bounds(r, &p, &q);
-                fault_run(r, &p, &q);
+                fault_run(r, f, &p, &q);
                 uintptr_t b0 = r->base + (p << g_shift), b1 = r->base + ((q + 1) << g_shift);
                 if (b0 < lo) lo = b0;
                 if (b1 > hi) hi = b1;
@@ -339,6 +349,7 @@ static void dirty_env(void) {
     g_bwant = b > g_pg && !(b & (b - 1)) ? b - 1 : 0;
     e = getenv("DM_DIRTY_BLOCK_AT"); g_block_at = e ? strtoull(e, NULL, 0) : 8192;
     if (!g_block_at) g_bmask = g_bwant;
+    e = getenv("DM_DIRTY_FAULT_WHOLE_KB"); g_fwhole = e ? (uintptr_t)(strtoul(e, NULL, 0) << 10) >> g_shift : 0;   // 3DECKER-NX
     e = getenv("DM_DIRTY_FAULT_RUN_KB"); { size_t kb2 = e ? strtoul(e, NULL, 0) : 1024; g_frun = (kb2 << 10) >> g_shift; }
 }
 void nvn_dirty_add_range(const void *mem, size_t size) {
@@ -382,6 +393,10 @@ void nvn_dirty_add_range(const void *mem, size_t size) {
         memset((void *)state, 0, np); memset((void *)gen, 0, np * sizeof *gen); memset(ever, 0, np);
     }
     r->base = base; r->end = end; r->mem = (uintptr_t)mem; r->state = state; r->gen = gen; r->ever = ever; atomic_store(&r->red, 0);
+    if (g_fwhole) {   // 3DECKER-NX: the marks of fault_run
+        if (r->ecap < r->cap) { r->edge = calloc(r->cap, 1); r->ecap = r->edge ? r->cap : 0; }   // (the old one is not freed, as above; none: no run passes the cap)
+        else memset((void *)r->edge, 0, np);
+    }
     atomic_store_explicit(&r->born, atomic_fetch_add(&g_now, 1) + 1, memory_order_relaxed); atomic_fetch_add(&g_now, 1);   // published by the release store of live below; stamps taken from now on are past it
     int shared = 0;
     for (int i = 0; i < n; i++) { range_t *o = rg(i); if (live_at(i) && o->base < end && o->end > base) { atomic_fetch_add(&o->shared, 1); shared++; } }
@@ -423,6 +438,12 @@ static int protect_shared(uintptr_t lo, uintptr_t hi) {
             if (!atomic_compare_exchange_strong(&r->state[p], &st, st == PG_PROT ? PG_SHARED_PROT : PG_SHARED_NONE)) continue;
             need |= st == PG_NONE; p++;
         }
+    }
+    for (int i = 0; g_fwhole && i < n; i++) {   // 3DECKER-NX: the ends of this protection, in every range over it
+        range_t *r = rg(i);
+        if (!live_at(i) || lo >= r->end || hi <= r->base) continue;
+        if (lo >= r->base) edge_set(r, (lo - r->base) >> g_shift, 1);
+        edge_set(r, (hi - r->base) >> g_shift, 1);
     }
     if (!blocked && need && (err = mp(lo, hi - lo, PROT_READ))) rfail = mp(lo, hi - lo, PROT_READ | PROT_WRITE);
     for (int i = 0; i < n; i++) {
@@ -474,12 +495,14 @@ void nvn_dirty_protect(const void *addr, size_t len) {
     // moves, so the next check runs (vka_tex_prepare scans only when it moved). A page that cannot be made writable again either stays PROT (GEN_UNPROT too): NONE would
     // break the invariant, and its first write faults into unprotect_page. A later protection of such a page that succeeds stamps it (one more upload, then tracked as any
     // other). The failure is logged once per range, after the mutex is let go (a log line takes stderr's lock)
+    if (g_fwhole) { edge_set(r, p, 1); edge_set(r, q + 1, 1); }   // 3DECKER-NX: fault_run
     uintptr_t run = 0, fa = 0; size_t fn = 0; int open = 0, fresh = 0, nfail = 0, ferr = 0, nstuck = 0;
     for (uintptr_t i = p; i <= q + 1; i++) {
         uint8_t st = PG_NONE;
         int took = i <= q && atomic_compare_exchange_strong(&r->state[i], &st, PG_BUSY);
         if (took && !r->ever[i]) { r->ever[i] = 1; if (!fresh) { fresh = 1; if (++g_ever == g_block_at && g_bwant && g_bmask != g_bwant) { g_bmask = g_bwant; LOGQ(mem, "dirty-page tracking: %llu regions protected so far, from now on in blocks of %zu KiB", (unsigned long long)g_ever, (size_t)((g_bwant + 1) >> 10)); } } }
         else fresh = 0;
+        if (took && open) edge_set(r, i, 0);   // 3DECKER-NX: this page and the one before are protected together now: an end marked between them is of a texture written since
         if (took && !open) { run = i; open = 1; }
         if (!took && open) {
             uintptr_t ra = r->base + (run << g_shift); size_t rn = (i - run) << g_shift; int err = mp(ra, rn, PROT_READ);

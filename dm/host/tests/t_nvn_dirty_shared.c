@@ -26,7 +26,7 @@ static void dm_guest_write_prep_register(void (*f)(void *, size_t)) { (void)f; }
 #undef getpagesize
 #include <time.h>
 
-enum { PG = 4096, NPG = 64 };
+enum { PG = 4096, NPG = 1024 };
 static uint8_t *const M = (uint8_t *)0x10000000;   // an address only: never read or written
 static _Atomic int g_ro[NPG];
 #ifdef TEST_OLD   // built over the file as it was: no shared count, no epoch
@@ -191,8 +191,67 @@ static void never_ending(void) {
     sane("after");
     nvn_dirty_remove_range(M); nvn_dirty_remove_range(M + 2 * PG);
 }
+#ifndef TEST_OLD
+// DM_DIRTY_FAULT_WHOLE_KB: a game that writes a whole picture every frame (Dying Light's movies: three planes of 507, 127 and 127 pages, read-only again after each upload)
+static void whole_on(uintptr_t run, uintptr_t whole) { g_frun = run; g_fwhole = whole; }   // pages each way, as read from the environment
+static int picture(const size_t (*pl)[2], int n) {   // one frame, bytes {at, len} of each plane: written front to back, and uploaded; how many faults
+    uint64_t s = nvn_dirty_now(); int k = 0;
+    for (int i = 0; i < n; i++) CHECK(!nvn_dirty_since(M + pl[i][0], pl[i][1], s), "plane %d clean before", i);
+    for (int i = 0; i < n; i++) for (size_t p = pl[i][0] / PG; p <= (pl[i][0] + pl[i][1] - 1) / PG; p++) k += w(p);
+    for (int i = 0; i < n; i++) CHECK(nvn_dirty_since(M + pl[i][0], pl[i][1], s), "plane %d seen as written", i);
+    sane("picture");
+    for (int i = 0; i < n; i++) nvn_dirty_protect(M + pl[i][0], pl[i][1]);
+    return k;
+}
+static int frames(uintptr_t run, uintptr_t whole, const size_t (*pl)[2], int n) {
+    whole_on(run, whole); nvn_dirty_add_range(M, NPG * PG);
+    for (int i = 0; i < n; i++) nvn_dirty_protect(M + pl[i][0], pl[i][1]);
+    int k = 0; for (int f = 0; f < 3; f++) k = picture(pl, n);
+    nvn_dirty_remove_range(M); sane("frames"); return k;
+}
+static void whole_picture(void) {
+    static const size_t apart[3][2] = {{0, 507 * PG}, {512 * PG, 127 * PG}, {640 * PG, 127 * PG}}, packed[3][2] = {{0, 2073600}, {2073600, 518400}, {2592000, 518400}};
+    static const uintptr_t run[2] = {32, 256};   // 128 KiB (Switch 1 on Android), 1024 KiB (Switch 2)
+    for (int i = 0; i < 2; i++) {
+        int off = frames(run[i], 0, apart, 3), on = frames(run[i], 1024, apart, 3), poff = frames(run[i], 0, packed, 3), pon = frames(run[i], 1024, packed, 3);
+        printf("movie picture, cap %zu KiB: %d faults a frame, %d with the switch; planes sharing pages: %d, %d\n", (size_t)run[i] * 4, off, on, poff, pon);
+        CHECK(on == 3, "one fault a plane (%d)", on); CHECK(pon <= poff && on <= off, "never more"); if (!i) CHECK(off == 24 && pon <= 6, "%d, %d", off, pon);
+    }
+    // What must not widen: the texture next to the picture, and one past the limit of the switch
+    whole_on(4, 1024); nvn_dirty_add_range(M, NPG * PG);
+    nvn_dirty_protect(M, 100 * PG); nvn_dirty_protect(M + 100 * PG, 100 * PG); nvn_dirty_protect(M + 200 * PG, 100 * PG); uint64_t s = nvn_dirty_now();
+    CHECK(w(150) == 1, "one fault"); sane("neighbours");
+    CHECK(!nvn_dirty_since(M, 100 * PG, s) && !nvn_dirty_since(M + 200 * PG, 100 * PG, s), "the textures on both sides stay clean");
+    CHECK(!atomic_load(&g_ro[100]) && !atomic_load(&g_ro[199]) && atomic_load(&g_ro[99]) && atomic_load(&g_ro[200]), "all of it and nothing else");
+    CHECK(w(99) == 1 && w(200) == 1, "and a write in them faults"); CHECK(nvn_dirty_since(M, 100 * PG, s) && nvn_dirty_since(M + 200 * PG, 100 * PG, s), "and is seen");
+    // small textures side by side: the same pages as without the switch
+    int left[2]; for (int on = 0; on < 2; on++) {
+        whole_on(4, on ? 1024 : 0); prep_write(M, 300 * PG); for (int i = 0; i < 100; i++) nvn_dirty_protect(M + i * PG, PG);
+        CHECK(w(50) == 1, "one fault"); left[on] = 0; for (int i = 0; i < 100; i++) left[on] += atomic_load(&g_ro[i]); }
+    CHECK(left[0] == left[1] && left[0] == 91, "small textures: %d, %d still protected", left[0], left[1]);
+    whole_on(4, 16); prep_write(M, 300 * PG); nvn_dirty_protect(M, 300 * PG); CHECK(w(150) == 1, "one fault");
+    CHECK(!atomic_load(&g_ro[134]) && !atomic_load(&g_ro[166]) && atomic_load(&g_ro[133]) && atomic_load(&g_ro[167]), "no further than the limit");
+    // the marks of small textures that were here before are gone once a larger one is protected over the pages the game wrote
+    whole_on(4, 1024); prep_write(M, 300 * PG); nvn_dirty_protect(M, 300 * PG); CHECK(w(0) == 1 && !atomic_load(&g_ro[299]), "old ends do not stop it");
+    nvn_dirty_remove_range(M);
+    // a buffer's pool and the picture's share a page, and a texture of the other pool lies on it
+    nvn_dirty_add_range(M, 200 * PG + 512); nvn_dirty_add_range(M + 200 * PG + 512, 50 * PG);
+    range_t *b = of(200 * PG + 512, 50 * PG); nvn_dirty_protect(M, 200 * PG + 512); nvn_dirty_protect(M + 200 * PG + 512, 8 * PG); s = nvn_dirty_now();
+    CHECK(w(100) == 1, "one fault"); sane("shared page");
+    CHECK(nvn_dirty_since(M, 200 * PG + 512, s), "the picture uploads"); w(200); w(204);
+    CHECK(nvn_dirty_since_span(b, M + 200 * PG + 512, 8 * PG, s), "and so does the texture on the shared page, once written");
+    nvn_dirty_protect(M + 200 * PG + 512, 8 * PG); s = nvn_dirty_now(); prep_write(M + 200 * PG, 64);
+    CHECK(nvn_dirty_since_span(b, M + 200 * PG + 512, 8 * PG, s), "a buffer write by the host on that page is seen");
+    nvn_dirty_remove_range(M); nvn_dirty_remove_range(M + 200 * PG + 512); sane("empty");
+}
+#endif
 int main(void) {
     never_ending();
     kept_handle(); run_over_small(); race(0); race(1); model();
+#ifndef TEST_OLD
+    whole_picture();
+    whole_on(2, 1024); kept_handle(); run_over_small(); race(0); race(1); model();   // and everything again with the switch on
+    whole_on(0, 1024); model();
+#endif
     printf("t_nvn_dirty_shared: %d checks, %d failed\n", g_checks, g_fail); return g_fail != 0;
 }

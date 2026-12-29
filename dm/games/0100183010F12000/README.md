@@ -39,3 +39,7 @@ Bring-up on Android: boots to the menus, Create Avatar and fights on the New Yor
 
 - The Unreal Engine 4.22 version 8 pak layout (above, Files and shaders).
 - [SPARSE-flagged textures in ordinary pools](https://github.com/igawa6/peanuts-native/blob/e3e6310a/docs/reference/nvn-objects.md#sparse-flagged-textures-in-ordinary-pools-vulkan-replay) (above, Rendering).
+
+## Opened on the Switch 2 side (3decker-NX)
+
+Reports #3317 (1.9.1, Adreno 825), #3976 and #3977 (2.0.3, Adreno 840, one session): the game closes before its first picture, reading address 0 at `main+0x278eab0`. That is the online client that was never made (above): `patches.tsv`'s two cuts belong to this profile, and the Switch 2 side, which has no profile for this game, does not apply them while its SSL service refuses the certificate imports too. The game has to be added on the Switch 1 side; the app offers that when a Switch 1 game is picked on the other one.
