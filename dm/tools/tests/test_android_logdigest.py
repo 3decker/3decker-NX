@@ -243,6 +243,11 @@ class LauncherDigest(unittest.TestCase):
                 py, jv, _ = self.both(start() + lines, RUN + 'state=native\n', CRASH_NATIVE, 11, tail=8 << 10)
                 self.assertEqual(jv['-- error'], py['-- error'])
                 self.assertTrue(py['-- error'][1].startswith(f'  {want}: '), py['-- error'])
+        # not started on so small a region (a32_host_app.c too_short_stop, report #3841): the same words, from the FATAL line
+        py, jv, _ = self.both(start() + [heap, "[dm] FATAL a32: too little 32-bit memory: this phone's Android leaves 1230 MB in one piece and New Super Mario Bros. U Deluxe 1.0.2 closes with 1230 MB; "
+                                         "not started (DM_A32_SHORT_START=1 starts it all the same)"], RUN + 'state=native\n', CRASH_NATIVE, 6, tail=8 << 10)
+        self.assertEqual(jv['-- error'], py['-- error'])
+        self.assertTrue(py['-- error'][1].startswith('  crash-a32-heap-short: This phone is short of 32-bit memory for this game'), py['-- error'])
         e = self.error([heap] + [fault] + crash)
         self.assertTrue(e[1].startswith('  crash-a32-heap-short: This phone is short of 32-bit memory for this game'), e)
         self.assertEqual(e[4], '  fact: crash sig=11 fault=maperr access=write pc=wild lr=wild addr=null heap32=1536 ready=pass')

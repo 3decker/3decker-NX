@@ -5799,6 +5799,30 @@
    ]
   },
   {
+   "id": "2.0.4-nsmbud-memoria-32-bits-no-arranca",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100EA80032EA000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los pocos teléfonos cuyo Android deja muy poca memoria de 32 bits, el juego ya no debería cerrarse con un error en el título: la app no lo abre y explica el motivo. Sigue sin funcionar en ellos. Reiniciar el teléfono puede cambiar ese reparto. En prueba.",
+    "pt": "Nos poucos telefones em que o Android deixa muito pouca memória de 32 bits, o jogo não deve mais fechar com um erro no título: o app não o abre e explica o motivo. Ele continua sem funcionar neles. Reiniciar o telefone pode mudar essa divisão. Em teste.",
+    "en": "On the few phones whose Android leaves very little 32-bit memory, the game should no longer crash at the title: the app does not open it and explains why. It still does not work on them. Restarting the phone may change how that memory is split. Being tested."
+   },
+   "area": "juego",
+   "reports": [
+    3376,
+    3377,
+    3841
+   ]
+  },
+  {
    "id": "2.0.4-n64-botones",
    "version": "2.0.4",
    "date": "-",

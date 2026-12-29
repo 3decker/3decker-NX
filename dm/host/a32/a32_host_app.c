@@ -457,7 +457,7 @@ static void thread_enter(uint64_t entry, uint64_t arg, uint64_t sp) {
    builds below only ---- */
 /* fit, fit_floor: the heaps DM_A32_HEAP_FIT=1 (the profile's option) makes smaller, in this order, by what the region lacks of 1,760 MB, and the least each may have */
 /* try_alloc, w_try: ExpHeap::tryAlloc(this, size, alignment) (the vtable's +0x18), whose first word is push {r4-r11, lr}: hooked to log the allocations that fail */
-typedef struct { const char *module, *build, *game; uint32_t fwd, body, w_fwd, w_fwd2, w_body; const char *fit[2]; uint32_t fit_floor[2], try_alloc, w_try; } heap_create_site;
+typedef struct { const char *module, *build, *game; uint32_t fwd, body, w_fwd, w_fwd2, w_body; const char *fit[2]; uint32_t fit_floor[2], try_alloc, w_try, closes; } heap_create_site;
 static const heap_create_site k_heap_create[] = {
     /* New Super Mario Bros. U Deluxe 1.0.2: sead::ExpHeap::create(size, name, parent, alignment, direction, enable_lock) at main+0x8f5d68 and its forwarder at
        main+0x8f5d44 (push {fp, lr}; sub sp, sp, #8; the two stack arguments copied; bl; ...), which 63 of its 69 calls use (SoundHeap at main+0x23698).
@@ -468,7 +468,8 @@ static const heap_create_site k_heap_create[] = {
        CourseCacheMgr at 24 MB the demo ran 10 min over several courses with no failed allocation. What the loader does when its heap is full was not read: 24 MB is the
        floor measured, not proven for every course. CourseSelectCacheMgr (180 MB) stays: not read */
     {"main", "aee6dccc06d9c05b42061e2019123a61", "New Super Mario Bros. U Deluxe 1.0.2", 0x8f5d44, 0x8f5d68, 0xE92D4800u, 0xE24DD008u, 0xE92D4BF0u, {"SoundHeap", "CourseCacheMgr"}, {224u << 20, 24u << 20},
-     0x8f682c, 0xE92D4FF0u},   /* ExpHeap's vtable at main+0xc5c8b8 (the GOT slot main+0xc798fc, ExpHeap::create stores it) */
+     0x8f682c, 0xE92D4FF0u,
+     1230u << 20 /* report 3841: closed at the title with both cuts, after 300 frames; 906 MB (3376, 3377) at its start. Nothing is known from there to 1,546 MB, which ran */},   /* ExpHeap's vtable at main+0xc5c8b8 (the GOT slot main+0xc798fc, ExpHeap::create stores it) */
 };
 enum { HOOK_SLOT0 = 0x3FC0, HEAPS_MAX = 512, CAPS_MAX = 16 };   /* the hooks' bridge addresses: bridge_lo + 0xFF00 on, below stop_pc (bind keeps the slots under them) */
 static uint32_t g_heap_body, g_heap_region; static const heap_create_site *g_heap_site; static int g_heap_fit;
@@ -745,6 +746,16 @@ static int fixed_pools_install(void) {
     if (g_heap_log && !pthread_create(&th, NULL, lm2_use_thread, NULL)) pthread_detach(th);
     return 1;
 }
+/* the end the player reads the reason of (dm/tools/log_rules.tsv a32-too-short): before the game's first instruction, so nothing of a save is open */
+static void too_short_stop(void) {
+    for (size_t s = 0; s < sizeof k_heap_create / sizeof *k_heap_create; s++) for (int i = 0; i < g_rt.n_mods; i++) {
+        const heap_create_site *h = &k_heap_create[s];
+        if (strcmp(g_rt.mods[i].name, h->module) || strcmp(g_rt.mods[i].build_id, h->build)) continue;
+        if (a32_too_short(g_heap_region, h->closes, getenv("DM_A32_SHORT_START"), getenv("DM_GLSLC_CAPTURE")))
+            die("a32: too little 32-bit memory: this phone's Android leaves %u MB in one piece and %s closes with %u MB; not started (DM_A32_SHORT_START=1 starts it all the same)",
+                g_heap_region >> 20, h->game, h->closes >> 20);
+    }
+}
 static void heap_hooks_install(void) {
     const char *lg = getenv("DM_A32_HEAP_LOG"), *cp = getenv("DM_A32_HEAP_CAP"), *ft = getenv("DM_A32_HEAP_FIT");
     g_heap_log = lg && *lg && *lg != '0'; g_heap_fit = ft && *ft && *ft != '0';
@@ -985,6 +996,7 @@ void a32_app_preload(const char *dir, const char **names, int n) {
             if (heap < 0x6A000000u)
                 LOG("[RED] a32: the heap region is %u MB, less than a console's 2,048 MB: this phone's Android leaves no larger free range below 4 GB. A game that sizes its heaps by it "
                     "can run out at its start (New Super Mario Bros. U Deluxe needs more than 1,604 MB, Luigi's Mansion 2 HD more than 1,664 MB)", heap >> 20);
+            too_short_stop();
             return;
         }
     die("a32: no room below 4 GB for the heap");

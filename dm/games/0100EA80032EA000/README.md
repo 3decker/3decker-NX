@@ -74,6 +74,10 @@ RomFS and 40 from `main`. Two of them are sead's primitive drawer.
   ([memory](../../../peanuts-docs/reference/memory.md#a-32-bit-game-crashes-at-the-start-on-a-phone-with-little-free-space-below-4-gb)). The game is still expected to close there. Report 3841 (2.0.2, the same phone model) confirms it: with
   1,230 MB it now draws about 300 frames, up to the title, then `Mii::CentralMgr` (2,164 KB) and `TexQuadMgrInstance` (4,784 KB) are refused and the game closes. Memory's "More room
   for the game" was on there: it only stops aligning the host's big blocks (`DM_ALLOC_BIG_ALIGN=0`) and does not change the region.
+  The crash itself was in `nvnMemoryPoolMap` (the report's bytes at `libnxhost.so+0x506110` are that function's): the game (`main+0x44f49c`) maps a pool it does not have. The host now answers null
+  there and names it in the log; the game has no memory all the same.
+- On 1,230 MB or less the game is not started and the notice says why (`a32_host_app.c` `too_short_stop`, `crash-a32-heap-short`): nobody got past the title there. `DM_A32_SHORT_START=1` starts
+  it all the same; a preparation's own start goes on. From 1,232 to 1,544 MB nothing is known, so it starts.
 
 ### Design, not built: two heaps outside the region
 
@@ -97,7 +101,7 @@ To read in the game's code first (main 1.0.2); each can rule a way out:
 - How often each heap is made and destroyed, by which thread, and whether `CacheHeapA` and `CacheHeapB` (inside `CourseSelectCacheMgr`) and `SoundHeapSub` take their memory from it alone.
 - Whether the memory goes to the audio renderer or an NVN pool and is checked with `QueryMemory`: `a32_os.c` `query` answers "free" for a range it does not know.
 
-Then, on a phone with room: `SoundHeap` alone with `DM_A32_HEAP_MB=1546`, both with `DM_A32_HEAP_MB=1230`; several courses, the world map, going back to the title, no `could not give` line.
+Then, on a phone with room: `SoundHeap` alone with `DM_A32_HEAP_MB=1546`, both with `DM_A32_HEAP_MB=1230` (and `DM_A32_SHORT_START=1`); several courses, the world map, going back to the title, no `could not give` line.
 
 ## Rendering
 
