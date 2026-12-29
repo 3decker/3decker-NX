@@ -574,6 +574,7 @@ final class GameArt {
                 : "GEN".equals(sub) ? "Sega_-_Mega_Drive_-_Genesis" : "SMS".equals(sub) ? "Sega_-_Master_System_-_Mark_III" : "GG".equals(sub) ? "Sega_-_Game_Gear"
                 : "SCD".equals(sub) ? "Sega_-_Mega-CD_-_Sega_CD" : "32X".equals(sub) ? "Sega_-_32X" : "PS1".equals(sub) ? "Sony_-_PlayStation"
                 : "WS".equals(sub) ? "Bandai_-_WonderSwan" : "WSC".equals(sub) ? "Bandai_-_WonderSwan_Color"
+                : "NGP".equals(sub) ? "SNK_-_Neo_Geo_Pocket" : "NGC".equals(sub) ? "SNK_-_Neo_Geo_Pocket_Color"
                 : "Nintendo_-_Game_Boy";
     }
 
@@ -599,6 +600,8 @@ final class GameArt {
         else if ("GBC".equals(g.sub)) systems.add(boxSystem("GB"));
         else if ("WS".equals(g.sub)) systems.add(boxSystem("WSC"));   // 3DECKER-NX: the same for a small console's two models
         else if ("WSC".equals(g.sub)) systems.add(boxSystem("WS"));
+        else if ("NGP".equals(g.sub)) systems.add(boxSystem("NGC"));
+        else if ("NGC".equals(g.sub)) systems.add(boxSystem("NGP"));
         String[] header = null;
         for (String system : systems) {
             CoverMatch.Index ix = boxNames(c, system);

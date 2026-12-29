@@ -20,3 +20,19 @@ LOCAL_SRC_FILES      := $(SOURCES_C)
 LOCAL_CFLAGS         := -O2 -DNDEBUG -fsigned-char -fwrapv $(INCFLAGS) $(FLAGS) -D__LIBRETRO__ -DMEDNAFEN_VERSION_NUMERIC=926 -DINLINE=inline -DGIT_VERSION=\"\"
 LOCAL_LDFLAGS        := -Wl,-version-script=$(CORE_DIR)/link.T
 include $(BUILD_SHARED_LIBRARY)
+
+# ---- Neo Geo Pocket and Neo Geo Pocket Color: Beetle NeoPop (Mednafen) ----
+CORE_DIR    := $(SMALL_SRC)/ngp
+SOURCES_C   :=
+SOURCES_CXX :=
+FLAGS       :=
+NEED_BPP    := 16
+NEED_BLIP   := 1
+include $(CORE_DIR)/Makefile.common
+include $(CLEAR_VARS)
+LOCAL_MODULE         := mednafen_ngp_libretro_android
+LOCAL_SHORT_COMMANDS := true
+LOCAL_SRC_FILES      := $(SOURCES_CXX) $(SOURCES_C)
+LOCAL_CFLAGS         := -O2 -DNDEBUG -fsigned-char -fwrapv $(INCFLAGS) $(FLAGS) -DWANT_NGP_EMU -D__LIBRETRO__ -DMEDNAFEN_VERSION_NUMERIC=926 -DINLINE=inline -DGIT_VERSION=\"\"
+LOCAL_LDFLAGS        := -Wl,-version-script=$(CORE_DIR)/link.T
+include $(BUILD_SHARED_LIBRARY)

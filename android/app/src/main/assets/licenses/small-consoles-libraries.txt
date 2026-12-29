@@ -13,7 +13,7 @@ This NEC V30MZ emulator may be used for purposes both commercial and noncommerci
 a small credit somewhere(such as in the documentation for an executable package).
 
 ==============================================================================
-Blip_Buffer (Beetle WonderSwan), LGPL-2.1-or-later (its text: mgba-blip_buf-LGPL-2.1.txt)
+Blip_Buffer (Beetle WonderSwan, Beetle NeoPop) and T6W28_Apu (Beetle NeoPop), LGPL-2.1-or-later (its text: mgba-blip_buf-LGPL-2.1.txt)
 ==============================================================================
 
 Copyright (C) 2003-2006 Shay Green. This module is free software; you
@@ -26,6 +26,8 @@ FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
 details. You should have received a copy of the GNU Lesser General Public
 License along with this module; if not, write to the Free Software Foundation,
 Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+
+Stereo_Buffer (Beetle NeoPop), also by Shay Green, is under the GPL-2.0-or-later (its text: beetle-GPL-2.0.txt).
 
 ==============================================================================
 libretro-common (every core), MIT

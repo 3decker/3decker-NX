@@ -109,7 +109,7 @@ class Wired(unittest.TestCase):
             self.assertGreaterEqual(read(REPO / 'PRIVACY.md').count(word), 2)   # its boxes, in both languages
             self.assertIn(version.rsplit(' ', 1)[0], about)
             for x in ('backup_rules.xml', 'data_extraction_rules.xml'):   # an APK of another core cannot read these: left out of the phone's backup as the others'
-                self.assertEqual('"psp/states"' in read(SRC / 'main/res/xml' / x), '"%s/states"' % key in read(SRC / 'main/res/xml' / x), (key, x))
+                self.assertEqual('"psp/system"' in read(SRC / 'main/res/xml' / x), '"%s/system"' % key in read(SRC / 'main/res/xml' / x), (key, x))
 
     def test_licences(self):
         about, notice = read(SRC / 'main/java/dev/peanuts/ui/AboutData.java'), read(REPO / 'android/NOTICE.md')

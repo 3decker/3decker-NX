@@ -18,5 +18,6 @@
     <exclude domain="external" path="ps1/system" />
     <exclude domain="external" path="psp/system" />
     <exclude domain="external" path="ws/system" />
+    <exclude domain="external" path="ngp/system" />
     <exclude domain="external" path="dolphin/Config/RetroAchievements.ini" />
 </full-backup-content>

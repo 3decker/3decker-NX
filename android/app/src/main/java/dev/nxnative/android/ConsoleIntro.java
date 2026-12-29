@@ -28,6 +28,7 @@ final class ConsoleIntro {
             case PS1: return "PlayStation";
             case PSP: return "PSP";
             case SmallFiles.WS: return "WonderSwan";
+            case SmallFiles.NGP: return "Neo Geo Pocket";
             default: return "Nintendo 3DS";
         }
     }
@@ -156,6 +157,12 @@ final class ConsoleIntro {
                 : "WonderSwan and WonderSwan Color games play inside the app, with on-screen buttons or a controller."
                 + "\n\nIt reads games as .ws and .wsc, or one inside a .zip. No BIOS is needed."
                 + "\n\nGames played with the console held upright show that way by themselves, and the console has two crosses: on a controller, the second one is the right stick. If the picture lies on its side, tap Turn the picture in the game's menu.";
+        else if (SmallFiles.NGP.equals(key)) play = es ? "Los juegos de Neo Geo Pocket y Neo Geo Pocket Color se juegan en la app, con botones en pantalla o con un mando."
+                + "\n\nLee juegos en .ngp y .ngc, o uno dentro de un .zip. No hace falta BIOS."
+                + "\n\nEl botón Option de la consola es Start (+)."
+                : "Neo Geo Pocket and Neo Geo Pocket Color games play inside the app, with on-screen buttons or a controller."
+                + "\n\nIt reads games as .ngp and .ngc, or one inside a .zip. No BIOS is needed."
+                + "\n\nThe console's Option button is Start (+).";
         return play + (es ? "\n\nLas partidas se guardan solas en la carpeta " + key + "/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
                 + "\n\nEs nuevo: todavía no lo hemos probado en un teléfono."
                 + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
@@ -174,7 +181,7 @@ final class ConsoleIntro {
         if (SEGA.equals(key)) return segaText(es);
         if (PS1.equals(key)) return ps1Text(es);
         if (PSP.equals(key)) return pspText(es);
-        if (SmallFiles.WS.equals(key)) return smallText(key, es);
+        if (SmallFiles.WS.equals(key) || SmallFiles.NGP.equals(key)) return smallText(key, es);
         if (NES.equals(key) || SNES.equals(key)) return nesText(SNES.equals(key), es);
         String files, add, extra = "";
         switch (key) {

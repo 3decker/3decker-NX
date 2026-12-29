@@ -1000,7 +1000,7 @@ public final class GbaActivity extends ComponentActivity {
             items.add(Lang.any(this, "Use my console's BIOS")); acts.add(() -> { wantBios = "bios.bin"; pickBios(); });
         }
         if (psp && loaded) { items.add(Lang.any(this, "Frame skip")); acts.add(this::pspSkip); }
-        if (small != null) { items.add(Lang.any(this, "Turn the picture")); acts.add(this::smallTurn); }
+        if (small != null && small.turns()) { items.add(Lang.any(this, "Turn the picture")); acts.add(this::smallTurn); }
         items.add(padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons")); acts.add(() -> showPads(padsHidden));
         items.add(Lang.any(this, "Button size and place")); acts.add(() -> { padSheet = true; if (padsHidden) showPads(true); RetroPads.sheet(this, padKey(), () -> { RetroPads.apply(this, padKey(), left, right); place(); },
                 () -> { padSheet = false; resumeAfterMenu(); }); });

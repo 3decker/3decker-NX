@@ -1,0 +1,545 @@
+diff --git a/libretro.c b/libretro.c
+index ef01e22..8ec7758 100644
+--- a/libretro.c
++++ b/libretro.c
+@@ -84,6 +84,19 @@ extern uint8 CPUExRAM[16384];
+ 
+ ngpgfx_t *NGPGfx;
+ 
++/* 3DECKER-NX: the cartridge's flash as RETRO_MEMORY_SAVE_RAM, so the app keeps it like any battery save: up to 1024 pages (256 KB) the game wrote. It is made when the
++   frontend asks for it; what the frontend put there instead is read before the next frame */
++#define FLASH_RAM (1024 * 258)
++static uint8_t flash_ram[FLASH_RAM], flash_given[FLASH_RAM];
++static bool flash_asked = false;
++
++static void flash_ram_take(void)
++{
++   if (flash_asked && memcmp(flash_ram, flash_given, FLASH_RAM))
++      flash_restore(flash_ram, FLASH_RAM);
++   flash_asked = false;
++}
++
+ COLOURMODE system_colour = COLOURMODE_AUTO;
+ 
+ static uint8 *chee;
+@@ -510,6 +523,7 @@ bool retro_load_game(const struct retro_game_info *info)
+ void retro_unload_game(void)
+ {
+    MDFN_FlushGameCheats();
++   flash_asked = false;
+ 
+    rom_unload(persistent_data);
+    if (NGPGfx)
+@@ -569,6 +583,7 @@ void retro_run(void)
+    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &updated) && updated)
+       check_variables();
+ 
++   flash_ram_take();
+    input_poll_cb();
+ 
+    update_input();
+@@ -618,7 +633,7 @@ void retro_get_system_info(struct retro_system_info *info)
+ #define GIT_VERSION ""
+ #endif
+ 
+-   info->need_fullpath    = true;
++   info->need_fullpath    = false;   /* 3DECKER-NX: Load() takes the bytes as they are */
+    info->library_version  = MEDNAFEN_CORE_VERSION GIT_VERSION;
+    info->valid_extensions = MEDNAFEN_CORE_EXTENSIONS;
+    info->block_extract    = false;
+@@ -770,6 +785,7 @@ bool retro_unserialize(const void *data, size_t size)
+    st.malloced       = 0;
+    st.initial_malloc = 0;
+ 
++   flash_ram_take();   /* 3DECKER-NX: the state is newer than a save handed over just before */
+    MDFNSS_LoadSM(&st, 0, 0);
+ 
+    return true;
+@@ -779,6 +795,14 @@ void *retro_get_memory_data(unsigned type)
+ {
+    if(type == RETRO_MEMORY_SYSTEM_RAM)
+       return CPUExRAM;
++   if(type == RETRO_MEMORY_SAVE_RAM && ngpc_rom.data)
++   {
++      flash_ram_take();
++      flash_store(flash_ram, FLASH_RAM);
++      memcpy(flash_given, flash_ram, FLASH_RAM);
++      flash_asked = true;
++      return flash_ram;
++   }
+    return NULL;
+ }
+ 
+@@ -786,6 +810,8 @@ size_t retro_get_memory_size(unsigned type)
+ {
+    if(type == RETRO_MEMORY_SYSTEM_RAM)
+       return 16384;
++   if(type == RETRO_MEMORY_SAVE_RAM)
++      return FLASH_RAM;
+    return 0;
+ }
+ 
+diff --git a/mednafen/ngp/flash.c b/mednafen/ngp/flash.c
+index e7b398f..66ed616 100644
+--- a/mednafen/ngp/flash.c
++++ b/mednafen/ngp/flash.c
+@@ -22,250 +22,67 @@
+ 
+ #include "../state.h"
+ 
+-//-----------------------------------------------------------------------------
+-// Local Definitions
+-//-----------------------------------------------------------------------------
+-//This value is used to verify flash data - it is set to the
+-//version number that the flash description was modified for.
++/* 3DECKER-NX: what a game wrote on its cartridge is the pages that differ from the file it was loaded from. NeoPop kept a list of blocks, whose 16-bit lengths could not
++   hold a whole 64 KB one, and wrote it to a file of its own. The same bytes go in a save state and in RETRO_MEMORY_SAVE_RAM: for each page its number (16 bits, little
++   endian) plus one, then its 256 bytes; a zero number ends them. Read with every bound checked. */
++#define FLASH_PAGE  256
++#define FLASH_ENTRY (2 + FLASH_PAGE)
+ 
+-#define FLASH_VALID_ID		0x0053
++static uint32_t page_length(uint32_t at) { return ngpc_rom.length - at < FLASH_PAGE ? ngpc_rom.length - at : FLASH_PAGE; }
+ 
+-//Number of different flash blocks, this should be enough.
+-
+-#define FLASH_MAX_BLOCKS	256
+-
+-typedef struct
++/* The pages, in dest (room bytes; the rest of it is zeros); returns the bytes used. With no dest only counts them */
++uint32_t flash_store(uint8_t *dest, uint32_t room)
+ {
+-   //Flash Id
+-   uint16_t valid_flash_id;		// = FLASH_VALID_ID
+-
+-   uint16_t block_count;			//Number of flash data blocks
+-
+-   uint32_t total_file_length;		// header + block[0 - block_count]
+-
+-} FlashFileHeader;
+-
+-typedef struct
+-{
+-	uint32_t start_address;		// 24 bit address
+-	uint16_t data_length;		// length of following data
+-
+-	//Followed by data_length bytes of the actual data.
+-
+-} FlashFileBlockHeader;
++   uint32_t at, used = 0;
+ 
+-/* Local Data */
+-static FlashFileBlockHeader	blocks[256];
+-static uint16_t block_count;
++   if (dest)
++      memset(dest, 0, room);
++   if (!ngpc_rom.data || !ngpc_rom.orig_data)
++      return 0;
+ 
+-void flash_optimise_blocks(void)
+-{
+-   int i, j;
+-
+-   // Bubble Sort by address
+-   for (i = 0; i < block_count - 1; i++)
++   for (at = 0; at < ngpc_rom.length; at += FLASH_PAGE)
+    {
+-      for (j = i+1; j < block_count; j++)
+-      {
+-         //Swap?
+-         if (blocks[i].start_address > blocks[j].start_address)
+-         {
+-            uint16_t temp16;
+-            uint32_t temp32 = blocks[i].start_address;
++      uint32_t n = page_length(at), page = at / FLASH_PAGE + 1;
+ 
+-            blocks[i].start_address = blocks[j].start_address;
+-            blocks[j].start_address = temp32;
+-
+-            temp16 = blocks[i].data_length;
+-            blocks[i].data_length = blocks[j].data_length;
+-            blocks[j].data_length = temp16;
+-         }
+-      }
+-   }
+-
+-   //Join contiguous blocks
+-   //Only advance 'i' if required, this will allow subsequent
+-   //blocks to be compared to the newly expanded block.
+-   for (i = 0; i < block_count - 1; /**/)
+-   {
+-      //Next block lies within (or borders) this one?
+-      if (blocks[i+1].start_address <=
+-            (blocks[i].start_address + blocks[i].data_length))
++      if (page > 0xFFFF || !memcmp(ngpc_rom.data + at, ngpc_rom.orig_data + at, n))
++         continue;
++      if (dest)
+       {
+-         //Extend the first block
+-         blocks[i].data_length = 
+-            (uint16_t)((blocks[i+1].start_address + blocks[i+1].data_length) - 
+-                  blocks[i].start_address);
+-         //FIXME: std::max
+-
+-         //Remove the next one.
+-         for (j = i+2; j < block_count; j++)
+-         {
+-            blocks[j-1].start_address = blocks[j].start_address;
+-            blocks[j-1].data_length = blocks[j].data_length;
+-         }
+-         block_count --;
+-      }
+-      else
+-      {
+-         i++;	// Try the next block
++         if (room - used < FLASH_ENTRY)
++            break;
++         dest[used]     = page & 0xFF;
++         dest[used + 1] = page >> 8;
++         memcpy(dest + used + 2, ngpc_rom.data + at, n);
+       }
++      used += FLASH_ENTRY;
+    }
++   return used;
+ }
+ 
+-void do_flash_read(uint8_t *flashdata)
++/* The cartridge as its file with these pages over it */
++void flash_restore(const uint8_t *src, uint32_t size)
+ {
+-   FlashFileHeader header;
+-   uint8_t *fileptr;
+-   uint16_t i;
+-   uint32_t j;
+-   bool PREV_memory_unlock_flash_write = memory_unlock_flash_write; // kludge, hack, FIXME
+-
+-   memcpy(&header, flashdata, sizeof(header));
++   uint32_t used;
+ 
+-   //Read header
+-   block_count = header.block_count;
+-   fileptr = flashdata + sizeof(FlashFileHeader);
++   if (!ngpc_rom.data || !ngpc_rom.orig_data)
++      return;
+ 
+-   //Copy blocks
+-   memory_unlock_flash_write = 1;
+-   for (i = 0; i < block_count; i++)
++   memcpy(ngpc_rom.data, ngpc_rom.orig_data, ngpc_rom.length);
++   for (used = 0; src && size - used >= FLASH_ENTRY; used += FLASH_ENTRY)
+    {
+-      FlashFileBlockHeader* current = (FlashFileBlockHeader*)fileptr;
+-      fileptr += sizeof(FlashFileBlockHeader);
+-
+-      blocks[i].start_address = current->start_address;
+-      blocks[i].data_length = current->data_length;
++      uint32_t page = src[used] | (src[used + 1] << 8), at = (page - 1) * FLASH_PAGE;
+ 
+-      //Copy data
+-      for (j = 0; j < blocks[i].data_length; j++)
+-      {
+-         storeB(blocks[i].start_address + j, *fileptr);
+-         fileptr++;
+-      }
++      if (!page)
++         break;
++      if (at < ngpc_rom.length)
++         memcpy(ngpc_rom.data + at, src + used + 2, page_length(at));
+    }
+-   memory_unlock_flash_write = PREV_memory_unlock_flash_write;
+-
+-   flash_optimise_blocks();		//Optimise
+ }
+ 
+-void flash_read(void)
+-{
+-   FlashFileHeader header;
+-   uint8_t* flashdata;
+-
+-   //Initialise the internal flash configuration
+-   block_count              = 0;
+-
+-   header.valid_flash_id    = 0;
+-   header.block_count       = 0;
+-   header.total_file_length = 0;
+-
+-   //Read flash buffer header
+-   if (system_io_flash_read((uint8_t*)&header, sizeof(FlashFileHeader)) == 0)
+-      return; //Silent failure - no flash data yet.
+-
+-   //Verify correct flash id
+-   if (header.valid_flash_id != FLASH_VALID_ID)
+-      return;
+-
+-   //Read the flash data
+-   flashdata = (uint8_t*)malloc(header.total_file_length * sizeof(uint8_t));
+-   system_io_flash_read(flashdata, header.total_file_length);
+-
+-   do_flash_read(flashdata);
+-
+-   free(flashdata);
+-}
++void flash_optimise_blocks(void) { }
+ 
+ void flash_write(uint32_t start_address, uint16_t length)
+ {
+-   uint16_t i;
+-
+    //Now we need a new flash command before the next flash write will work!
+    memory_flash_command = false;
+-
+-   for (i = 0; i < block_count; i++)
+-   {
+-      //Got this block with enough bytes to cover it
+-      if (blocks[i].start_address == start_address &&
+-            blocks[i].data_length >= length)
+-         return; //Nothing to do, block already registered.
+-
+-      //Got this block with but it's length is too short
+-      if (blocks[i].start_address == start_address &&
+-            blocks[i].data_length < length)
+-      {
+-         blocks[i].data_length = length;	//Enlarge block updating.
+-         return;
+-      }
+-   }
+-
+-   // New block needs to be added
+-   blocks[block_count].start_address = start_address;
+-   blocks[block_count].data_length = length;
+-   block_count++;
+-}
+-
+-uint8_t *make_flash_commit(int32_t *length)
+-{
+-   int i;
+-   FlashFileHeader header;
+-   uint8_t *flashdata, *fileptr;
+-
+-   /* No flash data? */
+-   if (block_count == 0)
+-      return NULL;
+-
+-   /* Optimize before writing */
+-   flash_optimise_blocks();
+-
+-   /* Build a header */
+-   header.valid_flash_id    = FLASH_VALID_ID;
+-   header.block_count       = block_count;
+-   header.total_file_length = sizeof(FlashFileHeader);
+-
+-   for (i = 0; i < block_count; i++)
+-   {
+-      header.total_file_length += sizeof(FlashFileBlockHeader);
+-      header.total_file_length += blocks[i].data_length;
+-   }
+-
+-   /* Write the flash data */
+-   flashdata = (uint8_t*)malloc(header.total_file_length * sizeof(uint8_t));
+-
+-   /* Copy header */
+-   memcpy(flashdata, &header, sizeof(FlashFileHeader));
+-   fileptr = flashdata + sizeof(FlashFileHeader);
+-
+-   /* Copy blocks */
+-   for (i = 0; i < block_count; i++)
+-   {
+-      uint32_t j;
+-
+-      memcpy(fileptr, &blocks[i], sizeof(FlashFileBlockHeader));
+-      fileptr += sizeof(FlashFileBlockHeader);
+-
+-      /* Copy data */
+-      for (j = 0; j < blocks[i].data_length; j++)
+-      {
+-         *fileptr = loadB(blocks[i].start_address + j);
+-         fileptr++;
+-      }
+-   }
+-
+-   *length = header.total_file_length;
+-   return flashdata;
+-}
+-
+-void flash_commit(void)
+-{
+-   int32_t length = 0;
+-   uint8_t *flashdata = make_flash_commit(&length);
+-
+-   if (!flashdata)
+-      return;
+-
+-   system_io_flash_write(flashdata, length);
+-   free(flashdata);
+ }
+diff --git a/mednafen/ngp/flash.h b/mednafen/ngp/flash.h
+index 7873e10..4cf7c35 100644
+--- a/mednafen/ngp/flash.h
++++ b/mednafen/ngp/flash.h
+@@ -21,21 +21,16 @@
+ extern "C" {
+ #endif
+ 
+-void flash_read(void);
+-
+-uint8_t *make_flash_commit(int32_t *length);
++/* 3DECKER-NX: the pages the game wrote (flash.c) */
++uint32_t flash_store(uint8_t *dest, uint32_t room);
++void flash_restore(const uint8_t *src, uint32_t size);
+ 
+ /* Marks flash blocks for saving. */
+ void flash_write(uint32_t start_address, uint16_t length);
+ void flash_optimise_blocks(void);
+ 
+-/* Stores the flash data */
+-void flash_commit(void);
+-
+ int FLASH_StateAction(void *data, int load, int data_only);
+ 
+-void do_flash_read(uint8_t *flashdata);
+-
+ #ifdef __cplusplus
+ }
+ #endif
+diff --git a/mednafen/ngp/rom.c b/mednafen/ngp/rom.c
+index f7ef010..19cce58 100644
+--- a/mednafen/ngp/rom.c
++++ b/mednafen/ngp/rom.c
+@@ -74,8 +74,7 @@ void rom_loaded(uint8_t *buf, size_t len)
+ 
+    /* Apply a hack if required! */
+    rom_hack();	
+-
+-   flash_read();
++   buf[0x23] = ngpc_rom.data[0x23];   /* 3DECKER-NX: that fix is not something the game wrote (flash.c) */
+ }
+ 
+ void rom_unload(bool is_persistent)
+@@ -84,8 +83,6 @@ void rom_unload(bool is_persistent)
+    {
+       int i;
+ 
+-      flash_commit();
+-
+       free(ngpc_rom.data);
+       ngpc_rom.data = NULL;
+       ngpc_rom.length = 0;
+diff --git a/mednafen/ngp/system.c b/mednafen/ngp/system.c
+index 6ebfb2f..3757d75 100644
+--- a/mednafen/ngp/system.c
++++ b/mednafen/ngp/system.c
+@@ -8,49 +8,10 @@
+ #include "../general.h"
+ #include "../state.h"
+ 
+-#include <streams/file_stream.h>
+-
+ bool system_comms_read(uint8_t* buffer) { return 0; }
+ bool system_comms_poll(uint8_t* buffer) { return 0; }
+ void system_comms_write(uint8_t data) { }
+ 
+-bool system_io_flash_read(uint8_t *s, uint32_t len)
+-{
+-   char path_str[1024];
+-   RFILE *flash_fp = NULL;
+-
+-   MDFN_MakeFName(MDFNMKF_SAV, path_str, sizeof(path_str), 0, "flash");
+-   flash_fp = filestream_open(path_str,
+-         RETRO_VFS_FILE_ACCESS_READ, RETRO_VFS_FILE_ACCESS_HINT_NONE);
+-
+-   if (!flash_fp)
+-      return 0;
+-
+-   filestream_read(flash_fp, s, len);
+-   filestream_close(flash_fp);
+-
+-   return 1;
+-}
+-
+-bool system_io_flash_write(uint8_t *s, uint32_t len)
+-{
+-   char path_str[1024];
+-   RFILE *flash_fp = NULL;
+-
+-   MDFN_MakeFName(MDFNMKF_SAV, path_str, sizeof(path_str), 0, "flash");
+-   flash_fp = filestream_open(path_str,
+-         RETRO_VFS_FILE_ACCESS_WRITE,
+-         RETRO_VFS_FILE_ACCESS_HINT_NONE);
+-
+-   if (!flash_fp)
+-      return 0;
+-
+-   filestream_write(flash_fp, s, len);
+-   filestream_close(flash_fp);
+-
+-   return 1;
+-}
+-
+ int FLASH_StateAction(void *data, int load, int data_only)
+ {
+    int32_t FlashLength = 0;
+@@ -66,8 +27,12 @@ int FLASH_StateAction(void *data, int load, int data_only)
+       { 0, 0, 0, 0 }
+    };
+ 
+-   if(!load)
+-      flashdata = make_flash_commit(&FlashLength);
++   if(!load && (FlashLength = flash_store(NULL, 0)))
++   {
++      if(!(flashdata = (uint8_t *)malloc(FlashLength)))
++         return 0;
++      flash_store(flashdata, FlashLength);
++   }
+ 
+    if(!MDFNSS_StateAction(data, load, data_only, FINF_StateRegs, "FINF", false))
+    {
+@@ -76,15 +41,15 @@ int FLASH_StateAction(void *data, int load, int data_only)
+       return 0;
+    }
+ 
+-   if(!FlashLength) // No flash data to save, OR no flash data to load.
++   if(FlashLength <= 0) // No flash data to save, OR no flash data to load.
+    {
+-      if(flashdata)
+-         free(flashdata);
++      if(load)
++         flash_restore(NULL, 0);   /* 3DECKER-NX: the state is from before the game wrote any */
+       return 1;
+    }
+ 
+-   if(load)
+-      flashdata = (uint8_t *)malloc(FlashLength);
++   if(load && (FlashLength > (4 << 20) + (1 << 16) || !(flashdata = (uint8_t *)calloc(1, FlashLength))))
++      return 0;
+ 
+    (*FLSH_StateRegs).v = flashdata;
+    (*FLSH_StateRegs).size = FlashLength;
+@@ -97,8 +62,7 @@ int FLASH_StateAction(void *data, int load, int data_only)
+ 
+    if(load)
+    {
+-      memcpy(ngpc_rom.data, ngpc_rom.orig_data, ngpc_rom.length);
+-      do_flash_read(flashdata);
++      flash_restore(flashdata, FlashLength);
+    }
+ 
+    free(flashdata);
+diff --git a/mednafen/ngp/system.h b/mednafen/ngp/system.h
+index 25e5c35..9cf3b2f 100644
+--- a/mednafen/ngp/system.h
++++ b/mednafen/ngp/system.h
+@@ -46,14 +46,6 @@ void system_comms_write(uint8_t data);
+ 	preallocated buffer. This is rom data */
+ bool system_io_rom_read(char* filename, uint8_t* buffer, uint32_t bufferLength);
+ 
+-/*! Reads the "appropriate" (system specific) flash data into the given
+-	preallocated buffer. The emulation core doesn't care where from. */
+-bool system_io_flash_read(uint8_t* buffer, uint32_t bufferLength);
+-
+-/*! Writes the given flash data into an "appropriate" (system specific)
+-	place. The emulation core doesn't care where to. */
+-bool system_io_flash_write(uint8_t* buffer, uint32_t bufferLength);
+-
+ #ifdef __cplusplus
+ }
+ #endif

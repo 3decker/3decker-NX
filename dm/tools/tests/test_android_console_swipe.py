@@ -27,7 +27,7 @@ class Static(unittest.TestCase):
         other = read(NX / 'OtherGames.java')
         self.assertIn('SWITCH = "switch", SWITCH2 = "switch2", FAVORITES = "favorites"', all_games)
         self.assertIn('GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba", NDS = "nds", N64K = "n64"', other)
-        self.assertEqual(re.findall(r'"([^"]+)"', keys), ['switch', 'switch2', 'gc', 'wiiu', '3ds', 'gba', 'nds', 'n64', 'nes', 'snes', 'sega', 'ps1', 'psp', 'ws'])
+        self.assertEqual(re.findall(r'"([^"]+)"', keys), ['switch', 'switch2', 'gc', 'wiiu', '3ds', 'gba', 'nds', 'n64', 'nes', 'snes', 'sega', 'ps1', 'psp', 'ws', 'ngp'])
         self.assertIn('CONSOLE = "nds"', read(NX / 'Nds.java'))
         self.assertIn('NDS = "nds"', read(NX / 'ConsoleIntro.java'))
         self.assertIn('FAVORITES = "favorites"', swipe)

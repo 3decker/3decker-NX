@@ -21,6 +21,7 @@ if (-not (Test-Path $ndk)) { throw "missing $ndk (SDK Manager: NDK 28.2.13676358
 # The pinned upstream commits (README.md's table says the same). Lib: the core's module in jni/Android.mk
 $pins = @(
     @{ Dir = 'wswan'; Url = 'https://github.com/libretro/beetle-wswan-libretro.git'; Commit = '77d26500ac23f7d30ecfd4014a9ce2bdcbe67963'; Lib = 'mednafen_wswan' },
+    @{ Dir = 'ngp'; Url = 'https://github.com/libretro/beetle-ngp-libretro.git'; Commit = 'a50d5ac288a81f2104ddf43195a4efdd15c72227'; Lib = 'mednafen_ngp' },
     @{ Dir = 'RadialGamePad'; Url = 'https://github.com/Swordfish90/RadialGamePad.git'; Commit = 'aed3bc77661ce400f580013571840332ca5f4a22' }
 )
 New-Item -ItemType Directory -Force $Src | Out-Null

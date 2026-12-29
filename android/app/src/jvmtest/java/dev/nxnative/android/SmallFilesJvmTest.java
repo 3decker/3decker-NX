@@ -25,9 +25,28 @@ public final class SmallFilesJvmTest {
         eq(false, SmallFiles.image("ws", small));
     }
 
+    private static void neoGeoPocket() {
+        eq("NGP", SmallFiles.kind("ngp", "a.ngp"));
+        eq("NGC", SmallFiles.kind("ngp", "a.NGC"));
+        eq(null, SmallFiles.kind("ngp", "a.ws"));
+        eq(null, SmallFiles.kind("ws", "a.ngc"));
+        eq("a [NGC]", SmallFiles.saveName("a.ngc"));
+        for (String line : new String[] {"COPYRIGHT BY SNK CORPORATION", " LICENSED BY SNK CORPORATION"}) {
+            byte[] b = java.util.Arrays.copyOf(line.getBytes(java.nio.charset.StandardCharsets.US_ASCII), 0x8000);
+            eq(true, SmallFiles.image("ngp", b));
+            eq(false, SmallFiles.upright("ngp", b));
+            eq(false, SmallFiles.image("ws", b));
+            eq(false, SmallFiles.image("ngp", java.util.Arrays.copyOf(b, 64)));
+            eq(false, SmallFiles.image("ngp", java.util.Arrays.copyOf(b, (4 << 20) + 1)));
+            b[3] = 0;
+            eq(false, SmallFiles.image("ngp", b));
+        }
+    }
+
     public static void main(String[] a) {
         wonderSwan();
-        for (String c : new String[] {"ws", "gba", null})
+        neoGeoPocket();
+        for (String c : new String[] {"ws", "ngp", "gba", null})
             for (byte[] b : new byte[][] {null, {}, new byte[1], new byte[16], new byte[64], new byte[511]}) { eq(false, SmallFiles.image(c, b)); eq(false, SmallFiles.upright(c, b)); }
         eq(null, SmallFiles.console("a.zip"));
         eq("a", SmallFiles.saveName("a.zip"));

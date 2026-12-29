@@ -5650,6 +5650,7 @@ The Sega emulator stopped (error {}).	El emulador de Sega se detuvo (error {}).
 {} games folders	Carpetas de juegos de {}
 {} games	Juegos de {}
 {} games ({}, or one in a .zip) in these folders show here.	Los juegos de {} ({}, o uno dentro de un .zip) de estas carpetas salen aquí.
+Neo Geo Pocket and Neo Geo Pocket Color games: Mednafen's, from NeoPop by neopop_uk, by the Mednafen and libretro teams	Juegos de Neo Geo Pocket y Neo Geo Pocket Color: el de Mednafen, a partir de NeoPop, de neopop_uk; por los equipos de Mednafen y libretro
 {} is a {} game. Those games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} es un juego de {}. Esos juegos se juegan desde una carpeta: elige la carpeta que lo tiene y aquí saldrán todos sus juegos.
 Also played here once their folder is added below: {}.	También se juegan aquí al agregar su carpeta abajo: {}.
 The boxes of these consoles come from libretro-thumbnails too, by the game file's name: {}.	Las cajas de estas consolas también vienen de libretro-thumbnails, por el nombre del archivo del juego: {}.

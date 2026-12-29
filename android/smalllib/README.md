@@ -9,12 +9,14 @@ Status: played by nobody on a phone yet, and no commercial game was tried. On a 
 | Console | Core | Checked on a PC |
 |---|---|---|
 | WonderSwan, WonderSwan Color | Beetle WonderSwan | With a small program made for this check: picture, both ways up, every button both ways, sound, battery memory, save states after a restart. Saves in an EEPROM and the clock of some cartridges were not run |
+| Neo Geo Pocket, Neo Geo Pocket Color | Beetle NeoPop | With a small program made for this check: picture in colour and in grey, buttons, sound, what a game writes on its cartridge (both ways a game can write), save states after a restart |
 
 ## Pins
 
 | Project | Commit | License |
 |---|---|---|
 | [libretro/beetle-wswan-libretro](https://github.com/libretro/beetle-wswan-libretro) | `77d26500ac23f7d30ecfd4014a9ce2bdcbe67963` | GPL-2.0-or-later; inside it the NEC V30MZ emulator (its author asks for a credit), Blip_Buffer LGPL-2.1-or-later, libretro-common MIT |
+| [libretro/beetle-ngp-libretro](https://github.com/libretro/beetle-ngp-libretro) | `a50d5ac288a81f2104ddf43195a4efdd15c72227` | GPL-2.0-or-later; inside it T6W28_Apu and Blip_Buffer LGPL-2.1-or-later, libretro-common MIT |
 | [Swordfish90/RadialGamePad](https://github.com/Swordfish90/RadialGamePad) (only its classes, for `SmallBridge`) | `aed3bc77661ce400f580013571840332ca5f4a22` | GPL-3.0 |
 
 All of it can go in a GPL-3.0 app. The notices are in the APK: `beetle-GPL-2.0.txt`, `small-consoles-libraries.txt`.
@@ -27,6 +29,11 @@ powershell -File android/smalllib/build_small.ps1 -Src <a folder outside the rep
 
 It fetches the commits above, applies the patches in `patches/`, builds the arm64-v8a libraries with NDK 28.2.13676358 (`jni/Android.mk`, each core's own list of sources,
 16 KB pages, only `retro_*` exported) and packs the AAR, which is kept out of git. Nothing prebuilt is downloaded. It needs JDK 17 and Git. `-CoresOnly` stops before Gradle.
+
+The patches, marked `3DECKER-NX` in the source:
+
+- `ngp.patch`: a game saves by writing on its cartridge. NeoPop kept that in a file of its own, from a list of blocks that could not hold a whole 64 KB one; now it is the pages
+  that differ from the game's file, handed to the app like any battery save (up to 256 KB) and kept in the save states with every bound checked. The game is taken from memory, not from a path.
 
 ## Left out
 
