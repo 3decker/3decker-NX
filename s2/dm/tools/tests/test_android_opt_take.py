@@ -16,7 +16,7 @@ static int opt_later(const opt_job *j) { return j->g->later; }   // a pipeline o
 static opt_job *head, **tail = &head;
 static void put(opt_job *j) { j->next = NULL; *tail = j; tail = &j->next; }
 int main(void) {
-    gval g[4] = {{0}, {8}, {100}, {8}}; opt_job j[4]; for (int i = 0; i < 4; i++) { j[i].g = &g[i]; put(&j[i]); }
+    gval g[4] = {{0}, {8}, {100}, {8}}; opt_job j[4] = {0}; for (int i = 0; i < 4; i++) { j[i].g = &g[i]; put(&j[i]); }
     assert(opt_take(&head, &tail, &aside) == &j[2] && g[1].drawn == 4 && g[2].drawn == 50);
     g[3].drawn += 1000;                                                      // the last one, so the tail moves back
     assert(opt_take(&head, &tail, &aside) == &j[3] && tail == &j[1].next);

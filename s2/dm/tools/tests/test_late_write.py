@@ -4,12 +4,14 @@ import subprocess
 import tempfile
 import unittest
 
+import hostcc  # noqa: E402
+
 
 class LateWrite(unittest.TestCase):
     def test_bookkeeping(self):
         source = Path(__file__).with_name("late_write.c")
         with tempfile.TemporaryDirectory() as tmp:
-            subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", "-fsanitize=address,undefined", source, "-o", Path(tmp) / "lw"], check=True)
+            hostcc.run(["cc", "-Wall", "-Wextra", "-Werror", "-fsanitize=address,undefined", source, "-o", Path(tmp) / "lw"], check=True)
             subprocess.run([Path(tmp) / "lw"], check=True)
 
 

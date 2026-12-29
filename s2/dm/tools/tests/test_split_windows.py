@@ -31,6 +31,7 @@ class Windows(unittest.TestCase):
             self.assertTrue(split.holds(d, b'BNSH\0\0\0\0')); self.assertFalse(split.holds(d, b'nowhere'))
             self.assertTrue(split.holds(d, self.data[self.window - 3:self.window + 20]))   # over a window's end
 
+    @unittest.skipUnless(hasattr(mmap.mmap, 'madvise'), 'this system has no madvise: the search leaves the pages to it')
     def test_gives_every_page_back(self):
         for d in self.maps():
             gone, real = [], getattr(d, 'mapping', d)

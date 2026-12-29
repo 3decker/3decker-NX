@@ -1,8 +1,11 @@
 """Replay the event records on the host with an inaccessible Android-style reservation."""
+import os
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+
+import hostcc  # noqa: E402
 
 VK = Path(__file__).resolve().parents[2] / "gfx/vk_android"
 NVN = VK.parent / "nvn"
@@ -238,12 +241,12 @@ class SparseEvents(unittest.TestCase):
             src.write_text(fixture())
             exe = src.with_suffix("")
             for flags in (["-DDM_VK_GEOM_TRIAL=1"], ["-DDM_GENERIC_HOST=1"]):
-                subprocess.run(["cc", "-std=gnu11", "-O2", "-Werror", "-fsanitize=address,undefined", *flags, "-I", VK,
+                hostcc.run(["cc", "-std=gnu11", "-O2", "-Werror", "-fsanitize=address,undefined", *flags, "-I", VK,
                                 "-I", NVN, "-I", NVN / "include", src, "-o", exe], check=True)
                 for case in ("signal", "report", "add", "order", "virtual", "physical_wait", "physical_signal",
                              "later", "remap", "backlog", "missing_signal", "missing_wait", "last", "ordinary", "unplaced", "off"):
                     with self.subTest(flags=flags, case=case):
-                        env = {"DM_VK_EVENT_SPARSE": "0"} if case == "off" else {}
+                        env = {k: v for k, v in os.environ.items() if not k.startswith("DM_")} | ({"DM_VK_EVENT_SPARSE": "0"} if case == "off" else {})   # (PATH: Windows finds the sanitizer's library by it)
                         result = subprocess.run([exe, case], env=env, capture_output=True, text=True)
                         self.assertEqual(result.returncode, 0, result.stderr)
                         self.assertEqual(result.stderr.count("[RED] "), int(case.startswith("missing_")))

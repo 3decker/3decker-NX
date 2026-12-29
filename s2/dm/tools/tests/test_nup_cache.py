@@ -51,6 +51,7 @@ class Readers(unittest.TestCase):
             self.assertTrue(f.streamed())
             make.assert_not_called()
 
+    @unittest.skipIf(os.name == 'nt', 'replaces a file that is open, which Windows does not allow')
     def test_replaced_mount_does_not_share_a_copy(self):
         # Keep one handle to the old inode open across the replacement.
         path = self.temp / 'mount.nup'

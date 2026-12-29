@@ -116,6 +116,7 @@ class Space(unittest.TestCase):
         return [log.getvalue().replace(str(out), 'out')] + [(out / f).read_bytes() for f in
                 ('dmsh_vk.lib', 'vk_delta.tsv', '_vk_build.json', 'inputs.tsv')]
 
+    @unittest.skipUnless(hasattr(os, 'O_DIRECTORY'), "the phone's Prepare holds its results folder open by a descriptor (O_DIRECTORY, dir_fd)")
     def test_complete(self):
         self.assertEqual(self.build(False), self.build(True))
         self.assertLess(self.peaks[1], self.peaks[0])
@@ -167,11 +168,13 @@ class Space(unittest.TestCase):
         self.assertFalse(checkpoint().matches(library))
         self.assertFalse(list(folder.glob('*.r')))
 
+    @unittest.skipUnless(hasattr(os, 'O_DIRECTORY'), "the phone's Prepare holds its results folder open by a descriptor (O_DIRECTORY, dir_fd)")
     def test_interrupted(self):
         self.build(False, True)
         self.build(True, True)
         self.assertLess(self.peaks[1], self.peaks[0])
 
+    @unittest.skipUnless(hasattr(os, 'O_DIRECTORY'), "the phone's Prepare holds its results folder open by a descriptor (O_DIRECTORY, dir_fd)")
     def test_strict_failure(self):
         self.build(True, 'failure')
 
@@ -196,6 +199,7 @@ class Space(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, '16 of 16 shaders did not build: no library written'): build('all fail')   # the tools, not the shaders
         self.assertEqual((out / 'dmsh_vk.lib').read_bytes(), whole)
 
+    @unittest.skipUnless(hasattr(os, 'O_DIRECTORY'), "the phone's Prepare holds its results folder open by a descriptor (O_DIRECTORY, dir_fd)")
     def test_only_owned_files(self):
         folder = self.root / 'results'
         folder.mkdir()

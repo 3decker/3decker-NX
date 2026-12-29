@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
+import hostcc  # noqa: E402
+
 VKA = Path(__file__).resolve().parents[1] / 'vk_android'
 TOOL = r'''#include <assert.h>
 #include <stdarg.h>
@@ -54,11 +56,12 @@ int main(void) {
 
 @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler')
 class KgslFault(unittest.TestCase):
+    @hostcc.posix_only("the GPU driver's ioctl (sys/ioctl.h)")
     def test_goes_on_after_a_recovered_fault_only(self):
         with tempfile.TemporaryDirectory() as d:
             src, exe = Path(d, 't.c'), Path(d, 't')
             src.write_text(TOOL)
-            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-I', VKA, src, '-o', exe], check=True)
+            hostcc.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-I', VKA, src, '-o', exe], check=True)
             self.assertEqual(subprocess.run([exe], capture_output=True, text=True).stdout.strip(), 'ok')
 
 

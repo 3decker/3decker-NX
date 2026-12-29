@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import hostcc  # noqa: E402
+
 
 VKA = Path(__file__).resolve().parents[2] / "gfx/vk_android"
 
@@ -72,7 +74,7 @@ int main(void) {
 """
         with tempfile.TemporaryDirectory() as tmp:
             exe = Path(tmp) / "copy"
-            subprocess.run(["cc", "-std=gnu11", "-fsanitize=address,undefined", "-Werror",
+            hostcc.run(["cc", "-std=gnu11", "-fsanitize=address,undefined", "-Werror",
                             "-I", str(VKA), "-x", "c", "-", "-o", exe], input=code, text=True, check=True)
             subprocess.run([exe], check=True, timeout=10)
 
@@ -104,10 +106,11 @@ int main(void) {
 """
         with tempfile.TemporaryDirectory() as tmp:
             exe = Path(tmp) / "overlap"
-            subprocess.run(["cc", "-std=gnu11", "-fsanitize=address,undefined", "-Werror",
+            hostcc.run(["cc", "-std=gnu11", "-fsanitize=address,undefined", "-Werror",
                             "-x", "c", "-", "-o", exe], input=code, text=True, check=True)
             subprocess.run([exe], check=True, timeout=10)
 
+    @hostcc.posix_only("Linux's page map (/proc/self/pagemap)")
     def test_copy_skips_untouched_pages(self):
         hdr = (VKA / "vka_fileback.h").read_text()
         code = r"""
@@ -160,7 +163,7 @@ int main(int argc, char **argv) {
 """
         with tempfile.TemporaryDirectory() as tmp:
             exe = Path(tmp) / "touched"
-            subprocess.run(["cc", "-std=gnu11", "-fsanitize=address,undefined", "-Werror",
+            hostcc.run(["cc", "-std=gnu11", "-fsanitize=address,undefined", "-Werror",
                             "-x", "c", "-", "-o", exe], input=code, text=True, check=True)
             subprocess.run([exe, Path(tmp) / "pagemap"], check=True, timeout=10)
 
@@ -243,7 +246,7 @@ int main(int argc,char **argv) {
             out = Path(tmp) / "alias"
             source = out.with_suffix(".c")
             source.write_text(code)
-            subprocess.run(["cc", "-std=gnu11", "-fsanitize=address,undefined", str(source), "-o", str(out)], check=True)
+            hostcc.run(["cc", "-std=gnu11", "-fsanitize=address,undefined", str(source), "-o", str(out)], check=True)
             for fault in range(8):
                 subprocess.run([str(out), str(fault), tmp], check=True)
 
@@ -475,6 +478,6 @@ int main(void) {
             src_file = Path(tmp) / "fileback.c"
             src_file.write_text(code)
             exe = src_file.with_suffix("")
-            subprocess.run(["cc", "-std=gnu11", "-fsanitize=address,undefined", "-Werror",
+            hostcc.run(["cc", "-std=gnu11", "-fsanitize=address,undefined", "-Werror",
                             str(src_file), "-o", exe], check=True)
             subprocess.run([exe], check=True, timeout=10)

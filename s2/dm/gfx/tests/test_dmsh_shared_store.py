@@ -157,6 +157,7 @@ def oracle(word, address, size, data):
 
 
 class SharedStore(unittest.TestCase):
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_seed(self):
         for form, size in product(FORMS, range(4)):
             with self.subTest(form=form, size=size):
@@ -165,6 +166,7 @@ class SharedStore(unittest.TestCase):
                 run = program(asm)
                 self.assertEqual(run([128, 0x4201], 32, 0)[1], ['Seed', 0])
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_retry(self):
         for form, size in product(FORMS, range(4)):
             with self.subTest(form=form, size=size):
@@ -174,6 +176,7 @@ class SharedStore(unittest.TestCase):
                 self.assertEqual(result, oracle(other[-1], 128, size, 0xabcdef01))
                 self.assertEqual(events[1:], [initial, *other])
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_packed_fields(self):
         for form, size in product(FORMS, range(4)):
             run = program(compile_store(form, size))
@@ -184,6 +187,7 @@ class SharedStore(unittest.TestCase):
                 actual = run([addr, value], 31, old, (other,))
                 self.assertEqual(actual, (oracle(other, addr, size, value), ['Seed', old, other]))
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_aliases(self):
         for form, size, reg in product(FORMS, range(4), (4, 255)):
             run = program(compile_store(form, size, offset=-6, data=reg))
@@ -192,6 +196,7 @@ class SharedStore(unittest.TestCase):
             run = program(compile_store(form, size, ra=255, offset=1022))
             self.assertEqual(run([0, 17], 255, 7), (oracle(7, 1022, size, 17), ['Seed', 7]))
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_uniform(self):
         for stride, size in product(STRIDE, range(4)):
             run = program(compile_store('sm86_ur', size, ur=6, offset=-2, stride=stride))
@@ -199,6 +204,7 @@ class SharedStore(unittest.TestCase):
             self.assertEqual(run([4, MASK, 64], addr//4, 2, (3,)),
                              (oracle(3, addr, size, MASK), ['Seed', 2, 3]))
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_other_widths(self):
         for form, size in product(FORMS, (4, 5, 6)):
             asm = compile_store(form, size, data=4)

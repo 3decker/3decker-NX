@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import unittest
 
+import hostcc  # noqa: E402
+
 VK = Path(__file__).resolve().parents[2] / 'gfx/vk_android'
 
 
@@ -34,11 +36,11 @@ class KeptPipeline(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / 'hit.c'
             f.write_text(source(queued))
-            subprocess.run(['cc', '-std=gnu11', '-pthread', '-O2', '-Wall', '-Werror', '-I', VK, str(f), '-o', 'hit'],
+            hostcc.run(['cc', '-std=gnu11', '-pthread', '-O2', '-Wall', '-Wno-unused', '-Werror', '-I', VK, str(f), '-o', 'hit'],
                            cwd=tmp, check=True)
             for mode in modes:
                 with self.subTest(mode=mode):
-                    subprocess.run(['./hit', mode], cwd=tmp, check=True)
+                    subprocess.run([Path(tmp) / 'hit', mode], cwd=tmp, check=True)
 
 
 TYPES = r"""

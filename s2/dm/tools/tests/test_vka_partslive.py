@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import unittest
 
+import hostcc  # noqa: E402
+
 VK = Path(__file__).resolve().parents[2] / 'gfx/vk_android'
 PSO = (VK / 'vka_pso.c').read_text()
 PARTS = (VK / 'vka_parts.inc').read_text()
@@ -112,7 +114,7 @@ int main(void) {
         with tempfile.TemporaryDirectory() as d:
             c, x = Path(d) / 't.c', Path(d) / 't'
             c.write_text(code)
-            subprocess.run(['clang', '-O1', '-Wall', '-Werror', '-fsanitize=address,undefined', '-I', str(VK), str(c), '-o', str(x)], check=True)
+            hostcc.run(['clang', '-O1', '-Wall', '-Werror', '-fsanitize=address,undefined', '-I', str(VK), str(c), '-o', str(x)], check=True)
             subprocess.run([str(x)], check=True, timeout=30)
 
 

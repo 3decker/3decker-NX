@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import unittest
 
+import hostcc  # noqa: E402
+
 
 VKA = Path(__file__).resolve().parents[2] / "gfx/vk_android"
 
@@ -169,7 +171,7 @@ int main(void) {
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "placement.c"
             source.write_text(code)
-            subprocess.run(["clang", "-std=gnu17", "-Wno-everything", "-fsanitize=address,undefined", "-I", VKA, source, "-o", source.with_suffix("")], check=True)
+            hostcc.run(["clang", "-std=gnu17", "-Wno-everything", "-fsanitize=address,undefined", "-I", VKA, source, "-o", source.with_suffix("")], check=True)
             subprocess.run([source.with_suffix("")], check=True, env={**os.environ, "ASAN_OPTIONS": "detect_leaks=0"})   # the pools' lists are left at the start of each case
 
 

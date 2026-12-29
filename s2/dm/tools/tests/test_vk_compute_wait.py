@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import hostcc  # noqa: E402
+
 VK = Path(__file__).resolve().parents[2] / 'gfx/vk_android'
 
 STUBS = r'''
@@ -114,7 +116,7 @@ class ComputeWait(unittest.TestCase):
             c, exe = Path(d) / 't.c', Path(d) / 't'
             ahead = (VK / 'vka_csahead.inc').read_text(); at = ahead.index('static int ca_wait(')
             c.write_text(STUBS + ahead[at:ahead.index('\n}', at) + 2] + '\n' + wait + obtain + MAIN)
-            subprocess.run(['cc', '-std=gnu11', '-g', '-fsanitize=address,undefined', '-Werror=implicit-function-declaration', '-w', '-o', exe, c, '-pthread'], check=True)
+            hostcc.run(['cc', '-std=gnu11', '-g', '-fsanitize=address,undefined', '-Werror=implicit-function-declaration', '-w', '-o', exe, c, '-pthread'], check=True)
             subprocess.run([exe], check=True, timeout=60)
 
     def test_the_limit_is_for_a_compile_that_never_ends(self):

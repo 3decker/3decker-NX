@@ -17,6 +17,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import oscaps
+
 REPO = Path(__file__).resolve().parents[3]
 TOOLS = REPO / 'dm/gfx/tools'
 NAMES = ('split_files', 'report_failures', 'load_mismatch', 'ResultCut', 'Stored', 'stored_bytes', 'StoredRefl', 'refl_of', 'result_path', 'result_file', 'result_head', 'write_result', 'read_result', 'sync_results', '_tmp_owner_gone')
@@ -72,10 +74,11 @@ class Results(unittest.TestCase):
         saved = self.write('00000000000000bb')
         self.assertEqual(files(self.res, self.res), {saved.stem})
         self.assertFalse(partial.exists())
-        partial.symlink_to(old)
-        with self.assertRaises(ValueError): files(self.res, self.res)
-        self.assertTrue(partial.is_symlink())
-        partial.unlink()
+        if oscaps.CAN_SYMLINK:
+            partial.symlink_to(old)
+            with self.assertRaises(ValueError): files(self.res, self.res)
+            self.assertTrue(partial.is_symlink())
+            partial.unlink()
         saved.unlink()
         os.link(old, saved)
         with self.assertRaises(ValueError): files(self.res, self.res)

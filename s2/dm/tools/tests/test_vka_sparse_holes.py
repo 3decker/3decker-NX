@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import hostcc  # noqa: E402
+
 GFX = Path(__file__).resolve().parents[2] / "gfx"
 
 
@@ -16,6 +18,7 @@ LATE = "static pthread_mutex_t g_late_mu = PTHREAD_MUTEX_INITIALIZER; static str
 
 
 class SparseBuffers(unittest.TestCase):
+    @hostcc.posix_only('the thread pointer (__builtin_thread_pointer) and MAP_FIXED')
     def test_virtual_gpu_ranges(self):
         nvn = (GFX / "nvn/hle_nvn.c").read_text(encoding="utf-8")
         mem, draw, replay = [(GFX / f"vk_android/vka_{name}.c").read_text(encoding="utf-8") for name in ("mem", "draw", "exec")]
@@ -273,7 +276,7 @@ int main(void) {
             source = Path(tmp) / "sparse.c"
             source.write_text(code, encoding="utf-8")
             exe = source.with_suffix("")
-            subprocess.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined",
+            hostcc.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined",
                             "-pthread", "-I", GFX / "nvn", "-I", GFX / "vk_android", source, "-o", exe], check=True)
             subprocess.run([exe], check=True)
 

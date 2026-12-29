@@ -96,6 +96,7 @@ def shared_add(**opts):
 
 
 class AtomicFloat(unittest.TestCase):
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_shared(self):
         run = program(matrix.translate(compute(shared_add()), 1, 32))
         subnormals = [(1, 1, (), 2), (0x7fffff, 1, (), 0x800000),
@@ -110,6 +111,7 @@ class AtomicFloat(unittest.TestCase):
                     self.assertEqual(got, final)
                 self.assertEqual(events, ['Seed', 'CompareExchange'] * (len(collisions) + 1))
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_shared_address(self):
         one, two, three = 0x3f800000, 0x40000000, 0x40400000
         for stride, offset in product(STRIDE, (-0x800000, -4, 0, 0x7ffffc)):
@@ -143,6 +145,7 @@ class AtomicFloat(unittest.TestCase):
             with self.assertRaises(ValueError):
                 shared_add(**opts)
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_seed(self):
         for form, raw in CASES:
             with self.subTest(form=form, raw=raw):
@@ -163,6 +166,7 @@ class AtomicFloat(unittest.TestCase):
                 uses = [t[2] for t in lines if ptrs.intersection(t[1:])]
                 self.assertEqual(uses, ['OpAtomicCompareExchange'] * (1 if raw else 2))
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_retry(self):
         # Compare the prior bits even when two zeros compare equal or one NaN compares unequal to itself.
         for form in FORMS:
@@ -179,6 +183,7 @@ class AtomicFloat(unittest.TestCase):
                             self.assertEqual(got, final)
                         self.assertEqual(events, ['Seed', 'CompareExchange'] * (len(collisions) + 1))
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_controls(self):
         for form in GLOBAL:
             for size in (0, 1):

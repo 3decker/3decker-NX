@@ -110,6 +110,7 @@ def execute(asm, memory):
     return atomic
 
 
+@unittest.skipUnless(fixture.XLATE and fixture.VAL and fixture.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class PackedCompareExchange(unittest.TestCase):
     def test_memory_and_old_value(self):
         for shared, extended in ((True, False), (False, False), (False, True)):

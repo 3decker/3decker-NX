@@ -35,6 +35,7 @@ def args(value): return [80, 7, value & 0xffffffff, value >> 32, 98, 99, 0]
 class GlobalWide(unittest.TestCase):
     VALUES = (0, 1, 0xffffffff, 1 << 32, 0x1ffffffff, 1 << 63, WIDE, 0x0123456789abcdef)
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_values(self):
         for form, op, size in product(FORMS, OPS, (U64, S64)):
             invoke = run(wide(form, op, size))
@@ -45,6 +46,7 @@ class GlobalWide(unittest.TestCase):
                     self.assertEqual(low | high << 32, 98 | 99 << 32 if form == 0x98e else old)
                     self.assertEqual(len(events), 2)
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_result_over_its_sources(self):   # as Metroid Prime 4 has it: the result in the value's registers
         for form, rd in product((0x3a8, 0x9a8), (4, 5, 6, 7)):
             (low, high, memory), _ = run(wide(form, 0, rd=rd))(args(0x1ffffffff), initial=0x2fffffffe)
@@ -52,6 +54,7 @@ class GlobalWide(unittest.TestCase):
         (low, high, memory), _ = run(wide(0x9a8, 0, rd=255))(args(5), initial=7)
         self.assertEqual((low, high, memory), (98, 99, 12))
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_other_invocations(self):   # additions of others before either step: none is lost
         for form in FORMS:
             invoke = run(wide(form, 0))
@@ -59,6 +62,7 @@ class GlobalWide(unittest.TestCase):
                 (_, _, memory), _ = invoke(args(0x1ffffffff), (a, b), initial=0xfffffff0)
                 self.assertEqual(memory, 0xfffffff0 + 0x1ffffffff + a + b)
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_metroid_prime_4(self):   # ATOMG.U64.ADD R0, [UR4], R0
         word = 0x000ea200081ee544 << 64 | 0x00000000ff0009a8
         self.assertEqual((word >> 73 & 7, word >> 87 & 15), (U64, 0))

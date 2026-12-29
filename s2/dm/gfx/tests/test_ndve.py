@@ -160,7 +160,7 @@ int main(int n, char **a) { g_lib = a[1]; for (int i = 2; i < n; i++) printf("%d
             subprocess.run(['cc', '-Wall', '-Werror', '-o', d / 't', d / 't.c', '-lpthread'], check=True)
             for text, want in ((None, '100'), (listed + '\n', '010'), ('', '000')):
                 if text is not None: (d / 'film-networks.tsv').write_text(text)
-                r = subprocess.run([d / 't', d / 'dmsh_vk.lib', known, listed, scene], capture_output=True, text=True, check=True)
+                r = subprocess.run([d / 't', (d / 'dmsh_vk.lib').as_posix(), known, listed, scene], capture_output=True, text=True, check=True)
                 self.assertEqual(r.stdout, want, (text, r.stderr))
 
 

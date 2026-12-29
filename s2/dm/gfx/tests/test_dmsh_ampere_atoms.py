@@ -70,6 +70,7 @@ def compute(word):
     return b''.join(ops)
 
 
+@unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class UniformAtomics(unittest.TestCase):
     def test_words(self):
         recorded = [

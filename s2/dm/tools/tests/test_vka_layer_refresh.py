@@ -6,12 +6,15 @@ import sys
 import tempfile
 import unittest
 
+import hostcc  # noqa: E402
+
 
 VK = Path(__file__).resolve().parents[2] / "gfx/vk_android"
 
 
 @unittest.skipUnless(shutil.which("cc"), "C compiler required")
 class LayerRefresh(unittest.TestCase):
+    @hostcc.posix_only('a library replaced by a rename while it is mapped')
     def test_replace_and_retry(self):
         code = (VK / "vka_shader.c").read_text()
         state = code[code.index("static void layer_drop("):code.index("static char g_lib_path")]
@@ -20,11 +23,11 @@ class LayerRefresh(unittest.TestCase):
             src = Path(tmp) / "refresh.c"
             src.write_text(PRE + state + loader + RUN)
             dead = "-Wl,-dead_strip" if sys.platform == "darwin" else "-Wl,--gc-sections"
-            subprocess.run(["cc", "-std=gnu11", "-D_GNU_SOURCE", "-pthread", "-ffunction-sections", dead,
+            hostcc.run(["cc", "-std=gnu11", "-D_GNU_SOURCE", "-pthread", "-ffunction-sections", dead,
                             "-I", VK, src, VK / "vka_shlib.c", "-o", "refresh"], cwd=tmp, check=True)
             for case in ("rename", "allocation", "publish", "reject", "invalid", "race", "backoff"):
                 with self.subTest(case=case):
-                    subprocess.run(["./refresh", case], cwd=tmp, check=True)
+                    subprocess.run([Path(tmp) / 'refresh', case], cwd=tmp, check=True)
 
 
 PRE = r"""

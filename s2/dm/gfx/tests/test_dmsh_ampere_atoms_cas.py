@@ -90,6 +90,7 @@ def initialized(word):
                      store(9, 516, shared=True), EXIT])
 
 
+@unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class SharedDiscovery(unittest.TestCase):
     def test_cas_only(self):
         hi, lo = (0x000fea0000000037, 0x000000363707738d)

@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import hostcc  # noqa: E402
+
 GFX = Path(__file__).resolve().parents[2] / 'gfx'
 
 
@@ -119,10 +121,10 @@ int main(void) {
             src = Path(temp) / 'capture.c'
             src.write_text(code)
             nvn = GFX / 'nvn'
-            subprocess.run(['cc', '-std=gnu11', '-U__APPLE__', '-D__ANDROID__',
+            hostcc.run(['cc', '-std=gnu11', '-U__APPLE__', '-D__ANDROID__',
                             '-I', nvn, '-I', nvn / 'include', src, nvn / 'nvn_capture.c',
                             '-pthread', '-o', 'capture'], cwd=temp, check=True)
-            subprocess.run(['./capture'], cwd=temp, check=True, stdout=subprocess.PIPE)
+            subprocess.run([Path(temp) / 'capture'], cwd=temp, check=True, stdout=subprocess.PIPE)
 
 
     def test_replay_leaves_zero_pages_untouched_and_takes_the_texture_order(self):
@@ -158,8 +160,8 @@ int main(void) {
         with tempfile.TemporaryDirectory() as temp:
             src = Path(temp) / 'region.c'
             src.write_text(code)
-            subprocess.run(['cc', '-std=gnu11', '-Werror=implicit-function-declaration', src, '-o', 'region'], cwd=temp, check=True)
-            subprocess.run(['./region'], cwd=temp, check=True, stdout=subprocess.PIPE)
+            hostcc.run(['cc', '-std=gnu11', '-Werror=implicit-function-declaration', src, '-o', 'region'], cwd=temp, check=True)
+            subprocess.run([Path(temp) / 'region'], cwd=temp, check=True, stdout=subprocess.PIPE)
 
 
     def test_contents_of_textures_outside_the_captured_pools_are_read_back(self):
@@ -211,8 +213,8 @@ int main(void) {
             src = Path(temp) / 'read.c'
             src.write_text(code)
             nvn = GFX / 'nvn'
-            subprocess.run(['cc', '-w', '-std=gnu11', '-U__APPLE__', '-D__ANDROID__', '-I', nvn, '-I', nvn / 'include', src, '-o', 'read'], cwd=temp, check=True)
-            subprocess.run(['./read'], cwd=temp, check=True, stdout=subprocess.PIPE)
+            hostcc.run(['cc', '-w', '-std=gnu11', '-U__APPLE__', '-D__ANDROID__', '-I', nvn, '-I', nvn / 'include', src, '-o', 'read'], cwd=temp, check=True)
+            subprocess.run([Path(temp) / 'read'], cwd=temp, check=True, stdout=subprocess.PIPE)
 
 
 if __name__ == '__main__':

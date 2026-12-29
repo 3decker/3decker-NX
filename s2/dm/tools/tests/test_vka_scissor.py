@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import unittest
 
+import hostcc  # noqa: E402
+
 VK = Path(__file__).resolve().parents[2] / 'gfx/vk_android'
 
 
@@ -26,11 +28,11 @@ class Scissor(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / 'clip.c'
             f.write_text(source())
-            subprocess.run(['cc', '-std=gnu11', '-O2', '-Wall', '-Werror', '-Wno-misleading-indentation', str(f), '-o', 'clip'], cwd=tmp, check=True)
+            hostcc.run(['cc', '-std=gnu11', '-O2', '-Wall', '-Werror', '-Wno-misleading-indentation', str(f), '-o', 'clip'], cwd=tmp, check=True)
             for mode in ('storage', 'feedback', 'mesh', 'geometry', 'readonly', 'full', 'half', 'discard',
                          'fragment', 'viewports', 'points', 'lines', 'cull_write', 'cull_plain', 'cull_geometry'):
                 with self.subTest(mode=mode):
-                    subprocess.run(['./clip', mode], cwd=tmp, check=True)
+                    subprocess.run([Path(tmp) / 'clip', mode], cwd=tmp, check=True)
 
 
 TYPES = r"""

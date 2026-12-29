@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import hostcc  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[3]
 SRC = (ROOT / 'dm/gfx/vk_android/vka_shader.c').read_text(encoding='utf-8')
 
@@ -57,7 +59,7 @@ class GsInput(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             c, exe = Path(d, 't.c'), Path(d, 't')
             c.write_text(STUB.replace('@CODE@', code), encoding='utf-8')
-            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-o', exe, c], check=True)
+            hostcc.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-o', exe, c], check=True)
             subprocess.run([exe], check=True)
 
 

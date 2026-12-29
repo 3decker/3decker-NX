@@ -337,20 +337,20 @@ class Layer(unittest.TestCase):
                 result.write_bytes(b'DMVKRES1' + struct.pack('<I', len(head)) + head)
             if len(attempts) == 2: return 137
             if len(attempts) == 3:
-                with pairs.open('a') as f: f.write(f'{w}\t{p}\n')
+                with pairs.open('a', newline='\n') as f: f.write(f'{w}\t{p}\n')
             (path.parent / '_vk_build.json').write_text(json.dumps([{'key': k, 'st': 'ok'} for k in order]))
             return 0
         with patch.object(L.G, 'load', return_value=game), patch.object(L, 'run_build', build):
             self.assertEqual(L.main(args), 0)
-            pairs.write_text(f'{v}\t{p}\n')
+            pairs.write_text(f'{v}\t{p}\n', newline='\n')
             self.assertEqual(L.main(args), 137)
             self.assertEqual(path.read_text().splitlines()[0], '#pairs\t0')
             self.assertEqual(L.main(args), 0)
             self.assertEqual(path.read_text().splitlines()[0], '#pairs\t34')   # concurrent append stays pending
             self.assertEqual(L.main(args), 0)
-            with pairs.open('a') as f: f.write(f'{v}\t{q}\n{w}\t{ordinary}\n')
+            with pairs.open('a', newline='\n') as f: f.write(f'{v}\t{q}\n{w}\t{ordinary}\n')
             self.assertEqual(L.main(args), 0)
-            pairs.write_text(f'{v}\t{q}\n{w}\t{ordinary}\n')
+            pairs.write_text(f'{v}\t{q}\n{w}\t{ordinary}\n', newline='\n')
             self.assertEqual(L.main(args), 0)
             with pairs.open('ab') as f: f.write(f'{v}\t{q}\n'.encode() + b'\xff')
             self.assertEqual(L.main(args), 0)
@@ -359,7 +359,7 @@ class Layer(unittest.TestCase):
 
     def test_pair_acknowledgement(self):
         a, b, c, d = (self.put(0, i) for i in (4, 20, 5, 21))
-        (self.req / 'pairs.tsv').write_text(f'{a}\t{b}\n{c}\t{d}\n')
+        (self.req / 'pairs.tsv').write_text(f'{a}\t{b}\n{c}\t{d}\n', newline='\n')
         version = L.chain_version()
         path = L.built_path(self.d, version)
         args = ['--game', GAME, '--root', str(self.d), '--build', '--work', str(self.d / 'work'), '--batch', '1']
@@ -380,7 +380,7 @@ class Layer(unittest.TestCase):
 
     def test_kept_pair_acknowledgement(self):
         v, p = self.put(0, 4), self.put(0, 20)
-        (self.req / 'pairs.tsv').write_text(f'{v}\t{p}\n')
+        (self.req / 'pairs.tsv').write_text(f'{v}\t{p}\n', newline='\n')
         version = L.chain_version()
         path = L.built_path(self.d, version)
         path.parent.mkdir(parents=True)
@@ -404,7 +404,7 @@ class Layer(unittest.TestCase):
         v, p, a, b = (self.put(0, i) for i in (4, 20, 5, 21))
         pairs = self.req / 'pairs.tsv'
         pair = f'{v}\t{p}'
-        pairs.write_text(f'{pair}\n{a}\t{b}\tother\n{a}\t{b}\tlink\t\n{a}\tbad\tlink\n')
+        pairs.write_text(f'{pair}\n{a}\t{b}\tother\n{a}\t{b}\tlink\t\n{a}\tbad\tlink\n', newline='\n')
         version = L.chain_version()
         path = L.built_path(self.d, version)
         args = ['--game', GAME, '--root', str(self.d), '--build', '--work', str(self.d / 'work'), '--kept', str(self.d / 'kept'), '--batch', '1']
@@ -420,13 +420,13 @@ class Layer(unittest.TestCase):
             self.assertEqual(L.main(args), 0)
             self.assertEqual(builds, [])
             old = path.read_text()
-            with pairs.open('a') as f: f.write(f'{pair}\tlink\n')
+            with pairs.open('a', newline='\n') as f: f.write(f'{pair}\tlink\n')
             self.assertEqual(L.main(args + ['--verify']), 0)
             self.assertEqual(builds, [{a, b}])
             self.assertTrue(path.read_text().startswith(old))
             self.assertEqual(L.main(args), 0)
             self.assertEqual(builds[-1], {v, p, a, b})
-            with pairs.open('a') as f: f.write(f'{pair}\tlink\n')
+            with pairs.open('a', newline='\n') as f: f.write(f'{pair}\tlink\n')
             self.assertEqual(L.main(args), 0)
             self.assertEqual(len(builds), 2)
             self.assertTrue(path.read_text().startswith(f'#pairs\t{pairs.stat().st_size}\n'))
@@ -434,7 +434,7 @@ class Layer(unittest.TestCase):
     def test_link_after_failure(self):
         v, p = self.put(0, 4), self.put(0, 20)
         pairs = self.req / 'pairs.tsv'
-        pairs.write_text(f'{v}\t{p}\n{v}\t{p}\tlink\n')
+        pairs.write_text(f'{v}\t{p}\n{v}\t{p}\tlink\n', newline='\n')
         version = L.chain_version()
         path = L.built_path(self.d, version)
         results = path.parent / 'results'
@@ -698,14 +698,14 @@ class Layer(unittest.TestCase):
         """Little cores while a game plays; with many missing shaders the middle ones, never the fastest"""
         khz = {0: 2000, 1: 2000, 2: 2000, 3: 2800, 4: 2800, 5: 2800, 6: 2800, 7: 3200}
         def run(backlog, khz):
-            sets, old = [], {k: getattr(L.os, k, None) for k in ('sched_setaffinity', 'sched_getaffinity', 'getpriority', 'cpu_count', 'listdir')}
+            sets, old = [], {k: getattr(L.os, k, None) for k in ('sched_setaffinity', 'sched_getaffinity', 'getpriority', 'cpu_count', 'listdir', 'PRIO_PROCESS')}
             read = L.Path.read_text
-            L.os.sched_setaffinity = lambda t, c: sets.append(set(c)); L.os.sched_getaffinity = lambda t: sets[-1]; L.os.getpriority = lambda *a: 10; L.os.cpu_count = lambda: len(khz); L.os.listdir = lambda p: ['1']
-            L.Path.read_text = lambda p, *a, **k: str(khz[int(re.search(r'cpu(\d+)/', str(p))[1])])
+            L.os.sched_setaffinity = lambda t, c: sets.append(set(c)); L.os.sched_getaffinity = lambda t: sets[-1]; L.os.getpriority = lambda *a: 10; L.os.cpu_count = lambda: len(khz); L.os.PRIO_PROCESS = 0; L.os.listdir = lambda p: ['1']
+            L.Path.read_text = lambda p, *a, **k: str(khz[int(re.search(r'cpu(\d+)/', p.as_posix())[1])])
             try: L.play_cores(backlog)
             finally:
                 L.Path.read_text = read
-                for k, v in old.items(): setattr(L.os, k, v) if v else delattr(L.os, k)
+                for k, v in old.items(): setattr(L.os, k, v) if v is not None else delattr(L.os, k)
             return sets
         self.assertEqual(run(0, khz), [{0, 1, 2}]); self.assertEqual(run(L.BACKLOG, khz), [{3, 4, 5, 6}])
         self.assertEqual(run(L.BACKLOG, {0: 1800, 1: 1800, 2: 2800, 3: 2800}), [{0, 1}], 'two clusters: the big one stays with the game')

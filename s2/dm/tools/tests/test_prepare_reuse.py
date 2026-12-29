@@ -28,7 +28,7 @@ class Prepare(unittest.TestCase):
             def lf(path, proofs, pairs, hashes, real=shaders.save_index):
                 real(path, proofs, pairs, hashes); path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n'))
             fake = types.SimpleNamespace(**vars(os))
-            fake.open = lambda p, *a: os.open(self.root / 'proofs.json', os.O_RDWR) if Path(p).is_dir() else os.open(p, *a)
+            fake.open = lambda p, *a: os.open(self.root / '.folder', os.O_RDWR | os.O_CREAT) if Path(p).is_dir() else os.open(p, *a)
             for name, value in (('os', fake), ('save_index', lf)):
                 cm = patch.object(shaders, name, value); cm.start(); self.addCleanup(cm.stop)
 

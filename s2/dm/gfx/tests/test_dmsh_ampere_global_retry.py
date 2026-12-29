@@ -83,6 +83,7 @@ def direct(form, op, **kwargs):
 
 
 class GlobalRetry(unittest.TestCase):
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_atomic_only(self):
         for form, op in product(FORMS, (3, 4)):
             with self.subTest(form=hex(form), op=op):
@@ -95,6 +96,7 @@ class GlobalRetry(unittest.TestCase):
                 self.assertEqual(asm.count('OpLoopMerge'), 1)
                 self.assertNotIn('OpControlBarrier', asm)
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_words(self):
         # Schedule-normalized SM86 forms, including descriptors and UR-only addresses.
         records = [
@@ -123,6 +125,7 @@ class GlobalRetry(unittest.TestCase):
             self.assertIn('OpAtomicCompareExchange', asm)
             self.assertNotIn('OpAtomicIAdd', asm)
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_retries(self):
         schedules = [(), (0,), (3,), (MASK,), (0, 1), (0, 4, 0), (1, 2, 1, MASK, 0)]
         for form, op in product(FORMS, (3, 4)):
@@ -136,6 +139,7 @@ class GlobalRetry(unittest.TestCase):
                         self.assertEqual(result, [want, limit_step(op, old, limit)])
                         self.assertEqual(events, ['Seed', 'CompareExchange'] * (1 + len(schedule)))
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_boundary(self):
         ends = (0, 1, 2, 0x7fffffff, 0x80000000, MASK-1, MASK)
         for form, op in product(FORMS, (3, 4)):
@@ -145,6 +149,7 @@ class GlobalRetry(unittest.TestCase):
                 self.assertEqual(result, [99 if form == 0x98e else old, limit_step(op, old, limit)])
                 self.assertEqual(events, ['Seed', 'CompareExchange'])
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_mapped_addresses(self):
         for form, op in product(FORMS, (3, 4)):
             cases = [(dict(offset=-12), 1, 3), (dict(offset=12), 7, 3),
@@ -157,6 +162,7 @@ class GlobalRetry(unittest.TestCase):
                 got = invoke([80, 7, 3, 99, 8], (8, 1), initial=2)[0]
                 self.assertEqual(got, [99 if form == 0x98e else 1, limit_step(op, 1, b)])
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_raw_addresses(self):
         for form, op, (a, offset) in product(FORMS, (3, 4), [
                 (0, -4), (8, -4), (MASK-3, 4), (0, -0x800000), (16, 0x7ffffc)]):
@@ -187,6 +193,7 @@ class GlobalRetry(unittest.TestCase):
             self.assertEqual([t[2] for t in accesses], ['OpAtomicCompareExchange'])
             self.assertEqual([constants[x] for x in accesses[0][5:8]], [1, 0, 0])
 
+    @unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
     def test_predication(self):
         for form, op, guard in product(FORMS, (3, 4), (0, 8)):
             invoke = program(direct(form, op, guard=guard), storage_word=4)

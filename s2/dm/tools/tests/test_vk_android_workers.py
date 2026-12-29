@@ -182,6 +182,7 @@ class Workers(unittest.TestCase):
         self.assertLessEqual(max(int(x) for x in (self.tmp / 'res' / 'gate_max').read_text().split()), 2)
         self.assertEqual(set((self.tmp / 'res' / 'left').read_text().split()), {'0'})   # one thread each: what held itself in a batch is gone before the next (the workers run without the collector)
 
+    @unittest.skipUnless(hasattr(os, 'pread') and os.name != 'nt', 'POSIX workers: os.pread in the fake tool, SIGINT to a child')
     def test_twins_go_with_their_shader(self):
         m, pairs, ps, vs = self.package(14, 0)
         for procs in (3, 1):

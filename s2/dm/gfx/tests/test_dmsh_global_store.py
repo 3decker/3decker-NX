@@ -175,6 +175,7 @@ def program(asm):
     return run
 
 
+@unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class GlobalStore(unittest.TestCase):
     def test_seed(self):
         for form, mode, size in product(FORMS, MODES, range(4)):

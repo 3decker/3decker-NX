@@ -1,6 +1,8 @@
 """The drawing parts step (vka_parts.inc pt_take): every pair once, and each pair being made is named by the crash record on disk while it is made"""
 import pathlib, re, subprocess, tempfile, unittest
 
+import hostcc  # noqa: E402
+
 SRC = pathlib.Path(__file__).resolve().parents[2] / 'gfx/vk_android/vka_parts.inc'
 HARNESS = r'''
 #include <pthread.h>
@@ -45,6 +47,7 @@ int main(int c, char **v) {
 
 
 class PartsQueue(unittest.TestCase):
+    @hostcc.posix_only('ThreadSanitizer')
     def test_each_pair_once_and_named_by_the_record(self):
         src = SRC.read_text()
         size = re.search(r'PT_OPEN = .*?, PT_AHEAD = [^,}]*', src).group(0)
@@ -54,7 +57,7 @@ class PartsQueue(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             c, x = pathlib.Path(d, 't.c'), pathlib.Path(d, 't')
             c.write_text(HARNESS % (f'enum {{ {size} }};', larger + '\n' + group, take))
-            subprocess.run(['clang', '-std=gnu11', '-O1', '-fsanitize=thread', '-pthread', str(c), '-o', str(x)], check=True)
+            hostcc.run(['clang', '-std=gnu11', '-O1', '-fsanitize=thread', '-pthread', str(c), '-o', str(x)], check=True)
             for n, workers, stop in ((1, 1, -1), (3, 8, -1), (2000, 1, -1), (2000, 7, -1), (2000, 8, 700)):
                 with self.subTest(n=n, workers=workers, stop=stop):
                     once, reached, bad, writes = map(int, subprocess.run([str(x), str(n), str(workers), str(stop)], check=True, capture_output=True, text=True, timeout=120).stdout.split())
@@ -109,7 +112,7 @@ int main(void) {
         with tempfile.TemporaryDirectory() as d:
             c, x = pathlib.Path(d, 't.c'), pathlib.Path(d, 't')
             c.write_text(code)
-            subprocess.run(['clang', '-std=gnu11', '-fsanitize=address,undefined', '-I', str(SRC.parent), str(c), '-o', str(x)], check=True)
+            hostcc.run(['clang', '-std=gnu11', '-fsanitize=address,undefined', '-I', str(SRC.parent), str(c), '-o', str(x)], check=True)
             subprocess.run([str(x)], check=True, cwd=d)
 
     def test_only_a_full_disk_leaves_the_note_that_room_helps(self):
@@ -141,7 +144,7 @@ int main(void) {
         with tempfile.TemporaryDirectory() as d:
             c, x = pathlib.Path(d, 't.c'), pathlib.Path(d, 't')
             c.write_text(code)
-            subprocess.run(['clang', '-std=gnu11', '-fsanitize=address,undefined', str(c), '-o', str(x)], check=True)
+            hostcc.run(['clang', '-std=gnu11', '-fsanitize=address,undefined', str(c), '-o', str(x)], check=True)
             subprocess.run([str(x)], check=True, cwd=d)
         run = src.split('int nxhost_vk_prepare_parts(', 1)[1]
         self.assertLess(run.index('pt_short(0);'), run.index('if (!pt_room()) {'))

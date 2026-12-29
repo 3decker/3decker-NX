@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import unittest
 
+import hostcc  # noqa: E402
+
 GFX = Path(__file__).resolve().parents[2] / 'gfx'
 
 HEAD = r"""
@@ -42,8 +44,8 @@ class SparseStrong(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / 't.c'
             f.write_text(HEAD + s[i:s.index('\n}\n', i) + 3] + MAIN)
-            subprocess.run(['cc', '-std=gnu11', '-w', str(f), '-o', 't'], cwd=tmp, check=True)
-            subprocess.run(['./t'], cwd=tmp, check=True)
+            hostcc.run(['cc', '-std=gnu11', '-w', str(f), '-o', 't'], cwd=tmp, check=True)
+            subprocess.run([Path(tmp) / 't'], cwd=tmp, check=True)
 
     def test_off_by_default_on_the_adreno_740_with_turnip(self):
         s = (GFX / 'vk_android/vka_sparse.c').read_text()
@@ -53,7 +55,7 @@ class SparseStrong(unittest.TestCase):
                 ' assert(vks_default(VK_DRIVER_ID_QUALCOMM_PROPRIETARY, 0x43050a01)); }\n')
         with tempfile.TemporaryDirectory() as d:
             c, exe = Path(d, 't.c'), Path(d, 't'); c.write_text(code)
-            subprocess.run(['cc', '-Werror', '-o', exe, c], check=True)
+            hostcc.run(['cc', '-Werror', '-o', exe, c], check=True)
             subprocess.run([exe], check=True)
 
 

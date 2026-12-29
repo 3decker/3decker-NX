@@ -126,8 +126,10 @@ class Workers(unittest.TestCase):
     def test_unreadable_file_is_named_once(self):
         bad = Path(self.files[1][0])
         bad.write_bytes(split.zstd_mod().compress(b'BNSH' + bytes(64))[:-9])
-        one, _, said_one = self.scan(1)
-        many, _, said = self.scan(3)
+        # the phone has no zstd command; with one, the text of its failure is another in a worker on Windows, whose interpreter starts no daemon threads
+        with patch.object(split, '_ZSTD_CMD', None), patch.dict(os.environ, PATH=''):
+            one, _, said_one = self.scan(1)
+            many, _, said = self.scan(3)
         self.assertEqual(many, one)
         self.assertEqual([l for l in said.splitlines() if '[RED]' in l], [l for l in said_one.splitlines() if '[RED]' in l])
 

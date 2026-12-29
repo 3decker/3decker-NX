@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import unittest
 
+import hostcc  # noqa: E402
+
 VK = Path(__file__).resolve().parents[2] / 'gfx/vk_android'
 
 TEST = r"""
@@ -39,8 +41,8 @@ class SparseRoom(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / 't.c'
             f.write_text(TEST)
-            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-I', str(VK), str(f), '-o', 't'], cwd=tmp, check=True)
-            subprocess.run(['./t'], cwd=tmp, check=True)
+            hostcc.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-I', str(VK), str(f), '-o', 't'], cwd=tmp, check=True)
+            subprocess.run([Path(tmp) / 't'], cwd=tmp, check=True)
 
 
 if __name__ == '__main__':

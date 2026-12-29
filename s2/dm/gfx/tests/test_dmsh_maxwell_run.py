@@ -292,6 +292,7 @@ def rounded(value, bits, greatest, mode):
     return math.copysign(x, value) if value else 0.0
 
 
+@unittest.skipUnless(fixture.XLATE and fixture.VAL and fixture.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class IntegerToFloat(unittest.TestCase):
     def test_every_rounding(self):
         # I2F.F16 from 16 and 32 bits in each direction, and I2F.F32 / .F64 from a pair of registers or constant words
@@ -314,6 +315,7 @@ class IntegerToFloat(unittest.TestCase):
                     self.assertEqual(got[:len(want)].hex(), want.hex())
 
 
+@unittest.skipUnless(fixture.XLATE and fixture.VAL and fixture.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class IntegerToInteger(unittest.TestCase):
     def test_cut_to_a_small_size(self):
         # I2I from 32 bits: upper bits zero, for signed sizes too; saturated, a signed result keeps its sign. As a console answers (recorded results of I2I.S8.S32 and I2I.S16.S32.SAT)
@@ -327,6 +329,7 @@ class IntegerToInteger(unittest.TestCase):
                 with self.subTest(bits=bits, sign=sign, sat=sat, value=hex(v)): self.assertEqual(hex(execute(mod, c3([v]))[0][SINK]), hex(want))
 
 
+@unittest.skipUnless(fixture.XLATE and fixture.VAL and fixture.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class KnownNan(unittest.TestCase):
     def test_folded(self):
         # Operands known at translation: FSET .NE and .EQU with a NaN, FADD.SAT of a NaN. A console compares NE ordered (recorded results of FSETP.NE 3 and FSETP.EQU 2) and saturates a NaN to 0
@@ -340,6 +343,7 @@ class KnownNan(unittest.TestCase):
             with self.subTest(a=hex(a), b=hex(b), op=hex(op)): self.assertEqual(hex(execute(mod, {})[0][SINK]), hex(want))
 
 
+@unittest.skipUnless(fixture.XLATE and fixture.VAL and fixture.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class Vertices(unittest.TestCase):
     def test_out(self):
         # OUT with its stream in a register, an immediate and a constant: 39 emits the vertex, 40 then ends the primitive. The output handle in Ra goes on to Rd, whose value nothing else needs
@@ -377,6 +381,7 @@ FLOATS = ((0, 0x3f800000), (0x3f800000, 0xbf800000), (0x80000000, 0), (0xc228000
 HALVES = ((0x3c00bc00, 0x3c003c00), (0, 0x7bff3c00), (0x7bff0400, 0x7bff8400), (0x5640c248, 0x3555b800))
 
 
+@unittest.skipUnless(fixture.XLATE and fixture.VAL and fixture.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class Atomics(unittest.TestCase):
     def forms(self):
         """(name, op, size, code, where the counter is, whether the old value comes back)"""
@@ -413,6 +418,7 @@ class Atomics(unittest.TestCase):
                         if name != 'atoms': self.assertEqual(set(storage), {index})
 
 
+@unittest.skipUnless(fixture.XLATE and fixture.VAL and fixture.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class Memory(unittest.TestCase):
     SIZES = {0: (1, False), 1: (1, True), 2: (2, False), 3: (2, True), 4: (4, False), 5: (8, False), 6: (16, False)}
 
@@ -494,6 +500,7 @@ class ImageLane(Lane):
         else: super().store(p, v)
 
 
+@unittest.skipUnless(fixture.XLATE and fixture.VAL and fixture.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class Surfaces(unittest.TestCase):
     """R4.. = the coordinates, R8.. = the data, R12 = the handle; results from R0"""
     COORD, DATA, HANDLE = 4, 8, 12
@@ -563,6 +570,7 @@ class Surfaces(unittest.TestCase):
 
 # ---- special registers, FCHK ----
 
+@unittest.skipUnless(fixture.XLATE and fixture.VAL and fixture.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class Registers(unittest.TestCase):
     def test_special_registers(self):
         invocation = {'workgroup': (3, 5, 7), 'local': (2, 1, 0)}
@@ -601,6 +609,7 @@ class Registers(unittest.TestCase):
                     elif b in edge or a in edge[:-2]: self.assertEqual(shared[SINK], 1)
 
 
+@unittest.skipUnless(fixture.XLATE and fixture.VAL and fixture.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class HalfMultiply(unittest.TestCase):
     def test_products(self):
         # F16 operands in both halves, FMZ (39 / 37: 2) making a zero factor's product zero; NaN compares by kind
@@ -701,6 +710,7 @@ class PixelRunner(unittest.TestCase):
         return packed + [0xaaaaaaaa] * (4 - len(packed))
 
 
+@unittest.skipUnless(fixture.XLATE and fixture.VAL and fixture.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class Pixel(PixelRunner):
     def test_interpolation_at_an_offset(self):
         # The offset word: x in bits 8..11, y in 24..27, in sixteenths of a pixel

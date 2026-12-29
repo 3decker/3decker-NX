@@ -493,7 +493,7 @@ int main(void) {
             source = Path(tmp) / "sparse.c"
             source.write_text('#include "nvn_mapring.h"\n' + code, encoding="utf-8", newline="")
             exe = source.with_suffix("")
-            subprocess.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined", "-I", GFX / "nvn",
+            hostcc.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined", "-I", GFX / "nvn",
                             "-pthread", "-I", GFX / "vk_android", source, "-o", exe], check=True)
             subprocess.run([exe], check=True)
 
@@ -549,7 +549,7 @@ int main(void) {
             source = Path(tmp) / "view.c"
             source.write_text('#include "nvn_mapring.h"\n' + code, encoding='utf-8', newline='')
             exe = source.with_suffix("")
-            subprocess.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined", "-I", GFX / "nvn", "-pthread", source, "-o", exe], check=True)
+            hostcc.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined", "-I", GFX / "nvn", "-pthread", source, "-o", exe], check=True)
             subprocess.run([exe], check=True)
 
     def test_idle_views_are_kept_until_their_memory_changes(self):
@@ -675,7 +675,7 @@ int main(void) {
         with tempfile.TemporaryDirectory() as tmp:
             source, binary = Path(tmp, "test.c"), Path(tmp, "test")
             source.write_text('#include "nvn_mapring.h"\n' + code, encoding='utf-8', newline='')
-            subprocess.run(["clang", "-std=gnu11", "-Wall", "-Werror", "-Wno-unused-function", "-fsanitize=address,undefined", "-I", GFX / "nvn",
+            hostcc.run(["clang", "-std=gnu11", "-Wall", "-Werror", "-Wno-unused-function", "-fsanitize=address,undefined", "-I", GFX / "nvn",
                             "-pthread", str(source), "-o", str(binary)], check=True)
             subprocess.run([str(binary)], check=True)
 
@@ -737,7 +737,7 @@ int main(void) {
             source = Path(tmp) / "walk.c"
             source.write_text('#include "nvn_mapring.h"\n' + code, encoding='utf-8', newline='')
             exe = source.with_suffix("")
-            subprocess.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined", "-I", GFX / "nvn", "-pthread", source, "-o", exe], check=True)
+            hostcc.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined", "-I", GFX / "nvn", "-pthread", source, "-o", exe], check=True)
             subprocess.run([exe], check=True)
 
     def test_pointer_table_covers_virtual_pages(self):
@@ -808,9 +808,10 @@ int main(void) {
             source = Path(tmp) / "table.c"
             source.write_text('#include "nvn_mapring.h"\n' + code, encoding='utf-8', newline='')
             exe = source.with_suffix("")
-            subprocess.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined", "-I", GFX / "nvn", "-pthread", source, "-o", exe], check=True)
+            hostcc.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined", "-I", GFX / "nvn", "-pthread", source, "-o", exe], check=True)
             subprocess.run([exe], check=True)
 
+    @hostcc.posix_only('data aligned to 16 KB (8 KB at most there)')
     def test_buffer_address_places_its_pages(self):
         """A shader can write a buffer through its address before any command names the pages."""
         nvn = (GFX / "nvn/hle_nvn.c").read_text(encoding='utf-8')
@@ -932,10 +933,11 @@ int main(void) {
             source = Path(tmp) / "buffer.c"
             source.write_text('#include "nvn_mapring.h"\n' + code, encoding='utf-8', newline='')
             exe = source.with_suffix("")
-            subprocess.run(["cc", "-std=gnu11", "-Werror", "-Wno-unused-function", "-fsanitize=address,undefined", "-I", GFX / "nvn",
+            hostcc.run(["cc", "-std=gnu11", "-Werror", "-Wno-unused-function", "-fsanitize=address,undefined", "-I", GFX / "nvn",
                             "-pthread", source, "-o", exe], check=True)
             subprocess.run([exe], check=True)
 
+    @hostcc.posix_only('data aligned to 16 KB (8 KB at most there)')
     def test_texture_before_full_map(self):
         nvn = (GFX / "nvn/hle_nvn.c").read_text(encoding='utf-8')
         code = r"""
@@ -1087,7 +1089,7 @@ int main(void) {
             source = Path(tmp) / "virtual.c"
             source.write_text('#include "nvn_mapring.h"\n' + code, encoding='utf-8', newline='')
             exe = source.with_suffix("")
-            subprocess.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined", "-I", GFX / "nvn",
+            hostcc.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined", "-I", GFX / "nvn",
                             "-pthread", source, "-o", exe], check=True)
             subprocess.run([exe], check=True)
 

@@ -1,6 +1,8 @@
 """Thread placement on Android (vka_worker.c aff_check): the replay thread on the fastest cores although they are parked at times, and the threads of Switch core 0 first."""
 import pathlib, shutil, subprocess, tempfile, unittest
 
+import hostcc  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 STUBS = r'''
 #include <assert.h>
@@ -99,12 +101,13 @@ int main(void) {
 
 @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler')
 class Affinity(unittest.TestCase):
+    @hostcc.posix_only("Linux's scheduler calls and fmemopen")
     def test_placement(self):
         s = (ROOT / 'dm/gfx/vk_android/vka_worker.c').read_text()
         a = s.index('#define AFF_THREADS'); b = s.index('// ---------- Queue dependencies', a)
         with tempfile.TemporaryDirectory() as d:
             c = pathlib.Path(d, 't.c'); c.write_text(STUBS + s[a:b] + TEST)
-            subprocess.run(['cc', '-std=gnu11', '-fsanitize=address,undefined', '-Wall', '-Wno-unused-function', '-Wno-unused-but-set-variable', '-I', str(ROOT / 'dm/gfx/vk_android'), str(c), '-o', d + '/t'], check=True)
+            hostcc.run(['cc', '-std=gnu11', '-fsanitize=address,undefined', '-Wall', '-Wno-unused-function', '-Wno-unused-but-set-variable', '-I', str(ROOT / 'dm/gfx/vk_android'), str(c), '-o', d + '/t'], check=True)
             subprocess.run([d + '/t'], check=True)
 
 

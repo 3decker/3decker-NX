@@ -90,6 +90,7 @@ class StrictEntries(unittest.TestCase):
         self.assertEqual(os.environ['DMSH_VK_DELTA_FROM'], self.roots)
         return index
 
+    @unittest.skipUnless(hasattr(os, 'O_DIRECTORY'), "the phone's Prepare holds its results folder open by a descriptor (O_DIRECTORY, dir_fd)")
     def test_real_records_and_title_update(self):
         old = self.build(1)
         self.assertEqual((self.allowed, self.paths), ({}, os.devnull))
@@ -98,6 +99,7 @@ class StrictEntries(unittest.TestCase):
         self.build(2)
         self.assertEqual((self.allowed, self.paths), (self.hashes, self.roots))
 
+    @unittest.skipUnless(hasattr(os, 'O_DIRECTORY'), "the phone's Prepare holds its results folder open by a descriptor (O_DIRECTORY, dir_fd)")
     def test_control_change_invalidates_pixel_and_vertex_only(self):
         self.build(1)
         path = self.pkg / 'ps.bin'
@@ -109,12 +111,14 @@ class StrictEntries(unittest.TestCase):
         self.build(2)
         self.assertEqual(self.allowed, {self.keys[2]: '3'*16})
 
+    @unittest.skipUnless(hasattr(os, 'O_DIRECTORY'), "the phone's Prepare holds its results folder open by a descriptor (O_DIRECTORY, dir_fd)")
     def test_new_compiler_forces_clean_build(self):
         self.build(1)
         self.tool.return_value = 'compiler-two'
         self.build(2)
         self.assertEqual((self.allowed, self.paths), ({}, os.devnull))
 
+    @unittest.skipUnless(hasattr(os, 'O_DIRECTORY'), "the phone's Prepare holds its results folder open by a descriptor (O_DIRECTORY, dir_fd)")
     def test_untrusted_jobs_do_not_use_or_publish_receipts(self):
         self.build(1)
         for key, value in [('DMSH_VK_LOOSE','1'), ('DMSH_VK_RAW','1'), ('DMSH_VK_REQUIRE_ALL','0'),
@@ -126,6 +130,7 @@ class StrictEntries(unittest.TestCase):
         self.assertFalse(self.build(2).exists())
         self.assertEqual((self.allowed, self.paths), ({}, os.devnull))
 
+    @unittest.skipUnless(hasattr(os, 'O_DIRECTORY'), "the phone's Prepare holds its results folder open by a descriptor (O_DIRECTORY, dir_fd)")
     def test_marker_change_and_cut_build_cannot_prime(self):
         with self.assertRaisesRegex(SystemExit, 'package changed'):
             self.build(1, lambda: self.marker.write_text('b'*64))
@@ -135,6 +140,7 @@ class StrictEntries(unittest.TestCase):
         self.assertFalse(self.index.exists())
         self.assertFalse((self.out / '.split-source').is_file())
 
+    @unittest.skipUnless(hasattr(os, 'O_DIRECTORY'), "the phone's Prepare holds its results folder open by a descriptor (O_DIRECTORY, dir_fd)")
     def test_a_recorded_failure_leaves_receipts_of_the_rest(self):
         self.failed = {self.keys[1]}   # the pixel shader did not build, and the build said so: its vertex shader was padded without it, so only the compute shader is evidence
         index = self.build(1, lambda: self.hashes.pop(self.keys[1]))
@@ -142,12 +148,14 @@ class StrictEntries(unittest.TestCase):
         self.assertEqual(len(index.read_text().splitlines()), 1)
         self.assertTrue((self.out / '.split-source').is_file())
 
+    @unittest.skipUnless(hasattr(os, 'O_DIRECTORY'), "the phone's Prepare holds its results folder open by a descriptor (O_DIRECTORY, dir_fd)")
     def test_reused_hash_is_verified_before_new_receipt(self):
         prior = self.build(1).read_bytes()
         with self.assertRaisesRegex(SystemExit, 'inconsistent'):
             self.build(2, lambda: self.hashes.update({self.keys[2]: '0'*16}))
         self.assertEqual([p.read_bytes() for p in self.index.glob('*.tsv')], [prior])
 
+    @unittest.skipUnless(hasattr(os, 'O_DIRECTORY'), "the phone's Prepare holds its results folder open by a descriptor (O_DIRECTORY, dir_fd)")
     def test_unavailable_cache_does_not_break_preparation(self):
         with patch.object(prep, 'save_index', side_effect=OSError('no space')):
             self.assertFalse(self.build(1).exists())

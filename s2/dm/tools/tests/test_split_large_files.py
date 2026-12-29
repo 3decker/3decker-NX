@@ -36,6 +36,7 @@ class LargeFiles(unittest.TestCase):
             for large in 1 << 20, 100:
                 with mock.patch.object(split, 'LARGE_FILE', large): b = split.whole(path)
                 self.assertEqual((b[:], len(b), b[4999], b.find(data[4000:4010])), (data, 5000, data[4999], data.find(data[4000:4010])))
+                b = None   # (Windows does not delete a mapped file)
 
 
 if __name__ == '__main__': unittest.main()

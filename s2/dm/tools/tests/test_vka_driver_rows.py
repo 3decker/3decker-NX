@@ -4,6 +4,8 @@ import subprocess
 import tempfile
 import unittest
 
+import hostcc  # noqa: E402
+
 DM = Path(__file__).resolve().parents[2]
 CODE = r"""
 #include <assert.h>
@@ -56,7 +58,7 @@ class DriverRows(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             c, exe = Path(tmp) / "rows.c", Path(tmp) / "rows"
             c.write_text(CODE)
-            subprocess.run(["cc", "-O2", "-std=gnu11", "-I", str(DM / "gfx/vk_android"), "-I", str(DM / "gfx/nvn"), "-I", str(DM / "gfx/nvn/include"),
+            hostcc.run(["cc", "-O2", "-std=gnu11", "-I", str(DM / "gfx/vk_android"), "-I", str(DM / "gfx/nvn"), "-I", str(DM / "gfx/nvn/include"),
                             str(c), str(DM / "gfx/vk_android/vka_bind.c"), "-o", str(exe)], check=True)
             print(subprocess.run([str(exe), "time"], check=True, capture_output=True, text=True).stdout.strip())
 

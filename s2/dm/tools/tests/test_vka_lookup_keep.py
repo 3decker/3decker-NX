@@ -4,6 +4,8 @@ import subprocess
 import tempfile
 import unittest
 
+import hostcc  # noqa: E402
+
 GFX = Path(__file__).resolve().parents[2] / "gfx"
 
 
@@ -17,6 +19,7 @@ def function(source, start):
 
 
 class LookupKeep(unittest.TestCase):
+    @hostcc.posix_only('a file mapped shared and over another mapping (MAP_FIXED)')
     def test_nothing_stale(self):
         nvn = (GFX / "nvn/hle_nvn.c").read_text()
         mem = (GFX / "vk_android/vka_mem.c").read_text()
@@ -159,7 +162,7 @@ int main(void) {
             source = Path(tmp) / "keep.c"
             source.write_text(code)
             exe = source.with_suffix("")
-            subprocess.run(["cc", "-std=gnu11", "-O1", "-g", "-Werror", "-Wno-unused-function", "-fsanitize=address,undefined", "-pthread", "-I", GFX / "nvn", source, "-o", exe], check=True)
+            hostcc.run(["cc", "-std=gnu11", "-O1", "-g", "-Werror", "-Wno-unused-function", "-fsanitize=address,undefined", "-pthread", "-I", GFX / "nvn", source, "-o", exe], check=True)
             subprocess.run([exe], check=True)
 
 

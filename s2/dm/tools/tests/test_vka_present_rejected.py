@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
+import hostcc  # noqa: E402
+
 SRC = Path(__file__).resolve().parents[2] / 'gfx/vk_android/vka_present.c'
 
 PRE = r"""
@@ -83,8 +85,8 @@ class RejectedPresent(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / 't.c'
             f.write_text(PRE + destroy + MAIN.replace('@SLOT@', slot).replace('@SENT@', sent))
-            subprocess.run(['cc', '-std=gnu11', '-w', str(f), '-o', 't'], cwd=tmp, check=True)
-            r = subprocess.run(['./t'], cwd=tmp, capture_output=True, text=True)
+            hostcc.run(['cc', '-std=gnu11', '-w', str(f), '-o', 't'], cwd=tmp, check=True)
+            r = subprocess.run([Path(tmp) / 't'], cwd=tmp, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout)
 
 

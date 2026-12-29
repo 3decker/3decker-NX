@@ -24,6 +24,8 @@ import nso
 import split_romfs
 import split_source
 
+import hostcc  # noqa: E402
+
 APP = f'{TITLE:016X}'
 PAK = 're_chunk_000.pak'
 
@@ -141,9 +143,10 @@ class Source(unittest.TestCase):
         return result.stdout
 
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
+    @hostcc.posix_only("a file's inode and change time, by which the phone knows the two parts again")
     def test_native_reader(self):
         exe = self.first.parent / 'mount'
-        subprocess.run(['cc', '-I', REPO / 'dm/host', Path(__file__).with_name('split_mount.c'), '-o', exe], check=True)
+        hostcc.run(['cc', '-I', REPO / 'dm/host', Path(__file__).with_name('split_mount.c'), '-o', exe], check=True)
         for reverse in (False,True):
             self.archive(reverse=reverse)
             self.pack('--code-only')
@@ -419,6 +422,7 @@ class Source(unittest.TestCase):
             raw = struct.pack('<4sBBHIIQqqqqq', b'KPKA', 4, 2, 0, 1, 0, 5, 64, len(payload), len(data), 2, 0) + payload
             self.tree[PAK] = raw
             self.archive()
+            romfs.refresh_mounts()   # as each Prepare does: Windows gives files written within 16 ms one time, so the mount before would pass for this one
             path = str(self.virtual / PAK)
             ss.kpka_blocks.cache_clear()
             out = []
@@ -489,6 +493,7 @@ class Source(unittest.TestCase):
                                  len(block), 1, 80 | (len(raw) << 42))
             self.tree[PAK] = header + raw
             self.archive()
+            romfs.refresh_mounts()
             path = str(self.virtual / PAK)
             ss.kpka_blocks.cache_clear()
             out = []

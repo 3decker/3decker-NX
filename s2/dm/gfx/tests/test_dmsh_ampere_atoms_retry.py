@@ -50,6 +50,7 @@ def limit_step(op, current, limit):
     return current - 1 if 1 <= current <= limit else limit
 
 
+@unittest.skipUnless(matrix.XLATE and matrix.VAL and matrix.DIS, 'requires dmsh_xlate and SPIR-V Tools')
 class CounterRetry(unittest.TestCase):
     def test_atomic_only(self):
         for op, rd in product((3, 4), (6, 255)):

@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import unittest
 
+import hostcc  # noqa: E402
+
 VK = Path(__file__).resolve().parents[2] / "gfx/vk_android"
 
 
@@ -51,7 +53,7 @@ int main(void) {
 """
         with tempfile.TemporaryDirectory() as tmp:
             exe = Path(tmp) / "stages"
-            subprocess.run(["cc", "-std=gnu11", "-D_GNU_SOURCE", "-Wall", "-Werror", "-I", nvn, "-I", nvn / "include",
+            hostcc.run(["cc", "-std=gnu11", "-Wall", "-Werror", "-I", nvn, "-I", nvn / "include",
                             "-x", "c", "-", "-o", exe], input=code, text=True, check=True)
             subprocess.run([exe], check=True)
 
@@ -62,8 +64,8 @@ int main(void) {
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "bind.c"
             src.write_text(PRE + writer + retry + RUN)
-            subprocess.run(["cc", "-std=gnu11", "-D_GNU_SOURCE", "-pthread", "-I", VK, src, "-o", "bind"], cwd=tmp, check=True)
-            subprocess.run(["./bind"], cwd=tmp, check=True)
+            hostcc.run(["cc", "-std=gnu11", "-pthread", "-I", VK, src, "-o", "bind"], cwd=tmp, check=True)
+            subprocess.run([Path(tmp) / 'bind'], cwd=tmp, check=True)
             req = Path(tmp) / "layer/req"
             self.assertEqual(sorted(p.stem for p in req.glob("*.ctl")), [f"{i:016x}" for i in range(1, 10)])
             for f in req.glob("*.ctl"):

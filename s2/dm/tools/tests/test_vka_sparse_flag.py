@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import unittest
 
+import hostcc  # noqa: E402
+
 GFX = Path(__file__).resolve().parents[2] / 'gfx'
 
 
@@ -21,8 +23,8 @@ class SparseFlag(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / 'sparse.c'
             f.write_text(source())
-            subprocess.run(['cc', '-std=gnu11', '-w', '-I', str(GFX / 'nvn/include'), str(f), '-o', 'sparse'], cwd=tmp, check=True)
-            subprocess.run(['./sparse'], cwd=tmp, check=True)
+            hostcc.run(['cc', '-std=gnu11', '-w', '-I', str(GFX / 'nvn/include'), str(f), '-o', 'sparse'], cwd=tmp, check=True)
+            subprocess.run([Path(tmp) / 'sparse'], cwd=tmp, check=True)
 
 
 TYPES = r"""

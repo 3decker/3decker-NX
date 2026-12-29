@@ -2,13 +2,16 @@
 // posix_on_windows.h, beside it, is the save code's fuller set
 #pragma once
 #if defined(_WIN32) && !defined(__ASSEMBLER__)
+#include <direct.h>
 #include <errno.h>
 #include <io.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/time.h>
 #include <sys/types.h>
+#include <sys/utime.h>
 #include <time.h>
 __declspec(dllimport) unsigned long __stdcall GetCurrentThreadId(void);
 __attribute__((constructor)) static void posix_binary(void) { _set_fmode(0x8000); }   // files as their bytes: no CR LF, no end at 0x1a
@@ -44,6 +47,9 @@ static inline int posix_fallocate_small(int fd, long long at, long long n) { lon
 #define getpagesize() 4096
 #define pipe(fds) _pipe(fds, 65536, 0x8000)
 #define alarm(s) ((void)(s))   // a test's own watchdog: the runner's timeout ends one that hangs
+#define mkdir(p, mode) _mkdir(p)
+static inline int posix_utimes(const char *p, const struct timeval t[2]) { struct __utimbuf64 u = {t[0].tv_sec, t[1].tv_sec}; return _utime64(p, &u); }   // whole seconds
+#define utimes posix_utimes
 typedef unsigned id_t;
 #ifndef O_NOFOLLOW
 #define O_NOFOLLOW 0
