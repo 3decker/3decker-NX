@@ -151,6 +151,13 @@ void *module_sym(module_t *m, const char *name);
 int dm_stack_region_matches(uint64_t start, uint64_t end);   // hle_svc.c: [start, end) is the guest's stack region
 uint64_t dm_stack_place(uint64_t size, uint64_t align, uint64_t align_offset, uint64_t guard);   // hle_svc.c: the first free place for a stack with its guards, 0 when none fits
 void *guest_module_sym(uintptr_t base, const char *name);   // loader.c: a definition in the loaded module at exactly this base (nn::ro::LookupModuleSymbol by base)
+// Nintendo's SDK among the modules loaded at startup: the one named "sdk", else the first that defines nn::mem::StandardAllocator::Allocate. A game can ship nnSdk under a subsdk name and no "sdk"
+// at all (Hogwarts Legacy for the Switch 2: main + subsdk0, issues 4470 and 4456: looked up by the name alone, its allocator was "not found in the SDK" and the host stopped). NULL = none
+static inline module_t *dm_sdk_module(void) {
+    for (int i = 0; i < g_nmod; i++) if (!g_mod[i].nro && !strcmp(g_mod[i].name, "sdk")) return &g_mod[i];
+    for (int i = 0; i < g_nmod; i++) if (!g_mod[i].nro && g_mod[i].nsym && module_sym(&g_mod[i], "_ZN2nn3mem17StandardAllocator8AllocateEm")) return &g_mod[i];
+    return NULL;
+}
 int dm_sdk_major(void);   // SDK major version from the sdk module's version string (loader.c); 0 = unknown
 int dm_sdk_ounce(void);   // 1 when the sdk module was built for the Switch 2 (its spec string "spec: Ounce", loader.c)
 int dm_sdk_nvn2_item(unsigned item, int *out);   // a constant NVN2's own nvnDeviceGetInteger answers for item, read from the sdk module (loader.c); 0 when it has none
