@@ -1289,6 +1289,7 @@
     <string name="prepare_incomplete">Ce jeu démarre incomplet. Fichiers illisibles : %1$d. Shaders non traduits : %2$d. Des parties de l\'image peuvent manquer.</string>
     <string name="prepare_no_shaders_in_files">L\'application n\'a trouvé aucun shader dans les fichiers de ce jeu : elle les crée pendant que vous jouez. Les premières minutes peuvent être noires ou incomplètes.</string>
     <string name="prepare_no_shader_built">" Aucun shader de ce jeu n\'a pu être traduit : il n\'est pas jouable avec cette version de l\'application."</string>
+    <string name="prepare_too_many_shaders_not_built">" Trop de shaders de ce jeu n\'ont pas pu être traduits : %1$s sur %2$s. Aucune bibliothèque de shaders n\'a été créée : il n\'est pas jouable avec cette version de l\'application."</string>
     <string name="prepare_search_read_error">" L\'application n\'a pas pu lire tous les fichiers du jeu et n\'a pas trouvé ses shaders. Copiez de nouveau le jeu sur cet appareil, puis touchez Réessayer."</string>
     <string name="prepare_search_again">Rechercher à nouveau les shaders</string>
     <string name="prepare_graphics_not_supported">Ce jeu dessine d\'une façon que l\'application ne sait pas encore afficher : il n\'est pas jouable avec cette version de l\'application.</string>

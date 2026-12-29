@@ -89,6 +89,11 @@ final class PrepareText {
         // the game's own decoder ended on a stream (Yoshi and the Mysterious Book: its nn::diag abort): Try anyway leaves that stream out and starts the decoder again
         if (red.contains("archive decoder service exited"))
             return new Failure(what + Words.s("prepare_the_game_s_decoder_stopped", " The game's own decoder stopped on part of your game. Tap Retry, or Try anyway to prepare without that part (it may not show)."), detail, FIX_ANYWAY);
+        java.util.regex.Matcher built = NOT_BUILT.matcher(red);
+        if (generated && built.find() && tooMany(built))
+            return new Failure(what + (built.group(1).equals(built.group(2))
+                    ? Words.s("prepare_no_shader_built", " None of this game's shaders could be translated, so it cannot be played with this version of the app.")
+                    : Words.s("prepare_too_many_shaders_not_built", " Too many of this game's shaders could not be translated: %1$s of %2$s. No shader library was made, so it cannot be played with this version of the app.", built.group(1), built.group(2))), detail, FIX_RETRY);
         if (!generated && red.contains("did not build: no library written"))
             return new Failure(what + Words.s("prepare_some_shaders_could_not_be", " Some shaders could not be translated, so no shader library was made. Try anyway makes it without them (those parts may not show)."), detail, FIX_ANYWAY);
         if (red.contains("are not in the package"))
@@ -100,13 +105,22 @@ final class PrepareText {
 
     /**
      * A stop on single items, of a game with no bundled profile: files or parts the search cannot read in a dump whose checksums are right (a damaged one says so
-     * instead), or some shaders that do not translate (not all of them: then the tools are at fault)
+     * instead), or some shaders that do not translate (not {@link #tooMany})
      */
     static boolean canLeaveOut(String red) {
         if (red == null) return false;
         if (red.contains("cannot publish a complete shader survey") || red.contains("archive decoder service exited")) return true;
         java.util.regex.Matcher m = NOT_BUILT.matcher(red);
-        return m.find() && !m.group(1).equals(m.group(2));
+        return m.find() && !tooMany(m);
+    }
+
+    /** The shaders a library may be written without: up to FEW_NOT_BUILT, or one in NOT_BUILT_SHARE of the game's (prepare_partial.py FEW and SHARE, the same numbers) */
+    static final int FEW_NOT_BUILT = 5, NOT_BUILT_SHARE = 20;
+
+    /** m: a found NOT_BUILT. All, or more than the limit: the tools or the kept results are at fault, or most of the picture would be missing */
+    private static boolean tooMany(java.util.regex.Matcher m) {
+        long bad = Long.parseLong(m.group(1)), total = Long.parseLong(m.group(2));
+        return bad >= total || bad > FEW_NOT_BUILT && bad * NOT_BUILT_SHARE > total;
     }
 
     /**

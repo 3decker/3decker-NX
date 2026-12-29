@@ -1273,6 +1273,7 @@
     <string name="prepare_incomplete">此游戏以不完整的状态启动。无法读取的文件：%1$d。无法转换的着色器：%2$d。部分画面可能缺失。</string>
     <string name="prepare_no_shaders_in_files">应用在此游戏的文件中没有找到着色器，因此会在您游玩时创建。最初几分钟画面可能是黑的或不完整。</string>
     <string name="prepare_no_shader_built">" 此游戏的着色器一个也无法转换，因此无法用此版本的应用游玩。"</string>
+    <string name="prepare_too_many_shaders_not_built">" 此游戏有太多着色器无法转换：%2$s 个中有 %1$s 个。未创建着色器库，因此无法用此版本的应用游玩。"</string>
     <string name="prepare_search_read_error">" 应用无法读取游戏的全部文件，因此没有找到着色器。请将游戏重新复制到此设备，然后点按“重试”。"</string>
     <string name="prepare_search_again">重新查找着色器</string>
     <string name="prepare_graphics_not_supported">此游戏的绘制方式应用尚不支持，因此无法用此版本的应用游玩。</string>

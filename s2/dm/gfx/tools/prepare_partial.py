@@ -2,7 +2,7 @@
 
 The shaders step runs this only after prepare_shaders.py stopped on shaders that did not build (PackService leavesOut), with the same arguments. The kept results are used
 and the failed shaders tried again. What still fails is listed in <cache>/v-<DMSH_VK_CHAIN>/failed.tsv (key, stage, status, error) beside the library: ShaderLibs.failed
-counts its rows for the player and pack_android.py copies it. When no shader builds the tools are at fault, and no library is kept.
+counts its rows for the player and pack_android.py copies it. When none builds, or more than a few (too_many), no library is kept.
 After Asterwake's DMSH_VK_PARTIAL (5620caaa8, GPL-3.0), kept out of vk_android_build.py and prepare_shaders.py so that neither the library version nor the kept results change.
 """
 import json
@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import dmsh_chain
 
+FEW, SHARE = 5, 20   # PrepareText.java FEW_NOT_BUILT and NOT_BUILT_SHARE: the first try's stop is judged by the same numbers
 LIBRARY, RECORD, STATUS = 'dmsh_vk.lib', 'failed.tsv', '_vk_build.json'
 
 
@@ -23,12 +24,18 @@ def stages(path):
         return {c[3]: c[2] for c in (l.rstrip('\n').split('\t') for l in f) if len(c) > 4 and c[0].endswith('.bin')}
 
 
+def too_many(bad, total):
+    """Whether bad of total shaders are more than a library may lack: over FEW and over one in SHARE. A library without most of its game must not pass as finished"""
+    return bad > FEW and bad * SHARE > total
+
+
 def record(folder, stage_of):
-    """Lists the shaders the library in folder was written without → how many. Stops, and leaves no library, when none built"""
+    """Lists the shaders the library in folder was written without → how many. Stops, and leaves no library, when none built or too many did not"""
     results = json.loads((folder / STATUS).read_text(encoding='utf-8'))
     bad = [r for r in results if r['st'] != 'ok']
-    if bad and len(bad) == len(results):
+    if bad and (len(bad) == len(results) or too_many(len(bad), len(results))):
         for name in (dmsh_chain.STAMP, LIBRARY): (folder / name).unlink(missing_ok=True)
+        if len(bad) < len(results): sys.exit(f'[RED] {len(bad)} of {len(results)} shaders did not build: no library written (too many to go on without them)')
         sys.exit(f'[RED] none of {len(results)} shaders did build: no shader library was kept')
     out = folder / RECORD
     if not bad:

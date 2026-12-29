@@ -72,6 +72,15 @@ public final class PrepareTextJvmTest {
         check(PrepareText.canLeaveOut(cbc.reason), "two shaders of 45,863 never cost the library");
         check(!PrepareText.canLeaveOut("[RED] The .nup is damaged: x does not match its SHA-256") && !PrepareText.canLeaveOut("[RED] MemoryError") && !PrepareText.canLeaveOut(null)
                 && !PrepareText.canLeaveOut("[RED] 9 of 9 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)"), "a damaged dump, a full memory, tools that build nothing: not by itself");
+        for (String many : new String[] {"6 of 119", "3384 of 8157", "45000 of 45863"})
+            check(!PrepareText.canLeaveOut("[RED] " + many + " shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)"), "never without most of its shaders: " + many);
+        for (String few : new String[] {"5 of 6", "6 of 120", "548 of 36649"})
+            check(PrepareText.canLeaveOut("[RED] " + few + " shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)"), "goes on without a few: " + few);
+        for (String end : new String[] {"(DMSH_VK_REQUIRE_ALL)", "(too many to go on without them)"}) {   // the first try's line, prepare_partial.py's
+            f = PrepareText.toolStopped("Translating shaders", 1, "[RED] 3384 of 8157 shaders did not build: no library written " + end, log, true);
+            plain(f.text, "too many shaders");
+            check(f.text.contains("Too many") && f.text.contains("3384 of 8157") && f.fix.equals(PrepareText.FIX_RETRY), "says how many: " + f.text);
+        }
         f = PrepareText.toolStopped("Finding the shaders", 1, "[RED] 0100000000000000 uses guest vulkan; this Android renderer translates guest NVN", log, true);
         plain(f.text, "a game of another graphics API");
         check(f.fix.equals(PrepareText.FIX_NONE), "Retry would stop the same way: " + f.text);

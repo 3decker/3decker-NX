@@ -1307,6 +1307,7 @@
     <string name="prepare_incomplete">Game ini dimulai tidak lengkap. File yang tidak bisa dibaca: %1$d. Shader yang tidak bisa diterjemahkan: %2$d. Sebagian gambar mungkin hilang.</string>
     <string name="prepare_no_shaders_in_files">Aplikasi tidak menemukan shader di file game ini, jadi shader dibuat saat kamu bermain. Menit-menit pertama bisa hitam atau tidak lengkap.</string>
     <string name="prepare_no_shader_built">" Tidak ada shader game ini yang bisa diterjemahkan, jadi game tidak bisa dimainkan dengan versi aplikasi ini."</string>
+    <string name="prepare_too_many_shaders_not_built">" Terlalu banyak shader game ini yang tidak bisa diterjemahkan: %1$s dari %2$s. Pustaka shader tidak dibuat, jadi game tidak bisa dimainkan dengan versi aplikasi ini."</string>
     <string name="prepare_search_read_error">" Aplikasi tidak bisa membaca semua file game-mu, jadi shader-nya tidak ditemukan. Salin game ke perangkat ini lagi lalu ketuk Coba lagi."</string>
     <string name="prepare_search_again">Cari shader lagi</string>
     <string name="prepare_graphics_not_supported">Game ini menggambar dengan cara yang belum bisa ditampilkan aplikasi, jadi tidak bisa dimainkan dengan versi aplikasi ini.</string>

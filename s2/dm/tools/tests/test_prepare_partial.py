@@ -60,6 +60,26 @@ class Partial(unittest.TestCase):
         java = (REPO / 'android/app/src/main/java/dev/nxnative/android/PrepareText.java').read_text(encoding='utf-8')
         self.assertIn('red.contains("none of ") && red.contains("shaders did build")', java)
 
+    def rows(self, bad, total):
+        return [(f'{i:016x}', 'translation failed' if i < bad else 'ok', 'x' if i < bad else None) for i in range(total)]
+
+    def test_many_failed_shaders_leave_no_library(self):
+        for bad, total in ((6, 119), (3384, 8157), (45000, 45863)):
+            with self.subTest(bad=bad, total=total):
+                with self.assertRaisesRegex(SystemExit, rf'\[RED\] {bad} of {total} shaders did not build: no library written'): self.build(*self.rows(bad, total))
+                for name in (partial.LIBRARY, partial.dmsh_chain.STAMP, partial.RECORD): self.assertFalse((self.lib / name).exists(), name)
+
+    def test_few_failed_shaders_keep_the_library(self):
+        for bad, total in ((5, 6), (6, 120), (548, 36649), (2, 45863)):   # the last two: reports of 2.0.3
+            with self.subTest(bad=bad, total=total):
+                self.build(*self.rows(bad, total))
+                self.assertEqual(len((self.lib / partial.RECORD).read_text(encoding='utf-8').splitlines()), bad)
+                self.assertTrue((self.lib / partial.LIBRARY).is_file())
+
+    def test_the_launcher_has_the_same_limit(self):
+        java = (REPO / 'android/app/src/main/java/dev/nxnative/android/PrepareText.java').read_text(encoding='utf-8')
+        self.assertIn(f'FEW_NOT_BUILT = {partial.FEW}, NOT_BUILT_SHARE = {partial.SHARE};', java)
+
     def test_a_stopped_build_stays_stopped(self):
         with self.assertRaisesRegex(SystemExit, 'changed while'): self.build(stop='[RED] x changed while the library was written')
 
