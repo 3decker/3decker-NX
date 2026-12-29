@@ -134,10 +134,13 @@ static inline __attribute__((always_inline)) int walk(const vka_bstate *s, const
                 break; }
             case DMSH_VK_KIND_TEX: case DMSH_VK_KIND_TBUF: case DMSH_VK_KIND_TEX_UBO: case DMSH_VK_KIND_TEX_C2A: {
                 uint32_t word = b->kind == DMSH_VK_KIND_TEX_UBO && !noslot ? (uint32_t)ubo_word(s, st, reg, b->off + ubo_elem(b, k), 4, rd, ctx) : 0;
+                // A handle in two words is their OR in the shader, and either word may hold the texture (Unreal Engine 5: the sampler's word first in a third of its lights' handles)
+                int two = b->kind == DMSH_VK_KIND_TEX_UBO && !noslot && b->skind == DMSH_VK_KIND_SAMP_UBO && cnt == 1 && !(b->flags & DMSH_VK_BF_SAMP_RAW) && (b->sreg != reg || b->soff != b->off);
+                if (two) word |= (uint32_t)ubo_word(s, st, b->sreg, b->soff, 4, rd, ctx);
                 int tid = b->kind == DMSH_VK_KIND_TEX_UBO ? ubo_tex_id(s, word)
                         : b->kind == DMSH_VK_KIND_TEX_C2A ? texture_id(vka_c2_handle(ids, st, b->off + 8u * k), layout)
                         : noslot ? 0 : texture_id(vka_tex_slot(ids, st, (unsigned)reg), layout);
-                int sid = b->skind ? samp_of(s, ids, layout, st, b, k, 0, &raw_sampler, rd, ctx) : 0;
+                int sid = two ? ubo_samp_id(s, word) : b->skind ? samp_of(s, ids, layout, st, b, k, 0, &raw_sampler, rd, ctx) : 0;
                 if ((word >> 20) && b->skind == DMSH_VK_KIND_SAMP) {
                     // SeparateSamplerHandle ORs the two guest words (TextureHandle.ReadPackedId).
                     // The separate sampler already carries its host pool base. Combine local IDs first.
