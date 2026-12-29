@@ -98,7 +98,7 @@ recommend	gpu.vendor=0x5143,gpu.device=0x43050a01,driver.id=18	option.DM_VK_REPL
 option_group	shadows	Shadows	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental
 option	DM_DKB_SHADOW_HALF	Half size	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=shadows
 option	DM_DKB_SHADOW_QUARTER	A quarter	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=shadows
-option	DM_DKB_SHADOW_OFF	No shadows	The game draws no shadows. Experimental	settings group=shadows
+option	DM_DKB_SHADOW_OFF	No shadows	The game draws no shadows at all. Experimental	settings group=shadows
 option_group	detail	Distant detail	How far away things keep their full detail. Less detail is lighter. Experimental
 option	DM_DKB_TERRAIN_LOW	Less detail	Things change to a simpler shape sooner. Experimental	settings group=detail
 option	DM_DKB_TERRAIN_LOWEST	Least detail	Things change to a simpler shape much sooner, and you can see it happen. Experimental	settings group=detail

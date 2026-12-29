@@ -55,7 +55,7 @@ option	DM_FF_SHADOW_4096	Half size	Smaller shadows use less memory and graphics 
 option	DM_FF_SHADOW_2048	A quarter	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=shadows
 option	DM_FF_SHADOW_1024	An eighth	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=shadows
 option	DM_FF_SHADOW_512	A sixteenth	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=shadows
-option	DM_FF_SHADOW_OFF	No shadows	The game draws no shadows. Experimental	settings group=shadows
+option	DM_FF_SHADOW_OFF	No shadows	The game draws no shadows at all. Experimental	settings group=shadows
 option_group	reflections	Screen reflections	Reflections of what is on the screen. Lighter ones look blurrier. Experimental
 option	DM_FF_REFL_HALF	Half size	Draws these reflections at half size: blurrier and lighter. Experimental	settings group=reflections
 option	DM_FF_REFL_OFF	No reflections	Does not draw these reflections. The game's simpler ones stay. Experimental	settings group=reflections

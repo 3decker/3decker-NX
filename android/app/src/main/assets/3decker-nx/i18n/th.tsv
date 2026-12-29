@@ -6742,7 +6742,7 @@ A quarter	หนึ่งในสี่
 An eighth	หนึ่งในแปด
 A sixteenth	หนึ่งในสิบหก
 No shadows	ไม่มีเงา
-The game draws no shadows. Experimental	เกมจะไม่วาดเงา ทดลองใช้
+The game draws no shadows at all. Experimental	เกมจะไม่วาดเงา ทดลองใช้
 Screen reflections	แสงสะท้อนบนหน้าจอ
 Reflections of what is on the screen. Lighter ones look blurrier. Experimental	แสงสะท้อนของสิ่งที่อยู่บนหน้าจอ แบบที่เบากว่าจะเบลอกว่า ทดลองใช้
 Draws these reflections at half size: blurrier and lighter. Experimental	วาดแสงสะท้อนนี้ที่ขนาดครึ่งหนึ่ง เบลอขึ้นและเบาลง ทดลองใช้
