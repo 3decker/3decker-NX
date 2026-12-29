@@ -3,7 +3,7 @@ area	app
 kind	estabilidad
 status	en prueba
 tier	todas
-es	Un truco ya no debería cerrar un juego de Switch 2 al activarlo: algunos trucos escriben en una zona protegida del juego. Ahora la app detiene solo ese truco y dice por qué. En prueba.
-pt	Um cheat não deve mais fechar um jogo de Switch 2 ao ser ativado: alguns cheats escrevem em uma área protegida do jogo. Agora o app para só esse cheat e diz por quê. Em teste.
-en	A cheat should no longer close a Switch 2 game when it is turned on: some cheats write to a protected area of the game. The app now stops only that cheat and says why. Being tested.
+es	Un truco puede dejar de cerrar un juego de Switch 2 al activarlo: algunos trucos escriben en una zona protegida del juego. Ahora la app detiene solo ese truco y dice por qué. En prueba.
+pt	Um cheat pode deixar de fechar um jogo de Switch 2 ao ser ativado: alguns cheats escrevem em uma área protegida do jogo. Agora o app para só esse cheat e diz por quê. Em teste.
+en	A cheat may stop closing a Switch 2 game when it is turned on: some cheats write to a protected area of the game. The app now stops only that cheat and says why. Being tested.
 source	s2 hle_cheats.c main_rx_end (as dm); t_cheats dies without it (signal 11) and passes with it, not run on a phone
