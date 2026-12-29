@@ -1,0 +1,832 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 19bdfee..d5b756b 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -206,13 +206,13 @@ elseif(LIBRETRO)
+ 			set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--no-undefined")
+ 		endif()
+ 	endif()
+-	set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "flycast_libretro"
++	set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "flycast_libretro_android"   # 3DECKER-NX: the name Android and the app look for
+ 	  XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED "NO"
+ 	  XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY ""
+     )
+-	set(CMAKE_SHARED_LIBRARY_PREFIX "")
++	set(CMAKE_SHARED_LIBRARY_PREFIX "lib")
+ 	set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+-	target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRETRO)
++	target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRETRO HAVE_NO_LANGEXTRA)
+ 	if(APPLE)
+ 		find_library(FOUNDATION Foundation)
+ 		target_link_libraries(${PROJECT_NAME} PRIVATE ${FOUNDATION})
+diff --git a/core/emulator.cpp b/core/emulator.cpp
+index e913f61..f8a00e9 100644
+--- a/core/emulator.cpp
++++ b/core/emulator.cpp
+@@ -54,6 +54,10 @@
+ settings_t settings;
+ constexpr char const *BIOS_TITLE = "Dreamcast BIOS";
+ 
++#ifdef LIBRETRO
++void retro_audio_run_free(bool free);	// 3DECKER-NX: shell/libretro/audiostream.cpp
++#endif
++
+ static void loadSpecialSettings()
+ {
+ 	std::string& prod_id = settings.content.gameId;
+@@ -611,6 +615,9 @@ void Emulator::loadGame(const char *path, LoadProgress *progress)
+ 					if (gdr::initDrive(settings.content.path))
+ 					{
+ 						loadGameSpecificSettings();
++						// 3DECKER-NX: another console's disc has nothing to start: told now, not as a black picture
++						if (memcmp(ip_meta.hardware_id, "SEGA SEGAKATANA", 15) != 0)
++							throw FlycastException("Not a Dreamcast disc");
+ 						if (config::UseReios || !nvmem::loadFiles())
+ 						{
+ 							nvmem::loadHle();
+@@ -812,6 +819,9 @@ void Emulator::stop()
+ 		// must be updated after GGPO is stopped since it may run some rollback frames
+ 		state = Loaded;
+ 		getSh4Executor()->Stop();
++#ifdef LIBRETRO
++		retro_audio_run_free(true);	// it may be waiting for its sound to be taken
++#endif
+ 	}
+ 	if (config::ThreadedRendering)
+ 	{
+@@ -987,6 +997,9 @@ void Emulator::start()
+ 		return;
+ 	}
+ 	state = Running;
++#ifdef LIBRETRO
++	retro_audio_run_free(false);
++#endif
+ 	SetMemoryHandlers();
+ 	if (config::GGPOEnable && config::ThreadedRendering)
+ 		// Not supported with GGPO
+diff --git a/core/hw/maple/maple_devs.cpp b/core/hw/maple/maple_devs.cpp
+index 9402444..a6b380c 100755
+--- a/core/hw/maple/maple_devs.cpp
++++ b/core/hw/maple/maple_devs.cpp
+@@ -407,7 +407,8 @@ struct maple_sega_vmu: maple_base
+ 			ERROR_LOG(MAPLE, "VMU %s: I/O error", logical_port);
+ 			return false;
+ 		}
+-		if (std::fwrite(flash_data, sizeof(flash_data), 1, file) != 1) {
++		if (std::fwrite(flash_data, sizeof(flash_data), 1, file) != 1
++				|| std::fflush(file) != 0) {	// 3DECKER-NX: on disk at once: the app's process ends without closing the file
+ 			ERROR_LOG(MAPLE, "Failed to write the VMU %s to disk", logical_port);
+ 			return false;
+ 		}
+@@ -442,9 +443,15 @@ struct maple_sega_vmu: maple_base
+         }
+         else
+         {
+-            if (rfile->read(flash_data, sizeof(flash_data), 1) != 1)
+-                WARN_LOG(MAPLE, "Failed to read the VMU file \"%s\" from disk", rpath.c_str());
++            const bool whole = rfile->read(flash_data, sizeof(flash_data), 1) == 1;
+             delete rfile;
++            if (!whole) {
++                WARN_LOG(MAPLE, "Failed to read the VMU file \"%s\" from disk", rpath.c_str());
++                // 3DECKER-NX: a card that cannot be read whole is kept beside the new one, never written over
++                nowide::rename(rpath.c_str(), (rpath + ".damaged").c_str());
++                rfile = nullptr;
++                memset(flash_data, 0, sizeof(flash_data));
++            }
+         }
+         // Open or create the vmu file to save to
+         std::string wpath = hostfs::getVmuPath(logical_port, true);
+@@ -704,7 +711,8 @@ struct maple_sega_vmu: maple_base
+ 									return MDRE_FileError;
+ 							}
+ 							else if (std::fseek(file, write_adr, SEEK_SET) != 0
+-									|| std::fwrite(&flash_data[write_adr], write_len, 1, file) != 1)
++									|| std::fwrite(&flash_data[write_adr], write_len, 1, file) != 1
++									|| std::fflush(file) != 0)	// 3DECKER-NX
+ 							{
+ 								ERROR_LOG(MAPLE, "Failed to save VMU %s: I/O error", logical_port);
+ 								return MDRE_FileError; // I/O error
+diff --git a/core/hw/naomi/CMakeLists.txt b/core/hw/naomi/CMakeLists.txt
+index d9f2051..d0167b0 100644
+--- a/core/hw/naomi/CMakeLists.txt
++++ b/core/hw/naomi/CMakeLists.txt
+@@ -29,7 +29,7 @@ target_sources(${PROJECT_NAME} PRIVATE
+         naomi.cpp
+         naomi.h
+         naomi_regs.h
+-        naomi_roms.cpp
++        naomi_no_roms.cpp
+         naomi_roms.h
+         naomi_roms_input.h
+         netdimm.cpp
+diff --git a/core/hw/naomi/naomi_no_roms.cpp b/core/hw/naomi/naomi_no_roms.cpp
+new file mode 100644
+index 0000000..eabcfd3
+--- /dev/null
++++ b/core/hw/naomi/naomi_no_roms.cpp
+@@ -0,0 +1,5 @@
++// 3DECKER-NX: instead of naomi_roms.cpp: this library plays the console's discs only, no arcade board's games
++#include "naomi_roms.h"
++
++const BIOS_t BIOS[] = { { nullptr } };
++const Game Games[] = { { nullptr } };
+diff --git a/core/hw/pvr/Renderer_if.cpp b/core/hw/pvr/Renderer_if.cpp
+index aabca22..89f0855 100644
+--- a/core/hw/pvr/Renderer_if.cpp
++++ b/core/hw/pvr/Renderer_if.cpp
+@@ -286,7 +286,11 @@ bool rend_single_frame(const bool& enabled)
+ {
+ 	FC_PROFILE_SCOPE;
+ 
++#ifdef LIBRETRO
++	const int timeout = 2;	// 3DECKER-NX: retro_run decides how long it waits, by the sound (audiostream.cpp)
++#else
+ 	const int timeout = SPG_CONTROL.isPAL() ? 23 : 20;
++#endif
+ 	presented = false;
+ 	while (enabled && !presented)
+ 		if (!pvrQueue.waitAndExecute(timeout))
+diff --git a/core/imgread/cdi.cpp b/core/imgread/cdi.cpp
+index b79bab3..616be48 100644
+--- a/core/imgread/cdi.cpp
++++ b/core/imgread/cdi.cpp
+@@ -156,6 +156,8 @@ Disc* cdi_parse(const char* file, std::vector<u8> *digest)
+ 
+ 			image.remaining_sessions--;
+ 		}
++		if (rv->tracks.empty())	// 3DECKER-NX
++			throw FlycastException(i18n::Ts("Invalid CDI image"));
+ 		if (digest != nullptr)
+ 			*digest = MD5Sum().add(fsource).getDigest();
+ 		delete fsource;
+diff --git a/core/imgread/chd.cpp b/core/imgread/chd.cpp
+index 0c7f382..809024a 100644
+--- a/core/imgread/chd.cpp
++++ b/core/imgread/chd.cpp
+@@ -131,12 +131,12 @@ void CHDDisc::tryOpen(const char* file)
+ 
+ 	sph = hunkbytes/(2352+96);
+ 
+-	if (hunkbytes % (2352 + 96) != 0)
++	if (sph == 0 || hunkbytes % (2352 + 96) != 0)
+ 		throw FlycastException(strprintf(i18n::T("Invalid hunkbytes for CHD file %s"), file));
+ 
+ 	u32 tag;
+ 	u8 flags;
+-	char temp[512];
++	char temp[513] = {};
+ 	u32 temp_len;
+ 	u32 total_frames = 150;
+ 
+@@ -146,26 +146,27 @@ void CHDDisc::tryOpen(const char* file)
+ 
+ 	for(;;)
+ 	{
+-		char type[16], subtype[16], pgtype[16], pgsub[16];
++		char type[16] = "", subtype[16] = "", pgtype[16] = "", pgsub[16] = "";
+ 		int tkid=-1, frames=0, pregap=0, postgap=0, padframes=0;
+ 
+-		err = chd_get_metadata(chd, CDROM_TRACK_METADATA2_TAG, (u32)tracks.size(), temp, sizeof(temp), &temp_len, &tag, &flags);
++		err = chd_get_metadata(chd, CDROM_TRACK_METADATA2_TAG, (u32)tracks.size(), temp, sizeof(temp) - 1, &temp_len, &tag, &flags);
+ 		if (err == CHDERR_NONE)
+ 		{
+ 			//"TRACK:%d TYPE:%s SUBTYPE:%s FRAMES:%d PREGAP:%d PGTYPE:%s PGSUB:%s POSTGAP:%d"
+-			sscanf(temp, CDROM_TRACK_METADATA2_FORMAT, &tkid, type, subtype, &frames, &pregap, pgtype, pgsub, &postgap);
++			// 3DECKER-NX: with the size of the words' buffers (here and below): a damaged file can say anything
++			sscanf(temp, "TRACK:%d TYPE:%15s SUBTYPE:%15s FRAMES:%d PREGAP:%d PGTYPE:%15s PGSUB:%15s POSTGAP:%d", &tkid, type, subtype, &frames, &pregap, pgtype, pgsub, &postgap);
+ 		}
+-		else if (CHDERR_NONE== (err = chd_get_metadata(chd, CDROM_TRACK_METADATA_TAG, (u32)tracks.size(), temp, sizeof(temp), &temp_len, &tag, &flags)) )
++		else if (CHDERR_NONE== (err = chd_get_metadata(chd, CDROM_TRACK_METADATA_TAG, (u32)tracks.size(), temp, sizeof(temp) - 1, &temp_len, &tag, &flags)) )
+ 		{
+ 			//CDROM_TRACK_METADATA_FORMAT	"TRACK:%d TYPE:%s SUBTYPE:%s FRAMES:%d"
+-			sscanf(temp, CDROM_TRACK_METADATA_FORMAT, &tkid, type, subtype, &frames);
++			sscanf(temp, "TRACK:%d TYPE:%15s SUBTYPE:%15s FRAMES:%d", &tkid, type, subtype, &frames);
+ 		}
+ 		else
+ 		{
+-			err = chd_get_metadata(chd, GDROM_OLD_METADATA_TAG, (u32)tracks.size(), temp, sizeof(temp), &temp_len, &tag, &flags);
++			err = chd_get_metadata(chd, GDROM_OLD_METADATA_TAG, (u32)tracks.size(), temp, sizeof(temp) - 1, &temp_len, &tag, &flags);
+ 			if (err != CHDERR_NONE)
+ 			{
+-				err = chd_get_metadata(chd, GDROM_TRACK_METADATA_TAG, (u32)tracks.size(), temp, sizeof(temp), &temp_len, &tag, &flags);
++				err = chd_get_metadata(chd, GDROM_TRACK_METADATA_TAG, (u32)tracks.size(), temp, sizeof(temp) - 1, &temp_len, &tag, &flags);
+ 				if (err == CHDERR_NONE)
+ 					needAudioSwap = true;
+ 			}
+@@ -173,7 +174,7 @@ void CHDDisc::tryOpen(const char* file)
+ 			if (err != CHDERR_NONE)
+ 				break;
+ 			//GDROM_TRACK_METADATA_FORMAT	"TRACK:%d TYPE:%s SUBTYPE:%s FRAMES:%d PAD:%d PREGAP:%d PGTYPE:%s PGSUB:%s POSTGAP:%d"
+-			sscanf(temp, GDROM_TRACK_METADATA_FORMAT, &tkid, type, subtype, &frames, &padframes, &pregap, pgtype, pgsub, &postgap);
++			sscanf(temp, "TRACK:%d TYPE:%15s SUBTYPE:%15s FRAMES:%d PAD:%d PREGAP:%d PGTYPE:%15s PGSUB:%15s POSTGAP:%d", &tkid, type, subtype, &frames, &padframes, &pregap, pgtype, pgsub, &postgap);
+ 			isGdrom = true;
+ 		}
+ 
+diff --git a/core/imgread/cue.cpp b/core/imgread/cue.cpp
+index b0b764f..f447f0a 100644
+--- a/core/imgread/cue.cpp
++++ b/core/imgread/cue.cpp
+@@ -152,16 +152,18 @@ Disc* cue_parse(const char* file, std::vector<u8> *digest)
+ 		else if (token == "FILE")
+ 		{
+ 			track_filename.clear();
+-			char last;
++			char last = 0;
+ 			do {
+ 				cuesheet >> last;
+-			} while (isspace(last));
++			} while (cuesheet && isspace(last));
+ 
+ 			if (last == '"')
+ 			{
+ 				cuesheet >> std::noskipws;
+ 				for (;;) {
+ 					cuesheet >> last;
++					if (!cuesheet)	// 3DECKER-NX: no closing quote in the line
++						throw FlycastException(i18n::T("Invalid CUE file"));
+ 					if (last == '"')
+ 						break;
+ 					track_filename += last;
+@@ -235,6 +237,10 @@ Disc* cue_parse(const char* file, std::vector<u8> *digest)
+ 				DEBUG_LOG(GDROM, "file[%zd] \"%s\": session %d type %s FAD:%d -> %d %s", disc->tracks.size() + 1, track_filename.c_str(),
+ 						session_number, track_type.c_str(), t.StartFAD, t.EndFAD, t.isrc.empty() ? "" : ("ISRC " + t.isrc).c_str());
+ 				hostfs::File *track_file = hostfs::storage().openFile(track_filename, "rb");
++				if (track_file == nullptr || track_secsize == 0) {	// 3DECKER-NX
++					delete track_file;
++					throw FlycastException(i18n::T("Invalid CUE file"));
++				}
+ 				t.file = new RawTrackFile(track_file, indexFAD * track_secsize, t.StartFAD, track_secsize);
+ 				disc->tracks.push_back(t);
+ 				if (disc->tracks.size() >= 2) {
+diff --git a/core/imgread/gdi.cpp b/core/imgread/gdi.cpp
+index 7201a48..3acc891 100644
+--- a/core/imgread/gdi.cpp
++++ b/core/imgread/gdi.cpp
+@@ -57,16 +57,18 @@ static Disc* load_gdi(const char* file, std::vector<u8> *digest)
+ 		gdi >> CTRL;
+ 		gdi >> SSIZE;
+ 
+-		char last;
++		char last = 0;
+ 		do {
+ 			gdi >> last;
+-		} while (isspace(last));
++		} while (gdi && isspace(last));
+ 		
+ 		if (last == '"')
+ 		{
+ 			gdi >> std::noskipws;
+ 			for(;;) {
+ 				gdi >> last;
++				if (!gdi)	// 3DECKER-NX: a file cut short never has the closing quote
++					throw FlycastException(i18n::Ts("Invalid GDI file"));
+ 				if (last == '"')
+ 					break;
+ 				track_filename += last;
+diff --git a/core/network/netservice.cpp b/core/network/netservice.cpp
+index 889688b..3de3ff8 100644
+--- a/core/network/netservice.cpp
++++ b/core/network/netservice.cpp
+@@ -17,52 +17,25 @@
+     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
+  */
+ #include "netservice.h"
+-#include "picoppp.h"
+-#include "dcnet.h"
+-#include "emulator.h"
+-#include "cfg/option.h"
+ 
++// 3DECKER-NX: no network. The console's modem finds no line; nothing here opens a connection
+ namespace net::modbba
+ {
+ 
+-static Service *service;
+-static bool usingDCNet;
+-
+-bool start()
+-{
+-	if (service == nullptr || usingDCNet != config::UseDCNet)
+-	{
+-		delete service;
+-		if (config::UseDCNet)
+-			service = new DCNetService();
+-		else
+-			service = new PicoTcpService();
+-		usingDCNet = config::UseDCNet;
+-	}
+-	return service->start();
++bool start() {
++	return false;
+ }
+-
+ void stop() {
+-	if (service != nullptr)
+-		service->stop();
+ }
+-
+ void writeModem(u8 b) {
+-	verify(service != nullptr);
+-	service->writeModem(b);
+ }
+ int readModem() {
+-	verify(service != nullptr);
+-	return service->readModem();
++	return -1;
+ }
+ int modemAvailable() {
+-	verify(service != nullptr);
+-	return service->modemAvailable();
++	return 0;
+ }
+-
+ void receiveEthFrame(const u8 *frame, u32 size) {
+-	start();
+-	service->receiveEthFrame(frame, size);
+ }
+ 
+ }
+diff --git a/resources/resources.cmake b/resources/resources.cmake
+index 9bf4830..1c96aab 100644
+--- a/resources/resources.cmake
++++ b/resources/resources.cmake
+@@ -1,36 +1,6 @@
+ cmrc_add_resource_library(flycast-resources ALIAS flycast::res NAMESPACE flycast)
+ 
+-cmrc_add_resources(flycast-resources
+-        WHENCE resources
+-        resources/flash/alienfnt.nvmem.zip	# network settings
+-        resources/flash/gunsur2.nvmem.zip
+-        resources/flash/mazan.nvmem.zip		# free play, calibrated
+-        resources/flash/otrigger.nvmem.zip
+-        resources/flash/wldkicks.nvmem.zip	# free play
+-        resources/flash/wldkicksj.nvmem.zip	# free play
+-        resources/flash/wldkicksu.nvmem.zip	# free play
+-        resources/flash/f355.nvmem.zip		# printer on
+-        resources/flash/f355twin.nvmem.zip	# printer on
+-        resources/flash/f355twn2.nvmem.zip	# printer on
+-        resources/flash/dirtypig.nvmem.zip	# 4 players
+-        resources/flash/dirtypig.nvmem2.zip
+-        resources/flash/vf4.nvmem.zip		# card all day, stage select
+-        resources/flash/vf4evob.nvmem.zip	# card all day, stage select
+-        resources/flash/vf4tuned.nvmem.zip  # card all day, stage select, 45 sec time limit, 3 match
+-        resources/flash/magicpop.nvmem.zip	# debug: comm and all errors disabled
+-        resources/flash/ochaken.nvmem.zip	# debug: comm and all errors disabled
+-        resources/flash/puyomedal.nvmem.zip	# debug: comm and all errors disabled
+-        resources/flash/unomedal.nvmem.zip	# debug: comm and all errors disabled
+-        resources/flash/westdrmg.nvmem.zip	# debug: comm and all errors disabled
+-        resources/flash/smarinef.nvmem.zip	# standard cabinet
+-        resources/picture/f355_print_template.png)
+-
+-cmrc_add_resources(flycast-resources
+-        fonts/printer_ascii8x16.bin.zip
+-        fonts/printer_ascii12x24.bin.zip
+-        fonts/printer_kanji16x16.bin.zip
+-        fonts/printer_kanji24x24.bin.zip)
+-
++# 3DECKER-NX: without the arcade games' settings and printer fonts, and without translations (the app has its own words)
+ if(NOT LIBRETRO)
+     cmrc_add_resources(flycast-resources
+             fonts/Roboto-Medium.ttf.zip
+@@ -45,14 +15,3 @@ if(NOT LIBRETRO)
+ endif()
+ 
+ cmrc_add_resources(flycast-resources fonts/biosfont.bin.zip)
+-
+-cmrc_add_resources(flycast-resources
+-	WHENCE resources
+-	resources/i18n/fr.po
+-	resources/i18n/hu.po
+-	resources/i18n/ja.po
+-	resources/i18n/pt_BR.po
+-	resources/i18n/sv.po
+-	resources/i18n/zh_CN.po
+-	resources/i18n/zh_HK.po
+-	resources/i18n/zh_TW.po)
+diff --git a/shell/libretro/audiostream.cpp b/shell/libretro/audiostream.cpp
+index 63fe0a4..2d7075c 100644
+--- a/shell/libretro/audiostream.cpp
++++ b/shell/libretro/audiostream.cpp
+@@ -23,6 +23,8 @@
+ 
+ #include <vector>
+ #include <mutex>
++#include <chrono>
++#include <condition_variable>
+ 
+ /* Detect output refresh rate changes by monitoring
+  * the last 'VSYNC_SWAP_INTERVAL_FRAMES' frames:
+@@ -59,6 +61,69 @@ static bool drop_samples = true;
+ 
+ static int16_t *audio_out_buffer = nullptr;
+ 
++/* 3DECKER-NX: the sound is the clock of the threaded core.
++ * The app calls retro_run once per frame of the rate it read when the game was loaded and does not follow a later
++ * change (50 Hz games), and a 30 fps game gives a picture every second call: running "until a picture" would play
++ * it at double speed. So each call takes one frame's sound, and the emulator waits once AHEAD_FRAMES of them are
++ * ready: the game goes at its own speed whatever its picture rate, and stops by itself while nobody calls. */
++constexpr float AHEAD_FRAMES = 3.f;
++static std::condition_variable audio_taken;
++static bool run_free = true;
++static float samples_per_run = 44100.f / 59.9453f;
++static float samples_owed;
++static std::chrono::steady_clock::time_point last_upload;
++
++static bool aheadLocked() {
++	return (audio_buffer_idx >> 1) >= (size_t)(samples_per_run * AHEAD_FRAMES);
++}
++
++// The rate the app will call retro_run at
++void retro_audio_set_rate(double fps)
++{
++	const std::lock_guard<std::mutex> lock(audio_buffer_mutex);
++	if (fps > 0)
++		samples_per_run = (float)(44100.0 / fps);
++}
++
++// true: never wait (the emulator is being stopped)
++void retro_audio_run_free(bool free)
++{
++	const std::lock_guard<std::mutex> lock(audio_buffer_mutex);
++	run_free = free;
++	audio_taken.notify_all();
++}
++
++bool retro_audio_ahead()
++{
++	const std::lock_guard<std::mutex> lock(audio_buffer_mutex);
++	return aheadLocked();
++}
++
++// One frame's sound; more only after a call that came late, for the time that really passed
++static void uploadOneFrame()
++{
++	size_t frames;
++	{
++		const std::lock_guard<std::mutex> lock(audio_buffer_mutex);
++		const auto now = std::chrono::steady_clock::now();
++		const float passed = std::chrono::duration<float>(now - last_upload).count() * 44100.f;
++		last_upload = now;
++		samples_owed += samples_per_run;
++		if (passed > samples_per_run * 1.5f)
++			samples_owed += std::min(passed, samples_per_run * AHEAD_FRAMES) - samples_per_run;
++		frames = std::min((size_t)samples_owed, audio_buffer_idx >> 1);
++		// what the emulator did not make in time is not owed later
++		samples_owed = std::min(samples_owed - (float)frames, 1.f);
++		std::copy_n(audio_buffer.begin(), frames * 2, audio_out_buffer);
++		std::copy(audio_buffer.begin() + frames * 2, audio_buffer.begin() + audio_buffer_idx, audio_buffer.begin());
++		audio_buffer_idx -= frames * 2;
++		drop_samples = false;
++		audio_taken.notify_all();
++	}
++	if (frames != 0)
++		audio_batch_cb(audio_out_buffer, frames);
++}
++
+ void retro_audio_init(void)
+ {
+ 	const std::lock_guard<std::mutex> lock(audio_buffer_mutex);
+@@ -111,6 +176,7 @@ void retro_audio_flush_buffer(void)
+ {
+ 	const std::lock_guard<std::mutex> lock(audio_buffer_mutex);
+ 	audio_buffer_idx = 0;
++	audio_taken.notify_all();
+ 
+ 	/* We are manually 'resetting' the audio buffer
+ 	 * -> any 'drop samples' lock can be released */
+@@ -119,6 +185,11 @@ void retro_audio_flush_buffer(void)
+ 
+ void retro_audio_upload(void)
+ {
++	if (config::ThreadedRendering)
++	{
++		uploadOneFrame();
++		return;
++	}
+ 	audio_buffer_mutex.lock();
+ 
+ 	for (size_t i = 0; i < audio_buffer_idx; i++)
+@@ -211,7 +282,10 @@ void retro_audio_upload(void)
+ 
+ void WriteSample(s16 r, s16 l)
+ {
+-	const std::lock_guard<std::mutex> lock(audio_buffer_mutex);
++	std::unique_lock<std::mutex> lock(audio_buffer_mutex);
++
++	if (config::ThreadedRendering)
++		audio_taken.wait(lock, [] { return run_free || !aheadLocked(); });
+ 
+ 	if (drop_samples)
+ 		return;
+diff --git a/shell/libretro/libretro.cpp b/shell/libretro/libretro.cpp
+index a4444c9..e3a88c2 100644
+--- a/shell/libretro/libretro.cpp
++++ b/shell/libretro/libretro.cpp
+@@ -114,6 +114,8 @@ extern void retro_audio_init(void);
+ extern void retro_audio_deinit(void);
+ extern void retro_audio_flush_buffer(void);
+ extern void retro_audio_upload(void);
++extern void retro_audio_set_rate(double fps);	// 3DECKER-NX
++extern bool retro_audio_ahead();
+ 
+ std::string arcadeFlashPath;
+ 
+@@ -175,6 +177,8 @@ static double vib_delta[4];
+ unsigned per_content_vmus = 0;
+ 
+ static bool first_run = true;
++static bool core_died;	// 3DECKER-NX: the game stopped with an error: nothing more to run
++static std::vector<u8> state_ready;	// 3DECKER-NX: made by retro_serialize_size for the retro_serialize that follows
+ static bool rotate_screen;
+ static bool rotate_game;
+ static bool is_pal;
+@@ -736,9 +740,9 @@ static void setGameGeometry(retro_game_geometry& geometry)
+ 	geometry.max_width = std::max(maxFramebufferWidth, framebufferWidth);
+ 	geometry.max_height = geometry.max_width;
+ 
+-	// Avoid gigantic window size at startup
+-	geometry.base_width = 640;
+-	geometry.base_height = 480;
++	// 3DECKER-NX: the app makes its picture buffer of the base size: a fixed 640x480 would cut the larger ones
++	geometry.base_width = framebufferWidth;
++	geometry.base_height = framebufferHeight;
+ }
+ 
+ bool setAVInfo(retro_system_av_info& avinfo)
+@@ -1252,8 +1256,27 @@ static void update_variables(bool first_startup)
+ 	}
+ }
+ 
++// 3DECKER-NX: why a game did not start or stopped, for the app to tell (the frontend has no way to hand it over)
++static void writeError(const char *reason)
++{
++	const std::string path = std::string(vmu_dir_no_slash) + "/boot-error.txt";
++	if (FILE *f = nowide::fopen(path.c_str(), "w"))
++	{
++		fputs(reason, f);
++		fclose(f);
++	}
++}
++
+ void retro_run()
+ {
++	if (core_died)
++	{
++		poll_cb();
++		video_cb(NULL, framebufferWidth, framebufferHeight, 0);
++		return;
++	}
++	if (!state_ready.empty())
++		std::vector<u8>().swap(state_ready);
+ 	bool updated = false;
+ 	if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &updated) && updated)
+ 		update_variables(false);
+@@ -1300,9 +1323,20 @@ void retro_run()
+ 	try {
+ 		if (config::ThreadedRendering)
+ 		{
+-			// Render
+-			for (int i = 0; i < 5 && is_dupe; i++)
++			// 3DECKER-NX: this call's sound first, then until there is a picture or the emulator is far enough ahead
++			// (see audiostream.cpp); never long, or a game that stops drawing would stop the app
++			if (config::LimitFPS)
++				retro_audio_upload();
++			else
++				retro_audio_flush_buffer();
++			const auto limit = std::chrono::steady_clock::now() + std::chrono::milliseconds(50);
++			while (is_dupe)
++			{
++				const bool last = retro_audio_ahead() || std::chrono::steady_clock::now() >= limit;
+ 				is_dupe = !emu.render();
++				if (last)
++					break;
++			}
+ 		}
+ 		else
+ 		{
+@@ -1313,6 +1347,8 @@ void retro_run()
+ 		ERROR_LOG(COMMON, "%s", e.what());
+ 		os_notify(e.what(), 5000);
+ 		environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, NULL);
++		writeError(e.what());
++		core_died = true;
+ 	}
+ 
+ #if defined(HAVE_OPENGL) || defined(HAVE_OPENGLES)
+@@ -1337,10 +1373,8 @@ void retro_run()
+ 
+ 	video_cb(is_dupe ? 0 : RETRO_HW_FRAME_BUFFER_VALID, framebufferWidth, framebufferHeight, 0);
+ 
+-	if (!config::ThreadedRendering || config::LimitFPS)
++	if (!config::ThreadedRendering)
+ 		retro_audio_upload();
+-	else
+-		retro_audio_flush_buffer();
+ 
+ 	first_run = false;
+ }
+@@ -1352,6 +1386,7 @@ static bool loadGame()
+ 	} catch (const FlycastException& e) {
+ 		ERROR_LOG(BOOT, "%s", e.what());
+ 		os_notify(e.what(), 5000);
++		writeError(e.what());
+         retro_unload_game();
+ 		return false;
+ 	}
+@@ -1366,7 +1401,9 @@ void retro_reset()
+ 	emu.unloadGame();
+ 
+ 	config::ScreenStretching = 100;
+-	loadGame();
++	core_died = !loadGame();	// 3DECKER-NX
++	if (core_died)
++		return;
+ 	if (rotate_game)
+ 		config::Widescreen.override(false);
+ 	config::Rotate90 = false;
+@@ -2426,6 +2463,11 @@ bool retro_load_game(const struct retro_game_info *game)
+ 	// System may have changed - have to update hidden core options
+ 	set_variable_visibility();
+ 
++	// 3DECKER-NX: the app never says what is plugged in: one controller (with its memory card) in the first port
++	for (unsigned port = 0; port < MAPLE_PORTS; port++)
++		retro_set_controller_port_device(port, port == 0 ? RETRO_DEVICE_JOYPAD : RETRO_DEVICE_NONE);
++	core_died = false;
++
+ 	return true;
+ }
+ 
+@@ -2476,10 +2518,22 @@ size_t retro_serialize_size()
+ 
+ 	Serializer ser;
+ 	dc_serialize(ser);
++	// 3DECKER-NX: made now and handed over by retro_serialize: the emulator runs between the two calls, and a state
++	// that grew meanwhile would not fit
++	size_t size = ser.size();
++	state_ready.resize(size);
++	try {
++		Serializer whole(state_ready.data(), size);
++		dc_serialize(whole);
++	} catch (const Serializer::Exception& e) {
++		ERROR_LOG(SAVESTATE, "Saving state failed: %s", e.what());
++		std::vector<u8>().swap(state_ready);
++		size = 0;
++	}
+ 	if (!first_run)
+ 		emu.start();
+ 
+-	return ser.size();
++	return size;
+ }
+ 
+ bool retro_serialize(void *data, size_t size)
+@@ -2487,6 +2541,13 @@ bool retro_serialize(void *data, size_t size)
+ 	DEBUG_LOG(SAVESTATE, "retro_serialize %d bytes", (int)size);
+ 	std::lock_guard<std::mutex> lock(mtx_serialization);
+ 
++	if (!state_ready.empty() && state_ready.size() <= size)
++	{
++		memcpy(data, state_ready.data(), state_ready.size());
++		std::vector<u8>().swap(state_ready);
++		return true;
++	}
++
+ 	if (!first_run)
+ 		try {
+ 			emu.stop();
+@@ -2522,8 +2583,15 @@ bool retro_unserialize(const void * data, size_t size)
+ 			return false;
+ 		}
+ 
++	// 3DECKER-NX: a damaged state can fail half way: the game then goes on from where it was, not from a mix of both
++	std::vector<u8> before;
+ 	try {
+ 		Deserializer deser(data, size);
++		Serializer measure;
++		dc_serialize(measure);
++		before.resize(measure.size());
++		Serializer now(before.data(), before.size());
++		dc_serialize(now);
+ 		emu.loadstate(deser);
+ 	    retro_audio_flush_buffer();
+ 		if (!first_run)
+@@ -2532,6 +2600,16 @@ bool retro_unserialize(const void * data, size_t size)
+ 		return true;
+ 	} catch (const Deserializer::Exception& e) {
+ 		ERROR_LOG(SAVESTATE, "Loading state failed: %s", e.what());
++		if (!before.empty())
++			try {
++				Deserializer back(before.data(), before.size());
++				emu.loadstate(back);
++			} catch (const Deserializer::Exception& e2) {
++				ERROR_LOG(SAVESTATE, "Going back failed: %s", e2.what());
++			}
++		retro_audio_flush_buffer();
++		if (!first_run)
++			emu.start();
+ 		return false;
+ 	}
+ }
+@@ -2584,6 +2662,7 @@ void retro_get_system_av_info(retro_system_av_info *info)
+ 	maxFramebufferWidth = std::max(maxFramebufferWidth, framebufferWidth);
+ 	maxFramebufferHeight = std::max(maxFramebufferHeight, framebufferHeight);
+ 	setAVInfo(*info);
++	retro_audio_set_rate(info->timing.fps);	// 3DECKER-NX
+ }
+ 
+ unsigned retro_get_region()
+@@ -3215,8 +3294,13 @@ static void UpdateInputState(u32 port)
+ 			else
+ 			{
+ 				// -- analog triggers
+-				lt[port] = get_analog_trigger(ret, input_cb, port, RETRO_DEVICE_ID_JOYPAD_L2 ) * 2;
+-				rt[port] = get_analog_trigger(ret, input_cb, port, RETRO_DEVICE_ID_JOYPAD_R2 ) * 2;
++				// 3DECKER-NX: LibretroDroid cannot say how far a trigger is pressed. This controller has no right stick, so the app sends L and R there
++				// (X and Y, 0 to 1); a button pressed whole is L2 or R2 as before
++				int l = input_cb(port, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_X);
++				int r = input_cb(port, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_Y);
++				lt[port] = (ret & (1 << RETRO_DEVICE_ID_JOYPAD_L2)) ? 0xFFFF : std::max(l, 0) * 2;
++				rt[port] = (ret & (1 << RETRO_DEVICE_ID_JOYPAD_R2)) ? 0xFFFF : std::max(r, 0) * 2;
++				joyrx[port] = joyry[port] = 0;
+ 			}
+ 		}
+ 		break;
+@@ -3892,7 +3976,7 @@ static bool read_m3u(const char *file)
+ 		if (line[0] == '"')
+ 			memmove(line, line + 1, strlen(line));
+ 
+-		if (line[strlen(line) - 1] == '"')
++		if (line[0] != '\0' && line[strlen(line) - 1] == '"')
+ 			line[strlen(line) - 1]  = '\0';
+ 
+ 		if (line[0] != '\0')
+diff --git a/shell/libretro/storage.cpp b/shell/libretro/storage.cpp
+index c67b622..66779f3 100644
+--- a/shell/libretro/storage.cpp
++++ b/shell/libretro/storage.cpp
+@@ -20,6 +20,9 @@
+ 
+ struct retro_vfs_interface* hostfs::LibretroStorage::vfs_interface = nullptr;
+ 
++// 3DECKER-NX: a frontend's own file ("disc://..."): it has the folder's files by name and no folder, and its interface may be older than version 3, without stat
++static bool frontendFile(const std::string& path) { return path.find("://") != std::string::npos; }
++
+ bool hostfs::LibretroStorage::isFileWriteable(const std::string& path)
+ {
+ 	// Not ideal; would be nicer if the VFS API gave us a direct way of checking this.
+@@ -34,9 +37,18 @@ bool hostfs::LibretroStorage::isFileWriteable(const std::string& path)
+ 
+ hostfs::FileInfo hostfs::LibretroStorage::makeFileInfo(std::string name, std::string path)
+ {
++	if (frontendFile(path))
++	{
++		RFILE *file = filestream_open(path.c_str(), RETRO_VFS_FILE_ACCESS_READ, RETRO_VFS_FILE_ACCESS_HINT_NONE);
++		if (file == nullptr)
++			throw StorageException("Cannot open " + path);
++		const s64 bytes = filestream_get_size(file);
++		filestream_close(file);
++		return {std::move(name), std::move(path), false, (size_t)std::max<s64>(bytes, 0), false};
++	}
+ 	const bool is_directory = path_is_directory(path.c_str());
+ 	const size_t size = path_get_size(path.c_str());
+-	const bool is_writeable = isFileWriteable(path);
++	const bool is_writeable = false;	// 3DECKER-NX: the player's disc is never opened for writing, not even to ask
+ 
+ 	return {std::move(name), std::move(path), is_directory, size, is_writeable};
+ }
+@@ -49,7 +61,8 @@ void hostfs::LibretroStorage::initialise(retro_environment_t environ_cb)
+ 	if (!environ_cb(RETRO_ENVIRONMENT_GET_VFS_INTERFACE, &vfs_interface_info))
+ 		return;
+ 
+-	vfs_interface = vfs_interface_info.iface;
++	if (vfs_interface_info.required_interface_version >= 3)	// 3DECKER-NX: an older one has no directory functions
++		vfs_interface = vfs_interface_info.iface;
+ 
+ 	filestream_vfs_init(&vfs_interface_info);
+ 	path_vfs_init(&vfs_interface_info);
+@@ -57,13 +70,16 @@ void hostfs::LibretroStorage::initialise(retro_environment_t environ_cb)
+ 
+ bool hostfs::LibretroStorage::isKnownPath(const std::string& path)
+ {
+-	return filestream_exists(path.c_str());
++	return frontendFile(path) || filestream_exists(path.c_str());
+ }
+ 
+ std::vector<hostfs::FileInfo> hostfs::LibretroStorage::listContent(const std::string& path)
+ {
+ 	std::vector<FileInfo> list;
+ 
++	if (vfs_interface == nullptr)
++		return list;
++
+ 	struct retro_vfs_dir_handle* dir = vfs_interface->opendir(path.c_str(), true);
+ 
+ 	if (dir == nullptr)
+@@ -165,6 +181,8 @@ std::string hostfs::LibretroStorage::getParentPath(const std::string& path)
+ 
+ std::string hostfs::LibretroStorage::getSubPath(const std::string& reference, const std::string& relative)
+ {
++	if (!reference.empty() && reference.back() == '/')	// 3DECKER-NX: path_parent_dir leaves the slash, and a frontend's file is found by its exact name
++		return reference + relative;
+ 	return reference + PATH_DEFAULT_SLASH_C() + relative;
+ }
+ 

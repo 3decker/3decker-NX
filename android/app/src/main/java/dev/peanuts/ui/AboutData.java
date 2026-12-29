@@ -94,6 +94,9 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"Noto Sans, Noto Serif", "The letters of PSP games: our own drawings of these fonts, by the Noto Project Authors and Adobe", "OFL-1.1", A + "noto-OFL-1.1.txt"},   // 3DECKER-NX
             {"libkirk (in PPSSPP)", "The PSP's cipher chip, written anew. xBRZ and aemu_postoffice, also in PPSSPP, are under the GPL too", "GPL-3.0-or-later", A + "psp-libraries.txt"},   // 3DECKER-NX
             {"Libraries in PPSSPP", "armips, libchdr, Zstandard, zlib, libpng, libzip, glslang, SPIRV-Cross and others", "MIT / BSD / Apache-2.0 / zlib", A + "psp-libraries.txt"},   // 3DECKER-NX
+            {"Flycast", "Dreamcast games, by flyinghead and the Flycast contributors", "GPL-2.0-or-later", A + "flycast-GPL-2.0.txt"},   // 3DECKER-NX
+            {"libcdio (in Flycast)", "What the disc format looks like. xBRZ and the sound chip's processor, also in Flycast, are under the GPL too", "GPL-3.0-or-later", A + "dc-libraries.txt"},   // 3DECKER-NX
+            {"Libraries in Flycast", "libchdr, vixl, libzip, Zstandard, LZMA SDK, libelf, GGPO and others", "MIT / BSD / zlib", A + "dc-libraries.txt"},   // 3DECKER-NX
             {"Beetle WonderSwan", "WonderSwan and WonderSwan Color games: Mednafen's, from Dox's Cygne, by the Mednafen and libretro teams. NEC V30MZ emulator by Bryan McPhail", "GPL-2.0-or-later", A + "beetle-GPL-2.0.txt"},   // 3DECKER-NX: the credit McPhail's licence asks for
             {"Beetle NeoPop", "Neo Geo Pocket and Neo Geo Pocket Color games: Mednafen's, from NeoPop by neopop_uk, by the Mednafen and libretro teams", "GPL-2.0-or-later", A + "beetle-GPL-2.0.txt"},   // 3DECKER-NX
             {"Handy", "Atari Lynx games: by Keith Wilkins and the libretro team", "zlib", A + "small-consoles-libraries.txt"},   // 3DECKER-NX

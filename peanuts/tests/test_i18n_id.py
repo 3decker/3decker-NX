@@ -17,7 +17,7 @@ MARKS = re.compile(r'%(?:\d\$)?[sdf]|%%|</?[a-zA-Z][^>]*>|\{[a-z]+\}|\{\}')
 SAME = {
     '0.5x (default)', '0.75x (default)', '1 amiibo', '1 game', '1% low', '1.25x (default)', '1.5x (default)', '1x (default)', '2x (default)', '3DNX1.…',
     '? Block', 'Banana', 'Banner', 'Bat', 'Beta', 'Bob-omb', 'Brick', 'Build kit', 'Bullet Bill', 'CRT', 'Capture', 'Cheat', 'Coin Shell', 'Companion',
-    'Controller', 'Dash Food', 'Data', 'Default', 'Default ({})', 'Disc {}', 'Docked', 'Docked (default)', 'Docked ▾', 'Driver', 'Emulator', 'Error', 'FAQ',
+    'Controller', 'Dash Food', 'Data', 'Default', 'Default ({})', 'Disc {}', 'Docked', 'Docked (default)', 'Docked ▾', 'Dreamcast', 'Driver', 'Emulator', 'Error', 'FAQ',
     'File: {}', 'Filter', 'Fire Flower', 'Firmware', 'Folder', 'Frame', 'Frame skip', 'GPU', 'Game', 'Game Boy Light', 'Game Boy Pocket', 'GameCube / Wii',
     'Golden Mushroom', 'Grid', 'Handheld', 'Handheld (default)', 'Handheld ▾', 'Hardcore', 'Host', 'Ice Flower', 'Input', 'Internet / Tailscale', 'LAP', 'LCD',
     'Lightning', 'Link Play', 'Live', 'Live ▾', 'Log ({})', 'Log, {}', 'Mega Mushroom', 'Menu', 'Minimal', 'Mod kit', 'Mode', 'Mushroom', 'NES', 'Nintendo DS',

@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'android/app/src'
-JAVA = sorted(p for d in ('main', 'gba', 'n64', 'nds', 'ondevice', 'ps1', 'psp', 'sega', 'small', 'snes') for p in (SRC / d / 'java').rglob('*.java'))
+JAVA = sorted(p for d in ('main', 'dc', 'gba', 'n64', 'nds', 'ondevice', 'ps1', 'psp', 'sega', 'small', 'snes') for p in (SRC / d / 'java').rglob('*.java'))
 # Places given by the screen's own edges: a game's picture and what is over it, the pop-ups' chosen corner, the companion beside the game
 PHYSICAL = {'GameActivity.java', 'WebApplet.java', 'RetroPads.java', 'CompanionBeside.java', 'Popups.java', 'TouchControls.java', 'GbaActivity.java', 'N64Activity.java',
             'Slide.java', 'Rtl.java', 'ProfileButton.java', 'Strip.java'}
