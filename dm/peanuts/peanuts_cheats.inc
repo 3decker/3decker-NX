@@ -26,6 +26,7 @@ int dm_guest_stopped_in(uint64_t lo, uint64_t hi);   // between the two: game th
 #define PN_STOP_NS 20000000ull   // the longest a pass waits for the game's threads to stop
 #define PN_QMAX 2048             // code words written in one stop (more wait for the next pass)
 #define PN_PAGES 256             // pages made writable in one stop
+static int g_pn_pages = PN_PAGES;   // (t_cheats.c lowers it)
 #define PN_REC_MAX 65536         // code words cheats may have written in one run
 
 // A word of main's text some cheat wrote: its original bytes and which cheat writes which of its bytes (bit l of a mask = byte l of the word)
@@ -46,6 +47,7 @@ static pn_q g_pn_q[PN_QMAX]; static int g_pn_nq;
 static int g_pn_said_inside;   // the "a game thread stands inside" line was given for the current streak of such passes (one line per streak, not one per frame)
 static int g_pn_backoff, g_pn_backoff_len;   // passes left to wait before the next stop, and the current wait
 static int g_pn_said_stop;                   // the "threads did not stop" line was logged for the current streak
+static struct { uint64_t at; int prot; } g_pn_open[PN_PAGES]; static int g_pn_nopen, g_pn_said_open;   // pages whose protection could not be put back, and what it was: tried again each pass
 static uint64_t g_pn_stops, g_pn_words;      // stops made and words written this run (the status line)
 
 static void pn_load_after(void);   // (below)
@@ -82,7 +84,7 @@ static void pn_queue(pn_rec *r, uint32_t word) {
 
 // Forget every word and the stop's state (t_cheats.c, between its cases: a file loaded by load_all alone, not by a reload, would meet records of the last file's cheats)
 static void pn_forget(void) {
-    g_pn_nrec = 0; g_pn_nq = 0; g_pn_backoff = g_pn_backoff_len = g_pn_said_stop = g_pn_said_inside = 0;
+    g_pn_nrec = 0; g_pn_nq = 0; g_pn_backoff = g_pn_backoff_len = g_pn_said_stop = g_pn_said_inside = g_pn_nopen = g_pn_said_open = 0;
     memset(g_pn_owns, 0, sizeof g_pn_owns); memset(g_pn_ever, 0, sizeof g_pn_ever); memset(g_pn_wait, 0, sizeof g_pn_wait);
 }
 
@@ -112,6 +114,7 @@ static void pn_release(int ci, int restore) {
 static void pn_code_write(cheat_t *c, uint64_t addr, uint64_t len, uint64_t val) {
     int ci = (int)(c - g_cheat);
     if (ci < 0 || ci >= CHEAT_MAX || !len || len > 8) return;
+    const int room = g_pn_nq + 3 <= PN_QMAX;   // one write is three words at most: they go in together, or wait for the next pass together
     uint8_t b[8]; memcpy(b, &val, sizeof b);   // little-endian, as the guest and the host are
     for (uint64_t k = 0; k < len; ) {
         uint64_t w = (addr + k) & ~3ull;
@@ -122,7 +125,7 @@ static void pn_code_write(cheat_t *c, uint64_t addr, uint64_t len, uint64_t val)
         if (!r->own[ci]) g_pn_owns[ci]++;
         r->own[ci] |= m; r->uni |= m; r->pend &= (uint8_t)~m; g_pn_ever[ci] = 1;
         uint32_t cur = r->qi >= 0 ? g_pn_q[r->qi].word : pn_mem32(w), want = (cur & ~bm) | nb;
-        if (want != cur) pn_queue(r, want);
+        if (want != cur && (room || r->qi >= 0)) pn_queue(r, want);
     }
 }
 
@@ -143,7 +146,22 @@ static void pn_queue_clear(void) {
     g_pn_nq = 0;
 }
 
+// A page left writable (pn_pass_end_queued). No allocation, no log: called with the game's threads stopped
+static void pn_open_add(uint64_t at, int prot) {
+    for (int i = 0; i < g_pn_nopen; i++) if (g_pn_open[i].at == at) return;
+    if (g_pn_nopen < PN_PAGES) { g_pn_open[g_pn_nopen].at = at; g_pn_open[g_pn_nopen].prot = prot; g_pn_nopen++; }
+}
+// The pages left writable get their protection now, if the system lets them. Needs no stop: the code in them is whole, only the right to write it goes
+static void pn_close(void) {
+    if (!g_pn_nopen) return;
+    int n = 0; uint64_t ps = (uint64_t)sysconf(_SC_PAGESIZE);
+    for (int i = 0; i < g_pn_nopen; i++) if (mprotect((void *)(uintptr_t)g_pn_open[i].at, ps, g_pn_open[i].prot)) g_pn_open[n++] = g_pn_open[i];
+    g_pn_nopen = n;
+    if (!n) { g_pn_said_open = 0; LOG("cheats: the protection of main's code is back as it was"); }
+}
+
 static void pn_pass_begin(void) {
+    pn_close();
     pn_load_after();
     pn_queue_clear();
     for (int i = 0; i < g_ncheat && i < CHEAT_MAX; i++)
@@ -153,7 +171,15 @@ static void pn_pass_begin(void) {
         r->pend &= (uint8_t)~r->uni;
         if (!r->pend) continue;
         uint32_t cur = pn_mem32(r->addr), b = pn_bits(r->pend), want = (cur & ~b) | (r->orig & b);
-        if (want == cur) r->pend = 0; else pn_queue(r, want);
+        if (want == cur) { r->pend = 0; continue; }
+        if (g_pn_nq == PN_QMAX) {   // full: the rest goes back in the next pass, and with it the queued start of this word's run (unless the run is the whole queue)
+            int n = g_pn_nq; uint64_t a = r->addr;
+            while (n > 0 && g_pn_q[n - 1].addr + 4 == a) a = g_pn_q[--n].addr;
+            for (int j = n; n && j < g_pn_nq; j++) { pn_rec *q = pn_rec_get(g_pn_q[j].addr, 0); if (q) q->qi = -1; }
+            if (n) g_pn_nq = n;
+            break;
+        }
+        pn_queue(r, want);
     }
 }
 
@@ -191,14 +217,20 @@ static void pn_pass_end_queued(void) {
     for (int k = 0; k < g_pn_nq; k++) {
         uint64_t pg = g_pn_q[k].addr & ~(ps - 1);
         if (npg && pg_at[npg - 1] == pg) continue;
-        if (npg == PN_PAGES) { nw = k; break; }   // the rest waits for the next pass
+        if (npg == g_pn_pages) {   // the rest waits for the next pass, from the start of its run: neighbouring words go in together
+            for (nw = k; nw > 0 && g_pn_q[nw].addr == g_pn_q[nw - 1].addr + 4; nw--) { }
+            if (!nw) nw = k;       // (one run over all the pages)
+            break;
+        }
         if (pg < reg_lo || pg >= reg_hi) {
             uint64_t st = 0, sz = 0; int pr = 0;
             if (plat_mem_region(pg, &st, &sz, &pr) || st > pg || !(pr & PROT_READ)) { reg_lo = reg_hi = 0; pr = -1; }
             else { reg_lo = st; reg_hi = st + sz; }
             reg_prot = pr;
         }
-        pg_at[npg] = pg; pg_prot[npg] = reg_prot; npg++;
+        pg_at[npg] = pg; pg_prot[npg] = reg_prot;
+        for (int i = 0; i < g_pn_nopen && reg_prot >= 0; i++) if (g_pn_open[i].at == pg) pg_prot[npg] = g_pn_open[i].prot;   // still writable from an earlier pass: what it was before
+        npg++;
     }
     for (int k = nw; k < g_pn_nq; k++) g_pn_q[k].skip = 1;
     uint64_t t0 = now_ns();
@@ -240,7 +272,12 @@ static void pn_pass_end_queued(void) {
         __atomic_store_n((uint32_t *)(uintptr_t)g_pn_q[k].addr, g_pn_q[k].word, __ATOMIC_RELEASE);
         written++;
     }
-    for (int p = 0; p < npg; p++) if (pg_prot[p] >= 0 && !(pg_prot[p] & PROT_WRITE)) mprotect((void *)(uintptr_t)pg_at[p], ps, pg_prot[p]);   // as it was
+    int left_open = 0;
+    for (int p = 0; p < npg; p++) {   // as it was; a page the system refuses is noted, and tried again each pass (pn_close)
+        if (pg_prot[p] < 0 || (pg_prot[p] & PROT_WRITE)) continue;
+        if (!mprotect((void *)(uintptr_t)pg_at[p], ps, pg_prot[p])) continue;
+        left_open = errno ? errno : EACCES; pn_open_add(pg_at[p], pg_prot[p]);
+    }
     for (int k = 0; k < nw; ) {
         int e = k + 1;
         while (e < nw && g_pn_q[e].addr == g_pn_q[e - 1].addr + 4) e++;
@@ -249,6 +286,7 @@ static void pn_pass_end_queued(void) {
     }
     dm_guest_resume_all();
     // ---- the game runs again ----
+    if (left_open && !g_pn_said_open++) LOG("[RED] cheats: the protection of %d page%s of main's code could not be put back (%s): tried again each pass", g_pn_nopen, g_pn_nopen == 1 ? "" : "s", strerror(left_open));
     uint64_t us = (now_ns() - t0) / 1000;
     g_pn_backoff_len = 0; g_pn_said_stop = 0; g_pn_stops++; g_pn_words += (uint64_t)written;
     char who[200] = ""; size_t wl = 0; int nwho = 0, back = 0;   // the log line names the cheats whose words went in, and counts the words put back

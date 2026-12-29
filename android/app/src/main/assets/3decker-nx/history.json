@@ -4622,6 +4622,23 @@
    "area": "consolas"
   },
   {
+   "id": "2.0.5-trucos-codigo-juntos",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los trucos que cambian varias instrucciones seguidas del juego deberían aplicarse siempre completos, nunca a medias, también los más largos. Si el teléfono no deja volver a proteger el código del juego, la app lo intenta de nuevo. En prueba.",
+    "pt": "Os cheats que mudam várias instruções seguidas do jogo devem ser sempre aplicados por inteiro, nunca pela metade, também os mais longos. Se o celular não deixar proteger o código do jogo de novo, o app tenta outra vez. Em teste.",
+    "en": "Cheats that change several instructions in a row should now always go in whole, never by half, the longest ones too. If the phone does not let the game's code be protected again, the app tries again. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.5-texturas-liberadas-mali-xclipse",
    "version": "2.0.5",
    "date": "-",
