@@ -92,15 +92,15 @@
 01003D200BAA2000	Pokémon Mystery Dungeon: Rescue Team DX		yes	0.1.8	shamonj03
 01008FE00E2F6000	One Piece: Pirate Warriors 4		no	0.1.9
 0100EB100AB42000	FINAL FANTASY XII THE ZODIAC AGE		no	0.1.9	shamonj03
-01000EA014150000	FINAL FANTASY (Pixel Remaster)		no	0.1.9	shamonj03
+01000EA014150000	FINAL FANTASY (Pixel Remaster)		yes	0.1.9	shamonj03
 0100C5000F294000	Battle Brothers		no	0.1.9	marojiro
 010093C0215B4000	The Hundred Line -Last Defense Academy-		no	0.1.9	buinghia98
 0100A9D01C446000	DRAGON QUEST VII Reimagined		no	0.1.9	tapionallanaire
-01008C0016544000	Sea of Stars		no	0.1.9	Alliance-Sky
+01008C0016544000	Sea of Stars		yes	0.1.9	Alliance-Sky
 01001BB01E8E2000	FANTASIAN Neo Dimension		no	0.1.9	tapionallanaire
 01004BC0166CC000	CRISIS CORE –FINAL FANTASY VII– REUNION		no	0.1.9	tapionallanaire
 0100ACD0163D0000	Batman: Arkham Knight		no	0.1.9	tapionallanaire
-010057D006492000	OCTOPATH TRAVELER		no	0.1.9	Alliance-Sky
+010057D006492000	OCTOPATH TRAVELER		yes	0.1.9	Alliance-Sky
 0100E95004038000	Xenoblade Chronicles 2		no	0.1.10	tapionallanaire
 010074F013262000	Xenoblade Chronicles 3		yes	0.1.10	tapionallanaire
 01002E7016C46000	Cult of the Lamb		yes	0.1.10	bryan-era24
@@ -138,8 +138,8 @@
 0100D9601A994000	One Piece Odyssey Deluxe Edition		no	0.1.10
 010021C000B6A000	The Binding of Isaac: Afterbirth+		yes	0.1.10
 0100713016CCC000	AI: THE SOMNIUM FILES - nirvanA Initiative		no	0.1.10
-01006C300E9F0000	DRAGON QUEST XI S		no	0.1.10
-0100535012974000	Hades		no	0.1.10
+01006C300E9F0000	DRAGON QUEST XI S		yes	0.1.10
+0100535012974000	Hades		yes	0.1.10
 010012101468C000	Metroid Prime Remastered		yes	0.1.10	raptaml
 0100189018E56000	GrimGrimoire OnceMore		no	0.1.10	ydorb-design
 010060A00B53C000	Broforce		no	0.1.10	rossmessing
@@ -199,10 +199,10 @@
 010073401175E000	Crash Bandicoot 4: It's About Time		no	0.2.0	aaron4567891-prog
 010076801929A000	Story of Seasons: A Wonderful Life		no	0.2.0	Filip722
 010061D00DB74000	Ori and the Blind Forest: Definitive Edition		no	0.2.0	ltkien0105
-010062B01525C000	Persona 4 Golden		no	0.2.0	Alliance-Sky
+010062B01525C000	Persona 4 Golden		yes	0.2.0	Alliance-Sky
 010067300059A000	Mario + Rabbids Kingdom Battle		no	0.2.0	jhuerta27
-0100D9F01D474000	Rhythm Heaven Groove		no	0.2.0	Coolaaron88
-0100C1F0051B6000	Donkey Kong Country: Tropical Freeze		no	0.2.0	Filip722
+0100D9F01D474000	Rhythm Heaven Groove		yes	0.2.0	Coolaaron88
+0100C1F0051B6000	Donkey Kong Country: Tropical Freeze		yes	0.2.0	Filip722
 0100B99019412000	Mario vs. Donkey Kong		no	0.2.0	Filip722,Kyss007
 0100B04011742000	Monster Hunter Rise		no	0.2.0	bombastompa,stiben7
 0100D7C01F254000	DRAGON QUEST I & II HD-2D Remake		no	0.2.0	KylerN45,giftederic
@@ -212,3 +212,820 @@
 010047000E9AA000	AO Tennis 2		no	0.2.0	intermission88
 0100E21011446000	Monster Hunter Stories 2: Wings of Ruin		no	0.2.0	Alliance-Sky
 01005EA01C0FC001	SONIC X SHADOW GENERATIONS - Sonic Generations		no
+010090C022978002	Kingdom Hearts Re:Chain of Memories		no
+010090C022978004	Kingdom Hearts Birth by Sleep Final Mix		no
+010059D020C26000	MARVEL Cosmic Invasion		no
+0400245021D2C000	Yoshi and the Mysterious Book		no
+010099C022B96000	Super Mario Galaxy		no
+0100FD8022DAA000	Super Mario Galaxy 2		no
+01007B600D5BC000	Devil May Cry 3 Special Edition		no
+01006560184E6000	Mortal Kombat 1		no
+01007A3009184000	Princess Peach Showtime!		no
+0100EA80032EA000	New Super Mario Bros. U Deluxe		no
+010019A01E2F2000	Metroid Prime 4: Beyond		no
+010020D01B890000	Apollo Justice: Ace Attorney Trilogy		no
+01004680124E6000	Bloodstained: Curse of the Moon 2		no
+010063100B2C2000	Cytus α		no
+010087701B092000	Persona 5 Tactica		no
+01008D300C50C000	Super Nintendo Entertainment System – Nintendo Classics		no
+01008D9022462000	The Rogue Prince of Persia		no
+01008F701C074000	Sonic Superstars		no
+010092A0172E4000	It Takes Two		no
+010095300B6A4000	South Park: The Stick of Truth		no
+01009BC00C38A000	The Binding of Isaac: Rebirth		no
+0100A8E016236000	Kirby's Dream Buffet		no
+0100AA001415E000	FINAL FANTASY VI		yes
+0100AA201415C000	FINAL FANTASY V		yes
+0100C9C00E25C000	Mario Golf: Super Rush		no
+0100CD701434C000	Twelve Minutes		no
+0100ED7012DB2000	ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack		no
+0100F28011892000	Overcooked! All You Can Eat		no
+0100F4C009322000	Pikmin 3 Deluxe		no
+010048701995E000	Luigi's Mansion 2 HD		no
+010060700AC50000	Marvel Ultimate Alliance 3: The Black Order		no
+0100CF5010FEC000	Bayonetta Origins: Cereza and the Lost Demon		no
+0100C29017106000	LIVE A LIVE		no
+01002C0008E52000	Tales of Vesperia: Definitive Edition		no
+0100FD401AB0E000	SHIN MEGAMI TENSEI V: Vengeance (Asian release)		no
+0100DC301186A000	Life is Strange Remastered		no
+0100D810170D0000	Nine Sols		no
+0100AE0003424000	Shantae: Half-Genie Hero		no
+010097000BC10000	Resident Evil 0 HD Remaster		no
+01009E701356A000	Destroy All Humans!		no
+0100D39012C1A000	Disney Dreamlight Valley		yes
+0100B12017F0A000	LEGO Bricktales		no
+010075D00E8BA000	Alien: Isolation		no
+010080001783A000	SD GUNDAM BATTLE ALLIANCE		no
+0100276019E96000	The War of Genesis: Remnants of Gray		no
+010015401F89E000	Planet of Lana II		no
+0100DD301A686000	LOLLIPOP CHAINSAW RePOP		no
+0100F0C011A68000	Tales from the Borderlands		no
+0100D250083B4000	Salt and Sanctuary		no
+010001000EB0C000	Circuit Superstars		no
+01005F0017566000	Shin chan: Me and the Professor on Summer Vacation -The Endless Seven-Day Journey-		no
+01007F200B0C0000	Ys VIII: Lacrimosa of DANA		no
+01000F1021FB0000	DRAGON QUEST MONSTERS: The Withered World		no
+01001C700873E000	GOD EATER 3		no
+01001C8016B4E000	FIFA 23 Legacy Edition		no
+010023301E41C000	Fate/stay night REMASTERED		no
+010026300BA4A000	Slay the Spire		no
+010027400CDC6000	Divinity: Original Sin 2 - Definitive Edition		no
+010029D00E740000	DOOM 3		no
+01002D4007AE0000	Mega Man Legacy Collection		no
+010038900DFE0000	What Remains of Edith Finch		no
+010042000A986000	DRAGON QUEST BUILDERS 2		yes
+01004200189F4000	Factorio		no
+010042D00D900000	LEGO® Star Wars™: The Skywalker Saga		no
+010044500C182000	Sid Meier's Civilization VI		no
+010044500CF8E000	Hellblade: Senua's Sacrifice		no
+01004A600EC0A000	Immortals Fenyx Rising		no
+01004B800AF5A000	Bloodstained: Curse of the Moon		no
+010050F00BC1A000	Resident Evil		no
+010057A01E4D4000	TSUKIHIME A piece of blue glass moon		no
+01005FF002E2A000	Rayman Legends: Definitive Edition		no
+010064800F66A000	Borderlands: Game of the Year Edition		no
+010066101A55A000	Little Nightmares III		no
+01006DC010326000	BRAVELY DEFAULT Ⅱ		no
+010070E022546000	Fate/hollow ataraxia REMASTERED		no
+0100726014352000	Diablo II: Resurrected		no
+01007330027EE000	ULTRA STREET FIGHTER II: The Final Challengers		no
+0100777022394000	Cozy Land		no
+0100801011C3E000	Persona 5 Strikers		no
+0100830004FB6000	L.A. Noire		no
+0100853015E86000	No Man's Sky		no
+01008B900DC0A000	FINAL FANTASY VIII Remastered		no
+01008CB0156BC000	The Legend of Heroes: Trails into Reverie		no
+01008D4007A1E000	Outlast: Bundle of Terror		no
+01008F2005154000	South Park: The Fractured but Whole		no
+01008F4014A74000	UnMetal		no
+0100A0800E9C4000	The Witcher 3: Wild Hunt — Complete Edition		no
+0100AB401F136000	Guilty Gear Strive		no
+0100BAC01E57E000	Ys X: Nordics		no
+0100BF500207C000	Bloodstained: Ritual of the Night		no
+0100C3601518C000	Sid Meier's Civilization VII		no
+0100CAA026246000	Warhammer Survivors		no
+0100CF801776C000	Live A Live		no
+0100D440269E8000	Farming Simulator 26: Nintendo Switch Edition		no
+0100D4900E82C000	Metro 2033 Redux		no
+0100D5501857E000	Sam & Max: The Devil's Playhouse		no
+0100D71004694000	Minecraft for Nintendo Switch		no
+0100D800117F4000	Re:ZERO -Starting Life in Another World- The Prophecy of the Throne		no
+0100DE70085E8000	Outlast 2		no
+0100E5D00CC0C000	Unravel Two		no
+0100623017A58000	Alan Wake Remastered		no
+0100C9A00ECE6000	Nintendo 64 – Nintendo Switch Online		no
+010049900F546000	Super Mario 3D All-Stars		no
+010049900F546001	Super Mario 3D All-Stars: Super Mario 64		no
+010049900F546002	Super Mario 3D All-Stars: Super Mario Sunshine		no
+010097100EDD6000	Little Nightmares II		no
+0100544020572000	Atelier Yumia: The Alchemist of Memories & the Envisioned Land		no
+0100005027A18000	Graveyard Keeper 2		no
+010000E00E612000	Pixel Puzzle Makeout League		no
+0100082010A4E000	Voxelgram		no
+01000EE010B40000	Piczle Cross Adventure		no
+010012100E8DC000	PICROSS LORD OF THE NAZARICK		no
+0100122023706000	PICROSS S SNK CLASSICS & NEOGEO edition		no
+01001300232F4000	OCTOPATH TRAVELER 0 (Asian version)		no
+0100147020984000	Piczle Cross: Rune Factory		no
+010015101DEF8000	PICROSS S NAMCO LEGENDARY edition		no
+010015F01C8EC000	Five Nights at Freddy's: Into the Pit		no
+0100182014022000	Grand Theft Auto: Vice City – The Definitive Edition		no
+010019801C616000	My Nonogram Waifu: Forbidden Love		no
+01001A30155B6000	Piczle Puzzle & Watch Collection		no
+01001DC025BC4000	Toy Story 3 Complete Edition		no
+010029600CD44000	Piczle Colors		no
+01002B901FA74000	PICROSS S Doraemon & F Characters edition		no
+01002F7013224000	Rune Factory 5		no
+0100304027592000	Urban Jungle		no
+010032F01F7CC000	Five Nights at Freddy's: Help Wanted 2		no
+010038C00EC34000	UNDER NIGHT IN-BIRTH Exe:Late[cl-r]		no
+010038E016264000	MEGAMAN BATTLE NETWORK LEGACY COLLECTION Vol.1		no
+01003AE01AA76000	Fate/Samurai Remnant		no
+01003AF0200B0000	Rune Factory: Guardians of Azuma		no
+01003D2020ABA000	Picross™ : Juufuutei Raden™'s Guide for Pixel Museum		no
+01003F201C5BA000	Piczle Cross: Story of Seasons		no
+01003FD01F22E000	Tales of Berseria Remastered (Asian version)		no
+010043600B6A6000	South Park™: The Stick Of Truth™		no
+010043B00E1CE000	PictoQuest		no
+010045301B86C000	Romancing SaGa 2: Revenge of the Seven		no
+01004B100BDA2000	KEMONO FRIENDS PICROSS		no
+01004C602018A000	PICROSS Records of The Shield Hero		no
+01004D5023B32000	Atelier Ryza 2: Lost Legends & the Secret Fairy DX		no
+0100505021440000	DRAGON QUEST VII Reimagined (Asian version)		no
+0100521017B2A000	HARVESTELLA		no
+0100530012364000	Nonogram Minimal		no
+010054A020574000	Atelier Yumia: The Alchemist of Memories & the Envisioned Land (Japanese version)		no
+01005EF003FF2000	Kingdom Two Crowns		no
+01005F900416E000	Pic-a-Pix Deluxe		no
+010061501E5C4000	Picross -LogiartGrimoire-		no
+010065500C980000	Pic-a-Pix Pieces		no
+010065D018172000	Moving Out 2		no
+01006960121A8001	Piczle Lines DX		no
+01006960121A8002	Piczle Lines DX 500 More Puzzles!		no
+01006C5027060000	Magical Girl Witch Trials		no
+0100701015846000	Unpacking		no
+0100734016266000	MEGAMAN BATTLE NETWORK LEGACY COLLECTION Vol.2		no
+01007A800D520000	Refunct		no
+01007AB012872000	NOBUNAGA'S AMBITION: Awakening (Asian version)		no
+010082D014B98000	Wife Quest		no
+01008B1019442000	Piczle Lines 2: Into The Puzzleverse		no
+01008B701BEE8000	Stacklands		no
+01008E0019388000	Ultra Kaiju Monster Rancher		no
+01009060193C4000	Five Nights at Freddy's: Security Breach		no
+01009AD023F90000	PICROSS S CAPCOM CLASSICS edition		no
+0100A0C00E0DE000	Lonely Mountains: Downhill		no
+0100A1A00C5D8000	Picture Painting Puzzle 1000!		no
+0100A2B013C4E000	Puppy Cross		no
+0100ADE018E72000	Logic Pic		no
+0100B1400E8FE000	Sakuna: Of Rice and Ruin		no
+0100B4101459A000	Hatsune Miku Logic Paint S		no
+0100B51020B68000	Terminator 2D: NO FATE		no
+0100B6800B5C8000	Graveyard Keeper		no
+0100BD401D18A000	UNDER NIGHT IN-BIRTH II Sys:Celes		no
+0100BD9004AB6000	Kingdom: New Lands		no
+0100C1500B82E000	The World Ends with You -Final Remix-		no
+0100C2801F22C000	Tales of Berseria Remastered		no
+0100C4C00E73E000	Moving Out		no
+0100C8B0153CE000	Pictooi		no
+0100C9100FAE2000	Depixtion		no
+0100CB000A142000	Phoenix Wright: Ace Attorney Trilogy		no
+0100CCF012E9A000	ENDER LILIES: Quietus of the Knights		no
+0100CD4012DCA000	ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack Bundle (Asian version)		no
+0100D4A023450000	Football Manager 26 Touch		no
+0100D5701E874000	Kubits Gallery		no
+0100D7B01AE58000	Picross S+		no
+0100DC201AB0C000	NONO ADVENTURE		no
+0100E000191B4000	Rune Factory 3 Special		no
+0100E1D01EB2E000	Squeakross: Home Squeak Home		no
+0100E2D00FE90000	TRIALS of MANA (Korean version)		no
+0100E63013E60000	ASTRONEER		no
+0100E7A019246000	Library Of Ruina		no
+0100EBF00E702000	STAR OCEAN First Departure R		no
+0100ECB0129BE000	SUPER ROBOT WARS 30 (Korean version)		no
+0100EE800C93E000	BLAZBLUE CENTRALFICTION Special Edition		no
+0100F08018840000	PICROSS X : PICBITS VS UZBOROSS		no
+0100F2200C984000	Mortal Kombat 11		no
+0100FD501F95A000	Viractal		no
+0100FF500E738000	Nonograms Prophecy		no
+010005501E68C000	Ace Attorney Investigations Collection		no
+010014C011146000	Subnautica: Below Zero		no
+010016100A186000	SteamWorld Heist: Ultimate Edition		no
+0100199023B2E000	Atelier Ryza: Ever Darkness & the Secret Hideout DX		no
+01001E9023920000	Trails in the Sky 1st Chapter (Asia)		no
+010020400E1C2000	Raging Loop		no
+0100210019428000	Prince of Persia: The Lost Crown		no
+0100254027E50000	Village in the Shade		no
+010029200B6AA000	The Walking Dead: The Complete First Season		no
+010029B0118E8000	Need For Speed™ Hot Pursuit Remastered		no
+010029B018432000	Ghost Trick: Phantom Detective		no
+01002B30028F6000	Celeste		no
+01002CD00A51C000	Baba Is You		no
+0100317013770000	Mario + Rabbids® Sparks of Hope		no
+010031F019294000	Super Monkey Ball Banana Rumble		no
+010032E00E6E2000	Return of the Obra Dinn		no
+0100346017304000	Taiko Risshiden V DX		no
+010036E00FB20000	The Great Ace Attorney Chronicles		no
+010038600B27E000	Bastion		no
+01003B7023A12000	Atelier Ryza: Ever Darkness & the Secret Hideout DX (Asia)		no
+01003F00163CE000	Batman: Arkham City		no
+010040801A4C8000	Blasphemous 2		no
+0100429011144000	Subnautica		no
+010043B013C5C000	NEO: The World Ends with You		no
+010045C014650000	13 Sentinels: Aegis Rim (Japan)		no
+01004AB00A260000	DARK SOULS: REMASTERED		no
+01004B10157F2000	Persona 5 Royal (Asia)		no
+01004BD017080000	Suikoden I&II HD Remaster		no
+010051701FB46000	Monster Train 2		no
+010054B01AD92000	Unicorn Overlord (Asia)		no
+010056B015FE8000	NieR:Automata The End of YoRHa Edition		no
+01005E9023A14000	Atelier Ryza 2: Lost Legends & the Secret Fairy DX (Asia)		no
+0100620012D6E000	Big Brain Academy: Brain vs. Brain		no
+010063301BD50000	SUPER ROBOT WARS Y		no
+0100698009C6E000	Blasphemous		no
+01006B1011B9E000	80's OVERDRIVE		no
+01006C5012DCE000	Romance of the Three Kingdoms XIV with Power Up Kit (KR)		no
+01006C5015E84000	Disco Elysium - The Final Cut		no
+01006FE013472000	Mario Party Superstars		no
+010075001CDAA000	Tools Up! Ultimate Edition		no
+01007BB017812000	Portal		no
+010089B00D09C000	AI: THE SOMNIUM FILES		no
+010089C01E9CA000	SteamWorld Heist II		no
+01008C8012920000	Dying Light Platinum Edition		no
+01008D7016438000	13 Sentinels: Aegis Rim (Asia)		no
+010092B0091D0000	Team Sonic Racing		no
+01009320084A4000	SteamWorld Dig		no
+0100965017338000	Super Mario Party Jamboree		no
+0100A0902789A000	SpongeBob SquarePants: Titans of the Tide		no
+0100A3900C3E2000	Paper Mario: The Origami King		no
+0100A5C00D162000	Cuphead		no
+0100A83022A22000	Absolum		no
+0100AA400A238000	The Stretchers		no
+0100ABD01785C000	Portal 2		no
+0100AE00096EA000	Hyrule Warriors: Definitive Edition		no
+0100B0500FE4E000	Good Job!		no
+0100B1A00D8CE000	DOOM Eternal		no
+0100B7C00933A000	Pikmin 4		no
+0100BB8017F24000	Teenage Mutant Ninja Turtles: Shredder's Revenge		no
+0100BC300CB48000	FINAL FANTASY X/X-2 HD Remaster		yes
+0100BD400DC52000	Spiritfarer		no
+0100BF00112C0000	Catherine: Full Body		no
+0100C2A01A730000	ROMANCE OF THE THREE KINGDOMS 8 REMAKE		no
+0100CA9002322000	SteamWorld Dig 2		no
+0100CE4010AAC000	FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition		no
+0100CF401A98E000	Contra: Operation Galuga		no
+0100D0E00E51E001	Hotline Miami		no
+0100D0E00E51E002	Hotline Miami 2: Wrong Number		no
+0100D5B026844000	Silver Pines		no
+0100E44016C22000	Patrick's Parabox		no
+0100E65002BB8000	Stardew Valley		no
+0100E8B028B54000	Trails in the Sky 2nd Chapter (Asia)		no
+0100EC9010258000	Streets of Rage 4		no
+0100ECB027316000	Japanese Rural Life Adventure		no
+0100F3400332C000	Xenoblade Chronicles 2 (Japan)		no
+0100F5D01DA3A000	Brain Memory Training Academy		no
+01009B90006DC000	Super Mario Maker 2		no
+0100B6F01DAF6000	Cardfight!! Vanguard Dear Days 2		no
+010018100CD46000	Resident Evil 5		no
+0100309016E7A000	Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles		no
+0100A88012504000	art of rally		no
+0100B9201406A000	Neon White		no
+01009AA000FAA000	Sonic Mania		no
+010046701B488000	SHINOBI: Art of Vengeance		no
+01006FD0080B2000	Overcooked! 2		no
+01009B900401E000	Overcooked! Special Edition		no
+0100800015926000	Suika Game		no
+01006BD001E06000	Minecraft: Nintendo Switch Edition		no
+010071F0143EA000	Fire Emblem Warriors: Three Hopes		no
+0100CB9018F5A000	Another Code: Recollection		no
+0100779004172000	Golf Story		no
+010057D0021E8000	Shovel Knight: Treasure Trove		no
+01008D900B984000	FEZ		no
+01009FB016286000	Sonic Origins		no
+01006E001823C000	Sonic Racing CrossWorlds		yes
+010044700DEB0000	Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag		no
+010044700DEB0001	Assassin's Creed: The Rebel Collection - Assassin's Creed Rogue		no
+010086C00AF7C000	Yo-kai Watch 4++		no
+0100C9801FEE6000	Yakuza Kiwami		no
+0100F7B002340000	FIFA 18		no
+01007C6012CC8000	Minecraft Legends		no
+0100C2500FC20000	Splatoon 3		no
+010018300D006000	BOXBOY! + BOXGIRL!		no
+01002AF014F4C000	NINJA GAIDEN 3: Razor's Edge		no
+01006C100EC08000	Minecraft Dungeons		no
+0100307018934000	SIGNALIS		no
+0100DCD01525A000	Persona 3 Portable		yes
+01003B0012DC2000	Shin Megami Tensei III Nocturne HD Remaster		no
+0100E5E01C098000	Darkest Dungeon II		no
+0100092021C80000	Tomb Raider: Definitive Edition		no
+0100781020710000	NINJA GAIDEN: Ragebound		no
+0100E67012924000	The Witcher 3: Wild Hunt		yes
+010009E0263CA000	Moomin: Midsummer Madness		no
+01000B202041A000	Dreadout		no
+01001B90277BE000	Woodo		no
+010030B01DC52000	Constance		no
+010049901D704000	Shin chan: Shiro and the Coal Town		no
+010038E011940000	Puyo Puyo Tetris 2		no
+01003EF007ABA000	Minecraft: Story Mode - Season Two		no
+0100273018D70000	PAW Patrol World		no
+010091B022A8A000	PAW Patrol Dino World		no
+01009FB0172F4000	SpongeBob SquarePants: The Cosmic Shake		no
+0100E46006708000	Terraria		no
+010089A0197E4000	Vampire Survivors		no
+01009D60076F6000	Enter the Gungeon		no
+0100B31015AF8000	Death's Door		no
+01007DA0134C0000	Rogue Legacy 2		no
+010070201D1BA000	Core Keeper		no
+0100A21017C42000	Another Crab's Treasure		no
+010088501B8F2000	Cat Quest III		no
+01008C50239BE000	Plants vs. Zombies: Replanted for Nintendo Switch™		no
+0100B87017D94000	SUPER BOMBERMAN R 2		no
+01002D601ADBA000	RAIDOU Remastered: The Mystery of the Soulless Army		no
+01001D301B83A000	Neva		no
+0100DC300AC78000	The Messenger		no
+0100FCF002A58000	Ultimate Chicken Horse		no
+010010A00A95E000	Sayonara Wild Hearts		no
+0100026016320000	River City Girls 2		no
+01007B5017A12000	Sifu		no
+010063B012DC6000	SHIN MEGAMI TENSEI V		no
+01002FC00412C000	Little Nightmares		no
+010081B01777C000	THEATRHYTHM FINAL BAR LINE		no
+010069301E220000	MARVEL vs. CAPCOM Fighting Collection: Arcade Classics		no
+01000B900D8B0000	Cadence of Hyrule: Crypt of the NecroDancer featuring The Legend of Zelda		no
+0100AA80194B0000	Pikmin 1		no
+0100D680194B2000	Pikmin 2		no
+010045B018EC2000	WarioWare: Move It!		no
+0100D9D00EE8C000	Atelier Ayesha: The Alchemist of Dusk DX		no
+01003AD01D316000	Planet of Lana		no
+01004BA017CD6000	Biomutant		no
+0100B6400CA56000	DAEMON X MACHINA		no
+010032C00AC58000	Dragon's Dogma: Dark Arisen		no
+0100183010F12000	JUMP FORCE - Deluxe Edition		no
+010019401051C000	Mario Strikers: Battle League		no
+0100A1A029580000	SONIC PICO PARK		no
+0100111004460000	SONIC FORCES		no
+01001270012B6000	SONIC FORCES		no
+0100001019F6E000	Horizon Chase 2		no
+010029300E5C4000	The Stanley Parable: Ultra Deluxe		no
+01004FF021942000	EA SPORTS FC 26		no
+010054E01D878000	EA SPORTS FC 25		no
+0100696014F4A000	NINJA GAIDEN Σ2		no
+010073C01AF34000	LEGO® Horizon Adventures™		no
+0100F300169B6000	GRIME		no
+0100FA501AF90000	Castlevania Dominus Collection		no
+0100009013566000	There Is No Game: Wrong Dimension		no
+0100016028148000	The Room 4: Old Sins		no
+010048B026AE8000	The Room Three		no
+0100665017A3A000	The Room 2		no
+010001701248C000	Super Monkey Ball Banana Mania		no
+010008501186E000	Life is Strange: Before the Storm Remastered		no
+01000A001E978000	MIO: Memories in Orbit		no
+01000AA018F24000	SANABI		no
+01000D3015088000	Mini Motorways		no
+010016E004796000	Bridge Constructor Portal		no
+010023201421E000	Atelier Firis: The Alchemist and the Mysterious Journey DX		no
+0100D8701421C000	Atelier Sophie: The Alchemist of the Mysterious Book DX		no
+010095E018944000	Atelier Ryza 3: Alchemist of the End & the Secret Key		no
+01009A9012022000	Atelier Ryza 2: Lost Legends & the Secret Fairy		no
+0100A4C023B34000	Atelier Ryza 3: Alchemist of the End & the Secret Key DX		no
+010022D016030000	Voice of Cards: The Beasts of Burden		no
+010071400F836000	Voice of Cards: The Isle Dragon Roars		no
+0100C39012E2A000	Voice of Cards: The Forsaken Maiden		no
+01001E0013208000	Capcom Arcade Stadium		no
+0100DC60167B4000	Capcom Arcade 2nd Stadium		no
+01002DD016E50000	CAPCOM FIGHTING COLLECTION		no
+010094E00B52E000	CAPCOM BEAT 'EM UP BUNDLE		no
+01002CC003FE6000	Starlink: Battle for Atlas		no
+010031200E044000	Two Point Hospital		no
+0100D4A012FF2000	Two Point Campus		no
+0100327005C94000	Kentucky Route Zero: TV Edition		no
+0100354017668000	A Little to the Left		no
+010035E0184E2000	Gloomhaven		no
+010036F01AE9E000	Pentiment		no
+01003EC027CC8000	Deep Rock Galactic: Survivor		no
+010040502453E000	Vampire Crawlers		no
+0100453012FEA000	Green Hell		no
+01004890117B2000	A Short Hike		no
+010051D00E3A4000	Rune Factory 4 Special		no
+010057D00B612000	Into The Breach		no
+010056500AD50000	Rogue Legacy		no
+01005B901F8EE000	LEGO® Voyagers		no
+01005D001AE48000	Double Dragon Gaiden: Rise of the Dragons		no
+010071800BA98000	Darksiders II Deathinitive Edition		no
+01007740160D4000	DUSK		no
+010078C021280000	Monument Valley 2		no
+0100A0D02127E000	Monument Valley		no
+0100EC70226F0000	Monument Valley 3		no
+01007FB013B10000	Alba		no
+010081D01E246000	Ticket To Ride		no
+01008CD0172D6000	DREDGE		no
+01008E100E416000	PowerSlave Exhumed		no
+0100BA5012E54000	Quake		no
+010091801BF70000	Roots of Pacha		no
+01009F301D746000	The Rise of the Golden Idol		no
+0100A73016576000	Tinykin		no
+0100AC800D022000	THE LAST REMNANT Remastered		no
+0100AD10185F8000	Nintendo World Championships: NES Edition		no
+0100B62017E68000	Shovel Knight Dig		no
+0100BAB00E8C0000	LANGRISSERⅠ&Ⅱ		no
+0100C1101EE5A000	High On Life		no
+0100C5D01128E000	OlliOlli World		no
+0100D2600736A000	Fe		no
+0100D3D02477A000	Suika Game Planet		no
+0100D8800B87C000	Cities: Skylines - Nintendo Switch Edition		no
+0100DC0012E48000	Wreckfest		no
+0100DD30110CC000	Exit the Gungeon		no
+0100E05011350000	Wingspan		no
+0100EF901E552000	ENDER MAGNOLIA: Bloom in the Mist		no
+0100F2900B3E2000	Killer Queen Black		no
+0100F7300B24E000	Sega Mega Drive Classics		no
+0100F9600E746000	ESP Ra.De. Ψ		no
+0100371013B3E000	Shadowrun Returns		no
+0100BE1025DA8000	Opus Magnum: Complete Edition		no
+0100C0401921A000	River City: Rival Showdown		no
+010026501B4C6000	Cricket 24		no
+01005CF01E784000	Teenage Mutant Ninja Turtles: Splintered Fate		no
+0100E1400BA96000	Darksiders Warmastered Edition		no
+0100FBD013AB6000	SnowRunner		no
+010002800B818000	Velocity 2X		no
+01000500296CA000	Cubic Cosmos		no
+01000BA01D500000	Touhou Mystia's Izakaya		no
+01000C0029156000	Dicevaders		no
+010012B020FDA000	the Game Of Life for Nintendo Switch		no
+010012F017576000	Game Boy Advance – Nintendo Classics		no
+010016101100A000	The House in Fata Morgana - Dreams of the Revenants Edition		no
+0100204021538000	King of Tokyo		no
+010025801CEA8000	stitch.		no
+01002620102C6000	BioShock 2 Remastered		no
+01002AA026586000	Maid of Salvation		no
+010031101D400000	Shantae Advance: Risky Revolution		no
+010033500E0DC000	Curious Expedition 2		no
+01003620068EA000	Hand of Fate 2		no
+010036D01937E000	Jack Jeanne		no
+01003A8019D74000	R-Type Tactics I • II Cosmos		no
+01003B4015BE4000	The Sokoban		no
+010042B015582000	Spelunker HD Deluxe		no
+010049C0075F0000	OPUS: The Day We Found Earth		no
+010051D010FC2000	Yo-kai Gakuen Y: Waiwai Gakuen Seikatsu		no
+0100522014E10000	Islanders		no
+0100522020894000	ISLANDERS: New Shores		no
+0100538012496000	Grindstone		no
+010068B0185E8000	Richman 4 Fun		no
+010069C00401A000	RIVE: Ultimate Edition		no
+01006BE029808000	ZENONIA 1		no
+01006F40119B6000	Cultist Simulator: Initiate Edition		no
+0100748009A28000	Manual Samuel		no
+010079500E0DA000	Curious Expedition		no
+01007CB025C58000	Volcano Princess		no
+010081A00EE62000	Boomerang Fu		no
+010082301EC24000	Touhou Danmaku Kagura Phantasia Lost		no
+01008E700CAAC000	Istanbul: Digital Edition		no
+01009040091E0000	Wolfenstein II: The New Colossus		no
+0100A3E015E2C000	MIYAMOTO		no
+0100A77018EA0000	Dragon Quest Monsters: The Dark Prince		no
+0100A9101418C000	BUSTAFELLOWS		no
+0100A9B0187CA000	ANONYMOUS;CODE		no
+0100AAA00ACBE000	Risk of Rain		no
+0100AD10102B2000	BioShock Remastered		no
+0100BC402704C000	Eternal Palace Sakura		no
+0100BE7013E06000	Ni no Kuni II: Revenant Kingdom		no
+0100C62011050000	Game Boy – Nintendo Classics		no
+0100D2C024D06000	Love Is All Around 2		no
+0100E910103B4000	Thronebreaker: The Witcher Tales		no
+0100EA300DE6E000	Réussir : Code de la route		no
+0100EF802631A000	Bluey's Quest For The Gold Pen		no
+0100F57028F40000	StarVaders		no
+0100F6F0207CC000	BUSTAFELLOWS season2		no
+0100FD101186C000	Life is Strange 2		no
+01001BE01908C000	HOT WHEELS UNLEASHED 2 - Turbocharged		no
+010026800E304000	SUPER ROBOT WARS X		no
+010029A0250DE000	Dark Auction		no
+01002C000B552000	Taiko no Tatsujin: Drum 'n' Fun!		no
+0100316025376000	Dome Keeper		no
+0100367012A7E000	Iron Meat		no
+0100394011C30000	Scott Pilgrim vs. The World: The Game		no
+010068201A48C000	The Mortuary Assistant		no
+0100783020A1A000	Kynseed		no
+01008E200C5C2000	Muse Dash		no
+0100A00026D70000	Godzilla: Destroy All Monsters Melee Remastered		no
+0100A23026CF6000	Slots & Daggers		no
+0100A650179CA000	Citizen Sleeper		no
+0100A9501759E000	Emio – The Smiling Man: Famicom Detective Club		no
+0100ABA02501A000	CloverPit		no
+0100B4001F81C000	Citizen Sleeper 2: Starward Vector		no
+0100B41013C82000	Cruis'n Blast		no
+0100D90020486000	Dog Man: Mission Impawsible		no
+0100E1700C31C000	GRIS		no
+01001040220E8000	Troublemaker		no
+0100E390124D8000	Ys IX: Monstrum Nox		no
+01005EB0269DE000	My Little Puppy		no
+01004240237F6000	Biped 2		no
+010067E01198A000	Biped		no
+0100AC300919A000	Firewatch		no
+01003DE00C95E000	Mary Skelter 2		no
+010008E01E32A000	S.T.A.L.K.E.R.: Call of Prypiat		no
+0100D9702286C000	BEYBLADE X EVOBATTLE		no
+0100BCA0135A0000	Taiko no Tatsujin: Rhythm Festival		no
+0100DCA00DA7E000	Contra Anniversary Collection		no
+0100BCE010E1A000	NAMCO MUSEUM ARCHIVES Vol 2		no
+010084E010E18000	NAMCO MUSEUM ARCHIVES Vol 1		no
+01000CE002072000	The LEGO® NINJAGO® Movie Video Game		no
+0100A760232D2000	LEGO Party		no
+01009440095FE000	Pode		no
+010039501405E000	Blanc		no
+0100E09009600000	ibb & obb		no
+0100B3600AE9A000	FINAL FANTASY X/X-2 HD Remaster		no
+0100EE40143B6000	Fire Emblem Warriors: Three Hopes		no
+0100854015868000	Star Wars: Knights of the Old Republic		no
+01006B7014156000	FINAL FANTASY II (Pixel Remaster)		yes
+0100AA50140CA000	Danganronpa S: Ultimate Summer Camp (Asian release)		no
+01001AB0140F2000	Danganronpa V3: Killing Harmony Anniversary Edition (Asian release)		no
+01000D20140F0000	Danganronpa 2: Goodbye Despair Anniversary Edition (Asian release)		no
+0100BF70140EE000	Danganronpa: Trigger Happy Havoc Anniversary Edition (Asian release)		no
+0100F3B010F56000	Rogue Robots		no
+0100687019644000	Grammarian LTD		no
+010040D00BCF4000	Storm Boy		no
+01006E1004404000	Ben 10		no
+0100ED9024EB8000	Outbound		no
+0100DBC012C9E000	Beyond Blue		no
+01006DC020DB8000	Patapon 1+2 Replay		no
+0100E2600DBAA000	Haven		no
+010070D009FEC000	LEGO DC Super-Villains		no
+010025C0145D4000	GUNDAM BREAKER 4		no
+010019C00E9CC000	The Witcher 3: Wild Hunt — Complete Edition		no
+01003DA010E8A000	Miitopia		no
+010040601FFDE000	MySims		no
+010032B015D66000	The DioField Chronicle		no
+01009510001CA000	FAST RMX		no
+0100E2E0152E4000	DRAGON QUEST X Rise of the Five Tribes Offline		no
+0100F19006E04000	LEGO The Incredibles		no
+01001DD020796000	The Expanse: A Telltale Series - Deluxe Edition		no
+010096F00FF22000	Borderlands 2		no
+0100E12013C1A000	Tactics Ogre: Reborn		no
+0100D0B01C4F4002	METAL GEAR SOLID 4: Guns of the Patriots		no
+0100FA10190A0000	NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Japanese release)		no
+0100D010190A8000	NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release)		no
+010083A016192000	Danganronpa V3: Killing Harmony Anniversary Edition		no
+0100E0D01F224000	Tales of Berseria Remastered (Japanese release)		no
+010077B00E046000	Spyro Reignited Trilogy		no
+01004AD014BF0000	Sonic Frontiers		no
+010007B010FCC000	Sniper Elite 4		no
+0100F6C00641C000	A.O.T. 2: Final Battle		no
+0100EB60159E4000	Aeterna Noctis		no
+01008EE0177A8000	Doraemon Story of Seasons - Friends of the Great Kingdom		no
+0100DFD026430000	inKONBINI: One Store, Many Stories		no
+010039000B68E000	MY HERO ONE'S JUSTICE		no
+01009B500007C000	ARMS		no
+0100317014B7C000	Bomb Rush Cyberfunk		no
+01009EA00B714000	Horizon Chase Turbo		no
+010031B0145B4000	Road 96		no
+010082E012A84000	STORY OF SEASONS: Pioneers of Olive Town		no
+01006FE005B6E000	Sky Force Reloaded		no
+0100B3C014BDA000	SEGA Genesis – Nintendo Switch Online		no
+01008AF01AD22000	The Patrick Star Game		no
+01007680281C2000	Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil		no
+010083802449A000	#DRIVE Rally		no
+01005B100C268000	APE OUT		no
+010090F00A76A000	BlazBlue: Cross Tag Battle		no
+010054500F564000	Bookbound Brigade		no
+01008D1001512000	Cars 3: Driven to Win		no
+01001C500E72E000	Dragon Quest Builders 2		no
+0100EA001813A000	Dungeon Village 2		no
+01000A001171A000	FIFA 21 Legacy Edition		no
+01002E2014158000	FINAL FANTASY III (Pixel Remaster)		yes
+01004B301415A000	FINAL FANTASY IV (Pixel Remaster)		yes
+0100AC101BFA2000	Fit Boxing 3		no
+01006DD00CC96000	GIRLS und PANZER Dream Tank Match DX		no
+0100BB801B79C000	Hauntii		no
+010059C002AC2000	Minecraft: Story Mode - The Complete Adventure		no
+01008D0016AF4000	Neptunia x SENRAN KAGURA: Ninja Wars		no
+01005E100A4F0000	Phoenotopia: Awakening		no
+01000AF015596000	Pocky & Rocky Reshrined		no
+01003CE018AF6000	SAMURAI MAIDEN		no
+01002BE016054000	SD GUNDAM BATTLE ALLIANCE		no
+0100D4D00AC62000	SEGA AGES OUTRUN		no
+01005F80166FA000	Senren * Banka		no
+01004F4014C62000	Stranded Deep		no
+0100FB701C48C000	Tale of Immortal		no
+01001C70249B8000	The Invincible		no
+010040C01D248000	The Legend of Heroes: Trails through Daybreak		no
+010012A017F18000	WITCH ON THE HOLY NIGHT		no
+0100842014E72000	Webbed		no
+01005E8013CD8000	Cotton Reboot!		no
+01009120119B4000	Deathsmiles I・II		no
+010053E002EA2000	Fate/EXTELLA		no
+0100A4301AA0C000	METAL GEAR SOLID 2: Sons of Liberty - Master Collection Version		no
+010002F001220000	NAMCO MUSEUM		no
+0100BAB01113A000	Neon Abyss		no
+010052002641E000	Neon Abyss 2		no
+010050001F7E4000	コットンリブート ハイテンション！		no
+010099F013898000	World War Z		no
+010080B00AD66000	Undertale		no
+010029600D56A000	Katana ZERO		no
+01009C8009026000	LIMBO		no
+0100DEC01622A000	Chicory: A Colorful Tale		no
+010093D00C726000	Downwell		no
+01003B200B372000	Hyper Light Drifter - Special Edition		no
+0100D1801A0F4000	Risk of Rain Returns		no
+0100B05026436000	TetherGeist		no
+010013401ABDC000	The Cosmic Wheel Sisterhood		no
+0100D1C01B5B6000	The Case of the Golden Idol		no
+0100FB700D224000	Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy – Deluxe Edition		no
+0100FDB00AA80000	Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy DX+		no
+01008B101B87A000	FM24 Touch		no
+01008EF00C900000	The Journey Down Trilogy		no
+01003F800CF5C000	NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO		no
+01008F1008DA6000	Darkest Dungeon		no
+010014E00DB56000	Digimon Story Cyber Sleuth: Complete Edition		no
+0100217023F6C000	Well Dweller		no
+0100CD801CE5E000	Balatro		no
+010040A01407E000	The Smurfs Mission Vileaf		no
+0100B3202490A000	Windswept		no
+0100584014660000	Mecha Ritz: Steel Rondo		no
+01000EF0185BE000	Sophstar		no
+01000750246F0000	Shrek 2 Remastered		no
+0100D4A00B284000	ARK: Survival Evolved - Ultimate Survivor Edition		no
+0100DC800A602000	GRID Autosport		no
+0100DC701A388000	THE KING OF FIGHTERS XIII GLOBAL MATCH		no
+0100FDE0228C6000	Taxi Chaos 2		no
+010047E01EA24000	Star Overdrive		no
+01001E30126A0000	MELTY BLOOD: TYPE LUMINA		no
+0100F15003E64000	Fire Emblem Warriors		no
+0100CA400E300000	SUPER ROBOT WARS V		no
+01006C900CC60000	SUPER ROBOT WARS T		no
+0100170008728000	ACA NEOGEO THE KING OF FIGHTERS '97		no
+010086300486E000	ACA NEOGEO METAL SLUG 2		no
+0100AC20128AC000	CHRONO CROSS: THE RADICAL DREAMERS EDITION		no
+0100AC20128AC001	CHRONO CROSS		no
+0100AC20128AC002	RADICAL DREAMERS		no
+0100C07018CA6000	Baten Kaitos I & II HD Remaster		no
+0100C07018CA6001	Baten Kaitos I		no
+0100C07018CA6002	Baten Kaitos II		no
+0100670014482000	Assassin’s Creed® The Ezio Collection		no
+0100670014482001	Assassin’s Creed Brotherhood		no
+0100670014482002	Assassin’s Creed Revelations		no
+0100670014482003	Assassin’s Creed Revelations — The Lost Archive		no
+01006C70146A2000	Child of Light Ultimate Edition + Valiant Hearts: The Great War		no
+01006C70146A2001	Child of Light Ultimate Edition		no
+01006C70146A2002	Valiant Hearts: The Great War		no
+01009120119B4001	Deathsmiles I		no
+01009120119B4002	Deathsmiles II		no
+0100D0B00FB74000	XCOM 2 Collection		no
+0100D0B00FB74001	XCOM 2 Collection: XCOM 2		no
+0100D0B00FB74002	XCOM 2 Collection: War of the Chosen		no
+0100DBD024EF6002	BLUE REFLECTION Quartet: Second Light		no
+0100DBD024EF6005	BLUE REFLECTION Quartet: BLUE REFLECTION		no
+0100A1C00359C000	TowerFall		no
+0100BBD00D9D6000	The Pyraplex		no
+01003DD00D658000	Bulletstorm: Duke of Switch Edition		no
+0100DBA0193F6000	Milk inside a bag of milk and Milk outside a bag of milk		no
+01006C600E46E000	Samurai Jack: Battle Through Time		no
+0100366013DA8000	Gas Guzzlers Extreme		no
+0100956016464000	Kao the Kangaroo		no
+010037C022390000	Hitman: Absolution		no
+01005E902232A000	Mortal Kombat: Legacy Kollection		no
+0100F4001E3A0000	Ys Memoire: The Oath in Felghana		no
+0100DA201EBF8000	Disney Epic Mickey: Rebrushed		no
+0100EAE003A5A000	Fire Emblem Warriors		no
+01003B90136DA000	Shadowverse: Champion's Battle		no
+0100E0600BBC8002	GRANDIA II HD Remaster		no
+01008D501A326000	Disgaea 7: Vows of the Virtueless		no
+0100D8400F816000	Disgaea 4 Complete+ (KR)		no
+0100D7F00FAAA000	The Great Ace Attorney Chronicles (CN)		no
+0100C1301A9C2000	METAL GEAR SOLID - Master Collection Version		no
+0100B8E026374000	DEMONS' NIGHT FEVER		no
+0100A3E010E56000	A-Train: All Aboard! Tourism		no
+0100926016012000	PowerWash Simulator		no
+01001BE027AC2000	Flight Simulator 2026		no
+010093C01F256000	MOBILE SUIT GUNDAM SEED BATTLE DESTINY REMASTERED		no
+010067B017588000	Endless Ocean Luminous		no
+01001950137D8000	The Hong Kong Massacre		no
+01006BD018B54000	The Plucky Squire		no
+0100EBE002B3E000	ACA NEOGEO METAL SLUG		no
+0100BA8001DC6000	ACA NEOGEO METAL SLUG 3		no
+01009CE00AFAE000	ACA NEOGEO METAL SLUG 4		no
+01004C000AFDC000	ACA NEOGEO METAL SLUG 5		no
+0100EB2001DCC000	ACA NEOGEO THE KING OF FIGHTERS '94		no
+01009DC001DB6000	ACA NEOGEO THE KING OF FIGHTERS '95		no
+01006F0004FB4000	ACA NEOGEO THE KING OF FIGHTERS '96		no
+0100B42001DB4000	ACA NEOGEO THE KING OF FIGHTERS '98		no
+010048200AFC2000	ACA NEOGEO THE KING OF FIGHTERS 2001		no
+0100CFD00AFDE000	ACA NEOGEO THE KING OF FIGHTERS 2002		no
+0100EF100AFE6000	ACA NEOGEO THE KING OF FIGHTERS 2003		no
+0100583001DCA000	ACA NEOGEO THE KING OF FIGHTERS '99		no
+0100B97002B44000	ACA NEOGEO THE KING OF FIGHTERS 2000		no
+01008FD004DB6000	ACA NEOGEO METAL SLUG X		no
+0100EE601A408000	Arcade Archives TETRIS THE ABSOLUTE THE GRAND MASTER 2 PLUS		no
+010099801870E000	Atari 50: The Anniversary Celebration		no
+0100B7D0022EE000	Cave Story+		no
+0100FAA020246000	Tetris® Forever		no
+0100A9800E9B4000	Disgaea 4 Complete+		no
+010078D000F88000	DRAGON BALL XENOVERSE 2 FOR NINTENDO SWITCH		no
+0100B28014132000	Samurai Warriors 5		no
+01000BF0152FA000	Zombie Army 4: Dead War		no
+010017A0128C4000	JoJo's Bizarre Adventure: All-Star Battle R		no
+0100D2F00D5C0000	Nintendo Switch Sports		no
+0100E66010ADE000	Crysis Remastered		no
+0100582010AE0000	Crysis 2 Remastered		no
+0100CD3010AE2000	Crysis 3 Remastered		no
+01006BB00800A000	NARUTO SHIPPUDEN™: Ultimate Ninja® STORM 3 Full Burst		no
+0100EC800800C000	NARUTO SHIPPUDEN: Ultimate Ninja STORM TRILOGY		no
+0100FE701475A000	Teenage Mutant Ninja Turtles: Shredder's Revenge		no
+0100C9F009F7A000	Xenoblade Chronicles 2: Torna - The Golden Country		no
+01000A10041EA000	The Elder Scrolls V: Skyrim		no
+01001A5014220000	Atelier Lydie & Suelle: The Alchemists and the Mysterious Paintings DX		no
+0100F67016E1E000	COTTON Fantasy		no
+010020901D47E000	LUNARiA -Virtualized Moonchild-		no
+010003402954C000	GRIME II		no
+010066C027434000	Super Woden Rally Edge		no
+01008EC006BE2000	Art of Balance		no
+01009CD00E3AA000	Ben 10: Power Trip		no
+01007690040A0000	LEGO MARVEL Super Heroes 2		no
+0100D830204E0000	Tape to Tape		no
+0100FC60185AE000	Mario + Rabbids® Sparks of Hope		no
+0100D0400D27A000	Romancing SaGa 3		no
+0100F0E0136BE000	Uncharted Waters IV with Power-Up Kit HD Version		no
+01005C600AC68000	Valkyria Chronicles 4		no
+0100C1300BBC6000	ABZU		no
+0100361007268000	MotoGP™18		no
+0100626011656000	The Outer Worlds		no
+0100E5600EE8E000	Atelier Escha & Logy: Alchemists of the Dusk Sky DX		no
+01007E700DBF6000	MY HERO ONE'S JUSTICE 2		no
+01001340271EC000	Hello Kitty Party Land		no
+0100F3E024DFC000	Another Eden Begins		no
+01000F9020CD4000	Atelier Resleriana: The Red Alchemist & the White Guardian		no
+010053B0117F8000	Biped		no
+01005A901EE3E000	Hyperdimension Neptunia Unlimited		no
+01003BC0000A0000	Splatoon 2		no
+0100F8F0000A2000	Splatoon 2 (Europe)		no
+0100839022642000	Harvest Moon: Echoes of Teradea		no
+010062200D392000	Dr Kawashima's Brain Training for Nintendo Switch (Korea)		no
+01004B800D0E8000	MotoGP 19		no
+01001FA00FBBC000	MotoGP 20		no
+010040401D564000	MotoGP 24		no
+0100216014472000	FIFA 22 Legacy Edition		no
+01009D600CA88000	Shin Sangoku Musou 7 with Moushouden DX		no
+010022201229A000	SUPER ROBOT WARS 30		no
+0100C8B00C4AE000	SpeedRunners		no
+01004CC023582000	SpeedRunners 2: King of Speed		no
+01004C80299B6000	Look Outside		no
+0100E6701DF4E000	Ravenswatch		no
+0100990011866000	Aokana - Four Rhythms Across the Blue		no
+01009F701688E000	Lorelei and the Laser Eyes		no
+010079400BEE0000	The Room		no
+0100EDB01D368000	Valiant Hearts: Coming Home		no
+01008310154C4000	Shadowrun: Dragonfall - Director's Cut		no
+0100C610154CA000	Shadowrun: Hong Kong - Extended Edition		no
+0100918018510000	NEEDY STREAMER OVERLOAD		no
+010076D00E4BA000	Risk of Rain 2		no
+0100C0E00F0AC000	Double Dragon & Kunio-kun: Retro Brawler Bundle		no
+0100E2F014F46000	NINJA GAIDEN Σ		no
+0100DC601B96E000	Dungeons of Dreadrock - The Dead King's Secret		no
+0100812014172000	Danganronpa: Trigger Happy Havoc Anniversary Edition		no
+010083A014174000	Danganronpa 2: Goodbye Despair Anniversary Edition		no
+010063F014176000	Danganronpa V3: Killing Harmony Anniversary Edition		no
+0100DF3014170000	Danganronpa S: Ultimate Summer Camp		no
+010065A014024000	Grand Theft Auto: San Andreas – The Definitive Edition		no
+0100C3C012718000	Grand Theft Auto III – The Definitive Edition		no
+0100CC00102B4000	Tony Hawk’s™ Pro Skater™ 1 + 2		no
+01000AD01F94A000	Tony Hawk's™ Pro Skater™ 3 + 4		no
+010029F01BA3E000	Xuan Yuan Sword 7		no
+010055700CEA8000	SD GUNDAM G GENERATION CROSS RAYS		no
+0100B620139D8000	The Game Of Life 2		no
+010011600C946000	Travis Strikes Again: No More Heroes		no
+01006B0016AD6000	Taiko no Tatsujin: Rhythm Festival		no
+0100E98006F22000	Bad North		no
+0100052004384000	Axiom Verge		no
+0100CBB027BA4000	Avatar Legends™: The Fighting Game		no
+010036B0034E4000	Super Mario Party		no
+01007F600B134000	Assassin's Creed® Ⅲ Remastered		no
+01003A30012C0000	LEGO® CITY UNDERCOVER		no
+0100643002136000	Resident Evil Revelations		no
+0100EAB0183F4000	Harvest Moon - The Winds of Anthos		no
+01000D500D08A000	Brothers: A Tale of Two Sons		no
+010054400D2E6000	SEGA AGES Virtua Racing		no
+0100E000276F6000	The Wolf Among Us Remastered		no
+010040701B948000	STAR WARS™: Battlefront Classic Collection		no
+01001CC00FA1A000	Hatsune Miku: Project DIVA Mega Mix		no
+01006CB010840000	Oceanhorn 2: Knights of the Lost Realm		no
+01006A300BA2C000	Umineko When They Cry Saku: Symphony of Catbox and Dreams		no
+0100B2301F4A8000	Life is Strange: Double Exposure		no
+0100751018DBA000	WITCH ON THE HOLY NIGHT		no
+0100011005D92000	Batman - The Telltale Series		no
+0100E6300AA3A000	Batman: The Enemy Within		no
+010060F00AA70000	The Walking Dead: The Final Season		no
+01007FC00206E000	The LEGO® NINJAGO® Movie Video Game		no
+01009F20086A0000	Ikaruga		no
+01006E5019C5A000	PARANORMASIGHT: The Seven Mysteries of Honjo		no
+0100FA801DB0A000	PARANORMASIGHT: The Mermaid's Curse		no
+0100C1E01666E000	RichMan 10		no
+0100ACB0187C0000	RichMan11		no
+0100E3401D660000	ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION		no
+010039301B7E0000	ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION		no
+0100F8F014190000	Darksiders III		no
+01003D90058FC000	CrossCode		no
+0100B3F000BE2000	POKKÉN TOURNAMENT DX		no
+01006F7001D10000	Monster Boy and the Cursed Kingdom		no
+0100E5600D446000	Ni no Kuni: Wrath of the White Witch		no
+0100921006A04000	Night in the Woods		no
+0100F7901971C000	Dungeons 4 - Nintendo Switch™ Edition		no
+0100C56010FD8000	Plants vs. Zombies: Battle for Neighborville		no
