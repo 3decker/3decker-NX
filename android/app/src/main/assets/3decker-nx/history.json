@@ -4651,6 +4651,40 @@
    "area": "app"
   },
   {
+   "id": "2.0.8-mandos-textos-traducidos",
+   "version": "2.0.8",
+   "date": "-",
+   "games": [],
+   "kind": "controles",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Controles: las líneas que quedaban en inglés al configurar un mando (la distribución encontrada, los botones encontrados y omitidos, la vibración y el movimiento, qué hace cada botón) ya salen en el idioma de la app, en los siete idiomas.",
+    "pt": "Controles: as linhas que ficavam em inglês ao configurar um controle (o layout encontrado, os botões encontrados e pulados, a vibração e o movimento, o que cada botão faz) agora aparecem no idioma do app, nos sete idiomas.",
+    "en": "Controllers: the lines that stayed in English when a controller was set up (the layout found, the buttons found and skipped, rumble and motion, what each button does) now show in the app's language, in all seven languages."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.8-mando-nombre-propio",
+   "version": "2.0.8",
+   "date": "-",
+   "games": [],
+   "kind": "controles",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Controles: un mando tipo PS4 o PS5 debería salir con su propio nombre y ya no como «Wireless Controller Touchpad». La configuración que ya tenía guardada se conserva. En prueba.",
+    "pt": "Controles: um controle tipo PS4 ou PS5 deve aparecer com o próprio nome e não mais como \"Wireless Controller Touchpad\". A configuração que já estava salva continua valendo. Em teste.",
+    "en": "Controllers: a PS4 or PS5 type controller should show its own name, no longer \"Wireless Controller Touchpad\". The set-up already saved for it is kept. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.8-lego-skywalker-blanco",
    "version": "2.0.8",
    "date": "-",
@@ -4666,6 +4700,23 @@
     "es": "En LEGO Star Wars: The Skywalker Saga, los personajes y los objetos ya no deberían verse blancos o demasiado brillantes. El juego mueve en la memoria los datos de su luz y la app perdía una parte. No hace falta volver a preparar el juego. En prueba: cuéntanos cómo se ve.",
     "pt": "Em LEGO Star Wars: The Skywalker Saga, os personagens e os objetos não devem mais aparecer brancos ou brilhantes demais. O jogo move na memória os dados da sua luz e o app perdia uma parte. Não é preciso preparar o jogo de novo. Em teste: conte para nós como fica.",
     "en": "In LEGO Star Wars: The Skywalker Saga, characters and objects should no longer look white or far too bright. The game moves its lighting data in memory and the app lost part of it. You do not need to prepare the game again. Being tested: tell us how it looks."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.8-botones-letra-mas-gruesa",
+   "version": "2.0.8",
+   "date": "-",
+   "games": [],
+   "kind": "controles",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los botones de color y las opciones elegidas llevan la letra más gruesa, y con el tema claro y el vidrio el brillo del botón ya no aclara el texto blanco. Debería leerse mejor. En prueba.",
+    "pt": "Os botões coloridos e as opções escolhidas têm a letra mais grossa, e com o tema claro e o vidro o brilho do botão não clareia mais o texto branco. Deve ficar mais fácil de ler. Em teste.",
+    "en": "Coloured buttons and picked choices have heavier letters, and with the light theme and glass the button's shine no longer washes out white text. It should read better. Being tested."
    },
    "area": "app"
   },

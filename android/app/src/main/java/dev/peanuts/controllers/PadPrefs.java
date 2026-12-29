@@ -19,28 +19,22 @@ public final class PadPrefs {
     /** The model's key (PadSetup.key: vendor, product and name; a pad AYN's mapping service re-sends, its name) */
     public static String key(InputDevice d) { return PadSetup.key(d.getVendorId(), d.getProductId(), d.getName()); }
 
-    /**
-     * What is kept for the device's model (what: "setup:" or "parts:"): a pad as it comes direct takes the copy its re-sent self (AYN's mapping service)
-     * changed last; else its own; else what was kept under the old key (the name alone), so no setup saved before is lost
-     */
+    /** What is kept for the device's model (what: "setup:", "parts:" or "n64:"; PadSetup.kept) */
     private static String read(Context c, String what, InputDevice d) {
         SharedPreferences p = of(c);
-        String own = key(d), sent = PadSetup.sentKey(d.getName()), s = null;
-        String by = sent == null ? null : p.getString("by:" + what + sent, null);   // the model that came direct last: a re-sent copy's change is taken to be its
-        if (sent != null && !own.equals(sent) && "sent".equals(p.getString("last:" + what + sent, null)) && (by == null || by.equals(own))) s = p.getString(what + sent, null);
-        if (s == null) s = p.getString(what + own, null);
-        if (s == null) s = p.getString(what + PadSetup.oldKey(d.getVendorId(), d.getProductId(), d.getName()), null);
-        return s;
+        return PadSetup.kept(k -> p.getString(k, null), what, d.getVendorId(), d.getProductId(), d.getName());
     }
 
-    /** Kept for the model, and for its name as AYN's mapping service re-sends it (sentKey), with which of the two changed it last */
+    /** Kept for the model (PadSetup.keep) */
     private static void write(Context c, String what, InputDevice d, String v) {
-        String own = key(d), sent = PadSetup.sentKey(d.getName());
-        SharedPreferences.Editor e = of(c).edit().putString(what + own, v);
-        if (sent != null) e.putString(what + sent, v).putString("last:" + what + sent, own.equals(sent) ? "sent" : "direct");
-        if (sent != null && !own.equals(sent)) e.putString("by:" + what + sent, own);   // a genuine Pro and a clone of one name: only the one that came direct last takes the re-sent copy's changes
+        SharedPreferences p = of(c);
+        SharedPreferences.Editor e = p.edit();
+        PadSetup.keep(k -> p.getString(k, null), what, d.getVendorId(), d.getProductId(), d.getName(), v).forEach(e::putString);
         e.commit();
     }
+
+    /** The controller's own name, without the kernel's part names (PadText.name) */
+    public static String name(InputDevice d) { return PadText.name(d.getName()); }
 
     public static PadKind kind(InputDevice d) { return PadKind.of(d.getVendorId(), d.getProductId(), d.getName(), d.isExternal()); }
 

@@ -586,7 +586,7 @@ public final class Lang {
             CharSequence h = t.getHint();
             if (h != null) { String eh = m.get(h.toString()); if (eh != null) t.setHint(eh); }
             CharSequence cd = t.getContentDescription();
-            if (cd != null) { String ec = m.get(cd.toString()); if (ec != null) t.setContentDescription(ec); }
+            if (cd != null) { String ec = cached(cd.toString(), m); if (ec != null) t.setContentDescription(ec); }
         }
     }
 }

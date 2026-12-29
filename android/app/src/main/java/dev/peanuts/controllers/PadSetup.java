@@ -29,7 +29,10 @@ public final class PadSetup {
      * where PadPrefs also keeps a copy of the setup the pad has when it comes direct (its keys arrive the same on both paths, checked on the Thor with a
      * Switch Pro), so one setup serves both. Vendor and product ID alone for a pad without a name
      */
-    public static String key(int vendor, int product, String name) {
+    public static String key(int vendor, int product, String name) { return keyOf(vendor, product, PadText.name(name)); }
+
+    /** The key for a name as it is: what key() was before it left out the part's name ("Wireless Controller Touchpad", PadText.name) */
+    private static String keyOf(int vendor, int product, String name) {
         String n = name == null ? "" : name.trim(), ids = String.format(Locale.ROOT, "%04x:%04x", vendor & 0xffff, product & 0xffff);
         return n.isEmpty() ? ids : sentOn(vendor, n) ? sentKey(n) : ids + ":" + n;
     }
@@ -38,12 +41,60 @@ public final class PadSetup {
     public static boolean sentOn(int vendor, String name) { return vendor == PadKind.AYN && !PadKind.aynOwn(name); }
 
     /** Where the setup a pad AYN's service re-sends shares with the pad as it comes direct is kept: "sent:" and its name, null without a name */
-    public static String sentKey(String name) { String n = name == null ? "" : name.trim(); return n.isEmpty() ? null : "sent:" + n; }
+    public static String sentKey(String name) { String n = PadText.name(name); return n.isEmpty() ? null : "sent:" + n; }
 
     /** The key a setup had before it was kept per vendor, product and name: the name alone (the IDs without one), read when the new key has none */
     public static String oldKey(int vendor, int product, String name) {
         String n = name == null ? "" : name.trim();
         return n.isEmpty() ? String.format(Locale.ROOT, "%04x:%04x", vendor & 0xffff, product & 0xffff) : n;
+    }
+
+    /**
+     * The names a controller's settings may be kept under: the one Android gives now, its own, and its own with each of the kernel's parts. Android names a
+     * PlayStation controller after any one of its parts, and that name was the key before
+     */
+    static java.util.List<String> keptNames(String name) {
+        String own = PadText.name(name);
+        java.util.Set<String> all = new java.util.LinkedHashSet<>();
+        all.add(name == null ? "" : name.trim());
+        all.add(own);
+        if (!own.isEmpty()) for (String p : PadText.PARTS) all.add(own + p);
+        return new java.util.ArrayList<>(all);
+    }
+
+    /**
+     * What is kept for a model (what: "setup:", "parts:" or "n64:"), null for nothing. A pad as it comes direct takes the copy its re-sent self (AYN's mapping service)
+     * changed last; else its own; else what was kept under the old key (the name alone), so no setup saved before is lost
+     */
+    static String kept(java.util.function.UnaryOperator<String> file, String what, int vendor, int product, String name) {
+        for (String n : keptNames(name)) {
+            String own = keyOf(vendor, product, n), sent = n.isEmpty() ? null : "sent:" + n, s = null;
+            String by = sent == null ? null : file.apply("by:" + what + sent);   // the model that came direct last: a re-sent copy's change is taken to be its
+            if (sent != null && !own.equals(sent) && "sent".equals(file.apply("last:" + what + sent)) && (by == null || by.equals(own))) s = file.apply(what + sent);
+            if (s == null) s = file.apply(what + own);
+            if (s != null) return s;
+        }
+        for (String n : keptNames(name)) { String s = file.apply(what + oldKey(vendor, product, n)); if (s != null) return s; }
+        return null;
+    }
+
+    /**
+     * What keep writes: for the model, and for its name as AYN's mapping service re-sends it (sentKey), with which of the two changed it last. A copy kept under one of the
+     * kernel's part names is written too, so all of them say the same
+     */
+    static java.util.Map<String, String> keep(java.util.function.UnaryOperator<String> file, String what, int vendor, int product, String name, String v) {
+        java.util.Map<String, String> out = new java.util.LinkedHashMap<>();
+        String main = PadText.name(name);
+        for (String n : keptNames(name)) {
+            String own = keyOf(vendor, product, n), sent = n.isEmpty() ? null : "sent:" + n;
+            if (!n.equals(main) && file.apply(what + own) == null && (sent == null || file.apply(what + sent) == null)) continue;
+            out.put(what + own, v);
+            if (sent == null) continue;
+            out.put(what + sent, v);
+            out.put("last:" + what + sent, own.equals(sent) ? "sent" : "direct");
+            if (!own.equals(sent)) out.put("by:" + what + sent, own);   // a genuine Pro and a clone of one name: only the one that came direct last takes the re-sent copy's changes
+        }
+        return out;
     }
 
     /** The layout a kind of controller has before any set-up */

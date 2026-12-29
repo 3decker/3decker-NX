@@ -464,7 +464,7 @@ public final class PUi {
         b.setText(s);
         b.setAllCaps(false);
         b.setTextSize(15);
-        b.setTypeface(face(k == Kind.PRIMARY ? 700 : 600));
+        b.setTypeface(face(k == Kind.PRIMARY ? 800 : 600));
         b.setLetterSpacing(0f);
         b.setStateListAnimator(null);
         b.setMinWidth(dp(c, 64));
@@ -671,6 +671,7 @@ public final class PUi {
                 boolean on = i == k;
                 items[i].setBackground(on && !ThemeParts.slides(c) ? ThemeParts.surface(c, ThemeParts.Part.PRIMARY, col(c, R.color.bn_banana), dp(c, 11), 0, 0) : ThemeParts.pressable(c, ThemeParts.Part.ROW, Color.TRANSPARENT, dp(c, 11), 0, 0));
                 items[i].setTextColor(col(c, on ? R.color.bn_on_banana : R.color.bn_text_2));
+                items[i].setTypeface(face(on ? 800 : 700));
                 items[i].setSelected(on);
             }
             if (k >= 0 && k < items.length) ThemeParts.slide(this, items[k], ThemeParts.Part.PRIMARY, col(c, R.color.bn_banana), dp(c, 11));

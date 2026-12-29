@@ -196,7 +196,7 @@ public final class JoinScreen extends FrameLayout {
 
         LinearLayout top = new LinearLayout(c);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.addView(text(c, "Player " + slot.player, 13, joined ? Look.TEXT : Look.QUIET, true), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        top.addView(text(c, PadText.player(slot.player, null), 13, joined ? Look.TEXT : Look.QUIET, true), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         boolean[] on = JoinState.lights(slot.player);
         for (int k = 0; k < 4; k++) {
             View l = new View(c);
@@ -212,7 +212,7 @@ public final class JoinScreen extends FrameLayout {
         if (joined) {
             PadKind k = slot.onScreen() ? PadKind.TOUCH : kind(slot.device, slot.name);
             card.addView(picture(c, k.art, Look.TEXT), pictureParams(c));
-            name = slot.onScreen() ? "On-screen controls" : k == PadKind.HANDHELD ? deviceName() : slot.name.isEmpty() ? "Controller" : slot.name;
+            name = slot.onScreen() ? "On-screen controls" : k == PadKind.HANDHELD ? deviceName() : slot.name.isEmpty() ? "Controller" : PadText.name(slot.name);
         } else if (touch) {
             card.addView(picture(c, PadKind.TOUCH.art, Look.QUIET), pictureParams(c));
             name = "On-screen controls";
@@ -252,8 +252,7 @@ public final class JoinScreen extends FrameLayout {
             g.setGravity(Gravity.CENTER);
             card.addView(g);
         }
-        card.setContentDescription("Player " + slot.player + ", " + (joined ? name + ", ready" : (tag == null ? "" : tag.toLowerCase(java.util.Locale.ROOT) + ", ")
-                + "open. Press L and R together on a controller to join") + (touch ? ", or play with touch" : "") + (slot.text.isEmpty() ? "" : ", " + slot.text));
+        card.setContentDescription(dev.peanuts.ui.Lang.any(c, PadText.place(slot.player, joined ? name : null, tag, touch)) + (slot.text.isEmpty() ? "" : " " + slot.text));   // the game's own words last, as it writes them
     }
 
     private LinearLayout.LayoutParams pictureParams(Context c) {

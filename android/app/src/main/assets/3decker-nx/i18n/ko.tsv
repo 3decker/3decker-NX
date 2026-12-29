@@ -6777,3 +6777,56 @@ The controller gave no data over the cable, so Android has it again, without mot
 To play with this controller's motion over the cable, turn it on again in Controllers.	이 컨트롤러의 모션을 케이블로 쓰려면 컨트롤러에서 다시 켜세요.
 USB motion test	USB 모션 테스트
 Test app only. Lay the controller flat and still	테스트 앱 전용. 컨트롤러를 평평하게 놓고 움직이지 마세요
+# Controllers page and Players window: lines made from parts, whole (controllers.PadText)
+Player {}: {}, for every game	플레이어 {}: {}, 모든 게임에 적용
+Player {}, no controller	플레이어 {}, 컨트롤러 없음
+Player {}, {}	플레이어 {}, {}
+5 connected	5대 연결됨
+6 connected	6대 연결됨
+7 connected	7대 연결됨
+8 connected	8대 연결됨
+2 connected: {} is player 1, {} is player 2	2대 연결됨: 플레이어 1은 {}, 플레이어 2는 {}
+3 connected: {} is player 1, {} is player 2, {} is player 3	3대 연결됨: 플레이어 1은 {}, 플레이어 2는 {}, 플레이어 3은 {}
+Battery {} %	배터리 {} %
+Battery {} %. The other one connected shares these settings.	배터리 {} %. 연결된 다른 하나도 이 설정을 함께 써요.
+Battery {} %. The others connected share these settings.	배터리 {} %. 연결된 다른 것들도 이 설정을 함께 써요.
+Nintendo: A on the right, found by the set-up	Nintendo: A가 오른쪽, 설정에서 찾음
+Nintendo: A on the right, as labelled	Nintendo: A가 오른쪽, 컨트롤러 모델 기준
+Xbox: A at the bottom, found by the set-up	Xbox: A가 아래쪽, 설정에서 찾음
+Xbox: A at the bottom, as labelled	Xbox: A가 아래쪽, 컨트롤러 모델 기준
+PlayStation: symbols, found by the set-up	PlayStation: 기호, 설정에서 찾음
+PlayStation: symbols, as labelled	PlayStation: 기호, 컨트롤러 모델 기준
+Nintendo layout, found by the set-up	Nintendo 배치, 설정에서 찾음
+Nintendo layout, as labelled	Nintendo 배치, 컨트롤러 모델 기준
+Xbox layout, A is the button labelled A	Xbox 배치, A는 A라고 적힌 버튼
+PlayStation layout, A is the bottom button	PlayStation 배치, A는 아래쪽 버튼
+Xbox layout, A is the right button, as on a Switch	Xbox 배치, A는 Switch처럼 오른쪽 버튼
+PlayStation layout, A is the right button, as on a Switch	PlayStation 배치, A는 Switch처럼 오른쪽 버튼
+{}   Confirm in most games	{}   대부분의 게임에서 확인
+{}   Back	{}   뒤로
+{}   Left stick press	{}   왼쪽 스틱 누르기
+{}   Right stick press	{}   오른쪽 스틱 누르기
+{} is on no button	{}: 지정된 버튼 없음
+{} is the top button	{}: 위쪽 버튼
+{} is the right button	{}: 오른쪽 버튼
+{} is the bottom button	{}: 아래쪽 버튼
+{} is the left button	{}: 왼쪽 버튼
+{}: D-pad left	{}: 방향 패드 왼쪽
++ and −	+ + −
+Start and Select	Start + Select
+Menu and View	Menu + View
+Options and Create	Options + Create
+{} found, {} skipped	{}개 찾음, {}개 건너뜀
+Rumble yes, motion yes	진동 있음, 모션 있음
+Rumble yes, motion no	진동 있음, 모션 없음
+Rumble no, motion yes	진동 없음, 모션 있음
+Rumble no, motion no	진동 없음, 모션 없음
+Player {}. {} is ready.	플레이어 {}. {} 준비됨.
+Player {}. {} is ready. You can also play with touch.	플레이어 {}. {} 준비됨. 터치로도 플레이할 수 있어요.
+Player {}. Open. Press L and R together on a controller to join.	플레이어 {}. 비어 있음. 참가하려면 컨트롤러에서 L과 R을 함께 누르세요.
+Player {}. Open. Press L and R together on a controller to join, or play with touch.	플레이어 {}. 비어 있음. 참가하려면 컨트롤러에서 L과 R을 함께 누르세요. 터치로 플레이할 수도 있어요.
+Player {}. Needed. Open. Press L and R together on a controller to join.	플레이어 {}. 필요함. 비어 있음. 참가하려면 컨트롤러에서 L과 R을 함께 누르세요.
+Player {}. Needed. Open. Press L and R together on a controller to join, or play with touch.	플레이어 {}. 필요함. 비어 있음. 참가하려면 컨트롤러에서 L과 R을 함께 누르세요. 터치로 플레이할 수도 있어요.
+Player {}. Optional. Open. Press L and R together on a controller to join.	플레이어 {}. 선택 사항. 비어 있음. 참가하려면 컨트롤러에서 L과 R을 함께 누르세요.
+Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	플레이어 {}. 선택 사항. 비어 있음. 참가하려면 컨트롤러에서 L과 R을 함께 누르세요. 터치로 플레이할 수도 있어요.
+D-pad	방향 패드
