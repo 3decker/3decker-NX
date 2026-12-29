@@ -1219,7 +1219,7 @@ NVN(nvnProgramFinalize, void, NVNprogram *p) {
 // shaders (vka_shader.c pr_find), not by the NVNprogram's address (nvn_progkeys.h): keyed by address, a copy of the object had no keys and made them at its first draw
 // from the control section, which NVN guarantees only during SetShaders: Ori and the Will of the Wisps (Unity 2018.4) drew with copies whose sections it had reused, and
 // 32 vertex shaders got keys no split has. owner: the object SetShaders ran on (nvn_pk_may_drop)
-typedef struct { uint8_t key[6][8]; uint8_t ok; const prog_t *owner; } prog_keys_t;
+typedef struct { uint8_t key[6][8]; uint8_t ok, late; const prog_t *owner; } prog_keys_t;   // 3DECKER-NX: late: of ok, the keys made after SetShaders (nvn_prog_key_look); in what was padding
 static pthread_mutex_t g_pk_mu = PTHREAD_MUTEX_INITIALIZER; static plat_ptrmap_t *g_pk;   // a dedicated table (keys not shared with other side tables)
 static const void *pk_id(const prog_t *p) { return nvn_pk_id(p->serial); }
 static prog_keys_t *pk_get(const prog_t *p, int make) {
@@ -1343,8 +1343,40 @@ int prog_key(const prog_t *p, unsigned st, uint8_t key[8]) {
     if (nvn_prog_snap_key(p, st, key)) return 1;   // a BindProgram record's copy carries the keys SetShaders made
     prog_keys_t *k = pk_get(p, 1);
     // a stage without a control section has no key (0: the replay skips the program's draws); it used to get key 0, logged as a missing shader 0000000000000000
-    if (!(k->ok >> st & 1)) { if (!keys_hash(&p->sd[st], 0, k->key[st])) return 0; nvn_tf_ctl_note(k->key[st], p->sd[st].control); /* PEANUTS: transform feedback layout (above) */ k->ok |= (uint8_t)(1u << st); }
+    if (!(k->ok >> st & 1)) { if (!keys_hash(&p->sd[st], 0, k->key[st])) return 0; nvn_tf_ctl_note(k->key[st], p->sd[st].control); /* PEANUTS: transform feedback layout (above) */ k->late |= (uint8_t)(1u << st); k->ok |= (uint8_t)(1u << st); }
     memcpy(key, k->key[st], 8);
+    return 1;
+}
+// 3DECKER-NX: for the log's line about a shader the library lacks (nvn_keylook.h): the control section and the code read again, through the kernel (either may be gone by now), and hashed as
+// keys_hash does. Nothing is kept: the key stays what it was
+int nvn_prog_key_look(const prog_t *p, unsigned st, const uint8_t key[8], nvn_keylook *o) {
+    memset(o, 0, sizeof *o); o->stage = "?";
+    if (st >= p->nstage || st >= 6) return 0;
+    uint8_t ctl[0x880], b[4096], md[32]; uint32_t w[2] = {0}; int nvn2;
+    o->control = (uint64_t)(uintptr_t)p->sd[st].control; o->data = p->sd[st].data;
+    pthread_mutex_lock(&g_pk_mu);
+    const prog_keys_t *k = g_pk ? (const prog_keys_t *)plat_ptrmap_get(g_pk, pk_id(p)) : NULL;
+    if (k && (k->ok >> st & 1)) o->made = k->late >> st & 1 ? NVN_KL_DRAW : NVN_KL_SET;
+    pthread_mutex_unlock(&g_pk_mu);
+    if (!o->control || plat_mem_read(o->control, ctl, NVN2_KEY_CTL)) return 1;
+    nvn2 = nvn2_ctl(ctl);
+    if (plat_mem_read(o->control, ctl, nvn2 ? 0x58 : 0x708)) return 1;
+    uint32_t nctl, ncode = 0; nvn_ctl_lens(ctl, &nctl, &ncode);
+    if (!nvn2 && plat_mem_read(o->control, ctl, nctl)) return 1;
+    o->nctl = nctl; o->ncode = ncode;
+    int code = o->data && ncode && ncode < (1u << 24);
+    if (code && plat_mem_read(o->data, &w[0], 4)) return 1;
+    if (code && ncode >= 0x34 && plat_mem_read(o->data + 0x30, &w[1], 4)) return 1;
+    o->stage = nvn_kl_stage(ctl, nvn2, w[0], w[1], code ? ncode : 0);
+    if (nvn2) memset(ctl + 0x30, 0, 4);
+    else if (DM_GAME_SHADER_KEY_SKIP_LEN && DM_GAME_SHADER_KEY_SKIP_OFF + DM_GAME_SHADER_KEY_SKIP_LEN <= nctl) memset(ctl + DM_GAME_SHADER_KEY_SKIP_OFF, 0, DM_GAME_SHADER_KEY_SKIP_LEN);
+    plat_sha256_t hc; plat_sha256_init(&hc); plat_sha256_update(&hc, ctl, nctl);
+    for (uint32_t at = 0; code && at < ncode; at += sizeof b) {
+        uint32_t n = ncode - at < sizeof b ? ncode - at : (uint32_t)sizeof b;
+        if (plat_mem_read(o->data + at, b, n)) return 1;
+        plat_sha256_update(&hc, b, n);
+    }
+    plat_sha256_final(md, &hc); o->now = memcmp(md, key, 8) ? NVN_KL_OTHER : NVN_KL_SAME;
     return 1;
 }
 // The Android frame replayer (vka_replay.c): a captured program's stage keys (its shader data is not in the capture)
@@ -1358,7 +1390,7 @@ NVN(nvnProgramSetShaders, NVNboolean, NVNprogram *p, int n, const NVNshaderData 
     static const char *trace; static int trace_init;
     if (!trace_init) { trace = getenv("DM_NVN_PROGTRACE"); trace_init = 1; }
     prog_keys_t *k = pk_get(o, 1);
-    k->ok = 0; k->owner = o;   // PEANUTS(upstream-candidate): the record's owner (nvn_pk_may_drop)
+    k->ok = k->late = 0; k->owner = o;   // PEANUTS(upstream-candidate): the record's owner (nvn_pk_may_drop)
     for (int i = 0; i < n; i++) {
         if (keys_hash(&sd[i], 1, k->key[i])) { k->ok |= (uint8_t)(1u << i); nvn_tf_ctl_note(k->key[i], sd[i].control); /* PEANUTS: transform feedback layout (above) */ }
         // Diagnostic: trace the loader of selected shader keys (comma-separated hex).
