@@ -1073,6 +1073,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [PARANORMASIGHT: The Mermaid's Curse](0100FA801DB0A000/README.md) | `0100FA801DB0A000` | 1.1.1 | 19.3.13 | Unity 6000.0.46f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [RichMan 10](0100C1E01666E000/README.md) | `0100C1E01666E000` | 1.0.0 | 10.4.1 | Unity 2019.4.3f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [RichMan11](0100ACB0187C0000/README.md) | `0100ACB0187C0000` | 1.0.7 | 14.3.0 | Unity 2020.3.35f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Ni no Kuni: Wrath of the White Witch](0100E5600D446000/README.md) | `0100E5600D446000` | 1.0.2 | 9.3.1 | Level-5's own (32-bit); profile from peanuts-kits, untested here | NVN |
 
 ## Keys
 

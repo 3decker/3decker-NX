@@ -1233,6 +1233,7 @@ EXPECTED = {
     '0100FA801DB0A000': ("PARANORMASIGHT: The Mermaid's Curse", 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100C1E01666E000': ('RichMan 10', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100ACB0187C0000': ('RichMan11', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100E5600D446000': ('Ni no Kuni: Wrath of the White Witch', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

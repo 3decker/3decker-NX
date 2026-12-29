@@ -3946,6 +3946,10 @@
    "console": "Switch 1",
    "name": "Terraria"
   },
+  "0100E5600D446000": {
+   "console": "Switch 1",
+   "name": "Ni no Kuni: Wrath of the White Witch"
+  },
   "0100E5600EE8E000": {
    "console": "Switch 1",
    "name": "Atelier Escha & Logy: Alchemists of the Dusk Sky DX"
@@ -5112,6 +5116,24 @@
    "reports": [
     1592
    ]
+  },
+  {
+   "id": "2.0.4-perfil-ni-no-kuni-wrath-of-the-white-witch",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100E5600D446000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Su acuerdo inicial y su lista de partidas son páginas del propio juego: Android System WebView tiene que estar activado.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O acordo inicial e a lista de partidas salvas são páginas do próprio jogo: o Android System WebView precisa estar ativado.",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». Its agreement and its save list are pages of the game itself: Android System WebView has to be turned on."
+   }
   },
   {
    "id": "2.0.4-perfil-needy-streamer-overload",

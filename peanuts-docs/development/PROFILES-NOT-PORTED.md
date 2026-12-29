@@ -182,7 +182,6 @@ Not taken from nxnative, Switch 1:
   - LUNAR Remastered Collection (`0100DCD01E9EE000`): a-recordings-end-and-links-are-in-control-memory, multi-program-applications-oeexecuteprogram, cri-cpk-archives-with-the-table-of-contents-at-the-end
   - Tactics Ogre: Reborn (`0100E12013C1A000`): glslc-outputs-in-a-bl-shader-archive
   - ACE COMBAT 7: SKIES UNKNOWN DELUXE EDITION (`0100E3401D660000`): a-query-only-texture-slot-with-no-other-instruction-gets-a-2d-binding, standalone-glslc-outputs-inside-unreal-paks, unreal-inline-shader-scan-stalls-on-large-pak-entries
-  - Ni no Kuni Wrath of the White Witch (`0100E5600D446000`): arm-and-thumb-interworking, arm32-vector-bit-tests, arm32-movie-callback-mutex-ownership, offline-page-footer-buttons, synchronous-offline-pages-on-arm32, vfs3-archives-with-pack-assets
   - No More Heroes (`0100F0400F202000`): vfs3-archives-with-64-bit-file-offsets
   - Darksiders III (`0100F8F014190000`): oodle-compressed-shader-archives-inside-unreal-paks
 - A host service or rule this app does not have:
@@ -396,8 +395,9 @@ Looked at: nxnative d8470df7, peanuts-native (main a22ce495, dev 3086b518, open 
 
 Taken, untested: 50 games (`tools/profiles/imported.tsv`, the rows of this version); 44 from nxnative, five from peanuts-kits and one from a peanuts-native pull request.
 
+Then Ni no Kuni: Wrath of the White Witch (`0100E5600D446000`, asked for by seven players): the profile of peanuts-kits #205, with the archive reader of peanuts-native #3847, the pages of #3848 done through this app's own web page code, and the Thumb code its 32-bit engine needed (`dm/tools/a32t`). Untested.
+
 Still out:
-- Ni no Kuni: Wrath of the White Witch (`0100E5600D446000`, asked for by seven players): peanuts-native #3847 (a reader of its VFS3 archives) and #3848 (the game's own HTML pages, about 1,470 lines in the app, the importer and the host), both open. The next candidate.
 - Night in the Woods (`0100921006A04000`) and Dungeons 4 (`0100F7901971C000`): two forms the rewriter here does not read. Its files are part of every game's key, so the change waits for a version that prepares every game again.
 - Chained Beasts (`0100B04026946000`): its solo mode closes and configures sockets through POSIX calls the host does not serve.
 - Yu-Gi-Oh! Legacy of the Duelist (`010022400BE5A000`): OpenGL, and its speed follows the frame rate; two switches of nxnative's OpenGL window (`DM_GL_STRAY_SEMI`, `DM_GL_SWAP_INTERVAL`) have no equivalent here.

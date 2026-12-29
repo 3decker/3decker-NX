@@ -544,6 +544,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | SEGA AGES Virtua Racing | `010054400D2E6000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (c779468c, by marcinsz89; GPL-3.0-only), not tested yet in this app; update 1.1.0 (v65536) |
 | STAR WARS™: Battlefront Classic Collection | `010040701B948000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (3147c02f, by Dooode; GPL-3.0-only), not tested yet in this app; update 1.0.4 (v262144) |
 | Hatsune Miku: Project DIVA Mega Mix | `01001CC00FA1A000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (35ea91d1, by mnrv-pantheon; GPL-3.0-or-later), not tested yet in this app; update 1.0.6 (v393216) |
+| Ni no Kuni: Wrath of the White Witch | `0100E5600D446000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (6919f4da, by murizada1; GPL-3.0-only), not tested yet in this app; update 1.0.2 (v131072). Its agreement and its save list are pages of the game itself: Android System WebView has to be turned on |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
