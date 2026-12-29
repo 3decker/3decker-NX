@@ -124,6 +124,9 @@ public final class ShaderLibsJvmTest {
                     System.out.println("failed: " + e.getMessage());
                 }
                 break;
+            case "takes":   // 3DECKER-NX: takes <library dir> <title ID> <inputs> [dump] → "takes true|false" (ShaderLibs.packerTakes)
+                System.out.println("takes " + ShaderLibs.packerTakes(new File(a[1]), a[2], a[3], a.length > 4));
+                break;
             case "restore":   // 3DECKER-NX: restore <profile dir> → "restore true|false" (ShaderLibs.restoreShipped)
                 try {
                     System.out.println("restore " + ShaderLibs.restoreShipped(new File(a[1])));

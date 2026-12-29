@@ -453,6 +453,28 @@ final class ShaderLibs {
     /** The marker a profile folder gets when its shader tables are a dump's split tables ({@link #adoptSplitTables}), not shipped with the app */
     static final String ADOPTED = "shader_tables_adopted";
 
+    /**
+     * Whether the pack step takes the library in a folder (v-&lt;V&gt;) of this version: the rule of pack_android.py library_current and library_from_dump. The launcher
+     * also takes a library of the build kit its pack was made with (Pack.keptInputs), which plays; but a job that redoes only the code of such a pack here reached the
+     * pack step with it, and that stopped at every Retry (EA SPORTS FC 27 in a pack Peanuts Native had begun, #4250, #4256). The job then makes its own library
+     * (Job.dropMissing). inputs: Profile.shaderInputs; fromDump: the pack says its library is of its own dump's tables (Pack.fromDumpTables)
+     */
+    static boolean packerTakes(File dir, String titleId, String inputs, boolean fromDump) {
+        String game = null, made = null;
+        try {
+            for (String l : Files.readAllLines(new File(dir, "inputs.tsv").toPath(), StandardCharsets.UTF_8)) {
+                if (l.startsWith("game\t")) game = l.substring(5).trim();
+                else if (l.startsWith("inputs\t")) made = l.substring(7).trim();
+            }
+        } catch (IOException e) {   // copied without its stamp: its own header says it
+            Header h = header(new File(dir, "dmsh_vk.lib"));
+            if (h != null) { game = h.game; made = h.inputs; }
+        }
+        if (!titleId.equalsIgnoreCase(game) || made == null || made.isEmpty()) return false;
+        // no digest to compare with: an APK built without one, or a profile without shader tables of its own
+        return fromDump || inputs == null || inputs.equals("unknown") || inputs.startsWith(FROM_DUMP) || inputs.equals(made);
+    }
+
     /** What a profile's shader inputs start with in the APK when it ships no shader tables (build.gradle shaderInputsOf): no library carries that digest */
     static final String FROM_DUMP = "dump:";
 
