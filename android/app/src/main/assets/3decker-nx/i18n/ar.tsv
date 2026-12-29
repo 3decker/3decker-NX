@@ -6763,3 +6763,14 @@ The phone's storage was full, so RAM saver had no room for its files. Free at le
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	امتلأت مساحة تخزين الهاتف أثناء اللعب. حرّر 3 جيجابايت على الأقل ثم شغّل اللعبة مرة أخرى.
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	يحتوي هذا المجلد على عدة نسخ احتياطية، لا على حفظ واحد. اختر نسخة واحدة، أو المجلد الذي فيه نسخ هذه اللعبة.
 newest	الأحدث
+Motion over the cable	الحركة عبر الكابل
+The app reads this controller over the USB cable while you play, because Android gives no motion for it. Android asks for your permission. Being tested.	يقرأ التطبيق يد التحكم هذه عبر كابل USB أثناء اللعب، لأن أندرويد لا يعطي حركتها. يطلب أندرويد إذنك. قيد الاختبار.
+In games, over the USB cable. Being tested.	في الألعاب، عبر كابل USB. قيد الاختبار.
+This controller gives no motion over the cable. First try it by Bluetooth: some devices give its motion there. If not, turn on Motion over the cable, below.	يد التحكم هذه لا ترسل حركة عبر الكابل. جرّبها أولًا عبر البلوتوث: بعض الأجهزة تعطي حركتها هناك. وإن لم تعمل، فعّل «الحركة عبر الكابل» في الأسفل.
+This controller gives no motion here. Connect it with a USB cable and look at this page again: you can try Motion over the cable. Or turn on Tilt with buttons in the game's settings.	يد التحكم هذه لا ترسل حركة هنا. وصّلها بكابل USB وانظر إلى هذه الصفحة مرة أخرى: يمكنك تجربة «الحركة عبر الكابل». أو فعّل «الإمالة بالأزرار» في إعدادات اللعبة.
+Android does not let apps read this controller while microphone access is off for the whole device, because it has a microphone. Turn it on and try again.	لا يسمح أندرويد للتطبيقات بقراءة يد التحكم هذه ما دام الوصول إلى الميكروفون متوقفًا في الجهاز كله، لأن فيها ميكروفونًا. فعّله وحاول مرة أخرى.
+Not turned on: the app needs Android's permission to read this controller.	لم يتم التفعيل: يحتاج التطبيق إلى إذن أندرويد لقراءة يد التحكم هذه.
+The controller gave no data over the cable, so Android has it again, without motion.	لم ترسل يد التحكم بيانات عبر الكابل، فعادت إلى أندرويد دون حركة.
+To play with this controller's motion over the cable, turn it on again in Controllers.	للعب بحركة يد التحكم هذه عبر الكابل، فعّلها مرة أخرى في صفحة أيدي التحكم.
+USB motion test	اختبار الحركة عبر USB
+Test app only. Lay the controller flat and still	في تطبيق الاختبار فقط. ضع يد التحكم مستوية وثابتة

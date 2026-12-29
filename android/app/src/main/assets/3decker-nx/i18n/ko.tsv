@@ -6766,3 +6766,14 @@ The phone's storage was full, so RAM saver had no room for its files. Free at le
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	플레이하는 동안 휴대전화 저장 공간이 가득 찼습니다. 3GB 이상 비운 뒤 게임을 다시 시작하세요.
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	이 폴더에는 세이브 하나가 아니라 여러 백업이 들어 있습니다. 백업 하나를 고르거나 이 게임의 백업이 있는 폴더를 고르세요.
 newest	최신
+Motion over the cable	케이블로 모션 사용
+The app reads this controller over the USB cable while you play, because Android gives no motion for it. Android asks for your permission. Being tested.	Android가 이 컨트롤러의 모션을 주지 않아서, 게임하는 동안 앱이 USB 케이블로 직접 읽어요. Android가 권한을 물어봐요. 테스트 중이에요.
+In games, over the USB cable. Being tested.	게임에서 USB 케이블로 사용해요. 테스트 중이에요.
+This controller gives no motion over the cable. First try it by Bluetooth: some devices give its motion there. If not, turn on Motion over the cable, below.	이 컨트롤러는 케이블로 모션을 보내지 않아요. 먼저 Bluetooth로 해 보세요. 기기에 따라 Bluetooth에서는 될 수 있어요. 안 되면 아래의 케이블로 모션 사용을 켜세요.
+This controller gives no motion here. Connect it with a USB cable and look at this page again: you can try Motion over the cable. Or turn on Tilt with buttons in the game's settings.	이 컨트롤러는 여기서 모션을 보내지 않아요. USB 케이블로 연결하고 이 페이지를 다시 보면 케이블로 모션 사용을 시험해 볼 수 있어요. 또는 게임 설정에서 버튼으로 기울이기를 켜세요.
+Android does not let apps read this controller while microphone access is off for the whole device, because it has a microphone. Turn it on and try again.	이 컨트롤러에는 마이크가 있어서, 기기 전체의 마이크 액세스가 꺼져 있으면 Android가 앱이 읽지 못하게 해요. 켜고 다시 해 보세요.
+Not turned on: the app needs Android's permission to read this controller.	켜지지 않았어요. 이 컨트롤러를 읽으려면 Android 권한이 필요해요.
+The controller gave no data over the cable, so Android has it again, without motion.	컨트롤러가 케이블로 데이터를 보내지 않아서 모션 없이 다시 Android가 사용해요.
+To play with this controller's motion over the cable, turn it on again in Controllers.	이 컨트롤러의 모션을 케이블로 쓰려면 컨트롤러에서 다시 켜세요.
+USB motion test	USB 모션 테스트
+Test app only. Lay the controller flat and still	테스트 앱 전용. 컨트롤러를 평평하게 놓고 움직이지 마세요

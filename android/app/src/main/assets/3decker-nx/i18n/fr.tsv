@@ -6766,3 +6766,14 @@ The phone's storage was full, so RAM saver had no room for its files. Free at le
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	Le stockage du téléphone était plein pendant que vous jouiez. Libérez au moins 3 Go, puis relancez le jeu.
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	Ce dossier contient plusieurs copies de sauvegarde, pas une seule sauvegarde. Choisissez une copie, ou le dossier avec les copies de ce jeu.
 newest	la plus récente
+Motion over the cable	Mouvement par le câble
+The app reads this controller over the USB cable while you play, because Android gives no motion for it. Android asks for your permission. Being tested.	L'app lit cette manette par le câble USB pendant que vous jouez, car Android ne donne pas son mouvement. Android demande votre autorisation. En test.
+In games, over the USB cable. Being tested.	Dans les jeux, par le câble USB. En test.
+This controller gives no motion over the cable. First try it by Bluetooth: some devices give its motion there. If not, turn on Motion over the cable, below.	Cette manette ne donne pas de mouvement par le câble. Essayez d'abord en Bluetooth : certains appareils le donnent ainsi. Sinon, activez Mouvement par le câble, ci-dessous.
+This controller gives no motion here. Connect it with a USB cable and look at this page again: you can try Motion over the cable. Or turn on Tilt with buttons in the game's settings.	Cette manette ne donne pas de mouvement ici. Branchez-la avec un câble USB et revenez sur cette page : vous pourrez essayer Mouvement par le câble. Ou activez Incliner avec les boutons dans les réglages du jeu.
+Android does not let apps read this controller while microphone access is off for the whole device, because it has a microphone. Turn it on and try again.	Android ne laisse pas les apps lire cette manette tant que l'accès au micro est coupé pour tout l'appareil, car elle a un micro. Activez-le et réessayez.
+Not turned on: the app needs Android's permission to read this controller.	Pas activé : l'app a besoin de l'autorisation d'Android pour lire cette manette.
+The controller gave no data over the cable, so Android has it again, without motion.	La manette n'a rien envoyé par le câble : Android l'a reprise, sans mouvement.
+To play with this controller's motion over the cable, turn it on again in Controllers.	Pour jouer avec le mouvement de cette manette par le câble, activez-le à nouveau dans Manettes.
+USB motion test	Test de mouvement par USB
+Test app only. Lay the controller flat and still	App de test seulement. Posez la manette à plat, sans bouger

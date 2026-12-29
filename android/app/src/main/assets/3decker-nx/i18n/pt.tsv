@@ -6677,3 +6677,14 @@ The phone's storage was full, so RAM saver had no room for its files. Free at le
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	O armazenamento do celular ficou cheio enquanto você jogava. Libere pelo menos 3 GB e abra o jogo de novo.
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	Esta pasta tem vários backups, não um jogo salvo. Escolha um backup ou a pasta com os backups deste jogo.
 newest	o mais recente
+Motion over the cable	Movimento pelo cabo
+The app reads this controller over the USB cable while you play, because Android gives no motion for it. Android asks for your permission. Being tested.	O app lê este controle pelo cabo USB enquanto você joga, porque o Android não dá o movimento dele. O Android pede sua permissão. Em teste.
+In games, over the USB cable. Being tested.	Nos jogos, pelo cabo USB. Em teste.
+This controller gives no motion over the cable. First try it by Bluetooth: some devices give its motion there. If not, turn on Motion over the cable, below.	Este controle não envia movimento pelo cabo. Tente primeiro por Bluetooth: em alguns aparelhos funciona assim. Se não, ligue Movimento pelo cabo, aqui embaixo.
+This controller gives no motion here. Connect it with a USB cable and look at this page again: you can try Motion over the cable. Or turn on Tilt with buttons in the game's settings.	Este controle não envia movimento aqui. Conecte-o com um cabo USB e veja esta página de novo: você pode testar Movimento pelo cabo. Ou ligue Inclinar com botões nas configurações do jogo.
+Android does not let apps read this controller while microphone access is off for the whole device, because it has a microphone. Turn it on and try again.	O Android não deixa os apps lerem este controle enquanto o acesso ao microfone está desligado no aparelho todo, porque o controle tem microfone. Ligue-o e tente de novo.
+Not turned on: the app needs Android's permission to read this controller.	Não foi ligado: o app precisa da permissão do Android para ler este controle.
+The controller gave no data over the cable, so Android has it again, without motion.	O controle não enviou dados pelo cabo, então voltou para o Android, sem movimento.
+To play with this controller's motion over the cable, turn it on again in Controllers.	Para jogar com o movimento deste controle pelo cabo, ligue-o de novo em Controles.
+USB motion test	Teste de movimento por USB
+Test app only. Lay the controller flat and still	Só no app de teste. Deixe o controle plano e parado

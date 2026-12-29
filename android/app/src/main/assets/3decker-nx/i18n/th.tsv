@@ -6766,3 +6766,14 @@ The phone's storage was full, so RAM saver had no room for its files. Free at le
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	พื้นที่เก็บข้อมูลของโทรศัพท์เต็มขณะที่คุณเล่น โปรดเพิ่มพื้นที่ว่างอย่างน้อย 3 GB แล้วเริ่มเกมอีกครั้ง
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	โฟลเดอร์นี้มีข้อมูลสำรองหลายชุด ไม่ใช่เซฟเดียว เลือกข้อมูลสำรองหนึ่งชุด หรือโฟลเดอร์ที่มีข้อมูลสำรองของเกมนี้
 newest	ล่าสุด
+Motion over the cable	การเคลื่อนไหวผ่านสาย
+The app reads this controller over the USB cable while you play, because Android gives no motion for it. Android asks for your permission. Being tested.	แอปอ่านคอนโทรลเลอร์นี้ผ่านสาย USB ขณะคุณเล่น เพราะ Android ไม่ส่งการเคลื่อนไหวให้ Android จะขออนุญาตคุณ กำลังทดสอบ
+In games, over the USB cable. Being tested.	ในเกม ผ่านสาย USB กำลังทดสอบ
+This controller gives no motion over the cable. First try it by Bluetooth: some devices give its motion there. If not, turn on Motion over the cable, below.	คอนโทรลเลอร์นี้ไม่ส่งการเคลื่อนไหวผ่านสาย ลองใช้ Bluetooth ก่อน เพราะบางอุปกรณ์ส่งได้ทางนั้น ถ้าไม่ได้ ให้เปิด การเคลื่อนไหวผ่านสาย ด้านล่าง
+This controller gives no motion here. Connect it with a USB cable and look at this page again: you can try Motion over the cable. Or turn on Tilt with buttons in the game's settings.	คอนโทรลเลอร์นี้ไม่ส่งการเคลื่อนไหวที่นี่ ต่อด้วยสาย USB แล้วดูหน้านี้อีกครั้ง คุณจะลอง การเคลื่อนไหวผ่านสาย ได้ หรือเปิด เอียงด้วยปุ่ม ในการตั้งค่าของเกม
+Android does not let apps read this controller while microphone access is off for the whole device, because it has a microphone. Turn it on and try again.	Android ไม่ให้แอปอ่านคอนโทรลเลอร์นี้ขณะที่ปิดการเข้าถึงไมโครโฟนทั้งเครื่อง เพราะคอนโทรลเลอร์มีไมโครโฟน เปิดแล้วลองอีกครั้ง
+Not turned on: the app needs Android's permission to read this controller.	ยังไม่ได้เปิด: แอปต้องได้รับอนุญาตจาก Android เพื่ออ่านคอนโทรลเลอร์นี้
+The controller gave no data over the cable, so Android has it again, without motion.	คอนโทรลเลอร์ไม่ส่งข้อมูลผ่านสาย จึงกลับไปเป็นของ Android โดยไม่มีการเคลื่อนไหว
+To play with this controller's motion over the cable, turn it on again in Controllers.	หากต้องการเล่นด้วยการเคลื่อนไหวของคอนโทรลเลอร์นี้ผ่านสาย ให้เปิดอีกครั้งในหน้าคอนโทรลเลอร์
+USB motion test	ทดสอบการเคลื่อนไหวผ่าน USB
+Test app only. Lay the controller flat and still	เฉพาะแอปทดสอบ วางคอนโทรลเลอร์ให้ราบและนิ่ง

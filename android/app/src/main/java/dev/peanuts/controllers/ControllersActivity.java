@@ -110,7 +110,8 @@ public final class ControllersActivity extends Activity implements InputManager.
     private final Set<Integer> pageDown = new HashSet<>();   // keys that went down on the page: only their release acts (not one held over from the set-up); in Test every button, the keys held
     private TextView testLine;     // Test every button: what was pressed last
     private TextView statusText;
-    private PUi.Setting rumbleRow, motionRow;
+    private PUi.Setting rumbleRow, motionRow, cableRow;   // cableRow: Motion over the cable, for a PlayStation controller on USB
+    private int cable;   // ControllersBridge.cable of the shown controller
     private boolean rumbleActive;
     private final List<TextView> doneCapValues = new ArrayList<>();
 
@@ -163,6 +164,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         bananas.setRunning(true);
         scan();
         for (InputDevice d : slots) if (d != null) probeBattery(d);
+        ControllersBridge.repair(this);
         render();
     }
 
@@ -208,6 +210,8 @@ public final class ControllersActivity extends Activity implements InputManager.
         if (gamePlayers != null) {
             for (int p = 0; p < slots.length && p < gamePlayers.length; p++)
                 for (InputDevice d : all) if (d.getId() == gamePlayers[p]) { slots[p] = d; all.remove(d); break; }
+            for (int p = 0; p < slots.length && p < gamePlayers.length; p++)   // 3DECKER-NX: read over USB by the game, and Android's again while this page is over it
+                if (slots[p] == null && ControllersBridge.overUsb(gamePlayers[p])) for (InputDevice d : all) if (ControllersBridge.readable(d)) { slots[p] = d; all.remove(d); break; }
             spare.addAll(all);
         } else {
             order(this, all);
@@ -355,6 +359,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         statusText = null;
         rumbleRow = null;
         motionRow = null;
+        cableRow = null;
         rumbleActive = false;
         pageDown.clear();
         frame.removeViews(1, frame.getChildCount() - 1);
@@ -486,8 +491,17 @@ public final class ControllersActivity extends Activity implements InputManager.
             rumbleActive = vibrator(d) != null;
             rumbleRow = setting("Rumble", rumbleActive ? PadSetup.RUMBLE_NAMES[s.rumble] : sentOnByAyn(d) ? "Not while the AYN Thor's mapping service passes it on" : "Not on this controller", rumbleActive ? v -> rumble(d) : null);
             list.addView(rumbleRow.view);
+            cable = ControllersBridge.cable(this, d);
             motionRow = setting("Motion", motionLine(d), null).whole();   // 3DECKER-NX: what to do without motion comes last in it
             list.addView(motionRow.view);
+            if (cable == ControllersBridge.CABLE) {
+                cableRow = new PUi.Setting(this, "", "Motion over the cable", null).whole();
+                cableRow.view.removeViewAt(0);
+                cableRow.toggle(this, ControllersBridge.cableOn(this, d), (b, on) -> cable(d, on)).value("The app reads this controller over the USB cable while you play, because Android gives no motion for it. Android asks for your permission. Being tested.");
+                list.addView(cableRow.view);
+                cableShown(d);
+                if (ControllersBridge.testApp(this)) list.addView(item("USB motion test", "Test app only. Lay the controller flat and still", v -> probe(d)));
+            }
             buttons.setFocusedByDefault(true);   // a controller's first press after a touch lands here, not on Back
             if (!buttons.isInTouchMode()) buttons.requestFocus();   // at once: a press right after this must not be undone by a late focus
         }
@@ -686,6 +700,7 @@ public final class ControllersActivity extends Activity implements InputManager.
                 }
             }
             if (motionRow != null) motionRow.value(motionLine(d));
+            cableShown(d);
         } else if (mode == DONE && !doneCapValues.isEmpty()) {
             InputDevice d = wizardDevice();
             if (d == null || d.getId() != devId) return;
@@ -718,8 +733,36 @@ public final class ControllersActivity extends Activity implements InputManager.
         if (c.motion > 1) return "From the controller";
         if (c.motion > 0) return player == 0 && phoneGyro() ? "This controller only tilts. Games use this device's gyroscope." : "From the controller, tilt only";   // hle_hid.c motion_pick
         if (PadPrefs.kind(d) == PadKind.HANDHELD) return "From this device";
+        if (cable == ControllersBridge.CABLE) return ControllersBridge.cableOn(this, d) ? "In games, over the USB cable. Being tested."
+                : "This controller gives no motion over the cable. First try it by Bluetooth: some devices give its motion there. If not, turn on Motion over the cable, below.";
+        if (cable == ControllersBridge.NO_CABLE) return "This controller gives no motion here. Connect it with a USB cable and look at this page again: you can try Motion over the cable. Or turn on Tilt with buttons in the game's settings.";
         return player == 0 ? "This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings."
                 : "This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.";
+    }
+
+    /** Motion over the cable shows for a controller Android gives no motion for, for one that has it on, and in the test app */
+    private void cableShown(InputDevice d) {
+        if (cableRow == null) return;
+        DeviceCaps c = caps(d);
+        cableRow.view.setVisibility(c.gyroDone && c.motion == 0 || ControllersBridge.cableOn(this, d) || ControllersBridge.testApp(this) ? View.VISIBLE : View.GONE);
+    }
+
+    private void cable(InputDevice d, boolean on) {
+        if (!on) { ControllersBridge.cableOff(this, d); motionRow.value(motionLine(d)); return; }
+        ControllersBridge.cableOn(this, d, r -> {
+            if (r != ControllersBridge.YES) dev.peanuts.ui.Toasts.makeText(this, dev.peanuts.ui.Lang.any(this, r == ControllersBridge.MICROPHONE
+                    ? "Android does not let apps read this controller while microphone access is off for the whole device, because it has a microphone. Turn it on and try again."
+                    : "Not turned on: the app needs Android's permission to read this controller."), android.widget.Toast.LENGTH_LONG).show();
+            if (!isFinishing() && !isDestroyed()) render();
+        });
+    }
+
+    /** The test app's measurement: allowed first, then its lines on the screen */
+    private void probe(InputDevice d) {
+        ControllersBridge.cableOn(this, d, r -> {
+            if (r != ControllersBridge.YES || isFinishing() || isDestroyed()) { render(); return; }
+            ControllersBridge.probe(this, d, s -> { if (!isFinishing() && !isDestroyed()) new dev.peanuts.ui.Sheet(this).setTitle("USB motion test").setMessage(s).setPositiveButton("OK", null).show(); });
+        });
     }
 
     private boolean phoneGyro() {

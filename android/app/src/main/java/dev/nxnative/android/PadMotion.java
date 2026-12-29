@@ -31,7 +31,7 @@ final class PadMotion {
     private volatile Handler handler;   // read by the sensor thread too
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Set<Integer> said = new HashSet<>();   // the pads whose missing sensors are in the log
-    private boolean on;
+    private volatile boolean on;
 
     /** One pad: its sensors (gyro null: it has none), and the last accelerometer sample (the gyroscope sample is sent with it) */
     private final class Pad implements SensorEventListener {
@@ -70,6 +70,16 @@ final class PadMotion {
             if (sm != null && sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null && sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null) return 2;
         return own != null && own.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null ? 1 : 0;
     }
+
+    /** 3DECKER-NX: a sample of a controller the app reads over USB (UsbPad: PlayStation's, whose axes Android gives as they are); on its reader's thread */
+    void feed(int id, float[] acc, float[] gyro) {
+        if (!on) return;   // paused, or not on the screen
+        if (usbTurn < 0) { String axes = android.system.Os.getenv("DM_MOTION_AXES"); usbTurn = PadFrame.of(PadFrame.SONY, axes != null && !axes.isEmpty()); }
+        float[] a = new float[3], w = new float[3];
+        PadFrame.turn(usbTurn, acc, a); PadFrame.turn(usbTurn, gyro, w);
+        Native.padMotion(id, a[0], a[1], a[2], w[0], w[1], w[2]);
+    }
+    private volatile int usbTurn = -1;
 
     /** A gamepad with a player (GameActivity.padConnected) */
     void attach(int deviceId) {

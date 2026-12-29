@@ -409,6 +409,8 @@ Why a module's rewrite stopped (pack_android.py rewrite_stopped in both packers,
 RuntimeShaders.java), with their tests: Peanuts Native's open pull requests #3699 and #3697 by thehobbit85, GPL-3.0
 Wired Xbox 360 kind of controllers that Android makes no gamepad of (UsbPad.java, Xbox360Report.java, UsbAttach.java, Rumble.java in both launchers, their tests): Peanuts
 Native's open pull request #3658 by skirnefta (ltkien0105) with davdxpx, its later fixes c9beb5ec1 by davdxpx and e2af478fe by thehobbit85 with davdxpx, GPL-3.0
+The USB reports of the DualShock 4, DualSense and DualSense Edge (PsReport.java in both launchers): written for 3decker-NX from the layouts in Linux's hid-playstation.c
+(GPL-2.0-or-later) and in SDL's PS4 and PS5 drivers (zlib); no code of either was copied
 The memory guard of the shaders prepared while a game runs (vka_psoguard.h vkpg_pf_check and vka_pso.c pf_main in dm/gfx/vk_android and dm/gfx/vk_android_mali, its tests):
 Peanuts Native's open pull request #4050 by marcinsz89, GPL-3.0
 A small compute fill the game keeps is never skipped while its pipeline is made (vka_psosync.h vkps_small_image_writer in dm/gfx/vk_android and dm/gfx/vk_android_mali, its test):
