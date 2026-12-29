@@ -120,6 +120,7 @@ public final class ProgramLaunch extends Activity {
         Intent to = new Intent(this, GameActivity.class).putExtras(getIntent()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra("title_id", id).putExtra("name", name).putExtra("pack", pack.getPath());
         to.removeExtra(Programs.OLD_PID);
+        Game.touch(this, new Game(id, name, game.getPath(), pack.getPath()));   // as every start: the card of this game file is the one played last (AutoBackup)
         startActivity(to);
         GameReturn.remember(this, id, name, game.getPath(), pack.getPath());   // the app's icon goes back to this program while it runs
         finish();

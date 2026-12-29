@@ -161,8 +161,8 @@ class PlayedLast(unittest.TestCase):
 
     def test_there_is_no_other_start(self):   # a new one gets its Game.touch and a test here
         starts = sorted(f.name for f in J.parents[4].rglob('*.java') if re.search(r'new Intent\([^;]*?, GameActivity\.class\)', f.read_text(encoding='utf-8')))
-        self.assertEqual(starts, ['FrontendLaunch.java', 'GameReturn.java', 'MainActivity.java'])
-        for name, n in (('MainActivity.java', 1), ('FrontendLaunch.java', 1), ('GameReturn.java', 1)):
+        self.assertEqual(starts, ['FrontendLaunch.java', 'GameReturn.java', 'MainActivity.java', 'ProgramLaunch.java'])
+        for name, n in (('MainActivity.java', 1), ('FrontendLaunch.java', 1), ('GameReturn.java', 1), ('ProgramLaunch.java', 1)):
             self.assertEqual(len(re.findall(r', GameActivity\.class\)', read(name))), n, name)
 
     def test_homes_play(self):
@@ -173,6 +173,10 @@ class PlayedLast(unittest.TestCase):
         b = self.body('FrontendLaunch.java', 'private void play(Game g) {')
         self.assertLess(b.index('Game.touch(this, g);'), b.index('GameActivity.class'))
         self.assertLess(b.index('home(new File(g.gameDir)); return;'), b.index('Game.touch(this, g);'))   # Home asks first and starts it: noted there
+
+    def test_another_program_of_the_game(self):   # noted for the card of the same game file
+        b = self.body('ProgramLaunch.java', 'private void play(String id, String name, File game, File pack) {')
+        self.assertLess(b.index('Game.touch(this, new Game('), b.index('startActivity('))
 
     def test_a_home_screen_shortcut(self):
         self.assertIn('setClassName(c, FrontendLaunch.class.getName())', self.body('Shortcuts.java', 'static Intent intent('))
