@@ -95,4 +95,5 @@ public final class PrefsFiles {
     public static final String N3DS_SCREENS = "tdx_3ds_screens";   // 3DECKER-NX: who chose the 3DS layout on two screens (EmuScreens; the :n3ds process)
     public static final String GC_BUTTONS = "tdx_gc_buttons";   // 3DECKER-NX: GcButtonPlaces (the GameCube and Wii process): the touch buttons' places on the device's other screens
     public static final String GC_PADS = "gc_pads";   // 3DECKER-NX: what GcPads wrote for a connected controller
+    public static final String PHONE_ROOM = "phone_room";   // 3DECKER-NX: MainActivity: what the storage check of Play already said for a game
 }
