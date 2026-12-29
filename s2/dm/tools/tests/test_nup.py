@@ -82,6 +82,9 @@ def write_nup(src, out, *args):
 
 
 class SplitDamage(unittest.TestCase):
+    def setUp(self):   # split_android stops as it loads without a game chosen
+        self.enterContext(mock.patch.dict(os.environ, {'DM_GAME': f'{TID:016X}'}))
+
     def test_sha256_after_a_split_stops(self):
         import split_android
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
