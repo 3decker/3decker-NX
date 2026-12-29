@@ -3,7 +3,7 @@ area	app
 kind	estabilidad
 status	en prueba
 tier	todas
-es	Arreglos en juegos de Switch 2: cierres por ciertas lecturas de memoria, texturas y luces que faltaban en juegos con Unreal Engine 5, y juegos con módulos comprimidos que no se podían preparar. Un juego sin perfil recibe solo un idioma que trae. En prueba.
-pt	Correções em jogos de Switch 2: fechamentos por certas leituras de memória, texturas e luzes que faltavam em jogos com Unreal Engine 5, e jogos com módulos comprimidos que não podiam ser preparados. Um jogo sem perfil recebe só um idioma que ele traz. Em teste.
-en	Fixes in Switch 2 games: closing on certain memory reads, textures and lights missing in Unreal Engine 5 games, and games with packed modules that could not be prepared. A game without a profile is given only a language it has. Being tested.
+es	Arreglos en juegos de Switch 2: texturas y luces que faltaban en juegos con Unreal Engine 5, y juegos con módulos comprimidos que no se podían preparar. Un juego sin perfil recibe solo un idioma que trae. En prueba.
+pt	Correções em jogos de Switch 2: texturas e luzes que faltavam em jogos com Unreal Engine 5, e jogos com módulos comprimidos que não podiam ser preparados. Um jogo sem perfil recebe só um idioma que ele traz. Em teste.
+en	Fixes in Switch 2 games: textures and lights missing in Unreal Engine 5 games, and games with packed modules that could not be prepared. A game without a profile is given only a language it has. Being tested.
 source	Asterwake d51837f89, c497853ef, 93a2f05fc, fca09b548, ab2f2a711, bee145c44, 026e7ead8; not run on a phone
