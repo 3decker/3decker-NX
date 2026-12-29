@@ -39,6 +39,7 @@ MAIN = r'''
 #include <pthread.h>
 #include <stdlib.h>
 #include <time.h>
+#include <unistd.h>
 vka_fns vk; __typeof__(V) V;
 enum { WORK, TOP, BOTTOM, FILL, BAR, PASS, PASS_END };
 typedef struct { int k; uint32_t off, v; } op;
@@ -111,6 +112,7 @@ static VkResult submit(VkCommandBuffer cb, uint64_t v) {
 }
 static void *recorder(void *a) { VkCommandBuffer cb = a; for (int i = 0; i < 400; i++) { vk.vkBeginCommandBuffer(cb, NULL); pass(cb); compute(cb); vk.vkEndCommandBuffer(cb); } return NULL; }
 static double secs(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (double)t.tv_sec + (double)t.tv_nsec / 1e9; }
+static int g_took; static void crash_out(const char *s, size_t n) { if (!n || s[n - 1] != '\n' || memchr(s, '\n', n - 1)) g_took = 1; if (write(1, s, n) < 0) {} }   // whole lines, one write each
 int main(int n, char **v) {   // <case> <has marker> <lose> <ahead> <tiles> <tell>; the case cost: what the CPU pays, over a driver that does nothing (level 0: without the breadcrumbs)
     (void)n; static cbuf B[8]; VkCommandBuffer cb[8]; for (int i = 0; i < 8; i++) cb[i] = (VkCommandBuffer)&B[i];
     const char *what = v[1]; g_lose = atoi(v[3]); g_ahead = atoi(v[4]); g_tiles = atoi(v[5]); g_tell = atoi(v[6]);
@@ -137,6 +139,7 @@ int main(int n, char **v) {   // <case> <has marker> <lose> <ahead> <tiles> <tel
     }
     if (g_tiles > 1) g_tile_lose = 1;
     for (int i = 0; i < 3; i++) submit(cb[i], 500 + (uint64_t)i);
+    if (!strcmp(what, "crash")) { fflush(stdout); vka_crumb_gpu_crash(crash_out); if (g_took) puts("TOOK MEMORY"); return 0; }
     vka_crumb_gpu_report(); return 0;
 }
 '''
@@ -173,7 +176,7 @@ class Report(unittest.TestCase):
         r = subprocess.run([str(Path(self.tmp.name) / program), what] + [str(x) for x in (marker, lose, ahead, tiles, tell)], capture_output=True, text=True, env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
         for l in r.stdout.splitlines():
-            self.assertTrue(re.match(r'(\[RED\] vk: |\[vk\] )GPU steps: |untouched|ns a draw', l), l)
+            self.assertTrue(re.match(r'(\[RED\] vk: |\[vk\] |\[dm\] )GPU steps: |untouched|ns a draw', l), l)
         return r.stdout
 
     def line(self, out, words):
@@ -192,6 +195,15 @@ class Report(unittest.TestCase):
         self.assertIn('draw indexed, 900 x 1', self.line(o, 'the last begun'))
         self.assertIn('timeline 501', self.line(o, 'the GPU stopped in'))
         self.assertIn('; 0 command buffers wait after it', o)   # (the driver refused the next one)
+
+    def test_the_same_lines_in_a_crash_report(self):   # (vka_crumb_gpu_crash: in the signal handler, a write() each instead of the log's own path)
+        for lose, tiles in ((2, 1), (4, 2), (7, 1), (-1, 1)):
+            a = [l.split('GPU steps: ', 1)[1] for l in self.run_it(lose=lose, ahead=1, tiles=tiles).splitlines() if '[RED]' in l]
+            b = self.run_it('crash', lose=lose, ahead=1, tiles=tiles).splitlines()
+            b = [l for l in b if l.startswith('[dm] ')]
+            self.assertIn('as the crash found them', b[0])
+            self.assertTrue(a)
+            self.assertEqual([l.split('GPU steps: ', 1)[1] for l in b[1:]], a)
 
     def test_nothing_more_begun(self):
         o = self.run_it(lose=2)

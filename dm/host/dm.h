@@ -192,6 +192,7 @@ void crash_watch_frame(void);
 void crash_watch_pregame_done(void);
 uint64_t crash_watch_progress_count(void);
 uint64_t crash_watch_idle_ns(void);     // 3DECKER-NX: ns since the last present
+void crash_set_gpu_state(void (*fn)(void));   // 3DECKER-NX: fatal signals, near the end of the report: what the GPU was doing. No allocation, no lock, no stdio; a fault in it is caught
 void crash_dump_now(const char *why);   // Dump state on demand (threads + graphics wait points), without exiting
 // Diagnostic switches: read once from environment variables when main starts (getenv takes the libc global environment lock, and on a hot path it would make all guest threads queue up)
 extern uint64_t g_t0_ns;   // Host start time (now_ns), used for relative times in the log

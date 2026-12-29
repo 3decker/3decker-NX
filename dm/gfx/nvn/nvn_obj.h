@@ -280,6 +280,8 @@ int prog_key(const prog_t *p, unsigned stage, uint8_t key[8]);
 int nvn_nms_fix(void);                                     // 3DECKER-NX: DM_NVN_NMS, No Man's Sky's option (hle_nvn.c)
 int nvn_key_no_earlyz(const uint8_t key[8], uint8_t alt[8]);   // 3DECKER-NX: the key the shader has with early_fragment_tests off, for a key made with it on; 0: none
 int prog_key_ready(const prog_t *p, unsigned stage);   // PEANUTS: the key was made at nvnProgramSetShaders (hle_nvn.c)
+#include "nvn_keylook.h"
+int nvn_prog_key_look(const prog_t *p, unsigned stage, const uint8_t key[8], nvn_keylook *o);   // 3DECKER-NX: for the line of a shader the library lacks; 0: no such stage
 void nvn_ctl_lens(const void *control, uint32_t *nctl, uint32_t *ncode);   // a control section's bytes in the shader key and its code area's length (NVN or NVN2), hle_nvn.c
 void mtl_reg_samp(int id, const samp_par *p);
 void mtl_prog_release(prog_t *p);

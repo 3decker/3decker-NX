@@ -207,6 +207,9 @@ uint64_t vka_fence_next(void);                      // reserve the next fence va
 uint64_t vka_fence_last(void);                      // the last fence reserved (its submission may still be recording on another thread)
 uint64_t vka_rp_fence(void);                        // vka_exec.c: the fence of the submission being recorded (the recording thread)
 uint64_t vka_fence_queued(void);                    // the last fence handed to the queue: the most a submission (the present's) may wait for without a wait-before-signal on its own queue
+uint64_t vka_fence_reserved(void);   // 3DECKER-NX: vka_dev.c: takes no lock
+void vka_work_draw(uint64_t vs, uint64_t fs, uint64_t ind);   // 3DECKER-NX: noted for a crash report (vka_exec.c gpu_state); ind: the indirect record, 0 none
+void vka_work_dispatch(uint64_t cs, uint64_t ind);
 // The replay (vka_exec.c), entered by the replay worker (vka_worker.c) or inline by the mtl_* calls of the submitting thread
 void vka_rp_sub_begin(void);
 void vka_rp_next_fence(uint64_t f);   // vka_exec.c: the fence of the submission the next vka_rp_sub_begin starts (the replay worker)
@@ -911,6 +914,7 @@ uint64_t vka_dead_draws(void);   // vka_draw.c: the draws so far that changed no
 void vka_oq_pass_end(void);      // the open pass ends, or a clear is recorded inside it: its query ends
 vka_span vka_rcg_draw(int single, vka_span *args);  // predicate for one indirect draw, or begin conditional rendering
 void vka_visibility_setup(unsigned mode);   // register the crash snapshot when the device is selected
+void vka_gpu_state_setup(void);   // 3DECKER-NX: and the GPU's state for a crash report (vka_crashgpu.h)
 void vka_rcg_pass_end(void);     // the open pass ends: conditional rendering begun in it ends
 int vka_is_ndve_key(uint64_t k);
 

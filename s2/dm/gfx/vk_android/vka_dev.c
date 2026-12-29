@@ -448,6 +448,7 @@ static int init_once(void) {
         pdr.driverID == VK_DRIVER_ID_MESA_TURNIP && strstr(pdr.driverInfo, "[tu-oq-wfi]") &&
         V.draw_count && f2.features.drawIndirectFirstInstance && V.props.limits.maxDrawIndirectCount == UINT32_MAX;
     vka_visibility_setup(wait_mode);
+    vka_gpu_state_setup();   // 3DECKER-NX
     if (oq_mode) VLOG("query waits TU_OQ_WFI=%u, single-draw counts %s", wait_mode, V.query_draw_count ? "supported" : "off");
     if (pdr.driverID == VK_DRIVER_ID_MESA_TURNIP && getenv("TU_AUTOTUNE_ALGO")) VLOG("TU_AUTOTUNE_ALGO=%s", getenv("TU_AUTOTUNE_ALGO"));   // 3DECKER-NX: a line of the player's
     if (pdr.driverID == VK_DRIVER_ID_MESA_TURNIP && (getenv("TU_DEBUG") || getenv("DM_VK_TU_SYSMEM")))   // (what Turnip got: Fast FP16 shader math, the option or a line of the player's)
@@ -785,6 +786,7 @@ static uint64_t g_fence, g_submitted, g_done;
 static pthread_mutex_t g_fmu = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_fcv = PTHREAD_COND_INITIALIZER, g_scv = PTHREAD_COND_INITIALIZER;
 
+uint64_t vka_fence_reserved(void) { return __atomic_load_n(&g_fence, __ATOMIC_ACQUIRE); }   // 3DECKER-NX: vka_fence_last without its lock, for a signal handler
 uint64_t vka_fence_last(void) {
     if (V.replay_hot) return __atomic_load_n(&g_fence, __ATOMIC_ACQUIRE);
     pthread_mutex_lock(&g_fmu); uint64_t f = g_fence; pthread_mutex_unlock(&g_fmu); return f;

@@ -304,6 +304,8 @@ int nvn_prog_key_ready(const prog_t *p, unsigned stage, uint8_t key[8]);   // th
 unsigned nvn_prog_keys_ready(const prog_t *p, uint8_t key[6][8]);   // all of them at once: bit i set = stage i's key, as nvn_prog_key_ready gives it
 enum { NVN2_CAPTURE_SIZE = 0xd8 };  // includes the stage and compute layout, past the 0x48-byte key prefix
 const uint8_t *nvn_prog_ctl(const prog_t *p, unsigned stage, uint32_t *size);   // owned until the next SetShaders or Finalize. NULL and size 0 for an uncaptured stage
+#include "nvn_keylook.h"
+int nvn_prog_key_look(const prog_t *p, unsigned stage, const uint8_t key[8], nvn_keylook *o);   // 3DECKER-NX: for the line of a shader the library lacks; 0: no such stage
 void nvn_ctl_lens(const void *control, uint32_t *nctl, uint32_t *ncode);   // a control section's bytes in the shader key and its code area's length (NVN or NVN2), hle_nvn.c
 void mtl_reg_samp(int id, const samp_par *p);
 void mtl_prog_release(prog_t *p);

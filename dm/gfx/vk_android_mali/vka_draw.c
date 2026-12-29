@@ -306,6 +306,7 @@ static struct {
     vka_span m_span[VKA_UBM_N];   // PEANUTS: the scratch shadow of each memo slot of q.m (vka_ub_defer.h)
     vka_ub_q q;   // PEANUTS: coalesced inline uniform buffer updates (vka_ub_defer.h)
 } UB;
+int vka_rp_area(uint32_t *w, uint32_t *h) { *w = R.area.extent.width; *h = R.area.extent.height; return R.on; }   // 3DECKER-NX: for a crash report (vka_exec.c gpu_state)
 static int ub_overlaps(uint64_t addr, uint64_t size) { return vka_ub_overlaps(&UB.q, addr, size); }   // PEANUTS
 static void ub_apply(uint64_t addr, void *out, size_t size) { vka_ub_apply(&UB.q, addr, out, size); }   // PEANUTS
 static void ub_flush(void) {

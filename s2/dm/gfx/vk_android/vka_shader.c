@@ -1847,6 +1847,15 @@ static void miss_compute(const prog_t *p, unsigned i, uint64_t key) {
     if (layer_root()) VRED("compute shader %016llx missing: its dispatch is skipped until the shader layer has it%s", (unsigned long long)key, k == 32 ? " (the last one logged by key)" : "");
     else VRED("compute shader %016llx missing: its dispatch is skipped (no shader layer: DM_VK_LAYER=0, or neither DM_VK_LAYER_DIR nor DM_TEMP)%s", (unsigned long long)key, k == 32 ? " (the last one logged by key)" : "");
 }
+// 3DECKER-NX: a second line for each shader named as not in the library (nvn_keylook.h). It stays on the phone (Feedback.java kind "shaders", not in logKinds)
+static void key_where(uint64_t a, char *b, size_t n) {
+    module_t *m = module_of((const void *)(uintptr_t)a);
+    if (m) snprintf(b, n, "%s+%#llx", m->name, (unsigned long long)(a - (uint64_t)(uintptr_t)m->base)); else snprintf(b, n, "%#llx (in no module)", (unsigned long long)a);
+}
+static void missing_line(const prog_t *p, unsigned i, uint64_t key, const uint8_t md[8]) {
+    nvn_keylook k; char b[480];
+    if (nvn_prog_key_look(p, i, md, &k)) { nvn_kl_line(b, sizeof b, key, &k, key_where); VLOG("%s", b); }
+}
 int vka_prog_shaders(const prog_t *p, vka_progsh *out) {
     memset(out, 0, sizeof *out);
     if (!p || !p->serial) return 0;
@@ -1881,8 +1890,10 @@ int vka_prog_shaders(const prog_t *p, vka_progsh *out) {
             miss_note(p, i, key);
             miss_compute(p, i, key);
             static _Atomic int n;
-            if (atomic_fetch_add(&n, 1) < 32)
+            if (atomic_fetch_add(&n, 1) < 32) {
                 VRED("shader %016llx (program stage %u) is not in the shader library", (unsigned long long)key, i);
+                missing_line(p, i, key, md);   // 3DECKER-NX
+            }
             static const char *shd; static int shd_init;
             if (!shd_init) { shd = getenv("DM_NVN_SHDUMP"); shd_init = 1; if (shd && *shd) mkdir(shd, 0777); }
             if (shd && p->sd[i].control) {

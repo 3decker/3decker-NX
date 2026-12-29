@@ -293,6 +293,7 @@ static struct {
     int rt_cont, dread;                                  // SET_RT continued the pass; a draw of the pass sampled its depth attachment
     struct { vka_img *im, *sh; uint32_t lv, l0, nl, bw, bh; } bc[8]; int nbc;   // block-compressed targets drawn through their shadows (bcrt_attach), copied back at the pass end
 } R;
+int vka_rp_area(uint32_t *w, uint32_t *h) { *w = R.area.extent.width; *h = R.area.extent.height; return R.on; }   // 3DECKER-NX: for a crash report (vka_exec.c gpu_state)
 // Most draws of a tile have the same scissor. Keep distinct scissor rectangles so distant tiles do not turn into a whole-cache copy.
 static struct block_target {
     vka_img *im;
@@ -4029,7 +4030,8 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
         crash_shader = memu_e ? memu_e->ms->key : mesh ? sh[7]->key : sh[0] ? sh[0]->key : 0;
         crash_pixel = sh[1] ? sh[1]->key : 0;
     }
-    g_draws++; if (hd_on()) hd_draw(sh[7] ? sh[7]->key : sh[0] ? sh[0]->key : 0);
+    g_draws++; vka_work_draw(sh[7] ? sh[7]->key : sh[0] ? sh[0]->key : 0, sh[1] ? sh[1]->key : 0, ind);   // 3DECKER-NX
+    if (hd_on()) hd_draw(sh[7] ? sh[7]->key : sh[0] ? sh[0]->key : 0);
     if (capture && vka_tf_written()) capture = -capture;
     if (icand && !istart && !RUN.open) { if (inst_snap(&g_ia, p, i_ib, i_io, i_it, di, d)) g_ia.mark = vka_enc_total(); } else g_ia.valid = 0;   // a run may start from this draw
     PT(8);
@@ -4728,6 +4730,7 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     else if (vka_gp_active) vka_gp_note('c', sh[5]->key, 0, (uint64_t)(dp->x > 0 ? dp->x : 0) * (uint64_t)(dp->y > 0 ? dp->y : 0) * (uint64_t)(dp->z > 0 ? dp->z : 0));
     vka_rw_pre(g_cb);   // DM_VK_RANGE_WATCH
     vka_crumb(g_cb, CR_DISPATCH, sh[5]->key);   // DM_VK_CRUMBS=2
+    vka_work_dispatch(sh[5]->key, dp->ind);   // 3DECKER-NX
     if (g_hd) hd_put(sh[5]->key, dp);
     static int captured;
     int shot = 0;
