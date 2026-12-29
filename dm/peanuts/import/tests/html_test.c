@@ -44,7 +44,7 @@ static char *without_html(const char *s) {
     return o;
 }
 // the files under the packages' html/ folders: one a line, for a page's own path may have an html/ folder too (index.html's)
-static int count_html(const char *s) { int c = 0; for (const char *p = s; (p = strstr(p, "/html/")); p = strchr(p, '\n')) c++; return c; }
+static int count_html(const char *s) { int c = 0; for (const char *p = s; p && (p = strstr(p, "/html/")); p = strchr(p, '\n')) c++; return c; }
 
 static uint8_t *slurp(const char *p, size_t *n) {
     FILE *f = fopen(p, "rb"); if (!f) return NULL;
