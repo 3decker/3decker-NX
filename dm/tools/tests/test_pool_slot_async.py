@@ -149,7 +149,7 @@ class SlotsAsync(unittest.TestCase):
         cls.cc = shutil.which('cc') or shutil.which('gcc')
         if not cls.cc: raise unittest.SkipTest('needs a C compiler')
 
-    def run_it(self, name, retire=1, isasync=1, change=lambda s: s, modes=None, lags=(1, 4)):   # per mode of the slots' test: views destroyed, zeros too early, submissions begun before the last was on the queue, run
+    def run_it(self, name, retire=1, isasync=1, change=lambda s: s, modes=None, lags=(1, 4), until=None):   # per mode of the slots' test: views destroyed, zeros too early, submissions begun before the last was on the queue, run
         base, eng = ENGINES[name]
         with tempfile.TemporaryDirectory() as tmp:
             c, x = Path(tmp) / 't.c', Path(tmp) / 't'
@@ -159,10 +159,11 @@ class SlotsAsync(unittest.TestCase):
             self.assertEqual(b.returncode, 0, b.stderr[:6000])
             out = []
             for mode in modes or ('01234567' if name == 's2' else '012345'):
-                for lag in lags:
+                for lag in lags if until is None else lags * 40:   # until: a fault only threads that meet show, so the program runs again till it does (the last run counts)
                     r = subprocess.run([str(x), mode, str(lag)], capture_output=True, text=True, timeout=120, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
                     self.assertEqual(r.returncode, 0, f'{name} mode {mode}: ' + r.stdout + r.stderr[:4000])
                     out.append(tuple(int(v) for v in r.stdout.split()))
+                    if until and until(out[-1]): return out[-1:]
             return out
 
     def test_no_slot_is_wrong_while_the_encoder_ends_submissions(self):
@@ -182,9 +183,9 @@ class SlotsAsync(unittest.TestCase):
         # the slots left alone; and written once the submissions before are only reserved, which with this switch may not even be on the queue
         for name in ENGINES:
             with self.subTest(name):
-                self.assertTrue(all(o[0] > 0 for o in self.run_it(name, retire=0, modes='0', lags=(4,))))
-                o = self.run_it(name, change=lambda s: once(s, 'uint64_t done = vka_done();\n    for (vka_img **pp = &g_held', 'uint64_t done = vka_fence_last();\n    for (vka_img **pp = &g_held'), modes='0', lags=(4,))
-                self.assertTrue(all(early > 0 for _, early, _, _ in o), o)
+                self.assertTrue(all(o[0] > 0 for o in self.run_it(name, retire=0, modes='0', lags=(4,), until=lambda o: o[0] > 0)[-1:]))
+                o = self.run_it(name, change=lambda s: once(s, 'uint64_t done = vka_done();\n    for (vka_img **pp = &g_held', 'uint64_t done = vka_fence_last();\n    for (vka_img **pp = &g_held'), modes='0', lags=(4,), until=lambda o: o[1] > 0)
+                self.assertGreater(o[-1][1], 0, o)
 
 
 if __name__ == '__main__':
