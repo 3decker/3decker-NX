@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	nuevo
+status	en prueba
+tier	todas
+es	Dreamcast llega a la app como prueba experimental: agrega la carpeta de tus juegos (.gdi o .cue con sus pistas, .chd, .cdi o .m3u) en Todas las consolas y juega con botones en pantalla o con un mando. Tiene tarjeta de memoria para cada juego, estados guardados e imagen de 2x o 4x. No hace falta BIOS. Algunos juegos pueden no arrancar.
+pt	O Dreamcast chega ao app como teste experimental: adicione a pasta dos seus jogos (.gdi ou .cue com suas faixas, .chd, .cdi ou .m3u) em Todos os consoles e jogue com botões na tela ou com um controle. Tem cartão de memória para cada jogo, estados salvos e imagem de 2x ou 4x. Não precisa de BIOS. Alguns jogos podem não iniciar.
+en	Dreamcast comes to the app as an experimental test: add your games' folder (.gdi or .cue with their tracks, .chd, .cdi or .m3u) in All consoles and play with on-screen buttons or a controller. It has a memory card for each game, save states and a picture of 2x or 4x. No BIOS is needed. Some games may not start.
+source	android/dclib; not run on a phone
