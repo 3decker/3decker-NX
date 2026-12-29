@@ -260,8 +260,8 @@ cheats: $(B)/t_cheats
 $(GAME_H): FORCE
 	$(MAKE) -C .. game_profile GAME=$(GAME)
 GENERIC_HOST = ../../../android/host/generic
-$(B)/t_generic_profile: t_generic_profile.c $(GENERIC_HOST)/generic_profile.c $(GENERIC_HOST)/generic_profile.h | $(B)
-	$(CLANG) -O1 -Wall -Werror -fsanitize=undefined -o $@ t_generic_profile.c $(GENERIC_HOST)/generic_profile.c
+$(B)/t_generic_profile: t_generic_profile.c $(GENERIC_HOST)/generic_profile.c $(GENERIC_HOST)/generic_profile.h ../game_rt.c ../game_rt.h | $(B)
+	$(CLANG) -O1 -Wall -Werror -fsanitize=undefined -I.. -o $@ t_generic_profile.c $(GENERIC_HOST)/generic_profile.c ../game_rt.c
 
 $(B)/t_pack_modules: t_pack_modules.c ../pack_modules.h | $(B)
 	$(CLANG) -O1 -Wall -Werror -fsanitize=undefined -I.. -o $@ t_pack_modules.c
@@ -468,16 +468,23 @@ $(B)/t_vorbis_divides: t_vorbis.c ../../third_party/stb_vorbis/stb_vorbis.c | $(
 run: $(B)/t_movie_vpx
 run: $(B)/t_codec_video
 run: $(B)/t_movie_avc
-$(B)/t_movie_avc: t_movie_avc.c ../hle_movie.c ../hle_movie_avc.c ../hle_movie_avc.h $(GAME_H) ../gen/vpx/libvpx.a | $(B)
-	$(CLANG) -O1 -g -Wno-unused-function -Wno-tautological-compare $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -Wl,-dead_strip $(WEAK_HOST) -o $@ t_movie_avc.c ../gen/vpx/libvpx.a \
+$(B)/t_movie_avc: t_movie_avc.c ../hle_movie.c ../hle_movie_avc.c ../hle_movie_avc.h $(GAME_H) $(B)/libvpx.a | $(B)
+	$(CLANG) -O1 -g -Wno-unused-function -Wno-tautological-compare $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -Wl,-dead_strip $(WEAK_HOST) -o $@ t_movie_avc.c $(B)/libvpx.a \
 		-framework AudioToolbox -framework VideoToolbox -framework CoreMedia -framework CoreVideo -framework CoreFoundation
-$(B)/t_movie_vpx: t_movie_vpx.c ../hle_movie.c $(GAME_H) ../gen/vpx/libvpx.a | $(B)
-	$(CLANG) -O1 -g -Wno-unused-function -Wno-tautological-compare $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -Wl,-dead_strip $(WEAK_HOST) -o $@ t_movie_vpx.c ../gen/vpx/libvpx.a -framework AudioToolbox
-$(B)/t_codec_video: t_codec_video.c ../hle_codec_video.c ../hle_movie.c ../hle_movie_avc.c ../hle_movie_avc.h ../hle_movie_yuv.h $(GAME_H) ../gen/vpx/libvpx.a | $(B)
-	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-tautological-compare -fsanitize=address,undefined $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis $(WEAK_HOST) -o $@ t_codec_video.c ../gen/vpx/libvpx.a \
+$(B)/t_movie_vpx: t_movie_vpx.c ../hle_movie.c $(GAME_H) $(B)/libvpx.a | $(B)
+	$(CLANG) -O1 -g -Wno-unused-function -Wno-tautological-compare $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -Wl,-dead_strip $(WEAK_HOST) -o $@ t_movie_vpx.c $(B)/libvpx.a -framework AudioToolbox
+$(B)/t_codec_video: t_codec_video.c ../hle_codec_video.c ../hle_movie.c ../hle_movie_avc.c ../hle_movie_avc.h ../hle_movie_yuv.h $(GAME_H) $(B)/libvpx.a | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-tautological-compare -fsanitize=address,undefined $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis $(WEAK_HOST) -o $@ t_codec_video.c $(B)/libvpx.a \
 		-framework AudioToolbox -framework VideoToolbox -framework CoreMedia -framework CoreVideo -framework CoreFoundation
-../gen/vpx/libvpx.a: FORCE
-	$(MAKE) -C .. GAME=$(GAME) gen/vpx/libvpx.a
+# libvpx as the app builds it (android/host/CMakeLists.txt): its arm64 configuration, all of its C files
+VPX = ../../third_party/libvpx
+VPX_C = $(shell find $(VPX) -name '*.c')
+$(B)/libvpx.a: $(patsubst $(VPX)/%.c,$(B)/vpx/%.o,$(VPX_C))
+	rm -f $@
+	ar rcs $@ $^
+$(B)/vpx/%.o: $(VPX)/%.c | $(B)
+	mkdir -p $(@D)
+	$(CLANG) -O2 -w -I$(VPX) -I$(VPX)/config -c -o $@ $<
 .PHONY: FORCE
 FORCE:
 $(B):
@@ -494,7 +501,7 @@ render-cfg: $(B)/t_render_cfg
 	$(B)/t_render_cfg pool $(QUIET)
 	$(B)/t_render_cfg big $(QUIET)
 $(B)/t_resolution: t_resolution.c ../hle_fpslock.c ../hle.h ../dm.h $(GAME_H) | $(B)
-	clang -O1 -Wall -Werror -Wno-unused-function -fsanitize=undefined -I.. $(GINC) -o $@ t_resolution.c
+	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -fsanitize=undefined -I.. $(GINC) -o $@ t_resolution.c
 .PHONY: resolution
 run: resolution
 resolution: $(B)/t_resolution
@@ -517,7 +524,7 @@ $(B)/t_svc_memory_16k: $(MEM_DEPS) | $(B)
 $(B)/t_svc_memory_tsan: $(MEM_DEPS) | $(B)
 	$(CLANG) $(MEM_FLAGS) -fsanitize=thread -o $@ t_svc_memory.c
 $(B)/t_svc_memory_dirty: $(MEM_DEPS) ../../gfx/nvn/nvn_dirty.c ../../gfx/nvn/nvn_dirty.h | $(B)
-	$(CLANG) $(MEM_FLAGS) -DTEST_REAL_DIRTY -o $@ t_svc_memory.c ../../gfx/nvn/nvn_dirty.c
+	$(CLANG) $(MEM_FLAGS) -DTEST_REAL_DIRTY -DTEST_PAGE_16K -o $@ t_svc_memory.c ../../gfx/nvn/nvn_dirty.c
 .PHONY: memory memory-tsan memory-dirty memory-profile
 memory: $(B)/t_svc_memory $(B)/t_svc_memory_unlimited $(B)/t_svc_memory_16k
 	$(B)/t_svc_memory
@@ -1014,8 +1021,32 @@ $(B)/t_oodle_stream: t_oodle_stream.c ../oodle_stream.h | $(B)
 .PHONY: stopworld-thor
 stopworld-thor: t_stopworld.c ../hle_thread.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(NDK_CC) --target=aarch64-linux-android33 -O1 -Wno-unused-function -I.. $(GINC) -o $(B)/t_stopworld t_stopworld.c -lm
+# 3DECKER-NX: the same test in `run` where run is for arm64 Linux (make arm64)
+ifneq ($(findstring arm64/cc,$(CLANG)),)
+ALSO += t_stopworld
+$(B)/t_stopworld: t_stopworld.c ../hle_thread.c ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -Wno-unused-function -I.. $(GINC) -o $@ t_stopworld.c -lm
+endif
 .PHONY: companion
 companion: $(B)/t_companion
 	$(B)/t_companion
 $(B)/t_companion: t_companion.c ../companion.c ../companion.h ../companion_services.h ../companion_image.h $(wildcard ../../third_party/*/aw_companion.h) $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -DCOMPANION_UNIT_TEST -I.. $(GINC) -I$(dir $(wildcard ../../third_party/*/aw_companion.h)) -o $@ $<
+
+# 3DECKER-NX: tests that had a program and that no line of `run` ran, or that had no rule at all
+ALSO += t_android_spvpatch t_android_unreserve t_nup_lz4b t_uemalloc $(if $(wildcard ../../third_party/*/aw_companion.h),t_companion)
+.PHONY: $(ALSO:%=also-%) opus-exports
+run: $(ALSO:%=also-%) opus-exports
+$(ALSO:%=also-%): also-%: $(B)/%
+	$(B)/$*
+$(B)/t_uemalloc: t_uemalloc.c ../hle_uemalloc.c ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -Wall -Wno-unused-function -I.. $(GINC) -o $@ t_uemalloc.c
+$(B)/t_opus_exports: t_opus_exports.c ../hle_codec.c ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -fsanitize=address,undefined -Wno-unused-function -I.. $(GINC) -o $@ t_opus_exports.c
+opus-exports: $(B)/t_opus_exports
+	$(B)/t_opus_exports
+	$(B)/t_opus_exports --incomplete
+# 3DECKER-NX: all of `run` on a PC, as the phone runs it: built for arm64 and run under qemu's user mode (the Switch 1 engine's harness, dm/host/tests/arm64/run.py, says what it needs)
+.PHONY: arm64
+arm64:
+	$(PYTHON) ../../../../dm/host/tests/arm64/run.py --tests . --game $(or $(strip $(GAME)),$(error GAME is not set: make arm64 GAME=<base game title ID>)) $(ARM64_ARGS)

@@ -331,6 +331,7 @@ static void test_event_paced_driver(void) {
 }
 
 int main(int argc, char **argv) {
+    setenv("DM_LOG", "all", 1);   // the histogram is a LOGQ line: every log group starts off on Android
     test_two_renderers();
     test_renderer_blocks();
     test_update_clears_event();
