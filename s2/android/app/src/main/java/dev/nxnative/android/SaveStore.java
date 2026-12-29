@@ -138,6 +138,17 @@ final class SaveStore {
         synchronized (CHANNELS) { return HELD.contains(key); }
     }
 
+    /**
+     * 3DECKER-NX: whether a game's save folder is out of the app's reach now, so a missing or empty one does not mean there is no save: outside the app's own storage
+     * without file access, with the folder it was in gone (an SD card that is out), or one that cannot be listed
+     */
+    static boolean unreachable(File save, File app, boolean access) {
+        if (save.isDirectory() && save.list() == null) return true;
+        if (inside(save, app)) return false;
+        File up = save.getAbsoluteFile().getParentFile();
+        return !access || !save.isDirectory() && up != null && !up.isDirectory();
+    }
+
     /** Whether the save is in use now (its game runs, or a backup or restore of it works): takes the lock and lets it go at once, through the process's one channel */
     static boolean inUse(File save) {
         try (Lock l = tryLock(save)) {

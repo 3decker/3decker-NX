@@ -3,7 +3,7 @@ area	app
 kind	arreglo
 status	en prueba
 tier	todas
-es	Cuando la preparación de shaders ya terminó, el siguiente inicio del juego puede dejar de repasar otra vez unos pocos que ya estaban listos. En prueba.
-pt	Quando a preparação de shaders já terminou, a próxima abertura do jogo pode deixar de repassar alguns que já estavam prontos. Em teste.
-en	Once the shaders have been prepared, the next start of the game may skip going over a few that were ready already. Being tested.
+es	Cuando la preparación de shaders ya terminó, el siguiente inicio del juego no debería volver a repasar unos pocos que ya estaban listos. En prueba.
+pt	Quando a preparação de shaders já terminou, a próxima abertura do jogo não deve repassar alguns que já estavam prontos. Em teste.
+en	Once the shaders have been prepared, the next start of the game should not go over a few that were ready already. Being tested.
 source	vka_pso.c pcl_save, vk_android and vk_android_mali; not run on a phone

@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Al parar un juego de Switch 1 abierto desde Todas las consolas, el teléfono mostraba su pantalla de inicio: ahora debería volver a Todas las consolas. Con un frontend o un acceso directo sigue como antes. En prueba.
+pt	Ao parar um jogo de Switch 1 aberto em Todos os consoles, o telefone mostrava a tela inicial: agora deve voltar a Todos os consoles. Com um frontend ou um atalho continua como antes. Em teste.
+en	Stopping a Switch 1 game opened from All consoles showed the phone's home screen: now it should go back to All consoles. With a frontend or a shortcut it stays as before. Being tested.
+source	GamePageLink.OWN, GameActivity.backToFrontend; seen on the Fold 6 with 2.0.5; the fix is not run on a phone

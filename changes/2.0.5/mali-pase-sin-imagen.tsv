@@ -3,6 +3,6 @@ kind	estabilidad
 status	en prueba
 tier	todas
 reports	3920 3801 1956
-es	El juego puede dejar de cerrarse dentro del controlador del sistema en teléfonos Mali: cambiamos lo que la app le pide. No está probado en un teléfono: si usabas otro controlador por este cierre, prueba de nuevo el del sistema y cuéntanos.
-pt	O jogo pode deixar de fechar dentro do driver do sistema em telefones Mali: mudamos o que o app pede a ele. Não foi testado em um telefone: se você usava outro driver por causa desse fechamento, tente de novo o do sistema e conte para nós.
-en	The game may stop closing inside the system driver on Mali phones: we changed what the app asks of it. It is not tested on a phone: if you used another driver because of this, try the system one again and tell us.
+es	El juego no debería cerrarse más dentro del controlador del sistema en teléfonos Mali. No está probado en un teléfono: si usabas otro controlador por este cierre, prueba de nuevo el del sistema y cuéntanos.
+pt	O jogo não deveria mais fechar dentro do driver do sistema em telefones Mali. Não foi testado em um telefone: se você usava outro driver por causa desse fechamento, tente de novo o do sistema e conte para nós.
+en	The game should no longer close inside the system driver on Mali phones. It is not tested on a phone: if you used another driver because of this, try the system one again and tell us.

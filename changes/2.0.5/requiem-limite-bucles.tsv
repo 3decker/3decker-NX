@@ -3,7 +3,7 @@ kind	estabilidad
 status	en prueba
 tier	todas
 reports	3760 4162 4165 4171 4174 4193
-es	En los reportes, el chip gráfico se quedaba parado en dos cálculos pesados y el juego se cerraba. Los dos tienen ahora un límite. No sabemos la causa y no está probado con el juego: puede seguir cerrándose. Si pasa, envía un reporte: el registro explica más.
-pt	Nos relatórios, o chip gráfico ficava parado em dois cálculos pesados e o jogo fechava. Os dois agora têm um limite. Não sabemos a causa e não foi testado com o jogo: ele ainda pode fechar. Se acontecer, envie um relatório: o registro explica mais.
-en	In the reports, the graphics chip got stuck in two heavy calculations and the game closed. Both now have a limit. We do not know the cause and it is not tested with the game: it may still close. If it does, send a report: the log says more.
+es	En los reportes, el chip gráfico se quedaba parado en dos cálculos pesados y el juego se cerraba. Los dos tienen ahora un límite, para que no lo dejen ocupado sin fin. No sabemos la causa y no está probado con el juego: puede seguir cerrándose. Si pasa, envía un reporte: el registro explica más.
+pt	Nos relatórios, o chip gráfico ficava parado em dois cálculos pesados e o jogo fechava. Os dois agora têm um limite, para não deixá-lo ocupado sem fim. Não sabemos a causa e não foi testado com o jogo: ele ainda pode fechar. Se acontecer, envie um relatório: o registro explica mais.
+en	In the reports, the graphics chip got stuck in two heavy calculations and the game closed. Both now have a limit, so they should not keep it busy forever. We do not know the cause and it is not tested with the game: it may still close. If it does, send a report: the log says more.
 source	3decker-NX (commits 16e2c2648, 8b0c3d97c); not run with the game

@@ -3,6 +3,6 @@ kind	arreglo
 status	en prueba
 tier	todas
 reports	4155 4250 4256
-es	La preparación puede dejar de quedarse atascada en «Terminando»: si los gráficos guardados no sirven para esta app, los vuelve a crear, y eso tarda. Si ya te pasó, toca Reintentar. Sin la actualización del juego, la búsqueda de gráficos también puede dejar de detenerse. En prueba: no está probado con el juego.
-pt	A preparação pode deixar de ficar presa em "Finalizando": se os gráficos guardados não servem para este app, ele os cria de novo, e isso demora. Se já aconteceu com você, toque em Tentar de novo. Sem a atualização do jogo, a busca de gráficos também pode deixar de parar. Em teste: não foi testado com o jogo.
-en	Preparing may no longer get stuck at "Finishing up": if the saved graphics do not fit this app, it makes them again, which takes a while. If it already happened to you, tap Retry. Without the game update, the search for graphics may no longer stop either. Being tested: not tried with the game.
+es	La preparación ya no debería quedarse atascada en «Terminando»: si los gráficos guardados no sirven para esta app, los vuelve a crear, y eso tarda. Si ya te pasó, toca Reintentar. Sin la actualización del juego, la búsqueda de gráficos tampoco debería detenerse. No está probado con el juego.
+pt	A preparação não deve mais ficar presa em "Finalizando": se os gráficos guardados não servem para este app, ele os cria de novo, e isso demora. Se já aconteceu com você, toque em Tentar de novo. Sem a atualização do jogo, a busca de gráficos também não deve mais parar. Não foi testado com o jogo.
+en	Preparing should no longer get stuck at "Finishing up": if the saved graphics do not fit this app, it makes them again, which takes a while. If it already happened to you, tap Retry. Without the game update, the search for graphics should not stop either. Not tested with the game.

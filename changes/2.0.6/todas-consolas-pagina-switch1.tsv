@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En Todas las consolas, tocar un juego de Switch 1 no hacía nada: ahora debería abrir su página, también desde el menú de mantener pulsado. Atrás vuelve a Todas las consolas, en la consola y la búsqueda en que estabas. En prueba.
+pt	Em Todos os consoles, tocar em um jogo de Switch 1 não fazia nada: agora deve abrir a página dele, também pelo menu de manter pressionado. Voltar leva de novo a Todos os consoles, no console e na busca em que você estava. Em teste.
+en	On All consoles, tapping a Switch 1 game did nothing: now it should open its page, from the hold menu too. Back returns to All consoles, on the console and the search you were in. Being tested.
+source	GamePageLink, GamePagePort.open; seen on the Fold 6 with 2.0.5; the fix is not run on a phone

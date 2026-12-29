@@ -1271,10 +1271,10 @@ body:
       label: "3decker-NX version"
       description: "Settings › About shows it. In an older version, please try the newest first: many problems are fixed there."
       options:
-        - "2.0.4 (the newest)"
+        - "2.0.5 (the newest)"
+        - "2.0.4"
         - "2.0.3"
-        - "2.0.2"
-        - "2.0.1 or older"
+        - "2.0.2 or older"
         - "A test or development build (say which in \"Anything else\")"
     validations:
       required: true

@@ -3376,6 +3376,8 @@ The last automatic backup did not work: {}	Cadangan otomatis terakhir gagal: {}
 The last automatic backup did not work	Cadangan otomatis terakhir gagal
 Automatic copies stay inside the app; uninstalling it can delete them	Salinan otomatis ada di dalam aplikasi; bisa terhapus kalau aplikasi dicopot
 No automatic backup made	Cadangan otomatis tidak dibuat
+The app cannot reach the folder with the save of {}, so there is no new copy. The save was not changed, and your earlier backups stay. Allow file access in Settings › Library, or put its SD card back: the copy is made the next time you open the app.	Aplikasi tidak bisa menjangkau folder simpanan {}, jadi tidak ada salinan baru. Simpanannya tidak diubah, dan cadanganmu yang lama tetap ada. Izinkan akses file di Pengaturan › Koleksi, atau pasang lagi kartu SD-nya: salinannya dibuat saat kamu membuka aplikasi berikutnya.
+The save is in: {}	Simpanannya ada di: {}
 The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	Simpanan {} tidak bisa disalin. Simpanannya hanya dibaca, tidak diubah, dan cadanganmu yang lama tetap ada. Aplikasi mencoba lagi setelah sesi berikutnya.
 Copies go to: {}	Salinan masuk ke: {}
 Works well for {n} players with your {gpu}	Berjalan baik untuk {n} pemain dengan {gpu} kamu

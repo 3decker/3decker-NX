@@ -3377,6 +3377,8 @@ The last automatic backup did not work: {}	การสำรองอัตโ�
 The last automatic backup did not work	การสำรองอัตโนมัติครั้งล่าสุดไม่สำเร็จ
 Automatic copies stay inside the app; uninstalling it can delete them	สำเนาอัตโนมัติอยู่ในแอป การถอนการติดตั้งแอปอาจลบได้
 No automatic backup made	ไม่ได้สำรองข้อมูลอัตโนมัติ
+The app cannot reach the folder with the save of {}, so there is no new copy. The save was not changed, and your earlier backups stay. Allow file access in Settings › Library, or put its SD card back: the copy is made the next time you open the app.	แอปเข้าถึงโฟลเดอร์ที่มีเซฟของ {} ไม่ได้ จึงไม่มีสำเนาใหม่ เซฟไม่ถูกเปลี่ยน และข้อมูลสำรองก่อนหน้ายังอยู่ อนุญาตเข้าถึงไฟล์ใน การตั้งค่า › คลังเกม หรือใส่การ์ด SD กลับเข้าไป แอปจะทำสำเนาเมื่อคุณเปิดแอปครั้งถัดไป
+The save is in: {}	เซฟอยู่ที่: {}
 The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	คัดลอกเซฟของ {} ไม่ได้ เซฟถูกอ่านเท่านั้น ไม่ถูกเปลี่ยน และข้อมูลสำรองก่อนหน้ายังอยู่ แอปจะลองอีกครั้งหลังรอบถัดไป
 Copies go to: {}	สำเนาไปที่: {}
 Works well for {n} players with your {gpu}	ใช้ได้ดีสำหรับผู้เล่น {n} คนที่ใช้ {gpu} เหมือนคุณ

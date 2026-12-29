@@ -3377,6 +3377,8 @@ The last automatic backup did not work: {}	마지막 자동 백업에 실패했�
 The last automatic backup did not work	마지막 자동 백업에 실패했어요
 Automatic copies stay inside the app; uninstalling it can delete them	자동 사본은 앱 안에 있어요. 앱을 삭제하면 지워질 수 있어요
 No automatic backup made	자동 백업이 만들어지지 않았어요
+The app cannot reach the folder with the save of {}, so there is no new copy. The save was not changed, and your earlier backups stay. Allow file access in Settings › Library, or put its SD card back: the copy is made the next time you open the app.	앱이 {}의 세이브가 있는 폴더에 접근할 수 없어 새 백업을 만들지 못했어요. 세이브는 바뀌지 않았고, 이전 백업도 그대로 있어요. 설정 › 라이브러리에서 파일 액세스를 허용하거나 SD 카드를 다시 넣으세요. 다음에 앱을 열 때 백업해요.
+The save is in: {}	세이브 위치: {}
 The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	{}의 세이브를 복사하지 못했어요. 세이브는 읽기만 했고 바뀌지 않았으며, 이전 백업도 그대로 있어요. 다음 플레이가 끝나면 다시 시도해요.
 Copies go to: {}	사본 저장 위치: {}
 Works well for {n} players with your {gpu}	내 {gpu}에서 {n}명 플레이에 잘 작동해요

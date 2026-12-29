@@ -23,6 +23,8 @@ final class AutoBackup {
 
     static final int KEEP = 5;
     static final String SUFFIX = "-auto";
+    /** failed's error for a save folder out of reach (SaveStore.unreachable): the session waits, and say has words of its own for it */
+    static final String UNREACHABLE = "the save folder cannot be read";
     /** How long the backup waits for the game's process to let go of the save, seconds */
     static final int WAIT_S = 60;
     /** The names of the games whose last automatic backup failed, for the app's Settings (its AutoBackup.trouble reads it) */
@@ -78,8 +80,11 @@ final class AutoBackup {
         if (!names.toString().equals(p.getString(TROUBLE, ""))) p.edit().putString(TROUBLE, names.toString()).apply();
         if (first == null || !on(a) || a.isFinishing() || a.isDestroyed()) return false;
         p.edit().putBoolean("auto_backup_said_" + first.titleId, true).apply();
-        Ui.explain(a, S2Hooks.t(a, "No automatic backup made"), fill(S2Hooks.t(a, "The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session."),
-                first.name), fill(S2Hooks.t(a, "Copies go to: {}"), failed(a, first.titleId))).setPositiveButton(android.R.string.ok, null).show();
+        String why = failed(a, first.titleId);
+        if (why.endsWith("\n" + UNREACHABLE)) Ui.explain(a, S2Hooks.t(a, "No automatic backup made"), fill(S2Hooks.t(a, "The app cannot reach the folder with the save of {}, so there is no new copy. The save was not changed, and your earlier backups stay. Allow file access in Settings › Library, or put its SD card back: the copy is made the next time you open the app."),
+                first.name), fill(S2Hooks.t(a, "The save is in: {}"), why.substring(0, why.indexOf('\n')))).setPositiveButton(android.R.string.ok, null).show();
+        else Ui.explain(a, S2Hooks.t(a, "No automatic backup made"), fill(S2Hooks.t(a, "The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session."),
+                first.name), fill(S2Hooks.t(a, "Copies go to: {}"), why)).setPositiveButton(android.R.string.ok, null).show();
         return true;
     }
 
@@ -124,11 +129,16 @@ final class AutoBackup {
     }
 
     /**
-     * False when the save is in use, or a game that starts wanted it while it was copied (SaveStore.Stop: the start never waits for a copy): the session is looked at
+     * False when the save folder is out of reach (said once, and kept to try again), when the save is in use, or when a game that starts wanted it while it was copied (SaveStore.Stop: the start never waits for a copy): the session is looked at
      * again next time Home shows. True when this session is done with
      */
     static boolean backup(Context c, Game g) {
         File own = Folders.save(c, g), save = Folders.userSave(c, g);
+        if (save != null && SaveStore.unreachable(save, AppStorage.root(c), android.os.Environment.isExternalStorageManager())) {
+            Log.w(TAG, "automatic save backup of " + g.titleId + " waits: " + UNREACHABLE + ": " + save);
+            failed(c, g.titleId, save + "\n" + UNREACHABLE);
+            return false;
+        }
         if (save == null || !save.isDirectory()) return true;   // nothing saved yet
         SaveStore.Lock game = null;   // a game holds the lock of its own save folder, whichever user plays (GameActivity.holdLock): kept too, so none starts on a save being copied
         String key = "auto_backup_state_" + g.titleId;

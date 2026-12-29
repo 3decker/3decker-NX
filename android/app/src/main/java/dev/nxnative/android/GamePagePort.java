@@ -166,7 +166,7 @@ public final class GamePagePort {
 
     /** A game's page by its title ID, at an area (null: on its tiles): Settings › About › Games' Open game page opens a ready game on its tiles */
     public static void open(android.app.Activity act, String titleId, String area) {
-        if (!(act instanceof MainActivity) || titleId == null) return;
+        if (titleId == null || GamePageLink.open(act, titleId, area)) return;   // 3DECKER-NX: from All consoles nothing happened
         MainActivity a = (MainActivity) act;
         Game g = byTitle(a, titleId);
         if (g == null) {

@@ -3377,6 +3377,8 @@ The last automatic backup did not work: {}	لم تنجح آخر نسخة احت�
 The last automatic backup did not work	لم تنجح آخر نسخة احتياطية تلقائية
 Automatic copies stay inside the app; uninstalling it can delete them	تبقى النسخ التلقائية داخل التطبيق؛ وإلغاء تثبيته قد يحذفها
 No automatic backup made	لم تُنشأ نسخة احتياطية تلقائية
+The app cannot reach the folder with the save of {}, so there is no new copy. The save was not changed, and your earlier backups stay. Allow file access in Settings › Library, or put its SD card back: the copy is made the next time you open the app.	لا يستطيع التطبيق الوصول إلى المجلد الذي فيه حفظ {}، لذلك لا توجد نسخة جديدة. لم يتغير الحفظ، ونسخك الاحتياطية السابقة باقية. اسمح بالوصول للملفات من الإعدادات › المكتبة، أو أعد بطاقة SD: تُنشأ النسخة في المرة التالية التي تفتح فيها التطبيق.
+The save is in: {}	الحفظ موجود في: {}
 The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	تعذّر نسخ حفظ {}. قُرئ الحفظ فقط ولم يتغير، ونسخك الاحتياطية السابقة باقية. يحاول التطبيق مجددًا بعد الجلسة التالية.
 Copies go to: {}	تذهب النسخ إلى: {}
 Works well for {n} players with your {gpu}	تعمل جيدًا لـ {n} لاعبين بـ {gpu} لديك

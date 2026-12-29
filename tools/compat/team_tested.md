@@ -4,6 +4,8 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| Super Mario Odyssey, Mario Kart 8 Deluxe, New Super Mario Bros. U Deluxe, Breath of the Wild, Luigi's Mansion 2 HD, Super Mario Bros. Wonder, Mortal Kombat 1, Super Mario Galaxy 2, Captain Toad, Pikmin 3 Deluxe | Switch | as each game is set | They open with a good picture, 0 crashes, a few minutes each (ten in Breath of the Wild and Mortal Kombat 1), with a test build of 2.0.5 | 2.0.5 |
+| Mario Kart World | Switch 2 | as the game is set | Played; five forced closes while saving left the save whole, with a test build of 2.0.5 | 2.0.5 |
 | Super Mario Odyssey, Mario Kart 8 Deluxe, New Super Mario Bros. U Deluxe, Breath of the Wild, Luigi's Mansion 2 HD, Super Mario Bros. Wonder, Mortal Kombat 1, Super Mario Galaxy 2, Captain Toad: Treasure Tracker | Switch | as each game is set | A minute each at about 60 fps, no error, with a test build of 2.0.4 | 2.0.4 |
 | Pikmin 3 Deluxe | Switch | as the app picks | A minute at its own 30 fps, no error, with a test build of 2.0.4 | 2.0.4 |
 | FIFA 23 | Switch | as the app picks | Over three minutes of menus and training, 60 fps in menus and 30 in the game's own scenes, no error, with a test build of 2.0.4 | 2.0.4 |
