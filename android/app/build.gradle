@@ -854,6 +854,56 @@ def nxLegal = tasks.register('nxLegalAssets', Sync) {
 android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/nxlegal/assets'))
 tasks.named('preBuild') { dependsOn nxLegal }
 
+// 3DECKER-NX: Settings > About > Licenses > Other libraries: assets/licenses/other-libraries.txt and the long texts in licenses/other/, made from what this build has:
+// the Java and Kotlin libraries of the variant's runtime classpath, the native libraries as they are merged for the APK (the emulators' AARs, the packer's stage, the host) and
+// the packages of the packer's Python. A library with no entry in android/licenses/components.tsv stops the build (android/licenses/other_licenses.py, which also checks a
+// finished APK: --apk)
+abstract class NxOtherLicenses extends DefaultTask {
+    @Input abstract SetProperty<String> getLibraries()
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract DirectoryProperty getNativeLibs()
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getPython()   // a stage's python folder, a python.zip
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getTexts()
+    @Internal abstract RegularFileProperty getTool()
+    @OutputDirectory abstract DirectoryProperty getOut()
+
+    @TaskAction void make() {
+        def list = new File(temporaryDir, 'maven.txt')
+        list.setText(libraries.get().sort().join('\n') + '\n', 'UTF-8')
+        def cmd = ['python3', '-X', 'utf8', tool.get().asFile.path, '--out', out.get().asFile.path, '--maven', list.path, '--native', nativeLibs.get().asFile.path]
+        python.files.findAll { it.exists() }.each { cmd += ['--python', it.path] }
+        def p
+        try { p = new ProcessBuilder(cmd).redirectErrorStream(true).start() }
+        catch (IOException e) { throw new GradleException("python3 is needed for the licence texts (android/licenses/other_licenses.py): $e.message") }
+        def said = p.inputStream.getText('UTF-8').trim()
+        if (p.waitFor() != 0) throw new GradleException("The licence texts of the app's libraries:\n$said")
+        logger.lifecycle(said)
+    }
+
+    /** group:artifact:version of every library in a resolved classpath, the platforms (…-bom) and this build's own modules apart */
+    static Set<String> walk(org.gradle.api.artifacts.result.ResolvedComponentResult root) {
+        def seen = new HashSet(), todo = new ArrayDeque([root]), found = new TreeSet<String>()
+        while (!todo.isEmpty()) {
+            def c = todo.poll()
+            if (!seen.add(c.id)) continue
+            if (c.id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier) found.add("${c.id.group}:${c.id.module}:${c.id.version}".toString())
+            c.dependencies.each { if (it instanceof org.gradle.api.artifacts.result.ResolvedDependencyResult) todo.add(it.selected) }
+        }
+        return found
+    }
+}
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    def stageDir = providers.gradleProperty('nxPackStage').orElse(providers.environmentVariable('NX_PACK_STAGE')).getOrNull()
+    def other = tasks.register("nx${variant.name.capitalize()}OtherLicenses", NxOtherLicenses) {
+        libraries.set(variant.runtimeConfiguration.incoming.resolutionResult.rootComponent.map { NxOtherLicenses.walk(it) })
+        nativeLibs.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_NATIVE_LIBS.INSTANCE))
+        if (nxPackEngine == 'native' && stageDir) python.from(new File(file(stageDir), 'python'))
+        if (findProject(':s2') != null) python.from(new File(projectDir, '../s2lib/src/main/assets/s2/pack/python.zip'))
+        tool.set(new File(repo, 'android/licenses/other_licenses.py'))
+        texts.from(new File(repo, 'android/licenses'), new File(repo, 'dm/peanuts/third_party/library-licenses'), new File(repo, 'LICENSE'), file('src/main/assets/licenses'))
+    }
+    variant.sources.assets?.addGeneratedSourceDirectory(other) { it.out }
+}
+
 // The Nintendo extension shared font's stand-in (button icons in game text, e.g. "Press L + R"): dm/tools/make_ext_font.py makes assets/fonts/nintendo_ext.ttf at
 // every build where its inputs changed (no font file in the sources); GameFonts places it beside standard.ttf in DM_FONT_DIR (hle_sdk16.c, shared-font type 5).
 // Its letters come from the bundled Noto Sans above (SIL OFL, so the APK ships no system font's glyphs); -PnxLetterFont=<a .ttf> names another. It needs a python3
@@ -894,6 +944,13 @@ tasks.register('apk', Copy) {
     from(layout.buildDirectory.dir('outputs/apk/release')) { include '*.apk' }
     into layout.projectDirectory.dir('out')
     rename { nxRelease ? "3decker-nx${nxTest ? '-test' : ''}${nxFlavor != 'standard' ? '-' + nxFlavor : ''}-${nxVersion}.apk" :   /* 3DECKER-NX: -legacy / -mali */   /* PEANUTS: nxRelease */ nxApp ? "nxnative-android-${nxApp}.apk" : 'nxnative-android.apk' }
+    doLast {   // 3DECKER-NX: the finished APK again, its fonts too (android/licenses)
+        fileTree(layout.buildDirectory.dir('outputs/apk/release')) { include '*.apk' }.each { apk ->
+            def p = new ProcessBuilder('python3', '-X', 'utf8', new File(repo, 'android/licenses/other_licenses.py').path, '--apk', apk.path).redirectErrorStream(true).start()
+            def said = p.inputStream.getText('UTF-8').trim()
+            if (p.waitFor() != 0) throw new GradleException("The licence texts of the app's libraries:\n$said")
+        }
+    }
 }
 
 // The on-device packer's native side (android/ONDEVICE.md "In the APK"; not with -PnxPackEngine=fake). android/ondevice/build.sh makes its stage on the Mac;

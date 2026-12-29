@@ -1,5 +1,6 @@
 Noto Sans, Noto Serif: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 Noto Sans JP, Noto Sans KR: Copyright 2014-2020 Adobe (http://www.adobe.com/)
+Noto Sans SC, KR, JP and TC Medium, version 1.004 (Wii U: CafeCn.ttf, CafeKr.ttf, CafeStd.ttf, CafeTw.ttf): Copyright 2014, 2015 Adobe Systems Incorporated (http://www.adobe.com/)
 
 This Font Software is licensed under the SIL Open Font License,
 Version 1.1.

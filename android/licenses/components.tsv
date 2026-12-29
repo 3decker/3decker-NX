@@ -1,0 +1,193 @@
+# What the APK carries from others, for the generated text Settings > About > Licenses > Other libraries (assets/licenses/other-libraries.txt).
+# other_licenses.py reads it at every build and stops the build when a library in it has no row here.
+# kind: maven (group:artifact), native (a file of lib/arm64-v8a), python (a package of the packer's Python), inside (a library inside that native file), font (a file of the APK)
+# pattern may have *. The first row that fits is taken. texts: files of dm/peanuts/third_party/library-licenses without .txt; @name is a text the APK already has in assets/licenses; @@path one elsewhere in assets
+kind	pattern	name	licence	texts	source	note
+maven	androidx.*:*	AndroidX, by The Android Open Source Project	Apache-2.0	apache	https://android.googlesource.com/platform/frameworks/support	
+maven	com.google.android.material:material	Material Components for Android, by Google	Apache-2.0	apache	https://github.com/material-components/material-components-android	
+maven	com.google.accompanist:*	Accompanist, by Google	Apache-2.0	apache	https://github.com/google/accompanist	
+maven	com.google.errorprone:error_prone_annotations	Error Prone annotations, by Google	Apache-2.0	apache	https://github.com/google/error-prone	
+maven	com.google.guava:listenablefuture	Guava, by The Guava Authors	Apache-2.0	apache	https://github.com/google/guava	
+maven	com.github.skydoves:compose-stability-runtime*	Compose Stability Analyzer, by skydoves	Apache-2.0	apache	https://github.com/skydoves/compose-stability-analyzer	
+maven	com.mikepenz:aboutlibraries-*	AboutLibraries, by Mike Penz	Apache-2.0	apache	https://github.com/mikepenz/AboutLibraries	
+maven	com.nononsenseapps:filepicker	NoNonsense-FilePicker, by Jonas Kalderstam	MPL-2.0	@cemu-MPL-2.0.txt	https://github.com/spacecowboy/NoNonsense-FilePicker/tree/4.2.1	Used unchanged. Its source code is at the address on the line below, and at https://repo1.maven.org/maven2/com/nononsenseapps/filepicker/4.2.1/filepicker-4.2.1-sources.jar
+maven	com.squareup.okhttp3:*	OkHttp, by Square	Apache-2.0	apache	https://github.com/square/okhttp	
+maven	com.squareup.okio:*	Okio, by Square	Apache-2.0	apache	https://github.com/square/okio	
+maven	info.debatty:java-string-similarity	java-string-similarity, by Thibault Debatty	MIT	jss	https://github.com/tdebatty/java-string-similarity	
+maven	net.jcip:jcip-annotations	JCIP annotations, by Brian Goetz and Tim Peierls	CC-BY-2.5		https://jcip.net	Licensed under the Creative Commons Attribution License 2.5: https://creativecommons.org/licenses/by/2.5/
+maven	io.coil-kt:*	Coil, by the Coil Contributors	Apache-2.0	apache	https://github.com/coil-kt/coil	
+maven	io.ktor:*	Ktor, by JetBrains	Apache-2.0	apache	https://github.com/ktorio/ktor	
+maven	name.kropp.kotlinx-gettext:*	kotlinx-gettext, by Victor Kropp	Apache-2.0	apache	https://github.com/kropp/kotlinx-gettext	
+maven	org.ini4j:ini4j	ini4j, by Ivan Szkiba	Apache-2.0	apache	https://ini4j.sourceforge.net	
+maven	org.jetbrains.androidx.*:*	AndroidX for Compose Multiplatform, by JetBrains	Apache-2.0	apache	https://github.com/JetBrains/compose-multiplatform-core	
+maven	org.jetbrains.compose.*:*	Compose Multiplatform, by JetBrains	Apache-2.0	apache	https://github.com/JetBrains/compose-multiplatform	
+maven	org.jetbrains.kotlin:*	Kotlin, by JetBrains	Apache-2.0	apache	https://github.com/JetBrains/kotlin	
+maven	org.jetbrains.kotlinx:*	kotlinx libraries, by JetBrains	Apache-2.0	apache	https://github.com/Kotlin	
+maven	org.jetbrains:annotations	JetBrains annotations	Apache-2.0	apache	https://github.com/JetBrains/java-annotations	
+maven	org.jspecify:jspecify	JSpecify, by The JSpecify Authors	Apache-2.0	apache	https://github.com/jspecify/jspecify	
+maven	org.slf4j:slf4j-api	SLF4J, by QOS.ch	MIT	slf4j	https://github.com/qos-ch/slf4j	
+native	libnxhost.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libnxhost_generic.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libnxadreno.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libnxadreno_s2.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libnxaccelerator.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libnxaes.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libnximport.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libnxlaunch.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libnxlaunch_generic.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libnxpack.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libnxpack_s2.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libnxplace.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libpn_mod_*.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	librewrite_scan.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libcra.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libcra_s2.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	liblzo1x.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libdmsh_rwspin.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libdmsh_spvn.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libaw_companion.so	Eden Duo's companion runtime, by igawa6	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/igawa6/eden-duo	
+native	libnxformat.so	nxformat, by fab918	MIT	@@s2/licenses/nxformat.txt	https://github.com/3decker/3decker-NX	Its licence is in the app at assets/s2/licenses/nxformat.txt
+native	libnxarchive.so	nxformat, by fab918	MIT	@@s2/licenses/nxformat.txt	https://github.com/3decker/3decker-NX	Its licence is in the app at assets/s2/licenses/nxformat.txt
+native	libnxconvert_jni.so	nxformat, by fab918	MIT	@@s2/licenses/nxformat.txt	https://github.com/3decker/3decker-NX	Its licence is in the app at assets/s2/licenses/nxformat.txt
+native	libnximport_zstd.so	Zstandard, by Meta	BSD-3-Clause	zstd	https://github.com/facebook/zstd	
+native	libzbicdec.so	Zstandard's decoder, by Meta, with this project's ZBIC reader (MIT)	BSD-3-Clause	zstd	https://github.com/facebook/zstd	
+native	libzbicdec_s2.so	Zstandard's decoder, by Meta, with this project's ZBIC reader (MIT)	BSD-3-Clause	zstd	https://github.com/facebook/zstd	
+native	libunoodle.so	ooz, by Powzix	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/powzix/ooz	
+native	libunoodle_s2.so	ooz, by Powzix	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/powzix/ooz	
+native	libdmsh_xlate.so	The shader translator, from Ryujinx's (MIT) and switch2mac's (GPL), with the .NET runtime by the .NET Foundation (MIT)	GPL-3.0-or-later	@GPL-3.0.txt dotnet dotnetparts	https://github.com/dotnet/runtime	
+native	libdmsh_xlate_s2.so	The shader translator, from Ryujinx's (MIT) and switch2mac's (GPL), with the .NET runtime by the .NET Foundation (MIT)	GPL-3.0-or-later	@GPL-3.0.txt dotnet dotnetparts	https://github.com/dotnet/runtime	
+native	libSPIRV-Tools-shared*.so	SPIRV-Tools, by The Khronos Group	Apache-2.0	apache spirvheaders	https://github.com/KhronosGroup/SPIRV-Tools	With SPIRV-Headers
+native	libpython3.14.so	CPython 3.14, by the Python Software Foundation	PSF-2.0	cpython cpythonparts	https://github.com/python/cpython	With its lib-dynload modules: OpenSSL, SQLite, libffi, Expat, mpdecimal, HACL*, zlib, bzip2, XZ and Zstandard
+native	libc++_shared.so	LLVM's C++ library, from the Android NDK	Apache-2.0 WITH LLVM-exception	llvm	https://github.com/llvm/llvm-project	
+native	libandroidx.graphics.path.so	AndroidX graphics-path, by The Android Open Source Project	Apache-2.0	apache	https://android.googlesource.com/platform/frameworks/support	
+native	libdatastore_shared_counter.so	AndroidX DataStore, by The Android Open Source Project	Apache-2.0	apache	https://android.googlesource.com/platform/frameworks/support	
+native	libyuv.so	libyuv, by The LibYuv Project Authors	BSD-3-Clause	libyuv	https://github.com/lemenkov/libyuv	
+native	libhook_impl*.so	libadrenotools, by Billy Laws	BSD-2-Clause	adrenotools	https://github.com/bylaws/libadrenotools	
+native	libmain_hook*.so	libadrenotools, by Billy Laws	BSD-2-Clause	adrenotools	https://github.com/bylaws/libadrenotools	
+native	libfile_redirect_hook*.so	libadrenotools, by Billy Laws	BSD-2-Clause	adrenotools	https://github.com/bylaws/libadrenotools	
+native	libgsl_alloc_hook*.so	libadrenotools, by Billy Laws	BSD-2-Clause	adrenotools	https://github.com/bylaws/libadrenotools	
+native	libmain.so	Dolphin 2609b	GPL-2.0-or-later	@dolphin-GPL-2.0.txt	https://github.com/dolphin-emu/dolphin	The libraries in it are in part 3
+native	libCemuAndroid.so	Cemu 0.5, SSimco's Android port	MPL-2.0	@cemu-MPL-2.0.txt	https://github.com/SSimco/Cemu	The libraries in it are in part 3
+native	libcitra-android.so	Azahar 2127.1.1	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/azahar-emu/azahar	The libraries in it are in part 3
+native	liblibretrodroid.so	LibretroDroid, by Filippo Scognamiglio, with Oboe (Apache-2.0) and libretro-common (MIT)	GPL-3.0-or-later	@GPL-3.0.txt @oboe-Apache-2.0.txt @libretro-common-MIT.txt	https://github.com/Swordfish90/LibretroDroid	
+native	libmgba_libretro_android.so	mGBA, a libretro core	MPL-2.0	@mgba-MPL-2.0.txt	https://github.com/mgba-emu/mgba	
+native	libmelondsds_libretro_android.so	melonDS DS, a libretro core	GPL-3.0-or-later	@melondsds-LICENSE.txt	https://github.com/JesseTG/melonds-ds	
+native	libnestopia_libretro_android.so	Nestopia, a libretro core	GPL-2.0-or-later	@nestopia-GPL-2.0.txt	https://github.com/libretro/nestopia	
+native	libsupafaust_libretro_android.so	Supafaust, a libretro core	GPL-2.0-or-later	@supafaust-GPL-2.0.txt	https://github.com/libretro/supafaust	
+native	libblastem_libretro_android.so	BlastEm, a libretro core	GPL-3.0-or-later	@blastem-GPL-3.0.txt	https://github.com/libretro/blastem	
+native	libswanstation_libretro_android.so	SwanStation, a libretro core	GPL-3.0	@swanstation-GPL-3.0.txt	https://github.com/libretro/swanstation	
+native	libppsspp_libretro_android.so	PPSSPP, a libretro core	GPL-2.0-or-later	@ppsspp-GPL-2.0.txt	https://github.com/hrydgard/ppsspp	
+native	libflycast_libretro_android.so	Flycast, a libretro core	GPL-2.0-or-later	@flycast-GPL-2.0.txt	https://github.com/flyinghead/flycast	
+native	libmednafen_wswan_libretro_android.so	Beetle WonderSwan, a libretro core	GPL-2.0-or-later	@beetle-GPL-2.0.txt	https://github.com/libretro/beetle-wswan-libretro	
+native	libmednafen_ngp_libretro_android.so	Beetle NeoPop, a libretro core	GPL-2.0-or-later	@beetle-GPL-2.0.txt	https://github.com/libretro/beetle-ngp-libretro	
+native	libmednafen_pce_fast_libretro_android.so	Beetle PCE Fast, a libretro core	GPL-2.0-or-later	@beetle-GPL-2.0.txt	https://github.com/libretro/beetle-pce-fast-libretro	
+native	libhandy_libretro_android.so	Handy, a libretro core	zlib	@small-consoles-libraries.txt	https://github.com/libretro/libretro-handy	
+native	libmupen64plus_next_libretro_android.so	Mupen64Plus-Next, a libretro core	GPL-2.0-or-later	@mupen64plus-GPL-2.0.txt @n64-libraries.txt	https://github.com/libretro/mupen64plus-libretro-nx	
+python	capstone	Capstone 5, by Nguyen Anh Quynh	BSD-3-Clause	capstone capstonellvm	https://github.com/capstone-engine/capstone	
+python	lz4	python-lz4, by Jonathan Underwood and contributors, with LZ4 by Yann Collet	BSD-3-Clause and BSD-2-Clause	pythonlz4 lz4	https://github.com/python-lz4/python-lz4	
+inside	libmain.so	cubeb	ISC	cubeb	https://github.com/mozilla/cubeb	
+inside	libmain.so	ENet	MIT	enet	https://github.com/lsalzman/enet	
+inside	libmain.so	{fmt}	MIT	fmt	https://github.com/fmtlib/fmt	
+inside	libmain.so	glslang	BSD-3-Clause and others	glslang	https://github.com/KhronosGroup/glslang	
+inside	libmain.so	Dear ImGui	MIT	imgui	https://github.com/ocornut/imgui	
+inside	libmain.so	xxHash	BSD-2-Clause	xxhash	https://github.com/Cyan4973/xxHash	
+inside	libmain.so	Zstandard	BSD-3-Clause	zstd	https://github.com/facebook/zstd	
+inside	libmain.so	Vulkan Memory Allocator	MIT	vma	https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator	
+inside	libmain.so	Vulkan-Headers	Apache-2.0 OR MIT	vulkanheaders apache	https://github.com/KhronosGroup/Vulkan-Headers	
+inside	libmain.so	curl	curl	curl	https://github.com/curl/curl	
+inside	libmain.so	pugixml	MIT	pugixml	https://github.com/zeux/pugixml	
+inside	libmain.so	libadrenotools	BSD-2-Clause	adrenotools	https://github.com/bylaws/libadrenotools	
+inside	libmain.so	bzip2	bzip2-1.0.6	bzip2	https://sourceware.org/bzip2/	
+inside	libmain.so	cpp-ipc	MIT	cppipc	https://github.com/mutouyun/cpp-ipc	
+inside	libmain.so	cpp-optparse	MIT	optparse	https://github.com/weisslj/cpp-optparse	
+inside	libmain.so	ed25519	zlib	ed25519	https://github.com/orlp/ed25519	
+inside	libmain.so	expr	MIT	expr	https://github.com/zserge/expr	
+inside	libmain.so	FatFs	BSD-1-Clause	fatfs	http://elm-chan.org/fsw/ff/	
+inside	libmain.so	FreeSurround, by Christian Kothe	GPL-2.0-or-later	gpl-2	https://github.com/dolphin-emu/dolphin/tree/2609b/Externals/FreeSurround	
+inside	libmain.so	ImPlot	MIT	implot	https://github.com/epezent/implot	
+inside	libmain.so	GNU libiconv	LGPL-2.1-or-later	lgpl-2.1	https://www.gnu.org/software/libiconv/	
+inside	libmain.so	XZ Utils (liblzma)	Public domain	xz	https://tukaani.org/xz/	
+inside	libmain.so	libspng	BSD-2-Clause	spng	https://github.com/randy408/libspng	
+inside	libmain.so	LZO, by Markus F.X.J. Oberhumer	GPL-2.0-or-later	gpl-2	https://www.oberhumer.com/opensource/lzo/	
+inside	libmain.so	LZ4	BSD-2-Clause	lz4	https://github.com/lz4/lz4	
+inside	libmain.so	Mbed TLS	Apache-2.0	apache	https://github.com/Mbed-TLS/mbedtls	
+inside	libmain.so	mGBA	MPL-2.0	@mgba-MPL-2.0.txt	https://github.com/mgba-emu/mgba	
+inside	libmain.so	MiniUPnPc	BSD-3-Clause	miniupnpc	https://github.com/miniupnp/miniupnp	
+inside	libmain.so	minizip-ng	zlib	minizip	https://github.com/zlib-ng/minizip-ng	
+inside	libmain.so	picojson	BSD-2-Clause	picojson	https://github.com/kazuho/picojson	
+inside	libmain.so	rcheevos	MIT	rcheevos	https://github.com/RetroAchievements/rcheevos	
+inside	libmain.so	SFML	zlib	sfml	https://github.com/SFML/SFML	
+inside	libmain.so	SPIRV-Cross	Apache-2.0	apache	https://github.com/KhronosGroup/SPIRV-Cross	
+inside	libmain.so	tinygltf	MIT	tinygltf	https://github.com/syoyo/tinygltf	
+inside	libmain.so	watcher	MIT	watcher	https://github.com/e-dant/watcher	
+inside	libmain.so	zlib-ng	zlib	zlibng	https://github.com/zlib-ng/zlib-ng	
+inside	libCemuAndroid.so	Boost	BSL-1.0	boost	https://github.com/boostorg/boost	
+inside	libCemuAndroid.so	cubeb	ISC	cubeb	https://github.com/mozilla/cubeb	
+inside	libCemuAndroid.so	{fmt}	MIT	fmt	https://github.com/fmtlib/fmt	
+inside	libCemuAndroid.so	glslang	BSD-3-Clause and others	glslang	https://github.com/KhronosGroup/glslang	
+inside	libCemuAndroid.so	Dear ImGui	MIT	imgui	https://github.com/ocornut/imgui	
+inside	libCemuAndroid.so	Zstandard	BSD-3-Clause	zstd	https://github.com/facebook/zstd	
+inside	libCemuAndroid.so	Vulkan-Headers	Apache-2.0 OR MIT	vulkanheaders apache	https://github.com/KhronosGroup/Vulkan-Headers	
+inside	libCemuAndroid.so	curl	curl	curl	https://github.com/curl/curl	
+inside	libCemuAndroid.so	pugixml	MIT	pugixml	https://github.com/zeux/pugixml	
+inside	libCemuAndroid.so	libusb	LGPL-2.1-or-later	lgpl-2.1	https://github.com/libusb/libusb	
+inside	libCemuAndroid.so	libadrenotools	BSD-2-Clause	adrenotools	https://github.com/bylaws/libadrenotools	
+inside	libCemuAndroid.so	GLM	MIT	glm	https://github.com/g-truc/glm	
+inside	libCemuAndroid.so	Android's H.264 decoder (libavc), by The Android Open Source Project	Apache-2.0	ih264d apache	https://android.googlesource.com/platform/external/libavc	
+inside	libCemuAndroid.so	libpng	libpng-2.0	libpng	https://github.com/pnggroup/libpng	
+inside	libCemuAndroid.so	libzip	BSD-3-Clause	libzip	https://github.com/nih-at/libzip	
+inside	libCemuAndroid.so	OpenSSL 3	Apache-2.0	apache	https://github.com/openssl/openssl	
+inside	libCemuAndroid.so	RapidJSON	MIT	rapidjson	https://github.com/Tencent/rapidjson	
+inside	libCemuAndroid.so	stb_image	MIT OR Unlicense	stb	https://github.com/nothings/stb	
+inside	libCemuAndroid.so	Xbyak_aarch64, by FUJITSU LIMITED	Apache-2.0	xbyakarm	https://github.com/fujitsu/xbyak_aarch64	
+inside	libCemuAndroid.so	ZArchive	MIT-0	zarchive	https://github.com/Exzap/ZArchive	
+inside	libCemuAndroid.so	zlib	zlib	zlib	https://github.com/madler/zlib	
+inside	libcitra-android.so	Boost	BSL-1.0	boost	https://github.com/boostorg/boost	
+inside	libcitra-android.so	cubeb	ISC	cubeb	https://github.com/mozilla/cubeb	
+inside	libcitra-android.so	ENet	MIT	enet	https://github.com/lsalzman/enet	
+inside	libcitra-android.so	{fmt}	MIT	fmt	https://github.com/fmtlib/fmt	
+inside	libcitra-android.so	glslang	BSD-3-Clause and others	glslang	https://github.com/KhronosGroup/glslang	
+inside	libcitra-android.so	xxHash	BSD-2-Clause	xxhash	https://github.com/Cyan4973/xxHash	
+inside	libcitra-android.so	Zstandard	BSD-3-Clause	zstd	https://github.com/facebook/zstd	
+inside	libcitra-android.so	Vulkan Memory Allocator	MIT	vma	https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator	
+inside	libcitra-android.so	Vulkan-Headers	Apache-2.0 OR MIT	vulkanheaders apache	https://github.com/KhronosGroup/Vulkan-Headers	
+inside	libcitra-android.so	libusb	LGPL-2.1-or-later	lgpl-2.1	https://github.com/libusb/libusb	
+inside	libcitra-android.so	libadrenotools	BSD-2-Clause	adrenotools	https://github.com/bylaws/libadrenotools	
+inside	libcitra-android.so	Action Replay codes for Nintendo 3DS games, collected by Slade1972, through AzaharPlus	No licence stated by the collection		https://github.com/Slade1972/CTRPF-AR-CHEAT-CODES	
+inside	libcitra-android.so	cpp-httplib	MIT	cpphttplib	https://github.com/yhirose/cpp-httplib	
+inside	libcitra-android.so	cpp-jwt	MIT	cppjwt	https://github.com/arun11299/cpp-jwt	
+inside	libcitra-android.so	Crypto++ (cryptopp-modern)	BSL-1.0 and public domain	cryptopp	https://github.com/cryptopp-modern/cryptopp-modern	
+inside	libcitra-android.so	dds-ktx	BSD-2-Clause	ddsktx	https://github.com/septag/dds-ktx	
+inside	libcitra-android.so	dynarmic, by MerryMage	0BSD	dynarmic	https://github.com/azahar-emu/dynarmic	
+inside	libcitra-android.so	FAAD2	GPL-2.0-or-later	faad2	https://github.com/knik0/faad2	
+inside	libcitra-android.so	inih	BSD-3-Clause	inih	https://github.com/benhoyt/inih	
+inside	libcitra-android.so	JSON for Modern C++	MIT	json	https://github.com/nlohmann/json	
+inside	libcitra-android.so	LibreSSL	OpenSSL, SSLeay and ISC	libressl	https://github.com/libressl/portable	
+inside	libcitra-android.so	libyuv	BSD-3-Clause	libyuv	https://github.com/lemenkov/libyuv	
+inside	libcitra-android.so	LodePNG	zlib	lodepng	https://github.com/lvandeve/lodepng	
+inside	libcitra-android.so	mcl	MIT	mcl	https://github.com/azahar-emu/mcl	
+inside	libcitra-android.so	MicroProfile, by Jonas Meyer	Unlicense		https://github.com/azahar-emu/azahar/tree/2127.1.1/externals/microprofile	
+inside	libcitra-android.so	microtar	MIT	microtar	https://github.com/azahar-emu/microtar	
+inside	libcitra-android.so	nihstro	BSD-3-Clause	nihstro	https://github.com/neobrain/nihstro	
+inside	libcitra-android.so	oaknut	MIT	oaknut	https://github.com/merryhime/oaknut	
+inside	libcitra-android.so	OpenAL Soft	LGPL-2.0-or-later	openal pffft	https://github.com/kcat/openal-soft	
+inside	libcitra-android.so	robin-map	MIT	robinmap	https://github.com/Tessil/robin-map	
+inside	libcitra-android.so	sirit	BSD-3-Clause	sirit	https://github.com/azahar-emu/sirit	
+inside	libcitra-android.so	SoundTouch	LGPL-2.1-or-later	soundtouch	https://github.com/azahar-emu/soundtouch	
+inside	libcitra-android.so	SPIRV-Headers	MIT and others	spirvheaders	https://github.com/KhronosGroup/SPIRV-Headers	
+inside	libcitra-android.so	SPIRV-Tools	Apache-2.0	apache	https://github.com/KhronosGroup/SPIRV-Tools	
+inside	libcitra-android.so	Teakra	MIT	teakra	https://github.com/wwylele/teakra	
+inside	libnxformat.so	zstd-rs, with Zstandard	BSD-3-Clause	zstdrs zstd	https://github.com/gyscos/zstd-rs	
+inside	libnxformat.so	sha2	MIT OR Apache-2.0	sha2	https://github.com/RustCrypto/hashes	
+inside	libnxformat.so	digest	MIT OR Apache-2.0	digest	https://github.com/RustCrypto/traits	
+inside	libnxformat.so	block-buffer	MIT OR Apache-2.0	blockbuffer	https://github.com/RustCrypto/utils	
+inside	libnxformat.so	generic-array	MIT	genericarray	https://github.com/fizyk20/generic-array	
+inside	libnxformat.so	same-file	MIT OR Unlicense	samefile	https://github.com/BurntSushi/same-file	
+inside	libnxformat.so	Rust's standard library	MIT OR Apache-2.0	rust	https://github.com/rust-lang/rust	
+font	assets/resources/sharedFonts/Cafe*.ttf	Noto Sans SC, KR, JP and TC Medium (the Wii U side's CafeCn, CafeKr, CafeStd and CafeTw), Copyright 2014, 2015 Adobe Systems Incorporated	OFL-1.1	@noto-OFL-1.1.txt	https://github.com/notofonts/noto-cjk	
+font	assets/Sys/Resources/OSD_Font.ttf	Bitstream Vera Sans Mono (Dolphin's on-screen messages), Copyright 2003 Bitstream, Inc.	Bitstream Vera	vera	https://www.gnome.org/fonts/	
+font	assets/Sys/GC/font_*.bin	Droid Sans, drawn as the GameCube's system fonts for Dolphin, Copyright 2006-2014 Google Corporation	Apache-2.0	apache	https://github.com/dolphin-emu/dolphin/tree/2609b/docs	
+font	assets/fonts/NotoSans-Regular-subset.ttf	Noto Sans, a part of it, Copyright 2022 The Noto Project Authors	OFL-1.1	@noto-OFL-1.1.txt	https://github.com/notofonts/latin-greek-cyrillic	
+font	assets/s2/fonts/NotoSans-Regular-subset.ttf	Noto Sans, a part of it, Copyright 2022 The Noto Project Authors	OFL-1.1	@noto-OFL-1.1.txt	https://github.com/notofonts/latin-greek-cyrillic	
+font	assets/fonts/nintendo_ext.ttf	This project's own drawings of button symbols	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+font	assets/s2/fonts/nintendo_ext.ttf	This project's own drawings of button symbols	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
