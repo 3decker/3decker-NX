@@ -94,6 +94,7 @@ dm/gfx/tools/pso_offline.py	present:pipeline_prebuild	the offline pipeline archi
 dm/gfx/tools/c1_guard.py	shader:stage:*	the c1 guard table
 dm/gfx/tools/cb_extent.py	shader:stage:*	the uniform read extents
 dm/gfx/tools/shader_split.py	shader:stage:*	the shader tables (after a split)
+dm/gfx/tools/unmarked.py	shader:stage:*	unframed streams in shader discovery (after a split)
 dm/gfx/tools/unityfs.py	shader:stage:*	the Unity serialized shader reader (after a split)
 dm/tools/patch_nso.py	*:*	the rewriter: every game's code
 dm/tools/nso_*.py	*:*	the rewriter: every game's code
@@ -101,6 +102,7 @@ dm/tools/sdk_patches.py	*:*	the SDK modules' patches (by build ID)
 dm/tools/romfs_image.py	*:*	RomFS image packing: every game's files
 dm/tools/romfs.py	*:*	RomFS image input: every game's build tools
 dm/tools/nro_collect.py	*:*	NRO discovery from game resources during packing
+dm/tools/decomp.py	*:*	Decoders for NROs packed in game resources
 dm/mac/launcher.c	*:*	Mac app resource discovery and host launch
 dm/mac/Launcher.swift	*:*	the Mac settings window, linked into every Mac app
 dm/mac/pack_app.py	*:*	Mac app packaging: every game's bundled resources

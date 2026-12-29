@@ -6,6 +6,13 @@
 #include <string.h>
 
 struct generic_profile dm_generic;
+int dm_generic_render_cond;
+
+void generic_render_configure(const char *value) {
+    // Honoured in every game: 2 draws what no recorded report decides, so a pair somebody else writes hides nothing.
+    dm_generic_render_cond = !value || !strcmp(value, "2") ? 2 : !strcmp(value, "1");
+    if (!dm_rt.named) dm_rt.render_cond = dm_generic_render_cond;   // 3DECKER-NX: a named profile keeps its own render_cond
+}
 
 // Match profile_guess.load_order and the module names accepted by the ExeFS survey.
 static int read_modules(struct generic_profile *p, char *list) {
@@ -47,7 +54,7 @@ static int read_build(struct generic_profile *p, char *value, const char *expect
     *modules++ = 0;
     size_t len = strlen(value);
     if (strncmp(expected, value, len) || expected[len] != '\t' || strcmp(expected + len + 1, modules)) return 0;
-    snprintf(p->display, sizeof p->display, "%s", display);
+    snprintf(p->display, sizeof p->display, "%s", strcmp(display, "?") ? display : "");   // "?": the survey found no control data
     int n = 0;
     char *save = NULL;
     for (char *field = strtok_r(modules, "\t", &save); field; field = strtok_r(NULL, "\t", &save)) {
@@ -61,9 +68,9 @@ static int read_build(struct generic_profile *p, char *value, const char *expect
 }
 
 static const char *parse(struct generic_profile *p, char *data, const char *title, const char *pack_modules, const char *pack_build) {
-    enum { TITLE, PROGRAM, MODULES, RESERVE, ALIAS, STACK, POOL, SYS_RESOURCE, USED, OPMODE, BUILD, PROVISIONAL, GRAPHICS };
+    enum { TITLE, PROGRAM, MODULES, RESERVE, ALIAS, STACK, POOL, SYS_RESOURCE, USED, OPMODE, BUILD, PROVISIONAL, GRAPHICS, KEY_SKIP };
     const char *const keys[] = {"title_id", "program_id", "modules", "mem_reserve", "mem_alias",
-                                "mem_stack", "app_pool", "sys_resource", "mem_used", "op_mode", "build", "provisional", "graphics"};
+                                "mem_stack", "app_pool", "sys_resource", "mem_used", "op_mode", "build", "provisional", "graphics", "shader_key_skip"};
     uint64_t *const sizes[] = {&p->reserve, &p->alias, &p->stack, &p->pool, &p->sys_resource, &p->used};
     unsigned seen = 0;
     char *build = NULL;
@@ -96,12 +103,17 @@ static const char *parse(struct generic_profile *p, char *data, const char *titl
             break;
         case GRAPHICS:
             // The split can discover NVN while the surveyed renderer is still unknown.
-            if (strcmp(value, "nvn") && !(getenv("DM_OODLE_SERVE") && !strcmp(value, "unknown")))
+            if (strcmp(value, "nvn") && strcmp(value, "vulkan") && strcmp(value, "gl") && !(getenv("DM_OODLE_SERVE") && !strcmp(value, "unknown")))
                 return "this generated profile requires another graphics interface";
             break;
         case OPMODE:
             if (strcmp(value, "console") && strcmp(value, "handheld")) return "invalid operation mode in game.tsv";
             p->console = !strcmp(value, "console");
+            break;
+        case KEY_SKIP:
+            // The split wrote its shader keys with this range as zeros. Another range would miss every shader.
+            if (strcmp(value, "0x770+0x78")) return "invalid shader key range in game.tsv";
+            p->key_skip = 1;
             break;
         default:
             if (!read_size(value, sizes[k - RESERVE])) return "invalid memory size in game.tsv";
@@ -158,6 +170,8 @@ void dm_rt_take_generic(const struct generic_profile *p) {
     dm_rt.opmode = p->console;
     dm_rt.nmod = p->nmodules;
     for (int i = 0; i < p->nmodules && i < DM_RT_MAX_MODULES; i++) dm_rt.modules[i] = p->modules[i];
+    if (p->key_skip) { dm_rt.shader_key_skip_off = 0x770; dm_rt.shader_key_skip_len = 0x78; }   // the split wrote its shader keys with this range as zeros
+    dm_rt.render_cond = dm_generic_render_cond;
     dm_rt.generated = 1;
 }
 

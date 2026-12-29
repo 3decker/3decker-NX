@@ -12,6 +12,7 @@
 #include <errno.h>
 #ifdef __ANDROID__
 #include <jni.h>
+#include <malloc.h>
 
 // run0 is entered from the service's Java worker. Its JNI environment is valid only on this thread.
 static _Thread_local JNIEnv *tool_env;
@@ -72,12 +73,22 @@ static int interrupted;
 
 // The runner, in Python: what `python3 <tool> args` does, in this process, undone after the run (argv, path, environment, cwd, streams, the tools' modules)
 static const char RUNNER[] =
-"import os, runpy, signal, sys, traceback\n"
+"import gc, os, runpy, signal, sys, traceback\n"
 "_signal, _execs = signal.signal, {k: getattr(os, k) for k in ('fork', 'execv', 'execve')}\n"
 "def _no_signal(s, h):   # signal handlers are the app's: a tool's (patch_nso.py's SIGTERM) is not installed, which also lets it run off Python's main thread\n"
 "    return signal.getsignal(s)\n"
 "def _no_exec(*a, **k):   # a tool must not fork or replace the process (it is the app's)\n"
 "    raise OSError('no fork or exec in the packer process (android/ONDEVICE.md)')\n"
+"def _thaw():   # what a worker interpreter froze (vk_android_build.py serve: gc.freeze) outlives its close: about 200 MB each in a test. Here, not there: that file is in the shader key\n"
+"    try: from concurrent.interpreters import Interpreter as I\n"
+"    except ImportError: return\n"
+"    close = I.close\n"
+"    def thawed(self):\n"
+"        try: self.exec('import gc; gc.unfreeze()')\n"
+"        except Exception: pass   # not started or still running: close says so\n"
+"        close(self)\n"
+"    I.close = thawed\n"
+"_thaw()\n"
 "def _open(log):   # appended to; /dev/stdout (dm_pack_cli) is the process's fd 1 as it is (adb shell's terminal cannot be opened again by its path)\n"
 "    kw = dict(buffering=1, encoding='utf-8', errors='backslashreplace')\n"
 "    return open(1, 'w', closefd=False, **kw) if log == '/dev/stdout' else open(log, 'a', **kw)\n"
@@ -129,12 +140,23 @@ static const char RUNNER[] =
 "            fn = getattr(sys.modules.get(m), '__file__', None) or ''\n"
 "            if not os.path.realpath(fn).startswith(base): sys.modules.pop(m, None)\n"
 "        if f: f.close()\n"
+"        gc.enable(); gc.collect()   # a module's functions and its globals hold each other: without this all a tool kept (the split: every shader's code) stays for the next steps and games\n"
 "    return code\n";
 
 int dm_pack_init(const char *home) {
     pthread_mutex_lock(&lock);
     if (started) { pthread_mutex_unlock(&lock); return 0; }
-    PyConfig c; PyStatus st;
+    // Python's own mimalloc: blocks come out of a few large areas. Android's malloc maps each block of about 16 KB and more by itself with a guard beside it, and a process
+    // may hold 65,530 mappings, so a search or build holding some 30,000 shaders ended with "internal map failure" with memory to spare (Metroid Prime 4: Beyond)
+    PyPreConfig p; PyStatus st;
+    PyPreConfig_InitIsolatedConfig(&p);
+    p.allocator = PYMEM_ALLOCATOR_MIMALLOC;
+    st = Py_PreInitialize(&p);
+    if (PyStatus_Exception(st)) {
+        fprintf(stderr, "[RED] dm_pack_init: Python did not start: %s\n", st.err_msg ? st.err_msg : "?");
+        pthread_mutex_unlock(&lock); return -1;
+    }
+    PyConfig c;
     PyConfig_InitIsolatedConfig(&c);   // no PYTHON* variables, no user site, no current folder on sys.path
     c.install_signal_handlers = 0;     // the app's runtime owns the signals
     c.site_import = 1;                 // site-packages (capstone, lz4)
@@ -182,6 +204,9 @@ int dm_pack_run(const char *tool, int argc, char **argv, const char *const *env,
     if (PyErr_Occurred()) PyErr_Clear();
     Py_DECREF(args); Py_DECREF(envl);
     PyGILState_Release(g);
+#ifdef __ANDROID__
+    mallopt(M_PURGE, 0);   // the freed heap goes back to Android now, not when the next step happens to allocate
+#endif
     pthread_mutex_unlock(&lock);
     return code;
 }

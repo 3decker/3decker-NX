@@ -1553,9 +1553,6 @@
     <string name="boot_hold_step_compute">Обчислювальні конвеєри</string>
     <string name="boot_hold_step_predicted">Передбачені конвеєри</string>
     <string name="boot_hold_step_heavy">Найповільніші передбачені конвеєри</string>
-    <string name="game_predict_pipelines">Передбачати невідомі конвеєри</string>
-    <string name="game_predict_pipelines_on">Вгадує конвеєри для ще не відвіданих місць і створює їх один раз під час запуску гри. Використовує до 1 ГБ сховища й майже не використовує пам\'ять.</string>
-    <string name="game_predict_pipelines_off">Створюються лише записані конвеєри</string>
     <string name="boot_hold_finishing">Завершення конвеєрів, що вже компілюються: %1$d</string>
     <string name="boot_hold_start_now">Почати зараз</string>
     <string name="boot_hold_count">%1$s з %2$s</string>

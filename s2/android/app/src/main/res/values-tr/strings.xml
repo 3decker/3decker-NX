@@ -1538,9 +1538,6 @@
     <string name="boot_hold_step_compute">Hesaplama işlem hatları</string>
     <string name="boot_hold_step_predicted">Tahmin edilen işlem hatları</string>
     <string name="boot_hold_step_heavy">En yavaş tahmin edilen işlem hatları</string>
-    <string name="game_predict_pipelines">Görülmemiş işlem hatlarını tahmin et</string>
-    <string name="game_predict_pipelines_on">Henüz ziyaret edilmemiş yerler için işlem hatlarını tahmin eder ve oyun başlarken bir kez oluşturur. 1 GB\'a kadar depolama alanı kullanır, bellek neredeyse hiç kullanmaz.</string>
-    <string name="game_predict_pipelines_off">Yalnızca kaydedilmiş işlem hatları oluşturulur</string>
     <string name="boot_hold_finishing">Derlenmekte olan işlem hatları bitiriliyor: %1$d</string>
     <string name="boot_hold_start_now">Şimdi başlat</string>
     <string name="boot_hold_count">%1$s / %2$s</string>

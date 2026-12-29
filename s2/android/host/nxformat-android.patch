@@ -1,54 +1,69 @@
---- a/packer/src/import/secure.rs
-+++ b/packer/src/import/secure.rs
-@@ -184,4 +184,8 @@
- #[cfg(unix)]
- fn at(parent: &File, name: &std::ffi::OsStr, directory: bool) -> io::Result<File> {
-+    at_component(parent, name, directory, libc::O_RDONLY)
-+}
-+#[cfg(unix)]
-+fn at_component(parent: &File, name: &std::ffi::OsStr, directory: bool, access: libc::c_int) -> io::Result<File> {
-     use std::os::{
-         fd::{AsRawFd, FromRawFd},
-@@ -209,5 +213,5 @@
-         ));
+--- a/packer/src/cli.rs
++++ b/packer/src/cli.rs
+@@ -1037,7 +1037,7 @@ If any assumption is wrong, use an explicit manifest.\n",
+ /// NUP -> NX: decode beside the output, size budgets from the staged tree,
+ /// then the ordinary extracted-tree conversion.
+ fn check_nup(args: &[String], o: &Options) -> Result<(), Box<dyn std::error::Error>> {
+-    if args.len() != 3 {
++    if args.len() != (if args[0] == "check-nup" { 3 } else { 4 }) {
+         return Err(usage().into());
      }
--    let flags = libc::O_RDONLY
-+    let flags = access
-         | libc::O_CLOEXEC
-         | libc::O_NOFOLLOW
-@@ -285,9 +289,13 @@
-             let mut file = OpenOptions::new()
-                 .read(true)
--                .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW | libc::O_CLOEXEC)
-+                .custom_flags(libc::O_PATH | libc::O_DIRECTORY | libc::O_NOFOLLOW | libc::O_CLOEXEC)
-                 .open("/")?;
--            for c in absolute.components() {
-+            // Android allows lookup through /data but does not allow listing it.
-+            // Only the staging root and directories inside it need readable handles.
-+            let mut path = absolute.components().peekable();
-+            while let Some(c) = path.next() {
-                 if let Component::Normal(name) = c {
--                    file = at(&file, name, true)?;
-+                    let mode = if path.peek().is_some() { libc::O_PATH } else { libc::O_RDONLY };
-+                    file = at_component(&file, name, true, mode)?;
-                 }
-             }
---- a/packer/src/recipe.rs
-+++ b/packer/src/recipe.rs
-@@ -116,3 +116,3 @@
- /// Every file of every snapshot, by (size, SHA-256).
--fn archive_files(
-+pub(crate) fn archive_files(
-     archive: &Path,
+     let started = Instant::now();
+@@ -1051,6 +1051,11 @@ fn check_nup(args: &[String], o: &Options) -> Result<(), Box<dyn std::error::Err
+         max_inventory_bytes: o.inventory.unwrap_or(INVENTORY_CEILING),
+         ..import::ImportLimits::for_nup()
+     };
++    if matches!(args[0].as_str(), "index-nup" | "restore-nup") {
++        let nup = Path::new(&args[1]);
++        let nx = Path::new(&args[2]);
++        return Ok(import::restore::convert(nup, nx, Path::new(&args[3]), args[0] == "restore-nup", &limits, &options)?);
++    }
+     let check = import::check_nup(
+         Path::new(&args[1]),
+         Path::new(&args[2]),
+@@ -2514,7 +2519,7 @@ fn run_command(argv: Vec<String>) -> Result<(), Box<dyn std::error::Error>> {
+     if args.first().map(String::as_str) == Some("pack-nup") {
+         return pack_nup(&args, &o);
+     }
+-    if args.first().map(String::as_str) == Some("check-nup") {
++    if matches!(args.first().map(String::as_str), Some("check-nup" | "index-nup" | "restore-nup")) {
+         return check_nup(&args, &o);
+     }
+     if matches!(
 --- a/packer/src/import/mod.rs
 +++ b/packer/src/import/mod.rs
-@@ -7,2 +7,3 @@
+@@ -5,6 +5,7 @@ mod dump;
+ pub use dump::{is_program_dump_component, plan_program_dump, ProgramDumpPlan};
+ mod manifest;
  mod nup;
 +pub(crate) use nup::restore;
  mod secure;
+ pub(crate) use secure::Root as SourceRoot;
+ pub mod structures;
 --- a/packer/src/import/nup.rs
 +++ b/packer/src/import/nup.rs
-@@ -516,3 +516,9 @@
+@@ -67,7 +67,8 @@ impl NupExtent {
+         &self,
+         token: &crate::CancellationToken,
+     ) -> Result<Box<dyn Read>, WriterError> {
+-        let mut file = File::open(self.path.as_ref())?;
++        let mut file = File::open(self.path.as_ref())
++            .map_err(|e| super::secure::named(Path::new(&self.name), e))?;
+         file.seek(SeekFrom::Start(self.offset))?;
+         let stored = file.take(self.stored);
+         let inner: Box<dyn Read> = if self.codec == 1 && self.size != 0 {
+@@ -254,7 +255,7 @@ impl StageDir {
+     fn create(path: PathBuf) -> Result<Self, WriterError> {
+         // Acquire cleanup ownership only after successful creation. A name
+         // collision must never remove another operation's staging directory.
+-        fs::create_dir(&path)?;
++        fs::create_dir(&path).map_err(|e| super::secure::named(&path, e))?;
+         Ok(Self { path })
+     }
+ }
+@@ -514,7 +515,13 @@ fn recover_empty_romfs(
+ }
+ 
  fn read_toc(file: &mut File, limits: &ImportLimits) -> Result<(Toc, u64), WriterError> {
 -    let physical = file.metadata()?.len();
 +    read_toc_with_length(file, limits, file.metadata()?.len())
@@ -59,35 +74,109 @@
 +
 +fn read_toc_with_length(file: &mut File, limits: &ImportLimits, physical: u64) -> Result<(Toc, u64), WriterError> {
      let mut sb = [0u8; SUPERBLOCK];
---- a/packer/src/cli.rs
-+++ b/packer/src/cli.rs
-@@ -1039,3 +1039,3 @@
- fn check_nup(args: &[String], o: &Options) -> Result<(), Box<dyn std::error::Error>> {
--    if args.len() != 3 {
-+    if args.len() != (if args[0] == "check-nup" { 3 } else { 4 }) {
-         return Err(usage().into());
-@@ -1053,2 +1053,7 @@
+     file.seek(SeekFrom::Start(0))?;
+     file.read_exact(&mut sb)
+@@ -2031,7 +2038,7 @@ fn stage_nup_bounded(
      };
-+    if matches!(args[0].as_str(), "index-nup" | "restore-nup") {
-+        let nup = Path::new(&args[1]);
-+        let nx = Path::new(&args[2]);
-+        return Ok(import::restore::convert(nup, nx, Path::new(&args[3]), args[0] == "restore-nup", &limits, &options)?);
-+    }
-     let check = import::check_nup(
-@@ -2516,3 +2521,3 @@
+     limits.validate()?;
+     cancelled(token)?;
+-    let mut source = File::open(nup)?;
++    let mut source = File::open(nup).map_err(|e| super::secure::named(nup, e))?;
+     let (toc, physical) = read_toc(&mut source, limits)?;
+     // Bound all package-level NPDM inspection before resolving associations.
+     if toc.packages.len() > limits.max_snapshots {
+--- a/packer/src/import/secure.rs
++++ b/packer/src/import/secure.rs
+@@ -181,6 +181,10 @@ fn win_open(path: &Path) -> io::Result<File> {
      }
--    if args.first().map(String::as_str) == Some("check-nup") {
-+    if matches!(args.first().map(String::as_str), Some("check-nup" | "index-nup" | "restore-nup")) {
-         return check_nup(&args, &o);
+     Ok(file)
+ }
++/// The same error with the path it is about: "No such file" alone helps nobody.
++pub(super) fn named(path: &Path, error: io::Error) -> io::Error {
++    io::Error::new(error.kind(), format!("{}: {error}", path.display()))
++}
+ #[cfg(unix)]
+ fn at(parent: &File, name: &std::ffi::OsStr, directory: bool) -> io::Result<File> {
+     use std::os::{
+@@ -279,18 +283,16 @@ impl Root {
+         {
+             use std::os::unix::fs::OpenOptionsExt;
+             // The root the caller chose is resolved once, so system links
+-            // above it (macOS /var -> /private/var) are accepted; from there
+-            // every component is opened without following links.
+-            let absolute = absolute.canonicalize()?;
+-            let mut file = OpenOptions::new()
++            // above it (macOS /var -> /private/var) are accepted; below it
++            // every component is opened without following links. Open it by
++            // its whole path: Android lets an app pass through /data and
++            // /storage/emulated, but not list the first or stat the second.
++            let absolute = absolute.canonicalize().map_err(|e| named(&absolute, e))?;
++            let file = OpenOptions::new()
+                 .read(true)
+                 .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW | libc::O_CLOEXEC)
+-                .open("/")?;
+-            for c in absolute.components() {
+-                if let Component::Normal(name) = c {
+-                    file = at(&file, name, true)?;
+-                }
+-            }
++                .open(&absolute)
++                .map_err(|e| named(&absolute, e))?;
+             Ok(Self {
+                 path: absolute,
+                 file: Arc::new(file),
+@@ -357,7 +359,7 @@ impl Root {
+         #[cfg(windows)]
+         let file = nt_open(&parent, name, true, 3)?;
+         #[cfg(unix)]
+-        let file = at(&parent, std::ffi::OsStr::new(name), true)?;
++        let file = at(&parent, std::ffi::OsStr::new(name), true).map_err(|e| named(Path::new(path), e))?;
+         #[cfg(not(any(unix, windows)))]
+         let file: File = {
+             let _ = (parent, name);
+@@ -389,7 +391,7 @@ impl Root {
+         let parent = self.dir(parent)?;
+         #[cfg(unix)]
+         {
+-            Ok(at(&parent, std::ffi::OsStr::new(name), false)?)
++            Ok(at(&parent, std::ffi::OsStr::new(name), false).map_err(|e| named(Path::new(path), e))?)
+         }
+         #[cfg(windows)]
+         {
+@@ -534,7 +536,8 @@ impl Root {
+                     )
+                 } < 0
+                 {
+-                    return Err(io::Error::last_os_error().into());
++                    let error = io::Error::last_os_error();
++                    return Err(named(&Path::new(path).join(&name), error).into());
+                 }
+                 let kind = info.st_mode & libc::S_IFMT;
+                 if kind != libc::S_IFDIR && kind != libc::S_IFREG {
+--- a/packer/src/recipe.rs
++++ b/packer/src/recipe.rs
+@@ -114,7 +114,7 @@ fn cancelled(options: &WriterOptions) -> Result<(), WriterError> {
+ }
+ 
+ /// Every file of every snapshot, by (size, SHA-256).
+-fn archive_files(
++pub(crate) fn archive_files(
+     archive: &Path,
+     options: &WriterOptions,
+ ) -> Result<HashMap<(u64, [u8; 32]), SnapshotFileReference>, WriterError> {
 --- a/packer/src/writer.rs
 +++ b/packer/src/writer.rs
-@@ -1579,3 +1579,5 @@
+@@ -1577,6 +1577,8 @@ impl Output {
+             ));
+         }
          let started = Instant::now();
 +        #[cfg(target_os = "android")]
 +        let start = self.position;
          self.pad(16, options)?;
          check_temporary_size(
-@@ -1590,3 +1592,20 @@
+             self.position
+@@ -1589,6 +1591,23 @@ impl Output {
+         block.stored_size =
              u32::try_from(stored.len()).map_err(|_| limit_error("stored block exceeds u32"))?;
          self.write(stored, options)?;
 +        // Keep multi-GiB Android conversions from accumulating dirty output pages.
@@ -108,3 +197,5 @@
 +            }
 +        }
          if options.verify_output_payloads {
+             self.stored_crcs.push(crc32c(stored));
+         }

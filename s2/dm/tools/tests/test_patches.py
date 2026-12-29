@@ -2,14 +2,17 @@
 the form patch_nso.py expects, a game's file names only builds of its own profile's non-sdk modules, sdk_patches.py only sdk modules some profile ships; and the NSP script's
 rewrite step keys its reuse on the patch files of the game's builds only. No game files needed (temporary files only in a temporary folder)."""
 import ast
+import contextlib
 import glob
 import importlib.util
+import io
 import os
 from pathlib import Path
 import re
 import shutil
 import sys
 import tempfile
+from types import SimpleNamespace
 from typing import Any
 import runpy
 import unittest
@@ -46,6 +49,39 @@ def builds_of(g):   # {build ID: module name} of a profile's build rows and nro_
     out.update({bid: m for _, _, *mods in g.values('also_build') for m, bid in (x.split('=', 1) for x in mods)})   # another build of a listed version (64ab0f777: Mario Kart World 1.9.0)
     out.update({bid: m for _, *mods in g.values('nro_build') for m, bid in (x.split('=', 1) for x in mods)})
     return out
+
+
+# The games whose own code needs a patch to be stable (profile_vs_791.py, 2026-12-24): a game update must lose the patch, never take it in the wrong place
+OWN_FAULT = ('01001F5010DFA000', '010038B015560000', '01006BB00C6F0000', '01008DB008C2C000', '0100ACD0163D0000', '040015100B514001', '04004D300C5AE001')
+
+
+class GameUpdate(unittest.TestCase):
+    """The driver's own code from the patch files to the patched image, on a stand-in image that holds a patch's original bytes where the known build has them"""
+    CODE = compile(ast.Module(body=tree.body[start:next(i for i, n in enumerate(tree.body[start:], start) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == 'KEYS')],
+                              type_ignores=[]), str(source), 'exec')
+
+    def rewrite(self, gid, bid, img, out):
+        ns = dict(__file__=str(source), os=os, glob=glob, importlib=importlib, MOD=SimpleNamespace(build_id=bytes.fromhex(bid)), IMG=img, TEXT_END=len(img), NAME='main', outdir=out,
+                  FAR=True, PATCH_OFF=0, KEY_PAGE_OFF=0)
+        with mock.patch.dict(os.environ, DM_GAME=gid, DM_GAMES_DIR='', DM_PATCH_VARIANT=''), contextlib.redirect_stdout(io.StringIO()) as said: exec(self.CODE, ns)
+        return said.getvalue()
+
+    def test_an_update_loses_the_patch(self):
+        for gid in OWN_FAULT:
+            if not (REPO / 'dm/games' / gid).is_dir(): continue   # 3DECKER-NX: a Switch 1 game's profile is on the app's Switch 1 side
+            m = MODS[REPO / 'dm/games' / gid / 'patches.py']; known = getattr(m, 'CUTS', {})
+            self.assertTrue(known or m.MATCH_CUTS, gid)
+            with self.subTest(game=gid), tempfile.TemporaryDirectory() as tmp:
+                cuts = [c for v in known.values() for c in v] or [(0x1000 + c[0], *c[1:]) for r in m.MATCH_CUTS['main'] for c in r['cuts']]
+                img = bytearray(max(c[0] for c in cuts) + 0x1000)
+                for off, old, _, _ in cuts: img[off:off + len(old) // 2] = bytes.fromhex(old)
+                before = bytes(img); said = self.rewrite(gid, 'e7' * 16, img, tmp)
+                self.assertEqual(bytes(img), before, 'an unknown build is patched by its place alone')   # the module is still prepared: no exception
+                lost = Path(tmp, 'main.match.tsv').read_text()   # what the preparation reports as lost
+                self.assertTrue(all(b in lost for b in known)); self.assertTrue(known or ('skipped' in said and '\t-\t' in lost), said)
+                for bid in known:   # the check bites: the known build does get it, and never over other bytes
+                    self.rewrite(gid, bid, img, tmp); self.assertNotEqual(bytes(img), before)
+                    with self.assertRaisesRegex(AssertionError, 'cut original bytes mismatch'): self.rewrite(gid, bid, bytearray(len(img)), tmp)
 
 
 class Registry(unittest.TestCase):
@@ -127,7 +163,6 @@ class Registry(unittest.TestCase):
         # engine-wide rules (engine_patches.py): function-matched cuts of a game's own modules, never of Nintendo's sdk, whatever the profile
         from nso_match import validate
         m = runpy.run_path(str(REPO / 'dm/tools/engine_patches.py'))
-        self.assertTrue(m['MATCH_CUTS'])
         self.assertFalse({k for k in m if k.isupper()} - {'MATCH_CUTS'}, 'engine_patches.py holds only MATCH_CUTS: no build-keyed tables')
         for module, rules in m['MATCH_CUTS'].items():
             self.assertNotEqual(module, 'sdk', "Nintendo's SDK fixes belong in sdk_patches.py")

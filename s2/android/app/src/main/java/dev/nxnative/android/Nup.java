@@ -819,6 +819,14 @@ final class Nup {
         return out;
     }
 
+    /** The main.npdm of the package a selector names, null when it has none */
+    static byte[] npdm(File game, String selector) throws IOException {
+        Nup n = open(holder(game, selector));
+        Pkg p = n.find(selector);
+        Node f = p == null ? null : n.lookup(p, "exefs/main.npdm");
+        return f == null || f.dir || f.size > (4L << 20) ? null : n.read(f, -1);
+    }
+
     static MessageDigest sha256() {
         try {
             return MessageDigest.getInstance("SHA-256");

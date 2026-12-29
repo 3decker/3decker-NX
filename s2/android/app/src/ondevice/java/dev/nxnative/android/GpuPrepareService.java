@@ -69,14 +69,15 @@ public final class GpuPrepareService extends Service {
                 ThorProfile.ensureDriver(this, title);
                 GpuDriver.env(this, title, env);
                 env.add("DM_TEMP=" + temp);
+                // The renderer's Advanced switches first (DM_VK_IMPORT_SLOTS, DM_VK_PARTS...): a pipeline made in another state than play's is never found there. The lines below win over them
+                for (String line : AdvancedSettings.lines(this, title, GameActivity.PROTECTED)) if (line.startsWith("DM_VK_")) env.add(line);
                 env.add("DM_VK_IMPORT_PROGRESS=" + ComputeProgress.file(this, temp, title));
                 env.add("DM_VK_SHLIB=" + library);
                 env.add("DM_VK_PREWARM=0");
                 env.add("DM_VK_PSO_ASYNC=0");
                 env.add("DM_VK_CS_ASYNC=0");
                 env.add("DM_VK_LAYER=0");
-                String slots = AdvancedSettings.effective(this, "DM_VK_IMPORT_SLOTS", title);   // Settings › Advanced (developer): compiles at once on Turnip, 1 unless set
-                if (slots != null) env.add("DM_VK_IMPORT_SLOTS=" + slots);
+                env.add("DM_VK_PREWARM_SEED=0");   // nothing is made from the profile's list here, and it would be saved as the game's own, which the next start waits for
                 if (Prefs.fp16(this, title)) { env.add("TU_DEBUG=fp16"); env.add("FD_MESA_DEBUG=fp16"); }
                 Native.selftestEnv(env.toArray(new String[0]));
                 int requested = Prefs.shaderWorkers(this);
@@ -124,6 +125,8 @@ public final class GpuPrepareService extends Service {
                 "DM_SAVE=" + Files.createDirectory(new File(scratch, "save").toPath()),
                 "DM_TEMP=" + Files.createDirectory(new File(scratch, "temp").toPath()), "TMPDIR=" + scratch,
                 "DM_GLSLC_CAPTURE=" + request.getString("capture"), "DM_AUDIO=0", "DM_VK_LAYER=0", "DM_VK_PREWARM=0"));
+        String threads = request.getString("threads");
+        if (threads != null && !threads.isEmpty()) env.addAll(List.of(threads.split("\n")));
         GpuDriver.env(this, title, env);
         int rc = Native.start(args.toArray(new String[0]), env.toArray(new String[0]), request.getString("log"), scratch.getPath());
         if (rc != 0) throw new IOException("the capture host did not start (" + rc + ")");

@@ -19,6 +19,7 @@ import javarun  # UTF-8 javac/java and a timeout on every OS
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'scripts'))
 import pack_android  # noqa: E402
+from test_pack_android import module_files  # noqa: E402
 
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android/RewriteKey.java'
 TEST = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/RewriteKeyJvmTest.java'
@@ -83,10 +84,11 @@ class Equiv(Tree):
 
     def test_rewrite_keeps_an_equivalent_pack(self):
         out = self.t / 'pack'; out.mkdir()
-        (out / 'main.patched.bin').write_bytes(b'code')
+        code = module_files('main', 'code')
+        for f, data in code.items(): (out / f).write_text(data, encoding='utf-8', newline='')
         (out / 'main.android.key').write_text(key_with(self.tree, self.swap('patch_nso.py', b'old patch_nso'), self.mod, self.gdir) + '\n', encoding='utf-8', newline='')
         pack_android.rewrite(sys.executable, {'main': self.mod}, out, 1, pack_android.game.Game(self.gdir))
-        self.assertEqual((out / 'main.patched.bin').read_bytes(), b'code')   # kept: no rewrite ran
+        self.assertEqual({f: (out / f).read_text(encoding='utf-8') for f in code}, code)   # kept: no rewrite ran
 
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
     def test_java_same_keys(self):
@@ -168,14 +170,16 @@ class Formula(Tree):
 
     def test_rewrite_keeps_and_upgrades(self):   # pack_android: the module is kept, its key brought to the current formula before the copy is replaced
         old = PROFILE.replace('segment', 'none')
-        (self.pack / 'main.patched.bin').write_bytes(b'code'); (self.pack / 'game.tsv').write_text(old, encoding='utf-8', newline='')
+        code = module_files('main', 'code')
+        for f, data in code.items(): (self.pack / f).write_text(data, encoding='utf-8', newline='')
+        (self.pack / 'game.tsv').write_text(old, encoding='utf-8', newline='')
         (self.pack / 'main.android.key').write_text(self.old_key(old) + '\n', encoding='utf-8', newline='')
         g = pack_android.game.Game(self.gdir)
         pack_android.upgrade_keys({'main': self.mod}, self.pack, g)
         self.assertEqual((self.pack / 'main.android.key').read_text(encoding='utf-8').strip(), pack_android.rewrite_key(self.mod, g))
         (self.pack / 'main.android.key').write_text(self.old_key(old) + '\n', encoding='utf-8', newline='')
         pack_android.rewrite(sys.executable, {'main': self.mod}, self.pack, 1, g)
-        self.assertEqual((self.pack / 'main.patched.bin').read_bytes(), b'code')   # kept: no rewrite ran
+        self.assertEqual({f: (self.pack / f).read_text(encoding='utf-8') for f in code}, code)   # kept: no rewrite ran
         self.assertEqual((self.pack / 'main.android.key').read_text(encoding='utf-8').strip(), pack_android.rewrite_key(self.mod, g))
 
     def test_upgrade_leaves_other_keys(self):

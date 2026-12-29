@@ -1530,9 +1530,6 @@
     <string name="boot_hold_step_compute">计算管线</string>
     <string name="boot_hold_step_predicted">预测的管线</string>
     <string name="boot_hold_step_heavy">最慢的预测管线</string>
-    <string name="game_predict_pipelines">预测未见的管线</string>
-    <string name="game_predict_pipelines_on">为尚未到过的地方推测管线，并在游戏启动时构建一次。最多占用 1 GB 存储空间，几乎不占内存。</string>
-    <string name="game_predict_pipelines_off">只构建已记录的管线</string>
     <string name="boot_hold_finishing">正在完成已在编译的管线：%1$d</string>
     <string name="boot_hold_start_now">立即开始</string>
     <string name="boot_hold_count">%1$s / %2$s</string>

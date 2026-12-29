@@ -388,6 +388,48 @@ final class Pack {
         return id;
     }
 
+    /** The cores a main.npdm lets the program's threads use, as a mask (bit n: core n), from its kernel capabilities' ThreadInfo; 0 when it does not say or is damaged */
+    static int coreMask(byte[] npdm) {
+        long w = threadInfo(npdm);
+        int first = (int) (w >> 16 & 0xff), last = (int) (w >> 24 & 0xff);
+        return w != 0 && first <= last && last < 8 ? (1 << last + 1) - (1 << first) : 0;
+    }
+
+    /** The thread priorities it lets them use, as a mask (bit n: priority n); 0 as above */
+    static long prioMask(byte[] npdm) {
+        long w = threadInfo(npdm);
+        int lowest = (int) (w >> 4 & 0x3f), highest = (int) (w >> 10 & 0x3f);   // the highest priority is the smallest number
+        return w != 0 && highest <= lowest ? -1L >>> 63 - lowest & -1L << highest : 0;
+    }
+
+    /** The host's settings from a main.npdm: the cores and priorities the program may use, the main thread's priority and core (hle_svc.c core_mask, priority_mask; hle_thread.c main_thread_place) */
+    static List<String> npdmEnv(byte[] npdm) {
+        List<String> env = new ArrayList<>();
+        int cores = coreMask(npdm); long prios = prioMask(npdm);
+        if (cores != 0) env.add("DM_NPDM_CORES=0x" + Integer.toHexString(cores));
+        if (prios != 0) env.add("DM_NPDM_PRIO=0x" + Long.toHexString(prios));
+        if (cores == 0 || prios == 0) return env;
+        int prio = npdm[0xe] & 0xff, core = npdm[0xf] & 0xff;
+        if (prio < 64 && core < 8 && (prios >>> prio & 1) != 0 && (cores >> core & 1) != 0) env.add("DM_NPDM_MAIN=" + prio + "," + core);
+        long stack = le32(npdm, 0x1c) & 0xffffffffL;   // MainThreadStackSize: only one larger than the host thread already has (nxlaunch.c HOST_STACK)
+        if (stack > 8 << 20 && stack <= 256 << 20) env.add("DM_NPDM_STACK=" + stack);
+        return env;
+    }
+
+    /** The ThreadInfo word of a main.npdm's kernel capabilities, 0 for none */
+    private static long threadInfo(byte[] npdm) {
+        if (npdm.length < 0x80 || npdm[0] != 'M' || npdm[1] != 'E' || npdm[2] != 'T' || npdm[3] != 'A') return 0;
+        long aci = le32(npdm, 0x70), size = le32(npdm, 0x74);
+        if (aci < 0x80 || size < 0x40 || aci + size > npdm.length) return 0;
+        long caps = le32(npdm, (int) aci + 0x30), n = le32(npdm, (int) aci + 0x34);
+        if (caps < 0x40 || caps + n > size) return 0;
+        for (long o = aci + caps; o + 4 <= aci + caps + n; o += 4) {
+            long w = le32(npdm, (int) o);
+            if ((w & 0xf) == 7) return w;   // ThreadInfo: three one bits, then lowest and highest priority (6 bits each), first and last core (8 bits each)
+        }
+        return 0;
+    }
+
     private static String aciProgramId(byte[] aci, String name) throws IOException {
         if (aci[0] != 'A' || aci[1] != 'C' || aci[2] != 'I' || aci[3] != '0') throw new IOException(name + ": no ACI0 section");
         long id = le32(aci, 0x10) | (le32(aci, 0x14) << 32);

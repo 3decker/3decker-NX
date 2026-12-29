@@ -1564,9 +1564,6 @@
     <string name="boot_hold_step_compute">Pipeline tính toán</string>
     <string name="boot_hold_step_predicted">Pipeline dự đoán</string>
     <string name="boot_hold_step_heavy">Pipeline dự đoán chậm nhất</string>
-    <string name="game_predict_pipelines">Dự đoán pipeline chưa gặp</string>
-    <string name="game_predict_pipelines_on">Dự đoán pipeline cho những nơi chưa đến và tạo một lần khi trò chơi khởi động. Dùng tối đa 1 GB dung lượng lưu trữ và hầu như không dùng RAM.</string>
-    <string name="game_predict_pipelines_off">Chỉ tạo pipeline đã ghi</string>
     <string name="boot_hold_finishing">Đang hoàn tất các pipeline đã bắt đầu biên dịch: %1$d</string>
     <string name="boot_hold_start_now">Khởi động ngay</string>
     <string name="boot_hold_count">%1$s / %2$s</string>

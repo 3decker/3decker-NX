@@ -1534,9 +1534,6 @@
     <string name="boot_hold_step_compute">運算管線</string>
     <string name="boot_hold_step_predicted">預測的管線</string>
     <string name="boot_hold_step_heavy">最慢的預測管線</string>
-    <string name="game_predict_pipelines">預測未見的管線</string>
-    <string name="game_predict_pipelines_on">為尚未到過的地方推測管線，並在遊戲啟動時建構一次。最多佔用 1 GB 儲存空間，幾乎不佔記憶體。</string>
-    <string name="game_predict_pipelines_off">只建構已記錄的管線</string>
     <string name="boot_hold_finishing">正在完成已在編譯的管線：%1$d</string>
     <string name="boot_hold_start_now">立即開始</string>
     <string name="boot_hold_count">%1$s / %2$s</string>

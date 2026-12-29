@@ -157,7 +157,7 @@ public final class RecommendJvmTest {
         check(!Recommend.values(oot, probe).containsKey(Recommend.SKIP_QUERY_WAITS), "8xx keeps wait skipping optional");
         check(Recommend.prefKeys(Recommend.SKIP_QUERY_WAITS, false).equals(List.of("skip_query_waits")), "reset the per-game wait choice");
         check(thorSettings.entrySet().containsAll(Map.of("res_preset", "performance", "upscaler", "sgsr1", "fps_cap", "60", "vegetation", "on",
-                "hold60", "off", "skip_layers", "off", "keep_gpu_up", "on", "pso_async", "on", "predict_pipelines", "on").entrySet()), "Ocarina of Time on Thor with Turnip: " + thorSettings);
+                "hold60", "off", "skip_layers", "off", "keep_gpu_up", "on", "pso_async", "on").entrySet()), "Ocarina of Time on Thor with Turnip: " + thorSettings);
         check(Integer.valueOf(0).equals(Recommend.cap(thorSettings.get("fps_cap"), true)), "no host cap on Thor with Turnip");
         check(Recommend.prefKeys(Recommend.HOLD60, false).equals(List.of("hold60")) &&
                 Recommend.prefKeys(Recommend.SKIP_LAYERS, false).equals(List.of("vk_skip_layers")), "reset frame hold and hidden layer choices");

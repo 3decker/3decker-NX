@@ -45,6 +45,9 @@ public final class NupJvmTest {
         b[0x70] = (byte) 0x80;
         b[0x80] = 'A'; b[0x81] = 'C'; b[0x82] = 'I'; b[0x83] = '0';
         for (int i = 0; i < 8; i++) b[0x90 + i] = (byte) (id >>> (8 * i));
+        b[0xe] = 44;   // the main thread: priority 44, core 0
+        b[0x74] = 0x50; b[0x80 + 0x30] = 0x40; b[0x80 + 0x34] = 8;   // two kernel capabilities: a system call mask, then ThreadInfo, priorities 28 to 59, cores 0 to 2 (0 to 5 with extra)
+        b[0xc0] = 0x0f; b[0xc4] = (byte) 0xb7; b[0xc5] = 0x73; b[0xc7] = (byte) (extra > 0 ? 5 : 2);
         return b;
     }
 
@@ -133,6 +136,39 @@ public final class NupJvmTest {
         check(m.title == null, "meta: a record past the block's end is not read");
     }
 
+    /** What a game's main.npdm says of its threads: the played version's own, nothing (the host's own answers) for anything it does not say */
+    static void threadInfo(File repo, File d, File t) throws IOException, InterruptedException {
+        File dir = new File(t, "cores"); dir.mkdirs();
+        File f = pack(repo, d, new File(dir, "Game [040074A01BF12000][v458752].nup"), "python3", false);
+        String prio = "DM_NPDM_PRIO=0xffffffff0000000";
+        for (File game : new File[] {f, d}) {
+            check(DumpLayout.npdmEnv(game, 0, 0).equals(List.of("DM_NPDM_CORES=0x7", prio, "DM_NPDM_MAIN=44,0")), "threads: the base's cores 0 to 2, " + game.getName());
+            check(DumpLayout.npdmEnv(game, 0, 458752).equals(List.of("DM_NPDM_CORES=0x3f", prio, "DM_NPDM_MAIN=44,0")), "threads: the update's cores 0 to 5, " + game.getName());
+            check(DumpLayout.npdmEnv(game, 1, 0).isEmpty(), "threads: a program it has not, " + game.getName());
+        }
+        check(DumpLayout.npdmEnv(new File(dir, "none.nup"), 0, 0).isEmpty() && DumpLayout.npdmEnv(new File(dir, "none"), 0, 0).isEmpty(), "threads: no file");
+        byte[] good = npdm(1, 0);
+        check(Pack.coreMask(good) == 7 && Pack.prioMask(good) == 0x0FFFFFFFF0000000L, "threads: a whole file");
+        byte[] deep = good.clone(); deep[0x1c] = deep[0x1d] = 0; deep[0x1e] = 0; deep[0x1f] = 1;
+        check(Pack.npdmEnv(deep).contains("DM_NPDM_STACK=16777216") && !Pack.npdmEnv(good).toString().contains("STACK"), "threads: a first thread that needs 16 MiB of stack");
+        for (int n = 0; n < 0xc8; n++) check(Pack.npdmEnv(Arrays.copyOf(good, n)).isEmpty(), "threads: cut at " + n);
+        int[][] damage = {{0, 'X'}, {0x70, 0x10}, {0x77, 0x7f}, {0xb0, 0x3c}, {0xb7, 0x7f}, {0xc4, 0x3f}, {0xc6, 3}, {0xc7, 8}};   // magic, ACI0 place and size, list place and size, no ThreadInfo, first core after the last, core 8
+        for (int[] x : damage) {
+            byte[] bad = good.clone(); bad[x[0]] = (byte) x[1];
+            check(Pack.coreMask(bad) == 0, "threads: damaged at " + Integer.toHexString(x[0]));
+        }
+        byte[] b = good.clone(); b[0xe] = 30; b[0xf] = 2;
+        check(Pack.npdmEnv(b).contains("DM_NPDM_MAIN=30,2"), "threads: the main thread's place");
+        for (int[] x : new int[][] {{0xe, 27}, {0xe, 60}, {0xe, 200}, {0xf, 3}, {0xf, 255}}) {
+            b = good.clone(); b[x[0]] = (byte) x[1];
+            check(Pack.npdmEnv(b).size() == 2, "threads: a main thread the file does not allow, " + x[1]);
+        }
+        b = good.clone(); b[0xc4] = (byte) 0xf7; b[0xc5] = 3;   // lowest 63, highest 0
+        check(Pack.prioMask(b) == -1L, "threads: every priority");
+        b[0xc4] = 0x07; b[0xc5] = 4;   // lowest 0, highest 1
+        check(Pack.prioMask(b) == 0, "threads: priorities the wrong way round");
+    }
+
     public static void main(String[] args) throws Exception {
         if (args[0].equals("editions")) { editions(new File(args[1])); System.out.println("ok " + n); return; }
         if (args[0].equals("real")) { real(new File(args[1]), new File(args[2])); System.out.println("ok " + n); return; }
@@ -166,6 +202,7 @@ public final class NupJvmTest {
         }
         folderRows(t);
         dumps(repo, d, t);
+        threadInfo(repo, d, t);
         System.out.println("ok " + n);
     }
 

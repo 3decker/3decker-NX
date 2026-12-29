@@ -137,7 +137,7 @@ def resolutionOf = { String game -> !renderOf(game).isEmpty() ? renderOf(game) :
 // The RomFS checks (game.tsv romfs_check rows, as "<path>|<line>|<expected or main>", ';' between them: Profile.romfsChecks, RomfsCheck.java)
 def romfsChecksOf = { String game -> tsvRows(game, 'romfs_check').findAll { it.size() >= 4 }.collect { c -> [c[1].trim(), c[2].trim(), c[3].trim().replaceAll(/[\\"]/, ' ')].join('|') }.join(';') }
 // The profile's GPU timestamp mode (game.tsv gpu_timestamps: segment or submission, the host's default when it has no row): Game settings › GPU timing names it as "Game default"
-def gpuTsOf = { String game -> tsvRows(game, 'gpu_timestamps').with { rs -> rs.isEmpty() || rs[0].size() < 2 ? 'submission' : rs[0][1].trim() } }
+def gpuTsOf = { String game -> tsvRows(game, 'gpu_timestamps').with { rs -> rs.isEmpty() || rs[0].size() < 2 ? 'segment' : rs[0][1].trim() } }
 // The profile's default Game resolution (game.tsv android_window: one of Prefs.WINDOWS; empty without the key: the main screen's default)
 def windowOf = { String game -> tsvRows(game, 'android_window').with { rs -> rs.isEmpty() || rs[0].size() < 2 ? '' : rs[0][1].trim() } }
 // How the game keeps its speed at low frame rates (game.tsv fps_decouple): "1" for sead (its speed follows its measured frame rate: the launcher offers a frame limit instead of
@@ -247,10 +247,10 @@ def recommendOf = { String game ->
             else if (k == 'fps_cap') take(limited ? ['60', '45', '40', '30', '20'] : ['own', '60', '30', '20', '15'], true)
             else if (k == 'drs') take(['off', '80', '70', '60', '50', '40', '30'], drsOf(game) == '1')
             else if (k == 'vegetation') take(['on', 'off'], !tsvRows(game, 'mesh_vegetation_cut').isEmpty())
-            else if (k in ['keep_gpu_up', 'pso_async', 'predict_pipelines', 'skip_query_waits']) take(['on', 'off'], true)
+            else if (k in ['keep_gpu_up', 'pso_async', 'skip_query_waits']) take(['on', 'off'], true)
             else if (k == 'skip_layers') take(['on', 'off'], skipLayersOf(game) != '')
             else if (k.startsWith('option.')) take(['on', 'off'], k.substring(7) in opts)
-            else fail("unknown setting $k (res_preset, driver, upscaler, hold60, fps_cap, drs, vegetation, keep_gpu_up, pso_async, predict_pipelines, skip_query_waits, skip_layers, option.<ENV>)")
+            else fail("unknown setting $k (res_preset, driver, upscaler, hold60, fps_cap, drs, vegetation, keep_gpu_up, pso_async, skip_query_waits, skip_layers, option.<ENV>)")
         }
         match + '|' + set.join(' ')
     }.join(';') }
@@ -431,7 +431,7 @@ android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/nxext
 tasks.named('preBuild') { dependsOn nxFont }
 
 // 3DECKER-NX: each game's host data for the shared host (dm/host/game_rt.h): dm/games/game.py hostprofile <id> writes profile.tsv (every #define of the named host's
-// game_profile.h) and copies the profile's shader_edits*.bin / vk_prewarm.bin / vk_progs.bin into assets/hostprofile/<id>/ (Native.load copies them out for the host).
+// game_profile.h) and copies the profile's shader_edits*.bin / vk_prewarm.bin into assets/hostprofile/<id>/ (Native.load copies them out for the host).
 // A game game.py refuses fails the build, as its named host's header would have
 def nxHostProfileOut = layout.buildDirectory.dir('generated/nxhostprofile/assets')
 def nxHostProfiles = tasks.register('nxHostProfiles') {

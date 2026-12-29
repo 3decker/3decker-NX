@@ -413,7 +413,6 @@ final class Prefs {
         if (p.vegetationDetail) out.add(state(Recommend.VEGETATION, Recommend.onOff(fullVegetation(c, titleId)), own(c, "full_vegetation", titleId), r));
         out.add(state(Recommend.KEEP_GPU_UP, Recommend.onOff(keepGpuUp(c, titleId)), own(c, "vk_adpf_span_any", titleId), r));
         out.add(state(Recommend.PSO_ASYNC, Recommend.onOff(psoAsync(c, titleId)), own(c, "vk_pso_async", titleId), r));
-        out.add(state(Recommend.PREDICT_PIPELINES, Recommend.onOff(predictPipelines(c, titleId)), AdvancedSettings.own(c, "DM_VK_PREDICT", titleId) != null, r));
         if (r.containsKey(Recommend.SKIP_QUERY_WAITS)) out.add(state(Recommend.SKIP_QUERY_WAITS, Recommend.onOff(skipQueryWaits(c, titleId)), own(c, "skip_query_waits", titleId), r));
         if (skipLayersGame(titleId)) out.add(state(Recommend.SKIP_LAYERS, Recommend.onOff(skipLayers(c, titleId)), own(c, "vk_skip_layers", titleId), r));
         for (Profile.Option o : p.options) {
@@ -656,14 +655,6 @@ final class Prefs {
      *  programs come late (DM_VK_PSO_ASYNC_BLEND, DM_VK_PSO_ASYNC_LAYER) and every other new pipeline stops the frame while it is made */
     static boolean psoAsync(Context c, String titleId) { return of(c).getBoolean(gameKey("vk_pso_async", titleId), Recommend.bool(rec(c, titleId, Recommend.PSO_ASYNC), true)); }
     static void psoAsync(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("vk_pso_async", titleId), on).commit(); }
-    static boolean predictPipelines(Context c, String titleId) {
-        String value = AdvancedSettings.effective(c, "DM_VK_PREDICT", titleId);
-        return value == null ? Recommend.bool(rec(c, titleId, Recommend.PREDICT_PIPELINES), false) : "1".equals(value);
-    }
-    static void predictPipelines(Context c, String titleId, boolean on) {
-        boolean recommended = Recommend.bool(rec(c, titleId, Recommend.PREDICT_PIPELINES), false);
-        AdvancedSettings.set(c, "DM_VK_PREDICT", titleId, on ? "1" : recommended ? "0" : null);
-    }
     /**
      * RAM saver (per game, off by default): DM_VK_RAM_SAVER=1 trims the Vulkan texture cache to keep the process under 70% of the phone's RAM, with one background
      * compile in play. Lines in env.txt or the game's own lines win.

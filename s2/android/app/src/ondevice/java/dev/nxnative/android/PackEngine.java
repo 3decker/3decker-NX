@@ -152,6 +152,8 @@ final class PackNative {
         File dir = ToolsUnpack.tools(base, version + LAYOUT, () -> app.getAssets().open("pack/python.zip"), PackNative::toolsZip);
         if (!there) Log.i(TAG, "unpacked the packer " + version + " in " + (System.nanoTime() - t0) / 1_000_000 + " ms");
         if (!loaded) {
+            // Python's allocator (dm_pack.c) gives freed memory back at once, not at some later allocation: between two steps there is none. It reads this as the library loads
+            try { Os.setenv("mimalloc_purge_delay", "0", true); } catch (ErrnoException e) { Log.w(TAG, "mimalloc_purge_delay: " + e); }
             System.loadLibrary("nxpack");   // its dependency libpython3.14.so comes from the APK too
             loaded = true;
         }

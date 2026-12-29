@@ -1538,9 +1538,6 @@
     <string name="boot_hold_step_compute">Compute-Pipelines</string>
     <string name="boot_hold_step_predicted">Vorhergesagte Pipelines</string>
     <string name="boot_hold_step_heavy">Langsamste vorhergesagte Pipelines</string>
-    <string name="game_predict_pipelines">Unbekannte Pipelines vorhersagen</string>
-    <string name="game_predict_pipelines_on">Schätzt Pipelines für noch nicht besuchte Orte und erstellt sie einmal beim Spielstart. Braucht bis zu 1 GB Speicherplatz und kaum Arbeitsspeicher.</string>
-    <string name="game_predict_pipelines_off">Nur aufgezeichnete Pipelines werden erstellt</string>
     <string name="boot_hold_finishing">Bereits laufende Pipelines werden fertig kompiliert: %1$d</string>
     <string name="boot_hold_start_now">Jetzt starten</string>
     <string name="boot_hold_count">%1$s von %2$s</string>

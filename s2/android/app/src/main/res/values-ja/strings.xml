@@ -1565,9 +1565,6 @@
     <string name="boot_hold_step_compute">コンピュートパイプライン</string>
     <string name="boot_hold_step_predicted">予測したパイプライン</string>
     <string name="boot_hold_step_heavy">予測した最も遅いパイプライン</string>
-    <string name="game_predict_pipelines">未使用のパイプラインを予測</string>
-    <string name="game_predict_pipelines_on">まだ訪れていない場所のパイプラインを予測し、ゲーム起動時に一度だけビルドします。ストレージを最大1 GB使用し、メモリはほとんど使用しません。</string>
-    <string name="game_predict_pipelines_off">記録済みのパイプラインのみビルドします</string>
     <string name="boot_hold_finishing">コンパイル中のパイプラインを仕上げています：%1$d</string>
     <string name="boot_hold_start_now">今すぐ起動</string>
     <string name="boot_hold_count">%1$s / %2$s</string>

@@ -1663,9 +1663,6 @@
     <string name="boot_hold_step_compute">Compute pipelines</string>
     <string name="boot_hold_step_predicted">Predicted pipelines</string>
     <string name="boot_hold_step_heavy">Slowest predicted pipelines</string>
-    <string name="game_predict_pipelines">Predict unseen pipelines</string>
-    <string name="game_predict_pipelines_on">Guesses pipelines for places not visited yet and builds them once when the game starts. Uses up to 1 GB of storage and almost no memory.</string>
-    <string name="game_predict_pipelines_off">Only recorded pipelines are built</string>
     <string name="boot_hold_finishing">Finishing the pipelines already compiling: %1$d</string>
     <string name="boot_hold_start_now">Start now</string>
     <string name="boot_hold_count">%1$s of %2$s</string>

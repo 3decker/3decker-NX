@@ -31,6 +31,11 @@ file(SHA256 "${SCAN_SOURCE}" SCAN_SHA256)
 add_library(rewrite_scan SHARED ${SCAN_SOURCE})
 target_compile_definitions(rewrite_scan PRIVATE REWRITE_SOURCE_SHA256="${SCAN_SHA256}")
 target_compile_options(rewrite_scan PRIVATE -O3 -Wall -Wextra)
+# The translator of 32-bit games' code (dm/tools/arm32_module.py loads it)
+add_library(nxarm32 SHARED ${ROOT}/dm/tools/arm32_xlate.c)
+target_compile_definitions(nxarm32 PRIVATE ARM32_LIBRARY)
+target_include_directories(nxarm32 PRIVATE ${ROOT}/dm/host)
+target_compile_options(nxarm32 PRIVATE -O2 -Wall -Wno-unused-function)
 
 set(HOST ${ROOT}/dm/host)
 set(GFX ${ROOT}/dm/gfx)
@@ -44,7 +49,7 @@ get_filename_component(companion_src "${companion_api}" DIRECTORY)
 add_subdirectory("${companion_src}" ${CMAKE_CURRENT_BINARY_DIR}/companion)
 
 # Mach-O assembly → ELF assembly (macho_asm_to_elf.py), so the Apple sources stay as they are
-set(ASM_IN ${HOST}/entry.S ${GFX}/nvn/nvn_entry.S ${GFX}/nvn/nvn_thunks.S)
+set(ASM_IN ${HOST}/entry.S ${HOST}/arm32_entry.S ${GFX}/nvn/nvn_entry.S ${GFX}/nvn/nvn_thunks.S)
 set(ASM_OUT)
 foreach(s ${ASM_IN})
   get_filename_component(n ${s} NAME_WE)
@@ -57,6 +62,12 @@ endforeach()
 
 # The host: every C file of dm/host but the Apple-only ones (the same wildcard as the Makefile, so a new hle_*.c needs no change here)
 file(GLOB HOST_C CONFIGURE_DEPENDS ${HOST}/*.c)
+# The calls from a 32-bit game's code into the host, one thunk for each kind
+file(GLOB_RECURSE ARM32_IN CONFIGURE_DEPENDS ${HOST}/*.c ${GFX}/*.c)
+add_custom_command(OUTPUT ${GEN}/arm32/arm32_thunks.h
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/dm/tools/arm32_thunks.py ${GEN}/arm32/arm32_thunks.h
+  DEPENDS ${ROOT}/dm/tools/arm32_thunks.py ${ROOT}/dm/tools/arm32_exceptions.py ${ROOT}/dm/tools/gen_arm32_bridges.py ${ARM32_IN})
+set_source_files_properties(${HOST}/arm32_bridge.c PROPERTIES OBJECT_DEPENDS ${GEN}/arm32/arm32_thunks.h INCLUDE_DIRECTORIES ${GEN}/arm32)
 list(REMOVE_ITEM HOST_C ${HOST}/hle_movie_avc.c)   # VideoToolbox: dm/host/plat/movie_avc_android.c stands in
 list(APPEND HOST_C ${HOST}/plat/plat_android.c ${HOST}/plat/movie_avc_android.c ${HOST}/plat/front_android.c)
 # Local wireless (nn::ldn) over IP: pokopia-native's portable co-op module, wired by dm/host/hle_coop.c and inert unless DM_COOP is set. The module is a pinned
@@ -163,7 +174,7 @@ add_custom_command(OUTPUT "${nx_converter}"
   COMMAND "${CMAKE_COMMAND}" -E env
     "CC_aarch64_linux_android=${nx_cc}" "AR_aarch64_linux_android=${CMAKE_AR}"
     "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=${nx_cc}"
-    "CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS=-C link-arg=-Wl,-z,max-page-size=16384"
+    "CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS=-C link-arg=-Wl,-z,max-page-size=16384 --remap-path-prefix=$ENV{HOME}=~"   # panic messages name source files: not with the builder's home folder
     "${NX_CARGO}" build --release --locked --manifest-path "${nx_stage}/ffi/Cargo.toml"
     --target aarch64-linux-android --target-dir "${nx_cargo_dir}"
   DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/nx_restore.rs" "${nx_patch}" ${nx_rust_src} "${nx_ffi}/Cargo.lock" "${nx_ffi}/Cargo.toml" "${nx_ffi}/build.rs" "${nxformat_SOURCE_DIR}/packer/Cargo.toml"
@@ -249,6 +260,9 @@ function(nxhost_add tgt game)
     target_compile_definitions(${tgt} PRIVATE NX_FSR4_NPU=1)
   endif()
   target_compile_definitions(${tgt} PRIVATE _GNU_SOURCE DM_NUP_ZSTD DM_NXFORMAT NX_COOP_VENDOR=${NX_COOP_VENDOR} $<$<BOOL:${NX_LSFG}>:NX_LSFG>)
+  # On in every build tested on devices since Dev 671 (until Dev 730 only the private build script set them): vertex and index ranges with holes and geometry in sparse
+  # buffers, the release library's debug calls, an interrupted heavy compute compile tried once more, and those compiles saved every 120 s
+  target_compile_definitions(${tgt} PRIVATE DM_VK_GEOM_TRIAL=1 DM_VK_SPARSE_GEOMETRY=1 DM_RELEASE_DIAGNOSTICS_TRIAL=1 DM_VK_HC_CHUNK_SEC=120 DM_VK_HC_RETRY=1)
   # As the Mac host (-O1 -g -Wall -Wno-unused-function). Hidden visibility: the assembly reaches C symbols with adrp, which a shared library allows only for symbols it binds itself
   # -Wno-format: the host prints uint64_t with %ll* (unsigned long long on Darwin, unsigned long on Linux: the same 64 bits)
   target_compile_options(${tgt} PRIVATE -O1 -g -Wall -Wno-unused-function -Wno-format -fvisibility=hidden)

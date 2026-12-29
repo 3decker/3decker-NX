@@ -1564,9 +1564,6 @@
     <string name="boot_hold_step_compute">Pipeline komputasi</string>
     <string name="boot_hold_step_predicted">Pipeline yang diprediksi</string>
     <string name="boot_hold_step_heavy">Pipeline prediksi paling lambat</string>
-    <string name="game_predict_pipelines">Prediksi pipeline yang belum dijumpai</string>
-    <string name="game_predict_pipelines_on">Memperkirakan pipeline untuk lokasi yang belum dikunjungi dan mengompilasinya sekali saat game dimulai. Menggunakan ruang hingga 1 GB dan hampir tidak memakai memori.</string>
-    <string name="game_predict_pipelines_off">Hanya pipeline yang direkam yang dikompilasi</string>
     <string name="boot_hold_finishing">Menyelesaikan pipeline yang sedang dikompilasi: %1$d</string>
     <string name="boot_hold_start_now">Mulai sekarang</string>
     <string name="boot_hold_count">%1$s dari %2$s</string>

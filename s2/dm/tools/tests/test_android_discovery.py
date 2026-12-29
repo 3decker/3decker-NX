@@ -2,8 +2,10 @@
 import hashlib
 from importlib.util import find_spec
 import os
+import re
 import signal
 from pathlib import Path
+import shutil
 import struct
 import sys
 import tempfile
@@ -80,13 +82,23 @@ class Discovery(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'different dump metadata'): self.discover()
         self.assertNotEqual(g.get('survey_key'), self.discover(self.root / 'other-build').get('survey_key'))
 
+    def test_control_beside_a_nested_program(self):
+        # The console's layout keeps each content at program/0/, with the code in program/0/program/ when another content shares the index
+        nested = self.base / 'program/0/program'; nested.mkdir(parents=True)
+        for part in ('exefs', 'romfs'): (self.base / part).rename(nested / part)
+        package = pack_dump.base_dir(self.dump)
+        self.assertEqual(package, nested)
+        places = (self.base / 'control', self.base / 'program/0/control', nested / 'control')
+        for i, place in enumerate(places):
+            if i: places[i - 1].rename(place)
+            g = android_profile.discover(self.root / f'p{i}', TITLE, 0, nested / 'exefs', nested / 'romfs', pack_dump.control_roots(package), {}, can_create=True)
+            self.assertEqual((g.get('name'), g.builds()['v0']['display']), ('Test App', '1.2.3'), place)
+        self.assertEqual(pack_dump.control_roots(self.base), [self.base])   # never the dump's own folder
+
     def test_switch_program(self):
         app = 0x0100ACED00001000
         meta = bytearray(npdm(app))
         path = self.exe / 'main.npdm'
-        path.write_bytes(meta)
-        with self.assertRaisesRegex(ValueError, '32-bit'):
-            android_profile.discover(self.profiles, app, 0, self.exe, self.rom, [self.base], {}, can_create=True)
         meta[0xc] = 1
         path.write_bytes(meta)
         g = android_profile.discover(self.profiles, app, 0, self.exe, self.rom, [self.base], {}, can_create=True)
@@ -103,30 +115,108 @@ class Discovery(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'survey tools changed'):
                 android_profile.discover(self.profiles, TITLE, 0, self.exe, self.rom, [self.base], {}, can_create=False)
             self.assertEqual(self.discover().get('survey_revision'), 'updated')
-        self.assertFalse(g.table('split.tsv').exists())
+
+    def test_newer_tools_with_the_same_survey_keep_the_split(self):
+        g = self.discover()
+        tables = {n: f'published {n}' for n in ('shader_map.tsv', 'shader_facts.tsv', 'shader_pairs.tsv', 'pso_pairs.tsv', 'split.tsv')}
+        def publish():
+            for n, text in tables.items(): g.table(n).write_text(text)
+        publish()
+        android_profile.replace_value(g, 'mem_used', '0x5000000')   # written after the survey (refine_memory)
+        inputs = android_profile.game.Game(g.dir)
+        with mock.patch.object(android_profile, 'generator_revision', return_value='updated'): new = self.discover()
+        self.assertEqual({n: g.table(n).read_text() for n in tables}, tables)
+        shader = lambda x: [r for r in x.rows if r[0].startswith(('nvn_', 'shader_'))]
+        self.assertEqual((new.get('survey_revision'), shader(new)), ('updated', shader(inputs)))
+        # the split found NVN shaders where the survey could not tell: that stays known
+        with mock.patch.object(android_profile, 'renderer', return_value='unknown'), mock.patch.object(android_profile, 'generator_revision', return_value='unsure'):
+            self.assertEqual(self.discover().get('graphics'), 'nvn')
+        self.assertTrue(g.table('split.tsv').exists())
+        # another answer for the shaders: they are split again
+        android_profile.replace_value(g, 'shader_groups', '/=elsewhere')
+        with mock.patch.object(android_profile, 'generator_revision', return_value='later'): self.discover()
+        self.assertFalse(g.table('split.tsv').exists() or g.table('pso_pairs.tsv').exists())
+        self.assertNotEqual(g.table('shader_map.tsv').read_text(), tables['shader_map.tsv'])
+
+    def test_a_damaged_survey_is_made_again_and_a_whole_split_stays(self):
+        # a sudden restart of the phone: a file has its length and holds only zeros, or nothing
+        for old_keys, lose, stays in (False, 'game.tsv', True), (True, 'game.tsv', True), (False, 'shader_map.tsv', False), (False, 'split.tsv', False):
+            for content in bytes, (lambda n: b''):
+                with self.subTest(lose=lose, old_keys=old_keys, content=content(2)):
+                    g = self.discover()
+                    if old_keys: g.table('game.tsv').write_text(''.join(r for r in g.table('game.tsv').read_text().splitlines(True) if not r.startswith('shader_key_skip\t')))
+                    for n in split_android.TABLES: g.table(n).write_text(f'published {n}')
+                    g = game.Game(g.dir)
+                    g.table('split.tsv').write_text(f'game\t{g.id}\ninputs\t{dmsh_chain.inputs(g)}\ncount\t3\n')
+                    split = {p.name: p.read_bytes() for p in g.dir.iterdir() if p.name != 'game.tsv'}
+                    tsv = g.table('game.tsv'); tsv.write_bytes(content(tsv.stat().st_size))
+                    if lose != 'game.tsv': p = g.table(lose); p.write_bytes(content(p.stat().st_size))
+                    self.assertTrue(android_profile.damaged(g.dir))
+                    with self.assertRaises(android_profile.StaleSurvey): android_profile.discover(self.profiles, TITLE, 0, self.exe, self.rom, [self.base], {}, can_create=False)
+                    new = self.discover()
+                    self.assertFalse(android_profile.damaged(new.dir))
+                    self.assertEqual(new.table('split.tsv').exists(), stays)
+                    if stays:
+                        self.assertEqual({p.name: p.read_bytes() for p in new.dir.iterdir() if p.name != 'game.tsv'}, split)
+                        self.assertEqual(new.get('shader_key_skip', ''), '' if old_keys else '0x770+0x78')
+                    shutil.rmtree(new.dir)
+
+    def test_shader_key_range_only_for_new_packs(self):
+        g = self.discover()
+        self.assertEqual(g.get('shader_key_skip'), '0x770+0x78')
+        with mock.patch.object(android_profile, 'generator_revision', return_value='updated'):
+            self.assertEqual(self.discover().get('shader_key_skip'), '0x770+0x78')
+        # A pack surveyed before the row: its prepared shaders have unmasked keys.
+        old = g.table('game.tsv')
+        old.write_text(''.join(r for r in old.read_text().splitlines(True) if not r.startswith('shader_key_skip\t')))
+        with mock.patch.object(android_profile, 'generator_revision', return_value='later'):
+            g = self.discover()
+        self.assertEqual((g.get('survey_revision'), g.get('shader_key_skip', '')), ('later', ''))
 
     def test_independent_title_and_renderer(self):
         first = self.discover()
         other_id = TITLE + 0x200000
         p = self.exe / 'main.npdm'; b = bytearray(p.read_bytes())
         struct.pack_into('<Q', b, 0x90, other_id); p.write_bytes(b)
-        (self.exe / 'main').write_bytes(module('other', ('vkCreateDevice',)))
+        (self.exe / 'main').write_bytes(module('other', ('vkCreateDevice', 'vkCmdDrawMeshTasksEXT')))   # one the Metal layer lacks
+        (self.exe / 'subsdk7').write_bytes(module('loader', (), ('vkCreateDevice', 'vkCmdDrawMeshTasksEXT')))   # the console's Vulkan loader: would take every vk* call
         other = android_profile.discover(self.profiles, other_id, 32, self.exe, self.rom, [self.base], {}, can_create=True)
         self.assertEqual(other.get('modules'), 'main sdk')
         self.assertEqual(other.get('graphics'), 'vulkan')
         self.assertNotEqual(first.get('survey_key'), other.get('survey_key'))
         self.assertEqual(game.Game(first.dir).get('graphics'), 'nvn')
         args = [self.rom, self.exe / 'main', self.root / 'pkg', *[self.root / n for n in split_android.TABLES]]
-        log = self.root / 'unsupported.log'
-        rc = pack_android.run_in_process(REPO / 'scripts/split_android.py', args, {'DM_GAME': other.id}, log)
-        self.assertNotEqual(rc, 0)
-        self.assertIn('uses guest vulkan', log.read_text())
+        log = self.root / 'split.log'
+        # A game that draws with Vulkan itself: nothing to scan, said in the marker, and a pack without a library
+        with mock.patch('shader_split.main') as scan:
+            self.assertEqual(pack_android.run_in_process(REPO / 'scripts/split_android.py', args, {'DM_GAME': other.id}, log), 0, log.read_text())
+        scan.assert_not_called()
+        self.assertEqual(dict(r.split('\t') for r in other.table('split.tsv').read_text().splitlines()),
+                         {'game': other.id, 'inputs': dmsh_chain.inputs(other), 'count': '0', 'none': '1'})
+        self.assertTrue((self.root / 'pkg').is_dir() and all((self.root / n).is_file() for n in split_android.TABLES))
+        self.assertIsNone(pack_android.pack_shaders(None, other, self.root, self.root / 'pack', None, generated=True))
+        android_profile.replace_value(other, 'graphics', 'ambiguous')
+        self.assertNotEqual(pack_android.run_in_process(REPO / 'scripts/split_android.py', args, {'DM_GAME': other.id}, log), 0)
+        self.assertIn('multiple guest graphics APIs', log.read_text())
         self.assertFalse(other.table('split.tsv').exists())
 
-    def test_invalid_modules_and_architecture(self):
+    def test_32bit_game(self):   # its code is translated (dm/tools/arm32_module.py), the survey is the same
         p = self.exe / 'main.npdm'; b = bytearray(p.read_bytes()); b[0xc] = 0; p.write_bytes(b)
-        with self.assertRaisesRegex(ValueError, '32-bit'): self.discover()
-        b[0xc] = 1; p.write_bytes(b)
+        g = self.discover(); self.assertEqual((g.get('graphics'), g.get('modules')), ('nvn', 'main subsdk1 subsdk4 sdk'))
+
+    def test_opengl_game(self):
+        (self.exe / 'main').write_bytes(module('other', ('eglCreateWindowSurface', 'glShaderSource')))
+        (self.exe / 'subsdk7').write_bytes(module('gpu', (), ('eglCreateWindowSurface', 'glShaderSource', 'SDK MW+Nintendo+NintendoSDK_OpenGL-18_3_0-Release')))   # NVIDIA's driver: never loaded
+        g = self.discover()
+        self.assertEqual((g.get('graphics'), g.get('modules')), ('gl', 'main sdk'))
+        args = [self.rom, self.exe / 'main', self.root / 'pkg', *[self.root / n for n in split_android.TABLES]]; log = self.root / 'split.log'
+        with mock.patch('shader_split.main') as scan:
+            self.assertEqual(pack_android.run_in_process(REPO / 'scripts/split_android.py', args, {'DM_GAME': g.id}, log), 0, log.read_text())
+        scan.assert_not_called()
+        self.assertIn('none\t1\napi\tgl\n', g.table('split.tsv').read_text())
+        self.assertIsNone(pack_android.pack_shaders(None, g, self.root, self.root / 'pack', None, generated=True))
+
+    def test_invalid_modules_and_architecture(self):
         (self.exe / 'unexpected').write_bytes(module('unexpected'))
         with self.assertRaisesRegex(ValueError, 'unsupported ExeFS module'): self.discover()
         self.assertFalse(self.profiles.exists())
@@ -177,12 +267,18 @@ class Discovery(unittest.TestCase):
                     self.assertEqual(run('--keep-code'), 4, log.read_text())
                     self.assertIn('survey tools changed', log.read_text())
                     self.assertEqual(run('--code-only'), 0, log.read_text())
-                    self.assertFalse(g.table('split.tsv').exists())
-                    # the launcher's code update after a survey-tools change: its pack step (with shaders) must ask for the split again (exit 4), not stop on the emptied map
+                    self.assertEqual(g.table('split.tsv').read_text(), 'completed split')   # the same survey: its split stays
+                    g.table('split.tsv').unlink()
+                    # the launcher's code update after a survey that differs for the shaders: its pack step (with shaders) must ask for the split again (exit 4), not stop on the emptied map
                     cache = self.root / 'empty-cache'; cache.mkdir(exist_ok=True)
                     args = [dump, '--out', out, '--keep-code', '--in-process', '--shader-cache', cache]
                     self.assertEqual(pack_android.run_in_process(REPO / 'scripts/pack_android.py', args, {'DM_GAMES_DIR': str(profiles)}, log), 4, log.read_text())
                     self.assertIn('surveyed again since its shader split', log.read_text())
+                    # a sudden restart of the phone left the survey at its length with only zero bytes: the pack step asks for a new one, and the rewrite step makes it
+                    tsv = g.table('game.tsv'); tsv.write_bytes(bytes(tsv.stat().st_size))
+                    self.assertEqual(run('--keep-code'), 4, log.read_text())
+                    self.assertEqual(run('--code-only'), 0, log.read_text())
+                    self.assertFalse(android_profile.damaged(g.dir))
                 self.assertEqual(run('--keep-code'), 0, log.read_text())
                 profile = (out / 'game.tsv').read_bytes()
                 self.assertIn(b'mem_used\t0x4000000', profile)
@@ -194,6 +290,110 @@ class Discovery(unittest.TestCase):
                 results.append(([l for l in pack if l.startswith(('modules\t', 'source_build\t', 'build\t'))], (out / 'main.patched.bin').read_bytes()))
             self.assertEqual(*results)
             self.assertFalse(stand.exists())
+
+    def test_a_game_prepared_without_its_profile_gets_a_survey(self):
+        """DM_GAMES_FIRST=1, as the app sets it for a game that starts without its profile: the tools' folder of that title must not stand in for the survey that is still to be made"""
+        if not find_spec('capstone') or not find_spec('lz4') or not find_spec('lz4.block'):
+            self.skipTest('android-pack dependency group required')
+        tools = self.root / 'tools'; own = self.discover(tools).dir / 'game.tsv'
+        own.write_text(own.read_text().replace('provisional\t1\n', '').replace('name\tTest App', 'name\tBy hand'))
+        log = self.root / 'pack.log'
+        def run(mode, first):
+            env = {'DM_GAMES_DIR': str(self.profiles), 'DM_GAMES_FIRST': first}
+            code = pack_android.run_in_process(REPO / 'scripts/pack_android.py', [self.dump, '--out', self.root / f'out{first}', mode, '--in-process', '--no-shaders'], env, log)
+            self.assertEqual(code, 0, log.read_text())
+            return (self.profiles / f'{TITLE:016X}/game.tsv')
+        with mock.patch.object(game, 'HERE', tools):
+            self.assertFalse(run('--code-only', '').exists(), 'the profile is used without the switch')
+            survey = run('--code-only', '1')
+            self.assertIn('provisional\t1', survey.read_text())
+            run('--keep-code', '1')
+            self.assertIn('Test App', (self.root / 'out1/game.tsv').read_text())
+
+    @unittest.skipUnless(hasattr(os, 'fork') and find_spec('capstone') and find_spec('lz4'), 'fork and the android-pack dependency group required')
+    def test_a_preparation_ended_at_any_point_goes_on_to_the_same_pack(self):
+        """Android ends the process without a word (memory, a restart of the phone). At each file the steps put in its place, in turn: the next run finishes the pack
+        as if nothing had happened"""
+        modes = '--code-only', '--keep-code'
+
+        def run(root, mode):
+            args = [self.dump, '--out', root / 'pack', mode, '--in-process', '--no-shaders']
+            return pack_android.run_in_process(REPO / 'scripts/pack_android.py', args, {'DM_GAMES_DIR': str(root / 'profiles')}, root / 'pack.log')
+
+        def files(root):   # a few KB of a survey's own temporary files can stay behind: android_profile.py cannot sweep them, any change to it makes every game's survey again
+            return {str(p.relative_to(root)): p.read_bytes() for d in ('pack', 'profiles') for p in sorted((root / d).rglob('*')) if p.is_file() and p.suffix != '.log' and not re.search(r'/(\.survey-|tmp)[^/]*(/|$)', str(p.relative_to(root)))}
+
+        whole = self.root / 'whole'; whole.mkdir()
+        for mode in modes: self.assertEqual(run(whole, mode), 0, (whole / 'pack.log').read_text())
+        want = files(whole)
+        cut = 0
+        while True:
+            root = self.root / f'cut-{cut}'; root.mkdir()
+            pid = os.fork()
+            if not pid:
+                try:
+                    left, real = [cut], {n: getattr(os, n) for n in ('replace', 'rename')}
+                    def ends(name, left=left, real=real):
+                        def move(*a, **k):
+                            if left[0] == 0: os._exit(9)
+                            left[0] -= 1
+                            return real[name](*a, **k)
+                        return move
+                    for n in real: setattr(os, n, ends(n))
+                    for mode in modes:
+                        (root / 'mode').write_text(mode)
+                        if run(root, mode): os._exit(1)
+                    os._exit(0)
+                finally:
+                    os._exit(2)
+            code = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+            if code == 0: break
+            with self.subTest(cut=cut):
+                self.assertEqual(code, 9, (root / 'pack.log').read_text()[-1500:])
+                for mode in modes[modes.index((root / 'mode').read_text()):]:
+                    rc = run(root, mode)
+                    if rc in (3, 4): rc = run(root, modes[0]) or run(root, mode)   # as the launcher does when the pack step asks for the code step
+                    self.assertEqual(rc, 0, (root / 'pack.log').read_text()[-1500:])
+                have = files(root)
+                self.assertEqual(sorted(have), sorted(want))
+                self.assertEqual([n for n in want if have[n] != want[n]], [])
+            cut += 1
+        self.assertGreater(cut, 8)
+
+    def test_selected_nup_display(self):
+        if not find_spec('capstone') or not find_spec('lz4') or not find_spec('lz4.block'):
+            self.skipTest('android-pack dependency group required')
+        import contextlib, io, nup_meta, shutil
+        for version in (65536, 131072):
+            shutil.copytree(self.base, self.dump / 'updates' / str(version))
+        path = write_nup(self.dump, self.root / 'source.nup', '--raw')
+        with contextlib.redirect_stdout(io.StringIO()):
+            for selector, label in (('base', '1.0.0'), ('update/65536', '1.2.3'), ('update/131072', '9.9.9')):
+                nup_meta.set_meta(str(path), selector, None, None, label, None)
+        stand = self.root / 'game.nup'
+        out, log = self.root / 'pack', self.root / 'pack.log'
+        with path.open('rb') as backing, mock.patch.dict(os.environ, {'DM_NUP_FD': f'{backing.fileno()}:{stand}'}):
+            for mode in ('--code-only', '--keep-code', '--keep-code'):
+                args = [stand, '--out', out, mode, '--version', '65536', '--in-process', '--no-shaders']
+                self.assertEqual(pack_android.run_in_process(REPO / 'scripts/pack_android.py', args, {}, log), 0, log.read_text())
+                if mode == '--code-only':
+                    key = (out / 'main.android.key').read_bytes()
+                else:
+                    self.assertEqual((out / 'main.android.key').read_bytes(), key)
+                    self.assertIn(b'build\tv65536\t1.2.3\tmain=', (out / 'game.tsv').read_bytes())
+                    self.assertIn(b'build\tv65536\t?\tmain=', (self.profiles / f'{TITLE:016X}' / 'game.tsv').read_bytes())
+
+    def test_nup_display_records(self):
+        import nup
+        def record(tag, data): return struct.pack('<HHI', tag, 0, len(data)) + data
+        shifted = record(0, b'') + record(3, b'1.2.0') + record(4, b'wrong title')
+        self.assertEqual(nup._meta_version(shifted), '1.2.0')
+        self.assertEqual(nup._meta_version(record(3, b'1.2.0') + record(4, b'wrong title'), True), '1.2.0')
+        self.assertEqual(nup._meta_version(record(4, b' 1.2.3\x00')), '1.2.3')
+        for data in (b'', b'1\tbad', b'a\nb', b'a\x00b', b'\xff', b'v'*16):
+            self.assertIsNone(nup._meta_version(record(4, data)))
+        self.assertIsNone(nup._meta_version(record(4, b'1.0')[:-1]))
+        self.assertIsNone(nup._meta_version(record(4, b'1.0') + b'x'))
 
     def test_curated_variant_overrides_inherited_shared_only(self):
         gdir = self.profiles / f'{TITLE:016X}'
@@ -210,11 +410,11 @@ class Discovery(unittest.TestCase):
             for embedded in (False, True):
                 out = self.root / str(embedded)
                 out.mkdir()
-                pack_android.rewrite(sys.executable, {'main': src}, out, 1, g, in_process=embedded)
+                pack_android.swap_in(out, pack_android.rewrite(sys.executable, {'main': src}, out, 1, g, in_process=embedded))
                 self.assertIn('base cut', (out / 'main.cuts.tsv').read_text())
                 self.assertEqual((out / 'main.patched.bin').read_bytes()[0x40:0x48],
                                  bytes.fromhex('c0035fd6 1f2003d5'))
-                pack_android.rewrite_variants(sys.executable, {'main': src}, out, g, in_process=embedded)
+                pack_android.swap_in(out, pack_android.rewrite_variants(sys.executable, {'main': src}, out, g, in_process=embedded))
                 self.assertIn('wide cut', (out / 'wide/main.cuts.tsv').read_text())
                 self.assertEqual((out / 'wide/main.patched.bin').read_bytes()[0x40:0x48], bytes.fromhex('1f2003d5 1f2003d5'))
                 self.assertEqual((out / 'wide/main.android.key').read_text().strip(), pack_android.rewrite_key(src, g) + ' variant=wide')
@@ -229,6 +429,29 @@ class Discovery(unittest.TestCase):
         with mock.patch.object(pack_android, 'REPO', self.root):
             self.assertEqual(pack_android.rewrite_module_in_process(self.exe / 'main', self.root, 'main', f'{TITLE:016X}', '1', (0, 1000)), 0)
         self.assertNotIn('DM_PATCH_FRONT', os.environ)
+
+    def test_split_rejects_stale_survey_before_reading(self):
+        g = self.discover()
+        profile = g.table('game.tsv')
+        split = self.root / 'split'; split.mkdir()
+        args = [self.rom, self.exe / 'main', split / 'pkg', *[split / n for n in split_android.TABLES]]
+        log = self.root / 'split.log'
+        for stamp in ('old', None):
+            with self.subTest(stamp=stamp):
+                if stamp is None:
+                    profile.write_text(''.join(r for r in profile.read_text().splitlines(True) if not r.startswith('survey_revision\t')))
+                else:
+                    android_profile.replace_value(g, 'survey_revision', stamp)
+                g.table('split.tsv').write_text('previous split')
+                with mock.patch('shader_split.main') as scan:
+                    result = pack_android.run_in_process(REPO / 'scripts/split_android.py', args, {'J': '1'}, log)
+                self.assertEqual(result, 4, log.read_text())
+                self.assertIn('survey tools changed', log.read_text())
+                scan.assert_not_called()
+                self.assertFalse(g.table('split.tsv').exists())
+                self.assertEqual(list(split.iterdir()), [])
+                g = self.discover()
+                self.assertEqual(g.get('survey_revision'), android_profile.generator_revision())
 
     def test_full_split(self):
         try: import lz4.block

@@ -140,12 +140,45 @@ mod tests {
     use crate::import::synthetic_nup::{addon, base, build, update, Node};
 
     const APP: u64 = 0x0400_0000_0000_1000;
+    const HIDDEN: &str = "aw-emulated";
+
+    // Android's shared storage lets an app pass through /storage/emulated but answers ENOENT to a
+    // stat of that folder itself. Do the same for one ancestor of every folder used below.
+    #[no_mangle]
+    unsafe extern "C" fn fstatat(
+        dir: libc::c_int, name: *const libc::c_char, out: *mut libc::stat, flags: libc::c_int,
+    ) -> libc::c_int {
+        type Real = unsafe extern "C" fn(libc::c_int, *const libc::c_char, *mut libc::stat, libc::c_int) -> libc::c_int;
+        if std::ffi::CStr::from_ptr(name).to_bytes() == HIDDEN.as_bytes() {
+            #[cfg(target_os = "macos")]
+            { *libc::__error() = libc::ENOENT; }
+            #[cfg(target_os = "linux")]
+            { *libc::__errno_location() = libc::ENOENT; }
+            return -1;
+        }
+        let real = libc::dlsym(libc::RTLD_NEXT, c"fstatat".as_ptr());
+        assert!(!real.is_null());
+        std::mem::transmute::<*mut libc::c_void, Real>(real)(dir, name, out, flags)
+    }
+
+    #[test]
+    fn missing_folder_is_named() {
+        let missing = std::env::temp_dir().join("aw-no-such-stage");
+        let error = crate::import::SourceRoot::open(&missing).unwrap_err().to_string();
+        assert!(error.contains("aw-no-such-stage"), "{error}");
+        let dir = std::env::temp_dir().join(format!("aw-named-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let error = crate::import::SourceRoot::open(&dir).unwrap().list("romfs/gone", 8).unwrap_err().to_string();
+        assert!(error.contains("romfs"), "{error}");
+        fs::remove_dir(&dir).unwrap();
+    }
 
     #[test]
     fn round_trip() {
         for compressed in [false, true] {
-            let dir = std::env::temp_dir().join(format!("aw-restore-{}-{compressed}", std::process::id()));
-            fs::create_dir(&dir).unwrap();
+            let top = std::env::temp_dir().join(format!("aw-restore-{}-{compressed}", std::process::id()));
+            let dir = top.join(HIDDEN).join("0");
+            fs::create_dir_all(&dir).unwrap();
             let nup = dir.join("game.nup");
             let nx = dir.join("game.nx");
             let index = dir.join("game.nx.index");
@@ -184,6 +217,35 @@ mod tests {
             run("check-nup", &[]).unwrap();
             assert!(nup.metadata().unwrap().len() < original.len() as u64);
 
+            // A disk that fills up at any point and a damaged archive all end in an error, and leave the
+            // archive and its index as they were: they can be the player's only copy.
+            let (whole, kept, listed) = (nup.metadata().unwrap().len(), fs::read(&nx).unwrap(), fs::read(&index).unwrap());
+            let rebuilt = fs::read(&nup).unwrap();
+            unsafe {
+                libc::signal(libc::SIGXFSZ, libc::SIG_IGN);
+                let mut old: libc::rlimit = std::mem::zeroed();
+                assert_eq!(libc::getrlimit(libc::RLIMIT_FSIZE, &mut old), 0);
+                for part in 0..16 {
+                    fs::remove_file(&nup).unwrap();
+                    let full = libc::rlimit { rlim_cur: (whole * part / 16) as _, rlim_max: old.rlim_max };
+                    assert_eq!(libc::setrlimit(libc::RLIMIT_FSIZE, &full), 0);
+                    let ended = run("restore-nup", &[]);
+                    assert_eq!(libc::setrlimit(libc::RLIMIT_FSIZE, &old), 0);
+                    assert!(ended.is_err(), "restored on a full disk ({part}/16)");
+                    assert!(fs::read(&nx).unwrap() == kept && fs::read(&index).unwrap() == listed);
+                    if !nup.exists() { fs::write(&nup, []).unwrap(); }
+                }
+            }
+            for at in (0..kept.len()).step_by(kept.len() / 40 + 1) {
+                let mut damaged = kept.clone();
+                damaged[at] ^= 1;
+                fs::write(&nx, &damaged).unwrap();
+                fs::remove_file(&nup).unwrap();
+                if run("restore-nup", &[]).is_ok() { assert!(fs::read(&nup).unwrap() == rebuilt, "damage at {at} came through"); }
+                if !nup.exists() { fs::write(&nup, []).unwrap(); }
+            }
+            fs::write(&nx, &kept).unwrap();
+
             let mut bad_index = fs::read(&index).unwrap();
             bad_index[SUPERBLOCK + 5] ^= 1;
             fs::write(&index, bad_index).unwrap();
@@ -194,7 +256,7 @@ mod tests {
             fs::write(&nup, build(&[base(APP), update(APP, 65536, 0), addon(APP)], compressed)).unwrap();
             assert!(run("index-nup", &[]).is_err());
             assert!(!index.exists());
-            fs::remove_dir_all(&dir).unwrap();
+            fs::remove_dir_all(&top).unwrap();
         }
     }
 }

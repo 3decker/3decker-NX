@@ -1570,9 +1570,6 @@
     <string name="boot_hold_step_compute">خطوط معالجة الحوسبة</string>
     <string name="boot_hold_step_predicted">خطوط المعالجة المتوقّعة</string>
     <string name="boot_hold_step_heavy">أبطأ خطوط المعالجة المتوقّعة</string>
-    <string name="game_predict_pipelines">توقّع خطوط المعالجة غير المرئية</string>
-    <string name="game_predict_pipelines_on">يخمّن خطوط المعالجة للأماكن التي لم تُزر بعد ويبنيها مرة واحدة عند بدء اللعبة. يستخدم حتى 1 غيغابايت من التخزين وتقريبًا لا ذاكرة.</string>
-    <string name="game_predict_pipelines_off">تُبنى خطوط المعالجة المسجّلة فقط</string>
     <string name="boot_hold_finishing">جارٍ إنهاء خطوط المعالجة قيد التجميع: %1$d</string>
     <string name="boot_hold_start_now">ابدأ الآن</string>
     <string name="boot_hold_count">%1$s من %2$s</string>

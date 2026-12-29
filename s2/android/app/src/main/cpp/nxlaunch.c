@@ -365,7 +365,8 @@ static void host_args(JNIEnv *env, jobjectArray args) {
 }
 
 static int start_host_thread(void) {
-    pthread_attr_t a; pthread_attr_init(&a); pthread_attr_setstacksize(&a, HOST_STACK);
+    const char *e = getenv("DM_NPDM_STACK"); size_t stack = e ? strtoull(e, NULL, 0) : 0;   // what main.npdm gives the first thread, when it is more
+    pthread_attr_t a; pthread_attr_init(&a); pthread_attr_setstacksize(&a, stack > HOST_STACK && stack <= 256u << 20 ? stack : HOST_STACK);
     pthread_t t; int r = pthread_create(&t, &a, host_thread, NULL); pthread_attr_destroy(&a);
     if (r) { fprintf(stderr, "[nxlaunch] cannot start the host thread: %s\n", strerror(r)); return -3; }
     pthread_detach(t);
@@ -771,7 +772,7 @@ JNIEXPORT jstring JNICALL Java_dev_nxnative_android_s2_Native_fsr4Status(JNIEnv 
     (void)cls; char b[160] = ""; if (nxhost_fsr4_status) nxhost_fsr4_status(b, sizeof b, mode, time, size); return (*env)->NewStringUTF(env, b);
 }
 #pragma weak nxhost_ndsr_status
-extern int nxhost_vk_prepare_compute(int (*limit)(void *), void *arg);
+extern int nxhost_vk_prepare_compute(int (*limit)(void *), void *arg), nxhost_vk_prepare_parts(int (*limit)(void *), void *arg), nxhost_vk_prepare_logged(int (*limit)(void *), void *arg);
 typedef struct { JNIEnv *env; jobject supplier; jmethodID get; } import_limit;
 // Only the calling thread samples Android's current limits. No JNI references go to compiler threads.
 static int import_workers(void *arg) {
@@ -785,7 +786,12 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_prepareCompute(JNIEnv
     jclass type = (*env)->GetObjectClass(env, supplier);
     if (!type) return -1;
     import_limit limit = {env, supplier, (*env)->GetMethodID(env, type, "getAsInt", "()I")};
-    return limit.get ? nxhost_vk_prepare_compute(import_workers, &limit) : -1;
+    int rc = limit.get ? nxhost_vk_prepare_compute(import_workers, &limit) : -1;
+    if (rc && rc != -2) return rc;
+    int parts = nxhost_vk_prepare_parts(import_workers, &limit);   // then the graphics pipelines' shader parts, with the same result codes; a compute shader that failed (-2) does not keep them out
+    if (parts) return parts;
+    int logged = nxhost_vk_prepare_logged(import_workers, &limit);   // then the pipelines earlier runs recorded, which an update can have changed
+    return logged ? logged : rc;
 }
 extern void nxhost_vk_stop_import(void);
 JNIEXPORT void JNICALL Java_dev_nxnative_android_s2_Native_stopImport(JNIEnv *env, jclass cls) {

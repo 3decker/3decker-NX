@@ -123,6 +123,16 @@ class ClangTidyOutput(unittest.TestCase):
 
 
 class CompileDatabase(unittest.TestCase):
+    def test_generated_host_headers_before_dry_runs(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(lint, 'REPO', Path(d)), mock.patch.object(lint, 'DB_DIR', Path(d)), \
+             mock.patch.object(lint.subprocess, 'run') as run, mock.patch.object(lint, 'dry_run', return_value=[]), \
+             mock.patch.object(lint, 'make_targets', return_value=[]):
+            with contextlib.redirect_stdout(io.StringIO()):
+                lint.compdb(lint.DEFAULT_GAME)
+            make = run.call_args_list[0].args[0]
+            self.assertEqual(make[0], 'make')
+            self.assertTrue({'game_profile', 'host_msl', 'gen/arm32_thunks.h'} <= set(make), make)
+
     def test_compile_line(self):
         line = ('clang -O1 -g -Wall -Werror -fsanitize=thread -I../gfx/nvn/include -D DM_X=1 -isysroot /sdk -framework Metal -arch arm64 -c hle_hid.c ../gfx/vk/hle_vk.m '
                 '-o dmhost -lz -L/opt/lib -Wl,-dead_strip')

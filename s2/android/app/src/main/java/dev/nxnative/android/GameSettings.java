@@ -541,9 +541,6 @@ final class GameSettings {
         speed.add(track(recRows, Recommend.KEEP_GPU_UP, new Ui.Setting(a, "🌡️", Tx.s(R.string.game_keep_gpu_clock_up), null)
                 .toggle(a, Prefs.keepGpuUp(a, id), (b, on) -> { Prefs.keepGpuUp(a, id, on); refresh[0].run(); })
                 .says(Tx.s(R.string.game_keep_gpu_clock_up_on), Tx.s(R.string.game_keep_gpu_clock_up_off))));
-        speed.add(track(recRows, Recommend.PREDICT_PIPELINES, new Ui.Setting(a, "🔮", Tx.s(R.string.game_predict_pipelines), null)
-                .toggle(a, Prefs.predictPipelines(a, id), (b, on) -> { Prefs.predictPipelines(a, id, on); refresh[0].run(); })
-                .says(Tx.s(R.string.game_predict_pipelines_on), Tx.s(R.string.game_predict_pipelines_off))));
         speed.add(track(recRows, Recommend.DRIVER, new Ui.Setting(a, "🎮", Tx.s(R.string.common_gpu_driver), v -> driver(a, g, again)).value(driverShort(a, id)).chevron(a)));
 
         // Waits affect counted queries only. Keep the two choices visible together.

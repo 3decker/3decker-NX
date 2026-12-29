@@ -19,7 +19,7 @@ class SaveNotice(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_the_host_tells_the_launcher_once(self):
         s = (REPO / 'dm/host/plat/front_android.c').read_text(encoding='utf-8')
-        code = s[s.index('static nxhost_save_failed_fn'):s.index('int main(int argc')]
+        code = s[s.index('static nxhost_save_failed_fn'):s.index("// The game's error messages (front.h)")]
         with tempfile.TemporaryDirectory() as t:
             src, exe = Path(t) / 'n.c', Path(t) / 'n.exe'
             src.write_text('''#include <stdatomic.h>
