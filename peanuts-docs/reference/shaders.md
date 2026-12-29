@@ -792,6 +792,13 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** `find_key` first tries the keys the code builds that way (`code_keys`: each `stp qA, qB, [x0]` with both registers loaded by `ldr q` from an `adrp` page within the 8 instructions before it, a register written by anything else in between dropped), then the windows as before. The right key is the one that decrypts the index start to a short mount point, as for a window. Covered by `dm/tools/tests/test_uepak_key.py` (a synthetic `main` and pak, no game files).
 - **Found on:** [DRAGON QUEST III HD-2D Remake](../../dm/games/01003E601E324000/README.md) (Unreal Engine 4.27): 8 candidate pairs in `main`, the key found in about 2 s.
 
+### Metal Gear Solid 4's VPAK shader archives
+
+- **Symptom:** a full split stops with `[RED] key 651517ffd69ae375: the control magic appears in the code area`, a key that the profile's map does not have.
+- **Cause:** `common/shaders/vfp_Switch.<n>.pak` (magic `VPAK` `03 00 01 00`) hold each shader raw, at any offset: the code area, directly followed by its control section. No reader took them, so `scan_blob` offered them to Big Ant's blob reader (`bigant_shaders`), which pairs by value and sees aligned offsets only. It took a stretch of the archive for a code area, with a control section inside. The check that stops (`record_problem`) is right: `dmsh_build.py` and `vk_android_build.py` cut a record at its first control magic.
+- **Reader:** `ssr_vpak.py` (`#VPAK@<code offset>`). It takes the code area that each control section names (`+0x704`) when it starts right where it should, looks through the archive in pieces, and never hands the file on. The tag is not a single-stage one, because the profile's tables pair only `main`'s vertex shaders. `test_split_vpak.py` covers it on synthetic archives, with the old stop; it was not run on the game's files here.
+- **Found on:** [METAL GEAR SOLID 4](../../dm/games/0100D0B01C4F4002/README.md) 1.4.1. Two other projects read the same layout in the game's archives and found 983 shaders.
+
 ### The split stops on a key from an Unreal pak read as another studio's blob
 
 - **Symptom:** a full split of an Unreal game stops with `[RED] key f99089ceda54d2d9: the control magic appears in the code area`, after `[RED] ... Biomutant-Switch_0_P.pak: 1 of its 4355 control sections paired with a code area`.
