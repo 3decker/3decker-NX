@@ -4697,6 +4697,23 @@
    "area": "app"
   },
   {
+   "id": "2.0.6-juego-al-frente-dos-pantallas",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con dos pantallas o una TV conectada, la biblioteca ya no se pone encima de un juego que está abriendo: a veces lo tapaba y parecía que no arrancaba.",
+    "pt": "Com duas telas ou uma TV conectada, a biblioteca não aparece mais por cima de um jogo que está abrindo: às vezes ela o cobria e parecia que ele não abria.",
+    "en": "With two screens or a TV connected, the library no longer comes up over a game that is starting: now and then it covered the game, which seemed not to start."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.6-hogwarts-switch2-sdk",
    "version": "2.0.6",
    "date": "-",
