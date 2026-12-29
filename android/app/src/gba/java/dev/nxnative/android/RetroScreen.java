@@ -30,6 +30,15 @@ final class RetroScreen {
         Compat.hideBars(a.getWindow());   // Android 10 (Legacy, Mali) has no Window.getInsetsController: called here, it closed every game at its start
     }
 
+    /** Settings › Screen rotation, once the player picked one there: as a Switch game's window (GameOrientation.retro). At the start and after a fold */
+    static void turn(Activity a) {
+        android.view.Display d = Compat.display(a);
+        android.graphics.Rect b = Compat.maxBounds(a);
+        int want = GameOrientation.retro(Prefs.rotation(a), Prefs.rotationPicked(a), d == null || d.getDisplayId() == android.view.Display.DEFAULT_DISPLAY,
+                b.width(), b.height(), a.getResources().getDisplayMetrics().density);
+        if (a.getRequestedOrientation() != want) a.setRequestedOrientation(want);
+    }
+
     static boolean portrait(Activity a) {
         Configuration c = a.getResources().getConfiguration();
         return c.screenHeightDp > c.screenWidthDp;

@@ -104,6 +104,8 @@ public final class Prefs {
     static final int ROTATION_LANDSCAPE = 0, ROTATION_FIXED = 1, ROTATION_REVERSE = 2, ROTATION_AUTO = 3;
     static int rotation(Context c) { return of(c).getInt("rotation", of(c).getBoolean("rotation_auto", false) ? ROTATION_AUTO : ROTATION_LANDSCAPE); }
     static void rotation(Context c, int r) { of(c).edit().putInt("rotation", r).remove("rotation_auto").commit(); }
+    /** 3DECKER-NX: the player picked one in Settings; until then the game screens that turned freely before they read it still do (RetroScreen.turn) */
+    static boolean rotationPicked(Context c) { return of(c).contains("rotation") || of(c).getBoolean("rotation_auto", false); }
     static boolean rotationAuto(Context c) { return rotation(c) == ROTATION_AUTO; }
     static final String[] DISPLAY_NAMES = {"Fit (keep aspect)", "Stretch to screen"};
     static boolean stretch(Context c, String titleId) { return of(c).getBoolean(gameKey("stretch", titleId), false); }
