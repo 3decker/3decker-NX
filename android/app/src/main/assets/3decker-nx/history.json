@@ -5643,6 +5643,23 @@
    ]
   },
   {
+   "id": "2.0.4-consejos-de-driver",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los consejos de driver se revisaron con los reportes de jugadores. En Adreno 732 la app recomienda ahora Mr. Purple T31v2, y la Adreno 642L ya recibe su propio consejo: un Turnip, no el driver del sistema. En Adreno 640, 735 y 810, en Mali y en PowerVR el texto dice mejor qué otro driver probar y qué tan seguro es el consejo. El driver que ya usas no cambia. En prueba.",
+    "pt": "Os conselhos de driver foram revisados com os relatos de jogadores. Na Adreno 732 o app agora recomenda o Mr. Purple T31v2, e a Adreno 642L já recebe o próprio conselho: um Turnip, não o driver do sistema. Nas Adreno 640, 735 e 810, em Mali e em PowerVR o texto diz melhor qual outro driver testar e quão seguro é o conselho. O driver que você já usa não muda. Em teste.",
+    "en": "The driver advice was checked against players' reports. On Adreno 732 the app now recommends Mr. Purple T31v2, and the Adreno 642L gets its own advice: a Turnip build, not the system driver. On Adreno 640, 735 and 810, Mali and PowerVR the text says better which other driver to try and how sure the advice is. The driver you already use does not change. Being tested."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "2.0.4-civilization-vii-cierre-menus",
    "version": "2.0.4",
    "date": "-",
