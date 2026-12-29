@@ -1514,14 +1514,16 @@ static void ssbo_miss(uint64_t key, int st, const vka_res *r) {
 // of that work without a timeline value of its own, so the timeline stops at the compute submission when it is the graphics part that never ends (PRAGMATA's hangs all had such a
 // part right before). DM_VK_CRUMBS=2 says which of them the GPU stopped in
 // 3DECKER-NX: on without the switch in Resident Evil Requiem (reports #3047, #3238, #3244, #3264: the device is lost and nothing names the dispatch), with few lines, so a player's report
-// (about 50 KB) still holds the rest: the dispatches that got no memory for a buffer and those with limited loops (vka_guard_on), HD_FEW of them
-enum { HD_N = 4096, HD_MISS = 6, HD_BUF = 24, HD_FEW = 40 };
-typedef struct { uint64_t fence, key, ind; uint32_t draws, part; int x, y, z; uint8_t nmiss, nbuf, raw; struct { uint64_t addr, size; uint16_t binding; uint8_t what, why, rw; } m[HD_MISS];
+// (about 50 KB) still holds the rest: the dispatches that got no memory for a buffer and those with limited loops (vka_guard_on), HD_FEW of them; and always the dispatch the breadcrumbs
+// say the GPU was in (HD_NEAR before it too), with every buffer and, for an indirect one, the group counts memory holds. Report #3760 stopped in 0d9d7953d2910767, which had every
+// buffer and no limit, so the list left it out. LOLLIPOP CHAINSAW too (#3905, #3004: the device lost in one graphics submission of 2,400 and 2,900 draws, nothing else named)
+enum { HD_N = 4096, HD_MISS = 6, HD_BUF = 24, HD_FEW = 40, HD_NEAR = 2 };
+typedef struct { uint64_t fence, key, ind; uint32_t draws, part, crumb; int x, y, z; uint8_t nmiss, nbuf, raw; struct { uint64_t addr, size; uint16_t binding; uint8_t what, why, rw; } m[HD_MISS];
                  struct { uint64_t addr, size, range; uint16_t binding; uint8_t rw; } b[HD_BUF]; } hd_rec;
 static hd_rec *g_hd, g_hdc; static uint32_t g_hd_n; static int g_hd_lv = -1, g_hd_few;
 uint32_t vka_rp_part(void);
 static int hd_on(void) {
-    if (g_hd_lv < 0) { g_hd_few = (uint64_t)DM_GAME_PROGRAM_ID == 0x0400A58024718000ull && !getenv("DM_VK_HANG_DISP"); int lv = VKA_ENV("DM_VK_HANG_DISP", g_hd_few); if (lv > 0 && !(g_hd = calloc(HD_N, sizeof *g_hd))) lv = 0; g_hd_lv = lv > 0 ? lv : 0;
+    if (g_hd_lv < 0) { g_hd_few = ((uint64_t)DM_GAME_PROGRAM_ID == 0x0400A58024718000ull || (uint64_t)DM_GAME_PROGRAM_ID == 0x0400DD301A686001ull) && !getenv("DM_VK_HANG_DISP"); int lv = VKA_ENV("DM_VK_HANG_DISP", g_hd_few); if (lv > 0 && !(g_hd = calloc(HD_N, sizeof *g_hd))) lv = 0; g_hd_lv = lv > 0 ? lv : 0;
                        if (g_hd_lv) VLOG("DM_VK_HANG_DISP=%d: the last %d dispatches and groups of draws are kept for a GPU hang's report", g_hd_lv, HD_N); }
     return g_hd_lv;
 }
@@ -1537,7 +1539,7 @@ static void hd_bind(const vka_res *r, int ok, uint64_t range) {
     g_hdc.nmiss++;
 }
 static void hd_put(uint64_t key, const p_dispatch *dp) {
-    g_hdc.fence = vka_rp_fence(); g_hdc.part = vka_rp_part(); g_hdc.key = key; g_hdc.ind = dp->ind; g_hdc.x = dp->x; g_hdc.y = dp->y; g_hdc.z = dp->z; g_hdc.draws = 0;
+    g_hdc.fence = vka_rp_fence(); g_hdc.part = vka_rp_part(); g_hdc.key = key; g_hdc.ind = dp->ind; g_hdc.x = dp->x; g_hdc.y = dp->y; g_hdc.z = dp->z; g_hdc.draws = 0; g_hdc.crumb = vka_crumbs_level() >= 2 ? vka_crumb_id() : 0;   // (vka_crumb ran just before)
     g_hd[g_hd_n++ % HD_N] = g_hdc;
 }
 static void hd_draw(uint64_t key) {   // a run of draws between dispatches is one record, with the last one's first shader
@@ -1568,22 +1570,27 @@ void vka_hang_disp_dump(uint64_t f) {   // f: the first unfinished submission
     static const char *const why[] = {"in no virtual pool", "in a virtual pool, page not mapped", "in a virtual pool, mapped"};
     enum { LINES = 400 };
     if (!g_hd) return;
-    int n = 0, shown = 0; uint32_t end = g_hd_n, at = end > HD_N ? end - HD_N : 0;
+    int n = 0, shown = 0; uint32_t last = vka_crumb_last(), end = g_hd_n, at = end > HD_N ? end - HD_N : 0;
     VRED("GPU hang: what was recorded from submission %llu on, oldest first; a part of a later submission above it went to the queue before it and may be what does not end (DM_VK_HANG_DISP)", (unsigned long long)f);
     for (uint32_t i = at; i != end; i++) {
-        const hd_rec *d = &g_hd[i % HD_N]; if (d->fence < f) continue;
-        if (g_hd_few && (d->draws || (!d->nmiss && !vka_guard_on(d->key)))) continue;
-        if (++n > (g_hd_few ? HD_FEW : LINES)) continue;
+        const hd_rec *d = &g_hd[i % HD_N]; int near = last && d->crumb && d->crumb <= last && last - d->crumb <= HD_NEAR; if (d->fence < f && !near) continue;
+        if (g_hd_few && !near && (d->draws || (!d->nmiss && !vka_guard_on(d->key)))) continue;
+        if (++n > (g_hd_few ? HD_FEW : LINES) && !near) continue;
         shown++;
         if (d->draws) { VRED("GPU hang: submission %llu part %u: %u draws, the last with %016llx", (unsigned long long)d->fence, d->part, d->draws, (unsigned long long)d->key); continue; }
         char b[1600]; int o = 0; b[0] = 0;
         for (int k = 0; k < d->nmiss && k < HD_MISS && o < (int)sizeof b - 110; k++)
             o += snprintf(b + o, sizeof b - (size_t)o, "%s binding %u%s at %#llx+%#llx (%s)", k ? "," : "; no memory for", d->m[k].binding, d->m[k].rw ? " (written)" : "", (unsigned long long)d->m[k].addr, (unsigned long long)d->m[k].size,
                           !d->m[k].addr ? "nothing bound" : why[d->m[k].why]);
-        for (int k = 0; g_hd_lv > 1 && k < d->nbuf && k < HD_BUF && o < (int)sizeof b - 80; k++) if (d->b[k].addr)
+        for (int k = 0; (g_hd_lv > 1 || near) && k < d->nbuf && k < HD_BUF && o < (int)sizeof b - 80; k++) if (d->b[k].addr)
             o += snprintf(b + o, sizeof b - (size_t)o, " [%u%s %#llx+%#llx: %#llx]", d->b[k].binding, d->b[k].rw ? "w" : "", (unsigned long long)d->b[k].addr, (unsigned long long)d->b[k].size, (unsigned long long)d->b[k].range);
         VRED("GPU hang: submission %llu part %u: compute %016llx groups %d,%d,%d%s, %u buffers%s, %u without memory%s", (unsigned long long)d->fence, d->part, (unsigned long long)d->key, d->x, d->y, d->z,
              d->ind ? " (indirect)" : "", d->nbuf, d->raw ? " and addresses loaded from memory" : "", d->nmiss, b);
+        if (near) {
+            uint32_t c[3]; char g[96] = "";
+            if (d->ind) { if (vka_vp_read(d->ind, c, sizeof c)) snprintf(g, sizeof g, "; its group counts are now %u,%u,%u", c[0], c[1], c[2]); else snprintf(g, sizeof g, "; its group counts cannot be read"); }
+            VRED("GPU hang:   that one is breadcrumb %u%s%s", d->crumb, d->crumb == last ? ", the last the GPU began: it stopped in it or right after it" : "", g);
+        }
         hd_look(d);
     }
     VRED("GPU hang: %d dispatches and groups of draws from submission %llu on, %d shown (DM_VK_HANG_DISP)", n, (unsigned long long)f, shown);

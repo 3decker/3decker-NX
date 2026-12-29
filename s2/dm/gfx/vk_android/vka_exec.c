@@ -1057,10 +1057,16 @@ static void crumb_line(const char *what, uint32_t id) {
     VRED("GPU hang: breadcrumb %u (%s): %s%s, submission %llu (queue serial %llu, frame %llu), part %u", id, what, c->kind < 6 ? kn[c->kind] : "?", k,
          (unsigned long long)c->fence, (unsigned long long)c->q, (unsigned long long)c->frame, c->part);
 }
-void vka_crumbs_dump(void) {
-    if (g_crumb_lv <= 0 || !g_crumb_id) return;
+uint32_t vka_crumb_id(void) { return g_crumb_id; }
+uint32_t vka_crumb_last(void) {
+    if (g_crumb_lv <= 0 || !g_crumb_id) return 0;
     const volatile uint32_t *m = (const volatile uint32_t *)g_crumb_buf.ptr; uint32_t last = 0, lo = g_crumb_id > CRUMB_N ? g_crumb_id - CRUMB_N + 1 : 1;
     for (uint32_t i = 0; i < CRUMB_N; i++) { uint32_t v = m[i]; if (v >= lo && v <= g_crumb_id && v > last) last = v; }
+    return last;
+}
+void vka_crumbs_dump(void) {
+    if (g_crumb_lv <= 0 || !g_crumb_id) return;
+    const volatile uint32_t *m = (const volatile uint32_t *)g_crumb_buf.ptr; uint32_t last = vka_crumb_last(), lo = g_crumb_id > CRUMB_N ? g_crumb_id - CRUMB_N + 1 : 1;
     VRED("GPU hang: breadcrumbs (DM_VK_CRUMBS=%d): the GPU wrote up to %u of %u recorded; the fault lies after the last one written", g_crumb_lv, last, g_crumb_id);
     for (uint32_t i = last > 4 ? last - 4 : 1; i <= last && last; i++) if (i >= lo) crumb_line(i == last ? "the last written" : "written", i);
     for (uint32_t i = last + 1, n = 0; i <= g_crumb_id && n < 24; i++, n++) crumb_line(m[i % CRUMB_N] == i ? "written out of order" : "not reached", i);
