@@ -3,6 +3,6 @@ kind	estabilidad
 status	en prueba
 tier	todas
 reports	1594 1595 1735 1796 1819 1999 2098 2268 2469 2629 2780 3277 3423 3452 3456 3462 3528 3919
-es	En teléfonos Mali y Xclipse, el juego podría colgarse menos al empezar un partido o al salir de él: ya no debería leer texturas que se habían borrado de la memoria. No está probado en un teléfono y no es seguro que esa sea la causa: si te sigue pasando, envía un reporte.
-pt	Em telefones Mali e Xclipse, o jogo pode travar menos ao começar uma partida ou ao sair dela: não deveria mais ler texturas que já tinham sido apagadas da memória. Não foi testado em um telefone e não é certo que essa seja a causa: se continuar acontecendo, envie um relatório.
-en	On Mali and Xclipse phones, the game may hang less often when a match starts or when you leave one: it should no longer read textures already removed from memory. It is not tested on a phone, and it is not certain that this is the cause: if it still happens, send a report.
+es	En teléfonos Mali y Xclipse, el juego podría colgarse menos al empezar un partido o al salir de él: puede dejar de leer texturas que se habían borrado de la memoria. No está probado en un teléfono y no es seguro que esa sea la causa: si te sigue pasando, envía un reporte.
+pt	Em telefones Mali e Xclipse, o jogo pode travar menos ao começar uma partida ou ao sair dela: pode deixar de ler texturas que já tinham sido apagadas da memória. Não foi testado em um telefone e não é certo que essa seja a causa: se continuar acontecendo, envie um relatório.
+en	On Mali and Xclipse phones, the game may hang less often when a match starts or when you leave one: it may stop reading textures already removed from memory. It is not tested on a phone, and it is not certain that this is the cause: if it still happens, send a report.
