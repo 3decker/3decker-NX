@@ -30,7 +30,7 @@ class Prune(unittest.TestCase):
 
 
 STUBS = {
-    'android/content/Context.java': """package android.content; public class Context { public Context getApplicationContext() { return this; } public java.io.File getFilesDir() { return new java.io.File("private"); } }""",
+    'android/content/Context.java': """package android.content; public class Context { public Context getApplicationContext() { return this; } public java.io.File getFilesDir() { return new java.io.File("private"); } public java.io.File getNoBackupFilesDir() { return new java.io.File("."); } }""",
     'android/content/SharedPreferences.java': """package android.content;
 public class SharedPreferences {
     public final java.util.Map<String, Object> m = new java.util.TreeMap<>();
@@ -60,7 +60,8 @@ import java.util.List;
 class Prefs { static final android.content.SharedPreferences P = new android.content.SharedPreferences(); static android.content.SharedPreferences of(Context c) { return P; } }
 class Game { String titleId, name; Game(String t, String n) { titleId = t; name = n; } }
 class SessionStats { static java.util.Map<String, String> read(Context c, String id) { return null; } }
-class UserSaves { static File save(Context c, Game g) { return new File("app/saves/" + g.titleId); } }
+class Folders { static File save(Context c, Game g) { return new File("app/saves/" + g.titleId); } }
+class UserSaves { static String user = ""; static File save(Context c, Game g) { return new File("app/saves/" + g.titleId + user); } }
 class SaveUi {
     static boolean access; static int k;
     static boolean exports(Context c, Game g) { return !access; }
@@ -84,6 +85,11 @@ class T {
         yes(AutoBackup.failed(a, "0100") == null && !AutoBackup.say(a, all) && AutoBackup.trouble(a, all) == null, "nothing to say");
         yes(AutoBackup.line(a, g).contains("inside the app") && AutoBackup.where(false).contains("inside the app") && AutoBackup.where(true).contains("copied to save-backups"), "where the copies are");
         yes(AutoBackup.backup(a, g) && count(app) == 1, "an unchanged save is not copied again");
+        // while the game holds its save (its own folder's lock, whichever user plays) nothing is copied, and the session is looked at again
+        UserSaves.user = "_user_7"; write(new File("app/saves/0100_user_7/slot"), "seven", 1000);
+        try (SaveStore.Lock l = SaveStore.tryLock(Folders.save(a, g))) { yes(!AutoBackup.backup(a, g) && count(app) == 1, "in use"); }
+        yes(AutoBackup.backup(a, g) && count(app) == 2 && !SaveStore.inUse(Folders.save(a, g)), "the other user's save, and the lock given back");
+        SaveStore.deleteTree(new File("app/save-backups/0100")); UserSaves.user = "";
         // the player's own copy and one from before a restore stay, whatever number of automatic ones follows
         SaveStore.backup(new File("app/saves/0100"), new File(app), "20200101-000000");
         SaveStore.backup(new File("app/saves/0100"), new File(app), "20200102-000000" + SaveStore.BEFORE_RESTORE);
@@ -137,6 +143,23 @@ class Where(unittest.TestCase):
         self.assertIn('l.addAll(SaveStore.list(appBackups(a, g)))', s)
         self.assertNotIn('ACTION_', read('AutoBackup.java'))   # no picker and no permission asked
         self.assertIn('!AutoBackup.say(this, games) && !AfterPlay.ask', read('MainActivity.java'))
+
+
+@unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+class Stop(unittest.TestCase):
+    """A game that starts stops an automatic copy at any point, and only that; an unchanged save is not copied (both launchers' SaveStore)"""
+    def run_it(self, j):
+        with tempfile.TemporaryDirectory(prefix='autobackup_') as t:
+            Path(t, 'd').mkdir()
+            r = javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(Path(t, 'c')), *(str(j / n) for n in ('SaveStore.java', 'SaveLockWait.java', 'CopyTree.java') if (j / n).is_file()),
+                             str(SRC / 'jvmtest/java/dev/nxnative/android/AutoBackupStopJvmTest.java')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr[-3000:])
+            # 4,000 files pass too, but each one is synced: minutes on a busy disk
+            r = javarun.run(['java', '-cp', str(Path(t, 'c')), 'dev.nxnative.android.AutoBackupStopJvmTest', 'run', str(Path(t, 'd')), '2000'], capture_output=True, text=True)
+            self.assertEqual((r.returncode, r.stdout[:3]), (0, 'ok '), r.stdout + r.stderr[-3000:])
+
+    def test_switch_1(self): self.run_it(J)
+    def test_switch_2(self): self.run_it(SRC.parents[2] / 's2/android/app/src/main/java/dev/nxnative/android')
 
 
 class Source(unittest.TestCase):

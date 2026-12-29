@@ -1,0 +1,9 @@
+games	-
+area	partidas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Una copia automática de la partida ya no retrasa el juego: si pulsas Jugar mientras se hace, se cancela sin dejar restos, el juego abre enseguida y la copia se hace la próxima vez. Las partidas con muchos archivos pequeños se copian más rápido, y una partida que no cambió no se copia otra vez. En prueba.
+pt	Um backup automático do save já não atrasa o jogo: se você tocar em Jogar enquanto ele é feito, ele é cancelado sem deixar restos, o jogo abre na hora e o backup é feito na próxima vez. Saves com muitos arquivos pequenos são copiados mais rápido, e um save que não mudou não é copiado de novo. Em teste.
+en	An automatic save backup no longer holds a game up: pressing Play while one is made cancels it cleanly, the game starts at once and the backup is made the next time. Saves with many small files are copied faster, and a save that has not changed is not copied again. Being tested.
+source	SaveStore.autoBackup, SaveLockWait.java (both launchers); not run on a phone

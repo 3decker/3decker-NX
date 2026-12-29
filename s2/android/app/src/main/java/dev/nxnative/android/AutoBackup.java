@@ -103,26 +103,33 @@ final class AutoBackup {
         }, "auto-backup").start();
     }
 
-    /** False when the save is still in use (the session is looked at again next time Home shows), true when this session is done with */
+    /**
+     * False when the save is in use, or a game that starts wanted it while it was copied (SaveStore.Stop: the start never waits for a copy): the session is looked at
+     * again next time Home shows. True when this session is done with
+     */
     static boolean backup(Context c, Game g) {
         File own = Folders.save(c, g), save = Folders.userSave(c, g);
         if (save == null || !save.isDirectory()) return true;   // nothing saved yet
         SaveStore.Lock game = null;   // a game holds the lock of its own save folder, whichever user plays (GameActivity.holdLock): kept too, so none starts on a save being copied
+        String key = "auto_backup_state_" + g.titleId;
         try {
-            if (SaveStore.same(own, save) ? SaveStore.inUse(save) : (game = SaveStore.tryLock(own)) == null || SaveStore.inUse(save)) {
+            if (SaveStore.same(own, save) ? SaveStore.inUse(save) : (game = SaveStore.tryLock(own)) == null || SaveStore.inUse(save)) {   // the game runs again, or has not let go yet
                 Log.i(TAG, "automatic save backup of " + g.titleId + " waits: the save is in use");
                 return false;
             }
-            long changed = Math.max(newest(save), newest(SaveStore.device(save)));
-            if (changed <= 0 && save.list() != null || changed > 0 && changed <= last(c, g.titleId)) return true;   // the save is as it was at the last automatic backup
             File to = SaveUi.target(c, g);   // the shared folder, or the app's own when it may not write there
             try {
                 long t0 = System.nanoTime();
-                SaveStore.Backup b = SaveStore.backup(save, to, SaveUi.stamp() + SUFFIX);
-                Prefs.of(c).edit().putLong("auto_backup_at_" + g.titleId, System.currentTimeMillis()).apply();
+                SaveStore.Auto r = SaveStore.autoBackup(save, to, SaveUi.stamp(), SUFFIX, Prefs.of(c).getString(key, null), new SaveStore.Stop(c.getNoBackupFilesDir(), own), game);
+                Prefs.of(c).edit().putString(key, r.state).apply();
                 failed(c, g.titleId, null);
+                if (r.backup == null) return true;   // the save is as it was at the last automatic backup
+                Prefs.of(c).edit().putLong("auto_backup_at_" + g.titleId, System.currentTimeMillis()).apply();
                 prune(to);
-                Log.i(TAG, "automatic save backup of " + g.titleId + " in " + to + ": " + b.files + " files, " + SaveStore.size(b.bytes) + ", " + (System.nanoTime() - t0) / 1_000_000 + " ms");
+                Log.i(TAG, "automatic save backup of " + g.titleId + " in " + to + ": " + r.backup.files + " files, " + SaveStore.size(r.backup.bytes) + ", " + (System.nanoTime() - t0) / 1_000_000 + " ms");
+            } catch (SaveStore.Stopped e) {
+                Log.i(TAG, "automatic save backup of " + g.titleId + " given up: " + e.getMessage());
+                return false;
             } catch (IOException | RuntimeException e) {
                 Log.w(TAG, "automatic save backup of " + g.titleId + " failed: " + e);
                 failed(c, g.titleId, to + "\n" + (e.getMessage() != null ? e.getMessage() : e.toString()));
@@ -133,15 +140,6 @@ final class AutoBackup {
             failed(c, g.titleId, own + "\n" + e.getMessage());
             return true;
         } finally { if (game != null) game.close(); }
-    }
-
-    /** The newest file time in a folder tree, 0 when it has no file */
-    static long newest(File dir) {
-        long t = 0;
-        File[] l = dir.listFiles();
-        if (l == null) return 0;
-        for (File f : l) t = Math.max(t, f.isDirectory() ? newest(f) : f.lastModified());
-        return t;
     }
 
     /** The newest KEEP automatic backups of each save stay (a game's users share the folder, each with a save folder of their own: one who plays a lot does not push out another's) */

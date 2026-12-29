@@ -20,7 +20,7 @@ def read(name, at=J):
 
 
 STUBS = {
-    'android/content/Context.java': 'package android.content; public class Context { public Context getApplicationContext() { return this; } }',
+    'android/content/Context.java': 'package android.content; public class Context { public Context getApplicationContext() { return this; } public java.io.File getNoBackupFilesDir() { return new java.io.File("."); } }',
     'android/content/SharedPreferences.java': """package android.content;
 public class SharedPreferences {
     public final java.util.Map<String, Object> m = new java.util.TreeMap<>();

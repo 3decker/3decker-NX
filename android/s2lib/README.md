@@ -50,8 +50,8 @@ Then build 3decker-NX as always: `settings.gradle` includes the module when `src
 - **Drivers tried** (2.0.4): `GameActivity.start` gives the app each play session's driver through `S2Hooks.played` (`SessionStats.started`, kept on the phone in
   `files/perf/<title ID>.drivers`), so a Switch 2 report says how many were tried with the game, never which. A module made before it leaves the count out.
 - **Automatic save backups** (2.0.5): `AutoBackup` backs up the save of the Switch 2 game played last when Home shows again, by the app's own rules (its `AutoBackup`):
-  the same folders, the newest five, the same texts, and the app's one switch through `S2Hooks.autoBackup`. `GameActivity` waits for a save whose backup is still running
-  (`SaveLockWait`), as the app's own does.
+  the same folders, the newest five, the same texts, and the app's one switch through `S2Hooks.autoBackup`. A start that meets an automatic backup stops it (`SaveStore.Stop`)
+  and takes the save at once (`SaveLockWait`), as the app's own does; the backup is made after the next session. A restore, an import and a backup the player asked for are waited for.
 - **Settings search** (2.0.1): `SettingsFind` finds a row of a game's page or of Settings by its views (every `Ui.Setting` tags its own). What matches is
   the app's `dev.peanuts.ui.SettingsSearch`, given through `S2Hooks.search` (`S2.look`), so the module has no copy of it; without the hook there is no search
   button. `Tx` remembers which resource a text came from, so a row is found by its English name too: a row's title is asked for with `Tx.s`, not `getString`.
