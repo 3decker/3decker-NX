@@ -43,7 +43,8 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
   common routines are written, so an ARM processor never runs what was there before (a crash, seen in Sonic Heroes). Save states keep format 192. Drop it with a
   Dolphin that has the line.
 - `libadrenotools`: `hook_impl` and `main_hook` are built and loaded as `*_gc`.
-- Resources: `ic_launcher`, `ic_launcher_background`, `ic_add`, `ic_more`, `ic_play`, `ic_search` and `ic_settings` are `gc_*`.
+- Resources: `ic_launcher`, `ic_launcher_background`, `ic_add`, `ic_more`, `ic_play`, `ic_search` and `ic_settings` are `gc_*`; the patch deletes the 11
+  originals too (`git apply` does it), or the build stops at `ic_launcher_background`.
 
 ## GPU drivers
 
