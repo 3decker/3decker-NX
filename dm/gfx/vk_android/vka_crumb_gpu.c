@@ -192,6 +192,10 @@ void vka_crumb_gpu_pipe(VkPipeline p, const uint64_t key[8], const vka_gkey *k) 
 }
 
 // ---------- The report ----------
+// In a crash report (vka_crumb_gpu_crash) each line is one write() by g_out from the stack: snprintf with integers and texts only, which takes no memory and no lock
+static void (*g_out)(const char *, size_t);
+#define SAY(...) do { if (!g_out) { VRED(__VA_ARGS__); break; } char l_[640]; int n_ = snprintf(l_, sizeof l_ - 1, "[dm] " __VA_ARGS__); if (n_ < 0) break; \
+    n_ = n_ > (int)sizeof l_ - 2 ? (int)sizeof l_ - 2 : n_; l_[n_] = '\n'; g_out(l_, (size_t)n_ + 1); } while (0)
 #define ADD(...) do { if (n < size) { int w_ = snprintf(b + n, size - n, __VA_ARGS__); if (w_ > 0) n += (size_t)w_; } } while (0)
 static size_t say_pipe(char *b, size_t size, VkPipeline p) {
     static const char *const st[8] = {"vs", "fs", "gs", "tcs", "tes", "cs", "ts", "ms"};   // by NVN stage
@@ -206,12 +210,13 @@ static size_t say_pipe(char *b, size_t size, VkPipeline p) {
 static const step *step_at(const cbrec *c, uint32_t id) { const step *s = &g_rec[id % N_REC]; return id && s->id == id && s->cb == c->serial ? s : NULL; }
 static const step *step_from(const cbrec *c, uint32_t id) {   // the command buffer's first step at id or after it
     if (!c->last) return NULL;
+    if ((int32_t)(c->last - id) > N_REC) id = c->last - N_REC;   // (none before is kept)
     for (; id && (int32_t)(c->last - id) >= 0; id++) { const step *s = step_at(c, id); if (s) return s; }
     return NULL;
 }
 static void say(const cbrec *c, const char *what, uint32_t id) {
     char b[480]; size_t n = 0, size = sizeof b; const step *s = step_at(c, id); b[0] = 0;
-    if (!s) { VRED("GPU steps: %s: step %u (no longer kept)", what, id); return; }
+    if (!s) { SAY("GPU steps: %s: step %u (no longer kept)", what, id); return; }
     const step *p = s->pass ? step_at(c, s->pass) : NULL;
     if (s->kind == K_PASS) {
         ADD("render pass %u x %u", s->a, s->b); if (s->ncolor != 255) ADD(", %u colours%s", s->ncolor, s->flags & F_DEPTH ? " and depth" : ", no depth");
@@ -225,11 +230,12 @@ static void say(const cbrec *c, const char *what, uint32_t id) {
     } else if (s->kind == K_DISPATCH) { if (s->flags & F_INDIRECT) ADD("dispatch, indirect"); else ADD("dispatch of %u x %u x %u groups", s->a, s->b, s->c); if (n < size) n += say_pipe(b + n, size - n, s->pipe); }
     else if (s->kind == K_COPY) { ADD("%s, %u regions", s->name, s->a); if (s->b) ADD(", the first %u x %u", s->b, s->c); }
     else ADD("%s", s->name);
-    VRED("GPU steps: %s: step %u, %s", what, id, b);
+    SAY("GPU steps: %s: step %u, %s", what, id, b);
 }
-static uint32_t before(const cbrec *c, uint32_t id) { while (id && id != c->first) if (step_at(c, --id)) return id; return 0; }
+static uint32_t before(const cbrec *c, uint32_t id) { for (int n = 0; n < N_REC && id && id != c->first; n++) if (step_at(c, --id)) return id; return 0; }
 // The steps from .. to, only a render pass's draws when pass is not 0: the first of them all is the likeliest one
 static uint32_t not_done(const cbrec *c, uint32_t from, uint32_t to, uint32_t pass, uint32_t shown, uint32_t *left) {
+    if ((int32_t)(to - from) > N_REC) from = to - N_REC;   // (none before is kept)
     for (uint32_t id = from; (int32_t)(to - id) >= 0; id++) {
         const step *s = step_at(c, id); if (!s || (pass && (s->pass != pass || s->kind != K_DRAW))) continue;
         if (shown < SHOWN) say(c, shown++ ? "begun, not done" : "NOT DONE, the first (the likeliest)", id); else ++*left;
@@ -244,12 +250,12 @@ void vka_crumb_gpu_report(void) {
     for (int i = 0; i < N_CB; i++) { const cbrec *c = &g_cbs[i]; if (!sent(c)) continue; seen++; if (!whole(c) && (!at || (int32_t)(c->sub - at->sub) < 0)) at = c; }
     for (int i = 0; i < N_CB; i++) { const cbrec *c = &g_cbs[i]; if (!sent(c)) continue; if (at && (int32_t)(c->sub - at->sub) > 0) later++; if (whole(c) && (!at || (int32_t)(c->sub - at->sub) < 0) && (!prev || (int32_t)(c->sub - prev->sub) > 0)) prev = c; }
     if (!at) {
-        VRED("GPU steps: every step of the last %u command buffers was done: the GPU stopped in something without a step (the presenter, frame generation, a barrier), or not in this app's work", seen);
+        SAY("GPU steps: every step of the last %u command buffers was done: the GPU stopped in something without a step (the presenter, frame generation, a barrier), or not in this app's work", seen);
         if (prev) say(prev, "the last done", prev->last);
         return;
     }
     uint32_t top = begun(at), done = g_marker ? g_word[2 * slot(at) + 1] : before(at, top);
-    VRED("GPU steps: the GPU stopped in command buffer %u (submitted %u%s%llu), steps %u to %u: done up to %u, begun up to %u%s; %u command buffers wait after it", at->serial, at->sub,
+    SAY("GPU steps: the GPU stopped in command buffer %u (submitted %u%s%llu), steps %u to %u: done up to %u, begun up to %u%s; %u command buffers wait after it", at->serial, at->sub,
          at->signal ? ", timeline " : ", no timeline value ", (unsigned long long)at->signal, at->first, at->last, done, top, g_marker ? "" : " (no buffer markers: written between barriers)", later);
     if (done) say(at, "the last done", done); else if (prev) say(prev, "the last done, in the command buffer before", prev->last);
     if (!top) { say(at, "not one begun; the first of it", at->first); return; }
@@ -262,12 +268,16 @@ void vka_crumb_gpu_report(void) {
     if ((int32_t)(done - top) > 0) {   // back at the pass's start for another tile: what the tile before still had to do, and the pass's draws up to the one begun
         const step *d = step_at(at, done), *t = step_at(at, top);
         if (!d || !t || !t->pass) { say(at, "the last begun (its done word is further on)", top); return; }
-        VRED("GPU steps: the GPU was drawing render pass %u again, for another tile", t->pass);
+        SAY("GPU steps: the GPU was drawing render pass %u again, for another tile", t->pass);
         if (d->pass == t->pass) shown = not_done(at, done + 1, at->last, t->pass, shown, &left);
         not_done(at, t->pass + 1, top, t->pass, shown, &left);
     } else not_done(at, done ? done + 1 : at->first, top, 0, 0, &left);
-    if (left) VRED("GPU steps: %u more begun and not done before the last begun", left);
+    if (left) SAY("GPU steps: %u more begun and not done before the last begun", left);
     say(at, "the last begun", top);
+}
+void vka_crumb_gpu_crash(void (*out)(const char *, size_t)) {
+    if (!g_vka_crumb_gpu) return;
+    g_out = out; SAY("GPU steps: as the crash found them (the GPU may have been running as it should)"); vka_crumb_gpu_report(); g_out = NULL;
 }
 
 // ---------- The start ----------
