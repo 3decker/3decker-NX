@@ -366,38 +366,35 @@ $(B)/t_fpslock: t_fpslock.c ../hle_fpslock.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wno-unused-function $(GINC) -o $@ t_fpslock.c
 $(B)/t_fps_pace: t_fps_pace.c ../fps_pace.h | $(B)   # PEANUTS: t_fps_pace (#887)
 	$(CLANG) -O1 -Wall -o $@ t_fps_pace.c
-run: $(B)/t_a32_locks   # 3DECKER-NX: DM_A32_LOCKS' table
-	$(B)/t_a32_locks
+# 3DECKER-NX: a test with its own rule below runs through its .ran file: a second recipe for run would replace the one above, and none of its tests would run
+.PHONY: FORCE
+FORCE:
+$(B)/%.ran: $(B)/% FORCE
+	$<
+run: $(B)/t_a32_locks.ran   # 3DECKER-NX: DM_A32_LOCKS' table
 $(B)/t_a32_locks: t_a32_locks.c ../a32/a32_locks.h | $(B)
 	$(CLANG) -O2 -Wall -Wextra -Werror -o $@ t_a32_locks.c -lpthread
-run: $(B)/t_a32_join   # 3DECKER-NX: the largest free range with ART's unused ranges given back
-	$(B)/t_a32_join
+run: $(B)/t_a32_join.ran   # 3DECKER-NX: the largest free range with ART's unused ranges given back
 $(B)/t_a32_join: t_a32_join.c ../a32/a32_mem.c ../a32/a32_mem.h | $(B)
 	sed -n '/^static int by_lo/,/^}/p;/^a32_after a32_mem_after/,/^}/p;/^int a32_mem_sentinel_first/,/^}/p' ../a32/a32_mem.c > $(B)/a32_join_body.h
 	$(CLANG) -O1 -Wall -Wextra -Werror -I$(B) -o $@ t_a32_join.c
-run: $(B)/t_a32_fit   # 3DECKER-NX: a smaller block for a 32-bit game's refused request
-	$(B)/t_a32_fit
+run: $(B)/t_a32_fit.ran   # 3DECKER-NX: a smaller block for a 32-bit game's refused request
 $(B)/t_a32_fit: t_a32_fit.c ../a32/a32_fit.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_a32_fit.c
-run: $(B)/t_crash_insn   # 3DECKER-NX: the address register of the instruction a crash stands on
-	$(B)/t_crash_insn
+run: $(B)/t_crash_insn.ran   # 3DECKER-NX: the address register of the instruction a crash stands on
 $(B)/t_crash_insn: t_crash_insn.c ../crash_insn.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_crash_insn.c
-run: $(B)/t_fs_missing   # 3DECKER-NX: the files a game asked for and did not get
-	$(B)/t_fs_missing
+run: $(B)/t_fs_missing.ran   # 3DECKER-NX: the files a game asked for and did not get
 $(B)/t_fs_missing: t_fs_missing.c ../fs_missing.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_fs_missing.c -lpthread
-run: $(B)/t_null_from   # 3DECKER-NX: where the null behind a crash came from
-	$(B)/t_null_from
+run: $(B)/t_null_from.ran   # 3DECKER-NX: where the null behind a crash came from
 $(B)/t_null_from: t_null_from.c ../null_from.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_null_from.c
-run: $(B)/t_nvn_bufpool   # 3DECKER-NX: a buffer without a memory pool has no address and no mapping
-	$(B)/t_nvn_bufpool
+run: $(B)/t_nvn_bufpool.ran   # 3DECKER-NX: a buffer without a memory pool has no address and no mapping
 $(B)/t_nvn_bufpool: t_nvn_bufpool.c ../../gfx/nvn/hle_nvn.c | $(B)
 	sed -n '/^static int buf_no_pool(/,/^NVN(nvnBufferMap,/p' ../../gfx/nvn/hle_nvn.c > $(B)/bufpool_body.h
 	$(CLANG) -O1 -Wall -Werror -I$(B) -o $@ t_nvn_bufpool.c
-run: $(B)/t_same_dump   # 3DECKER-NX: DM_SAME_DUMP's decision
-	$(B)/t_same_dump
+run: $(B)/t_same_dump.ran   # 3DECKER-NX: DM_SAME_DUMP's decision
 $(B)/t_same_dump: t_same_dump.c ../same_dump.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_same_dump.c
 run: $(B)/t_uecvar
