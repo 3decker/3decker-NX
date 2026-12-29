@@ -93,10 +93,13 @@ final class PsUsb {
     static final class Hold {
         private final RandomAccessFile f;
         private final FileLock l;
+        private static final java.util.concurrent.atomic.AtomicBoolean mine = new java.util.concurrent.atomic.AtomicBoolean();
         private Hold(RandomAccessFile f, FileLock l) { this.f = f; this.l = l; }
 
         /** null: held by another (the game's process, or a repair), or the file cannot be written: then nothing is taken */
         static Hold take(Context c) {
+            // Held by this process: not even opened. Linux drops a process's lock on a file when it closes any of its descriptors of it
+            if (!mine.compareAndSet(false, true)) return null;
             RandomAccessFile f = null;
             try {
                 f = new RandomAccessFile(file(c, "usb-motion.held"), "rw");
@@ -104,16 +107,17 @@ final class PsUsb {
                 if (l != null) return new Hold(f, l);
             } catch (IOException | OverlappingFileLockException e) { /* held here, or no room */ }
             if (f != null) try { f.close(); } catch (IOException e) { /* nothing to keep */ }
+            mine.set(false);
             return null;
         }
         /** Written before the controller is taken; false: not written, so it is not taken */
         boolean mark() { try { f.setLength(0); f.write(1); f.getFD().sync(); return true; } catch (IOException e) { return false; } }
-        boolean marked() { try { return f.length() > 0; } catch (IOException e) { return false; } }
         /** back: Android has its controller again (or it is unplugged). Else the mark stays, for the next repair */
         void end(boolean back) {
             try { if (back) f.setLength(0); } catch (IOException e) { /* a repair too many does no harm */ }
             try { l.release(); } catch (IOException e) { /* the close drops it */ }
             try { f.close(); } catch (IOException e) { /* nothing to keep */ }
+            mine.set(false);
         }
     }
 

@@ -75,7 +75,8 @@ class NeverWithoutButtons(unittest.TestCase):
     def test_one_left_behind_is_repaired_and_a_held_one_is_not_touched(self):
         repair = method(read(APP / 'PsUsb.java'), 'static boolean repair(')
         self.steps(repair, '.length() == 0) return true', 'Hold.take(c)', 'if (h == null) return false', 'came(d, 0)', 'handOver(m, d)', 'h.end(all)')
-        self.assertIn('tryLock()', read(APP / 'PsUsb.java'))
+        hold = method(read(APP / 'PsUsb.java'), 'static Hold take(', '\n        }\n')
+        self.steps(hold, 'mine.compareAndSet(false, true)', 'new RandomAccessFile(', 'tryLock()')   # a second open and close in one process would drop its own lock
         self.assertIn('PsCable.repair(this);', method(read(APP / 'MainActivity.java'), 'protected void onResume()'))
         self.assertIn('ControllersBridge.repair(this);', method(read(PAGE), 'protected void onStart()'))
 
