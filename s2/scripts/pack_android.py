@@ -60,7 +60,8 @@ WINDOWS = os.name == 'nt'
 
 
 def write_lf(path, text):   # a text file with '\n' line ends in UTF-8 on every system (Windows' text mode writes CR LF in its ANSI code page): the launcher reads these bytes
-    with open(path, 'w', encoding='utf-8', newline='\n') as f: f.write(text)
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(text); f.flush(); os.fsync(f.fileno())   # on storage before a rename makes it the current one: a sudden restart could leave the new name with zeros
 
 
 _stage_at = [0.0]

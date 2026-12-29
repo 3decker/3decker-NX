@@ -348,7 +348,8 @@ final class Pack {
             int t = line.indexOf('\t');
             if (t > 0) rows.computeIfAbsent(line.substring(0, t), k -> new ArrayList<>()).add(line.substring(t + 1));
         }
-        return new Pack(dir, rows);
+        try { return new Pack(dir, rows); }
+        catch (IllegalArgumentException e) { throw new IOException(f + " is damaged: " + e.getMessage(), e); }   // (a number that is none)
     }
 
     /**

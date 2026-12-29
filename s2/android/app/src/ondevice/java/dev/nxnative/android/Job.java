@@ -128,7 +128,7 @@ final class Job {
             JSONObject o = new JSONObject(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
             if (o.optInt("format") != FORMAT) throw new IOException(f + ": job format " + o.optInt("format") + ", this app writes " + FORMAT);
             return new Job(f, o);
-        } catch (JSONException e) {
+        } catch (JSONException | java.nio.file.InvalidPathException e) {
             throw new IOException(f + ": " + e.getMessage());
         }
     }

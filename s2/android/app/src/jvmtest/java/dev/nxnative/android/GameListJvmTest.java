@@ -24,6 +24,25 @@ import java.util.Map;
 public final class GameListJvmTest {
     private static int n;
 
+    /** What a sudden restart can leave of a small file (nothing, zeros at its length, a part of it): no reader throws what its callers do not take */
+    private static void damaged(File pack, String tid, String key, File stamp) throws Exception {
+        File title = new File(Profile.registry, tid);
+        for (File f : new File[] {new File(pack, "pack.tsv"), stamp, new File(title, "title"), new File(title, key + "/import.tsv")}) {
+            byte[] good = Files.readAllBytes(f.toPath());
+            for (int n = -1; n < good.length; n++) {   // -1: zeros at full length, else the first n bytes
+                Files.write(f.toPath(), n < 0 ? new byte[good.length] : java.util.Arrays.copyOf(good, n));
+                String what = f.getName() + (n < 0 ? " of zeros" : " cut to " + n + " bytes");
+                try {
+                    try { Pack.read(pack); } catch (IOException e) { /* the card says it needs preparing */ }
+                    Pack.libraryProblem(pack, tid); Pack.playableLibrary(pack, tid);
+                    Profile p = Profile.of(tid); Profile.forBuild(tid, key);
+                    check(p == null || p.name.indexOf('\0') < 0, what + ": the card's name");
+                } catch (RuntimeException e) { throw new AssertionError(what, e); }
+            }
+            Files.write(f.toPath(), good);
+        }
+    }
+
     /** A shader library of this version, search 123456abcdef, with n empty entries (dmsh_vk_header) */
     static byte[] library(String tid, int n) {
         java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(128 + 64 * n).order(java.nio.ByteOrder.LITTLE_ENDIAN);
@@ -515,6 +534,7 @@ public final class GameListJvmTest {
         Process fresh = new ProcessBuilder(new File(System.getProperty("java.home"), "bin/java").getPath(), "-cp", System.getProperty("java.class.path"),
                 GameListJvmTest.class.getName(), "registered", Profile.registry.getPath(), nup.getPath(), tid).inheritIO().start();
         check(fresh.waitFor() == 0, "fresh process lookup");
+        damaged(pack.dir, tid, initial.profile.buildKey, stamp);
         if (!Profile.switch2(tid)) {
             File dual = new File(run, "edition");
             String edition = "0400000000CA0001";
