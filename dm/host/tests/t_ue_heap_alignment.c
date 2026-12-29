@@ -18,7 +18,10 @@ int main(void) {
     // 3DECKER: whole 64 KB blocks are 64 KB aligned (rpmalloc spans over FMemory, Princess Peach Showtime!), in either mode
     assert(align_of(64 * 1024, 16) == 64 * 1024 && align_of(128 * 1024, 0) == 64 * 1024 && align_of(64 * 1024 * 37, 4096) == 64 * 1024);
     assert(align_of(128 * 1024, 128 * 1024) == 128 * 1024);
+    // 3DECKER-NX: page-aligned blocks of 64 KB and more that are no whole number of 64 KB (LEGO Horizon Adventures; Peanuts Native #1607)
+    assert(align_of(0x401000, 4096) == 64 * 1024 && align_of(0x11000, 16384) == 64 * 1024 && align_of(0xf000, 4096) == 4096 && align_of(0x401000, 2048) == 4096);
     ue4_page_allocations = false;
+    assert(align_of(0x401000, 4096) == 64 * 1024 && align_of(0x401000, 2048) == 2048 && align_of(0x401000, 128 * 1024) == 128 * 1024);
     assert(align_of(64 * 1024, 16) == 64 * 1024);
     assert(align_of(64 * 1024 + 16, 16) == 16);
     assert(align_of(0xf000, 64) == 64);

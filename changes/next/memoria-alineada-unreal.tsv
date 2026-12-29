@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Algunos juegos hechos con Unreal deberían dejar de cerrarse al arrancar: su sistema de sonido pedía bloques grandes de memoria que no empezaban donde lo hacen en la consola. En prueba.
+pt	Alguns jogos feitos com Unreal devem parar de fechar ao iniciar: o sistema de som deles pedia blocos grandes de memória que não começavam onde começam no console. Em teste.
+en	Some games made with Unreal should no longer close at start: their sound system asked for large blocks of memory that did not begin where they do on the console. Being tested.
+source	hle_uemalloc.c align_of, after Peanuts Native #1607 (JohnnyM93, GPL-3.0; LEGO Horizon Adventures there); the Switch 2 host did it already. Not run on a phone here

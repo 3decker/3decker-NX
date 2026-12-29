@@ -88,6 +88,9 @@ static uint32_t align_of(size_t n, uint32_t a) {
     // library that carves it into 64 KB spans finds a span's header by masking a pointer: Wwise's rpmalloc in Princess Peach Showtime! (its VM pages from FMemory;
     // aligned_alloc main+0x5788b70 read 16-aligned host memory's mask as a header and crashed). Costs at most one span of padding per such block
     if (n >= UE_SPAN && n % UE_SPAN == 0 && a < UE_SPAN) return UE_SPAN;
+    // 3DECKER-NX: page-aligned blocks of 64 KB and more too, whatever their size: rpmalloc asks for its spans rounded up to 4 KB, at 4 KB alignment, and masks to 64 KB
+    // all the same (LEGO Horizon Adventures read an unmapped page 1 s into the boot). Peanuts Native #1607 (JohnnyM93, GPL-3.0); the Switch 2 host aligns every such block
+    if (n >= UE_SPAN && a >= 4096 && a < UE_SPAN) return UE_SPAN;
     // UE4 Binned3 uses virtual pages outside its small pools. SDK workspaces can depend on this stronger alignment.
     if (ue4_page_allocations && (a > 16 || n > 128 * 1024) && a < 4096) return 4096;
     return a > 16 ? a : 16;
