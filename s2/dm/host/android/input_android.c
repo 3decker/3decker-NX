@@ -664,7 +664,7 @@ void nxhost_audio_route_changed(void) { LOGQ(audio, "audio: the output device ch
 void nxhost_audio_volume(float gain) { dm_audio_set_volume(gain); }
 static void input_release(void) {   // what is held when the app leaves the screen is let go: the game must not see a button stuck down
     pthread_mutex_lock(&g_mu);
-    for (int p = 0; p < DM_PLAYERS; p++) if (g_slots.owner[p]) { memset(&g_pad[p], 0, sizeof g_pad[p]); g_pad[p].map = pad_map(); dm_pad_set_player(p, 0, 0, 0, 0, 0); }
+    for (int p = 0; p < DM_PLAYERS; p++) if (g_slots.owner[p]) { memset(&g_pad[p], 0, sizeof g_pad[p]); g_pad[p].map = pad_map(); dm_pad_set_player(p, 0, 0, 0, 0, 0); dm_motion_tilt(p, 0); }   // 3DECKER-NX: the tilt of L2, R2 or the stick too
     touch_release_all();
     pthread_mutex_unlock(&g_mu);
 }
