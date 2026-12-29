@@ -76,6 +76,8 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_web_session
 	$(B)/t_vk_layers
 	$(B)/t_vk_guest_pass
+	$(B)/t_vk_guest_copies
+	$(B)/t_vk_guest_copies_mali
 	TMPDIR="$(abspath $(B))" $(B)/t_hid
 	$(B)/t_haptics
 	TMPDIR="$(abspath $(B))" $(B)/t_cheats $(QUIET)
@@ -88,6 +90,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_av
 	$(B)/t_android_mavc $(QUIET)
 	$(B)/t_android_input
+	$(B)/t_android_glcheck
 	$(B)/t_stack_text
 	$(B)/t_android_shlib
 	$(B)/t_android_imgmem
@@ -483,6 +486,12 @@ $(B)/t_vk_layers: t_vk_layers.c ../../gfx/vk_android/vka_guest_layers.h ../../gf
 run: $(B)/t_vk_guest_pass
 $(B)/t_vk_guest_pass: t_vk_guest_pass.c ../../gfx/vk_android/vka_guest_pass.h | $(B)
 	$(CLANG) -O1 -Wall -Werror -I../../third_party/vulkan-headers/include -o $@ t_vk_guest_pass.c
+# t_vk_guest_copies: the log's line on each kind of guest copy, through the wrappers themselves (vka_guest_fix.h), in both engines
+run: $(B)/t_vk_guest_copies $(B)/t_vk_guest_copies_mali
+$(B)/t_vk_guest_copies: t_vk_guest_copies.c ../../gfx/vk_android/vka_guest_fix.h ../../gfx/vk_android/vka_guest_pass.h | $(B)
+	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -Wno-unused-variable -pthread -I../../third_party/vulkan-headers/include '-DGX_FIX="../../gfx/vk_android/vka_guest_fix.h"' -o $@ t_vk_guest_copies.c
+$(B)/t_vk_guest_copies_mali: t_vk_guest_copies.c ../../gfx/vk_android_mali/vka_guest_fix.h ../../gfx/vk_android_mali/vka_guest_pass.h | $(B)
+	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -Wno-unused-variable -pthread -I../../third_party/vulkan-headers/include '-DGX_FIX="../../gfx/vk_android_mali/vka_guest_fix.h"' -o $@ t_vk_guest_copies.c
 $(B)/t_hid: t_hid.c ../hle_hid.c ../pad_route.h ../motion_fusion.h ../motion_tilt.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_hid.c ../hle_haptics.c
 $(B)/t_hid_tsan: t_hid.c ../hle_hid.c ../pad_route.h ../motion_fusion.h ../motion_tilt.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
@@ -639,7 +648,7 @@ coverage:
 	@$(call cov_export,$(B)/cov)
 # PEANUTS(upstream-candidate): t_android_texcontent joins the list below
 # The Android host's pure parts (dm/host/android): resampler, channel map, SPS size, MediaCodec picture layouts; gamepad / touch / sensor mapping
-run: $(B)/t_android_av $(B)/t_android_input $(B)/t_android_shlib $(B)/t_android_spvpatch $(B)/t_android_imgmem $(B)/t_android_zshare $(B)/t_android_texlimit $(B)/t_android_livemap $(B)/t_android_smap $(B)/t_android_mapbudget $(B)/t_android_psogate $(B)/t_android_psoguard $(B)/t_android_psocrash $(B)/t_android_pwcost $(B)/t_android_ppcover $(B)/t_android_wbfollow $(B)/t_android_pckeep $(B)/t_android_pwlist $(B)/t_android_fmtlist $(B)/t_android_place $(B)/t_android_ovl $(B)/t_android_pace $(B)/t_android_skipwarn $(B)/t_android_gmem $(B)/t_android_fpenv $(B)/t_android_soft $(B)/t_android_qsched $(B)/t_android_poolslot $(B)/t_android_prepass $(B)/t_android_tlsig $(B)/t_android_texown $(B)/t_android_texcontent $(B)/t_android_gbar $(B)/t_android_memu $(B)/t_android_auto $(B)/t_android_dgate $(B)/t_android_presentpin $(B)/t_android_glattr $(B)/t_android_glsl_fix $(B)/t_android_imgdecl $(B)/t_android_dynsrc   # PEANUTS: t_android_glattr, t_android_imgdecl $(B)/t_android_compwake
+run: $(B)/t_android_av $(B)/t_android_input $(B)/t_android_shlib $(B)/t_android_spvpatch $(B)/t_android_imgmem $(B)/t_android_zshare $(B)/t_android_texlimit $(B)/t_android_livemap $(B)/t_android_smap $(B)/t_android_mapbudget $(B)/t_android_psogate $(B)/t_android_psoguard $(B)/t_android_psocrash $(B)/t_android_pwcost $(B)/t_android_ppcover $(B)/t_android_wbfollow $(B)/t_android_pckeep $(B)/t_android_pwlist $(B)/t_android_fmtlist $(B)/t_android_place $(B)/t_android_ovl $(B)/t_android_pace $(B)/t_android_skipwarn $(B)/t_android_gmem $(B)/t_android_fpenv $(B)/t_android_soft $(B)/t_android_qsched $(B)/t_android_poolslot $(B)/t_android_prepass $(B)/t_android_tlsig $(B)/t_android_texown $(B)/t_android_texcontent $(B)/t_android_gbar $(B)/t_android_memu $(B)/t_android_auto $(B)/t_android_dgate $(B)/t_android_presentpin $(B)/t_android_glattr $(B)/t_android_glsl_fix $(B)/t_android_glcheck $(B)/t_android_imgdecl $(B)/t_android_dynsrc   # PEANUTS: t_android_glattr, t_android_imgdecl $(B)/t_android_compwake
 $(B)/t_android_av: t_android_av.c ../android/av_android.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. $(WEAK_HOST) -o $@ t_android_av.c
 # plat/movie_avc_android.c on Linux against a stand-in MediaCodec (stub_media/): the measured H.264 reorder bound
@@ -1214,6 +1223,9 @@ $(B)/t_android_fpenv: t_android_fpenv.c $(VKA)/vka_fpenv.h | $(B)
 # The GL layer's run-time GLSL changes for a desktop GL title on OpenGL ES (vka_glsl_fix.h; vka_glwin.inc glShaderSource)
 $(B)/t_android_glsl_fix: t_android_glsl_fix.c $(VKA)/vka_glsl_fix.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_glsl_fix.c
+# 3DECKER-NX: which shader or program the phone's OpenGL ES refuses, in a game with NVN and OpenGL (vka_glcheck.h; vka_gl.c)
+$(B)/t_android_glcheck: t_android_glcheck.c $(VKA)/vka_glcheck.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_glcheck.c
 # PEANUTS: the EGL attribute lists of the Android GL layer (vka_glattr.h; vka_gl.c)
 $(B)/t_android_glattr: t_android_glattr.c $(VKA)/vka_glattr.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_glattr.c
