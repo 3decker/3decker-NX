@@ -29,6 +29,9 @@ guest_vulkan	b4aa53d6b0d7b359e361485466f36454
 # the newest default gates of app 0.2.3. They are settings of the NVN replay, which this game does not use, so the number changes nothing in play
 baseline	3
 
+# 3DECKER-NX: its loader pads its copies to the driver's optimalBufferCopyRowPitchAlignment (Turnip: 128) while the game writes its rows without padding: 1, as on the Switch
+vk_row_align_one	on
+
 # ---- Frame rate ----
 # Why this one row is here: without a frame limit the host does not hold a guest Vulkan game at all. Its present goes to the phone's screen as it is, so
 # the game would run at the screen's rate, 120 on the AYN Thor, where the Switch's screen never shows more than 60. The limit only makes a present

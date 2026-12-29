@@ -70,6 +70,8 @@ SCALAR = {
     'NET_LOCAL_SOCKETS': ('net_local_sockets', 'int'),   # 3DECKER-NX: net_local.c (game.tsv net_local_sockets)
     'MOVIE_VIDEO_OUTPUTS': ('movie_video_outputs', 'int'),   # PEANUTS: hle_movie.c (game.tsv movie_video_outputs)
     'AUDIO_FOLLOW_OFF': ('audio_follow_off', 'int'),   # PEANUTS: peanuts.c pn_as_game_off, the audio follower (game.tsv audio_follow off)
+    'NVN_OWN_MINOR': ('nvn_own_minor', 'int'),   # 3DECKER-NX: hle_nvn.c nvn_api (game.tsv nvn_own_minor)
+    'VK_ROW_ALIGN_ONE': ('vk_row_align_one', 'int'),   # 3DECKER-NX: vka_guest.c guest_limits (game.tsv vk_row_align_one)
     'LDN_DEVICE_DISABLED': ('ldn_device_disabled', 'int'),   # 3DECKER-NX: hle_offline.c h_ldn_Init (game.tsv ldn_device_disabled)
     'UNORM_TIE_RTNE': ('unorm_tie_rtne', 'int'),   # 3DECKER-NX: vka_shader.c unorm_tie (game.tsv unorm_tie_rtne)
     'GPU_FLOOR_FIXED': ('gpu_floor_fixed', 'int'),   # 3DECKER-NX: vka_dev.c floor_mode (game.tsv gpu_floor fixed)
@@ -126,9 +128,11 @@ LAYOUT = [
     ('net_ipv4_literal', 'u32'),   # 3DECKER-NX
     ('net_local_sockets', 'u32'),   # 3DECKER-NX
     ('unorm_tie_rtne', 'u32'),   # 3DECKER-NX
+    ('ldn_device_disabled', 'u32'),   # 3DECKER-NX
     ('movie_video_outputs', 'u32'),   # PEANUTS
     ('audio_follow_off', 'u32'),   # PEANUTS
-    ('ldn_device_disabled', 'u32'),   # 3DECKER-NX
+    ('nvn_own_minor', 'u32'),   # 3DECKER-NX
+    ('vk_row_align_one', 'u32'),   # 3DECKER-NX
 ]
 
 
@@ -460,6 +464,8 @@ FIELD_NOTES = {
     'net_local_sockets': '3DECKER-NX: game.tsv net_local_sockets on (net_local.c)',
     'movie_video_outputs': 'PEANUTS: game.tsv movie_video_outputs, 0 = the host\'s count (hle_movie.c)',
     'audio_follow_off': 'PEANUTS: game.tsv audio_follow off (peanuts.c pn_as_game_off: the sound keeps its own speed)',
+    'nvn_own_minor': "3DECKER-NX: game.tsv nvn_own_minor on (hle_nvn.c nvn_api: the minor version of the game's own NVN 53, not 313)",
+    'vk_row_align_one': '3DECKER-NX: game.tsv vk_row_align_one on (vka_guest.c guest_limits)',
     'ldn_device_disabled': '3DECKER-NX: game.tsv ldn_device_disabled on (hle_offline.c h_ldn_Init)',
     'unorm_tie_rtne': '3DECKER-NX: game.tsv unorm_tie_rtne on (vka_shader.c unorm_tie)',
     'gpu_floor_fixed': '3DECKER-NX: game.tsv gpu_floor fixed (vka_dev.c floor_mode: the fixed GPU clock floor by default; DM_VK_GPU_FLOOR_AUTO overrides)',

@@ -96,6 +96,8 @@
 #define DM_GAME_NET_LOCAL_SOCKETS (g_profile.net_local_sockets)   // 3DECKER-NX: game.tsv net_local_sockets on (net_local.c)
 #define DM_GAME_MOVIE_VIDEO_OUTPUTS ((int)g_profile.movie_video_outputs)   // PEANUTS: game.tsv movie_video_outputs, 0 = the host's count (hle_movie.c)
 #define DM_GAME_AUDIO_FOLLOW_OFF (g_profile.audio_follow_off)   // PEANUTS: game.tsv audio_follow off (peanuts.c pn_as_game_off: the sound keeps its own speed)
+#define DM_GAME_NVN_OWN_MINOR (g_profile.nvn_own_minor)   // 3DECKER-NX: game.tsv nvn_own_minor on (hle_nvn.c nvn_api: the minor version of the game's own NVN 53, not 313)
+#define DM_GAME_VK_ROW_ALIGN_ONE (g_profile.vk_row_align_one)   // 3DECKER-NX: game.tsv vk_row_align_one on (vka_guest.c guest_limits)
 #define DM_GAME_LDN_DEVICE_DISABLED (g_profile.ldn_device_disabled)   // 3DECKER-NX: game.tsv ldn_device_disabled on (hle_offline.c h_ldn_Init)
 #define DM_GAME_UNORM_TIE_RTNE (g_profile.unorm_tie_rtne)   // 3DECKER-NX: game.tsv unorm_tie_rtne on (vka_shader.c unorm_tie)
 #define DM_GAME_GPU_FLOOR_FIXED (g_profile.gpu_floor_fixed)   // 3DECKER-NX: game.tsv gpu_floor fixed (vka_dev.c floor_mode: the fixed GPU clock floor by default; DM_VK_GPU_FLOOR_AUTO overrides)

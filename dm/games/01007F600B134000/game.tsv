@@ -35,6 +35,10 @@ sys_resource	0x0
 fps_target	60
 present_interval	display
 
+# ---- Graphics ----
+# The launcher compares the NVN version for equality: 53.209, its own SDK's (hle_nvn.c nvn_api).
+nvn_own_minor	on
+
 # ---- Shader split ----
 shader_groups	/ac3/=ac3 /acl/=acl /videos/=videos /.nrr/=nrr /nro/=nro
 shader_note	Assassin's Creed® Ⅲ Remastered shaders
