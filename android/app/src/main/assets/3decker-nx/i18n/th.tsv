@@ -6633,3 +6633,8 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	จากคอนโทรลเลอร์ เฉพาะการเอียง
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	คอนโทรลเลอร์นี้ไม่ส่งการเคลื่อนไหว เกมจะใช้ของเครื่องนี้ หากต้องการเอียงด้วยคอนโทรลเลอร์ ให้เปิด เอียงด้วยปุ่ม ในการตั้งค่าของเกม
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	คอนโทรลเลอร์นี้ไม่ส่งการเคลื่อนไหว หากต้องการเอียงด้วยคอนโทรลเลอร์นี้ ให้เปิด เอียงด้วยปุ่ม ในการตั้งค่าของเกม
+Did you try other drivers?	ลองไดรเวอร์อื่นแล้วหรือยัง
+Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.	ปัญหาหลายอย่างหายไปเมื่อใช้ไดรเวอร์ GPU ตัวอื่น ลองเล่นเกมด้วยไดรเวอร์ที่ต่างกันอย่างน้อย 3 ตัวก่อน เราจะได้รู้ว่าเป็นข้อผิดพลาดจริง เปลี่ยนได้ที่หน้าเกม ตรงไดรเวอร์ GPU
+Different drivers tried with this game: {}	จำนวนไดรเวอร์ที่ลองกับเกมนี้แล้ว: {}
+Send it anyway	ส่งเลย
+Choose another driver	เลือกไดรเวอร์อื่น

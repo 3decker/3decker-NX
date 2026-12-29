@@ -6633,3 +6633,8 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	Depuis la manette, inclinaison seulement
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	Cette manette ne donne pas de mouvement. Les jeux utilisent celui de cet appareil. Pour incliner avec la manette, activez Incliner avec les boutons dans les réglages du jeu.
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	Cette manette ne donne pas de mouvement. Pour incliner avec elle, activez Incliner avec les boutons dans les réglages du jeu.
+Did you try other drivers?	Avez-vous essayé d'autres pilotes ?
+Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.	Beaucoup de problèmes disparaissent avec un autre pilote GPU. Essayez d'abord le jeu avec au moins 3 pilotes différents : nous saurons ainsi que c'est un vrai défaut. Le choix se fait sur la page du jeu, dans Pilote GPU.
+Different drivers tried with this game: {}	Pilotes différents essayés avec ce jeu : {}
+Send it anyway	Envoyer quand même
+Choose another driver	Choisir un autre pilote

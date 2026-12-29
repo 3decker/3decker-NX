@@ -204,6 +204,28 @@ final class SessionStats {
         return f != null && f.isFile() ? f : null;
     }
 
+    /** 3DECKER-NX: a play session starts with this game's driver (the :game process): its name joins the game's list (DriversTried), kept on the phone only */
+    static void started(Context c, String id) {
+        if (id == null) return;
+        GpuDriver.Info i = GpuDriver.selected(c, id);
+        File dir = new File(c.getFilesDir(), "perf");
+        dir.mkdirs();
+        String had = tried(c, id), now = DriversTried.add(had, i != null ? i.label() : "System");
+        if (!now.equals(had)) put(new File(dir, id + ".drivers"), now);
+    }
+
+    private static String tried(Context c, String id) {
+        File f = new File(new File(c.getFilesDir(), "perf"), id + ".drivers");
+        try { return f.isFile() ? new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : ""; }
+        catch (java.io.IOException e) { return ""; }
+    }
+
+    /** How many different drivers this game was played with here, the last session's too (a version before the list may have written it) */
+    static int driversTried(Context c, String id) {
+        Map<String, String> last = read(c, id);
+        return DriversTried.names(DriversTried.add(tried(c, id), last == null ? null : last.get("driver"))).size();
+    }
+
     static void delete(Context c, String name) { new File(new File(c.getFilesDir(), "perf"), name + ".tsv").delete(); }
 
     private static void put(File f, String body) {

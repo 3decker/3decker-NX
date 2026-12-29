@@ -1,0 +1,9 @@
+games	-
+area	reportes
+kind	nuevo
+status	en prueba
+tier	todas
+es	Antes de reportar un cierre, una imagen mal o un juego lento, la app pide probar al menos 3 drivers diferentes. Dice cuántos llevas con ese juego y abre la página para elegir otro. Siempre puedes enviar el reporte de todos modos. En prueba.
+pt	Antes de relatar um fechamento, uma imagem errada ou um jogo lento, o app pede para testar pelo menos 3 drivers diferentes. Ele diz quantos você já usou com esse jogo e abre a página para escolher outro. Você sempre pode enviar o relatório mesmo assim. Em teste.
+en	Before you report a crash, a wrong picture or a slow game, the app asks you to try at least 3 different drivers. It says how many you have used with that game and opens the page to choose another. You can always send the report anyway. Being tested.
+source	FeedbackFlow.java triedFirst, DriversTried.java

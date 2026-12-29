@@ -217,6 +217,34 @@ final class FeedbackFlow {
     /** Step 3, the kind's first question with answers to tap (ReportHints; Skip leaves it out), then every line that will be sent. id: the Switch game, null for another
      *  console's; f, every fact; name, the game's name in the title */
     private static void show(Activity a, String id, String name, Feedback.Kind k, int rating, Map<String, String> f, java.io.File log) {
+        if (triedFirst(a, id, name, k, f, () -> questions(a, id, name, k, rating, f, log))) return;
+        questions(a, id, name, k, rating, f, log);
+    }
+
+    /**
+     * 3DECKER-NX: before a report of a crash, a wrong picture or a slow game: many of those go away with another GPU driver, so the player is asked to try at least
+     * DriversTried.ENOUGH first. Never in the way: Send it anyway goes on, and is remembered for this game. True when it asks (send: the rest of the report).
+     * Switch 1 and Switch 2 only (the other consoles' emulators keep their own driver)
+     */
+    private static boolean triedFirst(Activity a, String id, String name, Feedback.Kind k, Map<String, String> f, Runnable send) {
+        boolean s2 = id == null && "Switch 2".equals(f.get("console"));
+        if (id == null && !s2) return false;
+        String key = Prefs.gameKey("drivers_told", id != null ? id : String.valueOf(f.get("game")));
+        int tried = s2 ? -1 : SessionStats.driversTried(a, id);
+        if (!DriversTried.ask(k, tried, Prefs.of(a).getBoolean(key, false))) return false;
+        String text = t(a, "Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.");
+        if (tried > 0) text += "\n\n" + t(a, "Different drivers tried with this game: {}").replace("{}", String.valueOf(tried));
+        dev.peanuts.ui.Sheet s = new dev.peanuts.ui.Sheet(a);
+        s.setTitle(t(a, "Did you try other drivers?")).setMessage(text)
+                .setNeutralButton(t(a, "Send it anyway"), (d, w) -> { Prefs.of(a).edit().putBoolean(key, true).apply(); send.run(); })
+                .setNegativeButton("Cancel", null);
+        if (!a.getClass().getSimpleName().endsWith("GameActivity"))   // over a paused game the driver cannot change
+            s.setPositiveButton(t(a, "Choose another driver"), (d, w) -> { if (s2) dev.peanuts.ui.DriverActivity.openForConsole(a, "s2"); else dev.peanuts.ui.DriverActivity.openForGame(a, id, name); });
+        s.show();
+        return true;
+    }
+
+    private static void questions(Activity a, String id, String name, Feedback.Kind k, int rating, Map<String, String> f, java.io.File log) {
         Map<String, String> answers = new LinkedHashMap<>();
         java.util.List<ReportHints.Question> qs = ReportHints.questions(k);
         if (qs.isEmpty()) { show(a, id, name, k, rating, f, log, answers); return; }

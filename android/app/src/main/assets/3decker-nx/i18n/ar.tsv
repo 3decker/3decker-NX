@@ -6630,3 +6630,8 @@ Missing blocks fix	إصلاح المربعات المفقودة
 Keeps parts of the stage and the singers from turning black in some songs. Turnip only. Restart the game to apply.	يمنع أن تسودّ أجزاء من المسرح والمغنين في بعض الأغاني. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
 GPU hang fix	إصلاح تعليق GPU
 Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	يمنع توقف اللعبة بسبب تعليق GPU في بعض الأغاني. يقلل السرعة قليلًا. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
+Did you try other drivers?	هل جرّبت تعريفات أخرى؟
+Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.	تختفي مشكلات كثيرة مع تعريف GPU آخر. جرّب اللعبة أولًا بثلاثة تعريفات مختلفة على الأقل: هكذا نعرف أنه خلل حقيقي. يمكنك تغييره من صفحة اللعبة، في تعريف GPU.
+Different drivers tried with this game: {}	التعريفات المختلفة التي جُرّبت مع هذه اللعبة: {}
+Send it anyway	إرسال على أي حال
+Choose another driver	اختيار تعريف آخر

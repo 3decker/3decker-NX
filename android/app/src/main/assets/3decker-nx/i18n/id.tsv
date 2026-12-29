@@ -6629,3 +6629,8 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	Dari controller, hanya kemiringan
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	Controller ini tidak memberi data gerak. Game memakai gerak perangkat ini. Untuk memiringkan dengan controller, aktifkan Miringkan dengan tombol di pengaturan game.
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	Controller ini tidak memberi data gerak. Untuk memiringkan dengannya, aktifkan Miringkan dengan tombol di pengaturan game.
+Did you try other drivers?	Sudah mencoba driver lain?
+Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.	Banyak masalah hilang dengan driver GPU lain. Coba dulu game ini dengan minimal 3 driver berbeda: dengan begitu kami tahu ini memang kesalahan. Gantinya di halaman game, di Driver GPU.
+Different drivers tried with this game: {}	Driver berbeda yang sudah dicoba dengan game ini: {}
+Send it anyway	Tetap kirim
+Choose another driver	Pilih driver lain
