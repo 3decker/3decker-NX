@@ -126,20 +126,22 @@ REBASE
 // The GPU runs what was recorded up to now: every slot any shader may read must hold a view that lives
 static long bad;
 static void gpu_reads(void) { for (int b = 0; b < 3; b += 2) for (int i = 0; i < N; i++) if (GPU[b][i] && dead[GPU[b][i]]) bad++; }
-static void agree(void) { for (int b = 0; b < 3; b += 2) for (uint32_t i = 1; i < N && i < g_sv[b].n; i++) if (g_sv[b].e[i].v && (VkImageView)(uintptr_t)g_sv[b].e[i].v != GPU[b][i]) { printf("slot %u of %d: the memo and the set differ\n", i, b); exit(2); } }
+static void agree(void) { for (int b = 0; b < 3; b += 2) for (uint32_t i = 1; i < N && i < g_sv[b].n; i++) if (g_sv[b].e[i].v && (VkImageView)(uintptr_t)g_sv[b].e[i].v != GPU[b][i]) { printf("slot %u of %d: the memo and the set differ\n", i, b); exit(2); }
+    for (int b = 0; b < 3; b += 2) for (uint32_t i = 1; RETIRE && i < N && i < g_sv[b].n; i++) if (!g_sv[b].e[i].v && !g_sv[b].e[i].full && GPU[b][i] > ZERO) { printf("slot %u of %d: written with zeros, but the set has a view\n", i, b); exit(2); } }
 static void reg(int id, const tex_t *t, int img) { treg_ent *e = &g_treg[id]; memset(e, 0, sizeof *e); e->t = *t; e->img = img; e->pgen = t->pool->gen; dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, MAXID, id); }
 static vka_img *image(const tex_t *t) { smap_ent *e = map_get(t->serial); return e ? e->im : NULL; }
 static tex_t T[N];
 static void finalize(int id) { vka_img *im = T[id].serial ? image(&T[id]) : NULL; if (T[id].serial) map_del(T[id].serial); if (im) unref_locked(im); T[id].serial = 0; }   // nvnTextureFinalize (mtl_tex_release)
-static void game(void) { if (rand() % 6 == 0) finalize(1 + rand() % (N - 1)); }
+static int fresh[12], nfresh;   // the textures registered since the last submission: their slots are the ones being written
+static void game(void) { if (rand() % 6 == 0 && nfresh) finalize(fresh[rand() % nfresh]); }
 int main(int argc, char **argv) {
     int lag = 3, mode = argc > 1 ? atoi(argv[1]) : 0; V.driver_id = 1; static pool_t P[8]; uint64_t serial = 0, gen = 0; srand(7); KIDS = mode == 4;
     g_treg = calloc(N, sizeof *g_treg); g_pfb_st = calloc(MAXID, 1);
     for (int i = 0; i < 8; i++) P[i].gen = ++gen;
     for (int step = 0; step < 3000; step++) {
-        for (int k = 0; k < 12; k++) {   // the game registers textures and draws with some of them
+        nfresh = 0; for (int k = 0; k < 12; k++) {   // the game registers textures and draws with some of them
             int id = 1 + rand() % (N - 1); if (T[id].serial) { if (rand() % 2) { vka_tex_get(&T[id], 0); dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, MAXID, id); } continue; }
-            T[id] = (tex_t){.serial = ++serial, .mem = &T[id], .pool = &P[rand() % 8]}; reg(id, &T[id], mode == 3 || (mode > 3 && rand() % 4 == 0)); vka_tex_get(&T[id], 0);
+            T[id] = (tex_t){.serial = ++serial, .mem = &T[id], .pool = &P[rand() % 8]}; fresh[nfresh++] = id; reg(id, &T[id], mode == 3 || (mode > 3 && rand() % 4 == 0)); vka_tex_get(&T[id], 0);
         }
         if (mode == 6) meanwhile = game;
         prepare(0); meanwhile = NULL; agree(); gpu_reads();
