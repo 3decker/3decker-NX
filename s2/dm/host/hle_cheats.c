@@ -560,7 +560,7 @@ static int changed_hit(uint64_t off, uint64_t len) {
 //     signed code, which can never be made writable
 // Data is written through the alias too when there is one, else directly (those pages are read + write). The checks
 // run in a dry run too (main_write_check, before the description), so the preview says the write would stop the cheat
-static uint64_t main_rx_end(void) { static long pg; if (!pg) pg = getpagesize(); return (g_main_mod->text_end + pg - 1) & ~(uint64_t)(pg - 1); }
+static uint64_t main_rx_end(void) { static long pg; if (!pg) pg = getpagesize(); if (pg < 0x4000) pg = 0x4000;   /* 3DECKER-NX: loader.c seals the text to 16 KB on every platform, a 4 KB phone too */ return (g_main_mod->text_end + pg - 1) & ~(uint64_t)(pg - 1); }
 static int main_write_check(cheat_t *c, uint64_t addr, uint64_t len) {
     module_t *m = g_main_mod; uint64_t off = addr - (uint64_t)(uintptr_t)m->base;
     if (off + len > m->key_page_off) {
