@@ -63,6 +63,14 @@ Frame pacing: the host's frame step, engine frame limiters, present intervals an
 - **Check:** `make -C dm/host/tests B=/tmp/t /tmp/t/t_fps_pace && /tmp/t/t_fps_pace`. Checked on an AYN Thor (2026-11-28, Turnip 27.0.0-R2): a 45 fps cap held 44.9 to 45.1 through the opening cutscene, and 30 to 45 and 60 to 45 settled at 45.0.
 <!-- PEANUTS end -->
 
+### Loading screens last twice as long under a 30 fps limit (Android)
+
+- **Symptom:** (Android) with the frame limit at 30 (the profile's `fps_limit` or the player's), a fast travel or a save's start stays on the loading screen about twice as long as at 60.
+- **Cause:** the game's loader advances its steps once a frame, and the host limiter (`hle_fpslock.c` `fps_limit_wait`) holds the loading screen's frames to the limit as it holds play. The files are not what it waits for.
+- **Fix:** `DM_FAST_LOADS=1` (off by default) raises a limit below 60 to 60 while a loading screen is on: the last 15 presents drew at most 100 draws each and the game read a file within the last second (`load_lift.h`). The first heavier frame brings the limit back. FPSLocker rows and the frame step follow the raised limit as they follow a player's choice of 60, so game time stays real time. A movie, the thermal cap, a cutscene cap of the FPSLocker rows and a `DM_FPS_TARGET` below 60 still hold. A light screen that reads nothing (a saving notice, a menu that waits for the player) keeps the limit.
+- **Found on:** [Xenoblade Chronicles 3](../../dm/games/010074F013262000/README.md) 2.2.1 on an AYN Thor (2026-12-30, Turnip, handheld, limit 30, three runs each, two on 2.0.4 and one on 2.0.5). Time with the loading screen up, off and on: a fast travel to Colony 9 13.7 to 14.6 s against 7.7 to 8.3 s, Continue to the field 10.4 to 10.7 s against 5.9 to 6.3 s. Play stays at 30 fps and the game's clock keeps its pace (35 game minutes in 35 s, off and on).
+- **Check:** `t_load_lift` (`dm/host/tests`: a loading screen, a short black hold, a light screen without reads, the first heavy frame, a read that ends after the present). In a run, `main: loading screen (22 draws, files read): a frame limit below 60 fps is raised to it` and `main: loading screen over (1317 draws): the frame limit is back`.
+
 ### A frame limit on a game with a frame step ran it slow (Android)
 
 - **Symptom:** (Android) The Legend of Zelda: Ocarina of Time runs slow at its 30 fps default (`fps_limit 30`, `main: frame limit 30 fps (game profile fps_limit)`) and at the launcher's Frame rate cap of 30: Link walks and animates at about half speed. Uncapped (the launcher's 60) it ran at 25 fps and slower still. With frame generation on and no limit, the log says `frame generation: not generating, the display runs at 60 Hz: no refresh left for a generated frame (game frame period 16.7 ms, measured 30.9 ms)`, then `24.7 game frames a second … 48.4 presented`: frames unevenly spaced on a 60 Hz panel.

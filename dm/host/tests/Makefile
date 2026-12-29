@@ -382,6 +382,9 @@ $(B)/%.ran: $(B)/% FORCE
 run: $(B)/t_a32_locks.ran   # 3DECKER-NX: DM_A32_LOCKS' table
 $(B)/t_a32_locks: t_a32_locks.c ../a32/a32_locks.h | $(B)
 	$(CLANG) -O2 -Wall -Wextra -Werror -o $@ t_a32_locks.c -lpthread
+run: $(B)/t_load_lift.ran   # which frames are a loading screen's (DM_FAST_LOADS)
+$(B)/t_load_lift: t_load_lift.c ../load_lift.h | $(B)
+	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_load_lift.c
 run: $(B)/t_a32_join.ran   # 3DECKER-NX: the largest free range with ART's unused ranges given back
 $(B)/t_a32_join: t_a32_join.c ../a32/a32_mem.c ../a32/a32_mem.h | $(B)
 	sed -n '/^static int by_lo/,/^}/p;/^a32_after a32_mem_after/,/^}/p;/^int a32_mem_sentinel_first/,/^}/p' ../a32/a32_mem.c > $(B)/a32_join_body.h

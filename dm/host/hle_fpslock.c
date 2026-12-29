@@ -82,6 +82,7 @@ static const steps_row_t k_steps[] = DM_FPS_STEPS_ROWS;   // PEANUTS: the per-ti
 static int rd(uint64_t a, void *out, size_t n) { return a >= 0x1000 && !plat_mem_read(a, out, n); }
 // PEANUTS: preferred, reviewed Warehouse rows are build-gated and use the host presentation limiter's live target.
 #include "fpslocker_rows.h"
+#include "load_lift.h"
 #include "fps_pace.h"   // PEANUTS: fps_pace_next, a deadline held within one period (GitHub issue #887)
 static void fpslocker_store(uint64_t a, uint32_t value) {
     uint32_t *p = (uint32_t *)(uintptr_t)a;
@@ -588,8 +589,30 @@ int dm_thermal_capped(void);
 #ifndef DM_TEST_THERMAL
 __attribute__((weak)) int dm_thermal_capped(void) { return 0; }   // hle_nvn.c; host unit tests have no graphics layer (t_fpslock has its own)
 #endif
+// Loading screens at 60 fps (DM_FAST_LOADS=1, off by default): a loader that advances a step a frame takes twice as long under a limit of 30, so a limit below LOAD_FPS is
+// raised to it while one is on (load_lift.h). The FPSLocker rows and the frame step follow it as they follow the player's choice of 60, so game time stays real time. A movie keeps
+// the limit: it is read from a file and draws little too. The draws are those the replay has recorded, a frame or two behind the game
+enum { LOAD_FPS = 60 };
+void mtl_stats(uint64_t *passes, uint64_t *draws) __attribute__((weak));   // vka_exec.c; host unit tests have no graphics layer
+uint64_t dm_fs_last_read(void) __attribute__((weak));   // hle_fs.c
+static _Atomic int g_load_lift;
+static void load_tick(void) {   // each present, before the limiter's wait
+    static int on = -1, nlog; static struct load_lift st;
+    if (on < 0) { const char *e = getenv("DM_FAST_LOADS"); on = e && atoi(e) > 0 && &mtl_stats && &dm_fs_last_read; }
+    if (!on) return;
+    uint64_t draws = 0, before = st.draws; mtl_stats(NULL, &draws);
+    int lift = load_lift_step(&st, draws, dm_fs_last_read(), now_ns()) && !dm_movie_playing();
+    if (atomic_exchange(&g_load_lift, lift) == lift) return;
+    dm_fps_step_fold();
+    if (nlog < 64) {
+        nlog++;
+        if (lift) LOG("main: loading screen (%llu draws, files read): a frame limit below %d fps is raised to it", (unsigned long long)(draws - before), LOAD_FPS);
+        else LOG("main: loading screen over (%llu draws): the frame limit is back", (unsigned long long)(draws - before));
+    }
+}
 static int limit_raw(void) {
     int l = atomic_load(&g_fps_limit); if (l < 0) l = fps_limit_start();
+    if (l > 0 && l < LOAD_FPS && atomic_load(&g_load_lift)) l = LOAD_FPS;
     static _Atomic int held; int hot = dm_thermal_capped(), h = hot && l > 30;
     if (atomic_exchange(&held, h) != h) {
         if (h) LOG("main: frame limit %d fps held at 30 while the device is hot (thermal cap; DM_THERMAL_CAP=0 turns it off)", l);
@@ -731,6 +754,7 @@ static int rate_writable(const lock_t *L, int t) {
 }
 
 void dm_fps_lock_tick(void) {
+    load_tick();
     fps_limit_wait();
     atomic_fetch_add_explicit(&g_presents, 1, memory_order_relaxed);   // sead_rate's frame count
     if (fpslocker_tick()) return;   // PEANUTS: one engine-FPS method at a time
