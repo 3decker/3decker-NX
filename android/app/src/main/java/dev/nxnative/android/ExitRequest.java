@@ -20,7 +20,7 @@ public final class ExitRequest {
     /** Horizon's wait before it ends a game that does not leave the section */
     static final int TIMEOUT_MS = 15000;
     private static final Handler UI = new Handler(Looper.getMainLooper());
-    private static final ExitSteps STEPS = new ExitSteps(UI::post, ExitRequest::ask, Native::saved, ExitRequest::kill, TIMEOUT_MS + 2000, 3500, 5000, 1000);   // Native.saved: the shader cache's save, 3 s at most
+    private static final ExitSteps STEPS = new ExitSteps(UI::post, ExitRequest::ask, Native::saved, ExitRequest::kill, TIMEOUT_MS + HostEvents.SETTLE_MS + 2000, 3500, 5000, 1000);   // Native.saved: the shader cache's save, 3 s at most
     private static volatile Runnable notice;
 
     private ExitRequest() {}
@@ -36,7 +36,7 @@ public final class ExitRequest {
 
     /**
      * Asks the game to finish (message 4 when it holds the exit lock) and runs end once on the main thread when it has, at once when it holds no lock, or after 15 s;
-     * after 17 s also when the host itself does not answer (a GPU that hangs as the game is resumed). A second stop a second or more after the first ends at once.
+     * after 20 s also when the host itself does not answer (a GPU that hangs as the game is resumed). A second stop a second or more after the first ends at once.
      * A host without the entry point (an older library) ends at once
      */
     public static void then(Context c, Runnable end) {
@@ -49,6 +49,7 @@ public final class ExitRequest {
 
     private static void ask() {
         try {
+            Native.EVENTS.settle(HostEvents.SETTLE_MS);   // the screen's own events first: what the background step saves is saved before the end
             int r = Native.requestExit(TIMEOUT_MS);
             if (r > 0) Native.note(r == 1 ? "stop: the game wrote what it holds (exit request handling section left)" : "stop: the game did not leave the exit request handling section within 15 s");
         } catch (Throwable e) { /* UnsatisfiedLinkError: a launcher library without requestExit: it ends at once */ }
