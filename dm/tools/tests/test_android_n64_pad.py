@@ -11,7 +11,7 @@ import javarun  # UTF-8 javac/java and a timeout on every OS
 
 SRC = Path(__file__).resolve().parents[3] / 'android/app/src'
 PKG = 'java/dev/nxnative/android'
-LANGS = ('es', 'pt', 'id', 'ko', 'th', 'fr')
+LANGS = ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar')
 
 
 def read(rel):
@@ -48,6 +48,26 @@ class Screen(unittest.TestCase):
     def test_both_menus_open_it(self):
         self.assertIn('N64PadUi.open(this, lastPad, this::buttonsChanged, ', read('n64/' + PKG + '/N64Activity.java'))
         self.assertIn('.pad(() -> N64PadUi.open(a, 0, null, null))', read('main/' + PKG + '/ConsolesSheet.java'))
+
+    def test_home_front_opens_it(self):
+        """HomeFront has no Consoles sheet: Buttons is beside Add games and Picture, for Nintendo 64 only, in a row that wraps and follows the reading direction"""
+        s = read('main/' + PKG + '/HomeFront.java')
+        body = s[s.index('    private void actions() {'):]
+        body = body[:body.index('\n    }')]
+        self.assertEqual(body.count('N64PadUi.open('), 1)
+        self.assertIn('if (OtherGames.N64K.equals(k)) action("Buttons", () -> N64PadUi.open(a, 0, null, null));', body)
+        self.assertTrue(body.index('action("Add games"') < body.index('action("Picture"') < body.index('action("Buttons"'))
+        self.assertIn('actions = new HistoryCard.Flow(a, 8);', s)
+        self.assertIn('Ui.button(a, Lang.any(a, word), Ui.Kind.TONAL, v -> r.run())', s)   # an android Button: a controller's focus stops at it
+        flow = read('main/' + PKG + '/HistoryCard.java')
+        flow = flow[flow.index('static final class Flow'):]
+        self.assertIn('getLayoutDirection() == LAYOUT_DIRECTION_RTL', flow[:flow.index('/** An expandable row')])
+        ui = read('main/' + PKG + '/Ui.java')
+        self.assertRegex(ui, r'static Button button\(')
+        for lang in LANGS:
+            rows = dict(l.split('\t')[:2] for l in read('main/assets/3decker-nx/i18n/%s.tsv' % lang).split('\n') if '\t' in l)
+            for word in ('Add games', 'Picture', 'Buttons'):
+                self.assertTrue(rows.get(word, '').strip(), (lang, word))
 
     def test_texts_in_every_language(self):
         ui = read('main/' + PKG + '/N64PadUi.java')

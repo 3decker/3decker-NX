@@ -4650,6 +4650,23 @@
    ]
   },
   {
+   "id": "2.0.4-textos-arabe-y-frases",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En árabe, el tiempo de juego, los tamaños, los fps, las fechas y las versiones dentro de una frase ya deberían leerse en su orden: antes «3 h 19 min» salía como «h 19 min 3». Y en todos los idiomas, un texto que solo tenemos en inglés, como los del historial de un juego, ya no debería salir con las primeras palabras traducidas y el resto en inglés. En prueba.",
+    "pt": "Em árabe, o tempo de jogo, os tamanhos, os fps, as datas e as versões dentro de uma frase agora devem aparecer na ordem certa: antes «3 h 19 min» saía como «h 19 min 3». E em todos os idiomas, um texto que só temos em inglês, como os do histórico de um jogo, não deve mais sair com as primeiras palavras traduzidas e o resto em inglês. Em teste.",
+    "en": "In Arabic, the time played, sizes, fps, dates and versions inside a sentence should now read in their order: \"3 h 19 min\" used to show as \"h 19 min 3\". And in every language, a text we only have in English, such as those of a game's history, should no longer show its first words translated and the rest in English. Being tested."
+   },
+   "area": "idioma"
+  },
+  {
    "id": "2.0.4-switch2-sin-perfil",
    "version": "2.0.4",
    "date": "-",
@@ -6045,6 +6062,28 @@
     "en": "Games prepared with mods should still open after an update of the app. If you made them with version 1.7.2 or a later one, there should be no need to make them again. Being tested."
    },
    "area": "app"
+  },
+  {
+   "id": "2.0.4-metal-gear-solid-4-shaders",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100D0B01C4F4002"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación ya no debería detenerse al buscar los shaders: la app no sabía leer los archivos donde este juego los guarda. Si se te detuvo, actualiza la app y toca Reintentar. En prueba, no tenemos el juego.",
+    "pt": "A preparação não deve mais parar ao procurar os shaders: o app não sabia ler os arquivos onde este jogo os guarda. Se parou para você, atualize o app e toque em Tentar de novo. Em teste, não temos o jogo.",
+    "en": "Preparing should no longer stop while finding the shaders: the app could not read the files where this game keeps them. If it stopped for you, update the app and tap Retry. Being tested, we do not have the game."
+   },
+   "area": "juego",
+   "reports": [
+    3940
+   ]
   },
   {
    "id": "2.0.4-memoria-en-dos-trozos",
