@@ -214,7 +214,7 @@ static int statics(void) {
 }
 
 // ---------- Descriptor sets that do not fit a push (per submission slot) ----------
-enum { NSLOT = 8, MAXPOOLS = 64 };
+enum { NSLOT = 24, MAXPOOLS = 64 };   // 3DECKER-NX: 24: the most vka_exec.c uses (DM_VK_SUBMIT_SLOTS)
 static VkDescriptorPool g_dp[NSLOT][MAXPOOLS]; static int g_ndp[NSLOT], g_cur_dp[NSLOT];
 void vka_dyn_invalidate(void);
 static void ds_forget(void);

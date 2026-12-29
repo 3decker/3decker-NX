@@ -14,7 +14,7 @@
 #include "vka_remap_probe.h"
 #include "vka_tlsig.h"
 #include "vka_auto.h"
-_Static_assert(VKA_DRV_QCOM == VK_DRIVER_ID_QUALCOMM_PROPRIETARY && VKA_DRV_ARM == VK_DRIVER_ID_ARM_PROPRIETARY && VKA_DRV_TURNIP == VK_DRIVER_ID_MESA_TURNIP, "vka_auto.h driver IDs");
+_Static_assert(VKA_DRV_QCOM == VK_DRIVER_ID_QUALCOMM_PROPRIETARY && VKA_DRV_ARM == VK_DRIVER_ID_ARM_PROPRIETARY && VKA_DRV_TURNIP == VK_DRIVER_ID_MESA_TURNIP && VKA_DRV_RADV == VK_DRIVER_ID_MESA_RADV && VKA_DRV_SAMSUNG == VK_DRIVER_ID_SAMSUNG_PROPRIETARY, "vka_auto.h driver IDs");
 
 // One "[auto] KEY=value because driver_id=N (name)" line for each automatic default by driver this device takes (vka_auto.h), once per run at device creation; a switch
 // that is set (env.txt, the launcher, live control before this point) prints nothing: its value is the player's
@@ -758,6 +758,7 @@ static VkResult submit_x(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, co
 // Super Mario Bros. Wonder's program 1 hung when frame generation was switched on and off (the submission behind the gate never ran, the present never came back)
 int vka_queue_idle(void) {
     if (vka_hung()) return 0;
+    vka_enc_settle();   // 3DECKER-NX: a submission whose end the encoder thread still has to make counts as handed over
     uint64_t q = vka_fence_queued();
     VkSemaphoreWaitInfo wi = {VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO, .semaphoreCount = 1, .pSemaphores = &V.tl, .pValues = &q};
     int cw = q ? vka_worker_cpu_wait(q, 0) : 0;
@@ -992,6 +993,7 @@ static void gate_ev_free(void *p) { if (!vka_hung()) vk.vkDestroyEvent(V.dev, (V
 uint64_t vka_gate_add(volatile uint32_t *w, uint32_t mode, uint32_t value, uint64_t fence, uint64_t park_ns, VkEvent *ev) {
     if (ev) *ev = VK_NULL_HANDLE;
     if (vka_hung()) return 0;
+    vka_enc_settle();   // 3DECKER-NX: (vka_fence_queued, below: the submissions before it are on the queue)
     static int ev_on = -1; if (ev_on < 0) { const char *e = getenv("DM_VK_GATE_EVENT"); ev_on = (!e || atoi(e)) && vk.vkCreateEvent && vk.vkSetEvent && vk.vkCmdWaitEvents && vk.vkDestroyEvent; }
     pthread_mutex_lock(&g_gmu);
     if (!g_gate_up) {
@@ -1433,6 +1435,7 @@ VkCommandBuffer vka_up_point(VkCommandBuffer cb) {
 }
 void vka_up_flush(void) {
     if (g_ui < 0) return;
+    vka_enc_settle();   // 3DECKER-NX: DM_VK_COMMIT_ASYNC: the batch goes to the queue after the submissions before this one, as without it (their draws may read what it writes over)
     unsigned k = (unsigned)g_ui; g_ui = -1;
     if (vka_hung()) return;   // abandon the open buffer and its staging for the lifetime of the failed device
     VkCommandBuffer cb = g_ub[k].cb;

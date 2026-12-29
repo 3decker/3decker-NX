@@ -53,6 +53,7 @@ static void vka_device_lost(const char *s) { lost = 1; }
 static pthread_mutex_t g_oq_mu = PTHREAD_MUTEX_INITIALIZER;
 static uint64_t g_oq_acc, g_sh[1][SHN][SEGQ];
 static _Atomic uint64_t g_fstart[64], g_fstart_f[64], g_rc_done, g_cal_post[8];
+#define vka_slots() 8u
 static _Atomic uint64_t g_oqs_unav, g_oqs_zero, g_oq_ready;
 static _Atomic uint32_t g_sh_use[1][SHN], g_slot_use[1];
 static _Atomic int g_synclog;

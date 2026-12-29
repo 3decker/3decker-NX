@@ -52,7 +52,7 @@ class EncoderWait(unittest.TestCase):
         #define SPL(section) ((void)0)
         #define vka_cores_self() ((void)0)
         #define dm_fault_explain_register(note) ((void)0)
-        enum { E_WRAP = 0, E_CALL = 1, E_N };
+        enum { E_WRAP = 0, E_CALL = 1, E_END, E_N };
         static _Atomic int lost, g_enc_tid;
         static _Atomic uint32_t g_tail_every = 16384;
         static uint64_t g_kn[E_N], g_kt[E_N], g_ktn[E_N];
@@ -64,10 +64,10 @@ class EncoderWait(unittest.TestCase):
         static void vka_perf_thread(int nice) { (void)nice; }
         '''
         driver = r'''
-        static const hdr *_Atomic g_cur;
-        static uint64_t expected;
+        static uint64_t expected; static int ends;
         static void run(const hdr *r) {
             const uint64_t *p = (const uint64_t *)(r + 1);
+            if (r->id == E_END) { ends++; return; }
             assert(r->id == E_CALL && p[0] == expected++);
             for (unsigned i = 1; i < (r->size - sizeof *r) / sizeof *p; ++i)
                 assert(p[i] == (p[0] ^ (UINT64_C(0x8123987654321000) + i)));
@@ -134,6 +134,9 @@ class EncoderWait(unittest.TestCase):
             for (uint64_t i = 0; i < 100; i++) record(seq + i);
             atomic_store(&lost, 1); wait_tail(g_ph); idle();
             assert(expected == seq && atomic_load(&g_tail) == g_ph);
+            // A submission's end is made all the same (DM_VK_COMMIT_ASYNC): its effects are owed.
+            rec_alloc(E_END, 64); rec_done(64); record(seq); wait_tail(g_ph); idle();
+            assert(ends == 1 && expected == seq && atomic_load(&g_tail) == g_ph);
             puts("production ring: deadlines, zero spin, sleep/wake, flush, capacity and wrap passed");
             return 0;
         }

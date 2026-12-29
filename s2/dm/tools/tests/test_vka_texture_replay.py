@@ -1094,6 +1094,7 @@ int main(void) {
 #include <stdint.h>
 #include <stdatomic.h>
 #include <stdlib.h>
+#include "vka_gwreach.h"
 typedef struct { uint64_t size; } layout;
 typedef struct { int serial, d; layout L; uint8_t *mem; } tex_t;
 typedef struct {
@@ -1165,6 +1166,8 @@ int main(int argc,char **argv) {
 #include <assert.h>
 #include <stdint.h>
 #include <pthread.h>
+#include <stdlib.h>
+#include "vka_gwreach.h"
 #include "vka_texlimit.h"
 #include <vulkan/vulkan_core.h>
 typedef struct {
@@ -1187,14 +1190,13 @@ static pthread_mutex_t g_tmu = PTHREAD_MUTEX_INITIALIZER;
 """
         code += source[source.index("void vka_tex_gw_copy("):source.index("// The upload batch")]
         code += section("#define GW_TAKES(im)", "\n") + "\n"
+        code += section("#define GW_ENT(im)", "\n") + "\n"
         code += """
 static void retire(gw_t *w) {
-    vka_img *im = &image;
-    if (!GW_TAKES(im) || (uintptr_t)im->mem >= w->hi) return;
-    do {
-        uint64_t a = (uintptr_t)im->mem;
-""" + section("if (w->lo >= a + im->L.size || im->gw_seen", "if (keep && !GW_TAKES") + """
-    } while (0);
+    if (!GW_TAKES(&image)) return;
+    vkgr_ent by[1] = {GW_ENT(&image)}; vkgr_order(by, 1);
+""" + section("for (int j = vkgr_last(by, nby", "if (keep && !GW_TAKES").replace("nby", "1") + """
+    }
 }
 int main(void) {
     VkCommandBuffer cb = (VkCommandBuffer)1;
@@ -1358,7 +1360,6 @@ static const char *g_mv_why[] = {"held"};
 #define img_evict_(...) abort()
 #define redirty_id(...) abort()
 #define redirty_ids(...) abort()
-#define pool_slots_let(...) ((void)0)
 #define prune_ids_gather(...) 0
 #define vka_barrier(cb) assert(moves % 2 == 0)
 #define VLOGQ(...) ((void)0)

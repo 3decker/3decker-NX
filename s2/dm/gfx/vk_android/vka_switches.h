@@ -92,6 +92,7 @@
     X(DM_VK_COALESCE_PCT,        40, live, mem, "", 0, "=<percent>: the share of vm.max_map_count the process's memory maps must reach before the Vulkan replay joins...") \
     X(DM_VK_COARSE,              0, restart, draw, "", 0, "1 / 2: chosen pixel shaders run once for 2x1 / 2x2 pixels (PRAGMATA's lighting pass, or DM_VK_COARSE_PS), softer edges there") \
     X(DM_VK_COARSE_PS,           VKS_AT_USE, restart, draw, "", 0, "=<key,key...>: the pixel shaders DM_VK_COARSE acts on instead of its own list, 16 at most") \
+    X(DM_VK_COMMIT_ASYNC,        0, live, sync, "", 0, "1: the encoder thread ends and submits a submission in its turn; the replay goes on with the next one") \
     X(DM_VK_COPY_FMT,            1, live, tex, "", 0, "Use the texture formats for copies and convert between linear and sRGB colour") \
     X(DM_VK_COPY_HOLES,          1, live, mem, "", 0, "1: a buffer copy or fill goes on past unmapped pages of a virtual pool (they read 0, writes are dropped); 0: it ends there") \
     X(DM_VK_CORES,               0, live, perf, "", 0, "by bit: 1 the threads compiling behind the game keep off the fastest core, 2 the replay thread alone on it (vka_cores.h)") \
@@ -536,6 +537,7 @@
     X(DM_VK_STRETCH,             0, live, present, "", 0, "1: the game's picture is stretched over the whole window instead of fitted with its aspect ratio kept...") \
     X(DM_VK_SUBGROUP_GS,         V.driver_id != VK_DRIVER_ID_MESA_TURNIP, restart, shader, "", 0, "0 / 1: 0: the geometry stage runs one-lane subgroups; 1: as the device reports; default 0 on Turnip (which...") \
     X(DM_VK_SUBGROUP_PIN,        1, restart, shader, "", 0, "=<stage mask>: the stages (VkShaderStageFlags) whose subgroup size is pinned to the shader library's; 0 none") \
+    X(DM_VK_SUBMIT_SLOTS,        8, restart, sync, "", 0, "=<n>: submissions the replay may be ahead of the GPU before it waits for the oldest (8 to 24)") \
     X(DM_VK_SUP_DIAG,            0, live, tex, "", 1, "1: log supersede coverage, and the writers of images sampled again before a redraw") \
     X(DM_VK_SWAP_RB,             VKS_AT_USE, env, present, "", 0, "=<n>: the present's red/blue swap (vka_present.c vka_swap_rb; default the profile's DM_GAME_SWAP_RB, else 0)") \
     X(DM_VK_SYNCLOG,             0, live, sync, "64", 0, "=<n>: logs the game's next n waits together with each submission's recording and queueing times and timestamp...") \

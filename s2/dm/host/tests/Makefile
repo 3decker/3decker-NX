@@ -819,6 +819,11 @@ $(B)/t_android_place: t_android_place.c $(VKA)/vka_place.h | $(B)
 # The memory behind a range a shader writes in a virtual pool, against a page by page walk (vka_written.h; DM_VK_WRITTEN_RUNS)
 $(B)/t_android_written: t_android_written.c $(VKA)/vka_written.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_written.c
+# The images a done GPU write reaches (vka_gwreach.h)
+$(B)/t_android_gwreach: t_android_gwreach.c $(VKA)/vka_gwreach.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -o $@ $<
+	$@
+run: $(B)/t_android_gwreach
 # Which cores the replay's threads may use (vka_cores.h; DM_VK_CORES)
 $(B)/t_android_cores: t_android_cores.c $(VKA)/vka_cores.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_cores.c

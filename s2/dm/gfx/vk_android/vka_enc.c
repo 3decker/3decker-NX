@@ -35,25 +35,60 @@
     X(vkCmdPushDescriptorSetKHR) X(vkCmdSetVertexInputEXT) X(vkCmdPushConstants) X(vkCmdDrawMeshTasksEXT) X(vkCmdDrawMeshTasksIndirectEXT) \
     X(vkCmdDrawIndirectCount) X(vkCmdDrawIndexedIndirectCount) X(vkCmdBeginQuery) X(vkCmdEndQuery)
 #define ENC_ID(f) E_##f,
-enum { E_WRAP = 0, E_CALL, ENC_FNS(ENC_ID) E_N };
+enum { E_WRAP = 0, E_CALL, E_END, ENC_FNS(ENC_ID) E_N };   // 3DECKER-NX: E_END: a call as E_CALL, made after a lost device too (vka_enc_commit)
 #define ENC_REAL(f) PFN_##f f;
-static struct { ENC_FNS(ENC_REAL) } R;   // the driver's entry points
+static struct { ENC_FNS(ENC_REAL) } R __attribute__((aligned(128)));   // the driver's entry points (3DECKER-NX: aligned: the last ones' line held the other thread's variables)
 
 enum { RING = 8 << 20 };   // bytes; a frame's ~8,000 draws make ~2 MB of calls
-static uint8_t *g_ring;
-static _Atomic uint64_t g_head, g_tail;   // bytes made / taken (positions mod RING)
-static uint64_t g_ph;                      // the producer's head (published at each call's end)
-static _Atomic int g_csleep, g_pwait;      // the consumer sleeps on g_cseq; the producer waits on g_pseq
-static _Atomic uint32_t g_cseq, g_pseq;
-static _Atomic uint64_t g_pwant;          // the tail the producer waits for
-static _Atomic(VkCommandBuffer) g_ecb;
-static _Atomic int g_running = -1;        // the record the encoder thread is in (-1: none), for the stall line    // the command buffer whose calls are deferred (NULL: none)
-static int g_up;                           // 1 thread running, -1 failed
-static uint64_t g_n_calls, g_n_direct, g_n_waits, g_wait_ns; static _Atomic uint64_t g_busy_ns;   // statistics (vka_enc_stats)
+// 3DECKER-NX: as the Switch 1 engine (#2372). Room past the ring's end that no record uses: Qualcomm's driver reads past the end of a call's arrays (vkCmdBindVertexBuffers2's, in pieces wider
+// than one binding's 8 bytes), so a record that ended at the ring's end had it read the page after the allocation: SIGSEGV in vulkan.adreno.so on this
+// thread, the fault address the ring's end. Zeroed, so such a read finds the same bytes in every run
+enum { RING_ROOM = 4096 };
+// 3DECKER-NX: what each thread writes is on cache lines of its own (128 bytes: the lines some cores fetch in pairs). As single variables they lay where the linker put them: in a release
+// build g_running, stored by the encoder twice a call, shared its line with g_batch, read by the replay thread at every call, and the replay thread's g_ph shared one with
+// the encoder's g_tail and the last entry points; so the threads kept taking those lines from each other's core, at nearly every call of a frame's thousands
+#define ENC_LINE __attribute__((aligned(128)))
+#define ENC_OWN_LINES(v) _Static_assert(sizeof(v) % 128 == 0 && _Alignof(__typeof__(v)) == 128, "on lines of its own")
+// Written before the encoder's first call, then only read: the ring; up: 1 thread running, -1 failed
+static struct ENC_LINE { uint8_t *ring; int up; } g_rd; ENC_OWN_LINES(g_rd);
+#define g_ring g_rd.ring
+#define g_up g_rd.up
+// The replay thread's: ph its head (published at each call's end), pub the head published last, ecb the command buffer whose calls are deferred (NULL: none), statistics
+static struct ENC_LINE { uint64_t ph, pub, n_calls, n_total, n_direct, n_waits, wait_ns; _Atomic(VkCommandBuffer) ecb; uint32_t batch; } g_prod = {.batch = 4096};
+ENC_OWN_LINES(g_prod);
+#define g_ph g_prod.ph
+#define g_pub g_prod.pub
+#define g_ecb g_prod.ecb
+#define g_batch g_prod.batch
+#define g_n_calls g_prod.n_calls
+#define g_n_total g_prod.n_total           // every call recorded, never reset (vka_enc_total: the instanced runs' "nothing recorded in between")
+#define g_n_direct g_prod.n_direct
+#define g_n_waits g_prod.n_waits
+#define g_wait_ns g_prod.wait_ns
+// Handed over by the replay thread, once a batch: the head (bytes made, positions mod RING), and the encoder's sleep on cseq (csleep: it sleeps)
+static struct ENC_LINE { _Atomic uint64_t head; _Atomic int csleep; _Atomic uint32_t cseq; } g_hand; ENC_OWN_LINES(g_hand);
+#define g_head g_hand.head
+#define g_csleep g_hand.csleep
+#define g_cseq g_hand.cseq
+// The replay thread's wait: written only when it waits, read by the encoder after every call (pwant: the tail it waits for)
+static struct ENC_LINE { _Atomic uint64_t pwant; _Atomic int pwait; _Atomic uint32_t pseq; } g_pw; ENC_OWN_LINES(g_pw);
+#define g_pwant g_pw.pwant
+#define g_pwait g_pw.pwait
+#define g_pseq g_pw.pseq
+static struct ENC_LINE { _Atomic uint64_t tail; } g_taken; ENC_OWN_LINES(g_taken);   // the encoder's: bytes taken, stored every DM_VK_ENC_TAIL bytes
+#define g_tail g_taken.tail
+typedef struct { uint32_t id, size; } hdr;   // size: the whole record, 8-byte multiple
+// The encoder's at every call: the record it is in (-1: none; cur: its bytes), for the stall line; its time (the pace line, vka_enc_pace)
+static struct ENC_LINE { _Atomic int running; const hdr *_Atomic cur; _Atomic uint64_t busy_ns; uint64_t kn[E_N], kt[E_N], ktn[E_N]; } g_cons = {.running = -1}; ENC_OWN_LINES(g_cons);
+#define g_running g_cons.running
+#define g_cur g_cons.cur
+#define g_busy_ns g_cons.busy_ns
+#define g_kn g_cons.kn                     // calls by kind, the timed ones' time and count: written by the encoder thread only
+#define g_kt g_cons.kt
+#define g_ktn g_cons.ktn
 static _Atomic uint64_t g_wait_all;   // cumulative: the replay thread's waits for the encoder (vka_enc_waits, the [longframe] line)
 uint64_t vka_enc_waits(void) { return atomic_load(&g_wait_all); }
 
-typedef struct { uint32_t id, size; } hdr;   // size: the whole record, 8-byte multiple
 #define A8(n) (((size_t)(n) + 7) & ~(size_t)7)
 
 static long fwait(_Atomic uint32_t *a, uint32_t v) { struct timespec t = {1, 0}; return syscall(SYS_futex, (uint32_t *)a, FUTEX_WAIT_PRIVATE, v, &t, NULL, 0); }   // (bounded: the waits check again)   // (bounded: the waits check again)
@@ -125,9 +160,6 @@ static void *rec_alloc(uint32_t id, size_t n) {
 // Calls are handed over in batches of DM_VK_ENC_BATCH bytes (default 4096; 0 = each call), and at once at every wait, sync, part switch and stop: each store to the
 // head wakes the encoder from WFE, and a frame makes ~45,000 calls. One wake a call kept the encoder thread busy on a prime core between calls (profile p2: 70 % of its
 // cycles in its own loop: power and heat). Nothing reaches the GPU before a part's submit, which flushes, so the batch only delays when the encoder starts on a call
-static uint64_t g_pub;        // the head published last
-static uint32_t g_batch = 4096;
-static uint64_t g_n_total;   // every call recorded, never reset (vka_enc_total: the instanced runs' "nothing recorded in between")
 static inline void rec_done(size_t n) { g_ph += n; g_n_calls++; g_n_total++; if (g_ph - g_pub >= g_batch) { g_pub = g_ph; publish(); } }
 static inline void flush_pub(void) { if (g_pub != g_ph) { g_pub = g_ph; publish(); } }
 
@@ -437,7 +469,7 @@ static void run(const hdr *h) {
     case E_vkCmdPushConstants: { C(r_pc); R.vkCmdPushConstants(r->cb, r->l, r->st, r->o, r->n, r->p); break; }
     case E_vkCmdBeginQuery: { C(r_qry); R.vkCmdBeginQuery(r->cb, r->pool, r->q, r->flags); break; }
     case E_vkCmdEndQuery: { C(r_qry); R.vkCmdEndQuery(r->cb, r->pool, r->q); break; }
-    case E_CALL: { C(r_call); r->fn((const uint8_t *)r + A8(sizeof *r)); break; }
+    case E_CALL: case E_END: { C(r_call); r->fn((const uint8_t *)r + A8(sizeof *r)); break; }
     default: break;
     }
     #undef C
@@ -449,16 +481,14 @@ void vka_perf_thread(int nice);
 // needs the tail only for room in the 8 MB ring and at its syncs
 static _Atomic uint32_t g_tail_every = 16384;
 // Where the encoder's time goes (the pace line, vka_enc_pace): one call in 16 timed by its kind (the virtual counter), and every call counted. Written by the encoder thread only
-static uint64_t g_kn[E_N], g_kt[E_N], g_ktn[E_N];
 static _Atomic int g_enc_tid;
 int vka_enc_tid(void) { return atomic_load_explicit(&g_enc_tid, memory_order_relaxed); }
 // The crash report's line for a fault on the encoder thread (dm_fault_explain_register; in the signal handler): which call it was making, and for vkCmdBeginRenderPass
 // the render pass, framebuffer and views (vka_draw.c vka_rp_crash_note: what the classic render pass list knows of it). Qualcomm's driver on Android 13 crashed in
 // vkCmdBeginRenderPass after refused pipelines (docs/reference/rendering.md "Classic render passes crashed Qualcomm's driver in vkCmdBeginRenderPass after refused
 // pipelines"); the report said only an address in the driver
-static const hdr *_Atomic g_cur;   // the record the encoder thread is making (with g_running)
 #define ENC_NAME(f) #f,
-static const char *const g_enc_name[E_N] = {"wrap", "call", ENC_FNS(ENC_NAME)};
+static const char *const g_enc_name[E_N] = {"wrap", "call", "submission end", ENC_FNS(ENC_NAME)};
 static void crash_note(void *addr) {
     (void)addr;
     int tid = atomic_load_explicit(&g_enc_tid, memory_order_relaxed);
@@ -505,7 +535,7 @@ static void *enc_main(void *arg) {
         uint64_t b0 = mono_ns(); uint32_t every = atomic_load_explicit(&g_tail_every, memory_order_relaxed);
         while (t != h) {
             const hdr *r = (const hdr *)(g_ring + t % RING);
-            if (r->id != E_WRAP && !vka_hung()) {   // discard GPU calls and part callbacks after loss, still advance the producer's tail
+            if (r->id != E_WRAP && (!vka_hung() || r->id == E_END)) {   // discard GPU calls and part callbacks after loss, still advance the producer's tail
                 uint32_t id = r->id < E_N ? r->id : 0; KADD(g_kn, id, 1);
                 atomic_store_explicit(&g_cur, r, memory_order_relaxed); atomic_store_explicit(&g_running, (int)r->id, memory_order_relaxed);
                 if (++samp >= 16) { samp = 0; uint64_t c0 = enc_cnt(); run(r); KADD(g_kt, id, enc_cnt() - c0); KADD(g_ktn, id, 1); } else run(r);
@@ -533,7 +563,8 @@ void vka_enc_install(void) {   // vka_dev.c, once the device's entry points are 
 }
 static int up(void) {
     if (g_up) return g_up > 0;
-    g_ring = malloc(RING);
+    g_ring = malloc(RING + RING_ROOM);
+    if (g_ring) memset(g_ring + RING, 0, RING_ROOM);
     pthread_t th;
     if (!g_ring || pthread_create(&th, NULL, enc_main, NULL)) { VRED("cannot start the command encoder thread: the replay thread records directly"); g_up = -1; return 0; }
     pthread_detach(th); g_up = 1;
@@ -556,6 +587,30 @@ void vka_enc_start(VkCommandBuffer cb) {
     { int tb = VKA_ENV("DM_VK_ENC_TAIL", 16384); atomic_store_explicit(&g_tail_every, tb <= 0 ? 0 : tb > (1 << 20) ? (1u << 20) : (uint32_t)tb, memory_order_relaxed); }   // live: from this submission
     atomic_store(&g_ecb, cb);
 }
+// 3DECKER-NX: the end of a submission made by the encoder thread (vka_exec.c, DM_VK_COMMIT_ASYNC). g_cm_n: those handed over (the replay thread's), g_cm_done: those made
+static int enc_push(void (*fn)(const void *), const void *arg, size_t n, uint32_t id);
+static _Atomic uint32_t g_cm_n, g_cm_done; static uint64_t g_cm_pos;   // g_cm_pos: where the last one ends in the ring (the replay thread's)
+static void commit_made(const void *a) { (void)a; atomic_fetch_add(&g_cm_done, 1); }
+int vka_enc_commit(void (*fn)(const void *), const void *arg, size_t n) {   // (E_END: they are made after a lost device too, or its effects would never run and vka_enc_settle never return)
+    if (!enc_push(fn, arg, n, E_END)) return 0;
+    atomic_fetch_add(&g_cm_n, 1); enc_push(commit_made, "", 1, E_END); g_cm_pos = g_ph;
+    flush_pub(); atomic_store(&g_ecb, VK_NULL_HANDLE);
+    return 1;
+}
+int vka_enc_open(VkCommandBuffer cb) {
+    extern int vka_gp_active;
+    if (atomic_load(&g_cm_done) == atomic_load(&g_cm_n)) return 0;
+    if (!VKA_ENV("DM_VK_ENC", 1) || vka_gp_active || VKA_ENV("DM_VK_GPUPROF", 0) > 0 || vka_nan_on() || vka_texstats_on()) { vka_enc_sync(); return 0; }   // (GPUPROF: vka_gp_sub_begin writes into cb itself)
+    atomic_store(&g_ecb, cb);
+    return 1;
+}
+int vka_rec_tid(void);   // vka_exec.c: the replay thread
+void vka_enc_settle(void) {
+    if (atomic_load(&g_cm_done) == atomic_load(&g_cm_n) || gettid() == atomic_load(&g_enc_tid)) return;
+    if (gettid() == vka_rec_tid()) { wait_tail(g_cm_pos); return; }   // (not the calls recorded since)
+    uint32_t n = atomic_load(&g_cm_n);
+    while ((int32_t)(atomic_load(&g_cm_done) - n) < 0) { struct timespec ts = {0, 50000}; nanosleep(&ts, NULL); }
+}
 // Before vkEndCommandBuffer, a submit, or any other use of the command buffer or its pool: every call made
 void vka_enc_stop(void) {
     if (!atomic_load_explicit(&g_ecb, memory_order_relaxed)) return;
@@ -567,8 +622,11 @@ int vka_enc_on(void) { return atomic_load_explicit(&g_ecb, memory_order_relaxed)
 // fn(arg copy) on the encoder thread, in order with the deferred calls (1); 0 = the encoder is off: the caller makes the call itself
 int vka_enc_call(void (*fn)(const void *), const void *arg, size_t n) {
     if (vka_hung()) return 1;   // this GPU callback is discarded, including when direct recording is selected
+    return enc_push(fn, arg, n, E_CALL);
+}
+static int enc_push(void (*fn)(const void *), const void *arg, size_t n, uint32_t id) {
     VkCommandBuffer cb = atomic_load_explicit(&g_ecb, memory_order_relaxed); if (!cb) return 0;
-    BEGIN(r_call, E_CALL, A8(n)); r->fn = fn; cpy(&at, arg, n); END();
+    BEGIN(r_call, id, A8(n)); r->fn = fn; cpy(&at, arg, n); END();
     return 1;
 }
 // The replay thread goes on in another command buffer (a part of the submission, vka_exec.c chunk) whose reset and begin it queued with vka_enc_call
@@ -588,7 +646,7 @@ void vka_enc_pace(char *b, size_t n, double frames) {
               : i == E_vkCmdBindDescriptorSets || i == E_vkCmdPushConstants ? G_SETS
               : i == E_vkCmdBeginRendering || i == E_vkCmdEndRendering || i == E_vkCmdBeginRenderPass || i == E_vkCmdEndRenderPass || i == E_vkCmdClearAttachments ? G_PASS
               : i == E_vkCmdPipelineBarrier ? G_BAR : i == E_vkCmdDispatch || i == E_vkCmdDispatchBase || i == E_vkCmdDispatchIndirect ? G_DISP
-              : i == E_vkCmdBeginQuery || i == E_vkCmdEndQuery ? G_QRY : i == E_CALL ? G_OWN
+              : i == E_vkCmdBeginQuery || i == E_vkCmdEndQuery ? G_QRY : i == E_CALL || i == E_END ? G_OWN
               : i >= E_vkCmdCopyBuffer && i <= E_vkCmdClearDepthStencilImage ? G_COPY : G_STATE;
         cnt[g] += (double)dn;
         if (dtn) ms[g] += (double)dt / (double)dtn * (double)dn / (double)f * 1e3;   // the timed calls' mean, times every call of the kind

@@ -61,7 +61,9 @@ enum {NHREC=16};
 static struct {unsigned rc_gpu,rc_slot,rc_inv;} S={1,12,0};
 static struct {int query_draw_count;} V={1};
 static struct {unsigned buf;} G={123};
-enum { NSLOT = 8 }; static uint32_t g_slot_parts[NSLOT]; static unsigned g_slot_i;   // (578c4b493: vka_rp_part)
+enum { NSLOT = 8 };
+#define vka_slots() 8u
+static uint32_t g_slot_parts[NSLOT]; static unsigned g_slot_i;   // (578c4b493: vka_rp_part)
 #ifndef SIGUSR1
 #define SIGUSR1 SIGTERM   // (a Windows C library has no SIGUSR1)
 #endif

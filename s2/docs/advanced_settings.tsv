@@ -559,6 +559,7 @@ DM_VK_CLASSIC_RP	advanced	Performance	Classic render passes		toggle			game		Game
 DM_VK_COALESCE_PCT	developer	Graphics			text			both							
 DM_VK_COARSE	developer	Diagnostics			text			both							
 DM_VK_COARSE_PS	developer	Diagnostics			text			both							
+DM_VK_COMMIT_ASYNC	developer	Graphics			text			both							
 DM_VK_COPY_FMT	developer	Graphics			text		1	both							
 DM_VK_COPY_HOLES	developer	Graphics			text		1	both							
 DM_VK_COPY_OVER	developer	Graphics			text			both							
@@ -1013,6 +1014,7 @@ DM_VK_STORAGE_FIRST_USE	developer	Graphics			text			both
 DM_VK_STRETCH	developer	Graphics			text			both							
 DM_VK_SUBGROUP_GS	developer	Graphics			text		0 (one-lane geometry subgroups) with Turnip, 1 with other drivers	both							
 DM_VK_SUBGROUP_PIN	developer	Performance			text			both							
+DM_VK_SUBMIT_SLOTS	developer	Graphics			text			both							
 DM_VK_SUP_DIAG	developer	Diagnostics			text			both							
 DM_VK_SWAP_RB	developer	Diagnostics			text			both							
 DM_VK_SYNCLOG	developer	Diagnostics			text			both							
