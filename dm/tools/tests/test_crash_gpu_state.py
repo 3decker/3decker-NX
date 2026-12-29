@@ -32,6 +32,7 @@ FIX = r'''
 #include <stdatomic.h>
 #include <pthread.h>
 #include <stdlib.h>
+#include <sys/mman.h>
 #include "vka_crashgpu.h"
 void crash_install(void);
 module_t *g_mod; int g_nmod; module_t *module_of(const void *p) { (void)p; return 0; }
@@ -42,7 +43,10 @@ static uint64_t g_fence, g_submitted, g_done; int vka_hung(void) { return 0; }
 @DEV@
 uint64_t now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + (uint64_t)t.tv_nsec; }
 uint64_t plat_uc_esr(ucontext_t *uc) { (void)uc; return 0; }
-__attribute__((weak)) int plat_mem_read(uint64_t a, void *o, size_t n) { (void)a; (void)o; (void)n; return -1; }
+int plat_mem_read(uint64_t a, void *o, size_t n) {   // through the kernel, as plat_android.c: a bad address fails and does not fault
+    int p[2]; if (pipe(p)) return -1;
+    int r = write(p[1], (const void *)(uintptr_t)a, n) == (ssize_t)n && read(p[0], o, n) == (ssize_t)n ? 0 : -1; close(p[0]); close(p[1]); return r;
+}
 enum { NHREC = 16, NSLOT = 24, NSLOT_DEF = 8, NCHUNK = @NCHUNK@ };
 static unsigned g_ns, g_slot_i; static int g_nx; static VkCommandBuffer g_cb; static uint64_t g_frame, g_stat_ops;
 static struct { VkCommandBuffer cb; uint64_t fence; } g_slot[NSLOT]; static uint8_t g_slot_ts[NSLOT]; static uint32_t g_slot_parts[NSLOT]; static vkcg_sub g_hrec[NHREC];
@@ -62,7 +66,7 @@ static _Atomic int held; static int hold_err;
 static void *holder(void *a) { (void)a; pthread_mutex_lock(&g_fmu); if (hold_err) flockfile(stderr); held = 1; for (;;) pause(); }
 static void dumped(void) { fputs("THREADS\n", stderr); }
 void crash_set_dump_hook(void (*fn)(void)); void dm_fault_hook_register(int (*fn)(void *, int, void *));
-static int run(int n, char **v) {   // <state: ok, faults, none> <signal: abort, segv> [stderr: another thread holds it]
+static int run(int n, char **v) {   // <state: ok, faults, none> <signal: abort, segv, top> [stderr: another thread holds it]
     crash_install(); crash_set_dump_hook(dumped); dm_fault_hook_register(hook); hold_err = n > 3;
     if (!strcmp(v[1], "ok")) { vka_gpu_state_setup(); crash_set_gpu_state(counted); } else if (!strcmp(v[1], "faults")) crash_set_gpu_state(faults);
     g_slot_i = 6; g_frame = 900; g_stat_ops = 7; g_done = 41; V.tl_queued = 45; g_fence = 46; g_cb = (void *)1;
@@ -73,6 +77,10 @@ static int run(int n, char **v) {   // <state: ok, faults, none> <signal: abort,
     @WORK@
     pthread_t t; pthread_create(&t, 0, holder, 0); while (!held) usleep(1000);
     if (!strcmp(v[2], "abort")) abort();
+    if (!strcmp(v[2], "top")) {   // a fault with 64 bytes of stack left above sp, and nothing readable above them
+        char *m = mmap(0, 196608, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0); if (m == MAP_FAILED || mprotect(m + 131072, 65536, PROT_NONE)) return 9;
+        __asm__ volatile("mov x29, xzr\n mov sp, %0\n mov x1, xzr\n str xzr, [x1]" :: "r"(m + 131072 - 64) : "x1", "memory");
+    }
     raise(SIGSEGV); return 9;
 }
 int main(int n, char **v) { volatile char deep[16384]; deep[0] = 0; return run(n, v) + deep[0]; }   // (the stack scan reads 4 KB up from sp)
@@ -153,6 +161,15 @@ class Report(unittest.TestCase):
                     self.assertIn('GPU at crash: half\n[dm] GPU at crash: reading it failed, the report goes on\n', o)
                     kinds = lambda s: [m.group(0) for l in s.splitlines() if 'GPU at crash' not in l and (m := re.match(r'\[dm\] [A-Za-z][a-z ]*[a-z]|THREADS', l))]
                     self.assertEqual(kinds(o), kinds(self.run_it(name, 'none', sig)), 'the same report')
+
+    def test_a_stack_pointer_near_the_stacks_top(self):
+        # the stack scan reads 4 KB up from sp: the Switch 2 one read it directly, and a second fault there ended the process without the threads' state
+        for name in ENGINES:
+            with self.subTest(name):
+                o = self.run_it(name, 'ok', 'top')
+                self.whole(o)
+                self.assertRegex(o, r'0x100 bytes below sp:\n(\[dm\]   ( ?[0-9a-f]+){4}\n){8}\[dm\] stack scan sp=0x[0-9a-f]+:.*\n')
+                self.assertEqual(o.count('[dm] CRASH sig='), 1)
 
     def test_stderr_held(self):
         o = self.run_it('adreno', 'ok', 'abort', 'stderr')
