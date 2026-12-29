@@ -401,13 +401,14 @@ Taken later the same day, also untested, each with what its shader reader lacked
 - Darksiders III (`0100F8F014190000`): nothing. Its shader code archives are Oodle entries of a version 9 pak, which the reader of One Piece Odyssey's LZ5 ones already hands to the decoder; a test in its form was added.
 - CrossCode (`01003D90058FC000`): the shaders its engine, Kha, keeps in `main` as Haxe text (`ssr_kha_main.py`).
 - Pokkén Tournament DX (`0100B3F000BE2000`): its version 4 `.drp` archives (`ssr_bndrp.py`).
+- Monster Boy and the Cursed Kingdom (`01006F7001D10000`): its `.glslcobj` files (`ssr_glslcobj.py`).
 
 Still out:
 - Ni no Kuni: Wrath of the White Witch (`0100E5600D446000`, asked for by seven players): peanuts-native #3847 (a reader of its VFS3 archives) and #3848 (the game's own HTML pages, about 1,470 lines in the app, the importer and the host), both open. The next candidate.
 - Night in the Woods (`0100921006A04000`) and Dungeons 4 (`0100F7901971C000`): two forms the rewriter here does not read. Its files are part of every game's key, so the change waits for a version that prepares every game again.
 - Chained Beasts (`0100B04026946000`): its solo mode closes and configures sockets through POSIX calls the host does not serve.
 - Yu-Gi-Oh! Legacy of the Duelist (`010022400BE5A000`): OpenGL, and its speed follows the frame rate; two switches of nxnative's OpenGL window (`DM_GL_STRAY_SEMI`, `DM_GL_SWAP_INTERVAL`) have no equivalent here.
-- Cars 3, Monster Boy, Ace Angler: a shader reader each. NES Classics (`0100D870045B6000`): a call of the controller bus.
+- Cars 3, Ace Angler: a shader reader each. NES Classics (`0100D870045B6000`): a call of the controller bus.
 - Pokémon FireRed (a texture pool of 2^20 entries), Pokémon Friends (account and add-on calls), DOOM (2016), LUNAR, Clubhouse Games, Street Fighter 30th, Tomb Raider I-III and IV-VI: host or rewriter work, not started.
 - Older versions of games we have in a newer one (Atelier Ryza 1.0.0, Bayonetta 1.0, Metroid Dread 1.0.0, NieR 1.0.2, High On Life 1.0.0, It Takes Two 1.0.2 in peanuts-kits; 16 more in nxnative): the free update is the version our tables were made from.
 - Borderlands: Game of the Year Edition 1.0.2: peanuts-kits and nxnative give `main` build IDs that differ in one digit (`...7868078d...` and `...7860078d...`). Ours is nxnative's, whose author ran the game; no dump here to settle it.

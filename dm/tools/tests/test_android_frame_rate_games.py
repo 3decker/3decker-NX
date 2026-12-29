@@ -1238,6 +1238,7 @@ EXPECTED = {
     '0100F8F014190000': ('Darksiders III', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
     '01003D90058FC000': ('CrossCode', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100B3F000BE2000': ('POKKÉN TOURNAMENT DX', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01006F7001D10000': ('Monster Boy and the Cursed Kingdom', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

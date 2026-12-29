@@ -849,6 +849,7 @@ Only run on a Mac (Switch 1):
 | Darksiders III | `0100F8F014190000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (85c916c3, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536) |
 | CrossCode | `01003D90058FC000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (967d2306, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.19 (v983040) |
 | POKKÉN TOURNAMENT DX | `0100B3F000BE2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (bff6a92e, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.3 (v458752) |
+| Monster Boy and the Cursed Kingdom | `01006F7001D10000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (05e9a1c0, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.5 (v327680) |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):
