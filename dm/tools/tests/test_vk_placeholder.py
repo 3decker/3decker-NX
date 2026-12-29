@@ -13,7 +13,7 @@ class Placeholder(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_numeric_classes_without_learned_formats(self):
         src = (ROOT / 'dm/gfx/vk_android/vka_draw.c').read_text(encoding='utf-8')
-        fn = src[src.index('VkImageView placeholder(uint8_t dim, int storage) {'):src.index('// Where a draw\'s CPU time goes:')]
+        fn = src[src.index('static VkImageView g_ph[3][7][3];'):src.index('// Where a draw\'s CPU time goes:')]
         pre = r'''
         #include <assert.h>
         #include <stdint.h>
@@ -32,7 +32,7 @@ class Placeholder(unittest.TestCase):
         typedef struct { struct { int target, format, width, height, depth, levels, flags; } d;
             int L; uint64_t serial; } tex_t;
         typedef struct { struct { VkFormat vk; } f; uint32_t layers; } vka_img;
-        static int g_cb, made, wrong_format, views;
+        static int g_cb, made, held, wrong_format, views;
         static vka_img images[9];
         static void nvn_tex_layout(const void *d, void *l) { (void)d; (void)l; }
         static uint64_t nvn_new_serial(void) { static uint64_t serial; return ++serial; }
@@ -50,6 +50,7 @@ class Placeholder(unittest.TestCase):
             im->layers = t->d.target == NVN_TEXTURE_TARGET_3D ? 1 : 6;
             return im;
         }
+        static vka_img *vka_tex_ref(vka_img *im) { held++; return im; }
         // A cold image with only its own format allowed: no learned pairs and
         // no driver null descriptors to hide an invalid integer placeholder.
         static VkImageView vka_view(vka_img *im, VkFormat fmt, VkImageViewType type,
@@ -73,7 +74,8 @@ class Placeholder(unittest.TestCase):
                         assert(v != VK_NULL_HANDLE);
                         assert(placeholder(dim, storage) == v);
                     }
-            assert(wrong_format == 0 && made == 6);
+            assert(wrong_format == 0 && made == 6 && held == 6);   // (held: the image cache must not evict what descriptors name)
+            assert(vka_placeholder_made(3 | DMSH_VK_DIM_UINT) == placeholder(3 | DMSH_VK_DIM_UINT, 0) && vka_placeholder_made(0) == placeholder(1, 0));
             assert(!placeholder(0, 0));
             assert(!placeholder(1 | DMSH_VK_DIM_MS, 0));
             assert(made == 6);

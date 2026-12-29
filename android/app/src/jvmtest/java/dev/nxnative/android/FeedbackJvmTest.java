@@ -113,6 +113,18 @@ public final class FeedbackJvmTest {
             log.delete();
             System.out.println("logtrace\t" + (gh.split("qtrace", -1).length - 1 == Feedback.LOG_QTRACE) + " " + gh.contains("submission 499:") + " " + !gh.contains("submission 439:")
                     + " " + gh.contains("[RED] vk: GPU hang") + " " + gh.contains("frame 200 ok") + " " + gh.contains("after the list") + " " + (gh.length() <= Feedback.LOG_MAX));
+            // 3DECKER-NX: a hang's lines on what the GPU was doing: at most LOG_HANG with the count of the others, the most useful kept (a Switch 2 hang as vk_android writes it)
+            StringBuilder hl = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n"); String H = "[dm] [RED] vk: GPU hang: ";
+            for (int i = 0; i < 100; i++) hl.append("[dm] boot ").append(i).append('\n');
+            hl.append(H).append("no progress; fence 9 not reached in 6.0 s\n").append(H).append("submission 9 (frame 7, queue serial 1): 30 draws\n").append(H).append("breadcrumbs (DM_VK_CRUMBS=2): the GPU wrote up to 50 of 90 recorded\n");
+            for (int i = 46; i < 75; i++) hl.append(H).append("breadcrumb ").append(i).append(i == 50 ? " (the last written)" : i < 50 ? " (written)" : " (not reached)").append(": before a dispatch of 00\n");
+            hl.append(H).append("what was recorded from submission 9 on, oldest first\n");
+            for (int i = 0; i < 40; i++) { hl.append(H).append("submission 9 part 1: compute 000000000000000").append(i % 10).append(" groups ").append(i).append(",1,1, 2 buffers\n"); if (i > 36) hl.append(H).append("  that one is breadcrumb ").append(i + 11).append('\n'); }
+            hl.append(H).append("40 dispatches and groups of draws from submission 9 on, 40 shown (DM_VK_HANG_DISP)\n").append(H).append("the host exits\n");
+            java.nio.file.Files.write(log.toPath(), hl.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)); String hx = Feedback.logExcerpt(log); log.delete();
+            int more = 0; for (String hq : hx.split("\n")) if (hq.matches(".*(GPU hang: +(breadcrumb|what was|submission 9 part|that one|40 disp)|more lines of the GPU hang).*")) more++;
+            System.out.println("loghang\t" + more + " " + hx.contains("(the last written)") + " " + hx.contains("groups 37,1,1") + " " + hx.contains("that one is breadcrumb 50") + " " + hx.contains("submission 9 (frame 7") + " " + hx.contains("the host exits")
+                    + " " + hx.contains("(63 more lines of the GPU hang") + " " + Feedback.hangLeftOut(java.util.Arrays.asList(hl.toString().split("\n")).subList(0, 110)).isEmpty());
             // spam (report #65): a block of six lines repeated hundreds of times, with logcat time/pid prefixes, between the useful lines
             StringBuilder m = new StringBuilder("[nxlaunch] build 3decker-nx-1.5.5\n");
             for (int i = 0; i < 100; i++) m.append("[dm] boot ").append(i).append('\n');

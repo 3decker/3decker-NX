@@ -51,6 +51,29 @@ final class Feedback {
     /** 3DECKER-NX: the engine's line with the driver that really ran (vka_dev.c; the launcher's own names the one that was picked). One goes with a report, the newest: it counts as one of
      *  the owner's limit of 13 new technical lines (2026-12-28). "custom GPU driver: " is another line, with a folder in it */
     private static final Pattern DRIVER = Pattern.compile("\\[vk\\] driver: ");
+    /** 3DECKER-NX: at most this many of the lines a GPU hang writes about what the GPU was doing go with a report (the owner's limit for new technical lines, 2026-12-28), the count of the
+     *  ones left out included: a Switch 2 hang may write some 80 (vk_android vka_hang_disp_dump, vka_crumbs_dump). The log on the phone keeps them all */
+    static final int LOG_HANG = 13;
+    private static final Pattern HANG_BEST = Pattern.compile("\\bGPU hang: (?:that address is |the part a readback waited for: |being recorded: frame |  that one is breadcrumb |breadcrumbs \\(|breadcrumb \\d+ \\(the last written\\))");
+    private static final Pattern HANG_GOOD = Pattern.compile("\\bGPU hang: (?:recorded before: frame |breadcrumb \\d+ \\(written out of order\\)|[0-9a-f]{16}'s (?:queue|tree) at )");
+    private static final Pattern HANG_REST = Pattern.compile("\\bGPU hang: (?:breadcrumb \\d+ \\(|what was recorded from submission |submission \\d+ part \\d+: |  node \\d+: |\\d+ dispatches and groups of draws from )");
+
+    /** Of these lines, the ones LOG_HANG leaves out: the least useful, and the later of two alike */
+    static java.util.List<Integer> hangLeftOut(java.util.List<String> lines) {
+        java.util.List<java.util.List<Integer>> rank = new java.util.ArrayList<>(); for (int i = 0; i < 3; i++) rank.add(new java.util.ArrayList<>());
+        int all = 0, last = -1;   // last: the dispatch's line, which "that one is breadcrumb" is about
+        for (int i = 0; i < lines.size(); i++) {
+            String l = lines.get(i); if (!l.contains("GPU hang: ")) continue;
+            int r = HANG_BEST.matcher(l).find() ? 0 : HANG_GOOD.matcher(l).find() ? 1 : HANG_REST.matcher(l).find() ? 2 : -1; if (r < 0) continue;
+            if (r == 0 && l.contains("  that one is breadcrumb ") && last >= 0 && rank.get(2).remove((Integer) last)) rank.get(0).add(last);
+            if (r == 2 && l.contains(": compute ")) last = i;
+            rank.get(r).add(i); all++;
+        }
+        java.util.List<Integer> out = new java.util.ArrayList<>(); if (all <= LOG_HANG) return out;
+        int left = LOG_HANG - 1;
+        for (java.util.List<Integer> k : rank) for (int i : k) if (left > 0) left--; else out.add(i);
+        java.util.Collections.sort(out); return out;
+    }
     /** Log lines never sent: the player's own ids and the key and save locations */
     private static final Pattern LOG_DROP = Pattern.compile("(?i)\\b(?:DM_UID|DM_NX_KEYS|DM_SAVE|DM_ROMFS|DM_AOC_DIR|NX_SIGN|token|password)\\b");
 
@@ -224,9 +247,16 @@ final class Feedback {
             }
         } catch (java.io.IOException | RuntimeException e) { return null; }
         StringBuilder h = new StringBuilder(), t = new StringBuilder();
-        for (String l : head) clean(l, h);
-        for (String l : tail) clean(l, t);
         int skipped = n - head.size() - tail.size();
+        java.util.List<String> end = new java.util.ArrayList<>(tail); java.util.List<Integer> out = hangLeftOut(end);   // 3DECKER-NX
+        if (!out.isEmpty()) {
+            java.util.Set<String> gone = new java.util.HashSet<>(); for (int i : out) gone.add(end.get(i));
+            for (int k = out.size() - 1; k > 0; k--) end.remove((int) out.get(k));
+            end.set(out.get(0), "… (" + out.size() + " more lines of the GPU hang are in the phone's log) …");
+            pre.removeAll(gone); preRed.removeAll(gone);
+        }
+        for (String l : head) clean(l, h);
+        for (String l : end) clean(l, t);
         String mid = skipped > 0 ? "… (" + skipped + " lines not sent) …\n" : "";
         StringBuilder c = new StringBuilder();
         for (String l : crash) clean(l, c);
