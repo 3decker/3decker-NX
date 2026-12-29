@@ -92,6 +92,11 @@ typedef struct { const char *env, *build, *module; const go_edit *e; uint8_t n; 
 #define PKP2_DAY(d) GO_E(C(0x4f1398, 0x9430e6ee, GOS_FIRSTDAY, d), S(0x4eb8d4, 0xeb080128, GOS_BELOW, d), C(0x4eb590, 0x97f0a41b, GOS_TODAY, d), C(0x4ed13c, 0x97f09d30, GOS_TODAY, d), \
     C(0x488068, 0x97f23165, GOS_TODAY, d), C(0x4ee3a0, 0x97f09897, GOS_TODAY, d), C(0x4ee6b0, 0x97f097d3, GOS_TODAY, d), C(0x4ee7dc, 0x97f09788, GOS_TODAY, d), \
     C(0x4ef200, 0x97f094ff, GOS_TODAY, d), C(0x4ef33c, 0x97f094b0, GOS_TODAY, d), C(0x4ef624, 0x97f093f6, GOS_TODAY, d), C(0x487e34, 0x97f231f2, GOS_TODAY, d))
+#define PKP3_MAIN "24b7f2793553d9d274609fdd0db4b90f", "main"      // Pokemon Pokopia 3.0.0
+#define PKP3_DAY(d) GO_E(C(0x554f38, 0x94347052, GOS_FIRSTDAY, d), S(0x54e7c8, 0xeb080128, GOS_BELOW, d), C(0x54e430, 0x97ef52f3, GOS_TODAY, d), C(0x5501dc, 0x97ef4b88, GOS_TODAY, d), \
+    C(0x5503d4, 0x97ef4b0a, GOS_TODAY, d), C(0x4dcdc8, 0x97f1188d, GOS_TODAY, d), C(0x551ee0, 0x97ef4447, GOS_TODAY, d), C(0x5521f0, 0x97ef4383, GOS_TODAY, d), \
+    C(0x55231c, 0x97ef4338, GOS_TODAY, d), C(0x552d50, 0x97ef40ab, GOS_TODAY, d), C(0x552e8c, 0x97ef405c, GOS_TODAY, d), C(0x553174, 0x97ef3fa2, GOS_TODAY, d), \
+    C(0x4dcb94, 0x97f1191a, GOS_TODAY, d))
 static const go_row go_rows[] = {
     // Fast Fusion: the shadow map the scene asks for (8192 a side, three of them) at most this wide; 64 and no draws without shadows
     {"DM_FF_SHADOW_4096", FF_MAIN, FF_SHADOW(4096)},
@@ -137,6 +142,19 @@ static const go_row go_rows[] = {
     {"DM_PKP_EVENT_FEEBAS", PKP2_MAIN, PKP2_DAY(0x000e0008)},
     {"DM_PKP_EVENT_PUMPKABOO", PKP2_MAIN, PKP2_DAY(0x0012000a)},
     {"DM_PKP_EVENT_APPLIN", PKP2_MAIN, PKP2_DAY(0x0011000b)},
+    // the same in 3.0.0, which has three more
+    {"DM_PKP_EVENT_HOPPIP", PKP3_MAIN, PKP3_DAY(0x000b0003)},
+    {"DM_PKP_EVENT_COPYCAT", PKP3_MAIN, PKP3_DAY(0x00010004)},
+    {"DM_PKP_EVENT_JUMPROPE", PKP3_MAIN, PKP3_DAY(0x00160004)},
+    {"DM_PKP_EVENT_SABLEYE", PKP3_MAIN, PKP3_DAY(0x001e0004)},
+    {"DM_PKP_EVENT_JIRACHI", PKP3_MAIN, PKP3_DAY(0x00180006)},
+    {"DM_PKP_EVENT_HIDE", PKP3_MAIN, PKP3_DAY(0x00160007)},
+    {"DM_PKP_EVENT_FEEBAS", PKP3_MAIN, PKP3_DAY(0x000e0008)},
+    {"DM_PKP_EVENT_PUMPKABOO", PKP3_MAIN, PKP3_DAY(0x0012000a)},
+    {"DM_PKP_EVENT_APPLIN", PKP3_MAIN, PKP3_DAY(0x0011000b)},
+    {"DM_PKP_EVENT_DELIBIRD1", PKP3_MAIN, PKP3_DAY(0x000c000c)},
+    {"DM_PKP_EVENT_DELIBIRD2", PKP3_MAIN, PKP3_DAY(0x001b000c)},
+    {"DM_PKP_EVENT_SWIRLIX", PKP3_MAIN, PKP3_DAY(0x00010002)},
 };
 #undef W
 #undef B

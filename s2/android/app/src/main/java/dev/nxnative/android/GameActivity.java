@@ -699,6 +699,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     static final java.util.Set<String> KNOWN_SWITCHES = new java.util.HashSet<>(java.util.Arrays.asList(BuildConfig.NX_ENV_SWITCHES.split(" ")));
     private final List<String> unknownNotes = new ArrayList<>();
     private List<String> advNotes = new ArrayList<>();   // the [adv] log lines: every override in effect and where it came from (AdvancedSettings.notes)
+    private boolean aspectOn = true;   // 3DECKER-NX: the pack's build follows Aspect ratio (Profile.aspectOn), set before settingsEnv
     private String shapeNote;   // Aspect ratio › Screen shape: the window it read and the shape passed, for the log
     private int readinessEnv;   // the lines the readiness check ran with (readinessHold), for the log
 
@@ -797,7 +798,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         env.add("DM_MOTION_SENS=" + Prefs.motionFactor(this, id));   // Game settings › Controls › Motion sensitivity (the phone's gyro, 50 % unless the player chose; env.txt lines come later and win)
         TiltButtons.env(this, id, env);   // 3DECKER-NX
         if (Prefs.stretch(this, id)) env.add("DM_VK_STRETCH=1");   // Game settings › Display › Stretch to screen (or the in-game panel's Picture rows)
-        String aspect = Prefs.aspect(this, id), variant = aspect == null || Profile.of(id) == null ? null : Profile.of(id).aspectVariant(aspect);
+        String aspect = aspectOn ? Prefs.aspect(this, id) : null, variant = aspect == null || Profile.of(id) == null ? null : Profile.of(id).aspectVariant(aspect);
         if (variant != null && ScreenShape.CHOICE.equals(aspect)) {   // Screen shape on a native-aspect variant that follows the shape (game.tsv variant label "screen", loader.c shape_apply): the window's shape, 1:1 to 16:9
             android.graphics.Rect b = getWindowManager().getCurrentWindowMetrics().getBounds();
             String shape = ScreenShape.tall(ScreenShape.ratio(b.width(), b.height(), orientationFixed()));
@@ -1269,6 +1270,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             } catch (java.io.FileNotFoundException e) {   // an APK built without fontTools: the host's [YELLOW] line says so
             } catch (IOException e) { unknownNotes.add("[nxlaunch] the button-icon font is not placed (" + e.getMessage() + "): button icons in game text draw as '?'"); }
             env.addAll(DumpLayout.npdmEnv(game, pack.program, BuildCheck.parse(pack.version)));   // what the game's own main.npdm says of its threads (hle_svc.c core_mask, hle_thread.c, nxlaunch.c)
+            Profile aspectProf = Profile.of(id);
+            aspectOn = aspectProf == null || aspectProf.aspectOn(BuildCheck.builds(pack).get("main"));   // 3DECKER-NX
+            if (!aspectOn && Prefs.aspect(this, id) != null) unknownNotes.add("[nxlaunch] aspect ratio: this version of the game does not follow it; 16:9 as shipped");
             String gpuNote = settingsEnv(id, env);
             // 3DECKER-NX: only for a game without a profile of its own; one with a profile gets its language as before
             Profile langProf = Profile.of(id);

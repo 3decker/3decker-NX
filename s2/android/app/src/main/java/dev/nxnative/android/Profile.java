@@ -935,6 +935,17 @@ final class Profile {
         return out;
     }
 
+    /** 3DECKER-NX: whether Aspect ratio does something on this main build: not on an also_build row's with "-aspect" (Pokopia 3.0.0: the camera patch and the variant are
+     *  2.0.1's), where the shape would only stretch the picture */
+    boolean aspectOn(String main) {
+        if (main == null || main.isEmpty()) return true;
+        for (String b : builds.split(";")) {
+            List<String> c = List.of(b.trim().toLowerCase(Locale.ROOT).split(" "));
+            if (c.get(0).startsWith("+") && c.contains("-aspect") && c.contains("main=" + main.toLowerCase(Locale.ROOT))) return false;
+        }
+        return true;
+    }
+
     /** 3DECKER-NX: an also_build row as buildMap's rows are: module → build ID (lower case) */
     static Map<String, String> buildIds(String ids) {
         Map<String, String> m = new LinkedHashMap<>();

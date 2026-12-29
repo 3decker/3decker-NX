@@ -586,6 +586,8 @@ The Switch 2 options written into a game's code at its start (s2/dm/host/game_op
 written for this app) after Ounce2NX (https://github.com/traumzip/Ounce2NX, commit 78c3e2592), under the MIT notice preserved below (Copyright (c) 2026 Ounce2NX
 contributors)
 
+The build row of Pokemon Pokopia 3.0.0 in s2/dm/games/0400A3A01EE4C000: from seedds/nxnative (MIT, Copyright (c) 2026 seedds and the nxnative contributors), under the MIT notice preserved below
+
 ===============================================================================
 Preserved upstream MIT license notice
 ===============================================================================

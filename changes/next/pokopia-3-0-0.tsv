@@ -1,0 +1,8 @@
+games	0400A3A01EE4C000
+kind	nuevo
+status	en prueba
+tier	todas
+source	nxnative (MIT), s2/dm/games/0400A3A01EE4C000/game.tsv
+es	La app ya admite la versión 3.0.0 del juego, además de la 2.0.1. La primera preparación tarda más, porque busca los shaders en tu copia. En la 3.0.0, Resolución del juego y Relación de aspecto todavía no hacen nada. No está probado con el juego: cuéntanos si se prepara, si arranca y si carga tu partida.
+pt	O app agora aceita a versão 3.0.0 do jogo, além da 2.0.1. A primeira preparação demora mais, porque procura os shaders na sua cópia. Na 3.0.0, Resolução do jogo e Proporção de tela ainda não fazem nada. Não foi testado com o jogo: conte se ele prepara, se abre e se carrega o seu save.
+en	The app now takes version 3.0.0 of the game as well as 2.0.1. The first Prepare takes longer, because it looks for the shaders in your copy. On 3.0.0, Game resolution and Aspect ratio do nothing yet. Not tested with the game: tell us whether it prepares, starts and loads your save.

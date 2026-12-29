@@ -6772,3 +6772,4 @@ Game event	게임 이벤트
 Plays one of the game's limited-time events on any day of the year. It can leave rewards out of their season in your save. Experimental	기간 한정 이벤트를 아무 날에나 즐겨요. 세이브에 철 지난 보상이 남을 수 있어요. 실험 기능
 This changes your save. The game saves the rewards and the progress of the event you play, also out of its season, and turning this off does not take them back. Make a copy of your save first. Nobody has tried yet what the game or an online service does with such rewards.	이 기능은 세이브를 바꿔요. 게임은 철이 지났어도 즐긴 이벤트의 보상과 진행을 저장하고, 이 기능을 꺼도 되돌아가지 않아요. 먼저 세이브를 복사해 두세요. 게임이나 온라인 서비스가 그런 보상을 어떻게 다루는지는 아직 아무도 시험하지 않았어요.
 Only this event is on. The rest of the game keeps today's date. Experimental	이 이벤트만 열려요. 게임의 나머지는 오늘 날짜를 따라요. 실험 기능
+Only for version 3.0.0 of the game. In 2.0.1 it does nothing. The rest of the game keeps today's date. Experimental	게임 3.0.0 버전에서만 돼요. 2.0.1에서는 아무 효과가 없어요. 게임의 나머지는 오늘 날짜를 따라요. 실험 기능

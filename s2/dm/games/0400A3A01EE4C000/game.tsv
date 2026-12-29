@@ -22,6 +22,10 @@ option	DM_ONLINE	Online events	Tells the game it is online so events that need a
 # ---- Versions ----
 # v655360 is the update's title version; a dump has no control data to name a display version
 build	v655360	v655360	main=76a489f3bd3642fa5e18bd83d32c98ba	subsdk0=9646a69cb1024ba919fddaa4265e6bc5	sdk=cc7da00d672399efe7958790d17fae39
+# 3DECKER-NX: update 3.0.0. An also_build row, which only the launcher reads: the shader tables, res_levels and patches.py are 2.0.1's, so its pack is prepared from its own shaders (a full scan), and
+# 2.0.1's tables, packs and keys stay as they are. -aspect: nothing here follows Aspect ratio on this build, so the launcher passes no shape (the picture would only be stretched). The build IDs are from
+# nxnative's profile (MIT, NOTICE), which reached the walking tutorial with it on a Mac. Not run here (README.md, Update 3.0.0)
+also_build	v720896	3.0.0	main=24b7f2793553d9d274609fdd0db4b90f	subsdk0=9646a69cb1024ba919fddaa4265e6bc5	sdk=cc7da00d672399efe7958790d17fae39	-aspect
 package	v655360
 shader_versions	v655360
 
@@ -87,3 +91,6 @@ option	DM_PKP_EVENT_HIDE	Zorua's Hide-and-Sneak Contest	Only this event is on. T
 option	DM_PKP_EVENT_FEEBAS	Fetching Scales for Feebas	Only this event is on. The rest of the game keeps today's date. Experimental	settings group=event
 option	DM_PKP_EVENT_PUMPKABOO	Pumpkaboo's Sweet Surprises	Only this event is on. The rest of the game keeps today's date. Experimental	settings group=event
 option	DM_PKP_EVENT_APPLIN	Apples to Applin	Only this event is on. The rest of the game keeps today's date. Experimental	settings group=event
+option	DM_PKP_EVENT_DELIBIRD1	Delibird's Gift Swap, part 1	Only for version 3.0.0 of the game. In 2.0.1 it does nothing. The rest of the game keeps today's date. Experimental	settings group=event
+option	DM_PKP_EVENT_DELIBIRD2	Delibird's Gift Swap, part 2	Only for version 3.0.0 of the game. In 2.0.1 it does nothing. The rest of the game keeps today's date. Experimental	settings group=event
+option	DM_PKP_EVENT_SWIRLIX	Swirlix	Only for version 3.0.0 of the game. In 2.0.1 it does nothing. The rest of the game keeps today's date. Experimental	settings group=event

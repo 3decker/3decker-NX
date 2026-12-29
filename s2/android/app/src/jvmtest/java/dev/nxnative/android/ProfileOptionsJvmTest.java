@@ -99,6 +99,15 @@ public final class ProfileOptionsJvmTest {
         check(nx.prepareOnImport(65536) && !nx.prepareOnImport(0), "registered Switch game build");
         check(!Profile.switch2(null) && !Profile.switch2("0100000000001000"), "other platforms");
 
+        // also_build rows (Pokopia 3.0.0 beside 2.0.1): listed apart, and Aspect ratio off only on a "-aspect" one
+        Profile two = Profile.parse("0400000000001000\tTwo builds\t0\t\t65536 main=aa sdk=cc;+131072 @3.0.0 main=BB sdk=cc -aspect;+65536 main=dd").get(0);
+        check(two.buildMap().size() == 1 && "aa".equals(two.buildMap().get(65536L).get("main")), "the build row stays the only one");
+        check(two.alsoBuilds().size() == 2 && two.alsoBuilds().get(0)[0].equals("131072") && two.alsoBuilds().get(0)[1].equals("3.0.0"), "also_build version");
+        check(Profile.buildIds(two.alsoBuilds().get(0)[2]).equals(java.util.Map.of("main", "bb", "sdk", "cc")), "-aspect is not a module");
+        check(two.supportedShort().contains("3.0.0"), "also_build in the supported versions");
+        check(two.aspectOn("aa") && two.aspectOn("dd") && two.aspectOn(null) && two.aspectOn("ee"), "aspect on");
+        check(!two.aspectOn("bb"), "aspect off on the -aspect row");
+
         // Profile.hasFixupMarker & isSupported
         check(!Profile.hasFixupMarker(null, "OOT_PATCHES"), "hasFixupMarker null");
         check(!Profile.hasFixupMarker(null, null), "hasFixupMarker null marker");

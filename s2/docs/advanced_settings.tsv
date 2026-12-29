@@ -432,6 +432,8 @@ DM_PKP_EDGE2	developer	Diagnostics			text			both
 DM_PKP_EDGE_GAP	developer	Diagnostics			text			both							
 DM_PKP_EVENT_APPLIN	internal	Game			text			both						one of the game's options	
 DM_PKP_EVENT_COPYCAT	internal	Game			text			both						one of the game's options	
+DM_PKP_EVENT_DELIBIRD1	internal	Game			text			both						one of the game's options	
+DM_PKP_EVENT_DELIBIRD2	internal	Game			text			both						one of the game's options	
 DM_PKP_EVENT_FEEBAS	internal	Game			text			both						one of the game's options	
 DM_PKP_EVENT_HIDE	internal	Game			text			both						one of the game's options	
 DM_PKP_EVENT_HOPPIP	internal	Game			text			both						one of the game's options	
@@ -439,6 +441,7 @@ DM_PKP_EVENT_JIRACHI	internal	Game			text			both						one of the game's options
 DM_PKP_EVENT_JUMPROPE	internal	Game			text			both						one of the game's options	
 DM_PKP_EVENT_PUMPKABOO	internal	Game			text			both						one of the game's options	
 DM_PKP_EVENT_SABLEYE	internal	Game			text			both						one of the game's options	
+DM_PKP_EVENT_SWIRLIX	internal	Game			text			both						one of the game's options	
 DM_PKP_TEXT_PROGS	developer	Diagnostics			text			both							
 DM_PKP_UI	developer	Diagnostics			text			both							
 DM_POSE_GET	developer	Diagnostics			text			both							

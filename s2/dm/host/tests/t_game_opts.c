@@ -26,6 +26,7 @@ static uint32_t blocks[1024]; static int nblocks;
 static void find_blocks(void) {
     static const uint32_t more[] = {GO_CAVE, 
         0x1145fc, 0x112af50,   // Pokemon Pokopia's date functions
+        0x122ffc, 0x1271080,
     };
     for (uint32_t i = 0; i < 2 * GO_CAVE; i += 256) blocks[nblocks++] = i < GO_CAVE ? i : SIZE + i;
     for (unsigned i = 0; i < sizeof more / sizeof *more; i++) blocks[nblocks++] = (more[i] + (i ? GO_CAVE : 0)) & ~255u;
@@ -240,6 +241,7 @@ int main(void) {
     run_ff();
     run_dkb();
     run_pkp("76a489f3bd3642fa5e18bd83d32c98ba", 0x1145fc, 0x112af50);
+    run_pkp("24b7f2793553d9d274609fdd0db4b90f", 0x122ffc, 0x1271080);
     puts("t_game_opts: OK (stubs run)");
 #else
     puts("t_game_opts: OK (stubs not run: not arm64)");

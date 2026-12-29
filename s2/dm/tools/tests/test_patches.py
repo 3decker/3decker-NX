@@ -46,7 +46,7 @@ REGISTRY_CODE = compile(ast.Module(body=tree.body[start:end], type_ignores=[]), 
 def builds_of(g):   # {build ID: module name} of a profile's build rows and nro_build rows (a profile or its title ID)
     g = game.load(g) if isinstance(g, str) else g
     out = {bid: m for row in g.builds().values() for m, bid in row.items() if m != 'display'}
-    out.update({bid: m for _, _, *mods in g.values('also_build') for m, bid in (x.split('=', 1) for x in mods)})   # another build of a listed version (64ab0f777: Mario Kart World 1.9.0)
+    out.update({bid: m for _, _, *mods in g.values('also_build') for m, bid in (x.split('=', 1) for x in mods if '=' in x)})   # another build of a listed version (64ab0f777: Mario Kart World 1.9.0)
     out.update({bid: m for _, *mods in g.values('nro_build') for m, bid in (x.split('=', 1) for x in mods)})
     return out
 

@@ -123,6 +123,18 @@ The game compares its own calendar with each event's days, the year left out. Th
 
 **It changes the save.** The game keeps the event's rewards and progress, out of their season too, and turning the option off does not take them back; the launcher says so and asks before it turns one on. The save's format is the game's own. What the game or an online service does with rewards out of their season is not known, and neither is what a chosen event does to the others in a shared world. **Nobody has run it here**: a player has to say whether each event starts. Apples to Applin may also need **Online events**.
 
+On 3.0.0 the same options work on that version's own places (date function `main+0x122ffc`, first-date call `main+0x1271080`, first check `main+0x554f38`, long absence `main+0x54e7c8`), and three more events are listed: Delibird's Gift Swap, parts 1 and 2, and Swirlix. Those three do nothing on 2.0.1, which does not have them; their texts say so.
+
+## Update 3.0.0 (listed, not run here)
+
+Update v720896 (main `24b7f2793553d9d274609fdd0db4b90f`; `subsdk0` and `sdk` are 2.0.1's) is an `also_build` row of [`game.tsv`](game.tsv), as Mario Kart World 1.9.0's is: the app takes the dump as a supported version, with this profile's memory layout, and Prepare on the phone builds its shaders from the dump itself (a full scan, so longer than 2.0.1's). 2.0.1 keeps its tables, its patches and its packs. A folder or `.nup` that holds both updates is prepared as 2.0.1.
+
+- The build IDs come from [nxnative](https://github.com/seedds/nxnative)'s profile (MIT). **Its** figures, not ours: a Mac with an M4 Pro reached the walking tutorial at about 59 fps, and 3.0.0 has 131,505 shader keys, 92 new and 13 gone against 2.0.1. Its shader list and its `depth_mode zero` are not taken.
+- **Game resolution** does nothing on 3.0.0: the size table and the level lists have not all been found in its main (one `[RED]` line in the log).
+- **Aspect ratio** does nothing on 3.0.0: the camera hooks and the 4:3 variant are 2.0.1's. The launcher passes no shape for it (`-aspect` in the row), so the picture stays 16:9 instead of being stretched.
+- The PC tool (`pack_android.py` with its own shader split) should still stop on the shaders 3.0.0 lacks (13 by nxnative's count). Prepare on the phone lets them be missing.
+- Open, for a player: does it prepare, start and play, does a 2.0.1 save load, and do the two add-ons appear.
+
 ## Mods and hosting a world (opt-in, not run on a phone)
 
 - **Mods** (Game settings › Game options › Mods, profile key `mods`): the player imports a .zip of replacement files (`Mods.importZip`: an outer folder named like the zip, a version number or `romfs` is dropped; paths that leave the folder are refused). Each mod lives in `<files>/mods/0400A3A01EE4C000/<name>/` and is turned on or off one by one; the on ones go to `DM_ROMFS_OVERLAY` after the Resolution choice's overlay, so the first folder that has a file wins and the dump is the fallback (`hle_fs.c`). Modelled on Recompia v0.14.0's data mods (`romfs_mod`, Modtopia's data-mod half; its code mods are not ported). Current: unverified on a phone; a mod that replaces shader files brings shaders the library lacks (on-demand layer not merged); the Link Play fingerprint does not know about mods.
