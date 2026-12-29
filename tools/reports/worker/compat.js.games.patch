@@ -1,0 +1,56 @@
+--- ../worker-live-1228/compat.js
++++ compat.js
+@@ -7,6 +7,7 @@
+ import { readReports, fromRow, stateHeaders } from "./reports.js";
+ import { SNAPSHOT, COMPAT_FIELDS } from "./snapshot.js";
+ import { historyByGame, fetchHistory, kindName, statusName } from "./history.js";
++import { fetchGames, gameList, gamesHtml, addedText } from "./games.js";
+ 
+ const REPO = "3decker/3decker-NX-reports";
+ const CATS = ["works", "performance", "graphics", "crash", "build"];
+@@ -116,17 +117,18 @@
+   return parseReport(it.body);
+ }
+ 
+-export function compatHtml(lang, rows, failed, hist = [], gap = null) {
++export function compatHtml(lang, rows, failed, hist = [], gap = null, list = null) {
+   const t = T[lang] || T.en;
+   const has = new Set(hist.map(h => h.tid));
++  const since = new Map(list ? list.games.map(g => [g.id, g.added]) : []), news = gamesHtml(lang, list, !failed && rows.length > 0);
+   const nrep = rows.reduce((a, g) => a + g.n, 0);
+   const color = { s_works: "#2ea043", s_mixed: "#d29922", s_issues: "#da3633", s_unknown: "#8b949e" };
+-  const body = failed ? `<p class="note">${esc(t.err)}</p>` : !rows.length ? `<p class="note">${esc(t.none)}</p>` : `
++  const body = failed ? `<p class="note">${esc(t.err)}</p>${news}` : !rows.length ? `<p class="note">${esc(t.none)}</p>${news}` : `
+ <p class="sum">${esc(t.games(rows.length, nrep))}</p>${gap ? `
+ <p class="note"><b>${esc(t.gap(gap.count))}</b></p>` : ""}
+-<input id="q" type="search" placeholder="🔎 ${esc(t.game)}…" oninput="f(this.value)">
++<input id="q" type="search" placeholder="🔎 ${esc(t.game)}…" oninput="f(this.value)">${news}
+ <table><thead><tr><th>${esc(t.game)}</th><th>${esc(t.status)}</th><th>${esc(t.reports)}</th><th>${esc(t.gpus)}</th><th>${esc(t.fps)}</th><th>${esc(t.last)}</th></tr></thead><tbody>
+-${rows.map(g => `<tr data-n="${esc(g.name.toLowerCase())}"><td data-l="${esc(t.game)}"><b>${esc(g.name)}</b><br><small>${esc(g.tid)}</small>${has.has(g.tid) ? `<br><small><a href="#h-${esc(g.tid)}">${esc(t.hlink)}</a></small>` : ""}</td>`
++${rows.map(g => `<tr data-n="${esc(g.name.toLowerCase())}"><td data-l="${esc(t.game)}"><b>${esc(g.name)}</b><br><small>${esc(g.tid)}${since.has(g.tid) ? ` · ${esc(addedText(lang, since.get(g.tid)))}` : ""}</small>${has.has(g.tid) ? `<br><small><a href="#h-${esc(g.tid)}">${esc(t.hlink)}</a></small>` : ""}</td>`
+   + `<td data-l="${esc(t.status)}"><span class="st" style="background:${color[g.status]}">${esc(t[g.status])}</span></td>`
+   + `<td data-l="${esc(t.reports)}">${CATS.filter(c => g.cats[c]).map(c => `${g.cats[c]} ${esc(t.cat[c])}${c !== "works" && g.lastCat[c] ? ` <small>(${esc(g.lastCat[c])})</small>` : ""}`).join("<br>")}`
+   + `${g.elseYes ? `<br><small>${esc(t.else_yes(g.elseYes))}</small>` : ""}${g.elseNo ? `<br><small>${esc(t.else_no(g.elseNo))}</small>` : ""}</td>`
+@@ -171,16 +173,17 @@
+ 
+ export async function compatPage(req, env, ctx, lang) {
+   const cache = caches.default;
+-  const key = new Request(`https://compat.cache/v4/${lang}`);
++  const key = new Request(`https://compat.cache/v5/${lang}`);
+   const hit = await cache.match(key);
+   if (hit) return hit;
+-  let rows = [], failed = false, hist = [], state = null;
++  let rows = [], failed = false, hist = [], state = null, list = null;
+   // the history is extra: when it cannot be read the page still shows the reports (and is kept only a minute, as when they fail)
+-  const [rep, his] = await Promise.allSettled([readReports(env, REPO, fromIssue), fetchHistory()]);
++  const [rep, his, gam] = await Promise.allSettled([readReports(env, REPO, fromIssue), fetchHistory(), fetchGames()]);
+   if (rep.status === "fulfilled") { state = rep.value; rows = buildTable(state.reports.concat(SNAPSHOT.compat.map(r => fromRow(COMPAT_FIELDS, r)))); } else failed = true;
+   if (his.status === "fulfilled") { try { hist = historyByGame(his.value, lang); } catch (e) { hist = []; } }
+-  const short = failed || his.status !== "fulfilled";
+-  const res = new Response(compatHtml(lang, rows, failed, hist, state && state.gap), {
++  if (gam.status === "fulfilled") { try { list = gameList(gam.value.games, gam.value.community, failed ? null : rows); } catch (e) { list = null; } }
++  const short = failed || his.status !== "fulfilled" || gam.status !== "fulfilled" || !gam.value.community;
++  const res = new Response(compatHtml(lang, rows, failed, hist, state && state.gap, list), {
+     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": `public, max-age=${short ? 60 : 3600}`, ...stateHeaders(state) },
+   });
+   ctx.waitUntil(cache.put(key, res.clone()));   // a page that could not be read too, for its minute: each visit asked GitHub again (up to 10 requests)
