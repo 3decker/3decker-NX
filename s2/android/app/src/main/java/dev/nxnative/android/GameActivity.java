@@ -1258,6 +1258,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             Profile langProf = Profile.of(id);
             String languages = langProf != null && langProf.generated && Profile.curated(id) == null ? DumpLayout.languages(game) : null;   // the host gives the game only a language it has, as a console does (hle_oe.c dm_lang_limit)
             if (languages != null) env.add("DM_LANGS=" + languages);
+            S2Hooks.played(this, id, pack.application);   // 3DECKER-NX: the drivers tried with this game (a report asks for 3 first); once a start: the GPU check and the shader layer start() waits for are done here
             cheatsEnv(id, pack, packDir, env);
             // The 3D scene (Game settings › Resolution, ResPresets; Advanced › 3D scene, SceneRes): the chosen RomFS overlay in the pack, made by the pack step from the player's files,
             // or the chosen game arguments (scene_arg); a DM_ROMFS_OVERLAY or DM_GAME_ARGS_ADD line of the user's comes later and wins

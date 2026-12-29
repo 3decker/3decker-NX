@@ -4686,9 +4686,9 @@
     "todas"
    ],
    "text": {
-    "es": "Antes de reportar un cierre, una imagen mal o un juego lento, la app pide probar al menos 3 drivers diferentes. Dice cuántos llevas con ese juego y abre la página para elegir otro. Siempre puedes enviar el reporte de todos modos. El reporte dice cuántos drivers probaste. En prueba.",
-    "pt": "Antes de relatar um fechamento, uma imagem errada ou um jogo lento, o app pede para testar pelo menos 3 drivers diferentes. Ele diz quantos você já usou com esse jogo e abre a página para escolher outro. Você sempre pode enviar o relatório mesmo assim. O relatório diz quantos drivers você testou. Em teste.",
-    "en": "Before you report a crash, a wrong picture or a slow game, the app asks you to try at least 3 different drivers. It says how many you have used with that game and opens the page to choose another. You can always send the report anyway. The report says how many drivers you tried. Being tested."
+    "es": "Antes de reportar un cierre, una imagen mal o un juego lento, la app pide probar al menos 3 drivers diferentes. Dice cuántos llevas con ese juego, también en los de Switch 2, y abre la página para elegir otro. En los juegos de Switch 1 también dice cuál es el driver recomendado para tu teléfono, si aún no lo has probado con ese juego. Siempre puedes enviar el reporte de todos modos. El reporte dice cuántos drivers probaste. En prueba.",
+    "pt": "Antes de relatar um fechamento, uma imagem errada ou um jogo lento, o app pede para testar pelo menos 3 drivers diferentes. Ele diz quantos você já usou com esse jogo, também nos de Switch 2, e abre a página para escolher outro. Nos jogos de Switch 1 ele também diz qual é o driver recomendado para o seu celular, se você ainda não o testou com esse jogo. Você sempre pode enviar o relatório mesmo assim. O relatório diz quantos drivers você testou. Em teste.",
+    "en": "Before you report a crash, a wrong picture or a slow game, the app asks you to try at least 3 different drivers. It says how many you have used with that game, Switch 2 games too, and opens the page to choose another. For Switch 1 games it also names the driver recommended for your phone, if you have not tried it with that game yet. You can always send the report anyway. The report says how many drivers you tried. Being tested."
    },
    "area": "reportes"
   },
@@ -5859,6 +5859,23 @@
    "reports": [
     3767
    ]
+  },
+  {
+   "id": "2.0.4-consejos-de-driver",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los consejos de driver se revisaron con los reportes de jugadores. En Adreno 732 la app recomienda ahora Mr. Purple T31v2, y la Adreno 642L ya recibe su propio consejo: un Turnip, no el driver del sistema. En Adreno 640, 735 y 810, en Mali y en PowerVR el texto dice mejor qué otro driver probar y qué tan seguro es el consejo. El driver que ya usas no cambia. En prueba.",
+    "pt": "Os conselhos de driver foram revisados com os relatos de jogadores. Na Adreno 732 o app agora recomenda o Mr. Purple T31v2, e a Adreno 642L já recebe o próprio conselho: um Turnip, não o driver do sistema. Nas Adreno 640, 735 e 810, em Mali e em PowerVR o texto diz melhor qual outro driver testar e quão seguro é o conselho. O driver que você já usa não muda. Em teste.",
+    "en": "The driver advice was checked against players' reports. On Adreno 732 the app now recommends Mr. Purple T31v2, and the Adreno 642L gets its own advice: a Turnip build, not the system driver. On Adreno 640, 735 and 810, Mali and PowerVR the text says better which other driver to try and how sure the advice is. The driver you already use does not change. Being tested."
+   },
+   "area": "ajustes"
   },
   {
    "id": "2.0.4-civilization-vii-cierre-menus",

@@ -83,6 +83,10 @@ final class S2 {
             java.util.function.BiConsumer<Activity, Object[]> prepare = (act, x) -> ApkGate.ask(act, (Boolean) x[0], true, (Runnable) x[1]);
             Class.forName(HOOKS).getField("prepare").set(null, prepare);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no prepare hook: " + e); }
+        try {   // The driver of each play session there, so a report says how many were tried with the game, as for Switch 1 (SessionStats); a module made before it has no such field
+            java.util.function.BiConsumer<android.content.Context, String[]> played = (c, x) -> SessionStats.started(c, x[0], x[1]);
+            Class.forName(HOOKS).getField("played").set(null, played);
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no play hook: " + e); }
         try {   // Its settings search matches as this app's own (SettingsSearch: any order, no accents, no case); a module made before it has no such field, and no search
             java.util.function.BiFunction<java.util.List<String[]>, String, java.util.List<Integer>> search = (rows, query) -> {
                 java.util.List<String> titles = new java.util.ArrayList<>(), texts = new java.util.ArrayList<>();

@@ -121,6 +121,8 @@ final class FeedbackFlow {
         f.put("ram_gb", Feedback.ramGb(totalRam(a)));
         f.put("android", Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
         f.put("driver", in.get("driver") == null ? "System driver" : in.get("driver"));
+        int tried = SessionStats.driversTried(a, id);   // how many different drivers this game was played with (the number only), as for Switch 1: S2Hooks.played
+        if (tried > 0) f.put("drivers_tried", String.valueOf(tried));
         if (in.get("settings") != null) f.put("settings", in.get("settings"));
         for (String k : CRASH_KEYS) if (in.get(k) != null) f.put(k, in.get(k));
         // reports #316, #339, #389: Prepare shaders stopped at the same point for every player, and no report could carry the log of it
@@ -230,10 +232,12 @@ final class FeedbackFlow {
         boolean s2 = id == null && "Switch 2".equals(f.get("console"));
         if (id == null && !s2) return false;
         String key = Prefs.gameKey("drivers_told", id != null ? id : String.valueOf(f.get("game")));
-        int tried = s2 ? -1 : SessionStats.driversTried(a, id);
+        int tried = DriversTried.count(f.get("drivers_tried"));
         if (!DriversTried.ask(k, tried, Prefs.of(a).getBoolean(key, false))) return false;
         String text = t(a, "Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.");
         if (tried > 0) text += "\n\n" + t(a, "Different drivers tried with this game: {}").replace("{}", String.valueOf(tried));
+        dev.peanuts.ui.DriverAdvice.Advice adv = s2 ? null : FirstSteps.advice();   // the advice comes from reports of Switch 1 games: none is named for Switch 2
+        if (adv != null && !SessionStats.triedAdvised(a, id, adv)) text += "\n\n" + t(a, "Recommended for this phone, and not tried with this game yet: {}").replace("{}", dev.peanuts.ui.Lang.pick(a, adv.en, adv.es));
         dev.peanuts.ui.Sheet s = new dev.peanuts.ui.Sheet(a);
         s.setTitle(t(a, "Did you try other drivers?")).setMessage(text)
                 .setNeutralButton(t(a, "Send it anyway"), (d, w) -> { Prefs.of(a).edit().putBoolean(key, true).apply(); send.run(); })
