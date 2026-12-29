@@ -56,10 +56,12 @@ foreach ($p in $pins) {
 $mds = Join-Path $Src 'melonds-ds'
 $mb = Join-Path $Src 'melonds-ds-build'
 New-Item -ItemType Directory -Force $mb | Out-Null
+# the paths the compiler writes into the library (__FILE__) start at /build/src, not at the folder of whoever builds it
+$map = "-ffile-prefix-map=$((Resolve-Path $Src).Path -replace '\\', '/')=/build/src"
 & "$cmakeBin\cmake.exe" -S $mds -B $mb -G Ninja "-DCMAKE_MAKE_PROGRAM=$cmakeBin\ninja.exe" `
     "-DCMAKE_TOOLCHAIN_FILE=$ndk\build\cmake\android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static `
     -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON -DCMAKE_BUILD_TYPE=Release -DENABLE_OPENGL=OFF -DENABLE_JIT=ON `
-    -DENABLE_THREADED_RENDERER=ON -DBUILD_TESTING=OFF -DTRACY_ENABLE=OFF `
+    -DENABLE_THREADED_RENDERER=ON -DBUILD_TESTING=OFF -DTRACY_ENABLE=OFF "-DCMAKE_C_FLAGS=$map" "-DCMAKE_CXX_FLAGS=$map" `
     "-DFETCHCONTENT_BASE_DIR=$(Join-Path $Src 'deps')" -DFETCHCONTENT_FULLY_DISCONNECTED=ON
 if ($LASTEXITCODE -ne 0) { throw 'melonDS DS configure failed' }
 & "$cmakeBin\ninja.exe" -C $mb melondsds_libretro

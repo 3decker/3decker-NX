@@ -164,6 +164,18 @@ set(nx_stage "${CMAKE_CURRENT_BINARY_DIR}/nxformat-src")
 set(nx_patch "${CMAKE_CURRENT_SOURCE_DIR}/nxformat-android.patch")
 set(nx_cargo_dir "${CMAKE_CURRENT_BINARY_DIR}/nxformat-cargo")
 set(nx_converter "${nx_cargo_dir}/aarch64-linux-android/release/libnxformat.so")
+# Rust writes each source file's path into the library (panic messages): the home folder and Cargo's own become neutral names, so the library does not say who built it
+if(CMAKE_HOST_WIN32)
+  set(nx_home "$ENV{USERPROFILE}")
+else()
+  set(nx_home "$ENV{HOME}")
+endif()
+set(nx_cargo_home "$ENV{CARGO_HOME}")
+if(NOT nx_cargo_home)
+  set(nx_cargo_home "${nx_home}/.cargo")
+endif()
+file(TO_NATIVE_PATH "${nx_home}" nx_home)
+file(TO_NATIVE_PATH "${nx_cargo_home}" nx_cargo_home)
 file(GLOB_RECURSE nx_rust_src CONFIGURE_DEPENDS "${nx_ffi}/src/*.rs" "${nxformat_SOURCE_DIR}/packer/src/*.rs")
 add_custom_command(OUTPUT "${nx_converter}"
   # Android gives an app search access to ancestors such as /data. Keep directory reads inside the staged tree.
@@ -174,8 +186,7 @@ add_custom_command(OUTPUT "${nx_converter}"
   COMMAND "${CMAKE_COMMAND}" -E env
     "CC_aarch64_linux_android=${nx_cc}" "AR_aarch64_linux_android=${CMAKE_AR}"
     "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=${nx_cc}"
-    "CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS=-C link-arg=-Wl,-z,max-page-size=16384 --remap-path-prefix=$ENV{HOME}=~"   # panic messages name source files: not with the builder's home folder
-    "${NX_CARGO}" build --release --locked --manifest-path "${nx_stage}/ffi/Cargo.toml"
+    "${NX_CARGO}" build --config "target.aarch64-linux-android.rustflags=['-Clink-arg=-Wl,-z,max-page-size=16384', '--remap-path-prefix=${nx_home}=/build/home', '--remap-path-prefix=${nx_cargo_home}=/build/cargo']" --release --locked --manifest-path "${nx_stage}/ffi/Cargo.toml"
     --target aarch64-linux-android --target-dir "${nx_cargo_dir}"
   DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/nx_restore.rs" "${nx_patch}" ${nx_rust_src} "${nx_ffi}/Cargo.lock" "${nx_ffi}/Cargo.toml" "${nx_ffi}/build.rs" "${nxformat_SOURCE_DIR}/packer/Cargo.toml"
   VERBATIM)

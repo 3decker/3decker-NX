@@ -26,7 +26,9 @@ put in every APK (standard, Legacy and Mali; Cemu needs Android 11, so on Androi
    a few tools for the computer it runs on: on Windows without Visual Studio, put a MinGW-w64 GCC on `PATH` and set
    `VCPKG_DEFAULT_HOST_TRIPLET=x64-mingw-static`. From `src/android`: `gradlew :app:assembleRelease` (the first build takes long: vcpkg compiles
    boost, glslang, curl, OpenSSL and the rest).
-3. Copy `src/android/app/build/outputs/aar/app-release.aar` here as `cemu-wiiu.aar`.
+3. OpenSSL keeps the compiler's whole command line in the library, so the AAR says in whose home folder it was built. Take that out as the last step:
+   `python tools/release/neutral_paths.py src/android/app/build/outputs/aar/app-release.aar android/wiiulib/cemu-wiiu.aar` (same length, nothing else
+   changes). `release.ps1` stops on an APK that still has it.
 
 Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its libraries to each flavor's APK when the file is there.
 

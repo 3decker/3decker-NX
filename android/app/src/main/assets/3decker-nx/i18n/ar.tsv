@@ -6316,6 +6316,9 @@ libcdio (in Flycast)	libcdio (في Flycast)
 What the disc format looks like. xBRZ and the sound chip's processor, also in Flycast, are under the GPL too	وصف صيغة القرص. xBRZ ومعالج شريحة الصوت، الموجودان أيضًا في Flycast، يخضعان لرخصة GPL كذلك
 Libraries in Flycast	مكتبات في Flycast
 libchdr, vixl, libzip, Zstandard, LZMA SDK, libelf, GGPO and others	libchdr وvixl وlibzip وZstandard وLZMA SDK وlibelf وGGPO وغيرها
+Nintendo 64 games, by the Mupen64Plus team, M4xw and the libretro team	ألعاب Nintendo 64، من فريق Mupen64Plus وM4xw وفريق libretro
+Libraries in Mupen64Plus-Next	مكتبات في Mupen64Plus-Next
+paraLLEl-RDP and paraLLEl-RSP by Hans-Kristian Arntzen, GNU Lightning, CXD4, zlib, minizip, xxHash and others	paraLLEl-RDP وparaLLEl-RSP من Hans-Kristian Arntzen، وGNU Lightning وCXD4 وzlib وminizip وxxHash وغيرها
 Shay Green's Blip_Buffer and T6W28_Apu, the V30MZ emulator, libretro-common	Blip_Buffer وT6W28_Apu من Shay Green، ومحاكي V30MZ، وlibretro-common
 Flycast 2.7 5aa091fde6 (LibretroDroid 0.14.0)	Flycast 2.7 5aa091fde6 (LibretroDroid 0.14.0)
 Picture touch-ups	تحسينات الصورة
