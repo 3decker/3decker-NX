@@ -59,6 +59,7 @@ public final class N64Activity extends ComponentActivity {
     @Override protected void onCreate(Bundle saved) {
         dev.peanuts.ui.Themes.apply(this);   // ThemeStart runs in the app's own process only: without the theme's colours the sheets' tabs and sliders are magenta
         super.onCreate(saved);
+        RetroScreen.turn(this);
         Intent in = getIntent();
         path = in.getStringExtra("path");
         name = in.getStringExtra("tdx_name");
@@ -226,6 +227,7 @@ public final class N64Activity extends ComponentActivity {
 
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
+        RetroScreen.turn(this);   // a fold: the other screen may want the other answer
         if (view == null) return;
         RetroPads.apply(this, OtherGames.N64K, left, right);
         view.post(this::place);   // the view has its new size by then

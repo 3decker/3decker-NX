@@ -34,6 +34,19 @@ class Wiring(unittest.TestCase):
         self.assertIn('"Screen rotation"', (JAVA / 'MainActivity.java').read_text(encoding='utf-8'))
         self.assertIn('defY()', (JAVA / 'TouchControls.java').read_text(encoding='utf-8'))   # a portrait window puts the picture at the top
 
+    def test_other_consoles_rotation(self):
+        """GameCube and Wii take the app's rotation for this run only, unless the player picked one in Dolphin; the retro screens take it at the start and after a fold"""
+        s = (JAVA / 'GcRotation.java').read_text(encoding='utf-8')
+        self.assertIn('PLAYERS = 1, THIS_RUN = 4;', s)
+        self.assertLess(s.index('"areDolphinDirectoriesReady"'), s.index('config("exists"'))   # its native settings are not there before
+        self.assertLess(s.index('config("exists"'), s.index('config("setInt"'))
+        self.assertIn('config("deleteKey"', s[s.index('private void pause()'):s.index('private void apply()')])   # so Dolphin's page keeps the player's choice
+        self.assertIn('GcRotation.install(app)', (JAVA / 'EmuScreens.java').read_text(encoding='utf-8'))
+        self.assertIn('ROTATION_LANDSCAPE = 0, ROTATION_FIXED = 1, ROTATION_REVERSE = 2, ROTATION_AUTO = 3', (JAVA / 'Prefs.java').read_text(encoding='utf-8'))   # GameOrientation reads these places
+        for p, name in (('gba', 'GbaActivity'), ('n64', 'N64Activity')):
+            t = (REPO / f'android/app/src/{p}/java/dev/nxnative/android/{name}.java').read_text(encoding='utf-8')
+            self.assertEqual(t.count('RetroScreen.turn(this);'), 2)
+
     def test_overlay_uses_insets(self):
         t = (JAVA / 'GameActivity.java').read_text(encoding='utf-8')
         self.assertIn('RoundedCorner.POSITION_TOP_RIGHT', t)

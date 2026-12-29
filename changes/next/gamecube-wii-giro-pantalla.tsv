@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En GameCube y Wii la imagen ya debería girar al dar la vuelta al teléfono, hacia los dos lados en horizontal, y seguir Ajustes › Rotación de pantalla. Si elegiste una orientación en los ajustes de GameCube y Wii, esa manda. En vertical no gira, porque los botones táctiles quedarían uno encima de otro. Nintendo 64, Game Boy y las demás consolas clásicas también siguen ese ajuste cuando eliges uno. En prueba.
+pt	No GameCube e no Wii a imagem já deve girar ao virar o telefone, para os dois lados na horizontal, e seguir Configurações › Rotação da tela. Se você escolheu uma orientação nas configurações de GameCube e Wii, ela vale. Na vertical não gira, porque os botões de toque ficariam um em cima do outro. Nintendo 64, Game Boy e os outros consoles clássicos também seguem esse ajuste quando você escolhe um. Em teste.
+en	In GameCube and Wii games the picture should now turn when you turn the phone around, to both landscape sides, and follow Settings › Screen rotation. If you picked an orientation in the GameCube and Wii settings, that one wins. It does not turn upright, because the touch buttons would lie over each other. Nintendo 64, Game Boy and the other classic consoles follow that setting too once you pick one. Being tested.
+source	GcRotation, GameOrientation.landscape and retro, RetroScreen.turn; not run on a phone

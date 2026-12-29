@@ -31,7 +31,7 @@ final class EmuScreens {
 
     static void install(Application app) {
         String p = Application.getProcessName();
-        if (p != null && p.endsWith(":gc")) { GcPanel.install(app); return; }
+        if (p != null && p.endsWith(":gc")) { GcPanel.install(app); GcRotation.install(app); return; }
         if (p == null || !(p.endsWith(":n3ds") || p.endsWith(":wiiu_emu"))) return;
         java.util.WeakHashMap<Activity, WiiUPad> pads = new java.util.WeakHashMap<>();
         java.util.WeakHashMap<Activity, N3dsTouch> touches = new java.util.WeakHashMap<>();
