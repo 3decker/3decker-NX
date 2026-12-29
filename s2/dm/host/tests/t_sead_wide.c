@@ -10,6 +10,7 @@ static module_t test_modules[1];
 module_t *g_mod = test_modules;
 int g_nmod;
 static void (*callbacks[OBS_MAX])(uint64_t *, int);
+void mkw_map_pane(uint64_t mtx, uint64_t size) { (void)mtx; (void)size; }   // 3DECKER-NX: mkw_map.c is not in this program: no companion asks
 void gate_obs_set(int id, void (*fn)(uint64_t *, int)) { assert(id > 0 && id < OBS_MAX); callbacks[id] = fn; }
 
 static void setup(int which, double *A, int *on) {   // which: 0 unset, 1 16:9, 2 not a shape, 3 21:9, 4 1:1, 5 4:3, 6 8:9, 7 4:3 by a pack's own modules
