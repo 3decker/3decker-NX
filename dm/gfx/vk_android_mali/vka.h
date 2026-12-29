@@ -999,6 +999,7 @@ typedef struct {
     _Atomic uint64_t queue_idle_ns;
     _Atomic uint64_t readback_waits;
     _Atomic uint64_t readback_wait_ns;
+    _Atomic uint64_t up_big_n, up_big_ns;   // 3DECKER-NX: copies of game memory for the GPU of 64 KiB or more, timed (vka_mem.c mali_up_copy; vka_rectime.h RCT_UP)
     _Atomic uint64_t sync_cache_hits;
     _Atomic uint64_t sync_cache_misses;
     _Atomic uint64_t sync_cache_collisions;

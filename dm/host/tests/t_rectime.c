@@ -20,14 +20,14 @@ int main(void) {
     for (int i = 0; i < 17; i++) { rct_add(&w, RCT_B2T, 14 * MS); rct_add(&w, RCT_WAIT, 13 * MS); rct_add(&w, RCT_DISP, MS / 5); rct_add(&w, RCT_BAR, MS / 100); }
     rct_read(&w, &a);
     rct_text(b, sizeof b, &a, &was, 1, 2, 1.0);
-    CHECK(!strcmp(b, "buffer to texture copies 238.0 ms (17), dispatches 3.4 ms (17); inside them waits for the GPU's results 221.0 ms (17)"), "%s", b);
+    CHECK(!strcmp(b, "buffer to texture copies 238.0 ms (17), dispatches 3.4 ms (17); of the recording, waits for the GPU's results 221.0 ms (17)"), "%s", b);
     CHECK(rct_top_ms(&a, &was) > 241.5 && rct_top_ms(&a, &was) < 241.6, "what runs inside a record is not added twice: %f", rct_top_ms(&a, &was));
     rct_text(b, sizeof b, &a, &was, 2, RCT_TOP, 0.05);
-    CHECK(!strcmp(b, "buffer to texture copies 119.0 ms (8.5), dispatches 1.7 ms (8.5), barriers and target changes 0.1 ms (8.5); inside them waits for the GPU's results 110.5 ms (8.5)"), "%s", b);
+    CHECK(!strcmp(b, "buffer to texture copies 119.0 ms (8.5), dispatches 1.7 ms (8.5), barriers and target changes 0.1 ms (8.5); of the recording, waits for the GPU's results 110.5 ms (8.5)"), "%s", b);
 
     // Into the line's first remark: after what is there, or alone; a normal frame says nothing
     strcpy(hd, " (game waited for the replay worker 240.0)"); rct_head(hd, sizeof hd, &a, &was);
-    CHECK(!strcmp(hd, " (game waited for the replay worker 240.0; replay: buffer to texture copies 238.0 ms (17), dispatches 3.4 ms (17); inside them waits for the GPU's results 221.0 ms (17))"), "%s", hd);
+    CHECK(!strcmp(hd, " (game waited for the replay worker 240.0; replay: buffer to texture copies 238.0 ms (17), dispatches 3.4 ms (17); of the recording, waits for the GPU's results 221.0 ms (17))"), "%s", hd);
     hd[0] = 0; rct_head(hd, sizeof hd, &a, &was); CHECK(!strncmp(hd, " (replay: buffer to texture copies 238.0", 40) && hd[strlen(hd) - 1] == ')', "%s", hd);
     vka_rct_sum c = a; c.ns[RCT_CLEAR] += MS / 2; c.n[RCT_CLEAR]++;
     hd[0] = 0; rct_head(hd, sizeof hd, &c, &a); CHECK(!hd[0], "under a millisecond is not said: %s", hd);

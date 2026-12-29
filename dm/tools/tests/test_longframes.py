@@ -41,7 +41,7 @@ class LongFrames(unittest.TestCase):
 
     def test_records(self):
         """the replay's slow kinds of record, as dm/host/tests/t_rectime.c checks the hosts write them: named, and no other field reads their numbers"""
-        want = "buffer to texture copies 238.0 ms (17), dispatches 3.4 ms (17); inside them waits for the GPU's results 221.0 ms (17)"
+        want = "buffer to texture copies 238.0 ms (17), dispatches 3.4 ms (17); of the recording, waits for the GPU's results 221.0 ms (17)"
         self.assertIn(f'replay: {want})', (REPO / 'dm/host/tests/t_rectime.c').read_text(encoding='utf-8'))
         for plain, line in ((NEW, NEW.replace('new images 3, 8.0 ms)', f'new images 3, 8.0 ms; replay: {want})')), (OLD, OLD.replace('(its CPU 300.0)', f'(its CPU 300.0; {want})'))):
             self.assertNotEqual(plain, line)

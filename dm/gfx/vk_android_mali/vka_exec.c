@@ -2719,7 +2719,10 @@ uint32_t vka_exec_discard_mask(const p_set_rt *rt, int has_rt, uint32_t w, uint3
     }
     return mask;
 }
-void vka_rec_times(vka_rct_sum *o) { rct_read(&g_rct, o); }
+void vka_rec_times(vka_rct_sum *o) {
+    rct_read(&g_rct, o);
+    o->ns[RCT_UP] = atomic_load_explicit(&g_m5b_diag.up_big_ns, memory_order_relaxed); o->n[RCT_UP] = atomic_load_explicit(&g_m5b_diag.up_big_n, memory_order_relaxed);
+}
 static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk holds where it goes on)
     for (;;) {
         op_hdr h; memcpy(&h, p, sizeof h);

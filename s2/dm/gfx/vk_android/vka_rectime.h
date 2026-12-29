@@ -10,9 +10,9 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { RCT_B2T, RCT_T2B, RCT_T2T, RCT_BUF, RCT_CLEAR, RCT_DISP, RCT_BAR, RCT_TOP, RCT_WAIT = RCT_TOP, RCT_DEC, RCT_N };   // the last two run inside the others: not added to the sum
+enum { RCT_B2T, RCT_T2B, RCT_T2T, RCT_BUF, RCT_CLEAR, RCT_DISP, RCT_BAR, RCT_TOP, RCT_WAIT = RCT_TOP, RCT_DEC, RCT_UP, RCT_N };   // from RCT_TOP on (Mali): time inside the others, a draw or the prepare, never added to the sum
 static const char *const rct_name[RCT_N] = {"buffer to texture copies", "texture to buffer copies", "texture copies", "buffer copies and fills", "clears", "dispatches", "barriers and target changes",
-                                            "waits for the GPU's results", "texture decoding"};
+                                            "waits for the GPU's results", "texture decoding", "game memory copied for the GPU"};
 typedef struct { _Atomic uint64_t ns[RCT_N], n[RCT_N]; } vka_rct;
 typedef struct { uint64_t ns[RCT_N], n[RCT_N]; } vka_rct_sum;
 
@@ -42,7 +42,7 @@ static inline size_t rct_put(char *b, size_t n, size_t o, const char *sep, const
     if (w < 0 || (size_t)w >= n - o) { b[o] = 0; return n; }
     return o + (size_t)w;
 }
-// The kinds between two readings, a frame, slowest first: at most `most`, each of at least min_ms (above 0), then the two that run inside them by the same limit. "" when there is none
+// The kinds between two readings, a frame, slowest first: at most `most`, each of at least min_ms (above 0), then those from RCT_TOP on by the same limit. "" when there is none
 static inline void rct_text(char *b, size_t n, const vka_rct_sum *a, const vka_rct_sum *was, double frames, int most, double min_ms) {
     if (!n) return;
     b[0] = 0;
@@ -54,7 +54,7 @@ static inline void rct_text(char *b, size_t n, const vka_rct_sum *a, const vka_r
         if (c < 0) break;
         done |= 1u << c; o = rct_put(b, n, o, ", ", a, was, frames, c);
     }
-    for (int c = RCT_TOP, in = 0; c < RCT_N && o < n; c++) if (rct_ms(a, was, c) / frames >= min_ms) o = rct_put(b, n, o, in++ ? ", " : "; inside them ", a, was, frames, c);
+    for (int c = RCT_TOP, in = 0; c < RCT_N && o < n; c++) if (rct_ms(a, was, c) / frames >= min_ms) o = rct_put(b, n, o, in++ ? ", " : "; of the recording, ", a, was, frames, c);
 }
 // Into the [longframe] line's first remark (vka_lfwait.h lfw_head: "" or " (...)"), at its end: what a report keeps of the line
 static inline void rct_head(char *b, size_t n, const vka_rct_sum *a, const vka_rct_sum *was) {
