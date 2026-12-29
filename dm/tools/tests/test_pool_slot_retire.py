@@ -92,17 +92,19 @@ static void prepare(uint64_t cb) {
 static long bad;
 static void gpu_reads(void) { for (int b = 0; b < 3; b += 2) for (int i = 0; i < N; i++) if (GPU[b][i] && dead[GPU[b][i]]) bad++; }
 // The memo and what the GPU has agree
-static void agree(void) { for (int b = 0; b < 3; b += 2) for (uint32_t i = 1; i < N && i < g_sv[b].n; i++) if (g_sv[b].e[i].v && (VkImageView)(uintptr_t)g_sv[b].e[i].v != GPU[b][i]) { printf("slot %u of %d: the memo and the set differ\n", i, b); exit(2); } }
+static void agree(void) { for (int b = 0; b < 3; b += 2) for (uint32_t i = 1; i < N && i < g_sv[b].n; i++) if (g_sv[b].e[i].v && (VkImageView)(uintptr_t)g_sv[b].e[i].v != GPU[b][i]) { printf("slot %u of %d: the memo and the set differ\n", i, b); exit(2); }
+    for (int b = 0; b < 3; b += 2) for (uint32_t i = 1; RETIRE && i < N && i < g_sv[b].n; i++) if (!g_sv[b].e[i].v && !g_sv[b].e[i].full && GPU[b][i] > ZERO) { printf("slot %u of %d: written with zeros, but the set has a view\n", i, b); exit(2); } }
 static void reg(int id, const tex_t *t, int img) { treg_ent *e = treg_add(id); e->t = *t; e->img = img; e->pgen = t->pool->gen; dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, TREG_GPU, id); }
 static tex_t T[N];
-static void game(void) { int id = 1 + rand() % (N - 1); if (rand() % 6 || !T[id].serial) return; smap_ent *e = map_get(T[id].serial); vka_img *im = e ? e->im : NULL; if (e) map_del(T[id].serial); if (im) unref_locked(im); T[id].serial = 0; }
+static int fresh[12], nfresh;   // the textures registered since the last submission: their slots are the ones being written
+static void game(void) { if (rand() % 6 || !nfresh) return; int id = fresh[rand() % nfresh]; if (!T[id].serial) return; smap_ent *e = map_get(T[id].serial); vka_img *im = e ? e->im : NULL; if (e) map_del(T[id].serial); if (im) unref_locked(im); T[id].serial = 0; }
 int main(int argc, char **argv) {
     int lag = 3, mode = argc > 1 ? atoi(argv[1]) : 0; V.driver_id = 1; static pool_t P[8]; uint64_t serial = 0, gen = 0; int late_game = 0; srand(7);
     for (int i = 0; i < 8; i++) P[i].gen = ++gen;
     for (int step = 0; step < 3000; step++) {
-        for (int k = 0; k < 12; k++) {   // the game registers textures and draws with some of them
+        nfresh = 0; for (int k = 0; k < 12; k++) {   // the game registers textures and draws with some of them
             int id = 1 + rand() % (N - 1); if (T[id].serial) { if (rand() % 2) { pthread_mutex_lock(&g_tmu); vka_tex_get(&T[id], 0); dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, TREG_GPU, id); pthread_mutex_unlock(&g_tmu); } continue; }
-            T[id] = (tex_t){.serial = ++serial, .mem = &T[id], .pool = &P[rand() % 8]}; reg(id, &T[id], rand() % 4 == 0); vka_tex_get(&T[id], 0);
+            T[id] = (tex_t){.serial = ++serial, .mem = &T[id], .pool = &P[rand() % 8]}; fresh[nfresh++] = id; reg(id, &T[id], rand() % 4 == 0); vka_tex_get(&T[id], 0);
         }
         if (mode == 4) { mode = 0; late_game = 1; }
         if (late_game) meanwhile = game;
