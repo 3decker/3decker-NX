@@ -6649,3 +6649,8 @@ If a game fails, try another one for that game: Mr. Purple T31v2 or Turnip v27.0
 If a game does not start or looks wrong: FristOneRR's PanVK driver, in the downloads. In the few reports we have from Mali-G57 phones it did better than other PanVK drivers; many games still fail. If it goes worse, go back to the system driver.	게임이 시작되지 않거나 이상하면: 다운로드의 FristOneRR PanVK 드라이버. 몇 안 되는 Mali-G57 휴대폰 신고에서는 다른 PanVK 드라이버보다 나았어요. 많은 게임은 여전히 실패해요. 더 나빠지면 시스템 드라이버로 돌아가세요.
 Recommended for this phone, and not tried with this game yet: {}	이 휴대폰에 추천하지만 이 게임에서 아직 써 보지 않은 드라이버: {}
 Turnip 27.0 (Mr. Purple T31v2)	Turnip 27.0(Mr. Purple T31v2)
+A report was not sent	보내지 못한 신고가 있어요
+Your report of {} could not be sent. It is only on this phone, and nothing is sent until you press Send.	{}에 쓴 신고를 보내지 못했어요. 이 휴대폰에만 있고, 보내기를 누르기 전에는 아무것도 보내지 않아요.
+The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	신고는 이 휴대폰에 남아 있고, 앱을 열면 다시 물어봐요. 보내기를 누르기 전에는 아무것도 보내지 않아요.
+Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	신고는 공개돼요. 이 신고는 보내고 나면, 또는 14일이 지나면 휴대폰에서 지워져요.
+Deleted from this phone. It was not sent.	이 휴대폰에서 지웠어요. 보내지 않았어요.

@@ -6560,3 +6560,8 @@ If a game fails, try another one for that game: Mr. Purple T31v2 or Turnip v27.0
 If a game does not start or looks wrong: FristOneRR's PanVK driver, in the downloads. In the few reports we have from Mali-G57 phones it did better than other PanVK drivers; many games still fail. If it goes worse, go back to the system driver.	Se um jogo não iniciar ou ficar com a imagem errada: o driver PanVK do FristOneRR, nos downloads. Nos poucos relatos que temos de celulares com Mali-G57 ele foi melhor que outros drivers PanVK; muitos jogos ainda falham. Se piorar, volte ao driver do sistema.
 Recommended for this phone, and not tried with this game yet: {}	Recomendado para este celular, e ainda não testado com este jogo: {}
 Turnip 27.0 (Mr. Purple T31v2)	Turnip 27.0 (Mr. Purple T31v2)
+A report was not sent	Um relatório não foi enviado
+Your report of {} could not be sent. It is only on this phone, and nothing is sent until you press Send.	Seu relatório de {} não pôde ser enviado. Ele está só neste telefone, e nada é enviado até você tocar em Enviar.
+The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	O relatório fica neste telefone, e o app o oferece de novo quando você o abrir. Nada é enviado até você tocar em Enviar.
+Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	Os relatórios são públicos. Este é excluído do telefone quando for enviado, ou após 14 dias.
+Deleted from this phone. It was not sent.	Excluído deste telefone. Não foi enviado.

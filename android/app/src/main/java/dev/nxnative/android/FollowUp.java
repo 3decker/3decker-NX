@@ -221,6 +221,7 @@ public final class FollowUp {
                     Item it = new Item();
                     it.n = n; it.key = f[1]; it.tid = f[2]; it.category = f.length > 3 ? f[3] : null; it.id = id; it.title = o.optString("title"); it.text = o.optString("text");
                     it.kind = ReportList.kindOf(o.optString("kind"), category(f));
+                    it.draft = Unsent.answer(p.getString(UNSENT, ""), n + ":" + id, System.currentTimeMillis());   // the words of an answer that could not be sent
                     if (!ReportList.shows(it.kind, category(f))) continue;
                     a.runOnUiThread(() -> {
                         if (now && !a.isFinishing() && !a.isDestroyed()) { owed = null; show(a, it); return; }
@@ -292,7 +293,7 @@ public final class FollowUp {
         sh.setTitle(t(a, i.still ? "Still happens" : ReportList.title(i.kind, i.text))).setView(box);
         sh.setPositiveButton("Send", (d, w) -> {
             String words = Feedback.scrubWords(answer.getText().toString().trim(), i.still ? 2900 : 3000);   // no paths, file names or e-mail, as a report
-            send(a, n, key, id, i.still ? ReportList.still(BuildConfig.VERSION_NAME, words) : words, log != null && attach.isChecked() ? log : null);
+            send(a, n, key, id, i.still ? ReportList.still(BuildConfig.VERSION_NAME, words) : words, words, log != null && attach.isChecked() ? log : null, false);
         });
         sh.setNeutralButton("Don't ask again", (d, w) -> seen(a, n, id));
         sh.setNegativeButton("Later", (d, w) -> prefs(a).edit().putLong("asked_at", 0).apply());   // asked again at the next start
@@ -336,13 +337,17 @@ public final class FollowUp {
     private static void seen(Context c, String n, String id) {
         java.util.Set<String> s = new java.util.HashSet<>(prefs(c).getStringSet("seen", java.util.Collections.emptySet()));
         s.add(n + ":" + id);
-        prefs(c).edit().putStringSet("seen", s).apply();
+        prefs(c).edit().putStringSet("seen", s).putString(UNSENT, Unsent.withAnswer(prefs(c).getString(UNSENT, ""), n + ":" + id, null, System.currentTimeMillis())).apply();
     }
 
-    private static void send(MainActivity a, String n, String key, String id, String text, java.io.File log) { send(a, n, key, id, text, log, false); }
+    /** 3DECKER-NX (report #1179: answers refused for a whole day, and each time the words were gone): the words of answers that could not be sent, in the box again when their
+     *  window shows (Unsent.withAnswer); gone once sent or put away */
+    private static final String UNSENT = "unsent_answers";
 
-    /** answer: a reply to the developer's answer to the player's question (Ask the developer) */
-    private static void send(MainActivity a, String n, String key, String id, String text, java.io.File log, boolean answer) {
+    private static void send(MainActivity a, String n, String key, String id, String text, java.io.File log, boolean answer) { send(a, n, key, id, text, text, log, answer); }
+
+    /** answer: a reply to the developer's answer to the player's question (Ask the developer); words: what the player wrote of the text, kept when it cannot be sent */
+    private static void send(MainActivity a, String n, String key, String id, String text, String words, java.io.File log, boolean answer) {
         if (text.isEmpty() && log == null) { dev.peanuts.ui.Toasts.makeText(a, t(a, "Write an answer or attach the log."), android.widget.Toast.LENGTH_LONG).show(); return; }
         dev.peanuts.ui.Toasts.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
         String once = SendOnce.key("followup", n, id, text, String.valueOf(log));
@@ -353,6 +358,8 @@ public final class FollowUp {
             if (code == 413 && excerpt != null) code = post(body(n, key, text, Feedback.logExcerpt(log, 16_000)));
             int got = code;
             SendOnce.end(once);
+            if (got / 100 != 2 && got != 409)   // here, not on the screen: it may be gone
+                prefs(a).edit().putString(UNSENT, Unsent.withAnswer(prefs(a).getString(UNSENT, ""), n + ":" + id, words, System.currentTimeMillis())).apply();
             a.runOnUiThread(() -> {
                 if (got / 100 == 2 || got == 409) seen(a, n, id);   // 409: the question was closed meanwhile
                 if (a.isFinishing() || a.isDestroyed()) return;
