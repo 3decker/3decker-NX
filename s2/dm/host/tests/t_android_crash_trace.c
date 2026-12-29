@@ -12,6 +12,7 @@
 #include <vulkan/vulkan_core.h>
 
 enum { NSLOT = 2 };
+#define vka_slots() ((unsigned)NSLOT)   // (vka_exec.c: those in use, DM_VK_SUBMIT_SLOTS)
 static struct { VkPhysicalDevice pd; VkDevice dev; } V;
 static struct { PFN_vkGetPhysicalDeviceFeatures2 vkGetPhysicalDeviceFeatures2; PFN_vkGetDeviceProcAddr vkGetDeviceProcAddr; } vk;
 static struct { PFN_vkCreateQueryPool create; PFN_vkCmdWriteTimestamp write; PFN_vkGetQueryPoolResults get; } qf;
