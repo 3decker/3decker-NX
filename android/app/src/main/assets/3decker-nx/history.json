@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "2.0.5",
-   "date": "-"
+   "date": "2026-12-29"
   },
   {
    "version": "2.0.4",
@@ -4607,7 +4607,7 @@
   {
    "id": "2.0.5-wonderswan",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4624,7 +4624,7 @@
   {
    "id": "2.0.5-texturas-liberadas-mali-xclipse",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01001C8016B4E000"
    ],
@@ -4662,7 +4662,7 @@
   {
    "id": "2.0.5-textos-arabe-y-frases",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4679,7 +4679,7 @@
   {
    "id": "2.0.5-switch2-version-sin-probar",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4701,7 +4701,7 @@
   {
    "id": "2.0.5-switch2-muchos-shaders",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4721,7 +4721,7 @@
   {
    "id": "2.0.5-shaders-sello-final",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4738,7 +4738,7 @@
   {
    "id": "2.0.5-requiem-limite-bucles",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0400A58024718000"
    ],
@@ -4764,7 +4764,7 @@
   {
    "id": "2.0.5-reporte-sin-enviar",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4784,7 +4784,7 @@
   {
    "id": "2.0.5-reporte-driver-usado",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4801,7 +4801,7 @@
   {
    "id": "2.0.5-perfil-plants-vs-zombies-battle-for-neighborville",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100C56010FD8000"
    ],
@@ -4819,7 +4819,7 @@
   {
    "id": "2.0.5-perfil-night-in-the-woods",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100921006A04000"
    ],
@@ -4837,7 +4837,7 @@
   {
    "id": "2.0.5-perfil-dungeons-4-nintendo-switch-edition",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100F7901971C000"
    ],
@@ -4855,7 +4855,7 @@
   {
    "id": "2.0.5-pc-engine",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4872,7 +4872,7 @@
   {
    "id": "2.0.5-partidas-switch2-protecciones",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4889,7 +4889,7 @@
   {
    "id": "2.0.5-partidas-switch1-protecciones",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4906,7 +4906,7 @@
   {
    "id": "2.0.5-nsmbud-memoria-32-bits-no-arranca",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100EA80032EA000"
    ],
@@ -4930,7 +4930,7 @@
   {
    "id": "2.0.5-neo-geo-pocket",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4947,7 +4947,7 @@
   {
    "id": "2.0.5-metal-gear-solid-4-shaders",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100D0B01C4F4002"
    ],
@@ -4969,7 +4969,7 @@
   {
    "id": "2.0.5-memoria-liberada-s2-y-ventanas",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4986,7 +4986,7 @@
   {
    "id": "2.0.5-memoria-en-dos-trozos",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01008FE00E2F6000",
     "010055D009F78000",
@@ -5013,7 +5013,7 @@
   {
    "id": "2.0.5-mali-pase-sin-imagen",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01006560184E6000",
     "0100F43008C44000",
@@ -5038,7 +5038,7 @@
   {
    "id": "2.0.5-mali-datos-atrasados",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01007EF00011E000",
     "0100C49025D3E000"
@@ -5058,7 +5058,7 @@
   {
    "id": "2.0.5-lista-de-juegos-sin-probar",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5075,7 +5075,7 @@
   {
    "id": "2.0.5-grabacion-menos-trabajo",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -5098,7 +5098,7 @@
   {
    "id": "2.0.5-fc-27-preparacion",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100C49025D3E000"
    ],
@@ -5121,7 +5121,7 @@
   {
    "id": "2.0.5-drivers-recomendados-reportes",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5138,7 +5138,7 @@
   {
    "id": "2.0.5-driver-propio-en-la-lista",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5155,7 +5155,7 @@
   {
    "id": "2.0.5-dreamcast-experimental",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5172,7 +5172,7 @@
   {
    "id": "2.0.5-devil-may-cry-5-inicio",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0400CA902660C000"
    ],
@@ -5194,7 +5194,7 @@
   {
    "id": "2.0.5-crysis-red-local",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100E66010ADE000",
     "0100582010AE0000",
@@ -5222,7 +5222,7 @@
   {
    "id": "2.0.5-core-keeper-otras-versiones",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010070201D1BA000"
    ],
@@ -5243,7 +5243,7 @@
   {
    "id": "2.0.5-copias-automaticas-varios-juegos",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5260,7 +5260,7 @@
   {
    "id": "2.0.5-copias-automaticas-switch2",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5277,7 +5277,7 @@
   {
    "id": "2.0.5-copias-automaticas-sin-permiso",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5294,7 +5294,7 @@
   {
    "id": "2.0.5-copias-automaticas-sin-espera",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5311,7 +5311,7 @@
   {
    "id": "2.0.5-configuracion-driver-en-uso",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5328,7 +5328,7 @@
   {
    "id": "2.0.5-atari-lynx",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",

@@ -39,42 +39,42 @@
 ## What's new
 
 <!-- news:begin -->
-**2.0.4** (2026-12-29): The app is now in Arabic. You can choose the Nintendo 64 buttons, and tilt with buttons if your controller has no motion. It brings 57 more games and editions to try, none of them run by us, and changes, being tested, for World War Z, Civilization VII, two LEGO games and the stutter of FIFA on Mali phones.
+**2.0.5** (2026-12-29): Five more consoles, being tested: Dreamcast, WonderSwan, Neo Geo Pocket, Atari Lynx and PC Engine. Automatic save backups for Switch 2 games too. Our own test GPU driver for Adreno. 1,066 games with a profile, most of them untested. Changes, not tested with the games, for Resident Evil Requiem, EA SPORTS FC 27, Crysis Remastered, METAL GEAR SOLID 4 and Mali phones.
 <!-- news:end -->
 
 <!-- stars:begin -->
 ## What players say
 
-**★ 4.6 out of 5**, from 861 opinions sent from the app up to 2026-12-29. **461 of the 568 people** who answered would recommend it to a friend, 82 said maybe and 25 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
+**★ 4.6 out of 5**, from 965 opinions sent from the app up to 2026-12-29. **510 of the 640 people** who answered would recommend it to a friend, 101 said maybe and 29 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
 
-Version 2.0.3 alone: **4.7 out of 5**, from 79 opinions.
+Version 2.0.4 alone: **4.8 out of 5**, from 99 opinions.
 
 <details>
 <summary>By stars and by phone</summary>
 
 | Stars | Opinions |
 |---|---|
-| ★★★★★ | 673 |
-| ★★★★☆ | 119 |
-| ★★★☆☆ | 34 |
+| ★★★★★ | 758 |
+| ★★★★☆ | 135 |
+| ★★★☆☆ | 37 |
 | ★★☆☆☆ | 10 |
 | ★☆☆☆☆ | 25 |
 
 | Graphics chip | Average | Opinions |
 |---|---|---|
-| Fast Snapdragon (Adreno 740 and up) | 4.8 | 340 |
-| Other Snapdragon (Adreno) | 4.7 | 265 |
-| Mali and PowerVR | 4.4 | 225 |
-| Others (Samsung Xclipse) | 4.2 | 31 |
+| Fast Snapdragon (Adreno 740 and up) | 4.8 | 380 |
+| Other Snapdragon (Adreno) | 4.7 | 292 |
+| Mali and PowerVR | 4.5 | 259 |
+| Others (Samsung Xclipse) | 4.3 | 34 |
 
 | Main problem, from those who gave 1 to 3 stars | Opinions |
 |---|---|
-| It runs slowly | 12 |
+| It runs slowly | 13 |
+| A game does not open | 5 |
 | It closes by itself | 5 |
-| A game does not open | 4 |
 | Picture or sound | 4 |
+| Something else | 3 |
 | Hard to use | 2 |
-| Something else | 2 |
 
 </details>
 <!-- stars:end -->
@@ -104,7 +104,7 @@ Version 2.0.3 alone: **4.7 out of 5**, from 79 opinions.
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->1012<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->51<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
+| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->1015<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->51<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. From 1.7.2, **Mario Kart Arcade GP** and **GP 2** (USA) start and have a coin button. |
 | 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. From 1.7.2, their own picture settings: stretch or fill the screen, Sharp, LCD and CRT filters, the Nintendo 64's resolution and the Game Boy's colors. |
 | 🎮 **NES and Super Nintendo** | From 1.8.0, in Consoles › All consoles: NES (Nestopia) and Super Nintendo (Supafaust), with on-screen buttons or a controller, three save states, covers and picture settings. No file from the console is needed. Famicom Disk System games and the few Super Nintendo cartridges with a DSP-3, DSP-4, OBC1, S-RTC, SPC7110 or ST01x chip do not run yet. Tried on a Galaxy Z Fold 6 with free homebrew games. |
@@ -163,15 +163,16 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 ### Our changes, version by version
 
 <!-- versions:begin -->
+- **2.0.5** (2026-12-29): Five more consoles, being tested: Dreamcast, WonderSwan, Neo Geo Pocket, Atari Lynx and PC Engine. Automatic save backups for Switch 2 games too. Our own test GPU driver for Adreno. 1,066 games with a profile, most of them untested. Changes, not tested with the games, for Resident Evil Requiem, EA SPORTS FC 27, Crysis Remastered, METAL GEAR SOLID 4 and Mali phones.
 - **2.0.4** (2026-12-29): The app is now in Arabic. You can choose the Nintendo 64 buttons, and tilt with buttons if your controller has no motion. It brings 57 more games and editions to try, none of them run by us, and changes, being tested, for World War Z, Civilization VII, two LEGO games and the stutter of FIFA on Mali phones.
 - **2.0.3** (2026-12-28): Fewer closings in games with problems, being tested: Demon Slayer on Mali, Super Mario Odyssey with Turnip drivers, Sakuna, Luigi's Mansion 2 HD and FATAL FRAME II. It has three new options to try, in SnowRunner, Minecraft Dungeons II and DRAGON BALL: Sparking! ZERO.
 - **2.0.2** (2026-12-28): The app is now in French. It gives better advice on which GPU driver to use on Adreno 840, Adreno 825 and Samsung Xclipse phones. It brings changes, being tested, for World War Z, RAIDOU Remastered, Civilization VI and 32-bit games.
 - **2.0.1** (2026-12-28): A magnifier on each game's page finds any setting. The app is now in Korean and Thai, and you can choose how it uses the processor cores. It brings changes, being tested, for games with problems.
-- **2.0.0** (2026-12-28): Switch 1 games are prepared faster and with more careful code. The ones you already prepared keep working and offer a quick update: on our phone, 20 of 21 took 12 to 82 seconds each.
 
 <details>
-<summary><b>Older versions (59)</b></summary>
+<summary><b>Older versions (60)</b></summary>
 
+- **2.0.0** (2026-12-28): Switch 1 games are prepared faster and with more careful code. The ones you already prepared keep working and offer a quick update: on our phone, 20 of 21 took 12 to 82 seconds each.
 - **1.9.5** (2026-12-28): Choose which consoles Home shows, covers for Switch 2 games, and fixes for games whose preparation stopped, such as Persona 3 Reload and Kunitsu-Gami (not run by us). The resolution scale now holds in FIFA 23.
 - **1.9.4** (2026-12-28): 117 more games you can prepare and try, among them Skyrim, Splatoon 2, Nintendo Switch Sports and Metal Slug, none of them run by us. On two-screen handhelds, a guide and a magnifier on the second screen.
 - **1.9.3** (2026-12-28): PSP games (as a test), the app in Indonesian, optional picture touch-ups, and 76 more games you can prepare and try, among them the first that use OpenGL. Also changes being tested for 3DS and two-screen handhelds.
@@ -239,7 +240,7 @@ The files are on the [releases page](https://github.com/3decker/3decker-NX/relea
 
 ### Our changes, game by game
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->1012<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->51<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->1015<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->51<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 <details>
 <summary><b>The Switch 2 games, with their versions</b></summary>
