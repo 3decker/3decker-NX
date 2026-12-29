@@ -21,7 +21,7 @@ GAME_SETTINGS = ['window', 'fps_cap', 'gpu_driver', 'gpu_ts', 'pause_return', 'n
                  'full_vegetation', 'gsr2_clarity', 'dlss_sharp', 'dlss_mode', 'scene_res', 'res_preset', 'aspect', 'cheats', 'console_mode', 'res_scale', 'lsfg',
                  'tu_mode', 'res_scale_image', 'battery_saver']
 RESET_ALSO = ['own_rate', 'pin_threads', 'cores_saver', 'rumble', 'stretch', 'zoompct', 'zoom', 'picture_size', 'crt_mode', 'picture_fx', 'distant_tex', 'vk_skip_layers', 'vk_pso_async', 'vk_guest_pcache',
-              'vk_instance', 'vk_classic_rp', 'motion_pct', 'motion_invert', 'tilt_buttons', 'pad_map', 'lang']
+              'vk_instance', 'vk_classic_rp', 'mali_try', 'motion_pct', 'motion_invert', 'tilt_buttons', 'pad_map', 'lang']
 SHARE = {'fps_cap': 'i', 'res_scale': 'i', 'console_mode': 'i', 'drs2': 'i', 'ndsr_choice2': 'i', 'ndsr_sharp': 'f', 'gsr2_clarity': 'i', 'dlss_sharp': 'i',
          'dlss_mode': 'i', 'scene_res': 's', 'res_preset': 's', 'ram_saver': 'b', 'mem_level': 'i', 'decouple': 'b', 'hold60': 'b', 'full_vegetation': 'b'}
 CTL = ['console_mode', 'res_scale', 'upscaler', 'fps_cap', 'overlay', 'keep_screen_on', 'gpu_driver', 'fast_cores', 'hold60', 'bottom_screen_games', 'display',

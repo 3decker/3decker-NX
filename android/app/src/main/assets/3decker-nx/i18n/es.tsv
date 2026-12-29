@@ -6545,3 +6545,7 @@ The controller gave no data over the cable, so Android has it again, without mot
 To play with this controller's motion over the cable, turn it on again in Controllers.	Para jugar con el movimiento de este mando por cable, actívalo otra vez en Controles.
 USB motion test	Prueba de movimiento por USB
 Test app only. Lay the controller flat and still	Solo en la app de prueba. Deja el mando plano y quieto
+Mali speed-ups	Mejoras de velocidad Mali
+On trial: compare the same scene with it on and off	A prueba: compara la misma escena con esto encendido y apagado
+The usual	Lo de siempre
+New ways to save work on phones with a Mali GPU. Nobody has measured them in a game yet: try the same scene with this off and on, and tell us the frame rate and any wrong picture. From the next start.	Nuevas formas de ahorrar trabajo en teléfonos con GPU Mali. Nadie las ha medido todavía en un juego: prueba la misma escena con esto apagado y encendido, y cuéntanos los FPS y si algo se ve mal. Desde el próximo inicio.

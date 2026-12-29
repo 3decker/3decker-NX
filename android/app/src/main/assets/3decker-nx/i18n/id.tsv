@@ -6773,3 +6773,7 @@ The controller gave no data over the cable, so Android has it again, without mot
 To play with this controller's motion over the cable, turn it on again in Controllers.	Untuk bermain dengan gerakan controller ini lewat kabel, aktifkan lagi di Controller.
 USB motion test	Uji gerakan USB
 Test app only. Lay the controller flat and still	Hanya di aplikasi uji. Letakkan controller mendatar dan diam
+Mali speed-ups	Percepatan Mali
+On trial: compare the same scene with it on and off	Uji coba: bandingkan adegan yang sama saat aktif dan nonaktif
+The usual	Seperti biasa
+New ways to save work on phones with a Mali GPU. Nobody has measured them in a game yet: try the same scene with this off and on, and tell us the frame rate and any wrong picture. From the next start.	Cara baru menghemat kerja di ponsel dengan GPU Mali. Belum ada yang mengukurnya di dalam game: coba adegan yang sama saat ini nonaktif dan aktif, lalu beri tahu kami FPS-nya dan gambar yang salah. Mulai dari start berikutnya.

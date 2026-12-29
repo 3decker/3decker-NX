@@ -6774,3 +6774,7 @@ The controller gave no data over the cable, so Android has it again, without mot
 To play with this controller's motion over the cable, turn it on again in Controllers.	للعب بحركة يد التحكم هذه عبر الكابل، فعّلها مرة أخرى في صفحة أيدي التحكم.
 USB motion test	اختبار الحركة عبر USB
 Test app only. Lay the controller flat and still	في تطبيق الاختبار فقط. ضع يد التحكم مستوية وثابتة
+Mali speed-ups	تسريعات Mali
+On trial: compare the same scene with it on and off	قيد التجربة: قارن المشهد نفسه مع تشغيله وإيقافه
+The usual	كالمعتاد
+New ways to save work on phones with a Mali GPU. Nobody has measured them in a game yet: try the same scene with this off and on, and tell us the frame rate and any wrong picture. From the next start.	طرق جديدة لتقليل العمل على الهواتف ذات معالج الرسوميات Mali. لم يقسها أحد في لعبة بعد: جرّب المشهد نفسه مع إيقاف هذا ثم تشغيله، وأخبرنا بعدد الإطارات وبأي صورة خاطئة. من التشغيل التالي.

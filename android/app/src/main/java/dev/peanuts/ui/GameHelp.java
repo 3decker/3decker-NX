@@ -75,6 +75,7 @@ public final class GameHelp {
         m.put("GPU timing", "What the game's GPU timestamps measure. Per segment lets its dynamic resolution see the real GPU time.");
         m.put("Instanced draws", "Draws repeated meshes as one: less work for the GPU. For testing.");
         m.put("Classic render passes", "Render passes as before dynamic rendering: less work on the CPU with Qualcomm's driver. For testing.");
+        m.put("Mali speed-ups", "New ways to save work on phones with a Mali GPU. Nobody has measured them in a game yet: try the same scene with this off and on, and tell us the frame rate and any wrong picture. From the next start.");   // 3DECKER-NX
         m.put("Background pipelines", "Makes the game's pipelines in the background: a short pop-in instead of a stutter.");
         m.put("Memory", "More room for a game that runs out of its own memory, or less of the phone's memory used. From the next start.");   // 3DECKER-NX
         m.put("RAM saver", "Keeps texture data in a file instead of compressed memory. Needs gigabytes free.");
