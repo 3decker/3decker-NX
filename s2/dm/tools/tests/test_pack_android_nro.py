@@ -5,20 +5,24 @@ import errno
 import hashlib
 import os
 import importlib.util
+import random
 import struct
 import tempfile
+import sys
 import unittest
+import zlib
 from pathlib import Path
 from unittest import mock
 
 REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO / 'dm/tools'))
 spec = importlib.util.spec_from_file_location('pack_android', REPO / 'scripts/pack_android.py')
 assert spec and spec.loader
 pack_android = importlib.util.module_from_spec(spec); spec.loader.exec_module(pack_android)
 
 
 def nro(text=0x2000, tag=b'x'):
-    d = bytearray(0x100); d[0x10:0x14] = b'NRO0'; struct.pack_into('<I', d, 0x18, len(d)); struct.pack_into('<II', d, 0x20, 0, text); d[0x80:0x81] = tag
+    d = bytearray(0x100); d[0x10:0x14] = b'NRO0'; struct.pack_into('<I', d, 0x18, len(d)); struct.pack_into('<II', d, 0x20, 0, text); d[0x80:0x81] = tag; d[0x81:] = random.Random(0).randbytes(0x7f)
     return bytes(d)
 
 
@@ -77,10 +81,51 @@ class Collect(unittest.TestCase):
         self.assertFalse((self.work / 'android-nro' / 'stale.nro').exists()); self.assertFalse((self.work / 'android-nro.partial').exists())
         self.assertTrue((self.work / 'android-nro.key').is_file())
 
-    def test_missing_nro_is_an_error(self):
-        (self.rom / 'mod.nro').unlink()
+    def test_missing_nro_does_not_stop_the_pack(self):
+        """Nintendo 64 Classics registers a module it does not ship; the console starts the game all the same"""
+        gone = hashlib.sha256(b'nowhere').digest()
+        (self.rom / 'game.nrr').write_bytes(nrr([hashlib.sha256(self.body).digest(), gone]))
+        self.assertEqual(list(self.collect()), ['nro0'])
+        self.assertEqual((self.work / 'android-nro/missing.tsv').read_text(), f'{gone.hex()}\tgame.nrr\n')
+
+    def test_damaged_collection_is_an_error(self):
+        (self.rom / 'game.nrr').write_bytes(nrr([b'x' * 32])[:-40])   # the hash table's count and the file do not fit: no hash at all
         with self.assertRaises(pack_android.Error): self.collect()
         self.assertIsNone(pack_android.collected_nros(self.work), 'a failed collection is not used')
+
+    def packed(self, name, data):   # the only copy of the registered NRO is inside this file; the name says nothing
+        (self.rom / 'mod.nro').unlink(); (self.rom / name).write_bytes(data)
+        got = self.collect()
+        self.assertEqual([p.read_bytes() for p in got.values()], [self.body])
+        return (self.work / 'android-nro/nro.tsv').read_text()
+
+    def test_zlib_archive(self):   # Nintendo 64 Classics' .dtz
+        self.assertIn('zlib title.bin+0x7', self.packed('title.bin', zlib.compress(b'a title' + self.body + b'more')))
+
+    def test_yaz0(self):   # Breath of the Wild, Switch 2 edition
+        groups = b''.join(b'\xff' + self.body[i:i + 8] for i in range(0, len(self.body), 8))
+        self.assertIn('yaz0 a.bin', self.packed('a.bin', b'Yaz0' + struct.pack('>I', len(self.body)) + bytes(8) + groups))
+
+    def test_lz4_block(self):   # Super Mario Sunshine in 3D All-Stars
+        self.body = self.body[:0x80] + bytes(0x60) + self.body[0xe0:]
+        (self.rom / 'game.nrr').write_bytes(nrr([hashlib.sha256(self.body).digest()]))
+        block = b'\xff' + bytes([0x81 - 15]) + self.body[:0x81] + b'\x01\0' + bytes([0x5f - 19]) + b'\xf0' + bytes([0x20 - 15]) + self.body[0xe0:]   # literals, a run of zeros, literals
+        self.assertIn('lz4 b.bin', self.packed('b.bin', struct.pack('>I', len(self.body)) + block))
+
+    def test_zstd_with_the_games_dictionary(self):   # Tears of the Kingdom, Switch 2 edition
+        import nro_collect
+        zstd = nro_collect.zstd_mod()
+        zd = zstd.train_dict([self.body[:0x80] + random.Random(k % 9).randbytes(90) + str(k).encode() * 9 for k in range(400)], 2048)
+        name = b'nro.zsdic\0\0\0'; data_at = 0x14 + 12 + 16 + 8 + len(name)
+        sarc = b'SARC' + struct.pack('<HHIII', 0x14, 0xfeff, data_at + len(zd.dict_content), data_at, 0x100) + b'SFAT' + struct.pack('<HHI', 12, 1, 0x65) \
+            + struct.pack('<IIII', 0, 1 << 24, 0, len(zd.dict_content)) + b'SFNT' + struct.pack('<HH', 8, 0) + name + zd.dict_content
+        (self.rom / 'Pack').mkdir(); (self.rom / 'Pack/ZsDic.pack.zs').write_bytes(zstd.compress(sarc))
+        self.assertIn('zstd c.nro.zs', self.packed('c.nro.zs', zstd.compress(self.body, zstd_dict=zd)))
+
+    def test_chance_matches_do_no_harm(self):
+        for name, data in (('a', b'Yaz0' + bytes(0x80)), ('b', b'\x78\x9c' + b'\xff' * 0x80), ('c', b'\0\0\1\0\xf0NRO0' + bytes(0x80))): (self.rom / name).write_bytes(data)
+        (self.rom / 'mod.nro').unlink()
+        self.assertEqual(self.collect(), {})
 
 
 class Manifest(unittest.TestCase):

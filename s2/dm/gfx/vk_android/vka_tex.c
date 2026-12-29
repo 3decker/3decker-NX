@@ -26,6 +26,8 @@
 #include "vka_zshare.h"
 #include "vka_gml.h"
 #include "vka_texlimit.h"
+#define VKMS_THREAD_INIT() do { pthread_setname_np(pthread_self(), "vk-memread"); vka_fp_host("vk-memread"); } while (0)
+#include "vka_memsample.h"
 #include "vka_texprobe.h"
 #include "vka_rsslog.h"
 #include "vka_lowram.h"
@@ -2917,6 +2919,7 @@ static uint64_t img_used_bytes(uint64_t cur_frame, uint64_t frames) {   // calle
     return b;
 }
 static uint64_t img_ws_bytes(uint64_t cur_frame) { return img_used_bytes(cur_frame, VKTL_WS_FRAMES); }
+static vkms g_ms; static int g_lim_sync;   // 3DECKER-NX: the memory readings' thread (vka_memsample.h); g_lim_sync: this update reads for itself (`ctl stats`)
 static int g_img_tight;   // RAM saver Strong out of RAM at the last limit update (vklr_tight)
 static _Atomic int g_kind_due;   // DM_VK_IMG_DIAG with Strong out of RAM: the breakdown of the images at the next frame
 static int img_pressed(void) { return g_psi.pressed || g_img_tight; }
@@ -3001,7 +3004,7 @@ void vka_tex_cache_stats(char *b, size_t n) {   // the `ctl stats` line's textur
     pthread_mutex_lock(&g_tmu);
     if (c.saver > 0) {
         if (g_img_saver.cap) img_saver_log(1);
-        else img_limit_update(vka_frame(), c);   // the first limit update logs its sample
+        else { g_lim_sync = 1; img_limit_update(vka_frame(), c); g_lim_sync = 0; }   // the first limit update logs its sample
     }
     vktl_in in = {.img_bytes = g_img_bytes + vka_imem_zbytes(), .ws_bytes = g_img_ws, .fb_bytes = img_fb_bytes()};
     int fd = open("/proc/meminfo", O_RDONLY | O_CLOEXEC);
@@ -3028,6 +3031,29 @@ uint64_t vka_mem_total(void) {
     atomic_store(&total, t);
     return t;
 }
+// 3DECKER-NX: what the limit needs to know of the phone (vka_memsample.h), on its own thread (DM_VK_IMG_BG=1, the default) or where the update runs (0; the first one). Reads files and the
+// driver only: nothing of the texture cache, no lock
+static PFN_vkGetPhysicalDeviceMemoryProperties2 g_gmp2;   // (set under g_tmu before the first reading)
+static void img_mem_read(vkms_sample *q) {
+    q->mem_total = q->mem_avail = q->heap_budget = q->heap_usage = q->local_usage = 0; q->psi = -1;
+    if (q->want & VKMS_RAM) {
+        int fd = open("/proc/meminfo", O_RDONLY | O_CLOEXEC);
+        if (fd >= 0) { char buf[2048]; ssize_t n = read(fd, buf, sizeof buf - 1); close(fd);
+                       if (n > 0) { buf[n] = 0; q->mem_total = meminfo_kb(buf, "MemTotal:") << 10; q->mem_avail = meminfo_kb(buf, "MemAvailable:") << 10; } }
+    }
+    if (q->want & VKMS_PSI) psi_read(&q->psi, NULL);
+    uint32_t heap = V.local_type < V.memp.memoryTypeCount ? V.memp.memoryTypes[V.local_type].heapIndex : 0;
+    if ((q->want & VKMS_BUDGET) && V.mem_budget && g_gmp2 && heap < VK_MAX_MEMORY_HEAPS) {
+        VkPhysicalDeviceMemoryBudgetPropertiesEXT bp = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_BUDGET_PROPERTIES_EXT};
+        VkPhysicalDeviceMemoryProperties2 mp = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2, .pNext = &bp};
+        g_gmp2(V.pd, &mp); q->heap_budget = bp.heapBudget[heap]; q->heap_usage = bp.heapUsage[heap];
+        for (uint32_t h = 0; h < mp.memoryProperties.memoryHeapCount; h++)
+            if (mp.memoryProperties.memoryHeaps[h].flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) q->local_usage += bp.heapUsage[h];
+    }
+    q->status_ok = (q->want & VKMS_STATUS) && vkrs_status(&q->anon, &q->swap);   // (RAM saver)
+    uint64_t mapped = 0, unmapped = 0;
+    q->kgsl_ok = (q->want & VKMS_KGSL) && vka_kgsl_counter("gpumem_mapped", &mapped) && vka_kgsl_counter("gpumem_unmapped", &unmapped); q->kgsl = mapped + unmapped;
+}
 static void img_limit_update(uint64_t cur_frame, vktl_cfg cfg) {   // caller holds g_tmu
     int env = VKA_ENV("DM_VK_IMG_LIMIT_MB", 0);
     g_img_pinned = env > 0;
@@ -3037,45 +3063,41 @@ static void img_limit_update(uint64_t cur_frame, vktl_cfg cfg) {   // caller hol
     int ums = VKA_ENV("DM_VK_IMG_UPDATE_MS", 0), saver = cfg.saver > 0;
     uint64_t tnow = ums > 0 || saver ? now_ns() : 0;
     int saver_log_due = saver && (!saver_log_ns || tnow - saver_log_ns >= 30000000000ull);
-    if (g_img_lim && !saver_log_due && saver == (g_img_saver.cap != 0) && cur_frame < g_lim_frame + (g_psi.pressed || g_img_load.frame ? 15 : 60)
-        && !(ums > 0 && tnow - lim_ns >= (uint64_t)ums * 1000000ull)) return;
-    g_lim_frame = cur_frame; lim_ns = tnow;
-    uint64_t imgs = g_img_bytes + vka_imem_zbytes();
+    uint64_t every = g_psi.pressed || g_img_load.frame ? 15 : 60;
+    int now = saver_log_due || saver != (g_img_saver.cap != 0);   // due whatever the frames say
+    if (V.mem_budget && !g_gmp2) g_gmp2 = (PFN_vkGetPhysicalDeviceMemoryProperties2)vk.vkGetInstanceProcAddr(V.inst, "vkGetPhysicalDeviceMemoryProperties2");
+    int want = (env <= 0 ? VKMS_RAM | (cfg.psi ? VKMS_PSI : 0) : 0) | (env <= 0 || saver ? VKMS_BUDGET : 0) | (saver ? VKMS_STATUS | VKMS_KGSL : 0);
+    #define IMG_ASK (vkms_sample){.want = want, .frame = cur_frame, .imgs = g_img_bytes + vka_imem_zbytes(), .fb = env <= 0 ? img_fb_bytes() : 0}
+    vkms_sample q;
+    if (want && g_img_lim && !g_lim_sync && VKA_ENV("DM_VK_IMG_BG", 1) && vkms_start(&g_ms, img_mem_read)) {
+        int r = vkms_look(&g_ms, want, &q);
+        if (r < 0 && (now || cur_frame + VKMS_LEAD >= g_lim_frame + every || (ums > 0 && tnow - lim_ns + 33000000ull >= (uint64_t)ums * 1000000ull))) { q = IMG_ASK; vkms_ask(&g_ms, &q); lim_ns = tnow; }
+        if (r <= 0) return;   // the limit in force stays until the answer is there
+        g_lim_frame = q.frame + 1;   // (the images' bytes are those of the asking, the moment MemAvailable is of)
+    } else {
+        if (!g_lim_sync) vkms_take(&g_ms, NULL);   // (left from before a switch changed)
+        if (g_img_lim && !now && cur_frame < g_lim_frame + every && !(ums > 0 && tnow - lim_ns >= (uint64_t)ums * 1000000ull)) return;
+        g_lim_frame = cur_frame; lim_ns = tnow; q = IMG_ASK; img_mem_read(&q);
+    }
+    #undef IMG_ASK
+    uint64_t imgs = q.imgs;
     vktl_in in = {.img_bytes = imgs, .psi_some10 = -1};
     int keep_frames = 0;
     uint64_t gpu_bytes = 0;
     const char *gpu_source = NULL;
-    if (saver) {
-        uint64_t mapped = 0, unmapped = 0;
-        int ok = vka_kgsl_counter("gpumem_mapped", &mapped) && vka_kgsl_counter("gpumem_unmapped", &unmapped);
-        if (vktl_kgsl_update(&g_img_saver.kgsl, ok, mapped + unmapped)) {
-            gpu_bytes = g_img_saver.kgsl.bytes;
-            gpu_source = ok ? "KGSL" : "last KGSL sample";
-        }
+    if (saver && vktl_kgsl_update(&g_img_saver.kgsl, q.kgsl_ok, q.kgsl)) {
+        gpu_bytes = g_img_saver.kgsl.bytes;
+        gpu_source = q.kgsl_ok ? "KGSL" : "last KGSL sample";
     }
     if (env <= 0) {
-        int fd = open("/proc/meminfo", O_RDONLY | O_CLOEXEC);
-        if (fd >= 0) { char buf[2048]; ssize_t n = read(fd, buf, sizeof buf - 1); close(fd);
-                       if (n > 0) { buf[n] = 0; in.mem_total = meminfo_kb(buf, "MemTotal:") << 10; in.mem_avail = meminfo_kb(buf, "MemAvailable:") << 10; } }
-        in.fb_bytes = img_fb_bytes();   // (vktl_fb_counted: off MemAvailable in the RAM rule only)
-        // Memory pressure (vktl_pressure_limit): /proc/pressure/memory, read before the limit so the reserve rule and the pressure term decide on the same state
-        if (cfg.psi) psi_read(&in.psi_some10, NULL);
+        in.mem_total = q.mem_total; in.mem_avail = q.mem_avail; in.psi_some10 = q.psi;
+        in.fb_bytes = q.fb;   // (vktl_fb_counted: off MemAvailable in the RAM rule only)
     }
     if (env <= 0 || (saver && !gpu_source)) {
         uint32_t heap = V.local_type < V.memp.memoryTypeCount ? V.memp.memoryTypes[V.local_type].heapIndex : 0;
         if (heap < V.memp.memoryHeapCount) in.heap_size = V.memp.memoryHeaps[heap].size;
-        static PFN_vkGetPhysicalDeviceMemoryProperties2 gmp2;
-        if (V.mem_budget && !gmp2) gmp2 = (PFN_vkGetPhysicalDeviceMemoryProperties2)vk.vkGetInstanceProcAddr(V.inst, "vkGetPhysicalDeviceMemoryProperties2");
-        if (V.mem_budget && gmp2 && heap < VK_MAX_MEMORY_HEAPS) {
-            VkPhysicalDeviceMemoryBudgetPropertiesEXT bp = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_BUDGET_PROPERTIES_EXT};
-            VkPhysicalDeviceMemoryProperties2 mp = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2, .pNext = &bp};
-            gmp2(V.pd, &mp); in.heap_budget = bp.heapBudget[heap]; in.heap_usage = bp.heapUsage[heap];
-            if (saver && !gpu_source) {
-                for (uint32_t h = 0; h < mp.memoryProperties.memoryHeapCount; h++)
-                    if (mp.memoryProperties.memoryHeaps[h].flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) gpu_bytes += bp.heapUsage[h];
-                if (gpu_bytes) gpu_source = "VK_EXT_memory_budget";
-            }
-        }
+        in.heap_budget = q.heap_budget; in.heap_usage = q.heap_usage;
+        if (saver && !gpu_source && (gpu_bytes = q.local_usage)) gpu_source = "VK_EXT_memory_budget";
     }
     if (env <= 0 || saver) in.ws_bytes = img_ws_bytes(cur_frame);
     int loaded = g_img_load.on, load = vktl_load_update(&g_img_load, env <= 0 && saver && VKA_ENV("DM_VK_IMG_LOAD_DROP", 1), cur_frame, imgs, in.ws_bytes, g_img_made_b);
@@ -3123,8 +3145,7 @@ static void img_limit_update(uint64_t cur_frame, vktl_cfg cfg) {   // caller hol
         g_img_saver.keep_frames = frames;
         g_img_saver.keep = vktl_saver_keep(&in);
         g_img_saver.dry_bytes = 0;
-        g_img_saver.anon = g_img_saver.swap = 0;
-        g_img_saver.cpu_known = vkrs_status(&g_img_saver.anon, &g_img_saver.swap);
+        g_img_saver.anon = q.anon; g_img_saver.swap = q.swap; g_img_saver.cpu_known = q.status_ok;
         in.saver_budget = vktl_saver_budget(&cfg, VKA_ENV("DM_VK_RAM_BUDGET_MB", 0), vka_mem_total());
         in.cache_allocated = vka_imem_cache_bytes(&g_img_saver.slack);
         uint64_t cpu_bytes = g_img_saver.anon + g_img_saver.swap;

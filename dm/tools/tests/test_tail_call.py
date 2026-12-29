@@ -15,7 +15,7 @@ from nso_asm import STP, STUR, STRX
 tree = ast.parse((TOOLS / 'patch_nso.py').read_text(encoding='utf-8'))
 scope = {'re': re}
 exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef)
-    and n.name in ('tail_call', 'tail_call_at_end')], type_ignores=[]), str(TOOLS / 'patch_nso.py'), 'exec'), scope)
+    and n.name in ('tail_call', 'tail_call_at_end', 'tail_call_padded')], type_ignores=[]), str(TOOLS / 'patch_nso.py'), 'exec'), scope)
 
 # Standard frame, null guard to error block, pointer load, argument move,
 # frame restore, tail jump, error call, trap padding.
@@ -307,6 +307,28 @@ class TailCall(unittest.TestCase):
         self.assertFalse(self.check([0xa9407c12, 0xd61f0240], 1))                 # ldp x18, xzr, [x0]: no plain pointer pair
         self.assertFalse(self.check([0xa953ca31, 0xd61f0240], 1))                 # ldp x17, x18, [x17, #0x138]: x18 is the second register
         self.assertFalse(self.check([0xa9407812, 0xd61f0240], 1))                 # ldp x18, x30, [x0]: the link register as the second register
+
+    def test_unframed_thunk_with_padding(self):   # Core Keeper 1.3.0.5 stopped at main+0x36a89f8 "not a table", report #3767: the form nxnative reads and this rewriter did not
+        def padded(words, j): return scope['tail_call_padded'](decode(words), j)
+        LDR, BR, NOP = 0xf9400812, 0xd61f0240, 0xd503201f                         # ldr x18, [x0, #0x10]; br x18
+        for tail in ([0], [NOP], [NOP, NOP, 0]):
+            with self.subTest(tail=tail):
+                self.assertTrue(padded([LDR, 0xaa0103e0, BR, *tail], 2))          # mov x0, x1 between
+                self.assertFalse(self.check([LDR, 0xaa0103e0, BR, *tail], 2))     # the older forms still answer as before: this one is asked after them
+        self.assertTrue(padded([LDR, 0xf94003f0, BR, 0], 2))                      # ldr x16, [sp]: a stack argument
+        self.assertFalse(padded([LDR, BR], 1))                                    # nothing after the br: tail_call_at_end's
+        self.assertFalse(padded([LDR, BR, 0x94000400], 1))                        # a call after the br
+        self.assertFalse(padded([0xa9bf7bfd, LDR, BR, 0], 2))                     # a frame
+        self.assertFalse(padded([LDR, 0xa8c17bfd, BR, 0], 2))                     # x29, x30 written
+        self.assertFalse(padded([0xb4000060, LDR, BR, 0], 2))                     # a branch: not a straight line
+        self.assertFalse(padded([0x8b010012, BR, 0], 1))                          # add x18, x0, x1: a computed target, maybe a table
+        self.assertFalse(padded([LDR, 0x8b010252, BR, 0], 2))                     # the same after a load
+
+    def test_the_padded_form_is_asked_last(self):   # so a module that was rewritten before keeps its bytes, and its pack stays current
+        src = (TOOLS / 'patch_nso.py').read_text(encoding='utf-8')
+        at = src.index('if not tgt and tail_call_padded(insl, j)')
+        self.assertLess(src.index("registered_jump_table(PATCHES['JUMP_TABLES']"), at)
+        self.assertRegex(src[at:].split('\n')[1], r'^ +assert tgt, ')
 
 
 if __name__ == '__main__':

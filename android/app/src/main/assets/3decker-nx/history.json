@@ -1134,6 +1134,10 @@
    "console": "Switch 1",
    "name": "MY HERO ONE'S JUSTICE"
   },
+  "010039301B7E0000": {
+   "console": "Switch 1",
+   "name": "ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION"
+  },
   "0100394011C30000": {
    "console": "Switch 1",
    "name": "Scott Pilgrim vs. The World: The Game"
@@ -1201,6 +1205,10 @@
   "01003D2020ABA000": {
    "console": "Switch 1",
    "name": "Picross™ : Juufuutei Raden™'s Guide for Pixel Museum"
+  },
+  "01003D90058FC000": {
+   "console": "Switch 1",
+   "name": "CrossCode"
   },
   "01003DA010E8A000": {
    "console": "Switch 1",
@@ -2045,6 +2053,10 @@
   "01006F600FFC8000": {
    "console": "Switch 1",
    "name": "LEGO MARVEL Super Heroes"
+  },
+  "01006F7001D10000": {
+   "console": "Switch 1",
+   "name": "Monster Boy and the Cursed Kingdom"
   },
   "01006F8002326000": {
    "console": "Switch 1",
@@ -3162,6 +3174,10 @@
    "console": "Switch 1",
    "name": "SEGA Genesis – Nintendo Switch Online"
   },
+  "0100B3F000BE2000": {
+   "console": "Switch 1",
+   "name": "POKKÉN TOURNAMENT DX"
+  },
   "0100B4001F81C000": {
    "console": "Switch 1",
    "name": "Citizen Sleeper 2: Starward Vector"
@@ -3934,6 +3950,10 @@
    "console": "Switch 1",
    "name": "NINJA GAIDEN Σ"
   },
+  "0100E3401D660000": {
+   "console": "Switch 1",
+   "name": "ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION"
+  },
   "0100E390124D8000": {
    "console": "Switch 1",
    "name": "Ys IX: Monstrum Nox"
@@ -4229,6 +4249,10 @@
   "0100F8F0000A2000": {
    "console": "Switch 1",
    "name": "Splatoon 2 (Europe)"
+  },
+  "0100F8F014190000": {
+   "console": "Switch 1",
+   "name": "Darksiders III"
   },
   "0100F9600E746000": {
    "console": "Switch 1",
@@ -4565,6 +4589,60 @@
  },
  "entries": [
   {
+   "id": "2.0.4-tiron-cada-60",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En algunos juegos había un tirón pequeño cada 60 imágenes, más o menos una vez por segundo a 60 fps. Era un repaso de la memoria que detenía el juego. Ahora ese repaso se hace aparte o repartido entre varias imágenes. Falta comprobarlo en un teléfono: si sigues notando el tirón, envía un reporte.",
+    "pt": "Em alguns jogos havia uma travadinha a cada 60 quadros, mais ou menos uma vez por segundo a 60 fps. Era uma verificação da memória que parava o jogo. Agora ela é feita à parte ou dividida entre vários quadros. Falta conferir em um celular: se você ainda notar a travadinha, envie um relatório.",
+    "en": "Some games had a small hitch every 60 frames, about once a second at 60 fps. It was a check of the memory that held the game up. It is now done on the side or spread over several frames. It still has to be checked on a phone: if you still notice the hitch, send a report."
+   },
+   "area": "app",
+   "reports": [
+    3030
+   ]
+  },
+  {
+   "id": "2.0.4-switch2-sin-perfil",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Más juegos de Switch 2 sin perfil propio llegan a prepararse: si la app no puede leer un archivo o traducir un shader, sigue con lo demás y te dice cuánto falta. Si no encuentra ningún shader, los crea mientras juegas. La página del juego avisa de que está sin probar. En prueba.",
+    "pt": "Mais jogos de Switch 2 sem perfil próprio chegam a ser preparados: se o app não consegue ler um arquivo ou traduzir um shader, segue com o resto e diz quanto falta. Se não encontra nenhum shader, cria-os enquanto você joga. A página do jogo avisa que ele não foi testado. Em teste.",
+    "en": "More Switch 2 games without a profile of their own can be prepared: if the app cannot read a file or translate a shader, it goes on with the rest and tells you how much is missing. If it finds no shaders, it builds them while you play. The game page says that the game is not tested. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.4-switch2-motor-asterwake",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Arreglos en juegos de Switch 2: texturas y luces que faltaban en juegos con Unreal Engine 5, y juegos con módulos comprimidos que no se podían preparar. Un juego sin perfil recibe solo un idioma que trae. En prueba.",
+    "pt": "Correções em jogos de Switch 2: texturas e luzes que faltavam em jogos com Unreal Engine 5, e jogos com módulos comprimidos que não podiam ser preparados. Um jogo sem perfil recebe só um idioma que ele traz. Em teste.",
+    "en": "Fixes in Switch 2 games: textures and lights missing in Unreal Engine 5 games, and games with packed modules that could not be prepared. A game without a profile is given only a language it has. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.4-resonance-102-fps",
    "version": "2.0.4",
    "date": "-",
@@ -4600,6 +4678,23 @@
     "pt": "Proteção contra um fechamento pouco frequente da versão 1.0.2: duas partes do jogo podiam se cruzar ao preparar um efeito da imagem. Vimos isso uma única vez em cerca de 60 inícios, então não podemos garantir que não volte: se acontecer, use «Reportar este jogo». Pede uma atualização rápida, sem refazer os gráficos.",
     "en": "Protection against a rare crash of version 1.0.2: two parts of the game could cross while preparing an effect of the picture. We saw it once in about 60 starts, so we cannot promise it is gone: if it happens to you, use «Report this game». It asks for a quick update, without redoing the graphics."
    }
+  },
+  {
+   "id": "2.0.4-reporte-prueba-drivers",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Antes de reportar un cierre, una imagen mal o un juego lento, la app pide probar al menos 3 drivers diferentes. Dice cuántos llevas con ese juego, también en los de Switch 2, y abre la página para elegir otro. En los juegos de Switch 1 también dice cuál es el driver recomendado para tu teléfono, si aún no lo has probado con ese juego. Siempre puedes enviar el reporte de todos modos. El reporte dice cuántos drivers probaste. En prueba.",
+    "pt": "Antes de relatar um fechamento, uma imagem errada ou um jogo lento, o app pede para testar pelo menos 3 drivers diferentes. Ele diz quantos você já usou com esse jogo, também nos de Switch 2, e abre a página para escolher outro. Nos jogos de Switch 1 ele também diz qual é o driver recomendado para o seu celular, se você ainda não o testou com esse jogo. Você sempre pode enviar o relatório mesmo assim. O relatório diz quantos drivers você testou. Em teste.",
+    "en": "Before you report a crash, a wrong picture or a slow game, the app asks you to try at least 3 different drivers. It says how many you have used with that game, Switch 2 games too, and opens the page to choose another. For Switch 1 games it also names the driver recommended for your phone, if you have not tried it with that game yet. You can always send the report anyway. The report says how many drivers you tried. Being tested."
+   },
+   "area": "reportes"
   },
   {
    "id": "2.0.4-perfil-xuan-yuan-sword-7",
@@ -5040,6 +5135,27 @@
    ]
   },
   {
+   "id": "2.0.4-perfil-pokk-n-tournament-dx",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100B3F000BE2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1368
+   ]
+  },
+  {
    "id": "2.0.4-perfil-paranormasight-the-seven-mysteries-of-honjo",
    "version": "2.0.4",
    "date": "-",
@@ -5151,6 +5267,24 @@
     "es": "Ya se puede preparar desde la app, con la actualización 1.4.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
     "pt": "Já pode ser preparado pelo app, com a atualização 1.4.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.4.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.0.4-perfil-monster-boy-and-the-cursed-kingdom",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "01006F7001D10000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
   },
   {
@@ -5352,6 +5486,27 @@
    }
   },
   {
+   "id": "2.0.4-perfil-darksiders-iii",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100F8F014190000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    2381
+   ]
+  },
+  {
    "id": "2.0.4-perfil-danganronpa-v3-killing-harmony-anniversary-edition",
    "version": "2.0.4",
    "date": "-",
@@ -5422,6 +5577,27 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "2.0.4-perfil-crosscode",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "01003D90058FC000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.19. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.19. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.19. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    2879
+   ]
   },
   {
    "id": "2.0.4-perfil-brothers-a-tale-of-two-sons",
@@ -5574,6 +5750,48 @@
    }
   },
   {
+   "id": "2.0.4-perfil-ace-combat-7-skies-unknown-deluxe-edition-0100e3401d660000",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100E3401D660000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Las nubes pueden verse cortadas en cuadros; la app todavía no lo corrige.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». As nuvens podem aparecer cortadas em quadrados; o app ainda não corrige isso.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». The clouds may be cut into squares; this app does not correct it yet."
+   },
+   "reports": [
+    2713
+   ]
+  },
+  {
+   "id": "2.0.4-perfil-ace-combat-7-skies-unknown-deluxe-edition",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "010039301B7E0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Las nubes pueden verse cortadas en cuadros; la app todavía no lo corrige.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». As nuvens podem aparecer cortadas em quadrados; o app ainda não corrige isso.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». The clouds may be cut into squares; this app does not correct it yet."
+   },
+   "reports": [
+    3847
+   ]
+  },
+  {
    "id": "2.0.4-partida-importar-incompleta",
    "version": "2.0.4",
    "date": "-",
@@ -5635,11 +5853,28 @@
     "todas"
    ],
    "text": {
-    "es": "El movimiento de los controles de PlayStation y Nintendo se lee en la posición correcta. También si sus sensores tardan en aparecer. Si usabas Invertir movimiento para corregirlo, quítalo. La página Controles dice si tu control no da movimiento. En prueba.",
-    "pt": "O movimento dos controles de PlayStation e Nintendo é lido na posição certa. Também se os sensores demoram a aparecer. Se você usava Inverter movimento para corrigir, desligue. A página Controles diz se o seu controle não dá movimento. Em teste.",
-    "en": "The motion of PlayStation and Nintendo controllers is read the right way up. Also when their sensors are slow to appear. If you used Invert motion to correct it, turn it off. The Controllers page says when a controller gives no motion. Being tested."
+    "es": "El movimiento de los controles de PlayStation y Nintendo se lee en la posición correcta. También si sus sensores tardan en aparecer. Si usabas Invertir movimiento para corregirlo, el juego te pregunta una vez si quieres quitarlo. La página Controles dice si tu control no da movimiento. En prueba.",
+    "pt": "O movimento dos controles de PlayStation e Nintendo é lido na posição certa. Também se os sensores demoram a aparecer. Se você usava Inverter movimento para corrigir, o jogo pergunta uma vez se quer desligar. A página Controles diz se o seu controle não dá movimento. Em teste.",
+    "en": "The motion of PlayStation and Nintendo controllers is read the right way up. Also when their sensors are slow to appear. If you used Invert motion to correct it, the game asks you once whether to turn it off. The Controllers page says when a controller gives no motion. Being tested."
    },
    "area": "controles"
+  },
+  {
+   "id": "2.0.4-mods-tras-actualizar",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos preparados con mods siguen abriendo después de actualizar la app. Si los hiciste con la versión 1.7.2 o una posterior, no hace falta volver a hacerlos. En prueba.",
+    "pt": "Os jogos preparados com mods continuam abrindo depois de atualizar o app. Se você os fez com a versão 1.7.2 ou uma posterior, não precisa refazê-los. Em teste.",
+    "en": "Games prepared with mods still open after an update of the app. If you made them with version 1.7.2 or a later one, there is no need to make them again. Being tested."
+   },
+   "area": "app"
   },
   {
    "id": "2.0.4-inclinar-con-botones",
@@ -5661,6 +5896,68 @@
    "area": "controles"
   },
   {
+   "id": "2.0.4-core-keeper-preparacion",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "010070201D1BA000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación de la versión 1.3.0.5 ya no debería detenerse al convertir el código del juego. No está probado con el juego: cuéntanos cómo va.",
+    "pt": "A preparação da versão 1.3.0.5 não deve mais parar ao converter o código do jogo. Não foi testado com o jogo: conte como foi.",
+    "en": "Preparing version 1.3.0.5 should no longer stop while the game's code is converted. Not tested with the game: tell us how it goes."
+   },
+   "reports": [
+    3767
+   ]
+  },
+  {
+   "id": "2.0.4-consejos-de-driver",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los consejos de driver se revisaron con los reportes de jugadores. En Adreno 732 la app recomienda ahora Mr. Purple T31v2, y la Adreno 642L ya recibe su propio consejo: un Turnip, no el driver del sistema. En Adreno 640, 735 y 810, en Mali y en PowerVR el texto dice mejor qué otro driver probar y qué tan seguro es el consejo. El driver que ya usas no cambia. En prueba.",
+    "pt": "Os conselhos de driver foram revisados com os relatos de jogadores. Na Adreno 732 o app agora recomenda o Mr. Purple T31v2, e a Adreno 642L já recebe o próprio conselho: um Turnip, não o driver do sistema. Nas Adreno 640, 735 e 810, em Mali e em PowerVR o texto diz melhor qual outro driver testar e quão seguro é o conselho. O driver que você já usa não muda. Em teste.",
+    "en": "The driver advice was checked against players' reports. On Adreno 732 the app now recommends Mr. Purple T31v2, and the Adreno 642L gets its own advice: a Turnip build, not the system driver. On Adreno 640, 735 and 810, Mali and PowerVR the text says better which other driver to try and how sure the advice is. The driver you already use does not change. Being tested."
+   },
+   "area": "ajustes"
+  },
+  {
+   "id": "2.0.4-civilization-vii-cierre-menus",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100C3601518C000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Corregido un cierre en los menús, también con la actualización más nueva del juego. Pide una actualización rápida del juego preparado. No está probado con el juego: cuéntanos cómo va.",
+    "pt": "Corrigido um fechamento nos menus, também com a atualização mais nova do jogo. Pede uma atualização rápida do jogo preparado. Não foi testado com o jogo: conte como foi.",
+    "en": "Fixed a crash in the menus, also with the game's newest update. It asks for a quick update of the prepared game. Not tested with the game: tell us how it goes."
+   },
+   "reports": [
+    3730,
+    3741,
+    2698,
+    2695
+   ]
+  },
+  {
    "id": "2.0.4-app-arabe-204",
    "version": "2.0.4",
    "date": "-",
@@ -5676,6 +5973,31 @@
     "en": "The app is now in Arabic (العربية), translated by us, with its pages laid out from right to left. Automatic shows it on phones set to that language, and it can be picked in Settings, App language. The games and their on-screen controls stay where they are. The change history and the web pages stay in English. Corrections are welcome."
    },
    "area": "idioma"
+  },
+  {
+   "id": "2.0.4-actualizacion-rapida-repetida",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "010085500130A000",
+    "0100F6C00641C000",
+    "010042D00D900000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La actualización rápida ya no se pide una y otra vez: pasaba cuando a tus archivos del juego les faltan algunos gráficos que la app conoce. Puede pedirla una última vez. No está probado con el juego.",
+    "pt": "A atualização rápida não é mais pedida repetidamente: isso acontecia quando faltam nos seus arquivos do jogo alguns gráficos que o app conhece. Pode pedi-la uma última vez. Não foi testado com o jogo.",
+    "en": "The quick update is no longer asked for again and again: it happened when your game files lack some graphics the app knows. It may ask one last time. Not tested with the game."
+   },
+   "reports": [
+    3859,
+    3657,
+    3798
+   ]
   },
   {
    "id": "2.0.3-world-war-z-servidor-propio",

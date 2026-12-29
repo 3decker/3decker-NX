@@ -232,8 +232,27 @@ final class Pack {
      */
     static boolean shadersOnDemand(File dir, String titleId, String gameEnv) {
         Profile p = Profile.of(titleId);
-        return p != null && !p.generated && ShaderLibs.onDemand(dir, titleId, BuildConfig.NX_DMSH_VK_CHAIN, BuildConfig.NX_DMSH_VK_ABI, BuildConfig.NX_DMSH_VK_ABI_COMPAT, gameEnv)
+        return p != null && (!p.generated || asksAll(dir, titleId)) && ShaderLibs.onDemand(dir, titleId, BuildConfig.NX_DMSH_VK_CHAIN, BuildConfig.NX_DMSH_VK_ABI, BuildConfig.NX_DMSH_VK_ABI_COMPAT, gameEnv)
                 && ShaderLibs.layerWritable(dir, ShaderLibs.tempOf(titleId));
+    }
+
+    /** Whether the search of this pack's build found no shader (Profile.asksAll): the only game without a bundled profile that plays with no library */
+    static boolean asksAll(File dir, String titleId) {
+        Profile p = profileFor(dir, titleId);
+        return p != null && p.asksAll;
+    }
+
+    /**
+     * What a game without a bundled profile is known to start without, for the player: files its search could not read, whose shaders the layer builds if the game hands
+     * them over, and shaders that could not be translated. null when nothing is known to be missing
+     */
+    static String incomplete(File dir, String titleId) {
+        Profile p = profileFor(dir, titleId);
+        if (p == null || !p.generated) return null;
+        if (p.asksAll) return Words.s("prepare_no_shaders_in_files", "The app found no shaders in this game's files, so it builds them while you play. The first minutes can be black or incomplete.");
+        File lib = libraryOf(dir) != null ? libraryOf(dir) : playableLibrary(dir, titleId);
+        int shaders = lib == null ? 0 : ShaderLibs.failed(lib);
+        return p.unreadable + shaders == 0 ? null : Words.s("prepare_incomplete", "This game starts incomplete. Files that could not be read: %1$d. Shaders that could not be translated: %2$d. Parts of the picture may be missing.", p.unreadable, shaders);
     }
 
     /** {@link #libraryProblem} as Play sees it: null also when the shaders are built while the game runs ({@link #shadersOnDemand}) */
@@ -278,7 +297,7 @@ final class Pack {
             String error = ShaderLibs.importProblem(header, lib.length(), titleId, BuildConfig.NX_DMSH_VK_CHAIN, BuildConfig.NX_DMSH_VK_ABI, "", prof.shaderInputs);
             if (error != null) return error;
             if (!BuildConfig.NX_DMSH_VK_CHAIN.equals(header.vkChain)) return "The shader library belongs to another tool version.";
-            if (header.entryCount < prof.shaderTotal) return "The shader library is missing entries from this build's scan.";
+            if (header.entryCount + ShaderLibs.failed(lib) < prof.shaderTotal) return "The shader library is missing entries from this build's scan.";
             return null;
         }
         if (lib != null) {
@@ -329,7 +348,8 @@ final class Pack {
             int t = line.indexOf('\t');
             if (t > 0) rows.computeIfAbsent(line.substring(0, t), k -> new ArrayList<>()).add(line.substring(t + 1));
         }
-        return new Pack(dir, rows);
+        try { return new Pack(dir, rows); }
+        catch (IllegalArgumentException e) { throw new IOException(f + " is damaged: " + e.getMessage(), e); }   // (a number that is none)
     }
 
     /**

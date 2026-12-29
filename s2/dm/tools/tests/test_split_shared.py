@@ -163,6 +163,53 @@ class PrepareShared(unittest.TestCase):
         pak.write_bytes(b'unrelated format')
         self.assertEqual(len(self.publish()), 1)
 
+    def test_scan_without_shaders_names_what_it_read(self):   # an unknown container: the player's log is all there is to learn its format from
+        (self.rom / 'data').mkdir()
+        (self.rom / 'data/a.xyz').write_bytes(b'XYZ1' + bytes(996)); (self.rom / 'data/b.xyz').write_bytes(b'XYZ1' + bytes(996)); (self.rom / 'list').write_bytes(b'')
+        log = io.StringIO()
+        with patch.object(sys, 'argv', self.argv), contextlib.redirect_stdout(log): split_android.main()
+        self.assertIn("no shaders: 2 .xyz files from 58595a31 b'XYZ1', 0.0 MB\nno shaders: 1 (no extension) files from  b'', 0.0 MB\n", log.getvalue())
+        # the game is not lost: it starts with no library and the shader layer builds what it asks for
+        stamp = dict(ln.split('\t', 1) for ln in self.marker.read_text().splitlines())
+        self.assertEqual((stamp['count'], stamp['unreadable']), ('0', '1'))
+        g = split_android.game.load()
+        self.assertEqual(stamp['inputs'], split_android.dmsh_chain.inputs(g)); self.assertEqual(g.get('graphics'), 'nvn')   # the host refuses 'unknown'
+        import pack_android
+        self.assertTrue(pack_android.asks_all(g)); pack_android.require_shaders(g)
+        shared(self.rom, 'Game.utoc', LIB, pixel(1))   # (a reader that knows them, later)
+        self.assertEqual(len(self.publish()), 1); self.assertNotIn('unreadable', self.marker.read_text())
+        self.assertFalse(pack_android.asks_all(split_android.game.load()))
+
+    def none_found(self, why, **env):
+        with patch.dict(os.environ, env), patch.object(sys, 'argv', self.argv), contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(ValueError, why): split_android.main()
+
+    def test_no_shader_in_a_file_that_did_not_read_stops(self):   # its shaders may all lie in it (an SD card's EIO, a cut copy)
+        (self.rom / 'big.pak').write_bytes(b'XYZ1' + bytes(996))
+        real = split.scan_file
+        def broken(args, *rest, **kw):
+            if args[1] == 'big.pak': return args[1], {}, set(), ('unreadable', split.unreadable_why(OSError(5, 'Input/output error'), args[1]))
+            return real(args, *rest, **kw)
+        with patch.object(split, 'scan_file', broken): self.none_found(r'1 file\(s\) could not be read, first: .*big.pak.*Errno 5', DM_SPLIT_INCOMPLETE='1')
+        self.assertFalse(self.marker.exists())
+
+    def test_no_shader_in_a_damaged_nup_stops(self):
+        (self.rom / 'big.pak').write_bytes(b'XYZ1' + bytes(996))
+        with patch.object(split_android, 'damaged_file', lambda paths: 'game.nup:romfs/big.pak'): self.none_found('The .nup is damaged: game.nup:romfs/big.pak')
+        self.assertFalse(self.marker.exists())
+
+    def test_a_search_that_finds_nothing_leaves_an_earlier_result(self):
+        toc = shared(self.rom, 'Game.utoc', LIB, pixel(1))
+        rows = self.publish(); before = self.marker.read_bytes()
+        toc.unlink(); toc.with_suffix('.ucas').unlink(missing_ok=True); (self.rom / 'a.xyz').write_bytes(b'XYZ1' + bytes(996))
+        self.none_found('an earlier search')
+        self.assertEqual(self.marker.read_bytes(), before)
+        self.assertEqual(list(split_android.records(self.profile / 'shader_map.tsv'))[1:], rows)
+        (self.profile / 'shader_map.tsv').write_text('package\tindex\tstage\tdm_ctl_sha16\tsource\n'); self.marker.unlink()   # a new survey emptied the list (android_profile.discover)
+        self.none_found('an earlier search')
+        (self.profile / split_android.FOUND).unlink()   # prepared by an app without the note: the pack's library tells (PackService)
+        self.none_found('an earlier search', DM_SPLIT_HAD='1')
+        self.assertFalse(self.marker.exists())
+
     def predecode(self, root, out):
         work = self.root / 'desktop'
         entries, n = uepak.job(str(root), str(self.main), str(work), decode=lambda data, n: zlib.decompress(data))
@@ -435,9 +482,11 @@ class PrepareShared(unittest.TestCase):
         # Even a plausible pixel SPH cannot override the ray control byte.
         ray = sage(8, struct.pack('<I', 0x1462) + bytes(252))
         for fr, raw in [(8, pixel(1)), (8, sage(5)), (8, sage(9)), (8, sage(8, b'')),
-                        (8, ray[:-1]), (3, ray), (10, ray), (5, sage(7)), (3, sage(1))]:
+                        (3, ray), (10, ray), (5, sage(7)), (3, sage(1))]:
             with self.subTest(fr=fr, size=len(raw)), self.assertRaises(SystemExit):
                 split.ue_record('Global', 3, fr, raw)
+        with contextlib.redirect_stdout(io.StringIO()):   # no record any more: the table's frequency alone names it (ue_unknown_ray)
+            self.assertIsNone(split.ue_record('Global', 3, 8, ray[:-1]))
 
     def test_ue4_lslg_ray_shaders_are_left_out(self):
         # Unreal Engine 4.26's SF_GLSL_SAGE global archive (Stellar Blade): ray shaders keep the LSLG wrapper, tag S3/S2/S1, one or two NVN2 ray modules each
@@ -477,7 +526,12 @@ class PrepareShared(unittest.TestCase):
             split.ue_record('/ue_shaders/Global', 1084, 3, junk)
         with patch.dict(os.environ, DM_SPLIT_INCOMPLETE='1'), contextlib.redirect_stdout(io.StringIO()) as log:
             self.assertIsNone(split.ue_record('/ue_shaders/Global', 1084, 3, junk))
-        self.assertIn('shader 1084 (frequency 3, 206 bytes, starts 4c534c475350) is neither an LSLG record nor an NVN2 one, left out (Try anyway)', log.getvalue())
+        self.assertIn('shader 1084 is neither an LSLG record nor an NVN2 one, left out (Try anyway) (frequency 3, 206 bytes from 4c534c475350', log.getvalue())
+
+    def test_unknown_ray_tracing_record_is_left_out_in_every_split(self):
+        with patch.dict(os.environ, DM_SPLIT_INCOMPLETE='0'), contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertIsNone(split.ue_record('Global', 7, 8, b'LSLGXX' + bytes(200)))
+        self.assertIn('Global: shader 7: unsupported ray hit group shader of an unknown layout, left out (frequency 8, 206 bytes', log.getvalue())
 
     def test_interleaved_groups_reduce_before_reading_next_group(self):
         raw = pixel(1)

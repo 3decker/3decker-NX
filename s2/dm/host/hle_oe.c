@@ -492,7 +492,7 @@ static int lang_listed(const char *list, const char *code) {
 
 // The language a console gives a game: oe::GetDesiredLanguage returns one of the languages in the game's control data (its NACP), never the system's own when the game does not list it. A game
 // handed a language it has no data for is on its own: Ocarina of Time, given Thai (the table of its message archives has THth, its romfs has no Mals/THth), crashed in its opening reading a resource
-// that was not there (null object, main+0xa7ec18; issue #290; phone check of the link open). The profile's `languages` names what the game ships (a .nup has no control data). The nearest
+// that was not there (null object, main+0xa7ec18; issue #290; phone check of the link open). DM_LANGS, which the launcher reads from the game's control data, names what the game ships; a profile's `languages` wins (a .nup from elsewhere has no control data). The nearest
 // listed one wins: the same language's other variant (en-GB for en-US, fr-CA for fr, es-419 for es, pt-BR for pt, the other Chinese script), else en-US, else en-GB, else the first of the list.
 // No list: no limit.
 // The profile's list is `list`; the language in `code` is replaced when the list does not have it. Returns 1 when it was replaced
@@ -518,12 +518,14 @@ static void dm_lang(char out[8]) {
     if (!e || !*e) { memset(out, 0, 8); strcpy(out, "en-US"); }
     else ok = dm_lang_code(e, out);
     memcpy(asked, out, 8);
-    int limited = dm_lang_limit(DM_GAME_LANGUAGES, out);
+    const char *has = DM_GAME_LANGUAGES[0] ? DM_GAME_LANGUAGES : getenv("DM_LANGS");
+    if (!has) has = "";
+    int limited = dm_lang_limit(has + strspn(has, " "), out);
     static int once;
     if (!once++) {
         if (e && *e && !ok) LOG("[RED] DM_LANG=%s: no console language for it: en-US (the codes: ja, en-US, en-GB, fr, fr-CA, de, it, es, es-419, nl, pt, pt-BR, ru, ko, zh-Hans, zh-Hant, pl, th)", e);
         else if (e && *e && strcmp(e, asked)) LOGQ(hle, "language: DM_LANG=%s is %s", e, asked);
-        if (limited) LOGQ(hle, "language: the game has no %s (profile languages: %s): %s, as a console gives a game only a language it lists", asked, DM_GAME_LANGUAGES, out);
+        if (limited) LOGQ(hle, "language: the game has no %s (its languages: %s): %s, as a console gives a game only a language it lists", asked, has, out);
     }
 }
 

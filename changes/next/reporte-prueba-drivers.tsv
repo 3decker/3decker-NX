@@ -1,0 +1,9 @@
+games	-
+area	reportes
+kind	nuevo
+status	en prueba
+tier	todas
+es	Antes de reportar un cierre, una imagen mal o un juego lento, la app pide probar al menos 3 drivers diferentes. Dice cuántos llevas con ese juego, también en los de Switch 2, y abre la página para elegir otro. En los juegos de Switch 1 también dice cuál es el driver recomendado para tu teléfono, si aún no lo has probado con ese juego. Siempre puedes enviar el reporte de todos modos. El reporte dice cuántos drivers probaste. En prueba.
+pt	Antes de relatar um fechamento, uma imagem errada ou um jogo lento, o app pede para testar pelo menos 3 drivers diferentes. Ele diz quantos você já usou com esse jogo, também nos de Switch 2, e abre a página para escolher outro. Nos jogos de Switch 1 ele também diz qual é o driver recomendado para o seu celular, se você ainda não o testou com esse jogo. Você sempre pode enviar o relatório mesmo assim. O relatório diz quantos drivers você testou. Em teste.
+en	Before you report a crash, a wrong picture or a slow game, the app asks you to try at least 3 different drivers. It says how many you have used with that game, Switch 2 games too, and opens the page to choose another. For Switch 1 games it also names the driver recommended for your phone, if you have not tried it with that game yet. You can always send the report anyway. The report says how many drivers you tried. Being tested.
+source	FeedbackFlow.java triedFirst, DriversTried.java, S2Hooks.played

@@ -395,13 +395,28 @@ Looked at: nxnative d8470df7, peanuts-native (main a22ce495, dev 3086b518, open 
 
 Taken, untested: 50 games (`tools/profiles/imported.tsv`, the rows of this version); 44 from nxnative, five from peanuts-kits and one from a peanuts-native pull request.
 
+Taken later the same day, also untested, each with what its shader reader lacked:
+- ACE COMBAT 7: SKIES UNKNOWN DELUXE EDITION (`0100E3401D660000` and its cartridge edition `010039301B7E0000`): whole GLSLC outputs in an Unreal pak. nxnative also lets two cloud shaders ask for a texture's depth (its `a-query-only-texture-slot-with-no-other-instruction-gets-a-2d-binding`); that is the shader chain, not touched here, so the clouds may be cut into squares.
+- Darksiders III (`0100F8F014190000`): nothing. Its shader code archives are Oodle entries of a version 9 pak, which the reader of One Piece Odyssey's LZ5 ones already hands to the decoder; a test in its form was added.
+- CrossCode (`01003D90058FC000`): the shaders its engine, Kha, keeps in `main` as Haxe text (`ssr_kha_main.py`).
+- Pokkén Tournament DX (`0100B3F000BE2000`): its version 4 `.drp` archives (`ssr_bndrp.py`).
+- Monster Boy and the Cursed Kingdom (`01006F7001D10000`): its `.glslcobj` files (`ssr_glslcobj.py`).
+
 Then Ni no Kuni: Wrath of the White Witch (`0100E5600D446000`, asked for by seven players): the profile of peanuts-kits #205, with the archive reader of peanuts-native #3847, the pages of #3848 done through this app's own web page code, and the Thumb code its 32-bit engine needed (`dm/tools/a32t`). Untested.
 
 Still out:
 - Night in the Woods (`0100921006A04000`) and Dungeons 4 (`0100F7901971C000`): two forms the rewriter here does not read. Its files are part of every game's key, so the change waits for a version that prepares every game again.
 - Chained Beasts (`0100B04026946000`): its solo mode closes and configures sockets through POSIX calls the host does not serve.
 - Yu-Gi-Oh! Legacy of the Duelist (`010022400BE5A000`): OpenGL, and its speed follows the frame rate; two switches of nxnative's OpenGL window (`DM_GL_STRAY_SEMI`, `DM_GL_SWAP_INTERVAL`) have no equivalent here.
-- Pokkén Tournament DX (`0100B3F000BE2000`), CrossCode (`01003D90058FC000`), Darksiders III (`0100F8F014190000`), ACE COMBAT 7 (`0100E3401D660000`), Cars 3, Monster Boy, Ace Angler: a shader reader each. NES Classics (`0100D870045B6000`): a call of the controller bus.
-- Pokémon FireRed (a texture pool of 2^20 entries), Pokémon Friends (account and add-on calls), DOOM (2016), LUNAR, Clubhouse Games, Street Fighter 30th, Tomb Raider I-III and IV-VI: host or rewriter work, not started.
+- Cars 3 (`0100744001588000`): a reader of Octane's indexed ZIPs, and fence commands kept in the game's control memory, which is host work.
+- Ace Angler (`01007C50132C8000`): a reader of Unity bundles inside CRI CPK archives, whose type trees come from other files. That reader serves many games here, so it needs one of their dumps to prove nothing else changes.
+- LUNAR Remastered Collection (`0100DCD01E9EE000`, two requests): its CPK archives are read here. Each of its two games overwrites its own blend states and needs two instructions changed, and the launcher starts them as programs of their own; neither can be checked without the game.
+- Plants vs. Zombies: Battle for Neighborville (`0100C56010FD8000`, three requests): a rewriter form and a change in the shader chain, both of which prepare every game again.
+- LEGO Harry Potter Collection (`010052A00B5D2000`, two requests): a decoder of LZHAM, native code in the app, and a depth mode that outlives a second `nvnDeviceInitialize`.
+- Kingdom Come: Deliverance (`0100650018FE0000`, one request): a reader of its Oodle ZIPs, a 39-bit memory layout and host changes.
+- Wargroove (`01000F0002BB6000`) and Wargroove 2 (`0100AD401A2F0000`), one request each: their asset packs are encrypted with a key taken from the game's code. Not done here on purpose.
+- Sniper Elite V2 Remastered and Crypt Custodian (one request each), and the most asked for of the rest (FIFA 19, Attack on Titan 2, NARUTO Storm 2 and 4, EARTH DEFENSE FORCE 4.1, Capcom Fighting Collection 2): no open project has a profile. The build IDs, the module list and the memory layout can only be read from the game: a player's own survey is needed first.
+- NES Classics (`0100D870045B6000`): a call of the controller bus.
+- Pokémon FireRed (a texture pool of 2^20 entries), Pokémon Friends (account and add-on calls), DOOM (2016), Clubhouse Games, Street Fighter 30th, Tomb Raider I-III and IV-VI: host or rewriter work, not started.
 - Older versions of games we have in a newer one (Atelier Ryza 1.0.0, Bayonetta 1.0, Metroid Dread 1.0.0, NieR 1.0.2, High On Life 1.0.0, It Takes Two 1.0.2 in peanuts-kits; 16 more in nxnative): the free update is the version our tables were made from.
 - Borderlands: Game of the Year Edition 1.0.2: peanuts-kits and nxnative give `main` build IDs that differ in one digit (`...7868078d...` and `...7860078d...`). Ours is nxnative's, whose author ran the game; no dump here to settle it.

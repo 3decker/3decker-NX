@@ -2325,13 +2325,16 @@ static int coalesce_pressure(void) {
     int n = atomic_load(&g_maps_n), mx = atomic_load(&g_maps_max);
     return n > 0 && mx > 0 && (int64_t)n * 100 >= (int64_t)mx * pct;
 }
+static int contig(int k0, int k1) {   // segment k1 follows k1 - 1 without a gap, and k0..k1 may be one allocation
+    uintptr_t n = g_sg[k1].hi - g_sg[k0].lo;
+    return g_sg[k1 - 1].hi == g_sg[k1].lo && !g_sg[k1 - 1].fd_alias && !g_sg[k1].fd_alias && n <= join_cap() && (!V.max_alloc || n <= V.max_alloc);
+}
+static uint64_t g_contig_failed;   // the table's generation at which such a join failed: not tried again (the queue idle each time) before the table changes
 static int contiguous_segs_due(void) {
-    if (!coalesce_pressure()) return 0;
+    if (!coalesce_pressure() || g_contig_failed == atomic_load(&g_sg_gen)) return 0;
     pthread_rwlock_rdlock(&g_rw);
     int due = 0;
-    for (int i = 0; i < g_nsg - 1; i++) {
-        if (g_sg[i].hi == g_sg[i + 1].lo && !g_sg[i].fd_alias && !g_sg[i + 1].fd_alias) { due = 1; break; }
-    }
+    for (int i = 0; i < g_nsg - 1 && !due; i++) due = contig(i, i + 1);
     pthread_rwlock_unlock(&g_rw);
     return due;
 }
@@ -2425,20 +2428,15 @@ void vka_mem_join_due(void) {
         for (int it = 0; it < 32 && g_nsg > 1; it++) {
             int k0 = -1, k1 = -1;
             for (int i = 0; i < g_nsg - 1; i++) {
-                if (g_sg[i].hi == g_sg[i + 1].lo && !g_sg[i].fd_alias && !g_sg[i + 1].fd_alias) {
+                if (contig(i, i + 1)) {
                     k0 = i; k1 = i + 1;
-                    while (k1 + 1 < g_nsg && g_sg[k1].hi == g_sg[k1 + 1].lo && !g_sg[k1 + 1].fd_alias
-                           && (g_sg[k1 + 1].hi - g_sg[k0].lo) <= join_cap()
-                           && (!V.max_alloc || (g_sg[k1 + 1].hi - g_sg[k0].lo) <= V.max_alloc)
-                           && (k1 + 1 - k0 < 32)) {
-                        k1++;
-                    }
+                    while (k1 + 1 < g_nsg && contig(k0, k1 + 1) && k1 + 1 - k0 < 32) k1++;
                     break;
                 }
             }
             if (k0 < 0) break;
             uintptr_t clo = g_sg[k0].lo, chi = g_sg[k1].hi; int ccnt = k1 - k0 + 1;
-            if (!join(k0, k1)) break;
+            if (!join(k0, k1)) { g_contig_failed = atomic_load(&g_sg_gen); break; }
             static uint64_t n_cjoin;
             if (++n_cjoin <= 16 || !(n_cjoin & 63))
                 VLOGQ(mem, "placed memory coalesced: %d contiguous segments joined into one %#lx+%#lx (total: %llu)", ccnt, (unsigned long)clo, (unsigned long)(chi - clo), (unsigned long long)n_cjoin);

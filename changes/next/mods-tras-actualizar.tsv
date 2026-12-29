@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Los juegos preparados con mods siguen abriendo después de actualizar la app. Si los hiciste con la versión 1.7.2 o una posterior, no hace falta volver a hacerlos. En prueba.
+pt	Os jogos preparados com mods continuam abrindo depois de atualizar o app. Se você os fez com a versão 1.7.2 ou uma posterior, não precisa refazê-los. Em teste.
+en	Games prepared with mods still open after an update of the app. If you made them with version 1.7.2 or a later one, there is no need to make them again. Being tested.
+source	profile_rt.c older_form, GenericProfile.OLDER; not run on a phone

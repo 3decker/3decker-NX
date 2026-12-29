@@ -1,21 +1,29 @@
 #!/usr/bin/env python3
 """Collect the NRO modules a game registers (nn::ro): every SHA-256 its NRR files list (RomFS .nrr/*.nrr), found as loose files or inside the RomFS's archives.
-Usage: nro_collect.py <RomFS> <out dir> [<nrr name>] [--exefs <ExeFS>]
+Usage: nro_collect.py <RomFS> <out dir> [<nrr name>] [--exefs <ExeFS>] [--missing-ok]
 Writes <out dir>/<name>.nro for each registered NRO found and <out dir>/nro.tsv (name, SHA-256, size, NRR, where it was found); exits 1 when a registered hash is not found.
+--missing-ok: such a hash goes to <out dir>/missing.tsv (SHA-256, NRR) and the exit code is 0. A game may register a module it does not ship (Nintendo 64 Classics 4.2.0:
+l-classics-app.nrr) or decode one while it runs; the console starts it all the same, and the host answers a load of it with an error and a log line.
 An online SDK (ONLINE_SDKS: Epic Online Services, by its export EOS_Platform_Create) is listed with the name 'refused' and not written: the host refuses to load it.
 <nrr name> picks one NRR (default: every NRR; Super Smash Bros. Ultimate 13.0.5 ships 14, one per release, cross2_130004.nrr the newest, with the 98 current hashes).
 The game passes nn::ro::LoadModule the NRO's bytes; the host finds the rewritten copy by that SHA-256 (hle_ro.c), so the names here are only labels: nro<index> in hash order.
 Where: a loose file whose bytes at +0x10 are NRO0 (Hades and Hades II ship their EOS SDK so); the .nro files among the current files of an archive with an index (Super Smash Bros. Ultimate's data.arc,
 read by dm/gfx/tools/smash_arc.py: 98 NROs, while the NRRs of every older release also register 666 superseded copies the archive still holds, which are left out); else a scan of the
-other RomFS files for stored NROs and zstd frames that inflate to one (on data.arc: all 764 registered hashes in 7 minutes). Also the NROs a boot stub in the ExeFS beside the
+other RomFS files for stored NROs and zstd frames that inflate to one (on data.arc: all 764 registered hashes in 7 minutes), with the game's own dictionaries (Tears of the
+Kingdom's Switch 2 edition), and for files packed as a whole, told by their first bytes, not their names: Yaz0 (Breath of the Wild's Switch 2 edition), one LZ4 block behind its
+big-endian size (Super Mario Sunshine in 3D All-Stars) and a zlib stream with the NROs anywhere inside (Nintendo 64 Classics). Which game packs its modules how comes from
+nxnative's dm/tools/nro_collect.py, Copyright (c) 2026 seedds, MIT License (LICENSE-MIT). Also the NROs a boot stub in the ExeFS beside the
 RomFS packs into its own data segment (dm/tools/boot_nro.py: Mario Tennis Fever's main), kept like any other only when an NRR registers its SHA-256. --exefs names that
 ExeFS when it is not the one beside the RomFS (an update without its own RomFS: pack_android.py). DM_NRO_COLLECT_J=1 scans in this process, without a pool (the phone's
 packer must not fork)."""
-import contextlib, hashlib, struct, sys
+import contextlib, hashlib, struct, sys, zlib
 from multiprocessing import Pool
+import decomp
 from romfs import os, open, mmap
 
 ZMAGIC = b'\x28\xb5\x2f\xfd'
+UNPACKED_MAX = 1 << 29   # a packed file that holds more is not read
+_DICTS = {}              # RomFS -> its zstd dictionaries, read once a process
 
 
 def zstd_mod():   # compression.zstd from Python 3.14, its backport before (pip install backports.zstd), the same API
@@ -45,32 +53,71 @@ def nro_size(h):   # an NRO header's total size, or 0 when the bytes are not one
     return n if 0x40 < n < 1 << 30 else 0
 
 
-def frame(mm, p, zstd):
-    dec = zstd.ZstdDecompressor(); parts, q = [], p
+def zdict(romfs, head, zstd):   # the dictionary a frame names, or None
+    did = decomp.zs_dict_id(head)
+    if not did: return None
+    if romfs not in _DICTS:
+        p = os.path.join(romfs, 'Pack/ZsDic.pack.zs')
+        try:
+            if os.path.exists(p):
+                with open(p, 'rb') as f: _DICTS[romfs] = {k: zstd.ZstdDict(v) for k, v in decomp.zs_dicts(zstd.decompress(f.read())).items()}
+            else: _DICTS[romfs] = {}
+        except Exception as e: print(f'[RED] zstd dictionaries not read: {e}'); _DICTS[romfs] = {}
+    return _DICTS[romfs].get(did)
+
+
+def stored(data, a, b, want):   # (SHA-256, offset, bytes) of the wanted NROs that lie as they are in data
+    p = data.find(b'NRO0', a, b)
+    while p != -1:
+        s = p - 0x10; n = nro_size(data[s:s + 0x40]) if s >= 0 else 0
+        if n and s + n <= len(data):
+            body = data[s:s + n]; h = hashlib.sha256(body).digest()
+            if h in want: yield h, s, body
+        p = data.find(b'NRO0', p + 4, b)
+
+
+def packed(mm):
+    """(how, bytes) of a file packed as a whole, or None. Yaz0 and LZ4 only when they begin with an NRO: their decoders are slow Python, and a game may pack every file so"""
+    if len(mm) > UNPACKED_MAX: return None   # not copied into memory for a few bytes that match
+    head = mm[:0x60]
+    if head[:4] == b'Yaz0':
+        first = decomp.yaz0(b'Yaz0' + (0x40).to_bytes(4, 'big') + mm[8:0x200])
+        return ('yaz0', decomp.yaz0(mm[:])) if 0 < nro_size(first) == int.from_bytes(head[4:8], 'big') <= UNPACKED_MAX else None
+    if b'NRO0' in head and not nro_size(head):
+        n = int.from_bytes(head[:4], 'big')
+        body = decomp.lz4_block(mm[4:], n) if 0x40 < n <= UNPACKED_MAX else None
+        return ('lz4', body) if body else None
+    if head[0] == 0x78 and not int.from_bytes(head[:2], 'big') % 31:
+        dec = zlib.decompressobj(); body = dec.decompress(mm[:], UNPACKED_MAX)
+        return ('zlib', body) if dec.eof else None
+    return None
+
+
+def frame(mm, p, zstd, zd=None):
+    dec = zstd.ZstdDecompressor(zstd_dict=zd); parts, q = [], p
     while not dec.eof and q < len(mm) and q - p < (1 << 30):
         parts.append(dec.decompress(mm[q:q + (8 << 20)])); q += 8 << 20
     return b''.join(parts)
 
 
 def scan(job):
-    """NROs in [a, b) of one file: stored ones (NRO0 at +0x10) and zstd frames whose first block inflates to an NRO header. Returns [(sha256, path, offset, how, bytes)] of wanted ones"""
-    path, a, b, want = job
+    """NROs in [a, b) of one file: stored ones (NRO0 at +0x10), zstd frames whose first block inflates to an NRO header, and those of a file packed as a whole. Returns [(sha256, path, offset, how, bytes)] of wanted ones"""
+    path, a, b, want, romfs = job
     zstd = zstd_mod(); out = []
     with open(path, 'rb') as f:
         mm = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
-        p = mm.find(b'NRO0', a, b)
-        while p != -1:
-            s = p - 0x10; n = nro_size(mm[s:s + 0x40]) if s >= 0 else 0
-            if n and s + n <= len(mm):
-                body = mm[s:s + n]; h = hashlib.sha256(body).digest()
-                if h in want: out.append((h, path, s, 'stored', body))
-            p = mm.find(b'NRO0', p + 4, b)
+        out += [(h, path, s, 'stored', body) for h, s, body in stored(mm, a, b, want)]
+        if a == 0:
+            try: whole = packed(mm)
+            except Exception: whole = None   # its first bytes only looked like a packed file
+            if whole: out += [(h, path, s, whole[0], body) for h, s, body in stored(whole[1], 0, len(whole[1]), want)]
         p = mm.find(ZMAGIC, a, b)
         while p != -1:
             try:
-                head = zstd.ZstdDecompressor().decompress(mm[p:p + 0x48000], max_length=0x40)
+                zd = zdict(romfs, mm[p:p + 16], zstd)
+                head = zstd.ZstdDecompressor(zstd_dict=zd).decompress(mm[p:p + 0x48000], max_length=0x40)
                 if nro_size(head):
-                    body = frame(mm, p, zstd); h = hashlib.sha256(body).digest()
+                    body = frame(mm, p, zstd, zd); h = hashlib.sha256(body).digest()
                     if h in want: out.append((h, path, p, 'zstd', body))
             except Exception:
                 pass
@@ -116,7 +163,8 @@ def online_sdk(body):   # the online SDK an NRO is (by its exports), or None
 
 
 def main():
-    args, exe = list(sys.argv[1:]), None
+    args, exe = [a for a in sys.argv[1:] if a != '--missing-ok'], None
+    missing_ok = len(args) < len(sys.argv) - 1
     if '--exefs' in args:
         i = args.index('--exefs'); exe = args[i + 1]; del args[i:i + 2]
     romfs, out = args[0], args[1]
@@ -157,7 +205,7 @@ def main():
         jobs = []
         for p, sz in big:
             step = max(64 << 20, (sz + 47) // 48)
-            jobs += [(p, a, min(sz, a + step + 0x40), left) for a in range(0, sz, step)]
+            jobs += [(p, a, min(sz, a + step + 0x40), left, romfs) for a in range(0, sz, step)]
         print(f'{len(want)} registered NROs, {len(found)} loose; scanning {len(big)} files ({sum(s for _, s in big) / 2**30:.1f} GB) for the other {len(left)}', flush=True)
         serial = os.environ.get('DM_NRO_COLLECT_J') == '1'
         with contextlib.ExitStack() as stack:
@@ -177,8 +225,9 @@ def main():
     if refused: print(f'{refused} NRO(s) of an online SDK refused, not rewritten (listed as refused in nro.tsv)')
     open(os.path.join(out, 'nro.tsv'), 'w').write('# name\tsha256\tsize\tnrr\twhere\n' + '\n'.join(rows) + '\n')
     miss = [h.hex() for h in want if h not in found]
+    if miss and missing_ok: open(os.path.join(out, 'missing.tsv'), 'w').write(''.join(f'{h}\t{want[bytes.fromhex(h)]}\n' for h in miss))
     print(f'{len(found)} of {len(want)} registered NROs found ({sum(len(found[h][2]) for h in found) / 2**20:.1f} MB) → {out}')
-    if miss: print(f'[RED] {len(miss)} registered NROs not found, first {miss[0]}'); sys.exit(1)
+    if miss: print(f'[RED] {len(miss)} registered NROs not found, first {miss[0]}'); sys.exit(0 if missing_ok else 1)
 
 
 if __name__ == '__main__': main()

@@ -2320,6 +2320,7 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** the pack's note (`peanuts-pack.tsv`, `PackNote`) gets a `failed` row with the count and the total, written from the job's `shaders_failed` when a build finishes; a job whose shaders step did not run keeps the row. The check takes a library that lacks no more shaders than that as it is. It compares counts, not keys, because the job keeps only counts. A pack built before the row asks once more.
 - **Check:** `peanuts/tests/test_reimport.py` (`test_shaders_the_translator_could_not_make`, `test_shaders_that_failed_are_no_library_to_repair`). Not run on a device.
 - **Found on:** [Hogwarts Legacy](../../dm/games/0100F7E00C70E000/README.md) 1.0.5, 2 of 65,047 shaders (GitHub issue #1818).
+- **Also (3decker-NX 2.0.4):** the same loop for shaders that are not in the game files at all (`job.json` `shaders_missing`: "29 of its 739 shaders are missing"; Try anyway goes on without them). Each build said "29 required static shaders are absent" and asked for the next one. The note gets an `absent` row from that count, and the check allows both counts together (`PackNote.leftOut`). Seen in the build logs of A.O.T. 2: Final Battle (3decker-NX-reports #3657) and LEGO City Undercover (#3859: 331 of 24,393); LEGO Star Wars: The Skywalker Saga has the same symptom (#3798), and its runs lack shaders of the map (`f09e2f1235f909b1`, `9a6b21facc9b346d`), but no build log of it says so yet.
 
 ### An older library of another ABI plays while the update runs (Android)
 

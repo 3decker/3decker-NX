@@ -794,6 +794,22 @@ static void t_motion_live(void) {
     CHECK(st[0].acc[2] == -1 && h_hid_SixRest(&h), "co-op: player 2's motion stays on its own sensor");
     dm_motion_clear(1); dm_pad_players(1); g_phone_mode = -1;
 }
+// 3DECKER-NX: a controller with an accelerometer and no gyroscope: the phone's gyroscope stays player 1's in automatic mode, and the controller tilts where there is no phone
+static void t_motion_accel(void) {
+    g_mode = 1; dm_pad_players(3); ids((uint32_t[]){0, 1, NPAD_HANDHELD}, 3); g_phone_mode = -1;
+    uint32_t h = 0, h1 = 1u << 8; SixAxisState st[4]; float still[3] = {0}, turn[3] = {0, 0, 2 * (float)M_PI};
+    motion_now += 1000000000;
+    dm_motion_set_switch(0, (float[]){0, -1, 0}, turn); dm_motion_set_accel(0, (float[]){0.5f, 0, -0.8f}, still); dm_motion_set_accel(1, (float[]){0.5f, 0, -0.8f}, still);
+    h_hid_SixState(st, &h); CHECK(st[0].acc[1] == -1 && st[0].gyro[2] > 0.1f, "accelerometer only: the phone's gyroscope still aims");
+    h_hid_SixStates(st, 4, &h); CHECK(st[0].acc[1] == -1 && st[3].acc[1] == -1 && st[0].gyro[2] > 0.1f, "accelerometer only: in the history too");
+    h_hid_SixState(st, &h1); CHECK(st[0].acc[0] == 0.5f, "accelerometer only: player 2 tilts with it");
+    g_phone_mode = 0; h_hid_SixState(st, &h); CHECK(st[0].acc[0] == 0.5f, "accelerometer only: the phone off: the controller"); g_phone_mode = -1;
+    dm_motion_set(0, (float[]){0, 0, -1}, still); motion_now += 5000000; dm_motion_set(0, (float[]){0, 0, -1}, still);
+    h_hid_SixState(st, &h); CHECK(st[0].acc[1] != -1 && st[0].gyro[2] == 0, "a controller with a gyroscope goes before the phone, as before");
+    motion_now += 400000000; dm_motion_set_accel(0, (float[]){0.5f, 0, -0.8f}, still);
+    h_hid_SixState(st, &h); CHECK(st[0].acc[0] == 0.5f, "accelerometer only: no phone motion: the controller tilts");
+    dm_motion_clear(0); dm_motion_clear(1); g_phone_motion.last_ns = 0; dm_pad_players(1);
+}
 // 3DECKER-NX: tilt with buttons (dm_motion_tilt): over the phone and the controller while it lasts, for its own player, and nothing left of it after
 static void t_motion_tilt(void) {
     g_mode = 1; dm_pad_players(3); ids((uint32_t[]){0, 1, NPAD_HANDHELD}, 3);
@@ -905,6 +921,7 @@ int main(void) {
     t_motion_threads();
     t_motion_live();
     t_motion_hid();
+    t_motion_accel();
     t_motion_tilt();
     t_rec();
     t_fill();

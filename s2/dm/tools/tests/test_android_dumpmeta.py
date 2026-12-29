@@ -91,6 +91,15 @@ class DumpMetaJvm(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.strip()
 
+    def test_languages(self):
+        d = self.tmp / 'langs'
+        n = control(d / 'base' / 'control', {0: ('Game', 'Studio')}, '1.0') / 'control.nacp'
+        self.assertEqual(self.java('languages', d), 'null')   # no flag: unknown, no limit
+        b = bytearray(n.read_bytes()); struct.pack_into('<I', b, 0x302C, 1 << 0 | 1 << 2 | 1 << 15 | 1 << 17); n.write_bytes(b)
+        self.assertEqual(self.java('languages', d), 'en-US ja pt-BR th')
+        n.write_bytes(b[:0x3000])
+        self.assertEqual(self.java('languages', d), 'null')
+
     def test_nacp(self):
         d = self.tmp / 'nacp'
         c = control(d / 'a', {0: ('Game', 'Studio'), 2: ('ゲーム', 'スタジオ')}, '1.2.1', [('AmericanEnglish', 100), ('Japanese', 200)], compressed=True)

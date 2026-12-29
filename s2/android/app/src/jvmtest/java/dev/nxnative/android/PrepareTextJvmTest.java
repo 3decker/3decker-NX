@@ -63,6 +63,20 @@ public final class PrepareTextJvmTest {
         plain(f.text, "decoder exit");
         check(f.fix.equals(PrepareText.FIX_ANYWAY) && f.text.contains("decoder") && f.text.contains("Try anyway") && f.detail.contains("256 → 259"), "decoder exit: Retry or Try anyway: " + f.text);
 
+        check(PrepareText.canLeaveOut("[RED] cannot publish a complete shader survey: 1 unreadable file(s), first: a.pak: bad")
+                && PrepareText.canLeaveOut("[RED] archive decoder service exited or sent an incomplete reply on a 256 \u2192 259 byte stream")
+                && PrepareText.canLeaveOut("[RED] 1 of 9769 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)"), "Prepare goes on by itself without single items");
+        check(!PrepareText.canLeaveOut("[RED] The .nup is damaged: x does not match its SHA-256") && !PrepareText.canLeaveOut("[RED] MemoryError") && !PrepareText.canLeaveOut(null)
+                && !PrepareText.canLeaveOut("[RED] 9 of 9 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)"), "a damaged dump, a full memory, tools that build nothing: not by itself");
+        f = PrepareText.toolStopped("Finding the shaders", 1, "[RED] 0100000000000000 uses guest vulkan; this Android renderer translates guest NVN", log, true);
+        plain(f.text, "a game of another graphics API");
+        check(f.fix.equals(PrepareText.FIX_NONE), "Retry would stop the same way: " + f.text);
+        f = PrepareText.toolStopped("Translating shaders", 1, "[RED] none of 12 shaders did build: no shader library was kept", log, true);
+        plain(f.text, "no shader built");
+        f = PrepareText.toolStopped("Finding the shaders", 1, "[RED] no supported NVN shaders found for 0100000000000000 (detected graphics nvn), and 1 file(s) could not be read, first: /a: [Errno 5]", log, true);
+        plain(f.text, "a search that found nothing in files that did not read");
+        check(f.text.contains("Copy the game") && f.fix.equals(PrepareText.FIX_RETRY), "copy again: " + f.text);
+
         f = PrepareText.toolStopped("Finding the shaders", 1, "[RED] MemoryError in 0x38f972af.fdata", log, false);
         plain(f.text, "memory");
         // 3DECKER-NX: the base game alone of a game that needs its update (pack_android.py require_update)

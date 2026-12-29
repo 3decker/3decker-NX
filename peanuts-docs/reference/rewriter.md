@@ -250,6 +250,13 @@ To enroll a cut for any game's own module:
 - **Found on:** [Ace Attorney Investigations Collection](../../dm/games/010005501E68C000/README.md) (Unity 2022.3 IL2CPP): `main+0x1d271bc` and `+0x204ebec`.
 - **Check:** every module the rewriter accepted before comes out byte-identical.
 
+### An unframed pointer thunk with padding after it
+
+- **Symptom:** Core Keeper 1.3.0.5 (`010070201D1BA000`, the listed build) stops while its code is converted: `jump table 36a89f8 (not a table)` (report #3767).
+- **Cause:** `br x18` at main+0x36a89f8 jumps to no table, and no tail call form takes it. seedds/nxnative, whose jump solver is the same file as ours, rewrites this module; the one form of a `br x18` it reads and this rewriter did not is `tail_call_padded`: loads, moves and stores in a straight line, no frame, `ldr x18`, then `br x18` and only `nop` or `udf #0` up to the end the unwind entry gives. That the instruction has this form is inferred: the module was not available.
+- **Fix:** `tail_call_padded` from seedds/nxnative (`8950f2e`, `19fc0b2`), asked last, right before the stop, so every module that was rewritten before keeps its bytes and its pack stays current. The stop now also names the operations around the `br` (no operands), so a report tells which form is missing.
+- **Check:** `dm/tools/tests/test_tail_call.py`. Not tested with the game.
+
 ### Loaded method-pointer tail call before an error block
 
 - **Symptom:** `jump table 53e9c` while rewriting Warm Snow 2.1.4's Unity IL2CPP `main`, or `jump table 108bb70` on Ori and the Blind Forest: Definitive Edition.
@@ -437,6 +444,14 @@ To enroll a cut for any game's own module:
 - **Fix:** the rewriter now sends every `sub sp, sp, xN` (extended-register form, no shift) through a stub that rounds xN up to 16 first (`site_sp_align`); the `add` then gives back the same amount. Compiled code keeps such sizes 16-aligned, so there it changes nothing. `insn_census.py` counts the sites as `sub sp, sp, xN`.
 - **Found on:** [Paper Mario: The Thousand-Year Door](../../dm/games/0100ECD018EBE000/README.md) `main` (its AngelScript call bridges).
 - **Check:** of the 22 games' modules on hand only this `main` has the form (6 sites), so every other rewrite is byte-identical.
+
+### Stack frames of an odd size
+
+- **Symptom:** `CRASH sig=7` with `BUS_ADRALN` (Apple: `sig=10 addr=0`) on the first store of a frame, the fault address equal to `sp`, which is 8 off a multiple of 16 (Civilization VII update v1769472: `main+0x4fa318`, in the menus).
+- **Cause:** hand-written blocks save `x1`-`x17` with `sub sp, sp, #0x98; str x1, [sp]; ...` around an `svc` GetInfo. Horizon leaves stack alignment checking off for user code; Android's and Apple's kernels do not.
+- **Fix:** `odd_sp_frames` rounds both immediates up to 16 when nothing between the `sub` and its `add` reaches past the frame, branches away or uses `sp` in another way. The Switch 2 engine's rewriter runs it on every module. Here it runs only for a game whose profile names the rule (`RULES` in `patches.py`), so no other game's code moves: the earlier `patch_nso.py` is in `dm/tools/rewriter_equiv` and its packs stay current. A `main` where it is named and nothing has the shape gives a `[RED]` line.
+- **Found on:** [Sid Meier's Civilization VII](../../dm/games/0100C3601518C000/README.md) (four blocks in 1.5.0.1).
+- **Check:** `test_sp_frame.py` (the search, and a made-up module through the rewriter with and without the rule), `test_match_stubs_key.py` `OddSpFrames204` (only this game's key moves). Not run with the game.
 
 ### Data kept below sp after the stack is given back
 

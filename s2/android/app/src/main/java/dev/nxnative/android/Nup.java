@@ -737,7 +737,9 @@ final class Nup {
     /** The parts of a meta block the cards use. The icon is the image file's bytes (a JPEG or PNG, 256x256 like on the console). Anything missing is null */
     static final class Meta {
         byte[] icon;
-        String version, title, publisher;
+        String version, title, publisher, languages;
+        /** The app's own record, not in the spec (other readers skip it): the game's language codes (Nacp.languages), which a package otherwise does not say */
+        static final int LANGUAGES = 0x4C41;
 
         /**
          * Reads a meta block: a list of records, each a type, a size and the data. In the spec the icon is type 3, the version 4, the title 5 and the publisher 6.
@@ -770,6 +772,7 @@ final class Nup {
                     case 4: m.version = text(b, at, len); break;
                     case 5: m.title = text(b, at, len); break;
                     case 6: m.publisher = text(b, at, len); break;
+                    case LANGUAGES: m.languages = text(b, at, len); break;
                     default: break;
                 }
                 o = at + len;
@@ -812,6 +815,7 @@ final class Nup {
             if (out.publisher == null) out.publisher = m.publisher;
         }
         out.version = u != null && u.version != null ? u.version : a != null ? a.version : null;
+        out.languages = u != null && u.languages != null ? u.languages : a != null ? a.languages : null;
         return out;
     }
 

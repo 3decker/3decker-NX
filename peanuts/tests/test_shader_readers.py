@@ -54,6 +54,8 @@ def samples(r):
         if r.name == 'bnd2_v2': h[0:4] = b'bnd2'   # a version 2 bundle: the tag, then the version
         out.append((f'magic {b!r} at {o}', path, bytes(h), job or (path, rel)))
     if r.name == 'zxnb': out.append(('its name', '/sample/Effect.zxnb', bytes(sr.HEAD), ('/sample/Effect.zxnb', 'Effect.zxnb')))   # raw DEFLATE: no magic
+    elif r.name == 'bndrp': out.append(('its name', '/sample/font.drp', bytes(sr.HEAD), ('/sample/font.drp', 'font.drp')))   # its words are encoded from the first one
+    elif r.name == 'glslcobj': out.append(('its name', '/sample/a.glslcobj', bytes(sr.HEAD), ('/sample/a.glslcobj', 'a.glslcobj')))   # a stage count is no magic
     elif not r.magics: out.append(('its job', path, bytes(sr.HEAD), job))
     if r.name == 'kt': out.append(('a chunked zlib .gz', '/sample/file.gz', b'\0\0\1\0' + bytes(12), (path, rel)))
     return out
@@ -137,7 +139,7 @@ class Registry(unittest.TestCase):
             with self.subTest(r.name):
                 if r.name in SAME: self.assertLessEqual({getattr(ss, n) for n in SAME[r.name]}, {b for _, b in r.magics})
                 if r.name in TAGS: self.assertEqual(r.job, getattr(ss, TAGS[r.name]))
-        self.assertEqual(set(SAME) | set(TAGS) | {'vfs3_v1', 'asura', 'bsa', 'arh', 'linkdata', 'bdt', 'bl', 'tiger', 'p3a', 'heaps', 'snowdrop', 'vbf', 'ycd', 'hvp', 'eabig', 'bnd2_v2', 'nmpl', 'rpf6', 'pkd', 'vc2k', 'rfx', 'telltale', 'idcl', 'ipk', 'casc', 'tgp0', 'octane', 'renderdragon', 'forge', 'gpucode', 'civbsf', 'hgpak', 'noire', 'parc', 'databin', 'pak2', 'keen', 'falcom', 'lspk', 'pkh', 'shadercache', 'sharc', 'zxnb', 'nxcx'}, {r.name for r in sr.READERS},
+        self.assertEqual(set(SAME) | set(TAGS) | {'vfs3_v1', 'asura', 'bsa', 'arh', 'linkdata', 'bdt', 'bl', 'tiger', 'p3a', 'heaps', 'snowdrop', 'vbf', 'ycd', 'hvp', 'eabig', 'bnd2_v2', 'nmpl', 'rpf6', 'pkd', 'vc2k', 'rfx', 'telltale', 'idcl', 'ipk', 'casc', 'tgp0', 'octane', 'renderdragon', 'forge', 'gpucode', 'civbsf', 'hgpak', 'noire', 'parc', 'databin', 'pak2', 'keen', 'falcom', 'lspk', 'pkh', 'shadercache', 'sharc', 'zxnb', 'bndrp', 'glslcobj', 'nxcx'}, {r.name for r in sr.READERS},
                          'a new reader: add its claim\'s shader_split constant to SAME / TAGS, or its name to the readers without one')
 
     def test_names_asked_of_shader_split_exist(self):

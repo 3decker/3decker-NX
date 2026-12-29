@@ -1283,6 +1283,14 @@
     <string name="prepare_your_dump_s_shaders_are_2">" Los shaders de tu volcado no son los que esta app espera para esta versión del juego. Si volviste a volcar el juego, toca Reintentar."</string>
     <string name="prepare_some_shaders_could_not_be">" No se pudieron traducir algunos shaders, así que no se creó biblioteca de shaders. Probar de todos modos la crea sin ellos (esas partes pueden no verse)."</string>
     <string name="prepare_add_the_update">Este juego necesita su actualización %1$s y estos archivos no la tienen. Añade esa actualización al juego y prepáralo otra vez.</string>
+    <string name="prepare_untested_title">Sin probar</string>
+    <string name="prepare_untested_text">La app no tiene ajustes propios para este juego: lo prepara solo con sus archivos. Puede que no arranque o que se vea mal.</string>
+    <string name="prepare_incomplete">Este juego empieza incompleto. Archivos que no se pudieron leer: %1$d. Shaders que no se pudieron traducir: %2$d. Pueden faltar partes de la imagen.</string>
+    <string name="prepare_no_shaders_in_files">La app no encontró shaders en los archivos de este juego, así que los crea mientras juegas. Los primeros minutos pueden verse en negro o incompletos.</string>
+    <string name="prepare_no_shader_built">" No se pudo traducir ningún shader de este juego, así que no se puede jugar con esta versión de la app."</string>
+    <string name="prepare_search_read_error">" La app no pudo leer todos los archivos de tu juego y no encontró sus shaders. Copia otra vez el juego a este dispositivo y toca Reintentar."</string>
+    <string name="prepare_search_again">Buscar los shaders otra vez</string>
+    <string name="prepare_graphics_not_supported">Este juego dibuja de una forma que la app todavía no puede mostrar, así que no se puede jugar con esta versión de la app.</string>
     <string name="prepare_the_storage_is_full_free">" El almacenamiento está lleno. Libera espacio y toca Reintentar."</string>
     <string name="prepare_your_game_file_is_damaged">" El archivo del juego está dañado: le falta una parte, probablemente por una copia que no terminó. Cópialo de nuevo a este dispositivo y toca Reintentar, o toca Probar de todos modos para prepararlo sin las partes dañadas (el juego puede cerrarse donde las necesite)."</string>
     <string name="prepare_some_files_of_your_game">" No se pudieron leer algunos archivos del juego. Probar de todos modos lo prepara sin sus sombreadores (esas partes pueden no verse)."</string>

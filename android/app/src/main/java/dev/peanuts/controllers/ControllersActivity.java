@@ -486,7 +486,7 @@ public final class ControllersActivity extends Activity implements InputManager.
             rumbleActive = vibrator(d) != null;
             rumbleRow = setting("Rumble", rumbleActive ? PadSetup.RUMBLE_NAMES[s.rumble] : sentOnByAyn(d) ? "Not while the AYN Thor's mapping service passes it on" : "Not on this controller", rumbleActive ? v -> rumble(d) : null);
             list.addView(rumbleRow.view);
-            motionRow = setting("Motion", motionLine(d), null);
+            motionRow = setting("Motion", motionLine(d), null).whole();   // 3DECKER-NX: what to do without motion comes last in it
             list.addView(motionRow.view);
             buttons.setFocusedByDefault(true);   // a controller's first press after a touch lands here, not on Back
             if (!buttons.isInTouchMode()) buttons.requestFocus();   // at once: a press right after this must not be undone by a late focus
@@ -715,10 +715,16 @@ public final class ControllersActivity extends Activity implements InputManager.
         // 3DECKER-NX: said plainly: a pad without motion through Android is not a setting to look for
         DeviceCaps c = caps(d);
         if (!c.gyroDone) return "\u2026";
-        if (c.motion > 0) return c.motion > 1 ? "From the controller" : "From the controller, tilt only";
+        if (c.motion > 1) return "From the controller";
+        if (c.motion > 0) return player == 0 && phoneGyro() ? "This controller only tilts. Games use this device's gyroscope." : "From the controller, tilt only";   // hle_hid.c motion_pick
         if (PadPrefs.kind(d) == PadKind.HANDHELD) return "From this device";
         return player == 0 ? "This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings."
                 : "This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.";
+    }
+
+    private boolean phoneGyro() {
+        android.hardware.SensorManager m = getSystemService(android.hardware.SensorManager.class);
+        return m != null && m.getDefaultSensor(android.hardware.Sensor.TYPE_GYROSCOPE) != null;
     }
 
     private static String name(InputDevice d) {

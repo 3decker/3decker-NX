@@ -6,6 +6,8 @@
 #   mrs tpidrro_el0     → read thread slot KTLR (Horizon ThreadLocalRegion pointer)
 #   svc #n, mrs cntpct_el0 → host gate (gate address taken from thread slot KGATE; once in C, gates.tsv is looked up by return point)
 #   sub sp, sp, xN      → xN rounded up to 16 first (Apple's kernel faults on a misaligned sp, Horizon does not; site_sp_align)
+#   sub sp, sp, #imm … add sp, sp, #imm with imm not a multiple of 16 → both rounded up to 16, when nothing between them reaches past the frame; only for a game whose profile
+#     names the rule odd_sp_frames
 #   every exclusive load and store without ordering (ldxr, stxr, ldxp, stxp, any size) → ldaxr / stlxr / ldaxp / stlxp (exclusive_order_sites; the games ran on the Switch's Cortex-A57 without the ordering, Apple's cores and other Armv8 cores need it).
 #     A profile's rule plain_exclusives: only a test-and-set lock acquire with no dmb after it (acquire_lock_sites)
 #   Unity 2018's ThreadedStreamBuffer, in every module with the Unity 2018 version string and UnityGfxDeviceWorker: the plain ldr of one side's partner word after its stlr → ldar
@@ -153,6 +155,7 @@ else:
 #   RULES = {rule name: reason}: the rewriter's rules the profile names, for every build of the game (patches.tsv `rule` rows; unity_tsb, Unity 2018's ThreadedStreamBuffer, runs on every Unity 2018 module anyway: the row asks for its [RED] check;
 #     spin_short_lock, the spin waits' short lock form, runs only where it is named, in patches.py, which is the app's own: a kit's patches.tsv can reach an app without the rule)
 #     plain_exclusives, a game's way out of the ordering every exclusive load and store gets (exclusive_order_sites), likewise
+#     odd_sp_frames, stack frames whose size is not a multiple of 16 rounded up (odd_sp_frames), likewise
 #   RULE_COUNTS = {rule name: count}: of a `rule <name> <count> <reason>` row, the loads the rule must change in the module it reaches; fewer give a [RED] line naming the shortfall (unity_tsb_red)
 #   BINDING = [{what, now, goal, purpose, why[, blocked or kept][, checked]}]: not read here; each patch's binding now and the loosest it could have (dm/tools/docs_patches.py "Binding", docs/agents/game-patches.md)
 PATCH_FILES = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sdk_patches.py')]
@@ -1393,6 +1396,60 @@ for kind, at, words in ring:
 red = ue3_ring_red(len(ring), 'ue3_task_ring' in PATCHES['RULES'], PATCHES['RULE_COUNTS'].get('ue3_task_ring'))
 if red: print(f'[RED] {NAME}: rule ue3_task_ring: {red}')
 elif ring: print(f'{NAME}: task ring (rule ue3_task_ring): ' + ', '.join(f'{k} at {a:#x}' for k, a, _ in ring) + ': dmb ishst / dmb ishld in the place of a reload')
+# Stack frames of an odd size (rule odd_sp_frames, a profile's patches.py RULES; the Switch 2 engine's copy of this file has it on for every module). Only where it is named: no other
+# game's code changes, so the packs made before it stay current (dm/tools/rewriter_equiv)
+def odd_sp_frames(img, ranges, md):
+    """(sub offset, add offset, size) of stack frames whose size is not a multiple of 16: sub sp, sp, #imm, then within 64 instructions add sp, sp, #imm with the same imm. Horizon leaves stack
+    alignment checking off for user code, Apple's kernel does not, so the first sp-based access in such a frame faults (SIGBUS, addr=0). Civilization VII's main has four hand-written blocks
+    (main+0x4e8a14, +0x556914, +0x57e914, +0x57ec18) that save x1–x17 in a 0x98-byte frame around an svc GetInfo; the first of them runs on the UI's second screen change. Rounding both
+    immediates up to 16 leaves the code as it was only when nothing between them reaches past the frame, so a frame is taken only when every instruction between is: one that does not use sp,
+    a call or an svc (no other branch: the add must close every path), or a load / store with sp as its only base, no writeback, at an offset whose bytes all lie inside the frame. Any
+    other use of sp (a copy of it, another adjustment) leaves the frame alone. Compiled code keeps frames 16-aligned, so there it finds nothing"""
+    from capstone import CS_GRP_CALL, CS_GRP_INT, CS_GRP_JUMP, CS_GRP_RET
+    from capstone.arm64 import ARM64_OP_MEM, ARM64_OP_REG, ARM64_REG_SP
+    WIN = 64
+    NARROW = {'ldrb': 1, 'strb': 1, 'ldrsb': 1, 'ldurb': 1, 'sturb': 1, 'ldursb': 1, 'ldrh': 2, 'strh': 2, 'ldrsh': 2, 'ldurh': 2, 'sturh': 2, 'ldursh': 2, 'ldrsw': 4, 'ldursw': 4}
+    REG_BYTES = {'x': 8, 'w': 4, 'q': 16, 'd': 8, 's': 4, 'h': 2, 'b': 1}
+    def inside(ins, size):   # True when the instruction leaves sp alone, or reads the frame within its first size bytes
+        if ins.group(CS_GRP_RET) or ins.group(CS_GRP_JUMP) and not ins.group(CS_GRP_CALL): return False
+        if ins.group(CS_GRP_CALL) or ins.group(CS_GRP_INT): return True
+        r, w = ins.regs_access()
+        if ARM64_REG_SP not in r and ARM64_REG_SP not in w: return True
+        mems = [op.mem for op in ins.operands if op.type == ARM64_OP_MEM]
+        regs = [ins.reg_name(op.reg) for op in ins.operands if op.type == ARM64_OP_REG]
+        if ARM64_REG_SP in w or ins.writeback or len(mems) != 1 or mems[0].base != ARM64_REG_SP or mems[0].index or not regs or len(regs) > 2: return False
+        width = NARROW.get(ins.mnemonic) or REG_BYTES.get(regs[0][0])
+        return width is not None and 0 <= mems[0].disp and mems[0].disp + width * len(regs) <= size
+    out = []
+    for s, e in ranges:
+        for m in re.finditer(rb'\xD1', img[s:e]):   # the top byte of sub (immediate, 64-bit): a word-by-word walk took 2.7 s on a 134 MiB main
+            o = s + m.start() - 3
+            if o & 3 or o < s or o + 4 > e: continue
+            w = struct.unpack_from('<I', img, o)[0]
+            if w & 0xFFC003FF != 0xD10003FF or not w >> 10 & 15: continue   # sub sp, sp, #imm (64-bit, no shift), imm not a multiple of 16
+            size = w >> 10 & 0xFFF
+            add = 0x910003FF | size << 10
+            for q in range(o + 4, min(e, o + 4 + 4 * WIN), 4):
+                if struct.unpack_from('<I', img, q)[0] == add:
+                    out.append((o, q, size)); break
+                ins = next(md.disasm(bytes(img[q:q + 4]), q), None)
+                if ins is None or not inside(ins, size): break
+    return out
+def sp_adjust(op, n):
+    """sub (op 0xD10003FF) or add (op 0x910003FF) sp, sp, #n. The immediate is 12 bits, optionally shifted left by 12: a frame of 0xff1–0xfff rounds up to 0x1000, which
+    only the shifted form holds (#1, lsl #12); written unshifted, its bit 12 would land in the shift bit and make the instruction sub sp, sp, #0, lsl #12, a frame of nothing"""
+    if n <= 0xFFF: return op | n << 10
+    assert not n & 0xFFF and n >> 12 <= 0xFFF, hex(n)
+    return op | 1 << 22 | n >> 12 << 10
+ODD_SP_FRAMES = 'odd_sp_frames' in PATCHES['RULES']
+if ODD_SP_FRAMES:
+    odd_sp = odd_sp_frames(IMG, CODE_RANGES, md)
+    for s, a, size in odd_sp:   # both immediates rounded up to 16
+        r = (size + 15) & ~15
+        struct.pack_into('<I', IMG, s, sp_adjust(0xD10003FF, r)); struct.pack_into('<I', IMG, a, sp_adjust(0x910003FF, r))
+        stat('odd_sp_frame')
+    if odd_sp: print(f'{NAME}: stack frames of an odd size (rule odd_sp_frames), rounded up to 16 bytes: ' + ', '.join(f'{s:#x} ({size:#x})' for s, _, size in odd_sp))
+    elif NAME == 'main': print(f'[RED] {NAME}: rule odd_sp_frames: no stack frame of an odd size has the shape it knows: none changed')
 def trinity_completer_sites(img, ranges):
     """Offsets of the completer of Trinity's per-frame rendezvous (Game Freak; Pokémon Scarlet 1.0.0 main+0x28f872c, 4.0.0 main+0x2d0010c):
       stp x29,x30,[sp,#-0x20]!; stp x20,x19,[sp,#0x10]; mov x29,sp; ldr x8,[x0,#imm]; mov w9,#1; strb w9,[x8,#A]; ldrb w9,[x8,#A+1]; cbz w9,..;
@@ -2167,6 +2224,19 @@ def tail_call_at_end(insl, j, ldp_only=False):
         frame = {'sp', 'wsp', 'x29', 'w29', 'fp', 'x30', 'w30', 'lr'}
         return not any(frame & {q.reg_name(r) for r in q.regs_access()[1]} for q in insl[:j])
     return False
+def tail_call_padded(insl, j):
+    """An unframed, straight-line pointer thunk ending in br x18 and unreachable NOP or zero trap padding. 3DECKER-NX: asked last, where the rewrite would stop,
+    so no module that was rewritten before changes. From seedds/nxnative dm/tools/patch_nso.py (MIT, Copyright (c) 2026 nxnative contributors)"""
+    if j + 1 >= len(insl) or any(not (p.mnemonic == 'nop' or p.mnemonic == 'udf' and p.op_str == '#0') for p in insl[j + 1:]): return False
+    if any(b.address != a.address + 4 for a, b in zip(insl, insl[1:])): return False
+    for p in insl[:j]:
+        if p.mnemonic not in ('mov', 'ldr', 'ldrb', 'ldrh', 'ldur', 'ldurb', 'ldurh', 'ldp', 'add', 'str', 'strb', 'strh', 'stur', 'sturb', 'sturh', 'stp'): return False
+        if {p.reg_name(r) for r in p.regs_access()[1]} & {'sp', 'wsp', 'fp', 'lr', 'x29', 'w29', 'x30', 'w30'}: return False
+    for p in reversed(insl[:j]):
+        if not {'x18', 'w18'} & {p.reg_name(r) for r in p.regs_access()[1]}: continue
+        return p.mnemonic in ('ldr', 'ldp') and bool(re.fullmatch(r'x18, (x\d+, )?\[(x\d+|sp)(, #(0x[0-9a-f]+|\d+))?\]', p.op_str))
+    return False
+
 def tail_call(insl, j):
     """Keep the terminal rule, which proves no frame. A br x18 with code after it is a tail call only when the frame is provably gone: a jump inside a function needs that function's frame.
     A wrong accept is silent, where a rejection stops at `jump table <addr>`, so anything not proven here is rejected. Two forms (Warm Snow and Ori and the Blind Forest, Unity IL2CPP):
@@ -2444,7 +2514,8 @@ def analyse_fn(fa, fb):
                     tgt = proved[0].get(ins.address)
                     if tgt: guarded[ins.address] = (fa, fb, tgt); print(f'jump table {ins.address:x}: {len(tgt)} entries, proved over the function (jump_prove.py)')
                 if not tgt: tgt = registered_jump_table(PATCHES['JUMP_TABLES'].get(BUILD_ID, {}), ins.address, IMG, MOD.segments[1], *func_of(ins.address))   # 3DECKER-NX: read by a person, the profile's
-                assert tgt, f'jump table {ins.address:x} ({proved[1].get(ins.address, "not a dispatch")})'
+                if not tgt and tail_call_padded(insl, j): tails.append(ins.address); continue   # 3DECKER-NX: an unframed pointer thunk with padding after it
+                assert tgt, f'jump table {ins.address:x} ({proved[1].get(ins.address, "not a dispatch")}; {" ".join(p.mnemonic for p in insl[max(0, j - 8):j + 4])}; {j} before, {len(insl) - j - 1} after)'   # the operation names, no operand: which form a report's module has
                 tabjumps[ins.address] = tgt; continue
             jumps[ins.address] = (base, width)
     # No branch from outside may enter the middle of a window, except an out-of-line retry onto its store-exclusive (retry_block).  # PEANUTS (PR #164)

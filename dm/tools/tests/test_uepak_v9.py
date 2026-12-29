@@ -125,10 +125,10 @@ def frozen_index(mount, ents):
     return bytes(im.b)
 
 
-def make(path, files, kind):
+def make(path, files, kind, methods=None):
     data, ents = build_data(files)
     idx = legacy_index('../../../', ents) if kind == 'legacy' else frozen_index('../../../', ents)
-    names = b''.join(n.encode().ljust(32, b'\0') for n in METHODS)
+    names = b''.join(n.encode().ljust(32, b'\0') for n in methods or METHODS)
     foot = bytes(16) + b'\0' + struct.pack('<IIqq', MAGIC, 9, len(data), len(idx)) + hashlib.sha1(idx).digest() + bytes([kind == 'frozen']) + names
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'wb') as f: f.write(data + idx + foot)
@@ -173,6 +173,32 @@ class PakV9(unittest.TestCase):
                     self.assertEqual(pk.read(path, decode=stub_decode), raw)
                 with self.assertRaisesRegex(ValueError, 'LZ5-compressed'):
                     pk.read('Kizok/Content/Maps/Title.uasset')
+
+    def test_oodle_archives(self):
+        """Darksiders III's form: two frozen paks whose first method is Oodle, both shader code archives Oodle entries of one of them, their records LZ4"""
+        lib = 'Darksiders3/Content/ShaderArchive-Darksiders3-GLSL_SWITCH.ushaderbytecode'
+        arch = self.files['Kizok/Content/ShaderArchive-Global-GLSL_SWITCH.ushaderbytecode'][0]
+        romfs = os.path.join(self.tmp, 'oodle/romfs'); paks = os.path.join(romfs, 'Darksiders3/Content/Paks')
+        make(os.path.join(paks, 'pakchunk0-Switch.pak'),
+             {lib: (arch + bytes(range(256)) * 600, 1), lib.replace('-Darksiders3-', '-Global-'): (arch, 1), 'Engine/GlobalShaderCache-GLSL_SWITCH.bin': (b'GSC' * 5000, 1)},
+             'frozen', ['Oodle', 'Zlib', '', '', ''])
+        make(os.path.join(paks, 'pakchunk1-Switch.pak'), {'Darksiders3/Content/Maps/Haven.uexp': (b'\x01\x02' * 40000, 1)}, 'frozen', ['Oodle', 'Zlib', '', '', ''])
+        self.assertEqual([os.path.basename(x) for x in uepak.unreal_paks(romfs, inline=False)], ['pakchunk0-Switch.pak'])
+        inline = uepak.unreal_paks(romfs, inline=True)   # cooked packages and no archive: scanned file by file, with the same decoder
+        self.assertEqual([os.path.basename(x) for x in inline], ['pakchunk1-Switch.pak'])
+        self.assertEqual(uepak.Pak(inline[0]).read('Darksiders3/Content/Maps/Haven.uexp', decode=stub_decode), b'\x01\x02' * 40000)
+        work, out, main = os.path.join(self.tmp, 'oodle/work'), os.path.join(self.tmp, 'oodle/out'), os.path.join(self.tmp, 'no-main')
+        with self.assertRaisesRegex(ValueError, 'Oodle-compressed in the pak'):
+            uepak.job(romfs, main, work)
+        asked = []
+        listing, n = uepak.job(romfs, main, work, pak_decode=lambda b, k: asked.append(k) or stub_decode(b, k))
+        self.assertEqual((n, sorted((x['name'], x['shaders'], x['compression']) for x in listing)),
+                         (0, [('ShaderArchive-Darksiders3-GLSL_SWITCH.ushaderbytecode', 3, 'LZ4'), ('ShaderArchive-Global-GLSL_SWITCH.ushaderbytecode', 3, 'LZ4')]))
+        self.assertEqual(sum(asked), 2 * len(arch) + 256 * 600)   # the archives' blocks alone, no asset
+        for nm in uepak.finish(work, out):
+            with open(os.path.join(out, nm), 'rb') as f: b = f.read()
+            a = uepak.archive(b)
+            self.assertEqual([b[a['code'] + o:a['code'] + o + s] for o, s, _, _ in a['shaders']], self.raws)
 
     @unittest.skipIf(os.name == 'nt', 'runs a script with a #! line as a program')
     def test_job_and_ondevice_decode(self):

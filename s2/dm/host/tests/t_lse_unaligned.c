@@ -78,6 +78,16 @@ int main(void) {
     memset(&r, 0, sizeof r); r.x[1] = (uint64_t)(uintptr_t)(buf + 33); r.x[2] = 1;
     CHECK(lse_emulate(LDOP(2u, 0, 2u, 1u, 31u), &r, r.x[1]) && rd32(buf + 33) == 0x9A && !r.x[31], "stadd (result XZR) adds and returns nothing");
 
+    // ldar: Kirby Air Riders' ldar x8, [x22] = 0xc8dffec8 at +0xc of a block (it crosses the block), 32 and 16 bit forms zero extended, a result in XZR dropped, aligned or byte loads not taken
+    clear(); uint64_t q = 0x8877665544332211ull; memcpy(buf + 0x2c, &q, 8);
+    memset(&r, 0, sizeof r); r.x[22] = (uint64_t)(uintptr_t)(buf + 0x2c); r.x[8] = ~0ull;
+    CHECK(lse_emulate(0xc8dffec8u, &r, r.x[22]) && r.x[8] == q && rd64(buf + 0x2c) == q && buf[0x2b] == 0xA5 && buf[0x34] == 0xA5, "ldar x8: %#llx", (unsigned long long)r.x[8]);
+    r.x[22]++; r.x[8] = ~0ull;
+    CHECK(lse_emulate(0x88dffec8u, &r, r.x[22]) && r.x[8] == 0x55443322, "ldar w8: %#llx", (unsigned long long)r.x[8]);
+    r.x[8] = ~0ull; CHECK(lse_emulate(0x48dffec8u, &r, r.x[22]) && r.x[8] == 0x3322, "ldarh w8: %#llx", (unsigned long long)r.x[8]);
+    CHECK(lse_emulate(0xc8dffedfu, &r, r.x[22]) && !r.x[31] && !lse_emulate(0x08dffec8u, &r, r.x[22]) && !lse_emulate(0xc8dffec8u, &r, 1), "xzr, a byte load, another address");
+    r.x[22] = (uint64_t)(uintptr_t)(buf + 0x30); CHECK(!lse_emulate(0xc8dffec8u, &r, r.x[22]), "an aligned ldar is not emulated");
+
     // the same bytes added through the emulation by 4 threads and through an aligned atomic add by 2 more (the aligned word beside it, in the same 16-byte block)
     clear(); memset(buf + 64, 0, 32);
     enum { N = 20000 };

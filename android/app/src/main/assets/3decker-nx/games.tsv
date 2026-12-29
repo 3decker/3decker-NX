@@ -28,6 +28,8 @@ id	console	name	versions	status	why
 0100CFD00AFDE000	Switch 1	ACA NEOGEO THE KING OF FIGHTERS 2002	1.0.0	untested	readme
 0100EF100AFE6000	Switch 1	ACA NEOGEO THE KING OF FIGHTERS 2003	1.0.0	untested	readme
 010005501E68C000	Switch 1	Ace Attorney Investigations Collection	1.0.0.2	untested	readme
+010039301B7E0000	Switch 1	ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION	1.0.0	untested	readme
+0100E3401D660000	Switch 1	ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION	1.0.0	untested	readme
 0100300012F2A000	Switch 1	Advance Wars 1+2: Re-Boot Camp	1.0.0	profile	
 0100EB60159E4000	Switch 1	Aeterna Noctis	3.2.000	untested	readme
 010089B00D09C000	Switch 1	AI: THE SOMNIUM FILES	1.0.1	untested	readme
@@ -175,6 +177,7 @@ id	console	name	versions	status	why
 0100F9F00C696000	Switch 1	Crash Team Racing Nitro-Fueled	1.0.15	profile	
 010026501B4C6000	Switch 1	Cricket 24	1.2.0	untested	readme
 01004BC0166CC000	Switch 1	CRISIS CORE –FINAL FANTASY VII– REUNION	1.0.0 1.0.4	tested	history
+01003D90058FC000	Switch 1	CrossCode	1.0.19	untested	readme
 0100B41013C82000	Switch 1	Cruis'n Blast	1.07	untested	readme
 0100582010AE0000	Switch 1	Crysis 2 Remastered	1.3.0	untested	readme
 0100CD3010AE2000	Switch 1	Crysis 3 Remastered	1.3.0	untested	readme
@@ -201,6 +204,7 @@ id	console	name	versions	status	why
 01008F1008DA6000	Switch 1	Darkest Dungeon	1.3.0	untested	readme
 0100E5E01C098000	Switch 1	Darkest Dungeon II	1.0.9 1.1.0	untested	readme
 010071800BA98000	Switch 1	Darksiders II Deathinitive Edition	1.0.0	untested	readme
+0100F8F014190000	Switch 1	Darksiders III	1.0.1	untested	readme
 0100E1400BA96000	Switch 1	Darksiders Warmastered Edition	1.0.0	untested	readme
 010097F018538000	Switch 1	DAVE THE DIVER	1.0.6.1267	profile	
 0100646009FBE000	Switch 1	Dead Cells	1.25.0	profile	
@@ -495,6 +499,7 @@ id	console	name	versions	status	why
 01000A001E978000	Switch 1	MIO: Memories in Orbit	1.2.0.0	untested	readme
 0100A3E015E2C000	Switch 1	MIYAMOTO	1.0.0	untested	readme
 010093C01F256000	Switch 1	MOBILE SUIT GUNDAM SEED BATTLE DESTINY REMASTERED	1.0.0	untested	readme
+01006F7001D10000	Switch 1	Monster Boy and the Cursed Kingdom	1.0.5	untested	readme
 0100B04011742000	Switch 1	Monster Hunter Rise	16.0.2	tested	history
 0100E21011446000	Switch 1	Monster Hunter Stories 2: Wings of Ruin	1.5.2 1.6.1	profile	
 0100A0F00DA68000	Switch 1	Monster Sanctuary	2.1.0	profile	
@@ -640,6 +645,7 @@ id	console	name	versions	status	why
 01008C50239BE000	Switch 1	Plants vs. Zombies: Replanted for Nintendo Switch™	1.5.1	untested	readme
 01000AF015596000	Switch 1	Pocky & Rocky Reshrined	1.0.1	untested	readme
 01009440095FE000	Switch 1	Pode	2.0.0	untested	readme
+0100B3F000BE2000	Switch 1	POKKÉN TOURNAMENT DX	1.3.3	untested	readme
 0100000011D90000	Switch 1	Pokémon Brilliant Diamond	1.3.0	profile	
 01001F5010DFA000	Switch 1	Pokémon Legends: Arceus	1.1.1	profile	
 0100F43008C44000	Switch 1	Pokémon Legends: Z-A	2.0.2	profile	

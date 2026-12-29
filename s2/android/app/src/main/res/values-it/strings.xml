@@ -1277,6 +1277,14 @@
     <string name="prepare_your_dump_s_shaders_are_2">" Gli shader del tuo dump non sono quelli che questa app si aspetta per questa versione del gioco. Se hai rifatto il dump del gioco, tocca «Riprova»."</string>
     <string name="prepare_some_shaders_could_not_be">" Alcuni shader non sono stati tradotti, quindi non è stata creata nessuna libreria di shader. «Prova comunque» la crea senza di essi (quelle parti potrebbero non comparire)."</string>
     <string name="prepare_add_the_update">Questo gioco ha bisogno del suo aggiornamento %1$s e questi file non lo contengono. Aggiungi quell\'aggiornamento al gioco, poi preparalo di nuovo.</string>
+    <string name="prepare_untested_title">Non provato</string>
+    <string name="prepare_untested_text">L\'app non ha impostazioni proprie per questo gioco: lo prepara solo dai suoi file. Potrebbe non avviarsi o vedersi male.</string>
+    <string name="prepare_incomplete">Questo gioco parte incompleto. File che non è stato possibile leggere: %1$d. Shader che non è stato possibile tradurre: %2$d. Possono mancare parti dell\'immagine.</string>
+    <string name="prepare_no_shaders_in_files">L\'app non ha trovato shader nei file di questo gioco, quindi li crea mentre giochi. I primi minuti possono essere neri o incompleti.</string>
+    <string name="prepare_no_shader_built">" Nessuno shader di questo gioco è stato tradotto, quindi non si può giocare con questa versione dell\'app."</string>
+    <string name="prepare_search_read_error">" L\'app non ha potuto leggere tutti i file del gioco e non ne ha trovato gli shader. Copia di nuovo il gioco su questo dispositivo e tocca Riprova."</string>
+    <string name="prepare_search_again">Cerca di nuovo gli shader</string>
+    <string name="prepare_graphics_not_supported">Questo gioco disegna in un modo che l\'app non sa ancora mostrare, quindi non si può giocare con questa versione dell\'app.</string>
     <string name="prepare_the_storage_is_full_free">" L'archiviazione è piena. Libera dello spazio, poi tocca «Riprova»."</string>
     <string name="prepare_your_game_file_is_damaged">" Il file del gioco è danneggiato: ne manca una parte, probabilmente per una copia non terminata. Copialo di nuovo su questo dispositivo e tocca «Riprova», oppure «Prova comunque» per preparare senza le parti danneggiate (il gioco può bloccarsi dove ne ha bisogno)."</string>
     <string name="prepare_some_files_of_your_game">" Alcuni file del gioco non sono stati letti. «Prova comunque» lo prepara senza i loro shader (quelle parti potrebbero non vedersi)."</string>

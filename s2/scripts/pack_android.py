@@ -45,6 +45,7 @@ import dmsh_chain
 
 REWRITER = ('patch_nso.py', 'nso.py', 'nso_code.py', 'nso_asm.py', 'nso_match.py', 'sdk_patches.py', 'engine_patches.py', 'jump_solver.py', 'ue_cvar.py', 'ue_malloc.py', 'fps_target.py',
             'ue_region.py', 'loader_census.py', 'monolith_fps.py', 'ue_fixed_rate.py', 'unity_fps.py', 'unity_bucket.py', 'ue_ring.py', 'snowdrop_pools.py')
+FAILED = 'failed.tsv'   # beside a library written without the shaders that did not build (dm/gfx/tools/prepare_partial.py): the launcher counts its rows
 FORMAT = 1   # pack.tsv format; the launcher refuses another
 
 
@@ -59,7 +60,8 @@ WINDOWS = os.name == 'nt'
 
 
 def write_lf(path, text):   # a text file with '\n' line ends in UTF-8 on every system (Windows' text mode writes CR LF in its ANSI code page): the launcher reads these bytes
-    with open(path, 'w', encoding='utf-8', newline='\n') as f: f.write(text)
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(text); f.flush(); os.fsync(f.fileno())   # on storage before a rename makes it the current one: a sudden restart could leave the new name with zeros
 
 
 _stage_at = [0.0]
@@ -239,7 +241,7 @@ def nso_text_size(path):   # the module's code segment, decompressed (NSO header
 
 
 # ---- NROs: the modules a game loads at run time (nn::ro) ----
-NRO_TOOLS = ('dm/tools/nro_collect.py', 'dm/tools/boot_nro.py', 'dm/tools/nso.py', 'dm/tools/nso_syms.py', 'dm/tools/romfs.py', 'dm/gfx/tools/smash_arc.py', 'dm/gfx/tools/cra.py')
+NRO_TOOLS = ('dm/tools/nro_collect.py', 'dm/tools/boot_nro.py', 'dm/tools/decomp.py', 'dm/tools/nso.py', 'dm/tools/nso_syms.py', 'dm/tools/romfs.py', 'dm/gfx/tools/smash_arc.py', 'dm/gfx/tools/cra.py')
 
 
 def rfs():   # dm/tools/romfs.py: the os, open of plain folders and of paths inside a .nup package or a RomFS image
@@ -296,7 +298,7 @@ def collect_nros(exe, romfs, work, in_process=False):
         if coll.exists(): shutil.rmtree(coll)
         coll.mkdir()
         stage(f'finding the NROs {len(nrrs)} NRR file{"s" if len(nrrs) != 1 else ""} register{"" if len(nrrs) != 1 else "s"}')
-        args, log = [str(romfs), str(coll), '--exefs', str(exe)], work / 'nro_collect.log'
+        args, log = [str(romfs), str(coll), '--exefs', str(exe), '--missing-ok'], work / 'nro_collect.log'
         if in_process: rc = run_in_process(REPO / 'dm/tools/nro_collect.py', args, {'DM_NRO_COLLECT_J': '1'}, log)
         else:
             with open(log, 'w') as f: rc = subprocess.run([sys.executable, str(REPO / 'dm/tools/nro_collect.py'), *args], env=child_env(), stdout=f, stderr=subprocess.STDOUT).returncode
@@ -305,6 +307,8 @@ def collect_nros(exe, romfs, work, in_process=False):
             raise Error(f'nro_collect.py exit code {rc} (full output: {log}):\n' + '\n'.join(tail))
         tmp = work / 'android-nro.key.tmp'; write_lf(tmp, key + '\n'); os.replace(tmp, kf)
     got = {n: coll / f'{n}.nro' for n in pack_nros(coll)}
+    lost = coll / 'missing.tsv'
+    if lost.is_file(): print(f'  [RED] {len(lost.read_text().splitlines())} registered NROs are in no file of the game (listed in {lost}); a load of one fails, as on a console without it', flush=True)
     print(f'  NROs: {len(got)} the game loads at run time' + (f' ({", ".join(got)})' if len(got) <= 8 else ''), flush=True)
     return got
 
@@ -751,6 +755,14 @@ def no_nvn_shaders(g):
     return 'no nvn shaders' in note.lower() or any((g.dir / f).is_file() for f in ('vk_capture.tsv', 'gl_capture.tsv'))
 
 
+def asks_all(g):
+    """Whether the finished search of a generated profile found no shader (split_android.py publish: its shaders lie in a container no reader knows): the game is packed
+    without a library and builds what it hands to NVN while it runs (the launcher's Profile.asksAll)"""
+    if g.get('provisional', '') != '1' or not (f := g.dir / 'split.tsv').is_file(): return False
+    rows = dict(l.split('\t', 1) for l in f.read_text(encoding='utf-8').splitlines() if '\t' in l)
+    return rows.get('count') == '0' and int(rows.get('unreadable', '0')) > 0 and rows.get('inputs') == dmsh_chain.inputs(g)
+
+
 def empty_split(g, rd, tmp):
     """The message for a split that read no shader, of a game whose profile does not say it has none"""
     return (f'the shader split read no shader from {rd} or main: the pack would have an empty shader library, and the game could not draw. Either the game keeps '
@@ -763,7 +775,7 @@ def require_shaders(g):
     """Stops a pack of a profile whose shader_map.tsv has no rows and that does not say the game has no NVN shaders, before a shader package or a library left by
     an earlier run (both empty, and current by every check) is packed"""
     f = g.dir / 'shader_map.tsv'
-    if f.is_file() and not map_keys(f) and not no_nvn_shaders(g):
+    if f.is_file() and not map_keys(f) and not no_nvn_shaders(g) and not asks_all(g):
         raise Error(f'the profile {g.id} has no shader in its shader_map.tsv, and does not say that the game has none: its shader library would be empty, and the game '
                     f'could not draw. The game keeps its shaders in a form shader_split.py does not read yet (the profile\'s README.md says where, when that is known). '
                     f'--no-shaders packs the code alone')
@@ -787,7 +799,7 @@ def split_shaders(a, g, vdir, pkg, parts=None, aoc=(), nros=None, generated=Fals
     r = subprocess.run([py, str(tool), str(rd), str(ed / 'main'), str(tmp / 'pkg'),
                         *[str(tmp / f) for f in ('shader_map.tsv', 'shader_facts.tsv', 'shader_pairs.tsv', 'pso_pairs.tsv')], *([LIST_SEP.join(map(str, aoc))] if aoc else [])], env=env)   # LIST_SEP: shader_split.py's path_list (a path may hold a comma)
     if r.returncode: raise Error(f'shader_split.py exit code {r.returncode}')
-    if not map_keys(tmp / 'shader_map.tsv') and not no_nvn_shaders(g): raise Error(empty_split(g, rd, tmp))   # no shader read is a failure, not an empty library
+    if not map_keys(tmp / 'shader_map.tsv') and not no_nvn_shaders(g) and not asks_all(g): raise Error(empty_split(g, rd, tmp))   # no shader read is a failure, not an empty library
     if (g.dir / 'shader_map.tsv').is_file():
         want, have = map_keys(g.dir / 'shader_map.tsv'), map_keys(tmp / 'shader_map.tsv')
         missing = sorted(want - have)
@@ -822,6 +834,9 @@ def pack_shaders(a, g, work, out, vdir, parts=None, aoc=(), generated=False):
     """shaders/v-<V>/ in the pack: an up-to-date library from the cache (built there first when it is missing or stale, from the shader package, split from the dump
     first when there is none and --shader-pkg names none). → the library path in the pack, or None"""
     require_shaders(g)   # an empty map without the profile's word for it is no library to pack
+    if generated and asks_all(g):
+        print('shaders: the search of this build found none: the pack is made without a library, and the game builds its shaders while it runs')
+        return None
     v = vk_chain(); name = VK_PREFIX + v
     cache = (a.shader_cache or work / 'android-shaders' / 'lib').resolve(); lib = cache / name
     dst = out / 'shaders' / name
@@ -833,6 +848,7 @@ def pack_shaders(a, g, work, out, vdir, parts=None, aoc=(), generated=False):
             return None
         if a.in_process: raise Error(f'no current shader library {lib}: --in-process does not build one yet (vk_android_build.py starts the translator and spirv-val as programs); --no-shaders packs without')
         if not pkg.is_dir() or (generated and not g.table('split.tsv').is_file()): split_shaders(a, g, vdir, pkg, parts, aoc, collected_nros(work), generated=generated)   # also into a --shader-pkg folder that is not there yet
+        if generated and asks_all(g): return None
         py = shader_python(a.shader_python)
         print(f'shaders: building the Vulkan library {lib} from {pkg} with {py} (J={a.J}; about 10 minutes on DKB)', flush=True)
         swork = shader_work(a, work); swork.mkdir(parents=True, exist_ok=True)   # beside a --shader-cache folder (shader_work)
@@ -870,6 +886,8 @@ def pack_shaders(a, g, work, out, vdir, parts=None, aoc=(), generated=False):
         else: copy_file(s_, tmp)
         os.replace(tmp, d_)   # replace: Windows' rename does not take an existing name
         if f == VK_LIB: library_replaced = True
+    if (lib / FAILED).is_file(): copy_file(lib / FAILED, dst / (FAILED + '.partial')); os.replace(dst / (FAILED + '.partial'), dst / FAILED)
+    else: (dst / FAILED).unlink(missing_ok=True)   # an earlier library's
     programs = pkg / 'source-programs.tsv'
     dest = dst / programs.name
     if programs.is_file():

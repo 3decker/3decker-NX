@@ -51,7 +51,7 @@ public final class FrontendLaunch extends Activity {
             String id = null, err = null;
             try { id = Pack.playableIdOf(game); } catch (IOException e) { err = e.getMessage(); }   // a .nup's TOC is hashed: off the main thread
             String fid = id, ferr = err;
-            Game g = ferr == null ? ready(game, fid) : null;
+            Game g = ferr == null ? asked(ready(game, fid)) : null;
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 if (ferr != null) fail(ferr);
@@ -126,6 +126,9 @@ public final class FrontendLaunch extends Activity {
         return Game.put(this, g);
     }
 
+    /** 3DECKER-NX: null, so that Home asks, when this start has a question about Invert motion (MotionFixed). Off the UI thread */
+    private Game asked(Game g) { return g != null && MainActivity.asksInvert(this, g.titleId) ? null : g; }
+
     private void byTitleId(String tid) {
         for (Game g : Game.load(this)) {
             if (!g.titleId.equalsIgnoreCase(tid)) continue;
@@ -139,7 +142,7 @@ public final class FrontendLaunch extends Activity {
     private void byGame(Game g) {
         File game = new File(g.gameDir);
         new Thread(() -> {
-            Game r = PickedNup.is(this, g.gameDir) && PickedNup.problem(this, game) != null ? null : ready(game, g.titleId);
+            Game r = PickedNup.is(this, g.gameDir) && PickedNup.problem(this, game) != null ? null : asked(ready(game, g.titleId));
             runOnUiThread(() -> { if (isFinishing()) return; if (r != null) play(r); else home(game); });
         }, "nx-frontend").start();
     }

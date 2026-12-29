@@ -46,6 +46,8 @@ public final class ReimportTest {
                         if (a.length > 3) { PackNote.failed(d, Long.parseLong(a[3]), Long.parseLong(a[4])); break; }
                         long[] f = PackNote.failed(d); System.out.println(f == null ? "none" : f[0] + " of " + f[1]); break;
                     }
+                    case "absent": PackNote.absent(d, Long.parseLong(a[3]), Long.parseLong(a[4])); break;
+                    case "leftout": System.out.println(PackNote.leftOut(d)); break;
                     default: throw new IllegalArgumentException(a[2]);
                 }
                 break;
@@ -176,6 +178,21 @@ class Logic(unittest.TestCase):
         self.assertFalse((d / 'peanuts-pack.tsv').exists())
         (d / 'peanuts-pack.tsv').write_text('failed\tsome\n', encoding='utf-8', newline='')
         self.assertEqual(self.java('note', d, 'failed'), 'none')
+
+    def test_shaders_that_are_not_in_the_game_files(self):
+        d = self.pack('absent')
+        self.assertEqual(self.java('note', d, 'leftout'), '0')
+        self.java('note', d, 'absent', 29, 739)   # A.O.T. 2: Final Battle (3decker-NX-reports #3657): every build ended without the same 29 and the next one was asked for
+        self.assertEqual(self.java('note', d, 'leftout'), '29')
+        self.assertEqual(self.java('note', d, 'failed'), 'none')
+        self.java('note', d, 'failed', 2, 739)
+        self.assertEqual(self.java('note', d, 'leftout'), '31')
+        self.java('note', d, 'built', 0, 0)   # a code-only redo keeps both
+        self.assertEqual(self.java('note', d, 'leftout'), '31')
+        self.java('note', d, 'absent', 0, 739)   # a shaders step that found every one
+        self.java('note', d, 'failed', 0, 739)
+        self.assertEqual(self.java('note', d, 'leftout'), '0')
+        self.assertFalse((d / 'peanuts-pack.tsv').exists())
 
     def test_a_damaged_note_says_nothing(self):
         d = self.pack('damaged')
@@ -335,11 +352,12 @@ class Wiring(unittest.TestCase):
     def test_shaders_that_failed_are_no_library_to_repair(self):
         src = (BUILD / 'Prepare.java').read_text(encoding='utf-8')
         note = src[src.index('private static void note(File pack, JSONObject job) {'):src.index('boolean upToDate(File packDir')]
-        self.assertIn('f = job.optJSONArray("shaders_failed");', note)
+        self.assertIn('f = job.optJSONArray("shaders_failed"), m = job.optJSONArray("shaders_missing");', note)
+        self.assertIn('if (m != null) PackNote.absent(pack, m.optLong(0), m.optLong(1));', note, 'and those that are not in the game files (#3657)')
         self.assertIn('if (f != null) PackNote.failed(pack, f.optLong(0), f.optLong(1));', note, 'only a job whose shaders step ran changes the row')
         repair = src[src.index('private boolean needsShaderRepair('):src.index('private File runModded0(')]
-        kept, rebuild = repair.index('if (missing > 0 && failed != null && missing <= failed[0]) {'), repair.index('": rebuilding shaders");')
-        self.assertLess(repair.index('long[] failed = PackNote.failed(pack);'), kept)
+        kept, rebuild = repair.index('if (missing > 0 && missing <= left) {'), repair.index('": rebuilding shaders");')
+        self.assertLess(repair.index('long left = PackNote.leftOut(pack);'), kept)
         self.assertLess(kept, rebuild, 'the shaders the last build could not make are not asked for again (#1818)')
 
     def test_the_old_file_is_replaced_only_by_a_complete_one(self):

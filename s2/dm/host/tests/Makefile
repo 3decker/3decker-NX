@@ -59,6 +59,8 @@ run: $(B)/t_oodle_stream $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_t
 	$(B)/t_altstack
 	$(B)/t_bigstack
 	$(B)/t_condvar
+	$(B)/t_thread_regs
+	$(B)/t_counter_gate
 	$(B)/t_condvar_old
 	$(B)/t_pollwait
 	$(B)/t_preempt
@@ -427,6 +429,11 @@ $(B)/t_oe: t_oe.c ../hle_oe.c ../hle.h ../dm.h $(GAME_H) | $(B)
 run: $(B)/t_friends
 $(B)/t_friends: t_friends.c ../hle_friends.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wno-unused-function -I.. $(GINC) -o $@ t_friends.c
+run: $(B)/t_thread_regs $(B)/t_counter_gate
+$(B)/t_counter_gate: t_counter_gate.c ../hle.c ../thread.c ../entry.S ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O2 -Wall -Werror -Wno-unused-function -Wl,-dead_strip -I.. $(GINC) -o $@ t_counter_gate.c ../hle.c ../thread.c ../entry.S
+$(B)/t_thread_regs: t_thread_regs.c ../entry.S | $(B)
+	$(CLANG) -O1 -Wall -Werror -o $@ t_thread_regs.c ../entry.S
 $(B)/t_condvar: t_condvar.c t_condvar_stub.c ../hle_thread.c ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wno-unused-function -DDM_TEST_HOOKS -I.. $(GINC) -o $@ t_condvar.c t_condvar_stub.c ../hle_thread.c
 $(B)/t_condvar_old: t_condvar.c t_condvar_stub.c ../hle_thread.c ../dm.h $(GAME_H) | $(B)

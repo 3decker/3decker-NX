@@ -38,7 +38,8 @@ PRELUDE = r'''
 #include <stdlib.h>
 #include <string.h>
 #define CHECK(c, ...) do { if (!(c)) { fprintf(stderr, "line %d: %s: ", __LINE__, #c); fprintf(stderr, __VA_ARGS__); fprintf(stderr, "\n"); exit(2); } } while (0)
-#define VLOG(...) ((void)sizeof(printf(__VA_ARGS__)))
+static int g_lines;   // the log lines
+#define VLOG(...) ((void)sizeof(printf(__VA_ARGS__)), (void)g_lines++)
 #define VRED VLOG
 typedef struct { uint64_t serial; const void *pool; } tex_t;
 typedef struct { int x; } view_t;
@@ -47,7 +48,7 @@ typedef struct vka_img {
     uint64_t serial; const uint8_t *mem; struct { int format; } d; uint32_t w, h; uint64_t bytes;
     int refs, gpu_owned, cpu_dirty, is_video; uint8_t gl_ahb; uint64_t last_frame, wr_last, linger, pool_frame, last_fence; uint32_t wr_run; int holds, idl;
     struct vka_img *par, *mnext; uint32_t nkids, rw_pend, smap_n; int live_ix;
-    int no;   // the test's own number for it
+    int no, reg_id;   // the test's own number for it; the texture ID it was last found under
 } vka_img;
 #include "vka_treg.h"
 #define VKA_SMAP_IM vka_img
@@ -57,24 +58,29 @@ typedef struct vka_img {
 #include "vka_texlimit.h"
 #include "../nvn/nvn_hmap.h"
 
+static uint64_t g_reads; static inline treg_ent *t_treg_at(int i) { g_reads++; return treg_at(i); }   // the entries of the registry read
+#define treg_at t_treg_at
 static uint64_t g_lookups;   // what a walk of the registry costs
 static vksm g_smap; static smap_ent *map_get(uint64_t s) { g_lookups++; return vksm_get(&g_smap, s); }
 static void map_del_im(vka_img *im) { vksm_del_im(&g_smap, im); }
 static vka_img **g_live; static int g_nlive, g_livecap; static vkl_index g_lvx; static nvn_hmap g_tex_own;
 static vka_img *live_first(const uint8_t *mem, int *k) { return vkl_first(g_live, g_nlive, &g_lvx, mem, k); }
 static vka_img *live_next(const vka_img *im, const uint8_t *mem, int *k) { return vkl_next(g_live, g_nlive, &g_lvx, im, mem, k); }
-static uint64_t g_frame = 1000, g_clock, g_img_bytes; static int g_prune_ms, g_gone[2000], g_ngone;   // g_gone: the images that went, in order
+static uint64_t g_frame = 1000, g_clock, g_img_bytes; static int g_prune_ms, g_gone[9000], g_ngone;   // g_gone: the images that went, in order
 static uint64_t vka_frame(void) { return g_frame; }
 static uint64_t vka_done(void) { return 1; }
-static uint64_t now_ns(void) { return g_clock; }
+static uint64_t g_tick; static uint64_t now_ns(void) { return g_clock += g_tick; }
 static int dm_movie_playing(void) { return 0; }
 static uint64_t vka_imem_zbytes(void) { return 0; }
 static int nvn_pool_registration_live(const tex_t *t, uint64_t gen) { (void)t; (void)gen; return 1; }
-static int tex_obj_holds(uintptr_t obj, uint64_t serial) { return *(const uint64_t *)obj == serial; }
-static int env(const char *key, int def) { return !strcmp(key, "DM_VK_PRUNE_MS") ? g_prune_ms : def; }
+static int g_asked, g_dead = 1, g_bg = 1, g_named;   // g_asked: guest objects read; g_named: the registrations are live (0: their pools are gone)
+static int treg_dead(int id, const treg_ent *e) { (void)id; (void)e; return !g_named; }
+static int tex_obj_holds(uintptr_t obj, uint64_t serial) { g_asked++; return *(const uint64_t *)obj == serial; }
+static int env(const char *key, int def) { return !strcmp(key, "DM_VK_PRUNE_MS") ? g_prune_ms : !strcmp(key, "DM_VK_IMG_DEAD") ? g_dead : !strcmp(key, "DM_VK_IMG_BG") ? g_bg : def; }
 #define VKA_ENV(key, def) env(key, def)
 static uint64_t g_img_evict_n, g_img_evict_b, g_gpu_ev_n, g_gpu_ev_b, g_gpu_once_b, g_img_lim, g_prune_dry, g_img_ws; static int g_gpu_once_n, g_psi_shrink, g_img_pinned; static vktl_psi g_psi;
 static vktl_cfg img_cfg(void) { return vktl_cfg_default(); }
+enum { LFW_DEAD, LFW_LIMIT }; static int g_lfw; static int lfw_sub(int *w, int p, uint64_t t) { (void)w; (void)p; (void)t; return -1; } static void lfw_back(int *w, int p, uint64_t t) { (void)w; (void)p; (void)t; }   // (vka_lfwait.h: the time by part)
 static void img_limit_update(uint64_t f) { (void)f; }   // (each case sets g_img_lim)
 static int gpu_once_guard(void) { return 1; }
 static int gpu_allow(const vka_img *im, int guard) { (void)im; (void)guard; return 0; }
@@ -88,7 +94,7 @@ static int g_no_memory; static void *t_realloc(void *p, size_t n, const char *fn
 '''
 MAIN = r'''
 #undef realloc
-enum { NIMG = 1000, NID = 10000, MB = 1 << 20 };
+enum { NIMG = 6000, NID = 10000, MB = 1 << 20 };
 static uint64_t g_objs[NIMG]; static uint8_t g_mem[NIMG]; static int g_nimg, g_nid; static int g_names[NID + 1], g_id[NID + 1];   // g_names[k]: the image ID g_id[k] names
 static vka_img *image_at(const uint8_t *mem, int bytes_mb, uint64_t last) {
     vka_img *im = calloc(1, sizeof *im); im->no = g_nimg; im->serial = 100 + (uint64_t)g_nimg++; im->mem = mem; im->bytes = (uint64_t)bytes_mb * MB; im->refs = 1; im->last_frame = last;
@@ -120,8 +126,13 @@ static void targets(int superseded, int orphaned, int live) {
         g_objs[im->no] = o ? 0 : im->serial; nvn_hm_put(&g_tex_own, &im->serial, &g_objs[im->no]);
     }
 }
+// Frames until the sweep that starts now is over: at most DS_SLICES, and no frame asks about more images than its share
+static int sweep(int most) {
+    int f = 0; for (; f < 31; f++) { int a = g_asked; img_dead_sweep_locked(g_frame); img_dead_sweep_locked(g_frame); CHECK(g_asked - a <= most, "%d images in one frame", g_asked - a); g_frame++; }
+    return f;
+}
 int main(int argc, char **argv) {
-    const char *c = argc > 1 ? argv[1] : "";
+    const char *c = argc > 1 ? argv[1] : ""; if (argc > 2) g_bg = atoi(argv[2]);
     if (!strcmp(c, "sweep") || !strcmp(c, "sweep_no_list") || !strcmp(c, "sweep_short_list")) {   // (with no memory to list the IDs none of them is lost)
         g_no_memory = !strcmp(c, "sweep_no_list") ? 1 : !strcmp(c, "sweep_short_list") ? 2 : 0;
         targets(300, 20, 100); names(); img_dead_sweep_locked(g_frame);
@@ -151,6 +162,34 @@ int main(int argc, char **argv) {
         }
         CHECK(!gone(60) && !gone(61) && last != 60 && last != 61, "%d", last);
         img_evict_locked(big); img_evict_locked(kept); CHECK(g_ngone == 37, "%d images went", g_ngone); check_ids(3);
+    } else if (!strcmp(c, "named")) {   // an image whose object is gone and that a live texture ID still names stays; one walk of the registry answers for all of them
+        targets(0, 300, 100); names(); g_named = 1;
+        for (int k = 0; k < g_nid; k++) if (g_names[k] > 150) { name(g_id[k], 5000000); g_names[k] = -1; }
+        for (int k = 0; k < 256; k++) name(TREG_GPU + k, 5000000);
+        img_dead_sweep_locked(g_frame);
+        CHECK(g_ngone == 150, "%d images went", g_ngone); for (int i = 151; i <= 300; i++) CHECK(gone(i), "image %d", i);
+        if (g_bg) CHECK(g_reads <= 4 * (uint64_t)g_ntreg, "%llu entries of the registry read, it has %d", (unsigned long long)g_reads, g_ntreg);
+    } else if (!strcmp(c, "slices")) {   // many images, over several frames, with some gone, used, made or at another place of the list meanwhile
+        g_frame = 5000; targets(400, 1600, 3000); names(); int n = g_nlive;
+        img_dead_sweep_locked(g_frame); CHECK(g_asked <= 1024 && !g_ngone, "%d asked, %d went", g_asked, g_ngone); g_frame++;
+        for (int f = 0; f < 3; f++) { img_dead_sweep_locked(g_frame); g_frame++; } CHECK(!g_ngone, "%d", g_ngone);
+        vka_img *im[NIMG] = {0}; for (int i = 0; i < g_nlive; i++) im[g_live[i]->no] = g_live[i];
+        for (int no = 401; no <= 2000; no += 10) unref_locked(im[no]);   // 160 of the dead ones go by themselves
+        for (int no = 405; no <= 2000; no += 10) im[no]->last_frame = g_frame;   // 160 are used again
+        for (int no = 407; no <= 2000; no += 10) g_objs[no] = im[no]->serial;   // 160 have their object again
+        for (int i = 0; i < 50; i++) image(4, g_frame);
+        int before = g_ngone; for (int f = 0; f < 30; f++) { img_dead_sweep_locked(g_frame); g_frame++; }
+        CHECK(before == 160 && g_ngone == 400 + 1600 - 320, "%d images went", g_ngone);
+        for (int no = 405; no <= 2000; no += 10) CHECK(!gone(no) && !gone(no + 2), "image %d", no);
+        CHECK(g_nlive == n + 50 - g_ngone, "%d live", g_nlive);
+    } else if (!strcmp(c, "slow")) {   // reading takes long: each frame still does a thirtieth, so the sweep ends in time
+        targets(100, 100, 2800); g_tick = 100000; sweep(3001 / 30 + 32); CHECK(g_ngone == 200, "%d images went", g_ngone);
+    } else if (!strcmp(c, "kept")) {   // DM_VK_IMG_DEAD=0: nothing goes; the line is written 64 times, and then nothing is looked for
+        targets(20, 30, 100); names(); g_dead = 0; g_frame += 1000;
+        for (int f = 0; f < 70 * 60; f++) { img_dead_sweep_locked(g_frame); g_frame++; }
+        CHECK(!g_ngone && g_lines == 64, "%d went, %d lines", g_ngone, g_lines);
+        int a = g_asked; uint64_t r = g_reads; for (int f = 0; f < 120; f++) { img_dead_sweep_locked(g_frame); g_frame++; }
+        CHECK(g_asked == a && g_reads == r, "%d objects and %llu entries read for nothing", g_asked - a, (unsigned long long)(g_reads - r));
     } else { fprintf(stderr, "unknown case %s\n", c); return 1; }
     return 0;
 }
@@ -178,7 +217,9 @@ class Checks:
             function(desc, 'dirty'),
             function(tex, 'img_evict_locked'),
             between(tex, 'typedef struct { vka_img *im; uint64_t last; int gpu; } prune_ent;', '#include "vka_resscale.inc"'),
-            'static int img_registered_locked(vka_img *im) { (void)im; return 0; }\n',
+            function(tex, 'img_registered_locked'),
+            function(tex, 'img_dead_sweep_all'),
+            between(tex, 'enum { DS_LOOK', 'static void img_dead_sweep_locked(uint64_t cur_frame) {'),
             function(tex, 'img_dead_sweep_locked'),
             MAIN)), encoding='utf-8')
         r = subprocess.run([cc, '-std=gnu11', '-O1', '-g', '-w', '-Werror=implicit-function-declaration', '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
@@ -186,8 +227,8 @@ class Checks:
         if r.returncode:
             raise AssertionError(r.stderr)
 
-    def case(self, name):
-        r = subprocess.run([str(self.exe), name], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
+    def case(self, *args):
+        r = subprocess.run([str(self.exe), *args], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
         self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_a_sweep_of_dead_images_walks_the_registry_once(self):
@@ -196,6 +237,20 @@ class Checks:
     def test_a_sweep_loses_no_id_without_memory_for_the_list(self):
         self.case('sweep_no_list')
         self.case('sweep_short_list')
+
+    def test_the_sweep_of_before_does_the_same(self):   # DM_VK_IMG_BG=0
+        self.case('sweep', '0')
+        self.case('named', '0')
+
+    def test_an_orphan_a_live_texture_id_names_stays(self):
+        self.case('named')
+
+    def test_a_sweep_over_several_frames(self):   # its share of the images a frame; what went or was used meanwhile is left alone
+        self.case('slices')
+        self.case('slow')
+
+    def test_nothing_is_looked_for_once_the_kept_images_are_only_counted(self):
+        self.case('kept')
 
     def test_an_image_evicted_alone(self):
         self.case('one')
