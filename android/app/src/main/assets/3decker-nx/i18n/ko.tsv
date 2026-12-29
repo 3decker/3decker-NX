@@ -6742,3 +6742,5 @@ Reports are public. This one is deleted from the phone when it is sent, or after
 Deleted from this phone. It was not sent.	이 휴대폰에서 지웠어요. 보내지 않았어요.
 Private data was removed. Look through it before posting it in public.	개인 정보를 지웠어요. 공개된 곳에 올리기 전에 내용을 확인하세요.
 The log was not shared: {}	로그를 공유하지 않았어요: {}
+Join a world hosted in Recompia on a PC on the same Wi-Fi. Enter the host's IPv4 address.	같은 Wi-Fi에 있는 PC의 Recompia에서 호스트한 월드에 참가해요. 호스트의 IPv4 주소를 입력하세요.
+Enter the PC's address on this Wi-Fi: it starts with 192.168, 10 or 172.16 to 172.31.	이 Wi-Fi에서 쓰는 PC 주소를 입력하세요. 192.168, 10 또는 172.16~172.31로 시작해요.

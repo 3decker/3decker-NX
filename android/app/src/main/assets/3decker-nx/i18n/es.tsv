@@ -6510,3 +6510,5 @@ Reports are public. This one is deleted from the phone when it is sent, or after
 Deleted from this phone. It was not sent.	Borrado de este teléfono. No se envió.
 Private data was removed. Look through it before posting it in public.	Se quitaron los datos privados. Revísalo antes de publicarlo.
 The log was not shared: {}	No se compartió el registro: {}
+Join a world hosted in Recompia on a PC on the same Wi-Fi. Enter the host's IPv4 address.	Únete a un mundo alojado en Recompia en una PC del mismo Wi-Fi. Escribe la dirección IPv4 del host.
+Enter the PC's address on this Wi-Fi: it starts with 192.168, 10 or 172.16 to 172.31.	Escribe la dirección de la PC en este Wi-Fi: empieza por 192.168, 10 o de 172.16 a 172.31.

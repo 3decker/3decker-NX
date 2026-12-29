@@ -7,6 +7,12 @@ import java.util.List;
 final class LinkPlayConfig {
     private LinkPlayConfig() {}
     static final int PORT = 47600;
+    /**
+     * 3DECKER-NX: whether the Switch 2 host has the co-op module (s2/dm/third_party/pokopia-coop, or NX_COOP_VENDOR_DIR): without it Link Play does nothing, neither joining nor
+     * hosting, on the same Wi-Fi or over the internet, so its row is not shown. The module is not in this repository; a build that adds it sets this
+     * (dm/tools/tests/test_android_linkplay.py compares the two)
+     */
+    static final boolean MODULE = false;
     private static final String B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
     private static final class Address {
