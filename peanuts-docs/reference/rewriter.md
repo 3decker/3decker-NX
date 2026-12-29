@@ -250,6 +250,13 @@ To enroll a cut for any game's own module:
 - **Found on:** [Ace Attorney Investigations Collection](../../dm/games/010005501E68C000/README.md) (Unity 2022.3 IL2CPP): `main+0x1d271bc` and `+0x204ebec`.
 - **Check:** every module the rewriter accepted before comes out byte-identical.
 
+### An unframed pointer thunk with padding after it
+
+- **Symptom:** Core Keeper 1.3.0.5 (`010070201D1BA000`, the listed build) stops while its code is converted: `jump table 36a89f8 (not a table)` (report #3767).
+- **Cause:** `br x18` at main+0x36a89f8 jumps to no table, and no tail call form takes it. seedds/nxnative, whose jump solver is the same file as ours, rewrites this module; the one form of a `br x18` it reads and this rewriter did not is `tail_call_padded`: loads, moves and stores in a straight line, no frame, `ldr x18`, then `br x18` and only `nop` or `udf #0` up to the end the unwind entry gives. That the instruction has this form is inferred: the module was not available.
+- **Fix:** `tail_call_padded` from seedds/nxnative (`8950f2e`, `19fc0b2`), asked last, right before the stop, so every module that was rewritten before keeps its bytes and its pack stays current. The stop now also names the operations around the `br` (no operands), so a report tells which form is missing.
+- **Check:** `dm/tools/tests/test_tail_call.py`. Not tested with the game.
+
 ### Loaded method-pointer tail call before an error block
 
 - **Symptom:** `jump table 53e9c` while rewriting Warm Snow 2.1.4's Unity IL2CPP `main`, or `jump table 108bb70` on Ori and the Blind Forest: Definitive Edition.

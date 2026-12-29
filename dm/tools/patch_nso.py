@@ -2224,6 +2224,19 @@ def tail_call_at_end(insl, j, ldp_only=False):
         frame = {'sp', 'wsp', 'x29', 'w29', 'fp', 'x30', 'w30', 'lr'}
         return not any(frame & {q.reg_name(r) for r in q.regs_access()[1]} for q in insl[:j])
     return False
+def tail_call_padded(insl, j):
+    """An unframed, straight-line pointer thunk ending in br x18 and unreachable NOP or zero trap padding. 3DECKER-NX: asked last, where the rewrite would stop,
+    so no module that was rewritten before changes. From seedds/nxnative dm/tools/patch_nso.py (MIT, Copyright (c) 2026 nxnative contributors)"""
+    if j + 1 >= len(insl) or any(not (p.mnemonic == 'nop' or p.mnemonic == 'udf' and p.op_str == '#0') for p in insl[j + 1:]): return False
+    if any(b.address != a.address + 4 for a, b in zip(insl, insl[1:])): return False
+    for p in insl[:j]:
+        if p.mnemonic not in ('mov', 'ldr', 'ldrb', 'ldrh', 'ldur', 'ldurb', 'ldurh', 'ldp', 'add', 'str', 'strb', 'strh', 'stur', 'sturb', 'sturh', 'stp'): return False
+        if {p.reg_name(r) for r in p.regs_access()[1]} & {'sp', 'wsp', 'fp', 'lr', 'x29', 'w29', 'x30', 'w30'}: return False
+    for p in reversed(insl[:j]):
+        if not {'x18', 'w18'} & {p.reg_name(r) for r in p.regs_access()[1]}: continue
+        return p.mnemonic in ('ldr', 'ldp') and bool(re.fullmatch(r'x18, (x\d+, )?\[(x\d+|sp)(, #(0x[0-9a-f]+|\d+))?\]', p.op_str))
+    return False
+
 def tail_call(insl, j):
     """Keep the terminal rule, which proves no frame. A br x18 with code after it is a tail call only when the frame is provably gone: a jump inside a function needs that function's frame.
     A wrong accept is silent, where a rejection stops at `jump table <addr>`, so anything not proven here is rejected. Two forms (Warm Snow and Ori and the Blind Forest, Unity IL2CPP):
@@ -2501,7 +2514,8 @@ def analyse_fn(fa, fb):
                     tgt = proved[0].get(ins.address)
                     if tgt: guarded[ins.address] = (fa, fb, tgt); print(f'jump table {ins.address:x}: {len(tgt)} entries, proved over the function (jump_prove.py)')
                 if not tgt: tgt = registered_jump_table(PATCHES['JUMP_TABLES'].get(BUILD_ID, {}), ins.address, IMG, MOD.segments[1], *func_of(ins.address))   # 3DECKER-NX: read by a person, the profile's
-                assert tgt, f'jump table {ins.address:x} ({proved[1].get(ins.address, "not a dispatch")})'
+                if not tgt and tail_call_padded(insl, j): tails.append(ins.address); continue   # 3DECKER-NX: an unframed pointer thunk with padding after it
+                assert tgt, f'jump table {ins.address:x} ({proved[1].get(ins.address, "not a dispatch")}; {" ".join(p.mnemonic for p in insl[max(0, j - 8):j + 4])}; {j} before, {len(insl) - j - 1} after)'   # the operation names, no operand: which form a report's module has
                 tabjumps[ins.address] = tgt; continue
             jumps[ins.address] = (base, width)
     # No branch from outside may enter the middle of a window, except an out-of-line retry onto its store-exclusive (retry_block).  # PEANUTS (PR #164)
