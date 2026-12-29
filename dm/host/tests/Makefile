@@ -956,6 +956,11 @@ $(B)/t_rectime: t_rectime.c ../../gfx/nvn/nvn_obj.h $(VKA)/vka_rectime.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_rectime.c
 	$@
 run: $(B)/t_rectime
+# The dispatches recorded and not run, by reason (vka_dispmiss.h)
+$(B)/t_dispmiss: t_dispmiss.c $(VKA)/vka_dispmiss.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_dispmiss.c
+	$@
+run: $(B)/t_dispmiss
 # The recording thread's last segments (vka_segfront.h): the whole lookup's answers
 $(B)/t_android_segfront: t_android_segfront.c $(VKA)/vka_segfront.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -o $@ $<

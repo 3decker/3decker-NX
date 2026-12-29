@@ -29,6 +29,7 @@
 #include "vka_prepass.h"
 #include "vka_deaddraw.h"
 #include "vka_wbfollow.h"
+#include "vka_dispmiss.h"   // 3DECKER-NX
 #include "vka_rplist.h"
 #include "vka_vdef.h"
 #include <math.h>
@@ -4387,7 +4388,10 @@ void vka_wq_dump(void) {   // a GPU hang: what the copies of the lost submission
 int vka_mod_off(uint64_t addr, const char **name, uint64_t *off);   // vka_mem.c
 enum { DC_N = 256 };
 static struct { uint64_t key, caller, n, groups; } g_dc[DC_N]; static uint64_t g_dc_drop, g_dc_frame;
+// 3DECKER-NX: the recorded dispatches that do not get here (vka_dispmiss.h): g_vdm_why is what stops the one in hand if vka_dispatch returns now, VKDM_RAN once it was counted below
+static vkdm g_vdm; static vkdm_was g_vdm_was; static int g_vdm_why; static uint64_t g_vdm_key;
 static void disp_count(uint64_t key, uint64_t caller, uint64_t groups) {
+    g_vdm_why = VKDM_RAN;   // 3DECKER-NX
     uint64_t h = (key ^ caller * 0x9e3779b97f4a7c15ull) * 0xff51afd7ed558ccdull;
     for (int k = 0; k < DC_N; k++) {
         int i = (int)((h >> 56) + (uint64_t)k) % DC_N;
@@ -4417,6 +4421,7 @@ void vka_disp_census(uint64_t frame) {
         }
         VLOGQ(perf, "%s", b);
     }
+    { char m[900]; if (vkdm_text(m, sizeof m, &g_vdm, &g_vdm_was, frame, vka_mod_off)) VLOGQ(perf, "%s", m); }   // 3DECKER-NX
     memset(g_dc, 0, sizeof g_dc); g_dc_drop = 0; g_dc_frame = frame; g_disp_settled = g_disp_saved = vka_disp_cleared = 0;
 }
 // ---------- Dispatch objects (DM_VK_DISP_OBJ, diagnostic) ----------
@@ -4540,26 +4545,33 @@ static void infl_dump(uint64_t addr, uint64_t n, int binding, uint64_t key) {
     VLOG("%s", line);
 }
 void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
+    g_vdm_why = VKDM_OFF;
     if (!g_cb || vka_hung() || !draws_on() || !statics()) { g_skipped++; return; }
     if (!d->inited) vka_dstate_reset(d);
     vka_rp_end();
     vka_shader *sh[VKA_NSTAGE] = {0}; unsigned bad = 0;
+    g_vdm_why = VKDM_NOLIB;
     if (!resolve(d->cprog, 5, &sh[5], &bad)) SKIP("dispatch skipped: no shader library");
+    g_vdm_why = (bad & VKA_BAD_MISSING) ? VKDM_MISSING : bad ? VKDM_REFUSED : VKDM_NOSHADER;
     if (bad) { g_skipped++; SKIP_COUNT(bad); return; }   // (a missing compute shader: logged once per key by vka_shader.c miss_compute; resolved again when the layer grows)
     if (!sh[5]) SKIP("dispatch with no compute shader bound: skipped");
+    g_vdm_key = sh[5]->key; g_vdm_why = VKDM_NDVE;
     if (VKA_ENV("DM_VK_SKIP_NDVE", 1) && vka_is_ndve_key(sh[5]->key)) {
         if (vka_nan_on()) vka_tex_watch_dispatch(sh[5]->key);
         vka_barrier(g_cb);
         g_dispatches++;
         return;
     }
+    g_vdm_why = VKDM_LAYOUT;
     vka_layout lay; if (!vka_layout_of(sh, 1, &lay)) SKIP("dispatch skipped: no pipeline layout");
     if (vka_nan_on()) vka_tex_watch_dispatch(sh[5]->key);
     d->b.dispatch[0] = (uint32_t)dp->x; d->b.dispatch[1] = (uint32_t)dp->y; d->b.dispatch[2] = (uint32_t)dp->z; d->b.nvn2 = (uint32_t)vka_nvn2();
     VkBuffer ib = VK_NULL_HANDLE; VkDeviceSize io = 0;
+    g_vdm_why = VKDM_ARGS;
     if (dp->ind && (!vka_indirect_range(dp->ind, 12, &ib, &io) || (io & 3))) SKIPD(VKS_GUESTMEM, "indirect dispatch arguments at %#llx are not in placed guest RAM: skipped", (unsigned long long)dp->ind);
     uint32_t sb = spill_bytes(sh[5]); uint64_t ns = 0;   // shared memory in the spill buffer: the slices this dispatch binds (spill_buf)
     if (sb) {
+        g_vdm_why = VKDM_SPILL;
         if (!spill_buf(sb)) SKIP("dispatch of %016llx skipped: no shared memory spill buffer of %u bytes", (unsigned long long)sh[5]->key, sb);
         uint64_t cap = g_spill_cap / sb, total = dp->ind ? cap : (uint64_t)(dp->x > 0 ? dp->x : 0) * (uint64_t)(dp->y > 0 ? dp->y : 0) * (uint64_t)(dp->z > 0 ? dp->z : 0);
         ns = total < cap ? total : cap; if (!ns) ns = 1;
@@ -4571,7 +4583,9 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     walk_all(d, sh);
     int keep = VKA_ENV("DM_VK_CS_KEEP", 1) && vkck_single_writer(sh[5]->e, sh[5]->b, dp->x, dp->y, dp->z, dp->ind);   // 3DECKER-NX
     VkPipeline p = cs_pipe(sh[5], &lay, !keep);   // (from the walk: the retyped pipeline or the base one, only the one dispatched)
+    g_vdm_why = VKDM_OFF;
     if (vka_hung()) return;   // a hang declared while the pipeline was made (this fork)
+    g_vdm_why = vks_pipeline_counts(vka_pso_wait) ? VKDM_PIPE : VKDM_PENDING;
     if (!p) { g_skipped++; if (vks_pipeline_counts(vka_pso_wait)) g_skip_dev[VKS_PIPELINE]++; return; }
     if (g_do_nk || g_do_all) dobj_note(sh[5]->key, g_wk.r[5], g_wk.n[5]);   // DM_VK_DISP_OBJ (g_do_nk -1: not read yet)
     ind_note_dispatch(sh[5]->key, g_wk.r[5], g_wk.n[5]);   // DM_VK_IND_PEEK=4: who may write indirect arguments
@@ -4607,6 +4621,7 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     // own pipeline is made above (vka_cs_pipeline) whatever the mode, so 0 runs it at once; FSR's and SGSR's pipelines are made at their first use (nf_pipe, ndsr_sgsr);
     // fmt_ok is the device's answer for the formats, the same in every mode. Each change is logged once ("NDSR upscaler: DM_VK_NDSR=..."), and a network that a choice can
     // replace is reported to the launcher (nxhost_ndsr_status), which shows the panel's Upscaler rows only then
+    g_vdm_why = VKDM_UPSCALER;
     { static int fmt_ok = -1, noted, last = -1; static VkFormat blit_src, blit_dst;
       int mode = VKA_ENV("DM_VK_NDSR", 4), on = mode > 0;
       // Every variant of Donkey Kong Bananza's network: the exact 2x one (14a8aaf3e0a9edbd) and the others the game picks at other ratios (9e5597e2fcfc3c2f at 1.833: 27 ms of
@@ -4701,12 +4716,14 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
         }
       } }
   ndsr_net:
+    g_vdm_why = g_wk.n[5] < 0 ? VKDM_WALK : VKDM_BIND;
     { int rc = vka_tbuf_recopy();   // DM_VK_TBUF_RECOPY (vka_tbuf.c)
       for (int i = 0; i < g_wk.n[5]; i++) if (g_wk.r[5][i].what == VKA_R_TEX && g_wk.r[5][i].tid && (rc ? (g_wk.r[5][i].dim & DMSH_VK_DIM_MASK) != 5 && vka_tex_id_is_buffer(g_wk.r[5][i].tid) : vka_tbuf_pending(g_wk.r[5][i].tid, g_wk.r[5][i].dim))) {
           if (rc) vka_tbuf_refresh_force(g_wk.r[5][i].tid, g_wk.r[5][i].dim, g_cb);
           else vka_tbuf_refresh(g_wk.r[5][i].tid, g_wk.r[5][i].dim, g_cb);   // buffer textures read as images: their copies (vka_tbuf.c; no pass is open)
       } }
     if (!bind_sets(d, sh, &lay, VK_PIPELINE_BIND_POINT_COMPUTE, &c0, 0, NULL)) { g_skipped++; return; }
+    g_vdm_why = VKDM_SWITCH;
     if (dp->ind && c0.buf) {   // the group counts the GPU wrote, into c0's dispatch words before the dispatch reads them (nvn_mtl.m g_c0_dim_buf); NVN2 reads them at c0 + 4 too
         vka_disp_settle(g_cb);   // (a copy: after the dispatches before it, as before; "Dispatch order")
         VkBufferCopy c[2] = {{io, c0.off + DMSH_C0_DISPATCH, 12}, {io, c0.off + DMSH_C0_DISPATCH_NVN2, 12}};
@@ -4777,6 +4794,15 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     }
     g_dispatches++;
 }
+// 3DECKER-NX: one OP_DISPATCH record: run, or counted with what stopped it (vka_dispmiss.h). cond: a render condition leaves it out. The key of one stopped before its shader was
+// found is the one nvnProgramSetShaders made, never hashed here (the code may not be written yet)
+void vka_dispatch_op(vka_dstate *d, const p_dispatch *dp, int cond) {
+    g_vdm_key = 0; g_vdm_why = cond ? VKDM_COND : VKDM_NOCB;
+    if (!cond && g_cb) vka_dispatch(d, dp);
+    if (g_vdm_why != VKDM_RAN && !g_vdm_key) { uint8_t md[6][8]; if (d->cprog && (nvn_prog_keys_ready(d->cprog, md) & 1)) g_vdm_key = vka_shlib_key(md[0]); }   // (a look by its address: the program may be gone)
+    vkdm_op(&g_vdm, g_vdm_why, g_vdm_key, dp->caller);
+}
+void vka_draw_cond(void) { vkdm_inc(&g_vdm.cond_draws); }   // 3DECKER-NX: a draw a render condition left out
 void vka_draw_stats(uint64_t *draws, uint64_t *skipped, uint64_t *dispatches, uint64_t *pipelines) {
     if (draws) *draws = g_draws; if (skipped) *skipped = g_skipped; if (dispatches) *dispatches = g_dispatches; if (pipelines) *pipelines = 0;
 }
