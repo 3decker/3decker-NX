@@ -1743,7 +1743,6 @@ decoded:
             }
             vk.vkCmdCopyBufferToImage(g_cb, s_dec.buf, im->img, VK_IMAGE_LAYOUT_GENERAL, (uint32_t)n, rg);
         }
-        if (used_gpu_dec || im->mali_astc_out) vka_dyn_invalidate();   // 3DECKER-NX: the decoder's set took the place of the dispatches' last push (vka_draw.c push_same)
         vka_img_written(im);
         g_stat_ops++;
         mali_xfer_barrier(g_cb);

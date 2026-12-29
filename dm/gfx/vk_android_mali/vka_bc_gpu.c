@@ -195,6 +195,7 @@ int vka_bc_gpu_dispatch(VkCommandBuffer cb, int nvn_format,
     };
     vk.vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_bc_pipe[pipe_idx]);
     vk.vkCmdPushDescriptorSetKHR(cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_bc_lay, 0, 2, wr);
+    vka_dyn_push_lost(cb);   // 3DECKER-NX
     vk.vkCmdPushConstants(cb, g_bc_lay, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof pc, &pc);
     vk.vkCmdDispatch(cb, (width + 7u) / 8u, (height + 7u) / 8u, depth);
 
