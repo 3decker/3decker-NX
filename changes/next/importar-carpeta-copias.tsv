@@ -1,0 +1,9 @@
+games	-
+area	partidas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si al importar una partida eliges una carpeta con varias copias de seguridad, ahora puedes escoger cuál también en juegos de Switch 2, y la carpeta entera nunca se importa como si fuera la partida (eso podía cerrar Mario Kart World). Tu partida actual se copia antes, como siempre.
+pt	Se ao importar um jogo salvo você escolher uma pasta com vários backups, agora pode escolher qual também em jogos de Switch 2, e a pasta inteira nunca é importada como se fosse o jogo salvo (isso podia fechar o Mario Kart World). Seu jogo salvo atual é copiado antes, como sempre.
+en	If you pick a folder with several backups when you import a save, you can now choose which one in Switch 2 games too, and the whole folder is never imported as if it were the save (that could close Mario Kart World). Your current save is copied first, as always.
+source	after Alpine 2.0.868 (GPL-3.0): SaveZip.backups, importRoot and ready in both launchers; SaveZipJvmTest; not run on a phone

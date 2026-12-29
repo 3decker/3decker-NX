@@ -122,6 +122,7 @@ int vka_state_op(vka_dstate *d, uint32_t op, const void *a) {
     switch (op) {
     case OP_SET_TEX_POOL: case OP_SET_SAMP_POOL: { int tex = op == OP_SET_TEX_POOL, lo = 0, b = nvn_dpool_base_first(((const p_set_pool *)a)->pool, tex, &lo);   // PEANUTS(upstream-candidate): with its first ID
         if (b != (tex ? d->b.tex_base : d->b.samp_base) && VKA_ENV("DM_VK_SAMP_LOG", 0)) { static _Atomic int n_; if (atomic_fetch_add(&n_, 1) < 40) VLOG("%s pool bound at replay: base %d (was %d)", tex ? "texture" : "sampler", b, tex ? d->b.tex_base : d->b.samp_base); }   // PEANUTS: DM_VK_SAMP_LOG: the first 40 changes of the bound pools
+        if (tex) vka_bind_tex_zero = vka_tex_zero;   // 3DECKER-NX
         if (tex) d->b.tex_base = b, d->b.tex_first = lo; else d->b.samp_base = b, d->b.samp_first = lo; break; }   // PEANUTS(upstream-candidate)
     case OP_BIND_PROGRAM: { const p_bind_program *b = a;
         const prog_t *bp = own_prog(d, b->prog);   // the queue's own copy: the record's is in the game's command memory, the binding lasts into later submissions
@@ -3760,12 +3761,12 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
     int warm = !p && vka_pso_last_pending();   // PEANUTS: being made in the background, not refused (g_skip_warm)
     // PEANUTS begin: with DM_VK_PSO_ASYNC a pipeline the cache lacks is made in the background and its draws skipped until then. Not the draws whose result the game
     // keeps (vka_psosync.h vkps_why: a draw into a target of at most 64x64 of the game's pixels, or 128x128 a layer for a layered one, a draw that writes memory
-    // or runs with the rasterizer off, a draw into a block-compressed target drawn through its shadow and copied back at the pass end): theirs is made now, on the
+    // or runs with the rasterizer off, a draw into a block-compressed target drawn through its shadow and copied back at the pass end, a material tile): theirs is made now, on the
     // frame path (Super Mario Odyssey stayed black for a whole first run; Mario Golf: Super Rush kept a black Mii face). Looked at only when a
     // pipeline is missing. A fixed rule, no switch
     if (!p && !mesh) {
         float rf = R.rsf > 0.f ? R.rsf : 1.f;   // (the target in the game's own pixels: DM_RES_SCALE)
-        vkps_draw q = {.writes = d->rast_discard || draw_writes(sh, d), .w = (uint32_t)(R.full_w / rf + 0.5f), .h = (uint32_t)(R.full_h / rf + 0.5f), .layers = R.layers};
+        vkps_draw q = {.writes = d->rast_discard || draw_writes(sh, d), .w = (uint32_t)(R.full_w / rf + 0.5f), .h = (uint32_t)(R.full_h / rf + 0.5f), .layers = R.layers, .key = &k};
         for (int i = 0; i < R.nbc && !q.copyback; i++) if (!R.bc[i].zb) q.copyback = 1;   // (bcrt_attach's shadow, copied back by bcrt_flush; zrt_attach's staging buffer zb is not this kind)
         int why = vkps_why(&q);
         if (why) { p = vka_gfx_pipeline_now(sh, why, ind != 0 || mdi != 0 ? -1 : (long long)(dw ? dw->count : di->count), q.w, q.h); warm = 0; }   // (none now: refused)
@@ -4530,7 +4531,7 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     }
     g_vdm_why = VKDM_LAYOUT;
     vka_layout lay; if (!vka_layout_of(sh, 1, &lay)) SKIP("dispatch skipped: no pipeline layout");
-    int may_skip = !vkps_single_buffer_writer(sh[5]->e, sh[5]->b, dp->x, dp->y, dp->z, dp->ind);
+    int may_skip = !vkps_single_buffer_writer(sh[5]->e, sh[5]->b, dp->x, dp->y, dp->z, dp->ind) && !vkps_small_image_writer(sh[5]->e, sh[5]->b, dp->x, dp->y, dp->z, dp->ind);
     VkPipeline p = vka_cs_pipeline_frame(sh[5], &lay, may_skip);   // (VK_NULL_HANDLE while being made in the background, DM_VK_CS_ASYNC: the dispatch skipped)
     if (vka_nan_on()) vka_tex_watch_dispatch(sh[5]->key);
     g_vdm_why = p ? VKDM_OTHER : vka_pso_last_pending() ? VKDM_PENDING : VKDM_PIPE;

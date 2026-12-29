@@ -277,6 +277,7 @@ final class ExitWatch {
         digesting = true;
         new Thread(() -> {
             LogDigest.Verdict v = digest(a, log, rec, end);
+            String room = PhoneRoom.full(log);   // 3DECKER-NX: something found the storage full
             UI.post(() -> {
                 digesting = false;
                 if (a.isFinishing() || a.isDestroyed()) return;
@@ -285,7 +286,7 @@ final class ExitWatch {
                 String url = v == null ? null : v.docUrl();
                 String likely = LogDigest.likely(v, end.why);
                 FixFinder.Fix fix = FixOffer.find(a, v, rec);   // "Try: <row>" for this end (FixFinder), on the notice and on What it means
-                AlertDialog.Builder b = new PadFocus.Builder(a).setTitle(ExitNotice.TITLE()).setMessage(S2Hooks.t(a, ExitNotice.message(rec.get("name"), end.why, likely)))   // 3DECKER-NX: "Likely cause: " and the rule's sentence in the app's language
+                AlertDialog.Builder b = new PadFocus.Builder(a).setTitle(ExitNotice.TITLE()).setMessage(S2Hooks.t(a, ExitNotice.message(rec.get("name"), end.why, likely)) + (room == null ? "" : "\n\n" + S2Hooks.t(a, room)))   // 3DECKER-NX: "Likely cause: " and the rule's sentence in the app's language
                         .setPositiveButton(android.R.string.ok, null);
                 AlertDialog[] self = new AlertDialog[1];
                 FixOffer.add(a, b, fix, rec, reportButton(a, rec, end, v, log, () -> { if (self[0] != null) self[0].dismiss(); }));   // 3DECKER-NX: Send a report (S2Hooks.report), Share log stays

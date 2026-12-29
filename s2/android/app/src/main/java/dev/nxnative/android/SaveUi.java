@@ -283,14 +283,27 @@ final class SaveUi {
                 if (in == null) throw new IOException("the zip cannot be opened");
                 SaveZip.unpack(in, st);
             }
-            return SaveZip.importRoot(st);
+            List<File> several = SaveZip.backups(st, g.titleId);   // 3DECKER-NX: a folder of backups: the player picks one
+            return several.isEmpty() ? SaveZip.importRoot(st) : SaveZip.ready(several);
         }, (r, err) -> {
             if (err != null) {
                 SaveStore.deleteTree(st);
-                Ui.explain(a, Tx.s(R.string.game_not_imported), tree ? Tx.s(R.string.game_folder_not_a_save) : Tx.s(R.string.game_zip_not_a_save), err + "\n" + doc).setPositiveButton(android.R.string.ok, null).show();
+                Ui.explain(a, Tx.s(R.string.game_not_imported), SaveZip.SEVERAL.equals(err) ? S2Hooks.t(a, err) : tree ? Tx.s(R.string.game_folder_not_a_save) : Tx.s(R.string.game_zip_not_a_save), err + "\n" + doc).setPositiveButton(android.R.string.ok, null).show();
                 return;
             }
-            confirm(a, g, (File) r, tree ? Tx.s(R.string.game_the_picked_folder) : Tx.s(R.string.game_the_picked_zip), () -> SaveStore.deleteTree(st));
+            String what = tree ? Tx.s(R.string.game_the_picked_folder) : Tx.s(R.string.game_the_picked_zip);
+            Runnable clean = () -> SaveStore.deleteTree(st);
+            if (r instanceof List) {
+                @SuppressWarnings("unchecked") List<File> list = (List<File>) r;
+                String[] labels = new String[list.size()];
+                for (int i = 0; i < labels.length; i++) labels[i] = SaveZip.backupLabel(list.get(i)) + (i == 0 ? " (" + S2Hooks.t(a, "newest") + ")" : "");
+                boolean[] picked = {false};
+                new PadFocus.Builder(a).setTitle(S2Hooks.t(a, "{} backups of {}. Import which?").replaceFirst("\\{\\}", String.valueOf(list.size())).replace("{}", g.name))
+                        .setItems(labels, (d, w) -> { picked[0] = true; confirm(a, g, list.get(w), what + " (" + SaveZip.backupLabel(list.get(w)) + ")", clean); })
+                        .setNegativeButton(Tx.s(R.string.common_cancel), null).setOnDismissListener(d -> { if (!picked[0]) clean.run(); }).show();
+                return;
+            }
+            confirm(a, g, (File) r, what, clean);
         });
     }
 

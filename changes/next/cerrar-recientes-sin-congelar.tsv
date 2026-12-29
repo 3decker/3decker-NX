@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Al salir de un juego o cerrarlo desde las apps recientes, la app ya no debería quedarse congelada si los gráficos tardan en terminar: espera un momento y sigue. Tu partida guardada queda siempre entera: la última que el juego terminó de guardar. También en juegos de Switch 2. En prueba.
+pt	Ao sair de um jogo ou fechá-lo pelos apps recentes, o app não deve mais congelar se os gráficos demorarem a terminar: ele espera um momento e segue. Seu jogo salvo fica sempre inteiro: o último que o jogo terminou de salvar. Também em jogos de Switch 2. Em teste.
+en	When you leave a game or close it from the recent apps, the app should no longer freeze if the graphics take long to finish: it waits a moment and goes on. Your save is always whole: the last one the game finished saving. In Switch 2 games too. Being tested.
+source	after Alpine 2.0.901 (GPL-3.0), with a bounded wait in onStop: HostEvents.java in both launchers; test_android_host_events.py: order and limits on the JVM, and 300 kills per engine with its own pause and commit code, the save always whole and never older than the last commit; not run on a phone

@@ -108,6 +108,13 @@ static inline int vkpg_big_driver(int turnip, const char *driver_info, int on) {
 static inline int vkpg_big(int big_driver, uint64_t bytes) { return big_driver && bytes >= VKPG_BIG_BYTES; }
 // 1 = stop the step: MemAvailable (MiB; 0 = not known) is under the floor (0 = no check)
 static inline int vkpg_low_mem(uint64_t avail_mb, uint64_t floor_mb) { return floor_mb && avail_mb && avail_mb < floor_mb; }
+// 3DECKER-NX: the background thread that prepares programs while the game runs (vka_pso.c pf_main) has the same guard: a program a run was killed in is left to the draws,
+// and with little memory or most of the process's memory maps in use it makes none for now. Peanuts Native #4050 (marcinsz89, GPL-3.0)
+enum vkpg_pf_action { VKPG_PF_RUN, VKPG_PF_SKIP, VKPG_PF_STOP };
+static inline enum vkpg_pf_action vkpg_pf_check(const uint64_t *skip, size_t nskip, uint64_t h, uint64_t avail_mb, uint64_t floor_mb, int maps_full) {
+    if (vkpg_low_mem(avail_mb, floor_mb) || maps_full) return VKPG_PF_STOP;
+    return nskip && vkpg_has(skip, nskip, h) ? VKPG_PF_SKIP : VKPG_PF_RUN;
+}
 
 // The ordinary list leaves one worker below the parallel threshold. That worker, like the single compute
 // warmer, needs half the threshold. On a driver that only warms learned keys the full floor still applies.

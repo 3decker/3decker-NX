@@ -17,6 +17,16 @@ static void check_null_shader(void) {
     uint32_t in[4] = {0x39427028, 0x7100051f, 0x5400010d, 0x7100091f}; assert(ue_null_shader(in, 0x9c, 0)); assert(!ue_null_shader(in, 0x9c, 0x7000)); assert(!ue_null_shader(in, 0x98, 0));
     in[2] = 0x5400010c; assert(!ue_null_shader(in, 0x9c, 0)); in[2] = 0x5400020d; assert(ue_null_shader(in, 0x9c, 0)); in[0] ^= 1; assert(!ue_null_shader(in, 0x9c, 0));
 }
+// Unreal's garbage collection watchdog (ue_gc_stuck): only its five instructions and a null pointer, only the game they were read in, and not for ever
+static void check_gc_stuck(void) {
+    uint32_t in[5] = {0xb0012348, 0xf9412108, 0xf9000113, 0xf9400bf3, 0xa8c27bfd}; assert(ue_gc_stuck(in, 0, 0)); assert(!ue_gc_stuck(in, 8, 0)); assert(!ue_gc_stuck(in, 0, 0x1000));
+    for (int i = 0; i < 5; i++) { in[i] ^= 1; assert(!ue_gc_stuck(in, 0, 0)); in[i] ^= 1; }
+    assert(ue_gc_game(0x0400245021D2C000ull) && !ue_gc_game(0x040032B023CA4000ull) && !ue_gc_game(0));
+    ue_gc_wait w = {0}; uint64_t t = 1000;
+    for (; t < 1000 + UE_GC_WAIT_S; t += 10) assert(ue_gc_go_on(&w, t));
+    assert(!ue_gc_go_on(&w, t));                            // a wait that never ends
+    assert(ue_gc_go_on(&w, t + UE_GC_GAP_S + 1));           // another one, later
+}
 void dm_guest_write_prepare(void *p, size_t n) { (void)p; assert(n == 4); writes++; }
 
 enum { SIZE = 0x30000 };
@@ -43,7 +53,7 @@ static void check(int which) {
 }
 
 int main(void) {
-    check_null_shader();
+    check_null_shader(); check_gc_stuck();
     // Each process starts the one-time lookup with fresh state
     for (int i = 0; i < 3; i++) {
         pid_t p = fork(); assert(p >= 0);

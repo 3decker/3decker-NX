@@ -21,7 +21,7 @@ final class ExitRequest {
     /** GameActivity.endProcess: 0.3 s, the lower screen's cover (2 s at most), the background step (3 s at most); past it the process is ended from ExitSteps */
     private static final int END_MS = 8000;
     private static final Handler UI = new Handler(Looper.getMainLooper());
-    private static final ExitSteps STEPS = new ExitSteps(UI::post, ExitRequest::ask, () -> { }, ExitRequest::kill, TIMEOUT_MS + 2000, 1000, END_MS, 1000);
+    private static final ExitSteps STEPS = new ExitSteps(UI::post, ExitRequest::ask, () -> { }, ExitRequest::kill, TIMEOUT_MS + HostEvents.SETTLE_MS + 2000, 1000, END_MS, 1000);
     private static volatile Runnable notice;
 
     private ExitRequest() {}
@@ -31,7 +31,7 @@ final class ExitRequest {
 
     /**
      * Asks the game to finish (message 4 when it holds the exit lock) and runs end once on the main thread when it has, at once when it holds no lock, or after 15 s;
-     * after 17 s also when the host itself does not answer (a GPU that hangs as the game is resumed). A second stop a second or more after the first ends at once.
+     * after 20 s also when the host itself does not answer (a GPU that hangs as the game is resumed). A second stop a second or more after the first ends at once.
      * A host without the entry point ends at once
      */
     static void then(Context c, Runnable end) {
@@ -45,6 +45,7 @@ final class ExitRequest {
 
     private static void ask() {
         try {
+            Native.EVENTS.settle(HostEvents.SETTLE_MS);   // the screen's own events first: what the background step saves is saved before the end
             int r = Native.requestExit(TIMEOUT_MS);
             if (r > 0) Native.note(r == 1 ? "stop: the game wrote what it holds (exit request handling section left)" : "stop: the game did not leave the exit request handling section within 15 s");
         } catch (Throwable e) { /* UnsatisfiedLinkError: a launcher library without requestExit: it ends at once */ }

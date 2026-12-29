@@ -23,6 +23,7 @@ HARNESS = r'''
 #include <sys/resource.h>
 #include <time.h>
 #include <unistd.h>
+#include "vk_android/vka_psoguard.h"
 
 #define pthread_setname_np(t, n) ((void)0)
 #define VKA_NSTAGE 8
@@ -34,7 +35,15 @@ static _Atomic int g_prefetch_mode = 1;
 static _Atomic int g_as_depth = 0;
 static _Atomic uint64_t g_opt_waiting = 0;
 static _Atomic int g_pw_running = 0;
-static _Atomic int g_pcl_due = 0;
+static _Atomic int g_pcl_due = 0, g_pl_due = 0;
+static size_t g_learn_saved = 0;
+static uint64_t g_pg_skip[VKPG_SKIP_MAX]; static size_t g_pg_nskip = 0; static _Atomic uint32_t g_pg_skipped = 0; static uint64_t g_pg_floor = 1024;
+static _Atomic int g_pp_maps = 0, g_pp_maps_max = 0;
+static _Atomic uint64_t g_test_mem = 8192, g_test_slot = 0, g_in_slot = 0; static _Atomic int g_test_maps = 0;
+static void pg_open(void) {}
+static void pg_slot(int me, uint64_t h) { assert(me == 0); atomic_store(&g_test_slot, h); }
+static uint64_t mem_avail_mb(void) { return atomic_load(&g_test_mem); }
+static int pp_maps_full(void) { return atomic_load(&g_test_maps); }
 static _Atomic uint64_t g_pcl_made = 0;
 static _Atomic uint64_t g_pf_set = 0, g_pf_new = 0, g_pf_made = 0, g_pf_ns = 0;
 static _Atomic uint32_t g_pairs_done = 0, g_learn_done = 0;
@@ -82,6 +91,7 @@ static pthread_mutex_t g_pl_mu = PTHREAD_MUTEX_INITIALIZER;
 
 static int prog_parts(const lrec *r) {
     (void)r;
+    atomic_store(&g_in_slot, atomic_load(&g_test_slot));
     atomic_fetch_add(&g_prog_parts_calls, 1);
     return 1;
 }
@@ -186,6 +196,29 @@ int main(void) {
     assert(atomic_load(&g_prog_parts_calls) == 14);
     assert(atomic_load(&g_usleep_total_us) == 0);
 
+    /* 5. the guard: the program is noted while it is made, and no longer afterwards */
+    { lrec r = make_rec(14); assert(atomic_load(&g_in_slot) == lrec_hash(&r)); }
+    assert(atomic_load(&g_test_slot) == 0);
+    /* a program an earlier run ended in is passed over, the next one is made */
+    { lrec r = make_rec(15); g_pg_skip[0] = lrec_hash(&r); g_pg_nskip = 1; pf_push(&r, 1); }
+    { lrec r = make_rec(16); pf_push(&r, 1); }
+    assert(wait_eq_u32(&g_learn_done, 16, 2000));
+    assert(atomic_load(&g_prog_parts_calls) == 15 && atomic_load(&g_pg_skipped) == 1);
+    /* with little memory nothing is made, what the game sets is still learned and marked to be written; it goes on when there is memory again */
+    atomic_store(&g_pl_due, 0); atomic_store(&g_test_mem, 500);
+    for (uint64_t i = 17; i <= 19; i++) { lrec r = make_rec(i); pf_push(&r, 1); }
+    assert(wait_eq_size(NULL, 19, 1000));
+    nanosleep(&(struct timespec){ 0, 50000000 }, NULL);
+    assert(atomic_load(&g_prog_parts_calls) == 15 && atomic_load(&g_learn_done) == 16 && atomic_load(&g_pl_due) == 1);
+    atomic_store(&g_test_mem, 8192);
+    assert(wait_eq_u32(&g_learn_done, 19, 5000));
+    assert(atomic_load(&g_prog_parts_calls) == 18);
+    atomic_store(&g_test_maps, 1);
+    { lrec r = make_rec(20); pf_push(&r, 1); }
+    assert(wait_eq_size(NULL, 20, 1000));
+    nanosleep(&(struct timespec){ 0, 50000000 }, NULL);
+    assert(atomic_load(&g_prog_parts_calls) == 18);
+
     return 0;
 }
 '''
@@ -198,13 +231,14 @@ class PsoPfPacingTests(unittest.TestCase):
         p_prec = source.index('static uint64_t prec_hash(')
         p_pl = source.index('static int pl_add(', p_prec)
         p_slurp = source.index('static void *pl_slurp(', p_pl)
-        p_pf = source.index('typedef struct pf_job {', p_slurp)
+        p_pf = source.index('#define PF_RETRY_NS ', p_slurp)
         p_pf_end = source.index('void vka_pso_prefetch(', p_pf)
 
         c_src = (HARNESS
                  .replace('PREC_HASH', source[p_prec:p_pl])
                  .replace('PL_ADD', source[p_pl:p_slurp])
-                 .replace('PF_CODE', source[p_pf:p_pf_end]))
+                 .replace('PF_CODE', source[p_pf:p_pf_end].replace('PF_RETRY_NS 10000000000ull', 'PF_RETRY_NS 1000000000ull')))
+        self.assertIn('PF_RETRY_NS 1000000000ull', c_src)
 
         with tempfile.TemporaryDirectory(prefix='peanuts-pf-pacing-') as td:
             path = Path(td)
@@ -212,7 +246,7 @@ class PsoPfPacingTests(unittest.TestCase):
             src.write_text(c_src, encoding='utf-8', newline='')
             hostcc.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                             '-Wno-parentheses', '-Wno-unused-function', '-pthread', '-fsanitize=address,undefined',
-                            str(src), '-o', str(exe)], check=True)
+                            f'-I{ROOT / "dm/gfx"}', str(src), '-o', str(exe)], check=True)
             subprocess.run([str(exe)], cwd=td, check=True)
 
 

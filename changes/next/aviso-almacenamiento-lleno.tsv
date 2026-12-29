@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Si al teléfono le quedan menos de 3 GB libres, la app te avisa antes de jugar (una vez al día por juego, y siempre puedes seguir). Y si un juego se cierra porque el almacenamiento estaba lleno, el aviso te lo dice. También en juegos de Switch 2.
+pt	Se restarem menos de 3 GB livres no celular, o app avisa antes de jogar (uma vez por dia por jogo, e você sempre pode continuar). E se um jogo fechar porque o armazenamento estava cheio, o aviso diz isso. Também em jogos de Switch 2.
+en	If the phone has less than 3 GB free, the app tells you before you play (once a day per game, and you can always go on). And if a game closes because the storage was full, the notice says so. In Switch 2 games too.
+source	after Alpine 2.0.899 (GPL-3.0): PhoneRoom.java in both launchers, the free space of the app's cache folder (the host's TMPDIR, where RAM saver's file is) and the log's No space left on device lines; test_android_phone_room.py; not run on a phone

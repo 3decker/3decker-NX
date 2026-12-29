@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Con poca memoria libre, la app deja de preparar sombreadores por adelantado durante la partida, y salta el que estaba haciendo cuando Android cerró el juego la vez anterior. Debería haber menos cierres por falta de memoria en los primeros minutos. En prueba.
+pt	Com pouca memória livre, o app para de preparar shaders antecipadamente durante a partida e pula o que estava fazendo quando o Android fechou o jogo da vez anterior. Deve haver menos fechamentos por falta de memória nos primeiros minutos. Em teste.
+en	With little free memory, the app stops preparing shaders ahead while you play, and skips the one it was making when Android closed the game the time before. There should be fewer closes for lack of memory in the first minutes. Being tested.
+source	vka_pso.c pf_main and vka_psoguard.h vkpg_pf_check (Adreno and Mali), after Peanuts Native #4050 (marcinsz89, GPL-3.0); ours looks again every 10 s where theirs stops for the run. The Switch 2 engine has no such thread. t_android_psoguard, test_pso_pf_pacing. Not run on a phone

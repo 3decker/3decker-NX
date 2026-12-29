@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	La granja y los personajes ya no deberían verse borrosos en STORY OF SEASONS: Friends of Mineral Town: la app no leía una textura que el juego usa para saber qué queda enfocado. Puede ayudar a otros juegos con el mismo problema. En prueba.
+pt	A fazenda e os personagens não devem mais aparecer borrados em STORY OF SEASONS: Friends of Mineral Town: o app não lia uma textura que o jogo usa para saber o que fica em foco. Pode ajudar outros jogos com o mesmo problema. Em teste.
+en	The farm and characters should no longer look blurry in STORY OF SEASONS: Friends of Mineral Town: the app did not read a texture the game uses to know what is in focus. It may help other games with the same problem. Being tested.
+source	vka_treg.h TREG_ZERO, vka_tex.c vka_tex_zero, vka_bind.c vka_walk (Adreno and Mali), after Peanuts Native #3236 (Filip722, GPL-3.0; run there on an AYN Thor). Ours keeps the hook out of vka_bstate, so saved states keep their size. The Switch 2 engine has another texture registry and no report of this. test_vka_tex_registration. Not run on a phone
