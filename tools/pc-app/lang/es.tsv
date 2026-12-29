@@ -1,0 +1,97 @@
+# clave<TAB>texto. Ver i18n.py. Deja cada {nombre} como está.
+language	Español
+title	3decker-NX para Windows
+intro	Prepara tus propios juegos en la PC y pásalos a tu teléfono. Tus juegos solo se leen, nunca se cambian.
+step1	1. Elige tu juego
+step1_help	El archivo del juego que tienes (.nsp, .xci, .nsz, .xcz o .nup), y su actualización y DLC si los tienes.
+no_game	Todavía no has elegido un juego.
+choose_game	Elegir juego…
+add_files	Agregar actualización o DLC…
+clear	Empezar de nuevo
+type_game	Archivos de juego
+type_all	Todos los archivos
+nup_alone	Un archivo .nup ya trae su actualización y su DLC: elígelo solo.
+step2	2. Crea el archivo .nup
+step2_help	Junta el juego, su actualización y su DLC en un solo archivo. Necesita el archivo prod.keys de tu propia consola. Las claves se usan solo en esta PC; no se copian ni se envían.
+keys_ok	✓  Archivo de claves elegido.
+keys_none	Elige tu archivo prod.keys.
+nup_ok	✓  Listo: {name}
+nup_none	Todavía no hay archivo .nup.
+choose_keys	Elegir prod.keys…
+make_nup	Crear .nup
+step3	3. Prepáralo en esta PC
+step3_help	Tarda desde minutos hasta más de una hora, mucho menos que en el teléfono. Usa las herramientas de la app: elige la APK de 3decker-NX de la misma versión que tiene tu teléfono, o tómala del teléfono por USB.
+apk_ok	✓  App: {name}
+apk_none	Elige la APK de 3decker-NX.
+pack_ok	✓  El juego está preparado.
+pack_none	Todavía no está preparado.
+choose_apk	Elegir APK…
+prepare	Preparar
+prepare_phone_app	Preparar con la app de mi teléfono
+step4	4. Pásalo al teléfono por USB
+step4_help	En el teléfono, activa la depuración USB (Ajustes › Opciones de desarrollador), conecta el cable y acepta el mensaje que aparece.
+send	Pasar al teléfono
+send_game_too	Copiar también el archivo .nup
+sent_ok	✓  Ya está en el teléfono.
+folder	Todo se guarda en: {path}
+change_folder	Cambiar…
+open_folder	Abrir carpeta
+cancel	Cancelar
+details	Ver detalles
+minutes	({n} min)
+stage_start	Empezando…
+stage_cancel	Cancelando…
+stage_read	Leyendo los archivos del juego…
+stage_nup	Creando el archivo .nup…
+stage_tools	Alistando las herramientas…
+stage_apk	Copiando la app desde el teléfono…
+stage_unpack	Sacando las herramientas de la app (solo la primera vez)…
+stage_rewrite	Preparando el código del juego…
+stage_split	Buscando los gráficos del juego…
+stage_shaders	Preparando los gráficos…
+stage_phone	Buscando el teléfono…
+stage_send_game	Copiando el juego al teléfono…
+stage_send_pack	Copiando el juego preparado al teléfono…
+done_nup	El archivo .nup está listo. Ahora prepáralo (paso 3).
+done_pack	El juego está preparado. Ahora pásalo al teléfono (paso 4).
+done_version	El juego está preparado, pero 3decker-NX no conoce esta versión y puede que no funcione. La mayoría de los juegos necesitan su última actualización: agrégala y crea otra vez el .nup.
+done_code	El código está preparado. Pásalo al teléfono (paso 4); la app preparará allí los gráficos.
+done_send	Listo. Abre 3decker-NX. Si el juego no está en tu lista, agrega la carpeta 3decker-NX/Games del almacenamiento del teléfono en los ajustes de Biblioteca de la app.
+cancelled	Cancelado. No quedó ningún archivo a medias como si estuviera terminado.
+ask_memory	Solo hay {free} GB de memoria libre. Preparar un juego grande puede fallar o ir muy lento. Cierra antes otros programas.\n\n¿Seguir de todos modos?
+ask_send	Cierra el juego en el teléfono antes de copiar.\n\nSi el teléfono ya tiene este juego preparado, el nuevo lo reemplaza. Tus partidas no se tocan.
+ask_code_only	Los gráficos de este juego solo se pueden preparar en el teléfono.\n\n¿Preparar aquí solo el código (la parte más larga)? La app hará los gráficos.
+ask_close	Hay un paso en marcha. ¿Cancelarlo y cerrar?
+error_files	Estos archivos no se pueden usar juntos. Elige un solo juego, con su propia actualización y su DLC.
+error_unreadable	No se pudo leer uno de los archivos. Puede estar dañado o incompleto, o tu prod.keys puede ser más antiguo que el juego.
+error_no_base	Falta el juego: solo elegiste una actualización o un DLC. Agrega el juego base.
+error_several_games	Aquí hay más de un juego ({names}). Elige uno cada vez.
+error_disk	No hay espacio suficiente en {where}: hacen falta {need} GB y hay {free} GB libres. Libera espacio o cambia la carpeta.
+error_disk_full	El disco está lleno. Libera espacio o cambia la carpeta.
+error_disk_write	No se puede escribir en la carpeta. Elige otra con Cambiar….
+error_import	No se pudo crear el archivo .nup. Mira los detalles; lo normal es un archivo de juego dañado o un prod.keys antiguo.
+error_no_importer	Falta una parte de este programa. Descomprímelo otra vez, completo.
+error_no_keys	El archivo prod.keys ya no está ahí. Elígelo otra vez.
+error_oodle	Los gráficos de este juego solo se pueden preparar en el teléfono.
+error_no_profile	Esta versión de 3decker-NX todavía no ejecuta este juego.
+error_game_version	Esta versión del juego no funciona en 3decker-NX. Crea otra vez el .nup con la actualización del juego (los detalles dicen qué versión).
+error_phone_only	Por ahora, este juego solo se puede preparar en el teléfono, en la app.
+error_encrypted	Con este archivo hay que crear primero un .nup (paso 2).
+error_old_program	Este programa y la app son de versiones distintas. Consigue el programa de PC de la misma versión que tu app.
+error_apk	Ese archivo no es la app 3decker-NX, o está dañado. Elige la APK otra vez.
+error_game	No se puede leer el archivo .nup. Puede estar dañado: créalo otra vez.
+error_memory	La PC se quedó sin memoria. Cierra otros programas y prueba otra vez.
+error_tools	No se encontró una herramienta que este programa necesita. Descomprime el programa otra vez, completo.
+error_prepare	No se pudo preparar el juego. Mira los detalles.
+error_no_adb	Falta la parte que habla con el teléfono (adb). Descomprime el programa otra vez, completo.
+error_no_phone	No se encontró ningún teléfono. Conéctalo por USB, activa la depuración USB y prueba otro cable si hace falta.
+error_unauthorized	El teléfono espera tu permiso. Desbloquéalo y acepta «Permitir depuración USB».
+error_phones	Hay más de un teléfono conectado. Deja solo uno.
+error_phone	No se encontró el teléfono. Conecta solo uno, con la depuración USB activada.
+error_no_app	3decker-NX no está instalada en el teléfono.
+error_version	La app del teléfono es de otra versión que la usada para preparar el juego. Prepáralo otra vez con «Preparar con la app de mi teléfono».
+error_phone_full	No hay espacio suficiente en el teléfono: hacen falta {need} GB y hay {free} GB libres.
+error_other_file	El teléfono ya tiene otro archivo con este nombre. No se reemplazó: muévelo o cámbiale el nombre en el teléfono.
+error_send	Se cortó la copia al teléfono. Revisa el cable y prueba otra vez.
+error_no_pack	El juego preparado ya no está en su carpeta. Prepáralo otra vez.
+error_other	Algo salió mal. Mira los detalles.

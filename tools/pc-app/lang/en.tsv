@@ -1,0 +1,97 @@
+# key<TAB>text. See i18n.py. Keep every {name} as it is.
+language	English
+title	3decker-NX for Windows
+intro	Prepare your own games on the PC and pass them to your phone. Your games are only read, never changed.
+step1	1. Choose your game
+step1_help	The game file you own (.nsp, .xci, .nsz, .xcz or .nup), and its update and DLC if you have them.
+no_game	No game chosen yet.
+choose_game	Choose game…
+add_files	Add update or DLC…
+clear	Start again
+type_game	Game files
+type_all	All files
+nup_alone	A .nup file already has its update and DLC inside: choose it alone.
+step2	2. Create the .nup file
+step2_help	It joins the game, its update and its DLC in one file. It needs the prod.keys file from your own console. The keys are used on this PC only, and are neither copied nor sent.
+keys_ok	✓  Keys file chosen.
+keys_none	Choose your prod.keys file.
+nup_ok	✓  Ready: {name}
+nup_none	There is no .nup file yet.
+choose_keys	Choose prod.keys…
+make_nup	Create .nup
+step3	3. Prepare it on this PC
+step3_help	It takes from minutes to over an hour, much less than on the phone. It uses the tools of the app, so choose the 3decker-NX APK of the same version your phone has, or take it from the phone over USB.
+apk_ok	✓  App: {name}
+apk_none	Choose the 3decker-NX APK.
+pack_ok	✓  The game is prepared.
+pack_none	Not prepared yet.
+choose_apk	Choose APK…
+prepare	Prepare
+prepare_phone_app	Prepare with the app on my phone
+step4	4. Pass it to the phone by USB
+step4_help	On the phone, turn on USB debugging (Settings › Developer options), connect the cable and accept the message that appears.
+send	Pass to the phone
+send_game_too	Copy the .nup file too
+sent_ok	✓  It is on the phone.
+folder	Everything is saved in: {path}
+change_folder	Change…
+open_folder	Open folder
+cancel	Cancel
+details	Show details
+minutes	({n} min)
+stage_start	Starting…
+stage_cancel	Cancelling…
+stage_read	Reading the game files…
+stage_nup	Creating the .nup file…
+stage_tools	Getting the tools ready…
+stage_apk	Copying the app from the phone…
+stage_unpack	Taking out the app's tools (first time only)…
+stage_rewrite	Preparing the game's code…
+stage_split	Looking for the game's graphics…
+stage_shaders	Preparing the graphics…
+stage_phone	Looking for the phone…
+stage_send_game	Copying the game to the phone…
+stage_send_pack	Copying the prepared game to the phone…
+done_nup	The .nup file is ready. Now prepare it (step 3).
+done_pack	The game is prepared. Now pass it to the phone (step 4).
+done_version	The game is prepared, but 3decker-NX does not know this version of it and it may not work. Most games need their newest update: add it and create the .nup again.
+done_code	The code is prepared. Pass it to the phone (step 4); the app will then prepare the graphics there.
+done_send	Done. Open 3decker-NX. If the game is not in your list, add the folder 3decker-NX/Games of the phone's storage in the app's Library settings.
+cancelled	Cancelled. No half-made file was left as finished.
+ask_memory	Only {free} GB of memory is free. Preparing a big game may fail or be very slow. Close other programs first.\n\nGo on anyway?
+ask_send	Close the game on the phone before copying.\n\nIf the phone already has this game prepared, the new one replaces it. Your saves are not touched.
+ask_code_only	This game's graphics can only be prepared on the phone.\n\nPrepare just the code here (the longest part)? The app will do the graphics.
+ask_close	A step is still running. Cancel it and close?
+error_files	These files cannot be used together. Choose one game, with its own update and DLC.
+error_unreadable	One of the files could not be read. It may be damaged or incomplete, or your prod.keys may be older than the game.
+error_no_base	The game itself is missing: you chose only an update or DLC. Add the base game.
+error_several_games	There is more than one game here ({names}). Choose one at a time.
+error_disk	There is not enough space in {where}: {need} GB is needed and {free} GB is free. Free some space or change the folder.
+error_disk_full	The disk is full. Free some space or change the folder.
+error_disk_write	The folder cannot be written. Choose another with Change….
+error_import	The .nup file could not be created. See the details; the usual cause is a damaged game file or an old prod.keys.
+error_no_importer	A part of this program is missing. Unpack it again, whole.
+error_no_keys	The prod.keys file is not there any more. Choose it again.
+error_oodle	This game's graphics can only be prepared on the phone.
+error_no_profile	This version of 3decker-NX does not run this game yet.
+error_game_version	This version of the game does not work in 3decker-NX. Create the .nup again with the game's update (the details say which version).
+error_phone_only	For now, this game can only be prepared on the phone, in the app.
+error_encrypted	This file has to be made into a .nup first (step 2).
+error_old_program	This program and the app are of different versions. Get the PC program of the same version as your app.
+error_apk	That file is not the 3decker-NX app, or it is damaged. Choose the APK again.
+error_game	The .nup file cannot be read. It may be damaged: create it again.
+error_memory	The PC ran out of memory. Close other programs and try again.
+error_tools	A tool this program needs was not found. Unpack the program again, whole.
+error_prepare	The game could not be prepared. See the details.
+error_no_adb	The part that talks to the phone (adb) is missing. Unpack the program again, whole.
+error_no_phone	No phone found. Connect it by USB, turn on USB debugging and try another cable if needed.
+error_unauthorized	The phone is waiting for your permission. Unlock it and accept "Allow USB debugging".
+error_phones	There is more than one phone connected. Leave only one.
+error_phone	The phone could not be found. Connect only one, with USB debugging on.
+error_no_app	3decker-NX is not installed on the phone.
+error_version	The app on the phone is another version than the one the game was prepared with. Prepare it again with "Prepare with the app on my phone".
+error_phone_full	There is not enough space on the phone: {need} GB is needed and {free} GB is free.
+error_other_file	The phone already has another file with this name. It was not replaced: move or rename it on the phone.
+error_send	The copy to the phone was cut. Check the cable and try again.
+error_no_pack	The prepared game is not in its folder any more. Prepare it again.
+error_other	Something went wrong. See the details.
