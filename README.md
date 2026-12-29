@@ -30,37 +30,37 @@
 ## What's new
 
 <!-- news:begin -->
-**2.0.4** (2026-12-28): The app is now in Arabic. You can choose the Nintendo 64 buttons, and tilt with buttons if your controller has no motion. It brings 57 more games and editions to try, none of them run by us, and changes, being tested, for World War Z, Civilization VII, two LEGO games and the stutter of FIFA on Mali phones.
+**2.0.4** (2026-12-29): The app is now in Arabic. You can choose the Nintendo 64 buttons, and tilt with buttons if your controller has no motion. It brings 57 more games and editions to try, none of them run by us, and changes, being tested, for World War Z, Civilization VII, two LEGO games and the stutter of FIFA on Mali phones.
 <!-- news:end -->
 
 <!-- stars:begin -->
 ## What players say
 
-**★ 4.6 out of 5**, from 821 opinions sent from the app up to 2026-12-28. **442 of the 543 people** who answered would recommend it to a friend, 77 said maybe and 24 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
+**★ 4.6 out of 5**, from 861 opinions sent from the app up to 2026-12-29. **461 of the 568 people** who answered would recommend it to a friend, 82 said maybe and 25 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
 
-Version 2.0.3 alone: **4.7 out of 5**, from 42 opinions.
+Version 2.0.3 alone: **4.7 out of 5**, from 79 opinions.
 
 <details>
 <summary>By stars and by phone</summary>
 
 | Stars | Opinions |
 |---|---|
-| ★★★★★ | 640 |
-| ★★★★☆ | 114 |
-| ★★★☆☆ | 32 |
+| ★★★★★ | 673 |
+| ★★★★☆ | 119 |
+| ★★★☆☆ | 34 |
 | ★★☆☆☆ | 10 |
 | ★☆☆☆☆ | 25 |
 
 | Graphics chip | Average | Opinions |
 |---|---|---|
-| Fast Snapdragon (Adreno 740 and up) | 4.8 | 328 |
-| Other Snapdragon (Adreno) | 4.7 | 252 |
-| Mali and PowerVR | 4.4 | 212 |
-| Others (Samsung Xclipse) | 4.2 | 29 |
+| Fast Snapdragon (Adreno 740 and up) | 4.8 | 340 |
+| Other Snapdragon (Adreno) | 4.7 | 265 |
+| Mali and PowerVR | 4.4 | 225 |
+| Others (Samsung Xclipse) | 4.2 | 31 |
 
 | Main problem, from those who gave 1 to 3 stars | Opinions |
 |---|---|
-| It runs slowly | 10 |
+| It runs slowly | 12 |
 | It closes by itself | 5 |
 | A game does not open | 4 |
 | Picture or sound | 4 |
@@ -152,7 +152,7 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 ### Our changes, version by version
 
 <!-- versions:begin -->
-- **2.0.4** (2026-12-28): The app is now in Arabic. You can choose the Nintendo 64 buttons, and tilt with buttons if your controller has no motion. It brings 57 more games and editions to try, none of them run by us, and changes, being tested, for World War Z, Civilization VII, two LEGO games and the stutter of FIFA on Mali phones.
+- **2.0.4** (2026-12-29): The app is now in Arabic. You can choose the Nintendo 64 buttons, and tilt with buttons if your controller has no motion. It brings 57 more games and editions to try, none of them run by us, and changes, being tested, for World War Z, Civilization VII, two LEGO games and the stutter of FIFA on Mali phones.
 - **2.0.3** (2026-12-28): Fewer closings in games with problems, being tested: Demon Slayer on Mali, Super Mario Odyssey with Turnip drivers, Sakuna, Luigi's Mansion 2 HD and FATAL FRAME II. It has three new options to try, in SnowRunner, Minecraft Dungeons II and DRAGON BALL: Sparking! ZERO.
 - **2.0.2** (2026-12-28): The app is now in French. It gives better advice on which GPU driver to use on Adreno 840, Adreno 825 and Samsung Xclipse phones. It brings changes, being tested, for World War Z, RAIDOU Remastered, Civilization VI and 32-bit games.
 - **2.0.1** (2026-12-28): A magnifier on each game's page finds any setting. The app is now in Korean and Thai, and you can choose how it uses the processor cores. It brings changes, being tested, for games with problems.

@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 2.0.4 (2026-12-28)
+## 2.0.4 (2026-12-29)
 
 **Resumen:** la app en árabe, botones de Nintendo 64 a tu gusto, inclinar con botones, 57 juegos y ediciones más, y cambios para juegos con problemas, en prueba.
 
