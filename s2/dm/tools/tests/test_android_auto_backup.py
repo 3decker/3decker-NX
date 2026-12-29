@@ -189,6 +189,14 @@ class PlayedLast(unittest.TestCase):
 
 
 class Source(unittest.TestCase):
+    def test_a_start_that_waits_gives_the_picked_file_back(self):   # start() runs again after the wait and opens the .nup again: without this each wait left one open
+        for at in (J, APP / 'java/dev/nxnative/android'):
+            s = read('GameActivity.java', at)
+            self.assertEqual(s.count('PickedNup.detachedFd('), 1)
+            opened, used = s.index('PickedNup.detachedFd('), s.index('File aoc = aocLinks(')
+            self.assertEqual(re.findall(r'[^;{}]*;[^;{}]*\breturn;', s[opened:used]), [' PickedNup.giveBack(nupFd); if (waitForSave(e.save, name)) return;'])   # the one way out of start() between them
+            self.assertIn('static void giveBack(int fd) throws IOException { if (fd >= 0) ParcelFileDescriptor.adoptFd(fd).close(); }', read('PickedNup.java', at))
+
     def test_a_copy_is_not_said_to_be_the_game_running(self):   # they hold the same lock (SaveStore.heldHere tells them apart: LauncherJvmTest); in both halves of the app
         for at in (J, APP / 'java/dev/nxnative/android'):
             s = read('SaveUi.java', at)
@@ -231,7 +239,7 @@ class Source(unittest.TestCase):
     def test_a_start_waits_as_the_apps_own(self):
         body = lambda s: s[s.index('final class SaveLockWait'):]
         self.assertEqual(body(read('SaveLockWait.java')), body(read('SaveLockWait.java', APP / 'java/dev/nxnative/android')))
-        self.assertIn('catch (SaveBusy e) { if (waitForSave(e.save, name)) return; throw e; }', read('GameActivity.java'))
+        self.assertIn('catch (SaveBusy e) { PickedNup.giveBack(nupFd); if (waitForSave(e.save, name)) return; throw e; }', read('GameActivity.java'))
 
 
 if __name__ == '__main__':

@@ -121,6 +121,9 @@ public final class PickedNup implements Nup.Opener {
      */
     static int detachedFd(Context c, File f) throws IOException { return descriptor(c, f).detachFd(); }
 
+    /** 3DECKER-NX: gives a detachedFd back before anything used it (a start that waits for the save and begins again opens its own); -1: none */
+    static void giveBack(int fd) throws IOException { if (fd >= 0) ParcelFileDescriptor.adoptFd(fd).close(); }
+
     /** null when the picked .nup opens, else what to tell the user (Lost's sentence, or why it cannot be read) */
     static String problem(Context c, File f) {
         try (ParcelFileDescriptor p = descriptor(c, f)) {
