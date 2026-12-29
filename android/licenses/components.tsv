@@ -82,7 +82,7 @@ native	libmednafen_wswan_libretro_android.so	Beetle WonderSwan, a libretro core	
 native	libmednafen_ngp_libretro_android.so	Beetle NeoPop, a libretro core	GPL-2.0-or-later	@beetle-GPL-2.0.txt	https://github.com/libretro/beetle-ngp-libretro	
 native	libmednafen_pce_fast_libretro_android.so	Beetle PCE Fast, a libretro core	GPL-2.0-or-later	@beetle-GPL-2.0.txt	https://github.com/libretro/beetle-pce-fast-libretro	
 native	libhandy_libretro_android.so	Handy, a libretro core	zlib	@small-consoles-libraries.txt	https://github.com/libretro/libretro-handy	
-native	libmupen64plus_next_libretro_android.so	Mupen64Plus-Next, a libretro core	GPL-2.0-or-later	gpl-2	https://github.com/libretro/mupen64plus-libretro-nx	Its parts and their licences: android/n64lib/README.md in the source
+native	libmupen64plus_next_libretro_android.so	Mupen64Plus-Next, a libretro core	GPL-2.0-or-later	@mupen64plus-GPL-2.0.txt @n64-libraries.txt	https://github.com/libretro/mupen64plus-libretro-nx	
 python	capstone	Capstone 5, by Nguyen Anh Quynh	BSD-3-Clause	capstone capstonellvm	https://github.com/capstone-engine/capstone	
 python	lz4	python-lz4, by Jonathan Underwood and contributors, with LZ4 by Yann Collet	BSD-3-Clause and BSD-2-Clause	pythonlz4 lz4	https://github.com/python-lz4/python-lz4	
 inside	libmain.so	cubeb	ISC	cubeb	https://github.com/mozilla/cubeb	
