@@ -105,7 +105,7 @@ class Catalog(unittest.TestCase):
         self.assertEqual(len([ln for ln in table if ln.startswith('| ') and '`' in ln]), len(order))
         ver = self.catalog['app_version']
         later = [g for g in self.catalog['games'] if catalog_mod.upcoming(g, ver)]   # games.tsv's since column: coming in a later release
-        self.assertIn(f'Peanuts Native {ver} includes {len(order) - len(later)} games' + ('.' if not later else ','), table[0])
+        self.assertIn(f'the {len(order) - len(later)} Switch 1 games with a profile in Peanuts Native {ver}' + ('.' if not later else ','), table[0])
         for g in later:   # counted apart and marked in their row
             self.assertTrue(any(ln.startswith(f'| {g["name"]} (coming in {g["since"]}) |') for ln in table), g['name'])
         for g in self.catalog['games']:
@@ -116,12 +116,24 @@ class Catalog(unittest.TestCase):
             {'title_id': 'A', 'name': 'Old', 'readme_update': '1.0.0', 'companion': False, 'since': None},
             {'title_id': 'B', 'name': 'New', 'readme_update': '1.0.0', 'companion': False, 'since': '0.1.6'}]}
         t = catalog_mod.table(c).splitlines()
-        self.assertTrue(t[0].startswith('Peanuts Native 0.1.5 includes 1 games, and 1 more is coming in 0.1.6'), t[0])
+        self.assertTrue(t[0].startswith('This table has the 1 Switch 1 games with a profile in Peanuts Native 0.1.5, and 1 more is coming in 0.1.6'), t[0])
         self.assertIn('| New (coming in 0.1.6) | `B` |', '\n'.join(t))
         c['app_version'] = '0.1.6'
-        self.assertTrue(catalog_mod.table(c).startswith('Peanuts Native 0.1.6 includes 2 games.'))
+        self.assertTrue(catalog_mod.table(c).startswith('This table has the 2 Switch 1 games with a profile in Peanuts Native 0.1.6.'))
         c['app_version'] = '0.1.10'   # numbers, not text: 0.1.10 is after 0.1.6
         self.assertNotIn('coming in', catalog_mod.table(c))
+
+    def test_the_count_is_not_read_as_games_that_work(self):
+        """3DECKER-NX: a profile is not a game that works, and the table's number agrees with the count of every profile (README.md's games:switch1, the web)"""
+        head = catalog_mod.table(self.catalog).splitlines()[0]
+        self.assertIn('many of these games are untested', head)
+        self.assertIn(catalog_mod.COMPATIBILITY, head)
+        self.assertNotRegex(head, r'includes \d+ games')
+        rows = [ln.split('\t') for ln in (ROOT / 'android/app/src/main/assets/3decker-nx/games.tsv').read_text(encoding='utf-8').splitlines() if ln[:1] != '#']
+        others = self.catalog['other_programs']
+        self.assertEqual(len(self.catalog['games']) + others, sum(r[1] == 'Switch 1' for r in rows), self.warnings)
+        self.assertIn(f'is {others} higher than this table', head)
+        self.assertNotIn('higher than', catalog_mod.table({**self.catalog, 'other_programs': 0}).splitlines()[0])
 
     def test_only_the_table_is_written(self):
         b, e = catalog_mod.TABLE_BEGIN, catalog_mod.TABLE_END
