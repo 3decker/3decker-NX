@@ -34,6 +34,8 @@ Kept as this repository has them, not upstream's 2.0.1:
    `gradlew apk -PnxPlay=true -PnxPackStage=<Asterwake's stage>` (the stage: the `lib/` and `assets/pack/python.zip` of its release APK).
    The stage must be of 2.0.1: `libdmsh_xlate.so` built from this `s2/dm/third_party/ryujinx` and `libSPIRV-Tools-shared.so` with the two patches in
    `s2/dm/gfx/tools/dmsh_xlate_android`. `nxPackXlateCheck` refuses an older translator.
+   `libnxaes.so` is of `s2/dm/gfx/tools/aes_ecb.c` as it is here too: an older one has no `nx_shader_count`, and nothing refuses it: the search for an Unreal game's
+   shaders then takes the slow way, about 100 times slower in that step.
 2. Build `libnxpack_s2.so` from `s2/android/ondevice/dm_pack.c` with the NDK's clang and Python 3.14's Android headers:
    `clang --target=aarch64-linux-android31 -shared -fPIC -O2 -I<python>/include/python3.14 -o libnxpack_s2.so dm_pack.c <python>/lib/libpython3.14.so -Wl,-z,max-page-size=16384 -Wl,-soname,libnxpack_s2.so`
 3. `python import_s2.py s2 <its out/nxnative-android-play.apk> <its build/generated/source/buildConfig/release/dev/nxnative/android/BuildConfig.java> libnxpack_s2.so android/s2lib/src/main`
