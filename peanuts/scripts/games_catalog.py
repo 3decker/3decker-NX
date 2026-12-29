@@ -37,6 +37,7 @@ TABLE_BEGIN = ('<!-- PEANUTS begin: the Supported games table, written by peanut
                'peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->')
 TABLE_END = '<!-- PEANUTS end: the Supported games table -->'
 # The app's companion catalog (android/app/src/main/java/dev/peanuts/Catalog.java): the releases and their asset names
+COMPATIBILITY = 'https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md'   # 3DECKER-NX: what players report, for the table's first lines
 RELEASES = 'https://api.github.com/repos/igawa6/eden-duo-companions/releases?per_page=100'
 ASSET = re.compile(r'^([0-9A-Fa-f]{16})(?:-([A-Za-z0-9]+)-([0-9][0-9A-Za-z.\-]*))?\.dsmod\.zip$')
 
@@ -98,8 +99,10 @@ def build(root=ROOT, warn=print):
     version = (root / 'peanuts/VERSION').read_text(encoding='utf-8').strip()
     games = []
     order = [t for t in rows if t in shipped] + [t for t in shipped if t not in rows]
+    others = 0   # 3DECKER-NX: those programs: what the count of every profile (tools/compat/games_list.py) has over this table's
     for t in order:
         if int(t, 16) & 0xF and t[:-1] + '0' in shipped:   # another program of a listed game (peanuts-docs/development/android/NUP.md, Programs): it ships in the APK, its card is the application's
+            others += 1
             continue
         p = profile(root, t)
         if p is None:
@@ -133,7 +136,7 @@ def build(root=ROOT, warn=print):
     games.sort(key=lambda g: g['name'].casefold())
     return {'about': f'Written by peanuts/scripts/games_catalog.py from peanuts/release-titles.txt, dm/games/<title ID>/game.tsv and {GAMES}. '
                      'Do not edit by hand.',
-            'app_version': version, 'readme_order': table, 'games': games}
+            'app_version': version, 'other_programs': others, 'readme_order': table, 'games': games}
 
 
 def render(catalog):
@@ -163,15 +166,22 @@ def contributor_cell(g):
 
 
 def table(catalog):
-    """The text between the README's markers: the count sentence and the table, by name. A game whose since column names a
+    """The text between the README's markers: the count sentence and the table, by name. 3DECKER-NX: the count is of games with a profile, which many players
+    read as games that work, so it says that many are untested and where the reports are. A game whose since column names a
     later release than peanuts/VERSION is not counted in this version and is marked with the release it comes in"""
     by_id = {g['title_id']: g for g in catalog['games']}
     ver = catalog['app_version']
     later = [g for g in by_id.values() if upcoming(g, ver)]
-    head = f'Peanuts Native {ver} includes {len(by_id) - len(later)} games'
+    head = f'This table has the {len(by_id) - len(later)} Switch 1 games with a profile in Peanuts Native {ver}'
     if later:
         nxt = sorted({g['since'] for g in later}, key=vkey)
         head += f', and {len(later)} more {"are" if len(later) > 1 else "is"} coming in {" and ".join(nxt)} (marked in the table)'
+    head += (f'. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list]({COMPATIBILITY}) '
+             'has what players report of each game')
+    others = catalog.get('other_programs') or 0
+    if others:
+        head += (f'. The count of Switch 1 profiles is {others} higher than this table\'s, because {others} of them are for another program of a game listed here'
+                 if others > 1 else '. The count of Switch 1 profiles is 1 higher than this table\'s, because 1 of them is for another program of a game listed here')
     lines = [head + '. The Companion column shows whether a game appears in the '
              'Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. '
              'Updates are shown as version numbers or numeric update IDs.', '',

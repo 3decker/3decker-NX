@@ -10,9 +10,13 @@ sys.path.insert(0, str(HERE.parents[1] / 'games'))
 from profile_guess import heap_signals
 
 
+PROBE = HERE / os.environ.get('DM_TEST_BUILD', 'build') / 't_svc_memory'
+
+
+@unittest.skipUnless(PROBE.exists(), 'needs t_svc_memory: make run (a phone) or make arm64 in this folder builds it and runs this test')
 class MemoryProfileTests(unittest.TestCase):
     def test_dispatcher_logs(self):
-        result = subprocess.run([str(HERE / os.environ.get('DM_TEST_BUILD', 'build') / 't_svc_memory'), '--heap-probe'],
+        result = subprocess.run([str(PROBE), '--heap-probe'],
                                 capture_output=True, text=True, check=True)
         signals = heap_signals(result.stderr, {
             'mem_reserve': '0x140000000', 'mem_stack': '0x10000000',

@@ -43,7 +43,7 @@ class DepthRegister(unittest.TestCase):
             r = subprocess.run([os.environ['DMSH_TEST_XLATE'], str(work / 'jobs.json'), d], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue((work / 'k.spv').exists(), r.stdout + r.stderr)
-            r = subprocess.run([str(TOOLS / 'spirv_cross_bin/spirv-cross'), '--msl', '--msl-version', '20300', str(work / 'k.spv')], capture_output=True, text=True)
+            r = subprocess.run([os.environ.get('SPIRV_CROSS', str(TOOLS / 'spirv_cross_bin/spirv-cross')), '--msl', '--msl-version', '20300', str(work / 'k.spv')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             m = re.findall(r'gl_FragDepth = ([-0-9.e]+)', r.stdout)
             self.assertEqual(len(m), 1, r.stdout)

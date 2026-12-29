@@ -61,12 +61,13 @@ static void vka_img_barrier(VkCommandBuffer c, VkImage i, VkImageAspectFlags a, 
 static void vka_barrier(VkCommandBuffer c) { (void)c; g_barriers++; }
 static void vka_imem_zowned(void) {}
 static unsigned redirty_ids(vka_img *im) { (void)im; return 0; }
-static void pool_slots_let(vka_img *im) { (void)im; }
 static void rewrite_pool_slots_now(vka_img *im) { CHECK(im->holds > 0, "called without a hold"); g_slots++; }
 // what waits for the GPU: destroyed when its frame is done
 static struct { vka_img *im; uint64_t at; } g_q[64]; static int g_nq;
 static void img_destroy(void *p) { free(p); }
 static void vka_after(uint64_t at, void (*fn)(void *), void *p) { (void)fn; CHECK(g_nq < 64, "images pile up"); g_q[g_nq].im = p; g_q[g_nq++].at = at; }
+static void img_slots_to(vka_img *im, vka_img *n) { (void)im; (void)n; }
+static void img_let(vka_img *im, uint64_t f) { vka_after(f, img_destroy, im); }
 static void reap(void) { int n = 0; for (int i = 0; i < g_nq; i++) if (g_q[i].at + 1 < g_frame) img_destroy(g_q[i].im); else g_q[n++] = g_q[i]; g_nq = n; }
 static void im_unhold_locked(vka_img *im) { if (im->holds > 0) im->holds--; if (!im->holds && im->zold) { vka_after(g_frame, img_destroy, im->zold); im->zold = NULL; } }
 static vka_img *img_create(const tex_t *t, const vka_fmt *f, int base) {

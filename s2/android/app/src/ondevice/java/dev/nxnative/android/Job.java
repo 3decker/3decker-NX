@@ -217,6 +217,7 @@ final class Job {
     synchronized void resetChainSteps() throws JSONException {
         o.remove("gpu_complete");
         o.remove("gpu_recheck");
+        o.remove("shaders_anyway");   // another version may miss another number of shaders: the player is asked again
         if (codeOnly()) {   // no shader step to start over: nothing of the job depends on the chain
             o.put("apk", apk());
             return;
@@ -407,7 +408,7 @@ final class Job {
     /** Details of a failed job: the technical part of why (an older job's whole message), and the game, version and folders */
     synchronized String errorDetail() {
         String d = "failed".equals(state()) ? PrepareText.failedDetail(error(), o.optString("error_detail"), o.has("fix")) : "";
-        return (d.isEmpty() ? "" : d + "\n\n") + "Game: " + name() + " (" + titleId() + "), " + Profile.versionName(version()) + (tryAnyway() ? ", Try anyway" : "")
+        return (d.isEmpty() ? "" : d + "\n\n") + "Game: " + name() + " (" + titleId() + "), " + Profile.versionName(version()) + (tryAnyway() || shadersAnyway() ? ", Try anyway" : "")
                 + "\nDump: " + dump() + "\nPack: " + pack() + "\nWorking files: " + dir() + "\nLogs: " + new File(dir(), "logs");
     }
 
@@ -416,6 +417,27 @@ final class Job {
      * not be the profile's list byte for byte (vk_android_build.py still finds each shader by its key), and the library may lack shaders that did not translate
      */
     synchronized boolean tryAnyway() { return o.optBoolean("try_anyway", false); }
+
+    /**
+     * The player's yes to a library without many of the game's shaders (the card of PrepareText.FIX_SHADERS), of a game without a bundled profile. A choice of its own: a Try
+     * anyway for a file that did not read says nothing about shaders. Off in a job.json without the field, and again once the shader steps start over (resetChainSteps)
+     */
+    synchronized boolean shadersAnyway() { return o.optBoolean("shaders_anyway", false); }
+
+    /** Whether the failed job's card offers Try anyway: for what the player has not accepted yet in this job */
+    synchronized boolean offersAnyway() {
+        return "failed".equals(state()) && (PrepareText.FIX_SHADERS.equals(fix()) ? !shadersAnyway() : PrepareText.FIX_ANYWAY.equals(fix()) && !tryAnyway());
+    }
+
+    /** The player accepted the failed job's card: only what that card named is relaxed */
+    synchronized void acceptAnyway() {
+        if (!PrepareText.FIX_SHADERS.equals(fix())) { tryAnyway(true); return; }
+        try {
+            o.put("shaders_anyway", true);
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+    }
 
     /** 3DECKER-NX: a version the game's profile does not list, prepared as a game without a profile (Profile.accept) */
     boolean unlisted() { return Profile.unlisted(titleId(), buildKey()); }

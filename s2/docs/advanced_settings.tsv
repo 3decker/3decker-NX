@@ -495,6 +495,7 @@ DM_SCREEN_MATCH	internal	Game			text			both						Mac or iOS only
 DM_SEAD_STEP	developer	Performance			text			both							
 DM_SF_REFUSE	developer	Diagnostics			text			both							
 DM_SF_TRACE	developer	Diagnostics			text			both							
+DM_SHADERS_ANYWAY	internal	Packing			text			both						set by the launcher during Prepare	
 DM_SHADER_SAMPLE	developer	Packing			number	0..5000	300	both							
 DM_SHADER_SAMPLE_FIRST	developer	Packing			number	0..5000	200	both							
 DM_SHADER_SAMPLE_SEED	developer	Packing			number	0..2147483647		both							

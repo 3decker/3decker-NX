@@ -1308,6 +1308,7 @@
     <string name="prepare_incomplete">このゲームは不完全な状態で始まります。読み取れなかったファイル: %1$d。変換できなかったシェーダー: %2$d。画面の一部が表示されないことがあります。</string>
     <string name="prepare_no_shaders_in_files">このゲームのファイルにシェーダーが見つからなかったため、プレイ中に作成します。最初の数分は画面が黒い、または不完全なことがあります。</string>
     <string name="prepare_no_shader_built">" このゲームのシェーダーを1つも変換できなかったため、このバージョンのアプリではプレイできません。"</string>
+    <string name="prepare_many_shaders_not_built">" このゲームのシェーダーの多く（%2$s個中%1$s個）を変換できなかったため、ライブラリを作成しませんでした。「このまま試す」でそれらを除いて作成できます（該当部分は表示されない場合があります）。"</string>
     <string name="prepare_search_read_error">" ゲームのファイルをすべて読み取れなかったため、シェーダーが見つかりませんでした。ゲームをこの端末にもう一度コピーして、「再試行」をタップしてください。"</string>
     <string name="prepare_search_again">シェーダーをもう一度探す</string>
     <string name="prepare_graphics_not_supported">このゲームの描画方法にはアプリがまだ対応していないため、このバージョンのアプリではプレイできません。</string>

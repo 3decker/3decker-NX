@@ -1273,6 +1273,7 @@
     <string name="prepare_incomplete">이 게임은 일부가 빠진 채 시작돼요. 읽지 못한 파일: %1$d개. 변환하지 못한 셰이더: %2$d개. 화면 일부가 보이지 않을 수 있어요.</string>
     <string name="prepare_no_shaders_in_files">이 게임의 파일에서 셰이더를 찾지 못해서 플레이하는 동안 만들어요. 처음 몇 분은 화면이 검거나 일부만 보일 수 있어요.</string>
     <string name="prepare_no_shader_built">" 이 게임의 셰이더를 하나도 변환하지 못해서 이 버전의 앱으로는 플레이할 수 없어요."</string>
+    <string name="prepare_many_shaders_not_built">" 이 게임의 셰이더 중 많은 수(%2$s개 중 %1$s개)를 변환하지 못해서 셰이더 라이브러리를 만들지 않았어요. 그래도 시도를 누르면 그 셰이더 없이 만들어요(해당 부분이 표시되지 않을 수 있어요)."</string>
     <string name="prepare_search_read_error">" 게임 파일을 모두 읽지 못해서 셰이더를 찾지 못했어요. 게임을 이 기기에 다시 복사한 다음 다시 시도를 누르세요."</string>
     <string name="prepare_search_again">셰이더 다시 찾기</string>
     <string name="prepare_graphics_not_supported">이 게임의 그리기 방식을 앱이 아직 지원하지 않아서 이 버전의 앱으로는 플레이할 수 없어요.</string>

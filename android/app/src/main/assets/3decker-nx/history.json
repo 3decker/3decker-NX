@@ -4699,6 +4699,26 @@
    ]
   },
   {
+   "id": "2.0.5-switch2-muchos-shaders",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un juego de Switch 2 sin perfil propio ya no queda como listo sin avisarte si falta gran parte de sus shaders: la preparación se detiene, dice cuántos no se pudieron traducir y te deja probar de todos modos sin ellos. Si fallan unos pocos, sigue sola y te avisa, como antes.",
+    "pt": "Um jogo de Switch 2 sem perfil próprio não fica mais como pronto sem avisar você quando falta grande parte dos seus shaders: a preparação para, diz quantos não puderam ser traduzidos e deixa você tentar mesmo assim sem eles. Se poucos falham, ela segue sozinha e avisa você, como antes.",
+    "en": "A Switch 2 game without a profile of its own is no longer shown as ready without asking you when a large part of its shaders is missing: preparing stops, says how many could not be translated and lets you try anyway without them. If only a few fail, it goes on by itself and tells you, as before."
+   },
+   "area": "app",
+   "reports": [
+    4179
+   ]
+  },
+  {
    "id": "2.0.5-shaders-sello-final",
    "version": "2.0.5",
    "date": "-",
@@ -5008,6 +5028,23 @@
     "en": "On phones with Mali graphics, The Legend of Zelda: Breath of the Wild and EA SPORTS FC 27 could go on drawing with data the game had already changed. It is corrected, but not tested with the games: tell us if anything looks different."
    },
    "area": "drivers"
+  },
+  {
+   "id": "2.0.5-lista-de-juegos-sin-probar",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La lista de juegos de Acerca de tiene ahora todos los juegos de Switch 1 con perfil; antes le faltaba la mayoría. También avisa que muchos están sin probar y dónde ver lo que sabemos de cada uno. En prueba.",
+    "pt": "A lista de jogos em Sobre agora tem todos os jogos de Switch 1 com perfil; antes faltava a maioria. Ela também avisa que muitos não foram testados e onde ver o que sabemos de cada um. Em teste.",
+    "en": "The list of games in About now has every Switch 1 game with a profile; most were missing before. It also says that many are untested and where to see what we know about each one. Being tested."
+   },
+   "area": "app"
   },
   {
    "id": "2.0.5-grabacion-menos-trabajo",

@@ -499,6 +499,7 @@ typedef struct vka_img {
     uint8_t store_named;     // a slot of the image table (binding 2) was written with a view of it: kept as long as a pool-named one after its release, then the slot is cleared
     int no_view;             // tries to remake it with another view format (sampled_need); VIEW_TRIES: refused, not tried again
     uint32_t slots;          // 3DECKER-NX: the pool table slots that hold a view of it, a chain (vka_poolslot.h vkps_link), under g_tmu
+    uint32_t kheld; struct vka_img *hnext; uint64_t hfence;   // 3DECKER-NX: let go but kept while submissions read it through its slots (vka_tex.c img_let); kheld: its level children kept so
     int no_storage;          // remaking it with storage use was refused (img_storage_upgrade): not tried again
     int holds;               // references taken from outside the recording thread (vka_tex_acquire / vka_tex_ref: the present, frame generation, capture), which read img unlocked: the image is not remade while held (img_storage_upgrade)
     // Content from guest storage (vka_tex.c storage_mode): track = re-uploaded when the CPU writes its pages (write-protected after each upload, nvn_dirty.c),

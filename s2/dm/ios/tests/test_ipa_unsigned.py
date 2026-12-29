@@ -29,6 +29,7 @@ def run_step(script, root, **extra):
     return subprocess.run(['/bin/bash', '-c', PREAMBLE + script], cwd=root, env=env, capture_output=True, text=True)
 
 
+@unittest.skipUnless((REPO / 'dm/games' / GAME / 'game.tsv').exists(), 'needs the profile of an iOS game this tree does not carry')
 class UnsignedIpaTests(unittest.TestCase):
     def stand_in(self, root):
         header = root / 'dm/host/gen' / GAME / 'game_profile.h'

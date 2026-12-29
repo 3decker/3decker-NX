@@ -6,8 +6,10 @@ import sys
 import tempfile
 import unittest
 
+executable = sys.argv.pop(1) if __name__ == '__main__' and len(sys.argv) > 1 and not sys.argv[1].startswith('-') else None
 
-@unittest.skipUnless(__name__ == '__main__', 'run test_pso_archive.py with the native t_pso_archive path')
+
+@unittest.skipUnless(executable, 'needs the path of the native t_pso_archive (Metal, a Mac) as its first argument')
 class ArchiveRestartTests(unittest.TestCase):
     def test_compaction_with_fresh_bases_and_restart(self):
         for constants in (False, True):
@@ -26,5 +28,4 @@ class ArchiveRestartTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    executable = sys.argv.pop(1)
     unittest.main()

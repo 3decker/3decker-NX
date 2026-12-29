@@ -3698,7 +3698,6 @@ static uint64_t slack_bytes = 16*MB, used = 5*MB;
 static const char *g_mv_why[] = {"held"};
 #define redirty_id(...) abort()
 #define redirty_ids(...) abort()
-#define pool_slots_let(...) ((void)0)
 #define prune_ids_gather(...) 0
 #define VLOGQ(...) ((void)0)
 """
@@ -3732,7 +3731,8 @@ typedef struct { VkImageSubresourceLayers src; int a[3]; VkImageSubresourceLayer
 #define image_create_view(n, fmt, t, asp, l, nl, a, na, swz, out) (assert((n)->usage == 7), *(out) = &handles[fmt], (fmt) == failed)
 #define vka_img_barrier(...) ((void)0)
 #define vka_fence_last() (fence + 2)
-#define vka_retire(f, fn, n) (assert((f) == (pack ? fence : fence + 3)), free(n))
+#define img_let(n, f) (assert((f) == (pack ? fence : fence + 3)), free(n))
+#define img_kids_to(im, n) ((void)0)
 static void requirements(int dev, VkImage img, VkMemoryRequirements *mr) { mr->size = MB + changed_size; }
 static void copy(int cb, VkImage old, int l, VkImage dst, int r, uint32_t count, VkImageCopy *c) {
     assert(dst != old && count == 2 && c[1].src.layers == 6 && c[1].extent[0] == 32);

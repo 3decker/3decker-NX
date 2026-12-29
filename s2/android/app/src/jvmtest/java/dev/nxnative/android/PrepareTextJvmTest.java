@@ -63,15 +63,31 @@ public final class PrepareTextJvmTest {
         plain(f.text, "decoder exit");
         check(f.fix.equals(PrepareText.FIX_ANYWAY) && f.text.contains("decoder") && f.text.contains("Try anyway") && f.detail.contains("256 → 259"), "decoder exit: Retry or Try anyway: " + f.text);
 
-        check(PrepareText.canLeaveOut("[RED] cannot publish a complete shader survey: 1 unreadable file(s), first: a.pak: bad")
-                && PrepareText.canLeaveOut("[RED] archive decoder service exited or sent an incomplete reply on a 256 \u2192 259 byte stream")
-                && PrepareText.canLeaveOut("[RED] 1 of 9769 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)"), "Prepare goes on by itself without single items");
+        check(PrepareText.canLeaveOut("[RED] cannot publish a complete shader survey: 1 unreadable file(s), first: a.pak: bad", false)
+                && PrepareText.canLeaveOut("[RED] archive decoder service exited or sent an incomplete reply on a 256 \u2192 259 byte stream", false)
+                && PrepareText.canLeaveOut("[RED] 1 of 9769 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)", false), "Prepare goes on by itself without single items");
         PrepareText.StopReason cbc = new PrepareText.StopReason();   // 3DECKER-NX: Monster Hunter Stories 3's two shaders (#4179), its log's last lines
         cbc.line("[RED] translation failed: 2 shaders, e.g. c90bf7e75d07bf2b: NotSupportedException: Ampere instruction cbc at 0x2f0 (0) is not implemented");
         cbc.line("[RED] 2 of 45863 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)");
-        check(PrepareText.canLeaveOut(cbc.reason), "two shaders of 45,863 never cost the library");
-        check(!PrepareText.canLeaveOut("[RED] The .nup is damaged: x does not match its SHA-256") && !PrepareText.canLeaveOut("[RED] MemoryError") && !PrepareText.canLeaveOut(null)
-                && !PrepareText.canLeaveOut("[RED] 9 of 9 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)"), "a damaged dump, a full memory, tools that build nothing: not by itself");
+        check(PrepareText.canLeaveOut(cbc.reason, false), "two shaders of 45,863 never cost the library");
+        check(!PrepareText.canLeaveOut("[RED] The .nup is damaged: x does not match its SHA-256", false) && !PrepareText.canLeaveOut("[RED] MemoryError", false) && !PrepareText.canLeaveOut(null, false)
+                && !PrepareText.canLeaveOut("[RED] 9 of 9 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)", false), "a damaged dump, a full memory, tools that build nothing: not by itself");
+        for (String many : new String[] {"2 of 3", "5 of 6", "6 of 119", "3384 of 8157", "45000 of 45863"})
+            check(!PrepareText.canLeaveOut("[RED] " + many + " shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)", false), "over the limit the player is asked first: " + many);
+        for (String many : new String[] {"2 of 3", "5 of 6", "6 of 119", "3384 of 8157", "45000 of 45863"})
+            check(PrepareText.canLeaveOut("[RED] " + many + " shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)", true), "Try anyway goes on without them: " + many);
+        for (String few : new String[] {"1 of 2", "3 of 6", "5 of 10", "6 of 120", "548 of 36649"})
+            check(PrepareText.canLeaveOut("[RED] " + few + " shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)", false), "goes on without a few: " + few);
+        for (String end : new String[] {"(DMSH_VK_REQUIRE_ALL)", "(too many to go on without them)"}) {   // the first try's line, prepare_partial.py's
+            f = PrepareText.toolStopped("Translating shaders", 1, "[RED] 3384 of 8157 shaders did not build: no library written " + end, log, true);
+            plain(f.text, "too many shaders");
+            check(f.text.contains("3384 of 8157") && f.text.contains("Try anyway") && !f.text.contains("cannot be played") && f.fix.equals(PrepareText.FIX_SHADERS), "says how many and offers Try anyway: " + f.text);
+        }
+        for (String none : new String[] {"9 of 9 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)", "none of 9 shaders did build: no shader library was kept"}) {
+            check(!PrepareText.canLeaveOut("[RED] " + none, true), "no library of nothing, also after Try anyway: " + none);
+            f = PrepareText.toolStopped("Translating shaders", 1, "[RED] " + none, log, true);
+            check(f.text.contains("None of") && !f.text.contains("Try anyway") && f.fix.equals(PrepareText.FIX_RETRY), "no offer when none builds: " + f.text);
+        }
         f = PrepareText.toolStopped("Finding the shaders", 1, "[RED] 0100000000000000 uses guest vulkan; this Android renderer translates guest NVN", log, true);
         plain(f.text, "a game of another graphics API");
         check(f.fix.equals(PrepareText.FIX_NONE), "Retry would stop the same way: " + f.text);
