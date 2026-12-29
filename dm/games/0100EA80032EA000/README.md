@@ -71,7 +71,9 @@ RomFS and 40 from `main`. Two of them are sead's primitive drawer.
   there ([memory](../../../peanuts-docs/reference/memory.md)); read from the report's memory map, not run. Where that space lies low (1,306 MB) the game still does not fit.
   `DM_A32_HEAP_LOG=1` logs each heap and how much of it was touched; `DM_A32_HEAP_CAP=<name>:<MB>` overrides by hand.
 - Reports 3376 and 3377 (OnePlus PKG110, Android 17): 906 MB, 1,230 MB since the host's own block no longer cuts the range
-  ([memory](../../../peanuts-docs/reference/memory.md#a-32-bit-game-crashes-at-the-start-on-a-phone-with-little-free-space-below-4-gb)). The game is still expected to close there.
+  ([memory](../../../peanuts-docs/reference/memory.md#a-32-bit-game-crashes-at-the-start-on-a-phone-with-little-free-space-below-4-gb)). The game is still expected to close there. Report 3841 (2.0.2, the same phone model) confirms it: with
+  1,230 MB it now draws about 300 frames, up to the title, then `Mii::CentralMgr` (2,164 KB) and `TexQuadMgrInstance` (4,784 KB) are refused and the game closes. Memory's "More room
+  for the game" was on there: it only stops aligning the host's big blocks (`DM_ALLOC_BIG_ALIGN=0`) and does not change the region.
 
 ### Design, not built: two heaps outside the region
 
