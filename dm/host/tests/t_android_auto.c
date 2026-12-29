@@ -117,6 +117,7 @@ int main(void) {
     // Another driver (Mali, 9): nothing; the cap on the output is kept
     CHECK(vka_auto_rules(&(vka_auto_in){.driver_id = 9, .mesh_ext = 1, .vin_dyn_ext = 1, .prof_one_lane = 1, .prof_prepass_cut = 1, .prof_push_desc_off = 1}, r, 16) == 0, "other driver: no rule");   // PEANUTS: push_desc_qcom_old
     CHECK(vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_TURNIP}, r, 2) == 2, "at most max rules");
+    for (int k = 0; k < 2; k++) { n = vka_auto_rules(&(vka_auto_in){.driver_id = k ? VKA_DRV_SAMSUNG : VKA_DRV_RADV}, r, 16); CHECK(n == 1 && !strcmp(r[0].key, "DM_VK_POOL_SLOT_RETIRE") && !strcmp(r[0].val, "1"), "an Xclipse GPU's driver: the pool slots"); }
 
     // The line
     char b[256];

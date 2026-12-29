@@ -61,6 +61,7 @@ static void vka_img_barrier(VkCommandBuffer c, VkImage i, VkImageAspectFlags a, 
 static void vka_barrier(VkCommandBuffer c) { (void)c; g_barriers++; }
 static void vka_imem_zowned(void) {}
 static unsigned redirty_ids(vka_img *im) { (void)im; return 0; }
+static void pool_slots_let(vka_img *im) { (void)im; }
 static void rewrite_pool_slots_now(vka_img *im) { CHECK(im->holds > 0, "called without a hold"); g_slots++; }
 // what waits for the GPU: destroyed when its frame is done
 static struct { vka_img *im; uint64_t at; } g_q[64]; static int g_nq;
