@@ -3,7 +3,7 @@ area	partidas
 kind	estabilidad
 status	en prueba
 tier	todas
-es	Algunos juegos deberían dejar de congelarse al guardar cuando el teléfono va muy cargado: el guardado podía terminar antes de que el juego anotara que había empezado, y el juego lo esperaba para siempre. También en juegos de Switch 2. En prueba: si un juego se te queda parado al guardar, envía el reporte.
-pt	Alguns jogos devem parar de congelar ao salvar quando o celular está muito carregado: o salvamento podia terminar antes de o jogo anotar que ele havia começado, e o jogo esperava para sempre. Também em jogos de Switch 2. Em teste: se um jogo travar ao salvar, envie o relatório.
-en	Some games should no longer freeze while saving when the phone is very busy: the save could end before the game noted that it had begun, and the game then waited for it for ever. In Switch 2 games too. Being tested: if a game stops while saving, send the report.
+es	Algunos juegos pueden dejar de congelarse al guardar cuando el teléfono va muy cargado: el guardado podía terminar antes de que el juego anotara que había empezado, y el juego lo esperaba para siempre. También en juegos de Switch 2. En prueba: si un juego se te queda parado al guardar, envía el reporte.
+pt	Alguns jogos podem parar de congelar ao salvar quando o celular está muito carregado: o salvamento podia terminar antes de o jogo anotar que ele havia começado, e o jogo esperava para sempre. Também em jogos de Switch 2. Em teste: se um jogo travar ao salvar, envie o relatório.
+en	Some games may stop freezing while saving when the phone is very busy: the save could end before the game noted that it had begun, and the game then waited for it for ever. In Switch 2 games too. Being tested: if a game stops while saving, send the report.
 source	hle_thread.c waker_publish (dm and s2) and dm_thread_save_request (s2: a woken save worker, as #299 in dm); found by t_preempt under load, synthetic test only, not run on a phone

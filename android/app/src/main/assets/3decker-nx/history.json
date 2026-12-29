@@ -4619,9 +4619,9 @@
     "todas"
    ],
    "text": {
-    "es": "Cuando un truco cambia varias instrucciones seguidas del juego, deberían entrar todas en el mismo instante, nunca solo una parte, sean las que sean. Si no caben en un instante o el juego está pasando por ellas, esperan juntas al siguiente. Los cambios que un truco hace en sitios separados pueden entrar uno tras otro. En prueba.",
-    "pt": "Quando um cheat muda várias instruções seguidas do jogo, elas devem entrar todas no mesmo instante, nunca só uma parte, sejam quantas forem. Se não couberem em um instante ou o jogo estiver passando por elas, esperam juntas pelo próximo. As mudanças que um cheat faz em lugares separados podem entrar uma depois da outra. Em teste.",
-    "en": "When a cheat changes several instructions in a row, they should all go in at the same moment, never only some of them, however many there are. If they do not fit in one moment, or the game is running through them, they wait together for the next one. Changes a cheat makes in separate places may go in one after another. Being tested."
+    "es": "Cuando un truco cambia varias instrucciones seguidas del juego, la app las pone todas en el mismo instante, no solo una parte, sean las que sean. Si no caben en un instante o el juego está pasando por ellas, esperan juntas al siguiente. Los cambios que un truco hace en sitios separados pueden entrar uno tras otro. En prueba.",
+    "pt": "Quando um cheat muda várias instruções seguidas do jogo, o app coloca todas no mesmo instante, não só uma parte, sejam quantas forem. Se não couberem em um instante ou o jogo estiver passando por elas, esperam juntas pelo próximo. As mudanças que um cheat faz em lugares separados podem entrar uma depois da outra. Em teste.",
+    "en": "When a cheat changes several instructions in a row, the app puts them all in at the same moment, not only some of them, however many there are. If they do not fit in one moment, or the game is running through them, they wait together for the next one. Changes a cheat makes in separate places may go in one after another. Being tested."
    },
    "area": "app"
   },
@@ -4636,9 +4636,9 @@
     "todas"
    ],
    "text": {
-    "es": "Los trucos que cambian el código del juego deberían funcionar también en los juegos de Switch 2, como ya funcionan en los de Switch 1. Al apagar uno, el juego vuelve a su código original. Si un truco no se puede aplicar, la app dice por qué. En prueba.",
-    "pt": "Os cheats que mudam o código do jogo devem funcionar também nos jogos de Switch 2, como já funcionam nos de Switch 1. Ao desligar um, o jogo volta ao código original. Se um cheat não puder ser aplicado, o app diz por quê. Em teste.",
-    "en": "Cheats that change the game's code should now work in Switch 2 games too, as they already do in Switch 1 games. Turning one off gives the game its own code back. If a cheat cannot be applied, the app says why. Being tested."
+    "es": "Los trucos que cambian el código del juego se pueden usar también en los juegos de Switch 2, como ya se podía en los de Switch 1. Al apagar uno, el juego vuelve a su código original. Si un truco no se puede aplicar, la app dice por qué. En prueba.",
+    "pt": "Os cheats que mudam o código do jogo podem ser usados também nos jogos de Switch 2, como já podiam nos de Switch 1. Ao desligar um, o jogo volta ao código original. Se um cheat não puder ser aplicado, o app diz por quê. Em teste.",
+    "en": "Cheats that change the game's code can now be used in Switch 2 games too, as they already could in Switch 1 games. Turning one off gives the game its own code back. If a cheat cannot be applied, the app says why. Being tested."
    },
    "area": "app"
   },
@@ -4653,9 +4653,9 @@
     "todas"
    ],
    "text": {
-    "es": "Un truco ya no debería cerrar un juego de Switch 2 al activarlo: algunos trucos escriben en una zona protegida del juego. Ahora la app detiene solo ese truco y dice por qué. En prueba.",
-    "pt": "Um cheat não deve mais fechar um jogo de Switch 2 ao ser ativado: alguns cheats escrevem em uma área protegida do jogo. Agora o app para só esse cheat e diz por quê. Em teste.",
-    "en": "A cheat should no longer close a Switch 2 game when it is turned on: some cheats write to a protected area of the game. The app now stops only that cheat and says why. Being tested."
+    "es": "Un truco puede dejar de cerrar un juego de Switch 2 al activarlo: algunos trucos escriben en una zona protegida del juego. Ahora la app detiene solo ese truco y dice por qué. En prueba.",
+    "pt": "Um cheat pode deixar de fechar um jogo de Switch 2 ao ser ativado: alguns cheats escrevem em uma área protegida do jogo. Agora o app para só esse cheat e diz por quê. Em teste.",
+    "en": "A cheat may stop closing a Switch 2 game when it is turned on: some cheats write to a protected area of the game. The app now stops only that cheat and says why. Being tested."
    },
    "area": "app"
   },
@@ -4670,9 +4670,9 @@
     "todas"
    ],
    "text": {
-    "es": "Los archivos .nup que guardan sus carpetas en otro orden ya deberían prepararse y abrirse. Antes la app los rechazaba aunque estuvieran bien. En prueba.",
-    "pt": "Os arquivos .nup que guardam as pastas em outra ordem já devem ser preparados e abertos. Antes o app os recusava mesmo estando bons. Em teste.",
-    "en": ".nup files that keep their folders in another order should now prepare and open. The app refused them before even when they were fine. Being tested."
+    "es": "Los archivos .nup que guardan sus carpetas en otro orden ya no se rechazan por eso, y puede que ahora se preparen y se abran. Antes la app los rechazaba aunque estuvieran bien. En prueba.",
+    "pt": "Os arquivos .nup que guardam as pastas em outra ordem não são mais recusados por isso, e talvez agora sejam preparados e abertos. Antes o app os recusava mesmo estando bons. Em teste.",
+    "en": ".nup files that keep their folders in another order are no longer refused for that, and may now prepare and open. The app refused them before even when they were fine. Being tested."
    },
    "area": "app",
    "reports": [
@@ -4709,9 +4709,9 @@
     "todas"
    ],
    "text": {
-    "es": "Ya no debería cerrarse al abrir por no encontrar una parte del propio juego. Todavía no sabemos hasta dónde llega después. En prueba.",
-    "pt": "Não deve mais fechar ao abrir por não encontrar uma parte do próprio jogo. Ainda não sabemos até onde ele chega depois. Em teste.",
-    "en": "Should no longer close on opening because a part of the game itself was not found. We do not know yet how far it gets after that. Being tested."
+    "es": "Se cerraba al abrir porque la app no encontraba una parte del propio juego. Ahora la busca de otra forma y puede dejar de cerrarse ahí. Todavía no sabemos hasta dónde llega después. En prueba.",
+    "pt": "Fechava ao abrir porque o app não encontrava uma parte do próprio jogo. Agora ele a procura de outra forma e pode deixar de fechar ali. Ainda não sabemos até onde ele chega depois. Em teste.",
+    "en": "It closed on opening because the app did not find a part of the game itself. The app now looks for it in another way, and it may stop closing there. We do not know yet how far it gets after that. Being tested."
    },
    "reports": [
     4470,
@@ -4729,9 +4729,9 @@
     "todas"
    ],
    "text": {
-    "es": "Algunos juegos deberían dejar de congelarse al guardar cuando el teléfono va muy cargado: el guardado podía terminar antes de que el juego anotara que había empezado, y el juego lo esperaba para siempre. También en juegos de Switch 2. En prueba: si un juego se te queda parado al guardar, envía el reporte.",
-    "pt": "Alguns jogos devem parar de congelar ao salvar quando o celular está muito carregado: o salvamento podia terminar antes de o jogo anotar que ele havia começado, e o jogo esperava para sempre. Também em jogos de Switch 2. Em teste: se um jogo travar ao salvar, envie o relatório.",
-    "en": "Some games should no longer freeze while saving when the phone is very busy: the save could end before the game noted that it had begun, and the game then waited for it for ever. In Switch 2 games too. Being tested: if a game stops while saving, send the report."
+    "es": "Algunos juegos pueden dejar de congelarse al guardar cuando el teléfono va muy cargado: el guardado podía terminar antes de que el juego anotara que había empezado, y el juego lo esperaba para siempre. También en juegos de Switch 2. En prueba: si un juego se te queda parado al guardar, envía el reporte.",
+    "pt": "Alguns jogos podem parar de congelar ao salvar quando o celular está muito carregado: o salvamento podia terminar antes de o jogo anotar que ele havia começado, e o jogo esperava para sempre. Também em jogos de Switch 2. Em teste: se um jogo travar ao salvar, envie o relatório.",
+    "en": "Some games may stop freezing while saving when the phone is very busy: the save could end before the game noted that it had begun, and the game then waited for it for ever. In Switch 2 games too. Being tested: if a game stops while saving, send the report."
    },
    "area": "partidas"
   },
@@ -4746,7 +4746,7 @@
     "todas"
    ],
    "text": {
-    "es": "Compartir registro envía una copia sin datos privados: quita las rutas, los nombres de archivos y de jugadores, los correos, las direcciones de red y las líneas que puedan tener una clave. También en el .zip del registro de preparación. Tu registro no cambia. Los reportes también quitan ahora los códigos de sala. Revísalo antes de publicarlo.",
+    "es": "Compartir registro envía una copia sin datos privados: quita las rutas, los nombres de archivos y de jugadores, los correos, las direcciones de red y las líneas que puedan tener una clave. También en el .zip del registro de preparación. Tu registro no cambia. Los reportes también quitan ahora los códigos de sala. Revísalo antes de publicarlo. En prueba.",
     "pt": "Compartilhar log envia uma cópia sem dados privados: tira os caminhos, os nomes de arquivos e de jogadores, os e-mails, os endereços de rede e as linhas que possam ter uma chave. Também no .zip do log de preparação. O seu log não muda. Os relatórios agora também tiram os códigos de sala. Confira antes de publicar. Em teste.",
     "en": "The Share log button sends a copy without private data: it takes out paths, file and player names, e-mail and network addresses, and lines that may hold a key. The build log's .zip too. Your log does not change. Reports now take out room codes too. Look through it before posting it in public. Being tested."
    },
