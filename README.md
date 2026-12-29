@@ -846,6 +846,7 @@ Only run on a Mac (Switch 1):
 | RichMan11 | `0100ACB0187C0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (532a7945, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.7 (v458752) |
 | ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION | `0100E3401D660000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (4d6f4a85, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). The clouds may be cut into squares; this app does not correct it yet |
 | ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION | `010039301B7E0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (bb18e347, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). The clouds may be cut into squares; this app does not correct it yet |
+| Darksiders III | `0100F8F014190000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (85c916c3, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536) |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):

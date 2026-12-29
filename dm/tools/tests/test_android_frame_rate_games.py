@@ -1235,6 +1235,7 @@ EXPECTED = {
     '0100ACB0187C0000': ('RichMan11', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100E3401D660000': ('ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
     '010039301B7E0000': ('ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '0100F8F014190000': ('Darksiders III', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
 }
 
 if __name__ == '__main__':

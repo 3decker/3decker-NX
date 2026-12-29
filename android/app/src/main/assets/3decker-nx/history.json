@@ -4234,6 +4234,10 @@
    "console": "Switch 1",
    "name": "Splatoon 2 (Europe)"
   },
+  "0100F8F014190000": {
+   "console": "Switch 1",
+   "name": "Darksiders III"
+  },
   "0100F9600E746000": {
    "console": "Switch 1",
    "name": "ESP Ra.De. Ψ"
@@ -5336,6 +5340,27 @@
     "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "2.0.4-perfil-darksiders-iii",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100F8F014190000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    2381
+   ]
   },
   {
    "id": "2.0.4-perfil-danganronpa-v3-killing-harmony-anniversary-edition",

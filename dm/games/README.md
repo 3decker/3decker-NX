@@ -1075,6 +1075,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [RichMan11](0100ACB0187C0000/README.md) | `0100ACB0187C0000` | 1.0.7 | 14.3.0 | Unity 2020.3.35f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION](0100E3401D660000/README.md) | `0100E3401D660000` | 1.0.0 | 15.3.2 | Unreal Engine 4.18, trueSKY, Wwise, CRI Sofdec; profile from nxnative, untested here | NVN |
 | [ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION](010039301B7E0000/README.md) | `010039301B7E0000` | 1.0.0 | 15.3.2 | Unreal Engine 4.18, trueSKY, Wwise, CRI Sofdec; profile from nxnative, untested here | NVN |
+| [Darksiders III](0100F8F014190000/README.md) | `0100F8F014190000` | 1.0.1 | 11.4.0 | Unreal Engine 4, PhysX, Oodle; profile from nxnative, untested here | NVN |
 
 ## Keys
 
