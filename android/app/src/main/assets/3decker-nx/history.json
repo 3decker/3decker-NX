@@ -5838,6 +5838,26 @@
    "area": "drivers"
   },
   {
+   "id": "2.0.4-mali-datos-atrasados",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "01007EF00011E000",
+    "0100C49025D3E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con gráficos Mali, The Legend of Zelda: Breath of the Wild y EA SPORTS FC 27 podían seguir dibujando con datos que el juego ya había cambiado. Está corregido, pero no está probado con los juegos: cuéntanos si algo se ve distinto.",
+    "pt": "Em telefones com gráficos Mali, The Legend of Zelda: Breath of the Wild e EA SPORTS FC 27 podiam continuar desenhando com dados que o jogo já tinha mudado. Está corrigido, mas não foi testado com os jogos: conte se algo aparece diferente.",
+    "en": "On phones with Mali graphics, The Legend of Zelda: Breath of the Wild and EA SPORTS FC 27 could go on drawing with data the game had already changed. It is corrected, but not tested with the games: tell us if anything looks different."
+   },
+   "area": "drivers"
+  },
+  {
    "id": "2.0.4-inclinar-con-botones",
    "version": "2.0.4",
    "date": "-",

@@ -2326,6 +2326,9 @@ void vka_mali_sync_ro(uint64_t addr, uint64_t size) {
             }
         }
 
+        // 3DECKER-NX: a range kept past this submission is copied whole after its stamp. The parts copied before (a smaller range of the same buffer) were left out here, and a
+        // write of the game to them between that copy and the stamp was then older than the stamp: no later submission copied it, until the next write to those pages
+        if (st) { gaps_lo[0] = addr; gaps_hi[0] = end; ngaps = 1; }
         for (int g = 0; g < ngaps; g++)
             mali_sync_ro_subtract_gpu_auth(gaps_lo[g], gaps_hi[g] - gaps_lo[g]);
 
