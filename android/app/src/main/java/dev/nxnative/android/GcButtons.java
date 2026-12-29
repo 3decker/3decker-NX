@@ -14,7 +14,8 @@ import java.util.regex.Pattern;
  * near-square screen (GameOrientation.NEAR_SQUARE), whose landscape window is too narrow for them, so that shape has places of its own (TABLE).
  * <p>
  * GcButtonPlaces puts the set of the screen in use in Dolphin's file before the game's screen opens, and keeps the others. A set the player moved buttons in belongs to the screen
- * it was made on, and is never written over. Plain Java, so the rule is tested on the JVM (GcButtonsJvmTest).
+ * it was made on, and is never written over. Up to 2.0.5 one layout served every screen, and nothing in it tells on which one a button was moved: so at the first opening since, moved
+ * buttons stay where they are on each screen that has their places (first), and that layout is kept whole besides (BEFORE). Plain Java, so the rule is tested on the JVM (GcButtonsJvmTest).
  */
 final class GcButtons {
     private GcButtons() {}
@@ -154,6 +155,13 @@ final class GcButtons {
         return w <= 0 || h <= 0 ? null : new Screen(Math.round(w), Math.round(h));
     }
 
+    /** The landscape places, or the upright ones */
+    private static Map<String, Float> half(Map<String, Float> places, boolean upright) {
+        Map<String, Float> m = new TreeMap<>(places);
+        m.keySet().removeIf(k -> k.contains("-Portrait") != upright);
+        return m;
+    }
+
     private static float side(int group, Map<String, Float> places, boolean wide) {
         List<Float> sizes = new ArrayList<>();
         for (Button b : BUTTONS) if (b.group == group) {
@@ -180,6 +188,65 @@ final class GcButtons {
         return true;
     }
 
+    /** The landscape or upright places of the buttons that are not where Dolphin put them on the screen it wrote them for; all of them when that is not known */
+    static Map<String, Float> moved(int group, Map<String, Float> places, Screen from, boolean upright) {
+        Map<String, Float> m = half(only(group, places), upright);
+        if (from == null) return m;
+        Map<String, Float> own = dolphin(group, from, upright);
+        for (String x : own.keySet()) if (x.endsWith("-X")) {
+            String y = x.substring(0, x.length() - 1) + "Y";
+            Float u = m.get(x), v = m.get(y);
+            if (u != null && v != null && Math.abs(u - own.get(x)) <= 1.01f && Math.abs(v - own.get(y)) <= 1.01f) { m.remove(x); m.remove(y); }   // from is in whole pixels
+        }
+        return m;
+    }
+
+    /** All these places are inside a window of w by h */
+    private static boolean inside(float w, float h, Map<String, Float> places, boolean upright) {
+        for (Map.Entry<String, Float> e : places.entrySet()) if (e.getValue() >= (e.getKey().endsWith("-X") != upright ? w : h)) return false;
+        return true;
+    }
+
+    /**
+     * A group on a screen's first opening since the one layout for all screens. Made on this screen: as it is. Else the moved buttons stay, if the screen has their places (they
+     * were moved here, or nothing tells), and the others get this screen's own; a layout with a place this screen does not have was made on another
+     */
+    static Map<String, Float> first(int group, Screen here, Map<String, Float> before) {
+        Map<String, Float> mine = only(group, before), m = fresh(group, here);
+        for (boolean upright : new boolean[] {false, true}) {
+            Map<String, Float> half = half(mine, upright);
+            Screen from = madeOn(group, half);   // Reset wrote only the places of the way the screen was held
+            if (from == null) from = madeOn(group, mine);
+            boolean same = from == null || from.same(here);
+            Map<String, Float> moved = moved(group, half, from, upright);
+            if (!same && from.shape(here)) {
+                float by = (float) here.h / from.h;
+                half.replaceAll((k, v) -> v * by);
+                moved.replaceAll((k, v) -> v * by);
+                same = true;
+                from = here;
+            }
+            if (moved.isEmpty() && (!same || !upright && here.nearSquare())) continue;   // Dolphin's own, over each other on a near-square screen
+            // The same screen's window may have been a little larger then (Screen.same), and unknown is taken for the same
+            float w = from == null ? here.w * 1.13f : same ? Math.max(here.w, from.w) : here.w, h = from == null ? here.h * 1.11f : same ? Math.max(here.h, from.h) : here.h;
+            if (inside(w, h, moved, upright)) m.putAll(same ? half : moved);
+        }
+        return m;
+    }
+
+    /** Kept layouts that are no screen's: "before-1", and the next number if there is ever another. Never written over */
+    static final String BEFORE = "before-";
+
+    private static String before(Map<String, Map<String, Float>> kept) {
+        int n = 0;
+        while (kept.containsKey(BEFORE + (n + 1))) n++;
+        return BEFORE + n;
+    }
+    private static void aside(Map<String, Map<String, Float>> kept, Map<String, Float> set) {
+        String last = before(kept);
+        if (!set.isEmpty() && !set.equals(kept.get(last))) kept.put(BEFORE + (Integer.parseInt(last.substring(BEFORE.length())) + 1), new TreeMap<>(set));
+    }
+
     /** What goes in Dolphin's file, and the sets kept beside it (screen to places) */
     static final class Step {
         final Map<String, Float> put = new TreeMap<>();
@@ -190,24 +257,28 @@ final class GcButtons {
     /**
      * The game's screen opens on a screen.
      * @param now  the places in Dolphin's file
-     * @param mark the screen they are for, null when only Dolphin wrote there so far
-     * @param kept the other screens' sets
+     * @param mark the screen they are for, null when only Dolphin (2.0.5 and before) wrote there so far
+     * @param kept the other screens' sets, and BEFORE
      */
     static Step open(Map<String, Float> now, Screen mark, Screen here, Map<String, Map<String, Float>> kept) {
         Step r = new Step();
         for (Map.Entry<String, Map<String, Float>> e : kept.entrySet()) r.kept.put(e.getKey(), new TreeMap<>(e.getValue()));
-        for (int g = 0; g < GROUPS; g++) {
-            Map<String, Float> mine = only(g, now);
-            Screen from = mark != null ? mark : madeOn(g, mine);
-            if (mine.isEmpty()) r.put.putAll(fresh(g, here));
-            else if (from == null || from.same(here)) {
-                r.put.putAll(mine);
-                if (mark == null && from != null && here.nearSquare() && untouched(g, mine, from)) r.put.putAll(fresh(g, here));   // Dolphin's own, over each other here
-            } else {
-                String at = find(r.kept, from);
-                Map<String, Float> set = r.kept.computeIfAbsent(at == null ? from.toString() : at, k -> new TreeMap<>());
-                set.keySet().removeAll(only(g, set).keySet());
-                set.putAll(mine);
+        if (mark == null) {
+            String at = find(r.kept, here);   // only if Dolphin's file was lost since: this screen's set makes way for the file's
+            if (at != null) aside(r.kept, r.kept.remove(at));
+            aside(r.kept, all(now));
+            for (int g = 0; g < GROUPS; g++) r.put.putAll(first(g, here, now));
+        } else if (mark.same(here)) {
+            for (int g = 0; g < GROUPS; g++) r.put.putAll(only(g, now).isEmpty() ? fresh(g, here) : only(g, now));
+        } else {
+            String at = find(r.kept, mark);
+            for (int g = 0; g < GROUPS; g++) {
+                Map<String, Float> mine = only(g, now);
+                if (!mine.isEmpty()) {
+                    Map<String, Float> set = r.kept.computeIfAbsent(at == null ? mark.toString() : at, k -> new TreeMap<>());
+                    set.keySet().removeAll(only(g, set).keySet());
+                    set.putAll(mine);
+                }
                 r.put.putAll(back(g, here, r.kept));
             }
         }
@@ -227,7 +298,7 @@ final class GcButtons {
         return null;
     }
 
-    /** A group's kept places for this screen, else those of one of its shape in this one's pixels, else fresh ones */
+    /** A group's kept places for this screen, else those of one of its shape in this one's pixels, else as on a first opening */
     private static Map<String, Float> back(int group, Screen here, Map<String, Map<String, Float>> kept) {
         String at = find(kept, here);
         Map<String, Float> m = at == null ? new TreeMap<>() : only(group, kept.get(at));
@@ -239,17 +310,29 @@ final class GcButtons {
             for (Map.Entry<String, Float> p : set.entrySet()) m.put(p.getKey(), p.getValue() * here.h / s.h);
             return m;
         }
-        return fresh(group, here);
+        return first(group, here, kept.getOrDefault(before(kept), new TreeMap<>()));
     }
 
     /** Dolphin's menu put its own places back (Reset) on a near-square screen: ours instead; null when that is not what happened */
     static Map<String, Float> afterReset(int group, Map<String, Float> now) {
         Map<String, Float> mine = only(group, now);
-        Screen s = madeOn(group, mine);
+        Screen s = madeOn(group, half(mine, false));   // not by the upright ones: they can be another screen's
         if (s == null || !s.nearSquare() || !untouched(group, mine, s)) return null;
         Map<String, Float> m = fresh(group, s);
         m.keySet().removeIf(k -> k.contains("-Portrait"));   // the upright ones were not reset
         return m;
+    }
+
+    /** For the test app's log: the mark, the screen each group's places were written for (landscape / all) with how many landscape buttons are moved, the kept sets' names */
+    static String state(Map<String, Float> now, String mark, Map<String, Map<String, Float>> kept) {
+        StringBuilder b = new StringBuilder("mark " + mark);
+        for (int g = 0; g < GROUPS; g++) {
+            Map<String, Float> mine = only(g, now);
+            Screen land = madeOn(g, half(mine, false)), both = madeOn(g, mine);
+            b.append(new String[] {"; gc", "; wii", "; classic"}[g]).append(" made on ").append(land).append(" / ").append(both).append(", moved ")
+                .append(moved(g, mine, land != null ? land : both, false).size() / 2);
+        }
+        return b + "; A at " + now.get("0-X") + "," + now.get("0-Y") + "; kept " + new java.util.TreeSet<>(kept.keySet());
     }
 
     // ---- A set as one text ----
