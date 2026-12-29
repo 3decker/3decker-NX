@@ -131,20 +131,7 @@ function Invoke-Py([string[]]$a) {
     return ($json | ConvertFrom-Json)
 }
 
-function Invoke-Adb([string[]]$a, [switch]$Write) {
-    $shown = 'adb ' + (($a | ForEach-Object { if ($_ -match '[\s;&|]') { '"' + $_ + '"' } else { $_ } }) -join ' ')
-    if ($Write -and $DryRun) { Say "  (dry run) $shown"; return @() }
-    if ($Write) { Say "  $shown" }
-    $r = & $adb @a 2>&1 | ForEach-Object { "$_" }
-    if ($LASTEXITCODE -ne 0) { if ($Write) { Stop-Prep "adb failed: $shown`n$($r -join "`n")" } }
-    return $r
-}
-
-function Get-Device {
-    if (-not (Test-Path $adb)) { return $null }
-    $lines = & $adb devices 2>$null | Select-Object -Skip 1 | Where-Object { $_ -match '\tdevice$' }
-    return @($lines).Count
-}
+. "$here\phone.ps1"   # Invoke-Adb, Get-Device, Push-Pack
 
 Say "== 3decker-NX PC prepare, $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 Say "python $py; dotnet $dotnetDir; spirv-val $SpirvVal"
@@ -207,38 +194,6 @@ if ($prof.runtime_shaders -and -not $CodeOnly -and -not $PushOnly) {   # known b
 Say "game $title $($prof.name)$(if ($program) { ", program $program" }) -> $sideName tools $([IO.Path]::GetFileName($tools)), shader library v-$($sf.NX_DMSH_VK_CHAIN)"
 if (-not $Out) { $Out = "$Root\packs\$title" }
 $Out = [IO.Path]::GetFullPath($Out)
-
-# ---- -Push: where the app reads the packs from (AppStorage.packs: files/packs; the Switch 2 side's S2Dirs: files/s2/packs) ----
-function Push-Pack {
-    if (-not (Test-Path -LiteralPath "$Out\pack.tsv")) { Stop-Prep "$Out has no pack.tsv: nothing to copy." }
-    $dest = "/sdcard/Android/data/$AppId/files"
-    if ($side -eq 's2') { $dest += '/s2' }
-    $dest += '/packs'
-    $target = "$dest/$title"
-    Say "== copy to the phone: $target"
-    $n = Get-Device
-    if ($n -ne 1) {
-        if (-not $DryRun) { Stop-Prep 'Connect exactly one phone with USB debugging on (adb devices lists none or several).' }
-        Say '  (dry run: no phone connected; the checks of the installed app are skipped)'
-    } else {
-        $inst = Invoke-Adb @('shell', 'pm', 'path', $AppId) | Where-Object { $_ -like 'package:*' }
-        if (-not $inst) { Stop-Prep "$AppId is not installed on the phone." }
-        $ver = (Invoke-Adb @('shell', 'dumpsys', 'package', $AppId) | Where-Object { $_ -match 'versionName=' } | Select-Object -First 1) -replace '.*versionName=', ''
-        $ver = "$ver".Trim()
-        if ($ver -ne $facts.version) {
-            $msg = "The phone has $AppId $ver, the pack was made with the tools of $($facts.version): the phone would not take it as its own."
-            if (-not $Force) { Stop-Prep "$msg Prepare again with -FromPhone (or -Force to copy anyway)." } else { Say "[RED] $msg (copied anyway: -Force)" }
-        }
-        $free = Invoke-Adb @('shell', 'df', '-k', '/sdcard') | Select-Object -Last 1
-        Say "  phone storage: $free"
-    }
-    Say '  Close the game on the phone first (the app may hold the old pack open).'
-    Invoke-Adb @('shell', "mkdir -p '$dest' && rm -rf '$target.partial'") -Write | Out-Null
-    Invoke-Adb @('push', $Out, "$target.partial") -Write | Out-Null
-    # the app's own swap (PackZip.swapIn): the old pack aside as <id>.replaced, the new one in, the old one removed; PackZip.recover puts it back after a stop between
-    Invoke-Adb @('shell', "if [ -d '$target' ]; then rm -rf '$target.replaced' && mv '$target' '$target.replaced'; fi && mv '$target.partial' '$target' && rm -rf '$target.replaced'") -Write | Out-Null
-    if ($DryRun) { Say '== dry run: nothing was copied' } else { Say "== copied: open 3decker-NX; the game's card uses the pack (no Prepare needed)." }
-}
 
 if ($PushOnly) { Push-Pack; exit 0 }
 

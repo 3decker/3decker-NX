@@ -44,11 +44,14 @@ PREP = r'''
 param([string]$Game, [string]$Apk, [switch]$FromPhone, [string]$Root, [string]$Out, [string]$J, [string]$RewriteJ, [string]$Shards, [switch]$CodeOnly, [switch]$PushOnly, [string]$Python, [string]$Adb, [string]$Dotnet, [string]$Translators, [string]$SpirvVal)
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
 if ($PushOnly) {
-    $t = '/sdcard/Android/data/dev.threedecker.nx.test/files/packs/@TITLE@'
-    Write-Host "== copy to the phone: $t"
-    & $Adb push $Out "$t.partial"; if ($LASTEXITCODE -ne 0) { Write-Host '[RED] adb failed: push'; exit 1 }
-    & $Adb shell "if [ -d '$t' ]; then rm -rf '$t.replaced' && mv '$t' '$t.replaced'; fi && mv '$t.partial' '$t' && rm -rf '$t.replaced'"
-    exit $LASTEXITCODE
+    # prep.ps1's own copy to the phone, as it is in the program
+    function Say([string]$text) { Write-Host $text }
+    function Stop-Prep([string]$text) { Say "[RED] $text"; exit 1 }
+    $AppId = 'dev.threedecker.nx.test'; $title = '@TITLE@'; $side = $(if ($env:FAKE_SIDE) { $env:FAKE_SIDE } else { 's1' }); $facts = @{ version = '2.0.3' }; $DryRun = $env:FAKE_DRY -eq '1'
+    . '@PHONE@'
+    if ($env:FAKE_RED) { Stop-Prep $env:FAKE_RED }
+    Push-Pack
+    exit 0
 }
 Write-Host "APK dev.threedecker.nx.test 2.0.3 ($Apk)"
 if ($env:FAKE_RED) { Write-Host "[RED] $env:FAKE_RED"; exit 1 }
@@ -56,7 +59,7 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 Set-Content -LiteralPath "$Out\main.patched.bin" 'code'
 if ($env:FAKE_WAIT) { & $Python -c "import os, time; open(os.environ['FAKE_WAIT'], 'w').write(str(os.getpid())); time.sleep(60)" }
 [IO.File]::WriteAllText("$Out\pack.tsv", "format`t1`ntitle_id`t@TITLE@`n")
-'''.replace('@TITLE@', TITLE)
+'''.replace('@TITLE@', TITLE).replace('@PHONE@', str(REPO / 'tools/pc-prep/phone.ps1').replace("'", "''"))
 
 
 class Texts(unittest.TestCase):
@@ -75,7 +78,7 @@ class Texts(unittest.TestCase):
         en = i18n.languages()['en']; w = (APP / 'window.pyw').read_text(encoding='utf-8'); s = (APP / 'steps.py').read_text(encoding='utf-8'); m = (APP / 'make_nup.py').read_text(encoding='utf-8')
         for k in re.findall(r"""(?:\bt|self\.t|self\.tell)\('(\w+)'[,)]""", w): self.assertIn(k, en)
         for k in re.findall(r"self\.at\('(\w+)'", s): self.assertIn('stage_' + k, en)
-        codes = set(re.findall(r"Failed\('(\w+)'", s)) | set(re.findall(r"Stop\('(\w+)'", m)) | set(re.findall(r"step\('(\w+)'", m)) | {c for _, c in steps.Prepare.CODE} | {c for _, c in steps.Nup.KEYS}
+        codes = set(re.findall(r"Failed\('(\w+)'", s)) | set(re.findall(r"Stop\('(\w+)'", m)) | set(re.findall(r"step\('(\w+)'", m)) | {c for _, c in steps.Prepare.CODE} | {c for _, c in steps.Nup.KEYS} | {c for _, c in (*steps.Send.WHY, *steps.Send.SAID)} | {'lost', 'send', 'unauthorized'}
         for c in codes: self.assertIn('error_' + c, en)
 
     def test_runtime_shaders(self):
@@ -223,10 +226,90 @@ class Steps(unittest.TestCase):
 
     def test_phone_errors(self):
         for code, state in (('no_phone', {'devices': []}), ('no_phone', {'devices': ['P\toffline']}), ('unauthorized', {'devices': ['P\tunauthorized']}), ('phones', {'devices': ['P\tdevice', 'Q\tdevice']}),
-                            ('phone_full', {'free_kb': 1000}), ('send', {'cut': True})):
-            self.ready(2, **state)
+                            ('phone_full', {'free_kb': 1000}), ('lost', {'cut': 'lost'}), ('lost', {'cut': 'back'}), ('phone_space', {'cut': 'space'}), ('phone_denied', {'cut': 'denied'}), ('send', {'cut': 'odd'}),
+                            ('no_app', {'app': 'another.app'}), ('version', {'version': '2.0.9'}), ('open_app', {'opened': False})):
+            self.ready(2, **state); (self.phone / 'lost').unlink(missing_ok=True)
             with self.subTest(code=code), self.assertRaises(steps.Failed) as c: self.send()
-            self.assertEqual(c.exception.code, code); self.assertEqual(self.on_phone(), [])
+            self.assertEqual(c.exception.code, code)
+            if state.get('cut') != 'lost': self.assertEqual([p for p in self.on_phone() if p.endswith('.tmp') or '/packs/' in p], [])   # (a lost phone keeps its half copy; the next one clears it)
+            for p in (self.phone / 'files').rglob('*'): p.unlink() if p.is_file() else None
+
+    MODES = property(lambda s: json.loads((s.phone / 'modes.json').read_text(encoding='utf-8')))
+    LEFT = property(lambda s: sorted(p.name for p in (s.phone / 'files' / s.PACK).parent.iterdir()))
+
+    def old_pack(self, locked='', name=''):
+        """A pack that is on the phone already, the app's own; locked: a folder in it that adb may not empty"""
+        d = self.phone / 'files' / (self.PACK + name); (d / 'shaders').mkdir(parents=True); (d / 'old.bin').write_text('old'); (d / 'pack.tsv').write_text('old')
+        if locked: (d / locked / '.locked').write_text('')
+        return d
+
+    def test_send_open(self):
+        """What was copied can be read by the app: its folders keep the setgid bit, nothing else on the phone gets another mode, and a phone that makes owners up is fine as it is"""
+        self.ready(); (self.d / 'pack' / 'shaders' / 'v-1').mkdir(parents=True); (self.d / 'pack' / 'shaders' / 'v-1' / 'a.lib').write_bytes(b'l')
+        other = '/' + self.PACK[:-16] + '0100BBBB0000C000'; (self.phone / 'files' / other[1:]).mkdir(parents=True); (self.phone / 'modes.json').write_text(json.dumps({other: ['2000', 'drwxrws---']}))
+        self.assertEqual(self.send(), {'game': '/' + self.GAME, 'left': False}); m = self.MODES; top = '/' + self.PACK
+        self.assertEqual({p[len(top):]: v[1] for p, v in m.items() if p.startswith(top)}, {'': 'drwxrwsrwx', '/shaders': 'drwxrwsrwx', '/shaders/v-1': 'drwxrwsrwx', '/shaders/v-1/a.lib': '-rw-rw-rw-', '/pack.tsv': '-rw-rw-rw-', '/main.bin': '-rw-rw-rw-'})
+        self.assertEqual(m[other], ['2000', 'drwxrws---']); self.assertIn('checked: the app can read all', '\n'.join(self.said))
+        for fs, words in (('made_up', 'checked: the app can read all'), ('mute', 'was not checked')):
+            self.said.clear(); self.ready(fs=fs)
+            with self.subTest(fs): self.send(); self.assertIn(words, '\n'.join(self.said)); self.assertEqual(self.LEFT, [TITLE, '0100BBBB0000C000'])
+
+    def test_send_folders(self):
+        """The packs folder, when this program is the one that makes it (or made it before, shut), is opened to the app too; the app's own folder never is"""
+        for side, parts in (('s1', ['packs']), ('s2', ['s2', 's2/packs'])):
+            with self.subTest(side), mock.patch.dict(os.environ, FAKE_SIDE=side):
+                self.ready(); self.send(); files = '/sdcard/Android/data/dev.threedecker.nx.test/files'
+                for p in parts: self.assertEqual(self.MODES[f'{files}/{p}'], ['2000', 'drwxrwsrwx'])
+                m = self.MODES; m[f'{files}/{parts[-1]}'][1] = 'drwxrws---'; (self.phone / 'modes.json').write_text(json.dumps(m)); self.send()
+                for p in parts: self.assertEqual(self.MODES[f'{files}/{p}'], ['2000', 'drwxrwsrwx'])
+                self.assertNotRegex((self.phone / 'log.txt').read_text(encoding='utf-8'), r"chmod [^ ]+ '" + files + "'")
+
+    def test_send_shut(self):
+        """A phone where the copy stays shut to the app: said so, and the pack that worked is still there"""
+        old = self.old_pack(); self.ready(fs='stuck')
+        with self.assertRaises(steps.Failed) as c: self.send()
+        self.assertEqual(c.exception.code, 'no_access'); self.assertIn('Import pack', c.exception.detail); self.assertTrue((old / 'old.bin').is_file()); self.assertEqual(self.LEFT, [TITLE])
+
+    def test_send_old_pack(self):
+        """An old pack that adb cannot delete whole stops neither this copy nor the later ones, and its rest is ours alone"""
+        self.old_pack('shaders'); mine = self.phone / 'files' / (self.PACK + '.mine'); mine.mkdir(); self.ready()
+        self.assertTrue(self.send()['left']); self.assertIn('== left: ', '\n'.join(self.said)); new = self.phone / 'files' / self.PACK
+        self.assertEqual((new / 'main.bin').read_bytes(), b'm'); self.assertFalse((new / 'old.bin').exists()); self.assertEqual(self.LEFT, [TITLE, TITLE + '.mine', TITLE + '.replaced'])
+        self.assertTrue(self.send()['left']); self.assertEqual(self.LEFT, [TITLE, TITLE + '.1.replaced', TITLE + '.mine'])   # the rest was put aside, this copy's own old pack went
+        (new / 'shaders').mkdir(); (new / 'shaders' / '.locked').write_text(''); self.assertTrue(self.send()['left']); self.assertTrue(self.send()['left'])
+        self.assertEqual(self.LEFT, [TITLE, TITLE + '.1.replaced', TITLE + '.2.replaced', TITLE + '.mine'])
+        for p in (self.phone / 'files' / self.PACK).parent.rglob('.locked'): p.unlink()
+        self.assertFalse(self.send()['left']); self.assertEqual(self.LEFT, [TITLE, TITLE + '.mine'])   # once it can go, it goes
+        self.old_pack('shaders', '.partial'); self.assertTrue(self.send()['left']); self.assertEqual(self.LEFT, [TITLE, TITLE + '.1.replaced', TITLE + '.mine'])   # a half copy too
+
+    def test_send_nine_left(self):
+        """No free name left: that is what is said, and the pack stays"""
+        for n in ('', '.replaced', *(f'.{i}.replaced' for i in range(1, 10))): self.old_pack('shaders', n)
+        self.ready()
+        with self.assertRaises(steps.Failed) as c: self.send()
+        self.assertEqual(c.exception.code, 'cannot_delete'); self.assertTrue((self.phone / 'files' / self.PACK / 'old.bin').is_file()); self.assertNotIn(TITLE + '.partial', self.LEFT)
+
+    def test_send_only_old(self):
+        """A swap that stopped half way before (only .replaced is there): it is kept until the new pack is in place"""
+        old = self.old_pack(name='.replaced'); self.ready(cut_pack='lost')
+        with self.assertRaises(steps.Failed) as c: self.send()
+        self.assertEqual(c.exception.code, 'lost'); self.assertTrue((old / 'old.bin').is_file())
+        (self.phone / 'lost').unlink(); self.ready(); self.assertFalse(self.send()['left']); self.assertEqual(self.LEFT, [TITLE])
+
+    def test_send_pack_errors(self):
+        """Each cause has its own words while the pack is copied, and the pack from before stays; "check the cable" only when the phone went away"""
+        old = self.old_pack()
+        for code, state in (('lost', {'cut_pack': 'lost'}), ('lost', {'cut_pack': 'back'}), ('phone_space', {'cut_pack': 'space'}), ('phone_denied', {'cut_pack': 'denied'}), ('send', {'cut_pack': 'odd'}), ('phone_denied', {'noname': 1})):
+            self.ready(**state); (self.phone / 'refused').unlink(missing_ok=True)
+            with self.subTest(state=state), self.assertRaises(steps.Failed) as c: self.send()
+            self.assertEqual(c.exception.code, code); self.assertTrue((old / 'old.bin').is_file()); (self.phone / 'lost').unlink(missing_ok=True); self.assertNotIn(TITLE + '.replaced', self.LEFT)
+        for t in i18n.languages().values(): self.assertEqual([k for k in t if k.startswith('error_') and re.search('(?i)cable', t[k])], ['error_no_phone', 'error_lost'])
+        with mock.patch.dict(os.environ, FAKE_RED='Cannot find the game'): self.ready(); self.assertRaises(steps.Failed, self.send)
+
+    def test_send_dry(self):
+        self.old_pack(); before = self.on_phone(); self.ready()
+        with mock.patch.dict(os.environ, FAKE_DRY='1'), mock.patch.object(steps.Path, 'suffix', '.nsp'): self.send()
+        self.assertEqual(self.on_phone(), before); self.assertIn('== dry run: nothing was copied', self.said)
 
     def test_send_cancel(self):
         self.ready(60, slow=0.1); s = self.step(steps.Send); half = self.phone / 'files' / (self.GAME + '.tmp')

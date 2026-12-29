@@ -58,6 +58,7 @@ done_pack	El juego está preparado. Ahora pásalo al teléfono (paso 4).
 done_version	El juego está preparado, pero 3decker-NX no conoce esta versión y puede que no funcione. La mayoría de los juegos necesitan su última actualización: agrégala y crea otra vez el .nup.
 done_code	El código está preparado. Pásalo al teléfono (paso 4); la app preparará allí los gráficos.
 done_send	Listo. Abre 3decker-NX. Si el juego no está en tu lista, agrega la carpeta 3decker-NX/Games del almacenamiento del teléfono en los ajustes de Biblioteca de la app.
+done_send_left	Listo. Abre 3decker-NX. En el teléfono quedó una parte de la copia anterior de este juego: no molesta. Para quitarla, usa Ajustes › Biblioteca › Almacenamiento en la app.
 cancelled	Cancelado. No quedó ningún archivo a medias como si estuviera terminado.
 ask_memory	Solo hay {free} GB de memoria libre. Preparar un juego grande puede fallar o ir muy lento. Cierra antes otros programas.\n\n¿Seguir de todos modos?
 ask_send	Cierra el juego en el teléfono antes de copiar.\n\nSi el teléfono ya tiene este juego preparado, el nuevo lo reemplaza. Tus partidas no se tocan.
@@ -93,7 +94,13 @@ error_no_app	3decker-NX no está instalada en el teléfono.
 error_version	La app del teléfono es de otra versión que la usada para preparar el juego. Prepáralo otra vez con «Preparar con la app de mi teléfono».
 error_phone_full	No hay espacio suficiente en el teléfono: hacen falta {need} GB y hay {free} GB libres.
 error_other_file	El teléfono ya tiene otro archivo con este nombre. No se reemplazó: muévelo o cámbiale el nombre en el teléfono.
-error_send	Se cortó la copia al teléfono. Revisa el cable y prueba otra vez.
+error_send	No se pudo terminar la copia al teléfono. Mira los detalles.
+error_lost	Se perdió la conexión con el teléfono. Revisa el cable y prueba otra vez.
+error_phone_space	El teléfono se quedó sin espacio durante la copia. Libera espacio y prueba otra vez.
+error_phone_denied	El teléfono no dejó escribir o cambiar un archivo. Cierra 3decker-NX en el teléfono y prueba otra vez. Si vuelve a pasar, mira los detalles.
+error_no_access	Este teléfono no deja que 3decker-NX lea lo que copia este programa, así que no se reemplazó nada. Hazlo a mano: con «Abrir carpeta», busca la carpeta de este juego en «packs» y cópiala a Descargas en el teléfono. Después, en la app, abre el juego y usa Archivos › Importar paquete. Si la app no lo acepta, prepara este juego en el teléfono.
+error_cannot_delete	En el teléfono estorba algo de una copia anterior y no se pudo quitar. En la app, abre Ajustes › Biblioteca › Almacenamiento, quita las copias sin terminar y prueba otra vez.
+error_open_app	Abre 3decker-NX una vez en el teléfono y prueba otra vez.
 error_no_pack	El juego preparado ya no está en su carpeta. Prepáralo otra vez.
 error_other	Algo salió mal. Mira los detalles.
 error_keys_bad	Ese archivo no tiene las claves de una consola. Elige el prod.keys que sacaste de la tuya.

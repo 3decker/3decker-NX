@@ -201,6 +201,7 @@ class Prepare(Step):
         if (RUNTIME / 'translators').is_dir(): cmd += ['-Translators', RUNTIME / 'translators']
         if v := tool('spirv-val.exe'): cmd += ['-SpirvVal', v]
         code = self.program(cmd, line, tick=tick)
+        self.tail = '\n'.join(said[max([i for i, s in enumerate(said) if '[RED]' in s], default=max(0, len(said) - 5)):])   # the last [RED] line and what adb said with it
         if code:
             red = [s.split('[RED]', 1)[1].strip() for s in said if '[RED]' in s]
             text = '\n'.join(red) or '\n'.join(said[-5:])
@@ -243,6 +244,20 @@ class Prepare(Step):
 
 
 class Send(Prepare):
+    LOST = re.compile(r"device '[^']*' not found|device (still )?(offline|connecting)|no devices/emulators|couldn't read from device|failed to read copy response|connection reset|error: closed", re.I)
+    WHY = (('the phone would not take it', 'version'), ('the app cannot read what was copied', 'no_access'), ('could not be deleted or renamed', 'cannot_delete'), ('has not been opened on the phone', 'open_app'),
+           ('is not installed on the phone', 'no_app'), ('exactly one phone', 'phone'))   # phone.ps1's words
+    SAID = (('No space left', 'phone_space'), ('Disk quota', 'phone_space'), ('Permission denied', 'phone_denied'), ('Operation not permitted', 'phone_denied'), ('Read-only file system', 'phone_denied'))
+
+    def cause(self, serial, text, other='send'):
+        """The code of a copy that stopped: "check the cable" (lost) only when the phone is not there any more, or adb's own words say that it went away"""
+        try: state = self.adb('-s', serial, 'get-state', timeout=15)[1]
+        except (OSError, subprocess.SubprocessError): state = 'device'   # adb does not answer: its earlier words decide
+        if 'unauthorized' in state: return 'unauthorized'
+        if state.splitlines()[-1:] != ['device']: return 'lost'
+        words = '\n'.join(l for l in text.splitlines() if not re.match(r'(\[RED\] )?adb (failed: adb |-s )|\+ adb ', l.strip()))   # not the command, which has the game's name in it
+        return next((c for w, c in (*self.WHY, *self.SAID) if w in words), None) or ('lost' if self.LOST.search(words) else other)
+
     def adb(self, *a, timeout=30):
         r = subprocess.run([str(adb_path()), *a], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout, stdin=subprocess.DEVNULL, creationflags=NO_WINDOW)
         return r.returncode, (r.stdout + r.stderr).strip()
@@ -263,35 +278,34 @@ class Send(Prepare):
         serial = self.phone(); self.check()
         send_game = with_game and Path(game).suffix.lower() == '.nup'
         need = size_of(pack) + (size_of(game) if send_game else 0) + GB // 2
-        cells = self.adb('-s', serial, 'shell', 'df -k /sdcard')[1].splitlines()[-1].split()
+        cells = (self.adb('-s', serial, 'shell', 'df -k /sdcard')[1].splitlines() or [''])[-1].split()
         if len(cells) > 3 and cells[3].isdigit() and int(cells[3]) * 1024 < need: raise Failed('phone_full', need=need, free=int(cells[3]) * 1024)
-        side = []   # where prep.ps1 said the pack goes
+        side, left = [], []   # where prep.ps1 said the pack goes; its line about a part of the old pack that stayed
         try:
             if send_game:
                 total, remote = size_of(game), f'{PHONE_GAMES}/{Path(game).name}'
                 self.at('send_game', 0, total >> 20)
-                red = []
+                red, said = [], []
                 def line(s):
-                    self.say(s)
+                    self.say(s); said.append(s); del said[:-20]
                     if '[RED]' in s: red.append(s.split('[RED]', 1)[1].strip())
                 def tick():
                     try: n = self.adb('-s', serial, 'shell', shlex.join(['stat', '-c', '%s', remote + '.tmp']), timeout=10)[1]
                     except (OSError, subprocess.SubprocessError): return
                     if n.isdigit(): self.at('send_game', int(n) >> 20, total >> 20)
                 code = self.program([python(), '-u', PUSH, '--game-only', '--game', game, '--dest', PHONE_GAMES, '--serial', serial], line, tick=tick)
-                if code: raise Failed('other_file' if red and 'another file' in red[-1] else 'send', '\n'.join(red))
+                if code: raise Failed('other_file' if red and 'another file' in red[-1] else self.cause(serial, '\n'.join(said[max([i for i, s in enumerate(said) if s.startswith('+ adb ')], default=0):])), '\n'.join(red))
             self.at('send_pack')
             keep = self.say
             def say(s):
                 if s.startswith('== copy to the phone: '): side.append(s.split(': ', 1)[1].strip())
+                if s.startswith('== left: '): left.append(s)
                 keep(s)
             self.say = say
             try: self.prep(['-Game', game, '-Apk', apk, '-Root', root, '-Out', pack, '-PushOnly'])
-            except Failed as e:
-                if 'would not take it' in e.detail: raise Failed('version', e.detail) from None
-                raise Failed(e.code if e.code in ('phone', 'no_app') else 'send', e.detail) from None
+            except Failed as e: raise Failed(self.cause(serial, self.tail, 'send' if e.code in ('prepare', 'disk_full') else e.code), e.detail) from None
             finally: self.say = keep
-            return remote if send_game else ''
+            return {'game': remote if send_game else '', 'left': bool(left)}
         except BaseException:
             for p in ([f'{PHONE_GAMES}/{Path(game).name}.tmp'] if send_game else []) + [t + '.partial' for t in side]:   # only the half copies this step made; the next copy clears them too
                 try: self.adb('-s', serial, 'shell', shlex.join(['rm', '-rf', p]), timeout=20)
