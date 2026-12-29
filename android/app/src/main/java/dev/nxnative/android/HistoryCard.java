@@ -430,7 +430,7 @@ final class HistoryCard {
         chips.addView(pill(a, statusLabel(a, e.status), statusColor(e.status), INK, 11));
         body.addView(chips);
         String[] tb = HistoryStore.split(text(a, e));
-        TextView title = Ui.text(a, tb[0], 15, R.color.bn_text, 600);
+        TextView title = Ui.text(a, Lang.made(a, tb[0]), 15, R.color.bn_text, 600);
         Ui.add(body, title, 6);
         LinearLayout more = details(a, e, tb[1], report, false);
         more.setVisibility(View.GONE);
@@ -458,7 +458,7 @@ final class HistoryCard {
     private static LinearLayout details(Activity a, HistoryStore.Entry e, String rest, Runnable report, boolean list) {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
-        if (!rest.isEmpty()) box.addView(Ui.text(a, rest, 14, R.color.bn_text_2, 400));
+        if (!rest.isEmpty()) box.addView(Ui.text(a, Lang.made(a, rest), 14, R.color.bn_text_2, 400));
         List<String> facts = new ArrayList<>();
         if (!e.tiers.isEmpty() && !e.tiers.contains(HistoryStore.ALL)) {
             List<String> ts = new ArrayList<>();
@@ -894,7 +894,7 @@ final class HistoryCard {
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
         String[] tb = HistoryStore.split(text(a, e));
-        words.addView(Ui.text(a, tb[0], 15, R.color.bn_text, 600));
+        words.addView(Ui.text(a, Lang.made(a, tb[0]), 15, R.color.bn_text, 600));
         LinearLayout meta = Ui.row(a);
         View sdot = new View(a);
         GradientDrawable sd = new GradientDrawable();
