@@ -362,14 +362,49 @@ static void s2_restore_left(void) {   // the launcher was stopped in a restore: 
     char o[1100]; snprintf(f, sizeof f, "%s-2.restore-set", S); text(f, "names"); restart();
     CHECK(mount_save() == RES_OK && !g_mnt[0].ro && mount_two("other", o, sizeof o) == RES_OK && g_mnt[1].ro, "only the save it names");
 }
+static void s2_commit_list(void) {   // nn::fs::Commit(names, count)
+    char o[1100], c[1100]; make_old(); CHECK(mount_two("other", o, sizeof o) == RES_OK && put("other:/m", "old m") == RES_OK && h_fs_Commit("other") == RES_OK && mount_ex("alias", S, 0, 1, 0) == RES_OK, "two saves, one with two names");
+    snprintf(c, sizeof c, "%s.cache", S); CHECK(mount_ex("cache", c, 0, 0, 0) == RES_OK && mount_ex("rom", S, 1, 0, 0) == RES_OK, "a storage without a transaction, and one that is read-only");
+    const char *const all[] = {"save", "cache", "other", "alias", "save"}, *const rev[] = {"other", "save"}, *const gone[] = {"save", "other", "no"}, *const nul[] = {"save", NULL}, *const ro[] = {"save", "rom"};
+    CHECK(h_fs_CommitList(all, -1) != RES_OK && h_fs_CommitList(NULL, 1) != RES_OK && h_fs_CommitList(all, 0) == RES_OK, "counts");
+    CHECK(put("save:/n", "new n") == RES_OK && put("other:/m", "new m") == RES_OK, "a change in each");
+    uint64_t was = g_save_commits;
+    CHECK(h_fs_CommitList(gone, 3) != RES_OK && h_fs_CommitList(nul, 2) != RES_OK && h_fs_CommitList(ro, 2) != RES_OK && old_whole() && in(o, "m", "old m") && g_save_commits == was, "a list with a name that cannot be committed writes nothing");
+    CHECK(h_fs_CommitList(all, 5) == RES_OK && is("n", "new n") && in(o, "m", "new m") && g_save_commits == was + 2, "both are saved, each once");
+    restart(); CHECK(mount_save() == RES_OK && mount_two("other", o, sizeof o) == RES_OK && has("save:/n") && has("other:/m"), "and are there at the next start");
+    CHECK(h_fs_DeleteFile("save:/n") == RES_OK && put("other:/m", "old m") == RES_OK && h_fs_CommitList(rev, 2) == RES_OK && old_whole() && in(o, "m", "old m"), "in any order");
+    // a failed write in one of them, first or last in the list: neither is written, the player is told once, and the good one keeps its change for the next Commit
+    for (int k = 0; k < 2; k++) {
+        const char *const l[] = {k ? "save" : "other", k ? "other" : "save"};
+        CHECK(put("save:/n", "new n") == RES_OK && put("other:/m", "half") == RES_OK, "changes"); { PATH_LOCK(); save_poison_txn(in_txn_dir(g_mnt[1].dir), ENOSPC); }
+        int n = notices; CHECK(h_fs_CommitList(l, 2) != RES_OK && notices == n + 1 && old_whole() && in(o, "m", "old m"), "a failed write in one refuses both");
+        CHECK(has("save:/n") && put("other:/m", "new m") == RES_OK && h_fs_CommitList(l, 2) == RES_OK && notices == n + 1 && is("n", "new n") && in(o, "m", "new m"), "the next one saves both");
+        CHECK(h_fs_DeleteFile("save:/n") == RES_OK && put("other:/m", "old m") == RES_OK && h_fs_CommitList(l, 2) == RES_OK && old_whole() && in(o, "m", "old m"), "back");
+    }
+    // the storage fails in the second one: the game is told, each save is whole, and the next one saves both
+    CHECK(put("save:/n", "new n") == RES_OK && put("other:/m", "new m") == RES_OK, "changes"); bad_name = "-2.new"; bad_e = ENOSPC;
+    { const char *const l[] = {"save", "other"}; CHECK(h_fs_CommitList(l, 2) != RES_OK && is("n", "new n") && is("a", "old") && in(o, "m", "old m"), "the second one fails"); clean();
+      CHECK(h_fs_CommitList(l, 2) == RES_OK && is("n", "new n") && in(o, "m", "new m"), "and is saved by the next"); }
+}
+static int lists(int argc, char **argv) {   // <save folder> [STOP_AT]: both saves changed and committed together, stopped before one change to the disk; then the next start. 0: each is whole
+    const char *const l[] = {"save", "other"}; char o[1100]; snprintf(o, sizeof o, "%s-2", S);
+    if (!strcmp(argv[1], "list")) {
+        mount_save(); mount_two("other", o, sizeof o); put("other:/m", "old m"); h_fs_Commit("other"); put("save:/a", "new"); h_fs_DeleteFile("save:/z"); put("other:/m", "new m"); put("other:/k", "new k");
+        steps = 0; stop_at = argc > 3 ? atol(argv[3]) : -1; return h_fs_CommitList(l, 2) != RES_OK;
+    }
+    mount_save(); mount_two("other", o, sizeof o); if (g_mnt[0].ro || g_mnt[1].ro) return 14;
+    int a = is("a", "new") && is("z", NULL) && is("d/b", "old b") ? 1 : old_whole() ? 0 : 9, b = in(o, "m", "new m") && in(o, "k", "new k") ? 1 : in(o, "m", "old m") && in(o, "k", NULL) ? 0 : 9;
+    return a == 9 || b == 9 || b > a ? 13 : 10 + a + b;   // 10 both old, 11 the first new, 12 both new
+}
 #endif
 int main(int argc, char **argv) {   // <what> <save folder> [STOP_AT [FULL_AT [FULL_N]]]
     snprintf(S, sizeof S, "%s", argv[2]); for (char *p = S; *p; p++) if (*p == '\\') *p = '/';
     if (!strcmp(argv[1], "all")) { char t[1000]; snprintf(t, sizeof t, "%s.temp", S); all(t); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
     if (!strcmp(argv[1], "failures")) { failures(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
 #ifdef DM_S2
-    static const struct { const char *what; void (*run)(void); } s2[] = {{"rename_ro", s2_rename_ro}, {"restore_left", s2_restore_left}};
+    static const struct { const char *what; void (*run)(void); } s2[] = {{"rename_ro", s2_rename_ro}, {"restore_left", s2_restore_left}, {"commit_list", s2_commit_list}};
     for (int i = 0; i < N(s2); i++) if (!strcmp(argv[1], s2[i].what)) { s2[i].run(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
+    if (!strcmp(argv[1], "list") || !strcmp(argv[1], "looklist")) return lists(argc, argv);
 #endif
     if (!strcmp(argv[1], "make")) { make_old(); return !old_whole(); }
     if (!strcmp(argv[1], "afresh") || !strcmp(argv[1], "erase")) {   // the game's start after a mount: deletes all and writes on, stopped before one change to the disk
@@ -425,7 +460,7 @@ def source(host):
     if s1: parts.append('static int sd_view_has(const char *p) { (void)p; return 0; }\n')
     parts += [between(fs, 'static Result err_res(', '// ---------- Mount'), between(fs, 'static const char *cache_dir(', '\n') + '\n',
               between(fs, 'HLE_FORCE("_ZN2nn2fs17MountCacheStorageEPKci"', 'HLE_FORCE("_ZN2nn2fs17MountCacheStorageEPKc"'),
-              between(fs, 'static Result commit_mount_locked(' if s1 else 'enum { COMMIT_ERR_NONE', '// A mount list is atomic only'),
+              between(fs, 'static Result commit_mount_locked(' if s1 else 'enum { COMMIT_ERR_NONE', '// A mount list is atomic only' if s1 else '// The overload with a CommitOption'),
               between(fs, '// ---------- Path operations', '// file data cache (a global'),
               between(fs, 'HLE_FORCE("_ZN2nn2fs15DeleteDirectoryEPKc"', 'HLE_FORCE("_ZN2nn2fs12GetEntryTypeE')]
     opened = between(fs, '    int w = mode &' if s1 else '    const int w = mode &', '    struct stat st; fstat(fd, &st);')   # OpenFile past its image mounts

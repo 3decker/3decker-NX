@@ -23,6 +23,15 @@ class SaveRoot(SaveRootTests, unittest.TestCase):
 
     def test_a_save_whose_restore_the_launcher_did_not_finish_is_not_written(self): self.own('restore_left')
 
+    def test_saves_committed_together_are_all_saved_or_none_with_a_failed_write(self): self.own('commit_list')
+
+    def test_a_stop_in_a_commit_of_two_saves_leaves_each_one_whole(self):
+        def one(n):
+            s = self.fresh('list', n); return self.run_('list', s, n).returncode, self.run_('looklist', s).returncode
+        found = self.each(one, [(n,) for n in range(1, 80)]); seen = [x for c, x in found if c == 77]
+        self.assertEqual(found[-1], (0, 12), 'the stops cover the whole run')
+        self.assertEqual(set(seen), {10, 11, 12}, seen); self.assertEqual(seen, sorted(seen), 'the first one first, and never old again')
+
 
 if __name__ == '__main__':
     unittest.main()

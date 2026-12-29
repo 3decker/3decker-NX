@@ -1036,28 +1036,35 @@ HLE_FORCE("_ZN2nn2fs6CommitEPKc", "fsp-srv; transactional save: the whole work d
     if (notify_error) front_save_failed(notify_error);
     return r;
 }
-// A mount list is atomic only when every name addresses the same host backing
-// transaction. Validate the whole list first. Independent save trees cannot be
-// swapped atomically together, so refuse them without publishing either tree.
+// A mount list: the whole of it is checked before anything is published, and names of one host transaction are committed once. A console commits several saves as one step; here each is
+// swapped in atomically, one after another, once none of them holds a failed write (that one's Commit refuses the whole list and says so). A list of two saves was refused every time, so a
+// game that commits its saves together never saved. A stop between two swaps leaves the first save new and the second old, each whole.
 // Writable mounts without a transaction (cache / temporary storage, journaled on
-// Horizon) are already on disk: skipped, as the single-name Commit returns OK.
-HLE_FORCE("_ZN2nn2fs6CommitEPKPKci", "fsp-srv; commit a validated mount list sharing one host save transaction; independent multi-save commits are unsupported", Result, h_fs_CommitList, const char *const *names, int count) { dm_thread_service_request();
+// Horizon) are already on disk: skipped, as the single-name Commit returns OK. Asterwake 6406c8fdd (Link-248)
+HLE_FORCE("_ZN2nn2fs6CommitEPKPKci", "fsp-srv; commit a validated mount list: each host save transaction once, one after another", Result, h_fs_CommitList, const char *const *names, int count) { dm_thread_service_request();
     if (count < 0 || count > MAX_MOUNT || (count && !names)) return RES_FAIL;
     if (!count) return RES_OK;
     PATH_LOCK(); pthread_mutex_lock(&g_lock);
-    int target = -1, notify_error = 0; Result r = RES_FAIL;
+    int target[MAX_MOUNT], n = 0, notify_error = 0; Result r = RES_FAIL;
     for (int k = 0; k < count; k++) {
         if (!names[k] || strnlen(names[k], sizeof g_mnt[0].name) == sizeof g_mnt[0].name) goto out;
         int i = 0; while (i < g_nmnt && !mnt_named(&g_mnt[i], names[k])) i++;
         if (i == g_nmnt || g_mnt[i].ro) goto out;
         if (!g_mnt[i].commit[0]) continue;
-        if (target >= 0 && (strcmp(g_mnt[target].commit, g_mnt[i].commit) || strcmp(g_mnt[target].dir, g_mnt[i].dir))) {
-            LOG("[RED] Commit mount list spans independent host saves; refused without a partial commit");
-            goto out;
-        }
-        if (target < 0) target = i;
+        int j = 0; while (j < n && (strcmp(g_mnt[target[j]].commit, g_mnt[i].commit) || strcmp(g_mnt[target[j]].dir, g_mnt[i].dir))) j++;
+        if (j == n) target[n++] = i;
     }
-    r = target < 0 ? RES_OK : commit_mount_locked(target, &notify_error);
+    r = RES_OK;
+    for (int j = 0; j < n && r == RES_OK; j++) {   // a save with a failed write: its Commit refuses, before another one is published
+        const int txn = g_mnt[target[j]].txn_root;
+        if (txn >= 0 && txn < g_nmnt && !atomic_load(&g_mnt[txn].poison)) continue;
+        commit_mount_locked(target[j], &notify_error); r = RES_FAIL;
+        if (n > 1) LOG("[RED] save commit: none of the %d saves committed together was written: %s holds a failed write", n, g_mnt[target[j]].name);
+    }
+    for (int j = 0; j < n && r == RES_OK; j++) {
+        r = commit_mount_locked(target[j], &notify_error);
+        if (r != RES_OK && j) LOG("[RED] save commit: %d of %d saves committed together were written, %s was not", j, n, g_mnt[target[j]].name);
+    }
 out:
     pthread_mutex_unlock(&g_lock);
     if (notify_error) front_save_failed(notify_error);
