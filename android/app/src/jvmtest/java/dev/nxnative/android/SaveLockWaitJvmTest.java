@@ -22,7 +22,7 @@ public final class SaveLockWaitJvmTest {
             return;
         }
         long t0 = System.currentTimeMillis();
-        SaveStore.Lock l = SaveLockWait.await(save, Long.parseLong(a[2]), 50);
+        SaveStore.Lock l = SaveLockWait.await(save, Long.parseLong(a[2]), 50, null);
         long ms = System.currentTimeMillis() - t0;
         if (l == null) { System.out.println("refused " + ms); return; }
         if (SaveStore.tryLock(save) != null) throw new AssertionError("the lock was taken twice");

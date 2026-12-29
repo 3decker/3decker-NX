@@ -6234,6 +6234,23 @@
    ]
   },
   {
+   "id": "2.0.4-copias-automaticas-switch2",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las copias automáticas de partidas ahora incluyen los juegos de Switch 2: al volver al inicio de Switch 2 después de jugar, si la partida cambió, se copia sola. Se guardan las 5 últimas y salen en Restaurar partidas. Se apaga con el mismo interruptor de Ajustes. En prueba.",
+    "pt": "Os backups automáticos agora incluem os jogos de Switch 2: ao voltar ao início do Switch 2 depois de jogar, se o save mudou, ele é copiado sozinho. Ficam os 5 últimos e aparecem em Restaurar salvamentos. Desliga-se no mesmo botão das Configurações. Em teste.",
+    "en": "Automatic save backups now cover Switch 2 games: back on the Switch 2 home after playing, the save is copied if it changed. The last 5 stay and Restore saves lists them. The same switch in Settings turns it off. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "2.0.4-copias-automaticas-sin-permiso",
    "version": "2.0.4",
    "date": "-",
@@ -6247,6 +6264,23 @@
     "es": "Las copias automáticas de partidas ya se hacen también sin acceso a todos los archivos: se guardan dentro de la app. Antes se saltaban sin avisar. Ajustes dice dónde van, y si una copia falla, la app lo avisa una vez. En prueba.",
     "pt": "Os backups automáticos agora também são feitos sem acesso a todos os arquivos: ficam dentro do app. Antes eram pulados sem aviso. As Configurações dizem para onde vão e, se um falha, o app avisa uma vez. Em teste.",
     "en": "Automatic save backups are now made without access to all files too: they stay inside the app. Before, they were skipped without a word. Settings says where they go, and if one fails the app says so once. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.0.4-copias-automaticas-sin-espera",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Una copia automática de la partida ya no retrasa el juego: si pulsas Jugar mientras se hace, se cancela sin dejar restos, el juego abre enseguida y la copia se hace la próxima vez. Las partidas con muchos archivos pequeños se copian más rápido, y una partida que no cambió no se copia otra vez. En prueba.",
+    "pt": "Um backup automático do save já não atrasa o jogo: se você tocar em Jogar enquanto ele é feito, ele é cancelado sem deixar restos, o jogo abre na hora e o backup é feito na próxima vez. Saves com muitos arquivos pequenos são copiados mais rápido, e um save que não mudou não é copiado de novo. Em teste.",
+    "en": "An automatic save backup no longer holds a game up: pressing Play while one is made cancels it cleanly, the game starts at once and the backup is made the next time. Saves with many small files are copied faster, and a save that has not changed is not copied again. Being tested."
    },
    "area": "partidas"
   },

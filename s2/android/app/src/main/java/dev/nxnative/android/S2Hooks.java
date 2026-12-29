@@ -64,6 +64,9 @@ public final class S2Hooks {
      *  phone's own}. The app counts the drivers tried with a game before a report (its SessionStats). Null in Asterwake's own build */
     public static volatile BiConsumer<Context, String[]> played;
 
+    /** Settings › Saves › Automatic save backups, the app's one switch for all its games (its AutoBackup.on; AutoBackup here). Null in Asterwake's own build: none are made */
+    public static volatile java.util.function.Predicate<Context> autoBackup;
+
     /** Say a play session's driver to {@link #played}, for the card's own ID too when a Switch 2 Edition plays from it (application: Pack.application, "" for any other
      *  game; the card reports by it); whatever happens there, the game starts */
     static void played(Context c, String titleId, String application) {

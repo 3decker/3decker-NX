@@ -87,6 +87,10 @@ final class S2 {
             java.util.function.BiConsumer<android.content.Context, String[]> played = (c, x) -> SessionStats.started(c, x[0], x[1]);
             Class.forName(HOOKS).getField("played").set(null, played);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no play hook: " + e); }
+        try {   // Settings › Saves › Automatic save backups, for its games too (its own AutoBackup, by the same rules); a module made before it has no such field
+            java.util.function.Predicate<android.content.Context> auto = AutoBackup::on;
+            Class.forName(HOOKS).getField("autoBackup").set(null, auto);
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no save backup hook: " + e); }
         try {   // Its settings search matches as this app's own (SettingsSearch: any order, no accents, no case); a module made before it has no such field, and no search
             java.util.function.BiFunction<java.util.List<String[]>, String, java.util.List<Integer>> search = (rows, query) -> {
                 java.util.List<String> titles = new java.util.ArrayList<>(), texts = new java.util.ArrayList<>();
@@ -114,6 +118,9 @@ final class S2 {
         try { return Class.forName("dev.nxnative.android.s2.S2Dirs").getField("SHARED_GPU_DRIVERS").getBoolean(null); }
         catch (ReflectiveOperationException | RuntimeException e) { return false; }
     }
+
+    /** The Switch 2 games whose last automatic save backup failed, by name (the module's AutoBackup.TROUBLE in its settings file); "" for none */
+    static String backupTrouble(android.content.Context c) { return c.getSharedPreferences("s2_launcher", android.content.Context.MODE_MULTI_PROCESS).getString("auto_backup_trouble", ""); }
 
     /** The module's games (its BuildConfig.NX_PROFILES: one line per game, title ID then name, tab-separated); "" without a Switch 2 side */
     static String profiles() {

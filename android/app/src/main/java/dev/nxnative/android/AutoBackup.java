@@ -14,7 +14,8 @@ import java.util.List;
  * which a sync app such as Syncthing or a cloud folder app can copy off the phone), and Restore saves lists them. Where the app may not write that folder (no
  * All files access, or the game is in app storage) they go to the app's own save-backups/&lt;id&gt; (SaveUi.appBackups), which it can always write and which
  * goes with the app: Settings and the game's Saves tab say so (issue #1497: such a game had no automatic backup, and nothing said it). A backup that fails is
- * said once (say), and stays in Settings and in the Saves tab until one works. On by default (Settings › Saves)
+ * said once (say), and stays in Settings and in the Saves tab until one works. On by default (Settings › Saves). Switch 2 games: the module's own class of this name
+ * (s2 AutoBackup.java, S2Hooks.autoBackup), by the same rules, places and texts
  */
 final class AutoBackup {
     private AutoBackup() {}
@@ -51,6 +52,8 @@ final class AutoBackup {
     static String trouble(Context c, List<Game> games) {
         StringBuilder b = new StringBuilder();
         if (on(c)) for (Game g : games) if (failed(c, g.titleId) != null) b.append(b.length() > 0 ? ", " : "").append(g.name);
+        String s2 = on(c) ? S2.backupTrouble(c) : "";   // the Switch 2 games' (the module's own AutoBackup)
+        if (!s2.isEmpty()) b.append(b.length() > 0 ? ", " : "").append(s2);
         return b.length() == 0 ? null : dev.peanuts.ui.Lang.format(c, "The last automatic backup did not work: {}", b);
     }
 
@@ -114,39 +117,43 @@ final class AutoBackup {
         }, "auto-backup").start();
     }
 
-    /** False when the save is still in use (the session is looked at again next time Home shows), true when this session is done with */
+    /**
+     * False when the save is in use, or a game that starts wanted it while it was copied (SaveStore.Stop: the start never waits for a copy): the session is looked at
+     * again next time Home shows. True when this session is done with
+     */
     static boolean backup(Context c, Game g) {
-        File save = UserSaves.save(c, g);
+        File own = Folders.save(c, g), save = UserSaves.save(c, g);
         if (save == null || !save.isDirectory()) return true;   // nothing saved yet
-        if (SaveStore.inUse(save)) {   // the game runs again, or has not let go yet
-            android.util.Log.i(LogTags.APP, "automatic save backup of " + g.titleId + " waits: the save is in use");
-            return false;
-        }
-        File to = SaveUi.target(c, g);   // the shared folder, or the app's own when it may not write there
-        long changed = newest(save);
-        File dev = SaveStore.device(save);
-        if (dev.isDirectory()) changed = Math.max(changed, newest(dev));
-        if (changed <= 0 && save.list() != null || changed > 0 && changed <= last(c, g.titleId)) return true;   // the save is as it was at the last automatic backup
+        SaveStore.Lock game = null;   // a game holds the lock of its own save folder, whichever user plays (GameActivity.holdLock): kept too, so none starts on a save being copied
+        String key = "auto_backup_state_" + g.titleId;
         try {
-            SaveStore.backup(save, to, SaveUi.stamp() + SUFFIX);
-            Prefs.of(c).edit().putLong("auto_backup_at_" + g.titleId, System.currentTimeMillis()).apply();
-            failed(c, g.titleId, null);
-            prune(to);
-            android.util.Log.i(LogTags.APP, "automatic save backup of " + g.titleId + " in " + to);
-        } catch (java.io.IOException | RuntimeException e) {
-            android.util.Log.w(LogTags.APP, "automatic save backup of " + g.titleId + " failed: " + e);
-            failed(c, g.titleId, to + "\n" + (e.getMessage() != null ? e.getMessage() : e.toString()));
-        }
-        return true;
-    }
-
-    /** The newest file time in a folder tree, 0 when it has no file */
-    static long newest(File dir) {
-        long t = 0;
-        File[] l = dir.listFiles();
-        if (l == null) return 0;
-        for (File f : l) t = Math.max(t, f.isDirectory() ? newest(f) : f.lastModified());
-        return t;
+            if (SaveStore.same(own, save) ? SaveStore.inUse(save) : (game = SaveStore.tryLock(own)) == null || SaveStore.inUse(save)) {   // the game runs again, or has not let go yet
+                android.util.Log.i(LogTags.APP, "automatic save backup of " + g.titleId + " waits: the save is in use");
+                return false;
+            }
+            File to = SaveUi.target(c, g);   // the shared folder, or the app's own when it may not write there
+            try {
+                long t0 = System.nanoTime();
+                SaveStore.Auto r = SaveStore.autoBackup(save, to, SaveUi.stamp(), SUFFIX, Prefs.of(c).getString(key, null), new SaveStore.Stop(c.getNoBackupFilesDir(), own), game);
+                Prefs.of(c).edit().putString(key, r.state).apply();
+                failed(c, g.titleId, null);
+                if (r.backup == null) return true;   // the save is as it was at the last automatic backup
+                Prefs.of(c).edit().putLong("auto_backup_at_" + g.titleId, System.currentTimeMillis()).apply();
+                prune(to);
+                android.util.Log.i(LogTags.APP, "automatic save backup of " + g.titleId + " in " + to + ": " + r.backup.files + " files, " + SaveStore.size(r.backup.bytes) + ", " + (System.nanoTime() - t0) / 1_000_000 + " ms");
+            } catch (SaveStore.Stopped e) {
+                android.util.Log.i(LogTags.APP, "automatic save backup of " + g.titleId + " given up: " + e.getMessage());
+                return false;
+            } catch (java.io.IOException | RuntimeException e) {
+                android.util.Log.w(LogTags.APP, "automatic save backup of " + g.titleId + " failed: " + e);
+                failed(c, g.titleId, to + "\n" + (e.getMessage() != null ? e.getMessage() : e.toString()));
+            }
+            return true;
+        } catch (java.io.IOException e) {   // the lock's own file
+            android.util.Log.w(LogTags.APP, "automatic save backup of " + g.titleId + ": " + e);
+            failed(c, g.titleId, own + "\n" + e.getMessage());
+            return true;
+        } finally { if (game != null) game.close(); }
     }
 
     /** The newest KEEP automatic backups of each user's save stay (a game's users share the folder: one who plays a lot does not push out another's) */
