@@ -2614,6 +2614,15 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 - **Found on:** [Trails in the Sky 1st Chapter](../../dm/games/01002C9022770000/README.md) 1.0.8 (issues #901, #1387, #2130), Turnip Gen8 V39, Adreno 750. The Adreno 735 rests on players' reports.
 - **Here:** from Peanuts Native's open pull request #3854 (GPL-3.0); Switch 1's standard tree only, not run on an Adreno 735 or 750 of ours. Switch 2 games were not measured and are unchanged.
 
+### Full-screen light passes hold a 1080p game under 60 fps (Android)
+
+- **Symptom:** a game that draws its world at 1920x1080 stays a little under its frame rate with the GPU busy all the time, and `DM_VK_GPUPROF` shows much of the frame in a few full-screen passes, each one pixel shader run for every pixel.
+- **Cause:** light, shadow mask and fog passes cost the same per pixel as a sharp picture does, while what they write is mostly soft.
+- **Fix:** `DM_VK_COARSE` with `DM_VK_COARSE_PS`, off by default: the listed pixel shaders run once for 2x1 or 2x2 pixels (`VK_KHR_fragment_shading_rate`, a rate set per draw; `vka_coarse.h`, `vka_draw.c` `coarse_set`), as in Switch 2 games but with a rate for each shader. No game's profile sets it. Without a list, or on a driver without the extension, no rate is set and the pipelines are the same as before.
+- **Choosing the shaders:** take the keys from `DM_VK_GPUPROF_LIST=1` and look at the picture enlarged. A pass that feeds the glow (bloom) chain draws boxes around bright things when it is coarse. A light mask at 2x2 leaves a slightly coarser grain on dark walls.
+- **Measured:** AYN Thor (Adreno 740), docked, high-performance mode, Turnip 27.0.0-R4-patched, the first field held at 1920x1080 with the blur off: 52.3 and 52.5 fps without it, 58.3 and 58.0 fps with the light mask at 2x2 and three light passes at 2x1 (GPU 18.2 ms against 16.3 to 16.5 ms a frame).
+- **Found on:** [FINAL FANTASY RESONANCE](../../dm/games/0100606026F12000/README.md) 1.0.2.
+
 ### Switch 2: Buffer texture images remade every draw (Android)
 
 - **Symptom:** an Unreal Engine game drops to a few frames per second in a busy area while the GPU is not the limit; the replay thread spends most of each draw making images and memory.
