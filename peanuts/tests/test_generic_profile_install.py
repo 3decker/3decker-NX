@@ -223,3 +223,6 @@ public class Check {
             javarun.run(['javac', '-d', '.', *sources, *(build / n for n in ('GenericProfile.java', 'ProfilePairs.java', 'ProfileManifest.java', 'Kits.java', 'ModKits.java', 'KitNotes.java', 'BuildListener.java', 'BuildLogBundle.java', 'BuildLog.java')),
                             build.parents[1] / 'nxnative/android/Streams.java', *(build.parent / 'mods' / n for n in ('ModPort.java', 'PortInstall.java', 'ModStore.java', 'Bflan.java', 'Bflyt.java', 'Bntx.java', 'Msbt.java', 'Sarc.java'))], cwd=work, check=True)
             javarun.run(['java', '-ea', 'Check'], cwd=work, check=True)
+
+
+if __name__ == '__main__': unittest.main()

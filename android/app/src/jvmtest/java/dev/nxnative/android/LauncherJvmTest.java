@@ -257,6 +257,19 @@ public final class LauncherJvmTest {
         check(r.parts.contains(SaveStore.DEVICE) && SaveStore.scan(s).diff(wantMain) == null && SaveStore.scan(d).diff(wantDev) == null, "both parts restored");
         check(r.before.device && new File(r.before.dir, "device/new.dat").isFile(), "the automatic backup holds the device save too");
         check(!new File(d.getPath() + SaveStore.RESTORE_SUFFIX).exists() && !SaveStore.pending(s), "nothing left beside the device save");
+        // 3DECKER-NX: a backup with a device save restored into a save without one, then undone: the backup made before it says the device save was empty
+        File s0 = save(new File(t, "undo"), "own");
+        SaveStore.Manifest own = SaveStore.scan(s0);
+        SaveStore.Restored r0 = SaveStore.restore(b.dir, s0, new File(t, "undo/bk"), "20261103-113000");
+        check(SaveStore.scan(SaveStore.device(s0)).diff(wantDev) == null && new File(r0.before.dir, "device").isDirectory(), "the device save came in, and the backup says there was none");
+        SaveStore.restore(r0.before.dir, s0, new File(t, "undo/bk"), "20261103-114000");
+        check(SaveStore.scan(s0).diff(own) == null && !SaveStore.hasFiles(SaveStore.device(s0)) && !SaveStore.pending(s0), "undone: the main save as it was, no device save");
+        // the other way round: only a device save there, and a backup with both
+        File s9 = new File(t, "undo2/saves/040074A01BF12000");
+        write(new File(SaveStore.device(s9), "island.dat"), "only device");
+        SaveStore.Restored r9 = SaveStore.restore(b.dir, s9, new File(t, "undo2/bk"), "20261103-113000");
+        SaveStore.restore(r9.before.dir, s9, new File(t, "undo2/bk"), "20261103-114000");
+        check(!SaveStore.hasFiles(s9) && text(new File(SaveStore.device(s9), "island.dat")).equals("only device"), "undone: the device save alone, not beside the restored main save");
         // stopped after the set file, before the device part got its marker: recover gives it one and finishes both
         write(new File(s, "slot0.bin"), "slot0 c");
         write(new File(d, "island.dat"), "device c");

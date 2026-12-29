@@ -49,6 +49,11 @@ public final class WebNxJvmTest {
         ck("inject: <header> is no head", eq(inj("<!doctype html><body><header>x</header></body>"), "<!doctype html>" + tag + vp + "<body><header>x</header></body>"));
         ck("inject without head or doctype: first", eq(inj("<p>x</p>"), tag + vp + "<p>x</p>"));
         ck("inject keeps UTF-8", eq(inj("<head>\u00e9\u65e5\u672c</head>"), "<head>" + tag + "\u00e9\u65e5\u672c" + vp + "</head>"));
+        String plain = new String(WebNx.inject("<head></head>".getBytes(StandardCharsets.UTF_8), true), StandardCharsets.UTF_8);
+        ck("inject a page the game waits for: PLAIN after the stand-in", eq(plain, "<head><script>" + WebNx.SHIM + "\n" + WebNx.PLAIN + "</script>" + WebNx.FONT_CSS + vp + "</head>"));
+        ck("inject: a session's page has no PLAIN", !inj("<head></head>").contains(WebNx.PLAIN));
+        ck("plain has no </script>", !WebNx.PLAIN.toLowerCase().contains("</script"));
+        ck("plain: taps are the browser's", WebNx.PLAIN.contains("window.__nxPlain = true") && WebNx.SHIM.contains("window.__nxPlain ? null : item(e.target)") && WebNx.SHIM.contains("!window.__nxPlain && item(e.target)"));
         ck("viewport: the console's 1280 across", eq(vp, "<meta name=\"viewport\" content=\"width=1280,user-scalable=no\">"));
         ck("font: the private-use button icons from the served font", WebNx.FONT_CSS.contains("url('/__nx/nintendo_ext.ttf')") && WebNx.FONT_CSS.contains("unicode-range:U+E000-E1FF")
                 && eq(WebNx.relPath("https://offline.nx/" + WebNx.FONT_PATH), WebNx.FONT_PATH));
@@ -67,7 +72,7 @@ public final class WebNxJvmTest {
         ck("shim has no </script>", !WebNx.SHIM.toLowerCase().contains("</script"));
         ck("deliver quotes", eq(WebNx.deliver("appear"), "window.__nxDeliver && window.__nxDeliver(\"appear\");"));
         ck("quote escapes", eq(WebNx.quote("a\"b\\c\nd</script>\u2028"), "\"a\\\"b\\\\c\\nd\\u003c/script>\\u2028\""));
-        ck("exit reasons as the host's", WebNx.EXIT_NO_CHOICE == 0 && WebNx.EXIT_REQUESTED == 3 && WebNx.EXIT_CALLBACK_URL == 4);
+        ck("exit reasons as the host's", WebNx.EXIT_NO_CHOICE == 0 && WebNx.EXIT_BACK == 2 && WebNx.EXIT_REQUESTED == 3 && WebNx.EXIT_CALLBACK_URL == 4);
 
         // The controller the page reads (Super Mario 3D All-Stars' pause menu: pad 0's buttons B 0, A 1, Y 2, X 3, - 8, + 9; A as key 32, the D-pad as 37..40)
         ck("shim: pad 0 in the console's order", WebNx.SHIM.contains("B: 0, A: 1, Y: 2, X: 3") && WebNx.SHIM.contains("MINUS: 8, PLUS: 9") && WebNx.SHIM.contains("'getGamepads'"));

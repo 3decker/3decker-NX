@@ -82,7 +82,7 @@ the rest after it is unambiguous. Tools take these wherever they take the matchi
 ### Offline web pages
 
 A title's HtmlDocument content (CNMT content type 4: the offline pages a game opens with `nn::web::ShowOfflineHtmlPage` or `OfflineWebSession`;
-Super Mario 3D All-Stars' pause menus, `html-document/launcher_pause_menu.htdocs/...`) is kept by the importer (`nximport.c` `add_html`, 2026-12-21) as
+Super Mario 3D All-Stars' pause menus, `html-document/launcher_pause_menu.htdocs/...`; the first call shows its page only for a profile with `offline_pages on`) is kept by the importer (`nximport.c` `add_html`, 2026-12-21) as
 the folder `html/` of the title's package, beside `exefs/` and `romfs/`, for the base, each update and each program. It is a plain folder of the package
 root: the package record has no field for it, and readers that go by the record (`exefs_dir`, `romfs_dir`) see the package as before. An update's
 HtmlDocument that is a BKTR patch is read over the base's; when the base package is left out, an update without pages of its own takes the base's. A

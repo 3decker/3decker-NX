@@ -59,6 +59,28 @@ class A32Pack(unittest.TestCase):
             pack_android.rewrite_a32({'main': src}, out, in_process=True)
             self.assertNotEqual((out / 'main.a32code').stat().st_mtime_ns, t - 10**9)
 
+    def test_a32_thumb_translates_the_thumb_code_too(self):   # 3DECKER-NX: game.tsv a32_thumb on: dm/tools/a32t, its sources in that game's key only
+        from test_a32_thumb import program
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); src = d / 'main'; src.write_bytes(program()); out = d / 'pack'; out.mkdir()
+            pack_android.rewrite_a32({'main': src}, out, in_process=True)
+            plain = (out / 'main.a32code').read_bytes(), (out / 'main.android.key').read_text(encoding='utf-8')
+            self.assertNotIn('thumb_entries', (out / 'main.a32.log').read_text(encoding='utf-8'))
+            pack_android.rewrite_a32({'main': src}, out, in_process=True, thumb=True)
+            self.assertIn('thumb_entries', (out / 'main.a32.log').read_text(encoding='utf-8'))
+            self.assertNotEqual((out / 'main.android.key').read_text(encoding='utf-8'), plain[1])
+            pack_android.rewrite_a32({'main': src}, out, in_process=True)
+            self.assertEqual(((out / 'main.a32code').read_bytes(), (out / 'main.android.key').read_text(encoding='utf-8')), plain)
+
+    def test_the_key_without_thumb_is_the_translators_own(self):   # a change in a32t must not have the other 32-bit games prepared again
+        import hashlib
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / 'main'; src.write_bytes(b'module')
+            h = hashlib.sha256()
+            for f in sorted((REPO / 'dm/tools/a32').glob('*.py')) + [REPO / 'dm/tools/nso.py']: h.update(f.name.encode() + b'\0' + f.read_bytes())
+            h.update(b'module')
+            self.assertEqual(pack_android.a32_key(src), 'a32-' + h.hexdigest())
+
     def test_nros_are_refused(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d); src = d / 'x.nro'; src.write_bytes(b'NRO0'); out = d / 'pack'; out.mkdir()
@@ -73,6 +95,8 @@ class A32Pack(unittest.TestCase):
         gradle = (REPO / 'android/app/build.gradle').read_text(encoding='utf-8')
         self.assertIn("include 'dm/tools/a32/*.py'", gradle)   # tools.zip: the phone's Prepare runs dm/tools/a32
         check = (REPO / 'android/app/src/main/java/dev/nxnative/android/PackCheck.java').read_text(encoding='utf-8')
+        self.assertIn("include 'dm/tools/a32t/*.py'", gradle)
+        self.assertIn('n.startsWith(RewriteKey.A32T)', check)
         self.assertIn('n.startsWith(RewriteKey.A32)', check)   # PackCheck.tools: the files the a32 key hashes
 
 
@@ -95,6 +119,15 @@ class A32KeyJvm(unittest.TestCase):
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), pack_android.a32_key(mod))
+            (tree / 'dm/tools/a32t').mkdir()   # 3DECKER-NX: the Thumb code's translator is in the tools, and in the key of a game with a32_thumb on only
+            for f in (REPO / 'dm/tools/a32t').glob('*.py'): shutil.copyfile(f, tree / 'dm/tools/a32t' / f.name)
+            for row, thumb in (('', False), ('# a32_thumb\ton\na32_thumb\toff\n', False), ('title\tx\r\na32_thumb\ton\r\n', True)):
+                (d / 'game.tsv').write_text(row, encoding='utf-8', newline='')
+                r = javarun.run(['java', '-Da32=1', '-cp', str(d / 'classes'), 'dev.nxnative.android.RewriteKeyJvmTest', str(tree), str(mod), 'x/', 'main'],
+                                   capture_output=True, text=True)
+                self.assertEqual(r.stdout.strip(), pack_android.a32_key(mod, thumb), row)
+            self.assertNotEqual(pack_android.a32_key(mod, True), pack_android.a32_key(mod))
+            (d / 'game.tsv').unlink()
             (tree / 'dm/tools/a32/regmap.py').write_bytes(b'# another translator\n')   # another translator file: another key
             r = javarun.run(['java', '-Da32=1', '-cp', str(d / 'classes'), 'dev.nxnative.android.RewriteKeyJvmTest', str(tree), str(mod), 'x/', 'main'],
                                capture_output=True, text=True)

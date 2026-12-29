@@ -7,6 +7,15 @@
 
 static int g_bound;
 void hle_bind_system_event(void *g, int autoclear) { (void)g; assert(autoclear == 0); g_bound++; }
+// the rest of the host this file calls
+static int g_signalled, g_waits;
+int hle_signal_bound_system_event(void *g) { (void)g; g_signalled++; return 1; }
+void hle_clear_system_event(void *g) { (void)g; }
+void dm_thread_native_wait(int in) { g_waits += in ? 1 : -1; }
+uint64_t now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + (uint64_t)t.tv_nsec; }
+void plat_sha256(const void *p, size_t n, uint8_t out[32]) { (void)p; (void)n; memset(out, 0, 32); }   // no package is opened here
+
+#include "t_web_session_front.h"   // the launcher, in a file of its own: the host's front_web is a weak default
 
 static int checks;
 #define CHECK(c) do { assert(c); checks++; } while (0)
@@ -76,6 +85,31 @@ int main(void) {
     c = 0x7fff; memset(bad, 0, sizeof bad); memcpy(bad, &c, 2);
     CHECK(!web_arg_find(bad, WEB_ARG_DOCUMENT_PATH, &len));
     web_return_url(NULL, url, sizeof url); CHECK(!strcmp(url, "http://localhost/"));
+
+    // a page the game waits for (ShowOfflineHtmlPage with offline_pages): none in the package, then one, by how it ends
+    static uint8_t ask[WEB_ARG_SIZE]; o = 8; const char *save = "save.htdocs/index.html?id=3";
+    put_entry(ask, &o, WEB_ARG_DOCUMENT_PATH, save, 0xc00);
+    memset(rv, 0xee, sizeof rv);
+    CHECK(!hle_web_show_page(rv, ask) && rv[0] == 0xee);
+    static img_ent ent[4] = {{1, 1, 0, 0, 0, 0}, {2, 1, 0, 13, 0, 0}, {3, 1, 13, 11, 0, 0}, {0, 0, 24, 10, 1, 0}};
+    static romfs_img img = {.fd = -1, .n = 4, .e = ent, .names = "html-documentsave.htdocsindex.html"};
+    g_web_img = &img;
+    CHECK(!hle_web_show_page(rv, ask) && rv[0] == 0xee && !g_web.live);   // a launcher that shows no pages
+    CHECK(!hle_web_show_page(rv, bad));                                    // no page named
+    static const struct { int how; uint64_t reason; const char *url; } ends[] = {
+        {P_URL, WEB_PAGE_LAST_URL, "http://localhost/?id=2"}, {P_BACK, WEB_PAGE_BACK, ""}, {P_APPLET, WEB_PAGE_APPLET, ""}, {P_BREAKS, WEB_PAGE_BACK, ""}};
+    for (int i = 0; i < 4; i++) {
+        g_page = ends[i].how; g_closed = 0; g_shown = 0; memset(rv, 0, sizeof rv);
+        CHECK(hle_web_show_page(rv, ask) == 1);
+        uint32_t r32; memcpy(&r32, rv, 4); memcpy(&size, rv + WEB_RV_URL_SIZE, 8);
+        CHECK(r32 == ends[i].reason && !strcmp((const char *)rv + WEB_RV_URL, ends[i].url));
+        CHECK(size == (ends[i].url[0] ? strlen(ends[i].url) + 1 : 0));
+        CHECK(g_shown && !hle_web_page_shows() && g_closed == 1 && !g_web.live && !g_waits);
+        CHECK(!strcmp(g_doc, save) && !g_how[0]);
+    }
+    g_page = P_NO_VIEW; CHECK(!hle_web_show_page(rv, ask));   // never up: accepted as for any other game
+    uint32_t bg = 1; g_page = P_BACK; put_entry(ask, &o, WEB_ARG_BACKGROUND, &bg, 4);
+    CHECK(hle_web_show_page(rv, ask) == 1 && !strcmp(g_how, "clear"));
 
     printf("t_web_session: %d checks passed\n", checks);
     return 0;

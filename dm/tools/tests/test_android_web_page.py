@@ -1,8 +1,12 @@
 """A game's offline web page in the launcher (PEANUTS; WebApplet.java and WebNx.java with android/app/src/jvmtest's WebNxJvmTest; the host's
 dm/host/hle_web_session.c): the page's own files served from a made-up origin, http://localhost/ ending it, the window.nx stand-in put before the page's scripts,
 and the hooks that carry it from the host to the screen and back. The JVM part is skipped without a JDK."""
+import os
+import platform
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -45,7 +49,7 @@ class Sources(unittest.TestCase):
         w = (REPO / 'dm/host/hle_web_session.c').read_text(encoding='utf-8')
         self.assertIn('int hle_web_page_shows(void) {', w)
         self.assertEqual(w.count('atomic_store(&g_web_shows, 0)'), 3, 'cleared when the page ends, fails or closes')
-        self.assertEqual(w.count('atomic_store(&g_web_shows, 1)'), 1, 'set when it shows')
+        self.assertEqual(w.count('atomic_store(&g_web_shows, 1)'), 2, 'set when it shows: a session, a page the game waits for')
 
     def test_natives_match_the_shim(self):
         n = (PKG / 'Native.java').read_text(encoding='utf-8')
@@ -62,9 +66,9 @@ class Sources(unittest.TestCase):
     def test_ops_match_the_host(self):
         h = (REPO / 'dm/host/front.h').read_text(encoding='utf-8')
         ops = dict(re.findall(r'FRONT_WEB_(\w+) = (\d+)', h))
-        self.assertEqual(ops, {'LOAD': '0', 'APPEAR': '1', 'SEND': '2', 'EXIT': '3', 'CLOSE': '4'})
+        self.assertEqual(ops, {'LOAD': '0', 'APPEAR': '1', 'SEND': '2', 'EXIT': '3', 'CLOSE': '4', 'PAGE': '5'})
         j = (PKG / 'WebApplet.java').read_text(encoding='utf-8')
-        self.assertIn('static final int LOAD = 0, APPEAR = 1, SEND = 2, EXIT = 3, CLOSE = 4;', j)
+        self.assertIn('static final int LOAD = 0, APPEAR = 1, SEND = 2, EXIT = 3, CLOSE = 4, PAGE = 5;', j)
 
     def test_host_exports(self):
         m = (REPO / 'android/host/libnxhost.map').read_text(encoding='utf-8')
@@ -73,6 +77,17 @@ class Sources(unittest.TestCase):
         self.assertIn('uint8_t *nxhost_web_read(const char *rel, size_t *len)', w)
         self.assertIn('void nxhost_web_event(int kind, int reason, const char *data)', w)
         self.assertIn('__attribute__((weak)) int front_web(', w, 'hosts without a launcher page keep the old answer')
+
+    def test_page_the_game_waits_for(self):
+        o = (REPO / 'dm/host/hle_offline.c').read_text(encoding='utf-8')
+        body = o[o.index('h_web_Offline, void *rv'):]; body = body[:body.index('\n}')]
+        self.assertIn('if (DM_GAME_OFFLINE_PAGES && rv && arg && hle_web_show_page && hle_web_show_page(rv, arg)) return RES_OK;', body)
+        self.assertLess(body.index('DM_GAME_OFFLINE_PAGES'), body.index('*(uint32_t *)rv = 4;'), 'every other game: accepted at once, as before')
+        j = (PKG / 'WebApplet.java').read_text(encoding='utf-8')
+        self.assertIn('WebNx.inject(b, p.plain)', j)
+        self.assertIn('"Content-Security-Policy", WebNx.POLICY', j)
+        on = {p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if re.search(r'^offline_pages\ton', p.read_text(encoding='utf-8'), re.M)}
+        self.assertEqual(on, {'0100E5600D446000'}, 'only the game that reads its answer from the page')
 
     def test_credit(self):
         self.assertIn('yuzu Emulator Project, GPL-2.0-or-later', (PKG / 'WebNx.java').read_text(encoding='utf-8'))
@@ -89,6 +104,26 @@ class Jvm(unittest.TestCase):
             self.assertTrue(r.stdout.strip().splitlines()[-1].startswith('ok '), r.stdout)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+@unittest.skipUnless(platform.system() == 'Linux' and platform.machine() == 'x86_64' and shutil.which('clang'), 'needs clang on x86-64 Linux')
+class Host(unittest.TestCase):
+    def test_sessions_and_pages(self):
+        """dm/host/tests/t_web_session.c, the host's side, for a game with offline_pages on; plat.h takes this computer in place of a phone"""
+        with tempfile.TemporaryDirectory(prefix='websession_') as d:
+            d = Path(d)
+            shutil.copytree(REPO / 'dm/host', d / 'dm/host', ignore=shutil.ignore_patterns('build', 'gen'))
+            shutil.copytree(REPO / 'dm/peanuts', d / 'dm/peanuts')
+            plat = d / 'dm/host/plat/plat.h'
+            plat.write_text(plat.read_text(encoding='utf-8').replace('#error "the host runs on Android arm64"', ''), encoding='utf-8')
+            subprocess.run([sys.executable, str(REPO / 'dm/games/game.py'), 'header', '0100E5600D446000', str(d / 'game_profile.h')], check=True, capture_output=True)
+            src = d / 'dm/host/tests'
+            r = subprocess.run(['clang', '-fsanitize=address,undefined', '-O1', '-g', '-Wno-unused-function', '-D_ASM_X86_SIGCONTEXT_H', f'-I{d}', '-o', str(d / 't'),
+                                't_web_session.c', 't_web_session_front.c', '-lpthread'], cwd=src, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr[-3000:])
+            r = subprocess.run([str(d / 't')], capture_output=True, text=True, timeout=60, env={k: v for k, v in os.environ.items() if not k.startswith('DM_')})
+            self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-3000:])
+            self.assertIn('checks passed', r.stdout)
 
 
 if __name__ == '__main__':
