@@ -2421,7 +2421,7 @@ For your GPU we recommend staying on Turnip R2.	Untuk GPU-mu, kami sarankan teta
 For your GPU we recommend staying on Turnip R4.	Untuk GPU-mu, kami sarankan tetap memakai Turnip R4.
 We do not recommend it for your GPU yet.	Kami belum menyarankannya untuk GPU-mu.
 Not tested on your GPU: it may work, run slower, draw wrongly or close the game.	Belum diuji di GPU-mu: bisa berfungsi, lebih lambat, salah menggambar, atau menutup game.
-For Mario Kart World, stay on Turnip R2: with this driver a large texture shows less detail.	Untuk Mario Kart World, tetap pakai Turnip R2: dengan driver ini satu tekstur besar tampil kurang detail.
+In Mario Kart World, 2026.12.28 shows a large texture with less detail: use a newer date or Turnip R2.	Di Mario Kart World, dengan 2026.12.28 satu tekstur besar tampil kurang detail: pakai tanggal yang lebih baru atau Turnip R2.
 New date available: {}	Tanggal baru tersedia: {}
 Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.	Turnip, driver Mesa terbuka, dalam satu build untuk Adreno 6xx, 7xx, dan 8xx.
 Turnip tuned for Switch 1 games: one zip for Adreno 6xx and 7xx, one for Adreno 8xx. Keeps the GPU clock floor working without root.	Turnip yang disetel untuk game Switch 1: satu zip untuk Adreno 6xx dan 7xx, satu untuk Adreno 8xx. Menjaga batas bawah clock GPU tetap berfungsi tanpa root.
