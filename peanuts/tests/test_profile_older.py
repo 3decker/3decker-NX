@@ -26,7 +26,7 @@ int main(int c, char **v) {
         if (e) { printf("refused\n"); continue; }
         printf("%s %u", g_profile.id, g_profile.cmd_reclaim_write);
         printf(" %u %u %u %u", g_profile.net_ipv4_literal, g_profile.net_local_sockets, g_profile.unorm_tie_rtne, g_profile.ldn_device_disabled);
-        printf(" %u %u %u %u %u %d\n", g_profile.movie_video_outputs, g_profile.audio_follow_off, g_profile.nvn_own_minor, g_profile.vk_row_align_one, g_profile.offline_pages, g_profile.app_pool == 0xCD500000u);
+        printf(" %u %u %u %u %u %u %d\n", g_profile.movie_video_outputs, g_profile.audio_follow_off, g_profile.nvn_own_minor, g_profile.vk_row_align_one, g_profile.offline_pages, g_profile.mali_copy_join, g_profile.app_pool == 0xCD500000u);
     }
     return 0;
 }
@@ -77,7 +77,7 @@ class OlderProfiles(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d); files, want = [], []
             def case(data, line): files.append(d / f'{len(files)}.bin'); files[-1].write_bytes(data); want.append(line)
-            show = ['cmd_reclaim_write', 'net_ipv4_literal', 'net_local_sockets', 'unorm_tie_rtne', 'ldn_device_disabled', 'movie_video_outputs', 'audio_follow_off', 'nvn_own_minor', 'vk_row_align_one', 'offline_pages']
+            show = ['cmd_reclaim_write', 'net_ipv4_literal', 'net_local_sockets', 'unorm_tie_rtne', 'ldn_device_disabled', 'movie_video_outputs', 'audio_follow_off', 'nvn_own_minor', 'vk_row_align_one', 'offline_pages', 'mali_copy_join']
             line = lambda missing: ' '.join([GAME] + ['0' if n in missing else str(tail().index(n) + 1) for n in show] + ['1'])
             case(bytes(b), line(()))
             for _, schema, missing in gen.OLDER:

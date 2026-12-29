@@ -66,3 +66,6 @@ aspect_plan	a6ce40dc3aedb1becacd2f1ff4515307	width_movz	m0x747408	08f080d2
 # ---- Shader split (shader_split.py; BNSH in HAL's .cmp containers, the loose shader/ files and main) ----
 shader_groups	/gfx/=gfx /ptcl/=ptcl /lyt/=lyt /shader/=shader
 shader_note	Kirby and the Forgotten Land shaders
+
+# 3DECKER-NX: Mali with the system driver: draws whose indices lie across two parts of a large pool were skipped (#1271): the parts are joined. Not run on a phone
+mali_copy_join	on

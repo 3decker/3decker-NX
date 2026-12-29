@@ -44,6 +44,7 @@ static vka_span g_zero = {11, 0, 0}, g_vdef = {22, 64, 0};
 #define VKA_VIN_CVT 16
 static VkFormat vin_format(int f, int want, int *changed, int *retype, int *cvt) { (void)f; (void)want; (void)changed; (void)retype; (void)cvt; return VK_FORMAT_R8G8B8A8_UNORM; }
 static uint64_t vka_gpu_addr_run(uint64_t a, uint64_t n, VkBuffer *b, VkDeviceSize *o) { *b = 33; *o = a; return n; }
+static int short_fix(uint64_t a, uint64_t w, uint64_t r, int wr, int in, const char *what, VkBuffer *b, VkDeviceSize *o) { (void)a; (void)w; (void)r; (void)wr; (void)in; (void)what; (void)b; (void)o; return 0; }   // 3DECKER-NX: test_short_ranges.py has it
 static struct { VkBuffer b; VkDeviceSize o, sz; } bound[64]; static uint32_t nbound;
 static void bind_vb(VkCommandBuffer cb, uint32_t first, uint32_t n, const VkBuffer *b, const VkDeviceSize *o, const VkDeviceSize *s, const void *st) {
     (void)cb; (void)st; for (uint32_t i = 0; i < n; i++) { bound[first + i].b = b[i]; bound[first + i].o = o[i]; bound[first + i].sz = s[i]; nbound++; } }

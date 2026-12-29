@@ -42,6 +42,7 @@ enum { UNP_STORAGE };
 #define VLOG(...) ((void)0)
 void mtl_pool_need(const void *addr, uint64_t len, const char *why) { (void)addr; (void)len; (void)why; }   // no pool to place
 uint64_t vka_gpu_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off) { if (!g_run) return 0; *buf = SEG; *off = 0x100; return g_run < len ? g_run : len; }
+static int short_fix(uint64_t a, uint64_t w, uint64_t r, int wr, int in, const char *what, VkBuffer *b, VkDeviceSize *o) { (void)a; (void)w; (void)r; (void)wr; (void)in; (void)what; (void)b; (void)o; return 0; }   // 3DECKER-NX: test_short_ranges.py has it
 uint64_t nvn_sparse_run(uint64_t addr, uint64_t len, uint64_t *physical) { if (!g_sparse) return 0; *physical = 0x40000000; return len < g_sparse ? len : g_sparse; }
 '''
 
@@ -64,31 +65,31 @@ int main(void) {
     VkDescriptorBufferInfo bi;
     // 1: a 16 MiB storage buffer in a virtual pool, its first run 4 MiB: the window, all of it
     g_run = 4u << 20; g_sparse = 4u << 20; g_np = 4; memset(&bi, 0, sizeof bi);
-    int ok = ssbo_desc(0x80000000, 16u << 20, &bi);
+    int ok = ssbo_desc(0x80000000, 16u << 20, 0, &bi);
     printf("virtual %d %d %llu %d\n", ok, bi.buffer == WIN, (unsigned long long)bi.range, g_vwin_calls);
     // 2: a short storage buffer outside any virtual pool: its first run, as before, and no window is asked for
     g_vwin_calls = 0; g_run = 0x1000; g_sparse = 0; memset(&bi, 0, sizeof bi);
-    ok = ssbo_desc(0x90000000, 0x4000, &bi);
+    ok = ssbo_desc(0x90000000, 0x4000, 0, &bi);
     printf("plain %d %d %llu %llu %d\n", ok, bi.buffer == SEG, (unsigned long long)bi.offset, (unsigned long long)bi.range, g_vwin_calls);
     // 3: not placed and not in a virtual pool: not bound, and counted
     g_vwin_calls = 0; g_run = 0; g_sparse = 0; g_unplaced = 0;
-    ok = ssbo_desc(0xa0000000, 0x4000, &bi);
+    ok = ssbo_desc(0xa0000000, 0x4000, 0, &bi);
     printf("unplaced %d %d %d\n", ok, g_unplaced, g_vwin_calls);
     // 4: in a virtual pool but nothing behind it placed: the window gives 0, so it is counted as before
     g_vwin_calls = 0; g_run = 0; g_sparse = 0x1000; g_np = 0; g_unplaced = 0;
-    ok = ssbo_desc(0xb0000000, 0x4000, &bi);
+    ok = ssbo_desc(0xb0000000, 0x4000, 0, &bi);
     printf("empty %d %d %d\n", ok, g_unplaced, g_vwin_calls);
     // 5: a 0x750 buffer in a virtual pool whose one linear run covers it (a pool mapped whole onto a physical one): the first run, whole, and no window is asked for
     g_vwin_calls = 0; g_run = 0x750; g_sparse = 0x7300000; g_np = 1; memset(&bi, 0, sizeof bi);
-    ok = ssbo_desc(0xc0000000, 0x750, &bi);
+    ok = ssbo_desc(0xc0000000, 0x750, 0, &bi);
     printf("linear %d %d %llu %d\n", ok, bi.buffer == SEG, (unsigned long long)bi.range, g_vwin_calls);
     // 6: a 0x750 buffer outside any virtual pool whose segment ends 0x600 bytes in (BotW): 0x600 bound, as dev binds it, and no window
     g_vwin_calls = 0; g_run = 0x600; g_sparse = 0; memset(&bi, 0, sizeof bi);
-    ok = ssbo_desc(0xd0000000, 0x750, &bi);
+    ok = ssbo_desc(0xd0000000, 0x750, 0, &bi);
     printf("cut %d %d %llu %d\n", ok, bi.buffer == SEG, (unsigned long long)bi.range, g_vwin_calls);
     // 7: several runs in a virtual pool but the window cannot be made: the first run, as dev binds it (never shorter)
     g_vwin_calls = 0; g_run = 0x600; g_sparse = 0x600; g_np = 0; memset(&bi, 0, sizeof bi);
-    ok = ssbo_desc(0xe0000000, 0x750, &bi);
+    ok = ssbo_desc(0xe0000000, 0x750, 0, &bi);
     printf("refused %d %d %llu %d\n", ok, bi.buffer == SEG, (unsigned long long)bi.range, g_vwin_calls);
     return 0;
 }

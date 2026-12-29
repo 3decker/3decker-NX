@@ -80,3 +80,6 @@ aspect_plan	89048449ba238c8cf565518b83bf02d3	ratio_f32	m0xcb801c	398ee33f
 aspect_plan	89048449ba238c8cf565518b83bf02d3	nop	m0x55a6c4	bb611394
 aspect_plan	89048449ba238c8cf565518b83bf02d3	nop	m0x5653f8	6e361394
 # PEANUTS end
+
+# 3DECKER-NX: Mali with the system driver: draws whose indices lie across two parts of a large pool were skipped (#3335): the parts are joined. Not run on a phone
+mali_copy_join	on
