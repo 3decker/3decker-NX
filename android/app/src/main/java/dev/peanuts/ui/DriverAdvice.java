@@ -246,6 +246,9 @@ public final class DriverAdvice {
         return false;
     }
 
+    /** Whether the driver in use (its name, null for the phone's own) is the advised one; true with no advice */
+    public static boolean advised(Advice a, String inUse) { return a == null || (a.system ? inUse == null : fits(a, inUse)); }
+
     /** Whether an installed driver's name fits the advice (a Turnip build for a Turnip advice) */
     public static boolean fits(Advice a, String driverName) {
         if (a == null || a.system || driverName == null || !driverName.toLowerCase(Locale.ROOT).contains("turnip")) return false;

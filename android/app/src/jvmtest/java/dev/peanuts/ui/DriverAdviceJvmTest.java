@@ -94,6 +94,11 @@ public final class DriverAdviceJvmTest {
         eq(of("Adreno 840").whyEn, DriverAdvice.advise("Adreno 840", 36, "standard", "010099C022B96000").whyEn);
         eq(null, DriverAdvice.advise(null, 36, "standard", "010099C022B96000"));
 
+        // the setup's driver step: whether the driver in use is the advised one, or only another Turnip
+        eq(true, DriverAdvice.advised(of("Adreno 650"), "Turnip 27.0.0-R2")); eq(false, DriverAdvice.advised(of("Adreno 650"), "Turnip Adreno Driver T30 (@Mr_Purple_666)"));
+        eq(false, DriverAdvice.advised(of("Adreno 650"), null)); eq(true, DriverAdvice.advised(of("Adreno 810"), null)); eq(false, DriverAdvice.advised(of("Adreno 810"), "Turnip Gen8 V41"));
+        eq(true, DriverAdvice.advised(null, null));
+
         // never the app's own test driver
         for (String gpu : new String[] {"Adreno 610", "Adreno 640", "Adreno 650", "Adreno 660", "Adreno 710", "Adreno 730", "Adreno 732", "Adreno 735", "Adreno 740", "Adreno 750", "Adreno 810", "Adreno 825",
                 "Adreno 829", "Adreno 830", "Adreno 840", "Adreno 850"}) {

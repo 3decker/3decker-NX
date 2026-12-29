@@ -269,7 +269,7 @@ final class SetupPage {
     /** What a step shows, in one string: the same twice, and the step is not built again (Home builds its box on every scan, resume and stale check) */
     private static String signature(Activity a, Step s, SetupSteps.State st) {
         StringBuilder b = new StringBuilder(s.key);
-        b.append('|').append(st.keys).append(st.firmware).append(st.keysLater).append(st.firmwareLater).append(keysRejected).append(dev.nxnative.android.Compat.allFiles()).append(st.driver).append(st.driverLater);
+        b.append('|').append(st.keys).append(st.firmware).append(st.keysLater).append(st.firmwareLater).append(keysRejected).append(dev.nxnative.android.Compat.allFiles()).append(st.driver).append(st.driverLater).append(dev.nxnative.android.FirstSteps.driverInUse(a));
         b.append('|').append(LibrarySettings.firmwareState()).append('|').append(PeanutsPrefs.firmwareDir(a));
         for (FolderKind k : new FolderKind[] {FolderKinds.GAMES, FolderKinds.ADDONS})
             for (String d : k.list(a)) b.append('|').append(k.key).append(':').append(d).append('=').append(holds(k, d));
@@ -629,13 +629,21 @@ final class SetupPage {
             return;
         }
         String name = es ? adv.es : adv.en, why = es ? adv.whyEs : adv.whyEn;
-        if (st.driver) body.addView(chip(a, "check", "In use: " + name, null, Chip.DONE, null), PUi.wrap());
+        if (st.driver) body.addView(chip(a, "check", "In use: " + driverInUse(a), null, Chip.DONE, null), PUi.wrap());
         else body.addView(chip(a, "gpu", "Advised for this phone: " + name, null, Chip.NORMAL, null), PUi.wrap());
+        // another Turnip than the advised one is fine to go on with, but it is not called the advised one
+        if (st.driver && !DriverAdvice.advised(adv, dev.nxnative.android.FirstSteps.driverInUse(a))) PUi.add(body, PUi.text(a, "Advised for this phone: " + name, 13, R.color.bn_text, 600), 10);
         PUi.add(body, PUi.text(a, why, 13, R.color.bn_text_2, 400), 10);
         if (st.driver) { buttons.add(primary = next(a, Step.DRIVER)); return; }
         PUi.add(body, PUi.text(a, "The next page installs it: tap its Use or Download button, then come back here.", 13, R.color.bn_text_2, 400), 10);
         buttons.add(quiet(a, "Later", v -> later(a, "driver_later", Step.DRIVER)));
         buttons.add(primary = main(a, adv.system ? "Use the system driver" : "Get the driver", "gpu", v -> DriverActivity.open(a)));
+    }
+
+    /** The name of the driver really in use, the phone's own too, in the app's language */
+    private static String driverInUse(Activity a) {
+        String name = dev.nxnative.android.FirstSteps.driverInUse(a);
+        return name == null ? Lang.any(a, "System driver") : name;
     }
 
     /** The end: what is set up, and what was left (Settings › Console has it later); no button, it goes on by itself once the kernels have fallen */
@@ -769,7 +777,7 @@ final class SetupPage {
             case DRIVER:
                 e.title = "Graphics driver"; e.place = place(s);
                 e.text = "Phones with an Adreno chip run most games best with a Turnip driver; other chips with their own. A game can still have its own driver.";
-                e.rows.add(new CharSequence[] {"Now", st.driver ? "The advised one" : "Not the advised one yet"});
+                e.rows.add(new CharSequence[] {"Now", driverInUse(a)});
                 e.rows.add(new CharSequence[] {"Needed for", "Games that start and run well"});
                 break;
             default:
@@ -777,7 +785,7 @@ final class SetupPage {
                 e.text = "Your games show on Home now. Anything here can be changed later in Settings.";
                 e.rows.add(new CharSequence[] {"Keys", st.keys ? "Added" : "Later"});
                 e.rows.add(new CharSequence[] {"Firmware", st.firmware ? "Added" : "Later"});
-                e.rows.add(new CharSequence[] {"Graphics driver", st.driver ? "Advised one" : "Later"});
+                e.rows.add(new CharSequence[] {"Graphics driver", st.driver ? driverInUse(a) : "Later"});
                 e.rows.add(new CharSequence[] {"Game folders", String.valueOf(st.gameFolders)});
                 e.rows.add(new CharSequence[] {"Games", String.valueOf(gamesFound())});
         }

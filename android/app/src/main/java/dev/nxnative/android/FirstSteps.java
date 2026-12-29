@@ -27,6 +27,12 @@ public final class FirstSteps {
         return adv == null || adv.system == (GpuDriver.selected(c) == null);
     }
 
+    /** The name of the driver every game uses unless it has its own, null for the phone's own */
+    public static String driverInUse(android.content.Context c) {
+        GpuDriver.Info i = GpuDriver.selected(c);
+        return i == null ? null : i.name;
+    }
+
     static final String HIDDEN = "first_steps_hidden";
 
     /** The card for Home's content (null: nothing to show). again: called after a step (Home's refresh) */
