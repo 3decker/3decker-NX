@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * 3DECKER-NX: automatic save backups of Switch 2 games, by the rules of the app's own (its AutoBackup, Switch 1) and its one switch (S2Hooks.autoBackup: Settings ›
- * Saves). Back on Home after a session, the save of the game played last is backed up as Back up saves does it (SaveStore.backup: verified, under the save's lock, so
+ * Saves). Back on Home, the save of each game played since is backed up as Back up saves does it (SaveStore.backup: verified, under the save's lock, so
  * never while the game runs), named "&lt;time&gt;-auto", when it changed since the last automatic backup. The newest KEEP automatic backups of each user's save stay;
  * the player's own and a restore's are never touched. They go where a restore's own backup goes (SaveUi.target: &lt;Switch2&gt;/save-backups/&lt;id&gt; with All files access,
  * else the app's own save-backups/&lt;id&gt;), and Restore saves lists them. A backup that fails is said once (say), and stays in the game's Saves tab and in the app's
@@ -83,19 +83,39 @@ final class AutoBackup {
         return true;
     }
 
-    /** From Home's resume: the game played last (Game.used, its start), backed up off the main thread once its process let go of the save */
+    /**
+     * The games whose last start (Game.used) was not looked at yet, the newest first: games played one after another from All consoles, a shortcut or a frontend,
+     * with no Home between them, are all here. Not the ones from before the first time this ran (auto_backup_since): a phone's whole library is never copied at once
+     */
+    private static List<Game> due(Context c, List<Game> games) {
+        List<Game> out = new java.util.ArrayList<>();
+        SharedPreferences p = Prefs.of(c);
+        long since = p.getLong("auto_backup_since", -1);
+        if (since < 0) {
+            long newest = 0;
+            for (Game g : games) newest = Math.max(newest, g.used);
+            if (newest == 0) return out;   // none played yet
+            p.edit().putLong("auto_backup_since", since = newest - 1).apply();
+        }
+        for (Game g : games) if (g.used > Math.max(since, p.getLong("auto_backup_session_" + g.titleId, 0))) out.add(g);
+        out.sort((x, y) -> Long.compare(y.used, x.used));
+        return out;
+    }
+
+    /** From Home's resume: the games played since the last time, backed up off the main thread, the newest once its process let go of the save */
     static void afterSession(MainActivity a, List<Game> games) {
         if (!on(a) || running) return;
-        Game newest = null;
-        for (Game g : games) if (newest == null || g.used > newest.used) newest = g;
-        if (newest == null || newest.used <= Prefs.of(a).getLong("auto_backup_session_" + newest.titleId, 0)) return;   // never played, or this session was looked at already
-        final Game game = newest;
+        final List<Game> todo = due(a, games);
+        if (todo.isEmpty()) return;
         final Context app = a.getApplicationContext();
         running = true;
         new Thread(() -> {
             try {
-                for (int i = 0; i < WAIT_S && SaveStore.inUse(Folders.save(app, game)); i++) Thread.sleep(1000);   // Home resumes before the game's process ends, and its lock with it
-                if (backup(app, game)) Prefs.of(app).edit().putLong("auto_backup_session_" + game.titleId, game.used).apply();
+                for (int i = 0; i < WAIT_S && SaveStore.inUse(Folders.save(app, todo.get(0))); i++) Thread.sleep(1000);   // Home resumes before the game's process ends, and its lock with it
+                for (Game g : todo) {
+                    String key = "auto_backup_session_" + g.titleId;
+                    if (backup(app, g)) Prefs.of(app).edit().putLong(key, Math.max(g.used, Prefs.of(app).getLong(key, 0))).apply();   // (a title may have two cards)
+                }
                 a.runOnUiThread(() -> { if (a.hasWindowFocus()) say(a, games); });
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

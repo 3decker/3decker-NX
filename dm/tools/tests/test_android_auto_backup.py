@@ -59,7 +59,10 @@ import java.nio.file.Files;
 import java.util.List;
 class Prefs { static final android.content.SharedPreferences P = new android.content.SharedPreferences(); static android.content.SharedPreferences of(Context c) { return P; } }
 class Game { String titleId, name; Game(String t, String n) { titleId = t; name = n; } }
-class SessionStats { static java.util.Map<String, String> read(Context c, String id) { return null; } }
+class SessionStats {
+    static final java.util.Map<String, Long> ends = new java.util.TreeMap<>();
+    static java.util.Map<String, String> read(Context c, String id) { return ends.containsKey(id) ? java.util.Map.of("ended", "" + ends.get(id)) : null; }
+}
 class Folders { static File save(Context c, Game g) { return new File("app/saves/" + g.titleId); } }
 class UserSaves { static String user = ""; static File save(Context c, Game g) { return new File("app/saves/" + g.titleId + user); } }
 class SaveUi {
@@ -76,7 +79,26 @@ class T {
     static void yes(boolean b, String s) { if (!b) throw new AssertionError(s); }
     static int count(String d) { return SaveStore.list(new File(d)).size(); }
     static void write(File f, String s, long t) throws Exception { f.getParentFile().mkdirs(); Files.write(f.toPath(), s.getBytes()); f.setLastModified(t); }
+    static void played(String id, long at) throws Exception { SessionStats.ends.put(id, at); write(new File("private/perf/" + id + ".tsv"), "x", at); }
+    static void home(MainActivity a, List<Game> all) throws Exception { AutoBackup.afterSession(a, all); for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("auto-backup")) t.join(); }
+    static int of(String id) { return count("app/save-backups/" + id); }
+    static void sessions(MainActivity a) throws Exception {
+        String A = "0100000000000A00", B = "0100000000000B00", O = "0100000000000C00"; List<Game> all = List.of(new Game(A, "a"), new Game(B, "b"), new Game(O, "old")); long t = 1700000000000L;
+        for (String id : List.of(A, B, O)) write(new File("app/saves/" + id + "/slot"), "1", 1000);
+        home(a, all); yes(of(A) + of(B) + of(O) == 0, "none played");
+        played(O, t - 90000000); played(A, t); home(a, all); yes(of(A) == 1 && of(B) == 0 && of(O) == 0, "the first time: the session that just ended, not the whole library");
+        // two games with no Home between them (All consoles, a shortcut): both; the older one not while it runs again, but the next time; a program's session is its application's
+        write(new File("app/saves/" + A + "/slot"), "2", 2000); played(A, t + 60000); played(B.substring(0, 15) + "2", t + 120000);
+        try (SaveStore.Lock l = SaveStore.tryLock(new File("app/saves/" + A))) { home(a, all); } yes(of(A) == 1 && of(B) == 1, "the older one runs: only the other");
+        home(a, all); yes(of(A) == 2 && of(B) == 1, "then it too");
+        write(new File("app/saves/" + A + "/slot"), "3", 3000); write(new File("app/saves/" + B + "/slot"), "3", 3000); home(a, all); yes(of(A) == 2 && of(B) == 1, "no session: nothing");
+        played(A, t + 180000); played(B, t + 240000); home(a, all); yes(of(A) == 3 && of(B) == 2 && of(O) == 0, "both in one go");
+        // coming from a version that only looked at the newest: from its last one on
+        Prefs.P.m.remove("auto_backup_since"); write(new File("app/saves/" + A + "/slot"), "4", 4000); write(new File("app/saves/" + B + "/slot"), "4", 4000); played(A, t + 300000); played(B, t + 360000); home(a, all);
+        yes(of(A) == 4 && of(B) == 3 && of(O) == 0, "after an update");
+    }
     public static void main(String[] x) throws Exception {
+        sessions(new MainActivity());
         MainActivity a = new MainActivity(); Game g = new Game("0100", "A game"); List<Game> all = List.of(g);
         File slot = new File("app/saves/0100/slot"); String app = "app/save-backups/0100", shared = "Switch2/save-backups/0100";
         // without All files access: into the app's own folder, not skipped
