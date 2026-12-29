@@ -218,6 +218,7 @@ $env:DM_PACKER_COMMIT = $sf.NX_COMMIT          # pack.tsv's packer row: the APK'
 $env:DM_SPLIT_TARGETED = '1'                   # the phone's targeted split (only the files the profile's map names, when the build is the profile's)
 $env:DMSH_VK_REQUIRE_ALL = '1'                 # as the phone: no library unless every shader built
 $env:GIT_CEILING_DIRECTORIES = Split-Path $tools
+$env:NX_PC_PROFILES = "$Root\profiles"          # pack_fast.py: a profile folder of DM_GAMES_DIR on another drive is copied here, beside the tools
 $madeBy = "app $($sf.VERSION_NAME)"
 # pack_android.py keeps its work (the shader split, the library cache, collected NROs) in <title ID>-work beside the game. So the game is given to it through a link
 # in <Root>\games (a hard link for a file on the same drive, else a symbolic link; a junction for a folder), under its own name (pack.tsv names the .nup file):

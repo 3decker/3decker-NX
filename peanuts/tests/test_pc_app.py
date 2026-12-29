@@ -362,6 +362,25 @@ class Steps(unittest.TestCase):
 
     def test_hidden_data(self): self.ready(nodata=True); self.assertRaisesRegex(steps.Failed, '^no_access$', self.send)   # not "open the app once"
 
+    def test_profile_on_another_drive(self):
+        """The real rewriter, on a made-up module, with a derived profile that brings its own patches and is on another drive than the tools"""
+        import shutil, subprocess
+        if REPO.drive.lower() == self.d.resolve().drive.lower(): self.skipTest('needs the repository and the temporary folder on two drives')
+        here = tempfile.TemporaryDirectory(prefix='.pc app ñ ', dir=REPO); self.addCleanup(here.cleanup); title = '0100FAFAFAFA0000'
+        for tools, games in ((self.d / 'root ñ/tools/v1', Path(here.name) / 'a/games'), (Path(here.name) / 'b/tools/v1', self.d / 'games ñ')):
+            with self.subTest(tools=tools.drive, profile=games.drive):
+                shutil.copytree(REPO / 'dm/tools', tools / 'dm/tools', ignore=lambda d, n: [x for x in n if not x.endswith(('.py', '.tsv')) and not os.path.isdir(os.path.join(d, x)) or x in ('tests', '__pycache__')])
+                (tools / 'dm/games').mkdir(); shutil.copy2(REPO / 'dm/games/game.py', tools / 'dm/games'); (tools / 'scripts').mkdir()
+                (tools / 'scripts/pack_android.py').write_text('import os, subprocess, sys\nsys.exit(subprocess.run([sys.executable, *sys.argv[1:]], env=dict(os.environ, DM_GAME="' + title + '")).returncode)\n')
+                (games / title).mkdir(parents=True); (games / 'other').mkdir(); (games / title / 'game.tsv').write_text(f'id\t{title}\nname\tx\n'); (games / title / 'patches.py').write_text('CUTS = {}\n')
+                out = tools.parent / 'out'; out.mkdir(); nso = out / 'main'
+                subprocess.run([sys.executable, str(APP / 'tests/fake_main.py'), str(nso)], check=True)
+                env = {**os.environ, 'DM_GAMES_DIR': str(games), 'NX_PC_PROFILES': str(tools.parent.parent / 'profiles'), 'PYTHONUTF8': '1'}
+                r = subprocess.run([sys.executable, str(REPO / 'tools/pc-prep/pack_fast.py'), str(tools), '0', '1', str(tools / 'dm/tools/patch_nso.py'), str(nso), str(out), 'main', '--target', 'android'], env=env,
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8', errors='replace')
+                self.assertEqual(r.returncode, 0, r.stdout[-1500:]); src = (out / 'build_src.sha256').read_text(encoding='utf-8')
+                self.assertRegex(src, rf'(?m)^{hashlib.sha256((games / title / "patches.py").read_bytes()).hexdigest()}  \.\./.*/{title}/patches\.py$'); self.assertEqual(sorted(p.name for p in games.iterdir()), [title, 'other'])
+
     def test_send_dry(self):
         self.old_pack(); before = self.on_phone(); self.ready()
         with mock.patch.dict(os.environ, FAKE_DRY='1'), mock.patch.object(steps.Path, 'suffix', '.nsp'): self.send()
