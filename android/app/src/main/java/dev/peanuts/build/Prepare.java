@@ -249,7 +249,8 @@ final class Prepare {
                 // the new kit, and the step keeps what did not change (rewrite_reuse, shader_reuse); a kit that changes neither is only kept with the pack
                 String fix = Kits.fix(c, id, packDir);
                 boolean kitFix = Kits.asks(fix), kitCode = Kits.FIX_BUILD.equals(fix) || Kits.FIX_CODE.equals(fix), kitShaders = Kits.FIX_BUILD.equals(fix) || Kits.FIX_SHADERS.equals(fix);
-                boolean code = blocking != null || noOrig(packDir) || Boolean.FALSE.equals(Upstream.packCode(c, pack, dumpR)) || kitCode, sh = shaders != null || stale || needsShaderRepair(packDir, id) || kitShaders || addonsUnread(c, packDir, id);
+                boolean code = blocking != null || noOrig(packDir) || Boolean.FALSE.equals(Upstream.packCode(c, pack, dumpR)) || kitCode, sh = shaders != null || stale || needsShaderRepair(packDir, id) || kitShaders;
+                if (!code && !sh) sh = addonsUnread(c, packDir, id);   // 3DECKER-NX: not beside a code update: its cover said how short it is (BuildEstimate)
                 job = Upstream.jobAdopt(r, packDir, code, sh);
                 if (program > 0) Upstream.jobProgram(job, program);
                 Upstream.jobSave(job);
@@ -463,7 +464,8 @@ final class Prepare {
     /**
      * 3DECKER-NX: whether the pack has add-ons whose shaders no split looked for: the profile's tables do not know them, and the pack is of an app from before
      * ShaderLibs.addonsUnlisted. As with noOrig, only a build the player starts makes its shaders again: the add-ons may hold none, and {@link #upToDate} would
-     * offer a build to every game with an add-on
+     * offer a build to every game with an add-on. A build that an app update asks for redoes what the update changed and nothing more, so a Quick update stays
+     * quick on every game with an add-on; Prepare again on a build that is up to date reads them
      */
     static boolean addonsUnread(Context c, File packDir, String id) {
         try {

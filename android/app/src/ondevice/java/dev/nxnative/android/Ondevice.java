@@ -635,7 +635,7 @@ public final class Ondevice {
             if (f.pack != null) {
                 File pd = f.packDir;
                 String lp = PackCheck.shaders(pd, r.titleId);
-                boolean code = f.build != null || again && !Boolean.TRUE.equals(f.code), shaders = lp != null || dev.peanuts.build.BuildPipeline.addonsUnread(a, pd, r.titleId);   // 3DECKER-NX: addonsUnread
+                boolean code = f.build != null || again && !Boolean.TRUE.equals(f.code), shaders = lp != null || !code && dev.peanuts.build.BuildPipeline.addonsUnread(a, pd, r.titleId);   // 3DECKER-NX: addonsUnread
                 if (!code && !shaders) { adopt(r, pd, false, false); return; }
                 Runnable redo = () -> adopt(r, pd, code, shaders);
                 if (start) { redo.run(); return; }
