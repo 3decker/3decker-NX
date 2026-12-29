@@ -114,6 +114,8 @@ final class AboutPage {
         buttons.addView(PUi.button(a, "Questions and answers", PUi.Kind.TONAL, v -> faq.run()));
         buttons.addView(PUi.button(a, "Request a game", PUi.Kind.TONAL, v -> open(a, AboutData.REQUEST_GAME)));   // 3DECKER: Discussions › Ideas
         PUi.add(info, buttons, 14);
+        String kofi = Kofi.page(Kofi.USER);   // 3DECKER-NX: the donation page, only here and only when there is one
+        if (kofi != null) PUi.add(info, linkRow(a, "Support the project", "Voluntary, on Ko-fi. The app is free and complete for everyone.", null, kofi, null), 8);
         // 3DECKER-NX: GPL-3.0 §5(d)'s Appropriate Legal Notices (copyright, no warranty, how to see the license), the privacy policy, the trademark notice
         TextView legal = PUi.small(a, "© 2026 3decker and contributors. GPL-3.0-or-later. This program comes WITHOUT ANY WARRANTY.");
         legal.setLineSpacing(0, 1.2f);

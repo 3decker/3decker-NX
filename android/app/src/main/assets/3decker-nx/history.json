@@ -4931,6 +4931,23 @@
    "area": "reportes"
   },
   {
+   "id": "2.0.6-apoyar-kofi",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La primera vez que abras la app verás una ventana que cuenta cómo apoyar el proyecto en Ko-fi. Sale una sola vez, y después está en Ajustes › Acerca de. Es voluntario y no da nada a cambio: la app es gratis y completa para todos. En prueba.",
+    "pt": "Na primeira vez que abrir o app, você verá uma janela que conta como apoiar o projeto no Ko-fi. Aparece uma única vez, e depois fica em Configurações › Sobre. É voluntário e não dá nada em troca: o app é grátis e completo para todos. Em teste.",
+    "en": "The first time you open the app, a window tells you how to support the project on Ko-fi. It shows only once, and afterwards it is in Settings › About. It is voluntary and gives nothing in return: the app is free and complete for everyone. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.6-ajustes-vivos-sin-cierre",
    "version": "2.0.6",
    "date": "-",
