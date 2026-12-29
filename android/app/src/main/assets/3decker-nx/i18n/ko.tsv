@@ -3355,6 +3355,13 @@ Automatic save backups	세이브 자동 백업
 After each session the game's save is copied to save-backups, if it changed. The last 5 stay; a sync app can copy that folder off the phone	플레이가 끝날 때마다 세이브가 바뀌었으면 save-backups에 복사해요. 최근 5개를 보관하며, 동기화 앱이 그 폴더를 휴대폰 밖으로 복사할 수 있어요
 Off: only the backups you make	끔: 직접 만든 백업만
 Last automatic backup: {}	마지막 자동 백업: {}
+After each session the game's save is copied inside the app, if it changed. The last 5 stay, but uninstalling the app can delete them. With file access allowed they go to save-backups	플레이가 끝날 때마다 세이브가 바뀌었으면 앱 안에 복사해요. 최근 5개를 보관하지만 앱을 삭제하면 지워질 수 있어요. 파일 액세스를 허용하면 save-backups에 저장돼요
+The last automatic backup did not work: {}	마지막 자동 백업에 실패했어요: {}
+The last automatic backup did not work	마지막 자동 백업에 실패했어요
+Automatic copies stay inside the app; uninstalling it can delete them	자동 사본은 앱 안에 있어요. 앱을 삭제하면 지워질 수 있어요
+No automatic backup made	자동 백업이 만들어지지 않았어요
+The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	{}의 세이브를 복사하지 못했어요. 세이브는 읽기만 했고 바뀌지 않았으며, 이전 백업도 그대로 있어요. 다음 플레이가 끝나면 다시 시도해요.
+Copies go to: {}	사본 저장 위치: {}
 Works well for {n} players with your {gpu}	내 {gpu}에서 {n}명 플레이에 잘 작동해요
 Use these settings	이 설정 사용
 Share my settings	내 설정 공유
@@ -3374,7 +3381,7 @@ Off. GameCube and Wii: turn on and log in with your RetroAchievements account	�
 On, not logged in	켬, 로그인 안 됨
 Logged in as {}	{}(으)로 로그인함
 Hardcore	Hardcore
-After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone.	플레이가 끝날 때마다 세이브가 바뀌었으면 사본이 save-backups 폴더에 저장돼요. 최근 자동 사본 5개를 보관하고, 직접 만든 백업은 건드리지 않으며, '세이브 복원'에 표시돼요. 동기화 앱(Syncthing, 클라우드 폴더 앱)이 그 폴더를 휴대폰 밖으로 복사할 수 있어요.
+After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone. Without file access the copies stay inside the app, and uninstalling it can delete them.	플레이가 끝날 때마다 세이브가 바뀌었으면 사본이 save-backups 폴더에 저장돼요. 최근 자동 사본 5개를 보관하고, 직접 만든 백업은 건드리지 않으며, '세이브 복원'에 표시돼요. 동기화 앱(Syncthing, 클라우드 폴더 앱)이 그 폴더를 휴대폰 밖으로 복사할 수 있어요. 파일 액세스가 없으면 사본이 앱 안에 저장되고, 앱을 삭제하면 지워질 수 있어요.
 GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to turn them on and log in with your retroachievements.org account. Dolphin keeps only your name and a token, never the password. 3DS games have none yet.	GameCube와 Wii 게임은 RetroAchievements를 얻을 수 있어요: Dolphin의 페이지가 열려 켜고 retroachievements.org 계정으로 로그인해요. Dolphin은 이름과 토큰만 보관하고 비밀번호는 절대 보관하지 않아요. 3DS 게임은 아직 없어요.
 How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	Samsung의 Game Launcher와 Game Booster가 게임을 느리게 하는 대신 돕는 방법, 그리고 충전하며 플레이할 때의 'USB PD 충전 일시중지'.
 Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong	게임 로그 첨부(처음과 마지막 줄, 파일 이름·폴더·키 없음): 무엇이 잘못됐는지 보여줘요

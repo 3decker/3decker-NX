@@ -14,7 +14,8 @@ import java.io.File;
  *     looks here after a picked pack folder and before the older places beside the game (Pack.find), which keep working</li>
  * </ul>
  * The host gets these as plain paths (DM_SAVE, the pack folder), as before. Android removes the folder with the app; the manifest's hasFragileUserData lets the user
- * keep it on uninstall. Save backups stay on shared storage (&lt;Switch2&gt;/save-backups/&lt;id&gt;: Prefs.backupsDir), so they outlive an uninstall either way.
+ * keep it on uninstall. Save backups stay on shared storage (&lt;Switch2&gt;/save-backups/&lt;id&gt;: Prefs.backupsDir), so they outlive an uninstall either way; without All files
+ * access the automatic ones, and the copy of a backup exported as a .zip, are here too (save-backups/&lt;id&gt;: SaveUi.appBackups).
  */
 // PEANUTS: class and pack() made public (was package-private) so dev.peanuts.build.ModdedBuild/Prepare can ask for a modded variant's own pack
 // folder by its variant id, the same call every other pack lookup already goes through (AppStorage.pack(c, titleId) - here titleId is a variant id

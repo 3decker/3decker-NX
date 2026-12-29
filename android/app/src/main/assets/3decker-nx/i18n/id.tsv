@@ -3354,6 +3354,13 @@ Automatic save backups	Cadangan simpanan otomatis
 After each session the game's save is copied to save-backups, if it changed. The last 5 stay; a sync app can copy that folder off the phone	Setelah tiap sesi, simpanan game disalin ke save-backups kalau berubah. 5 terakhir disimpan; aplikasi sinkronisasi bisa menyalin folder itu keluar HP
 Off: only the backups you make	Mati: hanya cadangan yang kamu buat
 Last automatic backup: {}	Cadangan otomatis terakhir: {}
+After each session the game's save is copied inside the app, if it changed. The last 5 stay, but uninstalling the app can delete them. With file access allowed they go to save-backups	Setelah tiap sesi, simpanan game disalin di dalam aplikasi kalau berubah. 5 terakhir disimpan, tapi bisa terhapus kalau aplikasi dicopot. Kalau akses file diizinkan, salinannya masuk ke save-backups
+The last automatic backup did not work: {}	Cadangan otomatis terakhir gagal: {}
+The last automatic backup did not work	Cadangan otomatis terakhir gagal
+Automatic copies stay inside the app; uninstalling it can delete them	Salinan otomatis ada di dalam aplikasi; bisa terhapus kalau aplikasi dicopot
+No automatic backup made	Cadangan otomatis tidak dibuat
+The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	Simpanan {} tidak bisa disalin. Simpanannya hanya dibaca, tidak diubah, dan cadanganmu yang lama tetap ada. Aplikasi mencoba lagi setelah sesi berikutnya.
+Copies go to: {}	Salinan masuk ke: {}
 Works well for {n} players with your {gpu}	Berjalan baik untuk {n} pemain dengan {gpu} kamu
 Use these settings	Pakai pengaturan ini
 Share my settings	Bagikan pengaturanku
@@ -3373,7 +3380,7 @@ Off. GameCube and Wii: turn on and log in with your RetroAchievements account	Ma
 On, not logged in	Aktif, belum masuk
 Logged in as {}	Masuk sebagai {}
 Hardcore	Hardcore
-After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone.	Setelah tiap sesi, salinan simpanan game masuk ke folder save-backups kalau simpanannya berubah. 5 salinan otomatis terakhir disimpan, cadangan buatanmu tidak pernah disentuh, dan Pulihkan simpanan mencantumkannya. Aplikasi sinkronisasi (Syncthing, aplikasi folder cloud) bisa menyalin folder itu keluar HP.
+After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone. Without file access the copies stay inside the app, and uninstalling it can delete them.	Setelah tiap sesi, salinan simpanan game masuk ke folder save-backups kalau simpanannya berubah. 5 salinan otomatis terakhir disimpan, cadangan buatanmu tidak pernah disentuh, dan Pulihkan simpanan mencantumkannya. Aplikasi sinkronisasi (Syncthing, aplikasi folder cloud) bisa menyalin folder itu keluar HP. Tanpa akses file, salinannya ada di dalam aplikasi dan bisa terhapus kalau aplikasi dicopot.
 GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to turn them on and log in with your retroachievements.org account. Dolphin keeps only your name and a token, never the password. 3DS games have none yet.	Game GameCube dan Wii bisa mendapat RetroAchievements: ini membuka halaman Dolphin untuk mengaktifkannya dan masuk dengan akun retroachievements.org kamu. Dolphin hanya menyimpan nama dan token, tidak pernah kata sandi. Game 3DS belum punya.
 How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	Cara Game Launcher dan Game Booster Samsung bisa membantu alih-alih memperlambat game, dan Pause USB PD charging untuk main sambil mengisi daya.
 Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong	Lampirkan log game (baris awal dan akhir, tanpa nama file, folder, atau key): menunjukkan apa yang salah

@@ -29,6 +29,114 @@ class Prune(unittest.TestCase):
             self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
 
 
+STUBS = {
+    'android/content/Context.java': """package android.content; public class Context { public Context getApplicationContext() { return this; } public java.io.File getFilesDir() { return new java.io.File("private"); } }""",
+    'android/content/SharedPreferences.java': """package android.content;
+public class SharedPreferences {
+    public final java.util.Map<String, Object> m = new java.util.TreeMap<>();
+    public String getString(String k, String d) { return m.containsKey(k) ? (String) m.get(k) : d; }
+    public boolean getBoolean(String k, boolean d) { return m.containsKey(k) ? (Boolean) m.get(k) : d; }
+    public long getLong(String k, long d) { return m.containsKey(k) ? (Long) m.get(k) : d; }
+    public Editor edit() { return new Editor(); }
+    public class Editor {
+        public Editor putString(String k, String v) { m.put(k, v); return this; }
+        public Editor putBoolean(String k, boolean v) { m.put(k, v); return this; }
+        public Editor putLong(String k, long v) { m.put(k, v); return this; }
+        public Editor remove(String k) { m.remove(k); return this; }
+        public void apply() {}
+    }
+}""",
+    'android/util/Log.java': 'package android.util; public class Log { public static int i(String t, String m) { return 0; } public static int w(String t, String m) { return 0; } }',
+    'dev/peanuts/LogTags.java': 'package dev.peanuts; public class LogTags { public static final String APP = "app"; }',
+    'dev/peanuts/ui/Lang.java': """package dev.peanuts.ui; import android.content.Context;
+public class Lang { public static String any(Context c, String s) { return s; }
+    public static String format(Context c, String s, Object... v) { for (Object x : v) s = s.replaceFirst("\\\\{\\\\}", java.util.regex.Matcher.quoteReplacement(x.toString())); return s; } }""",
+    'dev/nxnative/android/T.java': r"""package dev.nxnative.android;
+import android.content.Context;
+import java.io.File;
+import java.nio.file.Files;
+import java.util.List;
+class Prefs { static final android.content.SharedPreferences P = new android.content.SharedPreferences(); static android.content.SharedPreferences of(Context c) { return P; } }
+class Game { String titleId, name; Game(String t, String n) { titleId = t; name = n; } }
+class SessionStats { static java.util.Map<String, String> read(Context c, String id) { return null; } }
+class UserSaves { static File save(Context c, Game g) { return new File("app/saves/" + g.titleId); } }
+class SaveUi {
+    static boolean access; static int k;
+    static boolean exports(Context c, Game g) { return !access; }
+    static File target(Context c, Game g) { return new File(access ? "Switch2" : "app", "save-backups/" + g.titleId); }
+    static String stamp() { return String.format("20261228-1000%02d", k++); }
+}
+class Sheet { Sheet setPositiveButton(String s, Object l) { return this; } void show() { T.shown++; } }
+class Ui { static Sheet explain(Context a, String t, String m, String d) { T.said = t + "|" + m + "|" + d; return new Sheet(); } }
+class MainActivity extends Context { boolean gone; boolean isFinishing() { return gone; } boolean isDestroyed() { return gone; } boolean hasWindowFocus() { return true; } void runOnUiThread(Runnable r) { r.run(); } }
+class T {
+    static int shown; static String said;
+    static void yes(boolean b, String s) { if (!b) throw new AssertionError(s); }
+    static int count(String d) { return SaveStore.list(new File(d)).size(); }
+    static void write(File f, String s, long t) throws Exception { f.getParentFile().mkdirs(); Files.write(f.toPath(), s.getBytes()); f.setLastModified(t); }
+    public static void main(String[] x) throws Exception {
+        MainActivity a = new MainActivity(); Game g = new Game("0100", "A game"); List<Game> all = List.of(g);
+        File slot = new File("app/saves/0100/slot"); String app = "app/save-backups/0100", shared = "Switch2/save-backups/0100";
+        // without All files access: into the app's own folder, not skipped
+        write(slot, "one", 1000);
+        yes(AutoBackup.backup(a, g) && count(app) == 1, "a copy in the app's folder");
+        yes(AutoBackup.failed(a, "0100") == null && !AutoBackup.say(a, all) && AutoBackup.trouble(a, all) == null, "nothing to say");
+        yes(AutoBackup.line(a, g).contains("inside the app") && AutoBackup.where(false).contains("inside the app") && AutoBackup.where(true).contains("copied to save-backups"), "where the copies are");
+        yes(AutoBackup.backup(a, g) && count(app) == 1, "an unchanged save is not copied again");
+        // the player's own copy and one from before a restore stay, whatever number of automatic ones follows
+        SaveStore.backup(new File("app/saves/0100"), new File(app), "20200101-000000");
+        SaveStore.backup(new File("app/saves/0100"), new File(app), "20200102-000000" + SaveStore.BEFORE_RESTORE);
+        for (int i = 0; i < 8; i++) { write(slot, "n" + i, System.currentTimeMillis() + 60000 * (i + 1)); yes(AutoBackup.backup(a, g), "backed up"); }
+        yes(count(app) == AutoBackup.KEEP + 2 && new File(app, "20200101-000000/main/slot").isFile() && new File(app, "20200102-000000" + SaveStore.BEFORE_RESTORE).isDirectory(), "only old automatic ones go");
+        // the access allowed: the shared folder from now on, and the app's copies stay
+        SaveUi.access = true;
+        write(slot, "shared", System.currentTimeMillis() + 3600000);
+        yes(AutoBackup.backup(a, g) && count(shared) == 1 && count(app) == AutoBackup.KEEP + 2 && AutoBackup.line(a, g).isEmpty(), "to the shared folder, the app's kept");
+        // a name already there is never written over
+        SaveUi.k--; write(slot, "again", System.currentTimeMillis() + 7200000);
+        yes(AutoBackup.backup(a, g) && count(shared) == 2, "two copies with one time: both there");
+        SaveUi.access = false;
+        // a backup that fails: said once, in Settings until one works, the older copies as they were
+        File aside = new File("aside"); yes(new File(app).renameTo(aside), "set up"); Files.write(new File(app).toPath(), new byte[1]);   // a file where the folder goes
+        write(slot, "late", System.currentTimeMillis() + 10800000);
+        yes(AutoBackup.backup(a, g), "looked at");
+        yes(AutoBackup.trouble(a, all).endsWith(": A game") && AutoBackup.line(a, g).contains("did not work"), "Settings and the Saves tab say it");
+        a.gone = true; yes(!AutoBackup.say(a, all) && shown == 0, "not on a screen that is gone"); a.gone = false;
+        yes(AutoBackup.say(a, all) && shown == 1 && said.startsWith("No automatic backup made|The save of A game") && said.contains("save-backups"), "said: " + said);
+        yes(!AutoBackup.say(a, all) && AutoBackup.backup(a, g) && !AutoBackup.say(a, all) && shown == 1, "once, also when the next one fails");
+        AutoBackup.on(a, false); yes(AutoBackup.trouble(a, all) == null && AutoBackup.line(a, g).isEmpty(), "off: nothing"); AutoBackup.on(a, true);
+        yes(new File(app).delete() && aside.renameTo(new File(app)) && AutoBackup.backup(a, g) && AutoBackup.trouble(a, all) == null, "tried again, and it works");
+        yes(count(app) == AutoBackup.KEEP + 2, "the older copies are there");
+        yes(Prefs.P.getString("auto_backup_failed_0100", null) == null && !Prefs.P.getBoolean("auto_backup_said_0100", false), "a later failure is said again");
+        yes(AutoBackup.backup(a, new Game("0200", "No save")) && AutoBackup.failed(a, "0200") == null, "no save yet: no failure");
+        System.out.println("ok");
+    }
+}""",
+}
+
+
+@unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+class Where(unittest.TestCase):
+    """AutoBackup itself with stand-ins for Android's classes: where the copies go without All files access (#1497), and what a failed one says"""
+    def test_run(self):
+        with tempfile.TemporaryDirectory(prefix='autobackup_') as t:
+            for name, code in STUBS.items():
+                Path(t, 's', name).parent.mkdir(parents=True, exist_ok=True)
+                Path(t, 's', name).write_text(code, encoding='utf-8', newline='')
+            Path(t, 'run').mkdir()
+            r = javarun.run(['javac', '-d', str(Path(t, 'c')), *(str(Path(t, 's', n)) for n in STUBS), str(J / 'AutoBackup.java'), str(J / 'SaveStore.java'), str(J / 'CopyTree.java')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr[-3000:])
+            r = javarun.run(['java', '-cp', str(Path(t, 'c')), 'dev.nxnative.android.T'], capture_output=True, text=True, cwd=str(Path(t, 'run')))
+            self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr[-3000:])
+
+    def test_the_folder_is_restore_saves_own(self):   # what it writes without access is what Restore saves lists
+        s = read('SaveUi.java')
+        self.assertIn('return exports(c, g) ? appBackups(c, g) : backups(g);', s)
+        self.assertIn('l.addAll(SaveStore.list(appBackups(a, g)))', s)
+        self.assertNotIn('ACTION_', read('AutoBackup.java'))   # no picker and no permission asked
+        self.assertIn('!AutoBackup.say(this, games) && !AfterPlay.ask', read('MainActivity.java'))
+
+
 class Source(unittest.TestCase):
     def test_prune_uses_it(self):
         self.assertIn('SaveStore.beyond(dir, SUFFIX, KEEP)', read('AutoBackup.java'))

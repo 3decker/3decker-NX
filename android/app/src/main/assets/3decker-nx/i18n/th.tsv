@@ -3355,6 +3355,13 @@ Automatic save backups	สำรองเซฟอัตโนมัติ
 After each session the game's save is copied to save-backups, if it changed. The last 5 stay; a sync app can copy that folder off the phone	หลังแต่ละรอบ เซฟของเกมจะถูกคัดลอกไปที่ save-backups ถ้าเปลี่ยน เก็บ 5 อันล่าสุด แอปซิงค์คัดลอกโฟลเดอร์นั้นออกจากโทรศัพท์ได้
 Off: only the backups you make	ปิด: มีเฉพาะข้อมูลสำรองที่คุณทำ
 Last automatic backup: {}	ข้อมูลสำรองอัตโนมัติล่าสุด: {}
+After each session the game's save is copied inside the app, if it changed. The last 5 stay, but uninstalling the app can delete them. With file access allowed they go to save-backups	หลังแต่ละรอบ เซฟของเกมจะถูกคัดลอกไว้ในแอปถ้าเปลี่ยน เก็บ 5 อันล่าสุด แต่การถอนการติดตั้งแอปอาจลบได้ ถ้าอนุญาตเข้าถึงไฟล์ จะไปที่ save-backups
+The last automatic backup did not work: {}	การสำรองอัตโนมัติครั้งล่าสุดไม่สำเร็จ: {}
+The last automatic backup did not work	การสำรองอัตโนมัติครั้งล่าสุดไม่สำเร็จ
+Automatic copies stay inside the app; uninstalling it can delete them	สำเนาอัตโนมัติอยู่ในแอป การถอนการติดตั้งแอปอาจลบได้
+No automatic backup made	ไม่ได้สำรองข้อมูลอัตโนมัติ
+The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	คัดลอกเซฟของ {} ไม่ได้ เซฟถูกอ่านเท่านั้น ไม่ถูกเปลี่ยน และข้อมูลสำรองก่อนหน้ายังอยู่ แอปจะลองอีกครั้งหลังรอบถัดไป
+Copies go to: {}	สำเนาไปที่: {}
 Works well for {n} players with your {gpu}	ใช้ได้ดีสำหรับผู้เล่น {n} คนที่ใช้ {gpu} เหมือนคุณ
 Use these settings	ใช้การตั้งค่าเหล่านี้
 Share my settings	แชร์การตั้งค่าของฉัน
@@ -3374,7 +3381,7 @@ Off. GameCube and Wii: turn on and log in with your RetroAchievements account	�
 On, not logged in	เปิด ยังไม่ได้เข้าสู่ระบบ
 Logged in as {}	เข้าสู่ระบบในชื่อ {}
 Hardcore	ฮาร์ดคอร์
-After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone.	หลังแต่ละรอบ สำเนาเซฟของเกมจะไปที่โฟลเดอร์ save-backups ถ้าเซฟเปลี่ยน เก็บสำเนาอัตโนมัติ 5 อันล่าสุด ข้อมูลสำรองของคุณเองไม่ถูกแตะ และ กู้คืนเซฟ จะแสดงรายการ แอปซิงค์ (Syncthing หรือแอปโฟลเดอร์คลาวด์) คัดลอกโฟลเดอร์นั้นออกจากโทรศัพท์ได้
+After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone. Without file access the copies stay inside the app, and uninstalling it can delete them.	หลังแต่ละรอบ สำเนาเซฟของเกมจะไปที่โฟลเดอร์ save-backups ถ้าเซฟเปลี่ยน เก็บสำเนาอัตโนมัติ 5 อันล่าสุด ข้อมูลสำรองของคุณเองไม่ถูกแตะ และ กู้คืนเซฟ จะแสดงรายการ แอปซิงค์ (Syncthing หรือแอปโฟลเดอร์คลาวด์) คัดลอกโฟลเดอร์นั้นออกจากโทรศัพท์ได้ ถ้าไม่อนุญาตเข้าถึงไฟล์ สำเนาจะอยู่ในแอป และการถอนการติดตั้งแอปอาจลบได้
 GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to turn them on and log in with your retroachievements.org account. Dolphin keeps only your name and a token, never the password. 3DS games have none yet.	เกม GameCube และ Wii ได้รับ RetroAchievements ได้: ปุ่มนี้เปิดหน้าของ Dolphin เพื่อเปิดใช้และเข้าสู่ระบบด้วยบัญชี retroachievements.org ของคุณ Dolphin เก็บแค่ชื่อและโทเคน ไม่เก็บรหัสผ่าน เกม 3DS ยังไม่มี
 How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	Game Launcher และ Game Booster ของ Samsung ช่วยแทนที่จะทำให้เกมช้าได้อย่างไร และ Pause USB PD charging สำหรับเล่นขณะชาร์จ
 Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong	แนบ log ของเกม (บรรทัดแรกและสุดท้าย ไม่มีชื่อไฟล์ โฟลเดอร์ หรือคีย์): แสดงว่าอะไรผิดพลาด

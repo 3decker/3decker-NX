@@ -3355,6 +3355,13 @@ Automatic save backups	نسخ احتياطي تلقائي للحفظ
 After each session the game's save is copied to save-backups, if it changed. The last 5 stay; a sync app can copy that folder off the phone	بعد كل جلسة يُنسخ حفظ اللعبة إلى save-backups إذا تغير. تبقى آخر 5؛ ويمكن لتطبيق مزامنة نسخ ذلك المجلد خارج الهاتف
 Off: only the backups you make	متوقف: فقط النسخ التي تصنعها أنت
 Last automatic backup: {}	آخر نسخة احتياطية تلقائية: {}
+After each session the game's save is copied inside the app, if it changed. The last 5 stay, but uninstalling the app can delete them. With file access allowed they go to save-backups	بعد كل جلسة يُنسخ حفظ اللعبة داخل التطبيق إذا تغير. تبقى آخر 5، لكن إلغاء تثبيت التطبيق قد يحذفها. عند السماح بالوصول للملفات تذهب إلى save-backups
+The last automatic backup did not work: {}	لم تنجح آخر نسخة احتياطية تلقائية: {}
+The last automatic backup did not work	لم تنجح آخر نسخة احتياطية تلقائية
+Automatic copies stay inside the app; uninstalling it can delete them	تبقى النسخ التلقائية داخل التطبيق؛ وإلغاء تثبيته قد يحذفها
+No automatic backup made	لم تُنشأ نسخة احتياطية تلقائية
+The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	تعذّر نسخ حفظ {}. قُرئ الحفظ فقط ولم يتغير، ونسخك الاحتياطية السابقة باقية. يحاول التطبيق مجددًا بعد الجلسة التالية.
+Copies go to: {}	تذهب النسخ إلى: {}
 Works well for {n} players with your {gpu}	تعمل جيدًا لـ {n} لاعبين بـ {gpu} لديك
 Use these settings	استخدام هذه الإعدادات
 Share my settings	مشاركة إعداداتي
@@ -3374,7 +3381,7 @@ Off. GameCube and Wii: turn on and log in with your RetroAchievements account	م
 On, not logged in	مفعل، ولم يسجل الدخول
 Logged in as {}	تم تسجيل الدخول باسم {}
 Hardcore	Hardcore
-After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone.	بعد كل جلسة، تذهب نسخة من حفظ اللعبة إلى مجلد save-backups إذا تغير الحفظ. تبقى آخر 5 نسخ تلقائية، ولا تُمس نسخك الاحتياطية أبدًا، و«استعادة الحفظ» تعرضها. يمكن لتطبيق مزامنة (Syncthing أو تطبيق مجلد سحابي) نسخ ذلك المجلد خارج الهاتف.
+After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone. Without file access the copies stay inside the app, and uninstalling it can delete them.	بعد كل جلسة، تذهب نسخة من حفظ اللعبة إلى مجلد save-backups إذا تغير الحفظ. تبقى آخر 5 نسخ تلقائية، ولا تُمس نسخك الاحتياطية أبدًا، و«استعادة الحفظ» تعرضها. يمكن لتطبيق مزامنة (Syncthing أو تطبيق مجلد سحابي) نسخ ذلك المجلد خارج الهاتف. من دون الوصول للملفات تبقى النسخ داخل التطبيق، وإلغاء تثبيته قد يحذفها.
 GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to turn them on and log in with your retroachievements.org account. Dolphin keeps only your name and a token, never the password. 3DS games have none yet.	يمكن لألعاب GameCube وWii كسب RetroAchievements: يفتح هذا صفحة Dolphin لتفعيلها وتسجيل الدخول بحسابك في retroachievements.org. يحتفظ Dolphin باسمك ورمز دخول فقط، لا بكلمة المرور أبدًا. ليس لألعاب 3DS أي منها بعد.
 How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	كيف يمكن لـ Game Launcher وGame Booster من Samsung المساعدة بدل إبطاء الألعاب، وPause USB PD charging للعب على الشاحن.
 Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong	أرفق سجل اللعبة (أول أسطره وآخرها، بلا أسماء ملفات أو مجلدات أو مفاتيح): يُظهر ما حدث من خطأ

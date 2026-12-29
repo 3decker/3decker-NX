@@ -15,7 +15,7 @@ The rows of **Settings** that are about the app itself, your saves and getting h
 - **All consoles on Home**: Home shows every console and the game you played last (on by default). Off: only your Switch 1 games.
 - **Open on All consoles**: the app's icon opens the All consoles page instead of Home.
 - **Consoles to show** (on the All consoles page): turn off the consoles you do not use; they leave Home and All consoles. Nothing is deleted, and a game added to a hidden console shows it again.
-- **Automatic save backups**: after each session the game's save is copied to the `save-backups` folder, if it changed. The last 5 stay; a sync app can copy that folder off the phone. Off: only the backups you make.
+- **Automatic save backups**: after each session the game's save is copied to the `save-backups` folder, if it changed. The last 5 stay; a sync app can copy that folder off the phone. Without file access the copies stay inside the app, and uninstalling it can delete them. If a copy fails, the app says so once and the setting names the game. Off: only the backups you make.
 - **Saves of every game**: where the saves are, and three rows:
   - **Export all saves**: one `.zip` with every game's save, in a place you pick.
   - **Import from another emulator**: pick another Switch 1 emulator's save folder (`nand › user › save`), and the app finds your games' saves.

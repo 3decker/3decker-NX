@@ -3354,6 +3354,13 @@ Automatic save backups	Backups automáticos de salvamentos
 After each session the game's save is copied to save-backups, if it changed. The last 5 stay; a sync app can copy that folder off the phone	Após cada sessão, o salvamento do jogo é copiado para save-backups, se mudou. Os 5 últimos ficam; um app de sincronização pode copiar essa pasta para fora do celular
 Off: only the backups you make	Desativado: só os backups que você fizer
 Last automatic backup: {}	Último backup automático: {}
+After each session the game's save is copied inside the app, if it changed. The last 5 stay, but uninstalling the app can delete them. With file access allowed they go to save-backups	Após cada sessão, o salvamento do jogo é copiado dentro do app, se mudou. Os 5 últimos ficam, mas desinstalar o app pode apagá-los. Com o acesso aos arquivos permitido, eles vão para save-backups
+The last automatic backup did not work: {}	O último backup automático não funcionou: {}
+The last automatic backup did not work	O último backup automático não funcionou
+Automatic copies stay inside the app; uninstalling it can delete them	As cópias automáticas ficam dentro do app; desinstalá-lo pode apagá-las
+No automatic backup made	Backup automático não feito
+The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	Não foi possível copiar o salvamento de {}. Ele só foi lido, nunca alterado, e seus backups anteriores continuam lá. O app tenta de novo após a próxima sessão.
+Copies go to: {}	As cópias vão para: {}
 Works well for {n} players with your {gpu}	Funciona bem em {n} relatos com sua {gpu}
 Use these settings	Usar estas configurações
 Share my settings	Compartilhar minhas configurações
@@ -3373,7 +3380,7 @@ Off. GameCube and Wii: turn on and log in with your RetroAchievements account	De
 On, not logged in	Ativado, sem login
 Logged in as {}	Logado como {}
 Hardcore	Hardcore
-After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone.	Após cada sessão, uma cópia do salvamento do jogo vai para a pasta save-backups se o salvamento mudou. As 5 últimas cópias automáticas ficam, seus próprios backups nunca são tocados, e Restaurar salvamentos lista todos. Um app de sincronização (Syncthing, um app de pasta na nuvem) pode copiar essa pasta para fora do celular.
+After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone. Without file access the copies stay inside the app, and uninstalling it can delete them.	Após cada sessão, uma cópia do salvamento do jogo vai para a pasta save-backups se o salvamento mudou. As 5 últimas cópias automáticas ficam, seus próprios backups nunca são tocados, e Restaurar salvamentos lista todos. Um app de sincronização (Syncthing, um app de pasta na nuvem) pode copiar essa pasta para fora do celular. Sem acesso aos arquivos, as cópias ficam dentro do app, e desinstalá-lo pode apagá-las.
 GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to turn them on and log in with your retroachievements.org account. Dolphin keeps only your name and a token, never the password. 3DS games have none yet.	Jogos de GameCube e Wii podem ganhar RetroAchievements: isto abre a página do Dolphin para ativar e fazer login com sua conta retroachievements.org. O Dolphin guarda só seu nome e um token, nunca a senha. Jogos de 3DS ainda não têm.
 How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	Como o Game Launcher e o Game Booster da Samsung podem ajudar em vez de deixar os jogos lentos, e Pausar carregamento USB PD para jogar no carregador.
 Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong	Anexar o log do jogo (primeiras e últimas linhas, sem nomes de arquivos, pastas ou chaves): mostra o que deu errado
