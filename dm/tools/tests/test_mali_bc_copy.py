@@ -37,6 +37,7 @@ extern vkfns vk;
 extern struct vkv { VkDevice dev; VkPhysicalDevice pd; VkQueue q; uint32_t qf; int push_desc, mali_staging; VkDeviceSize sb_align, sb_range; VkPhysicalDeviceProperties props; } V;
 typedef struct { VkBuffer buf; uint8_t *ptr; VkDeviceSize off; } vka_span;
 int vka_scratch(VkDeviceSize n, VkDeviceSize align, vka_span *out);
+void vka_dyn_push_lost(VkCommandBuffer cb);
 uint32_t vka_mem_type(uint32_t bits, VkMemoryPropertyFlags want, VkMemoryPropertyFlags avoid);
 #define VLOG(...) ((void)(printf("[vk] " __VA_ARGS__), puts("")))
 #define VRED(...) VLOG(__VA_ARGS__)
@@ -124,7 +125,7 @@ static void vka_bc_prof_note(int a, uint64_t b, int c, uint32_t d, uint32_t e, u
 static void vka_bc_prof_gpu_note(int a, uint64_t b, int c, uint32_t d, uint32_t e, uint64_t f, uint64_t g, uint64_t h, uint64_t i, uint64_t j, int k) { (void)a; (void)b; (void)c; (void)d; (void)e; (void)f; (void)g; (void)h; (void)i; (void)j; (void)k; }
 static int vka_astc_encode_and_copy(VkCommandBuffer c, vka_img *i, const vka_span *s, uint32_t l, uint32_t y, uint32_t w, uint32_t h, uint32_t d, int x0, int y0, int z0, int n, uint64_t *b) { (void)c; (void)i; (void)s; (void)l; (void)y; (void)w; (void)h; (void)d; (void)x0; (void)y0; (void)z0; (void)n; (void)b; return 0; }
 static int vka_tex_demote_astc(vka_img *i, VkCommandBuffer c) { (void)i; (void)c; return 0; }
-static void vka_img_written(vka_img *i) { (void)i; g_written++; } static void vka_dyn_invalidate(void) { g_inval++; } static void mali_xfer_barrier(VkCommandBuffer c) { (void)c; bar(); }
+static void vka_img_written(vka_img *i) { (void)i; g_written++; } void vka_dyn_push_lost(VkCommandBuffer cb) { g_inval += cb == g_cb; } static void mali_xfer_barrier(VkCommandBuffer c) { (void)c; bar(); }
 @COPY@
 }
 

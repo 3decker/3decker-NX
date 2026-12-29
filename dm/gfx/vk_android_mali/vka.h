@@ -859,6 +859,7 @@ void vka_draw_sub_begin(VkCommandBuffer cb, unsigned slot);    // the slot's per
 void vka_rp_end(void);
 int vka_rp_split_ok(const p_set_rt *rt, int has_rt);
 void vka_draw_cb_switch(VkCommandBuffer cb);
+void vka_dyn_push_lost(VkCommandBuffer cb);          // 3DECKER-NX: another compute pass recorded in cb replaced set 0: when cb is the draws' own, the next dispatch pushes its descriptors again
 void vka_dyn_invalidate(void);                       // the draws' dynamic state is set again in full at the next draw (another pipeline was bound)
 int vka_pass_keep(void);                             // DM_VK_PASS_KEEP=0: a SET_RT ends the pass, as before
 void vka_rp_set_rt(const p_set_rt *rt);              // OP_SET_RT while a pass stays open: notes a continuation of the same targets
