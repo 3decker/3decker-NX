@@ -438,6 +438,14 @@ To enroll a cut for any game's own module:
 - **Found on:** [Paper Mario: The Thousand-Year Door](../../dm/games/0100ECD018EBE000/README.md) `main` (its AngelScript call bridges).
 - **Check:** of the 22 games' modules on hand only this `main` has the form (6 sites), so every other rewrite is byte-identical.
 
+### Stack frames of an odd size
+
+- **Symptom:** `CRASH sig=7` with `BUS_ADRALN` (Apple: `sig=10 addr=0`) on the first store of a frame, the fault address equal to `sp`, which is 8 off a multiple of 16 (Civilization VII update v1769472: `main+0x4fa318`, in the menus).
+- **Cause:** hand-written blocks save `x1`-`x17` with `sub sp, sp, #0x98; str x1, [sp]; ...` around an `svc` GetInfo. Horizon leaves stack alignment checking off for user code; Android's and Apple's kernels do not.
+- **Fix:** `odd_sp_frames` rounds both immediates up to 16 when nothing between the `sub` and its `add` reaches past the frame, branches away or uses `sp` in another way. The Switch 2 engine's rewriter runs it on every module. Here it runs only for a game whose profile names the rule (`RULES` in `patches.py`), so no other game's code moves: the earlier `patch_nso.py` is in `dm/tools/rewriter_equiv` and its packs stay current. A `main` where it is named and nothing has the shape gives a `[RED]` line.
+- **Found on:** [Sid Meier's Civilization VII](../../dm/games/0100C3601518C000/README.md) (four blocks in 1.5.0.1).
+- **Check:** `test_sp_frame.py` (the search, and a made-up module through the rewriter with and without the rule), `test_match_stubs_key.py` `OddSpFrames204` (only this game's key moves). Not run with the game.
+
 ### Data kept below sp after the stack is given back
 
 - **Symptom:** a SIGSEGV on a wild address soon after a scene starts (WWE 2K18: the first cutscene, at the site after `main+0x26179c`), in a function whose table of pointers was right a few instructions earlier.
