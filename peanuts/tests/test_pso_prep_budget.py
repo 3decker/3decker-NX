@@ -83,6 +83,8 @@ static int vka_classic_rp(void) { return 0; }
 static uint64_t mem_avail_mb(void) { return 8000; }
 static int plat_maps_count(int *m) { *m = 65530; return (int)maps_now; }
 static size_t vka_shader_drop_modules(void) { return 0; }
+static size_t vka_shader_module_bytes(void) { return 0; }
+static _Atomic int g_pl_due;
 static void vka_fp_host(const char *n) { (void)n; }
 #define pthread_setname_np(...) ((void)0)
 static char g_pc_path[64] = "c", g_pw_path[64] = "k";

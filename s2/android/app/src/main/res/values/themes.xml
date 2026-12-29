@@ -10,6 +10,7 @@
         <item name="android:windowBackground">@color/bn_bg</item>
         <item name="android:textColorPrimary">@color/bn_text</item>
         <item name="android:textColorSecondary">@color/bn_text_2</item>
+        <item name="android:textColorHint">@color/bn_text_2</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
@@ -36,6 +37,8 @@
         <item name="android:colorBackground">@color/bn_card</item>
         <item name="android:textColorPrimary">@color/bn_text</item>
         <item name="android:textColorSecondary">@color/bn_text_2</item>
+        <item name="android:textColorHint">@color/bn_text_2</item>
+        <item name="android:textColorAlertDialogListItem">@color/bn_text</item>   <!-- 3DECKER-NX: a list's rows: the platform's own is near black by day, also over a dark look -->
         <item name="android:windowBackground">@drawable/bn_dialog_bg</item>
         <item name="android:buttonBarButtonStyle">@style/Banana.DialogButton</item>
     </style>
@@ -57,5 +60,7 @@
         <item name="android:colorBackground">#FF1A2532</item>
         <item name="android:textColorPrimary">#FFE8F1F8</item>
         <item name="android:textColorSecondary">#FF93A8BA</item>
+        <item name="android:textColorHint">#FF93A8BA</item>
+        <item name="android:textColorAlertDialogListItem">#FFE8F1F8</item>   <!-- 3DECKER-NX: a list's rows: the platform's own is near black by day, also over a dark look -->
     </style>
 </resources>

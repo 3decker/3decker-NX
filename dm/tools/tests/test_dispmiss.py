@@ -75,6 +75,7 @@ static int resolve(const prog_t *p, int st, vka_shader **out, unsigned *bad) {  
 #define vka_tex_watch_dispatch(k) ((void)0)
 #define vka_layout_of(sh, c, l) ((l)->x = 0, T != LAYOUT)
 #define vkps_single_buffer_writer(...) 0
+#define vkps_small_image_writer(...) 0
 #define vkck_single_writer(...) 0
 #define vkck_keep(...) 0
 static VkPipeline pipe_of(void) { vka_pso_wait = T == PENDING || T == HUNG; return T == PENDING || T == PIPE || T == HUNG ? NULL : &g_prog; }

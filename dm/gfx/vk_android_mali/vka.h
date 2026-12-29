@@ -682,6 +682,7 @@ int vka_tex_id_in_pass_rec(int id, uint8_t dim);
 int vka_tex_id_target(int id);                      // the NVN target texture ID id stands for (its view's), -1 = not registered
 int vka_tex_id_size(int id, uint32_t *w, uint32_t *h);   // 3DECKER-NX: the texels of its (view's) first level as the game made it, not its image's (which may be scaled or shared); 0 = not registered
 int vka_tex_id_buffer(int id, uint64_t *addr, uint32_t *elems, int *format);   // a buffer texture: its storage's guest address, elements and NVN format; 0 = not one
+int vka_tex_zero(int base);                         // 3DECKER-NX: the direct texture ID of a registered slot 0, or 0 (vka_bind.h vka_bind_tex_zero)
 int vka_tex_id_is_buffer(int id);                   // texture ID id was registered as a buffer texture (no lock)
 // ---------- Buffer textures (vka_tbuf.c) ----------
 VkBufferView vka_tbuf_view(int id, int storage);     // a texel buffer view over buffer texture id's guest memory; VK_NULL_HANDLE = none (logged)
@@ -767,7 +768,8 @@ void vka_pso_prefetch(const uint8_t md[6][8], unsigned n);   // PEANUTS: a progr
 int vka_shaders_by_keys(const uint8_t md[6][8], unsigned n, vka_shader *sh[VKA_NSTAGE]);   // PEANUTS: (vka_shader.c)
 void vka_pso_prefetch_line(char *out, size_t n);   // PEANUTS
 void vka_tex_bindless_ready(void);   // PEANUTS: (vka_tex.c) before a pipeline layout is made
-size_t vka_shader_drop_modules(void);   // PEANUTS: (vka_shader.c) the end of the preparing step
+size_t vka_shader_drop_modules(void);   // PEANUTS: (vka_shader.c) the preparing step, while it runs (3DECKER-NX) and at its end
+size_t vka_shader_module_bytes(void);   // 3DECKER-NX: the SPIR-V made into library modules since the last drop
 void vka_prog_put(uint64_t serial, const vka_progsh *ps);   // a program made by the host itself (the selftest), by serial
 vka_shader *vka_shader_make(const vka_shlib *L, uint64_t key);
 const char *vka_shader_lib_path(void);   // the library file loaded ("" before or without one): this version's, or an older one of the same ABI or of a compatible older one (vka_abi_compat.h)

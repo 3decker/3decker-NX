@@ -1690,7 +1690,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         prewarmTick();   // PEANUTS: restore the progress cover after recreation
         // The host is still stopped (the screen that went sent onStop; nothing runs before onStart). It stays paused when it was (the in-game panel's Pause, or a return
         // not yet continued), and is paused when pause-on-return is on, as a return from the background is: the overlay shows whenever the host is paused, a tap continues
-        int hostPaused = Native.paused();
+        int hostPaused = Native.EVENTS.settle(HostEvents.STOP_MS) ? Native.paused() : Native.EVENTS.pauseAsked() ? 1 : 0;   // (a host still busy with the pause would hold this call too)
         if (hostPaused < 0) SaveStates.lifecycle(5);   // a host without nxhost_paused: its pause is not known, so it is continued and paused again by the setting alone
         // Pause-on-return only after a real trip to the background: a screen recreated while it showed (a wallpaper colour or theme change) does not pause the game
         if (hostPaused == 1 || hostInBackground && Prefs.pauseOnReturn(this, titleId()) && !dev.peanuts.local.LocalStart.active()) { paused = true; SaveStates.lifecycle(4); pausedView.setVisibility(View.VISIBLE); }   // PEANUTS: not in a local room (LocalStart)
@@ -2111,18 +2111,18 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // interruption the screen that went saw once the call is over. Off: the focus request below, as before
         if (dev.peanuts.PeanutsPrefs.mixAudio(this)) {
             if (Build.VERSION.SDK_INT >= 31) {   // 3DECKER-NX: the audio mode listener is Android 12+; on Android 10 a call does not pause the game's sound
-                audioMode = m -> Native.audioInterrupt(AudioFocus.interrupts(m));
+                audioMode = m -> Native.audioFocus(AudioFocus.interrupts(m));
                 audio.addOnModeChangedListener(getMainExecutor(), audioMode);
             }
-            Native.audioInterrupt(AudioFocus.interrupts(audio.getMode()));
+            Native.audioFocus(AudioFocus.interrupts(audio.getMode()));
             Native.note("audio: playing with other apps' sound, no audio focus (Settings › App › Extras)");
         } else {
             focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                     .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_UNKNOWN).build())
-                    .setOnAudioFocusChangeListener(f -> Native.audioInterrupt(focusState.changed(f)), ui)
+                    .setOnAudioFocusChangeListener(f -> Native.audioFocus(focusState.changed(f)), ui)
                     .build();
             // Granted at once calls no listener: an interruption the screen that went saw (a call while in the background) is over for this one
-            if (requestFocus()) Native.audioInterrupt(false);
+            if (requestFocus()) Native.audioFocus(false);
             else Native.note("audio focus not granted at start");
         }
         // PEANUTS end
@@ -2417,11 +2417,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         dev.peanuts.Companion.back(this);   // PEANUTS: the companion returns to the second display with the game (it left at onStop)
         // Another app took the audio focus for good while the game was away (AudioFocus): no gain would come, and the game stayed silent. Asked for again here
         if (audio != null && focus != null && focusState.askAgain()) {
-            if (requestFocus()) { Native.note("audio focus asked for again on the return: granted"); Native.audioInterrupt(false); }
+            if (requestFocus()) { Native.note("audio focus asked for again on the return: granted"); Native.audioFocus(false); }
             else Native.note("audio focus asked for again on the return: refused");
         }
         // PEANUTS: Play with other apps' sound (no focus): the sound on the return follows the audio mode as it is now, only a call still going on keeps it interrupted
-        if (audio != null && audioMode != null) Native.audioInterrupt(AudioFocus.interrupts(audio.getMode()));
+        if (audio != null && audioMode != null) Native.audioFocus(AudioFocus.interrupts(audio.getMode()));
         SaveStates.lifecycle(2);
     }
     @Override protected void onResume() {
@@ -2463,7 +2463,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         super.onPause();
     }
     @Override protected void onStop() {
-        if (started) { stopped = true; if (!isChangingConfigurations()) hostInBackground = true; SaveStates.lifecycle(1); }
+        if (started) { stopped = true; if (!isChangingConfigurations()) hostInBackground = true; SaveStates.lifecycle(1); if (!Native.EVENTS.settle(HostEvents.STOP_MS)) Native.note("the pause for the background still waits for the graphics: it goes on by itself"); }
         if (!isChangingConfigurations()) dev.peanuts.Companion.away();   // PEANUTS: Home or another app is in front: the companion's window leaves the second display (a Presentation outlives its activity's stop)
         super.onStop();
     }

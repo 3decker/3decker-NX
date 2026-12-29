@@ -3033,6 +3033,22 @@ public final class MainActivity extends Activity {
                 .setNegativeButton(Tx.s(R.string.common_cancel), null).show();
     }
 
+    /** 3DECKER-NX: little free storage (PhoneRoom), said before a start once a game and day; go is the start as asked. True when it asked */
+    private boolean littleRoom(Game g, Runnable go) {
+        long free = PhoneRoom.free(getCacheDir()), today = java.time.LocalDate.now().toEpochDay();
+        android.content.SharedPreferences said = getSharedPreferences("phone_room", MODE_PRIVATE);   // of this screen alone: no setting, in no backup of the settings
+        if (g == null || !PhoneRoom.says(free, said.getLong(g.titleId, -1), today)) return false;
+        said.edit().putLong(g.titleId, today).apply();
+        new PadFocus.Builder(this).setTitle(S2Hooks.t(this, PhoneRoom.TITLE)).setMessage(S2Hooks.t(this, PhoneRoom.ASK).replace("{}", PhoneRoom.amount(free)))
+                .setPositiveButton(Tx.s(R.string.home_play_anyway), (d, w) -> go.run())
+                .setNeutralButton(S2Hooks.t(this, "Free up space"), (d, w) -> {
+                    try { startActivity(new Intent(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS)); }
+                    catch (RuntimeException e) { android.util.Log.w("nxnative", "the phone's storage settings: " + e); }
+                })
+                .setNegativeButton(Tx.s(R.string.common_cancel), null).show();
+        return true;
+    }
+
     void launch(Game card) {
         launch(card, card);
     }
@@ -3040,6 +3056,7 @@ public final class MainActivity extends Activity {
     private void launch(Game card, Game artCard) {
         Game asked = card;
         if (!NxPlayback.appLocal(this, card) && needAccess()) return;
+        if (littleRoom(card, () -> launch(asked, artCard))) return;
         if (Edition.offered(card) && !Edition.chosen(this, card.titleId)) {   // a set with a Switch 2 Edition: which program Play starts, asked once (the game page's switch changes it)
             Game c = card;
             String message = Tx.s(R.string.home_edition_choose);

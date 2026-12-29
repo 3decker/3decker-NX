@@ -343,6 +343,8 @@ final class NewLines {
         "low bits: %llu modules with integer results made constant (%d in this one; DM_VK_LOW_BITS=0 leaves them)",
         "main guest thread QoS %#x (priority %d, core %d)",
         "main: Unreal steps by a fixed frame time: the game's own frame rate",
+        "main: Unreal's garbage collection still waits after %d s more: the game ends itself",
+        "main: Unreal's garbage collection waited 10 s for the render thread: it waits on, %u so far (object %#llx)",
         "main: sead's controller (%#llx, intervals %d to %d): the host picks the interval, up to %d fps (DM_SEAD_STEP)",
         "memory maps: %ld of %d, the app ends when it needs one more than that: %ld in placed memory, %ld more in the guest block, %ld outside it%s",
         "memory pool of %.0f MiB placed by parts: %.0f of %.0f MiB free",

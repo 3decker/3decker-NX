@@ -107,7 +107,7 @@ final class SaveStates {
     }
 
     /** The screen's events to the host (GameActivity): while a state is written or read the game's threads are the host's, so a suspension waits for its end */
-    static void lifecycle(int event) { if (busy) later.add(event); else Native.lifecycle(event); }
+    static void lifecycle(int event) { if (busy) later.add(event); else Native.EVENTS.lifecycle(event); }
 
     /** A game's states, inside the app: they are of one installed build and take hundreds of MB */
     private static File dir(Context c, String id) { return new File(c.getFilesDir(), "states/" + id.replaceAll("[^0-9A-Za-z]", "")); }
@@ -269,6 +269,7 @@ final class SaveStates {
                 boolean ok = false;
                 try {
                     Files.createDirectories(dir.toPath());
+                    Native.EVENTS.settle(HostEvents.SETTLE_MS);   // a pause asked just before comes first
                     ok = Native.stateSave(state(n).getPath(), why);
                     tried(a, String.valueOf(a.getIntent().getStringExtra("title_id")), ok, why[0]);   // (the host writes a temporary file and names it at the end: a state there before stays until then)
                     if (ok) {
@@ -324,6 +325,7 @@ final class SaveStates {
             AlertDialog d = working(Lang.format(a, "Loading slot {}", n));
             new Thread(() -> {
                 String[] why = {""};
+                Native.EVENTS.settle(HostEvents.SETTLE_MS);
                 boolean ok = Native.stateLoad(state(n).getPath(), why);
                 UI.post(() -> { end(d); if (!ok) failed("The state was not loaded", why[0]); });
             }, "save-state").start();
@@ -334,7 +336,7 @@ final class SaveStates {
             busy = false;
             List<Integer> events = new ArrayList<>(later);
             later.clear();
-            for (int e : events) Native.lifecycle(e);
+            for (int e : events) Native.EVENTS.lifecycle(e);
             if (!a.isDestroyed() && d.isShowing()) d.dismiss();
         }
 

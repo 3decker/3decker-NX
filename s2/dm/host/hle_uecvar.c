@@ -23,7 +23,32 @@ uint64_t dm_ue_cvar(const char *name) {
 static int ue_null_shader(const uint32_t in[4], uint64_t addr, uint64_t shader) {   // ldrb w8,[x1,#0x9c]; cmp w8,#1; b.le ...; cmp w8,#2
     return !shader && addr == 0x9c && in[0] == 0x39427028 && in[1] == 0x7100051f && (in[2] & 0xff00001f) == 0x5400000d && in[3] == 0x7100091f;
 }
+// Unreal 5's IncrementalPurgeGarbage ends the run on purpose when an object is not ready to be destroyed after 10 s: it loads a null global pointer into x8 and stores the object (x19)
+// through it. A render thread busy with pipelines made on the way can take longer than that on a phone. Passing over the store lets the function return to its caller, which waits on.
+// The five instructions were read in Yoshi and the Mysterious Book's main only (Alpine 2.0.920, GPL-3.0; no other game of ours was looked at), so only that game has the hook; found by the
+// instructions, not by an address. A wait that goes on for UE_GC_WAIT_S more seconds is a real hang: the store then ends the run as in the game, and the log says where
+enum { UE_GC_WAIT_S = 120, UE_GC_GAP_S = 15 };
+static int ue_gc_game(uint64_t program) { return program == 0x0400245021D2C000ull; }
+static int ue_gc_stuck(const uint32_t in[5], uint64_t addr, uint64_t x8) {   // adrp x8,...; ldr x8,[x8,#...]; str x19,[x8]; ldr x19,[sp,#0x10]; ldp x29,x30,[sp],#0x20
+    return !addr && !x8 && (in[0] & 0x9f00001f) == 0x90000008 && (in[1] & 0xffc003ff) == 0xf9400108 && in[2] == 0xf9000113 && in[3] == 0xf9400bf3 && in[4] == 0xa8c27bfd;
+}
+typedef struct { uint64_t since, last; } ue_gc_wait;
+static int ue_gc_go_on(ue_gc_wait *w, uint64_t now_s) {   // a store more than UE_GC_GAP_S after the last one is another wait
+    if (!w->since || now_s - w->last > UE_GC_GAP_S) w->since = now_s;
+    w->last = now_s;
+    return now_s - w->since < UE_GC_WAIT_S;
+}
 #if defined(__aarch64__) || defined(__arm64__)
+static int ue_gc_stuck_fault(void *addr, int is_write, void *ucv) {
+    ucontext_t *uc = ucv; uint32_t in[5]; uint64_t pc = PLAT_UC_PC(uc);
+    if (!is_write || addr || PLAT_UC_X(uc, 8) || pc < 0x1008 || plat_mem_read(pc - 8, in, sizeof in) || !ue_gc_stuck(in, (uint64_t)(uintptr_t)addr, PLAT_UC_X(uc, 8))) return 0;
+    static ue_gc_wait w; static unsigned n;   // the garbage collector's thread only
+    struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
+    if (!ue_gc_go_on(&w, (uint64_t)t.tv_sec + 1)) { fprintf(stderr, "[dm] main: Unreal's garbage collection still waits after %d s more: the game ends itself\n", UE_GC_WAIT_S); return 0; }
+    PLAT_UC_PC(uc) = pc + 4;
+    if (++n <= 5 || n == 100 || n == 10000) fprintf(stderr, "[dm] main: Unreal's garbage collection waited 10 s for the render thread: it waits on, %u so far (object %#llx)\n", n, (unsigned long long)PLAT_UC_X(uc, 19));
+    return 1;
+}
 static int ue_null_shader_fault(void *addr, int is_write, void *ucv) {
     ucontext_t *uc = ucv; uint32_t in[4]; uint64_t pc = PLAT_UC_PC(uc);
     if (is_write || (uint64_t)(uintptr_t)addr != 0x9c || PLAT_UC_X(uc, 1) || plat_mem_read(pc, in, sizeof in) || !ue_null_shader(in, (uint64_t)(uintptr_t)addr, PLAT_UC_X(uc, 1))) return 0;
@@ -36,6 +61,7 @@ static void ue_null_shader_hook(void) {
 #if defined(__aarch64__) || defined(__arm64__)
     static int hooked; if (hooked) return;
     hooked = 1; if (dm_ue_cvar("r.Streaming.PoolSize")) dm_fault_hook_register(ue_null_shader_fault);
+    if (ue_gc_game(DM_GAME_PROGRAM_ID)) dm_fault_hook_register(ue_gc_stuck_fault);
 #endif
 }
 void dm_ue_cvar_tick(void) {

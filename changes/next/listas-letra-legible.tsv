@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Con el teléfono en modo claro, las opciones de las listas, como «Idioma de la consola», salían casi negras sobre el fondo oscuro de la app. Ahora deberían leerse con el color de texto del tema que hayas elegido, y también las pistas grises de los campos para escribir. Visto en la foto de un jugador. En prueba.
+pt	Com o telefone no modo claro, as opções das listas, como «Idioma do console», apareciam quase pretas sobre o fundo escuro do app. Agora devem ser lidas com a cor de texto do tema que você escolheu, e também as dicas cinzas dos campos de escrita. Visto na foto de um jogador. Em teste.
+en	With the phone in light mode, the options of the lists, such as Console language, showed almost black on the app's dark background. Now they should read in the text colour of the theme you chose, and so should the grey hints in the text fields. Seen in a player's photo. Being tested.
+source	a player's photo (2.0.4, a tablet); textColorAlertDialogListItem and textColorHint in every theme of both launchers; test_android_dialog_list_colour.py; read from Android's own themes, not run on a phone

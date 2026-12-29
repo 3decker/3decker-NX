@@ -108,7 +108,7 @@ class SuspendSave(unittest.TestCase):
         self.assertLess(life.index('dm_gfx_suspend(1);'), life.index('vka_pso_save_wait(1400)'))
         self.assertIn('if (ev == 7) {', read(REPO / 'dm/host/android/input_android.c'))
         game = read(REPO / 'android/app/src/main/java/dev/nxnative/android/GameActivity.java')
-        self.assertIn('Native.lifecycle(1); Native.lifecycle(7);', game)
+        self.assertIn('Native.EVENTS.lifecycle(1); Native.EVENTS.lifecycle(7);', game)
 
 
 if __name__ == '__main__':

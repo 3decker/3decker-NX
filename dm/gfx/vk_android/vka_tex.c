@@ -1934,7 +1934,7 @@ static unsigned redirty_ids(vka_img *im) {   // the texture IDs registered with 
     unsigned nid = 0;
     for (int i = 0; i < g_ntreg; i++) {   // PEANUTS(upstream-candidate)
         const treg_ent *t = treg_at(i); int id = treg_id(i);
-        if (!t->t.serial || id >= TREG_GPU) continue;
+        if (!t->t.serial || !id || id >= TREG_GPU) continue;
         if (only && t->t.serial != only->serial) continue;
         smap_ent *e = only ? only : map_get(t->t.serial);
         if (e && e->im == im) { dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, TREG_GPU, id); nid++; }
@@ -1949,7 +1949,7 @@ static void vka_ids_collect(void) {
     int n = 0;
     for (int i = g_ntreg - 1; i >= 0; i--) {   // (from the end: a chain is in the registry's order)
         const treg_ent *t = treg_at(i); int id = treg_id(i);
-        if (!t->t.serial || id >= TREG_GPU) continue;
+        if (!t->t.serial || !id || id >= TREG_GPU) continue;
         smap_ent *e = map_get(t->t.serial);
         if (!e || !e->im || !e->im->idl) continue;
         if (n == g_idlcap) {
@@ -3366,7 +3366,7 @@ static int img_registered_locked(vka_img *im) {
     const treg_ent *e = treg_lookup(im->reg_id);
     if (im->reg_id && e->t.serial == im->serial && !treg_dead(im->reg_id, e)) return 1;
     im->reg_id = 0;
-    for (int i = 0; i < g_ntreg; i++) if ((e = treg_at(i))->t.serial == im->serial && !treg_dead(treg_id(i), e)) { im->reg_id = treg_id(i); return 1; }
+    for (int i = 0; i < g_ntreg; i++) if ((e = treg_at(i))->t.serial == im->serial && !treg_dead(treg_id(i), e)) { im->reg_id = treg_ref(i); return 1; }
     return 0;
 }
 // PEANUTS begin: dead GPU-written images (issue #1499, Cult of the Lamb; peanuts-docs/reference/rendering.md "Superseded render targets kept until memory runs out"). A GPU-written
@@ -3477,7 +3477,7 @@ static void img_dead_sweep_locked(uint64_t cur_frame) {
             const treg_ent *e = treg_at(r); uint64_t s = e->t.serial;
             if (!s || !(bits[s >> 6 & 63] >> (s & 63) & 1)) continue;
             int lo = 0, hi = na; while (lo < hi) { int mid = (lo + hi) / 2; if (ask[mid]->serial < s) lo = mid + 1; else hi = mid; }
-            for (; lo < na && ask[lo]->serial == s; lo++) if (!ask[lo]->reg_id && !treg_dead(treg_id(r), e)) ask[lo]->reg_id = treg_id(r);
+            for (; lo < na && ask[lo]->serial == s; lo++) if (!ask[lo]->reg_id && !treg_dead(treg_id(r), e)) ask[lo]->reg_id = treg_ref(r);
         }
     }
     for (int k = nc - 1; k >= 0; k--) {
@@ -4439,7 +4439,7 @@ static void dirty(int **list, int *n, int *cap, uint8_t **flag, int nslots, int 
     (*list)[(*n)++] = id;
 }
 static void treg(int id, const tex_t *t, const view_t *v, int img) {
-    if (id <= 0) return;
+    if (id < 0) return;
     tmu_lock_timed(&g_tmu_reg_ns);
     treg_ent *e = treg_add(id);
     if (!e) { pthread_mutex_unlock(&g_tmu); VRED_ONCE("cannot allocate texture registration %d", id); return; }
@@ -4450,7 +4450,7 @@ static void treg(int id, const tex_t *t, const view_t *v, int img) {
         static _Atomic int n; if (!atomic_exchange(&n, 1)) VLOG("texture ID %d registered with no texture (a %s registration of NULL): the ID is cleared, its slot the null view", id, img ? "RegisterImage" : "RegisterTexture");
         memset(e, 0, sizeof *e);
     } else { e->t = *t; e->has_v = v != NULL; if (v) e->v = *v; e->img = (uint8_t)img; e->pgen = nvn_pool_live(t->pool, NULL, NULL); }
-    if (id >= TREG_GPU) { pthread_mutex_unlock(&g_tmu); return; }   // PEANUTS(upstream-candidate): directly bound; not addressable in Vulkan set 1
+    if (!id || id >= TREG_GPU) { pthread_mutex_unlock(&g_tmu); return; }   // (0: vka_tex_zero) PEANUTS(upstream-candidate): directly bound; not addressable in Vulkan set 1
     if (g_gpu_end <= id) g_gpu_end = id + 1;
     dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, 1 << 20, id);
     if (!g_tver) g_tver = calloc(1 << 20, sizeof *g_tver);
@@ -4458,6 +4458,16 @@ static void treg(int id, const tex_t *t, const view_t *v, int img) {
     if (!g_tisbuf) g_tisbuf = calloc(1 << 20, 1);
     if (g_tisbuf) atomic_store_explicit(&g_tisbuf[id], t && (v && v->set_target ? v->target : t->d.target) == NVN_TEXTURE_TARGET_BUFFER, memory_order_release);
     pthread_mutex_unlock(&g_tmu);
+}
+// 3DECKER-NX: the ID a draw reads slot 0 of the pool at base by, 0 when no texture is registered there (#3236)
+int vka_tex_zero(int base) {
+    if (base < 0 || base == TREG_ZERO) return 0;
+    int id = base ? base : TREG_ZERO;
+    pthread_mutex_lock(&g_tmu);
+    const treg_ent *e = treg_lookup(id);
+    int is = e->t.serial && !e->img;
+    pthread_mutex_unlock(&g_tmu);
+    return is ? id : 0;
 }
 int vka_tex_id_is_buffer(int id) {   // PEANUTS(upstream-candidate): The lock-free flag table covers the GPU-addressable range.
     if (id >= TREG_GPU) {

@@ -265,22 +265,41 @@ final class SaveZip {
         if (stamps(d).size() >= 2) { found.add(d); return; }
         if (depth < 3) for (File f : list(d)) if (f.isDirectory()) backupsIn(f, depth + 1, found);
     }
-    /** A folder's backups (a &lt;stamp&gt; folder beside its manifest), newest first */
+    /** A folder's backups (a &lt;stamp&gt; folder beside its manifest, or one named as a backup that holds main/), newest first */
     private static List<File> stamps(File in) {
         List<File> out = new ArrayList<>();
-        for (File f : list(in)) {
-            String n = f.getName();
-            if (!f.isFile() || !n.endsWith(SaveStore.MANIFEST)) continue;
-            File d = new File(in, n.substring(0, n.length() - SaveStore.MANIFEST.length()));
-            if (d.isDirectory()) out.add(d);
+        for (File d : list(in)) {
+            String n = d.getName();
+            if (d.isDirectory() && (new File(in, n + SaveStore.MANIFEST).isFile() || n.matches("\\d{8}-\\d{6}.*") && new File(d, SaveStore.MAIN).isDirectory())) out.add(d);
         }
         out.sort((a, b) -> b.getName().compareTo(a.getName()));
         return out;
     }
+    /**
+     * from, unless it is a folder of backups: that never becomes the save (the game would find none, and Mario Kart World closed itself). One backup in it, up to
+     * three folders down, is what the player means; with several, none is guessed ({@link #backups} asked first, when it knew which game's they are). After Alpine 2.0.868, GPL-3.0
+     */
+    private static File notBackups(File from) throws IOException {
+        List<File> in = new ArrayList<>();
+        allIn(from, 0, in);
+        if (in.isEmpty()) return backupLayout(from);
+        if (in.size() == 1) return one(in.get(0));
+        throw new IOException(SEVERAL);
+    }
+    /** What restores a backup: its folder beside its manifest, or, copied without it, its parts laid out as a save */
+    private static File one(File backup) throws IOException { return new File(backup.getParentFile(), backup.getName() + SaveStore.MANIFEST).isFile() ? backup : backupLayout(backup); }
+    /** {@link #backups}' list ready to be restored from, each under its place in the list (renames inside stage) */
+    static List<File> ready(List<File> backups) throws IOException { List<File> out = new ArrayList<>(); for (File b : backups) out.add(one(b)); return out; }
+    static final String SEVERAL = "This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.";
+    private static void allIn(File d, int depth, List<File> out) {
+        List<File> here = stamps(d);
+        out.addAll(here);
+        if (depth < 3 && here.isEmpty()) for (File f : list(d)) if (f.isDirectory()) allIn(f, depth + 1, out);
+    }
 
     /** "yyyyMMdd-HHmmss[-before-restore]" as "2026-12-16 16:32" (with "before a restore"), else the folder's name */
     static String backupLabel(File backup) {
-        String n = backup.getName();
+        String n = backup.getName().replaceFirst("\\.save$", "");   // (laid out by one)
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{4})(\\d{2})(\\d{2})-(\\d{2})(\\d{2})(\\d{2})(" + java.util.regex.Pattern.quote(SaveStore.BEFORE_RESTORE) + ")?").matcher(n);
         if (!m.matches()) return n;
         return m.group(1) + "-" + m.group(2) + "-" + m.group(3) + " " + m.group(4) + ":" + m.group(5) + (m.group(7) != null ? " (before a restore)" : "");
@@ -317,7 +336,7 @@ final class SaveZip {
         File from = stage;
         if (top.size() == 1 && dirs.size() == 1) from = dirs.get(0);
         else if (top.size() == 2 && dirs.size() == 2 && dirs.get(1).getName().equals(dirs.get(0).getName() + SaveStore.DEVICE_SUFFIX)) from = dirs.get(0);
-        return backupLayout(from);
+        return notBackups(from);
     }
 
     /** A folder with only main/ (and device/): its parts moved out beside it as a save and its device save; anything else as it is */

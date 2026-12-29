@@ -42,6 +42,14 @@ int main(void) {
     CHECK(!vkpg_low_mem(1024, VKPG_MIN_AVAIL_MB) && !vkpg_low_mem(6000, VKPG_MIN_AVAIL_MB), "enough memory goes on (the reports start at 6-8 GB)");
     CHECK(!vkpg_low_mem(100, 0), "floor 0 = off");
     CHECK(!vkpg_low_mem(0, VKPG_MIN_AVAIL_MB), "not known = goes on");
+    // the background thread while the game runs: stops with little memory or many memory maps, leaves out a program a run ended in (Peanuts Native #4050, marcinsz89)
+    static const uint64_t pf_skip[2] = {0x5641, 0xabc};
+    CHECK(vkpg_pf_check(pf_skip, 2, 0x5641, 6000, VKPG_MIN_AVAIL_MB, 0) == VKPG_PF_SKIP, "a program on the list is left out");
+    CHECK(vkpg_pf_check(pf_skip, 2, 0x9999, 6000, VKPG_MIN_AVAIL_MB, 0) == VKPG_PF_RUN, "another one is made");
+    CHECK(vkpg_pf_check(pf_skip, 2, 0x9999, 500, VKPG_MIN_AVAIL_MB, 0) == VKPG_PF_STOP && vkpg_pf_check(pf_skip, 2, 0x5641, 500, VKPG_MIN_AVAIL_MB, 0) == VKPG_PF_STOP, "little memory stops it, listed or not");
+    CHECK(vkpg_pf_check(pf_skip, 2, 0x9999, 6000, VKPG_MIN_AVAIL_MB, 1) == VKPG_PF_STOP, "memory maps stop it");
+    CHECK(vkpg_pf_check(pf_skip, 2, 0x9999, 100, 0, 0) == VKPG_PF_RUN && vkpg_pf_check(pf_skip, 2, 0x5641, 100, 0, 0) == VKPG_PF_SKIP, "no floor: only the list");
+    CHECK(vkpg_pf_check(NULL, 0, 0x9999, 0, VKPG_MIN_AVAIL_MB, 0) == VKPG_PF_RUN, "no list, memory not known");
     // 3DECKER-NX: very large shaders, by driver (driverInfo as Turnip builds report it) and by module size (Super Mario Odyssey's library)
     CHECK(vkpg_big_driver(1, "Mesa 27.0.0-devel (git-2648b2059f)", 1) && vkpg_big_driver(1, "Mesa 27.0.0-devel (git-c5ef4bdfab) [tu-oq-wfi]", 1), "a Turnip without the fix");
     CHECK(!vkpg_big_driver(1, "Mesa 27.0.0-devel [tu-oq-wfi] [ir3-mem]", 1) && !vkpg_big_driver(1, "Mesa 27.0.0-devel [ir3-mem]", 1), "ours compiles them all");

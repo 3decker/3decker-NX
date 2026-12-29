@@ -23,6 +23,9 @@ typedef struct {
     uint32_t nvn2;                     // a Switch 2 game (NVN2): its compute reads the group counts at c0 + DMSH_C0_DISPATCH_NVN2. Set by the replay (vka_nvn2), not here: this file stays host-free
     uint32_t samples;                  // the pass's sample count (the pixel stage's sample table)
 } vka_bstate;
+// 3DECKER-NX: slot 0 of the bound texture pool when a texture is registered there, at draw time (vka_tex.c vka_tex_zero; NULL: slot 0 is never one). Not a field of vka_bstate, which
+// saved states hold as it is
+extern int (*vka_bind_tex_zero)(int base);
 
 // NVN stage ↔ ABI stage (DMSH_VK_STAGE_*: vertex 0, tess control 1, tess evaluation 2, geometry 3, fragment 4, compute 5, task 6, mesh 7). NVN2's task and mesh stages are 6 and 7
 // in both numberings (nvnCommandBufferDrawMeshTasks; switch2mac nvn_mtl.m NVN_NSTAGE)

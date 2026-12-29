@@ -42,7 +42,8 @@ static uint64_t now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC,
 #define VKA_ENV(n, d) (d)
 static void vka_fp_host(const char *n) { (void)n; }
 #define pthread_setname_np(a, b) ((void)0)
-static int g_pc = 1; static uint64_t g_made, g_saved_at, g_save_ns; static size_t g_pc_bytes; static _Atomic int g_pcl_due, g_sw_dirty;
+static int g_pc = 1; static uint64_t g_made, g_saved_at, g_save_ns; static size_t g_pc_bytes; static _Atomic int g_pcl_due, g_pl_due, g_sw_dirty;
+static int left; static void pf_leave(void) { left++; }   // (the program the background thread is in is no longer noted)
 static pthread_mutex_t g_save_mu = PTHREAD_MUTEX_INITIALIZER;
 @PACE@
 @STATE@
@@ -65,14 +66,14 @@ int main(void) {
     g_made = 1; vka_pso_save(3); assert(disk == 1);
     pthread_t th; pthread_create(&th, NULL, saver_main, NULL); g_sv_up = 1;
     // the suspend does not wait for the save; the exit does
-    g_made = 2; t = now_ns(); vka_pso_save(3); assert(since(t) < 100); assert(disk == 1);
+    g_made = 2; t = now_ns(); vka_pso_save(3); assert(since(t) < 100); assert(disk == 1); assert(left == 2);   // (with the saver thread too)
     assert(vka_pso_save_wait(20) == 0);                                     // the limit
     assert(vka_pso_save_wait(5000) == 1); assert(disk == 2);
     // resumed and suspended again while the first save is written: made after it, with what is new, never beside it
     g_made = 3; vka_pso_save(3); usleep(100000); g_made = 4; vka_pso_save(3); vka_pso_save(3);
     assert(vka_pso_save_wait(5000) == 1); assert(disk == 4); assert(most == 1);
     // the resume's own call (each submission) returns at once during a save
-    g_made = 5; vka_pso_save(3); usleep(50000); t = now_ns(); for (int i = 0; i < 1000; i++) vka_pso_save(0); assert(since(t) < 100);
+    g_made = 5; vka_pso_save(3); usleep(50000); t = now_ns(); int l = left; for (int i = 0; i < 1000; i++) vka_pso_save(0); assert(since(t) < 100); assert(left == l);
     assert(vka_pso_save_wait(5000) == 1);
     // force 1 stays on the caller, after a save in progress
     g_made = 6; vka_pso_save(3); usleep(50000); g_made = 7; vka_pso_save(1); assert(disk == 7); assert(most == 1);

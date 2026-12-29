@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En Inicio, tocar la portada de un juego de otra consola, o de cualquier juego en Todas, lo iniciaba aunque «Tocar un juego lo inicia» estuviera apagado. Ahora debería abrir su página, como en Todas las consolas; con el ajuste encendido, lo inicia. Mantener pulsado ofrece lo contrario, y la tarjeta del último juego sigue iniciándolo. En prueba.
+pt	No Início, tocar na capa de um jogo de outro console, ou de qualquer jogo em Todos, o iniciava mesmo com «Tocar num jogo o inicia» desligado. Agora deve abrir a página dele, como em Todos os consoles; com o ajuste ligado, ele inicia. Manter pressionado oferece o contrário, e o cartão do último jogo continua a iniciá-lo. Em teste.
+en	On Home, tapping the cover of another console's game, or of any game in All, started it even with Tap a game to play it off. Now it should open the game's page, as on All consoles; with the setting on, it plays. Holding offers the other one, and the card of the game played last still plays. Being tested.
+source	HomeFront.tap; seen twice on the Fold 6 with Mario Kart World; test_android_home_front_tap.py runs the tap on the JVM; the fix is not run on a phone

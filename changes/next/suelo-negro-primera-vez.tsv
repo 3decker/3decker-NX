@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	El suelo de los juegos de mundo abierto, como Hogwarts Legacy, ya no debería quedar negro, entero o a cuadros, la primera vez que se juega. La app se saltaba dibujos que el juego guarda y no repite mientras preparaba sus sombreadores. En prueba.
+pt	O chão dos jogos de mundo aberto, como Hogwarts Legacy, não deve mais ficar preto, inteiro ou em quadrados, na primeira vez que se joga. O app pulava desenhos que o jogo guarda e não repete enquanto preparava seus shaders. Em teste.
+en	The ground in open world games such as Hogwarts Legacy should no longer stay black, all of it or in squares, the first time you play. The app skipped drawing that the game keeps and does not repeat while it prepared its shaders. Being tested.
+source	vka_psosync.h vkps_small_image_writer and vkps_material_tile (Adreno and Mali), after Peanuts Native #4140 and #4141 (Filip722, GPL-3.0), found there on Hogwarts Legacy 1.0.5 on an AYN Thor. The Switch 2 engine skips no such work by default (DM_VK_PSO_ASYNC 0). t_android_psosync. Not run on a phone

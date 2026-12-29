@@ -4613,6 +4613,110 @@
  },
  "entries": [
   {
+   "id": "2.1.0-yoshi-switch2-espera-limpieza",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [
+    "0400245021D2C000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "gama alta"
+   ],
+   "text": {
+    "es": "El juego debería cerrarse menos: cuando el teléfono tardaba más de 10 segundos en preparar gráficos nuevos, se cerraba a propósito; ahora sigue esperando hasta 2 minutos más. En prueba: si se te cierra, envía el reporte.",
+    "pt": "O jogo deve fechar menos: quando o celular levava mais de 10 segundos para preparar gráficos novos, ele fechava de propósito; agora ele continua esperando por até 2 minutos a mais. Em teste: se ele fechar, envie o relatório.",
+    "en": "The game should close less: when the phone took more than 10 seconds to prepare new graphics, it closed on purpose; it now waits for up to 2 minutes more. Being tested: if it closes, send the report."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-todas-consolas-volver-filtro",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Todas las consolas, con una consola elegida y algo escrito en la búsqueda, al volver de la página de un juego ya deberían quedarse las dos cosas: antes se volvía a Todos. En prueba.",
+    "pt": "Em Todos os consoles, com um console escolhido e algo escrito na busca, ao voltar da página de um jogo as duas coisas já devem continuar: antes voltava para Todos. Em teste.",
+    "en": "In All consoles, with a console chosen and text in the search box, both should now stay when you come back from a game's page: before, it went back to All. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-textura-ranura-cero",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La granja y los personajes ya no deberían verse borrosos en STORY OF SEASONS: Friends of Mineral Town: la app no leía una textura que el juego usa para saber qué queda enfocado. Puede ayudar a otros juegos con el mismo problema. En prueba.",
+    "pt": "A fazenda e os personagens não devem mais aparecer borrados em STORY OF SEASONS: Friends of Mineral Town: o app não lia uma textura que o jogo usa para saber o que fica em foco. Pode ajudar outros jogos com o mesmo problema. Em teste.",
+    "en": "The farm and characters should no longer look blurry in STORY OF SEASONS: Friends of Mineral Town: the app did not read a texture the game uses to know what is in focus. It may help other games with the same problem. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-suelo-negro-primera-vez",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El suelo de los juegos de mundo abierto, como Hogwarts Legacy, ya no debería quedar negro, entero o a cuadros, la primera vez que se juega. La app se saltaba dibujos que el juego guarda y no repite mientras preparaba sus sombreadores. En prueba.",
+    "pt": "O chão dos jogos de mundo aberto, como Hogwarts Legacy, não deve mais ficar preto, inteiro ou em quadrados, na primeira vez que se joga. O app pulava desenhos que o jogo guarda e não repete enquanto preparava seus shaders. Em teste.",
+    "en": "The ground in open world games such as Hogwarts Legacy should no longer stay black, all of it or in squares, the first time you play. The app skipped drawing that the game keeps and does not repeat while it prepared its shaders. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-sombreadores-juego-memoria",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con poca memoria libre, la app deja de preparar sombreadores por adelantado durante la partida, y salta el que estaba haciendo cuando Android cerró el juego la vez anterior. Debería haber menos cierres por falta de memoria en los primeros minutos. En prueba.",
+    "pt": "Com pouca memória livre, o app para de preparar shaders antecipadamente durante a partida e pula o que estava fazendo quando o Android fechou o jogo da vez anterior. Deve haver menos fechamentos por falta de memória nos primeiros minutos. Em teste.",
+    "en": "With little free memory, the app stops preparing shaders ahead while you play, and skips the one it was making when Android closed the game the time before. There should be fewer closes for lack of memory in the first minutes. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-preparar-menos-memoria",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar los sombreadores antes de jugar usa mucha menos memoria en juegos con decenas de miles de ellos: la app devuelve lo que ya no necesita mientras prepara, y no solo al final. Debería haber menos cierres a mitad de la preparación. En prueba.",
+    "pt": "Preparar os shaders antes de jogar usa muito menos memória em jogos com dezenas de milhares deles: o app devolve o que não precisa mais enquanto prepara, e não só no fim. Deve haver menos fechamentos no meio da preparação. Em teste.",
+    "en": "Preparing shaders before you play uses much less memory in games with tens of thousands of them: the app gives back what it no longer needs while it prepares, not only at the end. There should be fewer closes halfway through. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.0-pokopia-eventos",
    "version": "2.1.0",
    "date": "-",
@@ -4685,6 +4789,57 @@
    }
   },
   {
+   "id": "2.1.0-listas-letra-legible",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con el teléfono en modo claro, las opciones de las listas, como «Idioma de la consola», salían casi negras sobre el fondo oscuro de la app. Ahora deberían leerse con el color de texto del tema que hayas elegido, y también las pistas grises de los campos para escribir. Visto en la foto de un jugador. En prueba.",
+    "pt": "Com o telefone no modo claro, as opções das listas, como «Idioma do console», apareciam quase pretas sobre o fundo escuro do app. Agora devem ser lidas com a cor de texto do tema que você escolheu, e também as dicas cinzas dos campos de escrita. Visto na foto de um jogador. Em teste.",
+    "en": "With the phone in light mode, the options of the lists, such as Console language, showed almost black on the app's dark background. Now they should read in the text colour of the theme you chose, and so should the grey hints in the text fields. Seen in a player's photo. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-inicio-tocar-abre-pagina",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Inicio, tocar la portada de un juego de otra consola, o de cualquier juego en Todas, lo iniciaba aunque «Tocar un juego lo inicia» estuviera apagado. Ahora debería abrir su página, como en Todas las consolas; con el ajuste encendido, lo inicia. Mantener pulsado ofrece lo contrario, y la tarjeta del último juego sigue iniciándolo. En prueba.",
+    "pt": "No Início, tocar na capa de um jogo de outro console, ou de qualquer jogo em Todos, o iniciava mesmo com «Tocar num jogo o inicia» desligado. Agora deve abrir a página dele, como em Todos os consoles; com o ajuste ligado, ele inicia. Manter pressionado oferece o contrário, e o cartão do último jogo continua a iniciá-lo. Em teste.",
+    "en": "On Home, tapping the cover of another console's game, or of any game in All, started it even with Tap a game to play it off. Now it should open the game's page, as on All consoles; with the setting on, it plays. Holding offers the other one, and the card of the game played last still plays. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-importar-carpeta-copias",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si al importar una partida eliges una carpeta con varias copias de seguridad, ahora puedes escoger cuál también en juegos de Switch 2, y la carpeta entera nunca se importa como si fuera la partida (eso podía cerrar Mario Kart World). Tu partida actual se copia antes, como siempre.",
+    "pt": "Se ao importar um jogo salvo você escolher uma pasta com vários backups, agora pode escolher qual também em jogos de Switch 2, e a pasta inteira nunca é importada como se fosse o jogo salvo (isso podia fechar o Mario Kart World). Seu jogo salvo atual é copiado antes, como sempre.",
+    "en": "If you pick a folder with several backups when you import a save, you can now choose which one in Switch 2 games too, and the whole folder is never imported as if it were the save (that could close Mario Kart World). Your current save is copied first, as always."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "2.1.0-fast-fusion-graficos-ligeros",
    "version": "2.1.0",
    "date": "-",
@@ -4719,6 +4874,40 @@
     "pt": "Dois ajustes para deixar os gráficos mais leves: o tamanho das sombras e os detalhes ao longe. Vêm desligados e ficam em Opções do jogo; valem ao abrir o jogo de novo, sem prepará-lo outra vez. Não foram testados com o jogo: conte se ajudam e se algo aparece errado.",
     "en": "Two settings for lighter graphics: the size of the shadows and distant detail. They are off and in Game options; they apply when you open the game again, with no need to prepare it again. Not tested with the game: tell us whether they help and whether anything looks wrong."
    }
+  },
+  {
+   "id": "2.1.0-cerrar-recientes-sin-congelar",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al salir de un juego o cerrarlo desde las apps recientes, la app ya no debería quedarse congelada si los gráficos tardan en terminar: espera un momento y sigue. Tu partida guardada queda siempre entera: la última que el juego terminó de guardar. También en juegos de Switch 2. En prueba.",
+    "pt": "Ao sair de um jogo ou fechá-lo pelos apps recentes, o app não deve mais congelar se os gráficos demorarem a terminar: ele espera um momento e segue. Seu jogo salvo fica sempre inteiro: o último que o jogo terminou de salvar. Também em jogos de Switch 2. Em teste.",
+    "en": "When you leave a game or close it from the recent apps, the app should no longer freeze if the graphics take long to finish: it waits a moment and goes on. Your save is always whole: the last one the game finished saving. In Switch 2 games too. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-aviso-almacenamiento-lleno",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si al teléfono le quedan menos de 3 GB libres, la app te avisa antes de jugar (una vez al día por juego, y siempre puedes seguir). Y si un juego se cierra porque el almacenamiento estaba lleno, el aviso te lo dice. También en juegos de Switch 2.",
+    "pt": "Se restarem menos de 3 GB livres no celular, o app avisa antes de jogar (uma vez por dia por jogo, e você sempre pode continuar). E se um jogo fechar porque o armazenamento estava cheio, o aviso diz isso. Também em jogos de Switch 2.",
+    "en": "If the phone has less than 3 GB free, the app tells you before you play (once a day per game, and you can always go on). And if a game closes because the storage was full, the notice says so. In Switch 2 games too."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.0-ace-combat-7-nubes",
@@ -5072,9 +5261,9 @@
     "todas"
    ],
    "text": {
-    "es": "En GameCube y Wii los botones táctiles ya deberían quedar en su sitio en las dos pantallas de un teléfono plegable: antes, al abrirlo o cerrarlo, algunos quedaban fuera de la pantalla o unos encima de otros. Si moviste botones a mano, se conservan en la pantalla donde lo hiciste. En prueba.",
-    "pt": "No GameCube e no Wii os botões de toque já devem ficar no lugar nas duas telas de um telefone dobrável: antes, ao abrir ou fechar, alguns ficavam fora da tela ou um em cima do outro. Se você moveu botões à mão, eles são mantidos na tela em que fez isso. Em teste.",
-    "en": "In GameCube and Wii games the touch buttons should now stay in place on both screens of a foldable phone: before, some ended up off the screen or over each other when you opened or closed it. Buttons you moved by hand are kept for the screen you did it on. Being tested."
+    "es": "En GameCube y Wii los botones táctiles ya deberían quedar en su sitio en las dos pantallas de un teléfono plegable: antes, al abrirlo o cerrarlo, algunos quedaban fuera de la pantalla o unos encima de otros. Los botones que ya habías movido a mano se conservan, y desde ahora cada pantalla guarda los suyos. En prueba.",
+    "pt": "No GameCube e no Wii os botões de toque já devem ficar no lugar nas duas telas de um telefone dobrável: antes, ao abrir ou fechar, alguns ficavam fora da tela ou um em cima do outro. Os botões que você já tinha movido à mão são mantidos, e a partir de agora cada tela guarda os seus. Em teste.",
+    "en": "In GameCube and Wii games the touch buttons should now stay in place on both screens of a foldable phone: before, some ended up off the screen or over each other when you opened or closed it. Buttons you had already moved by hand are kept, and from now on each screen keeps its own. Being tested."
    },
    "area": "app"
   },
