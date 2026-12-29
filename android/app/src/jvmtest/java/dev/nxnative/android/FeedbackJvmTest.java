@@ -176,6 +176,13 @@ public final class FeedbackJvmTest {
             String cOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " steps"; String cGpu = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " shaders"; String cSh = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
             System.out.println("logcrash\t" + !allKinds.contains("shaders") + " " + !cOff.contains("GPU at crash") + " " + !cOff.contains("missing shader") + " " + (cOff.contains("is not in the shader library") && cOff.contains("stack scan"))
                     + " " + (cGpu.contains("GPU at crash") && !cGpu.contains("missing shader")) + " " + (cSh.contains("missing shader") && !cSh.contains("GPU at crash")));
+            // 3DECKER-NX: what the threads wait for once no picture comes (hle_thread.c stopped_main) and a write that faulted for ever (nvn_dirty.c): on the phone only; the line on the same stop that went before still goes
+            String wl = "[dm] stopped picture: 21 s: 0x1001 'main thread' in no guest wait, runs at main+0x10 (from main+0x20), main+0x10, main+0x10; stack: main+0x30\n[dm] write that never ended: page 0x7000 was read-only with no range holding it so; made writable (1 so far)\n",
+                    wn = "[dm] no new picture for 23 s: 0x1001 'main thread' svc 14, in no guest wait, last svc 0x34 from sdk+0x1; stack:\n";
+            StringBuilder spb = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.6\n").append(wn).append(wl); for (int i = 0; i < 900; i++) spb.append("[dm] frame ").append(i).append(" ok\n");
+            java.nio.file.Files.write(log.toPath(), spb.append(wn).append(wl).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String wOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " waits"; String wOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
+            System.out.println("logwaits\t" + !allKinds.contains("waits") + " " + !wOff.contains("stopped picture") + " " + !wOff.contains("never ended") + " " + wOff.contains("no new picture for 23 s") + " " + (wOn.contains("stopped picture") && wOn.contains("never ended")));
             // 3DECKER-NX: which copies a game makes and which OpenGL shader is refused: on the phone unless logKinds has "image"; with it, from the middle of the log too, all inside LOG_NEW
             StringBuilder pic = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n");
             for (int i = 0; i < 100; i++) pic.append("[dm] boot ").append(i).append('\n');

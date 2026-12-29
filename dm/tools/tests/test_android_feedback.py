@@ -77,6 +77,7 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['logimage'], ' '.join(['true'] * 10))   # which copies a game makes, which OpenGL shader is refused: not sent unless logKinds has "image", then inside the 13
         self.assertEqual(out['logsteps'], 'true true true true')   # the steps the GPU was at at a hang (DM_VK_BREADCRUMB): on the phone only, unless logKinds has their word
         self.assertEqual(out['logcrash'], ' '.join(['true'] * 6))   # what the GPU was doing at a crash, a missing shader's second line: on the phone only, unless logKinds has steps, shaders
+        self.assertEqual(out['logwaits'], ' '.join(['true'] * 5))   # what the threads wait for once no picture comes: on the phone only, unless logKinds has waits
         self.assertEqual(out['logkinds'], ' '.join(['true'] * 7))   # Feedback.logKinds: a kind taken out stays on the phone, the others go
         self.assertEqual(out['logspam'], ' '.join(['true'] * 11))   # a repeated block of six (report #65) as one copy and a count; the useful lines kept
 
