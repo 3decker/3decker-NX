@@ -307,7 +307,8 @@ compute entries, LSLG records with a Switch 2 control section) and their tests, 
 Switch 2 games without a profile of their own (s2/scripts/split_android.py and pack_android.py, s2/dm/gfx/tools/prepare_partial.py, the launcher's Profile, Pack, PackService
 and their tests): a search without shaders, files that do not read and shaders that do not build no longer stop Prepare, after Asterwake 2.0 (123dce3a6, 5620caaa8,
 74abe9d61, e2b4fce71) by Link-248, GPL-3.0
-More file layouts of the Switch 2 shader search (s2/dm/gfx/tools/unityfs.py, uepak.py, shader_split.py and their tests) from Asterwake 2.0 (1d9fc5df7, 32460e712)
+More file layouts of the Switch 2 shader search (s2/dm/gfx/tools/unityfs.py, uepak.py, shader_split.py and their tests) from Asterwake 2.0 (1d9fc5df7, 32460e712, cc3ec8246,
+e151d4214, 1e3c04b77, 2170eace7, eb11edbb2)
 by Link-248, GPL-3.0; the Unity layouts and the Switch 2 program header are nxnative's (https://github.com/seedds/nxnative, MIT, Copyright seedds and the
 nxnative contributors)
 Five Vulkan fixes in s2/dm/gfx from Peanuts Native's open pull requests #3091 by ZahakJ (vka_devalloc.h), #3134 by TristanAdams03,

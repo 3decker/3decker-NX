@@ -2584,18 +2584,24 @@ def raw_shaders(d, label, known=()):
     them), which the scan of aligned control sections never looks at: such a match is taken by the same neighbour rule alone (no data record points at it and no code builds its address),
     never inside a program already taken, and left out in silence when no neighbour passes, a control magic at an odd offset being very often just bytes. On that main: 23 programs, 7 aligned
     and 16 unaligned, two of them the runtime's captured keys 6db47b250e545e02 and 3933ce26c4dbd8eb byte for byte. A control section the old rules paired keeps its pairing (the rule is
-    asked only where they had no candidate), and the aligned [RED] lines stay as they were. NX?S containers (Media.Vision, nxsh_in) are read first by their headers and their spans skipped"""
+    asked only where they had no candidate), and the aligned [RED] lines stay as they were. Switch 2 control sections (NVN2, version 0xc9) hold their lengths at other places, so the
+    rules above never paired one: the generic finder's layout rule reads them (gen_loose; Red Dead Redemption: 170 in main, most at odd offsets, each right behind its code area; without them its
+    films and first menus waited for shaders made while playing). NX?S containers (Media.Vision, nxsh_in) are read first by their headers and their spans skipped"""
     skip = []
     for m in re.finditer(b'\x91\x68\x86\x19', d):
         size, _, first, _ = glslc_layout(d, m.start())
         if (0 if first == 0xa8 else 0x760) < size <= len(d) - m.start(): skip.append((m.start(), m.start() + size))
     for m in re.finditer(b'BNSH\0\0\0\0', d): skip.append((m.start(), m.start() + struct.unpack_from('<I', d, m.start() + 0x1c)[0]))
+    state = GenState(len(d), False)
+    two = gen_loose(d, label, {key_ctl(k) for k in known if nvn2_ctl(k)}, state, only_nvn2=True)
+    if state.lost: print(f'[RED] {label}: {state.lost} NVN2 control section(s) with no code area the layout gives; left out', flush=True)
+    old = lambda c: d[c + 4:c + 8] != b'\xc9\0\0\0'
     nx = nxsh_in(d, label, skip)   # Media.Vision's NX?S containers, read by their headers (Digimon Story Time Stranger: 202 in main); their spans join skip
-    ctls = [c for m in re.finditer(re.escape(CTL_MAGIC), d) if not (c := m.start()) & 3 and not any(a <= c < b for a, b in skip) and d[c:c + struct.unpack_from('<I', d, c + 0x20)[0]] not in known]
+    ctls = [c for m in re.finditer(re.escape(CTL_MAGIC), d) if not (c := m.start()) & 3 and old(c) and not any(a <= c < b for a, b in skip) and d[c:c + struct.unpack_from('<I', d, c + 0x20)[0]] not in known]
     # control sections at offsets that are not 4-byte aligned, with the same skip ranges and known filter: taken only by adjacent_code below (the table lookup and the built-address
     # evidence stay with the aligned records)
-    raws = [c for m in re.finditer(re.escape(CTL_MAGIC), d) if (c := m.start()) & 3 and c + 0x708 <= len(d) and not any(a <= c < b for a, b in skip) and d[c:c + struct.unpack_from('<I', d, c + 0x20)[0]] not in known]
-    if not ctls and not raws: return nx
+    raws = [c for m in re.finditer(re.escape(CTL_MAGIC), d) if (c := m.start()) & 3 and old(c) and c + 0x708 <= len(d) and not any(a <= c < b for a, b in skip) and d[c:c + struct.unpack_from('<I', d, c + 0x20)[0]] not in known]
+    if not ctls and not raws: return nx + two
     rel, code_of, cset = rel_targets(d) if ctls else {}, {}, set(ctls)   # the relocations only for aligned control sections, as before: a main with unaligned matches alone is not parsed
     for s, c in rel.items():
         if c in cset and s - 8 in rel and c not in code_of and struct.unpack_from('<I', d, s + 8)[0] == struct.unpack_from('<I', d, c + 0x704)[0]: code_of[c] = rel[s - 8]
@@ -2618,7 +2624,7 @@ def raw_shaders(d, label, known=()):
         ctl = d[c:c + nctl]
         if one := adjacent_code(d, label, c, ctl, nctl, n):
             st, code, k = one; out.append((f'{label}#RAW@{c:#x}', st, ctl, code)); taken += [(c, c + nctl), (k, k + n)]
-    return nx + out
+    return nx + two + out
 
 def adjacent_code(d, label, c, ctl, nctl, n):
     """The code area of the control section ctl at c in d by adjacency alone (raw_shaders, where no data record and no built address names one): of its two neighbours, the n bytes right after
@@ -4093,7 +4099,7 @@ def gen_stage(ctl, code, exact):
     if not nvn2_ctl(ctl): return st if code[:4] in (GFX_MAGIC, CS_MAGIC) else None
     return st if st in ('vs', 'ps') else None
 
-def gen_loose(d, label, known, state):
+def gen_loose(d, label, known, state, *, only_nvn2=False):
     """Control sections no reader took (known: their key bytes), each paired with its code area by the layout around it → [(where, stage, control, code)]:
     · a record (Retro Studios' SNVN records, Metroid Prime 4: Beyond's NVN2 ones): two or more control sections back to back, after the code areas of the same stages back to
       back, so the code areas start their lengths' sum before the first control section. The sums pin each code area down, so a record is taken when every stage checks and
@@ -4102,10 +4108,12 @@ def gen_loose(d, label, known, state):
     · each other control section with its code area right after it (at its own length, or at the next 16 or 256 bytes) or right before it (ending there, or starting at the
       16 or 256 bytes before): the side that pairs more of the buffer's control sections is taken for all of them, so alternating code areas and control sections of equal
       lengths are not read half one way and half the other. On a tie a control section both sides pair is left out: its code area could be either
-    A control section neither pairs is counted (state.lost): its program is left out, and a fallback file is then not counted as read"""
+    A control section neither pairs is counted (state.lost): its program is left out, and a fallback file is then not counted as read. only_nvn2: Switch 2 control sections
+    alone (raw_shaders has its own rules for the others)"""
     ctls = {}
     for m in re.finditer(re.escape(CTL_MAGIC), d):
         c = m.start()
+        if only_nvn2 and d[c + 4:c + 8] != b'\xc9\0\0\0': continue
         if (info := gen_ctl(d, c)) and key_ctl(d[c:c + info[0]]) not in known: ctls[c] = info
     runs, run = [], []
     for c in sorted(ctls):
@@ -4189,17 +4197,28 @@ def gen_feed(z, zs, mv, limit, step, out):
         if len(out) > limit: return bytes(out[:limit]), None
     return bytes(out), o - len(z.unused_data)
 
+def gen_chance(d, i, limit):
+    """Whether what reads as a zlib stream at i inside d, and does not decode to an end, is two bytes that match by chance: the output shows no control section, or only ones
+    that d holds as they are (what follows the two bytes can read as deflate's stored block, which copies the programs behind it)"""
+    mv, out = memoryview(d), bytearray()
+    if not i or mv[i] != 0x78: return False
+    try: gen_feed(zlib.decompressobj(), False, mv[i:], limit, 0x4000, out)
+    except zlib.error: pass
+    return all(re.search(re.escape(bytes(out[m.start():m.start() + 32])), d) for m in re.finditer(re.escape(CTL_MAGIC), out))
+
 def gen_streams(d, label, state, depth):
     """The programs in d's streams (GEN_STREAMS): each sniffed (GEN_SNIFF bytes), decoded whole when it shows a sign of programs (gen_sign), and searched as a buffer of its
     own (gen_buffer), against the file's budget (state.left): every decode is charged, and a stream is decoded whole only within what is left of it. A candidate inside a
     stream already decoded is skipped"""
-    out, past, mv = [], 0, memoryview(d)
+    out, past, mv = Held(), 0, memoryview(d)
     over = f'its streams decode to more than {GEN_SPACE} times the file'
     for i in heapq.merge(*(map(re.Match.start, r.finditer(d)) for r in GEN_STREAMS)):
         if i < past: continue
         r = gen_decode(mv[i:], GEN_SNIFF)
         if r is None: continue
-        if isinstance(r, str): state.short.append(f'{label}@{i:#x}: {r}'); continue
+        if isinstance(r, str):
+            if not gen_chance(d, i, GEN_SNIFF): state.short.append(f'{label}@{i:#x}: {r}')
+            continue
         p, n = r; state.left -= len(p)
         if state.left < 0: state.short.append(f'{label}: {over}'); break
         if n is not None: past = i + n
@@ -4209,6 +4228,10 @@ def gen_streams(d, label, state, depth):
             r = gen_decode(mv[i:], cap)
             if isinstance(r, tuple): state.left -= len(r[0])
             if not isinstance(r, tuple) or r[1] is None:
+                # zlib's header is two bytes, which a program's code holds by chance, and what follows can decode for more than GEN_SNIFF and even start like an SPH (Metroid
+                # Prime 4: 13 times in 384,640 stages). So one inside a buffer whose end is missing is said only when it shows a control section of its own (gen_chance), also
+                # where every stream is read whole. A buffer that starts with the header is a stream
+                if not (isinstance(r, tuple) and len(r[0]) >= cap) and gen_chance(d, i, cap): continue
                 state.short.append(f'{label}@{i:#x}: ' + (r if isinstance(r, str) else 'a stream that stops decoding' if r is None else 'a stream that ends before its end' if len(r[0]) < cap
                                                          else f'a stream that decodes to more than {GEN_STREAM >> 20} MiB' if cap == GEN_STREAM else over))
                 if state.left <= 0: break
@@ -4217,11 +4240,20 @@ def gen_streams(d, label, state, depth):
         if sign and p: out += gen_buffer(p, f'{label}@{i:#x}', state, depth + 1)
     return out
 
+class Held(list):
+    """Programs (where, stage, control, code) with each control section and code area held once. Metroid Prime 4: Beyond's OunceMaterialOverrides.pak.patch repeats its programs in
+    every material: kept as they came they filled 3.5 GB, and Android gives a process no more than 65,530 mappings, which that many blocks of 16 KB and more use up"""
+    def __init__(self): super().__init__(); self.held = {}
+    def append(self, p): super().append((p[0], p[1], self.held.setdefault(p[2], p[2]), self.held.setdefault(p[3], p[3])))
+    def extend(self, progs):
+        for p in progs: self.append(p)
+    def __iadd__(self, progs): self.extend(progs); return self
+
 def gen_buffer(d, label, state, depth, readers=True, loose=True, known=()):
     """The programs the generic finder finds in d: the readers that go by a magic anywhere (scan_blob, whole GLSLC outputs) when readers, then the control sections
     they did not take (gen_loose) when loose, then d's streams (gen_streams). A reader that stops inside it is a part not finished (state.short); what it found stays"""
     if depth > GEN_NEST: state.short.append(f'{label}: streams nested more than {GEN_NEST} deep'); return []
-    out = []
+    out = Held()
     if readers:
         try:
             scan_blob(d, label, out)
@@ -4229,7 +4261,8 @@ def gen_buffer(d, label, state, depth, readers=True, loose=True, known=()):
         except DecoderServiceError: raise
         except (Exception, SystemExit) as e: state.short.append(unreadable_why(e, label))   # a reader's red line, or what it raised on bytes it does not know
     if loose: out += gen_loose(d, label, set(known) | {key_ctl(c) for _, _, c, _ in out}, state)
-    return out + gen_streams(d, label, state, depth)
+    out += gen_streams(d, label, state, depth)
+    return out
 
 def generic_programs(d, label, readers=True, loose=True, known=(), whole=False):
     """The generic finder over one file's bytes (or a part a reader gives it) → (programs, why it did not finish or None). A program of the other NVN generation than the
@@ -4275,7 +4308,7 @@ def gen_more(found, d, label, readers=False, loose=True):
     try: progs, short = generic_programs(d, label, readers, loose, known)
     except DecoderServiceError: raise
     except Exception as e: progs, short = [], f'{type(e).__name__}: {e}'   # the readers' result stands, as without the finder
-    if short: print(f'[RED] {label}: the generic program finder did not finish: {short}', flush=True)
+    if short: print(f'[RED] {label}: the generic program finder left a part out and went on: {short}', flush=True)
     return gen_add(found, progs)
 
 def generic_part(d, label):
@@ -4790,6 +4823,10 @@ def scan_file(args, decoded=None):
                 found = gen_add(Shaders(), progs)
                 return args[1], uniq_keys(found), var_pairs(found), ('generic', why)
             why += f'; the generic program finder did not finish it either: {short}'
+            if progs:   # what it found stays: one bad part costs itself, not a whole pack of materials
+                print(f'[RED] {why} ({len(progs)} program stage(s) found, the rest left out)', flush=True)
+                found = gen_add(Shaders(), progs)
+                return args[1], uniq_keys(found), var_pairs(found), ('unreadable', why)
         print(f'[RED] {why} (its shaders are left out)', flush=True)
         return args[1], {}, set(), ('unreadable', why)
 
@@ -5447,7 +5484,7 @@ def split(require_complete):
         found += glslc_shaders(img, 'main' + ('@' + tag if tag else ''), need=False)
         found += tfxo_streams(img, 'main' + ('@' + tag if tag else ''))   # YEBIS's effect file, a zlib stream in main (Pokémon Sword)
         found += retro_main_forms(img, 'main' + ('@' + tag if tag else ''))   # Retro's startup material archive, LZSS in main (Donkey Kong Country: Tropical Freeze)
-        found += raw_shaders(img, 'main' + ('@' + tag if tag else ''), {c[:struct.unpack_from('<I', c, 0x20)[0]] for _, _, c, _ in found})   # compared at their own length, as raw_shaders reads them
+        found += raw_shaders(img, 'main' + ('@' + tag if tag else ''), {c if nvn2_ctl(c) else c[:struct.unpack_from('<I', c, 0x20)[0]] for _, _, c, _ in found})   # compared at their own length, as raw_shaders reads them
         if GENERIC:   # main's streams (generic_programs; raw_shaders paired its loose control sections)
             gen_more(found, img, 'main' + ('@' + tag if tag else ''), loose=False)
         # NROs the game decodes at run time (Mario Tennis Fever: main is a boot stub, and the real code's data holds 11 shaders the game draws its UI and sky with): scanned like main, as no RomFS file holds them

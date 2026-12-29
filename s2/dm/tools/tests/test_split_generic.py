@@ -335,13 +335,46 @@ class ScanFile(unittest.TestCase):
             return real(data, label, out, *a)
         with mock.patch.object(ss, 'scan_blob', side_effect=blob):
             (rel, uniq, pairs, extra), out = self.scan(d, 'y.bin', True)
-        self.assertEqual((uniq, extra), ({}, {})); self.assertIn('the generic program finder did not finish: /y.bin@0x64: IndexError: index out of range', out)
+        self.assertEqual((uniq, extra), ({}, {})); self.assertIn('the generic program finder left a part out and went on: /y.bin@0x64: IndexError: index out of range', out)
 
     def test_damaged_stream_keeps_the_fallback_file_unreadable(self):
         g = bytearray(gzip.compress(record(self.prog))); g[-8] ^= 1
         adir = b'ADIR' + struct.pack('<QIII', 4 + 44, 1, 0, 0) + struct.pack('<I', 1) + bytes(44)
         (_, uniq, _, extra), _ = self.scan(rfrm(b'PACK', []) + adir + bytes(g), 'b.pak', True)
         self.assertEqual(extra[0], 'unreadable'); self.assertIn('shows programs and stops decoding', extra[1])
+
+    def test_unfinished_generic_read_keeps_what_it_found(self):
+        g = bytearray(gzip.compress(record(self.prog))); g[-8] ^= 1; good = [nvn2('vs', 42), nvn2('ps', 43)]
+        adir = b'ADIR' + struct.pack('<QIII', 4 + 44, 1, 0, 0) + struct.pack('<I', 1) + bytes(44)
+        (_, uniq, _, extra), out = self.scan(rfrm(b'PACK', []) + adir + zstd.compress(record(good)) + bytes(g), 'c.pak', True)
+        self.assertEqual((set(uniq), extra[0]), (keys(good), 'unreadable')); self.assertIn('2 program stage(s) found, the rest left out', out)
+
+    def test_materials_that_repeat_their_programs_are_held_once(self):
+        # Metroid Prime 4: Beyond's OunceMaterialOverrides.pak.patch: two bytes of a program's code read as a zlib header by chance made its pack unread, and the finder then kept
+        # every material's copy of the same programs, more blocks than Android gives a process mappings
+        z = zlib.compressobj(1, zlib.DEFLATED, 15, 9, zlib.Z_FIXED); chance = (z.compress(bytes(range(200))) + z.flush())[:40]
+        rec = record(self.prog, 16) + chance; frames = zstd.compress(rec); n = sum(len(k) for _, k in self.prog)
+        chunk = struct.pack('<4I', 1, 0, 1, 4) + struct.pack('<IIBI', n, len(rec) - n, 0, len(frames)) + frames
+        res = b'RFRM' + bytes(16) + b'MTRL' + struct.pack('<II', 219, 219) + zstd.compress(rfrm(b'MTRL', [(b'NVN2', chunk)]))
+        (_, uniq, _, extra), out = self.scan(mtrl_pak(res), 'o.pak.patch', True)
+        self.assertEqual((set(uniq), extra), (keys(self.prog), {}), out)
+        with mock.patch.dict(os.environ, {'DM_SPLIT_NVN': ''}): progs, short = ss.generic_programs(zstd.compress(record(self.prog)) * 50, '/many')
+        self.assertEqual((len(progs), short), (100, None)); self.assertEqual(len({id(b) for p in progs for b in p[2:]}), 4)
+
+    def test_only_a_cut_stream_that_is_one_is_said(self):
+        far = zlib.compress(junk(0x30000, 9) + record(self.prog))[:0x28000]   # more than GEN_SNIFF decodes and shows no program
+        self.assertIn('ends before its end', ss.generic_programs(far, '/cut', whole=True)[1] or '')
+        self.assertIsNone(ss.generic_programs(b'\1\2\3' + far, '/code', whole=True)[1])   # inside a buffer: a chance match in a program's code
+        shows = zlib.compress(record(self.prog) + junk(0x30000, 9))[:0x28000]
+        self.assertIn('ends before its end', ss.generic_programs(b'\1\2\3' + shows, '/shows', whole=True)[1] or '')
+
+    def test_a_chance_header_before_a_stored_block_is_no_stream(self):
+        """The two bytes 78 9c in a program's code and then what reads as deflate's stored block, which copies the programs that follow as they are: they are in the buffer already"""
+        for n in (3, 6):   # the block goes past the buffer's end; or ends inside it, before bytes that are no deflate
+            d = b'\1\2\3\x78\x9c\0' + struct.pack('<HH', 0xff00, 0x00ff) + (record(self.prog) + junk(0x4000, 7)) * n
+            for whole in (True, False):
+                progs, short = ss.generic_programs(d, '/stored', whole=whole)
+                self.assertIsNone(short); self.assertTrue(progs)
 
     def test_file_no_reader_takes(self):
         d = junk(200) + zstd.compress(record(self.prog)) + junk(200, 6)
