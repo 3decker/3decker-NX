@@ -94,6 +94,8 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"Noto Sans, Noto Serif", "The letters of PSP games: our own drawings of these fonts, by the Noto Project Authors and Adobe", "OFL-1.1", A + "noto-OFL-1.1.txt"},   // 3DECKER-NX
             {"libkirk (in PPSSPP)", "The PSP's cipher chip, written anew. xBRZ and aemu_postoffice, also in PPSSPP, are under the GPL too", "GPL-3.0-or-later", A + "psp-libraries.txt"},   // 3DECKER-NX
             {"Libraries in PPSSPP", "armips, libchdr, Zstandard, zlib, libpng, libzip, glslang, SPIRV-Cross and others", "MIT / BSD / Apache-2.0 / zlib", A + "psp-libraries.txt"},   // 3DECKER-NX
+            {"Beetle WonderSwan", "WonderSwan and WonderSwan Color games: Mednafen's, from Dox's Cygne, by the Mednafen and libretro teams. NEC V30MZ emulator by Bryan McPhail", "GPL-2.0-or-later", A + "beetle-GPL-2.0.txt"},   // 3DECKER-NX: the credit McPhail's licence asks for
+            {"Libraries in the small consoles' emulators", "Shay Green's Blip_Buffer, the V30MZ emulator, libretro-common", "LGPL-2.1-or-later", A + "small-consoles-libraries.txt"},   // 3DECKER-NX
             {"Turnip (Mesa)", "The bundled GPU drivers", "MIT", A + "mesa-turnip-MIT.txt"},   // 3DECKER-NX
             {"FidelityFX FSR 1", "The FSR upscaler", "MIT", T + "dm/third_party/fidelityfx-fsr1/LICENSE.txt"},
             {"libadrenotools", "Loads a custom GPU driver", "BSD-2", T + "dm/third_party/libadrenotools/LICENSE"},

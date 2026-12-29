@@ -1,0 +1,42 @@
+# The small consoles inside 3decker-NX
+
+Each small console runs on a libretro core of its own, built from source, on the Game Boy's screen (`GbaActivity`, LibretroDroid 0.14.0, RadialGamePad;
+[android/gbalib](../gbalib/README.md)) in its process `:retro`. The one AAR is `small-consoles.aar`: a library per console and `SmallBridge` (the on-screen buttons). An
+APK has these consoles when the AAR is here beside android/gbalib's three (`BuildConfig.NX_SMALL`); without it the build is as before.
+
+Status: played by nobody on a phone yet, and no commercial game was tried. On a PC (Linux x86-64, the pinned sources with the same patches):
+
+| Console | Core | Checked on a PC |
+|---|---|---|
+| WonderSwan, WonderSwan Color | Beetle WonderSwan | With a small program made for this check: picture, both ways up, every button both ways, sound, battery memory, save states after a restart. Saves in an EEPROM and the clock of some cartridges were not run |
+
+## Pins
+
+| Project | Commit | License |
+|---|---|---|
+| [libretro/beetle-wswan-libretro](https://github.com/libretro/beetle-wswan-libretro) | `77d26500ac23f7d30ecfd4014a9ce2bdcbe67963` | GPL-2.0-or-later; inside it the NEC V30MZ emulator (its author asks for a credit), Blip_Buffer LGPL-2.1-or-later, libretro-common MIT |
+| [Swordfish90/RadialGamePad](https://github.com/Swordfish90/RadialGamePad) (only its classes, for `SmallBridge`) | `aed3bc77661ce400f580013571840332ca5f4a22` | GPL-3.0 |
+
+All of it can go in a GPL-3.0 app. The notices are in the APK: `beetle-GPL-2.0.txt`, `small-consoles-libraries.txt`.
+
+## Making the AAR
+
+```
+powershell -File android/smalllib/build_small.ps1 -Src <a folder outside the repository> -Jobs 4
+```
+
+It fetches the commits above, applies the patches in `patches/`, builds the arm64-v8a libraries with NDK 28.2.13676358 (`jni/Android.mk`, each core's own list of sources,
+16 KB pages, only `retro_*` exported) and packs the AAR, which is kept out of git. Nothing prebuilt is downloaded. It needs JDK 17 and Git. `-CoresOnly` stops before Gradle.
+
+## Left out
+
+- **RACE** (Neo Geo Pocket): one of its files allows only non-commercial use, which the GPL-3.0 this app is under does not allow to be added.
+
+## In the app
+
+`Small` (the table: a row per console, which every list of the app asks), `SmallFiles` (what a file says; pure), `SmallGame` (options and buttons), `SmallPads` (`src/small` or
+`src/nosmall`), `GbaActivity`, `ConsoleIntro.smallText`. Files are read whole, also out of a `.zip`; one that is not a cartridge of its console is told so before the core gets it.
+Battery saves, save states and the autosave are the app's, in `<console>/saves` and `<console>/states`. Tests: `dm/tools/tests/test_android_small.py`.
+
+To add a console: its pin and `Lib` in `build_small.ps1`, a section in `jni/Android.mk`, its library in `project/small/build.gradle`'s check and `tools/release/expected_libs.tsv`,
+a row in `Small`, its files in `SmallFiles`, its options and buttons in `SmallGame`, its texts, icon and licences. The test looks for each.

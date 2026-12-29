@@ -124,6 +124,7 @@ final class ConsolesSheet {
         final boolean carousel;
         Strip strip;   // the carousel's; null: the grid
         final List<Console> consoles = new ArrayList<>();
+        final Map<Small.Console, Console> small = new java.util.LinkedHashMap<>();
         Console switch1, switch2, gc, wiiu, n3ds, gba, nds, n64, nes, snes, sega, ps1, psp, all;
         int selected;
         LinearLayout continueRow, panel, buttons;
@@ -165,6 +166,11 @@ final class ConsolesSheet {
                     () -> ConsoleIntro.open(a, ConsoleIntro.PS1, () -> Ps1.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.PS1)).folders().picture(() -> RetroPicture.open(a, OtherGames.PS1)));   // 3DECKER-NX: and with SwanStation
             if (HiddenConsoles.shows(a, OtherGames.PSP)) consoles.add(psp = new Console("PSP", R.drawable.ic_psp, 0xFF5FB3A8, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.PSP, () -> Psp.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.PSP)).folders().picture(() -> RetroPicture.open(a, OtherGames.PSP)));   // 3DECKER-NX: and with PPSSPP
+            for (Small.Console s : Small.all()) if (HiddenConsoles.shows(a, s.key)) {   // 3DECKER-NX: android/smalllib's consoles
+                Console k = new Console(s.word, s.icon, s.color, false, () -> s.open(a), null, () -> AllGamesActivity.openFolders(a, s.key)).folders().picture(() -> RetroPicture.open(a, s.key));
+                consoles.add(k);
+                small.put(s, k);
+            }
             if (HiddenConsoles.present(a).size() > (S2.present() ? 2 : 1))   // a console beside Switch 1 and 2; also with those hidden: Consoles to show is on its page
                 consoles.add(all = new Console("All consoles", R.drawable.ic_all_consoles, GREEN, false, () -> AllGamesActivity.open(a), () -> AllGamesActivity.openAdd(a), null));
             selected = consoles.size() > 1 ? 1 : 0;   // the first console that is not this one
@@ -600,6 +606,7 @@ final class ConsolesSheet {
             Context app = a.getApplicationContext();
             new Thread(() -> {
                 int s2Count = UNKNOWN, gcCount = UNKNOWN, wiiuCount = UNKNOWN, n3dsCount = UNKNOWN, gbaCount = UNKNOWN, ndsCount = UNKNOWN, n64Count = UNKNOWN, nesCount = UNKNOWN, snesCount = UNKNOWN, segaCount = UNKNOWN, ps1Count = UNKNOWN, pspCount = UNKNOWN;
+                Map<Small.Console, Integer> smallCounts = new java.util.HashMap<>();
                 Last best = last;
                 if (switch2 != null) {
                     List<AllGamesActivity.S2Game> s2 = AllGamesActivity.s2Games(app);
@@ -626,6 +633,11 @@ final class ConsolesSheet {
                     if (sega != null) segaCount = OwnConsoles.none(app, Sega.FOLDERS) ? UNKNOWN : known(h0, unread.contains(OtherGames.SEGA));
                     if (ps1 != null) ps1Count = OwnConsoles.none(app, Ps1.FOLDERS) ? UNKNOWN : known(i0, unread.contains(OtherGames.PS1));
                     if (psp != null) pspCount = OwnConsoles.none(app, Psp.FOLDERS) ? UNKNOWN : known(j0, unread.contains(OtherGames.PSP));
+                    for (Small.Console s : small.keySet()) {
+                        int n1 = 0;
+                        for (OtherGames.Game g : games) if (s.key.equals(g.console)) n1++;
+                        smallCounts.put(s, OwnConsoles.none(app, s.folders()) ? UNKNOWN : known(n1, unread.contains(s.key)));
+                    }
                     java.io.File ext = app.getExternalFilesDir(null);
                     // a list the emulator has never written (it was never opened) is not known; 3DS games installed from a .cia are not in its folder, so none found is not known either
                     if (gc != null) gcCount = ext != null && new java.io.File(ext, "dolphin/Config/Dolphin.ini").isFile() ? known(g0, unread.contains(OtherGames.GC)) : UNKNOWN;
@@ -639,11 +651,11 @@ final class ConsolesSheet {
                     for (OtherGames.Game g : games) {
                         AllGamesPlay.Entry p = played.get(g.console + ":" + g.path);
                         if (p == null || p.last <= 0 || HiddenConsoles.hidden(app, g.console)) continue;
-                        String word = OtherGames.GC.equals(g.console) ? "GameCube and Wii" : OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.GBA.equals(g.console) ? "Game Boy"
+                        String word = Small.of(g.console) != null ? Small.of(g.console).word : OtherGames.GC.equals(g.console) ? "GameCube and Wii" : OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.GBA.equals(g.console) ? "Game Boy"
                                 : OtherGames.NDS.equals(g.console) ? "Nintendo DS" : OtherGames.N64K.equals(g.console) ? "Nintendo 64" : OtherGames.NES.equals(g.console) ? "NES" : OtherGames.SNES.equals(g.console) ? "Super Nintendo"
                                 : OtherGames.SEGA.equals(g.console) ? "Sega" : OtherGames.PS1.equals(g.console) ? "PlayStation" : OtherGames.PSP.equals(g.console) ? "PSP" : "3DS";
                         // Game Boy, Nintendo DS, NES, Super Nintendo, Sega, PlayStation and PSP games share the :retro screen
-                        String proc = OtherGames.GBA.equals(g.console) || OtherGames.NDS.equals(g.console) || OtherGames.NES.equals(g.console) || OtherGames.SNES.equals(g.console)
+                        String proc = Small.of(g.console) != null || OtherGames.GBA.equals(g.console) || OtherGames.NDS.equals(g.console) || OtherGames.NES.equals(g.console) || OtherGames.SNES.equals(g.console)
                                 || OtherGames.SEGA.equals(g.console) || OtherGames.PS1.equals(g.console) || OtherGames.PSP.equals(g.console) ? ":retro" : OtherGames.N64K.equals(g.console) ? ":n64" : null;
                         if (proc != null && running.contains(app.getPackageName() + proc) && (runningBest == null || p.last > runningBest.at)) {
                             runningBest = new Last(word, g.name, p.last, () -> OtherGames.start(a, g));
@@ -669,6 +681,7 @@ final class ConsolesSheet {
                     set(sega, sgn);
                     set(ps1, psn);
                     set(psp, ppn);
+                    for (Map.Entry<Small.Console, Console> s : small.entrySet()) set(s.getValue(), smallCounts.getOrDefault(s.getKey(), UNKNOWN));
                     if (all != null) {
                         int total = 0;
                         boolean known = false;

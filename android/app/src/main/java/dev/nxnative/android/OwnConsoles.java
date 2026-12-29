@@ -22,6 +22,7 @@ public final class OwnConsoles {
         List<String> out = new ArrayList<>();
         out.add(OwnFolder.SWITCH);
         for (String c : new String[] {OwnFolder.GAME_BOY, OwnFolder.DS, OwnFolder.N64, OwnFolder.NES, OwnFolder.SNES, OwnFolder.SEGA, OwnFolder.PS1, OwnFolder.PSP}) if (key(c) != null) out.add(c);
+        for (Small.Console s : Small.all()) out.add(s.word);
         return out;
     }
 
@@ -36,7 +37,7 @@ public final class OwnConsoles {
             case OwnFolder.SEGA: return Sega.present() ? Sega.FOLDERS : null;
             case OwnFolder.PS1: return Ps1.present() ? Ps1.FOLDERS : null;
             case OwnFolder.PSP: return Psp.present() ? Psp.FOLDERS : null;
-            default: return null;
+            default: return Small.byFolder(console) != null ? Small.byFolder(console).folders() : null;   // 3DECKER-NX: android/smalllib
         }
     }
 

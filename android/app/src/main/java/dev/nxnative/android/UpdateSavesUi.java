@@ -66,6 +66,8 @@ public final class UpdateSavesUi {
         l.add(new UpdateSaves.Source("psp/saves/PSP/SAVEDATA/", new File(psp, "saves/PSP/SAVEDATA")));
         l.add(new UpdateSaves.Source("psp/states/", new File(psp, "states")));
         l.add(new UpdateSaves.Source("psp/resume/", new File(psp, "resume")));
+        for (Small.Console s : Small.all()) for (String d : new String[] {"saves", "states", "resume"})   // 3DECKER-NX: android/smalllib's consoles
+            l.add(new UpdateSaves.Source(s.key + "/" + d + "/", new File(s.dir(c), d)));
         Set<String> seen = new HashSet<>();
         String saves = new File(root, "saves").getAbsolutePath() + File.separator;
         try {
@@ -135,6 +137,7 @@ public final class UpdateSavesUi {
         List<File> l = UpdateSaves.list(dir);
         box.text(dev.peanuts.ui.Lang.any(a, "Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation, PSP) are copied to one .zip in {}")
                 .replace("{}", dir.getPath()));
+        if (Small.present()) box.text(dev.peanuts.ui.Lang.format(a, "Saves of these consoles are in it too: {}.", Small.words()));
         box.note("The newest 3 stay. Uninstalling the app deletes this folder: save a copy somewhere else first. 3DS saves stay in the folder you picked in Azahar.");
         AlertDialog[] d = {null};
         if (l.isEmpty()) box.note("No backup yet. The next update makes one.");

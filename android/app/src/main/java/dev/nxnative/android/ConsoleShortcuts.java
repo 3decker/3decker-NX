@@ -106,7 +106,10 @@ final class ConsoleShortcuts {
             case ShortcutKeys.SEGA: res = R.drawable.ic_sega; bg = 0xFF4C8DE6; break;   // 3DECKER-NX: android/segalib, android/ps1lib
             case ShortcutKeys.PS1: res = R.drawable.ic_ps1; bg = 0xFF8C9BB5; break;
             case ShortcutKeys.PSP: res = R.drawable.ic_psp; bg = 0xFF5FB3A8; break;   // 3DECKER-NX: android/psplib
-            default: res = R.drawable.ic_switch1; bg = 0xFFFF7A6E;
+            default:
+                Small.Console s = Small.of(console);   // 3DECKER-NX: android/smalllib
+                res = s != null ? s.icon : R.drawable.ic_switch1;
+                bg = s != null ? s.color : 0xFFFF7A6E;
         }
         int size = 432;   // 108 dp at 4x
         Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);

@@ -123,10 +123,17 @@ final class OtherGames {
         if (Sega.present()) for (String f : Sega.folders(c)) walk(c, f, SEGA, Sega.EXT, out, unread);   // 3DECKER-NX: android/segalib and android/ps1lib
         if (Ps1.present()) for (String f : Ps1.folders(c)) walk(c, f, PS1, Ps1.EXT, out, unread);
         if (Psp.present()) for (String f : Psp.folders(c)) walk(c, f, PSP, Psp.EXT, out, unread);   // 3DECKER-NX: android/psplib
+        for (Small.Console s : Small.all()) for (String f : Gba.folders(c, s.folders())) walk(c, f, s.key, s.ext, out, unread);   // 3DECKER-NX: android/smalllib
         dropListed(c, out);
         for (String k : new String[] {GC, WIIU, N3DS, GBA, NDS, N64K, NES, SNES, SEGA, PS1, PSP}) {
             List<Game> one = new ArrayList<>();
             for (Game g : out) if (g.console.equals(k)) one.add(g);
+            Collections.sort(one, (a, b) -> a.name.compareToIgnoreCase(b.name));
+            sorted.addAll(one);
+        }
+        for (Small.Console s : Small.all()) {
+            List<Game> one = new ArrayList<>();
+            for (Game g : out) if (g.console.equals(s.key)) one.add(g);
             Collections.sort(one, (a, b) -> a.name.compareToIgnoreCase(b.name));
             sorted.addAll(one);
         }
@@ -271,17 +278,22 @@ final class OtherGames {
             g.sub = "PSP";
             g.file = name;
         }
+        if (Small.of(console) != null) {   // 3DECKER-NX: which of the console's models, a .zip's by its first entry
+            g.sub = Small.of(console).kind(c, path, name);
+            if (g.sub == null) return;
+            g.file = name;
+        }
         if (N64K.equals(console)) { g.sub = "N64"; g.file = name; }   // its box: libretro-thumbnails by the file's name, as a Game Boy game's
         out.add(g);
     }
 
     /** 3DECKER-NX: the emulator inside the app that plays the console, with the release its AAR is made from (android/gclib, wiiulib, 3dslib), for a report */
-    static String core(String k) { return GC.equals(k) ? "Dolphin 2609b" : WIIU.equals(k) ? "Cemu 0.5" : GBA.equals(k) ? "mGBA 0.10.5 (LibretroDroid 0.14.0)"
+    static String core(String k) { return Small.of(k) != null ? Small.of(k).version + " (LibretroDroid 0.14.0)" : GC.equals(k) ? "Dolphin 2609b" : WIIU.equals(k) ? "Cemu 0.5" : GBA.equals(k) ? "mGBA 0.10.5 (LibretroDroid 0.14.0)"
             : NDS.equals(k) ? "melonDS DS 1.4.0 (LibretroDroid 0.14.0)" : N64K.equals(k) ? "mupen64plus-next 8623e490a8 paraLLEl-RDP (LibretroDroid 0.14.0 + Vulkan)"
             : NES.equals(k) ? "Nestopia 2.0.0 d071ee07c3 (LibretroDroid 0.14.0)" : SNES.equals(k) ? "Supafaust 1.29.0 642d1d1b66 (LibretroDroid 0.14.0)"
             : SEGA.equals(k) ? "BlastEm b910633a25 (LibretroDroid 0.14.0)" : PS1.equals(k) ? "SwanStation c79458aa0b (LibretroDroid 0.14.0)" : PSP.equals(k) ? "PPSSPP 2.0.2 facf1f401c (LibretroDroid 0.14.0)" : "Azahar 2127.1.1"; }
 
-    static String consoleWord(String k) { return GC.equals(k) ? "GameCube / Wii" : WIIU.equals(k) ? "Wii U" : GBA.equals(k) ? "Game Boy / Color / Advance" : NDS.equals(k) ? "Nintendo DS"
+    static String consoleWord(String k) { return Small.of(k) != null ? Small.of(k).word : GC.equals(k) ? "GameCube / Wii" : WIIU.equals(k) ? "Wii U" : GBA.equals(k) ? "Game Boy / Color / Advance" : NDS.equals(k) ? "Nintendo DS"
             : N64K.equals(k) ? "Nintendo 64" : NES.equals(k) ? "NES" : SNES.equals(k) ? "Super Nintendo" : SEGA.equals(k) ? "Sega" : PS1.equals(k) ? "PlayStation" : PSP.equals(k) ? "PSP" : "Nintendo 3DS"; }
 
     /** Azahar's Game made from the JSON its list keeps (kotlinx: Json.Default.decodeFromString(Game.serializer(), json)); by reflection, so the app
@@ -319,7 +331,9 @@ final class OtherGames {
         }
         try {
             Intent i = new Intent();
-            switch (g.console) {
+            Small.Console small = Small.of(g.console);
+            if (small != null) i = small.intent(a, g.path, g.name, g.file);   // 3DECKER-NX: the same screen, with android/smalllib's cores
+            else switch (g.console) {
                 case GBA:   // 3DECKER-NX: the app's own game screen (GbaActivity, its process :retro)
                     i = Gba.intent(a, g.path, g.name, g.file);
                     break;

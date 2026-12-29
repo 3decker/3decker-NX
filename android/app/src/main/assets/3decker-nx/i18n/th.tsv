@@ -5647,6 +5647,19 @@ PlayStation games (.cue with its .bin, .chd, .pbp, .iso, .m3u) in these folders 
 This file could not be read as a Sega game.	อ่านไฟล์นี้เป็นเกม Sega ไม่ได้
 This file could not be read as a PlayStation game.	อ่านไฟล์นี้เป็นเกม PlayStation ไม่ได้
 The Sega emulator stopped (error {}).	อีมูเลเตอร์ Sega หยุด (ข้อผิดพลาด {})
+{} games folders	โฟลเดอร์เกม {}
+{} games	เกม {}
+{} games ({}, or one in a .zip) in these folders show here.	เกม {} ({} หรืออันใน .zip) ในโฟลเดอร์เหล่านี้จะแสดงที่นี่
+{} is a {} game. Those games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} เป็นเกม {} เกมเหล่านี้เล่นจากโฟลเดอร์: เลือกโฟลเดอร์ที่มีเกมนี้ แล้วทุกเกมในนั้นจะแสดงที่นี่
+Also played here once their folder is added below: {}.	เล่นที่นี่ได้ด้วยเมื่อเพิ่มโฟลเดอร์ด้านล่าง: {}
+The boxes of these consoles come from libretro-thumbnails too, by the game file's name: {}.	กล่องของคอนโซลเหล่านี้มาจาก libretro-thumbnails ด้วยเช่นกัน ตามชื่อไฟล์เกม: {}
+Saves of these consoles are in it too: {}.	มีเซฟของคอนโซลเหล่านี้อยู่ด้วย: {}
+This file could not be read as a {} game.	อ่านไฟล์นี้เป็นเกม {} ไม่ได้
+The {} emulator stopped (error {}).	อีมูเลเตอร์ {} หยุด (ข้อผิดพลาด {})
+Turn the picture	หมุนภาพ
+Libraries in the small consoles' emulators	ไลบรารีในอีมูเลเตอร์ของคอนโซลเล็ก
+WonderSwan and WonderSwan Color games: Mednafen's, from Dox's Cygne, by the Mednafen and libretro teams. NEC V30MZ emulator by Bryan McPhail	เกม WonderSwan และ WonderSwan Color: ของ Mednafen ซึ่งมาจาก Cygne ของ Dox โดยทีม Mednafen และ libretro อีมูเลเตอร์ NEC V30MZ โดย Bryan McPhail
+WonderSwan and WonderSwan Color games play inside the app, with on-screen buttons or a controller.\n\nIt reads games as .ws and .wsc, or one inside a .zip. No BIOS is needed.\n\nGames played with the console held upright show that way by themselves, and the console has two crosses: on a controller, the second one is the right stick. If the picture lies on its side, tap Turn the picture in the game's menu.\n\nGames save by themselves in the app's ws/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.\n\nThis is new: we have not tested it on a phone yet.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	เกม WonderSwan และ WonderSwan Color เล่นได้ในแอป ด้วยปุ่มบนหน้าจอหรือคอนโทรลเลอร์\n\nอ่านเกม .ws และ .wsc หรืออันใน .zip ไม่ต้องใช้ BIOS\n\nเกมที่เล่นโดยถือคอนโซลแนวตั้งจะแสดงแบบนั้นเอง และคอนโซลมีปุ่มทิศทางสองชุด: บนคอนโทรลเลอร์ ชุดที่สองคือแกนขวา ถ้าภาพตะแคง แตะ หมุนภาพ ในเมนูของเกม\n\nเกมบันทึกเองในโฟลเดอร์ ws/saves ของแอป เมนูของเกม (ปุ่ม ≡ หรือ กลับ) บันทึกและโหลดสเตต\n\nเป็นของใหม่: เรายังไม่ได้ทดสอบบนโทรศัพท์\n\nเกมต้องเป็นดัมพ์ของเกมที่คุณเป็นเจ้าของ แอปไม่มีเกมมาให้และไม่ดาวน์โหลด\n\nที่หน้าจอถัดไป แตะ เพิ่มโฟลเดอร์เกม แล้วเลือกโฟลเดอร์ที่มีเกม
 The PlayStation emulator stopped (error {}).	อีมูเลเตอร์ PlayStation หยุด (ข้อผิดพลาด {})
 The game could not be copied to the app's own folder. Check that the phone has free space.	คัดลอกเกมไปยังโฟลเดอร์ของแอปไม่ได้ ตรวจว่าโทรศัพท์มีพื้นที่ว่าง
 This disc also needs the file {}, and the folder it was opened from does not show it to the app. Put the games in a folder of the phone's own storage and add that folder.	แผ่นนี้ต้องใช้ไฟล์ {} ด้วย และโฟลเดอร์ที่เปิดมาไม่แสดงให้แอปเห็น ใส่เกมในโฟลเดอร์ของพื้นที่เก็บข้อมูลของโทรศัพท์แล้วเพิ่มโฟลเดอร์นั้น

@@ -5647,6 +5647,18 @@ PlayStation games (.cue with its .bin, .chd, .pbp, .iso, .m3u) in these folders 
 This file could not be read as a Sega game.	Este archivo no se pudo leer como un juego de Sega.
 This file could not be read as a PlayStation game.	Este archivo no se pudo leer como un juego de PlayStation.
 The Sega emulator stopped (error {}).	El emulador de Sega se detuvo (error {}).
+{} games folders	Carpetas de juegos de {}
+{} games	Juegos de {}
+{} games ({}, or one in a .zip) in these folders show here.	Los juegos de {} ({}, o uno dentro de un .zip) de estas carpetas salen aquí.
+{} is a {} game. Those games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} es un juego de {}. Esos juegos se juegan desde una carpeta: elige la carpeta que lo tiene y aquí saldrán todos sus juegos.
+Also played here once their folder is added below: {}.	También se juegan aquí al agregar su carpeta abajo: {}.
+The boxes of these consoles come from libretro-thumbnails too, by the game file's name: {}.	Las cajas de estas consolas también vienen de libretro-thumbnails, por el nombre del archivo del juego: {}.
+Saves of these consoles are in it too: {}.	También incluye las partidas de estas consolas: {}.
+This file could not be read as a {} game.	Este archivo no se pudo leer como un juego de {}.
+The {} emulator stopped (error {}).	El emulador de {} se detuvo (error {}).
+Turn the picture	Girar la imagen
+Libraries in the small consoles' emulators	Bibliotecas de los emuladores de las consolas pequeñas
+WonderSwan and WonderSwan Color games: Mednafen's, from Dox's Cygne, by the Mednafen and libretro teams. NEC V30MZ emulator by Bryan McPhail	Juegos de WonderSwan y WonderSwan Color: el de Mednafen, a partir de Cygne, de Dox; por los equipos de Mednafen y libretro. Emulador del NEC V30MZ por Bryan McPhail
 The PlayStation emulator stopped (error {}).	El emulador de PlayStation se detuvo (error {}).
 The game could not be copied to the app's own folder. Check that the phone has free space.	No se pudo copiar el juego a la carpeta de la app. Revisa que el teléfono tenga espacio libre.
 This disc also needs the file {}, and the folder it was opened from does not show it to the app. Put the games in a folder of the phone's own storage and add that folder.	Este disco también necesita el archivo {}, y la carpeta desde donde se abrió no se lo muestra a la app. Pon los juegos en una carpeta del almacenamiento del propio teléfono y agrega esa carpeta.

@@ -27,6 +27,7 @@ final class ConsoleIntro {
             case SEGA: return "Sega";
             case PS1: return "PlayStation";
             case PSP: return "PSP";
+            case SmallFiles.WS: return "WonderSwan";
             default: return "Nintendo 3DS";
         }
     }
@@ -146,6 +147,25 @@ final class ConsoleIntro {
                 + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
     }
 
+    /** 3DECKER-NX: the small consoles (android/smalllib): which files, the buttons where they need words, and where the saves are */
+    static String smallText(String key, boolean es) {
+        String play = "";
+        if (SmallFiles.WS.equals(key)) play = es ? "Los juegos de WonderSwan y WonderSwan Color se juegan en la app, con botones en pantalla o con un mando."
+                + "\n\nLee juegos en .ws y .wsc, o uno dentro de un .zip. No hace falta BIOS."
+                + "\n\nLos juegos que se juegan con la consola de pie se muestran así solos, y la consola tiene dos crucetas: con un mando, la segunda es la palanca derecha. Si la imagen sale de lado, toca Girar la imagen en el menú del juego."
+                : "WonderSwan and WonderSwan Color games play inside the app, with on-screen buttons or a controller."
+                + "\n\nIt reads games as .ws and .wsc, or one inside a .zip. No BIOS is needed."
+                + "\n\nGames played with the console held upright show that way by themselves, and the console has two crosses: on a controller, the second one is the right stick. If the picture lies on its side, tap Turn the picture in the game's menu.";
+        return play + (es ? "\n\nLas partidas se guardan solas en la carpeta " + key + "/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
+                + "\n\nEs nuevo: todavía no lo hemos probado en un teléfono."
+                + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
+                + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
+                : "\n\nGames save by themselves in the app's " + key + "/saves folder; the game's menu (the ≡ button or Back) saves and loads a state."
+                + "\n\nThis is new: we have not tested it on a phone yet."
+                + "\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them."
+                + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.");
+    }
+
     /** The page's words (pure, for the JVM test) */
     static String text(String key, boolean es) {
         if (SWITCH.equals(key) || SWITCH2.equals(key)) return switchText(SWITCH2.equals(key), es);
@@ -154,6 +174,7 @@ final class ConsoleIntro {
         if (SEGA.equals(key)) return segaText(es);
         if (PS1.equals(key)) return ps1Text(es);
         if (PSP.equals(key)) return pspText(es);
+        if (SmallFiles.WS.equals(key)) return smallText(key, es);
         if (NES.equals(key) || SNES.equals(key)) return nesText(SNES.equals(key), es);
         String files, add, extra = "";
         switch (key) {
@@ -195,6 +216,7 @@ final class ConsoleIntro {
         if (Sega.present()) keys.add(SEGA);
         if (Ps1.present()) keys.add(PS1);
         if (Psp.present()) keys.add(PSP);
+        for (Small.Console s : Small.all()) keys.add(s.key);
         String[] names = new String[keys.size()];
         for (int i = 0; i < names.length; i++) names[i] = SWITCH.equals(keys.get(i)) ? "Switch 1" : title(keys.get(i), es);
         new dev.peanuts.ui.Sheet(a).setTitle(es ? "Archivos de cada consola" : "Files each console reads")

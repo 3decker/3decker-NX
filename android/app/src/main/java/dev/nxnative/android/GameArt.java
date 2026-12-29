@@ -227,6 +227,7 @@ final class GameArt {
         if (OtherGames.GBA.equals(g.console) || OtherGames.NDS.equals(g.console)) return f;   // 3DECKER-NX: a Game Boy or DS game's box is found by its file's name (gbaPicture), not an ID in it
         if (OtherGames.NES.equals(g.console) || OtherGames.SNES.equals(g.console)) return f;   // 3DECKER-NX: by its file's name too
         if (OtherGames.SEGA.equals(g.console) || OtherGames.PS1.equals(g.console)) return f;
+        if (Small.of(g.console) != null) return f;   // 3DECKER-NX: by its file's name too
         if (OtherGames.PSP.equals(g.console)) {   // 3DECKER-NX: its title and picture are in the game itself (PspDisc); nothing is asked for on the network
             PspDisc d = Psp.about(c, g.path);
             if (d != null) { f.title = d.title; f.icon = d.icon == null ? null : BitmapFactory.decodeByteArray(d.icon, 0, d.icon.length); }
@@ -531,6 +532,7 @@ final class GameArt {
     static Bitmap picture(Context c, OtherGames.Game g, Facts f, int maxPx) {
         if (OtherGames.GBA.equals(g.console) || OtherGames.NDS.equals(g.console) || OtherGames.N64K.equals(g.console)
                 || OtherGames.NES.equals(g.console) || OtherGames.SNES.equals(g.console) || OtherGames.SEGA.equals(g.console) || OtherGames.PS1.equals(g.console)) return gbaPicture(c, g, maxPx);
+        if (Small.of(g.console) != null) return gbaPicture(c, g, maxPx);
         if (f.id != null) {
             String key = g.console + "-" + f.id;
             File have = new File(dir(c), key + ".img"), none = new File(dir(c), key + ".none");
@@ -570,7 +572,9 @@ final class GameArt {
                 : "N64".equals(sub) ? "Nintendo_-_Nintendo_64" : "NES".equals(sub) ? "Nintendo_-_Nintendo_Entertainment_System"
                 : "SNES".equals(sub) ? "Nintendo_-_Super_Nintendo_Entertainment_System"
                 : "GEN".equals(sub) ? "Sega_-_Mega_Drive_-_Genesis" : "SMS".equals(sub) ? "Sega_-_Master_System_-_Mark_III" : "GG".equals(sub) ? "Sega_-_Game_Gear"
-                : "SCD".equals(sub) ? "Sega_-_Mega-CD_-_Sega_CD" : "32X".equals(sub) ? "Sega_-_32X" : "PS1".equals(sub) ? "Sony_-_PlayStation" : "Nintendo_-_Game_Boy";
+                : "SCD".equals(sub) ? "Sega_-_Mega-CD_-_Sega_CD" : "32X".equals(sub) ? "Sega_-_32X" : "PS1".equals(sub) ? "Sony_-_PlayStation"
+                : "WS".equals(sub) ? "Bandai_-_WonderSwan" : "WSC".equals(sub) ? "Bandai_-_WonderSwan_Color"
+                : "Nintendo_-_Game_Boy";
     }
 
     /** A box's address by its name in the collection (without ".png") */
@@ -593,6 +597,8 @@ final class GameArt {
         systems.add(boxSystem(g.sub));
         if ("GB".equals(g.sub)) systems.add(boxSystem("GBC"));
         else if ("GBC".equals(g.sub)) systems.add(boxSystem("GB"));
+        else if ("WS".equals(g.sub)) systems.add(boxSystem("WSC"));   // 3DECKER-NX: the same for a small console's two models
+        else if ("WSC".equals(g.sub)) systems.add(boxSystem("WS"));
         String[] header = null;
         for (String system : systems) {
             CoverMatch.Index ix = boxNames(c, system);

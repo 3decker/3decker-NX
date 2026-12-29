@@ -5647,6 +5647,19 @@ PlayStation games (.cue with its .bin, .chd, .pbp, .iso, .m3u) in these folders 
 This file could not be read as a Sega game.	이 파일은 Sega 게임으로 읽을 수 없었어요.
 This file could not be read as a PlayStation game.	이 파일은 PlayStation 게임으로 읽을 수 없었어요.
 The Sega emulator stopped (error {}).	Sega 에뮬레이터가 멈췄어요(오류 {}).
+{} games folders	{} 게임 폴더
+{} games	{} 게임
+{} games ({}, or one in a .zip) in these folders show here.	이 폴더의 {} 게임({} 또는 .zip 안의 하나)이 여기에 표시돼요.
+{} is a {} game. Those games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} 파일은 {} 게임이에요. 이런 게임은 폴더에서 플레이해요: 게임이 있는 폴더를 선택하면 그 안의 모든 게임이 여기에 표시돼요.
+Also played here once their folder is added below: {}.	아래에서 폴더를 추가하면 여기서도 플레이돼요: {}.
+The boxes of these consoles come from libretro-thumbnails too, by the game file's name: {}.	이 본체들의 상자도 libretro-thumbnails에서 게임 파일 이름으로 가져와요: {}.
+Saves of these consoles are in it too: {}.	이 본체들의 세이브도 들어 있어요: {}.
+This file could not be read as a {} game.	이 파일은 {} 게임으로 읽을 수 없었어요.
+The {} emulator stopped (error {}).	{} 에뮬레이터가 멈췄어요(오류 {}).
+Turn the picture	화면 돌리기
+Libraries in the small consoles' emulators	소형 본체 에뮬레이터의 라이브러리
+WonderSwan and WonderSwan Color games: Mednafen's, from Dox's Cygne, by the Mednafen and libretro teams. NEC V30MZ emulator by Bryan McPhail	WonderSwan 및 WonderSwan Color 게임: Dox의 Cygne에서 나온 Mednafen의 에뮬레이터, Mednafen 및 libretro 팀 제작. NEC V30MZ 에뮬레이터는 Bryan McPhail 제작
+WonderSwan and WonderSwan Color games play inside the app, with on-screen buttons or a controller.\n\nIt reads games as .ws and .wsc, or one inside a .zip. No BIOS is needed.\n\nGames played with the console held upright show that way by themselves, and the console has two crosses: on a controller, the second one is the right stick. If the picture lies on its side, tap Turn the picture in the game's menu.\n\nGames save by themselves in the app's ws/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.\n\nThis is new: we have not tested it on a phone yet.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	WonderSwan 및 WonderSwan Color 게임이 화면 버튼이나 컨트롤러로 앱 안에서 플레이돼요.\n\n.ws, .wsc 게임 또는 .zip 안의 하나를 읽어요. BIOS는 필요 없어요.\n\n본체를 세워서 하는 게임은 저절로 그렇게 표시되고, 본체에는 십자 버튼이 두 개 있어요. 컨트롤러에서는 오른쪽 스틱이 두 번째예요. 화면이 옆으로 누워 있으면 게임 메뉴의 '화면 돌리기'를 탭하세요.\n\n게임은 앱의 ws/saves 폴더에 스스로 저장해요. 게임 메뉴(≡ 버튼이나 뒤로)에서 상태를 저장하고 불러와요.\n\n새 기능이에요: 아직 휴대폰에서 테스트하지 않았어요.\n\n게임은 내가 가진 게임의 덤프여야 해요. 앱은 게임을 담고 있지 않고 다운로드하지도 않아요.\n\n다음 화면에서 '게임 폴더 추가'를 탭하고 게임이 있는 폴더를 선택하세요.
 The PlayStation emulator stopped (error {}).	PlayStation 에뮬레이터가 멈췄어요(오류 {}).
 The game could not be copied to the app's own folder. Check that the phone has free space.	게임을 앱 자체 폴더에 복사할 수 없었어요. 휴대폰에 여유 공간이 있는지 확인하세요.
 This disc also needs the file {}, and the folder it was opened from does not show it to the app. Put the games in a folder of the phone's own storage and add that folder.	이 디스크에는 {} 파일도 필요한데, 연 폴더가 앱에 그 파일을 보여주지 않아요. 게임을 휴대폰 자체 저장 공간의 폴더에 넣고 그 폴더를 추가하세요.
