@@ -5768,8 +5768,8 @@ int vka_tex_id_in_pass(int id) {
     pthread_mutex_unlock(&g_tmu);
     return r;
 }
-typedef struct { int id; uint8_t dim; uint32_t ver, gen; vka_img *im; VkImageView v; VkFormat fmt; vksm_stamp stamp; } vmemo;   // PEANUTS: keep the view's resolved format with its handle
-static vmemo g_vm[8192];   // PEANUTS
+typedef struct { _Alignas(64) int id; uint8_t dim; uint32_t ver, gen; vka_img *im; VkImageView v; VkFormat fmt; vksm_stamp stamp; } vmemo;   // PEANUTS: keep the view's resolved format with its handle
+static _Alignas(64) vmemo g_vm[8192];   // PEANUTS
 static inline vmemo *vm_slot(int id, uint8_t dim) { return &g_vm[(((unsigned)id * 2654435761u) ^ ((unsigned)dim * 40503u)) & 8191]; }   // PEANUTS
 static inline int vm_hit(const vmemo *m, int id, uint8_t dim) {
     return m->id == id && m->dim == dim && g_tver && m->ver == atomic_load_explicit(&g_tver[id], memory_order_acquire) && m->gen == atomic_load_explicit(&g_tgen, memory_order_acquire) && vksm_stamp_valid(g_tmap_gen, m->stamp) && !in_fb(m->im);   // PEANUTS(upstream-candidate)
@@ -6463,8 +6463,9 @@ VkSampler vka_samp_id_rec(int id, VkFormat fmt) {
     return s;
 }
 // PEANUTS: combined image+sampler descriptor memo for the recording thread (avoids separate buffer check, view lookup, frame/fence queries, and sampler lookup on cache hit)
-typedef struct { int tid, sid; uint8_t dim; uint32_t tver, sver, gen; vka_img *im; VkImageView v; VkSampler s; vksm_stamp stamp; } ismemo;
-static ismemo g_ism[4096];
+// 3DECKER-NX: an entry a cache line (56 bytes otherwise, on two lines three times in four), and g_vm's too
+typedef struct { _Alignas(64) int tid; int sid; uint8_t dim; uint32_t tver, sver, gen; vka_img *im; VkImageView v; VkSampler s; vksm_stamp stamp; } ismemo;
+static _Alignas(64) ismemo g_ism[4096];
 int vka_tex_img_samp_rec(int tid, int sid, VkCommandBuffer cb, uint8_t dim, uint64_t frame, uint64_t fence, VkImageView *out_v, VkSampler *out_s) {
     if (tid <= 0 || tid >= (1 << 20) || sid < 0 || sid >= 4096 * 8) return 0;   // PEANUTS(upstream-candidate): 32,768 sampler IDs, every pool's span (bindless_init_once)
     if (g_tisbuf && atomic_load_explicit(&g_tisbuf[tid], memory_order_acquire)) return 0;
