@@ -42,6 +42,7 @@ public final class ReimportTest {
                     case "mark": System.out.println(PackNote.markStale(d)); break;
                     case "built": PackNote.built(d, Long.parseLong(a[3]), Long.parseLong(a[4])); break;
                     case "without": { long[] w = PackNote.without(d); System.out.println(w == null ? "none" : w[0] + " of " + w[1]); break; }
+                    case "addons": if (a.length > 3) PackNote.markAddonsRead(d); else System.out.println(PackNote.addonsRead(d)); break;   // 3DECKER-NX: addons [mark]
                     case "failed": {   // failed [<n> <total>]: writes the row with both, else prints it
                         if (a.length > 3) { PackNote.failed(d, Long.parseLong(a[3]), Long.parseLong(a[4])); break; }
                         long[] f = PackNote.failed(d); System.out.println(f == null ? "none" : f[0] + " of " + f[1]); break;
@@ -162,6 +163,14 @@ class Logic(unittest.TestCase):
         self.java('note', d, 'built', 0, 0)
         self.assertEqual(self.java('note', d, 'without'), 'none')
         self.assertFalse((d / 'peanuts-pack.tsv').exists())
+
+    def test_the_addons_were_read_once(self):
+        """3DECKER-NX: add-ons without a shader must not ask for a build after every build (Prepare.addonsUnread)"""
+        d = self.pack('addons')
+        self.assertEqual(self.java('note', d, 'addons'), 'false', 'a pack of an app from before')
+        self.java('note', d, 'addons', 'mark')
+        self.java('note', d, 'built', 0, 0)
+        self.assertEqual(self.java('note', d, 'addons'), 'true', 'the end of the build keeps it')
 
     def test_shaders_the_translator_could_not_make(self):
         d = self.pack('failed')

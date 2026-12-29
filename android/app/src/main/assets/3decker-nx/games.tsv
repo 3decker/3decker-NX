@@ -997,7 +997,7 @@ id	console	name	versions	status	why	added
 0100E95004038000	Switch 1	Xenoblade Chronicles 2	2.1.0	profile		1.4.0-
 0100F3400332C000	Switch 1	Xenoblade Chronicles 2 (Japan)	3.0.1	profile		1.7.1
 0100C9F009F7A000	Switch 1	Xenoblade Chronicles 2: Torna - The Golden Country	2.0.1	untested	readme	1.9.4
-010074F013262000	Switch 1	Xenoblade Chronicles 3	2.2.1	profile		1.4.0-
+010074F013262000	Switch 1	Xenoblade Chronicles 3	2.2.1	tested	history	1.4.0-
 0100453019AA8000	Switch 1	Xenoblade Chronicles X: Definitive Edition	1.0.2	profile		1.4.0-
 0100FF500E34A000	Switch 1	Xenoblade Chronicles: Definitive Edition	1.1.2	profile		1.4.0-
 010029F01BA3E000	Switch 1	Xuan Yuan Sword 7	1.0.0	untested	readme	2.0.4

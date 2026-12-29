@@ -4660,6 +4660,25 @@
    "area": "app"
   },
   {
+   "id": "2.0.6-shaders-dlc",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [
+    "010074F013262000"
+   ],
+   "kind": "gráficos",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se dibuja el contenido del DLC: los héroes, los trajes y las zonas que trae ya no quedan invisibles ni negros. Prepara el juego otra vez con el DLC para tenerlo.",
+    "pt": "O conteúdo do DLC é desenhado: os heróis, os trajes e as áreas que ele traz não ficam mais invisíveis nem pretos. Prepare o jogo de novo com o DLC para ter isso.",
+    "en": "The DLC content is drawn: the heroes, costumes and areas it brings are no longer invisible or black. Prepare the game again with the DLC to get it."
+   },
+   "rebuild": true
+  },
+  {
    "id": "2.0.6-nup-orden-carpetas",
    "version": "2.0.6",
    "date": "-",

@@ -337,6 +337,7 @@ DM_SPARSE3D_STD	developer	Graphics			text			both
 DM_SPIN	developer	Performance			text			both						
 DM_SPIN_EARLY	developer	Game			text			both						
 DM_SPIN_LIST	developer	Diagnostics			text			both						
+DM_SPLIT_ADDONS	developer	Packing			text			both						
 DM_SPLIT_DECODER	internal	Diagnostics			text			both						set by the shader split for its own workers
 DM_SPLIT_DECODER_OFF	internal	Diagnostics			text			both						set by the shader split for its own rerun
 DM_SPLIT_DIFF_DIR	developer	Diagnostics			text			both						

@@ -363,6 +363,9 @@ public final class Job {
         }
     }
 
+    /** 3DECKER-NX: whether this job made shaders, not only code: the step writes its count when it starts */
+    synchronized boolean shadersRan() { return o.has("shaders_failed"); }
+
     /** PEANUTS: keep the failed and total shader counts for the final build message. */
     synchronized void shadersFailed(long n, long of) {
         try {

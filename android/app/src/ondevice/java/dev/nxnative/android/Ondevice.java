@@ -635,15 +635,15 @@ public final class Ondevice {
             if (f.pack != null) {
                 File pd = f.packDir;
                 String lp = PackCheck.shaders(pd, r.titleId);
-                boolean code = f.build != null || again && !Boolean.TRUE.equals(f.code), shaders = lp != null;
+                boolean code = f.build != null || again && !Boolean.TRUE.equals(f.code), shaders = lp != null || dev.peanuts.build.BuildPipeline.addonsUnread(a, pd, r.titleId);   // 3DECKER-NX: addonsUnread
                 if (!code && !shaders) { adopt(r, pd, false, false); return; }
                 Runnable redo = () -> adopt(r, pd, code, shaders);
                 if (start) { redo.run(); return; }
-                int delta = shaders ? deltaShaders(pd, r.titleId) : -1;
+                int delta = lp != null ? deltaShaders(pd, r.titleId) : -1;
                 String what = code && shaders ? (delta >= 0 ? "Converting the game's code takes a few minutes. " + shadersText(pd, r.titleId)   // PEANUTS: build text in the player's words (0.1.8)
                                 : "Converting the game's code takes a few minutes. Then the app makes its shaders for this phone, " + ShaderLibs.jobMinutesText(Profile.of(r.titleId).shaderTotal) + ", in the background.")
                         : code ? "Converting the game's code takes a few minutes, in the background. The shaders are up to date."
-                        : shadersText(pd, r.titleId);
+                        : lp != null ? shadersText(pd, r.titleId) : "Making the game's shaders for this phone, " + ShaderLibs.minutesText(Profile.of(r.titleId).shaderTotal) + ", in the background.";
                 String why = (f.build != null ? f.build + "\n\n" : again && code ? "The build's game code was made by other tools than this app's.\n\n" : "") + (lp != null ? lp + "\n\n" : "");
                 Ui.explain(a, code ? "Update the build?" : "Make the shaders?", what, why + "Build: " + pd)
                         .setPositiveButton(code ? "Prepare again" : "Prepare", (d, w) -> redo.run())
