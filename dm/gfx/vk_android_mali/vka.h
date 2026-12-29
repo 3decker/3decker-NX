@@ -682,6 +682,7 @@ int vka_tex_id_in_pass_rec(int id, uint8_t dim);
 int vka_tex_id_target(int id);                      // the NVN target texture ID id stands for (its view's), -1 = not registered
 int vka_tex_id_size(int id, uint32_t *w, uint32_t *h);   // 3DECKER-NX: the texels of its (view's) first level as the game made it, not its image's (which may be scaled or shared); 0 = not registered
 int vka_tex_id_buffer(int id, uint64_t *addr, uint32_t *elems, int *format);   // a buffer texture: its storage's guest address, elements and NVN format; 0 = not one
+int vka_tex_zero(int base);                         // 3DECKER-NX: the direct texture ID of a registered slot 0, or 0 (vka_bind.h vka_bind_tex_zero)
 int vka_tex_id_is_buffer(int id);                   // texture ID id was registered as a buffer texture (no lock)
 // ---------- Buffer textures (vka_tbuf.c) ----------
 VkBufferView vka_tbuf_view(int id, int storage);     // a texel buffer view over buffer texture id's guest memory; VK_NULL_HANDLE = none (logged)

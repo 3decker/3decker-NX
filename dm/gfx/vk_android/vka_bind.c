@@ -28,6 +28,7 @@ int vka_texu_elem = 1;
 static unsigned ubo_elem(const dmsh_vk_bind *b, unsigned k) { return b->count > 1 && vka_texu_elem ? (b->step ? b->step : 8u) * k : 0; }   // PEANUTS: step (an array read by record, dmsh_abi_vk.h)
 // PEANUTS(upstream-candidate): a small pool's reserved IDs (below tex_first / samp_first) have no host entries: base + ID would land in the previous pool's range (nvn_dpool.h)
 static int samp_host(const vka_bstate *s, int x) { return x && x >= s->samp_first ? x + s->samp_base : 0; }
+int (*vka_bind_tex_zero)(int base);   // 3DECKER-NX
 static int ubo_tex_id(const vka_bstate *s, uint32_t h) { int t = (int)(h & 0xfffff); return t && t >= s->tex_first ? t + s->tex_base : 0; }
 static int ubo_samp_id(const vka_bstate *s, uint32_t h) { return samp_host(s, (int)(h >> 20)); }
 
@@ -101,6 +102,10 @@ int vka_walk(const vka_bstate *s, int st, const dmsh_vk_entry *e, const dmsh_vk_
                         : b->kind == DMSH_VK_KIND_TEX_C2A ? ubo_tex_id(s, (uint32_t)vka_c2_handle(s, st, b->off + 8u * k))   // PEANUTS(upstream-candidate)
                         : noslot ? 0 : ubo_tex_id(s, (uint32_t)vka_tex_slot(s, st, (unsigned)reg));
                 int sid = orh ? ubo_samp_id(s, oh) : b->skind ? samp_of(s, st, b, k, rd, ctx) : 0;
+                // 3DECKER-NX: from Peanuts Native #3236 (Filip722, GPL-3.0). STORY OF SEASONS: Friends of Mineral Town registers its depth texture at slot 0. Only a combined handle
+                // that is not 0 (its sampler) can name it: an empty slot, a separate sampler or half of a split handle still binds no texture. A small pool has no such slot
+                if (!tid && sid && !noslot && b->kind == DMSH_VK_KIND_TEX && b->skind == DMSH_VK_KIND_SAMP_TEX && reg == b->sreg && reg < DMSH_SEPTEX_SLOT0 && !s->tex_first && vka_bind_tex_zero)
+                    tid = vka_bind_tex_zero(s->tex_base);
                 if (tid) { r.what = VKA_R_TEX; r.tid = tid; r.sid = sid; }
                 break; }
             case DMSH_VK_KIND_TBUF: {
