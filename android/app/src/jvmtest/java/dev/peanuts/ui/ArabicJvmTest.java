@@ -15,6 +15,7 @@ public final class ArabicJvmTest {
 
     public static void main(String[] a) {
         names();
+        measures();
         counted();
         search();
         dates();
@@ -25,7 +26,7 @@ public final class ArabicJvmTest {
     private static void names() {
         eq(Lang.fill("{} جاهزة.", "Zelda: Echoes (v1.0.1)"), LRI + "Zelda: Echoes (v1.0.1)" + PDI + " جاهزة.");
         eq(Lang.fill("{} جاهزة.", "لعبتي"), "لعبتي جاهزة.");
-        eq(Lang.fill("اكتمل {}", "61%"), "اكتمل 61%");
+        eq(Lang.fill("اكتمل {}", "61%"), "اكتمل " + LRI + "61%" + PDI);
         eq(Lang.fill("اكتمل {} من {}", 3, "1,890"), "اكتمل 3 من 1,890");
         eq(Lang.fill("يحتاج إلى {}", "1.2 GB"), "يحتاج إلى " + LRI + "1.2 GB" + PDI);
         eq(Lang.fill("{} is ready.", "Zelda"), "Zelda is ready.");   // no other language gets a mark
@@ -52,6 +53,27 @@ public final class ArabicJvmTest {
         eq(Lang.text("Driver: Turnip 27 (R2)", es), "Controlador: Turnip 27 (R2)");
         eq(Lang.text("SGSR 1, Ready", es), "SGSR 1, Listo");
         eq(Lang.text("Mario (v2) is ready.", es), "Mario (v2) está listo.");
+    }
+
+    /** Numbers with a unit or signs keep their order in an Arabic sentence; | marks the isolates */
+    private static void measures() {
+        String[] want = {"|3 h 19 min| آخر مرة 28 ديسمبر 2026", "لُعبت |3 h 19 min|", "الحجم |16.5 MB| من |1.2 GB|", "بمعدل |60 fps|", "اكتمل |61 %|", "اكتمل |61%|", "الإصدار |2.0.4-dev|", "التعريف |27.0.0-R4-patched|",
+                "في |2026-12-28|", "الدقة |1920\u00D71080|", "الحرارة |36 \u00B0C|، |-5 \u00B0C|", "الذاكرة |8.9/10.9 GB|", "الإزاحة |+5|", "الصورة |0.75x|", "مدة |4-8 min|", "Switch 2 \u00B7 |3 h 19 min| \u00B7 لعبة",
+                // what keeps its order by itself, or was isolated before
+                "الإصدار 2.0.4", "الساعة 14:05", "10-20 دقيقة", "3 ألعاب", "مع Turnip 27 MB", "في Switch 2", "3 h 19 min", "60 fps max", "", "لعبة"};
+        for (String w : want) {
+            StringBuilder b = new StringBuilder();
+            boolean in = false;
+            for (char c : w.toCharArray()) if (c == '|') { b.append(in ? PDI : LRI); in = !in; } else b.append(c);
+            eq(ArabicText.measured(w.replace("|", "")), b.toString());
+            eq(ArabicText.measured(b.toString()), b.toString());   // again at the next layout: nothing more
+        }
+        Map<String, String> m = new HashMap<>();
+        m.put("{} MB left", "بقي {} MB"); m.put("Speed", "السرعة");
+        eq(Lang.text("12 MB left", m), "بقي " + LRI + "12 MB" + PDI);
+        eq(Lang.fill("بقي {} MB", 12), "بقي " + LRI + "12 MB" + PDI);
+        eq(Lang.text("Speed: 60 fps", m), "السرعة: " + LRI + "60 fps" + PDI);
+        eq(ArabicText.lines("لُعبت 3 h 19 min"), "لُعبت " + LRI + "3 h 19 min" + PDI);
     }
 
     private static void counted() {

@@ -4650,6 +4650,23 @@
    ]
   },
   {
+   "id": "2.0.4-textos-arabe-y-frases",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En árabe, el tiempo de juego, los tamaños, los fps, las fechas y las versiones dentro de una frase ya deberían leerse en su orden: antes «3 h 19 min» salía como «h 19 min 3». Y en todos los idiomas, un texto que solo tenemos en inglés, como los del historial de un juego, ya no debería salir con las primeras palabras traducidas y el resto en inglés. En prueba.",
+    "pt": "Em árabe, o tempo de jogo, os tamanhos, os fps, as datas e as versões dentro de uma frase agora devem aparecer na ordem certa: antes «3 h 19 min» saía como «h 19 min 3». E em todos os idiomas, um texto que só temos em inglês, como os do histórico de um jogo, não deve mais sair com as primeiras palavras traduzidas e o resto em inglês. Em teste.",
+    "en": "In Arabic, the time played, sizes, fps, dates and versions inside a sentence should now read in their order: \"3 h 19 min\" used to show as \"h 19 min 3\". And in every language, a text we only have in English, such as those of a game's history, should no longer show its first words translated and the rest in English. Being tested."
+   },
+   "area": "idioma"
+  },
+  {
    "id": "2.0.4-switch2-sin-perfil",
    "version": "2.0.4",
    "date": "-",

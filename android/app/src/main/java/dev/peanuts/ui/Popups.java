@@ -555,8 +555,8 @@ public final class Popups {
                 all = wrapped;
             } else {
                 float room = s.room(true);
-                CharSequence first = TextUtils.ellipsize(s.rtl ? ArabicText.isolate(item.text) : item.text, s.paint, room, TextUtils.TruncateAt.END);
-                CharSequence second = TextUtils.ellipsize(s.rtl ? ArabicText.isolate(item.line) : item.line, s.paint, room / LINE, TextUtils.TruncateAt.END);   // measured at the full size
+                CharSequence first = TextUtils.ellipsize(s.rtl ? ArabicText.lines(item.text) : item.text, s.paint, room, TextUtils.TruncateAt.END);
+                CharSequence second = TextUtils.ellipsize(s.rtl ? ArabicText.lines(item.line) : item.line, s.paint, room / LINE, TextUtils.TruncateAt.END);   // measured at the full size
                 SpannableString x = new SpannableString(first + "\n" + second);
                 x.setSpan(new RelativeSizeSpan(LINE), first.length() + 1, x.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 x.setSpan(QUIET, first.length() + 1, x.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
