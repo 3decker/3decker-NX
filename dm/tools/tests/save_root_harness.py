@@ -47,8 +47,8 @@ static void did(const char *what, const char *p) { if (trace) { fprintf(trace, "
 static int t_fsync(int fd) { syncs++; if (sync_at >= 0 && syncs >= sync_at && syncs < sync_at + sync_n) { errno = EIO; return -1; } int r = fsync(fd); if (!r) did("sync", fd == last_fd ? last_path : "?"); return r; }
 static int bad(const char *p, int how);
 static int t_rename(const char *a, const char *b) { step(); if (bad(b, 'r')) return -1; int r = rename(a, b); if (!r) did("from", a), did("to", b); return r; }
-static int t_unlink(const char *a) { step(); if (fail_unlink && strstr(a, fail_unlink)) { errno = EIO; return -1; } if (lie_unlink && strstr(a, lie_unlink)) return 0; int r = unlink(a); if (!r) did("gone", a); return r; }
-static int t_rmdir(const char *a) { step(); int r = rmdir(a); if (!r) did("gone", a); return r; }
+static int t_unlink(const char *a) { step(); if (bad(a, 'u')) return -1; if (fail_unlink && strstr(a, fail_unlink)) { errno = EIO; return -1; } if (lie_unlink && strstr(a, lie_unlink)) return 0; int r = unlink(a); if (!r) did("gone", a); return r; }
+static int t_rmdir(const char *a) { step(); if (bad(a, 'd')) return -1; int r = rmdir(a); if (!r) did("gone", a); return r; }
 static int t_mkdir(const char *a, int m) { step(); (void)m; if (full() || bad(a, 'o')) return -1; int r = mkdir(a, m); if (!r) did("made", a); return r; }
 static int t_remove(const char *a) { struct stat st; step(); int r = !lstat(a, &st) && S_ISDIR(st.st_mode) ? rmdir(a) : unlink(a); if (!r) did("gone", a); return r; }
 static ssize_t t_write(int fd, const void *b, size_t n) { step(); if (full()) return -1; if (fd == last_fd) did("write", last_path); return write(fd, b, n); }
@@ -290,12 +290,17 @@ static void failures(void) {
     CHECK(has("save:/a") && h_fs_Commit("save") == RES_OK && is("a", "first"), "changes nothing either");
     users = 2; put("save:/a", "lost"); remount(); CHECK(h_fs_Commit("save") == RES_OK && is("a", "first"), "with two users an Unmount drops what was not committed"); users = 1;
     restart(); { char p[1100]; host(p, sizeof p, "a"); rm_tree(S); } make_old(); CHECK(old_whole(), "a save again");
-    // a folder below the root deleted in part; and one whose delete changed nothing
+    // a folder below the root deleted in part; and one whose delete changed nothing (which the Switch 2 host refuses too: the storage did not do what the game asked)
+#ifdef DM_S2
+    const int nothing = 0;
+#else
+    const int nothing = 1;
+#endif
     CHECK(put("save:/d/c", "old c") == RES_OK && h_fs_Commit("save") == RES_OK, "two files in a folder");
     for (int k = 0; k < 4; k++) {
         fail_unlink = k & 1 ? "/c" : "/b"; Result r = (k / 2 ? h_fs_CleanDirRec : h_fs_DeleteDirRec)("save:/d"); int b = has("save:/d/b"), c = has("save:/d/c"); clean();
         CHECK(r != RES_OK, "a delete that fails"); int n = notices; r = h_fs_Commit("save");
-        CHECK(b && c ? r == RES_OK && notices == n : r != RES_OK && notices == n + 1, "refused when it deleted something, and only then");
+        CHECK(b && c && nothing ? r == RES_OK && notices == n : r != RES_OK && notices == n + 1, "refused when it deleted something");
         CHECK(is("d/b", "old b") && is("d/c", "old c") && is("a", "old"), "never half a folder in the committed save");
         CHECK(h_fs_Commit("save") == RES_OK, "and saving goes on");
     }
@@ -396,13 +401,42 @@ static int lists(int argc, char **argv) {   // <save folder> [STOP_AT]: both sav
     int a = is("a", "new") && is("z", NULL) && is("d/b", "old b") ? 1 : old_whole() ? 0 : 9, b = in(o, "m", "new m") && in(o, "k", "new k") ? 1 : in(o, "m", "old m") && in(o, "k", NULL) ? 0 : 9;
     return a == 9 || b == 9 || b > a ? 13 : 10 + a + b;   // 10 both old, 11 the first new, 12 both new
 }
+static void s2_deletes(void) {   // a delete the storage refused; the game does not look and commits
+    static const int storage[] = {EIO, ENOSPC, EROFS, EMFILE, ENOMEM}, name[] = {EPERM, EACCES, EINVAL, ENAMETOOLONG, ENOTSUP};
+    make_old(); CHECK(h_fs_CreateDirectory("save:/v") == RES_OK && h_fs_Commit("save") == RES_OK && old_whole(), "a save");
+    for (int k = 0; k < N(storage); k++) for (int m = 0; m < 6; m++) {   // a file, an empty folder, a folder and its contents, one emptied; then the folder that cannot be listed to find the name
+        CHECK(put("save:/n", "half") == RES_OK, "a change beside it"); bad_e = storage[k];
+        if (m < 4) { bad_name = m == 0 ? ".work/a" : m == 1 ? ".work/v" : ".work/d"; bad_how = m == 1 ? 'd' : 'u'; } else { bad_name = ".work"; bad_how = 'l'; }
+        Result r = m == 0 || m == 4 ? h_fs_DeleteFile("save:/a") : m == 1 || m == 5 ? h_fs_DeleteDir("save:/v") : m == 2 ? h_fs_DeleteDirRec("save:/d") : h_fs_CleanDirRec("save:/d"); clean();
+        CHECK(r != RES_OK && r != RES_PATH_NOT_FOUND && r != RES_DIR_NOT_EMPTY, "the game is told, and not that it is gone");
+        refused("a delete the storage refused: the Commit is refused");
+    }
+    // the reading of a folder stops on an error: the name after it is not "not found", for a delete, a new file nor a look
+    int seen = 0; { char q[1100]; for (const char *const *f = (const char *const[]){"a", "d", "z", "v", NULL}; *f; f++) { snprintf(q, sizeof q, "save:/%s", *f);
+        { char hp[1024]; cut_name = ".work"; PATH_LOCK(); errno = 0; int ok = host_path_ex(q, hp, sizeof hp, NULL, 0), e = errno; clean(); CHECK(ok || e == EIO, "found, or not read: never missing"); seen += !ok; } } }
+    CHECK(seen == 3, "one name is read before the listing stops"); cut_name = ".work"; CHECK(put("save:/new", "x") != RES_OK, "no new file in a folder that cannot be read"); refused("nor a Commit after it");
+    // a refusal of the name, or of an entry the app may not delete in a folder it can write, is an answer: it never stops the save
+    CHECK(put("save:/keep", "keep") == RES_OK && h_fs_Commit("save") == RES_OK, "a file");
+    for (int k = 0; k < N(name); k++) {
+        bad_name = ".work/keep"; bad_e = name[k]; bad_how = 'u'; int n = notices; CHECK(h_fs_DeleteFile("save:/keep") != RES_OK, "a refused delete"); clean();
+        CHECK(put("save:/n", "new n") == RES_OK && h_fs_Commit("save") == RES_OK && notices == n && is("n", "new n") && is("keep", "keep"), "does not stop the save");
+        CHECK(h_fs_DeleteFile("save:/n") == RES_OK && h_fs_Commit("save") == RES_OK, "nor the next");
+    }
+    // the answers of a console
+#ifndef _WIN32   // (unlink of a folder: EISDIR or EPERM there, EACCES on Windows)
+    CHECK(h_fs_DeleteFile("save:/d") == RES_PATH_NOT_FOUND, "a folder is no file");
+#endif
+    int n = notices; CHECK(put("save:/n", "new n") == RES_OK && h_fs_DeleteFile("save:/no") == RES_PATH_NOT_FOUND && h_fs_DeleteFile("save:/no/x") == RES_PATH_NOT_FOUND && h_fs_DeleteDir("save:/d") == RES_DIR_NOT_EMPTY
+          && h_fs_DeleteDir("save:/no") == RES_PATH_NOT_FOUND && h_fs_DeleteDir("save:/a") != RES_OK && h_fs_DeleteDirRec("save:/no") == RES_PATH_NOT_FOUND && h_fs_DeleteDirRec("save:/a") != RES_OK && h_fs_CleanDirRec("save:/no") == RES_PATH_NOT_FOUND && h_fs_CleanDirRec("save:/a") != RES_OK, "probes");
+    CHECK(h_fs_Commit("save") == RES_OK && notices == n && is("n", "new n"), "do not taint the save");
+}
 #endif
 int main(int argc, char **argv) {   // <what> <save folder> [STOP_AT [FULL_AT [FULL_N]]]
     snprintf(S, sizeof S, "%s", argv[2]); for (char *p = S; *p; p++) if (*p == '\\') *p = '/';
     if (!strcmp(argv[1], "all")) { char t[1000]; snprintf(t, sizeof t, "%s.temp", S); all(t); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
     if (!strcmp(argv[1], "failures")) { failures(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
 #ifdef DM_S2
-    static const struct { const char *what; void (*run)(void); } s2[] = {{"rename_ro", s2_rename_ro}, {"restore_left", s2_restore_left}, {"commit_list", s2_commit_list}};
+    static const struct { const char *what; void (*run)(void); } s2[] = {{"rename_ro", s2_rename_ro}, {"restore_left", s2_restore_left}, {"commit_list", s2_commit_list}, {"deletes", s2_deletes}};
     for (int i = 0; i < N(s2); i++) if (!strcmp(argv[1], s2[i].what)) { s2[i].run(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
     if (!strcmp(argv[1], "list") || !strcmp(argv[1], "looklist")) return lists(argc, argv);
 #endif

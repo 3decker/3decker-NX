@@ -25,6 +25,8 @@ class SaveRoot(SaveRootTests, unittest.TestCase):
 
     def test_saves_committed_together_are_all_saved_or_none_with_a_failed_write(self): self.own('commit_list')
 
+    def test_a_delete_the_storage_refused_is_not_committed_as_done(self): self.own('deletes')
+
     def test_a_stop_in_a_commit_of_two_saves_leaves_each_one_whole(self):
         def one(n):
             s = self.fresh('list', n); return self.run_('list', s, n).returncode, self.run_('looklist', s).returncode
