@@ -199,3 +199,11 @@ Not one fault. The reports of 1.8.3 to 2.0.2 with a log, by what ended the run:
 - **No memory left** on phones with 4 GB (#1892, #2657, #3288, #3427): Android closes the app.
 - **The driver ends a job** (#3528, 2.0.1, system driver, about 4 minutes in at 30 fps): `JOB_READ_FAULT` and `TERMINATED` with no address. #1796 and #2098 (Mali-G615, system driver) are read faults with an address. Which draw
   it was is not in the report.
+
+## 3decker-NX: stutter on Mali phones when textures are made (being tested)
+
+Reports #3811, #3712, #3769, #3699, #3635 and #3528: up to 3,873 waits for the GPU in a session (23.6 s, about 6 ms each), and 17 and 35 of them in one part of a frame, with as many dispatches and copies. The counts read as a game that compresses textures on the GPU (a dispatch writes the blocks, a copy brings them into the texture). Mali phones have no such
+formats, so the copy is decoded, and until now the replay sent its work, waited for the GPU, read the blocks back and decoded them on the CPU, once for each copy. `DM_VK_MALI_BC_COPY_GPU` (on in this game;
+`0` = as before) decodes them on the GPU in the same command buffer, without the wait. In a synthetic test on a PC (17 copies written by the GPU, a software Vulkan driver) the waits go from 17 to 0 and the
+texels are the same within 1 of 255. Not tested with the game, nor on a Mali phone: how much time a frame gets back is not known, and the GPU's own work grows a little. The `replay:` part of a `[longframe]`
+line (`waits for the GPU's results`) shows whether waits are left.

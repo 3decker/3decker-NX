@@ -21,6 +21,7 @@
 #include "vka_cmdhandle.h"   // 3DECKER-NX: a handle that names no record is left out, as the standard tree (a87a44544; first audit C-3)
 #include "vka_rtown.h"
 #include "vka_rectime.h"
+#include "vka_bc1alpha.h"
 #include "vka_skipwarn.h"
 #include "vka_warmnote.h"   // PEANUTS
 #include "vka_bc_dec.h"
@@ -1514,6 +1515,36 @@ static void flush_wait_cb(void) {
     vka_draw_cb_switch(g_cb);
 }
 static vka_rct g_rct;   // 3DECKER-NX: the time by kind of record (vka_rectime.h), written by the thread that records
+// 3DECKER-NX: DM_VK_MALI_BC_COPY_GPU. A copy into a compressed texture whose blocks the GPU wrote (a game that compresses on the GPU, one dispatch and one copy a texture): the
+// path below submits, waits for the GPU, reads the blocks back and decodes them on the CPU, once per copy: 6-15 ms each in the reports, 17 and 35 in one part of a frame
+// (FIFA 23 #3811; 3,873 waits, 23.6 s in #3712). Here the GPU takes them where they are, in the same command buffer: the rows into scratch, the compute decoder, and the caller's
+// copy into the image. 1: *out holds the decoded texels; 0: the path below takes it
+static int bc_copy_on_gpu(vka_img *im, const p_copy_b2t *c, uint64_t span, size_t row, size_t img, size_t rows, int nz, int bw, int bpb, vka_span *out) {
+    if (!VKA_ENV("DM_VK_MALI_BC_COPY_GPU", 0) || !vka_bc_gpu_supported(im->d.format)) return 0;
+    if ((im->d.format == 0x4A || im->d.format == 0x4C) && im->f.vk != VK_FORMAT_R8G8B8A8_SNORM) return 0;   // (as vka_bc_gpu_want)
+    const uint32_t w = (uint32_t)c->r.width, h = (uint32_t)c->r.height, grid_w = (w + (uint32_t)bw - 1) / (uint32_t)bw, *lim = V.props.limits.maxComputeWorkGroupCount;
+    const size_t pitch = (size_t)grid_w * (size_t)bpb, slice = pitch * rows;
+    const VkDeviceSize in = (VkDeviceSize)slice * (VkDeviceSize)nz, dec = (VkDeviceSize)w * h * (VkDeviceSize)vka_bc_dst_bpp(im->d.format) * (VkDeviceSize)nz, al = V.sb_align ? V.sb_align : 256;
+    if ((w + 7) / 8 > lim[0] || (h + 7) / 8 > lim[1] || (uint32_t)nz > lim[2] || (V.sb_range && (in > V.sb_range || dec > V.sb_range)) || !vka_bc_gpu_init()) return 0;
+    VkBuffer b; VkDeviceSize o; vka_span s_in = {0};
+    if (!vka_gpu_addr(c->src, span, &b, &o) || !vka_scratch(in, al, &s_in) || !vka_scratch(dec, al, out)) return 0;
+    vka_tex_gw_sync_cpu_to_gpu_src(c->src, span, 1, M6E_SRC_EXEC_COPY);   // the parts of the range the GPU did not write
+    VkMemoryBarrier mb = {VK_STRUCTURE_TYPE_MEMORY_BARRIER, .srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT, .dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT};
+    vk.vkCmdPipelineBarrier(g_cb, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 1, &mb, 0, NULL, 0, NULL);   // (the wait below stood for it)
+    VkBufferCopy rg[64]; uint32_t n = 0;
+    const size_t each = row == pitch ? 1 : rows, len = row == pitch ? slice : pitch;   // packed rows: a slice at once
+    for (int z = 0; z < nz; z++) for (size_t y = 0; y < each; y++) {
+        rg[n++] = (VkBufferCopy){o + (VkDeviceSize)z * img + (VkDeviceSize)y * row, s_in.off + (VkDeviceSize)z * slice + (VkDeviceSize)y * pitch, len};
+        if (n == 64 || (z == nz - 1 && y == each - 1)) { vk.vkCmdCopyBuffer(g_cb, b, s_in.buf, n, rg); n = 0; }
+    }
+    mb.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT; mb.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+    vk.vkCmdPipelineBarrier(g_cb, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, 0, 1, &mb, 0, NULL, 0, NULL);
+    uint64_t t0 = now_ns();   // RGB_DXT1 as RGBA_DXT1: the CPU decoder leaves the three-colour blocks' fourth texel transparent, and a copy must not look different for where it is decoded
+    if (!vka_bc_gpu_dispatch(g_cb, bc1a_fmt(im->d.format, 1), s_in.buf, s_in.off, in, out->buf, out->off, dec, w, h, (uint32_t)nz, grid_w, (uint32_t)rows)) return 0;
+    vka_bc_prof_gpu_note(VKA_BC_SITE_COPY_BT, im->serial, im->d.format, w, h, in, dec, now_ns() - t0, 0, in + dec, 1);
+    static _Atomic int said; if (!atomic_exchange(&said, 1)) VLOG("a copy into a compressed texture of blocks the GPU wrote is decoded on the GPU, without waiting for it (DM_VK_MALI_BC_COPY_GPU): serial %llu format %#x, %ux%u", (unsigned long long)im->serial, im->d.format, w, h);
+    return 1;
+}
 // Buffer ↔ texture: c->src is the buffer's guest address. Rows are SetCopyRowStride bytes apart (tightly packed without it), layers / slices SetCopyImageStride
 static void copy_bt(const p_copy_b2t *c, int to_tex) {
     g_part_info[g_cur_slot][g_cur_part < NCHUNK + 1 ? g_cur_part : NCHUNK].copies++;
@@ -1545,7 +1576,11 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
             VRED_ONCE("CopyTextureToBuffer from Mali software-decoded BCn texture not supported; skipped");
             return;
         }
-        if (V.mali_staging && vka_tex_gw_since(c->src, span, 0)) {
+        const uint32_t dst_bpp = (uint32_t)vka_bc_dst_bpp(im->d.format);
+        const int by_gpu = V.mali_staging && vka_tex_gw_since(c->src, span, 0);   // the GPU wrote (part of) the blocks
+        vka_span s_dec = {0}; int used_gpu_dec = by_gpu && bc_copy_on_gpu(im, c, span, row, img, rows, nz, native_bw, native_bpb, &s_dec);
+        if (used_gpu_dec) goto decoded;
+        if (by_gpu) {
             uint64_t rwt0 = now_ns();
             if (VKA_ENV("DM_VK_MALI_BATCH_READBACK", 1)) {
                 int need_flush = 0; uint64_t wait_fence = 0;
@@ -1581,7 +1616,6 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
         }
         uint64_t bc_rb_ns = now_ns() - bc_rb_t0;
 
-        uint32_t dst_bpp = (uint32_t)vka_bc_dst_bpp(im->d.format);
         size_t dec_span = (size_t)c->r.width * c->r.height * dst_bpp * (size_t)nz;
         uint32_t grid_w = (c->r.width + native_bw - 1) / native_bw;
         size_t packed_pitch = (size_t)grid_w * native_bpb;
@@ -1590,8 +1624,8 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
 
         int fb_reason = 0;
         int want_gpu = vka_bc_gpu_want(im, im->d.format, (uint32_t)c->r.width, (uint32_t)c->r.height, &fb_reason);
-        vka_span s_in = {0}, s_dec = {0};
-        int use_gpu = 0, used_gpu_dec = 0;
+        vka_span s_in = {0};
+        int use_gpu = 0;
         if (want_gpu) {
             VkDeviceSize align = V.sb_align ? V.sb_align : 256;
             if (vka_scratch(packed_total, align, &s_in) && vka_scratch(dec_span, align, &s_dec)) {
@@ -1670,6 +1704,7 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
                              packed_total, dec_span, bc_cpu_ns, bc_rb_ns);
         }
 
+decoded:
         if (im->mali_astc_out && !is3d) {
             int astc_ok = 1;
             for (int z = 0; z < nz; z++) {
@@ -1708,6 +1743,7 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
             }
             vk.vkCmdCopyBufferToImage(g_cb, s_dec.buf, im->img, VK_IMAGE_LAYOUT_GENERAL, (uint32_t)n, rg);
         }
+        if (used_gpu_dec || im->mali_astc_out) vka_dyn_invalidate();   // 3DECKER-NX: the decoder's set took the place of the dispatches' last push (vka_draw.c push_same)
         vka_img_written(im);
         g_stat_ops++;
         mali_xfer_barrier(g_cb);
