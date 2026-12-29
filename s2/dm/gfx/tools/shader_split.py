@@ -1279,13 +1279,20 @@ def cpk_jobs(files, parts=64, names=None):
     return jobs, {p for p, _, _ in with_head}
 
 def cpk_shaders(path, rel, ents, out):
-    """A range of CPK entries (cpk_jobs), each decoded (CRILAYLA or stored) and scanned like a loose file"""
-    import cpk
+    """A range of CPK entries (cpk_jobs), each decoded (CRILAYLA or stored) and scanned like a loose file → the Unity bundles' pass pairs"""
+    import cpk, unityfs
+    pairs = set()
     for e in ents:
         try: d = cpk.read(path, e)
         except (ValueError, IndexError) as x:   # a compression cpk.py does not decode: the entry is left out, and the split goes on
             print(f'[RED] /{rel}/{e[0]}: {x}; not scanned', flush=True); continue
-        scan_blob(d, f'/{rel}/{e[0]}', out)
+        asset = unityfs.bundle_payload(d) if COMMON is not None else None
+        if asset is None: scan_blob(d, f'/{rel}/{e[0]}', out); continue
+        member = []   # a Unity bundle (Ace Angler: Fishing Spirits, by nxnative's notes); one without type trees takes unityfs.py's layouts at once
+        try: pairs |= unity_shaders(asset, f'/{rel}/{e[0]}', member, {**{k: unityfs.known_tree(*k) for k in unityfs.KNOWN_TREES}, **(TREES or {})})
+        except unityfs.NoTree as x: print(f'[RED] /{rel}/{e[0]}: {x}; not scanned', flush=True)
+        out.extend(member)
+    return pairs
 
 # Media.Vision's MVGL archives in their 64-bit layout (Digimon Story Time Stranger, 010062E01FE0C000: 176,835 entries in app_0.nx64.mvgl, 6.2 GB; The Hundred Line -Last Defense Academy-,
 # 010093C0215B4000). Read whole, the 6.2 GB archive failed on macOS (one read() of more than 2 GB: OSError EINVAL) and gave no shader. Its shaders are the archive's 'shad' entries (the
@@ -3789,9 +3796,11 @@ def unsized(d, where):
     print(f'[RED] {where}: a size-prefixed frame that did not open ({why}): the file is read as it is', flush=True)   # a container that stays closed holds its shaders unread
     return d
 
+UNITY_NVN2_HEADER = '<37i'   # Unity's Switch 2 program code: four arrays of nine slots and one more word (nxnative)
 def unity_program(code, where, stage=None):
     """Unity's Switch program code → [(stage, control, code)]; stage = the subprogram's stage from m_ParsedForm, which only the pre-2019.3 layout needs"""
-    if len(code) >= 0x14 and code[0x10:0x14] == CTL_MAGIC:   # before 2019.3: 0x10 header + control section + code area, one stage
+    nvn2 = nvn2_ctl(code[struct.calcsize(UNITY_NVN2_HEADER):])
+    if not nvn2 and len(code) >= 0x14 and code[0x10:0x14] == CTL_MAGIC:   # before 2019.3: 0x10 header + control section + code area, one stage
         if stage is None: red(f'{where}: pre-2019.3 subprogram whose stage is not in m_ParsedForm')
         nctl, ncode = struct.unpack_from('<2i', code, 8); a = 0x10; end = a + nctl + ncode
         ctl, cd = code[a:a + nctl], code[a + nctl:end]
@@ -3799,13 +3808,17 @@ def unity_program(code, where, stage=None):
         if why: red(f'{where} {stage}: {why}')
         if end != len(code): red(f'{where}: program code is {len(code):#x} bytes, but control section + code area end at {end:#x}')
         return [(stage, ctl, cd)]
-    h = struct.unpack_from('<24i', code, 0); out = []; end = 0x60
-    for i, st in enumerate(NV_STAGES):
-        off, nctl, ncode = h[6 + i], h[12 + i], h[18 + i]
+    n, header = (9, UNITY_NVN2_HEADER) if nvn2 else (6, '<24i')
+    h = field(code, header, 0, where); out = []; start = end = struct.calcsize(header)
+    for i in range(n):
+        off, nctl, ncode = h[n + i], h[2 * n + i], h[3 * n + i]
         if off == -1: continue
-        a = 0x60 + off; ctl, cd = code[a:a + nctl], code[a + nctl:a + nctl + ncode]
-        why = check(where, st, ctl, cd) if a + nctl + ncode <= len(code) else 'block out of bounds'
-        if why: red(f'{where} {st}: {why}')
+        a = start + off
+        if min(off, nctl, ncode) < 0 or a + nctl + ncode > len(code): red(f'{where} slot {i}: block out of bounds')
+        ctl, cd = code[a:a + nctl], code[a + nctl:a + nctl + ncode]
+        st = (nvn2_stage(ctl, cd) if nvn2_ctl(ctl) else None) if nvn2 else NV_STAGES[i]
+        why = check(where, st, ctl, cd) if st else 'no NVN2 control section of a known stage'
+        if why: red(f'{where} {st or i}: {why}')
         out.append((st, ctl, cd)); end = max(end, a + nctl + ncode)
     if end != len(code): red(f'{where}: program code is {len(code):#x} bytes, but the stage blocks end at {end:#x}')
     return out
@@ -3842,10 +3855,11 @@ def unity_compute(x, base, trees):
                 for k in v['kernels']:
                     variants = k['uniqueVariants'] if 'uniqueVariants' in k else [p['second'] for p in k['variantMap']] if 'variantMap' in k else [k]
                     for i, u in enumerate(variants):
-                        where = f'{base}#{o["m_Name"]}#{k["name"]}.{i}'
+                        where = f'{base}#{o["m_Name"]}#{k["name"]["name"] if isinstance(k["name"], dict) else k["name"]}.{i}'   # (a FastPropertyName in Unity 5.5)
                         # a kernel variant with 0 bytes of code is no program (My Time at Sandrock's `shader` bundle: SkyboxCompute's CubemapFilteringSecondPassCS).
                         # unity_program raised on it, and the whole file went as unreadable, its 152 Shader objects with it
                         if not u['code']: empty.append(where); continue
+                        if v['targetRenderer'] not in (22, 29) and CTL_MAGIC not in u['code']: continue   # another renderer's (Unity's GraphicsDeviceType: 22 Switch, 29 Switch 2), as nxnative met in Unity 5.5
                         out.extend((where, st, ctl, cd) for st, ctl, cd in unity_program(u['code'], where, 'cs'))
         if empty: print(f'unity compute: {len(empty)} kernel variant(s) without code left out (first: {empty[0]})', flush=True)   # counted, not silent
     except unityfs.NoTree as e:
@@ -4835,8 +4849,8 @@ def scan_file_in(args):
         cra_shaders(path, rel, args[2], found)
         return rel, uniq_keys(found), var_pairs(found), trees
     if len(args) > 2 and head[:4] == CPK:   # entries of a CRI CPK (cpk_jobs)
-        cpk_shaders(path, rel, args[2], found)
-        return rel, uniq_keys(found), var_pairs(found), trees
+        pairs = cpk_shaders(path, rel, args[2], found)
+        return rel, uniq_keys(found), var_pairs(found) | {x if len(x) == 3 else (*x, 'prog') for x in pairs}, trees
     if len(args) > 2 and head[:4] == KPKA:   # entries of an RE Engine PAK (kpka_jobs)
         kpka_shaders(path, rel, args[2], found)
         return rel, uniq_keys(found), var_pairs(found), trees
@@ -4954,8 +4968,9 @@ def scan_buffer(d, path, rel, head, found, trees):
             d = head_d if len(head_d) >= struct.unpack_from('<I', d, 10)[0] else xnb_decompress(d)
         else:
             d = xnb_decompress(d)
-    if d[:8] == b'UnityFS\0' or (d[8:11] == b'\0\0\0' and __import__('unityfs').is_serialized(d)):
-        import unityfs
+    import unityfs
+    if COMMON is not None and (bundle := unityfs.bundle_payload(d)) is not None: d = bundle   # (one behind a short prefix or an XOR mask too)
+    if d[:8] == unityfs.UNITYFS or (d[8:11] == b'\0\0\0' and unityfs.is_serialized(d)):
         try: pairs = unity_shaders(d, '/' + rel, found, trees if not TREES else dict(TREES))
         except unityfs.NoTree: return rel, {}, set(), 'defer'
         return rel, uniq_keys(found), var_pairs(found) | {(a, b, 'prog') for a, b in pairs}, trees
