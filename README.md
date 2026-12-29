@@ -853,6 +853,9 @@ Only run on a Mac (Switch 1):
 | CrossCode | `01003D90058FC000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (967d2306, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.19 (v983040) |
 | POKKÉN TOURNAMENT DX | `0100B3F000BE2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (bff6a92e, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.3 (v458752) |
 | Monster Boy and the Cursed Kingdom | `01006F7001D10000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (05e9a1c0, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.5 (v327680) |
+| Night in the Woods | `0100921006A04000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (42cb2855, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
+| Dungeons 4 - Nintendo Switch™ Edition | `0100F7901971C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e230a129, by seedds; MIT), not tested yet in this app and never run on Android; update 1.11 (v589824) |
+| Plants vs. Zombies: Battle for Neighborville | `0100C56010FD8000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (bb5c4e32, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.4 (v262144) |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):

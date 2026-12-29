@@ -36,9 +36,54 @@ def _uleb(img, o):
         if not b & 0x80: return r, o
 
 
-def fde_table(img):
-    """[(function start, FDE offset)] from the eh_frame_hdr binary search table; empty when the module has no valid eh_frame_hdr (New Super Mario Bros. U Deluxe: a 32-bit module)"""
+def _cie_encoding(img, cie, ehs):
+    """The pointer encoding a CIE gives its FDEs (its 'R')"""
+    p = cie + 8; ver = img[p]; p += 1
+    aug = img[p:img.index(b'\0', p)]; p += len(aug) + 1
+    _, p = _uleb(img, p)                                  # code alignment
+    while img[p] & 0x80: p += 1                           # data alignment (sleb)
+    p += 1
+    p = p + 1 if ver == 1 else _uleb(img, p)[1]           # return address register
+    enc = 0
+    if aug.startswith(b'z'):
+        _, p = _uleb(img, p)
+        for ch in aug[1:]:
+            if ch == ord('R'): enc = img[p]; p += 1
+            elif ch == ord('P'): pe = img[p]; p += 1; p += _read(img, p, pe, ehs)[1]
+            elif ch == ord('L'): p += 1
+    return enc
+
+
+def table_omitted(img):
+    """Whether the module has an eh_frame_hdr that points to .eh_frame and says it carries no count and no search table (their encodings are 0xff, DW_EH_PE_omit): 8 bytes in all.
+    Night in the Woods 1.0.2 (SDK 3.5.2). Such a module stopped the rewrite before (KeyError: 15 on the count), so no build made before reads any other bytes here"""
     ehs, ehe = eh_frame_hdr(img)
+    return ehe - ehs >= 8 and img[ehs] == 1 and img[ehs + 1] != 0xFF and img[ehs + 2] == 0xFF
+
+
+def _frame_entries(img, o, ehs):
+    """[(function start, FDE offset)] read from the .eh_frame records themselves, from o to the zero terminator, for a header without a table. The linker leaves records of functions
+    it dropped: one whose start is the field itself (a zero displacement), offset 0, or an empty range names no function. After seedds/nxnative 42cb2855 (MIT)"""
+    cies, out = {}, []
+    while o + 8 <= len(img):
+        length, cid = struct.unpack_from('<II', img, o)
+        end = o + 4 + length
+        if length < 4 or length == 0xFFFFFFFF or end > len(img): break
+        if cid == 0: cies[o] = _cie_encoding(img, o, ehs)
+        elif cies.get(o + 4 - cid, 0xFF) != 0xFF:
+            enc = cies[o + 4 - cid]
+            pc, size = _read(img, o + 8, enc, ehs)
+            span, _ = _read(img, o + 8 + size, enc & 0xF, ehs)
+            if span > 0 and 0 < pc < len(img) and pc != o + 8: out.append((pc, o))
+        o = end
+    return sorted(out)
+
+
+def fde_table(img):
+    """[(function start, FDE offset)] from the eh_frame_hdr binary search table, or from the .eh_frame records when the header omits it (table_omitted);
+    empty when the module has no valid eh_frame_hdr (New Super Mario Bros. U Deluxe: a 32-bit module)"""
+    ehs, ehe = eh_frame_hdr(img)
+    if table_omitted(img): return _frame_entries(img, _read(img, ehs + 4, img[ehs + 1], ehs)[0], ehs)
     if ehe - ehs < 12 or img[ehs] != 1 or img[ehs + 3] in (0xFF, 0): return []
     _, penc, cenc, tenc = img[ehs:ehs + 4]
     o = ehs + 4
@@ -58,21 +103,7 @@ def fde_ranges(img):
     cies = {}
 
     def cie_encoding(cie):
-        if cie not in cies:
-            p = cie + 8; ver = img[p]; p += 1
-            aug = img[p:img.index(b'\0', p)]; p += len(aug) + 1
-            _, p = _uleb(img, p)                                  # code alignment
-            while img[p] & 0x80: p += 1                           # data alignment (sleb)
-            p += 1
-            p = p + 1 if ver == 1 else _uleb(img, p)[1]           # return address register
-            enc = 0
-            if aug.startswith(b'z'):
-                _, p = _uleb(img, p)
-                for ch in aug[1:]:
-                    if ch == ord('R'): enc = img[p]; p += 1
-                    elif ch == ord('P'): pe = img[p]; p += 1; p += _read(img, p, pe, ehs)[1]
-                    elif ch == ord('L'): p += 1
-            cies[cie] = enc
+        if cie not in cies: cies[cie] = _cie_encoding(img, cie, ehs)
         return cies[cie]
 
     out = []

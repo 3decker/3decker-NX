@@ -86,3 +86,4 @@ id	what	row	why
 01001CC00FA1A000	left	movie_eos_time	every game has it here: the output that ends a movie never carries an earlier time than its last picture
 0100E000276F6000	added	build | v0 | 1.0.0 | main=db4bdcde753000a91639f5c2fc36cf75 | subsdk0=bd9af3397f38608dba3f01510fd206e8 | sdk=b33804825108340e4cad9d080a636a3f	the release without the update, from davdxpx/peanuts-kits#472 (alexispiron and Shimirus), who played it on a phone
 0100E000276F6000	added	mem_used | 0x4a00000	the modules take 70 MiB, more than the default 64: the game stopped at its start on a phone (the same kit)
+0100C56010FD8000	added	shader_coverage_one | on	its pixel shaders discard a fragment by the coverage mask, which the translator here does not give: without it surfaces are black

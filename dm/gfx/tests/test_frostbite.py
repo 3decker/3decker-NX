@@ -1,6 +1,7 @@
 """frostbite.py on a synthetic Frostbite RomFS: layout.toc's install chunks, a superbundle toc whose one bundle has a CompiledBytecode resource and a texture, the bundle manifest in a cas file,
 the item's blocks (stored and through a decoder) and the VNVN record's code area and control section."""
 from pathlib import Path
+import shutil
 import struct
 import sys
 import tempfile
@@ -90,6 +91,41 @@ class FrostbiteTests(unittest.TestCase):
         (cas, off, stored), = res
         self.assertTrue(cas.endswith(str(Path('superbundlelayout', 'installpackage_00', 'cas_01.cas'))))   # PEANUTS: the host's separator throughout (Windows)
         self.assertEqual((off, stored), (len(self.man), len(self.items[0])))
+
+    # 3DECKER-NX: the earlier layout (Plants vs. Zombies: Battle for Neighborville), after seedds/nxnative's test
+    def older(self):
+        root = Path(self.root); shutil.rmtree(root / 'Data/NX')
+        chunks = dbo_obj('installChunks', [dbo_obj(None, [dbo_str('name', '/installchunks/first')]), dbo_obj(None, [dbo_str('name', 'installchunks/second')])], kind=1)
+        (root / 'Data/layout.toc').write_bytes(toc_file(dbo_obj(None, [dbo_obj('installManifest', [chunks])])))
+        body = struct.pack('>8I', fb.BUNDLE_MAGIC, 2, 0, 2, 0, 0x20 + 2 * (20 + 8 + 4 + 24), 0, 0) + bytes(40)
+        body += struct.pack('>6I', 0, 42, 8, 7, fb.COMPILED_BYTECODE, 5) + bytes(48) + b'example\0other\0'
+        man = struct.pack('>I', len(body)) + body
+        p = 32 + len(man)   # one cas id, then its two entries
+        sb = struct.pack('>8I', 32, len(man), p + 20, 2, p, p, p, 0) + man + struct.pack('>4B4I', 0, 1, 1, 2, 123, 30, 153, 9) + bytes([1, 0])
+        d = root / 'Data/Nx/sub'; d.mkdir(parents=True)
+        (d / 'test.sb').write_bytes(bytes(4) + sb)
+        (d / 'test.toc').write_bytes(toc_file(struct.pack('>24I', 0, 0x60, 1, *([0] * 21)) + struct.pack('>IIQ', 0, len(sb), 4)))
+        (d / 'empty.toc').write_bytes(toc_file(struct.pack('>24I', 0, 0x60, 0, *([0] * 21))))   # a table of no bundle needs no .sb
+        return d
+
+    def test_an_earlier_layout_reads_its_sb(self):
+        self.older()
+        self.assertEqual(fb.resources(self.root, fb.COMPILED_BYTECODE), {(str(Path(self.root, 'Patch/Nx/installchunks/second/cas_02.cas')), 123, 30): (42, 'example')})
+        self.assertEqual(fb.resources(self.root, 5), {(str(Path(self.root, 'Patch/Nx/installchunks/second/cas_02.cas')), 153, 9): (7, 'other')})
+
+    def test_an_earlier_layouts_damaged_file_is_named(self):
+        d = self.older(); good = (d / 'test.sb').read_bytes()
+        (d / 'test.sb').write_bytes(good[:-1]); self.damaged('test.toc', 'not inside the .sb')
+        b = bytearray(good); b[4 + 32 + 4] ^= 1; (d / 'test.sb').write_bytes(b); self.damaged('test.sb', 'no bundle manifest')
+        b = bytearray(good); b[-20] = 9; (d / 'test.sb').write_bytes(b); self.damaged('test.sb', 'no install chunk 9')
+        (d / 'test.sb').unlink(); self.damaged('test.sb', 'not there')
+
+    def test_a_layout_with_persistent_indices_never_looks_at_a_sb(self):   # the games read before
+        Path(self.root, 'Data/NX/test.sb').write_bytes(b'something else')
+        self.assertIsNone(fb.older_chunks(self.root)); self.assertEqual(len(fb.resources(self.root, fb.COMPILED_BYTECODE)), 1)
+
+    def test_older_oodle_codec(self):
+        self.assertEqual(fb.read(block(b'0123', 0x15, b'AA'), 0, 10, 4, lambda c, n: b'0123'), b'0123')
 
     def test_read_and_nvn_shader(self):
         (cas, off, stored), (size, _) = next(iter(fb.resources(self.root, fb.COMPILED_BYTECODE).items()))

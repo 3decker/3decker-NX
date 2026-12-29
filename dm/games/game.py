@@ -282,6 +282,7 @@ def header(g):
     if pgb not in ('sync', 'async'): sys.exit(f"{g.id}: pool_giveback must be sync or async: {pgb}")
     if g.get('shader_nested_zstd', 'off') not in ('on', 'off'): sys.exit(f"{g.id}: shader_nested_zstd must be on or off: {g.get('shader_nested_zstd')}")   # 3DECKER-NX: shader_split.py NESTED_ZSTD
     if g.get('shader_viewport_private', 'off') not in ('on', 'off'): sys.exit(f"{g.id}: shader_viewport_private must be on or off: {g.get('shader_viewport_private')}")   # 3DECKER-NX: vk_android_build.py finish_with
+    if g.get('shader_coverage_one', 'off') not in ('on', 'off'): sys.exit(f"{g.id}: shader_coverage_one must be on or off: {g.get('shader_coverage_one')}")   # 3DECKER-NX: shader_split.py covered_code
     if g.get('shader_seadprim', 'off') not in ('on', 'off'): sys.exit(f"{g.id}: shader_seadprim must be on or off: {g.get('shader_seadprim')}")   # 3DECKER-NX: shader_split.py SEADPRIM
     taf = g.get('tex_alias_formats', 'share')   # Android: textures of two formats over one memory (vka_tex.c same_shape; DM_VK_ALIAS_LEARN overrides): share one image, or separate where the game only reuses the memory
     if taf not in ('share', 'separate'): sys.exit(f"{g.id}: tex_alias_formats must be share or separate: {taf}")

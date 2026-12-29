@@ -2666,6 +2666,10 @@
    "console": "Switch 1",
    "name": "PAW Patrol Dino World"
   },
+  "0100921006A04000": {
+   "console": "Switch 1",
+   "name": "Night in the Woods"
+  },
   "0100926016012000": {
    "console": "Switch 1",
    "name": "PowerWash Simulator"
@@ -3462,6 +3466,10 @@
    "console": "Switch 1",
    "name": "Chained Echoes"
   },
+  "0100C56010FD8000": {
+   "console": "Switch 1",
+   "name": "Plants vs. Zombies: Battle for Neighborville"
+  },
   "0100C5D01128E000": {
    "console": "Switch 1",
    "name": "OlliOlli World"
@@ -4233,6 +4241,10 @@
   "0100F7300B24E000": {
    "console": "Switch 1",
    "name": "Sega Mega Drive Classics"
+  },
+  "0100F7901971C000": {
+   "console": "Switch 1",
+   "name": "Dungeons 4 - Nintendo Switch™ Edition"
   },
   "0100F7B002340000": {
    "console": "Switch 1",
@@ -5202,6 +5214,24 @@
    ]
   },
   {
+   "id": "2.0.4-perfil-plants-vs-zombies-battle-for-neighborville",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100C56010FD8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.0.4-perfil-paranormasight-the-seven-mysteries-of-honjo",
    "version": "2.0.4",
    "date": "-",
@@ -5278,6 +5308,24 @@
    "reports": [
     1592
    ]
+  },
+  {
+   "id": "2.0.4-perfil-night-in-the-woods",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100921006A04000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
   },
   {
    "id": "2.0.4-perfil-ni-no-kuni-wrath-of-the-white-witch",
@@ -5511,6 +5559,24 @@
     "es": "Ya se puede preparar desde la app, con la actualización 1.07. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
     "pt": "Já pode ser preparado pelo app, com a atualização 1.07. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.07. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.0.4-perfil-dungeons-4-nintendo-switch-edition",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100F7901971C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.11. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.11. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.11. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
   },
   {
