@@ -308,7 +308,7 @@ final class SaveUi {
                     }
                 }
                 long said = size(c);
-                if (got < said) throw new IOException(n + " was read only in part (" + got + " of " + said + " bytes), so nothing is imported: try again");
+                if (got < said) throw new IOException(n + " was read only in part (" + got + " of " + said + " bytes)");
             }
         }
     }
