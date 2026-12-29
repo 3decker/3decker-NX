@@ -1,0 +1,28 @@
+--- reports.js
++++ reports.js
+@@ -26,11 +26,23 @@
+     }
+     if (list.length < 100 || last === to + 1) end = true;
+   }
+-  return { reports, newest, left: to + PAGES * 100 - newest, gap: end ? null : { from: to + 1, to: last - 1, count: last - 1 - to } };
++  return { reports, newest, to, left: to + PAGES * 100 - newest, gap: end ? null : { from: to + 1, to: last - 1, count: last - 1 - to } };
++}
++
++// What the timer kept after snapshot.js (grow.js): { to, from: the snapshot.to they follow, rows: [{ n: issue, c: row for /compat or null, m: row for /community.tsv or null }] }. Without it, or
++// when KV does not answer, the pages go on from snapshot.js alone; strict: that throws instead
++export const KEY = "snap:rows";
++export async function kept(env, strict = false) {
++  const none = { to: SNAPSHOT.to, rows: [] };
++  try {
++    const k = env.LIMITS ? await env.LIMITS.get(KEY, "json") : null;
++    if (!k || !(k.to > SNAPSHOT.to) || !(k.from <= SNAPSHOT.to) || !Array.isArray(k.rows)) return none;   // from: with an older snapshot.js put back, the reports between are in neither
++    return { to: k.to, rows: k.rows.filter(r => r.n > SNAPSHOT.to) };
++  } catch (e) { if (strict) throw e; return none; }
+ }
+ 
+ export function stateHeaders(s) {
+-  return s ? { "X-Reports-Snapshot": String(SNAPSHOT.to), "X-Reports-Left": String(s.left), "X-Reports-Missing": String(s.gap ? s.gap.count : 0) } : {};
++  return s ? { "X-Reports-Snapshot": String(s.to), "X-Reports-Left": String(s.left), "X-Reports-Missing": String(s.gap ? s.gap.count : 0) } : {};
+ }
+ 
+ export function fromRow(fields, row) { const o = {}; for (let i = 0; i < fields.length; i++) o[fields[i]] = row[i]; return o; }

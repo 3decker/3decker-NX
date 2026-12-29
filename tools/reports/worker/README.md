@@ -184,7 +184,7 @@ voter marks change too, and opinions from before cannot be answered any more.
 
 # Reports Worker: the games each version added (`/compat`, after 2.0.5)
 
-> Not deployed yet.
+> Deployed on 2026-12-29.
 
 The compatibility page gets a list of the games by the version that added them, with a mark on the ones nobody has tested, and the version beside each game of
 its table. `/compat#new-2.0.4` opens it on that version, `#new-2.0.4-untested` and `#new-untested` on what is still to try.
@@ -195,3 +195,40 @@ its table. `/compat#new-2.0.4` opens it on that version, `#new-2.0.4-untested` a
 
 It reads `games.tsv` (its `added` column: `tools/compat/added.py`) and `community.tsv` from the public repository's `main`, so it follows each release by itself. Until `main`
 has that column the page looks as before, so either may go out first. It adds about 24 KB (compressed) to the page and draws 12 games until **Show more** is pressed.
+
+# Reports Worker: what was worked on in each game, loaded when a game is opened (`/compat`, after 2.0.5)
+
+> Deployed on 2026-12-29, with the list above.
+
+The texts were nine tenths of the page. Now the page has the games' names, 12 drawn until **Show more**, and `GET /compat?lang=<es|en|pt>&history=1` (no change in `worker.js`)
+gives the texts the first time a game is opened, once a visit. When they do not come in 20 seconds, or at all, the game says so, with **Try again** and the link to the versions' notes.
+The links `/compat#h-<title ID>` work as before.
+
+- `worked.js`: the section and that answer, over `history.js`. Copy beside `compat.js`; `compat.js.worked.patch` wires it in, on top of `compat.js.games.patch`.
+  **Deploying takes `worked.js` as a module too.**
+- `worked.test.mjs`: its tests. They need `history.js` beside them, so here they are skipped.
+
+With 4,518 reports and 1,077 games, in Spanish: 1,109 KB before, 391 KB now (151 and 76 KB with gzip), and 39 KB more, with gzip, when the first game is opened.
+
+# Reports Worker: the timer that keeps the newest reports (`grow.js`)
+
+> Deployed on 2026-12-29.
+
+About 1,200 reports a day arrive and the pages read 800 after `snapshot.js`, so a snapshot alone lasts less than a day. Once an hour the Worker adds the reports older than 6 hours, reduced
+to the same rows, to one value in KV (`LIMITS`, key `snap:rows`: 24 writes a day); `/compat` and `/community.tsv` count `snapshot.js`, those rows and, from GitHub, the newest ones.
+
+- `grow.js`: the timer. Copy beside `worker.js`; `reports.js.grow.patch`, `compat.js.grow.patch` (on top of `compat.js.worked.patch`), `community.js.grow.patch` and
+  `worker.js.grow.patch` (on top of `/reply`) wire it in; the first and third are made on the deployed files, not on the `community.js` here. **Deploying takes `grow.js` as a module too.**
+- The cron is `23 * * * *`. It is not in the upload: it is set once with Cloudflare's schedules API (`PUT …/workers/scripts/<name>/schedules`).
+- `grow.test.mjs`: its tests, beside the whole Worker.
+
+A label put after those 6 hours (`invalid`, `duplicate`) counts only when the snapshot is made anew. The value grows about 0.25 MB a day and each page reads it whole: a new
+snapshot at each version empties it. If the timer stops for some 9 hours it cannot catch up by itself (`X-Reports-Missing` says how many): deploy a new snapshot.
+
+# Reports Worker: the snapshot of the older reports (`snapshot-make.mjs`)
+
+What `tools/release/reports_snapshot.py refresh` runs in the folder `worker/` of the clone; the first one is not in that repository's `main`, so it is kept here. Copy both beside `compat.js`.
+
+- `snapshot-make.mjs`: `snapshot.js` from every report but the newest 200. Only what `/compat` and `/community.tsv` count stays: no GPU, phone, stars or fps of a report that does not say the game works
+  (but the fps of a slow one). The same rows as the first one for the reports up to #595.
+- `snapshot.test.mjs`: its tests, and that the `snapshot.js` beside it is whole.

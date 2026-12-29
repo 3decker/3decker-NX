@@ -1,15 +1,17 @@
 """3DECKER-NX: the reports Worker's snapshot of the older reports (worker/snapshot.js in 3decker/3decker-NX-reports), made anew, with an alarm.
 
-/compat and /community.tsv count the reports in the snapshot and, from GitHub, the newest ones (at most reports.js PAGES pages of 100). When more reports than
-that arrive after the snapshot, both pages say they are incomplete. So at each version:
+/compat and /community.tsv count the reports in the snapshot, those the Worker's timer keeps after it (grow.js, once an hour) and, from GitHub, the newest ones (at
+most reports.js PAGES pages of 100). No daily deploy is needed: the snapshot is made anew at each version, which also empties what the timer kept. If the timer stops,
+both pages end up incomplete, and the alarm says it before. So at each version:
 
   python -I tools/release/reports_snapshot.py refresh [--repo <clone>]    reads every report (gh api), writes snapshot.js in the clone and runs its tests
-  python -I tools/release/reports_snapshot.py check [--repo <clone>]      only the alarm: how many reports still fit, in the clone's snapshot and in the live Worker
+  python -I tools/release/reports_snapshot.py check [--repo <clone>]      only the alarm: how many reports still fit in the live Worker
 
 The clone of 3decker-NX-reports: --repo, else the environment's NX_REPORTS_REPO, else the folder 3decker-NX-reports beside this repository. This never commits,
 pushes or deploys: it prints what is left to do. Needs gh signed in, and Node.js (or VS Code, whose own Node it uses).
 
-Exit code: 0 done, 1 an error (the snapshot stays as it was), 3 the alarm: fewer than ALARM reports still fit, so deploy the Worker with a new snapshot now,
+Exit code: 0 done, 1 an error (the snapshot stays as it was), 3 the alarm: fewer than ALARM reports still fit in the live Worker (its timer
+is not keeping up), so deploy it with a new snapshot now,
 4 the live Worker did not say how many still fit, so the alarm is not known for it (the clone's work is done).
 """
 import argparse
@@ -140,12 +142,12 @@ def main(argv=None):
         return 1
     print(f'newest report #{newest}, the clone\'s snapshot covers up to #{to}')
     live = live_left()
-    lines = [alarm('the clone\'s snapshot', now), alarm('the live Worker', live)]
-    for text, _ in lines:
-        print(text)
+    print(f'the clone\'s snapshot alone: {now} more reports fit (between versions the Worker\'s timer keeps the newer ones)')
+    text, bad = alarm('the live Worker', live)
+    print(text)
     if a.what == 'refresh' and texts(w)[0] != before:
         print('left to do: commit and push worker/snapshot.js in the clone, and deploy the Worker with it')
-    return 3 if any(bad for _, bad in lines) else 4 if live is None else 0
+    return 3 if bad else 4 if live is None else 0
 
 
 if __name__ == '__main__':

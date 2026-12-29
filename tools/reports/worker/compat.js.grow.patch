@@ -1,0 +1,23 @@
+--- compat.js
++++ compat.js
+@@ -4,7 +4,7 @@
+ // or text the player wrote appears. Below it, each game's history from the app's history.json (history.js, worked.js), the same text the app's game page shows.
+ 
+ import { UPSTREAM } from "./upstream.js";
+-import { readReports, fromRow, stateHeaders } from "./reports.js";
++import { readReports, kept, fromRow, stateHeaders } from "./reports.js";
+ import { SNAPSHOT, COMPAT_FIELDS } from "./snapshot.js";
+ import { historyByGame, fetchHistory } from "./history.js";
+ import { workedHtml, workedAnswer } from "./worked.js";
+@@ -172,8 +172,9 @@
+   if (hit) return hit;
+   let rows = [], failed = false, hist = [], state = null, list = null;
+   // the history is extra: when it cannot be read the page still shows the reports (and is kept only a minute, as when they fail)
+-  const [rep, his, gam] = await Promise.allSettled([readReports(env, REPO, fromIssue), fetchHistory(), fetchGames()]);
+-  if (rep.status === "fulfilled") { state = rep.value; rows = buildTable(state.reports.concat(SNAPSHOT.compat.map(r => fromRow(COMPAT_FIELDS, r)))); } else failed = true;
++  const more = await kept(env);
++  const [rep, his, gam] = await Promise.allSettled([readReports(env, REPO, fromIssue, more.to), fetchHistory(), fetchGames()]);
++  if (rep.status === "fulfilled") { state = rep.value; rows = buildTable(state.reports.concat(more.rows.map(r => r.c).filter(Boolean).concat(SNAPSHOT.compat).map(r => fromRow(COMPAT_FIELDS, r)))); } else failed = true;
+   if (his.status === "fulfilled") { try { hist = historyByGame(his.value, lang); } catch (e) { hist = []; } }
+   if (gam.status === "fulfilled") { try { list = gameList(gam.value.games, gam.value.community, failed ? null : rows); } catch (e) { list = null; } }
+   const short = failed || his.status !== "fulfilled" || gam.status !== "fulfilled" || !gam.value.community;

@@ -1,0 +1,30 @@
+--- community.js
++++ community.js
+@@ -9,7 +9,7 @@
+ // Differences from community.py: a report without a title ID is kept by console and name (the Worker has no profile names to match it with), and the
+ // older "It works on my device" issues of 3decker-NX are not read (the APK's snapshot has them).
+ 
+-import { readReports, fromRow, stateHeaders } from "./reports.js";
++import { readReports, kept, fromRow, stateHeaders } from "./reports.js";
+ import { SNAPSHOT, COMMUNITY_FIELDS } from "./snapshot.js";
+ 
+ const MARK = "# 3decker-NX: what players report";
+@@ -97,15 +97,16 @@
+   if (hit) return hit;
+   const failKey = new Request("https://community.cache/failed"), lastKey = new Request("https://community.cache/last");
+   if (await cache.match(failKey)) return unread(cache, lastKey);
++  const more = await kept(env);
+   let state;
+   try {
+-    state = await readReports(env, repo, report);
++    state = await readReports(env, repo, report, more.to);
+   } catch (e) {
+     // GitHub does not answer: not asked again for a minute, and the last good copy (a day at most) is served meanwhile
+     ctx.waitUntil(cache.put(failKey, new Response("failed", { headers: { "Cache-Control": "public, max-age=60" } })));
+     return unread(cache, lastKey);
+   }
+-  const res = new Response(communityTsv(state.reports.concat(SNAPSHOT.community.map(r => fromRow(COMMUNITY_FIELDS, r))), new Date().toISOString().slice(0, 10), state.gap), {
++  const res = new Response(communityTsv(state.reports.concat(more.rows.map(r => r.m).filter(Boolean).concat(SNAPSHOT.community).map(r => fromRow(COMMUNITY_FIELDS, r))), new Date().toISOString().slice(0, 10), state.gap), {
+     headers: { "Content-Type": "text/tab-separated-values; charset=utf-8", "Cache-Control": "public, max-age=3600", ...stateHeaders(state) },
+   });
+   ctx.waitUntil(cache.put(key, res.clone()));

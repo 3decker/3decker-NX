@@ -86,5 +86,6 @@ tag or an unreleased changelog, to try the script.
 ## The reports Worker's snapshot, at each version
 
 `python -I tools/release/reports_snapshot.py refresh --repo <clone of 3decker-NX-reports>` makes `worker/snapshot.js` anew (the reports older than the newest
-200, already reduced) and tests it; then commit and push it there, and deploy the Worker with it. `check` only says how many reports still fit. Both end with
-code 3 and `ALARM` when fewer than 300 do, in the clone or in the live Worker: deploy then, without waiting for a version. Code 4: the live Worker did not answer, so ask again later.
+200, already reduced) and tests it; then commit and push it there, and deploy the Worker with it. `check` only says how many reports still fit. Between versions the
+Worker's timer keeps the newer ones (`tools/reports/worker/grow.js`), so no daily deploy is needed. Both end with code 3 and `ALARM` when fewer than 300 fit in the live Worker, which
+means the timer is not keeping up: deploy a new snapshot then, without waiting for a version. Code 4: the live Worker did not answer, so ask again later.

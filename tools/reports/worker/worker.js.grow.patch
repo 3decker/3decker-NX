@@ -1,0 +1,19 @@
+--- worker.js
++++ worker.js
+@@ -42,6 +42,7 @@
+ import { tutorial, tutorialStats, tutorialOptions } from "./tutorial.js";
+ import { language, languageStats } from "./language.js";
+ import { reply, replyCheck } from "./reply.js";
++import { grow } from "./grow.js";
+ import { answerOf, continuesOf, continuesLine, findEarlier, linkBoth } from "./continues.js";
+ 
+ const REPO = "3decker/3decker-NX-reports";
+@@ -50,6 +51,8 @@
+ const ALL_PER_DAY = 300;   // posts everyone together may send a day on one route (and all of them within DAY_WRITES)
+ 
+ export default {
++  // every hour: the newest reports are added to what /compat and /community.tsv count (grow.js)
++  async scheduled(event, env, ctx) { console.log("grow", JSON.stringify(await grow(env, REPO))); },
+   async fetch(req, env, ctx) {
+     try { return await route(req, env, ctx); }
+     catch (e) {   // the app shows it as "could not be sent, try again" and keeps what the player wrote
