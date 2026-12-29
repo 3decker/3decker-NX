@@ -4660,6 +4660,29 @@
    "area": "app"
   },
   {
+   "id": "2.0.6-mando-llamadas-que-faltaban",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [
+    "010036B0034E4000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se cerraba al abrir porque nos faltaba una función de los mandos. Ya está puesta, con otras parecidas que un juego puede pedir. No lo hemos podido probar con el juego: si lo tienes, cuéntanos hasta dónde llega. En prueba.",
+    "pt": "Fechava ao abrir porque faltava uma função dos controles. Ela já foi incluída, com outras parecidas que um jogo pode pedir. Não conseguimos testar com o jogo: se você o tem, conte até onde ele chega. Em teste.",
+    "en": "It closed as it opened because a controller function was missing. It is there now, with others like it that a game may ask for. We could not try it with the game: if you have it, tell us how far it gets. Being tested."
+   },
+   "area": "mandos",
+   "reports": [
+    4415,
+    4416
+   ]
+  },
+  {
    "id": "2.0.6-guardar-congelado-carga",
    "version": "2.0.6",
    "date": "-",

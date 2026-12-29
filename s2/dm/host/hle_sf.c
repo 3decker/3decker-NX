@@ -32,6 +32,9 @@ static pthread_mutex_t g_sf_mu = PTHREAD_MUTEX_INITIALIZER;
 // when sm refuses it (0xe15, main+0x37080). An offline stand-in: events are acknowledged and discarded, with no queue kept for an upload (services.md, "Mission events through mnpp:app")
 static const char *const sf_served[] = {"olsc:u", "caps:su", "caps:u", "caps:a", "caps:c", "caps:sc", "caps:ss", "notif:a", "mnpp:app"};
 
+#include <stdatomic.h>
+#include "hid_service.h"   // 3DECKER-NX: hid, for the calls hle_hid.c does not take over
+
 static int sf_slot(uint32_t h) {
     unsigned i = h - SF_H0;
     return i < SF_MAX && g_sf[i].used ? (int)i : -1;
@@ -102,6 +105,7 @@ HLE_FORCE("_ZN2nn2sf4hipc20ConnectToHipcServiceEPNS_3svc6HandleEPKc", "connect t
     }
     for (size_t k = 0; k < sizeof sf_served / sizeof *sf_served; k++)
         if (!strncmp(name, sf_served[k], 8)) { *out = sf_new(sf_served[k], 0, NULL); LOGQ(hle, "sf: %s → host session %#x (every request succeeds with zeroed output)", sf_served[k], *out); return RES_OK; }
+    if (!strncmp(name, "hid", 8)) { *out = sf_new("hid", 0, hid_service_answer); LOG("sf: hid → host session %#x (a call hle_hid.c does not take over)", *out); return RES_OK; }   // 3DECKER-NX
     LOG("[RED] sf: the game connects to service %.8s itself, which the host does not serve", name);
     return 0xe15u;   // sm ResultNotRegistered
 }

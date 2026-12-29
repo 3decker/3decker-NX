@@ -1146,7 +1146,9 @@ HLE_FORCE("_ZN2nn3hid32SetNmouseButtonConfigJoyLeftJcmsERKNS0_29NmouseButtonConf
 HLE_FORCE("_ZN2nn3hid33SetNmouseButtonConfigJoyRightJcmsERKNS0_30NmouseButtonConfigJoyRightJcmsE", "Joy-Con mouse pointer: no sensor on the host", void, h_hid_NmouseCfgR, const void *c) { (void)c; }
 // Nintendo's own applications tell the hid service which scene they show (Nintendo Switch 2 Welcome Tour's scene modules, at each module's start); the host has no hid service and
 // nothing reads it, so it is only logged (the SDK's own connects to hid itself and reads null)
-HLE_FORCE("_ZN2nn3hid23SetSceneIdForPrivateAppEi", "scene id for a Nintendo application: logged, nothing reads it", void, h_hid_SceneId, int id) { LOGQ(input, "hid: SetSceneIdForPrivateApp %d", id); }
+static _Atomic int g_private_scene;
+HLE_FORCE("_ZN2nn3hid23SetSceneIdForPrivateAppEi", "scene id for a Nintendo application: kept for the getter", void, h_hid_SceneId, int id) { atomic_store(&g_private_scene, id); LOGQ(input, "hid: SetSceneIdForPrivateApp %d", id); }
+HLE_FORCE("_ZN2nn3hid23GetSceneIdForPrivateAppEv", "scene id for a Nintendo application: what the game set", int, h_hid_SceneIdGet, void) { return atomic_load(&g_private_scene); }
 // The pointer's own settings (Mario Kart World 1.8.0 imports them beside InitializeNmouse; SDK 21's forms, by upstream pull request #1116: InitializeNmouse with a pointer type
 // aborted on the hid service). They go to the hid service the host does not serve, so they are kept or dropped, with no device to apply them to. The calls on a handle return the
 // SDK's bool (its Result is success: SDK 22.2.0 sdk+0x6d5510 and +0x6d5530): the merged handle 0 is known, and with no device its pointer takes the settings and reports nothing
@@ -1369,6 +1371,13 @@ HLE_FORCE("_ZN2nn3hid22StopSevenSixAxisSensorEv", "console six-axis sensor", Res
 HLE_FORCE("_ZN2nn3hid32ResetSevenSixAxisSensorTimestampEv", "console six-axis sensor timestamp", void, h_hid_SevenReset, void) {}
 HLE_FORCE("_ZN2nn3hid27GetSevenSixAxisSensorStatesEPNS0_23SevenSixAxisSensorStateEi", "console six-axis sensor states: 0 entries", int, h_hid_SevenStates, void *out, int n) { (void)out; (void)n; return 0; }
 HLE_FORCE("_ZN2nn3hid26IsSevenSixAxisSensorAtRestEv", "console six-axis sensor at rest: yes (Super Mario Odyssey)", unsigned, h_hid_SevenRest, void) { return 1; }
+// The console's own motion sensor of older SDKs (ConsoleSixAxisSensor, beside SevenSixAxisSensor above): Super Mario Party 1.0.0 sets it up before the players' controllers are chosen. The host gives no
+// samples of it and the controllers' motion is another handle's. The handle is the SDK's own, 0x13. After seedds/nxnative (MIT)
+HLE_FORCE("_ZN2nn3hid30InitializeConsoleSixAxisSensorEv", "the console's own motion sensor; not provided by the host", Result, h_hid_ConsoleSixInit, void) { return RES_OK; }
+HLE_FORCE("_ZN2nn3hid22GetSixAxisSensorHandleEPNS0_26ConsoleSixAxisSensorHandleE", "the console's own motion sensor: its handle", void, h_hid_ConsoleSixHandle, uint32_t *out) { if (out) *out = 0x13; }
+HLE_FORCE("_ZN2nn3hid18StartSixAxisSensorERKNS0_26ConsoleSixAxisSensorHandleE", "the console's own motion sensor on; not provided by the host", Result, h_hid_ConsoleSixStart, const uint32_t *h) { (void)h; return RES_OK; }
+HLE_FORCE("_ZN2nn3hid17StopSixAxisSensorERKNS0_26ConsoleSixAxisSensorHandleE", "the console's own motion sensor off; not provided by the host", Result, h_hid_ConsoleSixStop, const uint32_t *h) { (void)h; return RES_OK; }
+HLE_FORCE("_ZN2nn3hid35SetSevenSixAxisSensorFusionStrengthEf", "console six-axis sensor fusion; not provided by the host", Result, h_hid_SevenStrength, float s) { (void)s; return RES_OK; }
 // The development debug pad (Super Mario Odyssey initializes and polls it): never connected, all zero
 HLE_FORCE("_ZN2nn3hid18InitializeDebugPadEv", "debug pad; the host has none", void, h_hid_DbgPadInit, void) {}
 HLE_FORCE("_ZN2nn3hid16GetDebugPadStateEPNS0_13DebugPadStateE", "debug pad state: not connected (all 0)", void, h_hid_DbgPadState, void *st) { memset(st, 0, 32); }   // sampling number, attributes, buttons, two sticks
@@ -1451,3 +1460,30 @@ PALMA_FAIL("_ZN2nn3hid37SetPalmaDataBaseIdentificationVersionERKNS0_21PalmaConne
 PALMA_FAIL("_ZN2nn3hid19SuspendPalmaFeatureERKNS0_21PalmaConnectionHandleERKNS_4util10BitFlagSetILi32ENS0_12PalmaFeatureEEE", "feature suspension", h_hid_PalmaSuspend, const void *h, const void *f)
 PALMA_FAIL("_ZN2nn3hid16ReadPalmaPlayLogERKNS0_21PalmaConnectionHandleERKt", "play log read", h_hid_PalmaLogRead, const void *h, const uint16_t *i)
 PALMA_FAIL("_ZN2nn3hid17ResetPalmaPlayLogERKNS0_21PalmaConnectionHandleERKt", "play log reset", h_hid_PalmaLogReset, const void *h, const uint16_t *i)
+
+// Accessories on a Joy-Con's rail (the Ring-Con): none, and the output stays untouched. After seedds/nxnative (MIT)
+HLE_FORCE("_ZN2nn6hidbus12GetBusHandleEPNS0_9BusHandleERKjNS0_7BusTypeE", "a controller's accessory bus: none", unsigned, h_hidbus_Handle, void *out, const uint32_t *id, unsigned type) { (void)out; (void)id; (void)type; return 0; }
+
+// Controllers the host never presents (GameCube, Poké Ball Plus, NES, SNES, Mega Drive): a game that reads every kind gets "not connected". Layouts: libnx hid.h, the common state and in two of them
+// 8 bytes more (the GameCube triggers, the second NES half). The list after Link-248/asterwake (GPL-3.0)
+#define PAD_ABSENT(len, name, bit, more) \
+    HLE_FORCE("_ZN2nn3hid12GetNpadStateEPNS0_" #len "Npad" #name "StateERKj", "a kind of controller the host does not present: not connected", void, h_hid_State##name, NpadState *s, const uint32_t *id) { fill(s, *id, 1u << (bit)); if (more) memset(s + 1, 0, 8); } \
+    HLE_FORCE("_ZN2nn3hid13GetNpadStatesEPNS0_" #len "Npad" #name "StateEiRKj", "a kind of controller the host does not present: one state, not connected", int, h_hid_States##name, NpadState *s, int n, const uint32_t *id) { if (n <= 0) return 0; h_hid_State##name(s, id); return 1; }
+PAD_ABSENT(11, Gc, 5, 1)
+PAD_ABSENT(14, Palma, 6, 0)
+PAD_ABSENT(13, Lark, 7, 0)
+PAD_ABSENT(21, HandheldLark, 8, 1)
+PAD_ABSENT(14, Lucia, 9, 0)
+PAD_ABSENT(14, Lager, 11, 0)
+
+// Settings for the hid service that nothing on the host changes with (switchbrew's HID_services has each command), and the Pro Controller by cable: none. The list after Link-248/asterwake (GPL-3.0)
+#define HID_IGNORED(mangled, cname) HLE_FORCE(mangled, "a setting of the hid service with nothing on the host to change", Result, cname, void) { return RES_OK; }
+HID_IGNORED("_ZN2nn3hid32EnableNpadAnalogStickCenterClampEv", h_hid_ClampOn)
+HID_IGNORED("_ZN2nn3hid33DisableNpadAnalogStickCenterClampEv", h_hid_ClampOff)
+HID_IGNORED("_ZN2nn3hid30SetNpadCaptureButtonAssignmentENS_4util10BitFlagSetILi32ENS0_12NpadStyleTagEEENS2_ILi64ENS0_10NpadButtonEEE", h_hid_CaptureBtn)
+HID_IGNORED("_ZN2nn3hid32ClearNpadCaptureButtonAssignmentEv", h_hid_CaptureBtnOff)
+HID_IGNORED("_ZN2nn3hid26EnableUsbFullKeyControllerEb", h_hid_UsbPadOn)
+HID_IGNORED("_ZN2nn3hid24SendKeyboardLockKeyEventENS_4util10BitFlagSetILi32ENS0_20KeyboardLockKeyEventEEE", h_hid_LockKeys)
+HID_IGNORED("_ZN2nn3hid25SendVibrationGcErmCommandERKNS0_21VibrationDeviceHandleERKNS0_21VibrationGcErmCommandE", h_hid_GcErm)
+HLE_FORCE("_ZN2nn3hid29IsUsbFullKeyControllerEnabledEv", "the Pro Controller by cable: off", unsigned, h_hid_UsbPadQ, void) { return 0; }
+HLE_FORCE("_ZN2nn3hid31IsUsbFullKeyControllerConnectedERKj", "the Pro Controller by cable: not by cable", unsigned, h_hid_UsbPadConn, const uint32_t *id) { (void)id; return 0; }
