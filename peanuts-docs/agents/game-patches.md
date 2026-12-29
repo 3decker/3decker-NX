@@ -802,7 +802,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`build` → `engine`**, memory, blocked: one build on hand; the functions could be found by function fingerprint, judgement: Luigi's Mansion 2 HD GPU memory pools' and clip player's sizes in main 1.0.0 (DM_A32_HEAP_FIT, DM_A32_POOL_OUT, DM_A32_POOL_CAP, DM_A32_HEAP_LOG). The hooked functions, their first words and the callers' return addresses are this build's (a32_host_app.c fixed_pools_install)
 
 - **1.0.0 `main`** `a71ec0b9…`
-  - host [a32_host_app.c:711](../../dm/host/a32/a32_host_app.c#L711): build check
+  - host [a32_host_app.c:712](../../dm/host/a32/a32_host_app.c#L712): build check
 
 ### Luigi's Mansion 3
 
@@ -1743,7 +1743,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`build` → `engine`**, memory, blocked: one build on hand; the functions could be found by function fingerprint, judgement: Pikmin 3 Deluxe root heap size in main 1.2.0 (DM_A32_HEAP_FIT). The hooked functions, their first words and the callers' return addresses are this build's (a32_host_app.c fixed_pools_install)
 
 - **1.2.0 `main`** `d467f5ad…`
-  - host [a32_host_app.c:711](../../dm/host/a32/a32_host_app.c#L711): build check
+  - host [a32_host_app.c:712](../../dm/host/a32/a32_host_app.c#L712): build check
 
 ### Pokémon Brilliant Diamond
 

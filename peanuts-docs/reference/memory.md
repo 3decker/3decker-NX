@@ -827,6 +827,20 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Measured with the cap (2026-12-22, Galaxy Z Fold6, New Super Mario Bros. U Deluxe 1.0.2, `DM_A32_HEAP_MB`):** 1536 → the Thor's crash (`main+0x8f5b60`, write
   0x0); 1632 → a crash too (read 0x0 at `main+0x8227d0`); 1696 → runs. So the game needs more than 1,632 MB, not the 1,604 MB the Retroid suggested, and
   `android:vmSafeMode` is ruled out: its ~1,634 MB would still crash. The `[RED] a32: the heap region is … MB` line comes for every region below 1,696 MB, so it covers this.
+- **Which phones, from the memory maps of the reports up to 2026-12-28.** ART and the zygote place everything before the app runs, so reserving earlier in the app's process gains nothing:
+  | Phones | Layout | Largest range |
+  |---|---|---|
+  | Android 13, 512 MB `dalvik.vm.heapsize`: AYN Thor, Odin2 Portal, Retroid Pocket 6, MANGMI Pocket Max | region space at `0x12c00000`, 1,024 MB; the large object space no longer fits under the boot image (about `0x70000000`) and goes above it, with 128 MB of JIT caches | 1,550-1,580 MB |
+  | the same with 768 MB (report 618), or the region space elsewhere (Xiaomi 25053RT47C, Android 17, report 3023) | the unused end of the region space is given back | 1,702 MB; 1,556 MB |
+  | Android 13 to 17, Infinix X6870, Xiaomi 2201117TG, 22021211RG, 23117RA68G, 2406APNFAG, 2602BPC18G | the runtime's spaces fit under the boot image | 1,886-2,211 MB |
+  | OnePlus PKG110, Android 17 (3376, 3377, 3841) | 768 MB free under the large object space, which lies where the boot image usually is; the boot image and the non-moving space sit in the middle, at `0xa7ddc000-0xb2eec000` | 1,233 MB |
+  On the last one no mapping that can go makes a range the game runs on: the large object space and the JIT caches join nothing larger; with the whole non-moving space (120 MB, which the runtime uses) it
+  would be 1,353 MB; the 768 MB with the upper half of the main space, 1,024 MB. All three of its reports come from one boot (the same `jit-zygote-cache` inode), and the layout is made
+  anew at each boot (report 320 has two boots of one Thor: 1,580 and 1,559 MB), so a restart of the phone is worth one try there; not known to help.
+- **What would end it for every phone:** the guest's 4 GB in a window of their own anywhere in the 64-bit space, reached through a base register, as nxnative's 32-bit translator does
+  (seedds/nxnative, MIT, `dm/host/arm32.h`, `dm/tools/arm32_xlate.c`: base in `x28`, a 3,296 MB heap region; Asterwake uses the same one). Ours has guest address = host address, so
+  every load and store the translator emits, the bridges, and each host function that keeps a guest pointer in 32 bits would change, and every 32-bit game be prepared again. Nothing taken from it here.
+- **Not started instead of a crash:** New Super Mario Bros. U Deluxe on 1,230 MB or less ends before its first instruction with a FATAL line that gives this entry's notice (`DM_A32_SHORT_START=1`: starts).
 - **Named for the player (1.7.0):** a crash with that `[RED]` line and a null fault in translated 32-bit code (`a32: the fault (… 0x0) is in the translation of`,
   `fault_where`) is `crash-a32-heap-short` in `dm/tools/errors.tsv` (fact field `heap32=`): "This phone is short of 32-bit memory for this game", no longer
   `crash-game-jump`'s "The game called a function the app does not provide". Both lines are needed, so other 32-bit crashes, and any crash on a full 2 GB region, keep their rows.

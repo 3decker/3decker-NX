@@ -396,6 +396,8 @@ run: $(B)/t_nvn_bufpool   # 3DECKER-NX: a buffer without a memory pool has no ad
 	$(B)/t_nvn_bufpool
 $(B)/t_nvn_bufpool: t_nvn_bufpool.c ../../gfx/nvn/hle_nvn.c | $(B)
 	sed -n '/^static int buf_no_pool(/,/^NVN(nvnBufferMap,/p' ../../gfx/nvn/hle_nvn.c > $(B)/bufpool_body.h
+	sed -n '/^static int pool_null(/,/^    return (NVNbufferAddress)o->mem;/p' ../../gfx/nvn/hle_nvn.c >> $(B)/bufpool_body.h; echo '}' >> $(B)/bufpool_body.h
+	sed -n '/^NVN(nvnMemoryPool\(GetFlags\|Map\|GetSize\),/p' ../../gfx/nvn/hle_nvn.c >> $(B)/bufpool_body.h
 	$(CLANG) -O1 -Wall -Werror -I$(B) -o $@ t_nvn_bufpool.c
 run: $(B)/t_same_dump   # 3DECKER-NX: DM_SAME_DUMP's decision
 	$(B)/t_same_dump
