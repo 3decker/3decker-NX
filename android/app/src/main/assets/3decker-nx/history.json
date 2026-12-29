@@ -1206,6 +1206,10 @@
    "console": "Switch 1",
    "name": "Picross™ : Juufuutei Raden™'s Guide for Pixel Museum"
   },
+  "01003D90058FC000": {
+   "console": "Switch 1",
+   "name": "CrossCode"
+  },
   "01003DA010E8A000": {
    "console": "Switch 1",
    "name": "Miitopia"
@@ -5433,6 +5437,27 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "2.0.4-perfil-crosscode",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "01003D90058FC000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.19. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.19. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.19. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    2879
+   ]
   },
   {
    "id": "2.0.4-perfil-brothers-a-tale-of-two-sons",
