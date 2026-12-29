@@ -20,6 +20,7 @@ The test app starts empty: it needs its own keys, firmware and game folders (the
 pushed or uploaded.
 
 1. Put the release date in the in-app changelog heading (`## <version> (<date>)`), run `python peanuts/scripts/issue_forms.py` and `python peanuts/scripts/games_catalog.py --refresh`, commit.
+   Give the new games their version: `python -I tools/compat/added.py next <version>`, then `python -I tools/compat/games_list.py build`, and commit both files.
    Write the notes with `docs/release-notes-template.md` and check them: `python -I tools/release/lint_notes.py --version <version>` (and the GitHub
    notes file: `python -I tools/release/lint_notes.py <notes file>`). A FAIL stops `release.ps1`; read the WARN lines too.
    Then the public pages' own texts, which nobody can write for you:
@@ -78,6 +79,12 @@ python -I tools/release/public_pages.py publish --version <version> --push     #
 script says what to run again; a page already up to date is left alone. A beta does not touch the pages: `-Promote` does.
 To change the download page by hand, edit a copy of `index.html`, keep its `<!-- news:begin -->` and `<!-- news:end -->` marks, and publish it with
 `publish --only site --page <file> --push`.
+
+**The full list of games** (`games/index.html`, branch `gh-pages`) is not made by `public_pages.py`: after publishing, make it again and commit it to `gh-pages`:
+
+```
+python -I tools/release/games_page.py android/app/src/main/assets/3decker-nx/games.tsv <version> <gh-pages worktree>/games/index.html
+```
 
 The signing key is read from `NX_SIGN_STORE`, `NX_SIGN_ALIAS`, `NX_SIGN_PASS`, or from the `KEY=value` lines of `-SignFile` (default
 `.3decker-nx\sign.txt` in the user's folder). `-SkipBuild` checks APKs already in `android/app/out`; `-Force` lets a dry run go on past a dirty tree, a used
