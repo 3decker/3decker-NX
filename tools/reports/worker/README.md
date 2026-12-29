@@ -209,3 +209,11 @@ The links `/compat#h-<title ID>` work as before.
 - `worked.test.mjs`: its tests. They need `history.js` beside them, so here they are skipped.
 
 With 4,518 reports and 1,077 games, in Spanish: 1,109 KB before, 391 KB now (151 and 76 KB with gzip), and 39 KB more, with gzip, when the first game is opened.
+
+# Reports Worker: the snapshot of the older reports (`snapshot-make.mjs`)
+
+What `tools/release/reports_snapshot.py refresh` runs in the folder `worker/` of the clone; the first one is not in that repository's `main`, so it is kept here. Copy both beside `compat.js`.
+
+- `snapshot-make.mjs`: `snapshot.js` from every report. Only what `/compat` and `/community.tsv` count stays: no GPU, phone, stars or fps of a report that does not say the game works
+  (but the fps of a slow one). The same rows as the first one for the reports up to #595.
+- `snapshot.test.mjs`: its tests, and that the `snapshot.js` beside it is whole.
