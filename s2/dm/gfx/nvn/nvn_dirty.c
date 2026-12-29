@@ -220,38 +220,67 @@ static int release_span(uintptr_t lo, uintptr_t hi, _Atomic uint64_t *count) {
 // release of the page starts the count again. After STUCK_TRIES of them over STUCK_NS the page is made writable and stamped (its textures upload again), with one line, if its
 // bytes can be read (a page that is only read-only). A page that cannot be read, or that mprotect refuses, is not ours: the crash report then says what it is.
 // The faults counted follow each other (STUCK_GAP_NS at most between two), so chance meetings over a long run never add up. The page is BUSY in every range over it meanwhile, as
-// for any change of its protection. Atomics and mprotect only, but for the line (as busy_wait's). Two pages that share a slot only start each other's count again
-enum { STUCK_SLOTS = 16, STUCK_TRIES = 2000 };
+// for any change of its protection. Atomics and mprotect only, but for the line (as busy_wait's). Two pages that share a slot only start each other's count again.
+// What does not count: a fault on a page that was released since the one before (gen, the newest generation of the page: a neighbour's run or a host write, seen a moment late),
+// and one on a page another thread holds for a swap (g_held). A swap makes its pages read-only itself while it copies them (vka_mem.c prot_readonly) and the writers wait; one let
+// through then would write the old page after it was copied, and the write would be lost. The wait ends with the swap. The swap's own thread is not held back: its fault, repeated,
+// goes to the crash report, never to the page. A page made writable STUCK_HEALS times whose write still faults at once is not one this can help: the crash report has it
+enum { STUCK_SLOTS = 16, STUCK_TRIES = 2000, STUCK_HEALS = 3, STUCK_RANGES = 64 };
 static const uint64_t STUCK_NS = 200000000ull, STUCK_GAP_NS = 50000000ull;
-static struct { _Atomic uintptr_t page; _Atomic uint64_t t0, last; _Atomic unsigned n; } g_stuck[STUCK_SLOTS];
+static struct { _Atomic uintptr_t page, healed; _Atomic uint64_t t0, last, gen, healed_t; _Atomic unsigned n, heals; } g_stuck[STUCK_SLOTS];
 static _Atomic unsigned g_stuck_healed;
-static int stuck_free(uintptr_t page) {   // 1 = writable now, 0 = it cannot be, -1 = another thread is changing it
-    int n = atomic_load(&g_nr), took = 0, ok = 1; uint8_t byte;
+static struct { _Atomic uintptr_t lo, hi, by; } g_held[2];   // the span held (lo < hi while it is) and the thread that holds it: 0 nvn_dirty_hold's, 1 nvn_dirty_swap's
+static _Atomic int g_freeing;   // threads in stuck_free
+static int held_page(uintptr_t page) {   // 1 = held by another thread, -1 = by this one, 0 = not held
+    int own = 0;
+    for (int k = 0; k < 2; k++) {
+        uintptr_t lo = atomic_load(&g_held[k].lo), hi = atomic_load(&g_held[k].hi);
+        if (lo >= hi || page >= hi || page + g_pg <= lo) continue;
+        if (atomic_load(&g_held[k].by) != (uintptr_t)pthread_self()) return 1;
+        own = -1;
+    }
+    return own;
+}
+static void held_set(int k, uintptr_t lo, uintptr_t hi) {   // back once no stuck_free that did not see it runs any more
+    atomic_store(&g_held[k].hi, 0); atomic_store(&g_held[k].lo, lo); atomic_store(&g_held[k].by, (uintptr_t)pthread_self()); atomic_store(&g_held[k].hi, hi);
+    while (atomic_load(&g_freeing)) sched_yield();
+}
+static void held_clear(int k) { atomic_store(&g_held[k].hi, 0); }
+static int stuck_free(uintptr_t page) {   // 1 = writable now, 0 = it cannot be, -1 = another thread is changing it or holds it
+    int n = atomic_load(&g_nr), took = 0, ok = 1; uint8_t byte; struct { range_t *r; uintptr_t p; } had[STUCK_RANGES];
+    atomic_fetch_add(&g_freeing, 1);
+    if (held_page(page)) ok = -1;
     for (int i = 0; i < n && ok == 1; i++) {
         range_t *r = rg(i); uint8_t st = PG_NONE;
         if (!live_at(i) || page < r->base || page >= r->end) continue;
-        if (atomic_compare_exchange_strong(&r->state[(page - r->base) >> g_shift], &st, PG_BUSY)) took = i + 1; else ok = -1;
+        uintptr_t p = (page - r->base) >> g_shift;
+        if (took < STUCK_RANGES && atomic_compare_exchange_strong(&r->state[p], &st, PG_BUSY)) { had[took].r = r; had[took++].p = p; } else ok = -1;
     }
     if (ok == 1) ok = !plat_mem_read(page, &byte, 1) && !mp(page, g_pg, PROT_READ | PROT_WRITE);
-    for (int i = 0; i < took; i++) {   // (up to the last one taken: every range over the page before it was taken too)
-        range_t *r = rg(i); if (page < r->base || page >= r->end) continue;
-        uintptr_t p = (page - r->base) >> g_shift; uint8_t st = PG_BUSY;
-        if (atomic_load(&r->state[p]) != PG_BUSY) continue;
-        if (ok == 1) stamp_page(r, p);
-        atomic_compare_exchange_strong(&r->state[p], &st, PG_NONE);
+    for (int i = 0; i < took; i++) {   // only what was taken here: a range over the page registered meanwhile may have it BUSY for a protection of its own
+        if (ok == 1) stamp_page(had[i].r, had[i].p);
+        atomic_store(&had[i].r->state[had[i].p], PG_NONE);
     }
+    atomic_fetch_sub(&g_freeing, 1);
     return ok;
 }
-static int stuck_write(uintptr_t page, int released) {   // 1 = run the write again, 0 = not ours
+static int stuck_within(uint64_t from, uint64_t now, uint64_t ns) { return now <= from || (now - from) * g_tb.numer / g_tb.denom <= ns; }
+static int stuck_write(uintptr_t page, int released, uint64_t gen) {   // 1 = run the write again, 0 = not ours
     unsigned k = (unsigned)((uint32_t)(page >> g_shift) * 0x9E3779B1u >> 16) % STUCK_SLOTS; uint64_t now = plat_abs_time();
-    if (released) { if (atomic_load(&g_stuck[k].page) == page) atomic_store(&g_stuck[k].page, 0); return 1; }
+    int held = held_page(page);
+    if (held > 0) sched_yield();
+    if (released || held > 0) { if (atomic_load(&g_stuck[k].page) == page) atomic_store(&g_stuck[k].page, 0); return 1; }
     uint64_t last = atomic_exchange(&g_stuck[k].last, now);
-    if (atomic_load(&g_stuck[k].page) != page || (now > last && (now - last) * g_tb.numer / g_tb.denom > STUCK_GAP_NS)) {
-        atomic_store(&g_stuck[k].n, 0); atomic_store(&g_stuck[k].t0, now); atomic_store(&g_stuck[k].page, page); return 1; }
+    if (atomic_load(&g_stuck[k].page) != page || atomic_load(&g_stuck[k].gen) != gen || !stuck_within(last, now, STUCK_GAP_NS)) {
+        if (atomic_load(&g_stuck[k].healed) == page && !stuck_within(atomic_load(&g_stuck[k].healed_t), now, STUCK_GAP_NS)) atomic_store(&g_stuck[k].healed, 0);   // that time the write went on
+        atomic_store(&g_stuck[k].n, 0); atomic_store(&g_stuck[k].t0, now); atomic_store(&g_stuck[k].gen, gen); atomic_store(&g_stuck[k].page, page); return 1; }
     uint64_t t0 = atomic_load(&g_stuck[k].t0);
     if (atomic_fetch_add(&g_stuck[k].n, 1) + 1 < STUCK_TRIES || now < t0 || (now - t0) * g_tb.numer / g_tb.denom < STUCK_NS) return 1;
     atomic_store(&g_stuck[k].page, 0);
+    unsigned heals = atomic_load(&g_stuck[k].healed) == page ? atomic_load(&g_stuck[k].heals) : 0;
+    if (held || heals >= STUCK_HEALS) return 0;
     int r = stuck_free(page); if (r != 1) return r != 0;
+    atomic_store(&g_stuck[k].heals, heals + 1); atomic_store(&g_stuck[k].healed_t, plat_abs_time()); atomic_store(&g_stuck[k].healed, page);
     unsigned h = atomic_fetch_add(&g_stuck_healed, 1) + 1;
     if (h <= 4 || !(h & (h - 1))) LOG("write that never ended: page %#lx was read-only with no range holding it so; made writable (%u so far)", (unsigned long)page, h);
     return 1;
@@ -260,7 +289,7 @@ unsigned nvn_dirty_stuck_healed(void) { return atomic_load(&g_stuck_healed); }
 static int on_fault(void *addr, int is_write, void *uc) {
     if (!is_write) return 0;
     (void)uc;
-    uintptr_t a = (uintptr_t)addr, lo = a & ~(g_pg - 1), hi = lo + g_pg; int claimed = 0, released = 0;   // [lo, hi): what this fault releases, in every range over it
+    uintptr_t a = (uintptr_t)addr, lo = a & ~(g_pg - 1), hi = lo + g_pg; int claimed = 0, released = 0; uint64_t gen = 0;   // [lo, hi): what this fault releases, in every range over it
     for (unsigned attempt = 0; attempt < SHARED_TRIES; attempt++) {
         uint64_t epoch = atomic_load(&g_shared_ep);
         int ours = 0, shared = 0, n = atomic_load(&g_nr);
@@ -279,12 +308,13 @@ static int on_fault(void *addr, int is_write, void *uc) {
                 release_pages(r, p, q, &g_faults);   // (the faulting page among them, in one mprotect with its run)
             }
             ours |= release_page(r, f, &g_faults);   // its state now: NONE (released above or by another thread) claims it; still PROT tries the page alone
+            { uint64_t g = atomic_load(&r->gen[f]); if (g > gen) gen = g; }
         }
         if (shared) release_span(lo, hi, &g_faults);   // the run made pages writable that another range may hold as protected
         claimed |= ours;
         if (!ours || shared_still(epoch)) break;   // a protection of shared pages meanwhile may have marked a range this scan had passed
     }
-    return claimed && stuck_write(a & ~(g_pg - 1), released);   // 3DECKER-NX
+    return claimed && stuck_write(a & ~(g_pg - 1), released, gen);   // 3DECKER-NX
 }
 // Unprotect pages p..q of a range with one mprotect per run of protected pages (a host write over a whole texture, e.g. WriteTexels, used to make one system call per 16 KB page:
 // Link's Awakening, about 275 a frame). Pages another thread is changing are handled one by one after the run so far is finished, so no BUSY page is held while waiting
@@ -556,8 +586,11 @@ size_t nvn_dirty_block_at_least(size_t bytes) {
     return cur;
 }
 size_t nvn_dirty_block_bytes(void) { uintptr_t m = atomic_load(&g_bmask); return m ? (size_t)m + 1 : 0; }
-void nvn_dirty_hold(const void *addr, size_t len) { pthread_mutex_lock(&g_slot_mu); if (g_pg) prep_write((void *)addr, len); }
-void nvn_dirty_unhold(void) { pthread_mutex_unlock(&g_slot_mu); }
+void nvn_dirty_hold(const void *addr, size_t len) { pthread_mutex_lock(&g_slot_mu); held_set(0, (uintptr_t)addr, (uintptr_t)addr + len); if (g_pg) prep_write((void *)addr, len); }
+void nvn_dirty_unhold(void) { held_clear(0); pthread_mutex_unlock(&g_slot_mu); }
+// 3DECKER-NX: a swap of [lo, hi) begins, before its pages are made read-only (vka_mem.c swap_begin; not every swap holds the tracker), or ends (0, 0). One swap at a time. Here the
+// tracker's fault hook runs before the swap's own (dirty_init), so a write that meets the swap comes to stuck_write first
+void nvn_dirty_swap(uintptr_t lo, uintptr_t hi) { if (lo < hi) held_set(1, lo, hi); else held_clear(1); }
 #if defined(__ANDROID__)
 // Detached segments normally have no live tracked range. Pin that fact for the one give-back
 // worker, allowing unrelated textures to track writes while it copies. For a shared fringe
