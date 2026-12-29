@@ -2,7 +2,6 @@ package dev.nxnative.android;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -50,10 +49,11 @@ public final class HomeFront {
         final AllGamesActivity.S2Game s2;
         final OtherGames.Game other;
         final String switchId;
+        final boolean ready;   // a Switch 1 game: built, so its page opens on its tiles
         long last;
-        Entry(AllGamesActivity.S2Game g) { console = AllGamesActivity.SWITCH2; key = "s2:" + g.titleId + "|" + g.pack; name = g.name; kind = "Switch 2"; s2 = g; other = null; switchId = null; last = g.used; }
-        Entry(OtherGames.Game g) { console = g.console; key = g.console + ":" + g.path; name = g.name; kind = AllGamesActivity.consoleLabel(g.console); s2 = null; other = g; switchId = null; }
-        Entry(SwitchGamesPort.Entry e, long last) { console = AllGamesActivity.SWITCH; key = "s:" + e.titleId; name = e.name; kind = "Switch 1"; s2 = null; other = null; switchId = e.titleId; this.last = last; }
+        Entry(AllGamesActivity.S2Game g) { console = AllGamesActivity.SWITCH2; key = "s2:" + g.titleId + "|" + g.pack; name = g.name; kind = "Switch 2"; s2 = g; other = null; switchId = null; ready = true; last = g.used; }
+        Entry(OtherGames.Game g) { console = g.console; key = g.console + ":" + g.path; name = g.name; kind = AllGamesActivity.consoleLabel(g.console); s2 = null; other = g; switchId = null; ready = true; }
+        Entry(SwitchGamesPort.Entry e, long last) { console = AllGamesActivity.SWITCH; key = "s:" + e.titleId; name = e.name; kind = "Switch 1"; s2 = null; other = null; switchId = e.titleId; ready = e.ready; this.last = last; }
     }
 
     // what was read last, kept while the app lives: Home is built again at every rotation and every return from Settings
@@ -561,20 +561,27 @@ public final class HomeFront {
         v.setFocusable(true);
         v.setClickable(true);
         v.setContentDescription(e.name + ", " + e.kind);
-        v.setOnClickListener(x -> play(e));
-        v.setOnLongClickListener(x -> { AllGamesActivity.openMenu(a, e.console, e.key); return true; });   // Favorite, the game's page, a shortcut
+        v.setOnClickListener(x -> tap(e));
+        v.setOnLongClickListener(x -> { AllGamesActivity.openMenu(a, e.console, e.key); return true; });   // Favorite, Play or the game's page (whichever the tap does not), a shortcut
         Bitmap b = PICTURES.get(e.key);
         if (b != null) { back.setImageBitmap(b); front.setImageBitmap(b); } else covers.put(e.key, new ImageView[] {back, front});
         return v;
     }
 
-    /** A tap plays; a Switch game not ready yet opens its page, which says what is missing */
+    /** 3DECKER-NX: a tap opens the game's page; with Tap a game to play it on (PeanutsPrefs.tapPlays) it plays. As All consoles' tap */
+    private void tap(Entry e) { if (dev.peanuts.PeanutsPrefs.tapPlays(a)) play(e); else page(e); }
+
+    private void page(Entry e) {
+        if (e.switchId != null) GamePagePort.open(a, e.switchId, e.ready ? null : dev.peanuts.ui.GameAreas.BUILD);
+        else if (e.s2 != null) AllGamesActivity.s2Page(a, e.s2);
+        else AllGamesActivity.openPage(a, e.console, e.key);
+    }
+
+    /** Plays (the game played last's card, and a tap with Tap a game to play it on); a Switch game not ready yet opens its page, which says what is missing */
     private void play(Entry e) {
         if (e.switchId != null) { if (!Library.playGame(a, e.switchId)) SwitchGamesPort.open(a, e.switchId); return; }
         if (e.s2 == null) { OtherGames.start(a, e.other); return; }
-        if (e.s2.canPlay(a)) { a.startActivity(e.s2.start(a)); return; }
-        Intent i = new Intent(Intent.ACTION_MAIN).setClassName(a.getPackageName(), "dev.nxnative.android.s2.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("tdx_game_page", e.s2.titleId).putExtra("tdx_game_page_dir", e.s2.game);
-        a.startActivity(i);
+        if (e.s2.canPlay(a)) a.startActivity(e.s2.start(a)); else page(e);
     }
 
     private static final int MORE = 60;

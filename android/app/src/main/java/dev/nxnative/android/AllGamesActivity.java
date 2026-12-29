@@ -588,6 +588,8 @@ public final class AllGamesActivity extends Activity {
                 else if (letters) load(true);
                 String held = scanned ? null : getIntent().getStringExtra(MENU);   // Home's front: a long press there
                 if (held != null) for (Item it : items) if (it.key.equals(held)) { menu(it); break; }
+                String tapped = scanned ? null : getIntent().getStringExtra(PAGE);   // and a tap there
+                if (tapped != null) for (Item it : items) if (it.key.equals(tapped)) { tapPage(it); break; }
                 scanned = true;
                 if (!switchListed) waitForSwitch();
             });
@@ -767,9 +769,14 @@ public final class AllGamesActivity extends Activity {
 
     /** The page whatever Tap a game to play it says (the hold's Game page when the tap plays) */
     private void tapPage(Item it) {
-        if (it.s2 != null) startActivity(new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.s2.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                .putExtra("tdx_game_page", it.s2.titleId).putExtra("tdx_game_page_dir", it.s2.game));
+        if (it.s2 != null) s2Page(this, it.s2);
         else page(it);
+    }
+
+    /** A Switch 2 game's page: Asterwake's Home shows the page of the game with this title ID and pack (its MainActivity.fromIntent, tdx_game_page) */
+    static void s2Page(Activity a, S2Game g) {
+        a.startActivity(new Intent(Intent.ACTION_MAIN).setClassName(a.getPackageName(), "dev.nxnative.android.s2.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra("tdx_game_page", g.titleId).putExtra("tdx_game_page_dir", g.game));
     }
 
     /** A long press: Favorite, and the game's page or Play (whichever the tap does not) */
@@ -972,12 +979,7 @@ public final class AllGamesActivity extends Activity {
         if (reporting()) { report(it); return; }
         if (dev.peanuts.PeanutsPrefs.tapPlays(this)) { open(it); return; }
         if (it.sw != null) { switchPage(it); return; }
-        if (it.s2 != null) {   // Asterwake's Home shows the page of the game with this title ID and pack (its MainActivity.fromIntent, tdx_game_page)
-            startActivity(new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.s2.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    .putExtra("tdx_game_page", it.s2.titleId).putExtra("tdx_game_page_dir", it.s2.game));
-            return;
-        }
-        page(it);
+        tapPage(it);
     }
 
     /** 3DECKER-NX: a GameCube, Wii, Wii U or 3DS game's page (they have none of their own outside their emulator's list): its cover, console, play time, Play,
@@ -1108,10 +1110,13 @@ public final class AllGamesActivity extends Activity {
             || OtherGames.PSP.equals(k) && OwnConsoles.none(this, Psp.FOLDERS) || OtherGames.DC.equals(k) && OwnConsoles.none(this, Dc.FOLDERS)
             || Small.of(k) != null && OwnConsoles.none(this, Small.of(k).folders()); }
 
-    private static final String MENU = "tdx_menu";
+    private static final String MENU = "tdx_menu", PAGE = "tdx_page";
 
     /** The console's games with one game's long-press menu open (HomeFront) */
     static void openMenu(Activity a, String console, String key) { a.startActivity(new Intent(a, AllGamesActivity.class).putExtra(CONSOLE, console).putExtra(MENU, key)); }
+
+    /** The console's games with one game's page open: a console whose games have no page of their own outside this screen (HomeFront's tap) */
+    static void openPage(Activity a, String console, String key) { a.startActivity(new Intent(a, AllGamesActivity.class).putExtra(CONSOLE, console).putExtra(PAGE, key)); }
 
     static void openConsole(Activity a, String console) { a.startActivity(new Intent(a, AllGamesActivity.class).putExtra(CONSOLE, console)); }
 
