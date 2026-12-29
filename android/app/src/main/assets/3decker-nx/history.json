@@ -6064,6 +6064,28 @@
    "area": "app"
   },
   {
+   "id": "2.0.4-metal-gear-solid-4-shaders",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100D0B01C4F4002"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación ya no debería detenerse al buscar los shaders: la app no sabía leer los archivos donde este juego los guarda. Si se te detuvo, actualiza la app y toca Reintentar. En prueba, no tenemos el juego.",
+    "pt": "A preparação não deve mais parar ao procurar os shaders: o app não sabia ler os arquivos onde este jogo os guarda. Se parou para você, atualize o app e toque em Tentar de novo. Em teste, não temos o jogo.",
+    "en": "Preparing should no longer stop while finding the shaders: the app could not read the files where this game keeps them. If it stopped for you, update the app and tap Retry. Being tested, we do not have the game."
+   },
+   "area": "juego",
+   "reports": [
+    3940
+   ]
+  },
+  {
    "id": "2.0.4-memoria-en-dos-trozos",
    "version": "2.0.4",
    "date": "-",
