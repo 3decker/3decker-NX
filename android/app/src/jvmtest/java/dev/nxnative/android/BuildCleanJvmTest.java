@@ -36,10 +36,12 @@ public final class BuildCleanJvmTest {
         // what the builds of A left
         File pack = new File(ext, "packs/" + A), work = new File(home, A + "-work/ondevice"), nup = put(new File(home, "Game A.nup"));
         List<File> goes = new ArrayList<>(Arrays.asList(put(new File(pack, "pack.tsv")), put(new File(pack, "shaders/v-1/x.lib")), put(new File(ext, "packs/" + A + ".replaced/pack.tsv")),
-                put(new File(ext, "packs/" + A + ".partial/x")), put(new File(ext, "packs/" + A + "-mod-abc123/pack.tsv")), put(new File(bg, "pack/pack.tsv")), put(new File(bg, "mod-abc123/pack/pack.tsv")),
+                put(new File(ext, "packs/" + A + ".partial/x")), put(new File(ext, "packs/" + A + ".3.replaced/x")), put(new File(ext, "packs/" + A + "-mod-abc123/pack.tsv")), put(new File(bg, "pack/pack.tsv")), put(new File(bg, "mod-abc123/pack/pack.tsv")),
                 put(new File(work, "job.json")), put(new File(work, "split/s")), put(new File(home, A + "-mod-abc123-work/ondevice/job.json")), put(new File(nb, "reuse/" + A + "/r")),
                 put(new File(nb, "split.scan/" + A + "/s")), put(new File(nb, "ue/" + A + "/u")), put(new File(nb, "xlate/" + A + "/x")), put(new File(ext, "temp/" + A + "/t")),
                 put(new File(ext, "build-logs/" + A + ".log")), put(new File(ext, "build-logs/" + A + ".1.log")), put(new File(home, "Game A.nup.part")), put(new File(home, ".Game A.nup.part.unpack/1.body")), nup));
+        File part = new File(ext, "packs/" + A + ".partial");   // an old one: one written in the last minutes is a copy from a PC that goes on (StorageScan.copying)
+        check(StorageScan.copying(part) && new File(part, "x").setLastModified(1_700_000_000_000L) && part.setLastModified(1_700_000_000_000L) && !StorageScan.copying(part), "a stopped copy");
         File copy = put(new File(nb, "build-jobs/0a0a0a0a-0a0a-3a0a-8a0a-0a0a0a0a0a0a.json"));
         goes.add(copy);
         // what is the player's, or another game's

@@ -81,6 +81,9 @@ public final class StorageScanJvmTest {
         File partial = put(new File(ext, "packs/" + A + ".partial/pack.tsv"), "p").getParentFile();
         File replacedA = put(new File(ext, "packs/" + A + ".replaced/pack.tsv"), "p").getParentFile();
         File asideA = put(new File(ext, "packs/" + A + ".1.replaced/shaders/x"), "p").getParentFile().getParentFile();   // the PC program's
+        File asideD = put(new File(ext, "packs/00000000000000DD.2.replaced/x"), "p").getParentFile();   // its pack is gone: nothing puts this one back
+        File copying = put(new File(ext, "packs/00000000000000DD.partial/x"), "p").getParentFile();   // written just now, from a PC
+        check(new File(partial, "pack.tsv").setLastModified(1_700_000_000_000L) && partial.setLastModified(1_700_000_000_000L), "an old one");
         File replacedC = put(new File(ext, "packs/" + C + ".replaced/pack.tsv"), "p").getParentFile();   // C's pack missing: recover puts it back
         // Copies, logs, temp, drivers, the packer, the cache, DLC links
         File part = put(new File(ext, "games/x.nup.part"), "cut");
@@ -116,7 +119,9 @@ public final class StorageScanJvmTest {
         check(!listed(l, curLib.getParentFile()) && !listed(l, packA), "never the current library or a listed game's pack");
         check(!listed(l, onlyOld), "an old library the game still plays (no current one)");
         check(kind(l, restamp) == StorageScan.Kind.UNFINISHED && kind(l, partial) == StorageScan.Kind.UNFINISHED && kind(l, replacedA) == StorageScan.Kind.UNFINISHED
-                && kind(l, asideA) == StorageScan.Kind.UNFINISHED, "pack leftovers");
+                && kind(l, asideA) == StorageScan.Kind.UNFINISHED && kind(l, asideD) == StorageScan.Kind.UNFINISHED, "pack leftovers");
+        check(!listed(l, copying) && StorageScan.refuse(r, copying) != null && copying.setLastModified(1_700_000_000_000L) && StorageScan.refuse(r, copying) != null
+                && new File(copying, "x").setLastModified(1_700_000_000_000L) && StorageScan.refuse(r, copying) == null, "a pack that is being copied");
         check(!listed(l, replacedC), "a replaced pack whose pack is missing");
         check(kind(l, packB) == StorageScan.Kind.UNUSED_PACKS && !listed(l, packE), "packs of no listed game");
         check(kind(l, part) == StorageScan.Kind.UNFINISHED && kind(l, orphan) == StorageScan.Kind.UNUSED_COPIES && !listed(l, copyA), "copies");
