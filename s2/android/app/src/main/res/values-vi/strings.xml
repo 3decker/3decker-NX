@@ -1297,6 +1297,13 @@
     <string name="prepare_add_the_update">Trò chơi này cần bản cập nhật %1$s, nhưng các tệp này không có. Hãy thêm bản cập nhật đó vào trò chơi, rồi chuẩn bị lại.</string>
     <string name="prepare_untested_title">Chưa thử nghiệm</string>
     <string name="prepare_untested_text">Ứng dụng không có cài đặt riêng cho trò chơi này: trò chơi được chuẩn bị chỉ từ các tệp của nó. Trò chơi có thể không khởi động hoặc hiển thị sai.</string>
+    <string name="prepare_untested_version_title">Phiên bản chưa thử của %1$s</string>
+    <string name="prepare_untested_version_ask">Bản %1$s của bạn là %2$s. Ứng dụng biết %3$s, các bản sửa và thiết lập chỉ dành cho phiên bản đó. Ứng dụng có thể chuẩn bị bản của bạn chỉ từ các tệp của nó, không có chúng. Bản này chưa được thử: hình có thể sai, chạy kém hơn phiên bản ứng dụng biết hoặc không khởi động. Những gì bạn đã chuẩn bị vẫn giữ nguyên.</string>
+    <string name="prepare_untested_version_saves">Mọi phiên bản của một trò chơi dùng chung một bản lưu, và bản lưu tạo ở một phiên bản có thể không mở được ở phiên bản cũ hơn. Nếu bạn có bản lưu, ứng dụng sẽ sao chép nó trước khi chơi phiên bản này lần đầu.</string>
+    <string name="prepare_untested_version_text">Ứng dụng biết %1$s của trò chơi này, không phải phiên bản bạn có. Trò chơi được chuẩn bị chỉ từ các tệp của nó, không có các bản sửa và thiết lập của phiên bản đó: hình có thể sai, chạy kém hơn hoặc không khởi động.</string>
+    <string name="unlisted_save_copied">Đây là lần đầu bạn chơi phiên bản này, nó dùng chung bản lưu với các phiên bản khác, nên ứng dụng đã sao chép bản lưu trước. Để lấy lại bản sao: trang trò chơi, Dữ liệu lưu, Khôi phục dữ liệu lưu.</string>
+    <string name="unlisted_save_failed">Không thể sao chép bản lưu trước khi chơi phiên bản này lần đầu. Bản lưu chỉ được đọc, không hề bị thay đổi. Nếu bạn chơi bây giờ, phiên bản này có thể thay đổi nó khiến phiên bản cũ hơn không mở được nữa.</string>
+    <string name="unlisted_save_play">Chơi không có bản sao</string>
     <string name="prepare_incomplete">Trò chơi này bắt đầu khi chưa đầy đủ. Số tệp không đọc được: %1$d. Số shader không dịch được: %2$d. Một phần hình ảnh có thể bị thiếu.</string>
     <string name="prepare_no_shaders_in_files">Ứng dụng không tìm thấy shader trong các tệp của trò chơi này nên sẽ tạo chúng khi bạn chơi. Những phút đầu có thể tối đen hoặc thiếu hình.</string>
     <string name="prepare_no_shader_built">" Không dịch được shader nào của trò chơi này nên không thể chơi với phiên bản ứng dụng này."</string>

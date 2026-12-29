@@ -1,0 +1,9 @@
+games	-
+area	drivers
+kind	arreglo
+status	en prueba
+tier	todas
+es	El driver recomendado se ajusta mejor a los reportes de jugadores. En Adreno 650 la app ya no toma otro Turnip por el recomendado, y te lo nombra si un juego falla. En Adreno 740, 750, 825, 830 y 840 cambian los drivers para probar como segunda opción. Super Mario Galaxy tiene su propia nota en Adreno 830. El driver que tú elegiste no cambia.
+pt	O driver recomendado segue melhor os relatos de jogadores. No Adreno 650 o app não confunde mais outro Turnip com o recomendado, e diz o nome dele se um jogo falhar. No Adreno 740, 750, 825, 830 e 840 mudam os drivers para testar como segunda opção. Super Mario Galaxy tem sua própria nota no Adreno 830. O driver que você escolheu não muda.
+en	The recommended driver follows players' reports more closely. On Adreno 650 the app no longer takes another Turnip for the recommended one, and names it if a game fails. On Adreno 740, 750, 825, 830 and 840 the drivers to try as a second choice change. Super Mario Galaxy has its own note on Adreno 830. The driver you picked does not change.
+source	DriverAdvice, players' reports to #4031; not run on a phone

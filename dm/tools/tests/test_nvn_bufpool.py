@@ -1,4 +1,4 @@
-"""A buffer without a memory pool has no address and no mapping (dm/gfx/nvn/hle_nvn.c; Civilization VI, report #1764): dm/host/tests/t_nvn_bufpool.c with the host's own functions cut out, on any PC with
+"""A buffer without a memory pool, and a query with no memory pool at all (New Super Mario Bros. U Deluxe, report #3841), have no address and no mapping (dm/gfx/nvn/hle_nvn.c; Civilization VI, report #1764): dm/host/tests/t_nvn_bufpool.c with the host's own functions cut out, on any PC with
 a C compiler"""
 import shutil
 import subprocess
@@ -10,10 +10,16 @@ REPO = Path(__file__).resolve().parents[3]
 CC = next((c for c in ('clang', 'cc', 'gcc') if shutil.which(c)), None)
 
 
+def pool_body(s):
+    a = s.index('\nstatic int pool_null(') + 1; end = '    return (NVNbufferAddress)o->mem;\n}\n'
+    out = s[a:s.index(end, a) + len(end)]
+    return out + ''.join(next(x for x in s.split('\n') if x.startswith(f'NVN(nvnMemoryPool{n},')) + '\n' for n in ('GetFlags', 'Map', 'GetSize'))
+
+
 def body():   # dm/host/tests/Makefile's sed
     s = (REPO / 'dm/gfx/nvn/hle_nvn.c').read_text(encoding='utf-8').replace('\r', '')
     a = s.index('\nstatic int buf_no_pool(') + 1
-    return s[a:s.index('\n', s.index('\nNVN(nvnBufferMap,') + 1) + 1]
+    return s[a:s.index('\n', s.index('\nNVN(nvnBufferMap,') + 1) + 1] + pool_body(s)
 
 
 class BufferPool(unittest.TestCase):

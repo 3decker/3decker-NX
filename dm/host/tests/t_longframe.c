@@ -2,7 +2,11 @@
 // waited for and the replay's texture prepare, also when the prepare still runs as the present returns; what a stall needs is within the 500 characters a report keeps; a
 // total read while the writer runs never counts a part twice, and none is lost. dm/tools/tests/test_longframes.py reads the same line (LINE)
 #include <pthread.h>
+#include <stdatomic.h>
 #include <stdlib.h>
+static void (*at_store)(void);   // called after each store of vka_lfwait.h's writer: there the system may take its thread off the core
+#undef atomic_store_explicit
+#define atomic_store_explicit(p, v, order) do { __c11_atomic_store(p, v, order); if (at_store) at_store(); } while (0)
 #include "../../gfx/nvn/nvn_longframe.h"
 #include "../../gfx/vk_android/vka_lfwait.h"
 
@@ -14,16 +18,29 @@ static const char LINE[] = "frame 33303 (1598.27 s) whole frame 373.7 ms, submit
                            "96.0 MB / 341.0 ms; busiest threads over 610 ms: 'vk-replay' 402, 'vk-upload' 30, '12 Main' 21; draws with a hybrid pipeline 0; waits: GPU fences 0.0";
 
 static vka_lfw W; static _Atomic int stop;
-static uint64_t clk(void) { static _Atomic uint64_t t = 1; return atomic_fetch_add(&t, 1); }   // one clock for both threads, never the same twice
-static uint64_t wrote[LFW_N];
+static _Atomic uint64_t tick = 1;
+static uint64_t clk(void) { return atomic_fetch_add(&tick, 1); }   // the writer's clock, never the same twice; the reader only looks at it
+static uint64_t wrote[LFW_N], over, lost, reads;
 static void *writer(void *a) {
-    (void)a;
-    for (int i = 0; i < 200000; i++) {
+    for (int i = 0, n = a ? *(int *)a : 200000; i < n; i++) {
         uint64_t t = clk();
-        for (int p = 0; p < LFW_N; p++) { lfw_part(&W, p, t); uint64_t e = clk(); wrote[p] += e - t; t = e; }
+        for (int p = 0; p < LFW_N; p++) { lfw_part(&W, p, t); uint64_t e = atomic_fetch_add(&tick, 1000) + 999; wrote[p] += e - t; t = e; }
         lfw_part(&W, -1, t);
     }
     atomic_store(&stop, 1); return NULL;
+}
+
+// One reading of W. It is held against the clock after it: against the clock before it, one in some 100,000 "failed" with nothing wrong (the reader was off its core in between and
+// parts ended). From below against the clock before it: a part is 1000, the seven follow each other, and only one tick between two prepares belongs to none
+static void reading(void) {
+    uint64_t now = atomic_load(&tick), sum = 0; vka_lfw_sum s; lfw_read(&W, now, &s);
+    for (int i = 0; i < LFW_N; i++) sum += s.ns[i];
+    over += sum > atomic_load(&tick); lost += sum + now / (1000 * LFW_N + 1) + 2 < now; reads++;
+}
+static void readings(const char *who) {
+    CHECK(reads > 0 && !lost, "%s: %llu of %llu readings lacked a part", who, (unsigned long long)lost, (unsigned long long)reads);
+    CHECK(!over, "%s: %llu of %llu readings held more time than had passed (a part counted twice)", who, (unsigned long long)over, (unsigned long long)reads);
+    over = lost = reads = 0;
 }
 
 int main(void) {
@@ -55,12 +72,6 @@ int main(void) {
     lfw_read(&w2, u + 6 * MS, &c.prep); lfw_head(hd, sizeof hd, &c, &b0);
     CHECK(!strcmp(hd, " (texture prepare 6.0 ms, the memory check 4.0, 0 read again)"), "the inner part: %s", hd);
 
-    // The writer taken off its core between its stores (seq odd): the part's time is in its total already, and it still looks like the running part. Never twice
-    static vka_lfw w3; vka_lfw_sum q; lfw_part(&w3, LFW_START, MS); lfw_part(&w3, LFW_CHANGED, 2 * MS); atomic_fetch_add(&w3.seq, 1); atomic_fetch_add(&w3.ns[LFW_CHANGED], 5 * MS);
-    lfw_read(&w3, 8 * MS, &q); CHECK(q.ns[LFW_CHANGED] == 5 * MS, "a part counted twice: %.1f ms of 5", q.ns[LFW_CHANGED] / 1e6);
-    atomic_store(&w3.part, LFW_TABLES + 1); atomic_store(&w3.t0, 7 * MS); atomic_fetch_add(&w3.seq, 1);   // (it goes on: the next reading has what this one left out)
-    lfw_read(&w3, 9 * MS, &q); CHECK(q.ns[LFW_CHANGED] == 5 * MS && q.ns[LFW_TABLES] == 2 * MS, "what the reading left out is in the next one");
-
     // The line, and where a report cuts it
     nvn_lf_rec r = {.f = 33303, .fr = 373.7, .nv = 357.7, .t_s = 1598.27, .up = 3, .rup = 12, .up_mb = 96, .up_ms = 341};
     lfw_read(&w, end + 16 * MS, &a.prep); lfw_head(r.hd, sizeof r.hd, &a, &was); strcpy(r.ex, "; waits: GPU fences 0.0");
@@ -72,14 +83,20 @@ int main(void) {
     vka_lfw_tot big = {0}; memset(&big, 0x0f, sizeof big); vka_lfw_tot zero = {0}; lfw_head(r.hd, sizeof r.hd, &big, &zero);
     CHECK(strlen(r.hd) < sizeof r.hd, "head too long");
 
-    // A reader while the writer runs
+    // The reader's thread off its core between its clock and the totals, while a part ends and the next begins: the totals are ahead of its clock, by time that did pass
+    static vka_lfw w3; vka_lfw_sum s3; lfw_part(&w3, LFW_START, 100); lfw_part(&w3, LFW_WRITES, 170); lfw_read(&w3, 150, &s3);
+    CHECK(s3.ns[LFW_START] == 70 && !s3.ns[LFW_WRITES], "a clock older than the running part: %llu + %llu", (unsigned long long)s3.ns[LFW_START], (unsigned long long)s3.ns[LFW_WRITES]);
+
+    // The writer stopped after each of its stores in turn: the reader neither waits for it nor reads half of them
+    int few = 3; at_store = reading; writer(&few); at_store = NULL;
+    readings("the writer stopped"); atomic_store(&stop, 0);
+
+    // And a reader beside it
     pthread_t th; pthread_create(&th, NULL, writer, NULL);
-    // The sum is held against the clock after the reading: a reader taken off its core between its clock and its reading finds a writer that went on (197 of 286 million readings on a busy PC, none against the clock after)
-    uint64_t over = 0, reads = 0;   // (a reading may be ahead of the next by the writer's delay between its clock and its stores: lfw_ms takes that as 0)
-    while (!atomic_load(&stop)) { uint64_t now = clk(), sum = 0; vka_lfw_sum s; lfw_read(&W, now, &s); for (int i = 0; i < LFW_N; i++) sum += s.ns[i]; over += sum > clk(); reads++; }
+    while (!atomic_load(&stop)) reading();
     pthread_join(th, NULL);
+    readings("both running");
     vka_lfw_sum s; lfw_read(&W, clk(), &s);
-    CHECK(!over, "%llu of %llu readings held more time than had passed (a part counted twice)", (unsigned long long)over, (unsigned long long)reads);
     for (int i = 0; i < LFW_N; i++) CHECK(s.ns[i] == wrote[i], "part %d: %llu read, %llu written", i, (unsigned long long)s.ns[i], (unsigned long long)wrote[i]);
 
     if (fails) { printf("t_longframe: %d failed\n", fails); return 1; }

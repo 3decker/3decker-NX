@@ -408,3 +408,5 @@ main/java/dev/nxnative/android/TiltButtons.java	Push it left or right
 # 3DECKER-NX: lines of the job's log
 ondevice/java/dev/nxnative/android/PackService.java	the search found no shader: the game builds them while it plays
 ondevice/java/dev/nxnative/android/PackService.java	tries again, and goes on without what still fails: 
+# 3DECKER-NX: the start's error when a save is in use, the words it had before it got a class of its own (SaveBusy)
+main/java/dev/nxnative/android/GameActivity.java	 is in use: a backup or restore of it is working. Try again when it is done.

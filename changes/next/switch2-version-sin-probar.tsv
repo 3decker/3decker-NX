@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	3625 3402 3616
+es	Switch 2: ya puedes preparar una versión de un juego que la app no conoce (otra actualización, o el juego sin actualizar). Antes salía una imagen negra o no terminaba. La app te avisa de que está sin probar y de que puede ir peor que la versión conocida; la versión conocida, si ya la tienes preparada, sigue igual. Si tienes partida, la app hace una copia antes de jugar por primera vez con esa versión. En prueba.
+pt	Switch 2: agora você pode preparar uma versão de um jogo que o app não conhece (outra atualização, ou o jogo sem atualizar). Antes a tela ficava preta ou a preparação não terminava. O app avisa que ela não foi testada e que pode rodar pior que a versão conhecida; a versão conhecida, se já estiver preparada, continua igual. Se você tem um save, o app faz uma cópia antes de jogar essa versão pela primeira vez. Em teste.
+en	Switch 2: you can now prepare a version of a game that the app does not know (another update, or the game without its update). Before, the screen stayed black or preparing did not finish. The app tells you that it is untested and that it may run worse than the known version; the known version, if you have it prepared, stays as it is. If you have a save, the app copies it before that version plays for the first time. Being tested.
+source	After Asterwake c77d0fd6d, e18edf516, 6cb05e982, 9c38db2eb (Link-248); not run on a phone

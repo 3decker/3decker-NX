@@ -49,6 +49,17 @@ Then build 3decker-NX as always: `settings.gradle` includes the module when `src
   unpacked copy of the profile takes them as its own (`ShaderLibs.adoptSplitTables`, called from `PackService.splitMatchesProfile`; after Cherry Native 349/350).
 - **Drivers tried** (2.0.4): `GameActivity.start` gives the app each play session's driver through `S2Hooks.played` (`SessionStats.started`, kept on the phone in
   `files/perf/<title ID>.drivers`), so a Switch 2 report says how many were tried with the game, never which. A module made before it leaves the count out.
+- **Automatic save backups** (2.0.5): `AutoBackup` backs up the save of the Switch 2 game played last when Home shows again, by the app's own rules (its `AutoBackup`):
+  the same folders, the newest five, the same texts, and the app's one switch through `S2Hooks.autoBackup`. A start that meets an automatic backup stops it (`SaveStore.Stop`)
+  and takes the save at once (`SaveLockWait`), as the app's own does; the backup is made after the next session. A restore, an import and a backup the player asked for are waited for.
+- **A version the profile does not list** (after 2.0.4; after Asterwake c77d0fd6d, e18edf516, 6cb05e982 and 9c38db2eb, by Link-248): Prepare's question
+  "Untested version" leads to a game without a profile (`DumpLayout.findUnlisted`, `Profile.accept`), where Try anyway prepared it with the listed version's
+  shader tables and Play refused it. Asterwake turns the whole title with one marker; here the yes is kept per dump and build in the registry
+  (`<title ID>/unlisted-<dump>`, `<build key>/unlisted`) and each pack says which host it is for (`Pack.host`), so a listed version keeps its profile, its pack
+  (`packs/<title ID>`) and its card beside the other (`packs/<title ID>-<build key>`). A dump that holds a listed version is that version. Nothing of the profile
+  reaches an unlisted one: the rewrite reads only the shared fingerprint patches (`pack_android.py shared_patches_only`), `Native.load` hands no host data and
+  `Profile.fpsPlan` gives no plan. Saves are one per title ID for every version, as before; one
+  that is there is copied before an unlisted version's first Play (`VersionSave`, `SaveUi.copyFirst`: Back up saves' own copy and place). Tests: `GameListJvmTest.unlistedVersion`, `test_android_discovery.py`.
 - **Settings search** (2.0.1): `SettingsFind` finds a row of a game's page or of Settings by its views (every `Ui.Setting` tags its own). What matches is
   the app's `dev.peanuts.ui.SettingsSearch`, given through `S2Hooks.search` (`S2.look`), so the module has no copy of it; without the hook there is no search
   button. `Tx` remembers which resource a text came from, so a row is found by its English name too: a row's title is asked for with `Tx.s`, not `getString`.

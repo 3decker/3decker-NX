@@ -205,6 +205,15 @@ static int swap_journal_left(const char *b) {
     char m[1100]; snprintf(m, sizeof m, "%s.pend1", b); if (!access(m, F_OK) || (errno != ENOENT && errno != ENOTDIR)) return 1;   // cannot be looked up: taken as there, so its .new is kept
     snprintf(m, sizeof m, "%s.pend2", b); return !access(m, F_OK) || (errno != ENOENT && errno != ENOTDIR);
 }
+// 3DECKER-NX: whether the launcher left a restore of the save b unfinished (SaveStore.java: <save>.restore-set names its parts, the save and its _device, and goes before either is
+// swapped in). Until the launcher has handed both to their journals, only it knows the restore: a game that wrote now would lose it, or have one part restored over what it saved.
+// Asterwake c4f85230f (Link-248), which refuses the mount
+static int restore_left(const char *b) {
+    static const char dev[] = "_device"; const size_t n = strlen(b), k = sizeof dev - 1; char m[1100];
+    snprintf(m, sizeof m, "%s.restore-set", b); if (!access(m, F_OK) || (errno != ENOENT && errno != ENOTDIR)) return 1;
+    if (n <= k || strcmp(b + n - k, dev)) return 0;
+    snprintf(m, sizeof m, "%.*s.restore-set", (int)(n - k), b); return !access(m, F_OK) || (errno != ENOENT && errno != ENOTDIR);
+}
 // Reads and checks a RomFS image's header and index; NULL (and a red line) when it is not a complete image. A NUP container package
 // ("<file>.nup[:<selector>]", nup_image.h, android/NUP.md) opens as an image too
 static romfs_img *img_open(const char *path) {
@@ -341,12 +350,14 @@ static Result mount_ex(const char *name, const char *dir, int ro, int txn, int s
         g_mnt[s].txn_root = g_mnt[k].txn_root;
     } else if (txn) {
         char work[1100], neu[1100]; snprintf(work, sizeof work, "%s.work", dir); snprintf(neu, sizeof neu, "%s.new", dir);
-        plat_swap_recover(dir);   // a commit killed inside the file-level swap that stands in for RENAME_EXCHANGE on shared storage is finished (plat_rename_swap)
+        const int restoring = restore_left(dir);
+        if (!restoring) plat_swap_recover(dir);   // a commit killed inside the file-level swap that stands in for RENAME_EXCHANGE on shared storage is finished (plat_rename_swap)
         mkdir(dir, 0755);
         const char *why = NULL;
         // A journal the recovery could not finish (its [RED] line says why) still names <save>.new: clearing that copy below would leave the save as the half-swapped
         // mix for good. Both stay as they are, and the save mounts read-only
-        if (swap_journal_left(dir)) { errno = EBUSY; why = "an unfinished save swap journal is left beside it (the line above says why; the save and its .new are kept as they are)"; }
+        if (restoring) { errno = EBUSY; why = "a restore of this save was left unfinished, which the launcher ends before a game starts or in Restore saves (the save and the restored copies are kept as they are)"; }
+        else if (swap_journal_left(dir)) { errno = EBUSY; why = "an unfinished save swap journal is left beside it (the line above says why; the save and its .new are kept as they are)"; }
         else if (clear_leftover(work)) why = "cannot clear the work directory left over from last time";
         else if (clear_leftover(neu)) why = "cannot clear the .new left over from last time";
         else if (dm_fs_test_fail("mountclone") || plat_clone_tree(dir, work))   // ENOTSUP: HFS+ and exFAT can neither clone nor swap directories (RENAME_SWAP), so no transaction can work on them
@@ -482,6 +493,7 @@ static const dir_index *dir_index_get(const char *dir) {
     x->hash = h; x->n = n; x->pool = pool; x->next = *slot; *slot = x;
     return x;
 }
+static struct dirent *dir_next(DIR *d);
 static int path_component(char *parent, size_t n, const char *name, int create, int ro) {
     if (ro && !create) {
         const dir_index *x = dir_index_get(parent);
@@ -495,13 +507,13 @@ static int path_component(char *parent, size_t n, const char *name, int create, 
     }
     DIR *d = opendir(parent); if (!d) return 0;
     struct dirent *e; char physical[0x301] = "", guest[0x301];
-    while ((e = readdir(d))) {
-        if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
-        if (!guest_name(parent, e->d_name, guest, sizeof guest)) { closedir(d); return 0; }
+    while ((e = dir_next(d))) {
+        if (!guest_name(parent, e->d_name, guest, sizeof guest)) { int err = errno; closedir(d); errno = err; return 0; }
         if (!strcmp(guest, name)) { strlcpy(physical, e->d_name, sizeof physical); break; }
     }
-    closedir(d);
+    int err = errno; closedir(d);
     if (!physical[0]) {
+        if (err) { errno = err; return 0; }   // the folder could not be read to its end: the name may be there. Asterwake 5e8b1bfcf (Link-248)
         if (!create) { errno = ENOENT; return 0; }
         strlcpy(physical, name, sizeof physical);
         char p[1280]; struct stat st;
@@ -609,7 +621,7 @@ static int folder_takes_files(const char *hp) {
     unlink(p); int fd = open(p, O_WRONLY | O_CREAT | O_EXCL, 0644); if (fd < 0) return 0;
     close(fd); unlink(p); return 1;
 }
-// 3DECKER-NX: the game could not make or open a file or folder of its save because the storage failed (full, an I/O error, no descriptor left). Many games do not look at the result and
+// 3DECKER-NX: the game could not make, open or delete a file or folder of its save because the storage failed (full, an I/O error, no descriptor left). Many games do not look at the result and
 // Commit, often after deleting what the save held: the transaction is tainted, as by a failed write, so that Commit is refused and the committed version stays. errno is kept
 // from: the old path of a failed rename (NULL: none). What is lost is always the new path's: the entry is still at the old one, so a Commit of the save it is in is right. from is looked at
 // only for EPERM and EACCES, which in one save may be said of the old folder
@@ -639,8 +651,9 @@ static Result err_res(const char *op, const char *path) {
 // Name resolution shares one lock with create/rename/enumerate, aliases and xattr are published to the guest together.
 #define HP_EX(path, create) PATH_LOCK(); char hp[1024]; int ro = 0; if (!host_path_ex(path, hp, sizeof hp, &ro, create)) return err_res("path", path)
 #define HP(path) HP_EX(path, 0)
-// A path the game makes something at: a folder of a save that cannot be read for it is a failed change of the save
-#define HP_NEW(path) PATH_LOCK(); char hp[1024]; hp[0] = 0; int ro = 0; if (!host_path_ex(path, hp, sizeof hp, &ro, 1)) { save_change_failed(hp); return err_res("path", path); }
+// A path the game makes something at, or deletes: a folder of a save that cannot be read for it is a failed change of the save
+#define HP_CHANGE(path, create) PATH_LOCK(); char hp[1024]; hp[0] = 0; int ro = 0; if (!host_path_ex(path, hp, sizeof hp, &ro, create)) { save_change_failed(hp); return err_res("path", path); }
+#define HP_NEW(path) HP_CHANGE(path, 1)
 #define RW() if (ro) { LOG("fs write to a read-only mount: %s", hp); return RES_FAIL; }
 // Create directory / create file: if the target exists, answer "already exists" as a writable mount would -- that is the only failure the game understands (the original save storage never fails to write); with a generic failure it carries on with a null handle
 #define RW_CREATE() if (ro) { if (!access(hp, F_OK)) return RES_PATH_EXISTS; LOG("fs write to a read-only mount: %s", hp); return RES_FAIL; }
@@ -1025,28 +1038,35 @@ HLE_FORCE("_ZN2nn2fs6CommitEPKc", "fsp-srv; transactional save: the whole work d
     if (notify_error) front_save_failed(notify_error);
     return r;
 }
-// A mount list is atomic only when every name addresses the same host backing
-// transaction. Validate the whole list first. Independent save trees cannot be
-// swapped atomically together, so refuse them without publishing either tree.
+// A mount list: the whole of it is checked before anything is published, and names of one host transaction are committed once. A console commits several saves as one step; here each is
+// swapped in atomically, one after another, once none of them holds a failed write (that one's Commit refuses the whole list and says so). A list of two saves was refused every time, so a
+// game that commits its saves together never saved. A stop between two swaps leaves the first save new and the second old, each whole.
 // Writable mounts without a transaction (cache / temporary storage, journaled on
-// Horizon) are already on disk: skipped, as the single-name Commit returns OK.
-HLE_FORCE("_ZN2nn2fs6CommitEPKPKci", "fsp-srv; commit a validated mount list sharing one host save transaction; independent multi-save commits are unsupported", Result, h_fs_CommitList, const char *const *names, int count) { dm_thread_service_request();
+// Horizon) are already on disk: skipped, as the single-name Commit returns OK. Asterwake 6406c8fdd (Link-248)
+HLE_FORCE("_ZN2nn2fs6CommitEPKPKci", "fsp-srv; commit a validated mount list: each host save transaction once, one after another", Result, h_fs_CommitList, const char *const *names, int count) { dm_thread_service_request();
     if (count < 0 || count > MAX_MOUNT || (count && !names)) return RES_FAIL;
     if (!count) return RES_OK;
     PATH_LOCK(); pthread_mutex_lock(&g_lock);
-    int target = -1, notify_error = 0; Result r = RES_FAIL;
+    int target[MAX_MOUNT], n = 0, notify_error = 0; Result r = RES_FAIL;
     for (int k = 0; k < count; k++) {
         if (!names[k] || strnlen(names[k], sizeof g_mnt[0].name) == sizeof g_mnt[0].name) goto out;
         int i = 0; while (i < g_nmnt && !mnt_named(&g_mnt[i], names[k])) i++;
         if (i == g_nmnt || g_mnt[i].ro) goto out;
         if (!g_mnt[i].commit[0]) continue;
-        if (target >= 0 && (strcmp(g_mnt[target].commit, g_mnt[i].commit) || strcmp(g_mnt[target].dir, g_mnt[i].dir))) {
-            LOG("[RED] Commit mount list spans independent host saves; refused without a partial commit");
-            goto out;
-        }
-        if (target < 0) target = i;
+        int j = 0; while (j < n && (strcmp(g_mnt[target[j]].commit, g_mnt[i].commit) || strcmp(g_mnt[target[j]].dir, g_mnt[i].dir))) j++;
+        if (j == n) target[n++] = i;
     }
-    r = target < 0 ? RES_OK : commit_mount_locked(target, &notify_error);
+    r = RES_OK;
+    for (int j = 0; j < n && r == RES_OK; j++) {   // a save with a failed write: its Commit refuses, before another one is published
+        const int txn = g_mnt[target[j]].txn_root;
+        if (txn >= 0 && txn < g_nmnt && !atomic_load(&g_mnt[txn].poison)) continue;
+        commit_mount_locked(target[j], &notify_error); r = RES_FAIL;
+        if (n > 1) LOG("[RED] save commit: none of the %d saves committed together was written: %s holds a failed write", n, g_mnt[target[j]].name);
+    }
+    for (int j = 0; j < n && r == RES_OK; j++) {
+        r = commit_mount_locked(target[j], &notify_error);
+        if (r != RES_OK && j) LOG("[RED] save commit: %d of %d saves committed together were written, %s was not", j, n, g_mnt[target[j]].name);
+    }
 out:
     pthread_mutex_unlock(&g_lock);
     if (notify_error) front_save_failed(notify_error);
@@ -1603,12 +1623,12 @@ HLE_FORCE("_ZN2nn2fs10CreateFileEPKcl", "fsp-srv → open(O_CREAT|O_EXCL)+ftrunc
     errno = e; if (rc) save_change_failed(hp);
     return rc ? err_res("create", hp) : RES_OK;
 }
-HLE_FORCE("_ZN2nn2fs10DeleteFileEPKc", "fsp-srv → unlink(2)", Result, h_fs_DeleteFile, const char *path) { dm_thread_service_request(); HP(path); RW();
+HLE_FORCE("_ZN2nn2fs10DeleteFileEPKc", "fsp-srv → unlink(2)", Result, h_fs_DeleteFile, const char *path) { dm_thread_service_request(); HP_CHANGE(path, 0); RW();
     if (!unlink(hp)) return RES_OK;
     // A directory is no file to Horizon, so there is no such file to delete: path not found, as for a missing file. unlink answers EISDIR (EPERM on Apple), which went back as
     // a generic failure: Pic-a-Pix Deluxe deletes "saveData:/" after its first Commit and stopped there (nx2android nxnative/ 792cafe7a, MIT)
     int e = errno; struct stat st; if ((e == EISDIR || e == EPERM) && !lstat(hp, &st) && S_ISDIR(st.st_mode)) return RES_PATH_NOT_FOUND;
-    errno = e; return err_res("unlink", hp);
+    errno = e; save_change_failed(hp); return err_res("unlink", hp);
 }
 HLE_FORCE("_ZN2nn2fs15CreateDirectoryEPKc", "fsp-srv → mkdir(2)", Result, h_fs_CreateDirectory, const char *path) { dm_thread_service_request();
     int mi; int64_t k; if (img_path(path, &mi, &k)) return k >= 0 ? RES_PATH_EXISTS : RES_FAIL;
@@ -1666,21 +1686,23 @@ static int empty_root(const char *hp) {
     if (txn >= 0) save_poison_txn(txn, e);
     errno = e; return -1;
 }
-// A folder below the root (kept: only its contents go). Deleted only in part it taints the save too, or the Commit would publish the half that is left
+// A folder below the root (kept: only its contents go). Deleted only in part it taints the save too, or the Commit would publish the half that is left; and so does one that the storage
+// did not let go at all, as every other change it refuses (save_change_failed): the game goes on as if it were empty. Asterwake 5e8b1bfcf (Link-248)
 static int rm_guest_dir(const char *hp, int keep) {
     if (mount_root(hp)) return empty_root(hp);
     int n = g_rm_n; if (!(keep ? empty_dir(hp) : rm_tree(hp))) return 0;
     int e = errno ? errno : EIO, txn = g_rm_n != n ? in_txn_dir(hp) : -1;
     if (txn >= 0) { LOG("[RED] fs: %s of a save was deleted only in part errno=%d; the next commit of this save is refused, the committed version is unchanged", hp, e); save_poison_txn(txn, e); }
+    errno = e; if (txn < 0) save_change_failed(hp);
     errno = e; return -1;
 }
 static int rm_guest_tree(const char *hp) { return rm_guest_dir(hp, 0); }
 HLE_FORCE("_ZN2nn2fs26DeleteDirectoryRecursivelyEPKc", "fsp-srv → recursive delete (only inside writable mounts)", Result, h_fs_DeleteDirRec, const char *path) { dm_thread_service_request();
-    HP(path); RW(); return rm_guest_tree(hp) ? err_res("rmtree", hp) : RES_OK;
+    HP_CHANGE(path, 0); RW(); return rm_guest_tree(hp) ? err_res("rmtree", hp) : RES_OK;
 }
 // empty a directory and keep the directory itself (13 Sentinels)
 HLE_FORCE("_ZN2nn2fs25CleanDirectoryRecursivelyEPKc", "fsp-srv → recursively deletes the directory's contents and keeps the directory (only inside writable mounts)", Result, h_fs_CleanDirRec, const char *path) { dm_thread_service_request();
-    HP(path); RW(); return rm_guest_dir(hp, 1) ? err_res("cleandir", hp) : RES_OK;
+    HP_CHANGE(path, 0); RW(); return rm_guest_dir(hp, 1) ? err_res("cleandir", hp) : RES_OK;
 }
 // file data cache (a global read cache in the fs process): the host reads through the page cache and leaves the buffer unused
 HLE_FORCE("_ZN2nn2fs25EnableGlobalFileDataCacheEPvm", "fsp-srv global read cache; unused by the host", void, h_fs_EnableGlobalCache, void *buf, size_t sz) { (void)buf; (void)sz; }
@@ -1692,7 +1714,7 @@ HLE_FORCE("_ZN2nn2fs30DisableIndividualFileDataCacheEPKc", "fsp-srv read cache f
 HLE_FORCE("_ZN2nn2fs26DisableGlobalFileDataCacheEv", "fsp-srv global read cache; unused by the host (DRAGON QUEST XI S's nninitStartup turns it off again after its start-up thread)", void, h_fs_DisableGlobalCache, void) {}
 // SDK 11 (Metroid Dread): delete an empty directory
 HLE_FORCE("_ZN2nn2fs15DeleteDirectoryEPKc", "fsp-srv → rmdir(2) (the directory must be empty)", Result, h_fs_DeleteDir, const char *path) { dm_thread_service_request();
-    HP(path); RW();
+    HP_CHANGE(path, 0); RW();
     if (mount_root(hp)) {   // stays (above): an empty one is as good as deleted
         DIR *d = opendir(hp); if (!d) return err_res("rmdir", hp);
         struct dirent *e; int n = 0; while (!n && (e = readdir(d))) n = strcmp(e->d_name, ".") && strcmp(e->d_name, "..");
@@ -1703,14 +1725,17 @@ HLE_FORCE("_ZN2nn2fs15DeleteDirectoryEPKc", "fsp-srv → rmdir(2) (the directory
     // A directory that still holds entries is fs::ResultDirectoryNotEmpty on Horizon, not a generic failure (or PathAlreadyExists: POSIX lets rmdir report EEXIST for it):
     // a game that checks for it falls back to a recursive delete. After Lichii 37d0ad6018 ("fs: DeleteDirectory on a non-empty directory returned ResultUnknown")
     if (errno == ENOTEMPTY || errno == EEXIST) { if (g_flag.fs) LOG("fs rmdir %s: not empty", hp); return RES_DIR_NOT_EMPTY; }
-    return err_res("rmdir", hp);
+    save_change_failed(hp); return err_res("rmdir", hp);
 }
 static Result rename_entry(const char *from, const char *to) {
     PATH_LOCK(); char hp[1024], hp2[1024]; hp[0] = hp2[0] = 0; int ro = 0;
     if (!host_path_ex(from, hp, sizeof hp, &ro, 0)) { int e = errno; host_path_ex(to, hp2, sizeof hp2, NULL, 1); errno = e; save_move_failed(hp2, hp); return err_res("path", from); }   // it is the new path that goes without its file
     RW();
-    if (!host_path_ex(to, hp2, sizeof hp2, NULL, 1)) { save_change_failed(hp2); return err_res("rename path", to); }
+    int ro2 = 0;
+    if (!host_path_ex(to, hp2, sizeof hp2, &ro2, 1)) { save_change_failed(hp2); return err_res("rename path", to); }
     if (!access(hp2, F_OK)) return RES_PATH_EXISTS;
+    // The new path's mount counts too: a save that could only be mounted read-only stands on its committed folder, which a rename from another mount changed. Asterwake b69dc68ba (Link-248)
+    if (ro2) { LOG("fs rename to a read-only mount: %s", hp2); return RES_FAIL; }
     if (mount_root(hp)) { errno = EBUSY; return err_res("rename a mount's root", hp); }
     if (rename(hp, hp2)) { save_move_failed(hp2, hp); return err_res("rename", hp); }
     if (dm_fs_test_fail("guestname") || set_guest_name(hp2, to)) { int e = errno ? errno : EIO;

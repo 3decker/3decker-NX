@@ -650,7 +650,17 @@ NVN(nvnMemoryPoolFlushMappedRange, void, const NVNmemoryPool *p, ptrdiff_t off, 
     if (!(o->flags & 0x200)) fl_add(o->mem + off, n);
     ft_flush(o->mem + off, n);
 }
+// 3DECKER-NX: a game whose own allocation for a pool failed may ask with no pool at all: New Super Mario Bros. U Deluxe on a phone with 1,230 MB of 32-bit memory (report #3841, its
+// main+0x44f49c after TexQuadMgrInstance refused 4,784 KB) read address 4 in here. NVN has no answer for it (it would read the null pool too), so the ones that read the object say what
+// they say for a pool that gave nothing: no mapping, address, size and flags 0, and one line that names it, as buf_no_pool does. What the game does with the null is its own
+static int pool_null(const NVNmemoryPool *p, const char *fn) {
+    if (__builtin_expect(p != NULL, 1)) return 0;
+    static _Atomic int said;
+    if (!atomic_exchange(&said, 1)) LOG("[RED] %s: no memory pool given (the game's own allocation for it failed?): answered 0 (said once)", fn);
+    return 1;
+}
 NVN(nvnMemoryPoolGetBufferAddress, NVNbufferAddress, const NVNmemoryPool *p) {
+    if (pool_null(p, "MemoryPoolGetBufferAddress")) return 0;
     const pool_t *o = (const pool_t *)p; pc_use(o, 'a', 0, 0);
     if (o->mem && !shp_skip(SHK_ADDR, (uint64_t)(uintptr_t)o->mem, o->size)) mtl_pool_need(o->mem, o->size, "the pool's address");   // (a shader-code pool under DM_VK_PLACE_SHADER_POOLS=0: not)
     return (NVNbufferAddress)o->mem;
@@ -3378,9 +3388,9 @@ NVN(nvnBufferFlushMappedRange, void, const NVNbuffer *buf, ptrdiff_t off, size_t
 NVN(nvnBufferInvalidateMappedRange, void, const NVNbuffer *buf, ptrdiff_t off, size_t n) { (void)buf; (void)off; (void)n; }
 
 // Memory pool queries
-NVN(nvnMemoryPoolGetFlags, NVNmemoryPoolFlags, const NVNmemoryPool *p) { return (NVNmemoryPoolFlags)((const pool_t *)p)->flags; }
-NVN(nvnMemoryPoolMap, void *, const NVNmemoryPool *p) { return ((const pool_t *)p)->flags & NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS ? NULL : ((const pool_t *)p)->mem; }   // NULL without CPU access (nvnBufferMap)
-NVN(nvnMemoryPoolGetSize, size_t, const NVNmemoryPool *p) { return (size_t)((const pool_t *)p)->size; }
+NVN(nvnMemoryPoolGetFlags, NVNmemoryPoolFlags, const NVNmemoryPool *p) { if (pool_null(p, "MemoryPoolGetFlags")) return (NVNmemoryPoolFlags)0; return (NVNmemoryPoolFlags)((const pool_t *)p)->flags; }
+NVN(nvnMemoryPoolMap, void *, const NVNmemoryPool *p) { if (pool_null(p, "MemoryPoolMap")) return NULL; return ((const pool_t *)p)->flags & NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS ? NULL : ((const pool_t *)p)->mem; }   // NULL without CPU access (nvnBufferMap)
+NVN(nvnMemoryPoolGetSize, size_t, const NVNmemoryPool *p) { if (pool_null(p, "MemoryPoolGetSize")) return 0; return (size_t)((const pool_t *)p)->size; }
 NVN(nvnMemoryPoolInvalidateMappedRange, void, const NVNmemoryPool *p, ptrdiff_t off, size_t n) { (void)p; (void)off; (void)n; }
 NVN(nvnMemoryPoolSetDebugLabel, void, NVNmemoryPool *p, const char *s) { (void)p; (void)s; }
 // Debug labels: only for NVN debugging tools, unused by the host

@@ -222,6 +222,7 @@ public final class MainActivity extends Activity {
         advancedOpen = false;
         nxCheck = null;
         settingsGame = g;
+        Pack.use(new File(g.packDir), g.titleId);   // 3DECKER-NX: this card's version: its profile's settings, or none
         settingsPage = false;
         Ondevice.pause(this);
         build();
@@ -1341,6 +1342,9 @@ public final class MainActivity extends Activity {
         Ondevice.resume(this);
         Updater.resume(this);   // back from "Install unknown apps" with an update download waiting
         ExitWatch.resume(this);
+        List<Game> played = Game.load(this);   // 3DECKER-NX: the save of the session that just ended, backed up, and a backup that failed said (AutoBackup); a game's own crash notice goes first
+        AutoBackup.afterSession(this, played);
+        if (!ExitNotice.pending(ExitWatch.read(this))) AutoBackup.say(this, played);
         sampleTick();
         updateTick();   // a game that ended unexpectedly: "The game stopped unexpectedly", once (and every 2 s while a game runs and Home shows)
     }
@@ -2133,7 +2137,7 @@ public final class MainActivity extends Activity {
         String noProfile = Profile.missing(g.titleId, g.name);
         if (savesTab) {
             LinearLayout saves = Ui.add(content, Ui.listCard(this), 16);
-            saves.addView(new Ui.Setting(this, "💾", Tx.s(R.string.home_back_up_saves), v -> SaveUi.backup(this, g)).value(SaveUi.backupLine(this, g)).chevron(this).view);
+            saves.addView(new Ui.Setting(this, "💾", Tx.s(R.string.home_back_up_saves), v -> SaveUi.backup(this, g)).value(SaveUi.backupLine(this, g) + AutoBackup.lines(this, g)).chevron(this).view);
             saves.addView(new Ui.Setting(this, "♻️", Tx.s(R.string.home_restore_saves), v -> SaveUi.restoreList(this, g)).value(Tx.s(R.string.home_from_a_backup_the_current)).chevron(this).view);
             saves.addView(new Ui.Setting(this, "📥", Tx.s(R.string.home_import_save), v -> SaveUi.importPick(this, g)).value(Tx.s(R.string.home_a_zip_or_a_save)).chevron(this).view);
             File save = Folders.userSave(this, g);   // the save of the user games start with (Back up / Restore / Import act on it)
@@ -2175,6 +2179,10 @@ public final class MainActivity extends Activity {
         pack.addView(new Ui.Setting(this, "📦", Tx.s(R.string.home_export_pack), v -> PackUi.exportPick(this, g)).value(Tx.s(R.string.home_one_zip_into_a_folder)).chevron(this).view);
         if (noProfile == null)
             pack.addView(new Ui.Setting(this, "📲", Tx.s(R.string.common_import_pack), v -> PackUi.importPick(this, g)).value(Tx.s(R.string.home_a_zip_or_a_pack)).chevron(this).view);
+        java.util.function.Consumer<android.app.Activity> pc = S2Hooks.pcGuide;   // 3DECKER-NX: preparing on a PC, for a pack that Import pack takes
+        if (pc != null && noProfile == null)
+            pack.addView(new Ui.Setting(this, "💻", S2Hooks.t(this, "Slow on this phone? Prepare it on your PC"), v -> pc.accept(this))
+                    .value(S2Hooks.t(this, "Opens in the browser the guide of 3decker-NX PC, a program for Windows. To read it on the PC: 3decker.github.io/3decker-NX/pc")).chevron(this).view);
         pack.addView(new Ui.Setting(this, "📁", Tx.s(R.string.common_folders), v -> Folders.dialog(this, g)).value(Tx.s(R.string.common_game_pack_and_save_folders)).chevron(this).view);
         if (BuildCleanUi.offered(this, g))   // 3DECKER-NX: public issue 28
             pack.addView(new Ui.Setting(this, "🧹", S2Hooks.t(this, "Clear this build…"), v -> BuildCleanUi.ask(this, g))
@@ -2327,12 +2335,17 @@ public final class MainActivity extends Activity {
             String id = null, err;
             try { id = Pack.playableIdOf(game); err = GameFile.relinkProblem(g.titleId, g.name, id, game.getName()); } catch (IOException e) { err = e.getMessage(); }
             String pack = g.packDir;
-            Profile p = Profile.of(g.titleId);
+            Profile p = Pack.host(new File(g.packDir), g.titleId);
             if (err == null && p != null && p.generated) {
                 DumpLayout.Found found = DumpLayout.find(game);
+                if (found.otherBuild) {   // 3DECKER-NX: the same unlisted version from another place: the player said yes to it already
+                    DumpLayout.Found own = DumpLayout.findUnlisted(game);
+                    if (own.error == null && own.profile.buildKey.equals(p.buildKey))
+                        try { Profile.accept(game, own.profile); found = own; } catch (IOException e) { found.error = e.getMessage(); }
+                }
                 err = found.error;
                 String previous = Profile.dumpKey(new File(g.gameDir), g.titleId);
-                if (err == null && !found.profile.buildKey.equals(previous)) pack = AppStorage.pack(this, game, g.titleId).getPath();
+                if (err == null && (found.profile == null || !found.profile.buildKey.equals(previous))) pack = AppStorage.pack(this, game, g.titleId).getPath();
             }
             if (err == null) {
                 synchronized (Game.class) {
@@ -2966,7 +2979,7 @@ public final class MainActivity extends Activity {
         if (!pack.titleId.equals(id)) return "The pack is for " + pack.titleId + ", the game " + (Nup.isNup(game) ? ".nup" : "folder") + " holds " + id + ".";
         String why = Profile.missing(id, pack.name.isEmpty() ? null : pack.name);
         if (why != null) return why;
-        Profile profile = Profile.of(id);
+        Profile profile = pack.host();
         if (profile != null && profile.generated) {
             String mismatch = PackCheck.blocking(this, pack, game);
             if (mismatch != null) return mismatch;
@@ -3050,6 +3063,7 @@ public final class MainActivity extends Activity {
             card = e;
         }
         Game g = Folders.repack(this, card);   // a remembered pack folder that is gone: the usual search instead
+        Pack.use(new File(g.packDir), g.titleId);
         File saveGone = Folders.goneSave(this, g);
         if (saveGone != null) { Folders.saveGoneDialog(this, g, saveGone); return; }
         if (Folders.askSave(this, g, () -> launch(asked, artCard))) return;   // 3DECKER-NX: a picked save folder no start has honoured yet (SavePick)
@@ -3159,6 +3173,7 @@ public final class MainActivity extends Activity {
     }
 
     private void start(Game g, Game artCard) {
+        if (SaveUi.copyFirst(this, g, artCard, () -> start(g, artCard))) return;   // 3DECKER-NX: the first Play of a version the profile does not list: the save is copied first
         returningFromPlay = true;
         Ondevice.playTakesLead(this);   // a running shader check stops and waits at the front of the line; the game does not wait for it
         Game.touch(this, g);   // the entry played last is the one kept if the list ever holds this game twice

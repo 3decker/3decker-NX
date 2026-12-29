@@ -98,6 +98,7 @@ The sources, with the line the app shows for each:
 
 | Source | What the app says about it |
 |---|---|
+| **3decker-NX Turnip (test)** | Our own Turnip build for Snapdragon phones, for Switch 1 and Switch 2 games. It is a test build, and the app never picks it by itself. |
 | **Mr. Purple Turnip** | Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx. |
 | **KIMCHI Turnip** | Turnip builds, and Qualcomm's own drivers taken from other devices. |
 | **whitebelyash Turnip CI** | Turnip test builds aimed at Adreno 8xx. Its author calls them unstable. |
@@ -107,6 +108,18 @@ The sources, with the line the app shows for each:
 | **Balemuni Turnip** | Turnip builds for Adreno, including an edition tuned for Snapdragon 8 Gen 2. |
 | **PanVK for Mali** | Mesa PanVK builds for supported Mali and Immortalis GPUs with Arm's kbase kernel driver. |
 | **PanVK faux123** | PanVK builds for Mali-G57, G77, G610 and G710. From v1.1.5 with placed memory maps on G57 and G77. |
+
+**3decker-NX Turnip (test)** is first in the list on Adreno phones only; other phones do not see it (being tested). It
+is optional, and each build has its date in its name:
+
+- Under it, the app says what we know for your GPU. So far it has been tested on Adreno 750 only. On Adreno 650 stay on
+  Turnip R2; on Adreno 825, 830 and 840 stay on Turnip R4; on Adreno 620, 810, 845 and 850 we do not recommend it yet. On
+  any other Adreno it is not tested.
+- For Mario Kart World, stay on Turnip R2.
+- Its page lists the five newest dates. Builds of different dates can stay installed side by side, so you can go back.
+- When you have one installed and the app has seen a newer date, it says **New date available**. It installs nothing
+  until you tap **Install**.
+- The app never recommends or picks this driver by itself. If a game goes worse with it, pick your previous driver again.
 
 If a source does not load, its page says "The releases did not load:" and why, with **Try again**:
 

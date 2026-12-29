@@ -108,6 +108,7 @@ TYPES
 HASHES
 OPEN
 static void pc_open(void) { static int o; if (!o++) pcl_open(); }
+static void late(void);
 SAVE
 static _Atomic uint32_t newp, foundp; static _Atomic int shown_min = 1 << 30, shown_max;
 static int prog_parts(const void *r) {
@@ -123,11 +124,27 @@ static int prog_parts(const void *r) {
 #define PG_STUBS static int g_pg_fd = -1; static uint64_t g_pg_skip[1]; static size_t g_pg_nskip; static _Atomic uint32_t g_pg_skipped, g_pg_big; static _Atomic int g_pg_lowmem; static uint64_t g_pg_floor = 1024; \
     static void pg_slot(int me, uint64_t h) { (void)me; (void)h; (void)g_pg_fd; } static void pg_open(void) {} static void pp_hold(int me) { (void)me; }
 STEP
+// Saves by hand, one thread, the counts 34 programs behind at the first one
+static void made_to(uint32_t from, uint32_t to) { for (uint32_t i = from; i < to; i++) { atomic_store(&seen, atomic_load(&clk)); prog_parts(&g_pairs[i]); } }
+static uint32_t late_one;   // a program made and counted while the stamp alone is about to be written
+static void late(void) { uint32_t i = late_one; late_one = 0; if (i) { made_to(i, i + 1); atomic_store(&g_pairs_done, i + 1); } }
+static void by_hand(int how) {
+    pc_open(); uint32_t n = (uint32_t)g_npairs; pstamp st = {0}; size_t sn = 0;
+    if (how == 6) { made_to(0, n / 2); atomic_store(&g_pairs_done, n / 2); pcl_save(1); made_to(n / 2, n); }   // too large for a file now: the one before stays
+    else { made_to(0, n - (how == 7)); atomic_store(&g_pairs_done, n - 34); }
+    pcl_save(1); int s0 = saves;
+    if (how == 4) { VkPipelineCacheCreateInfo ci = {0}; mk(1, &ci, NULL, &g_pcl_dt); atomic_store(&g_pcl_ig, 1); }   // the game runs: the last save was the main file's
+    if (how == 5) { atomic_store(&g_pairs_done, n); pcl_save(0); }   // not a last save: nothing
+    else { late_one = how == 7 ? n - 1 : 0; atomic_store(&g_pairs_done, n - (how == 7)); pcl_save(1); pcl_save(1); }
+    pstamp *p = pl_slurp("c.parts.done", &sn); if (p && sn == sizeof st) st = *p;
+    printf("HAND stamp %u of %u parts %d after %d\n", st.pairs_done, n, s0, saves - s0);
+}
 int main(int argc, char **argv) {   // programs, bytes each, library, die at save, maps, learned programs added first, the depth mode found wrong
     assert(argc == 8);
     np_file = (uint32_t)atoi(argv[1]); per = (uint64_t)atoll(argv[2]); lib_now = atoi(argv[3]); die_at_save = atol(argv[4]); maps_now = atol(argv[5]); depth_now = atol(argv[7]);
     int add = atoi(argv[6]);
     if (add) { pc_open(); for (int i = 0; i < add; i++) { memset(&g_learn[g_nlearn], 0, sizeof *g_learn); uint32_t k = 200000u + (uint32_t)i; memcpy(&g_learn[g_nlearn], &k, 4); ((prec *)&g_learn[g_nlearn])->n = 1; g_nlearn++; } }
+    if (depth_now > 2) { by_hand((int)depth_now); return 0; }
     pp_prepare();
     if (depth_now > 0) { atomic_store(&g_pairs_done, 0); atomic_store(&g_learn_done, 0); atomic_store(&g_prep_depth_zero, 0); atomic_fetch_add(&g_pcl_made, 1); pcl_save(1); }   // (as pf_drain does)
     printf("END new %u found %u pairs %u of %u learned %u cut %d mib %llu shown %d-%d saves %d\n", atomic_load(&newp), atomic_load(&foundp), atomic_load(&g_pairs_done), (unsigned)g_npairs,
@@ -149,7 +166,7 @@ def harness(engine):
     step = (between(s, '#define PP_MAXT 8', '// The guard (vka_psoguard.h)') + 'PG_STUBS\n#define PP_HELD (UINT32_MAX - 1)\n' +
             between(s, "// 3DECKER-NX: the memory maps, looked at by whichever comes first", '// The programs the game sets (nvnProgramSetShaders)'))
     return (HARNESS.replace('TYPES', types).replace('HASHES', hashes).replace('\nOPEN\n', '\n' + between(s, 'static void pcl_open(void) {', "// The shader parts' cache, its stamp") + '\n')
-            .replace('\nWRITE\n', '\n' + between(s, 'static int pc_write_parts(', '// The cache and the prewarm list') + '\n').replace('\nSAVE\n', '\n' + between(s, 'static void pcl_save(int force) {', '// PEANUTS: before the game (vka_pso_prepare_launch)') + '\n').replace('\nSTEP\n', '\n' + step + '\n'))
+            .replace('\nWRITE\n', '\n' + between(s, 'static int pc_write_parts(', '// The cache and the prewarm list') + '\n').replace('\nSAVE\n', '\n' + between(s, 'static void pcl_save(int force) {', '// PEANUTS: before the game (vka_pso_prepare_launch)').replace('        made = atomic_load(&g_pcl_made);', '        late(); made = atomic_load(&g_pcl_made);') + '\n').replace('\nSTEP\n', '\n' + step + '\n'))
 
 
 class Budget:
@@ -187,6 +204,26 @@ class Budget:
                 self.assertEqual((r['new'], r['pairs'], r['cut'], r['lo'], r['hi']), (n, n, 0, n, n), self.log[-1500:])
                 r = self.start(n, per)
                 self.assertEqual((r['new'], r['found'], r['cut']), (0, 0, 0))
+
+    def hand(self, how, n=1000, per=1 << 20 >> 4):
+        self.setUp(); self.assertIsNone(self.start(n, per, wrong=how))
+        return tuple(map(int, re.search(r'HAND stamp (\d+) of (\d+) parts (\d+) after (\d+)', self.log).groups()))
+
+    def test_a_save_that_ran_beside_the_last_programs_gets_its_stamp(self):
+        # the save copied every part with a count 34 programs short, and nothing was made after it: the last save writes the stamp alone, not the parts again
+        for how in (3, 4):   # 4: the game runs already
+            self.assertEqual(self.hand(how), (1000, 1000, 1, 0), self.log)
+            self.assertEqual(self.log.count('its stamp renewed'), 1)
+            r = self.start(1000, 1 << 16)
+            self.assertEqual((r['new'], r['found'], r['pairs']), (0, 0, 1000), self.log)
+            self.assertNotIn('is gone', self.log)
+
+    def test_the_stamp_never_claims_more_than_the_file_holds(self):
+        self.assertEqual(self.hand(5), (966, 1000, 1, 0), self.log)   # a save that is not forced: as before
+        self.assertEqual(self.hand(6, 100, 16 * MIB), (50, 100, 1, 0), self.log)   # the last cache was too large for a file: the one before stays, with its stamp
+        self.assertEqual(self.hand(7), (1000, 1000, 1, 1), self.log)   # a program ends between the two counts: its parts are not in the file, so all is saved
+        self.assertNotIn('its stamp renewed', self.log)
+        self.assertEqual(self.start(1000, 1 << 16)['new'], 0)
 
     def test_metroid_prime_4(self):
         a = self.start(129972, 24000)

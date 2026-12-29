@@ -19,6 +19,11 @@
         <exclude domain="external" path="sega/system" />
         <exclude domain="external" path="ps1/system" />
         <exclude domain="external" path="psp/system" />
+        <exclude domain="external" path="dc/system" />
+        <exclude domain="external" path="ws/system" />
+        <exclude domain="external" path="ngp/system" />
+        <exclude domain="external" path="lynx/system" />
+        <exclude domain="external" path="pce/system" />
         <exclude domain="external" path="dolphin/Config/RetroAchievements.ini" />
     </cloud-backup>
     <device-transfer>
@@ -37,6 +42,11 @@
         <exclude domain="external" path="sega/system" />
         <exclude domain="external" path="ps1/system" />
         <exclude domain="external" path="psp/system" />
+        <exclude domain="external" path="dc/system" />
+        <exclude domain="external" path="ws/system" />
+        <exclude domain="external" path="ngp/system" />
+        <exclude domain="external" path="lynx/system" />
+        <exclude domain="external" path="pce/system" />
         <exclude domain="external" path="dolphin/Config/RetroAchievements.ini" />
     </device-transfer>
 </data-extraction-rules>

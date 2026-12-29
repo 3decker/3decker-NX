@@ -2666,6 +2666,10 @@
    "console": "Switch 1",
    "name": "PAW Patrol Dino World"
   },
+  "0100921006A04000": {
+   "console": "Switch 1",
+   "name": "Night in the Woods"
+  },
   "0100926016012000": {
    "console": "Switch 1",
    "name": "PowerWash Simulator"
@@ -3462,6 +3466,10 @@
    "console": "Switch 1",
    "name": "Chained Echoes"
   },
+  "0100C56010FD8000": {
+   "console": "Switch 1",
+   "name": "Plants vs. Zombies: Battle for Neighborville"
+  },
   "0100C5D01128E000": {
    "console": "Switch 1",
    "name": "OlliOlli World"
@@ -4234,6 +4242,10 @@
    "console": "Switch 1",
    "name": "Sega Mega Drive Classics"
   },
+  "0100F7901971C000": {
+   "console": "Switch 1",
+   "name": "Dungeons 4 - Nintendo Switch™ Edition"
+  },
   "0100F7B002340000": {
    "console": "Switch 1",
    "name": "FIFA 18"
@@ -4638,6 +4650,83 @@
    ]
   },
   {
+   "id": "2.0.4-texturas-liberadas-mali-xclipse",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "01001C8016B4E000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos Mali y Xclipse, el juego podría colgarse menos al empezar un partido o al salir de él: ya no debería leer texturas que se habían borrado de la memoria. No está probado en un teléfono y no es seguro que esa sea la causa: si te sigue pasando, envía un reporte.",
+    "pt": "Em telefones Mali e Xclipse, o jogo pode travar menos ao começar uma partida ou ao sair dela: não deveria mais ler texturas que já tinham sido apagadas da memória. Não foi testado em um telefone e não é certo que essa seja a causa: se continuar acontecendo, envie um relatório.",
+    "en": "On Mali and Xclipse phones, the game may hang less often when a match starts or when you leave one: it should no longer read textures already removed from memory. It is not tested on a phone, and it is not certain that this is the cause: if it still happens, send a report."
+   },
+   "reports": [
+    1594,
+    1595,
+    1735,
+    1796,
+    1819,
+    1999,
+    2098,
+    2268,
+    2469,
+    2629,
+    2780,
+    3277,
+    3423,
+    3452,
+    3456,
+    3462,
+    3528,
+    3919
+   ]
+  },
+  {
+   "id": "2.0.4-textos-arabe-y-frases",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En árabe, el tiempo de juego, los tamaños, los fps, las fechas y las versiones dentro de una frase ya deberían leerse en su orden: antes «3 h 19 min» salía como «h 19 min 3». Y en todos los idiomas, un texto que solo tenemos en inglés, como los del historial de un juego, ya no debería salir con las primeras palabras traducidas y el resto en inglés. En prueba.",
+    "pt": "Em árabe, o tempo de jogo, os tamanhos, os fps, as datas e as versões dentro de uma frase agora devem aparecer na ordem certa: antes «3 h 19 min» saía como «h 19 min 3». E em todos os idiomas, um texto que só temos em inglês, como os do histórico de um jogo, não deve mais sair com as primeiras palavras traduzidas e o resto em inglês. Em teste.",
+    "en": "In Arabic, the time played, sizes, fps, dates and versions inside a sentence should now read in their order: \"3 h 19 min\" used to show as \"h 19 min 3\". And in every language, a text we only have in English, such as those of a game's history, should no longer show its first words translated and the rest in English. Being tested."
+   },
+   "area": "idioma"
+  },
+  {
+   "id": "2.0.4-switch2-version-sin-probar",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Switch 2: ya puedes preparar una versión de un juego que la app no conoce (otra actualización, o el juego sin actualizar). Antes salía una imagen negra o no terminaba. La app te avisa de que está sin probar y de que puede ir peor que la versión conocida; la versión conocida, si ya la tienes preparada, sigue igual. Si tienes partida, la app hace una copia antes de jugar por primera vez con esa versión. En prueba.",
+    "pt": "Switch 2: agora você pode preparar uma versão de um jogo que o app não conhece (outra atualização, ou o jogo sem atualizar). Antes a tela ficava preta ou a preparação não terminava. O app avisa que ela não foi testada e que pode rodar pior que a versão conhecida; a versão conhecida, se já estiver preparada, continua igual. Se você tem um save, o app faz uma cópia antes de jogar essa versão pela primeira vez. Em teste.",
+    "en": "Switch 2: you can now prepare a version of a game that the app does not know (another update, or the game without its update). Before, the screen stayed black or preparing did not finish. The app tells you that it is untested and that it may run worse than the known version; the known version, if you have it prepared, stays as it is. If you have a save, the app copies it before that version plays for the first time. Being tested."
+   },
+   "area": "app",
+   "reports": [
+    3625,
+    3402,
+    3616
+   ]
+  },
+  {
    "id": "2.0.4-switch2-sin-perfil",
    "version": "2.0.4",
    "date": "-",
@@ -4668,6 +4757,23 @@
     "es": "Cambios en juegos de Switch 2: deberían verse texturas y luces que faltaban en juegos con Unreal Engine 5, y deberían poder prepararse juegos con módulos comprimidos. Un juego sin perfil recibe solo un idioma que trae. En prueba.",
     "pt": "Mudanças em jogos de Switch 2: devem aparecer texturas e luzes que faltavam em jogos com Unreal Engine 5, e jogos com módulos comprimidos devem poder ser preparados. Um jogo sem perfil recebe só um idioma que ele traz. Em teste.",
     "en": "Changes in Switch 2 games: textures and lights missing in Unreal Engine 5 games should appear, and games with packed modules should be possible to prepare. A game without a profile is given only a language it has. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.4-shaders-sello-final",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando la preparación de shaders ya terminó, el siguiente inicio del juego no debería volver a repasar unos pocos que ya estaban listos. En prueba.",
+    "pt": "Quando a preparação de shaders já terminou, a próxima abertura do jogo não deve repassar alguns que já estavam prontos. Em teste.",
+    "en": "Once the shaders have been prepared, the next start of the game should not go over a few that were ready already. Being tested."
    },
    "area": "app"
   },
@@ -5185,6 +5291,24 @@
    ]
   },
   {
+   "id": "2.0.4-perfil-plants-vs-zombies-battle-for-neighborville",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100C56010FD8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.0.4-perfil-paranormasight-the-seven-mysteries-of-honjo",
    "version": "2.0.4",
    "date": "-",
@@ -5261,6 +5385,24 @@
    "reports": [
     1592
    ]
+  },
+  {
+   "id": "2.0.4-perfil-night-in-the-woods",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100921006A04000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
   },
   {
    "id": "2.0.4-perfil-ni-no-kuni-wrath-of-the-white-witch",
@@ -5494,6 +5636,24 @@
     "es": "Ya se puede preparar desde la app, con la actualización 1.07. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
     "pt": "Já pode ser preparado pelo app, com a atualização 1.07. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.07. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.0.4-perfil-dungeons-4-nintendo-switch-edition",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100F7901971C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.11. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.11. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.11. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
   },
   {
@@ -5821,6 +5981,40 @@
    ]
   },
   {
+   "id": "2.0.4-partidas-switch2-protecciones",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Switch 2: la partida está mejor protegida. Los juegos que guardan dos partidas a la vez ya las guardan; si el almacenamiento falla al borrar o mover un archivo, se conserva la partida anterior completa, y un juego no escribe sobre una partida cuya restauración quedó a medias. En prueba.",
+    "pt": "Switch 2: o save está mais protegido. Os jogos que gravam dois saves ao mesmo tempo agora gravam os dois; se o armazenamento falha ao apagar ou mover um arquivo, o save anterior fica inteiro, e um jogo não grava sobre um save cuja restauração ficou pela metade. Em teste.",
+    "en": "Switch 2: saves are better protected. Games that write two saves at once now get both saved; if the storage fails to delete or move a file, the earlier save stays whole, and a game does not write over a save whose restore was left halfway. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.0.4-partidas-switch1-protecciones",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Switch 1: la partida está mejor protegida. Los juegos que guardan dos partidas a la vez ya las guardan, y un juego no escribe sobre una partida que solo se puede leer ni sobre una cuya restauración quedó a medias. Las partidas de antes se abren igual. En prueba.",
+    "pt": "Switch 1: o save está mais protegido. Os jogos que gravam dois saves ao mesmo tempo agora gravam os dois, e um jogo não grava sobre um save que só pode ser lido nem sobre um cuja restauração ficou pela metade. Os saves de antes abrem do mesmo jeito. Em teste.",
+    "en": "Switch 1: saves are better protected. Games that write two saves at once now get both saved, and a game does not write over a save that can only be read or one whose restore was left halfway. Earlier saves open as before. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "2.0.4-partida-importar-incompleta",
    "version": "2.0.4",
    "date": "-",
@@ -5853,6 +6047,30 @@
     "en": "You can now undo a restore when the backup held console data and your save had none. The app refused before. Your existing saves and backups still work. Being tested."
    },
    "area": "partidas"
+  },
+  {
+   "id": "2.0.4-nsmbud-memoria-32-bits-no-arranca",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100EA80032EA000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los pocos teléfonos cuyo Android deja muy poca memoria de 32 bits, el juego ya no debería cerrarse con un error en el título: la app no lo abre y explica el motivo. Sigue sin funcionar en ellos. Reiniciar el teléfono puede cambiar ese reparto. En prueba.",
+    "pt": "Nos poucos telefones em que o Android deixa muito pouca memória de 32 bits, o jogo não deve mais fechar com um erro no título: o app não o abre e explica o motivo. Ele continua sem funcionar neles. Reiniciar o telefone pode mudar essa divisão. Em teste.",
+    "en": "On the few phones whose Android leaves very little 32-bit memory, the game should no longer crash at the title: the app does not open it and explains why. It still does not work on them. Restarting the phone may change how that memory is split. Being tested."
+   },
+   "area": "juego",
+   "reports": [
+    3376,
+    3377,
+    3841
+   ]
   },
   {
    "id": "2.0.4-n64-botones",
@@ -5904,6 +6122,80 @@
     "en": "Games prepared with mods should still open after an update of the app. If you made them with version 1.7.2 or a later one, there should be no need to make them again. Being tested."
    },
    "area": "app"
+  },
+  {
+   "id": "2.0.4-metal-gear-solid-4-shaders",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100D0B01C4F4002"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación ya no debería detenerse al buscar los shaders: la app no sabía leer los archivos donde este juego los guarda. Si se te detuvo, actualiza la app y toca Reintentar. En prueba, no tenemos el juego.",
+    "pt": "A preparação não deve mais parar ao procurar os shaders: o app não sabia ler os arquivos onde este jogo os guarda. Se parou para você, atualize o app e toque em Tentar de novo. Em teste, não temos o jogo.",
+    "en": "Preparing should no longer stop while finding the shaders: the app could not read the files where this game keeps them. If it stopped for you, update the app and tap Retry. Being tested, we do not have the game."
+   },
+   "area": "juego",
+   "reports": [
+    3940
+   ]
+  },
+  {
+   "id": "2.0.4-memoria-en-dos-trozos",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "01008FE00E2F6000",
+    "010055D009F78000",
+    "01004D300C5AE000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con Mali y el driver del sistema ya no se saltan los objetos cuyos datos quedaban repartidos en dos trozos de memoria. Podía ser la causa de modelos o partes que faltaban. No está probado con el juego: cuéntanos cómo va.",
+    "pt": "Em celulares com Mali e o driver do sistema, os objetos cujos dados ficavam divididos em dois pedaços de memória não são mais pulados. Podia ser a causa de modelos ou partes que faltavam. Não foi testado com o jogo: conte como foi.",
+    "en": "On phones with Mali and the system driver, objects whose data was split across two pieces of memory are no longer skipped. It could be the cause of missing models or parts. Not tested with the game: tell us how it goes."
+   },
+   "driver": "Mali",
+   "reports": [
+    3629,
+    2496,
+    3335,
+    1271
+   ]
+  },
+  {
+   "id": "2.0.4-mali-pase-sin-imagen",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "01006560184E6000",
+    "0100F43008C44000",
+    "0100A3D008C5C000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego no debería cerrarse más dentro del controlador del sistema en teléfonos Mali. No está probado en un teléfono: si usabas otro controlador por este cierre, prueba de nuevo el del sistema y cuéntanos.",
+    "pt": "O jogo não deveria mais fechar dentro do driver do sistema em telefones Mali. Não foi testado em um telefone: se você usava outro driver por causa desse fechamento, tente de novo o do sistema e conte para nós.",
+    "en": "The game should no longer close inside the system driver on Mali phones. It is not tested on a phone: if you used another driver because of this, try the system one again and tell us."
+   },
+   "reports": [
+    3920,
+    3801,
+    1956
+   ]
   },
   {
    "id": "2.0.4-mali-efectos-descriptores",
@@ -6036,6 +6328,90 @@
    ]
   },
   {
+   "id": "2.0.4-drivers-recomendados-reportes",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El driver recomendado se ajusta mejor a los reportes de jugadores. En Adreno 650 la app ya no toma otro Turnip por el recomendado, y te lo nombra si un juego falla. En Adreno 740, 750, 825, 830 y 840 cambian los drivers para probar como segunda opción. Super Mario Galaxy tiene su propia nota en Adreno 830. El driver que tú elegiste no cambia.",
+    "pt": "O driver recomendado segue melhor os relatos de jogadores. No Adreno 650 o app não confunde mais outro Turnip com o recomendado, e diz o nome dele se um jogo falhar. No Adreno 740, 750, 825, 830 e 840 mudam os drivers para testar como segunda opção. Super Mario Galaxy tem sua própria nota no Adreno 830. O driver que você escolheu não muda.",
+    "en": "The recommended driver follows players' reports more closely. On Adreno 650 the app no longer takes another Turnip for the recommended one, and names it if a game fails. On Adreno 740, 750, 825, 830 and 840 the drivers to try as a second choice change. Super Mario Galaxy has its own note on Adreno 830. The driver you picked does not change."
+   },
+   "area": "drivers"
+  },
+  {
+   "id": "2.0.4-driver-propio-en-la-lista",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con Adreno, la página de driver de GPU ofrece ahora para descargar nuestro propio driver de prueba, 3decker-NX Turnip, con su fecha y un consejo para tu GPU. Es opcional: la app nunca lo elige sola, puedes tener varias fechas instaladas y avisa cuando hay una más nueva. Por ahora solo se ha probado en Adreno 750. En prueba.",
+    "pt": "Em celulares com Adreno, a página do driver de GPU agora oferece para baixar o nosso próprio driver de teste, 3decker-NX Turnip, com a data e um conselho para a sua GPU. É opcional: o app nunca o escolhe sozinho, você pode ter várias datas instaladas e ele avisa quando há uma mais nova. Por enquanto só foi testado na Adreno 750. Em teste.",
+    "en": "On Adreno phones the GPU driver page now offers our own test driver, 3decker-NX Turnip, to download, with its date and advice for your GPU. It is optional: the app never picks it by itself, several dates can stay installed, and it says when there is a newer one. So far it has only been tested on Adreno 750. Being tested."
+   },
+   "area": "ajustes"
+  },
+  {
+   "id": "2.0.4-devil-may-cry-5-inicio",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0400CA902660C000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se cerraba la primera vez, mientras se preparaban los gráficos, con drivers Turnip. Hay una opción nueva para probar, apagada: «Prepare the graphics calmly». El primer arranque tarda unos minutos más. No está probada con el juego: cuéntanos cómo va.",
+    "pt": "Fechava na primeira vez, enquanto os gráficos eram preparados, com drivers Turnip. Há uma opção nova para testar, desligada: «Prepare the graphics calmly». A primeira inicialização leva alguns minutos a mais. Não foi testada com o jogo: conte como foi.",
+    "en": "It closed on the first start, while the graphics were being prepared, with Turnip drivers. There is a new option to try, off by default: «Prepare the graphics calmly». The first start takes a few minutes longer. Not tested with the game: tell us how it goes."
+   },
+   "reports": [
+    3564,
+    3568
+   ]
+  },
+  {
+   "id": "2.0.4-crysis-red-local",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100E66010ADE000",
+    "0100582010AE0000",
+    "0100CD3010AE2000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las misiones ya deberían empezar: la ayuda de red local que el juego necesita estaba activada, pero no le llegaba. Puede que también acabe con la imagen parada al elegir idioma en Crysis 3. En prueba, no tenemos el juego.",
+    "pt": "As missões agora devem começar: a ajuda de rede local de que o jogo precisa estava ativada, mas não chegava até ele. Talvez também acabe com a imagem parada ao escolher o idioma no Crysis 3. Em teste, não temos o jogo.",
+    "en": "Missions should now start: the local network help the game needs was turned on but never reached it. It may also end the picture that stops when choosing a language in Crysis 3. Being tested, we do not have the game."
+   },
+   "area": "juego",
+   "reports": [
+    3144,
+    3168,
+    3339,
+    3434,
+    3516
+   ]
+  },
+  {
    "id": "2.0.4-core-keeper-preparacion",
    "version": "2.0.4",
    "date": "-",
@@ -6057,6 +6433,57 @@
    ]
   },
   {
+   "id": "2.0.4-copias-automaticas-switch2",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las copias automáticas de partidas ahora incluyen los juegos de Switch 2: al volver al inicio de Switch 2 después de jugar, si la partida cambió, se copia sola. Se guardan las 5 últimas y salen en Restaurar partidas. Se apaga con el mismo interruptor de Ajustes. En prueba.",
+    "pt": "Os backups automáticos agora incluem os jogos de Switch 2: ao voltar ao início do Switch 2 depois de jogar, se o save mudou, ele é copiado sozinho. Ficam os 5 últimos e aparecem em Restaurar salvamentos. Desliga-se no mesmo botão das Configurações. Em teste.",
+    "en": "Automatic save backups now cover Switch 2 games: back on the Switch 2 home after playing, the save is copied if it changed. The last 5 stay and Restore saves lists them. The same switch in Settings turns it off. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.0.4-copias-automaticas-sin-permiso",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las copias automáticas de partidas ya se hacen también sin acceso a todos los archivos: se guardan dentro de la app. Antes se saltaban sin avisar. Ajustes dice dónde van, y si una copia falla, la app lo avisa una vez. En prueba.",
+    "pt": "Os backups automáticos agora também são feitos sem acesso a todos os arquivos: ficam dentro do app. Antes eram pulados sem aviso. As Configurações dizem para onde vão e, se um falha, o app avisa uma vez. Em teste.",
+    "en": "Automatic save backups are now made without access to all files too: they stay inside the app. Before, they were skipped without a word. Settings says where they go, and if one fails the app says so once. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.0.4-copias-automaticas-sin-espera",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Una copia automática de la partida ya no retrasa el juego: si pulsas Jugar mientras se hace, se cancela sin dejar restos, el juego abre enseguida y la copia se hace la próxima vez. Las partidas con muchos archivos pequeños se copian más rápido, y una partida que no cambió no se copia otra vez. En prueba.",
+    "pt": "Um backup automático do save já não atrasa o jogo: se você tocar em Jogar enquanto ele é feito, ele é cancelado sem deixar restos, o jogo abre na hora e o backup é feito na próxima vez. Saves com muitos arquivos pequenos são copiados mais rápido, e um save que não mudou não é copiado de novo. Em teste.",
+    "en": "An automatic save backup no longer holds a game up: pressing Play while one is made cancels it cleanly, the game starts at once and the backup is made the next time. Saves with many small files are copied faster, and a save that has not changed is not copied again. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "2.0.4-consejos-de-driver",
    "version": "2.0.4",
    "date": "-",
@@ -6072,6 +6499,23 @@
     "en": "The driver advice was checked against players' reports. On Adreno 732 the app now recommends Mr. Purple T31v2, and the Adreno 642L gets its own advice: a Turnip build, not the system driver. On Adreno 640, 735 and 810, Mali and PowerVR the text says better which other driver to try and how sure the advice is. The driver you already use does not change. Being tested."
    },
    "area": "ajustes"
+  },
+  {
+   "id": "2.0.4-configuracion-driver-en-uso",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La configuración inicial dice qué driver estás usando de verdad. Antes, con otro Turnip activo, decía que estabas usando el recomendado. Ahora nombra el tuyo y, si es distinto, también el recomendado.",
+    "pt": "A configuração inicial diz qual driver você está usando de verdade. Antes, com outro Turnip ativo, dizia que você estava usando o recomendado. Agora ela mostra o seu e, se for diferente, também o recomendado.",
+    "en": "The first-run setup says which driver you are really using. Before, with another Turnip active, it said you were using the recommended one. Now it names yours and, if it is a different one, the recommended one too."
+   },
+   "area": "app"
   },
   {
    "id": "2.0.4-civilization-vii-cierre-menus",

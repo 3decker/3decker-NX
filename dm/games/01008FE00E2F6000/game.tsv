@@ -38,3 +38,6 @@ shader_note	23250 shaders shared by v0 and v1179648
 fps_limit_present	1
 fps_limit_min	30
 fps_modes	30,60
+
+# 3DECKER-NX: Mali with the system driver: draws whose indices lie across two parts of a large pool were skipped (#3629, #2496): the parts are joined. Not run on a phone
+mali_copy_join	on

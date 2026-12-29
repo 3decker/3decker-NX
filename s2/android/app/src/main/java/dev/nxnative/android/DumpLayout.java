@@ -390,11 +390,21 @@ final class DumpLayout {
      */
     static Found find(File dump, boolean anyBuild, int program) {
         Found f = new Found();
-        f.error = find(f, dump, anyBuild, program);
+        f.error = find(f, dump, anyBuild, program, false);
         return f;
     }
 
-    private static String find(Found f, File dump, boolean anyBuild, int program) {
+    /**
+     * 3DECKER-NX: the player's yes to a version the game's profile does not list (find: otherBuild): it is taken as a game without a profile, never with the
+     * addresses, shader tables or fixes of a listed one. Only checked and registered here; Profile.accept makes it the dump's
+     */
+    static Found findUnlisted(File dump) {
+        Found f = new Found();
+        f.error = find(f, dump, false, 0, true);
+        return f;
+    }
+
+    private static String find(Found f, File dump, boolean anyBuild, int program, boolean unlisted) {
         String fn = dump.getName();
         boolean nup = Nup.isNup(dump);
         if (Nup.wrongCase(dump)) return fn + ": rename it so that its name ends in \".nup\" or \".nsp\" (lower case); the tools and the game read only that name.";
@@ -457,6 +467,28 @@ final class DumpLayout {
                 Map<String, String> ids = ids(dump, v, Profile.buildIds(a[2]));
                 if (ids != null) { f.version = v; f.build = Long.parseLong(a[0]); f.alsoBuild = true; f.buildIds.putAll(ids); break; }
             }
+        }
+        // 3DECKER-NX: a version the profile does not list, once the player said yes to it (Profile.accept) or says so now (unlisted): the newest, as a game without a
+        // profile. Never for a dump that holds a listed build (above), and not for an older job that went on with the profile (anyBuild)
+        String key = anyBuild || program > 0 ? null : Profile.dumpKey(dump, f.titleId);
+        if (f.version < 0 && (unlisted && Profile.canGenerate(f.titleId) || key != null)) {
+            try {
+                Map<String, String> ids = new LinkedHashMap<>();
+                long version = have.get(have.size() - 1);
+                Profile own = discover(dump, f.titleId, version, ids, 0);
+                if (unlisted || own.buildKey.equals(key)) {   // (another unlisted version in the same dump: asked again)
+                    f.profile = own;
+                    f.version = f.build = version;
+                    f.untested = true;
+                    f.buildIds.putAll(ids);
+                    if (nup) f.dlc = Nup.open(dump).of(Nup.ADDON).size();
+                    else {
+                        File[] dlc = new File(dump, "dlc").listFiles(File::isDirectory);
+                        f.dlc = dlc == null ? 0 : dlc.length;
+                    }
+                    return null;
+                }
+            } catch (IOException e) { return e.getMessage(); }
         }
         if (f.version < 0 && anyBuild) {   // Try anyway: the newest version that has its code, its main.npdm and a RomFS, with its modules' own build IDs
             Map<String, String> first = builds.isEmpty() ? Map.of() : builds.values().iterator().next();
@@ -606,7 +638,8 @@ final class DumpLayout {
             if (modules.put(name, build) != null) throw new IOException("Duplicate ExeFS module " + name);
         }
         if (!modules.containsKey("main")) throw new IOException("The selected version has no main NSO.");
-        return Profile.register(dump, id, label, version, modules);
+        Profile listed = Profile.curated(id);
+        return Profile.registerBuild(dump, id, listed == null ? label : listed.name, version, modules);
     }
 
     /** A version's main build ID (32 hex digits, lower case), null when it cannot be read */

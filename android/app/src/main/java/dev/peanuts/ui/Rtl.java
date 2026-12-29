@@ -122,8 +122,19 @@ public final class Rtl {
         }
         CharSequence s = t instanceof EditText && t.length() == 0 ? t.getHint() : t.getText();
         if (!ArabicText.has(s)) return;
+        if (!(t instanceof EditText)) { CharSequence m = measuredText(t.getText()); if (m != null) t.setText(m); }   // texts joined on a page, styled ones too
         if (t.getLetterSpacing() != 0f) t.setLetterSpacing(0f);
         if (!t.getIncludeFontPadding()) t.setIncludeFontPadding(true);
+    }
+
+    /** ArabicText.measured for a text shown on a page, its styles kept; null when nothing in it has to change */
+    static CharSequence measuredText(CharSequence s) {
+        int[] at = ArabicText.measures(s);
+        if (at.length == 0) return null;
+        if (!(s instanceof android.text.Spanned)) return ArabicText.measured(s.toString());
+        android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder(s);
+        for (int i = at.length - 2; i >= 0; i -= 2) b.insert(at[i + 1], String.valueOf(ArabicText.PDI)).insert(at[i], String.valueOf(ArabicText.LRI));
+        return b;
     }
 
     /** Letter spacing for text drawn by hand: none when it has Arabic letters */

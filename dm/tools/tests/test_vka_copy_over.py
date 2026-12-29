@@ -45,7 +45,7 @@ static _Atomic uint64_t g_first_prot_ns, g_first_edge_ns; static int mip_moves; 
 static void late_hash(vka_img *i, int d) { (void)i; (void)d; } static void first_read(void) {} static void img_edges_take(vka_img *i) { (void)i; } static uint64_t mem_hash(const void *p, size_t n) { (void)p; (void)n; return 0; }
 static uint8_t *gw_content(const void *p, size_t n, uint64_t *s) { (void)p; (void)n; *s = 1; return NULL; } static uint8_t *unmapped_content(const tex_t *t) { (void)t; return NULL; }
 static uint64_t vka_fence_last(void) { return 0; } static uint64_t vka_done(void) { return 0; } enum { M6C_SRC_RECONCILE };
-static void mali_gw_sync_spans_locked(uint64_t d, uintptr_t a, uintptr_t b, int s, void *p, int x, int y, int z) { (void)d; (void)a; (void)b; (void)s; (void)p; (void)x; (void)y; (void)z; } static void vka_mali_auth_reconcile(uintptr_t a, size_t n) { (void)a; (void)n; }
+static void mali_gw_sync_spans_locked(uint64_t d, uintptr_t a, uintptr_t b, int s, void *p, int x, int y) { (void)d; (void)a; (void)b; (void)s; (void)p; (void)x; (void)y; } static void vka_mali_auth_reconcile(uintptr_t a, size_t n) { (void)a; (void)n; }
 static int vka_up_cur(int c) { return c; } static void vka_barrier(int c) { (void)c; }
 static int g_uploads;
 static void upload(vka_img *im, const tex_t *t, int cb) { (void)cb; g_uploads++; memcpy(im->px, t->mem, t->L.size); }   // (the model's image: one byte a texel, level after level, as the storage)

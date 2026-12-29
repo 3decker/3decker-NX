@@ -332,6 +332,7 @@ DM_NVN_XV	developer	Graphics			text			both
 DM_NVN_ZBLOCK	developer	Diagnostics			text			both							
 DM_NVN_ZSKIP	developer	Graphics			text			both							
 DM_OE_SCRIPT	developer	Diagnostics			text			both							
+DM_OLD_HOST	internal	Diagnostics			text			both						test harness	
 DM_ONLINE	developer	Game			text			both							
 DM_OODLE_ADB	developer	Packing			text			both							
 DM_OODLE_ADB_DIR	developer	Packing			text			both							
@@ -541,6 +542,9 @@ DM_VK_ATLAS_OBSERVE	developer	Diagnostics			text			both
 DM_VK_BANDS	developer	Graphics			text			both							
 DM_VK_BAR_KEEP	developer	Diagnostics			text			both							
 DM_VK_BAR_NARROW	developer	Graphics			text			both							
+DM_VK_BAR_PASS_DST	developer	Graphics			text			both							
+DM_VK_BAR_SCOPED	developer	Graphics			text			both							
+DM_VK_BAR_UNWRITTEN	developer	Graphics			text			both							
 DM_VK_BC_RT	developer	Graphics			text			both							
 DM_VK_BIGIMG_MB	developer	Diagnostics			text			both							
 DM_VK_BIND_LOG	developer	Diagnostics			text			both							
@@ -555,6 +559,7 @@ DM_VK_COALESCE_PCT	developer	Graphics			text			both
 DM_VK_COARSE	developer	Diagnostics			text			both							
 DM_VK_COARSE_PS	developer	Diagnostics			text			both							
 DM_VK_COPY_FMT	developer	Graphics			text		1	both							
+DM_VK_COPY_HOLES	developer	Graphics			text		1	both							
 DM_VK_COPY_OVER	developer	Graphics			text			both							
 DM_VK_CORES	developer	Diagnostics			text			both							
 DM_VK_CRASH_TRACE	developer	Diagnostics			text			both							
@@ -926,6 +931,7 @@ DM_VK_PSO_PREP_MIN_AVAIL_MB	developer	Memory			text			both
 DM_VK_PSO_SLOTS	developer	Performance			text		1 with Turnip, 4 with other drivers	both							
 DM_VK_PUSH_DEDUP	developer	Graphics			text			both							
 DM_VK_PUSH_DELTA	developer	Diagnostics			text			both							
+DM_VK_PUSH_WHY	developer	Diagnostics			text			both							
 DM_VK_QS_TRACE	developer	Diagnostics			text			both							
 DM_VK_QUAD_IND	developer	Graphics			text			both							
 DM_VK_QUAD_SWAP	developer	Diagnostics			text			both							
@@ -983,6 +989,7 @@ DM_VK_SHARED_SPILL_MB	developer	Graphics			text			both
 DM_VK_SHLIB	developer	Diagnostics			text			both							
 DM_VK_SHLIB_ALL	internal	Diagnostics			text			both						test harness	
 DM_VK_SHLIB_CHECK	developer	Diagnostics			text			both							
+DM_VK_SHORT_RANGE	developer	Graphics			text			both							
 DM_VK_SHPOOL_LOG	developer	Diagnostics			text			both							
 DM_VK_SHUFFLE_LDS	developer	Graphics			text		1 (shuffles through workgroup memory) with Turnip, 0 with other drivers	both							
 DM_VK_SKIP_FS	developer	Graphics			text			both							

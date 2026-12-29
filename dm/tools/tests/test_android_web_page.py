@@ -93,6 +93,34 @@ class Sources(unittest.TestCase):
         self.assertIn('yuzu Emulator Project, GPL-2.0-or-later', (PKG / 'WebNx.java').read_text(encoding='utf-8'))
 
 
+BACK_HARNESS = r"""
+import java.util.*; import java.util.function.Consumer;
+class T {
+    static class View { Consumer<String> cb; boolean back; int went; void evaluateJavascript(String s, Consumer<String> c) { cb = c; } boolean canGoBack() { return back; } void goBack() { went++; } }
+    static class Page { View view = new View(); boolean ended, plain; Page(boolean p) { plain = p; } }
+    static class UI { static Runnable late; static long ms; static void postDelayed(Runnable r, long t) { late = r; ms = t; } }
+    static class Native { static void note(String s) {} }
+    static class WebNx { static final String BACK = ""; static final int EXIT_NO_CHOICE = 0, EXIT_BACK = 2; }
+    static Page page; static List<Integer> ends = new ArrayList<>();
+    static boolean shown() { return page != null && !page.ended; }
+    static void end(Page p, int why, String url) { if (p.ended) return; p.ended = true; ends.add(why); }
+@WAIT@
+@BACK@
+    static void is(boolean ok, String what) { if (!ok) { System.out.println(what); System.exit(1); } }
+    static View press(boolean plain) { page = new Page(plain); ends.clear(); UI.late = null; is(back(), "taken"); return page.view; }
+    public static void main(String[] a) {
+        press(true); is(UI.ms == 3000 && ends.isEmpty(), "waits 3 s"); UI.late.run(); is(ends.equals(List.of(2)), "a hung page ends as Back");
+        page.view.cb.accept("false"); is(ends.size() == 1, "a late answer does nothing");
+        press(true).cb.accept("true"); UI.late.run(); is(ends.isEmpty(), "the page took Back: it stays");
+        press(true).cb.accept("false"); UI.late.run(); is(ends.equals(List.of(2)), "ends once");
+        press(true); page = new Page(true); UI.late.run(); is(ends.isEmpty(), "another page is not ended");
+        press(false); is(UI.late == null, "a page with a session of its own is left alone");
+        System.out.println("ok");
+    }
+}
+"""
+
+
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
 class Jvm(unittest.TestCase):
     def test_webnx(self):
@@ -102,6 +130,21 @@ class Jvm(unittest.TestCase):
             r = javarun.run(['java', '-cp', str(tmp), 'dev.nxnative.android.WebNxJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue(r.stdout.strip().splitlines()[-1].startswith('ok '), r.stdout)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+    def test_back_without_an_answer(self):
+        """WebApplet.back() itself, over stand-ins: a page that never answers ends after BACK_WAIT_MS when the game waits for it, and only then"""
+        j = (PKG / 'WebApplet.java').read_text(encoding='utf-8')
+        wait = re.search(r'    private static final int BACK_WAIT_MS = \d+;', j).group()
+        i = j.index('    static boolean back() {'); back = j[i:j.index('\n    }\n', i) + 7]
+        tmp = Path(tempfile.mkdtemp(prefix='webback_'))
+        try:
+            (tmp / 'T.java').write_text(BACK_HARNESS.replace('@WAIT@', wait).replace('@BACK@', back), encoding='utf-8')
+            javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(tmp), str(tmp / 'T.java')], check=True, capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(tmp), 'T'], capture_output=True, text=True)
+            self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stdout + r.stderr)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

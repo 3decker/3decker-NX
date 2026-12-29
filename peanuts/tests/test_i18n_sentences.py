@@ -1,0 +1,58 @@
+"""3DECKER-NX: a {} row of a language's table ("Preparing {}", "On {}") never takes an English sentence the table does not have, in any language (LangTextJvmTest): tried
+with every text of the game history, which reaches the languages without a text of their own in English, and with every game's name, which must still fit."""
+import json
+import os
+import pathlib
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'dm/tools/tests'))
+import javarun   # noqa: E402
+from test_android_hud import jar   # noqa: E402
+
+MAIN = ROOT / 'android/app/src/main'
+
+
+def split(text):
+    """HistoryStore.split: the title and the rest"""
+    at = min([i for i in (text.find(': '), text.find('. ')) if i >= 0], default=-1)
+    if not 12 <= at <= 110:
+        return [text]
+    rest = text[at + 2:].strip()
+    return [text[:at] + ('.' if text[at] == '.' else ''), rest[:1].upper() + rest[1:]]
+
+
+class Sentences(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('javac') and jar(), 'no JDK or android.jar')
+    def test_history_and_names(self):
+        ui = MAIN / 'java/dev/peanuts/ui'
+        h = json.loads((MAIN / 'assets/3decker-nx/history.json').read_text(encoding='utf-8'))
+        texts = [t for e in h['entries'] if e['text'].get('en') for t in [e['text']['en'], *split(e['text']['en'])]]
+        self.assertGreater(len(texts), 2000)
+        with tempfile.TemporaryDirectory() as d:
+            d = pathlib.Path(d)
+            (d / 'history.txt').write_text('\n'.join(dict.fromkeys(t.replace('\n', '\\n') for t in texts)), encoding='utf-8')
+            (d / 'names.txt').write_text('\n'.join(sorted({g['name'].strip() for g in h['games'].values()})), encoding='utf-8')
+            srcs = [ui / f for f in ('Lang.java', 'ProgressWords.java', 'ArabicText.java', 'Rtl.java')] + [ROOT / 'android/app/src/jvmtest/java/dev/peanuts/ui/LangTextJvmTest.java']
+            c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:-deprecation', '-cp', str(jar()), '-d', str(d), *map(str, srcs)], capture_output=True, text=True)
+            self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
+            tables = sorted((MAIN / 'assets/3decker-nx/i18n').glob('*.tsv'))
+            self.assertEqual(len(tables), 7)
+            r = javarun.run(['java', '-cp', str(d) + os.pathsep + str(jar()), 'dev.peanuts.ui.LangTextJvmTest', str(d / 'history.txt'), str(d / 'names.txt'), *map(str, tables)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(r.stdout.strip(), 'ok')
+
+    def test_wiring(self):
+        """The history's texts are shown whole, and every text of a page gets its numbers in order (styled lines too: the time played on the game's page)"""
+        card = (MAIN / 'java/dev/nxnative/android/HistoryCard.java').read_text(encoding='utf-8')
+        self.assertEqual(len(re.findall(r'Lang\.made\(a, (?:tb\[0\]|rest)\)', card)), 3)
+        self.assertNotRegex(card, r'Ui\.text\(a, (?:tb\[0\]|rest),')
+        self.assertIn('measuredText(t.getText()); if (m != null) t.setText(m);', (MAIN / 'java/dev/peanuts/ui/Rtl.java').read_text(encoding='utf-8'))
+
+
+if __name__ == '__main__':
+    unittest.main()

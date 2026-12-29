@@ -1,0 +1,131 @@
+diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
+index ad4efd7..aa52183 100644
+--- a/libretro/libretro.cpp
++++ b/libretro/libretro.cpp
+@@ -490,11 +490,17 @@ void handy_log(enum retro_log_level level, const char *format, ...)
+    char msg[512];
+    va_list ap;
+ 
++   static unsigned errors = 0;
++
+    msg[0] = '\0';
+ 
+    if (string_is_empty(format))
+       return;
+ 
++   /* 3DECKER-NX: a file that is no game makes one for every instruction */
++   if (level == RETRO_LOG_ERROR && ++errors > 100)
++      return;
++
+    va_start(ap, format);
+    vsprintf(msg, format, ap);
+    va_end(ap);
+@@ -1200,6 +1206,11 @@ bool retro_load_game(const struct retro_game_info *info)
+          strlcat(eeprom_file, ".eeprom", sizeof(eeprom_file));
+       }
+    }
++   else if (info && info->data && info->size > 0)   /* 3DECKER-NX: the bytes as they are */
++   {
++      content_data = (const UBYTE *)info->data;
++      content_size = info->size;
++   }
+    else
+    {
+       /* No extended info - just pass content
+@@ -1296,6 +1307,8 @@ void *retro_get_memory_data(unsigned type)
+ {
+    if (lynx && type == RETRO_MEMORY_SYSTEM_RAM)
+       return lynx->GetRamPointer();
++   if (lynx && type == RETRO_MEMORY_SAVE_RAM && lynx->mEEPROM->Available())   /* 3DECKER-NX */
++      return lynx->mEEPROM->Contents();
+    return NULL;
+ }
+ 
+@@ -1303,5 +1316,7 @@ size_t retro_get_memory_size(unsigned type)
+ {
+    if (type == RETRO_MEMORY_SYSTEM_RAM)
+       return 1024 * 64;
++   if (lynx && type == RETRO_MEMORY_SAVE_RAM && lynx->mEEPROM->Available())
++      return lynx->mEEPROM->Size();
+    return 0;
+ }
+diff --git a/lynx/cart.cpp b/lynx/cart.cpp
+index e1b8f63..25e9a36 100644
+--- a/lynx/cart.cpp
++++ b/lynx/cart.cpp
+@@ -180,6 +180,10 @@ CCart::CCart(const UBYTE *gamedata, ULONG gamesize)
+          break;
+       default:
+          handy_log(RETRO_LOG_ERROR, "Invalid cart (bank0 size).\n");
++         banktype0=UNUSED;   // 3DECKER-NX: these were left as they were
++         mMaskBank0=0;
++         mShiftCount0=0;
++         mCountMask0=0;
+          break;
+    }
+ 
+@@ -216,6 +220,10 @@ CCart::CCart(const UBYTE *gamedata, ULONG gamesize)
+          break;
+       default:
+          handy_log(RETRO_LOG_ERROR, "Invalid cart (bank1 size).\n");
++         banktype1=UNUSED;   // 3DECKER-NX: these were left as they were
++         mMaskBank1=0;
++         mShiftCount1=0;
++         mCountMask1=0;
+          break;
+    }
+ 
+@@ -238,10 +246,10 @@ CCart::CCart(const UBYTE *gamedata, ULONG gamesize)
+    int bank0size = __min(cartsize, (int)(mMaskBank0+1));
+    int bank1size = __min(cartsize, (int)(mMaskBank1+1));
+ 
+-   memset(mCartBank0, DEFAULT_CART_CONTENTS, bank0size);
+-   memset(mCartBank1, DEFAULT_CART_CONTENTS, bank1size);
+-   memset(mCartBank0A, DEFAULT_CART_CONTENTS, bank0size);
+-   memset(mCartBank1A, DEFAULT_CART_CONTENTS, bank1size);
++   memset(mCartBank0, DEFAULT_CART_CONTENTS, mMaskBank0+1);
++   memset(mCartBank1, DEFAULT_CART_CONTENTS, mMaskBank1+1);
++   memset(mCartBank0A, DEFAULT_CART_CONTENTS, mMaskBank0+1);
++   memset(mCartBank1A, DEFAULT_CART_CONTENTS, mMaskBank1+1);
+    if(bank0size==1) bank0size=0;// workaround ...
+    if(bank1size==1) bank1size=0;// workaround ...
+    
+@@ -308,6 +316,9 @@ CCart::CCart(const UBYTE *gamedata, ULONG gamesize)
+       mCountMask1=0x0ff;
+       mCartBank1 = (UBYTE*) new UBYTE[mMaskBank1+1];
+       memset(mCartBank1, DEFAULT_RAM_CONTENTS, mMaskBank1+1);
++      delete[] mCartBank1A;   // 3DECKER-NX: it is read with the same mask
++      mCartBank1A = (UBYTE*) new UBYTE[mMaskBank1+1];
++      memset(mCartBank1A, DEFAULT_CART_CONTENTS, mMaskBank1+1);
+       mWriteEnableBank1=TRUE;
+       mCartRAM=TRUE;
+    }
+diff --git a/lynx/eeprom.h b/lynx/eeprom.h
+index 8966e51..930c102 100644
+--- a/lynx/eeprom.h
++++ b/lynx/eeprom.h
+@@ -38,7 +38,8 @@ public:
+    bool ContextLoad(LSS_FILE *fp);
+    void Reset(void);
+ 
+-   bool Available(void){ return ((type != 0) && !string_is_empty(filename)); };
++   bool Available(void){ return type != 0; };   // 3DECKER-NX: the app keeps it (RETRO_MEMORY_SAVE_RAM), no file is needed
++   UBYTE *Contents(void){ return (UBYTE *)romdata; };
+    void ProcessEepromIO(UBYTE iodir,UBYTE iodat);
+    void ProcessEepromCounter(UWORD cnt);
+    void ProcessEepromBusy(void);
+diff --git a/lynx/system.cpp b/lynx/system.cpp
+index 522c990..5664b11 100644
+--- a/lynx/system.cpp
++++ b/lynx/system.cpp
+@@ -334,6 +334,10 @@ void CSystem::HLE_BIOS_FE4A(void)
+ 
+    buff[0]=mCart->Peek0();
+    int blockcount = 0x100 -  buff[0];
++   if (blockcount > 5) { // 3DECKER-NX: no loader is longer, and these buffers are not
++      blockcount = 5;
++      buff[0] = 0x100 - 5;
++   }
+ 
+    for (int i = 1; i < 1+51*blockcount; ++i) { // first encrypted loader
+       buff[i] = mCart->Peek0();

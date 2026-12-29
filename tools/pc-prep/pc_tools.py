@@ -2,8 +2,9 @@
 # 3decker-NX "prepare on the PC": the steps prep.ps1 asks of Python. Every tool that makes the pack is the installed APK's own (its tools.zip); this file only reads
 # the APK, unpacks its tools, sets them up for Windows, finds the game's title and checks the finished pack against what that APK asks of a pack.
 #   apk <apk> <root>                         the APK's facts (BuildConfig of both sides, from its classes*.dex) and both tool sets unpacked into <root>/tools/<sha16>
-#   setup <tools> <libdmsh_xlate.so> <extras> the PC setup of one tool set: missing Ryujinx build files, the dmsh_xlate program (dotnet build), the tool_lock.py
-#                                            exception (AW_PC_TREE) for that program; prints the translator tree digest of the APK's library
+#   setup <tools> <libdmsh_xlate.so> <extras> [<translators>]   the PC setup of one tool set: missing Ryujinx build files, the dmsh_xlate program (dotnet build, or the one of
+#                                            <translators>/<tree digest>, built before from the same sources: tools/pc-app), the tool_lock.py exception (AW_PC_TREE) for
+#                                            that program; prints the translator tree digest of the APK's library
 #   title <game> <s1 tools> <s2 tools>       the game's title ID, the side (s1: 3decker-NX's engine, s2: Asterwake) and program that run it
 #   verify <pack> <apk facts json> <side>    the finished pack against the APK's pack rules (pack.tsv, keys, shader library version and inputs)
 # Output: one JSON object on the last line of stdout (other lines are progress). Exit 1 with a [RED] line on an error.
@@ -170,7 +171,7 @@ def run(cmd, **k):
     return r.returncode, (r.stdout or '') + (r.stderr or '')
 
 
-def cmd_setup(tools, lib, extras):
+def cmd_setup(tools, lib, extras, translators=None):
     tools, extras = Path(tools), Path(extras)
     gfx = tools / 'dm/gfx/tools'
     # 1. Ryujinx build files tools.zip leaves out (not translator sources: not in the tree digest)
@@ -195,6 +196,11 @@ def cmd_setup(tools, lib, extras):
     # 4. the translator program, built from the same sources (dotnet build, the .NET 10 SDK)
     bin_ = gfx / 'dmsh_xlate_bin'
     exe = bin_ / 'dmsh_xlate.exe'
+    if translators and not (exe.is_file() and (bin_ / 'dmsh_xlate.dll').is_file()):
+        made = Path(translators) / tree
+        if not (made / 'dmsh_xlate.exe').is_file(): raise Fail(f'no translator for this app version here (tree {tree}): get the PC program of the same version as the app')
+        part = bin_.with_name(bin_.name + '.partial'); shutil.rmtree(part, ignore_errors=True); shutil.copytree(made, part)
+        shutil.rmtree(bin_, ignore_errors=True); part.rename(bin_)
     if not (exe.is_file() and (bin_ / 'dmsh_xlate.dll').is_file()):
         print('building the translator (dotnet build, a few minutes the first time) ...', flush=True)
         code, said = run(['dotnet', 'build', str(gfx / 'dmsh_xlate/dmsh_xlate.csproj'), '-c', 'Release', '-o', str(bin_), '-nologo', '-v', 'q'],
@@ -265,6 +271,16 @@ def cmd_title(game, s1, s2):
     out({'title': tid, 'side': side, 'program': program, 'members': [m for m, _ in members]})
 
 
+def runtime_shaders(d, rows):
+    """Whether the game compiles shaders with its own compiler while it runs, which only a phone can save (game.tsv glslc_outputs; rows of shader_map.tsv whose source is a
+    /glslc_capture/ file, less those shader_optional.tsv lets a dump lack): no split finds them, so a PC cannot build the profile's library"""
+    if any(k.startswith('guest_') for k in rows): return False   # no NVN library to build
+    if 'glslc_outputs' in rows: return True
+    table = lambda n: [l.split('\t') for l in (d / n).read_text(encoding='utf-8', errors='replace').splitlines() if l and not l.startswith('#')] if (d / n).is_file() else []
+    keys = {c[3] for c in table('shader_map.tsv') if len(c) > 4 and c[0].endswith('.bin') and c[4].startswith('/glslc_capture/')}
+    return bool(keys - {c[0] for c in table('shader_optional.tsv')})
+
+
 def cmd_profile(tools, tid):
     """What the PC needs to know of a profile before it starts: its name, its shader set (a selected set: shader_seen.tsv) and whether its shaders sit in Unreal paks"""
     d = Path(tools) / 'dm/games' / tid
@@ -274,7 +290,7 @@ def cmd_profile(tools, tid):
     text = (d / 'game.tsv').read_text(encoding='utf-8', errors='replace').lower()
     unreal = any(x in (rows.get('romfs_marker', '') + rows.get('zip_store', '')).lower() for x in ('.ucas', '.utoc', '.pak'))
     out({'name': rows.get('name', tid), 'unreal': unreal, 'oodle_note': 'oodle' in text, 'selected_set': (d / 'shader_seen.tsv').is_file(),
-         'guest_vulkan': 'guest_vulkan' in rows or 'guest_spirv' in rows, 'has_shader_map': (d / 'shader_map.tsv').is_file(),
+         'guest_vulkan': 'guest_vulkan' in rows or 'guest_spirv' in rows, 'has_shader_map': (d / 'shader_map.tsv').is_file(), 'runtime_shaders': runtime_shaders(d, rows),
          # its shader tables come from the player's dump (ShaderLibs.adoptSplitTables, on the phone only)
          'tables_from_dump': not (d / 'shader_map.tsv').is_file() and 'no nvn shaders' not in text and not any(k.startswith('guest_') for k in rows)})
 
@@ -330,7 +346,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     try:
         if a[:1] == ['apk'] and len(a) == 3: cmd_apk(a[1], a[2])
-        elif a[:1] == ['setup'] and len(a) == 4: cmd_setup(a[1], a[2], a[3])
+        elif a[:1] == ['setup'] and len(a) in (4, 5): cmd_setup(*a[1:])
         elif a[:1] == ['title'] and len(a) == 4: cmd_title(a[1], a[2], a[3])
         elif a[:1] == ['profile'] and len(a) == 3: cmd_profile(a[1], a[2])
         elif a[:1] == ['verify'] and len(a) == 4: cmd_verify(a[1], a[2], a[3])

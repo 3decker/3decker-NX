@@ -1,0 +1,9 @@
+games	0400CA902660C000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	3564 3568
+es	Se cerraba la primera vez, mientras se preparaban los gráficos, con drivers Turnip. Hay una opción nueva para probar, apagada: «Prepare the graphics calmly». El primer arranque tarda unos minutos más. No está probada con el juego: cuéntanos cómo va.
+pt	Fechava na primeira vez, enquanto os gráficos eram preparados, com drivers Turnip. Há uma opção nova para testar, desligada: «Prepare the graphics calmly». A primeira inicialização leva alguns minutos a mais. Não foi testada com o jogo: conte como foi.
+en	It closed on the first start, while the graphics were being prepared, with Turnip drivers. There is a new option to try, off by default: «Prepare the graphics calmly». The first start takes a few minutes longer. Not tested with the game: tell us how it goes.
+source	3decker-NX (reports #3564, #3568); not run with the game

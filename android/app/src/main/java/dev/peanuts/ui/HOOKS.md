@@ -39,7 +39,7 @@ call `Haptics` themselves, and both would play.
 - `GameSheet` — a game's build: the Build area of its page (`GamePage`, `GameAreas.BUILD`): what happens now (its build with step, percent and time left;
   its place in the queue; how its last build stopped and what helps), keys and firmware first, an update found and Rebuild for a built game, the game files as
   cards (base, update with whether this app knows it, DLC), destination, space, companion and time, and the quiet ways with their reasons (Build anyway, Import
-  again…, Import pack…). The page's one yellow button of a game without a build (`primary`: Build, Add to queue with its place, or the setup step) sits where
+  again…, Import pack…, the guide of 3decker-NX PC once it is announced: `PcGuide`). The page's one yellow button of a game without a build (`primary`: Build, Add to queue with its place, or the setup step) sits where
   Play does. What goes in (which update or none, which DLC) is the Update and DLC cards' choosers (`dev.peanuts.build.FileChoice`, issue #867); their file pickers come back
   through `LibrarySettings.result` (requests 65, 66). A game the scan found but that has no build gets a
   page of its own (`dev.nxnative.android.GamePagePort.openBuild`): Build, Files and Help.

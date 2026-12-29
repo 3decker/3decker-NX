@@ -161,7 +161,7 @@ final class BuildCheck {
             catch (IOException e) { return new Result(Kind.ROMFS, e.getMessage(), ""); }
         }
         Map<String, String> want = builds(p);
-        Profile known = Profile.of(p.titleId);
+        Profile known = p.host();
         if (known != null && known.generated) {
             String key = p.generatedKey();
             // (a program pack's version is its program/<n> folder's, pack_android.py --program: DumpLayout.programVersion, not program 0's newest)
@@ -197,7 +197,7 @@ final class BuildCheck {
             return new Result(Kind.OTHER_BUILD, Words.s("err_the_pack_was_made_from", "The pack was made from another build of ") + name + " (" + firstMod + " " + shortId(firstWant) + Words.s("err_than_the_one_in_the", "…) than the one in the game ")
                     + (Nup.isNup(game) ? ".nup" : "folder") + " (" + shortId(firstHave) + "…, " + Profile.versionName(parse(p.version))
                     + Words.s("err_its_code_would_crash_with", "). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: ") + diff, diff.toString());
-        Profile prof = Profile.of(p.titleId);
+        Profile prof = p.host();
         Map<Long, Map<String, String>> sup = prof == null ? Map.of() : prof.buildMap();
         Result supported = supported(p, want);
         if (!supported.ok()) return supported;
@@ -217,7 +217,7 @@ final class BuildCheck {
 
     /** The APK's supported builds still apply when NX supplies the game data. */
     static Result supported(Pack p, Map<String, String> want) {
-        Profile prof = Profile.of(p.titleId);
+        Profile prof = p.host();
         Map<Long, Map<String, String>> sup = prof == null ? Map.of() : prof.buildMap();
         if (!sup.isEmpty()) {
             // one of the profile's builds, by its build IDs (not by the version number: a dump may keep that build's code in another package, DumpLayout)

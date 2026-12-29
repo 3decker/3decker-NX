@@ -62,6 +62,7 @@ final class OpinionForm {
         Wishes.again(a);   // the team's thank-you and the season's good wishes, once
         TutorialTip.again(a);   // that there is a tutorial, once
         LanguageAsk.again(a);   // which language should come next, once
+        PcTip.again(a);   // that a game can be prepared on a PC, once (off until the program is announced: PcGuide)
         if (pending && a.resumed) later(a);
     }
 

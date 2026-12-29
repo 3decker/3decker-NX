@@ -164,7 +164,8 @@ launcher's **Download…** (`DriverFetch.java`) fetches a driver zip only when t
 [faux123/panvk-faux123-driver-rp4pro](https://github.com/faux123/panvk-faux123-driver-rp4pro) and, in the Mali APK, also
 [zenithblue-oss/panvk-kbase-android](https://github.com/zenithblue-oss/panvk-kbase-android), [GunaCharanTeja/panvk-kbase-android](https://github.com/GunaCharanTeja/panvk-kbase-android),
 [FristOneRR/FristOneRR-Panvk-Driver](https://github.com/FristOneRR/FristOneRR-Panvk-Driver) and [faux123/panvk-faux123-driver-rg556](https://github.com/faux123/panvk-faux123-driver-rg556);
-thanks to their authors. Each download keeps its own licence: Mesa's drivers (Turnip, PanVK, RADV) are mostly MIT-licensed, and a build can carry patches under
+thanks to their authors. On Adreno phones the list starts with this project's own driver, a modified build of Mesa's Turnip in this repository's `turnip-YYYY.MM.DD` pre-releases
+(`OwnDriver.java`): GPL-3.0 as a whole, with its complete source in the same release. Each download keeps its own licence: Mesa's drivers (Turnip, PanVK, RADV) are mostly MIT-licensed, and a build can carry patches under
 another licence (its repository says which); Qualcomm's Adreno driver binaries are proprietary.
 
 **The optional Mario Kart World camera and 2D layer aspect (`dm/host/android/mkw_wide.c`, with the five gates in `dm/games/0400C3F00006E000/patches.py`) is GPL-3.0-or-later.**
@@ -230,7 +231,24 @@ here; each README says how to build it.
 console is in it: the fonts games ask the console for are drawn by `android/psplib/fonts/make_fonts.py` from Noto Sans and Noto Serif (SIL OFL 1.1, `assets/licenses/noto-OFL-1.1.txt`), and
 PPSSPP's own font files are not carried. The complete source is the pinned commit with the patch and the scripts here.
 
-**Licence texts in the APK.** <!-- 3DECKER-NX --> Every APK carries these notices and the licence texts of its parts in `assets/licenses/` (the build's `nxLegalAssets` task copies the repository's `LICENSE`, `NOTICE`, this file, `s2/android/NOTICE.md` and each bundled part's own licence file; the texts of Dolphin, Cemu, Mesa's Turnip, the Game Boy parts, melonDS DS, Nestopia, Supafaust, BlastEm, SwanStation and PPSSPP, built outside this repository, are kept in `android/app/src/main/assets/licenses/`). Settings › About › Licenses shows them without a connection.
+**Dreamcast** <!-- 3DECKER-NX --> (`android/dclib`, built from source by `android/dclib/build_dc.ps1` at the commit its README pins) runs on the libretro core of
+[Flycast](https://github.com/flyinghead/flycast) by flyinghead and the Flycast contributors, GPL-2.0-or-later (`assets/licenses/flycast-GPL-2.0.txt`), with
+`android/dclib/patches/flycast-3decker.patch`, on the same LibretroDroid and RadialGamePad. It carries xBRZ and definitions of libcdio (GPL-3.0); the other libraries' notices are in
+`assets/licenses/dc-libraries.txt`. Nothing of the console is in it: Flycast's own replacement stands in for the BIOS, and its letters come from three free fonts. The complete source is the
+pinned commit with the patch and the script here.
+
+**The small consoles** <!-- 3DECKER-NX --> (`android/smalllib`, built from source by `android/smalllib/build_small.ps1` at the commits its README pins) run on libretro cores of their own, on the
+same LibretroDroid and RadialGamePad. The notices of the code inside them are in `assets/licenses/small-consoles-libraries.txt`. None carries, or asks for, a console's BIOS.
+WonderSwan and WonderSwan Color: [Beetle WonderSwan](https://github.com/libretro/beetle-wswan-libretro), Mednafen's module by the Mednafen and libretro teams, from Cygne by Dox, GPL-2.0-or-later
+(`assets/licenses/beetle-GPL-2.0.txt`), built unchanged; its NEC V30MZ emulator is by Bryan McPhail, based on code by Oliver Bergmann, Fabrice Frances and David Hedley.
+Neo Geo Pocket and Neo Geo Pocket Color: [Beetle NeoPop](https://github.com/libretro/beetle-ngp-libretro), Mednafen's module by the Mednafen and libretro teams, from NeoPop by neopop_uk,
+GPL-2.0-or-later (`assets/licenses/beetle-GPL-2.0.txt`), with `patches/ngp.patch` of this repository; its own stand-in for the console's BIOS is part of it.
+Atari Lynx: [Handy](https://github.com/libretro/libretro-handy) by Keith Wilkins and the libretro team, zlib licence (`assets/licenses/small-consoles-libraries.txt`; its Stereo_Buffer is under the
+GPL-2.0-or-later), an altered version: with `patches/handy.patch` of this repository, and `src/lynxdec.cpp`, written here, in place of one source file whose licence is not stated.
+PC Engine and TurboGrafx-16: [Beetle PCE Fast](https://github.com/libretro/beetle-pce-fast-libretro), Mednafen's module by the Mednafen and libretro teams, from PC2e by Ki, GPL-2.0-or-later
+(`assets/licenses/beetle-GPL-2.0.txt`), with `patches/pcefast.patch` of this repository and without its CD music (`src/no_ogg.c`); only cartridge games.
+
+**Licence texts in the APK.** <!-- 3DECKER-NX --> Every APK carries these notices and the licence texts of its parts in `assets/licenses/` (the build's `nxLegalAssets` task copies the repository's `LICENSE`, `NOTICE`, this file, `s2/android/NOTICE.md` and each bundled part's own licence file; the texts of Dolphin, Cemu, Mesa's Turnip, the Game Boy parts, melonDS DS, Nestopia, Supafaust, BlastEm, SwanStation, PPSSPP, Flycast and the small consoles' cores, built outside this repository, are kept in `android/app/src/main/assets/licenses/`). Settings › About › Licenses shows them without a connection.
 
 Two host behaviours in both engines (`dm/host` and `s2/dm/host`) follow [Lichii](https://github.com/zortos293/Lichii) (GPL-3.0-or-later; yuzu / Eden lineage): `nn::fs::DeleteDirectory` answers ResultDirectoryNotEmpty for a folder that still holds entries (`hle_fs.c`, after Lichii 37d0ad6018), and the software keyboard checks that the initial text lies inside the game's work buffer (`hle_swkbd.c`, after Lichii d9eced1a0c). The behaviour is reimplemented in this project's C; no Lichii code is copied. Thanks to them. <!-- 3DECKER-NX -->
 

@@ -80,7 +80,7 @@ public final class LayerService extends Service {
         Thread t = new Thread(() -> {
             Thread beat = null, watch = null;
             try {
-                Profile profile = Profile.of(game);
+                Profile profile = Profile.unlisted(game, buildKey) ? Profile.forBuild(game, buildKey) : Profile.of(game);
                 if (profile == null) return;
                 if (profile.generated) {
                     profile = Profile.forBuild(game, buildKey);

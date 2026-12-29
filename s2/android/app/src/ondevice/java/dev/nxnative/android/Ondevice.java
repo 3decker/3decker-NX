@@ -79,7 +79,7 @@ final class Ondevice {
     /** What making a pack's shaders does and takes, for Prepare's dialogs: an update of the changed ones when the manifest knows the pack's older library, else all of them */
     static String shadersText(File packDir, String titleId) {
         int n = deltaShaders(packDir, titleId);
-        Profile p = Profile.of(titleId);
+        Profile p = Pack.host(packDir, titleId);
         if (n == 0) return Tx.s(R.string.prepare_shaders_up_to_date_nothing_2);
         if (n > 0 && p != null) return String.format(Locale.getDefault(), "Translating %,d new shaders (the other %,d are reused; %s, in the background).",
                 n, p.shaderTotal - n, ShaderLibs.minutesText(n));
@@ -1240,7 +1240,10 @@ final class Ondevice {
         /** card: an automatic update of a game card's pack (autoUpdate): packOverride is that pack, checked as the pack to keep; nothing else is started or asked */
         void picked(File dump, boolean start, File packOverride, boolean again, boolean card) { picked(dump, start, packOverride, again, card, false); }
 
-        /** anyBuild: Try anyway for a dump of a build this app does not list (asked first: untested); a job beside the dump that was tried anyway keeps it */
+        /**
+         * anyBuild: the player's yes to a dump of a build this app does not list (asked first: untested): it is prepared as a game without a profile (DumpCheck.checkUnlisted).
+         * An older version's job that went on with the profile (Job.tryAnyway) and is paused or running, or whose pack is updated on its own, keeps that way
+         */
         void picked(File dump, boolean start, File packOverride, boolean again, boolean card, boolean anyBuild) { picked(dump, start, packOverride, again, card, anyBuild, 0); }
 
         /** program: 0 the game, 1 a Switch 2 Edition's program 1 on the generic host (prepareProgram): its ID names the job, the work and the pack folders */
@@ -1253,18 +1256,18 @@ final class Ondevice {
             new Thread(() -> {
                 Found f = new Found();
                 f.wantShaders = want;
-                boolean any = anyBuild;
+                boolean any = false;
                 try {
                     String id = program > 0 ? Edition.program1(dump) : Pack.titleIdOf(dump);   // a .nup, a folder's base, or an update-only dump's newest update
                     File jf = id == null ? null : Job.fileOf(DumpCheck.workOf(dump, id));
                     f.existing = ownJob(jf);
                     if (f.existing != null) {
-                        try { any |= Job.read(jf).tryAnyway(); } catch (IOException e) { /* another format: a new job replaces it */ }
+                        try { Job old = Job.read(jf); any = !anyBuild && old.tryAnyway() && (card || packOverride != null || !"done".equals(old.state()) && !"failed".equals(old.state())); } catch (IOException e) { /* another format: a new job replaces it */ }
                     }
                 } catch (IOException e) {
                     // DumpCheck says what is wrong
                 }
-                f.r = DumpCheck.check(dump, f.existing == null, any, program);
+                f.r = anyBuild && program == 0 ? DumpCheck.checkUnlisted(dump, true) : DumpCheck.check(dump, f.existing == null, any, program);
                 if (f.r.ok() && f.r.buildKey != null) {
                     f.existing = ownJob(Job.fileOf(f.r.work));
                 }
@@ -1371,7 +1374,7 @@ final class Ondevice {
                 if (card && need == ShaderState.Need.CODE_AND_SHADERS) return;   // an automatic update never starts a whole Prepare: the card says what is needed
                 String why = (f.build != null ? f.build + "\n\n" : code ? Tx.s(R.string.prepare_the_pack_s_game_code_2) : "") + (lp != null ? lp + "\n\n" : "");
                 int delta = shaders ? deltaShaders(pd, r.titleId) : -1;
-                String minutes = ShaderLibs.minutesText(delta >= 0 ? delta : Profile.of(r.titleId).shaderTotal);
+                String minutes = ShaderLibs.minutesText(delta >= 0 ? delta : r.profile().shaderTotal);
                 if (need == ShaderState.Need.CODE_SHADERS_OPTIONAL) {
                     // a code update of a pack that plays without new shaders: the code only, keeping the pack's older library; the shaders are recommended, not forced
                     if (card && start) { adopt(r, pd, true, false, true); return; }
@@ -1384,7 +1387,7 @@ final class Ondevice {
                 boolean optional = need == ShaderState.Need.SHADERS_OPTIONAL;   // Prepare shaders for a pack that plays without them (code only, an older library): offered, recommended
                 String what = optional ? (delta > 0 ? shadersText(pd, r.titleId) + " " : "") + PrepareText.recommendText(minutes, builds)
                         : code && shaders ? (delta >= 0 ? Tx.s(R.string.prepare_rewriting_the_game_s_code_3) + shadersText(pd, r.titleId)
-                                : Tx.s(R.string.prepare_rewriting_the_game_s_code_2) + ShaderLibs.jobMinutesText(Profile.of(r.titleId).shaderTotal) + Tx.s(R.string.prepare_in_the_background))
+                                : Tx.s(R.string.prepare_rewriting_the_game_s_code_2) + ShaderLibs.jobMinutesText(r.profile().shaderTotal) + Tx.s(R.string.prepare_in_the_background))
                         : code ? Tx.s(R.string.prepare_rewriting_the_game_s_code)
                         : shadersText(pd, r.titleId);
                 Ui.explain(a, code ? Tx.s(R.string.prepare_update_the_pack) : optional ? Tx.s(R.string.prepare_build_all_shaders_now) : Tx.s(R.string.prepare_prepare_shaders), what, why + "Pack: " + pd)
@@ -1393,7 +1396,7 @@ final class Ondevice {
                         .setNegativeButton(Tx.s(R.string.common_cancel), null).show();
                 return;
             }
-            Profile prof = Profile.of(r.titleId);   // DumpCheck refused a dump without one
+            Profile prof = r.profile();   // DumpCheck refused a dump without one
             // A game the shader layer covers (ShaderLibs.layerCovers) is prepared without shaders: it plays when its code is done and builds shaders while it runs; the whole set
             // is a later, optional step (or "Also build all shaders now"). Any other game keeps the whole Prepare
             boolean covered = r.buildKey == null && ShaderLibs.layerCovers(r.titleId, Prefs.layerEnv(a, r.titleId));
@@ -1419,7 +1422,7 @@ final class Ondevice {
                     a.error(Tx.s(R.string.err_cannot_start_reason, e.getMessage()));
                 }
             };
-            if (!r.untested && prof.prepareOnImport(r.build)) go.accept(true);
+            if ((!r.untested || r.buildKey != null) && prof.prepareOnImport(r.build)) go.accept(true);   // (an unlisted version prepared without the profile: asked already, untested())
             else if (start) go.accept(false);
             else askPrepare(r, prof, text, where, covered, go);
         }
@@ -1492,12 +1495,13 @@ final class Ondevice {
         }
 
         /**
-         * A dump of a build this app does not list (DumpCheck otherBuild): what it holds and what this app supports, plainly, with the build IDs in Details; then
-         * Try anyway (the warning says what may go wrong; the job prepares its newest version untested), a pack made elsewhere, or Cancel
+         * A dump of a build this app does not list (DumpCheck otherBuild): what it holds and what this app knows, plainly, with the build IDs in Details; then
+         * Try anyway (its newest version prepared as a game without a profile: DumpCheck.checkUnlisted), a pack made elsewhere, or Cancel
          */
         void untested(DumpCheck.Result r, boolean start, File packOverride, boolean again) {
-            Profile p = Profile.of(r.titleId);
-            Ui.explain(a, p != null ? Tx.s(R.string.prepare_unsupported_version_of, p.name) : Tx.s(R.string.prepare_unsupported_version), r.error + "\n\n" + PrepareText.UNSUPPORTED_WARNING(), r.detail)
+            Profile p = Profile.curated(r.titleId);
+            Ui.explain(a, p != null ? Tx.s(R.string.prepare_untested_version_title, p.name) : Tx.s(R.string.prepare_unsupported_version), p == null ? r.error
+                            : Tx.s(R.string.prepare_untested_version_ask, p.name, Profile.versionName(DumpLayout.newest(r.dump)), p.supportedShort()) + "\n\n" + Tx.s(R.string.prepare_untested_version_saves), r.detail)
                     .setPositiveButton(Tx.s(R.string.prepare_try_anyway_3), (d, w) -> picked(r.dump, start, packOverride, again, false, true))
                     .setNeutralButton(Tx.s(R.string.prepare_use_a_pack), (d, w) -> a.pickPackFor(r.dump, r.titleId))
                     .setNegativeButton(Tx.s(R.string.common_cancel), null).show();

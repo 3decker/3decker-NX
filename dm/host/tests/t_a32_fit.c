@@ -37,5 +37,14 @@ int main(void) {
         if (got != a[i].asked) g_fail++;
         printf("%s %s: %d\n", got == a[i].asked ? "ok" : "FAIL", a[i].what, got);
     }
+    static const struct { unsigned mb, closes; const char *anyway, *capture; int stop; const char *what; } t[] = {
+        {906, 1230, NULL, NULL, 1, "reports 3376, 3377"}, {1230, 1230, NULL, NULL, 1, "report 3841"}, {1232, 1230, NULL, NULL, 0, "above what was seen to close"},
+        {1546, 1230, NULL, NULL, 0, "an AYN Thor"}, {2048, 1230, NULL, NULL, 0, "a full region"}, {906, 0, NULL, NULL, 0, "a game not seen to close"},
+        {1230, 1230, "1", NULL, 0, "started all the same"}, {1230, 1230, "0", "", 1, "0 and an empty capture"}, {1230, 1230, NULL, "/x", 0, "a preparation's start"}};
+    for (unsigned i = 0; i < sizeof t / sizeof *t; i++) {
+        int got = a32_too_short(t[i].mb * MB, t[i].closes * MB, t[i].anyway, t[i].capture);
+        if (got != t[i].stop) g_fail++;
+        printf("%s %s: %u MB -> %s\n", got == t[i].stop ? "ok" : "FAIL", t[i].what, t[i].mb, got ? "not started" : "started");
+    }
     return g_fail != 0;
 }

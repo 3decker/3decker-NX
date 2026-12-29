@@ -14,14 +14,23 @@ public final class FirstSteps {
     private FirstSteps() {}
 
     /** The driver advised for this phone (DriverAdvice), null while the GPU is not known */
-    public static dev.peanuts.ui.DriverAdvice.Advice advice() {
-        return dev.peanuts.ui.DriverAdvice.advise(GpuGl.name(), Build.VERSION.SDK_INT, BuildConfig.NX_FLAVOR);
+    public static dev.peanuts.ui.DriverAdvice.Advice advice() { return advice(null); }
+
+    /** The same for one Switch game: its own driver where players' reports name one */
+    static dev.peanuts.ui.DriverAdvice.Advice advice(String titleId) {
+        return dev.peanuts.ui.DriverAdvice.advise(GpuGl.name(), Build.VERSION.SDK_INT, BuildConfig.NX_FLAVOR, titleId);
     }
 
     /** Whether the app's driver is the kind advised for this phone (the system one, or a Turnip build); true when nothing is advised */
     public static boolean driverAdvised(android.content.Context c) {
         dev.peanuts.ui.DriverAdvice.Advice adv = advice();
         return adv == null || adv.system == (GpuDriver.selected(c) == null);
+    }
+
+    /** The name of the driver every game uses unless it has its own, null for the phone's own */
+    public static String driverInUse(android.content.Context c) {
+        GpuDriver.Info i = GpuDriver.selected(c);
+        return i == null ? null : i.name;
     }
 
     static final String HIDDEN = "first_steps_hidden";

@@ -32,7 +32,7 @@ def nso_id(seed):
 
 STUB = '''package dev.nxnative.android;
 public final class BuildConfig {
-    public static final String NX_FPS_PLANS = "";
+    public static final String NX_FPS_PLANS = "0100000000AC0000\\t30 60\\t0x1000\\t0x2000";
     public static final String NX_PROFILES = "%s\\tFixture\\t0\\tunknown\\t65536 main=%s sdk=%s\\n%s\\tDonkey Kong Bananza\\t0\\tunknown\\t%s %s %s\\t\\t\\t\\t\\t\\t%s"
             + "\\n%s\\tFixture Two\\t0\\tunknown\\t0 @1.8.0 main=%s sdk=%s"
             + "\\n%s\\tFixture Three\\t0\\tunknown\\t65536 main=%s sdk=%s\\t\\t\\t\\t\\t\\t%s"
@@ -51,7 +51,7 @@ class GameListJvm(unittest.TestCase):
         cls.tmp = Path(tempfile.mkdtemp(prefix='gamelist_'))
         (cls.tmp / 'stub').mkdir()
         (cls.tmp / 'stub/BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
-        srcs = [SRC / f'{n}.java' for n in ('BuildCheck', 'DumpLayout', 'RomfsCheck', 'GameList', 'Frontend', 'Nup', 'Nsp', 'NspCrypto', 'Nacp', 'Zstd', 'Lz4b', 'Pack', 'Profile', 'ShaderLibs')]
+        srcs = [SRC / f'{n}.java' for n in ('BuildCheck', 'DumpLayout', 'RomfsCheck', 'GameList', 'Frontend', 'Nup', 'Nsp', 'NspCrypto', 'Nacp', 'Zstd', 'Lz4b', 'Pack', 'Profile', 'ShaderLibs', 'SaveStore', 'VersionSave')]
         r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-d', str(cls.tmp / 'classes'), str(WORDS), *map(str, srcs), str(TEST), str(cls.tmp / 'stub/BuildConfig.java')],
                            capture_output=True, text=True)
         assert r.returncode == 0, r.stdout + r.stderr

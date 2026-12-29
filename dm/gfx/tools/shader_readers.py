@@ -54,10 +54,11 @@ import ssr_glslcobj   # 3DECKER-NX: Monster Boy and the Cursed Kingdom (Game Ate
 import ssr_nxcx   # 3DECKER-NX: TSUKIHIME's texture archives, looked through in pieces
 import ssr_zlib_main   # 3DECKER-NX: COTTON Fantasy
 import ssr_kha_main   # 3DECKER-NX: CrossCode (Kha / Kinc)
+import ssr_vpak   # 3DECKER-NX: METAL GEAR SOLID 4 (Master Collection Vol. 2)
 import ssr_casc   # 3DECKER-NX: Blizzard's CASC storage (Diablo II: Resurrected); first, as its jobs' first bytes are whatever file the archive starts with
 
 ANY_JOB = '*'
-ORDER = (ssr_casc, ssr_rfx, ssr_vfs3, ssr_vfs3_v1, ssr_arh, ssr_nlg, ssr_idrk, ssr_trinity, ssr_pdat, ssr_zip, ssr_ue_legacy, ssr_ue_io, ssr_frostbite, ssr_pkz, ssr_cra, ssr_d3cpk,
+ORDER = (ssr_casc, ssr_rfx, ssr_vpak, ssr_vfs3, ssr_vfs3_v1, ssr_arh, ssr_nlg, ssr_idrk, ssr_trinity, ssr_pdat, ssr_zip, ssr_ue_legacy, ssr_ue_io, ssr_frostbite, ssr_pkz, ssr_cra, ssr_d3cpk,
          ssr_ttdat, ssr_idcl, ssr_cpk, ssr_mvgl, ssr_kpka, ssr_smash_arc, ssr_drp, ssr_bdt, ssr_bl, ssr_tiger, ssr_vc2k, ssr_forge, ssr_gpucode, ssr_falcom, ssr_lspk, ssr_pkh, ssr_rfrm, ssr_linkdata, ssr_bnd2_v2, ssr_bnd2, ssr_p3a, ssr_iga, ssr_rpf6, ssr_pkd, ssr_pak2, ssr_heaps, ssr_kt, ssr_ue3, ssr_telltale,
          ssr_snowdrop, ssr_mtarc, ssr_bea, ssr_gfpak, ssr_vbf, ssr_ycd, ssr_hvp, ssr_eabig, ssr_databin, ssr_fzlc, ssr_rdhs, ssr_nmpl, ssr_ipk, ssr_tgp0, ssr_octane, ssr_renderdragon, ssr_noire, ssr_hbh1, ssr_civbsf, ssr_hgpak, ssr_parc, ssr_keen, ssr_bsa, ssr_asura, ssr_shadercache, ssr_sharc, ssr_zxnb, ssr_bndrp, ssr_glslcobj, ssr_nxcx)
 MAIN = (ssr_vc2k_main, ssr_parc_main, ssr_keen_main, ssr_zlib_main, ssr_kha_main)

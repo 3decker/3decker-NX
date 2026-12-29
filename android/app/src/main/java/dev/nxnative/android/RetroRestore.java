@@ -21,6 +21,7 @@ final class RetroRestore {
     /** The game's battery save, as its screen names it (GbaActivity, N64Activity); null for another console's game */
     static File save(Context c, OtherGames.Game g) {
         if (g == null || g.file == null) return null;
+        if (Small.of(g.console) != null) return new File(new File(Small.of(g.console).dir(c), "saves"), SmallFiles.saveName(g.file) + ".srm");
         if (OtherGames.N64K.equals(g.console)) return new File(new File(N64.dir(c), "saves"), N64.saveName(g.file) + ".srm");
         if (OtherGames.NDS.equals(g.console)) return new File(new File(Nds.dir(c), "saves"), Gba.saveName(g.file) + ".srm");
         if (OtherGames.GBA.equals(g.console)) return new File(new File(Gba.dir(c), "saves"), Gba.saveName(g.file) + ".srm");

@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 public final class ArabicText {
     private ArabicText() {}
 
-    private static final char LRI = 0x2066, PDI = 0x2069, RLM = 0x200F;
+    static final char LRI = 0x2066, PDI = 0x2069, RLM = 0x200F;
 
     /** It has an Arabic letter */
     public static boolean has(CharSequence s) {
@@ -38,10 +38,61 @@ public final class ArabicText {
         return any ? LRI + s + PDI : s;
     }
 
+    // ---- Numbers with their units, versions, dates
+
+    private static final String NUM = "[+\\-\u2212]?\\d(?:[\\d.,:]*\\d)?";
+    private static final String UNIT = "(?:h|min|ms|m|sec|s|d|fps|FPS|[kMG]?Hz|[KMGT]i?B|kB|B|dB|m?Wh?|m?Ah|m?V|\u00B0[CF]?|%|\u00D7|x|px|dp|bits?)(?:/s|/h)?(?![A-Za-z])";
+    private static final String SEVERAL = NUM + "(?: ?[/\u2013\u00D7-] ?" + NUM + ")*";   // "9.1/10.9", "4-8"
+    /** "3 h 19 min", "8.9/10.9 GB", "61 %"; a date, a version or a size of numbers and signs ("2026-12-28", "2.0.4-dev", "1920x1080"); a number with its sign */
+    private static final Pattern MEASURE = Pattern.compile("(?<![\\p{L}\\d.,:_/+\\-])(?:" + SEVERAL + " ?" + UNIT + "(?: " + SEVERAL + " ?" + UNIT + ")*"
+            + "|\\d[\\w.]*(?:-[\\w.]*\\w){2,}|\\d[\\d.]*[-+](?=[\\d.]*[A-Za-z])[\\w.]*\\w|\\d+\u00D7\\d+(?:\u00D7\\d+)*|\\d[\\d.,]* / \\d[\\d.,]*|[+\\-\u2212]\\d[\\d.,]*)(?![\\p{L}\\d])");
+
+    /**
+     * Where a sentence with Arabic letters has a number whose unit or signs would leave its place: {start, end} pairs. The space between a number and a Latin unit takes
+     * the sentence's direction, so "3 h 19 min" was read "h 19 min 3". One already isolated, or in the middle of Latin words ("Turnip 27 MB"), keeps its order by itself
+     */
+    static int[] measures(CharSequence s) {
+        if (!has(s)) return NONE;
+        boolean digit = false;
+        for (int i = 0, n = s.length(); i < n && !digit; i++) digit = s.charAt(i) >= '0' && s.charAt(i) <= '9';
+        if (!digit) return NONE;
+        Matcher m = MEASURE.matcher(s);
+        int[] out = NONE;
+        while (m.find()) {
+            if (!loose(s, m.start())) continue;
+            out = java.util.Arrays.copyOf(out, out.length + 2);
+            out[out.length - 2] = m.start(); out[out.length - 1] = m.end();
+        }
+        return out;
+    }
+    private static final int[] NONE = {};
+
+    /** Nothing before this place holds what comes next from left to right: no isolate around it, no Latin word before it in its part of the line */
+    private static boolean loose(CharSequence s, int at) {
+        int depth = 0;
+        for (int i = 0; i < at; i++) if (s.charAt(i) == LRI) depth++; else if (s.charAt(i) == PDI && depth > 0) depth--;
+        if (depth > 0) return false;
+        for (int i = at - 1; i >= 0; i--) {
+            char c = s.charAt(i);
+            if (c == PDI || c == RLM || c == '\n' || c == '\u00B7' || c == '\u060C' || letter(c)) return true;
+            if (Character.isLetter(c)) return false;
+        }
+        return true;
+    }
+
+    /** The sentence with each measures() isolated; the same text when there is none */
+    static String measured(String s) {
+        int[] at = measures(s);
+        if (at.length == 0) return s;
+        StringBuilder b = new StringBuilder(s);
+        for (int i = at.length - 2; i >= 0; i -= 2) b.insert(at[i + 1], PDI).insert(at[i], LRI);
+        return b.toString();
+    }
+
     /** isolate for each line of a text drawn by hand from the right */
     static String lines(String s) {
         String[] l = s.split("\n", -1);
-        for (int i = 0; i < l.length; i++) l[i] = isolate(l[i]);
+        for (int i = 0; i < l.length; i++) l[i] = measured(isolate(l[i]));
         return String.join("\n", l);
     }
 

@@ -132,6 +132,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String id = String.valueOf(getIntent().getStringExtra("title_id"));
         // The run's exit record and the uncaught-exception handler (ExitWatch): first, so even a failure below reaches the launcher's notice. A new record only for a new run
         ExitWatch.game(this, id, getIntent().getStringExtra("name"), saved == null && !hostRunning);
+        if (getIntent().getStringExtra("pack") != null) Pack.use(new File(getIntent().getStringExtra("pack")), id);   // 3DECKER-NX: a version its profile does not list runs without it
         try {
             Native.load(id);
         } catch (IllegalStateException e) {
@@ -620,6 +621,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         } catch (IOException e) {
             throw new IOException("The save folder has an unfinished restore that cannot be finished: " + e.getMessage());
         }
+        String others = SaveStore.recoverOthers(dir);   // 3DECKER-NX: another user's save: the start goes on, and the host only reads that one
+        if (others != null) Native.note("[RED] [nxlaunch] another user's save has an unfinished restore: " + others);
         if (testSave != null) {   // a test run's own save folder (env.txt, test app only): used as it is
             if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create the test save folder " + dir);
             saveHow = "DM_SAVE from env-" + id + ".txt (test app)";
@@ -1225,7 +1228,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             // the save is the application's: a program pack (a Switch 2 Edition's program 1, its pack.tsv's application row) keeps the game's save, as on the console;
             // its temp, logs and host are its own. So every start of it (the card's edition switch, a frontend, a shortcut) plays the same save
             String saveId = pack.application.isEmpty() ? id : pack.application;
-            File save = saveDir(files, game, saveId, id), root = mkdirs(new File(files, "root"));
+            File save;
+            try { save = saveDir(files, game, saveId, id); }
+            catch (SaveBusy e) { PickedNup.giveBack(nupFd); if (waitForSave(e.save, name)) return; throw e; }   // 3DECKER-NX: held by a backup: an automatic one stops for it, any other is waited for (SaveLockWait), then start() again
+            File root = mkdirs(new File(files, "root"));
             // The DLC links live in internal app storage: the external files folder is shared storage (FUSE), which refuses symbolic links (errno not yet confirmed on a phone; a refused link is now a [RED] line), so
             // every link failed there and no game saw its DLC (docs/reference/packing.md "DLC links in shared storage"). Their targets stay where they are
             File aoc = aocLinks(mkdirs(new File(getFilesDir(), "aoc/" + id)), game, pack, nupFd);
@@ -1256,7 +1262,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             String gpuNote = settingsEnv(id, env);
             // 3DECKER-NX: only for a game without a profile of its own; one with a profile gets its language as before
             Profile langProf = Profile.of(id);
-            String languages = langProf != null && langProf.generated && Profile.curated(id) == null ? DumpLayout.languages(game) : null;   // the host gives the game only a language it has, as a console does (hle_oe.c dm_lang_limit)
+            String languages = langProf != null && langProf.generated ? DumpLayout.languages(game) : null;   // the host gives the game only a language it has, as a console does (hle_oe.c dm_lang_limit)
             if (languages != null) env.add("DM_LANGS=" + languages);
             S2Hooks.played(this, id, pack.application);   // 3DECKER-NX: the drivers tried with this game (a report asks for 3 first); once a start: the GPU check and the shader layer start() waits for are done here
             cheatsEnv(id, pack, packDir, env);
@@ -1694,10 +1700,48 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private static synchronized void holdLock(File save) throws IOException {
         if (saveLock != null && SaveStore.same(saveLocked, save)) return;   // this process holds it already (the game's screen opened again)
         SaveStore.Lock l = SaveStore.tryLock(save);
-        if (l == null) throw new IOException("The save " + save + " is in use: a backup or restore of it is working. Try again when it is done.");
+        if (l == null) throw new SaveBusy(save);
+        keepLock(save, l);
+    }
+
+    private static synchronized void keepLock(File save, SaveStore.Lock l) {
         if (saveLock != null) saveLock.close();
         saveLock = l;
         saveLocked = save;
+    }
+
+    /** 3DECKER-NX: holdLock found the save's lock held by another process */
+    static final class SaveBusy extends IOException {
+        final File save;
+        SaveBusy(File save) { super("The save " + save + " is in use: a backup or restore of it is working. Try again when it is done."); this.save = save; }
+    }
+
+    private boolean saveWaited;
+
+    /**
+     * 3DECKER-NX: the save's lock is held (usually the launcher's automatic backup of the session that just ended, met by a quick Play, which stops for it): once per start, a thread waits
+     * up to SaveLockWait.WAIT_MS and takes the lock itself the moment it is free; start() then runs again and finds the lock held by this process. Still held after the
+     * wait (a restore of a big save): start() runs again and refuses as before. false: already waited. As the app's own GameActivity (Switch 1)
+     */
+    private boolean waitForSave(File save, String name) {
+        if (saveWaited) return false;
+        saveWaited = true;
+        overlay.setText(AutoBackup.fill(S2Hooks.t(this, "{}: waiting for the save backup to finish…"), name));
+        Native.note("the save " + save + " is in use (a backup or restore): waiting up to " + SaveLockWait.WAIT_MS / 1000 + " s for it");
+        new Thread(() -> {
+            long t0 = System.currentTimeMillis();
+            try {
+                SaveStore.Lock l = SaveLockWait.await(save, SaveLockWait.WAIT_MS, SaveLockWait.STEP_MS, new SaveStore.Stop(getNoBackupFilesDir(), save));   // an automatic copy stops for it at once
+                if (l != null) { keepLock(save, l); Native.note("the save was free after " + (System.currentTimeMillis() - t0) + " ms"); }
+                else Native.note("[RED] the save is still in use after " + SaveLockWait.WAIT_MS / 1000 + " s");
+            } catch (IOException e) {
+                android.util.Log.w("nxnative", "waiting for the save's lock: " + e);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            ui.post(() -> { if (!isFinishing() && !isDestroyed()) start(); });
+        }, "nx-save-wait").start();
+        return true;
     }
 
     /** Environment keys only the launcher sets: a line of env.txt, env-<id>.txt or the game's own lines that names one is refused (DM_SAVE: see allowSave) */

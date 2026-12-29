@@ -257,6 +257,22 @@ To enroll a cut for any game's own module:
 - **Fix:** `tail_call_padded` from seedds/nxnative (`8950f2e`, `19fc0b2`), asked last, right before the stop, so every module that was rewritten before keeps its bytes and its pack stays current. The stop now also names the operations around the `br` (no operands), so a report tells which form is missing.
 - **Check:** `dm/tools/tests/test_tail_call.py`. Not tested with the game.
 
+### An exclusive window whose store is behind another block
+
+- **Symptom:** Plants vs. Zombies: Battle for Neighborville 1.0.4 (`0100C56010FD8000`) stops while its code is converted: `branch into window 4e8f54`.
+- **Cause:** two 128-bit compare-and-exchange sequences (`main+0x4e9064`, `+0x4e91dc`) end their head in a `b` to `add; stxp; cbnz`, with a loop exit that ends in `ret` between the two. The scan from the load to the store took that block as part of the window, and the branches that rightly reach it stopped the rewrite.
+- **Fix:** `split_window` (after seedds/nxnative `58a6b06c`): the head up to its `b` and the tail from its target run from one copy (`site_retry_window`); the block between stays where it is. Nothing else may enter either part past the head's first instruction (direct branches of the whole module, jump tables, branches of another module): that still stops.
+- **Prepared games:** none prepares again. Only a window that holds a `ret` or a `br` is looked at, and `site_window` refuses both, so every module it changes had stopped before; the earlier `patch_nso.py` is in `dm/tools/rewriter_equiv`.
+- **Check:** `dm/tools/tests/test_split_window.py` (`SplitWindow`), on synthetic modules. Not tested with the game.
+
+### An unwind header without a search table
+
+- **Symptom:** Night in the Woods 1.0.2 (`0100921006A04000`, SDK 3.5.2) stops at the start of the conversion: `KeyError: 15`.
+- **Cause:** its `.eh_frame_hdr` is the 8 bytes that point to `.eh_frame`; the encodings of the count and of the table are 0xff (omitted), and the reader took the count's encoding from its list of formats.
+- **Fix:** `nso_code.table_omitted`: the function starts come from the `.eh_frame` records themselves (`_frame_entries`, after seedds/nxnative `42cb2855`), without the records the linker leaves of functions it dropped (a zero displacement, offset 0, an empty range).
+- **Prepared games:** none prepares again. The new reading is only for a header whose count is omitted, which always stopped; a header with a count and no table is still read as empty, as before. The earlier `patch_nso.py` and `nso_code.py` are in `dm/tools/rewriter_equiv`.
+- **Check:** `dm/tools/tests/test_split_window.py` (`NoSearchTable`): the rewritten text equals that of the same module with its table. Not tested with the game.
+
 ### Loaded method-pointer tail call before an error block
 
 - **Symptom:** `jump table 53e9c` while rewriting Warm Snow 2.1.4's Unity IL2CPP `main`, or `jump table 108bb70` on Ori and the Blind Forest: Definitive Edition.

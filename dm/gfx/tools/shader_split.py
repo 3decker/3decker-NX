@@ -114,6 +114,7 @@ GAME = _game.load()   # the current game profile (DM_GAME, required): source gro
 GROUPS, NOTE = GAME.pairs('shader_groups', ''), GAME.get('shader_note')
 SEADPRIM = GAME.get('shader_seadprim', 'off') == 'on'   # 3DECKER-NX: sead's primitive drawer file (sead_prim_shaders) is read only for a profile that asks: Super Mario Odyssey has it too, and its shader table without the two would no longer match
 NESTED_ZSTD = GAME.get('shader_nested_zstd', 'off') == 'on'   # 3DECKER-NX: zstd members of a SARC are read (scan_blob, nested_zstd) only for a profile that asks: another game's table, made without them, would no longer match
+COVERAGE_ONE = GAME.get('shader_coverage_one', 'off') == 'on'   # 3DECKER-NX: covered_code, only for a profile that asks
 KEY_SKIP = tuple(int(x, 0) for x in GAME.get('shader_key_skip', '0+0').split('+'))   # control bytes the keys hash as zeros (key_ctl); dm/games/game.py checks the form
 # The sources are what the game files hold, with no profile switch: GLSLC outputs in main (glslc_shaders), the outputs the game compiles at run time when a capture is there (DM_GLSLC_CAPTURE,
 # hle_glslc.c), the shader code archives of Unreal paks once decoded on the Mac (uepak.py, DM_OODLE_JOB, hle_oodle.c), the NSP script deciding from the files which of these two to make; and shaders the
@@ -184,7 +185,27 @@ def key_ctl(ctl):
     return c[:KEY_SKIP[0]] + bytes(KEY_SKIP[1]) + c[KEY_SKIP[0] + KEY_SKIP[1]:] if KEY_SKIP[1] and KEY_SKIP[0] + KEY_SKIP[1] <= len(c) else c
 
 def skey(ctl, code):
-    return hashlib.sha256(key_ctl(ctl) + code).hexdigest()[:16]
+    b = key_ctl(ctl) + code; n = len(b) - len(code)
+    # 3DECKER-NX: covered_code's instruction is hashed as the game's own, so a package record it changed keeps its key (vk_android_build.py takes this function to check one)
+    i = b.find(b'\xfa\x17\0\0\0\0\x01', n)
+    while i >= 0:
+        if (i - 1 - n) % 8 == 0 and i > n: b = b[:i] + b'\xff\x07\x80\0\xe0\xe8\xef' + b[i + 7:]
+        i = b.find(b'\xfa\x17\0\0\0\0\x01', i + 7)
+    return hashlib.sha256(b).hexdigest()[:16]
+
+COVMASK, COVERED = 0xefe8e0008007ff00, 0x010000000017fa00   # pixld.covmask rD, pt, [rz] and mov32i rD, 1 (bits 8..11, which the instruction does not use, tell it from a game's own)
+def covered_code(st, code):
+    """3DECKER-NX: a pixel shader's code area for the package of a profile with shader_coverage_one on: each read of the coverage mask (pixld.covmask) is `mov32i rD, 1`, sample 0 covered. The
+    translator leaves that register unwritten, so a shader that discards a fragment whose bit 0 is clear drew nothing (Plants vs. Zombies: Battle for Neighborville: black surfaces); on a target of
+    one sample the bit is 1 in every fragment that runs. seedds/nxnative reads the real mask in its translator, which here is every game's: this changes one title's package and nothing else.
+    The key stays the game's own (skey). → (the code, how many were changed, how many reads of the mask have another form and stay)"""
+    if st != 'ps' or len(code) < 0x88 or code[:4] != GFX_MAGIC: return code, 0, 0
+    b, done, left = bytearray(code), 0, 0
+    for o in range(0x80, len(b) - 7, 8):   # past the header and the SPH; one word of each four is the scheduling of the next three
+        w = 0 if (o - 0x80) % 0x20 == 0 else struct.unpack_from('<Q', b, o)[0]
+        if w & ~0xff == COVMASK: struct.pack_into('<Q', b, o, COVERED | w & 0xff); done += 1
+        elif w >> 51 == COVMASK >> 51 and w >> 31 & 7 == 1: left += 1
+    return bytes(b) if done else code, done, left
 
 def same_shader(a, b):
     """Two copies of one key hold the same shader: the code areas are equal, and so are the control sections up to their own length (control +0x20). Pokémon Legends: Z-A's UI layout archives
@@ -6782,15 +6803,21 @@ def write_outputs(t, pkg, mapout, factsout, pairsout, psopairsout):
     os.makedirs(pkg, exist_ok=True)
     for f in os.listdir(pkg):
         if f.endswith('.bin'): os.unlink(os.path.join(pkg, f))
-    outs = {}; kept = 0
+    outs = {}; kept = 0; covered = [0, 0, 0]
     try:
         for (name, *_), key in zip(t['rows'], t['order']):
             whole = bool(keys[key][4][2])
             if name not in outs: outs[name] = open(os.path.join(pkg, name), 'wb')
-            outs[name].write(package_record(*t['store'].get(keys[key])) if whole else EMPTY_RECORD); kept += whole
+            if whole and COVERAGE_ONE:   # 3DECKER-NX
+                ctl, code = t['store'].get(keys[key]); code, n, other = covered_code(name[:2], code)
+                covered = [covered[0] + bool(n), covered[1] + n, covered[2] + other]
+                outs[name].write(package_record(ctl, code))
+            else: outs[name].write(package_record(*t['store'].get(keys[key])) if whole else EMPTY_RECORD)
+            kept += whole
     finally:
         for f in outs.values(): f.close()
     t['store'].close()
+    if COVERAGE_ONE: print(f'coverage mask: {covered[1]} reads in {covered[0]} pixel shaders taken as covered, {covered[2]} of another form left as they are', flush=True)
     sel = os.path.join(pkg, 'selected.txt')   # the keys whose code the package holds (DM_SPLIT_SELECTED): the phone's shaders step splits again when its selection needs others
     if KEEP is not None:
         with open(sel, 'w', encoding='utf-8', newline='\n') as f: f.write(''.join(k + '\n' for k in sorted(KEEP)))

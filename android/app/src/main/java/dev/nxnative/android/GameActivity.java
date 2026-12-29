@@ -1333,7 +1333,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             File save = dev.peanuts.build.ShaderCapture.save(this);   // PEANUTS: a preparation boot never opens the player's save
             if (save == null) {
                 try { save = saveDir(files, game, saveId, id); }
-                catch (SaveBusy e) { if (waitForSave(e.save, name)) return; throw e; }   // 3DECKER-NX: held by a backup that is finishing: wait for it (SaveLockWait), then start() again
+                catch (SaveBusy e) { PickedNup.giveBack(nupFd); if (waitForSave(e.save, name)) return; throw e; }   // 3DECKER-NX: held by a backup: an automatic one stops for it, any other is waited for (SaveLockWait), then start() again
                 beforeNewBuild(save, game, id, saveId, packDir);   // PEANUTS: beforeNewBuild (#514)
             }
             SaveGuard.start(this);   // the quick menu's Save guard watches the save from its lock on (the Peanuts tab; none for a preparation boot)
@@ -1872,8 +1872,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private boolean saveWaited;
 
     /**
-     * 3DECKER-NX: the save's lock is held (usually the launcher's automatic backup of the session that just ended, met by a program switch or a quick Play): once per
-     * start, a thread waits up to SaveLockWait.WAIT_MS and takes the lock itself the moment it is free, so nothing can slip in before this start; start() then runs
+     * 3DECKER-NX: the save's lock is held (usually the launcher's automatic backup of the session that just ended, met by a program switch or a quick Play, which stops for it): once
+     * per start, a thread waits up to SaveLockWait.WAIT_MS and takes the lock itself the moment it is free, so nothing can slip in before this start; start() then runs
      * again and finds the lock held by this process. Still held after the wait (a restore of a big save): start() runs again and refuses as before. false: already waited
      */
     private boolean waitForSave(File save, String name) {
@@ -1884,7 +1884,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         new Thread(() -> {
             long t0 = System.currentTimeMillis();
             try {
-                SaveStore.Lock l = SaveLockWait.await(save, SaveLockWait.WAIT_MS, SaveLockWait.STEP_MS);
+                SaveStore.Lock l = SaveLockWait.await(save, SaveLockWait.WAIT_MS, SaveLockWait.STEP_MS, new SaveStore.Stop(getNoBackupFilesDir(), save));   // an automatic copy stops for it at once
                 if (l != null) { keepLock(save, l); Native.note("[nxlaunch] the save was free after " + (System.currentTimeMillis() - t0) + " ms"); }
                 else Native.note("[RED] [nxlaunch] the save is still in use after " + SaveLockWait.WAIT_MS / 1000 + " s");
             } catch (IOException e) {

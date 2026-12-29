@@ -1271,6 +1271,13 @@
     <string name="prepare_add_the_update">Dieses Spiel braucht sein Update %1$s, und diese Dateien enthalten es nicht. Füge das Update zum Spiel hinzu und bereite es dann noch einmal vor.</string>
     <string name="prepare_untested_title">Nicht getestet</string>
     <string name="prepare_untested_text">Die App hat für dieses Spiel keine eigenen Einstellungen: Es wird nur aus seinen Dateien vorbereitet. Es startet vielleicht nicht oder sieht falsch aus.</string>
+    <string name="prepare_untested_version_title">Nicht getestete Version von %1$s</string>
+    <string name="prepare_untested_version_ask">Deine Kopie von %1$s: %2$s. Die App kennt %3$s, und ihre Korrekturen und Einstellungen gelten nur für diese Version. Sie kann deine allein aus ihren Dateien vorbereiten, ohne diese. Das ist nicht getestet: Das Bild kann fehlerhaft sein, das Spiel kann schlechter laufen als die bekannte Version oder nicht starten. Was du schon vorbereitet hast, bleibt, wie es ist.</string>
+    <string name="prepare_untested_version_saves">Alle Versionen eines Spiels nutzen denselben Spielstand, und einer aus einer Version lässt sich in einer älteren vielleicht nicht öffnen. Wenn du einen hast, kopiert ihn die App, bevor diese Version zum ersten Mal startet.</string>
+    <string name="prepare_untested_version_text">Die App kennt %1$s dieses Spiels, nicht deine Version. Es wird allein aus seinen Dateien vorbereitet, ohne die Korrekturen und Einstellungen jener Version: Das Bild kann fehlerhaft sein, das Spiel kann schlechter laufen oder nicht starten.</string>
+    <string name="unlisted_save_copied">Diese Version startet zum ersten Mal und nutzt denselben Spielstand wie die anderen, deshalb hat die App ihn vorher kopiert. So holst du die Kopie zurück: Spielseite, Spielstände, Spielstände wiederherstellen.</string>
+    <string name="unlisted_save_failed">Der Spielstand konnte vor dem ersten Start dieser Version nicht kopiert werden. Er wurde nur gelesen, nie geändert. Wenn du jetzt spielst, kann diese Version ihn so ändern, dass eine ältere ihn nicht mehr öffnet.</string>
+    <string name="unlisted_save_play">Ohne Kopie spielen</string>
     <string name="prepare_incomplete">Dieses Spiel startet unvollständig. Nicht lesbare Dateien: %1$d. Nicht übersetzte Shader: %2$d. Teile des Bildes können fehlen.</string>
     <string name="prepare_no_shaders_in_files">Die App hat in den Dateien dieses Spiels keine Shader gefunden und erstellt sie daher beim Spielen. Die ersten Minuten können schwarz oder unvollständig sein.</string>
     <string name="prepare_no_shader_built">" Kein Shader dieses Spiels konnte übersetzt werden, daher ist es mit dieser App-Version nicht spielbar."</string>

@@ -40,3 +40,8 @@ depth_mode	zero
 # the decoded shader code archives: the engine's global shaders and the game's material shaders
 shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
 shader_note	LOLLIPOP CHAINSAW RePOP Nintendo Switch 2 Edition shaders
+
+# ---- 3decker-NX ----
+option	DM_VK_CRUMBS	Note where the graphics stop	Writes down each step of the graphics chip, so a report can say what stopped it. A little slower. Restart the game to apply	restart	value=2
+# DM_VK_CRUMBS=2: the GPU writes a number before each dispatch and after each pass; after a lost device the log names the last one. See README.md, "the GPU hang".
+recommend	any	option.DM_VK_CRUMBS=on

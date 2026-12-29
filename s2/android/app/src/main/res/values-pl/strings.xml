@@ -1287,6 +1287,13 @@
     <string name="prepare_add_the_update">Ta gra wymaga aktualizacji %1$s, a w tych plikach jej nie ma. Dodaj tę aktualizację do gry, a potem przygotuj grę ponownie.</string>
     <string name="prepare_untested_title">Nietestowana</string>
     <string name="prepare_untested_text">Aplikacja nie ma własnych ustawień dla tej gry: przygotowuje ją tylko z jej plików. Gra może się nie uruchomić lub wyglądać źle.</string>
+    <string name="prepare_untested_version_title">Nietestowana wersja: %1$s</string>
+    <string name="prepare_untested_version_ask">Twoja kopia %1$s: %2$s. Aplikacja zna: %3$s, a jej poprawki i ustawienia są tylko dla tej wersji. Może przygotować twoją z samych plików gry, bez nich. Nie jest przetestowana: obraz może być błędny, gra może działać gorzej niż znana wersja albo się nie uruchomić. To, co już przygotowano, zostaje bez zmian.</string>
+    <string name="prepare_untested_version_saves">Wszystkie wersje gry używają tego samego zapisu, a zapis z jednej wersji może się nie otworzyć w starszej. Jeśli masz zapis, aplikacja skopiuje go przed pierwszym uruchomieniem tej wersji.</string>
+    <string name="prepare_untested_version_text">Aplikacja zna tę grę w wersji: %1$s, a nie w twojej. Gra jest przygotowywana z samych plików, bez poprawek i ustawień tamtej wersji: obraz może być błędny, gra może działać gorzej albo się nie uruchomić.</string>
+    <string name="unlisted_save_copied">To pierwsze uruchomienie tej wersji, która używa tego samego zapisu co pozostałe, więc aplikacja najpierw go skopiowała. Aby przywrócić kopię: strona gry, Zapisy, Przywróć zapisy.</string>
+    <string name="unlisted_save_failed">Nie udało się skopiować zapisu przed pierwszym uruchomieniem tej wersji. Zapis był tylko odczytany, nic w nim nie zmieniono. Jeśli zagrasz teraz, ta wersja może go zmienić i starsza może go już nie otworzyć.</string>
+    <string name="unlisted_save_play">Graj bez kopii</string>
     <string name="prepare_incomplete">Ta gra startuje niekompletna. Pliki, których nie udało się odczytać: %1$d. Shadery, których nie udało się przetłumaczyć: %2$d. Może brakować części obrazu.</string>
     <string name="prepare_no_shaders_in_files">Aplikacja nie znalazła shaderów w plikach tej gry, więc tworzy je podczas gry. Pierwsze minuty mogą być czarne lub niekompletne.</string>
     <string name="prepare_no_shader_built">" Nie udało się przetłumaczyć żadnego shadera tej gry, więc nie da się w nią grać w tej wersji aplikacji."</string>

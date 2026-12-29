@@ -44,6 +44,7 @@ final class WebApplet {
     private WebApplet() {}
 
     private static final Handler UI = new Handler(Looper.getMainLooper());
+    private static final int BACK_WAIT_MS = 3000;   // how long a page the game waits for may take to say whether Back was its own
     static final int LOAD = 0, APPEAR = 1, SEND = 2, EXIT = 3, CLOSE = 4, PAGE = 5;   // front.h FRONT_WEB_*
 
     private static volatile GameActivity screen;   // set on the UI thread, read by op too
@@ -333,11 +334,19 @@ final class WebApplet {
         if (js != null) p.view.evaluateJavascript(js, null);
     }
 
-    /** Back (the phone's, B on a controller or on screen) while the page shows: the page's B (WebNx.BACK), else its previous page, else it closes with no choice. True: taken */
+    /** Back (the phone's, B on a controller or on screen) while the page shows: the page's B (WebNx.BACK), else its previous page, else it closes with no choice. True: taken.
+     *  A page whose own script never comes back answers nothing, and the game would wait for it for ever: one the game waits for ends BACK_WAIT_MS after a Back it did not answer */
     static boolean back() {
         Page p = page;
         if (!shown()) return false;
+        boolean[] answered = {false};
+        if (p.plain) UI.postDelayed(() -> {
+            if (answered[0] || page != p || p.ended) return;
+            Native.note("[RED] web page: no answer to Back in " + BACK_WAIT_MS + " ms, the page is ended");
+            end(p, WebNx.EXIT_BACK, "");
+        }, BACK_WAIT_MS);
         p.view.evaluateJavascript(WebNx.BACK, v -> {
+            answered[0] = true;
             if (page != p || p.ended || "true".equals(v)) return;
             if (p.plain) end(p, WebNx.EXIT_BACK, ""); else if (p.view.canGoBack()) p.view.goBack(); else end(p, WebNx.EXIT_NO_CHOICE, "");
         });

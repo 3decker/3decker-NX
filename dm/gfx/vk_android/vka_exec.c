@@ -5,6 +5,7 @@
 // until the shader side lands. Every transfer op is followed by a full memory barrier: correct, not fast
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "../../host/plat/plat.h"   // 3DECKER-NX: plat_mem_read
 #include "vka_retire.h"
 #include "../nvn/nvn_mtl.h"
 #include "../nvn/nvn_progsnap.h"   // BindProgram records' program copies
@@ -497,6 +498,39 @@ enum { GRING = 64 };
 static struct { _Atomic uint64_t frame, ns, t0, t1, span; _Atomic int pending; } g_gpu[GRING];
 static uint64_t g_slot_frame[NSLOT]; static uint8_t g_slot_ts[NSLOT]; static uint32_t g_slot_parts[NSLOT]; static uint32_t g_part_seen;
 enum { QPS = 2 * (NCHUNK + 1) };   // queries a slot: a top and a bottom per part
+// 3DECKER-NX: what each part of each slot's submission holds, for a GPU hang's lines (as the Mali engine: FIFA 23's reports 2268, 3456 and 3462 stop on an Xclipse with nothing named)
+typedef struct { uint64_t ops0, draws, dispatches, copies, ind_draws, ind_dispatches, last_vs, last_fs, last_cs, last_ind; } part_info;
+static part_info g_part_info[NSLOT][NCHUNK + 1];
+static part_info *part_cur(void) { return &g_part_info[(g_slot_i - 1) % vka_slots()][g_nx < NCHUNK ? g_nx : NCHUNK]; }
+static void part_new(uint64_t ops) { *part_cur() = (part_info){.ops0 = ops}; }
+static void part_end(uint64_t ops) { part_info *p = part_cur(); p->copies = ops - p->ops0; }
+void vka_part_draw(uint64_t vs, uint64_t fs, uint64_t ind) { part_info *p = part_cur(); p->draws++; p->last_vs = vs; p->last_fs = fs; if (ind) { p->ind_draws++; p->last_ind = ind; } }
+void vka_part_dispatch(uint64_t cs, uint64_t ind) { part_info *p = part_cur(); p->dispatches++; p->last_cs = cs; if (ind) { p->ind_dispatches++; p->last_ind = ind; } }
+static void hang_part_line(uint32_t slot, uint32_t part, const char *why) {
+    const part_info p = g_part_info[slot][part];
+    if (!p.draws && !p.dispatches && !p.copies) return;
+    char ind[128] = "none"; uint32_t w[5];
+    if (p.last_ind) {
+        if (!plat_mem_read(p.last_ind, w, sizeof w)) snprintf(ind, sizeof ind, "%#llx holds %#x %#x %#x %#x %#x", (unsigned long long)p.last_ind, w[0], w[1], w[2], w[3], w[4]);
+        else snprintf(ind, sizeof ind, "%#llx, not readable", (unsigned long long)p.last_ind);
+    }
+    VRED("GPU hang: %s: frame %llu part %u: %llu draws (%llu indirect), %llu dispatches (%llu indirect), %llu clears / copies; last vs %016llx fs %016llx cs %016llx; last indirect arguments: %s", why,
+         (unsigned long long)g_slot_frame[slot], part + 1, (unsigned long long)p.draws, (unsigned long long)p.ind_draws, (unsigned long long)p.dispatches, (unsigned long long)p.ind_dispatches,
+         (unsigned long long)p.copies, (unsigned long long)p.last_vs, (unsigned long long)p.last_fs, (unsigned long long)p.last_cs, ind);
+}
+// lost 0 (no progress, the device still answers): the submission the timeline stands at, its first part without a result and the one before; else, or with no such part, the parts
+// recorded last, the open one first: the failing one is among them (a readback's part, or the one before)
+static void hang_parts(uint64_t fence, int lost) {
+    for (uint32_t k = 0; !lost && g_qp && k < vka_slots(); k++) {
+        if (g_slot[k].fence != fence || !g_slot_ts[k]) continue;
+        uint32_t np = g_slot_parts[k] < NCHUNK + 1 ? g_slot_parts[k] : NCHUNK + 1, done = 0; uint64_t t[2];
+        while (done < np && !qf.get(V.dev, g_qp, k * QPS + 2 * done, 2, sizeof t, t, 8, VK_QUERY_RESULT_64_BIT)) done++;
+        if (done == np) break;
+        hang_part_line(k, done, "the part without a result"); if (done) hang_part_line(k, done - 1, "the part before it, finished"); return;
+    }
+    uint32_t s = (g_slot_i - 1) % vka_slots(), last = g_nx < NCHUNK ? g_nx : NCHUNK;
+    for (uint32_t k = 0; g_slot_i && k < 4 && k <= last; k++) hang_part_line(s, last - k, k ? "recorded before" : "being recorded");
+}
 static int ts_init(void) {
     if (g_ts_ok >= 0) return g_ts_ok;
     g_ts_ok = 0;
@@ -556,7 +590,7 @@ void vka_perf_thread(int nice);   // vka_perf.c
 enum { NHREC = 16 };
 static struct { uint64_t fence, frame, queue, draws, ops, skipped, t_ns, sub_ns; } g_hrec[NHREC];
 static uint64_t g_sub_draws0, g_sub_ops0, g_sub_skip0, g_sub_t0;
-void vka_exec_hang_report(uint64_t fence) {
+void vka_exec_hang_report(uint64_t fence, int lost) {
     uint64_t t = now_ns();
     for (uint64_t f = fence; f < fence + NHREC; f++) {
         int i = (int)(f % NHREC); if (g_hrec[i].fence != f) continue;
@@ -571,6 +605,7 @@ void vka_exec_hang_report(uint64_t fence) {
     unsigned k = (g_slot_i - 1) % vka_slots();
     if (g_slot_ts[k]) VRED("GPU hang: the submission being recorded (frame %llu) had handed %u parts to the queue, %u of them seen finished", (unsigned long long)g_slot_frame[k],
                            g_slot_parts[k] - 1, g_part_seen);
+    hang_parts(fence, lost);   // 3DECKER-NX
     vka_qtrace_dump();   // the scheduler's and the submissions' last events (vka_worker.c, DM_VK_QS_TRACE)
 }
 // A fence that has not been reached for 2 s (vka_dev.c, before the device is declared lost: its queries can still be read): how far the GPU got in each slot's last submission. The part
@@ -705,7 +740,7 @@ void vka_rp_sub_begin(uint64_t reserved) {   // PEANUTS: known before texture pr
     // the Wild's field on the Thor (Turnip): 47.2 -> 52.5 fps, head 3.4 -> 1.9 ms, GPU clock 615 -> 680 MHz; 64 for the in-pass split was worse (39 fps), 100 and 250 a
     // little worse than 150 (2026-11-21)
     g_chunk_draws = VKA_ENV("DM_VK_CHUNK", 150);   // live: from the next submission
-    g_nx = 0; g_chunk_d0 = g_stat_draws;
+    g_nx = 0; g_chunk_d0 = g_stat_draws; part_new(g_stat_ops);   // 3DECKER-NX: part_new
     g_t_begin += now_ns() - tb0;
 }
 
@@ -756,7 +791,7 @@ static void chunk(void) {
         VkCommandBufferAllocateInfo ai = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO, .commandPool = g_pool, .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY, .commandBufferCount = 1};
         if (vk.vkAllocateCommandBuffers(V.dev, &ai, &g_slot[k].x[g_nx])) { g_slot[k].x[g_nx] = VK_NULL_HANDLE; g_nx = NCHUNK; return; }
     }
-    VkCommandBuffer next = g_slot[k].x[g_nx++];
+    part_end(g_stat_ops); VkCommandBuffer next = g_slot[k].x[g_nx++]; part_new(g_stat_ops);   // 3DECKER-NX: part_end, part_new
     // The part's bottom and the next part's top timestamps (the slot's queries were reset at the submission's start, in its first part)
     uint32_t part = g_slot_parts[k]; int ts = g_slot_ts[k] && part < NCHUNK + 1;
     part_arg pe = {g_cb, ts ? k * QPS + 2 * (part - 1) + 1 : UINT32_MAX, gate_take()}, pb = {next, ts ? k * QPS + 2 * part : UINT32_MAX, 0};
@@ -906,6 +941,7 @@ static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
     VkMemoryBarrier mb = {VK_STRUCTURE_TYPE_MEMORY_BARRIER, .srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT, .dstAccessMask = VK_ACCESS_HOST_READ_BIT | VK_ACCESS_HOST_WRITE_BIT};
     vk.vkCmdPipelineBarrier(g_cb, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_HOST_BIT, 0, 1, &mb, 0, NULL, 0, NULL);
     if (commit_async(signal)) {   // 3DECKER-NX: as below, the end and the submit on the encoder thread
+        part_end(g_stat_ops);
         unsigned k = (g_slot_i - 1) % vka_slots();
         commit_arg c = {g_cb, g_slot_ts[k] ? k * QPS + 2 * (g_slot_parts[k] - 1) + 1 : UINT32_MAX, fence, signal, 0, S.serial, ops, n};
         g_rec_ns += now_ns() - g_sub_t0;
@@ -944,6 +980,7 @@ static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
     if (!r && !signal && g_slot[ks].vf) g_slot[ks].vf_on = 1;   // (no fence made: the slot waits for the timeline, as a signalled one)
     g_t_cm_sub += now_ns() - tc1;
     g_hrec[fence % NHREC].sub_ns = now_ns();
+    part_end(g_stat_ops);   // 3DECKER-NX
     g_slot[(g_slot_i - 1) % vka_slots()].fence = fence;
     if (vka_nan_on() || vka_texstats_on()) vka_nan_commit(fence);
     vka_scratch_retire(fence);

@@ -488,6 +488,8 @@ class ErrorCatalogue(unittest.TestCase):
         # New Super Mario Bros. U Deluxe's empty pool after a failed allocation (Fold6 at 1,546 MB, 2026-12-22); without heap32 a host crash stays the app's
         self.assertEqual(L.match_error(self.rows, 'crash sig=11 fault=- access=- pc=host:libnxhost.so lr=host:libnxhost.so addr=null heap32=1536 ready=pass')['id'], 'crash-a32-heap-short')
         self.assertEqual(L.match_error(self.rows, 'crash sig=11 fault=- access=- pc=host:libnxhost.so lr=host:libnxhost.so addr=null ready=pass')['id'], 'crash-host')
+        # a game the host did not start on such a phone (a32_host_app.c too_short_stop, report #3841): the same words
+        self.assertEqual(L.match_error(self.rows, 'end kind=host_fatal rule=a32-too-short android=crash_native status=6 bg=0')['id'], 'crash-a32-heap-short')
 
     def test_untested_version(self):
         """3DECKER-NX: a run in a version the profile does not list (reports 489, 498) wins over not-supported and the generic crashes, not over a clear cause"""

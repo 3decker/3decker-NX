@@ -39,8 +39,12 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
 - `MarioKartGP.cpp`: Mario Kart Arcade GP and GP 2 with a home Mario Kart's buttons: A gas (accepts in the menus), B brake, X, Y or Z item, the D-Pad steers
   too, D-Pad down the VS cancel button; the analog triggers stay the pedals.
 - `IOPorts.cpp`, `InputOverrider.cpp` (JNI), `ThreeDeckerCoin.kt`: a coin from the app's own button in the arcade (Triforce) games.
+- `JitAsm.cpp`: Dolphin's own later fix `0e576de87` (pull request 15148, by Phillip May): the recompiler's far code is flushed from the instruction cache after the
+  common routines are written, so an ARM processor never runs what was there before (a crash, seen in Sonic Heroes). Save states keep format 192. Drop it with a
+  Dolphin that has the line.
 - `libadrenotools`: `hook_impl` and `main_hook` are built and loaded as `*_gc`.
-- Resources: `ic_launcher`, `ic_launcher_background`, `ic_add`, `ic_more`, `ic_play`, `ic_search` and `ic_settings` are `gc_*`.
+- Resources: `ic_launcher`, `ic_launcher_background`, `ic_add`, `ic_more`, `ic_play`, `ic_search` and `ic_settings` are `gc_*`; the patch deletes the 11
+  originals too (`git apply` does it), or the build stops at `ic_launcher_background`.
 
 ## GPU drivers
 

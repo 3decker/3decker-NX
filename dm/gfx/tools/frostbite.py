@@ -16,7 +16,7 @@ it); nothing here needs it.
   meta offset, meta size, a SHA-1 per item, then the ebx {u32 name, u32 size}, the res {u32 name, u32 size}, the res types (u32 each, name_hash of the type's name), 16 bytes of meta and
   a u64 id per res, the chunks {16-byte GUID, u32 logical offset, u32 logical size}, the names.
 · An item's stored data is a run of blocks: {u32 big-endian size (low 24 bits), u8 codec, u8 0x70 | bits 16..19 of the stored size, u16 big-endian stored size bits 0..15} and the
-  stored bytes. Codec 0 is stored as it is, 0x19 Oodle (Leviathan, 8C 0C), which only the game's own decoder reads (shader_split.py oodle). Blocks hold at most 256 KB.
+  stored bytes. Codec 0 is stored as it is, 0x19 Oodle (Leviathan, 8C 0C; 0x15 in the earlier layout of older_chunks), which only the game's own decoder reads (shader_split.py oodle). Blocks hold at most 256 KB.
 · A CompiledBytecode resource (shaders/bytecode/<guid>) is a 0x20-byte header (u8 5, u8 stage: 0 vertex, 1 pixel, 5 compute; …) and a VNVN record, fb::NvnCustomShaderData
   (Engine.Render.Core2.PlatformNvn.nro, NvnCustomShaderData::read): 'VNVN', u32 size, u16 version (9), …, a byte from version 3 on, four lists of register mappings {u16 count, 4 bytes
   each}, one list {u16 count, 8 bytes each}, then {u32 code offset, u32 code length, u32 control offset, u32 control length, u64 GPU code bits}, offsets from the record. The code area and
@@ -78,11 +78,23 @@ def _read(p):
 
 
 def install_chunks(romfs):
-    """{persistentIndex (u32): the install chunk's folder under NX/, 'superbundlelayout/<name>'} from Data/layout.toc"""
+    """{persistentIndex (u32): the install chunk's folder under NX/, 'superbundlelayout/<name>'} from Data/layout.toc. An earlier layout has no persistentIndex: see older_chunks"""
+    return {c['persistentIndex'] & 0xffffffff: c['name'] for c in _chunks(romfs)}
+
+
+def older_chunks(romfs):
+    """3DECKER-NX: {ordinal: the install chunk's folder under its platform's} when layout.toc gives no persistentIndex at all, else None (every game read before has them: its files are read as
+    they were). Plants vs. Zombies: Battle for Neighborville (Frostbite 2018.2): each toc points into the .sb beside it, which holds big-endian manifests and the item entries, whose 4-byte cas
+    ids are {0, patch, chunk ordinal, cas number}; the platform's folder is Nx. After seedds/nxnative b6191ae3 (MIT)"""
+    chunks = _chunks(romfs)
+    return None if not chunks or any('persistentIndex' in c for c in chunks) else {i: c['name'] for i, c in enumerate(chunks)}
+
+
+def _chunks(romfs):
     d = _read(os.path.join(romfs, 'Data', 'layout.toc'))
     (_, lay), _ = dbobject(d, TOC_BODY)
     if not isinstance(lay, dict) or 'installManifest' not in lay: raise ValueError('Data/layout.toc: no installManifest')
-    return {c['persistentIndex'] & 0xffffffff: c['name'] for c in lay['installManifest']['installChunks']}
+    return lay['installManifest']['installChunks']
 
 
 def tocs(romfs):
@@ -115,6 +127,45 @@ def toc_bundles(d, what='toc'):
     return out
 
 
+def older_tocs(romfs):
+    """[(the platform's folder, a superbundle table)] of the earlier layout: every folder of Data/ and Patch/ (layout.toc, beside them, is a DbObject)"""
+    out = []
+    for top in ('Data', 'Patch'):
+        root = os.path.join(romfs, top)
+        for dp, _, fs in os.walk(root):
+            if dp != root: out += [(os.path.relpath(dp, root).split(os.sep)[0], os.path.join(dp, f)) for f in sorted(fs) if f.endswith('.toc')]
+    return out
+
+
+def sb_bundles(d, sb, what='toc'):
+    """[((manifest offset, length), [(cas id, offset, stored size), …]) per bundle] of an earlier layout's .toc (d) and the .sb beside it (sb, read by slices): a bundle's record in the .sb is
+    {u32 manifest offset, manifest length, flags offset, entry count, entries offset, …}, big-endian, then those; a flag's bit 0 says a new cas id comes before its entry"""
+    if d[:4] != TOC_MAGIC: raise ValueError(f'{what}: not a Frostbite toc (magic {bytes(d[:4]).hex()})')
+    if len(d) < TOC_BODY + 0x20: return []
+    B = TOC_BODY; bo, nb = struct.unpack_from('>II', d, B + 4)
+    out = []
+    for i in range(nb):
+        _, sz, s = struct.unpack_from('>IIQ', d, B + bo + 16 * i); sz &= 0xffffff
+        b = bytes(sb[s:s + sz])
+        if len(b) != sz or sz < 20: raise ValueError(f'{what}: bundle {i} is not inside the .sb')
+        mo, ml, fo, n, p = struct.unpack_from('>5I', b)
+        if not 20 <= mo <= mo + ml <= p <= fo <= sz - n: raise ValueError(f'{what}: bundle {i}\'s parts are not where its record says')
+        cas, ents = None, []
+        for k in range(n):
+            if b[fo + k] & 1 or cas is None: cas = b[p:p + 4]; p += 4
+            if p + 8 > fo: raise ValueError(f'{what}: bundle {i}\'s entries run into its flags')
+            ents.append((cas,) + struct.unpack_from('>II', b, p)); p += 8
+        if p != fo: raise ValueError(f'{what}: bundle {i}\'s entries end at {p:#x}, its flags start at {fo:#x}')
+        out.append(((s + mo, ml), ents))
+    return out
+
+
+def older_cas_path(romfs, platform, cid, chunks):
+    """The cas file a 4-byte cas id names"""
+    if cid[2] not in chunks: raise ValueError(f'cas id {cid.hex()}: no install chunk {cid[2]}')
+    return os.path.join(romfs, 'Patch' if cid[1] else 'Data', platform, *(x for x in chunks[cid[2]].split('/') if x), f'cas_{cid[3]:02d}.cas')
+
+
 def cas_path(romfs, cid, chunks):
     """The cas file a cas id names"""
     pi, n = struct.unpack_from('>IH', cid, 2)
@@ -122,17 +173,17 @@ def cas_path(romfs, cid, chunks):
     return os.path.join(romfs, 'Patch' if cid[1] else 'Data', 'NX', *chunks[pi].split('/'), f'cas_{n:02d}.cas')   # PEANUTS: the chunk name's '/' as the host's separator (Windows)
 
 
-def manifest(d, off):
-    """A bundle manifest at off in a cas file → (manifest length, [(ebx name, size)], [(res name, size, type)], [(chunk GUID, logical offset, logical size)])"""
-    hl, = struct.unpack('>I', d[off:off + 4]); magic, tot, ne, nr, nc, so = struct.unpack('<6I', d[off + 4:off + 0x1c])
+def manifest(d, off, order='<'):
+    """A bundle manifest at off in a cas file (order '>': in an earlier layout's .sb) → (manifest length, [(ebx name, size)], [(res name, size, type)], [(chunk GUID, logical offset, logical size)])"""
+    hl, = struct.unpack('>I', d[off:off + 4]); magic, tot, ne, nr, nc, so = struct.unpack(order + '6I', d[off + 4:off + 0x1c])
     if magic != BUNDLE_MAGIC: raise ValueError(f'no bundle manifest at {off:#x} (magic {magic:#x})')
     d, at, off = d[off:off + 4 + hl], off, 0   # 3DECKER-NX: the manifest alone, one slice (romfs.mmap.whole's reader of slices); at: where it is, for the messages
     if ne + nr + nc != tot: raise ValueError(f'bundle manifest at {at:#x}: {ne} + {nr} + {nc} items, not the {tot} it counts')
     h = off + 4; p = h + 0x20 + 20 * tot
-    ebx = [struct.unpack_from('<II', d, p + 8 * i) for i in range(ne)]; p += 8 * ne
-    res = [struct.unpack_from('<II', d, p + 8 * i) for i in range(nr)]; p += 8 * nr
-    types = struct.unpack_from(f'<{nr}I', d, p); p += 4 * nr + 24 * nr
-    ch = [struct.unpack_from('<16sII', d, p + 24 * i) for i in range(nc)]
+    ebx = [struct.unpack_from(order + 'II', d, p + 8 * i) for i in range(ne)]; p += 8 * ne
+    res = [struct.unpack_from(order + 'II', d, p + 8 * i) for i in range(nr)]; p += 8 * nr
+    types = struct.unpack_from(f'{order}{nr}I', d, p); p += 4 * nr + 24 * nr
+    ch = [struct.unpack_from(order + '16sII', d, p + 24 * i) for i in range(nc)]
     def name(o):
         a = h + so + o; e = d.find(b'\0', a, h + hl)
         if e < 0: raise ValueError(f'bundle manifest at {at:#x}: a name at {a - off:#x} runs past the manifest')
@@ -149,7 +200,8 @@ class Damaged(ValueError):   # PEANUTS
 def resources(romfs, rtype):
     """Every res of type rtype (a name_hash) the bundles of every superbundle hold → {(cas path, offset, stored size): (size, name)}, each stored copy once. Data/ and Patch/ are read
     alike: a shader's key is its content, so a base copy the update replaced only adds a shader the game no longer uses"""
-    chunks, maps, out = install_chunks(romfs), {}, {}
+    older, maps, out = older_chunks(romfs), {}, {}
+    chunks = older if older is not None else install_chunks(romfs)
     def view(p):
         if p not in maps:
             f = open(p, 'rb')   # 3DECKER-NX: slices only (manifest), so a direct NSP's cas files are not copied for a map; the file stays open with its reader
@@ -157,7 +209,21 @@ def resources(romfs, rtype):
             except BaseException: f.close(); raise
         return maps[p][1]
     try:
-        for t in tocs(romfs):
+        for platform, t in older_tocs(romfs) if older is not None else ():   # 3DECKER-NX: the earlier layout; a file that does not fit its table is named, as below
+            sb = t[:-4] + '.sb'
+            try: d = _read(t); bundles = sb_bundles(d, view(sb) if len(d) >= TOC_BODY + 0x20 and struct.unpack_from('>I', d, TOC_BODY + 8)[0] else b'', t)
+            except FileNotFoundError: raise Damaged(sb, 'the file is not there') from None
+            except (ValueError, struct.error) as e: raise Damaged(t, e) from None
+            for (off, size), ents in bundles:
+                try: mlen, ebx, res, ch = manifest(view(sb), off, '>')
+                except (ValueError, struct.error) as e: raise Damaged(sb, e) from None
+                if mlen != size: raise Damaged(sb, f'a bundle manifest of {mlen:#x} bytes at {off:#x}, its record says {size:#x}')
+                if len(ebx) + len(res) + len(ch) != len(ents): raise Damaged(sb, f'a bundle of {len(ebx) + len(res) + len(ch)} items at {off:#x} has {len(ents)} entries')
+                for (nm, sz, ty), (c, o, s) in zip(res, ents[len(ebx):]):
+                    if ty != rtype: continue
+                    try: out[(older_cas_path(romfs, platform, c, chunks), o, s)] = (sz, nm)
+                    except ValueError as e: raise Damaged(sb, e) from None
+        for t in tocs(romfs) if older is None else ():
             # PEANUTS begin: a table that cannot be read, a manifest that is not where its table says, or one that does not fit its table, names its file (Damaged).
             # The same game version's files read whole elsewhere, so this is the file, not the format: an update that does not belong to the base, or a bad copy
             try: bundles = toc_bundles(_read(t), t)
@@ -189,7 +255,7 @@ def read(d, off, stored, size, decode):
         if cs & 0xf0 != 0x70 or o + 8 + c > end: raise ValueError(f'a damaged block at {o:#x} ({bytes(d[o:o + 8]).hex()})')
         blk = d[o + 8:o + 8 + c]
         if codec == 0: out += blk
-        elif codec == 0x19: out += decode(bytes(blk), n)
+        elif codec in (0x15, 0x19): out += decode(bytes(blk), n)
         else: raise ValueError(f'block at {o:#x}: codec {codec:#x} is not known')
         o += 8 + c
     if len(out) != size: raise ValueError(f'item at {off:#x}: {len(out):#x} bytes decoded, not {size:#x}')

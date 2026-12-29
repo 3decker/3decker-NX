@@ -254,6 +254,8 @@ void vka_qtrace_dump(void);
 enum { CR_PART_BEGIN = 1, CR_PART_END, CR_DISPATCH, CR_PASS_END, CR_GATE };   // (CR_GATE: past a gate's wait, level 1)
 void vka_crumb(VkCommandBuffer cb, int kind, uint64_t key);
 int vka_crumbs_level(void);
+uint32_t vka_crumb_id(void);                       // the last number recorded; and the last one the GPU wrote (0: none), read after a hang
+uint32_t vka_crumb_last(void);
 void vka_after(uint64_t fence, void (*fn)(void *), void *arg);   // deferred destruction: fn(arg) once fence is done
 
 // Host-visible scratch memory for one submission (uploads, deswizzled texels, readbacks); valid until the submission's fence
@@ -463,6 +465,7 @@ typedef struct vka_img {
     int live_ix; struct vka_img *mnext; uint64_t vep;
     uint32_t smap_n;   // its entries in the serial map (vka_smap.h: vksm_del_im stops after them), under g_tmu
     uint32_t pk;       // a prune candidate's index + 1 while prune_ids_gather gathers its texture IDs
+    uint32_t pass_debt;   // vka_gbar_debt() when a pass that drew into it ended with a barrier to fragment work alone (DM_VK_BAR_PASS_DST; a level child's parent is marked too)
 } vka_img;
 // A level child shares its parent's Vulkan image, but owns only its declared run of levels.
 static inline uint32_t vka_img_mip_count(const vka_img *im) {
@@ -604,6 +607,8 @@ void vka_tex_id_peek(int id, char *b, size_t n);   // the same with its storage 
 void vka_tex_feedback(vka_img *const *ims, const uint32_t *levels, int n);   // the open pass's attachments and their levels (n 0: none), for vka_tex_id_view
 int vka_tex_id_in_pass(int id);   // texture ID id's image is an attachment of the open pass (1 = colour, 2 = depth / stencil, 0 = neither)
 int vka_tex_id_in_pass_rec(int id, uint8_t dim);
+VkImage vka_tex_id_image_rec(int id, uint8_t dim);  // the Vulkan image it stands for, VK_NULL_HANDLE when it has none (the recording thread)
+int vka_tex_id_in_debt(int id, uint8_t dim, uint32_t debt);   // its image was written by a pass whose barrier is owed (vka_gbar_debt), or is not known
 int vka_tex_id_target(int id);                      // the NVN target texture ID id stands for (its view's), -1 = not registered
 int vka_tex_id_can_cube(int id);                    // 1 when texture ID id's image (or registration) can form a Vulkan cube / cube-array view
 int vka_tex_id_buffer(int id, uint64_t *addr, uint32_t *elems, int *format);   // a buffer texture: its storage's guest address, elements and NVN format; 0 = not one
@@ -844,6 +849,12 @@ void vka_gbar_cb(VkCommandBuffer cb);       // the replay's command buffer (a su
 void vka_gbar_settle(VkCommandBuffer cb);   // before it ends: what is pending, recorded
 int vka_gbar_game(VkCommandBuffer cb, uint32_t bits);   // a game barrier outside a draw pass: 1 = taken, 0 = record the full barrier
 void vka_gbar_stats(char *b, size_t n, double frames);
+// The barrier after a draw pass, scoped (DM_VK_BAR_SCOPED, DM_VK_BAR_PASS_DST; vka_gbar.c)
+void vka_gbar_pass_begin(VkCommandBuffer cb);   // just before a draw pass begins
+int vka_gbar_pass_end(VkCommandBuffer cb, int dst, int depth, int mem);   // just after it ended: 1 = its barrier recorded, 0 = record the full one
+uint32_t vka_gbar_debt(void);                   // the number that marks the images whose pass's barrier covered fragment work alone (vka_img.pass_debt), 0: none
+void vka_gbar_pay(VkCommandBuffer cb);          // the rest of that barrier now, outside a pass
+void vka_gbar_pass_stats(char *b, size_t n, double frames);
 void vka_enc_start(VkCommandBuffer cb);     // after vkBeginCommandBuffer on the replay thread: its calls into cb are deferred (when DM_VK_ENC is on)
 void vka_enc_stop(void);                    // before vkEndCommandBuffer / a submit / a pool use: every deferred call made, none deferred from now on
 void vka_enc_sync(void);                    // every deferred call made (a direct call that must land in order follows)
@@ -871,6 +882,9 @@ void vka_tex_gw_fill(uint64_t dst, uint64_t n, uint32_t value);
 void vka_tex_gw_update(uint64_t dst, uint64_t n, const void *data);
 void vka_tex_gw_opaque(uint64_t dst, uint64_t n);   // bytes the host does not know at recording (shader stores, texture → buffer copies)
 int vka_tex_gw_read(uint64_t addr, uint64_t n, void *out);   // [addr, addr + n) as the GPU sees it now (guest RAM + pending gw_t writes); out NULL = only whether known (no opaque write)
+int vka_tex_gw_known(uint64_t addr, uint64_t n);   // 3DECKER-NX (vka_draw.c short_copy)
+uint64_t vka_tex_gw_seq(void);
+int vka_tex_gw_since(uint64_t addr, uint64_t n, uint64_t seq);
 const char *vka_tex_index_read(uint64_t addr, size_t n, void *out);  // NULL = a fault-checked index snapshot taken after checking for pending writers
 int vka_tex_gml_take(VkDescriptorBufferInfo *bi, const uint8_t *table, int count);  // track stores through this exact table until the submission completes
 void vka_tex_gw_commit(uint64_t fence);
