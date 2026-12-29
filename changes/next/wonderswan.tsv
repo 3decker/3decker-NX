@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	nuevo
+status	en prueba
+tier	todas
+es	Los juegos de WonderSwan y WonderSwan Color llegan a la app: agrega su carpeta en Todas las consolas. Los juegos verticales se giran solos, y el menú de pausa gira cualquier otro. Guardan la partida y tienen estados guardados. En prueba.
+pt	Os jogos de WonderSwan e WonderSwan Color chegam ao app: adicione a pasta deles em Todos os consoles. Os jogos verticais giram sozinhos, e o menu de pausa gira qualquer outro. Salvam o jogo e têm estados salvos. Em teste.
+en	WonderSwan and WonderSwan Color games come to the app: add their folder in All consoles. Upright games turn by themselves, and the pause menu turns any other. They keep their saves and have save states. Being tested.
+source	android/smalllib; not run on a phone

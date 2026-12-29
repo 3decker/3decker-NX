@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	nuevo
+status	en prueba
+tier	todas
+es	Los juegos en cartucho de PC Engine y TurboGrafx-16 llegan a la app: agrega su carpeta en Todas las consolas. El menú de pausa cambia entre el mando de dos botones y el de seis. Guardan la partida y tienen estados guardados. Los juegos en CD no funcionan. En prueba.
+pt	Os jogos em cartucho de PC Engine e TurboGrafx-16 chegam ao app: adicione a pasta deles em Todos os consoles. O menu de pausa alterna entre o controle de dois botões e o de seis. Salvam o jogo e têm estados salvos. Os jogos em CD não funcionam. Em teste.
+en	PC Engine and TurboGrafx-16 cartridge games come to the app: add their folder in All consoles. The pause menu changes between the two-button and the six-button controller. They keep their saves and have save states. CD games do not work. Being tested.
+source	android/smalllib; not run on a phone

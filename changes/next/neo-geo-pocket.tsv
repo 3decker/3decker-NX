@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	nuevo
+status	en prueba
+tier	todas
+es	Los juegos de Neo Geo Pocket y Neo Geo Pocket Color llegan a la app: agrega su carpeta en Todas las consolas y juega con botones en pantalla o con un mando. Guardan la partida, tienen estados guardados y no hace falta BIOS. En prueba.
+pt	Os jogos de Neo Geo Pocket e Neo Geo Pocket Color chegam ao app: adicione a pasta deles em Todos os consoles e jogue com botões na tela ou com um controle. Salvam o jogo, têm estados salvos e não precisam de BIOS. Em teste.
+en	Neo Geo Pocket and Neo Geo Pocket Color games come to the app: add their folder in All consoles and play with on-screen buttons or a controller. They keep their saves, have save states and need no BIOS. Being tested.
+source	android/smalllib; not run on a phone

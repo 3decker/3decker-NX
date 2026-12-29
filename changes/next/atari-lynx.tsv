@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	nuevo
+status	en prueba
+tier	todas
+es	Los juegos de Atari Lynx llegan a la app: agrega su carpeta en Todas las consolas y juega con botones en pantalla o con un mando. La imagen se gira cuando el juego lo pide, o desde el menú de pausa. Tienen estados guardados y no hace falta BIOS. Unos pocos de los primeros cartuchos no funcionan. En prueba.
+pt	Os jogos de Atari Lynx chegam ao app: adicione a pasta deles em Todos os consoles e jogue com botões na tela ou com um controle. A imagem gira quando o jogo pede, ou pelo menu de pausa. Têm estados salvos e não precisam de BIOS. Alguns dos primeiros cartuchos não funcionam. Em teste.
+en	Atari Lynx games come to the app: add their folder in All consoles and play with on-screen buttons or a controller. The picture turns when the game asks for it, or from the pause menu. They have save states and need no BIOS. A few of the first cartridges do not work. Being tested.
+source	android/smalllib; not run on a phone
