@@ -1317,6 +1317,14 @@
     <string name="prepare_your_dump_s_shaders_are_2">" Os shaders do dump não são os esperados pelo app para esta versão do jogo. Se você refez o dump, toque em Tentar novamente."</string>
     <string name="prepare_some_shaders_could_not_be">" Não foi possível traduzir alguns shaders, por isso a biblioteca não foi criada. Tentar mesmo assim cria a biblioteca sem eles (alguns elementos podem não aparecer)."</string>
     <string name="prepare_add_the_update">Este jogo precisa da atualização %1$s, e estes arquivos não a têm. Adicione essa atualização ao jogo e prepare-o de novo.</string>
+    <string name="prepare_untested_title">Não testado</string>
+    <string name="prepare_untested_text">O app não tem ajustes próprios para este jogo: ele é preparado só com os arquivos dele. Pode não iniciar ou ficar com a imagem errada.</string>
+    <string name="prepare_incomplete">Este jogo começa incompleto. Arquivos que não puderam ser lidos: %1$d. Shaders que não puderam ser traduzidos: %2$d. Podem faltar partes da imagem.</string>
+    <string name="prepare_no_shaders_in_files">O app não encontrou shaders nos arquivos deste jogo, então cria os shaders enquanto você joga. Os primeiros minutos podem ficar pretos ou incompletos.</string>
+    <string name="prepare_no_shader_built">" Nenhum shader deste jogo pôde ser traduzido, então ele não pode ser jogado com esta versão do app."</string>
+    <string name="prepare_search_read_error">" O app não conseguiu ler todos os arquivos do seu jogo e não encontrou os shaders. Copie o jogo para este aparelho de novo e toque em Tentar novamente."</string>
+    <string name="prepare_search_again">Procurar os shaders de novo</string>
+    <string name="prepare_graphics_not_supported">Este jogo desenha de um jeito que o app ainda não consegue mostrar, então ele não pode ser jogado com esta versão do app.</string>
     <string name="prepare_the_storage_is_full_free">" O armazenamento está cheio. Libere espaço e toque em Tentar novamente."</string>
     <string name="prepare_your_game_file_is_damaged">" O arquivo do jogo está danificado. Falta uma parte, provavelmente porque a cópia não terminou. Copie-o novamente para este dispositivo e toque em Tentar novamente ou use Tentar mesmo assim para preparar sem as partes danificadas (o jogo pode fechar sozinho quando precisar delas)."</string>
     <string name="prepare_some_files_of_your_game">" Não foi possível ler alguns arquivos do jogo. Tentar mesmo assim prepara o jogo sem os shaders desses arquivos (alguns elementos podem não aparecer)."</string>

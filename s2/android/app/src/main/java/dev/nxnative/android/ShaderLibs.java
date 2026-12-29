@@ -101,9 +101,17 @@ final class ShaderLibs {
         File lib = playable(packDir, titleId, current, abi, "", true);
         if (lib == null || new File(lib.getParentFile(), KEEP_FILE).exists()) return null;
         Header h = header(lib);
-        if (h == null || !inputs.equals(h.inputs) || h.entryCount != total
+        if (h == null || !inputs.equals(h.inputs) || h.entryCount + failed(lib) != total
                 || !lib.getParentFile().getName().equals("v-" + h.vkChain)) return null;
         return importProblem(h, lib.length(), titleId, current, abi, "", inputs) == null ? lib : null;
+    }
+
+    static final String FAILED = "failed.tsv";
+
+    /** The shaders a library was written without because they did not build (dm/gfx/tools/prepare_partial.py): the rows of failed.tsv beside it, 0 when it has none */
+    static int failed(File lib) {
+        try { return Files.readAllLines(new File(lib.getParentFile(), FAILED).toPath(), StandardCharsets.UTF_8).size(); }
+        catch (IOException e) { return 0; }
     }
 
     /** whole: only libraries the host takes as whole ({@link #structureProblem}), as lib_load goes past a damaged one */

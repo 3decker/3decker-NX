@@ -1280,6 +1280,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                     + ": window " + Prefs.startWindow(this, id) + ", scene " + (sceneName.isEmpty() ? "the game's own palette" : sceneName);
             pinStart();   // Processor cores (Game settings, Settings)
             skipStart();
+            String lacks = Pack.incomplete(packDir, id);   // a game with no profile of its own that starts without some of its shaders
+            if (lacks != null) { unknownNotes.add("[nxlaunch] " + lacks); bottomNotice(lacks); }
             prepareStart();   // the compiling-shaders screen (PrepareScreen)
             layerStart();
             // DM_TEST_CRASH (a test crash, ExitWatch): the test app only
