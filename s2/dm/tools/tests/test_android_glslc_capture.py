@@ -128,7 +128,9 @@ class CaptureInputs(unittest.TestCase):
         methods = service[start:end + 6]
         profile = (ROOT / 'android/app/src/main/java/dev/nxnative/android/Profile.java').read_text(encoding='utf-8')
         start = profile.index('    static String buildKey(')
-        identity = profile[start:profile.index('\n    static String dumpKey(', start)]
+        digest = profile.index('    private static String digest(', start)
+        cut = lambda at: profile[at:profile.index('\n    }\n', at) + 7]
+        identity = cut(start) + cut(digest)   # not what lies between them: unlisted versions, with the registry
         probe = r'''
 import java.io.*;
 import java.nio.*;
@@ -212,7 +214,7 @@ METHOD
         String buildKey() { return null; }
         Profile profile() { return new Profile(); }
     }
-    static class Profile { File gamesDir; IDENTITY }
+    static class Profile { File gamesDir; static void use(String id, String key) { assert key == null; } IDENTITY }
     static class PackNative { static File game(String id) { return new File(root, "dm/games/" + id); } }
     static class DumpLayout {
         static Found input = new Found();
