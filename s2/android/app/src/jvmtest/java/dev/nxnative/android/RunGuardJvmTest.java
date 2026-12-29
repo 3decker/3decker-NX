@@ -19,6 +19,14 @@ public final class RunGuardJvmTest {
         check(RunGuard.endsProcess(true, false), "finished: the process ends");
         check(!RunGuard.endsProcess(true, true), "finished for a configuration change: recreated");
         check(!RunGuard.endsProcess(false, false), "destroyed, not finished (Don't keep activities): recreated, the game runs on");
+        // another program of the game (Programs.ask)
+        check(RunGuard.nextProgram(2, 0, false) == 2, "a collection's menu starts game 2");
+        check(RunGuard.nextProgram(RunGuard.RESTART, 1, false) == 1, "a restart: the same program");
+        check(RunGuard.nextProgram(RunGuard.ENDED, 2, true) == 0, "a game the menu started ended: the menu again");
+        check(RunGuard.nextProgram(RunGuard.ENDED, 2, false) == -1 && RunGuard.nextProgram(RunGuard.ENDED, 0, true) == -1, "the player's own start, and the menu itself, just end");
+        check(!RunGuard.memoryBack(-1, 4L << 30, 0, 2000), "the first look says nothing");
+        check(!RunGuard.memoryBack(4L << 30, 6L << 30, 200, 2000) && RunGuard.memoryBack(6L << 30, (6L << 30) + 1024, 400, 2000), "memory still coming back, then all of it");
+        check(RunGuard.memoryBack(4L << 30, 6L << 30, 2000, 2000), "waited long enough");
         System.out.println("ok " + n);
     }
 }

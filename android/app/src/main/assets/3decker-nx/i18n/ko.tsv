@@ -1010,6 +1010,8 @@ The game is no longer on Home.	이 게임은 더 이상 홈에 없어요.
 {} (game {})	{}(게임 {})
 This game of {} is not supported by this app yet, so it cannot be played for now. The collection's other games can still be played.	{}의 이 게임은 아직 앱에서 지원하지 않아 지금은 플레이할 수 없어요. 컬렉션의 다른 게임은 플레이할 수 있어요.
 Your game files of {} do not include {}. Add the full game with its update, then prepare it again.	{}의 게임 파일에 {}이(가) 없어요. 업데이트를 포함한 전체 게임을 추가한 뒤 다시 준비하세요.
+part {} of the game	게임의 {}번째 부분
+{} is not ready to play yet. On Home, open {} and press Play to see what it needs.	{}: 아직 플레이할 준비가 되지 않았습니다. 홈에서 {} 게임을 열고 플레이를 눌러 필요한 것을 확인하세요.
 {} is not ready yet in this collection. On Home, hold {}'s cover, then Build › Prepare again: the app prepares the collection's games one after another.	{}은(는) 이 컬렉션에서 아직 준비되지 않았어요. 홈에서 {}의 표지를 길게 누른 뒤 빌드 › 다시 준비를 선택하세요. 컬렉션의 게임을 하나씩 준비해요.
 {} has code mods on and their build is not ready. Open the game's page to prepare it or turn the mods off.	{}에 코드 MOD가 켜져 있고 빌드가 준비되지 않았어요. 게임 페이지를 열어 준비하거나 MOD를 끄세요.
 Android 13 or newer: games need it (the app itself runs on Android 12)	Android 13 이상: 게임에 필요해요(앱 자체는 Android 12에서 실행돼요)

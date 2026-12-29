@@ -1010,6 +1010,8 @@ The game is no longer on Home.	لم تعد اللعبة في «الرئيسية�
 {} (game {})	{} (لعبة {})
 This game of {} is not supported by this app yet, so it cannot be played for now. The collection's other games can still be played.	لعبة {} هذه غير مدعومة في هذا التطبيق بعد، لذا لا يمكن لعبها الآن. ما زال بإمكانك لعب ألعاب المجموعة الأخرى.
 Your game files of {} do not include {}. Add the full game with its update, then prepare it again.	ملفات لعبتك من {} لا تتضمن {}. أضف اللعبة الكاملة مع تحديثها، ثم جهزها مجددًا.
+part {} of the game	الجزء {} من اللعبة
+{} is not ready to play yet. On Home, open {} and press Play to see what it needs.	{} غير جاهزة للعب بعد. في الشاشة الرئيسية، افتح {} واضغط على العب لمعرفة ما ينقصها.
 {} is not ready yet in this collection. On Home, hold {}'s cover, then Build › Prepare again: the app prepares the collection's games one after another.	{} ليست جاهزة بعد في هذه المجموعة. في «الرئيسية»، اضغط مطولًا على غلاف {}، ثم تجهيز › إعادة التجهيز: يجهز التطبيق ألعاب المجموعة واحدة تلو الأخرى.
 {} has code mods on and their build is not ready. Open the game's page to prepare it or turn the mods off.	{} فيها تعديلات برمجية مفعلة وتجهيزها غير جاهز. افتح صفحة اللعبة لتجهيزها أو أوقف التعديلات.
 Android 13 or newer: games need it (the app itself runs on Android 12)	Android 13 أو أحدث: تحتاج إليه الألعاب (التطبيق نفسه يعمل على Android 12)

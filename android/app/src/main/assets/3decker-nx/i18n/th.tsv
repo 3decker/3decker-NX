@@ -1010,6 +1010,8 @@ The game is no longer on Home.	เกมไม่อยู่บนหน้า�
 {} (game {})	{} (เกม {})
 This game of {} is not supported by this app yet, so it cannot be played for now. The collection's other games can still be played.	เกมนี้ของ {} แอปยังไม่รองรับ จึงยังเล่นไม่ได้ตอนนี้ เกมอื่นในชุดยังเล่นได้
 Your game files of {} do not include {}. Add the full game with its update, then prepare it again.	ไฟล์เกม {} ของคุณไม่มี {} เพิ่มเกมตัวเต็มพร้อมอัปเดต แล้วเตรียมใหม่
+part {} of the game	ส่วนที่ {} ของเกม
+{} is not ready to play yet. On Home, open {} and press Play to see what it needs.	{} ยังไม่พร้อมเล่น ที่หน้าหลัก ให้เปิด {} แล้วแตะเล่นเพื่อดูว่าขาดอะไร
 {} is not ready yet in this collection. On Home, hold {}'s cover, then Build › Prepare again: the app prepares the collection's games one after another.	{} ยังไม่พร้อมในชุดนี้ บนหน้าหลัก กดค้างภาพปกของ {} แล้วเลือก บิลด์ › เตรียมใหม่: แอปจะเตรียมเกมในชุดทีละเกม
 {} has code mods on and their build is not ready. Open the game's page to prepare it or turn the mods off.	{} เปิดม็อดโค้ดอยู่และบิลด์ของมันยังไม่พร้อม เปิดหน้าเกมเพื่อเตรียม หรือปิดม็อด
 Android 13 or newer: games need it (the app itself runs on Android 12)	Android 13 หรือใหม่กว่า: เกมต้องใช้ (ตัวแอปทำงานบน Android 12 ได้)

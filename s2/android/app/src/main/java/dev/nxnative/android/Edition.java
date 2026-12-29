@@ -83,11 +83,8 @@ final class Edition {
     static Game forPlay(Context c, Game g) {
         if (!on(c, g.titleId) || !offered(g)) return g;
         String p1 = program1(new File(g.gameDir));
-        File game = new File(g.gameDir).getAbsoluteFile();
-        File[] places = {AppStorage.pack(c, p1), new File(game.getParentFile(), p1 + "-work/android-pack"), AppStorage.pack(c, game, p1)};
-        for (File d : places)
-            if (new File(d, "pack.tsv").isFile()) return new Game(p1, name(g), g.gameDir, d.getPath());
-        return null;
+        File d = Programs.pack(c, new File(g.gameDir), p1);
+        return d == null ? null : new Game(p1, name(g), g.gameDir, d.getPath());
     }
 
     /** Program 1's name on the card: the game's with the edition */

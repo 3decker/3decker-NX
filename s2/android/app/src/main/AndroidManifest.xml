@@ -113,6 +113,16 @@
             android:screenOrientation="sensorLandscape"
             android:theme="@style/Theme.Asterwake.Game"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density" />
+        <!-- Between two programs of one game (Programs): in the launcher's process, waits for the game's process to end, then starts the other program in a new one
+             or says why it cannot -->
+        <activity
+            android:name=".ProgramLaunch"
+            android:exported="false"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Theme.Asterwake.Game"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density" />
         <activity
             android:name=".ThorLowerScreen"
             android:exported="false"

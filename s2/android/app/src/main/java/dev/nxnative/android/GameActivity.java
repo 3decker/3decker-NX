@@ -226,6 +226,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         immersive();
         saveScreen = this;
         TextInput.screen(this);
+        Programs.screen(this);   // another program of the game starts from this screen (hle_oe.c ExecuteProgram)
         CtrlScreen.screen(this);   // the controller applet's join screen shows on this screen (again, when the game was waiting on it as the screen was recreated)
         UserPicker.screen(this);   // the user selector shows on this screen, as the input box   // the keyboard applet's input box shows on this screen (again, when the game was waiting on it as the screen was recreated)
         // The host starts once per process. A screen created again while it runs (Android recreated the activity: "Don't keep activities", a font or language
@@ -1249,6 +1250,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             // a program pack (a Switch 2 Edition's program 1): each program index's RomFS for the indexed MountRom (hle_fs.c DM_ROMFS_PROGRAM_<i>; 0 is the game's, "conorig")
             for (Map.Entry<Integer, String> e : pack.romfsProgramPaths(game).entrySet())
                 env.add("DM_ROMFS_PROGRAM_" + e.getKey() + "=" + (nupFd >= 0 ? PickedPath.forHost(e.getValue(), game, nupFd) : e.getValue()));
+            if (getIntent().hasExtra(Programs.PREVIOUS)) {   // another program of the game started this one (ProgramLaunch)
+                env.add("DM_PREV_PROGRAM=" + getIntent().getIntExtra(Programs.PREVIOUS, 0));
+                env.add("DM_LAUNCH_PARAM=" + getIntent().getStringExtra(Programs.PARAM));
+                env.add("DM_OPEN_USERS=" + getIntent().getStringExtra(Programs.USERS));
+            }
             try (java.io.InputStream fin = getAssets().open(GameFonts.ASSET)) {   // the shared-font stand-in (dm/third_party/fonts): the host serves it instead of the phone's own fonts; a DM_FONT_DIR line of the user's comes later and wins
                 File fontDir = new File(getFilesDir(), "fonts");
                 GameFonts.place(fontDir, GameFonts.STANDARD, Streams.readAll(fin));
@@ -1387,7 +1393,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             input = Native.hasInput();
             started = true;
             hostSetup(); startMemTrimmer();
-            Shortcuts.played(this, getIntent().getStringExtra("title_id"), name, game, packDir);
+            if (!getIntent().hasExtra(Programs.PREVIOUS)) Shortcuts.played(this, getIntent().getStringExtra("title_id"), name, game, packDir);
             overlay.setText(fullLog() ? Tx.s(R.string.game_name_starting_log, name, log) : Tx.s(R.string.game_name_starting, bootName));
             ui.postDelayed(this::tail, 500);
             ui.postDelayed(this::fpsTick, 500);
@@ -1546,6 +1552,19 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         endProcess();   // now, not at onDestroy: Android may hold a finishing screen's destroy until the next one is idle
     }
 
+    /** Another program of the game takes over (Programs.ask, on the main thread): next, ProgramLaunch, starts it once this process has ended */
+    boolean handOver(Intent next) {
+        if (isFinishing() || isDestroyed() || ExitRequest.busy()) return false;   // busy: the player stops this game, which starts nothing more
+        try { startActivity(next); }
+        catch (RuntimeException e) { Native.note("[RED] programs: " + e); return false; }
+        trackPlayTime(false);
+        ExitWatch.stopped();
+        ThorLowerScreen.release(this);
+        finishAndRemoveTask();
+        endProcess();
+        return true;
+    }
+
     /** Stop (the in-game panel): as the player asked, the game ends with its screen */
     void stop() {
         Native.note("stopped by the user");
@@ -1626,6 +1645,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         TextInput.gone(this);
         UserPicker.gone(this);
         CtrlScreen.gone(this);
+        Programs.gone(this);
         ui.removeCallbacksAndMessages(null);
         if (rumble != null) rumble.stopAll();
         if (padMotion != null) { padMotion.release(); padMotion = null; }

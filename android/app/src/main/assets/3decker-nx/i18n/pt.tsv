@@ -1009,6 +1009,8 @@ The game is no longer on Home.	O jogo não está mais no Início.
 {} (game {})	{} (jogo {})
 This game of {} is not supported by this app yet, so it cannot be played for now. The collection's other games can still be played.	Este jogo de {} ainda não é compatível com o app, então por enquanto não dá para jogar. Os outros jogos da coleção podem ser jogados normalmente.
 Your game files of {} do not include {}. Add the full game with its update, then prepare it again.	Seus arquivos de {} não incluem {}. Adicione o jogo completo com a atualização e prepare de novo.
+part {} of the game	a parte {} do jogo
+{} is not ready to play yet. On Home, open {} and press Play to see what it needs.	{} ainda não está pronto para jogar. No Início, abra {} e toque em Jogar para ver o que falta.
 {} is not ready yet in this collection. On Home, hold {}'s cover, then Build › Prepare again: the app prepares the collection's games one after another.	{} ainda não está pronto nesta coleção. No Início, mantenha a capa de {} pressionada e depois Preparar › Preparar de novo: o app prepara os jogos da coleção um depois do outro.
 {} has code mods on and their build is not ready. Open the game's page to prepare it or turn the mods off.	{} tem mods de código ativados e a preparação ainda não está pronta. Abra a página do jogo para prepará-la ou desative os mods.
 Android 13 or newer: games need it (the app itself runs on Android 12)	Android 13 ou mais novo: os jogos precisam dele (o app em si roda no Android 12)

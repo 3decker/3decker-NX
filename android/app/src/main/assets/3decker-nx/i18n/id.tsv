@@ -1009,6 +1009,8 @@ The game is no longer on Home.	Game sudah tidak ada di Beranda.
 {} (game {})	{} (game {})
 This game of {} is not supported by this app yet, so it cannot be played for now. The collection's other games can still be played.	Game dari {} ini belum didukung aplikasi, jadi belum bisa dimainkan untuk sekarang. Game lain dalam koleksi tetap bisa dimainkan.
 Your game files of {} do not include {}. Add the full game with its update, then prepare it again.	File game kamu untuk {} tidak berisi {}. Tambahkan game lengkap dengan update-nya, lalu siapkan lagi.
+part {} of the game	bagian {} dari game
+{} is not ready to play yet. On Home, open {} and press Play to see what it needs.	{} belum siap dimainkan. Di Beranda, buka {} lalu ketuk Main untuk melihat apa yang kurang.
 {} is not ready yet in this collection. On Home, hold {}'s cover, then Build › Prepare again: the app prepares the collection's games one after another.	{} belum siap di koleksi ini. Di Beranda, tahan sampul {}, lalu Persiapan › Siapkan ulang: aplikasi menyiapkan game dalam koleksi satu per satu.
 {} has code mods on and their build is not ready. Open the game's page to prepare it or turn the mods off.	{} menyalakan mod kode dan hasil persiapannya belum siap. Buka halaman game untuk menyiapkannya atau mematikan mod.
 Android 13 or newer: games need it (the app itself runs on Android 12)	Android 13 atau lebih baru: diperlukan game (aplikasinya sendiri jalan di Android 12)
