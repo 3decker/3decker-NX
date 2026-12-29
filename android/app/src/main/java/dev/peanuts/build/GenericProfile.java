@@ -127,8 +127,8 @@ public final class GenericProfile {
         return false;
     }
 
-    /** 3DECKER-NX: the profiles of versions 1.7.2, 1.9.2, 2.0.0 and 2.0.3 on, {schema, size}, which the host still reads: OLDER in dm/peanuts/profile/gen_runtime_profile.py */
-    private static final int[][] OLDER = {{0xfc124e27, 8696}, {0x4f6d7f8f, 8704}, {0x10909994, 8704}, {0x98dbf41a, 8712}};
+    /** 3DECKER-NX: the profiles of versions 1.7.2, 1.9.2, 2.0.0, 2.0.3 and 2.0.4 on, {schema, size}, which the host still reads: OLDER in dm/peanuts/profile/gen_runtime_profile.py */
+    private static final int[][] OLDER = {{0xfc124e27, 8696}, {0x4f6d7f8f, 8704}, {0x10909994, 8704}, {0x98dbf41a, 8712}, {0x8ff3bd42, 8728}};
 
     private static byte[] form(InputStream in) throws IOException {
         byte[] b = new byte[8];
