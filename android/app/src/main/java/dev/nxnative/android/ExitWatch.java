@@ -53,6 +53,9 @@ public final class ExitWatch {
         catch (IOException e) { return ExitNotice.parse(null); }
     }
 
+    /** 3DECKER-NX: when the record's run began (System.currentTimeMillis in the game's process), -1 without one */
+    static long began(Map<String, String> rec) { return num(rec.get("start")); }
+
     // ---- The game's process ----
     private static volatile File recordFile, runLog, logDir;
     private static volatile String runId, runName;
