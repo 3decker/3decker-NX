@@ -125,6 +125,7 @@ typedef struct {
     uint32_t nvn_own_minor;   // 3DECKER-NX: game.tsv nvn_own_minor on (hle_nvn.c nvn_api: the minor version of the game's own NVN 53, not 313)
     uint32_t vk_row_align_one;   // 3DECKER-NX: game.tsv vk_row_align_one on (vka_guest.c guest_limits)
     uint32_t offline_pages;   // PEANUTS: game.tsv offline_pages on (hle_offline.c h_web_Offline: the launcher shows the page the game waits for)
+    uint32_t mali_copy_join;   // 3DECKER-NX: game.tsv mali_copy_join on (vka_mem.c join_shadow: the Mali engine's copy mode joins the parts of a pool)
 // END GENERATED: struct-fields
 } dm_game_profile_t;
 

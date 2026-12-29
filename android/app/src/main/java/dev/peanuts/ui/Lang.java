@@ -265,7 +265,7 @@ public final class Lang {
             from = i + 2;
         }
         String s = b.append(template, from, template.length()).toString();
-        return arabic ? ArabicText.counts(s) : s;
+        return arabic ? ArabicText.measured(ArabicText.counts(s)) : s;
     }
 
     static Map<String, String> table(Context c) {
@@ -289,7 +289,7 @@ public final class Lang {
                 if (line.isEmpty() || line.startsWith("#")) continue;
                 int tab = line.indexOf('\t');
                 if (tab <= 0 || tab == line.length() - 1) continue;
-                m.put(unescape(line.substring(0, tab)), ArabicText.lead(unescape(line.substring(tab + 1))));
+                m.put(unescape(line.substring(0, tab)), ArabicText.measured(ArabicText.lead(unescape(line.substring(tab + 1)))));
             }
         } catch (IOException ignored) { /* no table: English */ }
         return m;
@@ -354,6 +354,7 @@ public final class Lang {
             return rest == null ? null : STATUS_DOT + rest;
         }
         String[] lines = s.split("\n", -1);
+        if (lines.length > 1) { String e = pattern(s, m); if (e != null) return ArabicText.measured(ArabicText.counts(e)); }   // 3DECKER-NX: a row of several lines with {} in it
         boolean any = false;
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < lines.length; i++) {
@@ -366,7 +367,7 @@ public final class Lang {
             if (e == null) e = list(l, m);
             if (e == null) e = percent(l, m);
             if (e == null) e = count(l, m);
-            if (e != null) { any = true; b.append(ArabicText.counts(e)); } else b.append(l);
+            if (e != null) { any = true; b.append(ArabicText.measured(ArabicText.counts(e))); } else b.append(l);
         }
         return any ? b.toString() : null;
     }
@@ -434,26 +435,63 @@ public final class Lang {
 
     /**
      * A row whose English has {} in it ("To {}", "amiibo in {}") matches a line with anything there; its Spanish takes the same pieces in order, each one in
-     * Spanish too when the table has it ("As in Settings: {}" with "Custom" → "Como en Ajustes: Personalizado"). Null when no row matches
+     * Spanish too when the table has it ("As in Settings: {}" with "Custom" → "Como en Ajustes: Personalizado"). Null when no row matches. A piece that is English
+     * prose the table does not have is no name: "Preparing {}" does not take "Preparing the shaders should no longer close the game", which stays whole (fits)
      */
     static String pattern(String l, Map<String, String> m) {
+        boolean several = l.indexOf('\n') >= 0;
         for (Object[] p : patterns(m)) {
+            if (several && !(Boolean) p[4]) continue;   // several lines at once: only for a row that has them
             java.util.regex.Matcher x = ((java.util.regex.Pattern) p[0]).matcher(l);
             if (!x.matches()) continue;
             String[] to = ((String) p[1]).split("\\{\\}", -1);
             boolean arabic = ArabicText.has((String) p[1]);
             StringBuilder b = new StringBuilder(to[0]);
+            boolean fits = true;
             for (int i = 1; i < to.length; i++) {
                 String g = i <= x.groupCount() ? x.group(i) : "";
                 String e = m.get(g);
                 if (e == null && !g.equals(l)) e = ProgressWords.text(g, k -> { String v = m.get(k); return v != null ? v : k.matches("still working.*|.*\\d.*") ? pattern(k, m) : null; });   // 3DECKER-NX: "Stopped at {}. Tap Resume…"
-                if (e == null) e = g;
+                if (e == null) { e = g; if (i <= x.groupCount() && !((boolean[]) p[3])[i - 1] && prose(g)) { fits = false; break; } }
                 b.append(arabic ? ArabicText.isolate(e) : e).append(to[i]);
             }
-            return b.toString();
+            if (fits) return b.toString();
         }
         return null;
     }
+
+    /**
+     * 3DECKER-NX: whether each {} of a row stands as a sentence or a value of its own ("Not installed: {}", "{} Nothing was changed.", "{}. {}. Do not unplug."): what is there
+     * may be a sentence in English, a reason from the system. Any other {} is a part of the row's own sentence ("On {}", "{} is ready.")
+     */
+    static boolean[] whole(String[] bits) {
+        boolean[] out = new boolean[bits.length - 1];
+        for (int i = 0; i < out.length; i++) {
+            boolean before = bits[i].isEmpty() ? i == 0 : bits[i].matches("(?s).*(?:[:.!?;]\\s|[(\\n\"\u201C\u00AB]|\\u00B7 )");
+            String after = bits[i + 1];
+            out[i] = before && (after.isEmpty() || after.matches("(?s)(?:[.:;!?)\\n\"\u201D\u00BB]| [(\\u00B7]| \\p{Lu}).*"));
+        }
+        return out;
+    }
+
+    /** 3DECKER-NX: English words of a sentence that a game's, a driver's or a file's name does not have in small letters */
+    private static final java.util.Set<String> VERBS = new java.util.HashSet<>(java.util.Arrays.asList(("should would could can cannot may might must will is are was were be been has have had does do did"
+            + " it its this that these those there they them their when while if because so but not longer now still already again only than then which who you your we our until after before"
+            + " works work stopped stops goes gets keeps shows asks uses needs takes made said say says what how show draws find finds closed closes caused recommends helps loses costs opens open choose tap turn press").split(" ")));
+
+    /** 3DECKER-NX: an English sentence or a piece of one, not a name ("The Legend of Zelda: Breath of the Wild", "Milk inside a bag of milk"): three words in small letters (two in a piece that starts with none in capitals), with one of VERBS among them, or an article first ("the app with a friend") */
+    static boolean prose(String s) {
+        int small = 0;
+        boolean verb = false;
+        for (String w : s.split("\\s+")) {
+            String bare = w.replaceAll("^[(\"\u201C\u00AB]+|[.,:;!?)\"\u201D\u00BB]+$", "");
+            if (!SMALL.matcher(bare).matches()) continue;
+            small++;
+            verb |= VERBS.contains(bare);
+        }
+        return verb && small >= 2 && !s.isEmpty() && !Character.isUpperCase(s.charAt(0)) || small >= 3 && (verb || s.matches("(?s)(?:the|a|an|some|each|every|your|this) .*"));
+    }
+    private static final java.util.regex.Pattern SMALL = java.util.regex.Pattern.compile("[a-z][a-z'\u2019]*");
 
     private static volatile Map<String, String> patternsOf;
     private static volatile List<Object[]> patterns = new ArrayList<>();
@@ -467,7 +505,7 @@ public final class Lang {
             StringBuilder r = new StringBuilder();
             String[] bits = k.split("\\{\\}", -1);
             for (int i = 0; i < bits.length; i++) { if (i > 0) r.append("(.+?)"); r.append(java.util.regex.Pattern.quote(bits[i])); }
-            out.add(new Object[] {java.util.regex.Pattern.compile(r.toString(), java.util.regex.Pattern.DOTALL), e.getValue(), k.length()});
+            out.add(new Object[] {java.util.regex.Pattern.compile(r.toString(), java.util.regex.Pattern.DOTALL), e.getValue(), k.length(), whole(bits), k.indexOf('\n') >= 0});
         }
         out.sort((a, b) -> Integer.compare((Integer) b[2], (Integer) a[2]));   // the longest (most specific) English first
         patterns = out;
@@ -506,6 +544,17 @@ public final class Lang {
         if (ea == null && er == null) return whole;
         return beside(ea != null ? ea : a, er) + ". " + beside(er != null ? er : rest, ea);
     }
+
+    /**
+     * 3DECKER-NX: a text written by people that the tables do not hold in parts (the changes of a game's history): the table's row for all of it when there is one, else as
+     * it is, whole. The walk leaves it alone, so "Sound: …" does not come out with its first word translated and the rest in English
+     */
+    public static CharSequence made(Context c, String s) {
+        android.text.SpannableString x = new android.text.SpannableString(t(c, s));
+        x.setSpan(new Made(), 0, x.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
+        return x;
+    }
+    private static final class Made extends android.text.style.CharacterStyle { @Override public void updateDrawState(android.text.TextPaint p) { /* the mark alone */ } }
 
     /** Text with a style or a link in it; a selectable text's own selection marks are not a style */
     private static boolean styled(CharSequence s) {

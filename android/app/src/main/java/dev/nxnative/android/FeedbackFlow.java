@@ -236,7 +236,7 @@ final class FeedbackFlow {
         if (!DriversTried.ask(k, tried, Prefs.of(a).getBoolean(key, false))) return false;
         String text = t(a, "Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.");
         if (tried > 0) text += "\n\n" + t(a, "Different drivers tried with this game: {}").replace("{}", String.valueOf(tried));
-        dev.peanuts.ui.DriverAdvice.Advice adv = s2 ? null : FirstSteps.advice();   // the advice comes from reports of Switch 1 games: none is named for Switch 2
+        dev.peanuts.ui.DriverAdvice.Advice adv = s2 ? null : FirstSteps.advice(id);   // the advice comes from reports of Switch 1 games: none is named for Switch 2
         if (adv != null && !SessionStats.triedAdvised(a, id, adv)) text += "\n\n" + t(a, "Recommended for this phone, and not tried with this game yet: {}").replace("{}", dev.peanuts.ui.Lang.pick(a, adv.en, adv.es));
         dev.peanuts.ui.Sheet s = new dev.peanuts.ui.Sheet(a);
         s.setTitle(t(a, "Did you try other drivers?")).setMessage(text)
@@ -453,22 +453,40 @@ final class FeedbackFlow {
     static boolean sending() { return SENDING.get() > 0; }
 
     static void send(Activity a, Feedback.Kind k, String title, String report, String what, java.io.File log, int cont) {
+        send(a, k, title, report, what, String.valueOf(log), max -> Feedback.logExcerpt(log, max), cont);
+    }
+
+    /** 3DECKER-NX: Send on a report kept because it could not be sent (UnsentOffer): the same request, with the log's excerpt that was kept */
+    static void sendKept(Activity a, Unsent.One o, boolean withLog) {
+        String log = withLog ? o.log : null;
+        send(a, Feedback.Kind.valueOf(o.kind), o.title, o.report, o.what, log == null ? "null" : "kept", max -> Unsent.part(log, max), o.cont);
+    }
+
+    /** log: the excerpt of the log within so many characters, null when none goes; from: what names it for SendOnce */
+    private static void send(Activity a, Feedback.Kind k, String title, String report, String what, String from, java.util.function.IntFunction<String> log, int cont) {
         android.widget.Toast.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
-        String once = SendOnce.key("report", title, report, what, String.valueOf(log), String.valueOf(cont));
+        String once = SendOnce.key("report", title, report, what, from, String.valueOf(cont));
         if (!SendOnce.begin(once)) return;   // 3DECKER-NX: this very report is on its way (a second tap: reports #512 and #513)
         SENDING.incrementAndGet();
+        Context app = a.getApplicationContext();
         new Thread(() -> {
-            String[] ex = {Feedback.logExcerpt(log)};
+            String full = log.apply(Feedback.LOG_MAX);
+            String[] ex = {full};
+            UnsentOffer.keep(app, k, title, report, what, full, cont, true);   // 3DECKER-NX (report #1179): on the phone until it is sent, also when the app closes meanwhile
             int[] got0 = {-1}; String[] body0 = {""};
             post(Feedback.sendBody(k, title, report, what, ex[0], cont), got0, body0);
             if (ex[0] != null && got0[0] == 413) {   // 3DECKER-NX: too big: a smaller part of the log (the crash header kept) before giving the log up
-                String small = Feedback.logExcerpt(log, 16_000);
+                String small = log.apply(16_000);
                 if (small != null) { post(Feedback.sendBody(k, title, report, what, small, cont), got0, body0); if (got0[0] / 100 == 2) ex[0] = small; }
             }
             if (ex[0] != null && (got0[0] == 400 || got0[0] == 413)) post(Feedback.sendBody(k, title, report, what, null, cont), got0, body0);   // a Worker without logs yet: the report alone
             int got = got0[0]; String reply = body0[0]; String excerpt = ex[0];
+            boolean kept = false;
+            if (number(got, reply) != null) UnsentOffer.forget(app, title, report, what);
+            else kept = UnsentOffer.keep(app, k, title, report, what, full, cont, false);
+            boolean offered = kept;
             SendOnce.end(once);
-            a.runOnUiThread(() -> { SENDING.decrementAndGet(); done(a, k, title, report, what, excerpt, got, reply); });
+            a.runOnUiThread(() -> { SENDING.decrementAndGet(); done(a, k, title, report, what, excerpt, got, reply, offered); });
         }, "report-send").start();
     }
 
@@ -497,15 +515,20 @@ final class FeedbackFlow {
         got[0] = code; reply[0] = body;
     }
 
-    /** The thank-you with the report's number, or Open GitHub when it could not be sent */
-    private static void done(Activity a, Feedback.Kind k, String title, String report, String what, String excerpt, int got, String reply) {
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"number\":(\\d+)").matcher(reply);
-            boolean ok = got == 200 && m.find();
+    /** The report's number in the Worker's reply; null: it was not sent */
+    private static String number(int got, String reply) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"number\":(\\d+)").matcher(reply);
+        return got == 200 && m.find() ? m.group(1) : null;
+    }
+
+    /** The thank-you with the report's number, or Open GitHub when it could not be sent. kept: it is on the phone, and UnsentOffer offers it */
+    private static void done(Activity a, Feedback.Kind k, String title, String report, String what, String excerpt, int got, String reply, boolean kept) {
+            String n = number(got, reply);
+            boolean ok = n != null;
             java.util.regex.Matcher km = java.util.regex.Pattern.compile("\"key\":\"([0-9a-f]{32})\"").matcher(reply);
-            if (ok && km.find()) FollowUp.remember(a.getApplicationContext(), m.group(1), km.group(1), report);   // 3DECKER-NX: so the developer can ask about it later (FollowUp); also when the screen is gone (a fold)
+            if (ok && km.find()) FollowUp.remember(a.getApplicationContext(), n, km.group(1), report);   // 3DECKER-NX: so the developer can ask about it later (FollowUp); also when the screen is gone (a fold)
             if (a.isFinishing() || a.isDestroyed()) return;
             if (ok) {
-                String n = m.group(1);
                 new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Thank you!"))
                         .setMessage(t(a, k == Feedback.Kind.WORKS ? "Report #{} was sent. It shows players with a phone like yours how this game runs."
                                 : "Report #{} was sent. If the developer has a question or news about it, it shows here, in the app.").replace("{}", n))
@@ -514,10 +537,11 @@ final class FeedbackFlow {
                         .setOnDismissListener(d -> FollowUp.askNotifications(a)).show();   // 3DECKER-NX: then, once, the notification permission for the developer's questions
             } else {
                 new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Could not send it"))
-                        .setMessage(t(a, got == 429 ? "Too many reports today. Try again tomorrow, or send it with GitHub." : "Check the internet connection and try again, or send it with GitHub."))
+                        .setMessage(t(a, got == 429 ? "Too many reports today. Try again tomorrow, or send it with GitHub." : "Check the internet connection and try again, or send it with GitHub.")
+                                + (kept ? "\n\n" + t(a, "The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.") : ""))
                         .setPositiveButton("Open GitHub", (d, w) -> openLink(a, Feedback.url(k, title, report)))
                         .setNeutralButton("Save to Downloads", (d, w) -> saveToDownloads(a, title, report, what, excerpt))   // 3DECKER-NX: without a browser
-                        .setNegativeButton("Cancel", null).show();
+                        .setNegativeButton(kept ? "Close" : "Cancel", null).show();
             }
     }
 

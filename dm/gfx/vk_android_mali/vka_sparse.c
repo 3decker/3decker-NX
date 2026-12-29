@@ -56,6 +56,7 @@ int vks_va_take(uint64_t n) {
 }
 void vks_va_give(uint64_t n) { pthread_mutex_lock(&g_ks); g_va -= n < g_va ? n : g_va; pthread_mutex_unlock(&g_ks); }
 // The sparse timeline, made on the first call (the image path makes it at its first image): the buffer windows need it too
+int vks_any(void) { pthread_mutex_lock(&g_ks); int r = g_stl != VK_NULL_HANDLE; pthread_mutex_unlock(&g_ks); return r; }   // 3DECKER-NX: a sparse image was made in this run
 int vks_timeline(void) {
     pthread_mutex_lock(&g_ks);
     if (!g_stl) {

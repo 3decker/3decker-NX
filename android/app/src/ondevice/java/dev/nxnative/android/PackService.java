@@ -1613,12 +1613,14 @@ public final class PackService extends Service {
     /** Job.dropMissing with a line in the step's log for each step that runs again; → those steps */
     private List<String> dropMissing(Job j, String when) {
         File cache = j.shaderCache();   // before the check: a library the pack held that went is no longer the job's
+        boolean other = j.refusedLibrary();   // 3DECKER-NX: there, but of other shader tables
         List<String> gone = j.dropMissing();
         if (!gone.isEmpty()) {
             stepLog(j, "outputs missing " + when + ": " + String.join(", ", gone) + " recorded done, but "
                     + (gone.contains("rewrite") ? "the pack folder " + j.pack() + " has no complete " + String.join(", ", j.codeModules()) + " (patched.bin and its key)" : "")
                     + (gone.contains("rewrite") && gone.contains("shaders") ? " and " : "")
-                    + (gone.contains("shaders") ? "no shader library v-" + BuildConfig.NX_DMSH_VK_CHAIN + " in " + cache : "")
+                    + (gone.contains("shaders") ? (other ? "the shader library v-" + BuildConfig.NX_DMSH_VK_CHAIN + " in " + cache + " was made from other shader tables than this app's"
+                            : "no shader library v-" + BuildConfig.NX_DMSH_VK_CHAIN + " in " + cache) : "")
                     + ": running " + (gone.size() == 1 ? "it" : "them") + " again (finished shader results are kept)");
             save(j, true);
         }

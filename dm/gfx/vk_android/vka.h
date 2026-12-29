@@ -201,6 +201,8 @@ uint64_t vka_fence_next(void);                      // reserve the next fence va
 uint64_t vka_exec_cur_fence(void);   // replay thread only: the fence of the submission being recorded (vka_exec.c, vka_retire.h)
 uint64_t vka_fence_last(void);                      // the last fence reserved (its submission may still be recording on another thread)
 uint64_t vka_fence_queued(void);                    // the last fence handed to the queue: the most a submission (the present's) may wait for without a wait-before-signal on its own queue
+void vka_fence_queue(uint64_t signal);              // 3DECKER-NX: signal was handed to the queue (under qmu)
+uint64_t vka_fence_queued_at(uint64_t fence);       // 3DECKER-NX: when (ns; 0 = not yet, or not known any more)
 // The replay (vka_exec.c), entered by the replay worker (vka_worker.c) or inline by the mtl_* calls of the submitting thread
 void vka_rp_sub_begin(uint64_t reserved);   // PEANUTS: the worker's fence, or zero for an inline submission that reserves at commit
 void vka_rp_sub_cont(int on);   // the next vka_rp_sub_begin goes on with a submission cut at a GPU wait (vka_worker.c): its texture work was done at its first part
@@ -231,6 +233,8 @@ void vka_tex_slot_counts(uint64_t *writes, uint64_t *changes);   // vka_tex.c: p
 void vka_qtrace(int kind, uint64_t q, uint64_t fence, uint64_t x, uint32_t a, uint32_t b, uint32_t c, uint32_t d, const volatile void *w);
 int vka_qtrace_on(void);
 void vka_qtrace_dump(void);
+void vka_part_draw(uint64_t vs, uint64_t fs, uint64_t ind);   // 3DECKER-NX: noted for a GPU hang's lines (vka_exec.c hang_parts); ind: the indirect record, 0 none
+void vka_part_dispatch(uint64_t cs, uint64_t ind);
 void vka_after(uint64_t fence, void (*fn)(void *), void *arg);   // deferred destruction: fn(arg) once fence is done
 
 // Host-visible scratch memory for one submission (uploads, deswizzled texels, readbacks); valid until the submission's fence
@@ -406,6 +410,7 @@ typedef struct vka_img {
     uint64_t *sb_ph; uint32_t sb_np; uint8_t sb_ok;   // PEANUTS: DM_VK_REUP_SAME (vka_tex.c same_skip): a hash per 4 KiB page of its storage as the image holds it (0 = not known), sb_np pages; sb_ok: the hashes stand
     uint32_t dg_n, dg_same; uint64_t dg_bytes, dg_hash;   // PEANUTS: DM_VK_REUP_LOG (vka_tex.c reup_note): re-uploads since the last line, those whose bytes matched the previous one, bytes, that hash
     int idl;   // 3DECKER-NX: evicted with others: the chain of its texture IDs, -1 = none yet; 0 outside that (vka_tex.c vka_ids_collect)
+    uint32_t slots;   // 3DECKER-NX: the pool table slots that hold a view of it, a chain (vka_poolslot.h vkps_link), under g_tmu
 } vka_img;
 // The image family and texel buffer switches (DM_VK_IMG_FAMILY, DM_VK_TBUF_STATIC) leave these as they were: the sizes and the offset below are
 // the ones before them on 64-bit Android (arm64-v8a). A change of either struct for another reason updates the numbers (PEANUTS: 848 with wr_last, wr_run and the re-upload fields; 3DECKER-NX: + 8 with idl)
@@ -490,6 +495,8 @@ void vka_lrz_touch(VkCommandBuffer cb, vka_img *cur, int loads, int mode);   // 
 // Before a copy out of im, or into its texture level dst_level (-1: a copy out of it): a soft texture (vka_soft.h) the game copies from, or into at its finest level, is made
 // whole again from its storage and stays whole (vka_tex.c soft_harden). Any thread that records; no render pass may be open in cb unless upload batches are on
 void vka_tex_soft_copy(vka_img *im, int dst_level, VkCommandBuffer cb);
+void vka_tex_over_begin(const tex_t *t, unsigned lv, unsigned l0, const NVNcopyRegion *r);   // 3DECKER-NX: the copy about to be recorded writes this region of t: a new image it fills whole takes no old content first (DM_VK_COPY_OVER)
+void vka_tex_over_end(VkCommandBuffer cb);   // after that copy: the content is uploaded after all when it was not recorded
 void vka_tex_soft_stats(char *b, size_t n);          // soft textures now: how many, the storage bytes their finest levels take, and how many went whole
 void vka_tex_big_stats(char *b, size_t n);           // the largest images the GPU has not written, with what sampled them and what lies over their storage (DM_VK_BIGIMG_MB)
 void vka_tex_kind_log(void);                          // log lines: the live images by content and by why the cache keeps them, and the largest (the ctl stats)
@@ -780,6 +787,10 @@ void vka_gbar_settle(VkCommandBuffer cb);   // before it ends: what is pending, 
 int vka_gbar_game(VkCommandBuffer cb, uint32_t bits);   // a game barrier outside a draw pass: 1 = taken, 0 = record the full barrier
 void vka_gbar_stats(char *b, size_t n, double frames);
 void vka_enc_start(VkCommandBuffer cb);     // after vkBeginCommandBuffer on the replay thread: its calls into cb are deferred (when DM_VK_ENC is on)
+// 3DECKER-NX: DM_VK_COMMIT_ASYNC (vka_exec.c "The end of a submission on the encoder thread")
+int vka_enc_commit(void (*fn)(const void *), const void *arg, size_t n);   // fn on the encoder thread after every call so far (1), and the replay thread records into nothing until the next vka_enc_open
+int vka_enc_open(VkCommandBuffer cb);       // after a vka_enc_commit the encoder may not have reached: cb's reset and begin go through the ring too (1), or 0: all of it is done
+void vka_enc_settle(void);                  // every vka_enc_commit so far is done; any thread (at once on the encoder's)
 void vka_enc_stop(void);                    // before vkEndCommandBuffer / a submit / a pool use: every deferred call made, none deferred from now on
 void vka_enc_sync(void);                    // every deferred call made (a direct call that must land in order follows)
 int vka_enc_on(void);
@@ -788,7 +799,8 @@ int vka_enc_call(void (*fn)(const void *), const void *arg, size_t n);   // fn o
 // a pass ends (the conditional rendering begun inside a pass ends inside it)
 void vka_rcg_begin(void);
 void vka_rcg_close(void);
-enum { VKA_RCG_SLOTS = 8 };   // the predicate buffer's regions: vka_exec.c's command buffer slots (NSLOT)
+enum { VKA_RCG_SLOTS = 24 };   // the predicate buffer's regions at most: vka_exec.c's command buffer slots (NSLOT)
+unsigned vka_slots(void);   // 3DECKER-NX: those in use (DM_VK_SUBMIT_SLOTS)
 int vka_rcg_ready(void);   // vka_rcgpu.c: the predicate pass and buffer made (DM_VK_RC_GPU=1 on a device with conditional rendering and buffer device addresses)
 int vka_rcg_pred(VkCommandBuffer cb, unsigned slot, uint32_t idx, uint32_t flags, uint64_t a, uint64_t b, uint64_t ka, uint64_t kb, uint32_t *off);
 uint32_t vka_rcg_per(void);   // predicates a submission may have

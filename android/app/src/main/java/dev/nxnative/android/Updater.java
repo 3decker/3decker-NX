@@ -227,10 +227,18 @@ final class Updater {
                 out.add(l);
             }
         }
+        for (List<UpdateCheck.Release> l : out) if (l != null) noteDrivers(ctx, l);   // 3DECKER-NX
         boolean any = false;
         for (List<UpdateCheck.Release> l : out) any |= l != null;
         if (!any) throw new Failure(n == 0 ? "no release source" : fails.toString());
         return out;
+    }
+
+    /** 3DECKER-NX: the own GPU driver's releases in a list just read: no app update, but the driver page can say that there is a new date (DriverFetch.ownSeen) */
+    private static void noteDrivers(Context c, List<UpdateCheck.Release> l) {
+        List<String> tags = new ArrayList<>();
+        for (UpdateCheck.Release r : l) if (!r.draft) tags.add(r.tag);
+        DriverFetch.ownSeen(c, tags);
     }
 
     private static boolean gone(Activity a) { return a.isFinishing() || a.isDestroyed(); }
@@ -372,6 +380,7 @@ final class Updater {
                 for (UpdateCheck.Source s : sources(app)) {
                     try { String test = dev.peanuts.update.TestRelease.list(override(app)); got.add(test != null ? UpdateCheck.parse(test, s) : releases(s)); } catch (IOException e) { bad = e; } catch (RuntimeException e) { wrong = e; }
                 }
+                for (List<UpdateCheck.Release> l : got) noteDrivers(app, l);   // 3DECKER-NX
                 if (got.isEmpty() && bad != null) throw bad;
                 if (got.isEmpty() && wrong != null) throw wrong;
                 int[] cur = UpdateCheck.appVersion(version(app));

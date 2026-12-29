@@ -1,6 +1,7 @@
 // Device test of the a32 guest regions below 4 GB (dm/host/a32/test/build.sh).
 #define _GNU_SOURCE
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/prctl.h>
@@ -39,6 +40,7 @@ static void test_sentinel(void) {
 static char *los_map(uint32_t at, uint32_t size, const char *name) {
     char *p = mmap((void *)(uintptr_t)at, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED_NOREPLACE, -1, 0);
     CHECK(p == (char *)(uintptr_t)at, "map the large object space");
+    if (p != (char *)(uintptr_t)at) { printf("FAIL (%d), the rest not run\n", fails); exit(1); }   // the tests write to it
     if (name) CHECK(!prctl(PR_SET_VMA, PR_SET_VMA_ANON_NAME, p, size, name), "name it");
     return p;
 }
@@ -95,13 +97,24 @@ static void test_region(void) {
     munmap(p, 512 * MB);
 }
 
+// Whether a mapping can have a name that /proc/self/maps shows: not in QEMU's user emulation (its prctl refuses PR_SET_VMA), nor on a kernel without CONFIG_ANON_VMA_NAME.
+// ART's spaces are known by their names alone, so nothing can stand in for them there
+static int names_work(void) {
+    char line[512]; int seen = 0; void *p = mmap(NULL, 0x1000, PROT_READ, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0); FILE *f;
+    if (prctl(PR_SET_VMA, PR_SET_VMA_ANON_NAME, p, 0x1000, "a32 mem test") || !(f = fopen("/proc/self/maps", "r"))) { munmap(p, 0x1000); return 0; }
+    while (fgets(line, sizeof line, f)) seen |= strstr(line, "[anon:a32 mem test]") != NULL;
+    fclose(f); munmap(p, 0x1000);
+    return seen;
+}
+
 int main(void) {
+    int names = names_work();
+    if (!names) printf("NOT TESTED here: the large object space and the region space (this system does not name mappings: QEMU's emulation, or an old kernel)\n");
     test_sentinel();
-    test_los();
-    test_region();
+    if (names) { test_los(); test_region(); }
     // again as the published app runs: not dumpable, so /proc/self/pagemap is root's (report 1041); the flag is as it was afterwards
     CHECK(!prctl(PR_SET_DUMPABLE, 0, 0, 0, 0), "not dumpable");
-    test_region();
+    if (names) test_region();
     CHECK(prctl(PR_GET_DUMPABLE, 0, 0, 0, 0) == 0, "the dumpable flag was not put back");
     prctl(PR_SET_DUMPABLE, 1, 0, 0, 0);
     a32_gap g[64];

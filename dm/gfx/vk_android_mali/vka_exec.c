@@ -38,7 +38,12 @@ typedef struct { uint64_t serial; p_set_rt rt; vka_rtown rto; int has_rt; p_scis
 static qstate S;
 enum { NQS = 8 };
 static qstate g_qs[NQS]; static int g_nqs;
-enum { NSLOT = 8 };
+// 3DECKER-NX: DM_VK_SUBMIT_SLOTS (restart; default 8, up to 24): the command buffer slots in use, so how many submissions the recording may be ahead of the GPU before it waits for the
+// oldest (vka_rp_sub_begin's slot wait). A game with 20-30 submissions a frame fills 8 within a third of a frame, and its recording then goes at the GPU's pace, submission by submission.
+// More slots keep more descriptor pools and command buffers in memory. Under 64: rc_sub_done
+enum { NSLOT = 24, NSLOT_DEF = 8 };
+static unsigned g_ns;
+unsigned vka_slots(void) { if (!g_ns) { int n = VKA_ENV("DM_VK_SUBMIT_SLOTS", NSLOT_DEF); g_ns = n < NSLOT_DEF ? NSLOT_DEF : n > NSLOT ? NSLOT : (unsigned)n; } return g_ns; }
 enum { NCHUNK = 32 };
 static struct { VkCommandBuffer cb; uint64_t fence; VkCommandBuffer x[NCHUNK]; VkFence vf; int vf_on; } g_slot[NSLOT];   // vf: set when its commit had no timeline signal (vf_on)   // x: the command buffers a submission goes on in once it hands its first part to the queue (chunk)
 static unsigned g_slot_i;
@@ -499,9 +504,9 @@ static VkQueryPool g_qp; static int g_ts_ok = -1; static double g_ts_ns;   // na
 enum { M5C_STEPS = 128 };
 static VkQueryPool g_stall_qp;
 typedef struct { char kind; uint8_t closed; uint16_t part; uint32_t a, b, c, val0, val1; uint64_t key, key2; } m5c_step_t;
-static m5c_step_t g_slot_steps[8][M5C_STEPS];
-static uint32_t g_slot_nsteps[8];
-static int g_step_open[8];
+static m5c_step_t g_slot_steps[NSLOT][M5C_STEPS];
+static uint32_t g_slot_nsteps[NSLOT];
+static int g_step_open[NSLOT];
 typedef struct { VkCommandBuffer cb; VkPipelineStageFlagBits stage; uint32_t q; } m5c_ts_arg;
 static void m5c_ts_write(const void *p) {
     m5c_ts_arg a; memcpy(&a, p, sizeof a);
@@ -509,12 +514,12 @@ static void m5c_ts_write(const void *p) {
 }
 enum { GRING = 64 };
 static struct { _Atomic uint64_t frame, ns, t0, t1, span; _Atomic int pending; } g_gpu[GRING];
-static uint64_t g_slot_frame[8]; static uint8_t g_slot_ts[8]; static uint32_t g_slot_parts[8]; static uint32_t g_part_seen;
+static uint64_t g_slot_frame[NSLOT]; static uint8_t g_slot_ts[NSLOT]; static uint32_t g_slot_parts[NSLOT]; static uint32_t g_part_seen;
 typedef struct {
     uint64_t draws, dispatches, copies, ind_draws, ind_dispatches, flush_waits;
     uint64_t last_vs, last_fs, last_cs, last_ind;
 } m5b_part_t;
-static m5b_part_t g_part_info[8][NCHUNK + 1];
+static m5b_part_t g_part_info[NSLOT][NCHUNK + 1];
 static uint32_t g_cur_slot, g_cur_part;
 void vka_m5b_note_draw(uint64_t vs, uint64_t fs, uint64_t ind_addr) {
     m5b_part_t *p = &g_part_info[g_cur_slot][g_cur_part < NCHUNK + 1 ? g_cur_part : NCHUNK];
@@ -577,7 +582,34 @@ void vka_m5b_stall_dump(uint64_t fence) {
          (unsigned long long)p->last_vs, (unsigned long long)p->last_fs,
          (unsigned long long)p->last_cs, (unsigned long long)p->last_ind);
 }
+// 3DECKER-NX: the same for a GPU hang, as [RED] lines, with what the last indirect draw's or dispatch's arguments say in the GPU's copy (a count that makes no sense is the cause)
+int vka_mem_gpu_words(uint64_t addr, uint32_t *w, int nw);   // vka_mem.c
+static void hang_part_line(uint32_t slot, uint32_t part, const char *why) {
+    const m5b_part_t p = g_part_info[slot][part];
+    if (!p.draws && !p.dispatches && !p.copies) return;
+    char ind[128] = "none"; uint32_t w[5];
+    if (p.last_ind) {
+        if (vka_mem_gpu_words(p.last_ind, w, 5)) snprintf(ind, sizeof ind, "%#llx holds %#x %#x %#x %#x %#x", (unsigned long long)p.last_ind, w[0], w[1], w[2], w[3], w[4]);
+        else snprintf(ind, sizeof ind, "%#llx, not readable", (unsigned long long)p.last_ind);
+    }
+    VRED("GPU hang: %s: frame %llu part %u: %llu draws (%llu indirect), %llu dispatches (%llu indirect), %llu copies; last vs %016llx fs %016llx cs %016llx; last indirect arguments: %s", why,
+         (unsigned long long)g_slot_frame[slot], part + 1, (unsigned long long)p.draws, (unsigned long long)p.ind_draws, (unsigned long long)p.dispatches, (unsigned long long)p.ind_dispatches,
+         (unsigned long long)p.copies, (unsigned long long)p.last_vs, (unsigned long long)p.last_fs, (unsigned long long)p.last_cs, ind);
+}
 enum { QPS = 2 * (NCHUNK + 1) };   // queries a slot: a top and a bottom per part
+// lost 0 (no progress, the device still answers): the submission the timeline stands at, its first part without a result and the one before; else, or with no such part, the parts
+// recorded last, the open one first: the failing one is among them (a readback's part, or the one before)
+static void hang_parts(uint64_t fence, int lost) {
+    for (uint32_t k = 0; !lost && g_qp && k < vka_slots(); k++) {
+        if (g_slot[k].fence != fence || !g_slot_ts[k]) continue;
+        uint32_t np = g_slot_parts[k] < NCHUNK + 1 ? g_slot_parts[k] : NCHUNK + 1, done = 0; uint64_t t[2];
+        while (done < np && !qf.get(V.dev, g_qp, k * QPS + 2 * done, 2, sizeof t, t, 8, VK_QUERY_RESULT_64_BIT)) done++;
+        if (done == np) break;
+        hang_part_line(k, done, "the part without a result"); if (done) hang_part_line(k, done - 1, "the part before it, finished"); return;
+    }
+    uint32_t s = g_cur_slot, last = g_cur_part < NCHUNK + 1 ? g_cur_part : NCHUNK;
+    for (uint32_t k = 0; k < 4 && k <= last; k++) hang_part_line(s, last - k, k ? "recorded before" : "being recorded");
+}
 static int ts_init(void) {
     if (g_ts_ok >= 0) return g_ts_ok;
     g_ts_ok = 0;
@@ -586,10 +618,10 @@ static int ts_init(void) {
     if (V.qf >= nq || !qp[V.qf].timestampValidBits || V.props.limits.timestampPeriod <= 0) { VRED("GPU time: the queue has no timestamps"); return 0; }
     qf.create = (PFN_vkCreateQueryPool)vk.vkGetDeviceProcAddr(V.dev, "vkCreateQueryPool"); qf.reset = (PFN_vkCmdResetQueryPool)vk.vkGetDeviceProcAddr(V.dev, "vkCmdResetQueryPool");
     qf.write = (PFN_vkCmdWriteTimestamp)vk.vkGetDeviceProcAddr(V.dev, "vkCmdWriteTimestamp"); qf.get = (PFN_vkGetQueryPoolResults)vk.vkGetDeviceProcAddr(V.dev, "vkGetQueryPoolResults");
-    VkQueryPoolCreateInfo ci = {VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO, .queryType = VK_QUERY_TYPE_TIMESTAMP, .queryCount = NSLOT * QPS};
+    VkQueryPoolCreateInfo ci = {VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO, .queryType = VK_QUERY_TYPE_TIMESTAMP, .queryCount = vka_slots() * QPS};
     if (!qf.create || !qf.reset || !qf.write || !qf.get || qf.create(V.dev, &ci, NULL, &g_qp)) { VRED("GPU time: no timestamp query pool"); return 0; }
     if (V.mali_staging && VKA_ENV("DM_VK_M5C_STALL_TS", 1)) {
-        VkQueryPoolCreateInfo sci = {VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO, .queryType = VK_QUERY_TYPE_TIMESTAMP, .queryCount = NSLOT * 2 * M5C_STEPS};
+        VkQueryPoolCreateInfo sci = {VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO, .queryType = VK_QUERY_TYPE_TIMESTAMP, .queryCount = vka_slots() * 2 * M5C_STEPS};
         if (qf.create(V.dev, &sci, NULL, &g_stall_qp)) g_stall_qp = VK_NULL_HANDLE;
     }
     g_ts_ns = V.props.limits.timestampPeriod; g_ts_ok = 1;
@@ -685,7 +717,7 @@ void vka_perf_thread(int nice);   // vka_perf.c
 enum { NHREC = 16 };
 static struct { uint64_t fence, frame, queue, draws, ops, skipped, t_ns, sub_ns; } g_hrec[NHREC];
 static uint64_t g_sub_draws0, g_sub_ops0, g_sub_skip0, g_sub_t0;
-void vka_exec_hang_report(uint64_t fence) {
+void vka_exec_hang_report(uint64_t fence, int lost) {
     uint64_t t = now_ns();
     for (uint64_t f = fence; f < fence + NHREC; f++) {
         int i = (int)(f % NHREC); if (g_hrec[i].fence != f) continue;
@@ -697,9 +729,10 @@ void vka_exec_hang_report(uint64_t fence) {
         VRED("GPU hang: submission %llu (frame %llu, queue serial %llu): %llu draws, %llu clears / copies, %llu skipped, recorded in %.2f ms, %s",
              (unsigned long long)g_hrec[i].fence, (unsigned long long)g_hrec[i].frame, (unsigned long long)g_hrec[i].queue, (unsigned long long)g_hrec[i].draws,
              (unsigned long long)g_hrec[i].ops, (unsigned long long)g_hrec[i].skipped, g_hrec[i].t_ns / 1e6, when); }
-    unsigned k = (g_slot_i - 1) % NSLOT;
+    unsigned k = (g_slot_i - 1) % vka_slots();
     if (g_slot_ts[k]) VRED("GPU hang: the submission being recorded (frame %llu) had handed %u parts to the queue, %u of them seen finished", (unsigned long long)g_slot_frame[k],
                            g_slot_parts[k] - 1, g_part_seen);
+    hang_parts(fence, lost);   // 3DECKER-NX
     vka_qtrace_dump();   // the scheduler's and the submissions' last events (vka_worker.c, DM_VK_QS_TRACE)
 }
 // A fence that has not been reached for 2 s (vka_dev.c, before the device is declared lost: its queries can still be read): how far the GPU got in each slot's last submission. The part
@@ -708,7 +741,7 @@ void vka_exec_hang_report(uint64_t fence) {
 // last one it began); with DM_VK_PARTLOG its draws are in the part lines of that frame
 void vka_exec_stall_parts(void) {
     if (!g_qp) return;
-    for (unsigned k = 0; k < NSLOT; k++) {
+    for (unsigned k = 0; k < vka_slots(); k++) {
         if (!g_slot_ts[k]) continue;
         uint32_t np = g_slot_parts[k]; if (np > NCHUNK + 1) np = NCHUNK + 1;
         uint32_t done = 0;
@@ -759,6 +792,18 @@ static void sh_save(unsigned slot) {   // the slot's last use is done: its segme
     for (int i = 0; i < nq && i < SEGQ; i++) { uint64_t t = 0; if (g_sq_get(V.dev, g_sqp, (uint32_t)(slot * SEGQ + (unsigned)i), 1, 8, &t, 8, VK_QUERY_RESULT_64_BIT)) t = 0; g_sh[slot][j][i] = t; }
     atomic_store(&g_sh_use[slot][j], use); g_slot_nq[slot] = 0;
 }
+// A submission's start on its command buffer: on the replay thread, or on the encoder's after the submission before (sub_commit, DM_VK_COMMIT_ASYNC)
+typedef struct { VkCommandBuffer cb; unsigned k; int ts; VkQueryPool sqp, stall; } sub_open_arg;   // k: its slot; sqp: the segment timestamps' pool, stall: the steps' (none: no reset)
+static void sub_open(const void *a) {
+    sub_open_arg o; memcpy(&o, a, sizeof o);
+    vk.vkResetCommandBuffer(o.cb, 0);
+    VkCommandBufferBeginInfo bi = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO, .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT};
+    vk.vkBeginCommandBuffer(o.cb, &bi);
+    if (!o.ts) return;
+    qf.reset(o.cb, g_qp, o.k * QPS, QPS); qf.write(o.cb, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, g_qp, o.k * QPS);
+    if (o.stall) qf.reset(o.cb, o.stall, o.k * (2 * M5C_STEPS), 2 * M5C_STEPS);
+    if (o.sqp) qf.reset(o.cb, o.sqp, o.k * SEGQ, SEGQ);
+}
 static int g_sub_cont;
 void vka_rp_sub_cont(int on) { g_sub_cont = on != 0; }
 void vka_rp_sub_begin(uint64_t reserved) {   // PEANUTS: known before texture prepare, not only when replaying the first handle
@@ -776,11 +821,11 @@ void vka_rp_sub_begin(uint64_t reserved) {   // PEANUTS: known before texture pr
     if (!g_pool) {
         VkCommandPoolCreateInfo pi = {VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO, .flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT, .queueFamilyIndex = V.qf};
         VkCommandBuffer cbs[NSLOT];
-        VkCommandBufferAllocateInfo ai = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO, .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY, .commandBufferCount = NSLOT};
+        VkCommandBufferAllocateInfo ai = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO, .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY, .commandBufferCount = vka_slots()};
         if (vk.vkCreateCommandPool(V.dev, &pi, NULL, &g_pool) || ((ai.commandPool = g_pool), vk.vkAllocateCommandBuffers(V.dev, &ai, cbs))) { VRED("submission command buffers not made"); g_pool = VK_NULL_HANDLE; return; }
-        for (int i = 0; i < NSLOT; i++) g_slot[i].cb = cbs[i];
+        for (unsigned i = 0; i < vka_slots(); i++) g_slot[i].cb = cbs[i];
     }
-    unsigned k = g_slot_i++ % NSLOT;
+    unsigned k = g_slot_i++ % vka_slots();
     // A slot whose last commit went without a timeline signal (handed over while a lower fence was parked at a GPU wait, vka_qsched.h) waits for its own fence: its
     // timeline value comes only with a later commit, which this thread makes (waiting for it would wait forever), and is reached only once all work up to that later
     // commit is done (waiting for that tied the recording to the GPU: on the Honor Ocarina of Time's submission start took 20 ms a frame instead of 1.5, 2026-11-09)
@@ -793,28 +838,29 @@ void vka_rp_sub_begin(uint64_t reserved) {   // PEANUTS: known before texture pr
     g_t_slot += now_ns() - ts0;
     sh_save(k);   // the slot's segment timestamps, kept for reports whose effects run later (carried to a signal), before this use resets them
     uint64_t done = vka_done();
-    for (unsigned i = 0; i < NSLOT; i++) if (g_slot_ts[i] && g_slot[i].fence <= done) gpu_slot_done(i);
+    for (unsigned i = 0; i < vka_slots(); i++) if (g_slot_ts[i] && g_slot[i].fence <= done) gpu_slot_done(i);
     g_cb = g_slot[k].cb;
-    vk.vkResetCommandBuffer(g_cb, 0);
-    VkCommandBufferBeginInfo bi = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO, .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT};
-    vk.vkBeginCommandBuffer(g_cb, &bi);
     vka_gbar_cb(g_cb);   // the game's barriers between dispatches (vka_gbar.c) follow this command buffer
+    sub_open_arg oa = {g_cb, k, 0, VK_NULL_HANDLE, VK_NULL_HANDLE};
     if (ts_init()) {
-        qf.reset(g_cb, g_qp, k * QPS, QPS); qf.write(g_cb, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, g_qp, k * QPS);
-        if (g_stall_qp) { qf.reset(g_cb, g_stall_qp, k * (2 * M5C_STEPS), 2 * M5C_STEPS); g_slot_nsteps[k] = 0; g_step_open[k] = 0; }
+        oa.ts = 1;
+        if (g_stall_qp) { oa.stall = g_stall_qp; g_slot_nsteps[k] = 0; g_step_open[k] = 0; }
         g_slot_frame[k] = g_frame; g_slot_ts[k] = 1; g_slot_parts[k] = 1; g_part_seen = 0; gpu_tag_begin(g_frame);
         g_cur_slot = k; g_cur_part = 0; memset(g_part_info[k], 0, sizeof g_part_info[k]);
         { static uint64_t last_diag_f; if (V.mali_staging && g_frame >= last_diag_f + 300) { last_diag_f = g_frame; vka_m5b_diag_log("frame-300"); } }
         g_sq_n = 0; g_sq_base = (int)k * SEGQ; g_slot_nq[k] = 0; atomic_fetch_add(&g_slot_use[k], 1);
         if (seg_ts() && !g_sqp) {
-            VkQueryPoolCreateInfo ci = {VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO, .queryType = VK_QUERY_TYPE_TIMESTAMP, .queryCount = NSLOT * SEGQ};
+            VkQueryPoolCreateInfo ci = {VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO, .queryType = VK_QUERY_TYPE_TIMESTAMP, .queryCount = vka_slots() * SEGQ};
             if (qf.create(V.dev, &ci, NULL, &g_sqp)) { g_sqp = VK_NULL_HANDLE; g_seg = 0; VRED("segment timestamps: no query pool: one time for the whole submission"); }
             g_sq_get = qf.get; g_sq_ns = g_ts_ns;
         }
-        if (g_sqp) qf.reset(g_cb, g_sqp, (uint32_t)g_sq_base, SEGQ);
+        oa.sqp = g_sqp;
     }
+    int through = vka_enc_open(g_cb);   // the end of the submission before is still the encoder's to make: this one's start goes after it, on the same thread (the command pool)
+    if (!through || !vka_enc_call(sub_open, &oa, sizeof oa)) sub_open(&oa);
     vka_gp_sub_begin(g_cb, g_frame);
-    vka_enc_start(g_cb);
+    extern int vka_gp_active;
+    if (!through || vka_gp_active) vka_enc_start(g_cb);
     vka_barrier(g_cb);   // the host's writes to guest memory before this submission (made available by the submit), and earlier submissions' writes
     if (!cont) { uint64_t tp0 = now_ns(); vka_tex_prepare(g_cb, reserved ? reserved : vka_fence_last() + 1); g_t_prep += now_ns() - tp0;   // PEANUTS: inline submits are serialized; their commit takes the next fence
                  vka_barrier(g_cb); }   // the re-uploads of CPU-written textures before the submission's draws read them
@@ -868,7 +914,7 @@ static void parts_peek(unsigned k) {
 }
 static uint64_t g_cur_fence;   // (below)
 static void chunk(void) {
-    unsigned k = (g_slot_i - 1) % NSLOT;
+    unsigned k = (g_slot_i - 1) % vka_slots();
     parts_peek(k);
     if (g_nx >= NCHUNK) return;
     if (!g_slot[k].x[g_nx]) {
@@ -967,6 +1013,46 @@ static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal);
 uint64_t vka_rp_sub_commit(uint64_t reserved) { uint64_t t0 = now_ns(), f = sub_commit(reserved, 0, 0); g_t_commit += now_ns() - t0; return f; }
 // The worker's commit with qs_commit's timeline value (0: no signal: its effects wait for the commit that signals past its fence)
 uint64_t vka_rp_sub_commit_sig(uint64_t reserved, uint64_t signal) { uint64_t t0 = now_ns(), f = sub_commit(reserved, 1, signal); g_t_commit += now_ns() - t0; return f; }
+// A submission the queue did not take (r): its timeline value signalled some other way. 1: none was, its effects run on the CPU at once
+static int sub_failed(uint64_t serial, uint64_t fence, uint64_t signal, VkResult r) {
+    static _Atomic int nred; if (atomic_fetch_add(&nred, 1) < 8) VRED("submission %llu: %d (its effects run without the GPU)", (unsigned long long)fence, r);
+    vka_qtrace(QT_SUBMIT_ERR, serial, fence, 0, (uint32_t)r, 0, 0, 0, NULL);
+    VkResult sr = VK_SUCCESS;
+    // Later submissions and SyncWaits may wait for its value: an empty batch signals it once the GPU work queued before it is done. A host signal at once would pass
+    // that work (an early SyncWait, scratch and staging reused while read; VUID-VkSemaphoreSignalInfo-value-03259), so the host signals only after the queue is idle
+    if (signal) sr = vka_hung() ? VK_ERROR_DEVICE_LOST : vka_submit(VK_NULL_HANDLE, signal, 0, NULL, NULL, NULL, VK_NULL_HANDLE);
+    if (signal && sr && !vka_hung()) {
+        VRED_ONCE("submission %llu: its timeline value %llu not queued either (%d): signalled by the host once the queue is idle", (unsigned long long)fence, (unsigned long long)signal, sr);
+        if (vka_queue_idle()) {   // from BananaNative d00ccdb920 (MIT): the host signals only once the queue is confirmed idle
+            pthread_mutex_lock(&V.qmu);
+            sr = vka_hung() ? VK_ERROR_DEVICE_LOST : vka_host_signal(V.tl, signal);
+            if (!sr) vka_fence_queue(signal);
+            pthread_mutex_unlock(&V.qmu);
+        }
+        if (sr && !vka_hung()) vka_signal_failed(signal);   // no safe signal remains: stop before scratch is reused
+    }
+    return sr != VK_SUCCESS;
+}
+// 3DECKER-NX: the end of a submission on the encoder thread (DM_VK_COMMIT_ASYNC=1, live; default 0). The last part of a submission waited for the encoder to make every call left, and
+// only then was it ended and submitted, on the replay thread: 3 to 10 ms a frame in some players' logs (the pace cost line, "waiting for the encoder"). As the parts before it, it can
+// be ended and submitted by the encoder in its turn, while the replay thread goes on with the next submission, whose start then goes through the ring too (sub_open). What reaches the
+// queue, and in which order, is the same. Whatever else uses the queue waits until those ends are made (vka_enc_settle): the worker before a present and before anything that is not a
+// submission, vka_queue_idle, a gate. Not with sparse images (their binds go to the queue ahead of the next submission, vks_queue_locked), nor for a commit without a signal, nor
+// without the replay worker, nor in the copy mode (DM_VK_MALI_STAGING)
+typedef struct { VkCommandBuffer cb; uint32_t q; uint64_t fence, signal, gate, serial; pop *ops; int n; } commit_arg;
+static void commit_submit(const void *a) {
+    commit_arg c; memcpy(&c, a, sizeof c);
+    if (c.q != UINT32_MAX) qf.write(c.cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, g_qp, c.q);
+    VkResult r = vk.vkEndCommandBuffer(c.cb);
+    if (!r) r = vka_submit_fence(c.cb, c.signal, VK_NULL_HANDLE, c.gate);
+    __atomic_store_n(&g_hrec[c.fence % NHREC].sub_ns, now_ns(), __ATOMIC_RELAXED);
+    if (r && sub_failed(c.serial, c.fence, c.signal, r)) { vka_fence_cpu(c.signal, c.ops, c.n, post_run); return; }
+    vka_fence_post(c.signal, c.ops, c.n, post_run);
+}
+static int commit_async(uint64_t signal) {
+    extern int vka_gp_active; int vks_any(void);
+    return VKA_ENV("DM_VK_COMMIT_ASYNC", 0) && signal && vka_enc_on() && vka_worker_on() && !vka_gp_active && !vka_nan_on() && !vka_texstats_on() && !vka_hung() && !V.mali_staging && !vks_any();
+}
 static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
     uint64_t fence = reserved ? reserved : vka_fence_next(); g_cur_fence = 0;
     if (S.has_rt && VKA_ENV("DM_VK_RT_OWN", 1)) vka_rtown_keep(&S.rt, &S.rto);   // the records are the game's again once this submission completes (vka_rtown.h)
@@ -983,7 +1069,7 @@ static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
     pop *ops = g_npost ? malloc((size_t)g_npost * sizeof *ops) : NULL; if (ops) memcpy(ops, g_post, (size_t)g_npost * sizeof *ops);
     int n = g_npost; g_npost = 0;
     ops = carry_take(fence, signal, ops, &n);
-    if (!g_cb) { if (signal) vka_fence_cpu(signal, ops, n, post_run); else free(ops); return fence; }
+    if (!g_cb) { vka_enc_settle(); if (signal) vka_fence_cpu(signal, ops, n, post_run); else free(ops); return fence; }   // 3DECKER-NX: vka_enc_settle: the submissions before it post theirs first
     vka_ub_flush();   // PEANUTS: flush outside-pass deferred inline uniform updates before submission end
     if (VKA_ENV("DM_VK_PARTLOG", 0) && g_nx) { char zb[400]; vka_rp_zstats(zb, sizeof zb); VLOG("last part of the submission of frame %llu: %llu draws%s", (unsigned long long)g_frame, (unsigned long long)(g_stat_draws - g_chunk_d0), zb); }
     vka_disp_settle(g_cb);   // the submission's last dispatches before the steps below and the next submission's (vka_draw.c "Dispatch order")
@@ -992,10 +1078,29 @@ static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
     vka_tex_pfb_commit(g_cb, fence);   // the texture IDs its shaders read through the pool: copied out for the host (the barrier below) and cleared
     VkMemoryBarrier mb = {VK_STRUCTURE_TYPE_MEMORY_BARRIER, .srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT, .dstAccessMask = VK_ACCESS_HOST_READ_BIT | VK_ACCESS_HOST_WRITE_BIT};
     vk.vkCmdPipelineBarrier(g_cb, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_HOST_BIT, 0, 1, &mb, 0, NULL, 0, NULL);
+    if (commit_async(signal)) {   // 3DECKER-NX: as below, the end and the submit on the encoder thread
+        unsigned k = (g_slot_i - 1) % vka_slots();
+        commit_arg c = {g_cb, g_slot_ts[k] ? k * QPS + 2 * (g_slot_parts[k] - 1) + 1 : UINT32_MAX, fence, signal, 0, S.serial, ops, n};
+        g_rec_ns += now_ns() - g_sub_t0;
+        g_hrec[fence % NHREC] = (typeof(g_hrec[0])){fence, g_frame, S.serial, g_stat_draws - g_sub_draws0, g_stat_ops - g_sub_ops0, g_stat_skipped - g_sub_skip0, now_ns() - g_sub_t0, 0};
+        vka_tex_gw_commit(fence);
+        vka_floor_commit(tail);
+        uint64_t tu = now_ns(); vka_up_flush(); vka_up_throttle(); g_t_cm_up += now_ns() - tu;
+        g_slot[k].fence = fence;
+        vka_scratch_retire(fence);
+        vka_memu_retire(fence);
+        c.gate = gate_take();
+        vka_enc_commit(commit_submit, &c, sizeof c);
+        if (atomic_load_explicit(&g_synclog, memory_order_relaxed) > 0)
+            VLOG("sync sub: frame %llu fence %llu: %llu draws, %d parts, recorded %.2f-%.2f ms, its end handed to the encoder", (unsigned long long)g_frame, (unsigned long long)fence,
+                 (unsigned long long)(g_stat_draws - g_sub_draws0), g_nx + 1, (g_sub_t0 % 1000000000000ull) / 1e6, ms_now());
+        g_cb = VK_NULL_HANDLE;
+        return fence;
+    }
     uint64_t tc0 = now_ns();
     vka_enc_stop();   // every call made: the command buffer is complete
     g_t_cm_enc += now_ns() - tc0;
-    unsigned k = (g_slot_i - 1) % NSLOT;
+    unsigned k = (g_slot_i - 1) % vka_slots();
     if (g_slot_ts[k]) qf.write(g_cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, g_qp, k * QPS + 2 * (g_slot_parts[k] - 1) + 1);
     vka_gp_commit(g_cb, fence);
     VkResult r = vk.vkEndCommandBuffer(g_cb);
@@ -1006,34 +1111,18 @@ static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
     tc0 = now_ns();
     vka_up_flush(); vka_up_throttle();   // before the submission that may use what it made
     uint64_t tc1 = now_ns(); g_t_cm_up += tc1 - tc0;
-    unsigned ks = (g_slot_i - 1) % NSLOT;
+    unsigned ks = (g_slot_i - 1) % vka_slots();
     if (!signal && !g_slot[ks].vf) { VkFenceCreateInfo fi = {VK_STRUCTURE_TYPE_FENCE_CREATE_INFO}; if (vk.vkCreateFence(V.dev, &fi, NULL, &g_slot[ks].vf)) g_slot[ks].vf = VK_NULL_HANDLE; }
     if (!r) r = vka_submit_fence(g_cb, signal, !signal ? g_slot[ks].vf : VK_NULL_HANDLE, gate_take());
     if (!r && !signal && g_slot[ks].vf) g_slot[ks].vf_on = 1;   // (no fence made: the slot waits for the timeline, as a signalled one)
     g_t_cm_sub += now_ns() - tc1;
     g_hrec[fence % NHREC].sub_ns = now_ns();
-    g_slot[(g_slot_i - 1) % NSLOT].fence = fence;
+    g_slot[(g_slot_i - 1) % vka_slots()].fence = fence;
     if (vka_nan_on() || vka_texstats_on()) vka_nan_commit(fence);
     vka_scratch_retire(fence);
     vka_memu_retire(fence);   // (mesh draws through compute: the submission's arena)
     if (r) {
-        static _Atomic int nred; if (atomic_fetch_add(&nred, 1) < 8) VRED("submission %llu: %d (its effects run without the GPU)", (unsigned long long)fence, r);
-        vka_qtrace(QT_SUBMIT_ERR, S.serial, fence, 0, (uint32_t)r, 0, 0, 0, NULL);
-        VkResult sr = VK_SUCCESS;
-        // Later submissions and SyncWaits may wait for its value: an empty batch signals it once the GPU work queued before it is done. A host signal at once would pass
-        // that work (an early SyncWait, scratch and staging reused while read; VUID-VkSemaphoreSignalInfo-value-03259), so the host signals only after the queue is idle
-        if (signal) sr = vka_hung() ? VK_ERROR_DEVICE_LOST : vka_submit(VK_NULL_HANDLE, signal, 0, NULL, NULL, NULL, VK_NULL_HANDLE);
-        if (signal && sr && !vka_hung()) {
-            VRED_ONCE("submission %llu: its timeline value %llu not queued either (%d): signalled by the host once the queue is idle", (unsigned long long)fence, (unsigned long long)signal, sr);
-            if (vka_queue_idle()) {   // from BananaNative d00ccdb920 (MIT): the host signals only once the queue is confirmed idle
-                pthread_mutex_lock(&V.qmu);
-                sr = vka_hung() ? VK_ERROR_DEVICE_LOST : vka_host_signal(V.tl, signal);
-                if (!sr && signal > V.tl_queued) __atomic_store_n(&V.tl_queued, signal, __ATOMIC_RELEASE);
-                pthread_mutex_unlock(&V.qmu);
-            }
-            if (sr && !vka_hung()) vka_signal_failed(signal);   // no safe signal remains: stop before scratch is reused
-        }
-        if (sr) { vka_fence_cpu(signal, ops, n, post_run); g_cb = VK_NULL_HANDLE; return fence; }
+        if (sub_failed(S.serial, fence, signal, r)) { vka_fence_cpu(signal, ops, n, post_run); g_cb = VK_NULL_HANDLE; return fence; }
     }
     if (signal) vka_fence_post(signal, ops, n, post_run);
     if (atomic_load_explicit(&g_synclog, memory_order_relaxed) > 0)
@@ -1500,7 +1589,7 @@ static void flush_wait_cb(void) {
             if (!r) {
                 r = vk.vkWaitForFences(V.dev, 1, &g_readback_fence, VK_TRUE, vka_hang_ns());
                 if (!r) g_readback_safe_seq = seq_now;
-                else VRED("Mali readback fence wait failed (%d)", r);
+                else { VRED("Mali readback fence wait failed (%d)", r); static int said; if (!said++) hang_part_line(g_cur_slot, g_cur_part < NCHUNK + 1 ? g_cur_part : NCHUNK, "the part a readback waited for"); }   // 3DECKER-NX
             } else {
                 VRED("Mali readback fence submit failed (%d)", r);
             }
@@ -1783,6 +1872,12 @@ decoded:
     }
     g_stat_ops++;
     mali_xfer_barrier(g_cb);
+}
+// 3DECKER-NX: a copy into a texture says which texels it writes before it asks for the image, so a new one does not take its old content first (vka_tex.c "a copy that fills the whole")
+static void copy_b2t(const p_copy_b2t *c) {
+    if (c->tex) vka_tex_over_begin(c->tex, c->has_view && c->view.set_levels ? c->view.base_level : 0, c->has_view && c->view.set_layers ? c->view.min_layer : 0, &c->r);
+    copy_bt(c, 1);
+    vka_tex_over_end(g_cb);   // (g_cb: another one when the copy had to wait for the GPU)
 }
 // PEANUTS(upstream-candidate): sRGB<->linear converting copy between formats for copy_t2t (Link's Awakening); general fix, not Peanuts-specific. Covers sconv_image below,
 // the format-mismatch branch in copy_t2t and the plain-copy vs blit condition it changed (s->f.srgb / s->f.vk == d->f.vk && s->f.srgb == d->f.srgb checks further down).
@@ -2304,6 +2399,19 @@ done:
     g_stat_ops++;
     mali_xfer_barrier(g_cb);
 }
+// (as copy_b2t: only a plain copy, one source level's texels to as many of the destination, of one format. A source with mips is left out: its copy may be mirrored into the storage,
+// vka_tex_mirror_mip, and the destination then keeps following it)
+static void copy_t2t_over(const p_copy_t2t *c) {
+    if (c->src && c->dst && !vka_rs_on() && c->src != c->dst && c->src->d.levels <= 1 && c->src->d.samples <= 1 && c->src->d.format == c->dst->d.format && !(c->has_sv && c->sv.set_format) && !(c->has_dv && c->dv.set_format)
+        && !(c->flags & (DM_COPY_RESOLVE | NVN_COPY_FLAGS_MIRROR_X_BIT | NVN_COPY_FLAGS_MIRROR_Y_BIT | NVN_COPY_FLAGS_MIRROR_Z_BIT)) && c->sr.width == c->dr.width && c->sr.height == c->dr.height
+        && c->sr.xoffset >= 0 && c->sr.yoffset >= 0 && (int64_t)c->sr.xoffset + c->sr.width <= (int64_t)c->src->d.width && (int64_t)c->sr.yoffset + c->sr.height <= (int64_t)c->src->d.height
+        && (c->sr.depth <= 1 || (c->src->d.target != NVN_TEXTURE_TARGET_3D && c->dst->d.target != NVN_TEXTURE_TARGET_3D))) {
+        NVNcopyRegion r = c->dr; r.depth = c->sr.depth;   // (the layers copied: copy_t2t's nz)
+        vka_tex_over_begin(c->dst, c->has_dv && c->dv.set_levels ? c->dv.base_level : 0, c->has_dv && c->dv.set_layers ? c->dv.min_layer : 0, &r);
+    }
+    copy_t2t(c);
+    vka_tex_over_end(g_cb);
+}
 
 // NVN2's DLSS (OP_DLSS, hle_nvn.c "NVN2's DLSS"): the network has no Vulkan counterpart, so the replay writes the output texture itself, so the game's post chain reads a
 // picture (Fire Emblem Fortune's Weave's 3D was black with the evaluation dropped). DM_VK_DLSS (live) picks how: 4 = FSR 3.1 (vka_fsr3.c), 3 = Snapdragon GSR2 3-pass (the default), 2 = FSR 1 with
@@ -2429,7 +2537,7 @@ static void rcg_settle(void) {   // the block's predicate made, if the GPU decid
     uint32_t off = 0;
     if (!g_cb || g_rcg_n >= vka_rcg_per()) { if (g_cb) VRED_ONCE("render conditions on the GPU: more than %u in one submission; the rest are decided at record time", vka_rcg_per()); S.rcg.on = 0; return; }
     vka_rp_end(); vka_ub_flush(); vka_disp_settle(g_cb);
-    if (!vka_rcg_pred(g_cb, (g_slot_i - 1) % NSLOT, g_rcg_n, S.rcg.flags, S.rcg.a, S.rcg.b, S.rcg.ka, S.rcg.kb, &off)) { S.rcg.on = 0; return; }
+    if (!vka_rcg_pred(g_cb, (g_slot_i - 1) % vka_slots(), g_rcg_n, S.rcg.flags, S.rcg.a, S.rcg.b, S.rcg.ka, S.rcg.kb, &off)) { S.rcg.on = 0; return; }
     g_rcg_n++; S.rcg.off = off; S.rcg.sub = g_n_sub;
 }
 static int draw_skip(void) { return S.rc_skip && !S.rcg.on; }   // a draw or dispatch is not recorded (the GPU decides it under S.rcg)
@@ -2848,9 +2956,9 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         case OP_CLEAR_COLOR: if (!S.rc_skip && g_cb) clear_color(a); break;
         case OP_CLEAR_DS: if (!S.rc_skip && g_cb) clear_ds(a); break;
         case OP_CLEAR_TEX: if (!S.rc_skip && g_cb) clear_tex(a); break;
-        case OP_COPY_B2T: if (g_cb) copy_bt(a, 1); break;
+        case OP_COPY_B2T: if (g_cb) copy_b2t(a); break;
         case OP_COPY_T2B: mdx_write(); if (g_cb) { vka_rw_pre(g_cb); copy_bt(a, 0); vka_rw_point(g_cb, 't', 0, 0, 0); } break;
-        case OP_COPY_T2T: if (g_cb) copy_t2t(a); break;
+        case OP_COPY_T2T: if (g_cb) copy_t2t_over(a); break;
         case OP_DLSS: if (!S.rc_skip && g_cb) dlss_eval(a); break;
         case OP_BARRIER: if (g_cb && !bar_kept) { if (rp_bar_ended && vka_mali_bar_opt_on()) atomic_fetch_add_explicit(&g_m5b_diag.mali_bar_dedup, 1, memory_order_relaxed); else { int32_t bits; memcpy(&bits, a, 4); if (!vka_gbar_game(g_cb, (uint32_t)bits)) vka_barrier(g_cb); } } break;   // (vka_gbar.c: between dispatches, a compute-to-compute barrier at the next one)
         case OP_DRAW: if (S.rc_skip) vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition");

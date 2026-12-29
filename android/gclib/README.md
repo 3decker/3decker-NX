@@ -18,10 +18,17 @@ library and put in every APK (standard, Legacy and Mali). Home's **GC / Wii** bu
 
 `dolphin-gc.aar` is built, not kept in the repository (`.gitignore`):
 
-1. Dolphin's source at tag `2609b` with its submodules, and `dolphin-2609b-3decker.patch` (this folder) applied, the part under
-   `Externals/libadrenotools` inside that submodule.
-2. Its Android build needs what its own README says (JDK 17, Android SDK 37, NDK 30.0.15729638, CMake 3.25 or newer): from `Source/Android`,
-   `gradlew :app:assembleRelease`.
+1. Dolphin's source at tag `2609b` with all its submodules, and `dolphin-2609b-3decker.patch` (this folder) applied; the part under
+   `Externals/libadrenotools` goes inside that submodule, with a command of its own:
+
+   ```
+   git -c core.autocrlf=false clone -c core.autocrlf=false --depth 1 --branch 2609b --recurse-submodules --shallow-submodules https://github.com/dolphin-emu/dolphin.git
+   cd dolphin
+   git apply --exclude='Externals/libadrenotools/*' <this folder>/dolphin-2609b-3decker.patch
+   git -C Externals/libadrenotools apply -p3 --include='src/*' <this folder>/dolphin-2609b-3decker.patch
+   ```
+2. Its Android build needs what its own README says (JDK 17, Android SDK 37, NDK 30.0.15729638, CMake 3.25 or newer), with `JAVA_HOME` and `ANDROID_HOME`
+   set (or `sdk.dir` in `Source/Android/local.properties`): from `Source/Android`, `gradlew :app:assembleRelease`. The native build takes every core.
 3. Copy `Source/Android/app/build/outputs/aar/app-release.aar` here as `dolphin-gc.aar`.
 
 Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its libraries to each flavor's APK when the file is there.
@@ -39,8 +46,12 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
 - `MarioKartGP.cpp`: Mario Kart Arcade GP and GP 2 with a home Mario Kart's buttons: A gas (accepts in the menus), B brake, X, Y or Z item, the D-Pad steers
   too, D-Pad down the VS cancel button; the analog triggers stay the pedals.
 - `IOPorts.cpp`, `InputOverrider.cpp` (JNI), `ThreeDeckerCoin.kt`: a coin from the app's own button in the arcade (Triforce) games.
+- `JitAsm.cpp`: Dolphin's own later fix `0e576de87` (pull request 15148, by Phillip May): the recompiler's far code is flushed from the instruction cache after the
+  common routines are written, so an ARM processor never runs what was there before (a crash, seen in Sonic Heroes). Save states keep format 192. Drop it with a
+  Dolphin that has the line.
 - `libadrenotools`: `hook_impl` and `main_hook` are built and loaded as `*_gc`.
-- Resources: `ic_launcher`, `ic_launcher_background`, `ic_add`, `ic_more`, `ic_play`, `ic_search` and `ic_settings` are `gc_*`.
+- Resources: `ic_launcher`, `ic_launcher_background`, `ic_add`, `ic_more`, `ic_play`, `ic_search` and `ic_settings` are `gc_*`; the patch deletes the 11
+  originals too (`git apply` does it), or the build stops at `ic_launcher_background`.
 
 ## GPU drivers
 

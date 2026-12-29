@@ -726,3 +726,19 @@
 - **Fix:** `frostbite.resources` raises `Damaged` (a `ValueError` with the file's path) for a table that cannot be read, a `.cas` file that is missing, empty or cut, a manifest that is not where its table says, and one that does not fit its table. `frostbite_jobs` ends the split with `<file>: the game file is damaged: it is not what the game's tables say (...)`, so the card names the file and offers no Retry, as for Trinity's archive in [issue 561](https://github.com/igawa6/peanuts-native/issues/561).
 - **Check:** `dm/gfx/tests/test_frostbite.py` `test_damaged_tables_name_their_file` and `peanuts/tests/test_damaged_game_files.py` `Frostbite`, on a synthetic RomFS. Not run on a device, and not against the game.
 - **Found on:** the build log of GitHub issue #2434 (EA SPORTS FC 27 1.8d.6523, app 0.1.11, three runs). Applies to Frostbite games only; no other game's split reaches this code.
+
+### "Finishing up" stops with "no current shader library ... --in-process does not build one yet" at every Retry
+
+- **Symptom:** a build that only converts the code again ("redoing code of ...") goes from the code straight to "Finishing up" and stops with `no current shader library <pack>/shaders/v-<V>: --in-process does not build one yet`, again at each Retry.
+- **Cause:** two rules disagreed about the library already in the pack. The launcher (`Pack.libraryProblem`) also takes one that was made from the shader tables of the build kit named in the pack's `kit/kit.tsv`, so the job recorded the split and the shaders as done (`Job.adopt`) and pointed the pack step at that library; `pack_android.py library_current` takes only the app's own tables. Read from the code and the logs of #4250 and #4256, whose files had an unfinished build of Peanuts Native beside them; the packs themselves were not seen.
+- **Fix:** before it goes on and before the pack step, `Job.dropMissing` asks the pack step's rule (`ShaderLibs.packerTakes`) about a library taken over from a pack; one it would refuse counts as gone, so the job searches and makes its own shaders. Jobs already stopped there go on with Retry. The launcher's rule is unchanged: no finished game is asked to prepare again. `pack_android.py library_missing` now says what is wrong (no library, another game's, other tables with both digests), on Switch 2 too. A pack's own library is also taken when the profile ships no tables and holds an earlier dump's (`library_from_dump`; Switch 2 did not have it, so an app update that took the dump's tables away gave the same stop).
+- **Check:** `dm/tools/tests/test_android_adopt_split_tables.py` (the Java rule and the Python one give the same answers for the same folder) and `s2/dm/tools/tests/test_android_prepare_code_only.py`. Not run on a phone.
+- **Found on:** EA SPORTS FC 27 (0100C49025D3E000), app 2.0.3, reports #4250 and #4256.
+
+### "Finding the shaders" stops with "no such file in the NUP" for a Frostbite game without its update
+
+- **Symptom:** EA SPORTS FC 27 imported without an update stops at "Finding the shaders" with `FileNotFoundError: [Errno 2] no such file in the NUP`, from `frostbite.py tocs`.
+- **Cause:** `tocs` looks for tables in `Data/NX` and `Patch/NX`. `Patch` comes with the update, and a base game has none. Walking a folder that is not there gives nothing on a disk, but `romfs.walk` raises for a path inside a `.nup`.
+- **Fix:** `tocs` and `older_tocs` pass over a folder that is not there. `romfs.py` is unchanged: it is part of every pack's module key, and a change there would convert finished games again.
+- **Check:** `test_a_base_game_without_its_update` in `dm/gfx/tests/test_frostbite.py` and `s2/dm/gfx/tests/test_frostbite.py`, on a synthetic base game in a `.nup`: the same error before. Not run with the game.
+- **Found on:** EA SPORTS FC 27 1.0.0 without update, report #4155.

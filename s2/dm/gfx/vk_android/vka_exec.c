@@ -201,6 +201,7 @@ void mtl_set_frame(uint64_t f) {
           vka_floor_stats(pb, sizeof pb); if (pb[0]) VLOGQ(perf, "%s", pb);
           vka_rp_bar_stats(pb, sizeof pb, n); if (pb[0]) VLOGQ(perf, "%s", pb);
           vka_gbar_stats(pb, sizeof pb, n); if (pb[0]) VLOGQ(perf, "%s", pb);
+          vka_gbar_pass_stats(pb, sizeof pb, n); if (pb[0]) VLOGQ(perf, "%s", pb);
           oq_stats(pb, sizeof pb, n); if (pb[0]) VLOGQ(perf, "%s", pb);
           rc_stats(pb, sizeof pb, n); if (pb[0]) VLOGQ(perf, "%s", pb);
           { void vka_drv_memo_stats(char *b, size_t n); vka_drv_memo_stats(pb, sizeof pb); if (pb[0]) VLOGQ(perf, "%s", pb); }
@@ -563,19 +564,20 @@ static void rcg_block_end(void) { vka_rcg_pass_end(); if (S.rc_gpu) { S.rc_gpu =
 // 32-bit results (the predicate is 32 bits): Vulkan wraps or saturates a larger count, so only a query of exactly a multiple of 2^32 samples could read 0
 typedef struct { VkCommandBuffer cb; uint32_t first, n; } rcg_cp;
 static void rcg_copy_cmd(const void *a) { rcg_cp w; memcpy(&w, a, sizeof w); if (!vka_hung()) G.copy(w.cb, OQ.pool, w.first, w.n, G.buf, 4ull * w.first, 4, VK_QUERY_RESULT_WAIT_BIT); }
-static void rcg_flush(void) {   // sub_commit, outside any pass: the queries this submission began (each ended in its pass), copied to their slots
-    if (!g_cb || vka_hung() || g_oq != 1 || g_oq_head == g_rcg_copied || !rcg_init()) return;
-    if (!VKA_ENV("DM_VK_RC_GPU", V.driver_id == VK_DRIVER_ID_MESA_TURNIP)) { g_rcg_lo = g_rcg_copied = g_oq_head; return; }   // (none copied: no condition may use them)
+static int rcg_flush(void) {   // sub_commit, outside any pass: the queries this submission began (each ended in its pass), copied to their slots
+    if (!g_cb || vka_hung() || g_oq != 1 || g_oq_head == g_rcg_copied || !rcg_init()) return 0;
+    if (!VKA_ENV("DM_VK_RC_GPU", V.driver_id == VK_DRIVER_ID_MESA_TURNIP)) { g_rcg_lo = g_rcg_copied = g_oq_head; return 0; }   // (none copied: no condition may use them)
     for (uint64_t s = g_rcg_copied; s < g_oq_head;) {
         uint32_t i = (uint32_t)(s % OQ_N), k = (uint32_t)(g_oq_head - s < OQ_N - i ? g_oq_head - s : OQ_N - i);
         rcg_cp w = {g_cb, i, k}; if (!vka_enc_call(rcg_copy_cmd, &w, sizeof w)) rcg_copy_cmd(&w);
         s += k; g_rcs_copies++;
     }
     g_rcg_copied = g_oq_head;
+    return 1;
 }
 // vka_rp_end: a game may ask what is visible and use the answer in one submission (Pokémon Legends: Z-A, 300 to 500 draws a frame), so each pass's results are copied when
-// it has ended, not only at the commit. Nothing is recorded for a pass without queries
-void vka_rcg_results(void) { if (VKA_ENV("DM_VK_RC_GPU", V.driver_id == VK_DRIVER_ID_MESA_TURNIP)) rcg_flush(); }
+// it has ended, not only at the commit. Nothing is recorded for a pass without queries. 1 = copies were recorded: a full barrier has to follow (vka_draw.c rp_end_barrier)
+int vka_rcg_results(void) { return VKA_ENV("DM_VK_RC_GPU", V.driver_id == VK_DRIVER_ID_MESA_TURNIP) ? rcg_flush() : 0; }
 static void rcg_resolve(void) {   // sub_begin: the predicated blocks of finished submissions, from the predicate buffer (what the GPU decided)
     while (g_rcgr_t < g_rcgr_h) {
         const rcg_ent *r = &g_rcgr[g_rcgr_t % RCG_RING];
@@ -2969,6 +2971,12 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
     g_stat_ops++;
     vka_barrier(g_cb);
 }
+// 3DECKER-NX: a copy into a texture says which texels it writes before it asks for the image, so a new one does not take its old content first (vka_tex.c "a copy that fills the whole")
+static void copy_b2t(const p_copy_b2t *c) {
+    if (c->tex) vka_tex_over_begin(c->tex, c->has_view && c->view.set_levels ? c->view.base_level : 0, c->has_view && c->view.set_layers ? c->view.min_layer : 0, &c->r);
+    copy_bt(c, 1);
+    vka_tex_over_end(g_cb);   // (g_cb: another one when the copy had to wait for the GPU)
+}
 // A scaled or mirrored depth copy into a format the driver has no blit destination for (vka_t2tpath.h T2T_DEPTH_DRAW): per layer, a full-viewport triangle over the destination
 // rectangle (the present's rot.vert, its texture coordinates an affine map onto the source rectangle, so a mirror is a negative scale) whose fragment shader samples the source
 // level (nearest, as the blit) and writes gl_FragDepth, the depth test ALWAYS. One pipeline per depth format. Mario Tennis Fever fills its 7168x7168 static shadow map's level 1
@@ -3420,6 +3428,19 @@ written:
     g_stat_ops++;
     d->block_wrote = 1; if (d->block_writer) vka_block_store(g_cb, d, dl, ds.baseArrayLayer, ds.layerCount, stored);
     vka_barrier(g_cb);
+}
+// (as copy_b2t: only a plain copy, one source level's texels to as many of the destination, of one format. A source with mips is left out: its copy may be mirrored into the storage,
+// vka_tex_mirror_mip, and the destination then keeps following it)
+static void copy_t2t_over(const p_copy_t2t *c) {
+    if (c->src && c->dst && c->src != c->dst && c->src->d.levels <= 1 && c->src->d.samples <= 1 && c->src->d.format == c->dst->d.format && !(c->has_sv && c->sv.set_format) && !(c->has_dv && c->dv.set_format)
+        && !(c->flags & (DM_COPY_RESOLVE | NVN_COPY_FLAGS_MIRROR_X_BIT | NVN_COPY_FLAGS_MIRROR_Y_BIT | NVN_COPY_FLAGS_MIRROR_Z_BIT)) && c->sr.width == c->dr.width && c->sr.height == c->dr.height
+        && c->sr.xoffset >= 0 && c->sr.yoffset >= 0 && (int64_t)c->sr.xoffset + c->sr.width <= (int64_t)c->src->d.width && (int64_t)c->sr.yoffset + c->sr.height <= (int64_t)c->src->d.height
+        && (c->sr.depth <= 1 || (c->src->d.target != NVN_TEXTURE_TARGET_3D && c->dst->d.target != NVN_TEXTURE_TARGET_3D))) {
+        NVNcopyRegion r = c->dr; r.depth = c->sr.depth;   // (the layers copied: copy_t2t's nz)
+        vka_tex_over_begin(c->dst, c->has_dv && c->dv.set_levels ? c->dv.base_level : 0, c->has_dv && c->dv.set_layers ? c->dv.min_layer : 0, &r);
+    }
+    copy_t2t(c);
+    vka_tex_over_end(g_cb);
 }
 
 // NVN2's DLSS (OP_DLSS, hle_nvn.c "NVN2's DLSS"): the network has no Vulkan counterpart, so the replay writes the output texture itself, so the game's post chain reads a
@@ -4435,9 +4456,9 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
             break;
         case OP_CLEAR_DS: if (!S.rc_skip && g_cb) clear_ds(a); break;
         case OP_CLEAR_TEX: if (vka_grid_enabled) grid_clear_request(NULL, a); if (!S.rc_skip && g_cb) clear_tex(a); break;
-        case OP_COPY_B2T: if (g_cb && !S.copy_skip) copy_bt(a, 1); break;
+        case OP_COPY_B2T: if (g_cb && !S.copy_skip) copy_b2t(a); break;
         case OP_COPY_T2B: mdx_write(); qdx_write(); if (g_cb && !S.copy_skip) { vka_rw_pre(g_cb); copy_bt(a, 0); vka_rw_point(g_cb, 't', 0, 0, 0); } break;
-        case OP_COPY_T2T: if (g_cb && !S.copy_skip) copy_t2t(a); break;
+        case OP_COPY_T2T: if (g_cb && !S.copy_skip) copy_t2t_over(a); break;
         case OP_DLSS: if (!compute_skipped() && g_cb) dlss_eval(a); break;
         case OP_AS_BUILD: mdx_write(); qdx_write(); if (!compute_skipped() && g_cb) as_build(g_cb, a); break;
         case OP_AS_COPY: mdx_write(); qdx_write(); if (!compute_skipped() && g_cb) as_copy(g_cb, a); break;

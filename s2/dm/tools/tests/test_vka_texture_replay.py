@@ -3433,9 +3433,11 @@ static VkImageView expected;
 enum { PFB_NULL = 2 };
 typedef struct view_ent { VkImageView v; struct view_ent *next; } view_ent;
 typedef int vka_imem, vka_imem_blkinfo;
-typedef struct { view_ent *views; uint64_t serial; vka_imem m; } vka_img;
+typedef struct { view_ent *views; uint64_t serial; vka_imem m; uint32_t slots; } vka_img;
 typedef struct { vka_img *im; } smap_ent;
 static vkps g_sv[3];
+static int slot_retire(void) { return 1; }
+#define slot_dim(e) 1
 static uint8_t st[8], *g_pfb_st = st;
 static struct { void *img; } g_treg[8];
 static int g_ntreg = 8, writes[3][8];
@@ -3452,7 +3454,7 @@ static struct { void (*vkUpdateDescriptorSets)(VkDevice, uint32_t, const VkWrite
         code += section("static int atlas_view(", "void vka_atlas_draw(")
         code += section("static int u64_cmp(", "// The images kept past their release")
         code += section("typedef struct { const void *blk; vka_img *im;", "static drain_stats g_load_drain;")
-        code += section("static int slot_put_locked(int b, int id, VkImageView v, uint64_t serial, int why) {", "// DM_VK_POOL_HANDLES_LOG=")
+        code += section("static int slot_put_locked(int b, int id, VkImageView v, uint64_t serial, vka_img *im, int why) {", "// DM_VK_POOL_HANDLES_LOG=")
         # Stop at the allocator. Early passes must reject bad slots before touching the layout.
         code += section("static int load_reserve(", "    int fit = vka_imem_plan(") + "    return 1;\n}\n"
         run_fixture(code + r"""
@@ -3696,6 +3698,7 @@ static uint64_t slack_bytes = 16*MB, used = 5*MB;
 static const char *g_mv_why[] = {"held"};
 #define redirty_id(...) abort()
 #define redirty_ids(...) abort()
+#define pool_slots_let(...) ((void)0)
 #define prune_ids_gather(...) 0
 #define VLOGQ(...) ((void)0)
 """
@@ -4566,20 +4569,21 @@ static int storage_has_image(const treg_ent *e, vka_img **registered) {
 }
 static int img_pool_dead(vka_img *im) { return im->pdead; }
 #define dirty(...) (++g_ntd)
-static int slot_put_locked(int b, int id, VkImageView v, uint64_t serial, int why) {
+static int slot_put_locked(int b, int id, VkImageView v, uint64_t serial, vka_img *im, int why) {
     assert((id == 1 || id == 2) && serial == 7); return 1;
 }
-static void write_tex(int id, VkCommandBuffer cb, VkWriteDescriptorSet *w, VkDescriptorImageInfo *ii, uint64_t *ser) {
+static void write_tex(int id, VkCommandBuffer cb, VkWriteDescriptorSet *w, VkDescriptorImageInfo *ii, vka_img **of) {
+    static vka_img named = {.serial = 7};
     if (fail_both) {
         assert(++tries[id] == 1);
-        *ser = 0; ii->imageView = g_null_view; null_pend_add(id);
+        *of = NULL; ii->imageView = g_null_view; null_pend_add(id);
         return;
     }
     if (failed_view && id == 1) {
-        assert(failed_view++ == 1); *ser = 0; ii->imageView = g_null_view; null_pend_add(id);
+        assert(failed_view++ == 1); *of = NULL; ii->imageView = g_null_view; null_pend_add(id);
         return;
     }
-    *ser = 7; ii->imageView = (VkImageView)1; state[id] &= ~PFB_NULL;
+    *of = &named; ii->imageView = (VkImageView)1; state[id] &= ~PFB_NULL;
     if (change) flags[id] = 1;   // re-registered while write_tex let go of g_tmu
 }
 static struct { VkDevice dev; } V;

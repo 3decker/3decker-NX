@@ -1,6 +1,7 @@
 /* The app's host running a 32-bit game (pack.tsv: arch a32) through the a32 runtime: modules loaded below 4 GB, the
    OS layer's svcs and the rest through the host's own svc_dispatch, host-replaced SDK functions (the HLE_FORCE table,
    matched by their 32-bit names) bound to bridge addresses, whose calls a32_bridge.c makes as the host function's. */
+#include <fcntl.h>
 #include <pthread.h>
 #include <sys/mman.h>
 #include <unistd.h>
@@ -22,6 +23,7 @@
 #include "a32_load.h"
 #include "a32_low.h"
 #include "a32_start.h"
+#include "a32_where.h"
 
 static a32_rt g_rt; static a32_os g_os; static a32_ctx g_main;
 
@@ -29,18 +31,34 @@ void a32_host_log(const char *fmt, ...) {
     char b[1024]; va_list a; va_start(a, fmt); vsnprintf(b, sizeof b, fmt, a); va_end(a);
     LOG("%s", b);
 }
-/* ---- where each thread of the game is (DM_A32_WHERE=<seconds>: logged that often): the svc or host function it is in, from where in the game ---- */
+/* ---- 3DECKER-NX: DM_A32_WHERE=<seconds>: that often, one line with the shares of the main thread's time (a32_where.h). With ",threads" behind the number also where each
+   thread of the game is: the svc or host function it is in, from where in the game. Off: one test of g_where_on for each call ---- */
 enum { WHERE_MAX = 64 };
 static struct { _Atomic(const char *) what; _Atomic uint32_t num, lr, sp, spc, slr; _Atomic int in; pid_t tid; } g_where[WHERE_MAX];
-static _Atomic int g_nwhere; static int g_where_on;
+static _Atomic int g_nwhere; static int g_where_on, g_where_threads;
+static _Atomic int g_where_main = -1; static clockid_t g_where_clock;
 static __thread int t_where = -1;
+static void where_add(void) { int i = atomic_fetch_add(&g_nwhere, 1); if (i >= WHERE_MAX) t_where = WHERE_MAX; else { t_where = i; g_where[i].tid = gettid(); } }
+static void where_main(void) {   /* the calling thread is the game's main one */
+    if (!g_where_on) return;
+    if (t_where < 0) where_add();
+    if (t_where < WHERE_MAX && !pthread_getcpuclockid(pthread_self(), &g_where_clock)) atomic_store(&g_where_main, t_where);
+}
 static void where_enter(const char *what, uint32_t num, uint32_t lr, uint32_t sp) {
     if (!g_where_on) return;
-    if (t_where < 0) { int i = atomic_fetch_add(&g_nwhere, 1); if (i >= WHERE_MAX) { t_where = WHERE_MAX; return; } t_where = i; g_where[i].tid = gettid(); }
+    if (t_where < 0) where_add();
     if (t_where >= WHERE_MAX) return;
     g_where[t_where].what = what; g_where[t_where].num = num; g_where[t_where].lr = lr; g_where[t_where].sp = sp; g_where[t_where].in = 1;
 }
 static void where_leave(void) { if (g_where_on && t_where >= 0 && t_where < WHERE_MAX) g_where[t_where].in = 0; }
+/* a host function calls one of the game's (a32_thunk_call): the thread is in the game's code until where_host puts back what it was in */
+typedef struct { const char *what; uint32_t num, lr, sp; int in; } where_was;
+static where_was where_guest(void) {
+    if (!g_where_on || t_where < 0 || t_where >= WHERE_MAX) return (where_was){0};
+    where_was w = {g_where[t_where].what, g_where[t_where].num, g_where[t_where].lr, g_where[t_where].sp, g_where[t_where].in};
+    g_where[t_where].in = 0; return w;
+}
+static void where_host(where_was w) { if (w.in) where_enter(w.what, w.num, w.lr, w.sp); }
 /* a thread running the game's code, sampled: the guest pc of the translation it is in, and its lr (r14 is x14) */
 static void where_sig(int sig, siginfo_t *si, void *uc) {
     (void)sig; (void)si;
@@ -59,10 +77,31 @@ static void guest_stack(uint32_t sp, char *bt, size_t n) {
     }
     bt[o] = 0;
 }
+static double where_ms(clockid_t c) { struct timespec t; return clock_gettime(c, &t) ? 0 : t.tv_sec * 1e3 + t.tv_nsec / 1e6; }
+/* the main thread for s seconds, a look every 7 to 13 ms (uneven, so as not to keep step with the frames), then its line */
+static void where_shares(unsigned s) {
+    static int stat = -1; static uint32_t step; static where_count w; memset(&w, 0, sizeof w);
+    double t0 = where_ms(CLOCK_MONOTONIC), end = t0 + s * 1e3, c0 = 0; int m = -1;
+    while (where_ms(CLOCK_MONOTONIC) < end) {
+        usleep(7000 + (step++ * 2654435761u >> 16) % 6000);
+        if (m < 0) {   /* from the moment the game runs */
+            if ((m = atomic_load(&g_where_main)) < 0) continue;
+            char path[64]; snprintf(path, sizeof path, "/proc/self/task/%d/stat", (int)g_where[m].tid);
+            if (stat < 0) stat = open(path, O_RDONLY | O_CLOEXEC);
+            t0 = where_ms(CLOCK_MONOTONIC); c0 = where_ms(g_where_clock); continue;
+        }
+        char st[256]; ssize_t k = stat < 0 ? -1 : pread(stat, st, sizeof st - 1, 0); st[k > 0 ? k : 0] = 0;
+        int in = g_where[m].in; const char *what = g_where[m].what; uint32_t num = g_where[m].num;
+        where_look(&w, in, what, num, where_running(st));
+    }
+    char out[320];
+    if (m >= 0 && where_line(out, sizeof out, &w, where_ms(CLOCK_MONOTONIC) - t0, where_ms(g_where_clock) - c0)) LOG("a32: where: %s", out);
+}
 static void *where_watch(void *p) {
     unsigned s = (unsigned)(uintptr_t)p;
     for (;;) {
-        sleep(s);
+        where_shares(s);
+        if (!g_where_threads) continue;
         int n = atomic_load(&g_nwhere); if (n > WHERE_MAX) n = WHERE_MAX;
         for (int i = 0; i < n; i++) if (!g_where[i].in) {
             char out[400]; int o = 0;
@@ -87,6 +126,7 @@ static void *where_watch(void *p) {
 static void where_start(void) {
     const char *e = getenv("DM_A32_WHERE"); unsigned s = e ? (unsigned)atoi(e) : 0;
     if (!s) return;
+    const char *more = strchr(e, ','); g_where_threads = more && !strcmp(more + 1, "threads");
     g_where_on = 1; pthread_t t;
     struct sigaction sa; memset(&sa, 0, sizeof sa); sa.sa_sigaction = where_sig; sa.sa_flags = SA_SIGINFO | SA_RESTART; sigemptyset(&sa.sa_mask);
     sigaction(SIGRTMIN + 5, &sa, NULL);
@@ -415,7 +455,9 @@ uint64_t a32_thunk_call(uint64_t i, const uint64_t *x) {
     if (why) die("a32: the host called the game's %s with %s", g_thunk_name[i], why);
     a32_ctx *prev = t_cur; t_cur = c;
     int stop;
+    where_was was = where_guest();
     uint32_t r = a32_call(&g_rt, c, g_thunk_fn[i], 8, a, &stop);
+    where_host(was);
     t_cur = prev;
     if (stop != A32_STOP_RETURN) {
         a32_module *m = a32_module_of(&g_rt, c->next_pc);
@@ -457,7 +499,7 @@ static void thread_enter(uint64_t entry, uint64_t arg, uint64_t sp) {
    builds below only ---- */
 /* fit, fit_floor: the heaps DM_A32_HEAP_FIT=1 (the profile's option) makes smaller, in this order, by what the region lacks of 1,760 MB, and the least each may have */
 /* try_alloc, w_try: ExpHeap::tryAlloc(this, size, alignment) (the vtable's +0x18), whose first word is push {r4-r11, lr}: hooked to log the allocations that fail */
-typedef struct { const char *module, *build, *game; uint32_t fwd, body, w_fwd, w_fwd2, w_body; const char *fit[2]; uint32_t fit_floor[2], try_alloc, w_try; } heap_create_site;
+typedef struct { const char *module, *build, *game; uint32_t fwd, body, w_fwd, w_fwd2, w_body; const char *fit[2]; uint32_t fit_floor[2], try_alloc, w_try, closes; } heap_create_site;
 static const heap_create_site k_heap_create[] = {
     /* New Super Mario Bros. U Deluxe 1.0.2: sead::ExpHeap::create(size, name, parent, alignment, direction, enable_lock) at main+0x8f5d68 and its forwarder at
        main+0x8f5d44 (push {fp, lr}; sub sp, sp, #8; the two stack arguments copied; bl; ...), which 63 of its 69 calls use (SoundHeap at main+0x23698).
@@ -468,7 +510,8 @@ static const heap_create_site k_heap_create[] = {
        CourseCacheMgr at 24 MB the demo ran 10 min over several courses with no failed allocation. What the loader does when its heap is full was not read: 24 MB is the
        floor measured, not proven for every course. CourseSelectCacheMgr (180 MB) stays: not read */
     {"main", "aee6dccc06d9c05b42061e2019123a61", "New Super Mario Bros. U Deluxe 1.0.2", 0x8f5d44, 0x8f5d68, 0xE92D4800u, 0xE24DD008u, 0xE92D4BF0u, {"SoundHeap", "CourseCacheMgr"}, {224u << 20, 24u << 20},
-     0x8f682c, 0xE92D4FF0u},   /* ExpHeap's vtable at main+0xc5c8b8 (the GOT slot main+0xc798fc, ExpHeap::create stores it) */
+     0x8f682c, 0xE92D4FF0u,
+     1230u << 20 /* report 3841: closed at the title with both cuts, after 300 frames; 906 MB (3376, 3377) at its start. Nothing is known from there to 1,546 MB, which ran */},   /* ExpHeap's vtable at main+0xc5c8b8 (the GOT slot main+0xc798fc, ExpHeap::create stores it) */
 };
 enum { HOOK_SLOT0 = 0x3FC0, HEAPS_MAX = 512, CAPS_MAX = 16 };   /* the hooks' bridge addresses: bridge_lo + 0xFF00 on, below stop_pc (bind keeps the slots under them) */
 static uint32_t g_heap_body, g_heap_region; static const heap_create_site *g_heap_site; static int g_heap_fit;
@@ -745,6 +788,16 @@ static int fixed_pools_install(void) {
     if (g_heap_log && !pthread_create(&th, NULL, lm2_use_thread, NULL)) pthread_detach(th);
     return 1;
 }
+/* the end the player reads the reason of (dm/tools/log_rules.tsv a32-too-short): before the game's first instruction, so nothing of a save is open */
+static void too_short_stop(void) {
+    for (size_t s = 0; s < sizeof k_heap_create / sizeof *k_heap_create; s++) for (int i = 0; i < g_rt.n_mods; i++) {
+        const heap_create_site *h = &k_heap_create[s];
+        if (strcmp(g_rt.mods[i].name, h->module) || strcmp(g_rt.mods[i].build_id, h->build)) continue;
+        if (a32_too_short(g_heap_region, h->closes, getenv("DM_A32_SHORT_START"), getenv("DM_GLSLC_CAPTURE")))
+            die("a32: too little 32-bit memory: this phone's Android leaves %u MB in one piece and %s closes with %u MB; not started (DM_A32_SHORT_START=1 starts it all the same)",
+                g_heap_region >> 20, h->game, h->closes >> 20);
+    }
+}
 static void heap_hooks_install(void) {
     const char *lg = getenv("DM_A32_HEAP_LOG"), *cp = getenv("DM_A32_HEAP_CAP"), *ft = getenv("DM_A32_HEAP_FIT");
     g_heap_log = lg && *lg && *lg != '0'; g_heap_fit = ft && *ft && *ft != '0';
@@ -985,6 +1038,7 @@ void a32_app_preload(const char *dir, const char **names, int n) {
             if (heap < 0x6A000000u)
                 LOG("[RED] a32: the heap region is %u MB, less than a console's 2,048 MB: this phone's Android leaves no larger free range below 4 GB. A game that sizes its heaps by it "
                     "can run out at its start (New Super Mario Bros. U Deluxe needs more than 1,604 MB, Luigi's Mansion 2 HD more than 1,664 MB)", heap >> 20);
+            too_short_stop();
             return;
         }
     die("a32: no room below 4 GB for the heap");
@@ -1041,6 +1095,7 @@ static void guest_main_body(int argc, char **argv) {
     uint32_t hmain = svc_thread_main_init();
     if (a32_main_thread(&g_os, &g_main, 0x100000, argc, (const char *const *)argv)) die("a32: no main thread");
     const char *step = "";
+    where_main();
     int stop = a32_start(&g_os, &g_main, hmain, &step);
     a32_module *m = a32_module_of(&g_rt, g_main.r[14]);
     if (stop == A32_STOP_BRIDGE) {

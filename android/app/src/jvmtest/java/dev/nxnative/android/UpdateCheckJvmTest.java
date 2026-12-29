@@ -102,7 +102,7 @@ public final class UpdateCheckJvmTest {
     static void sources(String fixture) throws java.io.IOException {
         eq(1, UpdateCheck.SOURCES.size(), "one source");
         eq("GitHub", GH.name, "GitHub first");
-        eq("https://api.github.com/repos/3decker/3decker-NX/releases?per_page=10", GH.api, "GitHub's API");
+        eq("https://api.github.com/repos/3decker/3decker-NX/releases?per_page=30", GH.api, "GitHub's API");
         eq("git.eden-emu.dev", FJ.name, "then the Forgejo mirror");
         eq("https://git.eden-emu.dev/api/v1/repos/3decker/3decker-NX/releases?limit=10", FJ.api, "Forgejo's API");
         eq("https://git.eden-emu.dev/3decker/3decker-NX/releases", FJ.page, "Forgejo's release page");
@@ -187,6 +187,10 @@ public final class UpdateCheckJvmTest {
         if (args.length == 2 && args[0].equals("sources")) {   // sources <Forgejo fixture>
             sources(args[1]);
             System.out.println("ok " + n);
+            return;
+        }
+        if (args.length == 2 && args[0].equals("drivers")) {   // drivers <GitHub fixture>
+            drivers(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(args[1])), java.nio.charset.StandardCharsets.UTF_8));
             return;
         }
         if (args.length == 2 && args[0].equals("notes")) {   // notes <file>: the parsed notes, then the spans, for the Python side
@@ -318,7 +322,7 @@ public final class UpdateCheckJvmTest {
         eq(UpdateCheck.BAD_DIGEST, UpdateCheck.sha256("sha256:"), "no value");
 
         // cache-busting of the releases list's URL (Updater.releases asks UpdateCheck.busted(source.api, <now>))
-        String fj = "https://git.eden-emu.dev/api/v1/repos/3decker/3decker-NX/releases?limit=10", gh = "https://api.github.com/repos/3decker/3decker-NX/releases?per_page=10";
+        String fj = "https://git.eden-emu.dev/api/v1/repos/3decker/3decker-NX/releases?limit=10", gh = "https://api.github.com/repos/3decker/3decker-NX/releases?per_page=30";
         eq(fj + "&_=1762600000000", UpdateCheck.busted(fj, "1762600000000"), "a URL with a query: & and the token");
         eq(gh + "&_=t", UpdateCheck.busted(gh, "t"), "GitHub's too");
         eq("https://example.test/releases?_=t", UpdateCheck.busted("https://example.test/releases", "t"), "a URL without a query: ?");
@@ -376,6 +380,34 @@ public final class UpdateCheckJvmTest {
         eq(null, UpdateCheck.pickFlavor(Arrays.asList(Arrays.asList(rel("v1.8.6", false, false, three[0], three[1]))), own, "mali"), "a release without it");
         eq("v1.8.7", UpdateCheck.pickFlavor(Arrays.asList(Arrays.asList(rel("v1.8.6", false, false, three), rel("v1.8.7", false, false, three))), own, "mali").tag(), "the newest one");
 
+        // 3DECKER-NX: the own GPU driver's releases are no version of the app, in any channel or flavor, even as a full release, the newest and with an APK
+        for (String t : new String[] {"turnip-2026.12.28", "turnip-2026.12.28.2", "turnip-9.9.9", "Turnip-2030.01.01"}) eq(null, UpdateCheck.tagVersion(t), t);
+        for (boolean pre : new boolean[] {true, false}) {
+            UpdateCheck.Release drv = rel("turnip-2027.01.15", false, pre, file.apply("3decker-NX-Turnip-2027.01.15.zip"), three[0], three[1], three[2]);
+            for (boolean beta : new boolean[] {true, false}) {
+                eq(null, UpdateCheck.pick(Arrays.asList(drv, rel("v1.8.6", false, false, three)), own, beta), "a driver is no update");
+                eq("v1.8.7", UpdateCheck.pickAll(Arrays.asList(Arrays.asList(drv, rel("v1.8.7", false, false, three))), own, beta).tag(), "the update under a driver");
+            }
+            for (String f : new String[] {"standard", "legacy", "mali"}) {
+                eq(null, UpdateCheck.pickFlavor(Arrays.asList(Arrays.asList(drv)), own, f), "no flavor from a driver, " + f);
+                eq("v1.8.6", UpdateCheck.pickFlavor(Arrays.asList(Arrays.asList(drv, rel("v1.8.6", false, false, three))), own, f).tag(), f);
+            }
+            eq(false, UpdateCheck.ownBeta(Arrays.asList(Arrays.asList(drv, rel("v1.8.6", false, false, three))), own), "a driver's pre-release does not make the app a beta");
+        }
+
+        System.out.println("ok " + n);
+    }
+
+    /** 3DECKER-NX: GitHub's recorded list of this repository with a driver between two app releases: args = drivers, the file */
+    private static void drivers(String json) {
+        List<UpdateCheck.Release> l = UpdateCheck.parse(json, UpdateCheck.github(UpdateCheck.REPO));
+        eq("turnip-2026.12.28", l.get(1).tag, "the driver's release is in the list");
+        for (boolean beta : new boolean[] {true, false}) {
+            eq(null, UpdateCheck.pick(l, new int[] {2, 0, 3, 0}, beta), "2.0.3 is the newest");
+            eq("v2.0.3", UpdateCheck.pick(l, new int[] {2, 0, 2, 0}, beta).tag(), "2.0.2 updates to 2.0.3");
+            eq("v2.0.2", UpdateCheck.pick(l.subList(1, 4), new int[] {2, 0, 0, 0}, beta).tag(), "the driver is the newest release");
+        }
+        for (String f : new String[] {"standard", "legacy", "mali"}) eq("v2.0.3", UpdateCheck.pickFlavor(Arrays.asList(l), new int[] {2, 0, 2, 0}, f).tag(), f);
         System.out.println("ok " + n);
     }
 }

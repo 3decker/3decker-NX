@@ -77,6 +77,9 @@
     X(DM_VK_BANDS,               1, live, tex, "", 0, "0: a tracked block-linear 2D texture whose storage the CPU wrote is re-uploaded whole instead of only the...") \
     X(DM_VK_BAR_KEEP,            1, live, sync, "", 0, "1: a game barrier inside an open draw pass is taken inside the pass when no draw of the pass wrote memory...") \
     X(DM_VK_BAR_NARROW,          1, live, sync, "", 0, "0: records every game barrier outside a draw pass as a full barrier at once, as before 2026-11-10; default 1:...") \
+    X(DM_VK_BAR_PASS_DST,        0, live, sync, "", 0, "1: the barrier after a draw pass that wrote no memory reaches later fragment shaders and attachments only; the rest is recorded before the first...") \
+    X(DM_VK_BAR_SCOPED,          0, live, sync, "", 0, "1: the barrier after a draw pass covers the pass's own attachment (and shader) writes instead of every earlier command") \
+    X(DM_VK_BAR_UNWRITTEN,       0, live, sync, "", 0, "1: a draw after a game barrier taken inside the pass that samples only targets the pass has not written no longer ends the pass") \
     X(DM_VK_BC_RT,               1, live, draw, "", 0, "0: a block-compressed texture drawn into through an uncompressed view of its blocks (a GPU block encoder) is...") \
     X(DM_VK_BIGIMG_MB,           64.0, live, tex, "", 0, "=<MiB>: logs a large image: line (texture serial, size, format, flags, pool) for each image whose memory is...") \
     X(DM_VK_BIND_LOG,            VKS_AT_USE, live, draw, "", 0, "=<hex key>[,…]: logs the binding records of those compute shaders' dispatches (the first 12 in all): each...") \
@@ -97,6 +100,7 @@
     X(DM_VK_COARSE,              0, restart, draw, "", 0, "1 / 2: chosen pixel shaders run once for 2x1 / 2x2 pixels (PRAGMATA's lighting pass, or DM_VK_COARSE_PS), softer edges there") \
     X(DM_VK_COARSE_PS,           VKS_AT_USE, restart, draw, "", 0, "=<key,key...>: the pixel shaders DM_VK_COARSE acts on instead of its own list, 16 at most") \
     X(DM_VK_COPY_FMT,            1, live, tex, "", 0, "Use the texture formats for copies and convert between linear and sRGB colour") \
+    X(DM_VK_COPY_OVER,           1, live, tex, "", 0, "0: a new texture's old content is uploaded also when the copy recorded right after writes all of it") \
     X(DM_VK_COPY_SLICES,         1, live, tex, "", 0, "Honor Z mirrors and copy all slices of layered textures") \
     X(DM_VK_COPY_HOLES,          1, live, mem, "", 0, "1: a buffer copy or fill goes on past unmapped pages of a virtual pool (they read 0, writes are dropped); 0: it ends there") \
     X(DM_VK_CORES,               0, live, perf, "", 0, "by bit: 1 the threads compiling behind the game keep off the fastest core, 2 the replay thread alone on it (vka_cores.h)") \
@@ -477,6 +481,7 @@
     X(DM_VK_POOL_SHARE_LOG,      0, live, pool, "64", 1, "=<n>: lines naming the image a texture without one of its own got (pool share)") \
     X(DM_VK_POOL_SHARE_REDRAWN,  1, live, pool, "", 0, "(undocumented)") \
     X(DM_VK_POOL_SLOT_BIND,      0, live, pool, "", 0, "1: a direct texture or image binding writes its own view (its shape and class) into the pool table's slot, as...") \
+    X(DM_VK_POOL_SLOT_RETIRE,    V.driver_id == VK_DRIVER_ID_ARM_PROPRIETARY || V.driver_id == VK_DRIVER_ID_MESA_RADV || V.driver_id == VK_DRIVER_ID_SAMSUNG_PROPRIETARY, restart, pool, "", 0, "0 / 1: a pool slot whose image is destroyed or swapped is written again before the next submission, with zeros if its ID has no image...") \
     X(DM_VK_POOL_SWAP_LATE,      1, live, pool, "", 0, "0: a pool slot that gets a new image is written at once and an image is destroyed at its release, as before...") \
     X(DM_VK_POOL_SWAP_LATE_LIVE, 1, live, pool, "", 0, "0: a late pool slot swap looks for the old image in the map and the zombies only, not among the live images (default 1)") \
     X(DM_VK_POOL_SWAP_LATE_SAME, 1, live, pool, "", 0, "0: no late pool slot swap to the same image (default 1)") \
@@ -538,6 +543,7 @@
     X(DM_VK_PSO_SLOTS,           VKS_AT_USE, live, pso, "", 0, "=<n>: background pipeline compiles that run at once at most; fewer while MemAvailable is under 2 GiB plus 512...") \
     X(DM_VK_PUSH_DEDUP,          1, live, draw, "", 0, "0: a push descriptor update equal to the last one of its bind point is pushed again instead of skipped") \
     X(DM_VK_PUSH_DELTA,          V.driver_id == VK_DRIVER_ID_MESA_TURNIP, live, draw, "", 0, "1: push descriptor updates write only the descriptors that changed since the last push of the same set; off...") \
+    X(DM_VK_PUSH_WHY,            0, live, draw, "", 0, "1: counts why each push descriptor set differs from the last one, in the replay statistics' descriptors: line") \
     X(DM_VK_QS_TRACE,            VKS_AT_USE, restart, sync, "", 0, "=<n>: keeps the last n events of the GPU-wait scheduler and the submissions (each submission taken, park,...") \
     X(DM_VK_QUAD_IND,            1, live, sync, "", 0, "0: converts non-indexed indirect QUADS draws (nvnCommandBufferDrawArraysIndirect) on compute before the...") \
     X(DM_VK_QUAD_SWAP,           0, restart, shader, "", 0, "0 / 1 / 2: pixel shaders' shuffles of lane ^ 1, 2 or 3 as quad swaps (1; picture not settled on Turnip) or relative shuffles (2)") \
@@ -609,6 +615,7 @@
     X(DM_VK_SHLIB,               VKS_AT_USE, restart, shader, "", 0, "=<file>: the Vulkan shader library to load; default <module dir>/shaders/<Vulkan chain dir>/<library file>;...") \
     X(DM_VK_SHLIB_ALL,           VKS_AT_USE, env, host, "", 0, "(read outside vk_android) set: t_android_shlib checks every entry of the real library (DM_VK_SHLIB) instead of a sample (every 97th...") \
     X(DM_VK_SHLIB_CHECK,         VKS_AT_USE, restart, shader, "", 0, "1: when the shader library loads, builds every shader module and compute pipeline of it and logs a shader...") \
+    X(DM_VK_SHORT_RANGE,         1, live, draw, "", 0, "a range cut at its memory's end: 0 bound as far as it goes, 2 only the joins are asked for again, 3 only the copies") \
     X(DM_VK_SHPOOL_LOG,          VKS_AT_USE, restart, host, "", 0, "(read outside vk_android) 1: logs each NVN SHADER_CODE pool's uses once per pool and kind (its address, buffer objects, textures, each...") \
     X(DM_VK_SHUFFLE_LDS,         VKS_AT_USE, restart, shader, "", 0, "0 / 1 / 2: compute shaders take their DMSH_VK_MOD_SHUFFLE_LDS module (32-bit subgroup shuffles through workgroup...") \
     X(DM_VK_STAGING_WAIT,          1, live, tex, "", 0, "0: an upload changed behind an event wait counts as a source the game reuses early") \

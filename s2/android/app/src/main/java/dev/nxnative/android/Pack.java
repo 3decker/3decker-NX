@@ -131,9 +131,28 @@ final class Pack {
         catch (NumberFormatException e) { return null; }
     }
 
+    /** 3DECKER-NX: the profile this pack is played with: its title's, or none (a generated one) for a version the title's profile does not list (Profile.accept) */
+    Profile host() { return Profile.curated(titleId) == null ? Profile.of(titleId) : Profile.forBuild(titleId, Profile.hasUnlisted(titleId) ? generatedKey() : null); }
+
+    /** The same, of a pack folder; a folder with no pack of this title answers for the title */
+    static Profile host(File dir, String id) {
+        if (!Profile.hasUnlisted(id)) return Profile.of(id);
+        try {
+            Pack p = read(dir);
+            if (id.equals(p.titleId)) return p.host();
+        } catch (IOException e) { /* no pack there */ }
+        return Profile.curated(id);
+    }
+
+    /** This process shows or plays the game with this pack folder from now on (Profile.use) */
+    static void use(File dir, String id) {
+        Profile p = Profile.hasUnlisted(id) ? host(dir, id) : null;
+        Profile.use(id, p != null && p.generated ? p.buildKey : null);
+    }
+
     static Profile profileFor(File dir, String id) {
-        Profile p = Profile.of(id);
-        if (p == null || !p.generated) return p;
+        Profile p = host(dir, id);
+        if (p == null || !p.generated || p.buildKey != null) return p;
         try {
             Pack pack = read(dir);
             if (!id.equals(pack.titleId)) return null;
@@ -158,7 +177,7 @@ final class Pack {
      * the older ABIs its host also plays, DMSH_VK_ABI_COMPAT), null when none; only asked when {@link #libraryProblem} finds this version's missing
      */
     static File playableLibrary(File dir, String titleId) {
-        Profile p = Profile.of(titleId);
+        Profile p = host(dir, titleId);
         if (p != null && p.generated) {
             Profile scan = profileFor(dir, titleId);
             if (scan == null || libraryOf(dir) != null) return null;
@@ -183,7 +202,7 @@ final class Pack {
      * (shaderUpdateAvailable) and nothing starts. The one rule the page's card, the tile's words and the automatic start (Ondevice.autoUpdate) ask
      */
     static boolean deltaAutomatic(File dir, String titleId, String gameEnv) {
-        Profile p = Profile.of(titleId);
+        Profile p = host(dir, titleId);
         return p != null && ShaderLibs.autoDelta(deltaShaders(dir, titleId), p.shaderTotal, playableLibrary(dir, titleId) != null || legacyLibrary(dir, titleId) != null,
                 shaderUpdateOptional(dir, titleId, gameEnv));
     }
@@ -220,7 +239,7 @@ final class Pack {
      * does not cover
      */
     static boolean shaderLayerFills(File dir, String titleId, String gameEnv) {
-        return Profile.of(titleId) != null && libraryOf(dir) == null && playableLibrary(dir, titleId) != null && ShaderLibs.layerCovers(titleId, gameEnv)
+        return host(dir, titleId) != null && libraryOf(dir) == null && playableLibrary(dir, titleId) != null && ShaderLibs.layerCovers(titleId, gameEnv)
                 && ShaderLibs.layerWritable(dir, ShaderLibs.tempOf(titleId));
     }
 
@@ -231,7 +250,7 @@ final class Pack {
      * one whose layer has no folder it can be built in (ShaderLibs.layerWritable: the host would have no layer and an empty library, so nothing would be drawn)
      */
     static boolean shadersOnDemand(File dir, String titleId, String gameEnv) {
-        Profile p = Profile.of(titleId);
+        Profile p = host(dir, titleId);
         return p != null && (!p.generated || asksAll(dir, titleId)) && ShaderLibs.onDemand(dir, titleId, BuildConfig.NX_DMSH_VK_CHAIN, BuildConfig.NX_DMSH_VK_ABI, BuildConfig.NX_DMSH_VK_ABI_COMPAT, gameEnv)
                 && ShaderLibs.layerWritable(dir, ShaderLibs.tempOf(titleId));
     }
@@ -263,7 +282,7 @@ final class Pack {
 
     /** A library of another version made before versioned shader updates (no ABI): played with a warning when no playable one is there (ShaderLibs.legacy), null when none */
     static File legacyLibrary(File dir, String titleId) {
-        Profile p = Profile.of(titleId);
+        Profile p = host(dir, titleId);
         return p != null && p.generated ? null : ShaderLibs.legacy(dir, titleId, BuildConfig.NX_DMSH_VK_CHAIN);
     }
 
@@ -287,7 +306,7 @@ final class Pack {
     /** Why the game (titleId) would draw nothing with this pack folder, in one sentence; null when it has this APK's shader library built from that game's profile */
     static String libraryProblem(File dir, String titleId) {
         Profile prof = profileFor(dir, titleId);
-        Profile title = Profile.of(titleId);
+        Profile title = host(dir, titleId);
         if (title != null && title.generated && (prof == null || prof.shaderInputs.isEmpty()))
             return Words.s("prepare_generated_split_missing", "This build needs a completed shader scan. Prepare it from the imported dump.");
         String inputs = prof == null ? "unknown" : prof.shaderInputs;
@@ -464,6 +483,7 @@ final class Pack {
     static String playableIdOf(File game) throws IOException {
         String id = titleIdOf(game);
         // A registered generic Switch base must not displace a named Switch 2 Edition in another dump.
+        if (Profile.curated(id) != null) return id;
         Profile base = Profile.of(id);
         if (base != null && (!base.generated || Profile.switch2(id))) return id;
         for (Profile p : Profile.otherPrograms(id)) {

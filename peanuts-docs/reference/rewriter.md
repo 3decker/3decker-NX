@@ -257,6 +257,30 @@ To enroll a cut for any game's own module:
 - **Fix:** `tail_call_padded` from seedds/nxnative (`8950f2e`, `19fc0b2`), asked last, right before the stop, so every module that was rewritten before keeps its bytes and its pack stays current. The stop now also names the operations around the `br` (no operands), so a report tells which form is missing.
 - **Check:** `dm/tools/tests/test_tail_call.py`. Not tested with the game.
 
+### A tail call through x18 of any other shape
+
+- **Symptom:** Core Keeper without its update (v0) stops while its code is converted: `jump table 1168c98 (not a table)`, in 2.0.3, which did not have the padded form above either; the player says v2621440 stops too (report #3767).
+- **Cause:** each tail call form above reads one arrangement of instructions, so a build with another arrangement stops at another address. `not a table` is already an answer about the whole function: `jump_solver.py` followed every path to the `br` and its target was not made from a table entry.
+- **Fix:** `tail_call_proved`, asked last, where the rewrite would stop, walks every path from the function's start and takes the `br x18` as a tail call when, on all of them, the stack pointer, x29, x30 and x19 to x28 are the caller's again and x18 is a pointer as it was loaded, returned by a call or passed in (or the address of code in another function). Arithmetic on x18, a frame still there, a pointer read from a list at a constant address in a function without a frame (a computed goto), a place inside the function whose address is taken (by its own `adr`, or held by the module's data as its relocations say: a computed goto's label may then come from any memory), an old value an atomic leaves in a register, a value that went through an address on the stack nobody knows exactly, a branch from elsewhere into the function, or another `br` nobody can read: refused, and the rewrite stops as before. The stop then says which of these it was, next to the operation names.
+- **Prepared games:** none prepares again. Only modules that stopped before change; the earlier `patch_nso.py` is in `dm/tools/rewriter_equiv`.
+- **Check:** `dm/tools/tests/test_tail_call.py` (`Proved`), on synthetic functions and through the real rewriter. What a wrong accept costs: a tail call's site writes x16 and x17, which the code after a jump inside a function may still need. Which shape Core Keeper has at `main+0x1168c98` is not known: the log holds the address and no instruction. Not tested with the game.
+
+### An exclusive window whose store is behind another block
+
+- **Symptom:** Plants vs. Zombies: Battle for Neighborville 1.0.4 (`0100C56010FD8000`) stops while its code is converted: `branch into window 4e8f54`.
+- **Cause:** two 128-bit compare-and-exchange sequences (`main+0x4e9064`, `+0x4e91dc`) end their head in a `b` to `add; stxp; cbnz`, with a loop exit that ends in `ret` between the two. The scan from the load to the store took that block as part of the window, and the branches that rightly reach it stopped the rewrite.
+- **Fix:** `split_window` (after seedds/nxnative `58a6b06c`): the head up to its `b` and the tail from its target run from one copy (`site_retry_window`); the block between stays where it is. Nothing else may enter either part past the head's first instruction (direct branches of the whole module, jump tables, branches of another module): that still stops.
+- **Prepared games:** none prepares again. Only a window that holds a `ret` or a `br` is looked at, and `site_window` refuses both, so every module it changes had stopped before; the earlier `patch_nso.py` is in `dm/tools/rewriter_equiv`.
+- **Check:** `dm/tools/tests/test_split_window.py` (`SplitWindow`), on synthetic modules. Not tested with the game.
+
+### An unwind header without a search table
+
+- **Symptom:** Night in the Woods 1.0.2 (`0100921006A04000`, SDK 3.5.2) stops at the start of the conversion: `KeyError: 15`.
+- **Cause:** its `.eh_frame_hdr` is the 8 bytes that point to `.eh_frame`; the encodings of the count and of the table are 0xff (omitted), and the reader took the count's encoding from its list of formats.
+- **Fix:** `nso_code.table_omitted`: the function starts come from the `.eh_frame` records themselves (`_frame_entries`, after seedds/nxnative `42cb2855`), without the records the linker leaves of functions it dropped (a zero displacement, offset 0, an empty range).
+- **Prepared games:** none prepares again. The new reading is only for a header whose count is omitted, which always stopped; a header with a count and no table is still read as empty, as before. The earlier `patch_nso.py` and `nso_code.py` are in `dm/tools/rewriter_equiv`.
+- **Check:** `dm/tools/tests/test_split_window.py` (`NoSearchTable`): the rewritten text equals that of the same module with its table. Not tested with the game.
+
 ### Loaded method-pointer tail call before an error block
 
 - **Symptom:** `jump table 53e9c` while rewriting Warm Snow 2.1.4's Unity IL2CPP `main`, or `jump table 108bb70` on Ori and the Blind Forest: Definitive Edition.

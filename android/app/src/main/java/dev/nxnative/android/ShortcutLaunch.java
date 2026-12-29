@@ -102,7 +102,8 @@ public final class ShortcutLaunch extends Activity {
             case ShortcutKeys.SEGA: return Sega.present();
             case ShortcutKeys.PS1: return Ps1.present();
             case ShortcutKeys.PSP: return Psp.present();
-            default: return false;
+            case ShortcutKeys.DC: return Dc.present();
+            default: return Small.of(console) != null;   // 3DECKER-NX: android/smalllib
         }
     }
 

@@ -6,7 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct { const void *v; uint64_t serial; } vkps_ent;
+// own, next, prev: the slots that hold a view of one image, as a chain from the image's own field (vkps_link; 0 ends it): when the image goes, its slots are found without a
+// walk of the tables (vkps_let). full: the set's slot was written with a view and not with a placeholder since (v NULL: with one that is gone); dim: the includer's, its shape
+typedef struct { const void *v; uint64_t serial; uint32_t *own, next, prev; uint8_t full, dim; } vkps_ent;
 typedef struct { vkps_ent *e; uint32_t n; uint64_t writes, changes; } vkps;   // one table (a binding of the pool set)
 
 // Slot id will hold view v of the image with serial: 1 = write it (another view than it holds, or nothing known), 0 = it holds that view already. *old: the view it held
@@ -23,15 +25,53 @@ static inline int vkps_put(vkps *t, uint32_t id, const void *v, uint64_t serial,
     if (s->v == v && s->serial == serial) return 0;
     if (old) *old = s->v;
     if (s->v) t->changes++;
-    s->v = v; s->serial = serial; t->writes++;
+    s->v = v; s->serial = serial; s->full = 1; t->writes++;
     return 1;
 }
-// The image slot id names is gone and there is no other to name: 1 = write the null descriptor, 0 = the slot names nothing already
+// The image slot id names is gone and there is no other to name: 1 = write the null descriptor, 0 = the slot names nothing already. 3DECKER-NX: its place in a chain stays
 static inline int vkps_clear(vkps *t, uint32_t id) {
     if (id >= t->n || !t->e[id].v) return 0;
-    t->e[id] = (vkps_ent){0}; t->writes++; t->changes++;
+    t->e[id].v = NULL; t->e[id].serial = 0; t->e[id].full = 0; t->writes++; t->changes++;
     return 1;
 }
+// 3DECKER-NX: a slot's number in a chain: its table (0-3) in the low two bits
+static inline vkps_ent *vkps_at(vkps *t, uint32_t ref) { return ref && (ref >> 2) < t[ref & 3].n ? &t[ref & 3].e[ref >> 2] : NULL; }
+static inline void vkps_unlink(vkps *t, uint32_t ref) {
+    vkps_ent *s = vkps_at(t, ref); if (!s || !s->own) return;
+    vkps_ent *p = vkps_at(t, s->prev), *n = vkps_at(t, s->next);
+    if (p) p->next = s->next; else *s->own = s->next;
+    if (n) n->prev = s->prev;
+    s->own = NULL; s->next = s->prev = 0;
+}
+// Slot id of table b (t: the tables) holds a view of the image whose chain starts at *head (NULL: the null view, no image's)
+static inline void vkps_link(vkps *t, uint32_t b, uint32_t id, uint32_t *head) {
+    uint32_t ref = id << 2 | b; vkps_ent *s = vkps_at(t, ref); if (!s || s->own == head) return;
+    vkps_unlink(t, ref);
+    if (!head) return;
+    s->own = head; s->next = *head; s->prev = 0;
+    vkps_ent *n = vkps_at(t, *head); if (n) n->prev = ref;
+    *head = ref;
+}
+// The image goes: what each of its slots holds is forgotten (the next write is never left out, even with the same handle: a new image of the same texture has the same
+// serial and may get the freed handle) and the slot is given to fn, which has it written again. Returns how many
+static inline unsigned vkps_let(vkps *t, uint32_t *head, void (*fn)(uint32_t b, uint32_t id)) {
+    unsigned k = 0;
+    for (uint32_t ref; (ref = *head); k++) {
+        vkps_ent *s = vkps_at(t, ref); if (!s) { *head = 0; break; }
+        vkps_unlink(t, ref); s->v = NULL; s->serial = 0; fn(ref & 3, ref >> 2);
+    }
+    return k;
+}
+// The images of one texture: what the chain at *from names goes on under *to (a texture's old image, kept while its slots still name it: vka_tex.c img_rebase)
+static inline void vkps_give(vkps *t, uint32_t *from, uint32_t *to) {
+    uint32_t ref = *from, last = 0; if (!ref) return;
+    for (vkps_ent *s; (s = vkps_at(t, ref)); ref = s->next) { s->own = to; last = ref; }
+    vkps_ent *n = vkps_at(t, *to), *l = vkps_at(t, last);
+    if (l) { l->next = *to; if (n) n->prev = last; *to = *from; }
+    *from = 0;
+}
+// What the slots hold is not known any more: every write goes through again. The chains stay, for the images that still count their slots
+static inline void vkps_forget(vkps *t) { for (uint32_t i = 0; i < t->n; i++) { t->e[i].v = NULL; t->e[i].serial = 0; } }
 static inline void vkps_free(vkps *t) { free(t->e); memset(t, 0, sizeof *t); }
 // The serial of the image slot id names (0: the null view, or nothing written yet)
 static inline uint64_t vkps_serial(const vkps *t, uint32_t id) { return id < t->n ? t->e[id].serial : 0; }

@@ -1,0 +1,8 @@
+games	010070201D1BA000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	3767
+es	La conversión del código ahora entiende una forma general de salto, y no solo la de la versión 1.3.0.5: otras versiones del juego, o el juego sin actualización, podrían pasar ese paso. No está probado con el juego: cuéntanos cómo va.
+pt	A conversão do código agora entende uma forma geral de salto, e não só a da versão 1.3.0.5: outras versões do jogo, ou o jogo sem atualização, podem passar dessa etapa. Não foi testado com o jogo: conte como foi.
+en	Converting the code now understands a general form of jump, not only the one in version 1.3.0.5: other versions of the game, or the game without its update, may get past that step. Not tested with the game: tell us how it goes.

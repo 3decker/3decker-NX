@@ -32,11 +32,14 @@ final class DumpCheck {
         long free;
         int program;                // the dump's program it prepares: 0 the game, n > 0 program n (a Switch 2 Edition's program 1 without a profile: DumpLayout.find, pack_android.py --program)
         boolean otherBuild;   // refused only for its build (DumpLayout.Found.otherBuild): Try anyway can prepare it
-        boolean untested;     // checked with Try anyway: a build the profile does not list
+        boolean untested;     // a build the profile does not list: prepared without the profile (buildKey), or an older job's Try anyway (no buildKey)
         boolean alsoBuild;    // 3DECKER-NX: a game.tsv also_build row's build (DumpLayout.Found.alsoBuild)
         String detail = "";   // the technical part of error, for Details
 
         boolean ok() { return error == null; }
+
+        /** 3DECKER-NX: the profile this dump is prepared with: its build's own (Profile.forBuild), else its title's */
+        Profile profile() { return buildKey == null ? Profile.of(titleId) : Profile.forBuild(titleId, buildKey); }
     }
 
     private DumpCheck() {}
@@ -61,17 +64,25 @@ final class DumpCheck {
     static Result check(File dump, boolean needFree, boolean anyBuild) { return check(dump, needFree, anyBuild, 0); }
 
     /** program n &gt; 0: program n of the dump instead of the game, on the generic host (DumpLayout.find); its title ID names the work and pack folders */
-    static Result check(File dump, boolean needFree, boolean anyBuild, int program) {
+    static Result check(File dump, boolean needFree, boolean anyBuild, int program) { return check(dump, program, DumpLayout.find(dump, anyBuild, program), needFree); }
+
+    /** 3DECKER-NX: the player said yes to a version the game's profile does not list: checked and kept for this dump (Profile.accept), so its work and pack folders are its own */
+    static Result checkUnlisted(File dump, boolean needFree) {
+        DumpLayout.Found f = DumpLayout.findUnlisted(dump);
+        if (f.error == null && f.profile != null) try { Profile.accept(dump, f.profile); } catch (IOException e) { f.error = e.getMessage(); }
+        return check(dump, 0, f, needFree);
+    }
+
+    private static Result check(File dump, int program, DumpLayout.Found f, boolean needFree) {
         Result r = new Result();
         r.dump = dump;
         r.program = program;
-        r.error = check(r, needFree, anyBuild);
+        r.error = check(r, f, needFree);
         return r;
     }
 
     /** The dump's layout and builds (DumpLayout.find: the base, an update, or both; the version whose modules are a profile build), then the free space */
-    private static String check(Result r, boolean needFree, boolean anyBuild) {
-        DumpLayout.Found f = DumpLayout.find(r.dump, anyBuild, r.program);
+    private static String check(Result r, DumpLayout.Found f, boolean needFree) {
         r.titleId = f.titleId;
         r.otherBuild = f.otherBuild;
         r.untested = f.untested;

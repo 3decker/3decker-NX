@@ -25,7 +25,7 @@ import dev.peanuts.ui.Lang;
 import dev.peanuts.ui.Sheet;
 
 /**
- * 3DECKER-NX: the Buttons screen of Nintendo 64 (N64PadMap), from Home's Consoles sheet and the game's pause menu: a row for each Nintendo 64 button with the controller
+ * 3DECKER-NX: the Buttons screen of Nintendo 64 (N64PadMap), from Nintendo 64 on Home, Home's Consoles sheet and the game's pause menu: a row for each Nintendo 64 button with the controller
  * button that presses it, named as that controller names it. A row waits for a press; Clear, beside it, leaves it without a button. Kept with Save, for every controller
  * of that model.
  */

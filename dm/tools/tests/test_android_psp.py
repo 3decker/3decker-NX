@@ -73,7 +73,7 @@ class Wired(unittest.TestCase):
 
     def test_two_eboots_keep_their_own_states(self):   # by the folder's name, while the disc still opens by its real one
         act, lst = read(SRC / 'gba' / PKG / 'GbaActivity.java'), read(NX / 'OtherGames.java')
-        self.assertIn('saveName = Gba.saveName(psp ? PspDisc.fileName(fileName, path) : fileName);', act)
+        self.assertIn('saveName = Gba.saveName(psp ? PspDisc.fileName(fileName, path) :', act)
         self.assertIn('startDisc(fileName);', act)
         psp = lst[lst.index('} else if (PSP.equals(console)) {'):]
         self.assertIn('g.file = name;', psp[:psp.index('if (N64K.equals(console))')])
@@ -86,8 +86,8 @@ class Wired(unittest.TestCase):
 
     def test_screen(self):
         s = read(SRC / 'gba' / PKG / 'GbaActivity.java')
-        for w in ('"libppsspp_libretro_android.so"', 'if (psp) view.onCreate(this); else getLifecycle().addObserver(view);',   # LibretroDroid never closes the core without OpenGL
-                  'if (psp) view.queueEvent(() -> view.reset(false));', 'isFinishing() || psp && view != null) android.os.Process.killProcess'):
+        for w in ('"libppsspp_libretro_android.so"', 'if (psp || dc) view.onCreate(this); else getLifecycle().addObserver(view);',   # LibretroDroid never closes the core without OpenGL
+                  'if (psp || dc) view.queueEvent(() -> view.reset(false));', 'isFinishing() || (psp || dc) && view != null) android.os.Process.killProcess'):
             self.assertIn(w, s)
         name = re.search(r'"(boot-error\.txt)"', s).group(1)   # the core writes what the screen looks for
         self.assertIn('g_Config.memStickDirectory / "' + name + '"', read(LIB / 'patches/ppsspp-3decker.patch'))
@@ -95,7 +95,7 @@ class Wired(unittest.TestCase):
         self.assertEqual(sizes, len(re.findall(r'"\dx"', re.search(r'SCALES = \{([^}]*)\}', read(NX / 'RetroLook.java')).group(1))))
 
     def test_every_list_has_it(self):
-        for f, words in (('OtherGames.java', ('case PSP:', 'Psp.folders(c)', 'PS1, PSP})')), ('AllGamesActivity.java', ('PICK_PSP', 'case OtherGames.PSP: return Psp.present()', 'Psp.foldersSheet')),
+        for f, words in (('OtherGames.java', ('case PSP:', 'Psp.folders(c)', 'PS1, PSP, DC})')), ('AllGamesActivity.java', ('PICK_PSP', 'case OtherGames.PSP: return Psp.present()', 'Psp.foldersSheet')),
                          ('ConsolesSheet.java', ('ConsoleIntro.PSP', 'pspCount')), ('ConsoleIntro.java', ('keys.add(PSP)', 'pspText(es)')), ('MainActivity.java', ('ConsoleIntro.PSP',)),
                          ('EmuReportActivity.java', ('OtherGames.PSP',)), ('UpdateSavesUi.java', ('Psp.dir(c)',)), ('ShortcutLaunch.java', ('Psp.present()',)),
                          ('ConsoleShortcuts.java', ('R.drawable.ic_psp',)), ('HomeFront.java', ('R.drawable.ic_psp',)), ('OwnConsoles.java', ('Psp.FOLDERS',)), ('GameArt.java', ('Psp.about(',))):

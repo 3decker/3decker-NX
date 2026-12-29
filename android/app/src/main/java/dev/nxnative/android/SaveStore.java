@@ -132,6 +132,12 @@ public final class SaveStore {
         return l;
     }
 
+    /** 3DECKER-NX: whether this process holds the save's lock. The app's screens and a game have each their own process, so for a screen it means: a backup or restore works */
+    static boolean heldHere(File save) {
+        String key = canon(lockFile(save));
+        synchronized (CHANNELS) { return HELD.contains(key); }
+    }
+
     /** Whether the save is in use now (its game runs, or a backup or restore of it works): takes the lock and lets it go at once, through the process's one channel */
     static boolean inUse(File save) {
         // PEANUTS: the lock file's folder not there (a saves folder renamed, deleted, or on an SD card that is out): nothing can hold a lock in it, and taking
@@ -197,21 +203,25 @@ public final class SaveStore {
         }
     }
 
-    static Manifest scan(File root) throws IOException {
+    static Manifest scan(File root) throws IOException { return scan(root, null); }
+
+    private static Manifest scan(File root, Stop stop) throws IOException {
         Manifest m = new Manifest();
         if (!root.isDirectory()) throw new IOException(root + " is not a folder");
-        scan(root, "", m);
+        scan(root, "", m, stop);
         return m;
     }
 
     /** A save's parts as one manifest: main/… and device/… */
-    static Manifest scanParts(Map<String, File> parts) throws IOException {
+    static Manifest scanParts(Map<String, File> parts) throws IOException { return scanParts(parts, null); }
+
+    private static Manifest scanParts(Map<String, File> parts, Stop stop) throws IOException {
         Manifest m = new Manifest();
-        for (Map.Entry<String, File> e : parts.entrySet()) m.add(e.getKey(), e.getValue().isDirectory() ? scan(e.getValue()) : new Manifest());
+        for (Map.Entry<String, File> e : parts.entrySet()) m.add(e.getKey(), e.getValue().isDirectory() ? scan(e.getValue(), stop) : new Manifest());
         return m;
     }
 
-    private static void scan(File dir, String rel, Manifest m) throws IOException {
+    private static void scan(File dir, String rel, Manifest m, Stop stop) throws IOException {
         String[] names = dir.list();
         if (names == null) throw new IOException("cannot list " + dir);
         Arrays.sort(names);
@@ -221,27 +231,28 @@ public final class SaveStore {
             if (Files.isSymbolicLink(f.toPath())) throw new IOException(r + " is a link: a save folder holds files and folders only");
             if (Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS)) {
                 m.entries.put(r, "d");
-                scan(f, r, m);
+                scan(f, r, m, stop);
             } else if (Files.isRegularFile(f.toPath(), LinkOption.NOFOLLOW_LINKS)) {
                 long size = f.length();
-                m.entries.put(r, "f " + sha256(f) + " " + size);
+                m.entries.put(r, "f " + sha256(f, stop) + " " + size);
                 m.bytes += size;
                 m.files++;
             } else throw new IOException(r + " is neither a file nor a folder");
         }
     }
 
-    static String sha256(File f) throws IOException {
+    static String sha256(File f) throws IOException { return sha256(f, null); }
+
+    private static String sha256(File f, Stop stop) throws IOException {
+        Stop.check(stop);
         MessageDigest h;
         try { h = MessageDigest.getInstance("SHA-256"); } catch (NoSuchAlgorithmException e) { throw new IOException(e); }
         try (InputStream in = new FileInputStream(f)) {
             byte[] b = new byte[1 << 16];
             int n;
-            while ((n = in.read(b)) > 0) h.update(b, 0, n);
+            while ((n = in.read(b)) > 0) { h.update(b, 0, n); Stop.check(stop); }
         }
-        StringBuilder s = new StringBuilder();
-        for (byte x : h.digest()) s.append(String.format(Locale.ROOT, "%02x", x & 0xff));
-        return s.toString();
+        return hex(h.digest());
     }
 
     static void writeManifest(Manifest m, File to) throws IOException {
@@ -366,7 +377,7 @@ public final class SaveStore {
     // (the backup had no device save and the save now has one), or left the restored main save beside the old device save. After Asterwake c4f85230f (Link-248)
     private static Backup backupLocked(File save, File backups, String name, java.util.Set<String> also) throws IOException {
         recoverLocked(save);
-        return copyLocked(save, backups, name, false, also);
+        return copyLocked(save, backups, name, false, also, null, null, null, null);
     }
 
     /**
@@ -377,10 +388,11 @@ public final class SaveStore {
      * in between) fails the copy as a changed save does, which the caller tries again
      */
     static Backup backupRunning(File save, File backups, String name) throws IOException {
-        return copyLocked(save, backups, name, true, java.util.Collections.emptySet());
+        return copyLocked(save, backups, name, true, java.util.Collections.emptySet(), null, null, null, null);
     }
 
-    private static Backup copyLocked(File save, File backups, String name, boolean running, java.util.Set<String> also) throws IOException {
+    /** suffix, same, stop, after: autoBackup's (null for any other): a save that the newest backup named so holds already is not copied (null, and that backup in same) */
+    private static Backup copyLocked(File save, File backups, String name, boolean running, java.util.Set<String> also, String suffix, Backup[] same, Stop stop, List<Runnable> after) throws IOException {
         if (running && pending(save)) throw new IOException("the save changed while it was copied (the game is saving it)");
         // PEANUTS end
         Map<String, File> parts = parts(save);
@@ -392,30 +404,189 @@ public final class SaveStore {
         cleanStale(backups, System.currentTimeMillis());
         String n = freeName(backups, name);
         File tmp = new File(backups, PARTIAL + n), dir = new File(backups, n);
-        Manifest want = scanParts(parts);
+        Manifest want = scanParts(parts, stop);
         want.source = save.getAbsolutePath();
+        if (suffix != null && (same[0] = holding(backups, suffix, want)) != null) return null;
         want.user = userOf(save); want.who = userName(want.user);   // PEANUTS: whose save (userOf)
+        Copy copy = new Copy(running ? 1 : WRITERS, stop);
         try {
             if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
             for (Map.Entry<String, File> e : parts.entrySet()) {
                 File to = new File(tmp, e.getKey());
-                if (e.getValue().isDirectory() || !also.contains(e.getKey())) copyTree(e.getValue(), to);
+                if (e.getValue().isDirectory() || !also.contains(e.getKey())) copy.add(e.getValue(), to);
                 else if (!to.mkdir()) throw new IOException("cannot create " + to);
             }
-            String d = want.diff(scan(tmp));
+            copy.finish();
+            String d = want.diff(scan(tmp, stop));
             if (d != null && running && want.diff(scanParts(parts)) != null) throw new IOException("the save changed while it was copied (" + d + ")");   // PEANUTS: a Commit, not a bad copy (backupRunning)
             if (d != null) throw new IOException("the copy does not match the save (" + d + ")");
-            Manifest again = scanParts(parts);
+            Manifest again = scanParts(parts, stop);
             String changed = want.diff(again);
             if (changed != null) throw new IOException("the save changed while it was copied (" + changed + "): is the game running?");
             if (running && pending(save)) throw new IOException("the save changed while it was copied (the game started saving it)");   // PEANUTS: a Commit began meanwhile (backupRunning)
+            Stop.check(stop);
             writeManifest(want, new File(backups, n + MANIFEST));
             if (!tmp.renameTo(dir)) { new File(backups, n + MANIFEST).delete(); throw new IOException("cannot name the backup " + dir); }
         } finally {
-            if (tmp.exists()) deleteTree(tmp);   // a partial copy (never a finished backup: it has its own name by now)
+            Runnable clean = () -> { copy.end(); if (tmp.exists()) deleteTree(tmp); };   // a partial copy (never a finished backup: it has its own name by now)
+            if (after != null) after.add(clean); else clean.run();
         }
         return new Backup(dir, want);
     }
+
+    // 3DECKER-NX begin: the automatic copies (AutoBackup): one that a game start may stop, and that is not made again of a save that has not changed
+
+    /** A start that finds its save's lock held asks for the save (SaveLockWait): a file of the app's own folder, as the game is a process of its own. Only an automatic copy looks at it */
+    static final class Stop {
+        private final File file;
+        Stop(File dir, File save) { file = new File(dir, "save-wanted-" + java.util.UUID.nameUUIDFromBytes(canon(save).getBytes(StandardCharsets.UTF_8))); }
+
+        /** Asked again and again while the start waits: a copy that starts takes away the file an earlier start may have left */
+        void ask() { try (FileOutputStream o = new FileOutputStream(file)) { o.write(1); } catch (IOException e) { /* then it only waits, as for a restore */ } }
+        void clear() { file.delete(); }
+        static void check(Stop s) throws Stopped { if (s != null && s.file.exists()) throw new Stopped(); }
+    }
+
+    /** An automatic copy given up for a game that starts */
+    static final class Stopped extends IOException { private static final long serialVersionUID = 1L; Stopped() { super("a game that starts needs the save"); } }
+
+    /** What an automatic copy did: the backup made (null: the last one holds the save as it is now), and the save's state for the next one */
+    static final class Auto {
+        final Backup backup;
+        final String state;
+        Auto(Backup b, String s) { backup = b; state = s; }
+    }
+
+    /**
+     * backup for AutoBackup, named name + suffix. before: the state the last one gave (null: none). A save with the same files, sizes and times is not even read; one
+     * whose contents are those of the newest automatic backup of this save is not copied. backup is null for both. game: a lock let go with the save's (null: none). Stopped when a game wants the save: the lock is
+     * let go first and the partial copy deleted after it, so thousands of small files do not hold the start up
+     */
+    static Auto autoBackup(File save, File backups, String name, String suffix, String before, Stop stop, Lock game) throws IOException {
+        List<Runnable> after = new ArrayList<>();
+        try {
+            Lock l = tryLock(save);
+            if (l == null) throw new Stopped();
+            try {
+                if (stop != null) stop.clear();
+                recoverLocked(save);
+                String now = state(save, stop);
+                int cut = before == null ? -1 : before.indexOf('\n');
+                if (cut > 0 && before.substring(0, cut).equals(now)) {
+                    File last = new File(before.substring(cut + 1));
+                    if (last.isDirectory() && new File(last.getPath() + MANIFEST).isFile()) return new Auto(null, before);
+                }
+                Backup[] same = new Backup[1];
+                Backup b = copyLocked(save, backups, name + suffix, false, java.util.Collections.emptySet(), suffix, same, stop, after);
+                return new Auto(b, now + "\n" + (b != null ? b : same[0]).dir.getPath());
+            } finally { l.close(); if (game != null) game.close(); }
+        } finally { for (Runnable r : after) r.run(); }
+    }
+
+    /** The save's files, sizes and times (main and device), as one hash: no file is opened */
+    private static String state(File save, Stop stop) throws IOException {
+        StringBuilder s = new StringBuilder(save.getAbsolutePath());
+        for (Map.Entry<String, File> e : parts(save).entrySet()) if (e.getValue().isDirectory()) state(e.getValue(), e.getKey(), s, stop);
+        try { return hex(MessageDigest.getInstance("SHA-256").digest(s.toString().getBytes(StandardCharsets.UTF_8))); } catch (NoSuchAlgorithmException e) { throw new IOException(e); }
+    }
+
+    private static void state(File dir, String rel, StringBuilder s, Stop stop) throws IOException {
+        Stop.check(stop);
+        String[] names = dir.list();
+        if (names == null) throw new IOException("cannot list " + dir);
+        Arrays.sort(names);
+        s.append('\n').append(rel).append('/');
+        for (String n : names) {
+            File f = new File(dir, n);
+            if (Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS)) state(f, rel + "/" + n, s, stop);
+            else s.append('\n').append(rel).append('/').append(n).append('\t').append(f.length()).append('\t').append(f.lastModified());
+        }
+    }
+
+    /** The newest automatic backup of the save want was read from, when it holds the same and its files are there with their sizes; else null */
+    private static Backup holding(File backups, String suffix, Manifest want) {
+        for (Backup b : list(backups)) {
+            if (!b.name.matches(".*" + suffix + "(-\\d+)?") || !b.source.equals(want.source)) continue;
+            try {
+                Manifest m = readManifest(new File(backups, b.name + MANIFEST));
+                if (want.diff(m) != null) return null;
+                for (Map.Entry<String, String> e : m.entries.entrySet()) {
+                    File f = new File(b.dir, e.getKey());
+                    String v = e.getValue();
+                    if (v.equals("d") ? !f.isDirectory() : !f.isFile() || f.length() != Long.parseLong(v.substring(v.lastIndexOf(' ') + 1))) return null;
+                }
+                return b;
+            } catch (IOException | RuntimeException e) { return null; }
+        }
+        return null;
+    }
+
+    /** How many files of a backup are written at once: the storage is waited for after each (its sync), and it takes many such waits together about as fast as one */
+    private static final int WRITERS = 8;
+    /** A big file is synced every so many bytes, so a stop never waits for more than that */
+    private static final int SYNC_EVERY = 8 << 20;
+
+    /** The files of a backup's copy, each synced, several at a time (one for the game that runs in this process: it needs the storage too) */
+    private static final class Copy {
+        private final java.util.concurrent.ExecutorService pool;
+        private final List<java.util.concurrent.Future<?>> files = new ArrayList<>();
+        private final Stop stop;
+        private volatile boolean dead;
+
+        Copy(int writers, Stop stop) { pool = java.util.concurrent.Executors.newFixedThreadPool(writers); this.stop = stop; }
+
+        void add(File from, File to) throws IOException {
+            if (Files.isSymbolicLink(from.toPath())) throw new IOException(from + " is a link");
+            if (!from.isDirectory()) { files.add(pool.submit(() -> { file(from, to); return null; })); return; }
+            Stop.check(stop);
+            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot create " + to);
+            String[] l = from.list();
+            if (l == null) throw new IOException("cannot list " + from);
+            for (String n : l) add(new File(from, n), new File(to, n));
+        }
+
+        private void file(File from, File to) throws IOException {
+            if (dead) return;
+            try (InputStream in = new FileInputStream(from); FileOutputStream out = new FileOutputStream(to)) {
+                byte[] b = new byte[1 << 16];
+                long since = 0;
+                for (int n; (n = in.read(b)) > 0; ) {
+                    Stop.check(stop);
+                    if (dead) return;
+                    out.write(b, 0, n);
+                    if ((since += n) >= SYNC_EVERY) { out.getFD().sync(); since = 0; }
+                }
+                out.getFD().sync();
+            }
+        }
+
+        /** Every file written and synced, or the first error */
+        void finish() throws IOException {
+            for (java.util.concurrent.Future<?> f : files) {
+                try { f.get(); }
+                catch (java.util.concurrent.ExecutionException e) { throw e.getCause() instanceof IOException ? (IOException) e.getCause() : new IOException(e.getCause()); }
+                catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new IOException("stopped"); }
+            }
+        }
+
+        /** No file is written any more: what is left of the copy can be deleted */
+        void end() {
+            dead = true;
+            pool.shutdown();
+            boolean again = false;
+            while (true) {
+                try { if (pool.awaitTermination(1, java.util.concurrent.TimeUnit.MINUTES)) break; } catch (InterruptedException e) { again = true; }
+            }
+            if (again) Thread.currentThread().interrupt();
+        }
+    }
+
+    private static String hex(byte[] h) {
+        char[] c = new char[h.length * 2];
+        for (int i = 0; i < h.length; i++) { c[2 * i] = Character.forDigit(h[i] >> 4 & 15, 16); c[2 * i + 1] = Character.forDigit(h[i] & 15, 16); }
+        return new String(c);
+    }
+    // 3DECKER-NX end
 
     /** A source's parts and their manifest: a backup's own (its files checked against it: a damaged backup is refused), else a folder to import (with a <folder>_device beside it, if any) */
     static final class Source {

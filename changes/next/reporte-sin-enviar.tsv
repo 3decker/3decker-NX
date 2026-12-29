@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	1179
+es	Un reporte que no se pudo enviar ya no se pierde: se queda en el teléfono y la app te lo ofrece al abrirla otra vez, con Enviar, Borrar o Más tarde. Nunca se envía solo: solo si tocas Enviar. Se guardan los 3 más recientes, 14 días como máximo. Si no se pudo enviar tu respuesta a una pregunta del desarrollador, lo que escribiste también sigue ahí. En prueba.
+pt	Um relatório que não pôde ser enviado não se perde mais: fica no telefone e o app o oferece quando você o abrir de novo, com Enviar, Excluir ou Mais tarde. Ele nunca é enviado sozinho: só se você tocar em Enviar. Ficam os 3 mais recentes, por 14 dias no máximo. Se a sua resposta a uma pergunta do desenvolvedor não pôde ser enviada, o que você escreveu também continua lá. Em teste.
+en	A report that could not be sent is no longer lost: it stays on the phone and the app offers it when you open it again, with Send, Delete or Later. It is never sent by itself: only if you press Send. The latest 3 are kept, for 14 days at most. If your answer to a question from the developer could not be sent, what you wrote is still there too. Being tested.
+source	Unsent.java, UnsentOffer.java, FeedbackFlow.java, FollowUp.java; not run on a phone

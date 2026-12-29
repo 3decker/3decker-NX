@@ -21,7 +21,9 @@
 #include "vka_vwidx.h"   // 3DECKER-NX
 #include "../nvn/nvn_mtl.h"
 #include "../nvn/nvn_dirty.h"
+#include "../vk_android/vka_segfront.h"   // 3DECKER-NX
 #include "vka_place.h"
+#include "vka_short.h"   // 3DECKER-NX
 #include "../vk_android/vka_gbmove.h"   // 3DECKER-NX: DM_VK_GIVEBACK_ATOMIC
 #include "vka_lowram.h"   // Cherry: the profile's low_ram_place_part_mb (part_min), kept over Peanuts 0.2.0
 #include "vka_gmem.h"
@@ -67,9 +69,11 @@ static void logq_flush(void) {
 #include <sys/statvfs.h>
 #include "vka_holes.h"   // PEANUTS: ranges given back inside a placed segment
 #include "vka_pend.h"
+#include "vka_freed.h"   // 3DECKER-NX: the pool memory given back last (a GPU hang's lines)
 #include "vka_ss_copy.h"   // 3DECKER-NX
 #include "../../host/hle_savestate.h"
 #include "vka_ivlist.h"   // 3DECKER-NX: the copy mode's list of ranges copied
+#include "vka_upkeep.h"   // 3DECKER-NX: ranges not worth keeping, and the share copied again unchanged
 #include "../../host/plat/plat_guestmap.h"
 uint64_t nvn_sparse_gen(void);
 int nvn_sparse_since(const void *pool, uint64_t a, uint64_t n, uint64_t gen, uint64_t stamp);
@@ -80,6 +84,7 @@ static void fb_gone(uintptr_t lo, uintptr_t hi, int back);   // a pool's range f
 typedef struct { uintptr_t lo, hi; VkDeviceMemory mem; VkBuffer buf; VkDeviceAddress bda; int refs, fd_alias;
                  VkDeviceSize boff, mem_size;
                  void *mali_mapped;
+                 uint64_t id;   // 3DECKER-NX: this segment and no other, set as it enters the table (a VkDeviceMemory handle can come back for other memory: vw_sync)
                  uint8_t mali_cached; void *ahb; /* 3DECKER-NX: an alias of the copy mode's: its AHardwareBuffer (vka_ahb_alias.h) */ } seg_t;   // PEANUTS: boff, the offset of lo in buf: 0 in the table; a lookup's answer for a segment with holes is the part between two holes (lookup)
                                                // mali_mapped: non-NULL on a Mali shadow/staging buffer (DM_VK_MALI_STAGING): the persistent vkMapMemory pointer (lo is the guest address, NOT touched/remapped)
                                                // mali_cached: 1 when s.mem uses non-coherent HOST_CACHED memory requiring explicit flush/invalidate
@@ -118,10 +123,11 @@ static int sg_room(void) {   // room for one more segment; 0 = no memory (the ta
     if (!t) return 0;
     g_sg = t; g_sgcap = c; return 1;
 }
+static uint64_t g_sg_id;   // 3DECKER-NX: (seg_t.id, under g_rw)
 static int sg_insert(const seg_t *s) {   // caller holds g_rw for writing; 0 = no memory, not inserted
     if (!sg_room()) return 0;
     atomic_fetch_add(&g_sg_gen, 1);
-    int i = sg_find(s->lo) + 1; memmove(&g_sg[i + 1], &g_sg[i], (size_t)(g_nsg - i) * sizeof *g_sg); g_sg[i] = *s; g_nsg++;
+    int i = sg_find(s->lo) + 1; memmove(&g_sg[i + 1], &g_sg[i], (size_t)(g_nsg - i) * sizeof *g_sg); g_sg[i] = *s; g_sg[i].id = ++g_sg_id; g_nsg++;
     return 1;
 }
 
@@ -843,13 +849,20 @@ static void holes_cut(uintptr_t lo, uintptr_t hi) {   // no address of [lo, hi) 
 }
 static int compact(uintptr_t lo, uintptr_t hi);
 // PEANUTS end
+// 3DECKER-NX: the give-backs noted for a GPU hang's lines (vka_freed.h)
+static vkfr_ring g_freed; static pthread_mutex_t g_freed_mu = PTHREAD_MUTEX_INITIALIZER;
+typedef struct { seg_t s; uint64_t freed_id; } mali_gone;
+static uint64_t freed_note(const seg_t *s, uint64_t fence) {
+    pthread_mutex_lock(&g_freed_mu); uint64_t id = vkfr_add(&g_freed, s->bda, s->hi - s->lo, s->lo, fence, mono_ns()); pthread_mutex_unlock(&g_freed_mu); return id;
+}
 static void mali_seg_destroy(void *arg) {
-    seg_t *s = (seg_t *)arg;
-    if (s) {
+    mali_gone *g = arg; seg_t *s = &g->s;
+    if (g) {
+        pthread_mutex_lock(&g_freed_mu); vkfr_done(&g_freed, g->freed_id); pthread_mutex_unlock(&g_freed_mu);
         if (s->mali_mapped) vk.vkUnmapMemory(V.dev, s->mem);
         vk.vkDestroyBuffer(V.dev, s->buf, NULL);
         vk.vkFreeMemory(V.dev, s->mem, NULL);
-        free(s);
+        free(g);
     }
 }
 // DM_VK_DEFER_FREE=1 (off by default): a give-back frees the pool's buffer and memory once the GPU is past the last fence (vka_after) instead of waiting for it first. The game
@@ -910,9 +923,9 @@ static void unplace(const seg_t *sp) {
         static int nl; if (nl++ < 4) VLOG("Mali shadow buffer %#lx+%#zx given back (DM_VK_MALI_STAGING)", (unsigned long)s.lo, n);
         vka_mali_sync_invalidate_range((uint64_t)s.lo, (uint64_t)n);
         atomic_fetch_add(&vka_seg_gen, 1);
-        seg_t *copy = malloc(sizeof *copy);
+        mali_gone *copy = malloc(sizeof *copy);
         if (copy) {
-            *copy = s;
+            copy->s = s; copy->freed_id = freed_note(&s, vka_fence_last());
             vka_after(vka_fence_last() + 1, mali_seg_destroy, copy);
         } else {
             uint64_t fence = vka_fence_last();
@@ -1261,6 +1274,31 @@ void vka_mem_describe_gpu(uint64_t va, char *out, size_t n) {
     else snprintf(out, n, "no placed segment's buffer (%d segments)", g_nsg);
     pthread_rwlock_unlock(&g_rw);
 }
+// 3DECKER-NX: the same for a GPU hang's fault address, with the memory given back last (FIFA 23 on Mali stops at a read of an address no line names: freed memory, or a bad
+// argument?). The locks are only tried, for 20 ms: the thread that declares the hang may hold one
+static int try_ms(int (*take)(void)) { for (int i = 0; i < 20; i++) { if (!take()) return 1; usleep(1000); } return 0; }
+static int take_rw(void) { return pthread_rwlock_tryrdlock(&g_rw); }
+static int take_freed(void) { return pthread_mutex_trylock(&g_freed_mu); }
+void vka_mem_describe_fault(uint64_t va, char *out, size_t n) {
+    size_t o = 0; out[0] = 0;
+    if (try_ms(take_freed)) {
+        const vkfr_ent *e = vkfr_find(&g_freed, va);
+        if (e) o = (size_t)snprintf(out, n, "in pool memory given back %.3f s ago (guest %#llx+%#llx, +%#llx, after fence %llu, %s); now ", (mono_ns() - e->t_ns) / 1e9, (unsigned long long)e->guest,
+                                    (unsigned long long)e->size, (unsigned long long)(va - e->bda), (unsigned long long)e->fence, e->freed ? "freed" : "not freed yet");
+        else o = (size_t)snprintf(out, n, "in none of the last %llu pools given back; ", (unsigned long long)(g_freed.n < VKFR_N ? g_freed.n : VKFR_N));
+        pthread_mutex_unlock(&g_freed_mu);
+    }
+    if (o >= n) return;
+    if (!try_ms(take_rw)) { snprintf(out + o, n - o, "the segment table is busy"); return; }
+    pthread_rwlock_unlock(&g_rw); vka_mem_describe_gpu(va, out + o, n - o);
+}
+// The words the GPU's copy of a guest address holds (an indirect draw's arguments), as the CPU sees them: 0 when it is not in a Mali segment
+int vka_mem_gpu_words(uint64_t addr, uint32_t *w, int nw) {
+    if (!try_ms(take_rw)) return 0;
+    int i = sg_find((uintptr_t)addr), ok = i >= 0 && addr >= g_sg[i].lo && addr < g_sg[i].hi && (uint64_t)nw * 4 <= g_sg[i].hi - addr && g_sg[i].mali_mapped;
+    if (ok) memcpy(w, (const uint8_t *)g_sg[i].mali_mapped + (addr - g_sg[i].lo), (size_t)nw * 4);
+    pthread_rwlock_unlock(&g_rw); return ok;
+}
 uint64_t vka_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off) {
     seg_t tmp; const seg_t *g = lookup((uintptr_t)addr, &tmp); uint64_t n = 0;
     if (g) { n = g->hi - addr; if (n > len) n = len; *buf = g->buf; *off = addr - g->lo + g->boff; }   // PEANUTS: boff
@@ -1276,14 +1314,19 @@ uint64_t nvn_sparse_run(uint64_t addr, uint64_t len, uint64_t *physical);
 // a stale key. Only the thread that owns the global lookup cache (vka_mem_rec_thread) reads or writes the slots
 typedef struct { uint64_t addr, len, sg, vp, run; VkBuffer buf; VkDeviceSize off; } gar_ent;
 static gar_ent g_gar[4096];
+static vksg_front g_gfront;
 static uint64_t gpu_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off);
 uint64_t vka_gpu_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off) {
     if (!len || __builtin_thread_pointer() != atomic_load_explicit(&g_rlc_tp, memory_order_relaxed) || !VKA_ENV("DM_VK_GAR_MEMO", 1)) return gpu_addr_run(addr, len, buf, off);
     uint64_t sg = atomic_load_explicit(&g_sg_gen, memory_order_acquire), vp = nvn_sparse_gen();
+    uint64_t fb, fo, fr = vksg_run(&g_gfront, sg, addr, len, &fb, &fo);   // 3DECKER-NX: the last segments first (vka_segfront.h)
+    if (fr) { *buf = (VkBuffer)fb; *off = fo; return fr; }
     gar_ent *e = &g_gar[(addr ^ (len << 32 | len >> 32)) * 0x9E3779B97F4A7C15ull >> 52];   // (52: the top 12 bits, 4,096 slots)
     if (e->addr == addr && e->len == len && e->sg == sg && e->vp == vp) { *buf = e->buf; *off = e->off; return e->run; }
     uint64_t run = gpu_addr_run(addr, len, buf, off);
     if (run) *e = (gar_ent){addr, len, sg, vp, run, *buf, *off};
+    seg_t tmp; const seg_t *g = run ? lookup((uintptr_t)addr, &tmp) : NULL;   // (none: an address of a virtual pool, which only the table above keeps)
+    if (g) vksg_put(&g_gfront, sg, (vksg_seg){g->lo, g->hi, (uint64_t)g->buf, g->boff});
     return run;
 }
 static uint64_t gpu_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off) {
@@ -1315,8 +1358,13 @@ static uint64_t gpu_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDevic
 // for); the pieces are looked up again when the table of segments or the virtual pool's maps change (vka_gmem_gen). A gap with nothing mapped stays unbound and reads 0.
 // DM_VK_VWIN=0 turns it off (then a storage buffer is cut at its first run, as before)
 enum { VW_MAX = 24, VW_PIECES = 128, VW_GRAN = 65536 };
-typedef struct { uint64_t v, n; VkDeviceMemory mem; VkDeviceSize moff; } vpiece;
+typedef struct { uint64_t v, n; VkDeviceMemory mem; VkDeviceSize moff; uint64_t seg; } vpiece;   // seg: the segment's id (vw_seg_id; 0: not told apart)
 typedef struct { uint64_t lo, hi; VkBuffer buf; vka_gmem_gen_t gen; int np, ready; vpiece p[VW_PIECES]; } vwin;
+// 3DECKER-NX: a piece is the same as before only if it is of the same segment. Pool memory given back and placed again can get the freed VkDeviceMemory's handle (drivers hand
+// out pointers): the same handle, size and offset at the same virtual address looked like the binding the window had, so it stayed bound to the freed memory while the
+// submissions after it read it. The Switch 2 engine tells segments apart already. Found with a GPU that lags (dm/tools/tests/test_vwin_freed_memory.py), not by a game's
+// fault. DM_VK_VWIN_SEG=0 (restart): judged by the handle, as before
+static int vw_seg_id(void) { static int on = -1; if (on < 0) on = VKA_ENV("DM_VK_VWIN_SEG", 1) != 0; return on; }
 static vwin g_vw[VW_MAX]; static int g_nvw; static pthread_mutex_t g_vwmu = PTHREAD_MUTEX_INITIALIZER;
 static uint64_t vw_up(uint64_t n) { return (n + VW_GRAN - 1) & ~(uint64_t)(VW_GRAN - 1); }
 // The pieces of physical memory (each inside one segment) behind [lo, hi), by virtual address, merged where both the virtual and the memory offsets follow on; -1: a piece the granule
@@ -1336,14 +1384,14 @@ static int vw_pieces(uint64_t lo, uint64_t hi, vpiece *out, int cap, char *why, 
             if ((v - lo) % VW_GRAN || moff % VW_GRAN || moff + vw_up(n) > segsz) {
                 snprintf(why, nw, "piece at virtual +%#llx (%#llx bytes) is %#llx into its segment of %#llx bytes (sparse granule %u)", (unsigned long long)(v - lo), (unsigned long long)n, (unsigned long long)moff, (unsigned long long)segsz, VW_GRAN); return -1; }
             if (np && out[np - 1].mem == g->mem && out[np - 1].v + out[np - 1].n == v && out[np - 1].moff + out[np - 1].n == moff && !(out[np - 1].n % VW_GRAN)) out[np - 1].n += n;
-            else { if (np == cap) { snprintf(why, nw, "more than %d pieces", cap); return -1; } out[np++] = (vpiece){v, n, g->mem, moff}; }
+            else { if (np == cap) { snprintf(why, nw, "more than %d pieces", cap); return -1; } out[np++] = (vpiece){v, n, g->mem, moff, vw_seg_id() ? g->id : 0}; }
             done += n;
         }
         pos += k;
     }
     return np;
 }
-#define VW_SAME(a, b) ((a).v == (b).v && (a).n == (b).n && (a).mem == (b).mem && (a).moff == (b).moff)
+#define VW_SAME(a, b) ((a).v == (b).v && (a).n == (b).n && (a).mem == (b).mem && (a).moff == (b).moff && (a).seg == (b).seg)
 // Make the window's binds current (caller holds g_vwmu): the pieces it has that are gone are unbound, the new ones bound (both queued: vks_buf_bind); 1 = current
 static int vw_sync(vwin *w) {
     vka_gmem_gen_t gen = vka_gmem_gen();   // (read before the pieces: a change while they are looked up makes the next call look again)
@@ -1351,7 +1399,7 @@ static int vw_sync(vwin *w) {
     vpiece np[VW_PIECES]; char why[200]; int n = vw_pieces(w->lo, w->hi, np, VW_PIECES, why, sizeof why);
     if (n < 0) { static _Atomic int k; if (atomic_fetch_add(&k, 1) < 6) VRED("virtual window %#llx+%#llx: %s: the range stays cut at its first run", (unsigned long long)w->lo, (unsigned long long)(w->hi - w->lo), why); return 0; }
     for (int i = 0; i < w->np; i++) {
-        int keep = 0; for (int j = 0; j < n && !keep; j++) keep = VW_SAME(w->p[i], np[j]);
+        int keep = 0; for (int j = 0; j < n && !keep; j++) keep = VW_SAME(w->p[i], np[j]) || (vw_seg_id() && w->p[i].v == np[j].v && w->p[i].n == np[j].n);   // 3DECKER-NX: or bound again over the same range below (no unbind of it in the same batch)
         if (!keep) vks_buf_bind(w->buf, w->p[i].v - w->lo, vw_up(w->p[i].n), VK_NULL_HANDLE, 0);
     }
     int nb = 0;
@@ -1624,6 +1672,29 @@ static vkiv_list g_mali_ivs;
 static _Thread_local int g_m6e_up_src = M6E_SRC_TEX_UP;
 void vka_mali_up_src_set(int src) { g_m6e_up_src = (src >= 0 && src < M6E_SRC_N) ? src : M6E_SRC_TEX_UP; }
 int vka_mali_up_src_get(void) { return g_m6e_up_src; }
+// 3DECKER-NX: DM_VK_MALI_UPLOAD_HOT (live, default 0; with DM_VK_MALI_UPLOAD_OPT): 1 = a range the game writes before every submission is no longer write-protected each time (vka_upkeep.h)
+static vkuk_tab g_mali_hot;   // (under g_mali_cache_mu)
+static int mali_hot_on(void) { return vka_mali_upload_opt_on() && VKA_ENV("DM_VK_MALI_UPLOAD_HOT", 0); }
+// 3DECKER-NX: the share of the copies that changed nothing, looked at in one submission of VKUS_EVERY (DM_VK_MALI_UP_SAMPLE, live, default 1): the replay thread's, published at each submission
+static _Thread_local vkus g_up_look; static _Atomic uint64_t g_up_seen[VKUS_N], g_up_same[VKUS_N];
+static void up_look_begin(uint32_t sub) {
+    if (g_up_look.on) for (int i = 0; i < VKUS_N; i++) { atomic_store_explicit(&g_up_seen[i], g_up_look.seen[i], memory_order_relaxed); atomic_store_explicit(&g_up_same[i], g_up_look.same[i], memory_order_relaxed); }
+    g_up_look.on = 0; if (VKA_ENV("DM_VK_MALI_UP_SAMPLE", 1)) vkus_begin(&g_up_look, sub);
+}
+static inline void up_look(const uint8_t *shadow, uint64_t from, uint64_t n) {
+    if (!g_up_look.on) return;
+    int s = g_m6e_up_src;
+    vkus_look(&g_up_look, s == M6E_SRC_TEX_UP ? VKUS_TEX : s == M6E_SRC_UBO || s == M6E_SRC_SSBO ? VKUS_SHADER : s == M6E_SRC_TBUF || n >= 65536 ? VKUS_KEEP : VKUS_SMALL, shadow, (const uint8_t *)(uintptr_t)from, n, now_ns);
+}
+void vka_mali_up_share(char *b, size_t n) {   // for the "pace cost" line, over the run so far; "" before the first look
+    uint64_t a = 0, s = 0, c[VKUS_N], d[VKUS_N]; b[0] = 0;
+    for (int i = 0; i < VKUS_N; i++) { a += c[i] = atomic_load_explicit(&g_up_seen[i], memory_order_relaxed); s += d[i] = atomic_load_explicit(&g_up_same[i], memory_order_relaxed); }
+    if (!a) return;
+    #define PC(i) c[i] / 1048576.0, c[i] ? 100.0 * (double)d[i] / (double)c[i] : 0.0
+    snprintf(b, n, "; copied again unchanged %.0f %% of %.0f MB looked at (large read-only %.0f MB %.0f %%, small %.0f MB %.0f %%, shader buffers %.0f MB %.0f %%, textures %.0f MB %.0f %%)",
+             100.0 * (double)s / (double)a, a / 1048576.0, PC(VKUS_KEEP), PC(VKUS_SMALL), PC(VKUS_SHADER), PC(VKUS_TEX));
+    #undef PC
+}
 
 static _Atomic uint32_t g_mali_sync_epoch = 1;
 static _Atomic uint32_t g_mali_iv_gen = 1;
@@ -2051,6 +2122,7 @@ void vka_mali_sync_reset(void) {
         atomic_fetch_add_explicit(&g_m5b_diag.auth_surviving_resets, 1, memory_order_relaxed);
     atomic_fetch_add_explicit(&g_m5b_diag.sync_cache_resets, 1, memory_order_relaxed);
     atomic_fetch_add_explicit(&g_mali_sync_epoch, 1, memory_order_relaxed);
+    up_look_begin(atomic_load_explicit(&g_mali_sync_epoch, memory_order_relaxed));   // 3DECKER-NX
     int keep_dirty = vka_mali_upload_opt_on();
     pthread_mutex_lock(&g_mali_cache_mu);
     if (keep_dirty) {
@@ -2162,6 +2234,7 @@ static void mali_sync_dir(uint64_t addr, uint64_t size, int to_gpu) {
                         if (memcmp(shadow, (const void *)(uintptr_t)cur, (size_t)chunk) == 0)
                             atomic_fetch_add_explicit(&g_m5b_diag.up_unchanged_bytes[src], chunk, memory_order_relaxed);
                     }
+                    up_look(shadow, cur, chunk);   // 3DECKER-NX
                     mali_up_copy(shadow, (const void *)(uintptr_t)cur, (size_t)chunk);
                     if (g_sg[i].mali_cached) mali_flush_range(g_sg[i].mem, off, chunk, g_sg[i].mem_size);
                     atomic_fetch_add_explicit(&g_m5b_diag.bytes_to_gpu, chunk, memory_order_relaxed);
@@ -2204,6 +2277,7 @@ static void mali_sync_dir(uint64_t addr, uint64_t size, int to_gpu) {
                     if (memcmp(shadow, (const void *)(uintptr_t)physical, (size_t)chunk) == 0)
                         atomic_fetch_add_explicit(&g_m5b_diag.up_unchanged_bytes[src], chunk, memory_order_relaxed);
                 }
+                up_look(shadow, physical, chunk);   // 3DECKER-NX
                 mali_up_copy(shadow, (const void *)(uintptr_t)physical, (size_t)chunk);
                 if (g_sg[j].mali_cached) mali_flush_range(g_sg[j].mem, off, chunk, g_sg[j].mem_size);
                 atomic_fetch_add_explicit(&g_m5b_diag.bytes_to_gpu, chunk, memory_order_relaxed);
@@ -2245,7 +2319,7 @@ void vka_mali_sync_to_gpu_preserve_auth(uint64_t addr, uint64_t size) {
 }
 
 static void mali_iv_insert_locked(uint64_t lo, uint64_t hi, uint64_t stamp, uint64_t vgen, const void *span, uint8_t is_vpool) {
-    if (vkiv_add(&g_mali_ivs, lo, hi, stamp, vgen, span, is_vpool)) atomic_fetch_add_explicit(&g_m5b_diag.sync_cache_collisions, 1, memory_order_relaxed);
+    if (vkiv_add(&g_mali_ivs, lo, hi, stamp, vgen, span, is_vpool, mali_hot_on())) atomic_fetch_add_explicit(&g_m5b_diag.sync_cache_collisions, 1, memory_order_relaxed);
 }
 
 void vka_mali_sync_ro(uint64_t addr, uint64_t size) {
@@ -2253,7 +2327,8 @@ void vka_mali_sync_ro(uint64_t addr, uint64_t size) {
 
     if (VKA_ENV("DM_VK_MALI_INTERVAL_CACHE", 1)) {
         uint64_t end = (size > UINT64_MAX - addr) ? UINT64_MAX : addr + size;
-        int upload_opt = vka_mali_upload_opt_on();
+        int upload_opt = vka_mali_upload_opt_on(), hot = mali_hot_on(), src = vka_mali_up_src_get();
+        int keep = upload_opt && (src == M6E_SRC_TBUF || size >= 65536) && src != M6E_SRC_UBO && src != M6E_SRC_SSBO;
         uint64_t gaps_lo[16], gaps_hi[16];
         int ngaps = 0;
         uint32_t gen_before = 0;
@@ -2268,6 +2343,7 @@ void vka_mali_sync_ro(uint64_t addr, uint64_t size) {
         }
         if (l < g_mali_ivs.n && g_mali_ivs.v[l].lo <= addr && g_mali_ivs.v[l].hi >= end) {
             uint64_t st = g_mali_ivs.v[l].stamp;
+            if (hot && keep && st) vkuk_hit(&g_mali_hot, addr, end, atomic_load_explicit(&g_mali_sync_epoch, memory_order_relaxed));   // 3DECKER-NX
             pthread_mutex_unlock(&g_mali_cache_mu);
             atomic_fetch_add_explicit(&g_m5b_diag.sync_cache_hits, 1, memory_order_relaxed);
             if (upload_opt && st) {
@@ -2299,6 +2375,7 @@ void vka_mali_sync_ro(uint64_t addr, uint64_t size) {
             gaps_hi[ngaps] = end;
             ngaps++;
         }
+        if (hot && keep) keep = vkuk_protect(&g_mali_hot, addr, end, atomic_load_explicit(&g_mali_sync_epoch, memory_order_relaxed));   // 3DECKER-NX
         pthread_mutex_unlock(&g_mali_cache_mu);
         atomic_fetch_add_explicit(&g_m5b_diag.sync_cache_misses, 1, memory_order_relaxed);
 
@@ -2309,10 +2386,9 @@ void vka_mali_sync_ro(uint64_t addr, uint64_t size) {
 
         uint64_t st = 0, vg = 0;
         const void *sp = NULL;
-        int src = vka_mali_up_src_get();
         /* Write-protect TBUF and large (>=64 KiB) read-mostly buffers (physical or virtual-pool) for
          * cross-submission persistence; small dynamic VERTEX/INDEX/UBO and RW SSBO use same-submission caching only. */
-        if (upload_opt && (src == M6E_SRC_TBUF || size >= 65536) && src != M6E_SRC_UBO && src != M6E_SRC_SSBO) {
+        if (keep) {
             if (!is_vp) {
                 sp = nvn_dirty_span((const void *)(uintptr_t)addr, (size_t)size);
                 if (sp) {
@@ -2326,6 +2402,9 @@ void vka_mali_sync_ro(uint64_t addr, uint64_t size) {
             }
         }
 
+        // 3DECKER-NX: a range kept past this submission is copied whole after its stamp. The parts copied before (a smaller range of the same buffer) were left out here, and a
+        // write of the game to them between that copy and the stamp was then older than the stamp: no later submission copied it, until the next write to those pages
+        if (st) { gaps_lo[0] = addr; gaps_hi[0] = end; ngaps = 1; }
         for (int g = 0; g < ngaps; g++)
             mali_sync_ro_subtract_gpu_auth(gaps_lo[g], gaps_hi[g] - gaps_lo[g]);
 
@@ -2776,6 +2855,33 @@ static int pool_need(const void *addr, uint64_t len, const char *why, int join, 
         if (lg) placed_line(tot);
     }
 }
+// 3DECKER-NX: DM_VK_MALI_JOIN (live; default the profile's mali_copy_join, the games whose reports show the fault): 1 = the copy mode joins a pool's parts (join_shadow), 0 = it joins nothing, as before
+static int join_shadow_on(void) { return VKA_ENV("DM_VK_MALI_JOIN", DM_GAME_MALI_COPY_JOIN) != 0; }
+// 3DECKER-NX begin: the replay thread found [a, a + n), which the GPU is given, in more than one segment (vka_draw.c short_fix): its parts are asked to be joined again, after a
+// growing wait (vka_short.h), when it lies in one pool. An ask made earlier may have been refused for memory, or dropped, and pool_need's record of the asks with nothing left to
+// place kept this thread from asking again. A range across the pools of the game is left as it is: joining neighbours would make one segment of pools that come and go
+// on their own. 1 = in one pool
+int vka_mem_short(uint64_t a, uint64_t n, const char *why) {
+    static vksr_ask tab[VKSR_ASKS];
+    int due, found = 0; int rj = 0, np = 0; if (!n || n > VKSR_JOIN_MAX) return 0;
+    vksr_ask *k = vksr_at(tab, a, n, mono_ns(), &due); if (!k) return 0;
+    if (!due) return k->in;
+    int q = 0, joins = (!V.mali_staging || join_shadow_on()) && VKA_ENV("DM_VK_SHORT_RANGE", 1) != 3;   // (the copy mode without joins: an ask would only wait the queue idle to be refused)
+    pthread_mutex_lock(&g_pmu);
+    for (int i = 0; i < g_npool && !found; i++) if (g_pool[i].mem <= a && a + n <= g_pool[i].mem + g_pool[i].size) {
+        found = 1; if (!joins) break;
+        if (g_pool[i].lazy == 1 && parts_placed(&g_pool[i], (uintptr_t)a, (uintptr_t)(a + n))) q = join_queue(g_pool[i].id, (uintptr_t)a, (uintptr_t)(a + n), why);
+        else if (g_pool[i].lazy == 1) np = 1;   // (a part of it not placed yet)
+        else if (!g_pool[i].lazy) rj = 1;       // (placed whole after parts, which drops the joins its asks queued)
+    }
+    pthread_mutex_unlock(&g_pmu);
+    k->in = found;
+    if (rj) rjoin_queue((uintptr_t)a, (uintptr_t)(a + n), why);
+    if (np) vka_pool_need_nowait((const void *)(uintptr_t)a, n, why);
+    if (q) { static _Atomic int nl; if (atomic_fetch_add(&nl, 1) < 8) VLOG("%#llx+%#llx (%s) lies across parts of its memory pool when it is used: they are asked to be joined (ask %d)", (unsigned long long)a, (unsigned long long)n, why, k->tries); }
+    return found;
+}
+// 3DECKER-NX end
 // PEANUTS: 1 = a pool the game has not finalized overlaps [lo, hi) (the first found into *mem, *size); takes g_pmu
 static int pool_over(uintptr_t lo, uintptr_t hi, uintptr_t *mem, uint64_t *size) {
     int live = 0;
@@ -2871,8 +2977,54 @@ void mtl_pool_del(const void *mem) {
 // Joining parts (see above). Segments k0..k1 (end to end, held by this pool alone: l) into one: a new allocation of the guest type mapped placed over their range with
 // their bytes. Caller holds g_pl, on the replay thread at a submission's start with the queue idle (vka_mem_join_due). 1 = joined, 0 = not (the parts as they were)
 static void join_finish(seg_t *sp, seg_t *old, int cnt, seglist *l);
+// 3DECKER-NX begin: joining parts in the copy mode (DM_VK_MALI_STAGING): one buffer over the parts with the parts' bytes. The guest's pages are its own there and stay as they are;
+// what moves is the GPU's copy, which can hold bytes the guest does not have yet (g_gpu_auth), so it is read from the old buffers and not from the guest. The tables of what
+// is current (g_mali_ivs, g_gpu_auth) go by address and stay true. The table's write lock is held from the first byte read to the new segment in the table, so no CPU copy
+// into an old buffer is lost. Only parts in cached memory (reading back the other kind is far too slow), without a range given back inside. Before this the copy mode joined nothing: a
+// draw whose indices lay across two parts was skipped for good, and a storage buffer or vertex stream there was cut (Pirate Warriors 4 #3629, Three Houses #3335, Kirby #1271).
+// Only for the games that ask for it (join_shadow_on): no Mali phone here to see what a join costs in the others
+static int join_shadow(int k0, int k1, seglist *l) {
+    if (!join_shadow_on()) return 0;
+    uintptr_t lo = g_sg[k0].lo, hi = g_sg[k1].hi; size_t n = hi - lo; int cnt = k1 - k0 + 1;
+    for (int k = k0; k <= k1; k++) if (!g_sg[k].mali_mapped || g_sg[k].ahb || g_sg[k].fd_alias) return 0;
+    if (!VKA_ENV("DM_VK_MALI_HOST_CACHED", V.mali_policy >= 2 ? 1 : 0)) return 0;
+    seg_t s = {lo, hi, .refs = 1}; VkMemoryRequirements mr; void *p = NULL; uint32_t mt = UINT32_MAX;
+    if (!(s.buf = seg_buffer(n))) return 0;
+    vk.vkGetBufferMemoryRequirements(V.dev, s.buf, &mr);
+    for (uint32_t i = 0; i < V.memp.memoryTypeCount && mt == UINT32_MAX; i++)
+        if (mr.memoryTypeBits >> i & 1 && (V.memp.memoryTypes[i].propertyFlags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) && (V.memp.memoryTypes[i].propertyFlags & VK_MEMORY_PROPERTY_HOST_CACHED_BIT)) mt = i;   // (as place)
+    VkMemoryAllocateFlagsInfo af = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_FLAGS_INFO, .flags = VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT};
+    VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .pNext = V.bda ? &af : NULL, .allocationSize = mr.size, .memoryTypeIndex = mt};
+    seg_t *old = malloc((size_t)cnt * sizeof *old);
+    if (!old || mt == UINT32_MAX || vk.vkAllocateMemory(V.dev, &ai, NULL, &s.mem)) {
+        VRED("joining pool memory %#lx+%#zx (copy mode): no allocation for it (%.2f GiB placed): its %d parts stay apart", (unsigned long)lo, n, g_placed_bytes / 1073741824.0, cnt);
+        vk.vkDestroyBuffer(V.dev, s.buf, NULL); free(old); return 0;
+    }
+    vk.vkBindBufferMemory(V.dev, s.buf, s.mem, 0);
+    if (vk.vkMapMemory(V.dev, s.mem, 0, VK_WHOLE_SIZE, 0, &p) || !p) { vk.vkDestroyBuffer(V.dev, s.buf, NULL); vk.vkFreeMemory(V.dev, s.mem, NULL); free(old); return 0; }
+    s.mali_cached = !(V.memp.memoryTypes[mt].propertyFlags & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT); s.mem_size = mr.size; s.mali_mapped = p;
+    if (V.bda) { VkBufferDeviceAddressInfo bai = {VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO, .buffer = s.buf}; s.bda = vk.vkGetBufferDeviceAddress(V.dev, &bai); }
+    pthread_rwlock_wrlock(&g_rw);
+    if (vkh_over(&g_hole, lo, hi)) { pthread_rwlock_unlock(&g_rw); vk.vkUnmapMemory(V.dev, s.mem); vk.vkDestroyBuffer(V.dev, s.buf, NULL); vk.vkFreeMemory(V.dev, s.mem, NULL); free(old); return 0; }
+    memcpy(old, &g_sg[k0], (size_t)cnt * sizeof *old);
+    for (int i = 0; i < cnt; i++) {
+        size_t m = old[i].hi - old[i].lo;
+        if (old[i].mali_cached && mali_inval_range(old[i].mem, 0, m, old[i].mem_size)) { pthread_rwlock_unlock(&g_rw); vk.vkUnmapMemory(V.dev, s.mem); vk.vkDestroyBuffer(V.dev, s.buf, NULL); vk.vkFreeMemory(V.dev, s.mem, NULL); free(old); return 0; }
+        memcpy((uint8_t *)p + (old[i].lo - lo), old[i].mali_mapped, m);
+    }
+    if (s.mali_cached) mali_flush_range(s.mem, 0, n, s.mem_size);
+    atomic_fetch_add(&g_sg_gen, 1); atomic_fetch_add(&vka_seg_gen, 1);
+    memmove(&g_sg[k0], &g_sg[k1 + 1], (size_t)(g_nsg - k1 - 1) * sizeof *g_sg); g_nsg -= cnt;
+    sg_insert(&s);
+    pthread_rwlock_unlock(&g_rw);
+    for (int i = 0; i < cnt; i++) {   // (the queue is idle; a copy another thread is recording may still name a part: freed with the submission that begins now, as unplace does)
+        mali_gone *c = malloc(sizeof *c); if (c) { c->s = old[i]; c->freed_id = freed_note(&old[i], vka_fence_last()); vka_after(vka_fence_last() + 1, mali_seg_destroy, c); } else seg_free(&old[i], 1, 0); }
+    join_finish(&s, old, cnt, l);
+    return 1;
+}
+// 3DECKER-NX end
 static int join(int k0, int k1, seglist *l) {
-    if (V.mali_staging || g_sg[k0].mali_mapped) return 0;
+    if (V.mali_staging || g_sg[k0].mali_mapped) return join_shadow(k0, k1, l);   // 3DECKER-NX
     uintptr_t lo = g_sg[k0].lo, hi = g_sg[k1].hi; size_t n = hi - lo; int cnt = k1 - k0 + 1;
     seg_t s = {lo, hi, .refs = 1}; VkMemoryRequirements mr; VkResult r; void *p = NULL;
     if (!(s.buf = seg_buffer(n))) return 0;
@@ -2947,7 +3099,9 @@ static void join_finish(seg_t *sp, seg_t *old, int cnt, seglist *l) {
     }
     pthread_mutex_unlock(&g_pmu);
     s.refs = nrefs > 0 ? nrefs : 1;
-    pthread_rwlock_wrlock(&g_rw); sg_insert(&s); pthread_rwlock_unlock(&g_rw);   // (the placed bytes are the same)
+    pthread_rwlock_wrlock(&g_rw);
+    { int at = sg_find(lo); if (at >= 0 && at < g_nsg && g_sg[at].lo == lo) g_sg[at].refs = s.refs; else sg_insert(&s); }   // 3DECKER-NX: join_shadow's is in the table already   // (the placed bytes are the same)
+    pthread_rwlock_unlock(&g_rw);
     if (l) {
         int w = 0; for (int j = 0; j < l->n; j++) { int gone = 0; for (int i = 0; i < cnt; i++) if (l->lo[j] == old[i].lo) gone = 1; if (!gone) l->lo[w++] = l->lo[j]; }
         l->n = w;
@@ -2961,7 +3115,7 @@ static void join_finish(seg_t *sp, seg_t *old, int cnt, seglist *l) {
 // pool placed by parts stayed apart on such a driver: Kirby and the Forgotten Land on the Adreno 740's system driver skipped the draws of textures in its 1.4 GiB pool
 // that lie across a 16 MiB part's end (missing background textures; `which are not joined (a part is an exported alias)`, 2026-11-13)
 static int join_alias(int k0, int k1, seglist *l) {
-    if (V.mali_staging) return 0;   // 3DECKER-NX: the copy mode joins nothing (join, above), its aliases neither
+    if (V.mali_staging) return 0;   // 3DECKER-NX: the copy mode joins its own copies (join_shadow), not its aliases
     uintptr_t lo = g_sg[k0].lo, hi = g_sg[k1].hi; size_t n = hi - lo; int cnt = k1 - k0 + 1;
     vka_fd_memory ex; VkResult r = vka_fd_create(&vk, V.pd, V.dev, &V.memp, n, V.bda, &ex);
     if (r) { VRED("joining pool memory %#lx+%#zx (exported alias): no allocation for it (%d; %.2f GiB placed): its %d parts stay apart", (unsigned long)lo, n, r, g_placed_bytes / 1073741824.0, cnt); return 0; }

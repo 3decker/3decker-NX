@@ -3,6 +3,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import hostcc  # the POSIX calls a Windows C library lacks
 
 GFX = Path(__file__).resolve().parents[2] / "gfx"
 
@@ -62,6 +63,7 @@ static void mtl_pool_need(const void *p, uint64_t n, const char *why) {
 }
 typedef struct { uintptr_t lo, hi; VkBuffer buf; uint32_t head; VkDeviceAddress bda; } seg_view;
 static seg_view sg[2];
+static int short_fix(uint64_t addr, uint64_t want, uint64_t run, int writes, int whole_pool, const char *what, VkBuffer *b, VkDeviceSize *o) { return 0; }   // no copy of a cut range here (test_short_ranges.py)
 static const seg_view *lookup(uintptr_t a, seg_view *tmp) {
     for (int i = 0; i < 2; i++) if (sg[i].lo <= a && a < sg[i].hi) return sg + i;
     return NULL;
@@ -260,7 +262,7 @@ int main(void) {
     assert(filled == 16 && fill_offset == 0xff0 && !errors);
     filled = zeroed = 0; copied = 48; copies = 2;   // (as before this block: the counts go on below)
     VkDescriptorBufferInfo bi;
-    assert(ssbo_desc(va + 0xff0, 48, 0, &bi, &p) && bi.buffer == 2 && bi.offset == 0x1ff0 && bi.range == 48);
+    assert(ssbo_desc(va + 0xff0, 48, 0, 0, &bi, &p) && bi.buffer == 2 && bi.offset == 0x1ff0 && bi.range == 48);
     assert(mdi_ranges(va + 0xff0, va, 3, 20, 20, &b, &o, &cb, &co) && o == 0x1ff0 && co == 0x1000);
     assert(!mdi_ranges(va + 0x1ff0, va, 3, 20, 20, &b, &o, &cb, &co));
     assert(!mdi_ranges(va + 1, va, 1, 16, 16, &b, &o, &cb, &co));
@@ -359,20 +361,20 @@ int main(void) {
     copied = copies = 0;
     buf_update(phys, va + 0x1ff0, 48);
     assert(copied == 48 && copies == 2 && write_dst == pa);
-    assert(!ssbo_desc(va + 0x1ff0, 48, 0, &bi, &p));
+    assert(!ssbo_desc(va + 0x1ff0, 48, 0, 0, &bi, &p));
     assert(errors == 2);
     // A pointer from a uniform buffer has no size. Its store past a page break must not be cut off.
-    assert(ssbo_desc(va + 0x1ff0, 0, 0, &bi, &p) && bi.buffer == 2 && bi.range == 16);  // no view: the first piece
+    assert(ssbo_desc(va + 0x1ff0, 0, 0, 0, &bi, &p) && bi.buffer == 2 && bi.range == 16);  // no view: the first piece
     view_lo = va; view_hi = va + 0x3000;
-    assert(ssbo_desc(va + 0x1ff0, 0, 0, &bi, &p) && bi.buffer == 9 && bi.offset == 0x1ff0 && bi.range == 0x1010 && p == pa + 0x2ff0);
-    assert(ssbo_desc(va + 0x1ff0, 48, 0, &bi, &p) && bi.buffer == 9 && bi.range == 48);
-    assert(ssbo_desc(va + 0x100, 64, 0, &bi, &p) && bi.buffer == 2 && bi.range == 64);  // one piece: bound directly
+    assert(ssbo_desc(va + 0x1ff0, 0, 0, 0, &bi, &p) && bi.buffer == 9 && bi.offset == 0x1ff0 && bi.range == 0x1010 && p == pa + 0x2ff0);
+    assert(ssbo_desc(va + 0x1ff0, 48, 0, 0, &bi, &p) && bi.buffer == 9 && bi.range == 48);
+    assert(ssbo_desc(va + 0x100, 64, 0, 0, &bi, &p) && bi.buffer == 2 && bi.range == 64);  // one piece: bound directly
     view_lo = view_hi = 0;
     errors = 2;
     sparse_buffer_need(va + 0x1ff0, 48);
     assert(recorded == 96 && need == pa);
     vpt_set(&v, 0, 0x1000, phys + 0x4000);
-    assert(ssbo_desc(va, 64, 0, &bi, &p) && bi.offset == 0x4000);
+    assert(ssbo_desc(va, 64, 0, 0, &bi, &p) && bi.offset == 0x4000);
     p_draw_idx remapped = {va, 3, 1};
     assert(index_range(&remapped, 0, 2, &b, &o) && b == 2 && o == 0x4000);
     pending = pa + 0x1000;
@@ -380,14 +382,14 @@ int main(void) {
     pending = pa + 0x4004;
     assert(index_pending(va, 6, 0));
     sg[1].head = 0x100; seg_gen++;
-    assert(ssbo_desc(va, 64, 0, &bi, &p) && bi.offset == 0x4100 && p == pa + 0x4000);
+    assert(ssbo_desc(va, 64, 0, 0, &bi, &p) && bi.offset == 0x4100 && p == pa + 0x4000);
     sg[1].head = 0; seg_gen++;
     vpt_set(&v, 0, 0x1000, NULL);
     assert(!index_range(&remapped, 0, 2, &b, &o));
     assert(!index_pending(va, 6, 0));
     pending = 0;
-    assert(!ssbo_desc(va, 64, 0, &bi, &p));
-    assert(ssbo_desc(pa, 64, 0, &bi, &p) && bi.offset == 0);
+    assert(!ssbo_desc(va, 64, 0, 0, &bi, &p));
+    assert(ssbo_desc(pa, 64, 0, 0, &bi, &p) && bi.offset == 0);
     assert(p == pa);
     sparse_buffer_need(va + 0x3000, 64);  // recorded before mapping
     assert(recorded == 96);

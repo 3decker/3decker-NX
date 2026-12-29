@@ -49,10 +49,12 @@ _Static_assert(VKA_PW_TOPO_MAX == VK_PRIMITIVE_TOPOLOGY_PATCH_LIST && VKA_PW_POL
 // A small map from a byte key to a value (layouts, pipelines): open addressing on the key's hash, keys copied
 typedef struct { uint64_t h; void *key; void *val; } ment;
 typedef struct { ment *e; size_t cap, n, klen; } kmap;
-static void *km_get(kmap *m, const void *key, uint64_t h) {
+// 3DECKER-NX: n: the key's first bytes that say it all (the rest is zero in every key of the map)
+static inline void *km_getn(const kmap *m, const void *key, size_t n, uint64_t h) {
     if (!m->cap) return NULL;
-    for (size_t i = h & (m->cap - 1);; i = (i + 1) & (m->cap - 1)) { if (!m->e[i].key) return NULL; if (m->e[i].h == h && !memcmp(m->e[i].key, key, m->klen)) return m->e[i].val; }
+    for (size_t i = h & (m->cap - 1);; i = (i + 1) & (m->cap - 1)) { if (!m->e[i].key) return NULL; if (m->e[i].h == h && !memcmp(m->e[i].key, key, n)) return m->e[i].val; }
 }
+static void *km_get(kmap *m, const void *key, uint64_t h) { return km_getn(m, key, m->klen, h); }
 static void km_put(kmap *m, const void *key, uint64_t h, void *val) {
     if (2 * (m->n + 1) > m->cap) {
         size_t nc = m->cap ? 2 * m->cap : 256; ment *n = calloc(nc, sizeof *n);
@@ -2197,6 +2199,7 @@ static uint64_t *g_pl_set; static size_t g_pl_cap, g_pl_n;   // the programs kno
 static pthread_mutex_t g_pl_mu = PTHREAD_MUTEX_INITIALIZER;
 static _Atomic uint32_t g_pairs_done, g_learn_done; static _Atomic int g_prep_depth_zero = -1;   // -1: no run has said yet
 static char g_pcl_path[1100], g_pl_path[1200]; static uint64_t g_pcl_saved, g_pcl_save_ns;
+static pstamp g_pcl_stamp; static int g_pcl_held;   // 3DECKER-NX: the stamp of the last save and what that save wrote (1 the main file, 2 the delta, 0 none this run or a cache too large to write): what g_pcl_saved counts is in the files
 static char g_pcd_path[1200]; static uint32_t g_learn_main; static int g_pcl_fold;   // PEANUTS: the in-game parts cache's file, the learned programs the main file holds, a delta merged at the start (pcl_fold saves the main file)
 static _Atomic uint64_t g_pcl_bytes; static _Atomic uint32_t g_pcl_at; static _Atomic int g_pp_cut;   // 3DECKER-NX: the main parts cache's size at the last read or save, the programs the step had finished then; the list ended at its budget (PSTAMP_CUT)
 static _Atomic uint64_t g_pp_made, g_pp_none, g_pp_ns, g_pp_quick;   // PEANUTS: g_pp_quick
@@ -2456,6 +2459,20 @@ static void pcl_save(int force) {
     }
     if (!g_pcl || !g_pcl_path[0]) return;
     uint64_t made = atomic_load(&g_pcl_made);
+    // 3DECKER-NX: nothing made since the last save, but it may have copied the cache while the step's last programs ended, with a stamp some programs short: walked again at the
+    // next start. The files hold them all, so the stamp alone is written. The count of parts made is read after the programs': a program done is then among the parts saved
+    if (made == g_pcl_saved && force && g_pcl_held) {
+        pstamp st = g_pcl_stamp; st.pairs_done = atomic_load(&g_pairs_done); st.learn_done = atomic_load(&g_learn_done);
+        if (g_pcl_held == 1) st.learn_main = st.learn_done | (st.learn_main & (PSTAMP_LM_SET | PSTAMP_CUT));
+        made = atomic_load(&g_pcl_made);
+        if (made == g_pcl_saved && (st.pairs_done > g_pcl_stamp.pairs_done || st.learn_done > g_pcl_stamp.learn_done)) {
+            char sp[1200], stt[1300]; snprintf(sp, sizeof sp, "%s.done", g_pcl_path); snprintf(stt, sizeof stt, "%s.done.tmp", g_pcl_path);
+            if (pc_write_atomic(sp, stt, &st, sizeof st)) {
+                g_pcl_stamp = st; if (g_pcl_held == 1) g_learn_main = st.learn_done;
+                VLOG("shader parts cache: its stamp renewed (%u of the profile's programs and %u of the game's own prepared), the parts were saved already", st.pairs_done, st.learn_done);
+            }
+        }
+    }
     if (made == g_pcl_saved) return;
     // (the copy holds the driver's cache for its 250 MB: a fetch on the frame path waited 78 ms for one. Not every minute: when the background thread has caught
     // up with the game's programs (pf_main), at a forced save, else every ten minutes)
@@ -2470,13 +2487,13 @@ static void pcl_save(int force) {
     for (int tr = 0; tr < 3 && gr == VK_INCOMPLETE; tr++) {
         size_t q = 0; if (vk.vkGetPipelineCacheData(V.dev, c, &q, NULL) || !q) { gr = VK_ERROR_UNKNOWN; break; }
         // 3DECKER-NX: never a file the next start does not read (it began again at the first program): the last one that fits stays, with its stamp and its delta
-        if (!ig) { atomic_store(&g_pcl_at, atomic_load(&g_pw_processed)); atomic_store(&g_pcl_bytes, q); if (q >= (size_t)VKPG_PARTS_READ_MB << 20) { g_pcl_saved = made; VRED_ONCE("shader parts cache: %zu MiB, more than a start reads (%d MiB): not written, the file before it is kept", q >> 20, VKPG_PARTS_READ_MB); break; } }
+        if (!ig) { atomic_store(&g_pcl_at, atomic_load(&g_pw_processed)); atomic_store(&g_pcl_bytes, q); if (q >= (size_t)VKPG_PARTS_READ_MB << 20) { g_pcl_saved = made; g_pcl_held = 0; VRED_ONCE("shader parts cache: %zu MiB, more than a start reads (%d MiB): not written, the file before it is kept", q >> 20, VKPG_PARTS_READ_MB); break; } }
         n = q + q / 4; free(d); d = malloc(n); if (!d) { gr = VK_ERROR_OUT_OF_HOST_MEMORY; break; }
         gr = vk.vkGetPipelineCacheData(V.dev, c, &n, d);
     }
     if (gr == VK_SUCCESS) {
         if (pc_write_parts(g_pcl_path, ig ? g_pcd_path : NULL, d, n, &st, sizeof st)) {   // (the previous file and stamp stay until both new ones are whole)
-            g_pcl_saved = made;
+            g_pcl_saved = made; g_pcl_stamp = st; g_pcl_held = ig ? 2 : 1;
             if (!ig) { g_learn_main = ld; if (g_pcd_path[0]) unlink(g_pcd_path); g_pcl_fold = 0; }   // PEANUTS: the main file holds the merged delta now
             VLOG("shader parts cache: %zu bytes written to %s (%u of the profile's programs and %u of the game's own prepared), %.0f ms", n, path, st.pairs_done, st.learn_done, (now_ns() - t) / 1e6);
         } else VRED_ONCE("shader parts cache not written to %s", path);
@@ -2863,7 +2880,7 @@ static gval *gfx_obtain(const gkey_full *fk, uint64_t h, size_t len, vka_shader 
     *made = 0;
     int async = !prewarm && !sh[7] && as_threads() > 0;
     pthread_mutex_lock(&g_mu);
-    gval *g = km_get(&g_gfx, fk, h);
+    gval *g = km_getn(&g_gfx, fk, len, h);   // 3DECKER-NX: not the static vertex input a device with dynamic one leaves zero (len: vka_gfx_pipeline): 12 of the key's 17 cache lines, cold at nearly every draw that changes its pipeline
     if (g) {
         if (!prewarm && g->swh) sw_used(g);   // PEANUTS: Smoother next start: a pipeline made ahead from the list, used
         if (g->busy && (prewarm || async)) { pthread_mutex_unlock(&g_mu); return prewarm ? NULL : g; }

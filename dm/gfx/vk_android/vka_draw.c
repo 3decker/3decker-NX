@@ -7,6 +7,7 @@
 // PEANUTS: transform feedback from the vertex stage is captured (vka_tf.c); from a geometry stage, or of an indirect draw, it is not (logged once)
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_short.h"   // 3DECKER-NX
 #include "../nvn/nvn_vprange.h"   // the viewport range of a VIEWPORTS or VP_SWIZZLE record (vka_state_op)
 #include <ctype.h>
 #include "vka_vwidx.h"   // 3DECKER-NX
@@ -201,11 +202,12 @@ static int statics(void) {
 }
 
 // ---------- Descriptor sets that do not fit a push (per submission slot) ----------
-enum { NSLOT = 8, MAXPOOLS = 64 };
+enum { NSLOT = 24, MAXPOOLS = 64 };
 static VkDescriptorPool g_dp[NSLOT][MAXPOOLS]; static int g_ndp[NSLOT], g_cur_dp[NSLOT];
 void vka_dyn_invalidate(void);
 static void ds_forget(void);   // PEANUTS(upstream-candidate) (below)
 static void drv_memo_reset(void);
+static void short_reset(void);   // 3DECKER-NX
 static void rp_miss_reset(void);   // g_miss_n, below: a submission's draws start the render-area miss count again
 static void tbc_reset(void);   // PEANUTS: (below)
 static int g_tbs_on; static uint64_t g_tbs_sub = 1;   // PEANUTS: static texel buffers (tbuf_static): DM_VK_TBUF_STATIC as this submission read it, and the submissions recorded with it on
@@ -214,6 +216,7 @@ void vka_draw_sub_begin(VkCommandBuffer cb, unsigned slot) {
     rp_miss_reset();
     { void vka_mem_rec_thread(void); vka_mem_rec_thread(); }   // the address lookups' cache outside TLS for the recording thread (vka_mem.c)
     drv_memo_reset();   // the last submission's scratch spans go with its fence
+    short_reset();   // 3DECKER-NX: and the copies of ranges cut at their memory's end
     tbc_reset();   // PEANUTS: so do the copies of read-only texel buffers (tbuf_view)
     if ((g_tbs_on = VKA_ENV("DM_VK_TBUF_STATIC", 1))) g_tbs_sub++;   // static texel buffers look at each range once a submission (tbuf_static); live, from this submission
     g_prof_all = VKA_ENV("DM_VK_PROF", 0) != 0; g_prof = g_prof_all; g_prof_every = VKA_ENV("DM_VK_PACE_LOG", 5000) > 0 ? VKA_ENV("DM_VK_PACE_PROF", 16) : 0; g_dyn_filter = VKA_ENV("DM_VK_DYN_FILTER", !V.qcom_old); g_pass_keep = VKA_ENV("DM_VK_PASS_KEEP", 1); g_vb_filter = VKA_ENV("DM_VK_VB_FILTER", 1); g_inst_on = VKA_ENV("DM_VK_INSTANCE", 0);   // live: from this submission; PEANUTS(upstream-candidate): !V.qcom_old
@@ -1318,11 +1321,43 @@ static void ubs_tick(void) {
          g_ubs_ov_calls / nf, g_ubs_ov_scan / nf);
     g_ubs_n = g_ubs_bytes = g_ubs_memo = g_ubs_place = g_ubs_copy = g_ubs_ov_calls = g_ubs_ov_scan = g_ubs_inc = g_ubs_hz_skip = 0; memset(g_ubs_b, 0, sizeof g_ubs_b); t0 = now; f0 = f;
 }
+// 3DECKER-NX begin: a range the GPU is given that is not whole in one segment (vka_short.h): run of its want bytes are. 1 = a copy of the CPU's bytes stands for it (*b, *o), the
+// bytes no memory is mapped for as zeros; 0 = bound as far as it goes, as before. The copy is made once a submission, and again when a GPU write recorded since is over
+// it. No copy while a GPU write over it is not done (the CPU does not have those bytes), for a shader that may write it, or for an address of a virtual pool (its writes
+// are followed at the physical address). DM_VK_SHORT_RANGE (live, default 1): 0 = as before, 2 = the joins are asked for again, no copies, 3 = the copies alone
+static struct { int n, at; struct { uint64_t addr, n, seq; VkBuffer b; VkDeviceSize o; } e[VKSR_COPIES]; } g_srt;   // this submission's copies
+static void short_reset(void) { g_srt.n = g_srt.at = 0; }
+static int short_copy(uint64_t addr, uint64_t n, VkBuffer *b, VkDeviceSize *o) {
+    int k = 0; while (k < g_srt.n && (g_srt.e[k].addr != addr || g_srt.e[k].n != n)) k++;
+    if (k < g_srt.n && !vka_tex_gw_since(addr, n, g_srt.e[k].seq)) { *b = g_srt.e[k].b; *o = g_srt.e[k].o; return 1; }
+    uint64_t seq = vka_tex_gw_seq(); vka_span s; VkDeviceSize al = V.sb_align > V.ub_align ? V.sb_align : V.ub_align;
+    if (!vka_tex_gw_overlay(addr, n, NULL) || !vka_scratch(n, al > 16 ? al : 16, &s) || !vka_tex_gw_read(addr, n, s.ptr)) return 0;
+    if (k == g_srt.n) { if (g_srt.n < VKSR_COPIES) g_srt.n++; else { k = g_srt.at; g_srt.at = (g_srt.at + 1) % VKSR_COPIES; } }
+    g_srt.e[k].addr = addr; g_srt.e[k].n = n; g_srt.e[k].seq = seq; g_srt.e[k].b = *b = s.buf; g_srt.e[k].o = *o = s.off;
+    return 1;
+}
+uint64_t nvn_sparse_run(uint64_t addr, uint64_t len, uint64_t *physical);
+static int short_fix(uint64_t addr, uint64_t want, uint64_t run, int writes, int whole_pool, const char *what, VkBuffer *b, VkDeviceSize *o) {
+    uint64_t ph;
+    if (run >= want || !run) return 0;   // (nearly every binding)
+    int on = VKA_ENV("DM_VK_SHORT_RANGE", 1);
+    if (!on || nvn_sparse_run(addr, 1, &ph) > 0) return 0;
+    int vka_mem_short(uint64_t a, uint64_t n, const char *why);
+    if (whole_pool && want > VKSR_COPY_MAX) return 0;
+    int in = vka_mem_short(addr, want, what);
+    if (on == 2 || !vksr_copy_ok(want, run, writes, in, whole_pool) || !short_copy(addr, want, b, o)) return 0;
+    static _Atomic int nl; if (atomic_load_explicit(&nl, memory_order_relaxed) < 8 && atomic_fetch_add(&nl, 1) < 8)
+        VLOG("%s at %#llx (%llu bytes): %llu are in one piece of memory: read through a copy%s", what, (unsigned long long)addr, (unsigned long long)want, (unsigned long long)run, in ? " until its pool's parts are joined" : "");
+    return 1;
+}
+// 3DECKER-NX end
 // A uniform buffer: bound in place when Vulkan's offset alignment allows (and no inline update is deferred over it in the open pass), else a scratch copy
 static int ubo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {
+    int decl = size != 0;   // 3DECKER-NX
     if (!size || size > V.ub_range) size = size ? V.ub_range : 65536 < V.ub_range ? 65536 : V.ub_range;
     VkBuffer b; VkDeviceSize o;
     uint64_t run = vka_gpu_addr_run(addr, size, &b, &o);   // PEANUTS: resolve virtual pool UBOs
+    if (decl && short_fix(addr, size, run, 0, 0, "a uniform buffer", &b, &o)) { *bi = (VkDescriptorBufferInfo){b, o, size}; return 1; }   // 3DECKER-NX
     if (UB.q.n && ub_overlaps(addr, run ? run : size)) {   // PEANUTS
         uint64_t sz = run && run < size ? run : size;
         // PEANUTS: a shadow made earlier in this pass is reused while no update since touched its range and no other write was recorded (vka_ub_defer.h memo)
@@ -1621,7 +1656,7 @@ uint64_t nvn_buf_span(uint64_t addr);   // nvn_pool.c: the bytes from addr to th
 // shader reads and writes; Vulkan's range drops those stores and reads zeros. INAZUMA ELEVEN: Victory Road binds its luminance chain's buffers with size 4 and averages
 // 64 floats there: the average came out 64 times too small, the eye adaptation settled near zero and every 3D scene washed out to white. The declared size still picks
 // a virtual pool's sparse window below (want), so a buffer across several runs of physical memory binds as before
-static int ssbo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {
+static int ssbo_desc(uint64_t addr, uint64_t size, int writes, VkDescriptorBufferInfo *bi) {
     VkBuffer b; VkDeviceSize o;
     uint64_t want = size;   // the declared size: the sparse window below
     if (VKA_ENV("DM_VK_SB_UNBOUNDED", 1)) size = 0;
@@ -1639,6 +1674,7 @@ static int ssbo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {
         if (run) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VLOG("storage buffer at %#llx: its pool placed at the bind (DM_VK_SB_PLACE)", (unsigned long long)addr); }
     }
     if (!run) { UNPLACED(UNP_STORAGE, addr); VRED_ONCE("storage buffer at %#llx is not in placed guest RAM: it is not bound", (unsigned long long)addr); return 0; }   // PEANUTS: counted
+    if (want <= V.sb_range && short_fix(addr, want, run, writes, 0, "a storage buffer", &b, &o)) { *bi = (VkDescriptorBufferInfo){b, o, want}; return 1; }   // 3DECKER-NX
     if (run > V.sb_range) run = V.sb_range;
     *bi = (VkDescriptorBufferInfo){b, o, run}; return 1;
 }
@@ -1746,12 +1782,19 @@ static int gmem_log(VkDescriptorBufferInfo *bi) {
 }
 
 // Placeholders for unbound images when the device has no null descriptors: 1x1 images of the shapes a shader may declare, zero (float, sint and uint views)
+static VkImageView g_ph[3][7][3];
+static VkImageViewType ph_type(int d, int a) { return d == 0 ? (a ? VK_IMAGE_VIEW_TYPE_1D_ARRAY : VK_IMAGE_VIEW_TYPE_1D) : d == 2 ? VK_IMAGE_VIEW_TYPE_3D : d == 3 ? (a ? VK_IMAGE_VIEW_TYPE_CUBE_ARRAY : VK_IMAGE_VIEW_TYPE_CUBE) : a ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D; }
+// 3DECKER-NX: the placeholder of a shape if it was made (vka_draw_begin makes them all in the first submission): for the texture cache, which asks with its lock held
+VkImageView vka_placeholder_made(uint8_t dim) {
+    int d = dim & DMSH_VK_DIM_MASK; if (d < 1 || d > 3 || (dim & DMSH_VK_DIM_MS)) d = 1;
+    return g_ph[0][ph_type(d, (dim & DMSH_VK_DIM_ARRAY) != 0)][dim & DMSH_VK_DIM_SINT ? 1 : dim & DMSH_VK_DIM_UINT ? 2 : 0];
+}
 VkImageView placeholder(uint8_t dim, int storage) {
-    static vka_img *images[3][3]; static VkImageView cache[3][7][3];   // PEANUTS: shape and numeric class each own their image
+    static vka_img *images[3][3];   // PEANUTS: shape and numeric class each own their image
     int cls = dim & DMSH_VK_DIM_SINT ? 1 : dim & DMSH_VK_DIM_UINT ? 2 : 0, d = dim & DMSH_VK_DIM_MASK, a = (dim & DMSH_VK_DIM_ARRAY) != 0;
     if ((dim & DMSH_VK_DIM_MS) || d == 0) return VK_NULL_HANDLE;   // 1D shapes: the replay makes no 1D images (vka_tex.c img_create) and the translator declares none
-    VkImageViewType vt = d == 0 ? (a ? VK_IMAGE_VIEW_TYPE_1D_ARRAY : VK_IMAGE_VIEW_TYPE_1D) : d == 2 ? VK_IMAGE_VIEW_TYPE_3D : d == 3 ? (a ? VK_IMAGE_VIEW_TYPE_CUBE_ARRAY : VK_IMAGE_VIEW_TYPE_CUBE) : a ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D;
-    if (cache[storage][vt][cls]) return cache[storage][vt][cls];
+    VkImageViewType vt = ph_type(d, a);
+    if (g_ph[storage][vt][cls]) return g_ph[storage][vt][cls];
     // PEANUTS begin: an integer placeholder must have an integer image from its first use.
     // A shared RGBA8 image has only its UNORM/sRGB formats in the UBWC list; asking for SINT/UINT views
     // fell back to UNORM on Qualcomm's driver. Unbound descriptors must read typed zero without learning formats.
@@ -1765,11 +1808,12 @@ VkImageView placeholder(uint8_t dim, int storage) {
         nvn_tex_layout(&tt->d, &tt->L); tt->serial = nvn_new_serial();
         *pim = vka_tex_get(tt, g_cb);
         if (!*pim) return VK_NULL_HANDLE;
+        vka_tex_ref(*pim);   // 3DECKER-NX: held for good: its views stay in g_ph and in descriptors, and the image cache evicts what no texture has used for some frames
     }
     // PEANUTS end
     static const VkFormat f[3] = {VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_R8G8B8A8_SINT, VK_FORMAT_R8G8B8A8_UINT};
     uint32_t na = vt == VK_IMAGE_VIEW_TYPE_CUBE || vt == VK_IMAGE_VIEW_TYPE_CUBE_ARRAY ? 6 : vt == VK_IMAGE_VIEW_TYPE_2D_ARRAY || vt == VK_IMAGE_VIEW_TYPE_1D_ARRAY ? (*pim)->layers : 1;
-    return cache[storage][vt][cls] = vka_view(*pim, f[cls], vt, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, na, NULL);
+    return g_ph[storage][vt][cls] = vka_view(*pim, f[cls], vt, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, na, NULL);
 }
 
 // Where a draw's CPU time goes: the virtual counter at each phase boundary of vka_draw, in the draws timed (every draw with DM_VK_PROF=1, logged with the replay statistics;
@@ -2119,7 +2163,7 @@ static int stage_writes(const vka_dstate *d, int st, const vka_shader *sh, const
         case VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER: case VK_DESCRIPTOR_TYPE_STORAGE_BUFFER: {
             int storage = r[i].desc == VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
             switch (r[i].what) {
-            case VKA_R_BUF: ok = storage ? ssbo_desc(r[i].addr, r[i].size, bi) : ubo_desc(r[i].addr, r[i].size, bi);
+            case VKA_R_BUF: ok = storage ? ssbo_desc(r[i].addr, r[i].size, (r[i].flags & DMSH_VK_BF_RW) != 0, bi) : ubo_desc(r[i].addr, r[i].size, bi);
                 // A storage buffer bound shorter than the game bound it (a range of a virtual pool cut at the first run of physical memory, ssbo_desc): the shader's reads past what is bound are undefined
                 if (ok && storage && r[i].size && bi->range < r[i].size) {
                     static struct { uint64_t key, addr, size; unsigned binding; } seen[64]; static int ns; int dup = 0;   // (render thread only) each distinct shader, binding and buffer once
@@ -2802,7 +2846,9 @@ static void vb_set(uint32_t slot, VkBuffer b, VkDeviceSize o, VkDeviceSize sz, u
 // same offset, and a whole run asks vka_gpu_addr_run for no placement or join, so its lookups are skipped. The generations are read before translating: a placement made
 // by the translation leaves a stale key. vin_bind runs on the replay thread only
 static struct { uint64_t addr, size; vka_gmem_gen_t gen; VkBuffer buf; VkDeviceSize off; } VRC[16];
+static int g_vb_copied;   // 3DECKER-NX: the last vin_bind bound a copy (short_fix): not kept for the next draw, a GPU write may come between
 static void vin_bind(const vka_dstate *d) {
+    g_vb_copied = 0;
     if (!VB.valid) memset(&VB, 0, sizeof VB);
     // The vertex input state too only when it changed (it was set every draw: up to 65 descriptions copied into the encoder's ring and the driver), and again after
     // every pipeline bind: Vulkan keeps dynamic vertex input across vkCmdBindPipeline, but drivers have lost it there before (hardening; the buffers stay filtered)
@@ -2819,6 +2865,7 @@ static void vin_bind(const vka_dstate *d) {
         if (addr && size) { VkBuffer cb; VkDeviceSize co; uint64_t run;   // PEANUTS: a zero-size binding reads zeros (as Maxwell and nvn_mtl.m)
                     if (VRC[st].addr == addr && VRC[st].size == size && vka_gmem_gen_eq(VRC[st].gen, vg)) { cb = VRC[st].buf; co = VRC[st].off; run = size; }
                     else { run = vka_gpu_addr_run(addr, size, &cb, &co); VRC[st] = run == size ? (typeof(VRC[0])){addr, size, vg, cb, co} : (typeof(VRC[0])){0}; }
+                    if (short_fix(addr, size, run, 0, 1, "a vertex stream", &cb, &co)) { run = size; g_vb_copied = 1; }   // 3DECKER-NX
                     if (run) { b = cb; o = co; sz = run; } else { UNPLACED(UNP_VERTEX, addr); VRED_ONCE("vertex stream at %#llx is not in placed guest RAM: it reads zeros", (unsigned long long)addr); } }   // PEANUTS: counted
         vb_set(st, b, o, sz, &n0, &nn, rb, ro, rs);
     }
@@ -2843,7 +2890,7 @@ static void vin_bind_kept(const vka_dstate *d) {
     vka_gmem_gen_t mg = vka_gmem_gen();   // PEANUTS: segment + sparse pair gen
     if (g_vin_skip && V.vin_dyn && g_vb_filter && VB.valid && !VB.vin_stale && VBC.valid && VBC.ser == g_vi_ser && VBC.s_vbuf == d->s_vbuf && vka_gmem_gen_eq(VBC.mg, mg)) { g_vb_kept++; return; }   // PEANUTS
     vin_bind(d); g_vb_bound++;
-    VBC.valid = 1; VBC.ser = g_vi_ser; VBC.s_vbuf = d->s_vbuf; VBC.mg = mg;
+    VBC.valid = !g_vb_copied; VBC.ser = g_vi_ser; VBC.s_vbuf = d->s_vbuf; VBC.mg = mg;
 }
 
 // The guest indices of an indexed draw as 32-bit values (the CPU's view): for primitives Vulkan has no topology for and 8-bit indices on a device without them
@@ -4020,6 +4067,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
         else {
             uint64_t run = vka_gpu_addr_run(di->ibuf, ind ? UINT64_MAX : ibytes, &ib, &io);   // PEANUTS: bounded index range
             run = ib_pieces(di->ibuf, ibytes, ind != 0, (unsigned)isz, run, &ib, &io);   // 3DECKER-NX: DM_VK_IB_VWIN
+            if (!ind && short_fix(di->ibuf, ibytes, run, 0, 1, "an index buffer", &ib, &io)) run = ibytes;   // 3DECKER-NX
             if (!ind && run && run < ibytes) g_ixp[IXP_SKIP]++;
             ibytes = vkdi_index_span(run, (unsigned)isz, (uint32_t)di->count, ind != 0);
             if (!ibytes || io % isz) SKIPU(UNP_INDEX, di->ibuf, "index buffer at %#llx has no aligned, fully placed index range: skipped", (unsigned long long)di->ibuf);
@@ -4035,7 +4083,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
             inst_fast_arm(d, rt, has_rt, sc, has_sc, di, 1);
         } else { if (tfc) vka_tf_begin(g_cb); vk.vkCmdDrawIndexed(g_cb, (uint32_t)di->count, inst, 0, di->base_vertex, binst); if (tfc) vka_tf_end(g_cb); }   // PEANUTS: tfc: the transform feedback capture around it (vka_tf.c)
     }
-    g_draws++;
+    g_draws++; vka_part_draw(sh[0] ? sh[0]->key : 0, sh[1] ? sh[1]->key : 0, ind);   // 3DECKER-NX
     if (icand && !istart && !RUN.open) { if (inst_snap(&g_ia, p, i_ib, i_io, i_it, di, d)) g_ia.mark = vka_enc_total(); } else g_ia.valid = 0;   // a run may start from this draw
     PT(8);
     if (vka_nan_on() >= 2 && vka_nan_split(R.cim, R.nci)) vka_rp_end();   // DM_VK_NANSCAN=2: a scan inside the game's pass
@@ -4588,6 +4636,7 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     vka_rw_pre(g_cb);   // DM_VK_RANGE_WATCH
     vka_rcg_begin();   // PEANUTS: DM_VK_RC_GPU: under the render condition the GPU decides (ended after the dispatch by vka_exec.c)
     vk.vkCmdBindPipeline(g_cb, VK_PIPELINE_BIND_POINT_COMPUTE, p);
+    vka_part_dispatch(sh[5]->key, dp->ind);   // 3DECKER-NX
     if (dp->ind) vk.vkCmdDispatchIndirect(g_cb, ib, io);
     else if (dp->x > 0 && dp->y > 0 && dp->z > 0) {
         if (sb && (uint64_t)dp->x * dp->y * dp->z > ns) spill_dispatch((uint32_t)dp->x, (uint32_t)dp->y, (uint32_t)dp->z, ns);

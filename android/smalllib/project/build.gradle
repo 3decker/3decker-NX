@@ -1,0 +1,8 @@
+plugins {
+    id 'com.android.library' version '8.13.2' apply false
+    id 'org.jetbrains.kotlin.android' version '2.2.10' apply false
+}
+
+// The upstream checkouts (build_small.ps1 fetches them at the pinned commits); gbaSrc is the name android/gbalib's :pad module reads
+ext.smallSrc = file(providers.gradleProperty('smallSrc').getOrElse('../src'))
+ext.gbaSrc = ext.smallSrc

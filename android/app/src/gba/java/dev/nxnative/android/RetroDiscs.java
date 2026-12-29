@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 3DECKER-NX: a Sega CD or PlayStation disc for GbaActivity. A disc is several files (a .cue and the tracks it names, an .m3u and its discs) that the core opens
+ * 3DECKER-NX: a Sega CD, PlayStation or Dreamcast disc for GbaActivity. A disc is several files (a .cue or .gdi and the tracks it names, an .m3u and its discs) that the core opens
  * itself, by name, while it plays: too large to hand over as bytes. Two ways: by path, when this process can read the files so (a plain path, or a document of the
  * phone's storage with All files access); else each document opened here and given to LibretroDroid as a virtual file, which the cores read through its file
  * interface. Every file named is looked for first, so that a missing track is told by its name and not as a disc that does not start.
@@ -77,6 +77,12 @@ final class RetroDiscs {
                     if (tracks.isEmpty()) throw new IOException("a cue sheet with no FILE line");
                     for (String t : tracks) if (DiscFiles.sibling(t) && !from.add(t)) return missing(d, from, t);
                     first = tracks.get(0);
+                } else if (DiscFiles.sibling(disc) && disc.toLowerCase(Locale.ROOT).endsWith(".gdi")) {   // 3DECKER-NX: Dreamcast
+                    String gdi = from.text(disc);
+                    List<String> tracks = DcDisc.gdiFiles(gdi);
+                    if (tracks.isEmpty()) throw new IOException("a .gdi with no track");
+                    for (String t : tracks) if (DiscFiles.sibling(t) && !from.add(t)) return missing(d, from, t);
+                    first = DcDisc.gdiGame(gdi);
                 }
                 if (data == null) data = first;
             }

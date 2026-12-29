@@ -85,7 +85,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('boolean relaxed() { return tryAnyway() || o.optBoolean("relaxed_checks", false); }', job)
         self.assertIn('PrepareText.toolStopped(Job.stepText(i), code, why, log.getPath(), generated)', src)
         # what is left out without asking: only for a game with no bundled profile that the layer can build shaders for in play, after a second try (canLeaveOut)
-        self.assertIn('if (generated && !engine.simulated() && ShaderLibs.layerCovers(j.titleId(), Prefs.layerEnv(this, j.titleId())) && PrepareText.canLeaveOut(why) && leavesOut.add(s))', src)
+        self.assertIn('if (generated && !engine.simulated() && (s.equals("shaders") || ShaderLibs.layerCovers(j.titleId(), Prefs.layerEnv(this, j.titleId()))) && PrepareText.canLeaveOut(why) && leavesOut.add(s))', src)
         self.assertIn('leavesOut.contains(s) ? "dm/gfx/tools/prepare_partial.py" : "dm/gfx/tools/prepare_shaders.py"', src)
         self.assertLess(src.index('leavesOut.clear();'), src.index('while ((i = j.next()) >= 0)'), 'each run of the job tries everything again first')
         self.assertGreater(src.index('PackEngine.setenv("DMSH_VK_REQUIRE_ALL"'), src.index('else PackEngine.setenv(key, value);'))

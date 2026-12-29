@@ -56,11 +56,15 @@ static void vka_qtrace(int a, uint64_t b, uint64_t c, uint64_t d, uint32_t e, ui
 static VkResult vka_submit(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, const VkSemaphore *w, const uint64_t *wv, const void *st, VkSemaphore bin) {
     assert(!cb && !nwait && !bin); note('s'); g_val = signal; if (!g_submit_r && signal > V.tl_queued) V.tl_queued = signal; return g_submit_r; }
 static int vka_queue_idle(void) { assert(pthread_mutex_trylock(&V.qmu) == 0); pthread_mutex_unlock(&V.qmu); note('i'); return !idle_failed; }   // (takes V.qmu itself)
+static void vka_fence_queue(uint64_t signal) { assert(pthread_mutex_trylock(&V.qmu) != 0); if (signal > V.tl_queued) V.tl_queued = signal; }
 static void vka_signal_failed(uint64_t signal) { note('x'); g_hung = 1; }
 static VkResult vka_host_signal(VkSemaphore s, uint64_t v) { assert(pthread_mutex_trylock(&V.qmu) != 0); note('h'); g_val = v; return VK_SUCCESS; }
 static void post_run(void *ops, int n) {}
 static void vka_fence_cpu(uint64_t f, pop *ops, int n, void (*run)(void *, int)) { note('c'); }
 static void vka_fence_post(uint64_t f, pop *ops, int n, void (*run)(void *, int)) { note('p'); }
+'''
+
+FAIL_CALL = r'''
 static uint64_t failed(VkResult r, uint64_t fence, uint64_t signal) {   // sub_commit after its vkQueueSubmit
     pop *ops = NULL; int n = 0; g_log[0] = 0; g_val = 0;
 '''
@@ -90,10 +94,12 @@ class FailedSubmission(unittest.TestCase):
         for path in EXECS:
             with self.subTest(tree=path.parent.name):
                 source = path.read_text(encoding='utf-8')
-                body = source[source.index('static uint64_t sub_commit('):]
-                start = body.index('    if (r) {\n        static _Atomic int nred;')
+                helper = source[source.index('static int sub_failed('):]
+                helper = helper[:helper.index('\n}\n') + 3]
+                body = source[source.index('static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {'):]
+                start = body.index('    if (r) {\n        if (sub_failed(')
                 end = body.index('    if (signal) vka_fence_post(signal, ops, n, post_run);', start)
-                build_and_run(self, FAIL_PRELUDE + body[start:end] + FAIL_MAIN)
+                build_and_run(self, FAIL_PRELUDE + helper + FAIL_CALL + body[start:end] + FAIL_MAIN)
 
 
 class AnnouncedStores(unittest.TestCase):

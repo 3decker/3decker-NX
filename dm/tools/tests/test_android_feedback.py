@@ -69,7 +69,13 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['sendlog'], 'true')
         self.assertEqual(out['logpre'], ' '.join(['true'] * 8))   # the lines before a crash and its [RED] lines, past a long thread dump
         self.assertEqual(out['logonce'], ' '.join(['true'] * 8))   # the sound stream's line from the start of the game (reports #969 to #1075 lost it)
+        self.assertEqual(out['logdriver'], ' '.join(['true'] * 6))   # the driver that really ran (vka_dev.c's line): one line, one of the 13 new technical lines
         self.assertEqual(out['logtrace'], ' '.join(['true'] * 7))   # a GPU hang's submission list (reports #1126, #1130) does not fill the excerpt
+        self.assertEqual(out['loghang'], '13' + ' true' * 7)   # a GPU hang's lines on what the GPU was doing: 13 at most
+        self.assertEqual(out['lognew'], '13' + ' true' * 9)   # every kind of line the engine writes since 2.0.5, together: the same 13
+        self.assertEqual(out['logcopies'], 'true true')   # the pace cost line's new numbers stay on the phone unless logKinds has their word
+        self.assertEqual(out['logimage'], ' '.join(['true'] * 10))   # which copies a game makes, which OpenGL shader is refused: not sent unless logKinds has "image", then inside the 13
+        self.assertEqual(out['logkinds'], ' '.join(['true'] * 7))   # Feedback.logKinds: a kind taken out stays on the phone, the others go
         self.assertEqual(out['logspam'], ' '.join(['true'] * 11))   # a repeated block of six (report #65) as one copy and a count; the useful lines kept
 
     def test_continues_an_earlier_report(self):

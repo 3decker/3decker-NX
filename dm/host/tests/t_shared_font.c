@@ -2,7 +2,6 @@
 #include "../hle_sdk16.c"
 void dm_applet_enter(const char *name) { (void)name; }   // hle_oe.c: the shop stand-ins hold the game out of focus
 void dm_applet_leave(void) {}
-#include <mach-o/getsect.h>
 #include <sys/wait.h>
 #include <sys/resource.h>
 
@@ -64,11 +63,10 @@ void hle_signal_system_event(void *ev) { (void)ev; }
 uint64_t hle_system_event_binding(void *ev) { (void)ev; return 1; }
 int hle_signal_system_event_binding(uint64_t binding) { (void)binding; return 1; }
 uint32_t hle_hid_connected_npad(void) { return 0; }
-void dm_host_helper_qos(qos_class_t q) { (void)q; }
-extern const struct mach_header_64 _mh_execute_header;
+void dm_host_helper_qos(plat_qos_t q) { (void)q; }
 int main(void) {
     unsigned long bytes = 0;
-    const hle_force_ent *e = (const hle_force_ent *)getsectiondata(&_mh_execute_header, "__DATA", "swforce", &bytes);
+    const hle_force_ent *e = (const hle_force_ent *)plat_table("swforce", &bytes);
     uint32_t (*load)(void *, char *, const void *, unsigned, unsigned) = NULL;
     unsigned count = 0;
     for (size_t i = 0; e && i < bytes / sizeof *e; i++) {
@@ -175,7 +173,10 @@ int main(void) {
     memset(type_f, 0, sizeof type_f); memset(type_done, 0, sizeof type_done);
     setenv("DM_SHARED_FONT", IN("cjk_sc.ttf"), 1);
     f0 = font_get(0);
-    CHECK(f0.p && !memcmp(f0.p + 8, sc_b, sc_n) && font_get(4).p == f0.p && font_get(3).p == f0.p && font_get(1).p == f0.p, "DM_SHARED_FONT is the font of types 0-4");
+    CHECK(f0.p && !memcmp(f0.p + 8, sc_b, sc_n), "DM_SHARED_FONT is the standard font");
+    // PEANUTS: types 1-4 take the firmware's own font for them when it lies beside that one (font_resolve), and that one when none does or it cannot be used
+    CHECK(font_get(1).p && !memcmp(font_get(1).p + 8, sc_b, sc_n) && font_get(4).p && !memcmp(font_get(4).p + 8, kr_b, kr_n), "types 1 and 4: cjk_sc.ttf and cjk_kr.ttf beside DM_SHARED_FONT");
+    CHECK(font_get(3).p == f0.p, "type 3: the CFF cjk_tc.ttf beside it is refused, DM_SHARED_FONT is served");
     CHECK(font_get(5).p && !memcmp(font_get(5).p + 8, ext_b, ext_n), "type 5 stays the extension font");
     setenv("DM_SHARED_FONT_EXT", IN("cjk_kr.ttf"), 1); memset(type_f, 0, sizeof type_f); memset(type_done, 0, sizeof type_done);
     CHECK(font_get(5).p && !memcmp(font_get(5).p + 8, kr_b, kr_n), "DM_SHARED_FONT_EXT is the font of type 5");

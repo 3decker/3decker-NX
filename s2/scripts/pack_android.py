@@ -924,6 +924,22 @@ def library_current(lib_dir, g):
     return (lib_dir / VK_LIB).is_file() and st.get('game') == g.id and st.get('inputs') == dmsh_chain.inputs(g)
 
 
+def library_from_dump(lib_dir, g):
+    """3DECKER-NX: True when lib_dir is a pack's own library of this game and the profile ships no shader tables: they are the dump's (ShaderLibs.adoptSplitTables), the
+    library's stamp is of those, and an app update takes them away or another dump's split replaces them. The launcher's rule: Pack.libraryProblem (shaderTotal 0)"""
+    st = lib_stamp(lib_dir)
+    if not (lib_dir / VK_LIB).is_file() or st.get('game') != g.id or not st.get('inputs') or not (lib_dir.parent.parent / 'pack.tsv').is_file(): return False
+    return not (g.dir / 'shader_map.tsv').is_file() or (g.dir / 'shader_tables_adopted').is_file()
+
+
+def library_missing(lib_dir, g):
+    """3DECKER-NX: why the pack step on the phone, which builds no library, cannot take the one in lib_dir, in one sentence for the log and the report"""
+    if not (lib_dir / VK_LIB).is_file(): return f'no shader library in {lib_dir}: the shaders step has to make it first'
+    st = lib_stamp(lib_dir)
+    if st.get('game') != g.id: return f'the shader library in {lib_dir} is of {st.get("game") or "no game it names"}, not of {g.id}: the shaders step has to make this game\'s'
+    return f'the shader library in {lib_dir} was made from other shader tables (inputs {st.get("inputs") or "not named"}) than this app\'s ({dmsh_chain.inputs(g)}): the shaders step has to make it again'
+
+
 def map_keys(path):
     """The keys of a shader_map.tsv (column 4 of its package rows)"""
     with open(path) as f: return {c[3] for c in (l.rstrip('\n').split('\t') for l in f) if len(c) > 4 and c[0].endswith('.bin')}
@@ -1100,11 +1116,11 @@ def pack_shaders(a, g, work, out, vdir, parts=None, aoc=(), generated=False):
                 raise ValueError('stale library')
         except (OSError, ValueError) as e:
             raise StaleSplit(f'split source needs a fresh shader split and translation: {e}') from None
-    if not library_current(lib, g):
+    if not (library_current(lib, g) or a.in_process and not generated and library_from_dump(lib, g)):   # 3DECKER-NX: from_dump
         if a.optional_shaders:   # a code-only pack (the phone's Prepare for a game the shader layer covers): the game builds its shaders while it runs (android/SHADERS.md "Prepare without shaders")
             print(f'shaders: no current library in {cache} (--optional-shaders): the pack is made without one; the game builds its shaders at run time, or the shaders step makes the whole set')
             return None
-        if a.in_process: raise Error(f'no current shader library {lib}: --in-process does not build one yet (vk_android_build.py starts the translator and spirv-val as programs); --no-shaders packs without')
+        if a.in_process: raise Error(library_missing(lib, g))   # 3DECKER-NX: the true reason (#4250)
         if not pkg.is_dir() or (generated and not g.table('split.tsv').is_file()): split_shaders(a, g, vdir, pkg, parts, aoc, collected_nros(work), generated=generated)   # also into a --shader-pkg folder that is not there yet
         if generated and asks_all(g): return None
         py = shader_python(a.shader_python)

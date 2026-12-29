@@ -212,7 +212,7 @@ static int rs_set_locked(vka_img *im, VkCommandBuffer cb, int up, int why, int s
     else vka_after(vka_fence_last() + 1, img_destroy, n);   // (after the submission being recorded, which holds the blit that reads it)
     if (locked) pthread_mutex_unlock(&vka_rs_mu);
     atomic_fetch_add_explicit(&g_tgen, 1, memory_order_release);   // views of the old image are gone with it: the recording memo and the pool slots that name the image are made again
-    redirty_ids(im);
+    redirty_ids(im); pool_slots_let(im);
     if (!up && why >= 0) { int r = vkrs_deny_add(&g_rs_deny, (uint32_t)im->d.width, (uint32_t)im->d.height, (uint32_t)im->f.vk, (uint32_t)im->d.flags, (uint8_t)why); im->rs_no = RS_NO_DENIED;
                if (r < 0 && !vka_rs_st.deny_full++) VRED("res scale: the table of shapes kept at 1x is full (%d): further shapes may change scale again and again", VKRS_DENY_MAX); }
     rs_event(im, up, why, ow, oh, content);

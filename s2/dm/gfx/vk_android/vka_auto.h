@@ -12,7 +12,7 @@
 #include <string.h>
 #include "vka_psogate.h"
 
-enum { VKA_DRV_RADV = 3, VKA_DRV_QCOM = 8, VKA_DRV_ARM = 9, VKA_DRV_TURNIP = 18 };   // VK_DRIVER_ID_MESA_RADV, _QUALCOMM_PROPRIETARY, _ARM_PROPRIETARY, _MESA_TURNIP (vka_dev.c checks them against the Vulkan header)
+enum { VKA_DRV_RADV = 3, VKA_DRV_QCOM = 8, VKA_DRV_ARM = 9, VKA_DRV_TURNIP = 18, VKA_DRV_SAMSUNG = 21 };   // VK_DRIVER_ID_MESA_RADV, _QUALCOMM_PROPRIETARY, _ARM_PROPRIETARY, _MESA_TURNIP, _SAMSUNG_PROPRIETARY (vka_dev.c checks them against the Vulkan header)
 static inline int vka_auto_mesh_off(int driver_id) { return driver_id == VKA_DRV_QCOM || driver_id == VKA_DRV_RADV; }   // mesh draws through compute although the driver has mesh shaders
 static inline int vka_auto_a740(unsigned device_id) { return device_id >> 12 == 0x43050; }   // an Adreno 740 (0x43050a01 the Snapdragon 8 Gen 2's, 0x43050b00 the XR2 Gen 2's), as Turnip names it
 static inline int vka_auto_a8xx(unsigned device_id) { return device_id >> 24 == 0x44 || device_id >> 24 == 8; }        // an Adreno 8xx, by VkPhysicalDeviceProperties.deviceID
@@ -72,6 +72,7 @@ static inline int vka_auto_rules(const vka_auto_in *in, vka_auto_rule *o, int ma
     VKA_AUTO_ADD(q, "DM_VK_CS_UNF_SKIP", 1, NULL);                                                           // vka_pso.c cs_build (a compute compile that ended a run: not again in play)
     VKA_AUTO_ADD(q && !in->memu && in->prof_prepass_cut, "DM_VK_MESH_PREPASS_SKIP", 1, "the profile's mesh_prepass_cut, mesh shaders on");   // vka_draw.c mesh_cut
     VKA_AUTO_ADD(q && in->prof_oq_split, "DM_VK_OQ_SPLIT_PASS", 1, "the profile's occlusion_split_pass");   // vka_exec.c oq_report
+    VKA_AUTO_ADD(in->driver_id == VKA_DRV_ARM || in->driver_id == VKA_DRV_RADV || in->driver_id == VKA_DRV_SAMSUNG, "DM_VK_POOL_SLOT_RETIRE", 1, NULL);   // vka_tex.c slot_retire (3DECKER-NX)
     VKA_AUTO_ADD(in->driver_id == VKA_DRV_ARM, "DM_VK_CS_RETRY", 1, NULL);                                   // vka_pso.c cs_build (a refused compute pipeline once more without the optimizer)
 #undef VKA_AUTO_ADD
     return n;

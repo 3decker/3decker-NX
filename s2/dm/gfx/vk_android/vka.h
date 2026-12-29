@@ -498,6 +498,7 @@ typedef struct vka_img {
     uint8_t pool_named;      // a slot of the sampled pool table was written with a view of it (write_tex): parts in flight may read it through the pool until that slot is written again (mtl_tex_release)
     uint8_t store_named;     // a slot of the image table (binding 2) was written with a view of it: kept as long as a pool-named one after its release, then the slot is cleared
     int no_view;             // tries to remake it with another view format (sampled_need); VIEW_TRIES: refused, not tried again
+    uint32_t slots;          // 3DECKER-NX: the pool table slots that hold a view of it, a chain (vka_poolslot.h vkps_link), under g_tmu
     int no_storage;          // remaking it with storage use was refused (img_storage_upgrade): not tried again
     int holds;               // references taken from outside the recording thread (vka_tex_acquire / vka_tex_ref: the present, frame generation, capture), which read img unlocked: the image is not remade while held (img_storage_upgrade)
     // Content from guest storage (vka_tex.c storage_mode): track = re-uploaded when the CPU writes its pages (write-protected after each upload, nvn_dirty.c),
@@ -560,6 +561,7 @@ typedef struct vka_img {
     uint32_t smap_n;   // its entries in the serial map (vka_smap.h: vksm_del_im stops after them), under g_tmu
     uint32_t pk;       // a prune candidate's index + 1 while prune_ids_gather gathers its texture IDs
     uint8_t *vmins;   // sampled sparse 2D array: first wholly mapped level in each layer, when finer than vmin is possible
+    uint32_t pass_debt;   // vka_gbar_debt() when a pass that drew into it ended with a barrier to fragment work alone (DM_VK_BAR_PASS_DST; a level child's parent is marked too)
 } vka_img;
 // A level child shares its parent's Vulkan image, but owns only its declared run of levels.
 static inline uint32_t vka_img_mip_count(const vka_img *im) {
@@ -616,6 +618,8 @@ void vka_lrz_touch(VkCommandBuffer cb, vka_img *cur, int loads);   // Adreno LRZ
 // Restore a soft texture before reading it (dst_level = -1) or writing an omitted level.
 // The replay thread records copies of retained GPU content on cb.
 void vka_tex_soft_copy(vka_img *im, int dst_level, VkCommandBuffer cb);
+void vka_tex_over_begin(const tex_t *t, unsigned lv, unsigned l0, const NVNcopyRegion *r);   // 3DECKER-NX: the copy about to be recorded writes this region of t: a new image it fills whole takes no old content first (DM_VK_COPY_OVER)
+void vka_tex_over_end(VkCommandBuffer cb);   // after that copy: the content is uploaded after all when it was not recorded
 void vka_tex_soft_stats(char *b, size_t n);          // soft textures now: how many, the storage bytes their finest levels take, and how many went whole
 void vka_tex_big_stats(char *b, size_t n);           // the largest images the GPU has not written, with what sampled them and what lies over their storage (DM_VK_BIGIMG_MB)
 void vka_tex_diag_frame(void);
@@ -631,6 +635,7 @@ void vka_tex_writeback(VkCommandBuffer cb, uint64_t fence);   // mtl_sub_commit,
 enum { VKA_GUARD_WORDS = 32, VKA_GUARD_WORD = (1 << 15) - VKA_GUARD_WORDS, VKA_GUARD_SITES = 16, VKA_GUARD_KEYS = (VKA_GUARD_WORDS - 1) * 32, VKA_QUEUE_CTL = VKA_GUARD_WORD + VKA_GUARD_WORDS - 1 };
 int vka_guard_on(uint64_t key);               // vka_shader.c: the shader's loops have limits, its dispatch binds the bitmap's set
 uint64_t vka_guard_key(uint32_t slot);        // the shader of a bit, 0 = none
+int vka_guard_loops(uint64_t key);               // a listed shader's loops with a limit; 0: it has none, -1: not listed or not loaded yet, -2: the limit could not be put on them
 uint64_t vka_guard_site_key(uint32_t i);      // the listed shader whose loops the word VKA_GUARD_SITES + i names (DM_VK_LOOP_GUARD=1), 0 = none
 int vka_guard_any(void);                      // some shader has limits
 int vka_queue_ctl(VkCommandBuffer cb, uint32_t n);   // vka_tex.c: word VKA_QUEUE_CTL, how many empty looks at its queue a warp takes before it leaves (vka_spv_queue_exit), is n for the dispatches recorded after it
@@ -717,6 +722,8 @@ void vka_tex_id_peek(int id, char *b, size_t n);   // the same with its storage 
 void vka_tex_feedback(vka_img *const *ims, const uint32_t *levels, int n);   // the open pass's attachments and their levels (n 0: none), for vka_tex_id_view
 int vka_tex_id_in_pass(int id);   // texture ID id's image is an attachment of the open pass (1 = colour, 2 = depth / stencil, 0 = neither)
 int vka_tex_id_in_pass_rec(int id, uint8_t dim);
+VkImage vka_tex_id_image_rec(int id, uint8_t dim);  // the Vulkan image it stands for, VK_NULL_HANDLE when it has none (the recording thread)
+int vka_tex_id_in_debt(int id, uint8_t dim, uint32_t debt);   // its image was written by a pass whose barrier is owed (vka_gbar_debt), or is not known
 int vka_tex_id_target(int id);                      // the NVN target texture ID id stands for (its view's), -1 = not registered
 int vka_tex_id_can_cube(int id);                    // 1 when texture ID id's image (or registration) can form a Vulkan cube / cube-array view
 int vka_tex_id_buffer(int id, uint64_t *addr, uint32_t *elems, int *format);   // a buffer texture: its storage's guest address, elements and NVN format; 0 = not one
@@ -1070,6 +1077,12 @@ void vka_gbar_settle(VkCommandBuffer cb);   // before it ends: what is pending, 
 int vka_gbar_game(VkCommandBuffer cb, uint32_t bits);   // a game barrier outside a draw pass: 1 = taken, 0 = record the full barrier
 int vka_gbar_before(void);
 void vka_gbar_stats(char *b, size_t n, double frames);
+// The barrier after a draw pass, scoped (DM_VK_BAR_SCOPED, DM_VK_BAR_PASS_DST; vka_gbar.c)
+void vka_gbar_pass_begin(VkCommandBuffer cb);   // just before a draw pass begins
+int vka_gbar_pass_end(VkCommandBuffer cb, int dst, int depth, int mem);   // just after it ended: 1 = its barrier recorded, 0 = record the full one
+uint32_t vka_gbar_debt(void);                   // the number that marks the images whose pass's barrier covered fragment work alone (vka_img.pass_debt), 0: none
+void vka_gbar_pay(VkCommandBuffer cb);          // the rest of that barrier now, outside a pass
+void vka_gbar_pass_stats(char *b, size_t n, double frames);
 void vka_enc_start(VkCommandBuffer cb);     // after vkBeginCommandBuffer on the replay thread: its calls into cb are deferred (when DM_VK_ENC is on)
 void vka_enc_stop(void);                    // before vkEndCommandBuffer / a submit / a pool use: every deferred call made, none deferred from now on
 void vka_enc_sync(void);                    // every deferred call made (a direct call that must land in order follows)
@@ -1108,6 +1121,9 @@ int vka_tex_storage_pointer(uint64_t addr, void *out);   // 64-bit pointer in a 
 #if defined(DM_VK_GEOM_TRIAL) && DM_VK_GEOM_TRIAL
 int vka_tex_generated_indices(uint64_t addr, void *out, size_t n);   // resolved CPU bytes plus known pending transfers
 #endif
+int vka_tex_gw_known(uint64_t addr, uint64_t n);   // 3DECKER-NX (vka_draw.c short_copy)
+uint64_t vka_tex_gw_seq(void);
+int vka_tex_gw_since(uint64_t addr, uint64_t n, uint64_t seq);
 const char *vka_tex_index_read(uint64_t addr, size_t n, void *out);  // NULL = a fault-checked index snapshot taken after checking for pending writers
 int vka_tex_gml_take(VkDescriptorBufferInfo *bi, const uint8_t *table, int count);  // track stores through this exact table until the submission completes
 void vka_tex_gw_commit(uint64_t fence);
@@ -1138,7 +1154,7 @@ void vka_oq_pass_end(void);      // the open pass ends, or a clear is recorded i
 vka_span vka_rcg_draw(int single, vka_span *args);  // predicate for one indirect draw, or begin conditional rendering
 void vka_visibility_setup(unsigned mode);   // register the crash snapshot when the device is selected
 void vka_rcg_pass_end(void);     // the open pass ends: conditional rendering begun in it ends
-void vka_rcg_results(void);    // vka_exec.c: a pass has ended: the results of its occlusion queries for render conditions later in the submission
+int vka_rcg_results(void);    // vka_exec.c: a pass has ended: the results of its occlusion queries for render conditions later in the submission
 int vka_is_ndve_key(uint64_t k);
 
 // ---------- Present (vka_present.c) ----------

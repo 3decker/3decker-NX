@@ -2,6 +2,7 @@
 // The host has no nvdrv: the SDK aborts when the decoder thread opens the device. Extractor::SetDataSource returns 0x1000 (the same code the SDK returns when it has no implementation object); Engage's Unity demuxes WebM itself and does not use it.
 // The host takes over Decoder (below; VP8 / VP9 are decoded with libvpx, H.264 with VideoToolbox in hle_movie_avc.c, Vorbis audio with stb_vorbis): Engage's movies are 103 VP9 WebM files under RomFS/Data/StreamingAssets/Movie (2.7 GB, no audio track), and the game does not go on until the opening movie S01F has played.
 #include "hle.h"
+#include "hle_note.h"   // 3DECKER-NX
 #include <arm_neon.h>
 #include <pthread.h>
 #include <stdatomic.h>
@@ -584,6 +585,8 @@ static void md_job(mdec_t *d, int job) {
 // PEANUTS: nxnative 75c1a8cf
 static void md_pump_ev(mdec_t *d, int ev) { if (MD_AUDIO(d)) md_event(d, ev); else md_defer_at(d, ev, now_ns()); }
 static void md_pump(mdec_t *d);
+// 3DECKER-NX: a report of a black movie with sound (JUMP FORCE #3464) shows in [asked] whether the host made its pictures, and when it made the last one
+static void md_note(const mdec_t *d, int got) { if (MD_AUDIO(d)) return; if (got) HLE_NOTE("movie picture"); else HLE_NOTE("movie packet with no picture"); }
 // The time of the output that ends a video stream. A packet without a time of its own (0) after pictures that had one ends the stream at its last picture: a time that
 // fell back to 0 made The Outer Worlds' movie reader take 0 minus the last picture's time as the step to the next movie, whose pictures were then never due
 static int64_t md_eos_pts(const mdec_t *d, int64_t pts) { return !MD_AUDIO(d) && !pts && d->last_pts > 0 ? d->last_pts : pts; }
@@ -614,7 +617,7 @@ static void md_pump(mdec_t *d) {
             int s = -1; for (int k = 0; k < d->nout; k++) if (!d->out[k].used) { s = k; break; }
             if (s < 0) { pthread_mutex_unlock(&d->mu); break; }
             d->out[s].used = 1; pthread_mutex_unlock(&d->mu);
-            d->jslot = s; d->jflush = 1; md_job(d, MDJ_TAKE); int got = d->jgot;
+            d->jslot = s; d->jflush = 1; md_job(d, MDJ_TAKE); int got = d->jgot; if (got) md_note(d, 1);
             dm_host_mutex_lock(&d->mu);
             d->out[s].pic = got; d->out[s].pts = got ? d->jpts_out : md_eos_pts(d, d->drain_pts); d->out[s].flags = got ? 0 : 4; d->outq[d->noutq++] = s;
             if (got) d->last_pts = d->jpts_out;
@@ -633,7 +636,7 @@ static void md_pump(mdec_t *d) {
             int s = -1; for (int k = 0; k < d->nout; k++) if (!d->out[k].used) { s = k; break; }
             if (s < 0) { pthread_mutex_unlock(&d->mu); break; }
             d->out[s].used = 1; pthread_mutex_unlock(&d->mu);
-            d->jslot = s; d->jflush = 0; md_job(d, MDJ_TAKE); int got = d->jgot;
+            d->jslot = s; d->jflush = 0; md_job(d, MDJ_TAKE); int got = d->jgot; if (got) md_note(d, 1);
             dm_host_mutex_lock(&d->mu);
             if (got) { d->out[s].pic = 1; d->out[s].pts = d->jpts_out; d->out[s].flags = 0; d->outq[d->noutq++] = s; d->avc_ahead++; d->last_pts = d->jpts_out; }
             else d->out[s].used = 0;
@@ -656,7 +659,7 @@ static void md_pump(mdec_t *d) {
         // `depth` pictures, a black flash before the movie's last frames. No picture carries the flag: CRI Sofdec2 (Catherine: Full Body) drops a picture flagged end-of-stream and then
         // waits for it for good, so every picture leaves as a frame of the movie and an output without one ends it, as for VP9 and Baseline streams whose end-of-stream packet has no data
         if ((pk.size > 0 && (MD_VPX(d) || MD_AUDIO(d) || avc)) || (avc && eos)) {
-            d->jp = d->in[pk.in] + pk.off; d->jn = pk.size; d->jslot = slot; d->jpts = pk.pts; d->jflush = avc && eos; md_job(d, MDJ_DECODE); got = d->jgot; }
+            d->jp = d->in[pk.in] + pk.off; d->jn = pk.size; d->jslot = slot; d->jpts = pk.pts; d->jflush = avc && eos; md_job(d, MDJ_DECODE); got = d->jgot; if (!eos || got) md_note(d, got); }
         int more = avc && eos && got;   // a picture in this output: the queued ones follow it, then the end-of-stream output (the drain)
         dm_host_mutex_lock(&d->mu);
         d->infree[d->ninfree++] = pk.in;

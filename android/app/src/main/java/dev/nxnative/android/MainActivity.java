@@ -327,6 +327,8 @@ public final class MainActivity extends Activity {
         if (Sega.present()) { words.add("Sega"); descriptions.add("Sega games"); icons.add(R.drawable.ic_sega); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.SEGA, () -> Sega.open(this))); }   // 3DECKER-NX: BlastEm, android/segalib
         if (Ps1.present()) { words.add("PlayStation"); descriptions.add("PlayStation games"); icons.add(R.drawable.ic_ps1); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.PS1, () -> Ps1.open(this))); }   // 3DECKER-NX: SwanStation, android/ps1lib
         if (Psp.present()) { words.add("PSP"); descriptions.add("PSP games"); icons.add(R.drawable.ic_psp); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.PSP, () -> Psp.open(this))); }   // 3DECKER-NX: PPSSPP, android/psplib
+        if (Dc.present()) { words.add("Dreamcast"); descriptions.add("Dreamcast games"); icons.add(R.drawable.ic_dc); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.DC, () -> Dc.open(this))); }   // 3DECKER-NX: Flycast, android/dclib
+        for (Small.Console s : Small.all()) { words.add(s.word); descriptions.add(dev.peanuts.ui.Lang.format(this, "{} games", s.word)); icons.add(s.icon); opens.add(() -> s.open(this)); }   // 3DECKER-NX: android/smalllib
         if (Gc.present() || WiiU.present() || N3ds.present() || Gba.present()) { words.add("All consoles"); descriptions.add("Games of every console on one page"); icons.add(R.drawable.ic_all_consoles); opens.add(() -> AllGamesActivity.open(this)); }   // 3DECKER-NX: AllGamesActivity, covers of every console; a tap starts the game
         // 3DECKER-NX: a button each only for one or two consoles on a wide screen; with Switch 2, GC / Wii, Wii U, 3DS and All consoles the Fold open
         // (about 880 dp) had no room left beside the library's tools, and FAQ and Settings went off the bar
@@ -554,8 +556,9 @@ public final class MainActivity extends Activity {
         sys.addView(new Ui.Setting(this, "📁", "Folders", v -> Folders.dialog(this)).value("Where one game's files, pack and saves are").chevron(this).view);
         sys.addView(new Ui.Setting(this, "🧹", "Storage", v -> StorageUi.dialog(this)).value("Remove leftovers and old files; never saves").chevron(this).view);   // (StorageUi.java)
         // some phones stop or slow a background job once the screen is off (GitHub discussion 58): Home keeps the screen on while preparing (Ondevice), the service its wake lock
-        sys.addView(new Ui.Setting(this, "🛟", "Automatic save backups", null).toggle(this, AutoBackup.on(this), (b, on) -> AutoBackup.on(this, on))   // 3DECKER-NX (AutoBackup)
-                .says("After each session the game's save is copied to save-backups, if it changed. The last 5 stay; a sync app can copy that folder off the phone", "Off: only the backups you make").view);
+        autoBackupRow = new Ui.Setting(this, "🛟", "Automatic save backups", null).toggle(this, AutoBackup.on(this), (b, on) -> { AutoBackup.on(this, on); autoBackupRow(); });   // 3DECKER-NX (AutoBackup)
+        autoBackupRow();
+        sys.addView(autoBackupRow.view);
         sys.addView(new Ui.Setting(this, "💾", "Saves of every game", v -> SaveBulk.sheet(this)).value("Where they are, export all, import from another emulator").chevron(this).view);   // 3DECKER-NX (SaveBulk)
         sys.addView(new Ui.Setting(this, "🔆", "Keep the screen on while preparing", null).toggle(this, Prefs.keepScreenPreparing(this), (b, on) -> Prefs.keepScreenPreparing(this, on))
                 .value("While Home shows a game being prepared").view);   // the game, pack and save folders, kept across updates (Folders.java)
@@ -645,8 +648,16 @@ public final class MainActivity extends Activity {
     private LinearLayout settingsCard(LinearLayout content) { return Ui.add(content, Ui.listCard(this), 8); }
 
     /** The settings rows' current values (after a dialog, on resume) */
+    private Ui.Setting autoBackupRow;
+    /** 3DECKER-NX: Automatic save backups: where the copies go now (the file access may have been allowed or taken away meanwhile), and a last one that failed */
+    private void autoBackupRow() {
+        if (autoBackupRow == null) return;
+        autoBackupRow.says(AutoBackup.where(dev.nxnative.android.Compat.allFiles()), "Off: only the backups you make").status(AutoBackup.trouble(this, games));
+    }
+
     private void refreshSettings() {
         if (overlayRow == null) return;
+        autoBackupRow();
         updateRow.value("3decker-NX " + Updater.version(this) + (Updater.available(this) ? "" : " · release app only"));   // PEANUTS: rebrand
         boolean ov = Prefs.overlay(this);
         if (overlayRow.toggle.isChecked() != ov) overlayRow.toggle.setChecked(ov);
@@ -776,7 +787,7 @@ public final class MainActivity extends Activity {
         // start would meet the backup). The session stays to be looked at the next time Home shows
         if (switchedStart) switchedStart = false;
         else AutoBackup.afterSession(this, games);
-        if (!AfterPlay.ask(this, games) && !MaliApkTip.offer(this) && !ApkTip.offer(this) && !SamsungTips.offer(this)) OpinionForm.later(this); else OpinionForm.notNow();   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Mali or PowerVR GPU in another APK, the Mali APK once (MaliApkTip); else, on a Samsung, its game tools once
+        if (!AutoBackup.say(this, games) && !AfterPlay.ask(this, games) && !MaliApkTip.offer(this) && !ApkTip.offer(this) && !SamsungTips.offer(this)) OpinionForm.later(this); else OpinionForm.notNow();   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Mali or PowerVR GPU in another APK, the Mali APK once (MaliApkTip); else, on a Samsung, its game tools once
     }
 
     public void onResumeViews() {
@@ -1137,7 +1148,7 @@ public final class MainActivity extends Activity {
             LinearLayout saves = Ui.add(content, Ui.listCard(this), 16);
             long autoAt = AutoBackup.last(this, g.titleId);   // 3DECKER-NX: when the last automatic backup was made
             String bl = dev.peanuts.ui.Lang.any(this, SaveUi.backupLine(this, g)) + (autoAt > 0 ? "\n" + dev.peanuts.ui.Lang.any(this, "Last automatic backup: {}").replace("{}",
-                    android.text.format.DateUtils.getRelativeTimeSpanString(autoAt, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS)) : "");
+                    android.text.format.DateUtils.getRelativeTimeSpanString(autoAt, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS)) : "") + AutoBackup.line(this, g);
             saves.addView(new Ui.Setting(this, "💾", "Back up saves", v -> SaveUi.backup(this, g)).value(bl).chevron(this).view);
             saves.addView(new Ui.Setting(this, "♻️", "Restore saves", v -> SaveUi.restoreList(this, g)).value("From a backup; the current save is backed up first").chevron(this).view);
             saves.addView(new Ui.Setting(this, "📥", "Import save", v -> SaveUi.importPick(this, g)).value("A .zip or a save folder").chevron(this).view);

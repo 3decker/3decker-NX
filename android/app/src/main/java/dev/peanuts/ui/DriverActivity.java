@@ -66,6 +66,7 @@ public final class DriverActivity extends Activity {
     /** What a source is, in a sentence; a source upstream adds later shows its address only */
     private static final Map<String, String> ABOUT = new HashMap<>();
     static {
+        ABOUT.put(OwnDriver.REPO, OwnDriver.ABOUT);   // 3DECKER-NX
         ABOUT.put("MrPurple666/purple-turnip", "Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.");
         ABOUT.put("K11MCH1/AdrenoToolsDrivers", "Turnip builds, and Qualcomm's own drivers taken from other devices.");
         ABOUT.put("whitebelyash/freedreno_turnip-CI", "Turnip test builds aimed at Adreno 8xx. Its author calls them unstable.");
@@ -361,7 +362,9 @@ public final class DriverActivity extends Activity {
         View focus = null;
         for (String[] s : all) {
             String about = ABOUT.get(s[0]);
-            LinearLayout r = row(s[1], (about != null ? about + "\n" : "") + "github.com/" + s[0], v -> openSource(s));
+            boolean own = s[0].equals(OwnDriver.REPO);   // 3DECKER-NX
+            LinearLayout r = row(s[1], (about != null ? about + "\n" : "") + (own ? OwnDriver.advice(gpu).text + "\n" : "") + "github.com/" + s[0], v -> openSource(s));
+            if (own) ownNew((LinearLayout) r.getChildAt(0));
             r.addView(chevron());
             sources.addView(r);
             if (s[0].equals(focusSource)) focus = r;
@@ -396,7 +399,7 @@ public final class DriverActivity extends Activity {
      * build for a Turnip advice), Download opens its source
      */
     private void recommended(List<DriverPort.Driver> drivers, String chosen, boolean useDefault) {
-        DriverAdvice.Advice ad = DriverAdvice.advise(DriverPort.gpu(), android.os.Build.VERSION.SDK_INT, dev.nxnative.android.BuildConfig.NX_FLAVOR);
+        DriverAdvice.Advice ad = DriverAdvice.advise(DriverPort.gpu(), android.os.Build.VERSION.SDK_INT, dev.nxnative.android.BuildConfig.NX_FLAVOR, gameTitleId);
         if (ad == null) return;
         boolean es = Lang.spanish(this);
         PUi.add(content, PUi.section(this, es ? "Recomendado para este teléfono" : "Recommended for this phone"), PUi.SECTION_GAP);
@@ -574,6 +577,12 @@ public final class DriverActivity extends Activity {
         content.addView(PUi.header(this, PUi.back(this, v -> closeSource()), source[1], "github.com/" + repo, null));
         String about = ABOUT.get(repo);
         if (about != null) PUi.add(content, PUi.body(this, about), 4);
+        if (repo.equals(OwnDriver.REPO)) {   // 3DECKER-NX: for whom it is, before its files
+            OwnDriver.Advice ad = OwnDriver.advice(DriverPort.gpu());
+            PUi.add(content, PUi.status(this, ad.text, ad.kind == OwnDriver.TESTED ? R.color.bn_leaf : ad.kind == OwnDriver.NO ? R.color.bn_danger : R.color.bn_text_2), 10);
+            PUi.add(content, PUi.small(this, OwnDriver.GAMES), 6);
+            ownNew(content);
+        }
         Read r = READ.get(repo);
         if (r == null || System.currentTimeMillis() - r.at > CACHE_MS) { load(repo); r = null; }
         if (r == null) {
@@ -598,6 +607,13 @@ public final class DriverActivity extends Activity {
             row.addView(PUi.button(this, "Show older releases", PUi.Kind.TONAL, v -> { shown += SHOWN; render(); }), PUi.wrap());
             PUi.add(content, row, 12);
         }
+    }
+
+    /** 3DECKER-NX: "New date available", when an older one of the own driver is installed; only said, a tap on Install is what installs it */
+    private void ownNew(LinearLayout to) {
+        String d = null;
+        try { d = DriverPort.ownNewer(this); } catch (RuntimeException e) { Log.w(TAG, "own driver: " + e); }
+        if (d != null) PUi.add(to, PUi.status(this, "New date available: " + d, R.color.bn_leaf), 4);
     }
 
     /** A release, short: its name and date, Notes and Install on the right (with several files: Notes there, the files below, each with Install); the
@@ -747,10 +763,38 @@ public final class DriverActivity extends Activity {
     private void load(String repo) {
         new Thread(() -> {
             Read r = new Read();
-            try { r.releases = releases(repo); }
+            try {
+                r.releases = repo.equals(OwnDriver.REPO) ? ownReleases() : releases(repo);
+                if (repo.equals(OwnDriver.REPO) && !r.releases.isEmpty()) DriverPort.ownSeen(getApplicationContext(), r.releases.get(0).date.replace('-', '.'));
+            }
             catch (Throwable e) { r.error = reason(e); r.releases = new ArrayList<>(); Log.w(TAG, "driver releases " + repo + ": " + e); }
             ui.post(() -> { READ.put(repo, r); if (source != null && source[0].equals(repo) && !isFinishing() && !isDestroyed()) render(); });
         }, "peanuts-driver-releases").start();
+    }
+
+    /** 3DECKER-NX: the own driver's releases (OwnDriver), newest date first: the tags in one request, then one for each date shown. A tag without a release is left out; a
+     *  request that fails after the first release ends the list there */
+    static List<Release> ownReleases() throws Exception {
+        List<Release> out = new ArrayList<>();
+        for (String date : OwnDriver.dates(text(OwnDriver.tagsUrl()))) {
+            OwnDriver.Found f;
+            try { f = OwnDriver.found(text(OwnDriver.releaseUrl(date))); }
+            catch (java.io.FileNotFoundException e) { continue; }
+            catch (IOException e) { if (out.isEmpty()) throw e; Log.w(TAG, "own driver " + date + ": " + e); break; }
+            if (f == null) continue;
+            Release r = new Release("3decker-NX Turnip " + f.date, f.date.replace('.', '-'), f.notes, f.prerelease);
+            Asset a = new Asset(f.file, f.url, f.size);
+            a.sha256 = f.sha256;
+            r.assets.add(a);
+            out.add(r);
+        }
+        return out;
+    }
+
+    private static String text(String url) throws IOException {
+        HttpsURLConnection c = open(url, "application/vnd.github+json");
+        try (InputStream in = c.getInputStream()) { return new String(dev.nxnative.android.Streams.readAll(in), StandardCharsets.UTF_8); }
+        finally { c.disconnect(); }
     }
 
     /** A source's releases with .zip files, newest first (GitHub's order); network, off the main thread */
@@ -799,6 +843,7 @@ public final class DriverActivity extends Activity {
         c.setInstanceFollowRedirects(true);   // a release file redirects to GitHub's storage (https to https)
         int code = c.getResponseCode();
         if (code == 403 || code == 429) { c.disconnect(); throw new IOException("GitHub's limit for this hour is reached"); }
+        if (code == 404) { c.disconnect(); throw new java.io.FileNotFoundException("GitHub answered 404"); }   // 3DECKER-NX: told apart by ownReleases
         if (code != 200) { c.disconnect(); throw new IOException("GitHub answered " + code); }
         return c;
     }

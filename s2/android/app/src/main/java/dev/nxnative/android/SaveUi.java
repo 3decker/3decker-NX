@@ -55,9 +55,13 @@ final class SaveUi {
 
     /**
      * Whether the game of this save runs now: its process holds the save's lock (GameActivity takes &lt;save&gt;.lock before the save is used and keeps it while the
-     * process lives, and the kernel lets it go when the process ends, also after a crash). A :game process left idle, or another game's, does not count
+     * process lives, and the kernel lets it go when the process ends, also after a crash). A :game process left idle, or another game's, does not count.
+     * 3DECKER-NX: nor does a backup or restore of this app, an automatic one too (SaveStore.heldHere): it holds the same lock
      */
-    static boolean gameRunning(Context c, Game g) { return SaveStore.inUse(Folders.save(c, g)); }
+    static boolean gameRunning(Context c, Game g) { File save = Folders.save(c, g); return !SaveStore.heldHere(save) && SaveStore.inUse(save); }
+
+    /** 3DECKER-NX: whether a backup or restore of this game's save works now, one a screen asked for or the automatic one (AutoBackup) */
+    static boolean copying(Context c, Game g) { return busy(g.titleId) || SaveStore.heldHere(Folders.save(c, g)); }
 
     static String stamp() { return new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date()); }
 
@@ -82,7 +86,7 @@ final class SaveUi {
     private static boolean ready(MainActivity a, Game g, String what) {
         File save = Folders.save(a, g);
         if (save != null && !CopyPlan.inApp(AppStorage.root(a), save.getPath()) && a.needAccess()) return false;   // a save folder on shared storage (picked in Folders)
-        if (busy(g.titleId)) { a.error(Tx.s(R.string.err_save_still_working, g.name)); return false; }
+        if (copying(a, g)) { a.error(Tx.s(R.string.err_save_still_working, g.name)); return false; }
         if (gameRunning(a, g)) { a.error(Tx.s(R.string.err_game_running_holds_save, g.name, what)); return false; }
         return true;
     }
@@ -120,9 +124,45 @@ final class SaveUi {
     interface Work { Object run() throws IOException; }
     interface Done { void done(Object result, String error); }
 
-    private static boolean hasSave(File save) {
-        for (File p : SaveStore.parts(save).values()) { String[] l = p.list(); if (l != null && l.length > 0) return true; }
-        return false;
+    private static boolean hasSave(File save) { return VersionSave.hasSave(save); }
+
+    // ---- 3DECKER-NX: the save copied before the first Play of a version the game's profile does not list (VersionSave) ----
+    private static final String COPIED = "unlisted_saves";
+
+    private static java.util.Set<String> copied(Context c) { return Prefs.of(c).getStringSet(COPIED, java.util.Collections.emptySet()); }
+
+    private static void copied(Context c, String build, File save) { Prefs.of(c).edit().putStringSet(COPIED, VersionSave.with(copied(c), build, save)).apply(); }
+
+    /** Whether this Play copies the save first. A game that runs already is only brought to the front */
+    static boolean copyDue(Context c, Game g) {
+        String build = VersionSave.build(new File(g.packDir), g.titleId);
+        return build != null && VersionSave.due(copied(c), build, Folders.userSave(c, g)) && !gameRunning(c, g);
+    }
+
+    /**
+     * Play's last step (MainActivity.start): true when the save is copied first. Then the player is told where the copy is and how to bring it back, and play runs from there;
+     * when it could not be made, they are told that and choose. g: what plays; card: its card on Home, whose page lists the copy (the two differ for a Switch 2 Edition)
+     */
+    static boolean copyFirst(MainActivity a, Game g, Game card, Runnable play) {
+        if (!copyDue(a, g)) return false;
+        String build = VersionSave.build(new File(g.packDir), g.titleId);
+        File save = Folders.userSave(a, g), to = target(a, card);
+        run(a, g, Tx.s(R.string.game_backing_up_save, g.name), Tx.s(R.string.game_saves_backed_up) + ". " + Tx.s(R.string.unlisted_save_copied), Tx.s(R.string.game_no_backup_made), () -> {
+            SaveStore.Backup b = SaveStore.backup(save, to, stamp());
+            copied(a, build, save);   // here, not on the screen: a fold may have rebuilt it meanwhile
+            return b;
+        }, (r, err) -> {
+            if (err != null) {
+                Ui.explain(a, Tx.s(R.string.game_no_backup_made), Tx.s(R.string.unlisted_save_failed), err + "\nSave: " + save + "\n" + to)
+                        .setPositiveButton(Tx.s(R.string.prepare_retry), (d, w) -> play.run())
+                        .setNeutralButton(Tx.s(R.string.unlisted_save_play), (d, w) -> { copied(a, build, save); play.run(); })
+                        .setNegativeButton(Tx.s(R.string.common_cancel), null).show();
+                return;
+            }
+            Ui.explain(a, Tx.s(R.string.game_saves_backed_up), Tx.s(R.string.unlisted_save_copied), ((SaveStore.Backup) r).dir.getPath())
+                    .setPositiveButton(Tx.s(R.string.common_play), (d, w) -> play.run()).setNegativeButton(Tx.s(R.string.common_cancel), null).show();
+        });
+        return true;
     }
 
     static void backup(MainActivity a, Game g) {

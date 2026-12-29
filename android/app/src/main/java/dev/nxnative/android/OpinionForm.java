@@ -58,10 +58,12 @@ final class OpinionForm {
     /** Home may be free now (its window got the focus, Settings, a game's page or the tour closed): the wait starts again if the window is still owed */
     static void again(MainActivity a) {
         FollowUp.again(a);   // a window about a report that waits for Home too
+        UnsentOffer.again(a);   // a report that could not be sent
         TeamReplies.again(a);   // the team's answer to a comment of the player
         Wishes.again(a);   // the team's thank-you and the season's good wishes, once
         TutorialTip.again(a);   // that there is a tutorial, once
         LanguageAsk.again(a);   // which language should come next, once
+        PcTip.again(a);   // that a game can be prepared on a PC, once (off until the program is announced: PcGuide)
         if (pending && a.resumed) later(a);
     }
 

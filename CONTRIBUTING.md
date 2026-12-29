@@ -348,6 +348,11 @@ by what the change touches: [Before you open a pull request](peanuts-docs/agents
 1. **Unit tests**: `make -C dm/host/tests GAME=<id> run`, and `make -C dm/gfx/tests GAME=<id> run` when the change
    reaches graphics or the shader chain. No `-no-pie`, no AddressSanitizer leak detection, no Linux-only flags such as
    `MAP_FIXED_NOREPLACE`.
+   On an Intel or AMD computer (Linux, or WSL on Windows), `make -C dm/host/tests GAME=<id> arm64` builds and runs all of the first
+   command's tests as the phone does, for arm64 under QEMU, four at a time (`ARM64_ARGS="--jobs 2"` or a test's name to change that).
+   Run it before every release. It needs `clang lld make qemu-user gcc-aarch64-linux-gnu libc6-dev-arm64-cross`, and arm64 as a known
+   architecture (`dpkg --add-architecture arm64`, then `apt-get update`). Do not install the arm64 `libclang-rt`: it replaces the
+   computer's own, so the script only unpacks it, in `dm/host/tests/build/arm64/tools`.
 2. **Python tests**: `DM_GAME=<id> python3 -m unittest discover -s dm/tools/tests`. They include the launcher's JVM
    tests (`test_android_*.py`) and the docs check (`test_docs.py`).
    `python3 tools/tests/run_all.py` runs every Python test of the repository, the main set and then the Switch 2 module's

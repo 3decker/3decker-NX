@@ -72,6 +72,7 @@ SCALAR = {
     'AUDIO_FOLLOW_OFF': ('audio_follow_off', 'int'),   # PEANUTS: peanuts.c pn_as_game_off, the audio follower (game.tsv audio_follow off)
     'NVN_OWN_MINOR': ('nvn_own_minor', 'int'),   # 3DECKER-NX: hle_nvn.c nvn_api (game.tsv nvn_own_minor)
     'VK_ROW_ALIGN_ONE': ('vk_row_align_one', 'int'),   # 3DECKER-NX: vka_guest.c guest_limits (game.tsv vk_row_align_one)
+    'MALI_COPY_JOIN': ('mali_copy_join', 'int'),   # 3DECKER-NX: vka_mem.c join_shadow (game.tsv mali_copy_join)
     'LDN_DEVICE_DISABLED': ('ldn_device_disabled', 'int'),   # 3DECKER-NX: hle_offline.c h_ldn_Init (game.tsv ldn_device_disabled)
     'OFFLINE_PAGES': ('offline_pages', 'int'),   # PEANUTS: hle_offline.c h_web_Offline (game.tsv offline_pages)
     'UNORM_TIE_RTNE': ('unorm_tie_rtne', 'int'),   # 3DECKER-NX: vka_shader.c unorm_tie (game.tsv unorm_tie_rtne)
@@ -135,6 +136,7 @@ LAYOUT = [
     ('nvn_own_minor', 'u32'),   # 3DECKER-NX
     ('vk_row_align_one', 'u32'),   # 3DECKER-NX
     ('offline_pages', 'u32'),   # PEANUTS
+    ('mali_copy_join', 'u32'),   # 3DECKER-NX
 ]
 
 # 3DECKER-NX: the layouts of released versions this host still reads (profile_rt.c older_form): a build with code mods keeps the profile.bin of the version that made it, and a
@@ -142,12 +144,13 @@ LAYOUT = [
 # default, so an older file is today's without them. Not before 1.7.2: up to 1.7.1 alloc_big_align 0 meant off, now it is "not set", which is on. A new key gets its name in every
 # row here, and a layout that was released a row of its own; dev.peanuts.build.GenericProfile.OLDER holds the same schemas and sizes (test_profile_older.py compares).
 # A key whose meaning changes, or one inserted before drs_ctl, ends the list: then the rows go
-_AFTER_203 = ('movie_video_outputs', 'audio_follow_off', 'nvn_own_minor', 'vk_row_align_one', 'offline_pages')
+_AFTER_203 = ('movie_video_outputs', 'audio_follow_off', 'nvn_own_minor', 'vk_row_align_one', 'offline_pages', 'mali_copy_join')
 OLDER = [
     ('1.7.2', 0xfc124e27, ('net_ipv4_literal', 'net_local_sockets', 'unorm_tie_rtne', 'ldn_device_disabled', *_AFTER_203)),
     ('1.9.2', 0x4f6d7f8f, ('net_local_sockets', 'ldn_device_disabled', *_AFTER_203)),
     ('2.0.0', 0x10909994, ('ldn_device_disabled', *_AFTER_203)),
     ('2.0.3', 0x98dbf41a, _AFTER_203),
+    ('2.0.4', 0x8ff3bd42, ('mali_copy_join',)),
 ]
 
 
@@ -487,6 +490,7 @@ FIELD_NOTES = {
     'audio_follow_off': 'PEANUTS: game.tsv audio_follow off (peanuts.c pn_as_game_off: the sound keeps its own speed)',
     'nvn_own_minor': "3DECKER-NX: game.tsv nvn_own_minor on (hle_nvn.c nvn_api: the minor version of the game's own NVN 53, not 313)",
     'vk_row_align_one': '3DECKER-NX: game.tsv vk_row_align_one on (vka_guest.c guest_limits)',
+    'mali_copy_join': "3DECKER-NX: game.tsv mali_copy_join on (vka_mem.c join_shadow: the Mali engine's copy mode joins the parts of a pool)",
     'ldn_device_disabled': '3DECKER-NX: game.tsv ldn_device_disabled on (hle_offline.c h_ldn_Init)',
     'offline_pages': 'PEANUTS: game.tsv offline_pages on (hle_offline.c h_web_Offline: the launcher shows the page the game waits for)',
     'unorm_tie_rtne': '3DECKER-NX: game.tsv unorm_tie_rtne on (vka_shader.c unorm_tie)',

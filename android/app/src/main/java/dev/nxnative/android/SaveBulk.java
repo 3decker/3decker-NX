@@ -102,7 +102,7 @@ final class SaveBulk {
                     File base = Folders.save(a, g);
                     if (base == null) continue;
                     if (bases.contains(SaveStore.canon(base))) { done.add(g.name); continue; }
-                    if (SaveUi.busy(g.titleId)) { skipped.add(g.name + ": a backup or restore of it is working"); continue; }
+                    if (SaveUi.copying(a, g)) { skipped.add(g.name + ": a backup or restore of it is working"); continue; }
                     List<UserSaves.Who> who = UserSaves.who(a, g);
                     boolean any = SaveStore.hasFiles(SaveStore.device(base));
                     for (UserSaves.Who u : who) any |= SaveStore.hasFiles(Users.saveDir(base, u.uid));
@@ -313,7 +313,7 @@ final class SaveBulk {
         for (Hit h : pick) {
             if (UserSaves.removed(a, h.g)) { skipped.add(h.g.name + ": its Saves tab shows a removed user's save"); continue; }
             if (SaveUi.gameRunning(a, h.g)) { skipped.add(h.g.name + ": it is running"); continue; }
-            if (!SaveUi.take(h.g.titleId)) { skipped.add(h.g.name + ": a backup or restore of it is working"); continue; }
+            if (SaveUi.copying(a, h.g) || !SaveUi.take(h.g.titleId)) { skipped.add(h.g.name + ": a backup or restore of it is working"); continue; }
             go.add(h);
         }
         AlertDialog w = new dev.peanuts.ui.Sheet(a).setMessage("Importing the saves").setCancelable(false).show();

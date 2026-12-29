@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: Neo Geo Pocket's symbol (drawn for this app: a wide handheld, its square screen, a round stick and two buttons cut out), tinted in code; its word sits beside it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:fillType="evenOdd"
+        android:pathData="M3,5.500h18a2,2 0 0 1,2 2v9a2,2 0 0 1,-2 2h-18a2,2 0 0 1,-2 -2v-9a2,2 0 0 1,2 -2zM8,8v8h8.200v-8zM4.500,9.800a1.700,1.700 0 1,0 0.001,0zM18.400,12.200a0.900,0.900 0 1,0 0.001,0zM20.900,10.400a0.900,0.900 0 1,0 0.001,0z" />
+</vector>

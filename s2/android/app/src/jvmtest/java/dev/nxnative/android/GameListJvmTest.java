@@ -441,7 +441,117 @@ public final class GameListJvmTest {
         generated(repo, new File(run, "switch"), python, "0100000000CA0000");
         generated(repo, new File(run, "switch2"), python, "0400000000CA0000");
         program1(new File(run, "program1"));
+        unlistedVersion(repo, new File(run, "unlisted-version"), python);
         System.out.println("ok " + n);
+    }
+
+    /** FIX2's npdm for a 64-bit program, as DumpLayout.discover asks */
+    static void aarch64(File exefs) throws IOException {
+        byte[] meta = npdm(FIX2);
+        meta[0xc] = 1;
+        write(new File(exefs, "main.npdm"), meta);
+    }
+
+    /**
+     * 3DECKER-NX: a version of a listed game that its profile does not list (Profile.accept, after Asterwake c77d0fd6d and e18edf516). Refused until the player says yes;
+     * then a game without a profile: its own build key, pack and work folders, and nothing of the profile. The listed version keeps its profile all along: before
+     * the yes, after it, and with both packs there
+     */
+    static void unlistedVersion(File repo, File run, String python) throws Exception {
+        Profile.registry = new File(run, "registry");
+        File title = new File(Profile.registry, FIX2);
+        File known = new File(run, "known"), other = new File(run, "other"), both = new File(run, "both");
+        version(new File(known, "base"), FIX2, 11, true);
+        version(new File(other, "base"), FIX2, 10, true);
+        version(new File(other, "updates/65537"), FIX2, 12, true);
+        aarch64(new File(other, "updates/65537/exefs"));
+        version(new File(both, "base"), FIX2, 11, true);
+        version(new File(both, "updates/65537"), FIX2, 12, true);
+        aarch64(new File(both, "updates/65537/exefs"));
+        File otherNup = nup(repo, other, alone(run, other), python);
+        Pack p0 = pack(new File(run, "pack-known"), FIX2, "0", "main=" + id(11), "sdk=" + id(3));
+
+        // before any yes: as always, and looking at a dump registers nothing
+        DumpLayout.Found k = DumpLayout.find(known), o = DumpLayout.find(other);
+        check(k.error == null && k.version == 0 && k.build == 0 && k.profile == null && !k.untested, "known version: " + k.error);
+        check(o.otherBuild && o.error != null && !title.exists(), "unknown version: asked first, nothing written: " + o.error);
+        check(!Profile.of(FIX2).generated && p0.host() == Profile.curated(FIX2), "the title's profile");
+
+        for (File d : new File[] {other, otherNup}) {
+            // the question's yes: the newest version, without the profile; until it is accepted nothing changes
+            DumpLayout.Found f = DumpLayout.findUnlisted(d);
+            check(f.error == null && f.untested && !f.otherBuild && f.version == 65537 && f.profile.generated && f.profile.name.equals("Fixture Two") && f.buildIds.get("main").startsWith(id(12)),
+                    d.getName() + ": accepted as untested: " + f.error);
+            check(Profile.dumpKey(d, FIX2) == null && DumpLayout.find(d).otherBuild, d.getName() + ": the check alone is no yes");
+            Profile.accept(d, f.profile);
+            DumpLayout.Found again = DumpLayout.find(d);
+            check(f.profile.buildKey.equals(Profile.dumpKey(d, FIX2)) && again.error == null && again.untested && again.profile.buildKey.equals(f.profile.buildKey), d.getName() + ": asked once: " + again.error);
+            // nothing of the profile reaches it: no builds, addresses, plans, edits or settings of a listed version
+            Profile own = Profile.forBuild(FIX2, f.profile.buildKey);
+            check(own.generated && own.romfsChecks.isEmpty() && own.fpsProfileCaps.length == 0 && own.skipLayers.isEmpty() && !own.cheats && own.shaderInputs.isEmpty()
+                    && !own.buildMap().containsKey(0L), d.getName() + ": no data of the profile");
+        }
+        check(Profile.fpsPlan(FIX2) == null, "a listed title's timing plan is never handed to the generic host");
+        String key = Profile.dumpKey(other, FIX2);
+
+        // the known version, with the other one there: its profile, its pack, its folders (dumpKey null: packs/<title>, <title>-work)
+        k = DumpLayout.find(known);
+        check(k.error == null && k.version == 0 && k.profile == null && !k.untested && Profile.dumpKey(known, FIX2) == null, "known version unchanged: " + k.error);
+        check(p0.host() == Profile.curated(FIX2) && Pack.profileFor(p0.dir, FIX2) == Profile.curated(FIX2) && BuildCheck.build(p0, known).ok(), "known pack unchanged: " + BuildCheck.build(p0, known).detail);
+        check(!Profile.of(FIX2).generated, "the title still has its profile");
+        // a dump that holds a listed version is that version, whatever was said
+        for (DumpLayout.Found f : new DumpLayout.Found[] {DumpLayout.find(both), DumpLayout.findUnlisted(both), DumpLayout.findUnlisted(known)})
+            check(f.error == null && f.version == 0 && f.profile == null && !f.untested, "the listed version of a dump with both: " + f.error);
+
+        // the other version's own pack: which host a pack is for is the pack's own answer
+        Pack p1 = pack(new File(run, "pack-other"), FIX2, "65537", "main=" + id(12), "sdk=" + id(3));
+        check(p1.host() == Profile.curated(FIX2) && BuildCheck.build(p1, other).kind == BuildCheck.Kind.UNSUPPORTED, "an older Try anyway's pack stays as it was: Play asks");
+        DumpLayout.Found old = DumpLayout.find(other, true);
+        check(old.error == null && old.untested && old.profile == null && old.version == 65537, "and its job goes on as it began: " + old.error);
+        Files.write(new File(p1.dir, "pack.tsv").toPath(), ("source_build\tmain=" + id(12) + "\nsource_build\tsdk=" + id(3) + "\n").getBytes(StandardCharsets.US_ASCII), java.nio.file.StandardOpenOption.APPEND);
+        p1 = Pack.read(p1.dir);
+        check(key.equals(p1.generatedKey()) && p1.host().generated && Pack.host(p1.dir, FIX2).generated && BuildCheck.build(p1, other).ok() && BuildCheck.build(p1, otherNup).ok(),
+                "the unknown version's pack plays: " + BuildCheck.build(p1, other).detail);
+        check(!BuildCheck.build(p1, known).ok() && !BuildCheck.build(p0, other).ok(), "neither pack plays the other's dump");
+        // the page or game open in this process
+        Pack.use(p1.dir, FIX2);
+        check(Profile.of(FIX2).generated && Pack.playableIdOf(other).equals(FIX2) && p0.host() == Profile.curated(FIX2), "the unknown version's page");
+        Pack.use(p0.dir, FIX2);
+        check(!Profile.of(FIX2).generated, "back at the known version");
+        Pack.use(new File(run, "none"), FIX2);
+        check(!Profile.of(FIX2).generated, "no pack: the title's profile");
+
+        // the save is copied before the unknown version's first Play, once; never for the known one
+        File save = new File(run, "saves/" + FIX2), backups = new File(run, "save-backups/" + FIX2);
+        java.util.Set<String> done = java.util.Collections.emptySet();
+        String b1 = VersionSave.build(p1.dir, FIX2);
+        check(key.equals(b1) && VersionSave.build(p0.dir, FIX2) == null && VersionSave.build(new File(run, "none"), FIX2) == null, "only the unknown version's pack asks: " + b1);
+        check(!VersionSave.due(done, b1, save), "no save folder: nothing to copy");
+        check(save.mkdirs() && !VersionSave.due(done, b1, save), "an empty save: nothing to copy");
+        write(new File(save, "slot/progress.bin"), "level 40");
+        check(VersionSave.due(done, b1, save) && !VersionSave.due(done, null, save), "a save: copied first, for the unknown version alone");
+        write(new File(run, "a-file"), "x");
+        try { SaveStore.backup(save, new File(run, "a-file/" + FIX2), "20261228-210000"); check(false, "a copy into a place that cannot be made"); } catch (IOException e) { n++; }
+        check(VersionSave.due(done, b1, save) && new String(Files.readAllBytes(new File(save, "slot/progress.bin").toPath()), StandardCharsets.UTF_8).equals("level 40"),
+                "a copy that failed: the save as it was, and still due");
+        SaveStore.Backup copy = SaveStore.backup(save, backups, "20261228-210001");
+        done = VersionSave.with(done, b1, save);
+        check(!VersionSave.due(done, b1, save) && VersionSave.due(done, b1, new File(save.getPath())) == false, "once");
+        File user2 = new File(run, "saves/" + FIX2 + "_user_2");
+        write(new File(user2, "slot/progress.bin"), "level 3");
+        check(VersionSave.due(done, b1, user2) && VersionSave.due(done, "131072-" + b1.substring(b1.indexOf('-') + 1), save), "another user's save and another build have their own first time");
+        write(new File(save, "slot/progress.bin"), "written by the unknown version");
+        check(SaveStore.list(backups).size() == 1, "Restore saves lists it");
+        SaveStore.restore(copy.dir, save, backups, "20261228-210002");
+        check(new String(Files.readAllBytes(new File(save, "slot/progress.bin").toPath()), StandardCharsets.UTF_8).equals("level 40"), "and brings the progress back");
+
+        // another unlisted version in the same dump: asked again
+        write(new File(other, "updates/65537/exefs/main"), nso(13, 4109));
+        check(DumpLayout.find(other).otherBuild && !BuildCheck.build(p1, other).ok(), "a further version is asked about");
+        // an app version whose profile lists the build: the profile's again
+        write(new File(title, key + "/import.tsv"), "Fixture Two\n65537 main=" + id(11) + " sdk=" + id(3) + "\n");
+        check(!Profile.unlisted(FIX2, key) && Profile.dumpKey(otherNup, FIX2) == null && p1.host() == Profile.curated(FIX2), "a build the app has learnt is its profile's");
+        Profile.registry = null;
     }
 
     /**

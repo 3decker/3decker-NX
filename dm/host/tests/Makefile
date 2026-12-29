@@ -76,6 +76,8 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_web_session
 	$(B)/t_vk_layers
 	$(B)/t_vk_guest_pass
+	$(B)/t_vk_guest_copies
+	$(B)/t_vk_guest_copies_mali
 	TMPDIR="$(abspath $(B))" $(B)/t_hid
 	$(B)/t_haptics
 	TMPDIR="$(abspath $(B))" $(B)/t_cheats $(QUIET)
@@ -88,6 +90,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_av
 	$(B)/t_android_mavc $(QUIET)
 	$(B)/t_android_input
+	$(B)/t_android_glcheck
 	$(B)/t_stack_text
 	$(B)/t_android_shlib
 	$(B)/t_android_imgmem
@@ -100,6 +103,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_mali_onelane
 	$(B)/t_android_mali_tbufssbo
 	$(B)/t_android_mali_ivlist
+	$(B)/t_android_mali_uploadopt
 	$(B)/t_android_mali_edges
 	$(B)/t_android_mali_bindmemo
 	$(B)/t_android_mali_bcbands   # 3DECKER-NX: DM_VK_MALI_BC_BANDS
@@ -159,7 +163,8 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_imgholds   # 3DECKER-NX
 	$(B)/t_android_cmdhandle
 	$(B)/t_android_wbfollow
-	$(B)/t_android_acqwait $(B)/t_android_swapalt
+	$(B)/t_android_acqwait
+	$(B)/t_android_swapalt
 # PEANUTS: shader images viewed as raw R32 (profile image_raw32)
 	$(B)/t_android_raw32
 # PEANUTS: uncompressed SPARSE plain-pool tracking and 2D_ARRAY mip mirroring (profile sparse_plain_all)
@@ -366,38 +371,41 @@ $(B)/t_fpslock: t_fpslock.c ../hle_fpslock.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wno-unused-function $(GINC) -o $@ t_fpslock.c
 $(B)/t_fps_pace: t_fps_pace.c ../fps_pace.h | $(B)   # PEANUTS: t_fps_pace (#887)
 	$(CLANG) -O1 -Wall -o $@ t_fps_pace.c
-run: $(B)/t_a32_locks   # 3DECKER-NX: DM_A32_LOCKS' table
-	$(B)/t_a32_locks
+# 3DECKER-NX: a test with its own rule below runs through its .ran file: a second recipe for run would replace the one above, and none of its tests would run
+.PHONY: FORCE
+FORCE:
+$(B)/%.ran: $(B)/% FORCE
+	$<
+run: $(B)/t_a32_locks.ran   # 3DECKER-NX: DM_A32_LOCKS' table
 $(B)/t_a32_locks: t_a32_locks.c ../a32/a32_locks.h | $(B)
 	$(CLANG) -O2 -Wall -Wextra -Werror -o $@ t_a32_locks.c -lpthread
-run: $(B)/t_a32_join   # 3DECKER-NX: the largest free range with ART's unused ranges given back
-	$(B)/t_a32_join
+run: $(B)/t_a32_join.ran   # 3DECKER-NX: the largest free range with ART's unused ranges given back
 $(B)/t_a32_join: t_a32_join.c ../a32/a32_mem.c ../a32/a32_mem.h | $(B)
 	sed -n '/^static int by_lo/,/^}/p;/^a32_after a32_mem_after/,/^}/p;/^int a32_mem_sentinel_first/,/^}/p' ../a32/a32_mem.c > $(B)/a32_join_body.h
 	$(CLANG) -O1 -Wall -Wextra -Werror -I$(B) -o $@ t_a32_join.c
-run: $(B)/t_a32_fit   # 3DECKER-NX: a smaller block for a 32-bit game's refused request
-	$(B)/t_a32_fit
+run: $(B)/t_a32_where.ran   # 3DECKER-NX: DM_A32_WHERE's shares
+$(B)/t_a32_where: t_a32_where.c ../a32/a32_where.h ../a32/a32_host_app.c | $(B)
+	sed -n '/^enum { WHERE_MAX/,/^static void where_start/p;/^static void where_start/,/^}/p' ../a32/a32_host_app.c | awk '!(/^static void where_start/ && n++)' > $(B)/a32_where_body.h
+	$(CLANG) -O1 -Wall -Wextra -Werror -I$(B) -o $@ t_a32_where.c -lpthread
+run: $(B)/t_a32_fit.ran   # 3DECKER-NX: a smaller block for a 32-bit game's refused request
 $(B)/t_a32_fit: t_a32_fit.c ../a32/a32_fit.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_a32_fit.c
-run: $(B)/t_crash_insn   # 3DECKER-NX: the address register of the instruction a crash stands on
-	$(B)/t_crash_insn
+run: $(B)/t_crash_insn.ran   # 3DECKER-NX: the address register of the instruction a crash stands on
 $(B)/t_crash_insn: t_crash_insn.c ../crash_insn.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_crash_insn.c
-run: $(B)/t_fs_missing   # 3DECKER-NX: the files a game asked for and did not get
-	$(B)/t_fs_missing
+run: $(B)/t_fs_missing.ran   # 3DECKER-NX: the files a game asked for and did not get
 $(B)/t_fs_missing: t_fs_missing.c ../fs_missing.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_fs_missing.c -lpthread
-run: $(B)/t_null_from   # 3DECKER-NX: where the null behind a crash came from
-	$(B)/t_null_from
+run: $(B)/t_null_from.ran   # 3DECKER-NX: where the null behind a crash came from
 $(B)/t_null_from: t_null_from.c ../null_from.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_null_from.c
-run: $(B)/t_nvn_bufpool   # 3DECKER-NX: a buffer without a memory pool has no address and no mapping
-	$(B)/t_nvn_bufpool
+run: $(B)/t_nvn_bufpool.ran   # 3DECKER-NX: a buffer without a memory pool has no address and no mapping
 $(B)/t_nvn_bufpool: t_nvn_bufpool.c ../../gfx/nvn/hle_nvn.c | $(B)
 	sed -n '/^static int buf_no_pool(/,/^NVN(nvnBufferMap,/p' ../../gfx/nvn/hle_nvn.c > $(B)/bufpool_body.h
+	sed -n '/^static int pool_null(/,/^    return (NVNbufferAddress)o->mem;/p' ../../gfx/nvn/hle_nvn.c >> $(B)/bufpool_body.h; echo '}' >> $(B)/bufpool_body.h
+	sed -n '/^NVN(nvnMemoryPool\(GetFlags\|Map\|GetSize\),/p' ../../gfx/nvn/hle_nvn.c >> $(B)/bufpool_body.h
 	$(CLANG) -O1 -Wall -Werror -I$(B) -o $@ t_nvn_bufpool.c
-run: $(B)/t_same_dump   # 3DECKER-NX: DM_SAME_DUMP's decision
-	$(B)/t_same_dump
+run: $(B)/t_same_dump.ran   # 3DECKER-NX: DM_SAME_DUMP's decision
 $(B)/t_same_dump: t_same_dump.c ../same_dump.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_same_dump.c
 run: $(B)/t_uecvar
@@ -479,6 +487,12 @@ $(B)/t_vk_layers: t_vk_layers.c ../../gfx/vk_android/vka_guest_layers.h ../../gf
 run: $(B)/t_vk_guest_pass
 $(B)/t_vk_guest_pass: t_vk_guest_pass.c ../../gfx/vk_android/vka_guest_pass.h | $(B)
 	$(CLANG) -O1 -Wall -Werror -I../../third_party/vulkan-headers/include -o $@ t_vk_guest_pass.c
+# t_vk_guest_copies: the log's line on each kind of guest copy, through the wrappers themselves (vka_guest_fix.h), in both engines
+run: $(B)/t_vk_guest_copies $(B)/t_vk_guest_copies_mali
+$(B)/t_vk_guest_copies: t_vk_guest_copies.c ../../gfx/vk_android/vka_guest_fix.h ../../gfx/vk_android/vka_guest_pass.h | $(B)
+	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -Wno-unused-variable -pthread -I../../third_party/vulkan-headers/include '-DGX_FIX="../../gfx/vk_android/vka_guest_fix.h"' -o $@ t_vk_guest_copies.c
+$(B)/t_vk_guest_copies_mali: t_vk_guest_copies.c ../../gfx/vk_android_mali/vka_guest_fix.h ../../gfx/vk_android_mali/vka_guest_pass.h | $(B)
+	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -Wno-unused-variable -pthread -I../../third_party/vulkan-headers/include '-DGX_FIX="../../gfx/vk_android_mali/vka_guest_fix.h"' -o $@ t_vk_guest_copies.c
 $(B)/t_hid: t_hid.c ../hle_hid.c ../pad_route.h ../motion_fusion.h ../motion_tilt.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_hid.c ../hle_haptics.c
 $(B)/t_hid_tsan: t_hid.c ../hle_hid.c ../pad_route.h ../motion_fusion.h ../motion_tilt.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
@@ -519,18 +533,23 @@ $(B)/t_stack_text: t_stack_text.c ../stack_text.h | $(B)   # 3DECKER-NX
 run: $(B)/t_stack_text
 $(B)/t_movie_vui: t_movie_vui.c ../movie_vui.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -o $@ t_movie_vui.c
-$(B)/t_movie_avc: t_movie_avc.c ../hle_movie.c ../hle_movie_avc.c ../hle_movie_avc.h $(GAME_H) ../gen/vpx/libvpx.a | $(B)
-	$(CLANG) -O1 -g -Wno-unused-function -Wno-tautological-compare $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -Wl,-dead_strip $(WEAK_HOST) -o $@ t_movie_avc.c ../gen/vpx/libvpx.a \
+$(B)/t_movie_avc: t_movie_avc.c ../hle_movie.c ../hle_movie_avc.c ../hle_movie_avc.h $(GAME_H) $(B)/libvpx.a | $(B)
+	$(CLANG) -O1 -g -Wno-unused-function -Wno-tautological-compare $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -Wl,-dead_strip $(WEAK_HOST) -o $@ t_movie_avc.c $(B)/libvpx.a \
 		-framework AudioToolbox -framework VideoToolbox -framework CoreMedia -framework CoreVideo -framework CoreFoundation
-$(B)/t_movie_vpx: t_movie_vpx.c ../hle_movie.c $(GAME_H) ../gen/vpx/libvpx.a | $(B)
-	$(CLANG) -O1 -g -Wno-unused-function -Wno-tautological-compare $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -Wl,-dead_strip $(WEAK_HOST) -o $@ t_movie_vpx.c ../gen/vpx/libvpx.a -framework AudioToolbox
-$(B)/t_codec_video: t_codec_video.c ../hle_codec_video.c ../hle_movie.c ../hle_movie_avc.c ../hle_movie_avc.h ../hle_movie_yuv.h $(GAME_H) ../gen/vpx/libvpx.a | $(B)
-	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-tautological-compare -fsanitize=address,undefined $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis $(WEAK_HOST) -o $@ t_codec_video.c ../gen/vpx/libvpx.a \
+$(B)/t_movie_vpx: t_movie_vpx.c ../hle_movie.c $(GAME_H) $(B)/libvpx.a | $(B)
+	$(CLANG) -O1 -g -Wno-unused-function -Wno-tautological-compare $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -Wl,-dead_strip $(WEAK_HOST) -o $@ t_movie_vpx.c $(B)/libvpx.a -framework AudioToolbox
+$(B)/t_codec_video: t_codec_video.c ../hle_codec_video.c ../hle_movie.c ../hle_movie_avc.c ../hle_movie_avc.h ../hle_movie_yuv.h $(GAME_H) $(B)/libvpx.a | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-tautological-compare -fsanitize=address,undefined $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis $(WEAK_HOST) -o $@ t_codec_video.c $(B)/libvpx.a \
 		-framework AudioToolbox -framework VideoToolbox -framework CoreMedia -framework CoreVideo -framework CoreFoundation
-../gen/vpx/libvpx.a: FORCE
-	$(MAKE) -C .. GAME=$(GAME) gen/vpx/libvpx.a
-.PHONY: FORCE
-FORCE:
+# libvpx as the app builds it (android/host/CMakeLists.txt): its arm64 configuration, all of its C files
+VPX = ../../third_party/libvpx
+VPX_C = $(shell find $(VPX) -name '*.c')
+$(B)/libvpx.a: $(patsubst $(VPX)/%.c,$(B)/vpx/%.o,$(VPX_C))
+	rm -f $@
+	ar rcs $@ $^
+$(B)/vpx/%.o: $(VPX)/%.c | $(B)
+	mkdir -p $(@D)
+	$(CLANG) -O2 -w -I$(VPX) -I$(VPX)/config -c -o $@ $<
 $(B):
 	mkdir -p $@
 .PHONY: run tsan
@@ -541,7 +560,7 @@ $(B)/t_guest_layout: t_guest_layout.c ../guest_layout.h | $(B)
 guest-layout: $(B)/t_guest_layout
 	$(B)/t_guest_layout
 $(B)/t_resolution: t_resolution.c ../hle_fpslock.c ../hle.h ../dm.h $(GAME_H) | $(B)
-	clang -O1 -Wall -Werror -Wno-unused-function -fsanitize=undefined -I.. $(GINC) -o $@ t_resolution.c
+	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -fsanitize=undefined -I.. $(GINC) -o $@ t_resolution.c
 .PHONY: resolution
 run: resolution
 resolution: $(B)/t_resolution
@@ -568,7 +587,7 @@ $(B)/t_svc_memory_16k: $(MEM_DEPS) | $(B)
 $(B)/t_svc_memory_tsan: $(MEM_DEPS) | $(B)
 	$(CLANG) $(MEM_FLAGS) -fsanitize=thread -o $@ t_svc_memory.c
 $(B)/t_svc_memory_dirty: $(MEM_DEPS) ../../gfx/nvn/nvn_dirty.c ../../gfx/nvn/nvn_dirty.h | $(B)
-	$(CLANG) $(MEM_FLAGS) -DTEST_REAL_DIRTY -o $@ t_svc_memory.c ../../gfx/nvn/nvn_dirty.c
+	$(CLANG) $(MEM_FLAGS) -DTEST_REAL_DIRTY -DTEST_PAGE_16K -o $@ t_svc_memory.c ../../gfx/nvn/nvn_dirty.c
 .PHONY: memory memory-tsan memory-dirty memory-profile
 memory: $(B)/t_svc_memory $(B)/t_svc_memory_unlimited $(B)/t_svc_memory_16k $(B)/t_svc_memory_switchpool $(B)/t_map_limit
 	$(B)/t_svc_memory
@@ -596,6 +615,18 @@ run: notify-scheduler
 # Sanitizer builds (../../sanitizers/sanitizers.mk): make asan runs every test of run under ASan and UBSan; make tsan-threads runs the tests that start threads under TSan
 # (t_audio_spsc, t_hid and t_svc_memory have their own TSan targets above: tsan, memory-tsan)
 include ../../sanitizers/sanitizers.mk
+# 3DECKER-NX: tests that `run` built for a long time and that no line of it ran (their `run: $(B)/t_x` lines only build them)
+ALSO = t_android_bc1alpha t_android_depth_resolve t_android_fgpace t_android_finite t_android_gbmove t_android_glattr t_android_glsl_fix t_android_holes t_android_imglife \
+	t_android_mali_trimcull t_android_orphan t_android_panel t_android_pend_race t_android_psosync t_android_resscale t_android_spvpatch t_android_tbuf t_android_tf \
+	t_android_unreserve t_android_vwidx t_android_warmnote t_android_zonly t_audio_feed t_diag_dedup t_movie_vui
+.PHONY: $(ALSO:%=also-%)
+run: $(ALSO:%=also-%)
+$(ALSO:%=also-%): also-%: $(B)/%
+	$(B)/$*
+# 3DECKER-NX: all of `run` on a PC, as the phone runs it: built for arm64 and run under qemu's user mode (arm64/run.py: what it needs, and the tests that cannot run there with the reason)
+.PHONY: arm64
+arm64:
+	$(PYTHON) arm64/run.py --game $(or $(strip $(GAME)),$(error GAME is not set: make arm64 GAME=<base game title ID>)) $(ARM64_ARGS)
 .PHONY: asan tsan-threads tsan-threads-run
 asan:
 	@$(call san_fresh,$(B)/asan,$(ASAN_FLAGS))
@@ -635,7 +666,7 @@ coverage:
 	@$(call cov_export,$(B)/cov)
 # PEANUTS(upstream-candidate): t_android_texcontent joins the list below
 # The Android host's pure parts (dm/host/android): resampler, channel map, SPS size, MediaCodec picture layouts; gamepad / touch / sensor mapping
-run: $(B)/t_android_av $(B)/t_android_input $(B)/t_android_shlib $(B)/t_android_spvpatch $(B)/t_android_imgmem $(B)/t_android_zshare $(B)/t_android_texlimit $(B)/t_android_livemap $(B)/t_android_smap $(B)/t_android_mapbudget $(B)/t_android_psogate $(B)/t_android_psoguard $(B)/t_android_psocrash $(B)/t_android_pwcost $(B)/t_android_ppcover $(B)/t_android_wbfollow $(B)/t_android_pckeep $(B)/t_android_pwlist $(B)/t_android_fmtlist $(B)/t_android_place $(B)/t_android_ovl $(B)/t_android_pace $(B)/t_android_skipwarn $(B)/t_android_gmem $(B)/t_android_fpenv $(B)/t_android_soft $(B)/t_android_qsched $(B)/t_android_poolslot $(B)/t_android_prepass $(B)/t_android_tlsig $(B)/t_android_texown $(B)/t_android_texcontent $(B)/t_android_gbar $(B)/t_android_memu $(B)/t_android_auto $(B)/t_android_dgate $(B)/t_android_presentpin $(B)/t_android_glattr $(B)/t_android_glsl_fix $(B)/t_android_imgdecl $(B)/t_android_dynsrc   # PEANUTS: t_android_glattr, t_android_imgdecl $(B)/t_android_compwake
+run: $(B)/t_android_av $(B)/t_android_input $(B)/t_android_shlib $(B)/t_android_spvpatch $(B)/t_android_imgmem $(B)/t_android_zshare $(B)/t_android_texlimit $(B)/t_android_livemap $(B)/t_android_smap $(B)/t_android_mapbudget $(B)/t_android_psogate $(B)/t_android_psoguard $(B)/t_android_psocrash $(B)/t_android_pwcost $(B)/t_android_ppcover $(B)/t_android_wbfollow $(B)/t_android_pckeep $(B)/t_android_pwlist $(B)/t_android_fmtlist $(B)/t_android_place $(B)/t_android_ovl $(B)/t_android_pace $(B)/t_android_skipwarn $(B)/t_android_gmem $(B)/t_android_fpenv $(B)/t_android_soft $(B)/t_android_qsched $(B)/t_android_poolslot $(B)/t_android_prepass $(B)/t_android_tlsig $(B)/t_android_texown $(B)/t_android_texcontent $(B)/t_android_gbar $(B)/t_android_memu $(B)/t_android_auto $(B)/t_android_dgate $(B)/t_android_presentpin $(B)/t_android_glattr $(B)/t_android_glsl_fix $(B)/t_android_glcheck $(B)/t_android_imgdecl $(B)/t_android_dynsrc # PEANUTS: t_android_glattr, t_android_imgdecl $(B)/t_android_compwake
 $(B)/t_android_av: t_android_av.c ../android/av_android.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. $(WEAK_HOST) -o $@ t_android_av.c
 # plat/movie_avc_android.c on Linux against a stand-in MediaCodec (stub_media/): the measured H.264 reorder bound
@@ -791,6 +822,13 @@ $(B)/t_android_mali_astcmode: t_android_mali_astcmode.c ../../gfx/vk_android_mal
 run: $(B)/t_android_mali_ivlist
 $(B)/t_android_mali_ivlist: t_android_mali_ivlist.c ../../gfx/vk_android_mali/vka_ivlist.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_mali_ivlist.c
+# 3DECKER-NX: the copy mode's ranges kept between submissions, over the real write tracking (vk_android_mali/vka_mem.c; DM_VK_MALI_UPLOAD_OPT). With an argument it measures
+run: $(B)/t_android_mali_uploadopt
+$(B)/t_android_mali_uploadopt: t_android_mali_uploadopt.c ../../gfx/vk_android_mali/vka_mem.c ../../gfx/vk_android_mali/vka_ivlist.h ../../gfx/vk_android_mali/vka_upkeep.h ../../gfx/nvn/nvn_dirty.c ../../gfx/nvn/nvn_dirty.h | $(B)
+	mkdir -p $(B)/uploadopt
+	sed '/^#include "..\/..\/host\/dm.h"/d' ../../gfx/nvn/nvn_dirty.c > $(B)/uploadopt/dirty_body.h
+	sed -n -e '/^void vka_mali_sync_reset(void) {/,/^}/p' -e '/^static void mali_iv_insert_locked(/,/^}/p' -e '/^void vka_mali_sync_ro(/,/^}/p' ../../gfx/vk_android_mali/vka_mem.c > $(B)/uploadopt/uploadopt_body.h
+	$(CLANG) -O1 -g -Wall -Wno-unused-function -DNX_VK_MALI -D_GNU_SOURCE -I$(B)/uploadopt -I../../gfx/nvn -o $@ t_android_mali_uploadopt.c -lpthread
 # 3DECKER-NX: a tracked texture's shared edge pages, the quick answer against the full one (vk_android_mali/vka_edges.h)
 run: $(B)/t_android_mali_edges
 $(B)/t_android_mali_edges: t_android_mali_edges.c ../../gfx/vk_android_mali/vka_edges.h | $(B)
@@ -918,6 +956,16 @@ $(B)/t_rectime: t_rectime.c ../../gfx/nvn/nvn_obj.h $(VKA)/vka_rectime.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_rectime.c
 	$@
 run: $(B)/t_rectime
+# The recording thread's last segments (vka_segfront.h): the whole lookup's answers
+$(B)/t_android_segfront: t_android_segfront.c $(VKA)/vka_segfront.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -o $@ $<
+	$@
+run: $(B)/t_android_segfront
+# The images a done GPU write reaches (vka_gwreach.h)
+$(B)/t_android_gwreach: t_android_gwreach.c $(VKA)/vka_gwreach.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -o $@ $<
+	$@
+run: $(B)/t_android_gwreach
 # The replay's parallel deswizzle, whole uploads and changed bands (vka_upparts.h; DM_VK_UPLOAD_MT, DM_VK_BANDS_MT)
 $(B)/t_android_upparts: t_android_upparts.c $(VKA)/vka_upparts.h ../../gfx/tex/nvn_deswizzle.c ../../gfx/nvn/nvn_tex.c | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_upparts.c ../../gfx/tex/nvn_deswizzle.c ../../gfx/nvn/nvn_tex.c -lpthread
@@ -1193,6 +1241,9 @@ $(B)/t_android_fpenv: t_android_fpenv.c $(VKA)/vka_fpenv.h | $(B)
 # The GL layer's run-time GLSL changes for a desktop GL title on OpenGL ES (vka_glsl_fix.h; vka_glwin.inc glShaderSource)
 $(B)/t_android_glsl_fix: t_android_glsl_fix.c $(VKA)/vka_glsl_fix.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_glsl_fix.c
+# 3DECKER-NX: which shader or program the phone's OpenGL ES refuses, in a game with NVN and OpenGL (vka_glcheck.h; vka_gl.c)
+$(B)/t_android_glcheck: t_android_glcheck.c $(VKA)/vka_glcheck.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_glcheck.c
 # PEANUTS: the EGL attribute lists of the Android GL layer (vka_glattr.h; vka_gl.c)
 $(B)/t_android_glattr: t_android_glattr.c $(VKA)/vka_glattr.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_glattr.c

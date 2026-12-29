@@ -36,23 +36,53 @@
 #define ENC_ID(f) E_##f,
 enum { E_WRAP = 0, E_CALL, ENC_FNS(ENC_ID) E_N };
 #define ENC_REAL(f) PFN_##f f;
-static struct { ENC_FNS(ENC_REAL) } R;   // the driver's entry points
+static struct { ENC_FNS(ENC_REAL) } R __attribute__((aligned(128)));   // the driver's entry points (3DECKER-NX: aligned: the last ones' line held the other thread's variables)
 
 enum { RING = 8 << 20 };   // bytes; a frame's ~8,000 draws make ~2 MB of calls
 // Room past the ring's end that no record uses: Qualcomm's driver reads past the end of a call's arrays (vkCmdBindVertexBuffers2's, in pieces wider
 // than one binding's 8 bytes), so a record that ended at the ring's end had it read the page after the allocation: SIGSEGV in vulkan.adreno.so on this
 // thread, the fault address the ring's end. Zeroed, so such a read finds the same bytes in every run
 enum { RING_ROOM = 4096 };
-static uint8_t *g_ring;
-static _Atomic uint64_t g_head, g_tail;   // bytes made / taken (positions mod RING)
-static uint64_t g_ph;                      // the producer's head (published at each call's end)
-static _Atomic int g_csleep, g_pwait;      // the consumer sleeps on g_cseq; the producer waits on g_pseq
-static _Atomic uint32_t g_cseq, g_pseq;
-static _Atomic uint64_t g_pwant;          // the tail the producer waits for
-static _Atomic(VkCommandBuffer) g_ecb;
-static _Atomic int g_running = -1;        // the record the encoder thread is in (-1: none), for the stall line    // the command buffer whose calls are deferred (NULL: none)
-static int g_up;                           // 1 thread running, -1 failed
-static uint64_t g_n_calls, g_n_direct, g_n_waits, g_wait_ns; static _Atomic uint64_t g_busy_ns;   // statistics (vka_enc_stats)
+// 3DECKER-NX: what each thread writes is on cache lines of its own (128 bytes: the lines some cores fetch in pairs). As single variables they lay where the linker put them: in a release
+// build g_running, stored by the encoder twice a call, shared its line with g_batch, read by the replay thread at every call, and the replay thread's g_ph shared one with
+// the encoder's g_tail and the last entry points; so the threads kept taking those lines from each other's core, at nearly every call of a frame's thousands
+#define ENC_LINE __attribute__((aligned(128)))
+#define ENC_OWN_LINES(v) _Static_assert(sizeof(v) % 128 == 0 && _Alignof(__typeof__(v)) == 128, "on lines of its own")
+// Written before the encoder's first call, then only read: the ring; up: 1 thread running, -1 failed
+static struct ENC_LINE { uint8_t *ring; int up; } g_rd; ENC_OWN_LINES(g_rd);
+#define g_ring g_rd.ring
+#define g_up g_rd.up
+// The replay thread's: ph its head (published at each call's end), pub the head published last, ecb the command buffer whose calls are deferred (NULL: none), statistics
+static struct ENC_LINE { uint64_t ph, pub, n_calls, n_total, n_direct, n_waits, wait_ns; _Atomic(VkCommandBuffer) ecb; uint32_t batch; } g_prod = {.batch = 4096};
+ENC_OWN_LINES(g_prod);
+#define g_ph g_prod.ph
+#define g_pub g_prod.pub
+#define g_ecb g_prod.ecb
+#define g_batch g_prod.batch
+#define g_n_calls g_prod.n_calls
+#define g_n_total g_prod.n_total           // every call recorded, never reset (vka_enc_total: the instanced runs' "nothing recorded in between")
+#define g_n_direct g_prod.n_direct
+#define g_n_waits g_prod.n_waits
+#define g_wait_ns g_prod.wait_ns
+// Handed over by the replay thread, once a batch: the head (bytes made, positions mod RING), and the encoder's sleep on cseq (csleep: it sleeps)
+static struct ENC_LINE { _Atomic uint64_t head; _Atomic int csleep; _Atomic uint32_t cseq; } g_hand; ENC_OWN_LINES(g_hand);
+#define g_head g_hand.head
+#define g_csleep g_hand.csleep
+#define g_cseq g_hand.cseq
+// The replay thread's wait: written only when it waits, read by the encoder after every call (pwant: the tail it waits for)
+static struct ENC_LINE { _Atomic uint64_t pwant; _Atomic int pwait; _Atomic uint32_t pseq; } g_pw; ENC_OWN_LINES(g_pw);
+#define g_pwant g_pw.pwant
+#define g_pwait g_pw.pwait
+#define g_pseq g_pw.pseq
+static struct ENC_LINE { _Atomic uint64_t tail; } g_taken; ENC_OWN_LINES(g_taken);   // the encoder's: bytes taken, stored every DM_VK_ENC_TAIL bytes
+#define g_tail g_taken.tail
+// The encoder's at every call: the record it is in (-1: none), for the stall line; its time (the pace line, vka_enc_pace)
+static struct ENC_LINE { _Atomic int running; _Atomic uint64_t busy_ns; uint64_t kn[E_N], kt[E_N], ktn[E_N]; } g_cons = {.running = -1}; ENC_OWN_LINES(g_cons);
+#define g_running g_cons.running
+#define g_busy_ns g_cons.busy_ns
+#define g_kn g_cons.kn                     // calls by kind, the timed ones' time and count: written by the encoder thread only
+#define g_kt g_cons.kt
+#define g_ktn g_cons.ktn
 static _Atomic uint64_t g_wait_all;   // cumulative: the replay thread's waits for the encoder (vka_enc_waits, the [longframe] line)
 uint64_t vka_enc_waits(void) { return atomic_load(&g_wait_all); }
 
@@ -121,9 +151,6 @@ static void *rec_alloc(uint32_t id, size_t n) {
 // Calls are handed over in batches of DM_VK_ENC_BATCH bytes (default 4096; 0 = each call), and at once at every wait, sync, part switch and stop: each store to the
 // head wakes the encoder from WFE, and a frame makes ~45,000 calls. One wake a call kept the encoder thread busy on a prime core between calls (profile p2: 70 % of its
 // cycles in its own loop: power and heat). Nothing reaches the GPU before a part's submit, which flushes, so the batch only delays when the encoder starts on a call
-static uint64_t g_pub;        // the head published last
-static uint32_t g_batch = 4096;
-static uint64_t g_n_total;   // every call recorded, never reset (vka_enc_total: the instanced runs' "nothing recorded in between")
 static inline void rec_done(size_t n) { g_ph += n; g_n_calls++; g_n_total++; if (g_ph - g_pub >= g_batch) { g_pub = g_ph; publish(); } }
 static inline void flush_pub(void) { if (g_pub != g_ph) { g_pub = g_ph; publish(); } }
 
@@ -440,8 +467,7 @@ void vka_perf_thread(int nice);
 // store-release, a full fence and a load: after each of the ~60,000 calls of a heavy frame the fence waited for the driver's stores of that call to drain. The replay thread
 // needs the tail only for room in the 8 MB ring and at its syncs
 static _Atomic uint32_t g_tail_every = 16384;
-// Where the encoder's time goes (the pace line, vka_enc_pace): one call in 16 timed by its kind (the virtual counter), and every call counted. Written by the encoder thread only
-static uint64_t g_kn[E_N], g_kt[E_N], g_ktn[E_N];
+// Where the encoder's time goes (the pace line, vka_enc_pace; g_kn, g_kt, g_ktn): one call in 16 timed by its kind (the virtual counter), and every call counted
 static _Atomic int g_enc_tid;
 int vka_enc_tid(void) { return atomic_load_explicit(&g_enc_tid, memory_order_relaxed); }
 static inline uint64_t enc_cnt(void) { uint64_t v; __asm__ volatile("mrs %0, cntvct_el0" : "=r"(v)); return v; }
@@ -522,6 +548,29 @@ void vka_enc_start(VkCommandBuffer cb) {
     { int us = VKA_ENV("DM_VK_ENC_SPIN", 200); atomic_store_explicit(&g_spin_ns, (uint64_t)(us < 0 ? 0 : us > 100000 ? 100000 : us) * 1000, memory_order_relaxed); }   // live: from this submission
     { int tb = VKA_ENV("DM_VK_ENC_TAIL", 16384); atomic_store_explicit(&g_tail_every, tb <= 0 ? 0 : tb > (1 << 20) ? (1u << 20) : (uint32_t)tb, memory_order_relaxed); }   // live: from this submission
     atomic_store(&g_ecb, cb);
+}
+// 3DECKER-NX: the end of a submission made by the encoder thread (vka_exec.c, DM_VK_COMMIT_ASYNC). g_cm_n: those handed over (the replay thread's), g_cm_done: those made
+static _Atomic uint32_t g_cm_n, g_cm_done;
+static void commit_made(const void *a) { (void)a; atomic_fetch_add(&g_cm_done, 1); }
+int vka_enc_commit(void (*fn)(const void *), const void *arg, size_t n) {
+    if (!vka_enc_call(fn, arg, n)) return 0;
+    atomic_fetch_add(&g_cm_n, 1); vka_enc_call(commit_made, "", 1);
+    flush_pub(); atomic_store(&g_ecb, VK_NULL_HANDLE);
+    return 1;
+}
+int vka_enc_open(VkCommandBuffer cb) {
+    extern int vka_gp_active;
+    if (atomic_load(&g_cm_done) == atomic_load(&g_cm_n)) return 0;
+    if (!VKA_ENV("DM_VK_ENC", 1) || vka_gp_active || vka_nan_on() || vka_texstats_on()) { vka_enc_sync(); return 0; }
+    atomic_store(&g_ecb, cb);
+    return 1;
+}
+int vka_rec_tid(void);   // vka_exec.c: the replay thread
+void vka_enc_settle(void) {
+    if (atomic_load(&g_cm_done) == atomic_load(&g_cm_n) || gettid() == atomic_load(&g_enc_tid)) return;
+    if (gettid() == vka_rec_tid()) { vka_enc_sync(); return; }
+    uint32_t n = atomic_load(&g_cm_n);
+    while ((int32_t)(atomic_load(&g_cm_done) - n) < 0) { struct timespec ts = {0, 50000}; nanosleep(&ts, NULL); }
 }
 // Before vkEndCommandBuffer, a submit, or any other use of the command buffer or its pool: every call made
 void vka_enc_stop(void) {

@@ -1,8 +1,12 @@
 {
  "versions": [
   {
-   "version": "2.0.4",
+   "version": "2.0.5",
    "date": "-"
+  },
+  {
+   "version": "2.0.4",
+   "date": "2026-12-29"
   },
   {
    "version": "2.0.3",
@@ -2666,6 +2670,10 @@
    "console": "Switch 1",
    "name": "PAW Patrol Dino World"
   },
+  "0100921006A04000": {
+   "console": "Switch 1",
+   "name": "Night in the Woods"
+  },
   "0100926016012000": {
    "console": "Switch 1",
    "name": "PowerWash Simulator"
@@ -3462,6 +3470,10 @@
    "console": "Switch 1",
    "name": "Chained Echoes"
   },
+  "0100C56010FD8000": {
+   "console": "Switch 1",
+   "name": "Plants vs. Zombies: Battle for Neighborville"
+  },
   "0100C5D01128E000": {
    "console": "Switch 1",
    "name": "OlliOlli World"
@@ -4234,6 +4246,10 @@
    "console": "Switch 1",
    "name": "Sega Mega Drive Classics"
   },
+  "0100F7901971C000": {
+   "console": "Switch 1",
+   "name": "Dungeons 4 - Nintendo Switch™ Edition"
+  },
   "0100F7B002340000": {
    "console": "Switch 1",
    "name": "FIFA 18"
@@ -4589,9 +4605,684 @@
  },
  "entries": [
   {
+   "id": "2.0.5-wonderswan",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de WonderSwan y WonderSwan Color llegan a la app: agrega su carpeta en Todas las consolas. Los juegos verticales se giran solos, y el menú de pausa gira cualquier otro. Guardan la partida y tienen estados guardados. En prueba.",
+    "pt": "Os jogos de WonderSwan e WonderSwan Color chegam ao app: adicione a pasta deles em Todos os consoles. Os jogos verticais giram sozinhos, e o menu de pausa gira qualquer outro. Salvam o jogo e têm estados salvos. Em teste.",
+    "en": "WonderSwan and WonderSwan Color games come to the app: add their folder in All consoles. Upright games turn by themselves, and the pause menu turns any other. They keep their saves and have save states. Being tested."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.0.5-texturas-liberadas-mali-xclipse",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [
+    "01001C8016B4E000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos Mali y Xclipse, el juego podría colgarse menos al empezar un partido o al salir de él: ya no debería leer texturas que se habían borrado de la memoria. No está probado en un teléfono y no es seguro que esa sea la causa: si te sigue pasando, envía un reporte.",
+    "pt": "Em telefones Mali e Xclipse, o jogo pode travar menos ao começar uma partida ou ao sair dela: não deveria mais ler texturas que já tinham sido apagadas da memória. Não foi testado em um telefone e não é certo que essa seja a causa: se continuar acontecendo, envie um relatório.",
+    "en": "On Mali and Xclipse phones, the game may hang less often when a match starts or when you leave one: it should no longer read textures already removed from memory. It is not tested on a phone, and it is not certain that this is the cause: if it still happens, send a report."
+   },
+   "reports": [
+    1594,
+    1595,
+    1735,
+    1796,
+    1819,
+    1999,
+    2098,
+    2268,
+    2469,
+    2629,
+    2780,
+    3277,
+    3423,
+    3452,
+    3456,
+    3462,
+    3528,
+    3919
+   ]
+  },
+  {
+   "id": "2.0.5-textos-arabe-y-frases",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En árabe, el tiempo de juego, los tamaños, los fps, las fechas y las versiones dentro de una frase ya deberían leerse en su orden: antes «3 h 19 min» salía como «h 19 min 3». Y en todos los idiomas, un texto que solo tenemos en inglés, como los del historial de un juego, ya no debería salir con las primeras palabras traducidas y el resto en inglés. En prueba.",
+    "pt": "Em árabe, o tempo de jogo, os tamanhos, os fps, as datas e as versões dentro de uma frase agora devem aparecer na ordem certa: antes «3 h 19 min» saía como «h 19 min 3». E em todos os idiomas, um texto que só temos em inglês, como os do histórico de um jogo, não deve mais sair com as primeiras palavras traduzidas e o resto em inglês. Em teste.",
+    "en": "In Arabic, the time played, sizes, fps, dates and versions inside a sentence should now read in their order: \"3 h 19 min\" used to show as \"h 19 min 3\". And in every language, a text we only have in English, such as those of a game's history, should no longer show its first words translated and the rest in English. Being tested."
+   },
+   "area": "idioma"
+  },
+  {
+   "id": "2.0.5-switch2-version-sin-probar",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Switch 2: ya puedes preparar una versión de un juego que la app no conoce (otra actualización, o el juego sin actualizar). Antes salía una imagen negra o no terminaba. La app te avisa de que está sin probar y de que puede ir peor que la versión conocida; la versión conocida, si ya la tienes preparada, sigue igual. Si tienes partida, la app hace una copia antes de jugar por primera vez con esa versión. En prueba.",
+    "pt": "Switch 2: agora você pode preparar uma versão de um jogo que o app não conhece (outra atualização, ou o jogo sem atualizar). Antes a tela ficava preta ou a preparação não terminava. O app avisa que ela não foi testada e que pode rodar pior que a versão conhecida; a versão conhecida, se já estiver preparada, continua igual. Se você tem um save, o app faz uma cópia antes de jogar essa versão pela primeira vez. Em teste.",
+    "en": "Switch 2: you can now prepare a version of a game that the app does not know (another update, or the game without its update). Before, the screen stayed black or preparing did not finish. The app tells you that it is untested and that it may run worse than the known version; the known version, if you have it prepared, stays as it is. If you have a save, the app copies it before that version plays for the first time. Being tested."
+   },
+   "area": "app",
+   "reports": [
+    3625,
+    3402,
+    3616
+   ]
+  },
+  {
+   "id": "2.0.5-shaders-sello-final",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando la preparación de shaders ya terminó, el siguiente inicio del juego no debería volver a repasar unos pocos que ya estaban listos. En prueba.",
+    "pt": "Quando a preparação de shaders já terminou, a próxima abertura do jogo não deve repassar alguns que já estavam prontos. Em teste.",
+    "en": "Once the shaders have been prepared, the next start of the game should not go over a few that were ready already. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.5-reporte-sin-enviar",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un reporte que no se pudo enviar ya no se pierde: se queda en el teléfono y la app te lo ofrece al abrirla otra vez, con Enviar, Borrar o Más tarde. Nunca se envía solo: solo si tocas Enviar. Se guardan los 3 más recientes, 14 días como máximo. Si no se pudo enviar tu respuesta a una pregunta del desarrollador, lo que escribiste también sigue ahí. En prueba.",
+    "pt": "Um relatório que não pôde ser enviado não se perde mais: fica no telefone e o app o oferece quando você o abrir de novo, com Enviar, Excluir ou Mais tarde. Ele nunca é enviado sozinho: só se você tocar em Enviar. Ficam os 3 mais recentes, por 14 dias no máximo. Se a sua resposta a uma pergunta do desenvolvedor não pôde ser enviada, o que você escreveu também continua lá. Em teste.",
+    "en": "A report that could not be sent is no longer lost: it stays on the phone and the app offers it when you open it again, with Send, Delete or Later. It is never sent by itself: only if you press Send. The latest 3 are kept, for 14 days at most. If your answer to a question from the developer could not be sent, what you wrote is still there too. Being tested."
+   },
+   "area": "app",
+   "reports": [
+    1179
+   ]
+  },
+  {
+   "id": "2.0.5-reporte-driver-usado",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes dicen ahora qué driver de GPU usó de verdad el juego.",
+    "pt": "Os relatórios agora dizem qual driver de GPU o jogo usou de verdade.",
+    "en": "Reports now say which GPU driver the game really used."
+   },
+   "area": "reportes"
+  },
+  {
+   "id": "2.0.5-perfil-plants-vs-zombies-battle-for-neighborville",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [
+    "0100C56010FD8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.0.5-perfil-night-in-the-woods",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [
+    "0100921006A04000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.0.5-perfil-dungeons-4-nintendo-switch-edition",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [
+    "0100F7901971C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.11. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.11. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.11. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.0.5-pc-engine",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos en cartucho de PC Engine y TurboGrafx-16 llegan a la app: agrega su carpeta en Todas las consolas. El menú de pausa cambia entre el mando de dos botones y el de seis. Guardan la partida y tienen estados guardados. Los juegos en CD no funcionan. En prueba.",
+    "pt": "Os jogos em cartucho de PC Engine e TurboGrafx-16 chegam ao app: adicione a pasta deles em Todos os consoles. O menu de pausa alterna entre o controle de dois botões e o de seis. Salvam o jogo e têm estados salvos. Os jogos em CD não funcionam. Em teste.",
+    "en": "PC Engine and TurboGrafx-16 cartridge games come to the app: add their folder in All consoles. The pause menu changes between the two-button and the six-button controller. They keep their saves and have save states. CD games do not work. Being tested."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.0.5-partidas-switch2-protecciones",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Switch 2: la partida está mejor protegida. Los juegos que guardan dos partidas a la vez ya las guardan; si el almacenamiento falla al borrar o mover un archivo, se conserva la partida anterior completa, y un juego no escribe sobre una partida cuya restauración quedó a medias. En prueba.",
+    "pt": "Switch 2: o save está mais protegido. Os jogos que gravam dois saves ao mesmo tempo agora gravam os dois; se o armazenamento falha ao apagar ou mover um arquivo, o save anterior fica inteiro, e um jogo não grava sobre um save cuja restauração ficou pela metade. Em teste.",
+    "en": "Switch 2: saves are better protected. Games that write two saves at once now get both saved; if the storage fails to delete or move a file, the earlier save stays whole, and a game does not write over a save whose restore was left halfway. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.0.5-partidas-switch1-protecciones",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Switch 1: la partida está mejor protegida. Los juegos que guardan dos partidas a la vez ya las guardan, y un juego no escribe sobre una partida que solo se puede leer ni sobre una cuya restauración quedó a medias. Las partidas de antes se abren igual. En prueba.",
+    "pt": "Switch 1: o save está mais protegido. Os jogos que gravam dois saves ao mesmo tempo agora gravam os dois, e um jogo não grava sobre um save que só pode ser lido nem sobre um cuja restauração ficou pela metade. Os saves de antes abrem do mesmo jeito. Em teste.",
+    "en": "Switch 1: saves are better protected. Games that write two saves at once now get both saved, and a game does not write over a save that can only be read or one whose restore was left halfway. Earlier saves open as before. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.0.5-nsmbud-memoria-32-bits-no-arranca",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [
+    "0100EA80032EA000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los pocos teléfonos cuyo Android deja muy poca memoria de 32 bits, el juego ya no debería cerrarse con un error en el título: la app no lo abre y explica el motivo. Sigue sin funcionar en ellos. Reiniciar el teléfono puede cambiar ese reparto. En prueba.",
+    "pt": "Nos poucos telefones em que o Android deixa muito pouca memória de 32 bits, o jogo não deve mais fechar com um erro no título: o app não o abre e explica o motivo. Ele continua sem funcionar neles. Reiniciar o telefone pode mudar essa divisão. Em teste.",
+    "en": "On the few phones whose Android leaves very little 32-bit memory, the game should no longer crash at the title: the app does not open it and explains why. It still does not work on them. Restarting the phone may change how that memory is split. Being tested."
+   },
+   "area": "juego",
+   "reports": [
+    3376,
+    3377,
+    3841
+   ]
+  },
+  {
+   "id": "2.0.5-neo-geo-pocket",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de Neo Geo Pocket y Neo Geo Pocket Color llegan a la app: agrega su carpeta en Todas las consolas y juega con botones en pantalla o con un mando. Guardan la partida, tienen estados guardados y no hace falta BIOS. En prueba.",
+    "pt": "Os jogos de Neo Geo Pocket e Neo Geo Pocket Color chegam ao app: adicione a pasta deles em Todos os consoles e jogue com botões na tela ou com um controle. Salvam o jogo, têm estados salvos e não precisam de BIOS. Em teste.",
+    "en": "Neo Geo Pocket and Neo Geo Pocket Color games come to the app: add their folder in All consoles and play with on-screen buttons or a controller. They keep their saves, have save states and need no BIOS. Being tested."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.0.5-metal-gear-solid-4-shaders",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [
+    "0100D0B01C4F4002"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación ya no debería detenerse al buscar los shaders: la app no sabía leer los archivos donde este juego los guarda. Si se te detuvo, actualiza la app y toca Reintentar. En prueba, no tenemos el juego.",
+    "pt": "A preparação não deve mais parar ao procurar os shaders: o app não sabia ler os arquivos onde este jogo os guarda. Se parou para você, atualize o app e toque em Tentar de novo. Em teste, não temos o jogo.",
+    "en": "Preparing should no longer stop while finding the shaders: the app could not read the files where this game keeps them. If it stopped for you, update the app and tap Retry. Being tested, we do not have the game."
+   },
+   "area": "juego",
+   "reports": [
+    3940
+   ]
+  },
+  {
+   "id": "2.0.5-memoria-liberada-s2-y-ventanas",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos Mali y Xclipse, los juegos de Switch 2 ya no deberían leer texturas que se habían borrado de la memoria, y los de Switch 1 que juntan trozos de memoria, en cualquier teléfono, tampoco deberían leer un trozo ya devuelto. Se encontró con pruebas en el PC, no por un fallo de un juego concreto. En prueba.",
+    "pt": "Em telefones Mali e Xclipse, os jogos de Switch 2 não deveriam mais ler texturas que já tinham sido apagadas da memória, e os de Switch 1 que juntam pedaços de memória, em qualquer telefone, também não deveriam ler um pedaço já devolvido. Foi encontrado com testes no PC, não por uma falha de um jogo específico. Em teste.",
+    "en": "On Mali and Xclipse phones, Switch 2 games should no longer read textures already removed from memory, and Switch 1 games that join pieces of memory, on any phone, should no longer read a piece already given back. It was found with tests on the PC, not through a fault in a particular game. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.5-memoria-en-dos-trozos",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [
+    "01008FE00E2F6000",
+    "010055D009F78000",
+    "01004D300C5AE000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con Mali y el driver del sistema ya no se saltan los objetos cuyos datos quedaban repartidos en dos trozos de memoria. Podía ser la causa de modelos o partes que faltaban. No está probado con el juego: cuéntanos cómo va.",
+    "pt": "Em celulares com Mali e o driver do sistema, os objetos cujos dados ficavam divididos em dois pedaços de memória não são mais pulados. Podia ser a causa de modelos ou partes que faltavam. Não foi testado com o jogo: conte como foi.",
+    "en": "On phones with Mali and the system driver, objects whose data was split across two pieces of memory are no longer skipped. It could be the cause of missing models or parts. Not tested with the game: tell us how it goes."
+   },
+   "driver": "Mali",
+   "reports": [
+    3629,
+    2496,
+    3335,
+    1271
+   ]
+  },
+  {
+   "id": "2.0.5-mali-pase-sin-imagen",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [
+    "01006560184E6000",
+    "0100F43008C44000",
+    "0100A3D008C5C000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego no debería cerrarse más dentro del controlador del sistema en teléfonos Mali. No está probado en un teléfono: si usabas otro controlador por este cierre, prueba de nuevo el del sistema y cuéntanos.",
+    "pt": "O jogo não deveria mais fechar dentro do driver do sistema em telefones Mali. Não foi testado em um telefone: se você usava outro driver por causa desse fechamento, tente de novo o do sistema e conte para nós.",
+    "en": "The game should no longer close inside the system driver on Mali phones. It is not tested on a phone: if you used another driver because of this, try the system one again and tell us."
+   },
+   "reports": [
+    3920,
+    3801,
+    1956
+   ]
+  },
+  {
+   "id": "2.0.5-mali-datos-atrasados",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [
+    "01007EF00011E000",
+    "0100C49025D3E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con gráficos Mali, The Legend of Zelda: Breath of the Wild y EA SPORTS FC 27 podían seguir dibujando con datos que el juego ya había cambiado. Está corregido, pero no está probado con los juegos: cuéntanos si algo se ve distinto.",
+    "pt": "Em telefones com gráficos Mali, The Legend of Zelda: Breath of the Wild e EA SPORTS FC 27 podiam continuar desenhando com dados que o jogo já tinha mudado. Está corrigido, mas não foi testado com os jogos: conte se algo aparece diferente.",
+    "en": "On phones with Mali graphics, The Legend of Zelda: Breath of the Wild and EA SPORTS FC 27 could go on drawing with data the game had already changed. It is corrected, but not tested with the games: tell us if anything looks different."
+   },
+   "area": "drivers"
+  },
+  {
+   "id": "2.0.5-grabacion-menos-trabajo",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos que dibujan muchos objetos por imagen deberían ir algo más fluidos cuando el procesador no da abasto: preparar cada imagen para la gráfica cuesta menos trabajo. La imagen no cambia. Medido solo en un PC, falta probarlo en un teléfono: cuéntanos si notas la diferencia.",
+    "pt": "Os jogos que desenham muitos objetos por quadro devem ficar um pouco mais fluidos quando o processador não dá conta: preparar cada quadro para a placa gráfica dá menos trabalho. A imagem não muda. Medido só em um PC, falta testar em um celular: conte se notou a diferença.",
+    "en": "Games that draw many objects per frame should run a little smoother when the processor cannot keep up: preparing each frame for the graphics chip takes less work. The picture does not change. Measured only on a PC, still to be tried on a phone: tell us if you notice the difference."
+   },
+   "area": "app",
+   "reports": [
+    2881,
+    3527,
+    3677,
+    3780
+   ]
+  },
+  {
+   "id": "2.0.5-fc-27-preparacion",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [
+    "0100C49025D3E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación ya no debería quedarse atascada en «Terminando»: si los gráficos guardados no sirven para esta app, los vuelve a crear, y eso tarda. Si ya te pasó, toca Reintentar. Sin la actualización del juego, la búsqueda de gráficos tampoco debería detenerse. No está probado con el juego.",
+    "pt": "A preparação não deve mais ficar presa em \"Finalizando\": se os gráficos guardados não servem para este app, ele os cria de novo, e isso demora. Se já aconteceu com você, toque em Tentar de novo. Sem a atualização do jogo, a busca de gráficos também não deve mais parar. Não foi testado com o jogo.",
+    "en": "Preparing should no longer get stuck at \"Finishing up\": if the saved graphics do not fit this app, it makes them again, which takes a while. If it already happened to you, tap Retry. Without the game update, the search for graphics should not stop either. Not tested with the game."
+   },
+   "reports": [
+    4155,
+    4250,
+    4256
+   ]
+  },
+  {
+   "id": "2.0.5-drivers-recomendados-reportes",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El driver recomendado se ajusta mejor a los reportes de jugadores. En Adreno 650 la app ya no toma otro Turnip por el recomendado, y te lo nombra si un juego falla. En Adreno 740, 750, 825, 830 y 840 cambian los drivers para probar como segunda opción. Super Mario Galaxy tiene su propia nota en Adreno 830. El driver que tú elegiste no cambia.",
+    "pt": "O driver recomendado segue melhor os relatos de jogadores. No Adreno 650 o app não confunde mais outro Turnip com o recomendado, e diz o nome dele se um jogo falhar. No Adreno 740, 750, 825, 830 e 840 mudam os drivers para testar como segunda opção. Super Mario Galaxy tem sua própria nota no Adreno 830. O driver que você escolheu não muda.",
+    "en": "The recommended driver follows players' reports more closely. On Adreno 650 the app no longer takes another Turnip for the recommended one, and names it if a game fails. On Adreno 740, 750, 825, 830 and 840 the drivers to try as a second choice change. Super Mario Galaxy has its own note on Adreno 830. The driver you picked does not change."
+   },
+   "area": "drivers"
+  },
+  {
+   "id": "2.0.5-driver-propio-en-la-lista",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con Adreno, la página de driver de GPU ofrece ahora para descargar nuestro propio driver de prueba, 3decker-NX Turnip, con su fecha y un consejo para tu GPU. Es opcional: la app nunca lo elige sola, puedes tener varias fechas instaladas y avisa cuando hay una más nueva. Por ahora solo se ha probado en Adreno 750. En prueba.",
+    "pt": "Em celulares com Adreno, a página do driver de GPU agora oferece para baixar o nosso próprio driver de teste, 3decker-NX Turnip, com a data e um conselho para a sua GPU. É opcional: o app nunca o escolhe sozinho, você pode ter várias datas instaladas e ele avisa quando há uma mais nova. Por enquanto só foi testado na Adreno 750. Em teste.",
+    "en": "On Adreno phones the GPU driver page now offers our own test driver, 3decker-NX Turnip, to download, with its date and advice for your GPU. It is optional: the app never picks it by itself, several dates can stay installed, and it says when there is a newer one. So far it has only been tested on Adreno 750. Being tested."
+   },
+   "area": "ajustes"
+  },
+  {
+   "id": "2.0.5-dreamcast-experimental",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Dreamcast llega a la app como prueba experimental: agrega la carpeta de tus juegos (.gdi o .cue con sus pistas, .chd, .cdi o .m3u) en Todas las consolas y juega con botones en pantalla o con un mando. Tiene tarjeta de memoria para cada juego, estados guardados e imagen de 2x o 4x. No hace falta BIOS. Algunos juegos pueden no arrancar.",
+    "pt": "O Dreamcast chega ao app como teste experimental: adicione a pasta dos seus jogos (.gdi ou .cue com suas faixas, .chd, .cdi ou .m3u) em Todos os consoles e jogue com botões na tela ou com um controle. Tem cartão de memória para cada jogo, estados salvos e imagem de 2x ou 4x. Não precisa de BIOS. Alguns jogos podem não iniciar.",
+    "en": "Dreamcast comes to the app as an experimental test: add your games' folder (.gdi or .cue with their tracks, .chd, .cdi or .m3u) in All consoles and play with on-screen buttons or a controller. It has a memory card for each game, save states and a picture of 2x or 4x. No BIOS is needed. Some games may not start."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.0.5-devil-may-cry-5-inicio",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [
+    "0400CA902660C000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se cerraba la primera vez, mientras se preparaban los gráficos, con drivers Turnip. Hay una opción nueva para probar, apagada: «Preparar los gráficos con calma». El primer arranque tarda unos minutos más. No está probada con el juego: cuéntanos cómo va.",
+    "pt": "Fechava na primeira vez, enquanto os gráficos eram preparados, com drivers Turnip. Há uma opção nova para testar, desligada: «Preparar os gráficos com calma». A primeira inicialização leva alguns minutos a mais. Não foi testada com o jogo: conte como foi.",
+    "en": "It closed on the first start, while the graphics were being prepared, with Turnip drivers. There is a new option to try, off by default: «Prepare the graphics calmly». The first start takes a few minutes longer. Not tested with the game: tell us how it goes."
+   },
+   "reports": [
+    3564,
+    3568
+   ]
+  },
+  {
+   "id": "2.0.5-crysis-red-local",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [
+    "0100E66010ADE000",
+    "0100582010AE0000",
+    "0100CD3010AE2000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las misiones ya deberían empezar: la ayuda de red local que el juego necesita estaba activada, pero no le llegaba. Puede que también acabe con la imagen parada al elegir idioma en Crysis 3. En prueba, no tenemos el juego.",
+    "pt": "As missões agora devem começar: a ajuda de rede local de que o jogo precisa estava ativada, mas não chegava até ele. Talvez também acabe com a imagem parada ao escolher o idioma no Crysis 3. Em teste, não temos o jogo.",
+    "en": "Missions should now start: the local network help the game needs was turned on but never reached it. It may also end the picture that stops when choosing a language in Crysis 3. Being tested, we do not have the game."
+   },
+   "area": "juego",
+   "reports": [
+    3144,
+    3168,
+    3339,
+    3434,
+    3516
+   ]
+  },
+  {
+   "id": "2.0.5-core-keeper-otras-versiones",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [
+    "010070201D1BA000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La conversión del código ahora entiende una forma general de salto, y no solo la de la versión 1.3.0.5: otras versiones del juego, o el juego sin actualización, podrían pasar ese paso. No está probado con el juego: cuéntanos cómo va.",
+    "pt": "A conversão do código agora entende uma forma geral de salto, e não só a da versão 1.3.0.5: outras versões do jogo, ou o jogo sem atualização, podem passar dessa etapa. Não foi testado com o jogo: conte como foi.",
+    "en": "Converting the code now understands a general form of jump, not only the one in version 1.3.0.5: other versions of the game, or the game without its update, may get past that step. Not tested with the game: tell us how it goes."
+   },
+   "reports": [
+    3767
+   ]
+  },
+  {
+   "id": "2.0.5-copias-automaticas-varios-juegos",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las copias automáticas de partidas ya incluyen todos los juegos a los que jugaste desde la última vez que volviste al inicio, no solo el último. Pasaba al abrir varios seguidos desde Todas las consolas o un acceso directo. En prueba.",
+    "pt": "Os backups automáticos agora incluem todos os jogos que você jogou desde a última vez que voltou ao início, não só o último. Acontecia ao abrir vários seguidos em Todos os consoles ou por um atalho. Em teste.",
+    "en": "Automatic save backups now cover every game played since you were last on Home, not only the last one. It happened when starting several in a row from All consoles or a shortcut. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.0.5-copias-automaticas-switch2",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las copias automáticas de partidas ahora incluyen los juegos de Switch 2: al volver al inicio de Switch 2 después de jugar, si la partida cambió, se copia sola. Se guardan las 5 últimas y salen en Restaurar partidas. Se apaga con el mismo interruptor de Ajustes. En prueba.",
+    "pt": "Os backups automáticos agora incluem os jogos de Switch 2: ao voltar ao início do Switch 2 depois de jogar, se o save mudou, ele é copiado sozinho. Ficam os 5 últimos e aparecem em Restaurar salvamentos. Desliga-se no mesmo botão das Configurações. Em teste.",
+    "en": "Automatic save backups now cover Switch 2 games: back on the Switch 2 home after playing, the save is copied if it changed. The last 5 stay and Restore saves lists them. The same switch in Settings turns it off. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.0.5-copias-automaticas-sin-permiso",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las copias automáticas de partidas ya se hacen también sin acceso a todos los archivos: se guardan dentro de la app. Antes se saltaban sin avisar. Ajustes dice dónde van, y si una copia falla, la app lo avisa una vez. En prueba.",
+    "pt": "Os backups automáticos agora também são feitos sem acesso a todos os arquivos: ficam dentro do app. Antes eram pulados sem aviso. As Configurações dizem para onde vão e, se um falha, o app avisa uma vez. Em teste.",
+    "en": "Automatic save backups are now made without access to all files too: they stay inside the app. Before, they were skipped without a word. Settings says where they go, and if one fails the app says so once. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.0.5-copias-automaticas-sin-espera",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Una copia automática de la partida ya no retrasa el juego: si pulsas Jugar mientras se hace, se cancela sin dejar restos, el juego abre enseguida y la copia se hace la próxima vez. Las partidas con muchos archivos pequeños se copian más rápido, y una partida que no cambió no se copia otra vez. En prueba.",
+    "pt": "Um backup automático do save já não atrasa o jogo: se você tocar em Jogar enquanto ele é feito, ele é cancelado sem deixar restos, o jogo abre na hora e o backup é feito na próxima vez. Saves com muitos arquivos pequenos são copiados mais rápido, e um save que não mudou não é copiado de novo. Em teste.",
+    "en": "An automatic save backup no longer holds a game up: pressing Play while one is made cancels it cleanly, the game starts at once and the backup is made the next time. Saves with many small files are copied faster, and a save that has not changed is not copied again. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.0.5-configuracion-driver-en-uso",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La configuración inicial dice qué driver estás usando de verdad. Antes, con otro Turnip activo, decía que estabas usando el recomendado. Ahora nombra el tuyo y, si es distinto, también el recomendado.",
+    "pt": "A configuração inicial diz qual driver você está usando de verdade. Antes, com outro Turnip ativo, dizia que você estava usando o recomendado. Agora ela mostra o seu e, se for diferente, também o recomendado.",
+    "en": "The first-run setup says which driver you are really using. Before, with another Turnip active, it said you were using the recommended one. Now it names yours and, if it is a different one, the recommended one too."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.5-atari-lynx",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de Atari Lynx llegan a la app: agrega su carpeta en Todas las consolas y juega con botones en pantalla o con un mando. La imagen se gira cuando el juego lo pide, o desde el menú de pausa. Tienen estados guardados y no hace falta BIOS. Unos pocos de los primeros cartuchos no funcionan. En prueba.",
+    "pt": "Os jogos de Atari Lynx chegam ao app: adicione a pasta deles em Todos os consoles e jogue com botões na tela ou com um controle. A imagem gira quando o jogo pede, ou pelo menu de pausa. Têm estados salvos e não precisam de BIOS. Alguns dos primeiros cartuchos não funcionam. Em teste.",
+    "en": "Atari Lynx games come to the app: add their folder in All consoles and play with on-screen buttons or a controller. The picture turns when the game asks for it, or from the pause menu. They have save states and need no BIOS. A few of the first cartridges do not work. Being tested."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.0.4-world-war-z-carga-sin-fin",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010099F013898000"
    ],
@@ -4620,7 +5311,7 @@
   {
    "id": "2.0.4-tiron-cada-60",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -4640,7 +5331,7 @@
   {
    "id": "2.0.4-switch2-sin-perfil",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4652,12 +5343,15 @@
     "pt": "Mais jogos de Switch 2 sem perfil próprio chegam a ser preparados: se o app não consegue ler um arquivo ou traduzir um shader, segue com o resto e diz quanto falta. Se não encontra nenhum shader, cria-os enquanto você joga. A página do jogo avisa que ele não foi testado. Em teste.",
     "en": "More Switch 2 games without a profile of their own can be prepared: if the app cannot read a file or translate a shader, it goes on with the rest and tells you how much is missing. If it finds no shaders, it builds them while you play. The game page says that the game is not tested. Being tested."
    },
-   "area": "app"
+   "area": "app",
+   "reports": [
+    4179
+   ]
   },
   {
    "id": "2.0.4-switch2-motor-asterwake",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4674,7 +5368,7 @@
   {
    "id": "2.0.4-resonance-102-fps",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100606026F12000"
    ],
@@ -4693,7 +5387,7 @@
   {
    "id": "2.0.4-resonance-102-cierre",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100606026F12000"
    ],
@@ -4711,7 +5405,7 @@
   {
    "id": "2.0.4-reporte-prueba-drivers",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4728,7 +5422,7 @@
   {
    "id": "2.0.4-perfil-xuan-yuan-sword-7",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010029F01BA3E000"
    ],
@@ -4749,7 +5443,7 @@
   {
    "id": "2.0.4-perfil-witch-on-the-holy-night-0100751018dba000",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100751018DBA000"
    ],
@@ -4767,7 +5461,7 @@
   {
    "id": "2.0.4-perfil-valiant-hearts-coming-home",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100EDB01D368000"
    ],
@@ -4785,7 +5479,7 @@
   {
    "id": "2.0.4-perfil-umineko-when-they-cry-saku-symphony-of-catbox-and-dreams",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01006A300BA2C000"
    ],
@@ -4806,7 +5500,7 @@
   {
    "id": "2.0.4-perfil-travis-strikes-again-no-more-heroes",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010011600C946000"
    ],
@@ -4824,7 +5518,7 @@
   {
    "id": "2.0.4-perfil-tony-hawks-pro-skater-3-4",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01000AD01F94A000"
    ],
@@ -4845,7 +5539,7 @@
   {
    "id": "2.0.4-perfil-tony-hawk-s-pro-skater-1-2",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100CC00102B4000"
    ],
@@ -4866,7 +5560,7 @@
   {
    "id": "2.0.4-perfil-the-wolf-among-us-remastered",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100E000276F6000"
    ],
@@ -4884,7 +5578,7 @@
   {
    "id": "2.0.4-perfil-the-walking-dead-the-final-season",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010060F00AA70000"
    ],
@@ -4905,7 +5599,7 @@
   {
    "id": "2.0.4-perfil-the-room",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010079400BEE0000"
    ],
@@ -4923,7 +5617,7 @@
   {
    "id": "2.0.4-perfil-the-lego-ninjago-movie-video-game-01007fc00206e000",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01007FC00206E000"
    ],
@@ -4944,7 +5638,7 @@
   {
    "id": "2.0.4-perfil-the-game-of-life-2",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100B620139D8000"
    ],
@@ -4962,7 +5656,7 @@
   {
    "id": "2.0.4-perfil-taiko-no-tatsujin-rhythm-festival",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01006B0016AD6000"
    ],
@@ -4980,7 +5674,7 @@
   {
    "id": "2.0.4-perfil-super-mario-party",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010036B0034E4000"
    ],
@@ -5001,7 +5695,7 @@
   {
    "id": "2.0.4-perfil-star-wars-battlefront-classic-collection",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010040701B948000"
    ],
@@ -5019,7 +5713,7 @@
   {
    "id": "2.0.4-perfil-shadowrun-hong-kong-extended-edition",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100C610154CA000"
    ],
@@ -5037,7 +5731,7 @@
   {
    "id": "2.0.4-perfil-shadowrun-dragonfall-directors-cut",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01008310154C4000"
    ],
@@ -5055,7 +5749,7 @@
   {
    "id": "2.0.4-perfil-sega-ages-virtua-racing",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010054400D2E6000"
    ],
@@ -5073,7 +5767,7 @@
   {
    "id": "2.0.4-perfil-sd-gundam-g-generation-cross-rays",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010055700CEA8000"
    ],
@@ -5091,7 +5785,7 @@
   {
    "id": "2.0.4-perfil-risk-of-rain-2",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010076D00E4BA000"
    ],
@@ -5109,7 +5803,7 @@
   {
    "id": "2.0.4-perfil-richman11",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100ACB0187C0000"
    ],
@@ -5127,7 +5821,7 @@
   {
    "id": "2.0.4-perfil-richman-10",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100C1E01666E000"
    ],
@@ -5145,7 +5839,7 @@
   {
    "id": "2.0.4-perfil-resident-evil-revelations",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100643002136000"
    ],
@@ -5166,7 +5860,7 @@
   {
    "id": "2.0.4-perfil-pokk-n-tournament-dx",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100B3F000BE2000"
    ],
@@ -5187,7 +5881,7 @@
   {
    "id": "2.0.4-perfil-paranormasight-the-seven-mysteries-of-honjo",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01006E5019C5A000"
    ],
@@ -5205,7 +5899,7 @@
   {
    "id": "2.0.4-perfil-paranormasight-the-mermaids-curse",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100FA801DB0A000"
    ],
@@ -5223,7 +5917,7 @@
   {
    "id": "2.0.4-perfil-oceanhorn-2-knights-of-the-lost-realm",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01006CB010840000"
    ],
@@ -5244,7 +5938,7 @@
   {
    "id": "2.0.4-perfil-ninja-gaiden",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100E2F014F46000"
    ],
@@ -5265,7 +5959,7 @@
   {
    "id": "2.0.4-perfil-ni-no-kuni-wrath-of-the-white-witch",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100E5600D446000"
    ],
@@ -5283,7 +5977,7 @@
   {
    "id": "2.0.4-perfil-needy-streamer-overload",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100918018510000"
    ],
@@ -5301,7 +5995,7 @@
   {
    "id": "2.0.4-perfil-monster-boy-and-the-cursed-kingdom",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01006F7001D10000"
    ],
@@ -5319,7 +6013,7 @@
   {
    "id": "2.0.4-perfil-lorelei-and-the-laser-eyes",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01009F701688E000"
    ],
@@ -5337,7 +6031,7 @@
   {
    "id": "2.0.4-perfil-life-is-strange-double-exposure",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100B2301F4A8000"
    ],
@@ -5358,7 +6052,7 @@
   {
    "id": "2.0.4-perfil-lego-city-undercover",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01003A30012C0000"
    ],
@@ -5379,7 +6073,7 @@
   {
    "id": "2.0.4-perfil-ikaruga",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01009F20086A0000"
    ],
@@ -5397,7 +6091,7 @@
   {
    "id": "2.0.4-perfil-hatsune-miku-project-diva-mega-mix",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01001CC00FA1A000"
    ],
@@ -5418,7 +6112,7 @@
   {
    "id": "2.0.4-perfil-harvest-moon-the-winds-of-anthos",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100EAB0183F4000"
    ],
@@ -5439,7 +6133,7 @@
   {
    "id": "2.0.4-perfil-grand-theft-auto-san-andreas-the-definitive-edition",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010065A014024000"
    ],
@@ -5460,7 +6154,7 @@
   {
    "id": "2.0.4-perfil-grand-theft-auto-iii-the-definitive-edition",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100C3C012718000"
    ],
@@ -5481,7 +6175,7 @@
   {
    "id": "2.0.4-perfil-dungeons-of-dreadrock-the-dead-kings-secret",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100DC601B96E000"
    ],
@@ -5499,7 +6193,7 @@
   {
    "id": "2.0.4-perfil-double-dragon-kunio-kun-retro-brawler-bundle",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100C0E00F0AC000"
    ],
@@ -5517,7 +6211,7 @@
   {
    "id": "2.0.4-perfil-darksiders-iii",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100F8F014190000"
    ],
@@ -5538,7 +6232,7 @@
   {
    "id": "2.0.4-perfil-danganronpa-v3-killing-harmony-anniversary-edition",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010063F014176000"
    ],
@@ -5556,7 +6250,7 @@
   {
    "id": "2.0.4-perfil-danganronpa-trigger-happy-havoc-anniversary-edition",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100812014172000"
    ],
@@ -5574,7 +6268,7 @@
   {
    "id": "2.0.4-perfil-danganronpa-s-ultimate-summer-camp",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100DF3014170000"
    ],
@@ -5592,7 +6286,7 @@
   {
    "id": "2.0.4-perfil-danganronpa-2-goodbye-despair-anniversary-edition",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010083A014174000"
    ],
@@ -5610,7 +6304,7 @@
   {
    "id": "2.0.4-perfil-crosscode",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01003D90058FC000"
    ],
@@ -5631,7 +6325,7 @@
   {
    "id": "2.0.4-perfil-brothers-a-tale-of-two-sons",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01000D500D08A000"
    ],
@@ -5649,7 +6343,7 @@
   {
    "id": "2.0.4-perfil-batman-the-telltale-series",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100011005D92000"
    ],
@@ -5667,7 +6361,7 @@
   {
    "id": "2.0.4-perfil-batman-the-enemy-within",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100E6300AA3A000"
    ],
@@ -5685,7 +6379,7 @@
   {
    "id": "2.0.4-perfil-bad-north",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100E98006F22000"
    ],
@@ -5703,7 +6397,7 @@
   {
    "id": "2.0.4-perfil-axiom-verge",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100052004384000"
    ],
@@ -5721,7 +6415,7 @@
   {
    "id": "2.0.4-perfil-avatar-legends-the-fighting-game",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100CBB027BA4000"
    ],
@@ -5742,7 +6436,7 @@
   {
    "id": "2.0.4-perfil-assassins-creed-remastered",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01007F600B134000"
    ],
@@ -5763,7 +6457,7 @@
   {
    "id": "2.0.4-perfil-aokana-four-rhythms-across-the-blue",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100990011866000"
    ],
@@ -5781,7 +6475,7 @@
   {
    "id": "2.0.4-perfil-ace-combat-7-skies-unknown-deluxe-edition-0100e3401d660000",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100E3401D660000"
    ],
@@ -5802,7 +6496,7 @@
   {
    "id": "2.0.4-perfil-ace-combat-7-skies-unknown-deluxe-edition",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010039301B7E0000"
    ],
@@ -5823,7 +6517,7 @@
   {
    "id": "2.0.4-partida-importar-incompleta",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5840,7 +6534,7 @@
   {
    "id": "2.0.4-partida-deshacer-restauracion",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5857,7 +6551,7 @@
   {
    "id": "2.0.4-n64-botones",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5874,7 +6568,7 @@
   {
    "id": "2.0.4-movimiento-del-control",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5891,7 +6585,7 @@
   {
    "id": "2.0.4-mods-tras-actualizar",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5908,7 +6602,7 @@
   {
    "id": "2.0.4-mali-efectos-descriptores",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -5925,7 +6619,7 @@
   {
    "id": "2.0.4-lego-star-wars-efectos",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010042D00D900000"
    ],
@@ -5948,7 +6642,7 @@
   {
    "id": "2.0.4-lego-city-preparacion",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010085500130A000"
    ],
@@ -5958,9 +6652,9 @@
     "todas"
    ],
    "text": {
-    "es": "La preparación de la versión 1.0.3 ya no se detiene diciendo que faltan 331 efectos: son de la versión 1.0.0 y el juego no los usa. Tampoco vuelve a pedir una actualización rápida por ellos.",
-    "pt": "A preparação da versão 1.0.3 não para mais dizendo que faltam 331 efeitos: são da versão 1.0.0 e o jogo não os usa. Também não volta a pedir uma atualização rápida por causa deles.",
-    "en": "Preparing version 1.0.3 no longer stops saying that 331 effects are missing: they belong to version 1.0.0 and the game does not use them. It also no longer asks for a quick update because of them."
+    "es": "La preparación de la versión 1.0.3 ya no debería detenerse diciendo que faltan 331 efectos: son de la versión 1.0.0 y el juego no los usa. Tampoco debería volver a pedir una actualización rápida por ellos.",
+    "pt": "A preparação da versão 1.0.3 não deve mais parar dizendo que faltam 331 efeitos: são da versão 1.0.0 e o jogo não os usa. Também não deve voltar a pedir uma atualização rápida por causa deles.",
+    "en": "Preparing version 1.0.3 should no longer stop saying that 331 effects are missing: they belong to version 1.0.0 and the game does not use them. It should also no longer ask for a quick update because of them."
    },
    "reports": [
     3859
@@ -5969,7 +6663,7 @@
   {
    "id": "2.0.4-inclinar-con-botones",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100EA80032EA000"
    ],
@@ -5988,7 +6682,7 @@
   {
    "id": "2.0.4-fifa-mali-tirones",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01001C8016B4E000",
     "0100F7B002340000",
@@ -6018,7 +6712,7 @@
   {
    "id": "2.0.4-core-keeper-preparacion",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010070201D1BA000"
    ],
@@ -6039,7 +6733,7 @@
   {
    "id": "2.0.4-consejos-de-driver",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6056,7 +6750,7 @@
   {
    "id": "2.0.4-civilization-vii-cierre-menus",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100C3601518C000"
    ],
@@ -6080,7 +6774,7 @@
   {
    "id": "2.0.4-app-arabe-204",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -6097,11 +6791,12 @@
   {
    "id": "2.0.4-actualizacion-rapida-repetida",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010085500130A000",
     "0100F6C00641C000",
-    "010042D00D900000"
+    "010042D00D900000",
+    "0100B7C00933A000"
    ],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6116,7 +6811,8 @@
    "reports": [
     3859,
     3657,
-    3798
+    3798,
+    3775
    ]
   },
   {

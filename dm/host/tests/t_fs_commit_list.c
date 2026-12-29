@@ -7,12 +7,11 @@ static int fake_ftruncate(int fd, off_t size);
 #include "../hle_fs.c"
 #undef pwrite
 #undef ftruncate
-#include <mach-o/getsect.h>
 ssize_t pwrite(int, const void *, size_t, off_t);
 int ftruncate(int, off_t);
 
 struct dm_flags g_flag; uint64_t g_t0_ns;
-uint64_t now_ns(void) { return clock_gettime_nsec_np(CLOCK_MONOTONIC); }
+uint64_t now_ns(void) { return plat_clock_ns(CLOCK_MONOTONIC); }
 void dm_prof_add(int id, uint64_t ns, uint64_t b) { (void)id; (void)ns; (void)b; }
 void dm_guest_write_prepare(void *a, size_t n) { (void)a; (void)n; }
 extern int g_nfail;
@@ -98,10 +97,9 @@ static void *commit_during_io(void *arg) {
     pthread_mutex_unlock(&io_lock);
     return NULL;
 }
-extern const struct mach_header_64 _mh_execute_header;
 static Result (*list_hook(void))(const char *const *, int) {
     unsigned long bytes = 0;
-    const hle_force_ent *e = (const hle_force_ent *)getsectiondata(&_mh_execute_header, "__DATA", "swforce", &bytes);
+    const hle_force_ent *e = (const hle_force_ent *)plat_table("swforce", &bytes);
     for (size_t i = 0; e && i < bytes / sizeof *e; i++)
         if (!strcmp(e[i].name, "_ZN2nn2fs6CommitEPKPKci")) return e[i].fn;
     return NULL;
@@ -113,7 +111,7 @@ int main(void) {
     if (!commit) return 1;
     const char *one[] = {"save"};
     char root[1024], save[1100], other[1100], path[1200], bpath[1200];
-    snprintf(root, sizeof root, "%s/list-commit.XXXXXX", getenv("TMPDIR") ?: "/private/tmp");
+    snprintf(root, sizeof root, "%s/list-commit.XXXXXX", getenv("TMPDIR") ?: "/tmp");
     if (!mkdtemp(root)) return 2;
     snprintf(save, sizeof save, "%s/save", root); mkdir(save, 0755);
     snprintf(path, sizeof path, "%s/a", save); put(path, "old"); setenv("DM_SAVE", save, 1);
@@ -152,7 +150,7 @@ int main(void) {
     CHECK(h_fs_CreateFile("save:/a", 0) == RES_OK && write_save("save:/a", "afresh") == RES_OK && commit(one, 1) == RES_OK && same(path, "afresh"), "a save is written and committed after its root was deleted");
     CHECK(write_save("save:/a", "pending0") == RES_OK, "stage a write before the alias is mounted");
     CHECK(h_fs_MountSave("alias", NULL) == RES_OK, "mount an alias of the same host transaction");
-    CHECK(read_save("alias:/a", got, sizeof got) && !strcmp(got, "pending0") && same(path, "good"), "the alias shares the pending write instead of recloning over it");
+    CHECK(read_save("alias:/a", got, sizeof got) && !strcmp(got, "pending0") && same(path, "afresh"), "the alias shares the pending write instead of recloning over it");
     const char *aliases[] = {"save", "alias", "save"};
     CHECK(write_save("alias:/a", "alias-new") == RES_OK, "write through alias"); n = dm_fs_commit_count();
     // a stuck Android journal. Both names must refuse the commit, with one warning between them.
@@ -166,7 +164,7 @@ int main(void) {
     int warnings = 0; char line[2048];
     while (fgets(line, sizeof line, log)) if (strstr(line, "earlier commit's journal")) warnings++;
     fclose(log);
-    CHECK(blocked != RES_OK && retry != RES_OK && same(path, "good"), "both retries keep the committed version");
+    CHECK(blocked != RES_OK && retry != RES_OK && same(path, "afresh"), "both retries keep the committed version");
     CHECK(warnings == 1, "one journal warning across both names");
     unlink(bpath);
     CHECK(commit(aliases, 3) == RES_OK && same(path, "alias-new"), "aliases sharing one backing transaction commit together");
@@ -233,8 +231,15 @@ int main(void) {
     CHECK(dm_fs_commit_count() == n + 1 && g_nfail == nf + 1, "only B's rename-damaged transaction is refused");
 
     const char *multi[] = {"save", "other"}; n = dm_fs_commit_count();
-    CHECK(commit(multi, 2) != RES_OK, "independent multi-save atomic commit explicitly unsupported");
-    CHECK(same(path, "clean-A") && same(bpath, "clean-B") && dm_fs_commit_count() == n, "unsupported request publishes neither transaction");
+    CHECK(write_save("save:/a", "both-A") == RES_OK && write_save("other:/a", "both-B") == RES_OK, "write two independent saves");
+    const char *bad_list[] = {"save", "missing"}, *twice[] = {"save", "other", "save"};
+    CHECK(commit(bad_list, 2) != RES_OK && same(path, "clean-A") && dm_fs_commit_count() == n, "an unknown name refuses the list before anything is published");
+    CHECK(commit(twice, 3) == RES_OK && same(path, "both-A") && same(bpath, "both-B") && dm_fs_commit_count() == n + 2, "both saves are committed, each once");
+    CHECK(write_save("save:/a", "new-A") == RES_OK, "write A cleanly");
+    fail_write = 1; write_calls = 0; CHECK(write_save("other:/a", "bad") == RES_FAIL, "fail a write in B"); fail_write = 0; nf = g_nfail;
+    CHECK(commit(multi, 2) != RES_OK && same(path, "both-A") && same(bpath, "both-B") && g_nfail == nf + 1, "B's failed write keeps both old saves, though A stands first");
+    CHECK(commit(multi, 2) == RES_OK && same(path, "new-A") && same(bpath, "both-B"), "the next commit of both goes through");
+    CHECK(write_save("save:/a", "clean-A") == RES_OK && write_save("other:/a", "clean-B") == RES_OK && commit(multi, 2) == RES_OK, "back to the earlier contents");
 
     // No synchronization between mounting and failed fd I/O: the TSan target
     // must catch any access to the mutable mount count from the failure path.

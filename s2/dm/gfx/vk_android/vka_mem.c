@@ -22,6 +22,7 @@
 #include "../nvn/nvn_dirty.h"
 #include "vka_place.h"
 #include "vka_placesoon.h"
+#include "vka_short.h"   // 3DECKER-NX
 #include "vka_gmem.h"
 #include "vka_lowram.h"
 #include "game_profile.h"
@@ -2574,6 +2575,27 @@ static uint64_t parts_grow(const pool_ent *pe, seglist *l, uint64_t *lo, uint64_
     pthread_mutex_lock(&g_pl);
     *lo = a; *hi = e; return n;
 }
+// 3DECKER-NX begin: the replay thread found [a, a + n), which the GPU is given, in more than one segment (vka_draw.c short_fix): its parts are asked to be joined again, after a
+// growing wait (vka_short.h), when it lies in one pool. An ask made earlier may have been refused for memory, or dropped, and pool_need's record of the asks with nothing left to
+// place kept this thread from asking again. A range across the pools of the game is left as it is: joining neighbours would make one segment of pools that come and go
+// on their own. 1 = in one pool
+int vka_mem_short(uint64_t a, uint64_t n, const char *why) {
+    static vksr_ask tab[VKSR_ASKS];
+    int due, found = 0; if (!n || n > VKSR_JOIN_MAX) return 0;
+    vksr_ask *k = vksr_at(tab, a, n, mono_ns(), &due); if (!k) return 0;
+    if (!due) return k->in;
+    int q = 0, joins = VKA_ENV("DM_VK_SHORT_RANGE", 1) != 3;
+    pthread_mutex_lock(&g_pmu);
+    for (int i = 0; i < g_npool && !found; i++) if (g_pool[i].mem <= a && a + n <= g_pool[i].mem + g_pool[i].size) {
+        found = 1; if (!joins) break;
+        if (g_pool[i].lazy == 1 && parts_placed(&g_pool[i], (uintptr_t)a, (uintptr_t)(a + n))) q = join_queue(g_pool[i].id, (uintptr_t)a, (uintptr_t)(a + n), why);
+    }
+    pthread_mutex_unlock(&g_pmu);
+    k->in = found;
+    if (q) { static _Atomic int nl; if (atomic_fetch_add(&nl, 1) < 8) VLOG("%#llx+%#llx (%s) lies across parts of its memory pool when it is used: they are asked to be joined (ask %d)", (unsigned long long)a, (unsigned long long)n, why, k->tries); }
+    return found;
+}
+// 3DECKER-NX end
 static void pool_need(const void *addr, uint64_t len, const char *why, int stitched) {
     if (!atomic_load_explicit(&g_nlazy, memory_order_relaxed)) return;
     uintptr_t a = (uintptr_t)addr, e = a + (len ? len : 1);

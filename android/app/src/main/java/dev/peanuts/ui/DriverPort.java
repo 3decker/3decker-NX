@@ -126,7 +126,15 @@ final class DriverPort {
     static void unshare(Context c) { ConsoleDrivers.unshare(c); }
 
     /** The download sources: { GitHub owner/name, label } */
-    static String[][] sources() { return DriverFetch.REPOS; }
+    static String[][] sources() { return DriverFetch.sources(gpu()); }   // 3DECKER-NX: the project's own driver first on Adreno
+
+    /** 3DECKER-NX: the own driver's date to offer as new (OwnDriver.newer), null for none: nothing is asked of the network */
+    static String ownNewer(Context c) {
+        List<String> names = new ArrayList<>();
+        for (Driver d : installed(c)) names.add(d.name);
+        return OwnDriver.newer(DriverFetch.ownNewest(c), names);
+    }
+    static void ownSeen(Context c, String date) { DriverFetch.ownSeen(c, java.util.Collections.singletonList("turnip-" + date)); }
 
     /** Driver zips in the app's own folder (Android/data/<app>/files/gpu_drivers/), by name only */
     static List<File> zips(Context c) { return GpuDriver.found(c); }

@@ -71,6 +71,24 @@ public final class FeedbackJvmTest {
             log.delete();
             System.out.println("logonce\t" + on.contains("AAudio stream: 48000 Hz, 2 channels, burst 192") + " " + on.contains("OpenAudioOut") + " " + on.contains("compute shader b940aa86d8939c47 crashed") + " " + on.contains("GPU page fault (Mali): address 0x60639b8000, read") + " " + (on.contains("the heap region is 1550 MB") && on.contains("ModelMemoryPool: 128 MB") && on.contains("refused 0x301000")) + " " + (on.split("the stream asks for more", -1).length == 2)
                     + " " + (on.indexOf("lines not sent") < on.indexOf("burst 192") && on.indexOf("burst 192") < on.indexOf("frame 2999")) + " " + (on.length() <= Feedback.LOG_MAX));
+            // 3DECKER-NX: the engine's line with the driver that really ran: one, the newest, without the folder of the picked driver; not twice when the tail or the head has it
+            String dl = "[dm] [vk] driver: turnip Mesa driver (Mesa 27.0.0-devel (git-01638af585)), driver ID 18, conformance 1.4.0.0, driver version 0x6863063; custom (DM_VK_DRIVER)\n";
+            StringBuilder dv = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n");
+            for (int i = 0; i < 100; i++) dv.append("[dm] boot ").append(i).append('\n');
+            dv.append("[dm] [vk] custom GPU driver: /data/user/0/dev.nxnative.android/files/gpu_drivers/Turnip_v27/vulkan.so (hooks in /data/app/x), pipeline cache vk_pipelines-1.bin\n");
+            dv.append("[dm] [vk] driver: Qualcomm Technologies Inc. Adreno Vulkan Driver (Driver Build: 061cb3b5d1), driver ID 8; system\n");
+            for (int i = 0; i < 40; i++) dv.append("[dm] audio #").append(i).append(" AAudio stream: 48000 Hz, burst ").append(i).append('\n');   // more than LOG_ONCE: the driver's line still goes
+            dv.append(dl);
+            for (int i = 0; i < 3000; i++) dv.append("[dm] frame ").append(i).append(" ok\n");
+            java.nio.file.Files.write(log.toPath(), dv.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String dx = Feedback.logExcerpt(log);
+            java.nio.file.Files.write(log.toPath(), (dv + dl).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String dt = Feedback.logExcerpt(log);
+            java.nio.file.Files.write(log.toPath(), ("[nxlaunch] build 3decker-nx-2.0.5\n" + dl + dv.substring(dv.indexOf("\n") + 1).replace(dl, "").replaceAll("\\[dm\\] \\[vk\\] driver: Q.*\n", "")).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String dh = Feedback.logExcerpt(log);
+            log.delete();
+            System.out.println("logdriver\t" + dx.contains("driver: turnip Mesa driver (Mesa 27.0.0-devel (git-01638af585)), driver ID 18") + " " + (dx.split("\\[vk\\] driver: ", -1).length == 2) + " " + !dx.contains("Turnip_v27")
+                    + " " + (dx.split("AAudio stream", -1).length - 1 == Feedback.LOG_ONCE) + " " + (dt.split("\\[vk\\] driver: ", -1).length == 2) + " " + (dh.split("\\[vk\\] driver: ", -1).length == 2));
             // Mark this moment: a mark far from both ends is still sent, and counted
             StringBuilder marksLog = new StringBuilder("[nxlaunch] build 3decker-nx-1.9.2\n");
             for (int i = 0; i < 100; i++) marksLog.append("[dm] boot ").append(i).append('\n');
@@ -95,6 +113,73 @@ public final class FeedbackJvmTest {
             log.delete();
             System.out.println("logtrace\t" + (gh.split("qtrace", -1).length - 1 == Feedback.LOG_QTRACE) + " " + gh.contains("submission 499:") + " " + !gh.contains("submission 439:")
                     + " " + gh.contains("[RED] vk: GPU hang") + " " + gh.contains("frame 200 ok") + " " + gh.contains("after the list") + " " + (gh.length() <= Feedback.LOG_MAX));
+            // 3DECKER-NX: a hang's lines on what the GPU was doing: at most LOG_NEW with the count of the others, the most useful kept (a Switch 2 hang as vk_android writes it)
+            StringBuilder hl = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n"); String H = "[dm] [RED] vk: GPU hang: ";
+            for (int i = 0; i < 100; i++) hl.append("[dm] boot ").append(i).append('\n');
+            hl.append(H).append("no progress; fence 9 not reached in 6.0 s\n").append(H).append("submission 9 (frame 7, queue serial 1): 30 draws\n").append(H).append("breadcrumbs (DM_VK_CRUMBS=2): the GPU wrote up to 50 of 90 recorded\n");
+            for (int i = 46; i < 75; i++) hl.append(H).append("breadcrumb ").append(i).append(i == 50 ? " (the last written)" : i < 50 ? " (written)" : " (not reached)").append(": before a dispatch of 00\n");
+            hl.append(H).append("what was recorded from submission 9 on, oldest first\n");
+            for (int i = 0; i < 40; i++) { hl.append(H).append("submission 9 part 1: compute 000000000000000").append(i % 10).append(" groups ").append(i).append(",1,1, 2 buffers\n"); if (i > 36) hl.append(H).append("  that one is breadcrumb ").append(i + 11).append('\n'); }
+            hl.append(H).append("40 dispatches and groups of draws from submission 9 on, 40 shown (DM_VK_HANG_DISP)\n").append(H).append("the host exits\n");
+            java.nio.file.Files.write(log.toPath(), hl.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)); String hx = Feedback.logExcerpt(log); log.delete();
+            int more = 0; for (String hq : hx.split("\n")) if (hq.matches(".*(GPU hang: +(breadcrumb|what was|submission 9 part|that one|40 disp)|more technical lines).*")) more++;
+            System.out.println("loghang\t" + more + " " + hx.contains("(the last written)") + " " + hx.contains("groups 37,1,1") + " " + hx.contains("that one is breadcrumb 50") + " " + hx.contains("submission 9 (frame 7") + " " + hx.contains("the host exits")
+                    + " " + hx.contains("(63 more technical lines are") + " " + Feedback.newLeftOut(java.util.Arrays.asList(hl.toString().split("\n")).subList(0, 110), Feedback.LOG_NEW).isEmpty());
+            // 3DECKER-NX: every kind of new line at once, from the start of the log to its end, with the driver's: LOG_NEW together; the [RED] ones and the hang's go before the chatter
+            StringBuilder every = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n[dm] the save /x is in use (a backup or restore): waiting up to 60 s for it\n[dm] the save was free after 900 ms\n");
+            for (int i = 0; i < 100; i++) every.append("[dm] boot ").append(i).append('\n');
+            every.append("[dm] [vk] driver: turnip Mesa driver (Mesa 27.0.0), driver ID 18\n");
+            for (int i = 0; i < 8; i++) every.append("[dm] [vk] a storage buffer at 0x7").append(i).append("00 (4096 bytes): 100 are in one piece of memory: read through a copy\n[dm] [vk] 0x7").append(i).append("00+0x1000 (a draw) lies across parts of its memory pool when it is used: they are asked to be joined (ask 1)\n")
+                    .append("[dm] [vk] copy over a new texture: serial ").append(i).append(" 64x64 layers 1 format 0x25: its old content (1.0 MiB) not uploaded\n[dm] [vk] texture pool slots: 1").append(i).append(" written again because their image went\n")
+                    .append("[dm] [vk] compute shader 000000000000000").append(i).append(": listed for a limit, but it has no loops (DM_VK_LOOP_GUARD)\n");
+            every.append("[dm] [vk] shader parts cache: its stamp renewed (1 of 2)\n[dm] fs rename to a read-only mount: x\n[dm] [RED] nvnTextureBuilderSetStorage: no memory pool given (x)\n[dm] [RED] save commit: 1 of 2 saves committed together were written, a was not\n");
+            for (int i = 0; i < 20; i++) every.append(H).append("recorded before: frame ").append(i).append(" part 1: 3 draws\n");
+            every.append(H).append("that address is in a pool given back\n").append(H).append("the host exits\n");
+            java.nio.file.Files.write(log.toPath(), every.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)); String gotAll = Feedback.logExcerpt(log); log.delete();
+            int now = 0; for (String nq : gotAll.split("\n")) if (!nq.matches(".*(build 3decker|boot \\d+|the host exits|sound, shaders|lines not sent|the end of the log).*") && !nq.trim().isEmpty()) { now++; }
+            System.out.println("lognew\t" + now + " " + gotAll.contains("no memory pool given") + " " + gotAll.contains("save commit: 1 of 2") + " " + gotAll.contains("that address is") + " " + gotAll.contains("driver: turnip") + " " + !gotAll.contains("copy over a new") + " " + gotAll.contains("more technical lines are in the phone's log")
+                    + " " + gotAll.contains("boot 0\n") + " " + gotAll.contains("boot 99\n") + " " + gotAll.contains("the host exits"));
+            // 3DECKER-NX: each kind of new line taken out of logKinds stays on the phone, and only that kind; the lines every version sent stay
+            String[][] kinds = {{"hang", "GPU hang: that address is"}, {"driver", "driver: turnip"}, {"save", "save commit: 1 of 2"}, {"memory", "no memory pool given"}, {"other", "its stamp renewed"}};
+            StringBuilder few = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n[dm] [vk] shader parts cache: its stamp renewed (1 of 2)\n");
+            for (int i = 0; i < 100; i++) few.append("[dm] boot ").append(i).append('\n');
+            few.append("[dm] [vk] driver: turnip Mesa driver (Mesa 27.0.0), driver ID 18\n[dm] [RED] nvnTextureBuilderSetStorage: no memory pool given (x)\n[dm] [RED] save commit: 1 of 2 saves committed together were written, a was not\n")
+                    .append(H).append("no progress; fence 9 not reached in 6.0 s\n").append(H).append("that address is in a pool given back\n").append(H).append("the host exits\n");
+            java.nio.file.Files.write(log.toPath(), few.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String allKinds = Feedback.logKinds; StringBuilder sw = new StringBuilder("logkinds\t");
+            for (int off = -1; off <= kinds.length; off++) {   // none out, one out, all out
+                StringBuilder in = new StringBuilder(); for (int k = 0; k < kinds.length; k++) if (k != off && off < kinds.length) in.append(kinds[k][0]).append(' ');
+                Feedback.logKinds = in.toString();
+                String got = Feedback.logExcerpt(log); boolean ok = got.contains("no progress; fence 9") && got.contains("the host exits") && got.contains("boot 99");
+                for (int k = 0; k < kinds.length; k++) ok &= got.contains(kinds[k][1]) == (k != off && off < kinds.length);
+                sw.append(ok).append(off < kinds.length ? " " : "");
+            }
+            Feedback.logKinds = allKinds; log.delete(); System.out.println(sw);
+            // 3DECKER-NX: the pace cost line's new numbers (Mali) stay on the phone, and only they; with their word in logKinds they go
+            String pc = "[dm] [vk] pace cost up to frame 300, a frame: recording 9.0 ms = other records 2.0 (copies 1.0; the rest, state and what the draws took over their mean, 1.0)", us = "; copied again unchanged 41 % of 512 MB looked at (large read-only 300 MB 60 %, small 100 MB 10 %, shader buffers 100 MB 5 %, textures 12 MB 0 %)", rest = "; all queue submits 12.0 a frame";
+            java.nio.file.Files.write(log.toPath(), (pc + us + rest + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            boolean kept = Feedback.logExcerpt(log).contains(pc + rest); Feedback.logKinds = allKinds + " copies"; boolean sent = Feedback.logExcerpt(log).contains(pc + us + rest);
+            Feedback.logKinds = allKinds; log.delete(); System.out.println("logcopies\t" + kept + " " + sent);
+            // 3DECKER-NX: which copies a game makes and which OpenGL shader is refused: on the phone unless logKinds has "image"; with it, from the middle of the log too, all inside LOG_NEW
+            StringBuilder pic = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n");
+            for (int i = 0; i < 100; i++) pic.append("[dm] boot ").append(i).append('\n');
+            pic.append("[dm] [vk] driver: turnip Mesa driver (Mesa 27.0.0), driver ID 18\n");
+            for (int i = 1; i <= 32; i++) pic.append("[dm] [vk] guest copy kind ").append(i).append(": vkCmdCopyImage outside a render pass: format ").append(i).append(" tiled\n");
+            pic.append("[dm] [RED] [gl] beside NVN: vertex shader 5 does not compile in the system's OpenGL ES: 0:1: 'x'\n[dm] [RED] [gl] shader 9 does not compile in the system's OpenGL ES: old\n");
+            for (int i = 0; i < 900; i++) pic.append("[dm] frame ").append(i).append(" ok\n");
+            String tailRed = "[dm] [RED] nvnTextureBuilderSetStorage: no memory pool given (x)\n[dm] [RED] [gl] shader 10 does not compile in the system's OpenGL ES: old\n";
+            java.nio.file.Files.write(log.toPath(), (pic + tailRed).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder im = new StringBuilder("logimage\t"); String offX = Feedback.logExcerpt(log);
+            im.append(!Feedback.logKinds.contains("image")).append(' ').append(!offX.contains("guest copy kind") && !offX.contains("beside NVN")).append(' ').append(offX.contains("shader 10 does not compile")).append(' ').append(offX.contains("driver: turnip"));
+            Feedback.logKinds = allKinds + " image"; String onX = Feedback.logExcerpt(log); int cp = onX.split("guest copy kind ", -1).length - 1;
+            im.append(' ').append(onX.contains("beside NVN: vertex shader 5")).append(' ').append(cp == Feedback.LOG_NEW - 3 && onX.contains("guest copy kind 1:")).append(' ').append(onX.contains("no memory pool given")).append(' ').append(onX.contains("driver: turnip"));
+            StringBuilder nearEnd = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n"); for (int i = 0; i < 100; i++) nearEnd.append("[dm] boot ").append(i).append('\n');
+            nearEnd.append(pic.substring(pic.indexOf("[dm] [vk] guest copy kind 1:"), pic.indexOf("[dm] frame 0 ")));
+            java.nio.file.Files.write(log.toPath(), nearEnd.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)); String endX = Feedback.logExcerpt(log);
+            im.append(' ').append(endX.split("guest copy kind |beside NVN|more technical lines", -1).length - 1 == Feedback.LOG_NEW && endX.contains("beside NVN"));   // in the tail: the same 13
+            java.nio.file.Files.write(log.toPath(), (pic + "[dm] CRASH signal 11\n[dm] pc 0x1\n").getBytes(java.nio.charset.StandardCharsets.UTF_8)); String crX = Feedback.logExcerpt(log);
+            im.append(' ').append(crX.split("beside NVN", -1).length == 2 && crX.split("guest copy kind |beside NVN|driver: turnip", -1).length - 1 == Feedback.LOG_NEW);   // a crash later: not again among the [RED] lines before it
+            Feedback.logKinds = allKinds; log.delete(); System.out.println(im);
             // spam (report #65): a block of six lines repeated hundreds of times, with logcat time/pid prefixes, between the useful lines
             StringBuilder m = new StringBuilder("[nxlaunch] build 3decker-nx-1.5.5\n");
             for (int i = 0; i < 100; i++) m.append("[dm] boot ").append(i).append('\n');

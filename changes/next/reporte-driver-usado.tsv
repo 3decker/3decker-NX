@@ -1,0 +1,9 @@
+games	-
+area	reportes
+kind	arreglo
+status	en prueba
+tier	todas
+es	Los reportes dicen ahora qué driver de GPU usó de verdad el juego.
+pt	Os relatórios agora dizem qual driver de GPU o jogo usou de verdade.
+en	Reports now say which GPU driver the game really used.
+source	Feedback.java (DRIVER); not run on a phone

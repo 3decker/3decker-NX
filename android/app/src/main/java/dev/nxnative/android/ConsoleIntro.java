@@ -12,7 +12,7 @@ import dev.peanuts.ui.Lang;
 final class ConsoleIntro {
     private ConsoleIntro() {}
 
-    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", SWITCH = "switch", SWITCH2 = "switch2", GBA = "gba", NDS = "nds", NES = "nes", SNES = "snes", SEGA = "sega", PS1 = "ps1", PSP = "psp";
+    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", SWITCH = "switch", SWITCH2 = "switch2", GBA = "gba", NDS = "nds", NES = "nes", SNES = "snes", SEGA = "sega", PS1 = "ps1", PSP = "psp", DC = "dc";
 
     static String title(String key, boolean es) {
         switch (key) {
@@ -27,6 +27,11 @@ final class ConsoleIntro {
             case SEGA: return "Sega";
             case PS1: return "PlayStation";
             case PSP: return "PSP";
+            case DC: return "Dreamcast";
+            case SmallFiles.WS: return "WonderSwan";
+            case SmallFiles.NGP: return "Neo Geo Pocket";
+            case SmallFiles.LYNX: return "Atari Lynx";
+            case SmallFiles.PCE: return "PC Engine";
             default: return "Nintendo 3DS";
         }
     }
@@ -146,6 +151,61 @@ final class ConsoleIntro {
                 + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
     }
 
+    /** 3DECKER-NX: Dreamcast: that it is a test, which files and that a disc's go together, its memory card, and that nothing of the console is needed */
+    static String dcText(boolean es) {
+        return es ? "Los juegos de Dreamcast se juegan en la app, con botones y palanca en pantalla o con un mando. Son experimentales: todavía no los hemos probado en un teléfono."
+                + "\n\nLee discos en .gdi o .cue con sus pistas (todas juntas en la misma carpeta), .chd y .cdi, sin comprimir en .zip. Para un juego de varios discos, un archivo .m3u con el nombre de cada disco en una línea: el menú del juego los cambia."
+                + "\n\nNo hace falta BIOS ni ningún archivo de la consola."
+                + "\n\nLos juegos guardan solos en su tarjeta de memoria (VMU), en la carpeta dc/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
+                + "\n\nSi un juego va lento, prueba Saltar cuadros en su menú. El juego en línea no está."
+                + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
+                + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
+                : "Dreamcast games play inside the app, with on-screen buttons and a stick or a controller. They are experimental: we have not tested them on a phone yet."
+                + "\n\nIt reads discs as a .gdi or .cue with its tracks (all together in the same folder), .chd and .cdi, not inside a .zip. For a game of several discs, an .m3u file with each disc's name on a line: the game's menu changes them."
+                + "\n\nNo BIOS and no file from the console is needed."
+                + "\n\nGames save by themselves on their memory card (VMU), in the app's dc/saves folder; the game's menu (the ≡ button or Back) saves and loads a state."
+                + "\n\nIf a game runs slowly, try Frame skip in its menu. Online play is not there."
+                + "\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them."
+                + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
+    }
+
+    /** 3DECKER-NX: the small consoles (android/smalllib): which files, the buttons where they need words, and where the saves are */
+    static String smallText(String key, boolean es) {
+        String play = "";
+        if (SmallFiles.WS.equals(key)) play = es ? "Los juegos de WonderSwan y WonderSwan Color se juegan en la app, con botones en pantalla o con un mando."
+                + "\n\nLee juegos en .ws y .wsc, o uno dentro de un .zip. No hace falta BIOS."
+                + "\n\nLos juegos que se juegan con la consola de pie se muestran así solos, y la consola tiene dos crucetas: con un mando, la segunda es la palanca derecha. Si la imagen sale de lado, toca Girar la imagen en el menú del juego."
+                : "WonderSwan and WonderSwan Color games play inside the app, with on-screen buttons or a controller."
+                + "\n\nIt reads games as .ws and .wsc, or one inside a .zip. No BIOS is needed."
+                + "\n\nGames played with the console held upright show that way by themselves, and the console has two crosses: on a controller, the second one is the right stick. If the picture lies on its side, tap Turn the picture in the game's menu.";
+        else if (SmallFiles.NGP.equals(key)) play = es ? "Los juegos de Neo Geo Pocket y Neo Geo Pocket Color se juegan en la app, con botones en pantalla o con un mando."
+                + "\n\nLee juegos en .ngp y .ngc, o uno dentro de un .zip. No hace falta BIOS."
+                + "\n\nEl botón Option de la consola es Start (+)."
+                : "Neo Geo Pocket and Neo Geo Pocket Color games play inside the app, with on-screen buttons or a controller."
+                + "\n\nIt reads games as .ngp and .ngc, or one inside a .zip. No BIOS is needed."
+                + "\n\nThe console's Option button is Start (+).";
+        else if (SmallFiles.LYNX.equals(key)) play = es ? "Los juegos de Atari Lynx se juegan en la app, con botones en pantalla o con un mando."
+                + "\n\nLee juegos en .lnx y .lyx, o uno dentro de un .zip. No hace falta BIOS."
+                + "\n\nLos botones Option 1 y Option 2 de la consola son L y R, y Pause es Start (+). Algunos juegos se juegan con la consola de pie: si la imagen sale de lado, toca Girar la imagen en el menú del juego."
+                : "Atari Lynx games play inside the app, with on-screen buttons or a controller."
+                + "\n\nIt reads games as .lnx and .lyx, or one inside a .zip. No BIOS is needed."
+                + "\n\nThe console's Option 1 and Option 2 buttons are L and R, and Pause is Start (+). Some games are played with the console held upright: if the picture lies on its side, tap Turn the picture in the game's menu.";
+        else if (SmallFiles.PCE.equals(key)) play = es ? "Los juegos de PC Engine y TurboGrafx-16 se juegan en la app, con botones en pantalla o con un mando."
+                + "\n\nLee juegos en .pce, o uno dentro de un .zip. No hace falta BIOS."
+                + "\n\nSolo juegos en cartucho (HuCard): los de CD no se abren. El botón I de la consola es A, II es B y Run es Start (+). Para un juego hecho para el mando de seis botones, toca Seis botones en su menú."
+                : "PC Engine and TurboGrafx-16 games play inside the app, with on-screen buttons or a controller."
+                + "\n\nIt reads games as .pce, or one inside a .zip. No BIOS is needed."
+                + "\n\nOnly cartridge games (HuCard): CD games do not open. The console's I button is A, II is B and Run is Start (+). For a game made for the six-button controller, tap Six buttons in its menu.";
+        return play + (es ? "\n\nLas partidas se guardan solas en la carpeta " + key + "/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
+                + "\n\nEs nuevo: todavía no lo hemos probado en un teléfono."
+                + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
+                + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
+                : "\n\nGames save by themselves in the app's " + key + "/saves folder; the game's menu (the ≡ button or Back) saves and loads a state."
+                + "\n\nThis is new: we have not tested it on a phone yet."
+                + "\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them."
+                + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.");
+    }
+
     /** The page's words (pure, for the JVM test) */
     static String text(String key, boolean es) {
         if (SWITCH.equals(key) || SWITCH2.equals(key)) return switchText(SWITCH2.equals(key), es);
@@ -154,6 +214,8 @@ final class ConsoleIntro {
         if (SEGA.equals(key)) return segaText(es);
         if (PS1.equals(key)) return ps1Text(es);
         if (PSP.equals(key)) return pspText(es);
+        if (DC.equals(key)) return dcText(es);
+        if (SmallFiles.WS.equals(key) || SmallFiles.NGP.equals(key) || SmallFiles.LYNX.equals(key) || SmallFiles.PCE.equals(key)) return smallText(key, es);
         if (NES.equals(key) || SNES.equals(key)) return nesText(SNES.equals(key), es);
         String files, add, extra = "";
         switch (key) {
@@ -195,6 +257,8 @@ final class ConsoleIntro {
         if (Sega.present()) keys.add(SEGA);
         if (Ps1.present()) keys.add(PS1);
         if (Psp.present()) keys.add(PSP);
+        if (Dc.present()) keys.add(DC);
+        for (Small.Console s : Small.all()) keys.add(s.key);
         String[] names = new String[keys.size()];
         for (int i = 0; i < names.length; i++) names[i] = SWITCH.equals(keys.get(i)) ? "Switch 1" : title(keys.get(i), es);
         new dev.peanuts.ui.Sheet(a).setTitle(es ? "Archivos de cada consola" : "Files each console reads")

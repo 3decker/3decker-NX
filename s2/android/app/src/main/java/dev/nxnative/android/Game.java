@@ -146,6 +146,7 @@ final class Game implements GameList.View {
             if (at < 0) out.add(n);
             else out.add(at, n);
             save(c, out);
+            Pack.use(new File(n.packDir), n.titleId);
             return n;
         }
     }
@@ -156,13 +157,18 @@ final class Game implements GameList.View {
 
     static Game put(Context c, Game g) { return put(c, g, null); }
 
-    /** The entry was just started: it is the one played last (the entry kept when duplicates are merged) */
+    /**
+     * The entry was just started: it is the one played last (the entry kept when duplicates are merged; its save is the one AutoBackup copies after the session).
+     * 3DECKER-NX: its Switch 2 Edition is a game of its own with another pack (Edition.forPlay): then the card of the same game file, whose save it plays
+     */
     static void touch(Context c, Game g) {
         synchronized (Game.class) {
             List<Game> list = load(c);
+            boolean own = false;
+            for (Game x : list) own |= x.gameDir.equals(g.gameDir) && x.packDir.equals(g.packDir);
             for (int i = 0; i < list.size(); i++) {
                 Game x = list.get(i);
-                if (x.gameDir.equals(g.gameDir) && x.packDir.equals(g.packDir)) list.set(i, new Game(x.titleId, x.name, x.gameDir, x.packDir, System.currentTimeMillis()));
+                if (x.gameDir.equals(g.gameDir) && (!own || x.packDir.equals(g.packDir))) list.set(i, new Game(x.titleId, x.name, x.gameDir, x.packDir, System.currentTimeMillis()));
             }
             save(c, list);
         }

@@ -15,6 +15,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import dev.nxnative.android.PcGuide;
 import dev.nxnative.android.R;
 import dev.peanuts.PeanutsPrefs;
 import dev.peanuts.build.BuildHistory;
@@ -1235,8 +1236,10 @@ public final class GameSheet {
         boolean unsupported = chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED && !fileGone();
         boolean clear = title.base != null && BuildCleanPort.offered(a, title);   // 3DECKER-NX: public issue 28
         boolean any = unsupported && !building && probing == null || nupBase || PackImportUi.offered(title) || clear;
-        if (!any) return;
+        boolean pc = pcGuide(building);
+        if (!any && !pc) return;
         section("More ways");
+        if (pc) quietWay(PcGuide.LINE, PcGuide.WHY, v -> dev.nxnative.android.PcTip.open(a), "external");   // 3DECKER-NX: also while it builds
         if (unsupported && !building && probing == null && title.status != LibraryScanner.Status.READY) quietWay("Build anyway", "The game may not start, may crash or may draw parts wrongly. Asks "
                 + "first. Your game files and saves stay as they are.", v -> startBuild(), "build");
         if (nupBase) {
@@ -1255,6 +1258,9 @@ public final class GameSheet {
                 v -> BuildCleanPort.ask(a, titleId), "trash").setEnabled(!building);
     }
 
+    /** 3DECKER-NX: whether the way to the guide of 3decker-NX PC shows (PcGuide: off until it is announced) */
+    private boolean pcGuide(boolean building) { return PcGuide.line(PcGuide.ANNOUNCED, title.status == LibraryScanner.Status.READY, building); }
+
     /** 3DECKER-NX: what the page's search finds in this area, as {title, group, what it does}: the rows whereAndHow and quiet draw now and that can be used */
     List<String[]> searchable() {
         List<String[]> out = new ArrayList<>();
@@ -1265,6 +1271,7 @@ public final class GameSheet {
         if (!building) out.add(new String[] {"Destination", where, "Where the build goes: its .nup and its pack. The default is Settings › Library's first build folder; Add folder there adds another."});
         out.add(new String[] {"Space", where, null});
         out.add(new String[] {"Time", where, "How long builds of this size took on this device, step by step. The shader step takes the most: a game's shaders are made for this phone. It goes on with the screens off."});
+        if (pcGuide(building)) out.add(new String[] {PcGuide.LINE, more, PcGuide.WHY});
         if (building) return out;
         if (title.base != null && title.base.canReimport()) out.add(new String[] {"Import again…", more, null});
         if (PackImportUi.offered(title) && probing == null) out.add(new String[] {"Import pack…", more, "A pack made on a computer or exported from another phone, instead of building here."});

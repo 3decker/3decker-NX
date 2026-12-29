@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: Atari Lynx's symbol (drawn for this app: a wide handheld, its screen, a cross and two pairs of buttons cut out), tinted in code; its word sits beside it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:fillType="evenOdd"
+        android:pathData="M2.500,6h19a1.500,1.500 0 0 1,1.500 1.500v9a1.500,1.500 0 0 1,-1.500 1.500h-19a1.500,1.500 0 0 1,-1.500 -1.500v-9a1.500,1.500 0 0 1,1.500 -1.500zM7.500,8v7h9v-7zM3.500,10h1.200v1.200h1.200v1.200h-1.200v1.200h-1.200v-1.200h-1.200v-1.200h1.200zM19,7.600a0.800,0.800 0 1,0 0.001,0zM21,8.600a0.800,0.800 0 1,0 0.001,0zM19,13.800a0.800,0.800 0 1,0 0.001,0zM21,12.800a0.800,0.800 0 1,0 0.001,0z" />
+</vector>
