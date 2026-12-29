@@ -615,7 +615,7 @@ final class Ondevice {
         }
         if (j == null || !j.titleId().equalsIgnoreCase(titleId) || !"failed".equals(j.state())) return facts;
         String step = Job.STEPS[j.current()], why = j.failReason();
-        facts.put("prepare", "failed at " + step + (j.relaxed() || j.unlisted() ? " (another version of the game)" : "") + ", dump v" + j.version() + ": " + why);
+        facts.put("prepare", "failed at " + step + (j.relaxed() ? " (another version of the game)" : "") + ", dump v" + j.version() + ": " + why);
         File log = new File(new File(j.dir(), "logs"), step + ".log");
         if (log.isFile()) facts.put("prepare_log", log.getPath());
         return facts;

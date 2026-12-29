@@ -349,8 +349,7 @@ final class ExitWatch {
                 long ver = Long.parseLong(p.version);
                 Profile pr = p.host();
                 String d = pr == null ? null : pr.display(ver);
-                boolean unlisted = pr != null && pr.generated && Profile.curated(id) != null;   // the words Ondevice.prepareFacts uses
-                m.put("version", (d != null ? d : "update v" + ver) + (unlisted ? " (another version of the game)" : ""));
+                m.put("version", d != null ? d : "update v" + ver);
                 break;
             }
         } catch (IOException | RuntimeException e) { /* no pack to read: no version line */ }
