@@ -22,6 +22,7 @@
 #include "../nvn/nvn_mtl.h"
 #include "../nvn/nvn_dirty.h"
 #include "vka_place.h"
+#include "vka_short.h"   // 3DECKER-NX
 #include "../vk_android/vka_gbmove.h"   // 3DECKER-NX: DM_VK_GIVEBACK_ATOMIC
 #include "vka_lowram.h"   // Cherry: the profile's low_ram_place_part_mb (part_min), kept over Peanuts 0.2.0
 #include "vka_gmem.h"
@@ -2771,6 +2772,31 @@ static int pool_need(const void *addr, uint64_t len, const char *why, int join, 
         if (lg) placed_line(tot);
     }
 }
+// 3DECKER-NX begin: the replay thread found [a, a + n), which the GPU is given, in more than one segment (vka_draw.c short_fix): its parts are asked to be joined again, after a
+// growing wait (vka_short.h), when it lies in one pool. An ask made earlier may have been refused for memory, or dropped, and pool_need's record of the asks with nothing left to
+// place kept this thread from asking again. A range across the pools of the game is left as it is: joining neighbours would make one segment of pools that come and go
+// on their own. 1 = in one pool
+int vka_mem_short(uint64_t a, uint64_t n, const char *why) {
+    static vksr_ask tab[VKSR_ASKS];
+    int due, found = 0; int rj = 0, np = 0; if (!n || n > VKSR_JOIN_MAX) return 0;
+    vksr_ask *k = vksr_at(tab, a, n, mono_ns(), &due); if (!k) return 0;
+    if (!due) return k->in;
+    int q = 0;
+    pthread_mutex_lock(&g_pmu);
+    for (int i = 0; i < g_npool && !found; i++) if (g_pool[i].mem <= a && a + n <= g_pool[i].mem + g_pool[i].size) {
+        found = 1;
+        if (g_pool[i].lazy == 1 && parts_placed(&g_pool[i], (uintptr_t)a, (uintptr_t)(a + n))) q = join_queue(g_pool[i].id, (uintptr_t)a, (uintptr_t)(a + n), why);
+        else if (g_pool[i].lazy == 1) np = 1;   // (a part of it not placed yet)
+        else if (!g_pool[i].lazy) rj = 1;       // (placed whole after parts, which drops the joins its asks queued)
+    }
+    pthread_mutex_unlock(&g_pmu);
+    k->in = found;
+    if (rj) rjoin_queue((uintptr_t)a, (uintptr_t)(a + n), why);
+    if (np) vka_pool_need_nowait((const void *)(uintptr_t)a, n, why);
+    if (q) { static _Atomic int nl; if (atomic_fetch_add(&nl, 1) < 8) VLOG("%#llx+%#llx (%s) lies across parts of its memory pool when it is used: they are asked to be joined (ask %d)", (unsigned long long)a, (unsigned long long)n, why, k->tries); }
+    return found;
+}
+// 3DECKER-NX end
 // PEANUTS: 1 = a pool the game has not finalized overlaps [lo, hi) (the first found into *mem, *size); takes g_pmu
 static int pool_over(uintptr_t lo, uintptr_t hi, uintptr_t *mem, uint64_t *size) {
     int live = 0;
@@ -2866,8 +2892,53 @@ void mtl_pool_del(const void *mem) {
 // Joining parts (see above). Segments k0..k1 (end to end, held by this pool alone: l) into one: a new allocation of the guest type mapped placed over their range with
 // their bytes. Caller holds g_pl, on the replay thread at a submission's start with the queue idle (vka_mem_join_due). 1 = joined, 0 = not (the parts as they were)
 static void join_finish(seg_t *sp, seg_t *old, int cnt, seglist *l);
+// 3DECKER-NX begin: joining parts in the copy mode (DM_VK_MALI_STAGING): one buffer over the parts with the parts' bytes. The guest's pages are its own there and stay as they are;
+// what moves is the GPU's copy, which can hold bytes the guest does not have yet (g_gpu_auth), so it is read from the old buffers and not from the guest. The tables of what
+// is current (g_mali_ivs, g_gpu_auth) go by address and stay true. The table's write lock is held from the first byte read to the new segment in the table, so no CPU copy
+// into an old buffer is lost. Only parts in cached memory (reading back the other kind is far too slow), without a range given back inside. Before this the copy mode joined nothing: a
+// draw whose indices lay across two parts was skipped for good, and a storage buffer or vertex stream there was cut (Pirate Warriors 4 #3629, Three Houses #3335, Kirby #1271)
+static int join_shadow(int k0, int k1, seglist *l) {
+    if (!VKA_ENV("DM_VK_SHORT_RANGE", 1)) return 0;
+    uintptr_t lo = g_sg[k0].lo, hi = g_sg[k1].hi; size_t n = hi - lo; int cnt = k1 - k0 + 1;
+    for (int k = k0; k <= k1; k++) if (!g_sg[k].mali_mapped || g_sg[k].ahb || g_sg[k].fd_alias) return 0;
+    if (!VKA_ENV("DM_VK_MALI_HOST_CACHED", V.mali_policy >= 2 ? 1 : 0)) return 0;
+    seg_t s = {lo, hi, .refs = 1}; VkMemoryRequirements mr; void *p = NULL; uint32_t mt = UINT32_MAX;
+    if (!(s.buf = seg_buffer(n))) return 0;
+    vk.vkGetBufferMemoryRequirements(V.dev, s.buf, &mr);
+    for (uint32_t i = 0; i < V.memp.memoryTypeCount && mt == UINT32_MAX; i++)
+        if (mr.memoryTypeBits >> i & 1 && (V.memp.memoryTypes[i].propertyFlags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) && (V.memp.memoryTypes[i].propertyFlags & VK_MEMORY_PROPERTY_HOST_CACHED_BIT)) mt = i;   // (as place)
+    VkMemoryAllocateFlagsInfo af = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_FLAGS_INFO, .flags = VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT};
+    VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .pNext = V.bda ? &af : NULL, .allocationSize = mr.size, .memoryTypeIndex = mt};
+    seg_t *old = malloc((size_t)cnt * sizeof *old);
+    if (!old || mt == UINT32_MAX || vk.vkAllocateMemory(V.dev, &ai, NULL, &s.mem)) {
+        VRED("joining pool memory %#lx+%#zx (copy mode): no allocation for it (%.2f GiB placed): its %d parts stay apart", (unsigned long)lo, n, g_placed_bytes / 1073741824.0, cnt);
+        vk.vkDestroyBuffer(V.dev, s.buf, NULL); free(old); return 0;
+    }
+    vk.vkBindBufferMemory(V.dev, s.buf, s.mem, 0);
+    if (vk.vkMapMemory(V.dev, s.mem, 0, VK_WHOLE_SIZE, 0, &p) || !p) { vk.vkDestroyBuffer(V.dev, s.buf, NULL); vk.vkFreeMemory(V.dev, s.mem, NULL); free(old); return 0; }
+    s.mali_cached = !(V.memp.memoryTypes[mt].propertyFlags & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT); s.mem_size = mr.size; s.mali_mapped = p;
+    if (V.bda) { VkBufferDeviceAddressInfo bai = {VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO, .buffer = s.buf}; s.bda = vk.vkGetBufferDeviceAddress(V.dev, &bai); }
+    pthread_rwlock_wrlock(&g_rw);
+    if (vkh_over(&g_hole, lo, hi)) { pthread_rwlock_unlock(&g_rw); vk.vkUnmapMemory(V.dev, s.mem); vk.vkDestroyBuffer(V.dev, s.buf, NULL); vk.vkFreeMemory(V.dev, s.mem, NULL); free(old); return 0; }
+    memcpy(old, &g_sg[k0], (size_t)cnt * sizeof *old);
+    for (int i = 0; i < cnt; i++) {
+        size_t m = old[i].hi - old[i].lo;
+        if (old[i].mali_cached && mali_inval_range(old[i].mem, 0, m, old[i].mem_size)) { pthread_rwlock_unlock(&g_rw); vk.vkUnmapMemory(V.dev, s.mem); vk.vkDestroyBuffer(V.dev, s.buf, NULL); vk.vkFreeMemory(V.dev, s.mem, NULL); free(old); return 0; }
+        memcpy((uint8_t *)p + (old[i].lo - lo), old[i].mali_mapped, m);
+    }
+    if (s.mali_cached) mali_flush_range(s.mem, 0, n, s.mem_size);
+    atomic_fetch_add(&g_sg_gen, 1); atomic_fetch_add(&vka_seg_gen, 1);
+    memmove(&g_sg[k0], &g_sg[k1 + 1], (size_t)(g_nsg - k1 - 1) * sizeof *g_sg); g_nsg -= cnt;
+    sg_insert(&s);
+    pthread_rwlock_unlock(&g_rw);
+    for (int i = 0; i < cnt; i++) {   // (the queue is idle; a copy another thread is recording may still name a part: freed with the submission that begins now, as unplace does)
+        seg_t *c = malloc(sizeof *c); if (c) { *c = old[i]; vka_after(vka_fence_last() + 1, mali_seg_destroy, c); } else seg_free(&old[i], 1, 0); }
+    join_finish(&s, old, cnt, l);
+    return 1;
+}
+// 3DECKER-NX end
 static int join(int k0, int k1, seglist *l) {
-    if (V.mali_staging || g_sg[k0].mali_mapped) return 0;
+    if (V.mali_staging || g_sg[k0].mali_mapped) return join_shadow(k0, k1, l);   // 3DECKER-NX
     uintptr_t lo = g_sg[k0].lo, hi = g_sg[k1].hi; size_t n = hi - lo; int cnt = k1 - k0 + 1;
     seg_t s = {lo, hi, .refs = 1}; VkMemoryRequirements mr; VkResult r; void *p = NULL;
     if (!(s.buf = seg_buffer(n))) return 0;
@@ -2942,7 +3013,9 @@ static void join_finish(seg_t *sp, seg_t *old, int cnt, seglist *l) {
     }
     pthread_mutex_unlock(&g_pmu);
     s.refs = nrefs > 0 ? nrefs : 1;
-    pthread_rwlock_wrlock(&g_rw); sg_insert(&s); pthread_rwlock_unlock(&g_rw);   // (the placed bytes are the same)
+    pthread_rwlock_wrlock(&g_rw);
+    { int at = sg_find(lo); if (at >= 0 && at < g_nsg && g_sg[at].lo == lo) g_sg[at].refs = s.refs; else sg_insert(&s); }   // 3DECKER-NX: join_shadow's is in the table already   // (the placed bytes are the same)
+    pthread_rwlock_unlock(&g_rw);
     if (l) {
         int w = 0; for (int j = 0; j < l->n; j++) { int gone = 0; for (int i = 0; i < cnt; i++) if (l->lo[j] == old[i].lo) gone = 1; if (!gone) l->lo[w++] = l->lo[j]; }
         l->n = w;
@@ -2956,7 +3029,7 @@ static void join_finish(seg_t *sp, seg_t *old, int cnt, seglist *l) {
 // pool placed by parts stayed apart on such a driver: Kirby and the Forgotten Land on the Adreno 740's system driver skipped the draws of textures in its 1.4 GiB pool
 // that lie across a 16 MiB part's end (missing background textures; `which are not joined (a part is an exported alias)`, 2026-11-13)
 static int join_alias(int k0, int k1, seglist *l) {
-    if (V.mali_staging) return 0;   // 3DECKER-NX: the copy mode joins nothing (join, above), its aliases neither
+    if (V.mali_staging) return 0;   // 3DECKER-NX: the copy mode joins its own copies (join_shadow), not its aliases
     uintptr_t lo = g_sg[k0].lo, hi = g_sg[k1].hi; size_t n = hi - lo; int cnt = k1 - k0 + 1;
     vka_fd_memory ex; VkResult r = vka_fd_create(&vk, V.pd, V.dev, &V.memp, n, V.bda, &ex);
     if (r) { VRED("joining pool memory %#lx+%#zx (exported alias): no allocation for it (%d; %.2f GiB placed): its %d parts stay apart", (unsigned long)lo, n, r, g_placed_bytes / 1073741824.0, cnt); return 0; }

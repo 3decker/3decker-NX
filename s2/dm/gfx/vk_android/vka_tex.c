@@ -1662,6 +1662,17 @@ int vka_tex_gw_read(uint64_t addr, uint64_t n, void *out) {
     pthread_mutex_unlock(&g_tmu);
     return ok;
 }
+// 3DECKER-NX: what vka_draw.c short_copy asks: whether the CPU can tell the bytes of a range (no GPU write of unknown bytes over it that is not done), the newest write's number,
+// and whether one recorded after seq is over the range
+int vka_tex_gw_known(uint64_t addr, uint64_t n) { uint64_t done = vka_done(); pthread_mutex_lock(&g_tmu); int ok = gw_overlay(addr, n, NULL, done, NULL); pthread_mutex_unlock(&g_tmu); return ok; }
+uint64_t vka_tex_gw_seq(void) { pthread_mutex_lock(&g_tmu); uint64_t s = g_gwseq - 1; pthread_mutex_unlock(&g_tmu); return s; }
+int vka_tex_gw_since(uint64_t addr, uint64_t n, uint64_t seq) {
+    int r = 0;
+    pthread_mutex_lock(&g_tmu);
+    for (int i = g_ngw - 1; i >= 0 && !r && g_gw[i].seq > seq; i--) r = g_gw[i].lo < addr + n && addr < g_gw[i].hi;
+    pthread_mutex_unlock(&g_tmu);
+    return r;
+}
 // A pass can dispatch many times with one handle table, or rewrite the table
 // between dispatches at the same address. Check only writes since its last scan.
 int vka_tex_handle_words(uint64_t addr, uint32_t *words, size_t n) {
