@@ -36,7 +36,7 @@ The collection's launcher starts the game with `--region ww --lang en`, and the 
 
 ## Shaders
 
-998 shaders: 983 from the game's VPAK archives (`common/shaders/vfp_Switch.<n>.pak`, read by `shader_split.py`'s `vpak_shaders`) and 15 in `main`. The tables rebuild byte for byte from the RomFS and `main` with the VPAK reader.
+998 shaders: 983 from the game's VPAK archives (`common/shaders/vfp_Switch.<n>.pak`, read by `ssr_vpak.py`) and 15 in `main`. The author's tables were made with an earlier reader, which is not in this app: their sources begin with `/vpak/`, so a split scans every file. Before `ssr_vpak.py` the split stopped (`the control magic appears in the code area`).
 
 ## Open
 
@@ -49,4 +49,4 @@ The collection's launcher starts the game with `--region ww --lang en`, and the 
 
 ## Found on this game
 
-- The VPAK shader archives: [Shaders reference](../../../peanuts-docs/reference/shaders.md) (the entry for MGS4's VPAK archives).
+- The VPAK shader archives: [Shaders reference](../../../peanuts-docs/reference/shaders.md) (Metal Gear Solid 4's VPAK shader archives).
