@@ -257,7 +257,7 @@ static void sead_rate_check(void) {
     atomic_store(&g_fps_limit, 0); atomic_store(&g_target, 30); assert(!sead_pin_wanted(0) && !sead_pin_wanted(1));   // a cap: the cap's interval is the step
     atomic_store(&g_target, 0);
     setenv("DM_PRESENT_INTERVAL", "game", 1); g_sead_display = -1; assert(!sead_pin_wanted(0) && !sead_pin_wanted(1));   // the game's interval paces the presents: free
-    unsetenv("DM_PRESENT_INTERVAL"); g_sead_display = -1; atomic_store(&g_target, t0); atomic_store(&g_fps_limit, l0);
+    g_sead_display = -1; atomic_store(&g_target, t0); atomic_store(&g_fps_limit, l0);
 }
 
 // The frame limit on a main with a frame step (Ocarina of Time's profile: fps_target 60, fps_limit 30): the limit becomes the step's cap in whole vsyncs (dm_fps_step_fold)
@@ -329,7 +329,7 @@ static void steps_check(int which) {
     size_t len = 0x200000; uint8_t *base = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(base != MAP_FAILED);
     g_nmod = 1; strcpy(g_mod[0].name, "main"); g_mod[0].base = base; strcpy(g_mod[0].build_id, which == 2 ? "5eb5eb5eb5eb5eb5eb5eb5eb5eb5eb5f" : "5eb5eb5eb5eb5eb5eb5eb5eb5eb5eb5e");
     static uint8_t holder[0x10], fw[0x300]; int32_t *mode = (int32_t *)(fw + 0x210), *count = (int32_t *)(fw + 0x214);
-    unsetenv("DM_FPS_LIMIT"); setenv("DM_FPS_TARGET", which == 1 ? "15" : "30", 1); writes = 0;
+    setenv("DM_FPS_LIMIT", "0", 1); setenv("DM_FPS_TARGET", which == 1 ? "15" : "30", 1); writes = 0;
     if (which == 2) { dm_fps_lock_tick(); assert(dm_fps_lock_rates() == 0 && !dm_fps_lock_floor() && dm_fps_limit_step() == 0); return; }   // another build: no row
     dm_fps_lock_tick(); assert(writes == 0);   // the framework not made yet
     *(uintptr_t *)(base + 0x100000) = (uintptr_t)holder; *(uintptr_t *)(holder + 8) = (uintptr_t)fw; *mode = 0; *count = 1;
@@ -369,6 +369,7 @@ int main(void) {
     // These synthetic games use their own interval unless the case requests display pacing. A display-paced build
     // would otherwise cache its initial target in sead_rate_check before the child processes set DM_FPS_TARGET.
     setenv("DM_PRESENT_INTERVAL", "game", 1);
+    setenv("DM_FPS_LIMIT", "0", 1);   // nor a frame limit of the profile this is built with (GAME); a case that wants one sets it
     for (int i = 0; i < 3; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { steps_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     sead_rate_check();
     { pid_t p = fork(); assert(p >= 0); if (!p) { thermal_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // PEANUTS: thermal_check
