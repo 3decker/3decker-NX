@@ -29,7 +29,7 @@ int vka_rcg_ready(void) {   // only called with DM_VK_RC_GPU=1 (vka_exec.c rcg_o
     G.begin = (PFN_vkCmdBeginConditionalRenderingEXT)vk.vkGetDeviceProcAddr(V.dev, "vkCmdBeginConditionalRenderingEXT");
     G.end = (PFN_vkCmdEndConditionalRenderingEXT)vk.vkGetDeviceProcAddr(V.dev, "vkCmdEndConditionalRenderingEXT");
     if (!G.begin || !G.end) { VRED("render conditions on the GPU: no vkCmdBeginConditionalRenderingEXT; decided at record time"); return 0; }
-    VkBufferCreateInfo bi = {VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO, .size = (VkDeviceSize)VKA_RCG_SLOTS * RCG_PER * 4,
+    VkBufferCreateInfo bi = {VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO, .size = (VkDeviceSize)vka_slots() * RCG_PER * 4,
                              .usage = VK_BUFFER_USAGE_CONDITIONAL_RENDERING_BIT_EXT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT};
     if (vk.vkCreateBuffer(V.dev, &bi, NULL, &G.buf)) { G.buf = VK_NULL_HANDLE; VRED("render conditions on the GPU: no predicate buffer"); return 0; }
     VkMemoryRequirements mr; vk.vkGetBufferMemoryRequirements(V.dev, G.buf, &mr);
@@ -57,7 +57,7 @@ int vka_rcg_ready(void) {   // only called with DM_VK_RC_GPU=1 (vka_exec.c rcg_o
 // The predicate pass for one condition, at its place in cb: the GPU work before it (every earlier command on the queue) has written memory; the predicate word slot / idx
 // is then ready for conditional rendering. The caller has ended any open pass. 0: not recorded (the caller decides at record time)
 int vka_rcg_pred(VkCommandBuffer cb, unsigned slot, uint32_t idx, uint32_t flags, uint64_t a, uint64_t b, uint64_t ka, uint64_t kb, uint32_t *off) {
-    if (G.st <= 0 || !cb || slot >= VKA_RCG_SLOTS || idx >= RCG_PER) return 0;
+    if (G.st <= 0 || !cb || slot >= vka_slots() || idx >= RCG_PER) return 0;
     *off = (slot * RCG_PER + idx) * 4;
     uint32_t pc[12]; vka_rc_pc(pc, a, b, ka, kb, G.bda + *off, flags);
     vka_barrier(cb);   // earlier writes (copies, inline updates, fills, shader stores, earlier submissions) before the read
