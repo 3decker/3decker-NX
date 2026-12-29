@@ -16,6 +16,9 @@ so the phone takes the pack as one of its own. See README.md.
   -DryRun     with -Push: print the adb commands, change nothing on the phone.
   -CodeOnly   the pack without its shader library (the code only): for a game whose shaders cannot be split on Windows (Oodle); the phone builds them.
   -Shards, -Threads, -J  how the shader translation is spread (default: auto; 6 threads a shard; -J = logical CPUs - 4).
+  -RewriteJ   how many modules are rewritten at once (default 6; each may hold several GB).
+  -Adb, -Dotnet, -Translators  for the Windows program (tools/pc-app), which brings its own: adb.exe, the folder of dotnet.exe, and a folder of translators built
+              before (<tree digest>\dmsh_xlate.exe). With -Translators the .NET 10 runtime is enough: nothing is built here.
 #>
 param(
     [Parameter(Mandatory)] [string]$Game,
@@ -34,12 +37,18 @@ param(
     [int]$Threads = 6,
     [int]$J = 0,
     [string]$Python,
-    [string]$SpirvVal
+    [string]$SpirvVal,
+    [int]$RewriteJ = 6,
+    [string]$Adb,
+    [string]$Dotnet,
+    [string]$Translators
 )
 $ErrorActionPreference = 'Continue'   # (Windows PowerShell 5.1 turns a native tool's stderr line into an error; failures are checked by exit codes here)
 $here = $PSScriptRoot
-$adb = Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
-if (-not (Test-Path $adb)) { $c = Get-Command adb -ErrorAction SilentlyContinue; if ($c) { $adb = $c.Source } }
+try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { }   # names with accents, to and from the tools and a program that reads this output
+# ($adb and -Adb are one variable: PowerShell's names have no case)
+if (-not $adb) { $adb = Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe' }
+if (-not (Test-Path -LiteralPath $adb)) { $c = Get-Command adb -ErrorAction SilentlyContinue; if ($c) { $adb = $c.Source } }
 # The work folder: on the game's own drive unless -Root says otherwise (a hard link to the game needs the same drive, and that drive holds games, so it has room)
 if (-not $Root) {
     $drive = $null
@@ -76,10 +85,11 @@ $py = Find-Python
 if (-not $py) { Stop-Prep 'Python 3.14 was not found. Install it from python.org (Windows installer, 64-bit), then run this again.' }
 
 $dotnetDir = 'C:\Program Files\dotnet'
+if ($Dotnet) { $dotnetDir = $Dotnet; $env:DOTNET_ROOT = $Dotnet; $env:DOTNET_MULTILEVEL_LOOKUP = '0' }
 if (-not (Test-Path "$dotnetDir\dotnet.exe")) { $d = Get-Command dotnet -ErrorAction SilentlyContinue; if ($d) { $dotnetDir = Split-Path $d.Source } }
 if (-not (Test-Path "$dotnetDir\dotnet.exe")) { Stop-Prep '.NET was not found. Install the .NET 10 SDK (winget install Microsoft.DotNet.SDK.10), then run this again.' }
 $sdks = & "$dotnetDir\dotnet.exe" --list-sdks 2>$null
-if (-not ($sdks | Where-Object { $_ -match '^10\.' })) { Stop-Prep 'The .NET 10 SDK is missing (the runtime alone cannot build the shader translator). Install it: winget install Microsoft.DotNet.SDK.10' }
+if (-not $Translators -and -not ($sdks | Where-Object { $_ -match '^10\.' })) { Stop-Prep 'The .NET 10 SDK is missing (the runtime alone cannot build the shader translator). Install it: winget install Microsoft.DotNet.SDK.10' }
 
 if (-not $SpirvVal) {
     if ($env:SPIRV_VAL -and (Test-Path $env:SPIRV_VAL)) { $SpirvVal = $env:SPIRV_VAL }
@@ -159,6 +169,8 @@ $facts = Invoke-Py @('apk', $Apk, $Root)
 if (-not $facts.sides) { Stop-Prep "$Apk is not a 3decker-NX APK with pack tools." }
 Say "APK $($facts.app_id) $($facts.version) ($Apk)"
 
+if (-not $PSBoundParameters.ContainsKey('AppId') -and $facts.app_id) { $AppId = $facts.app_id }   # the pack goes to the app this APK is
+
 # ---- the game: its title and which side of the app runs it ----
 if (-not (Test-Path -LiteralPath $Game)) { Stop-Prep "No such game file or folder: $Game" }
 $Game = (Resolve-Path -LiteralPath $Game).Path
@@ -230,7 +242,9 @@ if ($PushOnly) { Push-Pack; exit 0 }
 # ---- the PC setup of these tools (once per tools version) ----
 $env:PATH = "$dotnetDir;$(if ($SpirvVal) { Split-Path $SpirvVal });$(Split-Path $py);$env:PATH"
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'; $env:DOTNET_NOLOGO = '1'
-$st = Invoke-Py @('setup', $tools, $sf.lib, "$here\ryujinx-extra")
+$setup = @('setup', $tools, $sf.lib, "$here\ryujinx-extra")
+if ($Translators) { $setup += $Translators }
+$st = Invoke-Py $setup
 Say "translator: built from tree $($st.tree) (the APK's libdmsh_xlate embeds the same), source $($st.xlate_source)"
 
 if ($prof.unreal) { Say "note: $($prof.name) keeps its shaders in Unreal paks. If they are Oodle-compressed, the shader split cannot run on Windows (no Oodle decoder for Windows): then use -CodeOnly here and let the phone build the shaders." }
@@ -241,7 +255,7 @@ $env:AW_PC_TREE = $st.tree
 $env:XLATE = $st.xlate
 if ($SpirvVal) { $env:SPIRV_VAL = $SpirvVal }
 $env:PYTHONIOENCODING = 'utf-8'; $env:PYTHONUTF8 = '1'
-$env:DM_REWRITE_J = '6'                       # each rewrite worker holds the whole analysis: more ran out of 32 GB on a 105 MB main
+$env:DM_REWRITE_J = "$RewriteJ"                       # each rewrite worker holds the whole analysis: more ran out of 32 GB on a 105 MB main
 $env:DM_PACKER_COMMIT = $sf.NX_COMMIT          # pack.tsv's packer row: the APK's commit, as the phone writes it
 $env:DM_SPLIT_TARGETED = '1'                   # the phone's targeted split (only the files the profile's map names, when the build is the profile's)
 $env:DMSH_VK_REQUIRE_ALL = '1'                 # as the phone: no library unless every shader built
@@ -283,8 +297,8 @@ $p = Start-Process -FilePath $py -ArgumentList "-u $quoted" -WorkingDirectory $t
 $null = $p.Handle   # (without a handle taken now, ExitCode reads empty after the exit)
 $last = ''
 while (-not $p.HasExited) {
-    Start-Sleep -Seconds 20
-    $tail = Get-Content $runLog -Tail 1 -ErrorAction SilentlyContinue
+    $null = $p.WaitForExit(20000)
+    $tail = Get-Content $runLog -Tail 1 -Encoding UTF8 -ErrorAction SilentlyContinue
     if ($tail -and $tail -ne $last) { Write-Host ("  [{0:mm\:ss}] {1}" -f ((Get-Date) - $t0), ("$tail".Substring(0, [Math]::Min(150, "$tail".Length)))); $last = $tail }
 }
 $p.WaitForExit()

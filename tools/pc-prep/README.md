@@ -12,7 +12,7 @@ A step-by-step guide in Spanish, for the app and this tool: [docs/tutorial](../.
 ## What you need
 
 - A Windows 10/11 PC (64-bit), with about 2 GB free for the tools and a few GB for each pack and its work files.
-- **Python 3.14** (python.org, Windows installer, 64-bit).
+- **Python 3.14** (python.org, Windows installer, 64-bit). The packer also needs three packages: `py -3.14 -m pip install "capstone>=5,<6" lz4 zbic==1.0.1.post1`.
 - **.NET 10 SDK** (`winget install Microsoft.DotNet.SDK.10`). The script builds the shader translator from the APK's own
   sources, which takes the SDK, not just the runtime.
 - **SPIRV-Tools** (`spirv-val.exe`): install the Vulkan SDK (vulkan.lunarg.com; found in `C:\VulkanSDK` even in a terminal opened

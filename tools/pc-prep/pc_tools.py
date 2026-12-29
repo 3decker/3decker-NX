@@ -2,8 +2,9 @@
 # 3decker-NX "prepare on the PC": the steps prep.ps1 asks of Python. Every tool that makes the pack is the installed APK's own (its tools.zip); this file only reads
 # the APK, unpacks its tools, sets them up for Windows, finds the game's title and checks the finished pack against what that APK asks of a pack.
 #   apk <apk> <root>                         the APK's facts (BuildConfig of both sides, from its classes*.dex) and both tool sets unpacked into <root>/tools/<sha16>
-#   setup <tools> <libdmsh_xlate.so> <extras> the PC setup of one tool set: missing Ryujinx build files, the dmsh_xlate program (dotnet build), the tool_lock.py
-#                                            exception (AW_PC_TREE) for that program; prints the translator tree digest of the APK's library
+#   setup <tools> <libdmsh_xlate.so> <extras> [<translators>]   the PC setup of one tool set: missing Ryujinx build files, the dmsh_xlate program (dotnet build, or the one of
+#                                            <translators>/<tree digest>, built before from the same sources: tools/pc-app), the tool_lock.py exception (AW_PC_TREE) for
+#                                            that program; prints the translator tree digest of the APK's library
 #   title <game> <s1 tools> <s2 tools>       the game's title ID, the side (s1: 3decker-NX's engine, s2: Asterwake) and program that run it
 #   verify <pack> <apk facts json> <side>    the finished pack against the APK's pack rules (pack.tsv, keys, shader library version and inputs)
 # Output: one JSON object on the last line of stdout (other lines are progress). Exit 1 with a [RED] line on an error.
@@ -170,7 +171,7 @@ def run(cmd, **k):
     return r.returncode, (r.stdout or '') + (r.stderr or '')
 
 
-def cmd_setup(tools, lib, extras):
+def cmd_setup(tools, lib, extras, translators=None):
     tools, extras = Path(tools), Path(extras)
     gfx = tools / 'dm/gfx/tools'
     # 1. Ryujinx build files tools.zip leaves out (not translator sources: not in the tree digest)
@@ -195,6 +196,11 @@ def cmd_setup(tools, lib, extras):
     # 4. the translator program, built from the same sources (dotnet build, the .NET 10 SDK)
     bin_ = gfx / 'dmsh_xlate_bin'
     exe = bin_ / 'dmsh_xlate.exe'
+    if translators and not (exe.is_file() and (bin_ / 'dmsh_xlate.dll').is_file()):
+        made = Path(translators) / tree
+        if not (made / 'dmsh_xlate.exe').is_file(): raise Fail(f'no translator for this app version here (tree {tree}): get the PC program of the same version as the app')
+        part = bin_.with_name(bin_.name + '.partial'); shutil.rmtree(part, ignore_errors=True); shutil.copytree(made, part)
+        shutil.rmtree(bin_, ignore_errors=True); part.rename(bin_)
     if not (exe.is_file() and (bin_ / 'dmsh_xlate.dll').is_file()):
         print('building the translator (dotnet build, a few minutes the first time) ...', flush=True)
         code, said = run(['dotnet', 'build', str(gfx / 'dmsh_xlate/dmsh_xlate.csproj'), '-c', 'Release', '-o', str(bin_), '-nologo', '-v', 'q'],
@@ -330,7 +336,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     try:
         if a[:1] == ['apk'] and len(a) == 3: cmd_apk(a[1], a[2])
-        elif a[:1] == ['setup'] and len(a) == 4: cmd_setup(a[1], a[2], a[3])
+        elif a[:1] == ['setup'] and len(a) in (4, 5): cmd_setup(*a[1:])
         elif a[:1] == ['title'] and len(a) == 4: cmd_title(a[1], a[2], a[3])
         elif a[:1] == ['profile'] and len(a) == 3: cmd_profile(a[1], a[2])
         elif a[:1] == ['verify'] and len(a) == 4: cmd_verify(a[1], a[2], a[3])
