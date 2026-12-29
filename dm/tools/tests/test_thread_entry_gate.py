@@ -1,4 +1,5 @@
 """The host's own arm64 code around a guest thread, run under unicorn: dm/host/entry.S (as the Android build converts it) and the gate part of dm/host/hle.c.
+ - a new guest thread finds 0 in every register but the argument (x0) and its stack, as Horizon's kernel leaves them
  - mrs xN, cntpct_el0 / cntvct_el0 gives the counter in xN for every N, also x18 (a thread slot here), x29 and x30 (which the gate block itself pushes and pops)
 Needs unicorn and an NDK (ANDROID_NDK_HOME, or the newest of ANDROID_HOME)."""
 import os
@@ -101,6 +102,18 @@ class ThreadEntryAndGate(unittest.TestCase):
 
     @staticmethod
     def x(n): return (arm.UC_ARM64_REG_X29, arm.UC_ARM64_REG_X30)[n - 29] if n > 28 else arm.UC_ARM64_REG_X0 + n
+
+    def test_a_thread_starts_with_clear_registers(self):
+        m = self.machine(); top = STACK + 0x100000
+        for n in range(3, 31): m.reg_write(self.x(n), 0xBAD0 + n)
+        for n in range(32): m.reg_write(arm.UC_ARM64_REG_Q0 + n, 0xBAD << 64 | n + 1)
+        for n, v in enumerate((DONE, 0x77, top)): m.reg_write(self.x(n), v)
+        m.emu_start(self.sym['dm_thread_enter'], DONE, count=1000)
+        self.assertEqual(m.reg_read(arm.UC_ARM64_REG_PC), DONE)
+        self.assertEqual((m.reg_read(self.x(0)), m.reg_read(arm.UC_ARM64_REG_SP), m.reg_read(self.x(18))), (0x77, top, 0xBAD0 + 18))   # x18 is the host's
+        # x16 is the way in and x30 the report of an entry that returns
+        self.assertEqual({n: m.reg_read(self.x(n)) for n in range(1, 30) if n not in (16, 18) and m.reg_read(self.x(n))}, {})
+        self.assertEqual({n: m.reg_read(arm.UC_ARM64_REG_Q0 + n) for n in range(32) if m.reg_read(arm.UC_ARM64_REG_Q0 + n)}, {})
 
     def read(self, kind, n):
         """mrs xn, <kind>_el0 through the gate -> the guest's x0..x30 after it (x18: its slot), and sp"""
