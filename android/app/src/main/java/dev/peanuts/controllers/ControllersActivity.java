@@ -761,7 +761,7 @@ public final class ControllersActivity extends Activity implements InputManager.
     private void probe(InputDevice d) {
         ControllersBridge.cableOn(this, d, r -> {
             if (r != ControllersBridge.YES || isFinishing() || isDestroyed()) { render(); return; }
-            ControllersBridge.probe(this, d, s -> { if (!isFinishing() && !isDestroyed()) new android.app.AlertDialog.Builder(this).setMessage(s).setPositiveButton("OK", null).show(); });
+            ControllersBridge.probe(this, d, s -> { if (!isFinishing() && !isDestroyed()) new dev.peanuts.ui.Sheet(this).setTitle("USB motion test").setMessage(s).setPositiveButton("OK", null).show(); });
         });
     }
 
