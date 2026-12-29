@@ -1,4 +1,4 @@
-// The shared host learns its pipelines in the running title's cache. 3DECKER-NX: a named profile's seed and declared programs (its vk_prewarm.bin / vk_progs.bin, which
+// The shared host learns its pipelines in the running title's cache. 3DECKER-NX: a named profile's seed and declared programs (its vk_prewarm.bin and known pipelines, which
 // its own host compiles in: game.py seed) come with its profile's data at launch (game_rt.h dm_rt); none: length 0, as before
 #include <stddef.h>
 #include "game_rt.h"

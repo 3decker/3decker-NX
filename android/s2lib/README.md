@@ -45,7 +45,7 @@ Then build 3decker-NX as always: `settings.gradle` includes the module when `src
 - **One host for every game** (1.6.1): Asterwake builds a `libnxhost_<title ID>.so` per game with its profile compiled in (about 5.4 MB each, 35 games). Here every
   game runs on `libnxhost_generic.so`, which reads what that game's own host would have compiled in from `assets/s2/hostprofile/<title ID>/` at launch:
   `profile.tsv` (every `#define` of the game's `game_profile.h`, written by `dm/games/game.py hostprofile`) and the profile's `shader_edits*.bin`,
-  `vk_prewarm.bin` and `vk_progs.bin`. `dm/host/game_rt.c` loads them (`Native.load` → `configureNamed`), and the host's code reads the same `DM_GAME_*` names
+  `vk_prewarm.bin` and `vk_known.tsv`'s list. `dm/host/game_rt.c` loads them (`Native.load` → `configureNamed`), and the host's code reads the same `DM_GAME_*` names
   as fields of `dm_rt` (`dm/host/game_rt.h`; tables through `DM_ROWS`, `dm/host/game_rows.h`). `dm/tools/tests/test_s2_generic_host.py` (repository root)
   checks, for every game, that the loaded values equal the named header's constants. `nxNamedHosts` in `s2/android/app/gradle.properties` keeps a host of its own
   for a game that needs one (none today); `BuildConfig.NX_NAMED_HOSTS` tells `Native.load`.
