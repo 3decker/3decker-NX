@@ -171,7 +171,11 @@ static int frame(const job *jobs, int n, uint32_t seed) {
         for (uint32_t z = 0; z < j->nz; z++) {
             for (size_t y = 0; y < gh; y++) memcpy(packed + y * gw * (size_t)bpb, g_game_p + src[i] + (z * gh + y) * row, gw * (size_t)bpb);
             vka_bc_decode(j->fmt, packed, want, j->w, j->h);
-            for (size_t k = 0; k < sl; k++) { int d = abs((int)want[k] - (int)op[outo[i] + z * sl + k]); if (d > worst) worst = d; }
+            const uint8_t *got = op + outo[i] + z * sl;
+            for (size_t k = 0; k < sl; k += bpp == 8 ? 2 : 1) {   // (BC6H: half floats)
+                int d = bpp == 8 ? abs((want[k] | want[k + 1] << 8) - (got[k] | got[k + 1] << 8)) : abs((int)want[k] - (int)got[k]);
+                if (d > worst) worst = d;
+            }
         }
     }
     return worst;
@@ -200,7 +204,7 @@ int main(void) {
     g_shadow = mkbuf(GUEST, &g_shadow_p); g_game = mkbuf(GUEST, &g_game_p); g_sb = mkbuf(SCR, &g_sp); cb_begin();
     // sizes that are not whole blocks, rows with a gap, two layers, an offset into the image, more rows than one vkCmdCopyBuffer holds; and FIFA 23's: 17 of about 60 KB
     job a[NCOPY], one = {0x42, 256, 256, 1, 0, 0, 0}; for (int i = 0; i < NCOPY; i++) a[i] = one;
-    const int fm[] = {0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4D, 0x42, 0x44};
+    const int fm[] = {0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F, 0x50, 0x44};
     job b[NCOPY]; for (int i = 0; i < NCOPY; i++) b[i] = (job){fm[i], 61u + (uint32_t)i, i == 16 ? 600u : 37u + 3u * (uint32_t)i, 1u + (uint32_t)i % 2, i % 3 ? 0 : 512, 4 * (i % 3), 4 * (i % 2)};
     b[16].stride = 1024;
     int bad = 0, d; double off_ms;
