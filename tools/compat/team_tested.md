@@ -4,6 +4,10 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| Super Mario Odyssey, Mario Kart 8 Deluxe, New Super Mario Bros. U Deluxe, Breath of the Wild, Luigi's Mansion 2 HD, Super Mario Bros. Wonder, Mortal Kombat 1, Super Mario Galaxy 2, Captain Toad: Treasure Tracker | Switch | as each game is set | A minute each at about 60 fps, no error, with a test build of 2.0.4 | 2.0.4 |
+| Pikmin 3 Deluxe | Switch | as the app picks | A minute at its own 30 fps, no error, with a test build of 2.0.4 | 2.0.4 |
+| FIFA 23 | Switch | as the app picks | Over three minutes of menus and training, 60 fps in menus and 30 in the game's own scenes, no error, with a test build of 2.0.4 | 2.0.4 |
+| Mario Kart World | Switch 2 | as the app picks | The title screen's races for four minutes, no crash, from 63 to about 30 fps as the phone warms up, as in 2.0.3, with a test build of 2.0.4 | 2.0.4 |
 | Super Mario Odyssey, Luigi's Mansion 2 HD, Super Mario Bros. Wonder, New Super Mario Bros. U Deluxe, Mario Kart 8 Deluxe, Breath of the Wild, Donkey Kong Country Returns HD, FIFA 23, Super Mario Maker 2 | Switch | as each game is set | A minute each at about 60 fps, no error, with a test build of 2.0.3 | 2.0.3 |
 | Super Mario Odyssey | Switch | a Turnip test build of ours | Its 30,889 programs prepared from nothing in two minutes, the very large shader left out, 3.5 GB of memory free at the lowest, with a test build of 2.0.3 | 2.0.3 |
 | Mario Kart World | Switch 2 | as the app picks | The title screen, no crash, about 31 fps with the phone already hot (it holds the GPU at 366 MHz then), with a test build of 2.0.3 | 2.0.3 |

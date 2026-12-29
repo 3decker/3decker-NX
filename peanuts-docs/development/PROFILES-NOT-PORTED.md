@@ -397,7 +397,7 @@ Still out:
 - Asked for by players, with no profile in any project found: Kirby Fighters 2, Death Road to Canada, Record of Lodoss War: Deedlit in Wonder Labyrinth, Doki Doki Literature Club Plus, Harvest Moon: One World, GIGABASH, HUNTER×HUNTER NEN×IMPACT, EA SPORTS FC 24, PAW Patrol: On a Roll, Yet Another Zombie Survivors, Zumba Burn It Up, Devil May Cry 2, Trails of Cold Steel IV and WARRIORS OROCHI 4. nxnative keeps only a list of recorded pipelines for most of them, without build IDs or memory settings. Watch Dogs has no Switch release.
 - Switch 2 pipeline lists recorded by nxnative: their keys are Metal's and lack state that `vka_gkey` holds; the Switch 2 host here reads `vk_prewarm.bin` only.
 
-## 2.0.4 (2026-12-28)
+## 2.0.4 (2026-12-29)
 
 Looked at: nxnative d8470df7, peanuts-native (main a22ce495, dev 3086b518, open pull requests), peanuts-kits 28310660 and its open pull requests, BananaNative 6f592a0b, Asterwake 2.0.0, Cherry 1.2.1, nx2android edb8b50, Polar 34b4d854.
 
