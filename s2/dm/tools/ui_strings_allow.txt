@@ -410,3 +410,5 @@ ondevice/java/dev/nxnative/android/PackService.java	the search found no shader: 
 ondevice/java/dev/nxnative/android/PackService.java	tries again, and goes on without what still fails: 
 # 3DECKER-NX: the start's error when a save is in use, the words it had before it got a class of its own (SaveBusy)
 main/java/dev/nxnative/android/GameActivity.java	 is in use: a backup or restore of it is working. Try again when it is done.
+# 3DECKER-NX: the reason inside "not removed (...)", English like the others beside it ("a save: ", "holds a save: "); shown only if a copy starts between the list and the delete
+main/java/dev/nxnative/android/StorageScan.java	a copy that is being written now: 
