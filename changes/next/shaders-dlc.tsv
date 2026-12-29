@@ -3,7 +3,7 @@ kind	gráficos
 status	arreglado
 tier	todas
 rebuild	sí
-es	Se dibuja el contenido del DLC: los héroes, los trajes y las zonas que trae ya no quedan invisibles ni negros. Prepara el juego otra vez con el DLC para tenerlo.
-pt	O conteúdo do DLC é desenhado: os heróis, os trajes e as áreas que ele traz não ficam mais invisíveis nem pretos. Prepare o jogo de novo com o DLC para ter isso.
-en	The DLC content is drawn: the heroes, costumes and areas it brings are no longer invisible or black. Prepare the game again with the DLC to get it.
-source	peanuts-native issues 3181, 3542, 2613
+es	Se dibuja el contenido del DLC: los héroes, los trajes y las zonas que trae ya no quedan invisibles ni negros. Si ya lo tenías preparado con el DLC, haz primero la actualización rápida si te la pide y después usa «Preparar de nuevo».
+pt	O conteúdo do DLC é desenhado: os heróis, os trajes e as áreas que ele traz não ficam mais invisíveis nem pretos. Se você já o tinha preparado com o DLC, faça primeiro a atualização rápida, se for pedida, e depois use «Preparar de novo».
+en	The DLC content is drawn: the heroes, costumes and areas it brings are no longer invisible or black. If you had it prepared with the DLC, do the quick update first if it asks for one, then use Prepare again.
+source	pull request #108 by jzwmvqttmd-svg, seen on an AYN Thor (Turnip); peanuts-native issues 3181, 3542, 2613
