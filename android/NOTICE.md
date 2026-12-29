@@ -209,6 +209,14 @@ by the melonDS team (GPL-3.0-or-later; JesseTG's fork at the commit pinned), on 
 GLM (MIT), pntr (Zlib), yamc (MIT), span-lite (BSL-1.0), libslirp (BSD-3-Clause), date (MIT), zlib (Zlib) and libretro-common (MIT). Their texts are in one file,
 `assets/licenses/melondsds-LICENSE.txt`, which melonDS DS's own build writes from those projects' license files.
 
+**Nintendo 64** <!-- 3DECKER-NX --> (`android/n64lib`, built from source by `android/n64lib/build_n64.ps1` at the commits its README pins) runs on the libretro core
+[Mupen64Plus-Next](https://github.com/libretro/mupen64plus-libretro-nx) by the [Mupen64Plus](https://mupen64plus.org) team, M4xw and the libretro team, GPL-2.0-or-later
+(`assets/licenses/mupen64plus-GPL-2.0.txt`), on the same RadialGamePad and on LibretroDroid with `android/n64lib/patches/libretrodroid-vulkan.patch` (a Vulkan screen). It is built without
+two of that project's renderers, GLideN64 and Angrylion: the picture is [paraLLEl-RDP](https://github.com/Themaister/parallel-rdp) by Hans-Kristian Arntzen (Themaister), MIT. Inside it too:
+paraLLEl-RSP (MIT, with functions of Tyler J. Stachecki's CEN64, BSD-3-Clause) and its GNU Lightning (LGPL-3.0-or-later), CXD4 (CC0), volk (MIT), zlib, minizip and MD5 (Zlib), xxHash
+(BSD-2-Clause) and libretro-common (MIT); their notices are in `assets/licenses/n64-libraries.txt`. It carries nothing of the console. The complete source is the pinned commits with the
+patches and the scripts here.
+
 **NES and Super Nintendo** <!-- 3DECKER-NX --> (`android/neslib`, built from source by `android/neslib/build_nes.ps1` at the commits its README pins) run on two libretro cores, on the
 same LibretroDroid and RadialGamePad. NES: [Nestopia](https://github.com/libretro/nestopia) by Martin Freij, R. Danbrook, Rupert Carmichael and the libretro team, GPL-2.0-or-later
 (`assets/licenses/nestopia-GPL-2.0.txt`), with Shay Green's nes_ntsc (LGPL-2.1-or-later, `assets/licenses/nestopia-nes_ntsc-LGPL-2.1.txt`) and libretro-common (MIT) inside it. Super
@@ -248,7 +256,7 @@ GPL-2.0-or-later), an altered version: with `patches/handy.patch` of this reposi
 PC Engine and TurboGrafx-16: [Beetle PCE Fast](https://github.com/libretro/beetle-pce-fast-libretro), Mednafen's module by the Mednafen and libretro teams, from PC2e by Ki, GPL-2.0-or-later
 (`assets/licenses/beetle-GPL-2.0.txt`), with `patches/pcefast.patch` of this repository and without its CD music (`src/no_ogg.c`); only cartridge games.
 
-**Licence texts in the APK.** <!-- 3DECKER-NX --> Every APK carries these notices and the licence texts of its parts in `assets/licenses/` (the build's `nxLegalAssets` task copies the repository's `LICENSE`, `NOTICE`, this file, `s2/android/NOTICE.md` and each bundled part's own licence file; the texts of Dolphin, Cemu, Mesa's Turnip, the Game Boy parts, melonDS DS, Nestopia, Supafaust, BlastEm, SwanStation, PPSSPP, Flycast and the small consoles' cores, built outside this repository, are kept in `android/app/src/main/assets/licenses/`). Settings › About › Licenses shows them without a connection.
+**Licence texts in the APK.** <!-- 3DECKER-NX --> Every APK carries these notices and the licence texts of its parts in `assets/licenses/` (the build's `nxLegalAssets` task copies the repository's `LICENSE`, `NOTICE`, this file, `s2/android/NOTICE.md` and each bundled part's own licence file; the texts of Dolphin, Cemu, Mesa's Turnip, the Game Boy parts, melonDS DS, Mupen64Plus-Next, Nestopia, Supafaust, BlastEm, SwanStation, PPSSPP, Flycast and the small consoles' cores, built outside this repository, are kept in `android/app/src/main/assets/licenses/`). Settings › About › Licenses shows them without a connection.
 
 Two host behaviours in both engines (`dm/host` and `s2/dm/host`) follow [Lichii](https://github.com/zortos293/Lichii) (GPL-3.0-or-later; yuzu / Eden lineage): `nn::fs::DeleteDirectory` answers ResultDirectoryNotEmpty for a folder that still holds entries (`hle_fs.c`, after Lichii 37d0ad6018), and the software keyboard checks that the initial text lies inside the game's work buffer (`hle_swkbd.c`, after Lichii d9eced1a0c). The behaviour is reimplemented in this project's C; no Lichii code is copied. Thanks to them. <!-- 3DECKER-NX -->
 

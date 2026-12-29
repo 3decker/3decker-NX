@@ -158,7 +158,6 @@ Then android/gbalib's three AARs must be there too (its `build_gba.ps1`); the ap
 1. Done on the Fold 6 with Turnip (above), except: 4:3 after the scaling fix, frame rate at 1x (the fps line), pause/resume to the home screen and back.
 2. A Mali phone (the Mali APK) and the Legacy APK: Vulkan 1.1 and `VK_ANDROID_external_memory_android_hardware_buffer` present? Without them the core
    stops with an error; a check before start with a plain message is still to do.
-3. Release wiring not done yet: `tools/release/expected_libs.tsv`, `release.ps1`'s AAR list, the license texts in `assets/licenses/`, `NOTICE.md` and
-   About › Licenses (mupen64plus, paraLLEl-RDP MIT, paraLLEl-RSP MIT, Lightning, cxd4 CC0, minizip/zlib), a console card on Home and in the Consoles sheet,
-   ConsoleIntro, covers, the per-game history fragment.
+3. Release wiring: done. The credits and licence texts came in 2.0.5 (`NOTICE.md`, About › Licenses, `assets/licenses/mupen64plus-GPL-2.0.txt` and
+   `n64-libraries.txt`, both from the pinned checkout; CEN64's from its own repository). A new part in the core needs its notice there.
 4. The decision above, and what to do if #2997 is answered.
