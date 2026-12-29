@@ -181,3 +181,17 @@ The team can answer a player who left a comment with their stars (`/opinion`) or
 installation's number never leaves it). The answers live in two tables of their own in `ThanksBook`, `refs` and `replies`, made when first needed: no migration, and the table of
 installations is not touched. 800 characters a text, 10 answers a player, 2,000 in all, 90 days. An older Worker works with them there. If `FOLLOWUP_SECRET` changes, the
 voter marks change too, and opinions from before cannot be answered any more.
+
+# Reports Worker: the games each version added (`/compat`, after 2.0.5)
+
+> Not deployed yet.
+
+The compatibility page gets a list of the games by the version that added them, with a mark on the ones nobody has tested, and the version beside each game of
+its table. `/compat#new-2.0.4` opens it on that version, `#new-2.0.4-untested` and `#new-untested` on what is still to try.
+
+- `games.js`: the list (what it reads, its words in es, en and pt, its script). Copy beside `compat.js`; `compat.js.games.patch` wires it in, made on the `compat.js`
+  that is deployed (with `reports.js` and `snapshot.js`). **Deploying takes `games.js` as a module too.**
+- `games.test.mjs`: its tests, `node --test games.test.mjs`.
+
+It reads `games.tsv` (its `added` column: `tools/compat/added.py`) and `community.tsv` from the public repository's `main`, so it follows each release by itself. Until `main`
+has that column the page looks as before, so either may go out first. It adds about 24 KB (compressed) to the page and draws 12 games until **Show more** is pressed.

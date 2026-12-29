@@ -7,6 +7,11 @@ import java.util.List;
 final class LinkPlayConfig {
     private LinkPlayConfig() {}
     static final int PORT = 47600;
+    /**
+     * 3DECKER-NX: whether this app's host can play over the internet or Tailscale: only one built with COOP_INTERNET_PLAY (dm/peanuts/coop/coop_ldn.c), and no build of ours is.
+     * Any other host ignores the choice, so it is not offered and a saved one counts as off (test_android_linkplay.py compares this with the host's build files)
+     */
+    static final boolean INTERNET = false;
     private static final String B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
     private static final class Address {
@@ -64,7 +69,8 @@ final class LinkPlayConfig {
             return "Enter a host address, not an unspecified, broadcast or multicast address.";
         boolean lan = (ip >>> 24) == 127 || (ip >>> 24) == 10 || (ip >>> 20) == 0xac1
                 || (ip >>> 16) == 0xc0a8 || (ip >>> 16) == 0xa9fe;
-        return internet || lan ? null : "Turn on Internet / Tailscale and enter the host's room code for this address.";
+        return internet || lan ? null : INTERNET ? "Turn on Internet / Tailscale and enter the host's room code for this address."
+                : "Enter the PC's address on this Wi-Fi: it starts with 192.168, 10 or 172.16 to 172.31.";
     }
 
     /** Crockford base32, as the host accepts it: spaces/hyphens and case do not matter; O/I/L are read as 0/1/1. */

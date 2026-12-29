@@ -200,6 +200,6 @@ both are made from your game's files.
 
 ### Can I play online?
 
-Not in 0.2.0: Nextendo has shut down its servers, so the Nextendo provider is switched off for now. See [Multiplayer](multiplayer.md#can-i-play-over-the-internet).
-Peanuts Local plays a game's local wireless mode between devices on the same Wi-Fi: a game that has it shows a
-**Peanuts Local** tile on its page. See [Multiplayer](multiplayer.md).
+Not with Switch games: Nextendo, the community service the app could use, has closed its servers. Peanuts Local plays a
+Switch 1 game's local wireless mode between devices on the same Wi-Fi: a game that has it shows a **Peanuts Local** tile on
+its page. See [Multiplayer](multiplayer.md#can-i-play-over-the-internet).

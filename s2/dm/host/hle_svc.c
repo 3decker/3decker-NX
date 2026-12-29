@@ -594,8 +594,8 @@ static _Thread_local uint64_t t_rgn_size, t_rgn_via; static _Thread_local char t
 static void guest_caller(const uint64_t *r, char *buf, size_t n, uint64_t *via) {
     // at the function's entry the return address is the x30 the gate block pushed (at the block's sp, regs[99]: x29, x30; entry.S), x30 itself holds the gate's own
     uint64_t lr = ((const uint64_t *)(uintptr_t)r[99])[1], fp = r[29]; module_t *m = module_of((void *)(uintptr_t)lr);
-    *via = 0;
-    for (int i = 0; i < 32 && m && !strcmp(m->name, "sdk"); i++) {
+    *via = 0; const module_t *sdk = dm_sdk_module();
+    for (int i = 0; i < 32 && m && m == sdk; i++) {
         *via = lr - (uint64_t)(uintptr_t)m->base;   // AArch64 frame records: [fp] = the caller's fp, [fp + 8] = its return address
         uint64_t rec[2];   // read safely: static constructors run on the host's main thread, whose stack is outside the guest block
         if (!fp || (fp & 15) || plat_mem_read(fp, rec, sizeof rec)) break;

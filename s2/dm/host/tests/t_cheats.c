@@ -39,8 +39,8 @@ static void *test_mem_alias(void *addr, size_t len) {
 // The system refusing to take the right to write away from a page (peanuts_cheats.inc puts the protection back after a write): the next `refuse` such calls fail
 #include <errno.h>
 #include <sys/mman.h>
-static int refuse;
-static int test_mprotect(void *a, size_t n, int prot) { if (refuse > 0 && !(prot & PROT_WRITE)) { refuse--; errno = ENOMEM; return -1; } return mprotect(a, n, prot); }
+static int refuse; static void *nowrite;   // nowrite: a page that never becomes writable
+static int test_mprotect(void *a, size_t n, int prot) { if (nowrite && a == nowrite && (prot & PROT_WRITE)) { errno = EACCES; return -1; } if (refuse > 0 && !(prot & PROT_WRITE)) { refuse--; errno = ENOMEM; return -1; } return mprotect(a, n, prot); }
 #define mprotect test_mprotect
 #include "../hle_cheats.c"
 #undef mprotect
@@ -973,6 +973,15 @@ int main(void) {
             CHECK(rd32(2 * pz - 4) == 0xF9000102 && rd32(2 * pz) == 0x1763D8B3, "the next pass writes both");
             g_pn_pages = lim; dm_cheat_toggle(at("Far", 0)); cheats_pass();
         }
+        // a run over two pages, one of which the system never makes writable: none of it is written, on whichever side that page is
+        if (pz * 3 <= 0x4000) for (int side = 0; side < 2; side++) {
+            char two[200]; snprintf(two, sizeof two, "[Half]\n08000000 %08X 1763D8B3 F9000102\n", (unsigned)(2 * pz - 4));
+            fresh("pncode-half", two); nxhost_cheats_reload(); cheats_pass();
+            uint32_t was0 = rd32(2 * pz - 4), was1 = rd32(2 * pz); nowrite = img + pz * (uint64_t)(1 + side); dm_cheat_toggle(at("Half", 0)); cheats_pass();
+            CHECK(rd32(2 * pz - 4) == was0 && rd32(2 * pz) == was1 && strstr(dm_cheat_why_at(at("Half", 0)), "cannot be made writable"), "a run with a page that cannot be written: none of it goes in, and the cheat says why");
+            nowrite = NULL; cheats_pass();
+            CHECK(rd32(2 * pz - 4) == was0 && rd32(2 * pz) == was1, "and nothing is left to put back");
+        }
         // more words than one stop takes: the two words of the write that no longer fits wait together, and go back together
         {
             static char many[80000]; size_t o = (size_t)snprintf(many, sizeof many, "[Many]\n04000000 00000800 11111111\n");
@@ -986,6 +995,38 @@ int main(void) {
             CHECK((rd32(l) == 0x22222222) == (rd32(l + 4) == 0x33333333), "switched off: no write is put back by half");
             cheats_pass(); cheats_pass();
             CHECK(rd32(l) != 0x22222222 && rd32(l + 4) != 0x33333333 && rd32(0x800) != 0x11111111, "all of them back");
+        }
+        // a run made of several writes that the limit of one stop falls in: it waits whole, and goes back whole
+        {
+            static char many[80000]; size_t o = (size_t)snprintf(many, sizeof many, "[Runs]\n");
+            for (int k = 0; k < 1022; k++) o += (size_t)snprintf(many + o, sizeof many - o, "08000000 %08X 33333333 22222222\n", 0x800 + 12 * k + (k >= 853 ? 8 : 0));   // (around the site the rewriter changed, 0x3000)
+            for (int k = 0; k < 4; k++) o += (size_t)snprintf(many + o, sizeof many - o, "08000000 %08X 33333333 22222222\n", 0x3800 + 8 * k);
+            #define RUN_IN(a, n) ({ int in_ = 0; for (int w_ = 0; w_ < (n); w_++) in_ += rd32((uint64_t)(a) + 4 * (uint64_t)w_) == (w_ & 1 ? 0x33333333u : 0x22222222u); in_; })
+            fresh("pncode-runs", many); nxhost_cheats_reload(); cheats_pass(); dm_cheat_toggle(at("Runs", 0)); cheats_pass();
+            CHECK(RUN_IN(0x800, 2) == 2 && RUN_IN(0x3800, 8) == 0, "a run of four writes over the words of one stop: none of it is written");
+            cheats_pass();
+            CHECK(RUN_IN(0x3800, 8) == 8, "the next pass writes all of it");
+            dm_cheat_toggle(at("Runs", 0)); cheats_pass();
+            CHECK(RUN_IN(0x800, 2) == 0 && RUN_IN(0x3800, 8) == 8, "switched off: none of it is put back by half");
+            cheats_pass();
+            CHECK(RUN_IN(0x3800, 8) == 0, "the next pass puts all of it back");
+        }
+        // a run longer than one stop takes: written whole, in a stop of its own
+        {
+            static char many[80000]; size_t o = (size_t)snprintf(many, sizeof many, "[Long]\n04000000 00000600 11111111\n");
+            for (int k = 0; k < 1050; k++) o += (size_t)snprintf(many + o, sizeof many - o, "08000000 %08X 33333333 22222222\n", 0x800 + 8 * k);
+            snprintf(many + o, sizeof many - o, "04000000 00003F00 11111111\n");
+            fresh("pncode-long", many); nxhost_cheats_reload(); cheats_pass(); dm_cheat_toggle(at("Long", 0)); cheats_pass();
+            CHECK(rd32(0x600) == 0x11111111 && RUN_IN(0x800, 2100) == 0, "a run of 2,100 words: not begun in the stop of the word before it");
+            cheats_pass();
+            CHECK(RUN_IN(0x800, 2100) == 2100 && rd32(0x3F00) != 0x11111111, "the next stop writes the whole run, and nothing else");
+            cheats_pass();
+            CHECK(rd32(0x3F00) == 0x11111111, "then the rest");
+            dm_cheat_toggle(at("Long", 0)); cheats_pass();
+            CHECK(rd32(0x600) != 0x11111111 && RUN_IN(0x800, 2100) == 2100, "switched off: not begun either");
+            cheats_pass(); int in = RUN_IN(0x800, 2100); cheats_pass();
+            CHECK(in == 0 && rd32(0x3F00) != 0x11111111, "all of them back, the run in one stop");
+            #undef RUN_IN
         }
         // the system does not put a page's protection back: tried again on the next passes, until it does
         {

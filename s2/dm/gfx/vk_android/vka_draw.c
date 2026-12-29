@@ -223,6 +223,7 @@ static void drv_memo_reset(void);
 static void short_reset(void);   // 3DECKER-NX
 static void stage_writer_init(void);
 static void rp_miss_reset(void);   // g_miss_n, below: a submission's draws start the render-area miss count again
+static int g_ph_ask;   // 3DECKER-NX: vka_draw_sub_begin is asking for the 1x1 zero images (placeholder)
 void vka_draw_sub_begin(VkCommandBuffer cb, unsigned slot) {
     g_cb = cb; g_slot = slot % NSLOT; vka_dyn_invalidate();
     rp_miss_reset();
@@ -249,11 +250,12 @@ void vka_draw_sub_begin(VkCommandBuffer cb, unsigned slot) {
     }
     g_cur_dp[g_slot] = 0;
     vka_pso_save(0);
-    static int ph; VkImageView placeholder(uint8_t dim, int storage);   // ph: -1 all made; else the submissions until they are asked for (again: 3DECKER-NX, one that failed was given up for the run)
+    static int ph, pause; VkImageView placeholder(uint8_t dim, int storage);   // ph: -1 all made; else the submissions until they are asked for (again: 3DECKER-NX, one that failed was given up for the run), 64, then twice as many each time, 8,192 at most
     if (ph > 0) ph--;
     else if (!ph && statics()) {   // the placeholders are made here, outside any pass (their first use records a clear): for a device without null descriptors, and for sets (set_no_nulls)
-        ph = -1; static const uint8_t dims[] = {1, 2, 3, 1 | DMSH_VK_DIM_ARRAY, 3 | DMSH_VK_DIM_ARRAY};
-        for (size_t i = 0; i < sizeof dims; i++) for (int c = 0; c < 3; c++) if (!placeholder(dims[i] | (c == 1 ? DMSH_VK_DIM_SINT : c == 2 ? DMSH_VK_DIM_UINT : 0), 0)) ph = 64;
+        ph = -1; g_ph_ask = 1; static const uint8_t dims[] = {1, 2, 3, 1 | DMSH_VK_DIM_ARRAY, 3 | DMSH_VK_DIM_ARRAY};
+        for (size_t i = 0; i < sizeof dims; i++) for (int c = 0; c < 3; c++) if (!placeholder(dims[i] | (c == 1 ? DMSH_VK_DIM_SINT : c == 2 ? DMSH_VK_DIM_UINT : 0), 0)) ph = 0;
+        g_ph_ask = 0; if (!ph) ph = pause = !pause ? 64 : pause < 8192 ? pause * 2 : 8192;
     }
 }
 VkDescriptorSet vka_set_alloc(VkDescriptorSetLayout l) {
@@ -1843,15 +1845,23 @@ VkImageView placeholder(uint8_t dim, int storage) {
     // zero without learning formats (rendering.md, Integer unbound-image placeholders using normalized views)
     int shape = d == 2 ? 1 : d == 0 ? 2 : 0;
     vka_img **pim = &images[shape][cls];
+    static uint8_t bad[3][3];   // 3DECKER-NX: could not be made: draws do not ask again, vka_draw_sub_begin does, after a pause
+    if (!*pim && bad[shape][cls] && !g_ph_ask) return VK_NULL_HANDLE;
     if (!*pim) {   // a texture of our own, made through the same path as the game's (zeroed at first use)
         static const int formats[3] = {NVN_FORMAT_RGBA8, NVN_FORMAT_RGBA8I, NVN_FORMAT_RGBA8UI};
         static tex_t t[3][3]; tex_t *tt = &t[shape][cls]; memset(tt, 0, sizeof *tt);
         tt->d.target = d == 2 ? NVN_TEXTURE_TARGET_3D : d == 0 ? NVN_TEXTURE_TARGET_1D_ARRAY : NVN_TEXTURE_TARGET_CUBEMAP_ARRAY; tt->d.format = formats[cls];
         tt->d.width = 1; tt->d.height = 1; tt->d.depth = d == 2 ? 1 : 6; tt->d.levels = 1; tt->d.flags = NVN_TEXTURE_FLAGS_IMAGE;
         nvn_tex_layout(&tt->d, &tt->L); tt->serial = nvn_new_serial();
+        extern _Thread_local int vka_img_quiet, vka_img_err; vka_img_quiet = 1; vka_img_err = 0;
         // The static view cache outlives recording and is never invalidated by a move.
         *pim = vka_tex_ref(vka_tex_get(tt, g_cb));
-        if (!*pim) return VK_NULL_HANDLE;
+        vka_img_quiet = 0; bad[shape][cls] = !*pim;
+        if (!*pim) {
+            mtl_tex_release(tt);   // (its serial goes: no texture waits for memory behind one that is never asked for again)
+            static int said; if (!said++) VRED("a 1x1 zero image, for textures nobody bound, could not be made (%d): asked for again after 64 submissions, then less and less often (said once)", vka_img_err);
+            return VK_NULL_HANDLE;
+        }
     }
     uint32_t na = vt == VK_IMAGE_VIEW_TYPE_CUBE || vt == VK_IMAGE_VIEW_TYPE_CUBE_ARRAY ? 6 : vt == VK_IMAGE_VIEW_TYPE_2D_ARRAY || vt == VK_IMAGE_VIEW_TYPE_1D_ARRAY ? (*pim)->layers : 1;
     return g_ph[storage][vt][cls] = vka_view(*pim, placeholder_format(dim), vt, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, na, NULL);

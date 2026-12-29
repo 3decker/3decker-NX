@@ -6742,3 +6742,9 @@ Reports are public. This one is deleted from the phone when it is sent, or after
 Deleted from this phone. It was not sent.	ลบออกจากโทรศัพท์เครื่องนี้แล้ว ไม่ได้ส่ง
 Private data was removed. Look through it before posting it in public.	ลบข้อมูลส่วนตัวออกแล้ว ตรวจดูก่อนโพสต์ในที่สาธารณะ
 The log was not shared: {}	ไม่ได้แชร์ log: {}
+Game, title ID or version (2.0.4)	เกม, title ID หรือเวอร์ชัน (2.0.4)
+added in {}	เพิ่มใน {}
+added in 1.4.0 or earlier	เพิ่มใน 1.4.0 หรือก่อนหน้า
+No game was added in that version.	ไม่มีเกมที่เพิ่มในเวอร์ชันนั้น
+Join a world hosted in Recompia on a PC on the same Wi-Fi. Enter the host's IPv4 address.	เข้าร่วมโลกที่โฮสต์ด้วย Recompia บน PC ที่ใช้ Wi-Fi เดียวกัน ใส่ที่อยู่ IPv4 ของโฮสต์
+Enter the PC's address on this Wi-Fi: it starts with 192.168, 10 or 172.16 to 172.31.	ใส่ที่อยู่ของ PC ใน Wi-Fi นี้ ขึ้นต้นด้วย 192.168, 10 หรือ 172.16 ถึง 172.31

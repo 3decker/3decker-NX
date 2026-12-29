@@ -213,6 +213,7 @@ static void short_reset(void);   // 3DECKER-NX
 static void rp_miss_reset(void);   // g_miss_n, below: a submission's draws start the render-area miss count again
 static void tbc_reset(void);   // PEANUTS: (below)
 static int g_tbs_on; static uint64_t g_tbs_sub = 1;   // PEANUTS: static texel buffers (tbuf_static): DM_VK_TBUF_STATIC as this submission read it, and the submissions recorded with it on
+static int g_ph_ask;   // 3DECKER-NX: vka_draw_sub_begin is asking for the 1x1 zero images (placeholder)
 void vka_draw_sub_begin(VkCommandBuffer cb, unsigned slot) {
     g_cb = cb; g_slot = slot % NSLOT; vka_dyn_invalidate();
     rp_miss_reset();
@@ -228,11 +229,12 @@ void vka_draw_sub_begin(VkCommandBuffer cb, unsigned slot) {
     for (int i = 0; i < g_ndp[g_slot]; i++) vk.vkResetDescriptorPool(V.dev, g_dp[g_slot][i], 0);   // the slot's last submission is done (mtl_sub_begin waited for it)
     g_cur_dp[g_slot] = 0;
     vka_pso_save(0);
-    static int ph; VkImageView placeholder(uint8_t dim, int storage);   // ph: -1 all made; else the submissions until they are asked for (again: 3DECKER-NX, one that failed was given up for the run)
+    static int ph, pause; VkImageView placeholder(uint8_t dim, int storage);   // ph: -1 all made; else the submissions until they are asked for (again: 3DECKER-NX, one that failed was given up for the run), 64, then twice as many each time, 8,192 at most
     if (ph > 0) ph--;
     else if (!ph && statics()) {   // the placeholders are made here, outside any pass (their first use records a clear): for a device without null descriptors, and for sets (set_no_nulls)
-        ph = -1; static const uint8_t dims[] = {1, 2, 3, 1 | DMSH_VK_DIM_ARRAY, 3 | DMSH_VK_DIM_ARRAY};
-        for (size_t i = 0; i < sizeof dims; i++) for (int c = 0; c < 3; c++) if (!placeholder(dims[i] | (c == 1 ? DMSH_VK_DIM_SINT : c == 2 ? DMSH_VK_DIM_UINT : 0), 0)) ph = 64;
+        ph = -1; g_ph_ask = 1; static const uint8_t dims[] = {1, 2, 3, 1 | DMSH_VK_DIM_ARRAY, 3 | DMSH_VK_DIM_ARRAY};
+        for (size_t i = 0; i < sizeof dims; i++) for (int c = 0; c < 3; c++) if (!placeholder(dims[i] | (c == 1 ? DMSH_VK_DIM_SINT : c == 2 ? DMSH_VK_DIM_UINT : 0), 0)) ph = 0;
+        g_ph_ask = 0; if (!ph) ph = pause = !pause ? 64 : pause < 8192 ? pause * 2 : 8192;
     }
 }
 static VkDescriptorSet set_alloc(VkDescriptorSetLayout l) {
@@ -1806,14 +1808,22 @@ VkImageView placeholder(uint8_t dim, int storage) {
     // fell back to UNORM on Qualcomm's driver. Unbound descriptors must read typed zero without learning formats.
     int shape = d == 2 ? 1 : d == 0 ? 2 : 0;
     vka_img **pim = &images[shape][cls];
+    static uint8_t bad[3][3];   // 3DECKER-NX: could not be made: draws do not ask again, vka_draw_sub_begin does, after a pause
+    if (!*pim && bad[shape][cls] && !g_ph_ask) return VK_NULL_HANDLE;
     if (!*pim) {   // a texture of our own, made through the same path as the game's (zeroed at first use)
         static const int formats[3] = {NVN_FORMAT_RGBA8, NVN_FORMAT_RGBA8I, NVN_FORMAT_RGBA8UI};
         static tex_t t[3][3]; tex_t *tt = &t[shape][cls]; memset(tt, 0, sizeof *tt);
         tt->d.target = d == 2 ? NVN_TEXTURE_TARGET_3D : d == 0 ? NVN_TEXTURE_TARGET_1D_ARRAY : NVN_TEXTURE_TARGET_CUBEMAP_ARRAY; tt->d.format = formats[cls];
         tt->d.width = 1; tt->d.height = 1; tt->d.depth = d == 2 ? 1 : 6; tt->d.levels = 1; tt->d.flags = NVN_TEXTURE_FLAGS_IMAGE;
         nvn_tex_layout(&tt->d, &tt->L); tt->serial = nvn_new_serial();
+        extern _Thread_local int vka_img_quiet, vka_img_err; vka_img_quiet = 1; vka_img_err = 0;
         *pim = vka_tex_get(tt, g_cb);
-        if (!*pim) return VK_NULL_HANDLE;
+        vka_img_quiet = 0; bad[shape][cls] = !*pim;
+        if (!*pim) {
+            mtl_tex_release(tt);   // (its serial goes: no texture waits for memory behind one that is never asked for again)
+            static int said; if (!said++) VRED("a 1x1 zero image, for textures nobody bound, could not be made (%d): asked for again after 64 submissions, then less and less often (said once)", vka_img_err);
+            return VK_NULL_HANDLE;
+        }
         vka_tex_ref(*pim);   // 3DECKER-NX: held for good: its views stay in g_ph and in descriptors, and the image cache evicts what no texture has used for some frames
     }
     // PEANUTS end

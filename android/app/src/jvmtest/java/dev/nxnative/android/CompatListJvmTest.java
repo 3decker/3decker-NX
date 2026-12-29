@@ -6,9 +6,9 @@ import java.util.List;
 /** CompatList (the compatible games list's tables) on the JVM: each check printed as "name<TAB>value". Run by dm/tools/tests/test_android_compat_list.py. */
 public final class CompatListJvmTest {
     public static void main(String[] args) {
-        String games = "# comment\nid\tconsole\tname\tversions\tstatus\twhy\n"
-                + "0100AAAA00010000\tSwitch 1\tGame A\t1.0.0 1.2.0\ttested\tteam\n"
-                + "0400BBBB00020000\tSwitch 2\tGame B\tv0\texperimental\tbring-up\n";
+        String games = "# comment\nid\tconsole\tname\tversions\tstatus\twhy\tadded\n"
+                + "0100AAAA00010000\tSwitch 1\tGame A\t1.0.0 1.2.0\ttested\tteam\t1.4.0-\n"
+                + "0400BBBB00020000\tSwitch 2\tGame B\tv0\texperimental\tbring-up\t2.0.4\n";
         String community = CompatList.COMMUNITY_MARK + " per game. Snapshot 2026-12-22.\n"
                 + "id\tconsole\tname\tworks\tproblems\tfails\tstars\tfps\tlast\tgpus\tdevices\telsewhere_yes\telsewhere_no\tother_works\tother_fails\n"
                 + "0100AAAA00010000\tSwitch 1\tGame A\t5\t1\t0\t4.6\t52\t1.6.3\tAdreno 740, Adreno 750\tAYN Thor\t0\t0\t0\t0\n"
@@ -21,6 +21,12 @@ public final class CompatListJvmTest {
         StringBuilder b = new StringBuilder();
         for (CompatList.Game g : l) b.append(g.id).append('|').append(g.console).append('|').append(g.status).append('|').append(g.community != null).append(';');
         System.out.println("merge\t" + b);
+        StringBuilder w = new StringBuilder();
+        for (String typed : new String[] {"2.0.4", " v2.0.4 ", "1.4.0", "2.0.40", "", "game b", "0100aaaa", "2.0"}) {
+            for (CompatList.Game g : l) if (g.ours() && CompatList.matches(g, typed)) w.append(g.id.charAt(4));
+            w.append(',');
+        }
+        System.out.println("added\t" + CompatList.addedLine(l.get(0), "") + "|" + CompatList.addedLine(l.get(1), "es") + "|" + CompatList.addedLine(l.get(2), "pt") + "|" + w);
         System.out.println("line_en\t" + CompatList.communityLine(l.get(0).community, ""));
         System.out.println("line_es\t" + CompatList.communityLine(l.get(0).community, "es"));
         System.out.println("line_none\t" + CompatList.communityLine(null, "es"));

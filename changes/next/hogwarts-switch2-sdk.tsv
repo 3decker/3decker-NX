@@ -1,0 +1,9 @@
+games	04009570209F8000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	4470 4456
+es	Ya no debería cerrarse al abrir por no encontrar una parte del propio juego. Todavía no sabemos hasta dónde llega después. En prueba.
+pt	Não deve mais fechar ao abrir por não encontrar uma parte do próprio jogo. Ainda não sabemos até onde ele chega depois. Em teste.
+en	Should no longer close on opening because a part of the game itself was not found. We do not know yet how far it gets after that. Being tested.
+source	s2 dm.h dm_sdk_module: nnSdk shipped as subsdk0; t_symbols on arm64 fails without it, synthetic modules only, not run with the game

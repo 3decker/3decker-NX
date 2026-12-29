@@ -208,7 +208,7 @@ def compat(repo, issues):
     rows = compat_table.rows(issues)
     if not rows:
         raise Stop('no report came from GitHub: the list is left as it is')
-    return compat_table.markdown(rows, read(repo / 'tools/compat/team_tested.md'))
+    return compat_table.markdown(rows, read(repo / 'tools/compat/team_tested.md'), compat_table.listed(repo))
 
 
 # ---- Git: a page's commit on its branch, without touching the work tree

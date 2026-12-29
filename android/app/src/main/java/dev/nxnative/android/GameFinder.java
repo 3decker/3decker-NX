@@ -82,7 +82,7 @@ final class GameFinder {
         page.addView(top);
 
         EditText find = new EditText(a);
-        find.setHint(CompatList.pick(lang, "Game name or title ID (0100…)", "Nombre del juego o código (0100…)", "Nome do jogo ou código (0100…)"));
+        find.setHint(CompatList.pick(lang, "Game, title ID or version (2.0.4)", "Juego, código o versión (2.0.4)", "Jogo, código ou versão (2.0.4)"));
         find.setSingleLine(true);
         find.setTextSize(15);
         find.setTextColor(Ui.col(a, R.color.bn_text));
@@ -134,7 +134,6 @@ final class GameFinder {
 
         show[0] = () -> {
             String typed = find.getText().toString().trim();
-            String q = CompatList.fold(typed);
             list.removeAllViews();
             int n = 0;
             String[][] groups = {{"Switch 1", "1"}, {"Switch 2", "1"}, {"", ""}};
@@ -143,7 +142,7 @@ final class GameFinder {
                 List<CompatList.Game> part = new ArrayList<>();
                 for (CompatList.Game g : all) {
                     if (g.ours() != ours || (ours && !grp[0].equals(g.console))) continue;
-                    if (!q.isEmpty() && !g.key.contains(q)) continue;   // the name and the title ID only
+                    if (!CompatList.matches(g, typed)) continue;   // the name and the title ID, or the version that added it
                     part.add(g);
                 }
                 if (part.isEmpty()) continue;
@@ -154,7 +153,9 @@ final class GameFinder {
                     list.addView(Ui.small(a, CompatList.pick(lang, "This app has no Switch 2 side: the standard APK has it.", "Esta app no trae Switch 2: la trae el APK estándar.", "Este app não traz Switch 2: o APK padrão traz.")));
                 for (CompatList.Game g : part) if (++n <= 400) list.addView(row(a, g, lang));
             }
-            if (n == 0) {
+            if (n == 0 && CompatList.isVersion(typed)) {
+                list.addView(Ui.small(a, CompatList.pick(lang, "No game was added in that version.", "En esa versión no se añadió ningún juego.", "Nenhum jogo foi adicionado nessa versão.")));
+            } else if (n == 0) {
                 list.addView(Ui.small(a, CompatList.pick(lang, "Not in the list: that game has no profile in 3decker-NX yet, and no player has reported it working.",
                         "No está en la lista: ese juego todavía no tiene perfil en 3decker-NX y ningún jugador lo reportó funcionando.",
                         "Não está na lista: esse jogo ainda não tem perfil no 3decker-NX e nenhum jogador relatou que funciona.")));
@@ -228,9 +229,9 @@ final class GameFinder {
                 String line = CompatList.unconfirmed(h.get(0).version, g.community, lang);
                 if (line != null) r.addView(Ui.text(a, line, 12, R.color.bn_text_2, 600));
             }
-            String v = CompatList.versions(g.versions, lang);
+            String v = CompatList.versions(g.versions, lang), since = CompatList.addedLine(g, lang);
             r.addView(Ui.small(a, CompatList.pick(lang, "Ours: ", "Nuestro: ", "Nosso: ") + CompatList.ourLabel(g, lang, BuildConfig.VERSION_NAME)
-                    + (v.isEmpty() ? "" : CompatList.pick(lang, " · version ", " · versión ", " · versão ") + v)));
+                    + (v.isEmpty() ? "" : CompatList.pick(lang, " · version ", " · versión ", " · versão ") + v) + (since.isEmpty() ? "" : " · " + since)));
         } else if (!g.console.isEmpty()) {
             r.addView(Ui.small(a, g.console + CompatList.pick(lang, " · no profile in 3decker-NX yet", " · aún sin perfil en 3decker-NX", " · ainda sem perfil no 3decker-NX")));
         }
