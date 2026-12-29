@@ -2245,6 +2245,13 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 - **Fix:** `pc_write_parts` (`vka_pso.c`, both graphics trees, from Peanuts Native df720221) writes and closes both files before it sets the old stamp aside; a cache rename that fails puts the stamp back. A stop between the two renames can still leave a cache without a stamp, never an old stamp on new data.
 - **Check:** `dm/tools/tests/test_pipeline_cache_save.py`: each step failing in turn, and a stop before each. Not run on a phone.
 
+### A finished list walks a few programs again at the next start (Android)
+
+- **Symptom:** the step that prepares shaders ended with every program made, and the next start prepares some tens of them again, all found in the cache (seen once in a PC test under load: 34; harmless).
+- **Cause:** a save counts the programs before it copies the cache. When the last programs ended between the two, the file held them all with a stamp a few short, and the save at the end returned: no part had been made since.
+- **Fix:** a forced `pcl_save` (`vka_pso.c`, both graphics trees) with nothing new to write renews the stamp alone, never the parts. The parts' count is read after the programs', so the stamp cannot name a program the file lacks; after a cache too large to write it stays as it was. The Switch 2 engine (`s2/`) has no such step.
+- **Check:** `peanuts/tests/test_pso_prep_budget.py` (`hand`). Not run on a phone.
+
 ### A program's first draw compiled or skipped: shader parts prepared before the game starts (Android)
 
 - **Symptom:** (Android, Vulkan, a driver with graphics pipeline libraries: Turnip; PEANUTS, an entry of this fork) the build has translated every shader, yet whatever is drawn for the first time stutters, or with background pipelines (`DM_VK_PSO_ASYNC`, the launcher's default) is missing or black for a moment, and stays so where the game keeps what it drew. Super Mario Odyssey 1.4.1 on the AYN Thor (Turnip 26.2.0-R5), no pipeline cache and no prewarm (`DM_VK_PREWARM=0`), from the title screen through the opening cutscene (6,300 frames): 16,743 draws skipped waiting for 304 pipelines, the longest 2.3 s after its miss; 26 pipelines of small targets made on the frame path in 875 ms, the worst frame 957 ms.

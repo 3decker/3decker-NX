@@ -4672,6 +4672,23 @@
    "area": "app"
   },
   {
+   "id": "2.0.4-shaders-sello-final",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando la preparación de shaders ya terminó, el siguiente inicio del juego no debería volver a repasar unos pocos que ya estaban listos. En prueba.",
+    "pt": "Quando a preparação de shaders já terminou, a próxima abertura do jogo não deve repassar alguns que já estavam prontos. Em teste.",
+    "en": "Once the shaders have been prepared, the next start of the game should not go over a few that were ready already. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.4-resonance-102-fps",
    "version": "2.0.4",
    "date": "-",
