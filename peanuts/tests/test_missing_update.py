@@ -2,6 +2,7 @@
 v0 rows it renumbers against the profiles, and the wiring: a picked file that is not the update changes nothing."""
 import re
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -39,6 +40,29 @@ class MissingUpdate(unittest.TestCase):
                     self.assertTrue(0 < int(r[1][1:]) < int(version), f'{title}: {r[1]}')
             self.assertNotEqual(next(r[2] for r in tsv if r[1] == 'v0'), '1.0.0', title)
             self.assertRegex(read(REPO / f'dm/games/{title}/README.md'), rf'\b(v|version `?v?){version}\b', f'{title}: its README names the package version')
+
+    @unittest.skipUnless(shutil.which('sh') and shutil.which('git'), 'no sh')
+    def test_check_profiles_numbers_the_rows_as_the_app(self):
+        """check-profiles.sh: a v0 row that is an update's code is that update, and only for the titles listed; the comparison stays as strict"""
+        def run(*games):
+            with tempfile.TemporaryDirectory(prefix='checkprofiles_') as t:
+                root = Path(t)
+                subprocess.run(['git', 'init', '-q', t], check=True)
+                for rel in ('peanuts/scripts/check-profiles.sh', 'android/app/src/main/java/dev/peanuts/ui/MissingUpdate.java'):
+                    (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                    (root / rel).write_bytes((REPO / rel).read_bytes())
+                for title, package, builds in games:
+                    d = root / 'dm/games' / title
+                    d.mkdir(parents=True)
+                    (d / 'game.tsv').write_text(''.join(f'build\t{b}\t1\tmain=0\n' for b in builds) + f'package\t{package}\n', encoding='utf-8', newline='\n')
+                r = subprocess.run(['sh', 'peanuts/scripts/check-profiles.sh'], cwd=t, capture_output=True, text=True, encoding='utf-8')
+                return r.returncode, r.stdout + r.stderr
+        god = '01001C700873E000'
+        self.assertEqual(run((god, 'v0', ['v0', 'v327680']))[0], 0)
+        self.assertEqual(run((god, 'v327680', ['v0', 'v327680']))[0], 1)   # the older one is not the newest
+        self.assertEqual(run((god, 'v0', ['v0', 'v786432']))[0], 1)   # a newer one than the v0 row's
+        self.assertEqual(run(('0100000000010000', 'v0', ['v0', 'v65536']))[0], 1)   # a title that is not listed: v0 is the base game
+        self.assertEqual(run(('0100000000010000', 'v65536', ['v0', 'v65536']))[0], 0)
 
     def test_the_words_the_version_is_read_from(self):
         self.assertIn('", a version" : "a version of " + prof.name) + " this app has not been tested with', read(APP / 'main/java/dev/nxnative/android/DumpLayout.java'))

@@ -115,7 +115,7 @@ is optional, and each build has its date in its name:
 - Under it, the app says what we know for your GPU. So far it has been tested on Adreno 750 only. On Adreno 650 stay on
   Turnip R2; on Adreno 825, 830 and 840 stay on Turnip R4; on Adreno 620, 810, 845 and 850 we do not recommend it yet. On
   any other Adreno it is not tested.
-- For Mario Kart World, stay on Turnip R2.
+- In Mario Kart World, 2026.12.28 shows a large texture with less detail: use a newer date or Turnip R2.
 - Its page lists the five newest dates. Builds of different dates can stay installed side by side, so you can go back.
 - When you have one installed and the app has seen a newer date, it says **New date available**. It installs nothing
   until you tap **Install**.
