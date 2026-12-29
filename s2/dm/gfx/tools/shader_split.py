@@ -993,7 +993,9 @@ def linkdata_shaders(path, rel, rng, out):
 KPKA = b'KPKA'
 KPKA_BLOCKS = 0x20         # header feature: a block table follows the entries
 KPKA_HASH_TABLE = 0x40     # header feature: a u32 count, a u32 not read here, then 16 bytes per pair, between the entries and the block table (Resident Evil Requiem's patch PAKs)
-KPKA_FEATURES = KPKA_BLOCKS | KPKA_HASH_TABLE
+KPKA_ENCRYPTED = 8         # header feature: the entry table is encrypted, with a 128-byte key after it
+KPKA_EXTRAS = ((0x10, 4), (4, 9))   # header features that add bytes right after the entries, in this order: a u32, nine bytes. Their meaning is not known and the entries say where each file is without them
+KPKA_FEATURES = KPKA_BLOCKS | KPKA_HASH_TABLE | 0x10 | 4
 KPKA_IN_BLOCKS = 0x1000000   # entry attribute: the entry's data is in the block table's blocks
 SDF_STAGES = ['vs', 'hs', 'ds', 'gs', 'ps', 'cs']   # an SDF entry's stage offsets, in BNSH order
 def kpka_header(f, path):
@@ -1002,7 +1004,8 @@ def kpka_header(f, path):
     if h[:4] != KPKA: return None
     if len(h) < 16: red(f'{path}: the PAK ends inside its header')
     ver, feat, n = struct.unpack_from('<BxHI', h, 4)
-    if ver != 4 or feat & ~KPKA_FEATURES: red(f'{path}: PAK version {ver}, features {feat:#x}: only version 4 with a plain entry table, a block table (0x20) or a hash table (0x40) is known')
+    if ver == 4 and feat & KPKA_ENCRYPTED: red(f'{path}: its PAK entry table is encrypted (features {feat:#x})')
+    if ver != 4 or feat & ~KPKA_FEATURES: red(f'{path}: PAK version {ver}, features {feat:#x}: only version 4 with a plain entry table and features 4, 0x10, 0x20 (block table) and 0x40 (hash table) is known')
     if 16 + 0x30 * n > os.path.getsize(path): red(f'{path}: the PAK ends inside its entry table ({n} entries)')
     return feat, n
 
@@ -1026,7 +1029,7 @@ def kpka_blocks(path):
     with open(path, 'rb') as f:
         h = kpka_header(f, path)
         if h is None or not h[0] & KPKA_BLOCKS: return None
-        at, size = 16 + 0x30 * h[1], os.path.getsize(path)
+        at, size = 16 + 0x30 * h[1] + sum(n for bit, n in KPKA_EXTRAS if h[0] & bit), os.path.getsize(path)
         def head(at, table):
             if at + 8 > size: red(f'{path}: the PAK ends inside its {table}')
             f.seek(at); return struct.unpack('<II', f.read(8))
@@ -1168,14 +1171,22 @@ class Slices:
     def __exit__(self, *args): pass
 
 def kpka_shaders(path, rel, ents, out):
+    """→ extra for scan_file's result, as ue_packages: an entry that does not read costs that entry, not the rest of its job"""
     from romfs import mmap
-    blocks = kpka_blocks(path)
+    blocks, first, lost = kpka_blocks(path), '', 0
     with open(path, 'rb') as f, Slices(f) if isinstance(getattr(f, 'raw', f), nup._Lz4b) else mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
         for e in ents:
             if e[3] < 0x10: continue
-            head = kpka_data(d, e, 4, blocks)
-            if head == b'SDF\0': out.extend(sdf_shaders(kpka_data(d, e, blocks=blocks), f'/{rel}#{e[0]:016x}'))
-            elif head == OCIO: out.extend(ocio_shaders(kpka_data(d, e, blocks=blocks), f'/{rel}#{e[0]:016x}'))
+            label = f'/{rel}#{e[0]:016x}'
+            try:
+                head = kpka_data(d, e, 4, blocks)
+                if head == b'SDF\0': out.extend(sdf_shaders(kpka_data(d, e, blocks=blocks), label))
+                elif head == OCIO: out.extend(ocio_shaders(kpka_data(d, e, blocks=blocks), label))
+            except DecoderServiceError: raise
+            except (Exception, SystemExit) as err:   # red() is a SystemExit
+                why = unreadable_why(err, label); first = first or why; lost += 1
+                if lost <= 3: print(f'[RED] {why} (its shaders are left out)', flush=True)
+    return ('unreadable', first, lost) if lost else None
 
 OCIO = b'OCIO'
 def ocio_shaders(d, label):
@@ -4889,8 +4900,8 @@ def scan_file_in(args):
         pairs = cpk_shaders(path, rel, args[2], found)
         return rel, uniq_keys(found), var_pairs(found) | {x if len(x) == 3 else (*x, 'prog') for x in pairs}, trees
     if len(args) > 2 and head[:4] == KPKA:   # entries of an RE Engine PAK (kpka_jobs)
-        kpka_shaders(path, rel, args[2], found)
-        return rel, uniq_keys(found), var_pairs(found), trees
+        lost = kpka_shaders(path, rel, args[2], found)
+        return rel, uniq_keys(found), var_pairs(found), lost or trees
     if len(args) > 2 and head[:8] == SMASH_ARC:   # files of Super Smash Bros. Ultimate's data.arc (smash_arc_jobs)
         smash_arc_shaders(path, rel, args[2], found)
         return rel, uniq_keys(found), var_pairs(found), trees
