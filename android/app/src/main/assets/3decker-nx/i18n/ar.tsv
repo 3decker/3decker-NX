@@ -1441,6 +1441,8 @@ Android did not let graphics setup start. Open the app and tap Retry.	لم يس�
 Finishing graphics setup needs the game to start, and a game is running. Close it, then tap Retry.	إنهاء إعداد الرسوميات يحتاج إلى تشغيل اللعبة، وهناك لعبة تعمل. أغلقها ثم المس «إعادة المحاولة».
 Finishing graphics setup: %,d of %,d	إنهاء إعداد الرسوميات: %,d من %,d
 Finishing graphics setup could not make its folder.	تعذر على إنهاء إعداد الرسوميات إنشاء مجلده.
+This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}.	هذا الهاتف غير جاهز لهذه اللعبة، لذلك لا يمكن إنهاء إعداد الرسوميات. الناقص: {}.
+This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}. Another GPU driver may have it: pick one in Settings › GPU driver, then tap Retry.	هذا الهاتف غير جاهز لهذه اللعبة، لذلك لا يمكن إنهاء إعداد الرسوميات. الناقص: {}. قد يتوفر ذلك في تعريف GPU آخر: اختر واحدًا من الإعدادات › تعريف GPU ثم اضغط إعادة المحاولة.
 This can take a minute.	قد يستغرق هذا دقيقة.
 This usually takes a few seconds.	يستغرق هذا عادةً بضع ثوانٍ.
 Updating the game's shaders for this app version	جارٍ تحديث مظللات اللعبة لإصدار التطبيق هذا

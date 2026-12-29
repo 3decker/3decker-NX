@@ -1440,6 +1440,8 @@ Android did not let graphics setup start. Open the app and tap Retry.	Android ti
 Finishing graphics setup needs the game to start, and a game is running. Close it, then tap Retry.	Menyelesaikan setup grafis perlu memulai game, dan ada game yang berjalan. Tutup, lalu ketuk Ulangi.
 Finishing graphics setup: %,d of %,d	Menyelesaikan setup grafis: %,d dari %,d
 Finishing graphics setup could not make its folder.	Menyelesaikan setup grafis tidak bisa membuat foldernya.
+This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}.	HP ini belum siap untuk game ini, jadi setup grafisnya tidak bisa selesai. Kurang: {}.
+This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}. Another GPU driver may have it: pick one in Settings › GPU driver, then tap Retry.	HP ini belum siap untuk game ini, jadi setup grafisnya tidak bisa selesai. Kurang: {}. Driver GPU lain mungkin memilikinya: pilih satu di Pengaturan › Driver GPU, lalu ketuk Ulangi.
 This can take a minute.	Ini bisa makan waktu semenit.
 This usually takes a few seconds.	Biasanya hanya beberapa detik.
 Updating the game's shaders for this app version	Memperbarui shader game untuk versi aplikasi ini
