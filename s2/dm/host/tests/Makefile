@@ -372,7 +372,7 @@ stall-dump: $(B)/t_stall_dump
 run: stall-dump
 $(B)/t_pctl: t_pctl.c ../hle_misc.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_pctl.c
-$(B)/t_sf: t_sf.c ../hle_sf.c ../audren_service.h ../hle.h ../dm.h $(GAME_H) | $(B)
+$(B)/t_sf: t_sf.c ../hle_sf.c ../hid_service.h ../audren_service.h ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_sf.c
 run: $(B)/t_font_work
 $(B)/t_font_work: t_font_work.c ../hle_sdk16.c ../hle.h ../dm.h $(GAME_H) | $(B)

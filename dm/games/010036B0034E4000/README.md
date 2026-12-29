@@ -1,6 +1,6 @@
 # Super Mario Party (`010036B0034E4000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010036B0034E4000) (145a51ae, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the intro and the Party Plaza, 60 fps; no board and no minigame.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010036B0034E4000) (145a51ae, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **On Android it stopped as it started up to 2.0.5 (below):** the runs below are its author's, on a Mac: the intro and the Party Plaza, 60 fps; no board and no minigame.
 >
 > - Only the update 1.1.0 (`v131072`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -19,6 +19,14 @@ The [game profile](game.tsv) registers Switch update 1.1.0 (`v131072`) over the 
 The development host ran in docked mode with the Metal HUD and audio enabled on an Apple M6, macOS 27.2.1 (26B131), and Xcode 27.2 (27B52). The smoke runs covered player setup, the intro, the title, character selection, a save commit and movement at the Party Plaza entrance. The host logged no runtime `[RED]` diagnostics. A warm 300-frame sample at the plaza had a 16.67 ms median and 16.68 ms p95. With pipeline prebuild skipped, the first cutscene draw took up to 2.98 seconds while compiling pipelines. One run logged two startup audio underruns and the following samples logged zero.
 
 For a development build, use `scripts/build_ipa_from_nsp.py <NSP folder> -k <prod.keys> --platform mac`. Add `DM_METAL_HUD=1` to the printed launch command. The game asks for a single Joy-Con per player in horizontal hold. Once horizontal hold is set, whole-controller **L**/**R** (Mac keyboard **Q**/**E**, **[**/**]**, touch gamepad **L**/**R**, or an extended pad / lone iOS Joy-Con's shoulders) act as **SL** and **SR**, **A** (**J**) confirms, and **WASD** / left stick move. On a real Joy-Con read natively, use the rail buttons labelled SL and SR. [Controls on an emulated single Joy-Con](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#controls-on-an-emulated-single-joy-con)
+
+## Reports: it stopped as it started (3decker-NX)
+
+Reports #4415 and #4416 (2.0.4, one phone, Adreno 740, the system's driver and Turnip): `[RED] sf: the game connects to service hid itself, which the host does not serve`, then a null read at `sdk+0x3526bc` under `main+0x5d503c`, before the first picture.
+
+- **Cause:** `nn::hid::EndForcedVibrationSession` (hid command 210, `EndPermitVibrationSession`), at the same address as nxnative's issue #2513. The Switch 2 host answered it; the Switch 1 host, which runs this game, did not.
+- **Since 2.0.6:** the host answers it, and the console's own motion sensor (`InitializeConsoleSixAxisSensor` and three more), which version 1.0.0 asks for before the controllers are chosen. A controller call the host still lacks no longer leaves the SDK with a null object: the log on the phone has its name, `hid service: command N (Name)`.
+- **Not run:** no 3decker-NX build with this has started the game. What comes after that point on a phone is not known.
 
 ## Open
 

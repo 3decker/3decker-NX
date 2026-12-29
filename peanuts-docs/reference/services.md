@@ -676,6 +676,15 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Fix:** `hle_hid.c` takes over `_ZN2nn3hid29IsOunceVibrationDeviceMountedERKNS0_21VibrationDeviceHandleE` with `HLE_FORCE`. Like `IsVibrationDeviceMounted`, on Horizon a device is mounted when the npad's connected controller has the handle's style and an actuator on that side; the host reports it mounted when the channel has an output (`vib_targets`).
 - **Found on:** [The Legend of Zelda: Ocarina of Time](../../dm/games/0400486024DEC000/README.md) (update v131072, SDK 22.2.8), playing an ocarina note after learning Zelda's Lullaby on Android (Snapdragon 8 Elite, Turnip V39; report and player log).
 
+### Controller calls the host does not take over
+
+- **Symptom:** `[RED] sf: the game connects to service hid itself, which the host does not serve`, then a null read in the SDK. Super Mario Party 1.1.0 (SDK 9.4.0): `CRASH sig=11 addr=0` at `sdk+0x3526bc` under `main+0x5d503c`, as it starts (reports #4415, #4416).
+- **Cause:** `hle_hid.c` takes over the public `nn::hid` calls one by one. One it lacks runs the SDK's own code, which connects to the hid service; refused by `sm`, its client object stays null and the next line reads it. In Super Mario Party that call is `EndForcedVibrationSession` (command 210, `EndPermitVibrationSession`), which only the Switch 2 host had.
+- **Fix:** both hosts take over the forced vibration session, the console's own motion sensor (handle `0x13`, no samples), the Joy-Con rail's accessory bus (none), the states of controllers never presented (GameCube, Poké Ball Plus, NES, SNES, Mega Drive: not connected), and settings with nothing to change. For any other call `hle_sf.c` opens a hid session (`hid_service.h`): a command that only sets something the host lacks, or asks for a device it never has, succeeds; the rest are refused as unknown commands (`0x1ba0a`). The log names each once, `hid service: command 103 (ActivateNpad) is not served: refused`. A refused one may still stop the game, but its name is known.
+- **On the phone only:** the named lines are the `hid` kind of `Feedback.java`, not in `logKinds`. Reports keep the `[RED]` line above, now written at the first refused command.
+- **Check:** `dm/tools/tests/test_hid_service.py` (the linker names, the answers, what a party game calls), `t_sf` and `t_hid` of both hosts.
+- **Sources:** command numbers and arguments from [switchbrew](https://switchbrew.org/wiki/HID_services), layouts from libnx's `hid.h`, the answers after nxnative (MIT) and Asterwake (GPL-3.0).
+
 ### Vibration handles before a controller is reported
 
 - **Symptom:** `DM_RUMBLE_LOG=1` shows the game's startup handle request answered with none, then every vibration value sent to handle 0 and reaching no output for the whole session, although a controller with haptics (a DualSense on the Mac) is connected. A game that rumbles would stay silent.

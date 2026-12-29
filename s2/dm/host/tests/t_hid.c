@@ -848,6 +848,15 @@ static void t_cached_pair(void) {
     CHECK(!vibration_calls && !h_hid_VibPermit() && !h_hid_VibHandles(spare, 2, &id, STYLE_JOYDUAL), "a cached pair cannot bypass the rumble setting");
 }
 
+static void t_not_presented(void) {   // 3DECKER-NX: the kinds of controller the host never presents, the console's own motion sensor and the forced rumble session (Super Mario Party, reports #4415, #4416)
+    uint32_t id = 0, sensor = 0; NpadState s[2]; memset(s, 0xa5, sizeof s);
+    h_hid_StateGc(s, &id); CHECK(s[0].attributes == 0 && s[0].buttons == 0 && s[1].sampling == 0, "a GameCube controller: not connected, its triggers at rest");
+    memset(s, 0xa5, sizeof s); CHECK(h_hid_StatesLark(s, 2, &id) == 1 && s[0].attributes == 0 && s[1].sampling != 0, "a NES controller: one state, not connected, nothing written past it");
+    h_hid_ConsoleSixInit(); h_hid_ConsoleSixHandle(&sensor); h_hid_ConsoleSixStart(&sensor); h_hid_ConsoleSixStop(&sensor);
+    CHECK(sensor == 0x13, "the console's own motion sensor has the SDK's handle");
+    h_hid_VibForceBegin(); h_hid_VibForceEnd(); h_hid_VibForceEnd();
+}
+
 int main(void) {
     CHECK(setenv("DM_RUMBLE_LOG", "1", 1) == 0, "enable rumble diagnostics");
     t_slots();
@@ -866,6 +875,7 @@ int main(void) {
     t_assign();
     t_joy_styles();
     t_cached_pair();
+    t_not_presented();
     printf("hid players: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }

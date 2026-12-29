@@ -274,7 +274,7 @@ class SdkAnswers(unittest.TestCase):
         types = types[:types.index('hle_new_event(')]; types = types[:types.rindex('\n') + 1]
         with tempfile.TemporaryDirectory() as t:
             d = Path(t); (d / 'tests').mkdir()
-            for f in ('hle_sf.c', 'hle_irs.c'): shutil.copy(HOST / f, d)
+            for f in ('hle_sf.c', 'hle_irs.c', 'hid_service.h'): shutil.copy(HOST / f, d)
             shutil.copy(HOST / 'tests/t_sf.c', d / 'tests')
             (d / 'hle_savestate.h').write_text('#define DM_SS_KEEP(v)\n', encoding='utf-8')
             (d / 'hle.h').write_text('#pragma once\n' + tz.HLE_H.replace('static uint64_t guest_ns', 'static __attribute__((unused)) uint64_t guest_ns').replace('static void die(const char *w)', 'static void die(const char *w, ...)')

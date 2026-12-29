@@ -198,6 +198,13 @@ public final class FeedbackJvmTest {
             java.nio.file.Files.write(log.toPath(), spb.append(wn).append(wl).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
             String wOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " waits"; String wOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
             System.out.println("logwaits\t" + !allKinds.contains("waits") + " " + !wOff.contains("stopped picture") + " " + !wOff.contains("never ended") + " " + wOff.contains("no new picture for 23 s") + " " + (wOn.contains("stopped picture") && wOn.contains("never ended")));
+            // 3DECKER-NX: the names of the controller calls the host does not take over (hid_service.h): on the phone only; the line there always was for them still goes
+            String hidl = "[dm] sf: hid \u2192 host session 0xd0001 (a call hle_hid.c does not take over)\n[dm] hid service: command 103 (ActivateNpad) is not served: refused\n[dm] sf: hid object 1 command 103 (8 data words in): result 0x1ba0a\n",
+                    hr = "[dm] [RED] sf: the game connects to service hid itself, which the host does not serve\n";
+            StringBuilder hsb = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.6\n").append(hidl); for (int i = 0; i < 900; i++) hsb.append("[dm] frame ").append(i).append(" ok\n");
+            java.nio.file.Files.write(log.toPath(), hsb.append(hidl).append(hr).append("[dm] CRASH sig=11\n").toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String hOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " hid"; String hOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
+            System.out.println("loghid\t" + !allKinds.contains("hid") + " " + !hOff.contains("hid service: ") + " " + !hOff.contains("sf: hid ") + " " + hOff.contains("connects to service hid itself") + " " + hOn.contains("(ActivateNpad)"));
             // 3DECKER-NX: which copies a game makes and which OpenGL shader is refused: on the phone unless logKinds has "image"; with it, from the middle of the log too, all inside LOG_NEW
             StringBuilder pic = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n");
             for (int i = 0; i < 100; i++) pic.append("[dm] boot ").append(i).append('\n');
