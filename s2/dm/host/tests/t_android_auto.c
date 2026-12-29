@@ -65,10 +65,12 @@ int main(void) {
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_QCOM, .qcom_old = 1, .memu = 1}, r, 24);
     CHECK(!val(r, n, "DM_VK_VIN_DYN"), "old Qualcomm without the extension: nothing to turn off");
 
-    // RADV (Samsung Xclipse): mesh draws through compute, nothing else; without the extension nothing
+    // 3DECKER-NX: RADV, Samsung's and Arm's drivers also take the freed images' slots out of the pool sets (DM_VK_POOL_SLOT_RETIRE)
+    // RADV (Samsung Xclipse): mesh draws through compute
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_RADV, .mesh_ext = 1, .memu = 1, .a8xx = 1}, r, 24);
-    CHECK(n == 1 && (v = val(r, n, "DM_VK_MESH")) && !strcmp(v, "0"), "RADV: mesh extension off, %d rules", n);
-    CHECK(vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_RADV}, r, 24) == 0, "RADV without mesh shaders: no rule");
+    CHECK(n == 2 && (v = val(r, n, "DM_VK_MESH")) && !strcmp(v, "0") && (v = val(r, n, "DM_VK_POOL_SLOT_RETIRE")) && !strcmp(v, "1"), "RADV: mesh extension off, %d rules", n);
+    n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_RADV}, r, 24);
+    CHECK(n == 1 && val(r, n, "DM_VK_POOL_SLOT_RETIRE"), "RADV without mesh shaders: the pool slots' rule alone");
 
     // The kernel context's priority: Turnip on an Adreno 8xx only (740, 750: 0x43...; 825, 830, 840: 0x44...)
     CHECK(vka_auto_a8xx(0x44050001u) && vka_auto_a8xx(0x44030000u) && !vka_auto_a8xx(0x43050a01u) && !vka_auto_a8xx(0x43051401u) && !vka_auto_a8xx(0x07030001u), "Adreno 8xx by device ID");
@@ -86,10 +88,12 @@ int main(void) {
 
     // Arm's own driver (Mali): a refused compute pipeline once more, and none of the others' rules
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_ARM, .mesh_ext = 1, .vin_dyn_ext = 1, .prof_one_lane = 1, .prof_prepass_cut = 1, .prof_oq_split = 1}, r, 24);
-    CHECK(n == 1 && (v = val(r, n, "DM_VK_CS_RETRY")) && !strcmp(v, "1"), "Arm: compute pipelines tried again (%d rules)", n);
+    CHECK(n == 2 && (v = val(r, n, "DM_VK_CS_RETRY")) && !strcmp(v, "1") && (v = val(r, n, "DM_VK_POOL_SLOT_RETIRE")) && !strcmp(v, "1"), "Arm: compute pipelines tried again (%d rules)", n);
 
-    // Another driver (Samsung's, 21): nothing; the cap on the output is kept
-    CHECK(vka_auto_rules(&(vka_auto_in){.driver_id = 21, .mesh_ext = 1, .vin_dyn_ext = 1, .prof_one_lane = 1, .prof_prepass_cut = 1, .prof_oq_split = 1}, r, 24) == 0, "other driver: no rule");
+    // Samsung's own driver (21): the pool slots' rule alone; another driver (Mesa's lavapipe, 13): nothing; the cap on the output is kept
+    n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_SAMSUNG, .mesh_ext = 1, .vin_dyn_ext = 1, .prof_one_lane = 1, .prof_prepass_cut = 1, .prof_oq_split = 1}, r, 24);
+    CHECK(n == 1 && val(r, n, "DM_VK_POOL_SLOT_RETIRE"), "Samsung: the pool slots' rule alone");
+    CHECK(vka_auto_rules(&(vka_auto_in){.driver_id = 13, .mesh_ext = 1, .vin_dyn_ext = 1, .prof_one_lane = 1, .prof_prepass_cut = 1, .prof_oq_split = 1}, r, 24) == 0, "other driver: no rule");
     CHECK(vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_TURNIP}, r, 2) == 2, "at most max rules");
 
     // The line
