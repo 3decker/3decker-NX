@@ -25,6 +25,12 @@ cd "$(git rev-parse --show-toplevel)"
 
 status=0
 checked=0
+# 3DECKER-NX: a "v0" row that is an update's code counts as that update, as the app numbers it (MissingUpdate.ROW0, which LibraryScanner.versionInfo reads through
+# MissingUpdate.version): GOD EATER 3's v0 is 2.5.1 (v720896), newer than its v327680 (2.1.0)
+row0=android/app/src/main/java/dev/peanuts/ui/MissingUpdate.java
+[ -f "$row0" ] || { echo "check-profiles.sh: no $row0" >&2; exit 1; }
+row0="$(sed -n 's/^ *ROW0\.put("\([0-9A-F]*\)", \([0-9][0-9]*\)L);.*/\1=\2/p' "$row0")"   # <title ID>=<version>, one a line
+[ -n "$row0" ] || { echo "check-profiles.sh: MissingUpdate.java's ROW0 rows were not read" >&2; exit 1; }
 
 titles="$*"
 if [ -z "$titles" ]; then
@@ -57,6 +63,11 @@ for id in $titles; do
         status=1
         continue
     fi
+    case "$row0" in *"$id="*)
+        as_update="$(printf '%s\n' "$row0" | sed -n "s/^$id=//p")"
+        build_vers="$(printf '%s\n' "$build_vers" | sed "s/^0\$/$as_update/")"
+        [ "$pkg_ver" != 0 ] || pkg_ver="$as_update"
+    esac
     highest="$(printf '%s\n' "$build_vers" | sort -n | tail -1)"
 
     checked=$((checked + 1))
