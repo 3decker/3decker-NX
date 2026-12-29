@@ -47,8 +47,8 @@ static void did(const char *what, const char *p) { if (trace) { fprintf(trace, "
 static int t_fsync(int fd) { syncs++; if (sync_at >= 0 && syncs >= sync_at && syncs < sync_at + sync_n) { errno = EIO; return -1; } int r = fsync(fd); if (!r) did("sync", fd == last_fd ? last_path : "?"); return r; }
 static int bad(const char *p, int how);
 static int t_rename(const char *a, const char *b) { step(); if (bad(b, 'r')) return -1; int r = rename(a, b); if (!r) did("from", a), did("to", b); return r; }
-static int t_unlink(const char *a) { step(); if (fail_unlink && strstr(a, fail_unlink)) { errno = EIO; return -1; } if (lie_unlink && strstr(a, lie_unlink)) return 0; int r = unlink(a); if (!r) did("gone", a); return r; }
-static int t_rmdir(const char *a) { step(); int r = rmdir(a); if (!r) did("gone", a); return r; }
+static int t_unlink(const char *a) { step(); if (bad(a, 'u')) return -1; if (fail_unlink && strstr(a, fail_unlink)) { errno = EIO; return -1; } if (lie_unlink && strstr(a, lie_unlink)) return 0; int r = unlink(a); if (!r) did("gone", a); return r; }
+static int t_rmdir(const char *a) { step(); if (bad(a, 'd')) return -1; int r = rmdir(a); if (!r) did("gone", a); return r; }
 static int t_mkdir(const char *a, int m) { step(); (void)m; if (full() || bad(a, 'o')) return -1; int r = mkdir(a, m); if (!r) did("made", a); return r; }
 static int t_remove(const char *a) { struct stat st; step(); int r = !lstat(a, &st) && S_ISDIR(st.st_mode) ? rmdir(a) : unlink(a); if (!r) did("gone", a); return r; }
 static ssize_t t_write(int fd, const void *b, size_t n) { step(); if (full()) return -1; if (fd == last_fd) did("write", last_path); return write(fd, b, n); }
@@ -290,12 +290,17 @@ static void failures(void) {
     CHECK(has("save:/a") && h_fs_Commit("save") == RES_OK && is("a", "first"), "changes nothing either");
     users = 2; put("save:/a", "lost"); remount(); CHECK(h_fs_Commit("save") == RES_OK && is("a", "first"), "with two users an Unmount drops what was not committed"); users = 1;
     restart(); { char p[1100]; host(p, sizeof p, "a"); rm_tree(S); } make_old(); CHECK(old_whole(), "a save again");
-    // a folder below the root deleted in part; and one whose delete changed nothing
+    // a folder below the root deleted in part; and one whose delete changed nothing (which the Switch 2 host refuses too: the storage did not do what the game asked)
+#ifdef DM_S2
+    const int nothing = 0;
+#else
+    const int nothing = 1;
+#endif
     CHECK(put("save:/d/c", "old c") == RES_OK && h_fs_Commit("save") == RES_OK, "two files in a folder");
     for (int k = 0; k < 4; k++) {
         fail_unlink = k & 1 ? "/c" : "/b"; Result r = (k / 2 ? h_fs_CleanDirRec : h_fs_DeleteDirRec)("save:/d"); int b = has("save:/d/b"), c = has("save:/d/c"); clean();
         CHECK(r != RES_OK, "a delete that fails"); int n = notices; r = h_fs_Commit("save");
-        CHECK(b && c ? r == RES_OK && notices == n : r != RES_OK && notices == n + 1, "refused when it deleted something, and only then");
+        CHECK(b && c && nothing ? r == RES_OK && notices == n : r != RES_OK && notices == n + 1, "refused when it deleted something");
         CHECK(is("d/b", "old b") && is("d/c", "old c") && is("a", "old"), "never half a folder in the committed save");
         CHECK(h_fs_Commit("save") == RES_OK, "and saving goes on");
     }
@@ -327,10 +332,115 @@ static void failures(void) {
       CHECK(is("a", "new") && is("d/b", "new b") && is("z", "old z"), "the next commit that goes through holds both changes, not one");
       put("save:/a", "old"); put("save:/d/b", "old b"); CHECK(h_fs_Commit("save") == RES_OK && old_whole(), "back"); }
 }
+#ifdef DM_S2
+// The Switch 2 host's own protections
+static Result mount_two(const char *name, char *o, size_t n) { snprintf(o, n, "%s-2", S); return mount_ex(name, o, 0, 1, 0); }
+static int in(const char *dir, const char *rel, const char *want) { char was[900]; strcpy(was, S); snprintf(S, sizeof S, "%s", dir); int r = is(rel, want); strcpy(S, was); return r; }
+static void s2_rename_ro(void) {   // a rename into a save that fell back to read-only
+    char o[1100]; make_old(); restart(); CHECK(mount_two("other", o, sizeof o) == RES_OK && put("other:/m", "moved") == RES_OK && h_fs_CreateDirectory("other:/dir") == RES_OK && h_fs_Commit("other") == RES_OK, "a second save");
+    char w[1100]; snprintf(w, sizeof w, "%s.work", S); rm_tree(w);
+    setenv("DM_TEST_FS_FAILAT", "mountclone:2", 1); CHECK(mount_save() == RES_OK && g_mnt[1].ro, "the first is mounted read-only"); setenv("DM_TEST_FS_FAILAT", "", 1);
+    CHECK(h_fs_RenameFile("other:/m", "save:/n") == RES_FAIL && h_fs_RenameDir("other:/dir", "save:/dir") == RES_FAIL && h_fs_RenameFile("other:/m", "save:/d/n") == RES_FAIL, "nothing is moved into it");
+    CHECK(h_fs_RenameFile("other:/m", "save:/a") == RES_PATH_EXISTS, "a name that is there is answered as such");
+    CHECK(old_whole() && is("dir", NULL) && is("d/n", NULL) && has("other:/m") && has("other:/dir"), "both stay as they were");
+    int n = notices; CHECK(put("other:/m", "moved 2") == RES_OK && h_fs_Commit("other") == RES_OK && notices == n && in(o, "m", "moved 2"), "and the other save goes on");
+}
+static void text(const char *p, const char *t) { FILE *f = fopen(p, "wb"); if (f) { fputs(t, f); fclose(f); } }
+static void s2_restore_left(void) {   // the launcher was stopped in a restore: its set file is there, and maybe a copy with a marker for one part only
+    char dev[1000], set[1100], copy[1100], neu[1100], pend[1100], w[1100], f[1200]; struct stat st;
+    snprintf(dev, sizeof dev, "%s_device", S); snprintf(set, sizeof set, "%s.restore-set", S); snprintf(copy, sizeof copy, "%s.restore", S);
+    snprintf(neu, sizeof neu, "%s.new", S); snprintf(pend, sizeof pend, "%s.pend1", S); snprintf(w, sizeof w, "%s.work", S);
+    make_old(); CHECK(mount_ex("dev", dev, 0, 1, 0) == RES_OK && put("dev:/m", "old m") == RES_OK && h_fs_Commit("dev") == RES_OK, "a save and its device save");
+    for (int k = 0; k < 2; k++) {
+        restart(); text(set, "names"); mkdir(copy, 0755); snprintf(f, sizeof f, "%s/a", copy); text(f, "restored");
+        if (k) { mkdir(neu, 0755); snprintf(f, sizeof f, "%s/a", neu); text(f, "journal"); text(pend, ""); }
+        int n = notices; CHECK(mount_save() == RES_OK && g_mnt[0].ro && notices == n + 1, "the save is mounted read-only and the player is told");
+        CHECK(mount_ex("dev", dev, 0, 1, 0) == RES_OK && g_mnt[1].ro && notices == n + 2, "and so is its device save");
+        CHECK(has("save:/a") && has("dev:/m") && put("save:/n", "x") != RES_OK && put("dev:/m", "x") != RES_OK && h_fs_DeleteDirRec("save:/") != RES_OK, "both are read, neither written");
+        h_fs_Commit("save"); h_fs_Commit("dev"); CHECK(old_whole() && in(dev, "m", "old m"), "both stay as they were");
+        CHECK(!lstat(set, &st) && in(copy, "a", "restored") && (!k || (!lstat(pend, &st) && in(neu, "a", "journal"))), "and so does what the launcher needs to finish");
+        unlink(set); unlink(pend); rm_tree(neu); rm_tree(copy);   // (the launcher's recovery, seen from here)
+        restart(); CHECK(mount_save() == RES_OK && !g_mnt[0].ro && mount_ex("dev", dev, 0, 1, 0) == RES_OK && !g_mnt[1].ro, "without it both can be written");
+        CHECK(put("save:/n", "new n") == RES_OK && h_fs_Commit("save") == RES_OK && is("n", "new n") && h_fs_DeleteFile("save:/n") == RES_OK && h_fs_Commit("save") == RES_OK && old_whole(), "and are");
+    }
+    // another save's unfinished restore, a folder of a similar name included, is no concern of this one
+    char o[1100]; snprintf(f, sizeof f, "%s-2.restore-set", S); text(f, "names"); restart();
+    CHECK(mount_save() == RES_OK && !g_mnt[0].ro && mount_two("other", o, sizeof o) == RES_OK && g_mnt[1].ro, "only the save it names");
+}
+static void s2_commit_list(void) {   // nn::fs::Commit(names, count)
+    char o[1100], c[1100]; make_old(); CHECK(mount_two("other", o, sizeof o) == RES_OK && put("other:/m", "old m") == RES_OK && h_fs_Commit("other") == RES_OK && mount_ex("alias", S, 0, 1, 0) == RES_OK, "two saves, one with two names");
+    snprintf(c, sizeof c, "%s.cache", S); CHECK(mount_ex("cache", c, 0, 0, 0) == RES_OK && mount_ex("rom", S, 1, 0, 0) == RES_OK, "a storage without a transaction, and one that is read-only");
+    const char *const all[] = {"save", "cache", "other", "alias", "save"}, *const rev[] = {"other", "save"}, *const gone[] = {"save", "other", "no"}, *const nul[] = {"save", NULL}, *const ro[] = {"save", "rom"};
+    CHECK(h_fs_CommitList(all, -1) != RES_OK && h_fs_CommitList(NULL, 1) != RES_OK && h_fs_CommitList(all, 0) == RES_OK, "counts");
+    CHECK(put("save:/n", "new n") == RES_OK && put("other:/m", "new m") == RES_OK, "a change in each");
+    uint64_t was = g_save_commits;
+    CHECK(h_fs_CommitList(gone, 3) != RES_OK && h_fs_CommitList(nul, 2) != RES_OK && h_fs_CommitList(ro, 2) != RES_OK && old_whole() && in(o, "m", "old m") && g_save_commits == was, "a list with a name that cannot be committed writes nothing");
+    CHECK(h_fs_CommitList(all, 5) == RES_OK && is("n", "new n") && in(o, "m", "new m") && g_save_commits == was + 2, "both are saved, each once");
+    restart(); CHECK(mount_save() == RES_OK && mount_two("other", o, sizeof o) == RES_OK && has("save:/n") && has("other:/m"), "and are there at the next start");
+    CHECK(h_fs_DeleteFile("save:/n") == RES_OK && put("other:/m", "old m") == RES_OK && h_fs_CommitList(rev, 2) == RES_OK && old_whole() && in(o, "m", "old m"), "in any order");
+    // a failed write in one of them, first or last in the list: neither is written, the player is told once, and the good one keeps its change for the next Commit
+    for (int k = 0; k < 2; k++) {
+        const char *const l[] = {k ? "save" : "other", k ? "other" : "save"};
+        CHECK(put("save:/n", "new n") == RES_OK && put("other:/m", "half") == RES_OK, "changes"); { PATH_LOCK(); save_poison_txn(in_txn_dir(g_mnt[1].dir), ENOSPC); }
+        int n = notices; CHECK(h_fs_CommitList(l, 2) != RES_OK && notices == n + 1 && old_whole() && in(o, "m", "old m"), "a failed write in one refuses both");
+        CHECK(has("save:/n") && put("other:/m", "new m") == RES_OK && h_fs_CommitList(l, 2) == RES_OK && notices == n + 1 && is("n", "new n") && in(o, "m", "new m"), "the next one saves both");
+        CHECK(h_fs_DeleteFile("save:/n") == RES_OK && put("other:/m", "old m") == RES_OK && h_fs_CommitList(l, 2) == RES_OK && old_whole() && in(o, "m", "old m"), "back");
+    }
+    // the storage fails in the second one: the game is told, each save is whole, and the next one saves both
+    CHECK(put("save:/n", "new n") == RES_OK && put("other:/m", "new m") == RES_OK, "changes"); bad_name = "-2.new"; bad_e = ENOSPC;
+    { const char *const l[] = {"save", "other"}; CHECK(h_fs_CommitList(l, 2) != RES_OK && is("n", "new n") && is("a", "old") && in(o, "m", "old m"), "the second one fails"); clean();
+      CHECK(h_fs_CommitList(l, 2) == RES_OK && is("n", "new n") && in(o, "m", "new m"), "and is saved by the next"); }
+}
+static int lists(int argc, char **argv) {   // <save folder> [STOP_AT [FULL_AT [FULL_N]]]: both saves changed and committed together, stopped before one change to the disk; then the next start. 0: each is whole
+    const char *const l[] = {"save", "other"}; char o[1100]; snprintf(o, sizeof o, "%s-2", S);
+    if (!strcmp(argv[1], "list")) {
+        mount_save(); mount_two("other", o, sizeof o); put("other:/m", "old m"); h_fs_Commit("other"); put("save:/a", "new"); h_fs_DeleteFile("save:/z"); put("other:/m", "new m"); put("other:/k", "new k");
+        steps = 0; stop_at = argc > 3 ? atol(argv[3]) : -1; if (argc > 4) full_at = atol(argv[4]); if (argc > 5) full_n = atol(argv[5]);
+        return h_fs_CommitList(l, 2) != RES_OK;
+    }
+    mount_save(); mount_two("other", o, sizeof o); if (g_mnt[0].ro || g_mnt[1].ro) return 14;
+    int a = is("a", "new") && is("z", NULL) && is("d/b", "old b") ? 1 : old_whole() ? 0 : 9, b = in(o, "m", "new m") && in(o, "k", "new k") ? 1 : in(o, "m", "old m") && in(o, "k", NULL) ? 0 : 9;
+    return a == 9 || b == 9 || b > a ? 13 : 10 + a + b;   // 10 both old, 11 the first new, 12 both new
+}
+static void s2_deletes(void) {   // a delete the storage refused; the game does not look and commits
+    static const int storage[] = {EIO, ENOSPC, EROFS, EMFILE, ENOMEM}, name[] = {EPERM, EACCES, EINVAL, ENAMETOOLONG, ENOTSUP};
+    make_old(); CHECK(h_fs_CreateDirectory("save:/v") == RES_OK && h_fs_Commit("save") == RES_OK && old_whole(), "a save");
+    for (int k = 0; k < N(storage); k++) for (int m = 0; m < 6; m++) {   // a file, an empty folder, a folder and its contents, one emptied; then the folder that cannot be listed to find the name
+        CHECK(put("save:/n", "half") == RES_OK, "a change beside it"); bad_e = storage[k];
+        if (m < 4) { bad_name = m == 0 ? ".work/a" : m == 1 ? ".work/v" : ".work/d"; bad_how = m == 1 ? 'd' : 'u'; } else { bad_name = ".work"; bad_how = 'l'; }
+        Result r = m == 0 || m == 4 ? h_fs_DeleteFile("save:/a") : m == 1 || m == 5 ? h_fs_DeleteDir("save:/v") : m == 2 ? h_fs_DeleteDirRec("save:/d") : h_fs_CleanDirRec("save:/d"); clean();
+        CHECK(r != RES_OK && r != RES_PATH_NOT_FOUND && r != RES_DIR_NOT_EMPTY, "the game is told, and not that it is gone");
+        refused("a delete the storage refused: the Commit is refused");
+    }
+    // the reading of a folder stops on an error: the name after it is not "not found", for a delete, a new file nor a look
+    int seen = 0; { char q[1100]; for (const char *const *f = (const char *const[]){"a", "d", "z", "v", NULL}; *f; f++) { snprintf(q, sizeof q, "save:/%s", *f);
+        { char hp[1024]; cut_name = ".work"; PATH_LOCK(); errno = 0; int ok = host_path_ex(q, hp, sizeof hp, NULL, 0), e = errno; clean(); CHECK(ok || e == EIO, "found, or not read: never missing"); seen += !ok; } } }
+    CHECK(seen == 3, "one name is read before the listing stops"); cut_name = ".work"; CHECK(put("save:/new", "x") != RES_OK, "no new file in a folder that cannot be read"); refused("nor a Commit after it");
+    // a refusal of the name, or of an entry the app may not delete in a folder it can write, is an answer: it never stops the save
+    CHECK(put("save:/keep", "keep") == RES_OK && h_fs_Commit("save") == RES_OK, "a file");
+    for (int k = 0; k < N(name); k++) {
+        bad_name = ".work/keep"; bad_e = name[k]; bad_how = 'u'; int n = notices; CHECK(h_fs_DeleteFile("save:/keep") != RES_OK, "a refused delete"); clean();
+        CHECK(put("save:/n", "new n") == RES_OK && h_fs_Commit("save") == RES_OK && notices == n && is("n", "new n") && is("keep", "keep"), "does not stop the save");
+        CHECK(h_fs_DeleteFile("save:/n") == RES_OK && h_fs_Commit("save") == RES_OK, "nor the next");
+    }
+    // the answers of a console
+#ifndef _WIN32   // (unlink of a folder: EISDIR or EPERM there, EACCES on Windows)
+    CHECK(h_fs_DeleteFile("save:/d") == RES_PATH_NOT_FOUND, "a folder is no file");
+#endif
+    int n = notices; CHECK(put("save:/n", "new n") == RES_OK && h_fs_DeleteFile("save:/no") == RES_PATH_NOT_FOUND && h_fs_DeleteFile("save:/no/x") == RES_PATH_NOT_FOUND && h_fs_DeleteDir("save:/d") == RES_DIR_NOT_EMPTY
+          && h_fs_DeleteDir("save:/no") == RES_PATH_NOT_FOUND && h_fs_DeleteDir("save:/a") != RES_OK && h_fs_DeleteDirRec("save:/no") == RES_PATH_NOT_FOUND && h_fs_DeleteDirRec("save:/a") != RES_OK && h_fs_CleanDirRec("save:/no") == RES_PATH_NOT_FOUND && h_fs_CleanDirRec("save:/a") != RES_OK, "probes");
+    CHECK(h_fs_Commit("save") == RES_OK && notices == n && is("n", "new n"), "do not taint the save");
+}
+#endif
 int main(int argc, char **argv) {   // <what> <save folder> [STOP_AT [FULL_AT [FULL_N]]]
     snprintf(S, sizeof S, "%s", argv[2]); for (char *p = S; *p; p++) if (*p == '\\') *p = '/';
     if (!strcmp(argv[1], "all")) { char t[1000]; snprintf(t, sizeof t, "%s.temp", S); all(t); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
     if (!strcmp(argv[1], "failures")) { failures(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
+#ifdef DM_S2
+    static const struct { const char *what; void (*run)(void); } s2[] = {{"rename_ro", s2_rename_ro}, {"restore_left", s2_restore_left}, {"commit_list", s2_commit_list}, {"deletes", s2_deletes}};
+    for (int i = 0; i < N(s2); i++) if (!strcmp(argv[1], s2[i].what)) { s2[i].run(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
+    if (!strcmp(argv[1], "list") || !strcmp(argv[1], "looklist")) return lists(argc, argv);
+#endif
     if (!strcmp(argv[1], "make")) { make_old(); return !old_whole(); }
     if (!strcmp(argv[1], "afresh") || !strcmp(argv[1], "erase")) {   // the game's start after a mount: deletes all and writes on, stopped before one change to the disk
         mount_save(); steps = 0; stop_at = argc > 3 ? atol(argv[3]) : -1; if (argc > 4) full_at = atol(argv[4]); if (argc > 5) full_n = atol(argv[5]);
@@ -347,6 +457,10 @@ int main(int argc, char **argv) {   // <what> <save folder> [STOP_AT [FULL_AT [F
         if ((e = getenv("TRACE"))) trace = fopen(e, "wb");
         syncs = 0; Result r = h_fs_Commit("save");
         return r == RES_OK ? 0 : notices ? 1 : 2;
+    }
+    if (!strcmp(argv[1], "open")) {   // the next start only reads: what it finds (as look), nothing written
+        if (mount_save() || g_mnt[0].ro || has("save:/a") != !is("a", NULL) || has("save:/d/b") != !is("d/b", NULL)) return 14;
+        return old_whole() ? 10 : new_whole() ? 11 : none() ? 12 : edit_whole(1) ? 16 : edit_whole(0) ? 17 : 13;
     }
     if (!strcmp(argv[1], "folders")) { make_old(); for (int i = 0; i < 30; i++) { char f[64]; snprintf(f, sizeof f, "save:/f%d", i); h_fs_CreateDirectory(f); strcat(f, "/x"); put(f, "x"); } return h_fs_Commit("save") != RES_OK; }
     if (!strcmp(argv[1], "look")) {   // the next start: 10 the old save, 11 the new one, 12 none, 13 a mix, 16 edit's, 17 mixed's
@@ -385,7 +499,7 @@ def source(host):
     if s1: parts.append('static int sd_view_has(const char *p) { (void)p; return 0; }\n')
     parts += [between(fs, 'static Result err_res(', '// ---------- Mount'), between(fs, 'static const char *cache_dir(', '\n') + '\n',
               between(fs, 'HLE_FORCE("_ZN2nn2fs17MountCacheStorageEPKci"', 'HLE_FORCE("_ZN2nn2fs17MountCacheStorageEPKc"'),
-              between(fs, 'static Result commit_mount_locked(' if s1 else 'enum { COMMIT_ERR_NONE', '// A mount list is atomic only'),
+              between(fs, 'static Result commit_mount_locked(' if s1 else 'enum { COMMIT_ERR_NONE', '// A mount list is atomic only' if s1 else '// The overload with a CommitOption'),
               between(fs, '// ---------- Path operations', '// file data cache (a global'),
               between(fs, 'HLE_FORCE("_ZN2nn2fs15DeleteDirectoryEPKc"', 'HLE_FORCE("_ZN2nn2fs12GetEntryTypeE')]
     opened = between(fs, '    int w = mode &' if s1 else '    const int w = mode &', '    struct stat st; fstat(fd, &st);')   # OpenFile past its image mounts
@@ -394,7 +508,7 @@ def source(host):
                  'static Result open_file(int *out, const char *path, int mode) {\n' + opened + '    *out = fd; return RES_OK;\n}\n')
     if not s1: parts.append(between(fs, 'static int host_mounted(', 'HLE_FORCE('))
     parts.append(between(fs, '// 3DECKER-NX: with one user an Unmount leaves', '// ---------- Files'))
-    return HEAD + '\n' + '\n'.join(parts) + '\n' + plat + MAIN
+    return ('' if s1 else '#define DM_S2 1\n') + HEAD + '\n' + '\n'.join(parts) + '\n' + plat + MAIN
 
 
 def build(host, d):

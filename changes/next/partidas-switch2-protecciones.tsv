@@ -1,0 +1,9 @@
+games	-
+area	partidas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Switch 2: la partida está mejor protegida. Los juegos que guardan dos partidas a la vez ya las guardan; si el almacenamiento falla al borrar o mover un archivo, se conserva la partida anterior completa, y un juego no escribe sobre una partida cuya restauración quedó a medias. En prueba.
+pt	Switch 2: o save está mais protegido. Os jogos que gravam dois saves ao mesmo tempo agora gravam os dois; se o armazenamento falha ao apagar ou mover um arquivo, o save anterior fica inteiro, e um jogo não grava sobre um save cuja restauração ficou pela metade. Em teste.
+en	Switch 2: saves are better protected. Games that write two saves at once now get both saved; if the storage fails to delete or move a file, the earlier save stays whole, and a game does not write over a save whose restore was left halfway. Being tested.
+source	s2/dm/host/hle_fs.c; Asterwake b69dc68ba, c4f85230f, 6406c8fdd, 5e8b1bfcf; not run on a phone
