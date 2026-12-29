@@ -29,6 +29,7 @@ final class ConsoleIntro {
             case PSP: return "PSP";
             case SmallFiles.WS: return "WonderSwan";
             case SmallFiles.NGP: return "Neo Geo Pocket";
+            case SmallFiles.LYNX: return "Atari Lynx";
             default: return "Nintendo 3DS";
         }
     }
@@ -163,6 +164,12 @@ final class ConsoleIntro {
                 : "Neo Geo Pocket and Neo Geo Pocket Color games play inside the app, with on-screen buttons or a controller."
                 + "\n\nIt reads games as .ngp and .ngc, or one inside a .zip. No BIOS is needed."
                 + "\n\nThe console's Option button is Start (+).";
+        else if (SmallFiles.LYNX.equals(key)) play = es ? "Los juegos de Atari Lynx se juegan en la app, con botones en pantalla o con un mando."
+                + "\n\nLee juegos en .lnx y .lyx, o uno dentro de un .zip. No hace falta BIOS."
+                + "\n\nLos botones Option 1 y Option 2 de la consola son L y R, y Pause es Start (+). Algunos juegos se juegan con la consola de pie: si la imagen sale de lado, toca Girar la imagen en el menú del juego."
+                : "Atari Lynx games play inside the app, with on-screen buttons or a controller."
+                + "\n\nIt reads games as .lnx and .lyx, or one inside a .zip. No BIOS is needed."
+                + "\n\nThe console's Option 1 and Option 2 buttons are L and R, and Pause is Start (+). Some games are played with the console held upright: if the picture lies on its side, tap Turn the picture in the game's menu.";
         return play + (es ? "\n\nLas partidas se guardan solas en la carpeta " + key + "/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
                 + "\n\nEs nuevo: todavía no lo hemos probado en un teléfono."
                 + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
@@ -181,7 +188,7 @@ final class ConsoleIntro {
         if (SEGA.equals(key)) return segaText(es);
         if (PS1.equals(key)) return ps1Text(es);
         if (PSP.equals(key)) return pspText(es);
-        if (SmallFiles.WS.equals(key) || SmallFiles.NGP.equals(key)) return smallText(key, es);
+        if (SmallFiles.WS.equals(key) || SmallFiles.NGP.equals(key) || SmallFiles.LYNX.equals(key)) return smallText(key, es);
         if (NES.equals(key) || SNES.equals(key)) return nesText(SNES.equals(key), es);
         String files, add, extra = "";
         switch (key) {

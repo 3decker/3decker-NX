@@ -21,10 +21,12 @@ final class SmallGame {
     final Small.Console console;
     private final Activity a;
     private String saveName;
-    private boolean own;    // the game's own way is upright (SmallFiles.upright)
-    private int turn;       // 0 as the console is held; 1 upright
+    private final boolean ws;
+    private int own;        // the game's own way (SmallFiles.held)
+    private int turn;       // 0 sideways, 1 upright; Atari Lynx: 1 upright to the left, 2 to the right
+    private boolean unsaid; // the file does not say it and the player has not chosen: the core knows some
 
-    SmallGame(Activity a, Small.Console console) { this.a = a; this.console = console; }
+    SmallGame(Activity a, Small.Console console) { this.a = a; this.console = console; ws = SmallFiles.WS.equals(console.key); }
 
     private SharedPreferences kept() { return a.getSharedPreferences(TURNED, Activity.MODE_PRIVATE); }
 
@@ -34,8 +36,9 @@ final class SmallGame {
     GLRetroViewData data(String saveName, byte[] rom) {
         if (!SmallFiles.image(console.key, rom)) return null;
         this.saveName = saveName;
-        own = SmallFiles.upright(console.key, rom);
-        turn = kept().getInt(key(), own ? 1 : 0);
+        own = SmallFiles.held(console.key, rom);
+        turn = kept().getInt(key(), own);
+        unsaid = SmallFiles.unsaid(console.key, rom) && !kept().contains(key());
         GLRetroViewData data = new GLRetroViewData(a);
         data.setCoreFilePath(console.core);
         data.setGameFileBytes(rom);
@@ -44,21 +47,26 @@ final class SmallGame {
     }
 
     /** Whether the console is held upright for some games: only then is there a picture to turn */
-    boolean turns() { return SmallFiles.WS.equals(console.key); }
+    boolean turns() { return ws || SmallFiles.LYNX.equals(console.key); }
 
     /** The core's options (its own keys). Neo Geo Pocket: the games in English where they have it. WonderSwan: the picture the way the game wants it, the buttons with it; five of the console's 75 pictures a second for each four shown at 60 */
     private Variable[] variables() {
         if (SmallFiles.NGP.equals(console.key)) return new Variable[] {new Variable("ngp_language", "english", null)};
+        if (SmallFiles.LYNX.equals(console.key)) return new Variable[] {turned(), new Variable("handy_refresh_rate", "60", null)};
         return new Variable[] {turned(), new Variable("wswan_rotate_keymap", "auto", null), new Variable("wswan_60hz_mode", "enabled", null)};
     }
 
     /** The option that turns the picture */
-    private Variable turned() { return new Variable("wswan_rotate_display", turn == 1 ? "portrait" : "landscape", null); }
+    private Variable turned() {
+        if (!ws) return new Variable("handy_rot", unsaid ? "Auto" : turn == 1 ? "270" : turn == 2 ? "90" : "None", null);
+        return new Variable("wswan_rotate_display", turn == 1 ? "portrait" : "landscape", null);
+    }
 
     /** The pause menu's Turn the picture: the next way, kept for this game; the option to give the core */
     Variable turn() {
-        turn = 1 - turn;
-        if (turn == (own ? 1 : 0)) kept().edit().remove(key()).apply(); else kept().edit().putInt(key(), turn).apply();
+        unsaid = false;
+        turn = (turn + 1) % (ws ? 2 : 3);
+        if (turn == own) kept().edit().remove(key()).apply(); else kept().edit().putInt(key(), turn).apply();
         return turned();
     }
 
@@ -71,13 +79,15 @@ final class SmallGame {
 
     /** The cross and the menu; a WonderSwan held sideways has its other four direction buttons (Y) over it */
     RadialGamePad left() {
-        return SmallPads.left(a, turns() && turn == 0, new int[] {8}, new int[] {GbaBridge.MENU}, new String[] {"≡"}, new String[] {say("Menu")});
+        return SmallPads.left(a, ws && turn == 0, new int[] {8}, new int[] {GbaBridge.MENU}, new String[] {"≡"}, new String[] {say("Menu")});
     }
 
     /** The console's own buttons: the RetroPad's keys the core reads them from */
     RadialGamePad right() {
         if (SmallFiles.NGP.equals(console.key))   // its A is the left one, the RetroPad's B
             return SmallPads.right(a, new int[] {A, B}, new String[] {"B", "A"}, 30, new int[] {8}, new int[] {START}, new String[] {"+"}, new String[] {"Option"});
+        if (SmallFiles.LYNX.equals(console.key))
+            return SmallPads.right(a, new int[] {A, B}, new String[] {"A", "B"}, 30, new int[] {3, 4, 8}, new int[] {L, R, START}, new String[] {"O1", "O2", "+"}, new String[] {"Option 1", "Option 2", say("Pause")});
         if (turn == 1)   // held upright: the cross is Y, and the four X buttons are under the right thumb (X1 is the console's upper one, now at the left)
             return SmallPads.right(a, new int[] {A, X, Y, B}, new String[] {"X3", "X2", "X1", "X4"}, 0, new int[] {3, 4, 8}, new int[] {L, R, START}, new String[] {"A", "B", "+"}, new String[] {"A", "B", say("Start")});
         return SmallPads.right(a, new int[] {A, B}, new String[] {"A", "B"}, 30, new int[] {8}, new int[] {START}, new String[] {"+"}, new String[] {say("Start")});
@@ -86,10 +96,10 @@ final class SmallGame {
     // ---- A controller ----
 
     /** A controller's key as the RetroPad's the core reads (GbaActivity.retroKey: by place). A WonderSwan held sideways has Y on L1, R1, L2 and R2 too */
-    int key(int k) { return turns() && turn == 0 && (k == L2 || k == R2) ? k : GbaActivity.retroKey(k); }
+    int key(int k) { return ws && turn == 0 && (k == L2 || k == R2) ? k : GbaActivity.retroKey(k); }
 
     /** The second cross's keys, up, right, down, left; null on a console without one: the ones the core reads Y from (sideways), or the X buttons (upright): the right stick is them */
-    int[] second() { return !turns() ? null : turn == 0 ? new int[] {R2, R, L2, L} : new int[] {X, A, B, Y}; }
+    int[] second() { return !ws ? null : turn == 0 ? new int[] {R2, R, L2, L} : new int[] {X, A, B, Y}; }
 
     interface Send { void key(int key, boolean down); }
 

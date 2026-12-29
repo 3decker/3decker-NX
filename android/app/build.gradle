@@ -89,7 +89,7 @@ def nxPs1 = nxGba && nxPs1Aar.isFile()
 // 3DECKER-NX: PSP (PPSSPP), the same way (android/psplib/README.md): src/psp/java, else src/nopsp/java
 def nxPspAar = new File(projectDir, '../psplib/psp-ppsspp.aar')
 def nxPsp = nxGba && nxPspAar.isFile()
-// 3DECKER-NX: the small consoles (WonderSwan, Neo Geo Pocket), one AAR, the same way (android/smalllib/README.md): src/small/java, else src/nosmall/java
+// 3DECKER-NX: the small consoles (WonderSwan, Neo Geo Pocket, Atari Lynx), one AAR, the same way (android/smalllib/README.md): src/small/java, else src/nosmall/java
 def nxSmallAar = new File(projectDir, '../smalllib/small-consoles.aar')
 def nxSmall = nxGba && nxSmallAar.isFile()
 def nxOldAndroid = nxLegacy || nxMali   // 3DECKER-NX: Android 10 (API 29) and up

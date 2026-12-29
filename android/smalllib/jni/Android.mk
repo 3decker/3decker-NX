@@ -36,3 +36,17 @@ LOCAL_SRC_FILES      := $(SOURCES_CXX) $(SOURCES_C)
 LOCAL_CFLAGS         := -O2 -DNDEBUG -fsigned-char -fwrapv $(INCFLAGS) $(FLAGS) -DWANT_NGP_EMU -D__LIBRETRO__ -DMEDNAFEN_VERSION_NUMERIC=926 -DINLINE=inline -DGIT_VERSION=\"\"
 LOCAL_LDFLAGS        := -Wl,-version-script=$(CORE_DIR)/link.T
 include $(BUILD_SHARED_LIBRARY)
+
+# ---- Atari Lynx: Handy. src/lynxdec.cpp is ours, in place of its lynxdec.cpp (README.md) ----
+CORE_DIR    := $(SMALL_SRC)/handy
+SOURCES_C   :=
+SOURCES_CXX :=
+FLAGS       :=
+include $(CORE_DIR)/Makefile.common
+include $(CLEAR_VARS)
+LOCAL_MODULE         := handy_libretro_android
+LOCAL_SHORT_COMMANDS := true
+LOCAL_SRC_FILES      := $(filter-out %/lynxdec.cpp,$(SOURCES_CXX)) $(SOURCES_C) $(LOCAL_PATH)/../src/lynxdec.cpp
+LOCAL_CFLAGS         := -O2 -DNDEBUG -fsigned-char -fwrapv $(INCFLAGS) $(FLAGS) -I$(SMALL_SRC)/small-build/gen -DANDROID -D__LIBRETRO__ -DHAVE_STRINGS_H -DHAVE_STDINT_H -DWANT_CRC32 -DGIT_VERSION=\"\"
+LOCAL_LDFLAGS        := -Wl,-version-script=$(CORE_DIR)/libretro/link.T
+include $(BUILD_SHARED_LIBRARY)

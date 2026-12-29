@@ -10,6 +10,7 @@ Status: played by nobody on a phone yet, and no commercial game was tried. On a 
 |---|---|---|
 | WonderSwan, WonderSwan Color | Beetle WonderSwan | With a small program made for this check: picture, both ways up, every button both ways, sound, battery memory, save states after a restart. Saves in an EEPROM and the clock of some cartridges were not run |
 | Neo Geo Pocket, Neo Geo Pocket Color | Beetle NeoPop | With a small program made for this check: picture in colour and in grey, buttons, sound, what a game writes on its cartridge (both ways a game can write), save states after a restart |
+| Atari Lynx | Handy | With demos of [new_bll](https://github.com/42Bastian/new_bll) and [lynx_hacking](https://github.com/42Bastian/lynx_hacking) (Apache-2.0): starting from a cartridge, picture, turning it, buttons, sound, an EEPROM's save, save states after a restart |
 
 ## Pins
 
@@ -17,6 +18,7 @@ Status: played by nobody on a phone yet, and no commercial game was tried. On a 
 |---|---|---|
 | [libretro/beetle-wswan-libretro](https://github.com/libretro/beetle-wswan-libretro) | `77d26500ac23f7d30ecfd4014a9ce2bdcbe67963` | GPL-2.0-or-later; inside it the NEC V30MZ emulator (its author asks for a credit), Blip_Buffer LGPL-2.1-or-later, libretro-common MIT |
 | [libretro/beetle-ngp-libretro](https://github.com/libretro/beetle-ngp-libretro) | `a50d5ac288a81f2104ddf43195a4efdd15c72227` | GPL-2.0-or-later; inside it T6W28_Apu and Blip_Buffer LGPL-2.1-or-later, libretro-common MIT |
+| [libretro/libretro-handy](https://github.com/libretro/libretro-handy) | `bc55d462f0b2d6b073ea93dc552ebd73cec60fd1` | zlib; inside it Stereo_Buffer GPL-2.0-or-later, Blip_Buffer LGPL-2.1-or-later, libretro-common MIT |
 | [Swordfish90/RadialGamePad](https://github.com/Swordfish90/RadialGamePad) (only its classes, for `SmallBridge`) | `aed3bc77661ce400f580013571840332ca5f4a22` | GPL-3.0 |
 
 All of it can go in a GPL-3.0 app. The notices are in the APK: `beetle-GPL-2.0.txt`, `small-consoles-libraries.txt`.
@@ -34,10 +36,16 @@ The patches, marked `3DECKER-NX` in the source:
 
 - `ngp.patch`: a game saves by writing on its cartridge. NeoPop kept that in a file of its own, from a list of blocks that could not hold a whole 64 KB one; now it is the pages
   that differ from the game's file, handed to the app like any battery save (up to 256 KB) and kept in the save states with every bound checked. The game is taken from memory, not from a path.
+- `handy.patch`: a cartridge's EEPROM is handed to the app like any battery save, with no file of the core's; the game is taken from memory; a loader told longer than its room,
+  chips of an unknown size and a file shorter than it says no longer read or write outside; a file that is no game does not fill the log.
+
+`src/lynxdec.cpp`, ours, decodes a Lynx cartridge's loader. Handy's own file for that comes from a forum and gives no licence, so it is not built; only the console's public number is read
+from it when the library is made. Both gave the same bytes for 2000 random loaders.
 
 ## Left out
 
 - **RACE** (Neo Geo Pocket): one of its files allows only non-commercial use, which the GPL-3.0 this app is under does not allow to be added.
+- A few of the first **Atari Lynx** cartridges have no loader of their own and need the console's BIOS: the app says that the file cannot be read.
 
 ## In the app
 

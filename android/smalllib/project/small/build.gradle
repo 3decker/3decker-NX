@@ -5,7 +5,7 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
-for (so in ['libmednafen_wswan_libretro_android.so', 'libmednafen_ngp_libretro_android.so'])
+for (so in ['libmednafen_wswan_libretro_android.so', 'libmednafen_ngp_libretro_android.so', 'libhandy_libretro_android.so'])
     if (!file("jniLibs/arm64-v8a/$so").isFile()) throw new GradleException("no jniLibs/arm64-v8a/$so: build_small.ps1 builds the cores first")
 
 android {

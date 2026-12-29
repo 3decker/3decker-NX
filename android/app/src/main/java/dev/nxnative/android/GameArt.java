@@ -575,6 +575,7 @@ final class GameArt {
                 : "SCD".equals(sub) ? "Sega_-_Mega-CD_-_Sega_CD" : "32X".equals(sub) ? "Sega_-_32X" : "PS1".equals(sub) ? "Sony_-_PlayStation"
                 : "WS".equals(sub) ? "Bandai_-_WonderSwan" : "WSC".equals(sub) ? "Bandai_-_WonderSwan_Color"
                 : "NGP".equals(sub) ? "SNK_-_Neo_Geo_Pocket" : "NGC".equals(sub) ? "SNK_-_Neo_Geo_Pocket_Color"
+                : "LYNX".equals(sub) ? "Atari_-_Lynx"
                 : "Nintendo_-_Game_Boy";
     }
 

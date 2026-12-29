@@ -931,7 +931,7 @@ public final class GbaActivity extends ComponentActivity {
         play.autosaveOff();   // this is the last write until the game is back on the screen
         try {
             byte[] now = view.serializeSRAM(false);
-            if ((sega || small != null) && battery.bytes() == null && DiscFiles.blank(now)) return;   // 3DECKER-NX: a cartridge without a battery: the core hands over empty memory
+            if ((sega && DiscFiles.blank(now) || small != null && SmallFiles.blank(small.console.key, now)) && battery.bytes() == null) return;   // 3DECKER-NX: a cartridge without a battery: the core hands over empty memory
             boolean written = battery.write(now);
             play.battery(now, written);
         } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
@@ -1000,7 +1000,7 @@ public final class GbaActivity extends ComponentActivity {
             items.add(Lang.any(this, "Use my console's BIOS")); acts.add(() -> { wantBios = "bios.bin"; pickBios(); });
         }
         if (psp && loaded) { items.add(Lang.any(this, "Frame skip")); acts.add(this::pspSkip); }
-        if (small != null && small.turns()) { items.add(Lang.any(this, "Turn the picture")); acts.add(this::smallTurn); }
+        if (small != null && loaded && small.turns()) { items.add(Lang.any(this, "Turn the picture")); acts.add(this::smallTurn); }
         items.add(padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons")); acts.add(() -> showPads(padsHidden));
         items.add(Lang.any(this, "Button size and place")); acts.add(() -> { padSheet = true; if (padsHidden) showPads(true); RetroPads.sheet(this, padKey(), () -> { RetroPads.apply(this, padKey(), left, right); place(); },
                 () -> { padSheet = false; resumeAfterMenu(); }); });

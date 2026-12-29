@@ -22,6 +22,7 @@ if (-not (Test-Path $ndk)) { throw "missing $ndk (SDK Manager: NDK 28.2.13676358
 $pins = @(
     @{ Dir = 'wswan'; Url = 'https://github.com/libretro/beetle-wswan-libretro.git'; Commit = '77d26500ac23f7d30ecfd4014a9ce2bdcbe67963'; Lib = 'mednafen_wswan' },
     @{ Dir = 'ngp'; Url = 'https://github.com/libretro/beetle-ngp-libretro.git'; Commit = 'a50d5ac288a81f2104ddf43195a4efdd15c72227'; Lib = 'mednafen_ngp' },
+    @{ Dir = 'handy'; Url = 'https://github.com/libretro/libretro-handy.git'; Commit = 'bc55d462f0b2d6b073ea93dc552ebd73cec60fd1'; Lib = 'handy' },
     @{ Dir = 'RadialGamePad'; Url = 'https://github.com/Swordfish90/RadialGamePad.git'; Commit = 'aed3bc77661ce400f580013571840332ca5f4a22' }
 )
 New-Item -ItemType Directory -Force $Src | Out-Null
@@ -57,6 +58,11 @@ foreach ($p in $pins) {
 
 # 1. The cores: ndk-build with jni/Android.mk, arm64-v8a, 16 KB pages
 $out = Join-Path $Src 'small-build'
+# src/lynxdec.cpp takes the Lynx's public modulus from Handy's own file, which is not built (README.md)
+$mod = [regex]::Match((Get-Content (Join-Path $Src 'handy\lynx\lynxdec.cpp') -Raw), 'lynx_public_mod\[CHUNK_LENGTH\] = \{([^}]*)\}')
+if (-not $mod.Success) { throw 'no lynx_public_mod in handy\lynx\lynxdec.cpp' }
+New-Item -ItemType Directory -Force (Join-Path $out 'gen') | Out-Null
+[IO.File]::WriteAllText((Join-Path $out 'gen\lynx_public_mod.inc'), $mod.Groups[1].Value)
 $fwd = { param($x) $x -replace '\\', '/' }
 & (Join-Path $ndk 'ndk-build.cmd') "NDK_PROJECT_PATH=$(& $fwd $out)" "APP_BUILD_SCRIPT=$(& $fwd (Join-Path $here 'jni\Android.mk'))" `
     "NDK_APPLICATION_MK=$(& $fwd (Join-Path $here 'jni\Application.mk'))" "SMALL_SRC=$(& $fwd $Src)" "-j$Jobs"
