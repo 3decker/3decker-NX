@@ -24,7 +24,7 @@ class OnTheJvm(unittest.TestCase):
         stub = cls.tmp / 'BuildConfig.java'   # Readiness reads it and OnlineEnv
         stub.write_text('package dev.nxnative.android;\npublic final class BuildConfig { public static final String NX_FLAVOR = "standard"; }\n', encoding='utf-8', newline='')
         javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp)] + [str(J / f'{n}.java') for n in
-                    ('ReportList', 'Feedback', 'ReportHints', 'Recommend', 'FrameCap', 'Upscalers', 'Readiness', 'SettingKeys', 'KnownDrivers')] + [str(stub), str(REPO / 'android/app/src/main/java/dev/peanuts/online/OnlineEnv.java'), str(TEST)], check=True)
+                    ('ReportList', 'Feedback', 'NewLines', 'ReportHints', 'Recommend', 'FrameCap', 'Upscalers', 'Readiness', 'SettingKeys', 'KnownDrivers')] + [str(stub), str(REPO / 'android/app/src/main/java/dev/peanuts/online/OnlineEnv.java'), str(TEST)], check=True)
         r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', str(cls.tmp), 'dev.nxnative.android.ReportListJvmTest'],
                         capture_output=True, encoding='utf-8')
         assert r.returncode == 0, r.stderr

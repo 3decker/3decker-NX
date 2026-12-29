@@ -1,0 +1,88 @@
+"""What a report carries of the Switch 2 engine's log: nothing the engine writes only since 2.0.5 goes with it until the owner says so (Feedback.logKinds, kind engine2).
+A line added to that engine makes the first test fail: dm/tools/report_lines.py --write puts it in NewLines.java, so that it stays on the phone too."""
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
+import javarun  # noqa: E402
+import report_lines  # noqa: E402
+
+JAVA = report_lines.ROOT / 'android/app/src'
+P = 'java/dev/nxnative/android'
+
+
+def sample(fmt, n=0):
+    """A line as the format makes it"""
+    def value(m):
+        c = m.group(0)[-1]
+        return '%' if c == '%' else ('gate', 'compute 5', '')[n % 3] if c == 's' else ('7f12a0', '0')[n % 2] if c in 'xXp' else ('12.5', '-0.1')[n % 2] if c in 'fgeE' else ('42', '-1')[n % 2]
+    return report_lines.CONV.sub(value, fmt)
+
+
+class Lines(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls): cls.rows = report_lines.new_texts()
+
+    def test_the_apps_list_is_the_sources(self):
+        self.assertEqual(report_lines.OUT.read_text(encoding='utf-8').replace('\r', ''), report_lines.java(self.rows),
+                         'the Switch 2 engine writes other lines than NewLines.java has: run python dm/tools/report_lines.py --write')
+
+    def test_reader(self):
+        t = ('x\nLOG("[RED] a %d "\n    "b", 1); // LOG("no")\n// LOG("no")\nVRED_ONCE("c %" PRIu64 " d", v);\nfprintf(stderr, "[dm] e\\n"); fprintf(f, "no");\n'
+             'snprintf(b, n, "; g %d", 1); snprintf(p, n, "%s/x y.bin", d); if (LOG_ON(vk)) x("no");\n')
+        self.assertEqual(report_lines.texts([('s2/dm/host/x.c', t)]), {'a %d b': ('s2/dm/host/x.c:2', 'line'), 'c %s d': ('s2/dm/host/x.c:5', 'line'), 'e': ('s2/dm/host/x.c:6', 'line'),
+                                                                     '; g %d': ('s2/dm/host/x.c:7', 'piece')})
+        self.assertEqual(report_lines.texts([('X.java', 'n("[nxlaunch] h " + i);\n// "[nxlaunch] no"\n')]), {'[nxlaunch] h ': ('X.java:1', 'java')})
+
+    def test_kinds_word_is_not_there(self):
+        kinds = re.search(r'static String logKinds = "([^"]*)"', (JAVA / 'main' / P / 'Feedback.java').read_text(encoding='utf-8')).group(1).split()
+        self.assertNotIn('engine2', kinds, "sending them needs the owner's yes")
+
+
+@unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+class Reports(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix='reportlines_'))
+        srcs = [JAVA / 'main' / P / f'{n}.java' for n in ('Feedback', 'SendOnce', 'NewLines')] + [JAVA / 'jvmtest' / P / 'ReportLinesJvmTest.java']
+        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), *map(str, srcs)], check=True)
+        cls.rows = report_lines.new_texts()
+
+    @classmethod
+    def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def sent(self, lines, *words):
+        (self.tmp / 'in.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='')
+        r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.ReportLinesJvmTest',
+                         str(self.tmp / 'in.txt'), *words], capture_output=True, encoding='utf-8')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = [l.split('\t', 1) for l in r.stdout.splitlines()]
+        self.assertEqual(len(out), len(lines)); return out
+
+    def test_no_new_line_goes(self):
+        for n in range(6):
+            tag = ('[dm] ', '[dm] [RED] vk: ', '[dm] [vk] ', '12-29 05:01:02.003  4321  4400 I nx: [dm] ', '[dm] [RED] ', '[dm] [nvn] ')[n]
+            lines = [('' if f.startswith('[nxlaunch]') else tag) + sample(f, n) for f, _, how in self.rows if how != 'piece']
+            for l, (kind, text) in zip(lines, self.sent(lines)): self.assertEqual((kind, text), ('engine2', ''), l)
+
+    def test_with_the_word_they_go(self):
+        lines = ['[dm] [vk] ' + sample(f) for f, _, how in self.rows if how == 'line' and 'key' not in f.lower()][:80]
+        for l, (_, text) in zip(lines, self.sent(lines, 'engine2')): self.assertNotEqual(text, '', l)
+
+    def test_an_older_line_goes_without_its_new_pieces(self):
+        pieces = [f for f, _, how in self.rows if how == 'piece' and f[0] in ';,']
+        self.assertTrue(pieces)
+        got = self.sent([f'[dm] [vk] pace up to frame 300: 30.0 fps{sample(f, n)}; the rest 1.5 ms' for n in (0, 1) for f in pieces])
+        for f, (kind, text) in zip(pieces * 2, got): self.assertEqual((kind, text), ('null', '[dm] [vk] pace up to frame 300: 30.0 fps; the rest 1.5 ms'), f)
+
+    def test_what_went_before_still_goes(self):
+        lines = ['[nxlaunch] settings: x', '[dm] [vk] driver: turnip Mesa driver (Mesa 27.0.0), driver ID 18', '[dm] CRASH signal 11', '[dm] audio #1 AAudio stream: 48000 Hz',
+                 '[dm] [RED] vk: GPU hang: gate 5 (submission 9) pending: its event 0x7f wants 1 1 and holds 0; made 3.0 ms before; the GPU had done the work before it (tick 4, done 4) x',
+                 '[dm] [RED] vk: GPU hang: device lost; fence 12 not reached in 5.0 s (done up to 11, 13 handed to the queue, 13 reserved): nothing more is submitted, every fence reads as done']
+        for l, (kind, text) in zip(lines, self.sent(lines)): self.assertNotEqual(kind, 'engine2', l); self.assertTrue(text, l)
+
+
+if __name__ == '__main__': unittest.main()

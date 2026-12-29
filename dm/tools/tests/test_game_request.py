@@ -25,7 +25,7 @@ class OnTheJvm(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='gamerequest_'))
-        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp), str(J / 'Feedback.java'), str(J / 'GameRequest.java'), str(TEST)], check=True)
+        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp), str(J / 'Feedback.java'), str(J / 'NewLines.java'), str(J / 'GameRequest.java'), str(TEST)], check=True)
         r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', str(cls.tmp), 'dev.nxnative.android.GameRequestJvmTest'],
                         capture_output=True, encoding='utf-8')
         assert r.returncode == 0, r.stderr

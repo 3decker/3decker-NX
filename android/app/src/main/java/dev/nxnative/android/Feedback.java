@@ -4,6 +4,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -66,7 +67,7 @@ final class Feedback {
      *  hung and in which submission goes as before), driver (DRIVER), save (saves' errors and waits), memory (memory pools and copies), other (the rest of NEW_RED and NEW_REST).
      *  Not in it, as nobody agreed to send it yet: copies (UNCHANGED, a part of the "pace cost" line on a Mali; without the word the line goes as in 2.0.4),
      *  image (KIND_IMAGE: which copies between images a Vulkan game makes, vka_guest_fix.h gx_copy_seen; which shader or program the phone's OpenGL refuses in a game that uses
-     *  NVN too, vka_glcheck.h). With the word, the image lines from the middle of the log go too, inside the same LOG_NEW */
+     *  NVN too, vka_glcheck.h), engine2 (NewLines: every line the Switch 2 engine writes since 2.0.5, and the pieces its older lines got). With the word image, the image lines from the middle of the log go too, inside the same LOG_NEW */
     static String logKinds = "hang driver save memory other";   // not final: the tests take words out
     private static final Pattern KIND_SAVE = Pattern.compile("\\[RED\\] save commit: |user's save has |\\bthe save (?:is still in use |.* is in use \\(a backup|was free after )|\\bfs rename to a read-only");
     private static final Pattern KIND_IMAGE = Pattern.compile("\\[vk\\] guest copy kind \\d+: |\\[RED\\] \\[gl\\] beside NVN: ");
@@ -74,8 +75,63 @@ final class Feedback {
 
     private static final Pattern UNCHANGED = Pattern.compile("; copied again unchanged \\d+ % of \\d+ MB looked at \\([^()]*\\)");   // vk_android_mali vka_mem.c vka_mali_up_share
 
+    // ---- NewLines: the texts are formats as in C; a line is looked up by its first letters ----
+    private static final Pattern CONV = Pattern.compile("%(?:%|[-+ #0]*(?:\\*|\\d+)?(?:\\.(?:\\*|\\d+))?(?:hh|h|ll|l|z|j|t|L)?[a-zA-Z])");
+    private static final String[] TAGS = {"[dm] ", "[RED] ", "vk: ", "[vk] ", "[nvn] "};   // report_lines.py TAGS
+    private static final int FIRST = 6;   // letters of the look-up
+    private static final java.util.Map<String, java.util.List<Object>> NEW2 = new java.util.HashMap<>();   // the first letters ("": it starts with a value) → a text without values, or its pattern
+    private static final java.util.List<String> PIECE_KEYS = new java.util.ArrayList<>();
+    private static final java.util.List<Pattern> PIECE = new java.util.ArrayList<>();
+    static {
+        for (String f : NewLines.LINES) {
+            String head = head(f), key = head.length() < FIRST ? "" : head.substring(0, FIRST);
+            java.util.List<Object> to = NEW2.get(key); if (to == null) NEW2.put(key, to = new java.util.ArrayList<>());
+            to.add(f.equals(head) ? head : pattern(f, ".*"));
+        }
+        for (String f : NewLines.PIECES) {
+            String best = "";
+            for (String s : CONV.split(f)) if (s.length() > best.length()) best = s;
+            PIECE_KEYS.add(best); PIECE.add(pattern(f, "[^;]*"));
+        }
+    }
+
+    private static String head(String format) { Matcher m = CONV.matcher(format); return m.find() ? format.substring(0, m.start()) : format; }
+
+    private static Pattern pattern(String format, String lastWords) {
+        StringBuilder b = new StringBuilder(); Matcher m = CONV.matcher(format); int at = 0;
+        while (m.find()) {
+            if (m.start() > at) b.append(Pattern.quote(format.substring(at, m.start())));
+            char c = format.charAt(m.end() - 1);
+            b.append(c == '%' ? "%" : c == 's' ? m.end() == format.length() ? lastWords : ".*?" : " *[-+.\\w()]+"); at = m.end();   // (nil), -0.5, 1e+06
+        }
+        if (at < format.length()) b.append(Pattern.quote(format.substring(at)));
+        return Pattern.compile(b.toString());
+    }
+
+    /** Whether the Switch 2 engine writes this line only since 2.0.5 */
+    private static boolean engine2(String l) {
+        int at = Integer.MAX_VALUE;   // what logcat puts before it is not the engine's
+        for (String t : new String[] {"[dm] ", "[RED] ", "[nxlaunch] "}) { int i = l.indexOf(t); if (i >= 0) at = Math.min(at, i); }
+        if (at == Integer.MAX_VALUE) at = 0;
+        for (boolean more = true; more; ) { more = false; for (String t : TAGS) if (l.startsWith(t, at)) { at += t.length(); more = true; } }
+        String s = l.substring(at);
+        return oneOf(NEW2.get(""), s) || s.length() >= FIRST && oneOf(NEW2.get(s.substring(0, FIRST)), s);
+    }
+
+    private static boolean oneOf(java.util.List<Object> texts, String s) {
+        if (texts != null) for (Object o : texts) if (o instanceof String ? s.equals(o) : ((Pattern) o).matcher(s).matches()) return true;
+        return false;
+    }
+
+    /** An older line without the pieces the Switch 2 engine adds to it since 2.0.5 */
+    private static String withoutPieces(String l) {
+        for (int i = 0; i < PIECE.size(); i++) if (l.contains(PIECE_KEYS.get(i))) l = PIECE.get(i).matcher(l).replaceAll("");
+        return l;
+    }
+
     /** The kind of a line (logKinds' words), null for one that is none of them */
     static String kind(String l) {
+        if (engine2(l)) return "engine2";
         if (l.contains("GPU hang: ")) return HANG_BEST.matcher(l).find() || HANG_GOOD.matcher(l).find() || HANG_REST.matcher(l).find() ? "hang" : null;
         if (DRIVER.matcher(l).find()) return "driver";
         if (!NEW_RED.matcher(l).find() && !NEW_REST.matcher(l).find()) return null;
@@ -282,7 +338,7 @@ final class Feedback {
         java.util.List<String> end = new java.util.ArrayList<>(head); end.addAll(tail);
         java.util.List<Integer> out = newLeftOut(end, driver == null ? LOG_NEW : LOG_NEW - 1);   // 3DECKER-NX
         int newRoom = driver == null ? LOG_NEW : LOG_NEW - 1;   // what the lines in the head and the tail leave of LOG_NEW, for the image lines between them
-        for (String l : end) { String k = kind(l); if (k != null && !k.equals("driver")) newRoom--; }
+        for (String l : end) { String k = kind(l); if (k != null && !k.equals("driver") && !k.equals("engine2")) newRoom--; }
         image.removeAll(new java.util.HashSet<>(end));
         pre.removeAll(image); preRed.removeAll(image);   // (counted and sent once, below)
         if (!out.isEmpty()) {
@@ -474,6 +530,7 @@ final class Feedback {
     }
 
     private static void clean(String l, StringBuilder out) {
+        if (!java.util.Arrays.asList(logKinds.split(" ")).contains("engine2")) l = withoutPieces(l);
         if (l.contains("[vk] pace cost") && !java.util.Arrays.asList(logKinds.split(" ")).contains("copies")) l = UNCHANGED.matcher(l).replaceAll("");
         l = names(l);   // first: a name may hold anything the patterns below look for
         // 3DECKER-NX (report #470): the line that says why an import stopped names an NCA and a key by its name, and was left out whole as a key's line: 14 tries in

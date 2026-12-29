@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""The log lines of the Switch 2 engine that a report must not carry yet.
+
+A report takes lines of the game's log (Feedback.java logExcerpt). Sending something new needs the project owner's yes, so every line that the engine did not write in
+the version of report_lines_base.txt gets the kind "engine2" (Feedback.kind), which Feedback.logKinds does not name: it stays in the phone's log.
+
+  report_lines.py --write            NewLines.java again, after a line was added to the Switch 2 engine or taken out (test_report_lines.py says when)
+  report_lines.py --list             the lines: file:line, how it is written, text
+  report_lines.py --base REV         report_lines_base.txt again from a git revision: only when the owner agreed that everything up to REV may be sent
+
+Read from the source: the format of every log call, the pieces that are put into a line with snprintf, and the launcher's "[nxlaunch] " texts. Not seen: a new word in
+the argument of an older line's %s."""
+import argparse
+import hashlib
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = Path(__file__).with_name('report_lines_base.txt')
+OUT = ROOT / 'android/app/src/main/java/dev/nxnative/android/NewLines.java'
+TREES = ('s2/dm/host', 's2/dm/gfx', 's2/android/app/src/main', 's2/android/app/src/ondevice')
+OLDER = ('dm/host', 'dm/gfx', 'android/app/src/main', 'android/app/src/ondevice')   # for the base alone: what the Switch 1 engine writes is sent already
+SKIP = ('/tests/', '/tools/', '/ios/', '/mac/', '/third_party/', '/gen/', '/build/')
+KINDS = ('.c', '.h', '.inc', '.cpp', '.java')
+
+# What a log macro puts before the text it is given ("[dm] ", "[RED] ", "vk: ", "[vk] " and "[nvn] " are left out on both sides: Feedback's TAGS)
+BEFORE = {'CLOG': 'DM_NVN_CAPTURE: ', 'CRED': 'DM_NVN_CAPTURE: ', 'SLOG': 'save sync: ', 'SLOGQ': 'save sync: ', 'SRED': 'save sync: ', 'GLOG': '[gl] '}
+CALL = re.compile(r'\b([A-Z][A-Z0-9_]*(?:LOG|RED|ONCE)[A-Z0-9_]*|LOG|LOGQ|fprintf|snprintf|rss_log)\s*\(')
+TAGS = re.compile(r'^(?:\[dm\] |\[RED\] |vk: |\[vk\] |\[nvn\] )+')
+STR = r'"((?:[^"\\\n]|\\.)*)"'
+FILE = re.compile(r'\.(?:tsv|bin|so|png|lib|txt)$')
+CONV = re.compile(r'%(?:%|[-+ #0]*(?:\*|\d+)?(?:\.(?:\*|\d+))?(?:hh|h|ll|l|z|j|t|L)?[a-zA-Z])')
+
+# Lines whose words changed and which tell what the base's line told, or less: they go as before
+SAME = {
+    'NVN address lookup of an unknown name: %s: the game gets no function',
+    'queue idle: tick %llu not reached in %.1f s (%d): not waited for',
+    'GPU hang: %s; fence %llu not reached in %.1f s (done up to %llu, %llu handed to the queue, %llu reserved): nothing more is submitted, every fence reads as done',
+    'GPU: fence %llu not reached after %.1f s (done up to %llu, %llu handed to the queue)',
+    'submission commit on another thread than the first (fence %llu)',
+    'storage buffer at %#llx spans separate physical ranges: it is not bound',
+    'occlusion queries: DM_VK_OCCLUSION=0 not taken on Turnip with an Adreno 8xx (its GPU hangs without them; DM_VK_OCCLUSION_FORCE=1 to test): counted',
+    'DLSS stand-in: rectangles past the textures (input %d,%d %dx%d of %dx%d, output %d,%d %dx%d of %dx%d): clamped',
+    'FSR 3.1: the device lacks %s; the scene is scaled with GSR 2',
+    'FSR 3.1: setup %d; the scene is scaled with GSR 2',
+    "memory after the boot hold: anonymous %ld -> %ld MiB (the compiles' free heap given back in %.0f ms)",
+    'a %ux%u D16 depth array of %u layers made without compression (Turnip, Adreno 740: sampled after depth writes; DM_VK_D16_ARRAY_UBWC=1 keeps it)',
+    'glslc: saved a run-time compile output of %u bytes',
+    'game asks to show an error: game version mismatch',
+    'game asks to show an error: add-on content version mismatch',
+}
+SAME_HEADS = ('GPU hang: gate %llu (submission %llu) pending: ',)
+
+
+def call_texts(t):
+    """(macro, line number, format) of each call that writes a text: its first string literals, joined as the compiler does (a PRI macro between them reads as %s)"""
+    for m in CALL.finditer(t):
+        ls = t.rfind('\n', 0, m.start()) + 1
+        before = t[ls:m.start()]
+        if '//' in before or before.lstrip().startswith(('*', '/*')): continue
+        name = m.group(1)
+        if name == 'fprintf' and not re.match(r'\s*stderr\s*,', t[m.end():m.end() + 40]): continue
+        a = re.compile(r'[^";{}]*?((?:' + STR + r'\s*(?:PRI\w+\s*)?)+)', re.S).match(t, m.end())
+        if not a: continue
+        text = re.sub(r'"\s*PRI\w+', 's"', a.group(1))
+        yield name, t.count('\n', 0, m.start()) + 1, ''.join(re.findall(STR, text))
+
+
+def norm(fmt):
+    return TAGS.sub('', fmt.replace('\\n', '\n').strip('\n').replace('\n', ' ').replace('\\"', '"').replace('\\\\', '\\').replace('\\t', '\t'))
+
+
+def texts(files):
+    """{format: (where, how)} of the files [(name, text)]; how: line, piece (of a line that is put together) or java"""
+    out = {}
+    for name, t in files:
+        t = t.replace('\r', '')
+        if name.endswith('.java'):
+            for m in re.finditer(r'"((?:\[RED\] )?\[nxlaunch\] (?:[^"\\\n]|\\.)*)"', t):
+                line = t[t.rfind('\n', 0, m.start()) + 1:m.start()]
+                if '//' not in line and not line.lstrip().startswith('*'): out.setdefault(norm(m.group(1)), (f'{name}:{t.count(chr(10), 0, m.start()) + 1}', 'java'))
+            continue
+        for macro, n, fmt in call_texts(t):
+            f = norm(BEFORE.get(macro, '') + TAGS.sub('', fmt))
+            if macro == 'snprintf' and (' ' not in f or FILE.search(f)): continue   # a file's name
+            if f: out.setdefault(f, (f'{name}:{n}', 'piece' if macro == 'snprintf' else 'line'))
+    return out
+
+
+def wanted(n, trees): return n.endswith(KINDS) and n.startswith(tuple(t + '/' for t in trees)) and not any(s in n for s in SKIP)
+
+
+def tree_files():
+    for t in TREES:
+        for p in sorted((ROOT / t).rglob('*')):
+            n = p.relative_to(ROOT).as_posix()
+            if wanted(n, TREES) and p.is_file(): yield n, p.read_text(encoding='utf-8', errors='replace')
+
+
+def rev_files(rev):
+    names = subprocess.run(['git', '-C', str(ROOT), 'ls-tree', '-r', '--name-only', rev, *TREES, *OLDER], capture_output=True, check=True).stdout.decode('utf-8').split('\n')
+    for n in names:
+        if wanted(n, TREES + OLDER):
+            yield n, subprocess.run(['git', '-C', str(ROOT), 'show', f'{rev}:{n}'], capture_output=True, check=True).stdout.decode('utf-8', 'replace')
+
+
+def digest(fmt): return hashlib.sha256(fmt.encode('utf-8')).hexdigest()[:10]
+
+
+def base(): return {h for l in BASE.read_text(encoding='ascii').splitlines() if not l.startswith('#') for h in l.split()}
+
+
+def pieces(fmt): return [s.replace('%%', '%') for s in CONV.sub(lambda m: '%%' if m.group(0) == '%%' else '\0', fmt).split('\0')]
+
+
+def told(fmt): return max((len(s.strip()) for s in pieces(fmt)), default=0)
+
+
+def new_texts():
+    """[(format, where, how)] of the engine's lines that the base has not, without SAME"""
+    old = base()
+    return [(f, *w) for f, w in sorted(texts(tree_files()).items()) if digest(f) not in old and f not in SAME and not f.startswith(SAME_HEADS)
+            and told(f) >= (12 if w[1] == 'piece' else 4)]
+
+
+def quote(s): return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('\t', '\\t') + '"'
+
+
+def java(rows):
+    lines = sorted({f for f, _, how in rows if how != 'piece'}); parts = sorted({f for f, _, how in rows if how == 'piece'})
+    b = ['package dev.nxnative.android;', '',
+         '/**', ' * 3DECKER-NX: what the Switch 2 engine writes in the log since the version of dm/tools/report_lines_base.txt: Feedback keeps these lines on the phone (kind "engine2").',
+         ' * Made by dm/tools/report_lines.py --write, not by hand. The texts are formats as in C: %d, %s and the like stand for what the line says there', ' */',
+         'final class NewLines {', '    private NewLines() {}', '', '    /** Whole lines, without their tags */', '    static final String[] LINES = {']
+    b += [f'        {quote(f)},' for f in lines] + ['    };', '', '    /** Pieces that older lines have now: the line goes without them */', '    static final String[] PIECES = {']
+    b += [f'        {quote(f)},' for f in parts] + ['    };', '}', '']
+    return '\n'.join(b)
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument('--write', action='store_true'); a.add_argument('--list', action='store_true'); a.add_argument('--base', metavar='REV')
+    a = a.parse_args()
+    if a.base:
+        sha = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', '--short=9', a.base], capture_output=True, check=True, text=True).stdout.strip()
+        h = sorted({digest(f) for f in texts(rev_files(a.base))})
+        BASE.write_text(f'# What a report may carry: the log lines both engines wrote at {sha} (digests of their formats; report_lines.py --base)\n'
+                        + ''.join(' '.join(h[i:i + 14]) + '\n' for i in range(0, len(h), 14)), encoding='ascii', newline='')
+    rows = new_texts()
+    if a.write: OUT.write_text(java(rows), encoding='utf-8', newline='')
+    if a.list: sys.stdout.reconfigure(encoding='utf-8'); [print(f'{w}\t{how}\t{f}') for f, w, how in rows]
+    print(f'{len(rows)} texts of the Switch 2 engine stay on the phone', file=sys.stderr)
+
+
+if __name__ == '__main__': main()

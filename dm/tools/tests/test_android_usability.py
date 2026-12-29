@@ -53,7 +53,7 @@ class Usability(unittest.TestCase):
             self.assertEqual(r.stdout.strip(), 'ok')
 
     def test_report_answers_and_hints(self):
-        self.run_jvm('ReportHintsJvmTest', 'ReportHints', 'Feedback', 'Recommend', 'FrameCap', 'Upscalers', 'Readiness', 'SettingKeys', 'KnownDrivers')
+        self.run_jvm('ReportHintsJvmTest', 'ReportHints', 'Feedback', 'NewLines', 'Recommend', 'FrameCap', 'Upscalers', 'Readiness', 'SettingKeys', 'KnownDrivers')
 
 
 class Wiring(unittest.TestCase):

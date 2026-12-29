@@ -103,7 +103,7 @@ class Jvm(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='longframes_'))
-        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes')] + [str(SRC / n) for n in ('LongFrames.java', 'Feedback.java', 'SendOnce.java')] + [str(TEST)], check=True)
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes')] + [str(SRC / n) for n in ('LongFrames.java', 'Feedback.java', 'NewLines.java', 'SendOnce.java')] + [str(TEST)], check=True)
 
     @classmethod
     def tearDownClass(cls):
