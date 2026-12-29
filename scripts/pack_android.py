@@ -959,12 +959,15 @@ def is_32bit(npdm):
 
 
 A32_TOOL = REPO / 'dm/tools/a32'
+A32T_TOOL = REPO / 'dm/tools/a32t'   # 3DECKER-NX: the same with the modules' Thumb code, for a profile with a32_thumb on
 
 
-def a32_key(src):
-    """a 32-bit module's key: the translator's sources and the module file (a pack keeps a module whose key matches)"""
+def a32_key(src, thumb=False):
+    """a 32-bit module's key: the translator's sources and the module file (a pack keeps a module whose key matches). thumb: the profile's a32_thumb on, with
+    dm/tools/a32t's sources too; every other game's key is what it was without that folder"""
     h = hashlib.sha256()
     for f in sorted(A32_TOOL.glob('*.py')) + [REPO / 'dm/tools/nso.py']: h.update(f.name.encode() + b'\0' + f.read_bytes())
+    for f in sorted(A32T_TOOL.glob('*.py')) if thumb else []: h.update(b'a32t/' + f.name.encode() + b'\0' + f.read_bytes())
     h.update(Path(src).read_bytes())
     return 'a32-' + h.hexdigest()
 
@@ -972,15 +975,16 @@ def a32_key(src):
 class _A32Done(Exception): pass   # rewrite_a32 ran: the 64-bit rewrite's follow-up steps are skipped
 
 
-def rewrite_a32(srcs, out, in_process=False):
+def rewrite_a32(srcs, out, in_process=False, thumb=False):
     """A 32-bit game's modules through the a32 translator (dm/tools/a32) instead of patch_nso.py: per module <m>.a32code, <m>.a32table, <m>.a32.log and
     the guest image as <m>.patched.bin (the a32 image format, A32I: the name the launcher's checks look for), into staging and swapped in with its key
-    last, as rewrite() does. A module whose key matches is kept. NROs are not translated yet"""
+    last, as rewrite() does. A module whose key matches is kept. NROs are not translated yet.
+    thumb: the profile's a32_thumb on, through dm/tools/a32t (the same files, the modules' Thumb code translated too)"""
     if nro := [m for m, src in srcs.items() if str(m).endswith('.nro') or str(src).endswith('.nro')]:
         raise Error(f'{", ".join(nro)}: NROs of a 32-bit game are not translated yet')
     todo = {}
     for m, src in srcs.items():
-        file = rewriter_src(src, out, m); key = a32_key(file); kf = out / f'{m}.android.key'
+        file = rewriter_src(src, out, m); key = a32_key(file, thumb); kf = out / f'{m}.android.key'
         if (out / f'{m}.patched.bin').is_file() and kf.is_file() and kf.read_text().strip() == key: print(f'  {m}: unchanged, kept'); continue
         todo[m] = (file, key)
     for m in todo: (out / f'{m}.android.key').unlink(missing_ok=True)
@@ -995,9 +999,9 @@ def rewrite_a32(srcs, out, in_process=False):
         stage(f'part {n} of {len(todo)}')
         print(f'  {m}: translating {file} (32-bit)', flush=True)
         t0 = time.monotonic(); width = 1000 * size[m] // total; log = out / f'rewrite_{m}.log'
-        if in_process: rc = run_in_process(A32_TOOL / '__main__.py', [str(file), str(st)], {}, log, (base, width))
+        if in_process: rc = run_in_process((A32T_TOOL if thumb else A32_TOOL) / '__main__.py', [str(file), str(st)], {}, log, (base, width))
         else:
-            with open(log, 'w') as f: rc = subprocess.call([sys.executable, '-m', 'a32', str(file), str(st)], cwd=str(REPO / 'dm/tools'), stdout=f, stderr=subprocess.STDOUT)
+            with open(log, 'w') as f: rc = subprocess.call([sys.executable, '-m', 'a32t' if thumb else 'a32', str(file), str(st)], cwd=str(REPO / 'dm/tools'), stdout=f, stderr=subprocess.STDOUT)
         if rc:
             tail = log_tail(log)
             raise Error(f'the a32 translator exit code {rc} on {m}:\n' + '\n'.join(tail))
@@ -1758,7 +1762,7 @@ def main():
             try:
                 if a32:   # a 32-bit game: the a32 translator (dm/tools/a32), its own key; the 64-bit lines below are not run
                     if nros: raise Error(f'{", ".join(nros)}: NROs of a 32-bit game are not translated yet')
-                    rewrite_a32(srcs, out, a.in_process)
+                    rewrite_a32(srcs, out, a.in_process, g.get('a32_thumb', 'off') == 'on')
                     raise _A32Done
                 rewrite(sys.executable, srcs | nros, out, max(1, a.j), g, a.in_process, xmod_files)   # PEANUTS: xmod_files
                 for _m, _src in (srcs | nros).items():   # PEANUTS: what each module was made from, for the next build's rewrite_reuse.keep (issue #120)

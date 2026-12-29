@@ -247,6 +247,8 @@ def header(g):
     if auf not in ('on', 'off'): sys.exit(f'{g.id}: audio_follow must be on or off: {auf}')   # PEANUTS
     mvo = g.get('movie_video_outputs', '0')   # PEANUTS: a video decoder's output slots in hle_movie.c; 0 = the host's 16 (MD_NOUT_VIDEO)
     if not mvo.isdigit() or int(mvo) > 16: sys.exit(f'{g.id}: movie_video_outputs must be 1..16: {mvo}')   # PEANUTS
+    a3t = g.get('a32_thumb', 'off')   # 3DECKER-NX: a 32-bit game's Thumb code is translated too (scripts/pack_android.py rewrite_a32, dm/tools/a32t); in that game's module key
+    if a3t not in ('on', 'off'): sys.exit(f'{g.id}: a32_thumb must be on or off: {a3t}')   # 3DECKER-NX
     ikbd = g.get('ikb_appear_delay', '0')   # PEANUTS: Calc ticks between InlineKeyboard::Appear and prompting (hle_swkbd.c h_ikb_Appear); 0 = default (1 tick)
     if not ikbd.isdigit() or int(ikbd) > 120: sys.exit(f'{g.id}: ikb_appear_delay must be 0 (default 1 tick) to 120: {ikbd}')   # PEANUTS
     ikbwg = g.get('ikb_word_guard', 'off')   # PEANUTS: on/off (default off): fire UnsetUserWordInfo released callback only when SetUserWordInfo registered words (hle_swkbd.c)

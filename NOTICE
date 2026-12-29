@@ -108,6 +108,10 @@ The reader of Level-5's older VFS3 archives (dm/gfx/tools/ssr_vfs3_v1.py), the z
 (dm/tools/tests/test_zstd04.py) from Peanuts Native's open pull request #3847 by murizada1, GPL-3.0-or-later; the decoder is written from the format as
 zstd's lib/legacy/zstd_v04.c reads it, under the BSD 3-clause licence whose text is at the end of this file (Copyright (c) Meta Platforms, Inc. and affiliates)
 
+How the Thumb code of a 32-bit module is found (dm/tools/a32t/discover.py: calls into a prologue that saves lr, the bound and the address of a tbb / tbh
+table) after nxnative's dm/tools/arm32_thumb.py (https://github.com/seedds/nxnative, commit 47c77bc99) by seedds, under the MIT notice preserved below; the
+decoder and the translation are 3decker-NX's, over its a32 translator
+
 Yakuza Kiwami's profile (dm/games/0100C9801FEE6000) from Peanuts Native's open pull request #3524, the readers of its shader archives
 (dm/gfx/tools/ssr_parc.py, ssr_parc_main.py) from its #3508 and the jump table form in dm/tools/patch_nso.py (jump_scheduled_offsets, adr) from its #3510,
 all by GJR787878, GPL-3.0-or-later; the profile's list of recorded pipelines (pso_manifest.tsv) from nxnative (https://github.com/seedds/nxnative), under
