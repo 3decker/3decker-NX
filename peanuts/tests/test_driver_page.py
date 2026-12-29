@@ -50,6 +50,13 @@ class Wiring(unittest.TestCase):
         self.assertIn('boolean driver = GpuDriver.chosen(a) || driverAdvised(a);', (nx / 'FirstSteps.java').read_text(encoding='utf-8'))
         self.assertIn('Prefs.of(c).contains("gpu_driver")', (nx / 'GpuDriver.java').read_text(encoding='utf-8'))
 
+    def test_a_games_own_advice_reaches_the_player(self):
+        """3DECKER-NX: the game's driver page and the notice before a report ask for the game's advice; Switch 2's driver page and notice say none (too few reports)"""
+        page = (UI / 'DriverActivity.java').read_text(encoding='utf-8')
+        self.assertRegex(page, r'DriverAdvice\.advise\([^;]*NX_FLAVOR, gameTitleId\);')
+        self.assertIn('if (console != null) { consoleMain(); return; }', page)
+        self.assertIn('s2 ? null : FirstSteps.advice(id);', MAIN.with_name('FeedbackFlow.java').read_text(encoding='utf-8'))
+
     def test_every_advised_source_is_listed(self):
         """3DECKER-NX: a source the advice opens is in DriverFetch's list, and both lists of a release's files leave out what the app cannot load"""
         advice = (UI / 'DriverAdvice.java').read_text(encoding='utf-8')

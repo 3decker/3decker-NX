@@ -12,7 +12,14 @@ import java.util.regex.Pattern;
  * (Google Pixel: Tensor's Mali in the Pixel 6 to 9, Imagination's PowerVR in the Pixel 10 and 11) the APKs other than Mali also say the Mali APK is the one for the phone. A game's own pick and the
  * per-game recommendations (Recommend) still win: this is the app default. No Android classes: the JVM test runs it.
  * The counts "on 2026-12-28" below: the 2,990 reports of Switch 1 games that name a driver, one for each phone model, game and driver (2,262, the newest wins), working against
- * a crash, a wrong picture or a slow game. Players choose their driver and their games, so they guide and prove nothing.
+ * a crash, a wrong picture or a slow game. Players choose their driver and their games, so they guide and prove nothing. Those marked "to #4031" are a later count, to that report.
+ * The least the reports must say to change this table (a phone is a phone model with its memory):
+ * - another first choice for a GPU: 5 phones and 10 results, at most half of them one phone's, and better than the present choice by more than chance (one-sided Fisher, p under 0.05),
+ *   also without its biggest phone, and with some phone where the same game fails with the present choice and works with the new one;
+ * - a second choice named beside it: 5 phones, working on 3 of them and in half of the results (the phone's own driver may always be named: it needs no download);
+ * - a choice for one game (GAME_830_GALAXY): it works on 3 phones and no report says otherwise, and on 2 of them another driver did worse in the same app version or a later one, so that
+ *   it is not the app that got better.
+ * Switch 2 games have no advice here: 60 reports from Adreno phones in all, too few for any GPU.
  */
 public final class DriverAdvice {
     private DriverAdvice() {}
@@ -27,10 +34,17 @@ public final class DriverAdvice {
         /** The driver's name for the card, its reason, and the second choice; English and Spanish */
         public final String en, es, whyEn, whyEs, altEn, altEs;
         public final int confidence;
+        /** The one build that is meant, as its driver's name has it; null: any Turnip that fits */
+        final String build;
         /** The download source (DriverFetch.REPOS) to open for it, null when nothing is to be downloaded */
         public final String repo;
 
         Advice(boolean system, String en, String es, String whyEn, String whyEs, String altEn, String altEs, int confidence, String repo) {
+            this(system, en, es, whyEn, whyEs, altEn, altEs, confidence, repo, null);
+        }
+
+        Advice(boolean system, String en, String es, String whyEn, String whyEs, String altEn, String altEs, int confidence, String repo, String build) {
+            this.build = build;
             this.system = system; this.en = en; this.es = es; this.whyEn = whyEn; this.whyEs = whyEs; this.altEn = altEn; this.altEs = altEs;
             this.confidence = confidence; this.repo = repo;
         }
@@ -38,6 +52,10 @@ public final class DriverAdvice {
 
     static final String PURPLE = "MrPurple666/purple-turnip", STEVEN = "StevenMXZ/Adreno-Tools-Drivers", KIMCHI = "K11MCH1/AdrenoToolsDrivers",
             RADV = "JimVulkan/radv-xclipse";
+    /** StevenMXZ's two builds that an advice means and no other: "Turnip v27.0.0-R4-patched", "Turnip 27.0.0-R2" */
+    private static final String R4_PATCHED = "R4-patch", R2 = "27.0.0-R2";
+    /** Super Mario Galaxy, the one game with a driver of its own here (on the Adreno 830) */
+    static final String GAME_830_GALAXY = "010099C022B96000";
 
     private static final Pattern ADRENO = Pattern.compile("(?i)adreno\\D{0,8}?a?(\\d{2,3})l?\\b");   // l: the 642L
     /** Imagination's GPUs: "PowerVR D-Series DXT-48-1536" (Google Pixel 10), "PowerVR Rogue GE8320"; Vulkan vendor ID 0x1010 */
@@ -60,6 +78,20 @@ public final class DriverAdvice {
     }
 
     /**
+     * The advice for one game on this GPU: the game's own where the reports are clear enough (the class comment says when), else the GPU's. titleId null: the GPU's. Only said, as the
+     * GPU's: the driver the player picked stays
+     */
+    public static Advice advise(String gpu, int sdk, String flavor, String titleId) {
+        // reports to #4031, Adreno 830: R4-patched works in 5 of 5 (3 phones: #1799 #2335 #2460 #3718 #3739). Turnip Gen8 (V37, V39, V41 patched) in 0 of 8 on the same 3
+        // phones, #2997 and #3855 with an app as new or newer; T31v2 works on 2 phones and closed the game on another with app 1.5; T30 #362 and the phone's own #49 once each, a wrong picture
+        if (GAME_830_GALAXY.equalsIgnoreCase(titleId) && adreno(gpu) == 830) return new Advice(false, "Turnip v27.0.0-R4-patched (StevenMXZ)", "Turnip v27.0.0-R4-patched (StevenMXZ)",
+                "Players with an Adreno 830 report that this game runs well with this driver. With Turnip Gen8 they report a wrong picture, a crash or slow play. If your driver runs it well, keep it.",
+                "Jugadores con Adreno 830 reportan que este juego va bien con este driver. Con Turnip Gen8 reportan imagen mal, cierres o lentitud. Si con el tuyo va bien, déjalo.",
+                "If it still fails, try Mr. Purple T31v2 for this game.", "Si aún falla, prueba Mr. Purple T31v2 para este juego.", LOW, STEVEN, R4_PATCHED);
+        return advise(gpu, sdk, flavor);
+    }
+
+    /**
      * The advice for a GPU name (GpuGl: "Adreno 750", "Mali-G715", "Samsung Xclipse 940", "PowerVR …"), the Android version (SDK_INT) and the APK
      * (BuildConfig.NX_FLAVOR: "standard", "legacy", "mali"); null when the GPU is not known yet
      */
@@ -73,21 +105,23 @@ public final class DriverAdvice {
                     "A Snapdragon G-series handheld GPU: Turnip builds made for it run more games than its own driver.",
                     "GPU de consola portátil Snapdragon serie G: los Turnip hechos para ella corren más juegos que su propio driver.",
                     "If games misbehave: the system driver.", "Si los juegos fallan: el driver del sistema.", LOW, KIMCHI);
-            // on 2026-12-28: R4-patched works in 86 of 101 (22 phones), Mr. Purple T31v2 in 16 of 29 (10), Gen8 V41 in 13 of 23 (12), Gen8 V41 patched in 8 of 10 (2), the phone's own in 5 of 9 (5)
+            // to #4031: R4-patched works in 87 of 103 (31 phones), Mr. Purple T31v2 in 19 of 33 (11), Gen8 V41 in 15 of 25 (14), the phone's own in 6 of 13 (6). Gen8 V41 patched, named here
+            // until then, in 8 of 11, but on 3 phones and 7 of them one's
             if (n == 830) return new Advice(false, "Turnip v27.0.0-R4-patched (StevenMXZ)", "Turnip v27.0.0-R4-patched (StevenMXZ)",
                     "In our players' reports from Adreno 830 phones, this driver gave the best results. No driver wins every game: if yours runs your games well, keep it.",
                     "En los reportes de jugadores con Adreno 830, este driver dio los mejores resultados. Ningún driver gana en todos los juegos: si con el tuyo van bien, déjalo.",
-                    "If a game fails, try another one for that game: Mr. Purple T31v2, Turnip Gen8 V41 patched or the system driver.",
-                    "Si un juego falla, prueba otro para ese juego: Mr. Purple T31v2, Turnip Gen8 V41 patched o el driver del sistema.", MEDIUM, STEVEN);
-            // on 2026-12-28. 840: R4-patched works in 20 of 23 (13 phones), Gen8 V41 in 16 of 19 (7), T31v2 in 7 of 10 (7), the phone's own in 6 of 14 (8). 825: R4-patched in 13 of 15 and
-            // T31v2 in 14 of 16 (4 phones each, 10 and 7 of them one phone's), Gen8 V41 in 14 of 25 (3), the phone's own in 3 of 8 (4): too few phones to tell the first two apart, hence low
+                    "If a game fails, try another one for that game: Mr. Purple T31v2, Turnip Gen8 V41 or the system driver.",
+                    "Si un juego falla, prueba otro para ese juego: Mr. Purple T31v2, Turnip Gen8 V41 o el driver del sistema.", MEDIUM, STEVEN, R4_PATCHED);
+            // to #4031. 840: R4-patched works in 20 of 24 (16 phones), Gen8 V41 in 16 of 19 (8), T31v2 in 5 of 9 (8), the phone's own in 7 of 15 (9); Gen8 V41 patched, named here until then, in
+            // 2 of 6 (5). 825: R4-patched in 13 of 15 (4 phones, 10 of them one's), T31v2 in 14 of 16 (5, 7 of them one's), Gen8 V41 in 13 of 24 (5), the phone's own in 7 of 12 (6), Gen8 V41
+            // patched in 3 of 5 (2): too few phones to tell the first two apart, hence low
             if (n == 840 || n == 825) return new Advice(false, "Turnip v27.0.0-R4-patched (StevenMXZ)", "Turnip v27.0.0-R4-patched (StevenMXZ)",
                     "In our players' reports from Adreno " + n + " phones, this driver did better than the phone's own. There are still few reports: if your driver runs your games well, keep it.",
                     "En los reportes de jugadores con Adreno " + n + ", este driver dio mejor resultado que el del teléfono. Todavía hay pocos reportes: si con el tuyo tus juegos van bien, déjalo.",
-                    "If a game fails, try another one for that game: Mr. Purple T31v2, Turnip Gen8 V41 patched or the system driver.",
-                    "Si un juego falla, prueba otro para ese juego: Mr. Purple T31v2, Turnip Gen8 V41 patched o el driver del sistema.", n == 840 ? MEDIUM : LOW, STEVEN);
-            // on 2026-12-28: the phone's own works in 5 of 11 (6 phones), Gen8 V41 in 8 of 9 (5 phones, but 5 of the 9 from one where the phone's own works too), T31v2 in 2 of 8 (5),
-            // R4-patched in 2 of 5 (3): not enough to change the first choice, enough to name the second
+                    "If a game fails, try another one for that game: Mr. Purple T31v2, Turnip Gen8 V41 or the system driver.",
+                    "Si un juego falla, prueba otro para ese juego: Mr. Purple T31v2, Turnip Gen8 V41 o el driver del sistema.", n == 840 ? MEDIUM : LOW, STEVEN, R4_PATCHED);
+            // to #4031: the phone's own works in 5 of 12 (6 phones), Gen8 V41 in 9 of 10 (5 phones, 5 of them one's, where the phone's own works too), T31v2 in 2 of 8 (6), R4-patched in 1 of
+            // 4 (3). On the two phones that ran one game with both the phone's own and Gen8 V41, both work: enough to name the second, not to change the first
             if (n == 810) return new Advice(true, "System driver", "Driver del sistema",
                     "On Adreno 810 no driver wins every game, and there are still few reports: start with the phone's own driver.",
                     "En Adreno 810 ningún driver gana en todos los juegos, y todavía hay pocos reportes: empieza con el driver del propio teléfono.",
@@ -120,14 +154,18 @@ public final class DriverAdvice {
                         "Also good: KIMCHI v26.0.0 R8 GMEM. If a game misbehaves: the system driver for that game.",
                         "También sirve: KIMCHI v26.0.0 R8 GMEM. Si un juego falla: el driver del sistema para ese juego.", LOW, PURPLE);
                 boolean tested = n == 740 || n == 750;
-                // on 2026-12-28. 740: T31v2 works in 102 of 140 (23 phones), T31 in 21 of 26, R4-patched in 16 of 23. 730: T31v2 in 16 of 22 (16). Low for the 722 (T31v2 in 1 of 4, all drivers
+                // to #4031, 740 and 750 together: T31v2 works in 177 of 241 (58 phones), T31 in 22 of 28 (10), T30 in 30 of 35 (11), R4-patched in 18 of 26 (9), the phone's own in 2 of 9 (7): a
+                // second Turnip is named before the phone's own, which was the only second choice until then. On 2026-12-28, 730: T31v2 in 16 of 22 (16). Low for the 722 (T31v2 in 1 of 4, all drivers
                 // 6 of 13 on 4 phones) and the 725 (8 of 22 with all drivers, on one phone model)
                 return new Advice(false, "Turnip (27.0, such as Mr. Purple T31 or StevenMXZ 27.0.0)", "Turnip (27.0, como Mr. Purple T31 o StevenMXZ 27.0.0)",
                         "Turnip runs the most games on Adreno " + n + "; Qualcomm's own 7xx drivers get some dynamic state wrong."
                                 + (n == 750 ? " This app is tested on an Adreno 750 with Turnip 27.0.0-R2." : ""),
                         "Turnip corre más juegos en Adreno " + n + "; los drivers propios de Qualcomm para 7xx manejan mal parte del estado dinámico."
                                 + (n == 750 ? " Esta app se prueba en una Adreno 750 con Turnip 27.0.0-R2." : ""),
-                        "If one game draws wrong: the system driver for that game.", "Si un juego se ve mal: el driver del sistema para ese juego.",
+                        tested ? "If a game fails, try another Turnip for that game first: Mr. Purple T30 or Turnip v27.0.0-R4-patched. Then the system driver."
+                                : "If one game draws wrong: the system driver for that game.",
+                        tested ? "Si un juego falla, prueba primero otro Turnip para ese juego: Mr. Purple T30 o Turnip v27.0.0-R4-patched. Después, el driver del sistema."
+                                : "Si un juego se ve mal: el driver del sistema para ese juego.",
                         tested ? HIGH : n == 722 || n == 725 ? LOW : MEDIUM, PURPLE);
             }
             // on 2026-12-28, 640: 27.0.0-R2 works in 3 of 8 (5 phones), T31v2 in 7 of 8 and R4-patched in 7 of 8 (3 each, most from one): too few to change the first choice, so less sure and the two
@@ -135,14 +173,19 @@ public final class DriverAdvice {
             boolean few = n == 640 || n == 642;
             if (n >= 640) return new Advice(false, legacy ? "Turnip 27.0.0-R2 (included)" : "Turnip 27.0.0-R2 (StevenMXZ)", legacy ? "Turnip 27.0.0-R2 (incluido)" : "Turnip 27.0.0-R2 (StevenMXZ)",
                     "The own drivers of Adreno 640 to 660 phones lack features games need (placed memory maps); Turnip has them."
-                            // on 2026-12-28, 650: 27.0.0-R2 works in 18 of 25 (10 phones), R4-patched in 13 of 23 (9), T31v2 in 10 of 25 (8), T30 in 1 of 7 (7)
+                            // to #4031, 650: 27.0.0-R2 works in 18 of 27 (13 phones), R4-patched in 13 of 23 (9, on each of them in some game), T31v2 in 10 of 25 (9), T30 in 1 of 9 (9).
+                            // So there the advice is R2 itself: another Turnip 27.0 is not taken for it
                             + (n == 650 ? " In our players' reports from Adreno 650 phones, this one gave the best results; newer ones failed more." : ""),
                     "Los drivers propios de las Adreno 640 a 660 no tienen funciones que los juegos necesitan (mapas de memoria fijos); Turnip sí."
                             + (n == 650 ? " En los reportes de jugadores con Adreno 650, este dio los mejores resultados; los más nuevos fallaron más." : ""),
                     n == 640 ? "If a game fails, try another one for that game: Mr. Purple T31v2 or Turnip v27.0.0-R4-patched. Both did well in the few reports we have."
+                            : n == 650 ? (legacy ? "If a game fails, try Turnip v27.0.0-R4-patched for that game."
+                                    : "If a game fails, try Turnip v27.0.0-R4-patched for that game. Older Android or a phone that cannot start games: the Legacy APK, which brings Turnip.")
                             : legacy ? null : "Older Android or a phone that cannot start games: the Legacy APK, which brings Turnip.",
                     n == 640 ? "Si un juego falla, prueba otro para ese juego: Mr. Purple T31v2 o Turnip v27.0.0-R4-patched. A los dos les fue bien en los pocos reportes que tenemos."
-                            : legacy ? null : "Android antiguo o un teléfono que no inicia juegos: la APK Legacy, que trae Turnip.", few ? LOW : MEDIUM, STEVEN);
+                            : n == 650 ? (legacy ? "Si un juego falla, prueba Turnip v27.0.0-R4-patched para ese juego."
+                                    : "Si un juego falla, prueba Turnip v27.0.0-R4-patched para ese juego. Android antiguo o un teléfono que no inicia juegos: la APK Legacy, que trae Turnip.")
+                            : legacy ? null : "Android antiguo o un teléfono que no inicia juegos: la APK Legacy, que trae Turnip.", few ? LOW : MEDIUM, STEVEN, n == 650 ? R2 : null);
             // a user report (2026-12, Adreno 610, OPPO CPH2363): Mr. Purple EOL-24.3.4 says Vulkan 1.0 there, with no timeline semaphores, dynamic rendering or
             // texture tables, so every game fails its start-up check; a Turnip 27.0 build gave a picture. On 2026-12-28, 610 to 620: 27.0.0-R2 works in 8 of 21 (14 phones), T31v2 in 6 of 23 (17)
             if (n >= 600) return new Advice(false, legacy ? "Turnip 27.0.0-R2 (included)" : "Turnip 27.0 (such as Mr. Purple T31)", legacy ? "Turnip 27.0.0-R2 (incluido)" : "Turnip 27.0 (como Mr. Purple T31)",
@@ -206,7 +249,8 @@ public final class DriverAdvice {
     /** Whether an installed driver's name fits the advice (a Turnip build for a Turnip advice) */
     public static boolean fits(Advice a, String driverName) {
         if (a == null || a.system || driverName == null || !driverName.toLowerCase(Locale.ROOT).contains("turnip")) return false;
-        if (a.en.contains("R4-patched")) return driverName.contains("R4-patch");   // the advice is that very build, not any Turnip (T31v2, the one for Switch 2 games)
+        // the advice is that very build, not any Turnip (T31v2, the one for Switch 2 games)
+        if (a.build != null) return Pattern.compile(Pattern.quote(a.build) + "(?!\\d)", Pattern.CASE_INSENSITIVE).matcher(driverName).find();
         // an advice for Turnip 27.0 is not met by an older Mesa (24.x, 25.x: EOL-24.3.4 says Vulkan 1.0 on an Adreno 610)
         return !a.en.contains("27.0") || !Pattern.compile("(?<![\\d.])2[0-5]\\.\\d").matcher(driverName).find();
     }

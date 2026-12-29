@@ -236,7 +236,7 @@ final class FeedbackFlow {
         if (!DriversTried.ask(k, tried, Prefs.of(a).getBoolean(key, false))) return false;
         String text = t(a, "Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.");
         if (tried > 0) text += "\n\n" + t(a, "Different drivers tried with this game: {}").replace("{}", String.valueOf(tried));
-        dev.peanuts.ui.DriverAdvice.Advice adv = s2 ? null : FirstSteps.advice();   // the advice comes from reports of Switch 1 games: none is named for Switch 2
+        dev.peanuts.ui.DriverAdvice.Advice adv = s2 ? null : FirstSteps.advice(id);   // the advice comes from reports of Switch 1 games: none is named for Switch 2
         if (adv != null && !SessionStats.triedAdvised(a, id, adv)) text += "\n\n" + t(a, "Recommended for this phone, and not tried with this game yet: {}").replace("{}", dev.peanuts.ui.Lang.pick(a, adv.en, adv.es));
         dev.peanuts.ui.Sheet s = new dev.peanuts.ui.Sheet(a);
         s.setTitle(t(a, "Did you try other drivers?")).setMessage(text)
