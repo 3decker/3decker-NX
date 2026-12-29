@@ -47,6 +47,8 @@ To test another driver, pick it in Settings first: the self-test does not use a 
 
 Every start of a game writes a log, and every Graphics self-test too. **Share log** sends one through Android's share menu: to a mail, a chat, or a file you save. Nothing leaves the device unless you share it.
 
+What it sends is a cleaned copy: folder paths, file names, e-mail and network addresses, player names and lines that may hold a key are taken out, as in a report. The game's name and ID and the device's model stay, with every line about the GPU, the shaders and a crash. The log on your device is not changed, and the copy is deleted after a day. No cleaning is perfect: look through it before you post it in public. When the copy cannot be made, the app says so and shares nothing.
+
 Share log sends the newest log, and the next start of the game writes a new one. So share right after the problem, before you start the game again.
 
 | Where | What it sends |
@@ -62,7 +64,7 @@ When a game has a game log and a build log, Share log asks which: **Newest game 
 
 ### Where the logs are
 
-The app keeps its logs in its own folder on the device's storage, `Android/data/dev.nxnative.android.peanuts/files/logs/`. Share log is the easy way to get them.
+The app keeps its logs in its own folder on the device's storage, `Android/data/dev.nxnative.android.peanuts/files/logs/`. Share log is the easy way to get them. The files in that folder are not cleaned: do not post those in public.
 
 | Log | File name |
 |---|---|

@@ -490,17 +490,195 @@ final class Feedback {
 
     private static void clean(String l, StringBuilder out) {
         if (l.contains("[vk] pace cost") && !java.util.Arrays.asList(logKinds.split(" ")).contains("copies")) l = UNCHANGED.matcher(l).replaceAll("");
-        l = names(l);   // first: a name may hold anything the patterns below look for
+        String c = cleanLine(l, l.contains("[vk] pace cost") ? 1400 : 500, null);
+        if (c != null && !c.isEmpty()) out.append(c).append('\n');
+    }
+
+    /**
+     * One log line without what is private: the one place that says what goes, for a report's lines (folders null: one line of at most max characters) and for the copy
+     * Share log and the build log's .zip send (CleanLog; folders: the player's own folders, or none). null: the whole line is a key's or an account's. A shared copy
+     * is read for its technical lines, so there the spacing, the length, Android's own paths, a library's name and a driver's four-number version stay ({@link #hide})
+     */
+    static String cleanLine(String l, int max, String[] folders) {
+        boolean share = folders != null;
+        Needs n = share ? new Needs(l) : null;   // a report's line: every pattern
+        if (!share || n.words) l = names(l);   // first: a name may hold anything the patterns below look for
         // 3DECKER-NX (report #470): the line that says why an import stopped names an NCA and a key by its name, and was left out whole as a key's line: 14 tries in
         // the report and not one reason. The NCA's name goes first; a line with a key's value still goes
-        l = NCA_NAME.matcher(l).replaceAll("<nca>");
-        if (LOG_DROP.matcher(l).find() || (HEX32.matcher(l).find() && KEYWORD.matcher(l).find())) return;   // a key's line (as LogDigest.keyLike) is never sent
-        String c = HEX32.matcher(scrub(l, l.contains("[vk] pace cost") ? 1400 : 500)).replaceAll("<hex>");   // whole paths first (spaces and all), then long hex
+        if (!share || n.nca) l = NCA_NAME.matcher(l).replaceAll("<nca>");
+        if ((!share || n.words) && LOG_DROP.matcher(l).find() && !(share && PARSER.matcher(l).find())) return null;
+        if ((!share || n.hex) && HEX32.matcher(l).find() && KEYWORD.matcher(l).find() && !(share && TECH.matcher(l).find())) return null;   // a key's line (as LogDigest.keyLike) is never sent; in a shared [vk] line the digits alone go
+        String c = share ? n.hex ? LONG_HEX.matcher(hide(l, n, folders)).replaceAll("<hex>") : hide(l, n, folders) : HEX32.matcher(scrub(l, max)).replaceAll("<hex>");   // whole paths first (spaces and all), then long hex
         // An environment line's value that held a path is sent as <path> alone: a path with spaces (a folder named by the player) ends the PATH match at its first space
-        java.util.regex.Matcher env = ENV_PATH.matcher(c);
-        if (env.find()) c = c.substring(0, env.end());
-        c = PATH_REST.matcher(c).replaceAll("<path>");   // and any path's rest after a space ("<path> SWITCH/MY GAMES/game.nup; pack ..."), up to a ; or the line's end
-        if (!c.isEmpty()) out.append(c).append('\n');
+        java.util.regex.Matcher env = share && !n.slash ? null : ENV_PATH.matcher(c);
+        if (env != null && env.find()) c = c.substring(0, env.end());
+        return share ? c : PATH_REST.matcher(c).replaceAll("<path>");   // and any path's rest after a space ("<path> SWITCH/MY GAMES/game.nup; pack ..."), up to a ; or the line's end
+    }
+
+    // ---- 3DECKER-NX: a shared copy's line ----
+
+    /** The lines a shared copy is read for: the GPU's and a crash's. A file's or a path's words are not looked for past its own word there */
+    private static final Pattern TECH = Pattern.compile("\\[(?:vk|gl)\\]|\\bCRASH\\b|\\bGPU\\b|\\[dm\\] (?:fault|bt\\b|code |pc\\b|x\\d|null |stack|state dump| )|#\\d+ +pc [0-9a-f]{8}");
+    /** A parser's "token" is no secret: a shader's or a JSON's syntax error */
+    private static final Pattern PARSER = Pattern.compile("(?i)\\b(?:unexpected|invalid|illegal|expected|unknown)\\b[^=:]{0,40}\\btoken\\b");
+    /** A line's time and tags: no file name reaches back over them */
+    private static final Pattern START = Pattern.compile("^\\s*(?:\\d{2,4}-\\d\\d(?:-\\d\\d)?[ T])?(?:\\d\\d:\\d\\d:\\d\\d(?:[.,]\\d+)?\\s+)?(?:\\d+\\s+\\d+\\s+[VDIWEF]\\s+)?(?:\\[\\s*\\d+\\.\\d+\\]\\s*)?"
+            + "(?:\\[(?:[a-z][a-z0-9_-]{0,15}|RED|3decker-NX)\\]\\s*)*");
+    /** As HEX32, but a library's BuildId stays: a crash's frames are read with it */
+    private static final Pattern LONG_HEX = Pattern.compile("(?<!BuildId: )(?<![0-9a-fA-F])[0-9a-fA-F]{32,}");
+    private static final Pattern OS_PATH = Pattern.compile("(?i)/(?:system|vendor|apex|proc|odm|product)\\b.*");
+    private static final Pattern LIBRARY = Pattern.compile("/([\\w.+-]+\\.so)$");
+    private static final Pattern EXT = Pattern.compile("(?i)" + Feedback.FILE_EXT);
+    private static final Pattern DOTTED = Pattern.compile("\\.\\w{1,5}$");
+    /** A game's program modules: their names are the console's (main.nso+0x1234 in a crash) */
+    private static final Pattern MODULE = Pattern.compile("(?i)\\.(?:nso|npdm)");
+    /** Extensions of the app's and the tools' own files too: the name is one word, the words before it stay */
+    private static final Pattern PLAIN_EXT = Pattern.compile("(?i)\\.(?:log|tsv|txt|bin|dat|md)");
+    private static final Pattern VERSION_BEFORE = Pattern.compile("(?i)\\b(?:conformance|version|driver|vulkan|api|firmware|sdk)[ :=]{0,3}v?$");
+
+    /** Internet play's room code lets anyone in: peanuts-docs/multiplayer/PLAY-TOGETHER.md says Share log hides it */
+    private static final Pattern ROOM = Pattern.compile("(?i)(\\broom code (?:is )?)[a-z0-9]{4}(?:-?[a-z0-9]{4}){3}\\b");
+
+    static final String[] NO_FOLDERS = {};
+
+    /**
+     * What the patterns need at least to match, looked for in one pass: in a shared log of tens of MB most lines have none of it, and each pattern run on every
+     * line took most of the time. It only says which patterns cannot match; test_android_clean_log.py compares the result with every pattern run
+     */
+    private static final class Needs {
+        static boolean all;   // the test's: every pattern runs
+        boolean slash = all, at = all, ext = all, hex = all, words = all, nca = all;
+        int dots = all ? 9 : 0, colons = all ? 9 : 0;
+
+        Needs(String l) {
+            int run = 0, n = l.length();
+            for (int i = 0; i < n; i++) {
+                char c = l.charAt(i);
+                if (c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') { if (++run >= 32) hex = true; continue; }
+                run = 0;
+                if (c == '/' || c == '\\') slash = true;
+                else if (c == '@') at = true;
+                else if (c == ':') colons++;
+                else if (c == '.') {
+                    dots++;
+                    char x = i + 1 < n ? l.charAt(i + 1) : ' ';
+                    if (x >= 'a' && x <= 'z' || x >= 'A' && x <= 'Z' || x == '3' || x == '7') ext = true;   // FILE_EXT's first characters
+                }
+            }
+            String s = l.toLowerCase(java.util.Locale.ROOT);
+            for (String w : WORDS) if (s.contains(w)) words = true;
+            nca |= s.contains(".nc");
+        }
+    }
+    /** A word of every rule of NAMES, USERS, LOG_DROP and ROOM */
+    private static final String[] WORDS = {"name", "dm_", "account", "swkbd", "mp: ", "nx_sign", "token", "password", "room code"};
+
+    static void everyPattern(boolean on) { Needs.all = on; }
+
+    /** A line without paths, file names, mail and network addresses, all the rest as it was */
+    private static String hide(String l, Needs n, String[] folders) {
+        String t = n.words ? ROOM.matcher(l).replaceAll("$1<code>") : l;
+        if (n.slash || n.ext) {
+            boolean tech = TECH.matcher(t).find();
+            java.util.regex.Matcher st = START.matcher(t);
+            int from = st.find() ? st.end() : 0;
+            if (n.slash) t = paths(t, from, tech, folders);
+            if (n.ext) t = files(t, from, tech);
+        }
+        if (n.at) t = replace(MAIL, t, "<mail>", false);
+        if (n.dots >= 3) t = replace(IP, t, "<address>", true);
+        if (n.colons >= 2) t = MAC.matcher(IP6.matcher(t).replaceAll("<address>")).replaceAll("<address>");
+        return t;
+    }
+
+    /** Every match goes, except a version: a driver's four numbers (conformance 1.4.0.0), an Android interface's (mapper@4.0-impl.so) */
+    private static String replace(Pattern p, String t, String with, boolean address) {
+        java.util.regex.Matcher m = p.matcher(t);
+        StringBuilder b = null;
+        int at = 0;
+        while (m.find()) {
+            if (address ? VERSION_BEFORE.matcher(t.substring(Math.max(0, m.start() - 24), m.start())).find() : m.group().matches("[^@]*@\\d+\\.\\d.*")) continue;
+            if (b == null) b = new StringBuilder();
+            b.append(t, at, m.start()).append(with);
+            at = m.end();
+        }
+        return b == null ? t : b.append(t, at, t.length()).toString();
+    }
+
+    /** Each path that is not Android's own as &lt;path&gt;, its words after a space too; a library in it keeps its name (a crash's maps and frames) */
+    private static String paths(String l, int from, boolean tech, String[] folders) {
+        java.util.regex.Matcher m = PATH.matcher(l);
+        StringBuilder b = null;
+        int at = 0;
+        while (m.find()) {
+            int s = m.start(), e = m.end();
+            if (s < at || OS_PATH.matcher(m.group()).matches()) continue;
+            for (String k : folders) if (k.length() > 1 && l.startsWith(k, s)) { int x = s + k.length(); while (x < l.length() && !Character.isWhitespace(l.charAt(x))) x++; e = Math.max(e, x); }
+            char q = s > 0 ? l.charAt(s - 1) : 0;
+            int close = q == '"' || q == '\'' ? closing(l, q, s) : -1;
+            if (close >= 0) e = close;
+            else {
+                while (e > s + 1 && ":;,)]}\"'".indexOf(l.charAt(e - 1)) >= 0) e--;
+                char end = e < l.length() ? l.charAt(e) : 0;
+                if (end != ':' && end != ';' && end != '"' && !l.startsWith("/data/", s)) {   // the app's private folders have no spaces
+                    int stop = stop(l, e), before = s - 1;
+                    while (before >= from && l.charAt(before) == ' ') before--;
+                    boolean value = before < from || l.charAt(before) == ':' || l.charAt(before) == '=';
+                    if (!DOTTED.matcher(l.substring(s, e)).find()) {   // cut at a space in the file's own name: up to the first extension
+                        java.util.regex.Matcher x = EXT.matcher(l);
+                        if (x.find(e) && x.end() <= stop) e = x.end();
+                    }
+                    if (value && !tech) e = stop;   // "folder: /storage/emulated/0/My Games": all of it is the path
+                    else for (int i = stop - 1; i > e; i--) if (l.charAt(i) == '/' && !(Character.isDigit(l.charAt(i - 1)) && i + 1 < stop && Character.isDigit(l.charAt(i + 1)))) {
+                        e = i + 1;
+                        while (e < stop && !Character.isWhitespace(l.charAt(e))) e++;
+                        break;
+                    }
+                }
+            }
+            if (b == null) b = new StringBuilder();
+            b.append(l, at, s).append("<path>");
+            java.util.regex.Matcher lib = LIBRARY.matcher(l.substring(s, e));
+            if (lib.find()) b.append('/').append(lib.group(1));
+            at = e;
+        }
+        return b == null ? l : b.append(l, at, l.length()).toString();
+    }
+
+    /** The quote that closes a quoted path: one before a letter is a name's own (Ana's games); -1 without one */
+    private static int closing(String l, char q, int s) {
+        for (int i = l.indexOf(q, s); i >= 0; i = l.indexOf(q, i + 1)) if (i + 1 >= l.length() || !Character.isLetterOrDigit(l.charAt(i + 1))) return i;
+        return -1;
+    }
+
+    /** Where a path's words must have ended: a "; ", a quote, a ":" before a space, the line's end */
+    private static int stop(String l, int e) {
+        for (int i = e; i < l.length(); i++) {
+            char c = l.charAt(i);
+            if (c == ';' || c == '"' || c == ':' && (i + 1 >= l.length() || l.charAt(i + 1) == ' ')) return i;
+        }
+        return l.length();
+    }
+
+    /** Each file name as &lt;file&gt;, as FILE: back to the separator before it, or its own word alone in a technical line and for a plain extension */
+    private static String files(String l, int from, boolean tech) {
+        java.util.regex.Matcher m = EXT.matcher(l);
+        StringBuilder b = null;
+        int at = 0;
+        while (m.find()) {
+            if (MODULE.matcher(m.group()).matches()) continue;
+            boolean word = tech || PLAIN_EXT.matcher(m.group()).matches();
+            int p = m.start(), min = Math.max(at, Math.min(from, m.start()));
+            while (p > min && "<>/\\:;=,\"'".indexOf(l.charAt(p - 1)) < 0 && !(word && Character.isWhitespace(l.charAt(p - 1)))) p--;
+            int w = p;
+            while (w > 0 && !Character.isWhitespace(l.charAt(w - 1))) w--;
+            if (w < p && OS_PATH.matcher(l.substring(w, p)).matches()) continue;
+            while (p < m.start() && l.charAt(p) == ' ') p++;
+            if (b == null) b = new StringBuilder();
+            b.append(l, at, p).append("<file>");
+            at = m.end();
+        }
+        return b == null ? l : b.append(l, at, l.length()).toString();
     }
 
     static String quote(String s) {

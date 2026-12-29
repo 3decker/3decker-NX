@@ -1,11 +1,9 @@
 package dev.nxnative.android;
 
 import android.app.Activity;
-import android.content.ClipData;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.InputDevice;
@@ -645,11 +643,7 @@ public final class InGamePanel {
         dev.peanuts.ui.BuildLogUi.shareLog(a, id, name, null, () -> {
             File log = newestRun(a, id);
             if (log == null) { android.widget.Toast.makeText(a, "No log of this game yet.", android.widget.Toast.LENGTH_LONG).show(); return; }
-            Uri uri = LogProvider.uri(log);
-            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, "3decker-NX log " + log.getName());
-            send.setClipData(ClipData.newRawUri(log.getName(), uri));
-            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            a.startActivity(Intent.createChooser(send, dev.peanuts.ui.Lang.pick(a, "Share " + log.getName(), "Compartir " + log.getName(), "Compartilhar " + log.getName())));
+            dev.peanuts.ui.BuildLogUi.shareClean(a, log, null);
         });
     }
 

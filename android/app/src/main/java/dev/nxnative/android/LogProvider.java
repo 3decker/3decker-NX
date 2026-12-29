@@ -14,7 +14,8 @@ import java.io.FileNotFoundException;
 import java.util.Arrays;
 import java.util.Comparator;
 
-/** The run logs (<external files>/logs/*.log) and their digests (*.digest.txt, ExitWatch), read-only, for the Share log button: content://<application ID>.logs/<file name> */
+/** The cleaned copies of the run logs and their digests (CleanLog, <cache>/share-log), read-only, for the Share log button: content://<application ID>.logs/<file name>.
+ *  The logs themselves (<external files>/logs/*.log, *.digest.txt, ExitWatch) hold paths, file names and addresses: they are never served */
 public final class LogProvider extends ContentProvider {
     static final String AUTHORITY = BuildConfig.APPLICATION_ID + ".logs";
     /** The suffix of a run log's digest (<log name without .log>.digest.txt) */
@@ -36,12 +37,16 @@ public final class LogProvider extends ContentProvider {
         return Arrays.stream(f).max(Comparator.comparingLong(File::lastModified)).get();
     }
 
-    static Uri uri(File log) { return Uri.parse("content://" + AUTHORITY + "/" + Uri.encode(log.getName())); }
+    /** Where the copies to share are: the only folder served. They are deleted when older than a day (CleanLog.sweep: the next Share log, the next start of the app) */
+    public static File shareDir(Context c) { return new File(c.getCacheDir(), "share-log"); }
+
+    /** A copy in {@link #shareDir} */
+    public static Uri uri(File log) { return Uri.parse("content://" + AUTHORITY + "/" + Uri.encode(log.getName())); }
 
     private File file(Uri uri) throws FileNotFoundException {
         String n = uri.getLastPathSegment();
         if (n == null || n.contains("/") || !(n.endsWith(".log") || n.endsWith(DIGEST))) throw new FileNotFoundException(String.valueOf(uri));
-        File f = new File(dir(getContext()), n);
+        File f = new File(shareDir(getContext()), n);
         if (!f.isFile()) throw new FileNotFoundException(f.getPath());
         return f;
     }

@@ -221,7 +221,7 @@ public class Check {
             (work / 'expected.pairs').write_bytes(bytes.fromhex('00000000000000aa00000000000000bb' '00000000000000bb00000000000000aa'))
             build = ROOT / 'android/app/src/main/java/dev/peanuts/build'
             javarun.run(['javac', '-d', '.', *sources, *(build / n for n in ('GenericProfile.java', 'ProfilePairs.java', 'ProfileManifest.java', 'Kits.java', 'ModKits.java', 'KitNotes.java', 'BuildListener.java', 'BuildLogBundle.java', 'BuildLog.java')),
-                            build.parents[1] / 'nxnative/android/Streams.java', *(build.parent / 'mods' / n for n in ('ModPort.java', 'PortInstall.java', 'ModStore.java', 'Bflan.java', 'Bflyt.java', 'Bntx.java', 'Msbt.java', 'Sarc.java'))], cwd=work, check=True)
+                            *(build.parents[1] / 'nxnative/android' / n for n in ('Streams.java', 'CleanLog.java', 'Feedback.java', 'SendOnce.java')), *(build.parent / 'mods' / n for n in ('ModPort.java', 'PortInstall.java', 'ModStore.java', 'Bflan.java', 'Bflyt.java', 'Bntx.java', 'Msbt.java', 'Sarc.java'))], cwd=work, check=True)
             javarun.run(['java', '-ea', 'Check'], cwd=work, check=True)
 
 

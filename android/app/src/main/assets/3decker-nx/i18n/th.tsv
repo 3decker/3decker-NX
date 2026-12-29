@@ -6739,3 +6739,5 @@ Your report of {} could not be sent. It is only on this phone, and nothing is se
 The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	รายงานยังอยู่ในโทรศัพท์เครื่องนี้ และแอปจะถามอีกครั้งเมื่อคุณเปิดแอป จะไม่ส่งอะไรจนกว่าคุณจะกดส่ง
 Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	รายงานเป็นสาธารณะ รายงานนี้จะถูกลบจากโทรศัพท์เมื่อส่งแล้ว หรือหลัง 14 วัน
 Deleted from this phone. It was not sent.	ลบออกจากโทรศัพท์เครื่องนี้แล้ว ไม่ได้ส่ง
+Private data was removed. Look through it before posting it in public.	ลบข้อมูลส่วนตัวออกแล้ว ตรวจดูก่อนโพสต์ในที่สาธารณะ
+The log was not shared: {}	ไม่ได้แชร์ log: {}

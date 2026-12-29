@@ -6736,3 +6736,5 @@ Your report of {} could not be sent. It is only on this phone, and nothing is se
 The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	يبقى البلاغ على هذا الهاتف، ويعرضه التطبيق مجددًا عند فتحه. لن يُرسل شيء حتى تضغط إرسال.
 Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	البلاغات علنية. يُحذف هذا البلاغ من الهاتف عند إرساله، أو بعد 14 يومًا.
 Deleted from this phone. It was not sent.	حُذف من هذا الهاتف. لم يُرسل.
+Private data was removed. Look through it before posting it in public.	أُزيلت البيانات الخاصة. راجعه قبل نشره للعامة.
+The log was not shared: {}	لم تتم مشاركة السجل: {}

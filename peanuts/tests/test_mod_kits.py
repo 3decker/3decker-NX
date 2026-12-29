@@ -65,7 +65,7 @@ class Jvm(unittest.TestCase):
             kits.mod_build(REPO, d / 'assets/kits/mods')
             (d / 'files').mkdir()
             srcs = [d / 'src' / n for n in STUBS] + [JAVA / 'build' / f'{n}.java' for n in ('Kits', 'ModKits', 'KitNotes', 'BuildListener', 'BuildLogBundle', 'BuildLog', 'ProfilePairs')]
-            srcs += [JAVA / 'mods' / f'{n}.java' for n in ('ModPort', 'PortInstall', 'ModStore', 'Bflan', 'Bflyt', 'Bntx', 'Msbt', 'Sarc')] + [JAVA.parent / 'nxnative/android/CopyTree.java', TEST / 'build/ModKitsJvmTest.java']
+            srcs += [JAVA / 'mods' / f'{n}.java' for n in ('ModPort', 'PortInstall', 'ModStore', 'Bflan', 'Bflyt', 'Bntx', 'Msbt', 'Sarc')] + [JAVA.parent / 'nxnative/android' / f'{n}.java' for n in ('CopyTree', 'CleanLog', 'Feedback', 'SendOnce')] + [TEST / 'build/ModKitsJvmTest.java']
             compile_and_run(self, d, srcs, 'dev.peanuts.build.ModKitsJvmTest', d / 'assets', d / 'files', lint=())
 
     def test_install_update_go_back(self):
