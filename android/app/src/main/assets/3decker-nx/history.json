@@ -5278,9 +5278,9 @@
     "todas"
    ],
    "text": {
-    "es": "Las misiones ya deberían empezar: la ayuda de red local que el juego necesita estaba activada, pero no le llegaba. Puede que también acabe con la imagen parada al elegir idioma en Crysis 3. En prueba, no tenemos el juego.",
-    "pt": "As missões agora devem começar: a ajuda de rede local de que o jogo precisa estava ativada, mas não chegava até ele. Talvez também acabe com a imagem parada ao escolher o idioma no Crysis 3. Em teste, não temos o jogo.",
-    "en": "Missions should now start: the local network help the game needs was turned on but never reached it. It may also end the picture that stops when choosing a language in Crysis 3. Being tested, we do not have the game."
+    "es": "Corregimos un fallo nuestro: la ayuda de red local que el juego necesita estaba activada, pero no le llegaba. No sabemos si basta para que empiecen las misiones: algunas paradas tienen otra causa que aún no hemos encontrado. En prueba, no tenemos el juego.",
+    "pt": "Corrigimos uma falha nossa: a ajuda de rede local de que o jogo precisa estava ativada, mas não chegava até ele. Não sabemos se basta para as missões começarem: algumas paradas têm outra causa que ainda não encontramos. Em teste, não temos o jogo.",
+    "en": "We fixed a mistake of ours: the local network help the game needs was turned on but never reached it. We do not know whether it is enough for the missions to start: some stops have another cause that we have not found. Being tested, we do not have the game."
    },
    "area": "juego",
    "reports": [

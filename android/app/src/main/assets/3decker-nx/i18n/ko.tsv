@@ -3397,8 +3397,8 @@ Hardcore	Hardcore
 After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone. Without file access the copies stay inside the app, and uninstalling it can delete them.	플레이가 끝날 때마다 세이브가 바뀌었으면 사본이 save-backups 폴더에 저장돼요. 최근 자동 사본 5개를 보관하고, 직접 만든 백업은 건드리지 않으며, '세이브 복원'에 표시돼요. 동기화 앱(Syncthing, 클라우드 폴더 앱)이 그 폴더를 휴대폰 밖으로 복사할 수 있어요. 파일 액세스가 없으면 사본이 앱 안에 저장되고, 앱을 삭제하면 지워질 수 있어요.
 GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to turn them on and log in with your retroachievements.org account. Dolphin keeps only your name and a token, never the password. 3DS games have none yet.	GameCube와 Wii 게임은 RetroAchievements를 얻을 수 있어요: Dolphin의 페이지가 열려 켜고 retroachievements.org 계정으로 로그인해요. Dolphin은 이름과 토큰만 보관하고 비밀번호는 절대 보관하지 않아요. 3DS 게임은 아직 없어요.
 How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	Samsung의 Game Launcher와 Game Booster가 게임을 느리게 하는 대신 돕는 방법, 그리고 충전하며 플레이할 때의 'USB PD 충전 일시중지'.
-Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong	게임 로그 첨부(처음과 마지막 줄, 파일 이름·폴더·키 없음): 무엇이 잘못됐는지 보여줘요
-Attach the preparation log (its first and last lines, without file names, folders or keys): it shows where it stopped	준비 로그 첨부(처음과 마지막 줄, 파일 이름·폴더·키 없음): 어디서 멈췄는지 보여줘요
+Attach the game's log (its first and last lines and some from between, without file names, folders or keys): it shows what went wrong	게임 로그 첨부(처음과 마지막 줄, 그 사이의 일부 줄, 파일 이름·폴더·키 없음): 무엇이 잘못됐는지 보여줘요
+Attach the preparation log (its first and last lines and some from between, without file names, folders or keys): it shows where it stopped	준비 로그 첨부(처음과 마지막 줄, 그 사이의 일부 줄, 파일 이름·폴더·키 없음): 어디서 멈췄는지 보여줘요
 It did not finish preparing? Send a report with its log	준비가 끝나지 않았나요? 로그를 첨부해 신고를 보내세요
 # Cheat and mod downloads (from Cherry Native 1.2.0)
 Download cheats	치트 다운로드
