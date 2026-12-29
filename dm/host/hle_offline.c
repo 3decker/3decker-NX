@@ -114,12 +114,13 @@ HLE_FORCE("_ZN2nn3ldn15RecvActionFrameEPvPmPNS0_10MacAddressES4_PiS5_mNS_4util10
 enum { SK_ENETDOWN = 100, SK_ENETDOWN_OFF = 50, SK_EAI_FAIL = 4 };   // PEANUTS(upstream-candidate): Linux's ENETDOWN, as Horizon numbers socket errors (hle_net.c SK_ENETDOWN), only with a co-op node; SK_ENETDOWN_OFF without one   // PEANUTS
 // With a co-op node GetLastErrno reads the shared socket error code. Offline keeps the
 // legacy thread-error behavior (including eventfds) exactly as before.
-static int sk_plain_fail(void) { HLE_NOTE("socket call refused (plain)"); if (dm_coop_node()) dm_sk_seterr(SK_ENETDOWN); return -1; }
+static int sk_plain_fail(void) { HLE_NOTE("socket call refused (plain)"); if (dm_coop_node()) dm_sk_seterr(SK_ENETDOWN); else if (dm_ludp_on()) dm_sk_seterr(SK_ENETDOWN_OFF); return -1; }
 HLE_FORCE("_ZN2nn6socket10InitializeEPvmmi", "connects to the bsd socket service; offline, creates no session (cut)", Result, h_sk_Init4, void *mem, uint64_t sz, uint64_t alloc, int conc) { (void)mem; (void)sz; (void)alloc; (void)conc; return RES_OK; }
 HLE_FORCE("_ZN2nn6socket8FinalizeEv", "pairs with Initialize (cut)", Result, h_sk_Fini, void) { return RES_OK; }
-HLE_FORCE("_ZN2nn6socket12GetLastErrnoEv", "offline: ENETDOWN", int, h_sk_Errno, void) { return dm_coop_node() || dm_lsk_on() ? dm_sk_geterr() : SK_ENETDOWN_OFF; }   // PEANUTS: FreeBSD's 50 without a co-op node, as before (hle_net.c SK_ENETDOWN_OFF)
-HLE_FORCE("_ZN2nn6socket6SocketEiii", "offline (cut): -1", int, h_sk_Socket3i, int a, int b, int c) { if (dm_lsk_on()) { HLE_NOTE("own socket (plain)"); return dm_lsk_socket(a, b, c); } coop_node *cn = dm_coop_node(); if (cn) return dm_coop_ret(coop_vnet_socket(cn, a, b, c)); return sk_plain_fail(); }
-HLE_FORCE("_ZN2nn6socket8ShutdownEii", "offline (cut)", int, h_sk_Shutdown, int s, int h) { if (dm_lsk_on()) return dm_lsk_shutdown(s, h); (void)h; if (dm_coop_vfd(s)) return 0; return sk_plain_fail(); }
+HLE_FORCE("_ZN2nn6socket12GetLastErrnoEv", "offline: ENETDOWN", int, h_sk_Errno, void) { return dm_coop_node() || dm_lsk_on() || dm_ludp_on() ? dm_sk_geterr() : SK_ENETDOWN_OFF; }   // PEANUTS: FreeBSD's 50 without a co-op node, as before (hle_net.c SK_ENETDOWN_OFF)
+// 3DECKER-NX: this is the overload Crysis Remastered's wake-up sockets use; without dm_ludp_socket here DM_NET_LOCAL_UDP never made one for it
+HLE_FORCE("_ZN2nn6socket6SocketEiii", "offline (cut): -1", int, h_sk_Socket3i, int a, int b, int c) { if (dm_lsk_on()) { HLE_NOTE("own socket (plain)"); return dm_lsk_socket(a, b, c); } coop_node *cn = dm_coop_node(); if (cn) return dm_coop_ret(coop_vnet_socket(cn, a, b, c)); { int r = dm_ludp_socket(a, b, c); if (r) return r; } return sk_plain_fail(); }
+HLE_FORCE("_ZN2nn6socket8ShutdownEii", "offline (cut)", int, h_sk_Shutdown, int s, int h) { if (dm_lsk_on()) return dm_lsk_shutdown(s, h); (void)h; if (dm_coop_vfd(s)) return 0; LUDP(shutdown, s); return sk_plain_fail(); }
 HLE_FORCE("_ZN2nn6socket4BindEiPK8sockaddrj", "offline (cut)", int, h_sk_Bind, int s, const void *a, unsigned n) { if (dm_lsk_on()) return dm_lsk_bind(s, a, n); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_bind(dm_coop_node(), s, a, n)); LUDP(bind, s, a, n); return sk_plain_fail(); }
 int dm_sk_poll(void *fds, uint64_t n, int ms);   // hle_net.c: nothing to wait on → the timeout passes, 0; else -1
 int dm_sk_select(int nfds, const uint64_t *r, const uint64_t *w, const uint64_t *e, const int64_t *tv);

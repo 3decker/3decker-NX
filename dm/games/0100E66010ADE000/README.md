@@ -39,6 +39,14 @@ On an M4 Pro with macOS 27.2.1, the windowed Mac host and Metal HUD, the Contact
 
 The opening advanced at the same speed. The first burst above 3,500 draws in the island sequence and the spike above 6,000 draws entering the aircraft interior were 51.96 seconds apart originally and 51.97 seconds apart patched. From the latter spike to the next one above 3,500 draws at the end of the dive took 113.89 and 113.66 seconds respectively.
 
+## The sockets it never got (3decker-NX)
+
+`DM_NET_LOCAL_UDP` was on for this game and did nothing: the engine makes its two wake-up sockets with `nn::socket::Socket(int, int, int)`, and that one entry point (`hle_offline.c`) did not ask `net_localudp.h`; every other call did. The log said so: `[asked] socket call refused (plain) 1` at the start with the option on, and never the line `a datagram socket inside this process`. Without them the engine runs with an empty socket manager, whose thread spins and whose game starts all fail ([CryNetwork](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#so_no_offload-and-so_no_ddp-are-accepted), found by nxnative on Crysis 3 Remastered).
+
+Report #3144 (Crysis Remastered, 1.9.4, Adreno 750): a refused call in every start, up to four after more tries at New Game, and New Game never starts.
+
+Corrected: that call makes the socket, `GetLastErrno` gives the real error while the option is on ("try again" on an empty socket, no longer "the network is down"), and `Shutdown` takes such a socket. `test_net_local_udp.py` repeats the engine's start through these calls. **Not run on a phone**, and whether it also ends each stopped picture in the reports is not known: the freeze under Open or the one below can be behind some. A new log should have `own UDP socket` in `[asked]`, no `socket call refused (plain)`, and `Network` far from 1000 ms/s. The option "Local network stand-in" turned off gives the earlier behaviour back.
+
 ## Command memory (3decker-NX)
 
 Report #3144 (1.9.4, Adreno 750): the menu freezes on New Game, with sound, no error and the main thread polling. No thread list came with it, so its cause is not known. The sequel has the same engine and its report names one: Crysis 2 Remastered (#3160) stopped itself inside its callback for more command memory. The option is on here for that reason alone.

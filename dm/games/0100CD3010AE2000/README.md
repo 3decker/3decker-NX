@@ -39,6 +39,14 @@ On the M4 Pro in the windowed Mac development host with Metal HUD, Basic Trainin
 
 The tutorial warning ran at comparable speed. From the return to 25 draws after the 29-draw fade to the 3-draw black screen took 12.63 seconds at stock speed (frames 2051–2430) and 12.75 seconds patched (3159–3924).
 
+## The sockets it never got (3decker-NX)
+
+`DM_NET_LOCAL_UDP` was on for this game and did nothing: the engine makes its two wake-up sockets with `nn::socket::Socket(int, int, int)`, and that one entry point (`hle_offline.c`) did not ask `net_localudp.h`; every other call did. The log said so: `[asked] socket call refused (plain) 1` at the start with the option on, and never the line `a datagram socket inside this process`. Without them the engine runs with an empty socket manager, whose thread spins and whose game starts all fail ([CryNetwork](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#so_no_offload-and-so_no_ddp-are-accepted), found by nxnative on Crysis 3 Remastered).
+
+Reports #3168 (1.9.4), #3339 (1.9.5), #3434 and #3516 (2.0.1): the picture stops when the language is chosen, and `Network` takes a whole core (991 and 976 ms/s in #3339 and #3516).
+
+Corrected: that call makes the socket, `GetLastErrno` gives the real error while the option is on ("try again" on an empty socket, no longer "the network is down"), and `Shutdown` takes such a socket. `test_net_local_udp.py` repeats the engine's start through these calls. **Not run on a phone**, and whether it also ends each stopped picture in the reports is not known: the freeze under Open or the one below can be behind some. A new log should have `own UDP socket` in `[asked]`, no `socket call refused (plain)`, and `Network` far from 1000 ms/s. The option "Local network stand-in" turned off gives the earlier behaviour back.
+
 ## Command memory (3decker-NX)
 
 Report #3168 (1.9.4, Adreno 750): the picture stops after the menu, with no error, `main thread` and `RenderLoadingThread` polling. No thread list came with it, so its cause is not known (the freeze under Open, seen by the profile's author on a Mac, is another candidate). Crysis 2 Remastered, the same engine, stopped itself inside its callback for more command memory (#3160). The option is on here for that reason alone.

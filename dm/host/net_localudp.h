@@ -38,8 +38,11 @@ static int lu_socket(int family, int type, int proto) {   // 0: not one of these
     pthread_mutex_unlock(&g_efd_mu);
     if (i == EFD_MAX) return efd_err(24, 24);   // EMFILE
     { static _Atomic int once; if (!atomic_exchange(&once, 1)) LOG("socket: a datagram socket inside this process (DM_NET_LOCAL_UDP, descriptor %d)", EFD_BASE + i); }
+    HLE_NOTE("own UDP socket");   // the count in [asked]
     return EFD_BASE + i;
 }
+int dm_ludp_on(void) { return lu_on(); }
+int dm_ludp_socket(int family, int type, int proto) { return lu_socket(family, type, proto); }   // for hle_offline.c's Socket(int, int, int): 0 when it is not one of these
 // Each dm_ludp_<call> takes the arguments of coop_vnet_<call> and answers 1 with the result in *r, or 0 when the descriptor is not a local socket
 #define LU_IN int i; if (!lu_on()) return 0; pthread_mutex_lock(&g_efd_mu); i = lu_slot(s); if (i < 0) { pthread_mutex_unlock(&g_efd_mu); return 0; } int e = 0; *r = 0
 #define LU_OUT pthread_mutex_unlock(&g_efd_mu); if (e) *r = efd_err(e, e); return 1
@@ -51,6 +54,7 @@ int dm_ludp_connect(int64_t *r, int s, const void *sa, uint32_t len) {
     else if (g_lu[i].port || !(e = lu_bind(i, 0, 0))) { g_lu[i].paddr = a ? a : 0x7f000001; g_lu[i].pport = p; }
     LU_OUT;
 }
+int dm_ludp_shutdown(int64_t *r, int s) { LU_IN; (void)i; LU_OUT; }   // nothing to end: a datagram socket has no stream, and Close frees it
 int dm_ludp_getsockname(int64_t *r, int s, void *sa, uint32_t *len) { LU_IN; lu_put(sa, len, g_lu[i].addr, g_lu[i].port); LU_OUT; }
 int dm_ludp_getpeername(int64_t *r, int s, void *sa, uint32_t *len) { LU_IN; if (g_lu[i].pport) lu_put(sa, len, g_lu[i].paddr, g_lu[i].pport); else e = LU_ENOTCONN; LU_OUT; }
 int dm_ludp_setsockopt(int64_t *r, int s, int l, int o, const void *v, uint32_t n) {   // every option is accepted; SO_RCVTIMEO (0x1006, a timeval) is the one that changes anything here
