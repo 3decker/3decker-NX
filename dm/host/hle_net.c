@@ -262,7 +262,7 @@ int dm_sk_select(int nfds, const uint64_t *r, const uint64_t *w, const uint64_t 
     for (int i = 0; i < np; i++) if (p[i].revents) { int k = from[i]; sets[k][p[i].fd >> 6] |= 1ull << (p[i].fd & 63); }
     return got;
 }
-SKF("_ZN2nn6socket6SocketENS0_6FamilyENS0_4TypeENS0_8ProtocolE", h_sk_Socket, int a, int b, int c) { if (dm_lsk_on()) return dm_lsk_socket(a, b, c); coop_node *cn = dm_coop_node(); if (cn) return dm_coop_ret(coop_vnet_socket(cn, a, b, c)); { int r = lu_socket(a, b, c); if (r) return r; } return sk_fail(); }
+SKF("_ZN2nn6socket6SocketENS0_6FamilyENS0_4TypeENS0_8ProtocolE", h_sk_Socket, int a, int b, int c) { if (dm_lsk_on()) { HLE_NOTE("own socket"); return dm_lsk_socket(a, b, c); } coop_node *cn = dm_coop_node(); if (cn) return dm_coop_ret(coop_vnet_socket(cn, a, b, c)); { int r = lu_socket(a, b, c); if (r) return r; } return sk_fail(); }
 SKF("_ZN2nn6socket4BindEiPKNS0_8SockAddrEj", h_sk_Bind, int s, const void *a, unsigned n) { if (dm_lsk_on()) return dm_lsk_bind(s, a, n); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_bind(dm_coop_node(), s, a, n)); LUDP(bind, s, a, n); return sk_fail(); }
 SKF("_ZN2nn6socket7ConnectEiPKNS0_8SockAddrEj", h_sk_Connect, int s, const void *a, unsigned n) { if (dm_lsk_on()) return dm_lsk_connect(s, a, n); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_connect(dm_coop_node(), s, a, n)); LUDP(connect, s, a, n); return sk_fail(); }   // PEANUTS: a co-op datagram socket's default destination
 SKF("_ZN2nn6socket6ListenEii", h_sk_Listen, int s, int n) { if (dm_lsk_on()) return dm_lsk_listen(s, n); (void)s; (void)n; return sk_fail(); }
@@ -341,7 +341,8 @@ void *dm_net_force(const char *name) {
 }
 // What the game's sockets are doing, for the log of a picture that stopped (hle_thread.c still_report); 0: no profile key for them, nothing to say
 int dm_net_state(char *out, size_t n) {
-    if (dm_lsk_on()) dm_lsk_state(out, n); else return 0;
+    if (!DM_GAME_NET_LOCAL_SOCKETS) return 0;
+    if (dm_lsk_on()) dm_lsk_state(out, n); else snprintf(out, n, "not in use, local play over IP has the sockets (DM_COOP)");
     size_t o = strlen(out); if (o < n) snprintf(out + o, n - o, "; addresses in digits looked up %u, other names refused %u", atomic_load(&g_gethost_ok), atomic_load(&g_gethost_no));
     return 1;
 }

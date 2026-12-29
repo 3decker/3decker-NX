@@ -1161,8 +1161,10 @@ int vka_shader_variant_key(uint64_t key) {
 vka_shader *vka_shader_by_key(uint64_t key) {
     pthread_mutex_lock(&g_mu); int ok = lib_load(); pthread_mutex_unlock(&g_mu);
     if (ok && V.memu && !vka_shlib_find(&g_lib, key)) { vka_shader *d = vka_memu_by_key(key); if (d) return d; }   // a task / mesh shader's compute or vertex form (the prewarm list's)
-    const vka_shlib *L = &g_lib; if (ok) lib_find(key, &L);   // PEANUTS: or a mod's library (lib_find)
-    return ok ? vka_shader_make(L, key) : NULL;   // PEANUTS: L
+    // 3DECKER-NX: a list's record can name a shader this library lacks (the profile's seed list holds every version's; #2093, #2103: Super Mario Odyssey 1.0.0). No draw asked for it:
+    // the caller counts the record as dropped. Made as a draw's shader it said "its draws are skipped", up to 64 times, and used up the lines of the shaders draws are really skipped for
+    const vka_shlib *L = &g_lib; if (!ok || !lib_find(key, &L)) return NULL;   // PEANUTS: or a mod's library (lib_find)
+    return vka_shader_make(L, key);   // PEANUTS: L
 }
 // PEANUTS: the keys of the library's entries of one stage (DMSH_VK_STAGE_*), at most max of them in out, in key order: how many the library has (more than max: only
 // max written), -1 = no library. For the compute warm-up (vka_pso.c cw_main)
