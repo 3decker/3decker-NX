@@ -79,6 +79,14 @@ class T {
         slot.setLastModified(1000); new File("app/saves/0400_device/d").setLastModified(1000);
         g.used = 7; session(a, all); yes(count(app) == 2 && Prefs.P.getLong("auto_backup_session_0400", 0) == 7, "an unchanged save is not copied again");
         write(new File("app/saves/0400_device/d"), "device 2"); yes(AutoBackup.backup(a, g) && count(app) == 3, "a change of the device save only");
+        // two games played with no Home between them: both, the older one not while it runs again (then the next time); one from before the first time never
+        int other = count("app/save-backups/0500"); never.used = 1; write(new File("app/saves/0600/slot"), "old"); write(new File("app/saves/0500/slot"), "other 2"); h.used = 8; g.used = 9; write(slot, "both");
+        try (SaveStore.Lock l = SaveStore.tryLock(Folders.save(a, h))) { session(a, all); } yes(count("app/save-backups/0500") == other, "the older one runs: not copied");
+        yes(count(app) == 4 && Prefs.P.getLong("auto_backup_session_0500", 0) == 0, "the newest is, and the older one's session stays");
+        session(a, all); yes(count("app/save-backups/0500") == other + 1 && Prefs.P.getLong("auto_backup_session_0500", 0) == 8 && count(app) == 4, "the older one too");
+        session(a, all); yes(count("app/save-backups/0500") == other + 1 && count("app/save-backups/0600") == 0, "once, and not the one from long ago");
+        write(new File("app/saves/0500/slot"), "other 3"); write(slot, "both 2"); h.used = 10; g.used = 11; session(a, all); yes(count("app/save-backups/0500") == other + 2 && count(app) == 5, "both in one go");
+        for (int i = 0; i < 2; i++) { File last = SaveStore.list(new File(app)).get(0).dir; SaveStore.deleteTree(last); new File(last.getPath() + SaveStore.MANIFEST).delete(); } never.used = 0;
         // while the game holds its save (its own folder's lock, whichever user plays) nothing is copied, and the session is looked at again
         write(slot, "three"); try (SaveStore.Lock l = SaveStore.tryLock(Folders.save(a, g))) { yes(!AutoBackup.backup(a, g), "in use"); Folders.user = "_user_7"; write(new File("app/saves/0400_user_7/slot"), "seven"); yes(!AutoBackup.backup(a, g), "and for another user"); }
         yes(count(app) == 3 && AutoBackup.failed(a, "0400") == null, "nothing copied, no failure");
@@ -96,7 +104,7 @@ class T {
         SaveUi.k--; write(slot, "again"); yes(AutoBackup.backup(a, g) && count(shared) == 2, "never written over"); SaveUi.access = false;
         // one that fails: said once, kept for the Saves tab and Settings until one works
         File aside = new File("aside"); yes(bk.renameTo(aside), "set up"); Files.write(bk.toPath(), new byte[1]); write(slot, "late"); int n = shown;
-        g.used = 8; session(a, all); yes(shown == n + 1 && said.startsWith("No automatic backup made|The save of A game could not") && said.contains("Copies go to: ") && said.contains("save-backups"), "said: " + said);
+        g.used = 12; session(a, all); yes(shown == n + 1 && said.startsWith("No automatic backup made|The save of A game could not") && said.contains("Copies go to: ") && said.contains("save-backups"), "said: " + said);
         yes(Prefs.P.getString(AutoBackup.TROUBLE, "").equals("A game") && AutoBackup.lines(a, g).contains("did not work"), "and kept");
         yes(!AutoBackup.say(a, all) && AutoBackup.backup(a, g) && !AutoBackup.say(a, all) && shown == n + 1, "once");
         yes(bk.delete() && aside.renameTo(bk) && AutoBackup.backup(a, g) && !AutoBackup.say(a, all) && Prefs.P.getString(AutoBackup.TROUBLE, "?").isEmpty(), "it works again");

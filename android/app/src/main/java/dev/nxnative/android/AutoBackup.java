@@ -8,7 +8,7 @@ import java.io.File;
 import java.util.List;
 
 /**
- * 3DECKER-NX: automatic save backups. Back on Home after a game session, the game's save is backed up as Back up saves does it (SaveStore.backup: verified,
+ * 3DECKER-NX: automatic save backups. Back on Home, the save of each game played since is backed up as Back up saves does it (SaveStore.backup: verified,
  * under the save's lock, so never while the game runs), named "&lt;time&gt;-auto", when it changed since the last automatic backup. The newest KEEP automatic
  * backups stay; the player's own and the save guard's are never touched. They go where Back up saves puts them (SaveUi.target: &lt;Switch2&gt;/save-backups/&lt;id&gt;,
  * which a sync app such as Syncthing or a cloud folder app can copy off the phone), and Restore saves lists them. Where the app may not write that folder (no
@@ -78,39 +78,77 @@ final class AutoBackup {
         return false;
     }
 
-    /** From Home's resume: the session that just ended, backed up off the main thread */
+    /** A session whose save is to be looked at: its record's name (the title it ran), when it ended, and the card whose save it played */
+    private static final class Session {
+        final String id; final long ended; final Game game;
+        Session(String id, long ended, Game game) { this.id = id; this.ended = ended; this.game = game; }
+    }
+
+    /**
+     * The sessions not looked at yet, the newest first. Each title's record (SessionStats) keeps its last one, so games played one after another from All consoles,
+     * a shortcut or a frontend, with no Home between them, are all here. Not the ones from before the first time this ran (auto_backup_since): a phone's whole
+     * library is never copied at once
+     */
+    private static List<Session> due(Context c, List<Game> games) {
+        List<Session> out = new java.util.ArrayList<>();
+        File[] fs = new File(c.getFilesDir(), "perf").listFiles((d, n) -> n.endsWith(".tsv") && !n.contains("@"));
+        if (fs == null || fs.length == 0) return out;
+        java.util.Arrays.sort(fs, (x, y) -> Long.compare(y.lastModified(), x.lastModified()));
+        android.content.SharedPreferences p = Prefs.of(c);
+        long since = p.getLong("auto_backup_since", -1);
+        if (since < 0) {
+            since = 0;
+            for (File f : fs) since = Math.max(since, p.getLong("auto_backup_session_" + idOf(f), 0));   // the last one an earlier version looked at
+            if (since == 0) since = ended(c, idOf(fs[0])) - 1;   // none: the session that just ended is the first
+            if (since < 0) return out;
+            p.edit().putLong("auto_backup_since", since).apply();
+        }
+        for (File f : fs) {
+            String id = idOf(f);
+            long seen = Math.max(since, p.getLong("auto_backup_session_" + id, 0));
+            if (f.lastModified() + 2000 <= seen) continue;   // written when the session ended (a file system may keep even seconds only): not read again
+            long ended = ended(c, id);
+            Game g = ended <= seen ? null : card(games, id);
+            if (g != null) out.add(new Session(id, ended, g));
+        }
+        return out;
+    }
+
+    private static String idOf(File f) { return f.getName().substring(0, f.getName().length() - 4); }
+
+    private static long ended(Context c, String id) {
+        java.util.Map<String, String> m = SessionStats.read(c, id);
+        try { return m == null ? 0 : Long.parseLong(m.getOrDefault("ended", "0")); } catch (NumberFormatException e) { return 0; }
+    }
+
+    private static Game card(List<Game> games, String id) {
+        for (Game x : games) if (id.equalsIgnoreCase(x.titleId)) return x;
+        if (id.length() == 16) {   // a program of a title (oe::ExecuteProgram: All-Stars' Sunshine, …0002) plays its application's save: that card's
+            String app = id.substring(0, 15) + "0";
+            for (Game x : games) if (app.equalsIgnoreCase(x.titleId)) return x;
+        }
+        return null;
+    }
+
+    /** From Home's resume: the sessions since the last time, backed up off the main thread */
     static void afterSession(MainActivity a, List<Game> games) {
         if (!on(a) || running) return;
-        File[] fs = new File(a.getFilesDir(), "perf").listFiles((d, n) -> n.endsWith(".tsv") && !n.contains("@"));
-        if (fs == null) return;
-        File newest = null;
-        for (File f : fs) if (newest == null || f.lastModified() > newest.lastModified()) newest = f;
-        if (newest == null) return;
-        String id = newest.getName().substring(0, newest.getName().length() - 4);
-        java.util.Map<String, String> m = SessionStats.read(a, id);
-        long ended;
-        try { ended = m == null ? 0 : Long.parseLong(m.getOrDefault("ended", "0")); } catch (NumberFormatException e) { return; }
-        if (ended <= Prefs.of(a).getLong("auto_backup_session_" + id, 0)) return;   // this session was looked at already
-        Game g = null;
-        for (Game x : games) if (id.equalsIgnoreCase(x.titleId)) { g = x; break; }
-        if (g == null && id.length() == 16) {   // a program of a title (oe::ExecuteProgram: All-Stars' Sunshine, …0002) plays its application's save: that card's
-            String app = id.substring(0, 15) + "0";
-            for (Game x : games) if (app.equalsIgnoreCase(x.titleId)) { g = x; break; }
-        }
-        if (g == null) return;
-        final Game game = g;
-        final String sid = id;
-        final long end = ended;
+        final List<Session> todo = due(a, games);
+        if (todo.isEmpty()) return;
         final Context app = a.getApplicationContext();
         running = true;
         new Thread(() -> {
             try {
                 // Home resumes before the game's process lets go of the save (its lock goes in the game's exit, a moment later): wait for it, so the
-                // session is not given up as "the game still runs" and then never looked at again
-                File save = UserSaves.save(app, game);
+                // session is not given up as "the game still runs" and then never looked at again. Only the newest can be ending now
+                File save = UserSaves.save(app, todo.get(0).game);
                 for (int i = 0; i < WAIT_S && save != null && save.isDirectory() && SaveStore.inUse(save); i++) Thread.sleep(1000);
-                if (backup(app, game)) Prefs.of(app).edit().putLong("auto_backup_session_" + sid, end).apply();
-                if (failed(app, game.titleId) != null) a.runOnUiThread(() -> { if (a.hasWindowFocus()) say(a, games); });
+                boolean bad = false;
+                for (Session s : todo) {
+                    if (backup(app, s.game)) Prefs.of(app).edit().putLong("auto_backup_session_" + s.id, s.ended).apply();
+                    bad |= failed(app, s.game.titleId) != null;
+                }
+                if (bad) a.runOnUiThread(() -> { if (a.hasWindowFocus()) say(a, games); });
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } finally { running = false; }

@@ -6470,6 +6470,23 @@
    ]
   },
   {
+   "id": "2.0.4-copias-automaticas-varios-juegos",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las copias automáticas de partidas ya incluyen todos los juegos a los que jugaste desde la última vez que volviste al inicio, no solo el último. Pasaba al abrir varios seguidos desde Todas las consolas o un acceso directo. En prueba.",
+    "pt": "Os backups automáticos agora incluem todos os jogos que você jogou desde a última vez que voltou ao início, não só o último. Acontecia ao abrir vários seguidos em Todos os consoles ou por um atalho. Em teste.",
+    "en": "Automatic save backups now cover every game played since you were last on Home, not only the last one. It happened when starting several in a row from All consoles or a shortcut. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "2.0.4-copias-automaticas-switch2",
    "version": "2.0.4",
    "date": "-",
