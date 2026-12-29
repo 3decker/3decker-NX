@@ -20,6 +20,8 @@ public final class PrefsFiles {
     public static final String CONSOLE_SHORTCUTS = "console_shortcuts";
     /** BundledDrivers: which bundled drivers were installed */
     public static final String BUNDLED_DRIVERS = "bundled_drivers";
+    /** DriverFetch: the newest of our own test drivers seen in the download list */
+    public static final String OWN_DRIVER = "own_driver";
     /** FollowUp: report follow-ups already shown */
     public static final String FOLLOWUP = "followup";
     /** GameRequestUi: the games asked for with Request this game, so a game is asked for once */
