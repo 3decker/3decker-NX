@@ -184,6 +184,13 @@ public final class FeedbackJvmTest {
             java.nio.file.Files.write(log.toPath(), dsb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
             String nOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " dispatches"; String nOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
             System.out.println("logdispatches\t" + !allKinds.contains("dispatches") + " " + !nOff.contains("not run up to") + " " + (nOff.split("dispatches up to frame", -1).length >= 3 && nOff.contains("is not in the shader library")) + " " + nOn.contains("not run up to"));
+            // 3DECKER-NX: the passes opened again on the same targets (vka_draw.c vka_rp_bar_stats) stay on the phone, at the log's start, its end and before a crash; the replay's other counts go as before
+            String pr = "[dm] [vk] a pass reopened on the same targets with nothing recorded between, per frame: 3.0 (ended by a draw after a game barrier: writing memory 1.0)\n", po = "[dm] [vk] replay per frame: 3.0 passes; game barriers inside a draw pass per frame: 2.0\n";
+            StringBuilder psb = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.6\n").append(po).append(pr); for (int i = 0; i < 900; i++) psb.append("[dm] frame ").append(i).append(" ok\n");
+            psb.append(po).append(pr).append("[dm] CRASH sig=11\n").append(pr);
+            java.nio.file.Files.write(log.toPath(), psb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String pOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " passes"; String pOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
+            System.out.println("logpasses\t" + !allKinds.contains("passes") + " " + !pOff.contains("a pass reopened") + " " + (pOff.split("replay per frame", -1).length >= 3) + " " + pOn.contains("a pass reopened"));
             // 3DECKER-NX: which copies a game makes and which OpenGL shader is refused: on the phone unless logKinds has "image"; with it, from the middle of the log too, all inside LOG_NEW
             StringBuilder pic = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n");
             for (int i = 0; i < 100; i++) pic.append("[dm] boot ").append(i).append('\n');
