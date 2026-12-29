@@ -1134,6 +1134,10 @@
    "console": "Switch 1",
    "name": "MY HERO ONE'S JUSTICE"
   },
+  "010039301B7E0000": {
+   "console": "Switch 1",
+   "name": "ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION"
+  },
   "0100394011C30000": {
    "console": "Switch 1",
    "name": "Scott Pilgrim vs. The World: The Game"
@@ -3934,6 +3938,10 @@
    "console": "Switch 1",
    "name": "NINJA GAIDEN Σ"
   },
+  "0100E3401D660000": {
+   "console": "Switch 1",
+   "name": "ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION"
+  },
   "0100E390124D8000": {
    "console": "Switch 1",
    "name": "Ys IX: Monstrum Nox"
@@ -5550,6 +5558,48 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 1.01. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.01. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "2.0.4-perfil-ace-combat-7-skies-unknown-deluxe-edition-0100e3401d660000",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100E3401D660000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Las nubes pueden verse cortadas en cuadros; la app todavía no lo corrige.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». As nuvens podem aparecer cortadas em quadrados; o app ainda não corrige isso.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». The clouds may be cut into squares; this app does not correct it yet."
+   },
+   "reports": [
+    2713
+   ]
+  },
+  {
+   "id": "2.0.4-perfil-ace-combat-7-skies-unknown-deluxe-edition",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "010039301B7E0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Las nubes pueden verse cortadas en cuadros; la app todavía no lo corrige.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». As nuvens podem aparecer cortadas em quadrados; o app ainda não corrige isso.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». The clouds may be cut into squares; this app does not correct it yet."
+   },
+   "reports": [
+    3847
+   ]
   },
   {
    "id": "2.0.4-n64-botones",
