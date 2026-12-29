@@ -10,12 +10,13 @@ const issue = (number, o, more) => ({ number, body: body(o), labels: [], ...more
 
 test("made from the pages: newest first, each report once, the invalid ones out", { skip }, async () => {
   const { snapshot } = await import("./snapshot-make.mjs");
-  const text = snapshot([issue(2), issue(4, { category: "crash" }), issue(4, { category: "crash" }), issue(3, {}, { labels: [{ name: "invalid" }] }), { number: 5, body: "a question", labels: [] }], "2026-12-29");
+  const text = snapshot([issue(2), issue(4, { category: "crash" }), issue(4, { category: "crash" }), issue(3, {}, { labels: [{ name: "invalid" }] }), { number: 5, body: "a question", labels: [] }], "2026-12-29", 5);
   const m = await import("data:text/javascript," + encodeURIComponent(text));
   assert.equal(m.SNAPSHOT.to, 5);
   assert.deepEqual(m.SNAPSHOT.compat.map(r => r[2]), ["crash", "works"]); assert.deepEqual(m.SNAPSHOT.community.map(r => r[3]), ["crash", "works"]);
   assert.deepEqual(m.SNAPSHOT.compat[0].slice(3, 5), ["", 0]); assert.deepEqual(m.SNAPSHOT.community[0].slice(4, 9), [0, 0, "2.0.1", "", ""]);   // what no page shows is not kept
   assert.equal(m.SNAPSHOT.community[1][8], "x y");
+  assert.match(snapshot([issue(1), issue(200 + 1), issue(200 + 2)], "2026-12-29"), /to: 1,/);   // the newest 200 are left out
   assert.throws(() => snapshot([], "2026-12-29"));
 });
 

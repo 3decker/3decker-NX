@@ -229,6 +229,6 @@ snapshot at each version empties it. If the timer stops for some 9 hours it cann
 
 What `tools/release/reports_snapshot.py refresh` runs in the folder `worker/` of the clone; the first one is not in that repository's `main`, so it is kept here. Copy both beside `compat.js`.
 
-- `snapshot-make.mjs`: `snapshot.js` from every report. Only what `/compat` and `/community.tsv` count stays: no GPU, phone, stars or fps of a report that does not say the game works
+- `snapshot-make.mjs`: `snapshot.js` from every report but the newest 200. Only what `/compat` and `/community.tsv` count stays: no GPU, phone, stars or fps of a report that does not say the game works
   (but the fps of a slow one). The same rows as the first one for the reports up to #595.
 - `snapshot.test.mjs`: its tests, and that the `snapshot.js` beside it is whole.

@@ -12,7 +12,10 @@ export const COMMUNITY_FIELDS = ["id", "console", "name", "cat", "rating", "fps"
 const table = i => { const r = fromIssue(i); return r && { ...r, gpu: r.cat === "works" ? r.gpu : "", fps: r.cat === "works" || r.cat === "performance" ? r.fps : 0 }; };
 const list = i => { const r = report(i); return r && (r.cat === "works" ? r : { ...r, rating: 0, fps: 0, gpu: "", device: "" }); };
 
-export function snapshot(issues, made, to = Infinity) {
+// The newest ones are left to the timer (grow.js) and to GitHub's list, so one marked invalid or duplicate soon after is not counted for good
+export const LEAVE = 200;
+
+export function snapshot(issues, made, to = Math.max(0, ...issues.map(i => i.number)) - LEAVE) {
   const by = new Map(issues.filter(i => i.number <= to).map(i => [i.number, i]));   // a report sent between two pages is in both
   const all = [...by.values()].sort((a, b) => b.number - a.number);
   if (!all.length) throw new Error("no reports");
