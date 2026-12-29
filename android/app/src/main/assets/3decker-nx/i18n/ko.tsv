@@ -6750,3 +6750,9 @@ added in 1.4.0 or earlier	1.4.0 또는 그 이전에 추가됨
 No game was added in that version.	그 버전에 추가된 게임이 없어요.
 Join a world hosted in Recompia on a PC on the same Wi-Fi. Enter the host's IPv4 address.	같은 Wi-Fi에 있는 PC의 Recompia에서 호스트한 월드에 참가해요. 호스트의 IPv4 주소를 입력하세요.
 Enter the PC's address on this Wi-Fi: it starts with 192.168, 10 or 172.16 to 172.31.	이 Wi-Fi에서 쓰는 PC 주소를 입력하세요. 192.168, 10 또는 172.16~172.31로 시작해요.
+Little free storage	저장 공간 부족
+This phone has {} free. With so little room a game can close or not save, and RAM saver cannot keep its files. Free at least 3 GB before you play.	이 휴대전화의 남은 공간은 {}입니다. 공간이 이렇게 적으면 게임이 종료되거나 저장되지 않을 수 있고, RAM 절약이 파일을 둘 곳이 없습니다. 플레이하기 전에 3GB 이상 비워 주세요.
+The phone's storage was full, so RAM saver had no room for its files. Free at least 3 GB, then start the game again.	휴대전화 저장 공간이 가득 차서 RAM 절약이 파일을 둘 공간이 없었습니다. 3GB 이상 비운 뒤 게임을 다시 시작하세요.
+The phone's storage was full while you played. Free at least 3 GB, then start the game again.	플레이하는 동안 휴대전화 저장 공간이 가득 찼습니다. 3GB 이상 비운 뒤 게임을 다시 시작하세요.
+This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	이 폴더에는 세이브 하나가 아니라 여러 백업이 들어 있습니다. 백업 하나를 고르거나 이 게임의 백업이 있는 폴더를 고르세요.
+newest	최신

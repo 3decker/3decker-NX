@@ -347,6 +347,7 @@ public final class ExitWatch {
         digesting = true;
         new Thread(() -> {
             LogDigest.Verdict v = digest(a, log, rec, end);
+            String room = PhoneRoom.full(log);   // 3DECKER-NX: something found the storage full
             ExitCause found = v != null ? end.cause : ExitCause.of(null, null, rec.get("state"), end.reason, end.desc);   // 3DECKER-NX: who or what failed, and the setting that can help
             if (found == ExitCause.UNKNOWN && end.reason == ExitNotice.CRASH_NATIVE && (v == null || v.error != null && v.error.id.equals("crash"))) found = ExitCause.tombstone(nativeWhere(a, rec));
             ExitCause cause = found;
@@ -374,6 +375,7 @@ public final class ExitWatch {
                 if (prepShort) text = dev.peanuts.ui.Lang.format(a, PREP_SHORT_32, String.valueOf(rec.get("name")));
                 String tip = turnipTip(a, rec, end);   // 3DECKER-NX: a crash after a while on Turnip (Mesa issue 7033: closes every 15-20 min, not on the system driver)
                 if (tip != null) text = text + "\n\n" + tip;
+                if (room != null) text = text + "\n\n" + dev.peanuts.ui.Lang.any(a, room);
                 AlertDialog.Builder b = new dev.peanuts.ui.Sheet(a).setTitle(ExitNotice.TITLE).setMessage(text)
                         .setPositiveButton("OK", null);
                 AlertDialog[] self = new AlertDialog[1];

@@ -6750,3 +6750,9 @@ added in 1.4.0 or earlier	ajouté dans la 1.4.0 ou avant
 No game was added in that version.	Aucun jeu n'a été ajouté dans cette version.
 Join a world hosted in Recompia on a PC on the same Wi-Fi. Enter the host's IPv4 address.	Rejoignez un monde hébergé dans Recompia sur un PC du même Wi-Fi. Saisissez l'adresse IPv4 de l'hôte.
 Enter the PC's address on this Wi-Fi: it starts with 192.168, 10 or 172.16 to 172.31.	Saisissez l'adresse du PC sur ce Wi-Fi : elle commence par 192.168, 10 ou de 172.16 à 172.31.
+Little free storage	Peu de stockage libre
+This phone has {} free. With so little room a game can close or not save, and RAM saver cannot keep its files. Free at least 3 GB before you play.	Ce téléphone a {} libres. Avec si peu de place, un jeu peut se fermer ou ne pas sauvegarder, et l'Économie de RAM ne peut pas garder ses fichiers. Libérez au moins 3 Go avant de jouer.
+The phone's storage was full, so RAM saver had no room for its files. Free at least 3 GB, then start the game again.	Le stockage du téléphone était plein : l'Économie de RAM n'avait pas de place pour ses fichiers. Libérez au moins 3 Go, puis relancez le jeu.
+The phone's storage was full while you played. Free at least 3 GB, then start the game again.	Le stockage du téléphone était plein pendant que vous jouiez. Libérez au moins 3 Go, puis relancez le jeu.
+This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	Ce dossier contient plusieurs copies de sauvegarde, pas une seule sauvegarde. Choisissez une copie, ou le dossier avec les copies de ce jeu.
+newest	la plus récente

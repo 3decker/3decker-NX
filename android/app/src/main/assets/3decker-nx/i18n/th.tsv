@@ -6750,3 +6750,9 @@ added in 1.4.0 or earlier	เพิ่มใน 1.4.0 หรือก่อน�
 No game was added in that version.	ไม่มีเกมที่เพิ่มในเวอร์ชันนั้น
 Join a world hosted in Recompia on a PC on the same Wi-Fi. Enter the host's IPv4 address.	เข้าร่วมโลกที่โฮสต์ด้วย Recompia บน PC ที่ใช้ Wi-Fi เดียวกัน ใส่ที่อยู่ IPv4 ของโฮสต์
 Enter the PC's address on this Wi-Fi: it starts with 192.168, 10 or 172.16 to 172.31.	ใส่ที่อยู่ของ PC ใน Wi-Fi นี้ ขึ้นต้นด้วย 192.168, 10 หรือ 172.16 ถึง 172.31
+Little free storage	พื้นที่เก็บข้อมูลเหลือน้อย
+This phone has {} free. With so little room a game can close or not save, and RAM saver cannot keep its files. Free at least 3 GB before you play.	โทรศัพท์เครื่องนี้มีพื้นที่ว่าง {} เมื่อพื้นที่เหลือน้อยเช่นนี้ เกมอาจปิดตัวหรือบันทึกไม่ได้ และ “ประหยัดแรม” จะไม่มีที่เก็บไฟล์ โปรดเพิ่มพื้นที่ว่างอย่างน้อย 3 GB ก่อนเล่น
+The phone's storage was full, so RAM saver had no room for its files. Free at least 3 GB, then start the game again.	พื้นที่เก็บข้อมูลของโทรศัพท์เต็ม “ประหยัดแรม” จึงไม่มีที่เก็บไฟล์ โปรดเพิ่มพื้นที่ว่างอย่างน้อย 3 GB แล้วเริ่มเกมอีกครั้ง
+The phone's storage was full while you played. Free at least 3 GB, then start the game again.	พื้นที่เก็บข้อมูลของโทรศัพท์เต็มขณะที่คุณเล่น โปรดเพิ่มพื้นที่ว่างอย่างน้อย 3 GB แล้วเริ่มเกมอีกครั้ง
+This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	โฟลเดอร์นี้มีข้อมูลสำรองหลายชุด ไม่ใช่เซฟเดียว เลือกข้อมูลสำรองหนึ่งชุด หรือโฟลเดอร์ที่มีข้อมูลสำรองของเกมนี้
+newest	ล่าสุด

@@ -6747,3 +6747,9 @@ added in 1.4.0 or earlier	أُضيفت في 1.4.0 أو قبله
 No game was added in that version.	لم تُضف أي لعبة في ذلك الإصدار.
 Join a world hosted in Recompia on a PC on the same Wi-Fi. Enter the host's IPv4 address.	انضم إلى عالم مستضاف في Recompia على كمبيوتر على شبكة Wi-Fi نفسها. أدخل عنوان IPv4 للمضيف.
 Enter the PC's address on this Wi-Fi: it starts with 192.168, 10 or 172.16 to 172.31.	أدخل عنوان الكمبيوتر على شبكة Wi-Fi هذه: يبدأ بـ 192.168 أو 10 أو من 172.16 إلى 172.31.
+Little free storage	مساحة التخزين الحرة قليلة
+This phone has {} free. With so little room a game can close or not save, and RAM saver cannot keep its files. Free at least 3 GB before you play.	في هذا الهاتف {} من المساحة الحرة. مع هذه المساحة القليلة قد تُغلق اللعبة أو لا تحفظ، ولا يجد «توفير RAM» مكانًا لملفاته. حرّر 3 جيجابايت على الأقل قبل اللعب.
+The phone's storage was full, so RAM saver had no room for its files. Free at least 3 GB, then start the game again.	كانت مساحة تخزين الهاتف ممتلئة، فلم يجد «توفير RAM» مكانًا لملفاته. حرّر 3 جيجابايت على الأقل ثم شغّل اللعبة مرة أخرى.
+The phone's storage was full while you played. Free at least 3 GB, then start the game again.	امتلأت مساحة تخزين الهاتف أثناء اللعب. حرّر 3 جيجابايت على الأقل ثم شغّل اللعبة مرة أخرى.
+This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	يحتوي هذا المجلد على عدة نسخ احتياطية، لا على حفظ واحد. اختر نسخة واحدة، أو المجلد الذي فيه نسخ هذه اللعبة.
+newest	الأحدث

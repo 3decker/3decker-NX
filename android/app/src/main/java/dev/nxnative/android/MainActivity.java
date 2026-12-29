@@ -1820,10 +1820,27 @@ public final class MainActivity extends Activity {
         }, "nx-remove-files").start();
     }
 
+    /** 3DECKER-NX: little free storage (PhoneRoom), said before a start once a game and day; go is the start as asked. True when it asked */
+    private boolean littleRoom(Game g, Runnable go) {
+        long free = PhoneRoom.free(getCacheDir()), today = java.time.LocalDate.now().toEpochDay();
+        android.content.SharedPreferences said = getSharedPreferences("phone_room", MODE_PRIVATE);   // of this screen alone: no setting, in no backup of the settings
+        if (g == null || !PhoneRoom.says(free, said.getLong(g.titleId, -1), today)) return false;
+        said.edit().putLong(g.titleId, today).apply();
+        new dev.peanuts.ui.Sheet(this).setTitle(dev.peanuts.ui.Lang.any(this, PhoneRoom.TITLE)).setMessage(dev.peanuts.ui.Lang.any(this, PhoneRoom.ASK).replace("{}", PhoneRoom.amount(free)))
+                .setPositiveButton("Play anyway", (d, w) -> go.run())
+                .setNeutralButton("Free up space", (d, w) -> {
+                    try { startActivity(new Intent(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS)); }
+                    catch (RuntimeException e) { android.util.Log.w("nxnative", "the phone's storage settings: " + e); }
+                })
+                .setNegativeButton("Cancel", null).show();
+        return true;
+    }
+
     public void launch(Game card) {
         final Game first = card;
         if (dev.peanuts.ui.Library.updateFirst(this, card.titleId, () -> launch(first))) return;   // 3DECKER-NX: an app update left its pack behind: Update, or Play now
         if (DamagedAsk.ask(this, card, () -> launch(first))) return;   // 3DECKER-NX: a .nup whose copy was cut: said before the start, once a file
+        if (littleRoom(card, () -> launch(first))) return;
         if (AfterPlay.memoryAsk(this, card)) return;   // 3DECKER-NX: little free memory for a game that needs much: close other apps first, or Play anyway
         final Game asked = card;   // PEANUTS: the card as asked for, before its edition switch: what Play without mods starts again (modsNotReady)
         dev.peanuts.play.PlayMode.launching(this, card.titleId);   // PEANUTS: the device's player ID for Peanuts Local, made in the launcher before any start, and a fresh Nextendo game token (PlayMode)
