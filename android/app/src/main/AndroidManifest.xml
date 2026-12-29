@@ -23,6 +23,7 @@
     <uses-permission android:name="${applicationId}.permission.INTERNAL_BROADCAST" />
     <!-- PEANUTS end -->
     <uses-sdk tools:overrideLibrary="info.cemu.cemu" />   <!-- 3DECKER: Cemu (android/wiiulib) asks for API 30; Legacy and Mali start at 29 and show Wii U from 30 only (WiiU.present) -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />   <!-- 3DECKER-NX: UsbPad; a phone without it runs everything else -->
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x402000" android:required="false" tools:replace="android:version,android:required" />   <!-- 3DECKER: over Cemu's (android/wiiulib), which asks for Vulkan 1.1 as required -->
     <!-- allowNativeHeapPointerTagging off: the host hands malloc'd blocks to guest code, which must see untagged pointers (also turned off in nxhost_main) -->
     <!-- hasFragileUserData: the app's storage holds the saves and the packs (AppStorage); uninstalling asks whether to keep it -->
@@ -205,6 +206,14 @@
             android:screenOrientation="sensorLandscape"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density" />
+        <!-- 3DECKER-NX: a wired controller the app reads itself (UsbPad, UsbAttach): its filter lets Android keep the player's yes, so the controller is not asked about again.
+             Off (enabled="false") until the player's first yes for such a controller, so no plug-in brings up a question on any other phone. Peanuts Native #3658 -->
+        <activity android:name=".UsbAttach" android:enabled="false" android:exported="true" android:theme="@android:style/Theme.NoDisplay" android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+            </intent-filter>
+            <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" android:resource="@xml/usb_pads" />
+        </activity>
         <!-- Settings › Controls › On-screen controller, its Colors page, and its layout editor without a game (full screen and turned as a game's window: TouchEditor) -->
         <activity android:name=".TouchPage" android:label="On-screen controller" android:exported="false" android:theme="@style/Theme.Banana" />
         <activity android:name=".TouchColors" android:label="Colors" android:exported="false" android:theme="@style/Theme.Banana" />
