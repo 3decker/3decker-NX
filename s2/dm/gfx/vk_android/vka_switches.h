@@ -499,6 +499,7 @@
     X(DM_VK_RT_LOG,              VKS_AT_USE, live, draw, "", 0, "=<w>x<h>: every render pass of that size logs its begin (rt log pass: targets, load ops, clear values, late...") \
     X(DM_VK_RT_LOG_LINES,        400, live, draw, "", 0, "=<n>: with DM_VK_RT_LOG, the most lines in a run (default 400; only logged lines count, so raising it later...") \
     X(DM_VK_RT_SERIAL,           0, live, draw, "", 0, "1: a render pass stays open over a SetRenderTargets of the same textures and views in another record; a pass that wrote memory, and a draw that samples its targets, end it as before") \
+    X(DM_VK_RT_UNWRITTEN,        0, live, sync, "", 0, "1: a draw that samples the depth target after the same targets were set again no longer ends the pass when the pass has not written what it samples") \
     X(DM_VK_RT_OWN,              1, live, draw, "", 0, "0: a queue keeps pointers to its render targets in the game's command memory between submissions, as before") \
     X(DM_VK_SAMP_FILTER,         1, restart, tex, "", 0, "1: select direct samplers by the bound view format and size the sampler cache to the device limit") \
     X(DM_VK_SAMP_RAW,            1, live, tex, "", 0, "Read a type-2 sampler ID from its uniform word") \

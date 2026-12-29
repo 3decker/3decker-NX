@@ -36,7 +36,7 @@ def between(s, a, b):
 @unittest.skipUnless(shutil.which('cc'), 'no C compiler')
 class HostWaits(unittest.TestCase):
     def built(self, text):
-        with tempfile.TemporaryDirectory() as t:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
             c, x = Path(t) / 'w.c', Path(t) / 'w.exe'
             c.write_text(HEAD + text, encoding='utf-8', newline='')
             r = subprocess.run(['cc', '-std=gnu11', '-w', '-O1', '-o', str(x), str(c), '-lpthread'], capture_output=True, text=True, encoding='utf-8', errors='replace')

@@ -1312,7 +1312,7 @@ The app was updated.	O app foi atualizado.
 The process ended itself.	O processo se encerrou sozinho.
 Android 10 keeps no record of how the app's processes ended.	O Android 10 não guarda registro de como os processos do app terminaram.
 Android has no record of an ended process of this app.	O Android não tem registro de um processo encerrado deste app.
-Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.	Anexe este .zip à issue do jeito que está. Ele contém só logs e este resumo: sem chaves, arquivos de jogo, salvamentos ou packs.
+It holds logs and this summary only: no keys, game files, saves or packs. Paths, file names, names of players and addresses were removed; look through it before posting it in public.	Contém só logs e este resumo: sem chaves, arquivos do jogo, saves nem jogos preparados. Caminhos, nomes de arquivos, nomes de jogadores e endereços foram removidos; revise antes de publicar.
 Build in this app process	Preparação neste processo do app
 Build log	Log da preparação
 Free space	Espaço livre
@@ -1939,6 +1939,9 @@ Next start	Próximo início
 Running	Ativo
 The game stopped this cheat. The others go on.	O jogo parou esta trapaça. As outras continuam.
 This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.	Esta preparação do jogo não lista os lugares que o 3decker-NX reescreveu. Prepare o jogo de novo para usar trapaças de código.
+3decker-NX rewrote this place of the game's code while building it, so this cheat cannot change it.	O 3decker-NX reescreveu este lugar do código do jogo ao prepará-lo, então esta trapaça não pode mudá-lo.
+Its change waits for a moment when the game can be stopped.	A mudança espera um momento em que o jogo possa ser parado.
+It found nothing to change yet: the game has not made that part.	Ainda não achou nada para mudar: o jogo não criou essa parte.
 Add	Adicionar
 Add cheats or mods from this device	Adicionar trapaças ou mods deste aparelho
 Added earlier	Adicionados antes
@@ -2421,7 +2424,7 @@ For your GPU we recommend staying on Turnip R2.	Para a sua GPU, recomendamos con
 For your GPU we recommend staying on Turnip R4.	Para a sua GPU, recomendamos continuar com o Turnip R4.
 We do not recommend it for your GPU yet.	Ainda não o recomendamos para a sua GPU.
 Not tested on your GPU: it may work, run slower, draw wrongly or close the game.	Não foi testado na sua GPU: pode funcionar, ficar mais lento, desenhar errado ou fechar o jogo.
-For Mario Kart World, stay on Turnip R2: with this driver a large texture shows less detail.	Para Mario Kart World, continue com o Turnip R2: com este driver uma textura grande aparece com menos detalhe.
+In Mario Kart World, 2026.12.28 shows a large texture with less detail: use a newer date or Turnip R2.	No Mario Kart World, com 2026.12.28 uma textura grande aparece com menos detalhe: use uma data mais nova ou o Turnip R2.
 New date available: {}	Nova data disponível: {}
 Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.	Turnip, o driver aberto do Mesa, em uma única versão para Adreno 6xx, 7xx e 8xx.
 Turnip tuned for Switch 1 games: one zip for Adreno 6xx and 7xx, one for Adreno 8xx. Keeps the GPU clock floor working without root.	Turnip ajustado para jogos de Switch 1: um zip para Adreno 6xx e 7xx, outro para Adreno 8xx. Mantém o piso de clock da GPU sem root.
@@ -3393,8 +3396,8 @@ Hardcore	Hardcore
 After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone. Without file access the copies stay inside the app, and uninstalling it can delete them.	Após cada sessão, uma cópia do salvamento do jogo vai para a pasta save-backups se o salvamento mudou. As 5 últimas cópias automáticas ficam, seus próprios backups nunca são tocados, e Restaurar salvamentos lista todos. Um app de sincronização (Syncthing, um app de pasta na nuvem) pode copiar essa pasta para fora do celular. Sem acesso aos arquivos, as cópias ficam dentro do app, e desinstalá-lo pode apagá-las.
 GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to turn them on and log in with your retroachievements.org account. Dolphin keeps only your name and a token, never the password. 3DS games have none yet.	Jogos de GameCube e Wii podem ganhar RetroAchievements: isto abre a página do Dolphin para ativar e fazer login com sua conta retroachievements.org. O Dolphin guarda só seu nome e um token, nunca a senha. Jogos de 3DS ainda não têm.
 How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	Como o Game Launcher e o Game Booster da Samsung podem ajudar em vez de deixar os jogos lentos, e Pausar carregamento USB PD para jogar no carregador.
-Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong	Anexar o log do jogo (primeiras e últimas linhas, sem nomes de arquivos, pastas ou chaves): mostra o que deu errado
-Attach the preparation log (its first and last lines, without file names, folders or keys): it shows where it stopped	Anexar o registro da preparação (primeiras e últimas linhas, sem nomes de arquivos, pastas ou chaves): mostra onde parou
+Attach the game's log (its first and last lines and some from between, without file names, folders or keys): it shows what went wrong	Anexar o log do jogo (primeiras e últimas linhas e algumas do meio, sem nomes de arquivos, pastas ou chaves): mostra o que deu errado
+Attach the preparation log (its first and last lines and some from between, without file names, folders or keys): it shows where it stopped	Anexar o registro da preparação (primeiras e últimas linhas e algumas do meio, sem nomes de arquivos, pastas ou chaves): mostra onde parou
 It did not finish preparing? Send a report with its log	Não terminou de preparar? Envie um relatório com o registro
 # Cheat and mod downloads (from Cherry Native 1.2.0)
 Download cheats	Baixar trapaças
@@ -4225,6 +4228,10 @@ Banana Native (ported parts)	Banana Native (partes adaptadas)
 seedds, Swap2-Native contributors, EddizEge	seedds, colaboradores do Swap2-Native, EddizEge
 The Switch 2 engine, by Link-248 and contributors	O motor de Switch 2, de Link-248 e colaboradores
 All license texts	Todos os textos de licença
+Other libraries	Outras bibliotecas
+The Java, Kotlin and native libraries in this app, their licenses and source code	As bibliotecas Java, Kotlin e nativas deste app, suas licenças e seu código-fonte
+The letters of Wii U games' menus, by Adobe	As letras dos menus dos jogos de Wii U, da Adobe
+The messages on GameCube and Wii games' picture, by Bitstream, Inc.	As mensagens sobre a imagem dos jogos de GameCube e Wii, da Bitstream, Inc.
 Every license and notice in this app	Cada licença e aviso deste app
 Built-in frame generation	Geração de quadros integrada
 Nintendo 3DS games, by the Azahar and Citra projects	Jogos de Nintendo 3DS, dos projetos Azahar e Citra
@@ -4601,11 +4608,11 @@ This GPU driver draws broken on this phone: the picture and the app's own screen
 {} is in the build queue, {}.	{} está na fila de preparação, {}.
 {} is ready to play.	{} está pronto para jogar.
 {} needs a signed kit	{} precisa de um kit assinado
-{} supported games match “{}”.	{} jogos suportados correspondem a “{}”.
+{} games in the app's list match “{}”.	{} jogos da lista do app correspondem a “{}”.
 {} waits in the build queue.	{} aguarda na fila de preparação.
 {}, for later	{}, para depois
 1 game is in the build queue.	Há 1 jogo na fila de preparação.
-1 supported game matches “{}”.	1 jogo suportado corresponde a “{}”.
+1 game in the app's list matches “{}”.	1 jogo da lista do app corresponde a “{}”.
 A fix for {} is ready	Há uma correção pronta para {}
 A fix is ready	Há uma correção pronta
 An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.{}\nYour game files and saves stay as they are.	Uma atualização do app mudou como {} é preparado. Atualizar faz só o que mudou e mantém o resto da sua preparação.{}\nSeus arquivos do jogo e salvamentos ficam como estão.
@@ -5783,8 +5790,10 @@ The Sega emulator stopped (error {}).	O emulador de Sega parou (erro {}).
 {} games ({}, or one in a .zip) in these folders show here.	Os jogos de {} ({}, ou um dentro de um .zip) destas pastas aparecem aqui.
 Neo Geo Pocket and Neo Geo Pocket Color games: Mednafen's, from NeoPop by neopop_uk, by the Mednafen and libretro teams	Jogos de Neo Geo Pocket e Neo Geo Pocket Color: o do Mednafen, a partir do NeoPop, de neopop_uk; pelas equipes do Mednafen e do libretro
 Neo Geo Pocket and Neo Geo Pocket Color games play inside the app, with on-screen buttons or a controller.\n\nIt reads games as .ngp and .ngc, or one inside a .zip. No BIOS is needed.\n\nThe console's Option button is Start (+).\n\nGames save by themselves in the app's ngp/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.\n\nThis is new: we have not tested it on a phone yet.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	Os jogos de Neo Geo Pocket e Neo Geo Pocket Color rodam no app, com botões na tela ou com um controle.\n\nLê jogos em .ngp e .ngc, ou um dentro de um .zip. Não precisa de BIOS.\n\nO botão Option do console é Start (+).\n\nOs jogos salvam sozinhos na pasta ngp/saves do app; o menu do jogo (o botão ≡ ou Voltar) salva e carrega um estado.\n\nÉ novo: ainda não o testamos em um celular.\n\nOs jogos têm que ser cópias (dumps) de jogos que você tem. O app não traz nem baixa jogos.\n\nNa próxima tela, toque em Adicionar pasta de jogos e escolha a pasta onde estão os seus jogos.
+Neo Geo Pocket and Neo Geo Pocket Color games play inside the app, with on-screen buttons or a controller.\n\nIt reads games as .ngp and .ngc, or one inside a .zip. No BIOS is needed.\n\nThe console's Option button is Start (+).	Os jogos de Neo Geo Pocket e Neo Geo Pocket Color rodam no app, com botões na tela ou com um controle.\n\nLê jogos em .ngp e .ngc, ou um dentro de um .zip. Não precisa de BIOS.\n\nO botão Option do console é Start (+).
 Atari Lynx games: by Keith Wilkins and the libretro team	Jogos de Atari Lynx: por Keith Wilkins e a equipe do libretro
 Atari Lynx games play inside the app, with on-screen buttons or a controller.\n\nIt reads games as .lnx and .lyx, or one inside a .zip. No BIOS is needed.\n\nThe console's Option 1 and Option 2 buttons are L and R, and Pause is Start (+). Some games are played with the console held upright: if the picture lies on its side, tap Turn the picture in the game's menu.\n\nGames save by themselves in the app's lynx/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.\n\nThis is new: we have not tested it on a phone yet.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	Os jogos de Atari Lynx rodam no app, com botões na tela ou com um controle.\n\nLê jogos em .lnx e .lyx, ou um dentro de um .zip. Não precisa de BIOS.\n\nOs botões Option 1 e Option 2 do console são L e R, e Pause é Start (+). Alguns jogos se jogam com o console de pé: se a imagem ficar de lado, toque em Girar a imagem no menu do jogo.\n\nOs jogos salvam sozinhos na pasta lynx/saves do app; o menu do jogo (o botão ≡ ou Voltar) salva e carrega um estado.\n\nÉ novo: ainda não o testamos em um celular.\n\nOs jogos têm que ser cópias (dumps) de jogos que você tem. O app não traz nem baixa jogos.\n\nNa próxima tela, toque em Adicionar pasta de jogos e escolha a pasta onde estão os seus jogos.
+Atari Lynx games play inside the app, with on-screen buttons or a controller.\n\nIt reads games as .lnx and .lyx, or one inside a .zip. No BIOS is needed.\n\nThe console's Option 1 and Option 2 buttons are L and R, and Pause is Start (+). Some games are played with the console held upright: if the picture lies on its side, tap Turn the picture in the game's menu.	Os jogos de Atari Lynx rodam no app, com botões na tela ou com um controle.\n\nLê jogos em .lnx e .lyx, ou um dentro de um .zip. Não precisa de BIOS.\n\nOs botões Option 1 e Option 2 do console são L e R, e Pause é Start (+). Alguns jogos se jogam com o console de pé: se a imagem ficar de lado, toque em Girar a imagem no menu do jogo.
 PC Engine and TurboGrafx-16 cartridge games: Mednafen's, from PC2e by Ki, by the Mednafen and libretro teams	Jogos em cartucho de PC Engine e TurboGrafx-16: o do Mednafen, a partir do PC2e, de Ki; pelas equipes do Mednafen e do libretro
 PC Engine and TurboGrafx-16 games play inside the app, with on-screen buttons or a controller.\n\nIt reads games as .pce, or one inside a .zip. No BIOS is needed.\n\nOnly cartridge games (HuCard): CD games do not open. The console's I button is A, II is B and Run is Start (+). For a game made for the six-button controller, tap Six buttons in its menu.\n\nGames save by themselves in the app's pce/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.\n\nThis is new: we have not tested it on a phone yet.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	Os jogos de PC Engine e TurboGrafx-16 rodam no app, com botões na tela ou com um controle.\n\nLê jogos em .pce, ou um dentro de um .zip. Não precisa de BIOS.\n\nSó jogos em cartucho (HuCard): jogos em CD não abrem. O botão I do console é A, II é B e Run é Start (+). Para um jogo feito para o controle de seis botões, toque em Seis botões no menu dele.\n\nOs jogos salvam sozinhos na pasta pce/saves do app; o menu do jogo (o botão ≡ ou Voltar) salva e carrega um estado.\n\nÉ novo: ainda não o testamos em um celular.\n\nOs jogos têm que ser cópias (dumps) de jogos que você tem. O app não traz nem baixa jogos.\n\nNa próxima tela, toque em Adicionar pasta de jogos e escolha a pasta onde estão os seus jogos.
 Six buttons	Seis botões
@@ -5799,6 +5808,7 @@ Turn the picture	Girar a imagem
 Libraries in the small consoles' emulators	Bibliotecas dos emuladores dos consoles pequenos
 WonderSwan and WonderSwan Color games: Mednafen's, from Dox's Cygne, by the Mednafen and libretro teams. NEC V30MZ emulator by Bryan McPhail	Jogos de WonderSwan e WonderSwan Color: o do Mednafen, a partir do Cygne, de Dox; pelas equipes do Mednafen e do libretro. Emulador do NEC V30MZ por Bryan McPhail
 WonderSwan and WonderSwan Color games play inside the app, with on-screen buttons or a controller.\n\nIt reads games as .ws and .wsc, or one inside a .zip. No BIOS is needed.\n\nGames played with the console held upright show that way by themselves, and the console has two crosses: on a controller, the second one is the right stick. If the picture lies on its side, tap Turn the picture in the game's menu.\n\nGames save by themselves in the app's ws/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.\n\nThis is new: we have not tested it on a phone yet.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	Os jogos de WonderSwan e WonderSwan Color rodam no app, com botões na tela ou com um controle.\n\nLê jogos em .ws e .wsc, ou um dentro de um .zip. Não precisa de BIOS.\n\nOs jogos que se jogam com o console de pé aparecem assim sozinhos, e o console tem dois direcionais: em um controle, o segundo é a alavanca direita. Se a imagem ficar de lado, toque em Girar a imagem no menu do jogo.\n\nOs jogos salvam sozinhos na pasta ws/saves do app; o menu do jogo (o botão ≡ ou Voltar) salva e carrega um estado.\n\nÉ novo: ainda não o testamos em um celular.\n\nOs jogos têm que ser cópias (dumps) de jogos que você tem. O app não traz nem baixa jogos.\n\nNa próxima tela, toque em Adicionar pasta de jogos e escolha a pasta onde estão os seus jogos.
+WonderSwan and WonderSwan Color games play inside the app, with on-screen buttons or a controller.\n\nIt reads games as .ws and .wsc, or one inside a .zip. No BIOS is needed.\n\nGames played with the console held upright show that way by themselves, and the console has two crosses: on a controller, the second one is the right stick. If the picture lies on its side, tap Turn the picture in the game's menu.	Os jogos de WonderSwan e WonderSwan Color rodam no app, com botões na tela ou com um controle.\n\nLê jogos em .ws e .wsc, ou um dentro de um .zip. Não precisa de BIOS.\n\nOs jogos que se jogam com o console de pé aparecem assim sozinhos, e o console tem dois direcionais: em um controle, o segundo é a alavanca direita. Se a imagem ficar de lado, toque em Girar a imagem no menu do jogo.
 The PlayStation emulator stopped (error {}).	O emulador de PlayStation parou (erro {}).
 The game could not be copied to the app's own folder. Check that the phone has free space.	Não foi possível copiar o jogo para a pasta do app. Confira se o celular tem espaço livre.
 This disc also needs the file {}, and the folder it was opened from does not show it to the app. Put the games in a folder of the phone's own storage and add that folder.	Este disco também precisa do arquivo {}, e a pasta de onde ele foi aberto não o mostra ao app. Coloque os jogos em uma pasta do armazenamento do próprio celular e adicione essa pasta.
@@ -6440,6 +6450,11 @@ libcdio (in Flycast)	libcdio (no Flycast)
 What the disc format looks like. xBRZ and the sound chip's processor, also in Flycast, are under the GPL too	A forma do formato de disco. O xBRZ e o processador do chip de som, também no Flycast, estão igualmente sob a GPL
 Libraries in Flycast	Bibliotecas do Flycast
 libchdr, vixl, libzip, Zstandard, LZMA SDK, libelf, GGPO and others	libchdr, vixl, libzip, Zstandard, LZMA SDK, libelf, GGPO e outras
+Nintendo 64 games, by the Mupen64Plus team, M4xw and the libretro team	Jogos de Nintendo 64, da equipe do Mupen64Plus, M4xw e a equipe do libretro
+Libraries in Mupen64Plus-Next	Bibliotecas do Mupen64Plus-Next
+paraLLEl-RDP and paraLLEl-RSP by Hans-Kristian Arntzen, GNU Lightning, CXD4, zlib, minizip, xxHash and others	paraLLEl-RDP e paraLLEl-RSP de Hans-Kristian Arntzen, GNU Lightning, CXD4, zlib, minizip, xxHash e outras
+Shay Green's Blip_Buffer and T6W28_Apu, the V30MZ emulator, libretro-common	Blip_Buffer e T6W28_Apu, de Shay Green, o emulador do V30MZ, libretro-common
+Flycast 2.7 5aa091fde6 (LibretroDroid 0.14.0)	Flycast 2.7 5aa091fde6 (LibretroDroid 0.14.0)
 Picture touch-ups	Retoques de imagem
 Picture touch-ups · {}	Retoques de imagem · {}
 Touch-ups for this game	Retoques deste jogo
@@ -6622,6 +6637,7 @@ Recommended for this phone, and not tried with this game yet: {}	Recomendado par
 Turnip 27.0 (Mr. Purple T31v2)	Turnip 27.0 (Mr. Purple T31v2)
 Slow on this phone? Prepare it on your PC	Demora neste celular? Prepare no seu PC
 Opens in the browser the guide of 3decker-NX PC, a program for Windows. To read it on the PC: 3decker.github.io/3decker-NX/pc	Abre no navegador o guia do 3decker-NX PC, um programa para Windows. Para ler no PC: 3decker.github.io/3decker-NX/pc
+Opens in the browser the guide of 3decker-NX PC, a program for Windows. To read it on the PC: {}	Abre no navegador o guia do 3decker-NX PC, um programa para Windows. Para ler no PC: {}
 New: prepare your games on a PC	Novo: prepare seus jogos em um PC
 If a game takes long to prepare on this phone, a Windows PC usually does it much faster. The program is called 3decker-NX PC. It is an early version, and its guide shows every step. You also find the guide where you prepare a game.	Se um jogo demora para ser preparado neste celular, um PC com Windows costuma fazer isso muito mais rápido. O programa se chama 3decker-NX PC. É uma primeira versão, e o guia mostra cada passo. Você também encontra o guia onde prepara um jogo.
 See the guide	Ver o guia

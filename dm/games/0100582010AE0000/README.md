@@ -52,6 +52,14 @@ Report #3160 (1.9.4, Adreno 750) closed on loading the campaign with `nn::diag` 
 
 The host's command records are larger than the console's, so a list that fits there can run out here, and the host then calls that callback. With `DM_NVN_CMD_OVERFLOW_HOST` (`option` and `recommend` in `game.tsv`, on by default) the list goes on in a host segment and the callback is not called. Not run with the game. If the picture still stops, set `DM_STALL_DUMP` to `10` in the advanced settings: the log then says what each thread waits on. `nvnDeviceApplyDeferredFinalizes`, logged by all three games, is not the lead: the author's runs on a Mac log it too and play on.
 
+## The stopped picture: the render thread waits for the main thread (3decker-NX)
+
+Report #4254 (2.0.3, Adreno 730), on a loading screen: `RenderThread` waits for a mutex, with no timeout, from the moment the picture stops (33.3 s of 33), from `main+0x2bab688` (via `main+0x2ed3de0`, `main+0x2d313c4`). The main thread is in no wait: it yields 9,500 times a second. The line does not name the mutex's owner; in Crysis Remastered (#3144), stopped the same way, it is the main thread.
+
+So the two threads wait for each other, as in the one run on a Mac that [Crysis 3 Remastered](../0100CD3010AE2000/README.md)'s Open names. What is **not** known is which call the main thread waits in, so whether the game does this on the console too, only more rarely, is open, and nothing is changed for it. The socket correction does not explain it: this report has no refused socket call.
+
+What would settle it is the main thread's stack while it yields. With `DM_STALL_DUMP` set to `10` the thread list now has it (`guest stack` of `0x1001`), and the log on the phone has it without any setting (`stopped picture: ... 0x1001 'main thread' ... in svc 0xb; stack:`, and `held by` for the mutex).
+
 ## Open
 
 The host reported `nvnDeviceApplyDeferredFinalizes` at startup and [conservative rasterization](../../../peanuts-docs/reference/rendering.md#conservative-rasterization-remains-unimplemented) in the mission (`nvnCommandBufferSetConservativeRasterDilate`). Neither blocked the opening. Their effect on later rendering and resource lifetime is unknown. Later missions and iOS remain untested.

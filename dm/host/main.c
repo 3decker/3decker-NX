@@ -125,6 +125,7 @@ static void host_preload(int argc, char **argv) {
     }
     { void dm_term_install(void); dm_term_install(); }   // SIGTERM graceful exit (hle_lifecycle.c)
     { void crash_set_dump_hook(void (*)(void)); void svc_thread_dump(void); crash_set_dump_hook(svc_thread_dump); }   // Dump guest thread state on a crash
+    { void dm_stopped_watch_start(void); dm_stopped_watch_start(); }   // 3DECKER-NX: what the threads wait for once no picture comes (hle_thread.c)
     { void crash_set_same_sig(void (*)(uint64_t *, uint64_t *)); crash_set_same_sig(same_sig); }   // 3DECKER-NX: DM_SAME_DUMP
     { void crash_set_thread_line(int (*)(char *, size_t)); int svc_thread_crashed(char *, size_t); crash_set_thread_line(svc_thread_crashed); }   // PEANUTS: and name the thread that crashed
     { void crash_set_file_reads(void (*)(const uint64_t *, int)); void fs_crash_reads(const uint64_t *, int); crash_set_file_reads(fs_crash_reads); }   // 3DECKER-NX: and the game files read last

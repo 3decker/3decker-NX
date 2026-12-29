@@ -284,7 +284,7 @@ public final class FollowUp {
         boolean build = Feedback.Kind.BUILD.key.equals(category) || category == null && !tid.isEmpty() && FeedbackFlow.lastLog(a, tid) == null;
         java.io.File log = tid.isEmpty() ? null : build ? FeedbackFlow.buildLog(a, tid) : FeedbackFlow.lastLog(a, tid);
         android.widget.CheckBox attach = new android.widget.CheckBox(a);
-        attach.setText(t(a, build ? "Attach the preparation log (its first and last lines, without file names, folders or keys): it shows where it stopped"
+        attach.setText(t(a, build ? "Attach the preparation log (its first and last lines and some from between, without file names, folders or keys): it shows where it stopped"
                 : "Attach the game's newest log (without file names, folders or keys): play until the problem happens again first, then answer"));
         attach.setChecked(true);
         if (log != null) box.group(attach);

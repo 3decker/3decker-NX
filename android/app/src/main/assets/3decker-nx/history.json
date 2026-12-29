@@ -1,8 +1,12 @@
 {
  "versions": [
   {
-   "version": "2.0.5",
+   "version": "2.0.6",
    "date": "-"
+  },
+  {
+   "version": "2.0.5",
+   "date": "2026-12-29"
   },
   {
    "version": "2.0.4",
@@ -4605,9 +4609,94 @@
  },
  "entries": [
   {
+   "id": "2.0.6-trucos-codigo-juntos",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los trucos que cambian varias instrucciones seguidas del juego deberían aplicarse siempre completos, nunca a medias, también los más largos. Si el teléfono no deja volver a proteger el código del juego, la app lo intenta de nuevo. En prueba.",
+    "pt": "Os cheats que mudam várias instruções seguidas do jogo devem ser sempre aplicados por inteiro, nunca pela metade, também os mais longos. Se o celular não deixar proteger o código do jogo de novo, o app tenta outra vez. Em teste.",
+    "en": "Cheats that change several instructions in a row should now always go in whole, never by half, the longest ones too. If the phone does not let the game's code be protected again, the app tries again. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.6-switch2-trucos-codigo",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los trucos que cambian el código del juego deberían funcionar también en los juegos de Switch 2, como ya funcionan en los de Switch 1. Al apagar uno, el juego vuelve a su código original. Si un truco no se puede aplicar, la app dice por qué. En prueba.",
+    "pt": "Os cheats que mudam o código do jogo devem funcionar também nos jogos de Switch 2, como já funcionam nos de Switch 1. Ao desligar um, o jogo volta ao código original. Se um cheat não puder ser aplicado, o app diz por quê. Em teste.",
+    "en": "Cheats that change the game's code should now work in Switch 2 games too, as they already do in Switch 1 games. Turning one off gives the game its own code back. If a cheat cannot be applied, the app says why. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.6-switch2-trucos-cierre",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un truco ya no debería cerrar un juego de Switch 2 al activarlo: algunos trucos escriben en una zona protegida del juego. Ahora la app detiene solo ese truco y dice por qué. En prueba.",
+    "pt": "Um cheat não deve mais fechar um jogo de Switch 2 ao ser ativado: alguns cheats escrevem em uma área protegida do jogo. Agora o app para só esse cheat e diz por quê. Em teste.",
+    "en": "A cheat should no longer close a Switch 2 game when it is turned on: some cheats write to a protected area of the game. The app now stops only that cheat and says why. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.6-guardar-congelado-carga",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Algunos juegos deberían dejar de congelarse al guardar cuando el teléfono va muy cargado: el guardado podía terminar antes de que el juego anotara que había empezado, y el juego lo esperaba para siempre. También en juegos de Switch 2. En prueba: si un juego se te queda parado al guardar, envía el reporte.",
+    "pt": "Alguns jogos devem parar de congelar ao salvar quando o celular está muito carregado: o salvamento podia terminar antes de o jogo anotar que ele havia começado, e o jogo esperava para sempre. Também em jogos de Switch 2. Em teste: se um jogo travar ao salvar, envie o relatório.",
+    "en": "Some games should no longer freeze while saving when the phone is very busy: the save could end before the game noted that it had begun, and the game then waited for it for ever. In Switch 2 games too. Being tested: if a game stops while saving, send the report."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.0.6-compartir-registro-limpio",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Compartir registro envía una copia sin datos privados: quita las rutas, los nombres de archivos y de jugadores, los correos, las direcciones de red y las líneas que puedan tener una clave. También en el .zip del registro de preparación. Tu registro no cambia. Los reportes también quitan ahora los códigos de sala. Revísalo antes de publicarlo.",
+    "pt": "Compartilhar log envia uma cópia sem dados privados: tira os caminhos, os nomes de arquivos e de jogadores, os e-mails, os endereços de rede e as linhas que possam ter uma chave. Também no .zip do log de preparação. O seu log não muda. Os relatórios agora também tiram os códigos de sala. Confira antes de publicar. Em teste.",
+    "en": "The Share log button sends a copy without private data: it takes out paths, file and player names, e-mail and network addresses, and lines that may hold a key. The build log's .zip too. Your log does not change. Reports now take out room codes too. Look through it before posting it in public. Being tested."
+   },
+   "area": "reportes"
+  },
+  {
    "id": "2.0.5-wonderswan",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4624,7 +4713,7 @@
   {
    "id": "2.0.5-texturas-liberadas-mali-xclipse",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01001C8016B4E000"
    ],
@@ -4662,7 +4751,7 @@
   {
    "id": "2.0.5-textos-arabe-y-frases",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4679,7 +4768,7 @@
   {
    "id": "2.0.5-switch2-version-sin-probar",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4699,43 +4788,9 @@
    ]
   },
   {
-   "id": "2.0.5-switch2-trucos-codigo",
-   "version": "2.0.5",
-   "date": "-",
-   "games": [],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Los trucos que cambian el código del juego deberían funcionar también en los juegos de Switch 2, como ya funcionan en los de Switch 1. Al apagar uno, el juego vuelve a su código original. Si un truco no se puede aplicar, la app dice por qué. En prueba.",
-    "pt": "Os cheats que mudam o código do jogo devem funcionar também nos jogos de Switch 2, como já funcionam nos de Switch 1. Ao desligar um, o jogo volta ao código original. Se um cheat não puder ser aplicado, o app diz por quê. Em teste.",
-    "en": "Cheats that change the game's code should now work in Switch 2 games too, as they already do in Switch 1 games. Turning one off gives the game its own code back. If a cheat cannot be applied, the app says why. Being tested."
-   },
-   "area": "app"
-  },
-  {
-   "id": "2.0.5-switch2-trucos-cierre",
-   "version": "2.0.5",
-   "date": "-",
-   "games": [],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Un truco ya no debería cerrar un juego de Switch 2 al activarlo: algunos trucos escriben en una zona protegida del juego. Ahora la app detiene solo ese truco y dice por qué. En prueba.",
-    "pt": "Um cheat não deve mais fechar um jogo de Switch 2 ao ser ativado: alguns cheats escrevem em uma área protegida do jogo. Agora o app para só esse cheat e diz por quê. Em teste.",
-    "en": "A cheat should no longer close a Switch 2 game when it is turned on: some cheats write to a protected area of the game. The app now stops only that cheat and says why. Being tested."
-   },
-   "area": "app"
-  },
-  {
    "id": "2.0.5-switch2-muchos-shaders",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4755,7 +4810,7 @@
   {
    "id": "2.0.5-shaders-sello-final",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4770,9 +4825,35 @@
    "area": "app"
   },
   {
+   "id": "2.0.5-requiem-limite-bucles",
+   "version": "2.0.5",
+   "date": "2026-12-29",
+   "games": [
+    "0400A58024718000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los reportes, el chip gráfico se quedaba parado en dos cálculos pesados y el juego se cerraba. Los dos tienen ahora un límite, para que no lo dejen ocupado sin fin. No sabemos la causa y no está probado con el juego: puede seguir cerrándose. Si pasa, envía un reporte: el registro explica más.",
+    "pt": "Nos relatórios, o chip gráfico ficava parado em dois cálculos pesados e o jogo fechava. Os dois agora têm um limite, para não deixá-lo ocupado sem fim. Não sabemos a causa e não foi testado com o jogo: ele ainda pode fechar. Se acontecer, envie um relatório: o registro explica mais.",
+    "en": "In the reports, the graphics chip got stuck in two heavy calculations and the game closed. Both now have a limit, so they should not keep it busy forever. We do not know the cause and it is not tested with the game: it may still close. If it does, send a report: the log says more."
+   },
+   "reports": [
+    3760,
+    4162,
+    4165,
+    4171,
+    4174,
+    4193
+   ]
+  },
+  {
    "id": "2.0.5-reporte-sin-enviar",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4792,7 +4873,7 @@
   {
    "id": "2.0.5-reporte-driver-usado",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4809,7 +4890,7 @@
   {
    "id": "2.0.5-perfil-plants-vs-zombies-battle-for-neighborville",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100C56010FD8000"
    ],
@@ -4827,7 +4908,7 @@
   {
    "id": "2.0.5-perfil-night-in-the-woods",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100921006A04000"
    ],
@@ -4845,7 +4926,7 @@
   {
    "id": "2.0.5-perfil-dungeons-4-nintendo-switch-edition",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100F7901971C000"
    ],
@@ -4863,7 +4944,7 @@
   {
    "id": "2.0.5-pc-engine",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4880,7 +4961,7 @@
   {
    "id": "2.0.5-partidas-switch2-protecciones",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4897,7 +4978,7 @@
   {
    "id": "2.0.5-partidas-switch1-protecciones",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4914,7 +4995,7 @@
   {
    "id": "2.0.5-nsmbud-memoria-32-bits-no-arranca",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100EA80032EA000"
    ],
@@ -4938,7 +5019,7 @@
   {
    "id": "2.0.5-neo-geo-pocket",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4955,7 +5036,7 @@
   {
    "id": "2.0.5-metal-gear-solid-4-shaders",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100D0B01C4F4002"
    ],
@@ -4977,7 +5058,7 @@
   {
    "id": "2.0.5-memoria-liberada-s2-y-ventanas",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4994,7 +5075,7 @@
   {
    "id": "2.0.5-memoria-en-dos-trozos",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01008FE00E2F6000",
     "010055D009F78000",
@@ -5021,7 +5102,7 @@
   {
    "id": "2.0.5-mali-pase-sin-imagen",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01006560184E6000",
     "0100F43008C44000",
@@ -5046,7 +5127,7 @@
   {
    "id": "2.0.5-mali-datos-atrasados",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "01007EF00011E000",
     "0100C49025D3E000"
@@ -5066,7 +5147,7 @@
   {
    "id": "2.0.5-lista-de-juegos-sin-probar",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5081,26 +5162,9 @@
    "area": "app"
   },
   {
-   "id": "2.0.5-guardar-congelado-carga",
-   "version": "2.0.5",
-   "date": "-",
-   "games": [],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Algunos juegos deberían dejar de congelarse al guardar cuando el teléfono va muy cargado: el guardado podía terminar antes de que el juego anotara que había empezado, y el juego lo esperaba para siempre. También en juegos de Switch 2. En prueba: si un juego se te queda parado al guardar, envía el reporte.",
-    "pt": "Alguns jogos devem parar de congelar ao salvar quando o celular está muito carregado: o salvamento podia terminar antes de o jogo anotar que ele havia começado, e o jogo esperava para sempre. Também em jogos de Switch 2. Em teste: se um jogo travar ao salvar, envie o relatório.",
-    "en": "Some games should no longer freeze while saving when the phone is very busy: the save could end before the game noted that it had begun, and the game then waited for it for ever. In Switch 2 games too. Being tested: if a game stops while saving, send the report."
-   },
-   "area": "partidas"
-  },
-  {
    "id": "2.0.5-grabacion-menos-trabajo",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -5123,7 +5187,7 @@
   {
    "id": "2.0.5-fc-27-preparacion",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100C49025D3E000"
    ],
@@ -5146,7 +5210,7 @@
   {
    "id": "2.0.5-drivers-recomendados-reportes",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5163,7 +5227,7 @@
   {
    "id": "2.0.5-driver-propio-en-la-lista",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5180,7 +5244,7 @@
   {
    "id": "2.0.5-dreamcast-experimental",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5197,7 +5261,7 @@
   {
    "id": "2.0.5-devil-may-cry-5-inicio",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0400CA902660C000"
    ],
@@ -5219,7 +5283,7 @@
   {
    "id": "2.0.5-crysis-red-local",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "0100E66010ADE000",
     "0100582010AE0000",
@@ -5231,9 +5295,9 @@
     "todas"
    ],
    "text": {
-    "es": "Las misiones ya deberían empezar: la ayuda de red local que el juego necesita estaba activada, pero no le llegaba. Puede que también acabe con la imagen parada al elegir idioma en Crysis 3. En prueba, no tenemos el juego.",
-    "pt": "As missões agora devem começar: a ajuda de rede local de que o jogo precisa estava ativada, mas não chegava até ele. Talvez também acabe com a imagem parada ao escolher o idioma no Crysis 3. Em teste, não temos o jogo.",
-    "en": "Missions should now start: the local network help the game needs was turned on but never reached it. It may also end the picture that stops when choosing a language in Crysis 3. Being tested, we do not have the game."
+    "es": "Corregimos un fallo nuestro: la ayuda de red local que el juego necesita estaba activada, pero no le llegaba. No sabemos si basta para que empiecen las misiones: algunas paradas tienen otra causa que aún no hemos encontrado. En prueba, no tenemos el juego.",
+    "pt": "Corrigimos uma falha nossa: a ajuda de rede local de que o jogo precisa estava ativada, mas não chegava até ele. Não sabemos se basta para as missões começarem: algumas paradas têm outra causa que ainda não encontramos. Em teste, não temos o jogo.",
+    "en": "We fixed a mistake of ours: the local network help the game needs was turned on but never reached it. We do not know whether it is enough for the missions to start: some stops have another cause that we have not found. Being tested, we do not have the game."
    },
    "area": "juego",
    "reports": [
@@ -5247,7 +5311,7 @@
   {
    "id": "2.0.5-core-keeper-otras-versiones",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010070201D1BA000"
    ],
@@ -5268,7 +5332,7 @@
   {
    "id": "2.0.5-copias-automaticas-varios-juegos",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5285,7 +5349,7 @@
   {
    "id": "2.0.5-copias-automaticas-switch2",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5302,7 +5366,7 @@
   {
    "id": "2.0.5-copias-automaticas-sin-permiso",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5319,7 +5383,7 @@
   {
    "id": "2.0.5-copias-automaticas-sin-espera",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5336,7 +5400,7 @@
   {
    "id": "2.0.5-configuracion-driver-en-uso",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5351,26 +5415,9 @@
    "area": "app"
   },
   {
-   "id": "2.0.5-compartir-registro-limpio",
-   "version": "2.0.5",
-   "date": "-",
-   "games": [],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Compartir registro envía una copia sin datos privados: quita las rutas, los nombres de archivos y de jugadores, los correos, las direcciones de red y las líneas que puedan tener una clave. También en el .zip del registro de preparación. Tu registro no cambia. Los reportes también quitan ahora los códigos de sala. Revísalo antes de publicarlo.",
-    "pt": "Compartilhar log envia uma cópia sem dados privados: tira os caminhos, os nomes de arquivos e de jogadores, os e-mails, os endereços de rede e as linhas que possam ter uma chave. Também no .zip do log de preparação. O seu log não muda. Os relatórios agora também tiram os códigos de sala. Confira antes de publicar. Em teste.",
-    "en": "Share log sends a copy without private data: it takes out paths, file and player names, e-mail and network addresses, and lines that may hold a key. The build log's .zip too. Your log does not change. Reports now take out room codes too. Look through it before posting it in public. Being tested."
-   },
-   "area": "reportes"
-  },
-  {
    "id": "2.0.5-atari-lynx",
    "version": "2.0.5",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",

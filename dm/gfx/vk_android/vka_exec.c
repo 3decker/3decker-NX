@@ -20,6 +20,9 @@
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"
 #include "vka_rtown.h"
+#include "vka_crashgpu.h"   // 3DECKER-NX
+#include <unistd.h>   // write
+#include "vka_crumb_gpu.h"   // 3DECKER-NX
 #include "vka_rectime.h"
 #include "../../host/hle_savestate.h"
 #include "vka_skipwarn.h"
@@ -588,8 +591,30 @@ void vka_perf_thread(int nice);   // vka_perf.c
 // What each recent submission held, by fence, for the [RED] lines of a GPU hang (vka_dev.c hang_declare): every submission from the first one not done (fence) on, with
 // how long before the hang it was handed to the queue (a device loss leaves the timeline unreadable: fence is then the first after the last one published done)
 enum { NHREC = 16 };
-static struct { uint64_t fence, frame, queue, draws, ops, skipped, t_ns, sub_ns; } g_hrec[NHREC];
+static vkcg_sub g_hrec[NHREC];
 static uint64_t g_sub_draws0, g_sub_ops0, g_sub_skip0, g_sub_t0;
+// 3DECKER-NX: the report of a crash or an abort (crash.c crash_gpu_state, in the signal handler: vka_crashgpu.h has what it may do). Nothing here asks the driver or takes a lock: the GPU's own progress
+// is what the completion thread last saw
+int vka_rp_area(uint32_t *w, uint32_t *h);   // vka_draw.c
+static void gpu_state_out(const char *s, size_t n) { if (write(2, s, n) < 0) {} }
+static void gpu_state(void) {
+    unsigned ns = g_ns ? g_ns : NSLOT_DEF, cur = (g_slot_i - 1) % ns;
+    vkcg_state s = {.done = vka_done(), .queued = vka_fence_queued(), .reserved = vka_fence_last(), .now = now_ns(), .frame = g_frame, .hung = vka_hung(), .sub = g_hrec, .nsub = NHREC};
+    s.pass = vka_rp_area(&s.w, &s.h);
+    if (g_cb) {
+        uint32_t part = g_nx < NCHUNK ? (uint32_t)g_nx : NCHUNK; const part_info p = g_part_info[cur][part];
+        s.part = part + 1; s.rec = (vkcg_part){p.draws, p.dispatches, g_stat_ops - p.ops0, p.last_vs, p.last_fs, p.last_cs, p.last_ind};
+    }
+    for (unsigned k = 0; k < ns; k++) if (g_slot[k].fence == s.done + 1 && !(g_cb && k == cur) && g_slot_ts[k]) {
+        uint32_t np = g_slot_parts[k]; if (!np || np > NCHUNK + 1) np = NCHUNK + 1;
+        const part_info p = g_part_info[k][np - 1];
+        s.stuck = (vkcg_part){p.draws, p.dispatches, p.copies, p.last_vs, p.last_fs, p.last_cs, p.last_ind};
+        s.sparts = np; break;
+    }
+    vkcg_say(&s, gpu_state_out);
+    if (!s.hung) vka_crumb_gpu_crash(gpu_state_out);   // DM_VK_BREADCRUMB=2 or 3: the steps the GPU itself noted (a declared hang has said them)
+}
+void vka_gpu_state_setup(void) { crash_set_gpu_state(gpu_state); }
 void vka_exec_hang_report(uint64_t fence, int lost) {
     uint64_t t = now_ns();
     for (uint64_t f = fence; f < fence + NHREC; f++) {

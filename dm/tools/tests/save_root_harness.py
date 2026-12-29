@@ -513,7 +513,8 @@ def source(host):
     pl = (host / 'plat' / 'plat_android.c').read_text(encoding='utf-8')
     s1 = 'static int save_journal_pending(' in fs
     plat = between(pl, '// No copy-on-write clone on ext4', '// Linux keeps an application')
-    parts = [between(fs, '#define RES_PATH_NOT_FOUND', 'typedef struct { char name[0x301]'), between(fs, '#define MAX_MOUNT', '\n') + '\n',
+    parts = [between(fs, '#define IMG_H(', '\n') + '\n'] if '#define IMG_H(' in fs else []   # an image entry's handle is no save file (save_request_fd)
+    parts += [between(fs, '#define RES_PATH_NOT_FOUND', 'typedef struct { char name[0x301]'), between(fs, '#define MAX_MOUNT', '\n') + '\n',
              fs[fs.rindex('typedef struct {', 0, fs.index('char name[32]; char dir[1024]')):fs.index('// DM_FSLOG=<file>')].replace(
                  'LOG("front_save_failed', 'notices++; LOG("front_save_failed'),
              between(fs, 'static int dm_fs_test_fail(', 'static int in_txn_dir'), between(fs, 'static int in_txn_dir', '\n') + '\n',

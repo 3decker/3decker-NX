@@ -46,3 +46,12 @@ Played on a phone: boot, title, menus and the 3D campaign with player control. N
 - **Smoke route:** `smoke.tsv` is a phone-only boot route (fresh save, no input keys); the presses into the game were not recorded with `DM_KEYS`.
 - **Sound:** underruns logged (tens of ms of zero padding in some windows); listening by ear (crackle) was not checked.
 - **Qualcomm's system driver**, iPhone, iPad and Mac were not run.
+
+## Reports: a stopped picture, and a crash in a worker (3decker-NX)
+
+All are of 2.0.2, on two phones: #3670 (Adreno 830) and #3714 and #3734 (one Adreno 642L phone, 8 GB, at 3 to 14 fps because of its GPU).
+
+- **The picture stops and the sound goes on** in #3670 (after frame 3963, 141 s in, at a steady 30 fps; at least 16 s until the player left) and in #3714's first log (some 500 s in, as long). #3734's later log may be the same (its last seconds have no frame line), too short to tell. Turnip Gen8 V39 on the 830, Turnip 27.0.0-R2 on the 642L: two chips and two driver builds.
+- **It is not the GPU:** a fence that makes no progress for 6 s is reported as `GPU hang`, and neither log has that line. No error, no failed file and no shader line comes near the stop either. The game's own sound output plays on at an even level.
+- **What the game waits for is not known.** These logs have no line on the threads. The main thread (`0x1001`) waits all the run for `0x1002`, the game's real first thread, and the game never yields, so the `no new picture` lines of 2.0.3 and later do not come here. The `stopped picture` lines (on the phone only) name `0x1002` and the busiest worker. `DM_STALL_DUMP=10` in Extra environment puts the whole thread list in the log.
+- **The crash is something else:** #3734's first log, 326 s in, on WN-Turnip-1.19-p. Worker `0x1005` reads `0x100000907` at `main+0x1a07908` (from `main+0x17d5e7c`, `main+0x4a416c`, `main+0x127eaf4`). The object in `x21` points to a block whose words look like a freed one of the heap (size `0x6101`, both links to itself). So a worker probably used memory that was given back; by whom is open.

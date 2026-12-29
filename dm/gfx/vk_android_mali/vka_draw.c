@@ -255,10 +255,11 @@ void vka_draw_sub_begin(VkCommandBuffer cb, unsigned slot) {
     for (int i = 0; i < g_ndp[g_slot]; i++) vk.vkResetDescriptorPool(V.dev, g_dp[g_slot][i], 0);   // the slot's last submission is done (mtl_sub_begin waited for it)
     g_cur_dp[g_slot] = 0;
     vka_pso_save(0);
-    static int ph; VkImageView placeholder(uint8_t dim, int storage);
-    if (!ph && statics()) {   // the placeholders are made here, outside any pass (their first use records a clear): for a device without null descriptors, and for sets (set_no_nulls)
-        ph = 1; static const uint8_t dims[] = {1, 2, 3, 1 | DMSH_VK_DIM_ARRAY, 3 | DMSH_VK_DIM_ARRAY};
-        for (size_t i = 0; i < sizeof dims; i++) for (int c = 0; c < 3; c++) placeholder(dims[i] | (c == 1 ? DMSH_VK_DIM_SINT : c == 2 ? DMSH_VK_DIM_UINT : 0), 0);
+    static int ph; VkImageView placeholder(uint8_t dim, int storage);   // ph: -1 all made; else the submissions until they are asked for (again: 3DECKER-NX, one that failed was given up for the run)
+    if (ph > 0) ph--;
+    else if (!ph && statics()) {   // the placeholders are made here, outside any pass (their first use records a clear): for a device without null descriptors, and for sets (set_no_nulls)
+        ph = -1; static const uint8_t dims[] = {1, 2, 3, 1 | DMSH_VK_DIM_ARRAY, 3 | DMSH_VK_DIM_ARRAY};
+        for (size_t i = 0; i < sizeof dims; i++) for (int c = 0; c < 3; c++) if (!placeholder(dims[i] | (c == 1 ? DMSH_VK_DIM_SINT : c == 2 ? DMSH_VK_DIM_UINT : 0), 0)) ph = 64;
     }
 }
 static VkDescriptorSet set_alloc(VkDescriptorSetLayout l) {
@@ -307,6 +308,7 @@ static struct {
     vka_span m_span[VKA_UBM_N];   // PEANUTS: the scratch shadow of each memo slot of q.m (vka_ub_defer.h)
     vka_ub_q q;   // PEANUTS: coalesced inline uniform buffer updates (vka_ub_defer.h)
 } UB;
+int vka_rp_area(uint32_t *w, uint32_t *h) { *w = R.area.extent.width; *h = R.area.extent.height; return R.on; }   // 3DECKER-NX: for a crash report (vka_exec.c gpu_state)
 static int ub_overlaps(uint64_t addr, uint64_t size) { return vka_ub_overlaps(&UB.q, addr, size); }   // PEANUTS
 static void ub_apply(uint64_t addr, void *out, size_t size) { vka_ub_apply(&UB.q, addr, out, size); }   // PEANUTS
 static void ub_flush(void) {
@@ -2076,7 +2078,9 @@ static VkImageViewType ph_type(int d, int a) { return d == 0 ? (a ? VK_IMAGE_VIE
 // 3DECKER-NX: the placeholder of a shape if it was made (vka_draw_begin makes them all in the first submission): for the texture cache, which asks with its lock held
 VkImageView vka_placeholder_made(uint8_t dim) {
     int d = dim & DMSH_VK_DIM_MASK; if (d < 1 || d > 3 || (dim & DMSH_VK_DIM_MS)) d = 1;
-    return g_ph[0][ph_type(d, (dim & DMSH_VK_DIM_ARRAY) != 0)][dim & DMSH_VK_DIM_SINT ? 1 : dim & DMSH_VK_DIM_UINT ? 2 : 0];
+    VkImageView v = g_ph[0][ph_type(d, (dim & DMSH_VK_DIM_ARRAY) != 0)][dim & DMSH_VK_DIM_SINT ? 1 : dim & DMSH_VK_DIM_UINT ? 2 : 0];
+    for (int i = 0; !v && i < 21; i++) v = g_ph[0][i / 3][i % 3];   // that one could not be made: any other, a view that lives
+    return v;
 }
 VkImageView placeholder(uint8_t dim, int storage) {
     static vka_img *images[3][3];   // PEANUTS: shape and numeric class each own their image

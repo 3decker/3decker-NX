@@ -14,7 +14,8 @@
     2. The tests (those in the list below): issue forms, Settings sections, notes, texts, history, compatible games, engines, saves, reports, the updater.
     3. The standard, Legacy and Mali APKs (gradlew apk -PnxRelease=true), each checked: its versionName is X.Y.Z, apksigner verifies it and it has one
        signer, the release key (its certificate's full SHA-256 is -CertSha256), it carries the changelog's X.Y.Z entry, every engine's native libraries
-       (tools/release/check_apk_libs.py, tools/release/expected_libs.tsv) and no dead bytes (peanuts/scripts/check-apk-holes.py). Before building,
+       (tools/release/check_apk_libs.py, tools/release/expected_libs.tsv) no dead bytes (peanuts/scripts/check-apk-holes.py)
+       and nothing that tells who built it (tools/release/check_apk_names.py). Before building,
        each engine's AAR (Dolphin, Cemu, Azahar, the Game Boy's three, Nintendo DS, Nintendo 64) and the Switch 2 module must be there: the build leaves a missing one out without an error.
   With -Publish, after all of that:
     4. Tag vX.Y.Z, push the branch and the tag to the private repo (private: main and 3decker-nx) and to the public one (origin: the same), so the code and
@@ -206,7 +207,7 @@ Step 'Tests'
 # 3DECKER-NX: these run here, on this PC, before every release: GitHub Actions is not used for this fork's checks (no Actions minutes)
 foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py', 'tools/release/test_public_pages.py', 'tools/compat/test_compat_table.py',
                'peanuts/tests/test_i18n_tables.py', 'peanuts/tests/test_check_untranslated.py', 'tools/history/test_history.py', 'tools/parity/test_one_copy.py',
-               'dm/tools/tests/test_android_compat_list.py', 'peanuts/tests/test_check_apk_libs.py', 'dm/tools/tests/test_android_retro_save.py', 'dm/tools/tests/test_android_retro_play.py', 'dm/tools/tests/test_android_nes_snes.py', 'dm/tools/tests/test_android_sega_ps1.py', 'dm/tools/tests/test_android_psp.py', 'dm/tools/tests/test_android_dc.py', 'dm/tools/tests/test_android_small.py', 'dm/tools/tests/test_android_auto_backup.py',
+               'dm/tools/tests/test_android_compat_list.py', 'peanuts/tests/test_check_apk_libs.py', 'peanuts/tests/test_check_apk_names.py', 'peanuts/tests/test_core_notices.py', 'dm/tools/tests/test_android_retro_save.py', 'dm/tools/tests/test_android_retro_play.py', 'dm/tools/tests/test_android_nes_snes.py', 'dm/tools/tests/test_android_sega_ps1.py', 'dm/tools/tests/test_android_psp.py', 'dm/tools/tests/test_android_dc.py', 'dm/tools/tests/test_android_small.py', 'dm/tools/tests/test_android_auto_backup.py',
                'dm/tools/tests/test_android_feedback.py', 'dm/tools/tests/test_android_update.py', 'dm/tools/tests/test_android_updatesaves.py') {   # the saves, what a report sends, the updater, the newer Android calls
   $res = cmd /c "`"$py`" -I $t 2>&1"
   if ($LASTEXITCODE -ne 0) { $res | Select-Object -Last 15; Fail "$t failed" }
@@ -285,6 +286,8 @@ foreach ($fl in $Flavors) {
   if ($LASTEXITCODE -ne 0) { Fail "$(Split-Path $f -Leaf) lacks an engine's native libraries (above)" }
   cmd /c "`"$py`" -I peanuts/scripts/check-apk-holes.py `"$f`" 2>&1" | Select-Object -Last 3
   if ($LASTEXITCODE -ne 0) { Fail "$(Split-Path $f -Leaf) has dead bytes between its entries (above): build it again from a clean output" }
+  cmd /c "`"$py`" -I tools/release/check_apk_names.py `"$f`" 2>&1"
+  if ($LASTEXITCODE -ne 0) { Fail "$(Split-Path $f -Leaf) tells who built it (above): build that file with neutral paths, or run tools/release/neutral_paths.py on it" }
   $mb = [Math]::Round((Get-Item $f).Length / 1MB)
   Ok "$(Split-Path $f -Leaf): $Version, release key, changelog, engines, $mb MB"
   $apks += $f

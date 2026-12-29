@@ -1115,7 +1115,7 @@ NVN(nvnProgramFinalize, void, NVNprogram *p) {
 // off[i]..off[i+1] is stage i's snapshot in ctl. The guest may release every control as soon as SetShaders returns.
 // A published table is not rewritten (only a key computed late, prog_key): the replay worker reads it without the game's locks, so SetShaders publishes a new one and
 // hands the old one to mtl_prog_retire, as Finalize does
-struct prog_keys { uint8_t key[6][8], ok; uint16_t off[7]; uint8_t ctl[]; };
+struct prog_keys { uint8_t key[6][8], ok, late; uint16_t off[7]; uint8_t ctl[]; };
 static pthread_mutex_t g_pk_mu = PTHREAD_MUTEX_INITIALIZER; static plat_ptrmap_t *g_pk;   // a dedicated table (keys not shared with other side tables)
 static prog_keys_t *pk_get(const void *p, int make) {
     pthread_mutex_lock(&g_pk_mu);
@@ -1195,9 +1195,43 @@ int prog_key(const prog_t *p, unsigned st, uint8_t key[8]) {
         NVNshaderData sd = p->sd[st];
         if (k->off[st + 1] > k->off[st]) sd.control = k->ctl + k->off[st];
         keys_hash(&sd, 0, k->key[st]);
+        k->late |= (uint8_t)(1u << st);   // 3DECKER-NX: nvn_prog_key_look
         k->ok |= (uint8_t)(1u << st);
     }
     memcpy(key, k->key[st], 8);
+    return 1;
+}
+// 3DECKER-NX: for the log's line about a shader the library lacks (nvn_keylook.h): the code read again, through the kernel (either may be gone by now), and hashed as
+// keys_hash does. Nothing is kept: the key stays what it was
+int nvn_prog_key_look(const prog_t *p, unsigned st, const uint8_t key[8], nvn_keylook *o) {
+    memset(o, 0, sizeof *o); o->stage = "?";
+    if (st >= p->nstage || st >= 6) return 0;
+    uint8_t ctl[0x880], b[4096], md[32]; uint32_t w[2] = {0}; int nvn2;
+    o->control = (uint64_t)(uintptr_t)p->sd[st].control; o->data = p->sd[st].data;
+    pthread_mutex_lock(&g_pk_mu);   // (the section as SetShaders got it: the game may have let go of its own)
+    const prog_keys_t *k = g_pk ? (const prog_keys_t *)plat_ptrmap_get(g_pk, p) : NULL; uint32_t have = 0;
+    if (k && (k->ok >> st & 1)) o->made = k->late >> st & 1 ? NVN_KL_DRAW : NVN_KL_SET;
+    if (k && k->off[st + 1] > k->off[st] && (have = k->off[st + 1] - k->off[st]) <= sizeof ctl) memcpy(ctl, k->ctl + k->off[st], have); else have = 0;
+    pthread_mutex_unlock(&g_pk_mu);
+    if (have < NVN2_CAPTURE_SIZE) return 1;
+    nvn2 = ctl_version(ctl) == 0xc9;
+    if (!nvn2 && have < 0x708) return 1;
+    uint32_t nctl, ncode = 0; nvn_ctl_lens(ctl, &nctl, &ncode);
+    if (!nvn2 && have < nctl) return 1;
+    o->nctl = nctl; o->ncode = ncode;
+    int code = o->data && ncode && ncode < (1u << 24);
+    if (code && plat_mem_read(o->data, &w[0], 4)) return 1;
+    if (code && ncode >= 0x34 && plat_mem_read(o->data + 0x30, &w[1], 4)) return 1;
+    o->stage = nvn_kl_stage(ctl, nvn2, w[0], w[1], code ? ncode : 0);
+    if (nvn2) memset(ctl + 0x30, 0, 4);
+    else if (DM_GAME_SHADER_KEY_SKIP_LEN && DM_GAME_SHADER_KEY_SKIP_OFF + DM_GAME_SHADER_KEY_SKIP_LEN <= nctl) memset(ctl + DM_GAME_SHADER_KEY_SKIP_OFF, 0, DM_GAME_SHADER_KEY_SKIP_LEN);
+    plat_sha256_t hc; plat_sha256_init(&hc); plat_sha256_update(&hc, ctl, nctl);
+    for (uint32_t at = 0; code && at < ncode; at += sizeof b) {
+        uint32_t n = ncode - at < sizeof b ? ncode - at : (uint32_t)sizeof b;
+        if (plat_mem_read(o->data + at, b, n)) return 1;
+        plat_sha256_update(&hc, b, n);
+    }
+    plat_sha256_final(md, &hc); o->now = memcmp(md, key, 8) ? NVN_KL_OTHER : NVN_KL_SAME;
     return 1;
 }
 const uint8_t *nvn_prog_ctl(const prog_t *p, unsigned st, uint32_t *size) {
@@ -2134,6 +2168,7 @@ static void rt_comp_tick(uint64_t period_ns);
 static double g_rt_comp_ms;   // Currently declared real-time computation amount (ms; 0 = not declared)
 static double g_rt_period_ms;
 static void sleep_until_ns(uint64_t dl);
+__attribute__((weak)) void dm_thread_native_wait(int entering);   // 3DECKER-NX: hle_thread.c; absent in the graphics unit tests, which have no game threads
 static uint64_t present_period(const win_t *o);
 static uint64_t rt_period_ns(const win_t *o, uint64_t period);
 static int present_itv(const win_t *o);
@@ -2176,11 +2211,20 @@ NVN(nvnWindowAcquireTexture, NVNwindowAcquireTextureResult, NVNwindow *w, NVNsyn
         if (pace < 0) { const char *e = getenv("DM_DETCLOCK_PACE"), *d = getenv("DM_DETCLOCK"); step = d ? strtoull(d, 0, 0) : 0; pace = e && atoi(e) && step; }
         if (pace) { if (last && now_ns() < last + step) sleep_until_ns(last + step); last = now_ns(); }
     }
+    // 3DECKER-NX: the two waits below are native waits of the game's thread, as sleep_until_ns. Each marked on its own: a marked thread must not touch the game's memory (the window, idx)
+    if (dm_thread_native_wait) dm_thread_native_wait(1);
     pace_ns += mtl_snap_acquire_wait();   // ring capacity is waited for at acquire, where the game does not hold its present lock
+    if (dm_thread_native_wait) dm_thread_native_wait(0);
     g_acq_wait_ns += wait; trow(g_frame, "@late_ms", wait ? (now_ns() - at) / 1e6 : 0);
     // The previous present of this texture has not yet been processed by the present thread (display cannot keep up, a whole swapchain round behind): wait for it to be returned, then hand it to the game to draw
     uint64_t tk = *idx < 4 ? o->ticket[*idx] : 0;
-    if (tk) { uint64_t w0 = now_ns(); mtl_present_wait(tk); g_pq_wait_ns += now_ns() - w0; }
+    if (tk) {
+        uint64_t w0 = now_ns();
+        if (dm_thread_native_wait) dm_thread_native_wait(1);
+        mtl_present_wait(tk);
+        if (dm_thread_native_wait) dm_thread_native_wait(0);
+        g_pq_wait_ns += now_ns() - w0;
+    }
     if (s) { ((sync_t *)s)->fenced = 2; ((sync_t *)s)->fence = mtl_acquire_fence(*idx < 4 ? o->pfence[*idx] : 0); }   // The swapchain texture becomes available once the graphics layer says (mtl_acquire_fence) (fenced 2: an acquire sync, for the wait ledger)
     if (!g_fs_start) {   // the start and the resume count read as a pair: a pause between the two reads takes both again
         uint64_t sq; do { sq = atomic_load(&g_fs_settle_seq); g_fs_start = now_ns(); } while (sq != atomic_load(&g_fs_settle_seq));
@@ -2456,7 +2500,11 @@ static void rt_comp_tick(uint64_t period_ns) {
 static void sleep_until_ns(uint64_t dl) {   // absolute time on the monotonic clock
     static plat_timebase_t tb; if (!tb.denom) plat_timebase(&tb);
     uint64_t now = now_ns(); if (dl <= now) return;
+    // 3DECKER-NX (as dm/gfx/nvn/hle_nvn.c): a pacing sleep is a native wait of the game's thread: it cannot come back to game code while a stop of all threads holds (dm_guest_stop_all), so the
+    // stop need not wait the sleep out. Unmarked, a 30 fps game's 33 ms sleep outlasted the 20 ms the code cheats' stop waits, every time
+    if (dm_thread_native_wait) dm_thread_native_wait(1);
     plat_wait_until(plat_abs_time() + (dl - now) * tb.denom / tb.numer);
+    if (dm_thread_native_wait) dm_thread_native_wait(0);
 }
 // Present is fixed at 60 Hz: the adaptive mechanism stepped down at frame 60 in 24/24 real-device logs and never came back up, so for this phase 60 fps is the hard floor.
 // DM_PRESENT_HZ=0 (uncapped frame rate) serves only as an explicit performance profiling switch: some of the game's UI logic counts frames (with the same save, uncapped gives

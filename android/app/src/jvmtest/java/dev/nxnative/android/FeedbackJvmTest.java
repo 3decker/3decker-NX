@@ -167,6 +167,15 @@ public final class FeedbackJvmTest {
             java.nio.file.Files.write(log.toPath(), gsb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
             String gOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " steps"; String gOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
             System.out.println("logsteps\t" + !allKinds.contains("steps") + " " + !gOff.contains("GPU steps") + " " + (gOff.contains("the device is lost") && gOff.contains("the host exits")) + " " + gOn.contains("NOT DONE"));
+            // 3DECKER-NX: what the GPU was doing at a crash (vka_crashgpu.h) and the second line of a shader the library lacks (nvn_keylook.h): on the phone only, each with its own word; the lines beside them go as before
+            String cg = "[dm] GPU at crash: timeline done 41, queued 45, reserved 46; 4 handed over and not done; no GPU hang declared\n", ms = "[dm] [vk] missing shader 51a93245e2fa265f: pixel, control 2176 bytes at main+0x10, code 640 bytes at 0x7000 (in no module); key made at SetShaders, its bytes now give the same key\n",
+                    old = "[dm] [RED] vk: shader 51a93245e2fa265f (program stage 0) is not in the shader library\n";
+            StringBuilder cgb = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.6\n").append(old).append(ms); for (int i = 0; i < 900; i++) cgb.append("[dm] frame ").append(i).append(" ok\n");
+            cgb.append(old).append(ms).append("[dm] CRASH sig=6 addr=0x1\n[dm] bt: main+0x1\n").append(cg).append("[dm] stack scan sp=0x1: main+0x2\n[dm] thread 0x1\n"); for (int i = 0; i < 700; i++) cgb.append("[dm] waits ").append(i).append('\n'); cgb.append(cg).append(ms);
+            java.nio.file.Files.write(log.toPath(), cgb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String cOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " steps"; String cGpu = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " shaders"; String cSh = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
+            System.out.println("logcrash\t" + !allKinds.contains("shaders") + " " + !cOff.contains("GPU at crash") + " " + !cOff.contains("missing shader") + " " + (cOff.contains("is not in the shader library") && cOff.contains("stack scan"))
+                    + " " + (cGpu.contains("GPU at crash") && !cGpu.contains("missing shader")) + " " + (cSh.contains("missing shader") && !cSh.contains("GPU at crash")));
             // 3DECKER-NX: the dispatches not run (vka_dispmiss.h) stay on the phone, at the log's start, its end and before a crash; the census of those that ran and the [RED] lines beside it go as before
             String dn = "[dm] [vk] dispatches not run up to frame 1800: 2.0 a frame of 23.0 recorded; 04297aa0af6238f5 from main+0x1d4ea48 2.0 a frame: not in the shader library\n", dr = "[dm] [vk] dispatches up to frame 1800: 21.0 a frame; most: x\n",
                     de = "[dm] [RED] vk: shader 04297aa0af6238f5 (program stage 0) is not in the shader library\n";
@@ -175,6 +184,20 @@ public final class FeedbackJvmTest {
             java.nio.file.Files.write(log.toPath(), dsb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
             String nOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " dispatches"; String nOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
             System.out.println("logdispatches\t" + !allKinds.contains("dispatches") + " " + !nOff.contains("not run up to") + " " + (nOff.split("dispatches up to frame", -1).length >= 3 && nOff.contains("is not in the shader library")) + " " + nOn.contains("not run up to"));
+            // 3DECKER-NX: the passes opened again on the same targets (vka_draw.c vka_rp_bar_stats) stay on the phone, at the log's start, its end and before a crash; the replay's other counts go as before
+            String pr = "[dm] [vk] a pass reopened on the same targets with nothing recorded between, per frame: 3.0 (ended by a draw after a game barrier: writing memory 1.0)\n", po = "[dm] [vk] replay per frame: 3.0 passes; game barriers inside a draw pass per frame: 2.0\n";
+            StringBuilder psb = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.6\n").append(po).append(pr); for (int i = 0; i < 900; i++) psb.append("[dm] frame ").append(i).append(" ok\n");
+            psb.append(po).append(pr).append("[dm] CRASH sig=11\n").append(pr);
+            java.nio.file.Files.write(log.toPath(), psb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String pOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " passes"; String pOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
+            System.out.println("logpasses\t" + !allKinds.contains("passes") + " " + !pOff.contains("a pass reopened") + " " + (pOff.split("replay per frame", -1).length >= 3) + " " + pOn.contains("a pass reopened"));
+            // 3DECKER-NX: what the threads wait for once no picture comes (hle_thread.c stopped_main) and a write that faulted for ever (nvn_dirty.c): on the phone only; the line on the same stop that went before still goes
+            String wl = "[dm] stopped picture: 21 s: 0x1001 'main thread' in no guest wait, runs at main+0x10 (from main+0x20), main+0x10, main+0x10; stack: main+0x30\n[dm] write that never ended: page 0x7000 was read-only with no range holding it so; made writable (1 so far)\n",
+                    wn = "[dm] no new picture for 23 s: 0x1001 'main thread' svc 14, in no guest wait, last svc 0x34 from sdk+0x1; stack:\n";
+            StringBuilder spb = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.6\n").append(wn).append(wl); for (int i = 0; i < 900; i++) spb.append("[dm] frame ").append(i).append(" ok\n");
+            java.nio.file.Files.write(log.toPath(), spb.append(wn).append(wl).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String wOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " waits"; String wOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
+            System.out.println("logwaits\t" + !allKinds.contains("waits") + " " + !wOff.contains("stopped picture") + " " + !wOff.contains("never ended") + " " + wOff.contains("no new picture for 23 s") + " " + (wOn.contains("stopped picture") && wOn.contains("never ended")));
             // 3DECKER-NX: which copies a game makes and which OpenGL shader is refused: on the phone unless logKinds has "image"; with it, from the middle of the log too, all inside LOG_NEW
             StringBuilder pic = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n");
             for (int i = 0; i < 100; i++) pic.append("[dm] boot ").append(i).append('\n');

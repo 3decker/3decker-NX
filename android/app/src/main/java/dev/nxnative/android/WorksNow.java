@@ -134,7 +134,7 @@ final class WorksNow {
             @Override public void afterTextChanged(android.text.Editable e) { f.text = e.toString(); }
         });
         box.group(text);
-        attach.setText(t(a, "Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong"));
+        attach.setText(t(a, "Attach the game's log (its first and last lines and some from between, without file names, folders or keys): it shows what went wrong"));
         attach.setChecked(f.log);
         attach.setOnCheckedChangeListener((b, on) -> f.log = on);
         box.group(attach);

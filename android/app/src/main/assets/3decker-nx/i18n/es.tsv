@@ -1312,7 +1312,7 @@ The app was updated.	La app se actualizó.
 The process ended itself.	El proceso terminó por sí solo.
 Android 10 keeps no record of how the app's processes ended.	Android 10 no guarda registro de cómo terminaron los procesos de la app.
 Android has no record of an ended process of this app.	Android no tiene registro de un proceso terminado de esta app.
-Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.	Adjunta este .zip al issue tal como está. Solo tiene registros y este resumen: ni claves, ni archivos de juegos, ni partidas, ni paquetes.
+It holds logs and this summary only: no keys, game files, saves or packs. Paths, file names, names of players and addresses were removed; look through it before posting it in public.	Solo tiene registros y este resumen: ni claves, ni archivos del juego, ni partidas, ni juegos preparados. Se quitaron las rutas, los nombres de archivos, los nombres de jugadores y las direcciones; revísalo antes de publicarlo.
 Build in this app process	Preparación en este proceso de la app
 Build log	Registro de preparación
 Free space	Espacio libre
@@ -1939,6 +1939,9 @@ Next start	Próximo inicio
 Running	Activo
 The game stopped this cheat. The others go on.	El juego detuvo este truco. Los demás siguen.
 This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.	Esta versión del juego no indica los lugares que 3decker-NX reescribió. Prepara el juego de nuevo para usar trucos de código.
+3decker-NX rewrote this place of the game's code while building it, so this cheat cannot change it.	3decker-NX reescribió esta parte del código del juego al prepararlo, así que este truco no puede cambiarla.
+Its change waits for a moment when the game can be stopped.	Su cambio espera un momento en que se pueda detener el juego.
+It found nothing to change yet: the game has not made that part.	Todavía no encontró nada que cambiar: el juego no ha creado esa parte.
 Add	Agregar
 Add cheats or mods from this device	Agrega trucos o mods desde este equipo
 Added earlier	Agregados antes
@@ -2421,7 +2424,7 @@ For your GPU we recommend staying on Turnip R2.	Para tu GPU te recomendamos segu
 For your GPU we recommend staying on Turnip R4.	Para tu GPU te recomendamos seguir con Turnip R4.
 We do not recommend it for your GPU yet.	Todavía no lo recomendamos para tu GPU.
 Not tested on your GPU: it may work, run slower, draw wrongly or close the game.	No se ha probado en tu GPU: puede funcionar, ir más lento, dibujar mal o cerrar el juego.
-For Mario Kart World, stay on Turnip R2: with this driver a large texture shows less detail.	Para Mario Kart World, sigue con Turnip R2: con este driver una textura grande se ve con menos detalle.
+In Mario Kart World, 2026.12.28 shows a large texture with less detail: use a newer date or Turnip R2.	En Mario Kart World, con 2026.12.28 una textura grande se ve con menos detalle: usa una fecha más nueva o Turnip R2.
 New date available: {}	Nueva fecha disponible: {}
 Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.	Turnip, el driver abierto de Mesa, en una sola compilación para Adreno 6xx, 7xx y 8xx.
 Turnip tuned for Switch 1 games: one zip for Adreno 6xx and 7xx, one for Adreno 8xx. Keeps the GPU clock floor working without root.	Turnip ajustado para juegos de Switch 1: un zip para Adreno 6xx y 7xx, otro para Adreno 8xx. Mantiene el piso de reloj de la GPU sin root.
@@ -3393,8 +3396,8 @@ Hardcore	Hardcore
 After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone. Without file access the copies stay inside the app, and uninstalling it can delete them.	Después de cada sesión, una copia de la partida va a la carpeta save-backups si la partida cambió. Se guardan las 5 últimas copias automáticas, tus propias copias nunca se tocan y Restaurar partidas las muestra. Una app de sincronización (Syncthing, una app de carpetas en la nube) puede copiar esa carpeta fuera del teléfono. Sin acceso a archivos, las copias se quedan dentro de la app, y al desinstalarla se pueden borrar.
 GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to turn them on and log in with your retroachievements.org account. Dolphin keeps only your name and a token, never the password. 3DS games have none yet.	Los juegos de GameCube y Wii pueden ganar logros de RetroAchievements: esto abre la página de Dolphin para activarlos e iniciar sesión con tu cuenta de retroachievements.org. Dolphin guarda solo tu nombre y un token, nunca la contraseña. Los juegos de 3DS todavía no tienen.
 How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	Cómo Game Launcher y Game Booster de Samsung pueden ayudar en vez de frenar los juegos, y Pausar carga USB PD para jugar con el cargador.
-Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong	Adjuntar el log del juego (sus primeras y últimas líneas, sin nombres de archivo, carpetas ni llaves): muestra qué falló
-Attach the preparation log (its first and last lines, without file names, folders or keys): it shows where it stopped	Adjuntar el registro de la preparación (sus primeras y últimas líneas, sin nombres de archivo, carpetas ni llaves): muestra dónde se detuvo
+Attach the game's log (its first and last lines and some from between, without file names, folders or keys): it shows what went wrong	Adjuntar el log del juego (sus primeras y últimas líneas y algunas de en medio, sin nombres de archivo, carpetas ni llaves): muestra qué falló
+Attach the preparation log (its first and last lines and some from between, without file names, folders or keys): it shows where it stopped	Adjuntar el registro de la preparación (sus primeras y últimas líneas y algunas de en medio, sin nombres de archivo, carpetas ni llaves): muestra dónde se detuvo
 It did not finish preparing? Send a report with its log	¿No terminó de prepararse? Envía un reporte con su registro
 # Cheat and mod downloads (from Cherry Native 1.2.0)
 Download cheats	Descargar trucos
@@ -4118,6 +4121,10 @@ Banana Native (ported parts)	Banana Native (partes adaptadas)
 seedds, Swap2-Native contributors, EddizEge	seedds, colaboradores de Swap2-Native, EddizEge
 The Switch 2 engine, by Link-248 and contributors	El motor de Switch 2, de Link-248 y colaboradores
 All license texts	Todos los textos de licencia
+Other libraries	Otras bibliotecas
+The Java, Kotlin and native libraries in this app, their licenses and source code	Las bibliotecas Java, Kotlin y nativas de esta app, sus licencias y su código fuente
+The letters of Wii U games' menus, by Adobe	Las letras de los menús de los juegos de Wii U, de Adobe
+The messages on GameCube and Wii games' picture, by Bitstream, Inc.	Los mensajes sobre la imagen de los juegos de GameCube y Wii, de Bitstream, Inc.
 Every license and notice in this app	Cada licencia y aviso de esta app
 Built-in frame generation	Generación de fotogramas integrada
 Nintendo 3DS games, by the Azahar and Citra projects	Juegos de Nintendo 3DS, de los proyectos Azahar y Citra
@@ -4495,11 +4502,11 @@ This GPU driver draws broken on this phone: the picture and the app's own screen
 {} is in the build queue, {}.	{} está en la cola de preparación, {}.
 {} is ready to play.	{} está listo para jugar.
 {} needs a signed kit	{} necesita un kit firmado
-{} supported games match “{}”.	{} juegos compatibles coinciden con “{}”.
+{} games in the app's list match “{}”.	{} juegos de la lista de la app coinciden con “{}”.
 {} waits in the build queue.	{} espera en la cola de preparación.
 {}, for later	{}, para después
 1 game is in the build queue.	Hay 1 juego en la cola de preparación.
-1 supported game matches “{}”.	1 juego compatible coincide con “{}”.
+1 game in the app's list matches “{}”.	1 juego de la lista de la app coincide con “{}”.
 A fix for {} is ready	Hay un arreglo listo para {}
 A fix is ready	Hay un arreglo listo
 An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.{}\nYour game files and saves stay as they are.	Una actualización de la app cambió cómo se prepara {}. Actualizar hace solo lo que cambió y conserva el resto de tu preparación.{}\nTus archivos del juego y tus partidas se quedan como están.
@@ -6311,6 +6318,11 @@ libcdio (in Flycast)	libcdio (en Flycast)
 What the disc format looks like. xBRZ and the sound chip's processor, also in Flycast, are under the GPL too	La forma del formato de disco. xBRZ y el procesador del chip de sonido, también en Flycast, están también bajo la GPL
 Libraries in Flycast	Bibliotecas de Flycast
 libchdr, vixl, libzip, Zstandard, LZMA SDK, libelf, GGPO and others	libchdr, vixl, libzip, Zstandard, LZMA SDK, libelf, GGPO y otras
+Nintendo 64 games, by the Mupen64Plus team, M4xw and the libretro team	Juegos de Nintendo 64, del equipo de Mupen64Plus, M4xw y el equipo de libretro
+Libraries in Mupen64Plus-Next	Bibliotecas de Mupen64Plus-Next
+paraLLEl-RDP and paraLLEl-RSP by Hans-Kristian Arntzen, GNU Lightning, CXD4, zlib, minizip, xxHash and others	paraLLEl-RDP y paraLLEl-RSP de Hans-Kristian Arntzen, GNU Lightning, CXD4, zlib, minizip, xxHash y otras
+Shay Green's Blip_Buffer and T6W28_Apu, the V30MZ emulator, libretro-common	Blip_Buffer y T6W28_Apu, de Shay Green, el emulador del V30MZ, libretro-common
+Flycast 2.7 5aa091fde6 (LibretroDroid 0.14.0)	Flycast 2.7 5aa091fde6 (LibretroDroid 0.14.0)
 Picture touch-ups	Retoques de imagen
 Picture touch-ups · {}	Retoques de imagen · {}
 Touch-ups for this game	Retoques de este juego
@@ -6482,6 +6494,7 @@ This controller only tilts. Games use this device's gyroscope.	Este mando solo s
 Recommended for this phone, and not tried with this game yet: {}	Recomendado para este teléfono, y sin probar aún con este juego: {}
 Slow on this phone? Prepare it on your PC	¿Tarda mucho en este teléfono? Prepáralo en tu PC
 Opens in the browser the guide of 3decker-NX PC, a program for Windows. To read it on the PC: 3decker.github.io/3decker-NX/pc	Abre en el navegador la guía de 3decker-NX PC, un programa para Windows. Para leerla en la PC: 3decker.github.io/3decker-NX/pc
+Opens in the browser the guide of 3decker-NX PC, a program for Windows. To read it on the PC: {}	Abre en el navegador la guía de 3decker-NX PC, un programa para Windows. Para leerla en la PC: {}
 New: prepare your games on a PC	Nuevo: prepara tus juegos en una PC
 If a game takes long to prepare on this phone, a Windows PC usually does it much faster. The program is called 3decker-NX PC. It is an early version, and its guide shows every step. You also find the guide where you prepare a game.	Si un juego tarda mucho en prepararse en este teléfono, una PC con Windows suele hacerlo mucho más rápido. El programa se llama 3decker-NX PC. Es una primera versión, y su guía muestra cada paso. También encuentras la guía donde preparas un juego.
 See the guide	Ver la guía

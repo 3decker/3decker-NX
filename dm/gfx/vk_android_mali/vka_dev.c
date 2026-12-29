@@ -684,6 +684,7 @@ static int init_once(void) {
                             .prof_one_lane = DM_GAME_NSUBGROUP_ONE_LANE, .prof_prepass_cut = DM_GAME_NMESH_PREPASS_CUT,
                             .prof_push_desc_off = DM_GAME_PUSH_DESC_QCOM_OLD_OFF}, pdr.driverName);   // PEANUTS: push_desc_qcom_old
     desc_lock_install(pdr.driverName);   // PEANUTS: DM_VK_DESC_LOCK, before the encoder takes the push entry
+    { void vka_gpu_state_setup(void); vka_gpu_state_setup(); }   // 3DECKER-NX: what the GPU was doing, in a crash report (vka_exec.c gpu_state)
     vka_crumb_gpu_init(x_mark);   // 3DECKER-NX: DM_VK_BREADCRUMB=2 or 3; before the encoder, so its thread writes the steps in the order the driver gets the commands
     vka_enc_install();
     vka_gbar_install();   // on top of the encoder: sees every work command the replay records (vka_gbar.c)

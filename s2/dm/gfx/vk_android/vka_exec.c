@@ -19,6 +19,8 @@
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"
 #include "vka_rtown.h"
+#include "vka_crashgpu.h"   // 3DECKER-NX
+#include "vka_passbar.h"
 #include "vka_rectime.h"
 #include "vka_skipwarn.h"
 #include "vka_memu_order.h"
@@ -757,7 +759,7 @@ void vka_exec_hang_parts(void) {
 // What each recent submission held, by fence, for the [RED] lines of a GPU hang (vka_dev.c hang_declare): every submission from the first one not done (fence) on, with
 // how long before the hang it was handed to the queue (a device loss leaves the timeline unreadable: fence is then the first after the last one published done)
 enum { NHREC = 16 };
-static struct { uint64_t fence, frame, queue, draws, ops, skipped, t_ns, sub_ns; } g_hrec[NHREC];
+static vkcg_sub g_hrec[NHREC];
 static uint64_t g_sub_draws0, g_sub_ops0, g_sub_skip0, g_sub_t0;
 // A signal can interrupt replay or the driver itself. Only inspect published values,
 // never touch a live command buffer, stdio, or a driver entry point in this callback.
@@ -832,6 +834,34 @@ void vka_exec_hang_report(uint64_t fence) {
     void vka_wq_dump(void); vka_wq_dump();   // DM_VK_QUEUE_RESET=3
     void vka_crumbs_dump(void); vka_crumbs_dump();   // how far the GPU got (DM_VK_CRUMBS)
 }
+// 3DECKER-NX: what the part of a slot's submission being recorded holds, as the Switch 1 engines count it (part_info), for a crash report. id: the submission and the part, so a part without a draw or a
+// dispatch does not show the one before
+static struct { uint64_t id, ops0; vkcg_part p; } g_work[NSLOT];
+static vkcg_part *work_here(void) {
+    unsigned k = (g_slot_i - 1) % vka_slots(); uint64_t id = (uint64_t)g_slot_i << 8 | (g_slot_parts[k] & 255);
+    if (g_work[k].id != id) { g_work[k].p = (vkcg_part){0}; g_work[k].ops0 = g_stat_ops; g_work[k].id = id; }
+    g_work[k].p.copies = g_stat_ops - g_work[k].ops0; return &g_work[k].p;
+}
+void vka_work_draw(uint64_t vs, uint64_t fs, uint64_t ind) { vkcg_part *p = work_here(); p->draws++; p->vs = vs; p->fs = fs; if (ind) p->ind = ind; }
+void vka_work_dispatch(uint64_t cs, uint64_t ind) { vkcg_part *p = work_here(); p->dispatches++; p->cs = cs; if (ind) p->ind = ind; }
+// 3DECKER-NX: the report of a crash or an abort (crash.c crash_gpu_state, in the signal handler: vka_crashgpu.h has what it may do). Nothing here asks the driver or takes a lock: the GPU's own progress
+// is what the completion thread last saw
+int vka_rp_area(uint32_t *w, uint32_t *h);   // vka_draw.c
+static void gpu_state_out(const char *s, size_t n) { if (write(2, s, n) < 0) {} }
+static void gpu_state(void) {
+    unsigned ns = g_ns ? g_ns : NSLOT_DEF, cur = (g_slot_i - 1) % ns;
+    vkcg_state s = {.done = vka_done(), .queued = vka_fence_queued(), .reserved = vka_fence_reserved(), .now = now_ns(), .frame = g_frame, .hung = vka_hung(), .sub = g_hrec, .nsub = NHREC};
+    s.pass = vka_rp_area(&s.w, &s.h);
+    if (g_cb) { s.part = g_slot_parts[cur] ? g_slot_parts[cur] : 1; if (g_work[cur].id == ((uint64_t)g_slot_i << 8 | (g_slot_parts[cur] & 255))) s.rec = g_work[cur].p; }
+    for (unsigned k = 0; k < ns; k++) if (g_slot[k].fence == s.done + 1 && !(g_cb && k == cur) && g_slot_ts[k]) {
+        uint32_t np = g_slot_parts[k]; if (!np || np > NCHUNK + 1) np = NCHUNK + 1;
+        if ((g_work[k].id & 255) != (np & 255)) break;   // (its last part held no draw and no dispatch)
+        s.stuck = g_work[k].p;
+        s.sparts = np; break;
+    }
+    vkcg_say(&s, gpu_state_out);
+}
+void vka_gpu_state_setup(void) { crash_set_gpu_state(gpu_state); }
 
 // Where a submission's recording time goes besides its draws, for the pace line (vka_exec_phases, cumulative ns): mtl_sub_begin (the slot's fence, the segment joins,
 // the command buffer's reset and begin, the texture re-uploads and descriptor table updates of vka_tex_prepare: the "prepare" part, timed apart) and the commit (the pass
@@ -2668,7 +2698,7 @@ static void memu_before_draw(const uint8_t *p, const p_draw *d) {
     if (g_memu_sub != g_n_sub) { g_memu_sub = g_n_sub; g_memu_cover = 0; }
     int mesh = d && d->prim == NVN_PRIM_MESH;
     if (!vka_rp_on()) { if (!g_memu_cover || (mesh && !vka_memu_has(p))) memu_scan(p); }
-    else if (mesh && !vka_memu_has(p)) { vka_rp_end(); vka_memu_n_splits++; memu_scan(p); }
+    else if (mesh && !vka_memu_has(p)) { vka_rp_end_why(VKPB_E_MESH); vka_memu_n_splits++; memu_scan(p); }
     vka_memu_cur(p);   // (after the look-ahead: the next entry of this record in the batch, which moves past it; a record met twice in one look-ahead has an entry per meeting)
 }
 
@@ -2778,7 +2808,7 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         case OP_END: case OP_BEGIN: case OP_JUMP: case OP_CALL: case OP_SIGNAL_EVENT: case OP_REPORT_COUNTER: case OP_FENCE_SYNC: case OP_RENDER_COND: case OP_RESET_COUNTER: case OP_WAIT_EVENT: case OP_WAIT_SYNC:
         case OP_SCISSOR: case OP_COPY_STRIDE: case OP_UPDATE_UB: case OP_DRAW: case OP_DRAW_IDX: break;
         case OP_SET_RT: if (g_cb && !vka_pass_keep()) vka_rp_end(); else if (g_cb) vka_rp_set_rt((const p_set_rt *)a); break;
-        case OP_BARRIER: if (g_cb) { int32_t bits; memcpy(&bits, a, 4); bar_kept = vka_rp_game_barrier((uint32_t)bits); if (!bar_kept) vka_rp_end(); }
+        case OP_BARRIER: if (g_cb) { int32_t bits; memcpy(&bits, a, 4); bar_kept = vka_rp_game_barrier((uint32_t)bits); if (!bar_kept) vka_rp_end_why(VKPB_E_GAMEBAR); }
                          if (vka_memu_on()) { vka_memu_bar_met(bar_kept); if (!bar_kept) g_memu_cover = 0; }   // (the batch's entries past a barrier not taken in the pass go: vka_memu_draw.inc)
                          break;
         case OP_CLEAR_COLOR: case OP_CLEAR_DS: break;   // the pass is ended by the next draw over other targets, or the clear (vka_rp_clear)

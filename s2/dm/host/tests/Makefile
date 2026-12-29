@@ -1029,13 +1029,17 @@ $(B)/t_oodle_stream: t_oodle_stream.c ../oodle_stream.h | $(B)
 
 # The stop of every game thread, built for an Android arm64 device (t_stopworld.c says how to run it): NDK_CC = the NDK's clang
 .PHONY: stopworld-thor
-stopworld-thor: t_stopworld.c ../hle_thread.c ../hle.h ../dm.h $(GAME_H) | $(B)
-	$(NDK_CC) --target=aarch64-linux-android33 -O1 -Wno-unused-function -I.. $(GINC) -o $(B)/t_stopworld t_stopworld.c -lm
+stopworld-thor: t_stopworld.c $(B)/stopworld/acquire_body.h ../hle_thread.c ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(NDK_CC) --target=aarch64-linux-android33 -O1 -Wno-unused-function -I.. -I$(B)/stopworld -I../../gfx/nvn -I../../gfx/nvn/include $(GINC) -o $(B)/t_stopworld t_stopworld.c -lm
+# 3DECKER-NX: hle_nvn.c's nvnWindowAcquireTexture and sleep_until_ns, as they are
+$(B)/stopworld/acquire_body.h: ../../gfx/nvn/hle_nvn.c | $(B)
+	mkdir -p $(B)/stopworld
+	tr -d '\r' < ../../gfx/nvn/hle_nvn.c | sed -n -e '/^NVN(nvnWindowAcquireTexture,/,/^}/p' -e '/^static void sleep_until_ns(uint64_t dl) {/,/^}/p' > $@
 # 3DECKER-NX: the same test in `run` where run is for arm64 Linux (make arm64)
 ifneq ($(findstring arm64/cc,$(CLANG)),)
 ALSO += t_stopworld
-$(B)/t_stopworld: t_stopworld.c ../hle_thread.c ../hle.h ../dm.h $(GAME_H) | $(B)
-	$(CLANG) -O1 -Wno-unused-function -I.. $(GINC) -o $@ t_stopworld.c -lm
+$(B)/t_stopworld: t_stopworld.c $(B)/stopworld/acquire_body.h ../hle_thread.c ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -Wno-unused-function -I.. -I$(B)/stopworld -I../../gfx/nvn -I../../gfx/nvn/include $(GINC) -o $@ t_stopworld.c -lm
 endif
 .PHONY: companion
 companion: $(B)/t_companion

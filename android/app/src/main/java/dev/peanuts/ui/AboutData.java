@@ -63,6 +63,7 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"nxnative", "seedds", "MIT", MIT},
             {"Asterwake", "The Switch 2 engine, by Link-248 and contributors", "GPL-3.0-or-later", A + "switch2-engine-NOTICE.md"},
             {"Eden Duo", "The companions' runtime", "Its notice", "https://github.com/igawa6/eden-duo"},
+            {"Other libraries", "The Java, Kotlin and native libraries in this app, their licenses and source code", "Read", A + "other-libraries.txt"},   // 3DECKER-NX: made by the build (android/licenses)
             {"All license texts", "Every license and notice in this app", "Read", A},
     };
 
@@ -82,6 +83,8 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"Oboe (in LibretroDroid)", "The Game Boy's sound output", "Apache-2.0", A + "oboe-Apache-2.0.txt"},   // 3DECKER-NX
             {"libretro-common (in LibretroDroid)", "File helpers", "MIT", A + "libretro-common-MIT.txt"},   // 3DECKER-NX
             {"melonDS DS", "Nintendo DS games, by Jesse Talavera-Greenberg, around melonDS by the melonDS team (with the projects listed in its license file)", "GPL-3.0-or-later", A + "melondsds-LICENSE.txt"},   // 3DECKER-NX
+            {"Mupen64Plus-Next", "Nintendo 64 games, by the Mupen64Plus team, M4xw and the libretro team", "GPL-2.0-or-later", A + "mupen64plus-GPL-2.0.txt"},   // 3DECKER-NX
+            {"Libraries in Mupen64Plus-Next", "paraLLEl-RDP and paraLLEl-RSP by Hans-Kristian Arntzen, GNU Lightning, CXD4, zlib, minizip, xxHash and others", "LGPL-3.0-or-later", A + "n64-libraries.txt"},   // 3DECKER-NX
             {"Nestopia", "NES games, by Martin Freij, R. Danbrook, Rupert Carmichael and the libretro team", "GPL-2.0-or-later", A + "nestopia-GPL-2.0.txt"},   // 3DECKER-NX
             {"nes_ntsc (in Nestopia)", "The NES picture's TV filter, by Shay Green", "LGPL-2.1-or-later", A + "nestopia-nes_ntsc-LGPL-2.1.txt"},   // 3DECKER-NX
             {"Supafaust", "Super Nintendo games: Mednafen's snes_faust, by the Mednafen team", "GPL-2.0-or-later", A + "supafaust-GPL-2.0.txt"},   // 3DECKER-NX
@@ -107,6 +110,8 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"libadrenotools", "Loads a custom GPU driver", "BSD-2", T + "dm/third_party/libadrenotools/LICENSE"},
             {"Zstandard", "Unpacks the shader library", "BSD", T + "dm/third_party/zstd/LICENSE"},
             {"Noto Sans", "The font games fall back to", "OFL-1.1", LegalText.ASSET + "fonts/OFL.txt"},
+            {"Noto Sans SC, KR, JP, TC", "The letters of Wii U games' menus, by Adobe", "OFL-1.1", A + "noto-OFL-1.1.txt"},   // 3DECKER-NX: Cemu's Cafe*.ttf
+            {"Bitstream Vera Sans Mono", "The messages on GameCube and Wii games' picture, by Bitstream, Inc.", "Bitstream Vera", A + "other-libraries.txt"},   // 3DECKER-NX: Dolphin's OSD_Font.ttf
             {"Ryujinx", "Shader translation, the default Miis", "MIT", T + "dm/third_party/ryujinx/LICENSE.txt"},
             {"nx2android", "Some fixes, adapted", "MIT", "https://github.com/shirai91/nx2android"},
             {"vee", "The Miis' colours and face layout", "MIT", "https://github.com/j0lol/vee"},

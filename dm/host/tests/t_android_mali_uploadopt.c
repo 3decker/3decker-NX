@@ -25,6 +25,7 @@ static int (*g_hook)(void *, int, void *);
 static void dm_fault_hook_register(int (*f)(void *, int, void *)) { g_hook = f; }
 static void dm_fault_explain_register(void (*f)(void *)) { (void)f; }
 static void dm_guest_write_prep_register(void (*f)(void *, size_t)) { (void)f; }
+static int plat_mem_read(uint64_t a, void *out, size_t n) { memcpy(out, (const void *)(uintptr_t)a, n); return 0; }   // (every page here can be read)
 #include "dirty_body.h"   // nvn_dirty.c without its line that includes dm.h (Makefile)
 #include "../../gfx/vk_android_mali/vka_ivlist.h"
 #include "../../gfx/vk_android_mali/vka_upkeep.h"

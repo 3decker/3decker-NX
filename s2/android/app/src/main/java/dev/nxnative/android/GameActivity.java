@@ -1002,8 +1002,24 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     // folder with the toggles as <build>.enabled, passed as DM_CHEATS; the in-game panel lists cheatList. Switch off: nothing passed, nothing listed ----
     private List<Cheats.Entry> cheatList = java.util.Collections.emptyList();
     private String cheatNote;   // the log line of the cheats this run started with (after the start, with the save's)
-    /** The cheats this run started with, for the in-game panel's Cheats section: empty while Game settings › Cheats is off (Cheats.panel) */
-    List<Cheats.Entry> cheats() { return cheatList; }
+    // 3DECKER-NX: what this run's cheats were made of, to make them again when the player imported or removed a file meanwhile
+    private File cheatShipped, cheatFolder;
+    private String cheatBuild, cheatStamp;
+    /** The cheats this run has, for the in-game panel's Cheats section: empty while Game settings › Cheats is off (Cheats.panel). 3DECKER-NX: with an imported file added or removed since,
+     *  the merged file is written again and the host reads it (the switches stay as they are) */
+    List<Cheats.Entry> cheats() {
+        if (cheatBuild == null) return cheatList;
+        String now = Cheats.stamp(cheatFolder);
+        if (now.equals(cheatStamp)) return cheatList;
+        cheatStamp = now;
+        try {
+            List<Cheats.Entry> l = Cheats.install(cheatShipped, cheatFolder, cheatBuild, Prefs.cheatsOn(this, titleId()));
+            int n = l == null ? -1 : Native.cheatsReload();
+            if (n >= 0) cheatList = Cheats.panel(true, true, l);
+            Native.note("[nxlaunch] cheats: the imported files changed; entries loaded again (below 0: not loaded, the change comes at the next start): " + n);
+        } catch (IOException e) { Native.note("[nxlaunch] cheats: not loaded again (" + e.getMessage() + ")"); }
+        return cheatList;
+    }
 
     private void cheatsEnv(String id, Pack pack, File packDir, List<String> env) {
         if (!Prefs.cheats(this, id)) return;
@@ -1016,6 +1032,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (l == null) { unknownNotes.add("[nxlaunch] Cheats: no cheat file for build " + build + (shipped == null ? " in the pack (Prepare again brings the game's own) and none imported" : "")); return; }
             env.addAll(Cheats.env(true, true, folder));
             cheatList = Cheats.panel(true, true, l);
+            cheatShipped = shipped; cheatFolder = folder; cheatBuild = build; cheatStamp = Cheats.stamp(folder);   // 3DECKER-NX
             cheatNote = "[nxlaunch] cheats: " + cheatList.size() + " cheats for build " + build + (shipped == null ? " (imported only: the pack has no profile cheat file)" : "") + ", " + Prefs.cheatsOn(this, id).size() + " on";
         } catch (IOException e) { unknownNotes.add("[nxlaunch] Cheats: not set up (" + e.getMessage() + "); this start runs without cheats"); }
     }

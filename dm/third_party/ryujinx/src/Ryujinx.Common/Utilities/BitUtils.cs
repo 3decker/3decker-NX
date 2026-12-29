@@ -41,36 +41,37 @@ namespace Ryujinx.Common
             return (value >> 32) | (value << 32);
         }
 
-        // Never actually written bit packing logic before, so I looked it up.
-        // This code is from https://gist.github.com/Alan-FGR/04938e93e2bffdf5802ceb218a37c195
-
+        // Bit fields of one word: values[0] is in the highest field and the last value in the lowest, bitFields[i] bits wide. Written for this repository from
+        // what the callers get (dm/third_party/ryujinx/README.md); dm/tools/tests/test_bit_fields.py keeps the results it had to give
         public static ulong PackBitFields(this uint[] values, byte[] bitFields)
         {
-            ulong retVal = values[0]; //we set the first value right away
-            for (int f = 1; f < values.Length; f++)
+            ulong word = values[0];
+
+            for (int field = 1; field < values.Length; field++)
             {
-                retVal <<= bitFields[f]; // we shift the previous value
-                retVal += values[f];// and add our current value
+                word = (word << bitFields[field]) + values[field];
             }
 
-            return retVal;
+            return word;
         }
 
         public static uint[] UnpackBitFields(this ulong packed, byte[] bitFields)
         {
-            int fields = bitFields.Length - 1; // number of fields to unpack
-            uint[] retArr = new uint[fields + 1]; // init return array
-            int curPos = 0; // current field bit position (start)
-            int lastEnd; // position where last field ended
-            for (int f = fields; f >= 0; f--) // loop from last
+            uint[] fields = new uint[bitFields.Length];
+            int above = 64;   // the bits over the field; under 0 for widths of more than 64 bits together, where the shift counts wrap
+
+            foreach (byte width in bitFields)
             {
-                lastEnd = curPos; // we store where the last value ended
-                curPos += bitFields[f]; // we get where the current value starts
-                int leftShift = 64 - curPos; // we figure how much left shift we gotta apply for the other numbers to overflow into oblivion
-                retArr[f] = (uint)((packed << leftShift) >> leftShift + lastEnd); // we do magic
+                above -= width;
             }
 
-            return retArr;
+            for (int field = 0; field < fields.Length; field++)
+            {
+                fields[field] = (uint)((packed << above) >> (64 - bitFields[field]));
+                above += bitFields[field];
+            }
+
+            return fields;
         }
     }
 }

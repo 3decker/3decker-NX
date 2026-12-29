@@ -15,11 +15,13 @@ ROOT = Path(__file__).resolve().parents[2]
 NXLAUNCH = ROOT / 'android/app/src/main/cpp/nxlaunch.c'
 NATIVE = ROOT / 'android/app/src/main/java/dev/nxnative/android/Native.java'
 INC = ROOT / 'dm/peanuts/peanuts_cheats.inc'
+S2_NXLAUNCH = ROOT / 's2/android/app/src/main/cpp/nxlaunch.c'   # 3DECKER-NX: the Switch 2 launcher's own copy of the bridge
+S2_NATIVE = ROOT / 's2/android/app/src/main/java/dev/nxnative/android/Native.java'
 
 
-def block(text, begin):
+def block(text, begin, end='// PEANUTS end'):
     a = text.index(begin)
-    return text[a:text.index('// PEANUTS end', a)]
+    return text[a:text.index(end, a)]
 
 
 class Wiring(unittest.TestCase):
@@ -44,7 +46,15 @@ class Wiring(unittest.TestCase):
 class Bridge(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_long_status_and_missing_host(self):
-        bridge = block(NXLAUNCH.read_text(encoding='utf-8'), '// PEANUTS begin: every cheat\'s state for the in-game panel')
+        self.bridge(block(NXLAUNCH.read_text(encoding='utf-8'), '// PEANUTS begin: every cheat\'s state for the in-game panel'))
+
+    @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
+    def test_long_status_and_missing_host_switch_2(self):   # 3DECKER-NX
+        text = block(S2_NXLAUNCH.read_text(encoding='utf-8'), '// 3DECKER-NX begin (as android/app/src/main/cpp/nxlaunch.c): every cheat\'s state', '// 3DECKER-NX end')
+        self.assertEqual(text.count('Java_dev_nxnative_android_s2_Native_'), 2)
+        self.bridge(text.replace('_android_s2_', '_android_'))
+
+    def bridge(self, bridge):
         harness = r'''
 #include <assert.h>
 #include <stdlib.h>
@@ -96,7 +106,10 @@ int main(void) {
 
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'JDK required')
     def test_utf8_status(self):
-        native = NATIVE.read_text(encoding='utf-8')
+        for native in (NATIVE, S2_NATIVE):
+            with self.subTest(native=str(native)): self.utf8_status(native.read_text(encoding='utf-8'))
+
+    def utf8_status(self, native):
         line = next(l for l in native.splitlines() if 'static String cheatStatus()' in l)
         harness = '''package dev.nxnative.android;
 public class StatusTest {
