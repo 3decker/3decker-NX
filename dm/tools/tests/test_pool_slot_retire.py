@@ -44,7 +44,7 @@ static _Atomic uint64_t g_tgen; static VkDescriptorSet g_set = 1;
 static uint32_t g_ntex_slots = N, g_nimg_slots = N; static uint8_t *g_pfb_st; static uint64_t g_pfb_made, g_pfb_made_b, g_pfb_again; enum { PFB_WANT = 1, PFB_NULL = 2, PFB_MADE = 4, PFB_READ = 8 };
 enum { ZERO = 1, DMSH_VK_DIM_ARRAY = 16, DMSH_VK_DIM_UINT = 32, DMSH_VK_DIM_SINT = 64, NVN_TEXTURE_TARGET_3D = 100, NVN_TEXTURE_TARGET_CUBEMAP, NVN_TEXTURE_TARGET_CUBEMAP_ARRAY, NVN_TEXTURE_TARGET_2D_ARRAY };
 typedef struct { int kind; } vka_fmt; static int vka_fmt_of(int f, vka_fmt *o) { (void)f; o->kind = 0; return 1; }
-static VkImageView vka_placeholder_made(uint8_t dim) { (void)dim; return ZERO; }   // the 1x1 zero image
+static int no_ph; static VkImageView vka_placeholder_made(uint8_t dim) { (void)dim; return no_ph ? 0 : ZERO; }   // the 1x1 zero image; no_ph: it could not be made
 static _Thread_local int t_no_wr_stamp, g_first_sampled;
 // The GPU: fences reserved, recorded and done; what waits for a fence (vka_after); the slots of the pool set; the views destroyed
 static uint64_t g_last, g_recorded_fence, g_done; static struct { uint64_t f; vka_img *im; } A[8192]; static int nA;
@@ -118,9 +118,10 @@ static void uses(void) { for (int i = 1; i < N; i++) { smap_ent *e = T[i].serial
 static int fresh[12], nfresh;   // the textures registered since the last submission: their slots are the ones being written
 static void game(void) { if (rand() % 6 || !nfresh) return; int id = fresh[rand() % nfresh]; if (!T[id].serial) return; smap_ent *e = map_get(T[id].serial); vka_img *im = e ? e->im : NULL; if (e) map_del(T[id].serial); if (im) unref_locked(im); T[id].serial = 0; }
 int main(int argc, char **argv) {
-    int mode = argc > 1 ? atoi(argv[1]) : 0, lag = argc > 2 ? atoi(argv[2]) : 3; V.driver_id = 1; static pool_t P[8]; uint64_t serial = 0, gen = 0; int late_game = 0; srand(7); if (mode == 5) KIDS = 1;
+    int mode = argc > 1 ? atoi(argv[1]) : 0, lag = argc > 2 ? atoi(argv[2]) : 3, ph_at = argc > 3 ? atoi(argv[3]) : 0; V.driver_id = 1; static pool_t P[8]; uint64_t serial = 0, gen = 0; int late_game = 0; srand(7); if (mode == 5) KIDS = 1;
     for (int i = 0; i < 8; i++) P[i].gen = ++gen;
     for (int step = 0; step < 3000; step++) {
+        no_ph = step < ph_at;
         nfresh = 0; for (int k = 0; k < 12; k++) {   // the game registers textures and draws with some of them
             int id = 1 + rand() % (N - 1); if (T[id].serial) { if (rand() % 2) { pthread_mutex_lock(&g_tmu); vka_tex_get(&T[id], 0); dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, TREG_GPU, id); pthread_mutex_unlock(&g_tmu); } continue; }
             T[id] = (tex_t){.serial = ++serial, .mem = &T[id], .pool = &P[rand() % 8]}; fresh[nfresh++] = id; reg(id, &T[id], rand() % 4 == 0); vka_tex_get(&T[id], 0);
@@ -153,6 +154,7 @@ int main(int argc, char **argv) {
         if (RETIRE && (!e || !e->im || GPU[0][id] != vw(e->im))) { printf("ID %d reads zeros\n", id); return 3; }
         break;
     }
+    if (ph_at && ph_at < 3000) for (vka_img *h = g_held; h; h = h->hnext) if (h->hfence + 64 < g_done && !h->kheld) { printf("an image is kept for good\n"); return 4; }
     printf("%ld %ld\n", bad, early); return 0;
 }
 '''
@@ -198,7 +200,7 @@ class PoolSlotRetire(unittest.TestCase):
             raise unittest.SkipTest('needs a C compiler')
 
     # per mode: slots read through a view that is destroyed, and slots written with zeros while a submission that uses their texture is not done
-    def stale(self, engine, retire, lag=3):
+    def stale(self, engine, retire, lag=3, ph=0):
         with tempfile.TemporaryDirectory() as tmp:
             c, x = Path(tmp) / 't.c', Path(tmp) / 't'
             c.write_text(program(engine), encoding='utf-8', newline='')
@@ -207,7 +209,7 @@ class PoolSlotRetire(unittest.TestCase):
             self.assertEqual(b.returncode, 0, b.stderr[:6000])
             out = []
             for mode in '012345':   # a texture object finalized, a pool finalized, both, images made again with a freed handle, textures finalized by another thread while the slots are being written, and images swapped, with level children
-                r = subprocess.run([str(x), mode, str(lag)], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
+                r = subprocess.run([str(x), mode, str(lag), str(ph)], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr[:4000])
                 out.append(tuple(int(v) for v in r.stdout.split()))
             return out
@@ -218,6 +220,12 @@ class PoolSlotRetire(unittest.TestCase):
                 for lag in (1, 3, 6):
                     self.assertEqual(self.stale(engine, 1, lag), [(0, 0)] * 6, f'a GPU {lag} submissions behind')
                 self.assertTrue(all(n > 100 and not e for n, e in self.stale(engine, 0)), 'the test does not show the fault with the switch off')
+
+    def test_a_placeholder_that_cannot_be_made(self):
+        # not for the first 1500 submissions, and never: the image stays, with the views its slots name, until zeros can take their place
+        for engine in ('vk_android_mali', 'vk_android'):
+            for ph in (1500, 3000):
+                with self.subTest(engine, ph=ph): self.assertEqual(self.stale(engine, 1, 3, ph), [(0, 0)] * 6)
 
 
 if __name__ == '__main__':

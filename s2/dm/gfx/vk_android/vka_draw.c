@@ -248,10 +248,11 @@ void vka_draw_sub_begin(VkCommandBuffer cb, unsigned slot) {
     }
     g_cur_dp[g_slot] = 0;
     vka_pso_save(0);
-    static int ph; VkImageView placeholder(uint8_t dim, int storage);
-    if (!ph && statics()) {   // the placeholders are made here, outside any pass (their first use records a clear): for a device without null descriptors, and for sets (set_no_nulls)
-        ph = 1; static const uint8_t dims[] = {1, 2, 3, 1 | DMSH_VK_DIM_ARRAY, 3 | DMSH_VK_DIM_ARRAY};
-        for (size_t i = 0; i < sizeof dims; i++) for (int c = 0; c < 3; c++) placeholder(dims[i] | (c == 1 ? DMSH_VK_DIM_SINT : c == 2 ? DMSH_VK_DIM_UINT : 0), 0);
+    static int ph; VkImageView placeholder(uint8_t dim, int storage);   // ph: -1 all made; else the submissions until they are asked for (again: 3DECKER-NX, one that failed was given up for the run)
+    if (ph > 0) ph--;
+    else if (!ph && statics()) {   // the placeholders are made here, outside any pass (their first use records a clear): for a device without null descriptors, and for sets (set_no_nulls)
+        ph = -1; static const uint8_t dims[] = {1, 2, 3, 1 | DMSH_VK_DIM_ARRAY, 3 | DMSH_VK_DIM_ARRAY};
+        for (size_t i = 0; i < sizeof dims; i++) for (int c = 0; c < 3; c++) if (!placeholder(dims[i] | (c == 1 ? DMSH_VK_DIM_SINT : c == 2 ? DMSH_VK_DIM_UINT : 0), 0)) ph = 64;
     }
 }
 VkDescriptorSet vka_set_alloc(VkDescriptorSetLayout l) {
@@ -1791,7 +1792,9 @@ static VkImageView g_ph[3][7][3];   // by storage, view type, numeric class
 VkImageView vka_placeholder_made(uint8_t dim) {
     int d = dim & DMSH_VK_DIM_MASK, a = (dim & DMSH_VK_DIM_ARRAY) != 0; if (d < 1 || d > 3 || (dim & DMSH_VK_DIM_MS)) d = 1;
     VkImageViewType vt = d == 2 ? VK_IMAGE_VIEW_TYPE_3D : d == 3 ? (a ? VK_IMAGE_VIEW_TYPE_CUBE_ARRAY : VK_IMAGE_VIEW_TYPE_CUBE) : a ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D;
-    return g_ph[0][vt][dim & DMSH_VK_DIM_SINT ? 1 : dim & DMSH_VK_DIM_UINT ? 2 : 0];
+    VkImageView v = g_ph[0][vt][dim & DMSH_VK_DIM_SINT ? 1 : dim & DMSH_VK_DIM_UINT ? 2 : 0];
+    for (int i = 0; !v && i < 21; i++) v = g_ph[0][i / 3][i % 3];   // that one could not be made: any other, a view that lives
+    return v;
 }
 VkImageView placeholder(uint8_t dim, int storage) {
     if (vka_r64_image(dim)) return VK_NULL_HANDLE;   // no R64ui placeholder

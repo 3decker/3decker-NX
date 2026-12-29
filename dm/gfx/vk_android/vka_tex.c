@@ -4938,7 +4938,7 @@ static void slots_null_locked(void) {
         uint32_t ref = g_snull[k], b = ref & 3; vkps_lnk *s = vkps_at(g_sv, ref);
         if (!s || g_sv[b].e[ref >> 2].v || !s->full) continue;   // (written since)
         VkDescriptorImageInfo ii = {VK_NULL_HANDLE, vka_placeholder_made(s->dim), VK_IMAGE_LAYOUT_GENERAL};
-        if (!ii.imageView) { g_snull[left++] = ref; continue; }   // (not made yet: at the next submission)
+        if (!ii.imageView) { g_snull[left++] = ref; continue; }   // (slots_ready saw one: not reached)
         VkWriteDescriptorSet w = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = g_set, .dstBinding = b, .dstArrayElement = ref >> 2, .descriptorCount = 1,
                                   .descriptorType = b == 2 ? VK_DESCRIPTOR_TYPE_STORAGE_IMAGE : VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, .pImageInfo = &ii};
         vk.vkUpdateDescriptorSets(V.dev, 1, &w, 0, NULL);
@@ -4970,10 +4970,18 @@ static void img_slots_to(vka_img *im, vka_img *n) {   // im's VkImage is swapped
     if (im->slots) vkps_give(g_sv, &im->slots, &n->slots);
     img_kids_to(im, n);
 }
+// Every slot that still names im can be given zeros now: its placeholder is made, and there is room for the notes. If not (the driver had no memory for the 1x1 image, vka_draw.c
+// vka_draw_sub_begin asks again), im is kept, and its slots go on naming a view that lives: they were let go all the same, and named a destroyed view for the rest of the run
+static int slots_ready(const vka_img *im) {
+    VkImageView vka_placeholder_made(uint8_t dim); int n = g_nsnull;
+    for (vkps_lnk *s, *q = vkps_at(g_sv, im->slots); (s = q); q = vkps_at(g_sv, s->next), n++) if (!vka_placeholder_made(s->dim)) return 0;
+    if (n > g_snullcap) { int cap = g_snullcap ? g_snullcap : 64; while (cap < n) cap *= 2; void *p = realloc(g_snull, (size_t)cap * sizeof *g_snull); if (!p) return 0; g_snull = p; g_snullcap = cap; }
+    return 1;
+}
 static void held_poll_locked(void) {   // at a submission's start, before its slots are written
     uint64_t done = vka_done();
     for (vka_img **pp = &g_held, *im; (im = *pp);) {
-        if (im->kheld || (im->slots && im->hfence > done)) { pp = &im->hnext; continue; }
+        if (im->kheld || (im->slots && (im->hfence > done || !slots_ready(im)))) { pp = &im->hnext; continue; }
         *pp = im->hnext; im->hnext = NULL;
         vkps_let(g_sv, &im->slots, slot_null_note);
         uint64_t f = vto_retire_fence(vka_fence_last(), g_recorded_fence); if (f < im->hfence) f = im->hfence;
