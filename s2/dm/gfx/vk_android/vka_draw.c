@@ -1644,9 +1644,11 @@ void vka_hang_disp_dump(uint64_t f) {   // f: the first unfinished submission
         VRED("GPU hang: submission %llu part %u: compute %016llx groups %d,%d,%d%s, %u buffers%s, %u without memory%s", (unsigned long long)d->fence, d->part, (unsigned long long)d->key, d->x, d->y, d->z,
              d->ind ? " (indirect)" : "", d->nbuf, d->raw ? " and addresses loaded from memory" : "", d->nmiss, b);
         if (near) {
-            uint32_t c[3]; char g[96] = "";
+            uint32_t c[3]; char g[96] = "", l[48] = ""; int nl = vka_guard_loops(d->key);
             if (d->ind) { if (vka_vp_read(d->ind, c, sizeof c)) snprintf(g, sizeof g, "; its group counts are now %u,%u,%u", c[0], c[1], c[2]); else snprintf(g, sizeof g, "; its group counts cannot be read"); }
-            VRED("GPU hang:   that one is breadcrumb %u%s%s", d->crumb, d->crumb == last ? ", the last the GPU began: it stopped in it or right after it" : "", g);
+            // 3DECKER-NX: here too, because a report keeps few of the engine's newer lines (Feedback.java LOG_NEW): a hang's come before "listed for a limit, but it has no loops"
+            if (nl > 0) snprintf(l, sizeof l, "; its %d loops have a limit", nl); else if (nl != -1) snprintf(l, sizeof l, "; %s", nl ? "its loops have no limit" : "it has no loops");
+            VRED("GPU hang:   that one is breadcrumb %u%s%s%s", d->crumb, d->crumb == last ? ", the last the GPU began: it stopped in it or right after it" : "", g, l);
         }
         hd_look(d);
     }

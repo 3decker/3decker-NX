@@ -534,6 +534,7 @@ void vka_tex_writeback(VkCommandBuffer cb, uint64_t fence);   // mtl_sub_commit,
 enum { VKA_GUARD_WORDS = 32, VKA_GUARD_WORD = (1 << 15) - VKA_GUARD_WORDS, VKA_GUARD_SITES = 16, VKA_GUARD_KEYS = (VKA_GUARD_WORDS - 1) * 32, VKA_QUEUE_CTL = VKA_GUARD_WORD + VKA_GUARD_WORDS - 1 };
 int vka_guard_on(uint64_t key);               // vka_shader.c: the shader's loops have limits, its dispatch binds the bitmap's set
 uint64_t vka_guard_key(uint32_t slot);        // the shader of a bit, 0 = none
+int vka_guard_loops(uint64_t key);               // a listed shader's loops with a limit; 0: it has none, -1: not listed or not loaded yet, -2: the limit could not be put on them
 uint64_t vka_guard_site_key(uint32_t i);      // the listed shader whose loops the word VKA_GUARD_SITES + i names (DM_VK_LOOP_GUARD=1), 0 = none
 int vka_guard_any(void);                      // some shader has limits
 int vka_queue_ctl(VkCommandBuffer cb, uint32_t n);   // vka_tex.c: word VKA_QUEUE_CTL, how many empty looks at its queue a warp takes before it leaves (vka_spv_queue_exit), is n for the dispatches recorded after it

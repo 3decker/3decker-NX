@@ -1,5 +1,6 @@
 """A GPU hang's report names the dispatch the GPU was in (vka_draw.c hd_*, vka_exec.c vka_crumb_last), over stand-ins for the engine around them."""
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -28,6 +29,7 @@ static int vka_vp_maybe(uint64_t a) { return a >= 0x6000000000ull; }
 int nvn_sparse_in(uint64_t a) { return vka_vp_maybe(a); }
 uint64_t nvn_sparse_buffer_run(uint64_t a, uint64_t n, uint64_t *p) { (void)a; (void)n; (void)p; return 0; }
 static int vka_guard_on(uint64_t key) { return key == 0xcc; }
+static int vka_guard_loops(uint64_t key) { return key == 0xd0d ? @LOOPS@ : -1; }
 static uint32_t counts[3] = {4000000, 1, 1};
 static int vka_vp_read(uint64_t a, void *o, uint64_t n) { if (a != 0x5000) return 0; memcpy(o, counts, n); return 1; }
 enum { CRUMB_N = 4096 };
@@ -56,17 +58,50 @@ int main(int c, char **v) {
 }
 """
 
+GUARD = r"""
+#include <pthread.h>
+#include <stdatomic.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#define DM_GAME_PROGRAM_ID 0x0400A58024718000ull
+#define VLOG(...) ((void)0)
+#define VRED(...) ((void)0)
+#define VRED_ONCE(...) ((void)0)
+#define VKA_ENV(n, d) (getenv(n) ? atoi(getenv(n)) : (d))
+enum { VKA_GUARD_WORDS = 32, VKA_GUARD_WORD = 0, VKA_GUARD_SITES = 16, VKA_GUARD_KEYS = 992, VKA_POOL_FB_SET = 0, VKA_POOL_FB_BINDING = 0 };
+static int vka_tex_pfb_flags(void) { return 1; }
+static int have;   // the loops of the next module; -1: refused
+static uint32_t *vka_spv_loop_guard(const uint32_t *w, size_t n, uint32_t l, uint32_t bl, uint32_t bt, uint32_t slot, uint32_t rw, uint32_t sw, uint32_t s, uint32_t b, size_t *on, int *loops, int *bloops, char *e, size_t en) {
+    (void)w; (void)l; (void)bl; (void)bt; (void)slot; (void)rw; (void)sw; (void)s; (void)b; *loops = have > 0 ? have : 0; *bloops = 0; e[0] = 0;
+    if (have < 0) snprintf(e, en, "refused");
+    if (have <= 0) return NULL;
+    *on = n; return malloc(4 * n);
+}
+"""
+GUARD_MAIN = r"""
+static void load(uint64_t key, int n) { uint32_t *w = malloc(20); size_t nb = 20; have = n; loop_guard(key, &w, &nb); free(w); }
+int main(void) {
+    printf("%d ", vka_guard_loops(0x0d9d7953d2910767ull));   // not loaded yet
+    load(0x1234, 7); printf("%d ", vka_guard_loops(0x1234));   // not listed
+    load(0x0d9d7953d2910767ull, 5); printf("%d ", vka_guard_loops(0x0d9d7953d2910767ull));
+    load(0xf0fccfe78c982edaull, 0); printf("%d ", vka_guard_loops(0xf0fccfe78c982edaull));
+    load(0xcc1baed32a8ed2e1ull, -1); printf("%d ", vka_guard_loops(0xcc1baed32a8ed2e1ull));
+    printf("%d\n", vka_guard_loops(0x80d9e67517c9dc1full));
+}
+"""
+
 
 @unittest.skipUnless(shutil.which("cc"), "no C compiler")
 class HangDispatches(unittest.TestCase):
-    def report(self, program, crumbs, before=0):
+    def report(self, program, crumbs, before=0, loops=3):
         draw = (VKA / "vka_draw.c").read_text(encoding="utf-8")
         execc = (VKA / "vka_exec.c").read_text(encoding="utf-8")
         crumb = execc[execc.index("uint32_t vka_crumb_id(void)"):execc.index("void vka_crumbs_dump(void) {")]
         hd = draw[draw.index("enum { HD_N = 4096"):draw.index("static int ssbo_desc(")]
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "t.c"
-            src.write_text(HEAD.replace("@PROGRAM@", program) + crumb + hd + MAIN, encoding="utf-8")
+            src.write_text(HEAD.replace("@PROGRAM@", program).replace("@LOOPS@", str(loops)) + crumb + hd + MAIN, encoding="utf-8")
             subprocess.run(["cc", "-std=gnu11", "-Wall", "-Werror", "-Wno-unused-function", "-g", "-fsanitize=address,undefined", str(src), "-o", str(src.with_suffix(""))], check=True)
             return subprocess.run([str(src.with_suffix("")), str(crumbs), str(before)], check=True, capture_output=True, text=True, env={**os.environ, "ASAN_OPTIONS": "detect_leaks=0"}).stdout
 
@@ -84,6 +119,25 @@ class HangDispatches(unittest.TestCase):
             self.assertNotIn("compute 00000000000000e1", o, "not reached, nothing missing")
             self.assertEqual(o.count("compute 00000000000000cc"), 40, "the list stays short")
 
+    def test_whether_it_has_loops(self):
+        for loops, text in ((3, "; its 3 loops have a limit"), (0, "; it has no loops"), (-2, "; its loops have no limit"), (-1, None)):
+            o = self.report("0x0400A58024718000ull", 2, loops=loops)
+            line = next(x for x in o.splitlines() if "the last the GPU began" in x)
+            self.assertTrue(line.endswith(text or "are now 4000000,1,1"), line)
+            self.assertEqual(o.count("loops"), 1 if text else 0, "the other dispatches: not known, not said")
+
+    def test_what_the_limit_found(self):
+        s = (VKA / "vka_shader.c").read_text(encoding="utf-8")
+        g = s[s.index("enum { GUARD_LOOPS = "):s.index("// The first four of g_guarded share work")]
+        g = re.sub(r"_Static_assert\(VKA_GUARD_SITES[^\n]*", "", g)
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "g.c"
+            src.write_text(GUARD + g + GUARD_MAIN, encoding="utf-8")
+            subprocess.run(["cc", "-std=gnu11", "-Wall", "-Werror", "-Wno-unused-function", str(src), "-o", str(src.with_suffix(""))], check=True)
+            for mode, want in (("1", "-1 -1 5 0 -2 -1"), ("0", "-1 -1 -1 -1 -1 -1")):
+                o = subprocess.run([str(src.with_suffix(""))], check=True, capture_output=True, text=True, env={**os.environ, "DM_VK_LOOP_GUARD": mode}).stdout
+                self.assertEqual(o.strip(), want)
+
     def test_without_breadcrumbs(self):
         o = self.report("0x0400A58024718000ull", 0)
         self.assertNotIn("breadcrumb", o)
@@ -97,6 +151,7 @@ class HangDispatches(unittest.TestCase):
         s = (VKA / "vka_shader.c").read_text(encoding="utf-8")
         t = s[s.index("g_guarded[] = {"):]; t = t[:t.index("}};")]
         self.assertGreater(t.index("0x0d9d7953d2910767ull"), t.index("0xbea118b662592711ull"), "at the end: the places of the others are bits their cached pipelines hold")
+        self.assertGreater(t.index("0xf0fccfe78c982edaull"), t.index("0x0d9d7953d2910767ull"))
 
 
 if __name__ == "__main__":
