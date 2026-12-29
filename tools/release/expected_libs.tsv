@@ -48,6 +48,7 @@ super-nintendo	all	libsupafaust_libretro_android.so
 sega	all	libblastem_libretro_android.so
 playstation	all	libswanstation_libretro_android.so
 psp	all	libppsspp_libretro_android.so
+dreamcast	all	libflycast_libretro_android.so
 switch2	standard	libnxhost_generic.so
 switch2	standard	libnxlaunch_generic.so
 switch2	standard	libnxpack_s2.so

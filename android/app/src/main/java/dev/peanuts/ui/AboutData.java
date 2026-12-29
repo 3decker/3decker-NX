@@ -94,6 +94,9 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"Noto Sans, Noto Serif", "The letters of PSP games: our own drawings of these fonts, by the Noto Project Authors and Adobe", "OFL-1.1", A + "noto-OFL-1.1.txt"},   // 3DECKER-NX
             {"libkirk (in PPSSPP)", "The PSP's cipher chip, written anew. xBRZ and aemu_postoffice, also in PPSSPP, are under the GPL too", "GPL-3.0-or-later", A + "psp-libraries.txt"},   // 3DECKER-NX
             {"Libraries in PPSSPP", "armips, libchdr, Zstandard, zlib, libpng, libzip, glslang, SPIRV-Cross and others", "MIT / BSD / Apache-2.0 / zlib", A + "psp-libraries.txt"},   // 3DECKER-NX
+            {"Flycast", "Dreamcast games, by flyinghead and the Flycast contributors", "GPL-2.0-or-later", A + "flycast-GPL-2.0.txt"},   // 3DECKER-NX
+            {"libcdio (in Flycast)", "What the disc format looks like. xBRZ and the sound chip's processor, also in Flycast, are under the GPL too", "GPL-3.0-or-later", A + "dc-libraries.txt"},   // 3DECKER-NX
+            {"Libraries in Flycast", "libchdr, vixl, libzip, Zstandard, LZMA SDK, libelf, GGPO and others", "MIT / BSD / zlib", A + "dc-libraries.txt"},   // 3DECKER-NX
             {"Turnip (Mesa)", "The bundled GPU drivers", "MIT", A + "mesa-turnip-MIT.txt"},   // 3DECKER-NX
             {"FidelityFX FSR 1", "The FSR upscaler", "MIT", T + "dm/third_party/fidelityfx-fsr1/LICENSE.txt"},
             {"libadrenotools", "Loads a custom GPU driver", "BSD-2", T + "dm/third_party/libadrenotools/LICENSE"},

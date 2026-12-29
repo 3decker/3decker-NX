@@ -829,6 +829,7 @@ public final class HomeFront {
             case OtherGames.SEGA: return 0xFF4C8DE6;
             case OtherGames.PS1: return 0xFF8C9BB5;
             case OtherGames.PSP: return 0xFF5FB3A8;
+            case OtherGames.DC: return 0xFFF08A3C;
             default: return 0xFF5AD18A;
         }
     }
@@ -848,6 +849,7 @@ public final class HomeFront {
             case OtherGames.SEGA: return R.drawable.ic_sega;
             case OtherGames.PS1: return R.drawable.ic_ps1;
             case OtherGames.PSP: return R.drawable.ic_psp;
+            case OtherGames.DC: return R.drawable.ic_dc;
             default: return R.drawable.ic_all_consoles;
         }
     }

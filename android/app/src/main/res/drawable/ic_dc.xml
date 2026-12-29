@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: Home's Dreamcast button (drawn for this app: a controller with a small screen in its top and a plug below, its stick, cross and four round buttons cut out), tinted in code; its word sits beside it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:fillType="evenOdd"
+        android:pathData="M6.500,4h11a4.500,4.500 0 0 1,4.500 4.500v5.500a6,6 0 0 1,-6 6h-8a6,6 0 0 1,-6 -6v-5.500a4.500,4.500 0 0 1,4.500 -4.500zM8.500,6v5h7v-5zM5.300,6.800a1.300,1.300 0 1,0 0.001,0zM4.700,11.200v1.200h-1.200v1.200h1.200v1.200h1.200v-1.200h1.200v-1.200h-1.200v-1.200zM18.700,8.600a0.700,0.700 0 1,0 0.001,0zM18.700,12a0.700,0.700 0 1,0 0.001,0zM17,10.300a0.700,0.700 0 1,0 0.001,0zM20.400,10.300a0.700,0.700 0 1,0 0.001,0z" />
+</vector>

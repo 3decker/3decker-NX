@@ -16,7 +16,7 @@ MARKS = re.compile(r'%(?:\d\$)?[sdf]|%%|</?[a-zA-Z][^>]*>|\{[a-z]+\}|\{\}')
 # Rows that read the same in French: names (consoles, drivers, themes) and words that are French too or that players use as they are
 SAME = {
     ' · version ', '1 amiibo', '2 axes', '3 axes', '3DNX1.…', '4 axes', '5 axes', '6 axes', 'Accent', 'App', 'Auto', 'Bob-omb', 'Boomerang', 'Bronze',
-    'Build kit', 'CRT', 'Capture', 'Centre', 'Cheat', 'Cheats', 'Code', 'Compact', 'Console', 'Consoles', 'Destination', 'Diagnostics', 'Dynamic rendering',
+    'Build kit', 'CRT', 'Capture', 'Centre', 'Cheat', 'Cheats', 'Code', 'Compact', 'Console', 'Consoles', 'Destination', 'Diagnostics', 'Dreamcast', 'Dynamic rendering',
     'Extras', 'FAQ', 'Firmware', 'GNU General Public License, version 3', 'GPU', 'Game Boy Light', 'Game Boy Pocket', 'GameCube / Wii', 'Graphite', 'Guide',
     'Hardcore', 'Horizon', 'Internet / Tailscale', 'LCD', 'Link Play', 'Max', 'Menu', 'Minimal', 'Mode', 'Mods', 'Monochrome', 'NES', 'Nintendo DS', 'Normal',
     'Notes', 'OK', 'Orange', 'PC', 'PSP', 'Pack', 'Pack ({})', 'PanVK faux123 (rg556)', 'Pause', 'PlayStation', 'Portrait', 'Position', 'RAM', 'Rose', 'SOC',

@@ -72,7 +72,7 @@ class CheckApkLibs(unittest.TestCase):
 
     def test_the_list_names_every_engine_the_build_can_leave_out(self):
         engines = {e for e, _ in cal.expected(TSV, 'standard')}
-        self.assertEqual(engines, {'switch1', 'gamecube-wii', 'wiiu', '3ds', 'gameboy', 'nintendo-ds', 'nintendo-64', 'nes', 'super-nintendo', 'sega', 'playstation', 'psp', 'switch2'})
+        self.assertEqual(engines, {'switch1', 'gamecube-wii', 'wiiu', '3ds', 'gameboy', 'nintendo-ds', 'nintendo-64', 'nes', 'super-nintendo', 'sega', 'playstation', 'psp', 'dreamcast', 'switch2'})
         self.assertEqual({e for e, _ in cal.expected(TSV, 'legacy')}, engines - {'switch2'})
         self.assertEqual({e for e, _ in cal.expected(TSV, 'mali')}, engines - {'switch2'})
 
@@ -86,6 +86,7 @@ class CheckApkLibs(unittest.TestCase):
         self.assertIn('sega-blastem.aar', aars)
         self.assertIn('ps1-swanstation.aar', aars)
         self.assertIn('psp-ppsspp.aar', aars)
+        self.assertIn('dc-flycast.aar', aars)
         self.assertEqual({a for a in aars if a not in ps1}, set())
 
     def test_a_malformed_row_is_an_error(self):

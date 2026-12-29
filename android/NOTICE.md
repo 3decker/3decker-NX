@@ -230,7 +230,13 @@ here; each README says how to build it.
 console is in it: the fonts games ask the console for are drawn by `android/psplib/fonts/make_fonts.py` from Noto Sans and Noto Serif (SIL OFL 1.1, `assets/licenses/noto-OFL-1.1.txt`), and
 PPSSPP's own font files are not carried. The complete source is the pinned commit with the patch and the scripts here.
 
-**Licence texts in the APK.** <!-- 3DECKER-NX --> Every APK carries these notices and the licence texts of its parts in `assets/licenses/` (the build's `nxLegalAssets` task copies the repository's `LICENSE`, `NOTICE`, this file, `s2/android/NOTICE.md` and each bundled part's own licence file; the texts of Dolphin, Cemu, Mesa's Turnip, the Game Boy parts, melonDS DS, Nestopia, Supafaust, BlastEm, SwanStation and PPSSPP, built outside this repository, are kept in `android/app/src/main/assets/licenses/`). Settings › About › Licenses shows them without a connection.
+**Dreamcast** <!-- 3DECKER-NX --> (`android/dclib`, built from source by `android/dclib/build_dc.ps1` at the commit its README pins) runs on the libretro core of
+[Flycast](https://github.com/flyinghead/flycast) by flyinghead and the Flycast contributors, GPL-2.0-or-later (`assets/licenses/flycast-GPL-2.0.txt`), with
+`android/dclib/patches/flycast-3decker.patch`, on the same LibretroDroid and RadialGamePad. It carries xBRZ and definitions of libcdio (GPL-3.0); the other libraries' notices are in
+`assets/licenses/dc-libraries.txt`. Nothing of the console is in it: Flycast's own replacement stands in for the BIOS, and its letters come from three free fonts. The complete source is the
+pinned commit with the patch and the script here.
+
+**Licence texts in the APK.** <!-- 3DECKER-NX --> Every APK carries these notices and the licence texts of its parts in `assets/licenses/` (the build's `nxLegalAssets` task copies the repository's `LICENSE`, `NOTICE`, this file, `s2/android/NOTICE.md` and each bundled part's own licence file; the texts of Dolphin, Cemu, Mesa's Turnip, the Game Boy parts, melonDS DS, Nestopia, Supafaust, BlastEm, SwanStation, PPSSPP and Flycast, built outside this repository, are kept in `android/app/src/main/assets/licenses/`). Settings › About › Licenses shows them without a connection.
 
 Two host behaviours in both engines (`dm/host` and `s2/dm/host`) follow [Lichii](https://github.com/zortos293/Lichii) (GPL-3.0-or-later; yuzu / Eden lineage): `nn::fs::DeleteDirectory` answers ResultDirectoryNotEmpty for a folder that still holds entries (`hle_fs.c`, after Lichii 37d0ad6018), and the software keyboard checks that the initial text lies inside the game's work buffer (`hle_swkbd.c`, after Lichii d9eced1a0c). The behaviour is reimplemented in this project's C; no Lichii code is copied. Thanks to them. <!-- 3DECKER-NX -->
 
