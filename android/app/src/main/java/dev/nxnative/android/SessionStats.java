@@ -204,7 +204,7 @@ final class SessionStats {
         return f != null && f.isFile() ? f : null;
     }
 
-    /** 3DECKER-NX: a play session starts with this game's driver (the :game process): its name joins the game's list (DriversTried), kept on the phone only */
+    /** 3DECKER-NX: a play session starts with this game's driver (the :game process): its name joins the game's list (DriversTried), kept on the phone: a report says only how many */
     static void started(Context c, String id) {
         if (id == null) return;
         GpuDriver.Info i = GpuDriver.selected(c, id);

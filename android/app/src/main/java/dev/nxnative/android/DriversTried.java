@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * 3DECKER-NX: the GPU drivers a game was started with on this phone, one name a line, and whether a report first asks to try others: many faults are the
- * driver's and go away with another one. The list stays on the phone. No Android classes, so the JVM test runs it
+ * driver's and go away with another one. The list stays on the phone; a report says how many (drivers_tried). No Android classes, so the JVM test runs it
  */
 final class DriversTried {
     private DriversTried() {}

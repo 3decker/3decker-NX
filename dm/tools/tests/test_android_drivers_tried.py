@@ -19,10 +19,13 @@ class Wiring(unittest.TestCase):
         self.assertIn('if (id == null && !s2) return false;', ask, "not for the other consoles' emulators")
         self.assertIn('endsWith("GameActivity")', ask, 'no driver page over a running game')
 
-    def test_the_count_stays_on_the_phone(self):
+    def test_a_report_says_only_how_many(self):
         f = (SRC / 'FeedbackFlow.java').read_text(encoding='utf-8')
         facts = f[f.index('static Map<String, String> facts('):f.index('static final String STUTTER_NOTE')]
-        self.assertNotIn('driversTried', facts)
+        self.assertIn('f.put("drivers_tried", String.valueOf(tried))', facts)
+        self.assertNotIn('DriversTried.names', facts, 'never their names')
+        for words in ('cuántos drivers diferentes probaste', 'how many different drivers you tried'):
+            self.assertIn(words, (REPO / 'PRIVACY.md').read_text(encoding='utf-8'))
 
     def test_only_play_counts(self):
         g = (SRC / 'GameActivity.java').read_text(encoding='utf-8')

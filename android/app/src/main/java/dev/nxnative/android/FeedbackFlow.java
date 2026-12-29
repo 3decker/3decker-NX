@@ -564,6 +564,8 @@ final class FeedbackFlow {
         f.put("android", Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
         GpuDriver.Info drv = GpuDriver.selected(c, id);
         f.put("driver", drv == null ? "System driver" : drv.label());
+        int tried = SessionStats.driversTried(c, id);   // 3DECKER-NX: how many different drivers this game was played with (the number only)
+        if (tried > 0) f.put("drivers_tried", String.valueOf(tried));
         f.put("settings", ReportIssue.settings(c, id).replace("\n", "; "));
         String code = Prefs.settingsCode(c, id);   // 3DECKER-NX: the same settings as a code, for "works for others" (CommunitySettings)
         if (code != null) f.put("settings_code", code);
