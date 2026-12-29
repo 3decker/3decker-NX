@@ -5,5 +5,5 @@ status	en prueba
 tier	todas
 es	Compartir registro envía una copia sin datos privados: quita las rutas, los nombres de archivos y de jugadores, los correos, las direcciones de red y las líneas que puedan tener una clave. También en el .zip del registro de preparación. Tu registro no cambia. Revísalo antes de publicarlo.
 pt	Compartilhar log envia uma cópia sem dados privados: tira os caminhos, os nomes de arquivos e de jogadores, os e-mails, os endereços de rede e as linhas que possam ter uma chave. Também no .zip do log de preparação. O seu log não muda. Confira antes de publicar. Em teste.
-en	Share log sends a copy without private data: it takes out paths, file and player names, e-mail and network addresses, and lines that may hold a key. The build log's .zip too. Your log does not change. Look through it before posting it in public. Being tested.
+en	The Share log button sends a copy without private data: it takes out paths, file and player names, e-mail and network addresses, and lines that may hold a key. The build log's .zip too. Your log does not change. Look through it before posting it in public. Being tested.
 source	CleanLog, Feedback.cleanLine; not run on a phone
