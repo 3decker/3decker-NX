@@ -77,7 +77,8 @@ def sh(c):   # one simple command -> whether it worked
     if a[0] == 'mkdir':
         new = [p for p in (a[2].rsplit('/', n)[0] for n in range(a[2].count('/') - 1)) if not at(p, False).exists()]
         at(a[2], a[2] != APP_FILES + '/s2').mkdir(parents=True, exist_ok=True)
-        for p in new: made(p, True)
+        for p in new:
+            if under(p, APP_FILES) and p != APP_FILES: made(p, True)
         return True
     if a[0] == 'rm': return remove(at(a[2]), a[2])
     if a[0] == 'find' and a[2] == '-type' and a[4:6] == ['-exec', 'chmod']:

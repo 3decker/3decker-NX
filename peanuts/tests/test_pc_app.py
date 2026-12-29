@@ -270,6 +270,12 @@ class Steps(unittest.TestCase):
         with self.assertRaises(steps.Failed) as c: self.send()
         self.assertEqual(c.exception.code, 'no_access'); self.assertIn('Import pack', c.exception.detail); self.assertTrue((old / 'old.bin').is_file()); self.assertEqual(self.LEFT, [TITLE])
 
+    def test_send_app_folder_shut(self):
+        """The app's own folder made by something else than the app (the shell user's, shut): not taken for the app's user"""
+        self.old_pack(); self.ready(); f = '/sdcard/Android/data/dev.threedecker.nx.test/files'; (self.phone / 'modes.json').write_text(json.dumps({f: ['2000', 'drwxrws---']}))
+        with self.assertRaises(steps.Failed) as c: self.send()
+        self.assertEqual(c.exception.code, 'no_access'); self.assertEqual(self.MODES[f], ['2000', 'drwxrws---']); self.assertEqual(self.LEFT, [TITLE])
+
     def test_send_old_pack(self):
         """An old pack that adb cannot delete whole stops neither this copy nor the later ones, and its rest is ours alone"""
         self.old_pack('shaders'); mine = self.phone / 'files' / (self.PACK + '.mine'); mine.mkdir(); self.ready()

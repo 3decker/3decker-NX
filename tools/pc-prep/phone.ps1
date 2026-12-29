@@ -57,15 +57,15 @@ function Open-ToApp([string]$new, [string[]]$above, [string]$files) {
     Invoke-Adb @('shell', "find '$new' -type f -exec chmod o+rw {} +") -Write -Try | Out-Null
     if ($DryRun) { return }
     $app = @(Get-Owners "stat -c '%u %A %n' '$files'")
-    $all = @(Get-Owners "find '$new' -exec stat -c '%u %A %n' {} +") + @($above | ForEach-Object { Get-Owners "stat -c '%u %A %n' '$_'" })
+    $all = $app + @(Get-Owners "find '$new' -exec stat -c '%u %A %n' {} +") + @($above | ForEach-Object { Get-Owners "stat -c '%u %A %n' '$_'" })
     if ($app.Count -ne 1 -or -not ($all | Where-Object { $_.Path -eq "$new/pack.tsv" })) {
         if ((Get-Device) -ne 1) { Stop-Prep 'adb failed: the phone went away' }
         Say '  note: this phone does not say who may read the copy, so that was not checked. If the app does not find the pack, use its Import pack.'
         return
     }
-    $shut = @($all | Where-Object { $_.Owner -ne $app[0].Owner -and -not ($_.Read -and (-not $_.Dir -or $_.Enter)) })
+    $shut = @($all | Where-Object { ($_.Owner -ne $app[0].Owner -or $_.Owner -eq '2000') -and -not ($_.Read -and (-not $_.Dir -or $_.Enter)) })
     if ($shut.Count) { Invoke-Adb @('shell', "rm -rf '$new'") -Write -Try | Out-Null; Stop-Prep "the app cannot read what was copied: $($shut[0].Path) ($($shut.Count) of $($all.Count)). The phone did not take the change of permissions. Nothing was replaced. Copy $Out to the phone's Download folder yourself and use the app's Import pack." }
-    Say "  checked: the app can read all $($all.Count) files and folders"
+    Say "  checked: the app can read all $($all.Count) files and folders, its own folders among them"
 }
 
 # ---- -Push: where the app reads the packs from (AppStorage.packs: files/packs; the Switch 2 side's S2Dirs: files/s2/packs) ----
