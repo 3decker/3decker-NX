@@ -160,7 +160,7 @@ class StaticWiring(unittest.TestCase):
     def test_pack_android_keeps_the_traceback(self):
         src = (REPO / 'scripts/pack_android.py').read_text(encoding='utf-8')
         self.assertNotIn("splitlines()[-20:]", src)
-        self.assertIn("tail = log_tail(out / f'rewrite_{m}.log')", src)
+        self.assertIn("+ '\\n' + '\\n'.join(log_tail(log)))", src)   # rewrite_stopped: the reason, then the log's end
 
 
 if __name__ == '__main__':
