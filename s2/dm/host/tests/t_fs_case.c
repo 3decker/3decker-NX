@@ -6,6 +6,7 @@
 #include "../dm.h"
 #include <errno.h>
 static int fail_name_write;
+static int save_requests;   // calls of dm_thread_save_request: the wait for a waker (hle_thread.c) is for the save only
 static int fake_setxattr(const char *p, const char *name, const void *v, size_t n) {
     if (fail_name_write) { errno = ENOSPC; return -1; }
     return plat_setxattr(p, name, v, n);
@@ -89,6 +90,38 @@ int main(void) {
     CHECK(listed("save:/", "plain", ENT_FILE) && !listed("save:/", "legacy", ENT_FILE), "rename updates the listing, the old name is gone");
     CHECK(mount("rom", save, 1) == RES_OK && content("rom:/LEGACY", "old"), "a read-only mount reads mapped names");
     CHECK(h_fs_GetEntryType(&type, "rom:/Legacy") == RES_PATH_NOT_FOUND, "a read-only mount also looks up by exact case");
+    {   // every step of a save asks, the game's own files never do
+        size_t got; char b[8]; int64_t len;
+#define ASKS(call, want, text) do { int n0 = save_requests; (void)(call); CHECK(save_requests - n0 == (want), text); } while (0)
+        ASKS(h_fs_OpenFile(&h, "rom:/LEGACY", MODE_READ), 0, "open a game file: no save request");
+        ASKS(h_fs_ReadFile(&got, h, 0, b, 1), 0, "read a game file: no save request");
+        ASKS(h_fs_GetFileSize(&len, h), 0, "size of a game file: no save request");
+        ASKS(h_fs_CloseFile(h), 0, "close a game file: no save request");
+        ASKS(h_fs_GetEntryType(&type, "rom:/LEGACY"), 0, "type of a game file: no save request");
+        ASKS(h_fs_OpenFile(&h, "save:/plain", MODE_READ | MODE_WRITE), 1, "open a save file: a save request");
+        ASKS(h_fs_ReadFile(&got, h, 0, b, 1), 1, "read a save file: a save request");
+        ASKS(h_fs_WriteFile(h, 0, "again", 5, NULL), 1, "write a save file: a save request");
+        ASKS(h_fs_GetFileSize(&len, h), 1, "size of a save file: a save request");
+        ASKS(h_fs_SetFileSize(h, 5), 1, "resize a save file: a save request");
+        ASKS(h_fs_FlushFile(h), 1, "flush a save file: a save request");
+        ASKS(h_fs_CloseFile(h), 1, "close a save file: a save request");
+        ASKS(h_fs_GetEntryType(&type, "save:/plain"), 1, "type of a save file: a save request");
+        ASKS(h_fs_CreateFile("save:/plain", 0), 1, "create a save file: a save request");
+        ASKS(h_fs_DeleteFile("save:/none"), 1, "delete a save file: a save request");
+        ASKS(h_fs_CreateDirectory("save:/Dir"), 1, "create a save folder: a save request");
+        ASKS(h_fs_DeleteDir("save:/none"), 1, "delete a save folder: a save request");
+        ASKS(h_fs_DeleteDirRec("save:/none"), 1, "delete a save tree: a save request");
+        ASKS(h_fs_CleanDirRec("save:/none"), 1, "empty a save folder: a save request");
+        ASKS(h_fs_RenameFile("save:/none", "save:/none2"), 2, "rename a save file: a save request (the second waits for nothing)");
+        ASKS(h_fs_RenameDir("save:/none", "save:/none2"), 2, "rename a save folder: a save request");
+        ASKS(h_fs_OpenDirectory(&h, "save:/", 3), 1, "list a save folder: a save request"); h_fs_CloseDirectory(h);
+        ASKS(h_fs_MountSave("save", NULL), 1, "mount a save: a save request");
+        const char *list[] = {"save"};
+        ASKS(h_fs_Commit("save"), 1, "commit a save: a save request");
+        ASKS(h_fs_CommitList(list, 1), 1, "commit a list of saves: a save request");
+        ASKS(h_fs_Unmount("save"), 1, "unmount a save: a save request");
+        ASKS(h_fs_Unmount("rom"), 0, "unmount the game's files: no save request");
+    }
     CHECK(h_fs_CreateDirectory("save:/Trail/") == RES_OK && listed("save:/", "Trail", ENT_DIR), "a trailing slash on create directory does not become an empty name");
     CHECK(h_fs_CreateFile("save:/.dm-case-1", 0) == RES_OK && write_text("save:/.dm-case-1", "real"), "a real guest name with the alias prefix can be created");
     CHECK(content("save:/.dm-case-1", "real") && content("save:/LEGACY", "old"), "a physical alias does not pose as a real guest name");
@@ -123,3 +156,4 @@ void *guest_sym(const char *name) { (void)name; return NULL; }
 int dm_game_imports(const char *prefix) { (void)prefix; return 0; }
 int dm_mii_standin(const char *dir) { (void)dir; return 0; }
 void dm_thread_service_request(void) {}
+void dm_thread_save_request(void) { save_requests++; }
