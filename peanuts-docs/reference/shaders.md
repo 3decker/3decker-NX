@@ -433,6 +433,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** validate both sections and the reported stage, then pass them to the existing single-stage pairing path. Select by magic, not extension: an `.esb` can hold a vertex stage.
 - **Found on:** Inazuma Eleven: Victory Road (`0100B36008F90000`), base CPK members under `data/nx/shader/`. This identifies shader objects, not runtime compatibility.
 
+### An older Level-5 archive gives no shaders (VFS3 version 1)
+
+- **Symptom:** the split of a Level-5 game finds only its few loose shader files (Ni no Kuni: 4 of 2,163).
+- **Cause:** its `data.vfs` is VFS3 version 1: 20-byte directories, 24-byte files found by a 30-bit hash of their lower-case path, and members as zstd v0.4 frames, which today's zstd does not read. `ssr_vfs3.py` reads version 0x10 (Ni no Kuni II).
+- **Fix:** `dm/gfx/tools/ssr_vfs3_v1.py` claims the version 1 magic and reads the folder that holds a known `data/shader/mgfx_pack<n>.<version>.pac`; `dm/gfx/tools/zstd04.py` decodes the frames with the standard library alone. Neither is a shader-chain file.
+- **Check:** `dm/tools/tests/test_zstd04.py` (frames and an archive made by the test, damaged ones included); `peanuts/tests/test_shader_readers.py` checks the reader's claim.
+- **Found on:** [Ni no Kuni: Wrath of the White Witch Remastered](../../dm/games/0100E5600D446000/README.md), update 1.0.2, by murizada1: 2,163 shaders (1,060 vertex, 1,103 pixel). Ported from peanuts-native #3847; not run here on the game's files, which we do not have.
+
 ### Level-5 HBH1 shader files
 
 - **Symptom:** the shader split finds no shaders in `main` or the RomFS although a CRI CPK archive and loose files beside it hold shader stages, and the pack then refuses for an empty shader library.
