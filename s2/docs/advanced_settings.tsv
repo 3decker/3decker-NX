@@ -81,6 +81,11 @@ DM_DIRTY_HOLD_RANGE	developer	Game			text			both
 DM_DISPLAY_NAME	internal	Game			text			both						Mac or iOS only	
 DM_DISPLAY_VERSION	internal	Game			text			both						set by the launcher	
 DM_DKB_PANES	developer	Diagnostics			text			both							
+DM_DKB_SHADOW_HALF	internal	Graphics			text			both						one of the game's options	
+DM_DKB_SHADOW_OFF	internal	Graphics			text			both						one of the game's options	
+DM_DKB_SHADOW_QUARTER	internal	Graphics			text			both						one of the game's options	
+DM_DKB_TERRAIN_LOW	internal	Graphics			text			both						one of the game's options	
+DM_DKB_TERRAIN_LOWEST	internal	Graphics			text			both						one of the game's options	
 DM_DLSS_FACTOR	developer	Diagnostics			text			both							
 DM_DRS	developer	Graphics			text			both							
 DM_DRS_BACKOFF	developer	Graphics			text			both							

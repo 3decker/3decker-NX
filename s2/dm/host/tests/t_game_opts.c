@@ -185,6 +185,19 @@ static void run_ff(void) {
     }
 #undef ON
 }
+static void run_dkb(void) {
+    const char *b = "e25c90c1c136638885659fd55bf8a03b"; regs r; _Alignas(16) uint8_t o[0x400];
+    static const struct { const char *env; float f; } s[] = {{"DM_DKB_SHADOW_HALF", 0.5f}, {"DM_DKB_SHADOW_QUARTER", 0.25f}, {"DM_DKB_SHADOW_OFF", 0.25f}};
+    for (int i = 0; i < 3; i++) for (int k = 0; k < 2; k++) {
+        start(b, "main"); setenv(s[i].env, "1", 1); apply(); memset(&r, 0, sizeof r); r.s[0] = 1.5f; r.s[1] = 9; r.s[2] = 2048; r.x[8] = 8;
+        go(k ? 0x32f548 : 0x81918, &r); assert(r.s[0] == 1.5f * s[i].f && r.s[1] == 1.5f * s[i].f * 2048 && r.s[2] == 2048 && r.x[8] == 8);   // fmul s1, s0, s2 on the smaller factor
+    }
+    for (int i = 0; i < 2; i++) {
+        start(b, "main"); setenv(i ? "DM_DKB_TERRAIN_LOWEST" : "DM_DKB_TERRAIN_LOW", "1", 1); apply(); memset(&r, 0, sizeof r); memset(o, 0, sizeof o);
+        r.x[19] = (uintptr_t)o; sf(o + 0x100, 80); sf(o + 0x11c, 160); sw(o + 0x58, 11); sw(o + 0x5c, 12); go(0x1730dc, &r);
+        assert(fl(o + 0x100) == (i ? 20 : 40) && fl(o + 0x11c) == (i ? 40 : 80) && r.x[8] == 11 && r.x[9] == 12);   // ldp w8, w9, [x19, #0x58]
+    }
+}
 #endif
 
 int main(void) {
@@ -199,6 +212,7 @@ int main(void) {
     cave = img + SIZE; pairs();
 #if defined __aarch64__
     run_ff();
+    run_dkb();
     puts("t_game_opts: OK (stubs run)");
 #else
     puts("t_game_opts: OK (stubs not run: not arm64)");

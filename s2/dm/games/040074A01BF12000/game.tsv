@@ -93,3 +93,12 @@ option	DM_VK_CORES	Graphics thread on the fastest core	Keeps the thread that rec
 option	DM_VK_PRESENT_ORDER	Show each frame once it is finished	A frame goes to the screen after its graphics work ends, so touches and buttons show sooner. Turn it off if the frame rate drops	live	value=0
 # Measured by Alpine: README.md "Alpine's settings"
 recommend	gpu.vendor=0x5143,gpu.device=0x43050a01,driver.id=18	option.DM_VK_REPLAY_HOT=on	option.DM_VK_PUSH_DELTA=on	option.DM_VK_TEX_SCOPED=on	option.DM_QOS_MAP=on	option.DM_VK_UNPLACE_ASYNC=on	option.DM_VK_CORES=on	option.DM_VK_PRESENT_ORDER=on	drs=50	upscaler=sgsr1
+
+# 3DECKER-NX: lighter graphics, off by default, written into the game's code at the start (dm/host/game_opts.h, after Ounce2NX, MIT): no Prepare again
+option_group	shadows	Shadows	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental
+option	DM_DKB_SHADOW_HALF	Half size	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=shadows
+option	DM_DKB_SHADOW_QUARTER	A quarter	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=shadows
+option	DM_DKB_SHADOW_OFF	No shadows	The game draws no shadows. Experimental	settings group=shadows
+option_group	detail	Distant detail	How far away things keep their full detail. Less detail is lighter. Experimental
+option	DM_DKB_TERRAIN_LOW	Less detail	Things change to a simpler shape sooner. Experimental	settings group=detail
+option	DM_DKB_TERRAIN_LOWEST	Least detail	Things change to a simpler shape much sooner, and you can see it happen. Experimental	settings group=detail

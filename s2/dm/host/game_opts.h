@@ -84,6 +84,9 @@ typedef struct { const char *env, *build, *module; const go_edit *e; uint8_t n; 
 #define FF_SHADOW(n) GO_E(S(0x4f528, 0xd503237f, GOS_CAP2, n))
 #define FF_FX(type) GO_E(C(0x535dc, 0x3940d028, GOS_FXSKIP, 1ull << (type)), C(0x535f4, 0x3940d028, GOS_FXSKIP, 1ull << (type)))
 #define FF_LOD(err, dist) GO_E(C(0x510e4, 0xf94c2660, GOS_LODERR, err), S(0x772cc, 0x17ff14b2, GOS_LODDIST, dist), S(0x77420, 0x17ff145d, GOS_LODDIST, dist))
+#define DKB_MAIN "e25c90c1c136638885659fd55bf8a03b", "main"       // Donkey Kong Bananza v458752
+#define DKB_SHADOW(f) S(0x81918, 0x1e220801, GOS_SCALES0, f), S(0x32f548, 0x1e220801, GOS_SCALES0, f)
+#define DKB_TERRAIN(f, far) GO_E(S(0x1730dc, 0x294b2668, GOS_TERRAIN, f), W(0x1731d8, 0x39038a7f, 0xd503201f), W(0x1908138, 0x52a84909, far))
 static const go_row go_rows[] = {
     // Fast Fusion: the shadow map the scene asks for (8192 a side, three of them) at most this wide; 64 and no draws without shadows
     {"DM_FF_SHADOW_4096", FF_MAIN, FF_SHADOW(4096)},
@@ -103,6 +106,13 @@ static const go_row go_rows[] = {
     {"DM_FF_LOD_LOWEST", FF_MAIN, FF_LOD(0x40800000, 0x3e800000)},
     // the race's fog volume: 64 cells across and 32 deep, from 106 and 64
     {"DM_FF_FOG_LOW", FF_MAIN, GO_E(S(0x2e7c0, 0xd503237f, GOS_FOG, 0))},
+    // Donkey Kong Bananza: the shadow maps' size factor, in the two places that work it out; without shadows also no shadow draws
+    {"DM_DKB_SHADOW_HALF", DKB_MAIN, GO_E(DKB_SHADOW(0x3f000000))},
+    {"DM_DKB_SHADOW_QUARTER", DKB_MAIN, GO_E(DKB_SHADOW(0x3e800000))},
+    {"DM_DKB_SHADOW_OFF", DKB_MAIN, GO_E(DKB_SHADOW(0x3e800000), B(0x892bc, 0x5400014b, 0x892e4))},
+    // the distances from which the terrain uses its simpler versions, times a half or a quarter
+    {"DM_DKB_TERRAIN_LOW", DKB_MAIN, DKB_TERRAIN(0x3f000000, 0x52a83909)},
+    {"DM_DKB_TERRAIN_LOWEST", DKB_MAIN, DKB_TERRAIN(0x3e800000, 0x52a82909)},
 };
 #undef W
 #undef B

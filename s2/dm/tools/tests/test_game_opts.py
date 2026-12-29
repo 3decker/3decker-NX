@@ -62,12 +62,12 @@ class Table(unittest.TestCase):
             self.assertTrue(e, env)
 
     def test_each_option_is_offered_by_its_game_and_off(self):
-        offered = {}
+        offered, envs = {}, {r[0] for r in table()}
         for title, rows in profiles().items():
             builds = {w.split('=', 1)[1] for r in rows if r[0] in ('build', 'nro_build', 'also_build') for w in r if re.fullmatch(r'\w+=[0-9a-f]{32}', w)}
             text = '\n'.join('\t'.join(r) for r in rows if r[0] == 'recommend')
             for r in rows:
-                if r[0] != 'option': continue
+                if r[0] != 'option' or r[1] not in envs: continue
                 offered[r[1]] = builds
                 self.assertNotIn(r[1], text)   # no recommendation turns it on
         for env, build, _, _ in table():

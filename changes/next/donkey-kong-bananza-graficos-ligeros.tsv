@@ -1,0 +1,8 @@
+games	040074A01BF12000
+kind	gráficos
+status	en prueba
+tier	todas
+source	Ounce2NX (MIT), s2/dm/host/game_opts.h
+es	Dos ajustes para aligerar los gráficos: el tamaño de las sombras y el detalle a lo lejos. Vienen apagados y están en Opciones del juego; se aplican al volver a abrir el juego, sin prepararlo otra vez. No están probados con el juego: cuéntanos si ayudan y si algo se ve mal.
+pt	Dois ajustes para deixar os gráficos mais leves: o tamanho das sombras e os detalhes ao longe. Vêm desligados e ficam em Opções do jogo; valem ao abrir o jogo de novo, sem prepará-lo outra vez. Não foram testados com o jogo: conte se ajudam e se algo aparece errado.
+en	Two settings for lighter graphics: the size of the shadows and distant detail. They are off and in Game options; they apply when you open the game again, with no need to prepare it again. Not tested with the game: tell us whether they help and whether anything looks wrong.

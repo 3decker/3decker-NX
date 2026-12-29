@@ -109,6 +109,16 @@ Current (2026-11-13, branch `dkb-wide`): the 3D camera and the 2D layer follow t
   - Open: the title screen's backdrop still ends at the 16:9 rows (not a layout-size pane; not traced); the version text is moved onto the strip below it. "DK Artist", the button hint at the top, is `A_Guide_00` (y 485) under the kept group `N_Guide_00`, a name the guide pages share: as a child `g_edge_free` names for that group it moves like any other edge pane, onto the strip above the backdrop (seen on the system driver: the plus icon 230 rows higher on the 1848-row screen, no visible layout change at the top of Pause; a kept name should become a layout and a pane name). Not seen: the stage cards, shop, dialogue, Photo Mode, damage, cutscenes past the first level intro, shapes other than 4:3.
 - **Limits (open):** on a picture wider than 16:9 full-screen layout backgrounds stay in the middle 16:9: the main menu at 21:9 shows flat strips at the sides (the dkb-pc-recomp project widens such panes by editing romfs layouts, which we do not do). World-anchored bubbles (an NPC's "Mining is sweaty work!") are placed by the game in 16:9 layout units from the 3D camera's view, so on a non-16:9 picture they sit closer to the centre than the NPC (not measured). Not run: 4:3, 10:9, the pause and map screens, title screen.
 
+## Lighter graphics
+
+Off by default, in Game settings › Game options, from the next start and with no Prepare again: the host writes them into `main` at load ([`game_opts.h`](../../host/game_opts.h)), only on this build and only where the game's own words are. The places and what they mean come from [Ounce2NX](https://github.com/traumzip/Ounce2NX) (MIT), which runs this game on a Switch 1. **Not run here**: nobody has looked at these on a phone yet, so what each one saves is not known.
+
+| Option | What it changes |
+|---|---|
+| Shadows (half, a quarter) | the factor from which the game works out the size of the sun's shadow map and of the lights' (`main+0x81918`, `main+0x32f548`), times a half or a quarter. The map follows the resolution of the 3D scene as before |
+| Shadows (none) | the quarter size, and the frame does not set up the passes of the shadow cascades, so the map is cleared and stays empty. It is not made smaller than that: Ounce2NX saw 32 x 32, the game's least, stop a console at the first stage |
+| Distant detail (less, least) | the terrain's two distances for its simpler meshes times a half or a quarter (`main+0x1730dc`), with the switch for them left on (`main+0x1731d8`; the game turns it off in the stages), and the models' step from 50 units to 25 or 12.5 |
+
 ## Open
 
 - **Video decoding:** the guide movies are VP9 and play (a 180-picture clip on loop in the tutorial's panel, read back as NV12). The player also imports the VP8, H.264 and AV1 decoders: VP8 and H.264 are served too (checked by `t_codec_video` only), AV1 is not ([`nn::codec` video decoders taken over](../../../docs/reference/movies.md#nncodec-video-decoders-taken-over)).
