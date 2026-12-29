@@ -322,9 +322,11 @@ static vksm g_nomem;          // their serials (a set, as g_cpuw)
 static uint64_t g_nomem_at;   // now_ns() from which the next may be tried
 static int g_img_nomem;       // memory is why img_create_ made no image (vka_tex_get clears it first)
 // img_create_ made no image, Vulkan's answer was r. 1: log it (a refusal always; for want of memory, which is tried again, the first 64 and then ever fewer)
+_Thread_local int vka_img_quiet, vka_img_err;   // 3DECKER-NX: this thread makes a placeholder: why it failed goes to vka_draw.c placeholder, which says it once
 static int img_failed(VkResult r) {
     static uint64_t n;
     g_img_nomem = r == VK_ERROR_OUT_OF_HOST_MEMORY || r == VK_ERROR_OUT_OF_DEVICE_MEMORY || r == VK_ERROR_TOO_MANY_OBJECTS;
+    if (vka_img_quiet) { vka_img_err = r; return 0; }
     return !g_img_nomem || ++n <= 64 || !(n & (n - 1));
 }
 static void nomem_add(uint64_t s) { vksm_put(&g_nomem, s, NULL); g_nomem_at = now_ns() + 1000000000ull; }
@@ -4932,17 +4934,22 @@ static uint8_t slot_dim(const treg_ent *e) {   // the shape a slot's texture is 
 }
 // After the slots of the IDs to write again (vka_tex_prepare): one let go that got no view there (its ID has no image now, or is registered for the other table) gets the
 // 1x1 zero image of its shape. Not a null descriptor: Qualcomm's driver takes none in vkUpdateDescriptorSets (vka_draw.c set_no_nulls)
+// While no placeholder can be made (a driver without memory for it, or one that never makes it), an image let go stands in for them: g_stand, one a binding at most (a view a
+// storage slot takes is a storage slot's), kept with its view, which every other slot let go is written with, so the other images go. It is read as old pixels where zeros
+// belong. Its slots are its chain's: once a placeholder is there it goes as any other image does, its slots written with zeros first
+static struct { vka_img *im; VkImageView v; } g_stand[3];
 static void slots_null_locked(void) {
     VkImageView vka_placeholder_made(uint8_t dim); int left = 0;
     for (int k = 0; k < g_nsnull; k++) {
         uint32_t ref = g_snull[k], b = ref & 3; vkps_lnk *s = vkps_at(g_sv, ref);
         if (!s || g_sv[b].e[ref >> 2].v || !s->full) continue;   // (written since)
         VkDescriptorImageInfo ii = {VK_NULL_HANDLE, vka_placeholder_made(s->dim), VK_IMAGE_LAYOUT_GENERAL};
+        const int zero = ii.imageView != VK_NULL_HANDLE; if (!zero) ii.imageView = g_stand[b].v;
         if (!ii.imageView) { g_snull[left++] = ref; continue; }   // (slots_ready saw one: not reached)
         VkWriteDescriptorSet w = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = g_set, .dstBinding = b, .dstArrayElement = ref >> 2, .descriptorCount = 1,
                                   .descriptorType = b == 2 ? VK_DESCRIPTOR_TYPE_STORAGE_IMAGE : VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, .pImageInfo = &ii};
         vk.vkUpdateDescriptorSets(V.dev, 1, &w, 0, NULL);
-        s->full = 0;
+        if (zero) s->full = 0; else vkps_link(g_sv, b, ref >> 2, &g_stand[b].im->slots);
     }
     g_nsnull = left;
 }
@@ -4970,15 +4977,24 @@ static void img_slots_to(vka_img *im, vka_img *n) {   // im's VkImage is swapped
     if (im->slots) vkps_give(g_sv, &im->slots, &n->slots);
     img_kids_to(im, n);
 }
-// Every slot that still names im can be given zeros now: its placeholder is made, and there is room for the notes. If not (the driver had no memory for the 1x1 image, vka_draw.c
-// vka_draw_sub_begin asks again), im is kept, and its slots go on naming a view that lives: they were let go all the same, and named a destroyed view for the rest of the run
-static int slots_ready(const vka_img *im) {
+// Every slot that still names im can be written with something else now: its placeholder is made, or an image stands in for it (g_stand), and there is room for the notes. If
+// not, im is kept, and its slots go on naming a view that lives: they were let go all the same, and named a destroyed view for the rest of the run. The first image of a
+// binding with neither (the driver had no memory for the 1x1 image; vka_draw.c vka_draw_sub_begin asks again) becomes its stand-in, held by a kheld of its own
+static int slots_ready(vka_img *im) {
     VkImageView vka_placeholder_made(uint8_t dim); int n = g_nsnull;
-    for (vkps_lnk *s, *q = vkps_at(g_sv, im->slots); (s = q); q = vkps_at(g_sv, s->next), n++) if (!vka_placeholder_made(s->dim)) return 0;
+    vkps_lnk *s;
+    for (uint32_t ref = im->slots; (s = vkps_at(g_sv, ref)); ref = s->next, n++) {
+        const uint32_t b = ref & 3;
+        if (vka_placeholder_made(s->dim) || g_stand[b].im) continue;
+        if ((g_stand[b].v = (VkImageView)g_sv[b].e[ref >> 2].v)) { g_stand[b].im = im; im->kheld++; }
+        return 0;
+    }
     if (n > g_snullcap) { int cap = g_snullcap ? g_snullcap : 64; while (cap < n) cap *= 2; void *p = realloc(g_snull, (size_t)cap * sizeof *g_snull); if (!p) return 0; g_snull = p; g_snullcap = cap; }
     return 1;
 }
 static void held_poll_locked(void) {   // at a submission's start, before its slots are written
+    VkImageView vka_placeholder_made(uint8_t dim);
+    for (int b = 0; b < 3; b++) if (g_stand[b].im && vka_placeholder_made(1)) { g_stand[b].im->kheld--; g_stand[b].im = NULL; g_stand[b].v = VK_NULL_HANDLE; }   // (one made stands for every shape)
     uint64_t done = vka_done();
     for (vka_img **pp = &g_held, *im; (im = *pp);) {
         if (im->kheld || (im->slots && (im->hfence > done || !slots_ready(im)))) { pp = &im->hnext; continue; }

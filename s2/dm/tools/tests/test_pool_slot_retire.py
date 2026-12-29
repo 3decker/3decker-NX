@@ -162,7 +162,10 @@ int main(int argc, char **argv) {
     for (int id = 1; id < N; id++) if (T[id].serial) { vka_tex_get(&T[id], 0); dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, MAXID, id); }
     for (int k = 0; k < 8; k++) { prepare(0); complete(g_last - 1); }
     for (int id = 1; id < N; id++) if (T[id].serial && T[id].pool->gen == g_treg[id].pgen && GPU[g_treg[id].img ? 2 : 0][id] != vw(image(&T[id]))) { printf("ID %d does not read its texture\n", id); return 3; }
-    if (ph_at && ph_at < 3000) for (vka_img *h = g_held; h; h = h->hnext) if (h->hfence + 64 < g_done && !h->kheld) { printf("an image is kept for good\n"); return 4; }
+    // No placeholder yet, or never: one image a binding stands in for it, and their parents; every other one that waited went. Once there is one, none of them stays
+    int late = 0; for (vka_img *h = g_held; h; h = h->hnext) late += h->hfence + 64 < g_done;
+    if (RETIRE && late > (ph_at >= 3000 ? 4 : 0)) { printf("%d images are kept for good\n", late); return 4; }
+    if (ph_at >= 3000 && !late) { printf("nothing stands in for the placeholder: the case was not met\n"); return 5; }
     printf("%ld %ld\n", bad, early); return 0;
 }
 '''
@@ -232,7 +235,7 @@ class PoolSlotRetire(unittest.TestCase):
                 self.assertEqual(self.stale(1, lag), [(0, 0)] * 8)
 
     def test_a_placeholder_that_cannot_be_made(self):
-        # not for the first 1500 submissions, and never: the image stays, with the views its slots name, until zeros can take their place
+        # not for the first 1500 submissions, and never: one image let go stands in for it, a binding, and the others go
         for ph in (1500, 3000):
             with self.subTest(ph=ph): self.assertEqual(self.stale(1, 3, ph), [(0, 0)] * 8)
 
