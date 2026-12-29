@@ -364,6 +364,10 @@ Night in the Woods (`0100921006A04000`) and Dungeons 4 (`0100F7901971C000`) were
 cannot change a game already prepared, and an earlier copy in `dm/tools/rewriter_equiv` keeps every key current, so neither makes any game prepare again. Night in the Woods needed the
 unwind records read without a search table; Dungeons 4's thunk form was already in (Core Keeper's). Both untested; Dungeons 4 stays at its own 30 fps (nxnative's 60 needs its `unity_fps.py`).
 
+Plants vs. Zombies: Battle for Neighborville (`0100C56010FD8000`, three requests), untested: a rewriter form of the same kind, Frostbite's earlier superbundle layout, and its reads of the
+coverage mask, which the profile key `shader_coverage_one` answers in this title's shader package so that the shader chain stays as it is. Left out: nxnative's change to how missing shader
+keys are noted (its `recording-missing-shader-keys-stalled-replay`), a stall seen with a partial library.
+
 Still out:
 - (Came in for the version that prepares every game again, 2026-12-28, untested here: The Outer Worlds (`0100626011656000`), Atelier Escha & Logy DX (`0100E5600EE8E000`), MY HERO ONE'S JUSTICE 2 (`01007E700DBF6000`), Hello Kitty Party Land (`01001340271EC000`), Another Eden Begins (`0100F3E024DFC000`) and Atelier Resleriana (`01000F9020CD4000`). The rewriter already had the two patch areas and the hops the far branches of two of them need. Atelier Resleriana's cuts of the SDK build it shares with THE HOUSE OF THE DEAD 2: Remake were not taken: they save addresses an iPhone lacks, and here the game gets 16 GB of them.)
 - Host work: Disgaea 5 (`0100E5F0000C0000`): SDK 1.7.1's movie player and allocator (nx2android). Portal Knights (`0100437004170000`): a reader, two-page vertex constants and the shop service. Until Then (`010019C023004000`) and Space Marshals 3 (`0100FC10159EC000`): their own Vulkan drawing. Ooe (`0100BA20291FC000`): shader bundles in HPAC archives.
@@ -414,7 +418,6 @@ Still out:
 - Cars 3 (`0100744001588000`): a reader of Octane's indexed ZIPs, and fence commands kept in the game's control memory, which is host work.
 - Ace Angler (`01007C50132C8000`): a reader of Unity bundles inside CRI CPK archives, whose type trees come from other files. That reader serves many games here, so it needs one of their dumps to prove nothing else changes.
 - LUNAR Remastered Collection (`0100DCD01E9EE000`, two requests): its CPK archives are read here. Each of its two games overwrites its own blend states and needs two instructions changed, and the launcher starts them as programs of their own; neither can be checked without the game.
-- Plants vs. Zombies: Battle for Neighborville (`0100C56010FD8000`, three requests): a rewriter form and a change in the shader chain, both of which prepare every game again.
 - LEGO Harry Potter Collection (`010052A00B5D2000`, two requests): a decoder of LZHAM, native code in the app, and a depth mode that outlives a second `nvnDeviceInitialize`.
 - Kingdom Come: Deliverance (`0100650018FE0000`, one request): a reader of its Oodle ZIPs, a 39-bit memory layout and host changes.
 - Wargroove (`01000F0002BB6000`) and Wargroove 2 (`0100AD401A2F0000`), one request each: their asset packs are encrypted with a key taken from the game's code. Not done here on purpose.

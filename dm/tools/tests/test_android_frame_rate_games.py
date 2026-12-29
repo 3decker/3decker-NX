@@ -1242,6 +1242,7 @@ EXPECTED = {
     '0100E5600D446000': ('Ni no Kuni: Wrath of the White Witch', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100921006A04000': ('Night in the Woods', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100F7901971C000': ('Dungeons 4 - Nintendo Switch™ Edition', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100C56010FD8000': ('Plants vs. Zombies: Battle for Neighborville', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
 }
 
 if __name__ == '__main__':

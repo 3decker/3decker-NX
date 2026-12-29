@@ -3466,6 +3466,10 @@
    "console": "Switch 1",
    "name": "Chained Echoes"
   },
+  "0100C56010FD8000": {
+   "console": "Switch 1",
+   "name": "Plants vs. Zombies: Battle for Neighborville"
+  },
   "0100C5D01128E000": {
    "console": "Switch 1",
    "name": "OlliOlli World"
@@ -5191,6 +5195,24 @@
    "reports": [
     1368
    ]
+  },
+  {
+   "id": "2.0.4-perfil-plants-vs-zombies-battle-for-neighborville",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100C56010FD8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
   },
   {
    "id": "2.0.4-perfil-paranormasight-the-seven-mysteries-of-honjo",
