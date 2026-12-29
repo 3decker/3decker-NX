@@ -46,8 +46,8 @@ int plat_thread_suspend(plat_thread_t t) { (void)t; if (g_no_stop) return -1; g_
 int plat_thread_get_regs(plat_thread_t t, plat_regs_t *r) { (void)t; assert(g_stopped == 1); *r = g_regs; return 0; }
 void plat_thread_resume(plat_thread_t t) { (void)t; g_stopped--; }
 int plat_thread_run_state(plat_thread_t t) { (void)t; return -1; }
-static int64_t g_load[16];   // us a second of the threads 1..15
-int64_t plat_thread_cpu_us(plat_thread_t t) { return (int64_t)(clk / 1000000000ull) * g_load[(int)t & 15]; }
+static int64_t g_load[16], g_before[16];   // us a second of the threads 1..15, and what each had used before
+int64_t plat_thread_cpu_us(plat_thread_t t) { return (int64_t)(clk / 1000000000ull) * g_load[(int)t & 15] + g_before[(int)t & 15]; }
 int plat_threads(plat_thread_t **list, unsigned *n) { (void)list; (void)n; return -1; }
 void plat_threads_release(plat_thread_t *list, unsigned n) { (void)list; (void)n; }
 int plat_qos_set_self(plat_qos_t q) { (void)q; return 0; }
@@ -105,6 +105,15 @@ int main(void) {
     HAS("0x1001", "runs at main+0x91188 (from main+0x260d24), main+0x91188, main+0x91188; stack: main+0x4329cc main+0x354fe0");
     g_no_stop = 1; n = stopped_report(b, STOPPED_THREADS); HAS("0x1001", "not read"); g_no_stop = 0;
     if (g_stopped) { puts("FAIL: a thread left stopped"); bad = 1; }
+
+    // Wolfenstein II: the main thread waits for the game's first thread to end, and that one and its workers wait too; only the sound goes on
+    memset(g_load, 0, sizeof g_load); g_load[3] = 40000; atomic_store(&m->svc_regs, regs); m->wkind = 4; m->w_t0 = 1; m->w_ns = -1;
+    thr_t *game = thread(0x1002, 5, 0), *job = thread(0x1004, 6, 0); g_before[5] = 55500000; g_before[6] = 33600000; g_before[4] = 10000;
+    game->wkind = job->wkind = 2; game->w_t0 = job->w_t0 = clk - 20000000000ull; game->w_ns = job->w_ns = -1; atomic_store(&game->svc_regs, regs2); atomic_store(&job->svc_regs, regs);
+    n = stopped_report(b, STOPPED_THREADS);
+    for (int i = 0; i < n; i++) puts(b[i]);
+    HAS("0x1002", "in a condition variable for 21.0 s; stack: main+0x2690dc"); HAS("0x1004", "in a condition variable for 21.0 s"); HAS("0x1012", "runs at"); HAS("0x1001", "in a sync object");
+    if (n != 4) { printf("FAIL: %d lines\n", n); bad = 1; }
 
     // Long names and a deep stack stay in the line
     for (int i = 0; i < 160; i++) frame[i] = MAIN(0xabcdef);

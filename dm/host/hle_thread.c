@@ -2047,7 +2047,7 @@ static void still_report(uint64_t now) {   // before dm_thread_cpu, which starts
 // 3DECKER-NX: what those lines cannot say (Dying Light #4006 and #1479: the main thread keeps a core busy with no system call, and its stack is empty in the line; Crysis 2 #4254:
 // the main thread yields for ever and the render thread waits for a mutex, with neither's other half named; Wolfenstein II #3670: every thread waits, so none yields and no line comes).
 // From a thread of its own, once no picture has come for STOPPED_NS, and again STOPPED_AGAIN_NS later in the same stop: the main thread, the threads that wait for a mutex, with who
-// holds it (and that thread), and the busiest of the last second. A thread in no guest wait is stopped for the time of a read: in an SVC (a yield, a sleep) its stack at the call,
+// holds it (and that thread), the two busiest since the start and the busiest of the last second. A thread in no guest wait is stopped for the time of a read: in an SVC (a yield, a sleep) its stack at the call,
 // else where it runs, three times 20 ms apart (one address three times over is a loop of a few instructions, or one write that faults for ever). At most STOPPED_MAX times a run;
 // only reads. These lines are of a kind that stays on the phone (Feedback.java KIND_WAITS)
 #define STOPPED_NS 20000000000ull
@@ -2108,6 +2108,13 @@ static int stopped_report(char (*b)[STOPPED_LINE], int max) {   // the lines wri
     pthread_mutex_lock(&G);
 #define STOPPED_ADD(x) do { thr_t *x_ = (x); int seen = !x_ || x_->exited; for (int i_ = 0; i_ < np; i_++) seen |= pick[i_] == x_; if (!seen && np < max) pick[np++] = x_; } while (0)
     for (thr_t *t = g_all; t; t = t->all) if (t->handle == 0x1001 && t->started) STOPPED_ADD(t);
+    // The two that worked most since the start: in a game whose main thread only waits for its first thread to end (Wolfenstein II: 0x1001 waits for 0x1002 all the run), a stop with
+    // every thread waiting would else name nothing but the sound's threads
+    for (int k = 0; k < 2; k++) { thr_t *best = NULL; int64_t most = 1000000;
+        for (thr_t *t = g_all; t; t = t->all) { int dup = 0; for (int i = 0; i < np; i++) dup |= pick[i] == t;
+            if (dup || !t->started || t->exited || t->host_owned || !t->mport) continue;
+            int64_t us = plat_thread_cpu_us(t->mport); if (us > most) { most = us; best = t; } }
+        if (best) STOPPED_ADD(best); }
     for (thr_t *t = g_all; t && np < max - 2; t = t->all) if (t->started && t->wkind == 1 && t->waddr && now > t->w_t0 && now - t->w_t0 > 5000000000ull) { uint32_t w = 0;
         STOPPED_ADD(t);
         if (!plat_mem_read(t->waddr, &w, sizeof w)) STOPPED_ADD(lock_owner(w & ~WAITERS_BIT)); }
