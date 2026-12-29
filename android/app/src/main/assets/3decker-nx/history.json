@@ -5917,6 +5917,27 @@
    "rebuild": true
   },
   {
+   "id": "2.0.4-lego-city-preparacion",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "010085500130A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación de la versión 1.0.3 ya no se detiene diciendo que faltan 331 efectos: son de la versión 1.0.0 y el juego no los usa. Tampoco vuelve a pedir una actualización rápida por ellos.",
+    "pt": "A preparação da versão 1.0.3 não para mais dizendo que faltam 331 efeitos: são da versão 1.0.0 e o jogo não os usa. Também não volta a pedir uma atualização rápida por causa deles.",
+    "en": "Preparing version 1.0.3 no longer stops saying that 331 effects are missing: they belong to version 1.0.0 and the game does not use them. It also no longer asks for a quick update because of them."
+   },
+   "reports": [
+    3859
+   ]
+  },
+  {
    "id": "2.0.4-inclinar-con-botones",
    "version": "2.0.4",
    "date": "-",

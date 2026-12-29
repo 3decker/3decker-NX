@@ -30,6 +30,7 @@ Update 1.0.3 (v196608) over base 1.0.0. SDK 1.3.1, the oldest SDK of any profile
 
 - RomFS: `GAME.DAT`, `GAME0.DAT`, `GAME1.DAT`, `GAME2.DAT` (base, 8.5 GB) and the update's `PATCH.DAT`, plus 12 `.mp4` movies under `MOVIES/MP4`. The DAT archives hold 75,792 files (14.7 GB decoded), most of them in RFPK chunks ([BNSH files in TT Games' DAT archives](../../../peanuts-docs/reference/shaders.md#bnsh-files-in-tt-games-dat-archives)).
 - The shaders are BNSH files of one stage each (a vertex shader, then its pixel shader) inside the `.nnx_shaders` resources, one per level, cutscene and object set. `shader_split.py` found 24,393 shaders: 22,283 pixel, 2,110 vertex. 23,731 came from the DATs and 662 from `main`'s GLSLC outputs (331 in each of the base and update `main`). It found no variation pairs, since each BNSH holds one stage; no `[RED]` line.
+- The 331 shaders of the base `main` (source `main#…`; the update's are `main@196608#…`) are in [`shader_optional.tsv`](shader_optional.tsv): update 1.0.3 replaces that `main`, so a dump of 1.0.3 never has them and the game never asks for them. Without the file Prepare stopped with "331 of the 24,393 shaders … are not in your game files" and then offered a quick update after every build (report #3859, 3decker-NX 2.0.2).
 - The engine also compiles shaders its caches lack at run time (`NuUbershaderBytecodeCache::CompileShader` through `glslcCompile`). If the game reports keys missing from the shader map, they would need a GLSLC capture.
 
 ## Rewrite census
