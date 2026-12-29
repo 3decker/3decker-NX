@@ -270,6 +270,7 @@ final class StorageScan {
             if (n.endsWith(PACK_PARTIAL) && n.substring(0, n.length() - PACK_PARTIAL.length()).matches(TITLE)) { add(r, out, Kind.UNFINISHED, p, r.ext); continue; }
             if (n.endsWith(PACK_REPLACED)) {
                 String id = n.substring(0, n.length() - PACK_REPLACED.length());   // put back by PackZip.recover when the pack itself is missing: only then is it still needed
+                if (id.matches(TITLE + "\\.[1-9]")) id = id.substring(0, id.length() - 2);   // tools/pc-prep/phone.ps1: what adb could not delete of an older pack
                 if (id.matches(TITLE) && new File(new File(packs, id), "pack.tsv").isFile()) add(r, out, Kind.UNFINISHED, p, r.ext);
                 continue;
             }

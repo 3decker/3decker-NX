@@ -81,6 +81,7 @@ public final class StorageScanJvmTest {
         File packB = put(new File(ext, "packs/" + B + "/pack.tsv"), "p").getParentFile();
         File partial = put(new File(ext, "packs/" + A + ".partial/pack.tsv"), "p").getParentFile();
         File replacedA = put(new File(ext, "packs/" + A + ".replaced/pack.tsv"), "p").getParentFile();
+        File asideA = put(new File(ext, "packs/" + A + ".1.replaced/shaders/x"), "p").getParentFile().getParentFile();   // the PC program's
         File replacedC = put(new File(ext, "packs/" + C + ".replaced/pack.tsv"), "p").getParentFile();   // C's pack missing: recover puts it back
         // Copies, logs, temp, drivers, the packer, the cache, DLC links
         File part = put(new File(ext, "games/x.nup.part"), "cut");
@@ -113,7 +114,8 @@ public final class StorageScanJvmTest {
         check(kind(l, oldLib) == StorageScan.Kind.OLD_SHADERS, "an old library beside the current one: " + l);
         check(!listed(l, curLib.getParentFile()) && !listed(l, packA), "never the current library or a listed game's pack");
         check(!listed(l, onlyOld), "an old library the game still plays (no current one)");
-        check(kind(l, restamp) == StorageScan.Kind.UNFINISHED && kind(l, partial) == StorageScan.Kind.UNFINISHED && kind(l, replacedA) == StorageScan.Kind.UNFINISHED, "pack leftovers");
+        check(kind(l, restamp) == StorageScan.Kind.UNFINISHED && kind(l, partial) == StorageScan.Kind.UNFINISHED && kind(l, replacedA) == StorageScan.Kind.UNFINISHED
+                && kind(l, asideA) == StorageScan.Kind.UNFINISHED, "pack leftovers");
         check(!listed(l, replacedC), "a replaced pack whose pack is missing");
         check(kind(l, packB) == StorageScan.Kind.UNUSED_PACKS && !listed(l, packE), "packs of no listed game");
         check(kind(l, layerE) == StorageScan.Kind.LAYER && !listed(l, packE) && !listed(l, onlyOld), "a listed game's shader layer is its own item; its pack and library stay");
