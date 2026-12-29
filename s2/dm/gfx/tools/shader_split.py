@@ -3239,6 +3239,17 @@ def ue_io_shaders(path, rel, chunks, out, key=None):
 ZLIB_HEAD = re.compile(b'\x78[\x01\x5e\x9c\xda]')
 UE_RAY = {6: 'ray generation', 7: 'ray miss', 8: 'ray hit group', 9: 'ray callable'}
 
+def ue_unknown(fr, s):
+    """What a report needs to tell an unknown record's layout by: its frequency, size, first bytes and where its control sections are"""
+    at = ' '.join(f'{m.start():#x}' for m in itertools.islice(re.finditer(re.escape(CTL_MAGIC), s), 4))
+    return f' (frequency {fr}, {len(s):,} bytes from {bytes(s[:16]).hex()}, control sections at {at or "no offset"})'
+
+def ue_unknown_ray(where, fr, s):
+    # The table alone names a ray tracing shader (Unreal's frequencies 6 to 9). The host runs none, so one in a layout of its own is no gap in the scan.
+    if fr not in UE_RAY: return False
+    print(f'[RED] {where}: unsupported {UE_RAY[fr]} shader of an unknown layout, left out{ue_unknown(fr, s)}', flush=True)
+    return True
+
 def ue_ray_module(where, fr, ctl, code):
     # Only for length-checked sage_record data. UE5 EShaderFrequency and NVN2 control
     # +0x56 are independent. Require both before leaving out an unsupported ray module
@@ -4592,10 +4603,11 @@ def ue_record(label, i, fr, s):
     if not rec or nvn2_ctl(rec[1]):   # an NVN2 record, with an LSLG header or without one: its control section and the frequency name its stage
         sage = uepak.sage_record(s)
         if not sage:
+            if ue_unknown_ray(f'{label}: shader {i}', fr, s): return None
             # The layout check is what catches a decoder that returned wrong bytes (an Oodle decode gone wrong), so an unknown record stops Prepare,
             # except in Try anyway (DM_SPLIT_INCOMPLETE), which already publishes without the parts it could not read
-            if os.environ.get('DM_SPLIT_INCOMPLETE') != '1': red(f'{label}: shader {i} is neither an LSLG record nor an NVN2 one')
-            print(f'[RED] {label}: shader {i} (frequency {fr}, {len(s)} bytes, starts {bytes(s[:6]).hex()}) is neither an LSLG record nor an NVN2 one, left out (Try anyway)', flush=True)
+            if os.environ.get('DM_SPLIT_INCOMPLETE') != '1': red(f'{label}: shader {i} is neither an LSLG record nor an NVN2 one{ue_unknown(fr, s)}')
+            print(f'[RED] {label}: shader {i} is neither an LSLG record nor an NVN2 one, left out (Try anyway){ue_unknown(fr, s)}', flush=True)
             return None
         _, ctl, code = sage
         if ue_ray_module(f'{label}: shader {i}', fr, ctl, code): return None

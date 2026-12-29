@@ -482,9 +482,11 @@ class PrepareShared(unittest.TestCase):
         # Even a plausible pixel SPH cannot override the ray control byte.
         ray = sage(8, struct.pack('<I', 0x1462) + bytes(252))
         for fr, raw in [(8, pixel(1)), (8, sage(5)), (8, sage(9)), (8, sage(8, b'')),
-                        (8, ray[:-1]), (3, ray), (10, ray), (5, sage(7)), (3, sage(1))]:
+                        (3, ray), (10, ray), (5, sage(7)), (3, sage(1))]:
             with self.subTest(fr=fr, size=len(raw)), self.assertRaises(SystemExit):
                 split.ue_record('Global', 3, fr, raw)
+        with contextlib.redirect_stdout(io.StringIO()):   # no record any more: the table's frequency alone names it (ue_unknown_ray)
+            self.assertIsNone(split.ue_record('Global', 3, 8, ray[:-1]))
 
     def test_ue4_lslg_ray_shaders_are_left_out(self):
         # Unreal Engine 4.26's SF_GLSL_SAGE global archive (Stellar Blade): ray shaders keep the LSLG wrapper, tag S3/S2/S1, one or two NVN2 ray modules each
@@ -524,7 +526,12 @@ class PrepareShared(unittest.TestCase):
             split.ue_record('/ue_shaders/Global', 1084, 3, junk)
         with patch.dict(os.environ, DM_SPLIT_INCOMPLETE='1'), contextlib.redirect_stdout(io.StringIO()) as log:
             self.assertIsNone(split.ue_record('/ue_shaders/Global', 1084, 3, junk))
-        self.assertIn('shader 1084 (frequency 3, 206 bytes, starts 4c534c475350) is neither an LSLG record nor an NVN2 one, left out (Try anyway)', log.getvalue())
+        self.assertIn('shader 1084 is neither an LSLG record nor an NVN2 one, left out (Try anyway) (frequency 3, 206 bytes from 4c534c475350', log.getvalue())
+
+    def test_unknown_ray_tracing_record_is_left_out_in_every_split(self):
+        with patch.dict(os.environ, DM_SPLIT_INCOMPLETE='0'), contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertIsNone(split.ue_record('Global', 7, 8, b'LSLGXX' + bytes(200)))
+        self.assertIn('Global: shader 7: unsupported ray hit group shader of an unknown layout, left out (frequency 8, 206 bytes', log.getvalue())
 
     def test_interleaved_groups_reduce_before_reading_next_group(self):
         raw = pixel(1)
