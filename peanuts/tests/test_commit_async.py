@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 GFX = Path(__file__).resolve().parents[2]
-ENGINES = ("dm/gfx/vk_android", "dm/gfx/vk_android_mali")
+ENGINES = ("dm/gfx/vk_android", "dm/gfx/vk_android_mali", "s2/dm/gfx/vk_android")
 
 PRELUDE = r'''
 #define _GNU_SOURCE
@@ -32,6 +32,7 @@ static _Atomic int g_enc_tid, g_rec_tid; int vka_rec_tid(void) { return g_rec_ti
 static _Atomic(VkCommandBuffer) g_ecb;
 static struct { void (*fn)(const void *); char a[16]; } q[64]; static _Atomic unsigned q_w, q_r;
 static int vka_enc_call(void (*fn)(const void *), const void *a, size_t n) { if (!g_ecb) return 0; q[q_w % 64].fn = fn; memcpy(q[q_w % 64].a, a, n); q_w++; return 1; }
+#define enc_push(fn, a, n, id) vka_enc_call(fn, a, n)
 static void flush_pub(void) {}
 void vka_enc_settle(void);
 static _Atomic int in_enc;
@@ -74,6 +75,7 @@ class CommitAsync(unittest.TestCase):
             self.skipTest("needs a C compiler on Linux")
         for engine in ENGINES:
             text = self.read(engine, "vka_enc.c")
+            text = text.replace("static int enc_push(void (*fn)(const void *), const void *arg, size_t n, uint32_t id);\n", "")
             code = text[text.index("static _Atomic uint32_t g_cm_n, g_cm_done;"):text.index("// Before vkEndCommandBuffer, a submit, or any other use of the command buffer")]
             with self.subTest(engine=engine), tempfile.TemporaryDirectory() as tmp:
                 src, exe = Path(tmp) / "t.c", Path(tmp) / "t"
@@ -94,7 +96,10 @@ class CommitAsync(unittest.TestCase):
                                   ("void vka_up_flush(void) {", "pthread_mutex_lock(&V.qmu)")):   # an upload batch: not ahead of a submission whose draws read what it writes over
                     b = body(dev, head)
                     self.assertLess(b.index("vka_enc_settle();"), b.index(use), head)
-                self.assertRegex(rec, r"if \(!g_cb\) \{ vka_enc_settle\(\);")
+                if engine.startswith("s2/"):
+                    self.assertRegex(rec, r"cpu_effects:\n(?:.*\n){4}\s*vka_enc_settle\(\);.*\n\s*if \(signal\) vka_fence_cpu\(")
+                else:
+                    self.assertRegex(rec, r"if \(!g_cb\) \{ vka_enc_settle\(\);")
 
     def test_off_by_default_and_never_with_sparse_images(self):
         for engine in ENGINES:
@@ -103,6 +108,17 @@ class CommitAsync(unittest.TestCase):
                 self.assertRegex(cond, r'VKA_ENV\("DM_VK_COMMIT_ASYNC", 0\) && signal && ')
                 for term in ("vka_enc_on()", "vka_worker_on()", "!vka_gp_active", "!vks_any()"):
                     self.assertIn(term, cond)
+
+    def test_the_ends_are_made_after_a_lost_device_too(self):
+        # The Switch 2 encoder drops the calls waiting in its ring once the device is lost: not a submission's end (its effects would never run) nor its mark (vka_enc_settle would never return)
+        enc, rec = (self.read("s2/dm/gfx/vk_android", f) for f in ("vka_enc.c", "vka_exec.c"))
+        self.assertIn("if (r->id != E_WRAP && (!vka_hung() || r->id == E_END)) {", enc)
+        commit = body(enc, "int vka_enc_commit(")
+        self.assertIn("enc_push(fn, arg, n, E_END)", commit)
+        self.assertIn('enc_push(commit_made, "", 1, E_END)', commit)
+        self.assertNotIn("vka_hung()", body(enc, "static int enc_push(void (*fn)(const void *), const void *arg, size_t n, uint32_t id) {"))
+        end = body(rec, "static void commit_submit(const void *a) {")
+        self.assertRegex(end, r"if \(vka_hung\(\) \|\| .*\{ vka_fence_cpu\(c\.signal, c\.ops, c\.n, post_run\); return; \}")
 
 
 if __name__ == "__main__":

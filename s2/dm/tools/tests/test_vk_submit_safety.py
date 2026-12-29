@@ -72,6 +72,8 @@ static VkResult vka_host_signal(VkSemaphore s, uint64_t v) { assert(locked); not
 static void post_run(void *ops, int n) {}
 static void vka_fence_cpu(uint64_t f, pop *ops, int n, void (*run)(void *, int)) { note('c'); }
 static void vka_fence_post(uint64_t f, pop *ops, int n, void (*run)(void *, int)) { note('p'); }
+'''
+EXEC_CALL = r'''
 static uint64_t failed(VkResult r, uint64_t fence, uint64_t signal) {   // sub_commit after its vkQueueSubmit
     pop *ops = NULL; int n = 0; g_log[0] = 0; g_val = 0;
 '''
@@ -134,9 +136,11 @@ int main(void) {
 class Rejected(unittest.TestCase):
     def test_signal_through_the_queue(self):
         body = read('vka_exec.c')
+        helper = body[body.index('static int sub_failed('):]
+        helper = helper[:helper.index('\n}\n') + 3]
         body = body[body.index('static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {'):]
-        start = body.index('    if (r) {\n        static _Atomic int nred;')
-        build_and_run(self, EXEC_PRE + body[start:body.index('    if (signal) vka_fence_post(signal, ops, n, post_run);', start)] + EXEC_MAIN)
+        start = body.index('    if (r) {\n        if (sub_failed(')
+        build_and_run(self, EXEC_PRE + helper + EXEC_CALL + body[start:body.index('    if (signal) vka_fence_post(signal, ops, n, post_run);', start)] + EXEC_MAIN)
 
     def test_present_slot(self):
         s = read('vka_present.c')

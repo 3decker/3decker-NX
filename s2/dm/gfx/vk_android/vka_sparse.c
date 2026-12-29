@@ -54,6 +54,7 @@ static int grow(void **p, uint32_t *cap, uint32_t n, size_t sz) {
     uint32_t c = *cap ? *cap * 2 : 256; void *q = realloc(*p, (size_t)c * sz); if (!q) return 0; *p = q; *cap = c; return 1;
 }
 
+int vks_any(void) { pthread_mutex_lock(&g_ks); int r = g_stl != VK_NULL_HANDLE; pthread_mutex_unlock(&g_ks); return r; }   // 3DECKER-NX: a sparse image was made, or a buffer window
 // The sparse timeline, made on the first call (the image path makes it at its first image): the buffer windows need it too
 int vks_timeline(void) {
     pthread_mutex_lock(&g_ks);

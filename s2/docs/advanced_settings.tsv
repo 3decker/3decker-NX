@@ -558,6 +558,7 @@ DM_VK_CLASSIC_RP	advanced	Performance	Classic render passes		toggle			game		Game
 DM_VK_COALESCE_PCT	developer	Graphics			text			both							
 DM_VK_COARSE	developer	Diagnostics			text			both							
 DM_VK_COARSE_PS	developer	Diagnostics			text			both							
+DM_VK_COMMIT_ASYNC	developer	Graphics			text			both							
 DM_VK_COPY_FMT	developer	Graphics			text		1	both							
 DM_VK_COPY_HOLES	developer	Graphics			text		1	both							
 DM_VK_COPY_OVER	developer	Graphics			text			both							
