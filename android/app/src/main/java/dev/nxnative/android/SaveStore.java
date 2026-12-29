@@ -357,14 +357,16 @@ public final class SaveStore {
     /** Copies the save (main and device) into backups/<name> (or name-2…), verified; the save is only read (after recover). Takes the save's lock */
     static Backup backup(File save, File backups, String name) throws IOException {
         try (Lock l = lock(save)) {
-            return backupLocked(save, backups, name);
+            return backupLocked(save, backups, name, java.util.Collections.emptySet());
         }
     }
 
     // PEANUTS begin: the recovery apart from the copy, so the game menu's Back up the save (InGamePanel) copies the running game's save without it (backupRunning)
-    private static Backup backupLocked(File save, File backups, String name) throws IOException {
+    // 3DECKER-NX: also: the parts a restore is about to write, so one the save does not have yet is kept as an empty folder: without it, undoing the restore was refused
+    // (the backup had no device save and the save now has one), or left the restored main save beside the old device save. After Asterwake c4f85230f (Link-248)
+    private static Backup backupLocked(File save, File backups, String name, java.util.Set<String> also) throws IOException {
         recoverLocked(save);
-        return copyLocked(save, backups, name, false);
+        return copyLocked(save, backups, name, false, also);
     }
 
     /**
@@ -375,15 +377,16 @@ public final class SaveStore {
      * in between) fails the copy as a changed save does, which the caller tries again
      */
     static Backup backupRunning(File save, File backups, String name) throws IOException {
-        return copyLocked(save, backups, name, true);
+        return copyLocked(save, backups, name, true, java.util.Collections.emptySet());
     }
 
-    private static Backup copyLocked(File save, File backups, String name, boolean running) throws IOException {
+    private static Backup copyLocked(File save, File backups, String name, boolean running, java.util.Set<String> also) throws IOException {
         if (running && pending(save)) throw new IOException("the save changed while it was copied (the game is saving it)");
         // PEANUTS end
         Map<String, File> parts = parts(save);
         if (!save.isDirectory() && !parts.containsKey(DEVICE)) throw new IOException("there is no save folder at " + save);
         if (!save.isDirectory()) parts.remove(MAIN);
+        for (String p : also) parts.putIfAbsent(p, p.equals(MAIN) ? save : device(save));
         if (!backups.isDirectory() && !backups.mkdirs()) throw new IOException("cannot create " + backups);
         for (File p : parts.values()) if (inside(backups, p) || inside(p, backups)) throw new IOException("the backups folder " + backups + " and the save folder " + p + " overlap");
         cleanStale(backups, System.currentTimeMillis());
@@ -394,7 +397,11 @@ public final class SaveStore {
         want.user = userOf(save); want.who = userName(want.user);   // PEANUTS: whose save (userOf)
         try {
             if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
-            for (Map.Entry<String, File> e : parts.entrySet()) copyTree(e.getValue(), new File(tmp, e.getKey()));
+            for (Map.Entry<String, File> e : parts.entrySet()) {
+                File to = new File(tmp, e.getKey());
+                if (e.getValue().isDirectory() || !also.contains(e.getKey())) copyTree(e.getValue(), to);
+                else if (!to.mkdir()) throw new IOException("cannot create " + to);
+            }
             String d = want.diff(scan(tmp));
             if (d != null && running && want.diff(scanParts(parts)) != null) throw new IOException("the save changed while it was copied (" + d + ")");   // PEANUTS: a Commit, not a bad copy (backupRunning)
             if (d != null) throw new IOException("the copy does not match the save (" + d + ")");
@@ -475,7 +482,7 @@ public final class SaveStore {
             Restored r = new Restored();
             boolean any = false;
             for (File p : parts(save).values()) { String[] c = p.list(); if (c != null && c.length > 0) any = true; }
-            if (any) r.before = backupLocked(save, backups, stamp + BEFORE_RESTORE);
+            if (any) r.before = backupLocked(save, backups, stamp + BEFORE_RESTORE, src.parts.keySet());
             Map<File, File> pairs = new LinkedHashMap<>();   // target → its copy
             try {
                 for (Map.Entry<String, File> e : src.parts.entrySet()) {
@@ -820,7 +827,7 @@ public final class SaveStore {
         try { if (stamp.isFile()) last = new String(Files.readAllBytes(stamp.toPath()), StandardCharsets.UTF_8).trim(); } catch (IOException e) { /* backed up again */ }
         if (start.trim().equals(last)) return made;
         if (hasFiles(save) || hasFiles(device(save))) {
-            if (!sameAsNewest(save, backups)) made.add(backupLocked(save, backups, name + BEFORE_UPDATE));
+            if (!sameAsNewest(save, backups)) made.add(backupLocked(save, backups, name + BEFORE_UPDATE, java.util.Collections.emptySet()));
         }
         for (File o : others) if (hasFiles(o) && !sameAsNewest(o, backups)) made.add(backup(o, backups, name + BEFORE_UPDATE));
         File p = stamp.getParentFile();

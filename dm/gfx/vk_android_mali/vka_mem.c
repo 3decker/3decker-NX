@@ -2123,6 +2123,11 @@ void vka_mali_sync_invalidate_range(uint64_t addr, uint64_t size) {
     }
 }
 
+static inline void mali_up_copy(uint8_t *to, const void *from, size_t n) {   // 3DECKER-NX: the large copies' time, for the pace cost and [longframe] lines: FIFA 23 copies 115-156 MB a frame, and no line said how long it takes
+    if (n < 65536) { memcpy(to, from, n); return; }
+    uint64_t t0 = now_ns(); memcpy(to, from, n);
+    atomic_fetch_add_explicit(&g_m5b_diag.up_big_ns, now_ns() - t0, memory_order_relaxed); atomic_fetch_add_explicit(&g_m5b_diag.up_big_n, 1, memory_order_relaxed);
+}
 static void mali_sync_dir(uint64_t addr, uint64_t size, int to_gpu) {
     if (!V.mali_staging || !size) return;
     uint64_t cur = addr, rem = size;
@@ -2158,7 +2163,7 @@ static void mali_sync_dir(uint64_t addr, uint64_t size, int to_gpu) {
                         if (memcmp(shadow, (const void *)(uintptr_t)cur, (size_t)chunk) == 0)
                             atomic_fetch_add_explicit(&g_m5b_diag.up_unchanged_bytes[src], chunk, memory_order_relaxed);
                     }
-                    memcpy(shadow, (const void *)(uintptr_t)cur, (size_t)chunk);
+                    mali_up_copy(shadow, (const void *)(uintptr_t)cur, (size_t)chunk);
                     if (g_sg[i].mali_cached) mali_flush_range(g_sg[i].mem, off, chunk, g_sg[i].mem_size);
                     atomic_fetch_add_explicit(&g_m5b_diag.bytes_to_gpu, chunk, memory_order_relaxed);
                 } else {
@@ -2200,7 +2205,7 @@ static void mali_sync_dir(uint64_t addr, uint64_t size, int to_gpu) {
                     if (memcmp(shadow, (const void *)(uintptr_t)physical, (size_t)chunk) == 0)
                         atomic_fetch_add_explicit(&g_m5b_diag.up_unchanged_bytes[src], chunk, memory_order_relaxed);
                 }
-                memcpy(shadow, (const void *)(uintptr_t)physical, (size_t)chunk);
+                mali_up_copy(shadow, (const void *)(uintptr_t)physical, (size_t)chunk);
                 if (g_sg[j].mali_cached) mali_flush_range(g_sg[j].mem, off, chunk, g_sg[j].mem_size);
                 atomic_fetch_add_explicit(&g_m5b_diag.bytes_to_gpu, chunk, memory_order_relaxed);
             } else {

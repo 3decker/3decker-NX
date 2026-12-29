@@ -469,8 +469,8 @@ $(B)/t_account: t_account.c ../hle_account.c ../hle.h ../dm.h $(GAME_H) | $(B)
 # PEANUTS end
 # t_web_session: nn::web::OfflineWebSession taken over (hle_web_session.c; Super Mario 3D All-Stars' Sunshine pause menu page)
 run: $(B)/t_web_session
-$(B)/t_web_session: t_web_session.c ../hle_web_session.c ../hle.h ../dm.h $(GAME_H) | $(B)
-	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function $(GINC) -o $@ t_web_session.c
+$(B)/t_web_session: t_web_session.c t_web_session_front.c t_web_session_front.h ../front.h ../hle_web_session.c ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function $(GINC) -o $@ t_web_session.c t_web_session_front.c
 # t_vk_layers: the guest's instance layers less the Switch's own VK_LAYER_NN_* (dm/gfx/vk_android/vka_guest_layers.h)
 run: $(B)/t_vk_layers
 $(B)/t_vk_layers: t_vk_layers.c ../../gfx/vk_android/vka_guest_layers.h ../../gfx/vk_android/vka_guest_pool.h | $(B)
@@ -913,6 +913,11 @@ $(B)/t_longframe: t_longframe.c ../../gfx/nvn/nvn_longframe.h $(VKA)/vka_lfwait.
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_longframe.c -lpthread
 	$@
 run: $(B)/t_longframe
+# The replay's time by kind of record (vka_rectime.h), in the pace cost and [longframe] lines
+$(B)/t_rectime: t_rectime.c ../../gfx/nvn/nvn_obj.h $(VKA)/vka_rectime.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_rectime.c
+	$@
+run: $(B)/t_rectime
 # The replay's parallel deswizzle, whole uploads and changed bands (vka_upparts.h; DM_VK_UPLOAD_MT, DM_VK_BANDS_MT)
 $(B)/t_android_upparts: t_android_upparts.c $(VKA)/vka_upparts.h ../../gfx/tex/nvn_deswizzle.c ../../gfx/nvn/nvn_tex.c | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_upparts.c ../../gfx/tex/nvn_deswizzle.c ../../gfx/nvn/nvn_tex.c -lpthread

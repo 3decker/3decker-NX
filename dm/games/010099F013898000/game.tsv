@@ -34,6 +34,9 @@ present_interval	display
 net_ipv4_literal	on
 # ...and joins it over TCP or UDP on 127.0.0.1, inside this process (net_local.c). Nothing goes to a network
 net_local_sockets	on
+# 3DECKER-NX: no Play together. main imports nn::ldn, so the app started the game with the node of local play over IP (DM_COOP=auto); with that node net_local_sockets is not
+# used and every socket of the embedded server was refused, so the loading never ended (README.md, The loading never ends)
+local_play	0
 
 # ---- Shader split ----
 shader_groups	/preload/=preload /common/=common /.nrr/=nrr

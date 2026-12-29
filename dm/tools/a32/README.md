@@ -10,7 +10,13 @@ and Capstone on a PC and skip without them.
   upstream commit is in the file's header. Not edited by hand.
 - `decode.py`: the decoder, with dynarmic's matching order.
 
-Thumb code is not translated: a Thumb entry is reported as an error naming its address.
+Thumb code is not translated here: a Thumb entry is reported as an error naming its address. `dm/tools/a32t` translates it for
+the games whose profile has `a32_thumb on`. It runs this package unchanged and appends the Thumb code's translation and a list
+of its addresses to the code blob (the layout is in its `module.py`; `dm/host/a32/a32_rt.c` reads it), so the files' format is
+the same.
+
+Every `.py` file in this folder is part of the key of every prepared 32-bit game: a change to one has all of them prepared
+again. `dm/tools/a32t` is in the key of the games that use it only.
 
 ## Decoder coverage
 
@@ -47,7 +53,8 @@ read-only data and data at their module offsets. bss follows the image in memory
 `<name>.a32.log`: tab-separated lines with these keys:
 - `coverage`: translated text words over all text words.
 - `undef` / `undef_form`: reached words with no emitter, by form. Each becomes an `Exit.UNDEF` at run time.
-- `thumb`: odd targets found. They are not translated.
+- `thumb`: odd targets found. They are translated by `a32t` only (its log adds `thumb_entries`, the Thumb instructions with a
+  translation, and `thumb_undef_site`, those that stop at run time).
 - `unbounded_table_jumps`: table jumps whose bound was not found. Their cases are translated with the other words the walk
   did not reach (`module.leftovers`).
 - `undecoded_stops`: walks that met a word no pattern takes.

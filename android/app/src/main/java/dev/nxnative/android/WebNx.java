@@ -197,22 +197,99 @@ final class WebNx {
         "    var k = t.querySelector('[id$=\"_normal\"],[id$=\"_reverse\"]') ? 'RIGHT' : 'A';",
         "    window.__nxPad(k, true); window.__nxPad(k, false);",
         "  }",
-        "  document.addEventListener('mousedown', function (e) { if (item(e.target)) e.preventDefault(); }, true);",
+        "  document.addEventListener('mousedown', function (e) { if (!window.__nxPlain && item(e.target)) e.preventDefault(); }, true);",
         "  document.addEventListener('click', function (e) {",
-        "    var t = item(e.target); if (!t) return;",
+        "    var t = window.__nxPlain ? null : item(e.target); if (!t) return;",
         "    e.preventDefault(); e.stopPropagation();",
         "    if (document.activeElement === t) choose(t);",
         "    else if (walkTo(t)) setTimeout(function () { choose(t); }, " + TAP_AFTER_MOVE_MS + ");",
         "  }, true);",
         "})();");
 
+    /**
+     * For a page the game waits for (nn::web::ShowOfflineHtmlPage: Ni no Kuni's agreement and save slots), run after SHIM: a page of links made for the console's
+     * browser, which has no controller code of its own. The controller moves a focus over its links and buttons, or scrolls a page without them, A presses the one
+     * in focus, and the footer the console draws is drawn under the page, with the buttons the page gave a job. After igawa6/peanuts-native#3848's offline-page.js
+     * (murizada1, GPL-3.0-or-later)
+     */
+    static final String PLAIN = String.join("\n",
+        "(function () {",
+        "  if (window.__nxPlain || window.top !== window) return;",
+        "  window.__nxPlain = true;",
+        "  var host = window." + BRIDGE + ", keys = {}, order = ['L', 'R', 'X', 'Y', 'B', 'A'], at = -1, bar = null, timer = 0;",
+        "  function links() {",
+        "    return Array.prototype.filter.call(document.querySelectorAll('a[href],button,[onclick]'), function (e) { return !e.closest('#__nxbar') && e.offsetParent !== null; });",
+        "  }",
+        "  function mark(n, scroll) {",
+        "    var l = links(); if (!l.length) { at = -1; return; }",
+        "    at = Math.max(0, Math.min(n, l.length - 1));",
+        "    l.forEach(function (e, i) {",
+        "      var on = i === at, r = e.closest('section,li,tr');",
+        "      if (r && r.querySelectorAll('a[href],button').length === 1) {",   // the only link of its row: the whole row lights up
+        "        r.style.borderRadius = '10px'; r.style.background = on ? 'rgba(255,179,0,.20)' : ''; r.style.boxShadow = on ? 'inset 0 0 0 4px #ffb300' : '';",
+        "      } else { e.style.outline = on ? '5px solid #ffb300' : ''; e.style.outlineOffset = on ? '5px' : ''; }",
+        "      e.classList.toggle('focus', on);",
+        "    });",
+        "    l[at].focus({ preventScroll: true });",
+        "    if (scroll) l[at].scrollIntoView({ block: 'center' });",
+        "  }",
+        "  function press(k) {",   // true: the page took it
+        "    if (k in keys) { var f = keys[k] && keys[k].fn; if (typeof f === 'function') { try { f(); } catch (e) { if (host) host.log('footer ' + k + ': ' + e); } } return true; }",
+        "    if (k === 'A') { var l = links(); if (at >= 0 && l[at]) l[at].click(); return true; }",
+        "    return false;",
+        "  }",
+        "  function draw() {",
+        "    if (!bar) {",
+        "      bar = document.createElement('div'); bar.id = '__nxbar'; bar.dir = 'ltr';",
+        "      bar.setAttribute('style', 'position:fixed;left:0;right:0;bottom:0;height:56px;line-height:56px;z-index:99999;background:rgba(20,20,20,.9);color:#fff;'",
+        "        + 'font:24px sans-serif;text-align:right;padding:0 28px;box-sizing:border-box');",
+        "      document.documentElement.appendChild(bar);",
+        "    }",
+        "    bar.textContent = '';",
+        "    order.forEach(function (k) {",   // A and B without a word of the page's have none: only the page knows its language
+        "      var a = k in keys ? keys[k] : (k === 'A' && links().length) || k === 'B' ? { label: '' } : null; if (!a) return;",
+        "      var s = document.createElement('span'), b = document.createElement('b');",
+        "      s.setAttribute('style', 'display:inline-block;margin-left:34px;line-height:56px;cursor:pointer');",
+        "      b.textContent = k;",
+        "      b.setAttribute('style', 'display:inline-block;min-width:34px;height:34px;line-height:34px;border-radius:17px;background:#fff;color:#141414;'",
+        "        + 'text-align:center;margin-right:10px;padding:0 6px;box-sizing:border-box');",
+        "      s.appendChild(b); s.appendChild(document.createTextNode(a.label || (k === 'B' ? '\\u21A9' : k === 'A' ? '\\u2713' : '')));",
+        "      s.addEventListener('click', function () { if (!press(k) && k === 'B' && host) host.back(); });",
+        "      bar.appendChild(s);",
+        "    });",
+        "  }",
+        "  var footer = window.nx.footer;",
+        "  footer.setAssign = function (k, label, f) { keys[String(k).toUpperCase()] = { label: label, fn: f }; draw(); };",
+        "  footer.unsetAssign = function (k) { keys[String(k).toUpperCase()] = null; draw(); };",   // null: the button does nothing, as on the console
+        "  window.nx.canHistoryBack = function () { return false; };",
+        "  function move(d) { if (links().length) mark(at < 0 ? 0 : at + d, true); else window.scrollBy(0, d * 150); }",
+        "  window.__nxPad = function (k, down) {",
+        "    k = String(k).toUpperCase(); var d = k === 'UP' || k === 'LEFT' ? -1 : k === 'DOWN' || k === 'RIGHT' ? 1 : 0;",
+        "    if (d) {",   // a direction held repeats
+        "      clearTimeout(timer); if (!down) return true;",
+        "      move(d); var again = function () { move(d); timer = setTimeout(again, 130); }; timer = setTimeout(again, 380);",
+        "      return true;",
+        "    }",
+        "    return down ? press(k) : true;",
+        "  };",
+        "  window.__nxBack = function () { return press('B'); };",
+        "  var style = document.createElement('style');",   // the page ends where the footer starts, as on the console
+        "  style.textContent = 'html{box-sizing:border-box;padding-bottom:56px!important}';",
+        "  document.documentElement.appendChild(style);",
+        "  window.addEventListener('load', function () { mark(0, false); draw(); });",
+        "})();");
+
+    /** What a page the game waits for may reach: its own files (a web socket is a request WebApplet's client never sees) */
+    static final String POLICY = "default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'";
 
     /**
      * An HTML file with the stand-in and the button icons' font first (after the head tag when there is one, else before everything) and VIEWPORT last in the
      * head (before its end tag; without one, with the stand-in), as UTF-8
      */
-    static byte[] inject(byte[] html) {
-        String s = new String(html, StandardCharsets.UTF_8), tag = "<script>" + SHIM + "</script>" + FONT_CSS;
+    static byte[] inject(byte[] html) { return inject(html, false); }
+    /** plain: a page the game waits for, PLAIN after the stand-in */
+    static byte[] inject(byte[] html, boolean plain) {
+        String s = new String(html, StandardCharsets.UTF_8), tag = "<script>" + SHIM + (plain ? "\n" + PLAIN : "") + "</script>" + FONT_CSS;
         int at = 0, h = find(s, "<head", true);
         if (h >= 0) { int e = s.indexOf('>', h); if (e >= 0) at = e + 1; }
         else { int d = find(s, "<!doctype", false); if (d >= 0) { int e = s.indexOf('>', d); if (e >= 0) at = e + 1; } }
@@ -324,5 +401,5 @@ final class WebNx {
     }
 
     /** OfflineExitReason values the host passes on (hle_web_session.c): 0 = the page closed without a choice (the host answers as it would without a page) */
-    static final int EXIT_NO_CHOICE = 0, EXIT_REQUESTED = 3, EXIT_CALLBACK_URL = 4;
+    static final int EXIT_NO_CHOICE = 0, EXIT_BACK = 2, EXIT_REQUESTED = 3, EXIT_CALLBACK_URL = 4;
 }

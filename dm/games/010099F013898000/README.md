@@ -1,6 +1,6 @@
 # World War Z (`010099F013898000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010099F013898000) (76fe0d3b, by seedds; MIT), not yet tested in 3decker-NX (sin probar) as it is now: in 2.0.0 and 2.0.1 it closed on its first load ([Memory](#memory)); with 2.0.2 three reports pass it and the picture stops later ([The picture stops](#the-picture-stops)). The runs below are its author's, on a Mac: M6 Mac: the first rooftop of the New York episode at 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010099F013898000) (76fe0d3b, by seedds; MIT), not yet tested in 3decker-NX (sin probar) as it is now: in 2.0.0 and 2.0.1 it closed on its first load ([Memory](#memory)); with 2.0.2 and 2.0.3 it passes it, and the loading of a match never ended ([The loading never ends](#the-loading-never-ends)): cause found, the fix has not run on a phone. The runs below are its author's, on a Mac: M6 Mac: the first rooftop of the New York episode at 60 fps.
 >
 > - Only the update 1.0.8 (`v458752`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -24,22 +24,21 @@ The shader split reads 47 indexed caches from `preload/paks/client/initial.pak`.
 - **Fix:** `address_space 39`, the Switch's own 64 GiB alias region, reserved without commit ([The Switch's alias region for a 39-bit address space](../../../peanuts-docs/reference/memory.md#the-switchs-alias-region-for-a-39-bit-address-space)), and no `stdalloc_cap`. The type is inferred, there are no game files here to read the NPDM: the game asks for one region of 8 GiB at its start, more than the alias region of a 36-bit process (6 GiB) holds.
 - The host does not check the game's address for it: a refused region stays the game's to notice, as on the console.
 
-## The picture stops
+## The loading never ends
 
-**Open.** 2.0.2, Adreno 830 (#3659, #3662: one phone; #3668): 105 to 118 s in, from a scene at 60 fps, no more frames come while the sound goes on, until the player leaves.
+**Cause found in the logs and the code; the fix has not run on a phone.** 2.0.2 and 2.0.3, Adreno and Mali (#3659, #3662, #3668, #3724, #3794, #3844, #3850, #3916): when a match loads, the picture stops or a loading screen goes on for ever, with the sound on and no error, until the player leaves.
 
-What the three logs show:
+- The campaign's server runs inside the game and needs sockets of its own ([Offline campaign](#offline-campaign)). `net_local_sockets on` gives them, but not while the node of local play over IP is up (`net_local.h` `dm_lsk_on`).
+- The app starts that node for every game whose `main` imports `nn::ldn` and has no `local_play 0` (`LocalStart.hold`, "ready start": `DM_COOP=auto`). World War Z imports it, so the key never worked on a phone. The author's Mac has no such start.
+- The node gives datagram sockets only while the game is in local wireless, and never TCP (`coop_vnet_socket`): the server's sockets were refused with ENETDOWN, it never said it was ready, and the main thread waited for it.
 
-- No crash, no `[RED]` line and nothing about a GPU fence in the lines sent: the last frames are ordinary ones. (The middle of each log is not in the reports.)
-- The picture stops as the network thread `netRedstoneInte` (0x1032) starts: one thread stack is mapped (`MapMemory … +0x20000`) after the last frame line, and in #3668 the thread's yields, counted back, begin within a second of it. It does not spin: 830 to 900 yields a second at 35 to 46 ms of CPU a second, a loop that looks about once a millisecond. `DLL_SERVER_MAIN` (0x1020), the embedded server, runs too (12 to 20 ms a second).
-- The main thread and `gsRenderMng`, the busiest until then, drop out of the list of threads that use CPU: they wait. No line says for what.
-- #3668 lists the services asked for: the only name lookups (3, `nnsocketGetHostByNameWithOptions`, each with a server name and a refused socket call, so the online sign-in) came 102 s before the end, some 20 s before the picture stopped. No lookup the host serves came with the stop.
+What shows it in the logs: every one of these starts has `DM_COOP=auto`; #3428 has `coop: co-op node up` for this `main`; the frame lines of #3659, #3662, #3668, #3724, #3794, #3850 and #3916 say `fallback: local play`, printed only with the node. In #3916 (2.0.3) the server's address lookup is answered, then the main thread waits 36.7 s (return address `main+0x12ebb4c`) while `DLL_SERVER_MAIN` yields 2,150 times a second, and the line about the game's own sockets, which `net_local_sockets` always prints there, is missing. `test_net_local_names.py` repeats that start with the real node: lookup answered, both kinds of socket refused; without the node the server's socket opens and binds.
 
-That is how its author describes the campaign before the local server worked: the main thread waits for the server's ready event ([Offline campaign](#offline-campaign)). That it is the same wait here is likely, not shown.
+**Fix:** `local_play 0`: the app starts the game with `DM_COOP=off`. It costs Play together for this game, which nobody had reported working; whether its local wireless works over IP is unknown. `DM_COOP=auto` in the game's Extra environment gives the earlier start back, and `DM_COOP=off` there is the same fix in 2.0.2 and 2.0.3.
 
-**Found in the code:** the local sockets lacked five of the SDK's names for them, which the author's host has: `nn::socket::GetHostByName`, `nnsocketSendTo`, `nnsocketRecvFrom`, `nnsocketRead` and `nnsocketWrite`. They ran the SDK's own code, which knows neither these sockets nor that the library was never started. They are the host's now, for a profile with `net_local_sockets` (`hle_net.c` `dm_net_force`). Whether the game calls them is not known, there are no game files here: a log says `socket: … is the host's` for each one it imports. Not run on a phone.
+The five names 2.0.3 added (`hle_net.c` `dm_net_force`) were needed too: `nn::socket::GetHostByName` is the lookup #3916 makes.
 
-**What the next log says by itself:** once no frame has come for 10 s, the 30 s report adds `no new picture for … s:` lines: what the main thread, the drawing thread and the two busiest wait for, with the return addresses on their stacks, and the open sockets with their ports, datagrams, last failed call and lookups (`hle_thread.c` `still_report`). `DM_STALL_DUMP=10` lists every thread, for more.
+**What the next log says by itself:** `[asked]` at the end lists `own socket`, with how many the game made. If a picture still stops, `no new picture for … s: the game's own sockets:` lists them with their ports, datagrams and last failed call.
 
 ## Found on this game
 

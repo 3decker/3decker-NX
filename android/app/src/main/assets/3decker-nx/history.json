@@ -3966,6 +3966,10 @@
    "console": "Switch 1",
    "name": "Terraria"
   },
+  "0100E5600D446000": {
+   "console": "Switch 1",
+   "name": "Ni no Kuni: Wrath of the White Witch"
+  },
   "0100E5600EE8E000": {
    "console": "Switch 1",
    "name": "Atelier Escha & Logy: Alchemists of the Dusk Sky DX"
@@ -4584,6 +4588,35 @@
   }
  },
  "entries": [
+  {
+   "id": "2.0.4-world-war-z-carga-sin-fin",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "010099F013898000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La carga de la partida ya debería terminar: la app le quitaba al juego la conexión con su propio servidor, el que lleva dentro para la campaña. A cambio, «Jugar juntos» no está disponible en este juego. En prueba, no tenemos el juego.",
+    "pt": "O carregamento da partida agora deve terminar: o app tirava do jogo a conexão com seu próprio servidor, o que ele traz dentro para a campanha. Em troca, «Jogar juntos» não está disponível neste jogo. Em teste, não temos o jogo.",
+    "en": "Loading a match should now finish: the app was cutting the game off from its own server, the one it carries inside for the campaign. In exchange, Play together is not available for this game. Being tested, we do not have the game."
+   },
+   "area": "juego",
+   "reports": [
+    3659,
+    3662,
+    3668,
+    3724,
+    3794,
+    3844,
+    3850,
+    3916
+   ]
+  },
   {
    "id": "2.0.4-tiron-cada-60",
    "version": "2.0.4",
@@ -5230,6 +5263,24 @@
    ]
   },
   {
+   "id": "2.0.4-perfil-ni-no-kuni-wrath-of-the-white-witch",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100E5600D446000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Su acuerdo inicial y su lista de partidas son páginas del propio juego: Android System WebView tiene que estar activado.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O acordo inicial e a lista de partidas salvas são páginas do próprio jogo: o Android System WebView precisa estar ativado.",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». Its agreement and its save list are pages of the game itself: Android System WebView has to be turned on."
+   }
+  },
+  {
    "id": "2.0.4-perfil-needy-streamer-overload",
    "version": "2.0.4",
    "date": "-",
@@ -5770,6 +5821,40 @@
    ]
   },
   {
+   "id": "2.0.4-partida-importar-incompleta",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el zip o la carpeta de una partida llega incompleto, la app ya no lo importa y te dice por qué. Antes podía importar una partida a la que le faltaban archivos. En prueba.",
+    "pt": "Se o zip ou a pasta de um jogo salvo chega incompleto, o app não importa mais e diz por quê. Antes podia importar um jogo salvo com arquivos faltando. Em teste.",
+    "en": "If a save's zip or folder arrives incomplete, the app no longer imports it and tells you why. Before, it could import a save with files missing. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.0.4-partida-deshacer-restauracion",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya puedes deshacer una restauración cuando la copia traía datos de la consola y tu partida no los tenía. Antes la app se negaba. Tus partidas y copias de siempre siguen sirviendo. En prueba.",
+    "pt": "Agora dá para desfazer uma restauração quando a cópia trazia dados do console e o seu jogo salvo não os tinha. Antes o app recusava. Seus jogos salvos e cópias de sempre continuam valendo. Em teste.",
+    "en": "You can now undo a restore when the backup held console data and your save had none. The app refused before. Your existing saves and backups still work. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "2.0.4-n64-botones",
    "version": "2.0.4",
    "date": "-",
@@ -5848,6 +5933,23 @@
    ]
   },
   {
+   "id": "2.0.4-mali-efectos-descriptores",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con gráficos Mali, un efecto calculado justo después de preparar una imagen podía usar datos que no eran suyos y verse mal. Está corregido, pero no está probado con ningún juego: cuéntanos si algo se ve distinto.",
+    "pt": "Em telefones com gráficos Mali, um efeito calculado logo depois de preparar uma imagem podia usar dados que não eram dele e aparecer errado. Está corrigido, mas não foi testado com nenhum jogo: conte se algo aparece diferente.",
+    "en": "On phones with Mali graphics, an effect computed right after a picture was prepared could use data that was not its own and look wrong. It is corrected, but not tested with any game: tell us if anything looks different."
+   },
+   "area": "drivers"
+  },
+  {
    "id": "2.0.4-lego-star-wars-efectos",
    "version": "2.0.4",
    "date": "-",
@@ -5909,6 +6011,36 @@
     "en": "You can tilt with L2 and R2, or with the right stick, if your controller has no motion. It is in Controls > Tilt with buttons, for other games too, and comes off. Being tested."
    },
    "area": "controles"
+  },
+  {
+   "id": "2.0.4-fifa-mali-tirones",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "01001C8016B4E000",
+    "0100F7B002340000",
+    "0100C49025D3E000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con gráficos Mali, debería haber menos tirones cuando el juego prepara camisetas, caras y otras imágenes. No está probado con el juego: cuéntanos si notas la diferencia o si alguna imagen se ve mal.",
+    "pt": "Em telefones com gráficos Mali, deve haver menos travadinhas quando o jogo prepara camisas, rostos e outras imagens. Não foi testado com o jogo: conte se notou a diferença ou se alguma imagem ficou errada.",
+    "en": "On phones with Mali graphics there should be less stutter when the game prepares shirts, faces and other pictures. Not tested with the game: tell us if you notice the difference or if any picture looks wrong."
+   },
+   "reports": [
+    3811,
+    3712,
+    3769,
+    3699,
+    3635,
+    3528,
+    3752,
+    3784
+   ]
   },
   {
    "id": "2.0.4-core-keeper-preparacion",

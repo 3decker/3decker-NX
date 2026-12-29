@@ -2696,6 +2696,10 @@ static void tex_masks(vka_shader *const sh[VKA_NSTAGE], uint64_t tu[5], uint64_t
 // are the same word for word skips its push. Pushed descriptors stay bound across draws and pipeline binds while the layout stays
 // the same (Vulkan's pipeline layout compatibility); a new command buffer or a set bound in their place forgets them (vka_dyn_invalidate, bind_sets)
 static struct { uint64_t *w; size_t n, cap; } g_pd[2];
+// 3DECKER-NX: the decoders of the textures (vka_bc_gpu.c, vka_astc_gpu.c) push two buffers of their own through another layout. Recorded between the game's dispatches (a pass that
+// drew a compressed texture's blocks: bcrt_flush; a copy; a texture given back from ASTC) they left push_same with a set that is no longer bound: the next dispatch with the same
+// descriptors was skipped its push, or pushed only what changed, and ran on the decoder's buffers. Most uploads record in a command buffer of their own: nothing is lost there
+void vka_dyn_push_lost(VkCommandBuffer cb) { if (cb == g_cb) g_pd[1].n = 0; }
 static uint64_t g_pd_skip, g_pd_push, g_pd_skip_all, g_pd_push_all, g_pd_delta_w, g_pd_delta_all;
 // The replay statistics' line: driver segments bound again (DM_VK_DRV_MEMO) and pushes skipped since the last line
 void vka_drv_memo_stats(char *b, size_t n) {

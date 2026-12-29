@@ -1297,7 +1297,7 @@ def cpk_shaders(path, rel, ents, out):
         try: d = cpk.read(path, e)
         except (ValueError, IndexError) as x:   # a compression cpk.py does not decode: the entry is left out, and the split goes on
             print(f'[RED] /{rel}/{e[0]}: {x}; not scanned', flush=True); continue
-        asset = unityfs.bundle_payload(d) if COMMON is not None else None
+        asset = unityfs.bundle_payload(d) if COMMON is not None and GENERIC else None   # (a curated profile's tables were made without them: a row more, and Prepare refuses the dump)
         if asset is None: scan_blob(d, f'/{rel}/{e[0]}', out); continue
         member = []   # a Unity bundle (Ace Angler: Fishing Spirits, by nxnative's notes); one without type trees takes unityfs.py's layouts at once
         try: pairs |= unity_shaders(asset, f'/{rel}/{e[0]}', member, {**{k: unityfs.known_tree(*k) for k in unityfs.KNOWN_TREES}, **(TREES or {})})
@@ -5031,7 +5031,7 @@ def scan_buffer(d, path, rel, head, found, trees):
         else:
             d = xnb_decompress(d)
     import unityfs
-    if COMMON is not None and (bundle := unityfs.bundle_payload(d)) is not None: d = bundle   # (one behind a short prefix or an XOR mask too)
+    if COMMON is not None and GENERIC and (bundle := unityfs.bundle_payload(d)) is not None: d = bundle   # (one behind a short prefix or an XOR mask too; not for a curated profile, whose tables were made without them)
     if d[:8] == unityfs.UNITYFS or (d[8:11] == b'\0\0\0' and unityfs.is_serialized(d)):
         try: pairs = unity_shaders(d, '/' + rel, found, trees if not TREES else dict(TREES))
         except unityfs.NoTree: return rel, {}, set(), 'defer'
