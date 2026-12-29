@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	La lista de juegos de Acerca de tiene ahora todos los juegos de Switch 1 con perfil; antes le faltaba la mayoría. También avisa que muchos están sin probar y dónde ver lo que sabemos de cada uno. En prueba.
+pt	A lista de jogos em Sobre agora tem todos os jogos de Switch 1 com perfil; antes faltava a maioria. Ela também avisa que muitos não foram testados e onde ver o que sabemos de cada um. Em teste.
+en	The list of games in About now has every Switch 1 game with a profile; most were missing before. It also says that many are untested and where to see what we know about each one. Being tested.
+source	peanuts/scripts/games_catalog.py (249 to 998 cards), AboutPage.games; not run on a phone

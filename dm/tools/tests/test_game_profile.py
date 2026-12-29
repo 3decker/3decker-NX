@@ -26,6 +26,28 @@ def header(rows):
     return r.returncode, (r.stderr + r.stdout).strip()
 
 
+class GamesDirs(unittest.TestCase):   # 3DECKER-NX: DM_GAMES_DIR is split where the tools that set it join it (os.pathsep), so a profile folder on another drive than this tree is found
+    ENGINES = ('dm/games/game.py', 's2/dm/games/game.py')
+
+    def folders(self, script, value, sep):
+        """extra_dirs() of that game.py where the path separator is sep: a Windows value can be checked on any system"""
+        code = ('import os, runpy, sys; sys.path.insert(0, os.path.dirname(sys.argv[1])); os.pathsep = sys.argv[2]; '
+                'print("\\n".join(map(str, runpy.run_path(sys.argv[1], run_name="game")["extra_dirs"]())))')
+        r = subprocess.run([sys.executable, '-c', code, str(REPO / script), sep], env=dict(os.environ, DM_GAMES_DIR=value, PYTHONUTF8='1'), capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout.splitlines()
+
+    def test_drive_letters_are_not_cut(self):
+        for script in self.ENGINES:
+            with self.subTest(script=script):
+                self.assertEqual(self.folders(script, r'C:\work\profile;E:\other', ';'), [r'C:\work\profile', r'E:\other'])
+
+    def test_colon_where_it_is_the_separator(self):
+        for script in self.ENGINES:
+            with self.subTest(script=script):
+                self.assertEqual(self.folders(script, 'work:other', ':'), ['work', 'other'])
+
+
 class PsoGPU(unittest.TestCase):
     def test_valid_tokens(self):
         for rows in ('', 'pso_mtl4\ton\npso_gpu\tg18p\n', 'pso_mtl4\ton\npso_gpu\tapplegpu_g19p\n',   # without the key: the header is made as before, no message

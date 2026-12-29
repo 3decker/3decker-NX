@@ -19,7 +19,7 @@ The test app starts empty: it needs its own keys, firmware and game folders (the
 `release.ps1` does every step in order and stops at the first one that fails. Without `-Publish` it is a dry run: it checks and builds, nothing is tagged,
 pushed or uploaded.
 
-1. Put the release date in the in-app changelog heading (`## <version> (<date>)`), run `python peanuts/scripts/issue_forms.py`, commit.
+1. Put the release date in the in-app changelog heading (`## <version> (<date>)`), run `python peanuts/scripts/issue_forms.py` and `python peanuts/scripts/games_catalog.py --refresh`, commit.
    Write the notes with `docs/release-notes-template.md` and check them: `python -I tools/release/lint_notes.py --version <version>` (and the GitHub
    notes file: `python -I tools/release/lint_notes.py <notes file>`). A FAIL stops `release.ps1`; read the WARN lines too.
    Then the public pages' own texts, which nobody can write for you:

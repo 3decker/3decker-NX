@@ -209,6 +209,8 @@ final class AboutPage {
         LinearLayout results = new LinearLayout(a);
         results.setOrientation(LinearLayout.VERTICAL);
         body.addView(searchField(a, results, wide), PUi.fill());
+        // 3DECKER-NX: a long list reads as games that work; the one page with each game's status and the players' reports is GameFinder
+        PUi.add(body, PUi.small(a, "These are the Switch 1 games with a profile in this app. Many are untested: Settings › Help › Does my game work? says what we know about each one."), 8);
         PUi.add(body, results, 12);
         results(a, results, wide);
     }

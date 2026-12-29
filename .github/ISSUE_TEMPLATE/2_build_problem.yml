@@ -261,6 +261,7 @@ body:
         - "Contra: Operation Galuga 1.0.2 (0100CF401A98E000)"
         - "Core Keeper 1.3.0.5 (010070201D1BA000)"
         - "COTTON Fantasy 1.00 (0100F67016E1E000)"
+        - "Cotton Reboot High Tension! 1.0.6 (010050001F7E4000)"
         - "Cotton Reboot! 1.0.2 (01005E8013CD8000)"
         - "Cozy Land 1.0.0 (0100777022394000)"
         - "Crash Bandicoot 4: It's About Time 1.2 (010073401175E000)"
@@ -1193,7 +1194,6 @@ body:
         - "Zombie Army 4: Dead War 1.1.0 (01000BF0152FA000)"
         - "Zombie Army 4: Dead War 1.0.0 (01000BF0152FA000)"
         - "Ōkami HD 1.0.0 (0100276009872000)"
-        - "コットンリブート ハイテンション！ 1.0.6 (010050001F7E4000)"
         - "One of these games, but another update or the base game (say which below)"
         - "Another game the app supports, or a Switch 2 game (say which below; not for requests)"
     validations:
