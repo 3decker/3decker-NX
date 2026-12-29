@@ -271,6 +271,16 @@ def cmd_title(game, s1, s2):
     out({'title': tid, 'side': side, 'program': program, 'members': [m for m, _ in members]})
 
 
+def runtime_shaders(d, rows):
+    """Whether the game compiles shaders with its own compiler while it runs, which only a phone can save (game.tsv glslc_outputs; rows of shader_map.tsv whose source is a
+    /glslc_capture/ file, less those shader_optional.tsv lets a dump lack): no split finds them, so a PC cannot build the profile's library"""
+    if any(k.startswith('guest_') for k in rows): return False   # no NVN library to build
+    if 'glslc_outputs' in rows: return True
+    table = lambda n: [l.split('\t') for l in (d / n).read_text(encoding='utf-8', errors='replace').splitlines() if l and not l.startswith('#')] if (d / n).is_file() else []
+    keys = {c[3] for c in table('shader_map.tsv') if len(c) > 4 and c[0].endswith('.bin') and c[4].startswith('/glslc_capture/')}
+    return bool(keys - {c[0] for c in table('shader_optional.tsv')})
+
+
 def cmd_profile(tools, tid):
     """What the PC needs to know of a profile before it starts: its name, its shader set (a selected set: shader_seen.tsv) and whether its shaders sit in Unreal paks"""
     d = Path(tools) / 'dm/games' / tid
@@ -280,7 +290,7 @@ def cmd_profile(tools, tid):
     text = (d / 'game.tsv').read_text(encoding='utf-8', errors='replace').lower()
     unreal = any(x in (rows.get('romfs_marker', '') + rows.get('zip_store', '')).lower() for x in ('.ucas', '.utoc', '.pak'))
     out({'name': rows.get('name', tid), 'unreal': unreal, 'oodle_note': 'oodle' in text, 'selected_set': (d / 'shader_seen.tsv').is_file(),
-         'guest_vulkan': 'guest_vulkan' in rows or 'guest_spirv' in rows, 'has_shader_map': (d / 'shader_map.tsv').is_file(),
+         'guest_vulkan': 'guest_vulkan' in rows or 'guest_spirv' in rows, 'has_shader_map': (d / 'shader_map.tsv').is_file(), 'runtime_shaders': runtime_shaders(d, rows),
          # its shader tables come from the player's dump (ShaderLibs.adoptSplitTables, on the phone only)
          'tables_from_dump': not (d / 'shader_map.tsv').is_file() and 'no nvn shaders' not in text and not any(k.startswith('guest_') for k in rows)})
 

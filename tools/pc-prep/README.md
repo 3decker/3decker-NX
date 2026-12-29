@@ -55,6 +55,8 @@ The first run of each app version also unpacks that APK's tools and builds its t
 - **Unreal games with Oodle compression** (for example Yoshi and the Mysterious Book) cannot have their shaders split on Windows:
   there is no Oodle decoder for Windows. The script says so. Run it with `-CodeOnly` to make the pack without its shaders (the
   code rewrite, the slow part for such games, works on the PC), copy it to the phone, and let the phone's Prepare build the shaders.
+- **Games that make shaders while they run** (for example Rita's Rewind or Fire Emblem: Three Houses) are the same case: only the phone can save
+  those shaders. The script says so before it starts; `-CodeOnly` makes the code here.
 - Nothing is written beside your game: the tools' work files go to `3decker-pc\games\<title ID>-work` on the game's drive, next to a link
   to the game (removing `3decker-pc\games` never removes the game itself). That drive needs a few GB free per game.
 - Each run writes a log to `3decker-pc\logs\` on the same drive.

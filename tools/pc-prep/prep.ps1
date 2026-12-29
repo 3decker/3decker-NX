@@ -201,6 +201,9 @@ $prof = Invoke-Py @('profile', $tools, $title)
 if ($prof.tables_from_dump) {
     Stop-Prep "$($prof.name) gets its shader list from your own copy of the game, and only the phone does that for now: prepare it in the app."
 }
+if ($prof.runtime_shaders -and -not $CodeOnly -and -not $PushOnly) {   # known before the work: the pack would stop at its shaders, minutes later
+    Stop-Prep "$($prof.name) makes shaders with its own compiler while it runs, and only the phone can save them: the PC cannot build this game's shaders. Run again with -CodeOnly (the code rewrite works), copy it to the phone, and let the phone build the shaders."
+}
 Say "game $title $($prof.name)$(if ($program) { ", program $program" }) -> $sideName tools $([IO.Path]::GetFileName($tools)), shader library v-$($sf.NX_DMSH_VK_CHAIN)"
 if (-not $Out) { $Out = "$Root\packs\$title" }
 $Out = [IO.Path]::GetFullPath($Out)
