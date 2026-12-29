@@ -4595,9 +4595,9 @@
     "todas"
    ],
    "text": {
-    "es": "En algunos juegos había un tirón pequeño cada 60 imágenes, más o menos una vez por segundo a 60 fps. Era un repaso de la memoria que detenía el juego. Ahora ese repaso se hace aparte o repartido entre varias imágenes. Falta comprobarlo en un teléfono: si sigues notando el tirón, envía un reporte.",
-    "pt": "Em alguns jogos havia uma travadinha a cada 60 quadros, mais ou menos uma vez por segundo a 60 fps. Era uma verificação da memória que parava o jogo. Agora ela é feita à parte ou dividida entre vários quadros. Falta conferir em um celular: se você ainda notar a travadinha, envie um relatório.",
-    "en": "Some games had a small hitch every 60 frames, about once a second at 60 fps. It was a check of the memory that held the game up. It is now done on the side or spread over several frames. It still has to be checked on a phone: if you still notice the hitch, send a report."
+    "es": "En algunos juegos había un tirón pequeño cada 60 imágenes, más o menos una vez por segundo a 60 fps. Era un repaso de la memoria que detenía el juego. Ahora ese repaso se hace aparte o repartido entre varias imágenes, así que el tirón debería desaparecer o notarse menos. Falta comprobarlo en un teléfono: si sigues notando el tirón, envía un reporte.",
+    "pt": "Em alguns jogos havia uma travadinha a cada 60 quadros, mais ou menos uma vez por segundo a 60 fps. Era uma verificação da memória que parava o jogo. Agora ela é feita à parte ou dividida entre vários quadros, então a travadinha deve sumir ou ser menos notada. Falta conferir em um celular: se você ainda notar a travadinha, envie um relatório.",
+    "en": "Some games had a small hitch every 60 frames, about once a second at 60 fps. It was a check of the memory that held the game up. It is now done on the side or spread over several frames, so the hitch should be gone or smaller. It still has to be checked on a phone: if you still notice the hitch, send a report."
    },
    "area": "app",
    "reports": [
@@ -5797,9 +5797,9 @@
     "todas"
    ],
    "text": {
-    "es": "El movimiento de los controles de PlayStation y Nintendo se lee en la posición correcta. También si sus sensores tardan en aparecer. Si usabas Invertir movimiento para corregirlo, el juego te pregunta una vez si quieres quitarlo. La página Controles dice si tu control no da movimiento. En prueba.",
-    "pt": "O movimento dos controles de PlayStation e Nintendo é lido na posição certa. Também se os sensores demoram a aparecer. Se você usava Inverter movimento para corrigir, o jogo pergunta uma vez se quer desligar. A página Controles diz se o seu controle não dá movimento. Em teste.",
-    "en": "The motion of PlayStation and Nintendo controllers is read the right way up. Also when their sensors are slow to appear. If you used Invert motion to correct it, the game asks you once whether to turn it off. The Controllers page says when a controller gives no motion. Being tested."
+    "es": "El movimiento de los controles de PlayStation y Nintendo debería leerse en la posición correcta. También si sus sensores tardan en aparecer. Si usabas Invertir movimiento para corregirlo, el juego te pregunta una vez si quieres quitarlo. La página Controles dice si tu control no da movimiento. En prueba.",
+    "pt": "O movimento dos controles de PlayStation e Nintendo deve ser lido na posição certa. Também se os sensores demoram a aparecer. Se você usava Inverter movimento para corrigir, o jogo pergunta uma vez se quer desligar. A página Controles diz se o seu controle não dá movimento. Em teste.",
+    "en": "The motion of PlayStation and Nintendo controllers should be read the right way up. Also when their sensors are slow to appear. If you used Invert motion to correct it, the game asks you once whether to turn it off. The Controllers page says when a controller gives no motion. Being tested."
    },
    "area": "controles"
   },
@@ -5814,9 +5814,9 @@
     "todas"
    ],
    "text": {
-    "es": "Los juegos preparados con mods siguen abriendo después de actualizar la app. Si los hiciste con la versión 1.7.2 o una posterior, no hace falta volver a hacerlos. En prueba.",
-    "pt": "Os jogos preparados com mods continuam abrindo depois de atualizar o app. Se você os fez com a versão 1.7.2 ou uma posterior, não precisa refazê-los. Em teste.",
-    "en": "Games prepared with mods still open after an update of the app. If you made them with version 1.7.2 or a later one, there is no need to make them again. Being tested."
+    "es": "Los juegos preparados con mods deberían seguir abriendo después de actualizar la app. Si los hiciste con la versión 1.7.2 o una posterior, no debería hacer falta volver a hacerlos. En prueba.",
+    "pt": "Os jogos preparados com mods devem continuar abrindo depois de atualizar o app. Se você os fez com a versão 1.7.2 ou uma posterior, não deve precisar refazê-los. Em teste.",
+    "en": "Games prepared with mods should still open after an update of the app. If you made them with version 1.7.2 or a later one, there should be no need to make them again. Being tested."
    },
    "area": "app"
   },
@@ -5933,9 +5933,9 @@
     "todas"
    ],
    "text": {
-    "es": "La actualización rápida ya no se pide una y otra vez: pasaba cuando a tus archivos del juego les faltan algunos gráficos que la app conoce. Puede pedirla una última vez. No está probado con el juego.",
-    "pt": "A atualização rápida não é mais pedida repetidamente: isso acontecia quando faltam nos seus arquivos do jogo alguns gráficos que o app conhece. Pode pedi-la uma última vez. Não foi testado com o jogo.",
-    "en": "The quick update is no longer asked for again and again: it happened when your game files lack some graphics the app knows. It may ask one last time. Not tested with the game."
+    "es": "La actualización rápida ya no debería pedirse una y otra vez: pasaba cuando a tus archivos del juego les faltan algunos gráficos que la app conoce. Puede pedirla una última vez. No está probado con el juego.",
+    "pt": "A atualização rápida não deve mais ser pedida repetidamente: isso acontecia quando faltam nos seus arquivos do jogo alguns gráficos que o app conhece. Pode pedi-la uma última vez. Não foi testado com o jogo.",
+    "en": "The quick update should no longer be asked for again and again: it happened when your game files lack some graphics the app knows. It may ask one last time. Not tested with the game."
    },
    "reports": [
     3859,
