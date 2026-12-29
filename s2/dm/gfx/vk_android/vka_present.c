@@ -34,7 +34,7 @@
 #include <strings.h>
 #include <time.h>
 
-__attribute__((weak)) void dm_guest_frame_tick(void) {}
+__attribute__((weak)) void dm_guest_frame_tick(void) {}   // hle_nvn.c's present calls it; the host's is in hle_os.c
 int nvn_game_fps(void);   // hle_nvn.c: the game's own frame rate (60, 30 on present interval 2, or the host's cap)
 
 // ---------- The window ----------
@@ -1214,8 +1214,9 @@ static void *present_main(void *arg) {
         it.hold = ng ? hold : game_period;
         int shown = present_one(&it, 0);
         vka_tex_drop(it.window);   // each submitted reader now holds its own reference through its fence
+        // The game's present already counted this frame (hle_nvn.c dump_frame, the `[nvn] frame` count): a second dm_guest_frame_tick here ran the DM_KEYS / DM_REC
+        // frame count and the DM_DETCLOCK clock at twice that count
         if (shown) {
-            dm_guest_frame_tick();
             int fps = nvn_game_fps();
             audio_sync_frame(fps);
         }
