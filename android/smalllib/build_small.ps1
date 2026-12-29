@@ -23,6 +23,7 @@ $pins = @(
     @{ Dir = 'wswan'; Url = 'https://github.com/libretro/beetle-wswan-libretro.git'; Commit = '77d26500ac23f7d30ecfd4014a9ce2bdcbe67963'; Lib = 'mednafen_wswan' },
     @{ Dir = 'ngp'; Url = 'https://github.com/libretro/beetle-ngp-libretro.git'; Commit = 'a50d5ac288a81f2104ddf43195a4efdd15c72227'; Lib = 'mednafen_ngp' },
     @{ Dir = 'handy'; Url = 'https://github.com/libretro/libretro-handy.git'; Commit = 'bc55d462f0b2d6b073ea93dc552ebd73cec60fd1'; Lib = 'handy' },
+    @{ Dir = 'pcefast'; Url = 'https://github.com/libretro/beetle-pce-fast-libretro.git'; Commit = '2e08e70fdb558ad865b738d48ffab5b03c4716e7'; Lib = 'mednafen_pce_fast' },
     @{ Dir = 'RadialGamePad'; Url = 'https://github.com/Swordfish90/RadialGamePad.git'; Commit = 'aed3bc77661ce400f580013571840332ca5f4a22' }
 )
 New-Item -ItemType Directory -Force $Src | Out-Null

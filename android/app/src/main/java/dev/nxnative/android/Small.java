@@ -54,6 +54,7 @@ final class Small {
             new Console(SmallFiles.WS, OwnFolder.WONDERSWAN, new String[] {".ws", ".wsc", ".zip"}, R.drawable.ic_wonderswan, 0xFFE3B7D4, "libmednafen_wswan_libretro_android.so", "Beetle WonderSwan 77d26500ac"),
             new Console(SmallFiles.NGP, OwnFolder.NEO_GEO_POCKET, new String[] {".ngp", ".ngc", ".zip"}, R.drawable.ic_neogeopocket, 0xFFC9A27A, "libmednafen_ngp_libretro_android.so", "Beetle NeoPop a50d5ac288"),
             new Console(SmallFiles.LYNX, OwnFolder.LYNX, new String[] {".lnx", ".lyx", ".zip"}, R.drawable.ic_lynx, 0xFFE8894A, "libhandy_libretro_android.so", "Handy bc55d462f0"),
+            new Console(SmallFiles.PCE, OwnFolder.PC_ENGINE, new String[] {".pce", ".zip"}, R.drawable.ic_pcengine, 0xFFD9D9C8, "libmednafen_pce_fast_libretro_android.so", "Beetle PCE Fast 2e08e70fdb"),
     };
 
     static boolean present() { return BuildConfig.NX_SMALL; }

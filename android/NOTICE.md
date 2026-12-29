@@ -238,6 +238,8 @@ Neo Geo Pocket and Neo Geo Pocket Color: [Beetle NeoPop](https://github.com/libr
 GPL-2.0-or-later (`assets/licenses/beetle-GPL-2.0.txt`), with `patches/ngp.patch` of this repository; its own stand-in for the console's BIOS is part of it.
 Atari Lynx: [Handy](https://github.com/libretro/libretro-handy) by Keith Wilkins and the libretro team, zlib licence (`assets/licenses/small-consoles-libraries.txt`; its Stereo_Buffer is under the
 GPL-2.0-or-later), an altered version: with `patches/handy.patch` of this repository, and `src/lynxdec.cpp`, written here, in place of one source file whose licence is not stated.
+PC Engine and TurboGrafx-16: [Beetle PCE Fast](https://github.com/libretro/beetle-pce-fast-libretro), Mednafen's module by the Mednafen and libretro teams, from PC2e by Ki, GPL-2.0-or-later
+(`assets/licenses/beetle-GPL-2.0.txt`), with `patches/pcefast.patch` of this repository and without its CD music (`src/no_ogg.c`); only cartridge games.
 
 **Licence texts in the APK.** <!-- 3DECKER-NX --> Every APK carries these notices and the licence texts of its parts in `assets/licenses/` (the build's `nxLegalAssets` task copies the repository's `LICENSE`, `NOTICE`, this file, `s2/android/NOTICE.md` and each bundled part's own licence file; the texts of Dolphin, Cemu, Mesa's Turnip, the Game Boy parts, melonDS DS, Nestopia, Supafaust, BlastEm, SwanStation, PPSSPP and the small consoles' cores, built outside this repository, are kept in `android/app/src/main/assets/licenses/`). Settings › About › Licenses shows them without a connection.
 

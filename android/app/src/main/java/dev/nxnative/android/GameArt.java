@@ -576,6 +576,7 @@ final class GameArt {
                 : "WS".equals(sub) ? "Bandai_-_WonderSwan" : "WSC".equals(sub) ? "Bandai_-_WonderSwan_Color"
                 : "NGP".equals(sub) ? "SNK_-_Neo_Geo_Pocket" : "NGC".equals(sub) ? "SNK_-_Neo_Geo_Pocket_Color"
                 : "LYNX".equals(sub) ? "Atari_-_Lynx"
+                : "PCE".equals(sub) ? "NEC_-_PC_Engine_-_TurboGrafx_16"
                 : "Nintendo_-_Game_Boy";
     }
 

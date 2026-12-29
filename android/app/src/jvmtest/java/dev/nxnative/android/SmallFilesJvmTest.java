@@ -66,11 +66,46 @@ public final class SmallFilesJvmTest {
         eq(false, SmallFiles.image("lynx", java.util.Arrays.copyOf(raw, 200 << 10)));
     }
 
+    private static void pcEngine() {
+        eq("PCE", SmallFiles.kind("pce", "a.PCE"));
+        eq(null, SmallFiles.kind("pce", "a.cue"));
+        for (int size : new int[] {0x2000, 0x60000, 0x280000}) for (int head : new int[] {0, 512}) {
+            byte[] b = new byte[head + size];
+            eq(false, SmallFiles.image("pce", b));
+            b[head + 0x1FFF] = (byte) 0xE0;
+            b[head] = 0x12;
+            eq(true, SmallFiles.image("pce", b));
+            eq(true, b == SmallFiles.ready("pce", b));
+            byte[] back = b.clone();   // its bits the other way round
+            back[head + 0x1FFF] = 0x07;
+            back[head] = 0x48;
+            eq(true, SmallFiles.image("pce", back));
+            eq(true, java.util.Arrays.equals(b, SmallFiles.ready("pce", back)));
+            eq(0x48, (int) back[head]);
+            eq(true, back == SmallFiles.ready("ws", back));
+            eq(false, SmallFiles.image("pce", java.util.Arrays.copyOf(b, b.length + 1)));
+        }
+        byte[] large = new byte[0x282000];
+        large[0x1FFF] = (byte) 0xE0;
+        eq(false, SmallFiles.image("pce", large));
+        eq(null, SmallFiles.ready("pce", null));
+        byte[] memory = new byte[2048];
+        System.arraycopy(new byte[] {'H', 'U', 'B', 'M', 0, (byte) 0x88, 0x10, (byte) 0x80}, 0, memory, 0, 8);
+        eq(true, SmallFiles.blank("pce", memory));
+        memory[9] = 1;
+        eq(false, SmallFiles.blank("pce", memory));
+        byte[] own = new byte[32 << 10];
+        java.util.Arrays.fill(own, (byte) 0xFF);
+        eq(true, SmallFiles.blank("pce", own));
+        own[7] = 1;
+        eq(false, SmallFiles.blank("pce", own));
+    }
+
     private static void blank() {
         byte[] none = new byte[128], full = new byte[128];
         java.util.Arrays.fill(full, (byte) 0xFF);
         eq(true, SmallFiles.blank("ws", null));
-        for (String c : new String[] {"ws", "ngp", "lynx"}) {
+        for (String c : new String[] {"ws", "ngp", "lynx", "pce"}) {
             eq(true, SmallFiles.blank(c, none));
             eq(c.equals("lynx"), SmallFiles.blank(c, full));
             full[5] = 1;
@@ -83,8 +118,9 @@ public final class SmallFilesJvmTest {
         wonderSwan();
         neoGeoPocket();
         lynx();
+        pcEngine();
         blank();
-        for (String c : new String[] {"ws", "ngp", "lynx", "gba", null})
+        for (String c : new String[] {"ws", "ngp", "lynx", "pce", "gba", null})
             for (byte[] b : new byte[][] {null, {}, new byte[1], new byte[16], new byte[64], new byte[511]}) { eq(false, SmallFiles.image(c, b)); eq(0, SmallFiles.held(c, b)); }
         eq(null, SmallFiles.console("a.zip"));
         eq("a", SmallFiles.saveName("a.zip"));

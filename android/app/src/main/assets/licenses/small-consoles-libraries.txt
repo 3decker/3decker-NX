@@ -13,7 +13,7 @@ This NEC V30MZ emulator may be used for purposes both commercial and noncommerci
 a small credit somewhere(such as in the documentation for an executable package).
 
 ==============================================================================
-Blip_Buffer (Beetle WonderSwan, Beetle NeoPop, Handy) and T6W28_Apu (Beetle NeoPop), LGPL-2.1-or-later (its text: mgba-blip_buf-LGPL-2.1.txt)
+Blip_Buffer (Beetle WonderSwan, Beetle NeoPop, Handy, Beetle PCE Fast) and T6W28_Apu (Beetle NeoPop), LGPL-2.1-or-later (its text: mgba-blip_buf-LGPL-2.1.txt)
 ==============================================================================
 
 Copyright (C) 2003-2006 Shay Green. This module is free software; you

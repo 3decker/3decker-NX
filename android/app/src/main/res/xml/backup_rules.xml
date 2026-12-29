@@ -20,5 +20,6 @@
     <exclude domain="external" path="ws/system" />
     <exclude domain="external" path="ngp/system" />
     <exclude domain="external" path="lynx/system" />
+    <exclude domain="external" path="pce/system" />
     <exclude domain="external" path="dolphin/Config/RetroAchievements.ini" />
 </full-backup-content>

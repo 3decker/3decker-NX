@@ -211,10 +211,10 @@ public final class GbaActivity extends ComponentActivity {
         SmallPads.listen(this, right, l);
     }
 
-    /** The picture turned from the pause menu: the core is told, and the buttons are made again (they go with it) */
-    private void smallTurn() {
+    /** The picture turned, or the other controller, from the pause menu: the core is told, and the buttons are made again (they go with it) */
+    private void smallChange(com.swordfish.libretrodroid.Variable option) {
         FrameLayout root = (FrameLayout) left.getParent();
-        view.updateVariables(small.turn());
+        view.updateVariables(option);
         root.removeView(left);
         root.removeView(right);
         root.addView(left = small.left());
@@ -1000,7 +1000,8 @@ public final class GbaActivity extends ComponentActivity {
             items.add(Lang.any(this, "Use my console's BIOS")); acts.add(() -> { wantBios = "bios.bin"; pickBios(); });
         }
         if (psp && loaded) { items.add(Lang.any(this, "Frame skip")); acts.add(this::pspSkip); }
-        if (small != null && loaded && small.turns()) { items.add(Lang.any(this, "Turn the picture")); acts.add(this::smallTurn); }
+        if (small != null && loaded && small.turns()) { items.add(Lang.any(this, "Turn the picture")); acts.add(() -> smallChange(small.turn())); }
+        if (small != null && loaded && small.otherPad() != null) { items.add(small.otherPad()); acts.add(() -> smallChange(small.changePad())); }
         items.add(padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons")); acts.add(() -> showPads(padsHidden));
         items.add(Lang.any(this, "Button size and place")); acts.add(() -> { padSheet = true; if (padsHidden) showPads(true); RetroPads.sheet(this, padKey(), () -> { RetroPads.apply(this, padKey(), left, right); place(); },
                 () -> { padSheet = false; resumeAfterMenu(); }); });

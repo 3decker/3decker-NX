@@ -9,20 +9,21 @@ import java.util.Locale;
 final class SmallFiles {
     private SmallFiles() {}
 
-    static final String WS = "ws", NGP = "ngp", LYNX = "lynx";
+    static final String WS = "ws", NGP = "ngp", LYNX = "lynx", PCE = "pce";
 
-    /** The game's own console for its box and its card's badge, by its file's extension: WonderSwan WS or WSC (Color), Neo Geo Pocket NGP or NGC (Color), Atari LYNX. Null for another file */
+    /** The game's own console for its box and its card's badge, by its file's extension: WonderSwan WS or WSC (Color), Neo Geo Pocket NGP or NGC (Color), Atari LYNX, PC Engine PCE. Null for another file */
     static String kind(String console, String fileName) {
         String n = fileName == null ? "" : fileName.toLowerCase(Locale.ROOT);
         if (WS.equals(console)) return n.endsWith(".wsc") ? "WSC" : n.endsWith(".ws") ? "WS" : null;
         if (NGP.equals(console)) return n.endsWith(".ngc") ? "NGC" : n.endsWith(".ngp") ? "NGP" : null;
         if (LYNX.equals(console)) return n.endsWith(".lnx") || n.endsWith(".lyx") ? "LYNX" : null;
+        if (PCE.equals(console)) return n.endsWith(".pce") ? "PCE" : null;
         return null;
     }
 
     /** The console that has this file's extension, or null */
     static String console(String fileName) {
-        for (String c : new String[] {WS, NGP, LYNX}) if (kind(c, fileName) != null) return c;
+        for (String c : new String[] {WS, NGP, LYNX, PCE}) if (kind(c, fileName) != null) return c;
         return null;
     }
 
@@ -38,6 +39,7 @@ final class SmallFiles {
         if (WS.equals(console)) return wonderSwan(b);
         if (NGP.equals(console)) return neoGeoPocket(b);
         if (LYNX.equals(console)) return lynx(b);
+        if (PCE.equals(console)) return pcEngine(b, false) || pcEngine(b, true);
         return false;
     }
 
@@ -70,6 +72,25 @@ final class SmallFiles {
 
     private static boolean page(int size) { return size == 0 || size == 0x100 || size == 0x200 || size == 0x400 || size == 0x800; }
 
+    /**
+     * A PC Engine cartridge: whole blocks of 8 KB, up to the largest one's 2.5 MB, after a header of 512 bytes some files have. The console starts at the address the
+     * first block ends with, which is in that block (0xE000 and up). backwards: the bits of each byte the other way round, as some dumps of American cartridges have them
+     */
+    private static boolean pcEngine(byte[] b, boolean backwards) {
+        int at = b.length & 0x200, size = b.length - at;
+        if (size < 0x2000 || size > 0x280000 || size % 0x2000 != 0) return false;
+        int start = b[at + 0x1FFF] & 0xFF;
+        return (backwards ? Integer.reverse(start) >>> 24 : start) >= 0xE0;
+    }
+
+    /** The bytes the core is given: a PC Engine file with its bits backwards is put right, any other is as it is */
+    static byte[] ready(String console, byte[] b) {
+        if (!PCE.equals(console) || b == null || pcEngine(b, false) || !pcEngine(b, true)) return b;
+        byte[] out = new byte[b.length];
+        for (int i = 0; i < b.length; i++) out[i] = (byte) (Integer.reverse(b[i]) >>> 24);
+        return out;
+    }
+
     /** Whether a Lynx game's file does not say which way up it is (the core knows some of those) */
     static boolean unsaid(String console, byte[] b) { return LYNX.equals(console) && !lynxHeader(b); }
 
@@ -80,10 +101,13 @@ final class SmallFiles {
         return LYNX.equals(console) && lynxHeader(b) && (b[58] == 1 || b[58] == 2) ? b[58] : 0;
     }
 
-    /** Whether a battery's bytes are what they are before any game writes them: zeros, or 0xFF in a Lynx's chip */
+    /** Whether a battery's bytes are what they are before any game writes them: zeros, 0xFF in a Lynx's chip or in the 32 KB of a PC Engine cartridge with its own
+     *  memory; the PC Engine's 2 KB start with 8 bytes the core puts there, "HUBM" the first */
     static boolean blank(String console, byte[] b) {
         if (b == null) return true;
-        for (byte x : b) if (x != 0 && !(LYNX.equals(console) && x == (byte) 0xFF)) return false;
+        boolean pce = PCE.equals(console), full = LYNX.equals(console) || pce && b.length == 32 << 10;
+        int from = pce && b.length == 2 << 10 && b[0] == 'H' && b[1] == 'U' && b[2] == 'B' && b[3] == 'M' ? 8 : 0;
+        for (int i = from; i < b.length; i++) if (b[i] != 0 && !(full && b[i] == (byte) 0xFF)) return false;
         return true;
     }
 }

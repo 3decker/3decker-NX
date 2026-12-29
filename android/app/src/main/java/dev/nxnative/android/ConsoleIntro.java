@@ -30,6 +30,7 @@ final class ConsoleIntro {
             case SmallFiles.WS: return "WonderSwan";
             case SmallFiles.NGP: return "Neo Geo Pocket";
             case SmallFiles.LYNX: return "Atari Lynx";
+            case SmallFiles.PCE: return "PC Engine";
             default: return "Nintendo 3DS";
         }
     }
@@ -170,6 +171,12 @@ final class ConsoleIntro {
                 : "Atari Lynx games play inside the app, with on-screen buttons or a controller."
                 + "\n\nIt reads games as .lnx and .lyx, or one inside a .zip. No BIOS is needed."
                 + "\n\nThe console's Option 1 and Option 2 buttons are L and R, and Pause is Start (+). Some games are played with the console held upright: if the picture lies on its side, tap Turn the picture in the game's menu.";
+        else if (SmallFiles.PCE.equals(key)) play = es ? "Los juegos de PC Engine y TurboGrafx-16 se juegan en la app, con botones en pantalla o con un mando."
+                + "\n\nLee juegos en .pce, o uno dentro de un .zip. No hace falta BIOS."
+                + "\n\nSolo juegos en cartucho (HuCard): los de CD no se abren. El botón I de la consola es A, II es B y Run es Start (+). Para un juego hecho para el mando de seis botones, toca Seis botones en su menú."
+                : "PC Engine and TurboGrafx-16 games play inside the app, with on-screen buttons or a controller."
+                + "\n\nIt reads games as .pce, or one inside a .zip. No BIOS is needed."
+                + "\n\nOnly cartridge games (HuCard): CD games do not open. The console's I button is A, II is B and Run is Start (+). For a game made for the six-button controller, tap Six buttons in its menu.";
         return play + (es ? "\n\nLas partidas se guardan solas en la carpeta " + key + "/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
                 + "\n\nEs nuevo: todavía no lo hemos probado en un teléfono."
                 + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
@@ -188,7 +195,7 @@ final class ConsoleIntro {
         if (SEGA.equals(key)) return segaText(es);
         if (PS1.equals(key)) return ps1Text(es);
         if (PSP.equals(key)) return pspText(es);
-        if (SmallFiles.WS.equals(key) || SmallFiles.NGP.equals(key) || SmallFiles.LYNX.equals(key)) return smallText(key, es);
+        if (SmallFiles.WS.equals(key) || SmallFiles.NGP.equals(key) || SmallFiles.LYNX.equals(key) || SmallFiles.PCE.equals(key)) return smallText(key, es);
         if (NES.equals(key) || SNES.equals(key)) return nesText(SNES.equals(key), es);
         String files, add, extra = "";
         switch (key) {

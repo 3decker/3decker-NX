@@ -51,6 +51,7 @@ psp	all	libppsspp_libretro_android.so
 small-consoles	all	libmednafen_wswan_libretro_android.so
 small-consoles	all	libmednafen_ngp_libretro_android.so
 small-consoles	all	libhandy_libretro_android.so
+small-consoles	all	libmednafen_pce_fast_libretro_android.so
 switch2	standard	libnxhost_generic.so
 switch2	standard	libnxlaunch_generic.so
 switch2	standard	libnxpack_s2.so

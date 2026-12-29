@@ -650,7 +650,7 @@ public final class AllGamesActivity extends Activity {
             case OtherGames.SEGA: return Sega.present();
             case OtherGames.PS1: return Ps1.present();
             case OtherGames.PSP: return Psp.present();
-            case SmallFiles.WS: case SmallFiles.NGP: case SmallFiles.LYNX: return Small.present();   // 3DECKER-NX: android/smalllib
+            case SmallFiles.WS: case SmallFiles.NGP: case SmallFiles.LYNX: case SmallFiles.PCE: return Small.present();   // 3DECKER-NX: android/smalllib
             default: return true;
         }
     }

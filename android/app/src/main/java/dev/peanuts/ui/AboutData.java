@@ -97,6 +97,7 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"Beetle WonderSwan", "WonderSwan and WonderSwan Color games: Mednafen's, from Dox's Cygne, by the Mednafen and libretro teams. NEC V30MZ emulator by Bryan McPhail", "GPL-2.0-or-later", A + "beetle-GPL-2.0.txt"},   // 3DECKER-NX: the credit McPhail's licence asks for
             {"Beetle NeoPop", "Neo Geo Pocket and Neo Geo Pocket Color games: Mednafen's, from NeoPop by neopop_uk, by the Mednafen and libretro teams", "GPL-2.0-or-later", A + "beetle-GPL-2.0.txt"},   // 3DECKER-NX
             {"Handy", "Atari Lynx games: by Keith Wilkins and the libretro team", "zlib", A + "small-consoles-libraries.txt"},   // 3DECKER-NX
+            {"Beetle PCE Fast", "PC Engine and TurboGrafx-16 cartridge games: Mednafen's, from PC2e by Ki, by the Mednafen and libretro teams", "GPL-2.0-or-later", A + "beetle-GPL-2.0.txt"},   // 3DECKER-NX
             {"Libraries in the small consoles' emulators", "Shay Green's Blip_Buffer and T6W28_Apu, the V30MZ emulator, libretro-common", "LGPL-2.1-or-later", A + "small-consoles-libraries.txt"},   // 3DECKER-NX
             {"Turnip (Mesa)", "The bundled GPU drivers", "MIT", A + "mesa-turnip-MIT.txt"},   // 3DECKER-NX
             {"FidelityFX FSR 1", "The FSR upscaler", "MIT", T + "dm/third_party/fidelityfx-fsr1/LICENSE.txt"},

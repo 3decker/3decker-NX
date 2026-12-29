@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: PC Engine's symbol (drawn for this app: a small square console seen from above, its card's slot, the card and a round controller socket cut out), tinted in code; its word sits beside it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:fillType="evenOdd"
+        android:pathData="M4.500,3h15a1.500,1.500 0 0 1,1.500 1.500v15a1.500,1.500 0 0 1,-1.500 1.500h-15a1.500,1.500 0 0 1,-1.500 -1.500v-15a1.500,1.500 0 0 1,1.500 -1.500zM6.500,5.500v1.500h11v-1.500zM8,8.500v6.500h8v-6.500zM9.500,10h5v1.200h-5zM6.500,17.500v1.200h6v-1.200zM17,16.600a1.300,1.300 0 1,0 0.001,0z" />
+</vector>

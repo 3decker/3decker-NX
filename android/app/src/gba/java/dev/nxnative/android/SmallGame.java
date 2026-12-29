@@ -16,7 +16,7 @@ import dev.peanuts.ui.Lang;
  * screen and on a controller, and which way its picture is turned. The game's screen, menu, saves and states are the Game Boy's.
  */
 final class SmallGame {
-    private static final String TURNED = "small_games";   // the game process's own preferences: the games whose picture the player turned
+    private static final String TURNED = "small_games";   // the game process's own preferences: the games whose picture the player turned, and those played with six buttons
 
     final Small.Console console;
     private final Activity a;
@@ -24,6 +24,7 @@ final class SmallGame {
     private final boolean ws;
     private int own;        // the game's own way (SmallFiles.held)
     private int turn;       // 0 sideways, 1 upright; Atari Lynx: 1 upright to the left, 2 to the right
+    private boolean six;    // PC Engine: the six-button controller
     private boolean unsaid; // the file does not say it and the player has not chosen: the core knows some
 
     SmallGame(Activity a, Small.Console console) { this.a = a; this.console = console; ws = SmallFiles.WS.equals(console.key); }
@@ -39,9 +40,10 @@ final class SmallGame {
         own = SmallFiles.held(console.key, rom);
         turn = kept().getInt(key(), own);
         unsaid = SmallFiles.unsaid(console.key, rom) && !kept().contains(key());
+        six = SmallFiles.PCE.equals(console.key) && kept().getBoolean(key(), false);
         GLRetroViewData data = new GLRetroViewData(a);
         data.setCoreFilePath(console.core);
-        data.setGameFileBytes(rom);
+        data.setGameFileBytes(SmallFiles.ready(console.key, rom));
         data.setVariables(variables());
         return data;
     }
@@ -53,6 +55,7 @@ final class SmallGame {
     private Variable[] variables() {
         if (SmallFiles.NGP.equals(console.key)) return new Variable[] {new Variable("ngp_language", "english", null)};
         if (SmallFiles.LYNX.equals(console.key)) return new Variable[] {turned(), new Variable("handy_refresh_rate", "60", null)};
+        if (SmallFiles.PCE.equals(console.key)) return new Variable[] {pad(), new Variable("pce_fast_turbo_toggling", "disabled", null)};
         return new Variable[] {turned(), new Variable("wswan_rotate_keymap", "auto", null), new Variable("wswan_60hz_mode", "enabled", null)};
     }
 
@@ -70,6 +73,19 @@ final class SmallGame {
         return turned();
     }
 
+    /** The option that says which controller the game finds: a game made for two buttons can misread the one of six */
+    private Variable pad() { return new Variable("pce_fast_default_joypad_type_p1", six ? "6 Buttons" : "2 Buttons", null); }
+
+    /** What the pause menu offers on the PC Engine: the other controller; null on another console */
+    String otherPad() { return !SmallFiles.PCE.equals(console.key) ? null : six ? say("Two buttons") : say("Six buttons"); }
+
+    /** The other controller, kept for this game; the option to give the core */
+    Variable changePad() {
+        six = !six;
+        if (six) kept().edit().putBoolean(key(), true).apply(); else kept().edit().remove(key()).apply();
+        return pad();
+    }
+
     // ---- The buttons on the screen ----
 
     private static final int A = KeyEvent.KEYCODE_BUTTON_A, B = KeyEvent.KEYCODE_BUTTON_B, X = KeyEvent.KEYCODE_BUTTON_X, Y = KeyEvent.KEYCODE_BUTTON_Y,
@@ -79,6 +95,8 @@ final class SmallGame {
 
     /** The cross and the menu; a WonderSwan held sideways has its other four direction buttons (Y) over it */
     RadialGamePad left() {
+        if (SmallFiles.PCE.equals(console.key))
+            return SmallPads.left(a, false, new int[] {4, 8}, new int[] {KeyEvent.KEYCODE_BUTTON_SELECT, GbaBridge.MENU}, new String[] {"−", "≡"}, new String[] {say("Select"), say("Menu")});
         return SmallPads.left(a, ws && turn == 0, new int[] {8}, new int[] {GbaBridge.MENU}, new String[] {"≡"}, new String[] {say("Menu")});
     }
 
@@ -88,6 +106,10 @@ final class SmallGame {
             return SmallPads.right(a, new int[] {A, B}, new String[] {"B", "A"}, 30, new int[] {8}, new int[] {START}, new String[] {"+"}, new String[] {"Option"});
         if (SmallFiles.LYNX.equals(console.key))
             return SmallPads.right(a, new int[] {A, B}, new String[] {"A", "B"}, 30, new int[] {3, 4, 8}, new int[] {L, R, START}, new String[] {"O1", "O2", "+"}, new String[] {"Option 1", "Option 2", say("Pause")});
+        if (six)
+            return SmallPads.right(a, new int[] {A, X, Y, B}, new String[] {"I", "IV", "III", "II"}, 0, new int[] {3, 4, 8}, new int[] {L, R, START}, new String[] {"V", "VI", "+"}, new String[] {"V", "VI", "Run"});
+        if (SmallFiles.PCE.equals(console.key))
+            return SmallPads.right(a, new int[] {A, B}, new String[] {"I", "II"}, 30, new int[] {8}, new int[] {START}, new String[] {"+"}, new String[] {"Run"});
         if (turn == 1)   // held upright: the cross is Y, and the four X buttons are under the right thumb (X1 is the console's upper one, now at the left)
             return SmallPads.right(a, new int[] {A, X, Y, B}, new String[] {"X3", "X2", "X1", "X4"}, 0, new int[] {3, 4, 8}, new int[] {L, R, START}, new String[] {"A", "B", "+"}, new String[] {"A", "B", say("Start")});
         return SmallPads.right(a, new int[] {A, B}, new String[] {"A", "B"}, 30, new int[] {8}, new int[] {START}, new String[] {"+"}, new String[] {say("Start")});
