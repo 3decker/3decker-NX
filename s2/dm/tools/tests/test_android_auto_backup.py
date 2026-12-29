@@ -122,6 +122,72 @@ class Run(unittest.TestCase):
             self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr[-3000:])
 
 
+LIST = """package dev.nxnative.android;
+import android.content.Context;
+import java.util.ArrayList;
+import java.util.List;
+class Game {
+    final String titleId, name, gameDir, packDir; final long used;
+    Game(String t, String n, String g, String p) { this(t, n, g, p, 0); }
+    Game(String t, String n, String g, String p, long u) { titleId = t; name = n; gameDir = g; packDir = p; used = u; }
+    static List<Game> list = new ArrayList<>();
+    static List<Game> load(Context c) { return new ArrayList<>(list); }
+    static void save(Context c, List<Game> l) { list = l; }
+    @TOUCH@
+    static String played() { String s = ""; for (Game g : list) if (g.used > 0) s += g.packDir + " "; list.replaceAll(g -> new Game(g.titleId, g.name, g.gameDir, g.packDir)); return s; }
+    public static void main(String[] a) {
+        list.add(new Game("A", "a", "/g/a", "/p/a")); list.add(new Game("B", "b", "/g/b", "/p/b")); list.add(new Game("B", "b", "/g/b", "/p/b2"));
+        touch(null, new Game("A", "a", "/g/a", "/p/a")); System.out.println(played());
+        touch(null, new Game("A1", "a - Nintendo Switch 2 Edition", "/g/a", "/p/a1")); System.out.println(played());
+        touch(null, new Game("B", "b", "/g/b", "/p/b2")); System.out.println(played());
+        touch(null, new Game("C", "c", "/g/c", "/p/c")); System.out.println(played());
+    }
+}"""
+
+
+class PlayedLast(unittest.TestCase):
+    """The session's game is the one played last (Game.used), so every way to start a game notes it (Game.touch), before its screen opens"""
+    def body(self, name, start):
+        s = read(name); a = s.index(start)
+        return s[a:s.index('\n    }\n', a)]
+
+    def test_there_is_no_other_start(self):   # a new one gets its Game.touch and a test here
+        starts = sorted(f.name for f in J.parents[4].rglob('*.java') if re.search(r'new Intent\([^;]*?, GameActivity\.class\)', f.read_text(encoding='utf-8')))
+        self.assertEqual(starts, ['FrontendLaunch.java', 'GameReturn.java', 'MainActivity.java'])
+        for name, n in (('MainActivity.java', 1), ('FrontendLaunch.java', 1), ('GameReturn.java', 1)):
+            self.assertEqual(len(re.findall(r', GameActivity\.class\)', read(name))), n, name)
+
+    def test_homes_play(self):
+        b = self.body('MainActivity.java', 'private void start(Game g, Game artCard) {')
+        self.assertLess(b.index('Game.touch(this, g);'), b.index('startActivity('))
+
+    def test_a_frontends_file(self):
+        b = self.body('FrontendLaunch.java', 'private void play(Game g) {')
+        self.assertLess(b.index('Game.touch(this, g);'), b.index('GameActivity.class'))
+        self.assertLess(b.index('home(new File(g.gameDir)); return;'), b.index('Game.touch(this, g);'))   # Home asks first and starts it: noted there
+
+    def test_a_home_screen_shortcut(self):
+        self.assertIn('setClassName(c, FrontendLaunch.class.getName())', self.body('Shortcuts.java', 'static Intent intent('))
+
+    def test_the_apps_all_consoles_and_shortcuts(self):
+        self.assertIn('"dev.nxnative.android.s2.FrontendLaunch"', read('AllGamesActivity.java', APP / 'java/dev/nxnative/android'))
+        self.assertIn('handOn(game.start(this)', read('ShortcutLaunch.java', APP / 'java/dev/nxnative/android'))
+
+    def test_back_to_the_running_game(self):   # not a new session: only a game whose process lives, noted at its start
+        b = self.body('GameReturn.java', 'static boolean back(')
+        self.assertLess(b.index('if (pid <= 0 || !ExitWatch.alive(home, pid)) return false;'), b.index('GameActivity.class'))
+
+    @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+    def test_the_entry_noted(self):   # the card's own; its Switch 2 Edition's start notes the card; of two packs only the one played
+        with tempfile.TemporaryDirectory(prefix='touch_') as t:
+            for name, code in (('android/content/Context.java', STUBS['android/content/Context.java']), ('Game.java', LIST.replace('@TOUCH@', self.body('Game.java', 'static void touch(') + '\n    }'))):
+                Path(t, name).parent.mkdir(parents=True, exist_ok=True); Path(t, name).write_text(code, encoding='utf-8')
+            r = javarun.run(['javac', '-encoding', 'UTF-8', '-d', t, str(Path(t, 'android/content/Context.java')), str(Path(t, 'Game.java'))], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr[-3000:])
+            r = javarun.run(['java', '-cp', t, 'dev.nxnative.android.Game'], capture_output=True, text=True)
+            self.assertEqual([l.strip() for l in r.stdout.splitlines()], ['/p/a', '/p/a', '/p/b2', ''], r.stderr[-3000:])
+
+
 class Source(unittest.TestCase):
     def test_the_same_rules_as_the_apps_own(self):
         a, b = read('AutoBackup.java'), read('AutoBackup.java', APP / 'java/dev/nxnative/android')

@@ -78,7 +78,7 @@ public final class AllGamesActivity extends Activity {
             @SuppressWarnings("deprecation") android.content.SharedPreferences p = c.getSharedPreferences("s2_launcher", android.content.Context.MODE_MULTI_PROCESS);
             return p.getBoolean("edition_program1@" + rawId, false);
         }
-        /** 3DECKER-NX: starts it; from here Asterwake's own list keeps no time of play (only its Home does), so it is noted here: Continue and the order by last played */
+        /** 3DECKER-NX: starts it; Asterwake's own list notes the time too (its FrontendLaunch), but not under the pack a Switch 2 Edition plays, so it is noted here: Continue and the order by last played */
         Intent start(android.content.Context c) {
             Prefs.of(c).edit().putLong(STARTED + titleId + "|" + pack, System.currentTimeMillis()).apply();
             return new Intent(Intent.ACTION_MAIN).setClassName(c.getPackageName(), "dev.nxnative.android.s2.FrontendLaunch")
