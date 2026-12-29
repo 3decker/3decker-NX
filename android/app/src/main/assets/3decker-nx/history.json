@@ -5863,6 +5863,36 @@
    "area": "controles"
   },
   {
+   "id": "2.0.4-fifa-mali-tirones",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "01001C8016B4E000",
+    "0100F7B002340000",
+    "0100C49025D3E000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con gráficos Mali, debería haber menos tirones cuando el juego prepara camisetas, caras y otras imágenes. No está probado con el juego: cuéntanos si notas la diferencia o si alguna imagen se ve mal.",
+    "pt": "Em telefones com gráficos Mali, deve haver menos travadinhas quando o jogo prepara camisas, rostos e outras imagens. Não foi testado com o jogo: conte se notou a diferença ou se alguma imagem ficou errada.",
+    "en": "On phones with Mali graphics there should be less stutter when the game prepares shirts, faces and other pictures. Not tested with the game: tell us if you notice the difference or if any picture looks wrong."
+   },
+   "reports": [
+    3811,
+    3712,
+    3769,
+    3699,
+    3635,
+    3528,
+    3752,
+    3784
+   ]
+  },
+  {
    "id": "2.0.4-core-keeper-preparacion",
    "version": "2.0.4",
    "date": "-",

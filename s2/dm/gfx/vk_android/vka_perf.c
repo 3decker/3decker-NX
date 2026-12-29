@@ -9,6 +9,7 @@
 // stretch and 94-98 ms after 2.6 s of idle GPU: its clock follows load). DM_VK_ADPF_GPU=0 (live) reports CPU time only
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_rectime.h"
 #include "vka_pace.h"
 #include "vka_split.h"
 #include "vka_cores.h"
@@ -238,6 +239,7 @@ static int pace_thr(int tid, vkpace_thr *o) {
     if (ok && (f = fopen(p, "re"))) { size_t k = fread(b, 1, sizeof b - 1, f); b[k] = 0; fclose(f); if (!vkpace_status(b, o)) o->vol = o->invol = 0; }
     return ok;
 }
+void vka_rec_times(vka_rct_sum *o);   // vka_exec.c: the time by kind of record
 static void pace_cost(uint64_t f, double nf, uint64_t draws, double rec_ms) {
     static int rtid, etid; static vkpace_thr r0, e0; static uint64_t b0, p0, c0, ce0, cu0, cs0, ql0, qc0, qn0, qh0[4], sl0, jn0, ji0;
     uint64_t bg, pr, cm, ce, cu, cs, ql, qc, qn, qh[4], sl, jn, ji; vka_qhold_stats(qh); vka_exec_phases(&bg, &pr, &cm); vka_exec_commit_parts(&ce, &cu, &cs); vka_submit_stats(&ql, &qc, &qn);
@@ -254,11 +256,13 @@ static void pace_cost(uint64_t f, double nf, uint64_t draws, double rec_ms) {
     else snprintf(rs, sizeof rs, "%s", rok ? "from the next line" : "not readable");
     if (eok && !efirst && nf) snprintf(es, sizeof es, "on a core %.1f ms, waited for a core %.1f ms, %.0f blocked / %.0f preempted switches", ed.run_ns / 1e6 / nf, ed.wait_ns / 1e6 / nf, ed.vol / nf, ed.invol / nf);
     else snprintf(es, sizeof es, "%s", eok ? "from the next line" : et ? "not readable" : "off");
-    if (nf) VLOGQ(perf, "pace cost up to frame %llu, a frame: recording %.1f ms = draws %.1f + texture prepare %.1f + submission start %.1f (waiting for a command buffer slot's GPU work %.1f, segment joins %.1f (queue idle %.1f), the rest %.1f) + commit %.1f (encoder drain %.1f, uploads %.1f, queue submit %.1f) + other records %.1f; all queue submits %.1f a frame: their lock %.1f ms, the driver %.1f ms; the lock held by the present %.1f ms (its submit %.1f, vkQueuePresentKHR %.1f) and the GPU clock floor %.1f; replay thread %s; encoder %s; "
+    static vka_rct_sum k0; vka_rct_sum k1; vka_rec_times(&k1); char ks[420]; rct_text(ks, sizeof ks, &k1, &k0, nf, RCT_TOP, 0.05);
+    double oms = rec_ms - dms - pms - bms - cms;
+    if (nf) VLOGQ(perf, "pace cost up to frame %llu, a frame: recording %.1f ms = draws %.1f + texture prepare %.1f + submission start %.1f (waiting for a command buffer slot's GPU work %.1f, segment joins %.1f (queue idle %.1f), the rest %.1f) + commit %.1f (encoder drain %.1f, uploads %.1f, queue submit %.1f) + other records %.1f (%s%sthe rest, state and what the draws took over their mean, %.1f); all queue submits %.1f a frame: their lock %.1f ms, the driver %.1f ms; the lock held by the present %.1f ms (its submit %.1f, vkQueuePresentKHR %.1f) and the GPU clock floor %.1f; replay thread %s; encoder %s; "
                  "encoder calls ms (count): %s; %s", (unsigned long long)f, rec_ms, dms, pms, bms, sms, jms, ims, bms - sms - jms, cms, (ce - ce0) / 1e6 / nf, (cu - cu0) / 1e6 / nf, (cs - cs0) / 1e6 / nf,
-                 rec_ms - dms - pms - bms - cms, (qn - qn0) / nf, (ql - ql0) / 1e6 / nf, (qc - qc0) / 1e6 / nf,
+                 oms, ks, ks[0] ? "; " : "", oms - rct_top_ms(&k1, &k0) / nf, (qn - qn0) / nf, (ql - ql0) / 1e6 / nf, (qc - qc0) / 1e6 / nf,
                  (qh[0] - qh0[0] + qh[1] - qh0[1]) / 1e6 / nf, (qh[0] - qh0[0]) / 1e6 / nf, (qh[1] - qh0[1]) / 1e6 / nf, (qh[2] - qh0[2]) / 1e6 / nf, rs, es, ep[0] ? ep : "none", dp[0] ? dp : "no draws timed");
-    rtid = rt; etid = et; if (rok) r0 = r1; if (eok) e0 = e1; b0 = bg; p0 = pr; c0 = cm; sl0 = sl; jn0 = jn; ji0 = ji; ce0 = ce; cu0 = cu; cs0 = cs; ql0 = ql; qc0 = qc; qn0 = qn; for (int i = 0; i < 4; i++) qh0[i] = qh[i];
+    k0 = k1; rtid = rt; etid = et; if (rok) r0 = r1; if (eok) e0 = e1; b0 = bg; p0 = pr; c0 = cm; sl0 = sl; jn0 = jn; ji0 = ji; ce0 = ce; cu0 = cu; cs0 = cs; ql0 = ql; qc0 = qc; qn0 = qn; for (int i = 0; i < 4; i++) qh0[i] = qh[i];
 }
 // ---------- DM_VK_REPLAY_SPLIT (vka_split.h) ----------
 int vka_split_on; _Atomic uint64_t vka_split_c[SPC_N], vka_split_x[SPW_N][2];
@@ -494,7 +498,7 @@ static void *ts_main(void *a) {
     return NULL;
 }
 void mtl_frame_extra(uint64_t f, char *out, size_t n) {
-    static uint64_t proom, psub, penc, psave, ppw, ppl, pplb, ppln, pgv, pwr, pwo, pt, psc, pnn, pnns, pnsp[4], puq[9], pscn, pscns, pscr, pim[5]; static int init;
+    static uint64_t proom, psub, penc, psave, ppw, ppl, pplb, ppln, pgv, pwr, pwo, pt, psc, pnn, pnns, pnsp[4], puq[9], pscn, pscns, pscr, pim[5]; static vka_rct_sum kwas; static int init; vka_rct_sum k; char ks[200]; vka_rec_times(&k); rct_text(ks, sizeof ks, &k, &kwas, 1, 2, 1.0);
     uint64_t nn = 0, nns = 0, nsp[4], uq[9], scn = 0, scns = 0, scr = 0, imm[5]; vka_tex_new_stats(&nn, &nns); vka_tex_new_split(nsp); vka_tex_first_stats(uq); vka_scratch_made(&scn, &scns, &scr); vka_imem_made(imm);
     uint64_t room = 0, sub = 0, enc = vka_enc_waits(), save = 0, pw = 0, pl = 0, plb = 0, pln = 0, gv = 0, wr = 0, wo = 0, t = ts_now(), sc = vka_worker_sub_cpu(); vka_worker_waits(&room, &sub); vka_pso_waits(&save, &pw);
     vka_mem_waits(&pl, &plb, &pln, &gv, &wr, &wo);
@@ -502,10 +506,10 @@ void mtl_frame_extra(uint64_t f, char *out, size_t n) {
     if (init && n) {
         uint64_t kl = vka_mem_keep_last(); char kp[48];
         if (kl == UINT64_MAX) snprintf(kp, sizeof kp, "off"); else snprintf(kp, sizeof kp, "%.1f MiB missing in its last pass", kl / 1048576.0);
-        snprintf(out, n, "game waited for the replay worker %.1f, replay recording %.1f (its CPU %.1f), replay waited for the encoder %.1f, cache save %.1f, waited for prewarm %.1f; "
+        snprintf(out, n, "game waited for the replay worker %.1f, replay recording %.1f (its CPU %.1f%s%s), replay waited for the encoder %.1f, cache save %.1f, waited for prewarm %.1f; "
                          "pool placement %.1f ms (%llu pools, %.1f MB), give-back %.1f ms, the pool table's lock waited for: replay %.1f, others %.1f; new images %llu, %.1f ms with their first content (pruning %.1f, storage scan %.1f, image and memory %.1f; %llu major faults on that thread (%llu minor); first content: write protection %.1f, edge hashes %.1f, upload batch %.1f; late edges %llu, %.2f ms wall, %.2f ms CPU, %llu major); staging blocks made %llu (%.1f ms; %llu taken ready); image memory: dedicated %llu (%.1f MB, %.1f ms), blocks %llu (%.1f ms); the parallel deswizzle's wait %.1f; "
                          "resident keeper %s",
-                 (room - proom) / 1e6, (sub - psub) / 1e6, (sc - psc) / 1e6, (enc - penc) / 1e6, (save - psave) / 1e6, (pw - ppw) / 1e6,
+                 (room - proom) / 1e6, (sub - psub) / 1e6, (sc - psc) / 1e6, ks[0] ? "; " : "", ks, (enc - penc) / 1e6, (save - psave) / 1e6, (pw - ppw) / 1e6,
                  (pl - ppl) / 1e6, (unsigned long long)(pln - ppln), (plb - pplb) / 1048576.0, (gv - pgv) / 1e6, (wr - pwr) / 1e6, (wo - pwo) / 1e6,
                  (unsigned long long)(nn - pnn), (nns - pnns) / 1e6, (nsp[0] - pnsp[0]) / 1e6, (nsp[1] - pnsp[1]) / 1e6, (nsp[2] - pnsp[2]) / 1e6, (unsigned long long)(nsp[3] - pnsp[3]), (unsigned long long)(uq[3] - puq[3]),
                  (uq[0] - puq[0]) / 1e6, (uq[1] - puq[1]) / 1e6, (uq[2] - puq[2]) / 1e6,
@@ -518,7 +522,7 @@ void mtl_frame_extra(uint64_t f, char *out, size_t n) {
             pthread_mutex_unlock(&g_tsmu);
         }
     } else if (n) out[0] = 0;
-    proom = room; psub = sub; penc = enc; psave = save; ppw = pw; ppl = pl; pplb = plb; ppln = pln; pgv = gv; pwr = wr; pwo = wo; pt = t; psc = sc; pnn = nn; pnns = nns; memcpy(pnsp, nsp, sizeof pnsp); memcpy(puq, uq, sizeof puq); pscn = scn; pscns = scns; pscr = scr; memcpy(pim, imm, sizeof pim); init = 1;
+    kwas = k; proom = room; psub = sub; penc = enc; psave = save; ppw = pw; ppl = pl; pplb = plb; ppln = pln; pgv = gv; pwr = wr; pwo = wo; pt = t; psc = sc; pnn = nn; pnns = nns; memcpy(pnsp, nsp, sizeof pnsp); memcpy(puq, uq, sizeof puq); pscn = scn; pscns = scns; pscr = scr; memcpy(pim, imm, sizeof pim); init = 1;
 }
 void mtl_gpu_extra(uint64_t f, char *out, size_t n) {
     double s = vka_gpu_span_ms(f), b = mtl_gpu_ms(f);

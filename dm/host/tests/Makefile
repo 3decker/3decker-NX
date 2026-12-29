@@ -913,6 +913,11 @@ $(B)/t_longframe: t_longframe.c ../../gfx/nvn/nvn_longframe.h $(VKA)/vka_lfwait.
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_longframe.c -lpthread
 	$@
 run: $(B)/t_longframe
+# The replay's time by kind of record (vka_rectime.h), in the pace cost and [longframe] lines
+$(B)/t_rectime: t_rectime.c ../../gfx/nvn/nvn_obj.h $(VKA)/vka_rectime.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_rectime.c
+	$@
+run: $(B)/t_rectime
 # The replay's parallel deswizzle, whole uploads and changed bands (vka_upparts.h; DM_VK_UPLOAD_MT, DM_VK_BANDS_MT)
 $(B)/t_android_upparts: t_android_upparts.c $(VKA)/vka_upparts.h ../../gfx/tex/nvn_deswizzle.c ../../gfx/nvn/nvn_tex.c | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_upparts.c ../../gfx/tex/nvn_deswizzle.c ../../gfx/nvn/nvn_tex.c -lpthread

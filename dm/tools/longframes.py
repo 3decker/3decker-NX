@@ -10,7 +10,8 @@ file reads, page faults read from storage (major), else "unexplained". Lines of 
 game's fence waits that the replay's recording time explains (not the GPU), and the frame thread's guest waits (another game thread), service waits and sleeps; the longest
 frames show what ended the longest guest wait and the busiest threads. Lines of 2026-12-24 start with what the present waited for and the replay's texture prepare
 with its longest part (absent: no time), and a frame runs from the end of one present to the end of the next: in lines before that, a present that blocked made the frame
-AFTER it long, with every other number near 0 ("unexplained" here). Older lines (no attribution) still classify by pipelines, uploads and GPU time. Prints the counts
+AFTER it long, with every other number near 0 ("unexplained" here). Older lines (no attribution) still classify by pipelines, uploads and GPU time. Since
+2.0.5 the replay's slowest kinds of record are named too (copies, dispatches, barriers... vka_rectime.h). Prints the counts
 and summed time per cause for frames of at least --min-ms, and the longest frames with their numbers.
 """
 import argparse
@@ -63,6 +64,7 @@ TEXT = {
     'gw_what': re.compile(r'guest waits [\d.]+ \(longest [\d.]+: ([^)]*)\)'),
     'prep_what': re.compile(r'texture prepare [\d.]+ ms, ([^,;)]*?) [\d.]+, \d+ read again'),
     'busy': re.compile(r'busiest threads over ([^;]*)'),
+    'records': re.compile(r'(?:replay: |replay recording [\d.]+ \(its CPU [\d.]+; )((?:[^()]|\([\d.]+\))*)\)'),   # 3DECKER-NX: the replay's slow kinds of record (vka_rectime.h)
 }
 RX = {k: re.compile(v) for k, v in FIELDS.items()}
 
@@ -192,7 +194,8 @@ def main(argv=None):
     for r in sorted(long_, key=lambda r: -r['fr'])[:a.top]:
         keys = ('gpu', 'span', 'pso', 'make', 'up', 'up_ms', 'fence', 'cpu', 'pcpu', 'majflt', 'file_ms', 'room', 'tlock', 'tlreg', 'pq', 'prep', 'prep_n', 'rec', 'enc', 'pw', 'rec_cpu', 'gw', 'gsl', 'gnat', 'place', 'give', 'lkr', 'lko', 'kept', 'pfill', 'skip')
         print(f'  {r.get("t", 0):8.2f} s {r["fr"]:8.1f} ms  {cause(r):30s} ' + ' '.join(f'{k}={r[k]:g}' for k in keys if k in r)
-              + (f' [{r["gw_what"]}]' if r.get('gw_what') else '') + (f' [{r["busy"]}]' if r.get('busy') else ''))
+              + (f' [{r["gw_what"]}]' if r.get('gw_what') else '') + (f' [{r["busy"]}]' if r.get('busy') else '')
+              + (f' [replay: {r["records"]}]' if r.get('records') else ''))
     return 0
 
 

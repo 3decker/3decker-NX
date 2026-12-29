@@ -1040,7 +1040,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     static List<String> maliDefaults(String id) {
         String up = "DM_VK_MALI_UPLOAD_OPT=1 DM_VK_MALI_ARCH_OPT=1 DM_VK_MALI_HOST_CACHED=1";
         switch (id.toUpperCase(java.util.Locale.ROOT)) {
-            case "0100C49025D3E000": return Arrays.asList((up + " DM_VK_MALI_BC_DECODE=1 DM_VK_MALI_BC_ALIAS=1 DM_VK_MALI_TEX_OUTPUT=1 DM_VK_TBUF_GW=0 DM_VK_IMG_LIMIT_MB=1024").split(" "));   // EA SPORTS FC 27
+            case "0100C49025D3E000": return Arrays.asList((up + " DM_VK_MALI_BC_DECODE=1 DM_VK_MALI_BC_ALIAS=1 DM_VK_MALI_BC_COPY_GPU=1 DM_VK_MALI_TEX_OUTPUT=1 DM_VK_TBUF_GW=0 DM_VK_IMG_LIMIT_MB=1024").split(" "));   // EA SPORTS FC 27
+            case "01001C8016B4E000": case "0100F7B002340000": return Arrays.asList("DM_VK_MALI_BC_COPY_GPU=1");   // 3DECKER-NX: FIFA 23 and FIFA 18 compress textures on the GPU: a wait for the GPU per copy without it (#3811, #3712, #3752). Not tried on a phone
             case "01007EF00011E000": return Arrays.asList((up + " DM_VK_MALI_PASS_DUP_NULL=1 DM_VK_TBUF_GW=0").split(" "));   // The Legend of Zelda: Breath of the Wild
             case "010075101EF84000": return Arrays.asList("DM_VK_TBUF_GW=0 DM_VK_CLASSIC_RP=1 DM_VK_MALI_TEX_OUTPUT=1".split(" "));   // Stray
             case "0100AD80208A8000": return Arrays.asList("DM_VK_MALI_CLIP_EMU=1 DM_VK_TBUF_GW=1 DM_VK_CLASSIC_RP=1".split(" "));   // Demon Slayer 2
