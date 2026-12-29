@@ -1358,6 +1358,7 @@ static const char *g_mv_why[] = {"held"};
 #define img_evict_(...) abort()
 #define redirty_id(...) abort()
 #define redirty_ids(...) abort()
+#define pool_slots_let(...) ((void)0)
 #define prune_ids_gather(...) 0
 #define vka_barrier(cb) assert(moves % 2 == 0)
 #define VLOGQ(...) ((void)0)

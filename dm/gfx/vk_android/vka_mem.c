@@ -75,6 +75,7 @@ static void fb_placed(uintptr_t lo, uintptr_t hi);           // File-backed pool
 static void fb_gone(uintptr_t lo, uintptr_t hi, int back);   // a pool's range finalized (back 1: its pieces go back to anonymous memory) or released (0: dropped)
 typedef struct { uintptr_t lo, hi; VkDeviceMemory mem; VkBuffer buf; VkDeviceAddress bda; int refs, fd_alias;
                  void *cpu; size_t cpu_n;   // 3DECKER-NX: the map a placement copied through, when the driver kept it after vkUnmapMemory (orphan_drop); NULL = none
+                 uint64_t id;   // 3DECKER-NX: this segment and no other, set as it enters the table (a VkDeviceMemory handle can come back for other memory: vw_sync)
                  VkDeviceSize boff; } seg_t;   // PEANUTS: boff, the offset of lo in buf: 0 in the table; a lookup's answer for a segment with holes is the part between two holes (lookup)
 static seg_t *g_sg; static int g_nsg, g_sgcap;   // sorted by lo, disjoint
 // Bumped (under g_rw for writing) whenever a segment comes or goes: the replay's per-thread lookup cache (vka_addr, vka_addr_run) holds while it stands
@@ -111,10 +112,11 @@ static int sg_room(void) {   // room for one more segment; 0 = no memory (the ta
     if (!t) return 0;
     g_sg = t; g_sgcap = c; return 1;
 }
+static uint64_t g_sg_id;   // 3DECKER-NX: (seg_t.id, under g_rw)
 static int sg_insert(const seg_t *s) {   // caller holds g_rw for writing; 0 = no memory, not inserted
     if (!sg_room()) return 0;
     atomic_fetch_add(&g_sg_gen, 1);
-    int i = sg_find(s->lo) + 1; memmove(&g_sg[i + 1], &g_sg[i], (size_t)(g_nsg - i) * sizeof *g_sg); g_sg[i] = *s; g_nsg++;
+    int i = sg_find(s->lo) + 1; memmove(&g_sg[i + 1], &g_sg[i], (size_t)(g_nsg - i) * sizeof *g_sg); g_sg[i] = *s; g_sg[i].id = ++g_sg_id; g_nsg++;
     return 1;
 }
 
@@ -1321,8 +1323,13 @@ static uint64_t gpu_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDevic
 // for); the pieces are looked up again when the table of segments or the virtual pool's maps change (vka_gmem_gen). A gap with nothing mapped stays unbound and reads 0.
 // DM_VK_VWIN=0 turns it off (then a storage buffer is cut at its first run, as before)
 enum { VW_MAX = 24, VW_PIECES = 128, VW_GRAN = 65536 };
-typedef struct { uint64_t v, n; VkDeviceMemory mem; VkDeviceSize moff; } vpiece;
+typedef struct { uint64_t v, n; VkDeviceMemory mem; VkDeviceSize moff; uint64_t seg; } vpiece;   // seg: the segment's id (vw_seg_id; 0: not told apart)
 typedef struct { uint64_t lo, hi; VkBuffer buf; vka_gmem_gen_t gen; int np, ready; vpiece p[VW_PIECES]; } vwin;
+// 3DECKER-NX: a piece is the same as before only if it is of the same segment. Pool memory given back and placed again can get the freed VkDeviceMemory's handle (drivers hand
+// out pointers): the same handle, size and offset at the same virtual address looked like the binding the window had, so it stayed bound to the freed memory while the
+// submissions after it read it. The Switch 2 engine tells segments apart already. Found with a GPU that lags (dm/tools/tests/test_vwin_freed_memory.py), not by a game's
+// fault. DM_VK_VWIN_SEG=0 (restart): judged by the handle, as before
+static int vw_seg_id(void) { static int on = -1; if (on < 0) on = VKA_ENV("DM_VK_VWIN_SEG", 1) != 0; return on; }
 static vwin g_vw[VW_MAX]; static int g_nvw; static pthread_mutex_t g_vwmu = PTHREAD_MUTEX_INITIALIZER;
 static uint64_t vw_up(uint64_t n) { return (n + VW_GRAN - 1) & ~(uint64_t)(VW_GRAN - 1); }
 // The pieces of physical memory (each inside one segment) behind [lo, hi), by virtual address, merged where both the virtual and the memory offsets follow on; -1: a piece the granule
@@ -1342,14 +1349,14 @@ static int vw_pieces(uint64_t lo, uint64_t hi, vpiece *out, int cap, char *why, 
             if ((v - lo) % VW_GRAN || moff % VW_GRAN || moff + vw_up(n) > segsz) {
                 snprintf(why, nw, "piece at virtual +%#llx (%#llx bytes) is %#llx into its segment of %#llx bytes (sparse granule %u)", (unsigned long long)(v - lo), (unsigned long long)n, (unsigned long long)moff, (unsigned long long)segsz, VW_GRAN); return -1; }
             if (np && out[np - 1].mem == g->mem && out[np - 1].v + out[np - 1].n == v && out[np - 1].moff + out[np - 1].n == moff && !(out[np - 1].n % VW_GRAN)) out[np - 1].n += n;
-            else { if (np == cap) { snprintf(why, nw, "more than %d pieces", cap); return -1; } out[np++] = (vpiece){v, n, g->mem, moff}; }
+            else { if (np == cap) { snprintf(why, nw, "more than %d pieces", cap); return -1; } out[np++] = (vpiece){v, n, g->mem, moff, vw_seg_id() ? g->id : 0}; }
             done += n;
         }
         pos += k;
     }
     return np;
 }
-#define VW_SAME(a, b) ((a).v == (b).v && (a).n == (b).n && (a).mem == (b).mem && (a).moff == (b).moff)
+#define VW_SAME(a, b) ((a).v == (b).v && (a).n == (b).n && (a).mem == (b).mem && (a).moff == (b).moff && (a).seg == (b).seg)
 // Make the window's binds current (caller holds g_vwmu): the pieces it has that are gone are unbound, the new ones bound (both queued: vks_buf_bind); 1 = current
 static int vw_sync(vwin *w) {
     vka_gmem_gen_t gen = vka_gmem_gen();   // (read before the pieces: a change while they are looked up makes the next call look again)
@@ -1357,7 +1364,7 @@ static int vw_sync(vwin *w) {
     vpiece np[VW_PIECES]; char why[200]; int n = vw_pieces(w->lo, w->hi, np, VW_PIECES, why, sizeof why);
     if (n < 0) { static _Atomic int k; if (atomic_fetch_add(&k, 1) < 6) VRED("virtual window %#llx+%#llx: %s: the range stays cut at its first run", (unsigned long long)w->lo, (unsigned long long)(w->hi - w->lo), why); return 0; }
     for (int i = 0; i < w->np; i++) {
-        int keep = 0; for (int j = 0; j < n && !keep; j++) keep = VW_SAME(w->p[i], np[j]);
+        int keep = 0; for (int j = 0; j < n && !keep; j++) keep = VW_SAME(w->p[i], np[j]) || (vw_seg_id() && w->p[i].v == np[j].v && w->p[i].n == np[j].n);   // 3DECKER-NX: or bound again over the same range below (no unbind of it in the same batch)
         if (!keep) vks_buf_bind(w->buf, w->p[i].v - w->lo, vw_up(w->p[i].n), VK_NULL_HANDLE, 0);
     }
     int nb = 0;

@@ -1785,13 +1785,20 @@ static int gmem_log(VkDescriptorBufferInfo *bi, const uint8_t *table, int count)
 static VkFormat placeholder_format(uint8_t dim) {
     return dim & DMSH_VK_DIM_SINT ? VK_FORMAT_R8G8B8A8_SINT : dim & DMSH_VK_DIM_UINT ? VK_FORMAT_R8G8B8A8_UINT : VK_FORMAT_R8G8B8A8_UNORM;
 }
+static VkImageView g_ph[3][7][3];   // by storage, view type, numeric class
+// 3DECKER-NX: the 1x1 zero view made for a sampled shape (dim: DMSH_VK_DIM_*; another shape: 2D), VK_NULL_HANDLE while there is none. Makes nothing: for vka_tex_prepare, under its lock
+VkImageView vka_placeholder_made(uint8_t dim) {
+    int d = dim & DMSH_VK_DIM_MASK, a = (dim & DMSH_VK_DIM_ARRAY) != 0; if (d < 1 || d > 3 || (dim & DMSH_VK_DIM_MS)) d = 1;
+    VkImageViewType vt = d == 2 ? VK_IMAGE_VIEW_TYPE_3D : d == 3 ? (a ? VK_IMAGE_VIEW_TYPE_CUBE_ARRAY : VK_IMAGE_VIEW_TYPE_CUBE) : a ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D;
+    return g_ph[0][vt][dim & DMSH_VK_DIM_SINT ? 1 : dim & DMSH_VK_DIM_UINT ? 2 : 0];
+}
 VkImageView placeholder(uint8_t dim, int storage) {
     if (vka_r64_image(dim)) return VK_NULL_HANDLE;   // no R64ui placeholder
-    static vka_img *images[3][3]; static VkImageView cache[3][7][3];   // shape and numeric class each own their image
+    static vka_img *images[3][3];   // shape and numeric class each own their image
     int cls = dim & DMSH_VK_DIM_SINT ? 1 : dim & DMSH_VK_DIM_UINT ? 2 : 0, d = dim & DMSH_VK_DIM_MASK, a = (dim & DMSH_VK_DIM_ARRAY) != 0;
     if ((dim & DMSH_VK_DIM_MS) || d == 0) return VK_NULL_HANDLE;   // 1D shapes: the replay makes no 1D images (vka_tex.c img_create) and the translator declares none
     VkImageViewType vt = d == 0 ? (a ? VK_IMAGE_VIEW_TYPE_1D_ARRAY : VK_IMAGE_VIEW_TYPE_1D) : d == 2 ? VK_IMAGE_VIEW_TYPE_3D : d == 3 ? (a ? VK_IMAGE_VIEW_TYPE_CUBE_ARRAY : VK_IMAGE_VIEW_TYPE_CUBE) : a ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D;
-    if (cache[storage][vt][cls]) return cache[storage][vt][cls];
+    if (g_ph[storage][vt][cls]) return g_ph[storage][vt][cls];
     // An integer placeholder has an integer image from its first use. A shared RGBA8 image has only its UNORM / sRGB formats in its format list:
     // SINT / UINT views of it fell back to UNORM ("which its format list does not have: viewed in its own format"). Unbound descriptors read a typed
     // zero without learning formats (rendering.md, Integer unbound-image placeholders using normalized views)
@@ -1808,7 +1815,7 @@ VkImageView placeholder(uint8_t dim, int storage) {
         if (!*pim) return VK_NULL_HANDLE;
     }
     uint32_t na = vt == VK_IMAGE_VIEW_TYPE_CUBE || vt == VK_IMAGE_VIEW_TYPE_CUBE_ARRAY ? 6 : vt == VK_IMAGE_VIEW_TYPE_2D_ARRAY || vt == VK_IMAGE_VIEW_TYPE_1D_ARRAY ? (*pim)->layers : 1;
-    return cache[storage][vt][cls] = vka_view(*pim, placeholder_format(dim), vt, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, na, NULL);
+    return g_ph[storage][vt][cls] = vka_view(*pim, placeholder_format(dim), vt, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, na, NULL);
 }
 
 // Where a draw's CPU time goes: the virtual counter at each phase boundary of vka_draw, in the draws timed (every draw with DM_VK_PROF=1, logged with the replay statistics;
