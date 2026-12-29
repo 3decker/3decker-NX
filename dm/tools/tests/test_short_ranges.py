@@ -29,9 +29,10 @@ def function(src, head):
 def pieces(host):
     d = REPO / HOSTS[host]
     draw, mem = ((d / f).read_text(encoding='utf-8') for f in ('vka_draw.c', 'vka_mem.c'))
-    out = ['#define HOST_%s 1\n' % host, '#include "%s"\n' % (d / 'vka_short.h').as_posix()]
+    out = ['#include "%s"\n' % (d / 'vka_short.h').as_posix()]
     out.append(re.search(r'^static struct \{ int n, at; struct .*\} g_srt;[^\n]*\n', draw, re.M)[0])
     out += [function(draw, h) for h in (r'static void short_reset\(void\) ', r'static int short_copy\(', r'static int short_fix\(')]
+    out.append(function(draw, r'static int ssbo_desc\('))
     if host == 'mali': out.append(function(mem, r'static int join_shadow_on\('))
     out.append(function(mem, r'int vka_mem_short\('))
     if host == 'mali':
@@ -44,7 +45,7 @@ class ShortRanges(unittest.TestCase):
     def build(self, host, t, *more):
         (Path(t) / 'engine.inc').write_text(pieces(host), encoding='utf-8', newline='\n')
         exe = Path(t) / 't.exe'
-        r = hostcc.run([str(CC), '-std=gnu11', '-O2', '-Wno-unused-function', '-I', t, '-I', str(REPO / 'dm/third_party/vulkan-headers/include'), *more,
+        r = hostcc.run([str(CC), '-std=gnu11', '-O2', '-Wno-unused-function', '-DHOST_' + host, '-I', t, '-I', str(REPO / 'dm/third_party/vulkan-headers/include'), *more,
                         '-o', str(exe), str(REPO / 'dm/tools/tests/short_ranges.c'), *(['-ldl'] if more else [])], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return exe
