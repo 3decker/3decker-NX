@@ -48,6 +48,9 @@ final class Feedback {
     static final int LOG_QTRACE = 60;   // of the end's lines, how many may be a GPU hang's submission list (reports #1126, #1130: some 450 of them pushed out all the rest)
     private static final Pattern ONCE = Pattern.compile("\\baudio #\\d+ (?:AAudio stream: |OpenAudioOut )|\\baudio #\\d+: the stream asks |\\bcompute lane: |\\bcompute crash memory: |\\bGPU (?:page fault|faults?) \\(Mali\\): |\\bbackground pipeline compiles: |"
         + "\\bStandardAllocator 0x\\w+ refused |\\ba32: (?:Luigi's Mansion 2 HD's|GPU memory pool |heap 0x)|\\bmemory maps by origin: ");   // a 32-bit game short of memory (reports 2132, 2649); Switch 2: whose the memory maps are (report 3457)
+    /** 3DECKER-NX: the engine's line with the driver that really ran (vka_dev.c; the launcher's own names the one that was picked). One goes with a report, the newest: it counts as one of
+     *  the owner's limit of 13 new technical lines (2026-12-28). "custom GPU driver: " is another line, with a folder in it */
+    private static final Pattern DRIVER = Pattern.compile("\\[vk\\] driver: ");
     /** Log lines never sent: the player's own ids and the key and save locations */
     private static final Pattern LOG_DROP = Pattern.compile("(?i)\\b(?:DM_UID|DM_NX_KEYS|DM_SAVE|DM_ROMFS|DM_AOC_DIR|NX_SIGN|token|password)\\b");
 
@@ -186,6 +189,7 @@ final class Feedback {
         java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0, traces = 0;
         java.util.ArrayDeque<String> before = new java.util.ArrayDeque<>(), reds = new java.util.ArrayDeque<>();   // the last lines after the head, the last [RED] lines
         java.util.List<String> once = new java.util.ArrayList<>();   // the first ONCE lines after the head
+        String driver = null;   // the last DRIVER line after the head
         java.util.ArrayDeque<String> marked = new java.util.ArrayDeque<>();   // the last marks after the head
         java.util.List<String> pre = new java.util.ArrayList<>(), preRed = new java.util.ArrayList<>();   // as they were at the last CRASH line
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
@@ -203,6 +207,7 @@ final class Feedback {
                 if (n < LOG_HEAD) head.add(l);
                 else {
                     if (once.size() < LOG_ONCE && ONCE.matcher(l).find()) once.add(l);
+                    if (DRIVER.matcher(l).find()) driver = l;
                     if (l.contains(MARK)) { marked.addLast(l); if (marked.size() > LOG_MARKS) marked.removeFirst(); }
                     tail.addLast(l);
                     if (qtrace(l) && ++traces > LOG_QTRACE) {   // the newest are the ones that tell what hung
@@ -235,6 +240,7 @@ final class Feedback {
         String ts = cutTail(t.toString(), room);
         // 3DECKER-NX: the ONCE lines the tail does not have
         StringBuilder o = new StringBuilder();
+        if (driver != null) once.add(0, driver);
         for (String l : once) {
             StringBuilder one = new StringBuilder(); clean(l, one);
             if (one.length() > 0 && !ts.contains(one) && o.length() + one.length() < room / 4) o.append(one);
