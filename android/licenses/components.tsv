@@ -153,6 +153,7 @@ inside	libcitra-android.so	Vulkan Memory Allocator	MIT	vma	https://github.com/GP
 inside	libcitra-android.so	Vulkan-Headers	Apache-2.0 OR MIT	vulkanheaders apache	https://github.com/KhronosGroup/Vulkan-Headers	
 inside	libcitra-android.so	libusb	LGPL-2.1-or-later	lgpl-2.1	https://github.com/libusb/libusb	
 inside	libcitra-android.so	libadrenotools	BSD-2-Clause	adrenotools	https://github.com/bylaws/libadrenotools	
+inside	libcitra-android.so	Action Replay codes for Nintendo 3DS games, collected by Slade1972, through AzaharPlus	No licence stated by the collection		https://github.com/Slade1972/CTRPF-AR-CHEAT-CODES	
 inside	libcitra-android.so	cpp-httplib	MIT	cpphttplib	https://github.com/yhirose/cpp-httplib	
 inside	libcitra-android.so	cpp-jwt	MIT	cppjwt	https://github.com/arun11299/cpp-jwt	
 inside	libcitra-android.so	Crypto++ (cryptopp-modern)	BSL-1.0 and public domain	cryptopp	https://github.com/cryptopp-modern/cryptopp-modern	
