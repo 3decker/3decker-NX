@@ -26,7 +26,7 @@ class Partial(unittest.TestCase):
         self.table.write_text(f'package\tindex\tstage\tdm_ctl_sha16\tsource\ncs_a.bin\t0\tcompute\t{GOOD}\t/a\nps_a.bin\t0\tpixel\t{BAD}\t/a\n', encoding='utf-8')
         self.lib = partial.library_folder(self.root / 'lib'); self.lib.mkdir(parents=True)
 
-    def build(self, *status, stop=None):
+    def build(self, *status, stop=None, anyway=None):
         """Runs the tool with a build that ends with status rows (key, status, error) → its output"""
         def main():
             self.assertEqual(os.environ['DMSH_VK_REQUIRE_ALL'], '0')
@@ -38,7 +38,7 @@ class Partial(unittest.TestCase):
         class Game:
             def table(self, name): return table
         argv = ['prepare_partial.py', '', '', '--target', 'vulkan', 'pkg', str(self.root / 'lib')]
-        with patch.object(sys, 'argv', argv), patch.dict(os.environ, DMSH_VK_REQUIRE_ALL='1'), patch.object(prepare_shaders, 'main', main), \
+        with patch.object(sys, 'argv', argv), patch.dict(os.environ, DMSH_VK_REQUIRE_ALL='1', DM_SHADERS_ANYWAY='1' if anyway else '0'), patch.object(prepare_shaders, 'main', main), \
                 patch.object(prepare_shaders.split, 'GAME', Game()), contextlib.redirect_stdout(out): partial.main()
         return out.getvalue()
 
@@ -59,6 +59,37 @@ class Partial(unittest.TestCase):
         self.assertFalse((self.lib / partial.LIBRARY).exists()); self.assertFalse((self.lib / partial.dmsh_chain.STAMP).exists())
         java = (REPO / 'android/app/src/main/java/dev/nxnative/android/PrepareText.java').read_text(encoding='utf-8')
         self.assertIn('red.contains("none of ") && red.contains("shaders did build")', java)
+
+    def rows(self, bad, total):
+        return [(f'{i:016x}', 'translation failed' if i < bad else 'ok', 'x' if i < bad else None) for i in range(total)]
+
+    def test_many_failed_shaders_leave_no_library(self):
+        for bad, total in ((6, 119), (3384, 8157), (45000, 45863)):
+            with self.subTest(bad=bad, total=total):
+                with self.assertRaisesRegex(SystemExit, rf'\[RED\] {bad} of {total} shaders did not build: no library written'): self.build(*self.rows(bad, total))
+                for name in (partial.LIBRARY, partial.dmsh_chain.STAMP, partial.RECORD): self.assertFalse((self.lib / name).exists(), name)
+
+    def test_try_anyway_writes_and_lists_any_number_but_all(self):
+        for bad, total in ((6, 119), (3384, 8157)):
+            with self.subTest(bad=bad, total=total):
+                said = self.build(*self.rows(bad, total), anyway=True)
+                self.assertIn(f'[RED] {bad} of {total} shaders did not build: the library is written without them', said)
+                rows = (self.lib / partial.RECORD).read_text(encoding='utf-8').splitlines()
+                self.assertEqual([r.split('\t')[0] for r in rows], [f'{i:016x}' for i in range(bad)])
+                for name in (partial.LIBRARY, partial.dmsh_chain.STAMP): self.assertTrue((self.lib / name).is_file(), name)
+        with self.assertRaisesRegex(SystemExit, r'\[RED\] none of 9 shaders did build'): self.build(*self.rows(9, 9), anyway=True)
+        for name in (partial.LIBRARY, partial.dmsh_chain.STAMP, partial.RECORD): self.assertFalse((self.lib / name).exists(), name)
+
+    def test_few_failed_shaders_keep_the_library(self):
+        for bad, total in ((5, 6), (6, 120), (548, 36649), (2, 45863)):   # the last two: reports of 2.0.3
+            with self.subTest(bad=bad, total=total):
+                self.build(*self.rows(bad, total))
+                self.assertEqual(len((self.lib / partial.RECORD).read_text(encoding='utf-8').splitlines()), bad)
+                self.assertTrue((self.lib / partial.LIBRARY).is_file())
+
+    def test_the_launcher_has_the_same_limit(self):
+        java = (REPO / 'android/app/src/main/java/dev/nxnative/android/PrepareText.java').read_text(encoding='utf-8')
+        self.assertIn(f'FEW_NOT_BUILT = {partial.FEW}, NOT_BUILT_SHARE = {partial.SHARE};', java)
 
     def test_a_stopped_build_stays_stopped(self):
         with self.assertRaisesRegex(SystemExit, 'changed while'): self.build(stop='[RED] x changed while the library was written')

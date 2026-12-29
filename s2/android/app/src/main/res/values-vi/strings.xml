@@ -1307,6 +1307,7 @@
     <string name="prepare_incomplete">Trò chơi này bắt đầu khi chưa đầy đủ. Số tệp không đọc được: %1$d. Số shader không dịch được: %2$d. Một phần hình ảnh có thể bị thiếu.</string>
     <string name="prepare_no_shaders_in_files">Ứng dụng không tìm thấy shader trong các tệp của trò chơi này nên sẽ tạo chúng khi bạn chơi. Những phút đầu có thể tối đen hoặc thiếu hình.</string>
     <string name="prepare_no_shader_built">" Không dịch được shader nào của trò chơi này nên không thể chơi với phiên bản ứng dụng này."</string>
+    <string name="prepare_many_shaders_not_built">" Nhiều shader của trò chơi này không chuyển đổi được: %1$s trên %2$s, nên chưa tạo thư viện shader. Chọn Vẫn thử để tạo thư viện mà bỏ qua các shader đó (các phần tương ứng có thể không hiển thị)."</string>
     <string name="prepare_search_read_error">" Ứng dụng không đọc được hết các tệp của trò chơi nên không tìm thấy shader. Hãy chép lại trò chơi vào thiết bị này rồi chạm Thử lại."</string>
     <string name="prepare_search_again">Tìm lại shader</string>
     <string name="prepare_graphics_not_supported">Trò chơi này vẽ theo cách mà ứng dụng chưa hiển thị được nên không thể chơi với phiên bản ứng dụng này.</string>

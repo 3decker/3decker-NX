@@ -1295,6 +1295,7 @@
     <string name="prepare_incomplete">Este juego empieza incompleto. Archivos que no se pudieron leer: %1$d. Shaders que no se pudieron traducir: %2$d. Pueden faltar partes de la imagen.</string>
     <string name="prepare_no_shaders_in_files">La app no encontró shaders en los archivos de este juego, así que los crea mientras juegas. Los primeros minutos pueden verse en negro o incompletos.</string>
     <string name="prepare_no_shader_built">" No se pudo traducir ningún shader de este juego, así que no se puede jugar con esta versión de la app."</string>
+    <string name="prepare_many_shaders_not_built">" No se pudieron traducir muchos shaders de este juego: %1$s de %2$s, así que no se creó la biblioteca de shaders. Probar de todos modos la crea sin ellos (esas partes pueden no verse)."</string>
     <string name="prepare_search_read_error">" La app no pudo leer todos los archivos de tu juego y no encontró sus shaders. Copia otra vez el juego a este dispositivo y toca Reintentar."</string>
     <string name="prepare_search_again">Buscar los shaders otra vez</string>
     <string name="prepare_graphics_not_supported">Este juego dibuja de una forma que la app todavía no puede mostrar, así que no se puede jugar con esta versión de la app.</string>
