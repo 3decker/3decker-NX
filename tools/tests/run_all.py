@@ -63,15 +63,31 @@ def read(code, out):
     return 'passed', ran, max(n, 0), why
 
 
+def spirv_cross(tree):
+    """The one the environment names, else the one tools/tests/spirv_cross.sh built, of the version the tree pins, else the system's; None without any"""
+    if os.environ.get('SPIRV_CROSS'): return os.environ['SPIRV_CROSS']
+    pin = tree / 'dm/gfx/tools/spirv_cross_bin/build.sh'
+    tag = pin.is_file() and re.search(r'^TAG=(\S+)', pin.read_text(encoding='utf-8'), re.M)
+    built = tag and Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / f'3decker-nx/spirv-cross-{tag[1]}/spirv-cross'
+    return str(built) if built and built.is_file() else shutil.which('spirv-cross')
+
+
 def translator(tree, tmp):
-    """The shader tests' tools on Linux, where the environment names none: the translator of the tree (a .NET program, any system's) and the system's spirv-cross (the tree's is a Mac program).
+    """The shader tests' tools on Linux, where the environment names none: the translator of the tree (a .NET program, any system's) and the spirv-cross tools/tests/spirv_cross.sh built,
+    of the version the tree pins, else the system's (the tree's is a Mac program).
     Only with both, or the tests would stop half way; without them they skip and say so"""
-    dll = tree / 'dm/gfx/tools/dmsh_xlate_bin/dmsh_xlate.dll'
-    dotnet, cross = shutil.which('dotnet'), os.environ.get('SPIRV_CROSS') or shutil.which('spirv-cross')
-    if not sys.platform.startswith('linux') or 'DMSH_TEST_XLATE' in os.environ or not (dotnet and cross and dll.exists() and shutil.which('spirv-dis') and shutil.which('spirv-val')): return {}
-    run = tmp / f'xlate-{tree.name}'
+    if not sys.platform.startswith('linux'): return {}
+    dll, dotnet, cross = tree / 'dm/gfx/tools/dmsh_xlate_bin/dmsh_xlate.dll', shutil.which('dotnet'), spirv_cross(tree)
+    if 'DMSH_TEST_XLATE' in os.environ: return {'SPIRV_CROSS': cross} if cross else {}   # a translator of one's own
+    if not (dotnet and cross and dll.exists() and shutil.which('spirv-dis') and shutil.which('spirv-val')): return {}
+    folder = tmp / f'translator-{tree.name}'
+    run = folder / 'dmsh_xlate'
     if not run.exists():
-        part = tmp / f'{run.name}.{threading.get_ident()}'
+        folder.mkdir(exist_ok=True)
+        for f in dll.parent.glob('*.dll'):   # beside it, as in the tree: the tools compare them with the lock file
+            try: (folder / f.name).symlink_to(f.resolve())
+            except FileExistsError: pass   # another job's
+        part = folder / f'part.{threading.get_ident()}'
         part.write_text(f'#!/bin/sh\nexec {shlex.quote(dotnet)} {shlex.quote(str(dll))} "$@"\n', encoding='utf-8'); part.chmod(0o755); part.replace(run)
     return {'DMSH_TEST_XLATE': str(run), 'SPIRV_CROSS': cross}
 

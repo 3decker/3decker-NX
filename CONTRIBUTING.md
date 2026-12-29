@@ -359,7 +359,8 @@ by what the change touches: [Before you open a pull request](peanuts-docs/agents
    (`s2/`), each from its own folder and with its own `DM_GAME`; it counts the files and tests that passed, failed
    and were skipped (`--reasons`: why) and ends with 1 when a file failed. `--set main|s2`, `--jobs N` and part of a file's name
    narrow it. It covers the Python tests of `dm/gfx`, `dm/host`, `tools` and `s2/dm/ios` too; on Linux with `dotnet`, `spirv-cross` and
-   `spirv-tools` installed, the shader chain's tests run its translator (without them about 240 skip). A test that cannot run on a computer, or that needs a file this tree does not carry, skips with its reason.
+   `spirv-tools` installed, the shader chain's tests run its translator (without them about 240 skip). `sh tools/tests/spirv_cross.sh`
+   builds the pinned `spirv-cross` in `~/.cache/3decker-nx` when the system has none. A test that cannot run on a computer, or that needs a file this tree does not carry, skips with its reason.
 3. **Device runs** with a test app ([peanuts-docs/development/android/TESTING.md](peanuts-docs/development/android/TESTING.md)): about 20 s of play past the level
    load, on the system driver **and** on a Turnip driver
    ([Custom GPU drivers](android/README.md#custom-gpu-drivers)). Name the games, their versions, the device and
