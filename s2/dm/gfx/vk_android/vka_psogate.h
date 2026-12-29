@@ -84,7 +84,7 @@ static inline int vkpg_cap_default(int turnip) { return turnip ? 1 : VKPG_CAP; }
 // more gets made while the game waits; lost: the device is lost (vka_hung). Every way out but the limit is a state in which waiting cannot make anything more
 enum { VKPG_HOLD_ON = 0, VKPG_HOLD_OFF, VKPG_HOLD_DONE, VKPG_HOLD_LOST, VKPG_HOLD_STALLED, VKPG_HOLD_LIMIT };
 // The boot hold's time left (nxhost_pso_prepare_status): from the pace of its current step, a moving average over about VKPG_ETA_TAU_S that starts again when the step
-// changes. The steps go at very different paces (recorded keys mostly from the driver's cache, .heavy predictions one at a time at a second or more each), so the
+// changes. The steps go at very different paces (recorded keys mostly from the driver's cache, .heavy ones one at a time at a second or more each), so the
 // pace of the whole hold so far promised far too little at its end. -1 until the step has run VKPG_ETA_MIN_S. Start with step -1
 enum { VKPG_ETA_TAU_S = 20, VKPG_ETA_MIN_S = 5 };
 typedef struct { int step; double t0, t, rate; uint32_t done; } vkpg_eta;
@@ -95,6 +95,35 @@ static inline int vkpg_eta_left(vkpg_eta *e, int step, double s, uint32_t done, 
         e->rate = e->rate > 0 ? e->rate + a * (r - e->rate) : r; e->t = s; e->done = done;
     }
     return e->rate > 0 && s - e->t0 >= VKPG_ETA_MIN_S && done < total ? (int)((total - done) / e->rate + 0.5) : -1;
+}
+// The time the recorded pipelines still take. The list is not even: the slow builds come first, and most compute programs come before the graphics ones, so the pace so far said
+// 205 and then 242 minutes for what took a fraction of it (Ocarina of Time on a Mali phone, 2026-12-24). So each kind counts by its own builds: those timed in an earlier run by
+// that time (this run's builds say how much faster or slower the driver is now), the others by the mean of their kind. No time while more than a tenth of what is left is of a
+// kind of which fewer than VKPG_WORK_MIN were built. spent: seconds of one thread, its waits for the gate included
+enum { VKPG_TIMED = 0, VKPG_COMPUTE, VKPG_GRAPHICS, VKPG_KINDS, VKPG_WORK_MIN = 8 };
+typedef struct { uint32_t kind, ms; } vkpg_rec;   // ms: an earlier run's build time (VKPG_TIMED)
+typedef struct { uint32_t total[VKPG_KINDS], done[VKPG_KINDS]; uint64_t ms_total, ms_done; double spent[VKPG_KINDS]; } vkpg_work;
+static inline void vkpg_work_add(vkpg_work *w, vkpg_rec r) { w->total[r.kind]++; w->ms_total += r.ms; }
+static inline void vkpg_work_done(vkpg_work *w, vkpg_rec r, double spent) { w->done[r.kind]++; w->ms_done += r.ms; w->spent[r.kind] += spent; }
+// compute_more: compute builds that come after the list; → seconds, -1 while not known
+static inline int vkpg_work_left(const vkpg_work *w, int threads, uint32_t compute_more) {
+    double left = 0, spent = 0; uint32_t n = 0, unknown = 0, done = 0;
+    for (int k = 0; k < VKPG_KINDS; k++) {
+        uint32_t more = w->total[k] - w->done[k] + (k == VKPG_COMPUTE ? compute_more : 0);
+        n += more; done += w->done[k]; spent += w->spent[k];
+        if (w->done[k] < VKPG_WORK_MIN || (k == VKPG_TIMED && !w->ms_done)) unknown += more;
+        else left += k == VKPG_TIMED ? w->spent[k] / (double)w->ms_done * (double)(w->ms_total - w->ms_done) : w->spent[k] / w->done[k] * more;
+    }
+    if (threads <= 0 || !done || !n || unknown > n / 10) return -1;
+    return (int)((left + spent / done * unknown) / threads + 0.5);
+}
+// A step of n builds that may take limit seconds at most (0: no limit) counts as those seconds when it has more builds than that: the screen's total stays as it was and the
+// share ends at 100 %, not at 11 % beside "Almost done". left: the seconds of the limit still to go
+static inline uint32_t vkpg_timed_total(uint32_t n, int limit) { return limit > 0 && n > (uint32_t)limit ? (uint32_t)limit : n; }
+static inline uint32_t vkpg_timed_done(uint32_t done, uint32_t n, int limit, int left) {
+    uint32_t t = vkpg_timed_total(n, limit);
+    if (t == n || done >= n) return done < t ? done : t;
+    return left <= 0 ? t : (uint32_t)left >= t ? 0 : t - (uint32_t)left;
 }
 static inline int vkpg_hold(int on, int threads, int done, uint64_t held_ns, int limit_s, int stalled, int lost) {
     if (!on) return VKPG_HOLD_OFF;
@@ -138,5 +167,13 @@ static inline int vkpg_may_enter(const vkpg_state *s, int slots, int frame, int 
     if (s->frame_heavy_wait > 0) return 0;   // draining for the frame's long one
     if (!frame && s->spec_heavy_wait > 0) return 0;
     return s->busy < slots;
+}
+// The same where a long compile is long only because the chip is slow or the shader big, not because the driver's compiler takes the process's memory maps (all but Adreno's drivers,
+// vka_pso.c long_alone): a long one counts as two (up to 1 GB in PanVK's compiler, where a slot has 512 MB) and others go on beside it. Alone, each first start after
+// one in which 35 to 59 shaders took over 10 s built them one after another (Pixel 9 Pro, 2026-12-25: 405 s with four slots free)
+static inline int vkpg_may_enter_beside(const vkpg_state *s, int slots, int frame, int heavy) {
+    if (!frame && (s->frame_wait > 0 || s->frame_heavy_wait > 0)) return 0;
+    if (!heavy && (s->frame_heavy_wait > 0 || (!frame && s->spec_heavy_wait > 0))) return 0;   // (until it has started, or short ones could keep its two slots from it for good)
+    return s->busy == 0 || s->busy + s->heavy_busy + (heavy ? 2 : 1) <= slots;
 }
 #endif

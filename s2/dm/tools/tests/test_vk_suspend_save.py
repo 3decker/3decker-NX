@@ -53,6 +53,7 @@ static int save_now(void) {
 static int apart; static _Atomic uint64_t g_pd_made, seg;
 static enum vka_save_work pd_work(int calm) { (void)calm; return apart ? VKA_SAVE_DELTA : VKA_SAVE_ALL; }
 static int pd_save(void) { usleep(300000); uint64_t m = g_made; seg = m; g_pd_made = m; return 1; }
+static void guesses_drop(void) {} static void spec_crashed(void) {}
 @FUNCS@
 static double since(uint64_t t) { return (now_ns() - t) / 1e6; }
 int main(void) {

@@ -7,6 +7,7 @@ int hle_implements(const char *name);
 void *front_metal_layer(void) { return NULL; }
 module_t *module_of(const void *p) { (void)p; return NULL; }
 module_t *g_mod; int g_nmod;
+pthread_key_t g_key18;   // loader.c owns the counter gate slot referenced by hle.c
 struct dm_flags g_flag;
 void svc_thread_dump(void) {}
 void dm_vi_layer_size(int *w, int *h) { *w = *h = 0; }

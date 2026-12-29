@@ -29,9 +29,10 @@ MTL_T_SRC=../nvn/hle_nvn.c ../../host/crash.c ../../host/hle_bigstack.c t_host_s
 # The run list: every t_*.c and t_*.m but those in NOT_RUN. `make run` builds them all (in parallel with -j), then runs them one after another, each through its check_
 # target: ./t_x by default, with the environment its RUN_ENV gives it (check_t_x: RUN_ENV = MTL_DEBUG_LAYER=1, beside its build rule), or a check_t_x recipe of its own when it
 # runs several ways. A new test needs its source and its build rule; no list to add it to. NOT_RUN: helpers linked into other tests (t_host_stubs, t_present_rescue_focus),
-# a fixture test_image_atomic_bounds.py builds itself (t_atomic_return), t_geometry_primitive_id (the GPU half of test_dmsh_geometry.py, which gives it the directory of
-# its translated fixtures), and t_gpuprof, which CI's CPU subset runs (.github/workflows/tests.yml)
-NOT_RUN = t_host_stubs t_present_rescue_focus t_atomic_return t_geometry_primitive_id t_gpuprof
+# fixtures their own Python tests build (t_atomic_return, t_guest_nonuniform), t_geometry_primitive_id (the GPU half of test_dmsh_geometry.py, which gives it the directory of
+# its translated fixtures), t_gpuprof, which CI's CPU subset runs (.github/workflows/tests.yml), and t_vk_nvn, t_guest_vulkan and t_guest_gl, which run the Android renderer: they need that renderer built
+# for the Mac with a Vulkan driver (MoltenVK or SwiftShader), and the repository has neither
+NOT_RUN = t_host_stubs t_present_rescue_focus t_atomic_return t_geometry_primitive_id t_gpuprof t_vk_nvn t_guest_vulkan t_guest_gl t_guest_nonuniform
 RUN_TESTS = $(filter-out $(NOT_RUN),$(basename $(sort $(wildcard t_*.c t_*.m))))
 check_t_%: t_%
 	$(RUN_ENV) ./$<
@@ -51,10 +52,21 @@ t_gfx_suspend: t_gfx_suspend.c ../nvn/hle_nvn.c ../../host/crash.c ../../host/hl
 	clang $(CFLAGS) -fobjc-arc -o $@ t_gfx_suspend.c ../../host/crash.c ../../host/hle_bigstack.c t_host_stubs.c $(GFX) $(FW)
 t_nvn: t_nvn.c ../nvn/hle_nvn.c ../../host/crash.c ../../host/hle_bigstack.c $(GFX) $(GFX_H)
 	clang $(CFLAGS) -fobjc-arc -o $@ t_nvn.c ../../host/crash.c ../../host/hle_bigstack.c $(GFX) $(FW)
+t_uprun: t_uprun.c ../vk_android/vka_uprun.h
+	clang -O1 -g -Wall -Werror -Wno-parentheses -fsanitize=undefined -o $@ t_uprun.c
+	./t_uprun
+t_upmt: t_upmt.c ../vk_android/vka_upmt.h
+	clang -O1 -g -Wall -Werror -o $@ t_upmt.c
+t_indwatch: t_indwatch.c ../vk_android/vka_indwatch.h
+	clang -O1 -g -Wall -Werror -I../vk_android -o $@ t_indwatch.c
+t_upjob: t_upjob.c ../vk_android/vka_upmt.h ../nvn/nvn_dirty.c ../../host/crash.c ../nvn/nvn_dirty.h $(GAME_H)
+	clang $(CFLAGS) -o $@ t_upjob.c ../../host/crash.c ../nvn/nvn_dirty.c
 t_dirty_slots: t_dirty_slots.c ../nvn/nvn_dirty.c ../../host/crash.c ../nvn/nvn_dirty.h $(GAME_H)
 	clang $(CFLAGS) -o $@ t_dirty_slots.c ../../host/crash.c ../nvn/nvn_dirty.c
 t_dirty_race: t_dirty_race.c ../nvn/nvn_dirty.c ../../host/crash.c ../nvn/nvn_dirty.h $(GAME_H)
 	clang $(CFLAGS) -o $@ t_dirty_race.c ../../host/crash.c
+t_remap_probe: t_remap_probe.c ../vk_android/vka_remap_probe.h
+	clang $(CFLAGS) -I../../third_party/vulkan-headers/include -o $@ t_remap_probe.c
 t_dirty_maps: t_dirty_maps.c ../nvn/nvn_dirty.c ../../host/crash.c ../nvn/nvn_dirty.h ../vk_android/vka_mapbudget.h $(GAME_H)
 	clang $(CFLAGS) -o $@ t_dirty_maps.c ../../host/crash.c
 t_dirty_mpfail: t_dirty_mpfail.c ../nvn/nvn_dirty.c ../../host/crash.c ../nvn/nvn_dirty.h $(GAME_H)
@@ -66,6 +78,8 @@ t_dirty_init_tsan: t_dirty_init.c ../nvn/nvn_dirty.c ../../host/crash.c ../nvn/n
 .PHONY: tsan-dirty-init
 tsan-dirty-init: t_dirty_init_tsan
 	TSAN_OPTIONS=halt_on_error=1:abort_on_error=0 ./t_dirty_init_tsan   # exit, not abort: the crash handler this test installs would report the abort
+t_dirty_hold: t_dirty_hold.c ../nvn/nvn_dirty.c ../../host/crash.c ../nvn/nvn_dirty.h $(GAME_H)
+	clang $(CFLAGS) -o $@ t_dirty_hold.c ../../host/crash.c
 t_dirty_retire_race: t_dirty_retire_race.c ../nvn/nvn_dirty.c ../../host/crash.c ../nvn/nvn_dirty.h $(GAME_H)
 	clang $(CFLAGS) -o $@ t_dirty_retire_race.c ../../host/crash.c
 t_host_msl: t_host_msl.m ../nvn/host_msl.m ../nvn/host_msl.h $(MSL_H)

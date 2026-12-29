@@ -14,7 +14,13 @@ enum { RCGF_OFF,      // DM_VK_RC_GPU=0
        RCGF_SPLIT,    // its segment is several Vulkan queries (a pass split between reset and report)
        RCGF_ORDER,    // its result is not copied ahead of the condition (same submission) or its slot was reused
        RCGF_BLOCK,    // the block holds work Vulkan does not predicate here, or runs past what the look-ahead sees
+       RCGF_UNTRACKED, // no report recorded at either address in guarded mode
        RCGF_N };
+// Generic diagnostic mode 2 needs a report on at least one side. The other record can be a CPU-written reference value.
+// A pair never reported by this replay can still be awaiting a writer outside the report stream.
+static inline int rcg_untracked(int policy, int reported_a, int reported_b) {
+    return policy == 2 && !reported_a && !reported_b;
+}
 enum { RCG_SAT = 0xFFFF };   // nq and lost as kept per report (saturated)
 // One record of the pair: known on the CPU (v), a counted samples-passed report still in flight (pend: its segment is nq queries plus lost draws counted 1 each with no
 // query, fresh = a reset came before the segment so the count starts from 0; ok = its result is copied ahead of the condition), or neither (a constant)

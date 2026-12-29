@@ -17,8 +17,8 @@
 #include <string.h>
 
 enum { NQ = 8192, DESC = 96 };   // NQ: room for DM_VK_GPUPROF_SPLIT=1 over a frame of ~4,000 draws
-enum { NK = 4 };
-typedef struct { char k; uint64_t key, pkey; uint32_t n; uint64_t work; const volatile uint32_t *cnt; } gp_key;   // k: 'v' vertex draw, 'm' mesh draw, 'c' dispatch; cnt: its work, read at the report
+enum { NK = 8 };
+typedef struct { char k; uint64_t key, pkey; uint32_t n; uint64_t work; union { const volatile uint32_t *cnt; const char *name; }; } gp_key;   // k: 'v' vertex draw, 'm' mesh draw, 'c' guest dispatch, 'h' named host dispatch; cnt: its work, read at the report
 typedef struct { uint32_t nv, nm, nc, nk; gp_key key[NK]; } gp_what;
 typedef struct { const char *file; int line; int kind; uint64_t draws, passes, ops; char desc[DESC]; gp_what w; } gp_mark;   // kind: 0 barrier, 1 submission start, 2 part start, 3 commit
 static gp_mark g_m[NQ]; static int g_n;
@@ -38,6 +38,12 @@ void vka_gp_note(char k, uint64_t key, uint64_t pkey, uint64_t work) {
     uint32_t i = 0; while (i < g_w.nk && !(g_w.key[i].k == k && g_w.key[i].key == key && g_w.key[i].pkey == pkey)) i++;
     if (i == g_w.nk) { if (g_w.nk == NK) return; g_w.key[g_w.nk++] = (gp_key){k, key, pkey, 0, 0}; }
     g_w.key[i].n++; g_w.key[i].work += work;
+}
+// A built-in upscaler dispatch ends at its own timestamp. Count its GPU step without inventing a guest shader key.
+void vka_gp_builtin(VkCommandBuffer cb, const char *name, uint64_t groups) {
+    if (!vka_gp_active || cb != g_cb) return;
+    g_w.nc++;
+    if (g_w.nk < NK) g_w.key[g_w.nk++] = (gp_key){.k = 'h', .n = 1, .work = groups, .name = name};
 }
 // A task or mesh dispatch through compute: its workgroups are decided on the GPU, so the note keeps where the count will be (cnt, vka_memu_prof_word; NULL none).
 // A key noted more than once in a step shows its first dispatch's count
@@ -73,9 +79,14 @@ static void what_str(const gp_what *w, char *o, size_t on) {
     size_t n = (size_t)snprintf(o, on, "; %uv %um %uc", w->nv, w->nm, w->nc);
     gp_key k[NK]; memcpy(k, w->key, sizeof k);
     for (uint32_t a = 0; a < w->nk; a++) for (uint32_t b = a + 1; b < w->nk; b++) if (k[b].n > k[a].n) { gp_key t = k[a]; k[a] = k[b]; k[b] = t; }
-    for (uint32_t a = 0; a < w->nk && a < 2 && n < on; a++)
+    for (uint32_t a = 0; a < w->nk && n < on; a++) {
+        if (k[a].k == 'h') {
+            n += (size_t)snprintf(o + n, on - n, " host %s (%llu workgroups)", k[a].name, (unsigned long long)k[a].work);
+            continue;
+        }
         n += (size_t)snprintf(o + n, on - n, " %c %016llx/%016llx x%u (%llu %s)", k[a].k, (unsigned long long)k[a].key, (unsigned long long)k[a].pkey, k[a].n,
                               (unsigned long long)(k[a].cnt ? *k[a].cnt : k[a].work), k[a].k == 'v' ? "vertices" : "workgroups");
+    }
     if (w->nk == NK && n < on) snprintf(o + n, on - n, " +more");
 }
 
@@ -115,32 +126,32 @@ static int by_ms(const void *a, const void *b) { double d = ((const step *)b)->m
 static void report(void) {
     static uint64_t t[NQ];
     if (g_get(V.dev, g_qp, 0, (uint32_t)g_n, sizeof t, t, 8, VK_QUERY_RESULT_64_BIT)) { VLOG("gpu prof: frame %llu: results not ready", (unsigned long long)g_frame); return; }
-    static step s[NQ]; int ns = 0; double tot = 0, pass = 0, xfer = 0, disp = 0, bare = 0, first = 0; int npass = 0, ndisp = 0;
+    static step s[NQ]; int ns = 0; double tot = 0, pass = 0, xfer = 0, disp = 0, mesh = 0, bare = 0, first = 0; int npass = 0, ndisp = 0, nmesh = 0;
     double vka_ts_tick_ns(void); double tick = vka_ts_tick_ns(); if (!(tick > 0)) tick = g_tick_ns;   // (the tick measured against the host clock where the driver's period is off: vka_exec.c tick_sample)
     for (int i = 1; i < g_n; i++) {
         if (g_m[i].kind == 1 || g_m[i].kind == 2) continue;   // the gap before a submission or part: the GPU waited for recording
         double ms = t[i] > t[i - 1] ? (t[i] - t[i - 1]) * tick / 1e6 : 0;
         tot += ms; s[ns++] = (step){i, ms};
         // a dispatch counts neither as a draw nor as an op: its step is told by what it recorded (vka_gp_note), or it would be taken for a bare barrier
-        if (g_m[i].passes > g_m[i - 1].passes) { pass += ms; npass++; } else if (g_m[i].w.nc || (g_m[i].w.nm && g_m[i].draws == g_m[i - 1].draws)) { disp += ms; ndisp++; }   // (nm without a draw: task and mesh shaders run as compute)
+        if (g_m[i].passes > g_m[i - 1].passes) { pass += ms; npass++; } else if (g_m[i].w.nc) { disp += ms; ndisp++; } else if (g_m[i].w.nm) { mesh += ms; nmesh++; }   // (mesh and task shaders run as compute before their pass)
         else if (g_m[i].ops > g_m[i - 1].ops || g_m[i].draws > g_m[i - 1].draws) xfer += ms; else bare += ms;
         if (g_m[i - 1].kind == 1) first += ms;
     }
-    VLOG("gpu prof: frame %llu: %d timestamps, %.2f ms GPU: passes %.2f ms (%d), dispatches %.2f ms (%d), clears / copies %.2f ms, steps with nothing recorded (barriers, uploads, writebacks) %.2f ms",
-         (unsigned long long)g_frame, g_n, tot, pass, npass, disp, ndisp, xfer, bare);
+    VLOG("gpu prof: frame %llu: %d timestamps, %.2f ms GPU: passes %.2f ms (%d), dispatches %.2f ms (%d), mesh shaders as compute %.2f ms (%d), clears / copies %.2f ms, steps with nothing recorded (barriers, uploads, writebacks) %.2f ms",
+         (unsigned long long)g_frame, g_n, tot, pass, npass, disp, ndisp, mesh, nmesh, xfer, bare);
     uint64_t sk; int open = vka_pso_async_open(&sk);
     if (open || sk > g_skips0) VLOG("gpu prof: NOT A COMPLETE PICTURE: %llu draws skipped since the frame began for want of their pipeline, %d pipelines still being made; the times are too low", (unsigned long long)(sk - g_skips0), open);
     ind_report();
     if (VKA_ENV("DM_VK_GPUPROF_LIST", 0))   // every step in order
         for (int k = 0; k < ns; k++) { const gp_mark *a = &g_m[s[k].i - 1], *b = &g_m[s[k].i];
-            char ws[200]; what_str(&b->w, ws, sizeof ws);
+            char ws[560]; what_str(&b->w, ws, sizeof ws);
             VLOG("gpu prof: step #%d %.3f ms: %s:%d, %llu draws, %llu ops%s%s%s", s[k].i, s[k].ms, b->file, b->line, (unsigned long long)(b->draws - a->draws),
                  (unsigned long long)(b->ops - a->ops), !b->desc[0] ? "" : strncmp(b->desc, "clear ", 6) ? "; pass " : "; ", b->desc, ws); }
     if (g_split) split_report(s, ns);   // the steps still in GPU order
     qsort(s, (size_t)ns, sizeof *s, by_ms);
     for (int k = 0; k < ns && k < 16; k++) {
         const gp_mark *a = &g_m[s[k].i - 1], *b = &g_m[s[k].i];
-        char ws[200]; what_str(&b->w, ws, sizeof ws);
+        char ws[560]; what_str(&b->w, ws, sizeof ws);
         VLOG("gpu prof:  #%d %.3f ms: %s:%d, %llu draws, %llu passes, %llu ops%s%s%s", s[k].i, s[k].ms, b->file, b->line, (unsigned long long)(b->draws - a->draws),
              (unsigned long long)(b->passes - a->passes), (unsigned long long)(b->ops - a->ops), !b->desc[0] ? "" : strncmp(b->desc, "clear ", 6) ? "; pass " : "; ", b->desc, ws);
     }
@@ -148,7 +159,9 @@ static void report(void) {
         struct { uint64_t key; int n; double ms; uint64_t wg; } cs[48]; int ncs = 0; double vms = 0, mms = 0, cms = 0; int nvs = 0, nms = 0;
         for (int k = 0; k < ns; k++) { const gp_what *w = &g_m[s[k].i].w;
             if (w->nm) { mms += s[k].ms; nms++; } else if (w->nv) { vms += s[k].ms; nvs++; }
-            if (w->nc == 1 && !w->nv && !w->nm) { int j = 0; cms += s[k].ms; while (j < ncs && cs[j].key != w->key[0].key) j++;
+            if (w->nc == 1 && !w->nv && !w->nm) { cms += s[k].ms;
+                if (!w->nk || w->key[0].k != 'c') continue;
+                int j = 0; while (j < ncs && cs[j].key != w->key[0].key) j++;
                 if (j == ncs) { if (ncs == 48) continue; cs[ncs++] = (typeof(cs[0])){w->key[0].key, 0, 0, 0}; }
                 cs[j].n++; cs[j].ms += s[k].ms; cs[j].wg += w->key[0].work; } }
         for (int a = 0; a < ncs; a++) for (int b = a + 1; b < ncs; b++) if (cs[b].ms > cs[a].ms) { typeof(cs[0]) t = cs[a]; cs[a] = cs[b]; cs[b] = t; }

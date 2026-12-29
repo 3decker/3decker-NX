@@ -13,29 +13,29 @@
 
 // The parts of a vka_gkey that reach the pre-rasterization library's key: the GL depth constant, depth clamp, polygon mode, the geometry claim, the vertex inputs' and
 // the first four stages' texture retypes (their modules). Zero-filled before it is set, so it compares bytewise
-typedef struct { uint64_t tex_u[4], tex_s[4]; uint32_t vin_u, vin_s; uint8_t gl_depth, depth_clamp, poly_mode, gs_fx; } vkla_pre;
+typedef struct { uint64_t tex_u[4], tex_s[4]; uint32_t vin_u, vin_s; uint8_t gl_depth, raster_flags, poly_mode, gs_fx; } vkla_pre;
 // The fragment shader library's: its module variant, alpha test, alpha to coverage, samples, its texture retypes, and the targets (the outputs retyped for integer
 // formats, VKA_FS_RETYPE; the render pass with DM_VK_CLASSIC_RP, which the pre-rasterization library takes too)
-typedef struct { uint64_t tex_u, tex_s; uint32_t cfmt[8], dfmt, sfmt; uint8_t fs_variant, alpha_func, a2c, samples, ncolor; } vkla_fs;
+typedef struct { uint64_t tex_u, tex_s; uint32_t cfmt[8], dfmt, sfmt; uint8_t fs_variant, alpha_func, a2c, samples, ncolor; uint16_t disabled_samples; } vkla_fs;
 
 static inline void vkla_pre_of(const vka_gkey *k, vkla_pre *p) {
     memset(p, 0, sizeof *p);
     memcpy(p->tex_u, k->tex_u, sizeof p->tex_u); memcpy(p->tex_s, k->tex_s, sizeof p->tex_s);
-    p->vin_u = k->vin_u; p->vin_s = k->vin_s; p->gl_depth = k->gl_depth; p->depth_clamp = k->depth_clamp; p->poly_mode = k->poly_mode; p->gs_fx = k->gs_fx;
+    p->vin_u = k->vin_u; p->vin_s = k->vin_s; p->gl_depth = k->gl_depth; p->raster_flags = k->raster_flags; p->poly_mode = k->poly_mode; p->gs_fx = k->gs_fx;
 }
 static inline void vkla_fs_of(const vka_gkey *k, vkla_fs *f) {
     memset(f, 0, sizeof *f);
     f->tex_u = k->tex_u[4]; f->tex_s = k->tex_s[4]; memcpy(f->cfmt, k->cfmt, sizeof f->cfmt); f->dfmt = k->dfmt; f->sfmt = k->sfmt;
-    f->fs_variant = k->fs_variant; f->alpha_func = k->alpha_func; f->a2c = k->a2c; f->samples = k->samples; f->ncolor = k->ncolor;
+    f->fs_variant = k->fs_variant; f->alpha_func = k->alpha_func; f->a2c = k->a2c; f->samples = k->samples; f->ncolor = k->ncolor; f->disabled_samples = k->disabled_samples;
 }
 // The two parts as a key, every other field zero (topology, blending, logic op, the static vertex input: none of them reaches the two libraries); vin_static is the
 // device's, the same in every key
 static inline void vkla_merge(const vkla_pre *p, const vkla_fs *f, uint32_t vin_static, vka_gkey *k) {
     memset(k, 0, sizeof *k);
     memcpy(k->tex_u, p->tex_u, sizeof p->tex_u); memcpy(k->tex_s, p->tex_s, sizeof p->tex_s);
-    k->vin_u = p->vin_u; k->vin_s = p->vin_s; k->gl_depth = p->gl_depth; k->depth_clamp = p->depth_clamp; k->poly_mode = p->poly_mode; k->gs_fx = p->gs_fx;
+    k->vin_u = p->vin_u; k->vin_s = p->vin_s; k->gl_depth = p->gl_depth; k->raster_flags = p->raster_flags; k->poly_mode = p->poly_mode; k->gs_fx = p->gs_fx;
     k->tex_u[4] = f->tex_u; k->tex_s[4] = f->tex_s; memcpy(k->cfmt, f->cfmt, sizeof k->cfmt); k->dfmt = f->dfmt; k->sfmt = f->sfmt;
-    k->fs_variant = f->fs_variant; k->alpha_func = f->alpha_func; k->a2c = f->a2c; k->samples = f->samples; k->ncolor = f->ncolor;
+    k->fs_variant = f->fs_variant; k->alpha_func = f->alpha_func; k->a2c = f->a2c; k->samples = f->samples; k->ncolor = f->ncolor; k->disabled_samples = f->disabled_samples;
     k->vin_static = vin_static;
 }
 

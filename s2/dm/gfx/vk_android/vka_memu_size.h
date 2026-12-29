@@ -9,8 +9,14 @@
 #ifndef VKA_MEMU_SIZE_H
 #define VKA_MEMU_SIZE_H
 #include <stdint.h>
+#include "vka_memu_spv.h"
 
 enum { VKA_MEMU_SLOTS = 8, VKA_MEMU_SIZE_STEP = 1u << 18 };   // slots kept (later submissions of a frame share the last); sizes in 1 MiB steps (words)
+// A draw cut to fit needs its full size on the next submission. Only actual batch pressure can shrink the batch limit.
+static inline uint32_t vka_memu_size_request(uint32_t batch, uint32_t single, uint32_t maxw) {
+    if (single > maxw) single = maxw;
+    return batch > single ? batch : single;
+}
 // The words an arena for the slot should have: 1.5 times the larger of demand and hint, in whole MiB, at least start, at most maxw (DM_VK_MESH_EMU_MB)
 static inline uint32_t vka_memu_size_want(uint64_t demand, uint64_t hint, uint32_t start, uint32_t maxw) {
     uint64_t d = demand > hint ? demand : hint, w = d + d / 2;
@@ -18,6 +24,19 @@ static inline uint32_t vka_memu_size_want(uint64_t demand, uint64_t hint, uint32
     if (w < start) w = start;
     if (start > maxw || w > maxw) w = maxw;
     return (uint32_t)w;
+}
+// The initial batch's direct draws without a task shader already know their output size. Match memu_common.glsl
+// place and alloc, including each alignment allowance. Saturate each term so the batch sum fits in 64 bits.
+static inline uint32_t vka_memu_size_direct(const vka_memu_layout *L, uint32_t groups) {
+    if (!L || !groups || !L->vw || !L->max_v || L->task) return 0;
+    uint64_t v = ((uint64_t)L->max_v + L->idv) * L->vw, p = (uint64_t)L->max_p * (L->indexed ? 3u : L->pw);
+    if (v > UINT32_MAX || p > UINT32_MAX - v) return UINT32_MAX;
+    uint64_t need = (v + p) * groups + (L->idv ? v + p - 1 : L->indexed ? L->vw : v + p) - 1;
+    return need > UINT32_MAX ? UINT32_MAX : (uint32_t)need;
+}
+static inline uint32_t vka_memu_size_first(uint64_t need, uint32_t have, uint32_t want, uint32_t maxw, int predict) {
+    if (need <= have || need <= want || need > maxw) return want;
+    return predict ? vka_memu_size_want(need, 0, want, maxw) : (uint32_t)need;
 }
 // A slot's demand after a submission of it asked for asked words: a rise is taken at once, a fall slowly (1/64 of the gap a submission), so one quiet frame does not
 // shrink what the next busy one gets

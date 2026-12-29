@@ -13,8 +13,21 @@ typedef struct {
 static inline int nvn_push_range(int cs, uint64_t block, uint64_t off, uint64_t n) {
     return block < (cs ? NVN_CS_BLOCKS : NVN_GFX_BLOCKS) && off <= DMSH_PUSH_SIZE && n <= DMSH_PUSH_SIZE - off;
 }
-static inline int nvn_push_write(nvn_push *p, unsigned cs, unsigned offset, const void *data, unsigned n) {
-    if (cs > 1 || !nvn_push_range(cs, offset / DMSH_PUSH_SIZE, offset % DMSH_PUSH_SIZE, n)) return 0;
+// In an OP_PUSH_CONST payload the high bit of the byte count selects an
+// eight-byte source address in place of inline bytes. Read it on every replay.
+#define NVN_PUSH_DEFERRED 0x80000000u
+static inline int nvn_push_valid(unsigned cs, unsigned offset, unsigned n) {
+    return cs <= 1 && nvn_push_range(cs, offset / DMSH_PUSH_SIZE, offset % DMSH_PUSH_SIZE, n);
+}
+static inline int nvn_push_write(nvn_push *p, unsigned cs, unsigned offset, const void *data, unsigned size) {
+    unsigned n = size & ~NVN_PUSH_DEFERRED;
+    if (!nvn_push_valid(cs, offset, n) || !data) return 0;
+    if (size & NVN_PUSH_DEFERRED) {
+        uint64_t src;
+        memcpy(&src, data, sizeof src);
+        if (!src || !n) return 0;
+        data = (const void *)(uintptr_t)src;
+    }
     memcpy((cs ? p->compute : p->graphics) + offset, data, n);
     return 1;
 }

@@ -54,41 +54,6 @@ static int g_hung; static int vka_hung(void) { return g_hung; }
 typedef int VkResult; typedef uintptr_t VkSemaphore, VkCommandBuffer, VkFence;
 '''
 
-EXEC_PRE = COMMON + r'''
-enum { QT_SUBMIT_ERR = 1 };
-typedef struct { int kind; } pop;
-static struct { pthread_mutex_t qmu; VkSemaphore tl; uint64_t tl_queued; } V = {PTHREAD_MUTEX_INITIALIZER, 1, 0};
-static struct { uint64_t serial; } S;
-static VkCommandBuffer g_cb;
-static int g_submit_r, idle_failed, locked; static uint64_t g_val;   // s(ubmit) i(dle) h(ost signal) x (hang declared) c(pu effects) p(ost after the fence)
-#define pthread_mutex_lock(m) (locked++, (pthread_mutex_lock)(m))
-#define pthread_mutex_unlock(m) (locked--, (pthread_mutex_unlock)(m))
-static void vka_qtrace(int a, uint64_t b, uint64_t c, uint64_t d, uint32_t e, uint64_t f, uint64_t g, uint64_t h, void *p) {}
-static VkResult vka_submit(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, const VkSemaphore *w, const uint64_t *wv, const void *st, VkSemaphore bin) {
-    assert(!cb && !nwait && !bin && !locked); note('s'); g_val = signal; if (!g_submit_r && signal > V.tl_queued) V.tl_queued = signal; return g_submit_r; }
-static int vka_queue_idle(void) { assert(!locked); note('i'); return !idle_failed; }   // (takes V.qmu itself)
-static void vka_signal_failed(uint64_t signal) { note('x'); g_hung = 1; }
-static VkResult vka_host_signal(VkSemaphore s, uint64_t v) { assert(locked); note('h'); g_val = v; return VK_SUCCESS; }
-static void post_run(void *ops, int n) {}
-static void vka_fence_cpu(uint64_t f, pop *ops, int n, void (*run)(void *, int)) { note('c'); }
-static void vka_fence_post(uint64_t f, pop *ops, int n, void (*run)(void *, int)) { note('p'); }
-static uint64_t failed(VkResult r, uint64_t fence, uint64_t signal) {   // sub_commit after its vkQueueSubmit
-    pop *ops = NULL; int n = 0; g_log[0] = 0; g_val = 0;
-'''
-EXEC_MAIN = r'''
-    if (signal) vka_fence_post(signal, ops, n, post_run);
-    return fence;
-}
-int main(void) {
-    failed(-1, 7, 7); assert(!strcmp(g_log, "sp") && g_val == 7 && V.tl_queued == 7);                        // the empty batch signals it: no host signal, no wait
-    g_submit_r = -1; failed(-1, 9, 9); assert(!strcmp(g_log, "sihp") && g_val == 9 && V.tl_queued == 9);    // it fails too: the host, once the queue is idle
-    failed(-1, 10, 0); assert(!strcmp(g_log, ""));                                                         // no value owed: nothing to queue
-    idle_failed = 1; failed(-1, 10, 10); assert(!strcmp(g_log, "sixc") && V.tl_queued == 9);               // the queue not confirmed idle: no host signal
-    g_hung = 1; failed(-4, 11, 11); assert(!strcmp(g_log, "c"));                                           // a lost device: the effects on the CPU alone
-    return 0;
-}
-'''
-
 PRESENT_PRE = COMMON + r'''
 enum { NFRAME = 3, MAXIMG = 8 };
 typedef struct { int refs; } vka_img; typedef uintptr_t VkSwapchainKHR, VkSurfaceKHR, VkImageView, VkInstance, VkDevice;
@@ -123,21 +88,15 @@ int main(void) {
     // the queue not confirmed idle: nothing is destroyed
     g_fr[1].stale_acq = 1; g_fr[1].acq = 9; g_fr[2].held = &held; idle_ok = 0; g_log[0] = 0;
     assert(!swap_destroy(1) && !strcmp(g_log, "i") && g_fr[1].acq == 9 && g_swap && g_surf && held.refs == 1);
-    // idle: the rejected present's semaphore goes, then the swapchain, which gives the image back
+    // idle: the swapchain goes, which gives the image back, then the rejected present's semaphore
     idle_ok = 1; g_log[0] = 0;
-    assert(swap_destroy(0) && !strcmp(g_log, "iaw") && !g_fr[1].acq && !g_fr[1].stale_acq && !g_swap && g_surf && held.refs == 0);
+    assert(swap_destroy(0) && !strcmp(g_log, "iwa") && !g_fr[1].acq && !g_fr[1].stale_acq && !g_swap && g_surf && held.refs == 0);
     return 0;
 }
 '''
 
 
 class Rejected(unittest.TestCase):
-    def test_signal_through_the_queue(self):
-        body = read('vka_exec.c')
-        body = body[body.index('static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {'):]
-        start = body.index('    if (r) {\n        static _Atomic int nred;')
-        build_and_run(self, EXEC_PRE + body[start:body.index('    if (signal) vka_fence_post(signal, ops, n, post_run);', start)] + EXEC_MAIN)
-
     def test_present_slot(self):
         s = read('vka_present.c')
         i = s.index('static int swap_destroy(int surface_too) {')

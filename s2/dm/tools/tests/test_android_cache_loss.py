@@ -57,15 +57,13 @@ static void vka_device_lost(const char *why) {
     assert(!strcmp(why, "pipeline cache read"));
     reports++; lost = 1;
 }
-static int g_pred_on;   // the boot predictor (vka_prediction.inc): off here
-static void pred_files_save(void) {}
 static void pc_map_prefetch(void) {}   // (the mapped file of a by-reference load: none here)
 static void pc_map_release(void) {}
 static int pw_save(void) {
     recipe_calls++;
-    int f = fail_sync, l = lose_during_sync; fail_sync = lose_during_sync = 0;   // the faults are the snapshot's sync, not the recipes'
+    int fails = fail_sync, loses = lose_during_sync; fail_sync = lose_during_sync = 0;   // (the fault under test is the driver cache's)
     assert(vka_cache_replace("cache.keys", "CPU", 3) == 1);
-    fail_sync = f; lose_during_sync = l;
+    fail_sync = fails; lose_during_sync = loses;
     return 1;
 }
 static vka_pck_ent *vka_shader_made(size_t *count) { *count = 0; return NULL; }
@@ -178,6 +176,7 @@ class CacheLoss(unittest.TestCase):
 #include "vka_pckeep.h"
 #include "vka_pso_saver.h"
 #define VKA_ENV(key, value) (value)
+#define VKPG_CAP_MAX 8
 #include "vka_fpenv.h"
 static void note(const char *format, ...) { (void)format; }
 #define VLOG note
@@ -185,7 +184,7 @@ static void note(const char *format, ...) { (void)format; }
 #define VRED note
 static int vka_fp_guest(void) { return 0; }
 static const char *vka_driver_tag(void) { return "test"; }
-static uint64_t clock_ns = 100000000000ull, g_pc_lib, g_pc_carried_from;
+static uint64_t clock_ns = 100000000000ull, g_pc_lib;
 static _Atomic uint64_t g_made = 1;
 static _Atomic int g_prep;   // (vka_pso.c: the boot hold; 0 here, outside it)
 static _Atomic uint64_t g_saved_at, g_save_ns;
@@ -198,17 +197,14 @@ static int g_pc_persisted, g_sv_up, creates, snapshots, reject;
 static size_t g_pc_size;
 static VkPipelineCache g_pc;
 static vka_pck_stamp g_pck;
-static struct { VkDevice dev; VkPhysicalDeviceProperties props; int driver_id, pc_merge, sysmem_cache; } V;
+static struct { VkDevice dev; VkPhysicalDeviceProperties props; int driver_id, pc_merge, sysmem_cache, qcom_old; } V;
 #ifndef MADV_PAGEOUT
 #define MADV_PAGEOUT MADV_DONTNEED   // (Linux only; the test's host may not have it)
 #endif
 static vka_save_queue g_save_queue = VKA_SAVE_QUEUE_INIT;
 static pthread_mutex_t g_save_mu = PTHREAD_MUTEX_INITIALIZER;
 static void pw_load(void) {}
-static void pw_start(void) {}
-static int g_pred_on;   // the boot predictor (vka_prediction.inc): off here
-static void pred_conf(int fresh) { (void)fresh; }
-static void pred_poke(uint64_t t) { (void)t; }
+static void pw_start(int nt, int hold) { (void)nt; (void)hold; }
 static void *saver_main(void *a) { return a; }
 // the session segments (vka_pcdelta.inc, t_android_pcdelta.c): off here
 static _Atomic uint64_t g_pd_made;
@@ -263,6 +259,17 @@ int main(int argc, char **argv) {
         assert(!strcmp(g_pw_path, "./vk_pipelines-test.keys"));
         return 0;
     }
+    if (mode == 11 || mode == 12) {   // while an update is made: a start on another library than the cache's, then one on its own again
+        unsigned char b[33] = {32, 0, 0, 0, VK_PIPELINE_CACHE_HEADER_VERSION_ONE, [32] = 0x42};
+        const char *theirs = "0000000000000002\nkeep 1 dead 0 shaders 1\n000000000000000a 000000000000000b\n", *ours = "0000000000000001\n";
+        assert(vka_cache_replace("cache", b, sizeof b) == 1 && vka_cache_replace("cache.lib", theirs, strlen(theirs)) == 1);
+        if (mode == 12) assert(vka_cache_replace("cache.other", b, sizeof b) == 1 && vka_cache_replace("cache.other.lib", ours, strlen(ours)) == 1);
+        expect_size = mode == 12 ? sizeof b : 0;
+        pc_open_once();
+        assert(creates == 1 && !access("cache.other", F_OK) && vka_cache_equal("cache.other.lib", theirs, strlen(theirs)));   // the other library's is kept, whole
+        assert(mode == 12 ? g_pc_persisted && vka_cache_equal("cache.lib", ours, strlen(ours)) : access("cache", F_OK) != 0);
+        return 0;
+    }
     unsigned char b[33] = {0};
     uint32_t words[4] = {32, VK_PIPELINE_CACHE_HEADER_VERSION_ONE, 0, 0};
     memcpy(b, words, sizeof words); b[32] = 0x42;
@@ -277,7 +284,6 @@ int main(int argc, char **argv) {
     assert(vka_cache_replace("cache.hold.snapshot", "old", 3) == 1);
     pc_open_once();
     assert(access("cache.hold.snapshot", F_OK) != 0);
-    assert(g_pc_carried_from == (mode == 7 ? 2 : 0));   // only a carried, content-checked stamp permits a linked store
     g_sv_up = 0; // Exercise the synchronous saver on the test clock.
     assert(g_pc && creates == (reject ? 2 : 1));
     assert(g_pc_persisted == (mode == 0 || mode >= 5));
@@ -313,7 +319,8 @@ int main(int argc, char **argv) {
             for index, case in enumerate(('warm', 'new cache', 'driver rejects cached data',
                                           'bad header', 'missing library stamp', 'Turnip keeps the file by reference',
                                           'Turnip ignores the request', 'verified library update', 'unstamped shader list',
-                                          'default cache path', 'forced sysmem cache path')):
+                                          'default cache path', 'forced sysmem cache path', "another library's cache is set aside",
+                                          "this library's cache is taken back")):
                 with self.subTest(case=case):
                     folder = root / str(index)
                     folder.mkdir()

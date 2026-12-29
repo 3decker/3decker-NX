@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// glslangValidator -V --target-env vulkan1.1 -Os -g0 --vn dspack_spv -o ds.tmp vka_dspack.comp
+// { echo "// Generated from vka_dspack.comp"; echo "#pragma once"; sed -n '/^const /,$p' ds.tmp | sed '1s/^/static /'; } > vka_dspack_spv.h
+#version 450
+// Depth and stencil between NVN's buffer layouts, which interleave them, and the separate aspects Vulkan copies (vka_exec.c ds_move).
+// One invocation per four texels of a row, the texels of one word of stencil bytes.
+layout(local_size_x=8, local_size_y=8) in;
+layout(std430, binding=0) buffer Nvn { uint n[]; };
+layout(std430, binding=1) buffer Depth { uint z[]; };     // a word a texel, rows and layers tight
+layout(std430, binding=2) buffer Stencil { uint s[]; };   // a byte a texel, rows a whole number of words
+layout(push_constant) uniform Params { uint width, height, row, layer, at, mode; } p;   // row, layer, at: words of the NVN buffer
+const uint UNPACK = 1u, D32S8 = 2u, FLOAT24 = 4u, STENCIL = 8u;
+void main() {
+    uvec3 g = gl_GlobalInvocationID; uint words = (p.width + 3u) / 4u;
+    if (g.x >= words || g.y >= p.height) return;
+    uint si = (g.z * p.height + g.y) * words + g.x, sw = 0u;
+    bool unpack = (p.mode & UNPACK) != 0u, wide = (p.mode & D32S8) != 0u, st = (p.mode & STENCIL) != 0u;
+    if (!unpack && st) sw = s[si];
+    for (uint i = 0u; i < 4u; i++) {
+        uint x = g.x * 4u + i; if (x >= p.width) break;
+        uint zi = (g.z * p.height + g.y) * p.width + x, ni = p.at + g.z * p.layer + g.y * p.row + x * (wide ? 2u : 1u);
+        if (unpack) {
+            uint d = wide ? n[ni] : n[ni] & 0xffffffu;
+            // d / (2^24 - 1) rounded to a float is d / 2^24 plus one in the last place, for every d but 0; a shader's own division may be off by more
+            z[zi] = (p.mode & FLOAT24) != 0u && d != 0u ? floatBitsToUint(float(d) * (1.0 / 16777216.0)) + 1u : d;
+            if (st) sw |= (wide ? n[ni + 1u] & 0xffu : n[ni] >> 24) << 8u * i;
+        } else {
+            uint d = z[zi], b = sw >> 8u * i & 0xffu;
+            if ((p.mode & FLOAT24) != 0u) d = uint(roundEven(clamp(uintBitsToFloat(d), 0.0, 1.0) * 16777215.0));
+            if (wide) { n[ni] = d; n[ni + 1u] = b; } else n[ni] = d & 0xffffffu | b << 24;
+        }
+    }
+    if (unpack && st) s[si] = sw;
+}

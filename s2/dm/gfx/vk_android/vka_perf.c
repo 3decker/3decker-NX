@@ -11,10 +11,12 @@
 #include "vka.h"
 #include "vka_rectime.h"
 #include "vka_pace.h"
+#include "../nvn/nvn_dirty.h"
 #include "vka_split.h"
 #include "vka_cores.h"
 #include <sched.h>
 #include <dlfcn.h>
+#include <fcntl.h>
 #include <stdlib.h>
 #include <sys/resource.h>
 #include <time.h>
@@ -129,9 +131,9 @@ void vka_perf_thread(int nice) {
 static int span_pct(void) { int vka_floor_on(void), vka_floor_adpf(void); return vkpace_span_pct(VKA_ENV("DM_VK_ADPF_SPAN", -1), VKA_ENV("DM_VK_ADPF_SPAN_ANY", 0), vka_floor_on(), vka_floor_adpf()); }
 static int64_t span_target(double period_s, int pct) { (void)period_s; int64_t vka_floor_period_ns(void); return vka_floor_period_ns() * pct / 100; }
 uint64_t vka_floor_span_of(uint64_t f); uint64_t vka_frame_start_ns(uint64_t f); uint64_t now_ns(void);
-static void pace_tick(double period_s);
+static void pace_tick(double period_s); static void slow_recording(void);
 void vka_perf_frame(double period_s) {
-    pace_tick(period_s);
+    pace_tick(period_s); slow_recording();
     if (period_s > 0.004 && period_s < 0.2) {   // the shortest period the game asked for (vka_dev.c vka_floor_period_ns)
         extern _Atomic int64_t vka_period_min_ns; int64_t p = (int64_t)(period_s * 1e9), m = atomic_load_explicit(&vka_period_min_ns, memory_order_relaxed);
         if (!m || p < m) atomic_store_explicit(&vka_period_min_ns, p, memory_order_relaxed);
@@ -228,7 +230,7 @@ static void pace_gpu(char *b, size_t n) {
 // wait (vka_mem_join_stats) and the rest: a replay that waits for the GPU there would otherwise read as CPU work at the start. Then
 // the replay thread's and the encoder's scheduling: time on a core, time runnable but waiting for one (another thread had it), and their switches (voluntary: blocked
 // on a lock, a futex or a fence; involuntary: preempted); then the encoder's time by kind of call and the draw path by phase
-void vka_draw_pace(char *b, size_t n, double *draw_us); void vka_enc_pace(char *b, size_t n, double frames); void vka_exec_phases(uint64_t *begin, uint64_t *prep, uint64_t *commit); void vka_exec_commit_parts(uint64_t *enc, uint64_t *up, uint64_t *sub); void vka_exec_begin_parts(uint64_t *slot, uint64_t *join); void vka_mem_join_stats(uint64_t *idle_ns); void vka_submit_stats(uint64_t *lock_ns, uint64_t *call_ns, uint64_t *n); void vka_qhold_stats(uint64_t *v);
+int vka_scene_low(void); int nxhost_ndsr_status(void); void vka_draw_pace(char *b, size_t n, double *draw_us); void vka_enc_pace(char *b, size_t n, double frames); void vka_exec_phases(uint64_t *begin, uint64_t *prep, uint64_t *commit); void vka_exec_commit_parts(uint64_t *enc, uint64_t *up, uint64_t *sub); void vka_exec_begin_parts(uint64_t *slot, uint64_t *join); void vka_mem_join_stats(uint64_t *idle_ns); void vka_submit_stats(uint64_t *lock_ns, uint64_t *call_ns, uint64_t *n); void vka_qhold_stats(uint64_t *v);
 int vka_rec_tid(void); int vka_enc_tid(void);
 static int pace_thr(int tid, vkpace_thr *o) {
     if (tid <= 0) return 0;
@@ -239,6 +241,56 @@ static int pace_thr(int tid, vkpace_thr *o) {
     if (ok && (f = fopen(p, "re"))) { size_t k = fread(b, 1, sizeof b - 1, f); b[k] = 0; fclose(f); if (!vkpace_status(b, o)) o->vol = o->invol = 0; }
     return ok;
 }
+// The same counters every frame, for the [longframe] line: the file stays open, so a read is one call. vkpace_thr's switches are not read
+static int frame_thr(int tid, int *fd, int *ftid, vkpace_thr *o) {
+    if (tid != *ftid) {
+        if (*fd >= 0) close(*fd);
+        char p[64]; snprintf(p, sizeof p, "/proc/self/task/%d/schedstat", tid);
+        *fd = tid > 0 ? open(p, O_RDONLY | O_CLOEXEC) : -1; *ftid = tid;
+    }
+    char b[96]; ssize_t k = *fd >= 0 ? pread(*fd, b, sizeof b - 1, 0) : -1;
+    if (k <= 0) return 0;
+    b[k] = 0; return vkpace_schedstat(b, o);
+}
+// What held up the recording in this frame: its waits by name, and whether its thread and the encoder's ran, or were ready without a core. The rest of the recording's
+// wall time is a wait none of these names. Every counter is read every frame, so each number is that frame's own
+void vka_worker_kernel(uint64_t *ns, uint64_t *faults);   // vka_worker.c: the replay thread's CPU time in the kernel and its page faults
+void vka_tex_memo_stats(uint64_t *flush, uint64_t *miss);   // vka_tex.c: the view memo: how often all of it expired, and the lookups it did not answer
+void vka_tex_prepare_parts(uint64_t out[5]);   // vka_tex.c
+void vka_rp_draws(char *out, size_t n);   // vka_draw.c
+typedef struct { uint64_t p[23]; int fd[2], ft[2], ok0[2]; vkpace_thr t0[2]; } rec_split;   // the counters at the last call; fd starts at -1
+static void frame_rec_split(rec_split *s, char *out, size_t n) {
+    uint64_t *p = s->p;
+    uint64_t v[23] = {0}, qh[4] = {0}, x;
+    vka_exec_begin_parts(&v[0], &v[1]); vka_exec_commit_parts(&v[2], &v[3], &v[4]); vka_submit_stats(&v[5], &v[6], &x); vka_qhold_stats(qh); v[7] = qh[0]; v[8] = qh[1]; v[9] = qh[2];
+    mtl_stats(NULL, &v[10]); vka_tex_memo_stats(&v[11], &v[12]); vka_exec_phases(&v[13], &v[14], &v[15]); vka_worker_kernel(&v[16], &v[17]); vka_tex_prepare_parts(&v[18]);
+    int tid[2] = {vka_rec_tid(), vka_enc_tid()}; char th[2][64];
+    for (int i = 0; i < 2; i++) {
+        vkpace_thr t1 = {0}; int same = tid[i] == s->ft[i], ok = frame_thr(tid[i], &s->fd[i], &s->ft[i], &t1);
+        if (ok && same && s->ok0[i]) { vkpace_thr d = vkpace_thr_delta(&s->t0[i], &t1); snprintf(th[i], sizeof th[i], "on a core %.1f, ready without one %.1f", d.run_ns / 1e6, d.wait_ns / 1e6); }
+        else snprintf(th[i], sizeof th[i], "not read");
+        s->t0[i] = t1; s->ok0[i] = ok;
+    }
+#define MS(i) ((v[i] - p[i]) / 1e6)
+    int k = n ? snprintf(out, n, "; recorded: %llu draws; texture prepare %.1f, commits %.1f; texture views looked up again %llu, all of them expired %llu times; its CPU in the kernel %.1f, %llu page faults; the texture prepare's locks %.1f, evictions and writes %.1f, changed textures %.1f, %llu pool slots %.1f",
+                         (unsigned long long)(v[10] - p[10]), MS(14), MS(15), (unsigned long long)(v[12] - p[12]), (unsigned long long)(v[11] - p[11]), MS(16), (unsigned long long)(v[17] - p[17]), MS(18), MS(19), MS(20), (unsigned long long)(v[22] - p[22]), MS(21)) : 0;
+    if (k > 0 && (size_t)k < n) { out += k; n -= (size_t)k; }
+    if (n) snprintf(out, n, "; recording held by: slot's GPU work %.1f, segment joins %.1f, encoder drain %.1f, upload flush %.1f, its submit %.1f; all submits: queue lock %.1f, driver %.1f; queue lock held by the present's submit %.1f, vkQueuePresentKHR %.1f, clock floor %.1f; replay thread %s; encoder %s",
+                    MS(0), MS(1), MS(2), MS(3), MS(4), MS(5), MS(6), MS(7), MS(8), MS(9), th[0], th[1]);
+#undef MS
+    memcpy(p, v, sizeof v);
+}
+// A frame that took clearly longer to record than the ones before it (DM_LONGFRAME's measure: 1.4 times the recent mean), with its draws by pass size. A [longframe] line counts
+// from one present of the game to the next, and the replay may record parts of two frames in that time; this one counts from present to present on the replay's own thread
+static void slow_recording(void) {
+    static rec_split sp = {.fd = {-1, -1}}; static uint64_t sub0; static double mean = 16; static int left = 3000;
+    uint64_t sub; vka_worker_waits(NULL, &sub); double ms = sub0 ? (sub - sub0) / 1e6 : 0; sub0 = sub;
+    int slow = ms >= 25 && ms > 1.4 * mean && left > 0 && LOG_ON(perf); mean += ((ms < 3 * mean ? ms : 3 * mean) - mean) / 16;
+    char b[1800]; b[0] = 0; size_t n = slow ? sizeof b : 0;
+    frame_rec_split(&sp, b, n); size_t used = n ? strlen(b) : 0; vka_rp_draws(b + used, n - used);
+    if (slow) { left--; VLOGQ(perf, "slow recording: frame %llu took %.1f ms, the frames before it %.1f on average%s", (unsigned long long)vka_frame(), ms, mean, b); }
+}
+void vka_mem_lookup_counts(uint64_t *search, uint64_t *walk); void vka_tex_overlay_counts(uint64_t *calls, uint64_t *scan);
 void vka_rec_times(vka_rct_sum *o);   // vka_exec.c: the time by kind of record
 static void pace_cost(uint64_t f, double nf, uint64_t draws, double rec_ms) {
     static int rtid, etid; static vkpace_thr r0, e0; static uint64_t b0, p0, c0, ce0, cu0, cs0, ql0, qc0, qn0, qh0[4], sl0, jn0, ji0;
@@ -262,6 +314,11 @@ static void pace_cost(uint64_t f, double nf, uint64_t draws, double rec_ms) {
                  "encoder calls ms (count): %s; %s", (unsigned long long)f, rec_ms, dms, pms, bms, sms, jms, ims, bms - sms - jms, cms, (ce - ce0) / 1e6 / nf, (cu - cu0) / 1e6 / nf, (cs - cs0) / 1e6 / nf,
                  oms, ks, ks[0] ? "; " : "", oms - rct_top_ms(&k1, &k0) / nf, (qn - qn0) / nf, (ql - ql0) / 1e6 / nf, (qc - qc0) / 1e6 / nf,
                  (qh[0] - qh0[0] + qh[1] - qh0[1]) / 1e6 / nf, (qh[0] - qh0[0]) / 1e6 / nf, (qh[1] - qh0[1]) / 1e6 / nf, (qh[2] - qh0[2]) / 1e6 / nf, rs, es, ep[0] ? ep : "none", dp[0] ? dp : "no draws timed");
+    static uint64_t ls0[8], q0[5]; uint64_t ls[8], q[5]; vka_tex_prepare_parts(q); vka_mem_lookup_counts(&ls[0], &ls[1]); vka_tex_overlay_counts(&ls[2], &ls[3]); vka_tex_memo_stats(&ls[4], &ls[5]); vka_worker_kernel(&ls[6], &ls[7]);
+    if (nf) VLOGQ(perf, "address searches up to frame %llu, a frame: %.0f in the segment table, %.0f walks of a virtual pool's pages, %.0f reads through pending GPU writes that looked at %.0f writes; %.0f texture views looked up again, all of them expired %.1f times; the recording thread %.1f ms in the kernel, %.0f page faults; the texture prepare's locks %.2f ms, evictions and writes %.2f, changed textures %.2f, %.0f pool slots %.2f", (unsigned long long)f,
+                 (double)(ls[0] - ls0[0]) / nf, (double)(ls[1] - ls0[1]) / nf, (double)(ls[2] - ls0[2]) / nf, (double)(ls[3] - ls0[3]) / nf, (double)(ls[5] - ls0[5]) / nf, (double)(ls[4] - ls0[4]) / nf, (double)(ls[6] - ls0[6]) / 1e6 / nf, (double)(ls[7] - ls0[7]) / nf,
+                 (q[0] - q0[0]) / 1e6 / nf, (q[1] - q0[1]) / 1e6 / nf, (q[2] - q0[2]) / 1e6 / nf, (double)(q[4] - q0[4]) / nf, (q[3] - q0[3]) / 1e6 / nf);
+    memcpy(ls0, ls, sizeof ls0); memcpy(q0, q, sizeof q0);
     k0 = k1; rtid = rt; etid = et; if (rok) r0 = r1; if (eok) e0 = e1; b0 = bg; p0 = pr; c0 = cm; sl0 = sl; jn0 = jn; ji0 = ji; ce0 = ce; cu0 = cu; cs0 = cs; ql0 = ql; qc0 = qc; qn0 = qn; for (int i = 0; i < 4; i++) qh0[i] = qh[i];
 }
 // ---------- DM_VK_REPLAY_SPLIT (vka_split.h) ----------
@@ -367,6 +424,16 @@ void vka_split_sub(int begin) {   // the replay thread
     vka_split_to(SPL_WALK); SP.cur = -1;
     uint64_t now = now_ns(); spt_look(now); if (now - SP.t0 >= 5000000000ull) { split_print(now); split_reset(now); }
 }
+static _Atomic int g_plain;   // a window of a 3D scene went by without an upscaler that shows its size (agl's)
+int vka_scene_plain(void) { return atomic_load_explicit(&g_plain, memory_order_relaxed) && !nxhost_ndsr_status(); }
+__attribute__((weak)) void dm_auto_window(double gpu_ms, double asked_ms) { (void)gpu_ms; (void)asked_ms; }   // hle_oe.c too: the automatic picture size
+__attribute__((weak)) int dm_auto_hold_judge(int clear, int scene_low) { (void)clear; (void)scene_low; return 0; }   // hle_oe.c; the weak default is for the replay tools, which have no console mode
+// The switches in force that make frames slower than a player sees, at the end of every pace line: PRAGMATA was measured for days with GPU diagnostics on (2026-12-24)
+static void pace_diag(char *b, size_t n) {
+    static const char *const k[] = {"DM_VK_CRUMBS", "DM_VK_GRID_TRACE", "DM_VK_GPUPROF", "DM_VK_GPUPROF_SPLIT", "DM_VK_NANSCAN", "DM_VK_RANGE_WATCH", "DM_VK_IND_PEEK"};
+    size_t o = 0; b[0] = 0;
+    for (size_t i = 0; i < sizeof k / sizeof *k && o < n; i++) { const char *v = getenv(k[i]); if (v && atoi(v) > 0) o += (size_t)snprintf(b + o, n - o, "%s%s=%d", o ? " " : "; NOT A FAIR SPEED, diagnostics on: ", k[i], atoi(v)); }
+}
 static void pace_tick(double period_s) {
     static vkpace P; static uint64_t sampled;
     int ms = VKA_ENV("DM_VK_PACE_LOG", 5000); if (ms <= 0) return;
@@ -385,11 +452,15 @@ static void pace_tick(double period_s) {
     pthread_mutex_lock(&g_mu); int have = g_state > 0 && g_s; int64_t tg = g_target; pthread_mutex_unlock(&g_mu);   // (other threads join the session under g_mu)
     char adpf[64]; if (!have) snprintf(adpf, sizeof adpf, "no session"); else if (pct) snprintf(adpf, sizeof adpf, "span against %.1f ms", tg / 1e6); else snprintf(adpf, sizeof adpf, "present period against %.1f ms", tg / 1e6);
     char flb[48]; if (fl < 0) snprintf(flb, sizeof flb, "%s", fk); else snprintf(flb, sizeof flb, "%s %d %% (%d)", fk, fl, flr);
+    char dg[160]; pace_diag(dg, sizeof dg);
     VLOGQ(perf, "pace up to frame %llu (%.1f s): interval %s; %.1f fps; GPU busy p50/p90 %.1f/%.1f ms, recording start to GPU end p50/p90 %.1f/%.1f ms; replay recording %.1f ms a frame (its CPU %.1f), %.0f draws; "
-         "GPU clock floor %s; ADPF %s; window %d fps, panel %.2f Hz; thermal %d, headroom %.2f; CPU MHz %s; GPU MHz %s",
+         "GPU clock floor %s; ADPF %s; window %d fps, panel %.2f Hz; thermal %d, headroom %.2f; CPU MHz %s; GPU MHz %s%s",
          (unsigned long long)f, s, itv, nf / s, vkpace_pct(P.gpu_us, P.ng, 50), vkpace_pct(P.gpu_us, P.ng, 90), vkpace_pct(P.span_us, P.ns, 50), vkpace_pct(P.span_us, P.ns, 90),
-         nf ? (rec - P.rec0) / 1e6 / nf : 0.0, nf ? (cpu - P.cpu0) / 1e6 / nf : 0.0, nf ? (draws - P.draws0) / nf : 0.0, flb, adpf, wfps, hz, th, (double)head, cpus, gpus);
+         nf ? (rec - P.rec0) / 1e6 / nf : 0.0, nf ? (cpu - P.cpu0) / 1e6 / nf : 0.0, nf ? (draws - P.draws0) / nf : 0.0, flb, adpf, wfps, hz, th, (double)head, cpus, gpus, dg);
     pace_cost(f, nf, draws - P.draws0, nf ? (rec - P.rec0) / 1e6 / nf : 0.0);
+    double per = nf ? (draws - P.draws0) / nf : 0; if (per >= VKP_SCENE_DRAWS && !nxhost_ndsr_status()) atomic_store_explicit(&g_plain, 1, memory_order_relaxed);
+    static int heavy; int hv = th >= 2 ? 0 : vkpace_heavy(&heavy, &P, vkpace_pct(P.gpu_us, P.ng, 50), per); if (hv) dm_auto_hold_judge(hv == 2, vka_scene_plain() ? -1 : vka_scene_low());   // (a phone that throttles from heat says nothing about the game)
+    if (th < 2 && per >= VKP_SCENE_DRAWS) dm_auto_window(vkpace_pct(P.gpu_us, P.ng, 50), vkpace_asked(&P));
     vkpace_reset(&P, now, f, draws, rec, cpu);
 }
 // hle_nvn.c's time-constraint request for its acquire / present thread (Apple's THREAD_TIME_CONSTRAINT_POLICY): that thread joins the session, at display priority
@@ -418,6 +489,7 @@ void vka_mem_waits(uint64_t *place_ns, uint64_t *place_bytes, uint64_t *place_n,
 uint64_t vka_mem_keep_last(void);   // vka_mem.c: bytes the resident keeper's last pass found missing, UINT64_MAX when none runs
 void vka_tex_new_split(uint64_t out[4]);   // vka_tex.c: that time's parts (prune, storage scan, image and memory) and the replay thread's major faults in it
 void vka_tex_new_stats(uint64_t *n, uint64_t *ns);   // vka_tex.c: new images and the time they took on the replay thread (with their first content), for "new images" below
+void vka_tex_mt_frame(char *out, size_t n);   // vka_upmt.h: the parallel deswizzle's longest wait and part
 void vka_tex_first_stats(uint64_t out[9]); void vka_scratch_made(uint64_t *n, uint64_t *ns, uint64_t *ready); void vka_imem_made(uint64_t out[5]);   // vka_dev.c: staging blocks made, and the time; vka_imgmem.c: image memory allocations made; vka_tex.c: the first contents' protection, edges and batch time
 // The busiest threads of a long frame. A sampler thread (dm-lfthreads) reads every thread's run time (/proc/self/task/<tid>/schedstat, ns; else stat's utime + stime in
 // clock ticks) every DM_LONGFRAME_THREADS ms (250; 0 = off, restart) into a ring. A frame of at least 100 ms posts a request at its end; the sampler takes a fresh reading
@@ -498,8 +570,9 @@ static void *ts_main(void *a) {
     return NULL;
 }
 void mtl_frame_extra(uint64_t f, char *out, size_t n) {
-    static uint64_t proom, psub, penc, psave, ppw, ppl, pplb, ppln, pgv, pwr, pwo, pt, psc, pnn, pnns, pnsp[4], puq[9], pscn, pscns, pscr, pim[5]; static vka_rct_sum kwas; static int init; vka_rct_sum k; char ks[200]; vka_rec_times(&k); rct_text(ks, sizeof ks, &k, &kwas, 1, 2, 1.0);
+    static uint64_t phw, proom, psub, penc, psave, ppw, ppl, pplb, ppln, pgv, pwr, pwo, pt, psc, pnn, pnns, pnsp[4], puq[9], pscn, pscns, pscr, pim[5]; static vka_rct_sum kwas; static int init; vka_rct_sum k; char ks[200]; vka_rec_times(&k); rct_text(ks, sizeof ks, &k, &kwas, 1, 2, 1.0);
     uint64_t nn = 0, nns = 0, nsp[4], uq[9], scn = 0, scns = 0, scr = 0, imm[5]; vka_tex_new_stats(&nn, &nns); vka_tex_new_split(nsp); vka_tex_first_stats(uq); vka_scratch_made(&scn, &scns, &scr); vka_imem_made(imm);
+    uint64_t hw = nvn_dirty_protect_wait_ns();
     uint64_t room = 0, sub = 0, enc = vka_enc_waits(), save = 0, pw = 0, pl = 0, plb = 0, pln = 0, gv = 0, wr = 0, wo = 0, t = ts_now(), sc = vka_worker_sub_cpu(); vka_worker_waits(&room, &sub); vka_pso_waits(&save, &pw);
     vka_mem_waits(&pl, &plb, &pln, &gv, &wr, &wo);
     static int ts_on = -1; if (ts_on < 0) { ts_on = ts_period_ms() > 0; if (ts_on) { pthread_t th; if (pthread_create(&th, NULL, ts_main, NULL)) ts_on = 0; else pthread_detach(th); } }
@@ -507,14 +580,15 @@ void mtl_frame_extra(uint64_t f, char *out, size_t n) {
         uint64_t kl = vka_mem_keep_last(); char kp[48];
         if (kl == UINT64_MAX) snprintf(kp, sizeof kp, "off"); else snprintf(kp, sizeof kp, "%.1f MiB missing in its last pass", kl / 1048576.0);
         snprintf(out, n, "game waited for the replay worker %.1f, replay recording %.1f (its CPU %.1f%s%s), replay waited for the encoder %.1f, cache save %.1f, waited for prewarm %.1f; "
-                         "pool placement %.1f ms (%llu pools, %.1f MB), give-back %.1f ms, the pool table's lock waited for: replay %.1f, others %.1f; new images %llu, %.1f ms with their first content (pruning %.1f, storage scan %.1f, image and memory %.1f; %llu major faults on that thread (%llu minor); first content: write protection %.1f, edge hashes %.1f, upload batch %.1f; late edges %llu, %.2f ms wall, %.2f ms CPU, %llu major); staging blocks made %llu (%.1f ms; %llu taken ready); image memory: dedicated %llu (%.1f MB, %.1f ms), blocks %llu (%.1f ms); the parallel deswizzle's wait %.1f; "
+                         "pool placement %.1f ms (%llu pools, %.1f MB), give-back %.1f ms, the pool table's lock waited for: replay %.1f, others %.1f; new images %llu, %.1f ms with their first content (pruning %.1f, storage scan %.1f, image and memory %.1f; %llu major faults on that thread (%llu minor); first content: write protection %.1f (all write protection waited %.1f for memory being moved), edge hashes %.1f, upload batch %.1f; late edges %llu, %.2f ms wall, %.2f ms CPU, %llu major); staging blocks made %llu (%.1f ms; %llu taken ready); image memory: dedicated %llu (%.1f MB, %.1f ms), blocks %llu (%.1f ms); the parallel deswizzle's wait %.1f; "
                          "resident keeper %s",
                  (room - proom) / 1e6, (sub - psub) / 1e6, (sc - psc) / 1e6, ks[0] ? "; " : "", ks, (enc - penc) / 1e6, (save - psave) / 1e6, (pw - ppw) / 1e6,
                  (pl - ppl) / 1e6, (unsigned long long)(pln - ppln), (plb - pplb) / 1048576.0, (gv - pgv) / 1e6, (wr - pwr) / 1e6, (wo - pwo) / 1e6,
                  (unsigned long long)(nn - pnn), (nns - pnns) / 1e6, (nsp[0] - pnsp[0]) / 1e6, (nsp[1] - pnsp[1]) / 1e6, (nsp[2] - pnsp[2]) / 1e6, (unsigned long long)(nsp[3] - pnsp[3]), (unsigned long long)(uq[3] - puq[3]),
-                 (uq[0] - puq[0]) / 1e6, (uq[1] - puq[1]) / 1e6, (uq[2] - puq[2]) / 1e6,
+                 (uq[0] - puq[0]) / 1e6, (hw - phw) / 1e6, (uq[1] - puq[1]) / 1e6, (uq[2] - puq[2]) / 1e6,
                  (unsigned long long)(uq[5] - puq[5]), (uq[6] - puq[6]) / 1e6, (uq[7] - puq[7]) / 1e3, (unsigned long long)(uq[8] - puq[8]),
                  (unsigned long long)(scn - pscn), (scns - pscns) / 1e6, (unsigned long long)(scr - pscr), (unsigned long long)(imm[0] - pim[0]), (imm[1] - pim[1]) / 1048576.0, (imm[2] - pim[2]) / 1e6, (unsigned long long)(imm[3] - pim[3]), (imm[4] - pim[4]) / 1e6, (uq[4] - puq[4]) / 1e6, kp);
+        size_t used = strlen(out); vka_tex_mt_frame(out + used, n - used); used += strlen(out + used); static rec_split sp = {.fd = {-1, -1}}; frame_rec_split(&sp, out + used, n - used);
         if (ts_on && t - pt >= 100000000ull) {   // a long frame: the sampler names its busiest threads (read back at print time, mtl_gpu_extra)
             pthread_mutex_lock(&g_tsmu);
             int q = (int)(f % TS_REQ); g_tsq[q].f = f; g_tsq[q].since = pt; g_tsq[q].state = 1; g_tsq[q].s[0] = 0;
@@ -522,7 +596,7 @@ void mtl_frame_extra(uint64_t f, char *out, size_t n) {
             pthread_mutex_unlock(&g_tsmu);
         }
     } else if (n) out[0] = 0;
-    kwas = k; proom = room; psub = sub; penc = enc; psave = save; ppw = pw; ppl = pl; pplb = plb; ppln = pln; pgv = gv; pwr = wr; pwo = wo; pt = t; psc = sc; pnn = nn; pnns = nns; memcpy(pnsp, nsp, sizeof pnsp); memcpy(puq, uq, sizeof puq); pscn = scn; pscns = scns; pscr = scr; memcpy(pim, imm, sizeof pim); init = 1;
+    kwas = k; proom = room; psub = sub; penc = enc; psave = save; ppw = pw; ppl = pl; pplb = plb; ppln = pln; pgv = gv; pwr = wr; pwo = wo; phw = hw; pt = t; psc = sc; pnn = nn; pnns = nns; memcpy(pnsp, nsp, sizeof pnsp); memcpy(puq, uq, sizeof puq); pscn = scn; pscns = scns; pscr = scr; memcpy(pim, imm, sizeof pim); init = 1;
 }
 void mtl_gpu_extra(uint64_t f, char *out, size_t n) {
     double s = vka_gpu_span_ms(f), b = mtl_gpu_ms(f);

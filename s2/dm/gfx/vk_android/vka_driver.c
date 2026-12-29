@@ -98,6 +98,14 @@ static void ubwc_hint(void) {
 }
 void vka_driver_notes(void) { if (g_ubwc_note[0]) { VLOGQ(dev, "%s", g_ubwc_note); g_ubwc_note[0] = 0; } }   // at device creation, once the log is open
 
+// Our Turnip writes the memory of a submission that took as long as a graphics hang (programs, descriptors, constants) into TU_HANG_DUMP's folder. On only when a
+// test run made the folder "hang" beside ctl.txt (thor-tools/snap.sh); a player never has it, and the variable set by hand wins
+static void hang_folder(void) {
+    const char *ctl = getenv("DM_CTL"), *sl = ctl ? strrchr(ctl, '/') : NULL; char d[1024];
+    if (!sl || getenv("TU_HANG_DUMP") || (size_t)snprintf(d, sizeof d, "%.*s/hang", (int)(sl - ctl), ctl) >= sizeof d) return;
+    if (!access(d, W_OK)) setenv("TU_HANG_DUMP", d, 0);
+}
+
 static void *driver_open(void) {
     const char *drv = getenv("DM_VK_DRIVER");
     if (!drv || !*drv || !strcmp(drv, "system")) return NULL;
@@ -121,7 +129,8 @@ static void *driver_open(void) {
         if (!dladdr((void *)vka_driver_open, &di) || !di.dli_fname || !(sl = strrchr(di.dli_fname, '/'))) { VRED("DM_VK_DRIVER: cannot tell where libnxhost.so is: the system driver is used"); return NULL; }
         snprintf(hook, sizeof hook, "%.*s/", (int)(sl - di.dli_fname), di.dli_fname);
     }
-    if (!strncmp(name, "vulkan.ad0", 10)) ubwc_hint();   // Turnip (Mesa's Adreno driver): before the driver reads FD_DEV_FEATURES at its first device
+    hang_folder();   // whatever the library is called (ours: libvulkan_freedreno.so); other drivers ignore the variable
+    if (!strncmp(name, "vulkan.ad0", 10) || strstr(name, "freedreno")) ubwc_hint();   // Turnip (Mesa's Adreno driver): before the driver reads FD_DEV_FEATURES at its first device
     void *at = dlopen("libnxadreno_s2.so", RTLD_NOW | RTLD_LOCAL);
     open_libvulkan_fn open_vk = at ? (open_libvulkan_fn)dlsym(at, "adrenotools_open_libvulkan") : NULL;
     if (!open_vk) { VRED("DM_VK_DRIVER: libnxadreno.so not loaded (%s): the system driver is used", dlerror()); return NULL; }

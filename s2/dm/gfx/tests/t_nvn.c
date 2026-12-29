@@ -207,6 +207,999 @@ static void program_controls(void) {
     P(nvnProgramFinalize)(&program);
 }
 
+// A BindProgram record names the host's copy, so what the game does to the program afterwards does not reach a record made before
+static const prog_t *bound_by(NVNcommandBuffer *cb, NVNprogram *p) {
+    P(nvnCommandBufferBeginRecording)(cb);
+    P(nvnCommandBufferBindProgram)(cb, p, 3);
+    const prog_t *r = ((const p_bind_program *)(CB(cb)->begin + sizeof(op_hdr)))->prog;
+    P(nvnCommandBufferEndRecording)(cb);
+    return r;
+}
+static void program_copies(void) {
+    static NVNprogram a, moved; NVNcommandBuffer cb;
+    P(nvnCommandBufferInitialize)(&cb, &dev);
+    static uint8_t cmd[8192] __attribute__((aligned(4096))); static NVNmemoryPool mp; ((pool_t *)&mp)->mem = cmd; ((pool_t *)&mp)->size = sizeof cmd;
+    P(nvnCommandBufferAddCommandMemory)(&cb, &mp, 0, sizeof cmd);
+    const uint8_t code1[] = {1, 2, 3, 4}, code2[] = {5, 6, 7, 8};
+    uint32_t ampere[0xd8 / 4] = {0x98761234, 0xc9}; ampere[0x30 / 4] = sizeof ampere; ampere[0x44 / 4] = 4; ((uint8_t *)ampere)[0x56] = 5;
+    NVNshaderData one = {(uintptr_t)code1, ampere}, two = {(uintptr_t)code2, ampere}; uint8_t k1[8], k2[8], got[8]; uint32_t size;
+    P(nvnProgramInitialize)(&a, &dev);
+    EXPECT("a program without shaders binds as none", 1, !bound_by(&cb, &a));
+    P(nvnProgramSetShaders)(&a, 1, &one); prog_key((prog_t *)&a, 0, k1);
+    const prog_t *r1 = bound_by(&cb, &a); uint64_t s1 = ((prog_t *)&a)->serial;
+    EXPECT("the record names a copy, not the game's object", 1, r1 && (const void *)r1 != &a && r1->serial == s1 && r1->nstage == 1);
+    EXPECT("another bind names the same copy", 1, bound_by(&cb, &a) == r1);
+    EXPECT("the copy has the key and the control", 1, prog_key(r1, 0, got) && !memcmp(got, k1, 8) && nvn_prog_ctl(r1, 0, &size) && size == sizeof ampere);
+    nvn_compute_tail tail = nvn_prog_compute_tail((prog_t *)&a), ctail = nvn_prog_compute_tail(r1);
+    EXPECT("and the compute layout", 1, !memcmp(&tail, &ctail, sizeof tail));
+    P(nvnProgramSetShaders)(&a, 1, &two); prog_key((prog_t *)&a, 0, k2);
+    const prog_t *r2 = bound_by(&cb, &a);
+    EXPECT("other shaders: another copy, the first record keeps its key", 1, r2 != r1 && memcmp(k1, k2, 8) && prog_key(r1, 0, got) && !memcmp(got, k1, 8) && r1->serial == s1);
+    memcpy(&moved, &a, sizeof(prog_t));
+    EXPECT("a program moved in memory binds as itself", 1, bound_by(&cb, &moved) == r2);
+    P(nvnProgramFinalize)(&a); memset(&a, 0xa5, sizeof(prog_t)); memset(ampere, 0xa5, sizeof ampere);
+    EXPECT("finalized and its memory reused: the record's program still resolves", 1, prog_key(r2, 0, got) && !memcmp(got, k2, 8) && r2->nstage == 1 && !nvn_prog_ctl(r2, 0, &size));
+    ctail = nvn_prog_compute_tail(r2); EXPECT("with its compute layout", 1, !memcmp(&tail, &ctail, sizeof tail));
+    memset(&a, 0, sizeof(prog_t)); EXPECT("a bind of the finalized object binds none", 1, !bound_by(&cb, &a));
+}
+
+// Read values back through the application's proc lookup. Recording only
+// needs a small local command segment. Nothing is submitted to the GPU.
+static void stored_queries(void) {
+    NVNcommandBuffer cb;
+    P(nvnCommandBufferInitialize)(&cb, &dev);
+    EXPECT("getter callback starts null", 1, P(nvnCommandBufferGetMemoryCallback)(&cb) == NULL);
+    P(nvnCommandBufferSetMemoryCallback)(&cb, mem_cb);
+    EXPECT("getter callback follows setter", 1, P(nvnCommandBufferGetMemoryCallback)(&cb) == mem_cb);
+    P(nvnCommandBufferSetMemoryCallback)(&cb, NULL);
+    EXPECT("getter callback cleared", 1, P(nvnCommandBufferGetMemoryCallback)(&cb) == NULL);
+    EXPECT("getter row starts tightly packed", 0, P(nvnCommandBufferGetCopyRowStride)(&cb));
+    EXPECT("getter image starts tightly packed", 0, P(nvnCommandBufferGetCopyImageStride)(&cb));
+    uint8_t bytes[1024];
+    cmd_new_segment(CB(&cb), bytes, sizeof bytes);
+    P(nvnCommandBufferBeginRecording)(&cb);
+    P(nvnCommandBufferSetCopyRowStride)(&cb, 64);
+    P(nvnCommandBufferSetCopyImageStride)(&cb, 512);
+    EXPECT("getter row independent of image", 64, P(nvnCommandBufferGetCopyRowStride)(&cb));
+    EXPECT("getter image independent of row", 512, P(nvnCommandBufferGetCopyImageStride)(&cb));
+    P(nvnCommandBufferSetCopyRowStride)(&cb, 0);
+    EXPECT("getter reset row", 0, P(nvnCommandBufferGetCopyRowStride)(&cb));
+    EXPECT("getter image after row reset", 512, P(nvnCommandBufferGetCopyImageStride)(&cb));
+    P(nvnCommandBufferEndRecording)(&cb);
+    P(nvnCommandBufferFinalize)(&cb);
+
+    NVNwindowBuilder wb;
+    NVNwindow win;
+    int handle;
+    P(nvnWindowBuilderSetDevice)(&wb, &dev);
+    P(nvnWindowBuilderSetDefaults)(&wb);
+    EXPECT("getter default native window", 1, P(nvnWindowBuilderGetNativeWindow)(&wb) == NULL);
+    EXPECT("getter default interval", 1, P(nvnWindowBuilderGetPresentInterval)(&wb));
+    P(nvnWindowBuilderSetNativeWindow)(&wb, &handle);
+    P(nvnWindowBuilderSetPresentInterval)(&wb, 2);
+    EXPECT("getter native window builder", 1, P(nvnWindowBuilderGetNativeWindow)(&wb) == &handle);
+    EXPECT("getter changed interval", 2, P(nvnWindowBuilderGetPresentInterval)(&wb));
+    EXPECT("getter window init", 1, P(nvnWindowInitialize)(&win, &wb));
+    P(nvnWindowBuilderSetDefaults)(&wb);
+    EXPECT("getter retained window handle", 1, P(nvnWindowGetNativeWindow)(&win) == &handle);
+    EXPECT("getter cleared builder handle", 1, P(nvnWindowBuilderGetNativeWindow)(&wb) == NULL);
+    EXPECT("getter restored interval", 1, P(nvnWindowBuilderGetPresentInterval)(&wb));
+}
+
+// NVN2 keeps the caller's list until initialization. Read back through the
+// same dispatch table as the game so a missing getter cannot pass as a zero.
+// Use guest offsets as the oracle. This also checks builders populated directly
+// by SDK accessors, including padding that SetDefaults leaves untouched.
+static void program_builder_state(void) {
+    void (*defaults)(void *) = proc("nvnProgramBuilderSetDefaults");
+    void (*set_device)(void *, NVNdevice *) = proc("nvnProgramBuilderSetDevice");
+    void (*shaders)(void *, int, const NVNshaderData *) = proc("nvnProgramBuilderSetShaders");
+    NVNdevice *(*device)(const void *) = proc("nvnProgramBuilderGetDevice");
+    const NVNshaderData *(*stages)(const void *) = proc("nvnProgramBuilderGetShaders");
+    int (*count)(const void *) = proc("nvnProgramBuilderGetShaderCount");
+    void (*set_sample)(void *, int) = proc("nvnProgramBuilderSetSampleShading");
+    int (*sample)(const void *) = proc("nvnProgramBuilderGetSampleShading");
+    void (*set_hashes)(void *, int, const void *) = proc("nvnProgramBuilderSetDebugDataHashes");
+    const void *(*hashes)(const void *) = proc("nvnProgramBuilderGetDebugDataHashes");
+    void (*set_maps)(void *, int, const NVNsubroutineLinkageMapPtr *) = proc("nvnProgramBuilderSetSubroutineLinkage");
+    const NVNsubroutineLinkageMapPtr *(*maps)(const void *) = proc("nvnProgramBuilderGetSubroutineLinkage");
+    int (*map_count)(const void *) = proc("nvnProgramBuilderGetSubroutineLinkageCount");
+    void (*set_rt)(void *, int, const void *) = proc("nvnProgramBuilderSetRayTracingModules");
+    const void *(*rt)(const void *) = proc("nvnProgramBuilderGetRayTracingModuleData");
+    int (*rt_count)(const void *) = proc("nvnProgramBuilderGetRayTracingModuleCount");
+    void (*set_trace)(void *, int) = proc("nvnProgramBuilderSetMaxTraceRecursionDepth");
+    int (*trace)(const void *) = proc("nvnProgramBuilderGetMaxTraceRecursionDepth");
+    void (*set_call)(void *, int) = proc("nvnProgramBuilderSetMaxCallableRecursionDepth");
+    int (*call)(const void *) = proc("nvnProgramBuilderGetMaxCallableRecursionDepth");
+    void (*set_flags)(void *, uint32_t) = proc("nvnProgramBuilderSetProgramRayTracingFlags");
+    uint32_t (*flags)(const void *) = proc("nvnProgramBuilderGetProgramRayTracingFlags");
+    NVNboolean (*init)(NVNprogram *, const void *) = proc("nvnProgramInitializeFromBuilder");
+    uint64_t b[14], copy[14], hashes_in[4] = {1, 2, 3, 4}, modules[8] = {0};
+    NVNsubroutineLinkageMapPtr links[] = {hashes_in, modules};
+    NVNshaderData sd[3] = {0};
+    memset(b, 0xa5, sizeof b);
+    set_device(b, &dev);
+    defaults(b);
+    const uint64_t fill = 0xa5a5a5a5a5a5a5a5ull;
+    EXPECT("builder prefix, device and end guard", 1, b[0] == fill && b[1] == (uintptr_t)&dev && b[2] == fill &&
+        b[12] == (fill << 32) && b[13] == fill);
+    EXPECT("defaults preserve field padding", 1, b[5] == (fill << 32) && b[7] == (fill << 32) && b[9] == (fill << 32));
+    EXPECT("defaults reset all lists", 1, !(b[3] | b[4] | b[6] | b[8] | b[10]));
+    EXPECT("default recursion depths", 1, b[11] == 0x200000002ull && trace(b) == 2 && call(b) == 2);
+    set_sample(b, 2); set_hashes(b, 2, hashes_in); shaders(b, 3, sd);
+    set_rt(b, 3, modules); set_maps(b, 2, links);
+    set_trace(b, 7); set_call(b, 4); set_flags(b, 0x80000021u);
+    EXPECT("sample mode and hash count are neighbors", 1, sample(b) == 2 && b[3] == 0x200000002ull);
+    EXPECT("borrow debug hashes", 1, hashes(b) == hashes_in && b[4] == (uintptr_t)hashes_in);
+    EXPECT("shader array at SDK offset", 1, (uint32_t)b[5] == 3 && b[6] == (uintptr_t)sd);
+    EXPECT("borrow module list", 1, rt_count(b) == 3 && rt(b) == modules && (uint32_t)b[7] == 3 && b[8] == (uintptr_t)modules);
+    EXPECT("borrow subroutine maps", 1, map_count(b) == 2 && maps(b) == links && (uint32_t)b[9] == 2 && b[10] == (uintptr_t)links);
+    EXPECT("distinct recursion fields", 1, trace(b) == 7 && call(b) == 4 && b[11] == 0x400000007ull);
+    EXPECT("preserve all flag bits", 1, flags(b) == 0x80000021u && b[12] == ((fill << 32) | 0x80000021u));
+    memcpy(copy, b, sizeof b);
+    defaults(b);
+    EXPECT("reset builder retains only device", 1, device(b) == &dev && !count(b) && !stages(b) && !sample(b) &&
+        !map_count(b) && !maps(b) && !rt_count(b) && !rt(b) && !hashes(b) && !flags(b) && trace(b) == 2 && call(b) == 2);
+    EXPECT("reset does not affect copied builder", 1, maps(copy) == links && rt(copy) == modules && sample(copy) == 2);
+    copy[5] = 1; copy[6] = (uintptr_t)(sd+1);
+    EXPECT("read SDK-populated shader fields", 1, count(copy) == 1 && stages(copy) == sd+1);
+    set_maps(copy, 0, NULL); set_rt(copy, 0, NULL); set_hashes(copy, 0, NULL);
+    EXPECT("clear lists independently of scalar fields", 1, !maps(copy) && !rt(copy) && !hashes(copy) && sample(copy) == 2 && call(copy) == 4);
+    NVNprogram program = {0};
+    set_rt(b, 1, modules);
+    EXPECT("unavailable RT cannot initialize an empty program", 0, init(&program, b));
+    if (((prog_t *)&program)->magic) P(nvnProgramFinalize)(&program);
+    defaults(b);
+    set_maps(b, 1, links);
+    EXPECT("linkage cannot initialize without stages", 0, init(&program, b));
+    if (((prog_t *)&program)->magic) P(nvnProgramFinalize)(&program);
+    defaults(b);
+    set_rt(b, 1, NULL);
+    EXPECT("missing modules fail before initialization", 0, init(&program, b));
+    set_rt(b, -1, NULL);
+    EXPECT("negative module count rejected", 0, init(&program, b));
+    set_rt(b, 0, modules);
+    set_maps(b, 1, NULL);
+    EXPECT("missing linkage fails before initialization", 0, init(&program, b));
+    set_maps(b, -1, NULL);
+    EXPECT("negative linkage count rejected", 0, init(&program, b));
+    set_maps(b, 0, links);
+    shaders(b, 1, NULL);
+    EXPECT("missing stages rejected", 0, init(&program, b));
+    shaders(b, 7, sd);
+    EXPECT("oversized stage list rejected", 0, init(&program, b));
+    shaders(b, -1, sd);
+    EXPECT("negative stage count rejected", 0, init(&program, b));
+    shaders(b, 0, NULL);
+    set_sample(b, 2);
+    memset(&program, 0xa5, sizeof program);
+    EXPECT("zero counts ignore unused pointers", 1, init(&program, b));
+    EXPECT("sample mode retained on builder", 2, sample(b));
+    P(nvnProgramFinalize)(&program);
+    uint8_t guard[sizeof program - sizeof(prog_t)];
+    memset(guard, 0xa5, sizeof guard);
+    EXPECT("keep program writes within the host record", 1,
+           !memcmp((uint8_t *)&program + sizeof(prog_t), guard, sizeof guard));
+}
+
+static void program_builder_queries(void) {
+    struct { uint64_t low; prog_builder_t b; uint64_t high; } box = { .low = 17, .high = 29 };
+    prog_builder_t other = {0};
+    void (*defaults)(void *) = proc("nvnProgramBuilderSetDefaults");
+    void (*device)(void *, NVNdevice *) = proc("nvnProgramBuilderSetDevice");
+    void (*shaders)(void *, int, const NVNshaderData *) = proc("nvnProgramBuilderSetShaders");
+    NVNdevice *(*get_device)(const void *) = proc("nvnProgramBuilderGetDevice");
+    int (*count)(const void *) = proc("nvnProgramBuilderGetShaderCount");
+    const NVNshaderData *(*list)(const void *) = proc("nvnProgramBuilderGetShaders");
+    NVNboolean (*init)(NVNprogram *, const void *) = proc("nvnProgramInitializeFromBuilder");
+    uint32_t code[2] = {7, 11}, ctl[0xd8 / 4] = {0x98761234, 0xc9};
+    ctl[0x30 / 4] = sizeof ctl; ctl[0x44 / 4] = sizeof code[0];
+    NVNshaderData stages[] = {{(uintptr_t)code, ctl}, {(uintptr_t)(code + 1), ctl}};
+    device(&box.b, &dev);
+    defaults(&box.b); defaults(&other);
+    EXPECT("program defaults retain device", 1, get_device(&box.b) == &dev);
+    EXPECT("empty builder has no stages", 1, !count(&box.b) && !list(&box.b));
+    shaders(&box.b, 2, stages);
+    shaders(&other, 1, stages + 1);
+    EXPECT("program shader count", 2, count(&box.b));
+    EXPECT("program stage pointer borrowed", 1, list(&box.b) == stages);
+    EXPECT("independent stage subrange", 1, count(&other) == 1 && list(&other) == stages + 1);
+    stages[0].data = stages[1].data;
+    shaders(&box.b, 1, stages);
+    EXPECT("replacement list and count", 1, count(&box.b) == 1 && list(&box.b) == stages);
+    NVNprogram program;
+    EXPECT("initialize from current list", 1, init(&program, &box.b));
+    defaults(&box.b);
+    EXPECT("reset clears only this list", 1, !count(&box.b) && !list(&box.b) && list(&other) == stages + 1);
+    EXPECT("program device survives second reset", 1, get_device(&box.b) == &dev);
+    memset(stages, 0, sizeof stages);
+    prog_t *p = (prog_t *)&program;
+    EXPECT("program retained latest stage", 1, p->nstage == 1 && p->sd[0].data == (uintptr_t)(code + 1));
+    EXPECT("builder guards", 1, box.low == 17 && box.high == 29);
+    P(nvnProgramFinalize)(&program);
+}
+
+static void dlss_queries(void) {
+    struct { uint64_t lo, data[24], hi; } builder, params;
+    memset(&builder, 0xa5, sizeof builder);
+    memset(&params, 0xa5, sizeof params);
+    void *b = builder.data, *p = params.data;
+    NVNtexturePool pool = {0};
+    int ids[32], result[34], zero[32] = {0};
+    char storage[8];
+#define NET(name, ret, ...) ((ret (*)(__VA_ARGS__))proc("nvnDlssNetworkBuilder" #name))
+#define PARAM(name, ret, ...) ((ret (*)(__VA_ARGS__))proc("nvnDlssParameters" #name))
+    NET(SetDevice, void, void *, NVNdevice *)(b, &dev);
+    NET(SetDefaults, void, void *)(b);
+    EXPECT("network device retained", 1, NET(GetDevice, NVNdevice *, const void *)(b) == &dev);
+    EXPECT("one evaluation entry by default", 1, NET(GetMaxEvaluationEntries, int, const void *)(b));
+    for (int i = 0; i < 32; i++) ids[i] = 300 + 3 * i;
+    NET(SetTextureIDs, void, void *, const NVNtexturePool *, const int *)(b, &pool, ids);
+    memset(ids, 0, sizeof ids);
+    memset(result, 0, sizeof result);
+    NET(GetTextureIDs, void, const void *, int *)(b, result + 1);
+    EXPECT("texture ID bounds", 1, !result[0] && !result[33]);
+    int copied = 0;
+    for (int i = 0; i < 32; i++) copied += result[i+1] == 300 + 3 * i;
+    EXPECT("network owns all texture IDs", 32, copied);
+    EXPECT("network borrows texture pool", 1, NET(GetTexturePool, const NVNtexturePool *, const void *)(b) == &pool);
+    NET(SetStorage, void, void *, void *, size_t)(b, storage, 0x100000010ULL);
+    NET(SetFlags, void, void *, uint32_t)(b, 0x80000002u);
+    NET(SetMethod, void, void *, int)(b, 1);
+    NET(SetPreset, void, void *, int)(b, 3);
+    NET(SetMaxEvaluationEntries, void, void *, int)(b, 4);
+    NET(SetOutputResolution, void, void *, int, int)(b, 1920, 1080);
+    int x = -1, y = -1;
+    NET(GetOutputResolution, void, const void *, int *, int *)(b, &x, &y);
+    EXPECT("network output", 1, x == 1920 && y == 1080);
+    EXPECT("network flags", 0x80000002u, NET(GetFlags, uint32_t, const void *)(b));
+    EXPECT("network method", 1, NET(GetMethod, int, const void *)(b));
+    EXPECT("network preset", 3, NET(GetPreset, int, const void *)(b));
+    EXPECT("evaluation entries", 4, NET(GetMaxEvaluationEntries, int, const void *)(b));
+    EXPECT("network memory", 1, NET(GetMemory, void *, const void *)(b) == storage);
+    EXPECT("supplied network memory size", 0x100000010ULL, NET(GetMemorySize, size_t, const void *)(b));
+    NET(SetDefaults, void, void *)(b);
+    NET(GetTextureIDs, void, const void *, int *)(b, result + 1);
+    EXPECT("reset clears texture IDs", 0, memcmp(result+1, zero, sizeof zero));
+    EXPECT("reset clears borrowed pointers", 1, !NET(GetTexturePool, const NVNtexturePool *, const void *)(b) &&
+           !NET(GetMemory, void *, const void *)(b) && !NET(GetMemorySize, size_t, const void *)(b));
+    EXPECT("network reset retains device", 1, NET(GetDevice, NVNdevice *, const void *)(b) == &dev);
+
+    PARAM(SetDefaults, void, void *)(p);
+    const char *pairs[] = {"InputSubrectangleSize", "InputColorSubrectangleBase", "DepthSubrectangleBase",
+        "MotionVectorSubrectangleBase", "OutputSubrectangleBase", "BiasCurrentColorSubrectangleBase"};
+    for (int i = 0; i < 6; i++) {
+        char name[96];
+        snprintf(name, sizeof name, "nvnDlssParametersSet%s", pairs[i]);
+        void (*set)(void *, int, int) = proc(name);
+        set(p, i+10, i+20);
+    }
+    for (int i = 0; i < 6; i++) {
+        char name[96];
+        snprintf(name, sizeof name, "nvnDlssParametersGet%s", pairs[i]);
+        void (*get)(const void *, int *, int *) = proc(name);
+        get(p, &x, &y);
+        EXPECT(pairs[i], 1, x == i+10 && y == i+20);
+    }
+    PARAM(GetInputSubrectangleSize, void, const void *, int *, int *)(p, &x, &x);
+    EXPECT("height written last", 20, x);
+    float a = 0, c = 0;
+    PARAM(SetMotionVectorScale, void, void *, float, float)(p, -4, 8);
+    PARAM(SetJitterOffset, void, void *, float, float)(p, 0.125f, -0.5f);
+    PARAM(SetPreExposure, void, void *, float)(p, 0.75f);
+    PARAM(SetEvaluationIndex, void, void *, int)(p, 3);
+    PARAM(SetHistoryReset, void, void *, uint32_t)(p, 0x101);
+    PARAM(GetMotionVectorScale, void, const void *, float *, float *)(p, &a, &c);
+    EXPECT("motion vector scale", 1, a == -4 && c == 8);
+    PARAM(GetJitterOffset, void, const void *, float *, float *)(p, &a, &c);
+    EXPECT("jitter offset", 1, a == 0.125f && c == -0.5f);
+    EXPECT("pre-exposure float result", 1, PARAM(GetPreExposure, float, const void *)(p) == 0.75f);
+    EXPECT("evaluation index", 3, PARAM(GetEvaluationIndex, int, const void *)(p));
+    EXPECT("reset byte set", 1, PARAM(GetHistoryReset, NVNboolean, const void *)(p));
+    PARAM(SetHistoryReset, void, void *, uint32_t)(p, 0x100);
+    EXPECT("reset ignores high bits", 0, PARAM(GetHistoryReset, NVNboolean, const void *)(p));
+    PARAM(SetDefaults, void, void *)(p);
+    PARAM(GetMotionVectorScale, void, const void *, float *, float *)(p, &a, &c);
+    EXPECT("motion vector default", 1, a == 1 && c == 1);
+    EXPECT("pre-exposure default", 1, PARAM(GetPreExposure, float, const void *)(p) == 1);
+    EXPECT("evaluation index default", 0, PARAM(GetEvaluationIndex, int, const void *)(p));
+    const uint64_t guard = 0xa5a5a5a5a5a5a5a5ULL;
+    EXPECT("network and parameter bounds", 1, builder.lo == guard && builder.hi == guard && params.lo == guard && params.hi == guard);
+#undef NET
+#undef PARAM
+}
+
+static void device_handle_queries(void) {
+    int (*flags)(const NVNdevice *) = proc("nvnDeviceGetFlags");
+    uint64_t (*handle)(const NVNdevice *, NVNbufferAddress, size_t) = proc("nvnDeviceGetUniformBufferHandle");
+    NVNdeviceBuilder builder;
+    NVNdevice second;
+    P(nvnDeviceBuilderSetDefaults)(&builder);
+    P(nvnDeviceBuilderSetFlags)(&builder, 0x20010);
+    EXPECT("second device", 1, P(nvnDeviceInitialize)(&second, &builder));
+    P(nvnDeviceBuilderSetFlags)(&builder, 0);
+    EXPECT("flags belong to initialized device", 0x20010, flags(&second));
+    EXPECT("independent device flags", 0, flags(&dev));
+    P(nvnDeviceFinalize)(&second);
+    EXPECT("Switch 2 device with ray tracing", 1, !!device_wants_ray_tracing(0x220, 1));
+    EXPECT("Ocarina of Time's flags: none", 0, !!device_wants_ray_tracing(0x20, 1));
+    EXPECT("the bit on a Switch 1 device: none", 0, !!device_wants_ray_tracing(0x220, 0));
+    EXPECT("Mario Kart World's flags: the Switch 2's tile order", 1, !!device_gob_switch2(0, 1));
+    EXPECT("Metroid Prime 4's flags: the Switch 1's, its textures are the Switch version's", 0, !!device_gob_switch2(0x10000, 1));
+    EXPECT("a Switch 1 device: the Switch 1's", 0, !!device_gob_switch2(0, 0));
+
+    const NVNbufferAddress address = 0x123456789ab00ULL;
+    EXPECT("empty range preserves address", 0x123456789ab0ULL, handle(&dev, address, 0));
+    EXPECT("one byte takes one unit", 0x323456789ab0ULL, handle(&dev, address, 1));
+    EXPECT("one aligned unit", 0x323456789ab0ULL, handle(&dev, address, 16));
+    EXPECT("one byte past a unit", 0x523456789ab0ULL, handle(&dev, address, 17));
+    EXPECT("64 KiB uniform block", 0x0200123456789ab0ULL, handle(&dev, address, 65536));
+    EXPECT("last representable unit", 0xffffffffffffffffULL, handle(&dev, 0x1fffffffffff0ULL, 0x7ffff0));
+    EXPECT("address discards low bits", 0x200000000001ULL, handle(&dev, 31, 1));
+}
+
+#include "../nvn/nvn_capture.h"
+typedef struct { uint64_t from, to, length; int hits; } push_reloc;
+static int move_push(void *ctx, uint64_t *field, uint64_t len, int writable) {
+    push_reloc *r = ctx;
+    if (writable || r->from != *field || len != r->length) return 0;
+    r->hits++;
+    *field = r->to;
+    return 1;
+}
+static void deferred_constants(void) {
+    typedef void (*push_fn)(NVNcommandBuffer *, int, size_t, size_t, const void *);
+    push_fn graphics = proc("nvnCommandBufferPushGraphicsConstantsDeferred");
+    push_fn compute = proc("nvnCommandBufferPushComputeConstantsDeferred");
+    push_fn immediate = proc("nvnCommandBufferPushGraphicsConstants");
+    NVNcommandBuffer cb;
+    uint64_t storage[128] = {0};
+    P(nvnCommandBufferInitialize)(&cb, &dev);
+    cmd_new_segment(CB(&cb), (uint8_t *)storage, sizeof storage);
+    P(nvnCommandBufferBeginRecording)(&cb);
+    uint32_t src[2] = {11, 12}, cs = 13, relocated[] = {44, 45};
+    immediate(&cb, 5, 244, 8, src);
+    graphics(&cb, 5, 248, 8, src);
+    compute(&cb, 1, 252, 4, &cs);
+    graphics(&cb, 5, 252, 8, src);
+    graphics(&cb, 6, 0, 4, src);
+    compute(&cb, 2, 0, 4, &cs);
+    compute(&cb, 0, 0, 0, &cs);
+    compute(&cb, 0, 0, 4, NULL);
+    uint8_t *start = (uint8_t *)P(nvnCommandBufferEndRecording)(&cb);
+    src[0] = 22; src[1] = 23; cs = 24;
+    nvn_push values = {0};
+    const cap_ops visitor = {.addr = move_push};
+    push_reloc relocation = {(uintptr_t)src, (uintptr_t)relocated, 8, 0};
+    int count = 0;
+    uint8_t *cursor = start;
+    for (; count < 4; count++) {
+        op_hdr h; memcpy(&h, cursor, sizeof h);
+        if (h.op != OP_PUSH_CONST || h.size != 24) break;
+        p_push_const *r = (p_push_const *)(cursor + 8);
+        EXPECT("push record applies", 1, nvn_push_write(&values, r->compute, r->offset, r->data, r->size));
+        if (!count) EXPECT("inline push contains no pointer", 1,
+            cap_rec_fields(h.op, cursor+8, h.size, &visitor, &relocation) && !relocation.hits);
+        if (count == 1) {
+            EXPECT("capture rejects truncated push pointer", 0, cap_rec_fields(h.op, cursor+8, 16, &visitor, &relocation));
+            EXPECT("capture relocates exact read range", 1,
+                cap_rec_fields(h.op, cursor+8, h.size, &visitor, &relocation) && relocation.hits == 1);
+        }
+        cursor += h.size;
+    }
+    EXPECT("three valid pushes, no invalid records", 3, count);
+    op_hdr end; memcpy(&end, cursor, sizeof end);
+    EXPECT("push recording terminates", OP_END, end.op);
+    uint32_t g[3], c;
+    memcpy(g, values.graphics + 5*256 + 244, sizeof g);
+    memcpy(&c, values.compute + 256 + 252, sizeof c);
+    EXPECT("immediate value survives overlapping write", 11, g[0]);
+    EXPECT("graphics reads at replay", 1, g[1] == 22 && g[2] == 23);
+    EXPECT("compute reads independently at replay", 24, c);
+    if (count == 3) {
+        cs = 35;
+        for (int i = 1; i <= 2; i++) {
+            p_push_const *r = (p_push_const *)(start + i*24 + 8);
+            EXPECT("resubmit deferred push", 1, nvn_push_write(&values, r->compute, r->offset, r->data, r->size));
+        }
+        EXPECT("relocated source used", 0, memcmp(values.graphics+5*256+248, relocated, 8));
+        EXPECT("resubmit rereads compute", 0, memcmp(values.compute+256+252, &cs, 4));
+    }
+    const char *layout = cap_layout(), *tail = strstr(layout, "p_push_const ");
+    const char *origin = strstr(layout, "p_viewports 392 ");
+    EXPECT("capture current push format", 1, tail && cap_layout_matches(layout, strlen(layout)));
+    EXPECT("capture inline pushes", 1, tail && cap_layout_matches(layout, tail-layout));
+    EXPECT("capture inline pushes before viewport origin", 1, origin && cap_layout_matches(layout, origin-layout));
+    EXPECT("capture rejects a partial push layout", 0, cap_layout_matches(layout, strlen(layout)-1));
+    struct { uint16_t compute, offset; uint32_t size; uint64_t src; } rec = {1, 252, 8 | NVN_PUSH_DEFERRED, (uintptr_t)src};
+    EXPECT("capture rejects crossing a constant block", 0, cap_rec_fields(OP_PUSH_CONST, (uint8_t *)&rec, 24, &visitor, &relocation));
+    rec.size = 4;
+    EXPECT("capture rejects truncated inline bytes", 0, cap_rec_fields(OP_PUSH_CONST, (uint8_t *)&rec, 16, &visitor, &relocation));
+    EXPECT("capture rejects a truncated header", 0, cap_rec_fields(OP_PUSH_CONST, (uint8_t *)&rec, 8, &visitor, &relocation));
+    P(nvnCommandBufferFinalize)(&cb);
+}
+
+static void queue_builder_queries(void) {
+    typedef NVNboolean (*query)(const NVNqueueBuilder *, uint32_t *);
+    query get[] = {
+        proc("nvnQueueBuilderGetCommandMemorySize"), proc("nvnQueueBuilderGetComputeMemorySize"),
+        proc("nvnQueueBuilderGetControlMemorySize"), proc("nvnQueueBuilderGetCommandFlushThreshold"),
+        proc("nvnQueueBuilderGetRayTracingMemorySize")
+    };
+    void (*set[])(NVNqueueBuilder *, size_t) = {
+        P(nvnQueueBuilderSetCommandMemorySize), P(nvnQueueBuilderSetComputeMemorySize),
+        P(nvnQueueBuilderSetControlMemorySize), P(nvnQueueBuilderSetCommandFlushThreshold)
+    };
+    void (*rt)(NVNqueueBuilder *, uint32_t) = proc("nvnQueueBuilderSetRayTracingMemorySize");
+    NVNdevice *(*device)(const NVNqueueBuilder *) = proc("nvnQueueBuilderGetDevice");
+    void (*set_priority)(NVNqueueBuilder *, int) = proc("nvnQueueBuilderSetQueuePriority");
+    int (*priority)(const NVNqueueBuilder *) = proc("nvnQueueBuilderGetQueuePriority");
+    int (*flags)(const NVNqueueBuilder *) = proc("nvnQueueBuilderGetFlags");
+    void *(*memory)(const NVNqueueBuilder *) = proc("nvnQueueBuilderGetMemory");
+    uint32_t (*size)(const NVNqueueBuilder *) = proc("nvnQueueBuilderGetMemorySize");
+    struct { uint64_t left; NVNqueueBuilder b; uint64_t right; } box = {.left = 71, .right = 85};
+    struct { uint32_t left, bytes, right; } out = {91, 0, 63};
+    NVNqueueBuilder *b = &box.b;
+    static uint8_t backing[64];
+    P(nvnQueueBuilderSetDevice)(b, &dev);
+    for (int pass = 0; pass < 2; pass++) {
+        P(nvnQueueBuilderSetDefaults)(b);
+        EXPECT("queue keeps device", 1, device(b) == &dev);
+        EXPECT("queue priority default", 100, priority(b));
+        EXPECT("queue flags reset", 0, flags(b));
+        EXPECT("queue memory reset", 1, !memory(b) && !size(b));
+        EXPECT("allocation includes default sizes", 0x54000, P(nvnQueueBuilderGetQueueMemorySize)(b));
+        for (int i = 0; i < 5; i++) {
+            out.bytes = UINT32_MAX;
+            EXPECT("unset size query", 0, get[i](b, &out.bytes));
+            EXPECT("unset size reads zero", 0, out.bytes);
+            if (i < 4) set[i](b, 0); else rt(b, 0);
+            out.bytes = UINT32_MAX;
+            EXPECT("explicit zero size", 1, get[i](b, &out.bytes));
+            EXPECT("zero size readback", 0, out.bytes);
+            EXPECT("four byte size output", 1, out.left == 91 && out.right == 63);
+        }
+        EXPECT("no blocks requested", 0, P(nvnQueueBuilderGetQueueMemorySize)(b));
+        set_priority(b, 47);
+        P(nvnQueueBuilderSetFlags)(b, 5);
+        P(nvnQueueBuilderSetQueueMemory)(b, backing, 0x100000040ull);
+        for (int i = 0; i < 4; i++) set[i](b, 0x180000000ull + i);
+        rt(b, 0x80000004u);
+        for (int i = 0; i < 5; i++) {
+            EXPECT("block present", 1, get[i](b, &out.bytes));
+            EXPECT("block size low word", 0x80000000u + i, out.bytes);
+        }
+        EXPECT("wide allocation without ray backend", 0x180001000ull, P(nvnQueueBuilderGetQueueMemorySize)(b));
+        EXPECT("priority retained", 47, priority(b));
+        EXPECT("flags retained", 5, flags(b));
+        EXPECT("queue backing retained", 1, memory(b) == backing && size(b) == sizeof backing);
+        EXPECT("queue and size output guards", 1, box.left == 71 && box.right == 85 && out.left == 91 && out.right == 63);
+    }
+}
+
+static void queue_primary(void) {
+    void (*set)(NVNqueueBuilder *, NVNqueue *) = proc("nvnQueueBuilderSetPrimaryQueue");
+    NVNqueue *(*get)(const NVNqueueBuilder *) = proc("nvnQueueBuilderGetPrimaryQueue");
+    struct { NVNqueueBuilder b; uint64_t guard; } box = { .guard = 91 };
+    NVNqueueBuilder *b = &box.b;
+    _Alignas(8) NVNqueue a = {0}, other = {0};
+    uint8_t backing[64];
+    P(nvnQueueBuilderSetDevice)(b, &dev);
+    P(nvnQueueBuilderSetDefaults)(b);
+    EXPECT("no primary queue by default", 1, !get(b));
+    set(b, &a);
+    P(nvnQueueBuilderSetCommandMemorySize)(b, 0x10000);
+    P(nvnQueueBuilderSetComputeMemorySize)(b, 0x20000);
+    P(nvnQueueBuilderSetControlMemorySize)(b, 0x1000);
+    P(nvnQueueBuilderSetCommandFlushThreshold)(b, 0x1234);
+    P(nvnQueueBuilderSetQueueMemory)(b, backing, 0x31000);
+    EXPECT("primary retained beside queue memory", 1, get(b) == &a);
+    EXPECT("primary does not affect allocation", 0x31000, P(nvnQueueBuilderGetQueueMemorySize)(b));
+    set(b, &other);
+    EXPECT("replace primary queue", 1, get(b) == &other);
+    EXPECT("queue storage independent", 1, QB(b)->mem == backing && QB(b)->mem_sz == 0x31000);
+    EXPECT("queue flush independent", 0x1234, QB(b)->flush);
+    set(b, NULL);
+    EXPECT("detach primary queue", 1, !get(b));
+    set(b, &a);
+    P(nvnQueueBuilderSetDefaults)(b);
+    EXPECT("defaults clear primary and preserve device", 1, !get(b) && QB(b)->dev == &dev);
+    EXPECT("defaults clear backing", 1, !QB(b)->mem && !QB(b)->mem_sz && QB(b)->flush == 4096);
+    EXPECT("queue builder guard", 91, box.guard);
+    size_t (*used)(NVNqueue *) = proc("nvnQueueGetTotalRayTracingMemoryUsed");
+    EXPECT("initialize two queues", 1, P(nvnQueueInitialize)(&a, b) && P(nvnQueueInitialize)(&other, b));
+    // Distinguish per-queue accounting from the zero returned by an unimplemented slot.
+    ((queue_t *)&a)->rt_used = 0x100000010ull;
+    ((queue_t *)&other)->rt_used = 77;
+    EXPECT("first queue usage", 0x100000010ull, used(&a));
+    EXPECT("second queue usage", 77, used(&other));
+    P(nvnQueueFinalize)(&a);
+    EXPECT("reuse first queue", 1, P(nvnQueueInitialize)(&a, b));
+    EXPECT("only reused queue resets usage", 1, !used(&a) && used(&other) == 77);
+    P(nvnQueueFinalize)(&a);
+    P(nvnQueueFinalize)(&other);
+}
+
+static void sample_queries(void) {
+    void (*set)(NVNmultisampleState *, uint32_t) = proc("nvnMultisampleStateSetCoverageTruncationEnable");
+    NVNboolean (*get)(const NVNmultisampleState *) = proc("nvnMultisampleStateGetCoverageTruncationEnable");
+    void (*read_xy)(const NVNmultisampleState *, int, int, float *) = proc("nvnMultisampleStateGetSampleLocations");
+    struct { uint8_t guard; NVNmultisampleState s; uint8_t end; } box;
+    memset(&box, 0x6b, sizeof box);
+    NVNmultisampleState *s = &box.s;
+    P(nvnMultisampleStateSetDefaults)(s);
+    float xy[32] = {0};
+    read_xy(s, 0, 16, xy);
+    int center = 0;
+    for (int i = 0; i < 32; i++) center += xy[i] == 0.5f;
+    EXPECT("all sample locations default to center", 32, center);
+    EXPECT("coverage truncation disabled", 0, get(s));
+    // All flags enabled together would also pass with swapped bit assignments.
+    uint32_t mask;
+#define MS_BIT(call, bit) do { \
+        memset(s, 0, sizeof *s); call(s, 1); memcpy(&mask, s, sizeof mask); \
+        EXPECT("multisample " #call, 1u << (bit), mask); \
+    } while (0)
+    MS_BIT(P(nvnMultisampleStateSetMultisampleEnable), 0);
+    MS_BIT(P(nvnMultisampleStateSetAlphaToCoverageEnable), 1);
+    MS_BIT(P(nvnMultisampleStateSetAlphaToCoverageDither), 2);
+    MS_BIT(P(nvnMultisampleStateSetSampleLocationsEnable), 3);
+    MS_BIT(P(nvnMultisampleStateSetSampleLocationsGridEnable), 4);
+    MS_BIT(set, 5);
+    MS_BIT(P(nvnMultisampleStateSetSamples), 8);
+    MS_BIT(P(nvnMultisampleStateSetCoverageModulationMode), 13);
+    MS_BIT(P(nvnMultisampleStateSetRasterSamples), 15);
+    MS_BIT(P(nvnMultisampleStateSetCoverageToColorEnable), 20);
+    MS_BIT(P(nvnMultisampleStateSetCoverageToColorOutput), 21);
+#undef MS_BIT
+    P(nvnMultisampleStateSetDefaults)(s);
+    set(s, 0x101);
+    EXPECT("coverage truncation low byte true", 1, get(s));
+    set(s, 0x100);
+    EXPECT("coverage truncation ignores upper bits", 0, get(s));
+    set(s, 1);
+    P(nvnMultisampleStateSetSamples)(s, 4);
+    P(nvnMultisampleStateSetRasterSamples)(s, 16);
+    P(nvnMultisampleStateSetCoverageModulationMode)(s, NVN_COVERAGE_MODULATION_MODE_ALPHA);
+    P(nvnMultisampleStateSetCoverageToColorOutput)(s, 7);
+    P(nvnMultisampleStateSetCoverageToColorEnable)(s, 1);
+    P(nvnMultisampleStateSetAlphaToCoverageEnable)(s, 1);
+    P(nvnMultisampleStateSetSampleLocationsGridEnable)(s, 1);
+    P(nvnMultisampleStateSetSampleLocationsEnable)(s, 1);
+    float values[] = {-0.1f, 1.5f, 0.03125f, 0.03124f, 0.27f, 0.84f};
+    P(nvnMultisampleStateSetSampleLocations)(s, 13, 3, values);
+    values[0] = 1.0f;
+    uint32_t word; memcpy(&word, s, sizeof word);
+    EXPECT("packed multisample controls", 0xf8443f, word);
+    const uint8_t *raw = (const uint8_t *)s;
+    EXPECT("packed sample nibbles", 1, raw[17]==0xf0 && raw[18]==0x01 && raw[19]==0xd4);
+    EXPECT("truncation survives other changes", 1, get(s));
+    EXPECT("sample count survives location write", 4, P(nvnMultisampleStateGetSamples)(s));
+    EXPECT("raster sample count retained", 16, P(nvnMultisampleStateGetRasterSamples)(s));
+    float out[10] = {-2, 0, 0, 0, 0, 0, 0, 0, 0, -3};
+    read_xy(s, 12, 4, out+1);
+    EXPECT("partial read protects both sides", 1, out[0]==-2 && out[9]==-3);
+    EXPECT("first location untouched", 1, out[1]==0.5f && out[2]==0.5f);
+    EXPECT("both axes clamp and copy", 1, out[3]==0 && out[4]==15/16.f);
+    EXPECT("half step rounds upward", 1, out[5]==1/16.f && out[6]==0);
+    EXPECT("last pair stored in XY order", 1, out[7]==4/16.f && out[8]==13/16.f);
+    NVNmultisampleState saved = *s;
+    P(nvnMultisampleStateSetSampleLocations)(s, -1, 1, values);
+    P(nvnMultisampleStateSetSampleLocations)(s, 15, 2, values);
+    P(nvnMultisampleStateSetSampleLocations)(s, 2, INT32_MAX, values);
+    P(nvnMultisampleStateSetSampleLocations)(s, 0, 0, NULL);
+    read_xy(s, 16, 1, out);
+    read_xy(s, 1, -1, out);
+    EXPECT("invalid ranges leave state and result", 1, !memcmp(&saved, s, sizeof saved) && out[0]==-2);
+    NVNcommandBuffer cb;
+    uint64_t storage[64] = {0};
+    P(nvnCommandBufferInitialize)(&cb, &dev);
+    cmd_new_segment(CB(&cb), (uint8_t *)storage, sizeof storage);
+    P(nvnCommandBufferBeginRecording)(&cb);
+    P(nvnCommandBufferBindMultisampleState)(&cb, s);
+    uint8_t *start = (uint8_t *)P(nvnCommandBufferEndRecording)(&cb);
+    P(nvnMultisampleStateSetDefaults)(s);
+    op_hdr h; memcpy(&h, start, sizeof h);
+    EXPECT("multisample bind size unchanged", 1, h.op == OP_BIND_STATE && h.size == 24);
+    p_bind_state *record = (p_bind_state *)(start + 8);
+    const ms_st expected = {1,4,1,1,16,2,1,7,1,1};
+    EXPECT("multisample snapshot matches replay layout", 1, record->kind==3 && !memcmp(&expected, record->bytes, sizeof expected));
+    P(nvnCommandBufferFinalize)(&cb);
+    read_xy(s, 15, 1, out);
+    EXPECT("reset clears truncation and positions", 1, !get(s) && out[0]==0.5f && out[1]==0.5f);
+    EXPECT("multisample object guards", 1, box.guard==0x6b && box.end==0x6b);
+}
+
+static void nvn2_records(void) {
+    uint64_t builder[33] = {0}, network[256] = {0}, params[32] = {0};
+    void (*defaults)(void *) = proc("nvnDlssNetworkBuilderSetDefaults");
+    void (*size)(void *, int, int) = proc("nvnDlssNetworkBuilderSetOutputResolution");
+    void (*flags)(void *, uint32_t) = proc("nvnDlssNetworkBuilderSetFlags");
+    NVNboolean (*init)(void *, const void *) = proc("nvnDlssNetworkInitialize");
+    void (*finalize)(void *) = proc("nvnDlssNetworkFinalize");
+    void (*clear)(void *) = proc("nvnDlssParametersSetDefaults");
+    void (*input)(void *, int, int) = proc("nvnDlssParametersSetInputSubrectangleSize");
+    void (*jitter)(void *, float, float) = proc("nvnDlssParametersSetJitterOffset");
+    void (*color)(void *, const NVNtexture *, const NVNtextureView *) = proc("nvnDlssParametersSetInputColor");
+    void (*exposure)(void *, float) = proc("nvnDlssParametersSetPreExposure");
+    void (*reset)(void *, uint32_t) = proc("nvnDlssParametersSetHistoryReset");
+    void (*eval)(NVNcommandBuffer *, const void *, const void *) = proc("nvnCommandBufferEvaluateDlss");
+    void (*read_size)(const void *, int *, int *) = proc("nvnDlssNetworkBuilderGetOutputResolution");
+    void (*read_jitter)(const void *, float *, float *) = proc("nvnDlssParametersGetJitterOffset");
+    float (*read_exposure)(const void *) = proc("nvnDlssParametersGetPreExposure");
+    defaults(builder);
+    size(builder, 1440, 900); flags(builder, 5);
+    int w = 0, h = 0;
+    read_size(builder, &w, &h);
+    EXPECT("network from configured builder", 1, init(network, builder));
+    defaults(builder);
+    tex_t texture = {.magic=MAGIC('T','E','X',0), .serial=57};
+    clear(params);
+    input(params, 960, 600); jitter(params, 0.25f, -0.375f); exposure(params, 0.5f);
+    color(params, (const NVNtexture *)&texture, NULL);
+    reset(params, 1);
+    float x = 0, y = 0;
+    read_jitter(params, &x, &y);
+    float e = read_exposure(params);
+    uint64_t memory[512] = {0};
+    NVNcommandBuffer cb;
+    P(nvnCommandBufferInitialize)(&cb, &dev);
+    cmd_new_segment(CB(&cb), (uint8_t *)memory, sizeof memory);
+    P(nvnCommandBufferBeginRecording)(&cb);
+    eval(&cb, network, params);
+    texture.serial = 89;
+    clear(params);
+    input(params, 720, 450);
+    eval(&cb, network, params);
+    uint8_t *at = (uint8_t *)P(nvnCommandBufferEndRecording)(&cb);
+    for (int i = 0; i < 2; i++) {
+        op_hdr op; memcpy(&op, at, sizeof op);
+        EXPECT("two ordered evaluation records", OP_DLSS, op.op);
+        if (op.op != OP_DLSS || op.size < 8 + sizeof(p_dlss)) break;
+        const p_dlss *r = (const p_dlss *)(at + 8);
+        EXPECT("network survives builder reset", 1, r->ow==1440 && r->oh==900 && r->flags==5 && r->net==(uintptr_t)network);
+        EXPECT("network output agrees with readback", 1, r->ow==w && r->oh==h);
+        if (!i) {
+            EXPECT("first evaluation snapshots texture", 1, r->tex[DLSS_COLOR] && r->tex[DLSS_COLOR]->serial==57);
+            EXPECT("first evaluation retains inputs", 1, r->iw==960 && r->ih==600 && r->reset==1);
+            EXPECT("jitter readback matches command", 1, x==0.25f && y==-0.375f && r->jitter[0]==x && r->jitter[1]==y);
+            EXPECT("exposure readback matches command", 1, e==0.5f && r->pre_exposure==e);
+        } else {
+            EXPECT("second evaluation independent", 1, r->iw==720 && r->ih==450 && !r->tex[DLSS_COLOR] && !r->reset);
+            EXPECT("second evaluation default inputs", 1, !r->jitter[0] && !r->jitter[1] && r->pre_exposure==1);
+        }
+        at += op.size;
+    }
+    P(nvnCommandBufferFinalize)(&cb);
+    finalize(network);
+}
+
+#ifdef __ANDROID__
+static void object_queries(void) {
+    NVNcommandBuffer cb;
+    EXPECT("query command buffer initialize", 1, P(nvnCommandBufferInitialize)(&cb, &dev));
+    PFNNVNCOMMANDBUFFERGETMEMORYCALLBACKDATAPROC data = P(nvnCommandBufferGetMemoryCallbackData);
+    EXPECT("callback data starts null", 1, data(&cb) == NULL);
+    P(nvnCommandBufferSetMemoryCallbackData)(&cb, &dev);
+    P(nvnCommandBufferSetMemoryCallback)(&cb, mem_cb);
+    EXPECT("callback pointer survives function change", 1, data(&cb) == &dev);
+    P(nvnCommandBufferSetMemoryCallbackData)(&cb, NULL);
+    EXPECT("callback data cleared", 1, data(&cb) == NULL);
+    P(nvnCommandBufferFinalize)(&cb);
+
+    NVNmemoryPool *(*storage)(const NVNeventBuilder *, int64_t *) = proc("nvnEventBuilderGetStorage");
+    NVNeventBuilder event;
+    struct { int64_t pre, off, post; } range = { 8, -1, 19 };
+    P(nvnEventBuilderSetDefaults)(&event);
+    EXPECT("no event allocation", 1, storage(&event, &range.off) == NULL && range.off == 0);
+    P(nvnEventBuilderSetStorage)(&event, &g_cmdpool, 0x1000000a4LL);
+    EXPECT("event pool pointer", 1, storage(&event, &range.off) == &g_cmdpool);
+    EXPECT("full event offset", 0x1000000a4LL, range.off);
+    EXPECT("event offset guards", 1, range.pre == 8 && range.post == 19);
+
+    NVNboolean (*layout)(const NVNtextureBuilder *, NVNpackagedTextureLayout *) = proc("nvnTextureBuilderGetPackagedTextureLayout");
+    NVNtextureBuilder b;
+    NVNpackagedTextureLayout in = {0}, out;
+    P(nvnTextureBuilderSetDevice)(&b, &dev);
+    P(nvnTextureBuilderSetDefaults)(&b);
+    EXPECT("GL texture name defaults to zero", 0, P(nvnTextureBuilderGetGLTextureName)(&b));
+    P(nvnTextureBuilderSetGLTextureName)(&b, 0x80000001u);
+    P(nvnTextureBuilderSetSwizzle)(&b, 5, 4, 1, 0);
+    NVNtextureBuilder saved = b;
+    P(nvnTextureBuilderSetGLTextureName)(&b, 0xffffffffu);
+    EXPECT("GL texture name full word", 0xffffffffu, P(nvnTextureBuilderGetGLTextureName)(&b));
+    P(nvnTextureBuilderSetDefaults)(&b);
+    EXPECT("GL texture name reset", 0, P(nvnTextureBuilderGetGLTextureName)(&b));
+    EXPECT("texture builder device retained", 1, P(nvnTextureBuilderGetDevice)(&b) == &dev);
+    EXPECT("copied GL name after swizzle", 0x80000001u, P(nvnTextureBuilderGetGLTextureName)(&saved));
+    {
+        int (*builder_raw)(const NVNtextureBuilder *) = proc("nvnTextureBuilderGetRawStorageClass");
+        int (*texture_raw)(const NVNtexture *) = proc("nvnTextureGetRawStorageClass");
+        NVNtextureBuilder local = b;
+        tex_t live = {0};
+        const struct { NVNformat format; int raw; } cases[] = {
+            {NVN_FORMAT_NONE, 0}, {NVN_FORMAT_RGBA8, 2}, {NVN_FORMAT_DEPTH32F, 2},
+            {NVN_FORMAT_STENCIL8, 3}, {NVN_FORMAT_DEPTH16, 3}, {NVN_FORMAT_DEPTH24, 4},
+            {NVN_FORMAT_DEPTH24_STENCIL8, 4}, {NVN_FORMAT_DEPTH32F_STENCIL8, 5},
+        };
+        for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+            P(nvnTextureBuilderSetFormat)(&local, cases[i].format);
+            live.d.format = cases[i].format;
+            EXPECT("builder raw class", cases[i].raw, builder_raw(&local));
+            EXPECT("texture raw class", cases[i].raw, texture_raw((const NVNtexture *)&live));
+        }
+        P(nvnTextureBuilderSetFlags)(&local, NVN_TEXTURE_FLAGS_LINEAR);
+        live.d.flags = NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET;
+        EXPECT("linear builder raw class", 1, builder_raw(&local));
+        EXPECT("linear target raw class", 1, texture_raw((const NVNtexture *)&live));
+        P(nvnTextureBuilderSetDefaults)(&local);
+        EXPECT("reset raw class", 0, builder_raw(&local));
+    }
+    const uint32_t src[] = {0, 0, 0xabcdef51, 0xffffffff, 0};
+    const uint32_t expected[] = {0, 0, 0xf51, 0xfff, 0};
+    for (int i = 0; i < 5; i++) {
+        memset(&out, 0xa5, sizeof out);
+        memcpy(in.layout, &src[i], 4);
+        if (i) P(nvnTextureBuilderSetPackagedTextureLayout)(&b, i == 4 ? NULL : &in);
+        memset(&in, 0xcc, sizeof in);
+        EXPECT("layout presence", i > 0 && i < 4, layout(&b, &out));
+        uint32_t words[2]; memcpy(words, out.layout, sizeof words);
+        EXPECT("three layout fields", expected[i], words[0]);
+        EXPECT("untouched layout tail", 0xa5a5a5a5u, words[1]);
+    }
+
+    NVNmultisampleState ms;
+    P(nvnMultisampleStateSetDefaults)(&ms);
+    const int samples[] = {0, 1, 2, 4, 8, 16};
+    const int grid[6][2] = {{1,1}, {1,1}, {2,4}, {2,2}, {1,2}, {1,1}};
+    int w, h;
+    for (int i = 0; i < 6; i++) for (int j = 0; j < 6; j++) {
+        P(nvnMultisampleStateSetSamples)(&ms, samples[i]);
+        P(nvnMultisampleStateSetRasterSamples)(&ms, samples[j]);
+        w = h = -1;
+        P(nvnMultisampleStateGetSampleLocationsGrid)(&ms, &w, &h);
+        const int *pair = grid[i > j ? i : j];
+        EXPECT("sample grid width and height", 1, w == pair[0] && h == pair[1]);
+    }
+    P(nvnMultisampleStateSetRasterSamples)(&ms, 17);
+    w = 11; h = 13;
+    P(nvnMultisampleStateGetSampleLocationsGrid)(&ms, &w, &h);
+    EXPECT("unsupported sample grid", 1, w == 11 && h == 13);
+}
+
+static void program_queries(void) {
+    typedef size_t (*compute_bytes_fn)(const NVNprogram *);
+    typedef int (*subtile_fn)(const NVNprogram *);
+    compute_bytes_fn bytes = (compute_bytes_fn)proc("nvnProgramGetDeviceComputeMemorySize");
+    subtile_fn tile = (subtile_fn)proc("nvnProgramGetSubtileSize");
+    NVNprogram program = {0};
+    EXPECT("program query initialize", 1, P(nvnProgramInitialize)(&program, &dev));
+    EXPECT("unconfigured compute", 0, bytes(&program));
+    EXPECT("unconfigured subtile", 0, tile(&program));
+
+    // Each row replaces the last program snapshot. Nonmatching controls carry
+    // plausible fields so scanning the wrong stage cannot silently pass.
+    static const struct stage_case {
+        int version, stage, mode, payload, fragment, first, second, memory, width;
+    } cases[] = {
+        {0xc9, 5, 1,     0, 1,    0,    0,   512, 32},
+        {0xc9, 5, 1,   208, 1,    1,    0,   512, 24},
+        {0xc9, 5, 1,   209, 1,    0,    1,   768,  6},
+        {0xc9, 5, 1,   464, 1, 0x80, 0xff,   768, 24},
+        {0xc9, 5, 1,   465, 1,    0, 0x80,  1024,  6},
+        {0xc9, 5, 1, 65535, 0,    1,    1, 66048,  0},
+        {0xc9, 5, 0,   209, 1,    1,    1,     0, 24},
+        {0xc9, 5, 2,   465, 0,    1,    0,     0,  0},
+        {0xc9, 6, 1,   464, 7,    1,    1,     0,  0},
+        {   1, 5, 1,   209, 1,    1,    1,     0,  0},
+        {   0, 5, 1,   209, 1,    1,    1,     0,  0},
+        {0xc9, 5, 1, 0x1234,1,    0,    0,  5120, 32},
+    };
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        const struct stage_case *row = &cases[i];
+        uint32_t ctl[2][0x880/4] = {0};
+        NVNshaderData stages[6] = {0};
+        for (int j = 0; j < 2; j++) {
+            ctl[j][0] = 0x98761234;
+            ctl[j][1] = row->version;
+            if (row->version == 1) ctl[j][0x20/4] = sizeof ctl[j];
+            else ctl[j][0x30/4] = 0xd8;
+            uint8_t *c = (uint8_t *)ctl[j];
+            c[0x56] = j ? row->stage : row->fragment;
+            c[0x5f] = j ? 1 : row->first;
+            c[0x60] = j ? 1 : row->second;
+            // Unrelated fields must not select the mode or supply the payload size.
+            c[0x70] = row->mode == 1 ? 0 : 1;
+            c[0xb2] = c[0xb3] = 0xff;
+            c[0xa8] = j ? row->mode : 1;
+            c[0xba] = j ? row->payload & 255 : 255;
+            c[0xbb] = j ? row->payload >> 8 : 255;
+            if (row->version) stages[4+j].control = ctl[j];
+        }
+        EXPECT("publish six program entries", 1, P(nvnProgramSetShaders)(&program, 6, stages));
+        memset(stages, 0, sizeof stages);
+        memset(ctl, 0, sizeof ctl);
+        EXPECT("compute from saved control", row->memory, bytes(&program));
+        EXPECT("subtile from saved control", row->width, tile(&program));
+    }
+    P(nvnProgramFinalize)(&program);
+    EXPECT("release compute snapshot", 0, bytes(&program));
+    EXPECT("release fragment snapshot", 0, tile(&program));
+}
+
+static void control_sizes(void) {
+    // Explicitly short, normal, unspecified and extended NVN2 layouts use the same key.
+    const uint32_t lengths[] = {0xd0, 0xd8, 0, 0x338};
+    NVNprogram p;
+    P(nvnProgramInitialize)(&p, &dev);
+    uint32_t ctl[0xd8 / 4] = {0x98761234, 0xc9};
+    uint8_t *c = (uint8_t *)ctl;
+    NVNshaderData sd = {0, ctl};
+    uint8_t original[8];
+    size_t (*bytes)(const NVNprogram *) = proc("nvnProgramGetDeviceComputeMemorySize");
+    for (int i = 0; i < 4; i++) {
+        ctl[0x30 / 4] = lengths[i];
+        c[0x56] = 5; c[0xa8] = 1; c[0xba] = 209; c[0xcf] = 0x51;
+        memset(c + 0xd0, 0xa7, 8);
+        EXPECT("stage with declared length", 1, P(nvnProgramSetShaders)(&p, 1, &sd));
+        uint32_t n;
+        const uint8_t *saved = nvn_prog_ctl((prog_t *)&p, 0, &n);
+        EXPECT("fixed snapshot layout", 1, saved && n == 0xd8 && !memcmp(c, saved, 0xd0));
+        const uint8_t zeros[8] = {0};
+        EXPECT("last eight bytes", 1, saved && !memcmp(saved + 0xd0, i ? c + 0xd0 : zeros, 8));
+        uint8_t key[8];
+        EXPECT("late key", 1, prog_key((prog_t *)&p, 0, key));
+        if (!i) memcpy(original, key, 8);
+        EXPECT("identity independent of length", 1, !memcmp(original, key, 8));
+        EXPECT("compute survives short layout", 768, bytes(&p));
+    }
+    EXPECT("drop stage list", 1, P(nvnProgramSetShaders)(&p, 0, &sd));
+    EXPECT("cleared stage list", 0, bytes(&p));
+    P(nvnProgramFinalize)(&p);
+}
+#endif
+
+#ifdef __ANDROID__
+static void message_buffer(void) {
+    void (*defaults)(void *) = proc("nvnDeviceMessageBufferSetDefaults");
+    void (*device)(void *, NVNdevice *) = proc("nvnDeviceMessageBufferSetDevice");
+    void (*storage)(void *, const NVNmemoryPool *, int, uint32_t) = proc("nvnDeviceMessageBufferSetStorage");
+    void (*reset)(void *) = proc("nvnDeviceMessageBufferReset");
+    void (*begin)(void *) = proc("nvnDeviceMessageBufferBeginMessages");
+    void (*end)(void *) = proc("nvnDeviceMessageBufferEndMessages");
+    uint64_t obj[7];
+    memset(obj, 0x4d, sizeof obj);
+    device(obj, &dev);
+    defaults(obj);
+    EXPECT("message defaults preserve device", 1, obj[0]==(uintptr_t)&dev);
+    EXPECT("message storage and cursor cleared", 0, obj[1] | obj[2] | obj[3] | obj[4] | obj[5]);
+    uint8_t mem[128];
+    memset(mem, 0x55, sizeof mem);
+    pool_t pool = {.mem = mem, .size = sizeof mem, .flags = NVN_MEMORY_POOL_FLAGS_CPU_CACHED};
+    nvn_pool_note(&pool);
+    const NVNmemoryPool *backing = (const NVNmemoryPool *)&pool;
+    storage(obj, backing, 17, 96);
+    EXPECT("message storage tuple", 1, obj[1]==(uintptr_t)&pool && obj[2]==((96ull<<32)|17));
+    reset(obj);
+    uint32_t header[3];
+    memcpy(header, mem+17, sizeof header);
+    EXPECT("reset writes cursor capacity and zero", 1, header[0]==12 && header[1]==96 && !header[2]);
+    EXPECT("only message header touched", 1, mem[16]==0x55 && mem[29]==0x55);
+    begin(obj);
+    EXPECT("empty message iteration", 1, obj[3]==(uintptr_t)(mem+17) && obj[4]==((12ull<<32)|12));
+    end(obj);
+    EXPECT("end drops cursor only", 1, !obj[3] && !obj[4] && obj[1]==(uintptr_t)&pool);
+    header[0] = 72;
+    memcpy(mem+17, header, sizeof header);
+    begin(obj);
+    EXPECT("message limit uses first word", 1, obj[4]==((72ull<<32)|12));
+    header[2] = 40;
+    memcpy(mem+17, header, sizeof header);
+    EXPECT("begin snapshots cursor limit", 1, obj[4]==((72ull<<32)|12));
+    end(obj);
+    begin(obj);
+    EXPECT("nonzero third word has priority", 1, obj[4]==((40ull<<32)|12));
+    end(obj);
+    pool.flags = NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS;
+    reset(obj);
+    begin(obj);
+    EXPECT("no CPU access leaves backing untouched", 1, !obj[3] && !obj[4] && !memcmp(mem+17, header, sizeof header));
+    pool.flags = 0;
+    storage(obj, backing, 17, 11); reset(obj);
+    storage(obj, backing, 17, 112); reset(obj);
+    storage(obj, backing, -1, 32); reset(obj);
+    EXPECT("message bounds reject bad ranges", 0, memcmp(mem+17, header, sizeof header));
+    storage(obj, backing, 17, 96);
+    pl_del(&pool);
+    reset(obj);
+    begin(obj);
+    EXPECT("finalized message storage unavailable", 1, !obj[3] && !obj[4] && !memcmp(mem+17, header, sizeof header));
+    defaults(obj);
+    reset(obj);
+    EXPECT("message object guard", 0x4d4d4d4d4d4d4d4dull, obj[6]);
+}
+
+#endif
+
+// Check the field positions independently of the getters, including both ends of the block.
+static void dirty_tile_queries(void) {
+    uint32_t storage[34], expected[34], snapshot[34];
+    memset(storage, 0xa5, sizeof storage);
+    memcpy(expected, storage, sizeof storage);
+    uint32_t *p = storage + 2, *ref = expected + 2;
+    memset(ref, 0, 116);
+    ref[22] = 1;
+    ref[23] = ref[24] = 16;
+#define TILE(name, ...) ((void (*)(__VA_ARGS__))proc("nvnDirtyTileMapParameters" #name))
+#define SAME(label) EXPECT(label, 0, memcmp(storage, expected, sizeof expected))
+    TILE(SetDefaults, void *)(p);
+    SAME("tile defaults and guards");
+    memcpy(snapshot, expected, sizeof expected);
+
+    NVNtexture tex = {0};
+    NVNtextureView view = {0};
+    NVNcopyRegion region = {-5, 6, 7, 103, 211, 5}, original = region;
+    const NVNtexture *t = &tex;
+    const NVNtextureView *v = &view;
+    TILE(SetTexture, void *, const NVNtexture *, const NVNtextureView *, const NVNcopyRegion *)(p, t, v, &region);
+    memcpy(ref, &t, 8); memcpy(ref+2, &v, 8); memcpy(ref+4, &region, 24);
+    memset(&region, 0, sizeof region);
+    SAME("tile borrowed handles and copied region");
+    TILE(SetInputs, void *, uint32_t, uint32_t, uint32_t, uint32_t)(p, 0xfedcba98, 0x80000001, 0x1234, 0x9abc);
+    ref[25]=0xfedcba98; ref[10]=0x80000001; ref[23]=0x1234; ref[24]=0x9abc;
+    SAME("tile input offsets");
+    TILE(SetOutputs, void *, uint64_t, uint32_t, uint32_t, uint64_t)(p, 0xfedcba9876543210ull, 3, 4, 0xa112233445566778ull);
+    ref[12]=0x76543210; ref[13]=0xfedcba98; ref[14]=3; ref[15]=4; ref[16]=0x45566778; ref[17]=0xa1122334;
+    SAME("tile output widths");
+    TILE(SetConstantColorTable, void *, uint64_t, uint32_t, uint32_t, uint64_t)(p, 0x8000000100000002ull, 9, 10, 0x9000000300000004ull);
+    ref[18]=2; ref[19]=0x80000001; ref[11]=9; ref[22]=10; ref[20]=4; ref[21]=0x90000003;
+    SAME("tile color table offsets");
+    TILE(SetDepthStencilMask, void *, uint32_t, uint32_t)(p, 0x89abcdef, 0xffffffff);
+    ref[26]=0x89abcdef; ref[27]=0xffffffff;
+    SAME("tile masks retain all bits");
+    TILE(SetExpandFootprint, void *, uint32_t, uint32_t, uint32_t, uint32_t)(p, 0x107, 0xffa9, 0xffff0080, 0xffffffff);
+    ref[28]=0xff80a907;
+    SAME("tile footprint uses four low bytes");
+
+    // Read from independently constructed bytes, after resetting the original object.
+    TILE(SetDefaults, void *)(p);
+    EXPECT("tile reset after all fields", 0, memcmp(storage, snapshot, sizeof storage));
+    memcpy(snapshot, expected, sizeof expected);
+    for (unsigned m=0; m<16; ++m) {
+        uint32_t a=5,b=5,c=5,d=5;
+        uint64_t first=5,last=5;
+#define OUT(bit, var) ((m & (bit)) ? &(var) : NULL)
+        TILE(GetInputs, const void *, uint32_t *, uint32_t *, uint32_t *, uint32_t *)(ref, OUT(1,a), OUT(2,b), OUT(4,c), OUT(8,d));
+        EXPECT("tile optional inputs", 1, a==(m&1?0xfedcba98u:5u) && b==(m&2?0x80000001u:5u) && c==(m&4?0x1234u:5u) && d==(m&8?0x9abcu:5u));
+        b=c=5;
+        TILE(GetOutputs, const void *, uint64_t *, uint32_t *, uint32_t *, uint64_t *)(ref, OUT(1,first), OUT(2,b), OUT(4,c), OUT(8,last));
+        EXPECT("tile optional outputs", 1, first==(m&1?0xfedcba9876543210ull:5) && b==(m&2?3u:5u) && c==(m&4?4u:5u) && last==(m&8?0xa112233445566778ull:5));
+        first=last=b=c=5;
+        TILE(GetConstantColorTable, const void *, uint64_t *, uint32_t *, uint32_t *, uint64_t *)(ref, OUT(1,first), OUT(2,b), OUT(4,c), OUT(8,last));
+        EXPECT("tile optional colors", 1, first==(m&1?0x8000000100000002ull:5) && b==(m&2?9u:5u) && c==(m&4?10u:5u) && last==(m&8?0x9000000300000004ull:5));
+        uint8_t pad[8] = {0,0,0,0,0,1,2,3};
+        TILE(GetExpandFootprint, const void *, uint8_t *, uint8_t *, uint8_t *, uint8_t *)(ref, OUT(1,pad[1]), OUT(2,pad[2]), OUT(4,pad[3]), OUT(8,pad[4]));
+        uint8_t want[8] = {0, m&1?7:0, m&2?0xa9:0, m&4?0x80:0, m&8?0xff:0, 1, 2, 3};
+        EXPECT("tile footprint byte guards", 0, memcmp(pad, want, sizeof pad));
+        if (m<8) {
+            const NVNtexture *rt = NULL;
+            const NVNtextureView *rv = NULL;
+            NVNcopyRegion rr = {0}, blank = {0};
+            TILE(GetTexture, const void *, const NVNtexture **, const NVNtextureView **, NVNcopyRegion *)(ref, OUT(1,rt), OUT(2,rv), OUT(4,rr));
+            EXPECT("tile optional texture outputs", 1, rt==(m&1?t:NULL) && rv==(m&2?v:NULL) && !memcmp(&rr, m&4?&original:&blank, sizeof rr));
+        }
+        if (m<4) {
+            a=b=5;
+            TILE(GetDepthStencilMask, const void *, uint32_t *, uint32_t *)(ref, OUT(1,a), OUT(2,b));
+            EXPECT("tile optional masks", 1, a==(m&1?0x89abcdefu:5u) && b==(m&2?0xffffffffu:5u));
+        }
+#undef OUT
+    }
+    EXPECT("tile queries preserve copied object", 0, memcmp(snapshot, expected, sizeof expected));
+#undef SAME
+#undef TILE
+}
+
 int main(void) {
     // Call counts are opt-in (the uncounted trampolines unless DM_NVN_COUNT=1, hle_nvn.c nvn_counting); the Barrier and
     // unimplemented-function counts below read them. nvn_counting caches its answer at its first call, which comes later.
@@ -262,7 +1255,22 @@ int main(void) {
     // 2. Device
     NVNdeviceBuilder db; P(nvnDeviceBuilderSetDefaults)(&db); P(nvnDeviceBuilderSetFlags)(&db, 0);
     EXPECT("DeviceInitialize succeeds", 1, P(nvnDeviceInitialize)(&dev, &db));
-    native_defaults(); builder_queries(); pool_access(); program_controls();
+    stored_queries();
+    nvn2_records();
+    sample_queries();
+    queue_primary();
+    queue_builder_queries();
+    deferred_constants();
+    device_handle_queries();
+    dlss_queries();
+    program_builder_queries();
+    program_builder_state();
+#ifdef __ANDROID__
+    object_queries(); program_queries(); control_sizes();
+    message_buffer();
+#endif
+    dirty_tile_queries();
+    native_defaults(); builder_queries(); pool_access(); program_controls(); program_copies();
     int v; P(nvnDeviceGetInteger)(&dev, NVN_DEVICE_INFO_UNIFORM_BUFFER_ALIGNMENT, &v);
     EXPECT("uniform buffer alignment (256 measured on X1)", 256, v);
     P(nvnDeviceGetInteger)(&dev, NVN_DEVICE_INFO_TEXTURE_DESCRIPTOR_SIZE, &v); EXPECT("texture descriptor size (32)", 32, v);
@@ -322,16 +1330,56 @@ int main(void) {
 
     NVNsamplerBuilder sb; NVNsampler sampler;
     P(nvnSamplerBuilderSetDefaults)(&sb);
-    const uint32_t opaque_black[4] = {0, 0, 0, 1};
-    P(nvnSamplerBuilderSetBorderColorui)(&sb, opaque_black);
-    P(nvnSamplerInitialize)(&sampler, &sb);
-    EXPECT("unsigned integer border alpha is numeric", 1, ((samp_t *)&sampler)->p.border[3] == 1.f);
-    P(nvnSamplerFinalize)(&sampler);
-    const int opaque_white[4] = {1, 1, 1, 1};
-    P(nvnSamplerBuilderSetBorderColori)(&sb, opaque_white);
-    P(nvnSamplerInitialize)(&sampler, &sb);
-    EXPECT("signed integer border RGB is numeric", 1, ((samp_t *)&sampler)->p.border[0] == 1.f && ((samp_t *)&sampler)->p.border[2] == 1.f);
-    P(nvnSamplerFinalize)(&sampler);
+    {
+        NVNsamplerBuilder b = {0};
+        NVNsampler first, second;
+        P(nvnSamplerBuilderSetDevice)(&b, &dev);
+        P(nvnSamplerBuilderSetDefaults)(&b);
+        P(nvnSamplerBuilderSetLodSnap)(&b, 0.25f);
+        NVNsamplerBuilder copied = b;
+        P(nvnSamplerBuilderSetLodSnap)(&b, 0.375f);
+        EXPECT("LOD snap copied with builder", 1, P(nvnSamplerBuilderGetLodSnap)(&copied) == 0.25f);
+        EXPECT("LOD snap updated independently", 1, P(nvnSamplerBuilderGetLodSnap)(&b) == 0.375f);
+        P(nvnSamplerBuilderSetDefaults)(&b);
+        EXPECT("LOD snap reset", 1, P(nvnSamplerBuilderGetLodSnap)(&b) == 0.f && P(nvnSamplerBuilderGetDevice)(&b) == &dev);
+
+        uint32_t ui[4] = {0, 0x1000000, UINT32_MAX, 1}, out[6] = {17, 0, 0, 0, 0, 29};
+        P(nvnSamplerBuilderSetReductionFilter)(&b, NVN_SAMPLER_REDUCTION_MAX);
+        P(nvnSamplerBuilderSetBorderColorui)(&b, ui);
+        P(nvnSamplerBuilderGetBorderColorui)(&b, out + 1);
+        EXPECT("unsigned builder border", 1, out[0] == 17 && !memcmp(ui, out + 1, sizeof ui) && out[5] == 29);
+        P(nvnSamplerInitialize)(&first, &b);
+        ui[1]++;
+        P(nvnSamplerBuilderSetBorderColorui)(&b, ui);
+        P(nvnSamplerInitialize)(&second, &b);
+        EXPECT("adjacent unsigned borders stay distinct", 0, P(nvnSamplerCompare)(&first, &second));
+        P(nvnSamplerBuilderSetDefaults)(&b);
+        P(nvnSamplerGetBorderColorui)(&second, out + 1);
+        EXPECT("unsigned sampler border", 1, out[0] == 17 && !memcmp(ui, out + 1, sizeof ui) && out[5] == 29);
+        EXPECT("border retains reduction", NVN_SAMPLER_REDUCTION_MAX, P(nvnSamplerGetReductionFilter)(&second));
+        float f[4];
+        P(nvnSamplerGetBorderColor)(&second, f);
+        EXPECT("unsigned integer border alpha is numeric", 1, f[0] == 0.f && f[3] == 1.f);
+        P(nvnSamplerFinalize)(&first); P(nvnSamplerFinalize)(&second);
+
+        const int si[4] = {1, INT32_MIN, 1, -0x1000001};
+        int result[6] = {31, 0, 0, 0, 0, 37};
+        P(nvnSamplerBuilderSetBorderColori)(&b, si);
+        P(nvnSamplerBuilderSetReductionFilter)(&b, NVN_SAMPLER_REDUCTION_MIN);
+        P(nvnSamplerBuilderGetBorderColori)(&b, result + 1);
+        EXPECT("signed builder border", 1, result[0] == 31 && !memcmp(si, result + 1, sizeof si) && result[5] == 37);
+        P(nvnSamplerInitialize)(&first, &b);
+        const float replacement[4] = {-0.5f, 0.25f, 0.75f, 1.f};
+        P(nvnSamplerBuilderSetBorderColor)(&b, replacement);
+        P(nvnSamplerBuilderGetBorderColor)(&b, f);
+        EXPECT("float replaces integer border", 1, !memcmp(f, replacement, sizeof f));
+        result[4] = 0;
+        P(nvnSamplerGetBorderColori)(&first, result + 1);
+        EXPECT("signed sampler border", 1, result[0] == 31 && !memcmp(si, result + 1, sizeof si) && result[5] == 37);
+        P(nvnSamplerGetBorderColor)(&first, f);
+        EXPECT("signed integer border RGB is numeric", 1, f[0] == 1.f && f[1] < 0.f && f[2] == 1.f && f[3] < 0.f);
+        P(nvnSamplerFinalize)(&first);
+    }
     {   // Games tell samplers apart by their bytes from 8 on: Super Mario Odyssey's sampler cache keys entries by a CRC-16 (polynomial 0xA001) of them alone (nvn_obj.h samp_t)
         NVNsampler s2;
         #define SAMP_CRC(s) crc16_a001((const uint8_t *)&(s) + 8, sizeof(NVNsampler) - 8)
@@ -601,7 +1649,7 @@ int main(void) {
         P(nvnCommandBufferAddCommandMemory)(&c2, &mp, 0, sizeof m); P(nvnCommandBufferBeginRecording)(&c2);
         P(nvnCommandBufferDrawElementsBaseVertex)(&c2, NVN_DRAW_PRIMITIVE_TRIANGLES, NVN_INDEX_TYPE_UNSIGNED_SHORT, 36, 0x10000, 5);
         NVNcommandHandle hd = P(nvnCommandBufferEndRecording)(&c2);
-        EXPECT("plain indexed draw recording: 0x28 + END", 0x30, P(nvnCommandBufferGetCommandMemoryUsed)(&c2));
+        EXPECT("indexed draw with a base vertex: 0x28 + END", 0x30, P(nvnCommandBufferGetCommandMemoryUsed)(&c2));
         EXPECT("recording uses no control memory", 0, P(nvnCommandBufferGetControlMemoryUsed)(&c2));
         EXPECT("control capacity remains available", sizeof ctl, P(nvnCommandBufferGetControlMemoryFree)(&c2));
         P(nvnCommandBufferAddControlMemory)(&c2, ctl, 128);
@@ -609,6 +1657,36 @@ int main(void) {
         op_hdr rh; memcpy(&rh, m, sizeof rh); p_draw_idx dt; const p_draw_idx *d = draw_idx_rec(m + 8, rh.size, &dt);
         EXPECT("its handle is the draw record", 1, (const uint8_t *)hd == m && rh.op == OP_DRAW_IDX);
         EXPECT("draw read back: count, base vertex, no indirect address", 1, d->count == 36 && d->base_vertex == 5 && d->ibuf == 0x10000 && !d->ind && !d->mdi_cnt);
+        // No record of a common call may be longer than the driver's own command (its functions of SDK 21 run in an emulator, asterwake-work/nvn-calls/natsize.py): games size heaps by them
+        {   struct { const char *what; size_t max; } own[8] = {{"DrawElements", 24}, {"DrawArrays", 16}, {"DrawArraysInstanced", 24}, {"DrawArraysInstanced with a base instance", 28}, {"DrawElementsInstanced", 44}, {"BindVertexStreamState of 4", 32}, {"BindTexture on a Switch 2", 16}, {"BindStorageBuffer", 24}};
+            NVNvertexStreamState vs4[4]; for (int i = 0; i < 4; i++) { P(nvnVertexStreamStateSetDefaults)(&vs4[i]); P(nvnVertexStreamStateSetStride)(&vs4[i], 12 + 4 * i); P(nvnVertexStreamStateSetDivisor)(&vs4[i], i == 3 ? 2 : 0); }
+            for (int k = 0; k < 8; k++) {
+                P(nvnCommandBufferAddCommandMemory)(&c2, &mp, 0, sizeof m); P(nvnCommandBufferBeginRecording)(&c2);
+                int sw2 = g_nvn2_calls;
+                switch (k) {
+                case 0: P(nvnCommandBufferDrawElements)(&c2, NVN_DRAW_PRIMITIVE_TRIANGLES, NVN_INDEX_TYPE_UNSIGNED_INT, 36, 0x7f0000010000); break;
+                case 1: P(nvnCommandBufferDrawArrays)(&c2, NVN_DRAW_PRIMITIVE_TRIANGLE_STRIP, 9, 70000); break;
+                case 2: P(nvnCommandBufferDrawArraysInstanced)(&c2, NVN_DRAW_PRIMITIVE_TRIANGLES, 0, 3, 0, 7); break;
+                case 3: P(nvnCommandBufferDrawArraysInstanced)(&c2, NVN_DRAW_PRIMITIVE_TRIANGLES, 1, 3, 100000, 7); break;
+                case 4: P(nvnCommandBufferDrawElementsInstanced)(&c2, NVN_DRAW_PRIMITIVE_TRIANGLES, NVN_INDEX_TYPE_UNSIGNED_SHORT, 6, 0x10000, 0, 0, 2); break;
+                case 5: P(nvnCommandBufferBindVertexStreamState)(&c2, 4, vs4); break;
+                case 6: g_nvn2_calls = 1; P(nvnCommandBufferBindTexture)(&c2, NVN_SHADER_STAGE_FRAGMENT, 3, (NVNtextureHandle)(0x1ff00000u | 1234)); g_nvn2_calls = sw2; break;
+                case 7: P(nvnCommandBufferBindStorageBuffer)(&c2, NVN_SHADER_STAGE_FRAGMENT, 5, 0x7f0000020000, 1 << 20); break;
+                }
+                size_t used = P(nvnCommandBufferGetCommandMemoryUsed)(&c2); P(nvnCommandBufferEndRecording)(&c2);
+                printf("  %s: %zu bytes, at most %zu\n", own[k].what, used, own[k].max); EXPECT("record no longer than allowed", 1, used <= own[k].max);
+                op_hdr h; memcpy(&h, m, sizeof h); const void *a = m + 8; int ok = 0; p_draw t1; p_draw_idx t2; p_bind_vstream t3; p_bind_handles t4; p_bind_buf t5;
+                if (k == 0) { const p_draw_idx *r = draw_idx_rec(a, h.size, &t2); ok = r->prim == NVN_DRAW_PRIMITIVE_TRIANGLES && r->itype == NVN_INDEX_TYPE_UNSIGNED_INT && r->count == 36 && r->ibuf == 0x7f0000010000 && r->instances == 1 && !r->base_vertex && !r->base_instance && !r->ind && !r->mdi_cnt; }
+                if (k == 1) { const p_draw *r = draw_rec(a, h.size, &t1); ok = r->prim == NVN_DRAW_PRIMITIVE_TRIANGLE_STRIP && r->first == 9 && r->count == 70000 && r->instances == 1 && !r->base_instance && !r->ind; }
+                if (k == 2 || k == 3) { const p_draw *r = draw_rec(a, h.size, &t1); ok = r->first == k - 2 && r->count == 3 && r->instances == 7 && r->base_instance == (k == 3 ? 100000 : 0) && !r->ind && !r->mdi_cnt; }
+                if (k == 4) { const p_draw_idx *r = draw_idx_rec(a, h.size, &t2); ok = r->count == 6 && r->instances == 2 && r->ibuf == 0x10000; }
+                if (k == 5) { const p_bind_vstream *r = vstream_rec(a, &t3); ok = r->first == 0 && r->n == 4 && !memcmp(r->st, vs4, sizeof vs4); }
+                if (k == 6) { uint32_t w = 0x1ff00000u | 1235; memcpy(m + 12, &w, 4); const p_bind_handles *r = bind_rec(h.op, a, &t4); ok = h.op == OP_BIND_TEX1 && r->first == 3 && r->n == 1 && r->stage == NVN_SHADER_STAGE_FRAGMENT && r->h[0] == w; }   // (patched where the driver keeps it)
+                if (k == 7) { const p_bind_buf *r = bind_buf_rec(h.op, a, &t5); ok = h.op == OP_BIND_SSBO && r->stage == NVN_SHADER_STAGE_FRAGMENT && r->index == 5 && r->addr == 0x7f0000020000 && r->size == 1 << 20; }
+                EXPECT("record read back as it was given", 1, ok);
+            }
+            p_draw far = {.prim = 4, .first = 1 << 20, .count = 3, .instances = 1}; p_draw_small ds; EXPECT("a first vertex past 20 bits takes the long record", 0, draw_small(&far, &ds));
+        }
         P(nvnCommandBufferAddCommandMemory)(&c2, &mp, 0, sizeof m); P(nvnCommandBufferBeginRecording)(&c2); NVNcommandHandle he = P(nvnCommandBufferEndRecording)(&c2);
         memcpy(&rh, m, sizeof rh);
         EXPECT("empty recording: its END only", 8, P(nvnCommandBufferGetCommandMemoryUsed)(&c2));
@@ -865,7 +1943,7 @@ int main(void) {
 
     // 6. Sync / window / present
     NVNsync s1, s2; P(nvnSyncInitialize)(&s1, &dev); P(nvnSyncInitialize)(&s2, &dev);
-    EXPECT("wait on an unfenced sync = timeout (2)", 2, P(nvnSyncWait)(&s1, 0));
+    EXPECT("wait on a sync never fenced = failed (3), as the console's driver", 3, P(nvnSyncWait)(&s1, 0));
     P(nvnQueueFenceSync)(&q, &s1, NVN_SYNC_CONDITION_ALL_GPU_COMMANDS_COMPLETE, 0);
     EXPECT("wait after fence = already signaled (0)", 0, P(nvnSyncWait)(&s1, 0));
     NVNtexture sc[2]; NVNtextureBuilder tb; P(nvnTextureBuilderSetDevice)(&tb, &dev); P(nvnTextureBuilderSetDefaults)(&tb);
@@ -1047,6 +2125,21 @@ int main(void) {
         P(nvnMemoryPoolFinalize)(&ep);
     }
 
+    // 6b3. A region that does not fit the level (a 3D texture's slices, a column past the edge) leaves the storage as it is, and one that fits is written
+    {
+        static uint8_t vm[1 << 16] __attribute__((aligned(16384))), was[1 << 16], px[16 * 16 * 8 * 4], back[16 * 16 * 8 * 4];
+        NVNmemoryPoolBuilder mpb; NVNmemoryPool mp; P(nvnMemoryPoolBuilderSetDefaults)(&mpb); P(nvnMemoryPoolBuilderSetStorage)(&mpb, vm, sizeof vm); P(nvnMemoryPoolInitialize)(&mp, &mpb);
+        NVNtexture t; NVNtextureBuilder b; P(nvnTextureBuilderSetDevice)(&b, &dev); P(nvnTextureBuilderSetDefaults)(&b); P(nvnTextureBuilderSetTarget)(&b, NVN_TEXTURE_TARGET_3D);
+        P(nvnTextureBuilderSetSize3D)(&b, 16, 16, 8); P(nvnTextureBuilderSetFormat)(&b, NVN_FORMAT_RGBA8); P(nvnTextureBuilderSetStorage)(&b, &mp, 0); P(nvnTextureInitialize)(&t, &b);
+        for (unsigned i = 0; i < sizeof px; i++) px[i] = (uint8_t)(i * 7 + 1);
+        const NVNcopyRegion out[] = {{0, 0, 4, 16, 16, 8}, {0, 0, 8, 16, 16, 1}, {8, 0, 0, 16, 4, 1}, {0, 12, 7, 16, 8, 1}, {-4, 0, 0, 4, 4, 1}, {0, 0, -1, 4, 4, 1}}, all = {0, 0, 0, 16, 16, 8};
+        memset(vm, 0x5a, sizeof vm); memcpy(was, vm, sizeof vm);
+        for (unsigned i = 0; i < sizeof out / sizeof out[0]; i++) P(nvnTextureWriteTexels)(&t, NULL, &out[i], px);
+        EXPECT("WriteTexels outside a 3D texture leaves the storage alone", 0, memcmp(was, vm, sizeof vm));
+        P(nvnTextureWriteTexels)(&t, NULL, &all, px); P(nvnTextureReadTexels)(&t, NULL, &all, back);
+        EXPECT("WriteTexels of a whole 3D texture reads back as written", 0, memcmp(px, back, sizeof px));
+        P(nvnTextureFinalize)(&t); P(nvnMemoryPoolFinalize)(&mp);
+    }
     // 6c2. WriteTexels region writes: the result must be byte-identical to "decode the whole level → patch the region → re-encode" (Metroid Dread's minimap writes one texel at a time, which used to cost a whole-level round trip each).
     //      RGBA8 100×37 (width not a whole number of GOBs), BC1 64×64 (4×4 blocks, 8 bytes per block), RGBA16F 33×17 two-layer array; several regions each, including 1×1, a whole row, GOB-crossing and the whole level
     {

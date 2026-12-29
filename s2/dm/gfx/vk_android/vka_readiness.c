@@ -36,6 +36,7 @@ static const char *const k_exts[] = {
     VK_EXT_INDEX_TYPE_UINT8_EXTENSION_NAME, VK_KHR_VERTEX_ATTRIBUTE_DIVISOR_EXTENSION_NAME, VK_EXT_VERTEX_ATTRIBUTE_DIVISOR_EXTENSION_NAME,
     VK_EXT_GRAPHICS_PIPELINE_LIBRARY_EXTENSION_NAME, VK_EXT_MESH_SHADER_EXTENSION_NAME, VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME, VK_EXT_TRANSFORM_FEEDBACK_EXTENSION_NAME,
     VK_EXT_CUSTOM_BORDER_COLOR_EXTENSION_NAME, VK_EXT_DEPTH_CLIP_ENABLE_EXTENSION_NAME, VK_EXT_PROVOKING_VERTEX_EXTENSION_NAME, "VK_QCOM_queue_perf_hint",
+    VK_EXT_DEPTH_CLIP_CONTROL_EXTENSION_NAME,
 };
 
 // Formats whose sparse residency decides how large sparse texture arrays are made (vka_tex.c: a format without it gets a dense image, capped by DM_VK_SPARSE_DENSE_MB)
@@ -147,11 +148,12 @@ __attribute__((visibility("default"))) int nxhost_vk_readiness(char *buf, int n)
     // Extensions
     uint32_t nde = 0; vkEnumerateDeviceExtensionProperties(pd, NULL, &nde, NULL);
     VkExtensionProperties *de = calloc(nde ? nde : 1, sizeof *de); vkEnumerateDeviceExtensionProperties(pd, NULL, &nde, de);
-    int mesh = 0, placed = 0, map2_ext = 0, fd_ext = 0;
+    int mesh = 0, placed = 0, map2_ext = 0, fd_ext = 0, gpl = 0;
     for (size_t k = 0; k < sizeof k_exts / sizeof *k_exts; k++)
         for (uint32_t i = 0; i < nde; i++) if (!strcmp(de[i].extensionName, k_exts[k])) {
             put(&o, "ext.%s=1\n", k_exts[k]);
             if (!strcmp(k_exts[k], VK_EXT_MESH_SHADER_EXTENSION_NAME)) mesh = 1;
+            if (!strcmp(k_exts[k], VK_EXT_GRAPHICS_PIPELINE_LIBRARY_EXTENSION_NAME)) gpl = 1;
             if (!strcmp(k_exts[k], VK_EXT_MAP_MEMORY_PLACED_EXTENSION_NAME)) placed = 1;
             if (!strcmp(k_exts[k], VK_KHR_MAP_MEMORY_2_EXTENSION_NAME)) map2_ext = 1;
             if (!strcmp(k_exts[k], VK_KHR_EXTERNAL_MEMORY_FD_EXTENSION_NAME)) fd_ext = 1;
@@ -169,10 +171,12 @@ __attribute__((visibility("default"))) int nxhost_vk_readiness(char *buf, int n)
         VkPhysicalDeviceVulkan13Properties p13 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_PROPERTIES};
         VkPhysicalDeviceVulkan11Properties p11 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_PROPERTIES, .pNext = v13 ? &p13 : NULL};
         VkPhysicalDeviceMeshShaderPropertiesEXT pms = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MESH_SHADER_PROPERTIES_EXT, .pNext = &p11};
-        VkPhysicalDeviceDriverProperties pdr = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES, .pNext = mesh ? (void *)&pms : (void *)&p11};
+        VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT pgpl = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GRAPHICS_PIPELINE_LIBRARY_PROPERTIES_EXT, .pNext = mesh ? (void *)&pms : (void *)&p11};
+        VkPhysicalDeviceDriverProperties pdr = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES, .pNext = gpl ? (void *)&pgpl : pgpl.pNext};
         VkPhysicalDeviceProperties2 p2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &pdr};
         vkGetPhysicalDeviceProperties2(pd, &p2);
         put(&o, "driver.id=%d\n", (int)pdr.driverID);
+        put(&o, "feature.graphicsPipelineLibraryFastLinking=%d\n", gpl && pgpl.graphicsPipelineLibraryFastLinking);
         // This token reports the query path on this physical device, independent of the current wait mode.
         if (pdr.driverID == VK_DRIVER_ID_MESA_TURNIP && strstr(pdr.driverInfo, "[tu-oq-wfi]"))
             put(&o, "feature.tu_query_wait_skip=1\n");
@@ -192,13 +196,14 @@ __attribute__((visibility("default"))) int nxhost_vk_readiness(char *buf, int n)
     // Features: core 1.0 by name, then the 1.2 / 1.3 ones the replay requires or uses, and the extensions' own
     VkPhysicalDeviceMeshShaderFeaturesEXT fms = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MESH_SHADER_FEATURES_EXT};
     VkPhysicalDeviceMapMemoryPlacedFeaturesEXT fmp = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAP_MEMORY_PLACED_FEATURES_EXT};
+    VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT fgpl = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GRAPHICS_PIPELINE_LIBRARY_FEATURES_EXT};
     VkPhysicalDeviceVulkan13Features f13 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
     VkPhysicalDeviceVulkan12Features f12 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES};
     VkPhysicalDeviceVulkan11Features f11 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES};
     VkPhysicalDeviceFeatures2 f2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
     void *chain = NULL;   // only the structures this device's version and extensions define
 #define LINK(on, st) if (on) { (st).pNext = chain; chain = &(st); }
-    LINK(mesh, fms) LINK(placed, fmp) LINK(v13, f13) LINK(v12, f12) LINK(v12, f11)
+    LINK(mesh, fms) LINK(gpl, fgpl) LINK(placed, fmp) LINK(v13, f13) LINK(v12, f12) LINK(v12, f11)
 #undef LINK
     f2.pNext = chain;
     if (vkGetPhysicalDeviceFeatures2) vkGetPhysicalDeviceFeatures2(pd, &f2);
@@ -219,7 +224,9 @@ __attribute__((visibility("default"))) int nxhost_vk_readiness(char *buf, int n)
         B("shaderFloat16", f12.shaderFloat16) B("storageBuffer8BitAccess", f12.storageBuffer8BitAccess) B("scalarBlockLayout", f12.scalarBlockLayout)
         B("drawIndirectCount", f12.drawIndirectCount)
     }
-    if (v13) { B("dynamicRendering", f13.dynamicRendering) B("synchronization2", f13.synchronization2) B("subgroupSizeControl", f13.subgroupSizeControl) }
+    if (v13) { B("dynamicRendering", f13.dynamicRendering) B("synchronization2", f13.synchronization2) B("subgroupSizeControl", f13.subgroupSizeControl)
+               B("pipelineCreationCacheControl", f13.pipelineCreationCacheControl) }
+    B("graphicsPipelineLibrary", fgpl.graphicsPipelineLibrary)
     if (placed) B("memoryMapPlaced", fmp.memoryMapPlaced)
     if (placed_hidden) B("memoryMapPlaced", 1)
     if (mesh) { B("meshShader", fms.meshShader) B("taskShader", fms.taskShader) }

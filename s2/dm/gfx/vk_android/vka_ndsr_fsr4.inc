@@ -50,7 +50,7 @@ static void f4_done(uint32_t iw, uint32_t ih, uint32_t ow, uint32_t oh, enum f4_
 __attribute__((visibility("default"))) int nxhost_fsr4_status(char *buf, int n, int mode, int time, int size) {
     if (!buf || n < 2) return 0;
     buf[0] = 0;
-    if (VKA_ENV("DM_VK_NDSR", 4) != 5 && VKA_ENV("DM_VK_DLSS", 3) != 5) return 0;
+    if (VKA_ENV("DM_VK_NDSR", 4) != 5 && VKA_ENV("DM_VK_DLSS", 4) != 5) return 0;
     pthread_mutex_lock(&f4_mu);
     int npu = f4_status.backend == F4_NPU;
     if (!f4_status.at || ss_now() - f4_status.at > 3000000000ull) {

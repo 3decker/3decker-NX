@@ -6,6 +6,7 @@
 // Why init_once gave up: written once, before g_state is published; empty when the device is up, or when none was asked for (a guest Vulkan game)
 static char g_init_why[400];
 // init_once's way out: the [RED] line, the reason kept, no device
+#undef VSTOP
 #define VSTOP(...) do { snprintf(g_init_why, sizeof g_init_why, __VA_ARGS__); VRED("%s", g_init_why); return 0; } while (0)
 
 // Entry points every game goes through, core in the version init_once has already asked for, so a driver that starts has them all. Not the whole table: a missing

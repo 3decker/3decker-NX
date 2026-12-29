@@ -6,9 +6,10 @@
 // Snapdragon GSR2 3-pass (snapdragon-gsr d926f074, sgsr/v2/include/glsl_3_pass_cs/sgsr2_upscale.comp; BSD-3-Clause, notice above and LICENSE) for NVN2's DLSS
 // stand-in (vka_dlss.c). Changes from upstream: texel fetches of the RGBA16F YCoCg in place
 // of R32UI gathers; the scene colour is written tonemapped (dlss_rcas.comp undoes it after RCAS); levers for the history floor (hmin), motion -> current weight (motw),
-// motion -> box shrink (boxmotw), box tolerance, history weight scale (hscale); a motion ramp (mlo, mrcp) driving hsmov / afmot / bsmov, and a Catmull-Rom
+// motion -> box shrink (boxmotw), history weight scale (hscale); a motion ramp (mlo, mrcp) driving hsmov / afmot / bsmov, and a Catmull-Rom
 // history fetch (hcr: 1 everywhere, 2 along the ramp); the motion from the render texel the output pixel lies in (mvnear) and the host's cap of the still-pixel box size
-// (scaleRatio.y = min(area ratio^3, sfcap)). The tunes are vka_dlss.c's G_TUNES. Algorithm otherwise unchanged.
+// (scaleRatio.y = min(area ratio^3, sfcap)); sample weights without the filter's negative part, and a check for history that lags behind (lag); fixed differences scaled with the colour (range). The tunes are
+// vka_dlss.c's G_TUNES. Algorithm otherwise unchanged. tests/test_gsr2_lag.py measures the picture on a software Vulkan driver.
 precision highp float;
 precision highp int;
 layout(local_size_x = 8, local_size_y = 8) in;
@@ -19,8 +20,8 @@ layout(set = 0, binding = 4, rgba16f) uniform writeonly image2D HistoryOutput;
 layout(set = 0, binding = 5, rgba16f) uniform writeonly image2D SceneColorOutput;
 layout(push_constant) uniform P {
     vec2 renderSize; vec2 outputSize; vec2 renderSizeRcp; vec2 outputSizeRcp; vec2 jitterOffset; vec2 scaleRatio;
-    float minLerpContribution; float reset; int tm; int tap9; float hmin; float motw; float boxtol; float boxmotw; float hscale;
-    float mlo; float mrcp; float hsmov; float afmot; float bsmov; float hcr; float mvnear; float pad3[4];
+    float minLerpContribution; float reset; int tm; int tap9; float hmin; float motw; float lag; float boxmotw; float hscale;
+    float mlo; float mrcp; float hsmov; float afmot; float bsmov; float hcr; float mvnear; float range; float pad3[3];
 } params;
 float FastLanczos(float base) { float y = base - 1.0f; float y2 = y * y; float y_temp = 0.75f * y + y2; return y_temp * y2; }
 // 4x4 Catmull-Rom fetch of the history colour (motion clarity: the bilinear re-sample blurs moving content a little more every frame), clamped to the 2x2 bilinear
@@ -87,7 +88,8 @@ void main()
         vec3 samplecolor = C(InputPos + ivec2(dx, dy));
         vec2 baseoffset = srcpos_srcOutputPos + vec2(dx, dy);
         float baseoffset_dot = dot(baseoffset, baseoffset);
-        float weight = FastLanczos(clamp(baseoffset_dot * kernelbias2, 0.0, 1.0));
+        // The positive part only: at 2x the nine can add up to almost zero, and dividing by that gave colours which a clamp per channel turned into dark, untinted rims
+        float weight = max(FastLanczos(clamp(baseoffset_dot * kernelbias2, 0.0, 1.0)), 0.0);
         Upsampledcw += vec4(samplecolor * weight, weight);
         float boxweight = exp(baseoffset_dot * curvebias);
         if (dx == -1 && dy == -1) { rectboxmin = samplecolor; rectboxmax = samplecolor; } else { rectboxmin = min(rectboxmin, samplecolor); rectboxmax = max(rectboxmax, samplecolor); }
@@ -98,9 +100,9 @@ void main()
     rectboxcenter *= rectboxweight;
     rectboxvar *= rectboxweight;
     rectboxvar = sqrt(abs(rectboxvar - rectboxcenter * rectboxcenter));
-    Upsampledcw.xyz = clamp(Upsampledcw.xyz / Upsampledcw.w, rectboxmin - vec3(params.boxtol), rectboxmax + vec3(params.boxtol));
+    Upsampledcw.xyz = Upsampledcw.w > 1e-3 ? Upsampledcw.xyz / Upsampledcw.w : rectboxcenter;   // no sample near enough in this frame: the weighted mean
     Upsampledcw.w = Upsampledcw.w * (1.0f / 3.0f);
-    float tcontribute = history_value * clamp(rectboxvar.x * 10.0f, 0.0, 1.0);
+    float tcontribute = history_value * clamp(rectboxvar.x * 10.0f / params.range, 0.0, 1.0);
     float OneMinusWfactor = 1.0f - Wfactor;
     tcontribute = tcontribute * OneMinusWfactor;
     // Along the motion ramp, fade the anti-flicker pass-through of out-of-box history (afmot), tighten the history box (bsmov) and move the history weight scale from
@@ -113,6 +115,27 @@ void main()
     const float EPSILON = 1.192e-07f;
     float boxscale = max(max(depthfactor, clamp(motion_viewport_len * params.boxmotw, 0.0, 1.0)), motramp * params.bsmov);
     float boxsize = mix(scalefactor, 1.0f, boxscale);
+    // What moves without motion data (clouds, water, particles) drags a trail of some 50 frames, as the box along an edge spans both its colours. So compare the history,
+    // blurred to the render resolution, with this frame's mean (rectboxcenter has the same blur): equal for a still picture whatever its detail, apart when it lags.
+    // Without motion the jitter alone moves that mean at thin lines and edges, which read as lag and broke them up: there the history is averaged at the nine samples'
+    // own places with their weights, and only a clear difference counts. A pixel with motion data keeps the cheaper blur
+    float lag = 0.0;
+    if (params.lag > 0.0 && rectboxvar.x > 0.01 * params.range) {
+        vec3 hmean = vec3(0.0); float free = 0.1, gain = 1.0;
+        if (motion_viewport_len < 0.5) {   // about a quarter of an output pixel
+            for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
+                vec2 off = srcpos_srcOutputPos + vec2(dx, dy);
+                hmean += textureLod(PrevHistoryOutput, PrevUV + off * params.renderSizeRcp, 0.0).xyz * exp(dot(off, off) * curvebias);
+            }
+            hmean *= rectboxweight; free = 0.5; gain = 2.0;
+        } else {
+            vec2 o = 0.6 * params.renderSizeRcp;
+            hmean = 0.25 * (textureLod(PrevHistoryOutput, PrevUV + o, 0.0).xyz + textureLod(PrevHistoryOutput, PrevUV - o, 0.0).xyz + textureLod(PrevHistoryOutput, PrevUV + vec2(o.x, -o.y), 0.0).xyz
+                          + textureLod(PrevHistoryOutput, PrevUV + vec2(-o.x, o.y), 0.0).xyz);
+        }
+        vec3 d = abs(hmean - rectboxcenter);
+        lag = clamp((max(d.x, max(d.y, d.z)) / (max(rectboxvar.x, max(rectboxvar.y, rectboxvar.z)) + 0.01 * params.range) - free) * gain, 0.0, 1.0) * params.lag;
+    }
     vec3 sboxvar = rectboxvar * boxsize;
     rectboxmax = min(rectboxmax, rectboxcenter + sboxvar);
     rectboxmin = max(rectboxmin, rectboxcenter - sboxvar);
@@ -124,7 +147,7 @@ void main()
     basealpha = mix(basemin, basealpha, clamp(lerpcontribution, 0.0, 1.0));
     basealpha *= mix(params.hscale, params.hsmov, motramp);
     float alphasum = max(EPSILON, basealpha + Upsampledcw.w);
-    float alpha = clamp(Upsampledcw.w / alphasum + params.reset, 0.0, 1.0);
+    float alpha = max(clamp(Upsampledcw.w / alphasum + params.reset, 0.0, 1.0), lag);
     Upsampledcw.xyz = mix(HistoryColor, Upsampledcw.xyz, alpha);
     imageStore(HistoryOutput, gid, vec4(Upsampledcw.xyz, Wfactor));
     float x_z = Upsampledcw.x - Upsampledcw.z;

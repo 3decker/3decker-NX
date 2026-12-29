@@ -1,11 +1,5 @@
 #pragma once
 
-// Both translated variants of this guest shader apply the sRGB EOTF after the
-// spatial reconstruction and write opaque alpha. Resource formats alone say neither.
-static inline int vka_ndsr_srgb_opaque(uint64_t shader_key) {
-    return shader_key == UINT64_C(0x8e1f2bfeed153d12);
-}
-
 static inline int vka_ndsr_rgb10a2_pair(const vka_img *src, const vka_img *dst, VkFormat src_view, VkFormat dst_view) {
     return src && dst && src->img != dst->img && src_view == VK_FORMAT_A2B10G10R10_UNORM_PACK32 &&
            src_view == dst_view && src->f.vk == src_view && dst->f.vk == dst_view;

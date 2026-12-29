@@ -108,6 +108,9 @@
 #define DMSH_VK_MOD_DUAL 3               // output 1 as Location 0 Index 1: for a pipeline blending target 0 with a SRC1 factor (dualSrcBlend); profile table dual_want.tsv
 #define DMSH_VK_MOD_SHUFFLE_LDS 4        // compute: its 32-bit subgroup shuffles through workgroup memory (vk_android_spv.py shuffle_lds), for a driver without an arbitrary-index
                                          // shuffle instruction (Turnip makes each one a loop); its workgroup memory, with the rows this adds, is at most DMSH_VK_SHARED_MAX bytes
+#define DMSH_VK_MOD_SHUFFLE_ROWS 5       // compute: as DMSH_VK_MOD_SHUFFLE_LDS, with each value that is exchanged in many places stored once in a row of its own, so far fewer
+                                         // barriers (shuffle_lds keep=True); only where a value qualifies and its rows fit in DMSH_VK_SHARED_MAX
+#define DMSH_VK_MOD_MESH 8               // OR with pixel variants 0..3 for a shared shader's native mesh inputs
 // How a module is stored: the SPIR-V words as they are, or one zstd frame of them (about a fifth of the size; the replay links zstd's decompressor)
 #define DMSH_VK_CODEC_RAW 0
 #define DMSH_VK_CODEC_ZSTD 1
@@ -135,6 +138,7 @@
 #define DMSH_VK_F_VIEWPORT_CULL 4096     // emulated geometry passthrough that drops a primitive whose NVN viewport mask is 0; the mask's other bits are not routed to viewports
 #define DMSH_VK_F_MESH_PRIM 8192         // pixel shader with PerPrimitiveEXT inputs (the per-primitive outputs of the mesh programs it is drawn with): valid only in a mesh pipeline
                                          // (needs the device's meshShader feature); a mesh entry with the flag writes per-primitive outputs
+#define DMSH_VK_F_MESH_SHARED 16384      // pixel shader with ordinary modules and matching DMSH_VK_MOD_MESH copies for native mesh draws
 
 // Vertex input / fragment output component types, 2 bits per location
 #define DMSH_VK_TYPE_FLOAT 0

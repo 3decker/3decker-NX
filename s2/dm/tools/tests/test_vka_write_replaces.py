@@ -19,6 +19,10 @@ PRELUDE = r'''
 #include "nvn_tex.h"
 
 enum { ST_ZERO = 0, ST_FILL = 1, ST_TRACK = 2 };
+enum { VK_IMAGE_ASPECT_COLOR_BIT = 1, VK_IMAGE_USAGE_TRANSFER_DST_BIT = 2, NVN_TEXTURE_TARGET_3D = 2 };
+static uint64_t vka_fence_queued(void) { return 0; }
+int nvn_fmt_bpb(int fmt, int *bw, int *bh) { (void)fmt; *bw = *bh = 1; return 4; }
+#define VRED_ONCE(...) ((void)0)
 enum { NVN_TEXTURE_FLAGS_LINEAR = 8, NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET = 16, T2D = 1, T2DARR = 3, RGBA8 = 0x25, SRGB8 = 0x38, SIZE = 64 };
 #define VLOG(...) ((void)0)
 
@@ -28,11 +32,12 @@ typedef struct vka_img {
     struct { int z; } m;
     uint32_t w, h, levels, layers, depth, samples;
     int refs, gpu_owned, cpu_dirty, track, mode, is_video, rsc, base, pdead, from_mem, wt, wb_pending;
-    uint32_t nkids;
+    uint32_t nkids; int inited, aspect, usage, half; const void *block_source, *block_writer;
     const void *vpool, *rs;
     struct vka_img *par, *next;
     uint32_t *px;   // what the image holds
 } vka_img;
+static uint32_t vka_img_slices(const vka_img *im, unsigned level) { (void)level; return im->layers; }
 typedef struct { uint64_t serial; uint8_t *mem; nvn_texdesc d; nvn_texlayout L; } tex_t;
 typedef struct { int32_t xoffset, yoffset, zoffset, width, height, depth; } NVNcopyRegion;
 typedef struct { uint64_t serial; vka_img *im; } smap_ent;
@@ -142,7 +147,7 @@ class WriteReplacesDrawnImage(unittest.TestCase):
             self.skipTest('needs a C compiler')
         tex = (VK / 'vka_tex.c').read_text(encoding='utf-8')
         part = lambda s, a, b: s[s.index(a):s.index(b, s.index(a))]
-        code = part(tex, 'static uint64_t *g_redo;', 'void mtl_tex_cpu_written(') + part(tex, 'typedef struct {\n    vka_img *im;\n    uint32_t level, layer;', '// ---------- Descriptor tables ----------')
+        code = part(tex, 'static uint64_t *g_redo;', '// A range the game flushed (') + part(tex, 'typedef struct {\n    vka_img *im;\n    uint32_t level, first, count;', '// ---------- Descriptor tables ----------')
         code += part(tex, 'static vka_img *vka_img_replaced(', '\n}\n') + '\n}\n'
         with tempfile.TemporaryDirectory() as tmp:
             src, out = Path(tmp) / 'replaces.c', Path(tmp) / 'replaces'

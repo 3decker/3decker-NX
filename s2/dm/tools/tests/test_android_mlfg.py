@@ -145,7 +145,7 @@ int main(void) {
         self.assertEqual(gsr.count('vka_tex_acquire('), 2)
         self.assertEqual(gsr.count('vka_tex_drop('), 2)
         self.assertLess(gsr.index('capture && used == 3'), gsr.index('vka_mlfg_capture(g_cb, o, s, d, z, m, used,'))
-        self.assertIn('vka_mlfg_commit(r || vka_hung() ? 0 : fence)', replay)
+        self.assertIn('vka_mlfg_commit(r || vka_hung() ? 0 : g_last_tick)', replay)
         self.assertIn('vka_mlfg_commit(0)', replay)
         self.assertIn('op->reset', FG)
         for src in ('motion', 'depth', 'color'):

@@ -4,7 +4,7 @@
 // The passes, internal images and constants follow AMD's ffx_fsr3upscaler.cpp (FidelityFX SDK 1.1.4, FSR 3.1.4); the shaders (fsr3/*.h, dm/third_party/fidelityfx-fsr3, MIT) are
 // the SDK's GLSL passes compiled for reversed depth, HDR colour, render-size motion vectors, no half precision, the SPD passes with and without wave operations. Rebuilt and checked by dm/tools/fsr3_shaders.py.
 // Here each pass is a compute pipeline with push descriptors (set 0: its bindings in the SDK's order, then the point and linear samplers at 1000 and 1001), recorded into the
-// replay's command buffer where the game's DLSS evaluation is. Every image stays in GENERAL. DM_VK_DLSS=4 picks it (the Upscaler row's FSR 3.1) (the caller then uses FSR 1 or the linear copy)
+// replay's command buffer where the game's DLSS evaluation is. Every image stays in GENERAL. DM_VK_DLSS=4 picks it (the default, the Upscaler row's FSR 3.1); when it cannot run the caller uses GSR 2
 #if defined(__ANDROID__)
 #include "vka.h"
 #include <float.h>
@@ -15,6 +15,7 @@
 #include <time.h>
 
 #include "fsr3/fsr3_prepare_inputs.h"
+#include "fsr3/fsr3_prepare_inputs_fwd.h"
 #include "fsr3/fsr3_luma_pyramid_nowave.h"
 #include "fsr3/fsr3_luma_pyramid.h"
 #include "fsr3/fsr3_shading_change_pyramid.h"
@@ -26,9 +27,9 @@
 #include "fsr3/fsr3_accumulate_sharpen.h"
 #include "fsr3/fsr3_rcas.h"
 
-enum { P_PREP, P_LUMA, P_SCP, P_SC, P_REACT, P_INSTAB, P_ACC, P_ACCS, P_RCAS, P_N };
+enum { P_PREP, P_LUMA, P_SCP, P_SC, P_REACT, P_INSTAB, P_ACC, P_ACCS, P_RCAS, P_PREPF, P_N };   // P_PREPF: P_PREP for a game whose nearest depth is 0; it turns the depth round, and the passes after it see reversed depth
 // Each pass's bindings in order: T a sampled image, I a storage image, U a uniform buffer (FSR3UPSCALER_BIND_* in the pass files)
-static const char *const g_kinds[P_N] = {"TTTIIIIIU", "TTIIIIIIIIIUU", "TTTTIIIIIIIUU", "TIU", "TTTTTTTTTIIIU", "TTTTTTTIIU", "TTTTTTTTTIIIU", "TTTTTTTTTIIIU", "TTIUU"};
+static const char *const g_kinds[P_N] = {"TTTIIIIIU", "TTIIIIIIIIIUU", "TTTTIIIIIIIUU", "TIU", "TTTTTTTTTIIIU", "TTTTTTTIIU", "TTTTTTTTTIIIU", "TTTTTTTTTIIIU", "TTIUU", "TTTIIIIIU"};
 static struct { const uint32_t *code; size_t size; } g_code[P_N] = {
     {FSR3_UPSCALER_PREPARE_INPUTS_COMP_SPV, sizeof FSR3_UPSCALER_PREPARE_INPUTS_COMP_SPV},
     {FSR3_UPSCALER_LUMA_PYRAMID_NOWAVE_COMP_SPV, sizeof FSR3_UPSCALER_LUMA_PYRAMID_NOWAVE_COMP_SPV},
@@ -39,6 +40,7 @@ static struct { const uint32_t *code; size_t size; } g_code[P_N] = {
     {FSR3_UPSCALER_ACCUMULATE_COMP_SPV, sizeof FSR3_UPSCALER_ACCUMULATE_COMP_SPV},
     {FSR3_UPSCALER_ACCUMULATE_SHARPEN_COMP_SPV, sizeof FSR3_UPSCALER_ACCUMULATE_SHARPEN_COMP_SPV},
     {FSR3_UPSCALER_RCAS_COMP_SPV, sizeof FSR3_UPSCALER_RCAS_COMP_SPV},
+    {FSR3_UPSCALER_PREPARE_INPUTS_FWD_COMP_SPV, sizeof FSR3_UPSCALER_PREPARE_INPUTS_FWD_COMP_SPV},
 };
 
 // cbFSR3Upscaler (std140, 148 bytes), cbSPD and cbRCAS
@@ -60,7 +62,7 @@ typedef struct { uint32_t mips, num_work_groups, work_group_offset[2], render_si
 typedef struct { VkImage img; VkDeviceMemory mem; VkImageView view, lv[16]; uint32_t levels; } f3_tex;
 typedef struct {
     f3_tex acc[2], luma[2], luma_hist[2], up[2];
-    f3_tex farthest, shading, locks, spd, farthest_mip1, dmv, ddepth, prev_depth, dreact, info, spd_atomic, lut, def_react, out;
+    f3_tex farthest, shading, locks, spd, farthest_mip1, dmv, ddepth, prev_depth, dreact, info, spd_atomic, lut, def_react, ldr, out;
     uint32_t rw, rh, uw, uh; VkFormat out_fmt;
 } f3_res;
 
@@ -71,7 +73,7 @@ static struct {
     VkBuffer ubo; VkDeviceMemory ubo_mem; uint8_t *ubo_map; uint32_t ring;
     f3_res *res;
     int first, parity;
-    int32_t prev_rs[2], prev_us[2]; float prev_jitter[2], phase_count, frame_index;
+    int32_t prev_rs[2], prev_us[2]; float prev_jitter[2], phase_count, frame_index, prev_pre;
     struct timespec last;
 } F;
 
@@ -108,7 +110,7 @@ static int tex_make(f3_tex *t, VkFormat fmt, uint32_t w, uint32_t h, uint32_t le
     return 1;
 }
 
-// What the passes need from the device, checked before anything is made (the caller then uses FSR 1): push descriptors (every pass binds that way), the storage image features
+// What the passes need from the device, checked before anything is made (the caller then uses GSR 2): push descriptors (every pass binds that way), the storage image features
 // the SPIR-V declares (StorageImageExtendedFormats, StorageImageWriteWithoutFormat; vka_dev.c enables every feature the device has, so supported means enabled), and each
 // internal format as a sampled + storage image (R32_UINT also with atomics: the pyramids' counter and the previous depth)
 static const VkFormat g_storage_fmts[] = {VK_FORMAT_R8_UNORM, VK_FORMAT_R16_SFLOAT, VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_R16G16B16A16_SFLOAT, VK_FORMAT_R16G16_SFLOAT,
@@ -147,7 +149,7 @@ static int f3_ready(void) {
     if (F.state) return F.state > 0;
     F.state = -1;
     const char *miss = f3_missing();
-    if (miss) { VRED("FSR 3.1: the device lacks %s; the scene is scaled with FSR 1", miss); return 0; }
+    if (miss) { VRED("FSR 3.1: the device lacks %s; the scene is scaled with GSR 2", miss); return 0; }
     VkSamplerCreateInfo si = {VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO, .magFilter = VK_FILTER_NEAREST, .minFilter = VK_FILTER_NEAREST, .mipmapMode = VK_SAMPLER_MIPMAP_MODE_NEAREST,
         .addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE, .addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE, .addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
         .maxAnisotropy = 1, .maxLod = VK_LOD_CLAMP_NONE};
@@ -194,7 +196,7 @@ static int f3_ready(void) {
     if (!r) r = vk.vkAllocateMemory(V.dev, &ai, NULL, &F.ubo_mem);
     if (!r) r = vk.vkBindBufferMemory(V.dev, F.ubo, F.ubo_mem, 0);
     if (!r) r = vk.vkMapMemory(V.dev, F.ubo_mem, 0, VK_WHOLE_SIZE, 0, (void **)&F.ubo_map);
-    if (r) { VRED("FSR 3.1: setup %d; the scene is scaled with FSR 1", r); f3_teardown(); return 0; }
+    if (r) { VRED("FSR 3.1: setup %d; the scene is scaled with GSR 2", r); f3_teardown(); return 0; }
     F.state = 1;
     VLOGQ(present, "FSR 3.1 upscaler ready (DLSS replacement; pyramids %s; DM_VK_DLSS=4, DM_VK_FSR3_SHARP sharpness 0-1)", quads ? "with quad shuffles" : "wave-free");
     return 1;
@@ -209,14 +211,13 @@ static f3_res *res_make(uint32_t rw, uint32_t rh, uint32_t uw, uint32_t uh, VkFo
              tex_make(&r->luma_hist[i], VK_FORMAT_R8G8B8A8_UNORM, rw, rh, 1, 0) && tex_make(&r->up[i], VK_FORMAT_R16G16B16A16_SFLOAT, uw, uh, 1, 0);
     uint32_t hw = rw / 2, hh = rh / 2, m = hw > hh ? hw : hh, levels = 1;
     while ((1u << levels) <= m) levels++;   // floor(log2(max)) + 1
-    if (levels < F3_SPD_STORED_MIPS) levels = F3_SPD_STORED_MIPS;
     ok = ok && tex_make(&r->farthest, VK_FORMAT_R16_SFLOAT, rw, rh, 1, 0) && tex_make(&r->shading, VK_FORMAT_R8_UNORM, hw, hh, 1, 0) &&
          tex_make(&r->locks, VK_FORMAT_R8_UNORM, uw, uh, 1, 0) && tex_make(&r->spd, VK_FORMAT_R16G16_SFLOAT, hw, hh, levels, 0) &&
          tex_make(&r->farthest_mip1, VK_FORMAT_R16_SFLOAT, hw, hh, 1, 0) && tex_make(&r->dmv, VK_FORMAT_R16G16_SFLOAT, rw, rh, 1, 0) &&
          tex_make(&r->ddepth, VK_FORMAT_R32_SFLOAT, rw, rh, 1, 0) && tex_make(&r->prev_depth, VK_FORMAT_R32_UINT, rw, rh, 1, 0) &&
          tex_make(&r->dreact, VK_FORMAT_R8G8B8A8_UNORM, rw, rh, 1, 0) && tex_make(&r->info, VK_FORMAT_R32G32B32A32_SFLOAT, 1, 1, 1, 0) &&
          tex_make(&r->spd_atomic, VK_FORMAT_R32_UINT, 1, 1, 1, 0) && tex_make(&r->lut, VK_FORMAT_R16_SNORM, 128, 1, 1, 0) &&
-         tex_make(&r->def_react, VK_FORMAT_R8_UNORM, 1, 1, 1, 0) &&
+         tex_make(&r->def_react, VK_FORMAT_R8_UNORM, 1, 1, 1, 0) && tex_make(&r->ldr, VK_FORMAT_R16_SFLOAT, 1, 1, 1, 0) &&
          (!need_out || tex_make(&r->out, out_fmt, uw, uh, 1, VK_IMAGE_USAGE_TRANSFER_SRC_BIT));
     if (!ok) { VRED("FSR 3.1: internal images %ux%u -> %ux%u could not be made", rw, rh, uw, uh); res_free(r); return NULL; }
     r->rw = rw; r->rh = rh; r->uw = uw; r->uh = uh; r->out_fmt = out_fmt;
@@ -243,7 +244,15 @@ static void pass(VkCommandBuffer cb, int p, const VkImageView *views, uint32_t g
     vk.vkCmdDispatch(cb, gx, gy, 1);
     VkMemoryBarrier mb = {VK_STRUCTURE_TYPE_MEMORY_BARRIER, .srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT, .dstAccessMask = VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT};
     vk.vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, 0, 1, &mb, 0, NULL, 0, NULL);
-    if (vka_gp_active) vka_gp_mark(cb, "fsr3-pass", 1000 + p);   // DM_VK_GPUPROF: each pass a step (site fsr3-pass:1000 + pass)
+    if (vka_gp_active) {
+        static const char *const label[P_N] = {
+            [P_PREP] = "FSR3-prepare", [P_PREPF] = "FSR3-prepare", [P_LUMA] = "FSR3-luma", [P_SCP] = "FSR3-shading-pyramid", [P_SC] = "FSR3-shading",
+            [P_REACT] = "FSR3-reactivity", [P_INSTAB] = "FSR3-instability", [P_ACC] = "FSR3-accumulate",
+            [P_ACCS] = "FSR3-accumulate-sharpen", [P_RCAS] = "FSR3-RCAS"
+        };
+        vka_gp_builtin(cb, label[p], (uint64_t)gx * gy);
+        vka_gp_mark(cb, "fsr3-pass", 1000 + p);
+    }
     vka_compute_push_invalidate();
 }
 static uint32_t dc(uint32_t v, uint32_t t) { return (v + t - 1) / t; }
@@ -255,20 +264,30 @@ static void clear(VkCommandBuffer cb, VkImage img, float v0, float v1) {
     vk.vkCmdClearColorImage(cb, img, VK_IMAGE_LAYOUT_GENERAL, &c, 1, &all);
 }
 
-int vka_dlss_fsr3(VkCommandBuffer cb, vka_img *src, VkFormat sfmt, vka_img *dst, int enc, vka_img *depth, vka_img *motion, const p_dlss_t2t *o) {
+// FSR multiplies the colour by its exposure before the squeeze and divides after it; its own exposure (about 0.1 for a dark scene) is for HDR input. See vka_dlss_range
+#define FSR3_LDR_RANGE 0.01f
+int vka_dlss_fsr3(VkCommandBuffer cb, vka_img *src, VkFormat sfmt, vka_img *dst, int enc, vka_img *depth, vka_img *motion, const p_dlss_t2t *o, const p_dlss *g) {
     const p_copy_t2t *c = &o->c;
     const NVNcopyRegion *s = &c->sr, *d = &c->dr;
     if (!src || !dst || !depth || !motion || src == dst) { VRED_ONCE("FSR 3.1: the evaluation lacks %s", !depth ? "depth" : !motion ? "motion vectors" : "colour"); return 0; }
     uint32_t rw = (uint32_t)s->width, rh = (uint32_t)s->height, uw = (uint32_t)d->width, uh = (uint32_t)d->height;
+    uint32_t sl = 0, dl = 0, zl = 0, ml = 0;
+    if (!vka_img_lv(src, &sl) || !vka_img_lv(dst, &dl) || !vka_img_lv(depth, &zl) || !vka_img_lv(motion, &ml)) return 0;
+    uint32_t sw = vka_img_mip_dim(src->w, sl), sh = vka_img_mip_dim(src->h, sl);
+    uint32_t dw = vka_img_mip_dim(dst->w, dl), dh = vka_img_mip_dim(dst->h, dl);
+    uint32_t zw = vka_img_mip_dim(depth->w, zl), zh = vka_img_mip_dim(depth->h, zl);
+    uint32_t mw = vka_img_mip_dim(motion->w, ml), mh = vka_img_mip_dim(motion->h, ml);
     // The passes read the inputs from texel (0, 0) at the render size, through UVs over the render size: a larger input texture (a dynamic resolution) is not taken
-    if (s->xoffset || s->yoffset || rw != src->w || rh != src->h || depth->w != rw || depth->h != rh || motion->w != rw || motion->h != rh ||
+    if (s->xoffset || s->yoffset || rw != sw || rh != sh || zw != rw || zh != rh || mw != rw || mh != rh ||
         src->aspect != VK_IMAGE_ASPECT_COLOR_BIT || dst->aspect != VK_IMAGE_ASPECT_COLOR_BIT || !(depth->aspect & VK_IMAGE_ASPECT_DEPTH_BIT) ||
-        src->samples != 1 || dst->samples != 1 || depth->samples != 1 || src->base || dst->base || d->xoffset < 0 || d->yoffset < 0 ||
-        uw < rw || uh < rh || (uint32_t)d->xoffset + uw > dst->w || (uint32_t)d->yoffset + uh > dst->h) {
+        src->samples != 1 || dst->samples != 1 || depth->samples != 1 || motion->samples != 1 || d->xoffset < 0 || d->yoffset < 0 ||
+        uw < rw || uh < rh || (uint32_t)d->xoffset + uw > dw || (uint32_t)d->yoffset + uh > dh) {
         VRED_ONCE("FSR 3.1: unsupported evaluation (colour %ux%u+%d,%d of %ux%u, depth %ux%u, motion %ux%u, output %ux%u+%d,%d of %ux%u)", rw, rh, s->xoffset, s->yoffset,
-                  src->w, src->h, depth->w, depth->h, motion->w, motion->h, uw, uh, d->xoffset, d->yoffset, dst->w, dst->h);
+                  sw, sh, zw, zh, mw, mh, uw, uh, d->xoffset, d->yoffset, dw, dh);
         return 0;
     }
+    // The half-size SPD image needs six distinct mip views. Use the existing spatial path if they cannot fit.
+    if (rw < 2 || rh < 2 || (rw < (1u << F3_SPD_STORED_MIPS) && rh < (1u << F3_SPD_STORED_MIPS))) return 0;
     if (!f3_ready()) return 0;
     // The output: dst itself when the whole of it is written and it can be a storage image, else an image of its format copied into the rectangle. An sRGB output (enc:
     // stored as its UNORM twin, and a storage image cannot encode) takes FSR's linear result from an RGBA16F image through the stand-in's encoding copy (vka_dlss_scale)
@@ -285,13 +304,13 @@ int vka_dlss_fsr3(VkCommandBuffer cb, vka_img *src, VkFormat sfmt, vka_img *dst,
         if (fw >= (int)rw && fh >= (int)rh && (uint32_t)fw <= ow && (uint32_t)fh <= oh && (enc || (fp.optimalTilingFeatures & blit) == blit)) { uw = (uint32_t)fw; uh = (uint32_t)fh; }
     }
     const int scaled = uw != ow || uh != oh;
-    int direct = !enc && !scaled && (dst->usage & VK_IMAGE_USAGE_STORAGE_BIT) && (dst->usage & VK_IMAGE_USAGE_SAMPLED_BIT) && !d->xoffset && !d->yoffset && uw == dst->w && uh == dst->h;
+    int direct = !enc && !scaled && (dst->usage & VK_IMAGE_USAGE_STORAGE_BIT) && (dst->usage & VK_IMAGE_USAGE_SAMPLED_BIT) && !d->xoffset && !d->yoffset && uw == dw && uh == dh;
     if (!(dst->usage & VK_IMAGE_USAGE_TRANSFER_DST_BIT)) return 0;
     // The colour through the texture's own view format: an sRGB input arrives linear, as on the console (its raw UNORM values read as linear were too bright)
-    VkImageView vcol = vka_view(src, sfmt ? sfmt : src->f.view ? src->f.view : src->f.vk, VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1, NULL);
-    VkImageView vdep = vka_view(depth, depth->f.vk, VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_DEPTH_BIT, 0, 1, 0, 1, NULL);
-    VkImageView vmv = vka_view(motion, motion->f.vk, VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1, NULL);
-    VkImageView vout = direct ? vka_view(dst, dst->f.vk, VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1, NULL) : VK_NULL_HANDLE;
+    VkImageView vcol = vka_view(src, sfmt ? sfmt : src->f.view ? src->f.view : src->f.vk, VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, sl, 1, 0, 1, NULL);
+    VkImageView vdep = vka_view(depth, depth->f.vk, VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_DEPTH_BIT, zl, 1, 0, 1, NULL);
+    VkImageView vmv = vka_view(motion, motion->f.vk, VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, ml, 1, 0, 1, NULL);
+    VkImageView vout = direct ? vka_view(dst, dst->f.vk, VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, dl, 1, 0, 1, NULL) : VK_NULL_HANDLE;
     if (!vcol || !vdep || !vmv || (direct && !vout)) { VRED_ONCE("FSR 3.1: input views (%p %p %p %p)", (void *)vcol, (void *)vdep, (void *)vmv, (void *)vout); return 0; }
 
     // Images by sizes; the old set goes once the GPU is past it
@@ -299,7 +318,7 @@ int vka_dlss_fsr3(VkCommandBuffer cb, vka_img *src, VkFormat sfmt, vka_img *dst,
     if (!R || R->rw != rw || R->rh != rh || R->uw != uw || R->uh != uh || (!direct && (!R->out.img || R->out_fmt != out_fmt))) {
         f3_res *n = res_make(rw, rh, uw, uh, out_fmt, !direct);
         if (!n) return 0;
-        if (R) vka_after(vka_fence_last() + 1, res_free, R);
+        if (R) vka_after(vka_fence_use(), res_free, R);
         F.res = R = n; F.first = 1; F.parity = 0;
     }
     if (!direct) vout = R->out.view;
@@ -332,7 +351,8 @@ int vka_dlss_fsr3(VkCommandBuffer cb, vka_img *src, VkFormat sfmt, vka_img *dst,
     else if (phases < F.phase_count) F.phase_count -= 1;
     k.jitter_phase_count = F.phase_count;
     k.delta_time = dt_ms / 1000.f > 1 ? 1 : dt_ms < 0 ? 0 : dt_ms / 1000.f;
-    k.delta_pre_exposure = 1; k.view_space_to_meters = 1;
+    const float pre = vka_dlss_pre(g);
+    k.delta_pre_exposure = reset ? 1 : pre / F.prev_pre; F.prev_pre = pre; k.view_space_to_meters = 1;
     F.frame_index = reset ? 0 : F.frame_index + 1; k.frame_index = F.frame_index;
     k.velocity_factor = 1; k.reactiveness_scale = 1; k.shading_change_scale = 1; k.accumulation_added_per_frame = 1.f / 3; k.min_disocclusion_accumulation = -1.f / 3;
     memcpy(F.prev_rs, k.render_size, 8); memcpy(F.prev_us, k.upscale_size, 8); memcpy(F.prev_jitter, k.jitter, 8);
@@ -364,15 +384,17 @@ int vka_dlss_fsr3(VkCommandBuffer cb, vka_img *src, VkFormat sfmt, vka_img *dst,
         VkBufferImageCopy bc = {.bufferOffset = F3_LUT_OFF, .imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, .imageExtent = {128, 1, 1}};
         vk.vkCmdCopyBufferToImage(cb, F.ubo, R->lut.img, VK_IMAGE_LAYOUT_GENERAL, 1, &bc);
         for (size_t i = 0; i < n; i++) if (all[i].img && &all[i] != &R->lut && &all[i] != &R->info) clear(cb, all[i].img, 0, 0);
+        clear(cb, R->ldr.img, FSR3_LDR_RANGE, 0);
     }
     clear(cb, R->prev_depth.img, 0, 0); clear(cb, R->spd_atomic.img, 0, 0); clear(cb, R->spd.img, 0, 0);
     if (reset) { clear(cb, R->acc[p].img, 0, 0); clear(cb, R->info.img, -1, 1); }
     vka_barrier(cb);
 
-    VkImageView exposure = R->info.view, cur_luma = R->luma[p].view;
+    VkImageView exposure = vka_dlss_range(g->flags, FSR3_LDR_RANGE) > 0 ? R->ldr.view : R->info.view, cur_luma = R->luma[p].view;
 #define MIP(l) R->spd.lv[(l) < R->spd.levels ? (l) : R->spd.levels - 1]
     { VkImageView v[] = {vmv, vdep, vcol, R->dmv.view, R->ddepth.view, R->prev_depth.view, R->farthest.view, cur_luma};
-      pass(cb, P_PREP, v, dc(rw, 8), dc(rh, 8), off); }
+      pass(cb, g->flags & 8 ? P_PREP : P_PREPF, v,   // NGX's DepthInverted flag
+           dc(rw, 8), dc(rh, 8), off); }
     { VkImageView v[] = {cur_luma, R->farthest.view, R->spd_atomic.view, R->info.view, MIP(0), MIP(1), MIP(2), MIP(3), MIP(4), MIP(5), R->farthest_mip1.view};
       pass(cb, P_LUMA, v, sgx, sgy, off); }
     { VkImageView v[] = {cur_luma, R->luma[q].view, R->dmv.view, exposure, R->spd_atomic.view, MIP(0), MIP(1), MIP(2), MIP(3), MIP(4), MIP(5)};
@@ -389,10 +411,12 @@ int vka_dlss_fsr3(VkCommandBuffer cb, vka_img *src, VkFormat sfmt, vka_img *dst,
     if (sharpen) { VkImageView v[] = {exposure, R->up[q].view, vout}; pass(cb, P_RCAS, v, dc(uw, 16), dc(uh, 16), off); }
 #undef MIP
     // Copy FSR 3.1's upscaled RGB into dst while preserving the input colour's alpha (sampled bilinearly with the frame's jitter, as GSR2/FSR 1 RCAS does)
+    // An output without alpha that the last pass wrote itself is finished: the copy would put the same picture back
     vka_barrier(cb);
-    if (!vka_dlss_scale_alpha(cb, direct ? vout : R->out.view, 0, 0, (int)uw, (int)uh, uw, uh,
+    if (direct && dst->f.vk == VK_FORMAT_B10G11R11_UFLOAT_PACK32) {}
+    else if (!vka_dlss_scale_alpha(cb, direct ? vout : R->out.view, 0, 0, (int)uw, (int)uh, uw, uh,
                               vcol, k.jitter[0], k.jitter[1], (int)rw, (int)rh, rw, rh,
-                              dst, 0, d->xoffset, d->yoffset, (int)ow, (int)oh, enc)) { F.parity = q; return 0; }
+                              dst, dl, d->xoffset, d->yoffset, (int)ow, (int)oh, enc)) { F.parity = q; return 0; }
     vka_barrier(cb);
     F.parity = q;
     static int noted; if (!noted++) VLOGQ(present, "DLSS replaced by FSR 3.1: %ux%u -> %ux%u%s, sharpening %s", rw, rh, uw, uh, enc ? " (then sRGB-encoded into the output)" : scaled ? " (then a linear blit to the output)" : "", sharpen ? "on" : "off");

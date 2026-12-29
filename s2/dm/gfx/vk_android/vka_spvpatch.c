@@ -6,6 +6,7 @@
 // input only a float, normalized or scaled format, and a USCALED stand-in hands the shader the bits of 5.0 instead of 5. So for a pipeline whose integer attributes feed float
 // inputs, the vertex module is rewritten: those inputs become uvec4 / ivec4 (Input variables of the integer vector type), and each load of one, or of a component through an
 // access chain, is followed by an OpBitcast back to the float type the body expects. The bits are then Maxwell's, and the attribute keeps its own integer format.
+// A location in both masks is an integer the state asks to convert (NVN's *32_UI2F and *32_I2F, which have no Vulkan format): an ivec4 whose loads go through OpConvertSToF.
 // nvn_mtl.m reaches the same bits by converting such attributes on the CPU into float32 bits (vconv_int); the Apple chain's dmsh_vin is the reverse case (integer inputs fed float formats).
 #include "vka_spvpatch.h"
 #include <stdlib.h>
@@ -13,7 +14,7 @@
 #include <stdio.h>
 
 enum { OpExtInst = 12, OpName = 5, OpMemberName = 6, OpEntryPoint = 15, OpTypeInt = 21, OpTypeFloat = 22, OpTypeVector = 23, OpTypePointer = 32, OpFunction = 54,
-       OpVariable = 59, OpLoad = 61, OpAccessChain = 65, OpInBoundsAccessChain = 66, OpDecorate = 71, OpMemberDecorate = 72, OpBitcast = 124,
+       OpVariable = 59, OpLoad = 61, OpAccessChain = 65, OpInBoundsAccessChain = 66, OpDecorate = 71, OpMemberDecorate = 72, OpBitcast = 124, OpConvertSToF = 111,
        OpDecorateId = 332, OpDecorateString = 5632, OpMemberDecorateString = 5633 };
 enum { DecLocation = 30, SCInput = 1 };
 enum { OpConstantFalse = 42, OpSpecConstantTrue = 48, OpSpecConstantFalse = 49, OpSpecConstant = 50, OpSpecConstantComposite = 51, OpSpecConstantOp = 52, DecSpecId = 1 };
@@ -27,11 +28,12 @@ static int put_n(vec_t *v, const uint32_t *x, size_t n) { for (size_t i = 0; i <
 
 uint32_t *vka_spv_vin_retype(const uint32_t *w, size_t nw, uint32_t umask, uint32_t smask, size_t *out_nw, char *err, size_t errn) {
 #define FAIL(...) do { snprintf(err, errn, __VA_ARGS__); goto fail; } while (0)
-    uint32_t *cls = NULL; vec_t o = {0};   // cls[id]: 0 untouched, 1 a retyped input or a chain into one, as uint, 2 as int (bit 4: the id is a pointer to a vec4)
+    uint32_t *cls = NULL; vec_t o = {0};   // cls[id]: 0 untouched, 1 a retyped input or a chain into one, as uint, 2 as int (bit 4: the id is a pointer to a vec4; bit 5: loads convert)
     if (nw < 5 || w[0] != 0x07230203) { snprintf(err, errn, "not SPIR-V"); return NULL; }
     uint32_t bound = w[3];
     if (!(cls = calloc(bound, 4))) { snprintf(err, errn, "out of memory"); return NULL; }
-    if ((umask | smask) == 0 || (umask & smask)) FAIL("no input, or an input both uint and int");
+    if ((umask | smask) == 0) FAIL("no input");
+    uint32_t conv = umask & smask; umask &= ~conv;
     // Pass 1: locations, the types, the Input variables
     uint32_t *loc = calloc(bound, 4); if (!loc) FAIL("out of memory");
     for (uint32_t i = 0; i < bound; i++) loc[i] = ~0u;
@@ -72,7 +74,7 @@ uint32_t *vka_spv_vin_retype(const uint32_t *w, size_t nw, uint32_t umask, uint3
         uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
         if (op == OpVariable && len >= 4 && w[i + 3] == SCInput && w[i + 2] < bound && w[i + 1] == p_in_v4f) {
             uint32_t id = w[i + 2], l = loc[id];
-            if (l < 32 && ((umask | smask) >> l & 1)) { cls[id] = (umask >> l & 1 ? 1 : 2) | 16; if (nmoved < 32) moved[nmoved++] = id; found |= 1u << l; }
+            if (l < 32 && ((umask | smask) >> l & 1)) { cls[id] = (umask >> l & 1 ? 1 : 2) | 16 | (conv >> l & 1 ? 32 : 0); if (nmoved < 32) moved[nmoved++] = id; found |= 1u << l; }
         }
         i += len;
     }
@@ -99,7 +101,7 @@ uint32_t *vka_spv_vin_retype(const uint32_t *w, size_t nw, uint32_t umask, uint3
             int vec = len == 4;
             if (!vec && len != 5) FAIL("an access chain of %u indexes into a retyped input", len - 4);
             (void)rt;
-            cls[r] = (uint32_t)(c + 1) | (vec ? 16 : 0);
+            cls[r] = (uint32_t)(c + 1) | (vec ? 16 : 0) | (cls[w[i + 3]] & 32);
             if (!put_n(&o, in, len)) FAIL("out of memory");
             o.w[o.n - len + 1] = p_in[c][vec];
             i += len; continue;
@@ -109,7 +111,7 @@ uint32_t *vka_spv_vin_retype(const uint32_t *w, size_t nw, uint32_t umask, uint3
             uint32_t ft = w[i + 1], r = w[i + 2], tmp = nb++;
             if (!put_n(&o, in, len)) FAIL("out of memory");
             o.w[o.n - len + 1] = vec ? t_v[c] : t_s[c]; o.w[o.n - len + 2] = tmp;
-            uint32_t x[4] = {4u << 16 | OpBitcast, ft, r, tmp}; if (!put_n(&o, x, 4)) FAIL("out of memory");
+            uint32_t x[4] = {4u << 16 | (cls[w[i + 3]] & 32 ? OpConvertSToF : OpBitcast), ft, r, tmp}; if (!put_n(&o, x, 4)) FAIL("out of memory");
             i += len; continue;
         }
         // Any other use of a retyped variable or chain (a call argument, a copy): not understood, refused. Debug names, decorations and the entry point's interface are fine
@@ -126,6 +128,119 @@ fail:
     free(cls); free(o.w);
     return NULL;
 #undef FAIL
+}
+
+// vka_spv_gs_input: a Maxwell geometry shader's header does not say what primitive it takes (the draw does), so every library module declares triangles, and a pipeline that
+// feeds one points or lines is invalid: nothing or garbage is drawn. The module for primitives of n vertices has that input mode and per-vertex input arrays of n. Refused: a
+// module that reads a vertex the primitive does not have (the translator's passthrough of three vertices among them), an array type also used for something else
+static const uint32_t GS_IN[5][2] = {{19, 1}, {20, 2}, {21, 4}, {22, 3}, {23, 6}};   // ExecutionMode, vertices
+int vka_spv_gs_vertices(const uint32_t *w, size_t nw) {
+    enum { OpExecutionMode = 16 };
+    for (size_t i = 5; i + 2 < nw && w[i] >> 16; i += w[i] >> 16) {
+        if ((w[i] & 0xffff) == OpFunction) break;
+        if ((w[i] & 0xffff) == OpExecutionMode) for (int k = 0; k < 5; k++) if (w[i + 2] == GS_IN[k][0]) return (int)GS_IN[k][1];
+    }
+    return 0;
+}
+// Whether word j of an instruction in a function can name a pointer (logical addressing, SPIR-V 2.16.1). Any other word may equal the input's id by chance: a switch's case, a storage class
+static int may_point(uint32_t op, uint32_t j) {
+    enum { OpCall = 57, OpLoad = 61, OpStore = 62, OpCopyMemory = 63, OpCopyObject = 83, OpSelect = 169, OpPhi = 245 };
+    return op == OpAccessChain || op == OpInBoundsAccessChain || op == OpLoad || op == OpCopyObject ? j == 3 : op == OpStore || op == OpCopyMemory ? j <= 2 :
+           op == OpCall ? j >= 4 : op == OpExtInst || op == OpSelect ? j >= 5 : op == OpPhi && j >= 3;
+}
+// With least, inspect only: the smallest primitive every read fits, none where an index is computed or an array's length unknown. A draw is rewritten in both cases: its game picked the primitive
+static uint32_t *gs_input(int *least, const uint32_t *w, size_t nw, uint32_t n, size_t *out_nw, char *err, size_t errn) {
+#define FAIL(...) do { snprintf(err, errn, __VA_ARGS__); goto fail; } while (0)
+    enum { OpExecutionMode = 16, OpTypeArray = 28, OpConst = 43, OpConstNull = 46, IsArray = 1, IsInput = 2, IsOther = 4, IsVar = 8, Literal = 16, Unknown = 32 };
+    int body = 0; uint32_t minimum = 1;
+    vec_t o = {0}; uint32_t *cv = NULL, *ty = NULL; uint8_t *f = NULL; uint32_t have = (uint32_t)vka_spv_gs_vertices(w, nw), mode = 0, u32 = 0, len_id = 0;
+    for (int k = 0; k < 5; k++) if (GS_IN[k][1] == n) mode = GS_IN[k][0];
+    if (nw < 6 || w[0] != 0x07230203 || w[nw - 1] != (1u << 16 | 56) || !w[3] || w[3] > 1u << 22) FAIL("bad geometry module");
+    if (!have || (!least && !mode)) FAIL("no input primitive of %u vertices", n);
+    uint32_t bound = w[3]; cv = calloc(bound, 4); ty = calloc(bound, 4); f = calloc(bound, 1); if (!cv || !ty || !f) FAIL("out of memory");
+    for (size_t i = 5; i < nw;) {   // the arrays behind Input pointers, and what else uses them; ty: an array's length id, a pointer's pointee, a variable's array
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16; const uint32_t *x = w + i;
+        if (!len || i + len > nw) FAIL("bad instruction at word %zu", i);
+        if ((op == OpTypeInt || op == OpVariable) && len < 4) FAIL("short instruction");
+        if (op == OpExecutionMode && len < 3) FAIL("short execution mode");
+        int ids = op == OpTypeInt ? 1 : op == OpConst || op == OpConstNull || op == OpVariable ? 2 : op == OpTypeArray ? 3 : 0;   // (leading operands that are ids indexed below)
+        for (int k = 1; k <= ids; k++) if ((uint32_t)k >= len || x[k] >= bound) FAIL("bad id");
+        if (op == OpTypePointer && (len < 4 || x[1] >= bound)) FAIL("bad id");
+        if (op == OpTypeInt && x[2] == 32 && !x[3]) u32 = x[1];
+        else if (op == OpConst && len == 4) { cv[x[2]] = x[3]; f[x[2]] = Literal; }
+        else if (op == OpConstNull) f[x[2]] = Literal;
+        else if (op == OpTypeArray) f[x[1]] = cv[x[3]] == have ? IsArray : Unknown;
+        else if (op == OpTypePointer && x[3] < bound) { ty[x[1]] = x[3]; f[x[3]] |= x[2] == SCInput ? IsInput : IsOther; }
+        else if (op == OpVariable && x[3] == SCInput) {
+            if (least && f[ty[x[1]]] & Unknown) FAIL("unknown input array length");
+            if (f[ty[x[1]]] & IsArray) f[x[2]] |= IsVar;
+        } else if (op == OpFunction) body = 1;
+        // Any other use of the array pointer (copy, call, whole load) or a nonliteral first index
+        // could select any vertex. Later indices address members within that vertex.
+        if (body) for (uint32_t j = 1; j < len; j++) if (may_point(op, j) && x[j] < bound && (f[x[j]] & IsVar)) {
+            if ((op != OpAccessChain && op != OpInBoundsAccessChain) || len < 5 || x[4] >= bound || !(f[x[4]] & Literal)) {
+                if (least) FAIL("unknown geometry input index");
+                continue;
+            }
+            uint32_t v = cv[x[4]];
+            if (v >= (least ? 6 : n)) FAIL("it reads vertex %u of a primitive of %u", v, n);
+            if (minimum <= v) minimum = v + 1;
+        }
+        i += len;
+    }
+    for (uint32_t v = 0; v < bound; v++) if (f[v] & IsArray && f[v] & IsInput && f[v] & IsOther) FAIL("an input array type with other uses");
+    if (!body || !u32) FAIL("missing function or uint type");
+    if (least) { *least = (int)(minimum == 5 ? 6 : minimum); goto fail; }
+    if (!put_n(&o, w, 5)) FAIL("out of memory");
+    for (size_t i = 5; i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16, at = 0, to = 0;
+        if (op == OpExecutionMode) for (int k = 0; k < 5; k++) if (w[i + 2] == GS_IN[k][0]) { at = 2; to = mode; }
+        if (op == OpTypeArray && (f[w[i + 1]] & (IsArray | IsInput)) == (IsArray | IsInput)) {
+            if (!len_id) { len_id = bound; uint32_t x[4] = {4u << 16 | OpConst, u32, len_id, n}; if (!put_n(&o, x, 4)) FAIL("out of memory"); }
+            at = 3; to = len_id;
+        }
+        if (!put_n(&o, w + i, len)) FAIL("out of memory");
+        if (at) o.w[o.n - len + at] = to;
+    }
+    o.w[3] = bound + 1; free(cv); free(ty); free(f); *out_nw = o.n; return o.w;
+fail:
+    free(cv); free(ty); free(f); free(o.w); return NULL;
+#undef FAIL
+}
+int vka_spv_gs_min(const uint32_t *w, size_t nw) {
+    int least = 0;
+    gs_input(&least, w, nw, 0, NULL, NULL, 0);
+    return least;
+}
+uint32_t *vka_spv_gs_input(const uint32_t *w, size_t nw, uint32_t n, size_t *out_nw, char *err, size_t errn) {
+    return gs_input(NULL, w, nw, n, out_nw, err, errn);
+}
+int vka_spv_builtin(const uint32_t *w, size_t nw, uint32_t builtin) {
+    enum { DecBuiltIn = 11 };
+    for (size_t i = 5; i < nw && w[i] >> 16 && i + (w[i] >> 16) <= nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, at = op == OpDecorate ? 2 : 3;
+        if (op == OpFunction) break;
+        if ((op == OpDecorate || op == OpMemberDecorate) && w[i] >> 16 == at + 2 && w[i + at] == DecBuiltIn && w[i + at + 1] == builtin) return 1;
+    }
+    return 0;
+}
+
+// vka_spv_dual_source: NVN's SRC1 blend factors read colour output 1 as target 0's second source, Vulkan only one at Location 0, Index 1. *w (malloc'd, *nw words) with that
+// output moved there (one OpDecorate more). 0: no output at Location 1 (a module already made so among them), nothing changed
+int vka_spv_dual_source(uint32_t **w, size_t *nw) {
+    enum { DecIndex = 32, SCOutput_ = 3 };
+    const uint32_t *in = *w; size_t n = *nw; if (n < 5 || in[0] != 0x07230203) return 0;
+    for (size_t v = 5; v < n && in[v] >> 16; v += in[v] >> 16) {
+        if ((in[v] & 0xffff) != OpVariable || in[v] >> 16 < 4 || v + 4 > n || in[v + 3] != SCOutput_) continue;
+        for (size_t i = 5; i < v && in[i] >> 16; i += in[i] >> 16) {
+            if (in[i] != (4u << 16 | OpDecorate) || in[i + 1] != in[v + 2] || in[i + 2] != DecLocation || in[i + 3] != 1) continue;
+            uint32_t *o = malloc((n + 4) * 4); if (!o) return 0;
+            const uint32_t x[4] = {4u << 16 | OpDecorate, in[v + 2], DecIndex, 1};
+            memcpy(o, in, (i + 4) * 4); o[i + 3] = 0; memcpy(o + i + 4, x, sizeof x); memcpy(o + i + 8, in + i + 4, (n - i - 4) * 4);
+            free(*w); *w = o; *nw = n + 4; return 1;
+        }
+    }
+    return 0;
 }
 
 // vka_spv_subgroup_single: subgroup operations in a stage the device has none for. The Adreno 840 lists subgroup operations for the fragment and compute stages only
@@ -166,6 +281,48 @@ int vka_spv_workgroup_used(const uint32_t *w, size_t nw) {
         i += len;
     }
     return 0;
+}
+int vka_spv_pixel_cuts(const uint32_t *w, size_t nw) {
+    enum { DepthReplacing = 12, ScInput = 1, ScOutput = 3, ScPrivate = 6, ScFunction = 7 }; int cuts = 0;
+    if (nw < 5 || w[0] != 0x07230203 || !w[3] || w[3] > nw) return VKA_CUTS_ALL;
+    uint8_t *own = calloc(w[3], 1);   // pointers to the invocation's own variables: a store through any other reaches memory
+    if (!own) return VKA_CUTS_ALL;
+    for (size_t i = 5; i < nw && cuts < VKA_CUTS_ALL;) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+        if (!len || i + len > nw) { cuts = VKA_CUTS_ALL; break; }
+        if (op == 252 || op == 4416 || op == 5380) cuts += cuts < VKA_CUTS_WRITE - 1;   // OpKill, OpTerminateInvocation, OpDemoteToHelperInvocation
+        else if (op == 16 && len >= 3 && w[i + 2] == DepthReplacing) cuts = VKA_CUTS_ALL;   // OpExecutionMode
+        else if (op == OpDecorate && len >= 4 && w[i + 2] == DecBuiltIn && w[i + 3] >= 18 && w[i + 3] <= 20) cuts = VKA_CUTS_ALL;   // SampleId, SamplePosition, SampleMask
+        else if (op == 59 && len >= 4 && w[i + 2] < w[3]) own[w[i + 2]] = w[i + 3] == ScOutput || w[i + 3] == ScPrivate || w[i + 3] == ScFunction;   // OpVariable
+        else if ((op == 65 || op == 66) && len >= 4 && w[i + 2] < w[3] && w[i + 3] < w[3]) own[w[i + 2]] = own[w[i + 3]];   // OpAccessChain, OpInBoundsAccessChain
+        else if ((op == 62 && (len < 3 || w[i + 1] >= w[3] || !own[w[i + 1]])) || op == 99 || op == 63 || op == 64   // OpStore, OpImageWrite, OpCopyMemory(Sized)
+                 || (op >= 228 && op <= 235) || op == 242 || op == 6035) cuts = VKA_CUTS_WRITE;   // atomics but the load and those a repeat changes nothing in: minimum, maximum, and, or (236 to 241)
+        i += len;
+    }
+    free(own);
+    return cuts;
+}
+int vka_spv_srgb_opaque(const uint32_t *w, size_t nw) {
+    enum { OpImageWrite = 99 };
+    static const float want[] = {0.04045f, 1 / 12.92f, 1 / 1.055f, 2.4f}, encode = 0.0031308f, one = 1;
+    if (nw < 5 || w[0] != 0x07230203 || !w[3] || w[3] > nw) return 0;   // (an id is made by an instruction of its own, so the bound is below the words)
+    uint32_t *last = calloc(w[3], sizeof *last);   // the fourth component's id of each vector of four built here
+    if (!last) return 0;
+    uint32_t f32 = 0, ones = 0; unsigned seen = 0; int writes = 0, ok = 1;
+    for (size_t i = 5; ok && i < nw;) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+        if (!len || i + len > nw) { ok = 0; break; }
+        if (op == OpTypeFloat && len >= 3 && w[i + 2] == 32) f32 = w[i + 1];
+        else if (op == OpConstant && len == 4 && w[i + 1] == f32) {   // (an integer can have the bits of 1.0)
+            for (int k = 0; k < 4; k++) if (!memcmp(&w[i + 3], &want[k], 4)) seen |= 1u << k;
+            if (!memcmp(&w[i + 3], &encode, 4)) ok = 0;
+            if (!memcmp(&w[i + 3], &one, 4)) ones = w[i + 2];
+        } else if (op == OpCompositeConstruct && len == 7 && w[i + 2] < w[3]) last[w[i + 2]] = w[i + 6];
+        else if (op == OpImageWrite && len >= 4) { writes++; if (!ones || w[i + 3] >= w[3] || last[w[i + 3]] != ones) ok = 0; }
+        i += len;
+    }
+    free(last);
+    return ok && writes && seen == 15;
 }
 uint32_t *vka_spv_subgroup_single(const uint32_t *w, size_t nw, size_t *out_nw, int *changed, char *err, size_t errn) {
 #define FAIL(...) do { snprintf(err, errn, __VA_ARGS__); goto fail; } while (0)
@@ -522,7 +679,7 @@ fail:
 // specialization constants made plain constants reads its lanes right: SpecId spec_id takes value (a bool one: nonzero is true), the others keep their defaults, and the SpecId
 // decorations are dropped. A malloc'd copy (*out_nw words); NULL when the module reads no lane built-in or has no SpecId (nothing to do), or has a specialization constant
 // composite or operation (not folded here)
-uint32_t *vka_spv_spec_freeze(const uint32_t *w, size_t nw, uint32_t spec_id, uint32_t value, size_t *out_nw) {
+static uint32_t *spec_fold(const uint32_t *w, size_t nw, uint32_t spec_id, uint32_t value, int any, size_t *out_nw) {
     if (nw < 5 || w[0] != 0x07230203) return NULL;
     enum { MAXSPEC = 16 }; uint32_t sid[MAXSPEC], sval[MAXSPEC]; int ns = 0, lane = 0;
     for (size_t i = 5; i < nw;) {
@@ -533,7 +690,7 @@ uint32_t *vka_spv_spec_freeze(const uint32_t *w, size_t nw, uint32_t spec_id, ui
         else if (op == OpSpecConstantComposite || op == OpSpecConstantOp) return NULL;
         i += len;
     }
-    if (!lane || !ns) return NULL;
+    if ((!lane && !any) || !ns) return NULL;
     uint32_t *o = malloc(nw * 4); if (!o) return NULL;
     size_t n = 0; memcpy(o, w, 5 * 4); n = 5;
     for (size_t i = 5; i < nw;) {
@@ -550,6 +707,8 @@ uint32_t *vka_spv_spec_freeze(const uint32_t *w, size_t nw, uint32_t spec_id, ui
     }
     *out_nw = n; return o;
 }
+uint32_t *vka_spv_spec_freeze(const uint32_t *w, size_t nw, uint32_t spec_id, uint32_t value, size_t *out_nw) { return spec_fold(w, nw, spec_id, value, 0, out_nw); }
+uint32_t *vka_spv_spec_fold(const uint32_t *w, size_t nw, uint32_t spec_id, uint32_t value, size_t *out_nw) { return spec_fold(w, nw, spec_id, value, 1, out_nw); }
 
 // vka_spv_img_retype: shader images and textures the translator types as float, bound to textures of an integer format. On Maxwell / Ampere a formatted surface access
 // (SULD.P / SUST.P) and a texture fetch move 32-bit registers, and the bound texture's format decides how their bits are read and written: a float typed shader that packs RGB9E5
@@ -850,6 +1009,42 @@ fail:
 #undef FAIL
 }
 
+uint32_t *vka_spv_point_size(const uint32_t *w, size_t nw, float size, size_t *out_nw, char *err, size_t errn) {
+    enum { BIPointSize = 1 };
+    vec_t o = {0}; const char *why = "out of memory"; err[0] = 0;
+    if (nw < 5 || w[0] != 0x07230203) { snprintf(err, errn, "not SPIR-V"); return NULL; }
+    if (vka_spv_builtin(w, nw, BIPointSize)) return NULL;
+    uint32_t t_f = 0, entry = 0, ptr = w[3], val = ptr + 1, var = ptr + 2, bits; memcpy(&bits, &size, 4);
+    int state = 0, decorated = 0, declared = 0;   // state: 1 in the entry function, 2 past its first label, 3 stored
+    if (!put_n(&o, w, 5)) goto fail;
+    o.w[3] += 3;
+    for (size_t i = 5; i < nw;) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+        if (!len || i + len > nw) { why = "bad instruction"; goto fail; }
+        if (op == OpTypeFloat && len >= 3 && w[i + 2] == 32) t_f = w[i + 1];
+        if (op == OpDecorate && !decorated) { decorated = 1; if (!put_n(&o, (uint32_t[]){4u << 16 | OpDecorate, var, DecBuiltIn, BIPointSize}, 4)) goto fail; }
+        if (op == OpFunction) {
+            if (!declared) {
+                declared = 1; if (!t_f || !entry || !decorated) { why = "no float type, entry point or decorations"; goto fail; }
+                if (!put_n(&o, (uint32_t[]){4u << 16 | OpTypePointer, ptr, SCOutput, t_f, 4u << 16 | OpConstant, t_f, val, bits, 4u << 16 | OpVariable, ptr, var, SCOutput}, 12)) goto fail;
+            }
+            if (len >= 3 && w[i + 2] == entry) state = 1;
+        } else if (state == 1 && op == OpLabel) state = 2;
+        else if (state == 2 && op != OpVariable) { state = 3; if (!put_n(&o, (uint32_t[]){3u << 16 | OpStore, var, val}, 3)) goto fail; }
+        size_t at = o.n; if (!put_n(&o, w + i, len)) goto fail;
+        if (op == OpEntryPoint && !entry) {
+            if (w[i + 1] != 0) { why = "not a vertex shader"; goto fail; }
+            entry = w[i + 2]; if (!put(&o, var)) goto fail;
+            o.w[at] = (len + 1) << 16 | OpEntryPoint;
+        }
+        i += len;
+    }
+    if (state != 3) { why = "no entry function"; goto fail; }
+    *out_nw = o.n; return o.w;
+fail:
+    snprintf(err, errn, "%s", why); free(o.w); return NULL;
+}
+
 // vka_spv_gs_link: the pixel shader's inputs a geometry shader does not write. A passthrough geometry shader (SPH word 0 bit 24) hands the rasterizer its input primitive
 // with every vertex attribute as the vertex shader wrote it; the device has no SPV_NV_geometry_shader_passthrough, so the translator emits the vertices itself
 // (EmitterContext gs_passthrough false) and copies the attributes the next stage reads, which it learns only from a linked pixel shader (AttributeUsage.PassthroughAttributes,
@@ -892,8 +1087,10 @@ static uint32_t smod_sig(const spvmod_t *m, uint32_t t) {
     if (m->op[t] == OpTypeInt && m->a1[t] == 32) return (m->a2[t] ? 2u : 3u) << 4 | n;
     return 0;
 }
-void vka_spv_vin_arrays(const uint32_t *w, size_t nw, uint32_t *mask, uint64_t *types) {
+void vka_spv_vin_arrays(const uint32_t *w, size_t nw, uint32_t *mask, uint64_t *types, uint32_t *outputs) {
     spvmod_t m;
+    uint32_t out = 0;
+    *outputs = ~0u;
     if (nw < 5 || w[3] > 0x3fffff) return;   // SPIR-V ID bound limit
     if (!smod_open(&m, w, nw)) { smod_close(&m); return; }
     for (size_t i = 5; i < nw; i += w[i] >> 16) {
@@ -901,11 +1098,13 @@ void vka_spv_vin_arrays(const uint32_t *w, size_t nw, uint32_t *mask, uint64_t *
         if (op == OpFunction) break;
         if (op != OpDecorate || len != 4 || w[i + 2] != DecLocation) continue;
         uint32_t var = w[i + 1], loc = w[i + 3];
-        if (var >= m.bound || loc >= 32 || m.op[var] != OpVariable || m.a2[var] != SCInput) continue;
+        if (var >= m.bound || loc >= 32 || m.op[var] != OpVariable) continue;
+        int output = m.a2[var] == SCOutput;
+        if (!output && m.a2[var] != SCInput) continue;
         uint32_t ptr = m.a1[var];
-        if (ptr >= m.bound || m.op[ptr] != OpTypePointer) continue;
+        if (ptr >= m.bound || m.op[ptr] != OpTypePointer) { if (output) out = ~0u; continue; }
         uint32_t type = m.a2[ptr];
-        if (type >= m.bound || m.op[type] != OpTypeArrayL) continue;
+        if (!output && (type >= m.bound || m.op[type] != OpTypeArrayL)) continue;
 
         uint32_t count = 1;
         for (unsigned depth = 0; type < m.bound && m.op[type] == OpTypeArrayL; depth++) {
@@ -917,6 +1116,11 @@ void vka_spv_vin_arrays(const uint32_t *w, size_t nw, uint32_t *mask, uint64_t *
             type = m.a1[type];
         }
         uint32_t sig = smod_sig(&m, type);
+        if (output) {
+            if (!sig) out = ~0u;
+            else for (uint32_t l = loc; l < loc + count; l++) out |= 1u << l;
+            continue;
+        }
         if (!sig) continue;
         uint64_t kind = (sig >> 4) - 1;   // packed classes are float = 0, sint = 1, uint = 2
         for (uint32_t l = loc; l < loc + count; l++) {
@@ -924,6 +1128,7 @@ void vka_spv_vin_arrays(const uint32_t *w, size_t nw, uint32_t *mask, uint64_t *
             *types = (*types & ~(3ull << (2 * l))) | (kind << (2 * l));
         }
     }
+    *outputs = out;
     smod_close(&m);
 }
 // The user Input or Output variables (sc) by Location: sig[loc] their type's signature (0 none, 0xff a location whose variable has another type or a Component)
@@ -1171,8 +1376,10 @@ fail:
 // writes all of the variable's components, a chain with a constant index its component, any other use of the variable (a chain with a variable index, a copy, a call) all
 // of them; a component the variable does not have (a vec3 output at an RGBA target) is never written. 0 = done; -1 when the module is not read (outputs split by Component
 // decorations, not SPIR-V): the caller then masks nothing more than before
-int vka_spv_fout_comps(const uint32_t *w, size_t nw, uint8_t comp[8]) {
+int vka_spv_fout_comps(const uint32_t *w, size_t nw, uint8_t comp[8], uint32_t *inputs) {
     enum { DecComponent = 2 };
+    uint32_t in = 0;
+    *inputs = 0;
     memset(comp, 0, 8);
     if (nw < 5 || w[0] != 0x07230203) return -1;
     uint32_t bound = w[3];
@@ -1190,6 +1397,10 @@ int vka_spv_fout_comps(const uint32_t *w, size_t nw, uint8_t comp[8]) {
         else if (op == OpTypeVector && len >= 4 && w[i + 2] < bound && ty[w[i + 2]] && w[i + 1] < bound) ty[w[i + 1]] = w[i + 3];
         else if (op == OpTypePointer && len >= 4 && w[i + 2] == SCOutput && w[i + 1] < bound) ptee[w[i + 1]] = w[i + 3];
         else if (op == OpConstant && len >= 4 && w[i + 2] < bound) { isc[w[i + 2]] = 1; cval[w[i + 2]] = w[i + 3]; }
+        else if (op == OpVariable && len >= 4 && w[i + 3] == SCInput && w[i + 2] < bound) {
+            uint32_t l = loc[w[i + 2]];
+            if (l < 32) in |= 1u << l;
+        }
         else if (op == OpVariable && len >= 4 && w[i + 3] == SCOutput && w[i + 1] < bound && w[i + 2] < bound) {
             uint32_t id = w[i + 2], l = loc[id], pt = ptee[w[i + 1]], n = pt < bound ? ty[pt] : 0;
             if (l < 8 && n >= 1 && n <= 4) { var[id] = 1; var_of[l] = id; ncomp_of[l] = n; if (len > 4) comp[l] = (uint8_t)((1u << n) - 1); }   // (an initializer writes them all)
@@ -1199,7 +1410,7 @@ int vka_spv_fout_comps(const uint32_t *w, size_t nw, uint8_t comp[8]) {
     (void)t_f32;
     for (size_t i = 5; i < nw;) {
         uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
-        if (op != OpVariable && op != OpDecorate && op != OpName && op != OpEntryPoint && op != OpLoad && op != OpConstant && op > 17) {   // (not the literals of debug, mode and constant instructions)
+        if (op != OpVariable && op != OpDecorate && op != OpMemberDecorate && op != OpName && op != OpEntryPoint && op != OpLoad && op != OpConstant && op > 17) {   // (not the literals of debug, mode and constant instructions)
             int chain = (op == OpAccessChain || op == OpInBoundsAccessChain) && len >= 5;
             for (uint32_t k = 1; k < len; k++) {
                 uint32_t id = w[i + k]; if (id >= bound || !var[id]) continue;
@@ -1211,6 +1422,7 @@ int vka_spv_fout_comps(const uint32_t *w, size_t nw, uint8_t comp[8]) {
         i += len;
     }
     (void)var_of;
+    *inputs = in;
     rc = 0;
 out:
     free(loc); free(ty); free(ptee); free(cval); free(isc); free(var);
@@ -1236,7 +1448,9 @@ static int pf_lit(uint32_t op, uint32_t k) {
     switch (op) {
     case OpExtInst: return k == 4;
     case OpLoad: return k >= 4;
-    case OpStore: return k >= 3;
+    case OpStore: case 63: return k >= 3;           // (63, 64: OpCopyMemory, OpCopyMemorySized)
+    case 64: return k >= 4;
+    case 99: return k == 4;                         // OpImageWrite: its operands' mask
     case 79: return k >= 5;                         // OpVectorShuffle: its components
     case 81: return k >= 4;                         // OpCompositeExtract: its indices
     case 82: return k >= 5;                         // OpCompositeInsert
@@ -1250,6 +1464,40 @@ static int pf_lit(uint32_t op, uint32_t k) {
     }
 }
 static int pf_mem_write(uint32_t op) { return op == OpStore || op == OpCopyMemory || op == OpCopyMemorySized || (op >= 228 && op <= 242) || op == 5614 || op == 5615 || op == 6035; }
+// Reads whose ID is known in an earlier block than theirs: the bitmap is asked right behind the ID, so the answer is there when the read's block ends. root: the value the ID
+// comes from by single steps (a cast, a mask, a clamp with constants); step: those, done again there. Only the answer, one bool, lives on to the read. The load stays an
+// ordinary one: through a read-only view the texture cache would answer "clear" for the rest of the pass and every pixel would write
+enum { PH_MAX = 32, PH_STEPS = 6 };
+typedef struct { size_t site, step[PH_STEPS]; uint32_t root, clr; int n, same; } pf_early;   // same: the entry whose answer it shares, else its own
+static uint32_t pf_step(const uint32_t *x, const uint8_t *cst, uint32_t bound) {   // the one value x makes its result from, 0: not a single step
+    uint32_t op = x[0] & 0xffff, len = x[0] >> 16, a = 0, b = 0;
+    if ((op == OpBitcast || op == OpCopyObject) && len == 4) return x[3];
+    if ((op == PF_BitwiseAnd || op == PF_ShiftRightLogical) && len == 5) a = x[3], b = x[4];
+    else if (op == 12 && len == 7 && x[4] == 38) a = x[5], b = x[6];   // (GLSL.std.450 UMin)
+    return b < bound && cst[b] ? a : 0;
+}
+static int pf_ahead(const uint32_t *w, size_t nw, size_t first_fn, const uint8_t *pool, pf_early *h) {
+    uint32_t bound = w[3], blk = 0; int n = 0; size_t *at = calloc(bound, sizeof *at); uint32_t *in = calloc(bound, 4); uint8_t *cst = calloc(bound, 1);
+    if (at && in && cst) for (size_t i = 5; i < nw; i += w[i] >> 16) {
+        const uint32_t *x = w + i; uint32_t op = x[0] & 0xffff, len = x[0] >> 16;
+        if (i < first_fn) { if (op == OpConstant && len == 4 && x[2] < bound) cst[x[2]] = 1; continue; }
+        if (op == OpLabel) { blk = x[1]; continue; }
+        if (op == OpFunction || op == 55 || no_result(op) || len < 3 || x[2] >= bound) continue;   // (55: a parameter)
+        at[x[2]] = i; in[x[2]] = blk;
+        if ((op != OpAccessChain && op != OpInBoundsAccessChain) || len != 5 || x[3] >= bound || !pool[x[3]] || n == PH_MAX) continue;
+        pf_early *e = h + n; *e = (pf_early){.site = i, .same = n}; uint32_t v = x[4];
+        for (uint32_t p; v < bound && at[v] && in[v] == blk && e->n < PH_STEPS && (p = pf_step(w + at[v], cst, bound)); v = p) e->step[e->n++] = at[v];
+        if (v >= bound || !at[v] || in[v] == blk || (w[at[v]] & 0xffff) == OpPhi) continue;
+        e->root = v;
+        for (int k = 0; k < n && e->same == n; k++) {
+            int eq = h[k].root == v && h[k].n == e->n;
+            for (int j = 0; eq && j < e->n; j++) { const uint32_t *a = w + h[k].step[j], *b = w + e->step[j]; uint32_t l = a[0] >> 16; eq = a[0] == b[0] && a[1] == b[1] && (l == 4 || (l == 7 ? a[3] == b[3] && a[4] == b[4] && a[6] == b[6] : a[4] == b[4])); }
+            if (eq) e->same = h[k].same;
+        }
+        n++;
+    }
+    free(at); free(in); free(cst); return n;
+}
 static int pf_pass(const uint32_t *w, size_t nw, uint32_t set, uint32_t tex_binding, uint32_t fb_set, uint32_t fb_binding, unsigned flags, uint32_t alpha_spec, const uint32_t *last, uint32_t *rec, vec_t *o,
                    int *sites, int *early, char *err, size_t errn) {
 #define FAIL(...) do { snprintf(err, errn, __VA_ARGS__); goto fail; } while (0)
@@ -1308,7 +1556,7 @@ static int pf_pass(const uint32_t *w, size_t nw, uint32_t set, uint32_t tex_bind
     int exports = depth_mode;
     for (uint32_t id = 1; id < bound; id++) if (bi[id] && vsc[id] == SCOutput + 1 && (bi[id] - 1 == PF_BIFragDepth || bi[id] - 1 == PF_BISampleMask || bi[id] - 1 == PF_BIStencilRef)) exports = 1;
     // Early tests give the result late ones do: kind 1 always, kind 2 when the alpha test is off (its one discard, under the alpha_spec constant, the only one), 0 never
-    int kind = model != PF_Fragment || has_early || exports || mem_writes ? 0 : !kill ? 1 : kill == 1 && aspec ? 2 : 0;
+    int kind = model != PF_Fragment || has_early || exports || mem_writes ? 0 : !kill || (flags & VKA_PFB_KILL) ? 1 : kill == 1 && aspec ? 2 : 0;
     int add_early = (flags & VKA_PFB_EARLY) && kind;
     if (first_annot > first_fn) first_annot = first_fn;
     // New ids, in the same order in both passes: missing types, the buffer's types and variable, the constants; then each site's
@@ -1316,7 +1564,30 @@ static int pf_pass(const uint32_t *w, size_t nw, uint32_t set, uint32_t tex_bind
     uint32_t mk_pu = p_uni_u32 && !mk_u32 ? 0 : nb++; if (mk_pu) p_uni_u32 = mk_pu;
     uint32_t rta = nb++, st = nb++, pst = nb++, fbv = nb++, c0 = nb++, c1 = nb++, c5 = nb++, c31 = nb++, cmask = nb++;
     if (!put_n(o, w, 5)) FAIL("out of memory");
-    uint32_t cur = 0, cur_orig = 0, done[16]; int ndone = 0, in_fn = 0;
+    uint32_t cur_orig = 0, done[16]; int ndone = 0, in_fn = 0;
+    pf_early ah[PH_MAX]; int nah = flags & VKA_PFB_AHEAD ? pf_ahead(w, nw, first_fn, pool, ah) : 0;
+    // The bitmap's word (a pointer) and bit for the ID v of type ty
+#define PF_WORD(v, ty, p_, bit_) do { uint32_t iu = (v); \
+        if ((ty) != t_u32) { iu = nb++; uint32_t c_[] = {4u << 16 | OpBitcast, t_u32, iu, (v)}; if (!put_n(o, c_, 4)) FAIL("out of memory"); } \
+        uint32_t m = nb++, wi = nb++, bt = nb++; bit_ = nb++; p_ = nb++; \
+        uint32_t y_[] = {5u << 16 | PF_BitwiseAnd, t_u32, m, iu, cmask, 5u << 16 | PF_ShiftRightLogical, t_u32, wi, m, c5, 5u << 16 | PF_BitwiseAnd, t_u32, bt, m, c31, \
+                         5u << 16 | PF_ShiftLeftLogical, t_u32, bit_, c1, bt, 6u << 16 | OpAccessChain, p_uni_u32, p_, fbv, c0, wi}; \
+        if (!put_n(o, y_, sizeof y_ / 4)) FAIL("out of memory"); } while (0)
+    enum { PF_LogicalOr = 166, PF_PEND = 32 }; struct { uint32_t p, bit, clr, x; } pend[PF_PEND]; int npend = 0;   // the block's reads whose bit is still to be set
+    // Sets the bits of the waiting reads that are still clear, behind one branch
+#define PF_FLUSH() do { \
+    uint32_t any = pend[0].clr, a = nb++, l = nb++; \
+    for (int k = 1; k < npend; k++) { uint32_t y[] = {5u << 16 | PF_LogicalOr, t_bool, nb, any, pend[k].clr}; any = nb++; if (!put_n(o, y, 5)) FAIL("out of memory"); } \
+    uint32_t z[] = {3u << 16 | OpSelectionMerge, l, 0, 4u << 16 | OpBranchConditional, any, a, l, 2u << 16 | OpLabel, a}; if (!put_n(o, z, sizeof z / 4)) FAIL("out of memory"); \
+    for (int k = 0; k < npend; k++) { \
+        if (pend[k].x) PF_WORD(pend[k].x, rt[pend[k].x], pend[k].p, pend[k].bit); \
+        uint32_t bit = pend[k].bit; \
+        if (npend > 1) { uint32_t y[] = {6u << 16 | OpSelect, t_u32, nb, pend[k].clr, bit, c0}; bit = nb++; if (!put_n(o, y, 6)) FAIL("out of memory"); } \
+        uint32_t y[] = {7u << 16 | PF_AtomicOr, t_u32, nb++, pend[k].p, c1, c0, bit}; if (!put_n(o, y, 7)) FAIL("out of memory"); \
+    } \
+    uint32_t e[] = {2u << 16 | OpBranch, l, 2u << 16 | OpLabel, l}; if (!put_n(o, e, 4)) FAIL("out of memory"); \
+    npend = 0; if (rec && cur_orig < bound) rec[cur_orig] = l; \
+    } while (0)
     for (size_t i = 5; i < nw;) {
         uint32_t op = w[i] & 0xffff, len = w[i] >> 16; const uint32_t *in = w + i;
         if (op == OpEntryPoint && w[1] >= 0x10400) {   // SPIR-V 1.4 on: every global variable the entry point uses is in its interface
@@ -1345,7 +1616,12 @@ static int pf_pass(const uint32_t *w, size_t nw, uint32_t set, uint32_t tex_bind
             uint32_t x[] = {3u << 16 | OpExecutionMode, in[2], PF_EarlyFragmentTests}; if (!put_n(o, x, 3)) FAIL("out of memory");
             i += len; continue;
         }
-        if (op == OpLabel) { cur = cur_orig = in[1]; ndone = 0; if (!put_n(o, in, len)) FAIL("out of memory"); i += len; continue; }
+        // With VKA_PFB_AHEAD the block's bits are tested together at its end (or before a demote, which would make the invocation a helper, whose stores do not happen): a branch behind each load made the
+        // driver wait for that load before the next texture read. Pixel shaders of Ocarina of Time waited 2.9 times as long with a branch a read (ir3's estimate), Kirby Air Riders' 2.0
+        if (npend && (op == OpSelectionMerge || is_term(op) || op == PF_Demote || op == 57 /* OpFunctionCall: may discard */ || npend == PF_PEND)) {
+            PF_FLUSH();
+        }
+        if (op == OpLabel) { cur_orig = in[1]; ndone = 0; if (!put_n(o, in, len)) FAIL("out of memory"); i += len; continue; }
         if (op == OpPhi && last) {   // a parent block that was split ends in its last piece
             if (!put_n(o, in, 3)) FAIL("out of memory");
             for (uint32_t k = 3; k + 1 < len; k += 2) { uint32_t par = in[k + 1]; if (!put(o, in[k]) || !put(o, par < bound && last[par] ? last[par] : par)) FAIL("out of memory"); }
@@ -1359,27 +1635,34 @@ static int pf_pass(const uint32_t *w, size_t nw, uint32_t set, uint32_t tex_bind
                 (*sites)++;
                 int header = 0;
                 for (size_t j = i; j < nw;) { uint32_t oj = w[j] & 0xffff; if (oj == OpLoopMerge) header = 1; if (is_term(oj)) break; j += w[j] >> 16; }
-                uint32_t iu = x;
-                if (rt[x] != t_u32) { iu = nb++; uint32_t y[] = {4u << 16 | OpBitcast, t_u32, iu, x}; if (!put_n(o, y, 4)) FAIL("out of memory"); }
-                uint32_t m = nb++, wi = nb++, bt = nb++, bit = nb++, p = nb++;
-                uint32_t y[] = {5u << 16 | PF_BitwiseAnd, t_u32, m, iu, cmask, 5u << 16 | PF_ShiftRightLogical, t_u32, wi, m, c5, 5u << 16 | PF_BitwiseAnd, t_u32, bt, m, c31,
-                                5u << 16 | PF_ShiftLeftLogical, t_u32, bit, c1, bt, 6u << 16 | OpAccessChain, p_uni_u32, p, fbv, c0, wi};
-                if (!put_n(o, y, sizeof y / 4)) FAIL("out of memory");
-                if (header) { uint32_t r = nb++, z[] = {7u << 16 | PF_AtomicOr, t_u32, r, p, c1, c0, bit}; if (!put_n(o, z, 7)) FAIL("out of memory"); }   // (scope Device, semantics None)
+                const pf_early *q = NULL; for (int k = 0; k < nah && !header; k++) if (ah[k].site == i) q = ah + ah[k].same;
+                uint32_t p = 0, bit = 0; if (!q) PF_WORD(x, rt[x], p, bit);
+                if (q) { pend[npend].x = x; pend[npend++].clr = q->clr; }
+                else if (header) { uint32_t r = nb++, z[] = {7u << 16 | PF_AtomicOr, t_u32, r, p, c1, c0, bit}; if (!put_n(o, z, 7)) FAIL("out of memory"); }   // (scope Device, semantics None)
                 else {
-                    uint32_t old = nb++, has = nb++, clr = nb++, a = nb++, l = nb++, r = nb++;
-                    uint32_t z[] = {4u << 16 | OpLoad, t_u32, old, p, 5u << 16 | PF_BitwiseAnd, t_u32, has, old, bit, 5u << 16 | OpIEqual, t_bool, clr, has, c0,
-                                    3u << 16 | OpSelectionMerge, l, 0, 4u << 16 | OpBranchConditional, clr, a, l, 2u << 16 | OpLabel, a,
-                                    7u << 16 | PF_AtomicOr, t_u32, r, p, c1, c0, bit, 2u << 16 | OpBranch, l, 2u << 16 | OpLabel, l};
+                    uint32_t old = nb++, has = nb++, clr = nb++;
+                    uint32_t z[] = {4u << 16 | OpLoad, t_u32, old, p, 5u << 16 | PF_BitwiseAnd, t_u32, has, old, bit, 5u << 16 | OpIEqual, t_bool, clr, has, c0};
                     if (!put_n(o, z, sizeof z / 4)) FAIL("out of memory");
-                    cur = l; if (rec && cur_orig < bound) rec[cur_orig] = l;
+                    pend[npend].x = 0; pend[npend].p = p; pend[npend].bit = bit; pend[npend++].clr = clr;
+                    if (!(flags & VKA_PFB_AHEAD)) PF_FLUSH();   // a branch a read, as ever: other code would make every game's pipelines new
                 }
             }
         }
         if (!put_n(o, in, len)) FAIL("out of memory");
         i += len;
+        if (nah && in_fn && !no_result(op) && len >= 3 && op != OpFunction) for (int k = 0; k < nah; k++) {
+            pf_early *q = ah + k; if (q->same != k || q->root != in[2]) continue;
+            uint32_t v = q->root, t = in[1], p, bit, old, has;
+            for (int j = q->n; j-- > 0;) {
+                const uint32_t *y = w + q->step[j]; uint32_t l = y[0] >> 16, id = nb++, a = l == 7 ? 5 : 3;
+                for (uint32_t c = 0; c < l; c++) if (!put(o, c == 2 ? id : c == a ? v : y[c])) FAIL("out of memory");
+                t = y[1]; v = id;
+            }
+            PF_WORD(v, t, p, bit); old = nb++; has = nb++; q->clr = nb++;
+            uint32_t z[] = {4u << 16 | OpLoad, t_u32, old, p, 5u << 16 | PF_BitwiseAnd, t_u32, has, old, bit, 5u << 16 | OpIEqual, t_bool, q->clr, has, c0};
+            if (!put_n(o, z, sizeof z / 4)) FAIL("out of memory");
+        }
     }
-    (void)cur;
     o->w[3] = nb;
     if (early) *early = add_early ? kind : 0;
     free(psc); free(rt); free(dset); free(dbind); free(ity); free(bi); free(vsc); free(pool);
@@ -1387,6 +1670,8 @@ static int pf_pass(const uint32_t *w, size_t nw, uint32_t set, uint32_t tex_bind
 fail:
     free(psc); free(rt); free(dset); free(dbind); free(ity); free(bi); free(vsc); free(pool);
     return -1;
+#undef PF_WORD
+#undef PF_FLUSH
 #undef FAIL
 }
 uint32_t *vka_spv_pool_fb(const uint32_t *w, size_t nw, uint32_t set, uint32_t tex_binding, uint32_t fb_set, uint32_t fb_binding, unsigned flags, uint32_t alpha_spec, size_t *out_nw, int *sites, int *early, char *err, size_t errn) {
@@ -1847,15 +2132,19 @@ fail:
 // writes a NaN colour with alpha 0, which Adreno keeps in the scene colour and the later passes spread into a white cloud (docs/reference/shaders.md "A pixel shader that
 // writes NaN with alpha 0 left a white cloud"). A malloc'd copy (*out_nw words, *sites the stores rewritten); NULL with err empty when the module has no such store,
 // NULL with the reason in err when an output is used in a way this does not rewrite (an access chain of more than one index, a pointer handed on)
-enum { OpIsNan = 156, OpIsInf = 157, OpLogicalOr = 166 };
-uint32_t *vka_spv_fout_finite(const uint32_t *w, size_t nw, size_t *out_nw, int *sites, char *err, size_t errn) {
+// clear_only: only where the same output's alpha is 0, which is all the console's rule needs: its driver sets SET_BLEND_FLOAT_OPTION_ZERO_TIMES_ANYTHING_IS_ZERO at start
+// (the stream it sends first holds 0x80010670), so such a colour adds nothing under an alpha blend there. Any other NaN or infinity stays as the shader wrote it. Red, green
+// and blue stores move behind the alpha store of their block, whose value they test; the translator writes every output that way, so a whole-vector store is left alone
+enum { OpIsNan = 156, OpIsInf = 157, OpLogicalOr = 166, OpLogicalAnd = 167, OpFOrdEqual = 180 };
+uint32_t *vka_spv_fout_finite(const uint32_t *w, size_t nw, int clear_only, size_t *out_nw, int *sites, char *err, size_t errn) {
 #define FAIL(...) do { snprintf(err, errn, __VA_ARGS__); goto fail; } while (0)
-    uint32_t *cls = NULL, *loc = NULL, *ty = NULL, *ptee = NULL; vec_t o = {0};   // cls[id]: the components (1..4) a store through this pointer writes; ty[type id]: a float type's components
+    uint32_t *cls = NULL, *loc = NULL, *ty = NULL, *ptee = NULL, *cst = NULL, *var = NULL; vec_t o = {0};   // cls[id]: the components (1..4) a store through this pointer writes; ty[type id]: a float type's components
     if (err && errn) err[0] = 0;
     if (sites) *sites = 0;
     if (nw < 5 || w[0] != 0x07230203) { snprintf(err, errn, "not SPIR-V"); return NULL; }
     uint32_t bound = w[3];
-    if (!(cls = calloc(bound, 4)) || !(loc = calloc(bound, 4)) || !(ty = calloc(bound, 4)) || !(ptee = calloc(bound, 4))) FAIL("out of memory");
+    if (!(cls = calloc(bound, 4)) || !(loc = calloc(bound, 4)) || !(ty = calloc(bound, 4)) || !(ptee = calloc(bound, 4)) ||
+        !(cst = calloc(bound, 4)) || !(var = calloc(bound, 4))) FAIL("out of memory");
     for (uint32_t i = 0; i < bound; i++) loc[i] = ~0u;
     uint32_t t_f32 = 0, t_bool = 0, t_fvec[5] = {0}, t_bvec[5] = {0};
     size_t first_fn = nw;
@@ -1864,6 +2153,7 @@ uint32_t *vka_spv_fout_finite(const uint32_t *w, size_t nw, size_t *out_nw, int 
         if (!len || i + len > nw) FAIL("bad instruction at word %zu", i);
         if (op == OpDecorate && len >= 4 && w[i + 2] == DecLocation && w[i + 1] < bound) loc[w[i + 1]] = w[i + 3];
         else if (op == OpTypeFloat && len >= 3 && w[i + 2] == 32 && w[i + 1] < bound) { t_f32 = w[i + 1]; ty[t_f32] = 1; t_fvec[1] = t_f32; }
+        else if (op == OpConstant && len == 4 && w[i + 2] < bound) cst[w[i + 2]] = w[i + 3];
         else if (op == OpTypeBool && len >= 2) t_bool = w[i + 1];
         else if (op == OpTypeVector && len >= 4 && w[i + 3] >= 2 && w[i + 3] <= 4 && w[i + 1] < bound) {
             if (w[i + 2] == t_f32 && t_f32) { ty[w[i + 1]] = w[i + 3]; t_fvec[w[i + 3]] = w[i + 1]; }
@@ -1884,16 +2174,20 @@ uint32_t *vka_spv_fout_finite(const uint32_t *w, size_t nw, size_t *out_nw, int 
         if ((op == OpAccessChain || op == OpInBoundsAccessChain) && len >= 4 && w[i + 3] < bound && cls[w[i + 3]]) {
             if (len != 5 || !(cls[w[i + 3]] & 16) || (cls[w[i + 3]] & 7) < 2 || w[i + 2] >= bound) FAIL("an access chain of %u indexes into a colour output", len - 4);
             cls[w[i + 2]] = 1;   // one component: a pointer to the float
+            var[w[i + 2]] = w[i + 3]; cst[w[i + 2]] = w[i + 4] < bound ? cst[w[i + 4]] : ~0u;   // and which one, of which output
         }
-        else if (op == OpStore && len >= 3 && w[i + 1] < bound && cls[w[i + 1]]) { need |= 1u << (cls[w[i + 1]] & 7); nsites++; }
+        else if (op == OpStore && len >= 3 && w[i + 1] < bound && cls[w[i + 1]]) {
+            if (clear_only && !var[w[i + 1]]) { i += len; continue; }   // a whole vector
+            need |= 1u << (cls[w[i + 1]] & 7); nsites++;
+        }
         else if (op == OpFunctionCall || op == OpImageTexelPointer || op == OpCopyMemory || op == OpCopyMemorySized || op == OpPtrAccessChain || op == OpInBoundsPtrAccessChain ||
                  op == OpCopyObject || op == OpSelect || op == OpPhi || op == OpReturnValue || (op >= 227 && op <= 242))
             for (uint32_t k = 1; k < len; k++) if (w[i + k] < bound && cls[w[i + k]]) FAIL("opcode %u hands on a colour output's pointer (id %u)", op, w[i + k]);
         i += len;
     }
-    if (!nsites) { free(cls); free(loc); free(ty); free(ptee); return NULL; }   // (err empty: nothing to do)
+    if (!nsites) { free(cls); free(loc); free(ty); free(ptee); free(cst); free(var); return NULL; }   // (err empty: nothing to do)
     // New ids: the bool types the module lacks, and a null constant per float type stored
-    uint32_t nb = bound, mk_bool = 0, mk_bvec[5] = {0}, zero[5] = {0};
+    uint32_t nb = bound, mk_bool = 0, mk_bvec[5] = {0}, zero[5] = {0}; size_t pend[32]; int npend = 0, done = 0;
     if (!t_bool) t_bool = mk_bool = nb++;
     for (int n = 2; n <= 4; n++) if ((need >> n & 1) && !t_bvec[n]) t_bvec[n] = mk_bvec[n] = nb++;
     t_bvec[1] = t_bool;
@@ -1906,7 +2200,26 @@ uint32_t *vka_spv_fout_finite(const uint32_t *w, size_t nw, size_t *out_nw, int 
             for (int n = 2; n <= 4; n++) if (mk_bvec[n]) { uint32_t x[4] = {4u << 16 | OpTypeVector, mk_bvec[n], t_bool, (uint32_t)n}; if (!put_n(&o, x, 4)) FAIL("out of memory"); }
             for (int n = 1; n <= 4; n++) if (zero[n]) { uint32_t x[3] = {3u << 16 | OpConstantNull, t_fvec[n], zero[n]}; if (!put_n(&o, x, 3)) FAIL("out of memory"); }
         }
-        if (i >= first_fn && op == OpStore && len >= 3 && w[i + 1] < bound && cls[w[i + 1]]) {
+        if (clear_only && i >= first_fn) {
+            int st = op == OpStore && len >= 3 && w[i + 1] < bound && var[w[i + 1]], alpha = st && cst[w[i + 1]] == 3, end = (op >= 246 && op <= 255 && op != OpLabel) || op == OpFunctionCall || (op == OpLoad && len >= 4 && w[i + 3] < bound && cls[w[i + 3]]);
+            if (st && !alpha && npend < 32) { pend[npend++] = i; i += len; continue; }
+            uint32_t clear = 0; int left = 0;
+            for (int k = 0; k < npend && (alpha || end); k++) {   // the waiting colour stores: behind their alpha's value, or unchanged at the block's end or before a read
+                const uint32_t *q = w + pend[k]; uint32_t v = q[2], ql = q[0] >> 16;
+                if (alpha && var[q[1]] != var[w[i + 1]]) { pend[left++] = pend[k]; continue; }
+                if (alpha) {
+                    if (!clear) { clear = nb++; uint32_t x[5] = {5u << 16 | OpFOrdEqual, t_bool, clear, w[i + 2], zero[1]}; if (!put_n(&o, x, 5)) FAIL("out of memory"); }
+                    uint32_t a = nb++, b = nb++, c = nb++, d = nb++; v = nb++; done++;
+                    uint32_t x[24] = {4u << 16 | OpIsNan, t_bool, a, q[2], 4u << 16 | OpIsInf, t_bool, b, q[2], 5u << 16 | OpLogicalOr, t_bool, c, a, b,
+                                      5u << 16 | OpLogicalAnd, t_bool, d, c, clear, 6u << 16 | OpSelect, t_f32, v, d, zero[1], q[2]};
+                    if (!put_n(&o, x, 24)) FAIL("out of memory");
+                }
+                if (!put_n(&o, q, ql)) FAIL("out of memory");
+                o.w[o.n - ql + 2] = v;
+            }
+            if (alpha || end) npend = left;
+        }
+        else if (i >= first_fn && op == OpStore && len >= 3 && w[i + 1] < bound && cls[w[i + 1]]) {
             uint32_t n = cls[w[i + 1]] & 7, a = nb++, b = nb++, c = nb++, d = nb++;
             uint32_t x[19] = {4u << 16 | OpIsNan, t_bvec[n], a, w[i + 2], 4u << 16 | OpIsInf, t_bvec[n], b, w[i + 2], 5u << 16 | OpLogicalOr, t_bvec[n], c, a, b,
                               6u << 16 | OpSelect, t_fvec[n], d, c, zero[n], w[i + 2]};
@@ -1917,12 +2230,14 @@ uint32_t *vka_spv_fout_finite(const uint32_t *w, size_t nw, size_t *out_nw, int 
         if (!put_n(&o, in, len)) FAIL("out of memory");
         i += len;
     }
+    if (clear_only) nsites = done;
     o.w[3] = nb;
-    free(cls); free(loc); free(ty); free(ptee);
+    free(cls); free(loc); free(ty); free(ptee); free(cst); free(var);
+    if (!nsites) { free(o.w); return NULL; }
     if (sites) *sites = nsites;
     *out_nw = o.n; return o.w;
 fail:
-    free(cls); free(loc); free(ty); free(ptee); free(o.w);
+    free(cls); free(loc); free(ty); free(ptee); free(cst); free(var); free(o.w);
     return NULL;
 #undef FAIL
 }
@@ -2586,3 +2901,234 @@ done:
 #undef MI_COPY
 #undef MI_IN
 }
+// vka_spv_fair: Adreno's default wave scheduling does not promise every resident wave a turn, and a shader whose workgroups wait for one another needs that promise: a group
+// polling memory for work another group is still to publish (Unreal's Nanite culling) can keep the publisher from ever running, and the dispatch never ends. The Switch's
+// GPUs schedule fairly, so games rely on it. Turnip turns its round-robin mode on for a compute module that carries dxil-spirv's NonSemantic quirk 15 (SIGNAL_CONCURRENT_WORKGROUP),
+// which other drivers may ignore. A module gets it when a loop holds an atomic that only reads (a load, or an add, subtract, or, xor of 0: a poll) or a compare-exchange
+// against a constant (taking a lock or an empty slot). A compare-exchange against a value just read is lock-free and needs no promise. Round-robin mode limits the waves
+// resident at once, so modules without such a loop stay as they are. A malloc'd copy (*out_nw words), or NULL when there is nothing to do.
+// The Adreno 7xx parts that need the 8-wave limit make Turnip end the process when a workgroup with a barrier has more waves than that, so a barrier across more than
+// 8 waves of 64 (the narrowest) leaves the module as it is. ponytail: loops are read in block order within one function, so an atomic in a function called from the loop is not seen. The translator inlines its atomics
+static int fair_waits(const uint32_t *w, size_t nw, uint32_t *voidty) {
+    enum { MAXLOOP = 64, FAIR_GROUP_MAX = 8 * 64 };
+    uint32_t bound = w[3], merge[MAXLOOP]; int depth = 0, compute = 0, waits = 0, barrier = 0; uint64_t group = 1;
+    if (!bound || bound > (1u << 22)) return 0;
+    uint8_t *k = calloc(bound, 1); if (!k) return 0;   // 1 a constant, 2 the constant 0
+    for (size_t i = 5; i < nw;) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16; const uint32_t *a = w + i;
+        if (!len || i + len > nw) { waits = 0; break; }
+        if (op == OpEntryPoint && len >= 3 && a[1] == 5) compute = 1;
+        else if (op == 16 && len == 6 && a[2] == 17) group = (uint64_t)a[3] * a[4] * a[5];              // OpExecutionMode LocalSize
+        else if (op == 331 && len == 6 && a[2] == 38) group = UINT64_MAX;                         // OpExecutionModeId LocalSizeId: not known here
+        else if (op == 224) barrier = 1;                                                           // OpControlBarrier
+        else if (op == 19 && len == 2) *voidty = a[1];                                             // OpTypeVoid
+        else if (op == 43 && len == 4 && a[2] < bound) k[a[2]] = a[3] ? 1 : 2;                     // OpConstant
+        else if (op == 46 && len == 3 && a[2] < bound) k[a[2]] = 2;                                // OpConstantNull
+        else if (op == OpFunction) { if (!compute) break; depth = 0; }
+        else if (op == 246 && len >= 4) { if (depth < MAXLOOP) merge[depth++] = a[1]; }            // OpLoopMerge
+        else if (op == 248 && len == 2) { for (int d = depth; d-- > 0;) if (merge[d] == a[1]) { depth = d; break; } }   // OpLabel
+        else if (depth && op == 227) waits = 1;                                                    // OpAtomicLoad
+        else if (depth && len == 7 && (op == 234 || op == 235 || op == 241 || op == 242) && a[6] < bound && k[a[6]] == 2) waits = 1;
+        else if (depth && op == 230 && len == 9 && a[8] < bound && k[a[8]]) waits = 1;              // OpAtomicCompareExchange
+        i += len;
+    }
+    free(k); return waits && !(barrier && group > FAIR_GROUP_MAX);
+}
+uint32_t *vka_spv_round_even(const uint32_t *w, size_t nw, int which, size_t *out_nw) {
+    static const char ext[] = "SPV_KHR_float_controls"; enum { EXTW = sizeof ext / 4 + 1, OpExtension = 10, OpMemoryModel = 14, OpExecutionMode = 16, OpCapability = 17, OpConvertSToF = 111, OpConvertUToF = 112, OpFConvert = 115, PackHalf2x16 = 58, CapRTE = 4467, ModeRTE = 4462 };
+    *out_nw = 0; if (nw < 5 || w[0] != 0x07230203) return NULL;
+    uint32_t std450 = 0, half = 0, full = 0; int has = 0;
+    for (size_t i = 5; i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, n = w[i] >> 16; if (!n || i + n > nw) return NULL;
+        if (op == OpExecutionMode && n >= 3 && (w[i + 2] == ModeRTE || w[i + 2] == ModeRTE + 1)) return NULL;   // it says how already
+        if (op == 11 && n == 6 && !memcmp(w + i + 2, "GLSL.std.450", 13)) std450 = w[i + 1];
+        if (op == OpTypeFloat && w[i + 2] == 16) half = w[i + 1];
+        if (op == OpTypeFloat && w[i + 2] == 32) full = w[i + 1];
+        if ((op == OpExtInst && n > 4 && std450 && w[i + 3] == std450 && w[i + 4] == PackHalf2x16) || (op == OpFConvert && half && w[i + 1] == half)) has |= 1;
+        if ((op == OpConvertSToF || op == OpConvertUToF) && full && w[i + 1] == full) has |= 2;
+    }
+    if (!(has &= which)) return NULL;
+    const uint32_t cap[2] = {2 << 16 | OpCapability, CapRTE}; uint32_t extension[1 + EXTW] = {(1 + EXTW) << 16 | OpExtension}; memcpy(extension + 1, ext, sizeof ext);
+    vec_t o = {0}; int ok = put_n(&o, w, 5) && put_n(&o, cap, 2), extended = 0, entries = 0, moded = 0;
+    for (size_t i = 5; ok && i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff;
+        if (!extended && op != OpCapability) { ok = put_n(&o, extension, 1 + EXTW); extended = 1; }
+        if (entries && !moded && op != OpEntryPoint) {   // behind the last entry point: the mode for each
+            for (size_t j = 5; ok && j < i; j += w[j] >> 16) if ((w[j] & 0xffff) == OpEntryPoint) for (int b = 0; ok && b < 2; b++) if (has >> b & 1) { const uint32_t mode[4] = {4 << 16 | OpExecutionMode, w[j + 2], ModeRTE, 16u << b}; ok = put_n(&o, mode, 4); }
+            moded = 1; }
+        entries |= op == OpEntryPoint; ok = ok && put_n(&o, w + i, w[i] >> 16);
+    }
+    if (!ok || !moded) { free(o.w); return NULL; }
+    *out_nw = o.n; return o.w;
+}
+uint32_t *vka_spv_fair(const uint32_t *w, size_t nw, size_t *out_nw) {
+    static const char ext[] = "SPV_KHR_non_semantic_info", set[] = "NonSemantic.dxil-spirv.quirks";
+    enum { EXTW = sizeof ext / 4 + 1, SETW = sizeof set / 4 + 1, SIGNAL_CONCURRENT_WORKGROUP = 15 };
+    uint32_t voidty = 0; *out_nw = 0;
+    if (nw < 5 || w[0] != 0x07230203 || !fair_waits(w, nw, &voidty) || !voidty) return NULL;
+    uint32_t head[1 + EXTW + 2 + SETW] = {(1 + EXTW) << 16 | 10}, sig[5] = {5 << 16 | OpExtInst, voidty, w[3] + 1, w[3], SIGNAL_CONCURRENT_WORKGROUP};
+    memcpy(head + 1, ext, sizeof ext); head[1 + EXTW] = (2 + SETW) << 16 | 11; head[2 + EXTW] = w[3]; memcpy(head + 3 + EXTW, set, sizeof set);
+    vec_t o = {0}; int imported = 0, signalled = 0, ok = put_n(&o, w, 5);
+    for (size_t i = 5; ok && i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff;
+        if (!imported && (op == 11 || op == 14)) { ok = put_n(&o, head, sizeof head / 4); imported = 1; }   // before the first OpExtInstImport or OpMemoryModel
+        if (!signalled && op == OpFunction) { ok = ok && put_n(&o, sig, 5); signalled = 1; }
+        ok = ok && put_n(&o, w + i, w[i] >> 16);
+    }
+    if (!ok || !imported || !signalled) { free(o.w); return NULL; }
+    o.w[3] += 2; *out_nw = o.n; return o.w;
+}
+uint32_t *vka_spv_centroid(const uint32_t *w, size_t nw, size_t *out_nw) {
+    *out_nw = 0;
+    if (nw < 5 || w[0] != 0x07230203) return NULL;
+    uint32_t *o = NULL; size_t n = 5;
+    for (size_t i = 5; i < nw;) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+        if (!len || i + len > nw) { free(o); return NULL; }
+        int mark = op == 71 && len == 3 && w[i + 2] == 16;   // OpDecorate, Centroid
+        if (mark && !o) { if (!(o = malloc(nw * 4))) return NULL; memcpy(o, w, i * 4); }
+        if (o && !mark) memcpy(o + n, w + i, len * 4);
+        if (!mark) n += len;
+        if (op == OpFunction) { if (!o) return NULL; memcpy(o + n, w + i + len, (nw - i - len) * 4); n += nw - i - len; break; }   // (no decorations after the first function)
+        i += len;
+    }
+    if (o) *out_nw = n;
+    return o;
+}
+// A word of a constant buffer is read as buffer[w >> 2][w & 3]. For an array of records (bone * 48 + 40) >> 2 the component w & 3 is the same for every record, but a
+// compiler that does not see it reads the whole vec4 and picks the component with a chain of compares and selects (Turnip's ir3: up to a hundred such reads in a skinned
+// vertex shader, and spills). Here the low bits of every 32-bit scalar integer are followed through adds, multiplies, shifts and masks, all exact modulo 2^32, and a
+// result with all 32 known becomes a copy of its constant. Specialization constants, phis, selects and loads count as unknown; nothing else of the module changes
+static uint32_t lb_zeros(uint32_t n, uint32_t v) { return v ? (uint32_t)__builtin_ctz(v) : n; }   // the known trailing zeros of a value whose low n bits are v
+static int lb_op(uint32_t op, uint32_t len) { return (op == 124 && len == 4) || (len == 5 && (op == 128 || op == 130 || op == 132 || op == 194 || op == 196 || op == 199)); }
+uint32_t *vka_spv_lowbits(const uint32_t *w, size_t nw, size_t *out_nw, int *folds) {
+    *out_nw = 0; *folds = 0;
+    if (nw < 5 || w[0] != 0x07230203 || w[3] > (1u << 22)) return NULL;
+    uint32_t bound = w[3], *val = calloc(bound, 4); uint8_t *bits = calloc(bound, 1), *is32 = calloc(bound, 1);
+    vec_t c = {0}, b = {0}, o = {0}; size_t fn = 0;
+    if (!val || !bits || !is32) goto fail;
+    for (size_t i = 5; i < nw;) {
+        const uint32_t *x = w + i; uint32_t op = x[0] & 0xffff, len = x[0] >> 16;
+        if (!len || i + len > nw) goto fail;
+        i += len;
+        if (op == OpFunction && !fn) fn = i - len;
+        if (op == OpTypeInt && len == 4 && x[1] < bound) is32[x[1]] = x[2] == 32;
+        if (len < 3 || x[1] >= bound || x[2] >= bound || !is32[x[1]]) continue;
+        if (op == OpConstant && len == 4) { bits[x[2]] = 32; val[x[2]] = x[3]; }
+        else if (op == OpConstantNull) bits[x[2]] = 32;
+        if (!fn || !lb_op(op, len) || x[3] >= bound || (len == 5 && x[4] >= bound)) continue;
+        uint32_t n = bits[x[3]], v = val[x[3]], k = len == 5 ? bits[x[4]] : 0, u = len == 5 ? val[x[4]] : 0;
+        if (op == 128 || op == 130) { n = n < k ? n : k; v = op == 128 ? v + u : v - u; }
+        else if (op == 132) { uint32_t p = n + lb_zeros(k, u), q = k + lb_zeros(n, v); n = p < q ? p : q; v *= u; }
+        else if (op == 194 || op == 196) {
+            if (k < 32 || u > 31) continue;
+            if (op == 196) { n += u; v <<= u; } else { n = n == 32 ? 32 : n > u ? n - u : 0; v >>= u; }
+        } else if (op == 199) {   // a bit is known where both are, or where one is known to be 0
+            if (n < k) { uint32_t t = n; n = k; k = t; t = v; v = u; u = t; }
+            while (k < n && !(v >> k & 1)) k++;
+            n = k; v &= u;
+        }
+        if (n > 32) n = 32;
+        bits[x[2]] = (uint8_t)n; val[x[2]] = n == 32 ? v : v & ((1u << n) - 1);
+        if (n == 32 && (bits[x[3]] < 32 || (len == 5 && bits[x[4]] < 32))) (*folds)++;   // the driver's compiler does constants alone itself
+    }
+    if (!*folds) goto fail;
+    for (size_t i = fn; i < nw; i += w[i] >> 16) {
+        const uint32_t *x = w + i; uint32_t len = x[0] >> 16;
+        if (!lb_op(x[0] & 0xffff, len) || x[1] >= bound || x[2] >= bound || !is32[x[1]] || bits[x[2]] != 32) { if (!put_n(&b, x, len)) goto fail; continue; }
+        size_t k = 0; while (k < c.n && (c.w[k + 1] != x[1] || c.w[k + 3] != val[x[2]])) k += 4;
+        uint32_t id = bound + (uint32_t)(k / 4);
+        if ((k == c.n && !put_n(&c, (uint32_t[]){4 << 16 | OpConstant, x[1], id, val[x[2]]}, 4)) || !put_n(&b, (uint32_t[]){4 << 16 | OpCopyObject, x[1], x[2], id}, 4)) goto fail;
+    }
+    if (!put_n(&o, w, fn) || !put_n(&o, c.w, c.n) || !put_n(&o, b.w, b.n)) { free(o.w); o.w = NULL; goto fail; }
+    o.w[3] = bound + (uint32_t)(c.n / 4); *out_nw = o.n;
+fail:
+    if (!o.w) *folds = 0;
+    free(val); free(bits); free(is32); free(c.w); free(b.w); return o.w;
+}
+// A vertex module that reads game memory through pointers does it for every attribute at its top, as the game's own compiler scheduled it, and holds up to 80 vec4s at
+// once: more than Turnip has registers, and its scheduler does not move a load across what lies between. Here each value goes right before its first user of the same
+// block, starting from the stores, calls and branches, which keep their order. That is safe because such a module writes nothing but its own variables (anything else
+// and it is left alone) and loads of those keep their order too. Other modules gained nothing from it (1,900 vertex shaders of three games: as often a little worse)
+static int sv_pure(const uint32_t *x, uint32_t glsl) {
+    uint32_t op = x[0] & 0xffff, len = x[0] >> 16;
+    if (op == 12) return len >= 5 && glsl && x[3] == glsl && x[4] != 35 && x[4] != 51;   // (Modf and Frexp write through a pointer)
+    return len >= 4 && (op == 65 || op == 66 || (op >= 79 && op <= 84) || (op >= 109 && op <= 124) || (op >= 126 && op <= 152) || (op >= 154 && op <= 191) || (op >= 194 && op <= 205));
+}
+uint32_t *vka_spv_sink(const uint32_t *w, size_t nw, size_t *out_nw) {
+    *out_nw = 0;
+    if (nw < 5 || w[0] != 0x07230203 || w[3] > (1u << 22)) return NULL;
+    uint32_t bound = w[3], glsl = 0, *sc = calloc(bound, 4), *ptr = calloc(bound, 4), *at = calloc(bound, 4), *stack = malloc(nw * 8); uint8_t *done = calloc(nw, 1);   // sc: a pointer type's class + 1; ptr: a pointer's; at: where a value that may move is made
+    vec_t o = {0}; size_t blk = 0, fn = 0; int vertex = 0, phys = 0, ok = 0;
+    if (!sc || !ptr || !at || !stack || !done) goto out;
+    for (size_t i = 5; i < nw;) {
+        const uint32_t *x = w + i; uint32_t op = x[0] & 0xffff, len = x[0] >> 16;
+        if (!len || i + len > nw) goto out;
+        if (op == 15) { if (vertex || len < 3 || x[1] != 0) goto out; vertex = 1; }
+        else if (op == 11 && len == 6 && !memcmp(x + 2, "GLSL.std.450", 13)) glsl = x[1];
+        else if (op == 32 && len == 4 && x[1] < bound) sc[x[1]] = x[2] + 1;
+        else if (op == OpFunction) fn = 1;
+        if (len >= 3 && x[1] < bound && x[2] < bound && sc[x[1]] && op != OpFunction) ptr[x[2]] = sc[x[1]];   // (an instruction with a pointer type first makes a pointer)
+        if (op == 63 || op == 64 || op == 99 || (op >= 224 && op <= 242) || (op >= 318 && op <= 319)) goto out;   // copies, image writes, barriers, atomics
+        if (op == 62) { uint32_t c = len >= 3 && x[1] < bound ? ptr[x[1]] : 0; if (c != 3 + 1 && c != 6 + 1 && c != 7 + 1) goto out; }
+        if (op == 61 && len >= 4 && x[2] < bound && x[3] < bound) {
+            uint32_t c = ptr[x[3]] - 1; phys |= c == 5349;
+            if ((c == 0 || c == 1 || c == 2 || c == 9 || c == 12 || c == 5349) && !(len > 4 && x[4] & 1)) at[x[2]] = (uint32_t)i;   // (not a volatile one)
+        } else if (fn && sv_pure(x, glsl) && x[2] < bound) at[x[2]] = (uint32_t)i;
+        i += len;
+    }
+    if (!vertex || !phys || !put_n(&o, w, 5)) goto out;
+    for (size_t i = 5, end; i < nw; i = end) {
+        const uint32_t *x = w + i; uint32_t op = x[0] & 0xffff, len = x[0] >> 16; end = i + len;
+        if (op == 248) blk = i;
+        if (!blk) { if (!put_n(&o, x, len)) goto out; continue; }
+        if (len >= 3 && x[2] < bound && at[x[2]] == i) continue;   // a value: placed by its first user
+        size_t n = 0; stack[n++] = (uint32_t)i; stack[n++] = 1;
+        if (op == 246 || op == 247) { if (end >= nw) goto out; end += w[end] >> 16; }   // a merge and its branch stay together: both go last
+        for (size_t u = i; u < end && op != 245; u += w[u] >> 16) {   // (a phi's values come from the blocks before)
+            if (u != i) { stack[0] = (uint32_t)u; stack[1] = 1; n = 2; }
+            while (n) {
+                const uint32_t *y = w + stack[n - 2]; uint32_t k = stack[n - 1], yl = y[0] >> 16;
+                while (k < yl && (y[k] >= bound || at[y[k]] < blk || at[y[k]] >= stack[n - 2] || done[at[y[k]]])) k++;   // made in this block, before its user, not placed yet
+                stack[n - 1] = k + 1;
+                if (k < yl) { stack[n++] = at[y[k]]; stack[n++] = 1; done[at[y[k]]] = 1; continue; }
+                if (n > 2 && !put_n(&o, y, yl)) goto out;
+                n -= 2;
+            }
+        }
+        if ((op >= 249 && op <= 255) || op == 246 || op == 247) {   // the block's end: values only later blocks use, then the end itself
+            for (size_t v = blk; v < i; v += w[v] >> 16) {
+                if ((w[v] >> 16) < 3 || w[v + 2] >= bound || at[w[v + 2]] != v || done[v]) continue;
+                n = 0; stack[n++] = (uint32_t)v; stack[n++] = 1; done[v] = 1;
+                while (n) {
+                    const uint32_t *y = w + stack[n - 2]; uint32_t k = stack[n - 1], yl = y[0] >> 16;
+                    while (k < yl && (y[k] >= bound || at[y[k]] < blk || at[y[k]] >= stack[n - 2] || done[at[y[k]]])) k++;
+                    stack[n - 1] = k + 1;
+                    if (k < yl) { stack[n++] = at[y[k]]; stack[n++] = 1; done[at[y[k]]] = 1; continue; }
+                    if (!put_n(&o, y, yl)) goto out;
+                    n -= 2;
+                }
+            }
+            blk = 0;
+        }
+        if (!put_n(&o, x, (uint32_t)(end - i))) goto out;
+    }
+    ok = o.n == nw && memcmp(o.w, w, nw * 4);
+out:
+    if (!ok) { free(o.w); o.w = NULL; } else *out_nw = o.n;
+    free(sc); free(ptr); free(at); free(stack); free(done); return o.w;
+}
+#include "vka_spv_early.inc"
+#include "vka_spv_vstore.inc"
+#include "vka_spv_rawgroup.inc"
+#include "vka_spv_wordidx.inc"
+#include "vka_spv_widecb.inc"
+#include "vka_spv_demote.inc"
+#include "vka_spv_first.inc"
+#include "vka_spv_intuse.inc"
+#include "vka_spv_rows.inc"
+#include "vka_spv_samesize.inc"
+#include "vka_spv_narrow.inc"
+#include "vka_spv_corners.inc"
+#include "vka_spv_vpswizzle.inc"
+#include "vka_spv_flat.inc"

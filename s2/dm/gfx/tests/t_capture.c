@@ -95,9 +95,15 @@ int main(void) {
     uint64_t *call = emit(&s0, OP_CALL, 8); *call = (uint64_t)(uintptr_t)s1.p;
     uint64_t *jump = emit(&s0, OP_JUMP, 8); *jump = (uint64_t)(uintptr_t)s2.p;
     p_clear_buf *cb = emit(&s1, OP_CLEAR_BUF, sizeof *cb); *cb = (p_clear_buf){(uint64_t)(uintptr_t)pool_a + 0x8000, 0x100, 0xdeadbeef, 0};
+    p_deferred_ranges *pair = emit(&s1, OP_BIND_RANGES, offsetof(p_deferred_ranges, range) + 2 * sizeof(NVNbufferRange));
+    pair->stage = 5; pair->first = 14; pair->n = 2; pair->storage = 1;
+    pair->range[0] = (NVNbufferRange){(uintptr_t)pool_a + 64, 32};
+    pair->range[1] = (NVNbufferRange){(uintptr_t)pool_b + 128, 16};
     emit(&s1, OP_END, 0);
     uint64_t *fs = emit(&s2, OP_FENCE_SYNC, 8); *fs = (uint64_t)(uintptr_t)&game_sync;
     p_render_cond *rc = emit(&s2, OP_RENDER_COND, sizeof *rc); rc->mode = 1; rc->addr = (uint64_t)(uintptr_t)pool_b + 0x2000;
+    uint64_t *msg = emit(&s2, OP_MESSAGE_RESET, 16);
+    msg[0] = (uintptr_t)pool_b + 0x3ff4; msg[1] = 12;
     emit(&s2, OP_END, 0);
 
     // capture: regions (pool a, pool b; the heap words join as a blob region), encoded copies of the segments, the objects
@@ -122,13 +128,21 @@ int main(void) {
     { tex_t t = game_tex; cap_tex_fields(&t, &enc, NULL); cap_put(&w, CAP_TOBJ, 1, &t, sizeof t, 0); }
     uint64_t raw = w.raw, stored = w.stored;
     CHECK(cap_close(&w), "close");
+#if defined(__APPLE__)
     CHECK(stored < raw, "the mostly-empty pools compress (LZFSE)");
+#else
+    // Before the end marker, each raw region, segment, layout and texture has one chunk header.
+    CHECK(stored == raw + (nregs + 3 + 2) * sizeof(cap_chunk), "raw capture bytes plus chunk headers");
+#endif
 
     // replay side: read the chunks, regions at fresh addresses, objects rebuilt, segments decoded
     cap_reader rd; CHECK(cap_load(&rd, path) == 1, "load");
     cap_chunk c; uint8_t *d; int nseg = 0, nreg = 0, layout_ok = 0; static uint8_t segbuf[3][4096 + 8]; size_t seglen[3] = {0};
     tex_t new_tex = {0}; pool_t new_pool = {0}; prog_t new_prog = {0}; dpool_t new_dp = {0}; sync_t new_sync = {0};
     while (cap_next(&rd, &c, &d) == 1) {
+#if !defined(__APPLE__)
+        CHECK(c.codec == CAP_RAW && c.stored == c.raw, "raw chunk with matching payload length");
+#endif
         if (c.tag == CAP_LAYT) layout_ok = c.raw == strlen(cap_layout()) && !memcmp(d, cap_layout(), c.raw);
         if (c.tag == CAP_REGN) { cap_regn h; memcpy(&h, d, sizeof h); new_base[h.index] = malloc((size_t)h.size + 64) + 32; memcpy(new_base[h.index], d + sizeof h, (size_t)h.size);
             CHECK(!memcmp(new_base[h.index], (const void *)(uintptr_t)h.old_lo, (size_t)h.size), "region bytes round-trip"); nreg++; }
@@ -145,6 +159,12 @@ int main(void) {
     for (int i = 0; i < 3; i++) walk(all[i], segbuf[i], &dec, NULL);
     // every field: the same offset in the fresh region, or the rebuilt object
 #define AT(i, ptr, T) (*(T *)(segbuf[i] + ((const uint8_t *)(ptr) - all[i]->p)))
+    const p_deferred_ranges *copied = &AT(1, pair, p_deferred_ranges);
+    CHECK(!copied->src && copied->stage == 5 && copied->storage && copied->first == 14 && copied->n == 2,
+          "deferred bind carries no live source");
+    CHECK(copied->range[0].address == (uintptr_t)new_base[0] + 64 && copied->range[0].size == 32 &&
+          copied->range[1].address == (uintptr_t)new_base[1] + 128 && copied->range[1].size == 16,
+          "deferred storage ranges round-trip across two pools");
     const p_set_rt *rt = (const p_set_rt *)(segbuf[0] + 8);
     CHECK(rt->n == 2 && rt->color[1] == &new_tex, "a texture object pointer → the rebuilt object");
     CHECK((const uint8_t *)rt->color[0] > segbuf[0] && (const uint8_t *)rt->color[0] < segbuf[0] + seglen[0], "a snapshot inside the record → the same place in the copy");
@@ -163,6 +183,7 @@ int main(void) {
     CHECK(AT(1, cb, p_clear_buf).addr == (uint64_t)(uintptr_t)new_base[0] + 0x8000 && AT(1, cb, p_clear_buf).value == 0xdeadbeef, "buffer clear");
     CHECK(AT(2, fs, uint64_t) == (uint64_t)(uintptr_t)&new_sync, "sync object");
     CHECK(AT(2, rc, p_render_cond).addr == (uint64_t)(uintptr_t)new_base[1] + 0x2000, "render condition address");
+    CHECK(AT(2, msg, uint64_t) == (uintptr_t)new_base[1]+0x3ff4, "message header relocated at end of pool");
     // every byte the walk does not name came back as it was recorded
     int other = 0;
     for (int i = 0; i < 3; i++) {
@@ -172,6 +193,92 @@ int main(void) {
     }
     CHECK(!other, "bytes outside the named fields are unchanged");
     // the walk refuses what it does not know; a truncated file is reported, not read past
+    uint64_t reset[2] = {(uintptr_t)pool_b, 256};
+    CHECK(!cap_rec_fields(OP_MESSAGE_RESET, (uint8_t *)reset, 16, &enc, NULL), "truncated message record");
+    reset[1] = 11;
+    CHECK(!cap_rec_fields(OP_MESSAGE_RESET, (uint8_t *)reset, 24, &enc, NULL), "short message buffer");
+    reset[1] = (1ull << 32) | 256;
+    CHECK(!cap_rec_fields(OP_MESSAGE_RESET, (uint8_t *)reset, 24, &enc, NULL), "unresolved message pointer");
+    p_msg_bind mb = {{(uintptr_t)pool_b+48, 64, 0}, 5, 42};
+    CHECK(cap_rec_fields(OP_BIND_MESSAGE, (uint8_t *)&mb, 32, &enc, NULL), "message encode");
+    CHECK(mb.dst.target == cap_addr(1,48), "message relocated");
+    CHECK(cap_rec_fields(OP_BIND_MESSAGE, (uint8_t *)&mb, 32, &dec, NULL), "message decode");
+    CHECK(mb.dst.target == (uintptr_t)new_base[1]+48 && mb.value == 42, "message restored");
+    mb.dst.deferred=1;
+    CHECK(!cap_rec_fields(OP_BIND_MESSAGE, (uint8_t *)&mb, 32, &enc, NULL), "reject live descriptor");
+    mb.dst=(p_msg_reset){0};
+    CHECK(cap_rec_fields(OP_BIND_MESSAGE, (uint8_t *)&mb, 32, &enc, NULL), "null message");
+    CHECK(!cap_rec_fields(OP_BIND_MESSAGE, (uint8_t *)&mb, 24, &enc, NULL), "short message");
+    mb.stage=9;
+    CHECK(!cap_rec_fields(OP_BIND_MESSAGE, (uint8_t *)&mb, 32, &enc, NULL), "bad message stage");
+    p_accel_bind ab = {.stage=7, .first=30, .n=2, .addr={(uintptr_t)pool_b+32, (uintptr_t)pool_b+64}};
+    CHECK(cap_rec_fields(OP_BIND_ACCEL, (uint8_t *)&ab, 40, &enc, NULL), "AS encode");
+    CHECK(ab.addr[0]==cap_addr(1,32) && ab.addr[1]==cap_addr(1,64), "AS relocated");
+    CHECK(cap_rec_fields(OP_BIND_ACCEL, (uint8_t *)&ab, 40, &dec, NULL), "AS decode");
+    CHECK(ab.addr[0]==(uintptr_t)new_base[1]+32 && ab.addr[1]==(uintptr_t)new_base[1]+64, "AS restored");
+    ab.src=1;
+    CHECK(!cap_rec_fields(OP_BIND_ACCEL, (uint8_t *)&ab, 40, &enc, NULL), "AS rejects live pointer");
+    ab.src=0;
+    CHECK(!cap_rec_fields(OP_BIND_ACCEL, (uint8_t *)&ab, 32, &enc, NULL), "short AS");
+    ab.first=31;
+    CHECK(!cap_rec_fields(OP_BIND_ACCEL, (uint8_t *)&ab, 40, &enc, NULL), "AS invalid range");
+    ab.first=0; ab.stage=9;
+    CHECK(!cap_rec_fields(OP_BIND_ACCEL, (uint8_t *)&ab, 40, &enc, NULL), "bad AS stage");
+    CHECK(cap_rec_fields(OP_RESOLVE_DEPTH, NULL, 8, &enc, NULL), "depth resolve");
+    CHECK(!cap_rec_fields(OP_RESOLVE_DEPTH, NULL, 16, &enc, NULL), "payload on depth resolve");
+    CHECK(!cap_rec_fields(OP_RESOLVE_DEPTH, NULL, 4, &enc, NULL), "short depth resolve");
+    const char *prefix = strstr(lay, "op 60 p_msg_reset");
+    CHECK(prefix && cap_layout_matches(lay, prefix - lay), "range capture predates message and acceleration commands");
+    CHECK(cap_layout_matches(lay, strstr(lay, "op 61 p_msg_bind") - lay), "reset-only capture");
+    CHECK(cap_layout_matches(lay, strstr(lay, "op 62 p_accel_bind") - lay), "message capture");
+    CHECK(cap_layout_matches(lay, strstr(lay, "short p_draw 8") - lay), "a capture from before the short records");
+    {   // the records at the driver's sizes: their address goes out and comes back, nothing else changes
+        p_draw_idx_small di = {36, 4, 2, 0, (uintptr_t)pool_a + 64}, di0 = di; p_bind_ubo_small sb = {4 | BIND_SSBO_SMALL, 5, 32, (uintptr_t)pool_b + 128}, sb0 = sb; p_draw_small dr = {3, 4, 1, 0}, dr0 = dr;
+        CHECK(cap_rec_fields(OP_DRAW_IDX, (uint8_t *)&di, 8 + sizeof di, &enc, NULL) && di.ibuf != di0.ibuf && di.count == 36, "short indexed draw encode"); uint64_t e = di.ibuf;
+        CHECK(cap_rec_fields(OP_DRAW_IDX, (uint8_t *)&di, 8 + sizeof di, &dec, NULL) && di.ibuf == (uintptr_t)new_base[cap_addr_region(e)] + 64 && di.prim == 4 && di.itype == 2, "short indexed draw decode");
+        CHECK(cap_rec_fields(OP_BIND_SSBO, (uint8_t *)&sb, 8 + sizeof sb, &enc, NULL) && sb.addr != sb0.addr && sb.size == 32, "short storage bind encode"); e = sb.addr;
+        CHECK(cap_rec_fields(OP_BIND_SSBO, (uint8_t *)&sb, 8 + sizeof sb, &dec, NULL) && sb.addr == (uintptr_t)new_base[cap_addr_region(e)] + 128 && sb.stage == sb0.stage, "short storage bind decode");
+        CHECK(cap_rec_fields(OP_DRAW, (uint8_t *)&dr, 16, &enc, NULL) && cap_rec_fields(OP_DRAW, (uint8_t *)&dr, 24, &enc, NULL) && !memcmp(&dr, &dr0, sizeof dr), "short draws hold no address");
+    }
+    CHECK(!cap_layout_matches(lay, strlen(lay) - 1), "truncated current layout");
+    p_deferred_ranges rr = {.stage=5, .first=14, .n=2, .storage=1, .range={{(uintptr_t)pool_a+64, 32},{(uintptr_t)pool_b+128, 16}}};
+    CHECK(cap_rec_fields(OP_BIND_RANGES, (uint8_t *)&rr, 56, &enc, NULL), "deferred ranges walk");
+    CHECK(rr.range[0].address == cap_addr(0,64) && rr.range[1].address == cap_addr(1,128), "both buffer ranges relocate");
+    CHECK(!cap_rec_fields(OP_BIND_RANGES, (uint8_t *)&rr, 48, &enc, NULL), "short deferred bind");
+    rr.first = 15;
+    CHECK(!cap_rec_fields(OP_BIND_RANGES, (uint8_t *)&rr, 56, &enc, NULL), "deferred bind overflow");
+    rr.first = 0; rr.src = 8;
+    CHECK(!cap_rec_fields(OP_BIND_RANGES, (uint8_t *)&rr, 56, &enc, NULL), "live array address rejected");
+    p_bind_state last = {.kind = 7, .bytes = {1}};
+    CHECK(cap_rec_fields(OP_BIND_STATE, (uint8_t *)&last, 16, &enc, NULL), "compact raster state");
+    CHECK(!cap_rec_fields(OP_BIND_STATE, (uint8_t *)&last, 8, &enc, NULL), "short raster state");
+    p_bind_state cut = {.kind = 8};
+    p_exclusive box = {15, 0x00030001, 0xffff0000};
+    memcpy(cut.bytes, &box, sizeof box);
+    CHECK(cap_rec_fields(OP_BIND_STATE, (uint8_t *)&cut, 24, &enc, NULL), "exclusive scissor");
+    CHECK(!cap_rec_fields(OP_BIND_STATE, (uint8_t *)&cut, 16, &enc, NULL), "short exclusive scissor");
+    box.x = 1; memcpy(cut.bytes, &box, sizeof box);
+    CHECK(!cap_rec_fields(OP_BIND_STATE, (uint8_t *)&cut, 24, &enc, NULL), "inverted endpoints");
+    box = (p_exclusive){16, 1, 0}; memcpy(cut.bytes, &box, sizeof box);
+    CHECK(cap_rec_fields(OP_BIND_STATE, (uint8_t *)&cut, 24, &enc, NULL), "exclusive enable");
+    box.x = 2; memcpy(cut.bytes, &box, sizeof box);
+    CHECK(!cap_rec_fields(OP_BIND_STATE, (uint8_t *)&cut, 24, &enc, NULL), "bad exclusive enable");
+    box.slot++; memcpy(cut.bytes, &box, sizeof box);
+    CHECK(!cap_rec_fields(OP_BIND_STATE, (uint8_t *)&cut, 24, &enc, NULL), "bad exclusive slot");
+    struct { int32_t kind; p_rate_palette pal; uint32_t pad; } rate = {BIND_RATE_PALETTE, {0, 1, {0x55555555, 0x55555555}}, 0};   // as hle_nvn.c bind_state writes it: padded to 8 bytes
+    CHECK(cap_rec_fields(OP_BIND_STATE, (uint8_t *)&rate, 8 + sizeof rate, &enc, NULL), "shading rate palette");
+    CHECK(!cap_rec_fields(OP_BIND_STATE, (uint8_t *)&rate, sizeof rate, &enc, NULL), "short shading rate palette");
+    p_clear_color_exact color = { .words = { UINT32_MAX, 16777217, 0, 0x80000001 } };
+    CHECK(cap_rec_fields(OP_CLEAR_COLOR, (uint8_t *)&color, 32, &enc, NULL), "ordinary color");
+    CHECK(cap_rec_fields(OP_CLEAR_COLOR, (uint8_t *)&color, 48, &dec, NULL), "legacy extended clear");
+    for (uint32_t op = OP_CLEAR_COLOR_I; op <= OP_CLEAR_COLOR_UI; op++) {
+        memcpy(color.base.rgba, color.words, 16);
+        CHECK(cap_rec_fields(op, (uint8_t *)&color, 32, &enc, NULL), "integer color encode");
+        CHECK(cap_rec_fields(op, (uint8_t *)&color, 32, &dec, NULL), "integer color decode");
+        CHECK(!memcmp(color.base.rgba, color.words, 16), "all bits preserved");
+        CHECK(!cap_rec_fields(op, (uint8_t *)&color, 24, &enc, NULL), "short integer color");
+        CHECK(!cap_rec_fields(op, (uint8_t *)&color, 48, &dec, NULL), "extended size only for legacy records");
+    }
     uint8_t junk[16] = {0}; CHECK(!cap_rec_fields(OP_COUNT_, junk, 16, &enc, NULL), "an unknown op is refused");
     uint8_t bounds[16] = {0}; CHECK(cap_rec_fields(OP_DEPTH_BOUNDS, bounds, 8 + sizeof(p_depth_bounds), &enc, NULL), "a depth bounds record has no pointer to walk");
     CHECK(!cap_rec_fields(OP_SET_RT, junk, 16, &enc, NULL), "a record too short for its fields is refused");

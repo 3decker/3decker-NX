@@ -14,12 +14,13 @@
 #include "vka_remap_probe.h"
 #include "vka_tlsig.h"
 #include "vka_auto.h"
-_Static_assert(VKA_DRV_QCOM == VK_DRIVER_ID_QUALCOMM_PROPRIETARY && VKA_DRV_ARM == VK_DRIVER_ID_ARM_PROPRIETARY && VKA_DRV_TURNIP == VK_DRIVER_ID_MESA_TURNIP, "vka_auto.h driver IDs");
+#include "vka_kgsl_fault.h"
+_Static_assert(VKA_DRV_RADV == VK_DRIVER_ID_MESA_RADV && VKA_DRV_QCOM == VK_DRIVER_ID_QUALCOMM_PROPRIETARY && VKA_DRV_ARM == VK_DRIVER_ID_ARM_PROPRIETARY && VKA_DRV_TURNIP == VK_DRIVER_ID_MESA_TURNIP, "vka_auto.h driver IDs");
 
 // One "[auto] KEY=value because driver_id=N (name)" line for each automatic default by driver this device takes (vka_auto.h), once per run at device creation; a switch
 // that is set (env.txt, the launcher, live control before this point) prints nothing: its value is the player's
 static void auto_log(const vka_auto_in *in, const char *name) {
-    vka_auto_rule r[16]; int n = vka_auto_rules(in, r, 16);
+    vka_auto_rule r[24]; int n = vka_auto_rules(in, r, 24);
     for (int i = 0; i < n; i++) {
         char v[64], b[256];
         if (vka_env_str(r[i].key, v, sizeof v)) continue;
@@ -43,14 +44,14 @@ static int vka_placed_probe_n(VkDeviceSize n, int adv) {
     VkDeviceMemory mem; if (vk.vkAllocateMemory(V.dev, &mai, NULL, &mem)) return 0;
     uintptr_t al = adv && V.placed_align > 4096 ? (uintptr_t)V.placed_align : 4096;
     void *base = mmap(NULL, n + al, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0), *at = base == MAP_FAILED ? base : (void *)(((uintptr_t)base + al - 1) & ~(al - 1));
-    int ok = 0; void *q = NULL; VkResult r = VK_ERROR_UNKNOWN;
+    int ok = 0, taken = 0; void *q = NULL; VkResult r = VK_ERROR_UNKNOWN;
     if (base != MAP_FAILED) {
         VkMemoryMapPlacedInfoEXT pi = {VK_STRUCTURE_TYPE_MEMORY_MAP_PLACED_INFO_EXT, .pPlacedAddress = at};
         VkMemoryMapInfoKHR mi = {VK_STRUCTURE_TYPE_MEMORY_MAP_INFO_KHR, .pNext = &pi, .flags = VK_MEMORY_MAP_PLACED_BIT_EXT, .memory = mem, .offset = 0, .size = VK_WHOLE_SIZE};
         r = vk.vkMapMemory2KHR(V.dev, &mi, &q);
         if (!r && q == at) { volatile uint32_t *w = q; w[0] = 0x5eed1234u; w[n / 4 - 1] = 0xc0ffee00u; ok = w[0] == 0x5eed1234u && w[n / 4 - 1] == 0xc0ffee00u; }
-        if (!r) { VkMemoryUnmapInfoKHR ui = {VK_STRUCTURE_TYPE_MEMORY_UNMAP_INFO_KHR, .memory = mem}; vk.vkUnmapMemory2KHR(V.dev, &ui); }
-        vka_unreserve(base, n + al, (uintptr_t)at, n, 1);   // 3DECKER-NX: not the part the driver unmapped
+        if (!r) { VkMemoryUnmapInfoKHR ui = {VK_STRUCTURE_TYPE_MEMORY_UNMAP_INFO_KHR, .memory = mem}; taken = !vk.vkUnmapMemory2KHR(V.dev, &ui) && q == at; }
+        vka_probe_release(base, n + al, (uintptr_t)at, n, taken);
     }
     vk.vkFreeMemory(V.dev, mem, NULL);
     if (adv) { if (ok) VLOGQ(dev, "placed maps: advertised by the driver; a test map of %llu KiB works (vkMapMemory2 %d, asked %p, got %p)", (unsigned long long)(n >> 10), r, at, q);
@@ -120,8 +121,21 @@ static void *VKAPI_CALL da_alloc(void *ud, size_t size, size_t align, VkSystemAl
 static void *VKAPI_CALL da_realloc(void *ud, void *o, size_t size, size_t align, VkSystemAllocationScope sc) { (void)ud; (void)sc; return vka_da_realloc(o, size, align); }
 static void VKAPI_CALL da_free(void *ud, void *m) { (void)ud; vka_da_free(m); }
 static const VkAllocationCallbacks g_dev_alloc = {NULL, da_alloc, da_realloc, da_free, NULL, NULL};
+// An unseen start (DM_GLSLC_CAPTURE, GpuPrepareService) only has to compile shaders, and the chip hung in the app's own screen beside one (2026-12-25): every submission goes to the
+// driver without its command buffers, so the chip gets nothing and the semaphores and fences still come. A preparation's process (vka_importing) does the same: all it sent was the
+// timeline probe's waiting job. What the game may wait for is written on the processor (vka_exec.c unseen_op)
+int vka_unseen(void) { static _Atomic int on = -1; int v = atomic_load(&on); if (v < 0) { const char *e = getenv("DM_GLSLC_CAPTURE"); atomic_store(&on, v = e && *e); } return v; }
+static PFN_vkQueueSubmit g_submit; _Atomic uint64_t vka_unseen_n;   // submissions emptied
+static VKAPI_ATTR VkResult VKAPI_CALL submit_empty(VkQueue q, uint32_t n, const VkSubmitInfo *s, VkFence f) {
+    VkResult r = n ? VK_SUCCESS : g_submit(q, 0, NULL, f);
+    for (uint32_t i = 0; i < n && !r; i++) { VkSubmitInfo e = s[i]; e.commandBufferCount = 0; e.pCommandBuffers = NULL; r = g_submit(q, 1, &e, i + 1 == n ? f : VK_NULL_HANDLE); }
+    uint64_t k = atomic_fetch_add(&vka_unseen_n, 1) + 1; if (!(k & (k - 1))) VLOG("a start only for shaders: the graphics chip gets nothing, %llu submissions emptied so far", (unsigned long long)k);
+    return r;
+}
 // Keep the device recipe (including all pointed-to data) for the hold's compiler.
 static VkDeviceCreateInfo g_dci;
+#include "vka_glext.h"
+const VkDeviceCreateInfo *vka_device_info(void) { return &g_dci; }
 VkResult vka_hold_device(VkDevice *dev) { return vk.vkCreateDevice(V.pd, &g_dci, NULL, dev); }
 #include "vka_need.h"   // 3DECKER-NX: VSTOP, vka_need_up
 #define VKA_AGAIN_VK
@@ -193,13 +207,18 @@ static int init_once(void) {
       // Sparse residency images (vka_sparse.c) need it all: binding on the replay's queue, 2D residency, the standard block shape (NVN's 64 KB tiles) and strict non-resident reads
       // (an unbound tile reads 0, as an unmapped NVN page). The features are enabled with every other supported one (vkGetPhysicalDeviceFeatures2 below)
       V.sparse_buf = pf.sparseBinding && pf.sparseResidencyBuffer && V.qf < nq && (qp[V.qf].queueFlags & VK_QUEUE_SPARSE_BINDING_BIT);
+      V.zero_bind = pf.sparseBinding && pf.sparseResidencyAliased && V.qf < nq && (qp[V.qf].queueFlags & VK_QUEUE_SPARSE_BINDING_BIT);   // (and compression control, below)
+#if defined(DM_VK_SPARSE_GEOMETRY) && DM_VK_SPARSE_GEOMETRY
+      V.sparse_geom = pf.sparseBinding && pf.sparseResidencyBuffer && pf.sparseResidencyAliased &&
+                      sp->residencyNonResidentStrict && V.qf < nq && (qp[V.qf].queueFlags & VK_QUEUE_SPARSE_BINDING_BIT);
+#endif
       V.sparse_res = pf.sparseBinding && pf.sparseResidencyImage2D && sp->residencyStandard2DBlockShape && sp->residencyNonResidentStrict && V.qf < nq && (qp[V.qf].queueFlags & VK_QUEUE_SPARSE_BINDING_BIT); }
     free(qp);
     if (V.qf == UINT32_MAX) VSTOP("no graphics + compute queue family");
 
     uint32_t nde = 0; vk.vkEnumerateDeviceExtensionProperties(V.pd, NULL, &nde, NULL);
     VkExtensionProperties *de = calloc(nde ? nde : 1, sizeof *de); vk.vkEnumerateDeviceExtensionProperties(V.pd, NULL, &nde, de);
-    static const char *dext[32]; uint32_t ndext = 0;
+    static const char *dext[VKA_MAX_DEXT]; uint32_t ndext = 0;
     { char q[700]; size_t qn = 0; q[0] = 0;   // the vendor's own extensions (tile properties, render pass transforms ...): what a tiler-specific path could use
       for (uint32_t i = 0; i < nde && qn < sizeof q; i++) if (strstr(de[i].extensionName, "_QCOM_")) qn += (size_t)snprintf(q + qn, sizeof q - qn, " %s", de[i].extensionName + 3);
       if (qn) VLOGQ(dev, "device extensions of the vendor:%s", q); }
@@ -218,6 +237,7 @@ static int init_once(void) {
     if (x_fd) dext[ndext++] = VK_KHR_EXTERNAL_MEMORY_FD_EXTENSION_NAME;
     if (V.display_timing) dext[ndext++] = VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME;
     // The draw path (vka_draw.c): each one optional, with a fallback when absent
+    int x_mask = has_ext(de, nde, VK_EXT_EXTENDED_DYNAMIC_STATE_3_EXTENSION_NAME);
     int x_push = has_ext(de, nde, VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME), x_vin = has_ext(de, nde, VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_EXTENSION_NAME);
     const char *x_rob = has_ext(de, nde, VK_KHR_ROBUSTNESS_2_EXTENSION_NAME) ? VK_KHR_ROBUSTNESS_2_EXTENSION_NAME : has_ext(de, nde, VK_EXT_ROBUSTNESS_2_EXTENSION_NAME) ? VK_EXT_ROBUSTNESS_2_EXTENSION_NAME : NULL;
     const char *x_i8 = has_ext(de, nde, VK_KHR_INDEX_TYPE_UINT8_EXTENSION_NAME) ? VK_KHR_INDEX_TYPE_UINT8_EXTENSION_NAME : has_ext(de, nde, VK_EXT_INDEX_TYPE_UINT8_EXTENSION_NAME) ? VK_EXT_INDEX_TYPE_UINT8_EXTENSION_NAME : NULL;
@@ -225,6 +245,22 @@ static int init_once(void) {
     if (x_push) dext[ndext++] = VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME;
     if (x_vin) dext[ndext++] = VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_EXTENSION_NAME;
     if (x_rob) dext[ndext++] = x_rob;
+    const int cs_guard = VKA_ENV("DM_VK_CS_STORAGE_ROBUST", 0) == 1;
+    const int x_pr = cs_guard && x_rob && has_ext(de, nde, VK_EXT_PIPELINE_ROBUSTNESS_EXTENSION_NAME);
+    if (x_pr) dext[ndext++] = VK_EXT_PIPELINE_ROBUSTNESS_EXTENSION_NAME;
+    int x_border = has_ext(de, nde, VK_EXT_CUSTOM_BORDER_COLOR_EXTENSION_NAME);
+    if (x_border) dext[ndext++] = VK_EXT_CUSTOM_BORDER_COLOR_EXTENSION_NAME;
+    int x_slice = has_ext(de, nde, VK_EXT_IMAGE_2D_VIEW_OF_3D_EXTENSION_NAME);
+    if (x_slice) dext[ndext++] = VK_EXT_IMAGE_2D_VIEW_OF_3D_EXTENSION_NAME;
+    int x_compr = has_ext(de, nde, VK_EXT_IMAGE_COMPRESSION_CONTROL_EXTENSION_NAME);   // (vka_tex.c img_zero_bound: an image without the driver's compression)
+    if (x_compr) dext[ndext++] = VK_EXT_IMAGE_COMPRESSION_CONTROL_EXTENSION_NAME;
+    int x_list_restart = 0, x_restart_index = 0;
+#if defined(DM_VK_GEOM_TRIAL) && DM_VK_GEOM_TRIAL
+    x_list_restart = has_ext(de, nde, VK_EXT_PRIMITIVE_TOPOLOGY_LIST_RESTART_EXTENSION_NAME);
+    x_restart_index = has_ext(de, nde, VK_EXT_PRIMITIVE_RESTART_INDEX_EXTENSION_NAME);
+    if (x_list_restart) dext[ndext++] = VK_EXT_PRIMITIVE_TOPOLOGY_LIST_RESTART_EXTENSION_NAME;
+    if (x_restart_index) dext[ndext++] = VK_EXT_PRIMITIVE_RESTART_INDEX_EXTENSION_NAME;
+#endif
     if (x_i8) dext[ndext++] = x_i8;
     if (x_div) dext[ndext++] = x_div;
     int x_gpl = has_ext(de, nde, VK_EXT_GRAPHICS_PIPELINE_LIBRARY_EXTENSION_NAME) && has_ext(de, nde, VK_KHR_PIPELINE_LIBRARY_EXTENSION_NAME);
@@ -234,13 +270,54 @@ static int init_once(void) {
     // prepass as spikes past the mesh stage and, with the mesh_prepass_cut workaround, Ocarina of Time's tree leaves, flowers, ferns and bushes not at all, while the
     // compute path draws them all and its house runs faster (docs/reference/rendering.md "Depth-only mesh prepass drawn as spikes on Qualcomm's driver", Open: the
     // driver's fault). Keyed on the driver ID it reports. DM_VK_MESH=1 takes the extension there, =0 leaves it off on every driver
+    // RADV too (Samsung's Xclipse GPUs, the only ones it drives on Android): from Ocarina of Time's first mesh draws on each frame waits 400-1,300 ms for fences, in steps
+    // of about 200 ms, with 20 ms of GPU work and a black picture (Exynos 2400, issue 86), while a run with DM_VK_MESH=0 on the same phone model drew it at 22-30 fps
+    // (docs/reference/rendering.md "Mesh draws time out on RADV (Xclipse)")
     VkPhysicalDeviceDriverProperties pdr0 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES};
     VkPhysicalDeviceProperties2 pp0 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &pdr0};
+    int x_provoking = 0, x_discard = 0, x_cons = 0, x_rep = 0;
+#ifdef __ANDROID__
+    x_rep = has_ext(de, nde, VK_NV_REPRESENTATIVE_FRAGMENT_TEST_EXTENSION_NAME);
+    x_cons = has_ext(de, nde, VK_EXT_CONSERVATIVE_RASTERIZATION_EXTENSION_NAME);
+    x_discard = has_ext(de, nde, VK_EXT_DISCARD_RECTANGLES_EXTENSION_NAME);
+    x_provoking = has_ext(de, nde, VK_EXT_PROVOKING_VERTEX_EXTENSION_NAME);
+#endif
+    VkPhysicalDeviceProvokingVertexPropertiesEXT pprov = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROVOKING_VERTEX_PROPERTIES_EXT, .pNext = pp0.pNext};
+    if (x_provoking) pp0.pNext = &pprov;
+    int x_clip = VKA_ENV("DM_VK_CLIP_CONTROL", 0) && has_ext(de, nde, VK_EXT_DEPTH_CLIP_CONTROL_EXTENSION_NAME);
+    if (x_clip) dext[ndext++] = VK_EXT_DEPTH_CLIP_CONTROL_EXTENSION_NAME;
+    VkPhysicalDeviceDiscardRectanglePropertiesEXT pdiscard = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DISCARD_RECTANGLE_PROPERTIES_EXT, .pNext = pp0.pNext};
+    if (x_discard) pp0.pNext = &pdiscard;
+    int x_pos = VKA_ENV("DM_VK_SAMPLE_POS", 1) && has_ext(de, nde, VK_EXT_SAMPLE_LOCATIONS_EXTENSION_NAME);
+    VkPhysicalDeviceSampleLocationsPropertiesEXT ppos = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SAMPLE_LOCATIONS_PROPERTIES_EXT, .pNext = pp0.pNext};
+    if (x_pos) { pp0.pNext = &ppos; dext[ndext++] = VK_EXT_SAMPLE_LOCATIONS_EXTENSION_NAME; }
+    VkPhysicalDeviceConservativeRasterizationPropertiesEXT pc = {
+        VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CONSERVATIVE_RASTERIZATION_PROPERTIES_EXT, .pNext = pp0.pNext};
+    if (x_cons) pp0.pNext = &pc;
     vk.vkGetPhysicalDeviceProperties2(V.pd, &pp0);
+    if (x_cons) dext[ndext++] = VK_EXT_CONSERVATIVE_RASTERIZATION_EXTENSION_NAME;
+    // Only NVN2 has coarse shading: other games' pipelines stay as they were. Turnip's compiled shaders do not depend on the added dynamic state, so saved ones stay valid;
+    // on other drivers that and the gain are unmeasured
+    int x_rate = vka_nvn2() && VKA_ENV("DM_VK_SHADING_RATE", pdr0.driverID == VK_DRIVER_ID_MESA_TURNIP) && has_ext(de, nde, VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME);
+    if (x_rate) dext[ndext++] = VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME;
+    // Ray tracing, NVN2 only and only when asked for: with it off, the device, the game's memory requirements and its shaders are what they were
+    int x_ray = vka_nvn2() && VKA_ENV("DM_VK_RAY", 0) && has_ext(de, nde, VK_KHR_ACCELERATION_STRUCTURE_EXTENSION_NAME) && has_ext(de, nde, VK_KHR_RAY_QUERY_EXTENSION_NAME) &&
+                has_ext(de, nde, VK_KHR_DEFERRED_HOST_OPERATIONS_EXTENSION_NAME);
+    if (x_ray) { dext[ndext++] = VK_KHR_ACCELERATION_STRUCTURE_EXTENSION_NAME; dext[ndext++] = VK_KHR_RAY_QUERY_EXTENSION_NAME; dext[ndext++] = VK_KHR_DEFERRED_HOST_OPERATIONS_EXTENSION_NAME; }
+    V.conservative = x_cons;
+    V.cons_under = pc.primitiveUnderestimation;
+    V.cons_lines = pc.conservativePointAndLineRasterization;
+    V.cons_extra = pc.maxExtraPrimitiveOverestimationSize;
+    V.cons_step = pc.extraPrimitiveOverestimationSizeGranularity;
+    V.cons_size = pc.primitiveOverestimationSize;
+    // A list may switch mode between draws in a single render pass.
+    if (x_provoking && pprov.provokingVertexModePerPipeline) dext[ndext++] = VK_EXT_PROVOKING_VERTEX_EXTENSION_NAME;
+    else x_provoking = 0;
+    if (x_discard && pdiscard.maxDiscardRectangles) dext[ndext++] = VK_EXT_DISCARD_RECTANGLES_EXTENSION_NAME;
     int merge = pdr0.driverID == VK_DRIVER_ID_MESA_TURNIP && VKA_ENV("DM_VK_HOLD_COMPUTE_DEVICE", 1) && has_ext(de, nde, VK_KHR_MAINTENANCE_8_EXTENSION_NAME);
     if (merge) dext[ndext++] = VK_KHR_MAINTENANCE_8_EXTENSION_NAME;
-    int mesh_qcom = mesh_ext && pdr0.driverID == VK_DRIVER_ID_QUALCOMM_PROPRIETARY && !(mesh_env && *mesh_env);
-    int x_mesh = mesh_ext && !(mesh_env && !strcmp(mesh_env, "0")) && !mesh_qcom;
+    int mesh_off = mesh_ext && vka_auto_mesh_off((int)pdr0.driverID) && !(mesh_env && *mesh_env);
+    int x_mesh = mesh_ext && !(mesh_env && !strcmp(mesh_env, "0")) && !mesh_off;
     if (x_mesh) dext[ndext++] = VK_EXT_MESH_SHADER_EXTENSION_NAME;
     int x_ph = has_ext(de, nde, "VK_QCOM_queue_perf_hint");
     if (x_ph) dext[ndext++] = "VK_QCOM_queue_perf_hint";
@@ -249,12 +326,6 @@ static int init_once(void) {
     const char *fault_env = getenv("DM_VK_DEVICE_FAULT");
     int x_fault = has_ext(de, nde, VK_EXT_DEVICE_FAULT_EXTENSION_NAME) && !(fault_env && !strcmp(fault_env, "0"));
     if (x_fault) dext[ndext++] = VK_EXT_DEVICE_FAULT_EXTENSION_NAME;
-    // PEANUTS: VK_EXT_image_compression_control: an image read through a view of another texel layout is made without UBWC (vka_tex.c image_create_handle, img_rawview):
-    // Turnip on a7xx keeps UBWC whatever the image's view formats (ubwc_all_formats_compatible), and a raw R32_UINT view of an A2B10G10R10 target read compressed blocks
-    // (ported from the Switch 1 engine, found on Xenoblade Chronicles: Definitive Edition's roads; BananaNative makes Ocarina of Time's B10G11R11 / RGB9E5 images
-    // uncompressed on Turnip the same way). On for every game; DM_VK_UBWC_RAWVIEW=0: the device is made as before
-    int x_icc = VKA_ENV("DM_VK_UBWC_RAWVIEW", 1) && has_ext(de, nde, VK_EXT_IMAGE_COMPRESSION_CONTROL_EXTENSION_NAME);
-    if (x_icc) dext[ndext++] = VK_EXT_IMAGE_COMPRESSION_CONTROL_EXTENSION_NAME;
     V.mem_budget = has_ext(de, nde, VK_EXT_MEMORY_BUDGET_EXTENSION_NAME);   // the image heap's budget, for the texture cache's limit (vka_tex.c img_limit_update)
     if (V.mem_budget) dext[ndext++] = VK_EXT_MEMORY_BUDGET_EXTENSION_NAME;
     // GPU timestamps on the host clock, for DM_VK_TSCAL (vka_exec.c): where the device has calibrated timestamps
@@ -273,7 +344,9 @@ static int init_once(void) {
     if (V.read_lane) dext[ndext++] = VK_EXT_SHADER_SUBGROUP_BALLOT_EXTENSION_NAME;
     // Fewer pixel shader runs in chosen draws (vka_draw.c coarse_of). The device is made as before without DM_VK_COARSE (restart)
     int coarse = VKA_ENV("DM_VK_COARSE", 0), x_vrs = coarse > 0 && has_ext(de, nde, VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME);
-    if (x_vrs) dext[ndext++] = VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME;
+    if (x_vrs && !x_rate) dext[ndext++] = VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME;
+    int x_code = getenv("DM_VK_PIPE_CODE") && has_ext(de, nde, VK_KHR_PIPELINE_EXECUTABLE_PROPERTIES_EXTENSION_NAME);
+    if (x_code) dext[ndext++] = VK_KHR_PIPELINE_EXECUTABLE_PROPERTIES_EXTENSION_NAME;
     // VK_KHR_compute_shader_derivatives: the SPIR-V of the FSR 4.1 Lite passes (DM_VK_NDSR=5, vka_draw.c ndsr_fsr4) takes derivatives in compute workgroups
     int x_cderiv = has_ext(de, nde, VK_KHR_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME);
     if (x_cderiv) dext[ndext++] = VK_KHR_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME;
@@ -327,6 +400,7 @@ static int init_once(void) {
         VLOG("LSFG DSP DMA-BUF: import support %d", V.motion_dmabuf);
     }
 #endif
+    const int x_db = has_ext(de, nde, VK_EXT_DESCRIPTOR_BUFFER_EXTENSION_NAME);   // (not switched on: only its sizes are read, below)
     free(de);
 
     // Every feature the device has, but robustness and capture-replay (they cost and nothing needs them); the shader side takes what it needs from the same device
@@ -343,14 +417,32 @@ static int init_once(void) {
     static VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR fcd = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMPUTE_SHADER_DERIVATIVES_FEATURES_KHR};
     static VkPhysicalDeviceMaintenance8FeaturesKHR f8 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_8_FEATURES_KHR};
     static VkPhysicalDeviceShaderImageAtomicInt64FeaturesEXT fimage64 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_IMAGE_ATOMIC_INT64_FEATURES_EXT};
-    static VkPhysicalDeviceImageCompressionControlFeaturesEXT ficc = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_COMPRESSION_CONTROL_FEATURES_EXT};   // PEANUTS: raw views without UBWC
-    static VkPhysicalDeviceFragmentShadingRateFeaturesKHR fvrs = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_FEATURES_KHR};
+    static VkPhysicalDeviceProvokingVertexFeaturesEXT fprov = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROVOKING_VERTEX_FEATURES_EXT};
+    static VkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR fcode = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_EXECUTABLE_PROPERTIES_FEATURES_KHR};
     void *chain = placed ? &fmp : NULL;
 #define LINK(on, st) if (on) { (st).pNext = chain; chain = &(st); }
     static struct { VkStructureType sType; void *pNext; VkBool32 queuePerfHint; } fph = {(VkStructureType)1000302001};   // VkPhysicalDeviceQueuePerfHintFeaturesQCOM (not in the NDK's headers yet)
-    LINK(x_image64, fimage64) LINK(merge, f8) LINK(x_vin, fvin) LINK(x_rob, frob) LINK(x_i8, fi8) LINK(x_div, fdiv) LINK(x_ph, fph) LINK(x_gpl, fgpl) LINK(x_mesh, fmesh) LINK(x_fault, ffault) LINK(x_cr, fcr) LINK(x_tba, ftba) LINK(x_cderiv, fcd)
-    LINK(x_vrs, fvrs)
-    LINK(x_icc, ficc)   // PEANUTS: raw views without UBWC (vka_tex.c)
+    static VkPhysicalDevicePipelineRobustnessFeaturesEXT fpr = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_ROBUSTNESS_FEATURES_EXT};
+    static VkPhysicalDevicePrimitiveTopologyListRestartFeaturesEXT flist = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_TOPOLOGY_LIST_RESTART_FEATURES_EXT};
+    static VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT fcut = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT};
+    static VkPhysicalDeviceCustomBorderColorFeaturesEXT fborder = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUSTOM_BORDER_COLOR_FEATURES_EXT};
+    static VkPhysicalDeviceImage2DViewOf3DFeaturesEXT fslice = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_2D_VIEW_OF_3D_FEATURES_EXT};
+    static VkPhysicalDeviceFragmentShadingRateFeaturesKHR frate = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_FEATURES_KHR};
+    static VkPhysicalDeviceImageCompressionControlFeaturesEXT fcompr = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_COMPRESSION_CONTROL_FEATURES_EXT};
+    LINK(x_border, fborder) LINK(x_slice, fslice) LINK((x_rate || x_vrs), frate) LINK(x_compr, fcompr)
+    LINK(x_list_restart, flist) LINK(x_restart_index, fcut)
+    LINK(x_pr, fpr)
+    LINK(x_provoking, fprov)
+    static VkPhysicalDeviceDepthClipControlFeaturesEXT fclip = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_CLIP_CONTROL_FEATURES_EXT};
+    LINK(x_clip, fclip)
+    static VkPhysicalDeviceAccelerationStructureFeaturesKHR fas = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR};
+    static VkPhysicalDeviceRayQueryFeaturesKHR frq = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR};
+    LINK(x_ray, fas) LINK(x_ray, frq)
+    LINK(x_image64, fimage64) LINK(x_code, fcode) LINK(merge, f8) LINK(x_vin, fvin) LINK(x_rob, frob) LINK(x_i8, fi8) LINK(x_div, fdiv) LINK(x_ph, fph) LINK(x_gpl, fgpl) LINK(x_mesh, fmesh) LINK(x_fault, ffault) LINK(x_cr, fcr) LINK(x_tba, ftba) LINK(x_cderiv, fcd)
+    static VkPhysicalDeviceRepresentativeFragmentTestFeaturesNV frep = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_REPRESENTATIVE_FRAGMENT_TEST_FEATURES_NV};
+    LINK(x_rep, frep)
+    static VkPhysicalDeviceExtendedDynamicState3FeaturesEXT fmask = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_FEATURES_EXT};
+    LINK(x_mask, fmask)
 #undef LINK
     static VkPhysicalDeviceVulkan13Features f13 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
     f13.pNext = chain;
@@ -358,7 +450,29 @@ static int init_once(void) {
     static VkPhysicalDeviceVulkan11Features f11 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES, .pNext = &f12};
     static VkPhysicalDeviceFeatures2 f2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, .pNext = &f11};
     vk.vkGetPhysicalDeviceFeatures2(V.pd, &f2);
+    // Only enable the queried mask bit. The feature chain also lives through vka_hold_device.
+    if (x_mask) {
+        if (fmask.extendedDynamicState3SampleMask) {
+            dext[ndext++] = VK_EXT_EXTENDED_DYNAMIC_STATE_3_EXTENSION_NAME;
+            fmask = (VkPhysicalDeviceExtendedDynamicState3FeaturesEXT){VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_FEATURES_EXT,
+                                                                       .pNext = fmask.pNext, .extendedDynamicState3SampleMask = VK_TRUE};
+        } else f13.pNext = fmask.pNext;
+    }
+    V.shading_rate = x_rate && frate.pipelineFragmentShadingRate; frate.primitiveFragmentShadingRate = frate.attachmentFragmentShadingRate = VK_FALSE;
+    V.representative = x_rep && frep.representativeFragmentTest;
+    if (V.representative) dext[ndext++] = VK_NV_REPRESENTATIVE_FRAGMENT_TEST_EXTENSION_NAME;
+    else if (x_rep) {
+        // The optional sample mask is the only node that can precede frep here.
+        if (f13.pNext == &frep) f13.pNext = frep.pNext;
+        else fmask.pNext = frep.pNext;
+    }
+    V.provoking_last = x_provoking && fprov.provokingVertexLast;
+    V.clip_ctl = x_clip && fclip.depthClipControl;
+    fprov.transformFeedbackPreservesProvokingVertex = VK_FALSE;
+    V.image_cube_array = f2.features.imageCubeArray;
+    V.cube_views = VKA_ENV("DM_VK_CUBE_VIEWS", 0);
     V.pc_merge = merge && f8.maintenance8;
+    V.store_sizes = (f11.storageBuffer16BitAccess ? 16 : 0) | (f12.storageBuffer8BitAccess ? 8 : 0);   // (enabled with the rest of f11 and f12)
     V.int64 = f2.features.shaderInt64;   // (enabled with the rest of f2) 0 on Qualcomm's 512.676 (Adreno 740): vka_shader.c csm_i64
     V.image_atomic64 = 0;
     if (x_image64 && V.int64 && fimage64.shaderImageInt64Atomics) {
@@ -366,31 +480,58 @@ static int init_once(void) {
         vk.vkGetPhysicalDeviceFormatProperties(V.pd, VK_FORMAT_R64_UINT, &p);
         V.image_atomic64 = !!(p.optimalTilingFeatures & VK_FORMAT_FEATURE_STORAGE_IMAGE_ATOMIC_BIT);
     }
-    f2.features.robustBufferAccess = VK_FALSE; f13.robustImageAccess = VK_FALSE;
+    // Diagnostic. Address-only guest descriptors may end at a discontiguous run.
+    // Keep the normal device feature mask and opt in only on relevant pipelines.
+    V.cs_storage_robust = 0;
+    if (cs_guard) {
+        VkPhysicalDeviceDescriptorIndexingProperties ix = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_PROPERTIES};
+        VkPhysicalDeviceProperties2 ip = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &ix};
+        vk.vkGetPhysicalDeviceProperties2(V.pd, &ip);
+        const int uab_ok = ix.robustBufferAccessUpdateAfterBind ||
+            !(f12.descriptorBindingStorageBufferUpdateAfterBind || f12.descriptorBindingStorageTexelBufferUpdateAfterBind);
+        V.cs_storage_robust = x_pr && fpr.pipelineRobustness && frob.robustBufferAccess2 && uab_ok;
+        VLOG("compute storage robustness2 %d (pipeline extension %d feature %d buffer2 %d uab compatible %d)",
+            V.cs_storage_robust, x_pr, x_pr && fpr.pipelineRobustness, x_rob && frob.robustBufferAccess2, uab_ok);
+        if (x_pr) fpr.pipelineRobustness = V.cs_storage_robust;
+    }
+    if (vka_guest_vulkan) f12.descriptorBindingUniformBufferUpdateAfterBind = f12.descriptorBindingStorageBufferUpdateAfterBind = f12.descriptorBindingUniformTexelBufferUpdateAfterBind =
+        f12.descriptorBindingStorageTexelBufferUpdateAfterBind = VK_FALSE;   // (not together with robustBufferAccess on every device; the host's own sets use neither)
+    else f2.features.robustBufferAccess = VK_FALSE;
+    f13.robustImageAccess = VK_FALSE;
     f12.bufferDeviceAddressCaptureReplay = VK_FALSE; f12.bufferDeviceAddressMultiDevice = VK_FALSE;
     frob.robustBufferAccess2 = VK_FALSE; frob.robustImageAccess2 = VK_FALSE;   // only nullDescriptor: unbound slots read a null descriptor
     ffault.deviceFaultVendorBinary = VK_FALSE; g_fault_on = x_fault && ffault.deviceFault;   // (the vendor's binary dump: not read)
     fcr.inheritedConditionalRendering = VK_FALSE; V.cond_render = x_cr && fcr.conditionalRendering;   // (no secondary command buffers)
     V.tb_align = x_tba && ftba.texelBufferAlignment;
-    fvrs.primitiveFragmentShadingRate = VK_FALSE; fvrs.attachmentFragmentShadingRate = VK_FALSE;   // (only the rate a draw sets)
-    V.coarse = x_vrs && fvrs.pipelineFragmentShadingRate ? coarse == 1 ? 1 : 2 : 0;
+    V.coarse = x_vrs && frate.pipelineFragmentShadingRate ? coarse == 1 ? 1 : 2 : 0;
     if (coarse > 0) VLOG("coarse pixel shading (DM_VK_COARSE=%d): %s", coarse, V.coarse == 1 ? "2x1" : V.coarse ? "2x2" : "not on this device, off");
-    V.comp_ctl = x_icc && ficc.imageCompressionControl;   // PEANUTS: raw views without UBWC (vka_tex.c)
     // Mesh shading: the task and mesh stages only (multiview, shading-rate and query support each need more of the device than the replay enables or uses)
     fmesh.multiviewMeshShader = VK_FALSE; fmesh.primitiveFragmentShadingRateMeshShader = VK_FALSE; fmesh.meshShaderQueries = VK_FALSE;
     if (x_mesh && !fmesh.meshShader) fmesh.taskShader = VK_FALSE;   // (task shading is of no use without mesh shading)
     V.push_desc = x_push; V.vin_dyn = x_vin && fvin.vertexInputDynamicState; V.null_desc = x_rob && frob.nullDescriptor; V.idx8 = x_i8 && fi8.indexTypeUint8;
     V.divisor = x_div && fdiv.vertexAttributeInstanceRateDivisor; V.logic_op = f2.features.logicOp; V.dual_src = f2.features.dualSrcBlend; V.geom = f2.features.geometryShader;
-    V.tess = f2.features.tessellationShader; V.depth_clamp = f2.features.depthClamp; V.fill_lines = f2.features.fillModeNonSolid; V.depth_bias_clamp = f2.features.depthBiasClamp;
+    V.tess = f2.features.tessellationShader; V.depth_clamp = f2.features.depthClamp; V.fill_lines = f2.features.fillModeNonSolid; V.wide_lines = f2.features.wideLines; V.depth_bias_clamp = f2.features.depthBiasClamp;
     V.depth_bounds = f2.features.depthBounds && VKA_ENV("DM_VK_DEPTH_BOUNDS", 1);   // (enabled with the rest of f2; DM_VK_DEPTH_BOUNDS=0: the bounds ignored, as before)
-    V.multi_vp = f2.features.multiViewport; V.a2c = 1; V.vstores = f2.features.vertexPipelineStoresAndAtomics; V.fstores = f2.features.fragmentStoresAndAtomics; V.mesh = x_mesh && fmesh.meshShader; V.task = V.mesh && fmesh.taskShader;
+    V.multi_vp = f2.features.multiViewport; V.a2c = 1; V.sample_shading = f2.features.sampleRateShading; V.vstores = f2.features.vertexPipelineStoresAndAtomics; V.fstores = f2.features.fragmentStoresAndAtomics; V.mesh = x_mesh && fmesh.meshShader; V.task = V.mesh && fmesh.taskShader;
     if (!f12.timelineSemaphore || !f13.dynamicRendering) VSTOP("the device lacks timeline semaphores (%d) or dynamic rendering (%d)", f12.timelineSemaphore, f13.dynamicRendering);
     V.cs_deriv = x_cderiv && fcd.computeDerivativeGroupQuads;   // (enabled with the rest of the chain)
+    V.nonuniform = !!f12.shaderUniformBufferArrayNonUniformIndexing | !!f12.shaderSampledImageArrayNonUniformIndexing << 1 | !!f12.shaderStorageBufferArrayNonUniformIndexing << 2 |
+        !!f12.shaderStorageImageArrayNonUniformIndexing << 3;   // (enabled with the rest of f12) vka_guestnu.h
     V.imageless = f12.imagelessFramebuffer;   // (enabled with the rest of f12)
     V.draw_count = f12.drawIndirectCount;
     V.minmax = f12.samplerFilterMinmax;   // (enabled with the rest of f12)
+    fas.accelerationStructureCaptureReplay = fas.accelerationStructureHostCommands = VK_FALSE;
+    V.ray = x_ray && fas.accelerationStructure && frq.rayQuery && f12.bufferDeviceAddress && f2.features.shaderInt64;
+    fas.accelerationStructureIndirectBuild = fas.descriptorBindingAccelerationStructureUpdateAfterBind = VK_FALSE;
+    fas.accelerationStructure = frq.rayQuery = V.ray;   // both or neither
+    if (V.ray) {
+        VkPhysicalDeviceAccelerationStructurePropertiesKHR pas = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_PROPERTIES_KHR}; VkPhysicalDeviceProperties2 p2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &pas};
+        vk.vkGetPhysicalDeviceProperties2(V.pd, &p2);
+        V.as_scratch_align = pas.minAccelerationStructureScratchOffsetAlignment ? pas.minAccelerationStructureScratchOffsetAlignment : 1;
+    }
     V.bda = f12.bufferDeviceAddress; V.uab = f12.descriptorBindingSampledImageUpdateAfterBind && f12.descriptorBindingPartiallyBound && f12.runtimeDescriptorArray;
     V.placed = placed && fmp.memoryMapPlaced; V.placed_range = placed && fmp.memoryMapRangePlaced; V.unmap_reserve = placed && fmp.memoryUnmapReserve;
+    if (vka_guest_gl) ndext = gl_exts(&f2, dext, ndext);
     static const float prio = 1.f;
     static VkDeviceQueueCreateInfo qci = {VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO, .queueCount = 1, .pQueuePriorities = &prio};
     qci.queueFamilyIndex = V.qf;
@@ -402,6 +543,24 @@ static int init_once(void) {
     if ((r = vk.vkCreateDevice(V.pd, &g_dci, dac, &V.dev))) VSTOP("vkCreateDevice %d", r);
 #define D(f) vk.f = (PFN_##f)vk.vkGetDeviceProcAddr(V.dev, #f);
     VKA_DEVICE_FNS(D)
+    if (vka_unseen() || vka_importing) { g_submit = vk.vkQueueSubmit; vk.vkQueueSubmit = submit_empty; }
+    if (x_border && fborder.customBorderColors && fborder.customBorderColorWithoutFormat) {
+        VkPhysicalDeviceCustomBorderColorPropertiesEXT pb = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUSTOM_BORDER_COLOR_PROPERTIES_EXT}; VkPhysicalDeviceProperties2 p2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &pb};
+        vk.vkGetPhysicalDeviceProperties2(V.pd, &p2); V.border_max = pb.maxCustomBorderColorSamplers < INT32_MAX ? (int)pb.maxCustomBorderColorSamplers : INT32_MAX;
+    }
+    V.slice_views = x_slice && fslice.image2DViewOf3D && fslice.sampler2DViewOf3D;
+    V.comp_ctl = x_compr && fcompr.imageCompressionControl;
+    V.zero_bind = V.zero_bind && V.comp_ctl;
+    V.list_restart = x_list_restart && flist.primitiveTopologyListRestart;
+    V.patch_restart = x_list_restart && flist.primitiveTopologyPatchListRestart;
+    V.set_restart_index = x_restart_index && fcut.primitiveRestartIndex ?
+        (PFN_vkCmdSetPrimitiveRestartIndexEXT)vk.vkGetDeviceProcAddr(V.dev, "vkCmdSetPrimitiveRestartIndexEXT") : NULL;
+    V.sample_mask_dyn = x_mask && fmask.extendedDynamicState3SampleMask && vk.vkCmdSetSampleMaskEXT;
+    V.shading_rate = V.shading_rate && vk.vkCmdSetFragmentShadingRateKHR;
+    // A depth buffer drawn with positions of the game's own must be made for it (vka_tex.c, several samples only); Turnip's images need nothing
+    V.sample_pos = x_pos && vk.vkCmdSetSampleLocationsEXT ? (int)ppos.sampleLocationSampleCounts : 0;
+    V.sample_pos_depth = pdr0.driverID == VK_DRIVER_ID_MESA_TURNIP ? V.sample_pos : V.sample_pos & ~1;
+    V.discard_rect = x_discard && pdiscard.maxDiscardRectangles && vk.vkCmdSetDiscardRectangleEXT;
 #undef D
     if ((lack = need_device())) VSTOP("the driver has no %s", lack);
     void vka_hostmem_install(void); vka_hostmem_install();   // the live objects counted (vka_hostmem.c): first, so the wrappers below call through it
@@ -441,6 +600,8 @@ static int init_once(void) {
     VLOGQ(dev, "driver: %s (%s), driver ID %d, conformance %u.%u.%u.%u, driver version %#x; %s", pdr.driverName, pdr.driverInfo, pdr.driverID, pdr.conformanceVersion.major,
          pdr.conformanceVersion.minor, pdr.conformanceVersion.subminor, pdr.conformanceVersion.patch, V.props.driverVersion, vka_driver_tag() ? "custom (DM_VK_DRIVER)" : "the system's");
     V.driver_id = (int)pdr.driverID;
+    VkPhysicalDeviceFloatControlsProperties pfc = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FLOAT_CONTROLS_PROPERTIES}; VkPhysicalDeviceProperties2 pf2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &pfc};
+    vk.vkGetPhysicalDeviceProperties2(V.pd, &pf2); V.round_even = pfc.roundingModeIndependence == VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_NONE ? 0 : (pfc.shaderRoundingModeRTEFloat16 != 0) | (pfc.shaderRoundingModeRTEFloat32 != 0) << 1;
     // A sample count may use all 32 bits even though the draw reads at most one record.
     const char *oq_mode = getenv("TU_OQ_WFI");
     unsigned wait_mode = !oq_mode ? 0 : !strcmp(oq_mode, "2") ? 2 : !strcmp(oq_mode, "1") ? 1 : 0;
@@ -453,11 +614,10 @@ static int init_once(void) {
     if (pdr.driverID == VK_DRIVER_ID_MESA_TURNIP && (getenv("TU_DEBUG") || getenv("DM_VK_TU_SYSMEM")))   // (what Turnip got: Fast FP16 shader math, the option or a line of the player's)
         VLOG("%sTU_DEBUG=%s", getenv("DM_VK_TU_SYSMEM") ? "DM_VK_TU_SYSMEM: " : "", getenv("TU_DEBUG") ? getenv("TU_DEBUG") : "(unset)");
     V.sysmem_cache = pdr.driverID == VK_DRIVER_ID_MESA_TURNIP && strstr(pdr.driverInfo, "[tu-sysmem-v1]");
-    V.scoped_map = VKA_ENV("DM_VK_TEX_SCOPED", 0);
     V.descriptor_join = VKA_ENV("DM_VK_IMG_SAMP_MEMO", 0);
     V.ub_join = VKA_ENV("DM_VK_UB_JOIN", 0);
     V.ub_shadows = VKA_ENV("DM_VK_UB_SHADOWS", 0);
-    V.replay_hot = VKA_ENV("DM_VK_REPLAY_HOT", 0);
+    V.replay_hot = VKA_ENV("DM_VK_REPLAY_HOT", 1);
     V.tf_gs = VKA_ENV("DM_VK_TF_GS", 1);
     V.tf_indexed = VKA_ENV("DM_VK_TF_INDEXED", 1);
     if (vka_driver_tag()) {   // adrenotools hands back the system's driver when the custom one does not load (vka_driverpath.h): say so where the player's log shows it
@@ -477,6 +637,15 @@ static int init_once(void) {
     vka_shader_pfb_hook();   // (over the FPCR wrapper: the module it makes is the rewritten one)
     V.placed_align = pmp.minPlacedMemoryMapAlignment ? pmp.minPlacedMemoryMapAlignment : 4096; V.max_alloc = pm3.maxMemoryAllocationSize;
     V.max_push = V.push_desc ? ppd.maxPushDescriptors : 0;
+    if (x_db) {   // (its sizes: DM_VK_FREE_PARTS)
+        enum { UNIT = 64 };
+        VkPhysicalDeviceDescriptorBufferPropertiesEXT db = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_BUFFER_PROPERTIES_EXT}; VkPhysicalDeviceProperties2 pd = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &db};
+        vk.vkGetPhysicalDeviceProperties2(V.pd, &pd);
+        const size_t one[] = {db.uniformBufferDescriptorSize, db.sampledImageDescriptorSize, db.storageImageDescriptorSize, db.samplerDescriptorSize, db.uniformTexelBufferDescriptorSize, db.storageTexelBufferDescriptorSize};
+        int as = db.combinedImageSamplerDescriptorSize == 2 * UNIT && db.storageBufferDescriptorSize && db.storageBufferDescriptorSize % UNIT == 0;
+        for (size_t i = 0; i < sizeof one / sizeof *one; i++) as &= one[i] == UNIT;
+        V.ssbo_units = as ? (uint32_t)(db.storageBufferDescriptorSize / UNIT) : 0;
+    }
     if (V.tb_align) { V.tb_align_u = p13.uniformTexelBufferOffsetAlignmentBytes; V.tb_align_s = p13.storageTexelBufferOffsetAlignmentBytes;
                       V.tb_align_u1 = p13.uniformTexelBufferOffsetSingleTexelAlignment; V.tb_align_s1 = p13.storageTexelBufferOffsetSingleTexelAlignment;
                       VLOGQ(dev, "texel buffer offsets: uniform %llu bytes%s, storage %llu bytes%s (minTexelBufferOffsetAlignment %llu)", (unsigned long long)V.tb_align_u, V.tb_align_u1 ? " or one texel" : "",
@@ -487,8 +656,11 @@ static int init_once(void) {
                   V.task_groups = pmesh.maxTaskWorkGroupCount[0]; V.mesh_groups = pmesh.maxMeshWorkGroupCount[0]; }
     { const char *e = getenv("DM_VK_MESH_EMU"); V.cs_groups = V.props.limits.maxComputeWorkGroupCount[0];   // compute through vka_memu.c (docs/reference/rendering.md "Mesh draws through compute")
       V.memu = e && *e ? strcmp(e, "0") != 0 : !V.task;
+    V.memu_many_can = V.memu && f2.features.shaderUniformBufferArrayDynamicIndexing && f2.features.shaderStorageBufferArrayDynamicIndexing;   // (enabled with the rest of f2)
+    V.memu_many = vka_memu_many_now();
+    V.cs_join_can = f2.features.shaderUniformBufferArrayDynamicIndexing && f2.features.shaderStorageBufferArrayDynamicIndexing;
       if (V.memu) VLOGQ(dev, "mesh draws through compute (vka_memu.c): %s", e && *e ? "DM_VK_MESH_EMU=1" : V.mesh ? "the device has mesh shaders but no task shaders" : "the device has no mesh shaders (DM_VK_MESH_EMU=0: skipped instead)"); }
-    VLOGQ(dev, "mesh shading (NVN2 task and mesh programs): %s", V.task ? "on" : V.mesh ? "mesh shaders only (no taskShader)" : !mesh_ext ? "not on this device" : !x_mesh ? (mesh_qcom ? "off on Qualcomm's driver: mesh draws through compute (its mesh pipelines draw foliage wrong; DM_VK_MESH=1 takes them)" : "off (DM_VK_MESH=0)") : "extension without the mesh stage");
+    VLOGQ(dev, "mesh shading (NVN2 task and mesh programs): %s", V.task ? "on" : V.mesh ? "mesh shaders only (no taskShader)" : !mesh_ext ? "not on this device" : !x_mesh ? (mesh_off ? pdr0.driverID == VK_DRIVER_ID_MESA_RADV ? "off on RADV: mesh draws through compute (its mesh pipelines time out on Xclipse; DM_VK_MESH=1 takes them)" : "off on Qualcomm's driver: mesh draws through compute (its mesh pipelines draw foliage wrong; DM_VK_MESH=1 takes them)" : "off (DM_VK_MESH=0)") : "extension without the mesh stage");
     if (V.mesh) VLOGQ(dev, "mesh shading limits: workgroups mesh %u / task %u invocations, mesh output %u vertices / %u primitives / %u components / %u bytes, task payload %u bytes, mesh shared %u bytes",
                      V.mesh_inv, V.task_inv, V.mesh_out_v, V.mesh_out_p, pmesh.maxMeshOutputComponents, pmesh.maxMeshOutputMemorySize, V.task_payload, pmesh.maxMeshSharedMemorySize);
     VLOGQ(dev, "subgroups: size %u, stages %#x (geometry %s, fragment %s, vertex %s), operations %#x, quad operations in all stages %s, required size stages %#x", p11.subgroupSize, p11.subgroupSupportedStages,
@@ -498,6 +670,7 @@ static int init_once(void) {
     V.subgroup_ops = p11.subgroupSupportedOperations;
     vka_shlib_device_subgroup_ops(V.subgroup_ops);   // a profile edit that declares a subgroup capability outside them is not applied (vka_shlib.c)
     V.cache_ctl = f13.pipelineCreationCacheControl;
+    V.demote = f13.shaderDemoteToHelperInvocation;   // (enabled with the rest of f13)
     V.subgroup_req_stages = f13.subgroupSizeControl ? p13.requiredSubgroupSizeStages : 0;
     V.subgroup_size = p11.subgroupSize; V.subgroup_min = p13.minSubgroupSize ? p13.minSubgroupSize : p11.subgroupSize; V.subgroup_max = p13.maxSubgroupSize ? p13.maxSubgroupSize : p11.subgroupSize;
     if (!vk.vkCmdPushDescriptorSetKHR) vk.vkCmdPushDescriptorSetKHR = (PFN_vkCmdPushDescriptorSetKHR)vk.vkGetDeviceProcAddr(V.dev, "vkCmdPushDescriptorSet");   // core in 1.4
@@ -509,7 +682,7 @@ static int init_once(void) {
     // characters as long spikes with the vertex input set per draw (vkCmdSetVertexInputEXT); 512.800 (Adreno 830), 512.863 and Turnip draw them correctly, and so
     // does 512.676 with the vertex input in the pipeline (the path of a device without the extension), which it gets here. DM_VK_VIN_DYN (restart only): 0 off, 1 on
     // wherever the device has it, unset as above
-    int vin_dyn_ext = V.vin_dyn;
+    int vin_dyn_ext = V.vin_dyn; V.vin_raw = VKA_ENV("DM_VK_VIN_RAW", 0) != 0; V.tex_raw = VKA_ENV("DM_VK_TEX_RAW", 0) != 0;
     if (V.vin_dyn) {
         const char *e = getenv("DM_VK_VIN_DYN");
         if (e && *e) V.vin_dyn = strcmp(e, "0") != 0; else if (V.qcom_old) V.vin_dyn = 0;
@@ -517,7 +690,7 @@ static int init_once(void) {
     }
     auto_log(&(vka_auto_in){.driver_id = V.driver_id, .qcom_old = V.qcom_old, .qcom_fill_lost = vka_qcom_fill_lost(V.driver_id, V.props.driverVersion), .mesh_ext = mesh_ext, .memu = V.memu, .vin_dyn_ext = vin_dyn_ext,
                             .prof_one_lane = DM_GAME_NSUBGROUP_ONE_LANE, .prof_prepass_cut = DM_GAME_NMESH_PREPASS_CUT, .prof_oq_split = DM_GAME_OCCLUSION_SPLIT_PASS,
-                            .game_oot = !strcmp(DM_GAME_ID, "0400486024DEC000"), .a8xx = V.props.deviceID >> 24 == 0x44 || V.props.deviceID >> 24 == 8}, pdr.driverName);
+                            .a8xx = vka_auto_a8xx(V.props.deviceID), .a740 = vka_auto_a740(V.props.deviceID)}, pdr.driverName);
     fill_install();   // DM_VK_FILL_UPDATE
     vka_enc_install();
     vka_gbar_install();   // on top of the encoder: sees every work command the replay records (vka_gbar.c)
@@ -533,10 +706,11 @@ static int init_once(void) {
     if (V.guest_type == UINT32_MAX) V.guest_type = vka_mem_type(~0u, HV, 0);
     // Background give-backs (DM_VK_UNPLACE_ASYNC, vka_mem.c) run only on the exported alias: with them asked for, the alias goes ahead of a driver's placed maps when it
     // works. On placed maps every give-back ran on the frame (Turnip c5ef4bd: 19 s of long frames in a 12-minute Ocarina route, against 0.4 s on the alias)
-    if (placed && V.placed && VKA_ENV("DM_VK_UNPLACE_ASYNC", 0) && x_fd && vka_fd_enabled()) {
+    if (placed && V.placed && VKA_ENV("DM_VK_UNPLACE_ASYNC", V.driver_id == VK_DRIVER_ID_MESA_TURNIP) && x_fd && vka_fd_enabled()) {
         char why[160]; V.fd_alias = vka_fd_probe(&vk, V.pd, V.dev, &V.memp, V.bda, why, sizeof why);
         VLOGQ(dev, "exported guest memory alias: %s (%s), ahead of placed maps for background give-backs", V.fd_alias ? "on" : "unavailable", why);
-        if (V.fd_alias) V.placed = V.placed_range = V.unmap_reserve = 0;
+        // Placed maps stay on beside it for the memory behind virtual pools, which sparse buffers bind (vka_mem.c place_exported): exported memory is not bound to them
+        if (V.fd_alias && !V.sparse_geom) V.placed = V.placed_range = V.unmap_reserve = 0;
     }
     // An advertised placed-map feature can still refuse the guest pools' remaps (vka_remap_probe.h): then the tested exported-memory alias, if it works
     if (placed && V.placed) {
@@ -544,7 +718,7 @@ static int init_once(void) {
         VLOGQ(dev, "guest placed memory: %s", why);
         if (!V.placed) {
             V.placed_range = V.unmap_reserve = 0;
-            if (x_fd && vka_fd_enabled()) { V.fd_alias = vka_fd_probe(&vk, V.pd, V.dev, &V.memp, V.bda, why, sizeof why); VLOGQ(dev, "exported guest memory alias: %s (%s)", V.fd_alias ? "on" : "unavailable", why); }
+            if (!V.fd_alias && x_fd && vka_fd_enabled()) { V.fd_alias = vka_fd_probe(&vk, V.pd, V.dev, &V.memp, V.bda, why, sizeof why); VLOGQ(dev, "exported guest memory alias: %s (%s)", V.fd_alias ? "on" : "unavailable", why); }
         }
     }
     if (pdr0.driverID == VK_DRIVER_ID_QUALCOMM_PROPRIETARY) { void vka_orphan_probe(void); vka_orphan_probe(); }   // 3DECKER-NX: maps left behind after vkFreeMemory (vka_orphan.h)
@@ -571,6 +745,7 @@ static int init_once(void) {
     void vka_driver_notes(void); vka_driver_notes();   // what driver_open did before the log was open (the Turnip UBWC hint)
     if (!V.placed && !V.fd_alias) VRED("no placed maps or exported guest memory alias: guest memory stays anonymous and the GPU sees no memory pool");
     if (!swap) VRED("no VK_KHR_swapchain: nothing is presented");
+    vka_order_init();
     vka_mip_prepare();
     vka_present_init();
     return 1;
@@ -704,7 +879,6 @@ VkResult vka_host_signal(VkSemaphore s, uint64_t v) {
     return vk.vkSignalSemaphore(V.dev, &si);
 }
 
-static VkResult submit_x(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, const VkSemaphore *wait, const uint64_t *wait_vals, const VkPipelineStageFlags *stages, VkSemaphore bin_signal, VkFence fence);
 // Every vka_submit's time waiting for the queue's lock and in the driver's vkQueueSubmit, and the calls (cumulative; the pace cost line, vka_perf.c)
 static _Atomic uint64_t g_qs_lock_ns, g_qs_call_ns, g_qs_n;
 void vka_submit_stats(uint64_t *lock_ns, uint64_t *call_ns, uint64_t *n) { *lock_ns = g_qs_lock_ns; *call_ns = g_qs_call_ns; *n = g_qs_n; }
@@ -712,28 +886,80 @@ void vka_submit_stats(uint64_t *lock_ns, uint64_t *call_ns, uint64_t *n) { *lock
 static _Atomic uint64_t g_qh_ns[4];
 void vka_qhold_add(int k, uint64_t ns) { g_qh_ns[k & 3] += ns; }
 void vka_qhold_stats(uint64_t *v) { for (int i = 0; i < 4; i++) v[i] = g_qh_ns[i]; }
-VkResult vka_submit(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, const VkSemaphore *wait, const uint64_t *wait_vals, const VkPipelineStageFlags *stages, VkSemaphore bin_signal) {
-    return submit_x(cb, signal, nwait, wait, wait_vals, stages, bin_signal, VK_NULL_HANDLE);
-}
-// A submission with a fence of its own (vka_exec.c: a commit no timeline value signals yet, whose command buffer slot is reused once that fence is reached)
-VkResult vka_submit_fence(VkCommandBuffer cb, uint64_t signal, VkFence fence, uint64_t gate) {
+VkResult vka_submit_gate(VkCommandBuffer cb, uint64_t *tick, uint64_t gate) {
     VkSemaphore gs = gate ? vka_gate_sem() : VK_NULL_HANDLE; VkPipelineStageFlags st = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
-    return submit_x(cb, signal, gs ? 1 : 0, &gs, &gate, &st, VK_NULL_HANDLE, fence);
+    return vka_submit(cb, tick, gs ? 1 : 0, &gs, &gate, &st, VK_NULL_HANDLE);
 }
-static VkResult submit_x(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, const VkSemaphore *wait, const uint64_t *wait_vals, const VkPipelineStageFlags *stages, VkSemaphore bin_signal, VkFence fence) {
+#if defined(DM_VK_SPARSE_GEOMETRY) && DM_VK_SPARSE_GEOMETRY
+// Only fresh buffers are bound. Chain their timeline values so waiting for
+// the newest one covers all geometry views, even if sparse binds reorder.
+// The replay's queue submission waits before any command can read a view.
+static VkSemaphore geo_order;
+static uint64_t geo_value;
+int vka_geometry_capable(void) {
+    return V.sparse_geom && V.placed && V.guest_type < 32 && vk.vkQueueBindSparse;
+}
+int vka_geometry_queue(VkBuffer buf, const VkSparseMemoryBind *binds, unsigned count) {
+    pthread_mutex_lock(&V.qmu);
+    int ok = 0;
+    if (!vka_hung() && !geo_order) {
+        VkSemaphoreTypeCreateInfo type = {VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO, .semaphoreType = VK_SEMAPHORE_TYPE_TIMELINE};
+        VkSemaphoreCreateInfo info = {VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO, .pNext = &type};
+        if (vk.vkCreateSemaphore(V.dev, &info, NULL, &geo_order)) geo_order = VK_NULL_HANDLE;
+    }
+    // DM_VK_GEO_WAIT=1 (live, default 0, for comparison): the bind also waits for all work queued before it, by an empty submission as in vks_queue_locked. KGSL's public source
+    // already does that for every bind (kgsl_ioctl_gpu_aux_command: a sync object for the context's last queued timestamp), so no difference is expected
+    if (!vka_hung() && geo_order && count && VKA_ENV("DM_VK_GEO_WAIT", 0)) {
+        uint64_t idle = geo_value + 1; VkPipelineStageFlags at = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+        VkTimelineSemaphoreSubmitInfo ti = {VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO, .waitSemaphoreValueCount = !!geo_value, .pWaitSemaphoreValues = &geo_value,
+            .signalSemaphoreValueCount = 1, .pSignalSemaphoreValues = &idle};
+        VkSubmitInfo si = {VK_STRUCTURE_TYPE_SUBMIT_INFO, .pNext = &ti, .waitSemaphoreCount = !!geo_value, .pWaitSemaphores = &geo_order, .pWaitDstStageMask = &at,
+            .signalSemaphoreCount = 1, .pSignalSemaphores = &geo_order};
+        VkResult r = vk.vkQueueSubmit(V.q, 1, &si, VK_NULL_HANDLE);
+        if (r == VK_SUCCESS) geo_value = idle;
+        else { VRED_ONCE("geometry sparse bind: the submission before it %d", r); count = 0; }   // (no view then: the caller's fallback)
+    }
+    if (!vka_hung() && geo_order && count) {
+        uint64_t next = geo_value + 1;
+        VkSparseBufferMemoryBindInfo bind = {buf, count, binds};
+        VkTimelineSemaphoreSubmitInfo order = {VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO,
+            .waitSemaphoreValueCount = !!geo_value, .pWaitSemaphoreValues = &geo_value,
+            .signalSemaphoreValueCount = 1, .pSignalSemaphoreValues = &next};
+        VkBindSparseInfo info = {VK_STRUCTURE_TYPE_BIND_SPARSE_INFO, .pNext = &order,
+            .waitSemaphoreCount = !!geo_value, .pWaitSemaphores = &geo_order,
+            .bufferBindCount = 1, .pBufferBinds = &bind, .signalSemaphoreCount = 1, .pSignalSemaphores = &geo_order};
+        VkResult r = vk.vkQueueBindSparse(V.q, 1, &info, VK_NULL_HANDLE);
+        if (r == VK_SUCCESS) { geo_value = next; ok = 1; }
+        else VRED_ONCE("geometry sparse bind rejected %d", r);
+    }
+    pthread_mutex_unlock(&V.qmu);
+    return ok;
+}
+#endif
+VkResult vka_submit(VkCommandBuffer cb, uint64_t *tick, uint32_t nwait, const VkSemaphore *wait, const uint64_t *wait_vals, const VkPipelineStageFlags *stages, VkSemaphore bin_signal) {
+    if (tick) *tick = 0;
     if (vka_hung()) return VK_ERROR_DEVICE_LOST;
     VkSemaphore sig[2]; uint64_t sv[2]; uint32_t ns = 0;
-    VkFence hf = signal && V.tl_host ? tls_fence() : VK_NULL_HANDLE;   // host-signalled timelines: the fence after which the host signals `signal`
-    if (signal && !hf) { sig[ns] = V.tl; sv[ns++] = signal; }
+    VkFence hf = tick && V.tl_host ? tls_fence() : VK_NULL_HANDLE;   // host-signalled timelines: the fence after which the host signals the tick
     if (bin_signal) { sig[ns] = bin_signal; sv[ns++] = 0; }
     // The waits, and one more for the sparse binds queued before it (vks_queue_locked)
+#if defined(DM_VK_SPARSE_GEOMETRY) && DM_VK_SPARSE_GEOMETRY
+    VkSemaphore ws[10]; uint64_t wv[10]; VkPipelineStageFlags wst[10];
+#else
     VkSemaphore ws[9]; uint64_t wv[9]; VkPipelineStageFlags wst[9];
+#endif
     if (nwait > 8) { VRED_ONCE("vka_submit: %u waits, at most 8 taken: the rest are dropped", nwait); nwait = 8; }
     for (uint32_t i = 0; i < nwait; i++) { ws[i] = wait[i]; wv[i] = wait_vals[i]; wst[i] = stages[i]; }
     uint64_t t0 = now_ns();
     pthread_mutex_lock(&V.qmu);
-    uint64_t t1 = now_ns();
+    uint64_t t1 = now_ns(), signal = tick ? V.tl_queued + 1 : 0;   // (under the lock: ticks go up in queue order)
+    if (signal && !hf) { sig[ns] = V.tl; sv[ns++] = signal; }
     if (!vka_hung()) vks_queue_locked(&nwait, ws, wv, wst);
+#if defined(DM_VK_SPARSE_GEOMETRY) && DM_VK_SPARSE_GEOMETRY
+    if (geo_value) {
+        ws[nwait] = geo_order; wv[nwait] = geo_value; wst[nwait++] = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+    }
+#endif
     VkTimelineSemaphoreSubmitInfo ti = {VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO, .waitSemaphoreValueCount = nwait, .pWaitSemaphoreValues = wv, .signalSemaphoreValueCount = ns, .pSignalSemaphoreValues = sv};
     VkSubmitInfo si = {VK_STRUCTURE_TYPE_SUBMIT_INFO, .pNext = &ti, .waitSemaphoreCount = nwait, .pWaitSemaphores = ws, .pWaitDstStageMask = wst,
                        .commandBufferCount = cb ? 1 : 0, .pCommandBuffers = &cb, .signalSemaphoreCount = ns, .pSignalSemaphores = sig};
@@ -741,13 +967,12 @@ static VkResult submit_x(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, co
     if (!vka_hung()) {
         int trace = cb && atomic_load_explicit(&vka_crash_active, memory_order_relaxed);
         if (trace) vka_crash_submit(cb, VK_SUCCESS, 1);
-        r = vka_submit_again(V.q, &si, hf && !fence ? hf : fence);
+        r = vka_submit_again(V.q, &si, hf);
         if (trace) vka_crash_submit(cb, r, 0);
     }
-    if (!r && hf && fence) { VkSubmitInfo e = {VK_STRUCTURE_TYPE_SUBMIT_INFO}; r = vka_submit_again(V.q, &e, hf); }   // the caller's fence and then the host signal's (an empty submission after it)
     if (hf) tls_queued(V.tl, signal, hf, r);
     g_qs_lock_ns += t1 - t0; g_qs_call_ns += now_ns() - t1; g_qs_n++;
-    if (!r && signal > V.tl_queued) __atomic_store_n(&V.tl_queued, signal, __ATOMIC_RELEASE);
+    if (!r && tick) { *tick = signal; __atomic_store_n(&V.tl_queued, signal, __ATOMIC_RELEASE); }
     pthread_mutex_unlock(&V.qmu);
     if (r == VK_ERROR_DEVICE_LOST) vka_device_lost("a submission");
     return r;
@@ -758,32 +983,48 @@ static VkResult submit_x(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, co
 // Super Mario Bros. Wonder's program 1 hung when frame generation was switched on and off (the submission behind the gate never ran, the present never came back)
 int vka_queue_idle(void) {
     if (vka_hung()) return 0;
-    uint64_t q = vka_fence_queued();
+    uint64_t q = vka_tick_queued();
     VkSemaphoreWaitInfo wi = {VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO, .semaphoreCount = 1, .pSemaphores = &V.tl, .pValues = &q};
-    int cw = q ? vka_worker_cpu_wait(q, 0) : 0;
+    int cw = q ? vka_worker_cpu_wait(vka_fence_last(), VKA_WAIT_ACQ) : 0;
     VkResult r = q ? vk.vkWaitSemaphores(V.dev, &wi, vka_hang_ns()) : VK_SUCCESS;
     vka_worker_cpu_wait_end(cw);
-    if (r) { VRED("queue idle: fence %llu not reached in %.1f s (%d): not waited for", (unsigned long long)q, vka_hang_ns() / 1e9, r); return 0; }
+    if (r) { VRED("queue idle: tick %llu not reached in %.1f s (%d): not waited for", (unsigned long long)q, vka_hang_ns() / 1e9, r); return 0; }
     pthread_mutex_lock(&V.qmu);
     r = vka_hung() ? VK_ERROR_DEVICE_LOST : vk.vkQueueWaitIdle(V.q);
     pthread_mutex_unlock(&V.qmu);
     if (r == VK_ERROR_DEVICE_LOST && !vka_hung()) vka_device_lost("the queue idle wait");
     return r == VK_SUCCESS;
 }
-uint64_t vka_fence_queued(void) { return __atomic_load_n(&V.tl_queued, __ATOMIC_ACQUIRE); }
+uint64_t vka_tick_queued(void) { return __atomic_load_n(&V.tl_queued, __ATOMIC_ACQUIRE); }
 
 // ---------- Fences ----------
-// Fence n is reserved by the submission that signals timeline value n. The completion thread waits for the timeline, then runs that submission's CPU-side effects in order
-// and only then publishes n as done: a SyncWait that returns has seen the events and counters of everything before it, as nvn_mtl.m's post_complete does
+// A submission's fence is reserved when the game submits. Each commit the replay hands to the queue signals the next value of one timeline, its tick (vka_submit); a submission cut at a
+// GPU wait is several commits, and one of a queue that waits for nothing passes a parked one, so ticks and fences are different orders. The completion thread takes the ticks
+// one by one: it waits for the value, runs that commit's CPU-side effects, and then ends the fence whose last commit it was. A SyncWait that returns has seen the events and
+// counters of its submission and of everything the GPU ran before it. Until 2026-12-24 a value covered every fence below it, so with one queue waiting for the CPU nothing of
+// the others completed: their events and syncs came only once that queue was let go, before its event
+void vka_perf_thread(int nice);   // vka_perf.c
+#define VKRP_ON() VKA_ENV("DM_VK_FREE_THREAD", 0)
+#define VKRP_START() (pthread_setname_np(pthread_self(), "vk-free"), vka_perf_thread(-8))   // (the completion thread's priority: memory comes back no later than before)
+#define VKRP_LOG(own, n, ms, big, slow, most) VLOG("graphics objects freed on %s: %llu in %.1f ms over the last minute, longest turn %.1f ms, %llu turns of 2 ms or more, at most %llu at once (DM_VK_FREE_THREAD)", \
+    own ? "their own thread" : "the completion thread", (unsigned long long)(n), ms, big, (unsigned long long)(slow), (unsigned long long)(most))
 enum { POST_RING = 4096 };
-typedef struct { uint64_t fence; void *ops; int n; void (*run)(void *, int); } post_rec;
+typedef struct { uint64_t tick, fence; void *ops; int n; void (*run)(void *, int); } post_rec;
 static post_rec g_post[POST_RING];
-typedef struct after_rec { struct after_rec *next; uint64_t fence; void (*fn)(void *); void *arg; } after_rec;
+#include "vka_reap.h"
 static after_rec *g_after;
-static uint64_t g_fence, g_submitted, g_done;
+static uint64_t g_fence, g_submitted, g_tick, g_done, g_sent;   // the last fence reserved; the last tick posted, the last done; every fence up to g_done has ended, up to g_sent has been handed over
+static uint64_t g_ended[POST_RING], g_handed[POST_RING];        // the fences past them that have, by number
 static pthread_mutex_t g_fmu = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_fcv = PTHREAD_COND_INITIALIZER, g_scv = PTHREAD_COND_INITIALIZER;
 
+static void fence_mark(uint64_t *ring, uint64_t *upto, uint64_t f) {   // (g_fmu)
+    if (!f) return;
+    __atomic_store_n(&ring[f % POST_RING], f, __ATOMIC_RELEASE);
+    uint64_t u = *upto; while (ring[(u + 1) % POST_RING] == u + 1) u++;
+    if (u != *upto) __atomic_store_n(upto, u, __ATOMIC_RELEASE);
+}
+uint64_t vka_fence_queued(void) { return __atomic_load_n(&g_sent, __ATOMIC_ACQUIRE); }
 uint64_t vka_fence_last(void) {
     if (V.replay_hot) return __atomic_load_n(&g_fence, __ATOMIC_ACQUIRE);
     pthread_mutex_lock(&g_fmu); uint64_t f = g_fence; pthread_mutex_unlock(&g_fmu); return f;
@@ -796,63 +1037,114 @@ uint64_t vka_fence_next(void) {
     pthread_mutex_unlock(&g_fmu);
     return f;
 }
-void vka_fence_post(uint64_t fence, void *ops, int n, void (*run)(void *, int)) {
+// Inline recording reserves at commit. Only its own resource uses need that upcoming
+// fence. Queue queries, waits and other threads still see the last reservation.
+static _Atomic(pthread_t) g_inline_owner;
+void vka_fence_inline(int recording) {
+    // Submission recording is serialized. Other threads only compare the identity.
+    atomic_store_explicit(&g_inline_owner, recording ? pthread_self() : (pthread_t)0, memory_order_relaxed);
+}
+uint64_t vka_fence_use(void) {
+    pthread_t owner = atomic_load_explicit(&g_inline_owner, memory_order_relaxed);
+    return vka_fence_last() + (owner && pthread_equal(owner, pthread_self()));
+}
+void vka_tick_post(uint64_t tick, uint64_t fence, void *ops, int n, void (*run)(void *, int)) {
     pthread_mutex_lock(&g_fmu);
-    while (g_post[fence % POST_RING].fence && g_post[fence % POST_RING].fence != fence) pthread_cond_wait(&g_fcv, &g_fmu);   // that slot's earlier fence has not completed yet
-    {   // (diagnostic) a second record for one fence replaces the first; a record for a fence already done never runs
-        static _Atomic int k; post_rec *o = &g_post[fence % POST_RING];
-        if (o->fence == fence && atomic_fetch_add(&k, 1) < 8) VRED("fence %llu: a second set of completion effects (%d ops) replaces the first (%d ops, %p)", (unsigned long long)fence, n, o->n, o->ops);
-        else if (fence <= g_done && atomic_fetch_add(&k, 1) < 8) VRED("fence %llu: completion effects (%d ops) posted after the fence was done (done %llu): they never run", (unsigned long long)fence, n, (unsigned long long)g_done);
-    }
-    g_post[fence % POST_RING] = (post_rec){fence, ops, n, run};
-    if (fence > g_submitted) g_submitted = fence;
+    while (g_post[tick % POST_RING].tick) pthread_cond_wait(&g_fcv, &g_fmu);   // that slot's earlier tick has not completed yet
+    g_post[tick % POST_RING] = (post_rec){tick, fence, ops, n, run};
+    if (tick > g_submitted) g_submitted = tick;
+    fence_mark(g_handed, &g_sent, fence);
     pthread_cond_broadcast(&g_scv); pthread_mutex_unlock(&g_fmu);
 }
+// A tick no submission signals, after a GPU hang: the completion thread runs the posts in order without the GPU
+static uint64_t tick_lost(void) { pthread_mutex_lock(&V.qmu); uint64_t t = V.tl_queued + 1; __atomic_store_n(&V.tl_queued, t, __ATOMIC_RELEASE); pthread_mutex_unlock(&V.qmu); return t; }
 void vka_fence_cpu(uint64_t fence, void *ops, int n, void (*run)(void *, int)) {
-    // The completion thread drains pending posts in fence order after loss. A newer
-    // CPU-only commit must join that queue or it can publish done past older events.
-    if (vka_hung()) { vka_fence_post(fence, ops, n, run); return; }
+    // The completion thread drains pending posts in order after loss. A newer
+    // CPU-only commit must join that queue or its effects pass older events.
+    if (vka_hung()) { vka_tick_post(tick_lost(), fence, ops, n, run); return; }
     if (run) run(ops, n); else free(ops);
     pthread_mutex_lock(&g_fmu);
-    {   // (diagnostic) done jumps past fences whose GPU work and effects may still be pending: their effects then never run, or run beside these
-        static _Atomic int k; uint64_t pend = 0;
-        for (uint64_t f = g_done + 1; f < fence && f <= g_submitted; f++) if (g_post[f % POST_RING].fence == f) pend++;
-        if (pend && atomic_fetch_add(&k, 1) < 8) VRED("fence %llu done on the CPU while %llu earlier fences' effects are pending (done %llu, submitted %llu)", (unsigned long long)fence, (unsigned long long)pend, (unsigned long long)g_done, (unsigned long long)g_submitted);
-    }
-    if (fence > g_submitted) g_submitted = fence;
-    if (fence > g_done) __atomic_store_n(&g_done, fence, __ATOMIC_RELEASE);
+    fence_mark(g_handed, &g_sent, fence); fence_mark(g_ended, &g_done, fence);
     pthread_cond_broadcast(&g_fcv); pthread_mutex_unlock(&g_fmu);
 }
 uint64_t vka_done(void) { return __atomic_load_n(&g_done, __ATOMIC_ACQUIRE); }
-static inline int wait_done(uint64_t fence, uint64_t timeout_ns, int cpu_wait) {
-    if (vka_done() >= fence) return 1;
+int vka_fence_ended(uint64_t f) { return vka_done() >= f || __atomic_load_n(&g_ended[f % POST_RING], __ATOMIC_ACQUIRE) == f; }
+uint64_t vka_tick_done(void) { return __atomic_load_n(&g_tick, __ATOMIC_ACQUIRE); }
+void vka_tick_wait(uint64_t tick) {
+    if (vka_tick_done() >= tick) return;
+    pthread_mutex_lock(&g_fmu); while (g_tick < tick) pthread_cond_wait(&g_fcv, &g_fmu); pthread_mutex_unlock(&g_fmu);
+}
+// The limit of a game's own wait counts from when the GPU has the work. On the console that is the submit; here the replay records the submission first, and a program it has to
+// compile there can take longer than the limit. Kirby Air Riders waits 3 s, then goes on and writes over what the submission still being recorded reads (the Thor, 2026-12-26: it was
+// recorded for 42 s, and the GPU then stood in it). A limit under a quarter second stays as it is. nvnSyncWait's wait for an old poll (POLL_WAIT_NS, exactly that long) counts too: its
+// answer has to be "done", unless the submission stands parked for the game's own event
+_Atomic uint64_t vka_recording_fence;   // the submission the replay records now, 0 none (vka_worker.c qs_run_cb)
+enum { LATE_MIN_NS = 250000000, LATE_STEP_NS = 100000000 };
+#ifndef LATE_MAX_NS
+#define LATE_MAX_NS 60000000000ull   // a replay that records one submission for longer stands still (each new one counts anew): the game gets its own answer and goes on, instead of waiting without end
+#endif
+static inline int wait_done(uint64_t fence, uint64_t timeout_ns, int how) {   // how: VKA_WAIT_*, 0 = every fence up to it, opening nothing
+    int one = how >= VKA_WAIT_SYNC;
+    if (one ? vka_fence_ended(fence) : vka_done() >= fence) return 1;
     if (!timeout_ns) return 0;
-    // A queue parked at a GPU wait (vka_qsched.h), or a gate, holding this fence back
-    // goes on once the worker is stuck and a CPU thread needs the fence to proceed.
-    int cw = cpu_wait ? vka_worker_cpu_wait(fence, cpu_wait == 2 && !VKA_ENV("DM_VK_GATE_SYNC_OPENS", 0)) : 0;   // (2: the game's own sync wait, vka_wait_sync)
-    struct timespec dl; clock_gettime(CLOCK_REALTIME, &dl);
-    uint64_t ns = (uint64_t)dl.tv_nsec + (timeout_ns > 3600000000000ull ? 3600000000000ull : timeout_ns);
-    dl.tv_sec += (time_t)(ns / 1000000000ull); dl.tv_nsec = (long)(ns % 1000000000ull);
+    if (how == VKA_WAIT_SYNC && VKA_ENV("DM_VK_GATE_SYNC_OPENS", 0)) how = VKA_WAIT_ACQ;
+    int cw = how ? vka_worker_cpu_wait(fence, how) : 0;
+    const uint64_t limit = timeout_ns > 3600000000000ull ? 3600000000000ull : timeout_ns; const int late = one && timeout_ns >= LATE_MIN_NS;
+    uint64_t left = limit, more = 0, at = 0, still = 0; int ok = 0;   // at: the submission being recorded, still: how long it has been that one
     pthread_mutex_lock(&g_fmu);
-    while (g_done < fence) if (pthread_cond_timedwait(&g_fcv, &g_fmu, &dl)) break;
-    int ok = g_done >= fence; pthread_mutex_unlock(&g_fmu);
+    while (!ok && left) {
+        uint64_t step = late && left > LATE_STEP_NS ? LATE_STEP_NS : left;
+        struct timespec dl; clock_gettime(CLOCK_REALTIME, &dl);
+        uint64_t ns = (uint64_t)dl.tv_nsec + step; dl.tv_sec += (time_t)(ns / 1000000000ull); dl.tv_nsec = (long)(ns % 1000000000ull);
+        while (!(ok = one ? vka_fence_ended(fence) : g_done >= fence)) if (pthread_cond_timedwait(&g_fcv, &g_fmu, &dl)) { ok = one ? vka_fence_ended(fence) : g_done >= fence; break; }
+        uint64_t rec = late ? atomic_load(&vka_recording_fence) : 0;
+        if (rec > at) { at = rec; still = 0; }
+        left -= step;   // (work the driver has is timed by the GPU alone, whatever older parked submission is being recorded)
+        if (!ok && rec && rec <= fence && still < LATE_MAX_NS && fence > g_sent && g_handed[fence % POST_RING] != fence && !vka_hung()) { more += limit - left; still += limit - left; left = limit; }
+    }
+    pthread_mutex_unlock(&g_fmu);
+    if (more >= limit) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VLOG("the game's wait for fence %llu had %.1f s more than its %.1f s: the replay was still recording the work", (unsigned long long)fence, more / 1e9, limit / 1e9); }
     vka_worker_cpu_wait_end(cw);
     return ok;
 }
 extern _Thread_local void *vka_cw_site;
-int vka_wait_done(uint64_t fence, uint64_t timeout_ns) { void *was = vka_cw_site; vka_cw_site = __builtin_return_address(0); int r = wait_done(fence, timeout_ns, 1); vka_cw_site = was; return r; }
+int vka_wait_done(uint64_t fence, uint64_t timeout_ns) { void *was = vka_cw_site; vka_cw_site = __builtin_return_address(0); int r = wait_done(fence, timeout_ns, VKA_WAIT_ALL); vka_cw_site = was; return r; }
 // The game's nvnSyncWait (mtl_wait): for the gates it counts as a CPU wait for the work before its fence only. The submission at its fence is the one the game waits
 // for; when that submission is gated, the console's thread waits for the event too, so that gate is not opened for it. A gate before it (another NVN queue's work, which
-// our one in-order queue puts in front) still is, and parked queues are released for it as before (vka_worker.c qs_step). Ocarina of Time's main thread, whose SyncWait each frame is on a submission gated on an event another thread sets later,
+// our one in-order queue puts in front) still is. A park is never released for it: the console's thread waits for that queue's event too, and its time (DM_VK_EVENT_PARK_MS) ends a wait whose event does not come. Ocarina of Time's main thread, whose SyncWait each frame is on a submission gated on an event another thread sets later,
 // opened that gate before the data was written (2 ms rule, and at 20 ms after the pause menu): the replay then ran ahead of the event's counter, every frame had
 // more gates only this rule opened, and the vegetation blinked with white flashes in Zora's Domain (2026-12-06)
-int vka_wait_sync(uint64_t fence, uint64_t timeout_ns) { void *was = vka_cw_site; vka_cw_site = __builtin_return_address(0); int r = wait_done(fence, timeout_ns, 2); vka_cw_site = was; return r; }
+int vka_wait_sync(uint64_t fence, uint64_t timeout_ns) { void *was = vka_cw_site; vka_cw_site = __builtin_return_address(0); int r = wait_done(fence, timeout_ns, VKA_WAIT_SYNC); vka_cw_site = was; return r; }
+int vka_wait_acquire(uint64_t fence, uint64_t timeout_ns) { return wait_done(fence, timeout_ns, VKA_WAIT_ACQ); }
 int vka_wait_done_passive(uint64_t fence, uint64_t timeout_ns) { return wait_done(fence, timeout_ns, 0); }
 void vka_after(uint64_t fence, void (*fn)(void *), void *arg) {
     pthread_mutex_lock(&g_fmu);
     if (g_done >= fence) { pthread_mutex_unlock(&g_fmu); fn(arg); return; }
-    after_rec *a = malloc(sizeof *a); *a = (after_rec){g_after, fence, fn, arg}; g_after = a;
+    after_rec *a = malloc(sizeof *a); *a = (after_rec){g_after, fence, fn, arg, 0}; g_after = a;
     pthread_mutex_unlock(&g_fmu);
+}
+void vka_retire(uint64_t fence, void (*fn)(void *), void *arg) {
+    pthread_mutex_lock(&g_fmu);
+    int done = g_done >= fence;
+    if (done && !vkrp_to_thread()) { pthread_mutex_unlock(&g_fmu); fn(arg); return; }
+    after_rec *a = malloc(sizeof *a);
+    if (!a) { pthread_mutex_unlock(&g_fmu); return; }   // retain the object if its safe retirement cannot be queued
+    *a = (after_rec){done ? NULL : g_after, fence, fn, arg, 1}; if (!done) g_after = a;
+    pthread_mutex_unlock(&g_fmu);
+    if (done && !vkrp_push(a, a, 1)) { fn(arg); free(a); }
+}
+int vka_after_copy(uint64_t fence, void (*fn)(void *), const void *data, size_t size) {
+    // Keep the copy in the queue node so completion's free(a) releases both.
+    _Static_assert(sizeof(after_rec) % _Alignof(max_align_t) == 0, "retirement payload alignment");
+    if (size > SIZE_MAX - sizeof(after_rec)) return 0;
+    after_rec *a = malloc(sizeof *a + size);
+    if (!a) return 0;
+    memcpy(a + 1, data, size);
+    pthread_mutex_lock(&g_fmu);
+    if (g_done >= fence) { pthread_mutex_unlock(&g_fmu); fn(a + 1); free(a); return 1; }
+    *a = (after_rec){g_after, fence, fn, a + 1, 0}; g_after = a;
+    pthread_mutex_unlock(&g_fmu);
+    return 1;
 }
 // ---------- Gates ----------
 // A GPU wait for an event the CPU sets (vka_qsched.h "Waits for the CPU"): the replay records the waiting work at once and its next vkQueueSubmit waits for a value of the
@@ -869,7 +1161,7 @@ void vka_after(uint64_t fence, void (*fn)(void *), void *arg) {
 // writes in its first access scope (vkCmdWaitEvents, HOST stage, HOST_WRITE), which makes them visible to what the GPU runs after the gate. By then the event is set:
 // the GPU passed the semaphore. The event is destroyed once the gated submission is done. DM_VK_GATE_EVENT=0 (restart): no event, as before
 enum { NGATE = 64, NGBAN = 32 };
-typedef struct { volatile uint32_t *w; uint32_t mode, value; uint64_t g, fence, t0, park, pre, t_idle, t_cpu; VkEvent ev; } gate_t;   // pre: the last value handed to the queue before it; t_idle: when the GPU had done it
+typedef struct { volatile uint32_t *w; uint32_t mode, value; uint64_t g, fence, t0, park, pre, t_idle, t_cpu; VkEvent ev; } gate_t;   // pre: the last tick handed to the queue before it; t_idle: when the GPU had done it
 static gate_t g_gate[NGATE]; static uint64_t g_gate_in, g_gate_out, g_gate_val;
 static VkSemaphore g_gate_sem; static int g_gate_up;   // (g_gate_up: -1 no semaphore)
 static const volatile uint32_t *g_gban[NGBAN]; static int g_ngban;
@@ -893,6 +1185,7 @@ int vka_gate_banned(const volatile uint32_t *w) {
 }
 static void gate_open_locked(int why) {   // the oldest gate opens (why: 0 its word, 1 a CPU wait, 2 its time)
     gate_t *x = &g_gate[g_gate_out % NGATE];
+    vka_late_gate(x->g);   // DM_VK_LATE_WRITE
     uint64_t tc = now_ns(); atomic_store(&g_gate_call_t, tc);
     if (x->ev && !vka_hung()) { VkResult re = vk.vkSetEvent(V.dev, x->ev); if (re) VRED_ONCE("gate event set %llu: %d", (unsigned long long)x->g, re); }   // (before the semaphore: the GPU reaches the event's wait only after it)
     VkSemaphoreSignalInfo si = {VK_STRUCTURE_TYPE_SEMAPHORE_SIGNAL_INFO, .semaphore = g_gate_sem, .value = x->g};
@@ -921,7 +1214,7 @@ static void gate_poll_locked(void) {
         if (gate_pred(*x->w, x->mode, x->value)) { gate_open_locked(0); continue; }
         // Its time runs only once the GPU has done the work before it: the CPU's signal may itself wait for that work (Ocarina of Time signals after its SyncWait
         // on the previous frame, which took 260-290 ms in heavy frames on Turnip v32: a clock from the gate's start banned its word there)
-        if (!x->t_idle && vka_done() >= x->pre) x->t_idle = now_ns();
+        if (!x->t_idle && vka_tick_done() >= x->pre) x->t_idle = now_ns();
         // A CPU thread blocks on a fence at or after the gated submission while the GPU has nothing before the gate: the GPU would wait for that thread (counted from
         // when both hold, so a signal from another thread that is on its way still opens it first; DM_VK_GATE_CPU_MS, live, 2). The game's own SyncWait on the gated
         // submission does not count (vka_wait_sync): the console waits for the event there too
@@ -962,10 +1255,10 @@ void vka_gate_hang_report(void) {
     if (call && now > call) VRED("GPU hang: that opening has been in the driver for %.1f ms", (now - call) / 1e6);
     for (uint64_t i = g_gate_out, n = 0; i < g_gate_in && n < 4; i++, n++) {
         const gate_t *x = &g_gate[i % NGATE]; int ban = 0; for (int b = 0; b < g_ngban; b++) ban |= g_gban[b] == x->w;   // (vka_gate_banned takes the lock)
-        VRED("GPU hang: gate %llu (submission %llu) pending: its event %p wants %s %u and holds %u; made %.1f ms before; the GPU had done the work before it (fence %llu, done %llu) %s%.1f ms; "
+        VRED("GPU hang: gate %llu (submission %llu) pending: its event %p wants %s %u and holds %u; made %.1f ms before; the GPU had done the work before it (tick %llu, done %llu) %s%.1f ms; "
              "CPU threads block on fence %llu%s; host stall %d; its time %.0f ms%s",
              (unsigned long long)x->g, (unsigned long long)x->fence, (const void *)x->w, x->mode ? ">=" : "==", x->value, *x->w, (now - x->t0) / 1e6,
-             (unsigned long long)x->pre, (unsigned long long)vka_done(), x->t_idle ? "for " : "not yet: ", x->t_idle ? (now - x->t_idle) / 1e6 : 0.0,
+             (unsigned long long)x->pre, (unsigned long long)vka_tick_done(), x->t_idle ? "for " : "not yet: ", x->t_idle ? (now - x->t_idle) / 1e6 : 0.0,
              (unsigned long long)vka_worker_cpu_blocked(), x->t_cpu ? " (the CPU-wait rule's 2 ms running)" : "", atomic_load(&g_gate_hold), x->park / 1e6,
              ban ? "; its word is banned" : "");
     }
@@ -1012,7 +1305,7 @@ uint64_t vka_gate_add(volatile uint32_t *w, uint32_t mode, uint32_t value, uint6
             if (vk.vkCreateEvent(V.dev, &ei, NULL, &e)) { e = VK_NULL_HANDLE; VRED_ONCE("gate event not made: the host's writes before a gate opens are not ordered for the GPU"); }
             else { *ev = e; vka_after(fence, gate_ev_free, (void *)(uintptr_t)e); }   // (the gated submission's fence: past its wait)
         }
-        g_gate[g_gate_in++ % NGATE] = (gate_t){w, mode, value, g, fence, now_ns(), park_ns, vka_fence_queued(), 0, 0, e};
+        g_gate[g_gate_in++ % NGATE] = (gate_t){w, mode, value, g, fence, now_ns(), park_ns, vka_tick_queued(), 0, 0, e};
         atomic_fetch_add(&g_gate_pend, 1);
         pthread_cond_broadcast(&g_gcv);
     }
@@ -1051,11 +1344,17 @@ void vka_gate_stats(uint64_t *n_word, uint64_t *n_cpu, uint64_t *n_time, uint64_
 // pending or the present's deadline passes (a gate opens a millisecond or two after the frame before it ends: the game's CPU signals its event then); returns those still pending
 int vka_gate_pending(void) { return g_gate_up > 0 ? atomic_load(&g_gate_pend) : 0; }
 int vka_gate_unsignalled(uint64_t g) { return g && g > atomic_load_explicit(&g_gate_last_g, memory_order_relaxed); }
-int vka_gate_drain_until(uint64_t deadline_ns) {
+int vka_gate_drain(uint64_t start_ns, uint64_t timeout_ns) {
     if (g_gate_up <= 0) return 0;
     pthread_mutex_lock(&g_gmu);
-    while (g_gate_out < g_gate_in && now_ns() < deadline_ns) {   // (the gate thread looks every millisecond, nvnEventSignal at once)
-        struct timespec dl; clock_gettime(CLOCK_REALTIME, &dl); dl.tv_nsec += 500000; if (dl.tv_nsec >= 1000000000) { dl.tv_sec++; dl.tv_nsec -= 1000000000; }
+    while (g_gate_out < g_gate_in) {
+        // The budget can expire while dropping the queue lock or taking this lock.
+        struct timespec dl; clock_gettime(CLOCK_REALTIME, &dl);
+        uint64_t elapsed = now_ns() - start_ns;
+        if (elapsed >= timeout_ns) break;
+        uint64_t left_ns = timeout_ns - elapsed;
+        dl.tv_nsec += left_ns < 500000 ? (long)left_ns : 500000;
+        if (dl.tv_nsec >= 1000000000) { dl.tv_sec++; dl.tv_nsec -= 1000000000; }
         pthread_cond_timedwait(&g_gidle, &g_gmu, &dl);
     }
     int left = (int)(g_gate_in - g_gate_out);
@@ -1113,6 +1412,14 @@ void vka_device_lost(const char *what) {
 void vka_signal_failed(uint64_t signal) {   // no safe signal of that value remains: nothing more is submitted, before scratch can be reused (from BananaNative d00ccdb920, MIT)
     hang_declare(signal, vka_done(), 0, "could not complete the submission timeline in queue order");
 }
+// Image moves publish their new views while recording. An empty submission
+// could complete the fence without copying the images. Stop before another
+// part or present can read them if the part carrying the copy failed.
+void vka_replay_failed(const char *what, VkResult r) {
+    if (r == VK_ERROR_DEVICE_LOST) { vka_device_lost(what); return; }
+    char w[96]; snprintf(w, sizeof w, "%s returned %d", what, r);
+    uint64_t d = vka_done(); hang_declare(d + 1, d, 0, w);
+}
 static _Atomic int g_fault_reported;
 static void *hang_exit_main(void *arg) { (void)arg; pthread_setname_np(pthread_self(), "vk-hang"); dm_host_shutdown("GPU hang"); return NULL; }
 void vka_exec_hang_report(uint64_t fence);   // vka_exec.c: what the stuck submission held
@@ -1120,7 +1427,7 @@ void vka_exec_hang_parts(void);   // vka_exec.c: which part of each submission i
 static void hang_declare(uint64_t want, uint64_t at, double s, const char *what) {
     if (atomic_exchange(&vka_hang_declared, 1)) return;
     pthread_mutex_lock(&g_tlsmu); pthread_cond_broadcast(&g_tlsfcv); pthread_cond_broadcast(&g_tlscv); pthread_mutex_unlock(&g_tlsmu);
-    VRED("GPU hang: %s; fence %llu not reached in %.1f s (the timeline at %llu, %llu handed to the queue, %llu reserved): nothing more is submitted, every fence reads as done",
+    VRED("GPU hang: %s; fence %llu not reached in %.1f s (done up to %llu, %llu handed to the queue, %llu reserved): nothing more is submitted, every fence reads as done",
          what, (unsigned long long)want, s, (unsigned long long)at, (unsigned long long)vka_fence_queued(), (unsigned long long)vka_fence_last());
     vka_exec_hang_report(at + 1);
     vka_gate_hang_report();   // (the gates' state: whether one held the GPU)
@@ -1129,6 +1436,24 @@ static void hang_declare(uint64_t want, uint64_t at, double s, const char *what)
     if (!VKA_ENV("DM_VK_HANG_EXIT", 1)) { VRED("GPU hang: DM_VK_HANG_EXIT=0, the game runs on without the GPU"); return; }
     VRED("GPU hang: the host exits (DM_VK_HANG_EXIT=0 runs on without the GPU)");
     pthread_t th; if (!pthread_create(&th, NULL, hang_exit_main, NULL)) pthread_detach(th);
+}
+
+// A failed recording or submit can follow parts of this submission that are on the queue already.
+// Keep the original gate and put the tick behind that work on the queue. A host signal could pass it.
+uint64_t vka_fence_recover(uint64_t fence, uint64_t gate, void *ops, int n, void (*run)(void *, int)) {
+    uint64_t tick = 0;
+    if (!vka_hung()) {
+        VkResult r = vka_submit_gate(VK_NULL_HANDLE, &tick, gate);
+        if (r && !vka_hung()) {
+            // No safe completion point remains. Use the existing hang path to
+            // retain in-flight storage and drain the CPU effects in order.
+            char why[96]; snprintf(why, sizeof why, "empty submission after a replay failure returned %d", r);
+            hang_declare(fence, vka_done(), 0, why);
+        }
+    }
+    if (!tick) tick = tick_lost();
+    vka_tick_post(tick, fence, ops, n, run);
+    return tick;
 }
 
 // A host wait for the timeline. Test switch DM_VK_TL_POLL=1 (live): it reads the counter every 0.25 ms instead of blocking in vkWaitSemaphores (does a driver's
@@ -1151,51 +1476,45 @@ static void *completion_main(void *arg) {
     uint64_t stall_t0 = 0, stall_at = 0; int stall_logged = 0;
     for (;;) {
         pthread_mutex_lock(&g_fmu);
-        while (g_done >= g_submitted) pthread_cond_wait(&g_scv, &g_fmu);
-        // Wait for the next fence, not the last one handed to the queue: each fence is published (and its waiters woken) when the GPU reaches it. Waiting for the last one
+        while (g_post[(g_tick + 1) % POST_RING].tick != g_tick + 1) pthread_cond_wait(&g_scv, &g_fmu);
+        // Wait for the next tick, not the last one handed to the queue: each fence is published (and its waiters woken) when the GPU reaches it. Waiting for the last one
         // held every earlier fence back until all work queued at that moment had run: Donkey Kong Bananza waits for its previous frame's last fence after queueing two
         // submissions of the next frame, so its wait ended only when those were done too. DM_VK_DONE_LAST=1 (live) waits for the last one, as before, for A/B runs
-        uint64_t sub = g_submitted, done = g_done, want = VKA_ENV("DM_VK_DONE_LAST", 0) ? sub : done + 1; pthread_mutex_unlock(&g_fmu);
+        uint64_t done = g_tick, sub = done + 1; while (g_post[(sub + 1) % POST_RING].tick == sub + 1) sub++;
+        uint64_t want = VKA_ENV("DM_VK_DONE_LAST", 0) ? sub : done + 1, wf = g_done + 1, at = g_done;
+        if (g_post[want % POST_RING].fence) wf = g_post[want % POST_RING].fence;
+        pthread_mutex_unlock(&g_fmu);
         uint64_t v = 0;
         if (!vka_hung()) {
-            // The counter is read only for DM_VK_DONE_LAST: a wait that returned has reached want, and on a driver whose zero-timeout queries wait for the GPU ("Host-signalled
-            // timelines") the read waited for every submission handed to the queue, holding the timeline's lock, so the replay's next submission waited for them too
             VkResult r = vka_tl_wait(V.tl, want, 500000000ull);
             if (r == VK_ERROR_DEVICE_LOST && !vka_hung()) vka_device_lost("the completion timeline wait");
-            if ((r == VK_SUCCESS || r == VK_TIMEOUT) && !vka_hung() && want == sub && VKA_ENV("DM_VK_DONE_LAST", 0)) {
-                VkResult queried = vk.vkGetSemaphoreCounterValue(V.dev, V.tl, &v);
-                if (queried == VK_ERROR_DEVICE_LOST) vka_device_lost("the completion timeline read");
-            }
-            else v = r ? done : want;
+            v = r ? done : want;   // (the counter is never read: on a driver whose zero-timeout queries wait for the GPU, "Host-signalled timelines", that waited for everything queued)
             uint64_t t = now_ns();
             if (r == VK_TIMEOUT && v <= done) {   // no progress in this wait
                 if (!stall_t0 || stall_at != done) { stall_t0 = t - 500000000ull; stall_at = done; stall_logged = 0; }
                 double st = (t - stall_t0) / 1e9;
-                if (st >= 2 && !stall_logged) { stall_logged = 1; VRED("GPU: fence %llu not reached after %.1f s (at %llu, %llu handed to the queue)", (unsigned long long)want, st, (unsigned long long)v, (unsigned long long)vka_fence_queued()); }
+                if (st >= 2 && !stall_logged) { stall_logged = 1; VRED("GPU: fence %llu not reached after %.1f s (done up to %llu, %llu handed to the queue)", (unsigned long long)wf, st, (unsigned long long)at, (unsigned long long)vka_fence_queued()); }
                 if (t - stall_t0 < vka_hang_ns()) continue;
-                hang_declare(want, v, st, "no progress");
+                hang_declare(wf, at, st, "no progress");
             } else if (r && r != VK_TIMEOUT) {
                 char w[64]; snprintf(w, sizeof w, "vkWaitSemaphores %d (the device is lost)", r);
-                hang_declare(want, v > done ? v : done, 0, w);   // (a lost device reads its timeline as 0: the last value published done instead)
+                hang_declare(wf, at, 0, w);
             } else stall_t0 = 0;
         }
-        if (vka_hung()) v = sub;   // every fence submitted so far is taken as done: its CPU-side effects run, the guest's waits return
-        if (v > sub) v = sub;
+        if (vka_hung()) v = sub;   // everything submitted so far is taken as done: its CPU-side effects run, the guest's waits return
+        if (v > done) vka_late_check(wf == at + 1 ? wf : at);   // before the effects and the fence's end: the game does not know yet
         for (uint64_t f = done + 1; f <= v; f++) {
-            post_rec *p = &g_post[f % POST_RING];
-            if (p->fence == f) {
-                // (post_run frees ops: the next submission may allocate the same address, so comparing it with the previous, freed one cannot
-                // diagnose a repeated completion; rendering.md, Reused completion-array addresses reported as duplicate effects)
-                if (p->run) p->run(p->ops, p->n); else free(p->ops);
-            }
+            // (post_run frees ops: the next submission may allocate the same address, so comparing it with the previous, freed one cannot
+            // diagnose a repeated completion; rendering.md, Reused completion-array addresses reported as duplicate effects)
+            post_rec *p = &g_post[f % POST_RING]; if (p->run) p->run(p->ops, p->n); else free(p->ops);
         }
         pthread_mutex_lock(&g_fmu);
-        for (uint64_t f = done + 1; f <= v; f++) if (g_post[f % POST_RING].fence == f) g_post[f % POST_RING].fence = 0;
-        if (v > g_done) __atomic_store_n(&g_done, v, __ATOMIC_RELEASE);
+        for (uint64_t f = done + 1; f <= v; f++) { post_rec *p = &g_post[f % POST_RING]; fence_mark(g_ended, &g_done, p->fence); p->tick = 0; }
+        if (v > g_tick) __atomic_store_n(&g_tick, v, __ATOMIC_RELEASE);
         after_rec *run = NULL, **pp = &g_after;
         while (*pp) { after_rec *a = *pp; if (a->fence <= g_done) { *pp = a->next; a->next = run; run = a; } else pp = &a->next; }
         pthread_cond_broadcast(&g_fcv); pthread_mutex_unlock(&g_fmu);
-        while (run) { after_rec *a = run; run = a->next; a->fn(a->arg); free(a); }
+        vkrp_run(run);
     }
     return NULL;
 }
@@ -1213,7 +1532,13 @@ static VkSemaphore g_utl;   // the upload timeline: value n = upload batch n has
 static VkDeviceSize g_ubytes;   // staging taken by the open upload batch (under g_smu)
 static uint64_t up_done(void) {   // the upload timeline's value (every batch counts as done after a GPU hang)
     if (vka_hung()) return UINT64_MAX;
-    uint64_t v = 0; if (g_utl) vk.vkGetSemaphoreCounterValue(V.dev, g_utl, &v); return v;
+    uint64_t v = 0;
+    if (g_utl) {
+        VkResult r = vk.vkGetSemaphoreCounterValue(V.dev, g_utl, &v);
+        if (r == VK_ERROR_DEVICE_LOST) vka_device_lost("an upload timeline query");
+        if (r != VK_SUCCESS) return 0;
+    }
+    return v;
 }
 static int sblk_idle(const sblk *b, uint64_t done, uint64_t udone) { return b->fence <= (b->up ? udone : done); }
 static sblk *sblk_new(VkDeviceSize n, int indices) {
@@ -1223,6 +1548,10 @@ static sblk *sblk_new(VkDeviceSize n, int indices) {
     VkBufferCreateInfo bi = {VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO, .size = n, .usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
                                                                          VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT};   // indirect: the {count, 1, 1} copies of indirect mesh draws (vka_exec.c mdx_copy)
     if (indices) bi.usage |= VK_BUFFER_USAGE_INDEX_BUFFER_BIT;
+#if defined(DM_VK_GEOM_TRIAL) && DM_VK_GEOM_TRIAL
+    // Split vertex streams share the transfer-capable index scratch class.
+    if (indices) bi.usage |= VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
+#endif
     if (vk.vkCreateBuffer(V.dev, &bi, NULL, &b->buf)) { free(b); return NULL; }
     VkMemoryRequirements mr; vk.vkGetBufferMemoryRequirements(V.dev, b->buf, &mr);
     uint32_t t = vka_mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT | VK_MEMORY_PROPERTY_HOST_CACHED_BIT, 0);
@@ -1244,7 +1573,7 @@ void vka_mem_grew(uint64_t bytes) {
     VLOGQ(mem, "memory: placed pools %.0f MiB, images %.0f MiB (%d), sparse tile blocks %.0f MiB, scratch %.0f MiB (%u blocks): %.0f MiB", pl / 1048576.0, img / 1048576.0, ni, sp / 1048576.0,
          scr / 1048576.0, ns, (pl + img + sp + scr) / 1048576.0);
 }
-// Idle blocks (their value reached) are freed (under g_smu), at every miss and at every retire, beyond what the blocks in use reached recently: the highest bytes in use
+// Idle blocks (their value reached) are freed (under g_smu), at a miss or upload retire, beyond what the blocks in use reached recently: the highest bytes in use
 // (open or in flight) at a trim within the last DM_VK_SCRATCH_KEEP_MS (live, default 2000; vka_hwm.h), less those in use now; up to 64 MiB of idle standard blocks fit even above the peak, as
 // before. Kept, every block stayed for the process's life: Mario Kart World 1.8.0's boot uploads (levels of up to 144 MiB, each in a block of its size) left 1.4 GB of
 // scratch before its first frame, and the phone's low-memory killer stopped it. Through 1.0.8 only those 64 MiB stayed, and a frame of Ocarina of Time takes 128-208 MiB
@@ -1261,11 +1590,19 @@ static void sblk_free(sblk *b) { vk.vkUnmapMemory(V.dev, b->mem); vk.vkDestroyBu
                                  atomic_fetch_sub(&g_scratch_bytes, b->size); atomic_fetch_sub(&g_scratch_n, 1); free(b); }
 static sblk *g_ready; static VkDeviceSize g_ready_bytes;   // ready blocks (below; under g_smu)
 static _Atomic int g_scr_pressed;
-void vka_scratch_pressure(int strong_pressed) { atomic_store_explicit(&g_scr_pressed, strong_pressed, memory_order_relaxed); }
-static void sblk_trim(uint64_t done, uint64_t udone) {
+static _Atomic uint64_t g_scr_quiet;
+void vka_scratch_pressure(int strong_pressed, uint64_t quiet_frame) {
+    atomic_store_explicit(&g_scr_pressed, strong_pressed, memory_order_relaxed);
+    atomic_store_explicit(&g_scr_quiet, strong_pressed ? quiet_frame : 0, memory_order_relaxed);
+}
+int vka_strong_pressed(void) { return atomic_load_explicit(&g_scr_pressed, memory_order_relaxed); }
+static int sblk_cap(void) { return vka_strong_pressed() ? VKA_ENV("DM_VK_SCRATCH_IDLE_MB", -1) : -1; }
+static VkDeviceSize sblk_trim(uint64_t done, uint64_t udone, int cap_mb) {
+    // A timeout can publish synthetic completions on either timeline.
+    // Check after both reads before trusting this snapshot.
+    if (vka_hung()) return 0;
     // Cap retired blocks only. A ready block has its own budget and is not on g_busy.
-    int cap_mb = atomic_load_explicit(&g_scr_pressed, memory_order_relaxed) ? VKA_ENV("DM_VK_SCRATCH_IDLE_MB", -1) : -1;
-    VkDeviceSize idle = 0, all = 0, room = 0; double ms = keep_ms();
+    VkDeviceSize idle = 0, all = 0, room = 0, freed = 0; double ms = keep_ms();
     if (ms > 0) {
         for (sblk *b = g_busy; b; b = b->next) if (sblk_idle(b, done, udone)) all += b->size;
         VkDeviceSize used = atomic_load(&g_scratch_bytes) - g_ready_bytes - all, hw = vkhw_note(&g_hwm, now_ns(), (uint64_t)(ms * 5e5), used);
@@ -1275,8 +1612,9 @@ static void sblk_trim(uint64_t done, uint64_t udone) {
         sblk *b = *pp;
         if (!sblk_idle(b, done, udone)) { pp = &b->next; continue; }
         if (vkhw_keep(idle, b->size, room, cap_mb)) { idle += b->size; pp = &b->next; }
-        else { *pp = b->next; sblk_free(b); }
+        else { *pp = b->next; freed += b->size; sblk_free(b); }
     }
+    return freed;
 }
 // Ready blocks: DM_VK_SCRATCH_READY (live, default 2) blocks of 16 MiB made and written page by page on a helper thread (vk-stage), so a miss that finds no idle block
 // takes one instead of allocating and faulting on the calling thread; each one taken is made again. 0: none (blocks already ready stay ready)
@@ -1322,7 +1660,7 @@ static sblk *sblk_again(VkDeviceSize n, int indices) {
     return b;
 }
 // Keep the usual allocator's block lookup free of index-usage tests.
-static inline __attribute__((always_inline)) int scratch_span(VkDeviceSize n, VkDeviceSize align, vka_span *out, int indices) {
+static inline __attribute__((always_inline)) int scratch_span(VkDeviceSize n, VkDeviceSize align, vka_span *out, int indices, int indirect) {
     if (!align) align = 16;
     int c = !indices && vka_scr_up ? 1 : 0;
     pthread_mutex_lock(&g_smu);
@@ -1331,13 +1669,17 @@ static inline __attribute__((always_inline)) int scratch_span(VkDeviceSize n, Vk
     if (!b || o + n > b->size || (indices && !b->indices)) {
         // Best fit among the idle blocks (a 144 MiB block kept for a 1 KB request stays alive), then the idle ones beyond the budget freed, then a ready block (above)
         uint64_t done = vka_done(), udone = up_done(); sblk **best = NULL;
+        if (vka_hung()) { pthread_mutex_unlock(&g_smu); return 0; }   // no reuse on synthetic completions
         int saver = VKA_ENV("DM_VK_RAM_SAVER", 0);
         VkDeviceSize bytes = vkhw_block_bytes(saver, !b && saver >= 2 && VKA_ENV("DM_VK_SCRATCH_SMALL", 1), n);
+        // A few argument words can be the only staging in a draw-only submission. While the
+        // normal staging worker is cold, reuse a 64 KiB block without starting its large pool.
+        if (indirect && !b && !g_rstate && n <= 65536) bytes = 65536;
         // Match the block class, so a tiny submission cannot pin a warm 16 MiB block or a large one drain the small pool.
         VkDeviceSize cap = bytes < (16u << 20) || (bytes == (16u << 20) && keep_ms() > 0) ? bytes : (VkDeviceSize)-1;
         for (sblk **pp = &g_busy; *pp; pp = &(*pp)->next) if ((*pp)->size >= bytes && (*pp)->size <= cap && (!indices || (*pp)->indices) && sblk_idle(*pp, done, udone) && (!best || (*pp)->size < (*best)->size)) best = pp;
         b = NULL; if (best) { b = *best; *best = b->next; }
-        sblk_trim(done, udone);
+        sblk_trim(done, udone, sblk_cap());
         if (!b && bytes == (16u << 20)) b = ready_take();
         if (!b) { uint64_t t0 = now_ns(); b = sblk_new(bytes, indices);
                   if (b) { atomic_fetch_add_explicit(&g_scr_made, 1, memory_order_relaxed); atomic_fetch_add_explicit(&g_scr_made_ns, now_ns() - t0, memory_order_relaxed); } }
@@ -1349,12 +1691,28 @@ static inline __attribute__((always_inline)) int scratch_span(VkDeviceSize n, Vk
     pthread_mutex_unlock(&g_smu);
     return 1;
 }
-int vka_scratch(VkDeviceSize n, VkDeviceSize align, vka_span *out) { return scratch_span(n, align, out, 0); }
-int vka_scratch_indices(VkDeviceSize n, VkDeviceSize align, vka_span *out) { return scratch_span(n, align, out, 1); }
+int vka_scratch(VkDeviceSize n, VkDeviceSize align, vka_span *out) { return scratch_span(n, align, out, 0, 0); }
+int vka_scratch_indirect(VkDeviceSize n, vka_span *out) { return scratch_span(n, 4, out, 0, 1); }
+int vka_scratch_indices(VkDeviceSize n, VkDeviceSize align, vka_span *out) { return scratch_span(n, align, out, 1, 0); }
 static void retire(int c, uint64_t value) {
     pthread_mutex_lock(&g_smu);
     while (g_open[c]) { sblk *b = g_open[c]; g_open[c] = b->next; b->fence = value; b->next = g_busy; g_busy = b; }
-    if (c) { g_ubytes = 0; sblk_trim(vka_done(), up_done()); }   // (the submission's blocks are trimmed at a miss only: a game that takes more than 16 MiB a frame would make and free them every frame)
+    if (c) { g_ubytes = 0; sblk_trim(vka_done(), up_done(), sblk_cap()); }
+    else {
+        // With uploads quiet there may be no miss or batch retirement to trim at.
+        // Try once per fall in the working set so a busy frame can rebuild its reserve.
+        static uint64_t trimmed;
+        uint64_t quiet = atomic_load_explicit(&g_scr_quiet, memory_order_relaxed);
+        if (quiet && quiet != trimmed) {
+            trimmed = quiet;
+            int cap = VKA_ENV("DM_VK_SCRATCH_QUIET_MB", 8);
+            if (cap >= 0 && sblk_cap() < 0 && VKA_ENV("DM_VK_RAM_SAVER", 0) >= 2 && !vka_hung()) {
+                uint64_t t = now_ns(), freed = sblk_trim(vka_done(), up_done(), cap);
+                VLOGQ(mem, "Strong: quiet staging after frame %llu, returned %.1f MiB, %.1f MiB left (%.1f ready, idle cap %d MiB), %.2f ms",
+                      (unsigned long long)quiet, freed / 1048576.0, atomic_load(&g_scratch_bytes) / 1048576.0, g_ready_bytes / 1048576.0, cap, (now_ns() - t) / 1e6);
+            }
+        }
+    }
     pthread_mutex_unlock(&g_smu);
 }
 void vka_scratch_retire(uint64_t fence) { retire(0, fence); }
@@ -1373,11 +1731,21 @@ enum { NUP = 16 };
 static struct { VkCommandBuffer cb; uint64_t val; } g_ub[NUP];
 static VkCommandPool g_upool; static uint64_t g_uval; static int g_ui = -1; static unsigned g_unext;   // g_ui: the open batch's slot (-1: none); replay thread only
 static uint64_t g_n_ubatch, g_n_uwait, g_uwait_ns;
+// Replay thread only. Remember confirmed progress across throttle calls and
+// slot reuse if later queries fail. Staging retirement still queries directly.
+static uint64_t g_up_reached;
+static uint64_t up_progress(void) {
+    uint64_t v = up_done();
+    if (vka_hung()) return UINT64_MAX;
+    if (v > g_up_reached) g_up_reached = v;
+    return g_up_reached;
+}
 static int up_wait(uint64_t v) {   // 1 = the upload timeline reached v
-    if (up_done() >= v) return 1;
+    if (up_progress() >= v) return 1;
     VkSemaphoreWaitInfo wi = {VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO, .semaphoreCount = 1, .pSemaphores = &g_utl, .pValues = &v};
     uint64_t t0 = now_ns(); VkResult r = vk.vkWaitSemaphores(V.dev, &wi, vka_hang_ns());
     if (r == VK_ERROR_DEVICE_LOST) vka_device_lost("an upload batch wait");
+    if (!r) g_up_reached = v;
     g_n_uwait++; g_uwait_ns += now_ns() - t0;
     if (r && !vka_hung()) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) {
         if (r == VK_TIMEOUT) VRED("upload batch %llu not done in %.1f s", (unsigned long long)v, vka_hang_ns() / 1e9);
@@ -1432,6 +1800,7 @@ VkCommandBuffer vka_up_point(VkCommandBuffer cb) {
     VkCommandBuffer nb = vka_up_begin(); return nb ? nb : up_fallback();
 }
 void vka_up_flush(void) {
+    vka_tex_uploads_wait();   // staging filled beside the recording: this batch's, and that of the re-uploads recorded in the part that goes after it (DM_VK_REUP_ASYNC)
     if (g_ui < 0) return;
     unsigned k = (unsigned)g_ui; g_ui = -1;
     if (vka_hung()) return;   // abandon the open buffer and its staging for the lifetime of the failed device
@@ -1466,7 +1835,7 @@ void vka_up_throttle(void) {
     if (!g_utl) return;
     double cap = vkhw_upload_mb(VKA_ENVF("DM_VK_UPLOAD_INFLIGHT_MB", NAN), vka_load_staging(), 256.0, VKHW_LOAD_INFLIGHT_MB) * 1048576.0;
     for (;;) {
-        uint64_t udone = up_done(), oldest = UINT64_MAX; VkDeviceSize fl = 0;
+        uint64_t udone = up_progress(), oldest = UINT64_MAX; VkDeviceSize fl = 0;
         pthread_mutex_lock(&g_smu);
         for (sblk *b = g_busy; b; b = b->next) if (b->up && b->fence > udone) { fl += b->size; if (b->fence < oldest) oldest = b->fence; }
         pthread_mutex_unlock(&g_smu);
@@ -1670,11 +2039,15 @@ extern int dl_iterate_phdr(int (*)(struct kg_info *, size_t, void *), void *);
 struct kgsl_dcc { unsigned int flags, id; };
 #define KGSL_IOCTL_DRAWCTXT_CREATE _IOWR(0x09, 0x13, struct kgsl_dcc)
 enum { KGSL_CONTEXT_PWR_CONSTRAINT = 0x800, KGSL_CONTEXT_PRIORITY = 0xf000, KG_MARK = 1024 };
+// The kernel context's priority (1 the highest, 15 the lowest; 0: the kernel picks 8). Turnip names none, so Android's own drawing (the notification shade, a screenshot, a
+// recording) preempts the game's work half way, and on an Adreno 8xx Turnip does not always survive that: the device is lost, first seen by the app's own RenderThread (Ocarina
+// of Time on Adreno 825 and 830; issue 89). There the queue's context asks for 1. A kernel that refuses it gets the driver's own flags again.
+// DM_VK_KGSL_PRIO (restart): 1-15, 0 leaves it to the kernel
+static int g_kg_prio; static _Atomic int g_kg_prio_got;   // asked for; what came of it: the priority, -errno if refused, 0 no context yet
 static _Atomic int g_floor_cur;   // (defined below)
 static int (*g_kf_ioctl)(int, int, ...);
 static uintptr_t g_kf_mark[KG_MARK]; static int g_kf_nmark = -1, g_kf_libs;
-static _Atomic unsigned g_kf_added, g_kf_ctx, g_kf_drop, g_kf_prio, g_kf_prio_no;   // g_kf_prio_no: the priority the kernel refused, g_kf_prio_err its errno
-static _Atomic int g_kf_prio_err;
+static _Atomic unsigned g_kf_added, g_kf_ctx, g_kf_drop;
 static int g_kg_tried;   // the clock floor goes through the kernel contexts
 static int kg_is_dev(int fd) { char p[40], to[24]; snprintf(p, sizeof p, "/proc/self/fd/%d", fd); ssize_t n = readlink(p, to, sizeof to - 1); return n > 12 && !strncmp(to, "/dev/kgsl-3d", 12); }
 static int kg_ours(unsigned id) { for (int k = 0; k < g_kg_n; k++) if (g_kg[k].id == id) return 1; return 0; }
@@ -1699,22 +2072,46 @@ static int kf_aux(int fd, int req, void *arg) {   // the driver's binds, again w
     }
     errno = e; return r;
 }
+// Each fault the kernel tells of (vka_kgsl_fault.h), on the thread whose call heard of it. The time since the context's last submission tells a hang (some 0.3 s with the
+// reset) from a fault at once. DM_VK_KGSL_RECOVER=0 (restart): the driver gets the error as before
+static int kf_through(int fd, int req, ...) {   // 3DECKER-NX: the memory binds with their retries (kf_aux), the rest as it is
+    va_list ap; va_start(ap, req); void *arg = va_arg(ap, void *); va_end(ap);
+    return vkkr_is_aux((unsigned)req) && kg_is_dev(fd) ? kf_aux(fd, req, arg) : g_kf_ioctl(fd, req, arg);
+}
+static int g_kg_recover = 1; static _Atomic uint64_t g_kg_last_ns; static _Atomic unsigned g_kg_faults;
+static int kg_call(int fd, unsigned req, void *arg, int game) {
+    kgf_ev ev; uint64_t t = now_ns(), was = req == (unsigned)KGF_CMD && game ? atomic_exchange(&g_kg_last_ns, t) : atomic_load(&g_kg_last_ns);
+    int r = kgf_ioctl(kf_through, fd, req, arg, g_kg_recover, &ev);
+    if (!ev.err) return r;
+    int e = errno; unsigned n = atomic_fetch_add(&g_kg_faults, 1) + 1;
+    if (n <= 16 || n % 256 == 0) {
+        char th[16] = "?"; pthread_getname_np(pthread_self(), th, sizeof th);
+        VRED("GPU fault %u: a job of %s (kernel context %u, thread %s) failed and the kernel reset the GPU; %s. GPU done to %llu, %llu handed to the queue; the game's submission before this call was %.1f ms earlier (DM_VK_KGSL_RECOVER)",
+             n, game ? "the game" : "Android's own drawing in this app", ev.ctx, th, ev.went_on ? "the context lives, the game goes on" : ev.err == EDEADLK ? "the kernel gave the context up" : "the driver is told",
+             (unsigned long long)vka_done(), (unsigned long long)vka_fence_queued(), was ? (t - was) / 1e6 : 0.0);
+        struct kgf_page p[KGF_PAGES]; int k = ev.err == EDEADLK ? kgf_pages(g_kf_ioctl, fd, ev.ctx, p) : 0;
+        for (int i = 0; i < k; i++) VRED("GPU fault %u: %s of address %#llx (type %#x)", n, p[i].type & 2 ? "write" : "read", (unsigned long long)p[i].addr, p[i].type);
+    }
+    errno = e;
+    return r;
+}
+static int kg_ioctl_sys(int fd, int req, ...) {   // the system's Adreno libraries: Android's own drawing in this process, whose lost device aborts the app
+    va_list ap; va_start(ap, req); void *arg = va_arg(ap, void *); va_end(ap);
+    return kg_call(fd, (unsigned)req, arg, 0);
+}
 static int kg_ioctl(int fd, int req, ...) {
     va_list ap; va_start(ap, req); void *arg = va_arg(ap, void *); va_end(ap);
     if ((unsigned)req == (unsigned)KGSL_IOCTL_DRAWCTXT_CREATE && arg && kg_is_dev(fd)) {
         struct kgsl_dcc *c = arg; atomic_fetch_add(&g_kf_ctx, 1);
+        c->flags |= KGF_CONTEXT_FAULT_INFO;   // (kgf_pages; a kernel without it masks it out)
         if (g_kg_tried && !(c->flags & KGSL_CONTEXT_PWR_CONSTRAINT)) { c->flags |= KGSL_CONTEXT_PWR_CONSTRAINT; atomic_fetch_add(&g_kf_added, 1); }
-        // A driver that names no priority (Turnip) gets 8 of 0-15 from the kernel, and Android's own drawing (SurfaceFlinger, hwui: a screenshot, a recording, the notification
-        // shade, an overlay it blends) runs above it: the kernel stops the game's work half way and goes on later. On an Adreno 825 / 830 Turnip does not come through every
-        // such stop: GPU writes to addresses nothing is mapped at, or "Preemption Fault" and the device is lost (reports #187, #199, Ocarina of Time). DM_VK_KGSL_PRIO sets it
-        // (restart; 1 the highest, 0 the kernel's choice; default 1 on Turnip with an Adreno 8xx, else 0). From Cherry Native PR #50
-        unsigned id = V.props.deviceID >> 24, prio = c->flags & KGSL_CONTEXT_PRIORITY ? 0 : (unsigned)VKA_ENV("DM_VK_KGSL_PRIO", V.driver_id == VK_DRIVER_ID_MESA_TURNIP && (id == 0x44 || id == 8));
-        if (prio && prio < 16) {
-            unsigned was = c->flags; c->flags |= prio << 12;
-            if (!g_kf_ioctl(fd, req, arg)) { atomic_store(&g_kf_prio, prio); return 0; }
-            if (errno == EINTR || errno == EAGAIN) { c->flags = was; return -1; }   // (the driver asks again)
-            atomic_store(&g_kf_prio_err, errno); atomic_store(&g_kf_prio_no, prio);
-            c->flags = was;   // this kernel does not take it: as the driver asked
+        if (g_kg_prio && !(c->flags & KGSL_CONTEXT_PRIORITY)) {
+            unsigned was = c->flags; c->flags |= (unsigned)g_kg_prio << 12;
+            int r = g_kf_ioctl(fd, req, arg), e = errno;
+            if (r >= 0) { atomic_store(&g_kg_prio_got, g_kg_prio); return r; }
+            c->flags = was;
+            if (e == EINTR || e == EAGAIN) { errno = e; return r; }   // (the driver calls again)
+            atomic_store(&g_kg_prio_got, -e);
         }
     } else if ((unsigned)req == (unsigned)KGSL_IOCTL_SETPROPERTY && arg && atomic_load(&g_floor_cur) > 0) {
         const struct kgsl_gp *g = arg; const struct kgsl_dc *c = g->value;
@@ -1723,8 +2120,7 @@ static int kg_ioctl(int fd, int req, ...) {
             return 0;
         }
     }
-    if (vkkr_is_aux((unsigned)req) && kg_is_dev(fd)) return kf_aux(fd, req, arg);
-    return g_kf_ioctl(fd, req, arg);
+    return kg_call(fd, (unsigned)req, arg, 1);
 }
 static int kg_mark_cb(struct kg_info *in, size_t sz, void *u) { (void)sz; (void)u; if (g_kf_nmark < KG_MARK) g_kf_mark[g_kf_nmark++] = in->addr; return 0; }
 void vka_kgsl_mark(void) {   // the libraries loaded before the Vulkan driver is first opened (vka_driver_open)
@@ -1733,7 +2129,10 @@ void vka_kgsl_mark(void) {   // the libraries loaded before the Vulkan driver is
 }
 static int kg_filter_cb(struct kg_info *in, size_t sz, void *u) {   // one library loaded since the mark: its GOT slots for ioctl to kg_ioctl
     (void)sz; (void)u;
-    for (int i = 0; i < g_kf_nmark; i++) if (g_kf_mark[i] == in->addr) return 0;
+    int sys = 0; for (int i = 0; i < g_kf_nmark; i++) sys |= g_kf_mark[i] == in->addr;
+    const char *base = in->name ? strrchr(in->name, '/') : NULL; base = base ? base + 1 : in->name ? in->name : "";
+    if (sys && (!g_kg_recover || (!strstr(base, "gsl") && !strstr(base, "adreno")))) return 0;
+    void *to = sys ? (void *)kg_ioctl_sys : (void *)kg_ioctl;
     const struct kg_dyn *dyn = NULL;
     for (int i = 0; i < in->phnum; i++) if (in->phdr[i].type == 2) dyn = (const struct kg_dyn *)(in->addr + in->phdr[i].vaddr);   // PT_DYNAMIC
     if (!dyn) return 0;
@@ -1749,12 +2148,12 @@ static int kg_filter_cb(struct kg_info *in, size_t sz, void *u) {   // one libra
             unsigned t = (unsigned)(r[i].info & 0xffffffff), sx = (unsigned)(r[i].info >> 32);
             if ((t != 1026 && t != 1025) || !sx || strcmp((const char *)st + ((const struct kg_sym *)sy)[sx].name, "ioctl")) continue;   // JUMP_SLOT / GLOB_DAT of ioctl
             void **slot = (void **)(b + r[i].off);
-            if (*slot == (void *)kg_ioctl) continue;
+            if (*slot == to) continue;
             if (mprotect((void *)((uintptr_t)slot & ~(uintptr_t)4095), 4096, PROT_READ | PROT_WRITE)) { VRED("KGSL filter: the GOT of %s stays as it is (mprotect %d)", in->name ? in->name : "?", errno); continue; }
-            *slot = (void *)kg_ioctl; n++;
+            *slot = to; n++;
         }
     }
-    if (n) g_kf_libs++;
+    if (n && !sys) g_kf_libs++;
     return 0;
 }
 static void kg_filter(void) {
@@ -1765,13 +2164,13 @@ static void kg_filter(void) {
 static uint8_t g_kg_was[KG_FDS][KG_IDS / 8]; static int g_kg_wasfd[KG_FDS], g_kg_wasn;
 void vka_kgsl_before(int has_ext) {   // (not with the queue hint's extension: its driver's contexts are left alone)
     g_kg_tried = !has_ext && VKA_ENV("DM_VK_GPU_FLOOR_KGSL", 1) != 0;
+    int p = VKA_ENV("DM_VK_KGSL_PRIO", V.driver_id == VK_DRIVER_ID_MESA_TURNIP && vka_auto_a8xx(V.props.deviceID)); g_kg_prio = p > 0 && p < 16 ? p : 0;
+    g_kg_recover = VKA_ENV("DM_VK_KGSL_RECOVER", 1) != 0;
     if (!has_ext || V.driver_id == VK_DRIVER_ID_MESA_TURNIP) kg_filter();   // (without the floor too: the context's priority, DM_VK_KGSL_PRIO)
     if (!g_kg_tried) return;
     kg_scan(0); g_kg_wasn = g_kg_nfd; memcpy(g_kg_wasfd, g_kg_fd, sizeof g_kg_fd); memcpy(g_kg_was, g_kg_own, sizeof g_kg_own);
 }
 void vka_kgsl_after(int has_hint) {
-    if (atomic_load(&g_kf_prio)) VLOGQ(dev, "the driver's kernel context runs at priority %u (DM_VK_KGSL_PRIO; 0: the kernel's choice)", atomic_load(&g_kf_prio));
-    else if (atomic_load(&g_kf_prio_no)) VLOGQ(dev, "the driver's kernel context stays at the kernel's priority: priority %u refused (errno %d; DM_VK_KGSL_PRIO)", atomic_load(&g_kf_prio_no), atomic_load(&g_kf_prio_err));
     if (has_hint) return;   // the queue hint does it
     if (!g_kg_tried) { VLOGQ(dev, "GPU clock floor through KGSL: off (DM_VK_GPU_FLOOR_KGSL=0, or the queue hint's extension without its feature)"); return; }
     kg_scan(0);
@@ -1791,6 +2190,8 @@ void vka_kgsl_after(int has_hint) {
     if (g_kg_n && g_kf_nmark >= 0)
         VLOGQ(dev, "GPU clock floor through KGSL: the driver's ioctl through the host in %d librar%s; %u kernel context%s created, KGSL_CONTEXT_PWR_CONSTRAINT added to %u (DM_VK_KGSL_FILTER)",
              g_kf_libs, g_kf_libs == 1 ? "y" : "ies", atomic_load(&g_kf_ctx), atomic_load(&g_kf_ctx) == 1 ? "" : "s", atomic_load(&g_kf_added));
+    int pg = atomic_load(&g_kg_prio_got);
+    if (g_kg_prio) VLOGQ(dev, "GPU priority: kernel context priority %d %s (%d; DM_VK_KGSL_PRIO)", g_kg_prio, pg > 0 ? "taken" : pg ? "refused, the kernel's own" : "not asked: no context went through the host", pg);
 }
 int vka_floor_kgsl(void) { return !V.perf_hint && g_kg_n > 0; }
 static VkResult kg_apply(int s) {   // the floor s % (0: none) on the queue's contexts

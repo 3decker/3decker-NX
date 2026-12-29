@@ -31,6 +31,38 @@ int vka_tf_layout_read(const uint8_t *ctl, size_t size, vka_tf_layout *l) {
     return active;
 }
 
+// NVN2's table (nvn2_tf_table in hle_nvn.c). A location is a generic output's number + 0x20, as in NVN's; -3 to -6 leave out 1 to 4 components, as many as the count says.
+// With control +0xa7 set the locations are the hardware's own instead, one component each: 0x20 + 4 * output + component, 0xff left out.
+// ponytail: the position and the older fixed outputs (the other values) are not captured; the draw's skip line names them if a game asks
+int vka_tf_layout_read2(const uint8_t *ctl, size_t size, const uint8_t *t, size_t ts, vka_tf_layout *l) {
+    memset(l, 0, sizeof *l);
+    if (!ctl || size < 0xd0 || !t) return 0;
+    unsigned n = ctl[0x54], raw = ctl[0xa7];
+    if (!n || n > 4 || ts < 4 + 4 * n) return 0;
+    int active = 0;
+    size_t at = 4 + 4 * n;
+    for (unsigned b = 0; b < n; b++) {
+        unsigned count = t[4 + 3 * n + b], words = 0;
+        if (count > 128 || at + 3 * count > ts) return 0;
+        memcpy(&l->stride[b], t + 4 + 2 * b, 2);
+        if (!l->stride[b]) { at += 3 * count; continue; }
+        if (!count || l->stride[b] & 3 || t[4 + 2 * n + b]) return 0;   // (a second geometry stream has no counterpart here)
+        l->count[b] = count;
+        for (unsigned i = 0; i < count; i++) {
+            unsigned loc = t[at + i], first = t[at + count + i], c = t[at + 2 * count + i];
+            if (raw) { c = 1; first = loc & 3; loc = loc == 0xff ? VKA_TF_GAP : loc >= 0x20 && loc < 0xa0 ? (loc - 0x20) / 4 : 32; }
+            else loc = loc >= 0xfa && loc <= 0xfd ? VKA_TF_GAP : loc >= 0x20 && loc < 0x40 ? loc - 0x20 : 32;
+            if (loc == VKA_TF_GAP) first = 0;
+            if (loc == 32 || !c || first + c > 4) return 0;
+            l->location[b][i] = loc; l->components[b][i] = first << 4 | c;
+            words += c;
+        }
+        if (4 * words > l->stride[b]) return 0;
+        at += 3 * count; active++;
+    }
+    return active;
+}
+
 enum {
     MemoryModel=14, EntryPoint=15, TypeVoid=19, TypeBool=20, TypeInt=21, TypeFloat=22, TypeVector=23,
     TypeRuntimeArray=29, TypeStruct=30, TypePointer=32, TypeFunction=33, Constant=43,
@@ -314,14 +346,16 @@ static uint32_t *rewrite(const uint32_t *w, size_t nw, const vka_tf_layout *l, v
         base = binary(&b, IAdd, base, binary(&b, IMul, linear, constant(&b, l->stride[i] / 4)));
         unsigned word = 0;
         for (unsigned j = 0; j < l->count[i]; j++) {
+            unsigned comps = l->components[i][j] & 7, first = l->components[i][j] >> 4;
+            if (l->location[i][j] == VKA_TF_GAP) { word += comps; continue; }
             const interface *s = &src[l->location[i][j]];
-            if (gs && (!s->var || s->width < l->components[i][j])) FAIL("unreadable feedback output at location %u", l->location[i][j]);
+            if (gs && (!s->var || s->width < first + comps)) FAIL("unreadable feedback output at location %u", l->location[i][j]);
             uint32_t val = b.next++;
             if (s->var) {
                 if (!sym[s->var].in_entry) { iface[ni++] = s->var; sym[s->var].in_entry = 1; }
                 EMIT(&b.code, Load, s->type, val, s->var);
             }
-            for (unsigned c = 0; c < l->components[i][j]; c++, word++) {
+            for (unsigned c = first; c < first + comps; c++, word++) {
                 uint32_t u = val;
                 if (c >= s->width) {
                     u = constant(&b, c == 3 ? 0x3f800000 : 0);

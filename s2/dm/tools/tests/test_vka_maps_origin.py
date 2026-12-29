@@ -23,7 +23,7 @@ class MapsOrigin(unittest.TestCase):
 
     def test_the_line_is_in_every_log(self):
         s = (ROOT / 'dm/gfx/vk_android/vka_mem.c').read_text(encoding='utf-8')
-        tick = s[s.index('static void maps_tick('):s.index('static void *maps_main(')]
+        tick = s[s.index('static int maps_tick('):s.index('static void *maps_main(')]
         self.assertIn(' VLOG("memory maps by origin: ', tick)   # not VLOGQ: that one only prints with its log group on
         self.assertLess(tick.index('memory maps by origin: '), tick.index('vkmb_shed('))   # before the budget's work, which can take long
         java = ROOT.parent / 'android/app/src/main/java/dev/nxnative/android/Feedback.java'

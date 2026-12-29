@@ -14,12 +14,13 @@
 
 // The host ABI the rows were checked against: when DMSH_VK_ABI moves, the table is not used (vka_abi_compat_of) until its rows are checked again against the new
 // headers and this line is raised (the unit test t_android_shlib fails meanwhile)
-#define VKA_ABI_COMPAT_FOR "4e5aa1485a71"
+#define VKA_ABI_COMPAT_FOR "d6172bd66067"
 // The rows' ABIs, space-separated, in the table's order: what the launcher reads (build.gradle NX_DMSH_VK_ABI_COMPAT, ShaderLibs.playable)
-#define DMSH_VK_ABI_COMPAT "30a7ebc749cc 4fbeb79f5ab7 228b73bd10f6 674db0a4ff79"
+#define DMSH_VK_ABI_COMPAT "4e5aa1485a71 30a7ebc749cc 4fbeb79f5ab7 228b73bd10f6 674db0a4ff79 caf87bffd6ff"
 
 typedef struct { const char *abi; unsigned differs; } vka_abi_compat_row;
 static const vka_abi_compat_row vka_abi_compat[] = {
+    {"4e5aa1485a71", 0},   // no optional native mesh copies of shared pixel shaders
     {"30a7ebc749cc", 0},   // standalone raw samplers have no companion texture offset (soff is 0xffff)
     {"4fbeb79f5ab7", 0},   // binding records predating the raw sampler flag always have that bit clear
     // Before the image handles in uniform buffers (2026-11-13; Vulkan chains up to 65883461079b): the headers differ only in the kind added (dmsh_abi_vk.h
@@ -28,6 +29,7 @@ static const vka_abi_compat_row vka_abi_compat[] = {
     // Before a319e773 (2026-11-07; Vulkan chains up to d64f157175fd): a pool table of 4096 entries, searched in 12 steps, and the page-hash write log.
     // The table of 8192 entries is a superset (entries 0..4095 the same, the lookup hint in word 6 unread; entry 0's sink in words 6 and 7 still written); the log is not
     {"674db0a4ff79", VKA_ABI_LOG_PAGES},
+    {"caf87bffd6ff", 0},   // no compute modules with kept rows (DMSH_VK_MOD_SHUFFLE_ROWS): cs_variant finds none and takes DMSH_VK_MOD_SHUFFLE_LDS
 };
 enum { VKA_ABI_COMPAT_N = sizeof vka_abi_compat / sizeof vka_abi_compat[0] };
 

@@ -15,24 +15,29 @@
 // A mesh draw met inside an open pass that the look-ahead did not reach ends the pass and has the look-ahead run from it (counted: "render passes split"). GPL-3.0-or-later.
 // A draw's entry is the next one of its record in walk order, not the first one of its record (vka_memu_order.h: one look-ahead can meet a record more than once)
 // The look-ahead also crosses game barriers (DM_VK_MESH_EMU_BAR, vka_exec.c memu_walk): each entry keeps how many it crossed before its draw (bar); the replay counts
-// the barriers it meets (vka_memu_bar_met) and drops the entries past one it did not take inside the pass, which a new look-ahead from there then makes again
+// the barriers it meets (vka_memu_bar_met) and drops the entries past one that ends the pass, which a new look-ahead from there then makes again; the look-ahead does not
+// cross a barrier known to do so (vka_memu_writer)
 // And render conditions (DM_VK_MESH_EMU_COND, vka_memu_order.h vka_memu_cond_of): a draw under a condition not known ahead is prepared as if drawn when its task and
 // mesh shaders write no memory (memu_writeless), as running its compute then changes nothing but the arena; a draw the condition skips takes its entry (vka_memu_cskip)
 // A batch's vertex order (DM_VK_MESH_EMU_SOA: component-major, vka_memu_spv.h vka_memu_vword) and search (DM_VK_MESH_EMU_SEARCH) are read once at its start, so its
 // compute forms, vertex shaders and records agree (docs/reference/rendering.md "Mesh draws through compute wrote their vertices in strided stores")
 #include "vka_memu_order.h"
+#include "vka_memu_size.h"
 #include "vka_memu_record.h"
 #include "vka_memu_occ.h"
 enum { MEMU_MAX = VKA_MEMU_ORDER_MAX };
 // occ: a draw of a task shader the occlusion test lists, with the source of its header (below: obuf / ooff its bank's rows 3-6 and row 771 in placed guest RAM, ovp its
 // viewport and depth range as drawn, oflags its depth fixup); ohdr: its header's place + 1 in the batch's pyramid buffer (0: it binds a header saying there is none)
 typedef struct { int ok, rec, indexed, points, soa, task, mesh; vka_shader *vs, *ts, *ms, *tcs, *mcs; vka_layout tl, ml; VkPipeline tp, mp;
-                 int occ, ohdr; uint32_t oflags; float ovp[6]; VkBuffer obuf[2]; VkDeviceSize ooff[2]; } memu_ent;   // soa: its vertex order
+                 int tgrp, mgrp; int occ, ohdr; uint32_t oflags; c0_at c0[2]; float ovp[6]; VkBuffer obuf[2]; VkDeviceSize ooff[2]; } memu_ent;   // soa: its vertex order; tgrp, mgrp: the dispatch its task or mesh step shares + 1 (DM_VK_MEMU_MANY), 0 its own
+// A dispatch several draws of one shader share: its form, its members (batch entries, in the order their WorkgroupId.z counts them), the first one's writes (binding and type)
+typedef struct { vka_shader *cs; vka_layout lay; VkPipeline p; int st, n, room, at, pool; uint32_t nw; struct { uint32_t binding; VkDescriptorType type; } w[VKA_MEMU_MANY_BINDS]; } memu_grp;
 // soa, search: the batch's DM_VK_MESH_EMU_SOA and DM_VK_MESH_EMU_SEARCH, read once at its start, so a batch's compute forms, vertex shaders and records agree
 // occ_*: the occlusion test's (below): occ_on its switch, read at the batch's start; occ_rt the targets of the pass about to open; occ_clr a depth clear met in the
 // look-ahead; occ_dep that pass's depth image looked at (1 usable: occ_im level occ_lv, layer occ_l0, occ_w x occ_h); occ_n the listed draws with a header source;
 // occ the pyramid buffer (occ_n headers of occ_hs bytes, then the levels: occ_levels of them, occ_tab; occ_bytes in all), occ_none a header saying there is none
 static struct { int live, ntask, bars, writes, soa, search;
+                vka_memu_plan plan; uint64_t direct;
                 int guard, hollow, setup, dist, pending; uint8_t missing[MEMU_MAX]; vka_memu_order o; memu_ent e[MEMU_MAX]; uint16_t bar[MEMU_MAX]; vka_span rec; VkBuffer arena, ctl; uint32_t cap; int fresh;
                 int occ_on, occ_clr, occ_dep, occ_n, occ_levels; const p_set_rt *occ_rt; vka_img *occ_im; uint32_t occ_lv, occ_l0, occ_w, occ_h, occ_tab[VKA_MEMU_OCC_MAX_LEVELS][4];
                 VkImageView occ_view; VkPipeline occ_pipe; VkPipelineLayout occ_pl; vka_span occ, occ_none; VkDeviceSize occ_hs, occ_bytes; } MB;
@@ -41,6 +46,33 @@ uint64_t vka_memu_n_cross, vka_memu_n_dropped, vka_memu_n_nbar;   // entries mad
 uint64_t vka_memu_n_cond, vka_memu_n_cskip;   // entries made under a render condition not known ahead, those whose draw the condition skipped
 uint64_t vka_memu_n_vcut;   // entries given no mesh work: draws the vegetation cut omits (DM_VK_MESH_EMU_VCUT)
 uint64_t vka_memu_n_soa, vka_memu_n_soa_no;   // entries made component-major (DM_VK_MESH_EMU_SOA), entries the switch asked for whose indices did not fit
+// {x, y, z} of an indirect draw in three dimensions, copied to n places on the GPU a word at a time (a page boundary may separate them); 0, with nothing recorded, for a hole
+static int memu_copy_xyz(uint64_t addr, const c0_at *dst, int n) {
+    VkBuffer b[3]; VkDeviceSize o[3];
+    if ((addr & 3) || addr > UINT64_MAX - 11) return 0;
+    for (int i = 0; i < 3; i++) if (vka_buffer_run(addr + 4u * (unsigned)i, 4, &b[i], &o[i], NULL) != 4 || (o[i] & 3)) return 0;
+    for (int k = 0; k < n; k++) for (int i = 0; i < 3; i++) { VkBufferCopy c = {o[i], dst[k].off + 4u * (unsigned)i, 4}; vk.vkCmdCopyBuffer(g_cb, b[i], dst[k].buf, 1, &c); }
+    return 1;
+}
+// Read {count, first} on the GPU. A sparse page boundary can separate the two words.
+// Validate both before recording either copy so a hole cannot leave a partial draw.
+static inline int memu_copy_args(uint64_t addr, VkBuffer dst, VkDeviceSize off) {
+    if ((addr & 3) || addr > UINT64_MAX - 7) return 0;
+    VkBuffer b; VkDeviceSize o;
+    uint64_t n = vka_buffer_run(addr, 8, &b, &o, NULL);
+    if (n == 8 && !(o & 3)) {
+        VkBufferCopy c = {o, off, 8};
+        vk.vkCmdCopyBuffer(g_cb, b, dst, 1, &c);
+        return 1;
+    }
+    VkBuffer b2; VkDeviceSize o2;
+    if (n != 4 || (o & 3) || !vka_indirect_range(addr + 4, 4, &b2, &o2) || (o2 & 3)) return 0;
+    VkBufferCopy count = {o, off, 4}, first = {o2, off + 4, 4};
+    vk.vkCmdCopyBuffer(g_cb, b, dst, 1, &count);
+    vk.vkCmdCopyBuffer(g_cb, b2, dst, 1, &first);
+    return 1;
+}
+
 // A task or mesh shader whose compute may run before draws that came before a game barrier in the pass: it writes no memory (those draws may read what it overwrites)
 // and samples no texture or image (one may be what they draw into). Earlier mesh writes stop look-ahead at the barrier. A graphics write drops entries past the
 // next barrier at the draw site, even if the pass ends early. 378 of OoT's 495 mesh shaders bind neither
@@ -71,9 +103,9 @@ static int memu_writeless(const vka_shader *s) {
 static void memu_drop_after_barrier(void) {
     vka_memu_n_dropped += (uint64_t)vka_memu_order_cut(&MB.o, MB.bar, MB.bars);
 }
-void vka_memu_bar_met(int kept) {
-    if (kept) { if (MB.bars < 65535) MB.bars++; return; }
-    memu_drop_after_barrier();
+int vka_memu_bar_met(int kept, int open, int cut_short) {   // 1: the batch's entries past it stay
+    if (vka_memu_order_keeps(&MB.o, MB.bar, MB.bars, kept, open, cut_short)) { if (MB.bars < 65535) MB.bars++; return 1; }
+    memu_drop_after_barrier(); return 0;
 }
 // The record being replayed: its entry (the next of its record from the batch's cursor, taken), NULL when the batch has none left for it
 void vka_memu_cur(const uint8_t *p) { int i = vka_memu_order_take(&MB.o, p); g_memu_cur = i < 0 ? NULL : &MB.e[i]; }
@@ -82,6 +114,29 @@ void vka_memu_cur(const uint8_t *p) { int i = vka_memu_order_take(&MB.o, p); g_m
 void vka_memu_cskip(const uint8_t *p) { if (vka_memu_order_take(&MB.o, p) >= 0) vka_memu_n_cskip++; g_memu_cur = NULL; }
 int vka_memu_on(void) { return V.memu; }
 int vka_memu_has(const uint8_t *p) { return vka_memu_order_find(&MB.o, p) >= 0; }   // the batch still has an entry for a meeting of record p
+// A shader that can write memory, as draw_writes sees its draws (from the bindings alone, kept on the shader)
+static int memu_stores(vka_shader *s) {
+    if (!s || !s->e || !s->b) return 0;
+    if (s->stores) return s->stores > 0;
+    s->stores = -1;
+    for (unsigned i = 0; i < s->e->bind_count; i++) switch (s->b[i].kind) {
+        case DMSH_VK_KIND_SBUF: case DMSH_VK_KIND_SBUF_UBO: if (!(s->b[i].flags & DMSH_VK_BF_RW)) break;   // fall through
+        case DMSH_VK_KIND_IMG: case DMSH_VK_KIND_IMG_UBO: case DMSH_VK_KIND_GMEM_LOG: s->stores = 1; break;
+        default: break;
+    }
+    return s->stores > 0;
+}
+// Asked by the look-ahead for each draw it passes (vka_exec.c memu_walk): will the draw write memory? The next barrier then ends the pass, and nothing prepared past it can be
+// used (draw_body drops it), so the look-ahead stops there
+int vka_memu_writer(const vka_dstate *d, int mesh) {
+    for (int st = 0; st < VKA_NSTAGE; st++) {
+        if (st == 5 || (mesh ? st != 1 && st < 6 : st > 4) || (st == 1 && d->rast_discard)) continue;
+        vka_shader *s = NULL; unsigned bad = 0;
+        const prog_t *p = st < 6 ? d->bst[st] : d->bst[7] ? d->bst[7] : d->bst[1];
+        if (resolve(p, st, &s, &bad) && !bad && (memu_stores(s) || (st == 2 && s && s->gs_fx > 0))) return 1;
+    }
+    return 0;
+}
 static memu_ent *memu_find(void) { return g_memu_cur; }   // the entry of the draw being replayed (vka_memu_cur), NULL none
 static void memu_write(uint32_t binding, VkBuffer b, VkDeviceSize off, VkDeviceSize range) {
     if (g_w.n == 512) return;
@@ -151,7 +206,7 @@ static void occ_add(const vka_dstate *d, memu_ent *E) {
     }
     VkViewport v = draw_viewport(d, MB.occ_w, MB.occ_h);
     E->ovp[0] = v.x; E->ovp[1] = v.y; E->ovp[2] = v.width; E->ovp[3] = v.height; E->ovp[4] = v.minDepth; E->ovp[5] = v.maxDepth;
-    E->oflags = !vka_depth_zero() && (E->ms->e->flags & DMSH_VK_F_GL_DEPTH) ? 1 : 0;   // (as its mesh compute form was made: vka_memu_cs_of)
+    E->oflags = !vka_depth_zero() && (E->ms->e->flags & DMSH_VK_F_GL_DEPTH) ? 1 : 0;   // (the depth it is drawn with, by its compute form or the viewport)
     E->occ = 1; MB.occ_n++;
 }
 // MEMU_SETUP, before the batch's full barrier: the pyramid buffer (scratch: retired with the submission), each listed draw's header written and its rows copied from its
@@ -214,6 +269,21 @@ static int occ_bind(const memu_ent *E) {
     memu_write(VKA_MEMU_OCC_BINDING, MB.occ_none.buf, MB.occ_none.off, VKA_MEMU_OCC_DATA * 4);
     return 1;
 }
+// The emulation's own bindings of a compute form: the arena, the records and their tail, the control words (the statistics' workgroup counts), a task's occlusion test
+static int memu_own_writes(int st, int idx) {
+    memu_write(VKA_MEMU_ARENA_BINDING, MB.arena, 0, VK_WHOLE_SIZE);
+    memu_write(VKA_MEMU_REC_BINDING, MB.rec.buf, MB.rec.off, VKA_MEMU_REC_BUF_WORDS * 4);
+    memu_write(VKA_MEMU_CTL_BINDING, MB.ctl, 0, 64);
+    return st != 6 || occ_bind(&MB.e[idx]);
+}
+// DM_VK_GPUPROF: the step names its task / mesh shaders, each with the workgroups the GPU decided (the record's count word, there since the
+// setup or distribution pass, copied into the arena's control buffer for the report)
+static void memu_note(int st, int idx) {
+    if (!vka_gp_active) return;
+    VkDeviceSize po = 0; const volatile uint32_t *pw = vka_memu_prof_word(&po);
+    if (pw) { VkBufferCopy c = {MB.rec.off + ((VkDeviceSize)idx * VKA_MEMU_REC_WORDS + (st == 6 ? VKA_MEMU_R_NTASK : VKA_MEMU_R_TOTAL)) * 4, po, 4}; vk.vkCmdCopyBuffer(g_cb, MB.rec.buf, MB.ctl, 1, &c); }
+    vka_gp_note_wg(st == 6 ? MB.e[idx].ts->key : MB.e[idx].ms->key, pw);
+}
 // A compute form's dispatch: its stage's bindings walked with the replay state of its draw, the arena and the records, its record's index, its indirect arguments
 // The arguments' place matters on Turnip: its compute shaders take gl_NumWorkGroups as constants loaded from the indirect buffer, which the GPU can only load from a
 // 16-byte boundary. From any other address (the record's words 3-5, 12 bytes in: every mesh dispatch) the driver waits for an idle GPU, copies the three words, waits
@@ -223,34 +293,99 @@ static int memu_dispatch(const vka_dstate *d, int st, vka_shader *cs, const vka_
     vka_res *r = g_wk.r[5]; int pool = 0; char why[200];
     int n = vka_walk(&d->b, st, cs->e, cs->b, cs->lib->h->ssbo_align, V.sb_align, rd_cb, NULL, r, 512, &pool, why, sizeof why);
     if (n < 0) { static _Atomic int k; if (atomic_fetch_add(&k, 1) < 8) VRED("%s shader through compute %016llx: %s; skipped", st == 6 ? "task" : "mesh", (unsigned long long)cs->key, why); return MEMU_WALK_FAILED; }
-    for (int i = 0; i < n; i++) if ((r[i].what == VKA_R_TEX || r[i].what == VKA_R_IMG) && r[i].tid && (vka_tex_id_pending_rec(r[i].tid, r[i].dim) || (r[i].what == VKA_R_IMG && vka_tex_id_storage_pending(r[i].tid))))
+    for (int i = 0; i < n; i++) if ((r[i].what == VKA_R_TEX || r[i].what == VKA_R_IMG) && r[i].tid && (vka_tex_id_pending_rec(r[i].tid, r[i].dim, r[i].what == VKA_R_TEX) || (r[i].what == VKA_R_IMG && vka_tex_id_storage_pending(r[i].tid))))
         vka_tex_id_view(r[i].tid, g_cb, r[i].dim, wbf_view_of_binding(r[i].what == VKA_R_IMG, r[i].flags, DMSH_VK_BF_RW), NULL);   // (images first used: made now, outside the pass)
     g_w.n = g_noutputs = g_atlas_n = 0;
-    if (!stage_writes(d, st, cs, r, n, pool, NULL)) return MEMU_BIND_FAILED;
-    memu_write(VKA_MEMU_ARENA_BINDING, MB.arena, 0, VK_WHOLE_SIZE);
-    memu_write(VKA_MEMU_REC_BINDING, MB.rec.buf, MB.rec.off, (VkDeviceSize)MEMU_MAX * VKA_MEMU_REC_WORDS * 4);
-    memu_write(VKA_MEMU_CTL_BINDING, MB.ctl, 0, 64);   // (the workgroup counts of the statistics)
-    if (st == 6 && !occ_bind(&MB.e[idx])) return MEMU_OCC_FAILED;
+    g_mesh_c0 = MB.e[idx].c0; int bound = stage_writes(d, st, cs, r, n, pool, NULL); g_mesh_c0 = NULL;
+    if (!bound) return MEMU_BIND_FAILED;
+    if (!memu_own_writes(st, idx)) return MEMU_OCC_FAILED;
     if (!sets_push(lay, VK_PIPELINE_BIND_POINT_COMPUTE, pool)) return MEMU_SETS_FAILED;
     uint32_t pc[4] = {(uint32_t)idx, 0, 0, 0};
     vk.vkCmdPushConstants(g_cb, lay->layout, VK_SHADER_STAGE_COMPUTE_BIT, 0, VKA_MEMU_PUSH_BYTES, pc);
     vk.vkCmdBindPipeline(g_cb, VK_PIPELINE_BIND_POINT_COMPUTE, p);
     vk.vkCmdDispatchIndirect(g_cb, MB.rec.buf, MB.rec.off + ((VkDeviceSize)idx * VKA_MEMU_REC_WORDS + argw) * 4);
     outputs_written();
-    if (vka_gp_active) {   // DM_VK_GPUPROF: the step names its task / mesh shaders, each with the workgroups the GPU decided (the record's count word, there since the
-        // setup or distribution pass, copied into the arena's control buffer for the report); DM_VK_GPUPROF_MESH=1: each dispatch is a step of its own
-        VkDeviceSize po = 0; const volatile uint32_t *pw = vka_memu_prof_word(&po);
-        if (pw) { VkBufferCopy c = {MB.rec.off + ((VkDeviceSize)idx * VKA_MEMU_REC_WORDS + (st == 6 ? VKA_MEMU_R_NTASK : VKA_MEMU_R_TOTAL)) * 4, po, 4}; vk.vkCmdCopyBuffer(g_cb, MB.rec.buf, MB.ctl, 1, &c); }
-        vka_gp_note_wg(st == 6 ? MB.e[idx].ts->key : MB.e[idx].ms->key, pw);
-        if (VKA_ENV("DM_VK_GPUPROF_MESH", 0)) vka_gp_mark(g_cb, st == 6 ? "memu-task" : "memu-mesh", idx);
-    }
+    memu_note(st, idx);
+    if (vka_gp_active && VKA_ENV("DM_VK_GPUPROF_MESH", 0)) vka_gp_mark(g_cb, st == 6 ? "memu-task" : "memu-mesh", idx);   // DM_VK_GPUPROF_MESH=1: each dispatch is a step of its own
     crash_dispatch(st == 6 ? "task through compute" : "mesh through compute", st == 6 ? MB.e[idx].ts->key : MB.e[idx].ms->key);
     return MEMU_RECORDED;
+}
+// ---------- Several draws in one dispatch (DM_VK_MEMU_MANY, vka_memu_many.inc) ----------
+static struct { int n, members; memu_grp g[VKA_MEMU_GROUPS_MAX]; uint8_t ent[2 * MEMU_MAX]; VkDescriptorBufferInfo bi[2 * MEMU_MAX][VKA_MEMU_MANY_BINDS]; } MG;
+uint64_t vka_memu_n_many, vka_memu_n_many_in;   // shared dispatches, the draws' steps in them
+_Static_assert(MEMU_MAX == VKA_MEMU_RECS && VKA_MEMU_GROUPS == VKA_MEMU_RECS * VKA_MEMU_REC_WORDS && VKA_MEMU_MEMBERS == VKA_MEMU_GROUPS + 4 * VKA_MEMU_GROUPS_MAX && VKA_MEMU_REC_BUF_WORDS == VKA_MEMU_MEMBERS + 2 * MEMU_MAX, "the records' buffer");
+// The batch's draws are known and its setup pass is not recorded: draws of one shader and vertex order get a dispatch together, where its form for that is ready
+static void memu_group(int st) {
+    for (int i = 0; i < MB.o.n; i++) {
+        #define GRP(e) (st == 6 ? &(e)->tgrp : &(e)->mgrp)
+        #define FIT(e) ((e)->ok && !(e)->c0[0].buf && !(e)->c0[1].buf && !(e)->soa && !*GRP(e) && (st == 7 || ((e)->ts && !(e)->occ)))
+        memu_ent *a = &MB.e[i]; if (!FIT(a)) continue;
+        vka_shader *own = st == 6 ? a->tcs : a->mcs; int most = 0;
+        for (int j = i; j < MB.o.n && most < VKA_MEMU_MANY_MAX; j++) most += FIT(&MB.e[j]) && (st == 6 ? MB.e[j].tcs : MB.e[j].mcs) == own;
+        if (most < 2 || MG.n == VKA_MEMU_GROUPS_MAX) continue;
+        vka_shader *sh[VKA_NSTAGE] = {[5] = vka_memu_many_of(st == 6 ? a->ts : a->ms, st == 7 && !vka_depth_zero() && !V.clip_ctl)};
+        memu_grp *g = &MG.g[MG.n]; *g = (memu_grp){.cs = sh[5], .st = st, .at = MG.members};
+        if (!g->cs || g->cs->memu_pair != own->memu_pair || !vka_layout_of(sh, 1, &g->lay) || !(g->p = vka_memu_many_now() > 1 ? vka_cs_pipeline(g->cs, &g->lay) : vka_cs_pipeline_spare(g->cs, &g->lay))) continue;
+        MG.n++; MG.members += most;
+        uint32_t *args = (uint32_t *)MB.rec.ptr + VKA_MEMU_GROUPS + 4 * (MG.n - 1); args[0] = 0; args[1] = 1; args[2] = 0; args[3] = 0;
+        for (int j = i; j < MB.o.n && g->room < most; j++) {
+            memu_ent *e = &MB.e[j]; if (!FIT(e) || (st == 6 ? e->tcs : e->mcs) != own) continue;
+            *GRP(e) = MG.n; g->room++;
+            ((uint32_t *)MB.rec.ptr)[e->rec * VKA_MEMU_REC_WORDS + VKA_MEMU_R_FLAGS] |= (uint32_t)MG.n << (st == 6 ? VKA_MEMU_TASK_GROUP_AT : VKA_MEMU_MESH_GROUP_AT);
+        }
+        #undef GRP
+        #undef FIT
+    }
+}
+// A member's bindings, with the replay state at its draw. 0: it does not fit the others; it takes a dispatch of its own (its record has the arguments either way)
+static int memu_join(const vka_dstate *d, int st, vka_shader *own, int idx, int grp) {
+    memu_grp *g = &MG.g[grp - 1]; vka_res *r = g_wk.r[5]; int pool = 0; char why[200];
+    if (g->n == g->room) return 0;
+    int n = vka_walk(&d->b, st, own->e, own->b, own->lib->h->ssbo_align, V.sb_align, rd_cb, NULL, r, 512, &pool, why, sizeof why);
+    if (n < 0 || n > VKA_MEMU_MANY_BINDS) return 0;
+    g_w.n = g_noutputs = g_atlas_n = 0;
+    if (!stage_writes(d, st, own, r, n, pool, NULL) || g_noutputs || (g->n && g_w.n != g->nw)) return 0;
+    for (uint32_t k = 0; k < g_w.n; k++) {
+        const VkWriteDescriptorSet *w = &g_w.w[k];
+        if (!w->pBufferInfo || w->dstArrayElement || (g->n && (g->w[k].binding != w->dstBinding || g->w[k].type != w->descriptorType))) return 0;
+    }
+    int at = g->at + g->n;
+    for (uint32_t k = 0; k < g_w.n; k++) { g->w[k].binding = g_w.w[k].dstBinding; g->w[k].type = g_w.w[k].descriptorType; MG.bi[at][k] = *g_w.w[k].pBufferInfo; }
+    MG.ent[at] = (uint8_t)idx; ((uint32_t *)MB.rec.ptr)[VKA_MEMU_MEMBERS + at] = (uint32_t)MB.e[idx].rec;
+    g->nw = g_w.n; g->pool |= pool; g->n++;
+    return 1;
+}
+// The shared dispatches of a step, after its draws were walked
+static void memu_many(int st) {
+    for (int q = 0; q < MG.n; q++) {
+        memu_grp *g = &MG.g[q]; if (g->st != st || !g->n) continue;
+        ((uint32_t *)MB.rec.ptr)[VKA_MEMU_GROUPS + 4 * q + 2] = (uint32_t)g->n;
+        g_w.n = g_noutputs = g_atlas_n = 0;
+        for (uint32_t k = 0; k < g->nw; k++) for (int z = 0; z < VKA_MEMU_MANY_MAX; z++) {   // (every element is a valid buffer: past the members the first one's again)
+            const VkDescriptorBufferInfo *b = &MG.bi[g->at + (z < g->n ? z : 0)][k];
+            memu_write(g->w[k].binding, b->buffer, b->offset, b->range);
+            g_w.w[g_w.n - 1].dstArrayElement = (uint32_t)z; g_w.w[g_w.n - 1].descriptorType = g->w[k].type;
+        }
+        int ok = memu_own_writes(st, MG.ent[g->at]) && sets_push(&g->lay, VK_PIPELINE_BIND_POINT_COMPUTE, g->pool);
+        if (ok) {
+            uint32_t pc[4] = {(uint32_t)g->at, 0, 0, 0};
+            vk.vkCmdPushConstants(g_cb, g->lay.layout, VK_SHADER_STAGE_COMPUTE_BIT, 0, VKA_MEMU_PUSH_BYTES, pc);
+            vk.vkCmdBindPipeline(g_cb, VK_PIPELINE_BIND_POINT_COMPUTE, g->p);
+            vk.vkCmdDispatchIndirect(g_cb, MB.rec.buf, MB.rec.off + (VKA_MEMU_GROUPS + 4 * (VkDeviceSize)q) * 4);
+            vka_memu_n_many++; vka_memu_n_many_in += (uint64_t)g->n;
+        }
+        for (int z = 0; z < g->n; z++) {
+            int idx = MG.ent[g->at + z]; memu_ent *e = &MB.e[idx]; *(st == 6 ? &e->task : &e->mesh) = ok ? MEMU_RECORDED : MEMU_SETS_FAILED;
+            if (ok) { memu_note(st, idx); if (st == 6) { MB.missing[idx] = 0; MB.pending--; } }
+        }
+        if (ok) { static int seen; if (++seen <= 4) VLOGQ(draw, "%s shader %016llx: %d draws in one dispatch (DM_VK_MEMU_MANY)", st == 6 ? "task" : "mesh", (unsigned long long)(st == 6 ? MB.e[MG.ent[g->at]].ts : MB.e[MG.ent[g->at]].ms)->key, g->n);
+                  crash_dispatch(st == 6 ? "tasks through compute" : "meshes through compute", g->cs->key); }
+    }
 }
 // A helper pass over the batch's records (setup: one invocation each; distribution: one workgroup each)
 static int memu_helper(int dist) {
     VkPipeline ps, pd; VkPipelineLayout pl; if (!vka_memu_helpers(&ps, &pd, &pl)) return 0;
-    VkDescriptorBufferInfo bi[3] = {{MB.rec.buf, MB.rec.off, (VkDeviceSize)MEMU_MAX * VKA_MEMU_REC_WORDS * 4}, {MB.ctl, 0, 64}, {MB.arena, 0, VK_WHOLE_SIZE}};
+    VkDescriptorBufferInfo bi[3] = {{MB.rec.buf, MB.rec.off, VKA_MEMU_REC_BUF_WORDS * 4}, {MB.ctl, 0, 64}, {MB.arena, 0, VK_WHOLE_SIZE}};
     VkWriteDescriptorSet w[3];
     for (uint32_t i = 0; i < 3; i++) w[i] = (VkWriteDescriptorSet){VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstBinding = i, .descriptorCount = 1, .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, .pBufferInfo = &bi[i]};
     vk.vkCmdBindPipeline(g_cb, VK_PIPELINE_BIND_POINT_COMPUTE, dist ? pd : ps);
@@ -320,12 +455,15 @@ int vka_memu_batch(int phase, const vka_dstate *d, const p_draw *dw, const uint8
         if (!MB.live) {
             MB.live = -1;
             int sa = V.sb_align > 64 ? (int)V.sb_align : 64;
-            if (!vka_scratch((VkDeviceSize)MEMU_MAX * VKA_MEMU_REC_WORDS * 4, (VkDeviceSize)sa, &MB.rec)) return 1;
-            int got = vka_memu_arena(g_cb, &MB.arena, &MB.ctl, &MB.cap); if (!got) return 1;
+            if (!vka_scratch(VKA_MEMU_REC_BUF_WORDS * 4, (VkDeviceSize)sa, &MB.rec)) return 1;
+            int got = vka_memu_arena(&MB.plan); if (!got) return 1;
+            MB.direct = 0;
+            // Component-major shader choice depends on capacity. Keep its existing early acquisition.
+            if ((MB.soa || got == 1) && !vka_memu_take(&MB.plan, 0, g_cb, &MB.arena, &MB.ctl, &MB.cap)) return 1;
             MB.guard = VKA_ENV("DM_VK_MEMU_PRODUCERS", 1) != 0;
             MB.hollow = VKA_ENV("DM_VK_MESH_EMU_HOLLOW", 0) != 0;
             MB.setup = MB.dist = MB.pending = 0;
-            MB.fresh = got == 2;   // (the submission's first batch: its control words were just cleared)
+            MB.fresh = got == 2;   // the submission's first batch
             vka_disp_settle(g_cb);   // (the dispatches before write what the batch reads: indirect records, buffers)
             MB.live = 1;
         }
@@ -348,19 +486,38 @@ int vka_memu_batch(int phase, const vka_dstate *d, const p_draw *dw, const uint8
         if (!mi || (ts && !ti)) return 1;
         // Component-major where the batch says so and an indexed draw's indices fit (vka_memu_soa_fits: the arena's size, the device's maxDrawIndexedIndexValue)
         E->soa = MB.soa && vka_memu_soa_fits(&mi->L, MB.cap, V.props.limits.maxDrawIndexedIndexValue);
-        E->ts = ts; E->ms = ms; E->vs = vka_memu_vs_of(ms, E->soa); E->mcs = vka_memu_cs_of(ms, !vka_depth_zero(), E->soa); E->tcs = ts ? vka_memu_cs_of(ts, 0, 0) : NULL;
+        E->ts = ts; E->ms = ms; E->vs = vka_memu_vs_of(ms, E->soa); E->mcs = vka_memu_cs_of(ms, !vka_depth_zero() && !V.clip_ctl, E->soa); E->tcs = ts ? vka_memu_cs_of(ts, 0, 0) : NULL;
         if (!E->vs || !E->mcs || (ts && !E->tcs)) return 1;
         vka_shader *c5[VKA_NSTAGE] = {0};
         c5[5] = E->mcs; if (!vka_layout_of(c5, 1, &E->ml) || !(E->mp = vka_cs_pipeline(E->mcs, &E->ml))) return 1;
         if (ts) { c5[5] = E->tcs; if (!vka_layout_of(c5, 1, &E->tl) || !(E->tp = vka_cs_pipeline(E->tcs, &E->tl))) return 1; }
         vka_memu_rec_mesh(&mi->L, r);
-        r[VKA_MEMU_R_FLAGS] |= (ts ? VKA_MEMU_F_TASK : 0) | (MB.search ? 0 : VKA_MEMU_F_SEARCH_FULL); r[VKA_MEMU_R_WT] = ts ? ti->L.payload_words : 0;
+        r[VKA_MEMU_R_FLAGS] |= (ts ? VKA_MEMU_F_TASK : 0) | (MB.search ? 0 : VKA_MEMU_F_SEARCH_FULL) | (E->mcs->memu_pair ? VKA_MEMU_F_PAIR_MESH : 0) | (ts && E->tcs->memu_pair ? VKA_MEMU_F_PAIR_TASK : 0); r[VKA_MEMU_R_WT] = ts ? ti->L.payload_words : 0;
         r[VKA_MEMU_R_MAXG] = V.cs_groups < 65535 ? V.cs_groups : 65535;
         if (dw->ind) {   // {count, first}, as the GPU holds it now
-            VkBuffer b; VkDeviceSize o;
-            if (!vka_small_range(dw->ind, 8, &b, &o) || (o & 3)) { static _Atomic int k; if (atomic_fetch_add(&k, 1) < 4) VRED("indirect mesh draw record at %#llx not in placed guest RAM: skipped", (unsigned long long)dw->ind); return 1; }
-            VkBufferCopy c = {o, MB.rec.off + ((VkDeviceSize)E->rec * VKA_MEMU_REC_WORDS + VKA_MEMU_R_COUNT) * 4, 8}; vk.vkCmdCopyBuffer(g_cb, b, MB.rec.buf, 1, &c);
+            VkDeviceSize dst = MB.rec.off + ((VkDeviceSize)E->rec * VKA_MEMU_REC_WORDS + VKA_MEMU_R_COUNT) * 4;
+            int d3 = dw->instances == NVN_MESH_3D_IND, copied;
+            if (d3) {   // {x, y, z}: to the record, where the setup pass multiplies them, and to the c0 of each stage
+                c0_at to[3] = {{MB.rec.buf, MB.rec.off + (VkDeviceSize)E->rec * VKA_MEMU_REC_WORDS * 4}}; int nto = 1;
+                for (int st = ts ? 6 : 7; st < 8; st++) {
+                    vka_span s; if (!vka_scratch(vka_drv_size(st, 0), V.ub_align, &s)) return 1;
+                    vka_drv_fill_stage(&d->b, st, 0, 0, s.ptr, 0);
+                    E->c0[st - 6] = (c0_at){s.buf, s.off}; to[nto++] = (c0_at){s.buf, s.off + DMSH_C0_MESH_GROUPS};
+                }
+                copied = memu_copy_xyz(dw->ind, to, nto); r[VKA_MEMU_R_FLAGS] |= VKA_MEMU_F_XYZ;
+            } else copied = memu_copy_args(dw->ind, MB.rec.buf, dst);
+            if (!copied) { static _Atomic int k; if (atomic_fetch_add(&k, 1) < 4) VRED("indirect mesh draw record at %#llx not in placed guest RAM: skipped", (unsigned long long)dw->ind); return 1; }
+            if (dw->mdi_cnt) {   // one record of a multi-draw: the setup pass compares its number with the count the GPU holds
+                VkBuffer cb; VkDeviceSize co;
+                if (!vka_indirect_range(dw->mdi_cnt, 4, &cb, &co) || (co & 3)) { VRED_ONCE("mesh multi-draw count at %#llx not in placed guest RAM: skipped", (unsigned long long)dw->mdi_cnt); return 1; }
+                r[VKA_MEMU_R_NTASK] = (uint32_t)dw->mdi_i + 1;
+                VkBufferCopy cc = {co, dst + (VKA_MEMU_R_TOTAL - VKA_MEMU_R_COUNT) * 4, 4}; vk.vkCmdCopyBuffer(g_cb, cb, MB.rec.buf, 1, &cc);
+            }
         } else { r[VKA_MEMU_R_COUNT] = dw->count > 0 ? (uint32_t)dw->count : 0; r[VKA_MEMU_R_FIRST] = dw->first > 0 ? (uint32_t)dw->first : 0; }
+        if (MB.fresh && !MB.soa && !ts && !dw->ind && dw->count > 0) {
+            uint32_t groups = (uint32_t)dw->count;
+            MB.direct += vka_memu_size_direct(&mi->L, groups);
+        }
         MB.writes |= writes;
         E->indexed = mi->L.indexed; E->points = mi->L.points; E->ok = 1; MB.ntask += ts != NULL;
         if (ts) { MB.missing[ei] = 1; MB.pending++; } vka_memu_n_soa += E->soa != 0; vka_memu_n_soa_no += MB.soa && !E->soa;
@@ -373,28 +530,39 @@ int vka_memu_batch(int phase, const vka_dstate *d, const p_draw *dw, const uint8
     memu_ent *e = idx >= 0 && idx < MB.o.n && MB.e[idx].ok ? &MB.e[idx] : NULL;
     switch (phase) {
     case MEMU_SETUP:
-        memu_restart(); occ_prepare(); vka_barrier(g_cb);
+        // No arena binding has been recorded yet for the first batch. Later batches must keep its buffer until retirement.
+        if (MB.fresh && !MB.soa && !vka_memu_take(&MB.plan, MB.direct, g_cb, &MB.arena, &MB.ctl, &MB.cap)) {
+            vka_barrier(g_cb);   // MEMU_ADD may have recorded indirect argument copies
+            vka_memu_order_reset(&MB.o); MB.live = -1; return 1;
+        }
+        memu_restart(); occ_prepare();
+        MG.n = MG.members = 0;
+        if (vka_memu_many_now()) { memu_group(6); memu_group(7); }   // (a batch is grouped here once: a live change counts from the next one)
+        vka_barrier(g_cb);
         occ_build();
         MB.setup = memu_helper(0); memu_bar(0);
         break;
     case MEMU_TASK:
-        if (e && e->tcs && !MB.hollow && (!MB.guard || MB.setup)) {
+        if (e && e->tcs && !MB.hollow && (!MB.guard || MB.setup) && !(e->tgrp && memu_join(d, 6, e->tcs, idx, e->tgrp))) {
             e->task = memu_dispatch(d, 6, e->tcs, &e->tl, e->tp, idx, VKA_MEMU_R_TASK_X);
             if (e->task == MEMU_RECORDED) { MB.missing[idx] = 0; MB.pending--; }
         }
         break;
     case MEMU_DIST:
+        memu_many(6);
         if (MB.ntask && (!MB.guard || MB.setup)) {
             memu_bar(0);
             MB.dist = memu_helper(1); memu_bar(0);
         }
         break;
     case MEMU_MESH:
-        if (e && !MB.hollow && (!MB.guard || memu_produced(MB.setup, e->task, MB.dist, !!e->ts)))
+        if (e && !MB.hollow && (!MB.guard || memu_produced(MB.setup, e->task, MB.dist, !!e->ts)) && !(e->mgrp && memu_join(d, 7, e->mcs, idx, e->mgrp)))
             e->mesh = memu_dispatch(d, 7, e->mcs, &e->ml, e->mp, idx, VKA_ENV("DM_VK_MEMU_ARG_ALIGN", 1) ? VKA_MEMU_R_MESH_XA : VKA_MEMU_R_MESH_X);
         break;
     case MEMU_END:
-        memu_bar(1); vka_memu_n_batches++; vka_memu_n_draws += (uint64_t)MB.o.n; break;
+        memu_many(7); memu_bar(1);
+        if (MB.writes) vka_ind_writer();   // a later quad draw can read the result
+        vka_memu_n_batches++; vka_memu_n_draws += (uint64_t)MB.o.n; break;
     }
     return 1;
 }

@@ -1,7 +1,6 @@
 """dm/tools/vk_prewarm.py: prewarm lists (dm/gfx/vk_android/vka_pwlist.h) merged into a profile's seed, each record once in first-seen order, lists of another key
 layout refused; and dm/games/game.py seed, which compiles a profile's seed into the Android host's vk_prewarm_seed.h byte for byte."""
 import re
-import struct
 import subprocess
 import sys
 import tempfile
@@ -116,7 +115,7 @@ int main(int argc, char **argv) {
     printf("%zu %zu %u", sizeof(vka_gkey), offsetof(vka_gkey, va), vka_pw_layout());
     vka_gkey k; memset(&k, 0, sizeof k); (void)k;
 #define F(f) printf(" %zu", offsetof(vka_gkey, f));
-    F(cfmt) F(dfmt) F(sfmt) F(ncolor) F(samples) F(topo) F(poly_mode) F(depth_clamp) F(a2c) F(logic_en) F(logic_op) F(gl_depth) F(fs_variant) F(alpha_func) F(gs_fx)
+    F(cfmt) F(dfmt) F(sfmt) F(ncolor) F(samples) F(topo) F(poly_mode) F(raster_flags) F(a2c) F(logic_en) F(logic_op) F(gl_depth) F(fs_variant) F(alpha_func) F(gs_fx)
     F(vin_u) F(vin_s) F(tex_u) F(tex_s) F(att) F(att[0].src) F(att[0].dst) F(att[0].op) F(att[0].srca) F(att[0].dsta) F(att[0].opa) F(att[0].mask) F(att[1])
     printf("\n");
     for (int a = 1; a < argc; a++) {
@@ -162,37 +161,6 @@ class SeedHeader(unittest.TestCase):
             else:
                 self.assertEqual(n, 0, g.id)
 
-
-class BundledProgs(unittest.TestCase):
-    def test_progs_merge_and_refusals(self):
-        """vk_prewarm.py progs: device <cache>.progs files of any game build into one list, each program once in first-seen order; another title or a damaged
-        file refused; the host's reader (vka_predict.h vkpr_progs_read, any build) takes the result"""
-        def device(title, build, recs):
-            body = b''.join(struct.pack('<5Q', *r) for r in recs)
-            return vk_prewarm.PROGS.pack(vk_prewarm.PROGS_MAGIC, title.encode(), build.encode(), len(recs), 40, vk_prewarm.fnv(body)) + body
-        t = '0400486024DEC000'
-        a = device(t, 'build-a', [(1, 2, 0, 0, 0), (3, 4, 0, 0, 0)])
-        b = device(t, 'build-b', [(3, 4, 0, 0, 0), (5, 0, 0, 0, 0), (0, 9, 0, 0, 0)])   # (a record with no first stage is not a declaration)
-        out = vk_prewarm.progs(t, [('a', a), ('b', b)])
-        n = (len(out) - vk_prewarm.PROGS.size) // 40
-        self.assertEqual([struct.unpack_from('<Q', out, vk_prewarm.PROGS.size + 40 * i)[0] for i in range(n)], [1, 3, 5])
-        with self.assertRaises(vk_prewarm.Error): vk_prewarm.progs('040077201BE50000', [('a', a)])
-        with self.assertRaises(vk_prewarm.Error): vk_prewarm.progs(t, [('a', a[:-1] + bytes([a[-1] ^ 1]))])
-        with self.assertRaises(vk_prewarm.Error): vk_prewarm.progs(t, [('a', a[:-8])])
-        src = r'''
-#include "vka_predict.h"
-#include <stdio.h>
-int main(int argc, char **argv) {
-    static unsigned char b[1 << 16]; FILE *f = fopen(argv[1], "rb"); size_t n = fread(b, 1, sizeof b, f); fclose(f);
-    vkpr_progs_hdr want; vkpr_progs_header(&want, "0400486024DEC000", "any");
-    printf("%lld\n", (long long)vkpr_progs_read(b, n, &want, 1));
-    return 0;
-}
-'''
-        with tempfile.TemporaryDirectory() as d:
-            (Path(d) / 'p.bin').write_bytes(out)
-            subprocess.run(['cc', '-std=gnu11', '-I', str(REPO / 'dm/gfx/vk_android'), '-x', 'c', '-', '-o', str(Path(d) / 'r')], input=src, text=True, check=True)
-            self.assertEqual(subprocess.run([str(Path(d) / 'r'), str(Path(d) / 'p.bin')], capture_output=True, text=True, check=True).stdout.strip(), '3')
 
 if __name__ == '__main__':
     unittest.main()

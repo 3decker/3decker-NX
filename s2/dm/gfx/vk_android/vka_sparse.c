@@ -15,9 +15,11 @@
 // DM_VK_SPARSE_RES=0: dense images as before (read once)
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_sparse_room.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <stdlib.h>
+#include <sys/sysinfo.h>
 #include <time.h>
 #include <unistd.h>
 #include "vka_auto.h"          // VKA_DRV_TURNIP
@@ -78,7 +80,10 @@ void vks_buf_forget(VkBuffer buf) {
     g_npb = j; pthread_mutex_unlock(&g_ks);
 }
 
-int vks_on(void) { static int on = -1; if (on < 0) { const char *e = getenv("DM_VK_SPARSE_RES"); on = V.sparse_res && !(e && atoi(e) == 0); } return on; }
+// Off by default for Turnip on the Adreno 740: the driver patch that offers sparse residency there (since Dev 799) is suspected of Mario Kart World's graphics hangs
+// (kernel status 00800005, 25 December 2026; turnip/hang-decode). DM_VK_SPARSE_RES=1 turns it on, 0 off, on every device
+static int vks_default(VkDriverId driver, uint32_t device) { return !(driver == VK_DRIVER_ID_MESA_TURNIP && device == 0x43050a01); }
+int vks_on(void) { static int on = -1; if (on < 0) { const char *e = getenv("DM_VK_SPARSE_RES"); on = V.sparse_res && (e && *e ? atoi(e) != 0 : vks_default(V.driver_id, V.props.deviceID)); } return on; }
 
 // Sparse address space (sparseAddressSpaceSize: 4095 MiB on the Adreno 840, less than Mario Kart World's arrays span at full size), taken by each image's virtual size
 int vks_va_take(uint64_t n) {
@@ -158,6 +163,14 @@ static int bind_tile(vks_img *s, uint32_t lv, uint32_t ly, uint32_t tx, uint32_t
     *t = id; s->bound++; return 1;
 }
 
+static int stl_make(void) {   // caller holds g_ks
+    if (g_stl) return 1;
+    VkSemaphoreTypeCreateInfo st = {VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO, .semaphoreType = VK_SEMAPHORE_TYPE_TIMELINE};
+    VkSemaphoreCreateInfo sci = {VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO, .pNext = &st};
+    if (!vk.vkCreateSemaphore(V.dev, &sci, NULL, &g_stl)) return 1;
+    g_stl = VK_NULL_HANDLE; VRED("sparse timeline not made: dense images instead"); return 0;
+}
+
 // The residency of a new sparse image: its tile shape (texels, the format's granularity), the levels bound tile by tile (tiled: NVN's tiled levels that Vulkan tiles too).
 // Levels from tiled to the mip tail and the mip tail are bound now. NULL: the image cannot be one (the caller makes a dense image)
 vks_img *vks_new(VkImage img, uint32_t type, uint32_t w, uint32_t h, uint32_t levels, uint32_t layers, uint32_t tw, uint32_t th, uint32_t tiled) {
@@ -194,13 +207,8 @@ vks_img *vks_new(VkImage img, uint32_t type, uint32_t w, uint32_t h, uint32_t le
     s->slot = calloc((size_t)s->per_layer * layers + 1, sizeof *s->slot);
     s->tail = calloc((size_t)s->ntail * s->tail_each + 1, sizeof *s->tail);
     if (!s->slot || !s->tail) { free(s->slot); free(s->tail); free(s); return NULL; }
-    int ok = 1;
     pthread_mutex_lock(&g_ks);
-    if (!g_stl) {
-        VkSemaphoreTypeCreateInfo st = {VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO, .semaphoreType = VK_SEMAPHORE_TYPE_TIMELINE};
-        VkSemaphoreCreateInfo sci = {VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO, .pNext = &st};
-        if (vk.vkCreateSemaphore(V.dev, &sci, NULL, &g_stl)) { g_stl = VK_NULL_HANDLE; ok = 0; VRED("sparse timeline not made: dense images instead"); }
-    }
+    int ok = stl_make();
     for (uint32_t ly = 0; ly < layers && ok; ly++)   // levels NVN keeps in its mip tail but Vulkan tiles: bound whole
         for (uint32_t lv = s->tiled; lv < s->mtfl && ok; lv++)
             for (uint32_t ty = 0; ty < s->nty[lv] && ok; ty++) for (uint32_t tx = 0; tx < s->ntx[lv] && ok; tx++) ok = bind_tile(s, lv, ly, tx, ty);
@@ -214,6 +222,34 @@ vks_img *vks_new(VkImage img, uint32_t type, uint32_t w, uint32_t h, uint32_t le
     g_nimg++;   // (vks_free counts it out)
     pthread_mutex_unlock(&g_ks);
     if (!ok) { vks_free(s); return NULL; }   // (its pending binds dropped, its slots back)
+    return s;
+}
+
+// An image that reads as zeros without memory of its own (vka_tex.c img_zero_bound): every ZBLOCK of it is bound to the same block of zeros, which stays for the process's life.
+// The bind goes to the queue like a tile's, so the pages are mapped off the calling thread
+#define ZBLOCK (4ull << 20)
+static VkDeviceMemory g_zmem; static uint32_t g_ztype;   // (under g_ks)
+static int zmem_make(uint32_t bits) {   // caller holds g_ks
+    if (g_zmem) return bits >> g_ztype & 1;
+    uint32_t t = vka_mem_type(bits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, 0); void *p;
+    if (t == UINT32_MAX) return 0;
+    VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .allocationSize = ZBLOCK, .memoryTypeIndex = t}; VkDeviceMemory m = VK_NULL_HANDLE;
+    if (vk.vkAllocateMemory(V.dev, &ai, NULL, &m)) return 0;
+    if (vk.vkMapMemory(V.dev, m, 0, VK_WHOLE_SIZE, 0, &p)) { vk.vkFreeMemory(V.dev, m, NULL); return 0; }
+    memset(p, 0, ZBLOCK); vk.vkUnmapMemory(V.dev, m);
+    g_zmem = m; g_ztype = t; g_bytes += ZBLOCK; return 1;
+}
+vks_img *vks_zero(VkImage img, const VkMemoryRequirements *mr) {
+    vks_img *s = mr->alignment && ZBLOCK % mr->alignment == 0 ? calloc(1, sizeof *s) : NULL;
+    if (!s) return NULL;
+    s->img = img;
+    pthread_mutex_lock(&g_ks);
+    int ok = stl_make() && zmem_make(mr->memoryTypeBits);
+    for (VkDeviceSize at = 0; at < mr->size && ok; at += ZBLOCK)
+        if ((ok = push_opaque(s, at, mr->size - at < ZBLOCK ? mr->size - at : ZBLOCK, 0))) g_po[g_npo - 1].b.memory = g_zmem;
+    g_nimg++;   // (vks_free counts it out)
+    pthread_mutex_unlock(&g_ks);
+    if (!ok) { vks_free(s); return NULL; }
     return s;
 }
 
@@ -262,26 +298,18 @@ void vks_free(vks_img *s) {
     free(s->slot); free(s->tail); free(s);
 }
 
-// Room before a bind batch. While a game fills its memory the phone's free pages can fall to almost none (Mario Kart World on a 12 GB Fold6: 4.4 GB to 18 MB in 12 s, before
-// Android has given pages back). The kernel's GPU driver makes page tables for a bind; when it finds no page the bind fails, and Turnip answers that with a lost device, which
-// ends the game (4 of 6 starts there). Android frees pages by itself within milliseconds, so the batch waits for them, a short while at most.
-// DM_VK_SPARSE_ROOM_MB: the free memory waited for (0 = never wait; 80 is just under the Fold6's low watermark, 83 MiB, so Android is freeing pages whenever this waits); DM_VK_SPARSE_ROOM_MS: the longest wait of one batch
-static int free_mb(void) {   // MemFree in MiB, -1 when not known
-    char b[512]; int fd = open("/proc/meminfo", O_RDONLY | O_CLOEXEC); if (fd < 0) return -1;
-    ssize_t n = read(fd, b, sizeof b - 1); close(fd); if (n <= 0) return -1;
-    b[n] = 0; const char *p = strstr(b, "MemFree:"); return p ? (int)(atoll(p + 8) / 1024) : -1;
-}
-static double mono_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec / 1e6; }
-static int g_room_mb = -1, g_room_ms;   // (under g_ks)
-static double room_wait(int *first, int *last, double spent) {   // the ms waited; the free memory found and left. spent: ms already waited for the same batch (its earlier pieces)
-    if (g_room_mb < 0) { const char *e = getenv("DM_VK_SPARSE_ROOM_MB"), *m = getenv("DM_VK_SPARSE_ROOM_MS"); g_room_ms = m && *m ? atoi(m) : 400; g_room_mb = e && *e ? atoi(e) : 80; if (g_room_mb < 0) g_room_mb = 0; }
-    *first = *last = free_mb();
-    if (!g_room_mb || *first < 0 || *first >= g_room_mb || spent >= g_room_ms) return 0;
-    double t0 = mono_ms(), t = 0;
-    while (*last >= 0 && *last < g_room_mb && spent + t < g_room_ms) { usleep(4000); *last = free_mb(); t = mono_ms() - t0; }
-    static double total; static uint32_t n; total += t;
-    if (++n <= 4 || !(n & (n - 1))) VLOG("sparse bind batch: %d MiB of memory free, waited %.0f ms, now %d MiB (%u batches waited, %.0f ms in all; DM_VK_SPARSE_ROOM_MB)", *first, t, *last, n, total);
-    return t;
+// Room before a bind batch (vka_sparse_room.h). DM_VK_SPARSE_ROOM_MB (live, 80; 0 = never wait): the free memory waited for. A Thor in play has 200 to 300 MiB free and is
+// under 80 in about one of 200 samples. DM_VK_SPARSE_ROOM_MS (live, 400): the longest one wait. The free memory is read with sysinfo(), a call of about a microsecond
+static int room_free_mb(void) { struct sysinfo si; return sysinfo(&si) ? -1 : (int)((uint64_t)si.freeram * si.mem_unit >> 20); }
+static double room_now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec / 1e6; }
+static void room_nap(void) { nanosleep(&(struct timespec){0, 2000000}, NULL); }
+static vksr g_room;   // (under g_ks)
+static void room_wait(void) {
+    static const vksr_sys sys = {room_free_mb, room_now, room_nap};
+    int found, left, room = VKA_ENV("DM_VK_SPARSE_ROOM_MB", 80); double t = vksr_wait(&g_room, &sys, room, VKA_ENVF("DM_VK_SPARSE_ROOM_MS", 400.0), &found, &left);
+    if (t > 0 && (g_room.waits <= 4 || !(g_room.waits & (g_room.waits - 1))))
+        VLOG("sparse bind batch: %d MiB of memory free, waited %.0f ms, now %d MiB (%u waits, %.0f ms in all, the longest %.0f ms, %u ran out; DM_VK_SPARSE_ROOM_MB=%d)",
+             found, t, left, g_room.waits, g_room.ms, g_room.longest, g_room.ran_out, room);
 }
 // 3DECKER-NX: the most binds of one vkQueueBindSparse (vka_sparsesplit.h). DM_VK_SPARSE_SPLIT=<n>; 0 = the whole batch at once, as before. By default 128 on Turnip, whose KGSL
 // backend is where a batch of 1,024 lost the device (Mario Kart World, once in a series of 11 starts), and whole batches on other drivers
@@ -295,6 +323,9 @@ static uint32_t split_max(void) {
 // (*nw grows by one when there was any batch: ws / wv / wst have room for one more)
 // By image, then tile (subresource and offset), then the order they were made: of several binds of one tile in a batch only the last is kept (an unbind then a bind, or the reverse)
 #define CMPK(x, y) do { if ((x) != (y)) return (x) < (y) ? -1 : 1; } while (0)
+// A line per bind batch, when handed to the queue and when seen done, on the kernel log's clock (CLOCK_MONOTONIC): held against the time of a graphics hang, it tells whether the
+// chip stopped while its page tables changed. Only with sparse images on (off by default on the Adreno 740, where they hang the chip)
+static double mono_s(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (double)t.tv_sec + (double)t.tv_nsec * 1e-9; }
 static int cmp_img(const void *a, const void *b) {
     const pimg *p = a, *q = b;
     CMPK((uintptr_t)p->s, (uintptr_t)q->s); CMPK(p->b.subresource.arrayLayer, q->b.subresource.arrayLayer); CMPK(p->b.subresource.mipLevel, q->b.subresource.mipLevel);
@@ -324,7 +355,7 @@ void vks_queue_locked(uint32_t *nw, VkSemaphore *ws, uint64_t *wv, VkPipelineSta
         if (ii && oi && ib && ob && bu && bb) {
             // Everything handed to the queue before: an empty submission signals g_sig + 1 once all of it (and the batch before, which it waits for: a timeline's values are
             // signalled in order) is done. vkQueueBindSparse does not wait for earlier submissions by itself, and replay parts and upload batches do not all signal V.tl
-            int room0, room1, room = -1; double waited = room_wait(&room0, &room1, 0);
+            room_wait();
             uint64_t pre = g_sig + 1; int err = 0;
             VkPipelineStageFlags pst = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
             VkTimelineSemaphoreSubmitInfo pti = {VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO, .waitSemaphoreValueCount = g_sig ? 1 : 0, .pWaitSemaphoreValues = &g_sig,
@@ -342,8 +373,7 @@ void vks_queue_locked(uint32_t *nw, VkSemaphore *ws, uint64_t *wv, VkPipelineSta
                 for (uint32_t i = 0; i < g_npo; i++) ob[i] = g_po[i].b;
                 for (uint32_t i = 0; i < g_npb; i++) bb[i] = g_pb[i].b;
                 while ((k = vkss_next(total, done, max, &pc))) {
-                    if (np) waited += room_wait(&room0, &room1, waited);
-                    room = room1;
+                    if (np) room_wait();
                     const uint32_t i0 = pc.at[VKSS_IMG], i1 = i0 + pc.n[VKSS_IMG], o0 = pc.at[VKSS_OPQ], o1 = o0 + pc.n[VKSS_OPQ], b0 = pc.at[VKSS_BUF], b1 = b0 + pc.n[VKSS_BUF];
                     ni = 0; for (uint32_t i = i0; i < i1; i++) { if (i == i0 || g_pi[i].s != g_pi[i - 1].s) ii[ni++] = (VkSparseImageMemoryBindInfo){.image = g_pi[i].s->img, .pBinds = &ib[i]}; ii[ni - 1].bindCount++; }
                     no = 0; for (uint32_t i = o0; i < o1; i++) { if (i == o0 || g_po[i].s != g_po[i - 1].s) oi[no++] = (VkSparseImageOpaqueMemoryBindInfo){.image = g_po[i].s->img, .pBinds = &ob[i]}; oi[no - 1].bindCount++; }
@@ -359,11 +389,11 @@ void vks_queue_locked(uint32_t *nw, VkSemaphore *ws, uint64_t *wv, VkPipelineSta
                     for (uint32_t i = o0; i < o1; i++) g_po[i].s->last = n;
                 }
             }
-            const int after = r ? free_mb() : -1;   // (before vka_device_lost, which takes its time)
+            if (r) VRED_ONCE("sparse bind batch: failed with %d MiB of memory free (errno %d, %u waits for memory before, %u ran out)", room_free_mb(), err, g_room.waits, g_room.ran_out);
             if (r == VK_ERROR_DEVICE_LOST) vka_device_lost("a sparse bind batch");   // (it takes neither lock)
             // (errno: what the driver left there. Mesa logs a lost device after the call that failed, which can change it: it is not the kernel's answer for sure)
-            if (r) { static _Atomic int logs; int maxmaps = 0, maps = plat_maps_count(&maxmaps); if (atomic_fetch_add(&logs, 1) < 8) VRED("sparse bind batch of %u tile, %u tail and %u buffer binds: %s %d (errno %d, piece %u of %u binds after %u on the queue; %d MiB of memory free just before it, %d after, %.0f ms waited; %d of %d memory maps; the rest kept for the next submission; what is uploaded into those tiles until then is lost until the game writes them again)",
-                                                                                  total[VKSS_IMG], total[VKSS_OPQ], total[VKSS_BUF], submitted ? "vkQueueBindSparse" : "the submission before it", r, err, np + 1, k, done, room, after, waited, maps, maxmaps); }
+            if (r) { static _Atomic int logs; int maxmaps = 0, maps = plat_maps_count(&maxmaps); if (atomic_fetch_add(&logs, 1) < 8) VRED("sparse bind batch of %u tile, %u tail and %u buffer binds: %s %d (errno %d, piece %u of %u binds after %u on the queue; %d of %d memory maps; the rest kept for the next submission; what is uploaded into those tiles until then is lost until the game writes them again)",
+                                                                                  total[VKSS_IMG], total[VKSS_OPQ], total[VKSS_BUF], submitted ? "vkQueueBindSparse" : "the submission before it", r, err, np + 1, k, done, maps, maxmaps); }
             if (done) {
                 g_nbatch += np; g_nbinds += done;
                 if (vkss_next(total, done, 0, &pc)) {   // a piece failed after others went through: at[] is what each array has on the queue
@@ -378,15 +408,17 @@ void vks_queue_locked(uint32_t *nw, VkSemaphore *ws, uint64_t *wv, VkPipelineSta
         } else VRED_ONCE("sparse bind batch not built (no memory): the binds wait for the next submission");
         free(ii); free(oi); free(ib); free(ob); free(bu); free(bb);
     }
-    if (g_sval) { ws[*nw] = g_stl; wv[*nw] = g_sval; wst[*nw] = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT; (*nw)++; }
+    static uint64_t done;   // (a batch seen done needs no wait any more)
+    if (done < g_sval && stl_now() >= g_sval) { done = g_sval; VLOG("sparse binds %llu seen done at %.6f s", (unsigned long long)done, mono_s()); }
+    if (done < g_sval) { ws[*nw] = g_stl; wv[*nw] = g_sval; wst[*nw] = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT; (*nw)++; }
     pthread_mutex_unlock(&g_ks);
 }
 
 void vks_stats(char *o, size_t n) {
     pthread_mutex_lock(&g_ks);
     uint64_t used = 0; uint32_t nb = 0; for (uint32_t i = 0; i < g_ntb; i++) if (g_tb[i]) { nb++; used += g_tb[i]->used; }
-    snprintf(o, n, "sparse images: %llu, %.0f MiB of address space; tiles %.1f MiB bound in %u blocks (%.0f MiB); %llu bind batches, %llu binds",
-             (unsigned long long)g_nimg, g_va / 1048576.0, used * (double)TILE / 1048576.0, nb, g_bytes / 1048576.0, (unsigned long long)g_nbatch, (unsigned long long)g_nbinds);
+    snprintf(o, n, "sparse images: %llu, %.0f MiB of address space; tiles %.1f MiB bound in %u blocks (%.0f MiB); %llu bind batches, %llu binds; %u waited for free memory, %.0f ms in all, the longest %.0f ms",
+             (unsigned long long)g_nimg, g_va / 1048576.0, used * (double)TILE / 1048576.0, nb, g_bytes / 1048576.0, (unsigned long long)g_nbatch, (unsigned long long)g_nbinds, g_room.waits, g_room.ms, g_room.longest);
     pthread_mutex_unlock(&g_ks);
 }
 uint64_t vks_bytes_nolock(void) { return g_bytes; }

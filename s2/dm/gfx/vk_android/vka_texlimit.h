@@ -216,6 +216,13 @@ static inline uint64_t vktl_saver_live_limit(uint64_t cap, uint64_t slack, uint6
     uint64_t live = vktl_sub(cap, slack);
     return live > keep ? live : keep;
 }
+// DM_VK_IMG_CAP_MB: a fixed ceiling on the images kept, over the measured limit. `stay` is what may not go for it (images of the last frames, GPU-written ones); the cache keeps
+// an eighth more than that, so a scene that needs more than the cap is neither evicted and made again nor searched every frame
+static inline uint64_t vktl_image_cap(uint64_t limit, uint64_t cap, uint64_t stay) {
+    if (!cap) return limit;
+    if (cap < stay + stay / 8) cap = stay + stay / 8;
+    return cap < limit ? cap : limit;
+}
 static inline uint64_t vktl_saver_limit(uint64_t limit, uint64_t cap) { return cap && cap < limit ? cap : limit; }
 // The limit in bytes; floor when nothing is known. MemAvailable under the reserve with DM_VK_IMG_DEFICIT=1 (live, default 0 = off): half the shortfall comes off the cache's own bytes at each update, so
 // the images outside the working set give it back (the prune never goes under the working set, vktl_target). Without it the limit stayed at the cache's own size while
@@ -295,6 +302,30 @@ static inline int vktl_evictable(uint64_t cur_frame, uint64_t last_frame, int ho
 static inline int vktl_gpu_redrawn(uint64_t last_frame, uint64_t wr_frame, uint64_t wr_prev, uint64_t keep) {
     return wr_prev && wr_frame >= wr_prev && wr_frame - wr_prev <= keep && last_frame <= wr_frame + keep;
 }
+// Whether a draw left out of an image is lost for good: the game did not draw it in one of the two frames before, or has not drawn it for VKTL_KEPT_RUN frames in a row (a
+// picture built up over a few frames is kept too). Azure Striker Gunvolt draws each part of a stage's background once, when it comes into view (2026-12-25).
+// wr_run counts the frames in a row up to wr_frame, which may be this one
+enum { VKTL_KEPT_RUN = 8 };
+static inline int vktl_kept(uint64_t frame, uint64_t wr_frame, uint64_t wr_prev, uint32_t wr_run) {
+    uint64_t last = wr_frame < frame ? wr_frame : wr_prev;
+    return !last || frame - last > VKTL_KEEP_FRAMES || wr_run < VKTL_KEPT_RUN;
+}
+// Targets of one size and format as one picture: many games draw every frame, but each time into another image (three taken in turn, or one made anew each frame, as in Ocarina of
+// Time's Castle Town), so no image by itself has a run. A kind drawn in each of the last VKTL_KIND_RUN frames (at most VKTL_KEEP_FRAMES apart) is redrawn, not kept.
+// ponytail: 64 kinds, a new one takes the place of one with its slot; a lost run only means draws made up a few frames later (vka_later.inc)
+enum { VKTL_KINDS = 64, VKTL_KIND_RUN = 60 };
+typedef struct { uint64_t kind, frame; uint32_t run; } vktl_kind;
+static inline uint64_t vktl_kind_of(uint32_t w, uint32_t h, uint32_t format) { return (uint64_t)format << 32 | (w & 0xffff) << 16 | (h & 0xffff); }
+static inline vktl_kind *vktl_kind_at(vktl_kind *t, uint64_t kind) { return &t[kind * 0x9e3779b97f4a7c15ull >> 58]; }
+static inline void vktl_kind_drawn(vktl_kind *t, uint64_t kind, uint64_t frame) {
+    vktl_kind *k = vktl_kind_at(t, kind);
+    if (k->kind == kind && k->frame == frame) return;
+    *k = (vktl_kind){kind, frame, k->kind == kind && frame - k->frame <= VKTL_KEEP_FRAMES ? k->run + 1 : 1};
+}
+static inline int vktl_kind_redrawn(vktl_kind *t, uint64_t kind, uint64_t frame) {
+    const vktl_kind *k = vktl_kind_at(t, kind);
+    return k->kind == kind && k->run >= VKTL_KIND_RUN && frame - k->frame <= VKTL_KEEP_FRAMES;
+}
 // Whether image a (storage [a, a + an), last used in frame a_last) was overwritten by the GPU since: image b, written in a later frame, has all of a's storage in its own, or,
 // for an a of one level and one layer (one2d), an eighth of it or more. Nothing of such an a is an image of its own, so b over part of it means the game gave a's memory away: in
 // Ocarina of Time's Castle Town one target's size follows the camera, every target laid out after it moves in memory each frame, and 800 left ones were kept in 2 seconds, 440 MiB
@@ -304,6 +335,10 @@ static inline int vktl_overwritten(uintptr_t a, uint64_t an, uint64_t a_last, in
     uint64_t lo = a > b ? a : b, hi = a + an < b + bn ? a + an : b + bn;
     return hi > lo && (hi - lo == an || (one2d && hi - lo >= an / 8));
 }
+// Where the search for a's writers begins in a list sorted by start address: past every image that ends at or before a's start, which cannot overlap it. end[j] = the furthest end among
+// images 0 to j. The callers go through the a's by rising address too, so from only moves forward (from: the last answer, 0 at first). Searched from 0 for each a, the pass
+// grew with the square of the images: Kirby Air Riders, 4,100 images, about 27 ms of the replay thread every 10 frames (Dev 813, 2026-12-25)
+static inline int vktl_sweep(const uint64_t *end, int n, int from, uint64_t a) { while (from < n && end[from] <= a) from++; return from; }
 // DM_VK_SUP_DIAG: b's overlap with a, and the union so far. In guest address order (img_by_mem) only bytes past the rightmost end can be new.
 typedef struct { uint64_t end, bytes; } vktl_cover;
 static inline uint64_t vktl_cover_add(vktl_cover *c, uintptr_t a, uint64_t an, uintptr_t b, uint64_t bn) {
@@ -381,6 +416,11 @@ static inline int vktl_load_update(vktl_load *s, int use, uint64_t cur_frame, ui
     if (!s->frame) { s->frame = cur_frame; s->made = made; }
     return s->on = made - s->made >= VKTL_LOAD_BYTES;
 }
+// A long pause before any new images arrive can also be a menu. Under pressure
+// recover empty space only, without changing the load test or making images evictable.
+static inline int vktl_load_quiet(const vktl_load *s, uint64_t frame, int saver, int pressed) {
+    return saver >= 2 && pressed && !s->on && s->frame && frame >= s->frame && frame - s->frame >= 60;
+}
 // The frames the cache's images are kept for meanwhile: those since the fall
 static inline int vktl_load_keep_frames(const vktl_load *s, uint64_t cur_frame, int frames) {
     uint64_t since = cur_frame - s->frame + VKTL_WS_FRAMES;
@@ -422,4 +462,47 @@ static inline double vktl_psi_field(const char *b, const char *key) {
 }
 #define VKTL_PSI_SOME "some avg10="
 #define VKTL_PSI_FULL "full avg10="
+// How many frames an image that can be uploaded again may stay unused (DM_VK_IMG_AGE=-1). 0: as long as the cache's limit lets it, while a quarter of RAM is available. Less than
+// that: 3600 (two minutes at 30 fps), and under a sixth 1800. A scene's own images are used far more often, so only what the player left behind goes
+static inline int vktl_age_auto(uint64_t total, uint64_t avail) {
+    if (!total || !avail || avail >= total / 4) return 0;
+    return avail >= total / 6 ? 3600 : 1800;
+}
+// Whether an image drawn from frame made to frame last goes by its age at frame cur. short_age: vktl_age_auto's. 0 (RAM is there): 3600 frames unused and ten times as long as
+// it was in use, and never one that came back after it went so (back), so an area's textures stay and what was shown once goes. Every image kept costs the prepare's scan of the
+// live images time in every frame, besides its memory (PRAGMATA, 2026-12-25: 6,000 images and 860 MiB in ten minutes, prepare 6 to 13 ms a frame, 6 again without them)
+static inline int vktl_aged(uint64_t cur, uint64_t made, uint64_t last, int short_age, int back) {
+    if (cur <= last) return 0;
+    uint64_t idle = cur - last;
+    if (short_age > 0) return idle >= (uint64_t)short_age;
+    return !back && idle >= 3600 && last >= made && idle / 10 >= last - made;
+}
+// How many frames a GPU-written image the GPU drew over since (vktl_overwritten) may stay unused, 0 = as long as it likes: sw = DM_VK_IMG_SUPERSEDE (-1 unset). 10 with RAM saver or
+// the switch at 1. Unset without RAM saver: a minute at 30 fps while less than a quarter of RAM is available, so an area the player left does not hold its render targets for the
+// rest of the run (Ocarina of Time, 16 GB, 2026-12-24: 620-1,150 MiB kept, some unused for 31,000 frames)
+static inline int vktl_supersede_frames(int sw, int saver, uint64_t total, uint64_t avail) {
+    if (sw >= 0 ? sw > 0 : saver > 0) return 10;
+    return sw < 0 && vktl_age_auto(total, avail) ? 1800 : 0;
+}
+// What the parked images kept for their content (vktl_park_keep) may hold together: a 64th of RAM, 256 MiB while RAM is not read yet
+static inline uint64_t vktl_park_keep_max(uint64_t total) { return total ? total / 64 : 256 * VKTL_MIB; }
+// Baked-lighting and other data atlases (DM_VK_ATLAS_PREFETCH): shaders read them only through the texture pool, so no draw names them before the first read, and that read
+// finds an empty slot. Told by what the texture is: one level, one sample, and a block format for data (BC5, BC6H) or a BC7 array. An ordinary material has levels,
+// a menu picture is BC7 / BC3 2D. The formats are the caller's: bc5 = BC5, hdr = BC6H, bc7 = BC7
+static inline int vktl_atlas_shape(int bc5, int hdr, int bc7, int array, int layers, int levels, int samples) {
+    if (levels != 1 || samples > 1 || layers < 1) return 0;
+    return array ? layers > 1 && (bc5 || hdr || bc7) : layers == 1 && (bc5 || hdr);
+}
+// Atlases made ahead and kept hold at most a quarter of the cache's limit (0: not known yet, no bound). Past it they are made at their first read, as any pool texture
+static inline int vktl_atlas_room(uint64_t held, uint64_t limit) { return !limit || held < limit / 4; }
+// Block-compressed textures made at their registration (DM_VK_TEX_AHEAD): new: bytes of this one; prep: made so in this prepare; unread: made so and never used yet. One
+// that is larger than a prepare's share goes alone. made, read: how many were made so since the start, and how many block-compressed textures the GPU read through the pool
+// for the first time. A game that registers far more than it reads stops after a trial and goes on only as its reads earn it. The unread bound alone does not stop it: what the
+// game lets go unread leaves that count, and Ocarina of Time's Castle Town made 50,407 images (15 GiB) in 15 minutes for 487 reads
+#define VKTL_AHEAD_PREP (4 * VKTL_MIB)
+#define VKTL_AHEAD_UNREAD (64 * VKTL_MIB)
+#define VKTL_AHEAD_TRIAL 64
+static inline int vktl_ahead_ok(uint64_t bytes, uint64_t prep, uint64_t unread, uint64_t made, uint64_t read) {
+    return bytes && (!prep || prep + bytes <= VKTL_AHEAD_PREP) && unread + bytes <= VKTL_AHEAD_UNREAD && made < VKTL_AHEAD_TRIAL + 2 * read;
+}
 #endif

@@ -26,6 +26,7 @@ extern const uint8_t nx_shader_edits_optional[], nx_shader_edits_optional_end[];
 #endif
 #endif
 #include "vka_abi_compat.h"
+#include <dirent.h>
 #include <fcntl.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -89,16 +90,41 @@ int vka_shlib_check(vka_shlib *L, const void *base, size_t size, const char *cha
     return 1;
 }
 
+static int entry_same(const vka_shlib *L, const dmsh_vk_entry *a, const dmsh_vk_entry *b) {
+    dmsh_vk_entry x = *a, y = *b;
+    x.key = y.key = 0; x.mod = y.mod = 0; x.bind = y.bind = 0;
+    return !memcmp(&x, &y, sizeof x) && !memcmp(L->mod + a->mod, L->mod + b->mod, a->mod_count * sizeof *L->mod) && !memcmp(L->bind + a->bind, L->bind + b->bind, a->bind_count * sizeof *L->bind);
+}
+void vka_shlib_find_same(vka_shlib *L) {   // L->same, when any two entries are
+    uint32_t n = L->h->entry_count, cap = 256, any = 0; while (cap < 2 * (uint64_t)n && cap < 1u << 31) cap *= 2;
+    uint32_t *slot = calloc(cap, sizeof *slot), *same = malloc((n + 1ull) * sizeof *same);   // slot: an entry + 1, by the place of its first module
+    for (uint32_t i = 0; slot && same && i < n; i++) {
+        same[i] = i; if (L->ent[i].stage != DMSH_VK_STAGE_VS && L->ent[i].stage != DMSH_VK_STAGE_FS) continue;   // (a mesh shader's generated vertex shader has its key)
+        uint64_t h = vka_shlib_mod_off(L->mod + L->ent[i].mod) * 0x9E3779B97F4A7C15ull; uint32_t s = (uint32_t)(h >> 32) & (cap - 1);
+        while (slot[s] && !entry_same(L, L->ent + slot[s] - 1, L->ent + i)) s = (s + 1) & (cap - 1);
+        if (slot[s]) any = 1; else slot[s] = i + 1;
+        same[i] = slot[s] - 1;
+    }
+    free(slot);
+    if (any) L->same = same; else free(same);
+}
+const dmsh_vk_entry *vka_shlib_same(const vka_shlib *L, const dmsh_vk_entry *e) { return L->same ? L->ent + L->same[e - L->ent] : e; }
+
 int vka_shlib_open(vka_shlib *L, const char *path, const char *chain, const char *vk_chain, const char *game, const char *abi, char *err, size_t errn) {
+    return vka_shlib_open_file(L, path, chain, vk_chain, game, abi, err, errn, NULL) == 1;
+}
+int vka_shlib_open_file(vka_shlib *L, const char *path, const char *chain, const char *vk_chain, const char *game, const char *abi, char *err, size_t errn, struct stat *opened) {
     memset(L, 0, sizeof *L);
     int fd = open(path, O_RDONLY | O_CLOEXEC);
     if (fd < 0) return fail(err, errn, "cannot open %s", path);
     struct stat st;
-    if (fstat(fd, &st) || st.st_size < (off_t)sizeof(dmsh_vk_header)) { close(fd); return fail(err, errn, "%s: no header", path); }
+    if (fstat(fd, &st)) { close(fd); return fail(err, errn, "cannot stat %s", path); }
+    if (opened) *opened = st;
+    if (st.st_size < (off_t)sizeof(dmsh_vk_header)) { close(fd); fail(err, errn, "%s: no header", path); return -1; }
     void *p = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_SHARED, fd, 0);
     close(fd);
     if (p == MAP_FAILED) return fail(err, errn, "%s: mmap failed", path);
-    if (!vka_shlib_check(L, p, (size_t)st.st_size, chain, vk_chain, game, abi, err, errn)) { munmap(p, (size_t)st.st_size); return 0; }
+    if (!vka_shlib_check(L, p, (size_t)st.st_size, chain, vk_chain, game, abi, err, errn)) { munmap(p, (size_t)st.st_size); return -1; }
     L->mapped = 1;
     L->hash = calloc(L->h->entry_count, sizeof *L->hash);
     return 1;
@@ -111,6 +137,25 @@ int vka_shlib_empty(vka_shlib *L, dmsh_vk_header *h, const char *chain, const ch
     h->magic = DMSH_VK_LIB_MAGIC; h->version = DMSH_VK_LIB_VERSION; h->subgroup_size = sg; h->ssbo_align = sa;
     h->blob_off = sizeof *h;   // (entry, binding and module tables: no records, at offset 0; an empty blob after the header)
     return vka_shlib_check(L, h, sizeof *h, chain, vk_chain, game, NULL, err, errn);
+}
+int vka_shlib_older_layer(const char *layers, const char *cur, const char *chain, const char *game, const char *abi, uint16_t sg, uint16_t sa, char *out, size_t n) {
+    uint32_t have = 0, most = 0; time_t bt = 0; out[0] = 0;
+    for (int pass = 0; pass < 2; pass++) {   // what this version has and the fullest of the others, then the choice
+        DIR *d = opendir(layers); struct dirent *de;
+        while (d && (de = readdir(d))) {
+            char p[1200]; struct stat st; vka_shlib t;
+            if (strncmp(de->d_name, DMSH_VK_DIR_PREFIX, strlen(DMSH_VK_DIR_PREFIX)) || snprintf(p, sizeof p, "%s/%s/" DMSH_VK_LIB_FILE, layers, de->d_name) >= (int)sizeof p) continue;
+            if (vka_shlib_open_file(&t, p, chain, cur, game, abi, NULL, 0, &st) != 1) continue;
+            uint32_t c = t.h->entry_count; int own = !strcmp(de->d_name + strlen(DMSH_VK_DIR_PREFIX), cur), fits = t.by_abi && !t.differs && t.h->subgroup_size == sg && t.h->ssbo_align == sa;
+            vka_shlib_close(&t);
+            if (own) { have = c; continue; }
+            if (!fits) continue;
+            if (!pass) { if (c > most) most = c; }
+            else if (c > have && c >= most - most / 2 && (!out[0] || st.st_mtime > bt || (st.st_mtime == bt && strcmp(p, out) > 0)) && strlen(p) < n) { strcpy(out, p); bt = st.st_mtime; }
+        }
+        if (d) closedir(d);
+    }
+    return out[0] != 0;
 }
 int vka_shlib_extract(vka_shlib *out, const vka_shlib *L, const dmsh_vk_entry *e, char *err, size_t errn) {
     memset(out, 0, sizeof *out);
@@ -141,7 +186,7 @@ int vka_shlib_extract(vka_shlib *out, const vka_shlib *L, const dmsh_vk_entry *e
     return 1;
 }
 void vka_shlib_close(vka_shlib *L) {
-    free(L->hash);
+    free(L->hash); free(L->same);
     if (L->mapped == 2 && L->base) free((void *)L->base);
     else if (L->mapped && L->base) munmap((void *)L->base, L->size);
     memset(L, 0, sizeof *L);
@@ -243,6 +288,26 @@ static uint32_t edit_needs_missing(const uint32_t *w, size_t nb) {
 }
 #endif
 
+uint32_t vka_vs_base;
+int vka_free_parts;
+int vka_shlib_move_vertex(uint32_t *w, size_t nw, uint32_t add) {
+    enum { OpEntryPoint = 15, OpFunction = 54, OpDecorate = 71, Vertex = 0, Binding = 33, DescriptorSet = 34 };
+    int vertex = 0, moved = 0;
+    for (size_t i = 5; i < nw;) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+        if (!len || i + len > nw || op == OpFunction) break;
+        if (op == OpEntryPoint && len > 1 && w[i + 1] == Vertex) vertex = 1;
+        if (vertex && op == OpDecorate && len == 4 && w[i + 2] == DescriptorSet && w[i + 3] == DMSH_VK_SET_DRAW)
+            for (size_t j = 5; j < nw;) {   // the same variable's binding, before or after it (a module has a few dozen decorations)
+                uint32_t o = w[j] & 0xffff, l = w[j] >> 16;
+                if (!l || j + l > nw || o == OpFunction) break;
+                if (o == OpDecorate && l == 4 && w[j + 1] == w[i + 1] && w[j + 2] == Binding) { w[j + 3] += add; moved++; }
+                j += l;
+            }
+        i += len;
+    }
+    return moved;
+}
 uint32_t *vka_shlib_spirv(const vka_shlib *L, const dmsh_vk_module *m, size_t *nbytes, char *err, size_t errn) {
     uint32_t *w = malloc(m->size);
     if (!w) { fail(err, errn, "%u bytes for a module", m->size); return NULL; }
@@ -281,6 +346,7 @@ uint32_t *vka_shlib_spirv(const vka_shlib *L, const dmsh_vk_module *m, size_t *n
     }
 #endif
     w = spv_override(w, &nb);
+    if (vka_vs_base) vka_shlib_move_vertex(w, nb / 4, vka_vs_base);
     if (nbytes) *nbytes = nb;
     return w;
 }

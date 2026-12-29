@@ -23,6 +23,7 @@ class RawWriteLogs(unittest.TestCase):
 #include <string.h>
 #include <vulkan/vulkan_core.h>
 #include "vka_gml.h"
+typedef struct { uint64_t lo, hi; } vkwr_rng;   // vka_written.h
 typedef struct { VkBuffer buf; uint8_t *ptr; VkDeviceSize off; } vka_span;
 static pthread_mutex_t g_tmu = PTHREAD_MUTEX_INITIALIZER;
 static struct { unsigned sb_align; int ub_join, ub_shadows; } V = {.ub_shadows = 1};
@@ -31,6 +32,7 @@ static unsigned differs;
 static int buffers, deny, mip_moves;
 static uint64_t vka_done(void) { return done; }
 static unsigned vka_shader_lib_differs(void) { return differs; }
+static void vka_staging_gpu(uint64_t a, uint64_t n) {}
 #define VRED_ONCE(...) ((void)0)
 static int vka_static(size_t size, unsigned align, vka_span *s) {
     if (deny) return 0;
@@ -39,6 +41,12 @@ static int vka_static(size_t size, unsigned align, vka_span *s) {
     s->buf = (VkBuffer)s->ptr;
     buffers++;
     return 1;
+}
+// Sparse pool pages at 0x40000 to 0x41000, held by the physical page 0x7000.
+uint64_t nvn_sparse_buffer_run(uint64_t a, uint64_t n, uint64_t *physical) {
+    if (a < 0x40000 || a >= 0x41000) return 0;
+    *physical = 0x7000 + (a - 0x40000);
+    return n < 0x41000 - a ? n : 0x41000 - a;
 }
 PRODUCTION
 enum { VKA_R_GMEM_MAP, VKA_R_GMEM_LOG };
@@ -129,6 +137,11 @@ int main(void) {
     vka_tex_gw_commit(20);
     assert(!mip_moves);   // A new submission cannot reuse the last one's mip snapshots.
     done = 20; gml_poll(); assert(seen(0xc000, 20));
+    uint64_t virt[2][4] = {{0}, {0x40000,0x41000}};   // a store through a sparse address is a write to the memory behind it
+    assert(vka_tex_gml_take(&bi, (uint8_t *)virt, 1));
+    ((uint32_t *)bi.buffer)[0] = 1u << 1;
+    vka_tex_gw_commit(21);
+    done = 21; gml_poll(); assert(seen(0x7000, 21) && !seen(0x40000, 21));
 }
 '''
         parts = [tex[tex.index('enum { GW_COPY'):tex.index('static void gw_add')],

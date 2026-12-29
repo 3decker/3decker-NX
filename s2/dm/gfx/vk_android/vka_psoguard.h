@@ -13,6 +13,12 @@ static inline int vkpg_busy_begin(vkpb_set *busy, unsigned *owners, uint64_t key
     owners[busy->n - 1] = 1;
     return 1;
 }
+// The driver crashed on key's compile (0: none of these): the others only happened to run beside it, and the next start makes them as usual
+static inline void vkpg_busy_only(vkpb_set *busy, unsigned *owners, uint64_t key) {
+    int had = vkpb_has(busy, key);
+    busy->n = 0;
+    if (had && vkpb_add(busy, key)) owners[0] = 1;
+}
 static inline int vkpg_busy_end(vkpb_set *busy, unsigned *owners, uint64_t key) {
     for (int i = 0; i < busy->n; i++) if (busy->k[i] == key) {
         if (--owners[i]) return 0;

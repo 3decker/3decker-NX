@@ -34,8 +34,6 @@ typedef struct {
 #include "vka_ndsr_sgsr_format.h"
 
 int main(void) {
-    assert(vka_ndsr_srgb_opaque(UINT64_C(0x8e1f2bfeed153d12)));
-    assert(!vka_ndsr_srgb_opaque(UINT64_C(0x8e1f2bfeed153d13)));
     const VkFormat rgb10a2 = VK_FORMAT_A2B10G10R10_UNORM_PACK32;
     vka_img src = {.img = (VkImage)(uintptr_t)1, .f = {rgb10a2}, .d = {NVN_TEXTURE_TARGET_2D},
                    .aspect = VK_IMAGE_ASPECT_COLOR_BIT, .usage = VK_IMAGE_USAGE_SAMPLED_BIT,
@@ -83,6 +81,50 @@ int main(void) {
                 "-I", str(DM / "gfx/nvn/include"), "-I", str(VK), "-o", str(exe),
             ], input=harness, text=True, check=True)
             subprocess.run([str(exe)], check=True)
+
+    @unittest.skipUnless(shutil.which("cc") and shutil.which("spirv-as"), "C compiler and SPIRV-Tools needed")
+    def test_srgb_decode_into_opaque_texels_is_read_from_the_module(self):
+        decode = [0.0404499993, 0.0773993805, 0.947867334, 2.4000001]   # as Kirby Air Riders' networks have them
+        cases = {   # name: (the module's float constants, the fourth component of its two writes) -> found
+            "decode, opaque": (decode, ("one", "one"), 1),
+            "one write with another alpha": (decode, ("one", "c0"), 0),
+            "no 2.4": (decode[:3] + [2.2], ("one", "one"), 0),
+            "encodes as well": (decode + [0.0031308], ("one", "one"), 0),
+            "no write": (decode, (), 0),
+        }
+        main = '''
+#include "vka_spvpatch.h"
+#include <stdio.h>
+#include <stdlib.h>
+int main(int n, char **v) {
+    for (int i = 1; i < n; i++) {
+        FILE *f = fopen(v[i], "rb"); if (!f) return 1;
+        fseek(f, 0, SEEK_END); size_t len = (size_t)ftell(f); rewind(f);
+        uint32_t *w = malloc(len); if (!w || fread(w, 1, len, f) != len) return 1;
+        printf("%d", vka_spv_srgb_opaque(w, len / 4)); fclose(f); free(w);
+    }
+    return 0;
+}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            exe, files = Path(tmp) / "scan", []
+            for i, (floats, alphas, _) in enumerate(cases.values()):
+                asm = ["OpCapability Shader", "OpMemoryModel Logical GLSL450", 'OpEntryPoint GLCompute %main "main"', "OpExecutionMode %main LocalSize 1 1 1",
+                       "OpDecorate %img DescriptorSet 0", "OpDecorate %img Binding 0", "%void = OpTypeVoid", "%fn = OpTypeFunction %void", "%float = OpTypeFloat 32",
+                       "%int = OpTypeInt 32 1", "%v2 = OpTypeVector %int 2", "%v4 = OpTypeVector %float 4", "%t = OpTypeImage %float 2D 0 0 0 2 Rgba8",
+                       "%p = OpTypePointer UniformConstant %t", "%img = OpVariable %p UniformConstant", "%zero = OpConstant %int 0", "%at = OpConstantComposite %v2 %zero %zero",
+                       "%one = OpConstant %float 1", "%bits = OpConstant %int 1065353216"]
+                asm += [f"%c{k} = OpConstant %float {v!r}" for k, v in enumerate(floats)]
+                asm += ["%main = OpFunction %void None %fn", "%l = OpLabel", "%im = OpLoad %t %img"]
+                for k, a in enumerate(alphas): asm += [f"%x{k} = OpCompositeConstruct %v4 %c1 %c2 %c3 %{a}", f"OpImageWrite %im %at %x{k}"]
+                files.append(Path(tmp) / f"{i}.spv")
+                subprocess.run(["spirv-as", "--target-env", "vulkan1.1", "-", "-o", str(files[-1])], input="\n".join(asm + ["OpReturn", "OpFunctionEnd", ""]), text=True, check=True)
+                subprocess.run(["spirv-val", "--target-env", "vulkan1.1", str(files[-1])], check=True)
+            subprocess.run(["cc", "-std=c11", "-O1", "-fsanitize=address", "-x", "c", "-", str(VK / "vka_spvpatch.c"), "-I", str(VK), "-o", str(exe)], input=main, text=True, check=True)
+            files += [Path(tmp) / "cut.spv", Path(tmp) / "empty.spv"]   # a module cut inside an instruction, and no module
+            files[-2].write_bytes(files[0].read_bytes()[:-16]); files[-1].write_bytes(b"\0" * 8)
+            found = subprocess.check_output([str(exe), *map(str, files)], text=True)
+        self.assertEqual(dict(zip([*cases, "cut", "empty"], map(int, found))), {**{k: v[2] for k, v in cases.items()}, "cut": 0, "empty": 0})
 
     @unittest.skipUnless(shutil.which("spirv-val") and shutil.which("spirv-dis"), "SPIRV-Tools needed")
     def test_embedded_shaders_decode_once_and_store_opaque_alpha(self):

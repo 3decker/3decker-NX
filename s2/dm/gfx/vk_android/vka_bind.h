@@ -6,6 +6,9 @@
 #include <stdint.h>
 #include "../nvn/nvn_push.h"
 #include "../nvn/dmsh_abi_vk.h"
+// Driver constant words (bank 0) next to dmsh_abi.h's. They are here because that file is part of the translator's version: a change there makes every game prepare again
+#define DMSH_C0_DRAW_NUMBER 0x648        // graphics stages: the draw's number in its multi-draw (gl_DrawID), 0 for other draws
+#define DMSH_C0_MESH_GROUPS 0x8e0        // graphics stages: x, y, z of a mesh draw in three dimensions (nvnCommandBufferDrawMeshTasks3D); its shaders split their flat workgroup number with them
 
 // The two otherwise mutually exclusive class bits identify an R64ui storage image.
 static inline int vka_r64_image(uint8_t dim) {
@@ -33,9 +36,14 @@ typedef struct {
     nvn_push push;   // NVN2 pushed constants: graphics, compute
     int tex_base, samp_base;           // the bound pools' bases, for handles read from memory at replay (nvn_mtl.m ubo_tex_id)
     uint32_t base_instance;            // the draw's base instance (c0 + DMSH_C0_BASE_INSTANCE)
+    uint32_t draw_number, mesh_groups[3];   // the draw's number in its multi-draw (c0 + DMSH_C0_DRAW_NUMBER); x, y, z of a three-dimensional mesh draw (c0 + DMSH_C0_MESH_GROUPS), else 0
     uint32_t dispatch[3];              // the dispatch's group counts (c0 + DMSH_C0_DISPATCH, and with nvn2 also c0 + DMSH_C0_DISPATCH_NVN2)
     uint32_t nvn2;                     // a Switch 2 game (NVN2): its compute reads the group counts at c0 + DMSH_C0_DISPATCH_NVN2. Set by the replay (vka_nvn2), not here: this file stays host-free
     uint32_t samples;                  // the pass's sample count (the pixel stage's sample table)
+    uint32_t own_pos; uint8_t sample_pos[8];   // own_pos: the draw's samples lie at sample_pos (nvn_obj.h ms_pos_st), not at Vulkan's standard positions
+    uint32_t message_bound, accel_bound[9];
+    struct { uint64_t address; uint32_t value, pad; } message[9];
+    uint64_t accel[9][32];             // graphics, compute, retained ray state
 } vka_bstate;
 
 // NVN stage ↔ ABI stage (DMSH_VK_STAGE_*: vertex 0, tess control 1, tess evaluation 2, geometry 3, fragment 4, compute 5, task 6, mesh 7). NVN2's task and mesh stages are 6 and 7
@@ -79,6 +87,8 @@ int vka_walk(const vka_bstate *s, int nvn_stage, const dmsh_vk_entry *e, const d
 // Fills a driver segment as the GPU's driver would (nvn_mtl.m encode_args NVN_RB_DRV0 / DRV2 / PUSH): DMSH_DRV_SIZE bytes for banks 0 and 2, all blocks of the selected pipeline for the push bank.
 // pool: the shader reads the pools (c2 then holds the handles without the pools' bases, as the game wrote them)
 void vka_drv_fill(const vka_bstate *s, int nvn_stage, int bank, int pool, uint8_t *d);
+typedef struct { int valid, pool, layout, tex_base, samp_base; uint64_t tex[VKA_NTEX], samp[DMSH_C2_SEP_SLOTS], img[DMSH_C2_IMG_SLOTS]; } vka_c2_src;   // the handles a stage's c2 bytes were made from
+int vka_drv_c2(const vka_bstate *s, int nvn_stage, int pool, int all_local, vka_c2_src *from, uint8_t *d);   // d, made from from, brought to s's handles; 1 = a byte of it changed
 size_t vka_drv_size(int st, int bank);
 // The handle the driver's c2 holds at byte off for a stage (nvn_mtl.m c2_handle), and a combined texture slot's handle (tex_slot_h: past slot 31 an image slot shares the word)
 uint64_t vka_c2_handle(const vka_bstate *s, int nvn_stage, unsigned off);

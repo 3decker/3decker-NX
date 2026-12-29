@@ -12,7 +12,10 @@
 #include <string.h>
 #include "vka_psogate.h"
 
-enum { VKA_DRV_QCOM = 8, VKA_DRV_ARM = 9, VKA_DRV_TURNIP = 18 };   // VK_DRIVER_ID_QUALCOMM_PROPRIETARY, VK_DRIVER_ID_ARM_PROPRIETARY, VK_DRIVER_ID_MESA_TURNIP (vka_dev.c checks them against the Vulkan header)
+enum { VKA_DRV_RADV = 3, VKA_DRV_QCOM = 8, VKA_DRV_ARM = 9, VKA_DRV_TURNIP = 18 };   // VK_DRIVER_ID_MESA_RADV, _QUALCOMM_PROPRIETARY, _ARM_PROPRIETARY, _MESA_TURNIP (vka_dev.c checks them against the Vulkan header)
+static inline int vka_auto_mesh_off(int driver_id) { return driver_id == VKA_DRV_QCOM || driver_id == VKA_DRV_RADV; }   // mesh draws through compute although the driver has mesh shaders
+static inline int vka_auto_a740(unsigned device_id) { return device_id >> 12 == 0x43050; }   // an Adreno 740 (0x43050a01 the Snapdragon 8 Gen 2's, 0x43050b00 the XR2 Gen 2's), as Turnip names it
+static inline int vka_auto_a8xx(unsigned device_id) { return device_id >> 24 == 0x44 || device_id >> 24 == 8; }        // an Adreno 8xx, by VkPhysicalDeviceProperties.deviceID
 
 // Swap2 721e0c3c (seedds, GPL-3.0): Qualcomm's own driver before 512.891 writes nothing for a vkCmdFillBuffer below 64 KiB whose offset in its buffer is a multiple of 64 KiB
 // other than 0 (measured there on 512.800.75, an Adreno 830; 512.891.14 and .17 write them all). vka_dev.c fill_install writes those with vkCmdUpdateBuffer
@@ -28,7 +31,8 @@ typedef struct {
     int prof_prepass_cut;   // the profile's mesh_prepass_cut rows (DM_GAME_NMESH_PREPASS_CUT)
     int prof_oq_split;      // the profile's occlusion_split_pass (DM_GAME_OCCLUSION_SPLIT_PASS)
     int game_oot;           // the game is Ocarina of Time (DM_GAME_ID 0400486024DEC000)
-    int a8xx;               // the GPU is an Adreno 8xx (deviceID)
+    int a8xx;               // an Adreno 8xx (vka_auto_a8xx)
+    int a740;               // an Adreno 740 (vka_auto_a740)
 } vka_auto_in;
 
 typedef struct { const char *key, *why; char val[8]; } vka_auto_rule;   // why: NULL or what else the rule keys on, besides the driver ID
@@ -37,20 +41,30 @@ typedef struct { const char *key, *why; char val[8]; } vka_auto_rule;   // why: 
 static inline int vka_auto_rules(const vka_auto_in *in, vka_auto_rule *o, int max) {
     int n = 0, q = in->driver_id == VKA_DRV_QCOM, t = in->driver_id == VKA_DRV_TURNIP;
 #define VKA_AUTO_ADD(c, k, v, w) do { if ((c) && n < max) { o[n].key = (k); o[n].why = (w); snprintf(o[n].val, sizeof o[n].val, "%d", (int)(v)); n++; } } while (0)
-    VKA_AUTO_ADD(q && in->mesh_ext, "DM_VK_MESH", 0, "mesh draws through compute");                          // vka_dev.c mesh_qcom
+    VKA_AUTO_ADD((q || in->driver_id == VKA_DRV_RADV) && in->mesh_ext, "DM_VK_MESH", 0, "mesh draws through compute");   // vka_dev.c mesh_off
     VKA_AUTO_ADD(in->qcom_old && in->vin_dyn_ext, "DM_VK_VIN_DYN", 0, "driver version before 512.800");     // vka_dev.c
     VKA_AUTO_ADD(in->qcom_old, "DM_VK_PREWARM", 0, "driver version before 512.800");                         // vka_pso.c prewarm
     VKA_AUTO_ADD(q && in->qcom_fill_lost, "DM_VK_FILL_UPDATE", 1, "driver version before 512.891");          // vka_dev.c fill_install
     VKA_AUTO_ADD(t, "DM_VK_PSO_SLOTS", vkpg_cap_default(1), NULL);                                           // vka_pso.c gate_cap
-    VKA_AUTO_ADD(t, "DM_VK_PRESENT_GATE_WAIT", 30, NULL);                                                    // vka_present.c (ponytail: 150 there with DM_VK_RC_GPU=1, which this line does not show)
+    VKA_AUTO_ADD(t, "DM_VK_CS_PARALLEL", 1, NULL);                                                           // vka_pso.c vka_pso_prep_slots
+    VKA_AUTO_ADD(t, "DM_VK_PRE_LAYOUT", 1, NULL);                                                            // vka_pso.c
+    VKA_AUTO_ADD(t, "DM_VK_PRESENT_GATE_WAIT", 150, NULL);                                                   // vka_present.c (ponytail: 30 there with DM_VK_RC_GPU=0, which this line does not show)
+    VKA_AUTO_ADD(t, "DM_VK_RC_GPU", 1, NULL);                                                                // vka_exec.c
+    VKA_AUTO_ADD(t, "DM_VK_RAWGROUP", 1, NULL);                                                              // vka_shader.c csm_rl
+    VKA_AUTO_ADD(t, "DM_VK_RAWLOAD", 1, NULL);                                                               // vka_shader.c csm_rl
     VKA_AUTO_ADD(t, "DM_VK_ZSHARE_MAX_MB", 0, NULL);                                                         // vka_tex.c, vka_zshare.h vkz_max
+    VKA_AUTO_ADD(t, "DM_VK_ZSHARE_BIND_MB", 32, NULL);                                                       // vka_tex.c img_zero_bound
+    VKA_AUTO_ADD(t, "DM_VK_SHADING_RATE", 1, "Switch 2 games");                                              // vka_dev.c x_rate
     VKA_AUTO_ADD(t, "DM_VK_FSR3_WAVE", 1, NULL);                                                             // vka_fsr3.c
     VKA_AUTO_ADD(t, "DM_VK_SUBGROUP_GS", 0, NULL);                                                           // vka_shader.c sg_plan
     VKA_AUTO_ADD(t, "DM_VK_SHUFFLE_LDS", 1, NULL);                                                           // vka_shader.c shuffle_plan
     VKA_AUTO_ADD(t, "DM_VK_DEV_ALLOC", 1, NULL);                                                             // vka_dev.c g_dev_alloc, vka_devalloc.h
     VKA_AUTO_ADD(t, "DM_VK_HALF_BCAST", 1, NULL);                                                            // vka_shader.c half_bcast_plan
-    VKA_AUTO_ADD(t && in->game_oot, "DM_VK_MAPS_SUBBLOCK", 1, "Ocarina of Time");                          // vka_mem.c snap_read
-    VKA_AUTO_ADD(t && in->a8xx, "DM_VK_KGSL_PRIO", 1, "Adreno 8xx");                                         // vka_dev.c kg_ioctl (Cherry Native PR #50)
+    VKA_AUTO_ADD(t, "DM_VK_MAPS_SUBBLOCK", 1, NULL);                                                         // vka_mem.c snap_read
+    VKA_AUTO_ADD(t, "DM_VK_ZCLEAR_DRAW", 1, NULL);                                                           // vka_draw.c zmode
+    VKA_AUTO_ADD(t, "DM_VK_PUSH_DELTA", 1, NULL);                                                            // vka_draw.c
+    VKA_AUTO_ADD(t, "DM_VK_UNPLACE_ASYNC", 1, NULL);                                                         // vka_dev.c, vka_mem.c
+    VKA_AUTO_ADD(t && in->a8xx, "DM_VK_KGSL_PRIO", 1, "Adreno 8xx");                                        // vka_dev.c vka_kgsl_before
     VKA_AUTO_ADD(q && in->prof_one_lane, "DM_VK_ONE_LANE", 1, "the profile's subgroup_one_lane");            // vka_shader.c one_lane_env
     VKA_AUTO_ADD(q, "DM_VK_GS_FILL", 1, NULL);                                                               // vka_shader.c gs_fill
     VKA_AUTO_ADD(q, "DM_VK_DS_CLEAR_PASS", 1, NULL);                                                         // vka_exec.c vka_clear_outside (from BananaNative 08fe97be1)

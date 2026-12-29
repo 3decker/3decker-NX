@@ -48,11 +48,13 @@ static vka_shader *pw_resolve_shader(const vka_shlib *L, uint64_t key) {
             if (!e) continue;
             vka_shader *s = pw_make_shader(L, e->key);
             if (!s) continue;
-            vka_shader *derived = vka_memu_tag_vs(i) ? vka_memu_vs_of(s, vka_memu_tag_soa(i)) : vka_memu_cs_of(s, vka_memu_tag_gl(i), vka_memu_tag_soa(i));
+            vka_shader *derived = vka_memu_form_of(s, i);
             if (derived) return derived;
             break;
         }
     }
+    const dmsh_vk_entry *fs = vka_shlib_find(L, key) ? NULL : vka_shlib_find(L, key ^ VKA_CORNER_KEY_XOR);
+    if (fs && fs->stage == DMSH_VK_STAGE_FS) { vka_shader *s = pw_make_shader(L, fs->key); return s ? vka_shader_corner_gs(s) : NULL; }
     return pw_make_shader(L, key);
 }
 vka_shader *vka_shader_by_key(uint64_t key) {
@@ -79,18 +81,7 @@ int vka_shader_memu_key(uint64_t key) {
 
 int vka_shader_lib_has(uint64_t key) { return lib_ready() && vka_shlib_find(&g_lib, key) != NULL; }
 
-// Stage identity only. Scanning declarations during the hold must not make shader modules.
-int vka_predict_stage(uint64_t key) {
-    const dmsh_vk_entry *e = g_lib.h ? vka_shlib_find(&g_lib, key) : NULL;
-    if (e) return vka_nvn_stage(e->stage);
-    vka_lyh *h = vka_ly_get(&g_ly);
-    e = h ? vka_shlib_find(h->obj, key) : NULL;
-    int stage = e ? vka_nvn_stage(e->stage) : -1;
-    vka_ly_put(&g_ly, h);
-    return stage;
-}
-
-// A private parent for a prediction. Borrow the selected library and build the same corrected binding records as play.
+// A private parent for a shader made before play. Borrow the selected library and build the same corrected binding records as play.
 // Compute conversion needs neither a live parent module nor a constant buffer. The caller releases the borrow after using the derived shader.
 vka_shader *vka_memu_parent_open(uint64_t key, vka_lyh **held) {
     const vka_shlib *lib = pw_library(held);

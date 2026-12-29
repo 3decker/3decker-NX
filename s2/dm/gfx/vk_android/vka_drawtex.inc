@@ -3,7 +3,7 @@
 // skipped it, so what a game draws only this way was missing: Streets of Rage 4 puts each movie frame into its 1920x1080 scene target with it, and its movies were black with sound
 // (issue #559). As the Metal replay's draw_tex did: outside the game's pass, one pass per bound colour target, with the scissor and the channel mask; blending is not
 // applied, and integer, depth and compressed targets or sources are not drawn (a red line each). The shaders are the present's rotated copy (vka_present_rot.h): a texture
-// coordinate that is an affine map of the position, and a plain sample. DM_VK_DRAW_TEX=0 (live): skipped, as before
+// coordinate that is an affine map of the position, and a plain sample. DM_VK_DRAW_TEX=0 or DM_VK_DRAW_TEXTURE=0 (live): skipped, as before
 #include "vka_drawtex.h"
 static struct { VkFormat f; uint32_t samples, mask; VkPipeline p; } g_dtx[16]; static int g_ndtx;
 static VkDescriptorSetLayout g_dtx_dsl; static VkPipelineLayout g_dtx_lay; static VkShaderModule g_dtx_vs, g_dtx_fs;
@@ -46,8 +46,15 @@ static VkPipeline dtx_pipeline(VkFormat fmt, uint32_t samples, uint32_t mask) {
     g_dtx[g_ndtx++] = (typeof(g_dtx[0])){fmt, samples, mask, p};
     return p;
 }
-static void draw_tex(const p_draw_tex *c) {
-    if (!VKA_ENV("DM_VK_DRAW_TEX", 1)) { g_stat_skipped++; return; }
+// Only for the targets vka_exec.c's own draw_tex (Asterwake 2.0, which blends) leaves out: a half-size, multisampled or block-compressed-by-the-GPU one
+static int dtx_needed(void) {
+    for (int i = 0; S.has_rt && i < S.rt.n && i < 8; i++) {
+        vka_img *im = S.rt.color[i] && S.d.chmask.mask >> (4 * i) & 0xf ? vka_tex_get(S.rt.color[i], g_cb) : NULL;
+        if (im && (im->half || im->samples > 1 || im->block_writer)) return 1;
+    }
+    return 0;
+}
+static void draw_tex_plain(const p_draw_tex *c) {
     if (!S.has_rt) return;
     // The handle's IDs are the bound pools' own (hle_nvn.c records them as given on Android), as a bind's: the queue's pools' numbering is added here (vka_bind.c ubo_tex_id)
     const vka_bstate *b = &S.d.b; int tid = (int)(c->h & 0xfffff), sid = (int)((uint32_t)c->h >> 20);

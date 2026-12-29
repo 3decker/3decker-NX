@@ -8,13 +8,14 @@ layout(local_size_x = 8, local_size_y = 8) in;
 layout(set = 0, binding = 0) uniform sampler2D tex;   // a linear sampler
 layout(set = 0, binding = 1) uniform sampler2D alpha_src;
 layout(set = 0, binding = 4, rgba16f) uniform writeonly image2D dst;
-layout(push_constant) uniform P { vec2 base, scale, rcp; ivec2 size; int enc; vec2 abase, ascale, arcp; } pc;
+layout(push_constant) uniform P { vec2 base, scale, rcp; ivec2 size; int enc; vec2 abase, ascale, arcp, lo, hi, ahi; } pc;
 #include "dlss_srgb.h"
+// A linear sampler clamps at the image border. Limit its footprint to the crop by stopping at the outer texel centers.
 void main() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
     if (any(greaterThanEqual(p, pc.size))) return;
-    vec3 c = max(textureLod(tex, (pc.base + (vec2(p) + 0.5) * pc.scale) * pc.rcp, 0.0).rgb, vec3(0.0));
+    vec3 c = max(textureLod(tex, clamp(pc.base + (vec2(p) + 0.5) * pc.scale, pc.lo, pc.hi) * pc.rcp, 0.0).rgb, vec3(0.0));
     if (pc.enc != 0) c = dlss_srgb_enc(c);
-    float a = textureLod(alpha_src, (pc.abase + (vec2(p) + 0.5) * pc.ascale) * pc.arcp, 0.0).a;
+    float a = textureLod(alpha_src, clamp(pc.abase + (vec2(p) + 0.5) * pc.ascale, pc.lo, pc.ahi) * pc.arcp, 0.0).a;
     imageStore(dst, p, vec4(c, a));
 }

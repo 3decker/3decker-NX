@@ -96,7 +96,7 @@ class EncoderWait(unittest.TestCase):
             // A 200 us deadline cannot turn into 64 event-stream wakes.
             assert(atomic_load(&monitor_waits) <= 4);
             // The encoder's wait alone is 0, as DM_VK_ENC_REST=1 sets it: it never waits on the monitor.
-            atomic_store_explicit(&g_enc_spin_ns, 0, memory_order_relaxed);
+            atomic_store_explicit(&g_idle_ns, 0, memory_order_relaxed);
             unsigned before = atomic_load(&monitor_waits);
             // A record below the normal batch threshold must be forced out by sync.
             record(0); assert(atomic_load(&g_head) == 0);
@@ -110,12 +110,12 @@ class EncoderWait(unittest.TestCase):
             g_batch = 0;
             for (; seq < 20000; seq++) {
                 if (!(seq % 97)) atomic_store_explicit(&g_spin_ns, seq % 2 ? 200000 : 0, memory_order_relaxed);
-                if (!(seq % 89)) atomic_store_explicit(&g_enc_spin_ns, seq % 2 ? 200000 : 0, memory_order_relaxed);
+                if (!(seq % 89)) atomic_store_explicit(&g_idle_ns, seq % 2 ? 200000 : 0, memory_order_relaxed);
                 record(seq);
                 if (!(seq % 7)) wait_tail(g_ph);
             }
             // DM_VK_ENC_REST=1's batches: few wakes, nothing left behind at a sync.
-            atomic_store_explicit(&g_enc_spin_ns, 0, memory_order_relaxed);
+            atomic_store_explicit(&g_idle_ns, 0, memory_order_relaxed);
             g_batch = ENC_REST_BATCH;
             before = atomic_load(&monitor_waits); uint32_t woken = atomic_load(&g_cseq); uint64_t from = g_ph;
             for (; seq < 60000; seq++) { record(seq); if (!(seq % 5000)) wait_tail(g_ph); }

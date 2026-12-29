@@ -15,11 +15,11 @@ int vka_tf_restore_layout(void *data, size_t size) {
         if (l->count[b] > 128) return 0;
         unsigned words = 0;
         for (unsigned i = 0; i < l->count[b]; i++) {
-            unsigned n = l->components[b][i];
-            if (l->location[b][i] >= 32 || n < 1 || n > 4) return 0;
+            unsigned n = l->components[b][i] & 7, first = l->components[b][i] >> 4;
+            if ((l->location[b][i] >= 32 && l->location[b][i] != VKA_TF_GAP) || n < 1 || first + n > 4) return 0;
             words += n;
         }
-        if (4 * words != l->stride[b]) return 0;
+        if (4 * words > l->stride[b] || l->stride[b] & 3) return 0;
         streams += words != 0;
     }
     if (!streams) return 0;
@@ -29,7 +29,8 @@ int vka_tf_restore_layout(void *data, size_t size) {
     return 1;
 }
 
-int vka_tf_stage_layout(const uint8_t key[8], const uint8_t *ctl, size_t size, vka_tf_layout *layout) {
+int vka_tf_stage_layout(const uint8_t key[8], const uint8_t *ctl, size_t size, const uint8_t *table, size_t table_size, vka_tf_layout *layout) {
+    if (table) return vka_tf_layout_read2(ctl, size, table, table_size, layout);
     if (ctl) return vka_tf_layout_read(ctl, size, layout);
     const vka_tf_layout *saved = nvn_hm_get(&replay_layouts, key);
     if (!saved) return 0;
@@ -82,6 +83,16 @@ uint32_t vka_tf_bindings(const vka_shader *s) {
 static _Thread_local char tf_why[160];
 const char *vka_tf_why(void) { return tf_why; }
 #define TF_FAIL(...) do { snprintf(tf_why, sizeof tf_why, __VA_ARGS__); return NULL; } while (0)
+// The layout of the program's stage that is this shader: SetShaders saved its control bytes. Matched by key since NVNprogram stores a list of stages in the order supplied by the guest
+static int program_layout(const vka_shader *s, const prog_t *p, vka_tf_layout *layout) {
+    for (unsigned i = 0; p && i < p->nstage && i < 6; i++) {
+        uint8_t key[8]; uint32_t size, table_size;
+        if (!prog_key(p, i, key) || vka_shlib_key(key) != s->key) continue;
+        const uint8_t *ctl = nvn_prog_ctl(p, i, &size), *table = nvn_prog_tf(p, i, &table_size);
+        return vka_tf_stage_layout(key, ctl, size, table, table_size, layout);
+    }
+    return 0;
+}
 static tf_variant *variant(vka_shader *s, const prog_t *p, unsigned *over_limit) {
     for (tf_variant *v = variants; v; v = v->next) if (v->base == s) {
         if (v->gs_error[0]) TF_FAIL("%s", v->gs_error);
@@ -91,17 +102,8 @@ static tf_variant *variant(vka_shader *s, const prog_t *p, unsigned *over_limit)
     int gs = s->e->stage == DMSH_VK_STAGE_GS;
     if (vka_shader_is_variant(s)) TF_FAIL("the %s shader is a variant already", gs ? "geometry" : "vertex");
     if (s->e->flags & DMSH_VK_F_SUBGROUP) TF_FAIL("the %s shader uses subgroup operations", gs ? "geometry" : "vertex");
-    // SetShaders saved the hashed control bytes. Match the stage by key since
-    // NVNprogram stores a list of stages in the order supplied by the guest.
     vka_tf_layout layout;
-    int streams = 0;
-    for (unsigned i = 0; i < p->nstage && i < 6; i++) {
-        uint8_t key[8]; uint32_t size;
-        if (!prog_key(p, i, key) || vka_shlib_key(key) != s->key) continue;
-        const uint8_t *ctl = nvn_prog_ctl(p, i, &size);
-        streams = vka_tf_stage_layout(key, ctl, size, &layout);
-        break;
-    }
+    int streams = program_layout(s, p, &layout);
     if (!streams) TF_FAIL("no stream layout for it in the program's %u stages (its key not among them, or no transform feedback in its control)", p->nstage);
     // Set 1 uses update-after-bind limits. Set 2, when present, has one storage buffer visible to all stages.
     unsigned stores = 1 + (gs ? 0 : streams) + (vka_bindless_layout() && vka_pfb_layout());
@@ -136,6 +138,7 @@ static tf_variant *variant(vka_shader *s, const prog_t *p, unsigned *over_limit)
         const dmsh_vk_module *m = vka_shlib_module(s->lib, s->e, DMSH_VK_MOD_BASE);
         char why[128] = "missing base geometry module";
         uint32_t *w = m ? vka_shlib_spirv(s->lib, m, &nb, why, sizeof why) : NULL;
+        vka_shader_rows(s->lib, s->e, &w, &nb);
         if (w) v->gs_words = vka_tf_gs_spv(w, nb / 4, &layout, &v->gs, &v->gs_nw, why, sizeof why);
         free(w);
         if (!v->gs_words) {
@@ -172,7 +175,8 @@ VkShaderModule vka_tf_module(vka_shader *s, const vka_gkey *k) {
     const uint32_t *w = v->gs_words;
     if (!gs) {
         const dmsh_vk_module *base = vka_shlib_module(s->lib, s->e, DMSH_VK_MOD_BASE);
-        w = owned = base ? vka_shlib_spirv(s->lib, base, &nb, err, sizeof err) : NULL;
+        owned = base ? vka_shlib_spirv(s->lib, base, &nb, err, sizeof err) : NULL;
+        vka_shader_rows(s->lib, s->e, &owned, &nb); w = owned;
         nw = nb / 4;
     }
     if (w && (vin_u || vin_s)) {
@@ -180,7 +184,7 @@ VkShaderModule vka_tf_module(vka_shader *s, const vka_gkey *k) {
         free(owned); w = owned = typed;
     }
     if (w && (tex_u || tex_s)) {
-        uint32_t *typed = vka_spv_img_retype(w, nw, stage * DMSH_VK_STAGE_BINDINGS, tex_u, tex_s, &nw, err, sizeof err);
+        uint32_t *typed = vka_spv_img_retype(w, nw, vka_shader_bind_base(s), tex_u, tex_s, &nw, err, sizeof err);
         free(owned); w = owned = typed;
     }
     if (w && !gs) {
@@ -432,6 +436,7 @@ static const char *tf_index_prepare(const p_draw_idx *di, const p_prim_restart *
     return why;
 }
 
+static struct { int recorded; uint32_t primitive, generated; } counted;   // the last capture draw, for vka_tf_count
 vka_shader *vka_tf_prepare(const vka_dstate *d, vka_shader *const sh[], const p_draw *dw, const p_draw_idx *di,
                            vka_tf_indices *indices, unsigned *over_limit) {
     *over_limit = 0;
@@ -453,7 +458,8 @@ vka_shader *vka_tf_prepare(const vka_dstate *d, vka_shader *const sh[], const p_
     unsigned stage = 0;
     if (sh[2]) {
         int pass = vka_shader_gs_passthrough(d->bst[2], sh[2]->key);
-        if (pass == 0 && V.tf_gs && (sh[2]->e->flags & DMSH_VK_F_TF)) {
+        vka_tf_layout own;   // a Switch 2 game's library has no DMSH_VK_F_TF: its program says it (the variant, once made, is found without this)
+        if (pass == 0 && V.tf_gs && ((sh[2]->e->flags & DMSH_VK_F_TF) || program_layout(sh[2], d->bst[2], &own))) {
             if (sh[2]->e->flags & DMSH_VK_F_VIEWPORT_CULL) TF_FAIL("geometry shader culls by viewport mask");
             if (sh[2]->gs_fx) TF_FAIL("geometry shader writes memory or its memory writes could not be classified");
             if (dw->instances > 1) TF_FAIL("instanced geometry capture: primitive IDs repeat for each instance");
@@ -512,6 +518,9 @@ vka_shader *vka_tf_prepare(const vka_dstate *d, vka_shader *const sh[], const p_
     else if (stage) why = tf_geometry_job(v, tf_gs_inputs(dw->count, prim, strip), NULL, 0, args, indices);
     if (why) TF_FAIL("%s", why);
     bound = v->bindings; streams_written = v->streams;
+    // ponytail: a geometry shader's primitives past the end of the buffers are not known (the compaction stops there), so its count is of those written
+    counted.recorded = 0; counted.primitive = args[TF_PRIMITIVE - TF_FIRST];
+    counted.generated = stage ? UINT32_MAX : args[TF_REQUESTED - TF_FIRST] / counted.primitive;
     VkCommandBuffer cb = vka_rp_cb();
     vka_rp_end();
     VkBufferCopy r = {q->job.off + 32, q->job.off, 32};
@@ -530,7 +539,23 @@ int vka_tf_descriptors(VkWriteDescriptorSet writes[5], VkDescriptorBufferInfo bu
     }
     return n;
 }
+// The draw's snapshot and live control words both stay in the job until the next capture draw: words 4 and 12 are the vertices captured before and after it
+void vka_tf_count(void) {
+    vka_tf_queue *q = vka_tf_current(); vka_span s;
+    int recorded = counted.recorded; counted.recorded = 0;
+    if (!recorded || !vka_tf_counting()) return;
+    if (!vka_scratch_indices(36, 4, &s)) { VRED_ONCE("no scratch memory for the transform feedback counters: a draw is not counted"); return; }
+    memset(s.ptr, 0, 36);
+    VkCommandBuffer cb = vka_rp_cb();
+    VkBufferCopy r = {q->job.off + 16, s.off, 36};
+    vk.vkCmdCopyBuffer(cb, q->job.buf, s.buf, 1, &r);
+    VkMemoryBarrier mb = {VK_STRUCTURE_TYPE_MEMORY_BARRIER, .srcAccessMask = VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT,
+        .dstAccessMask = VK_ACCESS_HOST_READ_BIT | VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT};
+    vk.vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT | VK_PIPELINE_STAGE_HOST_BIT, 0, 1, &mb, 0, NULL, 0, NULL);
+    vka_tf_counted((const uint32_t *)(const void *)s.ptr, counted.primitive, counted.generated);
+}
 int vka_tf_written(void) {
+    counted.recorded = 1;
     static int first = 1;
     if (first) { VLOG("transform feedback: first capture draw recorded"); first = 0; }
     vka_tf_queue *q = vka_tf_current();

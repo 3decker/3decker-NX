@@ -29,6 +29,12 @@ static inline int vka_memu_order_cut(vka_memu_order *o, const uint16_t *bar, int
     int d = o->n - n; o->n = n; if (o->next > n) o->next = n;
     return d;
 }
+// A barrier the replay met: whether the entries past it stay. kept: taken inside the open pass. With no pass open there was nothing to take it in, and the entries are as
+// good as before it: a draw that wrote memory since the look-ahead dropped them itself. They stay then unless the look-ahead stopped short of a mesh draw that a new one
+// from here would reach (that draw would end the next pass), or none is left past the barrier
+static inline int vka_memu_order_keeps(const vka_memu_order *o, const uint16_t *bar, int bars, int kept, int open, int cut_short) {
+    return kept || (!open && !cut_short && o->n > o->next && bar[o->n - 1] > bars);
+}
 // The look-ahead crosses render conditions (DM_VK_MESH_EMU_COND, vka_exec.c memu_walk). The replay decides a condition on the CPU when it meets it (vka_exec.c
 // OP_RENDER_COND): SetRenderEnable(true / false) (modes 2 / 3; a mode past 3 draws, as there) is known ahead; SetRenderEnableConditional (0 / 1) reads report
 // counters that a report between the look-ahead and the condition may still change, so it is not known ahead: those draws are prepared as if drawn (only when their

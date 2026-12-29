@@ -319,7 +319,7 @@ int nvn_tex_write_linear(const nvn_texdesc *d, const nvn_texlayout *l, unsigned 
     size_t src_stride = row_stride ? row_stride : bytes;
     if (out_stride) *out_stride = stride;
     if (out_src_stride) *out_src_stride = src_stride;
-    if (x + bytes > stride || src_stride < bytes) return -2;
+    if (x + bytes > stride || src_stride < bytes || src_stride > (size_t)PTRDIFF_MAX / (size_t)height) return -2;
     size_t dst_off = (size_t)yoffset * stride + x;
     size_t span = (size_t)(height - 1) * stride + bytes;
     if (dst_off + span > l->size) return -2;

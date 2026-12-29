@@ -33,7 +33,7 @@ static int mip_pipeline(void) {
 void vka_mip_prepare(void) {
     const char *opt=getenv("DM_VK_GRID_TRACE");
     vka_grid_enabled=opt && atoi(opt)==2 ? 2 : 0;
-    if (vka_grid_enabled) VLOG("grid trace mode=%d mip writeback=%d slots=%d bytes=%d",vka_grid_enabled,VKA_ENV("DM_VK_MIP_WRITEBACK",DM_GAME_TEX_MIP_WRITEBACK),GRID_SLOTS,GRID_SIZE);
+    if (vka_grid_enabled) VLOG("grid trace mode=%d mip writeback=%d slots=%d bytes=%d",vka_grid_enabled,VKA_ENV("DM_VK_MIP_WRITEBACK",1),GRID_SLOTS,GRID_SIZE);
     if (!mip_pipeline()) VRED("Cannot prepare the tiled mip copy pipeline");
 }
 

@@ -27,7 +27,7 @@ class Machine:
         self.m, self.table_var, self.table, self.seed, self.trace, self.left, self.watch = m, table_var, table, seed, set(trace), steps, set(watch)
         self.fns = {}
         cur = None
-        for x in m.ins[m.body_at():]:
+        for x in m.ins[m.first_function():]:
             op = x[0] & 0xffff
             if op == spv.OP_FUNCTION: cur = self.fns[x[2]] = {'params': [], 'blocks': {}, 'first': None}; b = None
             elif op == spv.OP_FUNCTION_PARAMETER: cur['params'].append(x[2])
@@ -35,7 +35,7 @@ class Machine:
                 b = cur['blocks'][x[1]] = []; cur['first'] = cur['first'] or x[1]
             elif op != spv.OP_FUNCTION_END: b.append((op, x))
         self.const = {}
-        for x in m.ins[:m.body_at()]:
+        for x in m.ins[:m.first_function()]:
             op = x[0] & 0xffff
             if op in (41, 48): self.const[x[2]] = 1
             elif op in (42, 49): self.const[x[2]] = 0

@@ -5,15 +5,17 @@
 #define VKA_PSO_SAVER_H
 #include <errno.h>
 #include <pthread.h>
+#include <stdatomic.h>
 #include <time.h>
 
-enum vka_save_work { VKA_SAVE_RECIPES = 1, VKA_SAVE_DELTA = 2, VKA_SAVE_ALL = 3 };
+enum vka_save_work { VKA_SAVE_RECIPES = 1, VKA_SAVE_DELTA = 2, VKA_SAVE_ALL = 3, VKA_SAVE_CRASH = 4 };
 typedef struct {
     pthread_mutex_t mutex;
     pthread_cond_t changed;
     enum vka_save_work pending;
     struct timespec due;
     unsigned asked, taken, done;   // full and segment saves asked for, the last of them the worker took, the last of them it finished (vka_save_wait)
+    _Atomic int crash_saved;   // the save VKA_SAVE_CRASH asked for has ended
 } vka_save_queue;
 #define VKA_SAVE_QUEUE_INIT { .mutex = PTHREAD_MUTEX_INITIALIZER, .changed = PTHREAD_COND_INITIALIZER }
 
@@ -42,6 +44,14 @@ static inline int vka_save_wait_s(int force, int big, double quiet_s, int save_s
     if (!big) return s;
     if (big_s <= 0 || force == 2 || quiet_s < calm_s) return -1;
     return big_s > s ? big_s : s;
+}
+
+// The driver crashed while it compiled, on this thread, in the signal's handler: the worker saves what the run made, and this waits for it, ms at most. The thread was inside the
+// driver, so it does not hold the queue's mutex. 1 = saved, 0 = not in time (the worker waits for a lock the crash left held, or crashed itself)
+static inline int vka_save_crash(vka_save_queue *q, int ms) {
+    vka_save_request(q, VKA_SAVE_CRASH);
+    for (int t = 0; t < ms && !atomic_load(&q->crash_saved); t += 20) nanosleep(&(struct timespec){.tv_nsec = 20000000}, NULL);
+    return atomic_load(&q->crash_saved);
 }
 
 static inline enum vka_save_work vka_save_next(vka_save_queue *q) {

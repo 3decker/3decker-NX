@@ -33,10 +33,10 @@
 #define VKA_MEMU_R_MAXV 18        // in: the mesh program's most vertices
 #define VKA_MEMU_R_DRAWV 19       // in: vertices drawn (indices of an indexed draw) per mesh workgroup
 #define VKA_MEMU_R_MAXG 20        // in: the most workgroups in one dispatch dimension (the device's maxComputeWorkGroupCount[0], at most 65535)
-#define VKA_MEMU_R_NTASK 21       // out: task workgroups dispatched
+#define VKA_MEMU_R_NTASK 21       // out: task workgroups dispatched. In, for the setup pass: a multi-draw's record number + 1, else 0
 #define VKA_MEMU_R_PAYLOAD 22     // out: arena word of the task payloads (WT words each)
 #define VKA_MEMU_R_COUNTS 23      // out: arena word of the tasks' mesh workgroup counts, which the distribution pass turns into exclusive offsets
-#define VKA_MEMU_R_TOTAL 24       // out: mesh workgroups dispatched
+#define VKA_MEMU_R_TOTAL 24       // out: mesh workgroups dispatched. In: the draw count of the multi-draw, copied on the GPU
 #define VKA_MEMU_R_VBASE 25       // out: arena word of the vertex region (a multiple of VW; of VSTRIDE for an interleaved draw)
 #define VKA_MEMU_R_PBASE 26       // out: arena word of the primitive region (an indexed draw's index buffer: firstIndex)
 #define VKA_MEMU_R_WANT 27        // out: mesh workgroups asked for, before the arena's room cut them
@@ -46,6 +46,21 @@
 #define VKA_MEMU_F_INDEXED 2      // indexed triangles: the vertex and index regions apart, the indices the arena's vertex numbers (VBASE / VW + workgroup x MAXV + v)
 #define VKA_MEMU_F_INTERLEAVED 4  // one slot of VSTRIDE words per mesh workgroup (vertices, then primitives), its base a multiple of the slot: the vertex shader finds it from VertexIndex
 #define VKA_MEMU_F_SEARCH_FULL 8  // a mesh workgroup finds its task in all 17 steps of the search (DM_VK_MESH_EMU_SEARCH=0), not only the log2(tasks) + 1 it needs
+#define VKA_MEMU_F_PAIR_MESH 16   // the mesh program's compute form runs two of the draw's workgroups in one (DM_VK_MEMU_PAIR): half as many are dispatched, rounded up
+#define VKA_MEMU_F_PAIR_TASK 32   // the task program's does
+#define VKA_MEMU_F_IDS 64         // indexed, with the primitives' numbers behind each workgroup's vertices (DM_VK_MEMU_SHARE): VBASE a multiple of VSTRIDE and PBASE of DRAWV, by which a draw that reads the numbers finds them
+#define VKA_MEMU_F_XYZ 128       // an indirect draw in three dimensions: {x, y, z} in words 0-2 before the setup pass, which makes COUNT their product
+// Bits 16-23 and 24-31: the mesh and the task dispatch this draw shares with other draws of its shader + 1 (DM_VK_MEMU_MANY; 0 its own alone)
+#define VKA_MEMU_MESH_GROUP_AT 16
+#define VKA_MEMU_TASK_GROUP_AT 24
+#define VKA_MEMU_MANY_MAX 32      // the most draws in one dispatch: the length of the buffer arrays (vka_memu_many.inc)
+#define VKA_MEMU_MANY_BINDS 15    // the most buffers of a shader that may (15 x 32 and the emulation's own stay under the 512 descriptors of a draw, vka_draw.c g_w)
+// Behind the records: the shared dispatches' arguments {x, y, z, unused} (x, y the draws' largest, found on the GPU; z the draws), then the record index of each member
+#define VKA_MEMU_RECS 128         // the records of a batch (VKA_MEMU_ORDER_MAX)
+#define VKA_MEMU_GROUPS_MAX 128   // each has two draws or more, of the mesh or the task stage
+#define VKA_MEMU_GROUPS 4096      // word: VKA_MEMU_RECS x VKA_MEMU_REC_WORDS
+#define VKA_MEMU_MEMBERS 4608     // word: VKA_MEMU_GROUPS + 4 x VKA_MEMU_GROUPS_MAX
+#define VKA_MEMU_REC_BUF_WORDS 4864   // the members: two a record
 // The vertex region's order is the module's, not a record word: a compute form and vertex shader made component-major (DM_VK_MESH_EMU_SOA; vka_memu_spv.h
 // vka_memu_vword) store word w of a workgroup's vertex v at slot + w x MAXV + v, and an indexed draw's indices are (VBASE / VW << VKA_MEMU_VBITS) + v
 
@@ -53,6 +68,7 @@
 #define VKA_MEMU_CTL_ASKED 1      // the most the counter would have reached in this submission (the room asked for: its largest batch's)
 #define VKA_MEMU_CTL_MESH_WG 2    // mesh workgroups that ran in this submission (each draw's first workgroup adds the draw's; the statistics)
 #define VKA_MEMU_CTL_TASK_WG 3    // task workgroups that ran
+#define VKA_MEMU_CTL_SINGLE 4     // largest single draw cut to the arena size, in words before the cut (saturating)
 
 // Set 0 bindings of the converted modules and of the generated vertex shaders: past every stage range the library uses (compute takes range 0, task 1, mesh 0; a pixel shader
 // with more than 64 bindings goes on up to the first of these: vk_android_build.py PS_BINDINGS, checked by test_vk_android_abi)

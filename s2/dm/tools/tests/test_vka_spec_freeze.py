@@ -18,7 +18,7 @@ MAIN = r'''
 int main(int c, char **v) {
     FILE *f = fopen(v[1], "rb"); fseek(f, 0, SEEK_END); long n = ftell(f); rewind(f);
     uint32_t *w = malloc(n); if (fread(w, 1, n, f) != (size_t)n) return 2; fclose(f);
-    size_t on = 0; uint32_t *o = vka_spv_spec_freeze(w, n / 4, (uint32_t)atoi(v[2]), (uint32_t)atoi(v[3]), &on);
+    size_t on = 0; uint32_t *o = (c > 5 ? vka_spv_spec_fold : vka_spv_spec_freeze)(w, n / 4, (uint32_t)atoi(v[2]), (uint32_t)atoi(v[3]), &on);
     if (!o) return 3;
     f = fopen(v[4], "wb"); fwrite(o, 4, on, f); fclose(f); return 0;
 }
@@ -66,9 +66,9 @@ class SpecFreeze(unittest.TestCase):
     @classmethod
     def tearDownClass(cls): cls.d.cleanup()
 
-    def run_freeze(self, data, spec_id, value):
+    def run_freeze(self, data, spec_id, value, *fold):
         d = Path(self.d.name); (d / 'in.spv').write_bytes(data)
-        r = subprocess.run([str(self.exe), str(d / 'in.spv'), str(spec_id), str(value), str(d / 'out.spv')])
+        r = subprocess.run([str(self.exe), str(d / 'in.spv'), str(spec_id), str(value), str(d / 'out.spv'), *fold])
         return (d / 'out.spv').read_bytes() if r.returncode == 0 else None
 
     def check_valid(self, data):
@@ -96,6 +96,11 @@ class SpecFreeze(unittest.TestCase):
     def test_left_alone(self):
         self.assertIsNone(self.run_freeze(module(lane=False), 0, 1))   # no lane built-in: the driver reads nothing wrong
         self.assertIsNone(self.run_freeze(module(spec_op=True), 0, 1))   # a specialization constant operation is not folded here
+
+    def test_fold_needs_no_lane(self):   # a mesh shader's compute form: its pipeline gives no constants
+        out = self.run_freeze(module(lane=False), 0, 1, 'fold')
+        self.assertIn((OpConstantTrue, (4, 10)), [(op, tuple(a)) for op, a in walk(out)])
+        self.check_valid(out)
 
 
 if __name__ == '__main__':

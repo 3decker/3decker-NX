@@ -15,13 +15,13 @@ int vka_mlfg_failed(void);
 
 // In vka_present_fill just after g_filled[tk % PRING].ns is assigned, before
 // publishing the ticket. Always call this for every fill, including repeats.
-void vka_mlfg_present(vka_img *window, uint64_t serial, uint64_t fence, uint64_t filled_ns);
+void vka_mlfg_present(vka_img *window, uint64_t serial, uint64_t tick, uint64_t filled_ns);
 
 // Replay thread. A capture belongs to its recording until commit.
 int vka_mlfg_eval(void);
 int vka_mlfg_capture(VkCommandBuffer cb, const p_dlss *op, vka_img *color, vka_img *clean,
                      vka_img *depth, vka_img *motion, int mode, uint64_t frame, uint64_t write_frame);
-void vka_mlfg_commit(uint64_t fence);
+void vka_mlfg_commit(uint64_t tick);
 #else
 #define VKA_MLFG 0
 #endif

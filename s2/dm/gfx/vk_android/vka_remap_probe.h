@@ -4,16 +4,25 @@
 // (vka_dev.c). The includer has vka_fns and vka_guest_usage (vka_fd_alias.h); the caller enables placed maps on dev when the driver advertises them
 #pragma once
 #include <sys/mman.h>
-#include "vka_unreserve.h"   // 3DECKER-NX
 #include <stdint.h>
 #include <stdio.h>
+#include <unistd.h>
+
+// Give back a probe's reservation [base, base + total). taken: a placed map of n bytes at at was unmapped without VK_MEMORY_UNMAP_RESERVE_BIT_EXT, so the driver gave
+// those pages back already and another thread may have them by now (a new thread's stack on the Pixel: "signal stack guard mprotect failed: Out of memory"): only the rest
+static void vka_probe_release(void *base, size_t total, uintptr_t at, size_t n, int taken) {
+    uintptr_t lo = (uintptr_t)base, hi = lo + total, page = (uintptr_t)getpagesize(), end = (at + n + page - 1) & ~(page - 1);
+    if (!taken) { munmap(base, total); return; }
+    if (at > lo) munmap(base, at - lo);
+    if (hi > end) munmap((void *)end, hi - end);
+}
 
 // 1 when a buffer with the guest usage, in memory type type, keeps its bytes through an ordinary map, a placed remap at an aligned reserved address, the placed unmap
 // and another ordinary map. why: the step that failed and its VkResult, or "passed"
 static int vka_guest_remap_probe(vka_fns *f, VkDevice dev, uint32_t type, int bda, size_t align, char *why, size_t whyn) {
     VkBuffer buf = VK_NULL_HANDLE; VkDeviceMemory mem = VK_NULL_HANDLE;
-    void *reservation = MAP_FAILED, *mapped = NULL; size_t reserved = 0; uintptr_t at = 0; size_t span = 0; int asked = 0;   // 3DECKER-NX: at, span, asked (vka_unreserve)
-    int ok = 0, placed = 0; VkResult r = VK_ERROR_FEATURE_NOT_PRESENT; const char *phase = "entry points";
+    void *reservation = MAP_FAILED, *mapped = NULL; size_t reserved = 0;
+    int ok = 0, placed = 0, taken = 0; uintptr_t at = 0; VkResult r = VK_ERROR_FEATURE_NOT_PRESENT; const char *phase = "entry points";
     if (!f->vkMapMemory2KHR || !f->vkUnmapMemory2KHR || !f->vkCreateBuffer || !f->vkAllocateMemory || !f->vkMapMemory || type == UINT32_MAX) goto done;
     VkBufferCreateInfo bi = {VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO, .size = 65536, .usage = vka_guest_usage(bda), .sharingMode = VK_SHARING_MODE_EXCLUSIVE};
     phase = "create buffer"; if ((r = f->vkCreateBuffer(dev, &bi, NULL, &buf))) goto done;
@@ -31,10 +40,10 @@ static int vka_guest_remap_probe(vka_fns *f, VkDevice dev, uint32_t type, int bd
     reserved = (size_t)mr.size + align;
     reservation = mmap(NULL, reserved, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     phase = "reserve address"; if (reservation == MAP_FAILED) { r = VK_ERROR_MEMORY_MAP_FAILED; goto done; }
-    uintptr_t a = (uintptr_t)reservation; at = a + (align - a % align) % align; span = (size_t)mr.size;
+    uintptr_t a = (uintptr_t)reservation; at = a + (align - a % align) % align;
     VkMemoryMapPlacedInfoEXT pi = {VK_STRUCTURE_TYPE_MEMORY_MAP_PLACED_INFO_EXT, .pPlacedAddress = (void *)at};
     VkMemoryMapInfoKHR mi = {VK_STRUCTURE_TYPE_MEMORY_MAP_INFO_KHR, .pNext = &pi, .flags = VK_MEMORY_MAP_PLACED_BIT_EXT, .memory = mem, .size = VK_WHOLE_SIZE};
-    phase = "placed remap"; asked = 1; if ((r = f->vkMapMemory2KHR(dev, &mi, &mapped))) goto done;
+    phase = "placed remap"; taken = 1; if ((r = f->vkMapMemory2KHR(dev, &mi, &mapped))) goto done;
     placed = 1;
     phase = "exact address"; if (mapped != (void *)at) goto done;
     w = mapped;
@@ -42,17 +51,17 @@ static int vka_guest_remap_probe(vka_fns *f, VkDevice dev, uint32_t type, int bd
     w[0] = 0xc0ffee00; w[last] = 0x5eed1234;
     VkMemoryUnmapInfoKHR ui = {VK_STRUCTURE_TYPE_MEMORY_UNMAP_INFO_KHR, .memory = mem};
     phase = "placed unmap"; if ((r = f->vkUnmapMemory2KHR(dev, &ui))) goto done;
-    mapped = NULL; placed = 0;
+    taken = 1; mapped = NULL; placed = 0;
     phase = "readback map"; if ((r = f->vkMapMemory(dev, mem, 0, VK_WHOLE_SIZE, 0, &mapped)) || !mapped) goto done;
     w = mapped; phase = "readback bytes"; ok = w[0] == 0xc0ffee00 && w[last] == 0x5eed1234;
 done:
     if (mapped) {
-        if (placed) { VkMemoryUnmapInfoKHR ui2 = {VK_STRUCTURE_TYPE_MEMORY_UNMAP_INFO_KHR, .memory = mem}; f->vkUnmapMemory2KHR(dev, &ui2); }
+        if (placed) { VkMemoryUnmapInfoKHR ui2 = {VK_STRUCTURE_TYPE_MEMORY_UNMAP_INFO_KHR, .memory = mem}; taken = !f->vkUnmapMemory2KHR(dev, &ui2) && mapped == (void *)at; }
         else f->vkUnmapMemory(dev, mem);
     }
     if (buf) f->vkDestroyBuffer(dev, buf, NULL);
     if (mem) f->vkFreeMemory(dev, mem, NULL);
-    if (reservation != MAP_FAILED) vka_unreserve(reservation, reserved, at, span, asked);   // 3DECKER-NX: not the part the driver unmapped, another thread may be there by now
+    if (reservation != MAP_FAILED) vka_probe_release(reservation, reserved, at, (size_t)mr.size, taken);
     snprintf(why, whyn, "%s guest-buffer map/remap (%s, %d)", ok ? "passed" : "failed", phase, r);
     return ok;
 }

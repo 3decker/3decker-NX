@@ -66,6 +66,38 @@ static inline void vka_pck_parse(const char *t, size_t n, vka_pck_stamp *s) {
     free(b);
 }
 
+// The cache of another library is set aside, not lost: while an update is made a game can start on either library, and a start on one that began empty replaced the finished
+// cache of the other with its first save (PRAGMATA, 2026-12-24: 343 MB, and hours of preparation). One cache waits beside the file, <file>.other with its stamp; the
+// library it is of takes it back (the two change places), and the import removes it when its pass is complete. Only renames: nothing is copied
+static inline uint64_t vka_pck_lib_of(const char *cache, const char *end) {   // the library of <cache><end>.lib, 0 = no such cache or no stamp
+    char p[1200], b[17] = {0}; unsigned long long lib = 0; FILE *f;
+    snprintf(p, sizeof p, "%s%s", cache, end); if (!(f = fopen(p, "rb"))) return 0;
+    fclose(f);
+    snprintf(p, sizeof p, "%s%s.lib", cache, end); if (!(f = fopen(p, "rb"))) return 0;
+    if (fread(b, 1, 16, f) != 16 || strspn(b, "0123456789abcdef") != 16) b[0] = 0;
+    fclose(f);
+    if (b[0]) lib = strtoull(b, NULL, 16);
+    return lib;
+}
+static inline int vka_pck_move(const char *cache, const char *from, const char *to) {   // the stamp last and gone first: a stop in between leaves a cache without one, which is not read
+    char a[1200], b[1200], as[1210], bs[1210];
+    snprintf(a, sizeof a, "%s%s", cache, from); snprintf(b, sizeof b, "%s%s", cache, to); snprintf(as, sizeof as, "%s.lib", a); snprintf(bs, sizeof bs, "%s.lib", b);
+    remove(bs);
+    return !rename(a, b) && !rename(as, bs);
+}
+static inline int vka_pck_aside(const char *cache) { return vka_pck_lib_of(cache, "") && vka_pck_move(cache, "", ".other"); }
+static inline int vka_pck_take_back(const char *cache, uint64_t lib) {   // 1: the waiting cache is of lib and the file is not, so they changed places
+    if (!lib || vka_pck_lib_of(cache, ".other") != lib || vka_pck_lib_of(cache, "") == lib) return 0;
+    int had = vka_pck_lib_of(cache, "") && vka_pck_move(cache, "", ".swap"), ok = vka_pck_move(cache, ".other", "");
+    if (had) vka_pck_move(cache, ".swap", ".other");
+    return ok;
+}
+static inline void vka_pck_drop_other(const char *cache) {
+    static const char *const end[] = {".other.lib", ".other", ".swap.lib", ".swap"}; char p[1200];
+    if (!*cache) return;
+    for (int i = 0; i < 4; i++) { snprintf(p, sizeof p, "%s%s", cache, end[i]); remove(p); }
+}
+
 // What a run with library cur does with a file whose stamp is old. keep_pct: DM_VK_PCACHE_KEEP, the most stale shaders as a percent of the live ones (0: a file of another
 // library is never read). hash_of(ctx, key): the entry hash of key in library cur, 0 = not in it. *out: the shaders the file keeps for this library (by key, malloc'd; empty
 // unless it is read), *live / *changed: of old's list, the shaders the same in cur / changed or dropped; *dead: the stale estimate carried on (0 when started empty)

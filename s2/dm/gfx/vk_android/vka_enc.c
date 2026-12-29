@@ -28,10 +28,10 @@
     X(vkCmdBeginRendering) X(vkCmdEndRendering) X(vkCmdBeginRenderPass) X(vkCmdEndRenderPass) \
     X(vkCmdBindPipeline) X(vkCmdBindDescriptorSets) X(vkCmdBindVertexBuffers2) X(vkCmdBindIndexBuffer) \
     X(vkCmdDraw) X(vkCmdDrawIndexed) X(vkCmdDrawIndirect) X(vkCmdDrawIndexedIndirect) X(vkCmdDispatch) X(vkCmdDispatchIndirect) X(vkCmdDispatchBase) \
-    X(vkCmdSetViewport) X(vkCmdSetScissor) X(vkCmdSetCullMode) X(vkCmdSetFrontFace) X(vkCmdSetPrimitiveTopology) \
+    X(vkCmdSetViewport) X(vkCmdSetScissor) X(vkCmdSetDiscardRectangleEXT) X(vkCmdSetSampleLocationsEXT) X(vkCmdSetCullMode) X(vkCmdSetFrontFace) X(vkCmdSetPrimitiveTopology) \
     X(vkCmdSetDepthTestEnable) X(vkCmdSetDepthWriteEnable) X(vkCmdSetDepthCompareOp) X(vkCmdSetDepthBoundsTestEnable) X(vkCmdSetDepthBounds) X(vkCmdSetStencilTestEnable) X(vkCmdSetStencilOp) \
     X(vkCmdSetStencilCompareMask) X(vkCmdSetStencilWriteMask) X(vkCmdSetStencilReference) X(vkCmdSetDepthBias) X(vkCmdSetDepthBiasEnable) \
-    X(vkCmdSetRasterizerDiscardEnable) X(vkCmdSetPrimitiveRestartEnable) X(vkCmdSetBlendConstants) X(vkCmdSetLineWidth) X(vkCmdSetFragmentShadingRateKHR) \
+    X(vkCmdSetRasterizerDiscardEnable) X(vkCmdSetPrimitiveRestartEnable) X(vkCmdSetBlendConstants) X(vkCmdSetLineWidth) X(vkCmdSetSampleMaskEXT) X(vkCmdSetFragmentShadingRateKHR) \
     X(vkCmdPushDescriptorSetKHR) X(vkCmdSetVertexInputEXT) X(vkCmdPushConstants) X(vkCmdDrawMeshTasksEXT) X(vkCmdDrawMeshTasksIndirectEXT) \
     X(vkCmdDrawIndirectCount) X(vkCmdDrawIndexedIndirectCount) X(vkCmdBeginQuery) X(vkCmdEndQuery)
 #define ENC_ID(f) E_##f,
@@ -69,13 +69,13 @@ static uint64_t mono_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC
 // returns only at the kernel's event stream tick (10 kHz), so a count of wakes is a count of 100 us ticks. A thread on WFE still runs: it counts as CPU time, keeps its core
 // out of idle and looks busy to the frequency governor
 static _Atomic uint64_t g_spin_ns = 200000;
-// The encoder thread's own wait, as the above but 0 with DM_VK_ENC_REST=1. Mario Kart World on a Fold6 (8 Gen 3, 2026-12-28, 12 runs): the encoder was 13-18 ms a frame on a
-// core for 5-6 ms of calls, as a batch comes every few tens of microseconds and the 200 us never ran out: the rest was WFE. With the switch it sleeps as soon as the ring is
-// empty, and the batches are larger (ENC_REST_BATCH) so that it is woken some tens of times a frame, not hundreds. The replay thread's waits keep DM_VK_ENC_SPIN: they hold a frame up
-static _Atomic uint64_t g_enc_spin_ns = 200000;
+// The encoder's own wait for more calls (DM_VK_ENC_IDLE; default: as DM_VK_ENC_SPIN). A batch comes about every 100 us, so with 200 us it hardly ever slept: 10 to 15 % of all processor
+// samples in four games were this wait (2026-12-24). The replay thread's wait stays apart, it is part of each submission's time
+static _Atomic uint64_t g_idle_ns = 200000;
+// DM_VK_ENC_REST=1 (3DECKER-NX): this wait is 0 and the batches are larger (ENC_REST_BATCH), so the thread sleeps as soon as the ring is empty and is woken some tens of times a frame, not
+// hundreds. Mario Kart World on a Fold6 (8 Gen 3, 2026-12-28, 12 runs): the encoder was 13-18 ms a frame on a core for 5-6 ms of calls
 enum { ENC_REST_BATCH = 65536 };
-static inline int enc_spin_over(uint64_t t0) { return mono_ns() - t0 >= atomic_load_explicit(&g_enc_spin_ns, memory_order_relaxed); }
-static inline int spin_over(uint64_t t0) { return mono_ns() - t0 >= atomic_load_explicit(&g_spin_ns, memory_order_relaxed); }   // checked before each wait: 0 goes straight to the futex
+static inline int spin_over(uint64_t t0, _Atomic uint64_t *lim) { return mono_ns() - t0 >= atomic_load_explicit(lim, memory_order_relaxed); }   // checked before each wait: 0 goes straight to the futex
 
 // The producer waits until the consumer's tail reaches at least `want` (spinning a little, then on the futex)
 static inline void flush_pub(void);
@@ -84,7 +84,7 @@ static void wait_tail(uint64_t want) {
     flush_pub();   // what it waits for must be handed over
     for (uint64_t t0_ = mono_ns();;) {   // the encoder is usually close behind: wait on its tail for a short while
         uint64_t t = atomic_load_explicit(&g_tail, memory_order_acquire); if (t >= want) return;
-        if (spin_over(t0_)) break;
+        if (spin_over(t0_, &g_spin_ns)) break;
         wait_change(&g_tail, t);
     }
     g_n_waits++; uint64_t t0 = mono_ns();
@@ -151,6 +151,7 @@ typedef struct { CB_FIELD uint32_t a, b, c, d; int32_t e; uint32_t f; } r_draw; 
 typedef struct { CB_FIELD VkBuffer b; VkDeviceSize o; uint32_t n, st; } r_ind;
 typedef struct { CB_FIELD VkBuffer b, cb2; VkDeviceSize o, o2; uint32_t n, st; } r_indc;   // an indirect-count draw: the records, the count, at most n records st bytes apart
 typedef struct { CB_FIELD uint32_t first, n; const void *p; } r_vps;   // viewports or scissors
+typedef struct { CB_FIELD uint32_t n; VkSampleLocationEXT p[8]; } r_sloc;
 typedef struct { CB_FIELD uint32_t v[5]; float f[4]; } r_val;               // the one-value states
 typedef struct { CB_FIELD VkPipelineBindPoint bp; VkPipelineLayout l; uint32_t set, n; const VkWriteDescriptorSet *w; } r_push;
 typedef struct { CB_FIELD uint32_t nb, na; const VkVertexInputBindingDescription2EXT *b; const VkVertexInputAttributeDescription2EXT *a; } r_vin;
@@ -302,6 +303,9 @@ static void VKAPI_CALL e_vkCmdDispatchIndirect(VkCommandBuffer cb, VkBuffer b, V
 static void VKAPI_CALL e_vkCmdSetViewport(VkCommandBuffer cb, uint32_t first, uint32_t n, const VkViewport *v) {
     DIRECT(vkCmdSetViewport, cb, first, n, v); BEGIN(r_vps, E_vkCmdSetViewport, A8(n * sizeof *v)); r->first = first; r->n = n; r->p = cpy(&at, v, n * sizeof *v); END();
 }
+static void VKAPI_CALL e_vkCmdSetDiscardRectangleEXT(VkCommandBuffer cb, uint32_t first, uint32_t n, const VkRect2D *v) {
+    DIRECT(vkCmdSetDiscardRectangleEXT, cb, first, n, v); BEGIN(r_vps, E_vkCmdSetDiscardRectangleEXT, A8(n * sizeof *v)); r->first = first; r->n = n; r->p = cpy(&at, v, n * sizeof *v); END();
+}
 static void VKAPI_CALL e_vkCmdSetScissor(VkCommandBuffer cb, uint32_t first, uint32_t n, const VkRect2D *v) {
     DIRECT(vkCmdSetScissor, cb, first, n, v); BEGIN(r_vps, E_vkCmdSetScissor, A8(n * sizeof *v)); r->first = first; r->n = n; r->p = cpy(&at, v, n * sizeof *v); END();
 }
@@ -323,9 +327,19 @@ static void VKAPI_CALL e_vkCmdSetDepthBounds(VkCommandBuffer cb, float lo, float
 static void VKAPI_CALL e_vkCmdSetBlendConstants(VkCommandBuffer cb, const float c[4]) {
     DIRECT(vkCmdSetBlendConstants, cb, c); BEGIN(r_val, E_vkCmdSetBlendConstants, 0); memcpy(r->f, c, 16); END();
 }
+static void VKAPI_CALL e_vkCmdSetSampleMaskEXT(VkCommandBuffer cb, VkSampleCountFlagBits samples, const VkSampleMask *mask) {
+    DIRECT(vkCmdSetSampleMaskEXT, cb, samples, mask);
+    BEGIN(r_val, E_vkCmdSetSampleMaskEXT, 0);
+    r->v[0] = samples; r->v[1] = mask[0];
+    if (samples == VK_SAMPLE_COUNT_64_BIT) r->v[2] = mask[1];
+    END();
+}
+static void VKAPI_CALL e_vkCmdSetSampleLocationsEXT(VkCommandBuffer cb, const VkSampleLocationsInfoEXT *i) {   // (a grid of one pixel, at most 8 samples: vka_draw.c)
+    DIRECT(vkCmdSetSampleLocationsEXT, cb, i); BEGIN(r_sloc, E_vkCmdSetSampleLocationsEXT, 0); r->n = i->sampleLocationsCount < 8 ? i->sampleLocationsCount : 8; memcpy(r->p, i->pSampleLocations, r->n * sizeof r->p[0]); END();
+}
 static void VKAPI_CALL e_vkCmdSetLineWidth(VkCommandBuffer cb, float w) { DIRECT(vkCmdSetLineWidth, cb, w); BEGIN(r_val, E_vkCmdSetLineWidth, 0); r->f[0] = w; END(); }
-static void VKAPI_CALL e_vkCmdSetFragmentShadingRateKHR(VkCommandBuffer cb, const VkExtent2D *s, const VkFragmentShadingRateCombinerOpKHR ops[2]) {
-    DIRECT(vkCmdSetFragmentShadingRateKHR, cb, s, ops); BEGIN(r_val, E_vkCmdSetFragmentShadingRateKHR, 0); r->v[0] = s->width; r->v[1] = s->height; r->v[2] = ops[0]; r->v[3] = ops[1]; END();
+static void VKAPI_CALL e_vkCmdSetFragmentShadingRateKHR(VkCommandBuffer cb, const VkExtent2D *e, const VkFragmentShadingRateCombinerOpKHR op[2]) {
+    DIRECT(vkCmdSetFragmentShadingRateKHR, cb, e, op); BEGIN(r_val, E_vkCmdSetFragmentShadingRateKHR, 0); r->v[0] = e->width; r->v[1] = e->height; r->v[2] = op[0] | op[1] << 8; END();
 }
 static size_t info_size(const VkWriteDescriptorSet *w) {
     if (w->pImageInfo && (w->descriptorType == VK_DESCRIPTOR_TYPE_SAMPLER || w->descriptorType == VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER || w->descriptorType == VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE ||
@@ -410,6 +424,7 @@ static void run(const hdr *h) {
     case E_vkCmdDispatchBase: { C(r_draw); R.vkCmdDispatchBase(r->cb, r->a, r->b, r->c, r->d, r->f, (uint32_t)r->e); break; }
     case E_vkCmdDispatchIndirect: { C(r_ind); R.vkCmdDispatchIndirect(r->cb, r->b, r->o); break; }
     case E_vkCmdSetViewport: { C(r_vps); R.vkCmdSetViewport(r->cb, r->first, r->n, r->p); break; }
+    case E_vkCmdSetDiscardRectangleEXT: { C(r_vps); R.vkCmdSetDiscardRectangleEXT(r->cb, r->first, r->n, r->p); break; }
     case E_vkCmdSetScissor: { C(r_vps); R.vkCmdSetScissor(r->cb, r->first, r->n, r->p); break; }
     case E_vkCmdSetCullMode: { C(r_val); R.vkCmdSetCullMode(r->cb, r->v[0]); break; }
     case E_vkCmdSetFrontFace: { C(r_val); R.vkCmdSetFrontFace(r->cb, (VkFrontFace)r->v[0]); break; }
@@ -429,9 +444,11 @@ static void run(const hdr *h) {
     case E_vkCmdSetPrimitiveRestartEnable: { C(r_val); R.vkCmdSetPrimitiveRestartEnable(r->cb, r->v[0]); break; }
     case E_vkCmdSetDepthBounds: { C(r_val); R.vkCmdSetDepthBounds(r->cb, r->f[0], r->f[1]); break; }
     case E_vkCmdSetBlendConstants: { C(r_val); R.vkCmdSetBlendConstants(r->cb, r->f); break; }
+    case E_vkCmdSetSampleLocationsEXT: { C(r_sloc); VkSampleLocationsInfoEXT i = {VK_STRUCTURE_TYPE_SAMPLE_LOCATIONS_INFO_EXT, .sampleLocationsPerPixel = (VkSampleCountFlagBits)r->n, .sampleLocationGridSize = {1, 1}, .sampleLocationsCount = r->n, .pSampleLocations = r->p};
+        R.vkCmdSetSampleLocationsEXT(r->cb, &i); break; }
+    case E_vkCmdSetSampleMaskEXT: { C(r_val); R.vkCmdSetSampleMaskEXT(r->cb, (VkSampleCountFlagBits)r->v[0], &r->v[1]); break; }
+    case E_vkCmdSetFragmentShadingRateKHR: { C(r_val); VkExtent2D e = {r->v[0], r->v[1]}; const VkFragmentShadingRateCombinerOpKHR op[2] = {r->v[2] & 255, r->v[2] >> 8}; R.vkCmdSetFragmentShadingRateKHR(r->cb, &e, op); break; }
     case E_vkCmdSetLineWidth: { C(r_val); R.vkCmdSetLineWidth(r->cb, r->f[0]); break; }
-    case E_vkCmdSetFragmentShadingRateKHR: { C(r_val); VkExtent2D s = {r->v[0], r->v[1]}; VkFragmentShadingRateCombinerOpKHR ops[2] = {(VkFragmentShadingRateCombinerOpKHR)r->v[2], (VkFragmentShadingRateCombinerOpKHR)r->v[3]};
-        R.vkCmdSetFragmentShadingRateKHR(r->cb, &s, ops); break; }
     case E_vkCmdPushDescriptorSetKHR: { C(r_push); R.vkCmdPushDescriptorSetKHR(r->cb, r->bp, r->l, r->set, r->n, r->w); break; }
     case E_vkCmdSetVertexInputEXT: { C(r_vin); R.vkCmdSetVertexInputEXT(r->cb, r->nb, r->b, r->na, r->a); break; }
     case E_vkCmdPushConstants: { C(r_pc); R.vkCmdPushConstants(r->cb, r->l, r->st, r->o, r->n, r->p); break; }
@@ -489,7 +506,7 @@ static void *enc_main(void *arg) {
             // Empty: spin while the replay thread is recording (its next call comes within microseconds), then sleep until a call comes
             for (uint64_t t0 = mono_ns();;) {
                 h = atomic_load_explicit(&g_head, memory_order_acquire); if (h != t) break;
-                if (enc_spin_over(t0)) break;
+                if (spin_over(t0, &g_idle_ns)) break;
                 wait_change(&g_head, t);
             }
             if (h == t) {
@@ -551,8 +568,8 @@ void vka_enc_start(VkCommandBuffer cb) {
     if (!VKA_ENV("DM_VK_ENC", 1) || vka_gp_active || vka_nan_on() || vka_texstats_on() || !up()) { atomic_store(&g_ecb, VK_NULL_HANDLE); return; }
     int rest = VKA_ENV("DM_VK_ENC_REST", 0);   // live: from this submission
     { int bt = VKA_ENV("DM_VK_ENC_BATCH", 4096); if (rest && bt < ENC_REST_BATCH) bt = ENC_REST_BATCH; g_batch = bt < 0 ? 0 : bt > (1 << 20) ? (1 << 20) : (uint32_t)bt; }   // live: from this submission
-    { int us = VKA_ENV("DM_VK_ENC_SPIN", 200); atomic_store_explicit(&g_spin_ns, (uint64_t)(us < 0 ? 0 : us > 100000 ? 100000 : us) * 1000, memory_order_relaxed);
-      atomic_store_explicit(&g_enc_spin_ns, rest ? 0 : atomic_load_explicit(&g_spin_ns, memory_order_relaxed), memory_order_relaxed); }   // live: from this submission
+    { int us = VKA_ENV("DM_VK_ENC_SPIN", 200), id = VKA_ENV("DM_VK_ENC_IDLE", -1); us = us < 0 ? 0 : us > 100000 ? 100000 : us; if (rest) id = 0; if (id < 0) id = us; else if (id > 100000) id = 100000;   // live: from this submission
+      atomic_store_explicit(&g_spin_ns, (uint64_t)us * 1000, memory_order_relaxed); atomic_store_explicit(&g_idle_ns, (uint64_t)id * 1000, memory_order_relaxed); }
     { int tb = VKA_ENV("DM_VK_ENC_TAIL", 16384); atomic_store_explicit(&g_tail_every, tb <= 0 ? 0 : tb > (1 << 20) ? (1u << 20) : (uint32_t)tb, memory_order_relaxed); }   // live: from this submission
     atomic_store(&g_ecb, cb);
 }

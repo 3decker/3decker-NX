@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The Vulkan library's mesh stage forms the translator does not take (vk_android_build.py mesh_code, vk_android_spv.py mesh_primitive_id, mesh_plane_loads, mesh_packed_indices):
-hand-encoded mesh programs go through mesh_code, the offline translator and the SPIR-V rewrites, must pass spirv-val, and are run on the CPU (Run below: every invocation of the
+"""Mesh stage forms of Switch 2 games, with the one the translator does not take (vk_android_build.py mesh_code: scratch read back): hand-encoded mesh programs go through
+mesh_code and the offline translator, must pass spirv-val, and are run on the CPU (Run below: every invocation of the
 workgroup, in step at the barriers) for the outputs they write. Needs DMSH_TEST_XLATE like the other translator tests; SPIRV_VAL (default spirv-val on PATH) is optional."""
 import ast, collections, json, os, struct, subprocess, sys, tempfile, unittest
 from pathlib import Path
@@ -14,18 +14,17 @@ SCRATCH = 0xb800
 def mesh_code():
     """vk_android_build.py's function (the file is a script: it builds when it runs)"""
     src = (TOOLS / 'vk_android_build.py').read_text(encoding='utf-8')
-    nodes = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in ('mesh_id_passed', 'mesh_code')]
+    nodes = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == 'mesh_code']
     ns = {'struct': struct, 'collections': collections, 'dmsh_ampere': dmsh_ampere, 'spv': spv}
     exec(compile(ast.Module(nodes, []), 'vk_android_build.py', 'exec'), ns)
     return ns['mesh_code']
 
 
-def record(code, scratch=0, primitive_id=False):
+def record(code, scratch=0):
     """A package record of a mesh program: its code, then its second header, and an NVN2 control section"""
     ctl = bytearray(0x100); struct.pack_into('<II', ctl, 0, dmsh_ampere.CTL_MAGIC, dmsh_ampere.CTL_VERSION)
-    second = bytearray(0x80); second[0x35] = int(primitive_id)
     struct.pack_into('<I', ctl, 0x38, len(code)); struct.pack_into('<H', ctl, 0x5c, scratch); struct.pack_into('<I', ctl, 0x64, len(code))
-    return b'BTCDBTCD' + bytes(0x30) + code + bytes(second) + bytes(ctl)
+    return b'BTCDBTCD' + bytes(0x30) + code + bytes(0x80) + bytes(ctl)
 
 
 class Run:
@@ -50,7 +49,7 @@ class Run:
     def load(self, p, lane):
         b = self.builtin.get(p[0])
         if b is not None and self.m.vars[p[0]][1] == spv.SC_INPUT:
-            v = {spv.BUILTIN_LOCAL_INVOCATION_INDEX: lane, 41: lane, 26: [self.group, 0, 0]}.get(b, 0)
+            v = {29: lane, 41: lane, 26: [self.group, 0, 0]}.get(b, 0)
             return v[p[1]] if len(p) > 1 and isinstance(v, list) else v
         return self.mem.get(p if self.m.vars.get(p[0], (0, 7))[1] != 7 else (lane, *p), 0)
 
@@ -92,7 +91,7 @@ class MeshStage(unittest.TestCase):
     LAYOUT = [64, 40, 64, 0, 1, 2, 3, 4, 5]   # 64 vertices of 6 planes: vertex v at (v / 32) x 0x300 + plane x 0x80 + (v % 32) x 4; 0x600 bytes
 
     def build(self, code, mesh, rec, **facts):
-        """→ (the module after the rewrites, the job, the program's bytes the translator got)"""
+        """→ (the module, the job, the program's bytes the translator got)"""
         d = tempfile.TemporaryDirectory(prefix='mesh_stage_'); self.addCleanup(d.cleanup); w = Path(d.name)
         (w / 'k.bin').write_bytes(code)
         j = dict(key='k', stage='ms', code=str(w / 'k.bin'), arch='sm86', tex={}, img={}, attr={}, fout={}, debug=True, subgroup_size=64, ssbo_align=64, gs_passthrough=False,
@@ -101,10 +100,7 @@ class MeshStage(unittest.TestCase):
         (w / 'jobs.json').write_text(json.dumps([j]))
         r = subprocess.run([os.environ['DMSH_TEST_XLATE'], str(w / 'jobs.json'), str(w)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        m = spv.Module((w / 'k.spv').read_bytes()); mw = j.get('mesh_work') or {}
-        if 'plane_loads' in mw: self.assertGreater(spv.mesh_plane_loads(m, *mw['plane_loads']), 0)
-        if 'packed' in mw: spv.mesh_packed_indices(m, mw['packed'])
-        if 'primitive_id' in mw: spv.mesh_primitive_id(m, *mw['primitive_id'])
+        m = spv.Module((w / 'k.spv').read_bytes())
         if VAL:
             (w / 'o.spv').write_bytes(m.data())
             v = subprocess.run([VAL, '--target-env', 'vulkan1.3', str(w / 'o.spv')], capture_output=True, text=True)
@@ -122,7 +118,7 @@ class MeshStage(unittest.TestCase):
     def test_a_program_without_the_forms_is_left_as_it_is(self):
         code = program(stage(STAGE_LOAD, HEADER, rd=1), stage(STAGE_STORE, PLANES, rb=1), stage(STAGE_STORE, INDICES, rb=1, imm=4), stage(STAGE_STORE, COUNTS, rb=1, imm=3))
         _, j, got = self.build(code, self.LAYOUT, record(code, 0x800))
-        self.assertEqual(got, code); self.assertNotIn('mesh_work', j); self.assertEqual(j['shared'], 0)
+        self.assertEqual(got, code); self.assertEqual(j['shared'], 0)
 
     def test_reads_its_vertices_back(self):
         """Vertex 0's x = the group's index; read back into vertex 37's y (chunk 1), which is read back into vertex 5's w. An unwritten word reads the plane's default (w: 1.0)"""
@@ -131,7 +127,6 @@ class MeshStage(unittest.TestCase):
                        stage(STAGE_STORE, PLANES, rb=2, imm=at(37, 1)), stage(STAGE_LOAD, PLANES, rd=3, imm=at(37, 1)), stage(STAGE_STORE, PLANES, rb=3, imm=at(5, 3)),
                        stage(STAGE_LOAD, PLANES, rd=4, imm=at(63, 3)), stage(STAGE_STORE, PLANES, rb=4, imm=at(6, 0)), stage(STAGE_STORE, COUNTS, rb=1, imm=3))
         m, j, _ = self.build(code, self.LAYOUT, record(code))
-        self.assertEqual(j['mesh_work'], {'plane_loads': [6, 64]})
         p = self.position(m, Run(m, 32, group=0x1234))
         self.assertEqual((p[0, 0], p[37, 1], p[5, 3], p[6, 0]), (0x1234, 0x1234, 0x1234, 0x3f800000))
         self.assertEqual((p[5, 1], p[7, 3]), (0, 0x3f800000))
@@ -140,7 +135,7 @@ class MeshStage(unittest.TestCase):
         base = program(stage(STAGE_LOAD, HEADER, rd=1), stage(STAGE_STORE, PLANES, rb=1), stage(STAGE_STORE, COUNTS, rb=1, imm=3))
         code = program(stage(STAGE_LOAD, HEADER, rd=1), stage(STAGE_STORE, SCRATCH, rb=1, imm=0x600), stage(STAGE_STORE, PLANES, rb=1), stage(STAGE_STORE, COUNTS, rb=1, imm=3))
         m, j, _ = self.build(code, self.LAYOUT, record(code, 0x100)); b, _, _ = self.build(base, self.LAYOUT, record(base))
-        self.assertEqual(j['shared'], 0); self.assertNotIn('mesh_work', j)
+        self.assertEqual(j['shared'], 0)
         self.assertEqual(self.position(m, Run(m, 32, 7)), self.position(b, Run(b, 32, 7)))
 
     def test_scratch_read_back(self):
@@ -154,7 +149,6 @@ class MeshStage(unittest.TestCase):
         """[4 + 3] = big-endian 00 01 02 .., primitive 0's three indices and primitive 1's first; the count byte's own store stays as it was"""
         code = program(stage(STAGE_LOAD, HEADER, rd=1), stage(STAGE_STORE, PLANES, rb=1), stage(STAGE_STORE, COUNTS, rb=1, imm=7), stage(STAGE_STORE, COUNTS, rb=1, imm=3))
         m, j, _ = self.build(code, self.LAYOUT, record(code))
-        self.assertEqual(j['mesh_work'], {'packed': 128})
         r = Run(m, 32, group=0x05060702)   # the count is its low byte: 2
         i = self.out(m, r, 5296)
         self.assertEqual([i[0, c] for c in range(3)] + [i[1, 0]], [5, 6, 7, 2])
@@ -166,26 +160,20 @@ class MeshStage(unittest.TestCase):
         base = 0x600; at = lambda t, n: base + t // 32 * 0x180 + n * 0x80 + t % 32 * 4
         code = program(stage(STAGE_LOAD, HEADER, rd=1), stage(STAGE_STORE, PLANES, rb=1), stage(STAGE_STORE, PLANES, rb=1, imm=at(3, 0)), stage(STAGE_STORE, PLANES, rb=1, imm=at(39, 0)),
                        stage(STAGE_STORE, PLANES, rb=1, imm=at(4, 1)), stage(STAGE_STORE, COUNTS, rb=1, imm=3))
-        mesh = self.LAYOUT + [-1, -3, 8, 9]
-        id_rec = record(code, primitive_id=True); m, j, _ = self.build(code, mesh, id_rec, pair=['p'])
-        self.assertEqual(j['mesh_work'], {'primitive_id': [0, 3, 40, 32]})
-        var = next(v for v, d in m.decos.items() if d.get(spv.DEC_LOCATION) == [spv.MESH_ID_LOC]); r = Run(m, 32, group=77)
-        self.assertEqual({k[1:]: v for k, v in r.mem.items() if k[0] == var}, {(t, 0): 77 if t in (3, 39) else 0 for t in range(40)})
-        # another system value (-3 without the id's bit), pixel shaders that are not known, and ones that do not read it
-        for rec, facts in ((record(code), dict(pair=['p'])), (id_rec, {}), (id_rec, dict(pair=[])), (id_rec, dict(pair=['p'], prim_id=0))):
-            _, j, _ = self.build(code, mesh, rec, **facts); self.assertNotIn('mesh_work', j)
+        m, _, _ = self.build(code, self.LAYOUT + [-1, -4, 8, 9], record(code)); r = Run(m, 32, group=77)
+        self.assertEqual({k[0]: v for k, v in self.out(m, r, 7).items() if v}, {3: 77, 39: 77})
 
     def test_resident_evil_requiem_shapes(self):
         """The layouts of Resident Evil Requiem's five programs that 1.7.4 refused (from the tables Swap2-Native published), in programs written here: there is no copy of the game"""
         # 8226b99f0a5c4a4d, 94691abe248e584d: position alone, its copy from byte 0x800 on, right after 128 vertices of 4 planes. bc0b46283eb5c84d: 6 planes and 4 values a primitive,
-        # the copy from 0x1000 on. Nothing reads the copy: the planes and the indices are as without it
+        # the copy from 0x1000 on. The copy names the same vertices (VertexRecords): the planes and the indices are as without it
         for mesh, start, words in (([128, 128, 128, 0, 1, 2, 3], 0x800, 4), ([128, 64, 128, 0, 1, 2, 3, 4, 5, -1, 8, 9, 10, 11], 0x1000, 6)):
             head, tail = [stage(STAGE_LOAD, HEADER, rd=1)], [stage(STAGE_STORE, INDICES, rb=1, imm=4), stage(STAGE_STORE, COUNTS, rb=1, imm=3)]
             planes = [stage(STAGE_STORE, PLANES, rb=1, imm=p * 0x80 + 4 * v) for v in (0, 31) for p in range(words)]
-            copy = [stage(STAGE_STORE, SCRATCH, rb=1, imm=start + v * 4 * words + 4 * p) for v in (0, 31, 127) for p in range(words)]
+            copy = [stage(STAGE_STORE, SCRATCH, rb=1, imm=start + v * 4 * words + 4 * p) for v in (0, 31) for p in range(words)]
             base, code = program(*head, *planes, *tail), program(*head, *planes, *copy, *tail)
             m, j, _ = self.build(code, mesh, record(code, 128 * 4 * words)); b, _, _ = self.build(base, mesh, record(base))
-            self.assertEqual(j['shared'], 0); self.assertNotIn('mesh_work', j)
+            self.assertEqual(j['shared'], 0)
             r, q = Run(m, 32, 7), Run(b, 32, 7)
             self.assertEqual(self.position(m, r), self.position(b, q)); self.assertEqual(self.position(m, r)[31, 3], 7)
             self.assertEqual(self.out(m, r, 5296), self.out(b, q, 5296))
@@ -195,10 +183,9 @@ class MeshStage(unittest.TestCase):
                        *[stage(STAGE_LOAD, PLANES, rd=2 + i, imm=at(v, p)) for i, (v, p) in enumerate(((0, 0), (33, 1), (127, 3)))],
                        *[stage(STAGE_STORE, PLANES, rb=2 + i, imm=at(5, i)) for i in range(3)], stage(STAGE_STORE, PLANES, rb=1, imm=0x800 + 125 // 32 * 0x80 + 125 % 32 * 4),
                        stage(STAGE_STORE, COUNTS, rb=1, imm=3))
-        m, j, _ = self.build(code, [128, 126, 128, 0, 1, 2, 3, -1, -3], record(code, primitive_id=True), pair=['p'])
-        self.assertEqual(j['mesh_work'], {'plane_loads': [4, 128], 'primitive_id': [0, 1, 126, 32]})
+        m, j, _ = self.build(code, [128, 126, 128, 0, 1, 2, 3, -1, -4], record(code))
         r = Run(m, 32, group=9); p = self.position(m, r); self.assertEqual([p[5, i] for i in range(3)], [9, 9, 9])
-        var = next(v for v, d in m.decos.items() if d.get(spv.DEC_LOCATION) == [spv.MESH_ID_LOC]); self.assertEqual({k[1]: v for k, v in r.mem.items() if k[0] == var and v}, {125: 9})
+        self.assertEqual({k[0]: v for k, v in self.out(m, r, 7).items() if v}, {125: 9})
 
 
 class SizeQuery(unittest.TestCase):
@@ -236,29 +223,6 @@ class SizeQuery(unittest.TestCase):
 
     def test_another_use_is_refused(self):
         with self.assertRaises(ValueError): spv.separate_size_queries(spv.Module(self.module(True, more=True)))
-
-
-class PrimitiveIdInput(unittest.TestCase):
-    """vk_android_spv.py primitive_id_input: a pixel shader's PrimitiveId, written here, read from the mesh programs' per-primitive location"""
-    def module(self, builtin=7):
-        ins = []
-        def e(op, *w): ins.append([(len(w) + 1) << 16 | op, *w])
-        e(17, 1); e(17, 2); e(14, 0, 1); e(15, 4, 1, *spv.lit_string('main'), 2, 3); e(16, 1, 7); e(5, 2, *spv.lit_string('primitive_id'))
-        e(71, 2, 11, builtin); e(71, 2, 14); e(71, 3, 30, 0)
-        e(19, 4); e(33, 5, 4); e(21, 6, 32, 1); e(32, 7, 1, 6); e(32, 8, 3, 6); e(59, 7, 2, 1); e(59, 8, 3, 3)
-        e(54, 4, 1, 0, 5); e(248, 9); e(61, 6, 10, 2); e(128, 6, 11, 10, 10); e(62, 3, 11); e(253); e(56)
-        return spv.Module(struct.pack('<5I', spv.MAGIC, 0x10500, 0, 12, 0) + b''.join(struct.pack(f'<{len(x)}I', *x) for x in ins))
-
-    def test_read_from_the_location(self):
-        m = self.module(); self.assertTrue(spv.primitive_id_input(m)); self.assertEqual(spv.per_primitive_inputs(m, {spv.MESH_ID_LOC}), [spv.MESH_ID_LOC])
-        spv.strip_unused_caps(m)
-        var = m.io(spv.SC_INPUT)[spv.MESH_ID_LOC][0]; self.assertNotIn(2, m.vars)
-        self.assertEqual({k: v for k, v in Run(m, 1, mem={(var, 0): 21}).mem.items() if k[0] == 3}, {(3,): 42})
-        if VAL:
-            r = subprocess.run([VAL, '--target-env', 'vulkan1.3'], input=m.data(), capture_output=True); self.assertEqual(r.returncode, 0, r.stderr)
-
-    def test_a_shader_that_does_not_read_it(self):
-        m = self.module(builtin=17); d = m.data(); self.assertFalse(spv.primitive_id_input(m)); self.assertEqual(m.data(), d)   # (SampleId is another built-in)
 
 
 class ConstantBase(unittest.TestCase):

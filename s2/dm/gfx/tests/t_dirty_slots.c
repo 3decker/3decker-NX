@@ -87,6 +87,39 @@ static void cache_slot_reuse(void) {
     munmap(m, 4 * pg);
 }
 
+// A check that skips groups of pages with nothing newer than its stamp answers as a look at every page does
+extern int nvn_dirty_groups;
+static void groups(void) {
+    enum { PAGES = 700, TEXTURES = 40 };
+    size_t pg = (size_t)getpagesize(); static uint64_t wrote[PAGES]; int bad = 0, dirty = 0;
+    uint8_t *m = mmap(NULL, PAGES * pg, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    if (m == MAP_FAILED) { perror("mmap"); exit(2); }
+    nvn_dirty_add_range(m, PAGES * pg);
+    struct { int at, n; uint64_t stamp; } t[TEXTURES]; srand(789);
+    for (int round = 0; round < 1000; round++) {
+        int k = rand() % TEXTURES;
+        if (round < TEXTURES) k = round;
+        t[k].at = rand() % PAGES; t[k].n = 1 + rand() % (PAGES - t[k].at);
+        t[k].stamp = nvn_dirty_now(); nvn_dirty_protect(m + t[k].at * pg, t[k].n * pg);   // uploaded
+        if (round < TEXTURES) continue;
+        for (int w = rand() % 3; w > 0; w--) { int p = rand() % PAGES; uint64_t before = nvn_dirty_now(); m[p * pg]++; if (nvn_dirty_now() != before) wrote[p] = nvn_dirty_now(); }
+        for (int i = 0; i < TEXTURES; i++) {
+            nvn_dirty_groups = 0;   // DM_VK_DIRTY_GROUPS=0: the pages themselves
+            int f = -1, l = -1; for (int p = t[i].at; p < t[i].at + t[i].n; p++) {
+                int one = nvn_dirty_since(m + p * pg, pg, t[i].stamp);   // (a fault releases a run of pages, so more than the written one may count)
+                bad += wrote[p] > t[i].stamp && !one;
+                if (one) { if (f < 0) f = p; l = p; }
+            }
+            nvn_dirty_groups = 1;
+            size_t lo, hi; int d = nvn_dirty_bounds_since(NULL, m + t[i].at * pg, t[i].n * pg, t[i].stamp, &lo, &hi);
+            bad += d != (f >= 0) || nvn_dirty_since(m + t[i].at * pg, t[i].n * pg, t[i].stamp) != d || (d && (lo != (f - t[i].at) * pg || hi != (l + 1 - t[i].at) * pg));
+            dirty += d;
+        }
+    }
+    EXPECT("groups: answers other than a look at every page", 0, bad);
+    EXPECT("groups: both answers came up", 1, dirty > 1000 && dirty < 960 * TEXTURES - 1000);
+    nvn_dirty_remove_range(m); munmap(m, PAGES * pg);
+}
 int main(void) {    crash_install();
 
     for (int i = 0; i < 65; i++) {
@@ -185,5 +218,6 @@ int main(void) {    crash_install();
         pthread_join(th, NULL);
     }
     cache_slot_reuse();
+    groups();
     return g_fail != 0;
 }

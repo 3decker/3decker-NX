@@ -134,13 +134,15 @@ static inline __attribute__((always_inline)) int walk(const vka_bstate *s, const
                 break; }
             case DMSH_VK_KIND_TEX: case DMSH_VK_KIND_TBUF: case DMSH_VK_KIND_TEX_UBO: case DMSH_VK_KIND_TEX_C2A: {
                 uint32_t word = b->kind == DMSH_VK_KIND_TEX_UBO && !noslot ? (uint32_t)ubo_word(s, st, reg, b->off + ubo_elem(b, k), 4, rd, ctx) : 0;
-                // A handle in two words is their OR in the shader, and either word may hold the texture (Unreal Engine 5: the sampler's word first in a third of its lights' handles)
+                // A handle in two words, one with the texture's ID and one with the sampler's, in either order (Unreal Engine 5: the sampler's first in a third of its lights' handles):
+                // the first is the texture's unless it names none and the second does. Not the OR of both: a shader may mask two whole handles, and the library does not say so
                 int two = b->kind == DMSH_VK_KIND_TEX_UBO && !noslot && b->skind == DMSH_VK_KIND_SAMP_UBO && cnt == 1 && !(b->flags & DMSH_VK_BF_SAMP_RAW) && (b->sreg != reg || b->soff != b->off);
-                if (two) word |= (uint32_t)ubo_word(s, st, b->sreg, b->soff, 4, rd, ctx);
+                uint32_t sword = two ? (uint32_t)ubo_word(s, st, b->sreg, b->soff, 4, rd, ctx) : 0;
+                if (two && !(word & 0xfffff) && (sword & 0xfffff)) { uint32_t w = word; word = sword; sword = w; }
                 int tid = b->kind == DMSH_VK_KIND_TEX_UBO ? ubo_tex_id(s, word)
                         : b->kind == DMSH_VK_KIND_TEX_C2A ? texture_id(vka_c2_handle(ids, st, b->off + 8u * k), layout)
                         : noslot ? 0 : texture_id(vka_tex_slot(ids, st, (unsigned)reg), layout);
-                int sid = two ? ubo_samp_id(s, word) : b->skind ? samp_of(s, ids, layout, st, b, k, 0, &raw_sampler, rd, ctx) : 0;
+                int sid = two ? ubo_samp_id(s, sword) : b->skind ? samp_of(s, ids, layout, st, b, k, 0, &raw_sampler, rd, ctx) : 0;
                 if ((word >> 20) && b->skind == DMSH_VK_KIND_SAMP) {
                     // SeparateSamplerHandle ORs the two guest words (TextureHandle.ReadPackedId).
                     // The separate sampler already carries its host pool base. Combine local IDs first.
@@ -233,7 +235,7 @@ static uint32_t driver_handle(const vka_bstate *s, uint64_t h, int pool, enum di
 static int c0_ssbo_base(int st) { return st == 0 ? DMSH_C0_SSBO_VS : st == 1 ? DMSH_C0_SSBO_PS : st == 2 ? DMSH_C0_SSBO_GS : st == 5 ? DMSH_C0_SSBO_CS : st == 6 ? DMSH_C0_SSBO_TS : st == 7 ? DMSH_C0_SSBO_MS : -1; }
 
 // The pixel stage's sample table (nvn_mtl.m c0_sample_rows): one byte per sample, x in the low nibble and y in the high one in 1/16 pixel, at Vulkan's standard sample locations
-static void c0_sample_rows(uint8_t *d, uint32_t samples) {
+static void c0_sample_rows(uint8_t *d, uint32_t samples, const uint8_t *own) {
     static const uint8_t pos[5][16] = {
         {0x88},
         {0xCC, 0x44},
@@ -244,7 +246,7 @@ static void c0_sample_rows(uint8_t *d, uint32_t samples) {
     if (samples < 1 || samples > 16 || (samples & (samples - 1))) samples = 1;
     int l = __builtin_ctz(samples);
     uint32_t info[4] = {samples - 1, (uint32_t)l, 0, 0};
-    memcpy(d + DMSH_C0_SAMPLE_TABLE, pos[l], DMSH_C0_SAMPLE_BYTES); memcpy(d + DMSH_C0_SAMPLE_INFO, info, sizeof info);
+    memcpy(d + DMSH_C0_SAMPLE_TABLE, pos[l], DMSH_C0_SAMPLE_BYTES); if (own && samples <= 8) memcpy(d + DMSH_C0_SAMPLE_TABLE, own, samples); memcpy(d + DMSH_C0_SAMPLE_INFO, info, sizeof info);
 }
 
 size_t vka_drv_size(int st, int bank) { return bank == DMSH_PUSH_BANK ? nvn_push_size(st == 5) : DMSH_DRV_SIZE; }
@@ -263,13 +265,20 @@ void vka_drv_fill_stage(const vka_bstate *s, int st, int bank, int pool, uint8_t
     if (bank == DMSH_PUSH_BANK) { memcpy(d, st == 5 ? s->push.compute : s->push.graphics, nvn_push_size(st == 5)); return; }
     memset(d, 0, DMSH_DRV_SIZE);
     if (bank == 0) {
+        // The NVN2 graphics stage records follow the mesh storage table.
+        static const uint16_t msg[] = {0x870, 0x8b0, 0x8a0, 0x880, 0x890, 0, 0x8c0, 0x8d0};
+        _Static_assert(DMSH_C0_SSBO_MS + DMSH_C0_ROW * DMSH_C0_SSBO_SLOTS == 0x870 &&
+                       DMSH_C0_MESH_GROUPS == 0x8e0 && DMSH_C0_MESH_GROUPS + 12 <= DMSH_DRV_SIZE, "graphics message rows");
+        if ((unsigned)st < sizeof msg / sizeof msg[0] && st != 5 && (s->message_bound & (1u << st)))
+            memcpy(d + msg[st], &s->message[st], sizeof s->message[st]);
         int base = c0_ssbo_base(st);
         if (base >= 0) for (int r = 0; r < DMSH_C0_SSBO_SLOTS; r++) {
             uint64_t a = s->ssbo[st][r].addr; uint32_t n = (uint32_t)s->ssbo[st][r].size;
             memcpy(d + base + DMSH_C0_ROW * r, &a, 8); memcpy(d + base + DMSH_C0_ROW * r + 8, &n, 4);
         }
-        if (st != 5) { const float max_point = 2047.0f; memcpy(d + DMSH_C0_POINT_SIZE, &max_point, 4); memcpy(d + DMSH_C0_BASE_INSTANCE, &s->base_instance, 4); }
-        if (st == 1) c0_sample_rows(d, s->samples);
+        if (st != 5) { const float max_point = 2047.0f; memcpy(d + DMSH_C0_POINT_SIZE, &max_point, 4); memcpy(d + DMSH_C0_BASE_INSTANCE, &s->base_instance, 4);
+                       memcpy(d + DMSH_C0_DRAW_NUMBER, &s->draw_number, 4); memcpy(d + DMSH_C0_MESH_GROUPS, s->mesh_groups, sizeof s->mesh_groups); }
+        if (st == 1) c0_sample_rows(d, s->samples, s->own_pos ? s->sample_pos : NULL);
         if (st == 5) {
             memcpy(d + DMSH_C0_DISPATCH, s->dispatch, 12);
             // NVN2's compute driver segment keeps the counts at c0 + 4 too (x, y, z), below the per-shader layout the translator remaps from 0x10 (InstEmitAmpere.AMapC0):
@@ -279,12 +288,58 @@ void vka_drv_fill_stage(const vka_bstate *s, int st, int bank, int pool, uint8_t
                 uint64_t a = s->ubo[5][r].addr; uint32_t n = (uint32_t)s->ubo[5][r].size;
                 memcpy(d + DMSH_C0_CS_UBO + DMSH_C0_ROW * r, &a, 8); memcpy(d + DMSH_C0_CS_UBO + DMSH_C0_ROW * r + 8, &n, 4);
             }
+            // The bound acceleration structures, where the translator puts a compute shader's rows for them (InstEmitAmpere.cs AMapC0), after every other row of c0
+            _Static_assert(DMSH_C0_MESH_GROUPS + 12 <= 0x900 && 0x900 + 8 * 32 <= DMSH_DRV_SIZE, "compute acceleration rows");
+            if (s->accel_bound[5]) memcpy(d + 0x900, s->accel[5], sizeof s->accel[5]);
         }
     } else if (bank == 2) {
         if (!vka_direct_pools) driver_c2(s, st, pool, d, RECORDED);
         else if (all_local) driver_c2(s, st, pool, d, LOCAL);
         else driver_c2(s, st, pool, d, RESOLVED);
+        // NVN2 uses the rows following its 32 separate samplers for full
+        // addresses. Preserve the wider legacy sampler table on unbound rows.
+        _Static_assert(DMSH_C2_SAMP + DMSH_C2_ROW * 32 == 0x668 &&
+                       0x668 + 32 * 8 <= DMSH_DRV_SIZE, "acceleration address table");
+        if (st != 5) for (uint32_t mask = s->accel_bound[st]; mask; mask &= mask - 1) {
+            int slot = __builtin_ctz(mask);
+            memcpy(d + 0x668 + 8 * slot, &s->accel[st][slot], 8);
+        }
     }
+}
+
+// A material change moves a few of a stage's 300 handles, and each such draw made all 2.5 KB of c2 again and compared them. Only the rows of handles that changed are made
+_Static_assert(DMSH_C2_IMG == DMSH_C2_TEX + DMSH_C2_ROW * 32, "an image row is the row of the combined texture slot 32 further");
+static int c2_row(uint8_t *d, uint32_t v) { if (!memcmp(d, &v, 4)) return 0; memcpy(d, &v, 4); return 1; }
+static int c2_tex_row(const vka_bstate *s, int st, int r, int pool, enum direct_layout layout, uint8_t *d) {   // as driver_c2 leaves it
+    uint64_t im = r >= 32 && r - 32 < DMSH_C2_IMG_SLOTS ? s->img[st][r - 32] : 0, tx = r < DMSH_C2_TEX_SLOTS ? s->tex[st][r] : 0;
+    return c2_row(d + DMSH_C2_TEX + DMSH_C2_ROW * r, im ? driver_handle(s, im, 0, layout) : driver_handle(s, tx, tx ? pool : 0, layout));
+}
+int vka_drv_c2(const vka_bstate *s, int st, int pool, int all_local, vka_c2_src *f, uint8_t *d) {
+    enum direct_layout layout = !vka_direct_pools ? RECORDED : all_local ? LOCAL : RESOLVED;
+    const uint64_t *tx = s->tex[st], *im = s->img[st], *sm = s->samp[st];
+    int changed = 0;
+    if (!f->valid || f->pool != pool || f->layout != (int)layout || s->accel_bound[st] || (pool && (f->tex_base != s->tex_base || f->samp_base != s->samp_base))) {
+        uint8_t next[DMSH_DRV_SIZE];
+        vka_drv_fill_stage(s, st, 2, pool, next, all_local);
+        changed = !f->valid || memcmp(d, next, sizeof next);
+        if (changed) memcpy(d, next, sizeof next);
+        *f = (vka_c2_src){.valid = !s->accel_bound[st], .pool = pool, .layout = layout, .tex_base = s->tex_base, .samp_base = s->samp_base};
+        memcpy(f->tex, tx, sizeof f->tex); memcpy(f->samp, sm, sizeof f->samp); memcpy(f->img, im, sizeof f->img);
+        return changed;
+    }
+    enum { RUN = 8 };   // handles compared at once: a cache line
+    for (int b = 0; b < VKA_NTEX; b += RUN) if (memcmp(f->tex + b, tx + b, RUN * sizeof *tx)) for (int r = b; r < b + RUN; r++) if (f->tex[r] != tx[r]) {
+        f->tex[r] = tx[r];
+        if (r < DMSH_C2_TEX_SLOTS) changed |= c2_tex_row(s, st, r, pool, layout, d);
+        if (r >= DMSH_SEPTEX_SLOT0) changed |= c2_row(d + DMSH_C2_SEPTEX + DMSH_C2_ROW * (r - DMSH_SEPTEX_SLOT0), driver_handle(s, tx[r], pool, layout));
+    }
+    for (int b = 0; b < DMSH_C2_IMG_SLOTS; b += RUN) if (memcmp(f->img + b, im + b, RUN * sizeof *im)) for (int r = b; r < b + RUN; r++) if (f->img[r] != im[r]) {
+        f->img[r] = im[r]; changed |= c2_tex_row(s, st, r + 32, pool, layout, d);
+    }
+    for (int b = 0; b < DMSH_C2_SEP_SLOTS; b += RUN) if (memcmp(f->samp + b, sm + b, RUN * sizeof *sm)) for (int r = b; r < b + RUN; r++) if (f->samp[r] != sm[r]) {
+        f->samp[r] = sm[r]; changed |= c2_row(d + DMSH_C2_SAMP + DMSH_C2_ROW * r, driver_handle(s, sm[r], pool, layout));
+    }
+    return changed;
 }
 
 void vka_drv_fill(const vka_bstate *s, int st, int bank, int pool, uint8_t *d) {

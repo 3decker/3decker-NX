@@ -112,9 +112,18 @@ int main(int argc, char **argv) {
     vka_tf_record record;
     vka_tf_layout layout;
     int gs = argc == 3 && !strcmp(argv[2], "geometry");
-    if (argc == 2 || gs) {
+    int switch2 = argc == 3 && !strncmp(argv[2], "switch2", 7);
+    if (switch2) {
+        uint8_t table[600]; uint32_t size;
+        gs = !strcmp(argv[2], "switch2-geometry");
+        if (fread(ctl, 1, 0xd8, stdin) != 0xd8 || fread(&size, 4, 1, stdin) != 1 || size > sizeof table || fread(table, 1, size, stdin) != size) return 1;
+        if (!vka_tf_stage_layout(key, ctl, 0xd8, table, size, &layout)) return 2;
+        memcpy(record.key, key, sizeof key);
+        record.layout = layout;
+        if (!vka_tf_restore_layout(&record, sizeof record)) return 5;
+    } else if (argc == 2 || gs) {
         if (fread(ctl, 1, sizeof ctl, stdin) != sizeof ctl) return 1;
-        if (!vka_tf_stage_layout(key, ctl, sizeof ctl, &layout)) return 2;
+        if (!vka_tf_stage_layout(key, ctl, sizeof ctl, NULL, 0, &layout)) return 2;
         memcpy(record.key, key, sizeof key);
         record.layout = layout;
         if (fwrite(&record, sizeof record, 1, stdout) != 1) return 1;
@@ -133,14 +142,14 @@ int main(int argc, char **argv) {
             }
         }
         if (rc < 0 || !have_key) return 1;
-        if (!vka_tf_stage_layout(key, NULL, 0, &layout)) return 2;
+        if (!vka_tf_stage_layout(key, NULL, 0, NULL, 0, &layout)) return 2;
     } else return 1;
     size_t n = fread(words, sizeof *words, 1024, stdin), out_n;
     char err[160];
     vka_tf_geometry g;
     uint32_t *out = gs ? vka_tf_gs_spv(words, n, &layout, &g, &out_n, err, sizeof err)
                        : vka_tf_spv(words, n, &layout, &out_n, err, sizeof err);
-    if (gs && out && (g.input != 3 || g.primitive != 3 || g.max_vertices != 4)) return 6;
+    if (gs && !switch2 && out && (g.input != 3 || g.primitive != 3 || g.max_vertices != 4)) return 6;
     if (!out) { fprintf(stderr, "%s", err); return 3; }
     FILE *f = fopen(argv[1], "wb");
     if (!f) return 4;
@@ -212,6 +221,50 @@ class TransformFeedback(unittest.TestCase):
                 result = rewrite(source, 'vulkan1.1')
                 self.assertEqual(result.returncode, 3)
                 self.assertIn(why, result.stderr.decode())
+
+    def test_switch2_table(self):
+        """NVN2 keeps the layout in a table behind the control section: locations, first components and counts for each buffer"""
+        def table(buffers, streams=None, raw=0, version=1):
+            ctl = bytearray(0xd8)
+            struct.pack_into('<II', ctl, 0, 0x98761234, 0xc9)
+            ctl[0x54], ctl[0xa7] = len(buffers), raw
+            t = struct.pack('<I', version) + b''.join(struct.pack('<H', stride) for stride, _ in buffers)
+            t += bytes(streams or [0] * len(buffers)) + bytes(len(outs) for _, outs in buffers)
+            for _, outs in buffers: t += b''.join(bytes(o[i] for o in outs) for i in range(3))
+            return bytes(ctl) + struct.pack('<I', len(t)) + t
+
+        def lanes(asm, location):
+            """the components stored from an output, in order"""
+            output = re.search(rf'OpDecorate (%\d+) Location {location}\b', asm)[1]
+            loads = re.findall(rf'(%\d+) = OpLoad %\d+ {output}\b', asm)
+            return [int(lane) for value, lane in re.findall(r'OpCompositeExtract %\d+ (%\d+) (\d)', asm) if value in loads]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp); self.build_driver(d); out = d / 'capture.spv'
+            vertex, geometry = (subprocess.check_output(['spirv-as', '--target-env', 'vulkan1.1', '-o', '-', '-'], input=x.encode()) for x in (VERTEX, GEOMETRY))
+
+            def rewrite(head, module=vertex, mode='switch2'):
+                code = subprocess.run([d / 'rewrite', out, mode], input=head + module, capture_output=True).returncode
+                if code: return code
+                subprocess.run(['spirv-val', '--target-env', 'vulkan1.1', out], check=True)
+                return subprocess.check_output(['spirv-dis', '--raw-id', out], text=True)
+
+            gap2 = 0xfc   # -4 leaves out two components
+            asm = rewrite(table([(12, [(0x22, 0, 3)]), (28, [(0x20, 1, 2), (gap2, 0, 2), (0x21, 3, 1)])]))
+            self.assertEqual([lanes(asm, i) for i in range(3)], [[1, 2], [3], [0, 1, 2]])
+            uint = re.search(r'(%\d+) = OpTypeInt 32 0\b', asm)[1]
+            constants = {k: int(v) for k, v in re.findall(rf'(%\d+) = OpConstant {uint} (\d+)\b', asm)}
+            second = re.search(r'OpDecorate (%\d+) Binding 386\b', asm)[1]
+            words = [constants[re.search(rf'{i} = OpIAdd {uint} %\d+ (%\d+)', asm)[1]] for i in re.findall(rf'OpAccessChain %\d+ {second} %\d+ (%\d+)', asm)]
+            self.assertEqual(words, [0, 1, 4])   # the gap keeps its place
+            asm = rewrite(table([(12, [(0x20 + 4 * 1 + 2, 0, 1), (0xff, 0, 1), (0x20, 0, 1)])], raw=1))
+            self.assertEqual([lanes(asm, i) for i in (0, 1)], [[0], [2]])
+            self.assertIn('OpEmitVertex', rewrite(table([(4, [(0x20, 0, 1)])]), geometry, 'switch2-geometry'))
+            for why, head in (('position', table([(16, [(0, 0, 4)])])), ('stream', table([(4, [(0x20, 0, 1)])], [1])), ('fifth component', table([(8, [(0x20, 3, 2)])])),
+                              ('stride', table([(4, [(0x20, 0, 2)])])), ('no buffer', table([]))):
+                with self.subTest(why=why): self.assertEqual(rewrite(head), 2)
+            cut = table([(4, [(0x20, 0, 1)])]); size = struct.unpack_from('<I', cut, 0xd8)[0]
+            self.assertEqual(rewrite(cut[:0xd8] + struct.pack('<I', size - 1) + cut[0xdc:-1]), 2)
 
     def test_capture_streams(self):
         with tempfile.TemporaryDirectory() as tmp:

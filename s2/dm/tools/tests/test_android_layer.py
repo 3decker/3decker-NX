@@ -27,7 +27,7 @@ class Wiring(unittest.TestCase):
         sh = (REPO / 'dm/gfx/vk_android/vka_shader.c').read_text(encoding='utf-8')
         self.assertIn('vka_layer_poll', (REPO / 'dm/gfx/vk_android/vka_present.c').read_text(encoding='utf-8'))
         self.assertIn('vka_layer_gen', (REPO / 'dm/gfx/vk_android/vka_draw.c').read_text(encoding='utf-8'))
-        self.assertIn('layer_request(p, LY)', sh)
+        self.assertIn('layer_request(p, LY', sh)
         self.assertIn('vka_shlib_extract(own, LY', sh)   # a layer's shader keeps a copy of its entry, so a replaced layer can be unmapped
         self.assertIn('vka_ly_set(&g_ly', sh)
         self.assertIn('.unwritten = req_unwritten', sh)   # a request the writer could not write is unmarked and asked again

@@ -39,6 +39,9 @@ int vka_cap_treg(int high, int index, int *id, tex_t *t, view_t *v, uint8_t *has
 int vka_cap_sreg(int high, int index, int *id, samp_par *p, int *n);
 int vka_cap_cpuw(uint64_t serial);
 vka_img *vka_cap_shared(const tex_t *t);
+// Optional per-submit cap_padd[] of GPU-visible ranges within the pools.
+#define VCAP_PGPU CAP_TAG('P', 'G', 'P', 'U')
+uint64_t vka_capture_run(uint64_t *start, uint64_t end);
 int vka_pools(uint64_t *lo, uint64_t *size, int max);
 uint64_t vka_frame(void);
 void nvn_prog_keys_set(const prog_t *p, const uint8_t key[6][8], uint8_t ok);

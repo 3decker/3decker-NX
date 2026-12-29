@@ -2,18 +2,21 @@
 // presented frame with the live one. It is dm/gfx/tests/nvn_replay.m (the Mac's) on the Vulkan replay: the same chunk walk and record relocation (nvn_capture.c), the replay's own
 // mtl_* entry points (vka_*.c) and hle_nvn.c's side tables through two setters. It lives in libnxhost.so (nxhost_replay); android/host/nxreplay.c is the executable that runs it
 // from adb shell (android/TESTING.md "Frame capture and replay"):
-//   nxreplay <capture> [--warm n] [--repeat n] [--max-pixels n] [--png path | --no-png] [--list] [--dump serial,...] [--dump-rt] [--dump-gpu] [--out dir] [--no-flip] [--sync]
+//   nxreplay <capture> [--warm n | --sets file] [--repeat n] [--max-pixels n] [--check-pools] [--png path | --no-png] [--list] [--dump serial,...] [--dump-rt] [--dump-gpu] [--out dir] [--no-flip] [--sync]
 // --warm n: n replays in one process, each after the one before (pipelines and images made by the first are kept: the steady-state time); --repeat n: n fresh processes.
 // Each replay prints the submissions' CPU time (recording: mtl_sub_begin to vkQueueSubmit), the frame's GPU time (timestamps), the wall time to the last fence and the draws.
 // --list: the textures the frame's records name, with their images; --dump: PNGs of those serials' level 0; --dump-rt: of every colour image the GPU wrote among them;
 // --dump-gpu: of every colour image the GPU wrote, named by the records or not (intermediate targets: a scene before its upscaler).
-// Exit status: 0 the frame equals the live one (within --max-pixels), 1 it differs, 2 the capture cannot be replayed by this build ([RED] line)
+// --check-pools: also require every captured memory block to match after each replay.
+// Exit status: 0 the frame equals the live one (within --max-pixels), 1 it differs or a requested memory comparison fails, 2 the capture cannot be replayed by this build ([RED] line)
 #if defined(__ANDROID__)
 #include "vka_capture.h"
 #include "vka_tf.h"
 #include "../nvn/nvn_mtl.h"
 #include "../nvn/nvn_dirty.h"
 #include "../nvn/nvn_hmap.h"
+#include "../nvn/nvn_timestamp.h"
+#include "../tex/nvn_deswizzle.h"
 void nvn_pool_note(const void *pool);   // hle_nvn.c: the replay reads pools only through the live pool table
 #include "../nvn/dmsh_chain.h"
 #include <fcntl.h>
@@ -49,7 +52,10 @@ static int dec_addr(void *ctx, uint64_t *field, uint64_t len, int writable) {
     (void)ctx; (void)writable;
     uint64_t v = *field; if (!cap_is_addr(v)) return 1;
     uint32_t r = cap_addr_region(v); uint64_t off = cap_addr_off(v);
-    if (r >= rp_nrg || !rp_rg[r].mem || off > rp_rg[r].size || (len && off + len > rp_rg[r].size && rp_rg[r].kind)) {
+    // Host reads stay within one region. GPU ranges can span adjacent pools,
+    // but even those must start in bounds for a nonempty access.
+    if (r >= rp_nrg || !rp_rg[r].mem || off > rp_rg[r].size || (len && off == rp_rg[r].size) ||
+        (rp_rg[r].kind && len > rp_rg[r].size - off)) {
         if (rp_bad++ < 4) printf("[RED] nxreplay: region %u offset %#llx length %#llx: %s\n", r, (unsigned long long)off, (unsigned long long)len, r >= rp_nrg || !rp_rg[r].mem ? "no such region in the capture" : "past the region's end");
         *field = 0; return 0; }
     *field = (uint64_t)(uintptr_t)rp_rg[r].mem + off; return 1;
@@ -102,6 +108,13 @@ static void apply_env(const char *head, size_t n) {
 // inside pool memory (pointers to buffers its shaders follow: docs/reference/shaders.md, global memory at an address loaded from memory), which a region moved elsewhere would leave
 // pointing at nothing; at a fresh address those reads go astray (the first replays of DKB's tunnel drew NaN blobs and black walls). Otherwise a fresh mapping at the same offset
 // within 64 KiB as the live one
+// The capture file's bytes once copied out: given back at once. Read quickly, its gigabytes fill the free memory with file pages, and Android closes other apps before it takes those back
+static uint8_t *rp_fm; static int rp_fd = -1;
+static void rp_used(const uint8_t *d, size_t n) {
+    uintptr_t a = ((uintptr_t)d + 4095) & ~(uintptr_t)4095, e = ((uintptr_t)d + n) & ~(uintptr_t)4095;
+    if (rp_fd < 0 || e <= a) return;
+    madvise((void *)a, e - a, MADV_DONTNEED); posix_fadvise(rp_fd, (off_t)(a - (uintptr_t)rp_fm), (off_t)(e - a), POSIX_FADV_DONTNEED);
+}
 static uint64_t rp_moved;
 static void map_region(uint32_t idx, const cap_regn *h, const uint8_t *bytes) {
     if (idx >= rp_nrg) { rp_rg = realloc(rp_rg, (idx + 1) * sizeof *rp_rg); memset(rp_rg + rp_nrg, 0, (idx + 1 - rp_nrg) * sizeof *rp_rg); rp_nrg = idx + 1; }
@@ -129,19 +142,55 @@ static void map_region(uint32_t idx, const cap_regn *h, const uint8_t *bytes) {
         base = (uint8_t *)(((uintptr_t)m + 0xffff) & ~(uintptr_t)0xffff) + lead;
         if (rp_moved++ < 4) printf("[RED] nxreplay: region %u (%#llx, %llu bytes) is not at its live address: GPU addresses the game keeps in pool memory do not follow it\n", idx, (unsigned long long)h->old_lo, (unsigned long long)h->size);
     }
-    memcpy(base, bytes, (size_t)h->size);
+    // Zero pages stay untouched: the mapping reads as zeros without taking memory (3.0 of the 5.1 GB of a Mario Kart World frame; with them the replay made Android close other apps)
+    static const uint8_t zero[4096];
+    for (size_t o = 0; o < h->size; o += 4096) { size_t l = (size_t)MIN(4096, h->size - o); if (memcmp(bytes + o, zero, l)) memcpy(base + o, bytes + o, l); }
     rp_rg[idx] = (region){h->old_lo, h->size, h->kind, base, bytes};
 }
 static int rp_pools_added;
-static nvn_hmap g_seen_pool = {.klen = 8};
-static void add_pools(const uint8_t *d, size_t n) {   // the replay's pool list, as hle_nvn.c registers a pool (MemoryPoolInitialize)
-    for (size_t o = 0; o + sizeof(cap_padd) <= n; o += sizeof(cap_padd)) {
+static nvn_hmap g_seen_pool = {.klen = sizeof(cap_padd)};
+static int pool_range(cap_padd *a) {
+    uint32_t r = cap_addr_region(a->mem);
+    uint64_t off = cap_addr_off(a->mem);
+    if (!cap_is_addr(a->mem) || r >= rp_nrg || !rp_rg[r].mem || rp_rg[r].kind ||
+        !a->size || off >= rp_rg[r].size || a->size > rp_rg[r].size - off) return 0;
+    a->mem = (uintptr_t)rp_rg[r].mem + off;
+    return 1;
+}
+static void add_pools(const uint8_t *d, size_t n, int placement) {
+    if (n % sizeof(cap_padd)) RFAIL("short pool record");
+    for (size_t o = 0; o < n; o += sizeof(cap_padd)) {
         cap_padd a; memcpy(&a, d + o, sizeof a);
-        if (!dec_addr(NULL, &a.mem, 0, 0) || !a.mem) RFAIL("a pool lies in no captured region");
-        if (nvn_hm_get(&g_seen_pool, &a.mem)) continue; nvn_hm_put(&g_seen_pool, &a.mem, (void *)1);
+        if (!pool_range(&a)) RFAIL("a pool range lies outside its captured storage");
+        if (placement) {
+            mtl_pool_need((const void *)(uintptr_t)a.mem, a.size, "captured GPU range");
+            while (a.size) {
+                VkBuffer buf; VkDeviceSize off;
+                uint64_t run = vka_addr_run(a.mem, a.size, &buf, &off);
+                if (!run) RFAIL("cannot restore a captured GPU range");
+                a.mem += run; a.size -= run;
+            }
+            continue;
+        }
+        if (nvn_hm_get(&g_seen_pool, &a)) continue; nvn_hm_put(&g_seen_pool, &a, (void *)1);
         mtl_pool_add((void *)(uintptr_t)a.mem, a.size); nvn_dirty_add_range((void *)(uintptr_t)a.mem, a.size); rp_pools_added++;
     }
 }
+// Older captures lack placement information. Ask for the explicit record
+// ranges, or the first byte of an index or texture transfer of unknown size.
+static int old_record_addr(void *ctx, uint64_t *field, uint64_t len, int writable) {
+    uint64_t v = *field;
+    if (!dec_addr(NULL, field, len, writable)) return 0;
+    if (!cap_is_addr(v)) return 1;
+    const region *r = &rp_rg[cap_addr_region(v)];
+    uint64_t off = cap_addr_off(v);
+    if (r->kind || off == r->size) return 1;
+    uint32_t op = *(const uint32_t *)ctx;
+    if (len || op == OP_DRAW_IDX || op == OP_COPY_B2T || op == OP_COPY_T2B || op == OP_BIND_ACCEL)
+        mtl_pool_need((const void *)(uintptr_t)*field, len ? MIN(len, r->size - off) : 1, "legacy capture record");
+    return 1;
+}
+static const cap_ops old_records = {old_record_addr, dec_obj};
 // A TPIX chunk: the image made as the replay makes it (vka_tex_get), then its levels and slices copied in from the captured bytes
 static uint64_t g_fill_n, g_fill_bytes;
 static void fill_tex(const uint8_t *d, size_t n) {
@@ -149,7 +198,9 @@ static void fill_tex(const uint8_t *d, size_t n) {
     memcpy(&h, d, sizeof h); cap_tex_fields(&h.t, &rp_dec, NULL);
     const uint8_t *cs = d + sizeof h, *px = cs + (size_t)h.nsub * sizeof(cap_tsub);
     VkCommandBuffer cb = vcap_cb_begin(); if (!cb) RFAIL("no command buffer");
-    vka_img *im = vka_tex_get(&h.t, cb);
+    extern uint32_t vka_tex_first_level;
+    if (h.t.d.levels > (int)h.levels && MAX(h.t.d.width >> (h.t.d.levels - (int)h.levels), 1) == (int)h.width) vka_tex_first_level = (uint32_t)h.t.d.levels - h.levels;
+    vka_img *im = vka_tex_get(&h.t, cb); vka_tex_first_level = 0;
     if (!im) { vcap_cb_run(cb); RFAIL("texture ser=%llu %ux%u: the replay made no image for it", (unsigned long long)h.t.serial, h.width, h.height); }
     cap_tsub *subs; uint64_t total; uint32_t ns = vcap_subs(im, &subs, &total);
     // Another format of the same texel size: live, the texture shared an image another texture of that memory made first (vka_tex.c same_shape, learned view formats);
@@ -194,14 +245,44 @@ static int copy_file(const char *from, const char *to) {
 }
 static uint64_t mono(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + (uint64_t)t.tv_nsec; }
 extern uint64_t vka_n_rp;
+// --sets <file>: one line a replay, "<name> [KEY=VALUE ...]" or "<name> -": switches compared on one frame in one process (live switches alone: a restart switch keeps what the process
+// started with). A key another line names has its value from the start of the process. The name is printed before the switches change, so a hang or crash has its cause as the last line
+enum { SETS_MAX = 512, SET_KEYS = 32 };
+static char *g_set[SETS_MAX]; static int g_nset, g_nskey; static struct { char k[64]; char *was; } g_skey[SET_KEYS];
+void nxhost_env_changed(void);
+static int set_key(const char *w) {   // KEY of "KEY=VALUE" is known from now on; 0: not that form, or too many
+    const char *e = strchr(w, '='); size_t n = e ? (size_t)(e - w) : 0; if (!n || n >= sizeof g_skey[0].k) return 0;
+    for (int i = 0; i < g_nskey; i++) if (!strncmp(g_skey[i].k, w, n) && !g_skey[i].k[n]) return 1;
+    if (g_nskey == SET_KEYS) return 0;
+    snprintf(g_skey[g_nskey].k, sizeof g_skey[0].k, "%.*s", (int)n, w); const char *v = getenv(g_skey[g_nskey].k); g_skey[g_nskey++].was = v ? strdup(v) : NULL;
+    return 1;
+}
+static int sets_read(const char *path) {   // the replays it asks for, 0: not usable
+    FILE *f = fopen(path, "r"); if (!f) return 0;
+    char l[1024], w[1024], *sv; int ok = 1;
+    while (ok && fgets(l, sizeof l, f)) {
+        l[strcspn(l, "\r\n")] = 0; if (!*l || *l == '#') continue;
+        snprintf(w, sizeof w, "%s", l); ok = g_nset < SETS_MAX && strtok_r(w, " ", &sv);
+        for (char *t; ok && (t = strtok_r(NULL, " ", &sv));) ok = !strcmp(t, "-") || set_key(t);
+        if (ok) g_set[g_nset++] = strdup(l);
+    }
+    fclose(f); return ok ? g_nset : 0;
+}
+static void sets_use(int n, int replay) {
+    char w[1024], *sv; snprintf(w, sizeof w, "%s", g_set[n]); printf("replay %d: set %s\n", replay, strtok_r(w, " ", &sv)); fflush(stdout);
+    for (int i = 0; i < g_nskey; i++) { if (g_skey[i].was) setenv(g_skey[i].k, g_skey[i].was, 1); else unsetenv(g_skey[i].k); }
+    for (char *t; (t = strtok_r(NULL, " ", &sv));) { char *e = strchr(t, '='); if (e) { *e = 0; setenv(t, e + 1, 1); } }
+    nxhost_env_changed();
+}
 
 __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) {
-    const char *path = NULL, *png = NULL, *maxpx_arg = "0", *dump = NULL, *outdir = NULL; int repeat = 1, warm = 1, index = 1, nopng = 0, list = 0, dump_rt = 0, dump_gpu = 0, flip = -1, sync = 0;
+    const char *path = NULL, *png = NULL, *maxpx_arg = "0", *dump = NULL, *outdir = NULL, *sets = NULL; int repeat = 1, warm = 1, index = 1, nopng = 0, list = 0, dump_rt = 0, dump_gpu = 0, flip = -1, sync = 0, check_pools = 0;
     setvbuf(stdout, NULL, _IOLBF, 0); crash_install();
-#define USAGE "usage: %s <capture> [--warm n] [--repeat n] [--max-pixels n] [--png path | --no-png] [--list] [--dump serial,...] [--dump-rt] [--dump-gpu] [--out dir] [--no-flip] [--sync]\n"
+#define USAGE "usage: %s <capture> [--warm n | --sets file] [--repeat n] [--max-pixels n] [--check-pools] [--png path | --no-png] [--list] [--dump serial,...] [--dump-rt] [--dump-gpu] [--out dir] [--no-flip] [--sync]\n"
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--repeat") && i + 1 < argc) { repeat = atoi(argv[++i]); if (repeat < 1) repeat = 1; }
         else if (!strcmp(argv[i], "--warm") && i + 1 < argc) { warm = atoi(argv[++i]); if (warm < 1) warm = 1; }
+        else if (!strcmp(argv[i], "--sets") && i + 1 < argc) sets = argv[++i];
         else if (!strcmp(argv[i], "--png") && i + 1 < argc) png = argv[++i];
         else if (!strcmp(argv[i], "--no-png")) nopng = 1;
         else if (!strcmp(argv[i], "--max-pixels") && i + 1 < argc) maxpx_arg = argv[++i];
@@ -212,6 +293,7 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
         else if (!strcmp(argv[i], "--list")) list = 1;
         else if (!strcmp(argv[i], "--out") && i + 1 < argc) outdir = argv[++i];
         else if (!strcmp(argv[i], "--no-flip")) flip = 0;
+        else if (!strcmp(argv[i], "--check-pools")) check_pools = 1;
         else if (!strcmp(argv[i], "--sync")) sync = 1;   // wait for the GPU after every submission (as the capture did), not only before captured changes
         else if (argv[i][0] != '-' && !path) path = argv[i];
         else { fprintf(stderr, USAGE, argv[0]); return 2; }
@@ -226,6 +308,7 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
             char idx[16], wn[16]; snprintf(idx, sizeof idx, "%d", k); snprintf(wn, sizeof wn, "%d", warm);
             const char *a[32]; int na = 0;
             a[na++] = self; a[na++] = path; a[na++] = "--index"; a[na++] = idx; a[na++] = "--max-pixels"; a[na++] = maxpx_arg; a[na++] = "--warm"; a[na++] = wn; a[na++] = "--out"; a[na++] = outdir;
+            if (check_pools) a[na++] = "--check-pools";
             if (png) { a[na++] = "--png"; a[na++] = png; } if (nopng) a[na++] = "--no-png"; if (flip == 0) a[na++] = "--no-flip"; if (sync) a[na++] = "--sync";
             a[na] = NULL;
             extern char **environ; pid_t pid; int st = 0;
@@ -237,10 +320,10 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
     }
     uint64_t tl0 = mono();
     nvn_serial_floor(1ull << 61);   // the replay's own objects take serials above the capture's (docs/reference/nvn-objects.md)
-    // The file is mapped (private: decoding writes into the chunks); chunks of up to 16 MB are copied out, aligned, the large ones (pool bytes, texture contents) are read in place
+    // The file is mapped (private: decoding writes into the chunks); pool bytes and texture contents are read in place, the other chunks of up to 16 MB are copied out, aligned
     int fd = open(path, O_RDONLY); if (fd < 0) RFAIL("%s: cannot read", path);
     struct stat sb; fstat(fd, &sb); size_t fn = (size_t)sb.st_size;
-    uint8_t *fm = fn >= 16 ? mmap(NULL, fn, PROT_READ | PROT_WRITE, MAP_PRIVATE, fd, 0) : MAP_FAILED; close(fd);
+    uint8_t *fm = fn >= 16 ? mmap(NULL, fn, PROT_READ | PROT_WRITE, MAP_PRIVATE, fd, 0) : MAP_FAILED; rp_fd = fd; rp_fm = fm;
     if (fm == MAP_FAILED) RFAIL("%s: cannot map", path);
     uint32_t ver; memcpy(&ver, fm + 8, 4);
     if (memcmp(fm, CAP_MAGIC, 8) || ver != CAP_VERSION) RFAIL("%s: not a capture of format %u", path, CAP_VERSION);
@@ -252,7 +335,7 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
         if (c.stored > fn - pos) RFAIL("%s: corrupt chunk at byte %zu", path, pos);
         if (c.codec != CAP_RAW || c.stored != c.raw) RFAIL("%s: a compressed chunk (a Mac capture?): this replayer reads Android captures", path);
         uint8_t *d = fm + pos;
-        if (c.raw <= (16u << 20)) { uint8_t *k = malloc(c.raw ? (size_t)c.raw : 1); memcpy(k, d, (size_t)c.raw); d = k; }
+        if (c.raw <= (16u << 20) && c.tag != CAP_REGN && c.tag != CAP_TPIX) { uint8_t *k = malloc(c.raw ? (size_t)c.raw : 1); memcpy(k, d, (size_t)c.raw); d = k; }
         rp_ch = realloc(rp_ch, (rp_nch + 1) * sizeof *rp_ch); rp_ch[rp_nch++] = (chunk){c, d};
         pos += c.stored;
     }
@@ -264,11 +347,17 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
     head_get(head, hn, "title", title, sizeof title); head_get(head, hn, "chain", chain, sizeof chain); head_get(head, hn, "commit", commit, sizeof commit);
     head_get(head, hn, "frame", frame, sizeof frame); head_get(head, hn, "build", build, sizeof build); head_get(head, hn, "backend", backend, sizeof backend);
     if (strcmp(backend, "vulkan")) RFAIL("the capture is of the %s replay: this replayer replays Android captures (DM_NVN_CAPTURE on the phone)", backend);
+#ifdef DM_GENERIC_HOST
+    if (!*dm_generic.title_id) snprintf(dm_generic.title_id, sizeof dm_generic.title_id, "%s", title);   // the app's host for every game (libnxhost_generic.so) takes any game's capture
+#endif
     if (strcmp(title, DM_GAME_ID)) RFAIL("the capture is of %s, this replayer is built for %s", title, DM_GAME_ID);
     if (!cap_layout_matches(lay, ln)) RFAIL("the capture's record layout differs from this build's (nvn_obj.h changed since the capture): capture again");
     if (!head_get(head, hn, "iface", v, sizeof v) || atoi(v) != VCAP_IFACE) RFAIL("the capture's shader interface hashes are of another kind: capture again");
     printf("capture %s: %s frame %s, build %s, host %s, chain %s (this build: chain %s)\n", path, title, frame, build, commit, chain, DMSH_CHAIN);
     apply_env(head, hn);
+#ifdef DM_GENERIC_HOST
+    generic_render_configure(getenv("DM_VK_RENDER_COND"));   // as main.c does at the app's start: without it the game's conditional clears wipe what the live run kept
+#endif
     setenv("DM_VK_STATS", "0", 0);   // frame numbers jump between replays: no every-300-frames lines
     setenv("DM_VK_PREWARM", "0", 0);   // no background pipeline making beside the replay's timings (vka_pso.c prewarm list)
     if (!getenv("DM_VK_SHLIB") && head_get(head, hn, "vk_shlib", v, sizeof v)) setenv("DM_VK_SHLIB", v, 1);
@@ -282,11 +371,14 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
                 char sv[1100], sp[1100]; snprintf(sv, sizeof sv, "%s.lib", v); snprintf(sp, sizeof sp, "%s.lib", pc); copy_file(sv, sp);   // its library stamp (vka_pso.c)
             } }
     }
+    if (sets && (repeat > 1 || !(warm = sets_read(sets)))) RFAIL("%s: not a list of switch sets (at most %d lines and %d keys, without --repeat)", sets, SETS_MAX, SET_KEYS);   // after apply_env: the live run's values are the start values
     if (!vka_init()) RFAIL("no Vulkan device");
     int origin_ll = head_get(stat, sn, "origin_ll", v, sizeof v) ? atoi(v) : 1;
     mtl_set_origin_lower_left(origin_ll);
     if (head_get(stat, sn, "depth_zero", v, sizeof v)) mtl_set_depth_zero(atoi(v));
     if (head_get(stat, sn, "nvn2", v, sizeof v)) vka_set_nvn2(atoi(v));   // the replayer loads no sdk module, so dm_sdk_ounce() cannot tell
+    nvn_gob_switch2 = nvn_timestamp_ns = vka_nvn2();   // as nvnDeviceInitialize sets them; without the first, every texture the game tiled itself is read in the Switch 1's order
+    if (head_get(stat, sn, "gob_switch2", v, sizeof v)) nvn_gob_switch2 = atoi(v);   // a Switch 2 game may keep the Switch 1's order (NVN2_DEVICE_SWITCH1_TILES); older captures do not say
     int qll = head_get(stat, sn, "queue_origin_ll", v, sizeof v) ? atoi(v) : 1;
     if (flip < 0) flip = origin_ll;
     // regions first, then the object tables, sized before any is filled
@@ -294,7 +386,7 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
 #define GROW(n, idx) do { if ((idx) >= (n)) n = (idx) + 1; } while (0)
     for (size_t i = 0; i < rp_nch; i++) {
         cap_chunk *c = &rp_ch[i].c; const uint8_t *d = rp_ch[i].d; uint32_t idx;
-        if (c->tag == CAP_REGN) { cap_regn h; if (c->raw < sizeof h) RFAIL("short region chunk"); memcpy(&h, d, sizeof h); if (h.size != c->raw - sizeof h) RFAIL("region %u: size mismatch", h.index); map_region(h.index, &h, d + sizeof h); }
+        if (c->tag == CAP_REGN) { cap_regn h; if (c->raw < sizeof h) RFAIL("short region chunk"); memcpy(&h, d, sizeof h); if (h.size != c->raw - sizeof h) RFAIL("region %u: size mismatch", h.index); map_region(h.index, &h, d + sizeof h); rp_used(d, c->raw); }
         if (c->tag == CAP_SUBM) nsub = MAX(nsub, c->submit);
         if (c->tag == CAP_PRES && c->raw == sizeof *pres) pres = (const cap_pres *)d;
         if (c->tag == CAP_POBJ) for (size_t o = 0; o + sizeof(cap_pobj) <= c->raw; o += sizeof(cap_pobj)) { memcpy(&idx, d + o, 4); GROW(rp_npo, idx); }
@@ -320,7 +412,7 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
             RFAIL("invalid transform feedback layout at submit %u", c->submit);
         if (c->tag == CAP_TOBJ) for (size_t o = 0; o + 8 + sizeof(tex_t) <= c->raw; o += 8 + sizeof(tex_t)) { uint32_t idx; memcpy(&idx, d + o, 4); memcpy(&rp_to[idx], d + o + 8, sizeof(tex_t)); }
         if (c->tag == CAP_PROG) for (size_t o = 0; o + sizeof(cap_prog) <= c->raw; o += sizeof(cap_prog)) { cap_prog p; memcpy(&p, d + o, sizeof p);
-            rp_prc[p.index] = p; prog_t *pr = &rp_pr[p.index]; pr->magic = MAGIC('P', 'R', 'O', 'G'); pr->nstage = p.nstage; pr->serial = p.serial; }
+            rp_prc[p.index] = p; prog_t *pr = &rp_pr[p.index]; pr->magic = MAGIC('P', 'R', 'O', 'G'); pr->nstage = p.nstage; pr->sample_mode = p.per_sample == 1; pr->serial = p.serial; }
         if (c->tag == CAP_DPOL) for (size_t o = 0; o + sizeof(cap_dpol) <= c->raw; o += sizeof(cap_dpol)) { cap_dpol p; memcpy(&p, d + o, sizeof p);
             uint64_t po = p.pool; dec_obj(NULL, CAP_K_POOL, &po, NULL, 0); rp_dp[p.index] = (dpool_t){(const pool_t *)(uintptr_t)po, p.off, p.n}; }
     }
@@ -329,7 +421,9 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
         if (rp_bad != b0) { printf("texture object #%u (ser=%llu, %ux%u format %#x): its storage is in no captured region: replayed without storage\n", i, (unsigned long long)rp_to[i].serial,
                                    rp_to[i].d.width, rp_to[i].d.height, rp_to[i].d.format); rp_to[i].mem = NULL; rp_to[i].pool = NULL; rp_bad = b0; }
     }
-    for (uint32_t i = 0; i < rp_npr; i++) nvn_prog_keys_set(&rp_pr[i], (const uint8_t (*)[8])rp_prc[i].key, rp_prc[i].ok);
+    for (uint32_t i = 0; i < rp_npr; i++)
+        if (!nvn_prog_restore_keys(&rp_pr[i], (const uint8_t (*)[8])rp_prc[i].key, rp_prc[i].ok, rp_prc[i].pad))
+            RFAIL("invalid compute layout or allocation failure for program %u", i);
     for (size_t i = 0; i < rp_nch; i++) if (rp_ch[i].c.tag == CAP_DPOL) for (size_t o = 0; o + sizeof(cap_dpol) <= rp_ch[i].c.raw; o += sizeof(cap_dpol)) { cap_dpol p; memcpy(&p, rp_ch[i].d + o, sizeof p);
         nvn_dpool_base_set(&rp_dp[p.index], p.tex_base, p.samp_base); }
     uint64_t ncpu = 0, ntreg_bad = 0;
@@ -340,7 +434,7 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
         uint64_t b0 = rp_bad, m0 = (uint64_t)(uintptr_t)e->t.mem; cap_tex_fields(&e->t, &rp_dec, NULL);
         if (m0 && !cap_is_addr(m0)) rp_bad++;   // a live address the capture could not place (outside every pool)
         if (rp_bad != b0) { if (ntreg_bad++ < 4) printf("[RED] nxreplay: texture registry entry %d (ser=%llu): its storage is in no captured region: left unregistered\n", e->tid, (unsigned long long)e->t.serial); e->ok = 0; rp_bad = b0; } }
-    for (size_t i = 0; i < rp_nch; i++) if (rp_ch[i].c.tag == CAP_PADD && rp_ch[i].c.submit <= 1) add_pools(rp_ch[i].d, rp_ch[i].c.raw);
+    for (size_t i = 0; i < rp_nch; i++) if (rp_ch[i].c.tag == CAP_PADD && rp_ch[i].c.submit <= 1) add_pools(rp_ch[i].d, rp_ch[i].c.raw, 0);
     if (rp_bad) RFAIL("%llu captured pointers (pools, descriptor pools) name no captured object or region", (unsigned long long)rp_bad);
     if (ntreg_bad) printf("%llu texture registry entries left unregistered (storage in no captured region)\n", (unsigned long long)ntreg_bad);
     check_programs(chain);
@@ -350,11 +444,11 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
 
     // what each submit takes before it: if nothing, the replay need not wait for the GPU in between
     uint8_t *has_state = calloc(nsub + 2, 1);
-    for (size_t i = 0; i < rp_nch; i++) { uint32_t t = rp_ch[i].c.tag; if (t == CAP_PADD || t == CAP_PDIF || t == CAP_TREG || t == CAP_SREG || t == CAP_TPIX) has_state[MIN(rp_ch[i].c.submit, nsub + 1)] = 1; }
+    for (size_t i = 0; i < rp_nch; i++) { uint32_t t = rp_ch[i].c.tag; if (t == CAP_PADD || t == VCAP_PGPU || t == CAP_PDIF || t == CAP_TREG || t == CAP_SREG || t == CAP_TPIX) has_state[MIN(rp_ch[i].c.submit, nsub + 1)] = 1; }
     const uint8_t *lpix = NULL; uint64_t lpixn = 0;
     for (size_t i = 0; i < rp_nch; i++) if (rp_ch[i].c.tag == CAP_LPIX) { lpix = rp_ch[i].d; lpixn = rp_ch[i].c.raw; }
     char live[65]; for (int i = 0; i < 32; i++) snprintf(live + 2 * i, 3, "%02x", pres->sha256[i]);
-    int same_all = 1, ok_all = 1; uint64_t worst_px = 0; double best_cpu = 1e30, best_gpu = 1e30, best_wall = 1e30;
+    int same_all = 1, ok_all = 1, pools_equal = 1; uint64_t worst_px = 0; double best_cpu = 1e30, best_gpu = 1e30, best_wall = 1e30;
     for (int rep = 0; rep < warm; rep++) {
         uint64_t fno = 1000000 + 4 * (uint64_t)(index * 1000 + rep), exec_ns = 0, setup_ns = 0, d0, s0, p0, n0, rp0 = vka_n_rp, dd, ds;
         uint64_t restored = 0, tr0 = mono();
@@ -364,19 +458,25 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
                 if (e > o) { dm_guest_write_prepare(rp_rg[r].mem + o, (size_t)(e - o)); memcpy(rp_rg[r].mem + o, rp_rg[r].orig + o, (size_t)(e - o)); restored += e - o; o = e; }
                 else o += 4096;
             }
+        if (sets) sets_use(rep, index + rep);
         if (rep) printf("replay %d: %.1f MB of pool memory restored to the capture's in %.0f ms\n", index + rep, restored / 1048576.0, (mono() - tr0) / 1e6);
         uint64_t fill0 = g_fill_n, prep_ns = 0, tw0 = 0;
         for (uint32_t s = 1; s <= nsub; s++) {
             uint64_t t0 = mono();
+            const cap_ops *records = &old_records;
             for (size_t i = 0; i < rp_nch; i++) {
                 cap_chunk *c = &rp_ch[i].c; uint8_t *d = rp_ch[i].d; if (c->submit != s) continue;
-                if (c->tag == CAP_PADD && s > 1) add_pools(d, c->raw);
+                if (c->tag == CAP_PADD && s > 1) add_pools(d, c->raw, 0);
+                else if (c->tag == VCAP_PGPU) {
+                    if (!rep) add_pools(d, c->raw, 1);
+                    records = &rp_dec;
+                }
                 else if (c->tag == CAP_PDIF) for (size_t o = 0; o + 24 <= c->raw;) { uint32_t r; uint64_t off, len; memcpy(&r, d + o, 4); memcpy(&off, d + o + 8, 8); memcpy(&len, d + o + 16, 8);
-                    if (r >= rp_nrg || off + len > rp_rg[r].size || o + 24 + len > c->raw) RFAIL("a pool change outside its region"); dm_guest_write_prepare(rp_rg[r].mem + off, (size_t)len); memcpy(rp_rg[r].mem + off, d + o + 24, (size_t)len); o += 24 + (size_t)len; }
+                    if (r >= rp_nrg || off > rp_rg[r].size || len > rp_rg[r].size - off || len > c->raw - o - 24) RFAIL("a pool change outside its region"); dm_guest_write_prepare(rp_rg[r].mem + off, (size_t)len); memcpy(rp_rg[r].mem + off, d + o + 24, (size_t)len); o += 24 + (size_t)len; }
                 else if (c->tag == CAP_TREG) for (size_t o = 0; o + sizeof(cap_treg) <= c->raw; o += sizeof(cap_treg)) { cap_treg *e = (cap_treg *)(d + o); if (!e->ok) continue;
                     if (e->pad) mtl_reg_image(e->tid, &e->t, e->has_v ? &e->v : NULL); else mtl_reg_tex(e->tid, &e->t, e->has_v ? &e->v : NULL); }
                 else if (c->tag == CAP_SREG) for (size_t o = 0; o + sizeof(cap_sreg) <= c->raw; o += sizeof(cap_sreg)) { cap_sreg e; memcpy(&e, d + o, sizeof e); mtl_reg_samp(e.sid, &e.p); }
-                else if (c->tag == CAP_TPIX) fill_tex(d, c->raw);
+                else if (c->tag == CAP_TPIX) { fill_tex(d, c->raw); rp_used(d, c->raw); }
             }
             uint32_t nh = 0; const uint32_t *top = NULL; rp_nseg = 0;
             for (size_t i = 0; i < rp_nch; i++) { cap_chunk *c = &rp_ch[i].c; if (c->submit != s) continue;
@@ -386,7 +486,7 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
             for (size_t i = 0; i < rp_nch; i++) { cap_chunk *c = &rp_ch[i].c; if (c->submit != s || c->tag != CAP_SEGM) continue;
                 uint32_t idx, len; memcpy(&idx, rp_ch[i].d, 4); memcpy(&len, rp_ch[i].d + 4, 4);
                 for (uint32_t o = 0; o < len;) { op_hdr h; memcpy(&h, rp_seg[idx] + o, 8); if (h.size < 8 || o + h.size > len) RFAIL("submit %u segment %u: corrupt record at %u", s, idx, o);
-                    if (!cap_rec_fields(h.op, rp_seg[idx] + o + 8, h.size, &rp_dec, NULL) || rp_bad) RFAIL("submit %u segment %u: op %u at %u does not decode", s, idx, h.op, o); o += h.size; } }
+                    if (!cap_rec_fields(h.op, rp_seg[idx] + o + 8, h.size, records, &h.op) || rp_bad) RFAIL("submit %u segment %u: op %u at %u does not decode", s, idx, h.op, o); o += h.size; } }
             uint64_t *hs = malloc((size_t)MAX(nh, 1) * 8); for (uint32_t i = 0; i < nh; i++) { if (top[i] >= rp_nseg || !rp_seg[top[i]]) RFAIL("submit %u: handle %u names no segment", s, i); hs[i] = (uint64_t)(uintptr_t)rp_seg[top[i]]; }
             setup_ns += mono() - t0;
             if (s == 1) {   // untimed: what the captured state makes the replay do before it records (images of the registered textures made and uploaded, descriptors written)
@@ -427,17 +527,32 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
                "before the frame: %.1f ms applying the captured state (%llu images filled), %.1f ms preparing\n", index + rep, cpu, nsub, gpu, wall, (unsigned long long)dd, (unsigned long long)ds,
                (unsigned long long)(p1 - p0), (unsigned long long)(vka_n_rp - rp0), (unsigned long long)(n1 - n0), setup_ns / 1e6, (unsigned long long)(g_fill_n - fill0), prep_ns / 1e6);
         if (rep || warm == 1) { best_cpu = MIN(best_cpu, cpu); if (gpu >= 0) best_gpu = MIN(best_gpu, gpu); best_wall = MIN(best_wall, wall); }
-        if (rep == 0) {   // pool blocks after the frame against the live run's
+        if (!rep || check_pools) {   // pool blocks after the frame against the live run's
+            uint8_t *seen = calloc(MAX(rp_nrg, 1), 1);
+            if (!seen) RFAIL("cannot allocate the pool comparison table");
             uint64_t live_only = 0, rep_only = 0, both = 0, blocks = 0;
             for (size_t i = 0; i < rp_nch; i++) { if (rp_ch[i].c.tag != CAP_PHSH) continue; const uint8_t *d = rp_ch[i].d;
-                for (size_t o = 0; o + 8 <= rp_ch[i].c.raw;) { uint32_t r, nb; memcpy(&r, d + o, 4); memcpy(&nb, d + o + 4, 4); o += 8;
-                    for (uint32_t k = 0; k < nb && o + 8 <= rp_ch[i].c.raw; k++, o += 8) {
-                        if (r >= rp_nrg || !rp_rg[r].mem) continue; uint64_t off = (uint64_t)k * 4096; size_t len = (size_t)MIN(4096, rp_rg[r].size - off); uint64_t lh; memcpy(&lh, d + o, 8);
+                size_t end = rp_ch[i].c.raw;
+                for (size_t o = 0; o < end;) {
+                    if (end - o < 8) RFAIL("short pool hash header");
+                    uint32_t r, nb; memcpy(&r, d + o, 4); memcpy(&nb, d + o + 4, 4); o += 8;
+                    if (r >= rp_nrg || !rp_rg[r].mem || seen[r] || nb > (end - o) / 8 ||
+                        nb != (rp_rg[r].size + 4095) / 4096) RFAIL("invalid pool hashes for region %u", r);
+                    seen[r] = 1;
+                    for (uint32_t k = 0; k < nb; k++, o += 8) {
+                        uint64_t off = (uint64_t)k * 4096; size_t len = (size_t)MIN(4096, rp_rg[r].size - off); uint64_t lh; memcpy(&lh, d + o, 8);
                         uint64_t h0 = 0x9E3779B97F4A7C15ull ^ len, h1 = h0, vv; const uint8_t *a = rp_rg[r].orig + off, *b = rp_rg[r].mem + off; size_t q = 0;
                         for (; q + 8 <= len; q += 8) { memcpy(&vv, a + q, 8); h0 = (h0 ^ vv) * 0xff51afd7ed558ccdull; h0 ^= h0 >> 32; memcpy(&vv, b + q, 8); h1 = (h1 ^ vv) * 0xff51afd7ed558ccdull; h1 ^= h1 >> 32; }
                         for (; q < len; q++) { h0 = (h0 ^ a[q]) * 0x100000001b3ull; h1 = (h1 ^ b[q]) * 0x100000001b3ull; }
                         blocks++; if (h1 == lh) continue;
                         if (lh != h0 && h1 == h0) live_only++; else if (lh == h0) rep_only++; else both++; } } }
+            if (check_pools) {
+                if (!blocks) RFAIL("no pool hashes for comparison");
+                for (uint32_t r = 0; r < rp_nrg; r++)
+                    if (rp_rg[r].mem && !seen[r]) RFAIL("missing pool hashes for region %u", r);
+                if (live_only || rep_only || both) pools_equal = 0;
+            }
+            free(seen);
             printf("pool blocks after the frame: %llu of %llu differ from the live run (%llu written only live, %llu only in the replay, %llu in both with other bytes)\n",
                    (unsigned long long)(live_only + rep_only + both), (unsigned long long)blocks, (unsigned long long)live_only, (unsigned long long)rep_only, (unsigned long long)both);
         }
@@ -483,10 +598,11 @@ __attribute__((visibility("default"))) int nxhost_replay(int argc, char **argv) 
     }
     vka_pso_save(1);
     if (warm > 1) printf("best of the warm replays: submits CPU %.2f ms, GPU %.2f ms, wall %.2f ms\n", best_cpu, best_gpu < 1e29 ? best_gpu : -1.0, best_wall);
-    if (same_all) printf("MATCH: the replayed frame equals the live frame\n");
+    if (!pools_equal) printf("[RED] MISMATCH: captured memory differs after replay\n");
+    else if (same_all) printf("MATCH: the replayed frame equals the live frame\n");
     else if (ok_all) printf("MATCH within --max-pixels %llu: at most %llu pixels differ\n", (unsigned long long)maxpx, (unsigned long long)worst_px);
     else printf("[RED] MISMATCH: the replayed frame differs from the live frame%s\n", lpix ? "" : " (compared by digest only)");
     fflush(stdout);
-    _exit(ok_all ? 0 : 1);   // no destructors: the device and placed memory go with the process
+    _exit(ok_all && pools_equal ? 0 : 1);   // no destructors: the device and placed memory go with the process
 }
 #endif

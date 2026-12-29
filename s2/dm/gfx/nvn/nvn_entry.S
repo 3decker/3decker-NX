@@ -1,18 +1,20 @@
     .arch_extension lse
 // Common entry for unimplemented NVN functions: when the thunk comes in, x16 = this function's slot address (nvn_slot[i]).
-// Calls nvn_unimpl_c(slot, x0, x1, x2) to report a failure and log the name, returns 0.
+// Calls nvn_unimpl_c(slot, x0-x7) to report the call once with its arguments (for a function whose order of arguments is not known, that line is the evidence), returns 0.
     .text
     .globl _nvn_unimpl_entry
     .p2align 2
 _nvn_unimpl_entry:
-    stp x29, x30, [sp, #-16]!
+    stp x29, x30, [sp, #-80]!
     mov x29, sp
-    mov x3, x2
-    mov x2, x1
-    mov x1, x0
+    stp x0, x1, [sp, #16]
+    stp x2, x3, [sp, #32]
+    stp x4, x5, [sp, #48]
+    stp x6, x7, [sp, #64]
     mov x0, x16
+    add x1, sp, #16
     bl _nvn_unimpl_c
-    ldp x29, x30, [sp], #16
+    ldp x29, x30, [sp], #80
     ret
 
 // Timing wrapper entry (the slot table points here when DM_NVN_PROF=1): when the thunk comes in, x16 = this function's slot address.
