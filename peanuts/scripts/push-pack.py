@@ -5,6 +5,8 @@
 #   push-pack.py <work>/android-pack
 #   push-pack.py <work>/android-pack --game "<dump>/DonkeyKongBananza" --version 458752 --dest /sdcard/SW2 --dry-run
 #   push-pack.py <work>/android-pack --game "<folder>/Game [<titleID>].nup" --dest "/sdcard/Peanut Roms/Game"
+#   push-pack.py --game-only --game "<folder>/Game [<titleID>].nup" --dest /sdcard/<folder>   the .nup alone (tools/pc-app: the pack goes to the app's own folder). A file of
+#                          that name already there is never replaced: the same size counts as copied, another size stops
 # --dest defaults to /sdcard/Peanut Roms, the folder peanuts_build.py uses (DEVICE_ROOT there; peanuts/tests/test_peanuts_build.py compares the two).
 # What is removed on the device: only <folder>.tmp and <folder> of the folders named above (android-pack in <titleID>-work, base/exefs, updates/<digits>, dlc)
 # and the .nup's own .tmp file. Every device path is checked first (device_path): absolute, no empty, '.' or '..' part, and deep enough that it is never
@@ -64,9 +66,31 @@ def push_dir(serial, local, remote, dry):
     adb(serial, ['shell', shlex.join(['rm', '-rf', remote]) + ' && ' + shlex.join(['mv', tmp, remote])], dry)
 
 
+def push_nup(serial, game, dest, dry, keep=False):
+    """The .nup itself to <dest>/, and the icon beside it. keep: a file of that name on the device is left as it is"""
+    nup = Path(game).expanduser().resolve()
+    if not nup.is_file(): die(f'{nup} is not a file')
+    remote = device_path(f'{dest}/{nup.name}', 'the .nup on the device', 2)
+    if keep and not dry:
+        r = subprocess.run(['adb', '-s', serial, 'shell', shlex.join(['stat', '-c', '%s', remote])], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if r.returncode == 0 and r.stdout.strip().isdigit():
+            if int(r.stdout) != nup.stat().st_size: die(f'{remote} is on the phone already and is another file (its size differs): nothing was replaced')
+            print(f'already on the phone: {remote}'); return
+    if keep: adb(serial, ['shell', shlex.join(['mkdir', '-p', dest])], dry)
+    adb(serial, ['shell', shlex.join(['rm', '-f', remote + '.tmp'])], dry)
+    adb(serial, ['push', str(nup), remote + '.tmp'], dry)
+    adb(serial, ['shell', shlex.join(['mv', '-n' if keep else '-f', remote + '.tmp', remote])], dry)
+    print(f'pushed the game to {remote}')
+    png = nup.with_suffix('.png')   # the icon peanuts_build.py wrote beside the .nup: the app shows it from beside the .nup on the device
+    if png.is_file() and png.stat().st_size > 0:
+        adb(serial, ['push', str(png), remote[:-4] + '.png'], dry)
+        print(f'pushed the icon to {remote[:-4]}.png')
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Copy a pack made here to the Android device beside the game folder (the app finds it there).')
-    ap.add_argument('pack', help='the android-pack folder (it holds pack.tsv)')
+    ap.add_argument('pack', nargs='?', help='the android-pack folder (it holds pack.tsv)')
+    ap.add_argument('--game-only', action='store_true', help='only the .nup of --game, never over a file already there; no pack')
     ap.add_argument('--dest', default=DEVICE_ROOT, help=f'the folder on the device that holds the game folder or the .nup (default {DEVICE_ROOT}, as peanuts_build.py)')
     ap.add_argument('--serial', help='the adb serial; omitted: the one device adb lists')
     ap.add_argument('--game', help='also the game: a .nup file (to <dest>/), or the dump\'s game folder (base/exefs, the update and dlc/ to <dest>/<its name>/)')
@@ -74,9 +98,14 @@ def main(argv=None):
     ap.add_argument('--dry-run', action='store_true', help='print the adb commands instead of running them')
     a = ap.parse_args(argv)
 
-    pack = Path(a.pack).expanduser()
-    if not (pack / 'pack.tsv').is_file(): die(f'{pack} has no pack.tsv: give the android-pack folder')
-    title = pack_title(pack)
+    if a.game_only:
+        if a.pack or not a.game or Path(a.game).suffix.lower() != '.nup': die('--game-only takes --game with a .nup file, and no pack')
+        title = '-'
+    else:
+        if not a.pack: die('give the android-pack folder')
+        pack = Path(a.pack).expanduser()
+        if not (pack / 'pack.tsv').is_file(): die(f'{pack} has no pack.tsv: give the android-pack folder')
+        title = pack_title(pack)
     dest = a.dest.rstrip('/')
     if not dest.startswith('/') or any(x in ('', '.', '..') for x in dest.split('/')[1:]):
         die(f'--dest {a.dest!r} must be an absolute folder on the device with no empty, . or .. part, such as {DEVICE_ROOT}')
@@ -91,6 +120,9 @@ def main(argv=None):
         elif a.dry_run and not devs: serial = '<serial>'; print('(no device found: --dry-run shows <serial> for it)')
         elif not devs: die('no device in adb devices: connect the phone with USB debugging on, or pass --serial')
         else: die('several devices in adb devices: pass --serial, one of ' + ', '.join(devs))
+    if a.game_only:
+        push_nup(serial, a.game, dest, a.dry_run, keep=True)
+        return
     print(f'title {title}, device {serial}, to {dest}')
 
     work = f'{dest}/{title}-work'
@@ -99,17 +131,7 @@ def main(argv=None):
     print(f'pushed: {work}/android-pack (the app reads it there)')
 
     if a.game and Path(a.game).suffix.lower() == '.nup':   # a .nup: the file itself, beside the pack's <titleID>-work (PackFind looks in the .nup's folder)
-        nup = Path(a.game).expanduser().resolve()
-        if not nup.is_file(): die(f'{nup} is not a file')
-        remote = device_path(f'{dest}/{nup.name}', 'the .nup on the device', 2)
-        adb(serial, ['shell', shlex.join(['rm', '-f', remote + '.tmp'])], a.dry_run)
-        adb(serial, ['push', str(nup), remote + '.tmp'], a.dry_run)
-        adb(serial, ['shell', shlex.join(['mv', '-f', remote + '.tmp', remote])], a.dry_run)
-        print(f'pushed the game to {remote}')
-        png = nup.with_suffix('.png')   # the icon peanuts_build.py wrote beside the .nup: the app shows it from beside the .nup on the device
-        if png.is_file() and png.stat().st_size > 0:
-            adb(serial, ['push', str(png), remote[:-4] + '.png'], a.dry_run)
-            print(f'pushed the icon to {remote[:-4]}.png')
+        push_nup(serial, a.game, dest, a.dry_run)
     elif a.game:
         game = Path(a.game).expanduser().resolve()
         if not (game / 'base' / 'exefs').is_dir(): die(f'{game} has no base/exefs: give the game folder the dump made')

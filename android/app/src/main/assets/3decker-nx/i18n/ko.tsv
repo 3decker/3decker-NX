@@ -6702,3 +6702,12 @@ If a game fails, try another one for that game: Mr. Purple T31v2 or Turnip v27.0
 If a game does not start or looks wrong: FristOneRR's PanVK driver, in the downloads. In the few reports we have from Mali-G57 phones it did better than other PanVK drivers; many games still fail. If it goes worse, go back to the system driver.	게임이 시작되지 않거나 이상하면: 다운로드의 FristOneRR PanVK 드라이버. 몇 안 되는 Mali-G57 휴대폰 신고에서는 다른 PanVK 드라이버보다 나았어요. 많은 게임은 여전히 실패해요. 더 나빠지면 시스템 드라이버로 돌아가세요.
 Recommended for this phone, and not tried with this game yet: {}	이 휴대폰에 추천하지만 이 게임에서 아직 써 보지 않은 드라이버: {}
 Turnip 27.0 (Mr. Purple T31v2)	Turnip 27.0(Mr. Purple T31v2)
+Slow on this phone? Prepare it on your PC	이 휴대폰에서 오래 걸리나요? PC에서 준비하세요
+Opens in the browser the guide of 3decker-NX PC, a program for Windows. To read it on the PC: 3decker.github.io/3decker-NX/pc	Windows용 프로그램 3decker-NX PC의 안내를 브라우저에서 열어요. PC에서 보려면: 3decker.github.io/3decker-NX/pc
+New: prepare your games on a PC	새로 추가: PC에서 게임 준비
+If a game takes long to prepare on this phone, a Windows PC usually does it much faster. The program is called 3decker-NX PC. It is an early version, and its guide shows every step. You also find the guide where you prepare a game.	이 휴대폰에서 게임 준비가 오래 걸린다면, Windows PC에서는 보통 훨씬 빨라요. 프로그램 이름은 3decker-NX PC예요. 아직 초기 버전이며, 안내에서 모든 단계를 볼 수 있어요. 안내는 게임을 준비하는 화면에도 있어요.
+See the guide	안내 보기
+Prepare your games on a PC	PC에서 게임 준비
+Open this address on your PC: {}	PC에서 이 주소를 여세요: {}
+A .zip file (made by Export pack…)	.zip 파일(팩 내보내기…로 만든 파일)
+A pack folder (with pack.tsv and shaders/)	팩 폴더(pack.tsv와 shaders/ 포함)
