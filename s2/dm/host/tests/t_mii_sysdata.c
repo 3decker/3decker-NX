@@ -15,6 +15,7 @@ int dm_guest_as_contains(uintptr_t a) { (void)a; return 0; }
 void *guest_sym(const char *name) { (void)name; return NULL; }
 int dm_game_imports(const char *prefix) { (void)prefix; return 0; }
 void dm_thread_service_request(void) {}
+void dm_thread_save_request(void) {}
 void dm_applet_enter(const char *name) { (void)name; }   // the Mii editor (hle_mii.c), not used here
 void dm_applet_leave(void) {}
 static int checks, fails;
