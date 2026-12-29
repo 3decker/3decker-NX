@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "2.0.4",
-   "date": "-"
+   "date": "2026-12-28"
   },
   {
    "version": "2.0.3",
@@ -4591,7 +4591,7 @@
   {
    "id": "2.0.4-world-war-z-carga-sin-fin",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010099F013898000"
    ],
@@ -4620,7 +4620,7 @@
   {
    "id": "2.0.4-tiron-cada-60",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -4640,7 +4640,7 @@
   {
    "id": "2.0.4-switch2-sin-perfil",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4657,7 +4657,7 @@
   {
    "id": "2.0.4-switch2-motor-asterwake",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4674,7 +4674,7 @@
   {
    "id": "2.0.4-resonance-102-fps",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100606026F12000"
    ],
@@ -4693,7 +4693,7 @@
   {
    "id": "2.0.4-resonance-102-cierre",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100606026F12000"
    ],
@@ -4711,7 +4711,7 @@
   {
    "id": "2.0.4-reporte-prueba-drivers",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4728,7 +4728,7 @@
   {
    "id": "2.0.4-perfil-xuan-yuan-sword-7",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010029F01BA3E000"
    ],
@@ -4749,7 +4749,7 @@
   {
    "id": "2.0.4-perfil-witch-on-the-holy-night-0100751018dba000",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100751018DBA000"
    ],
@@ -4767,7 +4767,7 @@
   {
    "id": "2.0.4-perfil-valiant-hearts-coming-home",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100EDB01D368000"
    ],
@@ -4785,7 +4785,7 @@
   {
    "id": "2.0.4-perfil-umineko-when-they-cry-saku-symphony-of-catbox-and-dreams",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01006A300BA2C000"
    ],
@@ -4806,7 +4806,7 @@
   {
    "id": "2.0.4-perfil-travis-strikes-again-no-more-heroes",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010011600C946000"
    ],
@@ -4824,7 +4824,7 @@
   {
    "id": "2.0.4-perfil-tony-hawks-pro-skater-3-4",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01000AD01F94A000"
    ],
@@ -4845,7 +4845,7 @@
   {
    "id": "2.0.4-perfil-tony-hawk-s-pro-skater-1-2",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100CC00102B4000"
    ],
@@ -4866,7 +4866,7 @@
   {
    "id": "2.0.4-perfil-the-wolf-among-us-remastered",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100E000276F6000"
    ],
@@ -4884,7 +4884,7 @@
   {
    "id": "2.0.4-perfil-the-walking-dead-the-final-season",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010060F00AA70000"
    ],
@@ -4905,7 +4905,7 @@
   {
    "id": "2.0.4-perfil-the-room",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010079400BEE0000"
    ],
@@ -4923,7 +4923,7 @@
   {
    "id": "2.0.4-perfil-the-lego-ninjago-movie-video-game-01007fc00206e000",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01007FC00206E000"
    ],
@@ -4944,7 +4944,7 @@
   {
    "id": "2.0.4-perfil-the-game-of-life-2",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100B620139D8000"
    ],
@@ -4962,7 +4962,7 @@
   {
    "id": "2.0.4-perfil-taiko-no-tatsujin-rhythm-festival",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01006B0016AD6000"
    ],
@@ -4980,7 +4980,7 @@
   {
    "id": "2.0.4-perfil-super-mario-party",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010036B0034E4000"
    ],
@@ -5001,7 +5001,7 @@
   {
    "id": "2.0.4-perfil-star-wars-battlefront-classic-collection",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010040701B948000"
    ],
@@ -5019,7 +5019,7 @@
   {
    "id": "2.0.4-perfil-shadowrun-hong-kong-extended-edition",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100C610154CA000"
    ],
@@ -5037,7 +5037,7 @@
   {
    "id": "2.0.4-perfil-shadowrun-dragonfall-directors-cut",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01008310154C4000"
    ],
@@ -5055,7 +5055,7 @@
   {
    "id": "2.0.4-perfil-sega-ages-virtua-racing",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010054400D2E6000"
    ],
@@ -5073,7 +5073,7 @@
   {
    "id": "2.0.4-perfil-sd-gundam-g-generation-cross-rays",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010055700CEA8000"
    ],
@@ -5091,7 +5091,7 @@
   {
    "id": "2.0.4-perfil-risk-of-rain-2",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010076D00E4BA000"
    ],
@@ -5109,7 +5109,7 @@
   {
    "id": "2.0.4-perfil-richman11",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100ACB0187C0000"
    ],
@@ -5127,7 +5127,7 @@
   {
    "id": "2.0.4-perfil-richman-10",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100C1E01666E000"
    ],
@@ -5145,7 +5145,7 @@
   {
    "id": "2.0.4-perfil-resident-evil-revelations",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100643002136000"
    ],
@@ -5166,7 +5166,7 @@
   {
    "id": "2.0.4-perfil-pokk-n-tournament-dx",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100B3F000BE2000"
    ],
@@ -5187,7 +5187,7 @@
   {
    "id": "2.0.4-perfil-paranormasight-the-seven-mysteries-of-honjo",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01006E5019C5A000"
    ],
@@ -5205,7 +5205,7 @@
   {
    "id": "2.0.4-perfil-paranormasight-the-mermaids-curse",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100FA801DB0A000"
    ],
@@ -5223,7 +5223,7 @@
   {
    "id": "2.0.4-perfil-oceanhorn-2-knights-of-the-lost-realm",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01006CB010840000"
    ],
@@ -5244,7 +5244,7 @@
   {
    "id": "2.0.4-perfil-ninja-gaiden",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100E2F014F46000"
    ],
@@ -5265,7 +5265,7 @@
   {
    "id": "2.0.4-perfil-ni-no-kuni-wrath-of-the-white-witch",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100E5600D446000"
    ],
@@ -5283,7 +5283,7 @@
   {
    "id": "2.0.4-perfil-needy-streamer-overload",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100918018510000"
    ],
@@ -5301,7 +5301,7 @@
   {
    "id": "2.0.4-perfil-monster-boy-and-the-cursed-kingdom",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01006F7001D10000"
    ],
@@ -5319,7 +5319,7 @@
   {
    "id": "2.0.4-perfil-lorelei-and-the-laser-eyes",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01009F701688E000"
    ],
@@ -5337,7 +5337,7 @@
   {
    "id": "2.0.4-perfil-life-is-strange-double-exposure",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100B2301F4A8000"
    ],
@@ -5358,7 +5358,7 @@
   {
    "id": "2.0.4-perfil-lego-city-undercover",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01003A30012C0000"
    ],
@@ -5379,7 +5379,7 @@
   {
    "id": "2.0.4-perfil-ikaruga",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01009F20086A0000"
    ],
@@ -5397,7 +5397,7 @@
   {
    "id": "2.0.4-perfil-hatsune-miku-project-diva-mega-mix",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01001CC00FA1A000"
    ],
@@ -5418,7 +5418,7 @@
   {
    "id": "2.0.4-perfil-harvest-moon-the-winds-of-anthos",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100EAB0183F4000"
    ],
@@ -5439,7 +5439,7 @@
   {
    "id": "2.0.4-perfil-grand-theft-auto-san-andreas-the-definitive-edition",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010065A014024000"
    ],
@@ -5460,7 +5460,7 @@
   {
    "id": "2.0.4-perfil-grand-theft-auto-iii-the-definitive-edition",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100C3C012718000"
    ],
@@ -5481,7 +5481,7 @@
   {
    "id": "2.0.4-perfil-dungeons-of-dreadrock-the-dead-kings-secret",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100DC601B96E000"
    ],
@@ -5499,7 +5499,7 @@
   {
    "id": "2.0.4-perfil-double-dragon-kunio-kun-retro-brawler-bundle",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100C0E00F0AC000"
    ],
@@ -5517,7 +5517,7 @@
   {
    "id": "2.0.4-perfil-darksiders-iii",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100F8F014190000"
    ],
@@ -5538,7 +5538,7 @@
   {
    "id": "2.0.4-perfil-danganronpa-v3-killing-harmony-anniversary-edition",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010063F014176000"
    ],
@@ -5556,7 +5556,7 @@
   {
    "id": "2.0.4-perfil-danganronpa-trigger-happy-havoc-anniversary-edition",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100812014172000"
    ],
@@ -5574,7 +5574,7 @@
   {
    "id": "2.0.4-perfil-danganronpa-s-ultimate-summer-camp",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100DF3014170000"
    ],
@@ -5592,7 +5592,7 @@
   {
    "id": "2.0.4-perfil-danganronpa-2-goodbye-despair-anniversary-edition",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010083A014174000"
    ],
@@ -5610,7 +5610,7 @@
   {
    "id": "2.0.4-perfil-crosscode",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01003D90058FC000"
    ],
@@ -5631,7 +5631,7 @@
   {
    "id": "2.0.4-perfil-brothers-a-tale-of-two-sons",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01000D500D08A000"
    ],
@@ -5649,7 +5649,7 @@
   {
    "id": "2.0.4-perfil-batman-the-telltale-series",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100011005D92000"
    ],
@@ -5667,7 +5667,7 @@
   {
    "id": "2.0.4-perfil-batman-the-enemy-within",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100E6300AA3A000"
    ],
@@ -5685,7 +5685,7 @@
   {
    "id": "2.0.4-perfil-bad-north",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100E98006F22000"
    ],
@@ -5703,7 +5703,7 @@
   {
    "id": "2.0.4-perfil-axiom-verge",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100052004384000"
    ],
@@ -5721,7 +5721,7 @@
   {
    "id": "2.0.4-perfil-avatar-legends-the-fighting-game",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100CBB027BA4000"
    ],
@@ -5742,7 +5742,7 @@
   {
    "id": "2.0.4-perfil-assassins-creed-remastered",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01007F600B134000"
    ],
@@ -5763,7 +5763,7 @@
   {
    "id": "2.0.4-perfil-aokana-four-rhythms-across-the-blue",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100990011866000"
    ],
@@ -5781,7 +5781,7 @@
   {
    "id": "2.0.4-perfil-ace-combat-7-skies-unknown-deluxe-edition-0100e3401d660000",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100E3401D660000"
    ],
@@ -5802,7 +5802,7 @@
   {
    "id": "2.0.4-perfil-ace-combat-7-skies-unknown-deluxe-edition",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010039301B7E0000"
    ],
@@ -5823,7 +5823,7 @@
   {
    "id": "2.0.4-partida-importar-incompleta",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5840,7 +5840,7 @@
   {
    "id": "2.0.4-partida-deshacer-restauracion",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5857,7 +5857,7 @@
   {
    "id": "2.0.4-n64-botones",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5874,7 +5874,7 @@
   {
    "id": "2.0.4-movimiento-del-control",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5891,7 +5891,7 @@
   {
    "id": "2.0.4-mods-tras-actualizar",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5908,7 +5908,7 @@
   {
    "id": "2.0.4-mali-efectos-descriptores",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -5925,7 +5925,7 @@
   {
    "id": "2.0.4-lego-star-wars-efectos",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010042D00D900000"
    ],
@@ -5948,7 +5948,7 @@
   {
    "id": "2.0.4-lego-city-preparacion",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010085500130A000"
    ],
@@ -5958,9 +5958,9 @@
     "todas"
    ],
    "text": {
-    "es": "La preparación de la versión 1.0.3 ya no se detiene diciendo que faltan 331 efectos: son de la versión 1.0.0 y el juego no los usa. Tampoco vuelve a pedir una actualización rápida por ellos.",
-    "pt": "A preparação da versão 1.0.3 não para mais dizendo que faltam 331 efeitos: são da versão 1.0.0 e o jogo não os usa. Também não volta a pedir uma atualização rápida por causa deles.",
-    "en": "Preparing version 1.0.3 no longer stops saying that 331 effects are missing: they belong to version 1.0.0 and the game does not use them. It also no longer asks for a quick update because of them."
+    "es": "La preparación de la versión 1.0.3 ya no debería detenerse diciendo que faltan 331 efectos: son de la versión 1.0.0 y el juego no los usa. Tampoco debería volver a pedir una actualización rápida por ellos.",
+    "pt": "A preparação da versão 1.0.3 não deve mais parar dizendo que faltam 331 efeitos: são da versão 1.0.0 e o jogo não os usa. Também não deve voltar a pedir uma atualização rápida por causa deles.",
+    "en": "Preparing version 1.0.3 should no longer stop saying that 331 effects are missing: they belong to version 1.0.0 and the game does not use them. It should also no longer ask for a quick update because of them."
    },
    "reports": [
     3859
@@ -5969,7 +5969,7 @@
   {
    "id": "2.0.4-inclinar-con-botones",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100EA80032EA000"
    ],
@@ -5988,7 +5988,7 @@
   {
    "id": "2.0.4-fifa-mali-tirones",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01001C8016B4E000",
     "0100F7B002340000",
@@ -6018,7 +6018,7 @@
   {
    "id": "2.0.4-core-keeper-preparacion",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010070201D1BA000"
    ],
@@ -6039,7 +6039,7 @@
   {
    "id": "2.0.4-consejos-de-driver",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6056,7 +6056,7 @@
   {
    "id": "2.0.4-civilization-vii-cierre-menus",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100C3601518C000"
    ],
@@ -6080,7 +6080,7 @@
   {
    "id": "2.0.4-app-arabe-204",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -6097,11 +6097,12 @@
   {
    "id": "2.0.4-actualizacion-rapida-repetida",
    "version": "2.0.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010085500130A000",
     "0100F6C00641C000",
-    "010042D00D900000"
+    "010042D00D900000",
+    "0100B7C00933A000"
    ],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6116,7 +6117,8 @@
    "reports": [
     3859,
     3657,
-    3798
+    3798,
+    3775
    ]
   },
   {

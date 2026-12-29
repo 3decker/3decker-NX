@@ -1,5 +1,29 @@
 # Changelog de 3decker-NX
 
+## 2.0.4 (2026-12-28)
+
+**Resumen:** la app en árabe, botones de Nintendo 64 a tu gusto, inclinar con botones, 57 juegos y ediciones más, y cambios para juegos con problemas, en prueba.
+
+### Nuevo (en prueba: cuéntanos)
+- **Árabe:** la app ya está en árabe, con las páginas de derecha a izquierda (Ajustes › App › Idioma de la app). Agradecemos correcciones.
+- **Nintendo 64:** elige los botones de tu control, también Z y los botones C, en el menú del juego › Botones del mando.
+- **Inclinar con botones:** para controles sin movimiento, inclina con L2 y R2 o con el stick derecho. Está en los ajustes del juego › Controles y viene apagado.
+- **Antes de reportar** un cierre, una imagen mal o un juego lento, la app te pide probar 3 drivers diferentes. Siempre puedes enviar el reporte de todos modos.
+- **57 juegos y ediciones más para probar,** ninguno ejecutado por nosotros. Entre ellos: Ni no Kuni: Wrath of the White Witch, ACE COMBAT 7, Super Mario Party, GTA III y San Andreas, Tony Hawk's 1 + 2 y 3 + 4, Resident Evil Revelations, Darksiders III, CrossCode y Pokkén Tournament DX.
+
+### Juegos con problemas (en prueba)
+- **World War Z:** la carga de la partida ya debería terminar. A cambio, «Jugar juntos» no está disponible en este juego.
+- **Civilization VII:** ya no debería cerrarse en los menús, tampoco con la actualización más nueva del juego.
+- **LEGO Star Wars: The Skywalker Saga:** ahora se preparan unos efectos que faltaban; pueden ser la causa de los colores raros. Pide una actualización rápida.
+- **LEGO CITY Undercover, A.O.T. 2 y Core Keeper 1.3.0.5:** prepararlos ya no debería pararse ni repetirse.
+- **Menos tirones:** uno por segundo, más o menos, en algunos juegos, y en teléfonos Mali los de FIFA 23, FIFA 18 y EA SPORTS FC 27. Deberían desaparecer o notarse menos.
+- **Controles de PlayStation y Nintendo:** su movimiento ya debería ir en la dirección correcta. Si usas Invertir movimiento, el juego te pregunta una vez.
+- **Switch 2:** deberían prepararse más juegos sin perfil, y algunos con Unreal Engine 5 deberían recuperar texturas y luces que faltaban.
+
+**FINAL FANTASY RESONANCE 1.0.2:** más cerca de 60 fps, de unos 50 a unos 56 en la primera zona en el teléfono de gama alta donde se midió, con algún tirón breve. Gracias a jzwmvqttmd-svg, que hizo y midió este cambio (#95).
+
+**Probado en un Galaxy Z Fold 6:** once juegos de Switch 1, un minuto cada uno a su velocidad normal y sin errores, entre ellos Super Mario Odyssey, Breath of the Wild, Luigi's Mansion 2 HD y Mario Kart 8 Deluxe; FIFA 23 más de tres minutos. Mario Kart World va igual que en la 2.0.3. Los juegos ya preparados siguieron listos. También probamos la app en árabe, los botones de Nintendo 64 en Paper Mario, el aviso de los drivers, y restaurar y deshacer con una partida de prueba. La inclinación con botones llega al juego en New Super Mario Bros. U Deluxe, pero no la vimos en una plataforma que se inclina. No tenemos los demás juegos de esta lista ni un teléfono Mali: por eso están en prueba. Legacy y Mali no se probaron.
+
 ## 2.0.3 (2026-12-28)
 
 **Resumen:** menos cierres en juegos con problemas y tres opciones nuevas para probar, en prueba.
