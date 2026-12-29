@@ -25,16 +25,23 @@ class AdjacentRawSplit(unittest.TestCase):
         # Red Dead Redemption's main: each control section right behind its code area, most at odd offsets, no pointer to either
         a, b = nvn2('vs', 11), nvn2('ps', 12)
         data = bytes(0x21) + a[1] + a[0] + bytes(5) + b[1] + b[0] + bytes(0x40)
-        with mock.patch.dict('os.environ', {'DM_SPLIT_NVN': '2'}):
+        with mock.patch.object(ss, 'GENERIC', True), mock.patch.dict('os.environ', {'DM_SPLIT_NVN': '2'}):
             got = ss.raw_shaders(data, 'main', set())
             self.assertEqual([p[1:] for p in got], [('vs', *a), ('ps', *b)])
             self.assertEqual(ss.raw_shaders(data, 'main', {a[0], b[0]}), [])   # taken by another reader of main
 
     def test_both_generations_in_one_program(self):
         ctl, code = vs(1); two = nvn2('ps', 12)
-        with mock.patch.dict('os.environ', {'DM_SPLIT_NVN': ''}):
+        with mock.patch.object(ss, 'GENERIC', True), mock.patch.dict('os.environ', {'DM_SPLIT_NVN': ''}):
             got = ss.raw_shaders(bytes(0x20) + code + ctl + bytes(0x100) + two[1] + two[0], 'main', set())
         self.assertCountEqual([p[1:] for p in got], [('vs', ctl, code), ('ps', *two)])
+
+    def test_a_curated_profile_gets_no_row_more(self):
+        # its shader_map.tsv was made without the layout rule, and Prepare takes a dump only when the split's rows are that table's
+        ctl, code = vs(1); two = nvn2('ps', 12)
+        with mock.patch.object(ss, 'GENERIC', False):
+            got = ss.raw_shaders(bytes(0x20) + code + ctl + bytes(0x100) + two[1] + two[0], 'main', set())
+        self.assertEqual(got, [(f'main#RAW@{0x20 + len(code):#x}', 'vs', ctl, code)])
 
 
 if __name__ == '__main__':
