@@ -36,7 +36,6 @@ Peanuts Native 0.2.2.1 includes 998 games. The Companion column shows whether a 
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
-| コットンリブート ハイテンション！ | `010050001F7E4000` | 1.0.6 | No |  |
 | #DRIVE Rally | `010083802449A000` | 1.0.1 | No |  |
 | 13 Sentinels: Aegis Rim | `01003FC01670C000` | 1.10 | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
 | 13 Sentinels: Aegis Rim (Asia) | `01008D7016438000` | 1.00 | No |  |
@@ -199,6 +198,7 @@ Peanuts Native 0.2.2.1 includes 998 games. The Companion column shows whether a 
 | Contra: Operation Galuga | `0100CF401A98E000` | 1.0.2 | No |  |
 | Core Keeper | `010070201D1BA000` | 1.3.0.5 | No |  |
 | COTTON Fantasy | `0100F67016E1E000` | 1.00 | No |  |
+| Cotton Reboot High Tension! | `010050001F7E4000` | 1.0.6 | No |  |
 | Cotton Reboot! | `01005E8013CD8000` | 1.0.2 | No |  |
 | Cozy Land | `0100777022394000` | 1.0.0 | No |  |
 | Crash Bandicoot 4: It's About Time | `010073401175E000` | 1.2 | No | <a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |

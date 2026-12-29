@@ -4319,6 +4319,26 @@
       "note": "dm/games/0100F67016E1E000/README.md"
     },
     {
+      "title_id": "010050001F7E4000",
+      "name": "Cotton Reboot High Tension!",
+      "profile_name": "コットンリブート ハイテンション！",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": "1.0.6"
+        }
+      ],
+      "readme_update": "1.0.6",
+      "package": "v393216",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010050001F7E4000/game.tsv",
+      "note": "dm/games/010050001F7E4000/README.md"
+    },
+    {
       "title_id": "01005E8013CD8000",
       "name": "Cotton Reboot!",
       "profile_name": "Cotton Reboot!",
@@ -21752,26 +21772,6 @@
       "aka": [],
       "profile": "dm/games/0100276009872000/game.tsv",
       "note": "dm/games/0100276009872000/README.md"
-    },
-    {
-      "title_id": "010050001F7E4000",
-      "name": "コットンリブート ハイテンション！",
-      "profile_name": "コットンリブート ハイテンション！",
-      "builds": [
-        {
-          "version": "v393216",
-          "number": 393216,
-          "display": "1.0.6"
-        }
-      ],
-      "readme_update": "1.0.6",
-      "package": "v393216",
-      "companion": false,
-      "since": null,
-      "contributors": [],
-      "aka": [],
-      "profile": "dm/games/010050001F7E4000/game.tsv",
-      "note": "dm/games/010050001F7E4000/README.md"
     }
   ]
 }
