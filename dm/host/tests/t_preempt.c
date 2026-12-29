@@ -409,6 +409,36 @@ static int service_request_wake(unsigned off_us) {
     printf("%s: woken cross-core save worker%s: kept %d, cleared %d, worker saw the flag %d, flag afterwards %d\n", ok ? "PASS" : "FAIL", off_us ? ", the waker off the processor" : "", kept, cleared, seen, busy);
     return ok;
 }
+// The whole wait of a request has one limit (WAKER_WAIT_NS): here the waker (or starter) needs most of it to leave its call, and then does not come to run again
+static _Atomic uint64_t limit_took; static uint64_t limit_epoch;
+static void *limit_work(void *arg) {
+    thr_t *t = arg; pthread_setspecific(g_keythr, t); t->host_work = &dm_host_work;
+    thr_t *m = h_get(main_handle, O_THREAD);
+    pthread_mutex_lock(&G); t->nhand = 1; t->hand[0].by = m; t->hand[0].epoch = limit_epoch;
+    if (t->prio == 46) { t->wake_epoch = limit_epoch; t->wake_in_svc = 0; atomic_store(&t->wake_by, m); } else { t->start_by = m; t->start_epoch = limit_epoch; }
+    pthread_mutex_unlock(&G);
+    uint64_t s = now_ns(); if (t->prio == 46) dm_thread_save_request(); else dm_thread_service_request();
+    atomic_store(&limit_took, now_ns() - s);
+    pthread_mutex_lock(&G); hand_leave(t); pthread_mutex_unlock(&G);
+    thread_exit(t); return NULL;
+}
+static int request_limit(int save) {
+    static thr_t t; memset(&t, 0, sizeof t);
+    pthread_cond_init(&t.cv, NULL); pthread_cond_init(&t.pcv, NULL);
+    t.prio = save ? 46 : 45; t.core = 1; t.mask = 2; t.started = 1; t.entered = 1;
+    thr_t *m = h_get(main_handle, O_THREAD); atomic_store(&limit_took, 0); atomic_store(&off_cpu, 1);
+    pthread_mutex_lock(&G); t.handle = h_new(O_THREAD, &t); t.all = g_all; g_all = &t; limit_epoch = atomic_load(&m->hand_epoch); pthread_mutex_unlock(&G);
+    pthread_t w; assert(!pthread_create(&w, NULL, limit_work, &t));
+    usleep(150000); atomic_fetch_add(&m->hand_epoch, 1);   // back from the call after 150 ms
+    pthread_join(w, NULL); atomic_store(&off_cpu, 0);      // (this thread sleeps meanwhile: it uses no processor time)
+    pthread_mutex_lock(&G); g_all = t.all;
+    unsigned slot = t.handle - 0x1000; g_h[slot].type = O_FREE; g_h[slot].obj = NULL;
+    pthread_mutex_unlock(&G);
+    pthread_cond_destroy(&t.cv); pthread_cond_destroy(&t.pcv);
+    unsigned ms = (unsigned)(atomic_load(&limit_took) / 1000000); int ok = ms >= 150 && ms < 300;
+    printf("%s: %s whose other thread never comes back to run: %u ms (one limit of 200 ms)\n", ok ? "PASS" : "FAIL", save ? "a request on a save" : "a service request", ms);
+    return ok;
+}
 static unsigned g_stale_naps, g_svc_naps;
 static _Atomic int main_waits;   // main has made its last call and is about to block in a join
 static void main_blocked(void) {   // until it does: runnable, it would be waited for
@@ -658,6 +688,7 @@ int main(int argc, char **argv) {
     for (int i = 0; i < 3; i++) ok &= service_request_start(1, 3000);   // 3DECKER-NX: the starter loses its processor for 3 ms before its store
     for (int i = 0; i < 20; i++) ok &= service_request_wake(0);   // PEANUTS
     for (int i = 0; i < 3; i++) ok &= service_request_wake(3000);   // 3DECKER-NX: as above, the waker
+    ok &= request_limit(1); ok &= request_limit(0);
     ok &= save_request_narrowed_cases();   // PEANUTS
     if (argc == 1) for (int kind = 0; kind <= 3; kind++) ok &= handoff_scope(kind);   // with every runnable peer checked (core_preempt), the busy peer holds the signaller by design
     for (int kind = 0; kind <= 4; kind++) if (kind != 3) {
