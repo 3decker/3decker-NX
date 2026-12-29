@@ -340,13 +340,35 @@ static void s2_rename_ro(void) {   // a rename into a save that fell back to rea
     CHECK(old_whole() && is("dir", NULL) && is("d/n", NULL) && has("other:/m") && has("other:/dir"), "both stay as they were");
     int n = notices; CHECK(put("other:/m", "moved 2") == RES_OK && h_fs_Commit("other") == RES_OK && notices == n && in(o, "m", "moved 2"), "and the other save goes on");
 }
+static void text(const char *p, const char *t) { FILE *f = fopen(p, "wb"); if (f) { fputs(t, f); fclose(f); } }
+static void s2_restore_left(void) {   // the launcher was stopped in a restore: its set file is there, and maybe a copy with a marker for one part only
+    char dev[1000], set[1100], copy[1100], neu[1100], pend[1100], w[1100], f[1200]; struct stat st;
+    snprintf(dev, sizeof dev, "%s_device", S); snprintf(set, sizeof set, "%s.restore-set", S); snprintf(copy, sizeof copy, "%s.restore", S);
+    snprintf(neu, sizeof neu, "%s.new", S); snprintf(pend, sizeof pend, "%s.pend1", S); snprintf(w, sizeof w, "%s.work", S);
+    make_old(); CHECK(mount_ex("dev", dev, 0, 1, 0) == RES_OK && put("dev:/m", "old m") == RES_OK && h_fs_Commit("dev") == RES_OK, "a save and its device save");
+    for (int k = 0; k < 2; k++) {
+        restart(); text(set, "names"); mkdir(copy, 0755); snprintf(f, sizeof f, "%s/a", copy); text(f, "restored");
+        if (k) { mkdir(neu, 0755); snprintf(f, sizeof f, "%s/a", neu); text(f, "journal"); text(pend, ""); }
+        int n = notices; CHECK(mount_save() == RES_OK && g_mnt[0].ro && notices == n + 1, "the save is mounted read-only and the player is told");
+        CHECK(mount_ex("dev", dev, 0, 1, 0) == RES_OK && g_mnt[1].ro && notices == n + 2, "and so is its device save");
+        CHECK(has("save:/a") && has("dev:/m") && put("save:/n", "x") != RES_OK && put("dev:/m", "x") != RES_OK && h_fs_DeleteDirRec("save:/") != RES_OK, "both are read, neither written");
+        h_fs_Commit("save"); h_fs_Commit("dev"); CHECK(old_whole() && in(dev, "m", "old m"), "both stay as they were");
+        CHECK(!lstat(set, &st) && in(copy, "a", "restored") && (!k || (!lstat(pend, &st) && in(neu, "a", "journal"))), "and so does what the launcher needs to finish");
+        unlink(set); unlink(pend); rm_tree(neu); rm_tree(copy);   // (the launcher's recovery, seen from here)
+        restart(); CHECK(mount_save() == RES_OK && !g_mnt[0].ro && mount_ex("dev", dev, 0, 1, 0) == RES_OK && !g_mnt[1].ro, "without it both can be written");
+        CHECK(put("save:/n", "new n") == RES_OK && h_fs_Commit("save") == RES_OK && is("n", "new n") && h_fs_DeleteFile("save:/n") == RES_OK && h_fs_Commit("save") == RES_OK && old_whole(), "and are");
+    }
+    // another save's unfinished restore, a folder of a similar name included, is no concern of this one
+    char o[1100]; snprintf(f, sizeof f, "%s-2.restore-set", S); text(f, "names"); restart();
+    CHECK(mount_save() == RES_OK && !g_mnt[0].ro && mount_two("other", o, sizeof o) == RES_OK && g_mnt[1].ro, "only the save it names");
+}
 #endif
 int main(int argc, char **argv) {   // <what> <save folder> [STOP_AT [FULL_AT [FULL_N]]]
     snprintf(S, sizeof S, "%s", argv[2]); for (char *p = S; *p; p++) if (*p == '\\') *p = '/';
     if (!strcmp(argv[1], "all")) { char t[1000]; snprintf(t, sizeof t, "%s.temp", S); all(t); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
     if (!strcmp(argv[1], "failures")) { failures(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
 #ifdef DM_S2
-    static const struct { const char *what; void (*run)(void); } s2[] = {{"rename_ro", s2_rename_ro}};
+    static const struct { const char *what; void (*run)(void); } s2[] = {{"rename_ro", s2_rename_ro}, {"restore_left", s2_restore_left}};
     for (int i = 0; i < N(s2); i++) if (!strcmp(argv[1], s2[i].what)) { s2[i].run(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
 #endif
     if (!strcmp(argv[1], "make")) { make_old(); return !old_whole(); }

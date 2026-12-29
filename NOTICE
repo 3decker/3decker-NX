@@ -24,7 +24,7 @@ The companion on a display that takes one window at a time (ScreenTurn.java, Com
 A 60 Hz match for a game whose second screen draws a live page (RunningDisplayPolicy.java matchesPage, RunningDisplayMode.java, Companion.java livePageHz, their test) after peanuts-native's open pull request #3659 (Filip722), GPL-3.0-or-later
 A backup before a restore that keeps a part the save did not have (SaveStore.java of both apps, their tests) after asterwake c4f85230f (Link-248), GPL-3.0
 An incomplete zip or folder not imported as a save (SaveZip.java End, SaveUi.java whole of both apps, their tests) after asterwake 6d982ff95 (Link-248), GPL-3.0
-Protections of Switch 2 saves (s2/dm/host/hle_fs.c and their tests), after Asterwake by Link-248 and the Asterwake contributors, GPL-3.0: b69dc68ba (a rename into a save that is read-only)
+Protections of Switch 2 saves (s2/dm/host/hle_fs.c and their tests), after Asterwake by Link-248 and the Asterwake contributors, GPL-3.0: b69dc68ba (a rename into a save that is read-only), the host half of c4f85230f (a save whose restore was left unfinished is not written)
 The lower screen of Switch 2 games on handhelds other than the AYN Thor (s2 ThorLowerScreen.java, S2Hooks.java, their test) after asterwake #76 (ranger-blue), GPL-3.0
 The Nintendo DS's lower screen on the second display (NdsSecond.java, NdsTwo.java): the idea of melonDS Android (Rafael Caetano), GPL-3.0, no code of it
 The Wii U GamePad on the second screen (WiiUPad.java): the idea of WatermelonU (SapphireRhodonite), MPL-2.0, no code of it

@@ -21,6 +21,8 @@ class SaveRoot(SaveRootTests, unittest.TestCase):
 
     def test_a_rename_into_a_save_that_is_read_only_is_refused(self): self.own('rename_ro')
 
+    def test_a_save_whose_restore_the_launcher_did_not_finish_is_not_written(self): self.own('restore_left')
+
 
 if __name__ == '__main__':
     unittest.main()

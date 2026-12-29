@@ -205,6 +205,15 @@ static int swap_journal_left(const char *b) {
     char m[1100]; snprintf(m, sizeof m, "%s.pend1", b); if (!access(m, F_OK) || (errno != ENOENT && errno != ENOTDIR)) return 1;   // cannot be looked up: taken as there, so its .new is kept
     snprintf(m, sizeof m, "%s.pend2", b); return !access(m, F_OK) || (errno != ENOENT && errno != ENOTDIR);
 }
+// 3DECKER-NX: whether the launcher left a restore of the save b unfinished (SaveStore.java: <save>.restore-set names its parts, the save and its _device, and goes before either is
+// swapped in). Until the launcher has handed both to their journals, only it knows the restore: a game that wrote now would lose it, or have one part restored over what it saved.
+// Asterwake c4f85230f (Link-248), which refuses the mount
+static int restore_left(const char *b) {
+    static const char dev[] = "_device"; const size_t n = strlen(b), k = sizeof dev - 1; char m[1100];
+    snprintf(m, sizeof m, "%s.restore-set", b); if (!access(m, F_OK) || (errno != ENOENT && errno != ENOTDIR)) return 1;
+    if (n <= k || strcmp(b + n - k, dev)) return 0;
+    snprintf(m, sizeof m, "%.*s.restore-set", (int)(n - k), b); return !access(m, F_OK) || (errno != ENOENT && errno != ENOTDIR);
+}
 // Reads and checks a RomFS image's header and index; NULL (and a red line) when it is not a complete image. A NUP container package
 // ("<file>.nup[:<selector>]", nup_image.h, android/NUP.md) opens as an image too
 static romfs_img *img_open(const char *path) {
@@ -341,12 +350,14 @@ static Result mount_ex(const char *name, const char *dir, int ro, int txn, int s
         g_mnt[s].txn_root = g_mnt[k].txn_root;
     } else if (txn) {
         char work[1100], neu[1100]; snprintf(work, sizeof work, "%s.work", dir); snprintf(neu, sizeof neu, "%s.new", dir);
-        plat_swap_recover(dir);   // a commit killed inside the file-level swap that stands in for RENAME_EXCHANGE on shared storage is finished (plat_rename_swap)
+        const int restoring = restore_left(dir);
+        if (!restoring) plat_swap_recover(dir);   // a commit killed inside the file-level swap that stands in for RENAME_EXCHANGE on shared storage is finished (plat_rename_swap)
         mkdir(dir, 0755);
         const char *why = NULL;
         // A journal the recovery could not finish (its [RED] line says why) still names <save>.new: clearing that copy below would leave the save as the half-swapped
         // mix for good. Both stay as they are, and the save mounts read-only
-        if (swap_journal_left(dir)) { errno = EBUSY; why = "an unfinished save swap journal is left beside it (the line above says why; the save and its .new are kept as they are)"; }
+        if (restoring) { errno = EBUSY; why = "a restore of this save was left unfinished, which the launcher ends before a game starts or in Restore saves (the save and the restored copies are kept as they are)"; }
+        else if (swap_journal_left(dir)) { errno = EBUSY; why = "an unfinished save swap journal is left beside it (the line above says why; the save and its .new are kept as they are)"; }
         else if (clear_leftover(work)) why = "cannot clear the work directory left over from last time";
         else if (clear_leftover(neu)) why = "cannot clear the .new left over from last time";
         else if (dm_fs_test_fail("mountclone") || plat_clone_tree(dir, work))   // ENOTSUP: HFS+ and exFAT can neither clone nor swap directories (RENAME_SWAP), so no transaction can work on them
