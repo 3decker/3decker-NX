@@ -47,3 +47,7 @@ DM_LANG=en-US DM_WINDOW=1 DM_AUDIO=1 \
 
 - The profile is the survey's guess, carried by one boot and one session: no key in it was tuned by hand, and no rewriter patch was needed for build `4da9e54d`.
 - Battles, saving, loading and every area past the opening are untested.
+
+## 3decker-NX: the GPU hang (being tested)
+
+Reports #3004 (Adreno 740, Turnip c5ef4bd) and #3905 (Adreno 830, Turnip v27 R4) lose the device at about the same place, frames 1348 and 1449: one graphics submission of 2,875 and 2,403 draws does not end in the driver's 2 s. The log names neither the pass nor the dispatch, so the cause is not known. Each also leaves one storage buffer unbound (`0x40736b0000`, `0x4073730000`: guest addresses, not in placed memory); an unbound buffer reads 0 and cannot fault, and nothing ties it to the hang. The next report names the last pass or dispatch the GPU finished: the option **Note where the graphics stop** (`DM_VK_CRUMBS=2`) is on by default, as in Resident Evil Requiem; it costs two barriers a dispatch and pass and can be turned off.

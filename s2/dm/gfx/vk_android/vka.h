@@ -254,6 +254,8 @@ void vka_qtrace_dump(void);
 enum { CR_PART_BEGIN = 1, CR_PART_END, CR_DISPATCH, CR_PASS_END, CR_GATE };   // (CR_GATE: past a gate's wait, level 1)
 void vka_crumb(VkCommandBuffer cb, int kind, uint64_t key);
 int vka_crumbs_level(void);
+uint32_t vka_crumb_id(void);                       // the last number recorded; and the last one the GPU wrote (0: none), read after a hang
+uint32_t vka_crumb_last(void);
 void vka_after(uint64_t fence, void (*fn)(void *), void *arg);   // deferred destruction: fn(arg) once fence is done
 
 // Host-visible scratch memory for one submission (uploads, deswizzled texels, readbacks); valid until the submission's fence

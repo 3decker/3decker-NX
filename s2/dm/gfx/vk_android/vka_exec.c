@@ -1057,10 +1057,16 @@ static void crumb_line(const char *what, uint32_t id) {
     VRED("GPU hang: breadcrumb %u (%s): %s%s, submission %llu (queue serial %llu, frame %llu), part %u", id, what, c->kind < 6 ? kn[c->kind] : "?", k,
          (unsigned long long)c->fence, (unsigned long long)c->q, (unsigned long long)c->frame, c->part);
 }
-void vka_crumbs_dump(void) {
-    if (g_crumb_lv <= 0 || !g_crumb_id) return;
+uint32_t vka_crumb_id(void) { return g_crumb_id; }
+uint32_t vka_crumb_last(void) {
+    if (g_crumb_lv <= 0 || !g_crumb_id) return 0;
     const volatile uint32_t *m = (const volatile uint32_t *)g_crumb_buf.ptr; uint32_t last = 0, lo = g_crumb_id > CRUMB_N ? g_crumb_id - CRUMB_N + 1 : 1;
     for (uint32_t i = 0; i < CRUMB_N; i++) { uint32_t v = m[i]; if (v >= lo && v <= g_crumb_id && v > last) last = v; }
+    return last;
+}
+void vka_crumbs_dump(void) {
+    if (g_crumb_lv <= 0 || !g_crumb_id) return;
+    const volatile uint32_t *m = (const volatile uint32_t *)g_crumb_buf.ptr; uint32_t last = vka_crumb_last(), lo = g_crumb_id > CRUMB_N ? g_crumb_id - CRUMB_N + 1 : 1;
     VRED("GPU hang: breadcrumbs (DM_VK_CRUMBS=%d): the GPU wrote up to %u of %u recorded; the fault lies after the last one written", g_crumb_lv, last, g_crumb_id);
     for (uint32_t i = last > 4 ? last - 4 : 1; i <= last && last; i++) if (i >= lo) crumb_line(i == last ? "the last written" : "written", i);
     for (uint32_t i = last + 1, n = 0; i <= g_crumb_id && n < 24; i++, n++) crumb_line(m[i % CRUMB_N] == i ? "written out of order" : "not reached", i);
@@ -1283,12 +1289,28 @@ void vka_pso_pause(int on);
 void mtl_drain(void) { vka_sup_report(); vka_pso_save(3); mtl_present_flush(); mtl_finish(); if (vka_ok()) vka_queue_idle(); vka_pso_pause(1); }
 
 // ---------- Buffers ----------
+// A page of a virtual pool with nothing mapped behind it reads as zeros, and what is written there goes nowhere; the rest of the command is not affected. After Asterwake 30f469e7e
+// (Link-248, GPL-3.0), here for a run of such pages at once and for inline updates too. The bytes at a up to the first page that is mapped or in no virtual pool (at most n); 0: a is not
+// such a page. A mapped page the GPU has no memory for yet is not one: that ends the command as before, and is logged. DM_VK_COPY_HOLES=0 (live; default 1): the command ends at the
+// first such page, as before
+static uint64_t hole_run(uint64_t a, uint64_t n) {
+    extern int nvn_sparse_in(uint64_t a); extern uint64_t nvn_sparse_buffer_run(uint64_t a, uint64_t n, uint64_t *physical);
+    uint64_t r = 0, p; if (!VKA_ENV("DM_VK_COPY_HOLES", 1)) return 0;
+    while (r < n && vka_vp_maybe(a + r) && nvn_sparse_in(a + r) && !nvn_sparse_buffer_run(a + r, 1, &p)) r += 4096 - ((a + r) & 4095);
+    return r < n ? r : n;
+}
+static void buf_fill(uint64_t dst, uint64_t n, uint32_t value);
 static void buf_copy(uint64_t src, uint64_t dst, uint64_t n) {
     uint64_t total = n;
     while (n) {
         VkBuffer sb, db; VkDeviceSize so, dof;
         uint64_t ps, pd;
         uint64_t a = vka_buffer_run(src, n, &sb, &so, &ps), b = vka_buffer_run(dst, n, &db, &dof, &pd), k = a < b ? a : b;
+        uint64_t hole = k ? 0 : !b ? hole_run(dst, n) : hole_run(src, b);
+        if (hole) {
+            if (b) { if ((dst | hole) & 3) VRED_ONCE("a buffer copy from an unmapped page of a virtual pool ends between words: its zeros are left out"); else buf_fill(dst, hole, 0); }
+            src += hole; dst += hole; n -= hole; continue;
+        }
         if (!k) { static _Atomic int nr; if (atomic_fetch_add(&nr, 1) < 8) VRED("buffer copy %#llx → %#llx (%llu bytes): %s is not in placed guest RAM", (unsigned long long)src, (unsigned long long)dst, (unsigned long long)n, a ? "the destination" : "the source"); return; }
         if (ps != pd) {
             if ((ps < pd ? pd - ps : ps - pd) < k) { VRED_ONCE("buffer copy overlaps its physical source"); return; }
@@ -1303,6 +1325,7 @@ static void buf_fill(uint64_t dst, uint64_t n, uint32_t value) {
     if ((dst | n) & 3) { VRED_ONCE("buffer fill at %#llx of %llu bytes is not 4-byte aligned", (unsigned long long)dst, (unsigned long long)n); return; }
     while (n) {
         VkBuffer b; VkDeviceSize o; uint64_t p, k = vka_buffer_run(dst, n, &b, &o, &p);
+        uint64_t hole = k ? 0 : hole_run(dst, n); if (hole) { dst += hole; n -= hole; continue; }
         if (!k) { VRED_ONCE("buffer fill at %#llx is not in placed guest RAM", (unsigned long long)dst); return; }
         if ((o | k) & 3) { VRED_ONCE("buffer fill crosses a misaligned physical range"); return; }
         vka_tex_gw_fill(p, k, value);
@@ -1314,6 +1337,7 @@ static void buf_update(const void *data, uint64_t dst, uint64_t n) {   // inline
     memcpy(s.ptr, data, n);
     for (uint64_t done = 0; done < n;) {
         VkBuffer b; VkDeviceSize o; uint64_t p, k = vka_buffer_run(dst + done, n - done, &b, &o, &p);
+        uint64_t hole = k ? 0 : hole_run(dst + done, n - done); if (hole) { done += hole; continue; }
         if (!k) { VRED_ONCE("inline buffer update at %#llx is not in placed guest RAM", (unsigned long long)(dst + done)); return; }
         vka_tex_gw_update(p, k, (const uint8_t *)data + done);
         VkBufferCopy c = {s.off + done, o, k}; vk.vkCmdCopyBuffer(g_cb, s.buf, b, 1, &c); done += k;
