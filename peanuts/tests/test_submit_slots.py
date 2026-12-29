@@ -1,0 +1,30 @@
+"""The command buffer slots (DM_VK_SUBMIT_SLOTS): every table by slot has room for the most slots the switch allows."""
+import re
+import unittest
+from pathlib import Path
+
+GFX = Path(__file__).resolve().parents[2] / "dm" / "gfx"
+
+
+class SubmitSlots(unittest.TestCase):
+    def test_tables_by_slot(self):
+        for engine in ("vk_android", "vk_android_mali"):
+            text = (GFX / engine / "vka_exec.c").read_text(encoding="utf-8")
+            with self.subTest(engine=engine):
+                sizes = re.findall(r"\bstatic [^;=(){}]*\bg_(?:slot_\w+|step_open|part_info|sh|sh_use)\[(\w+)\]", text)
+                sizes += re.findall(r"^static struct \{.*\} g_slot\[(\w+)\];", text, re.M)
+                self.assertGreaterEqual(len(sizes), 6)
+                self.assertEqual({"NSLOT"}, set(sizes))
+                self.assertNotRegex(text, r"% NSLOT|< NSLOT;")
+
+    def test_the_most_slots_agree(self):
+        for engine in ("vk_android", "vk_android_mali"):
+            with self.subTest(engine=engine):
+                most = [re.search(p, (GFX / engine / f).read_text(encoding="utf-8")).group(1)
+                        for f, p in (("vka_exec.c", r"\bNSLOT = (\d+)"), ("vka_draw.c", r"\bNSLOT = (\d+)"), ("vka.h", r"VKA_RCG_SLOTS = (\d+)"))]
+                self.assertEqual(1, len(set(most)), most)
+                self.assertLess(int(most[0]), 64)  # rc_sub_done: 64 submissions back is done
+
+
+if __name__ == "__main__":
+    unittest.main()

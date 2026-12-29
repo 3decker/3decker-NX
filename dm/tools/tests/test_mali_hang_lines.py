@@ -36,6 +36,7 @@ PARTS = r'''
 typedef int VkResult; enum { NCHUNK = 80, NSLOT = 8, QPS = 2 * (NCHUNK + 1), VK_QUERY_RESULT_64_BIT = 1 };
 typedef struct { uint64_t draws, dispatches, copies, ind_draws, ind_dispatches, last_vs, last_fs, last_cs, last_ind; } part_info; typedef part_info m5b_part_t;
 static part_info g_part_info[NSLOT][NCHUNK + 1]; static struct { uint64_t fence; } g_slot[NSLOT]; static uint8_t g_slot_ts[NSLOT]; static uint32_t g_slot_parts[NSLOT], g_slot_i, g_cur_slot, g_cur_part; static int g_nx;
+static unsigned vka_slots(void) { return NSLOT; }
 static uint64_t g_slot_frame[NSLOT]; static struct { int dev; } V; static int g_qp = 1, g_ready, g_asked;
 static VkResult get(int d, int q, uint32_t at, uint32_t n, size_t sz, void *p, uint64_t st, int f) { (void)d; (void)q; (void)n; (void)sz; (void)p; (void)st; (void)f; g_asked++; return (int)(at % QPS / 2) < g_ready ? 0 : 1; }
 static struct { VkResult (*get)(int, int, uint32_t, uint32_t, size_t, void *, uint64_t, int); } qf = {get};

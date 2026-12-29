@@ -338,6 +338,7 @@ void vka_ss_untracked(uint64_t addr, uint64_t size, const char *what);   // 3DEC
 void vka_tex_set_readback_opt_override(int mode);
 void vka_mali_set_upload_opt_override(int mode);
 int vka_mali_upload_opt_on(void);
+void vka_mali_up_share(char *b, size_t n);   // 3DECKER-NX: the share copied again unchanged ("pace cost" line)
 void vka_mali_set_arch_opt_override(int mode);
 int vka_mali_arch_opt_on(void);
 int vka_mali_bar_opt_on(void);
@@ -907,6 +908,10 @@ void vka_gbar_settle(VkCommandBuffer cb);   // before it ends: what is pending, 
 int vka_gbar_game(VkCommandBuffer cb, uint32_t bits);   // a game barrier outside a draw pass: 1 = taken, 0 = record the full barrier
 void vka_gbar_stats(char *b, size_t n, double frames);
 void vka_enc_start(VkCommandBuffer cb);     // after vkBeginCommandBuffer on the replay thread: its calls into cb are deferred (when DM_VK_ENC is on)
+// 3DECKER-NX: DM_VK_COMMIT_ASYNC (vka_exec.c "The end of a submission on the encoder thread")
+int vka_enc_commit(void (*fn)(const void *), const void *arg, size_t n);   // fn on the encoder thread after every call so far (1), and the replay thread records into nothing until the next vka_enc_open
+int vka_enc_open(VkCommandBuffer cb);       // after a vka_enc_commit the encoder may not have reached: cb's reset and begin go through the ring too (1), or 0: all of it is done
+void vka_enc_settle(void);                  // every vka_enc_commit so far is done; any thread (at once on the encoder's)
 void vka_enc_stop(void);                    // before vkEndCommandBuffer / a submit / a pool use: every deferred call made, none deferred from now on
 void vka_enc_sync(void);                    // every deferred call made (a direct call that must land in order follows)
 int vka_enc_on(void);
@@ -915,7 +920,8 @@ int vka_enc_call(void (*fn)(const void *), const void *arg, size_t n);   // fn o
 // a pass ends (the conditional rendering begun inside a pass ends inside it)
 void vka_rcg_begin(void);
 void vka_rcg_close(void);
-enum { VKA_RCG_SLOTS = 8 };   // the predicate buffer's regions: vka_exec.c's command buffer slots (NSLOT)
+enum { VKA_RCG_SLOTS = 24 };   // the predicate buffer's regions at most: vka_exec.c's command buffer slots (NSLOT)
+unsigned vka_slots(void);   // 3DECKER-NX: those in use (DM_VK_SUBMIT_SLOTS)
 int vka_rcg_ready(void);   // vka_rcgpu.c: the predicate pass and buffer made (DM_VK_RC_GPU=1 on a device with conditional rendering and buffer device addresses)
 int vka_rcg_pred(VkCommandBuffer cb, unsigned slot, uint32_t idx, uint32_t flags, uint64_t a, uint64_t b, uint64_t ka, uint64_t kb, uint32_t *off);
 uint32_t vka_rcg_per(void);   // predicates a submission may have

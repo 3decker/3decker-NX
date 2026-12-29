@@ -428,6 +428,7 @@ DM_VK_CHUNK_PASS	developer	Graphics			text			both
 DM_VK_CLASSIC_RP	advanced	Performance	Classic render passes		toggle			game		Game settings > Classic render passes				
 DM_VK_CLIP_DIAG	developer	Diagnostics			text			both						
 DM_VK_COALESCE_PCT	developer	Graphics			text			both						
+DM_VK_COMMIT_ASYNC	developer	Graphics			text			both						
 DM_VK_COMPILER_BG_CORES	developer	Graphics			text			both						
 DM_VK_COMPILE_TRACE	developer	Diagnostics			text			both						
 DM_VK_CONV_FB	developer	Graphics			text			both						
@@ -622,7 +623,9 @@ DM_VK_MALI_TEX_SHADOW_SYNC	developer	Graphics			text			both
 DM_VK_MALI_TRIM_CULL	developer	Graphics			text			both						
 DM_VK_MALI_UI_REQ	developer	Diagnostics			text			both						
 DM_VK_MALI_UPLOAD_ATTRIB	developer	Diagnostics			text			both						
+DM_VK_MALI_UPLOAD_HOT	developer	Graphics			text			both						
 DM_VK_MALI_UPLOAD_OPT	developer	Graphics			text			both						
+DM_VK_MALI_UP_SAMPLE	developer	Graphics			text			both						
 DM_VK_MALI_VIN_STAMP_GUARD	developer	Graphics			text		0	both						
 DM_VK_MAPS	developer	Graphics			text			both						
 DM_VK_MAPS_BUDGET	developer	Graphics			text			both						
@@ -798,6 +801,7 @@ DM_VK_STATS	developer	Diagnostics			text			both
 DM_VK_STRETCH	developer	Graphics			text			both						
 DM_VK_SUBGROUP_GS	developer	Graphics			text		0 (one-lane geometry subgroups) with Turnip, 1 with other drivers	both						
 DM_VK_SUBGROUP_PIN	developer	Performance			text		0 (no pinning) with Qualcomm's driver, 1 (every stage that can) with other drivers	both						
+DM_VK_SUBMIT_SLOTS	developer	Graphics			text			both						
 DM_VK_SUB_MERGE	developer	Graphics			text			both						
 DM_VK_SWAP_RB	developer	Diagnostics			text			both						
 DM_VK_SYNCLOG	developer	Diagnostics			text			both						

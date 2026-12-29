@@ -66,10 +66,12 @@ _Static_assert(VKA_PW_TOPO_MAX == VK_PRIMITIVE_TOPOLOGY_PATCH_LIST && VKA_PW_POL
 // A small map from a byte key to a value (layouts, pipelines): open addressing on the key's hash, keys copied
 typedef struct { uint64_t h; void *key; void *val; } ment;
 typedef struct { ment *e; size_t cap, n, klen; } kmap;
-static void *km_get(kmap *m, const void *key, uint64_t h) {
+// 3DECKER-NX: n: the key's first bytes that say it all (the rest is zero in every key of the map)
+static inline void *km_getn(const kmap *m, const void *key, size_t n, uint64_t h) {
     if (!m->cap) return NULL;
-    for (size_t i = h & (m->cap - 1);; i = (i + 1) & (m->cap - 1)) { if (!m->e[i].key) return NULL; if (m->e[i].h == h && !memcmp(m->e[i].key, key, m->klen)) return m->e[i].val; }
+    for (size_t i = h & (m->cap - 1);; i = (i + 1) & (m->cap - 1)) { if (!m->e[i].key) return NULL; if (m->e[i].h == h && !memcmp(m->e[i].key, key, n)) return m->e[i].val; }
 }
+static void *km_get(kmap *m, const void *key, uint64_t h) { return km_getn(m, key, m->klen, h); }
 static void km_put(kmap *m, const void *key, uint64_t h, void *val) {
     if (2 * (m->n + 1) > m->cap) {
         size_t nc = m->cap ? 2 * m->cap : 256; ment *n = calloc(nc, sizeof *n);
@@ -2813,7 +2815,7 @@ static gval *gfx_obtain(const gkey_full *fk, uint64_t h, size_t len, vka_shader 
     *made = 0;
     int async = !prewarm && !sh[7] && as_threads() > 0;
     pthread_mutex_lock(&g_mu);
-    gval *g = km_get(&g_gfx, fk, h);
+    gval *g = km_getn(&g_gfx, fk, len, h);   // 3DECKER-NX: not the static vertex input a device with dynamic one leaves zero (len: vka_gfx_pipeline): 12 of the key's 17 cache lines, cold at nearly every draw that changes its pipeline
     if (g) {
         if (!prewarm && g->swh) sw_used(g);   // PEANUTS: Smoother next start: a pipeline made ahead from the list, used
         if (g->busy && (prewarm || async)) { pthread_mutex_unlock(&g_mu); return prewarm ? NULL : g; }

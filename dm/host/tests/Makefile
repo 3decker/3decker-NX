@@ -797,7 +797,7 @@ $(B)/t_android_mali_ivlist: t_android_mali_ivlist.c ../../gfx/vk_android_mali/vk
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_mali_ivlist.c
 # 3DECKER-NX: the copy mode's ranges kept between submissions, over the real write tracking (vk_android_mali/vka_mem.c; DM_VK_MALI_UPLOAD_OPT). With an argument it measures
 run: $(B)/t_android_mali_uploadopt
-$(B)/t_android_mali_uploadopt: t_android_mali_uploadopt.c ../../gfx/vk_android_mali/vka_mem.c ../../gfx/vk_android_mali/vka_ivlist.h ../../gfx/nvn/nvn_dirty.c ../../gfx/nvn/nvn_dirty.h | $(B)
+$(B)/t_android_mali_uploadopt: t_android_mali_uploadopt.c ../../gfx/vk_android_mali/vka_mem.c ../../gfx/vk_android_mali/vka_ivlist.h ../../gfx/vk_android_mali/vka_upkeep.h ../../gfx/nvn/nvn_dirty.c ../../gfx/nvn/nvn_dirty.h | $(B)
 	mkdir -p $(B)/uploadopt
 	sed '/^#include "..\/..\/host\/dm.h"/d' ../../gfx/nvn/nvn_dirty.c > $(B)/uploadopt/dirty_body.h
 	sed -n -e '/^void vka_mali_sync_reset(void) {/,/^}/p' -e '/^static void mali_iv_insert_locked(/,/^}/p' -e '/^void vka_mali_sync_ro(/,/^}/p' ../../gfx/vk_android_mali/vka_mem.c > $(B)/uploadopt/uploadopt_body.h
@@ -929,6 +929,16 @@ $(B)/t_rectime: t_rectime.c ../../gfx/nvn/nvn_obj.h $(VKA)/vka_rectime.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_rectime.c
 	$@
 run: $(B)/t_rectime
+# The recording thread's last segments (vka_segfront.h): the whole lookup's answers
+$(B)/t_android_segfront: t_android_segfront.c $(VKA)/vka_segfront.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -o $@ $<
+	$@
+run: $(B)/t_android_segfront
+# The images a done GPU write reaches (vka_gwreach.h)
+$(B)/t_android_gwreach: t_android_gwreach.c $(VKA)/vka_gwreach.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -o $@ $<
+	$@
+run: $(B)/t_android_gwreach
 # The replay's parallel deswizzle, whole uploads and changed bands (vka_upparts.h; DM_VK_UPLOAD_MT, DM_VK_BANDS_MT)
 $(B)/t_android_upparts: t_android_upparts.c $(VKA)/vka_upparts.h ../../gfx/tex/nvn_deswizzle.c ../../gfx/nvn/nvn_tex.c | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_upparts.c ../../gfx/tex/nvn_deswizzle.c ../../gfx/nvn/nvn_tex.c -lpthread

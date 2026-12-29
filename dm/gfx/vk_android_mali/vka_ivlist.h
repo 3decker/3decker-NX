@@ -60,12 +60,13 @@ static inline void vkiv_cut(vkiv_list *t, uint64_t addr, uint64_t end, int keep_
     memcpy(&t->v[l], rep, (size_t)k * sizeof *rep);
     t->n += k - (r - l);
 }
-// [lo, hi) joins the list, merged with the ranges it meets. 1 = the list was full and starts again with this range
-static inline int vkiv_add(vkiv_list *t, uint64_t lo, uint64_t hi, uint64_t stamp, uint64_t vgen, const void *span, uint8_t is_vpool) {
+// [lo, hi) joins the list, merged with the ranges it meets. 1 = the list was full and starts again with this range. apart: a range with a stamp stays
+// apart from one it only touches (merged, a write of the game to one of the two took the other from the list too)
+static inline int vkiv_add(vkiv_list *t, uint64_t lo, uint64_t hi, uint64_t stamp, uint64_t vgen, const void *span, uint8_t is_vpool, int apart) {
     int l = 0, r = t->n;
     while (l < r) {
         int m = (l + r) / 2;
-        if (t->v[m].hi < lo || (t->v[m].hi == lo && t->v[m].is_vpool != is_vpool)) l = m + 1;
+        if (t->v[m].hi < lo || (t->v[m].hi == lo && (t->v[m].is_vpool != is_vpool || (apart && (t->v[m].stamp || stamp))))) l = m + 1;
         else r = m;
     }
     int first = l, last = first, full = 0;
@@ -73,7 +74,7 @@ static inline int vkiv_add(vkiv_list *t, uint64_t lo, uint64_t hi, uint64_t stam
     const void *mspan = span;
     while (last < t->n) {
         vkiv_t iv = t->v[last];
-        if (iv.lo > mhi || (iv.lo == mhi && iv.is_vpool != is_vpool)) break;
+        if (iv.lo > mhi || (iv.lo == mhi && (iv.is_vpool != is_vpool || (apart && (iv.stamp || mstamp))))) break;
         if (iv.is_vpool != is_vpool) {
             /* Keep disjoint when vpool vs physical flag differs by trimming/splitting */
             if (iv.lo < mlo) mlo = iv.lo;
