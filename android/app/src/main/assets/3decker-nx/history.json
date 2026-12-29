@@ -6335,6 +6335,29 @@
    "area": "controles"
   },
   {
+   "id": "2.0.4-grabacion-menos-trabajo",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos que dibujan muchos objetos por imagen deberían ir algo más fluidos cuando el procesador no da abasto: preparar cada imagen para la gráfica cuesta menos trabajo. La imagen no cambia. Medido solo en un PC, falta probarlo en un teléfono: cuéntanos si notas la diferencia.",
+    "pt": "Os jogos que desenham muitos objetos por quadro devem ficar um pouco mais fluidos quando o processador não dá conta: preparar cada quadro para a placa gráfica dá menos trabalho. A imagem não muda. Medido só em um PC, falta testar em um celular: conte se notou a diferença.",
+    "en": "Games that draw many objects per frame should run a little smoother when the processor cannot keep up: preparing each frame for the graphics chip takes less work. The picture does not change. Measured only on a PC, still to be tried on a phone: tell us if you notice the difference."
+   },
+   "area": "app",
+   "reports": [
+    2881,
+    3527,
+    3677,
+    3780
+   ]
+  },
+  {
    "id": "2.0.4-fifa-mali-tirones",
    "version": "2.0.4",
    "date": "-",
