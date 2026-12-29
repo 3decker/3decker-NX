@@ -210,15 +210,112 @@ class Targeted(unittest.TestCase):
         self.assertEqual((big, [f[1] for f in todo]), ([], ['Shader/a.bnsh']))
         with self.assertRaises(FileNotFoundError): ss.scan_jobs(files)
 
-    def test_the_full_zip_probe_prints_progress(self):   # the full scan's probe of every file counts them for the phone's card ('progress: <done>/<total>')
+    def test_scan_each_loose_file_once(self):
+        # The archive probe needs its own short read. The later pass can read each file in one open.
+        self.write('tiny', b'X')
+        self.write('empty', b'')
+        self.write('plain', b'test' * 32768)
+        names = ['Shader/a.bnsh', 'Shader/pack.sarc', 'tiny', 'empty', 'plain']
+        files = [(str(self.rom / r), r) for r in names]
+        with mock.patch.object(ss, 'open', wraps=ss.open) as opened, \
+             mock.patch.object(ss, 'linkdata_jobs', wraps=ss.linkdata_jobs) as index:
+            big, todo = ss.scan_jobs(files)
+            self.assertEqual((big, todo), ([], files))
+            data = [ss.scan_file(job) for job in todo]
+        self.assertEqual([len(row[1]) for row in data], [2, 2, 0, 0, 0])
+        self.assertEqual([row[3] for row in data], [{}] * len(files))
+        self.assertEqual([c.args[0] for c in opened.call_args_list], [p for p, _ in files] * 2)
+        self.assertEqual([c.args for c in index.call_args_list], files)
+
+    def test_scan_mounted_stream_once(self):
+        from test_nup import have_zstd, write_nup
+        if not have_zstd(): self.skipTest('no zstd')
+        src = self.tmp / 'dump'
+        member = src / 'base/romfs/unknown'
+        member.parent.mkdir(parents=True)
+        member.write_bytes(bnsh(vs(2), ps(2)))
+        package = write_nup(src, self.tmp / 'game.nup')
+        path = f'{package}:base/romfs/unknown'
+        direct = ss.scan_file((str(member), 'unknown'))
+        with mock.patch.object(ss, 'open', wraps=ss.open) as opened:
+            mounted = ss.scan_file((path, 'unknown'))
+        self.assertEqual(len(direct[1]), 2)
+        self.assertEqual(mounted, direct)
+        opened.assert_called_once_with(path, 'rb', buffering=16)
+
+    def test_archive_magic_reads_each_file_once(self):
+        self.write('unknown', b'PDAT' + bytes(12))
+        self.write('short', b'Z')
+        files = [(str(self.rom / name), name) for name in ('Model/m00.bin', 'unknown', 'short')]
+        import ttdat
+        with mock.patch.object(ss, 'open', wraps=ss.open) as opened, mock.patch.object(ttdat, 'open', wraps=ttdat.open) as dat:
+            big, todo = ss.scan_jobs(files)
+        self.assertEqual([job[1] for job in big], ['unknown'])
+        self.assertEqual(todo, [files[0], files[2]])
+        dat.assert_not_called()
+        self.assertEqual([call.args[0] for call in opened.call_args_list], [p for p, _ in files])
+
+    def test_archive_probe_limits_nup_read_ahead(self):
+        from test_nup import have_zstd, nup, write_nup
+        if not have_zstd(): self.skipTest('no zstd')
+        src = self.tmp / 'dump'
+        member = src / 'base/romfs/model'
+        member.parent.mkdir(parents=True)
+        member.write_bytes(b'MODEL123' * 512)
+        package = write_nup(src, self.tmp / 'game.nup')
+        files = [(f'{package}:base/romfs/model', 'model')]
+        with mock.patch.object(nup._Zstd, '_prefix', autospec=True, side_effect=nup._Zstd._prefix) as prefix, \
+             mock.patch.object(nup._Zstd, '_load', autospec=True, side_effect=nup._Zstd._load) as load:
+            self.assertEqual(ss.scan_jobs(files), ([], files))
+        load.assert_not_called()
+        prefix.assert_called_once_with(mock.ANY, 8)
+
+    def test_claimed_archive_never_reads_a_possible_dat_index(self):
+        # A random read into a compressed NUP member can inflate it. The two words look like a DAT position and size.
+        import ttdat
+        p = str(self.rom / 'claimed.bin')
+        self.write('claimed.bin', struct.pack('<II', 256, 32) + bytes(512))
+        with mock.patch.object(ttdat, 'is_ttdat') as check, mock.patch.object(ss, 'kpka_jobs', return_value=([], {p})):
+            self.assertEqual(ss.scan_jobs([(p, 'claimed.bin')]), ([], []))
+        check.assert_not_called()
+
+    def test_dat_signature_bounds_and_order(self):
+        # One file. Both forms of the index offset point at byte 256.
+        index = struct.pack('>I8siIIII', 84, b'.CC40TAD', -11, 0, 1, 2, 4) + b'one\0' + bytes(24)
+        index += struct.pack('>IiIQII', 0, -11, 1, 8, 4, 4)
+        def archive(word): return struct.pack('<II', word, len(index)) + bytes(248) + index
+        good = archive(256)
+        bad_version = good[:268] + bytes(4) + good[272:]
+        data = [good, archive(0xffffffff), good[:-1], good.replace(b'.CC40TAD', bytes(8)), good[:6], bad_version]
+        files = [(str(self.rom / str(i)), str(i)) for i in range(len(data))]
+        for (_, rel), blob in zip(files, data): self.write(rel, blob)
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            big, todo = ss.scan_jobs(files)
+        self.assertEqual(big, [(p, r, (ss.TTDAT, (('one', 8, 4, 4, False),))) for p, r in files[:2]])
+        self.assertEqual(todo, files[2:])
+        self.assertEqual(log.getvalue().count('the DAT index cannot be read'), 1)
+        self.assertEqual(ss.scan_jobs(files, {'1'}), ([big[1]], []))
+
+    def test_archive_candidates_preserve_order_and_failed_zip_falls_back(self):
+        heads = [ss.VZIP, ss.CRA, ss.PDAT, b'', ss.ZIP, ss.CRA, ss.VZIP, ss.PDAT]
+        files = [(str(self.rom / str(i)), str(i)) for i in range(len(heads))]
+        for (_, rel), head in zip(files, heads): self.write(rel, head)
+        groups = ss.archive_candidates(files)
+        self.assertEqual(groups, ([files[1], files[5]], [files[0], files[4], files[6]], [files[2], files[7]], set()))
+        wanted = [files[0], files[3], files[4], files[6]]
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertEqual(ss.scan_jobs(wanted), ([], wanted))
+        self.assertEqual(log.getvalue().count('the zip cannot be read'), 3)
+
+    def test_the_archive_probe_prints_progress(self):   # the full scan's probe of every file counts them for the phone's card ('progress: <done>/<total>')
         files = [(str(self.rom / 'Shader/a.bnsh'), f'f{i}') for i in range(1000)]
         clock = iter(range(0, 10 ** 6))
         out = io.StringIO()
-        with mock.patch.object(ss.time, 'monotonic', lambda: next(clock)), contextlib.redirect_stdout(out): ss.zip_jobs(files)
+        with mock.patch.object(ss.time, 'monotonic', lambda: next(clock)), contextlib.redirect_stdout(out): ss.archive_candidates(files)
         lines = out.getvalue().splitlines()
         self.assertTrue(lines and all(ln.startswith('progress: ') and ln.endswith('/1000') for ln in lines), lines[:3])
         out = io.StringIO()
-        with contextlib.redirect_stdout(out): ss.zip_jobs(files[:999])   # a small RomFS: no lines
+        with contextlib.redirect_stdout(out): ss.archive_candidates(files[:999])   # a small RomFS: no lines
         self.assertEqual(out.getvalue(), '')
 
     def test_no_map_takes_the_full_scan(self):

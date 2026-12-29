@@ -113,12 +113,11 @@ class Split(unittest.TestCase):
     def test_a_tag_the_control_section_contradicts_stops(self):
         with self.assertRaisesRegex(SystemExit, 'says cs'): self.inline(nvn2(PIXEL, b'SP', 5)[0])
 
-    def test_an_archive_leaves_a_ray_record_out(self):   # ue_record; the tagged records of an archive go by Unreal Engine 4's frequencies (test_split_shared.py)
+    def test_an_archive_goes_by_frequency_and_control_section(self):   # ue_record: UE 5 numbers mesh 1, and frequencies 6 to 9 are ray modules, which are left out
         with contextlib.redirect_stdout(io.StringIO()) as log:
             self.assertIsNone(ss.ue_record('Archive', 3, 8, nvn2(bytes(0x100), b'S1', 8)[0]))
         self.assertIn('ray hit group', log.getvalue())
-        with self.assertRaises(SystemExit): ss.ue_record('Archive', 3, 7, nvn2(bytes(0x100), b'S1', 8)[0])
-        self.assertEqual(ss.ue_record('Archive', 4, 3, nvn2(PIXEL)[0])[1], 'ps')
+        self.assertEqual(ss.ue_record('Archive', 4, 1, nvn2(bytes(0x100), b'SH', 7)[0])[1], 'ms')
 
 
 if __name__ == '__main__': unittest.main()

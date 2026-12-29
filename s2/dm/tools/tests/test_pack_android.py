@@ -1,10 +1,13 @@
-"""scripts/pack_android.py's swap of a rewritten module into a pack (the phone's packer updates the user's pack in place): the module's files go in from its
-staging folder by rename and its key file comes last, so a pack stopped before the key is written has a module without a key, which the launcher refuses.
+"""scripts/pack_android.py's swap of rewritten code into a pack (the phone's packer updates the user's pack in place): the earlier code stays whole and playable until every
+module is complete, then all of them go in from their staging folders by rename, the keys last, while no game runs. A swap cut short is refused and completed by the next run.
 Also: the check of the modules' builds against every build row of the profile."""
 import contextlib
+import errno
 import hashlib
 import io
 import os
+import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -16,24 +19,179 @@ sys.path.insert(0, str(REPO / 'scripts'))
 import pack_android   # noqa: E402
 
 
+def module_files(m, tag):
+    """A minimal Android module image and the layout read by loader.c. Both files distinguish old from new."""
+    image = bytearray(0x8000)
+    struct.pack_into('<I4sI', image, 4, 8, b'MOD0', 8)
+    if m.startswith('nro'): struct.pack_into('<I', image, 0x30, 0x200)
+    layout = ('# PATCH_OFF\t0x8000\n# KEY_PAGE_OFF\t0x4000\n# KEY_PAGE_SIZE\t0x4000\n# TEXT_END\t0x100\n# RO_OFF\t0x100\n# DATA_OFF\t0x200\n'
+              '# KEY_K18_IDX\t0\n# KEY_KTLS_IDX\t1\n# KEY_KTLR_IDX\t2\n# KEY_KGATE_IDX\t3\n# TARGET_ANDROID\t1\n# BUILD_ID\t' + hashlib.sha256(tag.encode()).hexdigest()[:32] + '\n')
+    return {m + '.patched.bin': image.decode() + tag.ljust(4), m + '.fixups.tsv': layout}
+
+
+class Stop(BaseException):
+    """The process ends here (a kill, a crash, a flat battery)"""
+
+
 class Swap(unittest.TestCase):
-    def test_swap_in_replaces_files_and_writes_the_key_last(self):
-        with tempfile.TemporaryDirectory() as d:
-            out = Path(d)
-            (out / 'main.patched.bin').write_bytes(b'old'); (out / 'main.fixups.tsv').write_text('old\n', encoding='utf-8', newline='')
-            st = pack_android.staging(out, 'main'); st.mkdir()
-            (st / 'main.patched.bin').write_bytes(b'new'); (st / 'main.fixups.tsv').write_text('new\n', encoding='utf-8', newline=''); (st / 'build_src.sha256').write_text('x\n', encoding='utf-8', newline='')
-            seen = []
-            real = os.replace
-            def spy(a, b): seen.append(Path(b).name); real(a, b)
-            pack_android.os.replace = spy
-            try: pack_android.swap_in(out, 'main', 'k target=android')
-            finally: pack_android.os.replace = real
-            self.assertEqual(seen[-1], 'main.android.key', 'the key must go in last')
-            self.assertEqual((out / 'main.patched.bin').read_bytes(), b'new')
-            self.assertEqual((out / 'main.fixups.tsv').read_text(encoding='utf-8'), 'new\n')
-            self.assertEqual((out / 'main.android.key').read_text(encoding='utf-8'), 'k target=android\n')
-            self.assertFalse(st.exists())
+    MODULES = 'main', 'sdk'
+
+    def setUp(self):
+        self.out = Path(self.enterContext(tempfile.TemporaryDirectory())) / 'pack'; self.out.mkdir()
+        for m in self.MODULES: self.files(self.out, m, 'old'); (self.out / f'{m}.android.key').write_text('old\n')
+        self.old = self.pack()
+        self.ran, self.fail = [], None
+        for name, value in (('rewrite_keys', lambda src, g, out=None, prefixes=None: [f'new-{Path(src).name}']), ('rewriter_prefixes', list),
+                            ('nso_text_size', lambda src: 1), ('shared_patches_only', lambda g: '0'), ('rewrite_module_in_process', self.rewriter)):
+            self.enterContext(mock.patch.object(pack_android, name, value))
+        self.enterContext(contextlib.redirect_stdout(io.StringIO()))
+
+    def files(self, folder, m, text):
+        for f, data in module_files(m, text).items(): (folder / f).write_text(data)
+
+    def rewriter(self, local, out, m, *rest):
+        self.ran.append(m)
+        st = pack_android.staging(out, m); st.mkdir()
+        if self.fail and self.fail[0] == m: (st / f'{m}.fixups.tsv').write_text('half'); raise self.fail[1]
+        self.files(st, m, 'new')
+        return 0
+
+    def pack(self): return {p.name: p.read_text() for p in self.out.iterdir() if p.is_file()}
+
+    def rewrite(self, **kw): return pack_android.rewrite(None, {m: Path(m) for m in self.MODULES}, self.out, 1, mock.Mock(id='0'), in_process=True, **kw)
+
+    def assert_new(self):
+        self.assertEqual(self.pack(), {f: t for m in self.MODULES for f, t in (module_files(m, 'new') | {m + '.android.key': f'new-{m}\n'}).items()})
+        self.assertEqual([p.name for p in self.out.iterdir() if p.is_dir()], [])
+
+    def test_a_key_alone_never_certifies_a_broken_module(self):
+        pack_android.swap_in(self.out, self.rewrite())
+        for bad in (None, '', 'half', self.pack()['main.fixups.tsv'].replace('TARGET_ANDROID', 'OTHER'),
+                    self.pack()['main.fixups.tsv'].replace('KGATE_IDX\t3', 'KGATE_IDX\t1')):
+            with self.subTest(bad=bad):
+                layout = self.out / 'main.fixups.tsv'
+                if bad is None: layout.unlink()
+                else: layout.write_text(bad)
+                self.ran = []
+                parts = self.rewrite()
+                self.assertTrue(self.ran == ['main'], f'only main needs rewriting, got {self.ran}')
+                pack_android.swap_in(self.out, parts)
+                self.assert_new()
+
+    def test_broken_staging_cannot_replace_even_the_first_module(self):
+        parts = self.rewrite()
+        (pack_android.staging(self.out, 'sdk') / 'sdk.fixups.tsv').unlink()
+        with self.assertRaisesRegex(pack_android.Error, 'sdk'):
+            pack_android.swap_in(self.out, parts)
+        self.assertEqual(self.pack(), self.old)
+        self.ran = []
+        parts = self.rewrite()
+        self.assertEqual(self.ran, ['sdk'])
+        pack_android.swap_in(self.out, parts)
+        self.assert_new()
+
+    def test_bad_manifest_cannot_replace_the_working_pack(self):
+        parts = self.rewrite()
+        coll = self.out.parent / 'collection'; coll.mkdir()
+        for row in ('nro0\tbad\n', 'nro0\t' + 'ab' * 32 + '\t256\n'):
+            (coll / 'nro.tsv').write_text(row)
+            with self.assertRaises(pack_android.Error):
+                pack_android.swap_in(self.out, parts, coll)
+            self.assertEqual(self.pack(), self.old)
+
+    def test_the_old_code_is_whole_until_everything_is_complete(self):
+        parts = self.rewrite()
+        self.assertEqual(self.pack(), self.old)
+        pack_android.swap_in(self.out, parts)
+        self.assert_new()
+
+    def test_the_new_code_is_on_storage_before_the_old_goes(self):
+        # a sudden restart of the phone can lose what was written and not synced, and keep the renames
+        parts, seen = self.rewrite(), []
+        with mock.patch.object(pack_android.os, 'sync', lambda: seen.append(self.pack()), create=True): pack_android.swap_in(self.out, parts)
+        self.assertEqual(seen[0], self.old | {pack_android.SWAPPING: ''})
+        self.assertEqual({k: v for k, v in seen[-1].items() if k != pack_android.SWAPPING}, self.pack())
+        self.assertIn(pack_android.SWAPPING, seen[-1])
+
+    def test_a_stopped_or_full_rewrite_leaves_the_old_code_and_keeps_complete_modules(self):
+        for stop in KeyboardInterrupt(), OSError(errno.ENOSPC, 'No space left on device'), Stop():
+            with self.subTest(stop=stop):
+                for m in self.MODULES: shutil.rmtree(pack_android.staging(self.out, m), ignore_errors=True)
+                self.fail, self.ran = ('sdk', stop), []
+                with self.assertRaises(type(stop)): self.rewrite()
+                self.assertEqual(self.pack(), self.old)
+                self.fail, self.ran = None, []
+                self.rewrite()
+                self.assertEqual(self.ran, ['sdk'], 'main was complete')
+                self.assertEqual(self.pack(), self.old)
+
+    def test_a_staged_module_of_another_version_is_rewritten(self):
+        self.rewrite()
+        (pack_android.staging(self.out, 'main') / 'main.android.key').write_text('another\n')
+        self.ran = []
+        self.rewrite()
+        self.assertEqual(self.ran, ['main'])
+        self.ran = []
+        self.rewrite(reuse='0')
+        self.assertEqual(self.ran, ['main', 'sdk'])
+
+    def test_a_swap_cut_anywhere_is_refused_and_completed(self):
+        """Every file operation of the swap is a place to stop. Then the pack is all old, all new, or marked, and the next run needs no rewrite"""
+        real = {n: getattr(pack_android.os, n) for n in ('replace', 'unlink')}
+        for at in range(100):
+            for p in self.out.iterdir(): shutil.rmtree(p) if p.is_dir() else p.unlink()
+            for n, t in self.old.items(): (self.out / n).write_text(t)
+            parts, count = self.rewrite(), [0]
+            def step(name, count=count, at=at):
+                def call(*a, **kw):
+                    if count[0] == at: raise Stop()
+                    count[0] += 1
+                    return real[name](*a, **kw)
+                return call
+            try:
+                with mock.patch.object(pack_android.os, 'replace', step('replace')), mock.patch.object(pack_android.os, 'unlink', step('unlink')): pack_android.swap_in(self.out, parts)
+                break
+            except Stop: pass
+            if self.pack() != self.old: self.assertIn(pack_android.SWAPPING, self.pack(), at)
+            self.ran = []
+            pack_android.swap_in(self.out, self.rewrite())
+            self.assertEqual(self.ran, [], at)
+            self.assert_new()
+        self.assertGreater(at, 8)
+        self.assert_new()
+
+    def test_full_storage_at_the_swap_leaves_the_old_code(self):
+        parts = self.rewrite()
+        with mock.patch.object(pack_android, 'place_nros', side_effect=OSError(errno.ENOSPC, 'No space left on device')), self.assertRaises(OSError):
+            pack_android.swap_in(self.out, parts)
+        self.assertEqual(self.pack(), self.old)
+
+    def test_the_swap_waits_for_a_running_game(self):
+        parts, asked = self.rewrite(), []
+        def running():
+            asked.append(self.pack())
+            return len(asked) in (1, 3)   # one that runs, and one that starts just before the marker is there
+        with mock.patch.object(pack_android, 'game_running', running), mock.patch.object(pack_android.time, 'sleep', lambda s: self.assertEqual(self.pack(), self.old)):
+            pack_android.swap_in(self.out, parts)
+        marked = self.old | {pack_android.SWAPPING: ''}
+        self.assertEqual(asked, [self.old, self.old, marked, self.old, marked], 'no marker while a game runs, and one more look once it is there')
+        self.assert_new()
+
+    def test_game_running_reads_the_games_own_record(self):
+        rec, name = self.out / 'last-exit.txt', [b'dev.asterwake.android:game\0']
+        def cmdline(path):
+            self.assertEqual(path, Path('/proc/12/cmdline'))
+            if name[0] is None: raise FileNotFoundError
+            return name[0]
+        with mock.patch.dict(os.environ, NX_GAME_RECORD=str(rec)), mock.patch.object(Path, 'read_bytes', cmdline):
+            self.assertFalse(pack_android.game_running(), 'no game ever ran')
+            rec.write_text('v=1\ntitle=0\npid=12\nstate=running\n')
+            self.assertTrue(pack_android.game_running())
+            name[0] = b'another.app\0'; self.assertFalse(pack_android.game_running(), 'the number belongs to another process')
+            name[0] = None; self.assertFalse(pack_android.game_running(), 'it crashed')
+            name[0] = b'dev.asterwake.android:game\0'
+            rec.write_text(rec.read_text() + 'state=stopped\n'); self.assertFalse(pack_android.game_running())
+        self.assertFalse(pack_android.game_running(), 'a desktop has no record')
 
 
 class Builds(unittest.TestCase):
@@ -171,8 +329,26 @@ class CodeMods(unittest.TestCase):
         self.assertEqual((self.exe / 'main').read_bytes(), self.raw)
 
 
-if __name__ == '__main__':
-    unittest.main()
+class RewritePass(unittest.TestCase):
+    def test_modules_extend_independent_keys_within_each_pass(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            g = SimpleNamespace(dir=root)
+            (root / 'game.tsv').write_text('name\tfixture\n')
+            srcs = {name: root / name for name in ('main', 'sdk', 'extra')}
+            for name, src in srcs.items():
+                src.write_bytes(name.encode())
+                (root / f'{name}.android.key').write_text(pack_android.rewrite_key(src, g))
+            with mock.patch.object(pack_android, 'canonical', wraps=pack_android.canonical) as read:
+                pack_android.upgrade_keys(srcs, root, g, require_current=True)
+                self.assertEqual(read.call_count, len(pack_android.REWRITER))
+            with mock.patch.object(pack_android, 'canonical', return_value=b'changed rewriter'):
+                with self.assertRaises(pack_android.StaleCode):
+                    pack_android.upgrade_keys(srcs, root, g, require_current=True)
+            srcs['sdk'].write_bytes(b'changed module')
+            with self.assertRaisesRegex(pack_android.StaleCode, 'sdk'):
+                pack_android.upgrade_keys(srcs, root, g, require_current=True)
 
 
 class CopyOnExfat(unittest.TestCase):
@@ -195,10 +371,57 @@ class CopyOnExfat(unittest.TestCase):
         pack_android.copy_file(self.src, self.dst)
         self.assertEqual(self.dst.read_bytes(), self.src.read_bytes())
 
-    def test_current_copy_is_judged_by_size_not_time(self):
+    def test_current_copy_survives_metadata_loss(self):
         pack_android.copy_file(self.src, self.dst)
         self.assertNotEqual(self.dst.stat().st_mtime_ns, self.src.stat().st_mtime_ns)
         self.assertTrue(pack_android.same_copy(self.src, self.dst))
         self.dst.write_bytes(b'short')
         self.assertFalse(pack_android.same_copy(self.src, self.dst))
         self.assertFalse(pack_android.same_copy(self.src, self.dst.with_name('none')))
+
+    def test_large_library_late_difference(self):
+        data = b'x' * ((2 << 20) + 1)
+        self.src.write_bytes(data)
+        self.dst.write_bytes(data)
+        self.assertTrue(pack_android.same_copy(self.src, self.dst))
+        for index in (0, 1 << 20, len(data) - 1):
+            with self.subTest(index=index):
+                self.dst.write_bytes(data[:index] + b'y' + data[index+1:])
+                self.assertFalse(pack_android.same_copy(self.src, self.dst))
+
+    def test_code_only_pack_reuses_its_own_library_without_reading(self):
+        with mock.patch('builtins.open', side_effect=AssertionError), mock.patch.object(Path, 'open', side_effect=AssertionError):
+            self.assertTrue(pack_android.same_copy(self.src, self.src))
+            self.assertFalse(pack_android.same_copy(self.dst, self.dst))
+
+    def test_repack_publishes_changed_bytes_before_stamp(self):
+        from types import SimpleNamespace
+        root = Path(self.d.name)
+        g = SimpleNamespace(id='fixture', dir=root, rows=[], table=lambda name: root / name)
+        args = SimpleNamespace(shader_cache=root / 'cache', shader_pkg=root / 'pkg')
+        chain = pack_android.dmsh_chain
+        version = pack_android.VK_PREFIX + 'test'
+        cache = args.shader_cache / version
+        cache.mkdir(parents=True)
+        dst = root / 'out' / 'shaders' / version
+        dst.mkdir(parents=True)
+        lib = dst / pack_android.VK_LIB
+        stale = dst / 'source-programs.tsv'
+        stale.write_text('previous')
+        prefix = b'x' * (1 << 20)
+        lib.write_bytes(prefix + b'a')
+        (cache / lib.name).write_bytes(prefix + b'b')
+        chain.write_stamp(str(dst), g.id, 'old')
+        chain.write_stamp(str(cache), g.id, chain.inputs(g))
+        with mock.patch.object(pack_android, 'vk_chain', return_value='test'), mock.patch.object(os, 'replace', wraps=os.replace) as publish:
+            pack_android.pack_shaders(args, g, root, root / 'out', root)
+            self.assertEqual([c.args[1] for c in publish.call_args_list], [lib, dst / chain.STAMP])
+            self.assertEqual(lib.read_bytes(), prefix + b'b')
+            self.assertFalse(stale.exists())
+            publish.reset_mock()
+            pack_android.pack_shaders(args, g, root, root / 'out', root)
+            publish.assert_not_called()
+
+
+if __name__ == '__main__':
+    unittest.main()

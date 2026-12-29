@@ -11,6 +11,7 @@ import hashlib
 import heapq
 import json
 import os
+import re
 import struct
 import sys
 import tempfile
@@ -29,6 +30,7 @@ with patch.dict(os.environ, DM_GAME=GAME):
 
 def nvn2(stage_byte, seed):
     ctl = bytearray(0xd8); ctl[:4] = bytes.fromhex('34127698'); ctl[4:8] = b'\xc9\0\0\0'; ctl[0x56] = stage_byte; ctl[0x60] = seed
+    if stage_byte == 5: struct.pack_into('<4I', ctl, 0x58, 8, 4, 2, 17)
     code = bytes([seed]) * 64
     struct.pack_into('<I', ctl, 0x44, len(code))
     return bytes(ctl), code
@@ -51,6 +53,88 @@ class Layer(unittest.TestCase):
         (self.req / f'{name or key}.ctl').write_bytes(ctl); (self.req / f'{name or key}.code').write_bytes(code)
         return key
 
+    def test_layer_package_order_and_replacement(self):
+        reqs = {}
+        for stage, seed in [('vs', 3), ('ps', 2), ('vs', 1)]:
+            ctl, code = nvn2(1 if stage == 'vs' else 4, seed)
+            reqs[L.S.skey(ctl, code)] = (ctl, code, stage)
+        for entries in (reqs, dict(reversed(reqs.items())), dict(list(reqs.items())[:1])):
+            pkg, profiles = L.make_inputs(self.game, entries, [], self.d / 'work')
+            rows = (profiles / GAME / 'shader_map.tsv').read_text().splitlines()[1:]
+            expected = []
+            for st in ('ps', 'vs'):
+                keys = sorted(k for k in entries if entries[k][2] == st)
+                path = pkg / f'{st}_req.bin'
+                self.assertEqual(path.exists(), bool(keys))
+                if keys:
+                    self.assertEqual(path.read_bytes(), b''.join(L.S.package_record(*entries[k][:2]) for k in keys))
+                    expected.extend([path.name, str(i), L.LONG[st], k] for i, k in enumerate(keys))
+            self.assertEqual([row.split('\t')[:4] for row in rows], expected)
+
+    def test_mesh_program_the_scan_missed(self):
+        """Its layout comes from its own bytes, as in the split. Without one the translator refuses it, and the shader stays missing"""
+        def mesh(stage_byte, primitive=0):   # its second header: 1 the primitive number, 0xf0 generic vector 1
+            ctl, code = map(bytearray, nvn2(stage_byte, 0)); code[:] = bytes(0x100); struct.pack_into('<I', ctl, 0x44, len(code))
+            struct.pack_into('<HHHBBHHI', ctl, 0x58, 32, 16, 0, 0, 3, 64, 126, 0x80 if primitive else 0)
+            code[-1] = stage_byte + primitive; code[0x35] = 0xf0; code[0x36] = 0x0f   # position and generic vector 0 (the last byte: the key does not cover the stage)
+            if primitive: code[0x80 + 0x35] = primitive & 1; code[0x80 + 0x36] = primitive & 0xf0
+            return bytes(ctl), bytes(code), {7: 'ms', 6: 'ts'}[stage_byte]
+        reqs = {L.S.skey(*m[:2]): m for m in (mesh(7), mesh(6), mesh(7, 1), mesh(7, 0xf0))}
+        plain, task, number, vector = reqs
+        _, profiles = L.make_inputs(self.game, reqs, [], self.d / 'work')
+        facts = {k: json.loads(v) for k, v in (r.split('\t') for r in (profiles / GAME / 'shader_facts.tsv').read_text().splitlines()) if k in reqs}
+        self.assertEqual(facts[plain], {'local': [32, 1, 1], 'shared': 0, 'pair': [], 'mesh': [64, 126, 16, 0, 1, 2, 3, 4, 5, 6, 7]})
+        self.assertEqual(facts[task]['mesh'], [0, 0, 16])
+        self.assertEqual(facts[number]['mesh'][11:], [-1, -4])   # the primitive number, which 490 of PRAGMATA's 535 mesh programs write
+        self.assertEqual(facts[vector]['mesh'][11:], [-1, 8, 9, 10, 11])
+        ctl, code, _ = mesh(7); code = code[:0x30]; key = L.S.skey(ctl, code)
+        (self.req / f'{key}.ctl').write_bytes(ctl); (self.req / f'{key}.code').write_bytes(code)
+        found, bad, _ = L.read_requests(self.req, self.game)
+        self.assertEqual(list(found), []); self.assertIn('short NVN2 mesh program', bad[0])   # one such program must not end the whole run
+
+    def test_late_mesh_program_knows_its_pixel_shader(self):
+        """The host records a mesh program's pixel shader too: its layout is padded for it, and the library build decorates the inputs the mesh writes per primitive"""
+        def stage(byte, seed, flat=()):
+            ctl, code = map(bytearray, nvn2(byte, 0)); code[:] = bytes(0x100); struct.pack_into('<I', ctl, 0x44, len(code)); code[-1] = seed
+            if byte == 7:
+                struct.pack_into('<HHHBBHHI', ctl, 0x58, 32, 16, 0, 0, 3, 64, 126, 0x80); code[0x35] = 0xf0; code[0x36] = 0x0f; code[0x80 + 0x36] = 0xf0
+            else: struct.pack_into('<I', code, 0, {1: 0x461, 4: 0x1462}[byte])   # the program header names the stage
+            for g in flat: code[0x18 + g] = 0x55
+            return L.S.skey(bytes(ctl), bytes(code)), (bytes(ctl), bytes(code), {1: 'vs', 7: 'ms', 4: 'ps'}[byte])
+        profile = self.d / '0400000000010000'; profile.mkdir(); (profile / 'game.tsv').write_text('title_id\t' + profile.name + '\n')
+        game = L.G.Game(profile)
+        (m, ms), (p, ps), (q, qs), (v, vs) = stage(7, 1), stage(4, 2, (0, 1)), stage(4, 3, (1, 3)), stage(1, 4)
+        for k, (ctl, code, _) in ((m, ms), (p, ps), (q, qs), (v, vs)): (self.req / f'{k}.ctl').write_bytes(ctl); (self.req / f'{k}.code').write_bytes(code)
+        pairs, version = self.req / 'pairs.tsv', L.chain_version()
+        path = L.built_path(self.d, version); runs = []
+        def build(pkg, lib, env, order, expected):
+            prof = Path(env['DM_GAMES_DIR']) / game.id
+            digest = json.loads((path.parent / L.STATE).read_text())['layer']; res = path.parent / 'results'; res.mkdir(exist_ok=True); made = set()
+            for k in order:
+                if (res / f'{k}.r').exists() and json.loads((res / f'{k}.r').read_bytes()[12:])['inputs'] == digest: continue
+                made.add(k); head = json.dumps({'inputs': digest}, separators=(',', ':')).encode()
+                (res / f'{k}.r').write_bytes(b'DMVKRES1' + struct.pack('<I', len(head)) + head)
+            facts = {k: json.loads(r) for k, r in (x.split('\t') for x in (prof / 'shader_facts.tsv').read_text().splitlines())}
+            runs.append((made, facts[m]['pair'], facts[m]['mesh'][11:], (prof / 'shader_pairs.tsv').read_text().splitlines()[1:]))
+            (path.parent / '_vk_build.json').write_text(json.dumps([{'key': k, 'st': 'ok'} for k in order])); return 0
+        args = ['--game', game.id, '--root', str(self.d), '--build', '--work', str(self.d / 'work')]
+        prim = [-1, 8, 9, 10, 11]
+        with patch.object(L.G, 'load', return_value=game), patch.object(L, 'run_build', build):
+            for text in (f'{m}\t{p}\n{v}\t{p}\n', f'{m}\t{p}\n{v}\t{p}\n{m}\t{q}\n', None):
+                if text: pairs.write_text(text)
+                self.assertEqual(L.main(args), 0)
+        self.assertEqual(runs, [({m, p, q, v}, [p], prim, [f'{v}\t{p}']),
+                                ({m, q}, sorted([p, q]), prim + [-2, 3], [f'{v}\t{p}'])])   # q is made again for the mesh and p is not; then nothing is
+        game.table('shader_facts.tsv').write_text(f'{m}\t' + json.dumps({'local': [32, 1, 1], 'shared': 0, 'mesh': [64, 126, 16, 0, 1, 2, 3, 4, 5, 6, 7, *prim, -2, 5], 'pair': ['f' * 16]}) + '\n')
+        reqs, _, found = L.read_requests(self.req, game)
+        self.assertEqual(L.compute_defaults(game, reqs, found)[m], {'mesh': [64, 126, 16, 0, 1, 2, 3, 4, 5, 6, 7, *prim, -2, 3, 5], 'pair': sorted([p, q, 'f' * 16])})   # a scanned mesh keeps its own partners
+        self.assertEqual(L.compute_defaults(game, reqs, []), {})
+
+    def test_late_partner_reads_the_clip_location(self):   # the split put a clip distance at generic 2 (code 12); a late pixel shader reads generics 2 and 5
+        row = {'mesh': [64, 126, 16, 0, 1, 2, 3, 4, 12, -1, 8], 'pair': ['p']}
+        new = {'mesh': [64, 126, 16, 0, 1, 2, 3, 4, 28, -1, 8, -2, 2, 5], 'pair': ['q']}
+        self.assertEqual(L.add_partners(new, row), {'mesh': [*row['mesh'], -2, 5], 'pair': ['p', 'q']})
+
     def test_requests_package_profile(self):
         a = self.put(5, 1); self.put(5, 2, name='0123456789abcdef')   # the second is not its bytes' hash
         reqs, bad, pairs = L.read_requests(self.req, self.game)
@@ -66,8 +150,13 @@ class Layer(unittest.TestCase):
         rows = (prof / 'shader_map.tsv').read_text(encoding='utf-8').splitlines()
         self.assertEqual(rows[1].split('\t'), ['cs_req.bin', '0', 'compute', a, 'requested at run time'])
         self.assertTrue((prof / 'game.tsv').is_file()); self.assertFalse((prof / 'vk_delta.tsv').exists()); self.assertFalse((prof / 'shader_seen.tsv').exists())
-        self.assertIn(f'{a}\t{a}', (prof / 'shader_pairs.tsv').read_text(encoding='utf-8'))
-        self.assertGreater(len((prof / 'shader_pairs.tsv').read_text(encoding='utf-8').splitlines()), 17000)   # the game's own pairs stay
+        self.assertIn(f'{a}\t{a}', (prof / 'shader_pairs.tsv').read_text())
+        # of the game's own pairs, those with a shader of this run and no others: the build reads the table twice, and a large game has 130,000 rows
+        v, p = next(ln.split()[:2] for ln in self.game.table('shader_pairs.tsv').read_text().splitlines() if ln.strip() and not ln.startswith('#'))
+        for k in (v, p):
+            _, profs = L.make_inputs(self.game, {k: reqs[a]}, [], self.d / 'work2')
+            rows = [ln.split() for ln in (profs / GAME / 'shader_pairs.tsv').read_text().splitlines() if not ln.startswith('#')]
+            self.assertIn([v, p], [r[:2] for r in rows]); self.assertTrue(all(k in r[:2] for r in rows))
 
     def test_requests_of_a_game_whose_search_found_nothing(self):   # split_android.py publish: header-only map, empty tables
         p = self.d / 'games' / GAME; p.mkdir(parents=True)
@@ -79,6 +168,109 @@ class Layer(unittest.TestCase):
         self.assertEqual((list(reqs), bad), ([a], []))
         pkg, profs = L.make_inputs(g, reqs, pairs, self.d / 'work')
         self.assertEqual(len((profs / GAME / 'shader_map.tsv').read_text().splitlines()), 2); self.assertTrue((pkg / 'cs_req.bin').stat().st_size)
+        self.assertRegex(L.game_inputs(g), '[0-9a-f]{12}')
+
+    def test_layout_request_keeps_identity(self):
+        from test_vk_android_locate import NS as vk
+        ctl, code = nvn2(5, 20)
+        base = L.S.skey(ctl, code)
+        controls = (ctl, ctl[:0x58] + struct.pack('<I', 1) + ctl[0x5c:])
+        keys = {L.S.compute_key(base, c) for c in controls}
+        self.assertEqual(len(keys), 2)
+        for c in controls:
+            k = L.S.compute_key(base, c)
+            (self.req / f'{k}.ctl').write_bytes(c)
+            (self.req / f'{k}.code').write_bytes(code)
+        requests, bad, pairs = L.read_requests(self.req, self.game)
+        self.assertEqual(bad, [])
+        self.assertEqual(set(requests), keys)
+        pkg, _ = L.make_inputs(self.game, requests, pairs, self.d / 'w')
+        records = [b'BTCDBTCD'+r for r in (pkg / 'cs_req.bin').read_bytes().split(b'BTCDBTCD')[1:]]
+        self.assertEqual([vk['record_key'](r, L.S.skey) for r in records], sorted(keys))
+        k = L.S.compute_key(base, ctl)
+        (self.req / f'{k}.ctl').write_bytes(controls[1])
+        requests, bad, _ = L.read_requests(self.req, self.game)
+        self.assertNotIn(k, requests)
+        self.assertEqual(len(bad), 1)
+
+    def test_nvn2_compute_layout(self):
+        profile = self.d / '0400000000010000'
+        profile.mkdir()
+        (profile / 'game.tsv').write_text('title_id\t' + profile.name + '\n')
+        game = L.G.Game(profile)
+        cs, partial, covered = (self.put(5, i) for i in (1, 2, 3))
+        table = game.table('shader_facts.tsv')
+        original = (f'{partial}\t{{"shared":64,"tex":{{"1":"2D"}}}}\n'
+                    f'{covered}\t{{"local":[32,1,1],"shared":0}}\n')
+        table.write_text(original)
+        requests, bad, pairs = L.read_requests(self.req, game)
+        self.assertEqual(bad, [])
+        def generated(keys):
+            _, profiles = L.make_inputs(game, {k: requests[k] for k in keys}, pairs, self.d / 'w')
+            return profiles / game.id / 'shader_facts.tsv'
+        self.assertEqual(generated([covered]).read_text(), original)
+        rows = dict(line.split('\t') for line in generated(requests).read_text().splitlines())
+        self.assertEqual(json.loads(rows[cs]), {'local': [8, 4, 2], 'shared': 32})
+        self.assertEqual(json.loads(rows[partial]), {'local': [8, 4, 2], 'shared': 64, 'tex': {'1': '2D'}})
+        self.assertEqual(json.loads(rows[covered]), {'local': [32, 1, 1], 'shared': 0})
+        self.assertEqual(table.read_text(), original)
+
+    def test_nvn2_bad_compute_controls(self):
+        for i, length in enumerate((0x58, 0x68, 0xd8), 1):
+            k = self.put(5, i)
+            f = self.req / (k + '.ctl')
+            ctl = bytearray(f.read_bytes()[:length])
+            if length == 0xd8: struct.pack_into('<I', ctl, 0x5c, 0)
+            f.write_bytes(ctl)   # these fields lie outside the shader key
+        valid = self.put(5, 4)
+        requests, bad, _ = L.read_requests(self.req, self.game)
+        self.assertEqual(len(bad), 3)
+        self.assertEqual(list(requests), [valid])
+
+    def test_nvn2_layout_rebuild(self):
+        """An interrupted replacement changes result provenance only. A completed build settles that layout."""
+        profile = self.d / '0400000000010000'
+        profile.mkdir()
+        (profile / 'game.tsv').write_text('title_id\t' + profile.name + '\n')
+        game = L.G.Game(profile)
+        key = self.put(5, 1)
+        args = ['--game', game.id, '--root', str(self.d), '--build', '--work', str(self.d / 'work')]
+        version = L.chain_version()
+        path = L.built_path(self.d, version)
+        path.parent.mkdir(parents=True)
+        path.write_text(f'{key}\tok\t{version}\n')   # before the layer supplied the missing layout
+        attempts = []
+        def build(pkg, lib, env, order, expected):
+            facts = (Path(env['DM_GAMES_DIR']) / game.id / 'shader_facts.tsv').read_text()
+            attempts.append(json.loads(facts.split('\t')[1])['local'])
+            if len(attempts) == 2: return 137
+            (path.parent / '_vk_build.json').write_text(json.dumps([{'key': key, 'st': 'ok'}]))
+            return 0
+        with patch.object(L.G, 'load', return_value=game), patch.object(L, 'run_build', build):
+            self.assertEqual(L.main(args), 0)
+            self.assertEqual(L.main(args), 0)
+            f = self.req / (key + '.ctl')
+            ctl = bytearray(f.read_bytes())
+            struct.pack_into('<3I', ctl, 0x58, 64, 1, 1)
+            f.write_bytes(ctl)
+            self.assertEqual(L.main(args), 137)
+            self.assertEqual(L.main(args), 0)
+            self.assertEqual(L.main(args), 0)
+            game.table('shader_facts.tsv').write_text(f'{key}\t{{"local":[32,1,1],"shared":0}}\n')
+            self.assertEqual(L.main(args), 0)
+            self.assertEqual(L.main(args), 0)
+            results = path.parent / 'results'
+            results.mkdir(exist_ok=True)
+            stale = results / (key + '.r')
+            other = results / '0011223344556677.r'
+            stale.touch(); other.touch()
+            ctl[0xb1] ^= 1
+            f.write_bytes(ctl)
+            self.assertEqual(L.main(args), 0)
+            self.assertFalse(stale.exists())
+            self.assertTrue(other.exists())
+            self.assertEqual(L.main(args), 0)
+        self.assertEqual(attempts, [[8, 4, 2], [64, 1, 1], [64, 1, 1], [32, 1, 1], [32, 1, 1]])
 
     def test_maxwell_requests(self):
         profile = self.d / '0100000000010000'
@@ -118,6 +310,155 @@ class Layer(unittest.TestCase):
         self.assertEqual(json.loads(facts[cs]), {'local': [8, 4, 2], 'shared': 64, 'img': {'0': '2D'}})
         self.assertEqual(game.table('shader_facts.tsv').read_text(encoding='utf-8'), source_facts)
 
+    def test_pair_publication(self):
+        """A first vertex partner changes the mesh pixel. Further partners change only their own padding."""
+        profile = self.d / '0400000000010000'
+        profile.mkdir()
+        (profile / 'game.tsv').write_text('title_id\t' + profile.name + '\n')
+        game = L.G.Game(profile)
+        v, w, p, q, ordinary = (self.put(0, i) for i in (4, 5, 20, 21, 22))
+        game.table('shader_facts.tsv').write_text('0000000000000001\t' + json.dumps({'mesh': [3, 1, 0, -1, 4], 'pair': [p, q]}) + '\n')
+        game.table('pso_pairs.tsv').write_text(f'0000000000000002\t{q}\n')   # a vertex outside the layer
+        version = L.chain_version()
+        path = L.built_path(self.d, version)
+        pairs = self.req / 'pairs.tsv'
+        args = ['--game', game.id, '--root', str(self.d), '--build', '--work', str(self.d / 'work')]
+        attempts = []
+        def build(pkg, lib, env, order, expected):
+            digest = json.loads((path.parent / L.STATE).read_text())['layer']
+            res = path.parent / 'results'
+            res.mkdir(exist_ok=True)
+            attempts.append(set())
+            for k in order:
+                result = res / f'{k}.r'
+                if result.exists() and json.loads(result.read_bytes()[12:])['inputs'] == digest: continue
+                attempts[-1].add(k)
+                head = json.dumps({'inputs': digest}, separators=(',', ':')).encode()
+                result.write_bytes(b'DMVKRES1' + struct.pack('<I', len(head)) + head)
+            if len(attempts) == 2: return 137
+            if len(attempts) == 3:
+                with pairs.open('a') as f: f.write(f'{w}\t{p}\n')
+            (path.parent / '_vk_build.json').write_text(json.dumps([{'key': k, 'st': 'ok'} for k in order]))
+            return 0
+        with patch.object(L.G, 'load', return_value=game), patch.object(L, 'run_build', build):
+            self.assertEqual(L.main(args), 0)
+            pairs.write_text(f'{v}\t{p}\n')
+            self.assertEqual(L.main(args), 137)
+            self.assertEqual(path.read_text().splitlines()[0], '#pairs\t0')
+            self.assertEqual(L.main(args), 0)
+            self.assertEqual(path.read_text().splitlines()[0], '#pairs\t34')   # concurrent append stays pending
+            self.assertEqual(L.main(args), 0)
+            with pairs.open('a') as f: f.write(f'{v}\t{q}\n{w}\t{ordinary}\n')
+            self.assertEqual(L.main(args), 0)
+            pairs.write_text(f'{v}\t{q}\n{w}\t{ordinary}\n')
+            self.assertEqual(L.main(args), 0)
+            with pairs.open('ab') as f: f.write(f'{v}\t{q}\n'.encode() + b'\xff')
+            self.assertEqual(L.main(args), 0)
+            self.assertEqual(path.read_text().splitlines()[0], f'#pairs\t{pairs.stat().st_size}')
+        self.assertEqual(attempts, [{v, w, p, q, ordinary}, {v, p}, set(), {w}, {v, w}, {v, w, p}])
+
+    def test_pair_acknowledgement(self):
+        a, b, c, d = (self.put(0, i) for i in (4, 20, 5, 21))
+        (self.req / 'pairs.tsv').write_text(f'{a}\t{b}\n{c}\t{d}\n')
+        version = L.chain_version()
+        path = L.built_path(self.d, version)
+        args = ['--game', GAME, '--root', str(self.d), '--build', '--work', str(self.d / 'work'), '--batch', '1']
+        def build(pkg, lib, env, order, expected):
+            (path.parent / '_vk_build.json').write_text(json.dumps([{'key': k, 'st': 'ok'} for k in order]))
+            return 0
+        with patch.object(L, 'run_build', build):
+            self.assertEqual(L.main(args), 0)
+            self.assertFalse(path.read_text().startswith('#pairs\t68\n'))
+            self.assertEqual(L.main(args), 0)
+            self.assertTrue(path.read_text().startswith('#pairs\t68\n'))
+        path.write_text(f'{a}\tfail\t{version}\n{b}\tfail\t{version}\n{c}\tfail\t{version}\n{d}\tfail\t{version}\n')
+        before = L.read_built(self.d, version)
+        with patch.object(L, 'run_build', side_effect=AssertionError('settled failures')):
+            self.assertEqual(L.main(args), 0)
+        self.assertTrue(path.read_text().startswith('#pairs\t68\n'))
+        self.assertEqual(L.read_built(self.d, version), before)
+
+    def test_kept_pair_acknowledgement(self):
+        v, p = self.put(0, 4), self.put(0, 20)
+        (self.req / 'pairs.tsv').write_text(f'{v}\t{p}\n')
+        version = L.chain_version()
+        path = L.built_path(self.d, version)
+        path.parent.mkdir(parents=True)
+        path.write_text(f'{v}\tfail\t{version}\n{p}\tfail\t{version}\n')
+        args = ['--game', GAME, '--root', str(self.d), '--build', '--work', str(self.d / 'work'), '--kept', str(self.d / 'kept')]
+        with patch.object(L, 'kept_keys', return_value={v, p}), patch.object(L, 'run_build', side_effect=AssertionError('settled failures')):
+            self.assertEqual(L.main(args), 0)
+            self.assertTrue(path.read_text().startswith('#pairs\t34\n'))
+        # A verify-only batch has no authority to acknowledge an unresolved ordinary request.
+        path.write_text('#pairs\t0\n')
+        missing = self.put(0, 5)
+        def build(pkg, lib, env, order, expected):
+            self.assertNotIn(missing, order)
+            (path.parent / '_vk_build.json').write_text(json.dumps([{'key': k, 'st': 'ok'} for k in order]))
+            return 0
+        with patch.object(L, 'kept_keys', return_value={v, p}), patch.object(L, 'run_build', build), patch('shader_sample.record_verify', return_value=''):
+            self.assertEqual(L.main(args + ['--verify']), 0)
+            self.assertTrue(path.read_text().startswith('#pairs\t0\n'))
+
+    def test_kept_link(self):
+        v, p, a, b = (self.put(0, i) for i in (4, 20, 5, 21))
+        pairs = self.req / 'pairs.tsv'
+        pair = f'{v}\t{p}'
+        pairs.write_text(f'{pair}\n{a}\t{b}\tother\n{a}\t{b}\tlink\t\n{a}\tbad\tlink\n')
+        version = L.chain_version()
+        path = L.built_path(self.d, version)
+        args = ['--game', GAME, '--root', str(self.d), '--build', '--work', str(self.d / 'work'), '--kept', str(self.d / 'kept'), '--batch', '1']
+        builds = []
+        def build(pkg, lib, env, order, expected):
+            builds.append(set(order))
+            rows = (Path(env['DM_GAMES_DIR']) / GAME / 'shader_pairs.tsv').read_text().splitlines()
+            self.assertEqual(rows.count(pair), int(v in order))
+            self.assertFalse(any(row.endswith('\tlink') for row in rows))
+            (path.parent / '_vk_build.json').write_text(json.dumps([{'key': k, 'st': 'ok'} for k in order]))
+            return 0
+        with patch.object(L, 'kept_keys', return_value={v, p, a, b}), patch.object(L, 'run_build', build), patch('shader_sample.record_verify', return_value=''):
+            self.assertEqual(L.main(args), 0)
+            self.assertEqual(builds, [])
+            old = path.read_text()
+            with pairs.open('a') as f: f.write(f'{pair}\tlink\n')
+            self.assertEqual(L.main(args + ['--verify']), 0)
+            self.assertEqual(builds, [{a, b}])
+            self.assertTrue(path.read_text().startswith(old))
+            self.assertEqual(L.main(args), 0)
+            self.assertEqual(builds[-1], {v, p, a, b})
+            with pairs.open('a') as f: f.write(f'{pair}\tlink\n')
+            self.assertEqual(L.main(args), 0)
+            self.assertEqual(len(builds), 2)
+            self.assertTrue(path.read_text().startswith(f'#pairs\t{pairs.stat().st_size}\n'))
+
+    def test_link_after_failure(self):
+        v, p = self.put(0, 4), self.put(0, 20)
+        pairs = self.req / 'pairs.tsv'
+        pairs.write_text(f'{v}\t{p}\n{v}\t{p}\tlink\n')
+        version = L.chain_version()
+        path = L.built_path(self.d, version)
+        results = path.parent / 'results'
+        results.mkdir(parents=True)
+        old = f'#pairs\t34\n{v}\tok\t{version}\t{p}\n{p}\tfail\t{version}\tpaired\n'
+        path.write_text(old)
+        for k in (v, p): (results / f'{k}.r').touch()
+        args = ['--game', GAME, '--root', str(self.d), '--build', '--work', str(self.d / 'work')]
+        attempts = []
+        def build(pkg, lib, env, order, expected):
+            attempts.append(set(order))
+            self.assertEqual(set(order), {v, p})
+            self.assertFalse(list(results.glob('*.r')))
+            if len(attempts) == 1: return 137
+            (path.parent / '_vk_build.json').write_text(json.dumps([{'key': v, 'st': 'ok'}, {'key': p, 'st': 'fail'}]))
+            return 0
+        with patch.object(L, 'run_build', build):
+            self.assertEqual(L.main(args), 137)
+            self.assertEqual(path.read_text(), old)
+            self.assertEqual(L.main(args), 0)
+            self.assertTrue(path.read_text().startswith('#pairs\t73\n'))
+            self.assertEqual(L.main(args), 0)
+            self.assertEqual(len(attempts), 2)
+
     def test_built_tsv(self):
         a = self.put(5, 1); b = self.put(5, 3)
         reqs, _, _ = L.read_requests(self.req, self.game)
@@ -154,6 +495,17 @@ class Layer(unittest.TestCase):
         self.assertTrue((self.req / 'dead000000000000.ctl').exists())   # young: may be being written
         self.assertFalse((self.req / 'old0000000000000.ctl').exists())   # old: removed, the host asks again
 
+    def test_repair_preserves_other_pixel_even_in_single_batch(self):
+        v, old, other, new = 'v', 'old', 'other', 'new'
+        reqs = dict.fromkeys([v, old, other, new])
+        pairs = [(v, old), (other, old), (v, new)]
+        live, verify = L.split_requests(reqs, pairs, set(reqs), {}, {v, new})
+        self.assertEqual((live, verify), ({v, old, new}, {other}))
+        wanted = {k: reqs[k] for k in reqs if k in live}
+        active = [(a, b) for a, b in pairs if a in live]
+        for built in ({}, {v: ('ok', 'v1')}, {new: ('ok', 'v1')}):
+            self.assertEqual(set(L.pick(wanted, active, built, 'v1', batch=1, repair_vs={v})), live)
+
     def test_pick(self):
         reqs = {k: None for k in ('k1', 'k2', 'k3', 'k4', 'k5', 'k6')}   # in the order asked
         pairs = [('k5', 'k2')]
@@ -189,7 +541,8 @@ class Layer(unittest.TestCase):
         self.assertEqual(reuse(version='111111111111'), {})
         self.assertEqual(reuse(game_in='updated'), {})
         self.assertEqual(reuse(partners={}), {})
-        manifest.write_text(delta.format_manifest(old, GAME, inputs, {vs: vs, ps: '-'}), encoding='utf-8', newline='')
+        self.assertEqual(reuse(partners={'profile': [ps]}), {ps: ps})   # vertex changes, pixel still vertex-paired
+        manifest.write_text(delta.format_manifest(old, GAME, inputs, {vs: vs, ps: '-'}))
         self.assertEqual(reuse(), {})   # no vertex padded using a failed pixel entry
         manifest.write_bytes(b'cut')
         self.assertEqual(reuse(), {})
@@ -212,6 +565,7 @@ class Layer(unittest.TestCase):
         result('aaaaaaaaaaaaaaaa', '111111111111')
         self.assertEqual(L.carry_results(res, state, 'g11111111111', '222222222222', partners), (0, 0))   # the game's own inputs changed: nothing is carried
         self.assertEqual(L.carry_results(res, None, 'g00000000000', '222222222222', partners), (0, 0))
+        self.assertEqual(L.carry_results(res, state, 'g00000000000', '222222222222', partners, {'aaaaaaaaaaaaaaaa'}), (0, 0))
         self.assertEqual(inputs('aaaaaaaaaaaaaaaa'), '111111111111')
 
     def test_quota_stops_the_build(self):
@@ -268,6 +622,31 @@ class Layer(unittest.TestCase):
         self.assertEqual(head(stray)['inputs'], '999999999999')
         self.assertEqual(set(L.read_built(root, v)), {a, b, c})
 
+    def test_growing_library_never_replaces_a_fuller_one(self):
+        """--live publishes the shaders done so far. When the results behind the published library are lost or have another digest, the growing one would take its shaders from a
+        running game (Pragmata: 4 of 650 published over the whole library after one new request, the title from 41 to 106 ms), so that run publishes at its end only"""
+        root = self.d / 'layer'; root.mkdir()
+        self.req = root / 'req'; self.req.mkdir()
+        many = [f'{i:016x}' for i in range(17)]
+        vdir = root / 'lib' / f'v-{L.chain_version()}'; (vdir / 'results').mkdir(parents=True)
+        self.put(5, 1); live = []
+        def result(k, digest):
+            j = json.dumps({'vk': 't', 'inputs': digest, 'key': k}, separators=(',', ':')).encode()
+            (vdir / 'results' / f'{k}.r').write_bytes(b'DMVKRES1' + struct.pack('<I', len(j)) + j)
+        def run(pkg, lib, env, order, expected=None):
+            live.append(env['DMSH_VK_LIVE']); return 1
+        def go(published, digest=None):
+            for k in published:
+                if digest: result(k, digest)
+            with patch.object(L, 'run_build', run), patch.object(L, 'kept_keys', lambda lib: set(published)):
+                L.main(['--game', GAME, '--root', str(root), '--build', '--live', '--work', str(self.d / 'w')])
+            return live[-1]
+        self.assertEqual(go([]), '1')             # no library yet: every shader is a gain
+        self.assertEqual(go(many), '0')           # a library whose results are gone
+        self.assertEqual(go(many, 'f' * 12), '0') # results of another digest: translated again as well
+        self.assertEqual(go(many, json.loads((vdir / L.STATE).read_text())['layer']), '1')
+        self.assertEqual(go([*many, *L.read_requests(self.req, self.game)[0]]), '1')   # one the run builds again: published once it is there
+
     def test_verify_batch_and_xlate_batch(self):
         """A verify run takes at most --verify-batch new shaders; --xlate-batch is that run's DMSH_VK_BATCH only (the launcher's background verify: a stop lands between calls)"""
         root = self.d / 'layer'; root.mkdir()
@@ -304,6 +683,54 @@ class Layer(unittest.TestCase):
         self.assertEqual(rc, 3); self.assertEqual(calls, [(str(tool), [str(tool), '--target', 'vulkan', '/p', '/l'], 'X', '1', ['b', 'a'])])
         self.assertEqual(os.environ.get('DMSH_VK_LIVE'), prev)
         self.assertNotEqual(L.os.environ.get('DM_GAME'), 'X')   # the environment is put back
+
+
+    def test_game_inputs_follow_the_files(self):
+        d = self.d / 'prof' / GAME; d.mkdir(parents=True)
+        for f in self.game.dir.iterdir():
+            if f.is_file(): (d / f.name).write_bytes(f.read_bytes())
+        g = L.G.Game(d)
+        first = L.game_inputs(g); self.assertEqual(first, L.dmsh_chain.inputs(g)); self.assertEqual(L.game_inputs(g), first)
+        with (d / 'shader_pairs.tsv').open('a') as f: f.write('0123456789abcdef\tfedcba9876543210\n')
+        self.assertNotEqual(L.game_inputs(g), first); self.assertEqual(L.game_inputs(g), L.dmsh_chain.inputs(g))
+
+    def test_play_cores(self):
+        """Little cores while a game plays; with many missing shaders the middle ones, never the fastest"""
+        khz = {0: 2000, 1: 2000, 2: 2000, 3: 2800, 4: 2800, 5: 2800, 6: 2800, 7: 3200}
+        def run(backlog, khz):
+            sets, old = [], {k: getattr(L.os, k, None) for k in ('sched_setaffinity', 'sched_getaffinity', 'getpriority', 'cpu_count', 'listdir')}
+            read = L.Path.read_text
+            L.os.sched_setaffinity = lambda t, c: sets.append(set(c)); L.os.sched_getaffinity = lambda t: sets[-1]; L.os.getpriority = lambda *a: 10; L.os.cpu_count = lambda: len(khz); L.os.listdir = lambda p: ['1']
+            L.Path.read_text = lambda p, *a, **k: str(khz[int(re.search(r'cpu(\d+)/', str(p))[1])])
+            try: L.play_cores(backlog)
+            finally:
+                L.Path.read_text = read
+                for k, v in old.items(): setattr(L.os, k, v) if v else delattr(L.os, k)
+            return sets
+        self.assertEqual(run(0, khz), [{0, 1, 2}]); self.assertEqual(run(L.BACKLOG, khz), [{3, 4, 5, 6}])
+        self.assertEqual(run(L.BACKLOG, {0: 1800, 1: 1800, 2: 2800, 3: 2800}), [{0, 1}], 'two clusters: the big one stays with the game')
+
+    def test_play_batch(self):
+        self.assertEqual(L.play_batch(24, 10), 24); self.assertEqual(L.play_batch(24, 284), 94)   # a backlog: a third of it, not twelve runs of 24
+        self.assertEqual(L.play_batch(24, 1278), L.PLAY_BATCH_MAX); self.assertEqual(L.play_batch(200, 1278), 200)
+
+    def test_kept_parse(self):
+        """The build tool's borrowed functions: the same result from the kept parse, which is made once for a text"""
+        tool, calls, kept = L.HERE / 'vk_android_build.py', [], {}
+        def parse(*a, **k): calls.append(a[1]); return ast.parse(*a, **k)
+        tree = ast.parse(tool.read_text())
+        names = ast.literal_eval(next(n for n in tree.body if isinstance(n, ast.Assign) and n.targets[0].id == 'BORROWED').value)
+        for name in ('dmsh_build.py', 'shader_split.py'):
+            f = L.HERE / name; full = ast.parse(f.read_text(), str(f))
+            runs = [L.kept_parse(tool, parse, kept)(f.read_text(), str(f)) for _ in range(2)]   # (two runs of the tool: a new wrapper each, one store)
+            for slim in runs:
+                wanted = names if name == 'dmsh_build.py' else ('nvn2_ctl', 'ctl_len', 'key_ctl', 'compute_facts', 'compute_layout', 'compute_key', 'skey')
+                pick = lambda t, wanted=wanted: [ast.dump(n) for n in t.body if isinstance(n, ast.Assign) or isinstance(n, ast.FunctionDef) and n.name in wanted]
+                self.assertEqual(pick(slim), pick(full))
+        self.assertEqual(len(calls), 2, 'parsed once a file')
+        L.kept_parse(tool, parse, kept)('A = 1', str(L.HERE / 'shader_split.py'))
+        self.assertEqual(len(calls), 3, 'a changed script is parsed again')
+        self.assertIs(L.ast.parse, ast.parse)
 
 
 class LiveBuild(unittest.TestCase):
@@ -356,6 +783,20 @@ class LiveBuild(unittest.TestCase):
         self.assertEqual(reads, [['p', 'v'], ['bad', 'c'], ['last']])
         self.assertEqual(published, [['old', 'p', 'v'], ['old', 'p', 'v', 'c']])
         self.assertEqual(list(available), order)   # the ordinary final write takes the last group too
+
+    def test_publish_waits_for_the_shaders_in_use(self):
+        order = ['a', 'b', 'c', 'used', 'e', 'f']; published = []
+        class Ex:
+            n = t = 1
+            def __init__(self, nj): self.q = []
+            def submit(self, b): self.q.append(b)
+            def wait(self): return self.q.pop(0)
+            def close(self): pass
+        with patch.dict(self.vk, os=os, threading=threading, PROCS=1, NJ=1, XLATE_J=1, STAGE_OF={k: 'cs' for k in order}, PAIRS={}, VK_BUILD_ORDER=order,
+                        pool_for=lambda n: None, Threads=Ex, pixel_inputs=lambda ks: None, progress=lambda *a: None, read_results=lambda g, in_memory: {k: (k, 'ok') for k in g},
+                        write_library=lambda rs: published.append([k for k, st in rs]), live_published=lambda *args: None), patch.dict(os.environ, DMSH_VK_LIVE_GROUP='2', DMSH_VK_LIVE_FIRST='gone used'):
+            self.vk['translate_live'](order, {'old': ('old', 'ok')})
+        self.assertEqual(published, [['old', 'a', 'b', 'c', 'used']])   # (not after a and b; the last group is the final write's)
 
 
 class Timing(unittest.TestCase):

@@ -419,6 +419,51 @@ class Rewrites(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             return subprocess.run(['spirv-dis', str(p)], capture_output=True, text=True).stdout if shutil.which('spirv-dis') else ''
 
+    def test_shuffle_subgroup_input_types(self):
+        source = """OpCapability Shader
+OpCapability GroupNonUniform
+OpCapability GroupNonUniformShuffle
+OpMemoryModel Logical GLSL450
+OpEntryPoint GLCompute %main "main" %lane %size %group
+OpExecutionMode %main LocalSize 32 1 1
+OpDecorate %lane BuiltIn SubgroupLocalInvocationId
+OpDecorate %size BuiltIn SubgroupSize
+OpDecorate %group BuiltIn SubgroupId
+%void = OpTypeVoid
+%fn = OpTypeFunction %void
+%uint = OpTypeInt 32 0
+%int = OpTypeInt 32 1
+%pi = OpTypePointer Input %int
+%pu = OpTypePointer Input %uint
+%lane = OpVariable %pi Input
+%size = OpVariable %pi Input
+%group = OpVariable %pi Input
+%scope = OpConstant %uint 3
+%zero = OpConstant %uint 0
+%main = OpFunction %void None %fn
+%label = OpLabel
+%v = OpGroupNonUniformShuffle %uint %scope %zero %zero
+OpReturn
+OpFunctionEnd
+"""
+        for version in (0x10300, 0x10400):
+            for kind in ('signed', 'unsigned', 'absent'):
+                with self.subTest(version=version, kind=kind):
+                    text = source
+                    if kind == 'unsigned': text = text.replace('%pi Input', '%pu Input')
+                    if kind == 'absent':
+                        text = '\n'.join(line for line in source.replace(' %lane %size %group', '').splitlines()
+                                         if not line.startswith(('OpDecorate', '%lane ', '%size ', '%group ')))
+                    m = self.module(text)
+                    m.header[1] = version
+                    self.valid(m)
+                    before = m.data()
+                    self.assertEqual(spv.shuffle_lds(m, 1023), 0)
+                    self.assertEqual(m.data(), before)
+                    self.assertEqual(spv.shuffle_lds(m, 1024), 1024)
+                    self.valid(m)
+                    self.assertFalse(any(x[0] & 0xffff == spv.OP_GROUP_NON_UNIFORM_SHUFFLE for x in m.ins))
+
     def test_pushed_table_reads_rebased_handle(self):
         m = self.module(DYNAMIC_UBO.replace('cb4_0', 'cb24_0').replace('cb196612_', 'cb196632_'))
         self.assertEqual(spv.pool_ubo_textures(m, abi.PUSH_BANK), 2)
@@ -583,6 +628,31 @@ class Rewrites(unittest.TestCase):
         self.assertNotIn(5255, m.caps)
         self.assertEqual(m.exts, [])
         if text: self.assertIn('Private', text); self.assertNotIn('ViewportMaskNV', text)
+
+
+class PromoteLocals(unittest.TestCase):
+    """promote_locals on one function: single-store locals, one fed by another, go; one stored twice, one loaded before its store stay"""
+    def module(self):
+        op = lambda code, *w: [(1 + len(w)) << 16 | code, *w]
+        void, fnty, f32, ptr, one, two, fn, block = range(1, 9)
+        a, b, twice, early, unused = range(20, 25); la, lb, lt, le, use = range(30, 35)
+        ins = [op(17, 1), op(15, 5, fn, 0x6e69616d, 0), *[op(5, v, 0x78) for v in (a, twice)], op(19, void), op(33, fnty, void), op(22, f32, 32), op(32, ptr, 7, f32), op(43, f32, one, 1), op(43, f32, two, 2),
+               op(54, void, fn, 0, fnty), op(248, block), *[op(59, ptr, v, 7) for v in (a, b, twice, early, unused)],
+               op(61, f32, le, early), op(62, early, one), op(62, a, one), op(61, f32, la, a), op(62, b, la), op(61, f32, lb, b), op(62, twice, one), op(62, twice, two), op(61, f32, lt, twice),
+               op(129, f32, use, lb, lt), op(253), op(56)]
+        return spv.Module(struct.pack('<5I', spv.MAGIC, 0x10500, 0, 40, 0) + b''.join(struct.pack('<%dI' % len(x), *x) for x in ins))
+
+    def test_which_locals_go(self):
+        m = self.module(); spv.promote_locals(m)
+        self.assertEqual(sorted(m.vars), [22, 23])
+        self.assertEqual([x[3:] for x in m.ins if x[0] & 0xffff == 129], [[5, 32]])   # the constant, through both locals
+        self.assertEqual([x[1] for x in m.ins if x[0] & 0xffff == 5], [22])   # the name of a local that went goes too
+        before = m.data(); spv.promote_locals(m); self.assertEqual(m.data(), before)
+
+    def test_copy_is_its_own(self):
+        m = self.module(); before = m.data(); c = m.copy()
+        self.assertEqual(c.data(), before); self.assertEqual((c.vars, c.types, c.names), (m.vars, m.types, m.names))
+        spv.promote_locals(c); c.new_id(); self.assertEqual(m.data(), before)
 
 
 class Dominance(unittest.TestCase):

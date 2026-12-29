@@ -1,4 +1,4 @@
-// AES-256 ECB for uepak.py on Android. Build for AArch64 with -march=armv8-a+crypto.
+// AES-256 ECB and the shader table search for uepak.py on Android. Build for AArch64 with -march=armv8-a+crypto.
 #include <arm_neon.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -71,4 +71,43 @@ size_t nx_aes256_ecb_decrypt(const uint8_t key[32], const uint8_t *in, uint8_t *
         vst1q_u8(out + offset, block);
     }
     return n;
+}
+
+static inline uint32_t le32(const uint8_t *p) {
+    uint32_t v;
+    memcpy(&v, p, 4);
+    return v;
+}
+
+// uepak.py's SHADER_COUNT and the tests shader_map_entries makes right behind it: the first p in [pos, n) that is the top byte of a table's second count, or -1.
+// start: where the search began (the first count is not before it). The caller starts at least 27 bytes into the data, so the 12 bytes up to p exist.
+int64_t nx_shader_count(const uint8_t *d, int64_t n, int64_t pos, int64_t start) {
+    if (pos < 27 || start < 0) return -1;
+    const uint8x16_t sixteen = vdupq_n_u8(0x10);
+    for (int64_t at = pos; at + 4 < n; at += 16) {
+        uint32_t want = 0xffff;
+        if (at + 20 <= n) {   // 16 places at once: a zero with 0..0x10 before it and four bytes behind it
+            uint8x16_t hit = vandq_u8(vceqzq_u8(vld1q_u8(d + at)), vandq_u8(vcleq_u8(vld1q_u8(d + at - 1), sixteen), vcleq_u8(vld1q_u8(d + at + 4), sixteen)));
+            uint8x16_t before = vorrq_u8(vld1q_u8(d + at - 1), vorrq_u8(vld1q_u8(d + at - 2), vld1q_u8(d + at - 3)));   // neither number is zero: most of a file's zeros end here
+            uint8x16_t behind = vorrq_u8(vorrq_u8(vld1q_u8(d + at + 1), vld1q_u8(d + at + 2)), vorrq_u8(vld1q_u8(d + at + 3), vld1q_u8(d + at + 4)));
+            hit = vandq_u8(hit, vandq_u8(vtstq_u8(before, before), vtstq_u8(behind, behind)));
+            uint64_t bits = vget_lane_u64(vreinterpret_u64_u8(vshrn_n_u16(vreinterpretq_u16_u8(hit), 4)), 0);
+            if (!bits) continue;
+            bits &= 0x1111111111111111ull;
+            want = 0;
+            for (; bits; bits &= bits - 1) want |= 1u << (__builtin_ctzll(bits) >> 2);
+        }
+        for (; want; want &= want - 1) {
+            int64_t p = at + __builtin_ctz(want);
+            if (p + 4 >= n) break;
+            if (d[p] || d[p - 1] > 0x10 || d[p + 4] > 0x10) continue;
+            uint32_t count = le32(d + p - 3);
+            if (!count || count > 1u << 20 || !le32(d + p + 1)) continue;
+            const uint8_t *b = d + p - 11;
+            if (!(b[2] | b[3] | b[6] | b[7]) || !(b[1] | b[2] | b[5] | b[6]) || !(b[0] | b[1] | b[4] | b[5]) || !(b[0] | b[3] | b[4] | b[7])) continue;
+            int64_t first = p - 3 - 20 * (int64_t)count - 4;
+            if (first >= start && le32(d + first) == count) return p;
+        }
+    }
+    return -1;
 }

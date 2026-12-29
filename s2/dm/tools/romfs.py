@@ -7,11 +7,13 @@ android/NUP.md). Ordinary paths retain their normal behavior, including writes t
 generated outputs.
 """
 import builtins
+from contextlib import nullcontext
 import errno
 import fnmatch
 import functools
 import hashlib
 import io
+import json
 import mmap as _mmap
 import os as _os
 from pathlib import Path as _Path
@@ -118,6 +120,11 @@ def _resolve(path):
         if found: return _NupView(*found), ''
     parts = p.replace(_os.sep, '/').split('/') if _os.sep != '/' else p.split('/')   # Windows: abspath gives '\\'; the image is opened as 'C:/…/RomFS.img'
     for i, part in enumerate(parts):
+        if part.lower().endswith('.zip.001') and parts[i+1:i+2] == ['romfs']:
+            first = _Path('/'.join(parts[:i + 1]))
+            if first.is_file():
+                import split_romfs
+                return split_romfs.load(first), '/'.join(parts[i+2:])
         if not part.endswith('.img'): continue
         image = '/'.join(parts[:i + 1])
         try: st = _os.stat(image)
@@ -189,6 +196,9 @@ def refresh_mounts():
     # Reopen its directory and per-member digests for each Prepare.
     _image.cache_clear()
     _nup._open.cache_clear()
+    _nup.look_again()
+    if 'split_romfs' in sys.modules:
+        sys.modules['split_romfs'].mount.cache_clear()
 
 
 def file_identity(path):
@@ -199,11 +209,52 @@ def file_identity(path):
     if resolved:
         image, relative = resolved
         node = image.find(relative)
+        if hasattr(image, 'identity'):
+            return (*image.identity, relative, *image.entry(node)[:2])
         if isinstance(image, _NupView) and not image.nup.synthetic:
             return (*identity, image.nup.record(node)[3].hex())
         identity += (image.ino(node), image.entry(node)[1])
     if st.st_ino and st.st_ctime_ns % 1_000_000_000 and _os.name != 'nt': return identity
     with open(path, 'rb') as f: return (*identity, hashlib.file_digest(f, 'sha256').hexdigest())
+
+
+def content_identity(path):
+    """What stays the same while a file's bytes do: in a .nup the SHA-256 its record has, so another version of the game that keeps the file keeps this; else file_identity"""
+    resolved = _resolve(path)
+    if resolved and isinstance(resolved[0], _NupView) and not resolved[0].nup.synthetic:
+        size, _, _, sha, _ = resolved[0].nup.record(resolved[0].find(resolved[1]))
+        return size, sha
+    return file_identity(path)
+
+
+# The first bytes of a package's files, kept between the steps of a Prepare (DM_PREPARE_HEADS=<file>): the survey reads them of every file, and the split asked for
+# them again. Only for a .nup, whose table of contents says in one look that no file changed.
+def _package(root):
+    resolved = _resolve(root)
+    if not resolved or not isinstance(resolved[0], _NupView): return None
+    n = resolved[0].nup; st = n.stat
+    return [_os.fspath(root), hashlib.sha256(n.toc).hexdigest(), st.st_size, st.st_mtime_ns]
+
+
+def saved_heads(root=None):
+    """(root, {path in it: [size, first 32 bytes in hex]}) of the package last saved, when it is still the same (and root's); None otherwise"""
+    file = _os.environ.get('DM_PREPARE_HEADS')
+    if not file: return None
+    try:
+        with builtins.open(file, encoding='ascii') as f: package, heads = json.load(f)
+        if root is not None and package[0] != _os.fspath(root) or package != _package(package[0]): return None
+        return package[0], heads
+    except (OSError, ValueError, LookupError, TypeError): return None   # none yet, a cut file, a package gone: they are read again
+
+
+def save_heads(root, heads):
+    file = _os.environ.get('DM_PREPARE_HEADS')
+    if not file or not (package := _package(root)): return
+    try:
+        _os.makedirs(_os.path.dirname(file), exist_ok=True)
+        with builtins.open(file + '.tmp', 'w', encoding='ascii') as f: json.dump([package, heads], f, separators=(',', ':'))
+        _os.replace(file + '.tmp', file)
+    except OSError as e: print(f'prepare: the first bytes of the files are not kept: {e}', flush=True)
 
 
 def _entry_stat(image, k):
@@ -230,7 +281,7 @@ class _Entry:   # an image entry as the scan that listed it found it: its type, 
     def is_dir(self, **kwargs): return not self._image.entry(self._k)[4]
     def is_file(self, **kwargs): return bool(self._image.entry(self._k)[4])
     def is_symlink(self): return False
-    def inode(self): return self._k + 1
+    def inode(self): return self._image.ino(self._k)
     def __fspath__(self): return self.path
 
 
@@ -350,12 +401,23 @@ class _Map:
 class _BytesMap(_mmap.mmap):
     # Match bytes and the virtual _Map for multi-byte shader marker searches.
     def __contains__(self, value): return self.find(value) >= 0
+    def index(self, value, *span):
+        found = self.find(value, *span)
+        if found < 0: raise ValueError('subsection not found')
+        return found
 
 
 def mapped_bytes(f):
     fd = f.fileno()
     if fd in _fd_ranges: return mmap.mmap(fd, 0, access=_mmap.ACCESS_READ)
     return _BytesMap(fd, 0, access=_mmap.ACCESS_READ)
+
+
+def byte_ranges(f):
+    """For readers using only [offset:end] slices. A split file has no single fd to map."""
+    if 'split_romfs' in sys.modules and isinstance(f.raw, sys.modules['split_romfs'].Reader):
+        return nullcontext(f.raw)
+    return mmap.mmap(f.fileno(), 0, access=_mmap.ACCESS_READ)
 
 
 class _Mmap:

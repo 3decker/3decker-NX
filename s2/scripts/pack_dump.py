@@ -25,6 +25,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'dm/tools'))
 import cnmt, nup, romfs, romfs_image
 
+
+def settle():
+    """Everything written so far on storage. Before a rename puts a finished file in place of an older one: after a sudden restart of the phone the new name otherwise can hold
+    only zero bytes, and the older file is gone (a Pixel's pack.tsv, game.tsv and module keys). Not on Windows, which has no such call"""
+    if hasattr(os, 'sync'): os.sync()
+
 TITLE_NUMBER = 0x00FF_FFFF_FFFF_FFFF   # a title ID without its platform byte (01 Switch, 04 Switch 2)
 
 def dlc_index(tid, app):
@@ -92,12 +98,11 @@ def program_dir(dump, n):
     package: the folder with exefs/ and romfs/) of the newest version that has its exefs/main.npdm (an update's, else the base's), or None. Where the dump tools
     keep it (github.com/a55uka/nup discover.py): program/<n>/ in the version folder in the console's layout (program/<n>/program/ when a data content shares the
     index), program<n>/ beside the version's own exefs/ and romfs/ in the flattened one (leading zeros allowed; scripts/dump_layout.py), and Yoink's switch2/base/
-    and switch2/updates/<version>/ (program 1, flattened); a one-version folder's own program<n>/ is the base's. A paired NUP exposes the second base as program/1."""
+    and switch2/updates/<version>/ (program 1, flattened); a one-version folder's own program<n>/ is the base's. A NUP exposes the application's other programs as program/<n>."""
     if nup.is_nup(dump):
         archive = nup.open_nup(dump)
-        if n == 1 and any(p.kind == nup.PROGRAM1 for p in archive.packages):
-            return 0, romfs.Path(f'{archive.path}:program/1')
-        return None
+        # ponytail: this file's own program n; a newer version's in an NSP beside it is not looked for
+        return next(((p.version, romfs.Path(f'{archive.path}:{p.selector}')) for p in archive.packages if p.selector == f'program/{n}'), None)
     def numbered(p): return sorted(((int(c.name), c) for c in p.iterdir() if c.is_dir() and c.name.isdigit()), key=lambda t: t[0]) if p.is_dir() else []
     def flat(v): return sorted(c for c in v.iterdir() if c.is_dir() and re.fullmatch(r'program0*([1-9]\d*)', c.name) and int(c.name[7:]) == n) if v.is_dir() else []
     found = [(ver, r) for ver, v in numbered(dump / 'updates') + [(0, dump / 'base'), (0, dump)]
@@ -126,6 +131,13 @@ def main_npdm(folder):   # the dump's main.npdm the title ID is read from: the b
     return ups[-1] / 'exefs/main.npdm' if ups else base
 
 
+def beside(path):
+    """The .nsp and .nup files that may belong to a game file: those in its folder, then those the app imported (DM_NUP_IMPORTS), as Nup.companions looks for them"""
+    here, more = Path(path).parent, os.environ.get('DM_NUP_IMPORTS')
+    dirs = [here] + ([Path(more)] if more and os.path.isdir(more) and not os.path.samefile(more, here) else [])
+    return [f for d in dirs for f in sorted(g for ext in ('*.nsp', '*.nup') for g in d.glob(ext))]
+
+
 def nup_scan(path):
     """scan() of a NUP file: its packages as romfs.Path folders named as android/NUP.md names them (`<file>.nup:update/<version>`, `<file>.nup:addon/<tid>/romfs`)"""
     try: n = nup.open_nup(path)
@@ -135,8 +147,7 @@ def nup_scan(path):
     # the title ID: the base's main.npdm, else the newest update's (a NUP file with only an update package that carries the whole game)
     code = [p for p in base + sorted((p for p in n.packages if p.kind == nup.UPDATE), key=lambda p: -p.version) if p.exefs != nup.NONE and (pkg(p) / 'exefs/main.npdm').is_file()]
     if not code: raise Error(f'{path}: no package with exefs/main.npdm (neither the base nor an update)')
-    # A pair already has verified program IDs from both executable metadata files.
-    app = base[0].title_id if any(p.kind == nup.PROGRAM1 for p in n.packages) else program_id(pkg(code[0]) / 'exefs/main.npdm')
+    app = program_id(pkg(code[0]) / 'exefs/main.npdm')
     # as scan(): the program's index is in the low byte. A NUP file's packages carry no program index, but one made from a folder whose base/ is a Switch 2 Edition's
     # program 1 (exefs of 04004D300C5AE001) holds that program, whose profile is its own
     if app & 0xF00: raise Error(f'{path}: base program ID {app:016X} is not a base title ID')
@@ -149,7 +160,7 @@ def nup_scan(path):
         if p.romfs == nup.NONE: raise Error(f'{path}: add-on {p.title_id:016X} has no RomFS')
         dlc[(app & ~0xFF) + 0x1000 + index] = pkg(p, '/romfs')   # named in the game's range, as scan() names them
     if True:   # NSP Box writes each DLC, and each version of the game, as an NSP of its own, and a .nup can be split the same way: the NSPs and .nup files beside the game's that are of it (found by their content, whatever they are called)
-        for f in sorted(g for ext in ('*.nsp', '*.nup') for g in Path(n.path).parent.glob(ext)):
+        for f in beside(n.path):
             if str(f) == n.path: continue
             try: m = nup.open_nup(f)
             except (nup.Error, OSError): continue
@@ -164,6 +175,14 @@ def nup_scan(path):
 
 def version_dir(dump, vers, ver):   # the folder of a version scan() found: updates/<version>/ (its entry), or the base's
     return vers[ver] if ver else romfs.Path(f'{nup.open_nup(dump).path}:base') if nup.is_nup(dump) else base_dir(dump)
+
+
+def control_roots(package):
+    """The folders whose control/ can be a version's, as the launcher's DumpLayout.controlDirs: its package, then those above it in the console's layout
+    (program/0/control beside program/0/program, <version>/control beside <version>/program)"""
+    roots = [package]
+    while roots[-1].name in ('program', '0'): roots.append(roots[-1].parent)
+    return roots
 
 
 def version_part(dump, vers, ver, part):   # a version's exefs or romfs: its own when it has one (exefs with main, romfs with files), else the base's (an update overrides

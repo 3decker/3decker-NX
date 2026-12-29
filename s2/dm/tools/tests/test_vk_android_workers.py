@@ -3,8 +3,10 @@ fixture build whose batches write one file per shader from its package record (a
 Checked: every shader's file is what one thread writes, the progress counts every batch once, the translator gate holds across interpreters, a worker's error ends the
 build with its message, workers that cannot start leave the build to threads, and a stop (the phone's Pause: KeyboardInterrupt) ends the workers after the shader in hand.
 Skipped without concurrent.interpreters (Python 3.14)."""
+import ast
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -26,7 +28,7 @@ except ImportError:
 # The fixture build: the parent and each worker run this file (Pool runs it by its path as the real tool runs itself). It defines what vk_android_build.py's worker
 # section uses (loc, packs, PS_INPUTS, PAIRS, STAGE_OF, run_batch, stopped, progress, ...) and takes that section from the tool's source
 FIXTURE = textwrap.dedent('''
-    import ast, collections, gc, heapq, json, os, signal, sys, threading, time
+    import ast, collections, gc, heapq, itertools, json, os, signal, sys, threading, time, weakref
     import concurrent.futures as cf
     E = os.environ
     TOOL, dm_dir, RES, w = E['FIX_TOOL'], E['FIX_PKG'], E['FIX_RES'], E['FIX_W']
@@ -37,7 +39,7 @@ FIXTURE = textwrap.dedent('''
     loc = {k: tuple(v) for k, v in MAP.items()}
     STAGE_OF = {k: v[0][:2] for k, v in MAP.items()}
     PAIRS = json.loads(E['FIX_PAIRS'])
-    PS_INPUTS = {}
+    PS_INPUTS, TWINS = {}, {}
     XLATE_GATE = threading.Semaphore(XLATE_J)
     packs = {}
 
@@ -49,8 +51,13 @@ FIXTURE = textwrap.dedent('''
 
     def progress(stage, add=0): print(f'progress {add} {stage}', flush=True)
 
+    class Module: pass   # as a shader's objects that hold themselves
+    LEFT = []
+
     def run_batch(batch, count=True):
+        with open(os.path.join(RES, 'left'), 'a') as f: f.write(f'{sum(r() is not None for r in LEFT)}\\n')
         for key in batch:
+            if WORKER: m = Module(); m.me = m; LEFT.append(weakref.ref(m)); del m
             if key == 'boom': raise RuntimeError('the translator failed here')
             data = _rec(*loc[key])
             with XLATE_GATE:   # each holder leaves a file: their count is the calls at once
@@ -67,8 +74,10 @@ FIXTURE = textwrap.dedent('''
             else: out = json.dumps(sorted(set().union(*[PS_INPUTS.get(p, set()) for p in PAIRS.get(key, ())])))
             with open(os.path.join(RES, key + '.tmp'), 'w') as f: f.write(data.hex() + ' ' + out)
             os.replace(os.path.join(RES, key + '.tmp'), os.path.join(RES, key))
+            for t in TWINS.get(key, ()):   # as write_twins: the twin's own place, the result of key
+                with open(os.path.join(RES, t), 'w') as f: f.write(f'{loc[t]} {key}')
             time.sleep(DELAY)
-        if count: progress('translate', len(batch))
+        if count: progress('translate', with_twins(batch))
 
     _tree = ast.parse(open(TOOL).read(), TOOL)
     def _take(names, worker_block=False):
@@ -76,6 +85,7 @@ FIXTURE = textwrap.dedent('''
                 or (isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in names for t in n.targets))
                 or (worker_block and isinstance(n, ast.If) and isinstance(n.test, ast.Name) and n.test.id == 'WORKER')]
         exec(compile(ast.Module(body=body, type_ignores=[]), TOOL, 'exec'), globals())
+    _take({'with_twins'})
     _take({'Stop', 'worker_message'}, worker_block=True)   # a worker serves here and ends
     _take({'WORKER_SETUP', 'WORKER_RUN', 'WorkerSetupFailed', 'Pool', 'POOL', 'pool_for', 'close_pool', 'Threads', 'run_graph'})
 
@@ -85,6 +95,7 @@ FIXTURE = textwrap.dedent('''
         offs = [i for i in range(0, len(d), 8)] + [len(d)]
         packs[name] = (os.open(p, os.O_RDONLY), offs)
     BATCH = int(E['FIX_BATCH'])
+    TWINS.update(json.loads(E.get('FIX_TWINS', '{}')))   # share_twins: these are not in a batch of their own
     def read_inputs(k):   # a pixel shader's inputs from its result file, as the tool's parent takes them from the result heads
         if os.path.exists(os.path.join(RES, k)): PS_INPUTS[k] = set(bytes.fromhex(open(os.path.join(RES, k)).read().split()[0])[:3])
     try:
@@ -101,7 +112,8 @@ FIXTURE = textwrap.dedent('''
                 if isinstance(ex, Threads): ex.close()
             assert seen == list(range(1, len(seq) + 1)), seen
             print('built', flush=True); sys.exit(0)
-        for phase in ([k for k in MAP if STAGE_OF[k] != 'vs'], [k for k in MAP if STAGE_OF[k] == 'vs']):
+        own = [k for k in MAP if k not in set(itertools.chain(*TWINS.values()))]
+        for phase in ([k for k in own if STAGE_OF[k] != 'vs'], [k for k in own if STAGE_OF[k] == 'vs']):
             if phase and STAGE_OF[phase[0]] == 'vs':   # the pixel shaders' inputs from their result files, as the tool's parent takes them from the result heads
                 for k in MAP:
                     if STAGE_OF[k] == 'ps': read_inputs(k)
@@ -125,7 +137,6 @@ class Workers(unittest.TestCase):
         (self.tmp / 'fixture_build.py').write_text(FIXTURE, encoding='utf-8', newline='')
 
     def tearDown(self):
-        import shutil
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def package(self, nps, nvs, extra=()):
@@ -158,7 +169,7 @@ class Workers(unittest.TestCase):
         return out
 
     def results(self):
-        return {p.name: p.read_text(encoding='utf-8') for p in (self.tmp / 'res').iterdir() if p.is_file() and p.name not in ('gate_max',)}
+        return {p.name: p.read_text() for p in (self.tmp / 'res').iterdir() if p.is_file() and p.name not in ('gate_max', 'left')}
 
     @unittest.skipUnless(hasattr(os, 'pread') and os.name != 'nt', 'POSIX workers: os.pread in the fake tool, SIGINT to a child')
     def test_results_as_one_thread_writes_them(self):
@@ -168,7 +179,22 @@ class Workers(unittest.TestCase):
         self.assertIn('shader workers: 3 interpreters of 1 threads, 2 translator calls at once', r.stdout)
         self.assertEqual(self.results(), self.expected(ps, vs, 14, 9))
         self.assertEqual(sum(int(l.split()[1]) for l in r.stdout.splitlines() if l.startswith('progress')), 23)   # each batch counted once
-        self.assertLessEqual(max(int(x) for x in (self.tmp / 'res' / 'gate_max').read_text(encoding='utf-8').split()), 2)
+        self.assertLessEqual(max(int(x) for x in (self.tmp / 'res' / 'gate_max').read_text().split()), 2)
+        self.assertEqual(set((self.tmp / 'res' / 'left').read_text().split()), {'0'})   # one thread each: what held itself in a batch is gone before the next (the workers run without the collector)
+
+    def test_twins_go_with_their_shader(self):
+        m, pairs, ps, vs = self.package(14, 0)
+        for procs in (3, 1):
+            with self.subTest(procs=procs):
+                for f in (self.tmp / 'res').iterdir():
+                    if f.is_file(): f.unlink()
+                r = self.run_fixture(self.env(m, pairs, FIX_PROCS=procs, FIX_TWINS=json.dumps({'p02': ['p05', 'p13'], 'p03': ['p04']})))
+                self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+                self.assertEqual('shader workers' in r.stdout, procs > 1)
+                got = self.results()
+                self.assertEqual({k: got[k] for k in ('p05', 'p13', 'p04')}, {'p05': "('ps.bin', 5) p02", 'p13': "('ps.bin', 13) p02", 'p04': "('ps.bin', 4) p03"})
+                self.assertEqual(len(got), 14)
+                self.assertEqual(sum(int(l.split()[1]) for l in r.stdout.splitlines() if l.startswith('progress')), 14)   # the twins count too
 
     @unittest.skipUnless(hasattr(os, 'pread') and os.name != 'nt', 'POSIX workers: os.pread in the fake tool, SIGINT to a child')
     def test_gate_holds_across_interpreters(self):
@@ -241,7 +267,45 @@ class Workers(unittest.TestCase):
     def test_messages(self):
         src = TOOL.read_text(encoding='utf-8')
         self.assertIn("def worker_message(kind, n, text=''): return json.dumps([kind, n, text])", src)
-        self.assertIn('self.jobs.put(json.dumps([n, b, where, ps_in]))', src)   # [n, batch, {key: [file, record, offset, length]}, {pixel shader: inputs} or None]
+        self.assertIn('self.jobs.put(json.dumps([n, b, where, ps_in, twins]))', src)   # [n, batch, {key: [file, record, offset, length]}, {pixel shader: inputs} or None, {key: its twins}]
+
+
+
+class Twins(unittest.TestCase):
+    """share_twins: which shaders one translation serves, by the job the translator would get (dmsh_build.py job_for)"""
+    def setUp(self):
+        self.w = tempfile.mkdtemp(prefix='vktwins_')
+        code = {'a': b'one', 'b': b'one', 'c': b'two', 'd': b'one', 'v': b'vtx', 'x': b'vtx', 'y': b'vtx', 'm': b'one', 'g': b'one'}
+        def job_for(key, name, rec, w):
+            p = os.path.join(w, key + '.bin'); Path(p).write_bytes(rec)
+            return {'key': key, 'stage': name[:2], 'code': p, 'fout': {'0': 1} if key == 'd' else {}}, b''
+        self.wrote = []
+        self.ns = {'__name__': 'x', 'NS': {'job_for': job_for}, 'w': self.w, 'loc': {k: ('vs.bin' if k in 'vxy' else 'ps.bin', i) for i, k in enumerate(code)},
+                   '_rec': lambda n, i: list(code.values())[i], 'STAGE_OF': {k: 'vs' if k in 'vxy' else 'ps' for k in code}, 'DUAL_WANT': {'g'}, 'MESH_PRIM': {'m': {1}},
+                   'MESH_SHARED': {}, 'PAIRS': {'v': ['a'], 'x': ['b'], 'y': ['c']}, 'PS_INPUTS': {'a': {0}, 'b': {0}, 'c': {0, 1}}, 'stage': lambda *a: None,
+                   'pc_of': {k: 'pc' + k for k in code}, 'write_result': lambda *a, sync: self.wrote.append((a, sync)) or 'tmp' + a[0]}
+        tree = ast.parse(TOOL.read_text())
+        take = {'TWINS', 'twin_sig', 'share_twins', 'with_twins', 'write_twins'}
+        body = [n for n in tree.body if getattr(n, 'name', None) in take or isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', None) in take]
+        exec('import hashlib, json, os', self.ns); exec(compile(ast.Module(body=body, type_ignores=[]), str(TOOL), 'exec'), self.ns)
+
+    def tearDown(self): shutil.rmtree(self.w)
+
+    def test_only_the_same_job_is_shared(self):
+        # d has other facts, m and g are looked up by their key later
+        self.assertEqual(self.ns['share_twins'](['a', 'b', 'c', 'd', 'm', 'g']), ['a', 'c', 'd', 'm', 'g'])
+        self.assertEqual(self.ns['TWINS'], {'a': ['b']})
+        self.assertEqual(self.ns['with_twins'](['a', 'c']), 3)
+        self.assertEqual(os.listdir(self.w), [])
+
+    def test_a_vertex_shader_padded_otherwise_is_its_own(self):
+        self.assertEqual(self.ns['share_twins'](['v', 'x', 'y']), ['v', 'y'])
+
+    def test_a_twin_has_its_own_name(self):
+        self.ns['TWINS']['a'] = ['b']; refl = {'key': 'a', 'source': 'ps.bin#0', 'pc_paired': 'pca', 'flags': 7}
+        self.assertEqual(self.ns['write_twins']('a', (refl, ['mod'])), [('tmpb', 'b')])
+        self.assertEqual(self.wrote, [(('b', 'ok', '', ({'key': 'b', 'source': 'ps.bin#1', 'pc_paired': 'pcb', 'flags': 7}, ['mod']), {0}), False)])
+        self.assertEqual(refl['key'], 'a')
 
 
 if __name__ == '__main__':

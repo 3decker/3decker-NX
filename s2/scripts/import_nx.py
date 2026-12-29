@@ -71,10 +71,26 @@ def import_nx(archive, output, nxconvert='nxconvert'):
         try:
             subprocess.run([nxconvert, 'extract', str(archive), str(extracted), '--no-restore'], check=True)
         except FileNotFoundError as e:
-            raise pack_dump.Error('install NXConvert 1.0.4 or later and put nxconvert on PATH, or use --nxconvert') from e
+            raise pack_dump.Error('install NXConvert 1.0.4 or later and put nxconvert on PATH (scripts/import_nx.py also takes --nxconvert)') from e
         except subprocess.CalledProcessError as e:
             raise pack_dump.Error(f'NXConvert could not extract the archive (exit {e.returncode})') from e
         organize(extracted, staged).rename(output)
+
+
+def dump_of(archive):
+    """The dump folder beside an archive, named as it is; extracted when it is not there yet."""
+    dump = archive.with_suffix('')
+    if not dump.exists():
+        print(f'extracting {archive.name} to {dump}', flush=True)
+        try:
+            import_nx(archive, dump)
+        except OSError as e:
+            raise pack_dump.Error(f'could not extract {archive}: {e}') from e
+    games = sorted(p.name for p in dump.glob('*-????????????????') if (p / 'base').is_dir() or (p / 'updates').is_dir())
+    if games:
+        raise pack_dump.Error(f'{dump} holds several games, pack one of its folders: {", ".join(games)}')
+    print(f'using the extracted game in {dump} (delete that folder to extract the archive again)', flush=True)
+    return dump
 
 
 def main():

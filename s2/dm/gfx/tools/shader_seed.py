@@ -103,11 +103,22 @@ def scan_files(files, zdicts, want, romfs_l, main_l, jobs):
             for f in pending: f.cancel()
 
 
+def include_layouts(uniq, wanted):
+    # A scan of one source only knows base keys. A second source can require layout keys.
+    extra = {}
+    for base, entry in uniq.items():
+        if entry[1] != 'cs': continue
+        for v in (entry[5].values() if len(entry) > 5 else (entry,)):
+            key = S.compute_key(base, v[2])
+            if key in wanted: extra[key] = v
+    uniq.update(extra)
+
+
 def record(key, entry):
     """(control, code) as the host writes a request, or why the record is no request of that key: None when it is not the key's"""
     st, ctl, code = entry[1], bytes(entry[2]), bytes(entry[3])
     cut = ctl[:NVN2_CTL_LEN if S.nvn2_ctl(ctl) else S.ctl_len(ctl)]
-    if S.skey(cut, code) != key: return None
+    if not S.matches_key(key, cut, code): return None
     if not S.glslc_stage(cut, code): return None
     return cut, code
 
@@ -171,6 +182,8 @@ def seed(game, root, first, rom, main=None, limit=None, dry=False, jobs=2, out=p
         out(f'seed 0 {total}')
         try:
             for rel, uniq in (scan_files(files, zdicts, set(by_rel), rom, main, jobs) if by_rel else ()):
+                if any(k in left and k not in uniq for k in by_rel.get(rel, ())):
+                    include_layouts(uniq, left)
                 for k in by_rel.get(rel, ()):
                     if k not in left: continue
                     rec = record(k, uniq[k]) if k in uniq else None

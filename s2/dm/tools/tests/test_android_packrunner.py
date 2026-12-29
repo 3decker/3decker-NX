@@ -23,9 +23,13 @@ TOOLS = {
     'exit_red.py': 'import sys\nsys.exit("[RED] the dump has no RomFS")\n',
     'exit_code.py': 'import sys\nsys.exit(3)\n',
     'ok.py': 'print("done")\n',
+    # what the split does: every shader's code in a table of the module, which the module's own functions hold in a cycle; and the collector left off (vk_android_build.py's workers)
+    # a worker interpreter as the shader build's: its tables frozen and still held when it closes
+    'workers.py': 'from concurrent import interpreters as ci\nit = ci.create()\nit.exec("import gc\\ngc.disable()\\nHELD = [[i, str(i)] for i in range(300000)]\\ndef f(): return HELD\\ngc.freeze()")\nit.close()\n',
+    'keeps.py': 'import gc\ngc.disable()\nHELD = [bytes(1 << 20) for _ in range(64)]\ndef f(): return HELD\n',
 }
 
-DRIVER = '''import json, os, sys
+DRIVER = '''import gc, json, os, resource, sys, tracemalloc
 ns = {}
 exec(compile(sys.argv[1], 'dm_pack.c RUNNER', 'exec'), ns)
 d = sys.argv[2]
@@ -33,9 +37,17 @@ out = {}
 for t in sorted(os.listdir(d)):
     if not t.endswith('.py'): continue
     log = os.path.join(d, t + '.log')
-    code = ns['run'](os.path.join(d, t), [], [], log)
-    with open(log, encoding='utf-8') as f: out[t] = [code, f.read().splitlines()]
-print(json.dumps(out))
+    traced = t == 'keeps.py'   # (tracemalloc and worker interpreters crash Python 3.14 together)
+    if traced: tracemalloc.start()
+    code = ns['run'](os.path.join(d, t), [], [], log); left = tracemalloc.get_traced_memory()[0]
+    if traced: tracemalloc.stop()
+    with open(log, encoding='utf-8') as f: out[t] = [code, f.read().splitlines(), left, gc.isenabled()]
+peaks = []   # the process's peak after 2 and after 6 more rounds of a worker: grows by a worker's memory each round when a close leaves it
+if sys.version_info >= (3, 14):
+    for n in (2, 6):
+        for _ in range(n): ns['run'](os.path.join(d, 'workers.py'), [], [], os.devnull)
+        peaks.append(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1 if sys.platform == 'darwin' else 1024))
+print(json.dumps([out, peaks]))
 '''
 
 
@@ -55,14 +67,14 @@ class Runner(unittest.TestCase):
             for name, text in TOOLS.items(): Path(d, name).write_text(text, encoding='utf-8', newline='')
             r = subprocess.run([sys.executable, '-c', DRIVER, runner_source(), d], capture_output=True, text=True)
             assert r.returncode == 0, r.stderr
-            cls.runs = json.loads(r.stdout)
+            cls.runs, cls.peaks = json.loads(r.stdout)
 
     def last_red(self, tool):   # what PackService's Tail takes for the card: the log's last line starting with "[RED] "
         reds = [l for l in self.runs[tool][1] if l.startswith('[RED] ')]
         return reds[-1] if reds else None
 
     def test_exception_gives_a_reason(self):
-        code, lines = self.runs['raises.py']
+        code, lines = self.runs['raises.py'][:2]
         self.assertEqual(code, 1)
         self.assertIn('Traceback (most recent call last):', lines, 'the traceback stays in the log')
         self.assertEqual(self.last_red('raises.py'), "[RED] FileNotFoundError: [Errno 2] No such file: '/x/romfs/a.bin' (raises.py:2)")
@@ -77,12 +89,23 @@ class Runner(unittest.TestCase):
         self.assertEqual(self.last_red('memory.py'), '[RED] MemoryError (memory.py:1)')
 
     def test_exit_text_is_a_red_line(self):
-        self.assertEqual(self.runs['exit_text.py'], [1, ['[RED] usage: exit_text.py <in> <out>']])
-        self.assertEqual(self.runs['exit_red.py'], [1, ['[RED] the dump has no RomFS']], 'red() is not prefixed twice')
+        self.assertEqual(self.runs['exit_text.py'][:2], [1, ['[RED] usage: exit_text.py <in> <out>']])
+        self.assertEqual(self.runs['exit_red.py'][:2], [1, ['[RED] the dump has no RomFS']], 'red() is not prefixed twice')
 
     def test_codes_pass_through(self):
-        self.assertEqual(self.runs['exit_code.py'], [3, []])
-        self.assertEqual(self.runs['ok.py'], [0, ['done']])
+        self.assertEqual(self.runs['exit_code.py'][:2], [3, []])
+        self.assertEqual(self.runs['ok.py'][:2], [0, ['done']])
+
+    def test_nothing_stays_after_a_run(self):   # the steps and the queued games run in one process: 64 MB a run stayed for all of them
+        code, _, left, enabled = self.runs['keeps.py']
+        self.assertEqual(code, 0)
+        self.assertLess(left, 8 << 20, 'the tool\'s memory is given back when it ends')
+        self.assertTrue(enabled, 'the next tool has the collector on')
+
+    def test_a_closed_worker_leaves_nothing(self):
+        if not self.peaks: self.skipTest('needs Python 3.14 (interpreters)')
+        self.assertEqual(self.runs['workers.py'][0], 0)
+        self.assertLess(self.peaks[1] - self.peaks[0], 40 << 20, 'six more workers of about 40 MB each')
 
 
 if __name__ == '__main__':

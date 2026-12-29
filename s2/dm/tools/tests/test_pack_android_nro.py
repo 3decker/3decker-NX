@@ -15,7 +15,10 @@ from pathlib import Path
 from unittest import mock
 
 REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / 'dm/tools'))
+from dm.tools.tests.test_pack_android import module_files  # noqa: E402
+
 spec = importlib.util.spec_from_file_location('pack_android', REPO / 'scripts/pack_android.py')
 assert spec and spec.loader
 pack_android = importlib.util.module_from_spec(spec); spec.loader.exec_module(pack_android)
@@ -102,6 +105,36 @@ class Collect(unittest.TestCase):
     def test_zlib_archive(self):   # Nintendo 64 Classics' .dtz
         self.assertIn('zlib title.bin+0x7', self.packed('title.bin', zlib.compress(b'a title' + self.body + b'more')))
 
+    def test_zlib_archive_of_a_smaller_window(self):   # begins with 68 81, not 78
+        c = zlib.compressobj(wbits=14)
+        self.assertIn('zlib title.bin+0x7', self.packed('title.bin', c.compress(b'a title' + self.body) + c.flush()))
+
+    def test_zlib_without_end_is_left(self):   # 64 MiB of zeros in 64 KiB: unpacked in pieces, and only up to the limit
+        import nro_collect
+        with mock.patch.object(nro_collect, 'UNPACKED_MAX', 8 << 20): self.assertIsNone(nro_collect.packed(zlib.compress(bytes(64 << 20))))
+
+    def test_out_of_memory_is_searched_again(self):
+        (self.rom / 'mod.nro').unlink(); (self.rom / 'title.bin').write_bytes(zlib.compress(self.body))
+        with mock.patch('decomp.yaz0', side_effect=MemoryError), mock.patch.object(zlib, 'decompressobj', side_effect=MemoryError): self.assertEqual(self.collect(), {})
+        self.assertEqual((self.work / 'android-nro/unread.tsv').read_text(), 'title.bin\n')
+        self.assertIsNotNone(pack_android.collected_nros(self.work), 'what was found is used meanwhile')
+        self.assertEqual(list(self.collect()), ['nro0'])
+
+    def test_a_search_cut_short_takes_no_module_from_the_pack(self):
+        got = self.collect(); coll, out = self.work / 'android-nro', self.work / 'pack'; out.mkdir()
+        self.assertEqual(list(got), ['nro0']); pack_android.place_nros(coll, out); before = (out / 'nro.tsv').read_bytes()
+        (coll / 'nro.tsv').write_text('# name\tsha256\tsize\tnrr\twhere\n'); pack_android.keep_nros(coll, out)   # everything read: the module is gone from the game
+        (coll / 'unread.tsv').write_text('title.bin\n'); (coll / 'missing.tsv').write_text('ab' * 32 + '\tgame.nrr\n')
+        pack_android.keep_nros(coll, out)   # another module was not found; the pack's own is no longer registered: an update dropped it
+        (coll / 'missing.tsv').write_text(hashlib.sha256(self.body).hexdigest() + '\tgame.nrr\n')
+        with self.assertRaisesRegex(pack_android.Error, '1 module'): pack_android.keep_nros(coll, out)
+        self.assertEqual((out / 'nro.tsv').read_bytes(), before)
+
+    def test_zlib_archive_whose_first_bytes_show_the_module(self):   # stored blocks: NRO0 lies in the file's head, as in an LZ4 block
+        self.body += random.Random(1).randbytes(70000 - len(self.body)); self.body = self.body[:0x18] + struct.pack('<I', len(self.body)) + self.body[0x1c:]
+        (self.rom / 'game.nrr').write_bytes(nrr([hashlib.sha256(self.body).digest()]))
+        self.assertIn('zlib title.bin+0x7', self.packed('title.bin', zlib.compress(b'a title' + self.body, 0)))
+
     def test_yaz0(self):   # Breath of the Wild, Switch 2 edition
         groups = b''.join(b'\xff' + self.body[i:i + 8] for i in range(0, len(self.body), 8))
         self.assertIn('yaz0 a.bin', self.packed('a.bin', b'Yaz0' + struct.pack('>I', len(self.body)) + bytes(8) + groups))
@@ -111,6 +144,14 @@ class Collect(unittest.TestCase):
         (self.rom / 'game.nrr').write_bytes(nrr([hashlib.sha256(self.body).digest()]))
         block = b'\xff' + bytes([0x81 - 15]) + self.body[:0x81] + b'\x01\0' + bytes([0x5f - 19]) + b'\xf0' + bytes([0x20 - 15]) + self.body[0xe0:]   # literals, a run of zeros, literals
         self.assertIn('lz4 b.bin', self.packed('b.bin', struct.pack('>I', len(self.body)) + block))
+
+    def test_lz4_block_with_the_magic_where_a_module_has_it(self):   # eight bytes, a run of zeros: NRO0 lands at +0x10 of the packed file
+        self.body = b'\0\0\0\0\0\x20\x30\0' + bytes(8) + self.body[0x10:-0x21] + bytes(13) + self.body[-20:]
+        (self.rom / 'game.nrr').write_bytes(nrr([hashlib.sha256(self.body).digest()]))
+        rest = self.body[0x18:-0x20]   # (its last bytes: a run again, and literals)
+        data = struct.pack('>I', len(self.body)) + b'\x84' + self.body[:8] + b'\x01\0' + b'\x40NRO0\x0c\0' + b'\xf8' + bytes([len(rest) - 15]) + rest + b'\x01\0' + b'\xf0\x05' + self.body[-20:]
+        self.assertEqual(data[0x10:0x14], b'NRO0')
+        self.assertIn('lz4 b.bin', self.packed('b.bin', data))
 
     def test_zstd_with_the_games_dictionary(self):   # Tears of the Kingdom, Switch 2 edition
         import nro_collect
@@ -137,10 +178,52 @@ class Manifest(unittest.TestCase):
             self.assertEqual((out / 'nro.tsv').read_text(), (coll / 'nro.tsv').read_text())
             self.assertEqual(pack_android.pack_nros(out), ['nro0'], 'a refused row has no files')
             self.assertEqual(pack_android.unfinished_nros(out), ['nro0 (nro0.patched.bin and nro0.android.key missing)'])
-            (out / 'nro0.patched.bin').write_bytes(b'x'); (out / 'nro0.android.key').write_text('k\n')
+            files = module_files('nro0', 'test')
+            (out / 'nro0.patched.bin').write_text(files['nro0.patched.bin']); (out / 'nro0.android.key').write_text('k\n')
+            self.assertIn('nro0.fixups.tsv', str(pack_android.unfinished_nros(out)))
+            (out / 'nro0.fixups.tsv').write_text(files['nro0.fixups.tsv'])
             self.assertEqual(pack_android.unfinished_nros(out), [])
+            for off, value in ((0x30, 0), (0x34, 0x4000)):
+                with (out / 'nro0.patched.bin').open('r+b') as f:
+                    f.seek(0x30); f.write(struct.pack('<II', 0x200, 0))
+                    f.seek(off); f.write(struct.pack('<I', value))
+                self.assertIn('nro0.patched.bin', str(pack_android.unfinished_nros(out)))
             pack_android.place_nros(None, out)
             self.assertFalse((out / 'nro.tsv').exists(), 'a game without NROs leaves no manifest behind')
+
+    def test_refused_only_pack(self):
+        # Pack an already rewritten main and one registered module exporting the online SDK entry point.
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve(); out = root / 'pack'; out.mkdir()
+            exe, rom = root / 'base/exefs', root / 'base/romfs'
+            exe.mkdir(parents=True); rom.mkdir()
+            meta = bytearray(0x100); meta[:4] = b'META'; meta[12] = 1
+            struct.pack_into('<II', meta, 0x70, 0x80, 0x20); meta[0x80:0x84] = b'ACI0'
+            struct.pack_into('<Q', meta, 0x90, 0x0100000000000000)
+            (exe / 'main.npdm').write_bytes(meta); (exe / 'main').write_bytes(b'NSO0' + bytes(0x100))
+            (root / 'game.tsv').write_text('modules\tmain\n')
+            key = pack_android.rewrite_key(exe / 'main', pack_android.game.Game(root))
+            (out / 'main.android.key').write_text(key); (out / 'main.patched.bin').write_bytes(b'kept')
+            body = bytearray(nro()); body[0x80:] = bytes(0x80)
+            struct.pack_into('<I', body, 4, 0x60); struct.pack_into('<4sI', body, 0x60, b'MOD0', 0x10)
+            struct.pack_into('<6Q', body, 0x70, 6, 0xa0, 5, 0xd0, 0, 0)
+            struct.pack_into('<IBBH', body, 0xb8, 1, 16, 0, 1); body[0xd1:0xe4] = b'EOS_Platform_Create'
+            sha = hashlib.sha256(body).digest()
+            (rom / 'sdk.nro').write_bytes(body); (rom / 'game.nrr').write_bytes(nrr([sha]))
+            argv = ['pack_android.py', str(root), '--out', str(out), '--code-only', '--in-process']
+            # Only the tool version check needs these imports when all code is current.
+            deps = {'capstone': mock.Mock(cs_version=lambda: (5,)), 'lz4': mock.Mock(), 'lz4.block': mock.Mock()}
+            with mock.patch.dict(sys.modules, deps), mock.patch.object(sys, 'argv', argv), mock.patch.object(pack_android.game, 'prepared_dir', return_value=root), \
+                    mock.patch.object(pack_android, 'module_problem', return_value=None):   # b'kept' stands for a whole module
+                pack_android.main()
+                coll = pack_android.collected_nros(pack_android.work_dir(out, 0x0100000000000000))
+                self.assertIn('refused\t' + sha.hex(), (coll / 'nro.tsv').read_text())
+                self.assertTrue((out / 'nro.tsv').is_file())
+                self.assertEqual((out / 'nro.tsv').read_bytes(), (coll / 'nro.tsv').read_bytes())
+                self.assertEqual(pack_android.pack_nros(out), [])
+                self.assertEqual((out / 'main.patched.bin').read_bytes(), b'kept')
+                (rom / 'game.nrr').unlink(); pack_android.main()
+                self.assertFalse((out / 'nro.tsv').exists())
 
     def test_nro_text_size(self):
         with tempfile.TemporaryDirectory() as d:

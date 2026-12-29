@@ -2,16 +2,16 @@
 """A reader of NUP files (github.com/a55uka/nup SPEC.md at commit 92089de3, format 1.0-draft): one file that holds a game's base, its updates and its
 add-ons, each an ExeFS and a RomFS tree (android/NUP.md). The file is only ever read.
 
-A package is named as android/NUP.md says: `<file>.nup:<selector>[/<path in the package>]`, the selector being `base`, `program/1`, `update/<decimal version>` or
+A package is named as android/NUP.md says: `<file>.nup:<selector>[/<path in the package>]`, the selector being `base`, `program/<n>`, `update/<decimal version>` or
 `addon/<16 hex digits>`, and a package standing where a package folder of a folder dump would (`game.nup:update/458752/romfs`,
-`game.nup:update/458752/exefs/main`). `<file>.nup:` alone is the container's root, whose folders are `base`, `program` (paired bases), `update` and `addon`.
+`game.nup:update/458752/exefs/main`). `<file>.nup:` alone is the container's root, whose folders are `base`, `program` (the application's other programs), `update` and `addon`.
 
 Open() checks the file per SPEC §6.1 before anything is read from it: the superblock, the TOC's SHA-256 (before any TOC value is used), the bounds of every
 record, extent and name, the regions not overlapping, the tree (sorted, unique, acyclic), and it refuses an unknown codec, package kind (>= 5) or flags bit.
 A file's content is read through its record: codec 0 is a slice of the file (pread), codec 1 one zstd frame of the whole file. zstd is compression.zstd
 (Python 3.14, as on the Mac's environment and the phone's embedded CPython 3.14), else backports.zstd (the same API); it is imported on the first zstd file,
 so a raw-only file needs no zstd module. A small zstd file is decompressed into memory when it is first read, a large one is streamed (a seek back starts the
-frame again) and goes to an unlinked temporary file only when a caller asks for its descriptor (mmap: romfs.py).
+frame again) and goes to an unlinked temporary file, one for all its readers, when a caller asks for its descriptor (mmap: romfs.py) or it was decoded about twice.
 romfs.py's Path / open / os / mmap take these paths as they take paths inside a RomFS image, so tools that read a RomFS folder through romfs.py read a package.
 
 A .nup may also be read through a descriptor in place of its path (android/NUP.md "A .nup used where it is"): DM_NUP_FD=<fd>:<path> names a path that is read
@@ -20,7 +20,7 @@ picked with the system file picker, which the app may not open by any path; the 
 
 Usage: nup.py <file>.nup [packages | ls [<name>] | cat <name> | verify [<name>]]   (exit 1 on a bad file; <name> is a selector with a path)
 """
-import errno, functools, hashlib, io, os, re, stat as _stat, struct, sys, tempfile
+import contextlib, errno, functools, hashlib, io, os, re, shutil, stat as _stat, struct, sys, tempfile, threading, time
 
 MAGIC, TOC_MAGIC = b'NUP\x01', b'TOC\x01'
 SB = struct.Struct('<4sHHQQ32sQQII16s32s')     # superblock, 0x80 bytes (SPEC §2)
@@ -30,16 +30,23 @@ DIR = struct.Struct('<IIIIQ')                  # directory record, 0x18 (§3.2)
 FILE = struct.Struct('<IIQQQ32sBBH12s')       # file record, 0x50 (§3.4)
 NONE = 0xFFFFFFFF
 BASE, UPDATE, ADDON = 0, 1, 2
-PROGRAM1 = 5   # internal only, never accepted as a package kind on disk
-KINDS = {BASE: 'base', UPDATE: 'update', ADDON: 'addon', 3: 'addon_update', 4: 'system', PROGRAM1: 'program/1'}   # 3 and 4 are reserved: accepted in a file, never selected
+PROGRAM = 5   # another program of the application (a base on disk, _classify_bases): internal only, never accepted as a package kind on disk
+KINDS = {BASE: 'base', UPDATE: 'update', ADDON: 'addon', 3: 'addon_update', 4: 'system', PROGRAM: 'program'}   # 3 and 4 are reserved: accepted in a file, never selected
 RAW, ZSTD, LZ4B = 0, 1, 2   # LZ4B: other NUP packers' container of 64 KiB LZ4 blocks (_Lz4b)
 ZSTD_MAGIC = b'\x28\xb5\x2f\xfd'   # a zstd frame's first four bytes (RFC 8878 §3.1.1)
 SMALL = 64 << 20   # a zstd file up to this size is decompressed into memory at its first read; a larger one is streamed
+REPLAY = 64 << 20   # a larger file decoded this many bytes beyond its size, over all its opens, is unpacked once for all of them
+STAGE_SPARE = 2 << 30   # what that leaves free: the room the app asks for before it prepares (DumpCheck.NEED_BYTES)
 PEEK = 1 << 20     # a read that ends within this many bytes of a file's start, and before its end, decompresses only up to the read's end (_Zstd._prefix)
-SELECTOR = re.compile(r'(base|program/1|update/[0-9]+|addon/[0-9a-fA-F]{16})(?:/(.*))?', re.S)
+SELECTOR = re.compile(r'(base|program/[1-9][0-9]*|update/[0-9]+|addon/[0-9a-fA-F]{16})(?:/(.*))?', re.S)
 
 
 class Error(ValueError): pass
+
+
+def is_program_of(pid, app):
+    """Whether pid is program n > 0 of the application app: the same title with n in the low byte, on its platform or the Switch 2 (04) beside a Switch game (01)"""
+    return bool(app and not app & 0xfff and pid & 0xff) and not (pid ^ app) & 0x00ffffffffffff00 and (pid >> 56 == app >> 56 or (pid >> 56, app >> 56) == (4, 1))
 
 
 # Windows has no os.pread, and os.open there opens in text mode (CR LF read as LF) unless O_BINARY is given: every descriptor of a .nup (and romfs.py's of an
@@ -72,15 +79,55 @@ def fd_of(path):
     return int(fd) if same else None
 
 
+HOLD = 1.0      # seconds a held .nup goes without a look at whether its path still names the same file
+_held = None    # {path: [when it was looked at, its stat, a descriptor of it]} inside held(), else None
+_held_lock = threading.Lock()   # a replaced file's descriptor is closed: not while another thread duplicates it
+
+
+@contextlib.contextmanager
+def held():
+    """Keep each .nup open for a step that opens its files by the ten thousand. Every open of a file inside one looked up the .nup's own path several times over (with
+    DM_NUP_FD, dozens of lstat calls through the phone's shared storage). A replaced .nup is noticed within HOLD seconds; until then the old one is read whole"""
+    global _held
+    if _held is not None: yield; return
+    _held = {}
+    try: yield
+    finally:
+        kept, _held = _held, None
+        for _, _, fd in kept.values(): os.close(fd)
+        with _members_lock:
+            for m in list(_members.values()): m.drop_idle()
+
+
+def look_again():
+    for k in (_held or {}).values(): k[0] = float('-inf')
+
+
+def _hold(path):
+    path = os.fsdecode(path); k = _held.get(path); now = time.monotonic()
+    if k and now - k[0] < HOLD: return k
+    given = fd_of(path); st = os.fstat(given) if given is not None else os.stat(path)
+    if k and (k[1].st_dev, k[1].st_ino, k[1].st_size, k[1].st_mtime_ns, k[1].st_ctime_ns) == (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns):
+        k[0] = now; return k
+    fd = os.dup(given) if given is not None else os.open(path, O_RDONLY)
+    if k: os.close(k[2])
+    _held[path] = k = [now, os.fstat(fd), fd]
+    return k
+
+
 def open_fd(path):
     """A read descriptor of a .nup: a duplicate of DM_NUP_FD's for its path, else the file opened (O_RDONLY | O_BINARY). The caller closes it. Read it with pread
     only: a duplicate shares its file position with the descriptor it came from"""
+    if _held is not None:
+        with _held_lock: return os.dup(_hold(path)[2])
     fd = fd_of(path)
     return os.dup(fd) if fd is not None else os.open(path, O_RDONLY)
 
 
 def stat(path):
     """os.stat of a .nup, or fstat of DM_NUP_FD's descriptor for its path"""
+    if _held is not None:
+        with _held_lock: return _hold(path)[1]
     fd = fd_of(path)
     return os.fstat(fd) if fd is not None else os.stat(path)
 
@@ -106,13 +153,36 @@ def read_program_id(f, length, name):
     return struct.unpack_from('<Q', aci, 0x10)[0]
 
 
+def _meta_fields(block):
+    """Keep just the numbering marker and possible DisplayVersion fields from a NUP meta block."""
+    fields = {}
+    pos = 0
+    while pos + 8 <= len(block):
+        tag, _, size = struct.unpack_from('<HHI', block, pos)
+        pos += 8
+        if size > len(block) - pos: return {}
+        if tag == 0: fields[0] = b''
+        if tag in (3, 4): fields[tag] = block[pos:pos + size] if size <= 16 else b''
+        pos += size
+    return fields if pos == len(block) else {}
+
+
+def _meta_version(block, shifted=False):
+    fields = _meta_fields(block)
+    value = fields.get(3 if shifted or 0 in fields else 4, b'').rstrip(b'\0').strip(b' ')
+    if not 0 < len(value) < 16: return None   # nn::oe::DisplayVersion includes the terminator
+    try: text = value.decode('utf-8')
+    except UnicodeDecodeError: return None
+    return text if text.isprintable() else None
+
+
 class Package:
     def __init__(self, i, title_id, root, exefs, romfs, version, kind, flags):
         self.index, self.title_id, self.root, self.exefs, self.romfs, self.version, self.kind, self.flags = i, title_id, root, exefs, romfs, version, kind, flags
 
     @property
     def selector(self):
-        if self.kind == PROGRAM1: return 'program/1'
+        if self.kind == PROGRAM: return f'program/{self.title_id & 0xff}'
         return 'base' if self.kind == BASE else f'update/{self.version}' if self.kind == UPDATE else f'addon/{self.title_id:016x}' if self.kind == ADDON else None
 
     def __repr__(self): return f'<{KINDS.get(self.kind, self.kind)} {self.title_id:016X} v{self.version}>'
@@ -175,42 +245,57 @@ class Nup:
             if moff and (moff < (blob if trailing_toc else toc_off + toc_size) or moff + msize > fsize): raise Error(f'{path}: package {i} meta block out of bounds')
             self.packages.append(Package(i, tid, root, exe, rom, ver, kind, pflags))
         self._check_dirs(); self._check_files(); self._check_tree()
-        bases = [p for p in self.packages if p.kind == BASE]
-        if len(bases) > 1: self._classify_bases(bases)
+        self._classify_bases()
 
-    def _classify_bases(self, bases):
-        """Two records can name the same application. Identify each program from its own code before assigning selectors."""
-        if len(bases) != 2: raise Error(f'{self.path}: {len(bases)} base packages')
-        for p in bases:
-            where = f'{self.path}: base package {p.index + 1} ({p.title_id:016X})'
-            if p.exefs == NONE or not self.file_size(self.lookup(p.exefs, 'main')):
-                raise Error(f'{where} has no exefs/main')
-            meta = self.lookup(p.exefs, 'main.npdm')
-            if not 0 < self.file_size(meta) <= 4 << 20 or self.record(meta)[2] > 4 << 20:
-                raise Error(f'{where} has no usable exefs/main.npdm')
-            data = self.read(meta)
-            if not self.synthetic and hashlib.sha256(data).digest() != self.record(meta)[3]:
-                raise Error(f'{where}: main.npdm does not match its SHA-256')
-            pid = read_program_id(io.BytesIO(data), len(data), f'{where} exefs/main.npdm')
-            if p.title_id and (p.title_id ^ pid) & 0x00fffffffffffffe:
-                raise Error(f'{where} belongs to a different title than program ID {pid:016X}')
-            p.title_id = pid
-        app, edition = sorted(bases, key=lambda p: p.title_id)
-        if (app.title_id >> 48 != 0x0100 or app.title_id & 0xfff
-                or edition.title_id != (0x0400000000000001 | (app.title_id & 0x00ffffffffffffff))):
-            raise Error(f'{self.path}: base packages with program IDs {app.title_id:016X} and {edition.title_id:016X} do not form a pair')
-        if any(p.kind == UPDATE and p.title_id not in (app.title_id, app.title_id | 0x800) for p in self.packages):
-            raise Error(f'{self.path}: update does not belong to the Switch base')
+    def _classify_bases(self):
+        """Name the programs of an application that has more than one (a collection's games, a Switch 2 Edition beside the Switch game). Each is a base package on
+        disk, and its record may name the application for all of them, so each program is identified from its own code: its ID is the application's with the
+        program's index in the low byte. Program 0 stays base (or it is only in an update), program n becomes program/<n> (Nup.classifyBases is the launcher's)"""
+        bases = [p for p in self.packages if p.kind == BASE]
+        if not bases or (len(bases) == 1 and not bases[0].title_id & 0xff): return
+        app = next((i for p in self.packages if p.kind == UPDATE and (i := self._code_id(p)) and not i & 0xfff), 0)
+        if len(bases) == 1 and not app: return   # program n with no program 0: a dump of that program alone, which stays base
+        ids = [self._base_id(p) for p in bases]
+        app = next((i for i in ids if not i & 0xfff), app)
+        for i in ids:
+            if ids.count(i) > 1: raise Error(f'{self.path}: {len(bases)} base packages, two with the same program ID {i:016X}')
+            if i != app and not is_program_of(i, app): raise Error(f'{self.path}: base packages with unrelated program IDs: {i:016X}' + (f' and {app:016X}' if app else ''))
+        for p, i in zip(bases, ids):
+            p.title_id = i
+            if i != app: p.kind = PROGRAM
+        if any(p.kind == UPDATE and p.title_id not in (app, app | 0x800) for p in self.packages):
+            raise Error(f'{self.path}: update does not belong to the application {app:016X}')
         for p in bases:
             if p.romfs != NONE: continue
             try:
-                root = self.find(f'program/{p.title_id & 1}', p.root)
-                if self.lookup(root, 'exefs') != p.exefs: continue
-                rom = self.lookup(root, 'romfs')
+                root = self.find(f'program/{p.title_id & 0xff}', p.root)
+                rom = self.lookup(root, 'romfs') if self.lookup(root, 'exefs') == p.exefs else None
                 if rom is not None and rom < self.nd: p.romfs = rom
             except (FileNotFoundError, NotADirectoryError): pass
-        if edition.romfs == NONE: raise Error(f'{self.path}: program {edition.title_id:016X} has no matching RomFS')
-        edition.kind = PROGRAM1
+            if p.kind == PROGRAM and p.romfs == NONE: raise Error(f'{self.path}: program {p.title_id:016X} has no matching RomFS')
+
+    def _base_id(self, p):
+        """A base package's program ID from its main.npdm, checked against its record"""
+        where = f'{self.path}: base package {p.index + 1} ({p.title_id:016X})'
+        if p.exefs == NONE or not self.file_size(self.lookup(p.exefs, 'main')):
+            raise Error(f'{where} has no exefs/main')
+        meta = self.lookup(p.exefs, 'main.npdm')
+        if not 0 < self.file_size(meta) <= 4 << 20 or self.record(meta)[2] > 4 << 20:
+            raise Error(f'{where} has no usable exefs/main.npdm')
+        data = self.read(meta)
+        if not self.synthetic and hashlib.sha256(data).digest() != self.record(meta)[3]:
+            raise Error(f'{where}: main.npdm does not match its SHA-256')
+        pid = read_program_id(io.BytesIO(data), len(data), f'{where} exefs/main.npdm')
+        if p.title_id and (p.title_id ^ pid) & 0x00ffffffffffff00:
+            raise Error(f'{where} belongs to a different title than program ID {pid:016X}')
+        return pid
+
+    def _code_id(self, p):
+        """The program ID in a package's main.npdm, 0 when it has none"""
+        meta = None if p.exefs == NONE else self.lookup(p.exefs, 'main.npdm')
+        if meta is None or not 0 < self.file_size(meta) <= 4 << 20: return 0
+        data = self.read(meta)
+        return read_program_id(io.BytesIO(data), len(data), f'{self.path}: {p.selector}/exefs/main.npdm')
 
     # ---- checks (SPEC §6.1) ----
     def _name_ok(self, off, ln):
@@ -289,15 +374,34 @@ class Nup:
         if not base: raise Error(f'{self.path}: no update and no base package')
         return base[0]
 
+    def display_version(self, selector):
+        """Read only the selected package's version. Nup.java also checks the base and newest update for the old numbering."""
+        pkg = self.select(selector)
+        def block(p):
+            offset, size = PKG.unpack_from(self.toc, self.o_pkg + p.index * PKG.size)[9:11]
+            if not offset or not 0 < size <= 8 << 20: return b''
+            fd = open_fd(self.path)
+            try: data = pread(fd, size, offset)
+            finally: os.close(fd)
+            return data if len(data) == size else b''
+        try:
+            selected = block(pkg)
+            if not selected: return None
+            base = next((p for p in self.packages if p.kind == BASE), None)
+            latest = max((p for p in self.packages if p.kind == UPDATE), key=lambda p: p.version, default=None)
+            shifted = any(0 in _meta_fields(block(p)) for p in (base, latest) if p and p is not pkg)
+            return _meta_version(selected, shifted)
+        except OSError: return None   # unavailable optional metadata leaves the display version unknown
+
     def select(self, selector):
-        """The package of a selector (`base`, `program/1`, `update/<version>`, `addon/<title id>`; None or '' = default())"""
+        """The package of a selector (`base`, `program/<n>`, `update/<version>`, `addon/<title id>`; None or '' = default())"""
         if not selector: return self.default()
-        m = re.fullmatch(r'base|program/1|update/([0-9]+)|addon/([0-9a-fA-F]{16})', selector)
-        if not m: raise Error(f'{selector!r} is not a package selector (base, program/1, update/<version>, addon/<16 hex digits>)')
+        m = re.fullmatch(r'base|program/([1-9][0-9]*)|update/([0-9]+)|addon/([0-9a-fA-F]{16})', selector)
+        if not m: raise Error(f'{selector!r} is not a package selector (base, program/<n>, update/<version>, addon/<16 hex digits>)')
         if selector == 'base': hits = [p for p in self.packages if p.kind == BASE]
-        elif selector == 'program/1': hits = [p for p in self.packages if p.kind == PROGRAM1]
-        elif m.group(1) is not None: hits = [p for p in self.packages if p.kind == UPDATE and p.version == int(m.group(1))]
-        else: hits = [p for p in self.packages if p.kind == ADDON and p.title_id == int(m.group(2), 16)]
+        elif m.group(1) is not None: hits = [p for p in self.packages if p.kind == PROGRAM and p.selector == selector]
+        elif m.group(2) is not None: hits = [p for p in self.packages if p.kind == UPDATE and p.version == int(m.group(2))]
+        else: hits = [p for p in self.packages if p.kind == ADDON and p.title_id == int(m.group(3), 16)]
         if not hits:
             raise Error(f'{self.path}: no package {selector} (has: {", ".join(p.selector for p in self.packages if p.selector) or "none"})')
         if len(hits) > 1: raise Error(f'{self.path}: {len(hits)} packages {selector}')
@@ -309,11 +413,10 @@ class Nup:
         if k == '':
             base = [p for p in self.packages if p.kind == BASE]
             return ([('addon', 'addon')] if any(p.kind == ADDON for p in self.packages) else []) + ([('base', ('pkg', base[0].index))] if base else []) + \
-                   ([('program', 'program')] if any(p.kind == PROGRAM1 for p in self.packages) else []) + \
+                   ([('program', 'program')] if any(p.kind == PROGRAM for p in self.packages) else []) + \
                    ([('update', 'update')] if any(p.kind == UPDATE for p in self.packages) else [])
-        if k == 'program': return [('1', ('pkg', p.index)) for p in self.packages if p.kind == PROGRAM1]
-        if k in ('update', 'addon'):
-            ps = [p for p in self.packages if p.kind == (UPDATE if k == 'update' else ADDON)]
+        if k in ('program', 'update', 'addon'):
+            ps = [p for p in self.packages if p.kind == {'program': PROGRAM, 'update': UPDATE, 'addon': ADDON}[k]]
             return sorted(((p.selector.split('/')[1], ('pkg', p.index)) for p in ps), key=lambda c: c[0].encode())
         if isinstance(k, tuple):
             p = self.packages[k[1]]
@@ -377,7 +480,7 @@ class Nup:
         size, off, stored, _, codec = self.record(k)
         if codec == RAW or not size: return _Raw(self.path, off, size, regions)
         if codec == LZ4B: return _Lz4b(self.path, off, stored, size, regions)
-        return _Zstd(self.path, off, stored, size, regions, os.fsdecode(self.name(k)))
+        return _Zstd(self.path, off, stored, size, regions, os.fsdecode(self.name(k)), (self.stat.st_dev, self.stat.st_ino, self.stat.st_size, self.stat.st_mtime_ns))
 
     def read(self, k):
         with self.open(k) as f: return f.read()
@@ -420,19 +523,45 @@ class _Raw(io.RawIOBase):
         super().close()
 
 
+share = True   # False in the desktop pool's workers (shader_split.py _pool_init): each process would unpack the same file
+_members = {}   # {_Zstd.key: _Member}, the one opened last at the end
+def _free(): return shutil.disk_usage(os.environ.get('DM_TEMP') or tempfile.gettempdir()).free
+
+
+_members_lock = threading.RLock()   # held while a file is unpacked: its other readers wait for that copy
+
+
+class _Member:
+    """What all opens of one large zstd file share: the bytes decoded so far and, once unpacked, the unlinked temporary file. Archive readers open a file once for each
+    entry or job and read it in the archive's order, not the file's, and each open and each step back starts the frame again: a phone searched a 7.9 GB container for
+    34 minutes for its first 3 % (27 December 2026)"""
+    def __init__(self, key): self.key, self.users, self.decoded, self.told, self.tmp, self.full, self.failed = key, 0, 0, 0, None, False, False
+    def drop_idle(self):
+        if self.users: return
+        if self.tmp is not None: self.tmp.close()
+        _members.pop(self.key, None)
+
+
 class _Zstd(io.RawIOBase):
     """A zstd file (codec 1: one frame of the whole file). Up to SMALL: decompressed into memory at the first read. Larger: streamed through the module's ZstdFile
-    over the extent (a seek back starts the frame again). fileno() decompresses it into an unlinked temporary file ($DM_TEMP, else the system's) and reads from
-    there from then on. A read that ends within PEEK of the start and before the end (a tool reading a file's magic: shader_split.py zip_jobs opens every RomFS
-    file for 4 bytes) decompresses only up to its end, not the whole file (docs/reference/packing.md, A magic read of a .nup file decompressed all of it).
+    over the extent (a seek back starts the frame again). fileno(), stage() and too many bytes decoded again (REPLAY) decompress it into an unlinked temporary file
+    ($DM_TEMP, else the system's) and read from there from then on, a larger file's one for all its opens (_Member). A read that ends within PEEK of the start and
+    before the end (a tool reading a file's magic: shader_split.py zip_jobs opens every RomFS file for 4 bytes) decompresses only up to its end, not the whole file
+    (docs/reference/packing.md, A magic read of a .nup file decompressed all of it).
     An extent zstd refuses is an Error that says what the extent holds (_refused)"""
-    def __init__(self, path, start, stored, size, regions=None, name=None):
+    def __init__(self, path, start, stored, size, regions=None, name=None, identity=None):
         self.path, self.start, self.stored, self.length, self.regions, self.name = path, start, stored, size, regions, name
-        self.pos, self.data, self.stream, self.tmp, self.head = 0, None, None, None, None
+        self.pos, self.data, self.stream, self.tmp, self.head, self.member = 0, None, None, None, None, None
         zstd()   # fails here, at open, when there is no zstd module
+        if size > SMALL:
+            key = identity or path, start, stored, size
+            with _members_lock:
+                self.member = _members[key] = _members.pop(key, None) or _Member(key)
+                self.member.users += 1
     def readable(self): return True
     def seekable(self): return True
     def tell(self): return self.pos
+    def streamed(self): return self.member is not None and self.tmp is None and self.member.tmp is None   # a seek back starts the frame again
     def seek(self, offset, whence=0):
         pos = offset + (self.pos if whence == 1 else self.length if whence == 2 else 0)
         if whence not in (0, 1, 2) or pos < 0: raise ValueError('invalid seek')
@@ -474,6 +603,11 @@ class _Zstd(io.RawIOBase):
     def readinto(self, buffer):
         want = min(len(buffer), max(0, self.length - self.pos))
         if not want: return 0
+        m = self.member
+        if m is not None and self.tmp is None:
+            back = self.stream is None or self.stream.tell() > self.pos
+            if back: self._stop()
+            if m.tmp is not None or m.decoded + self.pos + want > self.length + REPLAY and (back or not m.full): self.stage()
         if self.tmp is not None: data = pread(self.tmp.fileno(), want, self.pos)
         elif self.length <= SMALL and self.data is None and self.pos + want <= PEEK and self.pos + want < self.length:
             if self.head is None or len(self.head) < self.pos + want: self.head = self._prefix(self.pos + want)
@@ -482,9 +616,7 @@ class _Zstd(io.RawIOBase):
             if self.data is None: self._load()
             data = self.data[self.pos:self.pos + want]
         else:
-            if self.stream is None or self.stream.tell() > self.pos:
-                if self.stream is not None: self.stream.close()
-                self.stream = zstd().ZstdFile(_Raw(self.path, self.start, self.stored), 'rb')
+            if self.stream is None: self.stream = zstd().ZstdFile(_Raw(self.path, self.start, self.stored), 'rb')
             try:
                 if self.stream.tell() < self.pos: self.stream.seek(self.pos)
                 data = self.stream.read(want)
@@ -497,25 +629,68 @@ class _Zstd(io.RawIOBase):
             if self.data is None: self._load()
             data = self.data[self.pos:]; self.pos = max(self.pos, self.length); return bytes(data)
         return _rest(self)
+    def _stop(self):
+        if self.stream is None: return
+        m = self.member; m.decoded += self.stream.tell()
+        self.stream.close(); self.stream = None
+        if m.decoded > max(4 * self.length, m.told):   # the record of a search that hardly moves
+            m.told = 2 * m.decoded
+            print(f'{self.name}: {m.decoded:,} bytes unpacked so far of a file of {self.length:,}, which is read again and again'
+                  f'{" (no room to keep it unpacked)" if m.full else ""}', file=sys.stderr, flush=True)
+    def _unpack(self, raw):
+        tmp = tempfile.TemporaryFile(dir=os.environ.get('DM_TEMP') or None)
+        try:
+            with zstd().ZstdFile(raw, 'rb') as src:
+                while tmp.tell() <= self.length and (b := src.read(8 << 20)): tmp.write(b)
+            tmp.flush()
+            if tmp.tell() != self.length: raise self._bad(tmp.tell())
+        except BaseException as e:
+            tmp.close()
+            if isinstance(e, (zstd().ZstdError, EOFError)): raise self._refused(e) from None
+            raise
+        return tmp
+    def _use(self, tmp):
+        self._stop(); self.tmp, self.data = tmp, None
+        if self.regions is not None: self.regions[tmp.fileno()] = (0, self.length)
+    def _shared(self, spare):
+        """→ this open's own descriptor of the member's one unpacked copy, which is made first when there is none; None where that would leave less than spare free"""
+        m = self.member
+        with _Raw(self.path, self.start, self.stored) as raw, _members_lock:   # (raw first: opening it takes _held_lock)
+            if m.tmp is None:
+                room = lambda: _free() >= self.length + spare
+                idle = [x for x in _members.values() if x.tmp is not None and not x.users]
+                for x in idle[:-1]: x.drop_idle()   # copies do not pile up: the one opened last stays, where there is room
+                if idle and not room(): idle[-1].drop_idle()
+                m.full = not room()
+                if m.full and spare: return None
+                m.tmp = self._unpack(raw)
+            return open(os.dup(m.tmp.fileno()), 'rb', buffering=0)
+    def stage(self):
+        """Read from the unpacked copy from now on. False: a pool's worker, or no room for one"""
+        if self.tmp is None and self.member is not None and (share and not self.member.failed or self.member.tmp is not None):
+            try: tmp = self._shared(STAGE_SPARE)
+            except OSError as e:
+                if e.errno not in (errno.ENOSPC, errno.EDQUOT): raise
+                self.member.failed = self.member.full = True; tmp = None   # filled up on the way: not a whole pass for nothing again
+            if tmp is not None: self._use(tmp)
+        return self.tmp is not None
     def fileno(self):
-        if self.tmp is None:
-            tmp = tempfile.TemporaryFile(dir=os.environ.get('DM_TEMP') or None)
-            src = _Zstd(self.path, self.start, self.stored, self.length, name=self.name)
-            n = 0
-            while b := src.read(8 << 20): tmp.write(b); n += len(b)
-            src.close(); tmp.flush()
-            if n != self.length: tmp.close(); raise self._bad(n)
-            self.tmp, self.data = tmp, None
-            if self.stream is not None: self.stream.close(); self.stream = None
-            if self.regions is not None: self.regions[tmp.fileno()] = (0, self.length)
+        if self.tmp is None and self.member is not None and share: self._use(self._shared(0))
+        elif self.tmp is None:
+            with _Raw(self.path, self.start, self.stored) as raw: self._use(self._unpack(raw))
         return self.tmp.fileno()
     def close(self):
         if not self.closed:
-            if self.stream is not None: self.stream.close()
+            self._stop()
             if self.tmp is not None:
                 if self.regions is not None: self.regions.pop(self.tmp.fileno(), None)
                 self.tmp.close()
             self.data = self.head = None
+            if self.member is not None:
+                with _members_lock:
+                    self.member.users -= 1
+                    # Inside held() the next open of the file may follow. A mapping's copy may have taken the spare room: that one goes, the search writes its results there
+                    if _held is None or self.member.tmp is not None and _free() < STAGE_SPARE: self.member.drop_idle()
         super().close()
 
 

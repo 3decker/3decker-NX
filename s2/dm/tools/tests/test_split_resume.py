@@ -41,6 +41,30 @@ class Resume(unittest.TestCase):
             r = ss.pooled(ss.InProcess(lambda: None, ()), jobs if jobs is not None else self.jobs, total, start, chunk, cache)
         return r, out.getvalue(), sf.call_count
 
+    def test_a_newer_version_reads_only_what_was_left_out(self):
+        # a search that left a file out is finished by the version that can read it: the other files' results stay, also when the jobs have other numbers now
+        def older(job): return (job[1], {}, set(), ('unreadable', 'x')) if job[1] == 'f20' else fake_scan(job)
+        ids = {p: 1 for p, _ in self.jobs}; names = ss.job_names(self.jobs, ids)
+        with contextlib.redirect_stdout(io.StringIO()), mock.patch.object(ss, 'scan_file', side_effect=older):
+            ss.pooled(ss.InProcess(lambda: None, ()), self.jobs, 100, 0, 1, ss.ScanCache(self.d, 'old', jobs=names))
+        now = self.jobs[5:]; changed = {**ids, '/rom/f50': 2}   # five files known to hold nothing are gone, one has other bytes
+        with mock.patch.dict(os.environ, DM_SPLIT_MISSING='1'), contextlib.redirect_stdout(io.StringIO()):
+            c = ss.ScanCache(self.d, 'new', jobs=ss.job_names(now, changed))
+        got, _, scanned = self.run_pooled(c, now, total=95, chunk=1)
+        self.assertEqual((got, scanned), ([fake_scan(j) for j in now], 2))
+        for digest, one in (('third', 3), ('fourth', 4)):   # a changed file alone, every number as before: its old result does not stand for it
+            again = ss.job_names(now, {**changed, '/rom/f60': one})
+            with mock.patch.dict(os.environ, DM_SPLIT_MISSING='1'), contextlib.redirect_stdout(io.StringIO()): c = ss.ScanCache(self.d, digest, jobs=again)
+            self.assertEqual(self.run_pooled(c, now, total=95, chunk=1)[2], 1)
+        with contextlib.redirect_stdout(io.StringIO()): c = ss.ScanCache(self.d, 'newer', jobs=ss.job_names(now, changed))   # not asked for: a changed search reads everything
+        self.assertEqual(self.run_pooled(c, now, total=95)[2], 95)
+
+    def test_a_resume_holds_each_program_once(self):
+        code = b'k' * 4096
+        for i in range(3):
+            c = self.cache('D'); c.add(i, [(f'f{i}', {f'k{i}': ('w', 'vs', bytes([i]), bytes(code), ())}, set(), {})]); c.flush()
+        self.assertEqual(len({id(r[1][f'k{i}'][3]) for i, r in self.cache('D').have.items()}), 1)
+
     def test_interrupt_keeps_what_finished(self):
         want, _, _ = self.run_pooled(None)
         calls = [0]

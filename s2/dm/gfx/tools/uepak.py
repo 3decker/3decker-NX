@@ -41,7 +41,7 @@
 #        uepak.py job <RomFS> <main NSO> <work dir> [<Mac host> <rewritten modules>]   the shader code archives of every pak, and an Oodle job of their Oodle-compressed shaders (LZ4 ones
 #                                                                       decoded at once); IoStore shader libraries (UE 5.6) decoded at once through the game's Oodle in the host (OodleHost)
 #        uepak.py finish <work dir> <out dir>                           after the host has run the job: the archives with every shader decoded
-import bisect, collections, ctypes, errno, functools, hashlib, json, os, posixpath, re, struct, sys, time
+import bisect, collections, ctypes, errno, functools, hashlib, json, os, posixpath, re, struct, sys, time   # noqa: F401   (unused import in packed tool)
 import shutil, tempfile
 from contextlib import ExitStack
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../tools'))
@@ -446,9 +446,17 @@ def directory_count(reader):
     return count
 
 
+HOLD = 256 << 20   # decoded bytes of the chunks whose blocks Toc.ahead holds at once
+
 class Pak:
     def __init__(self, path, key=None):
         self.path, self.key = path, key; self.f = open(path, 'rb')
+        try: self._index(path, key)
+        except BaseException:
+            self.f.close()
+            raise
+
+    def _index(self, path, key):
         enc, ioff, isz, self.methods, self.version = footer(self.f)
         # Seeking to EOF on each block discards the reader's next bytes. On a streamed
         # NUP extent seeking back into them starts the outer zstd frame from scratch.
@@ -531,10 +539,7 @@ class Pak:
         # data read requires random access. Keep streaming if the file won't fit.
         if self.stage_on_rewind and off < self.f.tell() <= self.data_end:
             self.stage_on_rewind = False
-            if self.length <= shutil.disk_usage(os.environ.get('DM_TEMP') or tempfile.gettempdir()).free:
-                try: self.f.fileno()
-                except OSError as e:
-                    if e.errno != errno.ENOSPC: raise
+            self.f.raw.stage()
         self.f.seek(off)
         b = self.f.read(size)
         if len(b) != size: raise ValueError(f'{self.path}: short read at {off:#x}')
@@ -682,7 +687,7 @@ class Toc:
     u64 partition size, u32 count of chunks without a perfect hash, then reserved words. After it: chunk IDs (12 bytes: u64 hash, u16 index, u8, u8 type), offsets and lengths
     (5 + 5 bytes, big-endian), the perfect hash seeds and overflow list (u32 each), the blocks (5-byte offset, 3-byte stored size, 3-byte raw size, u8 method; little-endian), the method names"""
     def __init__(self, path, key=None):
-        b = open(path, 'rb').read()
+        with open(path, 'rb') as src: b = src.read()
         if b[:16] != TOC_MAGIC: raise NotContainer(f'{path}: not an IoStore TOC')
         self.path, self.key, self.version = path, key, b[16]
         hsz, n, nblk, bsz, nmeth, mlen, self.block_size, dsz, nparts = struct.unpack_from('<9I', b, 20)
@@ -708,6 +713,7 @@ class Toc:
         self.dir_index = (aes_decrypt(key, d + bytes(-len(d) % 16))[:len(d)] if key else b'') if d and self.encrypted else d
         self.index = {c: i for i, c in enumerate(self.ids)}; self.files = {}
         self.last_block = (None, None)   # adjacent inline exports can share a physical block
+        self.held = {}   # expect
     def of_type(self, t):
         """Indices of the chunks of one EIoChunkType (Unreal Engine 5 numbering: TOC version 4 and later)"""
         return [i for i, c in enumerate(self.ids) if c[11] == t] if self.version >= 4 else []
@@ -736,7 +742,34 @@ class Toc:
     def ucas(self, part):
         if part not in self.files: self.files[part] = open(self.path[:-5] + ('.ucas' if not part else f'_s{part}.ucas'), 'rb')
         return self.files[part]
+    def expect(self, chunks):
+        """Called before these chunks are read. A container lists its chunks by hash, not in the order they lie in, and a .nup can hold the .ucas as one zstd stream, which
+        starts over at each step back. Such a file is unpacked once (nup._Zstd.stage). In a pool's worker, or without the room, the chunks' blocks are read here in the
+        order they lie in, in one pass, and held until the next call"""
+        self.held = {}
+        parts = collections.defaultdict(list)
+        known = {k for i in chunks for k in self.chunk_blocks(i) if k < len(self.blocks)}
+        for k in sorted(known, key=lambda k: self.blocks[k][0]): parts[self.blocks[k][0] // self.part_size].append(k)
+        for part, blocks in parts.items():
+            try:
+                raw = getattr(self.ucas(part), 'raw', None)
+                if not getattr(raw, 'streamed', bool)() or raw.stage(): continue
+                for k in blocks: self.held[k] = self.stored_block(k)
+            except (OSError, ValueError): continue   # the chunk's own read says so, and it costs that chunk only
+
+    def ahead(self, chunks):
+        """chunks, one at a time, each after expect of it and the ones around it
+        Limit: without room for the unpacked file each HOLD bytes cost a pass over it. A container of tens of GB needs its jobs cut in the file's order instead"""
+        near, size = [], 0
+        for i in chunks:
+            near.append(i); size += self.ranges[i][1]
+            if size >= HOLD:
+                self.expect(near); yield from near
+                near, size = [], 0
+        self.expect(near); yield from near
+
     def stored_block(self, k):
+        if k in self.held: return self.held[k]
         at, size, _, _ = self.blocks[k]
         f = self.ucas(at // self.part_size)
         f.seek(at % self.part_size)
@@ -899,14 +932,15 @@ def mount_order(path):
     m = re.search(r'(?:_(\d+))?_P\.(?:utoc|pak)$', os.path.basename(path), re.IGNORECASE)
     return (1, int(m.group(1) or 0), path) if m else (0, 0, path)
 
-def read_tocs(paths, *, strict):
-    """Mount the listed containers, distinguishing an unrelated file from an unreadable container."""
+def read_tocs(paths, *, strict, bad=None):
+    """Mount the listed containers, distinguishing an unrelated file from an unreadable container. bad(path, error) records an unreadable one, and the others are still mounted"""
     out = []
     for path in paths:
         try: out.append(Toc(path))
         except NotContainer: continue
         except (OSError, ValueError, IndexError, struct.error) as e:
-            if strict: raise ValueError(f'{path}: {e}') from e
+            if bad: bad(path, e)
+            elif strict: raise ValueError(f'{path}: {e}') from e
     return sorted(out, key=lambda t: mount_order(t.path))
 
 def io_tocs(romfs):
@@ -923,7 +957,8 @@ def archive_names(romfs):
     names = set()
     for f in os.listdir(romfs):
         if f.startswith('Manifest_') and f.endswith('.txt'):
-            names |= set(re.findall(r'(ShaderArchive-[\w-]+?)\.ushaderbytecode', open(os.path.join(romfs, f), encoding='utf-8', errors='replace').read()))
+            with open(os.path.join(romfs, f), encoding='utf-8', errors='replace') as src:
+                names |= set(re.findall(r'(ShaderArchive-[\w-]+?)\.ushaderbytecode', src.read()))
     return sorted(names)
 
 def paks(romfs):
@@ -1004,30 +1039,51 @@ def io_libraries(tocs):
             seen.add(t.ids[i])
             yield t, i, chunk.get
 
-def pak_libraries(paths, keys, taken, *, strict):
-    """Resolve shared members by mounted path before either reader opens their data."""
+def close_partitions(tocs):
+    for toc in tocs:
+        for f in toc.files.values(): f.close()
+
+
+def pak_libraries(paths, keys, taken, *, strict, readers=None, bad=None):
+    """Resolve shared members by mounted path before either reader opens their data. bad: as in read_tocs"""
     winners = {}
+    live = collections.Counter()
+    def remove(name):
+        old = winners.pop(name, None)
+        if old:
+            owner = old[0]
+            live[owner] -= 1
+            if not live[owner]:
+                owner.f.close()
+                del live[owner]
+
     for path in sorted(paths, key=mount_order):
         try: pak = Pak(path, keys(path))
         except NotContainer: continue
         except (OSError, ValueError, IndexError, struct.error) as e:
-            if strict: raise ValueError(f'{path}: {e}') from e
+            if bad: bad(path, e)
+            elif strict: raise ValueError(f'{path}: {e}') from e
             continue
+        if readers is not None: readers.enter_context(pak.f)
         for member in pak.files:
             if member.lower().endswith('.ushaderbytecode'):
-                winners[posixpath.normpath(pak.mount + member)] = (pak, member)
+                name = posixpath.normpath(pak.mount + member)
+                live[pak] += 1
+                remove(name)
+                winners[name] = (pak, member)
+        if not live[pak]: pak.f.close()
         for member in pak.deleted:
-            winners.pop(posixpath.normpath(pak.mount + member), None)
+            remove(posixpath.normpath(pak.mount + member))
         if pak.files and not pak.deleted and all(member.lower().endswith('.ushaderbytecode') for member in pak.files):
             taken.add(path)   # mixed paks still need the ordinary scanner at the original physical offsets
     # Keep the desktop job's order for distinct members.
     return sorted(winners.values(), key=lambda v: (v[0].path, v[1]))
 
-def mounted_libraries(romfs, tocs, paths, keys, taken, *, strict):
+def mounted_libraries(romfs, tocs, paths, keys, taken, *, strict, readers=None, bad=None):
     names = archive_names(romfs) if tocs else []
     entries = [(io_library_name(t, i, names) + '.ushaderbytecode', t.ids[i].hex(), (t, i, lookup))
                for t, i, lookup in io_libraries(tocs)]
-    for pak, member in pak_libraries(paths, keys, taken, strict=strict):
+    for pak, member in pak_libraries(paths, keys, taken, strict=strict, readers=readers, bad=bad):
         entries.append((os.path.basename(member), posixpath.normpath(pak.mount + member), (pak, member)))
     counts = collections.Counter(name.casefold() for name, _, _ in entries)
     result, used = {}, set()
@@ -1149,8 +1205,9 @@ def job(romfs, main_nso, work, decode=None, pak_decode=None):
     tocs = io_tocs(romfs)
     libs = [t for t in tocs if t.of_type(IO_SHADER_LIBRARY)]
     if libs and not decode: raise ValueError(f'{libs[0].path}: IoStore shader libraries need the game\'s decoder (decode)')
-    sources = mounted_libraries(romfs, tocs, paks(romfs), keys, set(), strict=True)
-    with tempfile.TemporaryDirectory(dir=work) as tmp:
+    with ExitStack() as readers, tempfile.TemporaryDirectory(dir=work) as tmp:
+        readers.callback(close_partitions, tocs)
+        sources = mounted_libraries(romfs, tocs, paks(romfs), keys, set(), strict=True, readers=readers)
         job_path = os.path.join(tmp, 'oodle.job')
         with open(job_path, 'wb') as requests:
             requests.write(struct.pack('<II', JOB_MAGIC, 0))
@@ -1162,7 +1219,7 @@ def job(romfs, main_nso, work, decode=None, pak_decode=None):
                         groups.append(gid.hex())   # noqa: B023  # called within this iteration
                         return source[2](gid)   # noqa: B023  # called within this iteration
                     b = io_archive(p, path, decode, lookup)
-                    open(os.path.join(work, 'archives', name), 'wb').write(b)
+                    with open(os.path.join(work, 'archives', name), 'wb') as out: out.write(b)
                     listing.append(dict(name=name, pak=os.path.relpath(p.path, romfs), path=f'chunk {p.ids[path].hex()}', shaders=len(archive(b)['shaders']),
                                         compressed=0, compression='IoStore, decoded', groups=groups, source=source_digest(romfs, source, groups)))
                     continue
@@ -1354,21 +1411,57 @@ def lslg_rt_records(s):
     return out
 
 OODLE_BLOCK = re.compile(b'\x8c[\x06\x0a\x0b\x0c]')   # the first bytes of a stream: Kraken, Mermaid, Selkie, Leviathan
+def oodle_stream(b, raw):
+    """Whether b can be one whole Oodle stream of raw bytes, by its headers alone (Kraken_ParseHeader and Kraken_ParseQuantumHeader in dm/third_party/ooz/kraken.cpp). Each 256 KiB of the output
+    have a block: {0x0c, bit 6: stored, bit 7: starts afresh, as the first does; decoder type (Unreal writes 6, 10 and 12), bit 7: with checksums}, then, unless stored, a big-endian u24 with the
+    length - 1 in its low 18 bits (all ones: a fill byte follows) and the checksum. The blocks must end where b does. Asked before the game's own decoder is: that one can abort on other bytes"""
+    at = 0
+    while raw > 0:
+        if len(b) - at < 3 or b[at] & 0x3f != 0x0c or not (at or b[at] & 0x80) or b[at + 1] & 0x7f not in (6, 10, 12): return False
+        out = min(raw, 0x40000); size = int.from_bytes(b[at + 2:at + 5], 'big') & 0x3ffff
+        if b[at] & 0x40: at += 2 + out
+        elif size == 0x3ffff: at += 6
+        elif size < out: at += 6 + size + 3 * (b[at + 1] >> 7)
+        else: return False
+        raw -= out
+    return at == len(b)
 # Positive little-endian int32 up to 2**20. Search in C, including unaligned
 # counts. Jump over the code bytes once a complete table has been recognized.
-SHADER_COUNT = re.compile(rb'(?!\0{4})..[\x00-\x10]\x00', re.DOTALL)
+# The match is the count's top byte, a literal the search skips to. Left out at once:
+# counts behind eight bytes that read as small integers at any alignment (a table has a
+# SHA-1 hash there, one in 2**30 of which does) and counts before a first length no row can have.
+SHADER_COUNT = re.compile(rb'\0(?<=[\0-\x10]\0)(?<!\0{4})(?!\0{4})(?=...[\0-\x10])'
+                          rb'(?<!..\0\0..\0\0....)(?<!.\0\0..\0\0.....)(?<!\0\0..\0\0......)(?<!\0..\0\0..\0....)', re.DOTALL)
+
+@functools.cache
+def _native_count():
+    """nx_shader_count of libnxaes (aes_ecb.c): SHADER_COUNT with the two tests behind it, about 100 times as fast. None where the library is not there: the pattern does it"""
+    try: find = ctypes.CDLL(os.environ.get('DM_AES_LIB') or 'libnxaes.so').nx_shader_count
+    except (OSError, AttributeError): return None
+    find.argtypes = [ctypes.c_char_p, ctypes.c_int64, ctypes.c_int64, ctypes.c_int64]
+    find.restype = ctypes.c_int64
+    return find
+
+def next_count(d, pos, start):
+    """Where the next count's top byte may be, from pos on (at least start + 27), or -1"""
+    if type(d) is bytes and (find := _native_count()): return find(d, len(d), pos, start)
+    match = SHADER_COUNT.search(d, pos)
+    return match.start() if match else -1
 
 def shader_map_entries(d, proved=None, start=0, *, declared=None):
     """FShaderMapResourceCode: two equal counts around the hashes, then
     {length, code, raw size, frequency} rows. proved(rows) checks the readable prefix.
     A rejected candidate may contain a real table."""
     out, pos = [], start + 24
-    while match := SHADER_COUNT.search(d, pos):
-        at = match.start()
+    while (top := next_count(d, pos + 3, start)) >= 0:
+        at = top - 3
         pos = at + 1
-        count = int.from_bytes(match[0], 'little')
+        word = d[at:at + 4]
+        count = int.from_bytes(word, 'little')
         first = at - 20 * count - 4
-        if count > 1 << 20 or first < start or d[first:first + 4] != match[0]: continue
+        if count > 1 << 20 or first < start or d[first:first + 4] != word: continue
+        seen = min(count, 64)
+        if d.count(0, first + 4, first + 4 + 20 * seen) > 5 * seen: continue   # no SHA-1 hashes: a quarter of the bytes is zero (one hash in 7 * 10**9)
         rows, p = [], at + 4
         for _ in range(count):
             if p + 4 > len(d): break

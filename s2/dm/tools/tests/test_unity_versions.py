@@ -122,7 +122,7 @@ class UnityVersions(unittest.TestCase):
         import cpk
         found = []
         with mock.patch.object(ss, 'GENERIC', False), mock.patch.object(ss, 'COMMON', {}), mock.patch.object(cpk, 'read', lambda path, e: e[1]):
-            self.assertFalse(ss.cpk_shaders('a.cpk', 'a.cpk', [('ui/a', d)], found))
+            self.assertEqual(ss.cpk_shaders('a.cpk', 'a.cpk', [('ui/a', d)], found), (set(), None))   # no pairs, nothing unreadable
         self.assertEqual(found, [])
 
 

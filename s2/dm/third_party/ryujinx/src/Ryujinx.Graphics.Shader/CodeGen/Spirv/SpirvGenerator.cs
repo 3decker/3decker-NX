@@ -197,7 +197,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
 
         // Output planes are backed by shared workgroup memory. The wrapper's two barriers
         // surround the entire body, so a lane that consumes another lane's output needs a
-        // separate barrier after the writers. Admit only a single, uniform phase boundary.
+        // separate barrier after the writers. Admit only uniform phase boundaries.
         private static void OrderMeshPlaneReads(StructuredProgramInfo info, MeshShaderInfo mesh)
         {
             bool reads = false;
@@ -244,31 +244,38 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
                 }
             }
 
+            // 3DECKER-NX: more than one phase, as programs that read their planes back and then write others
+            // (Resident Evil Requiem culls so): a barrier at each change between writes and reads.
             AstBlock main = info.Functions[0].MainBlock;
-            IAstNode firstRead = null;
+            List<IAstNode> boundaries = [];
+            bool lastReads = false;
+            bool lastWrites = true;
             exits = false;
             foreach (IAstNode node in main)
             {
                 bool earlyExit = exits;
                 reads = writes = false;
                 Visit(node);
-                if (reads && firstRead == null)
+                if (reads && writes && node is AstBlock)
+                {
+                    throw new NotSupportedException("interleaved mesh plane reads and writes");
+                }
+                if ((reads && lastWrites) || (writes && lastReads))
                 {
                     if (earlyExit || node is AstBlock { Type: AstBlockType.Else or AstBlockType.ElseIf })
                     {
                         throw new NotSupportedException("mesh plane read without a uniform phase boundary");
                     }
-                    firstRead = node;
+                    boundaries.Add(node);
+                    lastReads = lastWrites = false;
                 }
-                if (writes && firstRead != null)
-                {
-                    throw new NotSupportedException("interleaved mesh plane reads and writes");
-                }
+                lastReads |= reads;
+                lastWrites |= writes;
             }
 
-            if (firstRead != null)
+            foreach (IAstNode boundary in boundaries)
             {
-                main.AddBefore(firstRead, new AstOperation(Instruction.Barrier));
+                main.AddBefore(boundary, new AstOperation(Instruction.Barrier));
             }
         }
 

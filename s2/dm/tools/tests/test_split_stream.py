@@ -109,6 +109,54 @@ class Signature(unittest.TestCase):
                 x = a if name != 'bytes past its own length' else (self.ctl(0x880, 0x800), code)
                 self.assertEqual(ss.shader_sig(*x) == ss.shader_sig(*b), ss.same_shader(x, b))
 
+    @mock.patch.object(ss, 'KEY_SKIP', (0x770, 0x78))
+    def test_embedded_assembly_does_not_change_the_program(self):
+        code = ss.GFX_MAGIC + bytes(0x3fc)
+
+        def control(tag, operands):
+            text = b'!!NVfp5.0\n' + b' ' * 64 + b'MUL R0, ' + operands + b';\nEND\n'
+            ctl = bytearray(self.ctl(0x900, 0x900))
+            struct.pack_into('<II', ctl, 0x14, 0x848, len(text))
+            struct.pack_into('<II', ctl, 0x700, 0x300, len(code))
+            ctl[0x778] = tag
+            ctl[0x848:0x848 + len(text)] = text
+            return bytes(ctl)
+
+        a, b = control(1, b'R1, R2'), control(2, b'R2, R1')
+        key = ss.skey(a, code)
+        self.assertEqual(key, ss.skey(b, code))
+        for keep in (None, set()):
+            with self.subTest(keep=keep), mock.patch.object(ss, 'KEEP', keep), contextlib.redirect_stdout(io.StringIO()):
+                first, second = ss.Shaders(), ss.Shaders()
+                first.append(('/a', 'ps', a, code))
+                second.append(('/b', 'ps', b, code))
+                first.append(('/b', 'ps', b, code))
+                self.assertEqual(len(first.uniq), 1)
+                jobs = [('a', first.uniq, set(), {}), ('b', second.uniq, set(), {})]
+                self.assertEqual(ss.split_tables(jobs, [], [], [], 1, {}, {}, None)['order'], [key])
+
+        self.assertTrue(ss.same_shader((a, code), (b, code)))
+        for offset in (0x90, 0x300):   # instruction and embedded constant
+            other = code[:offset] + b'\1' + code[offset + 1:]
+            self.assertNotEqual(key, ss.skey(a, other))
+            self.assertNotEqual(ss.shader_sig(a, code), ss.shader_sig(a, other))
+        for offset in (0x890, 0x8ff):   # binary data inside or after the declared listing
+            other = b[:offset] + b'\1' + b[offset + 1:]
+            self.assertEqual(key, ss.skey(other, code))
+            with self.assertRaisesRegex(SystemExit, 'is the same but'):
+                ss.Shaders().extend([('/a', 'ps', a, code), ('/c', 'ps', other, code)])
+
+    def test_incomplete_search_rescans_only_stale_signatures(self):
+        ctl, code = self.ctl(0x900, 0x900), ss.GFX_MAGIC + bytes(0x3fc)
+        key = ss.skey(ctl, code)
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, DM_SPLIT_MISSING='1'), contextlib.redirect_stdout(io.StringIO()):
+            cache = ss.ScanCache(d, 'old', jobs=['a', 'b'])
+            old = ss.entry('/a', 'ps', ctl, code, key, sig=b'old digest including text')
+            current = ss.entry('/b', 'ps', ctl, code, key)
+            cache.add(0, [('a', {key: old}, set(), {}), ('b', {key: current}, set(), {})])
+            cache.flush()
+            self.assertEqual(set(ss.ScanCache(d, 'new', jobs=['a', 'b']).have), {1})
+
     def test_a_key_twice_with_other_bytes_ends_the_split(self):
         s = ss.Shaders()
         ctl = self.ctl(); code = b'\x78\x56\x34\x12' + bytes(0x60)

@@ -9,6 +9,7 @@ import threading
 import unittest
 import zlib
 from pathlib import Path
+from unittest import mock
 
 from dm.tools.tests.test_split_gzip import fz, ss
 from dm.tools.tests.test_split_viper import nvn2_stage
@@ -103,6 +104,26 @@ class BahsLastEntry(unittest.TestCase):
         d = bytearray(b'BAHS' + bytes(0x1c)); struct.pack_into('<II', d, 0x18, len(code), region)
         d += ctl + struct.pack('<IIIi', 0, 0, len(ctl), at - (region - 16)) + code
         self.assertEqual([(w, st) for w, st, _, _ in ss.bahs_shaders(bytes(d), 'x')], [(f'x#BAHS@{region - 16:#x}', 'vs')])
+
+
+class WholeTextures(unittest.TestCase):
+    """A file that is one BNTX, by its magic and the size its header records, holds textures only: its bytes are not searched (they are most of what a game's search reads)"""
+    def texture(self, body, size=None):
+        size = 0x20 + len(body) if size is None else size
+        return b'BNTX' + bytes(8) + b'\xff\xfe\x0c\x40' + bytes(12) + struct.pack('<I', size) + body
+
+    def scan(self, data):
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(ss, 'GENERIC', True), mock.patch.object(ss, 'may_hold_shaders', wraps=ss.may_hold_shaders) as searched:
+            path = Path(t) / 'a.bntx'; path.write_bytes(data)
+            return ss.scan_file((str(path), 'a.bntx')), searched.called
+
+    def test_one_whole_texture_file_is_not_searched(self):
+        self.assertEqual(self.scan(self.texture(bytes(64))), (('a.bntx', {}, set(), {}), False))
+
+    def test_shaders_behind_a_texture_are_found(self):
+        shader = fz.glslc([fz.VS, fz.PS]); (_, keys, _, _), searched = self.scan(self.texture(bytes(64), 0x60) + shader)
+        self.assertTrue(searched)
+        self.assertEqual({v[1] for v in keys.values()}, {'vs', 'ps'})
 
 
 if __name__ == '__main__':

@@ -28,8 +28,9 @@
 # The full split (split_android.py) installs verified shader tables there before translation and the final pack.
 # --in-process (the phone's packer, android/ONDEVICE.md: an app may not start programs, and its process must not fork): the rewriter runs in this Python, one module after the other
 # (runpy, with native scan threads), and the shader library is not built here (it must be current in the cache, or --no-shaders).
-# Each module is rewritten into <out>/.rewrite-<module>/ and moved into the pack when complete, its <module>.android.key last (a module without its key is
-# unfinished: the launcher refuses it, the next run rewrites it). Libraries of other versions in the pack's shaders/ are kept.
+# Each module is rewritten into <out>/.rewrite-<module>/, its <module>.android.key last. The pack keeps its earlier code, whole and playable, until every module is complete;
+# then all of them go in together (swap_in), while no game runs. A stopped run keeps its complete modules for the next one. A module without its key in the pack is
+# unfinished: the launcher refuses it, the next run finishes it. Libraries of other versions in the pack's shaders/ are kept.
 # --no-shaders makes a pack without a library, a valid one (no pack.tsv shaders row); --optional-shaders takes a current library from the cache when there is one and packs without
 # otherwise. --code-only rewrites the modules and stops (pack.tsv, game.tsv and the shaders untouched); --keep-code packs without rewriting (the phone's two steps).
 # Usage: pack_android.py <game folder | .nup file> [--version N] [--out DIR] [-j N] [--shader-cache DIR] [--shader-pkg DIR] [--shader-python PY] [-J N] [--no-shaders | --optional-shaders] [--code-only | --keep-code] [--in-process]   (exit 1 on error)
@@ -42,9 +43,14 @@ from rewriter_source import canonical
 import game
 sys.path.insert(0, str(REPO / 'dm/gfx/tools'))
 import dmsh_chain
+sys.path.insert(0, str(REPO / 'dm/tools'))
+from dlss_use import uses_dlss
+import version_extras
+import arm32_module
 
 REWRITER = ('patch_nso.py', 'nso.py', 'nso_code.py', 'nso_asm.py', 'nso_match.py', 'sdk_patches.py', 'engine_patches.py', 'jump_solver.py', 'ue_cvar.py', 'ue_malloc.py', 'fps_target.py',
-            'ue_region.py', 'loader_census.py', 'monolith_fps.py', 'ue_fixed_rate.py', 'unity_fps.py', 'unity_bucket.py', 'ue_ring.py', 'snowdrop_pools.py')
+            'ue_region.py', 'loader_census.py', 'monolith_fps.py', 'ue_fixed_rate.py', 'unity_fps.py', 'unity_bucket.py', 'movie_network.py', 'ue_ring.py', 'snowdrop_pools.py',
+            'sead_view.py', 'version_gates.py')
 FAILED = 'failed.tsv'   # beside a library written without the shaders that did not build (dm/gfx/tools/prepare_partial.py): the launcher counts its rows
 FORMAT = 1   # pack.tsv format; the launcher refuses another
 
@@ -56,12 +62,16 @@ class StaleCode(Error):
     exit_code = 3   # --keep-code found a mismatched rewrite key
 
 
+class StaleSplit(StaleCode):
+    exit_code = 4   # split volumes: the library is not known to be theirs; the app runs the split and the translation again (PackPolicy.STALE_SURVEY)
+
+
 WINDOWS = os.name == 'nt'
 
 
 def write_lf(path, text):   # a text file with '\n' line ends in UTF-8 on every system (Windows' text mode writes CR LF in its ANSI code page): the launcher reads these bytes
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(text); f.flush(); os.fsync(f.fileno())   # on storage before a rename makes it the current one: a sudden restart could leave the new name with zeros
+        f.write(text); f.flush(); os.fsync(f.fileno())   # on storage before a rename makes it the current one (pack_dump.settle)
 
 
 _stage_at = [0.0]
@@ -97,7 +107,7 @@ def copy_counted(src, dst, what):
 
 def keep_times(src, dst):
     """The modification time and mode of src on dst, best effort: exFAT/FAT storage that Android shows through its FUSE layer (/mnt/media_rw: an SD card, a USB drive) refuses
-    chmod and utime with EPERM, and shutil.copystat / copy2 then fail a finished copy (issue #360). The data is what counts; callers compare sizes, not times"""
+    chmod and utime with EPERM, and shutil.copystat / copy2 then fail a finished copy (issue #360). The data is what counts; callers compare contents"""
     try: shutil.copystat(src, dst)
     except OSError: pass
 
@@ -108,11 +118,18 @@ def copy_file(src, dst):
 
 
 def same_copy(src, dst):
-    """dst is a current copy of src: same size (times do not survive exFAT), and for a small file the same bytes"""
+    """Check file contents without relying on timestamps, which exFAT may discard."""
     try:
         n = os.path.getsize(src)
+        if src == dst: return True   # a code-only Prepare adopts the pack's own shader library
         if os.path.getsize(dst) != n: return False
-        return n > (1 << 20) or Path(src).read_bytes() == Path(dst).read_bytes()
+        # Rebuilding a shader can change only a few words in a large library of the same size.
+        with open(src, 'rb') as a, open(dst, 'rb') as b:
+            while n:
+                chunk = a.read(min(n, 256 << 10))
+                if not chunk or chunk != b.read(len(chunk)): return False
+                n -= len(chunk)
+            return not a.read(1) and not b.read(1)
     except OSError: return False
 
 
@@ -190,10 +207,8 @@ def rewrite_key(src, g):
 EQUIV = REPO / 'dm/tools/rewriter_equiv'
 
 
-def rewrite_keys(src, g, pack=None):
-    """Every key that counts as the current rewriter's, rewrite_key's first: for the current REWRITER files and each with earlier equivalent bytes (EQUIV) in
-    their place, the current key (ROWS), then the v1 key with the profile's game.tsv, then the v1 key with pack/game.tsv when pack names a pack folder that has
-    one whose build rows are the profile's (the same rule as the launcher's RewriteKey.keys)"""
+def rewriter_prefixes():
+    """Hash the same rewriter inputs once for this pass over the modules. Each module extends its own copies."""
     variants = [[]]
     for f in REWRITER:
         cur = canonical(REPO / 'dm/tools' / f, EQUIV)
@@ -205,6 +220,14 @@ def rewrite_keys(src, g, pack=None):
         h = hashlib.sha256()
         for name, b in v: part(h, name, b)
         hs.append(h)
+    return hs
+
+
+def rewrite_keys(src, g, pack=None, *, prefixes=None):
+    """Every key that counts as the current rewriter's, rewrite_key's first: for the current REWRITER files and each with earlier equivalent bytes (EQUIV) in
+    their place, the current key (ROWS), then the v1 key with the profile's game.tsv, then the v1 key with pack/game.tsv when pack names a pack folder that has
+    one whose build rows are the profile's (the same rule as the launcher's RewriteKey.keys)"""
+    hs = rewriter_prefixes() if prefixes is None else [h.copy() for h in prefixes]
     for p in [src] + [p for p in (g.dir / 'patches.py',) if p.is_file()]:
         for h in hs: h.update(p.name.encode() + b'\0')
         with p.open('rb') as f:
@@ -224,10 +247,12 @@ def rewrite_keys(src, g, pack=None):
 def upgrade_keys(srcs, out, g, require_current=False):
     """Each module's key that counts as current (rewrite_keys with the pack's game.tsv) but is not rewrite_key's is written as rewrite_key's (by rename), so the
     pack stays current when its copy of game.tsv is replaced. Other keys are left as they are"""
+    prefixes = None
     for m, src in srcs.items():
         kf = out / f'{m}.android.key'
         if not kf.is_file(): continue
-        have, keys = kf.read_text().strip(), rewrite_keys(src, g, out)
+        if prefixes is None: prefixes = rewriter_prefixes()
+        have, keys = kf.read_text().strip(), rewrite_keys(src, g, out, prefixes=prefixes)
         if require_current and have not in keys: raise StaleCode(f'{m}: rewritten code differs from this dump or provisional profile; run the rewrite step again')
         if have in keys and have != keys[0]:
             tmp = out / f'{m}.android.key.tmp'; write_lf(tmp, keys[0] + '\n'); os.replace(tmp, kf)
@@ -278,8 +303,19 @@ def nro_key(exe, romfs, nrrs):
 
 def pack_nros(d):   # the NROs d/nro.tsv lists with files (a 'refused' row, an online SDK, has none)
     t = Path(d) / 'nro.tsv'
-    if not t.is_file(): return []
-    return [l.split('\t')[0] for l in t.read_text(encoding='utf-8').splitlines() if l and not l.startswith('#') and not l.startswith('refused\t')]
+    if not t.exists(): return []
+    if t.is_symlink() or not t.is_file(): raise Error(f'{t}: invalid NRO manifest')
+    try: lines = t.read_text(encoding='utf-8').splitlines()
+    except UnicodeError as e: raise Error(f'{t}: invalid NRO manifest') from e
+    names = {}
+    for line in lines:
+        if not line or line.startswith('#'): continue
+        row = line.split(None, 3)
+        if (len(row) < 3 or not re.fullmatch(r'nro[0-9]{1,12}|refused', row[0]) or not re.fullmatch('[0-9A-Fa-f]{64}', row[1])
+                or not re.fullmatch('[0-9]{1,10}', row[2]) or not 0 < int(row[2]) <= 0xffffffff or row[0] in names):
+            raise Error(f'{t}: invalid NRO row')
+        if row[0] != 'refused': names[row[0]] = None
+    return list(names)
 
 
 def collect_nros(exe, romfs, work, in_process=False):
@@ -305,6 +341,7 @@ def collect_nros(exe, romfs, work, in_process=False):
         if rc:
             tail = log.read_text(errors='replace').splitlines()[-20:]
             raise Error(f'nro_collect.py exit code {rc} (full output: {log}):\n' + '\n'.join(tail))
+        if (coll / 'unread.tsv').is_file(): key += ' unread'   # out of memory, or a file that failed to read: used now, and searched again the next time
         tmp = work / 'android-nro.key.tmp'; write_lf(tmp, key + '\n'); os.replace(tmp, kf)
     got = {n: coll / f'{n}.nro' for n in pack_nros(coll)}
     lost = coll / 'missing.tsv'
@@ -316,13 +353,32 @@ def collect_nros(exe, romfs, work, in_process=False):
 def place_nros(coll, out):   # the collection's nro.tsv into the pack (after the NROs' rewrite), or none for a game without NROs
     t = Path(out) / 'nro.tsv'
     if coll is None or not (Path(coll) / 'nro.tsv').is_file(): t.unlink(missing_ok=True); return
-    tmp = Path(out) / 'nro.tsv.partial'; shutil.copyfile(Path(coll) / 'nro.tsv', tmp); os.replace(tmp, t)
+    tmp = Path(out) / 'nro.tsv.partial'; shutil.copyfile(Path(coll) / 'nro.tsv', tmp); pack_dump.settle(); os.replace(tmp, t)
 
 
-def unfinished_nros(out):   # the pack's NROs whose rewrite did not finish: '<name> (<files> missing)'
-    out = Path(out)
-    return [f'{n} ({" and ".join(f for f in (f"{n}.patched.bin", f"{n}.android.key") if not (out / f).is_file())} missing)'
-            for n in pack_nros(out) if not (out / f'{n}.patched.bin').is_file() or not (out / f'{n}.android.key').is_file()]
+def nro_hashes(d):
+    t = Path(d) / 'nro.tsv'
+    return {l.split('\t')[1] for l in t.read_text(encoding='utf-8').splitlines() if l and not l.startswith(('#', 'refused\t'))} if t.is_file() else set()
+
+
+def keep_nros(coll, out):   # a search that could not read everything never takes a module from a pack that has it: the game would stop where it loads that one
+    if not (Path(coll) / 'unread.tsv').is_file(): return
+    miss = Path(coll) / 'missing.tsv'; missing = {l.split('\t')[0] for l in miss.read_text(encoding='utf-8').splitlines()} if miss.is_file() else set()
+    lost = (nro_hashes(out) - nro_hashes(coll)) & missing   # (one the game's new version no longer registers is gone, not lost)
+    if lost: raise Error(f'{len(lost)} module(s) the game loads while it runs were not found again: the memory ran out, or a file of the game could not be read ({Path(coll) / "unread.tsv"}). The prepared game stays as it was; prepare it again')
+
+
+def unfinished(out, modules):
+    gaps = []
+    for m in modules:
+        missing = [f for f in (f'{m}.patched.bin', f'{m}.android.key') if not (out / f).is_file()]
+        why = ' and '.join(missing) + ' missing' if missing else module_problem(out, m)
+        if why: gaps.append(f'{m} ({why})')
+    return gaps
+
+
+def unfinished_nros(out):
+    return unfinished(Path(out), pack_nros(out))
 
 
 def nso_build_id(path):   # the module's build ID (NSO header +0x40), as the profile's build rows name it
@@ -491,15 +547,134 @@ def staging(out, m):   # where a module is rewritten before it goes into the pac
     return out / f'.rewrite-{m}'
 
 
-def swap_in(out, m, key):
-    """A module's rewritten files from staging(out, m) into out, each by rename, then its key file, written last and also by rename. The old key went
-    before the rewrite started, so a pack stopped at any point has either the old module with no key, a mix with no key, or the new module with its key:
-    a module without its key is one the launcher refuses (PackCheck) and the next run rewrites"""
+SWAPPING = '.swapping'   # in the pack while its code is replaced (Pack.SWAPPING): no game starts from it
+
+
+def write_key(folder, m, key):
+    tmp = folder / f'{m}.android.key.tmp'; write_lf(tmp, key + '\n'); os.replace(tmp, folder / f'{m}.android.key')
+
+
+ARM32_TR_VERSION = 2   # dm/host/arm32.h; test_arm32_module.py compares them
+
+
+def module_problem(folder, m, moved=None):
+    """loader.c read_layout, map_image and parse_dynamic, arm32_load.c for ARCH 32. Read only the headers, never a whole image."""
+    def file(ext):
+        f = folder / (m + ext)
+        return moved / f.name if moved and not f.exists() else f
+
+    fix, image = file('.fixups.tsv'), file('.patched.bin')
+    try:
+        size = image.stat().st_size
+        if not size or image.is_symlink() or not image.is_file(): return image.name
+        if fix.is_symlink() or not fix.is_file(): return fix.name
+        fields = {}
+        with fix.open(encoding='utf-8') as f:
+            for line in f:
+                row = re.fullmatch(r'# (\S{1,47})\t(-?(?:0[xX])?[0-9a-fA-F]+)\n?', line)
+                if not row or len(line) > 255: return fix.name
+                k, v = row.groups()
+                if k == 'BUILD_ID':
+                    if not re.fullmatch('[0-9a-fA-F]{32}', v): return fix.name
+                elif k.startswith('KEY_') and k.endswith('_IDX'):
+                    if not v.isdecimal(): return fix.name
+                    fields[k] = int(v)
+                else: fields[k] = int(v, 16)
+        text, ro, data = (fields[k] for k in ('TEXT_END', 'RO_OFF', 'DATA_OFF'))
+        if not 0 < text <= ro <= data <= size: return fix.name
+        if 'ARCH' in fields:
+            if fields['ARCH'] != 0x32 or text % 4 or fields['FILE_IMAGE_LEN'] != size or size > fields['IMAGE_SIZE']: return fix.name
+            tr, idx = file('.tr.bin'), file('.tr.idx')
+            code = tr.stat().st_size
+            if tr.is_symlink() or not tr.is_file() or not code or fields.get('TR_CODE_SIZE', code) != code: return tr.name
+            if idx.is_symlink() or not idx.is_file(): return idx.name
+            with idx.open('rb') as f: magic, version, length, n = struct.unpack('<4sIII', f.read(16))
+            left = idx.stat().st_size - 16 - text
+            if magic != b'AR32' or version != ARM32_TR_VERSION or length != text or n != code or left < 0 or left % 8: return idx.name
+        else:
+            patch, page = fields['PATCH_OFF'], fields['KEY_PAGE_OFF']
+            slots = {fields['KEY_' + k + '_IDX'] for k in ('K18', 'KTLS', 'KTLR', 'KGATE')}
+            if (not fields['TARGET_ANDROID'] or not patch or page < data or page % 0x4000 or fields['KEY_PAGE_SIZE'] != 0x4000
+                    or len(slots) != 4 or max(slots) >= 0x800): return fix.name
+            back, bl = fields.get('BACK_OFF', 0), fields.get('BACK_LEN', 0)
+            if patch < 0:
+                mem, fl = fields['IMAGE_SIZE'], fields['FILE_IMAGE_LEN']
+                if (patch % 0x4000 or not data <= fl <= page or fl % 0x4000 or page + 0x4000 > mem or not 0 <= size - fl - bl <= -patch
+                        or (back or bl) and (back < page + 0x4000 or bl <= 0 or (back | bl) % 0x4000 or back + bl != mem)): return fix.name
+            elif not page + 0x4000 <= patch <= size or back or bl: return fix.name
+        with image.open('rb') as f:
+            f.seek(4); mod0, = struct.unpack('<I', f.read(4))
+            f.seek(mod0); magic, rel = struct.unpack('<4si', f.read(8))
+            if magic != b'MOD0' or not 0 <= mod0 + rel < size: return image.name
+            if m.startswith('nro'):
+                f.seek(0x30); start, length = struct.unpack('<II', f.read(8))
+                limit = fields['IMAGE_SIZE'] if 'ARCH' in fields else fields['KEY_PAGE_OFF']
+                if start != data or length > limit - data: return image.name
+    except (KeyError, OSError, ValueError, struct.error) as e:
+        return Path(e.filename).name if isinstance(e, OSError) and e.filename else fix.name
+    return None
+
+
+def staged(out, m, key):
+    """Whether a stopped run left module m complete under this key in staging(out, m). Its key goes there last (finish_staging). A swap cut short may already have
+    moved some of its files, after the pack's own key went: the rest still goes in"""
+    st = staging(out, m); kf = st / f'{m}.android.key'
+    moved = not (out / kf.name).exists() and ((out / SWAPPING).is_file() or (out.parent / SWAPPING).is_file())
+    return kf.is_file() and kf.read_text().strip() == key and not module_problem(st, m, out if moved else None)
+
+
+def finish_staging(out, m, key):   # the module's files are complete: on the storage first, then the key that says so
     st = staging(out, m)
-    for f in sorted(st.iterdir()):
-        if f.exists() or f.is_symlink(): os.replace(f, out / f.name)   # an AppleDouble ._<name> on an exFAT/FAT drive goes with its file (split_shaders)
-    st.rmdir()
-    tmp = out / f'{m}.android.key.tmp'; write_lf(tmp, key + '\n'); os.replace(tmp, out / f'{m}.android.key')
+    if why := module_problem(st, m): raise Error(f'{m}: missing or invalid {why} in {st}')
+    for f in st.iterdir():
+        if f.is_file():
+            with f.open('rb+') as h: os.fsync(h.fileno())
+    write_key(st, m, key)
+
+
+def game_running():
+    """Whether a game runs on this phone, from the record its process writes before it looks for SWAPPING (ExitWatch.java; NX_GAME_RECORD: its path). Never on a desktop"""
+    rec = os.environ.get('NX_GAME_RECORD')
+    if not rec: return False
+    try: rows = dict(line.split('=', 1) for line in Path(rec).read_text(errors='replace').splitlines() if '=' in line)   # a later state= row counts
+    except FileNotFoundError: return False
+    if rows.get('state') != 'running' or not rows.get('pid', '').isdigit(): return False
+    try: name = Path('/proc', rows['pid'], 'cmdline').read_bytes()
+    except OSError: return False   # that process is gone
+    return name.split(b'\0')[0].endswith(b':game')
+
+
+def swap_in(out, parts, coll=None):
+    """Every rewritten module, parts [(folder, module, key)], from its staging folder into its folder of the pack, all at once and only by renaming files. The pack's old code is
+    whole until here. SWAPPING is there from before the first change until after the last, and the old keys go first and the new ones last, so a swap cut short leaves a pack
+    the launcher refuses and the next run completes. A running game may still load from the pack, so the swap waits for its end (the phone's service stops the wait, and
+    the step continues later). A game starting now sees SWAPPING, or is seen here: each side writes its file before it looks for the other's"""
+    marker = out / SWAPPING
+    for d, m, key in parts:
+        if not staged(d, m, key): raise Error(f'{m}: incomplete rewrite in {staging(d, m)}')
+    if coll is not None:
+        changed = {m for d, m, key in parts if d == out}
+        gaps = unfinished(out, [m for m in pack_nros(coll) if m not in changed])
+        if gaps: raise Error(f'incomplete NROs: {", ".join(gaps)}')
+    if parts:
+        while True:
+            while game_running(): time.sleep(0.5)
+            write_lf(marker, '')
+            if not game_running(): break
+            marker.unlink(missing_ok=True)   # one started in between
+        try: place_nros(coll, out)   # the one file written here: on a full storage it fails while the old code is still whole
+        except BaseException: marker.unlink(missing_ok=True); raise
+        pack_dump.settle()   # the new code is whole on storage before the old one goes
+        for d, m, key in parts: (d / f'{m}.android.key').unlink(missing_ok=True)
+        for d, m, key in parts:
+            for f in sorted(staging(d, m).iterdir()):
+                if f.name != f'{m}.android.key' and (f.exists() or f.is_symlink()): os.replace(f, d / f.name)   # an AppleDouble ._<name> on an exFAT/FAT drive goes with its file (split_shaders)
+    else: place_nros(coll, out)
+    for d, m, key in parts:
+        os.replace(staging(d, m) / f'{m}.android.key', d / f'{m}.android.key')
+        shutil.rmtree(staging(d, m), ignore_errors=True)
+    if parts: pack_dump.settle()   # and in its place before the marker goes and the job goes on
+    marker.unlink(missing_ok=True)
 
 
 def rewriter_src(src, out, m):
@@ -527,35 +702,63 @@ def rewrite_module_in_process(local, out, name, game_id, shared_only, progress, 
     return rc
 
 
+def translate_32bit(srcs, out, g, reuse=None):
+    """The modules of a 32-bit program, translated (dm/tools/arm32_module.py) instead of rewritten: the same staging, keys and swap as rewrite's"""
+    prefixes, parts, todo = rewriter_prefixes(), [], []
+    for m, src in srcs.items():
+        key = rewrite_keys(src, g, out, prefixes=prefixes)[0]; kf = out / f'{m}.android.key'
+        if reuse != '0' and kf.is_file() and kf.read_text().strip() == key and not module_problem(out, m) and arm32_module.current(out / m): print(f'  {m}: unchanged, kept'); continue
+        parts.append((out, m, key))
+        if reuse != '0' and staged(out, m, key) and arm32_module.current(staging(out, m) / m): print(f'  {m}: complete from an earlier run, kept'); continue
+        todo.append((m, src, key))
+    print('progress 0 1000 code', flush=True)
+    for n, (m, src, key) in enumerate(todo, 1):
+        st = staging(out, m); shutil.rmtree(st, ignore_errors=True); st.mkdir(parents=True)
+        stage(f'translating {m} ({n} of {len(todo)})'); t0 = time.monotonic()
+        log = out / f'rewrite_{m}.log'; log.unlink(missing_ok=True)
+        local = rewriter_src(src, out, m)
+        try: rc = arm32_module.translate(local, st / m, log)
+        except OSError as e: raise Error(str(e)) from None
+        finally:
+            if local != src: local.unlink(missing_ok=True)
+        if rc: raise Error(f'{m}: the translation of its 32-bit code failed:\n' + '\n'.join(log.read_text(errors='replace').splitlines()[-20:] if log.is_file() else []))
+        finish_staging(out, m, key)
+        print(f'  {m}: translated ({time.monotonic() - t0:.1f} s)', flush=True); print(f'progress {1000 * n // len(todo)} 1000 code', flush=True)
+    print('progress 1000 1000 code', flush=True)
+    return parts
+
+
 def shared_patches_only(g):
     return '1' if g.get('provisional', '') == '1' else '0'
 
 
 def rewrite(py, srcs, out, jobs, g, in_process=False, reuse=None):
-    """patch_nso.py --target android on each module into out (each its own <module>.* files); a module whose key file matches is kept. Each module is
-    rewritten into a staging folder and swapped in when it is complete (swap_in), so a run stopped part way never leaves new code with old tables.
+    """patch_nso.py --target android on each module (each its own <module>.* files) into its staging folder; a module whose key file matches is kept. Changes no code in the pack:
+    returns the parts swap_in puts there once everything is complete, so a run stopped part way leaves the pack as it was.
     in_process: one module after the other in this process (run_in_process), with native scan threads"""
     shared_only = shared_patches_only(g)
     env = child_env(DM_GAME=g.id, DM_SHARED_PATCHES_ONLY=shared_only, DM_REWRITE_J=str(max(1, (os.cpu_count() or 4) // max(1, len(srcs)))))
-    todo = {}
+    todo, parts = {}, []
+    prefixes = rewriter_prefixes() if srcs else None
     for m, src in srcs.items():
-        keys = rewrite_keys(src, g, out); key = keys[0]; kf = out / f'{m}.android.key'
-        if reuse != '0' and (out / f'{m}.patched.bin').is_file() and kf.is_file() and (have := kf.read_text().strip()) in keys:   # the current rewriter's key, an equivalent one's (EQUIV), an earlier formula's
-            if have != key: tmp = out / f'{m}.android.key.tmp'; write_lf(tmp, key + '\n'); os.replace(tmp, kf)   # the same rewrite: its key as rewrite_key's (upgrade_keys)
+        keys = rewrite_keys(src, g, out, prefixes=prefixes); key = keys[0]; kf = out / f'{m}.android.key'
+        if reuse != '0' and kf.is_file() and (have := kf.read_text().strip()) in keys and not module_problem(out, m):   # the current rewriter's key, an equivalent one's (EQUIV), an earlier formula's
+            if have != key: write_key(out, m, key)   # the same rewrite: its key as rewrite_key's (upgrade_keys)
+            shutil.rmtree(staging(out, m), ignore_errors=True)
             print(f'  {m}: unchanged, kept'); continue
+        parts.append((out, m, key))
+        if reuse != '0' and staged(out, m, key): print(f'  {m}: complete from an earlier run, kept'); continue
         todo[m] = (src, key)
-    for m in todo: (out / f'{m}.android.key').unlink(missing_ok=True)   # every module to rewrite is unfinished from here on: no mix of old and new modules passes
     if in_process:
         if not todo:
             print('progress 1000 1000 code', flush=True)
-            return
+            return parts
         # Prepare's bar (the phone's rewrite step): each module a share of the step's 1000 by the size of its code, the rewriter's progress lines placed in it
         stage('reading the game\'s code')
         size = {m: max(1, nso_text_size(src)) for m, (src, key) in todo.items()}
         base, total = 0, sum(size.values())
         if todo: print('progress 0 1000 code', flush=True)
         for n, (m, (src, key)) in enumerate(todo.items(), 1):
-            kf = out / f'{m}.android.key'; kf.unlink(missing_ok=True)
             shutil.rmtree(staging(out, m), ignore_errors=True)
             stage(f'rewriting {m} ({n} of {len(todo)})')
             print(f'  {m}: rewriting {src} (in process)', flush=True)
@@ -570,17 +773,17 @@ def rewrite(py, srcs, out, jobs, g, in_process=False, reuse=None):
             if rc:
                 tail = (out / f'rewrite_{m}.log').read_text(errors='replace').splitlines()[-20:]
                 raise Error(f'patch_nso.py exit code {rc} on {m}:\n' + '\n'.join(tail))
-            swap_in(out, m, key)
+            finish_staging(out, m, key)
             base += width
             print(f'  {m}: done ({time.monotonic() - t0:.1f} s)', flush=True)
         if todo: print('progress 1000 1000 code', flush=True)
-        return
+        return parts
     procs = {}
     try:
         pending = list(todo)
         while pending or procs:
             while pending and len(procs) < jobs:
-                m = pending.pop(0); kf = out / f'{m}.android.key'; kf.unlink(missing_ok=True); shutil.rmtree(staging(out, m), ignore_errors=True)
+                m = pending.pop(0); shutil.rmtree(staging(out, m), ignore_errors=True)
                 print(f'  {m}: rewriting {todo[m][0]}', flush=True)
                 log = open(out / f'rewrite_{m}.log', 'w')
                 procs[m] = (subprocess.Popen([py, str(REPO / 'dm/tools/patch_nso.py'), str(rewriter_src(todo[m][0], out, m)), str(staging(out, m)), m, '--target', 'android'], env=env, stdout=log, stderr=subprocess.STDOUT), log)
@@ -591,13 +794,14 @@ def rewrite(py, srcs, out, jobs, g, in_process=False, reuse=None):
                 if p.returncode:
                     tail = (out / f'rewrite_{m}.log').read_text(errors='replace').splitlines()[-20:]
                     raise Error(f'patch_nso.py exit code {p.returncode} on {m}:\n' + '\n'.join(tail))
-                swap_in(out, m, todo[m][1])
+                finish_staging(out, m, todo[m][1])
                 print(f'  {m}: done', flush=True)
             if procs: time.sleep(0.2)
     finally:
         for p, log in procs.values():
             if p.poll() is None: p.terminate(); p.wait()
             log.close()
+    return parts
 
 
 def variants(g):
@@ -609,8 +813,8 @@ def rewrite_variants(py, srcs, out, g, in_process=False, reuse=None):
     """Each variant row's modules rewritten again with DM_PATCH_VARIANT=<name> (patch_nso.py VARIANT_CUTS: a game's native 4:3 mod) into out/<name>/,
     keyed '<the module's rewrite_key> variant=<name>' (the launcher's PackCheck checks it the same way); a module whose key matches is kept. Both versions
     stay in the pack, so the launcher's Game settings › Aspect ratio switches between them without another Prepare: the host loads a module from
-    out/<name>/ when DM_PATCH_VARIANT=<name> (loader.c)"""
-    shared_only = shared_patches_only(g)
+    out/<name>/ when DM_PATCH_VARIANT=<name> (loader.c). Returns the parts for swap_in, as rewrite"""
+    shared_only, parts = shared_patches_only(g), []
     for v, mods in variants(g):
         if not v.isalnum(): raise Error(f'{g.id}: variant name {v!r} is not a plain folder name')
         vout = out / v; vout.mkdir(exist_ok=True)
@@ -619,11 +823,13 @@ def rewrite_variants(py, srcs, out, g, in_process=False, reuse=None):
             bases = rewrite_keys(srcs[m], g, out) if reuse == '1' else [rewrite_key(srcs[m], g)]
             keys = [base + f' variant={v}' for base in bases]
             key = keys[0]; kf = vout / f'{m}.android.key'
-            if reuse != '0' and (vout / f'{m}.patched.bin').is_file() and kf.is_file() and (have := kf.read_text().strip()) in keys:
-                if have != key:
-                    tmp = kf.with_suffix('.key.tmp'); write_lf(tmp, key + '\n'); os.replace(tmp, kf)
+            if reuse != '0' and kf.is_file() and (have := kf.read_text().strip()) in keys and not module_problem(vout, m):
+                if have != key: write_key(vout, m, key)
+                shutil.rmtree(staging(vout, m), ignore_errors=True)
                 print(f'  {m} ({v}): unchanged, kept'); continue
-            kf.unlink(missing_ok=True); shutil.rmtree(staging(vout, m), ignore_errors=True)
+            parts.append((vout, m, key))
+            if reuse != '0' and staged(vout, m, key): print(f'  {m} ({v}): complete from an earlier run, kept'); continue
+            shutil.rmtree(staging(vout, m), ignore_errors=True)
             print(f'  {m} ({v}): rewriting', flush=True)
             t0, src, log = time.monotonic(), rewriter_src(srcs[m], out, m), vout / f'rewrite_{m}.log'
             args = [str(src), str(staging(vout, m)), m, '--target', 'android']
@@ -634,14 +840,50 @@ def rewrite_variants(py, srcs, out, g, in_process=False, reuse=None):
             if rc:
                 tail = log.read_text(errors='replace').splitlines()[-20:]
                 raise Error(f'patch_nso.py exit code {rc} on {m} (variant {v}):\n' + '\n'.join(tail))
-            swap_in(vout, m, key)
+            finish_staging(vout, m, key)
             print(f'  {m} ({v}): done ({time.monotonic() - t0:.1f} s)', flush=True)
+    return parts
+
+
+FPS60_MAIN = False   # 3DECKER-NX: this app's launcher starts no game with VersionExtras.java's choices (DM_GAME_EXTRAS 0), so Prepare does not write the second main they need
+def rewrite_fps60(py, src, build, out, g, in_process=False, reuse=None):
+    """The main of a version in version_extras.py FPS60 once more, with its game's own patches, into <pack>/fps60/: for a game prepared without its profile, which starts
+    at 60 fps unless its player picked another rate (VersionExtras.java fps60, DM_PATCH_VARIANT=fps60). Its key names the pack's main and the patches it was made from. An extra: a rewrite of it that fails leaves
+    the game as it is. Returns the parts for swap_in, as rewrite"""
+    title, vout = version_extras.FPS60.get(build), out / 'fps60'
+    own = REPO / 'dm/games' / (title or '') / 'patches.py'
+    if shared_patches_only(g) != '1' or not title or title != g.id or not own.is_file():
+        shutil.rmtree(vout, ignore_errors=True)   # another version's, from before this one
+        return []
+    tag = f' variant=fps60 {hashlib.sha256(own.read_bytes()).hexdigest()[:16]}'
+    vout.mkdir(exist_ok=True)
+    key, kf = rewrite_key(src, g) + tag, vout / 'main.android.key'
+    if reuse != '0' and not module_problem(vout, 'main') and kf.is_file() and (have := kf.read_text().strip()) in [k + tag for k in rewrite_keys(src, g, out)]:
+        if have != key: write_key(vout, 'main', key)
+        shutil.rmtree(staging(vout, 'main'), ignore_errors=True)
+        print('  main (60 fps): unchanged, kept'); return []
+    if reuse != '0' and staged(vout, 'main', key): print('  main (60 fps): complete from an earlier run, kept'); return [(vout, 'main', key)]
+    shutil.rmtree(staging(vout, 'main'), ignore_errors=True)
+    stage('rewriting main for 60 fps')
+    t0, plain = time.monotonic(), rewriter_src(src, out, 'main')
+    if in_process: rc = rewrite_module_in_process(plain, vout, 'main', title, '0', None)
+    else:
+        with open(vout / 'rewrite_main.log', 'w') as f:
+            rc = subprocess.call([py, str(REPO / 'dm/tools/patch_nso.py'), str(plain), str(staging(vout, 'main')), 'main', '--target', 'android'],
+                                 env=child_env(DM_GAME=title, DM_SHARED_PATCHES_ONLY='0'), stdout=f, stderr=subprocess.STDOUT)
+    if rc:
+        shutil.rmtree(staging(vout, 'main'), ignore_errors=True)
+        print(f'[RED] main (60 fps): patch_nso.py exit code {rc} (fps60/rewrite_main.log): the game is prepared without it', flush=True); return []
+    finish_staging(vout, 'main', key)
+    print(f'  main (60 fps): done ({time.monotonic() - t0:.1f} s)', flush=True)
+    return [(vout, 'main', key)]
 
 
 VK_BUILD = REPO / 'dm/gfx/tools/vk_android_build.py'
 VK_BUILD_WIN = REPO / 'dm/gfx/tools/vk_android_win.py'   # vk_android_build.py with what Windows needs put around it (that file's header)
 SPLIT = REPO / 'dm/gfx/tools/shader_split.py'
 LIST_SEP = '\x1f'   # shader_split.py's list separator (path_list): the add-on roots it splits, any of which may hold a comma
+PAIR_LISTS = 'source-programs.tsv', 'stage-programs.tsv', 'source-programs.rule', 'film-networks.tsv', 'layout-shaders.tsv'   # beside the library: programs made before play, the search rule, film shaders and the 2D layouts' pixel shaders
 VK_LIB, VK_PREFIX = 'dmsh_vk.lib', 'v-'   # dmsh_abi_vk.h DMSH_VK_LIB_FILE / DMSH_VK_DIR_PREFIX
 
 
@@ -833,7 +1075,11 @@ def shader_work(a, work):
 def pack_shaders(a, g, work, out, vdir, parts=None, aoc=(), generated=False):
     """shaders/v-<V>/ in the pack: an up-to-date library from the cache (built there first when it is missing or stale, from the shader package, split from the dump
     first when there is none and --shader-pkg names none). → the library path in the pack, or None"""
-    require_shaders(g)   # an empty map without the profile's word for it is no library to pack
+    if generated and g.get('graphics') in ('vulkan', 'gl'):   # (split_android.py publish_none)
+        print('shaders: the game does not draw with NVN and brings its own: the pack needs no library')
+        return None
+    if not (generated and a.optional_shaders and g.table('split.tsv').is_file()):   # (a finished search that found none: the shader layer makes them in play)
+        require_shaders(g)   # an empty map without the profile's word for it is no library to pack
     if generated and asks_all(g):
         print('shaders: the search of this build found none: the pack is made without a library, and the game builds its shaders while it runs')
         return None
@@ -842,6 +1088,18 @@ def pack_shaders(a, g, work, out, vdir, parts=None, aoc=(), generated=False):
     dst = out / 'shaders' / name
     stage('checking the shader library')
     pkg = (a.shader_pkg or work / 'android-shaders' / 'pkg').resolve()
+    if getattr(a, 'split_zip', None):
+        import split_romfs, split_source
+        try:
+            source = split_romfs.shader_source(split_romfs.load(a.split_zip), parts[1])
+            with (lib / VK_LIB).open('rb') as stream:
+                digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+            # The pack's own library has no marker. The mount index beside it is written last, by the pack step that took the library: it names the volumes the library is of
+            own = lib == dst.resolve() and not (lib / '.split-source').is_file() and split_source.mounted(split_romfs.load(a.split_zip), out)
+            if not own and (lib / '.split-source').read_text() != source + ' ' + digest or not library_current(lib, g):
+                raise ValueError('stale library')
+        except (OSError, ValueError) as e:
+            raise StaleSplit(f'split source needs a fresh shader split and translation: {e}') from None
     if not library_current(lib, g):
         if a.optional_shaders:   # a code-only pack (the phone's Prepare for a game the shader layer covers): the game builds its shaders while it runs (android/SHADERS.md "Prepare without shaders")
             print(f'shaders: no current library in {cache} (--optional-shaders): the pack is made without one; the game builds its shaders at run time, or the shaders step makes the whole set')
@@ -878,24 +1136,28 @@ def pack_shaders(a, g, work, out, vdir, parts=None, aoc=(), generated=False):
         st = lib_stamp(lib); dmsh_chain.write_stamp(str(lib), st['game'], st['inputs'])
         if WINDOWS: write_lf(lib / dmsh_chain.STAMP, (lib / dmsh_chain.STAMP).read_text(encoding='utf-8'))   # written in text mode: CR LF there
     library_replaced = False
+    failed = lib / 'failed.tsv'   # the shaders the library was made without (vk_android_build.py DMSH_VK_PARTIAL): the launcher counts them. Before the library, which is not whole without it
+    if failed.is_file(): copy_file(failed, dst / 'failed.tsv.partial'); os.replace(dst / 'failed.tsv.partial', dst / 'failed.tsv')
+    else: (dst / 'failed.tsv').unlink(missing_ok=True)
     for f in (VK_LIB, dmsh_chain.STAMP):
         s_, d_ = lib / f, dst / f
-        if same_copy(s_, d_): continue   # by size, not by time: exFAT cannot keep a modification time
+        if same_copy(s_, d_): continue
         tmp = d_.with_name(f + '.partial')
         if f == VK_LIB: copy_counted(s_, tmp, 'copying the shader library into the pack')
         else: copy_file(s_, tmp)
+        pack_dump.settle()
         os.replace(tmp, d_)   # replace: Windows' rename does not take an existing name
         if f == VK_LIB: library_replaced = True
     if (lib / FAILED).is_file(): copy_file(lib / FAILED, dst / (FAILED + '.partial')); os.replace(dst / (FAILED + '.partial'), dst / FAILED)
     else: (dst / FAILED).unlink(missing_ok=True)   # an earlier library's
-    programs = pkg / 'source-programs.tsv'
-    dest = dst / programs.name
-    if programs.is_file():
-        tmp = dest.with_suffix('.partial')
-        shutil.copyfile(programs, tmp)
-        os.replace(tmp, dest)
-    elif library_replaced:
-        dest.unlink(missing_ok=True)
+    for name_ in PAIR_LISTS:
+        programs, dest = pkg / name_, dst / name_
+        if programs.is_file():
+            tmp = dest.with_name(name_ + '.partial')
+            shutil.copyfile(programs, tmp); pack_dump.settle()
+            os.replace(tmp, dest)
+        elif library_replaced:
+            dest.unlink(missing_ok=True)
     others = sorted(o.name for o in (out / 'shaders').iterdir() if o.name != name and o.name.startswith(VK_PREFIX) and o.is_dir())
     if others:   # kept: another APK (the test and the play app, an older build) may load one of them from this pack; delete by hand to save the space
         print(f'shaders: kept the libraries of other versions in {out / "shaders"}: {", ".join(others)} (about 350 MB each)')
@@ -1069,13 +1331,30 @@ def mod_sources(srcs, modules, replacements, patches, stage):
     return out
 
 
+def pack_profile(g, dest, generated, vdir, version):
+    # The generic host reads this copy for GetDisplayVersion. Keep the surveyed build rows
+    # used by the rewriter unchanged even if a NUP supplies a display string at pack time.
+    data = (g.dir / 'game.tsv').read_bytes()
+    source = pack_dump.nup.split(vdir) if generated else None
+    unknown = f'build\tv{version}\t?\t'.encode()
+    if source and unknown in data:
+        path, selector = source
+        if selector in ('base', 'program/1', f'update/{version}'):
+            display = pack_dump.nup.open_nup(path).display_version(selector)
+            if display:
+                row = f'build\tv{version}\t{display}\t'.encode()
+                data = b'\n'.join(line.replace(unknown, row, 1) if line.startswith(unknown) else line for line in data.split(b'\n'))
+    dest.write_bytes(data)
+
+
 def main():
     ap = argparse.ArgumentParser(description='Pack a dumped game for the Android launcher: its code modules rewritten with --target android, no RomFS')
-    ap.add_argument('game', type=Path, help='the game folder (base/exefs, base/romfs or an update\'s romfs, updates/<version>/, dlc/), or a .nup file')
+    ap.add_argument('game', type=Path, help='the game folder (base/exefs, base/romfs or an update\'s romfs, updates/<version>/, dlc/), a .nup file, or an .nx archive (extracted beside itself first, needs nxconvert)')
     ap.add_argument('--version', type=int, help='the update version to pack (default: the newest in updates/; 0 = the base game)')
-    ap.add_argument('--program', type=int, default=0, help='pack program n > 0 from a dump folder or program 1 from a paired NUP instead of the game '
+    ap.add_argument('--program', type=int, default=0, help='pack program n > 0 of a dump folder or a NUP instead of the game '
                                                             '(program 0): its own profile and pack folder; program 0\'s newest RomFS and the add-ons are named beside its own RomFS')
     ap.add_argument('--out', type=Path, help='the pack folder (default: <game folder>/../<title ID>-work/android-pack)')
+    ap.add_argument('--split-zip', type=Path, help='first .zip.001 volume, with a staged module index as the game argument')
     ap.add_argument('-j', type=int, default=2, help='modules rewritten at once (default 2)')
     ap.add_argument('--shader-cache', type=Path, help='the folder of Vulkan shader libraries v-<V>/ (default: <title ID>-work/android-shaders/lib, the <title ID>-work beside or holding the pack folder)')
     ap.add_argument('--shader-pkg', type=Path, help='the Switch shader package to build the library from, split from the dump into it when it is not there (default: <title ID>-work/android-shaders/pkg)')
@@ -1103,7 +1382,22 @@ def main():
         try: import capstone, lz4.block   # noqa: F401  (patch_nso.py needs both; checked here so a missing one fails before any work)
         except ImportError as e: raise Error(f'{e.name} is missing in {sys.executable}: see android/README.md for the environment') from None
         if capstone.cs_version()[0] != 5: raise Error(f'Capstone {capstone.__version__}: the rewriter needs Capstone 5')
-        app, vers, dlc = pack_dump.scan(folder)
+        split = None
+        if a.split_zip:
+            if modded or a.program or not a.out or folder.suffix.lower() != '.json':
+                raise Error('--split-zip requires a staged index.json and --out, without program or module overrides')
+            rfs()
+            import split_source
+            try:
+                app, ver, split = split_source.validate(folder, a.split_zip.absolute(), a.version, stage)
+            except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError, struct.error) as e:
+                raise Error(f'invalid split source: {e}') from None
+            vers, dlc = {ver: folder.parent}, {}
+        else:
+            if folder.suffix.lower() == '.nx' and folder.is_file():
+                import import_nx
+                folder = a.game = import_nx.dump_of(folder)
+            app, vers, dlc = pack_dump.scan(folder)
         a.dlc_count = len(dlc)   # for split_shaders' message (lacking_shaders): a dump without add-on content whose missing shaders come from files it does not have
         app0, conorig = app, None
         if a.program:   # program n > 0: its package program/<n> stands where a version folder would; program 0's newest RomFS is its "conorig"
@@ -1121,12 +1415,16 @@ def main():
             if (need := pack_dump.dlc_required_version(p)) > ver:
                 print(f'[RED] DLC {tid:016X} needs game version {need} or later (its content meta record); this pack is version {ver}: the game may not use it', flush=True)
         a.pack_ver = ver   # the version packed: the shaders only another version of the profile's shader_versions has may be lacking (may_lack)
-        if a.program: exe, romfs = vdir / 'exefs', vdir / 'romfs'
+        if split:
+            vdir = folder.parent
+            exe, romfs = vdir / 'exefs', rfs().Path(split.path / 'romfs')
+        elif a.program: exe, romfs = vdir / 'exefs', vdir / 'romfs'
         else:
             vdir = pack_dump.version_dir(folder, vers, ver)
             exe, romfs = pack_dump.version_part(folder, vers, ver, 'exefs'), pack_dump.version_part(folder, vers, ver, 'romfs')   # its own, else the base's
-        if not (exe / 'main.npdm').is_file() or not romfs.is_dir(): raise Error(f'{vdir}: no exefs/main.npdm and romfs (neither its own nor the base\'s)')
-        if (pid := pack_dump.program_id(exe / 'main.npdm')) != app: raise Error(f'{vdir}: program ID {pid:016X}, the base is {app:016X}')
+        if not split:
+            if not (exe / 'main.npdm').is_file() or not romfs.is_dir(): raise Error(f'{vdir}: no exefs/main.npdm and romfs (neither its own nor the base\'s)')
+            if (pid := pack_dump.program_id(exe / 'main.npdm')) != app: raise Error(f'{vdir}: program ID {pid:016X}, the base is {app:016X}')
         out = (a.out or folder.parent / f'{app:016X}-work' / 'android-pack').resolve()
         try: out.relative_to(REPO); raise Error(f'{out} is inside the repository: packs never go there')
         except ValueError: pass
@@ -1142,9 +1440,16 @@ def main():
             out.mkdir(parents=True, exist_ok=True)
         work = Path(mod_work.name) if modded else work_dir(out, app)
         title = f'{app:016X}'
-        profile = game.find_dir(title)
-        g = game.Game(profile) if (profile / 'game.tsv').is_file() else None
+        profile = game.prepared_dir(title)
+        if profile.parent in game.extra_dirs():
+            import android_profile
+            lost = android_profile.damaged(profile)   # (discover surveys it again)
+        else: lost = False
+        g = game.Game(profile) if (profile / 'game.tsv').is_file() and not lost else None
         generated = g is None or g.get('provisional', '') == '1'
+        if split:
+            try: split_source.verify_romfs(split, work, stage)
+            except (ValueError, OSError) as e: raise Error(f'split source verification failed: {e}') from None
         nros = {}
         nro_work = work   # the collected NROs go to the pack's work folder (work_dir), as the shaders (upstream 77f35219); a generated profile's may be NX_PACK_WORK
         if generated and modded: raise Error('code mods require a registered module layout')
@@ -1159,7 +1464,7 @@ def main():
                 stage('surveying the game modules and RomFS')
                 nros = collect_nros(exe, romfs, nro_work, a.in_process)
             try:
-                g = android_profile.discover(roots[0], app, ver, exe, romfs, (vdir, pack_dump.version_dir(folder, vers, 0)), nros, can_create=not a.keep_code)
+                g = android_profile.discover(roots[0], app, ver, exe, romfs, [r for v in (vdir, pack_dump.version_dir(folder, vers, 0)) for r in pack_dump.control_roots(v)], nros, can_create=not a.keep_code, split_index=folder if split else None)
             except android_profile.StaleSurvey as e:
                 print(f'[RED] {e}', file=sys.stderr, flush=True)
                 sys.exit(4)
@@ -1192,24 +1497,31 @@ def main():
         if a.keep_code:
             stage('checking the rewritten code')
             # each module needs its rewritten code and, written last by the rewrite, its key: a module without the key is a rewrite that did not finish (or one from before keys)
-            gaps = [f'{m} ({" and ".join(f for f in (f"{m}.patched.bin", f"{m}.android.key") if not (out / f).is_file())} missing)'
-                    for m in mods if not (out / f'{m}.patched.bin').is_file() or not (out / f'{m}.android.key').is_file()]
-            gaps += unfinished_nros(out)
+            gaps = unfinished(out, mods) + unfinished_nros(out)
+            if (out / SWAPPING).exists(): gaps.append(SWAPPING)
+            for v, names in variants(g) + [('fps60', ['main'])]:
+                gaps += unfinished(out / v, [m for m in names if (out / v / f'{m}.patched.bin').exists()])
             if gaps: raise Error(f'--keep-code: the rewrite step has not finished for {", ".join(gaps)} in {out}: run the rewrite step again')
             print('  modules kept as they are (--keep-code)')
         else:
             work = nro_work
             if not generated: nros = collect_nros(exe, romfs, nro_work, a.in_process)   # into the pack's work folder (work_dir), as the shaders, unless a generated profile names NX_PACK_WORK
+            is32 = (exe / 'main.npdm').is_file() and arm32_module.is_32bit(exe / 'main.npdm')
+            if generated and all((out / f'{m}.android.key').is_file() for m in mods): android_profile.refine_memory(g, out)   # a new survey: the earlier code plays with it until the swap
+            keep_nros(work / 'android-nro', out)
             try:
-                rewrite(sys.executable, srcs | nros, out, max(1, a.j), g, a.in_process, a.prepare_reuse)
-                rewrite_variants(sys.executable, srcs, out, g, a.in_process, a.prepare_reuse)   # game.tsv variant rows (a native 4:3 mod) into <pack>/<variant>/
+                if is32: parts = translate_32bit(srcs | nros, out, g, a.prepare_reuse)
+                else: parts = rewrite(sys.executable, srcs | nros, out, max(1, a.j), g, a.in_process, a.prepare_reuse)
+                if not is32: parts += rewrite_variants(sys.executable, srcs, out, g, a.in_process, a.prepare_reuse)   # game.tsv variant rows (a native 4:3 mod) into <pack>/<variant>/
+                try: parts += rewrite_fps60(sys.executable, srcs['main'], ids['main'], out, g, a.in_process, a.prepare_reuse) if FPS60_MAIN and 'main' in srcs and not is32 else []
+                except OSError as e: shutil.rmtree(out / 'fps60', ignore_errors=True); print(f'[RED] main (60 fps): {e}: the game is prepared without it', flush=True)   # no room for it
             finally: shutil.rmtree(out / '.nup-src', ignore_errors=True)   # the module copies a NUP game's rewrite read (rewriter_src)
-            place_nros(work / 'android-nro' if nros else None, out)
+            swap_in(out, parts, collected_nros(work))   # a manifest of refused modules has no files to rewrite
         if generated and not a.keep_code: android_profile.refine_memory(g, out)
         if a.code_only: print(f'done: the modules in {out} (--code-only: pack.tsv and the shaders unchanged)'); return
         if a.keep_code:
             coll = collected_nros(nro_work)   # the collected NROs the keys were made from, when this machine collected them (the pack's work folder, as collect_nros)
-            upgrade_keys(srcs | {n: coll / f'{n}.nro' for n in pack_nros(out) if coll and (coll / f'{n}.nro').is_file()}, out, g, require_current=generated)   # before the copy below replaces the game.tsv an earlier key was made with (a rewrite run did it in rewrite)
+            upgrade_keys(srcs | {n: coll / f'{n}.nro' for n in pack_nros(out) if coll and (coll / f'{n}.nro').is_file()}, out, g, require_current=generated or bool(split))   # before the copy below replaces the game.tsv an earlier key was made with (a rewrite run did it in rewrite)
         place_cheats(g, out)
         # A paired program splits program zero's RomFS (conorig) and add-ons with its own main. Generated profiles also scan the RomFS beside that main.
         # The add-ons go by the program's ID, not by --program: a dump whose base/ is program 1 itself (its exefs, program 0's RomFS beside it) splits them too
@@ -1223,29 +1535,36 @@ def main():
                 dst.mkdir(parents=True)
                 shaders = dst / VK_LIB
                 copy_counted(lib / VK_LIB, shaders, 'copying the shader library into the pack')
-                for filename in (dmsh_chain.STAMP, 'source-programs.tsv'):
-                    if (lib / filename).is_file(): copy_file(lib / filename, dst / filename)
+                for filename in (dmsh_chain.STAMP, *PAIR_LISTS):
+                    from_ = next((d / filename for d in (a.shader_pkg, lib) if d and (d / filename).is_file()), None)   # the list of a search made for this pack first
+                    if from_: copy_file(from_, dst / filename)
                 if not (dst / dmsh_chain.STAMP).is_file(): dmsh_chain.write_stamp(str(dst), g.id, dmsh_chain.inputs(g))
             elif not a.optional_shaders or lib and (lib / VK_LIB).is_file():
                 raise Error('code mods need the normal pack shader library via --shader-cache, or --no-shaders')
         else:
             shaders = None if a.no_shaders else pack_shaders(a, g, work, out, vdir, (conorig, exe) if a.program else (romfs, exe), pack_dump.split_addons(app, dlc), generated=generated)
         profile_tmp = out / 'game.tsv.partial'
-        shutil.copyfile(g.dir / 'game.tsv', profile_tmp); os.replace(profile_tmp, out / 'game.tsv')
+        pack_profile(g, profile_tmp, generated, vdir, ver); pack_dump.settle(); os.replace(profile_tmp, out / 'game.tsv')
         scenes = scene_overlays(g, romfs, out)
-        top = folder.parent if pack_dump.nup.is_nup(folder) else folder   # a NUP file's paths are `<name>.nup:<package>/...`, relative to its folder
+        top = split.path.parent if split else folder.parent if pack_dump.nup.is_nup(folder) else folder
         rel = lambda p: p.relative_to(top).as_posix()
+        # the launcher offers the DLSS upscaler's choices from the first start on (VersionExtras.dlss); only a title of the Switch 2 (040...) can have it
+        dlss = f'{app:016X}'.startswith('04') and any(uses_dlss((out / f'{m}.patched.bin').read_bytes()) for m in mods if m not in ('rtld', 'sdk'))
         rows = [('format', str(FORMAT)), ('title_id', f'{app:016X}'), ('name', g.get('name', '')), ('version', str(ver)), ('target', 'android'),
                 ('modules', ' '.join(mods)), *[('build', f'{m}={ids[m]}') for m in mods],
                 *[('source_build', r[0]) for r in g.values('source_build') if generated], ('romfs', rel(romfs)),
                 *[('aoc', f'{pack_dump.dlc_index(tid, app)}\t{rel(p)}') for tid, p in sorted(dlc.items())],
                 # program n > 0: which program it is, the application (its save and add-ons), and each program index's RomFS (DM_ROMFS_PROGRAM_<i>: 0 is the game's, "conorig")
                 *([('program', str(a.program)), ('application', f'{app0:016X}'), ('romfs_program', f'0\t{rel(conorig)}'), ('romfs_program', f'{a.program}\t{rel(romfs)}')] if a.program else []),
-                *([('shaders', shaders.relative_to(out).as_posix())] if shaders else []), *[('scene_res', f'{n}\t{p}') for n, p in scenes], ('packer', commit()), *([('made_by', a.made_by)] if a.made_by else [])]
+                *([('shaders', shaders.relative_to(out).as_posix())] if shaders else []), *[('scene_res', f'{n}\t{p}') for n, p in scenes], *([('dlss', '1')] if dlss else []), ('packer', commit()), *([('made_by', a.made_by)] if a.made_by else [])]
         stage('writing the pack\'s list of files')
+        if split:
+            try: split_source.write_mount(split, out)
+            except (ValueError, OSError) as e: raise Error(str(e)) from None
         place_prewarm(g, out, ver, ids)
         tmp = out / 'pack.tsv.partial'
         write_lf(tmp, ''.join(f'{k}\t{v}\n' for k, v in rows)); os.replace(tmp, out / 'pack.tsv')
+        pack_dump.settle()   # the pack is whole on storage before the job says so
         if mod_work is not None:
             mod_work.cleanup()
             mod_work = None

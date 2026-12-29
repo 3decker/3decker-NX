@@ -219,6 +219,7 @@ def ext1(name, xs):
     if name in ('Sin', 'Cos'): x = f(0); return r32(getattr(math, name.lower())(x)) if math.isfinite(x) else 0x7fc00000
     if name in ('Trunc', 'Floor', 'Ceil'):
         x = f(0); return r32(float(getattr(math, name.lower())(x))) if math.isfinite(x) else xs[0]
+    if name == 'RoundEven': x = f(0); return r32(math.copysign(round(x), x)) if math.isfinite(x) else xs[0]
     if name == 'Fract': x = f(0); return r32(x - math.floor(x)) if math.isfinite(x) else 0x7fc00000
     if name == 'SMax': return xs[0] if s32(xs[0]) >= s32(xs[1]) else xs[1]
     if name == 'SMin': return xs[0] if s32(xs[0]) <= s32(xs[1]) else xs[1]
@@ -226,6 +227,7 @@ def ext1(name, xs):
     if name == 'UMin': return min(xs[0], xs[1])
     if name == 'SAbs': return abs(s32(xs[0])) & M32
     if name == 'FindUMsb': return (xs[0].bit_length() - 1) & M32 if xs[0] else M32
+    if name == 'FindSMsb': return ext1('FindUMsb', [xs[0] ^ M32 if xs[0] >> 31 else xs[0]])
     if name == 'FindILsb': return ((xs[0] & -xs[0]).bit_length() - 1) & M32 if xs[0] else M32
     raise Unsupported('GLSL.std.450 ' + name)
 
@@ -376,6 +378,7 @@ class Lane:
             x, f = V(a[1]), UN[op]
             return tuple(f(p) for p in x) if isinstance(x, tuple) else f(x)
         if op == 'OpUMulExtended': p = V(a[1]) * V(a[2]); return (p & M32, p >> 32 & M32)
+        if op == 'OpSMulExtended': p = s32(V(a[1])) * s32(V(a[2])); return (p & M32, p >> 32 & M32)
         if op == 'OpBitFieldUExtract': x, o, c = V(a[1]), V(a[2]), V(a[3]); return x >> o & ((1 << c) - 1) if c else 0
         if op == 'OpBitFieldSExtract':
             x, o, c = V(a[1]), V(a[2]), V(a[3])

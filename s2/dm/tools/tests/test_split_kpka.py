@@ -69,8 +69,8 @@ class Kpka(unittest.TestCase):
     def test_cut_tables_are_named(self):
         whole, hashes = pak(0x60, 2), 16 + 0x30
         blocks = hashes + 8 + 2 * 16
-        for size, table in ((10, 'header'), (hashes - 1, 'entry table'), (hashes + 4, 'hash table'), (blocks - 1, 'hash table'), (blocks + 4, 'block table'), (blocks + 8 + 15, 'block table')):
-            with self.subTest(size=size), self.assertRaisesRegex(SystemExit, f'ends inside its {table}'): self.read(whole[:size])
+        for size, table in ((10, 'truncated PAK header'), (hashes - 1, 'truncated PAK index'), (hashes + 3, 'truncated PAK hash table'), (blocks - 1, 'truncated PAK hash table'), (blocks + 4, 'truncated PAK block table'), (blocks + 8 + 15, 'invalid PAK blocks')):
+            with self.subTest(size=size), self.assertRaisesRegex(SystemExit, table): self.read(whole[:size])
 
     def test_first_bytes_are_read_without_the_whole_entry(self):
         """3DECKER-NX: an entry's magic from its first piece, stored, deflate or zstd (every entry of the game is asked for it)"""
@@ -78,6 +78,7 @@ class Kpka(unittest.TestCase):
         for comp, s in enumerate((data, z.compress(data) + z.flush(), ss.zstd_mod().compress(data))):
             class Counted:
                 read = 0
+                def __len__(self): return len(s)
                 def __getitem__(self, k): self.read += k.stop - k.start; return s[k]
             d = Counted(); e = (1, 0, len(s), len(data), comp)
             self.assertEqual(ss.kpka_data(d, e, 4), data[:4]); self.assertLess(d.read, 200 << 10, comp)

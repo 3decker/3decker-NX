@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 import zlib
 from pathlib import Path
 from unittest import mock
@@ -25,7 +26,7 @@ if _had is None: del os.environ['DM_GAME']
 else: os.environ['DM_GAME'] = _had
 zstd = ss.zstd_mod()
 
-SPH1 = {'vs': 1 | 3 << 5 | 1 << 10, 'ps': 2 | 3 << 5 | 5 << 10}   # NVN SPH word 0: type, version 3, shader type
+SPH1 = {'vs': 1 | 3 << 5 | 1 << 10, 'ps': 2 | 3 << 5 | 5 << 10, 'gs': 1 | 3 << 5 | 4 << 10}   # NVN SPH word 0: type, version 3, shader type
 SPH2 = {'vs': 1 | 4 << 5 | 1 << 10, 'ps': 2 | 4 << 5 | 5 << 10}   # NVN2's, version 4 (Metroid Prime 4: Beyond's)
 
 
@@ -221,7 +222,349 @@ class Generation(unittest.TestCase):
             self.assertEqual((found_keys(ss.generic_programs(d, '/u.arc')[0]), ss.generic_programs(d, '/u.arc')[1]), (keys(two), None))
 
 
+def zip_nvn2(st, tag, **kwargs):
+    ctl, code = nvn2(st, tag, **kwargs)
+    ctl = bytearray(ctl)
+    struct.pack_into('<I', ctl, 0x38, len(code))
+    struct.pack_into('<I', ctl, 0x40, len(code))
+    return bytes(ctl), code
+
+
+def zip_bahs(ctl, code):
+    """One NVN2 program with its own control and 256-byte aligned code region."""
+    d = bytearray(0x400)
+    d[:4] = b'BAHS'
+    struct.pack_into('<II', d, 0x18, len(code), len(d))
+    struct.pack_into('<IIIi', d, 0x100, 0, 0, len(ctl), 0x68)
+    d[0x168:0x168 + len(ctl)] = ctl
+    return bytes(d) + code
+
+
+class ZipRecords(unittest.TestCase):
+    def scan(self, members, gen, generic=True, prefix=b''):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'data'
+            with path.open('wb') as stream:
+                stream.write(prefix)
+                with zipfile.ZipFile(stream, 'w', zipfile.ZIP_DEFLATED) as z:
+                    for i, data in enumerate(members): z.writestr(str(i), data)
+            with mock.patch.object(ss, 'GENERIC', generic), mock.patch.dict(os.environ, DM_SPLIT_NVN=gen):
+                jobs, files = ss.scan_jobs([(str(path), 'data')])
+                self.assertFalse(files)
+                names = tuple(n for _, _, (_, ns) in jobs for n in ns)
+                self.assertEqual(len(names), len(members))
+                _, found, pairs, extra = ss.scan_file((str(path), 'data', (ss.ZIP, names)))
+                self.assertEqual(extra, {})
+                return set(found), pairs
+
+    def test_whole_records_keep_each_pair_and_only_the_selected_generation(self):
+        for gen, make, other in (('1', nvn1, zip_nvn2), ('2', zip_nvn2, nvn1)):
+            v, p, q, c = make('vs', 1), make('ps', 2), make('ps', 3), make('cs', 4, n=0x200)
+            members = [record([v, p], 16), record([v, q], 16), record([c]), record([other('vs', 5), other('ps', 6)])]
+            for prefix in (b'', ss.VZIP):
+                with self.subTest(gen=gen, prefix=prefix):
+                    self.assertEqual(self.scan(members, gen, prefix=prefix),
+                                     (keys([v, p, q, c]), {(ss.skey(*v), ss.skey(*ps)) for ps in (p, q)}))
+            self.assertEqual(self.scan(members, gen, generic=False), (set(), set()))
+
+    def test_partial_or_invalid_record_is_not_a_zip_program(self):
+        stages = [zip_nvn2('vs', 1), zip_nvn2('ps', 2)]
+        good = record(stages)
+        wrong_stage = record([(stages[0][0], stages[1][1]), stages[1]])
+        embedded = good[:64] + b'BTCDBTCD' + good[72:]
+        self.assertEqual(self.scan([good[:-1], b'x' + good, good + b'x', wrong_stage, embedded, record([zip_nvn2('cs', 7)])[:-1]], '2'),
+                         (set(), set()))
+        self.assertEqual(self.scan([record([nvn1('vs', 1), stages[1]])], ''), (set(), set()))
+
+    def test_instruction_and_compute_control_bounds(self):
+        ctl, code = zip_nvn2('vs', 1)
+        for length in (0, 0x80, len(code) + 16):
+            invalid = ctl[:0x38] + struct.pack('<I', length) + ctl[0x3c:]
+            with self.subTest(length=length):
+                self.assertEqual(self.scan([record([(invalid, code), zip_nvn2('ps', 2)])], '2'), (set(), set()))
+        self.assertEqual(self.scan([record([zip_nvn2('cs', 3, own=0x68)])], '2'), (set(), set()))
+        ctl, code = nvn1('cs', 4, n=0x120)
+        self.assertEqual(self.scan([record([(ctl, code[:0x34] + b'x' + code[0x35:])]), record([nvn1('cs', 0)])], '1'), (set(), set()))
+
+    def test_structured_reader_wins_in_either_member_order(self):
+        from dm.tools.tests.test_split_targeted import bnsh
+        ctl, code = nvn1('vs', 73, own=0x900)
+        pixel = nvn1('ps', 74)
+        named = bnsh((ctl, code), pixel)
+        raw = record([(ctl[:-1] + b'\1', code)])   # same key, different signature
+        pair = (ss.skey(ctl, code), ss.skey(*pixel))
+        for members in ([raw, named], [named, raw]):
+            with contextlib.redirect_stdout(io.StringIO()) as log:
+                self.assertEqual(self.scan(members, '1'), (set(pair), {pair}))
+                self.assertIn('this copy is left out', log.getvalue())
+
+    def check_partitions(self, members, stages, expected, programs=()):
+        # Keep the names stable when reversing the ZIP directory. Exercise the actual jobs, not a flattened member list.
+        pair_counts = {(ss.skey(*v), ss.skey(*p)): 1 for v, p in expected}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(ss, 'GENERIC', True), mock.patch.dict(os.environ, DM_SPLIT_NVN='1'):
+            path = Path(tmp) / 'data.zip'
+            for order in (members, members[::-1]):
+                with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
+                    for name, data in order: z.writestr(name, data)
+                for parts in (1, 2, 64):
+                    with self.subTest(first=order[0][0], parts=parts), contextlib.redirect_stdout(io.StringIO()):
+                        jobs, _ = ss.zip_jobs([(str(path), 'data')], parts=parts)
+                        if parts != 2: self.assertEqual(len(jobs), 1 if parts == 1 else len(members))
+                        t = ss.split_tables([], jobs, [], [], 1, {}, {}, None)
+                        self.assertFalse(t['bad'])
+                        self.assertEqual(set(t['keys']), keys(stages))
+                        self.assertEqual(t['pairs'].splitlines()[1:], ['\t'.join(pair) for pair in sorted(pair_counts)])
+                        self.assertEqual(t['source_pairs'], pair_counts)
+                        self.assertEqual(t['stage_programs'], {p: 1 for p in programs})
+                        self.assertEqual(t['pso'].splitlines()[1:], [])
+                        for s in expected[0]:
+                            self.assertIn('#BNSH@', t['keys'][ss.skey(*s)][0])
+
+    def test_rejected_copy_cannot_supply_either_end_of_a_pair(self):
+        from dm.tools.tests.test_split_targeted import bnsh
+        v, p = nvn1('vs', 73, own=0x900), nvn1('ps', 74, own=0x900)
+        named = ('named', bnsh(v, p))
+        for i, other in enumerate((nvn1('ps', 75), nvn1('vs', 76))):
+            ctl, code = (v, p)[i]
+            rejected = (ctl[:-1] + b'\1', code)
+            program = [rejected, other] if i == 0 else [other, rejected]
+            self.check_partitions([named, ('raw', record(program))], [v, p, other], [(v, p)])
+
+    def test_matching_raw_variations_survive_a_collision_across_jobs(self):
+        from dm.tools.tests.test_split_targeted import bnsh
+        v = nvn1('vs', 73, own=0x900)
+        p, q, r = (nvn1('ps', i) for i in (74, 75, 76))
+        bad = (v[0][:-1] + b'\1', v[1])
+        members = [('bad', record([bad, r])), ('good', record([v, q])), ('named', bnsh(v, p))]
+        self.check_partitions(members, [v, p, q, r], [(v, p), (v, q)])
+
+    def test_only_the_matching_geometry_program_survives_across_jobs(self):
+        from dm.tools.tests.test_split_targeted import bnsh
+        v = nvn1('vs', 73, own=0x900)
+        p, q, g = nvn1('ps', 74), nvn1('ps', 75), nvn1('gs', 76)
+        bad = (v[0][:-1] + b'\1', v[1])
+        members = [('bad', record([bad, g, p])), ('good', record([v, g, q])), ('named', bnsh(v, p))]
+        program = ss.skey(*v), ss.skey(*g), '0', '0', ss.skey(*q)
+        self.check_partitions(members, [v, g, p, q], [(v, p), (v, q)], [program])
+
+    def test_matching_loose_single_stage_keeps_its_original_source(self):
+        from dm.tools.tests.test_split_targeted import bnsh
+        v, p = nvn1('vs', 73), nvn1('ps', 74)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(ss, 'GENERIC', True), mock.patch.dict(os.environ, DM_SPLIT_NVN='1'):
+            files = []
+            for rel, data in [('loose', record([v])), ('named', bnsh(v, p))]:
+                path = Path(tmp) / rel
+                path.write_bytes(data)
+                files.append((str(path), rel))
+            with contextlib.redirect_stdout(io.StringIO()):
+                t = ss.split_tables([], [], files, [], 1, {}, {}, None)
+            self.assertFalse(t['bad'])
+            self.assertIn('/loose#FOUND@', t['keys'][ss.skey(*v)][0])
+            self.assertEqual(t['source_pairs'], {(ss.skey(*v), ss.skey(*p)): 1})
+
+    def test_only_matching_sources_count_after_resume(self):
+        from dm.tools.tests.test_split_targeted import bnsh
+        v = nvn1('vs', 73, own=0x900)
+        p, q = nvn1('ps', 74), nvn1('ps', 75)
+        bad = (v[0][:-1] + b'\1', v[1])
+        good, wrong = record([v, q]), record([bad, q])
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(ss, 'GENERIC', True), mock.patch.dict(os.environ, DM_SPLIT_NVN='1'):
+            jobs = []
+            # 'a' needs the second copy to be confirmed, 'b' has no matching observation, 'c' supplies the pair twice.
+            for rel, parts in [('a', [wrong, good]), ('b', [wrong]), ('c', [good, good]), ('d', [bnsh(v, p)])]:
+                path = Path(tmp) / rel
+                with zipfile.ZipFile(path, 'w') as z:
+                    for i, data in enumerate(parts): z.writestr(str(i), data)
+                jobs.extend(ss.zip_jobs([(str(path), rel)], parts=64 if rel == 'c' else 1)[0])
+            with contextlib.redirect_stdout(io.StringIO()):
+                for warm in (False, True):
+                    cache = ss.ScanCache(Path(tmp) / 'cache', 'same-jobs')
+                    self.assertEqual(len(cache.have), len(jobs) if warm else 0)
+                    t = ss.split_tables([], jobs, [], [], 1, {}, {}, cache)
+                    self.assertFalse(t['bad'])
+                    self.assertEqual(t['source_pairs'], {(ss.skey(*v), ss.skey(*p)): 1, (ss.skey(*v), ss.skey(*q)): 2})
+
+    def compute_splits(self, members):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(ss, 'GENERIC', True), mock.patch.dict(os.environ, DM_SPLIT_NVN='2'):
+            for order in (members, members[::-1]):
+                for mode in ('one', 'ranges', 'files'):
+                    paths = []
+                    for group in ([[m] for m in order] if mode == 'files' else [order]):
+                        path = Path(tmp) / (group[0][0] + '.zip')
+                        with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
+                            for name, data in group: z.writestr(name, data)
+                        paths.append((str(path), path.name))
+                    jobs, _ = ss.zip_jobs(paths, parts=64 if mode == 'ranges' else 1)
+                    self.assertEqual(len(jobs), 1 if mode == 'one' else len(order))
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        yield jobs
+
+    def test_structured_compute_layout_wins_across_files_and_ranges(self):
+        ctl, code = zip_nvn2('cs', 33, n=0x100, own=0xe0)
+        key = ss.skey(ctl, code)
+        other = ctl[:0x58] + struct.pack('<I', 64) + ctl[0x5c:]
+        self.assertEqual(key, ss.skey(other, code))
+        for chosen, raw in ((other, [ctl]), (ctl, [other]), (ctl, [ctl, other]), (other, [ctl, other])):
+            members = [(f'raw{i}', record([(c, code)])) for i, c in enumerate(raw)] + [('named', zip_bahs(chosen, code))]
+            for jobs in self.compute_splits(members):
+                t = ss.split_tables([], jobs, [], [], 1, {}, {}, None)
+                self.assertFalse(t['bad'])
+                self.assertIn('#BAHS@', t['keys'][key][0])
+                self.assertEqual(t['keys'][key][2:4], (chosen, code))
+                self.assertEqual({v[2] for v in t['compute_variants'][key]}, {ctl, other})
+
+    def test_equal_priority_compute_layouts_cannot_publish_an_arbitrary_record(self):
+        ctl, code = zip_nvn2('cs', 33, n=0x100, own=0xe0)
+        key = ss.skey(ctl, code)
+        for at in (0x58, 0x5c, 0x60, 0x64, 0xa9, 0xaa, 0xb1, 0xb2, 0xb3, 0xb4, 0xb5, 0xba, 0xbb):
+            other = ctl[:at] + bytes([ctl[at] + 1]) + ctl[at + 1:]
+            for encode in (lambda c, k: record([(c, k)]), zip_bahs):
+                members = [('a', encode(ctl, code)), ('b', encode(other, code))]
+                for jobs in self.compute_splits(members):
+                    if encode is not zip_bahs:
+                        # Left out and reported: neither record is picked, and the other shaders are kept
+                        t = ss.split_tables([], jobs, [], [], 1, {}, {}, None)
+                        self.assertNotIn(key, t['keys'])
+                        self.assertNotIn(key, t['facts'])
+                        self.assertEqual(len(t['bad']), 1)
+                        self.assertIn(f'ambiguous NVN2 compute layouts for key {key}', t['bad'][0])
+                        continue
+                    t = ss.split_tables([], jobs, [], [], 1, {}, {}, None)
+                    self.assertNotIn(key, t['keys'])
+                    self.assertEqual(len(t['keys']), 2)
+                    for c in (ctl, other):
+                        self.assertEqual(t['keys'][ss.compute_key(key, c)][2:4], (c, code))
+
+    def test_compute_layouts_in_main_and_dumps(self):
+        ctl, code = zip_nvn2('cs', 33, n=0x100)
+        other = ctl[:0x58] + struct.pack('<I', 1) + ctl[0x5c:]
+        a = ('/main/a', 'cs', ctl, code)
+        b = ('/main/b', 'cs', other, code)
+        saved = [('/nvn_shdump/a', *a[1:]), ('/nvn_shdump/b', *b[1:])]
+        with mock.patch.object(ss, 'GENERIC', True):
+            for main, dumps in (([a, b, a], []), ([a], saved), ([], saved)):
+                # The last copy still wins within a layout. Both layouts survive merging.
+                first = ss.last_entries(main)
+                t = ss.split_tables([('main', first, set(), {})], [], [], dumps, 1, {}, {}, None)
+                self.assertEqual(set(t['keys']), {ss.skey(c, code, True) for c in (ctl, other)})
+                if main: self.assertEqual(t['keys'][ss.skey(ctl, code, True)][0], a[0])
+
+    def test_structured_layout_package_reorder(self):
+        import prepare_shaders as prep
+        from test_vk_android_locate import NS as vk
+        ctl, code = zip_nvn2('cs', 33, n=0x100, own=0xe0)
+        base = ss.skey(ctl, code)
+        other = ctl[:0x58] + struct.pack('<I', 1) + ctl[0x5c:]
+        members = [('a', zip_bahs(ctl, code)), ('b', zip_bahs(other, code))]
+        borrowed = vk['borrow_key']((0, 0))
+        self.assertEqual(vk['record_key'](ss.package_record(ctl, code), borrowed), base)
+        expected = None
+        for jobs in self.compute_splits(members):
+            t = ss.split_tables([], jobs, [], [], 1, {}, {}, None)
+            self.assertNotIn(base, t['keys'])
+            self.assertEqual(len(t['keys']), 2)
+            if expected is not None: self.assertEqual(t['facts'], expected)
+            expected = t['facts']
+            with tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                pkg = d / 'pkg'
+                ss.write_outputs(t, pkg, *(d / k for k in ('map', 'facts', 'pairs', 'extra')))
+                rows = {(row[0], row[1]): row for row in t['rows']}
+                self.assertEqual(set(prep.record_hashes(pkg, rows)), set(t['keys']))
+                files = {}
+                for path in pkg.glob('*.bin'):
+                    files[path.name] = [b'BTCDBTCD' + r for r in path.read_bytes().split(b'BTCDBTCD')[1:]]
+                loc = {}
+                for (name, i), row in rows.items():
+                    key = row[3]
+                    rec = files[name][i]
+                    self.assertEqual(vk['record_key'](rec, borrowed), key)
+                    self.assertEqual(ss.compute_key(base, rec[-len(ctl):]), key)
+                    loc[key] = ('cs_wrong.bin', i)
+                found, bad = vk['locate'](list(loc), loc, files, borrowed)
+                self.assertEqual(bad, [])
+                self.assertEqual(found, {row[3]: off for off, row in rows.items()})
+                self.assertEqual(vk['locate']([base], {base: ('cs_wrong.bin', 0)}, files, borrowed)[0], {})
+                self.assertIn('"local":[1,1,1]', t['facts'])
+                self.assertIn('"local":[32,1,1]', t['facts'])
+
+    def test_selected_compute_layout_keeps_its_code(self):
+        import shader_seed as seed
+        ctl, code = zip_nvn2('cs', 33, n=0x100, own=0xe0)
+        base = ss.skey(ctl, code)
+        other = ctl[:0x58] + struct.pack('<I', 1) + ctl[0x5c:]
+        a, b = ss.compute_key(base, ctl), ss.compute_key(base, other)
+        members = [('a', zip_bahs(ctl, code)), ('b', zip_bahs(other, code))]
+        with mock.patch.object(ss, 'KEEP', {b}):
+            for jobs in self.compute_splits(members):
+                t = ss.split_tables([], jobs, [], [], 1, {}, {}, None)
+                self.assertFalse(t['keys'][a][4][2])
+                self.assertTrue(t['keys'][b][4][2])
+                self.assertEqual(t['keys'][b][3], code)
+        with mock.patch.object(ss, 'GENERIC', True):
+            found = ss.Shaders()
+            found.extend([('a', 'cs', ctl, code), ('b', 'cs', other, code)])
+            seed.include_layouts(found.uniq, {b})
+            self.assertEqual(seed.record(b, found.uniq[b]), (other[:0xd8], code))
+            self.assertIsNone(seed.record(a, found.uniq[b]))
+
+    def test_compute_layout_key_bounds(self):
+        ctl, code = zip_nvn2('cs', 33, n=0x100, own=0xe0)
+        base = ss.skey(ctl, code)
+        a = ctl[:0x64] + b'\x01' + ctl[0x65:]
+        b = ctl[:0x64] + b'\x10' + ctl[0x65:-1] + b'x'
+        self.assertEqual(ss.compute_key(base, a), ss.compute_key(base, b))
+        for bad in (ctl[:0xbb], ctl[:0x56] + b'\x00' + ctl[0x57:], ctl[:0x58] + bytes(4) + ctl[0x5c:], ctl[:0x64] + b'\xff' * 4 + ctl[0x68:]):
+            self.assertIsNone(ss.compute_key(base, bad))
+        self.assertIsNone(ss.compute_key(base, nvn1('cs', 1)[0]))
+
+    def test_compute_padding_and_equivalent_shared_sizes_are_not_variants(self):
+        ctl, code = zip_nvn2('cs', 33, n=0x100, own=0xe0)
+        a = ctl[:0x64] + b'\x01' + ctl[0x65:]
+        b = ctl[:0x64] + b'\x10' + ctl[0x65:-1] + b'x'
+        for jobs in self.compute_splits([('a', record([(a, code)])), ('b', record([(b, code)]))]):
+            t = ss.split_tables([], jobs, [], [], 1, {}, {}, None)
+            self.assertFalse(t['bad'])
+            self.assertEqual(len(t['keys']), 1)
+            self.assertIn('"shared":16', t['facts'])
+            self.assertFalse(t.get('compute_variants'))
+
+    def test_raw_compute_controls_share_one_code_area(self):
+        ctl, code = zip_nvn2('cs', 33, n=0x100, own=0xe0)
+        other = ctl[:0x58] + struct.pack('<I', 64) + ctl[0x5c:]
+        jobs = self.compute_splits([('a', record([(ctl, code)])), ('b', record([(other, code)]))])
+        with contextlib.closing(jobs):
+            (path, rel, (_, names)), = next(jobs)
+            out = []
+            ss.zip_shaders(path, rel, names, out)
+            self.assertEqual([v[2] for v in out], [ctl, other])
+            self.assertIs(out[0][3], out[1][3])
+
+    def test_last_control_with_extra_data_and_bounded_tail_probe(self):
+        cs = nvn1('cs', 81, n=0x120, own=0xffff, extra=0xffff)
+        self.assertEqual(self.scan([record([cs])], '1'), (keys([cs]), set()))
+        with mock.patch.object(ss, 'gen_loose', side_effect=AssertionError):
+            self.assertEqual(self.scan([ss.CTL_MAGIC + bytes(0x20000)], '1'), (set(), set()))
+
+    def test_glslc_still_uses_its_reader(self):
+        from dm.tools.tests.test_unity_text_glslc import glslc_output
+        data = b'NVSB' + bytes(0x5c) + glslc_output()
+        expected = {ss.skey(ctl, code) for _, _, ctl, code in ss.glslc_shaders(data, 'program')}
+        self.assertEqual(len(expected), 1)
+        with mock.patch.object(ss, 'gen_loose', side_effect=AssertionError):
+            for generic in (False, True):
+                self.assertEqual(self.scan([data], '1', generic), (expected, set()))
+
+
 class Adding(unittest.TestCase):
+    def test_adding_to_a_scan_hashes_each_copy_once(self):
+        a = zip_nvn2('cs', 33)
+        copies = [(f'/w#FOUND@{i}', 'cs', *a) for i in range(3)]
+        with mock.patch.object(ss, 'skey', wraps=ss.skey) as key, mock.patch.object(ss, 'shader_sig', wraps=ss.shader_sig) as sig:
+            found = ss.gen_add(ss.Shaders(), copies)
+            self.assertEqual((len(found), len(found.uniq)), (3, 1))
+            self.assertEqual((key.call_count, sig.call_count), (3, 3))
+
     def test_each_variation_keeps_its_pairs(self):
         a, b, c = nvn2('vs', 71), nvn2('ps', 72), nvn2('ps', 73)
         progs, _ = ss.generic_programs(zstd.compress(record([a, b])) + zstd.compress(record([a, c])), '/v.bin')
@@ -311,6 +654,19 @@ class ScanFile(unittest.TestCase):
     def bad_pak(self):   # an RFRM PACK whose ADIR has entries of a size rfrm_shaders does not know, holding a zstd record
         adir = b'ADIR' + struct.pack('<QIII', 4 + 44, 1, 0, 0) + struct.pack('<I', 1) + bytes(44)
         return rfrm(b'PACK', []) + adir + zstd.compress(record(self.prog))
+
+    def test_archive_leftovers_keep_the_readers_result(self):
+        from dm.tools.tests.test_split_targeted import bnsh, sarc
+        v, p = nvn1('vs', 1), nvn1('ps', 2)
+        for count in (1, 89):
+            # The second member has controls but no code. Leave its first control clear of the first member's code.
+            others = bytes(512) + b''.join(nvn1('vs', 3 + i)[0] for i in range(count))
+            data = sarc([(b'stages', bnsh(v, p)), (b'other', others)])
+            with self.subTest(count=count):
+                (_, found, pairs, extra), note = self.scan(data, 'pack.sarc', True)
+                self.assertEqual((set(found), pairs, extra), (keys([v, p]), {(ss.skey(*v), ss.skey(*p))}, {}))
+                self.assertEqual(note, '[RED] /pack.sarc: the generic program finder left a part out and went on: '
+                                 f'/pack.sarc: {count} control section(s) with no code area the layout gives\n')
 
     def test_reader_stops_generic_reads_it(self):
         (rel, uniq, pairs, extra), out = self.scan(self.bad_pak(), 'a.pak', True)
@@ -402,6 +758,30 @@ class Split(unittest.TestCase):
         self.assertEqual({row[3] for row in rows}, keys(prog))
         self.assertIn('generic program finder', out[1].read_text().splitlines()[0])
         self.assertEqual(out[3].read_text().splitlines()[1:], ['\t'.join(ss.skey(*s) for s in prog)])
+
+    def test_a_later_version_reads_only_the_file_left_out(self):
+        tmp = Path(tempfile.mkdtemp()); self.addCleanup(lambda: __import__('shutil').rmtree(tmp))
+        rom = tmp / 'RomFS'; rom.mkdir()
+        good, late = [nvn2('vs', 60), nvn2('ps', 61)], [nvn2('vs', 62), nvn2('ps', 63)]
+        for n, prog in (('a.bin', good), ('b.bin', late)): (rom / n).write_bytes(junk(100) + zstd.compress(record(prog)))
+        main = tmp / 'main'; main.write_bytes(b'NSO0' + bytes(0xfc))
+        out = [tmp / n for n in ('pkg', 'map.tsv', 'facts.tsv', 'pairs.tsv', 'pso.tsv')]
+        older = '''
+real = shader_split.scan_file
+def scan_file(args, *a):
+    if args[1] == 'b.bin': return args[1], {}, set(), ('unreadable', 'b.bin: not known yet')
+    return real(args, *a)
+shader_split.scan_file = scan_file
+'''
+        def run(commit, tools='', **env):
+            code = 'import sys, shader_split' + '\n' + tools + '\nshader_split.main(require_complete=True)'
+            r = subprocess.run([sys.executable, '-c', code, rom, main, *out], capture_output=True, text=True, cwd=REPO / 'dm/gfx/tools',
+                               env=dict(os.environ, DM_GAME=carried.ANY, DM_SPLIT_GENERIC='1', J='1', DM_SPLIT_INCOMPLETE='1', DM_SPLIT_RESUME=str(tmp / 'scan'), DM_PACKER_COMMIT=commit, **env))
+            self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-2000:])
+            return r.stdout, {ln.split('\t')[3] for ln in out[1].read_text().splitlines() if ln and not ln.startswith(('#', 'package'))}
+        self.assertEqual(run('one', older)[1], keys(good))
+        said, found = run('two', DM_SPLIT_MISSING='1')
+        self.assertEqual(found, keys(good + late)); self.assertIn('resuming the split: 1 file(s) already scanned', said)
 
 
 if __name__ == '__main__': unittest.main()

@@ -19,7 +19,8 @@ L = D.L; S = D.S
 
 def nvn2(stage_byte, seed, extra=0):
     ctl = bytearray(0xd8 + extra); ctl[:4] = bytes.fromhex('34127698'); ctl[4:8] = b'\xc9\0\0\0'; ctl[0x56] = stage_byte; ctl[0x60] = seed
-    code = bytes([seed]) * 64
+    if stage_byte == 5: struct.pack_into('<3I', ctl, 0x58, 8, 4, 2)
+    code = bytes([seed]) * 0x80   # (a graphics program holds its 0x50 header bytes at least)
     struct.pack_into('<I', ctl, 0x44, len(code))
     return bytes(ctl), code
 
@@ -78,6 +79,8 @@ class Seed(unittest.TestCase):
         self.assertEqual(bad, [])
         self.assertEqual(list(reqs), self.keys[:5])   # read_requests orders by the .ctl times: the list's order
         self.assertEqual(len((req / f'{self.keys[2]}.ctl').read_bytes()), D.NVN2_CTL_LEN)   # the host's cut
+        self.assertEqual(reqs[self.keys[2]][2], 'cs')
+        self.assertEqual(S.compute_facts(reqs[self.keys[2]][0])['local'], [8, 4, 2])
         self.assertEqual((req / f'{self.keys[2]}.code').read_bytes(), self.ents[self.keys[2]][3])
         self.assertEqual(pairs, [(self.keys[0], self.keys[1]), (self.keys[2], self.keys[3])])
         self.assertEqual((req / 'pairs.tsv').read_text(), f'{self.keys[0]}\t{self.keys[1]}\n{self.keys[2]}\t{self.keys[3]}\n')

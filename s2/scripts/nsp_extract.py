@@ -18,7 +18,8 @@ class Error(Exception): pass
 def target(out, pkg):
     """The folder of a package in the dump folder: base/ or updates/<version>/ of a game, dlc/<ID>/<version>/ of an add-on"""
     if pkg.kind == nsp.ADDON: return out / 'dlc' / f'{pkg.id:016X}' / str(pkg.version)
-    return out / 'updates' / str(pkg.version) if pkg.version else out / 'base'
+    version = out / 'updates' / str(pkg.version) if pkg.version else out / 'base'
+    return version / f'program{pkg.program}' if pkg.program else version   # another program of the application (pack_dump.program_dir)
 
 
 def extract(path, out, verify=True, say=print):

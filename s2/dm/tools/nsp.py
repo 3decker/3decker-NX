@@ -16,7 +16,7 @@ import hashlib, os, re, struct, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import cnmt
+import cnmt, nup
 
 APPLICATION, ADDON = cnmt.APPLICATION, cnmt.ADDON
 NONE = 0xFFFFFFFF
@@ -32,9 +32,9 @@ def need(ok, msg):
 
 class Package:
     """One content meta of an NSP: kind (cnmt.APPLICATION or cnmt.ADDON), id, version, and its files as {path: (offset in the NSP, size)}. Paths: exefs/..., romfs/...,
-    control/... for a game, romfs/... for an add-on; cnmt is the record's bytes"""
-    def __init__(self, kind, id, version, files, cnmt_name, cnmt_bytes):
-        self.kind, self.id, self.version, self.files, self.cnmt_name, self.cnmt = kind, id, version, files, cnmt_name, cnmt_bytes
+    control/... for a game, romfs/... for an add-on; cnmt is the record's bytes. A game with more than one program is a package for each, program its index and id its own program ID"""
+    def __init__(self, kind, id, version, files, cnmt_name, cnmt_bytes, program=0):
+        self.kind, self.id, self.version, self.files, self.cnmt_name, self.cnmt, self.program = kind, id, version, files, cnmt_name, cnmt_bytes, program
 
     def __repr__(self):
         return f'<{cnmt.TYPES.get(self.kind, hex(self.kind))} {self.id:016X} v{self.version}: {len(self.files)} files, {sum(s for _, s in self.files.values()):,} bytes>'
@@ -187,12 +187,13 @@ class Nsp:
             except cnmt.Error as e: raise Error(str(e)) from None
             need(rec.type in (APPLICATION, ADDON), f'{cname}: a {cnmt.TYPES.get(rec.type, hex(rec.type))} record; only a game snapshot or a DLC is read (a patch or delta needs the console\'s own formats)')
             need(hashlib.sha256(cbytes[:-32]).digest() == cbytes[-32:], f'{cname}: its digest does not match')
-            files = {}
+            programs = {0: (rec.id, {})}   # program index -> (its ID, its files): program 0 is the game (or the DLC), program n a base package with an ID of its own
             exs = struct.unpack_from('<H', cbytes, 0x0E)[0]
             for i in range(struct.unpack_from('<H', cbytes, 0x10)[0]):
                 at = 0x20 + exs + 0x38 * i
                 chash, cid = cbytes[at:at + 32], cbytes[at + 32:at + 48]
                 csz, ctyp = int.from_bytes(cbytes[at + 48:at + 53], 'little'), cbytes[at + 54]
+                program = cbytes[at + 55] if rec.type == APPLICATION else 0
                 nname = cid.hex() + '.nca'
                 need(nname in self.entries and self.entries[nname][1] == csz, f'{cname}: content {nname} is missing or its size differs')
                 need(nname not in claimed, f'{nname}: shared by two records')
@@ -200,7 +201,8 @@ class Nsp:
                 if verify:
                     need(digest(nname) == chash and digest(nname)[:16] == cid, f'{nname}: its content does not match its name and record')
                 nctype, ntid, nsecs = self._nca(*self.entries[nname], nname)
-                need(ntid == tid, f'{nname}: program ID {ntid:016X}, the record\'s is {tid:016X}')
+                need(nup.is_program_of(ntid, tid) and ntid & 0xff == program if program else ntid == tid, f'{nname}: program ID {ntid:016X}, the record\'s is {tid:016X} (program {program})')
+                files = programs.setdefault(program, (ntid, {}))[1]
                 def add(prefix, tree):
                     for p, v in tree.items():
                         key = f'{prefix}/{p}'
@@ -218,10 +220,11 @@ class Nsp:
                     need(nctype == 4 and len(nsecs) == 1 and nsecs[0][0] == 0, f'{nname}: not a data NCA')
                     add('romfs', self._romfs(nsecs[0][1], nsecs[0][2], nname))
                 else: raise Error(f'{nname}: content type {cnmt.CONTENT.get(ctyp, ctyp)} of a {cnmt.TYPES[rec.type]} is not read')
-            if rec.type == APPLICATION:
-                need('exefs/main' in files and 'exefs/main.npdm' in files and any(p.startswith('romfs/') for p in files), f'{cname}: not a complete game snapshot (exefs/main, main.npdm and a RomFS)')
-            else: need(any(p.startswith('romfs/') for p in files), f'{cname}: a DLC with no RomFS')
-            pkgs.append(Package(rec.type, rec.id, rec.version, files, cname, cbytes))
+            for program, (pid, files) in sorted(programs.items()):
+                if rec.type == APPLICATION:
+                    need('exefs/main' in files and 'exefs/main.npdm' in files and any(p.startswith('romfs/') for p in files), f'{cname}: not a complete game snapshot (exefs/main, main.npdm and a RomFS)')
+                else: need(any(p.startswith('romfs/') for p in files), f'{cname}: a DLC with no RomFS')
+                pkgs.append(Package(rec.type, pid, rec.version, files, cname, cbytes, program))
         need(claimed == set(self.entries), f'{self.path.name}: NCAs that no record names ({", ".join(sorted(set(self.entries) - claimed))}); refusing to drop them')
         return pkgs
 
@@ -267,7 +270,7 @@ def nup_toc(packages):
     toc = bytearray(o_pool + len(pool))
     struct.pack_into('<4sIQQQQQ', toc, 0, b'TOC\x01', np_, nd, nf, o_pool, len(pool), 0)
     for i, p in enumerate(packages):
-        kind, flags = (2, 0) if p.kind == ADDON else ((0, 0) if not p.version else (1, 1))
+        kind, flags = (2, 0) if p.kind == ADDON else ((0, 0) if not p.version or p.program else (1, 1))
         struct.pack_into('<QIIIIBBHIQI20s', toc, 0x30 + 0x40 * i, p.id, roots[i], index.get((i, 'exefs'), NONE), index.get((i, 'romfs'), NONE), p.version, kind, flags, 0, 0, 0, 0, bytes(20))
         recs.append((kind, p.id, p.version, flags))
     for i, (n, first, count) in enumerate(dirs): struct.pack_into('<IIIIQ', toc, o_dir + 0x18 * i, n[0], n[1], first, count, 0)

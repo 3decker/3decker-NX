@@ -207,6 +207,7 @@ def run_once(adb, a, game, files, root, side, route, out):
         "DM_NVN_TSV": tsv,
         "DM_NVN_TSV_CALLS": "0",
         "DM_CTL": f"{remote}/ctl.txt",
+        "DM_UNATTENDED": "1",
         "DM_FASTBOOT": "0",
         "DM_KEYS": route["keys"],
         "DM_MARK_DRAWS": a.mark_draws,

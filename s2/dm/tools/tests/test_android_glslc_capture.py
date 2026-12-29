@@ -198,6 +198,7 @@ METHOD
     static Set<String> wanted;
     static class Job {
         File dump() { return root; }
+        int program() { return 0; }
         File pack() { return root; }
         File dir() { return root; }
         boolean tryAnyway() { return false; }
@@ -215,6 +216,7 @@ METHOD
     static class Profile { File gamesDir; IDENTITY }
     static class PackNative { static File game(String id) { return new File(root, "dm/games/" + id); } }
     static class DumpLayout {
+        static List<String> npdmEnv(File dump, int program, long v) { assert v == 9; return List.of("DM_NPDM_CORES=0x7", "DM_NPDM_STACK=33554432"); }
         static Found input = new Found();
         static Found find(File dump) { return input; }
         static File dir(File dump, long v) { return new File(dump, "selected-version"); }

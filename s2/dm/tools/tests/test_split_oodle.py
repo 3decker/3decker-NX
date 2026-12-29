@@ -154,7 +154,7 @@ class SplitDecoder(unittest.TestCase):
             return out
         pak = Mock(mount='../../../', files={'Content/Global.ushaderbytecode': 1}, deleted=set())
         pak.copy_to.side_effect = lambda member, out, decode: out.write(decode(zlib.compress(archive), len(archive)))
-        pak.path = 'Game.pak'
+        pak.path = 'Game.pak'; pak.f = MagicMock()   # (kept open by the reader stack)
         with patch.object(split.uepak, 'Pak', return_value=pak), patch.object(split.uepak, 'Keys'), \
              patch.object(split.uepak, 'inline_shaders', return_value=False), patch.object(split, 'oodle', decode):
             uniq = {}
@@ -232,7 +232,7 @@ class SplitDecoder(unittest.TestCase):
         start.assert_not_called()
 
     def test_inline_export_table_and_missing_decoder_do_not_start_service(self):
-        export = struct.pack('<I', 1) + bytes(20) + struct.pack('<IIQQ', 1, 8, 0xb8c, 30650)
+        export = struct.pack('<I', 1) + bytes(range(1, 21)) + struct.pack('<IIQQ', 1, 8, 0xb8c, 30650)
         header = split.UE3_TAG + struct.pack('<6i', -7, 0, 0, 0, 0, 28 + len(export))
         with patch.object(sys, 'platform', 'android'), patch.object(split, 'oodle_ask', return_value=(None, False)) as ask:
             for version in (-6, -7):
@@ -242,13 +242,14 @@ class SplitDecoder(unittest.TestCase):
                 found = []
                 split.ue_inline_shaders(head + export + export, '/Game.uasset', found, 'package')
                 self.assertEqual(found, [])
-                ask.assert_called_once_with(struct.pack('<Q', 0xb8c), 30650)
-                ask.reset_mock()
-            ask.assert_not_called()
+                ask.assert_not_called()   # an export's offset and size are no Oodle stream, whatever their first bytes
             with patch.object(split, '_PROBE_DECODER', split.possible_decoder(b'program without codec')):
                 split.ue_inline_shaders(export, 'unclassified package', [])
+                split.ue_inline_shaders(export, 'material.uexp', [], 'export')
+                stream = b'\x8c\x06\0\1\xf3' + bytes(500)
+                table = struct.pack('<I', 1) + bytes(range(1, 21)) + struct.pack('<II', 1, len(stream)) + stream + struct.pack('<IB', 900, 3)
                 with self.assertRaisesRegex(SystemExit, 'possible compressed shader table'):
-                    split.ue_inline_shaders(export, 'material.uexp', [], 'export')
+                    split.ue_inline_shaders(table, 'material.uexp', [], 'export')
                 ask.assert_not_called()
                 with patch.object(split, 'oodle_red', side_effect=ValueError('strict request')):
                     with self.assertRaisesRegex(ValueError, 'strict request'): split.oodle(b'known', 8)

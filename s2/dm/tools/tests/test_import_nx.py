@@ -11,6 +11,7 @@ from dm.tools.tests.test_nup import DLC, TID, VER, npdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts'))
 import import_nx  # noqa: E402
+import pack_android  # noqa: E402
 import pack_dump  # noqa: E402
 
 
@@ -64,3 +65,33 @@ class ImportNx(unittest.TestCase):
             with self.assertRaisesRegex(pack_dump.Error, 'could not extract'):
                 import_nx.import_nx(self.archive, self.output)
         self.assertEqual(list(self.root.iterdir()), [self.archive])
+
+    def pack(self):
+        """What pack_android.py does with the archive as its game, up to the scan of the dump: the scanned folder"""
+        class Scanned(Exception): pass
+        with mock.patch.object(sys, 'argv', ['pack_android.py', str(self.archive)]), \
+                mock.patch.object(pack_dump, 'scan', side_effect=Scanned) as scan:
+            with self.assertRaises(Scanned):
+                pack_android.main()
+        return scan.call_args.args[0]
+
+    def test_packer_takes_an_archive_and_extracts_it_once(self):
+        dump = self.root / 'Source'
+        import_nx.subprocess.run, real = mock.Mock(side_effect=self.extract), import_nx.subprocess.run
+        self.addCleanup(setattr, import_nx.subprocess, 'run', real)
+        self.assertEqual(import_nx.dump_of(self.archive), dump)
+        self.assertEqual(pack_dump.scan(dump)[0], TID)
+        self.assertEqual(self.pack(), dump)
+        self.assertEqual(import_nx.subprocess.run.call_count, 1, 'the second run uses the dump of the first')
+
+    def test_packer_names_the_missing_converter(self):
+        with mock.patch.object(import_nx.subprocess, 'run', side_effect=FileNotFoundError), \
+                mock.patch.object(sys, 'argv', ['pack_android.py', str(self.archive)]):
+            with self.assertRaisesRegex(SystemExit, 'install NXConvert'):
+                pack_android.main()
+
+    def test_archive_of_several_games_asks_for_one(self):
+        for app in (TID, TID + 0x2000):
+            (self.root / f'Source/switch2-{app:016x}/base').mkdir(parents=True)
+        with self.assertRaisesRegex(pack_dump.Error, f'several games.*switch2-{TID:016x}'):
+            import_nx.dump_of(self.archive)

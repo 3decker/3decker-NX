@@ -48,7 +48,7 @@ class PakV7(unittest.TestCase):
                     pk = split._PAKS[source]
                     z = nup.zstd()
                     with pk.f, patch.object(z, 'ZstdFile', wraps=z.ZstdFile) as streams, patch.object(uepak.shutil, 'disk_usage') as usage:
-                        usage.return_value.free = 1 << 30 if space else 0
+                        usage.return_value.free = 1 << 40 if space else nup.STAGE_SPARE
                         self.assertIsInstance(pk.f.raw, nup._Zstd)
                         for _, rel, (_, names) in jobs:
                             self.assertIsNone(split.ue_legacy_shaders(source, rel, names, out))

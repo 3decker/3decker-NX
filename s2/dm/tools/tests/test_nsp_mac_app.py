@@ -396,6 +396,12 @@ class App(unittest.TestCase):
                                    '--tables', str(t / 'profile'), '--font', str(t / 'font'), '--aoc', str(t / 'aoc'), '--pso', str(t / 'pso'), '--env-file', str(t / 'env.txt'), '--settings', str(t / 'launcher.json'), '--title-id', TID.lower(),
                                    '--name', 'Game: Test', '--version', '1.0.1', '--lang', 'fr', '--marker', 'region_common/audio/edward.bfsar', '--icon', str(t / 'icon.jpg'),
                                    '--category', 'public.app-category.games'])
+        built, build = {}, pack_app.build_launcher   # the same launcher in every app here: compiled once (30 to 45 s, all of the SDK's Swift modules), then copied
+
+        def build_once(out, *how):
+            if how in built: shutil.copy2(built[how], out)
+            else: build(out, *how); built[how] = t / f'launcher-{len(built)}'; shutil.copy2(out, built[how])
+        launcher = mock.patch.object(pack_app, 'build_launcher', build_once); launcher.start(); cls.addClassCleanup(launcher.stop)
         with contextlib.redirect_stdout(io.StringIO()): pack_app.pack(cls.args)
 
     @classmethod
