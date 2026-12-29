@@ -5173,6 +5173,7 @@ The drivers here are the same for every console: install one once and pick it fo
 Bundled for Switch 2: the app installs it for Switch 2 games.	مرفق لـ Switch 2: يثبته التطبيق لألعاب Switch 2.
 GPU driver: {}	تعريف GPU: {}
 The save {} is in use: a backup or restore of it is working. Try again when it is done.	الحفظ {} قيد الاستخدام: يعمل عليه نسخ احتياطي أو استعادة. حاول مجددًا عند انتهائه.
+A save backup or restore of {} is still working.	لا يزال النسخ الاحتياطي لحفظ {} أو استعادته جاريًا.
 Interface fix	إصلاح الواجهة
 Draws the corners of cards, buttons and dialogs right. Turnip only. Restart the game to apply.	يرسم زوايا البطاقات والأزرار والنوافذ بشكل صحيح. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
 The update file you picked is for another game ({}), not {}. Pick this game's update on its page, or build without an update, then tap Retry.	ملف التحديث الذي اخترته للعبة أخرى ({})، لا {}. اختر تحديث هذه اللعبة من صفحتها، أو جهز بدون تحديث، ثم المس «إعادة المحاولة».

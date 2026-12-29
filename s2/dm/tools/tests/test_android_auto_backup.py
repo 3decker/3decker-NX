@@ -189,6 +189,20 @@ class PlayedLast(unittest.TestCase):
 
 
 class Source(unittest.TestCase):
+    def test_a_copy_is_not_said_to_be_the_game_running(self):   # they hold the same lock (SaveStore.heldHere tells them apart: LauncherJvmTest); in both halves of the app
+        for at in (J, APP / 'java/dev/nxnative/android'):
+            s = read('SaveUi.java', at)
+            self.assertIn('File save = Folders.save(c, g); return !SaveStore.heldHere(save) && SaveStore.inUse(save); }', s)
+            self.assertIn('return busy(g.titleId) || SaveStore.heldHere(Folders.save(c, g)); }', s)
+            ready = s[s.index('boolean ready(MainActivity a, Game g, String what)'):]
+            self.assertLess(ready.index('if (copying(a, g)) { a.error('), ready.index('if (gameRunning(a, g)) { a.error('))
+        self.assertIn('if (copying(a, g)) { a.error(Tx.s(R.string.err_save_still_working, g.name));', read('SaveUi.java'))
+        said = 'A save backup or restore of {} is still working.'   # a dialog's text gets the app's row where the module has no language of its own (Lang.watch), Thai
+        self.assertIn(said.replace('{}', '%1$s'), (J.parents[4] / 'main/res/values/strings.xml').read_text(encoding='utf-8'))
+        self.assertIn('"' + said.replace('{}', '" + g.name + "') + '"', read('SaveUi.java', APP / 'java/dev/nxnative/android'))
+        for lang in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar'):
+            self.assertIn('\n' + said + '\t', (APP / f'assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8'), lang)
+
     def test_the_same_rules_as_the_apps_own(self):
         a, b = read('AutoBackup.java'), read('AutoBackup.java', APP / 'java/dev/nxnative/android')
         for line in ('static final int KEEP = 5;', 'static final String SUFFIX = "-auto";', 'static final int WAIT_S = 60;'):

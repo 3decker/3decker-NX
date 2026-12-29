@@ -55,9 +55,13 @@ final class SaveUi {
 
     /**
      * Whether the game of this save runs now: its process holds the save's lock (GameActivity takes &lt;save&gt;.lock before the save is used and keeps it while the
-     * process lives, and the kernel lets it go when the process ends, also after a crash). A :game process left idle, or another game's, does not count
+     * process lives, and the kernel lets it go when the process ends, also after a crash). A :game process left idle, or another game's, does not count.
+     * 3DECKER-NX: nor does a backup or restore of this app, an automatic one too (SaveStore.heldHere): it holds the same lock
      */
-    static boolean gameRunning(Context c, Game g) { return SaveStore.inUse(Folders.save(c, g)); }
+    static boolean gameRunning(Context c, Game g) { File save = Folders.save(c, g); return !SaveStore.heldHere(save) && SaveStore.inUse(save); }
+
+    /** 3DECKER-NX: whether a backup or restore of this game's save works now, one a screen asked for or the automatic one (AutoBackup) */
+    static boolean copying(Context c, Game g) { return busy(g.titleId) || SaveStore.heldHere(Folders.save(c, g)); }
 
     static String stamp() { return new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date()); }
 
@@ -82,7 +86,7 @@ final class SaveUi {
     private static boolean ready(MainActivity a, Game g, String what) {
         File save = Folders.save(a, g);
         if (save != null && !CopyPlan.inApp(AppStorage.root(a), save.getPath()) && a.needAccess()) return false;   // a save folder on shared storage (picked in Folders)
-        if (busy(g.titleId)) { a.error(Tx.s(R.string.err_save_still_working, g.name)); return false; }
+        if (copying(a, g)) { a.error(Tx.s(R.string.err_save_still_working, g.name)); return false; }
         if (gameRunning(a, g)) { a.error(Tx.s(R.string.err_game_running_holds_save, g.name, what)); return false; }
         return true;
     }

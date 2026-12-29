@@ -44,10 +44,11 @@ class SaveUiTakesThePickedUser(unittest.TestCase):
         self.src = read('SaveUi.java')
 
     def test_no_first_user_folder_left(self):
-        """Folders.save (the first user's folder) is left only where the game's lock is asked (gameRunning); every other place takes UserSaves.save"""
+        """Folders.save (the first user's folder) is left only where the game's lock is asked (gameRunning, copying); every other place takes UserSaves.save"""
         uses = [l.strip() for l in self.src.splitlines() if 'Folders.save(' in l and not l.lstrip().startswith(('*', '//'))]
-        self.assertEqual(len(uses), 1, uses)
+        self.assertEqual(len(uses), 2, uses)
         self.assertIn('static boolean gameRunning', uses[0])
+        self.assertIn('static boolean copying', uses[1])
         self.assertGreaterEqual(self.src.count('UserSaves.save(a, g)'), 5)
 
     def test_changes_hold_the_games_lock(self):

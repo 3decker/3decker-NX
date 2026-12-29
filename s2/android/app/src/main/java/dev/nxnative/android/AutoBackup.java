@@ -94,7 +94,7 @@ final class AutoBackup {
         running = true;
         new Thread(() -> {
             try {
-                for (int i = 0; i < WAIT_S && SaveUi.gameRunning(app, game); i++) Thread.sleep(1000);   // Home resumes before the game's process ends, and its lock with it
+                for (int i = 0; i < WAIT_S && SaveStore.inUse(Folders.save(app, game)); i++) Thread.sleep(1000);   // Home resumes before the game's process ends, and its lock with it
                 if (backup(app, game)) Prefs.of(app).edit().putLong("auto_backup_session_" + game.titleId, game.used).apply();
                 a.runOnUiThread(() -> { if (a.hasWindowFocus()) say(a, games); });
             } catch (InterruptedException e) {

@@ -5175,6 +5175,7 @@ The drivers here are the same for every console: install one once and pick it fo
 Bundled for Switch 2: the app installs it for Switch 2 games.	Switch 2용 내장: 앱이 Switch 2 게임용으로 설치해요.
 GPU driver: {}	GPU 드라이버: {}
 The save {} is in use: a backup or restore of it is working. Try again when it is done.	세이브 {}이(가) 사용 중이에요: 백업이나 복원이 진행 중이에요. 끝난 뒤 다시 시도하세요.
+A save backup or restore of {} is still working.	{} 세이브의 백업이나 복원이 아직 진행 중이에요.
 Interface fix	화면 요소 수정
 Draws the corners of cards, buttons and dialogs right. Turnip only. Restart the game to apply.	카드, 버튼, 대화상자의 모서리를 바르게 그려요. Turnip 전용. 게임을 다시 시작하면 적용돼요.
 The update file you picked is for another game ({}), not {}. Pick this game's update on its page, or build without an update, then tap Retry.	선택한 업데이트 파일은 {}이(가) 아니라 다른 게임({})용이에요. 게임 페이지에서 이 게임의 업데이트를 선택하거나 업데이트 없이 빌드한 뒤 '재시도'를 탭하세요.

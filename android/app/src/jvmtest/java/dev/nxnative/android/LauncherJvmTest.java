@@ -397,10 +397,10 @@ public final class LauncherJvmTest {
     static void lockSameProcess(File t) throws Exception {
         File s = save(t, "x");
         try (SaveStore.Lock l = SaveStore.lock(s)) {
-            check(SaveStore.inUse(s), "inUse while held");
+            check(SaveStore.inUse(s) && SaveStore.heldHere(s), "inUse while held, by this process: a copy works, no game runs");
             try { SaveStore.backup(s, new File(t, "bk"), "x"); check(false, "a backup while the lock is held is refused"); } catch (IOException e) { check(e.getMessage().contains("in use"), "says in use"); }
         }
-        check(!SaveStore.inUse(s), "free after close");
+        check(!SaveStore.inUse(s) && !SaveStore.heldHere(s), "free after close");
         SaveStore.backup(s, new File(t, "bk"), "20261103-130000");
         n++;
     }
@@ -411,7 +411,7 @@ public final class LauncherJvmTest {
         try { SaveStore.backup(s, new File(s.getParentFile(), "bk-locked"), "x"); } catch (IOException e) { if (e.getMessage().contains("in use")) k++; }
         try { SaveStore.restore(new File(s.getParentFile(), "src"), s, new File(s.getParentFile(), "bk-locked"), "x"); } catch (IOException e) { if (e.getMessage().contains("in use")) k++; }
         try { SaveStore.recover(s); } catch (IOException e) { if (e.getMessage().contains("in use")) k++; }
-        System.out.println("refused " + k + (SaveStore.inUse(s) ? " inUse" : ""));
+        System.out.println("refused " + k + (SaveStore.inUse(s) && !SaveStore.heldHere(s) ? " inUse" : ""));
     }
 
     /** The re-review's cases: the crash between .pend2 and .pend1's delete, the set phase's empty marker, a restore that would mix device saves, a .partial finished */
