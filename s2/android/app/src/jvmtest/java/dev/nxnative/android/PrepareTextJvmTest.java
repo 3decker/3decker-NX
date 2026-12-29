@@ -72,16 +72,16 @@ public final class PrepareTextJvmTest {
         check(PrepareText.canLeaveOut(cbc.reason, false), "two shaders of 45,863 never cost the library");
         check(!PrepareText.canLeaveOut("[RED] The .nup is damaged: x does not match its SHA-256", false) && !PrepareText.canLeaveOut("[RED] MemoryError", false) && !PrepareText.canLeaveOut(null, false)
                 && !PrepareText.canLeaveOut("[RED] 9 of 9 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)", false), "a damaged dump, a full memory, tools that build nothing: not by itself");
-        for (String many : new String[] {"6 of 119", "3384 of 8157", "45000 of 45863"})
+        for (String many : new String[] {"2 of 3", "5 of 6", "6 of 119", "3384 of 8157", "45000 of 45863"})
             check(!PrepareText.canLeaveOut("[RED] " + many + " shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)", false), "over the limit the player is asked first: " + many);
-        for (String many : new String[] {"6 of 119", "3384 of 8157", "45000 of 45863"})
+        for (String many : new String[] {"2 of 3", "5 of 6", "6 of 119", "3384 of 8157", "45000 of 45863"})
             check(PrepareText.canLeaveOut("[RED] " + many + " shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)", true), "Try anyway goes on without them: " + many);
-        for (String few : new String[] {"5 of 6", "6 of 120", "548 of 36649"})
+        for (String few : new String[] {"1 of 2", "3 of 6", "5 of 10", "6 of 120", "548 of 36649"})
             check(PrepareText.canLeaveOut("[RED] " + few + " shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)", false), "goes on without a few: " + few);
         for (String end : new String[] {"(DMSH_VK_REQUIRE_ALL)", "(too many to go on without them)"}) {   // the first try's line, prepare_partial.py's
             f = PrepareText.toolStopped("Translating shaders", 1, "[RED] 3384 of 8157 shaders did not build: no library written " + end, log, true);
             plain(f.text, "too many shaders");
-            check(f.text.contains("3384 of 8157") && f.text.contains("Try anyway") && !f.text.contains("cannot be played") && f.fix.equals(PrepareText.FIX_ANYWAY), "says how many and offers Try anyway: " + f.text);
+            check(f.text.contains("3384 of 8157") && f.text.contains("Try anyway") && !f.text.contains("cannot be played") && f.fix.equals(PrepareText.FIX_SHADERS), "says how many and offers Try anyway: " + f.text);
         }
         for (String none : new String[] {"9 of 9 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)", "none of 9 shaders did build: no shader library was kept"}) {
             check(!PrepareText.canLeaveOut("[RED] " + none, true), "no library of nothing, also after Try anyway: " + none);

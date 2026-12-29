@@ -828,7 +828,7 @@ final class Ondevice {
             goOn = Ui.button(a, Tx.s(R.string.prepare_go_on_anyway), Ui.Kind.SOFT, v -> goOnAnyway("launcher"));
             goOn.setVisibility(View.GONE);
             Ui.add(card, goOn, 8);
-            // a failed job whose check can be relaxed (PrepareText.FIX_ANYWAY): asked first, with what may go wrong
+            // a failed job whose check can be relaxed (Job.offersAnyway): asked first, with what may go wrong
             anyway = Ui.button(a, Tx.s(R.string.prepare_try_anyway), Ui.Kind.SOFT, v -> tryAnyway());
             anyway.setVisibility(View.GONE);
             Ui.add(card, anyway, 8);
@@ -1083,7 +1083,7 @@ final class Ondevice {
             String notIncluded = Profile.missing(job.titleId(), job.name());
             boolean failed = "failed".equals(st);
             title.setText((metaLine != null ? metaLine + " \u00b7 " : "") + (notIncluded != null ? Tx.s(R.string.common_not_in_this_app_version) : "done".equals(st) ? Tx.s(R.string.prepare_prepared) : "pending".equals(st) ? Tx.s(R.string.prepare_ready_to_prepare) : failed ? Tx.s(R.string.prepare_could_not_prepare)
-                    : "paused".equals(st) ? Tx.s(R.string.prepare_paused) : Tx.s(R.string.common_preparing)) + (job.tryAnyway() ? Tx.s(R.string.prepare_tried_anyway) : "") + sim);
+                    : "paused".equals(st) ? Tx.s(R.string.prepare_paused) : Tx.s(R.string.common_preparing)) + (job.tryAnyway() || job.shadersAnyway() ? Tx.s(R.string.prepare_tried_anyway) : "") + sim);
             int pct = (int) Math.round(job.overall() * 1000);
             boolean optionalGpu = job.gpuPhase() && "running".equals(st);
             compute = job.gpuPhase() ? ComputeProgress.forBuild(a, job.titleId(), job.buildKey()) : null;
@@ -1106,7 +1106,7 @@ final class Ondevice {
             go.setVisibility(noFix || broken ? View.GONE : View.VISIBLE);
             update.setVisibility(broken && Updater.available(a) ? View.VISIBLE : View.GONE);
             goOn.setVisibility(alive && job.canGoOn() ? View.VISIBLE : View.GONE);
-            anyway.setVisibility(!alive && failed && !noFix && PrepareText.FIX_ANYWAY.equals(job.fix()) && !job.tryAnyway() ? View.VISIBLE : View.GONE);
+            anyway.setVisibility(!alive && !noFix && job.offersAnyway() ? View.VISIBLE : View.GONE);
             skip.setVisibility(notIncluded == null && !broken && canSkip(job) ? View.VISIBLE : View.GONE);
             report.setVisibility(failed && !alive && notIncluded == null && S2Hooks.report != null ? View.VISIBLE : View.GONE);
             keepScreen(running && Prefs.keepScreenPreparing(a));
@@ -1115,7 +1115,7 @@ final class Ondevice {
             autoSheet(needsTap(job, alive));
         }
 
-        /** Try anyway…: the warning first, then the job goes on with its checks relaxed (Job.tryAnyway) from where it stopped */
+        /** Try anyway…: the warning first, then the job goes on with that check relaxed (Job.acceptAnyway) from where it stopped */
         void tryAnyway() {
             Job j = job;
             if (j == null || alive()) return;
@@ -1123,7 +1123,7 @@ final class Ondevice {
                     .setPositiveButton(Tx.s(R.string.prepare_try_anyway_3), (d, w) -> {
                         if (a.needAccess(j.dump())) return;
                         try {
-                            j.tryAnyway(true);
+                            j.acceptAnyway();
                             j.save();
                         } catch (IOException e) {
                             a.error(Tx.s(R.string.err_could_not_save_job, e.getMessage()));

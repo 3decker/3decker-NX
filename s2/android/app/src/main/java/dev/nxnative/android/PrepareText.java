@@ -15,10 +15,11 @@ final class PrepareText {
     private PrepareText() {}
 
     /**
-     * What a failed job's card offers: run the step again, go on with the check relaxed (Job "try_anyway"), nothing (this app cannot do it), or another app build
+     * What a failed job's card offers: run the step again, go on with the check relaxed (Job "try_anyway"), go on without the shaders that did not build (a yes of its
+     * own, Job "shaders_anyway"), nothing (this app cannot do it), or another app build
      * (this build is broken: no Retry; the release app offers Check for updates)
      */
-    static final String FIX_RETRY = "retry", FIX_ANYWAY = "anyway", FIX_NONE = "none", FIX_UPDATE = "update";
+    static final String FIX_RETRY = "retry", FIX_ANYWAY = "anyway", FIX_SHADERS = "shaders", FIX_NONE = "none", FIX_UPDATE = "update";
 
     /**
      * The start of vk_android_build.py check_translator's refusal after "[RED] ": the APK's translator library is not the one its own tools expect (a library from
@@ -93,7 +94,7 @@ final class PrepareText {
         if (generated && built.find() && noneBuilt(built))
             return new Failure(what + Words.s("prepare_no_shader_built", " None of this game's shaders could be translated, so it cannot be played with this version of the app."), detail, FIX_RETRY);
         if (generated && built.reset().find() && tooMany(built))   // the player decides: PackService then runs prepare_partial.py with any number but all
-            return new Failure(what + Words.s("prepare_many_shaders_not_built", " Many of this game's shaders could not be translated: %1$s of %2$s, so no shader library was made. Try anyway makes it without them (those parts may not show).", built.group(1), built.group(2)), detail, FIX_ANYWAY);
+            return new Failure(what + Words.s("prepare_many_shaders_not_built", " Many of this game's shaders could not be translated: %1$s of %2$s, so no shader library was made. Try anyway makes it without them (those parts may not show).", built.group(1), built.group(2)), detail, FIX_SHADERS);
         if (!generated && red.contains("did not build: no library written"))
             return new Failure(what + Words.s("prepare_some_shaders_could_not_be", " Some shaders could not be translated, so no shader library was made. Try anyway makes it without them (those parts may not show)."), detail, FIX_ANYWAY);
         if (red.contains("are not in the package"))
@@ -105,7 +106,7 @@ final class PrepareText {
 
     /**
      * A stop on single items, of a game with no bundled profile: files or parts the search cannot read in a dump whose checksums are right (a damaged one says so
-     * instead), or some shaders that do not translate (not {@link #tooMany}, unless anyway: the player chose Try anyway; never all of them)
+     * instead), or some shaders that do not translate (not {@link #tooMany}, unless anyway: the player accepted that card, Job.shadersAnyway; never all of them)
      */
     static boolean canLeaveOut(String red, boolean anyway) {
         if (red == null) return false;
@@ -114,7 +115,7 @@ final class PrepareText {
         return m.find() && !noneBuilt(m) && (anyway || !tooMany(m));
     }
 
-    /** The shaders a library may be written without before the player is asked: up to FEW_NOT_BUILT, or one in NOT_BUILT_SHARE of the game's (prepare_partial.py FEW and SHARE, the same numbers) */
+    /** The shaders a library may be written without before the player is asked: up to FEW_NOT_BUILT, or one in NOT_BUILT_SHARE of the game's, and never more than half of them (prepare_partial.py FEW and SHARE, the same numbers) */
     static final int FEW_NOT_BUILT = 5, NOT_BUILT_SHARE = 20;
 
     /** m: a found NOT_BUILT. All of them: the tools are at fault, and there is nothing to make a library of */
@@ -123,7 +124,7 @@ final class PrepareText {
     /** m: a found NOT_BUILT. More than the limit: much of the picture may be missing, so the player is asked first */
     private static boolean tooMany(java.util.regex.Matcher m) {
         long bad = Long.parseLong(m.group(1)), total = Long.parseLong(m.group(2));
-        return bad > FEW_NOT_BUILT && bad * NOT_BUILT_SHARE > total;
+        return bad * 2 > total || bad > FEW_NOT_BUILT && bad * NOT_BUILT_SHARE > total;
     }
 
     /**

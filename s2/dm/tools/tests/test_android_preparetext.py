@@ -41,6 +41,75 @@ class Words(unittest.TestCase):
             subprocess.run(['java', '-cp', t, 'dev.nxnative.android.PrepareProgressJvmTest'], check=True)
 
 
+# Job.java's methods run as written, over a minimal stand-in for org.json
+JOB = r'''package dev.nxnative.android;
+import java.io.File;
+import java.util.HashMap;
+class JSONException extends Exception { private static final long serialVersionUID = 1; }
+class JSONObject {
+    final HashMap<String, Object> m = new HashMap<>();
+    JSONObject put(String k, Object v) throws JSONException { m.put(k, v); return this; }
+    void remove(String k) { m.remove(k); }
+    JSONObject getJSONObject(String k) throws JSONException { return (JSONObject) m.get(k); }
+    String optString(String k) { return optString(k, ""); }
+    String optString(String k, String d) { Object v = m.get(k); return v == null ? d : v.toString(); }
+    boolean optBoolean(String k, boolean d) { Object v = m.get(k); return v == null ? d : (Boolean) v; }
+}
+public class JobAnywayFixture {
+    static final String[] STEPS = {"identify", "rewrite", "split", "shaders", "pack"};
+    static final int SHADERS = 3, FIRST_CHAIN_STEP = SHADERS;
+    static class Outputs { static boolean complete(File f) { return true; } }
+    final JSONObject o = new JSONObject();
+    JobAnywayFixture() throws JSONException { o.put("steps", new JSONObject()); }   // a job.json from before the field
+    static JSONObject apk() { return new JSONObject(); }
+    boolean codeOnly() { return o.optBoolean("code_only", false); }
+    String buildKey() { return "k"; }
+    File dir() { return new File("."); }
+    String state() { return o.optString("state"); }
+    METHODS
+    static void check(boolean ok, String what) { if (!ok) throw new AssertionError(what); }
+    void stop(String red) { fail(PrepareText.toolStopped("Step", 1, red, null, true)); }
+    public static void main(String[] a) throws Exception {
+        String file = "[RED] cannot publish a complete shader survey: 1 unreadable file(s), first: a.pak: bad", many = "[RED] 3384 of 8157 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)";
+        JobAnywayFixture j = new JobAnywayFixture();
+        check(!j.shadersAnyway() && !j.tryAnyway() && !j.offersAnyway(), "a job without the field: off, nothing offered");
+        j.stop(file); check(j.offersAnyway(), "the file's card offers it"); j.acceptAnyway();
+        check(j.tryAnyway() && !j.shadersAnyway() && !PrepareText.canLeaveOut(many, j.shadersAnyway()), "an unreadable file accepts no missing shaders");
+        j.stop(file); check(!j.offersAnyway(), "accepted already: not offered twice");
+        j.stop(many); check(j.offersAnyway(), "the shaders' card still offers its own, after the file's"); j.acceptAnyway();
+        check(j.shadersAnyway() && PrepareText.canLeaveOut(many, j.shadersAnyway()), "accepted: goes on");
+        j.stop(many); check(!j.offersAnyway(), "not offered twice");
+        j.resetChainSteps();
+        check(!j.shadersAnyway() && j.tryAnyway() && !PrepareText.canLeaveOut(many, j.shadersAnyway()), "another app version starts the shader steps over: asked again");
+        j.stop(many); check(j.offersAnyway(), "and the card offers it again");
+        JobAnywayFixture s = new JobAnywayFixture(); s.stop(many); s.acceptAnyway();
+        check(s.shadersAnyway() && !s.tryAnyway(), "missing shaders accept no unreadable file");
+        s.o.put("code_only", true); s.resetChainSteps(); check(!s.shadersAnyway(), "also in a job of the code only");
+        s.stop("[RED] none of 9 shaders did build: no shader library was kept"); check(!s.offersAnyway(), "nothing built: no offer");
+        System.out.println("ok");
+    }
+}
+'''
+
+
+@unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+class JobAnyway(unittest.TestCase):
+    def test_each_card_accepts_only_what_it_names(self):
+        job = (ONDEVICE / 'Job.java').read_text(encoding='utf-8')
+        def method(head):
+            i = job.index(head); line = job[i:job.index('\n', i) + 1]
+            return line if line.rstrip().endswith('}') else job[i:job.index('\n    }\n', i) + 7]
+        methods = '\n'.join('    ' + method(h) for h in ('synchronized void resetChainSteps()', 'synchronized void state(String state', 'synchronized void fail(', 'synchronized String fix()',
+            'synchronized boolean tryAnyway()', 'synchronized void tryAnyway(', 'synchronized boolean shadersAnyway()', 'synchronized boolean offersAnyway()', 'synchronized void acceptAnyway()'))
+        with tempfile.TemporaryDirectory(prefix='jobanyway_') as t:
+            stub, src = Path(t) / 'BuildConfig.java', Path(t) / 'JobAnywayFixture.java'
+            stub.write_text(STUB); src.write_text(JOB.replace('METHODS', methods), encoding='utf-8')
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', t, str(WORDS), str(SRC / 'PrepareText.java'), str(SRC / 'Profile.java'), str(stub), str(src)], check=True)
+            r = subprocess.run(['java', '-cp', t, 'dev.nxnative.android.JobAnywayFixture'], capture_output=True, text=True)
+            self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
+        self.assertIn('j.acceptAnyway();', (ONDEVICE / 'Ondevice.java').read_text(encoding='utf-8'))
+
+
 class Wiring(unittest.TestCase):
     def test_service_refuses_a_game_not_included(self):   # the trigger: a remembered job of a game this APK has no profile for ran its steps on Retry
         src = (ONDEVICE / 'PackService.java').read_text(encoding='utf-8')
@@ -53,7 +122,7 @@ class Wiring(unittest.TestCase):
         src = (ONDEVICE / 'Ondevice.java').read_text(encoding='utf-8')
         self.assertIn('go.setVisibility(noFix || broken ? View.GONE : View.VISIBLE)', src, 'no Retry that cannot succeed')
         self.assertIn('play.setVisibility(noFix ? View.GONE : View.VISIBLE)', src)
-        self.assertIn('PrepareText.FIX_ANYWAY.equals(job.fix())', src, 'Try anyway only where the job can go on with a check relaxed')
+        self.assertIn('anyway.setVisibility(!alive && !noFix && job.offersAnyway() ? View.VISIBLE : View.GONE)', src, 'Try anyway only where the job can go on with a check relaxed')
         self.assertNotIn('" · update " + job.version()', src, 'no raw version number in the card\'s title line')
 
     def test_translator_mismatch_is_the_tools_text(self):   # the trigger (2026-11-10): an APK with a stale translator library; its card said Tap Retry
@@ -85,8 +154,8 @@ class Wiring(unittest.TestCase):
         self.assertIn('boolean relaxed() { return tryAnyway() || o.optBoolean("relaxed_checks", false); }', job)
         self.assertIn('PrepareText.toolStopped(Job.stepText(i), code, why, log.getPath(), generated)', src)
         # what is left out without asking: only for a game with no bundled profile that the layer can build shaders for in play, after a second try (canLeaveOut)
-        self.assertIn('if (generated && !engine.simulated() && (s.equals("shaders") || ShaderLibs.layerCovers(j.titleId(), Prefs.layerEnv(this, j.titleId()))) && PrepareText.canLeaveOut(why, j.tryAnyway()) && leavesOut.add(s))', src)
-        self.assertIn('PackEngine.setenv("DM_SHADERS_ANYWAY", j.tryAnyway() ? "1" : "0")', src)   # over the limit, the player's choice (prepare_partial.py)
+        self.assertIn('if (generated && !engine.simulated() && (s.equals("shaders") || ShaderLibs.layerCovers(j.titleId(), Prefs.layerEnv(this, j.titleId()))) && PrepareText.canLeaveOut(why, j.shadersAnyway()) && leavesOut.add(s))', src)
+        self.assertIn('PackEngine.setenv("DM_SHADERS_ANYWAY", j.shadersAnyway() ? "1" : "0")', src)   # over the limit, the player's choice (prepare_partial.py)
         self.assertIn('leavesOut.contains(s) ? "dm/gfx/tools/prepare_partial.py" : "dm/gfx/tools/prepare_shaders.py"', src)
         self.assertLess(src.index('leavesOut.clear();'), src.index('while ((i = j.next()) >= 0)'), 'each run of the job tries everything again first')
         self.assertGreater(src.index('PackEngine.setenv("DMSH_VK_REQUIRE_ALL"'), src.index('else PackEngine.setenv(key, value);'))
