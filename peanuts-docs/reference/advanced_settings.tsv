@@ -429,6 +429,7 @@ DM_VK_COALESCE_PCT	developer	Graphics			text			both
 DM_VK_COMPILER_BG_CORES	developer	Graphics			text			both						
 DM_VK_COMPILE_TRACE	developer	Diagnostics			text			both						
 DM_VK_CONV_FB	developer	Graphics			text			both						
+DM_VK_COPY_OVER	developer	Graphics			text			both						
 DM_VK_COPY_STRIDE_RESET	developer	Graphics			text			both						
 DM_VK_CRT	developer	Graphics			text			both						
 DM_VK_CRT_LINES	developer	Graphics			text			both						

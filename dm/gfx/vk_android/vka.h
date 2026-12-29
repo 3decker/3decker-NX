@@ -490,6 +490,8 @@ void vka_lrz_touch(VkCommandBuffer cb, vka_img *cur, int loads, int mode);   // 
 // Before a copy out of im, or into its texture level dst_level (-1: a copy out of it): a soft texture (vka_soft.h) the game copies from, or into at its finest level, is made
 // whole again from its storage and stays whole (vka_tex.c soft_harden). Any thread that records; no render pass may be open in cb unless upload batches are on
 void vka_tex_soft_copy(vka_img *im, int dst_level, VkCommandBuffer cb);
+void vka_tex_over_begin(const tex_t *t, unsigned lv, unsigned l0, const NVNcopyRegion *r);   // 3DECKER-NX: the copy about to be recorded writes this region of t: a new image it fills whole takes no old content first (DM_VK_COPY_OVER)
+void vka_tex_over_end(VkCommandBuffer cb);   // after that copy: the content is uploaded after all when it was not recorded
 void vka_tex_soft_stats(char *b, size_t n);          // soft textures now: how many, the storage bytes their finest levels take, and how many went whole
 void vka_tex_big_stats(char *b, size_t n);           // the largest images the GPU has not written, with what sampled them and what lies over their storage (DM_VK_BIGIMG_MB)
 void vka_tex_kind_log(void);                          // log lines: the live images by content and by why the cache keeps them, and the largest (the ctl stats)

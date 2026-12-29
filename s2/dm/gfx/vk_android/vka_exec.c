@@ -1780,6 +1780,12 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
     g_stat_ops++;
     vka_barrier(g_cb);
 }
+// 3DECKER-NX: a copy into a texture says which texels it writes before it asks for the image, so a new one does not take its old content first (vka_tex.c "a copy that fills the whole")
+static void copy_b2t(const p_copy_b2t *c) {
+    if (c->tex) vka_tex_over_begin(c->tex, c->has_view && c->view.set_levels ? c->view.base_level : 0, c->has_view && c->view.set_layers ? c->view.min_layer : 0, &c->r);
+    copy_bt(c, 1);
+    vka_tex_over_end(g_cb);   // (g_cb: another one when the copy had to wait for the GPU)
+}
 // A scaled or mirrored depth copy into a format the driver has no blit destination for (vka_t2tpath.h T2T_DEPTH_DRAW): per layer, a full-viewport triangle over the destination
 // rectangle (the present's rot.vert, its texture coordinates an affine map onto the source rectangle, so a mirror is a negative scale) whose fragment shader samples the source
 // level (nearest, as the blit) and writes gl_FragDepth, the depth test ALWAYS. One pipeline per depth format. Mario Tennis Fever fills its 7168x7168 static shadow map's level 1
@@ -2041,6 +2047,19 @@ written:
     g_stat_ops++;
     d->block_wrote = 1; if (d->block_writer) vka_block_store(g_cb, d, dl, ds.baseArrayLayer, ds.layerCount, stored);
     vka_barrier(g_cb);
+}
+// (as copy_b2t: only a plain copy, one source level's texels to as many of the destination, of one format. A source with mips is left out: its copy may be mirrored into the storage,
+// vka_tex_mirror_mip, and the destination then keeps following it)
+static void copy_t2t_over(const p_copy_t2t *c) {
+    if (c->src && c->dst && c->src != c->dst && c->src->d.levels <= 1 && c->src->d.samples <= 1 && c->src->d.format == c->dst->d.format && !(c->has_sv && c->sv.set_format) && !(c->has_dv && c->dv.set_format)
+        && !(c->flags & (DM_COPY_RESOLVE | NVN_COPY_FLAGS_MIRROR_X_BIT | NVN_COPY_FLAGS_MIRROR_Y_BIT | NVN_COPY_FLAGS_MIRROR_Z_BIT)) && c->sr.width == c->dr.width && c->sr.height == c->dr.height
+        && c->sr.xoffset >= 0 && c->sr.yoffset >= 0 && (int64_t)c->sr.xoffset + c->sr.width <= (int64_t)c->src->d.width && (int64_t)c->sr.yoffset + c->sr.height <= (int64_t)c->src->d.height
+        && (c->sr.depth <= 1 || (c->src->d.target != NVN_TEXTURE_TARGET_3D && c->dst->d.target != NVN_TEXTURE_TARGET_3D))) {
+        NVNcopyRegion r = c->dr; r.depth = c->sr.depth;   // (the layers copied: copy_t2t's nz)
+        vka_tex_over_begin(c->dst, c->has_dv && c->dv.set_levels ? c->dv.base_level : 0, c->has_dv && c->dv.set_layers ? c->dv.min_layer : 0, &r);
+    }
+    copy_t2t(c);
+    vka_tex_over_end(g_cb);
 }
 
 // NVN2's DLSS (OP_DLSS, hle_nvn.c "NVN2's DLSS"): the network has no Vulkan counterpart, so the replay writes the output texture itself, so the game's post chain reads a
@@ -2727,9 +2746,9 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         case OP_CLEAR_COLOR: if (vka_grid_enabled) grid_clear_request(a, NULL); if (!S.rc_skip && g_cb) clear_color(a); break;
         case OP_CLEAR_DS: if (!S.rc_skip && g_cb) clear_ds(a); break;
         case OP_CLEAR_TEX: if (vka_grid_enabled) grid_clear_request(NULL, a); if (!S.rc_skip && g_cb) clear_tex(a); break;
-        case OP_COPY_B2T: if (g_cb) copy_bt(a, 1); break;
+        case OP_COPY_B2T: if (g_cb) copy_b2t(a); break;
         case OP_COPY_T2B: mdx_write(); qdx_write(); if (g_cb) { vka_rw_pre(g_cb); copy_bt(a, 0); vka_rw_point(g_cb, 't', 0, 0, 0); } break;
-        case OP_COPY_T2T: if (g_cb) copy_t2t(a); break;
+        case OP_COPY_T2T: if (g_cb) copy_t2t_over(a); break;
         case OP_DLSS: if (!S.rc_skip && g_cb) dlss_eval(a); break;
         case OP_BARRIER: if (g_cb && !bar_kept) { int32_t bits; memcpy(&bits, a, 4); if (!vka_gbar_game(g_cb, (uint32_t)bits)) vka_barrier(g_cb); } break;   // (vka_gbar.c: between dispatches, a compute-to-compute barrier at the next one)
         case OP_DRAW: if (vka_grid_enabled) grid_target_request("draw_request"); if (S.rc_eval) rc_draw_count();
