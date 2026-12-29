@@ -54,6 +54,11 @@ Tested on RedMagic 11 Pro with PR #723 (`bbe108ab2c1c9d5fbd1e87171a852ee9abe8185
 
   - **Since 1.8.0 the same player gets past it, to menus and fights** (#809). The log has `network clock 19729` in its `[asked]` line, so the game does poll that clock. The guess fits; the switch was not tried off again.
 
+- **Closes on an 8 GB phone, perhaps for memory (reports #3632, #3638, #3639, one player, Mali-G615, 2.0.2, PanVK, frame generation on): not proven, nothing changed.** After a match, on the way back to the characters, the phone's free
+  memory went from about 3,000 MiB to 540-660 MiB; no log says who ended the app. Images were 1,151 MiB in 6,186 and 1,452 MiB in 12,332 (limit 1,024), placed pools 1,122 MiB.
+  - Demon Slayer's answer (textures packed as ASTC, `DM_VK_MALI_TEX_OUTPUT=1`) would do nothing there: those runs are of the **standard** edition, which does not unpack BC textures; only the Mali edition's engine does and has that switch.
+    No Mali edition report of this game on 8 GB shows free memory running out (#2373, #2435, #3046, #3673), so it is not set for it either. A player of the Mali edition can try it by hand in Advanced.
+  - To try there: frame generation off, "Save memory".
 - A first run in 3decker-NX: start, menus, play, a save, and the frame rate.
 - The translator reads `LDC.U16 c[14][0x8448]` (a constant buffer load with no base register and an offset of 0x8000 or more) with a signed offset; nx2android's translator takes it as unsigned and clamps loads past the bank. Until the translator here does too, the shaders with such loads can read wrong values.
 - Storage image use of display and colour textures without the NVN image flag, storage writes from graphics shaders and samplers whose texture and sampler words come from two uniform buffers needed switches there. The display textures: see the flicker above. The other two are not checked.
