@@ -266,6 +266,10 @@ SWITCH_BINDING = [
      'why': "whether a game keeps its own time at any frame rate is in its code, not its frames: a host that measured the game's own clock could tell"}),
     ('movie_video_outputs', '', {'what': "the output slots of a video decoder (hle_movie.c)", 'now': 'game', 'goal': 'host', 'purpose': 'runtime',   # PEANUTS
      'why': 'the console gives a player as many slots as the stream needs; the host gives every game 16, which other players depend on'}),
+    ('offline_pages', '', {'what': "nn::web::ShowOfflineHtmlPage shows the game's own page in the launcher and gives the game the player's answer (hle_web_session.c)", 'now': 'game', 'goal': 'host', 'purpose': 'runtime',   # PEANUTS
+     'why': "the console shows every such page; accepted at once it is one screen less, which BioShock Infinite was tried with, so it could be every game's once those have been played with it", 'checked': 'not yet on a phone; t_web_session, test_android_web_page'}),
+    ('a32_thumb', '', {'what': "a 32-bit game's Thumb code translated too (dm/tools/a32t)", 'now': 'game', 'goal': 'host', 'purpose': 'runtime',   # 3DECKER-NX, after nxnative 47c77bc99 (MIT)
+     'why': "in every 32-bit game's module key it would have all of them prepared again; none of the others has Thumb code", 'checked': 'not yet on a phone; test_a32_thumb, test_a32_thumb_host'}),
     ('ldn_device_disabled', '', {'what': "nn::ldn::Initialize with no local wireless answers a console's device-disabled result, not the generic failure (hle_offline.c)", 'now': 'game', 'goal': 'host', 'purpose': 'runtime',   # 3DECKER-NX
      'why': "Luigi's Mansion 2 HD aborts with the generic failure; the result is a console's own and could be every game's once a phone run has shown it", 'checked': 'not yet on a phone; test_ldn_off'}),
     ('net_ipv4_literal', '', {'what': 'a host lookup of an IPv4 address in digits answers offline (net_ipv4.h)', 'now': 'game', 'goal': 'host', 'purpose': 'runtime',   # 3DECKER-NX, after nxnative 1bb632da9 (MIT)

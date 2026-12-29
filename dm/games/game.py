@@ -194,6 +194,8 @@ def header(g):
     if nls_k not in ('on', 'off'): sys.exit(f'{g.id}: net_local_sockets must be on or off: {nls_k}')
     ldd_k = g.get('ldn_device_disabled', 'off')   # 3DECKER-NX: with no local wireless, nn::ldn::Initialize answers a console's "device disabled", not the generic failure (hle_offline.c)
     if ldd_k not in ('on', 'off'): sys.exit(f'{g.id}: ldn_device_disabled must be on or off: {ldd_k}')
+    ofp_k = g.get('offline_pages', 'off')   # PEANUTS: on = the launcher shows the page of nn::web::ShowOfflineHtmlPage and the game gets the player's answer; off = accepted at once (hle_offline.c)
+    if ofp_k not in ('on', 'off'): sys.exit(f'{g.id}: offline_pages must be on or off: {ofp_k}')   # PEANUTS
     utr_k = g.get('unorm_tie_rtne', 'off')   # 3DECKER-NX: a halfway constant a pixel shader writes to its outputs, rounded to even as the Switch writes 8-bit UNORM (vka_unorm_tie.h)
     if utr_k not in ('on', 'off'): sys.exit(f'{g.id}: unorm_tie_rtne must be on or off: {utr_k}')
     qm = g.get('qos_map', 'off')   # 3DECKER-NX (from Polar): Switch priority -> host QoS / Android nice mapping (hle_thread.c qos_map_init): on / off; DM_QOS_MAP overrides
@@ -470,6 +472,7 @@ def header(g):
          f'#define DM_GAME_MOVIE_VIDEO_OUTPUTS {int(mvo)}',   # PEANUTS
          f'#define DM_GAME_AUDIO_FOLLOW_OFF {int(auf == "off")}',   # PEANUTS
          f'#define DM_GAME_LDN_DEVICE_DISABLED {int(ldd_k == "on")}',   # 3DECKER-NX: ldn_device_disabled (hle_offline.c h_ldn_Init)
+         f'#define DM_GAME_OFFLINE_PAGES {int(ofp_k == "on")}',   # PEANUTS: offline_pages (hle_offline.c h_web_Offline)
          f'#define DM_GAME_UNORM_TIE_RTNE {int(utr_k == "on")}',   # 3DECKER-NX: unorm_tie_rtne (vka_shader.c unorm_tie)
          f'#define DM_GAME_QOS_MAP {int(qm == "on")}',   # 3DECKER-NX: qos_map / qos_edges (hle_thread.c qos_map_init)
          f'#define DM_GAME_QOS_E1 {qe1}',

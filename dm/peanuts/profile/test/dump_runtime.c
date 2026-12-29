@@ -83,6 +83,7 @@ int main(int argc, char **argv) {
     printf("movie_video_outputs=%d\n", (int)p->movie_video_outputs);
     printf("audio_follow_off=%d\n", (int)p->audio_follow_off);
     printf("ldn_device_disabled=%d\n", (int)p->ldn_device_disabled);
+    printf("offline_pages=%d\n", (int)p->offline_pages);
     printf("unorm_tie_rtne=%d\n", (int)p->unorm_tie_rtne);
     printf("gpu_floor_fixed=%d\n", (int)p->gpu_floor_fixed);
 // END GENERATED: scalar-dump

@@ -121,6 +121,7 @@ typedef struct {
     uint32_t movie_video_outputs;   // PEANUTS: game.tsv movie_video_outputs, 0 = the host's count (hle_movie.c)
     uint32_t audio_follow_off;   // PEANUTS: game.tsv audio_follow off (peanuts.c pn_as_game_off: the sound keeps its own speed)
     uint32_t ldn_device_disabled;   // 3DECKER-NX: game.tsv ldn_device_disabled on (hle_offline.c h_ldn_Init)
+    uint32_t offline_pages;   // PEANUTS: game.tsv offline_pages on (hle_offline.c h_web_Offline: the launcher shows the page the game waits for)
 // END GENERATED: struct-fields
 } dm_game_profile_t;
 

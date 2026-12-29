@@ -469,8 +469,8 @@ $(B)/t_account: t_account.c ../hle_account.c ../hle.h ../dm.h $(GAME_H) | $(B)
 # PEANUTS end
 # t_web_session: nn::web::OfflineWebSession taken over (hle_web_session.c; Super Mario 3D All-Stars' Sunshine pause menu page)
 run: $(B)/t_web_session
-$(B)/t_web_session: t_web_session.c ../hle_web_session.c ../hle.h ../dm.h $(GAME_H) | $(B)
-	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function $(GINC) -o $@ t_web_session.c
+$(B)/t_web_session: t_web_session.c t_web_session_front.c t_web_session_front.h ../front.h ../hle_web_session.c ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function $(GINC) -o $@ t_web_session.c t_web_session_front.c
 # t_vk_layers: the guest's instance layers less the Switch's own VK_LAYER_NN_* (dm/gfx/vk_android/vka_guest_layers.h)
 run: $(B)/t_vk_layers
 $(B)/t_vk_layers: t_vk_layers.c ../../gfx/vk_android/vka_guest_layers.h ../../gfx/vk_android/vka_guest_pool.h | $(B)

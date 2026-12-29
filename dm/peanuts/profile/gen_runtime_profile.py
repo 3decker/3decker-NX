@@ -71,6 +71,7 @@ SCALAR = {
     'MOVIE_VIDEO_OUTPUTS': ('movie_video_outputs', 'int'),   # PEANUTS: hle_movie.c (game.tsv movie_video_outputs)
     'AUDIO_FOLLOW_OFF': ('audio_follow_off', 'int'),   # PEANUTS: peanuts.c pn_as_game_off, the audio follower (game.tsv audio_follow off)
     'LDN_DEVICE_DISABLED': ('ldn_device_disabled', 'int'),   # 3DECKER-NX: hle_offline.c h_ldn_Init (game.tsv ldn_device_disabled)
+    'OFFLINE_PAGES': ('offline_pages', 'int'),   # PEANUTS: hle_offline.c h_web_Offline (game.tsv offline_pages)
     'UNORM_TIE_RTNE': ('unorm_tie_rtne', 'int'),   # 3DECKER-NX: vka_shader.c unorm_tie (game.tsv unorm_tie_rtne)
     'GPU_FLOOR_FIXED': ('gpu_floor_fixed', 'int'),   # 3DECKER-NX: vka_dev.c floor_mode (game.tsv gpu_floor fixed)
 }
@@ -129,6 +130,7 @@ LAYOUT = [
     ('movie_video_outputs', 'u32'),   # PEANUTS
     ('audio_follow_off', 'u32'),   # PEANUTS
     ('ldn_device_disabled', 'u32'),   # 3DECKER-NX
+    ('offline_pages', 'u32'),   # PEANUTS
 ]
 
 
@@ -461,6 +463,7 @@ FIELD_NOTES = {
     'movie_video_outputs': 'PEANUTS: game.tsv movie_video_outputs, 0 = the host\'s count (hle_movie.c)',
     'audio_follow_off': 'PEANUTS: game.tsv audio_follow off (peanuts.c pn_as_game_off: the sound keeps its own speed)',
     'ldn_device_disabled': '3DECKER-NX: game.tsv ldn_device_disabled on (hle_offline.c h_ldn_Init)',
+    'offline_pages': 'PEANUTS: game.tsv offline_pages on (hle_offline.c h_web_Offline: the launcher shows the page the game waits for)',
     'unorm_tie_rtne': '3DECKER-NX: game.tsv unorm_tie_rtne on (vka_shader.c unorm_tie)',
     'gpu_floor_fixed': '3DECKER-NX: game.tsv gpu_floor fixed (vka_dev.c floor_mode: the fixed GPU clock floor by default; DM_VK_GPU_FLOOR_AUTO overrides)',
 }
