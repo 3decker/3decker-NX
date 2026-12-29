@@ -458,6 +458,7 @@ typedef struct vka_img {
     uint32_t smap_n;   // PEANUTS: its entries in the serial map (vka_smap.h vksm_del_im), under g_tmu
     int32_t reg_id;    // the texture ID img_registered_locked last found it under (0: none), under g_tmu (3DECKER-NX: abda70601)
     int idl;   // 3DECKER-NX: evicted with others: the chain of its texture IDs, -1 = none yet; 0 outside that (vka_tex.c vka_ids_collect)
+    uint32_t slots;   // 3DECKER-NX: the pool table slots that hold a view of it, a chain (vka_poolslot.h vkps_link), under g_tmu
 } vka_img;
 // The image family and texel buffer switches (DM_VK_IMG_FAMILY, DM_VK_TBUF_STATIC) leave these as they were: the sizes and the offset below are
 // the ones before them on 64-bit Android (arm64-v8a). A change of either struct for another reason updates the numbers (PEANUTS: 808 with wr_last, wr_run; 3DECKER-NX: d6c53de08)
