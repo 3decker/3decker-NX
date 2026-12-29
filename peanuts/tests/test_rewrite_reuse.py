@@ -11,6 +11,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / 'dm/peanuts/reuse'), str(REPO / 'dm/games'), str(REPO / 'dm/tools/tests')]
+import same_drive   # noqa: E402, F401  (temporary files on this tree's drive)
 import rewrite_reuse as rr   # noqa: E402
 import game   # noqa: E402
 try:

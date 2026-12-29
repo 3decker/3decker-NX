@@ -16,6 +16,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / 'dm/tools/tests'))
+import same_drive   # noqa: E402, F401  (temporary files on this tree's drive)
 try:
     import capstone
     from capstone.arm64 import ARM64_OP_IMM, ARM64_OP_MEM

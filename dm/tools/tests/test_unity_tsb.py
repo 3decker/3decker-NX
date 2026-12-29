@@ -5,6 +5,7 @@ import ast
 import os
 from pathlib import Path
 import re
+import same_drive   # noqa: F401  (temporary files on this tree's drive)
 import shutil
 import struct
 import subprocess

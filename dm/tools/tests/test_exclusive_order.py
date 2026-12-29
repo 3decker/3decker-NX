@@ -4,6 +4,7 @@ import ast
 from pathlib import Path
 import os
 import re
+import same_drive   # noqa: F401  (temporary files on this tree's drive)
 import struct
 import subprocess
 import sys

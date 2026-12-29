@@ -2,6 +2,7 @@
 """patch_nso.py reserves the frame-step state page when KEY_PAGE_OFF lands 16 KiB before a 64 KiB boundary."""
 import os
 from pathlib import Path
+import same_drive   # noqa: F401  (temporary files on this tree's drive)
 import struct
 import subprocess
 import sys
