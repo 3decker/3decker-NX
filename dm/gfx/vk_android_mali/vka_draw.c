@@ -45,6 +45,7 @@ static void fbl_pass_begin(void);   // PEANUTS: feedback loops (below, beside DY
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
+#include "vka_rpbegin.h"   // 3DECKER-NX
 
 static VkCommandBuffer g_cb; static unsigned g_slot; static int g_prof, g_dyn_filter = 1, g_pass_keep = 1, g_vb_filter = 1;   // g_prof: this draw is timed (vka_draw)
 static int g_prof_all, g_prof_every;   // DM_VK_PROF: every draw timed; the pace line's sample (DM_VK_PACE_PROF): one draw in g_prof_every
@@ -1230,8 +1231,8 @@ static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has
             fk.rp = rp; fk.w = w; fk.h = h; fk.layers = layers; fk.na = na;
             VkFramebuffer fb = rp ? fb_obtain(&fk) : VK_NULL_HANDLE;
             if (fb) {
-                VkRenderPassAttachmentBeginInfo ab = {VK_STRUCTURE_TYPE_RENDER_PASS_ATTACHMENT_BEGIN_INFO, NULL, na, views};
-                VkRenderPassBeginInfo rb = {VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO, .pNext = na ? &ab : NULL, .renderPass = rp, .framebuffer = fb, .renderArea = R.area, .clearValueCount = na, .pClearValues = cv};
+                VkRenderPassAttachmentBeginInfo ab; VkRenderPassBeginInfo rb;
+                vkrb_imageless(&rb, &ab, rp, fb, R.area, na, views, cv, VKA_ENV("DM_VK_NOATT_LIST", 1) != 0);   // 3DECKER-NX: a pass without attachments too (vka_rpbegin.h)
                 vk.vkCmdBeginRenderPass(g_cb, &rb, VK_SUBPASS_CONTENTS_INLINE); R.classic = 1;
             }
         } else if (rp) {

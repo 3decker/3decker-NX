@@ -577,6 +577,24 @@ void vka_m5b_stall_dump(uint64_t fence) {
          (unsigned long long)p->last_vs, (unsigned long long)p->last_fs,
          (unsigned long long)p->last_cs, (unsigned long long)p->last_ind);
 }
+// 3DECKER-NX: the same for a GPU hang, as [RED] lines, with what the last indirect draw's or dispatch's arguments say in the GPU's copy (a count that makes no sense is the cause)
+int vka_mem_gpu_words(uint64_t addr, uint32_t *w, int nw);   // vka_mem.c
+static void hang_part_line(uint32_t slot, uint32_t part, const char *why) {
+    const m5b_part_t p = g_part_info[slot][part];
+    if (!p.draws && !p.dispatches && !p.copies) return;
+    char ind[128] = "none"; uint32_t w[5];
+    if (p.last_ind) {
+        if (vka_mem_gpu_words(p.last_ind, w, 5)) snprintf(ind, sizeof ind, "%#llx holds %#x %#x %#x %#x %#x", (unsigned long long)p.last_ind, w[0], w[1], w[2], w[3], w[4]);
+        else snprintf(ind, sizeof ind, "%#llx, not readable", (unsigned long long)p.last_ind);
+    }
+    VRED("GPU hang: %s: frame %llu part %u: %llu draws (%llu indirect), %llu dispatches (%llu indirect), %llu copies; last vs %016llx fs %016llx cs %016llx; last indirect arguments: %s", why,
+         (unsigned long long)g_slot_frame[slot], part + 1, (unsigned long long)p.draws, (unsigned long long)p.ind_draws, (unsigned long long)p.dispatches, (unsigned long long)p.ind_dispatches,
+         (unsigned long long)p.copies, (unsigned long long)p.last_vs, (unsigned long long)p.last_fs, (unsigned long long)p.last_cs, ind);
+}
+static void hang_parts(void) {   // the parts recorded last, the open one first: the failing one is among them (a readback's part, or the one before)
+    uint32_t s = g_cur_slot, last = g_cur_part < NCHUNK + 1 ? g_cur_part : NCHUNK;
+    for (uint32_t k = 0; k < 4 && k <= last; k++) hang_part_line(s, last - k, k ? "recorded before" : "being recorded");
+}
 enum { QPS = 2 * (NCHUNK + 1) };   // queries a slot: a top and a bottom per part
 static int ts_init(void) {
     if (g_ts_ok >= 0) return g_ts_ok;
@@ -700,6 +718,7 @@ void vka_exec_hang_report(uint64_t fence) {
     unsigned k = (g_slot_i - 1) % NSLOT;
     if (g_slot_ts[k]) VRED("GPU hang: the submission being recorded (frame %llu) had handed %u parts to the queue, %u of them seen finished", (unsigned long long)g_slot_frame[k],
                            g_slot_parts[k] - 1, g_part_seen);
+    hang_parts();   // 3DECKER-NX
     vka_qtrace_dump();   // the scheduler's and the submissions' last events (vka_worker.c, DM_VK_QS_TRACE)
 }
 // A fence that has not been reached for 2 s (vka_dev.c, before the device is declared lost: its queries can still be read): how far the GPU got in each slot's last submission. The part
@@ -1500,7 +1519,7 @@ static void flush_wait_cb(void) {
             if (!r) {
                 r = vk.vkWaitForFences(V.dev, 1, &g_readback_fence, VK_TRUE, vka_hang_ns());
                 if (!r) g_readback_safe_seq = seq_now;
-                else VRED("Mali readback fence wait failed (%d)", r);
+                else { VRED("Mali readback fence wait failed (%d)", r); hang_part_line(g_cur_slot, g_cur_part < NCHUNK + 1 ? g_cur_part : NCHUNK, "the part a readback waited for"); }   // 3DECKER-NX
             } else {
                 VRED("Mali readback fence submit failed (%d)", r);
             }

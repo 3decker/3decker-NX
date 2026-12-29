@@ -199,6 +199,10 @@ Not one fault. The reports of 1.8.3 to 2.0.2 with a log, by what ended the run:
 - **No memory left** on phones with 4 GB (#1892, #2657, #3288, #3427): Android closes the app.
 - **The driver ends a job** (#3528, 2.0.1, system driver, about 4 minutes in at 30 fps): `JOB_READ_FAULT` and `TERMINATED` with no address. #1796 and #2098 (Mali-G615, system driver) are read faults with an address. Which draw
   it was is not in the report.
+- **The GPU stops as a match starts or as one is left** (cause unknown): #1594, #1595, #1796, #1999, #2098, #3423 at the start, #1735, #1819, #2469, #2629, #2780, #3277, #3452, #3528, #3919 on the way out, with ARM's driver
+  and with several PanVK builds; #2268, #3456 and #3462 stop at the start of a match on an Xclipse 920 too. So one Mali driver's fault is unlikely. Where there is an address it is a shader's read. #3598, #3607, #3909 and #3919
+  are one phone. The log's `GPU hang:` lines now say whether the address was in pool memory given back (`given back … s ago`, `freed`), what the last four parts held, and the arguments of the last indirect draw: memory
+  freed too early and a bad argument are the two suspects.
 
 ## 3decker-NX: stutter on Mali phones when textures are made (being tested)
 

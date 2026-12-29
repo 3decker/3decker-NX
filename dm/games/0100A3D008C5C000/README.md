@@ -273,6 +273,12 @@ existing [per-depth-mode entry-point mechanism](../../../peanuts-docs/reference/
   <!-- PEANUTS --> The barrier was checked by disassembly and a standalone test.
   Long gameplay runs on an affected build are still needed.
 
+## 3decker-NX: closes on Mali phones with ARM's driver (being tested)
+
+Report #1956 (Mali-G57, r49p1, `libGLES_mali.so+0x85f7c0`, address 0x10): `vkCmdBeginRenderPass` for a pass without attachments (its draws only write memory): the replay gave no list of
+views, having none to give, and ARM's driver reads that list's count without looking whether it is there. The validation layer accepts the call, so it is the driver's fault, and the replay now always gives the list, empty
+(`DM_VK_NOATT_LIST`, `0` = as before). Reproduced on a PC with a driver model that makes the same read; not tried on a Mali phone.
+
 ## Open
 
 - [Conservative rasterization](../../../peanuts-docs/reference/rendering.md#conservative-rasterization-remains-unimplemented)

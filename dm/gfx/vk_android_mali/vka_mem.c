@@ -68,6 +68,7 @@ static void logq_flush(void) {
 #include <sys/statvfs.h>
 #include "vka_holes.h"   // PEANUTS: ranges given back inside a placed segment
 #include "vka_pend.h"
+#include "vka_freed.h"   // 3DECKER-NX: the pool memory given back last (a GPU hang's lines)
 #include "vka_ss_copy.h"   // 3DECKER-NX
 #include "../../host/hle_savestate.h"
 #include "vka_ivlist.h"   // 3DECKER-NX: the copy mode's list of ranges copied
@@ -844,13 +845,20 @@ static void holes_cut(uintptr_t lo, uintptr_t hi) {   // no address of [lo, hi) 
 }
 static int compact(uintptr_t lo, uintptr_t hi);
 // PEANUTS end
+// 3DECKER-NX: the give-backs noted for a GPU hang's lines (vka_freed.h)
+static vkfr_ring g_freed; static pthread_mutex_t g_freed_mu = PTHREAD_MUTEX_INITIALIZER;
+typedef struct { seg_t s; uint64_t freed_id; } mali_gone;
+static uint64_t freed_note(const seg_t *s, uint64_t fence) {
+    pthread_mutex_lock(&g_freed_mu); uint64_t id = vkfr_add(&g_freed, s->bda, s->hi - s->lo, s->lo, fence, mono_ns()); pthread_mutex_unlock(&g_freed_mu); return id;
+}
 static void mali_seg_destroy(void *arg) {
-    seg_t *s = (seg_t *)arg;
-    if (s) {
+    mali_gone *g = arg; seg_t *s = &g->s;
+    if (g) {
+        pthread_mutex_lock(&g_freed_mu); vkfr_done(&g_freed, g->freed_id); pthread_mutex_unlock(&g_freed_mu);
         if (s->mali_mapped) vk.vkUnmapMemory(V.dev, s->mem);
         vk.vkDestroyBuffer(V.dev, s->buf, NULL);
         vk.vkFreeMemory(V.dev, s->mem, NULL);
-        free(s);
+        free(g);
     }
 }
 // DM_VK_DEFER_FREE=1 (off by default): a give-back frees the pool's buffer and memory once the GPU is past the last fence (vka_after) instead of waiting for it first. The game
@@ -911,9 +919,9 @@ static void unplace(const seg_t *sp) {
         static int nl; if (nl++ < 4) VLOG("Mali shadow buffer %#lx+%#zx given back (DM_VK_MALI_STAGING)", (unsigned long)s.lo, n);
         vka_mali_sync_invalidate_range((uint64_t)s.lo, (uint64_t)n);
         atomic_fetch_add(&vka_seg_gen, 1);
-        seg_t *copy = malloc(sizeof *copy);
+        mali_gone *copy = malloc(sizeof *copy);
         if (copy) {
-            *copy = s;
+            copy->s = s; copy->freed_id = freed_note(&s, vka_fence_last());
             vka_after(vka_fence_last() + 1, mali_seg_destroy, copy);
         } else {
             uint64_t fence = vka_fence_last();
@@ -1261,6 +1269,31 @@ void vka_mem_describe_gpu(uint64_t va, char *out, size_t n) {
                                  g_nsg, (unsigned long)g_sg[near].lo, (unsigned long)g_sg[near].hi, (unsigned long long)g_sg[near].bda, (unsigned long long)gap);
     else snprintf(out, n, "no placed segment's buffer (%d segments)", g_nsg);
     pthread_rwlock_unlock(&g_rw);
+}
+// 3DECKER-NX: the same for a GPU hang's fault address, with the memory given back last (FIFA 23 on Mali stops at a read of an address no line names: freed memory, or a bad
+// argument?). The locks are only tried, for 20 ms: the thread that declares the hang may hold one
+static int try_ms(int (*take)(void)) { for (int i = 0; i < 20; i++) { if (!take()) return 1; usleep(1000); } return 0; }
+static int take_rw(void) { return pthread_rwlock_tryrdlock(&g_rw); }
+static int take_freed(void) { return pthread_mutex_trylock(&g_freed_mu); }
+void vka_mem_describe_fault(uint64_t va, char *out, size_t n) {
+    size_t o = 0; out[0] = 0;
+    if (try_ms(take_freed)) {
+        const vkfr_ent *e = vkfr_find(&g_freed, va);
+        if (e) o = (size_t)snprintf(out, n, "in pool memory given back %.3f s ago (guest %#llx+%#llx, +%#llx, after fence %llu, %s); now ", (mono_ns() - e->t_ns) / 1e9, (unsigned long long)e->guest,
+                                    (unsigned long long)e->size, (unsigned long long)(va - e->bda), (unsigned long long)e->fence, e->freed ? "freed" : "not freed yet");
+        else o = (size_t)snprintf(out, n, "in none of the last %llu pools given back; ", (unsigned long long)(g_freed.n < VKFR_N ? g_freed.n : VKFR_N));
+        pthread_mutex_unlock(&g_freed_mu);
+    }
+    if (o >= n) return;
+    if (!try_ms(take_rw)) { snprintf(out + o, n - o, "the segment table is busy"); return; }
+    pthread_rwlock_unlock(&g_rw); vka_mem_describe_gpu(va, out + o, n - o);
+}
+// The words the GPU's copy of a guest address holds (an indirect draw's arguments), as the CPU sees them: 0 when it is not in a Mali segment
+int vka_mem_gpu_words(uint64_t addr, uint32_t *w, int nw) {
+    if (!try_ms(take_rw)) return 0;
+    int i = sg_find((uintptr_t)addr), ok = i >= 0 && addr >= g_sg[i].lo && addr < g_sg[i].hi && (uint64_t)nw * 4 <= g_sg[i].hi - addr && g_sg[i].mali_mapped;
+    if (ok) memcpy(w, (const uint8_t *)g_sg[i].mali_mapped + (addr - g_sg[i].lo), (size_t)nw * 4);
+    pthread_rwlock_unlock(&g_rw); return ok;
 }
 uint64_t vka_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off) {
     seg_t tmp; const seg_t *g = lookup((uintptr_t)addr, &tmp); uint64_t n = 0;
