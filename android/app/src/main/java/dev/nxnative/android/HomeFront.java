@@ -69,7 +69,8 @@ public final class HomeFront {
     private final FrameLayout frame;
     private final View switchGames;   // Home's library
     private final boolean rail;
-    private final LinearLayout hero, actions, grid, words;
+    private final LinearLayout hero, grid, words;
+    private final HistoryCard.Flow actions;
     private final TextView title, about;
     private final Map<String, View> cards = new HashMap<>();
     private final Map<String, ImageView[]> covers = new HashMap<>();   // the grid's pictures that wait: back, front
@@ -161,7 +162,7 @@ public final class HomeFront {
         words.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         words.addView(about);
         head.addView(words);
-        actions = new LinearLayout(a);
+        actions = new HistoryCard.Flow(a, 8);   // to a second line on a narrow screen or with large text; right to left in Arabic
         head.addView(actions, fill(8));
         this.words = words;
         content.addView(head, at, fill(14));
@@ -434,14 +435,13 @@ public final class HomeFront {
         if (folders) action("Add games", () -> AllGamesActivity.openFolders(a, k));
         else action("Full page", () -> open(k));   // its own page: its folders, its tools, its settings
         if (folders) action("Picture", () -> RetroPicture.open(a, k));
+        if (OtherGames.N64K.equals(k)) action("Buttons", () -> N64PadUi.open(a, 0, null, null));   // no Consoles sheet beside this front
         if (OtherGames.GC.equals(k)) action("Settings", () -> { if (!Gc.openSettings(a)) Gc.open(a); });
         if (OtherGames.N3DS.equals(k)) action("Settings", () -> { if (!N3ds.openSettings(a)) N3ds.open(a); });
     }
 
     private void action(String word, Runnable r) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        if (actions.getChildCount() > 0) lp.setMarginStart(Ui.dp(a, 8));
-        actions.addView(Ui.button(a, Lang.any(a, word), Ui.Kind.TONAL, v -> r.run()), lp);
+        actions.addView(Ui.button(a, Lang.any(a, word), Ui.Kind.TONAL, v -> r.run()));
     }
 
     /** Home's + adds to the console it shows: its games folders, or its own page, which has the button for its files; false: Switch 1's (All: too, it knows a Switch 2 file) */
