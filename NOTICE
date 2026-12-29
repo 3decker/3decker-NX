@@ -1,5 +1,7 @@
 3decker-NX, a fork of Peanuts Native
 Modifications Copyright (C) 2026 3decker
+These notices cover the source tree and the three APKs (standard, Legacy and Mali): lines about the Mali engine are for the
+Mali APK, those that name Legacy for the Legacy APK, and those about s2/ (Switch 2) for the standard APK
 Portions from Cherry Native (https://github.com/skoghostz/cherry-native), GPL-3.0, by skoghostz (among them the loop
 limits of compute shaders, s2/dm/gfx/vk_android/vka_spvpatch.c vka_spv_loop_guard, with nxnative's rule for barriers)
 Game profiles (dm/games) and dm/host/android/{unravel,ysx,ol2}_wide.c from Polar (https://github.com/hidayat077/Polar)

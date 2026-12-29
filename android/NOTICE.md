@@ -3,6 +3,8 @@
 3decker-NX (the Android launcher in `android/app` and the host it builds, `libnxhost.so`) comes from Peanuts Native, a fork of Banana Native, which is based on [nxnative](https://github.com/seedds/nxnative) by seedds,
 which is MIT-licensed ([LICENSE](../LICENSE)).
 
+**Which APK a section is about.** <!-- 3DECKER-NX --> A section covers the three APKs (standard, Legacy and Mali) unless it names one: the parts about the Mali engine are only in the Mali APK, the Turnip 27.0.0-R2 driver only in Legacy, the Switch 2 engine and its three drivers only in the standard APK, and the PC prepare tool in none.
+
 **The Android build that includes LSFG is GPL-3.0-or-later.** By default the host links Lossless Scaling frame generation, a C port of
 [Eden](https://git.eden-emu.dev/eden-emu/eden)'s implementation (itself based on [lsfg-vk](https://github.com/PancakeTAS/lsfg-vk)), in
 [`dm/gfx/vk_android/lsfg`](../dm/gfx/vk_android/lsfg/LICENSE.md), licensed GPL-3.0-or-later. An APK or `libnxhost.so` built with it is therefore distributed as a
@@ -247,6 +249,10 @@ Atari Lynx: [Handy](https://github.com/libretro/libretro-handy) by Keith Wilkins
 GPL-2.0-or-later), an altered version: with `patches/handy.patch` of this repository, and `src/lynxdec.cpp`, written here, in place of one source file whose licence is not stated.
 PC Engine and TurboGrafx-16: [Beetle PCE Fast](https://github.com/libretro/beetle-pce-fast-libretro), Mednafen's module by the Mednafen and libretro teams, from PC2e by Ki, GPL-2.0-or-later
 (`assets/licenses/beetle-GPL-2.0.txt`), with `patches/pcefast.patch` of this repository and without its CD music (`src/no_ogg.c`); only cartridge games.
+
+**Fonts of the emulators.** <!-- 3DECKER-NX --> The Wii U side's `CafeCn.ttf`, `CafeKr.ttf`, `CafeStd.ttf` and `CafeTw.ttf` (`assets/resources/sharedFonts/`) are not Nintendo's: they are Noto Sans SC, KR, JP and TC Medium 1.004, Copyright 2014, 2015 Adobe Systems Incorporated, under the SIL Open Font License 1.1 (`assets/licenses/noto-OFL-1.1.txt`). Dolphin's `assets/Sys/Resources/OSD_Font.ttf` is Bitstream Vera Sans Mono, Copyright 2003 Bitstream, Inc., under the Bitstream Vera licence, and its `font_western.bin` and `font_japanese.bin` are drawn from Droid Sans, Copyright 2006-2014 Google Corporation, Apache-2.0.
+
+**Other libraries.** <!-- 3DECKER-NX --> The Java and Kotlin libraries, the native libraries and those inside Dolphin, Cemu and Azahar are listed, with their licences and source, in `assets/licenses/other-libraries.txt`, which each build makes from what it packs (`android/licenses/other_licenses.py`; a library without an entry stops the build).
 
 **Licence texts in the APK.** <!-- 3DECKER-NX --> Every APK carries these notices and the licence texts of its parts in `assets/licenses/` (the build's `nxLegalAssets` task copies the repository's `LICENSE`, `NOTICE`, this file, `s2/android/NOTICE.md` and each bundled part's own licence file; the texts of Dolphin, Cemu, Mesa's Turnip, the Game Boy parts, melonDS DS, Nestopia, Supafaust, BlastEm, SwanStation, PPSSPP, Flycast and the small consoles' cores, built outside this repository, are kept in `android/app/src/main/assets/licenses/`). Settings › About › Licenses shows them without a connection.
 
