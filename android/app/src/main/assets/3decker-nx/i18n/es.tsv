@@ -6509,3 +6509,7 @@ Reports are public. This one is deleted from the phone when it is sent, or after
 Deleted from this phone. It was not sent.	Borrado de este teléfono. No se envió.
 Private data was removed. Look through it before posting it in public.	Se quitaron los datos privados. Revísalo antes de publicarlo.
 The log was not shared: {}	No se compartió el registro: {}
+Game, title ID or version (2.0.4)	Juego, código o versión (2.0.4)
+added in {}	añadido en la {}
+added in 1.4.0 or earlier	añadido en la 1.4.0 o antes
+No game was added in that version.	En esa versión no se añadió ningún juego.

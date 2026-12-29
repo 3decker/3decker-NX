@@ -6738,3 +6738,7 @@ Reports are public. This one is deleted from the phone when it is sent, or after
 Deleted from this phone. It was not sent.	حُذف من هذا الهاتف. لم يُرسل.
 Private data was removed. Look through it before posting it in public.	أُزيلت البيانات الخاصة. راجعه قبل نشره للعامة.
 The log was not shared: {}	لم تتم مشاركة السجل: {}
+Game, title ID or version (2.0.4)	لعبة أو معرّفها أو إصدار (2.0.4)
+added in {}	أُضيفت في {}
+added in 1.4.0 or earlier	أُضيفت في 1.4.0 أو قبله
+No game was added in that version.	لم تُضف أي لعبة في ذلك الإصدار.

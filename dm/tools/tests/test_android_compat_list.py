@@ -48,6 +48,7 @@ class GamesList(unittest.TestCase):
         for r in rows:
             self.assertIn(r['status'], games_list.STATUSES, r)
             self.assertNotIn('\t', r['name'])
+            self.assertRegex(r['added'], r'^(\d+\.\d+\.\d+|1\.4\.0-)$', f'{r}: python -I tools/compat/added.py next X.Y.Z')
 
     def test_status_order(self):   # tested beats everything; the README mark before a bare profile
         with tempfile.TemporaryDirectory() as t:
@@ -125,6 +126,9 @@ class OnTheJvm(unittest.TestCase):
     def test_merge(self):   # games.tsv first, a profile it lacks after, then games players say work with no profile; a report with no works is left out
         self.assertEqual(self.out['merge'], '0100AAAA00010000|Switch 1|tested|true;0400BBBB00020000|Switch 2|experimental|false;'
                                             '0100CCCC00030000|Switch 1|experimental|false;|GameCube||true;')
+
+    def test_added(self):   # the version that added a game, nothing when the list lacks it; a version typed in the search finds its games
+        self.assertEqual(self.out['added'], 'added in 1.4.0 or earlier|añadido en la 2.0.4||B,B,A,,ABC,B,A,,')
 
     def test_lines(self):
         self.assertEqual(self.out['line_en'], 'Works for 5 players · 1 report of a problem · tested in 1.6.3 · Adreno 740, Adreno 750 · ~52 fps')

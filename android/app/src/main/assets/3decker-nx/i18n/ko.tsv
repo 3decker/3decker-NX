@@ -6741,3 +6741,7 @@ Reports are public. This one is deleted from the phone when it is sent, or after
 Deleted from this phone. It was not sent.	이 휴대폰에서 지웠어요. 보내지 않았어요.
 Private data was removed. Look through it before posting it in public.	개인 정보를 지웠어요. 공개된 곳에 올리기 전에 내용을 확인하세요.
 The log was not shared: {}	로그를 공유하지 않았어요: {}
+Game, title ID or version (2.0.4)	게임, 타이틀 ID 또는 버전(2.0.4)
+added in {}	{}에 추가됨
+added in 1.4.0 or earlier	1.4.0 또는 그 이전에 추가됨
+No game was added in that version.	그 버전에 추가된 게임이 없어요.
