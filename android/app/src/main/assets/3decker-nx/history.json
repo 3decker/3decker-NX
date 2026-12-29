@@ -4660,6 +4660,42 @@
    "area": "app"
   },
   {
+   "id": "2.0.6-shaders-dlc-otros-juegos",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos con DLC deberían dibujar también lo que trae el DLC: antes, en muchos juegos, sus personajes, trajes o zonas podían quedar invisibles o negros. No tienes que hacer nada si tu juego se ve bien. Si le falta algo del DLC, usa «Preparar de nuevo»: tarda más que una actualización rápida y el juego ocupa algo más. En prueba.",
+    "pt": "Os jogos com DLC devem desenhar também o que o DLC traz: antes, em muitos jogos, seus personagens, trajes ou áreas podiam ficar invisíveis ou pretos. Você não precisa fazer nada se o seu jogo aparece bem. Se faltar algo do DLC, use «Preparar de novo»: demora mais que uma atualização rápida e o jogo ocupa um pouco mais. Em teste.",
+    "en": "Games with DLC should now also draw what the DLC brings: in many games its characters, costumes or areas could be invisible or black. You do not have to do anything if your game looks right. If something from the DLC is missing, use Prepare again: it takes longer than a quick update and the game takes a little more space. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.6-shaders-dlc",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [
+    "010074F013262000"
+   ],
+   "kind": "gráficos",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se dibuja el contenido del DLC: los héroes, los trajes y las zonas que trae ya no quedan invisibles ni negros. Si ya lo tenías preparado con el DLC, haz primero la actualización rápida si te la pide y después usa «Preparar de nuevo».",
+    "pt": "O conteúdo do DLC é desenhado: os heróis, os trajes e as áreas que ele traz não ficam mais invisíveis nem pretos. Se você já o tinha preparado com o DLC, faça primeiro a atualização rápida, se for pedida, e depois use «Preparar de novo».",
+    "en": "The DLC content is drawn: the heroes, costumes and areas it brings are no longer invisible or black. If you had it prepared with the DLC, do the quick update first if it asks for one, then use Prepare again."
+   },
+   "rebuild": true
+  },
+  {
    "id": "2.0.6-nup-orden-carpetas",
    "version": "2.0.6",
    "date": "-",

@@ -210,7 +210,7 @@ final class Prepare {
             }
             if (same && (s.equals("running") || s.equals("paused") || s.equals("failed") || s.equals("pending"))) job = existing;   // resumed where it stopped
             else if (same && s.equals("done") && Upstream.jobPack(existing).isDirectory() && Upstream.packRead(Upstream.jobPack(existing)) != null
-                    && current(Upstream.jobPack(existing), dumpR, id) && !noOrig(Upstream.jobPack(existing))) {   // (a pack an app update left behind is redone below: step 3; so is one without main.orig.bin)
+                    && current(Upstream.jobPack(existing), dumpR, id) && !noOrig(Upstream.jobPack(existing)) && !addonsUnread(c, Upstream.jobPack(existing), id)) {   // (a pack an app update left behind is redone below: step 3; so is one without main.orig.bin)
                 // already prepared by an earlier run: the game only needs listing
                 p.on(percent.prepared(SystemClock.elapsedRealtime()), "Already built");
                 Upstream.addGame(c, existing);
@@ -250,6 +250,7 @@ final class Prepare {
                 String fix = Kits.fix(c, id, packDir);
                 boolean kitFix = Kits.asks(fix), kitCode = Kits.FIX_BUILD.equals(fix) || Kits.FIX_CODE.equals(fix), kitShaders = Kits.FIX_BUILD.equals(fix) || Kits.FIX_SHADERS.equals(fix);
                 boolean code = blocking != null || noOrig(packDir) || Boolean.FALSE.equals(Upstream.packCode(c, pack, dumpR)) || kitCode, sh = shaders != null || stale || needsShaderRepair(packDir, id) || kitShaders;
+                if (!code && !sh) sh = addonsUnread(c, packDir, id);   // 3DECKER-NX: not beside a code update: its cover said how short it is (BuildEstimate)
                 job = Upstream.jobAdopt(r, packDir, code, sh);
                 if (program > 0) Upstream.jobProgram(job, program);
                 Upstream.jobSave(job);
@@ -459,6 +460,18 @@ final class Prepare {
     /** Whether the pack fits this APK as it is: startable code of this rewriter (PackCheck.blocking / code) and this APK's shader library (PackCheck.shaders) */
     /** A pack whose main was rewritten before the rewriter kept the file's own bytes of what it changed (main.orig.bin) */
     private static boolean noOrig(File packDir) { return new File(packDir, "main.changed.tsv").isFile() && !new File(packDir, "main.orig.bin").isFile(); }
+
+    /**
+     * 3DECKER-NX: whether the pack has add-ons whose shaders no split looked for: the profile's tables do not know them, and the pack is of an app from before
+     * ShaderLibs.addonsUnlisted. As with noOrig, only a build the player starts makes its shaders again: the add-ons may hold none, and {@link #upToDate} would
+     * offer a build to every game with an add-on. A build that an app update asks for redoes what the update changed and nothing more, so a Quick update stays
+     * quick on every game with an add-on; Prepare again on a build that is up to date reads them
+     */
+    static boolean addonsUnread(Context c, File packDir, String id) {
+        try {
+            return Upstream.packHasAddons(packDir) && !PackNote.addonsRead(packDir) && !Upstream.packFromDumpTables(packDir, id) && RuntimeShaderMap.addonsUnlisted(Kits.tables(c, id), id);
+        } catch (IOException | RuntimeException e) { return false; }   // no kit or pack to read: the build's own checks say it
+    }
 
     private boolean current(File packDir, File dump, String id) throws IOException {
         try {
