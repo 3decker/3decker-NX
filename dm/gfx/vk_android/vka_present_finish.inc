@@ -13,7 +13,7 @@ static int fin_wanted(void) {   // read again only after a switch changed (vka_e
     static uint32_t gen; static int on;   // present thread only
     uint32_t g = atomic_load_explicit(&vka_env_gen, memory_order_acquire);
     if (g != gen) {
-        gen = g; int was = on; vkfin f; on = vkfin_parse(getenv("DM_VK_FINISH"), &f);
+        gen = g; int was = on; vkfin f; char fb[256]; on = vkfin_parse(vka_env_str("DM_VK_FINISH", fb, sizeof fb) ? fb : NULL, &f);
         if (on && (!was || memcmp(&f, &g_fin_on, sizeof f))) VLOG("picture touch-ups: sharpening %d, vibrance %d, gamma %d, colour blindness %d, smooth bands %d, smooth edges %d", f.sharp, f.vib, f.gamma, f.cvd, f.band, f.edge);
         else if (was && !on) VLOG("picture touch-ups off");
         g_fin_on = f; g_fin_t.ms = 0; g_fin_t.n = 0;

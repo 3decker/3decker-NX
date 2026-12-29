@@ -121,6 +121,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_pwcost
 # PEANUTS: the preparing step guard (vka_psoguard.h)
 	$(B)/t_android_psoguard
+	$(B)/t_android_ctlenv   # 3DECKER-NX: the switches set live, without setenv (vka_ctlenv.h)
 	$(B)/t_android_vidhold   # 3DECKER-NX: the hold and the second copy of a video the game decodes (vka_vidhold.h)
 	$(B)/t_android_cscrash   # 3DECKER-NX: the compute shaders a driver crashed on (vka_cscrash.h)
 	$(B)/t_android_malifault   # 3DECKER-NX: the GPU faults Arm's Mali driver prints (vka_mali_fault.h)
@@ -746,6 +747,10 @@ $(B)/t_android_cscrash: t_android_cscrash.c $(VKA)/vka_cscrash.h | $(B)
 # 3DECKER-NX: pipelines the driver's compiler crashed on in earlier runs (vka_psocrash.h; vka_pso.c px_open, full_pipeline)
 $(B)/t_android_psocrash: t_android_psocrash.c $(VKA)/vka_psocrash.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_psocrash.c
+# 3DECKER-NX: the switches set live beside another thread's getenv (vka_ctlenv.h; vka_ctl.c apply)
+run: $(B)/t_android_ctlenv
+$(B)/t_android_ctlenv: t_android_ctlenv.c $(VKA)/vka_ctlenv.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -pthread -I.. -o $@ t_android_ctlenv.c
 # PEANUTS: the preparing step guard (vka_psoguard.h)
 # The preparing step's guard: programs a killed run ended in are left out, the MemAvailable floor (vka_psoguard.h; vka_pso.c pp_prepare)
 $(B)/t_android_psoguard: t_android_psoguard.c $(VKA)/vka_psoguard.h | $(B)

@@ -32,6 +32,8 @@ __attribute__((visibility("default"))) int nxhost_fps(float *out, int n);
 // Frame generation (Lossless Scaling's LSFG, vka_framegen.c): on / off, images per game frame (2..4), a target output rate (0 = the fixed multiplier), the optical flow's
 // resolution in % of the game's (0 = auto: 100 %), taken from the next frame. The status: 0 off, 1 generating, 2 on and not generating, -1 unavailable; buf gets the reason
 __attribute__((visibility("default"))) void nxhost_framegen_set(int on, int multiplier, int target_rate, int flow_pct);
+// The in-game panel's settings: nxhost_framegen_set, and kept by live control (vka_ctl.c) so that a DM_LSFG* control line changes only the settings it names
+__attribute__((visibility("default"))) void nxhost_framegen_request(int on, int multiplier, int target_rate, int flow_pct);
 __attribute__((visibility("default"))) int nxhost_framegen_status(char *buf, int n);
 __attribute__((visibility("default"))) int nxhost_swapchain_refused(void);   // 3DECKER-NX: 1 = the GPU driver refused the screen's images in every try (vka_swapalt.h): no picture
 __attribute__((visibility("default"))) void nxhost_framegen_engine_set(int engine);   // 3DECKER-NX: 0 automatic, 1 Lossless Scaling, 2 built-in (ZeroFG); the standard engine only

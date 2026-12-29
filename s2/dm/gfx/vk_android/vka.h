@@ -12,6 +12,7 @@
 #include "../nvn/nvn_syncrec.h"
 #include "../../host/dm.h"
 #include "vka_fmtlist.h"
+#include "vka_ctlenv.h"   // 3DECKER-NX: the switches set live (VKA_ENV_STR)
 #include "vka_soft.h"
 
 #define VLOG(...) LOG("[vk] " __VA_ARGS__)
@@ -82,6 +83,15 @@ static inline int vka_picture_trace(uint32_t width) {
 // area change (Android)", whose owner is not proven
 static inline VkCommandBufferResetFlags vka_cb_reset_flags(void) { return VKA_ENV("DM_VK_CB_RELEASE", 0) ? VK_COMMAND_BUFFER_RESET_RELEASE_RESOURCES_BIT : 0; }
 int vka_env_str(const char *key, char *out, size_t n);   // a string switch as live control sees it (1 = set); not cached: for switches read rarely
+// 3DECKER-NX: VKA_ENV_STR("DM_VK_<NAME>") is a string switch as live control sees it (NULL when unset or empty), cached per call site and thread (vka_ctlenv.h): one compare while
+// nothing changed, so it takes getenv's place on a hot path. Live control never changes the process environment, so a switch it can set is read through this, VKA_ENV or
+// vka_env_str, never getenv. The text stays valid on the calling thread until that call site's next call (Peanuts Native #3572)
+const char *vka_env_str_slow(vka_ctlenv_strc *c, uint32_t gen, const char *key);   // vka_ctl.c
+static inline const char *vka_env_str_c(vka_ctlenv_strc *c, const char *key) {
+    uint32_t g = atomic_load_explicit(&vka_env_gen, memory_order_acquire);   // acquire: the table a newer generation was bumped after is what the refresh reads
+    return c->gen == g ? (c->set ? c->v : NULL) : vka_env_str_slow(c, g, key);
+}
+#define VKA_ENV_STR(key) ({ static _Thread_local vka_ctlenv_strc c_; vka_env_str_c(&c_, key); })
 // A thread that calls the driver's shader compiler (vkCreate*Pipelines: prewarm, the asynchronous and optimizer threads, the replay worker) is started with the stack of a
 // process's main thread, VKA_COMPILER_STACK: Android's default for a pthread is about 1 MiB, and a compiler that recurses over a long chain of dependent instructions can
 // need more. Qualcomm's compiler (driver v863.1, Adreno 740) overflowed a prewarm thread's 1 MiB stack in notllvm-qgl.so while making Pokémon Pokopia's compute pipelines

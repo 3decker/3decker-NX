@@ -19,6 +19,7 @@
 // gate are this build's (BINDING in patches.py).
 #include "hle.h"
 #include "dm.h"
+#include "../live_env.h"
 #include <math.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -40,7 +41,7 @@ static float rdf(uint64_t a) { float f; memcpy(&f, (void *)(uintptr_t)a, 4); ret
 static void wrf(uint64_t a, float f) { memcpy((void *)(uintptr_t)a, &f, 4); }
 
 static double shadow_range(void) {
-    const char *e = getenv("DM_OOT_SHADOW_RANGE");
+    char b[32]; const char *e = dm_live_env("DM_OOT_SHADOW_RANGE", b, sizeof b);   // live: the launcher's slider
     if (!e || !*e) return 0;
     char *end;
     double v = strtod(e, &end);

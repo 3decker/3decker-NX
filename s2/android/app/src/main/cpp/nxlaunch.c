@@ -71,6 +71,7 @@ void nxhost_motion_sens(float factor);
 #pragma weak nxhost_overlay_set
 #pragma weak nxhost_overlay_state
 #pragma weak nxhost_framegen_set
+#pragma weak nxhost_framegen_request
 #pragma weak nxhost_framegen_quality
 #pragma weak nxhost_framegen_status
 #pragma weak nxhost_picture_place
@@ -530,7 +531,9 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_overlayState(JNIEnv *
 // Frame generation (nxhost_framegen_set / _status): the in-game settings, and the state with its reason as "<state> <reason>" (state 0 off, 1 generating, 2 on and not
 // generating, -1 unavailable; "-2 ..." when this host has no frame generation)
 JNIEXPORT void JNICALL Java_dev_nxnative_android_s2_Native_frameGenSet(JNIEnv *env, jclass cls, jboolean on, jint mult, jint target, jint flow) {
-    (void)env; (void)cls; if (nxhost_framegen_set) nxhost_framegen_set(on, mult, target, flow);
+    (void)env; (void)cls;
+    if (nxhost_framegen_request) nxhost_framegen_request(on, mult, target, flow);   // live control keeps them (vka_ctl.c)
+    else if (nxhost_framegen_set) nxhost_framegen_set(on, mult, target, flow);
 }
 JNIEXPORT void JNICALL Java_dev_nxnative_android_s2_Native_frameGenQuality(JNIEnv *env, jclass cls, jboolean quality) {
     (void)env; (void)cls; if (nxhost_framegen_quality) nxhost_framegen_quality(quality);

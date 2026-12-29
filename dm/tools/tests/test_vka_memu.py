@@ -66,8 +66,7 @@ class Memu(unittest.TestCase):
 static _Atomic uint32_t vka_env_gen = 1;   // bumped when a switch changes
 static int reads, g_skipped;
 static const char *now;
-static char *read_env(const char *name) { assert(!strcmp(name, "DM_VK_DRAW_SKIP_KEY")); reads++; return (char *)now; }
-#define getenv read_env
+static int vka_env_str(const char *name, char *b, size_t n) { assert(!strcmp(name, "DM_VK_DRAW_SKIP_KEY")); reads++; if (!now || !*now) return 0; snprintf(b, n, "%s", now); return 1; }   // vka_ctl.c
 static void set(const char *v) { now = v; vka_env_gen++; }
 ''' + keys + r'''
 static void draw(unsigned long long key) {

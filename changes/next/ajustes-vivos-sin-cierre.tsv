@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Cambiar un ajuste con el juego abierto (imagen, resolución, filtros, ajuste automático) ya no debería cerrar el juego de golpe: el cambio tocaba una memoria que otras partes del juego leían a la vez. También en juegos de Switch 2. Además, el ajuste automático ya no debería apagar la generación de cuadros que activaste con el juego abierto. En prueba.
+pt	Mudar um ajuste com o jogo aberto (imagem, resolução, filtros, ajuste automático) não deve mais fechar o jogo de repente: a mudança mexia em uma memória que outras partes do jogo liam ao mesmo tempo. Também em jogos de Switch 2. Além disso, o ajuste automático não deve mais desligar a geração de quadros que você ligou com o jogo aberto. Em teste.
+en	Changing a setting while the game is open (picture, resolution, filters, automatic tuning) should no longer close the game suddenly: the change touched memory that other parts of the game were reading at the same time. In Switch 2 games too. Automatic tuning should also no longer turn off the frame generation you turned on while playing. Being tested.
+source	vka_ctl.c / vka_ctlenv.h in the three engines, after Peanuts Native #3572 (igawa6, GPL-3.0): live switches stay in a table, no setenv while the game runs; t_android_ctlenv shows the old order reading freed memory. No player report names it. Not run on a phone
