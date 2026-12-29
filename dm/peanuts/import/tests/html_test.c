@@ -43,7 +43,8 @@ static char *without_html(const char *s) {
     while (*p) { const char *e = strchr(p, '\n'); size_t L = e ? (size_t)(e - p + 1) : strlen(p); if (!memmem(p, L, "/html/", 6)) { memcpy(o + n, p, L); n += L; } p += L; }
     return o;
 }
-static int count_html(const char *s) { int c = 0; for (const char *p = s; (p = strstr(p, "/html/")); p++) c++; return c; }
+// the files under the packages' html/ folders: one a line, for a page's own path may have an html/ folder too (index.html's)
+static int count_html(const char *s) { int c = 0; for (const char *p = s; (p = strstr(p, "/html/")); p = strchr(p, '\n')) c++; return c; }
 
 static uint8_t *slurp(const char *p, size_t *n) {
     FILE *f = fopen(p, "rb"); if (!f) return NULL;
