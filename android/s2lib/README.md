@@ -1,10 +1,17 @@
 # The Switch 2 side (Asterwake) inside 3decker-NX
 
 3decker-NX runs Switch 1 games with its own engine and Switch 2 games with Asterwake's (GPL-3.0, github.com/Link-248/asterwake,
-version 1.3.4, its source in `s2/`). Home's **Switch 2** button opens Asterwake's launcher, which runs inside the same app.
+version 2.0.1 at 930afcfbb, its source in `s2/`). Home's **Switch 2** button opens Asterwake's launcher, which runs inside the same app.
 
-`s2/README.md` is Asterwake's own README as tagged v1.3.4 (byte-identical to `asterwake-v1.3.4:README.md`); its download link still
-names 1.3.1 because upstream had not updated it at that tag. The vendored source is 1.3.4 (import commit 13585b3a0).
+`s2/README.md` is Asterwake's own README as tagged v1.3.4. The source came in as 1.3.4 (import commit 13585b3a0) and moved to 2.0.1 by a three-way
+merge per file: upstream's 1.3.4, upstream's 2.0.1 and this repository's copy.
+
+Kept as this repository has them, not upstream's 2.0.1:
+
+- the launcher's Java (upstream's new look, its foreground service permission and its fetched names and pictures are not here);
+- `dm/host/hle_fs.c` and how saves are stored;
+- the shader parts made before play (`DM_VK_PARTS`): the engine has them, off unless Advanced turns them on;
+- games of 32-bit code: the engine's source is here, the launcher does not start them.
 
 ## How the two stay apart
 
@@ -25,6 +32,8 @@ names 1.3.1 because upstream had not updated it at that tag. The vendored source
 
 1. Build Asterwake's app from `s2/android/app` (Rust's cargo with the `aarch64-linux-android` target, Git on the path):
    `gradlew apk -PnxPlay=true -PnxPackStage=<Asterwake's stage>` (the stage: the `lib/` and `assets/pack/python.zip` of its release APK).
+   The stage must be of 2.0.1: `libdmsh_xlate.so` built from this `s2/dm/third_party/ryujinx` and `libSPIRV-Tools-shared.so` with the two patches in
+   `s2/dm/gfx/tools/dmsh_xlate_android`. `nxPackXlateCheck` refuses an older translator.
 2. Build `libnxpack_s2.so` from `s2/android/ondevice/dm_pack.c` with the NDK's clang and Python 3.14's Android headers:
    `clang --target=aarch64-linux-android31 -shared -fPIC -O2 -I<python>/include/python3.14 -o libnxpack_s2.so dm_pack.c <python>/lib/libpython3.14.so -Wl,-z,max-page-size=16384 -Wl,-soname,libnxpack_s2.so`
 3. `python import_s2.py s2 <its out/nxnative-android-play.apk> <its build/generated/source/buildConfig/release/dev/nxnative/android/BuildConfig.java> libnxpack_s2.so android/s2lib/src/main`

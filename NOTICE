@@ -309,7 +309,7 @@ built as a library with the changes in android/3dslib/azahar-2127.1.1-3decker.pa
 and azahar-2127.1.1-wake.patch: five commits of https://github.com/Oslosziz/azahar (branch stable-wakefix, GPL-3.0) by Oslosziz,
 after Azahar's own by NovaChild
 Switch 2: the Switch 2 engine (s2/, built into the APK as the android/s2lib module) is Asterwake
-(https://github.com/Link-248/asterwake), GPL-3.0, by Link-248 and the Asterwake contributors, with its own
+(https://github.com/Link-248/asterwake) 2.0.1 (930afcfbb), GPL-3.0, by Link-248 and the Asterwake contributors, with its own
 notices in s2/android/NOTICE.md and its licence texts in s2/LICENSE and s2/LICENSE-MIT
 Four fixes of the Switch 2 shader split (s2/dm/gfx/tools/shader_split.py and uepak.py: PAK hash tables, NDSR packs in Monolith archives, short BAHS
 compute entries, LSLG records with a Switch 2 control section) and their tests, from Asterwake's open pull requests #98, #99, #100 and #101 by Drik0
