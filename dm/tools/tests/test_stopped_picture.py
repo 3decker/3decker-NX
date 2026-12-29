@@ -32,6 +32,12 @@ class StoppedPicture(unittest.TestCase):
         for f, said in (('dm/host/hle_thread.c', 'stopped picture: %.0f s: %s'), ('dm/gfx/nvn/nvn_dirty.c', 'write that never ended: page %#lx'), ('s2/dm/gfx/nvn/nvn_dirty.c', 'write that never ended: page %#lx')):
             self.assertIn('LOG("' + said, (ROOT / f).read_text(encoding='utf-8'))
             self.assertRegex('[dm] ' + said, kind)
+        # With DM_STALL_DUMP the stack of a thread that is in no wait is new since 2.0.4: of the same kind. A waiting thread's line is as it was
+        c = (ROOT / 'dm/host/hle_thread.c').read_text(encoding='utf-8')
+        old, new = '[dm]   %#x guest stack:', '[dm] stopped picture: %#x guest stack:'
+        self.assertIn(f'waits ? "{old}" : "{new}"', c)
+        self.assertRegex(new, kind)
+        self.assertNotRegex(old, kind)
         self.assertNotIn('waits', re.search(r'logKinds = "(.*?)"', j)[1].split())
 
 

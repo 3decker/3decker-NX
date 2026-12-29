@@ -58,7 +58,7 @@ Report #4254 (2.0.3, Adreno 730), on a loading screen: `RenderThread` waits for 
 
 So the two threads wait for each other, as in the one run on a Mac that [Crysis 3 Remastered](../0100CD3010AE2000/README.md)'s Open names. What is **not** known is which call the main thread waits in, so whether the game does this on the console too, only more rarely, is open, and nothing is changed for it. The socket correction does not explain it: this report has no refused socket call.
 
-What would settle it is the main thread's stack while it yields. With `DM_STALL_DUMP` set to `10` the thread list now has it (`guest stack` of `0x1001`), and the log on the phone has it without any setting (`stopped picture: ... 0x1001 'main thread' ... in svc 0xb; stack:`, and `held by` for the mutex).
+What would settle it is the main thread's stack while it yields. With `DM_STALL_DUMP` set to `10` the thread list now has it too (`stopped picture: 0x1001 guest stack`), and the log on the phone has it without any setting (both lines stay on the phone, no report carries them; `stopped picture: ... 0x1001 'main thread' ... in svc 0xb; stack:`, and `held by` for the mutex).
 
 ## Open
 

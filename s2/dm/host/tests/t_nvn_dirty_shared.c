@@ -50,7 +50,11 @@ int t_mprotect(void *a, size_t n, int prot) {
     return 0;
 }
 static _Atomic int g_hole[NPG];   // 2: the page cannot be read either
-static int plat_mem_read(uint64_t a, void *out, size_t n) { (void)out; (void)n; return atomic_load(&g_hole[(a - (uint64_t)(uintptr_t)M) / PG]) ? -1 : 0; }
+static int g_meanwhile;   // 1: a pool of two pages from page 1 on is registered at the next read, and its first page BUSY
+static range_t *of(size_t first, size_t bytes);
+static int plat_mem_read(uint64_t a, void *out, size_t n) { (void)out; (void)n;
+    if (g_meanwhile) { g_meanwhile = 0; nvn_dirty_add_range(M + PG, 2 * PG); atomic_store(&of(PG, 2 * PG)->state[0], PG_BUSY); }
+    return atomic_load(&g_hole[(a - (uint64_t)(uintptr_t)M) / PG]) ? -1 : 0; }
 static int w(size_t page) {   // a game write to the page: how many faults until it lands (over 3: it never does)
     int k = 0;
     while (atomic_load(&g_ro[page]) && k < 4) { k++; if (!on_fault(M + page * PG + 8, 1, NULL)) return 99; }
@@ -245,8 +249,85 @@ static void whole_picture(void) {
     nvn_dirty_remove_range(M); nvn_dirty_remove_range(M + 200 * PG + 512); sane("empty");
 }
 #endif
+// A swap of pages under the tracker (vka_mem.c place): its thread holds the tracker, makes the pages read-only, copies them and puts new ones in their place. A write meanwhile must
+// wait for the new page, however long the copy takes: let through before, it lands in the old one and is lost
+static _Atomic int g_old_byte, g_new_byte, g_swapped;
+static void *swap_writer(void *arg) {
+    size_t p = (size_t)(uintptr_t)arg;
+    while (atomic_load(&g_ro[p])) if (!on_fault(M + p * PG + 8, 1, NULL)) return (void *)1;   // to the crash report
+    if (atomic_load(&g_swapped)) atomic_store(&g_new_byte, 7); else atomic_store(&g_old_byte, 7);
+    return NULL;
+}
+static void swap_copy(int how) {   // 0 under nvn_dirty_hold, 1 (Switch 2) under nvn_dirty_swap alone
+    nvn_dirty_add_range(M, 8 * PG); nvn_dirty_protect(M, 8 * PG); prep_write(M, 8 * PG);   // protected once: a fault on it is the tracker's
+    unsigned healed = nvn_dirty_stuck_healed(); void *lost; pthread_t t;
+    atomic_store(&g_old_byte, 1); atomic_store(&g_new_byte, 0); atomic_store(&g_swapped, 0);
+#ifdef S2
+    if (how) nvn_dirty_swap((uintptr_t)M, (uintptr_t)M + 8 * PG); else
+#endif
+    nvn_dirty_hold(M, 8 * PG);
+    for (int p = 0; p < 8; p++) atomic_store(&g_ro[p], 1);
+    if (pthread_create(&t, NULL, swap_writer, (void *)3)) { CHECK(0, "thread"); return; }
+    int copied = atomic_load(&g_old_byte);
+    for (int i = 0; i < 60; i++) { struct timespec z = {0, 10000000}; nanosleep(&z, NULL); }   // the copy: 0.6 s
+    int kept = atomic_load(&g_ro[3]);
+    atomic_store(&g_new_byte, copied); atomic_store(&g_swapped, 1);
+    for (int p = 0; p < 8; p++) atomic_store(&g_ro[p], 0);
+#ifdef S2
+    if (how) nvn_dirty_swap(0, 0); else
+#endif
+    nvn_dirty_unhold();
+    pthread_join(t, &lost);
+    CHECK(kept, "how %d: the page was opened in the middle of the copy", how); CHECK(!lost, "how %d: the write went to the crash report", how);
+    CHECK(atomic_load(&g_new_byte) == 7, "how %d: the write is lost", how); CHECK(nvn_dirty_stuck_healed() == healed, "how %d: nothing to heal", how);
+    // the swap's own thread is not held back: a write of its own that never lands is a crash report, and the page stays as it is
+#ifdef S2
+    if (how) nvn_dirty_swap((uintptr_t)M, (uintptr_t)M + 8 * PG); else
+#endif
+    nvn_dirty_hold(M, 8 * PG);
+    atomic_store(&g_ro[3], 1); int r = stay(3, 0); CHECK(r == 0 && atomic_load(&g_ro[3]), "how %d: its own fault (%d)", how, r); atomic_store(&g_ro[3], 0);
+#ifdef S2
+    if (how) nvn_dirty_swap(0, 0); else
+#endif
+    nvn_dirty_unhold();
+    atomic_store(&g_ro[3], 1); r = stay(3, 0); CHECK(r == 1, "how %d: after it a write that never ends ends again (%d)", how, r); sane("swap");
+    nvn_dirty_remove_range(M);
+}
+static void late_faults(void) {   // the page is released by something else each time (a neighbour's run, a host write) and one fault on it comes after: each is right, however many
+    nvn_dirty_add_range(M, 8 * PG); unsigned healed = nvn_dirty_stuck_healed(); int refused = 0;
+    atomic_store(&g_hole[2], 1);
+    for (int i = 0; i < 3000; i++) {
+        nvn_dirty_protect(M, 8 * PG);
+        if (i & 1) prep_write(M + 2 * PG, 16); else CHECK(w(1) == 1, "the neighbour");
+        if (!on_fault(M + 2 * PG + 8, 1, NULL)) refused++;
+        nap();
+    }
+    atomic_store(&g_hole[2], 0);
+    CHECK(!refused, "%d good writes went to the crash report", refused); CHECK(nvn_dirty_stuck_healed() == healed, "nothing to heal"); sane("late");
+    nvn_dirty_remove_range(M);
+}
+static void never_works(void) {   // made writable and at once read-only again: after a few times it is the crash report's
+    nvn_dirty_add_range(M, 4 * PG); nvn_dirty_protect(M, 4 * PG); w(0); int again = 0, r = 1;
+    atomic_store(&g_ro[1], 1);
+    for (; again < 8 && (r = stay(1, 0)) == 1; again++) atomic_store(&g_ro[1], 1);
+    CHECK(r == 0 && again == 3, "given up after 3 (%d, %d)", again, r);
+    atomic_store(&g_ro[1], 0);
+    for (int i = 0; i < 5; i++) { struct timespec z = {0, 60000000}; nanosleep(&z, NULL); atomic_store(&g_ro[1], 1); r = stay(1, 0); CHECK(r == 1, "a write that went on in between is helped each time (%d, %d)", i, r); }
+    sane("never works"); nvn_dirty_remove_range(M);
+}
+static void own_ranges_only(void) {   // a pool registered over the page while it is made writable, in a slot of the table before, with a protection of its own under way
+    nvn_dirty_add_range(M + 20 * PG, PG); nvn_dirty_add_range(M, 4 * PG); nvn_dirty_protect(M, 4 * PG); w(1); nvn_dirty_remove_range(M + 20 * PG);
+    atomic_store(&g_ro[1], 1); g_meanwhile = 1;
+    int r = stay(1, 0); CHECK(r == 1, "lands (%d)", r); range_t *o = of(PG, 2 * PG); CHECK(o != NULL, "registered");
+    if (o) { CHECK(atomic_load(&o->state[0]) == PG_BUSY, "the other pool's page is still its own (%d)", atomic_load(&o->state[0])); atomic_store(&o->state[0], PG_NONE); }
+    nvn_dirty_remove_range(M + PG); nvn_dirty_remove_range(M); sane("own ranges");
+}
 int main(void) {
-    never_ending();
+    never_ending(); own_ranges_only(); swap_copy(0);
+#ifdef S2
+    swap_copy(1);
+#endif
+    late_faults(); never_works();
     kept_handle(); run_over_small(); race(0); race(1); model();
 #ifndef TEST_OLD
     whole_picture();

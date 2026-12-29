@@ -15,13 +15,15 @@
 #define dm_slot_get(s) ((void *)0)
 
 static uint64_t clk = 1000000000ull;   // the test's clock (ns)
-static int test_usleep(unsigned us) { clk += (uint64_t)us * 1000; return 0; }
+static int g_locked_sleeps; static void (*g_in_sleep)(void); static int test_free_lock(void);   // sleeps with the thread lock held
+static int test_usleep(unsigned us) { g_locked_sleeps += !test_free_lock(); if (g_in_sleep && us < 1000000) g_in_sleep(); clk += (uint64_t)us * 1000; return 0; }
 static uint64_t test_now_ns(void) { return clk; }
 #define now_ns test_now_ns
 #define usleep test_usleep
 #include "../hle_thread.c"
 #undef now_ns
 #undef usleep
+static int test_free_lock(void) { if (pthread_mutex_trylock(&G)) return 0; pthread_mutex_unlock(&G); return 1; }
 
 // ---- the host services hle_thread.c takes from other files ----
 struct dm_flags g_flag;
@@ -74,6 +76,13 @@ static thr_t *thread(uint32_t h, int cpu, int64_t load) {
 static char b[STOPPED_THREADS][STOPPED_LINE]; static int n;
 static const char *line(const char *thread) { for (int i = 0; i < n; i++) if (!strncmp(b[i], thread, strlen(thread))) return b[i]; return ""; }
 #define HAS(th, what) do { if (!strstr(line(th), what)) { printf("FAIL %d: '%s' not in '%s'\n", __LINE__, what, line(th)); bad = 1; } } while (0)
+static thr_t *g_leaver;
+static void leave(void) {   // the thread looked at ends and its handle is closed, between two looks (thread_exit's own steps)
+    if (!g_leaver) return;
+    pthread_mutex_lock(&G); thr_t *t = g_leaver; g_leaver = NULL; t->exited = t->closed = 1; if (!t->pins) thr_free(t); pthread_mutex_unlock(&G);
+}
+static thr_t *g_waiter;
+static void begin_wait(void) { if (g_waiter) { g_waiter->wkind = 2; g_waiter->w_t0 = clk + 1000; g_waiter = NULL; } }
 int main(void) {
     int bad = 0; alarm(20);
     static uint64_t frame[160], frame2[160], regs[104], regs2[104]; static uint32_t mutex;
@@ -114,6 +123,16 @@ int main(void) {
     for (int i = 0; i < n; i++) puts(b[i]);
     HAS("0x1002", "in a condition variable for 21.0 s; stack: main+0x2690dc"); HAS("0x1004", "in a condition variable for 21.0 s"); HAS("0x1012", "runs at"); HAS("0x1001", "in a sync object");
     if (n != 4) { printf("FAIL: %d lines\n", n); bad = 1; }
+
+    // A thread that ends while it is looked at: no lock is held in the sleeps, its record is not freed under the report, and is gone after it
+    atomic_store(&game->svc_regs, NULL); game->wkind = 0; g_leaver = game; g_in_sleep = leave;
+    n = stopped_report(b, STOPPED_THREADS); g_in_sleep = NULL; puts(line("0x1002")); HAS("0x1002", ", ended");
+    for (thr_t *t = g_all; t; t = t->all) if (t == game) { puts("FAIL: not freed"); bad = 1; }
+    g_h[2].type = O_FREE; g_h[2].obj = NULL;
+    // and one that starts to wait meanwhile has waited no time (not 2^64 ns)
+    g_waiter = job; job->wkind = 0; atomic_store(&job->svc_regs, NULL); g_load[1] = 0; m->wkind = 0; atomic_store(&m->svc_regs, NULL); g_in_sleep = begin_wait;
+    n = stopped_report(b, STOPPED_THREADS); g_in_sleep = NULL; puts(line("0x1004")); HAS("0x1004", "in a condition variable for 0.0 s");
+    if (g_locked_sleeps) { printf("FAIL: %d sleeps with the thread lock held\n", g_locked_sleeps); bad = 1; }
 
     // Long names and a deep stack stay in the line
     for (int i = 0; i < 160; i++) frame[i] = MAIN(0xabcdef);
