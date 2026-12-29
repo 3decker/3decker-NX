@@ -375,6 +375,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **DLC:** additional shader records ship in the DLC's data slices. The NSP script includes each extracted DLC RomFS as an extra shader root, without an ExeFS module, and fingerprints its index and extraction timestamps for split reuse. Vulkan and OpenGL builds include the DLC roots too. When installing or removing optional DLC changes an NVN shader union, the script uses an external profile with new shader tables only after every non-DLC shader row and fact matches the registered tables; package indices may change. The registered module builds, settings and build-gated cuts are preserved. A cached proof of this comparison permits repeat builds to reuse the split.
 - **Found on:** [Mario + Rabbids Sparks of Hope](../../dm/games/0100317013770000/README.md) (zstd); [Mario + Rabbids Kingdom Battle](../../dm/games/010067300059A000/README.md) (zlib records, some wrapped in zstd chunks; shorter control sections and headerless compute code); South Park: The Fractured But Whole (bare zlib streams in `.mcache` files: 4,614 shaders — 4,072 vertex, 467 pixel, 75 compute; its note lands with PR #631, which adds the link here).
 
+### Reads of the coverage mask discard every fragment
+
+- **Symptom:** in Plants vs. Zombies: Battle for Neighborville (`0100C56010FD8000`) opaque surfaces and the title logo are black or missing, while leaves and sky show; the build notes `Shader instruction Pixld (Covmask) is not implemented.`
+- **Cause:** GLSLC reads the coverage mask (`pixld.covmask`) and discards a fragment whose bit 0 is clear. The translator leaves that register unwritten.
+- **Fix:** seedds/nxnative reads the mask in its translator (`InstEmitMove.cs` `Pixld`, `SampleMaskIn`). Here the translator is part of the version of every game's shader library, so that fix would prepare every game again. The profile key `shader_coverage_one` does it for one title: `shader_split.py` `covered_code` writes each such read to the shader package as `mov32i rD, 1`, sample 0 covered, which is what the mask's bit 0 holds in every fragment that runs on a target of one sample. The shader keeps its key: `skey` hashes the changed instruction, told apart by bits it does not use, as the game's own.
+- **Limit:** on a multisampled target an edge fragment that does not cover sample 0 would be drawn as well. When the translator next changes for every game, take nxnative's fix and drop the key.
+- **Check:** `dm/gfx/tests/test_coverage_one.py`; with `DMSH_TEST_XLATE` the translator gives the same module as for a shader with the constant. Not tested with the game.
+
 ### CompiledBytecode resources in Frostbite superbundles
 
 - **Symptom:** the survey finds no shader container in a RomFS of `.toc` and `.cas` files (`Data/NX`, `Patch/NX`, `Data/layout.toc`, `Data/initfs_NX`); the split reads every file loosely and finds nothing.
