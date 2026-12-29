@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-GFX = Path(__file__).resolve().parents[2] / "dm" / "gfx"
-ENGINES = ("vk_android", "vk_android_mali")
+GFX = Path(__file__).resolve().parents[2]
+ENGINES = ("dm/gfx/vk_android", "dm/gfx/vk_android_mali")  # not the Switch 2 engine: its commits take their timeline value from the queue, in the order they reach it
 
 PRELUDE = r'''
 #define _GNU_SOURCE
@@ -32,14 +32,17 @@ static _Atomic int g_enc_tid, g_rec_tid; int vka_rec_tid(void) { return g_rec_ti
 static _Atomic(VkCommandBuffer) g_ecb;
 static struct { void (*fn)(const void *); char a[16]; } q[64]; static _Atomic unsigned q_w, q_r;
 static int vka_enc_call(void (*fn)(const void *), const void *a, size_t n) { if (!g_ecb) return 0; q[q_w % 64].fn = fn; memcpy(q[q_w % 64].a, a, n); q_w++; return 1; }
+#define enc_push(fn, a, n, id) vka_enc_call(fn, a, n)
 static void flush_pub(void) {}
 void vka_enc_settle(void);
 static _Atomic int in_enc;
 static void *enc(void *u) { (void)u; g_enc_tid = gettid(); for (;;) { while (q_r == q_w) usleep(50); usleep(3000); q[q_r % 64].fn(q[q_r % 64].a); q_r++; } return NULL; }
-void vka_enc_sync(void) { unsigned w = q_w; while ((int)(q_r - w) < 0) usleep(50); }
+static void wait_tail(uint64_t w) { while ((int)(q_r - (unsigned)w) < 0) usleep(50); }
+#define g_ph q_w
+void vka_enc_sync(void) { wait_tail(q_w); }
 '''
 MAIN = r'''
-static _Atomic int made;
+static _Atomic int made, calls; static void call(const void *a) { (void)a; calls++; }
 static void end(const void *a) { int v; memcpy(&v, a, sizeof v); assert(made == v - 1); vka_enc_settle(); made = v; }   // on the encoder thread: at once, not a wait for itself
 static void *other(void *u) { (void)u; vka_enc_settle(); assert(made == 3); return NULL; }   // a third thread
 int main(void) {
@@ -48,7 +51,8 @@ int main(void) {
     assert(!vka_enc_open(&cb)); vka_enc_settle();
     g_ecb = &cb; int v = 1; assert(vka_enc_commit(end, &v, sizeof v) && !g_ecb);
     assert(vka_enc_open(&cb) && g_ecb == &cb);             // the start of the next one follows it through the ring
-    v = 2; assert(vka_enc_commit(end, &v, sizeof v)); vka_enc_settle(); assert(made == 2);
+    v = 2; assert(vka_enc_commit(end, &v, sizeof v)); g_ecb = &cb; for (int i = 0; i < 8; i++) vka_enc_call(call, "", 1);
+    vka_enc_settle(); assert(made == 2 && calls < 8); g_ecb = NULL;   // (only the ends: the calls recorded since are not waited for)
     assert(!vka_enc_open(&cb) && !g_ecb);                  // all made: the start is the replay thread's own
     g_ecb = &cb; v = 3; assert(vka_enc_commit(end, &v, sizeof v)); pthread_create(&o, NULL, other, NULL); pthread_join(o, NULL);
     return 0;
@@ -71,6 +75,7 @@ class CommitAsync(unittest.TestCase):
             self.skipTest("needs a C compiler on Linux")
         for engine in ENGINES:
             text = self.read(engine, "vka_enc.c")
+            text = text.replace("static int enc_push(void (*fn)(const void *), const void *arg, size_t n, uint32_t id);\n", "")
             code = text[text.index("static _Atomic uint32_t g_cm_n, g_cm_done;"):text.index("// Before vkEndCommandBuffer, a submit, or any other use of the command buffer")]
             with self.subTest(engine=engine), tempfile.TemporaryDirectory() as tmp:
                 src, exe = Path(tmp) / "t.c", Path(tmp) / "t"
@@ -87,7 +92,8 @@ class CommitAsync(unittest.TestCase):
                 for call in ("vka_present_fill(j.ticket", "vka_rp_queue_forget(j.serial)", "vka_rp_prog_forget((const prog_t *)"):
                     before = worker[:worker.index(call)]
                     self.assertGreater(before.rindex("vka_enc_settle();"), before.rindex("qs_force_all("), call)
-                for head, use in (("int vka_queue_idle(void) {", "vka_fence_queued()"), ("uint64_t vka_gate_add(", "pthread_mutex_lock(&g_gmu)")):
+                for head, use in (("int vka_queue_idle(void) {", "vka_fence_queued()"), ("uint64_t vka_gate_add(", "pthread_mutex_lock(&g_gmu)"),
+                                  ("void vka_up_flush(void) {", "pthread_mutex_lock(&V.qmu)")):   # an upload batch: not ahead of a submission whose draws read what it writes over
                     b = body(dev, head)
                     self.assertLess(b.index("vka_enc_settle();"), b.index(use), head)
                 self.assertRegex(rec, r"if \(!g_cb\) \{ vka_enc_settle\(\);")
@@ -99,6 +105,12 @@ class CommitAsync(unittest.TestCase):
                 self.assertRegex(cond, r'VKA_ENV\("DM_VK_COMMIT_ASYNC", 0\) && signal && ')
                 for term in ("vka_enc_on()", "vka_worker_on()", "!vka_gp_active", "!vks_any()"):
                     self.assertIn(term, cond)
+
+    def test_a_gpu_profile_starts_on_a_begun_buffer(self):
+        # vka_gp_sub_begin writes its first query into the command buffer itself: its reset and begin must not still wait in the ring
+        for engine in ENGINES:
+            with self.subTest(engine=engine):
+                self.assertIn('VKA_ENV("DM_VK_GPUPROF", 0) > 0', body(self.read(engine, "vka_enc.c"), "int vka_enc_open("))
 
 
 if __name__ == "__main__":

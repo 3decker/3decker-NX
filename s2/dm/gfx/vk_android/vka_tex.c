@@ -8127,7 +8127,7 @@ void vka_tex_prepare(VkCommandBuffer cb) {
         // The images whose content comes from their storage, by start address, searched for each done write (hundreds a frame, thousands of images). The live images with
         // storage are kept sorted by address while none joins or leaves (g_live_gen; an image's storage address never changes): each submission with a done write sorted
         // all of them again (DM_VK_GW_SORT_KEEP, live, default 1; 0: filtered and sorted at each, as before). Which of them take part (from_mem, gpu_owned, vpool, a dead
-        // pool can change) is checked at each use, and the scan's reach (maxsz) is the largest of those that take part, as before; images at one address keep an order qsort
+        // pool can change) is checked at each use, and the scan's reach (maxsz, when they are not kept) is the largest of those that take part; images at one address keep an order qsort
         // does not promise either way
         vka_img **by = g_by; int nby = 0; uint64_t maxsz = 0, done = vka_done(); int k = 0, any = 0;
         int keep = VKA_ENV("DM_VK_GW_SORT_KEEP", 1) != 0, diag = rc_on();
@@ -8137,8 +8137,7 @@ void vka_tex_prepare(VkCommandBuffer cb) {
             by_room(); by = g_by;
             if (keep) {
                 by_sorted();
-                nby = g_nby; for (int j = 0; j < nby; j++) { if (j + 8 < nby) for (size_t o = 0; o < offsetof(vka_img, vpool) + 8; o += 64) __builtin_prefetch((const char *)by[j + 8] + o);   /* as in the scan below */
-                    if (GW_TAKES(by[j]) && by[j]->L.size > maxsz) maxsz = by[j]->L.size; }
+                nby = g_nby;   // 3DECKER-NX: g_by_end alone ends the search below: the largest size among those that take part would read every live image at each submission with a done write
             } else {
                 g_by_gen = ~0ull;
                 for (int j = 0; j < g_nlive; j++) { vka_img *im = g_live[j]; if (GW_TAKES(im)) { by[nby++] = im; if (im->L.size > maxsz) maxsz = im->L.size; } }
@@ -8151,7 +8150,7 @@ void vka_tex_prepare(VkCommandBuffer cb) {
             if (diag) rc_writes(w->lo, w->hi, w->seq);
             int lo = 0, hi = nby;   // the first image starting at or after the write's end
             while (lo < hi) { int m = (lo + hi) / 2; if ((uint64_t)(uintptr_t)by[m]->mem < w->hi) lo = m + 1; else hi = m; }
-            for (int j = lo - 1; j >= 0 && (uint64_t)(uintptr_t)by[j]->mem + maxsz > w->lo && (!keep || g_by_end[j] > w->lo); j--) {   // (g_by_end: no image up to j reaches the write)
+            for (int j = lo - 1; j >= 0 && (keep ? g_by_end[j] : (uint64_t)(uintptr_t)by[j]->mem + maxsz) > w->lo; j--) {   // (g_by_end: no image up to j reaches the write)
                 vka_img *im = by[j]; uint64_t a = (uint64_t)(uintptr_t)im->mem;
                 if (w->lo >= a + im->L.size || im->gw_seen >= w->seq) continue;
                 // Keep GPU ownership, but a newer buffer write now supplies any future byte copy.

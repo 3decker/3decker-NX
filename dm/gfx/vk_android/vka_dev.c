@@ -1319,6 +1319,7 @@ VkCommandBuffer vka_up_point(VkCommandBuffer cb) {
 void vka_up_flush(void) {
     if (g_ui < 0) return;
     unsigned k = (unsigned)g_ui; g_ui = -1;
+    vka_enc_settle();   // 3DECKER-NX: DM_VK_COMMIT_ASYNC: the batch goes to the queue after the submissions before this one, as without it (their draws may read what it writes over)
     VkCommandBuffer cb = g_ub[k].cb;
     vka_barrier(cb);   // everything the batch wrote, for every later submission on the queue
     vka_xp_ts(cb, 2);
