@@ -160,6 +160,26 @@ public final class FeedbackJvmTest {
             java.nio.file.Files.write(log.toPath(), (pc + us + rest + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
             boolean kept = Feedback.logExcerpt(log).contains(pc + rest); Feedback.logKinds = allKinds + " copies"; boolean sent = Feedback.logExcerpt(log).contains(pc + us + rest);
             Feedback.logKinds = allKinds; log.delete(); System.out.println("logcopies\t" + kept + " " + sent);
+            // 3DECKER-NX: which copies a game makes and which OpenGL shader is refused: on the phone unless logKinds has "image"; with it, from the middle of the log too, all inside LOG_NEW
+            StringBuilder pic = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n");
+            for (int i = 0; i < 100; i++) pic.append("[dm] boot ").append(i).append('\n');
+            pic.append("[dm] [vk] driver: turnip Mesa driver (Mesa 27.0.0), driver ID 18\n");
+            for (int i = 1; i <= 32; i++) pic.append("[dm] [vk] guest copy kind ").append(i).append(": vkCmdCopyImage outside a render pass: format ").append(i).append(" tiled\n");
+            pic.append("[dm] [RED] [gl] beside NVN: vertex shader 5 does not compile in the system's OpenGL ES: 0:1: 'x'\n[dm] [RED] [gl] shader 9 does not compile in the system's OpenGL ES: old\n");
+            for (int i = 0; i < 900; i++) pic.append("[dm] frame ").append(i).append(" ok\n");
+            String tailRed = "[dm] [RED] nvnTextureBuilderSetStorage: no memory pool given (x)\n[dm] [RED] [gl] shader 10 does not compile in the system's OpenGL ES: old\n";
+            java.nio.file.Files.write(log.toPath(), (pic + tailRed).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder im = new StringBuilder("logimage\t"); String offX = Feedback.logExcerpt(log);
+            im.append(!Feedback.logKinds.contains("image")).append(' ').append(!offX.contains("guest copy kind") && !offX.contains("beside NVN")).append(' ').append(offX.contains("shader 10 does not compile")).append(' ').append(offX.contains("driver: turnip"));
+            Feedback.logKinds = allKinds + " image"; String onX = Feedback.logExcerpt(log); int cp = onX.split("guest copy kind ", -1).length - 1;
+            im.append(' ').append(onX.contains("beside NVN: vertex shader 5")).append(' ').append(cp == Feedback.LOG_NEW - 3 && onX.contains("guest copy kind 1:")).append(' ').append(onX.contains("no memory pool given")).append(' ').append(onX.contains("driver: turnip"));
+            StringBuilder nearEnd = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n"); for (int i = 0; i < 100; i++) nearEnd.append("[dm] boot ").append(i).append('\n');
+            nearEnd.append(pic.substring(pic.indexOf("[dm] [vk] guest copy kind 1:"), pic.indexOf("[dm] frame 0 ")));
+            java.nio.file.Files.write(log.toPath(), nearEnd.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)); String endX = Feedback.logExcerpt(log);
+            im.append(' ').append(endX.split("guest copy kind |beside NVN|more technical lines", -1).length - 1 == Feedback.LOG_NEW && endX.contains("beside NVN"));   // in the tail: the same 13
+            java.nio.file.Files.write(log.toPath(), (pic + "[dm] CRASH signal 11\n[dm] pc 0x1\n").getBytes(java.nio.charset.StandardCharsets.UTF_8)); String crX = Feedback.logExcerpt(log);
+            im.append(' ').append(crX.split("beside NVN", -1).length == 2 && crX.split("guest copy kind |beside NVN|driver: turnip", -1).length - 1 == Feedback.LOG_NEW);   // a crash later: not again among the [RED] lines before it
+            Feedback.logKinds = allKinds; log.delete(); System.out.println(im);
             // spam (report #65): a block of six lines repeated hundreds of times, with logcat time/pid prefixes, between the useful lines
             StringBuilder m = new StringBuilder("[nxlaunch] build 3decker-nx-1.5.5\n");
             for (int i = 0; i < 100; i++) m.append("[dm] boot ").append(i).append('\n');

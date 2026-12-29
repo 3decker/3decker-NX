@@ -1789,7 +1789,7 @@ static void track_del(uint64_t k) {   // a tombstone (kind 0) keeps the probe ch
     pthread_mutex_unlock(&track_mu);
 }
 static void gx_pool_made(VkCommandPool p, uint32_t family); static void gx_pool_gone(VkCommandPool p);   // (vka_guest_fix.h: a command buffer's queue family)
-static void gx_cbs_made(VkCommandPool p, uint32_t n, const VkCommandBuffer *cbs); static void gx_cbs_freed(uint32_t n, const VkCommandBuffer *cbs);
+static void gx_cbs_made(VkCommandPool p, int sec, uint32_t n, const VkCommandBuffer *cbs); static void gx_cbs_freed(uint32_t n, const VkCommandBuffer *cbs);
 static PFN_vkCreateCommandPool tr_create_pool; static PFN_vkDestroyCommandPool tr_destroy_pool; static PFN_vkResetCommandPool tr_reset_pool;
 static PFN_vkAllocateCommandBuffers tr_alloc_cbs; static PFN_vkFreeCommandBuffers tr_free_cbs; static PFN_vkResetCommandBuffer tr_reset_cb;
 static VkResult tr_vkCreateCommandPool(VkDevice d, const VkCommandPoolCreateInfo *ci, const VkAllocationCallbacks *a, VkCommandPool *out) {
@@ -1802,7 +1802,7 @@ static void tr_vkDestroyCommandPool(VkDevice d, VkCommandPool p, const VkAllocat
 }
 static VkResult tr_vkAllocateCommandBuffers(VkDevice d, const VkCommandBufferAllocateInfo *ai, VkCommandBuffer *out) {
     VkResult r = tr_alloc_cbs(d, ai, out);
-    if (r == VK_SUCCESS) { for (uint32_t i = 0; i < ai->commandBufferCount; i++) track_put((uint64_t)(uintptr_t)out[i], 2); gx_cbs_made(ai->commandPool, ai->commandBufferCount, out); }
+    if (r == VK_SUCCESS) { for (uint32_t i = 0; i < ai->commandBufferCount; i++) track_put((uint64_t)(uintptr_t)out[i], 2); gx_cbs_made(ai->commandPool, ai->level == VK_COMMAND_BUFFER_LEVEL_SECONDARY, ai->commandBufferCount, out); }
     return r;
 }
 static void tr_vkFreeCommandBuffers(VkDevice d, VkCommandPool p, uint32_t n, const VkCommandBuffer *cbs) {

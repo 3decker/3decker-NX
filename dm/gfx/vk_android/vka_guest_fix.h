@@ -7,7 +7,8 @@
 //  - commands recorded into a command buffer the game has already ended (gx_late_*): they go into a side buffer submitted right after it (DM_VK_GUEST_LATE_CMDS);
 //  - query ranges past their pool (gx_qrange): cut to the pool, as NVIDIA's driver ignores the queries outside it;
 //  - scaled vertex formats the driver cannot fetch (gx_pso_*): fed as integers and converted in the vertex shader (vka_guest_vin.c; DM_VK_GUEST_SCALED);
-//  - transfers recorded inside a render pass (gx_pass_*): the pass is paused around them (vka_guest_pass.h; DM_VK_GUEST_PASS_COPY, a default gate).
+//  - transfers recorded inside a render pass (gx_pass_*): the pass is paused around them (vka_guest_pass.h; DM_VK_GUEST_PASS_COPY, a default gate);
+//  - and one line in the log for each distinct kind of copy, the first 32 (gx_copy_seen): it changes no command.
 // Included once by vka_guest.c, after its loader, last_physical / last_device, px_* and tr_* entries.
 
 // ---------- A small table (BananaNative's gv_map): 64-bit keys (0 is never a key) with a value; under the caller's lock ----------
@@ -167,15 +168,18 @@ static void gx_twin_sync(void) {   // before a submission (the twins' images are
     }
     pthread_mutex_unlock(&gx_twin_mu);
 }
+static void gx_img_made(VkImage im, const VkImageCreateInfo *ci); static void gx_img_gone(VkImage im);   // (the copies' log line, below)
 static VkResult gx_vkCreateImage(VkDevice d, const VkImageCreateInfo *ci, const VkAllocationCallbacks *a, VkImage *out) {
-    (void)a; if (gx_needs_twin(ci)) return gx_twin_make(d, ci, out);
-    return gxr_vkCreateImage(d, ci, NULL, out);
+    (void)a; VkResult r = gx_needs_twin(ci) ? gx_twin_make(d, ci, out) : gxr_vkCreateImage(d, ci, NULL, out);
+    if (r == VK_SUCCESS) gx_img_made(*out, ci);
+    return r;
 }
 static void gx_vkDestroyImage(VkDevice d, VkImage im, const VkAllocationCallbacks *a) {
     (void)a; gx_twin *tw = NULL;
     if (im && atomic_load_explicit(&gx_twins_any, memory_order_relaxed)) {
         pthread_mutex_lock(&gx_twin_mu); gx_twin **pp = &gx_twins; while (*pp && (*pp)->img != im) pp = &(*pp)->next; tw = *pp; if (tw) *pp = tw->next; pthread_mutex_unlock(&gx_twin_mu);
     }
+    gx_img_gone(im);
     gxr_vkDestroyImage(d, im, NULL);
     if (tw) { gxr_vkFreeMemory(d, tw->own, NULL); free(tw); }
 }
@@ -258,7 +262,8 @@ static void gx_fmt_props(VkPhysicalDevice pd, VkFormat f, VkFormatProperties *p)
 typedef struct gx_rp gx_rp; typedef struct gx_fb gx_fb;
 typedef struct { uint32_t family; int rec, begun, late_open, late_ready; VkCommandBuffer late;
                  // gx_pass_*: in a render pass (in_pass), the one the layer can pause (rp, fb, their begin), occlusion queries begun in it and not ended
-                 int in_pass, queries; const gx_rp *rp; const gx_fb *fb; VkFramebuffer fbh; VkRect2D area; VkSubpassContents contents; } gx_cb;
+                 int in_pass, queries; const gx_rp *rp; const gx_fb *fb; VkFramebuffer fbh; VkRect2D area; VkSubpassContents contents;
+                 int sec, cont; } gx_cb;   // a secondary command buffer; begun to go on with another's render pass (gx_copy_seen)
 static _Atomic uint32_t gx_cb_gen;   // bumped when a gx_cb is freed or reset by an allocation: gx_cb_of's per-thread answer is then looked up again
 static gx_map gx_cbs, gx_pools;   // command buffer → its gx_cb; command pool → its queue family + 1
 static pthread_mutex_t gx_cb_mu = PTHREAD_MUTEX_INITIALIZER;   // gx_cbs, gx_pools and every gx_cb
@@ -274,14 +279,14 @@ static void gx_late_free(gx_cb *s) {   // under gx_cb_mu; the game freed (or reu
     pthread_mutex_unlock(&gx_late_mu);
     s->late = VK_NULL_HANDLE; s->late_open = s->late_ready = 0;
 }
-static void gx_cbs_made(VkCommandPool p, uint32_t n, const VkCommandBuffer *cbs) {
+static void gx_cbs_made(VkCommandPool p, int sec, uint32_t n, const VkCommandBuffer *cbs) {
     pthread_mutex_lock(&gx_cb_mu);
     int k = gx_map_find(&gx_pools, (uint64_t)p); uint32_t fam = k >= 0 ? (uint32_t)gx_pools.v[k] - 1 : UINT32_MAX;
     for (uint32_t i = 0; i < n; i++) {
         if (!cbs[i]) continue;
         int j = gx_map_find(&gx_cbs, (uint64_t)(uintptr_t)cbs[i]); gx_cb *s = j >= 0 ? (gx_cb *)(uintptr_t)gx_cbs.v[j] : NULL;
         if (s) { gx_late_free(s); atomic_fetch_add(&gx_cb_gen, 1); } else if (!(s = malloc(sizeof *s))) continue;
-        *s = (gx_cb){.family = fam};
+        *s = (gx_cb){.family = fam, .sec = sec};
         gx_map_put(&gx_cbs, (uint64_t)(uintptr_t)cbs[i], (uint64_t)(uintptr_t)s);
     }
     pthread_mutex_unlock(&gx_cb_mu);
@@ -319,6 +324,7 @@ static VkResult gx_vkBeginCommandBuffer(VkCommandBuffer cb, const VkCommandBuffe
     int j = gx_map_find(&gx_cbs, (uint64_t)(uintptr_t)cb); gx_cb *s = j >= 0 ? (gx_cb *)(uintptr_t)gx_cbs.v[j] : NULL;
     if (s) {
         s->rec = 1; s->begun = 1;
+        s->cont = bi && (bi->flags & VK_COMMAND_BUFFER_USAGE_RENDER_PASS_CONTINUE_BIT) != 0;
         s->in_pass = s->queries = 0; s->rp = NULL; s->fb = NULL;
         if (s->late && (s->late_open || s->late_ready)) {
             pthread_mutex_lock(&gx_late_mu);
@@ -538,26 +544,77 @@ static void gx_pass_resume(VkCommandBuffer cb, gx_cb *s, gx_pause *z) {   // aft
     VkRenderPassBeginInfo b = {.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO, .renderPass = s->rp->resume, .framebuffer = s->fbh, .renderArea = s->area};
     gxr_vkCmdBeginRenderPass(cb, &b, s->contents);
 }
-#define GX_PASS_CMD(who, src, sl, dst, dl, call) do { \
+// The log's line on each distinct kind of copy (vka_guest_pass.h gxp_copy). Nothing is kept or looked at any more once GXP_KINDS were told
+static gx_map gx_imgs;   // (under gx_mu) image → gxp_img (malloc'd)
+static gxp_kinds gx_kinds;   // (under gx_mu)
+static _Atomic int gx_copies_told;   // 1: the table is full
+static void gx_img_made(VkImage im, const VkImageCreateInfo *ci) {
+    if (!im || !ci || atomic_load_explicit(&gx_copies_told, memory_order_relaxed)) return;
+    gxp_img *m = malloc(sizeof *m); if (!m) return;
+    *m = (gxp_img){.fmt = ci->format, .w = ci->extent.width, .h = ci->extent.height, .d = ci->extent.depth, .mips = ci->mipLevels, .layers = ci->arrayLayers,
+                   .linear = ci->tiling == VK_IMAGE_TILING_LINEAR, .samples = (uint8_t)ci->samples, .known = 1};
+    pthread_mutex_lock(&gx_mu); free(gx_take(&gx_imgs, (uint64_t)im)); gx_map_put(&gx_imgs, (uint64_t)im, (uint64_t)(uintptr_t)m); pthread_mutex_unlock(&gx_mu);
+}
+static void gx_img_gone(VkImage im) {
+    if (!im) return;
+    pthread_mutex_lock(&gx_mu); free(gx_take(&gx_imgs, (uint64_t)im)); pthread_mutex_unlock(&gx_mu);
+}
+enum { GX_COPY, GX_BLIT, GX_RESOLVE, GX_TO_BUFFER, GX_FROM_BUFFER };
+static void gx_copy_side(gxp_side *o, const VkImageSubresourceLayers *l, const VkOffset3D *a, const VkOffset3D *b) {   // a blit's side: two corners, in any order
+    *o = (gxp_side){*l, a->x < b->x ? a->x : b->x, a->y < b->y ? a->y : b->y, (uint32_t)abs(b->x - a->x), (uint32_t)abs(b->y - a->y)};
+}
+static void gx_copy_sides(int cmd, const void *r, uint32_t i, const gxp_img *s, const gxp_img *d, gxp_side *a, gxp_side *b) {   // region i of the command
+    if (cmd == GX_BLIT) { const VkImageBlit *q = (const VkImageBlit *)r + i; gx_copy_side(a, &q->srcSubresource, &q->srcOffsets[0], &q->srcOffsets[1]); gx_copy_side(b, &q->dstSubresource, &q->dstOffsets[0], &q->dstOffsets[1]); return; }
+    if (cmd == GX_TO_BUFFER || cmd == GX_FROM_BUFFER) {
+        const VkBufferImageCopy *q = (const VkBufferImageCopy *)r + i; gxp_side m = {q->imageSubresource, q->imageOffset.x, q->imageOffset.y, q->imageExtent.width, q->imageExtent.height}, no = {{0}, 0, 0, 0, 0};
+        *a = cmd == GX_TO_BUFFER ? m : no; *b = cmd == GX_TO_BUFFER ? no : m; return;
+    }
+    _Static_assert(sizeof(VkImageCopy) == sizeof(VkImageResolve) && offsetof(VkImageCopy, extent) == offsetof(VkImageResolve, extent), "one layout");
+    const VkImageCopy *q = (const VkImageCopy *)r + i; uint32_t sw, sh, dw, dh; gxp_block(s->fmt, &sw, &sh); gxp_block(d->fmt, &dw, &dh);
+    if (!s->known || !d->known) { sw = dw; sh = dh; }
+    *a = (gxp_side){q->srcSubresource, q->srcOffset.x, q->srcOffset.y, q->extent.width, q->extent.height};
+    *b = (gxp_side){q->dstSubresource, q->dstOffset.x, q->dstOffset.y, gxp_scale(q->extent.width, sw, dw), gxp_scale(q->extent.height, sh, dh)};
+}
+static void gx_copy_seen(VkCommandBuffer cb, int cmd, const char *who, VkImage src, VkImage dst, uint32_t n, const void *r, int paused) {
+    if (!n || !r) return;
+    const gx_cb *s = gx_cb_of(cb); int any = atomic_load_explicit(&gx_pass_any, memory_order_relaxed);
+    gxp_copy c = {.cmd = who, .cmd_id = (uint32_t)cmd, .at = gxp_at(s && any, s && s->sec, s && s->cont, s && s->in_pass, paused), .regions = n, .s_in = 1, .d_in = 1};
+    pthread_mutex_lock(&gx_mu);
+    int k = src ? gx_map_find(&gx_imgs, (uint64_t)src) : -1; if (k >= 0) c.s = *(const gxp_img *)(uintptr_t)gx_imgs.v[k];
+    k = dst ? gx_map_find(&gx_imgs, (uint64_t)dst) : -1; if (k >= 0) c.d = *(const gxp_img *)(uintptr_t)gx_imgs.v[k];
+    gx_copy_sides(cmd, r, 0, &c.s, &c.d, &c.ss, &c.ds);
+    for (uint32_t i = 0; i < n; i++) {
+        gxp_side a, b; gx_copy_sides(cmd, r, i, &c.s, &c.d, &a, &b); int si = !src || gxp_inside(&c.s, &a), di = !dst || gxp_inside(&c.d, &b);
+        if (!si || !di) { c.ss = a; c.ds = b; c.s_in = si; c.d_in = di; break; }
+    }
+    uint32_t kind = gxp_kind_new(&gx_kinds, &c);
+    if (kind == GXP_KINDS) atomic_store(&gx_copies_told, 1);
+    pthread_mutex_unlock(&gx_mu);
+    if (!kind) return;
+    char t[800]; gxp_copy_text(t, sizeof t, kind, &c, cmd == GX_FROM_BUFFER, cmd == GX_TO_BUFFER);
+    VLOG("%s%s", t, kind == GXP_KINDS ? " (the last kind told)" : "");
+}
+#define GX_PASS_CMD(id, who, src, sl, dst, dl, call) do { \
         gx_cb *s_ = atomic_load_explicit(&gx_pass_any, memory_order_relaxed) ? gx_cb_of(cb) : NULL; gx_pause z_; \
         int p_ = gx_pass_pause(cb, s_, src, sl, dst, dl, &z_, who); \
+        if (!atomic_load_explicit(&gx_copies_told, memory_order_relaxed)) gx_copy_seen(cb, id, who, src, dst, n, r, p_); \
         call; \
         if (p_) gx_pass_resume(cb, s_, &z_); \
     } while (0)
 static void gx_vkCmdCopyImage(VkCommandBuffer cb, VkImage src, VkImageLayout sl, VkImage dst, VkImageLayout dl, uint32_t n, const VkImageCopy *r) {
-    GX_PASS_CMD("vkCmdCopyImage", src, &sl, dst, &dl, gxr_vkCmdCopyImage(cb, src, sl, dst, dl, n, r));
+    GX_PASS_CMD(GX_COPY, "vkCmdCopyImage", src, &sl, dst, &dl, gxr_vkCmdCopyImage(cb, src, sl, dst, dl, n, r));
 }
 static void gx_vkCmdBlitImage(VkCommandBuffer cb, VkImage src, VkImageLayout sl, VkImage dst, VkImageLayout dl, uint32_t n, const VkImageBlit *r, VkFilter flt) {
-    GX_PASS_CMD("vkCmdBlitImage", src, &sl, dst, &dl, gxr_vkCmdBlitImage(cb, src, sl, dst, dl, n, r, flt));
+    GX_PASS_CMD(GX_BLIT, "vkCmdBlitImage", src, &sl, dst, &dl, gxr_vkCmdBlitImage(cb, src, sl, dst, dl, n, r, flt));
 }
 static void gx_vkCmdResolveImage(VkCommandBuffer cb, VkImage src, VkImageLayout sl, VkImage dst, VkImageLayout dl, uint32_t n, const VkImageResolve *r) {
-    GX_PASS_CMD("vkCmdResolveImage", src, &sl, dst, &dl, gxr_vkCmdResolveImage(cb, src, sl, dst, dl, n, r));
+    GX_PASS_CMD(GX_RESOLVE, "vkCmdResolveImage", src, &sl, dst, &dl, gxr_vkCmdResolveImage(cb, src, sl, dst, dl, n, r));
 }
 static void gx_vkCmdCopyImageToBuffer(VkCommandBuffer cb, VkImage src, VkImageLayout sl, VkBuffer dst, uint32_t n, const VkBufferImageCopy *r) {
-    GX_PASS_CMD("vkCmdCopyImageToBuffer", src, &sl, VK_NULL_HANDLE, NULL, gxr_vkCmdCopyImageToBuffer(cb, src, sl, dst, n, r));
+    GX_PASS_CMD(GX_TO_BUFFER, "vkCmdCopyImageToBuffer", src, &sl, VK_NULL_HANDLE, NULL, gxr_vkCmdCopyImageToBuffer(cb, src, sl, dst, n, r));
 }
 static void gx_vkCmdCopyBufferToImage(VkCommandBuffer cb, VkBuffer src, VkImage dst, VkImageLayout dl, uint32_t n, const VkBufferImageCopy *r) {
-    GX_PASS_CMD("vkCmdCopyBufferToImage", VK_NULL_HANDLE, NULL, dst, &dl, gxr_vkCmdCopyBufferToImage(cb, src, dst, dl, n, r));
+    GX_PASS_CMD(GX_FROM_BUFFER, "vkCmdCopyBufferToImage", VK_NULL_HANDLE, NULL, dst, &dl, gxr_vkCmdCopyBufferToImage(cb, src, dst, dl, n, r));
 }
 #undef GX_PASS_CMD
 

@@ -16,6 +16,7 @@
 #include <stdatomic.h>
 #include "vka.h"
 #include "vka_glattr.h"
+#include "vka_glcheck.h"   // 3DECKER-NX
 #include "../nvn/nvn_mtl.h"
 #include "../../host/hle.h"
 #include <EGL/egl.h>
@@ -488,7 +489,6 @@ FWD(GLenum, glCheckFramebufferStatus, (GLenum t), (t))
 FWDV(glClear, (GLbitfield m), (m))
 FWDV(glClearColor, (GLfloat r, GLfloat g, GLfloat b, GLfloat a), (r, g, b, a))
 FWDV(glColorMask, (uint32_t r, uint32_t g, uint32_t b, uint32_t a), (r, g, b, a))
-FWDV(glCompileShader, (GLuint s), (s))
 FWD(GLuint, glCreateProgram, (void), ())
 FWD(GLuint, glCreateShader, (GLenum t), (t))
 FWDV(glDeleteBuffers, (GLsizei n, const GLuint *b), (n, b))
@@ -517,17 +517,14 @@ FWDV(glGetFloatv, (GLenum p, GLfloat *v), (p, v))
 FWDV(glGetFramebufferAttachmentParameteriv, (GLenum t, GLenum a, GLenum p, GLint *v), (t, a, p, v))
 FWDV(glGetIntegerv, (GLenum p, GLint *v), (p, v))
 FWDV(glGetProgramInfoLog, (GLuint p, GLsizei n, GLsizei *len, GLchar *log), (p, n, len, log))
-FWDV(glGetProgramiv, (GLuint p, GLenum q, GLint *v), (p, q, v))
 FWDV(glGetRenderbufferParameteriv, (GLenum t, GLenum p, GLint *v), (t, p, v))
 FWDV(glGetShaderInfoLog, (GLuint s, GLsizei n, GLsizei *len, GLchar *log), (s, n, len, log))
-FWDV(glGetShaderiv, (GLuint s, GLenum q, GLint *v), (s, q, v))
 FWD(const GLubyte *, glGetString, (GLenum n), (n))
 FWDV(glGetTexParameteriv, (GLenum t, GLenum p, GLint *v), (t, p, v))
 FWD(GLint, glGetUniformLocation, (GLuint p, const GLchar *n), (p, n))
 FWD(GLboolean, glIsFramebuffer, (GLuint f), (f))
 FWD(GLboolean, glIsProgram, (GLuint p), (p))
 FWD(GLboolean, glIsRenderbuffer, (GLuint r), (r))
-FWDV(glLinkProgram, (GLuint p), (p))
 FWDV(glPixelStorei, (GLenum p, GLint v), (p, v))
 FWDV(glReadPixels, (GLint x, GLint y, GLsizei w, GLsizei h, GLenum f, GLenum t, void *p), (x, y, w, h, f, t, p))
 FWDV(glReleaseShaderCompiler, (void), ())
@@ -550,9 +547,30 @@ FWDV(glUniform2fv, (GLint l, GLsizei n, const GLfloat *v), (l, n, v))
 FWDV(glUniform3fv, (GLint l, GLsizei n, const GLfloat *v), (l, n, v))
 FWDV(glUniform4fv, (GLint l, GLsizei n, const GLfloat *v), (l, n, v))
 FWDV(glUniformMatrix4fv, (GLint l, GLsizei n, uint32_t tr, const GLfloat *v), (l, n, tr, v))
-FWDV(glUseProgram, (GLuint p), (p))
 FWDV(glVertexAttribPointer, (GLuint i, GLint sz, GLenum t, uint32_t norm, GLsizei st, const void *p), (i, sz, t, norm, st, p))
 FWDV(glViewport, (GLint x, GLint y, GLsizei w, GLsizei h), (x, y, w, h))
+// 3DECKER-NX: a shader or program the system refuses, told with its message (vka_glcheck.h). Only in games that use NVN too: vka_glwin.inc tells its own games' refusals
+static int gl_game(void);   // vka_glwin.inc
+static vkgc_state g_check; static vkgc_gl g_check_gl; static pthread_once_t g_check_once = PTHREAD_ONCE_INIT;
+static void check_say(const char *l) { LOG("[RED] [gl] %s", l); }
+static void check_open(void) {
+#define CK(f, name) g_check_gl.f = (__typeof__(g_check_gl.f))sym(#name)
+    CK(shader_iv, glGetShaderiv); CK(program_iv, glGetProgramiv); CK(shader_log, glGetShaderInfoLog); CK(program_log, glGetProgramInfoLog); CK(attached, glGetAttachedShaders); CK(is_program, glIsProgram);
+#undef CK
+    g_check_gl.say = check_say;
+}
+static const vkgc_gl *check_gl(void) { pthread_once(&g_check_once, check_open); return &g_check_gl; }
+HOOK(glCompileShader, void, GLuint s) { REAL(glCompileShader); if (!r_) { GRED("glCompileShader: not in the system's OpenGL ES"); return; } if (!gl_game()) vkgc_made(&g_check, 0, s); FP_IN; r_(s); FP_OUT; }
+HOOK(glLinkProgram, void, GLuint p) { REAL(glLinkProgram); if (!r_) { GRED("glLinkProgram: not in the system's OpenGL ES"); return; } if (!gl_game()) vkgc_made(&g_check, 1, p); FP_IN; r_(p); FP_OUT; }
+HOOK(glUseProgram, void, GLuint p) { REAL(glUseProgram); if (!r_) { GRED("glUseProgram: not in the system's OpenGL ES"); return; } FP_IN; vkgc_used(&g_check, check_gl(), p); r_(p); FP_OUT; }
+HOOK(glGetShaderiv, void, GLuint s, GLenum q, GLint *v) {
+    REAL(glGetShaderiv); if (!r_) { GRED("glGetShaderiv: not in the system's OpenGL ES"); return; }
+    FP_IN; r_(s, q, v); if (v) vkgc_asked(&g_check, check_gl(), 0, s, q, *v); FP_OUT;
+}
+HOOK(glGetProgramiv, void, GLuint p, GLenum q, GLint *v) {
+    REAL(glGetProgramiv); if (!r_) { GRED("glGetProgramiv: not in the system's OpenGL ES"); return; }
+    FP_IN; r_(p, q, v); if (v) vkgc_asked(&g_check, check_gl(), 1, p, q, *v); FP_OUT;
+}
 
 // Every other GL name the game asks for that the system's OpenGL ES has: a stub of its own that runs the system's function as it is, on the big host stack (the registers and two
 // stack slots carried over). The functions the code reaches through its GOT (loader_census.py) are wrapped above; Scaleform also keeps pointers in objects of its own and calls
