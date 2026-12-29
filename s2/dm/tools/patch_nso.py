@@ -9,7 +9,10 @@
 #   sub sp, sp, xN      → xN rounded up to 16 first (Apple's kernel faults on a misaligned sp, Horizon does not; site_sp_align)
 #   sub sp, sp, #imm … add sp, sp, #imm with imm not a multiple of 16 → both rounded up to 16, when nothing between them reaches past the frame (odd_sp_frames)
 #   ldxr* / ldxp → ldaxr* / ldaxp, stxr* / stxp → stlxr* / stlxp: every exclusive access gets acquire or release ordering (exclusive_order_sites; the games ran on the Switch's Cortex-A57 without it, Apple cores need it)
-#   the completer of Trinity's per-frame rendezvous: dmb ish between its flag store and its load of the state word (trinity_completer_sites; exactly one such function in a module, or no change)
+#   stlr* followed by a plain ldr* [Xn] → ldar*: the load sees no older value than the store allows (store_load_sites; two threads that each set a flag and read the other's hung without it)
+#   a plain store of a constant followed by ldar* and a branch on it → the store, then dmb ish, in the patch area (flag_store_sites: a flag another thread must see first; Trinity's rendezvous parked for good)
+#   a task ring's plain item store, and the plain load of its tail before an item is taken → the access, then dmb ish, in the patch area (ring_sites: a worker saw the new tail with the slot still empty)
+#   an allocator's check before it fills a new block with 0x7fbfffff → always past the fill (fill_sites: 5.5 GB of fresh memory touched at boot)
 #   spin wait loops     → a copy whose back-edges pass a spin gate (the host yields there; a busy poll costs nothing on the Switch, see "Spin waits")
 #   Registered cuts (CUTS of the patch files, restricted by NSO build ID, see "Registered patches"): before rewriting, the original bytes are asserted one by one and any mismatch aborts; results are listed in <name>.cuts.tsv
 #   Function-matched cuts (MATCH_CUTS of the selected game's patches.py): unknown builds only, unique complete-function and direct-callee fingerprints, then original-byte assertions
@@ -290,16 +293,25 @@ if UB_CUT:
     print(f'{NAME}: {ub_why}')
 elif ub_why.startswith('[RED] '): print(f'[RED] {NAME}: {ub_why[6:]}: its whole reservation stays')
 
+# ---- The movie library's enhancement network (main, --target android: dm/tools/movie_network.py finds its list of film sizes by its code, without a build ID) ----
+# The Vulkan replay leaves the network out, so a film it should enhance stayed black: the list is empty, and the game shows the decoded picture
+import movie_network
+mn_cuts, mn_why = movie_network.find(bytes(IMG), TEXT_END) if NAME == 'main' and TARGET == 'android' else ([], '')
+for _c in mn_cuts:
+    cuts.append(_c); IMG[_c[0]:_c[0] + 4] = bytes.fromhex(_c[2])
+if mn_cuts: print(f'{NAME}: {mn_why}')
+elif mn_why.startswith('[RED] '): print(f'[RED] {NAME}: {mn_why[6:]}: its films stay black')
+
 # ---- Snowdrop's three-pool page allocator (main: dm/tools/snowdrop_pools.py finds its constructor by its structure, without a build ID) ----
 # Its 12 GB of address ranges become the sizes the profile decides on (snowdrop_pools, measured against the game's regions)
 import snowdrop_pools
 sd_sites, sd_why = snowdrop_pools.find(bytes(IMG), TEXT_END) if NAME == 'main' else (None, '')
 if sd_sites is not None:
     sd_sizes, sd_from = snowdrop_pools.profile_sizes()
-    for off, ob, nb, why in snowdrop_pools.cuts(IMG, sd_sites, sd_sizes):
+    for off, ob, nb, why in snowdrop_pools.cuts(IMG, sd_sites, sd_sizes) if sd_sizes else ():
         cuts.append((off, ob, nb, why))
         IMG[off:off + 4] = bytes.fromhex(nb)
-    print(f'{NAME}: {sd_why}: large {sd_sizes[0]} MB, 512 KB pages {sd_sizes[1]} MB, 64 KB pages {sd_sizes[2]} MB ({sd_from})')
+    print(f'{NAME}: {sd_why}: ' + (f'large {sd_sizes[0]} MB, 512 KB pages {sd_sizes[1]} MB, 64 KB pages {sd_sizes[2]} MB ({sd_from})' if sd_sizes else f'not cut, {sd_from}'))
 elif sd_why.startswith('[RED] '): print(f'[RED] {NAME}: {sd_why[6:]}: its 12 GB reservation stays and fails on an iPhone')
 
 # ---- Unreal's engine address region (main: dm/tools/ue_region.py finds the store of its size right before nninitStartup reserves it, without a build ID) ----
@@ -313,10 +325,10 @@ elif ue_region_why.startswith('[RED] '): print(f'[RED] {NAME}: {ue_region_why[6:
 # ---- sead's frame-rate controller (main: nso_code.sead_find finds its sdiv of 60 by the interval by the controller's own code, without a build ID) ----
 # For a profile that opts in (game.tsv fps_decouple sead, read with the build rows: pack_android.py build_rows keys them), observation gate OBS_SEAD_RATE goes on that sdiv
 # (below), its registers in the gate number's upper bits: the host makes the rate the measured one there (hle_fpslock.c sead_rate), so the game keeps its speed at any frame
-# rate. Another game's main is searched too and the site logged, its code left as it is: whether a game steps its world by that rate is checked per game. A build's own OBS
+# rate. Another game's main is searched too: without a frame step of its own (PATCHES['FRAME_STEP']) it gets OBS_SEAD_STEP or OBS_SEAD_JOIN there, which do nothing with DM_SEAD_STEP=0. A build's own OBS
 # row for the gate (its patches.py) is taken instead of the search, after the same checks of the place
-from nso_code import OBS_SEAD_RATE, sead_check, sead_find, sead_param
-SEAD_RATE = SEAD_REGS = None
+from nso_code import OBS_SEAD_JOIN, OBS_SEAD_RATE, OBS_SEAD_STEP, sead_check, sead_find, sead_join, sead_param, sead_step_param
+SEAD_RATE = SEAD_REGS = SEAD_STEP = None   # SEAD_STEP: (gate, its parameter)
 def profile_rows(key):
     if SHARED_ONLY: return []
     prof = os.path.basename(os.environ.get('DM_GAME', '').rstrip('/'))
@@ -336,6 +348,10 @@ if NAME == 'main':
         off, regs, sead_why = sead_find(bytes(IMG), TEXT_END)
         if sead_why.startswith('[RED] '): print(f'[RED] {NAME}: {sead_why[6:]}: the game\'s speed keeps following its present interval' if sead_on else f'{NAME}: {sead_why[6:]}')
         elif off is not None and sead_on: SEAD_RATE, SEAD_REGS = off, regs; print(f'{NAME}: {sead_why}')
+        elif off is not None and not FS_MATCH and BUILD_ID not in PATCHES['FRAME_STEP'] and (step := sead_step_param(bytes(IMG), off, regs)) is not None:
+            SEAD_RATE, SEAD_REGS, SEAD_STEP = off, regs, (OBS_SEAD_STEP, step)
+            if (join := sead_join(bytes(IMG), TEXT_END, off, regs)) is not None: SEAD_RATE, SEAD_STEP = join[0], (OBS_SEAD_JOIN, join[1])
+            print(f'{NAME}: {sead_why}; the interval is the host\'s' + (f', where the controller\'s paths meet ({join[0]:#x})' if join else ''))
         elif off is not None: print(f'{NAME}: sead rate site found at main+{off:#x}; not used: the profile has no fps_decouple sead')
 
 # ---- A frame-counting game's own draw flag (a build's OBS rows of kind OBS_MTF_SKIP in its profile's patches.py) ----
@@ -957,6 +973,26 @@ ORDERED = set(exclusive_order_sites(IMG, CODE_RANGES))   # changed_runs leaves t
 for o in ORDERED:
     struct.pack_into('<I', IMG, o, struct.unpack_from('<I', IMG, o)[0] | 0x8000)   # ldxr → ldaxr, stxr → stlxr, ldxp → ldaxp, stxp → stlxp
 if ORDERED: stats['exclusive_ordered'] = len(ORDERED)
+def store_load_sites(img, ranges):
+    """(offset, new word) of the plain loads right after a store-release that must see what another thread stored before it looked at that store: ldr* [Xn] → ldar* [Xn].
+    Two threads that each set a flag and then read the other's (Dekker's handshake) both read the old value when the load completes before the store is visible, and both sleep.
+    Armv8 allows that for stlr and a later plain ldr, not for stlr and ldar. The Switch's Cortex-A57 does not show it, Apple cores and the Thor's Cortex-X3 and A715 do: Unity's
+    ThreadedStreamBuffer hangs there (docs/reference/threads.md). Found by shape in every module: the first zero-offset load of a general register within 8 instructions after a
+    store-release, in a straight line (a condition's fall-through counts, a call, jump or return ends it), with nothing between that orders it already. Ordering only removes outcomes.
+    ponytail: a load with an offset in the instruction has no ldar form and stays plain; engines read atomics through an address of their own. A cave with a dmb ish if one turns up"""
+    out = {}
+    for s, e in ranges:
+        for m in re.finditer(rb'[\x08\x48\x88\xC8]', img[s:e]):   # the top byte of every stlr*: size << 6 | 0x08
+            o = s + m.start() - 3
+            if o & 3 or o < s or struct.unpack_from('<I', img, o)[0] & 0x3FFFFC00 != 0x089FFC00: continue
+            for p in range(o + 4, min(o + 36, e - 3), 4):
+                w = struct.unpack_from('<I', img, p)[0]
+                if w & 0x7C000000 == 0x14000000 or w & 0xFE000000 == 0xD6000000: break                          # b, bl; br, blr, ret
+                if w & 0xFFFFF3FF == 0xD50333BF or w & 0x3FFFFC00 in (0x08DFFC00, 0x085FFC00): break           # dmb of loads and stores; ldar*, ldaxr*
+                if w & 0x3FFFFC00 == 0x39400000: out[p] = w & 0xC00003FF | 0x08DFFC00; break
+    return sorted(out.items())
+for o, w in (found := store_load_sites(IMG, CODE_RANGES)): struct.pack_into('<I', IMG, o, w)
+if found: stats['store_load_ordered'] = len(found)
 def odd_sp_frames(img, ranges, md):
     """(sub offset, add offset, size) of stack frames whose size is not a multiple of 16: sub sp, sp, #imm, then within 64 instructions add sp, sp, #imm with the same imm. Horizon leaves stack
     alignment checking off for user code, Apple's kernel does not, so the first sp-based access in such a frame faults (SIGBUS, addr=0). Civilization VII's main has four hand-written blocks
@@ -1004,34 +1040,115 @@ for s, a, size in odd_sp_frames(IMG, CODE_RANGES, md):   # both immediates round
     r = (size + 15) & ~15
     struct.pack_into('<I', IMG, s, sp_adjust(0xD10003FF, r)); struct.pack_into('<I', IMG, a, sp_adjust(0x910003FF, r))
     stat('sp_frame')
-def trinity_completer_sites(img, ranges):
-    """Offsets of the completer of Trinity's per-frame rendezvous (Game Freak; Pokémon Scarlet 1.0.0 main+0x28f872c, 4.0.0 main+0x2d0010c):
-      stp x29,x30,[sp,#-0x20]!; stp x20,x19,[sp,#0x10]; mov x29,sp; ldr x8,[x0,#imm]; mov w9,#1; strb w9,[x8,#A]; ldrb w9,[x8,#A+1]; cbz w9,..;
-      ldr x20,[x8,#B]; add x9,x20,#C; ldar w8,[x9]; cmp w8,#2; b.ne ..
-    It sets the release flag with the plain strb and returns without a wake if the state word (ldar) is 2. A load-acquire does not order an earlier plain store, so the flag can stay
-    invisible while main resets the state to 0, reads the flag as 0 and parks for good (GitHub issue #1250, docs/reference/threads.md). The frame holds only the saved registers, so nothing
-    in the function reads x29"""
-    out, needle = [], struct.pack('<II', 0x88DFFD28, 0x7100091F)   # ldar w8,[x9]; cmp w8,#2
+def flag_store_sites(img, ranges):
+    """Offsets of the plain stores that set a flag another thread must see before this one looks at that thread's state: str* of a constant (a register just loaded by mov, or zr) through a
+    general register, then ldar* within 10 instructions in a straight line (a condition's fall-through counts), whose value a branch tests. A load-acquire does not order an earlier plain
+    store, so both threads can read the old value and one parks for good: Trinity's rendezvous completer does (Game Freak; Pokémon Scarlet 1.0.0 main+0x28f872c, GitHub issue #1250,
+    docs/reference/threads.md). Each gets a dmb ish right after the store, in the patch area. Ordering only removes outcomes, so a site that needs none is harmless.
+    Left alone: a store with a store-release after it (ordered already), a store to the stack, a static's guard (ldarb, then tbz / tbnz #0) and the first read of an atomic update (ldar, then ldaxr / ldxr)"""
+    out, word = set(), lambda o: struct.unpack_from('<I', img, o)[0]
+    def constant(rt, o, s):
+        for q in range(o - 4, max(o - 52, s - 4), -4):
+            v = word(q)
+            if v & 0x7F80001F == 0x52800000 | rt or v & 0x7F8003FF == 0x320003E0 | rt: return True   # movz; mov (orr with zr)
+            if v & 31 == rt and v & 0x3B000000 not in (0x39000000, 0x38000000) or v & 0x3B400000 in (0x39400000, 0x38400000) and v & 31 == rt: return False   # written by something else
+        return False
     for s, e in ranges:
-        o = img.find(needle, s, e)
-        while o >= 0:
-            f = o - 40
-            if o % 4 == 0 and f >= s and o + 12 <= e:
-                w = struct.unpack_from('<13I', img, f)
-                if w[:3] == (0xA9BE7BFD, 0xA9014FF4, 0x910003FD) and w[3] & 0xFFC003FF == 0xF9400008 and w[4] == 0x52800029 and w[5] & 0xFFC003FF == 0x39000109 and \
-                        w[6] & 0xFFC003FF == 0x39400109 and w[6] >> 10 & 0xFFF == (w[5] >> 10 & 0xFFF) + 1 and w[7] & 0xFF00001F == 0x34000009 and w[8] & 0xFFC003FF == 0xF9400114 and \
-                        w[9] & 0xFFC003FF == 0x91000289 and w[12] & 0xFF00001F == 0x54000001:
-                    out.append(f)
-            o = img.find(needle, o + 4, e)
-    return out
-def trinity_completer_barrier(img, f):
-    """The frame pointer's mov gives up its word: the ldr, the mov and the strb move up one and dmb ish follows the strb. Backtraces skip this frame, and nothing in it reads x29"""
-    struct.pack_into('<4I', img, f + 8, *struct.unpack_from('<3I', img, f + 12), 0xD5033BBF)
-trinity = trinity_completer_sites(IMG, CODE_RANGES)
-if len(trinity) > 1: print(f'[RED] {NAME}: {len(trinity)} functions have the shape of Trinity\'s rendezvous completer, so none gets its barrier: ' + ', '.join(hex(o) for o in trinity))
-elif trinity:
-    trinity_completer_barrier(IMG, trinity[0])
-    stat('trinity_completer')
+        for m in re.finditer(rb'[\x08\x48\x88\xC8]', img[s:e]):   # the top byte of every ldar*: size << 6 | 0x08
+            o = s + m.start() - 3
+            if o & 3 or o < s or word(o) & 0x3FFFFC00 != 0x08DFFC00: continue
+            after = [word(p) for p in range(o + 4, min(o + 20, e - 3), 4)]
+            if any(v & 0x3FFF7C00 == 0x085F7C00 for v in after): continue                                      # ldxr*, ldaxr*
+            tests = [v for v in after if v & 0x7C000000 == 0x34000000 or v & 0xFF000010 == 0x54000000]         # cbz, cbnz, tbz, tbnz; b.cond
+            if not tests or word(o) >> 30 == 0 and tests[0] & 0xFEF80000 == 0x36000000: continue
+            for p in range(o - 4, max(o - 44, s - 4), -4):
+                w = word(p)
+                if w & 0x7C000000 == 0x14000000 or w & 0xFE000000 == 0xD6000000: break                          # b, bl; br, blr, ret
+                if w & 0xFFFFF3FF == 0xD50333BF or w & 0x3FFFFC00 == 0x08DFFC00: break                          # dmb; another ldar*, a site of its own
+                if w & 0x3FFFFC00 == 0x089FFC00: break                                                          # stlr*: orders the stores before it, and itself before the ldar*
+                if (w & 0x3FC00000 == 0x39000000 or w & 0x3FE00C00 == 0x38000000) and w >> 5 & 31 not in (29, 31) and (w & 31 == 31 or constant(w & 31, p, s)):
+                    out.add(p); break
+    return sorted(out)
+def ring_sites(img, ranges):
+    """Offsets of the plain accesses of a task ring that need a barrier after them. The push stores an item at ring[tail & mask], then the tail plus one, both plain; the pop loads the tail,
+    then the item at ring[head & mask]. Armv8 lets the new tail be seen before the item, and the item be read before the tail, so a worker takes an empty slot and the task never runs
+    (Batman: Arkham Knight 1.0.5 main+0xc5ae28 and the tail's load before main+0xc5ab8c). The Switch's Cortex-A57 practically never shows it, newer cores do. Found by shape in every module:
+      push: str x, [ring, i, lsl #3], i masked to its low bits, then within 6 instructions in a straight line the counter's store, a value plus one, to a place loaded just before
+      pop:  ldr x, [ring, i, lsl #3], i masked from a counter [q, #h], after a load of the counter beside it ([q, #h +- 4]) within 20 instructions: the site is that load
+    A list with a 16-bit count has the push's shape too; ordering only removes outcomes, so a site that needs none is harmless.
+    ponytail: items of 8 bytes and 32-bit counters side by side only; other sizes when a game shows one"""
+    out, word = set(), lambda o: struct.unpack_from('<I', img, o)[0]
+    calls = lambda w: w & 0xFC000000 in (0x94000000, 0x14000000) or w & 0xFE000000 == 0xD6000000               # bl, b; br, blr, ret
+    ordered = lambda w: w & 0xFFFFF0FF == 0xD50330BF or w & 0x3FFFFC00 in (0x089FFC00, 0x08DFFC00)               # dmb of any kind; stlr*, ldar*
+    def loads(w):   # (base, offset, register) of each counter an ldr or ldp reads
+        n = w >> 5 & 31
+        if w & 0xFFC00000 == 0xB9400000: return [(n, (w >> 10 & 0xFFF) * 4, w & 31)]                             # ldr w, [n, #imm]
+        if w & 0xFFC00000 == 0x29400000: return [(n, (at := (w >> 15 & 127 ^ 64) - 64) * 4, w & 31), (n, at * 4 + 4, w >> 10 & 31)]   # ldp w, w, [n, #imm]
+        return []
+    def masked(i, o, s):   # the offset and source of i's mask: and / ubfx to its low 2 to 24 bits, within 6 instructions before o
+        for q in range(o - 4, max(o - 28, s - 4), -4):
+            w = word(q)
+            if calls(w): return None
+            if w & 31 == i and w & 0xFFFF0000 in (0x12000000, 0x92400000, 0x53000000, 0xD3400000) and 1 <= w >> 10 & 63 <= 23: return q, w >> 5 & 31
+        return None
+    for s, e in ranges:
+        for m in re.compile(rb'[\x58-\x5B\x78-\x7B][\x20-\x3F\x60-\x7F]\xF8').finditer(img, s, e):                # str / ldr x, [n, i, lsl #3 or uxtw #3]
+            o = m.start() - 1
+            if o & 3 or o < s or not (k := masked(word(o) >> 16 & 31, o, s)): continue
+            if not word(o) & 0x400000:                                                                           # the push
+                for p in range(o + 4, min(o + 28, e - 3), 4):
+                    w = word(p)
+                    if calls(w) or ordered(w): break
+                    if w & 0xFFC00000 != 0xB9000000: continue                                                    # str w, [q, #imm]
+                    back = [word(q) for q in range(p - 4, max(p - 68, s - 4), -4)]
+                    if any(v & 0xFFFFFC1F == 0x11000400 | w & 31 for v in back[:8]) and any((w >> 5 & 31, (w >> 10 & 0xFFF) * 4) == l[:2] for v in back for l in loads(v)): out.add(o)
+                    break
+                continue
+            head = next((l for q in range(k[0] - 4, max(k[0] - 52, s - 4), -4) for l in loads(word(q)) if l[2] == k[1]), None)
+            if not head: continue
+            tested = False
+            for q in range(o - 4, max(o - 84, s - 4), -4):                                                       # the pop
+                w = word(q); branch = w & 0x7C000000 == 0x34000000 or w & 0xFF000010 == 0x54000000               # cbz, cbnz, tbz, tbnz; b.cond
+                if calls(w) or ordered(w): break
+                tested |= branch
+                if any(b == head[0] and abs(at - head[1]) == 4 for b, at, _ in loads(w)):
+                    if tested: out.add(q)                                                                        # the empty test lies between
+                    break
+                if w & 31 == head[0] and not branch: break                                                       # the ring's address is made here: another object before
+    return sorted(out)
+def fill_sites(img, ranges):
+    """(offset, new word) of the checks that let an allocator fill each new block with 0x7fbfffff (a signaling NaN: a float read before it is written shows). The check becomes its own branch
+    past the fill, as if the game's no-fill byte were set. The fill touches every page: Kirby and the Forgotten Land writes 5.5 GB in the first second, which a 12 GB phone does not have.
+    By shape: ldrb w, then cbnz w past a stretch with no call, no way out but its end and no store to the stack, that stores the constant or a vector made of it"""
+    out, word = {}, lambda o: struct.unpack_from('<I', img, o)[0]
+    def leaves(o, lo, hi):   # a branch at o that ends outside (lo, hi]
+        w = word(o)
+        if w & 0xFE000000 == 0xD6000000 or w & 0xFC000000 == 0x94000000 or w & 0xFF000000 == 0xD4000000: return True   # br, blr, ret; bl; svc, brk
+        if w & 0xFC000000 == 0x14000000: d = (w & 0x3FFFFFF ^ 0x2000000) - 0x2000000
+        elif w & 0x7E000000 == 0x34000000 or w & 0xFF000010 == 0x54000000: d = (w >> 5 & 0x7FFFF ^ 0x40000) - 0x40000
+        elif w & 0x7E000000 == 0x36000000: d = (w >> 5 & 0x3FFF ^ 0x2000) - 0x2000
+        else: return False
+        return not lo < o + 4 * d <= hi
+    for s, e in ranges:
+        for m in re.compile(rb'[\x00-\x1F]\x08\xB0\x12').finditer(img, s, e):                                   # mov w, #0x7fbfffff
+            c = m.start()
+            if c & 3: continue
+            r = word(c) & 31
+            for o in range(min(c + 64, e - 4), max(c - 256, s - 4), -4):
+                w = word(o)
+                if w & 0xFF800000 != 0x35000000: continue                                                        # cbnz w, forward
+                end = o + 4 * (w >> 5 & 0x7FFFF)
+                if not max(o, c) < end <= min(o + 512, e): continue
+                if not any(word(q) & 0xFFC0001F == 0x39400000 | w & 31 for q in range(o - 4, max(o - 36, s - 4), -4)): continue   # ldrb w, [n, #imm]
+                span = range(o + 4, end, 4)
+                if any(leaves(q, o, end) or word(q) & 0x0A000000 == 0x08000000 and not word(q) & 0x400000 and word(q) >> 5 & 31 == 31 for q in span): continue
+                if any(word(q) & 0xFFFFFFE0 == 0x4E040C00 | r << 5 or word(q) & 0xFF80001F == 0xB9000000 | r or word(q) & 0xFFE0001F == 0xB8000000 | r for q in span):   # dup v.4s; str w
+                    out[o] = 0x14000000 | end - o >> 2; break
+    return sorted(out.items())
+for o, w in (found := fill_sites(IMG, CODE_RANGES)): struct.pack_into('<I', IMG, o, w)
+if found: stats['nan_fill_skipped'] = len(found)
+FLAG_STORES = sorted({*flag_store_sites(IMG, CODE_RANGES), *(rings := ring_sites(IMG, CODE_RANGES))})   # on the unchanged accesses; the barriers go in after the spin waits
+if rings: stats['ring_ordered'] = len(rings)
 md_lite = Cs(CS_ARCH_ARM64, CS_MODE_ARM)   # no details: the x18 scan reads only the operand text
 R18 = re.compile(r'\b[xw]18\b')
 def x18_words(lo, hi):
@@ -1517,7 +1634,16 @@ for n_site, a in enumerate(sorted(kinds)):
         else: struct.pack_into('<I', IMG, a, 0xD2A00080 | arg); stat(k); continue
     put_branch(a, st)
 
-obs = list(PATCHES['OBS'].get(BUILD_ID, []))
+# Without the games' own patches, a build named in version_gates.py still gets its gates for the choices only it has (the picture's shape, a smaller scene, no lost glyphs at half
+# rate). They do nothing until the player picks one, so a gate that has no room leaves all of them out instead of stopping the rewrite
+import version_gates
+def gate_room(off, ow):
+    return (off < TEXT_END and f'{struct.unpack_from("<I", IMG, off)[0]:08x}' == ow and off not in kinds
+            and not any(lo <= off < hi for wseg in windows for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]))
+obs, VERSION_GATES = list(PATCHES['OBS'].get(BUILD_ID, [])), 0
+if SHARED_ONLY and TARGET == 'android' and (own_gates := version_gates.GATES.get(BUILD_ID)):
+    if bad := [hex(g[0]) for g in own_gates if not gate_room(g[0], g[2])]: print(f'{NAME}: no room for the gates of this build\'s own choices at {", ".join(bad)}: left out')
+    else: obs, VERSION_GATES = list(own_gates), 1; print(f'{NAME}: {len(obs)} gates of this build\'s own choices (version_gates.py)')
 for off, oid, ow, why in obs:
     w = struct.unpack_from('<I', IMG, off)[0]
     assert f'{w:08x}' == ow, f'observation gate original instruction mismatch {off:#x}: {w:08x}'
@@ -1548,6 +1674,7 @@ def region_gates():
             return [], f'no observation gate possible at {off:#x}'
     return [(off, oid, f'{struct.unpack_from("<I", IMG, off)[0]:08x}', why) for off, oid, why in sites], None
 region_obs, why_not = region_gates()
+if NAME == 'sdk' and not region_obs and not why_not: why_not = 'VammManager::AllocateAddressRegion or FreeAddressRegion is not among its symbols'
 if why_not: print(f'{NAME}: no address region gates: {why_not}')
 # nn::mem::StandardAllocator::Initialize(this, void *address, size_t size[, bool]): at its entry the host gives a region of virtual address memory (address null) no more address space
 # than the alias region has room for (hle_svc.c "StandardAllocator's address space"): the SDK lays the region out from the size, so it holds all the way down. Both overloads (one may
@@ -1563,7 +1690,9 @@ def stdalloc_gates():
             print(f'{NAME}: no StandardAllocator gate at {off:#x}: a rewrite site'); continue
         out.append((off, OBS_STDALLOC_INIT, f'{struct.unpack_from("<I", IMG, off)[0]:08x}', f'StandardAllocator::Initialize(void *, size_t{", bool" if name.endswith("b") else ""}) entry: the size in x2, capped when the address in x1 is null'))
     return out
-region_obs += stdalloc_gates()
+stdalloc_obs = stdalloc_gates()
+if NAME == 'sdk' and not stdalloc_obs: print(f'{NAME}: no StandardAllocator gates: Initialize(void *, size_t) is not among its symbols or is a rewrite site')
+region_obs += stdalloc_obs
 # Unreal's FMallocBinned3 (above): the gate on each cut constructor call, a nop now; x0 is the object (the gate number's upper bits name the register, 0)
 for _c in UE_CALLS or ():
     assert _c not in kinds and not any(lo <= _c < hi for wseg in windows for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]), f'FMallocBinned3 gate conflicts with a rewrite site {_c:#x}'
@@ -1580,8 +1709,31 @@ if UE_REGION is not None:
 # sead's frame-rate controller (above): the gate on its sdiv, the dividend, the divisor and the controller's registers in the gate number's upper bits
 if SEAD_RATE is not None:
     assert SEAD_RATE not in kinds and not any(lo <= SEAD_RATE < hi for wseg in windows for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]), f'frame-rate controller gate conflicts with a rewrite site {SEAD_RATE:#x}'
-    region_obs.append((SEAD_RATE, OBS_SEAD_RATE | sead_param(SEAD_REGS) << 8, f'{struct.unpack_from("<I", IMG, SEAD_RATE)[0]:08x}',
-                       f'sead\'s frame-rate controller: 60 / interval (w{SEAD_REGS[0]} / w{SEAD_REGS[1]}, the controller in x{SEAD_REGS[2]}); the host makes it the measured rate (hle_fpslock.c sead_rate)'))
+    region_obs.append((SEAD_RATE, SEAD_STEP[0] | SEAD_STEP[1] << 8 if SEAD_STEP is not None else OBS_SEAD_RATE | sead_param(SEAD_REGS) << 8, f'{struct.unpack_from("<I", IMG, SEAD_RATE)[0]:08x}',
+                       f'sead\'s frame-rate controller: 60 / interval (w{SEAD_REGS[0]} / w{SEAD_REGS[1]}, the controller in x{SEAD_REGS[2]}); the host ' + ('may pick the interval (hle_fpslock.c sead_step)' if SEAD_STEP is not None else 'makes it the measured rate (hle_fpslock.c sead_rate)')))
+# The picture's shape and the framework of whole steps, found by their code in any main (sead_view.py; the host's sead_wide.c and hle_fpslock.c). A main whose profile names its own
+# places for the picture's shape keeps those. A place that cannot take a gate is left out
+SEAD_LENS = STEPS_FRAME = 0
+if NAME == 'main' and TARGET == 'android':
+    import sead_view
+    OBS_SEAD_WIDE, OBS_STEPS, OWN_WIDE = 33, 44, {28, 29, 30, 31, 32, 38}   # dm/host/dm.h
+    def view_gate(off, oid, why):
+        if off in kinds or any(o == off for o, *_ in obs + region_obs) or any(lo <= off < hi for wseg in windows for lo, hi in [(wseg[0].address, wseg[-1].address + 4)]): ok = False
+        else:
+            ins = dis(struct.unpack_from('<I', IMG, off)[0], off)
+            ok = not has18(ins) and not any(ins.group(g) for g in (1, 2, 3, 7)) and ins.mnemonic not in ('adr', 'adrp') and not (ins.mnemonic.startswith('ldr') and '[' not in ins.op_str)
+        if not ok: print(f'{NAME}: no gate possible at {off:#x} ({why})'); return 0
+        region_obs.append((off, oid, f'{struct.unpack_from("<I", IMG, off)[0]:08x}', why)); return 1
+    if not any(oid & 0xff in OWN_WIDE for _, oid, _, _ in obs):
+        orig = ORIG_TEXT
+        for off, x, st, sa in sead_view.lens_sites(orig, TEXT_END):
+            SEAD_LENS += view_gate(off, OBS_SEAD_WIDE | (4 << 5 | x | st << 8 | sa << 13) << 8, f'a sead::PerspectiveProjection (x{x}) whose tangent (s{st}) and aspect (s{sa}) its matrix is about to be made of')
+        if SEAD_LENS:
+            for off, kind in sead_view.ui_sites(orig, TEXT_END): view_gate(off, OBS_SEAD_WIDE | (('draw', 'text', 'rows').index(kind) + 1 << 5) << 8, f"nn::ui2d's projection, {kind}")
+            print(f'{NAME}: {SEAD_LENS} matrix computations of sead\'s camera lenses: the cameras can follow the picture\'s shape')
+    if (step := sead_view.step_site(ORIG_TEXT, TEXT_END)) is not None:
+        STEPS_FRAME = view_gate(step[0], OBS_STEPS | (step[1] | step[2] // 4 << 5) << 8, f'a framework of whole steps (x{step[1]}) about to read its mode at +{step[2]:#x}')
+        if STEPS_FRAME: print(f'{NAME}: a framework of whole steps a frame, its mode at +{step[2]:#x}: the frame rate cap can hold 60, 30 and 20 fps at full speed')
 for off, oid, ow, why in region_obs: use_area(off); put_branch(off, site_obs(off, oid, int(ow, 16))); stat('obs')
 obs += region_obs
 
@@ -2001,6 +2153,12 @@ progress('spin')
 spin_regions = find_spin_regions()   # all found on the unchanged image first: emitting patches back-edges
 spin_sites = [(g['T'], sorted(g['valid']), sum(len(g['nodes'][a]['ins']) for a in g['R'])) for g in spin_regions]
 for g in spin_regions: spin_emit(g)
+# A flag store (flag_store_sites) runs in the patch area with a dmb ish after it
+_copied = {a for g in spin_regions for a in g['R']}
+_left = [o for o in FLAG_STORES if IMG[o:o + 4] != ORIG_TEXT[o:o + 4] or o in kinds or o in _copied or any(seg[0].address <= o < seg[-1].address + 4 for seg in windows)]
+for o in sorted(set(FLAG_STORES) - set(_left)):
+    use_area(o); at = here(); emit(struct.unpack_from('<I', IMG, o)[0]); emit(0xD5033BBF); emit(BX(here(), o + 4)); put_branch(o, at); stat('flag_store_ordered')
+if _left: print(f'{NAME}: no barrier after {len(_left)} flag stores, another rewrite is there: ' + ', '.join(hex(o) for o in _left))
 if os.environ.get('DM_SPIN_LIST'):
     for T, bes, n in spin_sites: print(f'{NAME} spin wait {T:#x} ({n} instructions), back-edges ' + ' '.join(f'{b:#x}' for b in bes))
 
@@ -2031,7 +2189,7 @@ else:
 from rewriter_source import canonical
 equiv_dir = Path(__file__).resolve().with_name('rewriter_equiv')
 with open(os.path.join(outdir, 'build_src.sha256'), 'w', encoding='utf-8', newline='\n') as f:   # canonical source identity, the same for equivalent implementations
-    for src_ in (os.path.abspath(__file__), nso.__file__, nso_code.__file__, nso_asm.__file__, ue_cvar.__file__, ue_malloc.__file__, fps_target.__file__, monolith_fps.__file__, ue_fixed_rate.__file__, unity_fps.__file__, unity_bucket.__file__, ue_region.__file__, ue_ring.__file__, snowdrop_pools.__file__, os.path.join(os.path.dirname(ue_malloc.__file__), 'loader_census.py'), *PATCH_FILES): f.write(hashlib.sha256(canonical(src_, equiv_dir)).hexdigest() + f'  {os.path.relpath(os.path.abspath(src_), os.path.dirname(os.path.abspath(__file__))).replace(os.sep, "/")}\n')
+    for src_ in (os.path.abspath(__file__), nso.__file__, nso_code.__file__, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sead_view.py'), version_gates.__file__, nso_asm.__file__, ue_cvar.__file__, ue_malloc.__file__, fps_target.__file__, monolith_fps.__file__, ue_fixed_rate.__file__, unity_fps.__file__, unity_bucket.__file__, movie_network.__file__, ue_region.__file__, ue_ring.__file__, snowdrop_pools.__file__, os.path.join(os.path.dirname(ue_malloc.__file__), 'loader_census.py'), *PATCH_FILES): f.write(hashlib.sha256(canonical(src_, equiv_dir)).hexdigest() + f'  {os.path.relpath(os.path.abspath(src_), os.path.dirname(os.path.abspath(__file__))).replace(os.sep, "/")}\n')
 with open(P('fixups.tsv'), 'w', encoding='utf-8', newline='\n') as f:
     f.write(f'# PATCH_OFF\t{PATCH_OFF:#x}\n# KEY_PAGE_OFF\t{KEY_PAGE_OFF:#x}\n# KEY_PAGE_SIZE\t0x4000\n# TEXT_END\t{TEXT_END:#x}\n# RO_OFF\t{RO_OFF:#x}\n# DATA_OFF\t{DATA_OFF:#x}\n')
     if FAR: f.write(f'# IMAGE_SIZE\t{IMAGE_SIZE:#x}\n# FILE_IMAGE_LEN\t{FILE_IMAGE_LEN:#x}\n')   # patch area before the base (negative PATCH_OFF): whole image size, length of the image part of the file
@@ -2051,6 +2209,9 @@ with open(P('fixups.tsv'), 'w', encoding='utf-8', newline='\n') as f:
     if RENDER_SCALE:   # a render-scale stub reads state +0x10, up to this scale (the loader holds DM_RENDER_SCALE to it; dm/games/settings.py offers the setting up to it)
         assert isinstance(RENDER_SCALE, int) and 1 <= RENDER_SCALE <= 9, f'render scale stub: ctx.render_scale is a whole largest scale, 1 to 9: {RENDER_SCALE!r}'
         f.write(f'# RENDER_SCALE\t{RENDER_SCALE}\n')
+    if SEAD_LENS: f.write('# SEAD_LENS\t1\n')       # the launcher offers the picture's shape (GameSettings.aspects)
+    if VERSION_GATES: f.write('# VERSION_GATES\t1\n')   # and what only this build has (VersionExtras.java)
+    if STEPS_FRAME: f.write('# STEPS_FRAME\t1\n')   # and Hold 60 fps (Prefs.steps)
     if STEP_MAX:   # the largest step the frame step stubs give the game (the host holds frames and pays back within it)
         assert isinstance(STEP_MAX, int) and 1 <= STEP_MAX <= 3, f'frame step stub: ctx.step_max is a whole step, 1 to 3: {STEP_MAX!r}'
         f.write(f'# STEP_MAX\t{STEP_MAX}\n')

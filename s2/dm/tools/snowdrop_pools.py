@@ -15,7 +15,8 @@ from the shared one: mov x1, #large + str x1, [xS, #F+0x10], and likewise the 64
 
 A pool that outgrows its range does not fail cleanly: the slab allocator's fallback asks R for 4 GB more, which does not fit, and retries without end; each failed attempt leaks a
 48-byte node of the SDK's region manager until its area is full and the SDK aborts (sdk+0x37d1ac on SDK 13.3.5, with main+0x164b40 in the backtrace; GitHub issue #1010). The pool
-sizes are the profile's decision, because they are measured against each game's regions; DEFAULT serves a game with no such key.
+sizes are the profile's decision, because they are measured against each game's regions; DEFAULT serves a game with no such key. Where the alias region is the console's (an Android
+survey gives a 39-bit game 64 GB, android_profile.py) a game with no such key keeps its own 12 GB: nothing is cut, and its growth has the room it has on the Switch.
 
 Usage on its own: snowdrop_pools.py <module>... (what the search finds in each)"""
 import os, struct, sys
@@ -26,6 +27,7 @@ W5_64K = (0x52A00025, 0x321003E5)           # mov w5, #0x10000: movz, or orr w5,
 WINDOW = 48                                 # instructions from the first constant to the last call: 27 and 32 in the two builds
 KEY = 'snowdrop_pools'                      # the profile key: the large, 512 KB and 64 KB ranges in MB
 DEFAULT = (2048, 512, 1280)
+ROOMY = 32 << 30                            # an alias region from this size holds the 12 GB, a grown pool or two and what alignment loses
 
 
 def load_imm(w):
@@ -145,15 +147,17 @@ def parse(words, where):
 
 
 def profile_sizes(env=os.environ):
-    """(sizes, where they come from): the selected profile's key, else DEFAULT"""
+    """(sizes, where they come from): the selected profile's key, else DEFAULT; sizes None: the engine's own ranges fit and stay"""
     name = env.get('DM_GAME')
     if not name: return DEFAULT, 'default, no DM_GAME'
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../games'))
     import game
     path = game.find_dir(name) / 'game.tsv'
     if not path.is_file(): return DEFAULT, 'default, no profile'
-    words = game.Game(path.parent).words(KEY, '')
-    return (parse(words, path), 'profile') if words else (DEFAULT, f'default, the profile has no {KEY}')
+    g = game.Game(path.parent)
+    if words := g.words(KEY, ''): return parse(words, path), 'profile'
+    if int(g.get('mem_alias', '0'), 0) >= ROOMY: return None, "the engine's own 12 GB fit the alias region"
+    return DEFAULT, f'default, the profile has no {KEY}'
 
 
 def cuts(img, s, sizes):

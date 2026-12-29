@@ -117,6 +117,10 @@ class ProfileTest(unittest.TestCase):
             p = Path(t) / 'p'; p.mkdir()
             (p / 'game.tsv').write_text('title_id\t0100000000000000\n', encoding='utf-8', newline='')
             self.assertEqual(sp.profile_sizes({'DM_GAME': str(p)})[0], sp.DEFAULT)
+            (p / 'game.tsv').write_text('mem_alias\t0x118000000\n')   # an iPhone's layout: cut
+            self.assertEqual(sp.profile_sizes({'DM_GAME': str(p)})[0], sp.DEFAULT)
+            (p / 'game.tsv').write_text('mem_alias\t0x1000000000\n')  # the console's 64 GB (an Android survey): the engine's own ranges stay
+            self.assertIsNone(sp.profile_sizes({'DM_GAME': str(p)})[0])
             (p / 'game.tsv').write_text('snowdrop_pools\t1024\t256\t768\n', encoding='utf-8', newline='')
             self.assertEqual(sp.profile_sizes({'DM_GAME': str(p)}), ((1024, 256, 768), 'profile'))
             for bad in ('2048\t512', '2048\t512\t2048', '0\t512\t512', 'a\tb\tc'):

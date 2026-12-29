@@ -23,7 +23,7 @@ def yaz0(s, label='Yaz0'):
                     out += out[st:st + ln] if dist >= ln else (out[st:] * (ln // dist + 1))[:ln]
                 if len(out) >= n: break
                 h <<= 1
-    except IndexError: raise ValueError(f'{label}: the Yaz0 stream ends at {len(s):#x} with {len(out):#x} of its {n:#x} bytes decoded')
+    except IndexError: raise ValueError(f'{label}: the Yaz0 stream ends at {len(s):#x} with {len(out):#x} of its {n:#x} bytes decoded')   # noqa: B904   (keep the IndexError as context)
     return bytes(out[:n])
 
 

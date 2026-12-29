@@ -62,6 +62,7 @@ def zdict(romfs, head, zstd):   # the dictionary a frame names, or None
             if os.path.exists(p):
                 with open(p, 'rb') as f: _DICTS[romfs] = {k: zstd.ZstdDict(v) for k, v in decomp.zs_dicts(zstd.decompress(f.read())).items()}
             else: _DICTS[romfs] = {}
+        except (MemoryError, OSError): raise   # no answer: the files that need one count as not read
         except Exception as e: print(f'[RED] zstd dictionaries not read: {e}'); _DICTS[romfs] = {}
     return _DICTS[romfs].get(did)
 
@@ -83,13 +84,18 @@ def packed(mm):
     if head[:4] == b'Yaz0':
         first = decomp.yaz0(b'Yaz0' + (0x40).to_bytes(4, 'big') + mm[8:0x200])
         return ('yaz0', decomp.yaz0(mm[:])) if 0 < nro_size(first) == int.from_bytes(head[4:8], 'big') <= UNPACKED_MAX else None
-    if b'NRO0' in head and not nro_size(head):
-        n = int.from_bytes(head[:4], 'big')
-        body = decomp.lz4_block(mm[4:], n) if 0x40 < n <= UNPACKED_MAX else None
+    n = int.from_bytes(head[:4], 'big')
+    if b'NRO0' in head and 0x40 < n <= UNPACKED_MAX and len(mm) <= 4 + n + n // 255 + 16:   # (at +0x10 too, where an NRO as it is has it; the length: no block of n bytes is longer)
+        body = decomp.lz4_block(mm[4:], n)
         return ('lz4', body) if body else None
-    if head[0] == 0x78 and not int.from_bytes(head[:2], 'big') % 31:
-        dec = zlib.decompressobj(); body = dec.decompress(mm[:], UNPACKED_MAX)
-        return ('zlib', body) if dec.eof else None
+    if head[0] & 15 == 8 and head[0] >> 4 < 8 and not int.from_bytes(head[:2], 'big') % 31:   # (any window size, not only 0x78's)
+        dec, parts, size = zlib.decompressobj(), [], 0
+        for q in range(0, len(mm), 1 << 20):   # in pieces: the file is not held in memory beside what it holds
+            block = mm[q:q + (1 << 20)]
+            while block and not dec.eof and size <= UNPACKED_MAX:   # (a piece of 1 MiB can hold a thousand times that)
+                parts.append(dec.decompress(block, 1 << 20)); size += len(parts[-1]); block = dec.unconsumed_tail
+            if dec.eof or size > UNPACKED_MAX: break
+        return ('zlib', b''.join(parts)) if dec.eof and size <= UNPACKED_MAX else None
     return None
 
 
@@ -109,6 +115,7 @@ def scan(job):
         out += [(h, path, s, 'stored', body) for h, s, body in stored(mm, a, b, want)]
         if a == 0:
             try: whole = packed(mm)
+            except (MemoryError, OSError): whole = None; out.append((None, path, 0, 'unread', b''))   # no answer about what it holds
             except Exception: whole = None   # its first bytes only looked like a packed file
             if whole: out += [(h, path, s, whole[0], body) for h, s, body in stored(whole[1], 0, len(whole[1]), want)]
         p = mm.find(ZMAGIC, a, b)
@@ -119,6 +126,7 @@ def scan(job):
                 if nro_size(head):
                     body = frame(mm, p, zstd, zd); h = hashlib.sha256(body).digest()
                     if h in want: out.append((h, path, p, 'zstd', body))
+            except (MemoryError, OSError): out.append((None, path, p, 'unread', b''))
             except Exception:
                 pass
             p = mm.find(ZMAGIC, p + 4, b)
@@ -171,7 +179,7 @@ def main():
     want = nrr_hashes(romfs, args[2] if len(args) > 2 else None)
     if not want: sys.exit(f'no NRR file with hashes in {romfs}')
     os.makedirs(out, exist_ok=True)
-    found, big, indexed = {}, [], 0
+    found, big, indexed, unread = {}, [], 0, set()
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'gfx', 'tools'))
     import smash_arc
     for dp, _, fs in os.walk(romfs):
@@ -212,6 +220,7 @@ def main():
             results = map(scan, jobs) if serial else stack.enter_context(Pool(min(10, os.cpu_count() or 4))).imap_unordered(scan, jobs)
             for r in results:
                 for h, path, off, how, body in r:
+                    if how == 'unread': unread.add(os.path.relpath(path, romfs)); continue
                     found.setdefault(h, (f'{os.path.relpath(path, romfs)}+{off:#x}', how, body))
     rows, i, refused = [], 0, 0
     for h in sorted(found):
@@ -225,6 +234,8 @@ def main():
     if refused: print(f'{refused} NRO(s) of an online SDK refused, not rewritten (listed as refused in nro.tsv)')
     open(os.path.join(out, 'nro.tsv'), 'w').write('# name\tsha256\tsize\tnrr\twhere\n' + '\n'.join(rows) + '\n')
     miss = [h.hex() for h in want if h not in found]
+    if miss and unread:   # (pack_android.py collect_nros: searched again at the next preparation)
+        print(f'[RED] {len(unread)} file(s) could not be read or unpacked, first {min(unread)}'); open(os.path.join(out, 'unread.tsv'), 'w').write('\n'.join(sorted(unread)) + '\n')
     if miss and missing_ok: open(os.path.join(out, 'missing.tsv'), 'w').write(''.join(f'{h}\t{want[bytes.fromhex(h)]}\n' for h in miss))
     print(f'{len(found)} of {len(want)} registered NROs found ({sum(len(found[h][2]) for h in found) / 2**20:.1f} MB) → {out}')
     if miss: print(f'[RED] {len(miss)} registered NROs not found, first {miss[0]}'); sys.exit(0 if missing_ok else 1)

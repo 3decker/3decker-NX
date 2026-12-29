@@ -49,7 +49,9 @@ class ZipMembers(unittest.TestCase):
             f.writestr('nxcontent/nvsb/', b'')
             for i in range(10): f.writestr(f'nxcontent/nvsb/{i}.nvsb', bytes(100))
         (self.tmp / 'loose.bin').write_bytes(b'not a zip')
-        jobs, zips = ss.zip_jobs([(str(z), 'game.zip'), (str(self.tmp / 'loose.bin'), 'loose.bin')], parts=4)
+        _, candidates, _, _ = ss.archive_candidates([(str(z), 'game.zip'), (str(self.tmp / 'loose.bin'), 'loose.bin')])
+        self.assertEqual(candidates, [(str(z), 'game.zip')])
+        jobs, zips = ss.zip_jobs(candidates, parts=4)
         self.assertEqual(zips, {str(z)})
         names = [n for _, _, (tag, ns) in jobs for n in ns]
         self.assertTrue(all(tag == ss.ZIP for _, _, (tag, _) in jobs))

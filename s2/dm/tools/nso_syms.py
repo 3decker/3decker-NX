@@ -8,6 +8,20 @@ def load(path):   # the module's image without bss (its dynamic tables lie in ro
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import nso
     return bytes(nso.read(path).image)
 
+def dynsyms32(img, dyn):   # the same of a 32-bit module
+    tags = {}
+    for i in range(4096):
+        t, v = struct.unpack_from('<iI', img, dyn + i * 8)
+        if t == 0: break
+        tags.setdefault(t, v)
+    symtab, strtab = tags[6], tags[5]
+    out = []
+    for i in range(1, struct.unpack_from('<I', img, tags[4] + 4)[0]):
+        name, value, size, info, other, shndx = struct.unpack_from('<IIIBBH', img, symtab + i * 16)
+        s = img[strtab + name:img.index(b'\0', strtab + name)].decode('latin1')
+        if s: out.append((s, shndx != 0, info >> 4))
+    return out
+
 def dynsyms(img):
     mod0 = struct.unpack_from('<I', img, 4)[0]
     assert img[mod0:mod0 + 4] == b'MOD0', 'no MOD0'
@@ -16,6 +30,7 @@ def dynsyms(img):
     for i in range(4096):
         t, v = struct.unpack_from('<qQ', img, dyn + i * 16)
         if t == 0: break
+        if not 0 < t < 1 << 32: return dynsyms32(img, dyn)   # a tag and its value: 32-bit entries
         tags.setdefault(t, v)
     symtab, strtab = tags[6], tags[5]
     n = struct.unpack_from('<I', img, tags[4] + 4)[0] if 4 in tags else (strtab - symtab) // 24

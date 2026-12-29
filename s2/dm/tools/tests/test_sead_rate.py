@@ -58,12 +58,50 @@ def image(body, at=3, head=HEAD, second=None):
 
 class SeadRate(unittest.TestCase):
     def test_forms(self):
-        for body, at, regs in ((DKB, 3, (8, 21, 20)), (OOT, 2, (8, 21, 20)), (SPLAT, 3, (8, 20, 0))):
+        for body, at, regs, field in ((DKB, 3, (8, 21, 20), 0x40), (OOT, 2, (8, 21, 20), 0x48), (SPLAT, 3, (8, 20, 0), 0x40)):
             img, site = image(body, at, head=[0x29402c08] + HEAD[1:] if regs[2] == 0 else HEAD)   # ldp w8, w11, [x0] where the controller is in x0
             off, r, why = nso_code.sead_find(img, TEXT)
             self.assertEqual((off, r), (site, regs), why)
             self.assertEqual(nso_code.sead_check(img, TEXT, site), (regs, None))
+            self.assertEqual(nso_code.sead_step_param(img, off, r), nso_code.sead_param(regs) | field // 4 << 15)
         self.assertEqual(nso_code.sead_param((8, 21, 20)), 8 | 21 << 5 | 20 << 10)
+
+    # Ocarina of Time's controller (main v131072 +0x3b4ef8c on, its calls and branches out of the function left out): two early ways out and the sdiv's path meet at the mov x0, x20
+    def joined(self, **edit):
+        w = [0x39418008,           # ldrb w8, [x0, #0x60]
+             0xaa0003f4,           # mov x20, x0
+             0x37000000 | 8,       # tbnz w8, #0, join
+             0xf100051f,           # cmp x8, #1
+             0x5400000b,           # b.lt join
+             ] + HEAD + [mov60(8), str_w(21, 20, 0x48), sdiv(1, 8, 21), ldr_w(8, 20, 0x2c), str_w(1, 20, 0x58),
+             0x6b08003f,           # cmp w1, w8
+             0x5400000b,           # b.lt side
+             str_w(1, 20, 0x5c),
+             0xaa1403e0,           # join: mov x0, x20
+             NOP, NOP, ldr_w(1, 20, 0x48), RET,
+             0xaa1403e0,           # side: mov x0, x20
+             NOP, 0x2a0003e1,      # mov w1, w0
+             0x14000000, RET, RET]   # b back
+        join, side = 16, 21
+        w[2] |= (join - 2) << 5; w[4] |= (join - 4) << 5; w[14] |= (side - 14) << 5; w[24] |= (15 - 24) & 0x3ffffff
+        for k, v in edit.items(): w[int(k[1:])] = v
+        img = bytearray(struct.pack('<I', NOP) * (TEXT // 4)); struct.pack_into(f'<{len(w)}I', img, FN, *w); unwind(img, [(FN, FN + 4 * len(w))])
+        off, regs, why = nso_code.sead_find(bytes(img), TEXT); self.assertEqual((off, regs), (FN + 4 * 10, (8, 21, 20)), why)
+        return nso_code.sead_join(bytes(img), TEXT, off, regs)
+
+    def test_join(self):
+        self.assertEqual(self.joined(), (FN + 4 * 16, 20 | 0x48 // 4 << 5 | 0x58 // 4 << 13))
+
+    def test_no_join(self):
+        for what, edit in {'the early ways out go to two places': {'w4': 0x5400000b | (15 - 4) << 5}, 'no early way out': {'w2': NOP, 'w4': NOP},
+                           'another move there': {'w16': 0xaa1303e0}, 'the interval not read back': {'w19': NOP}, 'the controller register written on the way': {'w15': 0xaa0003f4},
+                           'the side path does not come back': {'w24': NOP}, 'a call on the line': {'w15': 0x94000010}}.items():
+            self.assertIsNone(self.joined(**edit), what)
+
+    def test_field_too_far_for_the_gate_number(self):
+        img, site = image([mov60(8), str_w(21, 20, 0x400), sdiv(8, 8, 21), str_w(8, 20, 0x50), RET], 2)
+        self.assertEqual(nso_code.sead_find(img, TEXT)[0], site)
+        self.assertIsNone(nso_code.sead_step_param(img, site, (8, 21, 20)))
 
     def test_not_the_controller(self):
         cases = {
