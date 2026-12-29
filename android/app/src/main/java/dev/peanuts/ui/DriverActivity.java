@@ -399,7 +399,7 @@ public final class DriverActivity extends Activity {
      * build for a Turnip advice), Download opens its source
      */
     private void recommended(List<DriverPort.Driver> drivers, String chosen, boolean useDefault) {
-        DriverAdvice.Advice ad = DriverAdvice.advise(DriverPort.gpu(), android.os.Build.VERSION.SDK_INT, dev.nxnative.android.BuildConfig.NX_FLAVOR);
+        DriverAdvice.Advice ad = DriverAdvice.advise(DriverPort.gpu(), android.os.Build.VERSION.SDK_INT, dev.nxnative.android.BuildConfig.NX_FLAVOR, gameTitleId);
         if (ad == null) return;
         boolean es = Lang.spanish(this);
         PUi.add(content, PUi.section(this, es ? "Recomendado para este teléfono" : "Recommended for this phone"), PUi.SECTION_GAP);

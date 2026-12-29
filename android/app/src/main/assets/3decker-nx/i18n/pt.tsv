@@ -6006,7 +6006,12 @@ Still the same	Continua igual
 How does it run now?	Como funciona agora?
 It is sent as a public report on GitHub, next to your report #{}. Don't write personal data (email, phone).	É enviado como um relatório público no GitHub, junto ao seu relatório #{}. Não escreva dados pessoais (e-mail, telefone).
 In our players' reports from Adreno 830 phones, this driver gave the best results. No driver wins every game: if yours runs your games well, keep it.	Nos relatos de jogadores com Adreno 830, este driver deu os melhores resultados. Nenhum driver vence em todos os jogos: se os seus jogos vão bem com o seu, mantenha-o.
-If a game fails, try another one for that game: Mr. Purple T31v2, Turnip Gen8 V41 patched or the system driver.	Se um jogo falhar, teste outro para esse jogo: Mr. Purple T31v2, Turnip Gen8 V41 patched ou o driver do sistema.
+If a game fails, try another one for that game: Mr. Purple T31v2, Turnip Gen8 V41 or the system driver.	Se um jogo falhar, teste outro para esse jogo: Mr. Purple T31v2, Turnip Gen8 V41 ou o driver do sistema.
+If a game fails, try another Turnip for that game first: Mr. Purple T30 or Turnip v27.0.0-R4-patched. Then the system driver.	Se um jogo falhar, teste primeiro outro Turnip para esse jogo: Mr. Purple T30 ou Turnip v27.0.0-R4-patched. Depois, o driver do sistema.
+If a game fails, try Turnip v27.0.0-R4-patched for that game.	Se um jogo falhar, teste o Turnip v27.0.0-R4-patched para esse jogo.
+If a game fails, try Turnip v27.0.0-R4-patched for that game. Older Android or a phone that cannot start games: the Legacy APK, which brings Turnip.	Se um jogo falhar, teste o Turnip v27.0.0-R4-patched para esse jogo. Android antigo ou um celular que não inicia jogos: o APK Legacy, que traz o Turnip.
+Players with an Adreno 830 report that this game runs well with this driver. With Turnip Gen8 they report a wrong picture, a crash or slow play. If your driver runs it well, keep it.	Jogadores com Adreno 830 relatam que este jogo vai bem com este driver. Com o Turnip Gen8 eles relatam imagem errada, fechamentos ou lentidão. Se com o seu ele vai bem, mantenha-o.
+If it still fails, try Mr. Purple T31v2 for this game.	Se ainda falhar, teste o Mr. Purple T31v2 para este jogo.
 Turnip v27.0.0-R4-patched (StevenMXZ)	Turnip v27.0.0-R4-patched (StevenMXZ)
 Two controllers in Handheld mode	Dois controles no modo Portátil
 With a second controller connected in Handheld mode, player 1 plays as in tabletop mode, each player with a controller of their own. Untested. Restart the game to apply.	Com um segundo controle conectado no modo Portátil, o jogador 1 joga como no modo semiportátil, cada jogador com o próprio controle. Não testado. Reinicie o jogo para aplicar.

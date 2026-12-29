@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	La configuración inicial dice qué driver estás usando de verdad. Antes, con otro Turnip activo, decía que estabas usando el recomendado. Ahora nombra el tuyo y, si es distinto, también el recomendado.
+pt	A configuração inicial diz qual driver você está usando de verdade. Antes, com outro Turnip ativo, dizia que você estava usando o recomendado. Agora ela mostra o seu e, se for diferente, também o recomendado.
+en	The first-run setup says which driver you are really using. Before, with another Turnip active, it said you were using the recommended one. Now it names yours and, if it is a different one, the recommended one too.
+source	SetupPage's driver step; not run on a phone

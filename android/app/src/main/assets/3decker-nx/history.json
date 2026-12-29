@@ -6306,6 +6306,23 @@
    ]
   },
   {
+   "id": "2.0.4-drivers-recomendados-reportes",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El driver recomendado se ajusta mejor a los reportes de jugadores. En Adreno 650 la app ya no toma otro Turnip por el recomendado, y te lo nombra si un juego falla. En Adreno 740, 750, 825, 830 y 840 cambian los drivers para probar como segunda opción. Super Mario Galaxy tiene su propia nota en Adreno 830. El driver que tú elegiste no cambia.",
+    "pt": "O driver recomendado segue melhor os relatos de jogadores. No Adreno 650 o app não confunde mais outro Turnip com o recomendado, e diz o nome dele se um jogo falhar. No Adreno 740, 750, 825, 830 e 840 mudam os drivers para testar como segunda opção. Super Mario Galaxy tem sua própria nota no Adreno 830. O driver que você escolheu não muda.",
+    "en": "The recommended driver follows players' reports more closely. On Adreno 650 the app no longer takes another Turnip for the recommended one, and names it if a game fails. On Adreno 740, 750, 825, 830 and 840 the drivers to try as a second choice change. Super Mario Galaxy has its own note on Adreno 830. The driver you picked does not change."
+   },
+   "area": "drivers"
+  },
+  {
    "id": "2.0.4-driver-propio-en-la-lista",
    "version": "2.0.4",
    "date": "-",
@@ -6460,6 +6477,23 @@
     "en": "The driver advice was checked against players' reports. On Adreno 732 the app now recommends Mr. Purple T31v2, and the Adreno 642L gets its own advice: a Turnip build, not the system driver. On Adreno 640, 735 and 810, Mali and PowerVR the text says better which other driver to try and how sure the advice is. The driver you already use does not change. Being tested."
    },
    "area": "ajustes"
+  },
+  {
+   "id": "2.0.4-configuracion-driver-en-uso",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La configuración inicial dice qué driver estás usando de verdad. Antes, con otro Turnip activo, decía que estabas usando el recomendado. Ahora nombra el tuyo y, si es distinto, también el recomendado.",
+    "pt": "A configuração inicial diz qual driver você está usando de verdade. Antes, com outro Turnip ativo, dizia que você estava usando o recomendado. Agora ela mostra o seu e, se for diferente, também o recomendado.",
+    "en": "The first-run setup says which driver you are really using. Before, with another Turnip active, it said you were using the recommended one. Now it names yours and, if it is a different one, the recommended one too."
+   },
+   "area": "app"
   },
   {
    "id": "2.0.4-civilization-vii-cierre-menus",

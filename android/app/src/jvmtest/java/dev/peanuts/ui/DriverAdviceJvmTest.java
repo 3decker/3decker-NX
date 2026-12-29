@@ -61,6 +61,51 @@ public final class DriverAdviceJvmTest {
         eq(DriverAdvice.LOW, of("Adreno 722").confidence); eq(DriverAdvice.LOW, of("Adreno 725").confidence); eq(DriverAdvice.MEDIUM, of("Adreno 730").confidence);
         eq(true, of("Adreno 810").altEn.contains("Turnip Gen8 V41") && of("Adreno 810").altEs.contains("Turnip Gen8 V41"));
 
+        // the 650's advice is 27.0.0-R2 itself: another Turnip 27.0 (T30, T31v2, R4) is neither "in use" nor "tried" for it, in every APK
+        for (String flavor : new String[] {"standard", "legacy"}) {
+            DriverAdvice.Advice d = DriverAdvice.advise("Adreno 650", 33, flavor);
+            eq(true, DriverAdvice.fits(d, "Turnip 27.0.0-R2")); eq(true, DriverAdvice.fits(d, "Turnip 27.0.0-R2 (Vulkan 1.4.367)"));
+            for (String other : new String[] {"Turnip Adreno Driver T30 (@Mr_Purple_666)", "Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.367)", "Turnip v27.0.0-R4-patched", "Turnip 27.0.0-R20"}) {
+                eq(false, DriverAdvice.fits(d, other));
+                eq(false, DriverAdvice.tried(d, java.util.Arrays.asList("System", other)));
+            }
+            eq(true, d.altEn.contains("R4-patched") && d.altEs.contains("R4-patched"));
+            eq("standard".equals(flavor), d.altEn.contains("Legacy APK") && d.altEs.contains("APK Legacy"));
+        }
+        // and only there: with fewer reports, any Turnip 27.0 still does on the 640 and the 660
+        for (String gpu : new String[] {"Adreno 640", "Adreno 660"}) eq(true, DriverAdvice.fits(of(gpu), "Turnip Adreno Driver T31v2 (@Mr_Purple_666)"));
+
+        // second choices: Gen8 V41, not its patched build; on the 740 and 750 another Turnip before the phone's own, on the 730 as before
+        for (String gpu : new String[] {"Adreno 825", "Adreno 830", "Adreno 840"}) for (String alt : new String[] {of(gpu).altEn, of(gpu).altEs}) {
+            eq(true, alt.contains("Turnip Gen8 V41") && alt.contains("T31v2")); eq(false, alt.contains("patched"));
+        }
+        for (String gpu : new String[] {"Adreno 740", "Adreno 750"}) for (String alt : new String[] {of(gpu).altEn, of(gpu).altEs})
+            eq(true, alt.contains("T30") && alt.indexOf("T30") < alt.indexOf(alt.equals(of(gpu).altEn) ? "system driver" : "driver del sistema"));
+        eq("If one game draws wrong: the system driver for that game.", of("Adreno 730").altEn);
+
+        // one game's own: Super Mario Galaxy on the Adreno 830, and no other game or GPU
+        DriverAdvice.Advice galaxy = DriverAdvice.advise("Adreno (TM) 830", 36, "standard", "010099C022B96000");
+        eq(R4, galaxy.en); eq(STEVEN, galaxy.repo); eq(DriverAdvice.LOW, galaxy.confidence);
+        eq(true, galaxy.whyEn.contains("this game") && galaxy.whyEn.contains("report") && galaxy.whyEs.contains("este juego") && galaxy.whyEs.contains("reportan"));
+        eq(false, galaxy.altEn.contains("Gen8") || galaxy.altEs.contains("Gen8"));
+        eq(true, DriverAdvice.fits(galaxy, "Turnip v27.0.0-R4-patched")); eq(false, DriverAdvice.fits(galaxy, "Turnip Gen8 V41"));
+        eq(of("Adreno 830").whyEn, DriverAdvice.advise("Adreno 830", 36, "standard", "0100000000010000").whyEn);
+        eq(of("Adreno 830").whyEn, DriverAdvice.advise("Adreno 830", 36, "standard", null).whyEn);
+        eq(of("Adreno 840").whyEn, DriverAdvice.advise("Adreno 840", 36, "standard", "010099C022B96000").whyEn);
+        eq(null, DriverAdvice.advise(null, 36, "standard", "010099C022B96000"));
+
+        // the setup's driver step: whether the driver in use is the advised one, or only another Turnip
+        eq(true, DriverAdvice.advised(of("Adreno 650"), "Turnip 27.0.0-R2")); eq(false, DriverAdvice.advised(of("Adreno 650"), "Turnip Adreno Driver T30 (@Mr_Purple_666)"));
+        eq(false, DriverAdvice.advised(of("Adreno 650"), null)); eq(true, DriverAdvice.advised(of("Adreno 810"), null)); eq(false, DriverAdvice.advised(of("Adreno 810"), "Turnip Gen8 V41"));
+        eq(true, DriverAdvice.advised(null, null));
+
+        // never the app's own test driver
+        for (String gpu : new String[] {"Adreno 610", "Adreno 640", "Adreno 650", "Adreno 660", "Adreno 710", "Adreno 730", "Adreno 732", "Adreno 735", "Adreno 740", "Adreno 750", "Adreno 810", "Adreno 825",
+                "Adreno 829", "Adreno 830", "Adreno 840", "Adreno 850"}) {
+            DriverAdvice.Advice d = DriverAdvice.advise(gpu, 36, "standard", "010099C022B96000");
+            eq(false, (d.en + d.es + d.whyEn + d.whyEs + d.altEn + d.altEs).toLowerCase(java.util.Locale.ROOT).contains("3decker"));
+        }
+
         // Mali: the phone's own first; a PanVK build to try, named where players' games work with one
         for (String gpu : new String[] {"Mali-G68", "Mali-G615 MC6", "Mali-G710 MC10", "Mali-G715", "Mali-G720-Immortalis MC12", "Mali-G925-Immortalis MC11"}) {
             eq(true, of(gpu).system); eq(true, of(gpu).altEn.contains("faux123"));
