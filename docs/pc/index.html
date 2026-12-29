@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<!-- 3DECKER-NX: the guide of 3decker-NX PC (tools/pc-app), the site's /pc/ page: this folder goes as it is to pc/ on the branch gh-pages, beside tutorial/.
+     Not on the site until the program is announced (PcGuide.ANNOUNCED in the app). Checked by peanuts/tests/test_pc_guide.py: a name in <b class="pc"> is a text of the program. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>3decker-NX PC: guía</title>
+<meta name="description" content="Guía de 3decker-NX PC: cómo preparar tus propios juegos en una PC con Windows y pasarlos al teléfono, paso a paso y con imágenes.">
+<link rel="canonical" href="https://3decker.github.io/3decker-NX/pc/">
+<link rel="icon" type="image/png" href="../icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3decker-NX">
+<meta property="og:url" content="https://3decker.github.io/3decker-NX/pc/">
+<meta property="og:title" content="3decker-NX PC: prepara tus juegos en la PC">
+<meta property="og:description" content="Guía de 3decker-NX PC: cómo preparar tus propios juegos en una PC con Windows y pasarlos al teléfono, paso a paso y con imágenes.">
+<meta property="og:image" content="https://3decker.github.io/3decker-NX/preview.jpg">
+<style>
+:root{color-scheme:light;--bg:#eef3f7;--deck:#fff;--ink:#16202a;--soft:#4a5a69;--line:#cbd6df;--go:#0a638c;--goink:#fff;--link:#0a5f86;--d1:#1d9fcb;--d2:#8a4fd0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#18212c;--deck:#212d3a;--ink:#edf3f8;--soft:#aebdca;--line:#37475a;--go:#5ccbf2;--goink:#0b1a24;--link:#83d6f5;--d1:#4cc3ef;--d2:#a878ec}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 system-ui,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+h1,h2,p,ul,ol,dl,dd,figure{margin:0}h1,h2{line-height:1.2;text-wrap:balance}a{color:var(--link);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--d2);outline-offset:3px}
+header,main,footer{max-width:48rem;margin:0 auto;padding-inline:max(1rem,3vw)}
+header{display:flex;align-items:center;gap:.75rem;padding-block:.9rem}header a{display:block}header img{display:block;width:2.75rem;height:2.75rem;border-radius:.7rem}h1{font-size:1.25rem;flex:1}
+.langs{display:flex}.langs button{font:inherit;cursor:pointer;min-width:2.75rem;min-height:2.75rem;border:0;background:none;color:var(--soft);border-radius:.5rem}
+.langs button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.35em;text-decoration-color:var(--d1)}
+main>div{display:grid;gap:3rem}section,nav{display:grid;gap:1rem;align-content:start;scroll-margin-top:1rem}
+section h2{font-size:clamp(1.4rem,4.5vw,1.8rem);font-weight:800}.top{padding-top:1rem}.top h2{font-size:clamp(1.8rem,7vw,2.6rem)}.lead{font-size:1.15rem}
+.tag{justify-self:start;border:1px solid var(--d2);border-radius:2rem;padding:.1rem .8rem;font-size:.95rem;font-weight:600}
+.big{display:inline-block;padding:.8rem 1.4rem;border-radius:.75rem;background:var(--go);color:var(--goink);font-weight:700;text-decoration:none}
+.soft,figcaption{color:var(--soft);font-size:.95rem}
+nav{background:var(--deck);border:1px solid var(--line);border-radius:1rem;padding:1rem 1.25rem}nav h2{font-size:1.1rem}nav ol{columns:2 15rem;gap:2rem;list-style:none;padding:0}nav a{display:block;padding:.45rem 0}
+ul,ol{padding-left:1.4rem;display:grid;gap:.6rem}nav ol{display:block}li::marker{color:var(--soft);font-weight:700}
+figure{display:grid;gap:.4rem}figure img{display:block;width:100%;height:auto;max-width:44rem;border:1px solid var(--line);border-radius:.6rem;background:#f0f0f0}
+.tip{background:var(--deck);border:1px solid var(--line);border-radius:.75rem;padding:.8rem 1rem}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.55rem .75rem .55rem 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600;font-size:.95rem}
+details{background:var(--deck);border:1px solid var(--line);border-radius:.75rem;padding:0 1rem}summary{padding:.8rem 0;font-weight:700;cursor:pointer}details>div{padding-bottom:.9rem}
+dl{display:grid;gap:.35rem}dd{padding-bottom:.9rem}code{font:.95em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+footer{color:var(--soft);padding-block:3rem 2rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><a href="../"><img src="../icon.png" alt="3decker-NX"></a><h1>3decker-NX PC</h1><div class="langs" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div></header>
+<main>
+<div data-only="es" lang="es">
+<section class="top"><p class="tag">Primera versión</p><h2>Prepara tus juegos en la PC</h2><p class="lead"><b>3decker-NX PC</b> es un programa gratis para Windows. Prepara en la computadora un juego tuyo y lo pasa al teléfono, listo para abrirlo en 3decker-NX. Sirve sobre todo si en tu teléfono la preparación tarda mucho.</p><p><a class="big" href="https://github.com/3decker/3decker-NX/releases/latest">Descargar de la página oficial</a></p><p class="soft">Es la página de versiones del proyecto en GitHub. No lo bajes de ningún otro sitio.</p>
+<figure><img src="img/es/start.webp" width="1954" height="1218" alt="La ventana de 3decker-NX PC con sus cuatro pasos"><figcaption>Todo está en una ventana, en cuatro pasos. Las imágenes usan un juego inventado para las pruebas.</figcaption></figure>
+</section>
+<nav aria-label="En esta guía"><h2>En esta guía</h2><ol><li><a href="#es-hace">Qué hace</a></li><li><a href="#es-necesitas">Qué necesitas</a></li><li><a href="#es-instalar">Instálalo</a></li><li><a href="#es-aviso">Si Windows muestra un aviso</a></li><li><a href="#es-elegir">Paso 1: elige tu juego</a></li><li><a href="#es-nup">Paso 2: crea el archivo .nup</a></li><li><a href="#es-preparar">Paso 3: prepáralo</a></li><li><a href="#es-pasar">Paso 4: pásalo por cable</a></li><li><a href="#es-mano">O cópialo a mano</a></li><li><a href="#es-errores">Si algo sale mal</a></li><li><a href="#es-saber">Bueno saber</a></li></ol></nav>
+<section id="es-hace"><h2>Qué hace</h2>
+<p>Un juego se prepara antes de jugarlo por primera vez, y a veces otra vez después de actualizar la app: se adapta su código y se traducen sus gráficos. El teléfono puede hacerlo solo, pero una PC suele tardar mucho menos.</p>
+<table><thead><tr><th>Juego</th><th>En el teléfono</th><th>En una PC</th></tr></thead><tbody><tr><td>Kirby and the Forgotten Land (Switch 2)</td><td>unas 3 horas</td><td>unos 17 minutos</td></tr></tbody></table>
+<p class="soft">Tiempo medido con nuestra herramienta anterior de PC, que hace el mismo trabajo. El tuyo depende del juego y de la computadora.</p>
+<p>No cambia la velocidad del juego: solo acorta esa espera.</p>
+</section>
+<section id="es-necesitas"><h2>Qué necesitas</h2>
+<ul class="need"><li><b>Una PC con Windows 10 u 11 de 64 bits</b>, con unos 6 GB de memoria libre o más.</li>
+<li><b>Espacio en el disco:</b> lo que ocupa el juego y entre 7 y 19 GB más mientras trabaja. El programa lo revisa antes de empezar.</li>
+<li><b>Tu propio juego</b>, sacado legalmente de tu propia consola (.nsp, .xci, .nsz, .xcz o .nup), y su actualización si la tiene.</li>
+<li><b>El archivo prod.keys</b> de tu propia consola. Si tu juego ya es un .nup, no hace falta.</li>
+<li><b>3decker-NX en el teléfono</b>, de la misma versión que el programa de PC.</li>
+<li><b>Un cable USB</b> que sirva para datos. Algunos cables solo cargan.</li></ul>
+<p class="tip">3decker-NX no incluye juegos ni claves, y no ayudamos a conseguirlos.</p>
+</section>
+<section id="es-instalar"><h2>Instálalo</h2>
+<ol><li>En la <a href="https://github.com/3decker/3decker-NX/releases/latest">página de la versión</a>, baja en la computadora el <b>.zip</b> de 3decker-NX PC.</li>
+<li>Haz clic derecho en el .zip y elige <b>Extraer todo…</b> No abras el programa desde dentro del .zip: no funciona.</li>
+<li>Abre la carpeta extraída y haz doble clic en <b>3decker-NX PC.exe</b>.</li></ol>
+<p>No instala nada en Windows ni pide permisos de administrador. Para quitarlo, borra la carpeta. Solo queda un archivo pequeño con tus ajustes en <code>%LOCALAPPDATA%\3decker-NX-PC</code>.</p>
+</section>
+<section id="es-aviso"><h2>Si Windows muestra un aviso</h2>
+<p>Es probable que aparezca una ventana azul que dice <b>«Windows protegió su PC»</b> y <b>«Editor desconocido»</b>. Pasa porque el programa no lleva una firma digital de pago y todavía lo han abierto pocas personas. El aviso no dice que tenga un virus, y tampoco dice que sea seguro: solo que Windows no lo conoce.</p>
+<ol><li>Comprueba que lo bajaste de la <a href="https://github.com/3decker/3decker-NX/releases/latest">página oficial</a>. Si vino de otro sitio, no lo abras.</li>
+<li>Si confías en él, haz clic en <b>Más información</b> y luego en <b>Ejecutar de todas formas</b>.</li></ol>
+<p>Si no te convence, no lo abras. El teléfono prepara los mismos juegos sin la PC, solo que más despacio.</p>
+<details><summary>No aparece «Ejecutar de todas formas»</summary><div><p>En algunas PC con Windows 11, el <b>Control inteligente de aplicaciones</b> bloquea los programas sin firma y no deja continuar. No te recomendamos quitar esa protección solo por este programa: prepara el juego en el teléfono o usa otra PC.</p></div></details>
+<details><summary>Cómo comprobar el archivo</summary><div><p>GitHub muestra junto a cada archivo su huella <b>SHA-256</b>. En la PC, abre la Terminal en la carpeta de la descarga y escribe <code>certutil -hashfile "nombre del archivo.zip" SHA256</code>. Las dos tienen que ser iguales. El código del programa es público y está en <a href="https://github.com/3decker/3decker-NX">el proyecto</a>.</p></div></details>
+</section>
+<section id="es-elegir"><h2>Paso 1: elige tu juego</h2>
+<ol><li>Haz clic en <b class="pc">Elegir juego…</b> y busca el archivo de tu juego.</li>
+<li>Usa <b class="pc">Agregar actualización o DLC…</b> para sumar su actualización y su DLC, si los tienes. Casi todos los juegos necesitan su última actualización.</li></ol>
+<figure><img src="img/es/game.webp" width="951" height="355" loading="lazy" alt="Paso 1 con un juego, su actualización y su DLC elegidos"><figcaption>El juego y sus archivos, ya elegidos.</figcaption></figure>
+<p>El programa solo lee tus archivos. No los cambia ni los borra.</p>
+</section>
+<section id="es-nup"><h2>Paso 2: crea el archivo .nup</h2>
+<p>Un .nup junta el juego, su actualización y su DLC en un solo archivo. Si en el paso 1 elegiste un .nup, pasa al paso 3.</p>
+<ol><li>Haz clic en <b class="pc">Elegir prod.keys…</b> y elige el archivo de tu consola.</li>
+<li>Haz clic en <b class="pc">Crear .nup</b> y espera a que termine.</li></ol>
+<figure><img src="img/es/nup.webp" width="971" height="355" loading="lazy" alt="Paso 2 con las claves elegidas y el archivo .nup listo"><figcaption>El .nup está listo.</figcaption></figure>
+<p>Tus claves se usan solo en tu PC. El programa no las copia, no las envía y no recuerda dónde están.</p>
+</section>
+<section id="es-preparar"><h2>Paso 3: prepáralo</h2>
+<ol><li>Haz clic en <b class="pc">Elegir APK…</b> y elige la APK de 3decker-NX, <b>la misma versión que tienes en el teléfono</b>.</li>
+<li>Haz clic en <b class="pc">Preparar</b>.</li></ol>
+<p>¿No guardaste la APK? Con el teléfono conectado, usa <b class="pc">Preparar con la app de mi teléfono</b>. Antes activa la depuración USB, como explica el paso 4.</p>
+<figure><img src="img/es/prepare.webp" width="951" height="454" loading="lazy" alt="Paso 3 con la APK elegida y el botón Preparar"><figcaption>La APK está elegida: ya se puede preparar.</figcaption></figure>
+<p>Puede tardar desde unos minutos hasta más de una hora. Puedes usar la PC mientras tanto, pero no dejes que se suspenda. Para parar, usa <b class="pc">Cancelar</b>.</p>
+<figure><img src="img/es/progress.webp" width="1922" height="182" loading="lazy" alt="La barra de progreso, el paso en marcha y el botón Cancelar"><figcaption>Abajo se ve lo que está haciendo y los minutos que lleva.</figcaption></figure>
+<p>Algunos juegos solo pueden preparar aquí su código. El programa te avisa, te pregunta si quieres seguir, y el teléfono termina los gráficos.</p>
+</section>
+<section id="es-pasar"><h2>Paso 4: pásalo por cable</h2>
+<p>Primero, una sola vez, activa la depuración USB en el teléfono:</p>
+<ol><li>Entra en <b>Ajustes › Acerca del teléfono</b> y toca <b>7 veces</b> en <b>Número de compilación</b>. En Samsung está dentro de <b>Información de software</b>.</li>
+<li>Vuelve a Ajustes, entra en <b>Opciones de desarrollador</b> y activa <b>Depuración USB</b>.</li></ol>
+<p>Después:</p>
+<ol><li>Conecta el teléfono a la PC, desbloquéalo y acepta <b>Permitir depuración USB</b>.</li>
+<li>Cierra el juego en el teléfono si estaba abierto.</li>
+<li>Haz clic en <b class="pc">Pasar al teléfono</b>. Deja marcado <b class="pc">Copiar también el archivo .nup</b> si el juego todavía no está en el teléfono.</li></ol>
+<figure><img src="img/es/send.webp" width="971" height="454" loading="lazy" alt="Paso 4 con el botón Pasar al teléfono"><figcaption>El juego está preparado y se puede pasar.</figcaption></figure>
+<figure><img src="img/es/done.webp" width="1922" height="229" loading="lazy" alt="El mensaje que dice que el juego ya está en el teléfono"><figcaption>Cuando termina, lo dice en verde.</figcaption></figure>
+<p>Abre 3decker-NX, busca el juego y juega. Tus partidas no se tocan.</p>
+<p class="tip">Cuando acabes, puedes apagar la depuración USB. Mientras está activa, no aceptes ese permiso en computadoras que no sean tuyas.</p>
+</section>
+<section id="es-mano"><h2>O cópialo a mano</h2>
+<p>Si no quieres activar la depuración USB, puedes copiar los archivos tú.</p>
+<ol><li>Con el juego ya preparado, haz clic en <b class="pc">Abrir carpeta</b>. Dentro de <b>3decker-pc</b> están la carpeta <b>nup</b>, con tu juego, y la carpeta <b>packs</b>, con el juego preparado en una carpeta que tiene un número largo.</li>
+<li>Conecta el teléfono, toca el aviso de USB y elige <b>Transferir archivos</b>.</li>
+<li>En el Explorador de Windows, abre el teléfono y copia el archivo <b>.nup</b> a tu carpeta de juegos, por ejemplo <b>3decker-NX › Games › Switch</b>.</li>
+<li>Copia la carpeta del número largo, entera, a <b>Download</b>.</li>
+<li>En 3decker-NX, abre la página del juego. <b>No empieces a prepararlo.</b> En un juego de Switch 1, ve a <b>Preparar › Más opciones</b>. En uno de Switch 2, a <b>Almacenamiento</b>.</li>
+<li>Toca <b>Importar paquete…</b>, elige la opción de <b>carpeta de paquete</b> y busca la que copiaste.</li></ol>
+<p>Cuando la app termine de importarlo, puedes borrar la copia de Download.</p>
+</section>
+<section id="es-errores"><h2>Si algo sale mal</h2>
+<p>El programa explica cada problema en rojo. Estos son los más comunes:</p>
+<dl><dt><b class="pc">No se encontró ningún teléfono. Conéctalo por USB, activa la depuración USB y prueba otro cable si hace falta.</b></dt><dd>Desbloquea el teléfono. Si sigue igual, prueba otro cable: muchos solo cargan.</dd>
+<dt><b class="pc">El teléfono espera tu permiso. Desbloquéalo y acepta «Permitir depuración USB».</b></dt><dd>Mira la pantalla del teléfono. Si no sale nada, desconecta el cable y conéctalo otra vez.</dd>
+<dt><b class="pc">Este programa y la app son de versiones distintas. Consigue el programa de PC de la misma versión que tu app.</b></dt><dd>Actualiza los dos. Cada vez que actualices la app, baja también el programa de PC de esa versión.</dd>
+<dt><b class="pc">No se pudo leer uno de los archivos. Puede estar dañado o incompleto, o tu prod.keys puede ser más antiguo que el juego.</b></dt><dd>Copia otra vez el juego desde tu respaldo. Si tu consola se actualizó después de sacar las claves, sácalas de nuevo de ella.</dd>
+<dt><b class="pc">Falta el juego: solo elegiste una actualización o un DLC. Agrega el juego base.</b></dt><dd>Elige primero el archivo del juego y después la actualización.</dd>
+<dt><b class="pc">Esta versión de 3decker-NX todavía no ejecuta este juego.</b></dt><dd>La PC no puede arreglarlo: ese juego aún no funciona en la app.</dd>
+<dt><b class="pc">La PC se quedó sin memoria. Cierra otros programas y prueba otra vez.</b></dt><dd>Cierra el navegador y otros programas grandes. Si no basta, prepara el juego en el teléfono.</dd></dl>
+<p>Para lo demás, marca <b class="pc">Ver detalles</b> y copia el texto en <a href="https://github.com/3decker/3decker-NX/issues">un reporte</a>. Antes de enviarlo, quita tu nombre si aparece en las rutas de las carpetas. <b>Nunca adjuntes el juego, el .nup, la carpeta preparada ni tus claves.</b></p>
+</section>
+<section id="es-saber"><h2>Bueno saber</h2>
+<ul><li><b>Es una primera versión.</b> No se ha probado con todos los juegos. Si uno falla, prepáralo en el teléfono como siempre.</li>
+<li><b>Puedes seguir otro día.</b> En el paso 1 elige el .nup que creaste: si ya estaba preparado con la misma APK, puedes pasarlo directamente.</li>
+<li><b>El programa no usa internet.</b> Solo habla con tu teléfono por el cable.</li>
+<li><b>Ocupa espacio.</b> Lo que crea queda en la carpeta <b>3decker-pc</b>, en el disco del juego. Cuando el juego funcione en el teléfono, puedes borrarla.</li>
+<li><b>No compartas</b> el .nup ni el juego preparado: salen de tu propia copia.</li></ul>
+</section>
+</div><!-- end es -->
+<div data-only="en" lang="en" hidden>
+<section class="top"><p class="tag">Early version</p><h2>Prepare your games on a PC</h2><p class="lead"><b>3decker-NX PC</b> is a free program for Windows. It prepares a game of yours on the computer and sends it to the phone, ready to open in 3decker-NX. It helps most when preparing takes a long time on your phone.</p><p><a class="big" href="https://github.com/3decker/3decker-NX/releases/latest">Download from the official page</a></p><p class="soft">This is the project's release page on GitHub. Do not get it from anywhere else.</p>
+<figure><img src="img/en/start.webp" width="1960" height="1218" alt="The 3decker-NX PC window with its four steps"><figcaption>Everything is in one window, in four steps. The pictures use a game made up for testing.</figcaption></figure>
+</section>
+<nav aria-label="In this guide"><h2>In this guide</h2><ol><li><a href="#en-what">What it does</a></li><li><a href="#en-need">What you need</a></li><li><a href="#en-install">Install it</a></li><li><a href="#en-warning">If Windows shows a warning</a></li><li><a href="#en-choose">Step 1: choose your game</a></li><li><a href="#en-create">Step 2: create the .nup file</a></li><li><a href="#en-prepare">Step 3: prepare it</a></li><li><a href="#en-send">Step 4: send it by cable</a></li><li><a href="#en-hand">Or copy it by hand</a></li><li><a href="#en-errors">If something goes wrong</a></li><li><a href="#en-know">Good to know</a></li></ol></nav>
+<section id="en-what"><h2>What it does</h2>
+<p>A game is prepared before you play it for the first time, and sometimes again after an app update: its code is adapted and its graphics are translated. The phone can do it alone, but a PC usually takes much less time.</p>
+<table><thead><tr><th>Game</th><th>On the phone</th><th>On a PC</th></tr></thead><tbody><tr><td>Kirby and the Forgotten Land (Switch 2)</td><td>about 3 hours</td><td>about 17 minutes</td></tr></tbody></table>
+<p class="soft">Measured with our earlier PC tool, which does the same work. Your time depends on the game and the computer.</p>
+<p>It does not change how fast the game runs. It only shortens that wait.</p>
+</section>
+<section id="en-need"><h2>What you need</h2>
+<ul class="need"><li><b>A PC with 64-bit Windows 10 or 11</b>, with about 6 GB of free memory or more.</li>
+<li><b>Disk space:</b> the size of the game, plus 7 to 19 GB while it works. The program checks before it starts.</li>
+<li><b>Your own game</b>, legally dumped from your own console (.nsp, .xci, .nsz, .xcz or .nup), and its update if it has one.</li>
+<li><b>The prod.keys file</b> from your own console. If your game is already a .nup, you do not need it.</li>
+<li><b>3decker-NX on the phone</b>, the same version as the PC program.</li>
+<li><b>A USB cable</b> that carries data. Some cables only charge.</li></ul>
+<p class="tip">3decker-NX does not include games or keys, and we do not help anyone get them.</p>
+</section>
+<section id="en-install"><h2>Install it</h2>
+<ol><li>On the <a href="https://github.com/3decker/3decker-NX/releases/latest">release page</a>, download the 3decker-NX PC <b>.zip</b> to your computer.</li>
+<li>Right-click the .zip and choose <b>Extract All…</b> Do not open the program from inside the .zip: it does not work.</li>
+<li>Open the extracted folder and double-click <b>3decker-NX PC.exe</b>.</li></ol>
+<p>It installs nothing in Windows and does not ask for administrator rights. To remove it, delete the folder. Only a small file with your settings stays, in <code>%LOCALAPPDATA%\3decker-NX-PC</code>.</p>
+</section>
+<section id="en-warning"><h2>If Windows shows a warning</h2>
+<p>You will probably see a blue window that says <b>“Windows protected your PC”</b> and <b>“Unknown publisher”</b>. That is because the program has no paid digital signature and few people have opened it so far. The warning does not say it has a virus, and it does not say it is safe either: only that Windows does not know it.</p>
+<ol><li>Check that you downloaded it from the <a href="https://github.com/3decker/3decker-NX/releases/latest">official page</a>. If it came from anywhere else, do not open it.</li>
+<li>If you trust it, click <b>More info</b> and then <b>Run anyway</b>.</li></ol>
+<p>If you are not comfortable with that, do not open it. The phone prepares the same games without the PC, only more slowly.</p>
+<details><summary>There is no “Run anyway”</summary><div><p>On some Windows 11 PCs, <b>Smart App Control</b> blocks unsigned programs and gives no way to continue. We do not recommend turning that protection off just for this program: prepare the game on the phone or use another PC.</p></div></details>
+<details><summary>How to check the file</summary><div><p>GitHub shows the <b>SHA-256</b> digest beside each file. On the PC, open Terminal in the download folder and type <code>certutil -hashfile "file name.zip" SHA256</code>. The two must be the same. The program's code is public, in <a href="https://github.com/3decker/3decker-NX">the project</a>.</p></div></details>
+</section>
+<section id="en-choose"><h2>Step 1: choose your game</h2>
+<ol><li>Click <b class="pc">Choose game…</b> and find your game's file.</li>
+<li>Use <b class="pc">Add update or DLC…</b> for its update and DLC, if you have them. Most games need their newest update.</li></ol>
+<figure><img src="img/en/game.webp" width="954" height="355" loading="lazy" alt="Step 1 with a game, its update and its DLC chosen"><figcaption>The game and its files, chosen.</figcaption></figure>
+<p>The program only reads your files. It does not change or delete them.</p>
+</section>
+<section id="en-create"><h2>Step 2: create the .nup file</h2>
+<p>A .nup joins the game, its update and its DLC in one file. If you chose a .nup in step 1, go on to step 3.</p>
+<ol><li>Click <b class="pc">Choose prod.keys…</b> and pick the file from your console.</li>
+<li>Click <b class="pc">Create .nup</b> and wait until it finishes.</li></ol>
+<figure><img src="img/en/nup.webp" width="974" height="355" loading="lazy" alt="Step 2 with the keys chosen and the .nup file ready"><figcaption>The .nup is ready.</figcaption></figure>
+<p>Your keys are used only on your PC. The program does not copy them, send them or remember where they are.</p>
+</section>
+<section id="en-prepare"><h2>Step 3: prepare it</h2>
+<ol><li>Click <b class="pc">Choose APK…</b> and pick the 3decker-NX APK, <b>the same version you have on the phone</b>.</li>
+<li>Click <b class="pc">Prepare</b>.</li></ol>
+<p>Did not keep the APK? With the phone connected, use <b class="pc">Prepare with the app on my phone</b>. Turn on USB debugging first, as step 4 explains.</p>
+<figure><img src="img/en/prepare.webp" width="954" height="454" loading="lazy" alt="Step 3 with the APK chosen and the Prepare button"><figcaption>The APK is chosen: the game can be prepared.</figcaption></figure>
+<p>It can take from a few minutes to over an hour. You can use the PC meanwhile, but do not let it go to sleep. To stop, use <b class="pc">Cancel</b>.</p>
+<figure><img src="img/en/progress.webp" width="1928" height="182" loading="lazy" alt="The progress bar, the current stage and the Cancel button"><figcaption>The bottom shows what it is doing and for how many minutes.</figcaption></figure>
+<p>For some games only the code can be prepared here. The program tells you, asks if you want to go on, and the phone finishes the graphics.</p>
+</section>
+<section id="en-send"><h2>Step 4: send it by cable</h2>
+<p>First, only once, turn on USB debugging on the phone:</p>
+<ol><li>Go to <b>Settings › About phone</b> and tap <b>Build number</b> <b>7 times</b>. On Samsung it is inside <b>Software information</b>.</li>
+<li>Go back to Settings, open <b>Developer options</b> and turn on <b>USB debugging</b>.</li></ol>
+<p>Then:</p>
+<ol><li>Connect the phone to the PC, unlock it and accept <b>Allow USB debugging</b>.</li>
+<li>Close the game on the phone if it was open.</li>
+<li>Click <b class="pc">Send to the phone</b>. Leave <b class="pc">Copy the .nup file too</b> ticked if the game is not on the phone yet.</li></ol>
+<figure><img src="img/en/send.webp" width="974" height="454" loading="lazy" alt="Step 4 with the Send to the phone button"><figcaption>The game is prepared and can be sent.</figcaption></figure>
+<figure><img src="img/en/done.webp" width="1928" height="192" loading="lazy" alt="The message that says the game is on the phone"><figcaption>When it finishes, it says so in green.</figcaption></figure>
+<p>Open 3decker-NX, find the game and play. Your saves are not touched.</p>
+<p class="tip">When you are done, you can turn USB debugging off. While it is on, do not accept that permission on computers that are not yours.</p>
+</section>
+<section id="en-hand"><h2>Or copy it by hand</h2>
+<p>If you do not want to turn on USB debugging, you can copy the files yourself.</p>
+<ol><li>Once the game is prepared, click <b class="pc">Open folder</b>. Inside <b>3decker-pc</b> are the folder <b>nup</b>, with your game, and the folder <b>packs</b>, with the prepared game in a folder named with a long number.</li>
+<li>Connect the phone, tap the USB notification and choose <b>File transfer</b>.</li>
+<li>In Windows File Explorer, open the phone and copy the <b>.nup</b> file to your games folder, for example <b>3decker-NX › Games › Switch</b>.</li>
+<li>Copy the whole folder with the long number to <b>Download</b>.</li>
+<li>In 3decker-NX, open the game's page. <b>Do not tap Build or Prepare.</b> For a Switch 1 game, go to <b>Build › More ways</b>. For a Switch 2 game, to <b>Storage</b>.</li>
+<li>Tap <b>Import pack…</b>, choose the <b>pack folder</b> option and find the one you copied.</li></ol>
+<p>Once the app has imported it, you can delete the copy in Download.</p>
+</section>
+<section id="en-errors"><h2>If something goes wrong</h2>
+<p>The program explains each problem in red. These are the most common:</p>
+<dl><dt><b class="pc">No phone found. Connect it by USB, turn on USB debugging and try another cable if needed.</b></dt><dd>Unlock the phone. If nothing changes, try another cable: many only charge.</dd>
+<dt><b class="pc">The phone is waiting for your permission. Unlock it and accept "Allow USB debugging".</b></dt><dd>Look at the phone's screen. If nothing shows, unplug the cable and connect it again.</dd>
+<dt><b class="pc">This program and the app are of different versions. Get the PC program of the same version as your app.</b></dt><dd>Update both. Each time you update the app, also download that version's PC program.</dd>
+<dt><b class="pc">One of the files could not be read. It may be damaged or incomplete, or your prod.keys may be older than the game.</b></dt><dd>Copy the game again from your backup. If your console was updated after you dumped the keys, dump them from it again.</dd>
+<dt><b class="pc">The game itself is missing: you chose only an update or DLC. Add the base game.</b></dt><dd>Choose the game's file first, then the update.</dd>
+<dt><b class="pc">This version of 3decker-NX does not run this game yet.</b></dt><dd>The PC cannot fix this: the game does not work in the app yet.</dd>
+<dt><b class="pc">The PC ran out of memory. Close other programs and try again.</b></dt><dd>Close the browser and other large programs. If that is not enough, prepare the game on the phone.</dd></dl>
+<p>For anything else, tick <b class="pc">Show details</b> and copy the text into <a href="https://github.com/3decker/3decker-NX/issues">a report</a>. Before you send it, remove your name if it shows in the folder paths. <b>Never attach the game, the .nup, the prepared folder or your keys.</b></p>
+</section>
+<section id="en-know"><h2>Good to know</h2>
+<ul><li><b>It is an early version.</b> It has not been tested with every game. If one fails, prepare it on the phone as always.</li>
+<li><b>You can go on another day.</b> In step 1, choose the .nup you created: if it was already prepared with the same APK, you can send it right away.</li>
+<li><b>The program does not use the internet.</b> It only talks to your phone over the cable.</li>
+<li><b>It takes space.</b> What it makes stays in the <b>3decker-pc</b> folder, on the game's drive. Once the game works on the phone, you can delete it.</li>
+<li><b>Do not share</b> the .nup or the prepared game: they are made from your own copy.</li></ul>
+</section>
+</div><!-- end en -->
+</main>
+<footer><a href="../tutorial/">Tutorial</a> · <a href="https://github.com/3decker/3decker-NX">GitHub</a></footer>
+<script>
+{
+const known=l=>['es','en'].includes(l=String(l||'').slice(0,2).toLowerCase())?l:'';
+function show(l){
+  document.documentElement.lang=l;document.title=l==='es'?'3decker-NX PC: guía':'3decker-NX PC: guide';
+  document.querySelectorAll('[data-only]').forEach(e=>e.hidden=e.dataset.only!==l);
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+}
+// the language: ?lang, a link to one of its parts, the browser's first one, else English
+const part=location.hash.slice(1,3);
+show(known(new URLSearchParams(location.search).get('lang'))||known(part)||known((navigator.languages||[navigator.language])[0])||'en');
+if(location.hash){const e=document.getElementById(location.hash.slice(1));if(e)e.scrollIntoView()}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.lang);history.replaceState(null,'','?lang='+b.dataset.lang)}));
+}
+</script>
+</body>
+</html>
