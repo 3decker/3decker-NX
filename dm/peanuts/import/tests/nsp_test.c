@@ -39,8 +39,10 @@ void dm_mod_save_commit_extra(const char *name, const char *work_dir) { (void)na
 int dm_mod_save_hidden(const char *file) { (void)file; return 0; }
 void dm_thread_service_request(void) {}
 void dm_thread_save_request(void) {}   // PEANUTS
+void dm_backtrace(uint64_t fp) { (void)fp; }   // (crash.c)
 uint64_t plat_clock_ns(clockid_t c) { struct timespec t; clock_gettime(c, &t); return (uint64_t)t.tv_sec * 1000000000ull + (uint64_t)t.tv_nsec; }
 int plat_mem_region(uint64_t addr, uint64_t *start, uint64_t *size, int *prot) { (void)addr; (void)start; (void)size; (void)prot; return -1; }
+int plat_mem_read(uint64_t addr, void *out, size_t len) { (void)addr; (void)out; (void)len; return -1; }   // only the crash report reads through it (fs_crash_reads), and nothing here crashes
 int plat_clone_tree(const char *from, const char *to) { (void)from; (void)to; errno = ENOTSUP; return -1; }
 int plat_clone_changed(const char *from, const char *base, const char *to) { (void)from; (void)base; (void)to; errno = ENOTSUP; return -1; }
 int plat_update_tree(const char *from, const char *to) { (void)from; (void)to; errno = ENOTSUP; return -1; }
