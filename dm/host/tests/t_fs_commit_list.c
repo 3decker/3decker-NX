@@ -233,8 +233,15 @@ int main(void) {
     CHECK(dm_fs_commit_count() == n + 1 && g_nfail == nf + 1, "only B's rename-damaged transaction is refused");
 
     const char *multi[] = {"save", "other"}; n = dm_fs_commit_count();
-    CHECK(commit(multi, 2) != RES_OK, "independent multi-save atomic commit explicitly unsupported");
-    CHECK(same(path, "clean-A") && same(bpath, "clean-B") && dm_fs_commit_count() == n, "unsupported request publishes neither transaction");
+    CHECK(write_save("save:/a", "both-A") == RES_OK && write_save("other:/a", "both-B") == RES_OK, "write two independent saves");
+    const char *bad_list[] = {"save", "missing"}, *twice[] = {"save", "other", "save"};
+    CHECK(commit(bad_list, 2) != RES_OK && same(path, "clean-A") && dm_fs_commit_count() == n, "an unknown name refuses the list before anything is published");
+    CHECK(commit(twice, 3) == RES_OK && same(path, "both-A") && same(bpath, "both-B") && dm_fs_commit_count() == n + 2, "both saves are committed, each once");
+    CHECK(write_save("save:/a", "new-A") == RES_OK, "write A cleanly");
+    fail_write = 1; write_calls = 0; CHECK(write_save("other:/a", "bad") == RES_FAIL, "fail a write in B"); fail_write = 0; nf = g_nfail;
+    CHECK(commit(multi, 2) != RES_OK && same(path, "both-A") && same(bpath, "both-B") && g_nfail == nf + 1, "B's failed write keeps both old saves, though A stands first");
+    CHECK(commit(multi, 2) == RES_OK && same(path, "new-A") && same(bpath, "both-B"), "the next commit of both goes through");
+    CHECK(write_save("save:/a", "clean-A") == RES_OK && write_save("other:/a", "clean-B") == RES_OK && commit(multi, 2) == RES_OK, "back to the earlier contents");
 
     // No synchronization between mounting and failed fd I/O: the TSan target
     // must catch any access to the mutable mount count from the failure path.

@@ -201,7 +201,7 @@ Most service calls can be found before they crash, before the first boot or the 
 
 - **Symptom:** the SDK's own code opened fsp-srv and aborted, leaving the save writes uncommitted.
 - **Cause:** `fs::Commit(const char* const*, int)`, the mount-list overload, had no hook.
-- **Fix:** the host commits the list as one transaction when every name is the same host save; cache and temporary storage in the list are skipped (their writes are already on disk, as for the single-name `Commit`), and a list of two separate saves is refused without committing either.
+- **Fix:** the host commits the list as one transaction when every name is the same host save; cache and temporary storage in the list are skipped (their writes are already on disk, as for the single-name `Commit`), and a list of separate saves commits each once, one after another, unless one of them holds a failed write, which refuses them all (after Asterwake `6406c8fdd`; it was refused whole before, so a game that commits its account and its device save together never saved).
 - **Found on:** [Animal Crossing: New Horizons](../../dm/games/01006F8002326000/README.md) (PR #25).
 - **Note:** SDK 11's `fs::CommitSaveData(mount)` is the older name of `fs::Commit` ([Older SDK names for the same calls](#older-sdk-names-for-the-same-calls)); `fs::Commit` with a `CommitOption` is under [Device save data on the account save's directory](#device-save-data-on-the-account-saves-directory).
 

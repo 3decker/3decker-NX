@@ -374,6 +374,15 @@ static int save_journal_pending(const char *dir) {
     char pm[1200]; snprintf(pm, sizeof pm, "%s.pend1", dir); if (!access(pm, F_OK) || (errno != ENOENT && errno != ENOTDIR)) return 1;
     snprintf(pm, sizeof pm, "%s.pend2", dir); return !access(pm, F_OK) || (errno != ENOENT && errno != ENOTDIR);
 }
+// 3DECKER-NX: whether the launcher left a restore of the save b unfinished (SaveStore.java: <save>.restore-set names its parts, the save and its _device, and goes before either is
+// swapped in). Until the launcher has handed both to their journals, only it knows the restore: a game that wrote now would lose it, or have one part restored over what it saved.
+// Asterwake c4f85230f (Link-248), which refuses the mount
+static int restore_left(const char *b) {
+    static const char dev[] = "_device"; const size_t n = strlen(b), k = sizeof dev - 1; char m[1100];
+    snprintf(m, sizeof m, "%s.restore-set", b); if (!access(m, F_OK) || (errno != ENOENT && errno != ENOTDIR)) return 1;
+    if (n <= k || strcmp(b + n - k, dev)) return 0;
+    snprintf(m, sizeof m, "%.*s.restore-set", (int)(n - k), b); return !access(m, F_OK) || (errno != ENOENT && errno != ENOTDIR);
+}
 // soft: game files that cannot be opened answer "target not found" with a [RED] line instead of stopping the host (add-on content: the game runs without that DLC)
 // PEANUTS: the RomFS overlay is attached inside the RomFS mount
 // rom: the game's own RomFS (nn::fs::MountRom, under whatever name the game gives it: "rom", Trinity's "data", ...): the mods' folders (DM_ROMFS_OVERLAY) attach to it
@@ -433,7 +442,8 @@ static Result mount_rom_ex(const char *name, const char *dir, int ro, int txn, i
         g_mnt[s].txn_root = g_mnt[k].txn_root;
     } else if (txn) {
         char work[1100], neu[1100]; snprintf(work, sizeof work, "%s.work", dir); snprintf(neu, sizeof neu, "%s.new", dir);
-        int pend = save_journal_pending(dir);
+        const int restoring = restore_left(dir);   // 3DECKER-NX: then nothing of it is touched
+        int pend = restoring || save_journal_pending(dir);
         {   // PEANUTS: a stopped reclone's journal on the work directory goes with it: the work directory is made again below
             char wj[1200]; snprintf(wj, sizeof wj, "%s.pend1", work); unlink(wj); snprintf(wj, sizeof wj, "%s.pend2", work); unlink(wj);
             snprintf(wj, sizeof wj, "%s.re", work); if (!access(wj, F_OK)) rm_tree(wj);
@@ -441,7 +451,8 @@ static Result mount_rom_ex(const char *name, const char *dir, int ro, int txn, i
         mkdir(dir, 0755);
         const char *why = NULL;
         int fresh = !pend && !access(work, F_OK) && !plat_update_tree(dir, work);   // PEANUTS: !pend
-        if (pend) { errno = EIO; why = "an earlier commit's journal (.pend1 / .pend2) could not be finished; it and its .new are kept and the next mount finishes it"; }   // PEANUTS
+        if (restoring) { errno = EBUSY; why = "a restore of this save was left unfinished, which the launcher ends before a game starts or in Restore saves (the save and the restored copies are kept as they are)"; }   // 3DECKER-NX
+        else if (pend) { errno = EIO; why = "an earlier commit's journal (.pend1 / .pend2) could not be finished; it and its .new are kept and the next mount finishes it"; }   // PEANUTS
         else if (fresh) { if (!access(neu, F_OK) && rm_tree(neu)) why = "cannot clear the .new left over from last time"; }
         else if (!access(work, F_OK) && rm_tree(work)) why = "cannot clear the work directory left over from last time";
         else if (!access(neu, F_OK) && rm_tree(neu)) why = "cannot clear the .new left over from last time";
@@ -1266,29 +1277,36 @@ HLE_FORCE("_ZN2nn2fs6CommitEPKc", "fsp-srv; transactional save: the whole work d
     if (notify_error) front_save_failed(notify_error);
     return r;
 }
-// A mount list is atomic only when every name addresses the same host backing
-// transaction. Validate the whole list first. Independent save trees cannot be
-// swapped atomically together, so refuse them without publishing either tree.
+// A mount list: the whole of it is checked before anything is published, and names of one host transaction are committed once. A console commits several saves as one step; here each is
+// swapped in atomically, one after another, once none of them holds a failed write (that one's Commit refuses the whole list and says so). A list of two saves was refused every time, so a
+// game that commits its saves together never saved. A stop between two swaps leaves the first save new and the second old, each whole.
 // Writable mounts without a transaction (cache / temporary storage, journaled on
-// Horizon) are already on disk: skipped, as the single-name Commit returns OK.
-HLE_FORCE("_ZN2nn2fs6CommitEPKPKci", "fsp-srv; commit a validated mount list sharing one host save transaction; independent multi-save commits are unsupported", Result, h_fs_CommitList, const char *const *names, int count) { dm_thread_service_request();
+// Horizon) are already on disk: skipped, as the single-name Commit returns OK. 3DECKER-NX: several saves, after Asterwake 6406c8fdd (Link-248)
+HLE_FORCE("_ZN2nn2fs6CommitEPKPKci", "fsp-srv; commit a validated mount list: each host save transaction once, one after another", Result, h_fs_CommitList, const char *const *names, int count) { dm_thread_service_request();
     dm_thread_save_request();   // PEANUTS: #299
     if (count < 0 || count > MAX_MOUNT || (count && !names)) return RES_FAIL;
     if (!count) return RES_OK;
     PATH_LOCK(); pthread_mutex_lock(&g_lock);
-    int target = -1, notify_error = 0; Result r = RES_FAIL;
+    int target[MAX_MOUNT], n = 0, notify_error = 0; Result r = RES_FAIL;
     for (int k = 0; k < count; k++) {
         if (!names[k] || strnlen(names[k], sizeof g_mnt[0].name) == sizeof g_mnt[0].name) goto out;
         int i = 0; while (i < g_nmnt && strcmp(g_mnt[i].name, names[k])) i++;
         if (i == g_nmnt || g_mnt[i].ro) goto out;
         if (!g_mnt[i].commit[0]) continue;
-        if (target >= 0 && (strcmp(g_mnt[target].commit, g_mnt[i].commit) || strcmp(g_mnt[target].dir, g_mnt[i].dir))) {
-            LOG("[RED] Commit mount list spans independent host saves; refused without a partial commit");
-            goto out;
-        }
-        if (target < 0) target = i;
+        int j = 0; while (j < n && (strcmp(g_mnt[target[j]].commit, g_mnt[i].commit) || strcmp(g_mnt[target[j]].dir, g_mnt[i].dir))) j++;
+        if (j == n) target[n++] = i;
     }
-    r = target < 0 ? RES_OK : commit_mount_locked(target, &notify_error);
+    r = RES_OK;
+    for (int j = 0; j < n && r == RES_OK; j++) {   // a save with a failed write: its Commit refuses, before another one is published
+        const int txn = g_mnt[target[j]].txn_root;
+        if (txn >= 0 && txn < g_nmnt && !atomic_load(&g_mnt[txn].poison)) continue;
+        commit_mount_locked(target[j], &notify_error); r = RES_FAIL;
+        if (n > 1) LOG("[RED] save commit: none of the %d saves committed together was written: %s holds a failed write", n, g_mnt[target[j]].name);
+    }
+    for (int j = 0; j < n && r == RES_OK; j++) {
+        r = commit_mount_locked(target[j], &notify_error);
+        if (r != RES_OK && j) LOG("[RED] save commit: %d of %d saves committed together were written, %s was not", j, n, g_mnt[target[j]].name);
+    }
 out:
     pthread_mutex_unlock(&g_lock);
     if (notify_error) front_save_failed(notify_error);
@@ -1970,8 +1988,11 @@ static Result rename_entry(const char *from, const char *to) {
     PATH_LOCK(); char hp[1024], hp2[1024]; hp[0] = hp2[0] = 0; int ro = 0;
     if (!host_path_ex(from, hp, sizeof hp, &ro, 2)) { int e = errno; host_path_ex(to, hp2, sizeof hp2, NULL, 1); errno = e; save_move_failed(hp2, hp); return err_res("path", from); }   // it is the new path that goes without its file
     RW();
-    if (!host_path_ex(to, hp2, sizeof hp2, NULL, 1)) { save_change_failed(hp2); return err_res("rename path", to); }
+    int ro2 = 0;
+    if (!host_path_ex(to, hp2, sizeof hp2, &ro2, 1)) { save_change_failed(hp2); return err_res("rename path", to); }
     if (!access(hp2, F_OK) || sd_view_has(to)) return RES_PATH_EXISTS;
+    // 3DECKER-NX: the new path's mount counts too: a save that could only be mounted read-only stands on its committed folder, which a rename from another mount changed. Asterwake b69dc68ba (Link-248)
+    if (ro2) { LOG("fs rename to a read-only mount: %s", hp2); return RES_FAIL; }
     if (mount_root(hp)) { errno = EBUSY; return err_res("rename a mount's root", hp); }
     if (rename(hp, hp2)) { save_move_failed(hp2, hp); return err_res("rename", hp); }
     if (dm_fs_test_fail("guestname") || set_guest_name(hp2, to)) { int e = errno ? errno : EIO;

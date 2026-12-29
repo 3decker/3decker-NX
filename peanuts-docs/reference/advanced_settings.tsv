@@ -240,6 +240,7 @@ DM_NVN_VLOG	developer	Diagnostics			text			both
 DM_NXIMPORT_LIB	internal	Packing			text			both						libnximport path for direct NSP/XCI RomFS reads [PEANUTS]
 DM_NX_KEYS	developer	Diagnostics			text			both						
 DM_OE_SCRIPT	developer	Diagnostics			text			both						
+DM_OLD_HOST_S1	internal	Diagnostics			text			both						test harness
 DM_OODLE_HOST	internal	Diagnostics			text			both						Mac or iOS only
 DM_OODLE_JOB	developer	Diagnostics			text			both						
 DM_OODLE_MODULES	internal	Diagnostics			text			both						Mac or iOS only
