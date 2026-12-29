@@ -1080,6 +1080,8 @@ One row per profile; the notes are each profile's `README.md`.
 | [POKKÉN TOURNAMENT DX](0100B3F000BE2000/README.md) | `0100B3F000BE2000` | 1.3.3 | 4.4.1 | Bandai Namco Studios; profile from nxnative, untested here | NVN |
 | [Monster Boy and the Cursed Kingdom](01006F7001D10000/README.md) | `01006F7001D10000` | 1.0.5 | 8.3.1 | Game Atelier; profile from nxnative, untested here | NVN |
 | [Ni no Kuni: Wrath of the White Witch](0100E5600D446000/README.md) | `0100E5600D446000` | 1.0.2 | 9.3.1 | Level-5's own (32-bit); profile from peanuts-kits, untested here | NVN |
+| [Night in the Woods](0100921006A04000/README.md) | `0100921006A04000` | 1.0.2 | 3.5.2 | Unity 5.6.4p1 (IL2CPP), FMOD; profile from nxnative, untested here | NVN |
+| [Dungeons 4 - Nintendo Switch™ Edition](0100F7901971C000/README.md) | `0100F7901971C000` | 1.11 | 17.5.8 | Unity 2022.3.31 (IL2CPP), FMOD; profile from nxnative, untested here | NVN |
 
 ## Keys
 

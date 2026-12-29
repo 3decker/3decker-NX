@@ -360,6 +360,10 @@ What was left out of each, or added, is in `tools/profiles/imported_changes.tsv`
 What came with them, each with no effect on a game that does not ask for it: readers for Bethesda's BSA (Skyrim), CryEngine's CPCK (Crysis), Rebellion's Asura files (Zombie Army 4), the EMZ files of
 Xenoverse 2, Fenrir's gzip records (Valkyria Chronicles 4) and zlib shaders in `main` (COTTON Fantasy); and the options `DM_VK_MIP_PREFIX` (Naruto Storm), `DM_NET_LOCAL_UDP` (Crysis) and
 `DM_INIT_ORDER_REVERSE` (LUNARiA). `ttdat.py` already read LEGO MARVEL Super Heroes 2, and ABZU's `ue_cvar.py` change was for its 60 fps alone.
+Night in the Woods (`0100921006A04000`) and Dungeons 4 (`0100F7901971C000`) were out because the rewriter's files are part of every game's key. A form that stopped the rewrite before
+cannot change a game already prepared, and an earlier copy in `dm/tools/rewriter_equiv` keeps every key current, so neither makes any game prepare again. Night in the Woods needed the
+unwind records read without a search table; Dungeons 4's thunk form was already in (Core Keeper's). Both untested; Dungeons 4 stays at its own 30 fps (nxnative's 60 needs its `unity_fps.py`).
+
 Still out:
 - (Came in for the version that prepares every game again, 2026-12-28, untested here: The Outer Worlds (`0100626011656000`), Atelier Escha & Logy DX (`0100E5600EE8E000`), MY HERO ONE'S JUSTICE 2 (`01007E700DBF6000`), Hello Kitty Party Land (`01001340271EC000`), Another Eden Begins (`0100F3E024DFC000`) and Atelier Resleriana (`01000F9020CD4000`). The rewriter already had the two patch areas and the hops the far branches of two of them need. Atelier Resleriana's cuts of the SDK build it shares with THE HOUSE OF THE DEAD 2: Remake were not taken: they save addresses an iPhone lacks, and here the game gets 16 GB of them.)
 - Host work: Disgaea 5 (`0100E5F0000C0000`): SDK 1.7.1's movie player and allocator (nx2android). Portal Knights (`0100437004170000`): a reader, two-page vertex constants and the shop service. Until Then (`010019C023004000`) and Space Marshals 3 (`0100FC10159EC000`): their own Vulkan drawing. Ooe (`0100BA20291FC000`): shader bundles in HPAC archives.
@@ -405,7 +409,6 @@ Taken later the same day, also untested, each with what its shader reader lacked
 Then Ni no Kuni: Wrath of the White Witch (`0100E5600D446000`, asked for by seven players): the profile of peanuts-kits #205, with the archive reader of peanuts-native #3847, the pages of #3848 done through this app's own web page code, and the Thumb code its 32-bit engine needed (`dm/tools/a32t`). Untested.
 
 Still out:
-- Night in the Woods (`0100921006A04000`) and Dungeons 4 (`0100F7901971C000`): two forms the rewriter here does not read. Its files are part of every game's key, so the change waits for a version that prepares every game again.
 - Chained Beasts (`0100B04026946000`): its solo mode closes and configures sockets through POSIX calls the host does not serve.
 - Yu-Gi-Oh! Legacy of the Duelist (`010022400BE5A000`): OpenGL, and its speed follows the frame rate; two switches of nxnative's OpenGL window (`DM_GL_STRAY_SEMI`, `DM_GL_SWAP_INTERVAL`) have no equivalent here.
 - Cars 3 (`0100744001588000`): a reader of Octane's indexed ZIPs, and fence commands kept in the game's control memory, which is host work.

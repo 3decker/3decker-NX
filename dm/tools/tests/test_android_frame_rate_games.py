@@ -1240,6 +1240,8 @@ EXPECTED = {
     '0100B3F000BE2000': ('POKKÉN TOURNAMENT DX', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01006F7001D10000': ('Monster Boy and the Cursed Kingdom', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100E5600D446000': ('Ni no Kuni: Wrath of the White Witch', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100921006A04000': ('Night in the Woods', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100F7901971C000': ('Dungeons 4 - Nintendo Switch™ Edition', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':
