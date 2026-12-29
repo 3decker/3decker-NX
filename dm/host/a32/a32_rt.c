@@ -10,6 +10,7 @@ enum { CODE_HEADER = 32, TABLE_HEADER = 16, FORMAT = 2, VENEER = 32, RET = 8, HO
 #define MAP_LEN(size) (((size_t)(size) + RET + A32_HOOKS * HOOK + 0xFFFF) & ~(size_t)0xFFFF)
 
 a32_page a32_index[65536];
+a32_thumb_index a32_thumb;
 
 static uint32_t u32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return v; }
 
@@ -20,6 +21,19 @@ int a32_code_parse(const uint8_t *cf, size_t cl, const uint8_t *tf, size_t tl, a
     if (u32(tf + 8) != o->code_lo || u32(tf + 12) != o->table_n) return -1;
     if (CODE_HEADER + (size_t)o->code_size + 4 * (size_t)o->n_relocs != cl || TABLE_HEADER + 4 * (size_t)o->table_n != tl) return -1;
     if (o->code_size < VENEER || (o->code_size & 3)) return -1;
+    /* 3DECKER-NX: dm/tools/a32t's list of the Thumb code's translations (its module.py has the layout; the magic's words are no A64 instruction) */
+    o->thumb = NULL; o->thumb_n = 0;
+    const uint8_t *end = cf + CODE_HEADER + o->code_size;
+    if (o->code_size >= VENEER + 16 && u32(end - 8) == 0x00544854 && u32(end - 4) == 0x00323354) {
+        uint32_t n = u32(end - 16), last = 0;
+        if (n > (o->code_size - VENEER - 16) / 8) return -1;
+        o->thumb = (const uint32_t *)(end - 16 - 8 * (size_t)n); o->thumb_n = n;
+        for (uint32_t i = 0; i < n; i++) {
+            uint32_t g = o->thumb[2 * i], at = o->thumb[2 * i + 1];
+            if (!(g & 1) || g <= last || g >= o->code_lo + 4 * o->table_n || (at & 3) || at < VENEER || at >= o->code_size - 16 - 8 * n) return -1;
+            last = g;
+        }
+    }
     o->code = cf + CODE_HEADER; o->relocs = (const uint32_t *)(cf + CODE_HEADER + o->code_size); o->table = (const uint32_t *)(tf + TABLE_HEADER);
     return 0;
 }
@@ -51,6 +65,14 @@ int a32_module_map(a32_module *m, const a32_code_file *f, uint32_t base, const c
     memcpy(table, f->table, 4 * (size_t)f->table_n);
     m->name = name; m->base = base; m->code_lo = f->code_lo; m->code = code; m->code_size = f->code_size;
     m->table = table; m->table_n = f->table_n;
+    m->thumb = NULL; m->thumb_n = 0;
+    if (f->thumb_n) {   /* 3DECKER-NX: a table by halfword, from the first Thumb instruction to the last */
+        uint32_t first = f->thumb[0] & ~1u, n = (f->thumb[2 * (f->thumb_n - 1)] - first) / 2 + 1, *t = calloc(n, 4);
+        if (!t) { free(table); munmap(code, len); return -1; }
+        for (uint32_t i = 0; i < f->thumb_n; i++) t[(f->thumb[2 * i] - first) / 2] = f->thumb[2 * i + 1];
+        m->thumb = t; m->thumb_n = n; m->thumb_lo = base + first;
+        if (!a32_thumb.n) a32_thumb = (a32_thumb_index){m->thumb_lo, n, t, code};
+    }
     if (!m->size) m->size = f->code_lo + 4 * f->table_n;
     if (!((base + f->code_lo) & 0xFFFF))   /* (else a32_run's own lookup serves it) */
         for (uint32_t k = 0; k < f->table_n; k += 0x4000) a32_index[((base + f->code_lo) >> 16) + (k >> 14)] = (a32_page){table + k, code};
@@ -100,14 +122,25 @@ uint32_t a32_guest_pc_of(a32_rt *rt, const void *host_pc, a32_module **m) {
         uint32_t best = 0, at = 0;   /* translations are not in guest order: the largest offset at or below off */
         for (uint32_t k = 0; k < mod->table_n; k++)
             if (mod->table[k] && mod->table[k] <= off && mod->table[k] >= best) { best = mod->table[k]; at = k; }
+        int odd = 0;   /* 3DECKER-NX: the Thumb code's translation is behind the A32 code's */
+        for (uint32_t k = 0; k < mod->thumb_n; k++)
+            if (mod->thumb[k] && mod->thumb[k] <= off && mod->thumb[k] >= best) { best = mod->thumb[k]; at = k; odd = 1; }
         if (!best) continue;
         if (m) *m = mod;
-        return mod->base + mod->code_lo + 4 * at;
+        return odd ? (mod->thumb_lo + 2 * at) | 1 : mod->base + mod->code_lo + 4 * at;
     }
     return 0;
 }
 
 static const void *lookup(a32_rt *rt, uint32_t pc) {
+    if (pc & 1) {   /* 3DECKER-NX: Thumb code (dm/tools/a32t) */
+        for (int i = 0; i < rt->n_mods; i++) {
+            a32_module *m = &rt->mods[i];
+            uint32_t k = (pc - m->thumb_lo) / 2;
+            if (m->thumb && pc >= m->thumb_lo && k < m->thumb_n) return m->thumb[k] ? m->code + m->thumb[k] : NULL;
+        }
+        return NULL;
+    }
     for (int i = 0; i < rt->n_mods; i++) {
         a32_module *m = &rt->mods[i];
         uint32_t k = (pc - m->base - m->code_lo) / 4;
@@ -129,8 +162,8 @@ int a32_run(a32_rt *rt, a32_ctx *c, uint32_t pc) {
             if (!a32_host_bridge(c, (pc - rt->bridge_lo) / 4)) return A32_STOP_BRIDGE;
             pc = c->next_pc; continue;
         }
-        if (pc & 1) return A32_STOP_THUMB;
         const void *host = lookup(rt, pc);
+        if (!host && (pc & 1)) return A32_STOP_THUMB;
         if (!host) {
             if (!a32_host_miss(c, pc)) return A32_STOP_MISS;
             pc = c->next_pc; continue;
@@ -144,7 +177,7 @@ int a32_run(a32_rt *rt, a32_ctx *c, uint32_t pc) {
         case A32_EXIT_UNDEF:
             if (!a32_host_undef(c, c->exit_arg)) return A32_STOP_UNDEF;
             pc = c->next_pc; break;
-        case A32_EXIT_THUMB: pc = c->next_pc; break;   /* the odd target stops THUMB at the top of the loop */
+        case A32_EXIT_THUMB: pc = c->next_pc; break;   /* an odd target without a translation stops THUMB at the top of the loop */
         case A32_EXIT_BKPT: return A32_STOP_BKPT;
         default: return A32_STOP_MISS;
         }

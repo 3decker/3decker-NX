@@ -33,11 +33,14 @@
 // (ShowOfflinePageArgDetail::SetDocumentPath writes kind 6, size 0xc00: the path with its query, NUL-terminated)
 #define WEB_ARG_SIZE 0x2000
 #define WEB_ARG_DOCUMENT_PATH 6
+#define WEB_ARG_BACKGROUND 0x18   // u32: 0 the page's own, else the game shows through it
 // OfflineHtmlPageReturnValue: u64 exit reason at +0, the last URL at +8 (0x1000 bytes), its size at +0x1008 (the SDK's accessors read these)
 #define WEB_RV_URL 8
 #define WEB_RV_URL_MAX 0x1000
 #define WEB_RV_URL_SIZE 0x1008
 enum { WEB_EXIT_BACK = 2, WEB_EXIT_REQUESTED = 3, WEB_EXIT_CALLBACK_URL = 4 };
+// What ShowOfflineHtmlPage returns for the same ends (Ni no Kuni: Wrath of the White Witch, SDK 9.3.1: main+0x7fd904 and main+0xbed50c read the URL on 3)
+enum { WEB_PAGE_APPLET = 0, WEB_PAGE_BACK = 1, WEB_PAGE_LAST_URL = 3 };
 #define WEB_RETURN_URL "http://localhost/"
 #define WEB_DOC_ROOT "html-document/"   // the HtmlDocument RomFS's folder of offline pages (a document path is relative to it)
 #define WEB_MSG_MAX 0x2000              // one content message (the SDK's own limit is about this; longer ones are cut)
@@ -95,6 +98,7 @@ static char g_web_img_spec[1200];
 // The launcher's page, under g_web_lock: live while it shows this session's page; failed once it said it cannot (the rest of the session is the host's own)
 static struct {
     int live, failed, got, faked;   // faked: the host's own "ready" given after the page failed
+    int page;                       // a page of ShowOfflineHtmlPage: its end is told as the launcher gives it
     char q[WEB_MSG_QUEUE][WEB_MSG_MAX]; int qh, qn;
     int exited; uint64_t reason; char url[WEB_RV_URL_MAX];
     uint64_t first_poll;
@@ -118,6 +122,12 @@ static romfs_img *web_pages(void) {
         why[0] = 0; romfs_img *m = nup_image_open(spec, why, sizeof why);
         if (m) { g_web_img = m; snprintf(g_web_img_spec, sizeof g_web_img_spec, "%s", spec); LOG("web: offline pages from %s", spec); return m; }
         LOG("web: no offline pages in %s (%s)", spec, why);
+    }
+    // a game that needs them (offline_pages): the newest package that has pages, for an update without pages of its own beside its base
+    char file[1100], sel[128];
+    if (DM_GAME_OFFLINE_PAGES && from[1] && *from[1] && nup_split(from[1], file, sizeof file, sel, sizeof sel) && snprintf(spec, sizeof spec, "%s:html", file) < (int)sizeof spec) {
+        why[0] = 0; romfs_img *m = nup_image_open(spec, why, sizeof why);
+        if (m) { g_web_img = m; snprintf(g_web_img_spec, sizeof g_web_img_spec, "%s", spec); LOG("web: offline pages from %s", spec); return m; }
     }
     return NULL;
 }
@@ -156,7 +166,7 @@ void nxhost_web_event(int kind, int reason, const char *data) {
         snprintf(g_web.q[at], WEB_MSG_MAX, "%s", data ? data : ""); g_web.qn++; g_web.got++;
     } else if (kind == 1 && !g_web.exited) {
         g_web.exited = 1; atomic_store(&g_web_shows, 0);
-        if (reason <= 0) { g_web.reason = WEB_EXIT_CALLBACK_URL; snprintf(g_web.url, sizeof g_web.url, "%s", g_web_url); }
+        if (reason <= 0 && !g_web.page) { g_web.reason = WEB_EXIT_CALLBACK_URL; snprintf(g_web.url, sizeof g_web.url, "%s", g_web_url); }
         else { g_web.reason = (uint64_t)reason; snprintf(g_web.url, sizeof g_web.url, "%s", data ? data : ""); }
         LOG("web: the page ended (reason %llu) on '%s'", (unsigned long long)g_web.reason, g_web.url);
         hle_signal_bound_system_event(g_web_event);
@@ -311,4 +321,45 @@ HLE_FORCE("_ZN2nn3web17OfflineWebSession11WaitForExitEPNS0_26OfflineHtmlPageRetu
     memcpy(rv + WEB_RV_URL_SIZE, &n, 8);
     LOG("web::OfflineWebSession::WaitForExit: ended (reason %llu) on '%s'", (unsigned long long)reason, url);
     return RES_OK;
+}
+
+// PEANUTS: a page the game waits for (nn::web::ShowOfflineHtmlPage, hle_offline.c), for a profile with offline_pages on: after igawa6/peanuts-native#3848 (murizada1), whose
+// front end is the launcher's WebView of the sessions above. 1 when it was shown, with how it ended in rv; 0 when it could not be (no such page in the package, no
+// WebView): the caller answers as for any other game. A page that breaks once shown ends as Back does
+int hle_web_show_page(uint8_t *rv, const uint8_t *arg);
+int hle_web_show_page(uint8_t *rv, const uint8_t *arg) {
+    size_t len = 0; const uint8_t *path = web_arg_find(arg, WEB_ARG_DOCUMENT_PATH, &len);
+    char doc[0xc01]; size_t dn = path ? strnlen((const char *)path, len) : 0; if (dn >= sizeof doc) dn = sizeof doc - 1;
+    if (!dn) { LOG("web::ShowOfflineHtmlPage: no page in the argument"); return 0; }
+    memcpy(doc, path, dn); doc[dn] = 0;
+    uint32_t bg = 0; const uint8_t *b = web_arg_find(arg, WEB_ARG_BACKGROUND, &len); if (b && len >= 4) memcpy(&bg, b, 4);
+    pthread_mutex_lock(&g_web_lock);
+    int was = web_close_locked(), found = web_doc_entry(doc, dn) >= 0, pages = g_web_img != NULL;
+    if (found) { g_web.live = 1; g_web.page = 1; }
+    pthread_mutex_unlock(&g_web_lock);
+    if (was) front_web(FRONT_WEB_CLOSE, NULL, NULL);
+    if (!found) { LOG("web::ShowOfflineHtmlPage '%s': the page is not among the game's files%s", doc, pages ? "" : " (a .nup made before the importer kept the pages has none: import the game again)"); return 0; }
+    int r = front_web(FRONT_WEB_PAGE, doc, bg ? "clear" : "");
+    uint32_t reason = WEB_PAGE_BACK; char url[WEB_RV_URL_MAX]; url[0] = 0; int shown = r == 1;
+    if (shown) LOG("web::ShowOfflineHtmlPage '%s' (background %u): the launcher shows it", doc, bg);
+    else LOG("web::ShowOfflineHtmlPage '%s': the page is there, but %s", doc, r == -2 ? "this launcher shows no pages" : "the launcher refused it");
+    pthread_mutex_lock(&g_web_lock);
+    if (shown) {
+        if (!g_web.failed && !g_web.exited) atomic_store(&g_web_shows, 1);
+        dm_thread_native_wait(1);   // the player is in the page: the game waits, as on the console
+        while (g_web.live && !g_web.failed && !g_web.exited) pthread_cond_wait(&g_web_cv, &g_web_lock);
+        dm_thread_native_wait(0);
+        if (g_web.failed && !g_web.got) shown = 0;   // the launcher never had it up (its first message says it is)
+        else if (g_web.exited && g_web.reason == WEB_EXIT_CALLBACK_URL) { reason = WEB_PAGE_LAST_URL; snprintf(url, sizeof url, "%s", g_web.url); }
+        else if (g_web.exited && g_web.reason == 0) reason = WEB_PAGE_APPLET;
+    }
+    was = web_close_locked();
+    pthread_mutex_unlock(&g_web_lock);
+    if (was) front_web(FRONT_WEB_CLOSE, NULL, NULL);
+    if (!shown) return 0;
+    uint64_t n = strlen(url);
+    memcpy(rv, &reason, 4); memcpy(rv + WEB_RV_URL, url, n + 1); if (n) n++;
+    memcpy(rv + WEB_RV_URL_SIZE, &n, 8);
+    LOG("web::ShowOfflineHtmlPage '%s': exit reason %u%s%s", doc, reason, url[0] ? ", " : "", url);
+    return 1;
 }

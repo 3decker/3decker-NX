@@ -81,6 +81,7 @@ int main(void) {
     printf("nvn_own_minor=%d\n", (int)DM_GAME_NVN_OWN_MINOR);
     printf("vk_row_align_one=%d\n", (int)DM_GAME_VK_ROW_ALIGN_ONE);
     printf("ldn_device_disabled=%d\n", (int)DM_GAME_LDN_DEVICE_DISABLED);
+    printf("offline_pages=%d\n", (int)DM_GAME_OFFLINE_PAGES);
     printf("unorm_tie_rtne=%d\n", (int)DM_GAME_UNORM_TIE_RTNE);
     printf("gpu_floor_fixed=%d\n", (int)DM_GAME_GPU_FLOOR_FIXED);
 // END GENERATED: scalar-dump

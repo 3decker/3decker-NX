@@ -187,6 +187,19 @@ class SplitAbsent(unittest.TestCase):
             (pkg / '_absent.tsv').write_text(''.join(k + '\n' for k in sorted(absent)), encoding='utf-8', newline='')
             self.assertEqual(pa.absent_optional(g, pkg, 983040), absent if ok else set())
 
+    def test_lego_city_undercover_without_the_base_main(self):
+        """3DECKER-NX (report #3859): the map was made from the base and update 1.0.3 together, so it has 331 shaders of the main that the update replaces. shader_optional.tsv
+        names exactly those: a dump of 1.0.3 packs, and one that lacks a shader of the update's main or of the archives does not"""
+        g = pa.game.load('010085500130A000')
+        rows = [l.split('\t') for l in (g.dir / 'shader_map.tsv').read_text(encoding='utf-8').splitlines()]; rows = [c for c in rows if len(c) > 4 and c[0].endswith('.bin')]
+        base = {c[3] for c in rows if c[4].startswith('main#')}; update = {c[3] for c in rows if c[4].startswith('main@196608#')}; dat = {c[3] for c in rows if c[4].startswith('/')}
+        self.assertEqual((len(base), len(update), len(base | update | dat)), (331, 331, 24393)); self.assertFalse(base & (update | dat))
+        self.assertEqual(pa.optional_keys(g), base)
+        pkg = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for absent, ok in ((base, True), (base | {min(update)}, False), (base | {min(dat)}, False)):
+            (pkg / '_absent.tsv').write_text(''.join(k + '\n' for k in sorted(absent)), encoding='utf-8', newline='')
+            self.assertEqual(pa.absent_optional(g, pkg, 196608), absent if ok else set())
+
     def test_missing_shaders_name_the_addon_content(self):   # PEANUTS: a dump without its DLC file was told "another version or incomplete" (no game is known that needs it; a profile of one version only)
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         prof, rd = root / 'profile', root / 'romfs'; prof.mkdir(); (rd / 'Common/agl.sarc').parent.mkdir(parents=True)

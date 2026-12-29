@@ -124,6 +124,7 @@ typedef struct {
     uint32_t audio_follow_off;   // PEANUTS: game.tsv audio_follow off (peanuts.c pn_as_game_off: the sound keeps its own speed)
     uint32_t nvn_own_minor;   // 3DECKER-NX: game.tsv nvn_own_minor on (hle_nvn.c nvn_api: the minor version of the game's own NVN 53, not 313)
     uint32_t vk_row_align_one;   // 3DECKER-NX: game.tsv vk_row_align_one on (vka_guest.c guest_limits)
+    uint32_t offline_pages;   // PEANUTS: game.tsv offline_pages on (hle_offline.c h_web_Offline: the launcher shows the page the game waits for)
 // END GENERATED: struct-fields
 } dm_game_profile_t;
 

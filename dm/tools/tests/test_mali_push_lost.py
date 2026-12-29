@@ -117,14 +117,15 @@ class MaliPushLost(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
             (d / 'vka.h').write_text(STUB.replace('@VKFNS@', 'typedef struct { ' + ' '.join(f'PFN_{f} {f};' for f in fns) + ' } vkfns;'), encoding='utf-8')
-            (d / 'vulkan').mkdir()
-            (d / 'vulkan/vulkan.h').write_text('#include <vulkan/vulkan_core.h>\n', encoding='utf-8')   # (the vendored headers have the core alone)
+            (d / 'vulkan').mkdir()   # the decoders' headers name vulkan.h, which the repository's copy of the headers does not have: a PC without Vulkan's own failed here
+            (d / 'vulkan/vulkan.h').write_text('#include <vulkan/vulkan_core.h>\n', encoding='utf-8')
+            (d / 'u.c').write_text('void astc_decode_block(void) {}\nvoid astc_decode_ldr(void) {}\n', encoding='utf-8')   # (the encoder's self test's, never run: Windows' linker asks for them)
             (d / 't.c').write_text(MAIN.replace('@MEMO@', memo).replace('@PUSH@', push), encoding='utf-8')
             for s in srcs:
                 shutil.copy(s, d)   # (their "vka.h" is the one above)
             exe = str(d / 't.exe')
             p = subprocess.run([cc, '-std=gnu11', '-O1', '-w', '-ffunction-sections', '-Wl,--gc-sections', '-D__ANDROID__', '-include', 'stddef.h', '-I', str(d), '-I', str(MALI), '-I', str(ROOT / 'dm/third_party/vulkan-headers/include'),
-                                str(d / 't.c'), str(d / 'vka_bc_gpu.c'), str(d / 'vka_astc_gpu.c'), str(MALI / 'astc_ref_dec.c'), '-lm', '-lpthread', '-o', exe], capture_output=True, text=True)
+                                str(d / 't.c'), str(d / 'u.c'), str(d / 'vka_bc_gpu.c'), str(d / 'vka_astc_gpu.c'), '-lm', '-lpthread', '-o', exe], capture_output=True, text=True)
             self.assertEqual(p.returncode, 0, p.stderr[-4000:])
             p = subprocess.run([exe], capture_output=True, text=True)
             self.assertEqual(p.returncode, 0, p.stdout[-3000:] + p.stderr[-2000:])

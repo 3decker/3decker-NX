@@ -1,0 +1,8 @@
+games	0100E5600D446000
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Su acuerdo inicial y su lista de partidas son páginas del propio juego: Android System WebView tiene que estar activado.
+pt	Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O acordo inicial e a lista de partidas salvas são páginas do próprio jogo: o Android System WebView precisa estar ativado.
+en	It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». Its agreement and its save list are pages of the game itself: Android System WebView has to be turned on.
+source	davdxpx/peanuts-kits 6919f4da (GPL-3.0-only)

@@ -118,7 +118,7 @@ static int sk_plain_fail(void) { HLE_NOTE("socket call refused (plain)"); if (dm
 HLE_FORCE("_ZN2nn6socket10InitializeEPvmmi", "connects to the bsd socket service; offline, creates no session (cut)", Result, h_sk_Init4, void *mem, uint64_t sz, uint64_t alloc, int conc) { (void)mem; (void)sz; (void)alloc; (void)conc; return RES_OK; }
 HLE_FORCE("_ZN2nn6socket8FinalizeEv", "pairs with Initialize (cut)", Result, h_sk_Fini, void) { return RES_OK; }
 HLE_FORCE("_ZN2nn6socket12GetLastErrnoEv", "offline: ENETDOWN", int, h_sk_Errno, void) { return dm_coop_node() || dm_lsk_on() ? dm_sk_geterr() : SK_ENETDOWN_OFF; }   // PEANUTS: FreeBSD's 50 without a co-op node, as before (hle_net.c SK_ENETDOWN_OFF)
-HLE_FORCE("_ZN2nn6socket6SocketEiii", "offline (cut): -1", int, h_sk_Socket3i, int a, int b, int c) { if (dm_lsk_on()) return dm_lsk_socket(a, b, c); coop_node *cn = dm_coop_node(); if (cn) return dm_coop_ret(coop_vnet_socket(cn, a, b, c)); return sk_plain_fail(); }
+HLE_FORCE("_ZN2nn6socket6SocketEiii", "offline (cut): -1", int, h_sk_Socket3i, int a, int b, int c) { if (dm_lsk_on()) { HLE_NOTE("own socket (plain)"); return dm_lsk_socket(a, b, c); } coop_node *cn = dm_coop_node(); if (cn) return dm_coop_ret(coop_vnet_socket(cn, a, b, c)); return sk_plain_fail(); }
 HLE_FORCE("_ZN2nn6socket8ShutdownEii", "offline (cut)", int, h_sk_Shutdown, int s, int h) { if (dm_lsk_on()) return dm_lsk_shutdown(s, h); (void)h; if (dm_coop_vfd(s)) return 0; return sk_plain_fail(); }
 HLE_FORCE("_ZN2nn6socket4BindEiPK8sockaddrj", "offline (cut)", int, h_sk_Bind, int s, const void *a, unsigned n) { if (dm_lsk_on()) return dm_lsk_bind(s, a, n); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_bind(dm_coop_node(), s, a, n)); LUDP(bind, s, a, n); return sk_plain_fail(); }
 int dm_sk_poll(void *fds, uint64_t n, int ms);   // hle_net.c: nothing to wait on → the timeout passes, 0; else -1
@@ -255,8 +255,10 @@ HLE_FORCE("_ZN2nn3web13ShowLobbyPageEPNS0_20LobbyPageReturnValueERKNS0_16ShowLob
 HLE_FORCE("_ZN2nn3web11ShowWebPageEPNS0_18WebPageReturnValueERKNS0_14ShowWebPageArgE", "web page applet (cut)", Result, h_web_Page, void *rv, const void *arg) { HLE_NOTE("web page"); (void)rv; (void)arg; LOG("web::ShowWebPage (cut)"); return RES_FAIL; }
 // Octopath Traveler 0 imports the offline HTML page applet too (pages shipped in the game's HTML document NCA, which the host does not extract).
 // BioShock Infinite (SDK 9.3.1) shows two offline EULA/privacy pages at boot and loops until ShowOfflineHtmlPage returns RES_OK with OfflineExitReason == 4 (CallbackUrlReached, offset 0 in OfflineHtmlPageReturnValue).
-HLE_FORCE("_ZN2nn3web19ShowOfflineHtmlPageEPNS0_26OfflineHtmlPageReturnValueERKNS0_22ShowOfflineHtmlPageArgE", "offline HTML page applet (auto-accepted)", Result, h_web_Offline, void *rv, const void *arg) {
-    (void)arg;
+// Ni no Kuni: Wrath of the White Witch reads the player's answer out of the page (its agreement, its save slots), so with the profile's offline_pages the launcher shows it (hle_web_session.c).
+__attribute__((weak)) int hle_web_show_page(uint8_t *rv, const uint8_t *arg);   // 1 shown and answered in rv, 0 not shown; absent in this file's PC tests
+HLE_FORCE_BIG("_ZN2nn3web19ShowOfflineHtmlPageEPNS0_26OfflineHtmlPageReturnValueERKNS0_22ShowOfflineHtmlPageArgE", "offline HTML page applet: auto-accepted, or the launcher's page (offline_pages)", Result, h_web_Offline, void *rv, const void *arg) {
+    if (DM_GAME_OFFLINE_PAGES && rv && arg && hle_web_show_page && hle_web_show_page(rv, arg)) return RES_OK;
     if (rv) *(uint32_t *)rv = 4; // OfflineExitReason::CallbackUrlReached
     LOG("web::ShowOfflineHtmlPage (auto-accepted)");
     return RES_OK;

@@ -59,7 +59,20 @@ a32_jump_stub:                      // from a translation's second veneer: goes 
     br      x17
 1:  mov     w16, #A32_EXIT_LOOKUP
     b       3f
-2:  mov     w16, #A32_EXIT_THUMB
+2:  adrp    x16, a32_thumb          // 3DECKER-NX: Thumb code has a table of its own, by halfword (a32_rt.h a32_thumb_index); no flags are touched
+    add     x16, x16, :lo12:a32_thumb
+    ldp     w17, w22, [x16]
+    sub     w17, w15, w17
+    sub     x22, x17, x22, lsl #1
+    tbz     x22, #63, 4f            // before or past it (before: w17 wrapped to a large number)
+    lsr     w22, w17, #1
+    ldr     x17, [x16, #8]
+    ldr     w22, [x17, x22, lsl #2]
+    cbz     w22, 4f
+    ldr     x17, [x16, #16]
+    add     x17, x17, x22
+    br      x17
+4:  mov     w16, #A32_EXIT_THUMB
 3:  str     w15, [x28, #A32_CTX_NEXT_PC]
     str     w16, [x28, #A32_CTX_EXIT_REASON]
     str     wzr, [x28, #A32_CTX_EXIT_ARG]

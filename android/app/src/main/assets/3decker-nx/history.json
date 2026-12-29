@@ -3966,6 +3966,10 @@
    "console": "Switch 1",
    "name": "Terraria"
   },
+  "0100E5600D446000": {
+   "console": "Switch 1",
+   "name": "Ni no Kuni: Wrath of the White Witch"
+  },
   "0100E5600EE8E000": {
    "console": "Switch 1",
    "name": "Atelier Escha & Logy: Alchemists of the Dusk Sky DX"
@@ -4585,6 +4589,35 @@
  },
  "entries": [
   {
+   "id": "2.0.4-world-war-z-carga-sin-fin",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "010099F013898000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La carga de la partida ya debería terminar: la app le quitaba al juego la conexión con su propio servidor, el que lleva dentro para la campaña. A cambio, «Jugar juntos» no está disponible en este juego. En prueba, no tenemos el juego.",
+    "pt": "O carregamento da partida agora deve terminar: o app tirava do jogo a conexão com seu próprio servidor, o que ele traz dentro para a campanha. Em troca, «Jogar juntos» não está disponível neste jogo. Em teste, não temos o jogo.",
+    "en": "Loading a match should now finish: the app was cutting the game off from its own server, the one it carries inside for the campaign. In exchange, Play together is not available for this game. Being tested, we do not have the game."
+   },
+   "area": "juego",
+   "reports": [
+    3659,
+    3662,
+    3668,
+    3724,
+    3794,
+    3844,
+    3850,
+    3916
+   ]
+  },
+  {
    "id": "2.0.4-tiron-cada-60",
    "version": "2.0.4",
    "date": "-",
@@ -4595,9 +4628,9 @@
     "todas"
    ],
    "text": {
-    "es": "En algunos juegos había un tirón pequeño cada 60 imágenes, más o menos una vez por segundo a 60 fps. Era un repaso de la memoria que detenía el juego. Ahora ese repaso se hace aparte o repartido entre varias imágenes. Falta comprobarlo en un teléfono: si sigues notando el tirón, envía un reporte.",
-    "pt": "Em alguns jogos havia uma travadinha a cada 60 quadros, mais ou menos uma vez por segundo a 60 fps. Era uma verificação da memória que parava o jogo. Agora ela é feita à parte ou dividida entre vários quadros. Falta conferir em um celular: se você ainda notar a travadinha, envie um relatório.",
-    "en": "Some games had a small hitch every 60 frames, about once a second at 60 fps. It was a check of the memory that held the game up. It is now done on the side or spread over several frames. It still has to be checked on a phone: if you still notice the hitch, send a report."
+    "es": "En algunos juegos había un tirón pequeño cada 60 imágenes, más o menos una vez por segundo a 60 fps. Era un repaso de la memoria que detenía el juego. Ahora ese repaso se hace aparte o repartido entre varias imágenes, así que el tirón debería desaparecer o notarse menos. Falta comprobarlo en un teléfono: si sigues notando el tirón, envía un reporte.",
+    "pt": "Em alguns jogos havia uma travadinha a cada 60 quadros, mais ou menos uma vez por segundo a 60 fps. Era uma verificação da memória que parava o jogo. Agora ela é feita à parte ou dividida entre vários quadros, então a travadinha deve sumir ou ser menos notada. Falta conferir em um celular: se você ainda notar a travadinha, envie um relatório.",
+    "en": "Some games had a small hitch every 60 frames, about once a second at 60 fps. It was a check of the memory that held the game up. It is now done on the side or spread over several frames, so the hitch should be gone or smaller. It still has to be checked on a phone: if you still notice the hitch, send a report."
    },
    "area": "app",
    "reports": [
@@ -4632,9 +4665,9 @@
     "todas"
    ],
    "text": {
-    "es": "Arreglos en juegos de Switch 2: texturas y luces que faltaban en juegos con Unreal Engine 5, y juegos con módulos comprimidos que no se podían preparar. Un juego sin perfil recibe solo un idioma que trae. En prueba.",
-    "pt": "Correções em jogos de Switch 2: texturas e luzes que faltavam em jogos com Unreal Engine 5, e jogos com módulos comprimidos que não podiam ser preparados. Um jogo sem perfil recebe só um idioma que ele traz. Em teste.",
-    "en": "Fixes in Switch 2 games: textures and lights missing in Unreal Engine 5 games, and games with packed modules that could not be prepared. A game without a profile is given only a language it has. Being tested."
+    "es": "Cambios en juegos de Switch 2: deberían verse texturas y luces que faltaban en juegos con Unreal Engine 5, y deberían poder prepararse juegos con módulos comprimidos. Un juego sin perfil recibe solo un idioma que trae. En prueba.",
+    "pt": "Mudanças em jogos de Switch 2: devem aparecer texturas e luzes que faltavam em jogos com Unreal Engine 5, e jogos com módulos comprimidos devem poder ser preparados. Um jogo sem perfil recebe só um idioma que ele traz. Em teste.",
+    "en": "Changes in Switch 2 games: textures and lights missing in Unreal Engine 5 games should appear, and games with packed modules should be possible to prepare. A game without a profile is given only a language it has. Being tested."
    },
    "area": "app"
   },
@@ -5230,6 +5263,24 @@
    ]
   },
   {
+   "id": "2.0.4-perfil-ni-no-kuni-wrath-of-the-white-witch",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100E5600D446000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Su acuerdo inicial y su lista de partidas son páginas del propio juego: Android System WebView tiene que estar activado.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O acordo inicial e a lista de partidas salvas são páginas do próprio jogo: o Android System WebView precisa estar ativado.",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». Its agreement and its save list are pages of the game itself: Android System WebView has to be turned on."
+   }
+  },
+  {
    "id": "2.0.4-perfil-needy-streamer-overload",
    "version": "2.0.4",
    "date": "-",
@@ -5770,6 +5821,40 @@
    ]
   },
   {
+   "id": "2.0.4-partida-importar-incompleta",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el zip o la carpeta de una partida llega incompleto, la app ya no lo importa y te dice por qué. Antes podía importar una partida a la que le faltaban archivos. En prueba.",
+    "pt": "Se o zip ou a pasta de um jogo salvo chega incompleto, o app não importa mais e diz por quê. Antes podia importar um jogo salvo com arquivos faltando. Em teste.",
+    "en": "If a save's zip or folder arrives incomplete, the app no longer imports it and tells you why. Before, it could import a save with files missing. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.0.4-partida-deshacer-restauracion",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya puedes deshacer una restauración cuando la copia traía datos de la consola y tu partida no los tenía. Antes la app se negaba. Tus partidas y copias de siempre siguen sirviendo. En prueba.",
+    "pt": "Agora dá para desfazer uma restauração quando a cópia trazia dados do console e o seu jogo salvo não os tinha. Antes o app recusava. Seus jogos salvos e cópias de sempre continuam valendo. Em teste.",
+    "en": "You can now undo a restore when the backup held console data and your save had none. The app refused before. Your existing saves and backups still work. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "2.0.4-n64-botones",
    "version": "2.0.4",
    "date": "-",
@@ -5797,9 +5882,9 @@
     "todas"
    ],
    "text": {
-    "es": "El movimiento de los controles de PlayStation y Nintendo se lee en la posición correcta. También si sus sensores tardan en aparecer. Si usabas Invertir movimiento para corregirlo, el juego te pregunta una vez si quieres quitarlo. La página Controles dice si tu control no da movimiento. En prueba.",
-    "pt": "O movimento dos controles de PlayStation e Nintendo é lido na posição certa. Também se os sensores demoram a aparecer. Se você usava Inverter movimento para corrigir, o jogo pergunta uma vez se quer desligar. A página Controles diz se o seu controle não dá movimento. Em teste.",
-    "en": "The motion of PlayStation and Nintendo controllers is read the right way up. Also when their sensors are slow to appear. If you used Invert motion to correct it, the game asks you once whether to turn it off. The Controllers page says when a controller gives no motion. Being tested."
+    "es": "El movimiento de los controles de PlayStation y Nintendo debería leerse en la posición correcta. También si sus sensores tardan en aparecer. Si usabas Invertir movimiento para corregirlo, el juego te pregunta una vez si quieres quitarlo. La página Controles dice si tu control no da movimiento. En prueba.",
+    "pt": "O movimento dos controles de PlayStation e Nintendo deve ser lido na posição certa. Também se os sensores demoram a aparecer. Se você usava Inverter movimento para corrigir, o jogo pergunta uma vez se quer desligar. A página Controles diz se o seu controle não dá movimento. Em teste.",
+    "en": "The motion of PlayStation and Nintendo controllers should be read the right way up. Also when their sensors are slow to appear. If you used Invert motion to correct it, the game asks you once whether to turn it off. The Controllers page says when a controller gives no motion. Being tested."
    },
    "area": "controles"
   },
@@ -5814,9 +5899,9 @@
     "todas"
    ],
    "text": {
-    "es": "Los juegos preparados con mods siguen abriendo después de actualizar la app. Si los hiciste con la versión 1.7.2 o una posterior, no hace falta volver a hacerlos. En prueba.",
-    "pt": "Os jogos preparados com mods continuam abrindo depois de atualizar o app. Se você os fez com a versão 1.7.2 ou uma posterior, não precisa refazê-los. Em teste.",
-    "en": "Games prepared with mods still open after an update of the app. If you made them with version 1.7.2 or a later one, there is no need to make them again. Being tested."
+    "es": "Los juegos preparados con mods deberían seguir abriendo después de actualizar la app. Si los hiciste con la versión 1.7.2 o una posterior, no debería hacer falta volver a hacerlos. En prueba.",
+    "pt": "Os jogos preparados com mods devem continuar abrindo depois de atualizar o app. Se você os fez com a versão 1.7.2 ou uma posterior, não deve precisar refazê-los. Em teste.",
+    "en": "Games prepared with mods should still open after an update of the app. If you made them with version 1.7.2 or a later one, there should be no need to make them again. Being tested."
    },
    "area": "app"
   },
@@ -5856,6 +5941,50 @@
     "en": "On phones with Mali graphics, The Legend of Zelda: Breath of the Wild and EA SPORTS FC 27 could go on drawing with data the game had already changed. It is corrected, but not tested with the games: tell us if anything looks different."
    },
    "area": "drivers"
+  },
+  {
+   "id": "2.0.4-lego-star-wars-efectos",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "010042D00D900000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ahora se preparan unos efectos que faltaban. La app no los encontraba en el código del juego y pueden ser la causa de colores o brillos raros. Pide una actualización rápida. No está probado con el juego: cuéntanos cómo va.",
+    "pt": "Agora são preparados alguns efeitos que faltavam. O app não os encontrava no código do jogo e eles podem ser a causa de cores ou brilhos estranhos. Pede uma atualização rápida. Não foi testado com o jogo: conte como foi.",
+    "en": "Some effects that were missing are now prepared. The app did not find them in the game code, and they may be the cause of odd colours or glows. It asks for a quick update. Not tested with the game: tell us how it goes."
+   },
+   "reports": [
+    3873,
+    3758
+   ],
+   "rebuild": true
+  },
+  {
+   "id": "2.0.4-lego-city-preparacion",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "010085500130A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación de la versión 1.0.3 ya no se detiene diciendo que faltan 331 efectos: son de la versión 1.0.0 y el juego no los usa. Tampoco vuelve a pedir una actualización rápida por ellos.",
+    "pt": "A preparação da versão 1.0.3 não para mais dizendo que faltam 331 efeitos: são da versão 1.0.0 e o jogo não os usa. Também não volta a pedir uma atualização rápida por causa deles.",
+    "en": "Preparing version 1.0.3 no longer stops saying that 331 effects are missing: they belong to version 1.0.0 and the game does not use them. It also no longer asks for a quick update because of them."
+   },
+   "reports": [
+    3859
+   ]
   },
   {
    "id": "2.0.4-inclinar-con-botones",
@@ -5957,9 +6086,9 @@
     "todas"
    ],
    "text": {
-    "es": "Corregido un cierre en los menús, también con la actualización más nueva del juego. Pide una actualización rápida del juego preparado. No está probado con el juego: cuéntanos cómo va.",
-    "pt": "Corrigido um fechamento nos menus, também com a atualização mais nova do jogo. Pede uma atualização rápida do jogo preparado. Não foi testado com o jogo: conte como foi.",
-    "en": "Fixed a crash in the menus, also with the game's newest update. It asks for a quick update of the prepared game. Not tested with the game: tell us how it goes."
+    "es": "Ya no debería cerrarse en los menús, tampoco con la actualización más nueva del juego. Pide una actualización rápida del juego preparado. No está probado con el juego: cuéntanos cómo va.",
+    "pt": "Não deve mais fechar nos menus, nem com a atualização mais nova do jogo. Pede uma atualização rápida do jogo preparado. Não foi testado com o jogo: conte como foi.",
+    "en": "It should no longer close in the menus, also with the game's newest update. It asks for a quick update of the prepared game. Not tested with the game: tell us how it goes."
    },
    "reports": [
     3730,
@@ -6000,9 +6129,9 @@
     "todas"
    ],
    "text": {
-    "es": "La actualización rápida ya no se pide una y otra vez: pasaba cuando a tus archivos del juego les faltan algunos gráficos que la app conoce. Puede pedirla una última vez. No está probado con el juego.",
-    "pt": "A atualização rápida não é mais pedida repetidamente: isso acontecia quando faltam nos seus arquivos do jogo alguns gráficos que o app conhece. Pode pedi-la uma última vez. Não foi testado com o jogo.",
-    "en": "The quick update is no longer asked for again and again: it happened when your game files lack some graphics the app knows. It may ask one last time. Not tested with the game."
+    "es": "La actualización rápida ya no debería pedirse una y otra vez: pasaba cuando a tus archivos del juego les faltan algunos gráficos que la app conoce. Puede pedirla una última vez. No está probado con el juego.",
+    "pt": "A atualização rápida não deve mais ser pedida repetidamente: isso acontecia quando faltam nos seus arquivos do jogo alguns gráficos que o app conhece. Pode pedi-la uma última vez. Não foi testado com o jogo.",
+    "en": "The quick update should no longer be asked for again and again: it happened when your game files lack some graphics the app knows. It may ask one last time. Not tested with the game."
    },
    "reports": [
     3859,

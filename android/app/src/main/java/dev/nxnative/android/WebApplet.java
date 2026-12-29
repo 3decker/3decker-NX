@@ -44,27 +44,29 @@ final class WebApplet {
     private WebApplet() {}
 
     private static final Handler UI = new Handler(Looper.getMainLooper());
-    static final int LOAD = 0, APPEAR = 1, SEND = 2, EXIT = 3, CLOSE = 4;   // front.h FRONT_WEB_*
+    static final int LOAD = 0, APPEAR = 1, SEND = 2, EXIT = 3, CLOSE = 4, PAGE = 5;   // front.h FRONT_WEB_*
 
     private static volatile GameActivity screen;   // set on the UI thread, read by op too
     private static Page page;             // UI thread: the session's page, null when none
 
     private static final class Page {
         final String url; WebView view; boolean loaded, shown, ended;
+        final boolean plain, clear;                        // a page the game waits for (WebNx.PLAIN); over the game's picture, not on white
         final List<String> pending = new ArrayList<>();   // the game's messages before the page loaded
         boolean noFontSaid;
         long padBits;                                      // a real controller's buttons held, as WebNx.PAD_NAMES bits (its stick and hat as the D-pad)
-        Page(String url) { this.url = url; }
+        Page(String url, boolean plain, boolean clear) { this.url = url; this.plain = plain; this.clear = clear; }
     }
 
     /** Called by nxlaunch.c on a thread of its own (front.h front_web): 1 taken, -1 refused. Never waits on the page */
     static int op(int op, byte[] a, byte[] b) {
         String sa = a == null ? null : new String(a, StandardCharsets.UTF_8);
-        if (op == LOAD) {
+        if (op == LOAD || op == PAGE) {
             String url = WebNx.pageUrl(sa);
             if (url == null) { Native.note("[RED] web page: the document path cannot be served: " + sa); return -1; }
             if (screen == null) return -1;
-            UI.post(() -> load(url));
+            boolean clear = "clear".equals(b == null ? null : new String(b, StandardCharsets.UTF_8));
+            if (op == PAGE) UI.post(() -> { load(url, true, clear); appear(); }); else UI.post(() -> load(url, false, true));
             return 1;
         }
         switch (op) {
@@ -78,11 +80,11 @@ final class WebApplet {
 
     // ---- the page's life (UI thread) ----
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
-    private static void load(String url) {
+    private static void load(String url, boolean plain, boolean clear) {
         close();
         GameActivity a = screen;
         if (a == null || a.isFinishing() || a.isDestroyed()) { failed(null, "no game screen"); return; }
-        Page p = new Page(url);
+        Page p = new Page(url, plain, clear);
         WebView w;
         try { w = new PageView(a); }
         catch (Throwable t) { failed(null, "no WebView on this device: " + t); return; }   // the system WebView missing or being updated
@@ -98,8 +100,8 @@ final class WebApplet {
         s.setUseWideViewPort(true);   // the page's viewport (WebNx.VIEWPORT, 1280 CSS pixels) fitted to the view's width
         s.setLoadWithOverviewMode(true);
         s.setTextZoom(100);           // the phone's font size does not resize a page made for 1280x720
-        w.setBackgroundColor(Color.TRANSPARENT);
-        w.setVerticalScrollBarEnabled(false); w.setHorizontalScrollBarEnabled(false);
+        w.setBackgroundColor(!plain ? Color.TRANSPARENT : clear ? 0xC0101010 : Color.WHITE);
+        w.setVerticalScrollBarEnabled(plain); w.setHorizontalScrollBarEnabled(false);
         w.setOverScrollMode(View.OVER_SCROLL_NEVER);
         w.addJavascriptInterface(new Bridge(p), WebNx.BRIDGE);
         w.setWebViewClient(new Client(p));
@@ -195,6 +197,8 @@ final class WebApplet {
             Native.webEvent(0, 0, (m == null ? "" : m).getBytes(StandardCharsets.UTF_8));
         }
         @JavascriptInterface public void endApplet() { UI.post(() -> end(p, WebNx.EXIT_NO_CHOICE, "")); }
+        /** The footer's Back of a page the game waits for (WebNx.PLAIN), when the page gave it no job */
+        @JavascriptInterface public void back() { UI.post(() -> { if (p.plain) end(p, WebNx.EXIT_BACK, ""); }); }
         @JavascriptInterface public void log(String s) { Native.note("web page: " + s); }
     }
 
@@ -217,7 +221,8 @@ final class WebApplet {
             }
             if (b == null) { Native.note("web page: no file " + rel); return empty(); }
             String mime = WebNx.mime(rel);
-            if (mime.equals("text/html")) b = WebNx.inject(b);
+            if (mime.equals("text/html")) b = WebNx.inject(b, p.plain);
+            if (p.plain) return new WebResourceResponse(mime, WebNx.isText(mime) ? "utf-8" : null, 200, "OK", Collections.singletonMap("Content-Security-Policy", WebNx.POLICY), new ByteArrayInputStream(b));
             return new WebResourceResponse(mime, WebNx.isText(mime) ? "utf-8" : null, new ByteArrayInputStream(b));
         }
         /** The button icons' font (WebNx.FONT_PATH): the firmware's own when the player added one, else the app's stand-in (GameFonts), else none */
@@ -245,6 +250,7 @@ final class WebApplet {
             p.loaded = true;
             for (String m : p.pending) v.evaluateJavascript(WebNx.deliver(m), null);
             p.pending.clear();
+            if (p.plain) Native.webEvent(0, 0, "shown".getBytes(StandardCharsets.UTF_8));   // the host: from here on a page that breaks ends as Back does
             Native.note("web page: loaded " + url);
         }
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
@@ -333,7 +339,7 @@ final class WebApplet {
         if (!shown()) return false;
         p.view.evaluateJavascript(WebNx.BACK, v -> {
             if (page != p || p.ended || "true".equals(v)) return;
-            if (p.view.canGoBack()) p.view.goBack(); else end(p, WebNx.EXIT_NO_CHOICE, "");
+            if (p.plain) end(p, WebNx.EXIT_BACK, ""); else if (p.view.canGoBack()) p.view.goBack(); else end(p, WebNx.EXIT_NO_CHOICE, "");
         });
         return true;
     }

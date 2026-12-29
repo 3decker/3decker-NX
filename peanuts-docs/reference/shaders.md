@@ -433,6 +433,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** validate both sections and the reported stage, then pass them to the existing single-stage pairing path. Select by magic, not extension: an `.esb` can hold a vertex stage.
 - **Found on:** Inazuma Eleven: Victory Road (`0100B36008F90000`), base CPK members under `data/nx/shader/`. This identifies shader objects, not runtime compatibility.
 
+### An older Level-5 archive gives no shaders (VFS3 version 1)
+
+- **Symptom:** the split of a Level-5 game finds only its few loose shader files (Ni no Kuni: 4 of 2,163).
+- **Cause:** its `data.vfs` is VFS3 version 1: 20-byte directories, 24-byte files found by a 30-bit hash of their lower-case path, and members as zstd v0.4 frames, which today's zstd does not read. `ssr_vfs3.py` reads version 0x10 (Ni no Kuni II).
+- **Fix:** `dm/gfx/tools/ssr_vfs3_v1.py` claims the version 1 magic and reads the folder that holds a known `data/shader/mgfx_pack<n>.<version>.pac`; `dm/gfx/tools/zstd04.py` decodes the frames with the standard library alone. Neither is a shader-chain file.
+- **Check:** `dm/tools/tests/test_zstd04.py` (frames and an archive made by the test, damaged ones included); `peanuts/tests/test_shader_readers.py` checks the reader's claim.
+- **Found on:** [Ni no Kuni: Wrath of the White Witch Remastered](../../dm/games/0100E5600D446000/README.md), update 1.0.2, by murizada1: 2,163 shaders (1,060 vertex, 1,103 pixel). Ported from peanuts-native #3847; not run here on the game's files, which we do not have.
+
 ### Level-5 HBH1 shader files
 
 - **Symptom:** the shader split finds no shaders in `main` or the RomFS although a CRI CPK archive and loose files beside it hold shader stages, and the pack then refuses for an empty shader library.
@@ -526,6 +534,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Cause:** the game packs `{control section, code area}` records back to back in `main`, each code area starting exactly at its control section's end. When the control length is not a multiple of 16, the neighbour rule's code area after the control section (its end rounded up to 16 bytes) lies past the code's first bytes, and the one before it is the previous record's code, which ends 0x10 earlier. Neither passes the stage and length checks, so the control section was left out.
 - **Fix:** `raw_shaders` tries one more code area, the one starting exactly at the control section's end (`flush_code`), only for a control section with no built-address evidence and when neither neighbour passes the checks. A control section taken by the rule above keeps its code area.
 - **Found on:** The Elder Scrolls V: Skyrim (`01000A10041EA000`, update v393216, main `0c0cac3fcf0f0beb`): 37 of its movie player's 50 records (3 at `main+0x20e0cf0`, 48 at `main+0x21216c8`) were left out; the opening movie binds two of them.
+
+### Loose compute programs in main that only the map can tell apart
+
+- **Symptom:** the split prints `[RED] main control section @…: no code area…; left out` for programs `shader_map.tsv` has, the library lacks them, and a run says `[RED] vk: shader … (program stage 0) is not in the shader library`.
+- **Cause:** a compute code area without a header is checked by its length alone. In a row of `{control section, code area}` records with nothing pointing at them, the end of the record before passes as well as the real code area, so the neighbour rule of `raw_shaders` left the control section out; or the real one, not 16-byte aligned, was not looked at and the wrong one was taken, under a key no game asks for. nxnative, whose map the profile has, tells them apart by their `EXIT` instruction (`adjacent_shader`).
+- **Fix:** `raw_mapped`: when what the neighbour rule finds has no key in the profile's map, the neighbour whose key the map has is taken. A key is the hash of the control section and the code, so a match is that shader, and no shader outside the map is ever added. A profile without a map is read as before.
+- **Found on:** [LEGO Star Wars: The Skywalker Saga](../../dm/games/010042D00D900000/README.md) (3decker-NX-reports #1309's build log has 24 such lines, #3873 and #3758 the missing shaders). Not run with the game's files.
+- **Check:** `dm/tools/tests/test_raw_shaders_mapped.py` (synthetic records).
 
 ### SNVN program records in Retro Studios' RFRM forms
 
