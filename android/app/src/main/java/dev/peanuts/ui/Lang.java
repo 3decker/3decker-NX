@@ -265,7 +265,7 @@ public final class Lang {
             from = i + 2;
         }
         String s = b.append(template, from, template.length()).toString();
-        return arabic ? ArabicText.counts(s) : s;
+        return arabic ? ArabicText.measured(ArabicText.counts(s)) : s;
     }
 
     static Map<String, String> table(Context c) {
@@ -289,7 +289,7 @@ public final class Lang {
                 if (line.isEmpty() || line.startsWith("#")) continue;
                 int tab = line.indexOf('\t');
                 if (tab <= 0 || tab == line.length() - 1) continue;
-                m.put(unescape(line.substring(0, tab)), ArabicText.lead(unescape(line.substring(tab + 1))));
+                m.put(unescape(line.substring(0, tab)), ArabicText.measured(ArabicText.lead(unescape(line.substring(tab + 1)))));
             }
         } catch (IOException ignored) { /* no table: English */ }
         return m;
@@ -366,7 +366,7 @@ public final class Lang {
             if (e == null) e = list(l, m);
             if (e == null) e = percent(l, m);
             if (e == null) e = count(l, m);
-            if (e != null) { any = true; b.append(ArabicText.counts(e)); } else b.append(l);
+            if (e != null) { any = true; b.append(ArabicText.measured(ArabicText.counts(e))); } else b.append(l);
         }
         return any ? b.toString() : null;
     }
