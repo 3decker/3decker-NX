@@ -60,6 +60,7 @@ static int vka_placed_probe(void) {
 
 vka_fns vk;
 vka_dev V = {.qmu = PTHREAD_MUTEX_INITIALIZER};
+vka_coarse_list vka_coarse;
 static int g_state;   // 0 not tried, 1 up, -1 failed
 static int g_fault_on;   // VK_EXT_device_fault enabled (fault_report)
 static pthread_mutex_t g_init_mu = PTHREAD_MUTEX_INITIALIZER;
@@ -336,6 +337,14 @@ static int init_once(void) {
     // default the device is made as before and conditions are decided at record time
     int x_cr = VKA_ENV("DM_VK_RC_GPU", 0) == 1 && has_ext(de, nde, VK_EXT_CONDITIONAL_RENDERING_EXTENSION_NAME);
     if (x_cr) dext[ndext++] = VK_EXT_CONDITIONAL_RENDERING_EXTENSION_NAME;
+    // Fewer runs of chosen pixel shaders (vka_coarse.h). Without DM_VK_COARSE and a list the device is made as before. The extension needs Vulkan 1.2's render passes
+    int coarse = VKA_ENV("DM_VK_COARSE", 0), x_vrs = 0;
+    if (coarse > 0) {
+        const char *ps = getenv("DM_VK_COARSE_PS"), *bad = vka_coarse_parse(&vka_coarse, ps, coarse == 1 ? VKA_COARSE_2X1 : VKA_COARSE_2X2);
+        if (bad) VRED("DM_VK_COARSE_PS: not read from \"%.40s\" on (<key>[:1|:2],..., %d shaders at most)", bad, VKA_COARSE_MAX);
+        x_vrs = vka_coarse.n > 0 && dev_v12 && has_ext(de, nde, VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME);
+    }
+    if (x_vrs) dext[ndext++] = VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME;
     V.mem_budget = has_ext(de, nde, VK_EXT_MEMORY_BUDGET_EXTENSION_NAME);   // the image heap's budget, for the texture cache's limit (vka_tex.c img_limit_update)
     if (V.mem_budget) dext[ndext++] = VK_EXT_MEMORY_BUDGET_EXTENSION_NAME;
 #ifdef NX_VK_LEGACY
@@ -376,6 +385,7 @@ static int init_once(void) {
     VkPhysicalDeviceAttachmentFeedbackLoopDynamicStateFeaturesEXT ffbd = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ATTACHMENT_FEEDBACK_LOOP_DYNAMIC_STATE_FEATURES_EXT};
     VkPhysicalDeviceImageCompressionControlFeaturesEXT ficc = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_COMPRESSION_CONTROL_FEATURES_EXT};   // PEANUTS: raw views without UBWC
     VkPhysicalDeviceConditionalRenderingFeaturesEXT fcr = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CONDITIONAL_RENDERING_FEATURES_EXT};   // PEANUTS: DM_VK_RC_GPU (vka_exec.c)
+    VkPhysicalDeviceFragmentShadingRateFeaturesKHR fvrs = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_FEATURES_KHR};
     void *chain = placed ? &fmp : NULL;
 #define LINK(on, st) if (on) { (st).pNext = chain; chain = &(st); }
     struct { VkStructureType sType; void *pNext; VkBool32 queuePerfHint; } fph = {(VkStructureType)1000302001};   // VkPhysicalDeviceQueuePerfHintFeaturesQCOM (not in the NDK's headers yet)
@@ -385,6 +395,7 @@ static int init_once(void) {
     LINK(x_fbl, ffbl) LINK(x_fbl, ffbd)   // PEANUTS: feedback loops (vka_draw.c)
     LINK(x_icc, ficc)   // PEANUTS: raw views without UBWC (vka_tex.c)
     LINK(x_cr, fcr)   // PEANUTS: DM_VK_RC_GPU (vka_exec.c)
+    LINK(x_vrs, fvrs)
     // 3DECKER-NX Legacy: the extensions' feature structures (all off in the standard build)
     VkPhysicalDeviceTimelineSemaphoreFeatures ftl12 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES};
     VkPhysicalDeviceImagelessFramebufferFeatures fil12 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGELESS_FRAMEBUFFER_FEATURES};
@@ -424,6 +435,8 @@ static int init_once(void) {
     V.fb_loop = x_fbl && ffbl.attachmentFeedbackLoopLayout && ffbd.attachmentFeedbackLoopDynamicState;   // PEANUTS: feedback loops (vka_draw.c)
     V.comp_ctl = x_icc && ficc.imageCompressionControl;   // PEANUTS: raw views without UBWC (vka_tex.c)
     fcr.inheritedConditionalRendering = VK_FALSE; V.cond_render = x_cr && fcr.conditionalRendering;   // PEANUTS: DM_VK_RC_GPU (vka_exec.c; no secondary command buffers)
+    fvrs.primitiveFragmentShadingRate = VK_FALSE; fvrs.attachmentFragmentShadingRate = VK_FALSE;   // (only the rate a draw sets)
+    V.coarse = x_vrs && fvrs.pipelineFragmentShadingRate;
     V.imageless = dev_v12 ? f12.imagelessFramebuffer : x_il12 && fil12.imagelessFramebuffer;   // (enabled with the rest of f12; Legacy on 1.1: its extension)
     V.draw_count = f12.drawIndirectCount;
     V.minmax = f12.samplerFilterMinmax;   // (enabled with the rest of f12)
@@ -549,6 +562,8 @@ static int init_once(void) {
     if (!vk.vkCmdPushDescriptorSetKHR) vk.vkCmdPushDescriptorSetKHR = (PFN_vkCmdPushDescriptorSetKHR)vk.vkGetDeviceProcAddr(V.dev, "vkCmdPushDescriptorSet");   // core in 1.4
     if (!vk.vkCmdPushDescriptorSetKHR) V.push_desc = 0, V.max_push = 0;
     if (!vk.vkCmdSetVertexInputEXT) V.vin_dyn = 0;
+    if (!vk.vkCmdSetFragmentShadingRateKHR) V.coarse = 0;
+    if (coarse > 0) VLOG("coarse pixel shading (DM_VK_COARSE=%d): %s, %d pixel shaders listed", coarse, V.coarse ? "on" : vka_coarse.n ? "not on this device, off" : "off", vka_coarse.n);
     V.qcom_old = vka_qcom_old(V.driver_id, V.props.driverVersion);   // PEANUTS: vka_auto.h (tested in t_android_auto)
     // VK_EXT_vertex_input_dynamic_state on Qualcomm's own driver before 512.800: the Adreno 740's 512.676.53 (AYN Thor) draws Fire Emblem Fortune's Weave's skinned
     // characters as long spikes with the vertex input set per draw (vkCmdSetVertexInputEXT); 512.800 (Adreno 830), 512.863 and Turnip draw them correctly, and so
