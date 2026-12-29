@@ -4496,11 +4496,11 @@ This GPU driver draws broken on this phone: the picture and the app's own screen
 {} is in the build queue, {}.	{}이(가) 빌드 대기열에 있어요, {}.
 {} is ready to play.	{}을(를) 플레이할 준비가 됐어요.
 {} needs a signed kit	{}에 서명된 키트 필요
-{} games match “{}”.	게임 {}개가 “{}”와(과) 일치해요.
+{} games in the app's list match “{}”.	앱 목록의 게임 {}개가 “{}”와(과) 일치해요.
 {} waits in the build queue.	{}이(가) 빌드 대기열에서 기다려요.
 {}, for later	{}, 나중용
 1 game is in the build queue.	게임 1개가 빌드 대기열에 있어요.
-1 game matches “{}”.	게임 1개가 “{}”와(과) 일치해요.
+1 game in the app's list matches “{}”.	앱 목록의 게임 1개가 “{}”와(과) 일치해요.
 A fix for {} is ready	{}의 수정이 준비됐어요
 A fix is ready	수정이 준비됐어요
 An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.{}\nYour game files and saves stay as they are.	앱 업데이트로 {}의 빌드 방식이 바뀌었어요. '업데이트'는 바뀐 것만 만들고 나머지 빌드는 유지해요.{}\n게임 파일과 세이브는 그대로예요.

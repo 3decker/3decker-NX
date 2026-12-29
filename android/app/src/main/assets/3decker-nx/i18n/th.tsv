@@ -4496,11 +4496,11 @@ This GPU driver draws broken on this phone: the picture and the app's own screen
 {} is in the build queue, {}.	{} อยู่ในคิวบิลด์ {}
 {} is ready to play.	{} พร้อมเล่น
 {} needs a signed kit	{} ต้องใช้ชุดที่ลงนาม
-{} games match “{}”.	{} เกมตรงกับ “{}”
+{} games in the app's list match “{}”.	{} เกมในรายการของแอปตรงกับ “{}”
 {} waits in the build queue.	{} รออยู่ในคิวบิลด์
 {}, for later	{}, ไว้ภายหลัง
 1 game is in the build queue.	1 เกมอยู่ในคิวบิลด์
-1 game matches “{}”.	1 เกมตรงกับ “{}”
+1 game in the app's list matches “{}”.	1 เกมในรายการของแอปตรงกับ “{}”
 A fix for {} is ready	การแก้สำหรับ {} พร้อมแล้ว
 A fix is ready	การแก้พร้อมแล้ว
 An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.{}\nYour game files and saves stay as they are.	อัปเดตแอปเปลี่ยนวิธีบิลด์ {} อัปเดต จะสร้างเฉพาะสิ่งที่เปลี่ยนและเก็บบิลด์ที่เหลือ{}\nไฟล์เกมและเซฟของคุณยังเหมือนเดิม

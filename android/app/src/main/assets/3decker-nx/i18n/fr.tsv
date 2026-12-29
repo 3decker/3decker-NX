@@ -4496,11 +4496,11 @@ This GPU driver draws broken on this phone: the picture and the app's own screen
 {} is in the build queue, {}.	{} est dans la file de préparation, {}.
 {} is ready to play.	{} est prêt à jouer.
 {} needs a signed kit	{} a besoin d'un kit signé
-{} games match “{}”.	{} jeux correspondent à “{}”.
+{} games in the app's list match “{}”.	{} jeux de la liste de l'app correspondent à “{}”.
 {} waits in the build queue.	{} attend dans la file de préparation.
 {}, for later	{}, pour plus tard
 1 game is in the build queue.	1 jeu est dans la file de préparation.
-1 game matches “{}”.	1 jeu correspond à “{}”.
+1 game in the app's list matches “{}”.	1 jeu de la liste de l'app correspond à “{}”.
 A fix for {} is ready	Un correctif pour {} est prêt
 A fix is ready	Un correctif est prêt
 An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.{}\nYour game files and saves stay as they are.	Une mise à jour de l'app a changé la façon de préparer {}. Mettre à jour ne refait que ce qui a changé et garde le reste de votre préparation.{}\nVos fichiers de jeu et vos sauvegardes restent tels quels.

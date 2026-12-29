@@ -4495,11 +4495,11 @@ This GPU driver draws broken on this phone: the picture and the app's own screen
 {} is in the build queue, {}.	{} ada di antrean persiapan, {}.
 {} is ready to play.	{} siap dimainkan.
 {} needs a signed kit	{} perlu kit bertanda tangan
-{} games match “{}”.	{} game cocok dengan “{}”.
+{} games in the app's list match “{}”.	{} game di daftar aplikasi cocok dengan “{}”.
 {} waits in the build queue.	{} menunggu di antrean persiapan.
 {}, for later	{}, untuk nanti
 1 game is in the build queue.	1 game ada di antrean persiapan.
-1 game matches “{}”.	1 game cocok dengan “{}”.
+1 game in the app's list matches “{}”.	1 game di daftar aplikasi cocok dengan “{}”.
 A fix for {} is ready	Perbaikan untuk {} sudah siap
 A fix is ready	Ada perbaikan siap
 An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.{}\nYour game files and saves stay as they are.	Update aplikasi mengubah cara {} disiapkan. Perbarui hanya membuat yang berubah dan menyimpan sisanya.{}\nFile game dan simpananmu tetap seperti semula.

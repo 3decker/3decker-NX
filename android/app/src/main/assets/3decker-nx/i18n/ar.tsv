@@ -4496,11 +4496,11 @@ This GPU driver draws broken on this phone: the picture and the app's own screen
 {} is in the build queue, {}.	{} في انتظار التجهيز، {}.
 {} is ready to play.	{} جاهزة للعب.
 {} needs a signed kit	{} تحتاج إلى حزمة موقعة
-{} games match “{}”.	عدد الألعاب المطابقة: {}، “{}”.
+{} games in the app's list match “{}”.	عدد الألعاب المطابقة في قائمة التطبيق: {}، “{}”.
 {} waits in the build queue.	{} تنتظر في انتظار التجهيز.
 {}, for later	{}، لوقت لاحق
 1 game is in the build queue.	لعبة واحدة في انتظار التجهيز.
-1 game matches “{}”.	لعبة واحدة تطابق “{}”.
+1 game in the app's list matches “{}”.	لعبة واحدة في قائمة التطبيق تطابق “{}”.
 A fix for {} is ready	إصلاح لـ {} جاهز
 A fix is ready	إصلاح جاهز
 An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.{}\nYour game files and saves stay as they are.	غيّر تحديث للتطبيق طريقة تجهيز {}. «تحديث» يصنع ما تغير فقط ويحتفظ بباقي تجهيزك.{}\nتبقى ملفات لعبتك وبيانات حفظك كما هي.
