@@ -2,6 +2,7 @@
 that lags behind and runs each submission and bind batch as late or as early as its semaphores let it. A window nothing uses may stay bound to memory given back; no submission
 that names a window may read such memory."""
 from pathlib import Path
+import os
 import shutil
 import subprocess
 import tempfile
@@ -151,7 +152,7 @@ class WindowsAndFreedMemory(unittest.TestCase):
             c.write_text(program(engine), encoding='utf-8', newline='')
             b = subprocess.run([self.cc, '-std=gnu11', '-O1', '-g', '-fsanitize=address,undefined', '-fno-sanitize=nonnull-attribute', '-fno-sanitize-recover=all', '-pthread', f'-DSEG_ID={seg_id}', str(c), '-o', str(x)], capture_output=True, text=True)
             self.assertEqual(b.returncode, 0, b.stderr[:6000])
-            r = subprocess.run([str(x), str(again)], capture_output=True, text=True, env={'ASAN_OPTIONS': 'detect_leaks=0'})
+            r = subprocess.run([str(x), str(again)], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr[:4000])
             return int(r.stdout)
 

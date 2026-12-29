@@ -133,7 +133,7 @@ class HangDispatches(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "g.c"
             src.write_text(GUARD + g + GUARD_MAIN, encoding="utf-8")
-            subprocess.run(["cc", "-std=gnu11", "-Wall", "-Werror", "-Wno-unused-function", str(src), "-o", str(src.with_suffix(""))], check=True)
+            subprocess.run(["cc", "-std=gnu11", "-Wall", "-Werror", "-Wno-unused-function", str(src), "-pthread", "-o", str(src.with_suffix(""))], check=True)
             for mode, want in (("1", "-1 -1 5 0 -2 -1"), ("0", "-1 -1 -1 -1 -1 -1")):
                 o = subprocess.run([str(src.with_suffix(""))], check=True, capture_output=True, text=True, env={**os.environ, "DM_VK_LOOP_GUARD": mode}).stdout
                 self.assertEqual(o.strip(), want)

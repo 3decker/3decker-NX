@@ -200,7 +200,7 @@ class PoolSlotRetire(unittest.TestCase):
             # texture objects finalized; pools finalized; images evicted; image-table slots; level children; all of it with swapped images and put-off writes;
             # finalized by another thread while the slots are being written (with the switch off that frees an image under the writer: not run)
             for mode in ('0123456' if retire else '012345'):
-                r = subprocess.run([str(x), mode], capture_output=True, text=True, env={'ASAN_OPTIONS': 'detect_leaks=0'})
+                r = subprocess.run([str(x), mode], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
                 self.assertEqual(r.returncode, 0, f'mode {mode}: ' + r.stdout + r.stderr[:4000])
                 out.append(int(r.stdout))
             return out
