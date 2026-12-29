@@ -79,6 +79,7 @@ static int all_gone(uint64_t a) { (void)a; int h, l, o; thr_counts(&h, &l, &o); 
 
 int main(void) {
     setvbuf(stdout, NULL, _IOLBF, 0);
+    setenv("DM_CORE_PREEMPT", "0", 1);   // whatever profile this is built with (GAME): a profile with core_preempt lock gives the core up in the gate (thr_svc_enter), which this test's direct svc_thread calls skip
     svc_thread_main_init();
     signal_cases(1);
     signal_cases(2);

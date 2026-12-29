@@ -250,6 +250,7 @@ int main(void) {
     setvbuf(stdout, NULL, _IONBF, 0);   // unbuffered: a watchdog exit still shows which case hung
     signal(SIGALRM, on_alarm); alarm(120);
     setenv("PN_LOCK_SPIN", "0", 1);   // set at all: the counters run with the spin off too (case b)
+    setenv("DM_CORE_PREEMPT", "0", 1);   // whatever profile this is built with (GAME): a profile with core_preempt lock gives the core up in the gate (thr_svc_enter), which this test's direct svc_thread calls skip
     svc_thread_main_init();
     spin_case('a', "spin on, running owner", 0, 0);
     handoff_case_b();
