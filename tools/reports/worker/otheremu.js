@@ -125,7 +125,9 @@ export function scrubNames(s) {
     .replace(/(\bswkbd: the game's text check refused )'.{0,600}'( \(result )/g, "$1<name>$2")
     .replace(/(\bmp: (?:node|join from link) \d+ (?:joins )?\()".{0,600}"(, LocalCommunicationVersion)/g, "$1<name>$2")
     // "WebService.x_username: Ana", "called, username='Ana', timestamp=...", nickname = "Ana": a quoted value alone, else the rest of the line
-    .replace(/((?:user|nick|player|profile|account)[ _-]?name["']?[ \t]*(?:=|:(?!:))[ \t]*)(?:"[^"\n]*"(?=[ \t]*(?:[,;)}\]]|$))|'[^'\n]*'(?=[ \t]*(?:[,;)}\]]|$))|(?!<name>)\S.*)/gim, "$1<name>");
+    .replace(/((?:user|nick|player|profile|account)[ _-]?name["']?[ \t]*(?:=|:(?!:))[ \t]*)(?:"[^"\n]*"(?=[ \t]*(?:[,;)}\]]|$))|'[^'\n]*'(?=[ \t]*(?:[,;)}\]]|$))|(?!<name>)\S.*)/gim, "$1<name>")
+    .replace(/(\broom code(?: is|:)? )[a-z0-9]{4}(?:-[a-z0-9]{4}){3}\b/gi, "$1<code>")   // internet play's room code lets anyone in
+    .replace(/\b(DM_COOP_ROOM=)[^\s,;)]+/g, "$1<code>");
 }
 
 // The app cleans the log; this is a second net for a path, a file name, an e-mail or an address it missed (the same rules as the app's Feedback.scrub), and for the players' names

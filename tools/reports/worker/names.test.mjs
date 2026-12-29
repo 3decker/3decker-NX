@@ -35,6 +35,12 @@ test("what was typed in a game's keyboard goes; the game's title and the limits 
   same('mp: join from link 1 ("Ana", LocalCommunicationVersion 3) refused: 0x1', "mp: join from link 1 (<name>, LocalCommunicationVersion 3) refused: 0x1");
 });
 
+test("internet play's room code", () => {
+  same("internet play: this session's room code is AB12-CD34-EF56-GH78; visitors need it (set DM_COOP_ROOM to keep one)", "internet play: this session's room code is <code>; visitors need it (set DM_COOP_ROOM to keep one)");
+  same("internet play: room code AB12-CD34-EF56-GH78\n[nxlaunch] env DM_COOP_ROOM=AB12CD34EF56GH78", "internet play: room code <code>\n[nxlaunch] env DM_COOP_ROOM=<code>");
+  for (const l of ["mp: station link 2 up, room code proven", "room code <code>", "driver UUID 0a1b2c3d-0a1b-0a1b-0a1b-0a1b2c3d4e5f", "DM_COOP_ROOM="]) same(l, l);
+});
+
 test("other emulators' logs: user and nickname values", () => {
   same("[  1.0] Config <Info> WebService.eden_username: Ana, la de B", "[  1.0] Config <Info> WebService.eden_username: <name>");
   same("called, username='Ana B', timestamp=01, uuid=2", "called, username=<name>, timestamp=01, uuid=2");

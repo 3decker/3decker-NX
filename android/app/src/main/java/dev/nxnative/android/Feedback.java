@@ -465,6 +465,9 @@ final class Feedback {
         {Pattern.compile("(\\bswkbd: the game's text check refused )'.{0,600}'( \\(result )"), "$1" + NAME + "$2"},
         {Pattern.compile("(\\bmp: (?:node|join from link) \\d+ (?:joins )?\\()\".{0,600}\"(, LocalCommunicationVersion)"), "$1" + NAME + "$2"},
         {Pattern.compile("(?i)((?:user|nick|player|profile|account)[ _-]?name[\"']?[ \\t]*(?:=|:(?!:))[ \\t]*)(?:\"[^\"]*\"(?=[ \\t]*(?:[,;)}\\]]|$))|'[^']*'(?=[ \\t]*(?:[,;)}\\]]|$))|(?!<name>)\\S.*)"), "$1" + NAME},
+        // internet play's room code lets anyone in (peanuts-docs/multiplayer/PLAY-TOGETHER.md: Share log hides it)
+        {Pattern.compile("(?i)(\\broom code(?: is|:)? )[a-z0-9]{4}(?:-[a-z0-9]{4}){3}\\b"), "$1<code>"},
+        {Pattern.compile("\\b(DM_COOP_ROOM=)[^\\s,;)]+"), "$1<code>"},
     };
 
     /** A line without the names a player typed (the app's users, a game's keyboard, a co-op partner, another emulator's user or nickname); how many users stays */
@@ -487,10 +490,10 @@ final class Feedback {
 
     /**
      * One log line without what is private: the one place that says what goes, for a report's lines (folders null: one line of at most max characters) and for the copy
-     * Share log and the build log's .zip send (CleanLog; folders: the player's own folders, or none). null: the whole line is a key's or an account's. A shared copy
+     * Share log and the build log's .zip send (CleanLog; folders: the player's own). null: the whole line is a key's or an account's. A shared copy
      * is read for its technical lines, so there the spacing, the length, Android's own paths, a library's name and a driver's four-number version stay ({@link #hide})
      */
-    static String cleanLine(String l, int max, String[] folders) {
+    static String cleanLine(String l, int max, Folders folders) {
         boolean share = folders != null;
         Needs n = share ? new Needs(l) : null;   // a report's line: every pattern
         if (!share || n.words) l = names(l);   // first: a name may hold anything the patterns below look for
@@ -527,10 +530,42 @@ final class Feedback {
     private static final Pattern PLAIN_EXT = Pattern.compile("(?i)\\.(?:log|tsv|txt|bin|dat|md)");
     private static final Pattern VERSION_BEFORE = Pattern.compile("(?i)\\b(?:conformance|version|driver|vulkan|api|firmware|sdk)[ :=]{0,3}v?$");
 
-    /** Internet play's room code lets anyone in: peanuts-docs/multiplayer/PLAY-TOGETHER.md says Share log hides it */
-    private static final Pattern ROOM = Pattern.compile("(?i)(\\broom code (?:is )?)[a-z0-9]{4}(?:-?[a-z0-9]{4}){3}\\b");
+    /**
+     * The player's own folders, for one copy of a log: a path with spaces ends where one of them ends, or where a file or folder of the phone ends ("scan of
+     * /storage/emulated/0/My Games found 3": My Games is there). list: a folder's names, null when it cannot be read; each folder is read once
+     */
+    static final class Folders {
+        final String[] known;
+        final java.util.function.Function<String, String[]> list;
+        private final Map<String, String[]> read = new LinkedHashMap<>();
 
-    static final String[] NO_FOLDERS = {};
+        Folders(String[] known, java.util.function.Function<String, String[]> list) { this.known = known; this.list = list; }
+
+        /** Where the path at s of the line ends, e being its first space, as the phone's own names say; e when they do not */
+        int end(String l, int s, int e) {
+            for (int at = l.lastIndexOf('/', e - 1); at >= s && e < l.length() && l.charAt(e) == ' '; ) {
+                String dir = l.substring(s, at + 1);
+                String[] names = read.get(dir);
+                if (names == null) {
+                    if (read.size() >= 256) read.clear();
+                    try { names = list.apply(dir); } catch (SecurityException x) { /* not ours to read */ }
+                    read.put(dir, names = names == null ? new String[0] : names);
+                }
+                int best = -1;
+                for (String n : names) {
+                    int x = at + 1 + n.length();
+                    if (x > e && x > best && l.startsWith(n, at + 1) && (x == l.length() || !Character.isLetterOrDigit(l.charAt(x)))) best = x;
+                }
+                if (best < 0) return e;
+                e = best;
+                if (e >= l.length() || l.charAt(e) != '/') return e;
+                at = e;
+                while (e < l.length() && !Character.isWhitespace(l.charAt(e))) e++;
+                at = l.lastIndexOf('/', e - 1);
+            }
+            return e;
+        }
+    }
 
     /**
      * What the patterns need at least to match, looked for in one pass: in a shared log of tens of MB most lines have none of it, and each pattern run on every
@@ -561,14 +596,14 @@ final class Feedback {
             nca |= s.contains(".nc");
         }
     }
-    /** A word of every rule of NAMES, USERS, LOG_DROP and ROOM */
+    /** A word of every rule of NAMES, USERS and LOG_DROP */
     private static final String[] WORDS = {"name", "dm_", "account", "swkbd", "mp: ", "nx_sign", "token", "password", "room code"};
 
     static void everyPattern(boolean on) { Needs.all = on; }
 
     /** A line without paths, file names, mail and network addresses, all the rest as it was */
-    private static String hide(String l, Needs n, String[] folders) {
-        String t = n.words ? ROOM.matcher(l).replaceAll("$1<code>") : l;
+    private static String hide(String l, Needs n, Folders folders) {
+        String t = l;
         if (n.slash || n.ext) {
             boolean tech = TECH.matcher(t).find();
             java.util.regex.Matcher st = START.matcher(t);
@@ -597,18 +632,21 @@ final class Feedback {
     }
 
     /** Each path that is not Android's own as &lt;path&gt;, its words after a space too; a library in it keeps its name (a crash's maps and frames) */
-    private static String paths(String l, int from, boolean tech, String[] folders) {
+    private static String paths(String l, int from, boolean tech, Folders folders) {
         java.util.regex.Matcher m = PATH.matcher(l);
         StringBuilder b = null;
         int at = 0;
         while (m.find()) {
             int s = m.start(), e = m.end();
             if (s < at || OS_PATH.matcher(m.group()).matches()) continue;
-            for (String k : folders) if (k.length() > 1 && l.startsWith(k, s)) { int x = s + k.length(); while (x < l.length() && !Character.isWhitespace(l.charAt(x))) x++; e = Math.max(e, x); }
+            for (String k : folders.known) if (k.length() > 1 && l.startsWith(k, s)) { int x = s + k.length(); while (x < l.length() && !Character.isWhitespace(l.charAt(x))) x++; e = Math.max(e, x); }
+            int there = folders.end(l, s, e);
+            boolean exact = there > e;   // the phone has this very path
+            e = there;
             char q = s > 0 ? l.charAt(s - 1) : 0;
             int close = q == '"' || q == '\'' ? closing(l, q, s) : -1;
             if (close >= 0) e = close;
-            else {
+            else if (!exact) {
                 while (e > s + 1 && ":;,)]}\"'".indexOf(l.charAt(e - 1)) >= 0) e--;
                 char end = e < l.length() ? l.charAt(e) : 0;
                 if (end != ':' && end != ';' && end != '"' && !l.startsWith("/data/", s)) {   // the app's private folders have no spaces

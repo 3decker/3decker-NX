@@ -1,6 +1,6 @@
 # A game does not start, or stops
 
-Find what you see below and try the steps in the order given: the first ones are the quickest. If nothing helps, share the log and open an issue, as the [first steps](README.md) say.
+Find what you see below and try the steps in the order given: the first ones are the quickest. If nothing helps, use **Report this game** on the game's page, or share the log and open an issue ([look through the log first](README.md#share-log)), as the [first steps](README.md) say.
 
 The app's messages name the place of a setting on the game's page, as "the game's page › Graphics › GPU driver". To open that page, hold the game's cover on Home. Versions before 1.8.0 say "⋯ › Game settings" for the same place.
 

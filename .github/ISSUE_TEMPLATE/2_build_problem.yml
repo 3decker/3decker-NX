@@ -8,6 +8,7 @@ body:
       value: |
         **Requests for new games are not accepted as issues.** Issues are for problems with the games and versions the app already supports (the [Supported games](https://github.com/3decker/3decker-NX#supported-games) list). An issue asking for a game, another version or DLC is closed: post a game wish in [Discussions › Ideas](https://github.com/3decker/3decker-NX/discussions/categories/ideas) instead.
 
+        **Quickest, with no GitHub account:** report it from the app. Hold the game's cover › **Report this game** (under **More**): the app takes private data out and adds your device, the driver and the log. Or fill in this form.
         Thanks for the report. A build is traced with its **build log**, so that field matters most. Most other fields are a pick from a list.
         **The game was built and then misbehaves** when you play? Use **Game problem**. **The game is not listed, has no Build button, or says Wrong version, File gone or Not Supported Yet**? Use **Setup or app problem**.
         Never attach game files, keys, firmware or anything extracted from a game. Logs, saves and screenshots are fine. The build log holds none of them. Write in English if you can; another language is fine too.
@@ -1381,7 +1382,7 @@ body:
     attributes:
       label: "Build log"
       description: |
-        Tap **Share log** on the game's card on Home (it shows while a build has stopped or failed), on the Prepare card, or hold the game's cover › **Help** › **Share log…**, and pick **Newest build** when it asks; then **Save to a folder**, and drag that .zip into this box as it is.
+        Tap **Share log** on the game's card on Home (it shows while a build has stopped or failed), on the Prepare card, or hold the game's cover › **Help** › **Share log…**, and pick **Newest build** when it asks; then **Save to a folder**, and drag that .zip into this box. Everything here is public. From 2.0.6 on, **Share log** takes out folder paths, file names, player names and network addresses. **Older versions share the log as it is**: update the app first, your logs stay. Look through the log before you post it.
         It holds the build's own log, its step logs, the job's state and a summary (the app, the device, memory, free space, and why Android ended the app if it did). Never keys, game files, `.nup` files or saves. If you tried again since, that is fine: the log keeps the recent tries one after the other.
       placeholder: "Drag the build log .zip here"
     validations:

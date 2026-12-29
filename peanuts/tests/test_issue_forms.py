@@ -31,7 +31,7 @@ PROBLEM_FORMS = ('1_game_problem.yml', '2_build_problem.yml', '3_setup_problem.y
 APP_WORDS = ('Newest build', 'Newest game run', 'Share log', 'Share log…', 'Save to a folder', 'Readiness check', 'Copy report', 'Ready, with limits', 'Not ready', 'Back up saves',
              'GPU driver', 'Swap screens', 'RAM saver', 'Frame generation', 'Frame rate cap', 'Game owned', 'Hold 60 fps', 'Dynamic resolution',
              'FSR sharpness', 'Upscaler', 'Processor cores', 'Console mode', 'Advanced switches', 'Tester settings', 'Rebuild', 'Build anyway',
-             'Wrong version', 'File gone', 'Not Supported Yet', 'Firmware', 'Keys', 'Restore saves', 'Import save')
+             'Wrong version', 'File gone', 'Not Supported Yet', 'Firmware', 'Keys', 'Restore saves', 'Import save', 'Report this game', 'Ask the developer')
 
 
 def element(form, id_):
@@ -247,6 +247,19 @@ class IssueForms(unittest.TestCase):
         for name in ('1_game_problem.yml', '2_build_problem.yml'):
             opts = element(self.forms[name], 'checks')['attributes']['options']
             self.assertTrue(any(o.get('required') and 'title ID' in o['label'] for o in opts), name)
+
+    def test_a_public_log_is_said_to_be_public(self):
+        """3DECKER: the app's own report comes first; every box that takes a log says from which version Share log cleans it, or that the log is raw"""
+        for name in ('1_game_problem.yml', '2_build_problem.yml', '8_works_report.yml'):
+            self.assertIn(forms_mod.APP_FIRST.strip(), self.forms[name]['body'][0]['attributes']['value'], name)
+        for name in ('3_setup_problem.yml', '7_question.yml'):
+            self.assertIn(forms_mod.ASK_FIRST.strip(), self.forms[name]['body'][0]['attributes']['value'], name)
+        for name, id_ in (('1_game_problem.yml', 'log'), ('1_game_problem.yml', 'build_log'), ('2_build_problem.yml', 'build_log'), ('3_setup_problem.yml', 'log'),
+                          ('5_core_fix_request.yml', 'log'), ('7_question.yml', 'links')):
+            self.assertIn(forms_mod.LOG_PRIVATE, element(self.forms[name], id_)['attributes']['description'], f'{name}: {id_}')
+        for w in ('2.0.6', 'Older versions share the log as it is', 'before you post it'):
+            self.assertIn(w, forms_mod.LOG_PRIVATE)
+        self.assertIn(forms_mod.LOG_RAW, element(self.forms['4_builder_problem.yml'], 'output')['attributes']['description'])
 
     def test_a_save_can_come_along(self):
         # a save lets a problem at a certain point be played again; it is never required, and a build has none

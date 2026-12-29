@@ -39,6 +39,7 @@ public final class CleanLogJvmTest {
         {"save import: Partida de Fulano.sav is in use", "save import: <file> is in use"},
         {"content 1a2b3c4d5e6f1a2b3c4d5e6f1a2b3c4d.nca: its title.keys has no such key", "content <nca>: <file> has no such key"},
         {"internet play: this session's room code is AB12-CD34-EF56-GH78; visitors need it", "internet play: this session's room code is <code>; visitors need it"},
+        {"[nxlaunch] env DM_COOP_ROOM=AB12CD34EF56GH78", "[nxlaunch] env DM_COOP_ROOM=<code>"},
         {"mp: station link 2 up from 192.0.2.9:47600, room code proven", "mp: station link 2 up from <address>, room code proven"},
         // a technical line loses the private part alone
         {"[vk] pipeline cache /data/user/0/dev.nxnative.android/files/vk/cache.bin: 120 pipelines, 30/40 read", "[vk] pipeline cache <path>: 120 pipelines, 30/40 read"},
@@ -100,11 +101,50 @@ public final class CleanLogJvmTest {
         for (int i = 0; i < 40000; i++) {
             StringBuilder b = new StringBuilder();
             for (int k = r.nextInt(3); k >= 0; k--) { String s = all.get(r.nextInt(all.size())); int x = r.nextInt(s.length() + 1); b.append(s, r.nextInt(x + 1), x).append(r.nextBoolean() ? " " : ""); }
-            String quick = Feedback.cleanLine(b.toString(), 0, F), full;
+            String quick = Feedback.cleanLine(b.toString(), 0, CleanLog.folders(F)), full;
             Feedback.everyPattern(true);
-            try { full = Feedback.cleanLine(b.toString(), 0, F); } finally { Feedback.everyPattern(false); }
+            try { full = Feedback.cleanLine(b.toString(), 0, CleanLog.folders(F)); } finally { Feedback.everyPattern(false); }
             check(java.util.Objects.equals(quick, full), b + "\n  quick " + quick + "\n  full  " + full);
         }
+    }
+
+    /** A path with spaces in the middle of a sentence, of a folder the app was not told of: it ends where the phone's own file or folder ends */
+    static void spaces() throws IOException {
+        java.util.Map<String, String[]> phone = new java.util.HashMap<>();
+        phone.put("/storage/emulated/0/", new String[] {"Fulano", "Fulano de Prueba", "Fulano de Prueba Nombre", "Download"});
+        phone.put("/storage/emulated/0/Fulano de Prueba/", new String[] {"Mi Carpeta", "a.nsp"});
+        int[] reads = {0};
+        Feedback.Folders f = new Feedback.Folders(new String[0], d -> { reads[0]++; if (d.contains("closed")) throw new SecurityException(d); return phone.get(d); });
+        String[][] l = {
+            {"scan of /storage/emulated/0/Fulano de Prueba found 3 games", "scan of <path> found 3 games"},
+            {"scan of /storage/emulated/0/Fulano de Prueba Nombre found 3 games, 1/2 new", "scan of <path> found 3 games, 1/2 new"},
+            {"scan of /storage/emulated/0/Fulano de Prueba/Mi Carpeta found 3 games", "scan of <path> found 3 games"},
+            {"scan of /storage/emulated/0/Fulano de Prueba/x.nsp found 3 games", "scan of <path> found 3 games"},
+            {"[vk] cache in /storage/emulated/0/Fulano de Prueba has 12/40 pipelines of shader 0a1b2c3d4e5f6071", "[vk] cache in <path> has 12/40 pipelines of shader 0a1b2c3d4e5f6071"},
+            {"[vk] cache in /storage/emulated/0/Download has 12/40 pipelines", "[vk] cache in <path> has 12/40 pipelines"},
+            {"[vk] cache in /storage/emulated/0/Fulano 12/40 pipelines", "[vk] cache in <path> 12/40 pipelines"},
+            {"scan of /storage/closed/a b", "scan of <path> b"},
+        };
+        for (String[] x : l) check(x[1].equals(Feedback.cleanLine(x[0], 0, f)), x[0] + "\n  gave  " + Feedback.cleanLine(x[0], 0, f));
+        int before = reads[0];
+        for (String[] x : l) Feedback.cleanLine(x[0], 0, f);
+        check(reads[0] == before, "a folder is read once a copy");
+    }
+
+    /** A report's log and the player's words lose a room code too; every technical line of the log is the one it was */
+    static void reports(File dir) throws IOException {
+        StringBuilder b = new StringBuilder("internet play: this session's room code is AB12-CD34-EF56-GH78; visitors need it (set DM_COOP_ROOM to keep one code across sessions)\n"
+                + "internet play: room code AB12-CD34-EF56-GH78\n[nxlaunch] env DM_COOP_ROOM=AB12CD34EF56GH78\nmp: station link 2 up through the relay (visitor 1), room code proven\n");
+        List<String> tech = new ArrayList<>();
+        for (String l : SAME) if (l.startsWith("[") && !l.contains("GPU steps") && !l.contains(".so") && !l.contains(".nso") && !l.contains("conformance") && !l.contains("token")) tech.add(l);   // the lines a report keeps as they are
+        for (String l : tech) b.append(l).append('\n');
+        File f = new File(dir, "report.log");
+        Files.write(f.toPath(), b.toString().getBytes(StandardCharsets.UTF_8));
+        String r = Feedback.logExcerpt(f);
+        check(!r.contains("AB12") && r.contains("room code is <code>; visitors need it (set DM_COOP_ROOM to keep one code across sessions)\n") && r.contains("internet play: room code <code>\n")
+                && r.contains("env DM_COOP_ROOM=<code>\n") && r.contains("(visitor 1), room code proven\n"), "a report's log: " + r);
+        for (String l : tech) check(r.contains(l.trim().replaceAll(" {2,}", " ").replaceAll("; copied again unchanged [^()]*\\([^()]*\\)", "")), "a report's technical line: " + l + "\n  in " + r);
+        check(Feedback.scrubWords("my room code: AB12-CD34-EF56-GH78 fails", 300).equals("my room code: <code> fails"), "the player's words");
     }
 
     static void jsonAndEnv() throws IOException {
@@ -165,13 +205,13 @@ public final class CleanLogJvmTest {
             @Override public int read(byte[] b, int o, int l) throws IOException { if (n++ < 1) { b[o] = 'a'; return 1; } throw new IOException("read error"); }
         };
         no = false;
-        try { CleanLog.copy(broken, 100, new ByteArrayOutputStream(), F, null); } catch (IOException e) { no = true; }
+        try { CleanLog.copy(broken, 100, new ByteArrayOutputStream(), CleanLog.folders(F), null); } catch (IOException e) { no = true; }
         check(no, "a read error is an error, not a short copy");
         no = false;
         try { CleanLog.text("line /storage/x", new String[] {null}); } catch (IOException e) { no = e.getMessage().contains("private data"); }   // the cleaning itself fails
         check(no, "a cleaning that fails is an error");
         ByteArrayOutputStream o = new ByteArrayOutputStream();
-        CleanLog.copy(new ByteArrayInputStream("one\ntwo\nlater".getBytes(StandardCharsets.UTF_8)), 8, o, F, null);
+        CleanLog.copy(new ByteArrayInputStream("one\ntwo\nlater".getBytes(StandardCharsets.UTF_8)), 8, o, CleanLog.folders(F), null);
         check(o.toString().equals("one\ntwo\n"), "a log that grows: as it was when the copy began");
     }
 
@@ -192,6 +232,8 @@ public final class CleanLogJvmTest {
         File dir = new File(a[0]);
         lines();
         quickLook();
+        spaces();
+        reports(dir);
         jsonAndEnv();
         failures(dir);
         sweep(dir);
