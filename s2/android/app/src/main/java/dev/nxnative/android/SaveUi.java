@@ -269,6 +269,12 @@ final class SaveUi {
         copyTree(cr, tree, DocumentsContract.getTreeDocumentId(tree), to, left);
     }
 
+    /** 3DECKER-NX: the size the provider gives for the row's file; 0 when it does not know it (none, 0, a negative one, or no such column): then nothing is compared */
+    private static long size(Cursor c) {
+        int i = c.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE);
+        return i < 0 || c.isNull(i) ? 0 : Math.max(0, c.getLong(i));
+    }
+
     /** 3DECKER-NX: a provider still loading a folder (a cloud one), or that could not, lists only a part of it: never imported as the whole save. After Asterwake 6d982ff95 (Link-248) */
     private static void whole(Cursor c, String name) throws IOException {
         android.os.Bundle x = c.getExtras();
@@ -301,7 +307,8 @@ final class SaveUi {
                         got += k;
                     }
                 }
-                if (!c.isNull(3) && got < c.getLong(3)) throw new IOException(n + " was read only in part (" + got + " of " + c.getLong(3) + " bytes), so nothing is imported: try again");
+                long said = size(c);
+                if (got < said) throw new IOException(n + " was read only in part (" + got + " of " + said + " bytes), so nothing is imported: try again");
             }
         }
     }
