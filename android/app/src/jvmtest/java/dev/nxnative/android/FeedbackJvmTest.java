@@ -167,6 +167,14 @@ public final class FeedbackJvmTest {
             java.nio.file.Files.write(log.toPath(), gsb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
             String gOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " steps"; String gOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
             System.out.println("logsteps\t" + !allKinds.contains("steps") + " " + !gOff.contains("GPU steps") + " " + (gOff.contains("the device is lost") && gOff.contains("the host exits")) + " " + gOn.contains("NOT DONE"));
+            // 3DECKER-NX: the dispatches not run (vka_dispmiss.h) stay on the phone, at the log's start, its end and before a crash; the census of those that ran and the [RED] lines beside it go as before
+            String dn = "[dm] [vk] dispatches not run up to frame 1800: 2.0 a frame of 23.0 recorded; 04297aa0af6238f5 from main+0x1d4ea48 2.0 a frame: not in the shader library\n", dr = "[dm] [vk] dispatches up to frame 1800: 21.0 a frame; most: x\n",
+                    de = "[dm] [RED] vk: shader 04297aa0af6238f5 (program stage 0) is not in the shader library\n";
+            StringBuilder dsb = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.6\n").append(dr).append(dn); for (int i = 0; i < 900; i++) dsb.append("[dm] frame ").append(i).append(" ok\n");
+            dsb.append(de).append(dr).append(dn).append("[dm] CRASH sig=11\n").append(dn);
+            java.nio.file.Files.write(log.toPath(), dsb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String nOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " dispatches"; String nOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
+            System.out.println("logdispatches\t" + !allKinds.contains("dispatches") + " " + !nOff.contains("not run up to") + " " + (nOff.split("dispatches up to frame", -1).length >= 3 && nOff.contains("is not in the shader library")) + " " + nOn.contains("not run up to"));
             // 3DECKER-NX: which copies a game makes and which OpenGL shader is refused: on the phone unless logKinds has "image"; with it, from the middle of the log too, all inside LOG_NEW
             StringBuilder pic = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n");
             for (int i = 0; i < 100; i++) pic.append("[dm] boot ").append(i).append('\n');

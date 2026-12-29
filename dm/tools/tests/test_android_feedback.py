@@ -76,6 +76,7 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['logcopies'], 'true true')   # the pace cost line's new numbers stay on the phone unless logKinds has their word
         self.assertEqual(out['logimage'], ' '.join(['true'] * 10))   # which copies a game makes, which OpenGL shader is refused: not sent unless logKinds has "image", then inside the 13
         self.assertEqual(out['logsteps'], 'true true true true')   # the steps the GPU was at at a hang (DM_VK_BREADCRUMB): on the phone only, unless logKinds has their word
+        self.assertEqual(out['logdispatches'], 'true true true true')   # the dispatches a game recorded that did not run (vka_dispmiss.h): on the phone only; what went before goes
         self.assertEqual(out['logkinds'], ' '.join(['true'] * 7))   # Feedback.logKinds: a kind taken out stays on the phone, the others go
         self.assertEqual(out['logspam'], ' '.join(['true'] * 11))   # a repeated block of six (report #65) as one copy and a count; the useful lines kept
 

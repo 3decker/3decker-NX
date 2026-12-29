@@ -31,6 +31,7 @@ static void fbl_pass_begin(void);   // PEANUTS: feedback loops (below, beside DY
 #include "vka_tbuf.h"   // PEANUTS: how a texel buffer is read: in place, through the CPU's copy or through a copy the GPU makes (tbuf_view)
 #include "../nvn/nvn_dirty.h"   // PEANUTS: static texel buffers (tbuf_static): the CPU's writes as the dirty tracker sees them
 #include "vka_wbfollow.h"
+#include "vka_dispmiss.h"   // 3DECKER-NX
 #include "vka_bindprog.h"   // PEANUTS: the stages a BindProgram record replaces (vka_state_op)
 #include "vka_csalias.h"   // PEANUTS: cross-format compute storage image aliasing
 #include "vka_dloop.h"   // PEANUTS: depth feedback loop keep-pass decision
@@ -4790,7 +4791,10 @@ void vka_disp_settle(VkCommandBuffer cb) {
 int vka_mod_off(uint64_t addr, const char **name, uint64_t *off);   // vka_mem.c
 enum { DC_N = 256 };
 static struct { uint64_t key, caller, n, groups; } g_dc[DC_N]; static uint64_t g_dc_drop, g_dc_frame;
+// 3DECKER-NX: the recorded dispatches that do not get here (vka_dispmiss.h): g_vdm_why is what stops the one in hand if vka_dispatch returns now, VKDM_RAN once it was counted below
+static vkdm g_vdm; static vkdm_was g_vdm_was; static int g_vdm_why; static uint64_t g_vdm_key;
 static void disp_count(uint64_t key, uint64_t caller, uint64_t groups) {
+    g_vdm_why = VKDM_RAN;   // 3DECKER-NX
     uint64_t h = (key ^ caller * 0x9e3779b97f4a7c15ull) * 0xff51afd7ed558ccdull;
     for (int k = 0; k < DC_N; k++) {
         int i = (int)((h >> 56) + (uint64_t)k) % DC_N;
@@ -4820,6 +4824,7 @@ void vka_disp_census(uint64_t frame) {
         }
         VLOG("%s", b);
     }
+    { char m[900]; if (vkdm_text(m, sizeof m, &g_vdm, &g_vdm_was, frame, vka_mod_off)) VLOG("%s", m); }   // 3DECKER-NX
     memset(g_dc, 0, sizeof g_dc); g_dc_drop = 0; g_dc_frame = frame; g_disp_settled = g_disp_saved = vka_disp_cleared = 0;
 }
 // ---------- Dispatch objects (DM_VK_DISP_OBJ, diagnostic) ----------
@@ -4921,31 +4926,40 @@ void vka_dobj_census(uint64_t frame) {
     free(g_do); g_do = t; g_do_frame = frame;
 }
 void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
+    g_vdm_why = VKDM_OFF;
     if (!g_cb || !draws_on() || !statics()) { g_skipped++; return; }
     if (!d->inited) vka_dstate_reset(d);
     vka_rp_end();
     vka_shader *sh[VKA_NSTAGE] = {0}; unsigned bad = 0;
+    g_vdm_why = VKDM_NOLIB;
     if (!resolve(d->cprog, 5, &sh[5], &bad)) SKIP("dispatch skipped: no shader library");
+    g_vdm_why = VKDM_NOSHADER;
+    if (bad) { vka_progsh ps; g_vdm_why = prog_ps(d->cprog, &ps) && (ps.bad & VKA_BAD_MISSING) ? VKDM_MISSING : VKDM_REFUSED; }   // (resolve folds the two)
     if (bad) { g_skipped++; g_skip_dev[VKS_SHADER]++; return; }
     if (!sh[5]) SKIP("dispatch with no compute shader bound: skipped");
+    g_vdm_key = sh[5]->key; g_vdm_why = VKDM_NDVE;
     if (VKA_ENV("DM_VK_SKIP_NDVE", 1) && vka_is_ndve_key(sh[5]->key)) {
         if (vka_nan_on()) vka_tex_watch_dispatch(sh[5]->key);
         vka_barrier(g_cb);
         g_dispatches++;
         return;
     }
+    g_vdm_why = VKDM_LAYOUT;
     vka_layout lay; if (!vka_layout_of(sh, 1, &lay)) SKIP("dispatch skipped: no pipeline layout");
     int may_skip = !vkps_single_buffer_writer(sh[5]->e, sh[5]->b, dp->x, dp->y, dp->z, dp->ind);
     VkPipeline p = vka_cs_pipeline_frame(sh[5], &lay, may_skip);   // (VK_NULL_HANDLE while being made in the background, DM_VK_CS_ASYNC: the dispatch skipped)
     if (vka_nan_on()) vka_tex_watch_dispatch(sh[5]->key);
+    g_vdm_why = p ? VKDM_OTHER : vka_pso_last_pending() ? VKDM_PENDING : VKDM_PIPE;
     if (!p) { g_skipped++; if (vka_pso_last_pending()) g_skip_warm++; else g_skip_dev[VKS_PIPELINE]++; return; }   // PEANUTS: g_skip_warm
     d->b.dispatch[0] = (uint32_t)dp->x; d->b.dispatch[1] = (uint32_t)dp->y; d->b.dispatch[2] = (uint32_t)dp->z; d->b.nvn2 = (uint32_t)vka_nvn2();
     vka_m5b_note_dispatch(sh[5]->key, dp->ind);
     VkBuffer ib = VK_NULL_HANDLE; VkDeviceSize io = 0;
     if (dp->ind) { vka_mali_ft_rec(M6DF_FT_INDIRECT, 2, dp->ind, 12); vka_tex_gw_sync_cpu_to_gpu_src(dp->ind, 12, 0, M6E_SRC_INDIRECT); }   // Mali staging: sync indirect dispatch args before GPU reads them
+    g_vdm_why = VKDM_ARGS;
     if (dp->ind && (!vka_gpu_addr(dp->ind, 12, &ib, &io) || (io & 3))) SKIPU(UNP_INDIRECT, dp->ind, /* PEANUTS: counted + virtual pool */ "indirect dispatch arguments at %#llx are not in placed guest RAM: skipped", (unsigned long long)dp->ind);
     uint32_t sb = spill_bytes(sh[5]); uint64_t ns = 0;   // shared memory in the spill buffer: the slices this dispatch binds (spill_buf)
     if (sb) {
+        g_vdm_why = VKDM_SPILL;
         if (!spill_buf(sb)) SKIP("dispatch of %016llx skipped: no shared memory spill buffer of %u bytes", (unsigned long long)sh[5]->key, sb);
         uint64_t cap = g_spill_cap / sb, total = dp->ind ? cap : (uint64_t)(dp->x > 0 ? dp->x : 0) * (uint64_t)(dp->y > 0 ? dp->y : 0) * (uint64_t)(dp->z > 0 ? dp->z : 0);
         ns = total < cap ? total : cap; if (!ns) ns = 1;
@@ -4957,6 +4971,7 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     walk_all(d, sh);
     // The retype and the reset come before the images are made (Peanuts Native fbed39ad): else the first use of an integer buffer texture was answered before its class was known
     p = img_retype(sh[5], &lay, p, may_skip);
+    g_vdm_why = VKDM_PENDING;
     if (!p) { g_skipped++; g_skip_warm++; return; }   // PEANUTS: its retyped variant is being made in the background
     vktb_memo_reset(&g_tig);   // PEANUTS: this dispatch's answers (tbuf_img_gpu)
     if (vka_tex_bc_sync_any_pending() || make_sampled_images(sh, 1)) {   // PEANUTS: sampled images and their BC alias writes before the dispatch's writes (PR #824)
@@ -4987,6 +5002,7 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     // own pipeline is made above (vka_cs_pipeline) whatever the mode, so 0 runs it at once; FSR's and SGSR's pipelines are made at their first use (nf_pipe, ndsr_sgsr);
     // fmt_ok is the device's answer for the formats, the same in every mode. Each change is logged once ("NDSR upscaler: DM_VK_NDSR=..."), and a network that a choice can
     // replace is reported to the launcher (nxhost_ndsr_status), which shows the panel's Upscaler rows only then
+    g_vdm_why = VKDM_UPSCALER;
     { static int fmt_ok = -1, noted, last = -1; int mode = VKA_ENV("DM_VK_NDSR", 4), on = mode > 0;
       // Every variant of Donkey Kong Bananza's network: the exact 2x one (14a8aaf3e0a9edbd) and the others the game picks at other ratios (9e5597e2fcfc3c2f at 1.833: 27 ms of
       // the GPU at 1080p, a hitch at every step of the dynamic resolution, 2026-11-05), known by their shape: 128-wide workgroups in x, 8-12 KB of shared memory, flags 0x84
@@ -5049,12 +5065,14 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
         }
       } }
   ndsr_net:
+    g_vdm_why = g_wk.n[5] < 0 ? VKDM_WALK : VKDM_BIND;
     for (int i = 0; i < g_wk.n[5]; i++) if (g_wk.r[5][i].what == VKA_R_TEX && g_wk.r[5][i].tid && g_wk.r[5][i].desc != VK_DESCRIPTOR_TYPE_STORAGE_IMAGE && vka_tex_id_is_buffer(g_wk.r[5][i].tid)
                                             && tbuf_img_gpu(g_wk.r[5][i].tid, g_wk.r[5][i].dim))   // PEANUTS: only where the choice is upstream's copy (tbuf_img_gpu)
         tbuf_img_make(g_wk.r[5][i].tid, g_wk.r[5][i].dim, 0);   // buffer textures read as images: their copies (vka_tbuf.c; no pass is open)   // PEANUTS: tbuf_img_make (upstream: vka_tbuf_refresh when vka_tbuf_pending)
     cs_img_alias_prep(sh[5]);   // PEANUTS: cross-format compute storage image alias copy
     { g_tbuf_disp = 1; int ok = bind_sets(d, sh, &lay, VK_PIPELINE_BIND_POINT_COMPUTE, &c0); g_tbuf_disp = 0; g_csa_n = 0; tbuf_gcopy_end(); if (V.fb_loop) vka_tex_fb_loop_take();   // PEANUTS: + the barrier after the texel buffer copies the GPU makes for this dispatch (tbuf_view), whether it is recorded or not
       if (!ok) { g_skipped++; return; } }
+    g_vdm_why = VKDM_SWITCH;
     if (dp->ind && c0.buf) {   // the group counts the GPU wrote, into c0's dispatch words before the dispatch reads them (nvn_mtl.m g_c0_dim_buf); NVN2 reads them at c0 + 4 too
         vka_disp_settle(g_cb);   // (a copy: after the dispatches before it, as before; "Dispatch order")
         VkBufferCopy c[2] = {{io, c0.off + DMSH_C0_DISPATCH, 12}, {io, c0.off + DMSH_C0_DISPATCH_NVN2, 12}};
@@ -5103,6 +5121,15 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     }
     g_dispatches++;
 }
+// 3DECKER-NX: one OP_DISPATCH record: run, or counted with what stopped it (vka_dispmiss.h). cond: a render condition leaves it out. The key of one stopped before its shader was
+// found is the one nvnProgramSetShaders made, never hashed here (the code may not be written yet)
+void vka_dispatch_op(vka_dstate *d, const p_dispatch *dp, int cond) {
+    g_vdm_key = 0; g_vdm_why = cond ? VKDM_COND : VKDM_NOCB;
+    if (!cond && g_cb) vka_dispatch(d, dp);
+    if (g_vdm_why != VKDM_RAN && !g_vdm_key) { const prog_t *p = d->cprog; uint8_t md[8]; if (p && nvn_prog_is_program(p) && (nvn_prog_snap_key(p, 0, md) || (prog_key_ready(p, 0) && prog_key(p, 0, md)))) g_vdm_key = vka_shlib_key(md); }
+    vkdm_op(&g_vdm, g_vdm_why, g_vdm_key, dp->caller);
+}
+void vka_draw_cond(void) { vkdm_inc(&g_vdm.cond_draws); }   // 3DECKER-NX: a draw a render condition left out
 void vka_draw_stats(uint64_t *draws, uint64_t *skipped, uint64_t *dispatches, uint64_t *pipelines) {
     if (draws) *draws = g_draws; if (skipped) *skipped = g_skipped; if (dispatches) *dispatches = g_dispatches; if (pipelines) *pipelines = 0;
 }
