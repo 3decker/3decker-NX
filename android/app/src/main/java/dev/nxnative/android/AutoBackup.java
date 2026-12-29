@@ -14,7 +14,8 @@ import java.util.List;
  * which a sync app such as Syncthing or a cloud folder app can copy off the phone), and Restore saves lists them. Where the app may not write that folder (no
  * All files access, or the game is in app storage) they go to the app's own save-backups/&lt;id&gt; (SaveUi.appBackups), which it can always write and which
  * goes with the app: Settings and the game's Saves tab say so (issue #1497: such a game had no automatic backup, and nothing said it). A backup that fails is
- * said once (say), and stays in Settings and in the Saves tab until one works. On by default (Settings › Saves)
+ * said once (say), and stays in Settings and in the Saves tab until one works. On by default (Settings › Saves). Switch 2 games: the module's own class of this name
+ * (s2 AutoBackup.java, S2Hooks.autoBackup), by the same rules, places and texts
  */
 final class AutoBackup {
     private AutoBackup() {}
@@ -51,6 +52,8 @@ final class AutoBackup {
     static String trouble(Context c, List<Game> games) {
         StringBuilder b = new StringBuilder();
         if (on(c)) for (Game g : games) if (failed(c, g.titleId) != null) b.append(b.length() > 0 ? ", " : "").append(g.name);
+        String s2 = on(c) ? S2.backupTrouble(c) : "";   // the Switch 2 games' (the module's own AutoBackup)
+        if (!s2.isEmpty()) b.append(b.length() > 0 ? ", " : "").append(s2);
         return b.length() == 0 ? null : dev.peanuts.ui.Lang.format(c, "The last automatic backup did not work: {}", b);
     }
 

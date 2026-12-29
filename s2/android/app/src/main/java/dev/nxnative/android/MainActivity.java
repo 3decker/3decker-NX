@@ -1341,6 +1341,9 @@ public final class MainActivity extends Activity {
         Ondevice.resume(this);
         Updater.resume(this);   // back from "Install unknown apps" with an update download waiting
         ExitWatch.resume(this);
+        List<Game> played = Game.load(this);   // 3DECKER-NX: the save of the session that just ended, backed up, and a backup that failed said (AutoBackup); a game's own crash notice goes first
+        AutoBackup.afterSession(this, played);
+        if (!ExitNotice.pending(ExitWatch.read(this))) AutoBackup.say(this, played);
         sampleTick();
         updateTick();   // a game that ended unexpectedly: "The game stopped unexpectedly", once (and every 2 s while a game runs and Home shows)
     }
@@ -2133,7 +2136,7 @@ public final class MainActivity extends Activity {
         String noProfile = Profile.missing(g.titleId, g.name);
         if (savesTab) {
             LinearLayout saves = Ui.add(content, Ui.listCard(this), 16);
-            saves.addView(new Ui.Setting(this, "💾", Tx.s(R.string.home_back_up_saves), v -> SaveUi.backup(this, g)).value(SaveUi.backupLine(this, g)).chevron(this).view);
+            saves.addView(new Ui.Setting(this, "💾", Tx.s(R.string.home_back_up_saves), v -> SaveUi.backup(this, g)).value(SaveUi.backupLine(this, g) + AutoBackup.lines(this, g)).chevron(this).view);
             saves.addView(new Ui.Setting(this, "♻️", Tx.s(R.string.home_restore_saves), v -> SaveUi.restoreList(this, g)).value(Tx.s(R.string.home_from_a_backup_the_current)).chevron(this).view);
             saves.addView(new Ui.Setting(this, "📥", Tx.s(R.string.home_import_save), v -> SaveUi.importPick(this, g)).value(Tx.s(R.string.home_a_zip_or_a_save)).chevron(this).view);
             File save = Folders.userSave(this, g);   // the save of the user games start with (Back up / Restore / Import act on it)

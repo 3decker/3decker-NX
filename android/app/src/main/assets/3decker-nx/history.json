@@ -5987,6 +5987,23 @@
    ]
   },
   {
+   "id": "2.0.4-copias-automaticas-switch2",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las copias automáticas de partidas ahora incluyen los juegos de Switch 2: al volver al inicio de Switch 2 después de jugar, si la partida cambió, se copia sola. Se guardan las 5 últimas y salen en Restaurar partidas. Se apaga con el mismo interruptor de Ajustes. En prueba.",
+    "pt": "Os backups automáticos agora incluem os jogos de Switch 2: ao voltar ao início do Switch 2 depois de jogar, se o save mudou, ele é copiado sozinho. Ficam os 5 últimos e aparecem em Restaurar salvamentos. Desliga-se no mesmo botão das Configurações. Em teste.",
+    "en": "Automatic save backups now cover Switch 2 games: back on the Switch 2 home after playing, the save is copied if it changed. The last 5 stay and Restore saves lists them. The same switch in Settings turns it off. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "2.0.4-copias-automaticas-sin-permiso",
    "version": "2.0.4",
    "date": "-",

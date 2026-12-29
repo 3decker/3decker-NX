@@ -51,6 +51,7 @@ public class SharedPreferences {
     'dev/peanuts/ui/Lang.java': """package dev.peanuts.ui; import android.content.Context;
 public class Lang { public static String any(Context c, String s) { return s; }
     public static String format(Context c, String s, Object... v) { for (Object x : v) s = s.replaceFirst("\\\\{\\\\}", java.util.regex.Matcher.quoteReplacement(x.toString())); return s; } }""",
+    'dev/nxnative/android/S2.java': 'package dev.nxnative.android; class S2 { static String t = ""; static String backupTrouble(android.content.Context c) { return t; } }',
     'dev/nxnative/android/T.java': r"""package dev.nxnative.android;
 import android.content.Context;
 import java.io.File;
@@ -101,6 +102,7 @@ class T {
         write(slot, "late", System.currentTimeMillis() + 10800000);
         yes(AutoBackup.backup(a, g), "looked at");
         yes(AutoBackup.trouble(a, all).endsWith(": A game") && AutoBackup.line(a, g).contains("did not work"), "Settings and the Saves tab say it");
+        S2.t = "A Switch 2 game"; yes(AutoBackup.trouble(a, all).endsWith(": A game, A Switch 2 game") && AutoBackup.trouble(a, List.of()).endsWith(": A Switch 2 game"), "Settings names the Switch 2 games too"); S2.t = "";
         a.gone = true; yes(!AutoBackup.say(a, all) && shown == 0, "not on a screen that is gone"); a.gone = false;
         yes(AutoBackup.say(a, all) && shown == 1 && said.startsWith("No automatic backup made|The save of A game") && said.contains("save-backups"), "said: " + said);
         yes(!AutoBackup.say(a, all) && AutoBackup.backup(a, g) && !AutoBackup.say(a, all) && shown == 1, "once, also when the next one fails");
