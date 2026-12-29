@@ -54,8 +54,8 @@ def bundle(x):
     return head + struct.pack('>qIII', len(head) + 20 + len(info) + len(x), len(info), len(info), 0x40) + info + x
 
 
-def scan(d):
-    with tempfile.TemporaryDirectory() as t, mock.patch.object(ss, 'COMMON', {}), mock.patch.object(ss, 'TREES', TREES), contextlib.redirect_stdout(io.StringIO()):
+def scan(d, generic=True):
+    with tempfile.TemporaryDirectory() as t, mock.patch.object(ss, 'GENERIC', generic), mock.patch.object(ss, 'COMMON', {}), mock.patch.object(ss, 'TREES', TREES), contextlib.redirect_stdout(io.StringIO()):
         p = Path(t) / 'level0'; p.write_bytes(d)
         return ss.scan_file((str(p), p.name))
 
@@ -108,10 +108,22 @@ class UnityVersions(unittest.TestCase):
             with self.subTest(name): self.assertEqual(set(scan(x)[1]), self.want)
         import cpk
         found = []
-        with mock.patch.object(ss, 'COMMON', {}), mock.patch.object(cpk, 'read', lambda path, e: e[1]): ss.cpk_shaders('a.cpk', 'a.cpk', [('ui/a', d), ('b', g.junk(64))], found)
+        with mock.patch.object(ss, 'GENERIC', True), mock.patch.object(ss, 'COMMON', {}), mock.patch.object(cpk, 'read', lambda path, e: e[1]): ss.cpk_shaders('a.cpk', 'a.cpk', [('ui/a', d), ('b', g.junk(64))], found)
         self.assertEqual({ss.skey(c, k) for _, _, c, k in found}, self.want)   # inside a CRI archive
         self.assertIsNone(unityfs.bundle_payload(g.junk(100) + d + b'more'))
         self.assertIsNone(unityfs.bundle_payload(g.junk(4096)))
+
+    def test_a_curated_profile_gets_no_row_more(self):
+        # its shader_map.tsv was made without these bundles, and Prepare takes a dump only when the split's rows are that table's; a plain bundle is read as ever
+        d = bundle(shader_file(bytes.fromhex('31c1d774d30883c78dfe966a3fc76e7e'), program(self.NVN, False), 19))
+        self.assertEqual(set(scan(d, False)[1]), self.want)
+        for name, x in (('prefix', g.junk(100) + d + bytes(2)), ('mask', bytes(b ^ (i % 4 == 0) for i, b in enumerate(d)))):
+            with self.subTest(name): self.assertFalse(scan(x, False)[1])
+        import cpk
+        found = []
+        with mock.patch.object(ss, 'GENERIC', False), mock.patch.object(ss, 'COMMON', {}), mock.patch.object(cpk, 'read', lambda path, e: e[1]):
+            self.assertFalse(ss.cpk_shaders('a.cpk', 'a.cpk', [('ui/a', d)], found))
+        self.assertEqual(found, [])
 
 
 if __name__ == '__main__': unittest.main()
