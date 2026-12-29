@@ -1,5 +1,30 @@
 # Changelog de 3decker-NX
 
+## 2.0.5 (2026-12-29)
+
+**Resumen:** cinco consolas más en prueba, copias automáticas en Switch 2, nuestro driver de GPU de prueba, partidas mejor protegidas, 1.066 juegos con perfil, la mayoría sin probar, y cambios para juegos con problemas, sin probar con ellos.
+
+### Nuevo (en prueba: cuéntanos)
+- **Cinco consolas más:** Dreamcast (experimental), WonderSwan, Neo Geo Pocket, Atari Lynx y PC Engine (solo cartuchos). No hace falta BIOS.
+- **Copias automáticas de partidas:** también en juegos de Switch 2. Cubren cada juego jugado dos minutos o más desde la última vez que volviste al inicio. Se hacen sin acceso a todos los archivos, y Jugar no espera por ellas. No se escribe sobre una partida a medio restaurar.
+- **Switch 2:** puedes probar versiones de un juego que la app no conoce, tras un aviso.
+- **Nuestro propio driver de GPU, de prueba:** está en la lista de descargas en teléfonos con Adreno. La app nunca lo elige sola. Solo se ha probado en Adreno 750.
+- **Reportes:** los que no se pudieron enviar se quedan en tu teléfono y la app te los vuelve a ofrecer.
+- **1.066 juegos con perfil,** la mayoría sin probar.
+
+### Juegos con problemas (en prueba)
+
+No hemos ejecutado estos juegos con los cambios:
+- **Resident Evil Requiem:** un límite donde se detenía el chip gráfico. Puede seguir cerrándose.
+- **EA SPORTS FC 27:** corregimos una causa de que la preparación se quedara en «Terminando». Si te pasó, toca Reintentar.
+- **METAL GEAR SOLID 4:** la app ya busca sus shaders donde el juego los guarda. La preparación puede volver a detenerse.
+- **Crysis Remastered 1, 2 y 3:** corregimos un fallo nuestro; aún no sabemos si las misiones empiezan.
+- **Teléfonos Mali, driver del sistema:** Mortal Kombat 1, Pokémon Legends: Z-A y Pokémon Scarlet podrían dejar de cerrarse dentro del driver.
+
+El resto está en el historial de cada juego, en la app.
+
+**Probado en un Galaxy Z Fold 6:** 10 juegos de Switch 1 abren y se ven bien, sin cierres (Super Mario Odyssey, Mario Kart 8 Deluxe, New Super Mario Bros. U Deluxe, Breath of the Wild, Luigi's Mansion 2 HD, Super Mario Bros. Wonder, Mortal Kombat 1, Super Mario Galaxy 2, Captain Toad, Pikmin 3 Deluxe); de FIFA 23 solo se vio el inicio. Mario Kart World (Switch 2) y Mario Kart: Double Dash!! (GameCube) se jugaron. Guardar, cerrar la app a la fuerza mientras guarda y restaurar no dañó ninguna partida. En Mario Kart 8 Deluxe, inclinar un mando de PS5 por Bluetooth funciona. También se probaron las copias automáticas de partidas, los reportes sin enviar y nuestro driver en la lista de descargas. No se probaron en el teléfono: las cinco consolas nuevas, las versiones de Switch 2 que la app no conoce y las copias que quedan dentro de la app sin permiso de archivos. No tenemos la mayoría de los juegos de la lista de problemas, ni un teléfono Mali o Xclipse: por eso están en prueba. Legacy y Mali no se probaron.
+
 ## 2.0.4 (2026-12-29)
 
 **Resumen:** la app en árabe, botones de Nintendo 64 a tu gusto, inclinar con botones, 57 juegos y ediciones más, y cambios para juegos con problemas, en prueba.

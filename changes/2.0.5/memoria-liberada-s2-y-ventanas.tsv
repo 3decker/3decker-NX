@@ -3,6 +3,6 @@ area	app
 kind	estabilidad
 status	en prueba
 tier	todas
-es	En teléfonos Mali y Xclipse, los juegos de Switch 2 pueden dejar de leer texturas que se habían borrado de la memoria, y los de Switch 1 que juntan trozos de memoria, en cualquier teléfono, también pueden dejar de leer un trozo ya devuelto. Se encontró con pruebas en el PC, no por un fallo de un juego concreto. En prueba.
-pt	Em telefones Mali e Xclipse, os jogos de Switch 2 podem deixar de ler texturas que já tinham sido apagadas da memória, e os de Switch 1 que juntam pedaços de memória, em qualquer telefone, também podem deixar de ler um pedaço já devolvido. Foi encontrado com testes no PC, não por uma falha de um jogo específico. Em teste.
-en	On Mali and Xclipse phones, Switch 2 games may stop reading textures already removed from memory, and Switch 1 games that join pieces of memory, on any phone, may stop reading a piece already given back. It was found with tests on the PC, not through a fault in a particular game. Being tested.
+es	En teléfonos Mali y Xclipse, los juegos de Switch 2 ya no deberían leer texturas que se habían borrado de la memoria, y los de Switch 1 que juntan trozos de memoria, en cualquier teléfono, tampoco deberían leer un trozo ya devuelto. Se encontró con pruebas en el PC, no por un fallo de un juego concreto. En prueba.
+pt	Em telefones Mali e Xclipse, os jogos de Switch 2 não deveriam mais ler texturas que já tinham sido apagadas da memória, e os de Switch 1 que juntam pedaços de memória, em qualquer telefone, também não deveriam ler um pedaço já devolvido. Foi encontrado com testes no PC, não por uma falha de um jogo específico. Em teste.
+en	On Mali and Xclipse phones, Switch 2 games should no longer read textures already removed from memory, and Switch 1 games that join pieces of memory, on any phone, should no longer read a piece already given back. It was found with tests on the PC, not through a fault in a particular game. Being tested.

@@ -4,7 +4,7 @@ kind	arreglo
 status	en prueba
 tier	todas
 reports	3940
-es	La preparación se detenía al buscar los shaders: la app no sabía leer los archivos donde este juego los guarda. Ahora tiene una forma de leerlos, pero no la probamos con el juego, porque no lo tenemos: puede volver a detenerse. Si se te detuvo, actualiza la app y toca Reintentar. En prueba.
-pt	A preparação parava ao procurar os shaders: o app não sabia ler os arquivos onde este jogo os guarda. Agora ele tem um jeito de lê-los, mas não testamos com o jogo, porque não o temos: pode parar de novo. Se parou para você, atualize o app e toque em Tentar de novo. Em teste.
-en	Preparing stopped while finding the shaders: the app could not read the files where this game keeps them. It now has a way to read them, but we have not tried it with the game, because we do not have it: it may stop again. If it stopped for you, update the app and tap Retry. Being tested.
+es	La preparación ya no debería detenerse al buscar los shaders: la app no sabía leer los archivos donde este juego los guarda. Si se te detuvo, actualiza la app y toca Reintentar. En prueba, no tenemos el juego.
+pt	A preparação não deve mais parar ao procurar os shaders: o app não sabia ler os arquivos onde este jogo os guarda. Se parou para você, atualize o app e toque em Tentar de novo. Em teste, não temos o jogo.
+en	Preparing should no longer stop while finding the shaders: the app could not read the files where this game keeps them. If it stopped for you, update the app and tap Retry. Being tested, we do not have the game.
 source	dm/gfx/tools/ssr_vpak.py; not run on the game's files nor on a phone
