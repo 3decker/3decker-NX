@@ -57,7 +57,12 @@ OpFunctionEnd
 '''
 
 
-@unittest.skipUnless(shutil.which('spirv-as') and shutil.which('spirv-val') and shutil.which(SPIRV_CROSS), 'requires SPIR-V tools')
+def runs(tool):   # the spirv-cross beside the tools is a Mac program (SPIRV_CROSS: another one)
+    try: return subprocess.run([tool, '--help'], capture_output=True).returncode is not None
+    except OSError: return False
+
+
+@unittest.skipUnless(shutil.which('spirv-as') and shutil.which('spirv-val') and runs(SPIRV_CROSS), 'needs spirv-as, spirv-val and a spirv-cross this computer runs (SPIRV_CROSS)')
 class SubgroupTests(unittest.TestCase):
     def test_mask_component_pointer_becomes_valid_constant_extraction(self):
         for access in ('OpAccessChain', 'OpInBoundsAccessChain'):

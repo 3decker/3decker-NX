@@ -12,6 +12,7 @@ sys.path.insert(0, str(REPO / 'dm/games'))
 import game
 
 
+@unittest.skipUnless(all((REPO / 'dm/games' / g / 'game.tsv').exists() for g in ('01007EF00011E000', '010015100B514000')), 'needs the profile of an iOS game this tree does not carry')
 class ProfilePackTests(unittest.TestCase):
     def test_pulling_libraries_follow_compiled_profile_and_explicit_override(self):
         # (game, IOS_PULL, with a pipeline archive, _bp libraries packed): an archive's bases are made of the pulling libraries, so an IPA with one carries them whatever IOS_PULL says

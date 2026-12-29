@@ -189,6 +189,7 @@ class GeometryOutputLayout(unittest.TestCase):
 @unittest.skipUnless(os.environ.get('DMSH_TEST_XLATE'), 'set DMSH_TEST_XLATE to the offline translator')
 class PassthroughCompiler(unittest.TestCase):
     def test_passthrough_emits_positions_and_generic_attributes(self):
+        if not shutil.which('xcrun'): self.addCleanup(self.skipTest, 'checked as text only: the Metal compiler is a Mac tool')
         sys.path.insert(0, str(Path(__file__).resolve().parent))   # a sibling module: the CI runs each test file from the repository root
         from test_dmsh_reflect import REFLECT
         root = Path(__file__).resolve().parents[3]
@@ -210,7 +211,7 @@ class PassthroughCompiler(unittest.TestCase):
             for t, job in enumerate(jobs):
                 with self.subTest(topology=t):
                     spv = work / f'pass{t}.spv'; dmsh_geometry.flatten_sets(spv)
-                    r = subprocess.run([str(Path(__file__).resolve().parents[1] / 'tools/spirv_cross_bin/spirv-cross'), '--msl', '--msl-version', '20300', '--msl-argument-buffers',
+                    r = subprocess.run([os.environ.get('SPIRV_CROSS', str(Path(__file__).resolve().parents[1] / 'tools/spirv_cross_bin/spirv-cross')), '--msl', '--msl-version', '20300', '--msl-argument-buffers',
                                         '--msl-texture-buffer-native', str(spv)], capture_output=True, text=True)
                     self.assertEqual(r.returncode, 0, r.stderr)
                     src = dmsh_geometry.capture_input(dmsh_geometry.topology_pointer(r.stdout))
@@ -222,7 +223,7 @@ class PassthroughCompiler(unittest.TestCase):
                                       geometry=dict(layout, stride=res['geometry_stride']))
                     (work / f'pass{t}.json').write_text(json.dumps(reflection))
                     metal = work / f'pass{t}.metal'; metal.write_text(src)
-                    for sdk in ('macosx', 'iphoneos'):
+                    for sdk in ('macosx', 'iphoneos') if shutil.which('xcrun') else ():
                         air = work / f'pass{t}.{sdk}.air'
                         r = subprocess.run(['xcrun', '-sdk', sdk, 'metal', '-fmodules-cache-path=' + d + '/modules',
                                             '-c', str(metal), '-o', str(air)], capture_output=True, text=True)
@@ -437,7 +438,7 @@ class MeshPassthrough(unittest.TestCase):
             (work / 'jobs.json').write_text(json.dumps([job]))
             subprocess.run([os.environ['DMSH_TEST_XLATE'], str(work / 'jobs.json'), directory], check=True, capture_output=True)
             spv = work / 'pid.spv'; dmsh_geometry.flatten_sets(spv)
-            r = subprocess.run([str(root / 'dm/gfx/tools/spirv_cross_bin/spirv-cross'), '--msl', '--msl-version', '20300',
+            r = subprocess.run([os.environ.get('SPIRV_CROSS', str(root / 'dm/gfx/tools/spirv_cross_bin/spirv-cross')), '--msl', '--msl-version', '20300',
                                 '--msl-argument-buffers', '--msl-texture-buffer-native', str(spv)], check=True, capture_output=True, text=True)
             full = dmsh_geometry.topology_pointer(r.stdout)
             metadata = json.loads((work / 'pid.res.json').read_text())
@@ -493,7 +494,7 @@ class ComputeSplitPrimitiveId(unittest.TestCase):
             sources = []
             for job in jobs:
                 key = job['key']; spv = work / (key + '.spv'); dmsh_geometry.flatten_sets(spv)
-                result = subprocess.run([str(root / 'dm/gfx/tools/spirv_cross_bin/spirv-cross'), '--msl', '--msl-version', '20300', '--msl-argument-buffers', '--msl-texture-buffer-native', str(spv)], check=True, capture_output=True, text=True)
+                result = subprocess.run([os.environ.get('SPIRV_CROSS', str(root / 'dm/gfx/tools/spirv_cross_bin/spirv-cross')), '--msl', '--msl-version', '20300', '--msl-argument-buffers', '--msl-texture-buffer-native', str(spv)], check=True, capture_output=True, text=True)
                 source = dmsh_geometry.capture_input(dmsh_geometry.topology_pointer(result.stdout))
                 # ABI check also runs on CI hosts without a Metal device and
                 # catches a stale translator DLL that omits the primitive base.

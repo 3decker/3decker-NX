@@ -22,6 +22,7 @@ import profile_guess
 import xcode_projects
 
 
+@unittest.skipUnless((REPO / 'dm/games/0100A6301214E000/game.tsv').exists(), 'needs the profile of an iOS game this tree does not carry')
 class XcodePipelineTests(unittest.TestCase):
     def test_prepare_preserves_upstream_options_and_graphics_paths(self):
         for graphics in ('nvn', 'vulkan', 'gl'):
@@ -122,6 +123,7 @@ class BuildEnvFileTests(unittest.TestCase):
             self.assertEqual(Path(build.build_env_file(work, str(mine), False)).read_text(), 'DM_MOTION_LOG=1\nDM_MOTION=0\n')
 
 
+@unittest.skipIf(os.name == 'nt', 'the iOS build is a Mac one: its paths and links')
 class ResourceStagingTests(unittest.TestCase):
     def test_nvn_vulkan_gl_and_incremental_cleanup(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -209,6 +211,7 @@ class ResourceStagingTests(unittest.TestCase):
             self.assertFalse((app / 'pso').exists())
 
 
+@unittest.skipIf(os.name == 'nt', 'the iOS build is a Mac one: its paths and links')
 class ImageStaging(unittest.TestCase):
     def test_prepared_tools_symlink_stages_image_without_expanding_it(self):
         import romfs_image

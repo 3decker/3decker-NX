@@ -6,30 +6,34 @@
   python tools/tests/run_all.py --set main nsp    the main set, the files whose name contains "nsp"
   python tools/tests/run_all.py --jobs 6 --logs FOLDER --reasons
 
-The two sets are two trees: the main one (dm/tools/tests and peanuts/tests) runs in the repository's root, the Switch 2
+The two sets are two trees: the main one (dm/tools/tests, peanuts/tests, and the Python tests of dm/gfx, dm/host and tools/) runs in the repository's root, the Switch 2
 module's in s2/, which has its own dm/, scripts/ and game profiles. A file run from the wrong folder, without DM_GAME or
 without the tree on PYTHONPATH fails for that reason alone, so this script sets all three (DM_GAME only when --game or the
 environment does not give one: DM_GAME counts for the main set, DM_GAME_S2 for the Switch 2 one).
 
 A file passes when it ends with 0 and tests of it ran: one that ran none and does not say it was skipped counts as failed. A file
 without unittest.main() is run by unittest itself. The counts of tests and the reasons of the skips come from unittest's own output (-v);
-a file that raises SkipTest as it loads counts as a skipped file, with its reason. Every run writes the whole output of
+a file that raises SkipTest as it loads counts as a skipped file, with its reason. On Linux with dotnet, spirv-cross and
+SPIRV-Tools the shader tests run the tree's own translator (translator, below). Every run writes the whole output of
 each file to the logs folder. Ends with 1 when a file failed, 2 when no file matched."""
 import argparse
 import concurrent.futures
 import os
 import re
+import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 SETS = {   # name: (tree, folders of tests, the game whose profile the tests read)
-    'main': (REPO, ('dm/tools/tests', 'peanuts/tests'), 'DM_GAME', '0100FF500E34A000'),
-    's2': (REPO / 's2', ('dm/tools/tests',), 'DM_GAME_S2', '0400000000010000'),
+    'main': (REPO, ('dm/tools/tests', 'peanuts/tests', 'dm/gfx/tests', 'dm/host/tests', 'tools/compat', 'tools/history', 'tools/parity', 'tools/profiles', 'tools/release'), 'DM_GAME', '0100FF500E34A000'),
+    's2': (REPO / 's2', ('dm/tools/tests', 'dm/gfx/tests', 'dm/host/tests', 'dm/ios/tests'), 'DM_GAME_S2', '0400000000010000'),
 }
 RAN = re.compile(r'^Ran (\d+) tests? in ', re.M)
 RESULT = re.compile(r'^(?:OK|FAILED)(?: \((.*)\))?\s*$', re.M)
@@ -59,18 +63,32 @@ def read(code, out):
     return 'passed', ran, max(n, 0), why
 
 
+def translator(tree, tmp):
+    """The shader tests' tools on Linux, where the environment names none: the translator of the tree (a .NET program, any system's) and the system's spirv-cross (the tree's is a Mac program).
+    Only with both, or the tests would stop half way; without them they skip and say so"""
+    dll = tree / 'dm/gfx/tools/dmsh_xlate_bin/dmsh_xlate.dll'
+    dotnet, cross = shutil.which('dotnet'), os.environ.get('SPIRV_CROSS') or shutil.which('spirv-cross')
+    if not sys.platform.startswith('linux') or 'DMSH_TEST_XLATE' in os.environ or not (dotnet and cross and dll.exists() and shutil.which('spirv-dis') and shutil.which('spirv-val')): return {}
+    run = tmp / f'xlate-{tree.name}'
+    if not run.exists():
+        part = tmp / f'{run.name}.{threading.get_ident()}'
+        part.write_text(f'#!/bin/sh\nexec {shlex.quote(dotnet)} {shlex.quote(str(dll))} "$@"\n', encoding='utf-8'); part.chmod(0o755); part.replace(run)
+    return {'DMSH_TEST_XLATE': str(run), 'SPIRV_CROSS': cross}
+
+
 def one(name, path, args, logs, tmp):
     tree, _, var, game = SETS[name]
     env = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', PN_SKIP_LINT=os.environ.get('PN_SKIP_LINT', '1'),
                DM_GAME=args.game or os.environ.get(var) or game,
-               PYTHONPATH=os.pathsep.join([str(tree / 'dm/tools/tests'), str(tree)]), TMP=str(tmp), TEMP=str(tmp), TMPDIR=str(tmp))
+               PYTHONPATH=os.pathsep.join([str(path.parent), str(tree / 'dm/tools/tests'), str(tree)]), TMP=str(tmp), TEMP=str(tmp), TMPDIR=str(tmp), **translator(tree, tmp))
     t = time.monotonic()
     try:
         r = subprocess.run(command(path), cwd=tree, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=args.timeout)
         code, out = r.returncode, r.stdout.decode('utf-8', 'replace').replace('\r\n', '\n')
     except subprocess.TimeoutExpired as e:
         code, out = 124, (e.stdout or b'').decode('utf-8', 'replace') + f'\nstopped: more than {args.timeout} s\n'
-    log = logs / f'{name}-{path.stem}.log'
+    folder = path.parent.relative_to(tree).as_posix()
+    log = logs / ('-'.join([name] + ([] if folder in ('dm/tools/tests', 'peanuts/tests') else folder.split('/')) + [path.stem]) + '.log')
     log.write_text(out, encoding='utf-8', newline='\n')
     return (name, path.relative_to(REPO).as_posix(), code, time.monotonic() - t, log, *read(code, out))
 

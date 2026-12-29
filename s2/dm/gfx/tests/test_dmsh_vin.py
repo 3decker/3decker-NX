@@ -4,6 +4,7 @@ for macOS and iOS (temporary files only in a temporary folder)."""
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,9 @@ def shader(types, tf=False):
 
 class ShadowInputs(unittest.TestCase):
     def compiles(self, msl):
+        if not shutil.which('xcrun'):   # the text was checked; the end of the test says what was not
+            if not getattr(self, 'said', False): self.said = True; self.addCleanup(self.skipTest, 'checked as text only: the Metal compiler is a Mac tool')
+            return
         with tempfile.TemporaryDirectory(prefix='dmsh_vin_test_') as d:
             p = Path(d) / 'v.metal'; p.write_text(msl)
             for sdk in ('macosx', 'iphoneos'):

@@ -2,6 +2,7 @@
 add the layout block at buffer 16 and the vertex / instance / base instance ids it lacks (keeping the ones the shader declares), fill every input through dm_fetch with as_type to
 its declared type, leave the other entry points out, decline shaders it does not fit, and compile with the Metal compiler for macOS and iOS (temporary files only in a temporary folder)."""
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -25,6 +26,9 @@ def shader(types, extra='', ids='', tf=False, gs=False):
 
 class PullingInputs(unittest.TestCase):
     def compiles(self, msl):
+        if not shutil.which('xcrun'):   # the text was checked; the end of the test says what was not
+            if not getattr(self, 'said', False): self.said = True; self.addCleanup(self.skipTest, 'checked as text only: the Metal compiler is a Mac tool')
+            return
         with tempfile.TemporaryDirectory(prefix='dmsh_pull_test_') as d:
             p = Path(d) / 'v.metal'; p.write_text(msl)
             for sdk in ('macosx', 'iphoneos'):
