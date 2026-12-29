@@ -574,7 +574,7 @@ bool nxhost_input_motion(int device, const float acc[3], const float gyro[3]) {
         if (none) { pad_motion_rate(&acc_only[p], acc, now_ns(), r); for (int i = 0; i < 3; i++) { a[i] = -acc[i] / 9.80665f; w[i] = r[i]; } }
         else pad_motion_feed(&g_pm_cal[p], acc, gyro, now_ns(), a, w);
         if (!g_pm_log[p]) { g_pm_log[p] = 1; LOG("input: player %d: six-axis sensor from the controller's own %s", p + 1, none ? "accelerometer (it has no gyroscope)" : "gyroscope and accelerometer"); }
-        dm_motion_set(p, a, w);   // GameController's path: DM_MOTION_AXES / DM_MOTION_ACC_SIGN apply, and the controller's motion outranks the phone's
+        (none ? dm_motion_set_accel : dm_motion_set)(p, a, w);   // GameController's path: DM_MOTION_AXES / DM_MOTION_ACC_SIGN apply, and the controller's motion outranks the phone's
     }
     pthread_mutex_unlock(&g_mu);
     return true;

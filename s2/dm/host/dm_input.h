@@ -42,6 +42,8 @@ void dm_motion_clear(int player);   // clears GameController motion; another fre
 // Kept separate from GameController and the phone; used while GameController supplies no fresh motion for that player. DM_MOTION_AXES / ACC_SIGN apply only to GameController.
 void dm_motion_set_hid(int player, const float acc[3], const float rot[3], uint64_t sample_ns);
 void dm_motion_clear_hid(int player);
+// 3DECKER-NX: dm_motion_set for a controller without a gyroscope, whose turn is worked out from gravity: for player 1 fresh motion of the phone's own goes before it, but with DM_PHONE_MOTION=0
+void dm_motion_set_accel(int player, const float acc[3], const float rot[3]);
 // 3DECKER-NX: tilt with buttons (motion_tilt.h): -1 (left) .. 1 (right) rolls the player's six-axis sensor there and holds it, 0 lets it go back; it outranks every other source meanwhile
 void dm_motion_tilt(int player, float amount);
 uint32_t dm_player_npad(int player);  // the npad id the game reads player p + 1 on: Handheld (0x20) or No1 (0) for player 1, No n (id n - 1) for player n
