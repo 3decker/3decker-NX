@@ -540,6 +540,22 @@ final class SaveStore {
         }
     }
 
+    /**
+     * 3DECKER-NX: the restores of the other users' saves beside this one (&lt;save&gt;_user_&lt;uid&gt;) that were stopped, finished before a game starts: it may mount any of
+     * them, and the host only reads a save whose set file is still there (hle_fs.c restore_left). Returns what could not be finished, in a sentence; null for nothing
+     */
+    static String recoverOthers(File save) {
+        File dir = save.getAbsoluteFile().getParentFile();
+        String[] l = dir == null ? null : dir.list();
+        String bad = null;
+        if (l != null) for (String n : l) {
+            if (!n.startsWith(save.getName() + "_user_") || !n.endsWith(SET_SUFFIX)) continue;
+            try { recover(new File(dir, n.substring(0, n.length() - SET_SUFFIX.length()))); }
+            catch (IOException | RuntimeException e) { bad = (bad == null ? "" : bad + "; ") + e.getMessage(); }
+        }
+        return bad;
+    }
+
     /** recover, the caller holding the save's lock (a game start keeps it while the game runs) */
     static boolean recoverLocked(File save) throws IOException {
         boolean did = false;

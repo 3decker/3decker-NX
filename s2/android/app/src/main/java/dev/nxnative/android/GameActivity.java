@@ -620,6 +620,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         } catch (IOException e) {
             throw new IOException("The save folder has an unfinished restore that cannot be finished: " + e.getMessage());
         }
+        String others = SaveStore.recoverOthers(dir);   // 3DECKER-NX: another user's save: the start goes on, and the host only reads that one
+        if (others != null) Native.note("[RED] [nxlaunch] another user's save has an unfinished restore: " + others);
         if (testSave != null) {   // a test run's own save folder (env.txt, test app only): used as it is
             if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create the test save folder " + dir);
             saveHow = "DM_SAVE from env-" + id + ".txt (test app)";
