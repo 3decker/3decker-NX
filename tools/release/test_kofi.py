@@ -57,7 +57,7 @@ class Kofi(unittest.TestCase):
         self.assertEqual(self.text(kofi.README), was)
 
     def test_the_app(self):
-        """About's row is made only from Kofi.page, which is null without a user, and no other page of the app names Ko-fi"""
+        """About's row is made only from Kofi.page, which is null without a user, and nothing else of the app names Ko-fi but the window that shows once"""
         try:
             import javarun
         except ImportError:
@@ -68,13 +68,34 @@ class Kofi(unittest.TestCase):
             files = [kofi.ROOT / kofi.JAVA, kofi.ROOT / 'android/app/src/jvmtest/java/dev/peanuts/ui/KofiJvmTest.java']
             javarun.run(['javac', '-encoding', 'UTF-8', '-d', d, *map(str, files)], check=True)
             out = javarun.run(['java', '-cp', d, 'dev.peanuts.ui.KofiJvmTest'], check=True, capture_output=True, text=True).stdout
+            files = [kofi.ROOT / JAVA / 'dev/nxnative/android/DonateRule.java', kofi.ROOT / 'android/app/src/jvmtest/java/dev/nxnative/android/DonateRuleJvmTest.java']
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, files)], check=True)
+            self.assertEqual(javarun.run(['java', '-cp', d, 'dev.nxnative.android.DonateRuleJvmTest'], check=True, capture_output=True, text=True).stdout.strip(), 'ok')
         user = (kofi.ROOT / kofi.SOURCE).read_text(encoding='utf-8').strip()
         self.assertEqual(out.strip(), 'page ' + ('null' if user == kofi.UNSET else 'https://ko-fi.com/' + user))
         about = ABOUT.read_text(encoding='utf-8')
         self.assertEqual(about.count('Kofi.'), 2)
         self.assertRegex(about, r'String kofi = Kofi\.page\(Kofi\.USER\);[^\n]*\n\s*if \(kofi != null\) PUi\.add\(info, linkRow\(a, "Support the project"')
-        others = [p.name for p in (kofi.ROOT / JAVA).rglob('*.java') if p.name not in ('AboutPage.java', 'Kofi.java') and re.search(r'\bKofi\.|ko-fi', p.read_text(encoding='utf-8', errors='replace'))]
+        others = [p.name for p in (kofi.ROOT / JAVA).rglob('*.java') if p.name not in ('AboutPage.java', 'Kofi.java', 'DonateAsk.java', 'DonateRule.java') and re.search(r'\bKofi\.|ko-fi', p.read_text(encoding='utf-8', errors='replace'))]
         self.assertEqual(others, [])
+
+    def test_the_window(self):
+        """Seen before it shows, asks the one page and the one switch, sends nothing, in the seven languages; every start and every other window tells it"""
+        here = kofi.ROOT / JAVA / 'dev/nxnative/android'
+        ask, main = ((here / f).read_text(encoding='utf-8') for f in ('DonateAsk.java', 'MainActivity.java'))
+        self.assertLess(ask.index('putBoolean(SEEN, true).commit()'), ask.index('new dev.peanuts.ui.Sheet(a)'))
+        self.assertIn('DonateRule.due(Kofi.WINDOW, Kofi.page(Kofi.USER),', ask)
+        self.assertNotRegex(ask, r'java\.net|\.post\(|setCancelable\(false\)')
+        self.assertRegex(main, r'public void launch\(Game card\) \{\n\s+DonateAsk\.starting\(\)')
+        self.assertRegex(main, r'Handoff switched\) \{\n\s+DonateAsk\.starting\(\)')
+        for f, call in (('OpinionForm.java', 'static void notNow() { DonateAsk.covered();'), ('HomeTour.java', 'DonateAsk.covered();'), ('ReleasePage.java', 'DonateAsk.covered();')):
+            self.assertIn(call, (here / f).read_text(encoding='utf-8'), f)
+        texts = re.findall(r'\.set(?:Title|Message|PositiveButton|NegativeButton)\("([^"]+)"', ask)
+        self.assertEqual(len(texts), 4)
+        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar'):
+            rows = [x.split('\t')[0] for x in (kofi.ROOT / 'android/app/src/main/assets/3decker-nx/i18n' / f'{lang}.tsv').read_text(encoding='utf-8').splitlines()]
+            for t in texts:
+                self.assertEqual(rows.count(t), 1, (lang, t))
 
 
 if __name__ == '__main__':

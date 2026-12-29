@@ -680,6 +680,7 @@ public final class MainActivity extends Activity {
         super.onWindowFocusChanged(focus);
         awake();   // a focus change (a dialog came or went) moves the background again (dev.peanuts.ui.Ambient)
         if (focus) refreshSettings();   // back from a dialog (GPU driver, Folders, …)
+        if (!focus && resumed) DonateAsk.covered();   // 3DECKER-NX: another window came over Home
         if (focus) OpinionForm.again(this);   // 3DECKER-NX: Home was not free (a slow start, another window) when its turn came
     }
 
@@ -807,6 +808,7 @@ public final class MainActivity extends Activity {
     /** The bananas stop while the screen is covered (a game, the self-test, settings) or off */
     @Override protected void onPause() {
         resumed = false;
+        DonateAsk.left();
         bananas.setRunning(false);
         Ondevice.pause(this);
         ExitWatch.pause();
@@ -1821,6 +1823,7 @@ public final class MainActivity extends Activity {
     }
 
     public void launch(Game card) {
+        DonateAsk.starting();   // 3DECKER-NX: its window never comes over a start
         final Game first = card;
         if (dev.peanuts.ui.Library.updateFirst(this, card.titleId, () -> launch(first))) return;   // 3DECKER-NX: an app update left its pack behind: Update, or Play now
         if (DamagedAsk.ask(this, card, () -> launch(first))) return;   // 3DECKER-NX: a .nup whose copy was cut: said before the start, once a file
@@ -2130,6 +2133,7 @@ public final class MainActivity extends Activity {
 
     /** switched: the start of oe::ExecuteProgram's next program (ProgramSwitchActivity.take), with its launch parameter, its user and the display of the program before */
     private void startWithDriver(Game g, ProgramSwitchActivity.Handoff switched) {
+        DonateAsk.starting();
         Game.touch(this, g);   // the entry played last is the one kept if the list ever holds this game twice
         Intent intent = new Intent(this, GameActivity.class).putExtra("title_id", g.titleId).putExtra("name", g.name).putExtra("game", g.gameDir).putExtra("pack", g.packDir);
         if (noModsStart.remove(g.gameDir)) intent.putExtra("no_mods", true);   // 3DECKER-NX: Play without mods (playWithoutMods)

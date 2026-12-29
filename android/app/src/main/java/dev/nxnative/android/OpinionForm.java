@@ -62,6 +62,7 @@ final class OpinionForm {
         TeamReplies.again(a);   // the team's answer to a comment of the player
         Wishes.again(a);   // the team's thank-you and the season's good wishes, once
         TutorialTip.again(a);   // that there is a tutorial, once
+        DonateAsk.again(a);   // that the project can be supported, once
         LanguageAsk.again(a);   // which language should come next, once
         PcTip.again(a);   // that a game can be prepared on a PC, once (off until the program is announced: PcGuide)
         if (pending && a.resumed) later(a);
@@ -71,7 +72,7 @@ final class OpinionForm {
     static boolean showing() { return form != null; }
 
     /** Home offered something else this time: the next time it shows */
-    static void notNow() { stop(); say("Home offered another window this time"); }
+    static void notNow() { DonateAsk.covered(); stop(); say("Home offered another window this time"); }
 
     private static void stop() {
         pending = false;
@@ -139,6 +140,7 @@ final class OpinionForm {
     /** Home shows (again): a form whose screen a fold closed comes back on this one; any other one left is let go */
     static void resume(MainActivity a) {
         home = new java.lang.ref.WeakReference<>(a);
+        DonateAsk.opened();
         FollowUp.resume(a);
         WorksNow.resume(a);
         Wishes.resume(a);
