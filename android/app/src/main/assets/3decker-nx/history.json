@@ -4726,6 +4726,23 @@
    "area": "reportes"
   },
   {
+   "id": "2.0.4-reporte-driver-usado",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes dicen ahora qué driver de GPU usó de verdad el juego.",
+    "pt": "Os relatórios agora dizem qual driver de GPU o jogo usou de verdade.",
+    "en": "Reports now say which GPU driver the game really used."
+   },
+   "area": "reportes"
+  },
+  {
    "id": "2.0.4-perfil-xuan-yuan-sword-7",
    "version": "2.0.4",
    "date": "-",
