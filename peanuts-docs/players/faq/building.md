@@ -186,6 +186,22 @@ dual-screen companion. Play keeps working with the build the game has until the 
 **Build all** also takes in the built games whose build an earlier app version made. Rebuild does not read your game files again: it uses the
 `.nup` that is there. For a newer game update or added DLC, use [Import again](#what-is-import-again-and-when-do-i-need-it).
 
+### Does Quick update move my game to a newer version?
+
+No. **Quick update** (or **Update needed**) on a built game's cover means that an update of the *app* changed how the game is
+prepared. It makes only what changed and uses the game's `.nup` as it is: a game built with update 1.0.1 stays at 1.0.1.
+
+To move a game built into a `.nup` to a newer game update:
+
+1. Put the original base game (an `.nsp`, `.nsz`, `.xci` or `.xcz` file) and the new update in your folders. The `.nup` cannot
+   take an update by itself: an update can only be applied to the original.
+2. Tap [Import again](#what-is-import-again-and-when-do-i-need-it) on the game's page, or **Build** when the cover says an
+   update was found.
+
+If you no longer have the original in your folders, Import again says that the base game's file is missing and where it
+looked, and changes nothing. The game keeps playing at the version it has. Take the original from your own console again, put
+it back, and tap Import again.
+
 ### What is Import again, and when do I need it?
 
 It makes the game's `.nup` again from your game files (the base, the update, the DLC), then builds the game. Nothing else does:

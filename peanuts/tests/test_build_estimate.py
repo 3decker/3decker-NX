@@ -1,6 +1,7 @@
 """android/app/src/main/java/dev/nxnative/android/BuildEstimate.java (3decker-NX): Home's build time, and the Quick update of a built game whose pack an
 app update left behind (Library.appUpdate: its Build adopts the pack and makes only what changed). The pure parts run on the JVM against stand-ins of the
 Android and app classes it names; skipped without a JDK. The wiring and the Spanish rows are read from the sources."""
+import re
 import shutil
 import tempfile
 import unittest
@@ -62,6 +63,18 @@ class Wiring(unittest.TestCase):
                    'An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.',
                    'Your game files and saves stay as they are.'):
             self.assertIn(en, rows)
+
+    def test_the_question_says_the_version_stays(self):
+        # a player took Quick update for the way from game update 1.0.1 to 1.0.2: it uses the .nup as it is, and only Import again puts an update in
+        lib = LIBRARY.read_text(encoding='utf-8')
+        en = re.search(r'UPDATE_KEEPS_VERSION = "([^"]+)";', lib).group(1)
+        for part in ("does not change the game's version", 'Import again', 'NSP or XCI', 'original'):
+            self.assertIn(part, en)
+        self.assertIn('r.title.base.canReimport() && !GameSheet.differs(a, r.title)) what += "\\n" + UPDATE_KEEPS_VERSION;', lib, 'a line of its own, only where it is true')
+        for t in sorted(ES.parent.glob('*.tsv')):
+            rows = dict(l.split('\t', 1) for l in t.read_text(encoding='utf-8').splitlines() if '\t' in l)
+            self.assertIn(en, rows, t.name)
+            self.assertIn(rows['Import again'], rows[en], t.name + ': the button by its own name')
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')

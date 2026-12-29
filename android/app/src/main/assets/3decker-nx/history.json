@@ -4694,6 +4694,23 @@
    "area": "reportes"
   },
   {
+   "id": "2.0.6-actualizacion-rapida-no-cambia-version",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La pregunta de Actualización rápida ahora dice que no cambia la versión del juego. Para agregar una actualización más nueva del juego, usa Importar de nuevo: necesita tu archivo original del juego y el de la actualización. En prueba.",
+    "pt": "A pergunta de Atualização rápida agora diz que ela não muda a versão do jogo. Para adicionar uma atualização mais nova do jogo, use Importar de novo: precisa do seu arquivo original do jogo e do arquivo da atualização. Em teste.",
+    "en": "The Quick update question now says that it does not change the game's version. To add a newer game update, use Import again: it needs your original game file and the update file. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.5-wonderswan",
    "version": "2.0.5",
    "date": "2026-12-29",
@@ -5046,9 +5063,9 @@
     "todas"
    ],
    "text": {
-    "es": "La preparación ya no debería detenerse al buscar los shaders: la app no sabía leer los archivos donde este juego los guarda. Si se te detuvo, actualiza la app y toca Reintentar. En prueba, no tenemos el juego.",
-    "pt": "A preparação não deve mais parar ao procurar os shaders: o app não sabia ler os arquivos onde este jogo os guarda. Se parou para você, atualize o app e toque em Tentar de novo. Em teste, não temos o jogo.",
-    "en": "Preparing should no longer stop while finding the shaders: the app could not read the files where this game keeps them. If it stopped for you, update the app and tap Retry. Being tested, we do not have the game."
+    "es": "La preparación se detenía al buscar los shaders: la app no sabía leer los archivos donde este juego los guarda. Ahora tiene una forma de leerlos, pero no la probamos con el juego, porque no lo tenemos: puede volver a detenerse. Si se te detuvo, actualiza la app y toca Reintentar. En prueba.",
+    "pt": "A preparação parava ao procurar os shaders: o app não sabia ler os arquivos onde este jogo os guarda. Agora ele tem um jeito de lê-los, mas não testamos com o jogo, porque não o temos: pode parar de novo. Se parou para você, atualize o app e toque em Tentar de novo. Em teste.",
+    "en": "Preparing stopped while finding the shaders: the app could not read the files where this game keeps them. It now has a way to read them, but we have not tried it with the game, because we do not have it: it may stop again. If it stopped for you, update the app and tap Retry. Being tested."
    },
    "area": "juego",
    "reports": [
@@ -5114,9 +5131,9 @@
     "todas"
    ],
    "text": {
-    "es": "El juego no debería cerrarse más dentro del controlador del sistema en teléfonos Mali. No está probado en un teléfono: si usabas otro controlador por este cierre, prueba de nuevo el del sistema y cuéntanos.",
-    "pt": "O jogo não deveria mais fechar dentro do driver do sistema em telefones Mali. Não foi testado em um telefone: se você usava outro driver por causa desse fechamento, tente de novo o do sistema e conte para nós.",
-    "en": "The game should no longer close inside the system driver on Mali phones. It is not tested on a phone: if you used another driver because of this, try the system one again and tell us."
+    "es": "El juego puede dejar de cerrarse dentro del controlador del sistema en teléfonos Mali: cambiamos lo que la app le pide. No está probado en un teléfono: si usabas otro controlador por este cierre, prueba de nuevo el del sistema y cuéntanos.",
+    "pt": "O jogo pode deixar de fechar dentro do driver do sistema em telefones Mali: mudamos o que o app pede a ele. Não foi testado em um telefone: se você usava outro driver por causa desse fechamento, tente de novo o do sistema e conte para nós.",
+    "en": "The game may stop closing inside the system driver on Mali phones: we changed what the app asks of it. It is not tested on a phone: if you used another driver because of this, try the system one again and tell us."
    },
    "reports": [
     3920,
@@ -5172,9 +5189,9 @@
     "todas"
    ],
    "text": {
-    "es": "Los juegos que dibujan muchos objetos por imagen deberían ir algo más fluidos cuando el procesador no da abasto: preparar cada imagen para la gráfica cuesta menos trabajo. La imagen no cambia. Medido solo en un PC, falta probarlo en un teléfono: cuéntanos si notas la diferencia.",
-    "pt": "Os jogos que desenham muitos objetos por quadro devem ficar um pouco mais fluidos quando o processador não dá conta: preparar cada quadro para a placa gráfica dá menos trabalho. A imagem não muda. Medido só em um PC, falta testar em um celular: conte se notou a diferença.",
-    "en": "Games that draw many objects per frame should run a little smoother when the processor cannot keep up: preparing each frame for the graphics chip takes less work. The picture does not change. Measured only on a PC, still to be tried on a phone: tell us if you notice the difference."
+    "es": "Los juegos que dibujan muchos objetos por imagen pueden ir algo más fluidos cuando el procesador no da abasto: preparar cada imagen para la gráfica cuesta menos trabajo. La imagen no cambia. Medido solo en un PC, falta probarlo en un teléfono: cuéntanos si notas la diferencia.",
+    "pt": "Os jogos que desenham muitos objetos por quadro podem ficar um pouco mais fluidos quando o processador não dá conta: preparar cada quadro para a placa gráfica dá menos trabalho. A imagem não muda. Medido só em um PC, falta testar em um celular: conte se notou a diferença.",
+    "en": "Games that draw many objects per frame may run a little smoother when the processor cannot keep up: preparing each frame for the graphics chip takes less work. The picture does not change. Measured only on a PC, still to be tried on a phone: tell us if you notice the difference."
    },
    "area": "app",
    "reports": [
@@ -5197,9 +5214,9 @@
     "todas"
    ],
    "text": {
-    "es": "La preparación ya no debería quedarse atascada en «Terminando»: si los gráficos guardados no sirven para esta app, los vuelve a crear, y eso tarda. Si ya te pasó, toca Reintentar. Sin la actualización del juego, la búsqueda de gráficos tampoco debería detenerse. No está probado con el juego.",
-    "pt": "A preparação não deve mais ficar presa em \"Finalizando\": se os gráficos guardados não servem para este app, ele os cria de novo, e isso demora. Se já aconteceu com você, toque em Tentar de novo. Sem a atualização do jogo, a busca de gráficos também não deve mais parar. Não foi testado com o jogo.",
-    "en": "Preparing should no longer get stuck at \"Finishing up\": if the saved graphics do not fit this app, it makes them again, which takes a while. If it already happened to you, tap Retry. Without the game update, the search for graphics should not stop either. Not tested with the game."
+    "es": "La preparación puede dejar de quedarse atascada en «Terminando»: si los gráficos guardados no sirven para esta app, los vuelve a crear, y eso tarda. Si ya te pasó, toca Reintentar. Sin la actualización del juego, la búsqueda de gráficos también puede dejar de detenerse. En prueba: no está probado con el juego.",
+    "pt": "A preparação pode deixar de ficar presa em \"Finalizando\": se os gráficos guardados não servem para este app, ele os cria de novo, e isso demora. Se já aconteceu com você, toque em Tentar de novo. Sem a atualização do jogo, a busca de gráficos também pode deixar de parar. Em teste: não foi testado com o jogo.",
+    "en": "Preparing may no longer get stuck at \"Finishing up\": if the saved graphics do not fit this app, it makes them again, which takes a while. If it already happened to you, tap Retry. Without the game update, the search for graphics may no longer stop either. Being tested: not tried with the game."
    },
    "reports": [
     4155,
