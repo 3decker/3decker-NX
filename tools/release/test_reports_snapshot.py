@@ -41,10 +41,10 @@ class Snapshot(unittest.TestCase):
     def test_check(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(self.run_it(d, 'check')[0], 0)
-            self.assertEqual(self.run_it(d, 'check', newest=1095)[0], 3)       # 299 left
-            self.assertEqual(self.run_it(d, 'check', live=120)[0], 3)          # a new snapshot that was never deployed
+            self.assertEqual(self.run_it(d, 'check', newest=9999)[0], 0)       # an old snapshot in the clone: the Worker's timer keeps the newer ones
+            self.assertEqual(self.run_it(d, 'check', live=120)[0], 3)          # the timer is not keeping up
             self.assertEqual(self.run_it(d, 'check', live=None)[0], 4)         # the live Worker does not answer: not a good end
-            self.assertEqual(self.run_it(d, 'check', newest=1095, live=None)[0], 3)
+            self.assertEqual(self.run_it(d, 'check', newest=9999, live=None)[0], 4)
 
     def test_a_failed_refresh_changes_nothing(self):
         with tempfile.TemporaryDirectory() as d:
