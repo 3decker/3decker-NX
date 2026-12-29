@@ -58,7 +58,7 @@ typedef struct thr {
     _Atomic int sleeping;      // inside SleepThread's timed sleep (not runnable; used by dm_yield_to_core_peers)
     int yield_pending;         // this caller woke a higher-priority thread pinned to its core: hand off before returning to guest code
     _Atomic uint64_t hand_epoch;   // this thread's current handoff: threads it makes runnable belong to it until its next thread SVC returns (svc_thread)
-    struct thr *start_by; uint64_t start_epoch;   // the lower-priority thread on this core whose StartThread holds for this thread, and that handoff (dm_thread_service_request)
+    struct thr *_Atomic start_by; uint64_t start_epoch;   // the lower-priority thread on this core whose StartThread holds for this thread, and that handoff (dm_thread_service_request)
     struct { struct thr *by; uint64_t epoch; } hand[4]; int nhand;   // the handoffs this thread was made runnable for (its waker's, then those the waker belonged to), until it blocks (note_runnable / hand_leave)
     _Atomic int *host_work;    // points at the thread's dm_host_work (registered when the thread starts)
     int native_wait;          // nesting depth of a blocking native HLE wait (G held)
@@ -185,6 +185,33 @@ void dm_thread_service_connect(void) {
 // too. The wait is bounded: the starter may itself wait for a peer that needs this thread, and it is no error for this thread to go first
 #define SERVICE_START_WAIT_NS 5000000
 #define SERVICE_ROUND_TRIP_NS 200000
+// 3DECKER-NX begin (as dm/host/hle_thread.c): the round trip is given in the starter's time, not only in the clock's. The game's next instructions after its StartThread publish its busy flag; on a loaded phone the
+// kernel can take the processor from the starter right there for longer than 200 us, the started save worker then went first, cleared a flag not set yet, and the game set it afterwards for good (a
+// freeze at a save). So after the round trip this goes on while the starter is on its way (runnable, or held by a page fault, with less than PUBLISH_CPU_US of processor time since) and has made
+// no other call. A starter that blocks in host code ends it, and so does WAKER_WAIT_NS
+#define PUBLISH_CPU_US 150
+#define WAKER_WAIT_NS 200000000ULL
+static int thread_on_its_way(plat_thread_t tid) { int st = tid ? plat_thread_run_state(tid) : -1; return st == 1 || st == 4; }   // running or runnable, or in an uninterruptible wait
+static int waker_between(const thr_t *w, uint64_t epoch) {   // holding G: back from the call that made this thread runnable, and in no later one
+    return !w->exited && !w->native_wait && !w->wkind && !atomic_load(&w->sleeping) && atomic_load(&w->hand_epoch) == epoch + 1;
+}
+static void waker_publish(struct thr *_Atomic *by, uint64_t epoch, uint64_t least_ns) {   // holding G, given up while it waits; thr_free clears *by
+    thr_t *w = atomic_load(by); if (!w) return;
+    plat_thread_t tid = w->mport; int64_t cpu0 = tid ? plat_thread_cpu_us(tid) : -1; uint64_t t0 = now_ns();
+    for (int done = 0; !done;) {
+        uint64_t gone = now_ns() - t0; struct timespec ts = {0, 100000};
+        if (gone < least_ns) ts.tv_nsec = (long)(least_ns - gone);
+        else if (cpu0 < 0 || gone >= WAKER_WAIT_NS || !(w = atomic_load(by)) || !waker_between(w, epoch)) return;
+        pthread_mutex_unlock(&G);
+        if (gone >= least_ns) {
+            int64_t cpu = plat_thread_cpu_us(tid);
+            done = cpu < 0 || cpu - cpu0 >= PUBLISH_CPU_US || !thread_on_its_way(tid);
+        }
+        if (!done) nanosleep(&ts, 0);
+        pthread_mutex_lock(&G);
+    }
+}
+// 3DECKER-NX end
 void dm_thread_service_request(void) {
     thr_t *me = pthread_getspecific(g_keythr);
     if (!me) return;
@@ -194,16 +221,18 @@ void dm_thread_service_request(void) {
     hand_leave(me);
     me->start_by = by;   // thr_free clears it if the starter goes away during the wait
     me->native_wait++;   // not runnable meanwhile: with core_preempt the starter waits for every runnable peer of its core, not only for this handoff
-    uint64_t t0 = by ? now_ns() : 0; int back = 0;
-    while (me->start_by && now_ns() - t0 < SERVICE_START_WAIT_NS) {
-        if (atomic_load(&me->start_by->hand_epoch) != epoch) { back = 1; break; }
+    // 3DECKER-NX: past SERVICE_START_WAIT_NS it goes on only for a starter that has not had a processor to come back with (its StartThread may wait for a peer that needs this thread: then it
+    // sleeps, as the last looks find it)
+    uint64_t t0 = by ? now_ns() : 0; plat_thread_t tid = by ? by->mport : 0; int asleep = 0;
+    while ((by = atomic_load(&me->start_by)) && (now_ns() - t0 < SERVICE_START_WAIT_NS || (asleep < 4 && now_ns() - t0 < WAKER_WAIT_NS))) {
+        if (atomic_load(&by->hand_epoch) != epoch) { waker_publish(&me->start_by, epoch, SERVICE_ROUND_TRIP_NS); break; }   // 3DECKER-NX: a plain 200 us sleep before
         pthread_mutex_unlock(&G);
         { struct timespec ts = {0, 50000}; nanosleep(&ts, 0); }
+        if (now_ns() - t0 >= SERVICE_START_WAIT_NS) asleep = thread_on_its_way(tid) ? 0 : asleep + 1;
         pthread_mutex_lock(&G);
     }
     me->start_by = NULL; me->native_wait--;
     pthread_mutex_unlock(&G);
-    if (back) { struct timespec ts = {0, SERVICE_ROUND_TRIP_NS}; nanosleep(&ts, 0); }
 }
 // A native HLE condition wait is a guest blocking boundary, like a kernel wait.
 // Called with the HLE's condition mutex held: the waiter cannot miss a signal

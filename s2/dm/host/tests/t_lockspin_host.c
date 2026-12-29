@@ -3,6 +3,7 @@
 #include <unistd.h>
 
 // These tests never pause guest code or read guest thread slots.
+#if defined(__x86_64__)
 #undef PLAT_UC_X
 #undef PLAT_UC_FP
 #undef PLAT_UC_LR
@@ -24,6 +25,7 @@ static __uint128_t no_vectors[32];
 #define PLAT_UC_FPSR(uc) 0
 #define PLAT_UC_FPCR(uc) 0
 #define dm_slot_get(s) NULL
+#endif
 
 struct dm_flags g_flag;
 uint64_t g_t0_ns;

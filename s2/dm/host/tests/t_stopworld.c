@@ -143,6 +143,7 @@ static void *stopper(void *arg) {
 static void *hold_stop(void *arg) { (void)arg; if (dm_guest_stop_all(1000000000ull) == 0) { atomic_store(&g_holders, 1); usleep(60000); atomic_store(&g_holders, 0); dm_guest_resume_all(); } return NULL; }
 
 void dm_thread_enter(uint64_t entry, uint64_t arg, uint64_t sp) {   // the assembly switch to a guest stack, as a C call
+    ((thr_t *)pthread_getspecific(g_keythr))->stack_top = (uint64_t)(uintptr_t)__builtin_frame_address(0);   // as the game's CreateThread names it: without one the search of a stack goes on for 1 MB, into what is mapped after it
     (void)sp; ((void (*)(uint64_t))entry)(arg);
     uint64_t r[32] = {0}; svc_thread(0x0A, r); abort();
 }

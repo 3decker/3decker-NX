@@ -353,6 +353,7 @@ by what the change touches: [Before you open a pull request](peanuts-docs/agents
    Run it before every release. It needs `clang lld make qemu-user gcc-aarch64-linux-gnu libc6-dev-arm64-cross`, and arm64 as a known
    architecture (`dpkg --add-architecture arm64`, then `apt-get update`). Do not install the arm64 `libclang-rt`: it replaces the
    computer's own, so the script only unpacks it, in `dm/host/tests/build/arm64/tools`.
+   The Switch 2 engine has its own set, run the same way: `make -C s2/dm/host/tests GAME=<id> arm64`.
 2. **Python tests**: `DM_GAME=<id> python3 -m unittest discover -s dm/tools/tests`. They include the launcher's JVM
    tests (`test_android_*.py`) and the docs check (`test_docs.py`).
    `python3 tools/tests/run_all.py` runs every Python test of the repository, the main set and then the Switch 2 module's

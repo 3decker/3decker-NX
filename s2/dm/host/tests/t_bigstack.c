@@ -18,14 +18,19 @@ HLE_FORCE_BIG("_ZN4test5probeEmmd", "unit test", uint64_t, probe, uint64_t a, ui
     return a * 3 + b + (uint64_t)d + (uint64_t)(big[0] + big[sizeof big - 1]);
 }
 
+#ifdef __APPLE__
+#define SYM "_"   // a C symbol's underscore
+#else
+#define SYM ""
+#endif
 // call_on(a, b, d, top, fn): calls fn(a, b, d) with sp = top (0: on this stack); _call_on_site is the return address the call leaves, the "game's call site"
 uint64_t call_on(uint64_t a, uint64_t b, double d, uintptr_t top, const void *fn);
 extern const char call_on_site[];
-__asm__(".text\n.p2align 2\n.globl _call_on\n_call_on:\n"
+__asm__(".text\n.p2align 2\n.globl " SYM "call_on\n" SYM "call_on:\n"
         "    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n"
         "    cbz x2, 1f\n    mov sp, x2\n"
         "1:  blr x3\n"
-        ".globl _call_on_site\n_call_on_site:\n"
+        ".globl " SYM "call_on_site\n" SYM "call_on_site:\n"
         "    mov sp, x29\n    ldp x29, x30, [sp], #16\n    ret\n");
 
 static int checks, fails;

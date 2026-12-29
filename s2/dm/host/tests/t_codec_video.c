@@ -1,5 +1,5 @@
 // The Switch 2's video decoder API as the host serves it (hle_codec_video.c), without a guest: the buffer protocol, results, sync handles, sync point events and the
-// readback, on synthetic red key frames: 16x16 VP9 and VP8 (the ones t_movie_vpx.c decodes) and a 64x64 H.264 baseline frame (ffmpeg's libx264, SEI removed); no game data. The SystemEvent functions are stubs that record each event's state.
+// readback, on synthetic red key frames: 16x16 VP9 and VP8 (the ones t_movie_vpx.c decodes) and a 64x64 H.264 baseline frame for a stand-in decoder (ffmpeg's libx264, SEI removed); no game data. The SystemEvent functions are stubs that record each event's state.
 #include "../hle.h"
 #undef HLE_FORCE
 #undef HLE_FORCE_BIG
@@ -7,7 +7,22 @@
 #define HLE_FORCE_BIG(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__)   // hle_movie.c's take-overs, called directly
 #include "../hle_movie.c"
 #include "../hle_codec_video.c"
-#include "../hle_movie_avc.c"
+// H.264 is the phone's own decoder (plat/movie_avc_android.c, t_android_mavc.c): this stand-in gives one red picture for each packet, its stream of the packet's time
+struct mavc { int n; int64_t pts; };
+mavc *mavc_new(void) { return calloc(1, sizeof(mavc)); }
+void mavc_free(mavc *a) { free(a); }
+void mavc_param_sets(mavc *a, const uint8_t *p, size_t n) { (void)a; (void)p; (void)n; }
+void mavc_avcc(mavc *a, const uint8_t *p, size_t n) { (void)a; (void)p; (void)n; }
+int mavc_decode(mavc *a, const uint8_t *p, int n, int64_t pts) { (void)p; (void)n; a->n = 1; a->pts = pts; return 0; }
+int mavc_take(mavc *a, int flush, uint8_t *nv12, int w, int h, int64_t *pts) {
+    (void)flush; if (!a->n) return 0;
+    a->n = 0; *pts = a->pts; memset(nv12, 81, (size_t)w * h); for (int i = 0; i < w * h / 2; i++) nv12[w * h + i] = i & 1 ? 240 : 90;
+    return 1;
+}
+int mavc_queued(const mavc *a) { return a->n; }
+void mavc_set_rgba(mavc *a) { (void)a; }
+void mavc_drop(mavc *a) { a->n = 0; }
+int mavc_colour(const mavc *a, int *bt709, int *full) { (void)a; (void)bt709; (void)full; return 0; }
 #include <assert.h>
 
 uint64_t g_t0_ns; uint64_t now_ns(void) { return 1; }
@@ -196,7 +211,7 @@ int main(void) {
     for (int i = 0; i < 2; i++) assert(!h_cv_vp9unreg(dec, i));
     assert(!h_cv_vp9fin(dec) && !cv_of(dec) && !g_ev[ev_slot(ev)].bound);
     for (int i = 0; i < 3; i += 2) { h_cv_poolfin(pool[i]); assert(!pool_of(pool[i])); }
-    // VP8 (libvpx) and H.264 (VideoToolbox) take the same protocol: one released buffer, one key frame, its picture read back red
+    // VP8 (libvpx) and H.264 (the stand-in) take the same protocol: one released buffer, one key frame, its picture read back red
     {   _Alignas(16) static uint8_t d8[0x400], p8[0x40], m8[16 * 16 * 4];
         assert(!h_cv_poolsize(&size, &align, &pref, 1) && !h_cv_pool(p8, m8, size, &pref, 1, 0));
         assert(!h_cv_vp8init2(d8, 0x10000, 16, 16, 1, 1, 3) && cv_of(d8) && cv_of(d8)->codec == CV_VP8 && cv_of(d8)->vpx_ok);
@@ -249,7 +264,7 @@ int main(void) {
         assert(!h_cv_h264init2(dh, 0x10000, 64, 64, 1, 1, 3, NULL, 0) && cv_of(dh) && cv_of(dh)->codec == CV_H264 && cv_of(dh)->avc);
         assert(!h_cv_h264reg(dh, 0, ph, 0) && !h_cv_h264acq(&idx, &sync, dh));
         h_cv_h264rel(dh, 0, sync); assert(!h_cv_h264acq(&idx, &sync, dh) && !h_gs_trywait(&sync));
-        assert(!h_cv_h264submit(&id, dh, h264, sizeof h264, 5000000, true) && h_gs_trywait(&sync));   // end of stream: VideoToolbox gives its picture out
+        assert(!h_cv_h264submit(&id, dh, h264, sizeof h264, 5000000, true) && h_gs_trywait(&sync));   // end of stream: its picture comes out
         assert(!h_cv_h264props(&w, &h, &cw, &ch, &ts, &eos, dh, 0) && w == 64 && h == 64 && ts == 5000000 && eos);
         assert(!h_cv_nv12(ph, 0, 0, 0, 64, 64, yuv, 64, 4096, yuv + 4096, 64, 2048));
         for (int i = 0; i < 4096; i++) assert(abs(yuv[i] - 81) <= 4);

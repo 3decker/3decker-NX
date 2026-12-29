@@ -4699,6 +4699,23 @@
    ]
   },
   {
+   "id": "2.0.5-switch2-trucos-cierre",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un truco ya no debería cerrar un juego de Switch 2 al activarlo: algunos trucos escriben en una zona protegida del juego. Ahora la app detiene solo ese truco y dice por qué. Los trucos que cambian el código del juego siguen sin funcionar en Switch 2. En prueba.",
+    "pt": "Um cheat não deve mais fechar um jogo de Switch 2 ao ser ativado: alguns cheats escrevem em uma área protegida do jogo. Agora o app para só esse cheat e diz por quê. Os cheats que mudam o código do jogo continuam sem funcionar no Switch 2. Em teste.",
+    "en": "A cheat should no longer close a Switch 2 game when it is turned on: some cheats write to a protected area of the game. The app now stops only that cheat and says why. Cheats that change the game's code still do not work in Switch 2 games. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.5-switch2-muchos-shaders",
    "version": "2.0.5",
    "date": "-",
@@ -5045,6 +5062,23 @@
     "en": "The list of games in About now has every Switch 1 game with a profile; most were missing before. It also says that many are untested and where to see what we know about each one. Being tested."
    },
    "area": "app"
+  },
+  {
+   "id": "2.0.5-guardar-congelado-carga",
+   "version": "2.0.5",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Algunos juegos deberían dejar de congelarse al guardar cuando el teléfono va muy cargado: el guardado podía terminar antes de que el juego anotara que había empezado, y el juego lo esperaba para siempre. También en juegos de Switch 2. En prueba: si un juego se te queda parado al guardar, envía el reporte.",
+    "pt": "Alguns jogos devem parar de congelar ao salvar quando o celular está muito carregado: o salvamento podia terminar antes de o jogo anotar que ele havia começado, e o jogo esperava para sempre. Também em jogos de Switch 2. Em teste: se um jogo travar ao salvar, envie o relatório.",
+    "en": "Some games should no longer freeze while saving when the phone is very busy: the save could end before the game noted that it had begun, and the game then waited for it for ever. In Switch 2 games too. Being tested: if a game stops while saving, send the report."
+   },
+   "area": "partidas"
   },
   {
    "id": "2.0.5-grabacion-menos-trabajo",

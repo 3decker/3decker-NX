@@ -13,19 +13,19 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <signal.h>
-#include <sys/clonefile.h>                // declared before the define, so only hle_fs.c's calls go to the fake
+#include "../dm.h"                // plat_clone_tree declared before the define, so only hle_fs.c's calls go to the fake
 static ssize_t fake_pwrite(int fd, const void *buf, size_t n, off_t off);
-static int fake_clonefile(const char *src, const char *dst, uint32_t flags);
+static int fake_clone_tree(const char *src, const char *dst);
 #define pwrite fake_pwrite
-#define clonefile fake_clonefile
+#define plat_clone_tree fake_clone_tree
 #include "../hle_fs.c"
 #undef pwrite
-#undef clonefile
+#undef plat_clone_tree
 ssize_t pwrite(int, const void *, size_t, off_t);
-static int g_clone_enotsup;                   // 1: clonefile fails as on HFS+ and exFAT (ENOTSUP), checked on disk images of both
-static int fake_clonefile(const char *src, const char *dst, uint32_t flags) {
+static int g_clone_enotsup;                   // 1: the clone fails as on HFS+ and exFAT (ENOTSUP), checked on disk images of both
+static int fake_clone_tree(const char *src, const char *dst) {
     if (g_clone_enotsup) { errno = ENOTSUP; return -1; }
-    return clonefile(src, dst, flags);
+    return plat_clone_tree(src, dst);
 }
 
 struct dm_flags g_flag; uint64_t g_t0_ns; uint64_t now_ns(void) { return 0; }   // stubs for log timestamps and the read path (not used by the write path)
@@ -277,7 +277,7 @@ static void *sdk_sym(const char *name) {
 
 int main(void) {
     char root[1024], save[1100], work[1200], p[1200];
-    const char *sp = getenv("TMPDIR"); snprintf(root, sizeof root, "%s/t_fs.XXXXXX", sp ? sp : "/private/tmp");
+    const char *sp = getenv("TMPDIR"); snprintf(root, sizeof root, "%s/t_fs.XXXXXX", sp ? sp : "/tmp");
     if (!mkdtemp(root)) { perror("mkdtemp"); return 1; }
     char rom[1100], overlay[1100], rdata[1200], odata[1200], fn[1300], got[64];
     snprintf(rom, sizeof rom, "%s/rom", root); snprintf(overlay, sizeof overlay, "%s/overlay", root); snprintf(rdata, sizeof rdata, "%s/data", rom); snprintf(odata, sizeof odata, "%s/data", overlay);
@@ -314,7 +314,7 @@ int main(void) {
         const char *paths[2] = {gone, fifo};
         for (int i = 0; i < 2; i++) {
             fflush(NULL); pid_t pid = fork();
-            if (!pid) { freopen(out, "w", stderr); setenv("DM_ROMFS", paths[i], 1); h_fs_MountRom("rom", NULL, 0); _exit(0); }
+            if (!pid) { freopen(out, "w", stderr); setvbuf(stderr, NULL, _IONBF, 0) /* as Bionic's stays: glibc buffers a reopened one */; setenv("DM_ROMFS", paths[i], 1); h_fs_MountRom("rom", NULL, 0); _exit(0); }
             int st = 0; waitpid(pid, &st, 0);
             char line[512] = {0}; FILE *f = fopen(out, "r"); if (f) { fread(line, 1, sizeof line - 1, f); fclose(f); }
             CHECK(WIFSIGNALED(st) && WTERMSIG(st) == SIGABRT && strstr(line, "FATAL the game files") && strstr(line, paths[i]), "%s game files stop the rom mount", i ? "a fifo as the" : "missing");
@@ -496,6 +496,7 @@ int main(void) {
 
     printf("⑧ a save folder that cannot clone, and symlinks in recursive deletes\n");
     {   g_nmnt = 0; g_clone_enotsup = 1; int nf1 = g_nfail;
+        rm_tree(work);   // a mount brings a .work left from last time up to date and clones only when there is none
         CHECK(h_fs_MountSave("save", NULL) == RES_OK && g_mnt[0].ro && g_nfail == nf1 + 1, "clonefile ENOTSUP: the committed save mounts read-only and the front end is told once");
         CHECK(read_fs("save:/a", got, sizeof got) && !strcmp(got, "ok3"), "the committed save still reads (a = %s)", got);
         CHECK(write_save("save:/a", "lost") != RES_OK, "a write is refused");
@@ -615,8 +616,8 @@ int main(void) {
         CHECK(same(p, geteuid() ? "again" : "pending") && access(neu, F_OK) != 0, "the committed a is unchanged and the unsynced .new is gone");
         unsetenv("DM_TEST_FS_FAILAT");
         CHECK(h_fs_Commit("save") == RES_OK && same(p, "synced"), "the next commit (the work directory still holds a=synced) goes through");
-        // a journal (the Android fallback swap's marker) beside the save that recovery could not finish: its .new is the only whole copy of the new version
-        mkdir(neu, 0755); put(nf, "journal"); put(m1, neu);
+        // a journal (the Android fallback swap's marker) beside the save that recovery cannot finish (it names a folder that is none of the save's): its .new is the only whole copy of the new version
+        char other[1200]; snprintf(other, sizeof other, "%s.other", save); mkdir(neu, 0755); put(nf, "journal"); put(m1, other);
         CHECK(write_save("save:/a", "blocked") == RES_OK && h_fs_Commit("save") == RES_FAIL, "a commit with a journal left beside the save is refused");
         CHECK(same(nf, "journal") && !access(m1, F_OK) && same(p, "synced"), "the journal's .new, its marker and the save are kept as they are");
         g_nmnt = 0;
@@ -625,6 +626,13 @@ int main(void) {
         CHECK(read_fs("save:/a", got, sizeof got) && !strcmp(got, "synced"), "the save still reads (a = %s)", got);
         unlink(m1); snprintf(cmd2, sizeof cmd2, "rm -rf '%s'", neu); system(cmd2); g_nmnt = 0;
         CHECK(h_fs_MountSave("save", NULL) == RES_OK && !g_mnt[0].ro && write_save("save:/a", "after") == RES_OK && h_fs_Commit("save") == RES_OK && same(p, "after"), "with the journal gone the save is writable and commits again");
+#if PLAT_ANDROID
+        // a journal that names the save's own .new is a swap a kill interrupted: the next mount, or the next commit of the same run, finishes it (plat_swap_recover)
+        mkdir(neu, 0755); put(nf, "finished"); put(m1, neu); g_nmnt = 0;
+        CHECK(h_fs_MountSave("save", NULL) == RES_OK && !g_mnt[0].ro && same(p, "finished") && access(m1, F_OK) && access(neu, F_OK), "a mount finishes the interrupted swap: the new version is the save, journal and .new gone");
+        mkdir(neu, 0755); put(nf, "half"); put(m1, neu);
+        CHECK(write_save("save:/a", "last") == RES_OK && h_fs_Commit("save") == RES_OK && same(p, "last") && access(m1, F_OK) && access(neu, F_OK), "a commit finishes the swap left part way first, then goes through");
+#endif
     }
 
     char cmd[1200]; snprintf(cmd, sizeof cmd, "rm -rf '%s'", root); system(cmd);

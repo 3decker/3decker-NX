@@ -1,7 +1,6 @@
 // Server environment queries offline (hle_offline.c, from PR #1199): the takeovers are looked up by their mangled names in the real swforce registrations, so a missing or misspelled
 // one fails, as it would fall through to the SDK's nsd client and abort on a host that serves no nsd service
 #include "../hle_offline.c"
-#include <mach-o/getsect.h>
 
 static int unexpected, checks, failed;
 void hle_bind_system_event(void *ev, int autoclear) { (void)ev; (void)autoclear; unexpected++; }
@@ -21,11 +20,10 @@ long dm_sk_sendto(int fd, const void *d, unsigned long n, int f, const void *a, 
 int dm_sk_poll(void *fds, uint64_t n, int ms) { (void)fds; (void)n; (void)ms; unexpected++; return -1; }
 int dm_sk_select(int n, const uint64_t *r, const uint64_t *w, const uint64_t *e, const int64_t *tv) { (void)n; (void)r; (void)w; (void)e; (void)tv; unexpected++; return -1; }
 int dm_sk_errno(void) { unexpected++; return 0; }
-extern const struct mach_header_64 _mh_execute_header;
 #define CHECK(c, msg) do { checks++; if (!(c)) { failed++; fprintf(stderr, "FAIL: %s\n", msg); } } while (0)
 static void *hook(const char *name) {
     unsigned long bytes = 0;
-    const hle_force_ent *entries = (const hle_force_ent *)getsectiondata(&_mh_execute_header, "__DATA", "swforce", &bytes);
+    const hle_force_ent *entries = (const hle_force_ent *)plat_table("swforce", &bytes);
     void *fn = NULL;
     unsigned count = 0;
     for (size_t i = 0; entries && i < bytes / sizeof *entries; i++) {
