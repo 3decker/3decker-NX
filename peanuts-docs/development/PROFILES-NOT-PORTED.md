@@ -408,7 +408,15 @@ Still out:
 - Night in the Woods (`0100921006A04000`) and Dungeons 4 (`0100F7901971C000`): two forms the rewriter here does not read. Its files are part of every game's key, so the change waits for a version that prepares every game again.
 - Chained Beasts (`0100B04026946000`): its solo mode closes and configures sockets through POSIX calls the host does not serve.
 - Yu-Gi-Oh! Legacy of the Duelist (`010022400BE5A000`): OpenGL, and its speed follows the frame rate; two switches of nxnative's OpenGL window (`DM_GL_STRAY_SEMI`, `DM_GL_SWAP_INTERVAL`) have no equivalent here.
-- Cars 3, Ace Angler: a shader reader each. NES Classics (`0100D870045B6000`): a call of the controller bus.
-- Pokémon FireRed (a texture pool of 2^20 entries), Pokémon Friends (account and add-on calls), DOOM (2016), LUNAR, Clubhouse Games, Street Fighter 30th, Tomb Raider I-III and IV-VI: host or rewriter work, not started.
+- Cars 3 (`0100744001588000`): a reader of Octane's indexed ZIPs, and fence commands kept in the game's control memory, which is host work.
+- Ace Angler (`01007C50132C8000`): a reader of Unity bundles inside CRI CPK archives, whose type trees come from other files. That reader serves many games here, so it needs one of their dumps to prove nothing else changes.
+- LUNAR Remastered Collection (`0100DCD01E9EE000`, two requests): its CPK archives are read here. Each of its two games overwrites its own blend states and needs two instructions changed, and the launcher starts them as programs of their own; neither can be checked without the game.
+- Plants vs. Zombies: Battle for Neighborville (`0100C56010FD8000`, three requests): a rewriter form and a change in the shader chain, both of which prepare every game again.
+- LEGO Harry Potter Collection (`010052A00B5D2000`, two requests): a decoder of LZHAM, native code in the app, and a depth mode that outlives a second `nvnDeviceInitialize`.
+- Kingdom Come: Deliverance (`0100650018FE0000`, one request): a reader of its Oodle ZIPs, a 39-bit memory layout and host changes.
+- Wargroove (`01000F0002BB6000`) and Wargroove 2 (`0100AD401A2F0000`), one request each: their asset packs are encrypted with a key taken from the game's code. Not done here on purpose.
+- Sniper Elite V2 Remastered and Crypt Custodian (one request each), and the most asked for of the rest (FIFA 19, Attack on Titan 2, NARUTO Storm 2 and 4, EARTH DEFENSE FORCE 4.1, Capcom Fighting Collection 2): no open project has a profile. The build IDs, the module list and the memory layout can only be read from the game: a player's own survey is needed first.
+- NES Classics (`0100D870045B6000`): a call of the controller bus.
+- Pokémon FireRed (a texture pool of 2^20 entries), Pokémon Friends (account and add-on calls), DOOM (2016), Clubhouse Games, Street Fighter 30th, Tomb Raider I-III and IV-VI: host or rewriter work, not started.
 - Older versions of games we have in a newer one (Atelier Ryza 1.0.0, Bayonetta 1.0, Metroid Dread 1.0.0, NieR 1.0.2, High On Life 1.0.0, It Takes Two 1.0.2 in peanuts-kits; 16 more in nxnative): the free update is the version our tables were made from.
 - Borderlands: Game of the Year Edition 1.0.2: peanuts-kits and nxnative give `main` build IDs that differ in one digit (`...7868078d...` and `...7860078d...`). Ours is nxnative's, whose author ran the game; no dump here to settle it.
