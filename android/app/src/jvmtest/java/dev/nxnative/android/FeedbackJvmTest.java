@@ -139,6 +139,22 @@ public final class FeedbackJvmTest {
             int now = 0; for (String nq : gotAll.split("\n")) if (!nq.matches(".*(build 3decker|boot \\d+|the host exits|sound, shaders|lines not sent|the end of the log).*") && !nq.trim().isEmpty()) { now++; }
             System.out.println("lognew\t" + now + " " + gotAll.contains("no memory pool given") + " " + gotAll.contains("save commit: 1 of 2") + " " + gotAll.contains("that address is") + " " + gotAll.contains("driver: turnip") + " " + !gotAll.contains("copy over a new") + " " + gotAll.contains("more technical lines are in the phone's log")
                     + " " + gotAll.contains("boot 0\n") + " " + gotAll.contains("boot 99\n") + " " + gotAll.contains("the host exits"));
+            // 3DECKER-NX: each kind of new line taken out of logKinds stays on the phone, and only that kind; the lines every version sent stay
+            String[][] kinds = {{"hang", "GPU hang: that address is"}, {"driver", "driver: turnip"}, {"save", "save commit: 1 of 2"}, {"memory", "no memory pool given"}, {"other", "its stamp renewed"}};
+            StringBuilder few = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n[dm] [vk] shader parts cache: its stamp renewed (1 of 2)\n");
+            for (int i = 0; i < 100; i++) few.append("[dm] boot ").append(i).append('\n');
+            few.append("[dm] [vk] driver: turnip Mesa driver (Mesa 27.0.0), driver ID 18\n[dm] [RED] nvnTextureBuilderSetStorage: no memory pool given (x)\n[dm] [RED] save commit: 1 of 2 saves committed together were written, a was not\n")
+                    .append(H).append("no progress; fence 9 not reached in 6.0 s\n").append(H).append("that address is in a pool given back\n").append(H).append("the host exits\n");
+            java.nio.file.Files.write(log.toPath(), few.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String allKinds = Feedback.logKinds; StringBuilder sw = new StringBuilder("logkinds\t");
+            for (int off = -1; off <= kinds.length; off++) {   // none out, one out, all out
+                StringBuilder in = new StringBuilder(); for (int k = 0; k < kinds.length; k++) if (k != off && off < kinds.length) in.append(kinds[k][0]).append(' ');
+                Feedback.logKinds = in.toString();
+                String got = Feedback.logExcerpt(log); boolean ok = got.contains("no progress; fence 9") && got.contains("the host exits") && got.contains("boot 99");
+                for (int k = 0; k < kinds.length; k++) ok &= got.contains(kinds[k][1]) == (k != off && off < kinds.length);
+                sw.append(ok).append(off < kinds.length ? " " : "");
+            }
+            Feedback.logKinds = allKinds; log.delete(); System.out.println(sw);
             // spam (report #65): a block of six lines repeated hundreds of times, with logcat time/pid prefixes, between the useful lines
             StringBuilder m = new StringBuilder("[nxlaunch] build 3decker-nx-1.5.5\n");
             for (int i = 0; i < 100; i++) m.append("[dm] boot ").append(i).append('\n');

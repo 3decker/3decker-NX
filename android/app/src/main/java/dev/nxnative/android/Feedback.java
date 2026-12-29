@@ -62,6 +62,23 @@ final class Feedback {
     private static final Pattern HANG_GOOD = Pattern.compile("\\bGPU hang: (?:recorded before: frame |breadcrumb \\d+ \\(written out of order\\)|[0-9a-f]{16}'s (?:queue|tree) at )");
     private static final Pattern HANG_REST = Pattern.compile("\\bGPU hang: (?:breadcrumb \\d+ \\(|what was recorded from submission |submission \\d+ part \\d+: |  node \\d+: |\\d+ dispatches and groups of draws from )");
 
+    /** 3DECKER-NX: the kinds of these lines that go with a report. A word taken out of here keeps that kind on the phone, every line of it: hang (what the GPU was doing at a hang; that it
+     *  hung and in which submission goes as before), driver (DRIVER), save (saves' errors and waits), memory (memory pools and copies), other (the rest of NEW_RED and NEW_REST) */
+    static String logKinds = "hang driver save memory other";   // not final: the tests take words out
+    private static final Pattern KIND_SAVE = Pattern.compile("\\[RED\\] save commit: |user's save has |\\bthe save (?:is still in use |.* is in use \\(a backup|was free after )|\\bfs rename to a read-only");
+    private static final Pattern KIND_MEMORY = Pattern.compile("no memory pool given |read through a copy|in one piece of memory: |lies across parts of |\\] copy over a new texture: |\\] texture pool slots: ");
+
+    /** The kind of a line (logKinds' words), null for one that is none of them */
+    static String kind(String l) {
+        if (l.contains("GPU hang: ")) return HANG_BEST.matcher(l).find() || HANG_GOOD.matcher(l).find() || HANG_REST.matcher(l).find() ? "hang" : null;
+        if (DRIVER.matcher(l).find()) return "driver";
+        if (!NEW_RED.matcher(l).find() && !NEW_REST.matcher(l).find()) return null;
+        return KIND_SAVE.matcher(l).find() ? "save" : KIND_MEMORY.matcher(l).find() ? "memory" : "other";
+    }
+
+    /** Whether this line stays on the phone: of a kind that logKinds does not name */
+    private static boolean stays(String l) { String k = kind(l); return k != null && !java.util.Arrays.asList(logKinds.split(" ")).contains(k); }
+
     /** Of these lines, the ones past max of the new kinds: the least useful, and the later of two alike */
     static java.util.List<Integer> newLeftOut(java.util.List<String> lines, int max) {
         java.util.List<java.util.List<Integer>> rank = new java.util.ArrayList<>(); for (int i = 0; i < 4; i++) rank.add(new java.util.ArrayList<>());
@@ -225,6 +242,7 @@ final class Feedback {
             java.util.List<String> got = new java.util.ArrayList<>();
             for (String raw; ; ) {
                 raw = r.readLine();
+                if (raw != null && stays(raw)) continue;   // 3DECKER-NX: logKinds
                 if (raw == null) rep.finish(got); else rep.add(raw, got);
                 for (String l : got) {
                 if (l.contains("[dm] CRASH")) {
