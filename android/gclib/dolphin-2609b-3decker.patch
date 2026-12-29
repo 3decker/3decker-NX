@@ -1231,6 +1231,18 @@ index 9b7d2cb..150ba19 100644
  }
  
  void MarioKartGPCommon_IOAdapter::HandleGenericOutputsChanged(std::span<const u8> bits_set,
+diff --git a/Source/Core/Core/PowerPC/JitArm64/JitAsm.cpp b/Source/Core/Core/PowerPC/JitArm64/JitAsm.cpp
+index a65fd33..38ecd74 100644
+--- a/Source/Core/Core/PowerPC/JitArm64/JitAsm.cpp
++++ b/Source/Core/Core/PowerPC/JitArm64/JitAsm.cpp
+@@ -240,6 +240,7 @@ void JitArm64::GenerateAsm()
+   GenerateCommonAsm();
+ 
+   FlushIcache();
++  m_far_code.FlushIcache();
+ }
+ 
+ void JitArm64::GenerateCommonAsm()
 diff --git a/Externals/libadrenotools/src/driver.cpp b/Externals/libadrenotools/src/driver.cpp
 index 4ddee4a..b59b887 100644
 --- a/Externals/libadrenotools/src/driver.cpp
