@@ -91,6 +91,7 @@ final class PackZip {
     static boolean exported(String rel) {
         if (rel.equals(LAYER) || rel.startsWith(LAYER + "/")) return false;
         String name = rel.substring(rel.lastIndexOf('/') + 1);
+        if (rel.startsWith(".rewrite-") || rel.contains("/.rewrite-") || rel.equals(Pack.SWAPPING)) return false;   // a new rewrite not in the pack yet, and the mark of its swap (scripts/pack_android.py)
         return !name.endsWith(".tmp") && !name.endsWith(PARTIAL) && !name.equals(BUILDING);
     }
 

@@ -623,6 +623,14 @@ public final class GameListJvmTest {
                 + "\nsource_build\trtld=" + id(19) + "\n").getBytes(StandardCharsets.US_ASCII), java.nio.file.StandardOpenOption.APPEND);
         pack = Pack.read(pack.dir);
         check(initial.profile.buildKey.equals(pack.generatedKey()) && BuildCheck.build(pack, dump).ok(), "all source modules identify the pack, including the unloaded rtld");
+        for (String m : pack.modules) write(new File(pack.dir, m + ".android.key"), "k");
+        write(new File(pack.dir, ".rewrite-" + pack.modules[0] + "/" + pack.modules[0] + ".patched.bin"), "new");
+        check(pack.modules.length > 0 && pack.unfinishedModule() == null, "a rewrite beside the old code leaves it whole");
+        File swapping = new File(pack.dir, Pack.SWAPPING);
+        write(swapping, "");
+        check(pack.modules[0].equals(pack.unfinishedModule()), "code that is being replaced is not whole");
+        Files.delete(swapping.toPath());
+        check(pack.unfinishedModule() == null, "and is again once it is all there");
         File stamp = new File(new File(initial.profile.gamesDir, tid), "split.tsv");
         write(stamp, "game\t" + tid + "\ninputs\t123456abcdef\ncount\t3\n");
         check(Pack.profileFor(pack.dir, tid).shaderTotal == 3 && Profile.of(tid).shaderInputs.isEmpty(), "shader metadata belongs only to its build");

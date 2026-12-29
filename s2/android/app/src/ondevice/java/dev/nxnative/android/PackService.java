@@ -1050,6 +1050,7 @@ public final class PackService extends Service {
         int cores = Runtime.getRuntime().availableProcessors();
         int workers = PackPolicy.workers(cores - 2, thermal);   // heat: one worker, never a pause (PackPolicy)
         PackEngine.setenv("DM_GAME", j.titleId());
+        PackEngine.setenv("NX_GAME_RECORD", ExitWatch.record(this).getPath());   // the rewrite puts its new code in when no game runs (pack_android.py swap_in)
         PackEngine.setenv("DM_REWRITE_J", String.valueOf(PackPolicy.workers(Math.min(4, cores), thermal)));   // native scan threads, one on a hot start
         PackEngine.setenv("NX_PACK_JOBS", String.valueOf(workers));
         PackEngine.setenv("J", s.equals("split") ? "1" : String.valueOf(workers));   // the split's J is its process pool: 1 = in this process

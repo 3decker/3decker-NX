@@ -1156,6 +1156,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     // After a shader update the quota scan can visit thousands of files. Keep focus and input
     // responsive, but finish cleanup before opening the save or starting the host and its watcher.
     private boolean layerStarted, layerReady;
+    private static final int SWAP_WAIT_MS = 30_000;
 
     private void prepareLayer(String id, File packDir, File temp) {
         if (layerStarted) return;
@@ -1164,6 +1165,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         boolean enabled = ShaderLibs.layerCovers(id, Prefs.layerEnv(this, id));
         new Thread(() -> {
             try {
+                // An update may be replacing the pack's code (renames, a moment). This game's record is written (ExitWatch.game), so none starts from here on
+                for (long end = android.os.SystemClock.elapsedRealtime() + SWAP_WAIT_MS; Pack.swapping(packDir); android.os.SystemClock.sleep(100))
+                    if (android.os.SystemClock.elapsedRealtime() > end) throw new IllegalStateException(PackCheck.unfinished("main"));
                 File root = LayerDir.resolve(packDir, temp);
                 boolean stale = LayerPending.clearStale(root, System.currentTimeMillis());
                 String tidy = LayerDir.tidy(root, BuildConfig.NX_DMSH_VK_CHAIN);

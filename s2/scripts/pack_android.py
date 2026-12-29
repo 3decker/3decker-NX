@@ -641,7 +641,7 @@ def game_running():
     if rows.get('state') != 'running' or not rows.get('pid', '').isdigit(): return False
     try: name = Path('/proc', rows['pid'], 'cmdline').read_bytes()
     except OSError: return False   # that process is gone
-    return name.split(b'\0')[0].endswith(b':game')
+    return name.split(b'\0')[0].endswith((b':game', b':game_s2'))   # 3DECKER-NX: _s2, this engine's game process inside our app (android/s2lib/import_s2.py)
 
 
 def swap_in(out, parts, coll=None):

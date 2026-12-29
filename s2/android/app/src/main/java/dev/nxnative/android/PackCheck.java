@@ -34,15 +34,20 @@ final class PackCheck {
     static BuildCheck.Mod mod(File game, String version, String m) { return BuildCheck.mod(game, version, m); }
 
     /**
-     * null when the pack's code can be started with the game folder, else why not: a module whose rewrite did not finish (no key file: Pack.unfinishedModule),
+     * null when the pack's code can be started with the game folder, else why not: code that is being replaced or was cut short in it (Pack.unfinishedModule),
      * a job rewriting this pack's code now or stopped while it did (the job beside the dump, or the one the launcher shows), or code of another game build (build)
      */
     static String blocking(Context c, Pack p, File game) {
         String m = p.unfinishedModule();
-        if (m != null) return "The pack's game code is unfinished (" + m + ".android.key is missing: an update of the pack was stopped part way). Prepare again finishes it (a few minutes; shaders are kept).";
+        if (m != null) return unfinished(m);
         Job j = rewriting(c, p.dir, game, p.titleId);
         if (j != null) return "The pack's game code is being rewritten (" + j.name() + ": " + j.statusText(false) + "). Let preparing finish first.";
         return NxPlayback.build(c, p, game).message;
+    }
+
+    /** What the player reads when module m's code is not whole (GameActivity says it too, when the code is replaced as the game starts) */
+    static String unfinished(String m) {
+        return "The pack's game code is unfinished (" + m + ".android.key is missing: an update of the pack was stopped part way). Prepare again finishes it (a few minutes; shaders are kept).";
     }
 
     /** The job that is rewriting the code of this pack folder or stopped while it did (its rewrite step is running in job.json), else null */

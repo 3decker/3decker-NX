@@ -286,11 +286,18 @@ final class Pack {
         return p != null && p.generated ? null : ShaderLibs.legacy(dir, titleId, BuildConfig.NX_DMSH_VK_CHAIN);
     }
 
+    /** In the pack while scripts/pack_android.py replaces its code (swap_in: only renames, once every module is rewritten beside the old code) */
+    static final String SWAPPING = ".swapping";
+
+    static boolean swapping(File dir) { return new File(dir, SWAPPING).exists(); }
+
     /**
-     * The first module whose code is unfinished: its &lt;module&gt;.android.key is missing (scripts/pack_android.py removes it before a rewrite and writes it last,
-     * after the module's files went in by rename), so its patched.bin and tables may be of two rewrites. null when every module has its key
+     * The first module whose code is unfinished: the code is being replaced now or was cut short in it (SWAPPING), or its &lt;module&gt;.android.key is missing
+     * (removed before its files go in and written last), so its patched.bin and tables may be of two rewrites. null when every module is whole: also while a new
+     * rewrite is made beside it, which leaves this code alone until it is complete
      */
     String unfinishedModule() {
+        if (modules.length > 0 && swapping(dir)) return modules[0];
         for (String m : modules) if (!new File(dir, m + ".android.key").isFile()) return m;
         return null;
     }

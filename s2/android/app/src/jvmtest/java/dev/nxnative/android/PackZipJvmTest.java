@@ -121,6 +121,7 @@ public final class PackZipJvmTest {
                     "shaders/layered.txt"))), "the export holds the pack without its shader layer and half-written files: " + names);
         }
         check(PackZip.exported("shaders/v-x/dmsh_vk.lib") && !PackZip.exported("shaders/layer") && !PackZip.exported("shaders/layer/built.tsv") && !PackZip.exported("a.partial"), "exported()");
+        check(!PackZip.exported(".rewrite-main/main.patched.bin") && !PackZip.exported(".swapping") && PackZip.exported("main.patched.bin"), "a rewrite that is not in the pack yet stays out of its export");
     }
 
     static void slip(File t) throws Exception {

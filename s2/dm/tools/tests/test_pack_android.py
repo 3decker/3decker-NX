@@ -187,11 +187,21 @@ class Swap(unittest.TestCase):
             self.assertFalse(pack_android.game_running(), 'no game ever ran')
             rec.write_text('v=1\ntitle=0\npid=12\nstate=running\n')
             self.assertTrue(pack_android.game_running())
+            name[0] = b'dev.threedecker.nx:game_s2\0'; self.assertTrue(pack_android.game_running(), 'this engine inside 3decker-NX')
             name[0] = b'another.app\0'; self.assertFalse(pack_android.game_running(), 'the number belongs to another process')
             name[0] = None; self.assertFalse(pack_android.game_running(), 'it crashed')
             name[0] = b'dev.asterwake.android:game\0'
             rec.write_text(rec.read_text() + 'state=stopped\n'); self.assertFalse(pack_android.game_running())
         self.assertFalse(pack_android.game_running(), 'a desktop has no record')
+
+    def test_the_app_takes_part_in_the_swap(self):
+        """3DECKER-NX: the two halves the phone's side has to do: the pack step gets the game's record, and a game that starts looks for the mark first"""
+        src = Path(__file__).resolve().parents[3] / 'android/app/src'
+        def java(rel): return (src / rel).read_text(encoding='utf-8')
+        self.assertIn('setenv("NX_GAME_RECORD", ExitWatch.record(this).getPath())', java('ondevice/java/dev/nxnative/android/PackService.java'))
+        self.assertIn(f'SWAPPING = "{pack_android.SWAPPING}"', java('main/java/dev/nxnative/android/Pack.java'))
+        game = java('main/java/dev/nxnative/android/GameActivity.java')
+        self.assertLess(game.index('ExitWatch.game(this'), game.index('Pack.swapping(packDir)'), 'the record is there before the game looks')
 
 
 class Builds(unittest.TestCase):
