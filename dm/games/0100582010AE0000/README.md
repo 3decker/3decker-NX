@@ -38,6 +38,14 @@ The [function matcher](../../../peanuts-docs/reference/rewriter.md#function-matc
 
 On an M4 Pro with the windowed Mac host and Metal HUD, the “Look around” interaction went from **30.0 fps** (450 frames) to **59.5 fps** (893 frames in 15 seconds, frames 7016–7908, six missed presents). Median frame time fell from 33.31 to 16.67 ms. The longest frame took 88 ms. Two spikes above 650 draws around the transition into the submarine were 18.2 seconds apart at 30 fps and 17.9 seconds apart at 60 fps. The right stick still cleared the prompt. No missing shaders were reported.
 
+## The sockets it never got (3decker-NX)
+
+`DM_NET_LOCAL_UDP` was on for this game and did nothing: the engine makes its two wake-up sockets with `nn::socket::Socket(int, int, int)`, and that one entry point (`hle_offline.c`) did not ask `net_localudp.h`; every other call did. The log said so: `[asked] socket call refused (plain) 1` at the start with the option on, and never the line `a datagram socket inside this process`. Without them the engine runs with an empty socket manager, whose thread spins and whose game starts all fail ([CryNetwork](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#so_no_offload-and-so_no_ddp-are-accepted), found by nxnative on Crysis 3 Remastered).
+
+No log of this game shows it (#3160 stopped itself earlier, over command memory); it has the same socket manager as Crysis 3 Remastered (nxnative's services page), so the same correction applies to it.
+
+Corrected: that call makes the socket, `GetLastErrno` gives the real error while the option is on ("try again" on an empty socket, no longer "the network is down"), and `Shutdown` takes such a socket. `test_net_local_udp.py` repeats the engine's start through these calls. **Not run on a phone**, and whether it also ends each stopped picture in the reports is not known: the freeze under Open or the one below can be behind some. A new log should have `own UDP socket` in `[asked]`, no `socket call refused (plain)`, and `Network` far from 1000 ms/s. The option "Local network stand-in" turned off gives the earlier behaviour back.
+
 ## Command memory (3decker-NX)
 
 Report #3160 (1.9.4, Adreno 750) closed on loading the campaign with `nn::diag` abort. Its backtrace is `sdk+0x144f18` (the abort), `main+0x2f70574`, two host frames, `main+0x2e16b80`; the host frames are `cmd_cb_call` in `hle_nvn.c` (read in that version's library), so `main+0x2f70574` is inside the game's callback for more command memory. The callback slept for some time and then stopped the game.

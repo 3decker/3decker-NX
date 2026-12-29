@@ -32,6 +32,8 @@ Bring-up on Android: boots to the menus, Create Avatar and fights on the New Yor
 ## Open
 
 - Movies (MP4 through NintendoSDK_movie), CRIWARE sound and longer play not checked yet; frame rate beyond the first stage not measured.
+- **Black screen in some phones (3decker-NX), cause not known.** Reports #3464, #3469 (Adreno 735) and #3923 (Mali-G57). It is not a wait: the game draws at 24 to 30 fps until the player stops it, and #3464 says that the opening does not appear while its music plays. Both Adreno logs run a pack made by app 1.8.3. A new log settles whether the movie is the black part: `[asked]` counts `movie picture` and `movie packet with no picture`, with the time of the last one. Pictures made and nothing seen is drawing; packets without a picture is the decoder.
+- **Slow (3decker-NX):** in #3439, #3590 and #3628 (Mali-G615, 7 to 16 fps) the GPU is busy 38 to 59 ms a frame at the median and up to 119 ms, at resolution 1x. Also no wait; a lower resolution (0.75x or 0.5x) is what a player can try.
 
 ## Found on this game
 
