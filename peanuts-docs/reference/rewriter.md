@@ -265,6 +265,14 @@ To enroll a cut for any game's own module:
 - **Prepared games:** none prepares again. Only a window that holds a `ret` or a `br` is looked at, and `site_window` refuses both, so every module it changes had stopped before; the earlier `patch_nso.py` is in `dm/tools/rewriter_equiv`.
 - **Check:** `dm/tools/tests/test_split_window.py` (`SplitWindow`), on synthetic modules. Not tested with the game.
 
+### An unwind header without a search table
+
+- **Symptom:** Night in the Woods 1.0.2 (`0100921006A04000`, SDK 3.5.2) stops at the start of the conversion: `KeyError: 15`.
+- **Cause:** its `.eh_frame_hdr` is the 8 bytes that point to `.eh_frame`; the encodings of the count and of the table are 0xff (omitted), and the reader took the count's encoding from its list of formats.
+- **Fix:** `nso_code.table_omitted`: the function starts come from the `.eh_frame` records themselves (`_frame_entries`, after seedds/nxnative `42cb2855`), without the records the linker leaves of functions it dropped (a zero displacement, offset 0, an empty range).
+- **Prepared games:** none prepares again. The new reading is only for a header whose count is omitted, which always stopped; a header with a count and no table is still read as empty, as before. The earlier `patch_nso.py` and `nso_code.py` are in `dm/tools/rewriter_equiv`.
+- **Check:** `dm/tools/tests/test_split_window.py` (`NoSearchTable`): the rewritten text equals that of the same module with its table. Not tested with the game.
+
 ### Loaded method-pointer tail call before an error block
 
 - **Symptom:** `jump table 53e9c` while rewriting Warm Snow 2.1.4's Unity IL2CPP `main`, or `jump table 108bb70` on Ori and the Blind Forest: Definitive Edition.

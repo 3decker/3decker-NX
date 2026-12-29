@@ -874,7 +874,11 @@ starts = set()
 # for Pokemon Brilliant Diamond) has no function starts to read; the bytes at ehs are then MOD0 itself and reading them as a table stopped the rewrite
 # (KeyError: 15). func_range() works without starts
 import nso_code
-if struct.unpack_from('<i', IMG, m0 + 16)[0] != struct.unpack_from('<i', IMG, m0 + 20)[0]:
+if struct.unpack_from('<i', IMG, m0 + 16)[0] == struct.unpack_from('<i', IMG, m0 + 20)[0]: pass
+elif IMG[ehs + 2] == 0xFF:   # 3DECKER-NX: the header omits its count and table (Night in the Woods; KeyError: 15 before): the starts from the .eh_frame records themselves
+    starts = {pc for pc, _ in nso_code.fde_table(IMG)}
+    assert starts, 'eh_frame_hdr omits its table and no unwind record could be read'
+else:
     _, penc, cenc, tenc = IMG[ehs:ehs + 4]
     o = ehs + 4
     _, s = rd(o, penc); o += s

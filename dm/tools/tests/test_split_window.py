@@ -1,4 +1,5 @@
-"""3DECKER-NX: an exclusive window the code reaches its store of through a b over another block (Plants vs. Zombies: Battle for Neighborville). Synthetic modules through the real rewriter; no game files"""
+"""3DECKER-NX: two forms the rewriter stopped on: an exclusive window the code reaches its store of through a b over another block (Plants vs. Zombies: Battle for Neighborville), and an
+eh_frame_hdr that omits its search table (Night in the Woods). Synthetic modules through the real rewriter; no game files"""
 import os
 from pathlib import Path
 import struct
@@ -12,6 +13,7 @@ from capstone import Cs, CS_ARCH_ARM64, CS_MODE_ARM
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_nso import make_nso  # noqa: E402
 from test_nso_match import image, RET  # noqa: E402
+import nso_code  # noqa: E402
 
 TOOLS = Path(__file__).resolve().parents[1]
 NOP, START = 0xd503201f, 0x100
@@ -94,6 +96,38 @@ class SplitWindow(Rewrites):
     def test_a_block_that_falls_into_the_tail_still_stops(self):
         run, _ = self.rewrite(image({START: words(0x128, [NOP])}))
         self.assertNotEqual(run.returncode, 0); self.assertNotIn('split exclusive', run.stdout)
+
+
+class NoSearchTable(Rewrites):
+    """image()'s .eh_frame with its header cut to the 8 bytes that point to it, as Night in the Woods 1.0.2's"""
+    FNS = {0x100: [0xaa1203e0, NOP, RET], 0x140: [NOP, RET]}
+
+    def tableless(self, dead=True):
+        raw = image(self.FNS)
+        records = [(0, None)] + [(s, 4 * len(w)) for s, w in sorted(self.FNS.items())]
+        if dead: records += [('self', 16), ('zero', 16), (0x140, 0)]   # records the linker left of functions it dropped
+        raw[0x3000:0x3300] = bytes(0x300)
+        struct.pack_into('<ii', raw, 0x30, 0x3000 - 0x20, 0x3008 - 0x20)
+        raw[0x3000:0x3004] = bytes((1, 0x1b, 0xff, 0xff)); struct.pack_into('<i', raw, 0x3004, 4)
+        cie = 0x3008; struct.pack_into('<II', raw, cie, 16, 0); raw[cie + 8:cie + 17] = b'\x01zR\0\x04\x78\x1e\x01\x1b'
+        o = cie + 20
+        for pc, n in records[1:]:
+            field = o + 8
+            struct.pack_into('<IIiI', raw, o, 16, o + 4 - cie, {'self': 0, 'zero': -field}.get(pc, pc if isinstance(pc, str) else pc - field), n); o += 20
+        return raw
+
+    def test_functions_come_from_the_records(self):
+        self.assertEqual(nso_code.fde_ranges(self.tableless()), [(0x100, 0x10c), (0x140, 0x148)])
+        self.assertTrue(nso_code.table_omitted(self.tableless())); self.assertFalse(nso_code.table_omitted(image(self.FNS)))
+
+    def test_the_rewrite_is_the_one_of_the_same_module_with_its_table(self):
+        a, out_a = self.rewrite(self.tableless()); b, out_b = self.rewrite(image(self.FNS))
+        self.assertEqual((a.returncode, b.returncode), (0, 0), a.stderr + b.stderr)
+        self.assertEqual((out_a / 'main.patched.bin').read_bytes()[0x100:0x1000], (out_b / 'main.patched.bin').read_bytes()[0x100:0x1000])
+
+    def test_an_empty_header_and_a_short_one_are_read_as_before(self):
+        raw = self.tableless(); struct.pack_into('<ii', raw, 0x30, 0, 0); self.assertEqual(nso_code.fde_table(raw), [])   # MOD0 itself (a mod's own subsdk)
+        raw = image(self.FNS); raw[0x3003] = 0xff; self.assertEqual(nso_code.fde_table(raw), [])   # a count without a table
 
 
 if __name__ == '__main__': unittest.main()
