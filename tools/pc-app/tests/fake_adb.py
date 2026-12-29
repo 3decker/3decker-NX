@@ -4,13 +4,15 @@ push-pack.py, prep.ps1 and steps.py ask, writes every command to <phone>/log.txt
 <phone>/state.json: devices (lines of `adb devices`), version, app (installed), free_kb, slow (seconds a MiB of a copy takes), opened (the app was started once, so its
 files folder is there), cut and cut_pack (the .nup's copy, or the pack's, stops half way: lost = the cable, for good; back = the phone is there again; space; denied; odd),
 fs (whom a copied file belongs to and what chmod does: shell = the shell user, chmod works, as on a Galaxy Z Fold 6; made_up = the storage says the app's own user and chmod
-does nothing, as sdcardfs; stuck = the shell user and chmod does nothing; mute = stat says nothing), noname (mv refuses this many times). Owners and modes are in <phone>/modes.json;
+does nothing, as sdcardfs; stuck = the shell user and chmod does nothing; mute = stat says nothing), noname (mv refuses this many times), nodata (the shell may not look into Android/data), second (another phone is there once something was copied),
+flick (a short cut of the connection, the phone is there again at once: perm = the chmod and the listing of the copy, chmod = only the chmod, swap = after the swap, swap_gone = the
+same and the phone stays away, after = all from the first look at the old pack on), clean (what deletes main.bin from the copy: at the chmod, or late = between the last look and the swap). Owners and modes are in <phone>/modes.json;
 a folder of the phone that has a file named .locked cannot be emptied by adb (the app's own files), but it can be renamed"""
 import json, os, re, shlex, shutil, sys, time
 from pathlib import Path
 
 PHONE = Path(os.environ['NX_FAKE_PHONE'])
-S = {'devices': ['PHONE1\tdevice'], 'version': '2.0.3', 'app': 'dev.threedecker.nx.test', 'free_kb': 90000000, 'slow': 0, 'opened': True, 'cut': '', 'cut_pack': '', 'fs': 'shell', 'noname': 0}
+S = {'devices': ['PHONE1\tdevice'], 'version': '2.0.3', 'app': 'dev.threedecker.nx.test', 'free_kb': 90000000, 'slow': 0, 'opened': True, 'cut': '', 'cut_pack': '', 'fs': 'shell', 'noname': 0, 'nodata': False, 'second': False, 'flick': '', 'clean': ''}
 if (PHONE / 'state.json').is_file(): S.update(json.loads((PHONE / 'state.json').read_text(encoding='utf-8')))
 ALLOWED = ('/sdcard/3decker-NX/Games/Switch', f'/sdcard/Android/data/{S["app"]}/files/packs/', f'/sdcard/Android/data/{S["app"]}/files/s2/packs/')
 
@@ -24,9 +26,10 @@ TITLE_END = tuple('0123456789ABCDEF')   # a pack's own name, not .partial or .re
 def keep(): (PHONE / 'modes.json').write_text(json.dumps(MODES), encoding='utf-8')
 def under(p, top): return p == top or p.startswith(top + '/')
 def made(p, folder): MODES[p] = [APP, 'drwxrws---' if folder else '-rw-rw----'] if S['fs'] == 'made_up' else [SHELL, 'drwxrws---' if folder else '-rw-rw----']; keep()
-def stop(why): print('fake adb: ' + why, file=sys.stderr); sys.exit(1)
+def stop(why): print('fake adb: ' + why, file=sys.stderr); sys.exit(3)
 def say(why): print(why, file=sys.stderr); sys.exit(1)
-def there(p): return p == APP_FILES and S['opened'] or at(p, False).exists()
+def there(p): return not (S['nodata'] and p.startswith('/sdcard/Android/data')) and _there(p)
+def _there(p): return p == APP_FILES and S['opened'] or at(p, False).exists()
 
 
 def at(p, write=True):
@@ -84,6 +87,13 @@ def sh(c):   # one simple command -> whether it worked
     if a[0] == 'find' and a[2] == '-type' and a[4:6] == ['-exec', 'chmod']:
         for p in paths(a[1], a[3]): chmod(a[6], p)
         return True
+    if a[0] == 'find' and a[2:] == ['-type', 'f']: print('\n'.join(paths(a[1], 'f'))); return True
+    if a[0] == 'find' and a[2:7] == ['-type', 'f', '-exec', 'stat', '-c']:
+        for p in paths(a[1], 'f'): print(at(p, False).stat().st_size, p) if S['fs'] != 'mute' else print("stat: Unknown option 'c'", file=sys.stderr)
+        return True
+    if a[0] == 'ls':
+        if S['nodata']: print(f'ls: {a[1]}: Permission denied', file=sys.stderr)
+        return not S['nodata']
     if a[0] == 'find' and a[2:4] == ['-exec', 'stat']:
         for p in paths(a[1]): stat(p)
         return True
@@ -99,6 +109,29 @@ def sh(c):   # one simple command -> whether it worked
         for p in [p for p in MODES if under(p, a[-2])]: MODES[a[-1] + p[len(a[-2]):]] = MODES.pop(p)
         keep(); return True
     stop(f'REFUSED {c}')
+
+
+def ended(c):
+    """The command, and how it went, as phone.ps1 asks"""
+    code = 0
+    try: shell(c)
+    except SystemExit as e:
+        if e.code == 3: raise
+        code = e.code
+    print('nx-end', code or 0)
+
+
+def flick(c):
+    """The cut or the cleaner of state.json, at its command"""
+    F, C, part = S['flick'], S['clean'], '.partial' in c
+    if C == 'chmod' and part and '-type d' in c or C == 'late' and "' && mv '" in c: at(re.search(r"'([^']+\.partial)'", c)[1] + '/main.bin').unlink()
+    if F in ('perm', 'chmod') and part and 'chmod' in c or F == 'perm' and "stat -c '%u" in c: say('error: closed')
+    if F in ('swap', 'swap_gone') and "' && mv '" in c:
+        try: shell(c)
+        except SystemExit: pass
+        if F == 'swap_gone': (PHONE / 'lost').touch()
+        say('error: closed')
+    if F == 'after' and '.replaced' in c and at(APP_FILES + '/packs', False).is_dir() and not list(at(APP_FILES + '/packs', False).glob('*.partial')): say('error: closed')
 
 
 def shell(c):
@@ -123,13 +156,20 @@ def copy(s, t, how):
 
 a = sys.argv[1:]
 with open(PHONE / 'log.txt', 'a', encoding='utf-8') as f: f.write(shlex.join(a) + '\n')
+serial = a[1] if a[0] == '-s' else os.environ.get('ANDROID_SERIAL', '')
 if a[0] == '-s': a = a[2:]
+if S['second'] and (PHONE / 'files').is_dir():
+    S['devices'] = [*S['devices'], 'PHONE2\tdevice']
+    if not serial and a != ['devices']: say('error: more than one device/emulator')
 if (PHONE / 'lost').is_file():
     if a == ['devices']: print('List of devices attached'); print(); sys.exit()
     say("error: device 'PHONE1' not found")
 if a == ['get-state']: print(S['devices'][0].split('\t')[1])
 elif a == ['devices']: print('List of devices attached'); print('\n'.join(S['devices'])); print()
-elif a[0] == 'shell': shell(' '.join(a[1:]))
+elif a[0] == 'shell':
+    c = ' '.join(a[1:])
+    if c.endswith('; echo nx-end $?'): flick(c[:-16]); ended(c[:-16])
+    else: shell(c)
 elif a[0] == 'push':
     s, t = Path(a[1]), at(a[2])
     if s.is_dir():

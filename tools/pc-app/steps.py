@@ -186,7 +186,7 @@ class Prepare(Step):
             ('exactly one phone', 'phone'), ('is not installed on the phone', 'no_app'), ('is not a 3decker-NX APK', 'apk'), ('not a 3decker-NX APK', 'apk'), ('no Switch 2 side', 'no_profile'),
             ('MemoryError', 'memory'), ('No space left', 'disk_full'), ('cannot be read', 'game'), ('File is not a zip file', 'apk'), ('was not found', 'tools'), ("none of the profile's builds", 'game_version'))
 
-    def prep(self, args, tick=None):
+    def prep(self, args, tick=None, env=None):
         """prep.ps1 with the programs of this one -> its lines; raises Failed with the words of its last [RED] line"""
         said, self.log = [], None
         def line(s):
@@ -200,7 +200,7 @@ class Prepare(Step):
         if (RUNTIME / 'dotnet/dotnet.exe').is_file(): cmd += ['-Dotnet', RUNTIME / 'dotnet']
         if (RUNTIME / 'translators').is_dir(): cmd += ['-Translators', RUNTIME / 'translators']
         if v := tool('spirv-val.exe'): cmd += ['-SpirvVal', v]
-        code = self.program(cmd, line, tick=tick)
+        code = self.program(cmd, line, env=env, tick=tick)
         self.tail = '\n'.join(said[max([i for i, s in enumerate(said) if '[RED]' in s], default=max(0, len(said) - 5)):])   # the last [RED] line and what adb said with it
         if code:
             red = [s.split('[RED]', 1)[1].strip() for s in said if '[RED]' in s]
@@ -244,19 +244,20 @@ class Prepare(Step):
 
 
 class Send(Prepare):
-    LOST = re.compile(r"device '[^']*' not found|device (still )?(offline|connecting)|no devices/emulators|couldn't read from device|failed to read copy response|connection reset|error: closed", re.I)
-    WHY = (('the phone would not take it', 'version'), ('the app cannot read what was copied', 'no_access'), ('could not be deleted or renamed', 'cannot_delete'), ('has not been opened on the phone', 'open_app'),
-           ('is not installed on the phone', 'no_app'), ('exactly one phone', 'phone'))   # phone.ps1's words
+    LOST = re.compile(r"device '[^']*' not found|device (still )?(offline|connecting)|no devices/emulators|couldn't read from device|failed to read copy response|connection reset|error: closed|the phone stopped answering", re.I)
+    WHY = (('the phone would not take it', 'version'), ('the app cannot read what was copied', 'no_access'), ("does not show the apps' folders", 'no_access'), ('went missing on the phone', 'incomplete'), ('lost while the new pack was put in place', 'lost_swap'), ('could not be deleted or renamed', 'cannot_delete'), ('has not been opened on the phone', 'open_app'),
+           ('is not installed on the phone', 'no_app'))   # phone.ps1's words, each said only after the phone did answer
     SAID = (('No space left', 'phone_space'), ('Disk quota', 'phone_space'), ('Permission denied', 'phone_denied'), ('Operation not permitted', 'phone_denied'), ('Read-only file system', 'phone_denied'))
 
     def cause(self, serial, text, other='send'):
         """The code of a copy that stopped: "check the cable" (lost) only when the phone is not there any more, or adb's own words say that it went away"""
+        words = '\n'.join(l for l in text.splitlines() if not re.match(r'(\[RED\] )?adb (failed: adb |-s )|\+ adb ', l.strip()))   # not the command, which has the game's name in it
+        if why := next((c for w, c in self.WHY if w in words), None): return why
         try: state = self.adb('-s', serial, 'get-state', timeout=15)[1]
         except (OSError, subprocess.SubprocessError): state = 'device'   # adb does not answer: its earlier words decide
         if 'unauthorized' in state: return 'unauthorized'
         if state.splitlines()[-1:] != ['device']: return 'lost'
-        words = '\n'.join(l for l in text.splitlines() if not re.match(r'(\[RED\] )?adb (failed: adb |-s )|\+ adb ', l.strip()))   # not the command, which has the game's name in it
-        return next((c for w, c in (*self.WHY, *self.SAID) if w in words), None) or ('lost' if self.LOST.search(words) else other)
+        return next((c for w, c in self.SAID if w in words), None) or ('lost' if self.LOST.search(words) else other)
 
     def adb(self, *a, timeout=30):
         r = subprocess.run([str(adb_path()), *a], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout, stdin=subprocess.DEVNULL, creationflags=NO_WINDOW)
@@ -302,8 +303,10 @@ class Send(Prepare):
                 if s.startswith('== left: '): left.append(s)
                 keep(s)
             self.say = say
-            try: self.prep(['-Game', game, '-Apk', apk, '-Root', root, '-Out', pack, '-PushOnly'])
-            except Failed as e: raise Failed(self.cause(serial, self.tail, 'send' if e.code in ('prepare', 'disk_full') else e.code), e.detail) from None
+            try: self.prep(['-Game', game, '-Apk', apk, '-Root', root, '-Out', pack, '-PushOnly'], env={'ANDROID_SERIAL': serial})   # this phone, also when another is plugged in meanwhile
+            except Failed as e:
+                ours = e.code not in ('prepare', 'disk_full', 'phone', 'no_app') and 'adb failed' not in self.tail   # stopped before the phone was asked: the APK, the game, a tool
+                raise Failed(e.code if ours else self.cause(serial, self.tail, 'phone' if e.code == 'phone' else 'send'), e.detail) from None
             finally: self.say = keep
             return {'game': remote if send_game else '', 'left': bool(left)}
         except BaseException:

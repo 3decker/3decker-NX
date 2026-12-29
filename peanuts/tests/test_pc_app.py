@@ -309,8 +309,58 @@ class Steps(unittest.TestCase):
             self.ready(**state); (self.phone / 'refused').unlink(missing_ok=True)
             with self.subTest(state=state), self.assertRaises(steps.Failed) as c: self.send()
             self.assertEqual(c.exception.code, code); self.assertTrue((old / 'old.bin').is_file()); (self.phone / 'lost').unlink(missing_ok=True); self.assertNotIn(TITLE + '.replaced', self.LEFT)
-        for t in i18n.languages().values(): self.assertEqual([k for k in t if k.startswith('error_') and re.search('(?i)cable', t[k])], ['error_no_phone', 'error_lost'])
+        for t in i18n.languages().values(): self.assertEqual([k for k in t if k.startswith('error_') and re.search('(?i)cable', t[k])], ['error_no_phone', 'error_lost', 'error_lost_swap'])
         with mock.patch.dict(os.environ, FAKE_RED='Cannot find the game'): self.ready(); self.assertRaises(steps.Failed, self.send)
+
+    def stops(self, code, **state):
+        """The copy stops with that code, and the pack from before is as it was"""
+        old = self.old_pack(); self.ready(**state)
+        with self.assertRaises(steps.Failed) as c: self.send()
+        self.assertEqual(c.exception.code, code, c.exception.detail); self.assertEqual(sorted(p.name for p in old.iterdir()), ['old.bin', 'pack.tsv', 'shaders']); self.assertEqual(self.LEFT, [TITLE])
+        return '\n'.join(self.said)
+
+    def test_cut_at_the_check(self):
+        """The connection drops for a moment while the copy is opened to the app and checked: no answer is not "this phone cannot tell", nothing is swapped"""
+        self.assertNotIn('note: this phone does not say', self.stops('lost', flick='perm'))
+    def test_cut_at_the_chmod(self): self.assertNotIn('did not take the change of permissions', self.stops('lost', flick='chmod'))   # only there: the connection, not the phone's permissions
+
+    def test_copy_not_whole(self): self.stops('incomplete', clean='chmod')   # a file of the copy goes before the swap
+    def test_copy_not_whole_late(self): self.assertIn('The one from before was put back', self.stops('incomplete', clean='late'))   # and right before it
+    def test_copy_other_size(self):
+        real = steps.Send.program
+        def cut_file(s, cmd, line, **k):
+            def seen(l):
+                line(l)
+                if '-type d' in l: (self.phone / 'files' / (self.PACK + '.partial') / 'main.bin').write_bytes(b'')
+            return real(s, cmd, seen, **k)
+        self.ready(); (self.d / 'pack' / 'main.bin').write_bytes(b'whole')
+        with mock.patch.object(steps.Send, 'program', cut_file), self.assertRaises(steps.Failed) as c: self.send()
+        self.assertEqual(c.exception.code, 'incomplete'); self.assertEqual(self.LEFT, [])
+
+    def test_cut_at_the_swap(self):
+        """The phone did the swap and the answer was lost: asked again, it is in place, and that is what is said"""
+        self.old_pack(); self.ready(flick='swap'); self.assertFalse(self.send()['left']); self.assertEqual(self.LEFT, [TITLE]); self.assertTrue((self.phone / 'files' / self.PACK / 'main.bin').is_file())
+
+    def test_cut_at_the_swap_for_good(self):
+        self.old_pack(); self.ready(flick='swap_gone')
+        with self.assertRaises(steps.Failed) as c: self.send()
+        self.assertEqual(c.exception.code, 'lost_swap'); self.assertEqual(self.LEFT, [TITLE, TITLE + '.replaced'])   # what is sure is not known, so it is not said
+
+    def test_cut_after(self):
+        """The connection drops with the new pack in place: it is done, and the old one may have stayed"""
+        self.old_pack(); self.ready(flick='after'); self.assertTrue(self.send()['left']); self.assertTrue((self.phone / 'files' / self.PACK / 'main.bin').is_file())
+
+    def test_not_put_back(self):
+        """The swap failed and the old pack could not get its name back: not said that it did"""
+        old = self.old_pack(); self.ready(noname=2)
+        with self.assertRaises(steps.Failed): self.send()
+        text = '\n'.join(self.said); self.assertNotIn('was put back', text); self.assertIn('.replaced, and the app puts it back', text); self.assertFalse(old.exists()); self.assertEqual(self.LEFT, [TITLE + '.replaced'])
+
+    def test_second_phone(self):
+        """Another phone is plugged in once the copy began: it goes on with the one it began with"""
+        self.ready(second=True); self.send(); self.assertEqual(self.LEFT, [TITLE])
+
+    def test_hidden_data(self): self.ready(nodata=True); self.assertRaisesRegex(steps.Failed, '^no_access$', self.send)   # not "open the app once"
 
     def test_send_dry(self):
         self.old_pack(); before = self.on_phone(); self.ready()

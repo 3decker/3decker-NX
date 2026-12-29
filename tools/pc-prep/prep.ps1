@@ -131,7 +131,7 @@ function Invoke-Py([string[]]$a) {
     return ($json | ConvertFrom-Json)
 }
 
-. "$here\phone.ps1"   # Invoke-Adb, Get-Device, Push-Pack
+. "$here\phone.ps1"   # Invoke-Adb, Invoke-Phone, Get-Device, Push-Pack
 
 Say "== 3decker-NX PC prepare, $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 Say "python $py; dotnet $dotnetDir; spirv-val $SpirvVal"
