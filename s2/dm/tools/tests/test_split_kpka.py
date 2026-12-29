@@ -22,6 +22,7 @@ DATA = [bytes([i]) * BLOCK for i in (1, 2)]
 def pak(features, pairs=0):
     """One entry, stored: over two blocks of a block table (0x20), else right after the tables. Header, entry, hash table (0x40), block table, data"""
     table = struct.pack('<II', pairs, 0) + bytes(range(16)) * pairs if features & 0x40 else b''
+    table = bytes(4 * bool(features & 0x10) + 9 * bool(features & 4)) + table   # what those two features add comes first
     at = 16 + 0x30 + len(table); blocks = b''; where = (at, 0)   # the entry's offset field and attributes
     if features & 0x20:
         blocks = struct.pack('<II', BLOCK, 2) + b''.join(struct.pack('<Q', at + 24 + i * BLOCK | BLOCK << 42) for i in range(2)); where = (0, ss.KPKA_IN_BLOCKS)
@@ -45,6 +46,22 @@ class Kpka(unittest.TestCase):
 
     def test_hash_table_without_a_block_table(self):
         self.assertEqual(self.read(pak(0x40, 3)), b''.join(DATA))
+
+    def test_features_that_add_bytes_before_the_tables(self):
+        for features in (0x10, 4, 0x14, 0x30, 0x24, 0x74):
+            with self.subTest(features=features): self.assertEqual(self.read(pak(features, 2)), b''.join(DATA))
+
+    def test_an_encrypted_entry_table_is_named(self):
+        with mock.patch('builtins.print') as out, self.assertRaises(SystemExit) as stop: self.read(pak(0x28))
+        self.assertIn('encrypted', f'{stop.exception} {out.call_args_list}')
+
+    def test_an_entry_that_does_not_read_costs_itself(self):
+        sdf = fz.sdf(); bad = b'SDF\0' + struct.pack('<HH', 1, 1) + bytes(0x200); at = 16 + 2 * 0x30
+        d = struct.pack('<4sBBHII', b'KPKA', 4, 0, 0, 2, 0) + struct.pack('<6Q', 1, at, len(bad), len(bad), 0, 0) + struct.pack('<6Q', 2, at + len(bad), len(sdf), len(sdf), 0, 0) + bad + sdf
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / 'a.pak'; p.write_bytes(d); got = []
+            with mock.patch('builtins.print'): kind, why, n = ss.kpka_shaders(str(p), 'a.pak', ss.kpka_entries(str(p)), got)
+        self.assertEqual((kind, n), ('unreadable', 1)); self.assertIn('#' + '0' * 15 + '1', why); self.assertEqual(len(got), 2)
 
     def test_unknown_feature_is_refused(self):
         with self.assertRaises(SystemExit): self.read(pak(0xa0))

@@ -140,7 +140,7 @@ def build(kind, tid, version, game=None, extra=None, patch=False, wrong_id=False
         ex = {'main': b'NSO0' + bytes(60), 'main.npdm': npdm(tid)}
         add(nca([section(1, pfs0(sorted(ex.items()))), section(0, romfs(game))], tid, 0), 1)
         control = bytearray(0x4000)
-        for offset, value in [(0, b'Example Game'), (0x200, b'Example Publisher'), (0x3060, b'2.0.7')]:
+        for offset, value in [(0, b'Example Game'), (0x200, b'Example Publisher'), (0x3060, b'2.0.7'), (0x302C, struct.pack('<I', 0x10005))]:
             control[offset:offset + len(value)] = value
         files = {'control.nacp': control, 'icon_AmericanEnglish.dat': b'\xff\xd8\xff\xe0fixture\xff\xd9'}
         add(nca([section(0, romfs(files))], tid, 2), 3)

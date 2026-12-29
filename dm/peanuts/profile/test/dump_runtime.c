@@ -82,6 +82,8 @@ int main(int argc, char **argv) {
     printf("net_local_sockets=%d\n", (int)p->net_local_sockets);
     printf("movie_video_outputs=%d\n", (int)p->movie_video_outputs);
     printf("audio_follow_off=%d\n", (int)p->audio_follow_off);
+    printf("nvn_own_minor=%d\n", (int)p->nvn_own_minor);
+    printf("vk_row_align_one=%d\n", (int)p->vk_row_align_one);
     printf("ldn_device_disabled=%d\n", (int)p->ldn_device_disabled);
     printf("unorm_tie_rtne=%d\n", (int)p->unorm_tie_rtne);
     printf("gpu_floor_fixed=%d\n", (int)p->gpu_floor_fixed);

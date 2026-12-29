@@ -69,6 +69,17 @@ class Layer(unittest.TestCase):
         self.assertIn(f'{a}\t{a}', (prof / 'shader_pairs.tsv').read_text(encoding='utf-8'))
         self.assertGreater(len((prof / 'shader_pairs.tsv').read_text(encoding='utf-8').splitlines()), 17000)   # the game's own pairs stay
 
+    def test_requests_of_a_game_whose_search_found_nothing(self):   # split_android.py publish: header-only map, empty tables
+        p = self.d / 'games' / GAME; p.mkdir(parents=True)
+        (p / 'game.tsv').write_text(f'title_id\t{GAME}\nprovisional\t1\ngraphics\tnvn\nshader_groups\t\n')
+        (p / 'shader_map.tsv').write_text('package\tindex\tstage\tdm_ctl_sha16\tsource\n')
+        for n in ('shader_facts.tsv', 'shader_pairs.tsv', 'pso_pairs.tsv'): (p / n).write_text('')
+        g = type(self.game)(p); a = self.put(5, 1)
+        reqs, bad, pairs = L.read_requests(self.req, g)
+        self.assertEqual((list(reqs), bad), ([a], []))
+        pkg, profs = L.make_inputs(g, reqs, pairs, self.d / 'work')
+        self.assertEqual(len((profs / GAME / 'shader_map.tsv').read_text().splitlines()), 2); self.assertTrue((pkg / 'cs_req.bin').stat().st_size)
+
     def test_maxwell_requests(self):
         profile = self.d / '0100000000010000'
         profile.mkdir()

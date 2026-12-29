@@ -3,7 +3,7 @@ area	controles
 kind	arreglo
 status	en prueba
 tier	todas
-es	El movimiento de los controles de PlayStation y Nintendo se lee en la posición correcta. También si sus sensores tardan en aparecer. Si usabas Invertir movimiento para corregirlo, quítalo. La página Controles dice si tu control no da movimiento. En prueba.
-pt	O movimento dos controles de PlayStation e Nintendo é lido na posição certa. Também se os sensores demoram a aparecer. Se você usava Inverter movimento para corrigir, desligue. A página Controles diz se o seu controle não dá movimento. Em teste.
-en	The motion of PlayStation and Nintendo controllers is read the right way up. Also when their sensors are slow to appear. If you used Invert motion to correct it, turn it off. The Controllers page says when a controller gives no motion. Being tested.
-source	PadFrame.java, PadMotion.java, PadSibling.java; not run with a controller
+es	El movimiento de los controles de PlayStation y Nintendo se lee en la posición correcta. También si sus sensores tardan en aparecer. Si usabas Invertir movimiento para corregirlo, el juego te pregunta una vez si quieres quitarlo. La página Controles dice si tu control no da movimiento. En prueba.
+pt	O movimento dos controles de PlayStation e Nintendo é lido na posição certa. Também se os sensores demoram a aparecer. Se você usava Inverter movimento para corrigir, o jogo pergunta uma vez se quer desligar. A página Controles diz se o seu controle não dá movimento. Em teste.
+en	The motion of PlayStation and Nintendo controllers is read the right way up. Also when their sensors are slow to appear. If you used Invert motion to correct it, the game asks you once whether to turn it off. The Controllers page says when a controller gives no motion. Being tested.
+source	PadFrame.java, MotionFixed.java, PadMotion.java, PadSibling.java; not run with a controller

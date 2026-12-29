@@ -116,7 +116,7 @@ final class Job {
         // the code only: the pack step takes the library already in the pack (pack_android.py --shader-cache <pack>/shaders: current there, so it stays as it is)
         if (!shaders && !ready && !fake) j.o.put("shader_cache", new File(packDir, "shaders").getPath());
         // the code only, and the pack has no library of this APK's version: nothing to take (the pack step packs without, --optional-shaders), the shader steps are not wanted
-        if (!shaders && !ready && Pack.libraryOf(packDir) == null) j.codeOnly(true);
+        if (!shaders && !ready && Pack.libraryOf(packDir) == null && !j.asksAll()) j.codeOnly(true);
         if (ready) j.o.put("state", "done");
         j.o.put("adopted", packDir.getPath());
         j.o.put("redo_code", code);
@@ -128,7 +128,7 @@ final class Job {
             JSONObject o = new JSONObject(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
             if (o.optInt("format") != FORMAT) throw new IOException(f + ": job format " + o.optInt("format") + ", this app writes " + FORMAT);
             return new Job(f, o);
-        } catch (JSONException e) {
+        } catch (JSONException | java.nio.file.InvalidPathException e) {
             throw new IOException(f + ": " + e.getMessage());
         }
     }
@@ -595,7 +595,7 @@ final class Job {
         boolean[] done = new boolean[n], present = new boolean[n];
         for (int i = 0; i < n; i++) { done[i] = "done".equals(stepState(STEPS[i])); present[i] = true; }
         present[REWRITE] = Outputs.codeComplete(pack(), codeModules());
-        present[SHADERS] = codeOnly() || Outputs.libraryComplete(shaderCache(), BuildConfig.NX_DMSH_VK_CHAIN);   // a code-only job has no library to lose
+        present[SHADERS] = codeOnly() || Outputs.libraryComplete(shaderCache(), BuildConfig.NX_DMSH_VK_CHAIN) || asksAll();   // a code-only job has no library to lose
         boolean[] r = Outputs.redo(done, present, USES);
         java.util.List<String> out = new java.util.ArrayList<>();
         try {
@@ -629,14 +629,20 @@ final class Job {
     }
 
     /** Pack publication is durable across a paused or interrupted GPU pass. */
-    synchronized boolean preparesGpu() { return !codeOnly() && !"fake".equals(BuildConfig.NX_PACK_ENGINE); }
+    synchronized boolean preparesGpu() { return !codeOnly() && !"fake".equals(BuildConfig.NX_PACK_ENGINE) && !asksAll(); }
+
+    /** Whether the search of a game without a bundled profile found no shader (Profile.asksAll): no library, no shader step, no GPU pass; the layer builds what it asks for */
+    boolean asksAll() {
+        Profile p = buildKey() == null ? null : profile();
+        return p != null && p.asksAll;
+    }
     synchronized boolean gpuPhase() { return preparesGpu() && next() < 0 && !"done".equals(state()); }
     boolean publishedPack() {
         try {
             Pack p = Pack.read(pack());
             if (!titleId().equals(p.titleId) || p.unfinishedModule() != null) return false;
             if (buildKey() != null && (p.simulated || !buildKey().equals(p.generatedKey()))) return false;
-            return (buildKey() == null && codeOnly()) || Pack.libraryProblem(pack(), titleId()) == null;
+            return (buildKey() == null && codeOnly()) || asksAll() && Pack.libraryOf(pack()) == null || Pack.libraryProblem(pack(), titleId()) == null;
         } catch (IOException e) { return false; }
     }
 
@@ -835,7 +841,8 @@ final class Job {
         String step = Tx.s(R.string.prepare_progress_step, current() + 1, STEPS.length);
         switch (s) {
             case "done":
-                return codeOnly() ? PrepareText.READY_CODE_ONLY() : Tx.s(R.string.prepare_ready_to_play_2);
+                String lacks = Pack.incomplete(pack(), titleId());
+                return (codeOnly() ? PrepareText.READY_CODE_ONLY() : Tx.s(R.string.prepare_ready_to_play_2)) + (lacks == null ? "" : "\n" + lacks);
             case "failed": return PrepareText.failedText(stepText(current()), error(), o.has("fix"));
             case "pending": return "Not started yet.";
             case "paused": return "Paused: " + reasonText(reason()) + ". " + stepText() + "." + (reasonDetail().isEmpty() ? "" : "\n" + capital(reasonDetail()) + ".")

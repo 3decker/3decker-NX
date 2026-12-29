@@ -1295,6 +1295,14 @@
     <string name="prepare_your_dump_s_shaders_are_2">" Shader dump tidak sesuai dengan yang diharapkan aplikasi untuk versi game ini. Jika sudah membuat ulang dump, ketuk Coba lagi."</string>
     <string name="prepare_some_shaders_could_not_be">" Beberapa shader gagal diterjemahkan sehingga pustaka shader tidak dibuat. Tetap coba membuat pustaka tanpa shader tersebut (sebagian gambar mungkin tidak muncul)."</string>
     <string name="prepare_add_the_update">Game ini memerlukan update %1$s, dan file ini tidak memuatnya. Tambahkan update itu ke game, lalu siapkan lagi.</string>
+    <string name="prepare_untested_title">Belum diuji</string>
+    <string name="prepare_untested_text">Aplikasi tidak punya pengaturan khusus untuk game ini: game disiapkan hanya dari file-nya. Game mungkin tidak mulai atau tampil salah.</string>
+    <string name="prepare_incomplete">Game ini dimulai tidak lengkap. File yang tidak bisa dibaca: %1$d. Shader yang tidak bisa diterjemahkan: %2$d. Sebagian gambar mungkin hilang.</string>
+    <string name="prepare_no_shaders_in_files">Aplikasi tidak menemukan shader di file game ini, jadi shader dibuat saat kamu bermain. Menit-menit pertama bisa hitam atau tidak lengkap.</string>
+    <string name="prepare_no_shader_built">" Tidak ada shader game ini yang bisa diterjemahkan, jadi game tidak bisa dimainkan dengan versi aplikasi ini."</string>
+    <string name="prepare_search_read_error">" Aplikasi tidak bisa membaca semua file game-mu, jadi shader-nya tidak ditemukan. Salin game ke perangkat ini lagi lalu ketuk Coba lagi."</string>
+    <string name="prepare_search_again">Cari shader lagi</string>
+    <string name="prepare_graphics_not_supported">Game ini menggambar dengan cara yang belum bisa ditampilkan aplikasi, jadi tidak bisa dimainkan dengan versi aplikasi ini.</string>
     <string name="prepare_the_storage_is_full_free">" Penyimpanan penuh. Kosongkan ruang lalu ketuk Coba lagi."</string>
     <string name="prepare_your_game_file_is_damaged">" File game rusak. Ada bagian yang hilang, kemungkinan karena penyalinan tidak selesai. Salin kembali ke perangkat ini lalu ketuk Coba lagi atau Tetap coba untuk menyiapkan tanpa bagian yang rusak (game mungkin berhenti saat memerlukannya)."</string>
     <string name="prepare_some_files_of_your_game">" Beberapa file game tidak terbaca. Tetap coba menyiapkan game tanpa shader dari file tersebut (sebagian gambar mungkin tidak muncul)."</string>

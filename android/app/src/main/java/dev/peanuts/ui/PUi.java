@@ -629,6 +629,9 @@ public final class PUi {
             return this;
         }
 
+        /** 3DECKER-NX: the value in full, for a row that explains something: every other row keeps to two lines */
+        public Setting whole() { value.setMaxLines(Integer.MAX_VALUE); value.setEllipsize(null); return this; }
+
         public Setting value(CharSequence s) { value.setText(s); value.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
     }
 

@@ -79,3 +79,8 @@ General host changes first needed here; each applies to every game:
 
 - GX points and lines (the geometry shaders) are not translated; the player README lists one-pixel point and line effects as a known issue.
 - `game.tsv` says values marked "Galaxy's" are not measured for this game; none of its rows is marked so.
+
+## 3decker-NX: a close right after the sound opens (open)
+
+Report #3817 (1.4.0, Adreno 735, 2.0.2): right after `OpenAudioOut` with 6 channels (call site `main+0x78c0c`), a store at `main+0x2d2c` to `x10 + x8 * 4` with x8 = 0xfffffa00: an index of -1536 read as unsigned, which is one
+block of 6 channels by 256 samples below zero. Why the index goes below zero is not known. Other phones run the game on 2.0.2 with the same options (#3816, #3869).

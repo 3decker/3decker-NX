@@ -378,6 +378,10 @@ class Launcher(unittest.TestCase):
         self.assertEqual(scan(), 'v-111111111111')
         for other in (scan(game='0100000000000000'), scan(expected=cur), scan(digest=cur), scan(count=2), scan(count=0)):
             self.assertEqual(other, 'none')
+        lost = path.with_name('failed.tsv')   # one shader did not build and is on record: the library is whole but for it
+        lost.write_text('00000000000000bb\tps\ttranslation failed\tunknown instruction\n', encoding='utf-8', newline='')
+        self.assertEqual((scan(count=2), scan(count=1), scan(count=3)), ('v-111111111111', 'none', 'none'))
+        lost.unlink()
         mark = path.with_name('sampled-keep.json')
         mark.write_text('{}', encoding='utf-8', newline='')
         self.assertEqual(scan(), 'none')

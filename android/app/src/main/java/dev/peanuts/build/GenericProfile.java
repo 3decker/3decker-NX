@@ -42,8 +42,9 @@ public final class GenericProfile {
         }
 
         File override = packDir == null ? null : new File(packDir, "profile.bin");
-        if (override != null && override.isFile() && !fits(c, titleId, override)) {   // 3DECKER-NX: an older build with mods left it (#936): the host refuses it at the start
-            if (ModdedBuild.isVariantPack(packDir)) throw new IOException(Lang.format("This build with mods was made by another version of the app.") + " " + Lang.format("Tap Rebuild with mods in the game's Mods & Cheats area to make it again."));
+        boolean variant = override != null && ModdedBuild.isVariantPack(packDir);
+        if (override != null && override.isFile() && !fits(c, titleId, override, variant)) {   // 3DECKER-NX: an older build with mods left it (#936): the host refuses it at the start
+            if (variant) throw new IOException(Lang.format("This build with mods was made by another version of the app.") + " " + Lang.format("Tap Rebuild with mods in the game's Mods & Cheats area to make it again."));
             override = null;   // the game's own pack: the app's profile, as for a pack without one
         }
         boolean kept = plays(c, titleId, packDir);
@@ -109,14 +110,25 @@ public final class GenericProfile {
 
     /**
      * 3DECKER-NX: whether a pack's own profile.bin is one this app's host reads: the magic, the schema and the size of the app's own for the game (dm/peanuts/profile/profile_rt.c
-     * refuses any other and the game ends at once). True for a game the APK has no profile of: nothing to compare with
+     * refuses any other and the game ends at once). older: one of an earlier version the host still reads counts too, for a build with mods, which else has to be made again.
+     * True for a game the APK has no profile of: nothing to compare with
      */
-    private static boolean fits(Context c, String titleId, File own) throws IOException {
+    public static boolean fits(Context c, String titleId, File own, boolean older) throws IOException {
         byte[] app;
         try (InputStream in = c.getAssets().open("profiles/" + titleId + ".profile.bin")) { app = Streams.readAll(in); }
         catch (FileNotFoundException e) { return true; }
-        try (InputStream in = new FileInputStream(own)) { return own.length() == app.length && java.util.Arrays.equals(form(in), form(new ByteArrayInputStream(app))); }
+        byte[] mine, now = form(new ByteArrayInputStream(app));
+        try (InputStream in = new FileInputStream(own)) { mine = form(in); }
+        if (own.length() == app.length && java.util.Arrays.equals(mine, now)) return true;
+        if (!older || mine.length < 8 || now.length < 8) return false;
+        java.nio.ByteBuffer m = java.nio.ByteBuffer.wrap(mine).order(java.nio.ByteOrder.LITTLE_ENDIAN), n = java.nio.ByteBuffer.wrap(now).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        if (m.getInt(0) != n.getInt(0)) return false;
+        for (int[] o : OLDER) if (m.getInt(4) == o[0] && own.length() == o[1]) return true;
+        return false;
     }
+
+    /** 3DECKER-NX: the profiles of versions 1.7.2, 1.9.2, 2.0.0 and 2.0.3 on, {schema, size}, which the host still reads: OLDER in dm/peanuts/profile/gen_runtime_profile.py */
+    private static final int[][] OLDER = {{0xfc124e27, 8696}, {0x4f6d7f8f, 8704}, {0x10909994, 8704}, {0x98dbf41a, 8712}};
 
     private static byte[] form(InputStream in) throws IOException {
         byte[] b = new byte[8];

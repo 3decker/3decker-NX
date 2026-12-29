@@ -347,7 +347,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
                 for (int i = 0; i < 31; i++) PLAT_UC_X(uc, i) = r.x[i];
                 PLAT_UC_PC(uc) += 4;
                 static _Atomic unsigned n_lse; unsigned n = atomic_fetch_add(&n_lse, 1);
-                if (n == 0 || n == 999 || n == 99999) fprintf(stderr, "[dm] unaligned atomic %#x at %#llx (pc %#llx) done in software: this CPU has no FEAT_LSE2; %u so far\n", insn, (unsigned long long)(uintptr_t)si->si_addr, (unsigned long long)PLAT_UC_PC(uc) - 4, n + 1);
+                if (n == 0 || n == 999 || n == 99999) fprintf(stderr, "[dm] unaligned atomic or ordered load %#x at %#llx (pc %#llx) done in software: this CPU faults on it; %u so far\n", insn, (unsigned long long)(uintptr_t)si->si_addr, (unsigned long long)PLAT_UC_PC(uc) - 4, n + 1);
                 return;
             }
         }

@@ -489,6 +489,7 @@ int vka_tex_rs_can(vka_img *im);                                  // im could be
 int vka_tex_rs_up(vka_img *im, VkCommandBuffer cb);               // 1 = scaled (now or already), 0 = not and not later, -1 = not this time; no render pass open in cb
 int vka_tex_rs_down(vka_img *im, VkCommandBuffer cb, int why);    // 1 = at 1x (now or already), 0 = it could not be made 1x now; no render pass open in cb
 int vka_tex_rs_mix(vka_img *im, VkCommandBuffer cb);                // 3DECKER-NX: im at 1x for a pass whose other target has another size and cannot be scaled; scaled again at its next pass, a few times (vka_rs_turns)
+void vka_rs_mix_by(const vka_img *no);                            // 3DECKER-NX: a pass goes back to 1x because of no: its rule is counted for the statistics
 int vka_rs_turns(void);                                           // 3DECKER-NX: DM_RES_SCALE_IMAGE=1: a compute shader's write of a scaled target does not keep its shape at 1x
 void vka_tex_rs_turn(int id, VkCommandBuffer cb);                 // texture ID id's image at 1x for a dispatch that binds it as a shader image, before anything of the dispatch is bound; an image not made yet is not made
 int vka_tex_rs_follow(vka_img *im, VkCommandBuffer cb);           // im at the current factor (made again when a live change left it at another): as vka_tex_rs_up; it goes to 1x (not denied) when it cannot be scaled at the new one

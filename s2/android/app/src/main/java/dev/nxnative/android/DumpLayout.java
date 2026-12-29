@@ -232,6 +232,18 @@ final class DumpLayout {
         return null;
     }
 
+    /** The language codes the game says it has (Nacp.languages), null when its files do not say or cannot be read (no limit then) */
+    static String languages(File dump) {
+        try {
+            if (Nup.isNup(dump)) return Nup.open(dump).gameMeta().languages;
+            File d = controlDir(dump);
+            Nacp.Control c = d == null ? null : Nacp.read(d, "en-US");
+            return c == null ? null : c.languages;
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
     private static List<File> numbered(File parent) {
         List<File> out = new ArrayList<>();
         File[] l = parent.listFiles(f -> f.isDirectory() && f.getName().matches("\\d{1,18}"));

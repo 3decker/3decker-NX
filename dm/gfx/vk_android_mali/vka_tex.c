@@ -45,6 +45,8 @@
 #include "../../host/hle_savestate.h"
 #include "vka_ss_copy.h"   // 3DECKER-NX
 #include "vka_lfwait.h"
+#define VKMS_THREAD_INIT() do { pthread_setname_np(pthread_self(), "vk-memread"); vka_fp_host("vk-memread"); } while (0)
+#include "vka_memsample.h"
 #include "vka_upparts.h"   // the parallel deswizzle of large uploads (dm/host/tests/t_android_upparts.c)
 #include "vka_presentpin.h"   // PEANUTS(upstream-candidate): the present's pin only on a serial miss (dm/host/tests/t_android_presentpin.c)
 #include "vka_sampfilter.h"   // PEANUTS
@@ -3229,31 +3231,59 @@ void vka_tex_join_mem(uint64_t *avail, uint64_t *reserve, int *pressed) {
     int p = c.psi && ((some >= 0 && some >= c.hold) || atomic_load_explicit(&g_psi_pub, memory_order_relaxed));
     *avail = av; *reserve = vktl_reserve(total, &c, p); *pressed = p;
 }
+// 3DECKER-NX: what the limit needs to know of the phone (vka_memsample.h), on its own thread (DM_VK_IMG_BG=1, the default) or where the update runs (0; the first one). Reads files and the
+// driver only: nothing of the texture cache, no lock
+static PFN_vkGetPhysicalDeviceMemoryProperties2 g_gmp2;   // (set under g_tmu before the first reading)
+static void img_mem_read(vkms_sample *q) {
+    q->mem_total = q->mem_avail = q->heap_budget = q->heap_usage = q->local_usage = 0; q->psi = -1;
+    if (q->want & VKMS_RAM) {
+        int fd = open("/proc/meminfo", O_RDONLY | O_CLOEXEC);
+        if (fd >= 0) { char buf[2048]; ssize_t n = read(fd, buf, sizeof buf - 1); close(fd);
+                       if (n > 0) { buf[n] = 0; q->mem_total = meminfo_kb(buf, "MemTotal:") << 10; q->mem_avail = meminfo_kb(buf, "MemAvailable:") << 10; } }
+    }
+    if (q->want & VKMS_PSI) psi_read(&q->psi, NULL);
+    uint32_t heap = V.local_type < V.memp.memoryTypeCount ? V.memp.memoryTypes[V.local_type].heapIndex : 0;
+    if ((q->want & VKMS_BUDGET) && V.mem_budget && g_gmp2 && heap < VK_MAX_MEMORY_HEAPS) {
+        VkPhysicalDeviceMemoryBudgetPropertiesEXT bp = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_BUDGET_PROPERTIES_EXT};
+        VkPhysicalDeviceMemoryProperties2 mp = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2, .pNext = &bp};
+        g_gmp2(V.pd, &mp); q->heap_budget = bp.heapBudget[heap]; q->heap_usage = bp.heapUsage[heap];
+    }
+    if (q->want & VKMS_STATUS) {   // the RAM saver's process budget
+        int sfd = open("/proc/self/status", O_RDONLY | O_CLOEXEC);
+        if (sfd >= 0) { char sb[4096]; ssize_t sn = read(sfd, sb, sizeof sb - 1); close(sfd);
+                        if (sn > 0) { sb[sn] = 0; q->anon = meminfo_kb(sb, "RssAnon:") << 10; q->swap = meminfo_kb(sb, "VmSwap:") << 10; } }
+    }
+}
+static vkms g_ms;
 static void img_limit_update(uint64_t cur_frame) {   // caller holds g_tmu
     vktl_cfg cfg = img_cfg();
     int env = VKA_ENV("DM_VK_IMG_LIMIT_MB", 0);
     g_img_pinned = env > 0;
-    if (g_img_lim && cur_frame < g_lim_frame + (g_psi.pressed ? 15 : 60)) return;
-    g_lim_frame = cur_frame;
-    uint64_t imgs = g_img_bytes + vka_imem_zbytes();
+    uint64_t every = g_psi.pressed ? 15 : 60;
+    if (V.mem_budget && !g_gmp2) g_gmp2 = (PFN_vkGetPhysicalDeviceMemoryProperties2)vk.vkGetInstanceProcAddr(V.inst, "vkGetPhysicalDeviceMemoryProperties2");
+    int want = env > 0 ? 0 : VKMS_RAM | (cfg.psi ? VKMS_PSI : 0) | VKMS_BUDGET | (VKA_ENV("DM_VK_RAM_SAVER", 0) > 0 ? VKMS_STATUS : 0);
+    #define IMG_ASK (vkms_sample){.want = want, .frame = cur_frame, .imgs = g_img_bytes + vka_imem_zbytes(), .fb = !VKA_ENV("DM_VK_IMG_FB_AVAIL", 0) ? vka_fb_bytes() : 0}
+    vkms_sample q;
+    if (want && g_img_lim && VKA_ENV("DM_VK_IMG_BG", 1) && vkms_start(&g_ms, img_mem_read)) {
+        int r = vkms_look(&g_ms, want, &q);
+        if (r < 0 && cur_frame + VKMS_LEAD >= g_lim_frame + every) { q = IMG_ASK; vkms_ask(&g_ms, &q); }
+        if (r <= 0) return;   // the limit in force stays until the answer is there
+        g_lim_frame = q.frame + 1;   // (the images' bytes are those of the asking, the moment MemAvailable is of)
+    } else {
+        vkms_take(&g_ms, NULL);   // (left from before a switch changed)
+        if (g_img_lim && cur_frame < g_lim_frame + every) return;
+        g_lim_frame = cur_frame; q = IMG_ASK; img_mem_read(&q);
+    }
+    #undef IMG_ASK
+    uint64_t imgs = q.imgs;
     vktl_in in = {.img_bytes = imgs, .psi_some10 = -1};
     if (env <= 0) {
-        int fd = open("/proc/meminfo", O_RDONLY | O_CLOEXEC);
-        if (fd >= 0) { char buf[2048]; ssize_t n = read(fd, buf, sizeof buf - 1); close(fd);
-                       if (n > 0) { buf[n] = 0; in.mem_total = meminfo_kb(buf, "MemTotal:") << 10; in.mem_avail = meminfo_kb(buf, "MemAvailable:") << 10; } }
+        in.mem_total = q.mem_total; in.mem_avail = q.mem_avail; in.psi_some10 = q.psi; in.heap_budget = q.heap_budget; in.heap_usage = q.heap_usage;
         // File-backed pools (vka_mem.c vka_fb_bytes) are in MemAvailable as page cache but are the game's live data: not memory the image cache may grow into.
         // DM_VK_IMG_FB_AVAIL=1 counts them as free again (before 333)
-        if (in.mem_avail && !VKA_ENV("DM_VK_IMG_FB_AVAIL", 0)) { uint64_t fb = vka_fb_bytes(); in.mem_avail = in.mem_avail > fb ? in.mem_avail - fb : 0; }        // Memory pressure (vktl_pressure_limit): /proc/pressure/memory, read before the limit so the reserve rule and the pressure term decide on the same state
-        if (cfg.psi) psi_read(&in.psi_some10, NULL);
+        in.mem_avail = in.mem_avail > q.fb ? in.mem_avail - q.fb : 0;
         uint32_t heap = V.local_type < V.memp.memoryTypeCount ? V.memp.memoryTypes[V.local_type].heapIndex : 0;
         if (heap < V.memp.memoryHeapCount) in.heap_size = V.memp.memoryHeaps[heap].size;
-        static PFN_vkGetPhysicalDeviceMemoryProperties2 gmp2;
-        if (V.mem_budget && !gmp2) gmp2 = (PFN_vkGetPhysicalDeviceMemoryProperties2)vk.vkGetInstanceProcAddr(V.inst, "vkGetPhysicalDeviceMemoryProperties2");
-        if (V.mem_budget && gmp2 && heap < VK_MAX_MEMORY_HEAPS) {
-            VkPhysicalDeviceMemoryBudgetPropertiesEXT bp = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_BUDGET_PROPERTIES_EXT};
-            VkPhysicalDeviceMemoryProperties2 mp = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2, .pNext = &bp};
-            gmp2(V.pd, &mp); in.heap_budget = bp.heapBudget[heap]; in.heap_usage = bp.heapUsage[heap];
-        }
         in.ws_bytes = img_ws_bytes(cur_frame);
     }
     if (env > 0) g_psi.pressed = 0;   // (DM_VK_IMG_LIMIT_MB replaces the limit: pressure is not measured, so its state must not stay pressed: 15-frame updates, no margin)
@@ -3275,9 +3305,7 @@ static void img_limit_update(uint64_t cur_frame) {   // caller holds g_tmu
     if (env <= 0 && VKA_ENV("DM_VK_RAM_SAVER", 0) > 0 && in.mem_total) {
         int bmb = VKA_ENV("DM_VK_RAM_BUDGET_MB", 0);
         uint64_t budget = bmb > 0 ? (uint64_t)bmb << 20 : in.mem_total / 100 * 70, cpu = 0;
-        int sfd = open("/proc/self/status", O_RDONLY | O_CLOEXEC);
-        if (sfd >= 0) { char sb[4096]; ssize_t sn = read(sfd, sb, sizeof sb - 1); close(sfd);
-                        if (sn > 0) { sb[sn] = 0; cpu = (meminfo_kb(sb, "RssAnon:") + meminfo_kb(sb, "VmSwap:")) << 10; } }
+        cpu = q.anon + q.swap;
         uint64_t other = cpu;   // (the images are device memory, not in RssAnon: the rest of the process)
         uint64_t cap = budget > other ? budget - other : 0;
         if (cap < in.ws_bytes) cap = in.ws_bytes;
@@ -3315,9 +3343,12 @@ static void img_dead_sweep_locked(uint64_t cur_frame);   // PEANUTS: dead GPU-wr
 static void vka_tex_prune_locked(void) {
     uint64_t cur_frame = vka_frame();
     if (!cur_frame) return;
+    int lf = lfw_sub(&g_lfw, LFW_DEAD, now_ns());   // 3DECKER-NX: the two jobs of every 60 frames, each under its own name in the [longframe] line
     img_dead_sweep_locked(cur_frame);   // PEANUTS: before the limit: dead render targets go whatever the cache's size
+    lfw_sub(&g_lfw, LFW_LIMIT, now_ns());
     vktl_cfg cfg = img_cfg();
     img_limit_update(cur_frame);
+    lfw_back(&g_lfw, lf, now_ns());
     int pressed = g_psi.pressed;
     uint64_t limit_bytes = g_img_lim, total_bytes = g_img_bytes + vka_imem_zbytes();
     // DM_VK_PRUNE_MS=<ms> (0, the default: all at once): the most replay-thread time a frame gives to evictions. A prune takes the cache from its limit down a sixteenth,
@@ -4097,7 +4128,7 @@ static int img_registered_locked(vka_img *im) {
 // image is never a prune candidate, and a texture finds an image again only by storage and shape (vka_tex_get's same_shape scan). Unity's dynamic resolution draws its
 // targets at a new size over the same memory (1530x861, 1361x766, 1516x853, ...), so every size made an image and the old ones stayed until the GPU ran out of memory.
 // Every 60 frames, whatever the cache's limit, the dead ones (vktl_dead_kind) are evicted. DM_VK_IMG_DEAD=0 (live): counted and logged only
-static void img_dead_sweep_locked(uint64_t cur_frame) {
+static void img_dead_sweep_all(uint64_t cur_frame) {   // (DM_VK_IMG_BG=0)
     static uint64_t next;
     if (cur_frame < next) return;
     next = cur_frame + 60;
@@ -4126,6 +4157,97 @@ static void img_dead_sweep_locked(uint64_t cur_frame) {
     if (on) { g_img_evict_n += (uint64_t)nd; g_img_evict_b += before > after ? before - after : 0; }
     static _Atomic int nlog;   // (a line per sweep that found any, the first 64)
     if (atomic_fetch_add(&nlog, 1) < 64)
+        VLOG("dead GPU-written images: %d superseded (%.1f MiB), %d orphaned (%.1f MiB)%s; %d live, %.0f MiB of images (DM_VK_IMG_DEAD=%d)",
+             n2, b2 / 1048576.0, n1, b1 / 1048576.0, on ? ", evicted" : ", kept", g_nlive, after / 1048576.0, on);
+}
+// 3DECKER-NX: the same sweep over several frames (DM_VK_IMG_BG=1, the default; 0: all in one frame, img_dead_sweep_all). It ran whole every 60 frames under the texture lock, with a walk
+// of the texture registry for each image whose object is gone, also where a game's default gate keeps them (DM_VK_IMG_DEAD=0: the sweep only fills a log line). Now a frame looks at DS_LOOK
+// images, or stops after DS_NS once it has done its share for the sweep to end in DS_SLICES frames; it goes down the live list, where a removal puts the last image in the hole, so none is
+// passed over. What it found is looked up and asked about again in the last frame (an image can go, or be used, meanwhile), one walk of the registry for all, and evicted there as before
+enum { DS_LOOK = 1024, DS_SLICES = 30, DS_NS = 250000 };
+typedef struct { vka_img *im; uint64_t serial; int ix, gone; } dead_ent;
+static int dead_ent_cmp(const void *a, const void *b) {
+    const dead_ent *p = a, *q = b; uintptr_t x = (uintptr_t)p->im, y = (uintptr_t)q->im;
+    return x != y ? (x < y ? -1 : 1) : p->serial < q->serial ? -1 : p->serial > q->serial;
+}
+static int dead_serial_cmp(const void *a, const void *b) { uint64_t x = (*(vka_img *const *)a)->serial, y = (*(vka_img *const *)b)->serial; return x < y ? -1 : x > y; }
+// The rule but for the registry: 2 = superseded, 1 = its object is gone, 0 = it stays
+static int dead_found_locked(vka_img *im, uint64_t cur_frame, uint64_t done_fence) {
+    if (!im->gpu_owned) return 0;
+    int busy = im->holds || im->nkids || im->linger || im->is_video || im->rw_pend || im->cpu_dirty || im->par, pend = im->last_fence && done_fence < im->last_fence;
+    if (vktl_dead_kind(cur_frame, im->last_frame, 1, busy, pend, 1, 0, 0) != 2) return 0;   // (the rule's cheap part: no walk for an image in use)
+    if (im->mem) { int k; for (vka_img *o = live_first(im->mem, &k); o; o = live_next(o, im->mem, &k)) if (o != im && o->last_frame > im->last_frame) return 2; }
+    const void *own = g_tex_own.klen ? nvn_hm_get(&g_tex_own, &im->serial) : NULL;
+    return own && !tex_obj_holds((uintptr_t)own, im->serial);
+}
+static void img_dead_sweep_locked(uint64_t cur_frame) {
+    static uint64_t next, begun, at; static int i = -1, least, nc, cap; static dead_ent *c;   // i: the next image to look at, -1 = no sweep runs
+    static unsigned nlog;   // (a line per sweep that found any, the first 64)
+    if (!VKA_ENV("DM_VK_IMG_BG", 1)) { i = -1; img_dead_sweep_all(cur_frame); return; }
+    int on = VKA_ENV("DM_VK_IMG_DEAD", 1);   // (live: VKA_ENV caches it per call site)
+    if (i < 0) {
+        if (cur_frame < next) return;
+        next = cur_frame + 60;
+        if (!g_nlive || (!on && nlog >= 64)) return;   // (kept, and no line left to say so)
+        i = g_nlive - 1; least = g_nlive / DS_SLICES + 1; nc = 0; begun = cur_frame;
+    } else if (at == cur_frame) return;
+    at = cur_frame;
+    uint64_t done_fence = vka_done(), t0 = now_ns();
+    if (i >= g_nlive) i = g_nlive - 1;
+    for (int seen = 0; i >= 0; i--, seen++) {
+        if (seen >= least && (seen >= DS_LOOK || (!(seen & 15) && now_ns() - t0 >= DS_NS))) return;
+        int kind = dead_found_locked(g_live[i], cur_frame, done_fence);
+        if (!kind) continue;
+        if (nc == cap) { dead_ent *a = realloc(c, (size_t)(cap + 256) * sizeof *a); if (!a) { i = -1; return; } c = a; cap += 256; }
+        c[nc++] = (dead_ent){g_live[i], g_live[i]->serial, i, kind == 1};
+    }
+    if (!nc) return;
+    if (begun != cur_frame) {   // over several frames: an address is only compared until the live list has it
+        qsort(c, (size_t)nc, sizeof *c, dead_ent_cmp);
+        int m = 0;
+        for (int k = 0; k < nc; k++) {
+            dead_ent e = c[k];
+            if (k && e.im == c[k - 1].im && e.serial == c[k - 1].serial) continue;   // (met twice: a removal moved it down)
+            if (e.ix >= g_nlive || g_live[e.ix] != e.im) { e.ix = 0; while (e.ix < g_nlive && g_live[e.ix] != e.im) e.ix++; if (e.ix == g_nlive) continue; }
+            if (e.im->serial != e.serial) continue;
+            int kind = on ? dead_found_locked(e.im, cur_frame, done_fence) : e.gone ? 1 : 2;   // (kept: only counted)
+            if (kind) { e.gone = kind == 1; c[m++] = e; }   // (m <= k; the entry before k is only read for its address, which a move down never changes to another's)
+        }
+        nc = m;
+    }
+    static vka_img **dead, **ask; static int dcap; int nd = 0, na = 0, n1 = 0, n2 = 0; uint64_t b1 = 0, b2 = 0, bits[64] = {0};
+    if (dcap < nc) {
+        vka_img **d = realloc(dead, (size_t)cap * sizeof *d); if (d) dead = d;
+        vka_img **a = d ? realloc(ask, (size_t)cap * sizeof *a) : NULL; if (!a) return;
+        ask = a; dcap = cap;
+    }
+    for (int k = 0; k < nc; k++) if (c[k].gone) {   // registered still: the ID it had, else one walk for all of them
+        vka_img *im = c[k].im; const treg_ent *e = treg_lookup(im->reg_id);
+        if (im->reg_id && e->t.serial == im->serial && !treg_dead(im->reg_id, e)) { c[k].im = NULL; continue; }
+        im->reg_id = 0; ask[na++] = im; bits[im->serial >> 6 & 63] |= 1ull << (im->serial & 63);
+    }
+    if (na) {
+        qsort(ask, (size_t)na, sizeof *ask, dead_serial_cmp);
+        for (int r = 0; r < g_ntreg; r++) {
+            const treg_ent *e = treg_at(r); uint64_t s = e->t.serial;
+            if (!s || !(bits[s >> 6 & 63] >> (s & 63) & 1)) continue;
+            int lo = 0, hi = na; while (lo < hi) { int mid = (lo + hi) / 2; if (ask[mid]->serial < s) lo = mid + 1; else hi = mid; }
+            for (; lo < na && ask[lo]->serial == s; lo++) if (!ask[lo]->reg_id && !treg_dead(treg_id(r), e)) ask[lo]->reg_id = treg_id(r);
+        }
+    }
+    for (int k = nc - 1; k >= 0; k--) {
+        vka_img *im = c[k].im;
+        if (!im || (c[k].gone && im->reg_id)) continue;
+        if (c[k].gone) { n1++; b1 += im->bytes; } else { n2++; b2 += im->bytes; }
+        dead[nd++] = im;
+    }
+    if (!nd) return;
+    uint64_t before = g_img_bytes + vka_imem_zbytes();
+    if (on) { for (int k = 0; k < nd; k++) dead[k]->idl = -1; vka_ids_collect(); }   // (one walk of the texture registry for all of them)
+    if (on) for (int k = 0; k < nd; k++) img_evict_locked(dead[k]);   // (collected first: an eviction changes g_live)
+    uint64_t after = g_img_bytes + vka_imem_zbytes();
+    if (on) { g_img_evict_n += (uint64_t)nd; g_img_evict_b += before > after ? before - after : 0; }
+    if (nlog++ < 64)
         VLOG("dead GPU-written images: %d superseded (%.1f MiB), %d orphaned (%.1f MiB)%s; %d live, %.0f MiB of images (DM_VK_IMG_DEAD=%d)",
              n2, b2 / 1048576.0, n1, b1 / 1048576.0, on ? ", evicted" : ", kept", g_nlive, after / 1048576.0, on);
 }

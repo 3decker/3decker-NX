@@ -86,6 +86,18 @@ final class GameSettings {
         a.gameSettings(g);
     }
 
+    /** A game this app has no profile for, prepared from its own files alone: never shown as a game that is known to work, on every tab, with what it starts without */
+    private static void untestedCard(MainActivity a, LinearLayout content, Game g) {
+        Profile p = Profile.of(g.titleId);
+        if (p == null || !p.generated) return;
+        LinearLayout card = Ui.add(content, Ui.card(a), 12);
+        card.setPadding(Ui.dp(a, 14), Ui.dp(a, 12), Ui.dp(a, 14), Ui.dp(a, 12));
+        card.addView(Ui.text(a, Words.s("prepare_untested_title", "Not tested"), 14, R.color.bn_text, 700));
+        String lacks = Pack.incomplete(new File(g.packDir), g.titleId);
+        TextView t = Ui.add(card, Ui.small(a, Words.s("prepare_untested_text", "This app has no settings of its own for this game: it is prepared from its files alone. It may not start or may look wrong.") + (lacks == null ? "" : "\n" + lacks)), 4);
+        t.setTextSize(12);
+    }
+
     /**
      * An optional shader update (Pack.shaderUpdateAvailable): this app version makes its games' shaders in a newer way; the game plays with the ones it has until the player
      * updates them. Shown on every tab of the game's page, under the tabs. When the older library is one the shader layer covers (Pack.shaderUpdateOptional) it is a small
@@ -235,7 +247,7 @@ final class GameSettings {
         Profile prof = Profile.of(g.titleId);
         java.util.List<String> items = new java.util.ArrayList<>();
         items.add(on ? Tx.s(R.string.game_shaders_while_playing_on_turn) : Tx.s(R.string.game_shaders_while_playing_off_turn));
-        if (dump) items.add(PrepareText.buildAllLabel(ShaderLibs.minutes(prof != null ? prof.shaderTotal : 0)));
+        if (dump) items.add(Pack.asksAll(new File(g.packDir), g.titleId) ? Words.s("prepare_search_again", "Look for the shaders again") : PrepareText.buildAllLabel(ShaderLibs.minutes(prof != null ? prof.shaderTotal : 0)));
         items.add(Tx.s(R.string.game_import_a_library));
         new PadFocus.Builder(a).setTitle(Tx.s(R.string.game_shaders)).setMessage(on ? Tx.s(R.string.game_shaders_the_game_lacks_are) : Tx.s(R.string.game_off_a_game_without_a))
                 .setItems(items.toArray(new String[0]), (d, w) -> {
@@ -401,6 +413,7 @@ final class GameSettings {
             if (Nup.isNup(new File(g.gameDir))) s.badge(Tx.s(R.string.game_experimental));
             ed.addView(s.view);
         }
+        if (shared) untestedCard(a, content, g);
         if (shared) shaderUpdateCard(a, content, g, again);
         if (!tab.equals(PERFORMANCE) && !tab.equals(GAME)) { a.gameTab(content, g, tab.equals(SAVES)); return; }
         boolean perf = tab.equals(PERFORMANCE);

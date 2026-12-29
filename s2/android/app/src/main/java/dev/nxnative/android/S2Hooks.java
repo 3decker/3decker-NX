@@ -60,6 +60,23 @@ public final class S2Hooks {
      *  by}, and the words typed: the rows that match, best first, as indexes. Null in Asterwake's own build: no search button */
     public static volatile BiFunction<List<String[]>, String, List<Integer>> search;
 
+    /** A play session starts (GameActivity.start, in the game's process; no Prepare step comes here): {title ID, the label of the driver it starts with, null for the
+     *  phone's own}. The app counts the drivers tried with a game before a report (its SessionStats). Null in Asterwake's own build */
+    public static volatile BiConsumer<Context, String[]> played;
+
+    /** Say a play session's driver to {@link #played}, for the card's own ID too when a Switch 2 Edition plays from it (application: Pack.application, "" for any other
+     *  game; the card reports by it); whatever happens there, the game starts */
+    static void played(Context c, String titleId, String application) {
+        BiConsumer<Context, String[]> p = played;
+        if (p == null || titleId == null) return;
+        try {
+            GpuDriver.Info i = GpuDriver.selected(c, titleId);
+            String driver = i == null ? null : i.label();
+            p.accept(c, new String[] {titleId, driver});
+            if (application != null && !application.isEmpty() && !application.equals(titleId)) p.accept(c, new String[] {application, driver});
+        } catch (RuntimeException e) { android.util.Log.w("3decker-NX", "drivers tried: " + e); }
+    }
+
     /** go through {@link #prepare}, at once when the app gave none. titleId: the game, null when it is not known yet */
     static void prepare(android.app.Activity a, String titleId, Runnable go) {
         BiConsumer<android.app.Activity, Object[]> p = prepare;

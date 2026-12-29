@@ -671,6 +671,7 @@ public final class PackService extends Service {
             }
             ranNow.clear();
             retriedRewrite = false;
+            leavesOut.clear();   // each run of the job tries everything again first
             dropMissing(j, "before it goes on");
             j.state("running", null, null);
             save(j, true);
@@ -957,6 +958,10 @@ public final class PackService extends Service {
                     j.stepState("split", "pending");
                     return "interrupted";
                 }
+                if (generated && profile.asksAll) {   // no list to translate from
+                    stepLog(j, "the search found no shader: the game builds them while it plays");
+                    return null;
+                }
                 // Try anyway: the split need not be the profile's list byte for byte; vk_android_build.py still finds each shader by its key, and with DMSH_VK_REQUIRE_ALL=0 (below)
                 // writes the library without the shaders this build of the game lacks, counted in one [RED] line of shaders.log
                 // 3DECKER-NX (reports #316, #339, #389): with Try anyway (a base game of a profile made from an update) the comparison below is left out, and the tables
@@ -1057,7 +1062,8 @@ public final class PackService extends Service {
         PackEngine.setenv("DM_SPLIT_SELECTED", s.equals("split") && selection(j) != null ? "1" : "0");
         // Try anyway: the split publishes without the files and parts it could not read (shader_split.py DM_SPLIT_INCOMPLETE), as a copy of Pokémon Legends: Z-A
         // with 72 MB of zeros over its French text needs; without it such a split stops (PrepareText.toolStopped offers Try anyway)
-        PackEngine.setenv("DM_SPLIT_INCOMPLETE", s.equals("split") && j.relaxed() ? "1" : "0");
+        PackEngine.setenv("DM_SPLIT_INCOMPLETE", s.equals("split") && (j.relaxed() || leavesOut.contains(s)) ? "1" : "0");
+        PackEngine.setenv("DM_SPLIT_HAD", !Pack.libraryVersions(pack).isEmpty() ? "1" : "0");   // a search that finds no shader is then a fault, not a game without a reader (split_android.py)
         // the split reads only the files the profile's shader_map.tsv names when the dump's build is the profile's, and keeps that result only when its tables are the
         // profile's; otherwise it scans every file (android/SHADERS.md, Targeted split)
         PackEngine.setenv("DM_SPLIT_TARGETED", "1");
@@ -1170,11 +1176,12 @@ public final class PackService extends Service {
                 File index = new File(getNoBackupFilesDir(), "shader-index/" + j.titleId() + "/" + splitScan.getName() + ".tsv");
                 PackEngine.setenv("DMSH_VK_PREPARE_INDEX", index.getPath());
                 argv = prepend(argv, prepareReuse.equals("1") ? new File(cache, "shaders").getPath() : "", getApplicationInfo().sourceDir);
-                tool = "dm/gfx/tools/prepare_shaders.py";
+                tool = leavesOut.contains(s) ? "dm/gfx/tools/prepare_partial.py" : "dm/gfx/tools/prepare_shaders.py";
             } else if (s.equals("rewrite")) {
                 argv = prepend(argv, "--prepare-reuse", prepareReuse);
             }
         }
+        if (s.equals("shaders")) new File(lib, "v-" + BuildConfig.NX_DMSH_VK_CHAIN + "/" + ShaderLibs.FAILED).delete();   // an earlier library's list (prepare_partial.py writes its own)
         if (s.equals("shaders")) j.shadersMissing(0, 0);   // the step's own count (Tail), not an earlier run's
         Tail tail = new Tail(j, s, log);
         int code;
@@ -1215,6 +1222,11 @@ public final class PackService extends Service {
         }
         if (code != 0) {
             String why = tail.reason();   // the last [RED] line, or a traceback's last line after it (PrepareText.StopReason)
+            // Once more, from the kept results: only what did not read or build is tried again, then left out and counted (Pack.incomplete tells the player)
+            if (generated && !engine.simulated() && ShaderLibs.layerCovers(j.titleId(), Prefs.layerEnv(this, j.titleId())) && PrepareText.canLeaveOut(why) && leavesOut.add(s)) {
+                stepLog(j, "tries again, and goes on without what still fails: " + why);
+                return "interrupted";
+            }
             failure = PrepareText.toolStopped(Job.stepText(i), code, why, log.getPath(), generated);
             // a split that offers Try anyway (a damaged dump, files that did not read) keeps its scan: Try anyway publishes it and reads again only what did not read
             // (ScanCache keeps no unreadable result), not the whole game a second time (Yoshi and the Mysterious Book: 21 GB)
@@ -1230,7 +1242,7 @@ public final class PackService extends Service {
             Outputs.finish(split);   // every output synced, then the marker: a reboot after the step is recorded done cannot leave cut tables accepted in split/
             // the scan results go only once job.json records the split done (work()): a kill before that resumes from them instead of scanning everything again
         }
-        if (generated && s.equals("pack")) {
+        if (generated && s.equals("pack") && !profile.asksAll) {
             String problem = Pack.libraryProblem(pack, j.titleId());
             if (problem != null) return problem;
         }
@@ -1244,6 +1256,8 @@ public final class PackService extends Service {
     private static final int STALE_CODE = 3;   // pack_android.py StaleCode.exit_code
     private static final int STALE_SURVEY = 4;   // pack_android.py caught StaleSurvey
     private boolean retriedRewrite;
+    /** The steps of this run that go on without what stopped them once (PrepareText.canLeaveOut) */
+    private final java.util.Set<String> leavesOut = new java.util.HashSet<>();
 
     private static String[] prepend(String[] args, String... prefix) {
         String[] result = java.util.Arrays.copyOf(prefix, prefix.length + args.length);

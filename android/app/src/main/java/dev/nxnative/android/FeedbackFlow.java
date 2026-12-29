@@ -121,6 +121,8 @@ final class FeedbackFlow {
         f.put("ram_gb", Feedback.ramGb(totalRam(a)));
         f.put("android", Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
         f.put("driver", in.get("driver") == null ? "System driver" : in.get("driver"));
+        int tried = SessionStats.driversTried(a, id);   // how many different drivers this game was played with (the number only), as for Switch 1: S2Hooks.played
+        if (tried > 0) f.put("drivers_tried", String.valueOf(tried));
         if (in.get("settings") != null) f.put("settings", in.get("settings"));
         for (String k : CRASH_KEYS) if (in.get(k) != null) f.put(k, in.get(k));
         // reports #316, #339, #389: Prepare shaders stopped at the same point for every player, and no report could carry the log of it
@@ -217,6 +219,36 @@ final class FeedbackFlow {
     /** Step 3, the kind's first question with answers to tap (ReportHints; Skip leaves it out), then every line that will be sent. id: the Switch game, null for another
      *  console's; f, every fact; name, the game's name in the title */
     private static void show(Activity a, String id, String name, Feedback.Kind k, int rating, Map<String, String> f, java.io.File log) {
+        if (triedFirst(a, id, name, k, f, () -> questions(a, id, name, k, rating, f, log))) return;
+        questions(a, id, name, k, rating, f, log);
+    }
+
+    /**
+     * 3DECKER-NX: before a report of a crash, a wrong picture or a slow game: many of those go away with another GPU driver, so the player is asked to try at least
+     * DriversTried.ENOUGH first. Never in the way: Send it anyway goes on, and is remembered for this game. True when it asks (send: the rest of the report).
+     * Switch 1 and Switch 2 only (the other consoles' emulators keep their own driver)
+     */
+    private static boolean triedFirst(Activity a, String id, String name, Feedback.Kind k, Map<String, String> f, Runnable send) {
+        boolean s2 = id == null && "Switch 2".equals(f.get("console"));
+        if (id == null && !s2) return false;
+        String key = Prefs.gameKey("drivers_told", id != null ? id : String.valueOf(f.get("game")));
+        int tried = DriversTried.count(f.get("drivers_tried"));
+        if (!DriversTried.ask(k, tried, Prefs.of(a).getBoolean(key, false))) return false;
+        String text = t(a, "Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.");
+        if (tried > 0) text += "\n\n" + t(a, "Different drivers tried with this game: {}").replace("{}", String.valueOf(tried));
+        dev.peanuts.ui.DriverAdvice.Advice adv = s2 ? null : FirstSteps.advice();   // the advice comes from reports of Switch 1 games: none is named for Switch 2
+        if (adv != null && !SessionStats.triedAdvised(a, id, adv)) text += "\n\n" + t(a, "Recommended for this phone, and not tried with this game yet: {}").replace("{}", dev.peanuts.ui.Lang.pick(a, adv.en, adv.es));
+        dev.peanuts.ui.Sheet s = new dev.peanuts.ui.Sheet(a);
+        s.setTitle(t(a, "Did you try other drivers?")).setMessage(text)
+                .setNeutralButton(t(a, "Send it anyway"), (d, w) -> { Prefs.of(a).edit().putBoolean(key, true).apply(); send.run(); })
+                .setNegativeButton("Cancel", null);
+        if (!a.getClass().getSimpleName().endsWith("GameActivity"))   // over a paused game the driver cannot change
+            s.setPositiveButton(t(a, "Choose another driver"), (d, w) -> { if (s2) dev.peanuts.ui.DriverActivity.openForConsole(a, "s2"); else dev.peanuts.ui.DriverActivity.openForGame(a, id, name); });
+        s.show();
+        return true;
+    }
+
+    private static void questions(Activity a, String id, String name, Feedback.Kind k, int rating, Map<String, String> f, java.io.File log) {
         Map<String, String> answers = new LinkedHashMap<>();
         java.util.List<ReportHints.Question> qs = ReportHints.questions(k);
         if (qs.isEmpty()) { show(a, id, name, k, rating, f, log, answers); return; }
@@ -536,6 +568,8 @@ final class FeedbackFlow {
         f.put("android", Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
         GpuDriver.Info drv = GpuDriver.selected(c, id);
         f.put("driver", drv == null ? "System driver" : drv.label());
+        int tried = SessionStats.driversTried(c, id);   // 3DECKER-NX: how many different drivers this game was played with (the number only)
+        if (tried > 0) f.put("drivers_tried", String.valueOf(tried));
         f.put("settings", ReportIssue.settings(c, id).replace("\n", "; "));
         String code = Prefs.settingsCode(c, id);   // 3DECKER-NX: the same settings as a code, for "works for others" (CommunitySettings)
         if (code != null) f.put("settings_code", code);

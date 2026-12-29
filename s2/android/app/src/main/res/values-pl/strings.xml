@@ -1285,6 +1285,14 @@
     <string name="prepare_your_dump_s_shaders_are_2">" Shadery twojego zrzutu nie są tymi, których ta aplikacja oczekuje dla tej wersji gry. Jeśli zrobiłeś zrzut gry ponownie, dotknij Ponów."</string>
     <string name="prepare_some_shaders_could_not_be">" Niektórych shaderów nie udało się przetłumaczyć, więc nie powstała biblioteka shaderów. Spróbuj mimo to tworzy ją bez nich (te części mogą się nie pokazać)."</string>
     <string name="prepare_add_the_update">Ta gra wymaga aktualizacji %1$s, a w tych plikach jej nie ma. Dodaj tę aktualizację do gry, a potem przygotuj grę ponownie.</string>
+    <string name="prepare_untested_title">Nietestowana</string>
+    <string name="prepare_untested_text">Aplikacja nie ma własnych ustawień dla tej gry: przygotowuje ją tylko z jej plików. Gra może się nie uruchomić lub wyglądać źle.</string>
+    <string name="prepare_incomplete">Ta gra startuje niekompletna. Pliki, których nie udało się odczytać: %1$d. Shadery, których nie udało się przetłumaczyć: %2$d. Może brakować części obrazu.</string>
+    <string name="prepare_no_shaders_in_files">Aplikacja nie znalazła shaderów w plikach tej gry, więc tworzy je podczas gry. Pierwsze minuty mogą być czarne lub niekompletne.</string>
+    <string name="prepare_no_shader_built">" Nie udało się przetłumaczyć żadnego shadera tej gry, więc nie da się w nią grać w tej wersji aplikacji."</string>
+    <string name="prepare_search_read_error">" Aplikacja nie mogła odczytać wszystkich plików gry i nie znalazła jej shaderów. Skopiuj grę ponownie na to urządzenie i dotknij Ponów."</string>
+    <string name="prepare_search_again">Poszukaj shaderów ponownie</string>
+    <string name="prepare_graphics_not_supported">Ta gra rysuje w sposób, którego aplikacja jeszcze nie obsługuje, więc nie da się w nią grać w tej wersji aplikacji.</string>
     <string name="prepare_the_storage_is_full_free">" Pamięć jest pełna. Zwolnij miejsce, potem dotknij Ponów."</string>
     <string name="prepare_your_game_file_is_damaged">" Plik gry jest uszkodzony: brakuje jego części, najpewniej kopiowanie się nie skończyło. Skopiuj go ponownie na to urządzenie i dotknij Ponów albo Spróbuj mimo to, aby przygotować grę bez uszkodzonych części (gra może się zawiesić tam, gdzie ich potrzebuje)."</string>
     <string name="prepare_some_files_of_your_game">" Nie udało się odczytać niektórych plików gry. Spróbuj mimo to przygotuje ją bez ich shaderów (te części mogą się nie wyświetlać)."</string>

@@ -735,6 +735,7 @@ enum { MOTION_HIST = 64 };
 typedef struct { pthread_mutex_t mu; motion_state st; uint64_t last_ns, received_ns, logged; struct { motion_state st; uint64_t t; } hist[MOTION_HIST]; uint32_t hist_w, hist_n; } live_motion;
 static live_motion g_motion[DM_PLAYERS] = {[0 ... DM_PLAYERS - 1] = {.mu = PTHREAD_MUTEX_INITIALIZER}};
 static live_motion g_hid_motion[DM_PLAYERS] = {[0 ... DM_PLAYERS - 1] = {.mu = PTHREAD_MUTEX_INITIALIZER}};
+static _Atomic uint32_t g_motion_accel;   // 3DECKER-NX: the players whose controller's motion comes without a gyroscope (dm_motion_set_accel)
 static live_motion g_phone_motion = {.mu = PTHREAD_MUTEX_INITIALIZER};
 static pthread_once_t g_motion_once = PTHREAD_ONCE_INIT;
 static motion_map g_motion_map; static float g_motion_gain = 0.5f, g_motion_dz = -1; static _Atomic float g_motion_sens = 1; static int g_motion_off, g_motion_log, g_phone_mode;
@@ -773,7 +774,8 @@ static void motion_set(int p, const float acc[3], const float rot[3], int source
     pthread_mutex_unlock(&m->mu);
 }
 void dm_motion_sens(float f) { pthread_once(&g_motion_once, motion_env); if (f > 0) atomic_store(&g_motion_sens, f); }   // live, from the in-game panel (after the env's value)
-void dm_motion_set(int p, const float acc[3], const float rot[3]) { motion_set(p, acc, rot, 0, 0); }
+void dm_motion_set(int p, const float acc[3], const float rot[3]) { if (p >= 0 && p < DM_PLAYERS) atomic_fetch_and(&g_motion_accel, ~(1u << p)); motion_set(p, acc, rot, 0, 0); }
+void dm_motion_set_accel(int p, const float acc[3], const float rot[3]) { if (p >= 0 && p < DM_PLAYERS) atomic_fetch_or(&g_motion_accel, 1u << p); motion_set(p, acc, rot, 0, 0); }   // 3DECKER-NX
 void dm_motion_set_switch(int p, const float acc[3], const float rot[3]) { motion_set(p, acc, rot, 1, 0); }
 void dm_motion_set_switch_at(int p, const float acc[3], const float rot[3], uint64_t t) { motion_set(p, acc, rot, 1, t); }
 void dm_motion_set_hid(int p, const float acc[3], const float rot[3], uint64_t t) { if (t) motion_set(p, acc, rot, 2, t); }
@@ -794,19 +796,26 @@ static uint64_t motion_copy(live_motion *m, motion_state *out) {   // copies a s
     pthread_mutex_unlock(&m->mu);
     return t;
 }
+// The source of a player's motion and its state now; NULL: none is fresh
+static live_motion *motion_pick(int p, motion_state *out) {
+    if (!p && g_phone_mode > 0) return motion_copy(&g_phone_motion, out) ? &g_phone_motion : NULL;
+    // Match the button path: in a one-player game, a controller in another slot also drives player 1.
+    uint32_t src = p ? 1u << p : 1u | merged_players(); uint64_t newest[2] = {0}; live_motion *best[2] = {NULL}; motion_state at[2];   // [1]: controllers without a gyroscope
+    for (int i = 0; i < DM_PLAYERS; i++) if (src >> i & 1) {
+        motion_state st; live_motion *m = &g_motion[i]; uint64_t t = motion_copy(m, &st); int accel = t && atomic_load(&g_motion_accel) >> i & 1;
+        if (!t || accel) { motion_state hs; uint64_t ht = motion_copy(&g_hid_motion[i], &hs); if (ht) { m = &g_hid_motion[i]; t = ht; st = hs; accel = 0; } }
+        if (t > newest[accel]) { newest[accel] = t; best[accel] = m; at[accel] = st; }
+    }
+    if (best[0]) { *out = at[0]; return best[0]; }
+    // 3DECKER-NX: a controller that only tilts does not take the phone's gyroscope from player 1, who aims with it
+    if (!p && g_phone_mode < 0 && motion_copy(&g_phone_motion, out)) return &g_phone_motion;
+    if (best[1]) *out = at[1];
+    return best[1];
+}
 static int motion_source(int p, motion_state *out) {   // the motion a sensor measures (motion_live adds the tilt of the buttons)
     if (p < 0 || p >= DM_PLAYERS) return 0;
     pthread_once(&g_motion_once, motion_env);
-    if (!p && g_phone_mode > 0) return motion_copy(&g_phone_motion, out) != 0;
-    // Match the button path: in a one-player game, a controller in another slot also drives player 1.
-    uint32_t src = p ? 1u << p : 1u | merged_players(); uint64_t newest = 0;
-    for (int i = 0; i < DM_PLAYERS; i++) if (src >> i & 1) {
-        motion_state st; uint64_t t = motion_copy(&g_motion[i], &st);
-        if (!t) t = motion_copy(&g_hid_motion[i], &st);
-        if (t > newest) { newest = t; *out = st; }
-    }
-    if (newest) return 1;
-    return !p && g_phone_mode < 0 && motion_copy(&g_phone_motion, out);
+    return motion_pick(p, out) != NULL;
 }
 // 3DECKER-NX: tilt with buttons (motion_tilt.h): while a player's controller asks for a roll, and until the sensor is level again, that roll is the player's motion, over the
 // controller's own and the phone's (over DM_PHONE_MOTION=1 too). Stepped here, when the game reads, in samples of the console's own rate: no thread, and nothing runs while no one
@@ -870,15 +879,8 @@ static int motion_live_hist(int p, motion_state *out, int n) {
     if (p < 0 || p >= DM_PLAYERS || n <= 0) return 0;
     pthread_once(&g_motion_once, motion_env);
     { live_motion *t = tilt_live(p); int k = t ? motion_hist(t, out, n) : 0; if (k) return k; }   // 3DECKER-NX
-    if (!p && g_phone_mode > 0) return motion_hist(&g_phone_motion, out, n);
-    uint32_t src = p ? 1u << p : 1u | merged_players(); uint64_t newest = 0; live_motion *best = NULL;
-    for (int i = 0; i < DM_PLAYERS; i++) if (src >> i & 1) {
-        motion_state st; live_motion *m = &g_motion[i]; uint64_t t = motion_copy(m, &st);
-        if (!t) { m = &g_hid_motion[i]; t = motion_copy(m, &st); }
-        if (t > newest) { newest = t; best = m; }
-    }
-    if (best) return motion_hist(best, out, n);
-    return !p && g_phone_mode < 0 ? motion_hist(&g_phone_motion, out, n) : 0;
+    motion_state st; live_motion *m = motion_pick(p, &st);
+    return m ? motion_hist(m, out, n) : 0;
 }
 static void six_sample_live(SixAxisState *s, int64_t samp, const motion_state *ms, int shakes) {
     memset(s, 0, sizeof *s);

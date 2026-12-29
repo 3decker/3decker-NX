@@ -24,7 +24,7 @@ SAME = {
     'Normal', 'OK', 'Offline', 'Online', 'Overlay', 'PC', 'PSP', 'PanVK faux123 (rg556)', 'Panel', 'Per submission', 'PlayStation', 'Plum', 'Preset', 'RAM',
     'SOC', 'Sage', 'Sega', 'Select', 'Skin', 'Slot {}', 'Smooth Experience', 'Solid', 'Spiny Shell', 'Start', 'Super Horn', 'Super Nintendo', 'Super Star',
     'Switch (B/A, Y/X)', 'Switch 1 · {}', 'Switch 2 Edition', 'Switch {}', 'TV', 'Teal', 'Thai', 'Throttling', 'Triple Bananas', 'Triple Mushrooms',
-    'Turnip (KIMCHI v26.0.0 R8)', 'Turnip (Mr. Purple T29)', 'Turnip 27.0.0-R2 (StevenMXZ)', 'Turnip v27.0.0-R4-patched (StevenMXZ)', 'Turnip · {}',
+    'Turnip (KIMCHI v26.0.0 R8)', 'Turnip (Mr. Purple T29)', 'Turnip 27.0 (Mr. Purple T31v2)', 'Turnip 27.0.0-R2 (StevenMXZ)', 'Turnip v27.0.0-R4-patched (StevenMXZ)', 'Turnip · {}',
     'Two Mushrooms', 'Update {}', 'Upscaler', 'Xbox (A/B, X/Y)', 'Xbox A/B', 'Zoom {} %', 'amiibo', 'file', 'tab', 'update {}', '{}\\nZip: {}',
     '{} (add-on {})', '{} (game {})', '{}, 3decker-NX. {}', '{}, GitHub', '{}, {} game', '★ {}',
 }

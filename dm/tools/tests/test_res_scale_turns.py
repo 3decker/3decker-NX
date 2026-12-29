@@ -116,7 +116,7 @@ int main(int argc, char **argv) {
         for (int k = 0; k < times; k++) { int r = pass(1, 2); CHECK(r >= 0 && a->rsc == r && d->rsc == r && a->w == d->w, "one scale per pass"); scaled += r; dispatch(1); }
         CHECK(!g_nheld, "a lock kept"); reap();
     }
-    if (!strcmp(c, "rule")) { char q[1600]; vka_rs_stats(q, sizeof q, frames); puts(q); }
+    if (!strcmp(c, "rule") || mix) { char q[1600]; vka_rs_stats(q, sizeof q, frames); puts(q); }
     if (!strcmp(c, "live")) { setenv_("DM_RES_SCALE", "0.75"); vka_rs_live(); CHECK(pass(1, 2) == 1 && a->w == 960 && d->w == 960, "a live change is followed"); setenv_("DM_RES_SCALE", "1"); vka_rs_live(); CHECK(pass(1, 2) == 0 && a->w == 1280 && d->w == 1280, "and 1x"); }
     char b[1600]; vka_rs_stats(b, sizeof b, frames);
     printf("scaled %d of %d; denied %u; turns %llu; refused %llu; slots %d; depth %u; made %d; line %d\n", scaled, frames * times, g_rs_deny.n, (unsigned long long)vka_rs_st.turn, (unsigned long long)vka_rs_st.turn_full, g_slots,
@@ -172,6 +172,11 @@ class Engine:
         out = self.run_case('rule', turns=False)
         self.assertEqual('images kept at 1x by rule: shader image 1); scale-downs' in out, self.NAME == 'vk_android', out)   # (Mali's engine tries such a target and undoes it at the shader's write)
         self.assertNotIn('kept at 1x by rule', self.run_case('rule'))
+
+    def test_the_statistics_say_which_rule_undoes_a_pass(self):
+        """FC 27, #3030: 12 of 20 scale-downs are "pass mix", and nothing says which target made them"""
+        self.assertIn('; passes undone by a target of rule: square ', self.run_case('mix-once'))
+        self.assertNotIn('passes undone', self.run_case('rule'))
 
     def test_what_cannot_turn_settles_at_1x(self):
         for case in ('integer', 'held', 'often'):

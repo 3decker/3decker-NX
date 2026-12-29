@@ -304,6 +304,16 @@ notices in s2/android/NOTICE.md and its licence texts in s2/LICENSE and s2/LICEN
 Four fixes of the Switch 2 shader split (s2/dm/gfx/tools/shader_split.py and uepak.py: PAK hash tables, NDSR packs in Monolith archives, short BAHS
 compute entries, LSLG records with a Switch 2 control section) and their tests, from Asterwake's open pull requests #98, #99, #100 and #101 by Drik0
 (GPL-3.0); #99's rule is nxnative's (d9a70339a, by Eriksrevenge1 and seedds, MIT)
+Switch 2 games without a profile of their own (s2/scripts/split_android.py and pack_android.py, s2/dm/gfx/tools/prepare_partial.py, the launcher's Profile, Pack, PackService
+and their tests): a search without shaders, files that do not read and shaders that do not build no longer stop Prepare, after Asterwake 2.0 (123dce3a6, 5620caaa8,
+74abe9d61, e2b4fce71) by Link-248, GPL-3.0
+More file layouts of the Switch 2 shader search (s2/dm/gfx/tools/unityfs.py, uepak.py, shader_split.py and their tests) from Asterwake 2.0 (1d9fc5df7, 32460e712, cc3ec8246,
+e151d4214, 1e3c04b77, 2170eace7, eb11edbb2)
+by Link-248, GPL-3.0; the Unity layouts and the Switch 2 program header are nxnative's (https://github.com/seedds/nxnative, MIT, Copyright seedds and the
+nxnative contributors)
+Engine and module fixes of the Switch 2 module from Asterwake 2.0 by Link-248, GPL-3.0: d51837f89 (vka_bind.c), c497853ef (crash.c, lse_unaligned.h), 93a2f05fc (hle.c),
+fca09b548 (entry.S), ab2f2a711 (vka_mem.c), bee145c44 (nro_collect.py, decomp.py; which game packs its modules how comes from nxnative, https://github.com/seedds/nxnative,
+MIT, Copyright (c) 2026 seedds), 026e7ead8 (hle_oe.c and the launcher's Nacp, Nup, Nsp, DumpLayout), a part of 4a57e3b39 (Pack, Profile, Job, pack_android.py), all under s2/
 Five Vulkan fixes in s2/dm/gfx from Peanuts Native's open pull requests #3091 by ZahakJ (vka_devalloc.h), #3134 by TristanAdams03,
 #3230 by aidencantcode, #3555 and #3660 by Filip722 (GPL-3.0-or-later)
 Switch 2 game profiles in s2/dm/games: 17 from Cherry Native cherry-v1.2.0-352 (GPL-3.0, by skoghostz), which took
@@ -533,7 +543,12 @@ Game profiles (dm/games/<ID>) brought for version 2.0.4 from igawa6/peanuts-nati
 The build row of version 1.0.0 and the memory row of The Wolf Among Us Remastered (dm/games/0100E000276F6000) from davdxpx/peanuts-kits pull request #472, GPL-3.0-only
 The outputs a movie player waits for and the audio clock that does not follow the game's speed (movie_video_outputs in dm/host/hle_movie.c, audio_follow in dm/peanuts/peanuts_audiosync.c), Project DIVA Mega Mix's two host rules, from igawa6/peanuts-native pull request #3343 by mnrv-pantheon, GPL-3.0-or-later
 The row alignment a Vulkan game is told (guest_limits in dm/gfx/vk_android/vka_guest.c) from igawa6/peanuts-native pull request #4105 by Dooode, GPL-3.0-or-later
-The older NVN's own minor version (dm_sdk_nvn1_minor in dm/host/loader.c), the masked and prefixed Unity bundles (hidden_bundle in dm/gfx/tools/unityfs.py) and the test of a NARC file's byte order mark (nitro_narc in dm/gfx/tools/shader_split.py), the lock of a movie decoder's Configure (dm/host/hle_movie.c), the end of sequence packets (dm/host/plat/movie_avc_android.c) and the rounding of select's wait (dm/host/hle_net.c) after seedds/nxnative (https://github.com/seedds/nxnative, d8470df7), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+The older NVN's own minor version (dm_sdk_nvn1_minor in dm/host/loader.c), the masked and prefixed Unity bundles (hidden_bundle in dm/gfx/tools/unityfs.py) and the test of a NARC file's byte order mark (nitro_narc in dm/gfx/tools/shader_split.py), and the end of sequence packets (dm/host/plat/movie_avc_android.c) after seedds/nxnative (https://github.com/seedds/nxnative, d8470df7), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+The profiles of ACE COMBAT 7: SKIES UNKNOWN DELUXE EDITION (dm/games/0100E3401D660000, 4d6f4a85, and dm/games/010039301B7E0000, bb18e347), and the reading of whole GLSLC outputs in Unreal paks and the short look at a stream's first bytes (ue_inline_shaders in dm/gfx/tools/shader_split.py) after its d8470df7: from seedds/nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+The profile of Darksiders III (dm/games/0100F8F014190000, 85c916c3): from seedds/nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+The profile of CrossCode (dm/games/01003D90058FC000, 967d2306) and the reading of Kha's shaders in main (dm/gfx/tools/ssr_kha_main.py) after its kha_shaders, with its test: from seedds/nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+The profile of Pokkén Tournament DX (dm/games/0100B3F000BE2000, bff6a92e) and the reader of its version 4 .drp archives (dm/gfx/tools/ssr_bndrp.py) after its drp.py, with its test: from seedds/nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds); the format, as that file says, from TooTallNate/switch-tools packages/drp (Nathan Rajlich, https://github.com/TooTallNate/switch-tools), MIT License
+The profile of Monster Boy and the Cursed Kingdom (dm/games/01006F7001D10000, 05e9a1c0) and the reader of its .glslcobj files (dm/gfx/tools/ssr_glslcobj.py) after its glslcobj_shaders, with its test: from seedds/nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
 The readers of Shin'en's Switch 1 shader objects (dm/gfx/tools/shader_split.py shn_nx1): FAST RMX's, and its music buffers played to their end (dm/host/hle_audren_svc.c, DM_AUDREN_PCM_END), from igawa6/peanuts-native pull request 3805 (Zhang), GPL-3.0-or-later; Art of Balance's from seedds/nxnative (6acd0c59), under the MIT notice preserved below.
 

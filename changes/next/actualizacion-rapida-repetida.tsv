@@ -1,0 +1,8 @@
+games	010085500130A000 0100F6C00641C000 010042D00D900000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	3859 3657 3798
+es	La actualización rápida ya no se pide una y otra vez: pasaba cuando a tus archivos del juego les faltan algunos gráficos que la app conoce. Puede pedirla una última vez. No está probado con el juego.
+pt	A atualização rápida não é mais pedida repetidamente: isso acontecia quando faltam nos seus arquivos do jogo alguns gráficos que o app conhece. Pode pedi-la uma última vez. Não foi testado com o jogo.
+en	The quick update is no longer asked for again and again: it happened when your game files lack some graphics the app knows. It may ask one last time. Not tested with the game.

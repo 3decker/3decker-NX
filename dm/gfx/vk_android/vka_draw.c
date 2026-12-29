@@ -749,6 +749,7 @@ int vka_rp_rs(const p_set_rt *rt, int has_rt) {
     }
     if (!all) {
         g_rs_forced = 1; const vka_img *no = NULL; for (int i = 0; i < n && !no; i++) if (!im[i]->rsc && im[i]->rs_no) no = im[i];
+        if (any) vka_rs_mix_by(no);   // 3DECKER-NX
         for (int i = 0; i < n; i++) if (im[i]->rsc) {
             if (no && (no->d.width != im[i]->d.width || no->d.height != im[i]->d.height) && vka_tex_rs_mix(im[i], g_cb)) continue;   // 3DECKER-NX
             if (!vka_tex_rs_down(im[i], g_cb, RS_WHY_PASS_MIX)) return -1;

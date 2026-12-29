@@ -148,5 +148,13 @@ class SpinShortLock190(Scope):
     JVM_SAMPLE = ('01007EF00011E000', '01001C8016B4E000', '0100152000022000', '0100F2C0115B6000', '0100A8E016236000')
 
 
+class OddSpFrames204(Scope):
+    """3DECKER-NX 2.0.4's stack frames of an odd size (test_sp_frame.py): patch_nso.py changed for every game, but the rule runs only where a profile names it, so its bytes from before
+    are kept too, and only Civilization VII is written again"""
+    BEFORE, COPIES = 'v2.0.3', ('patch_nso.py.bb78fc03d924',)
+    MOVED = {'0100C3601518C000'}
+    JVM_SAMPLE = ('0100C3601518C000', '0100152000022000', '01007EF00011E000', '0100A8E016236000')
+
+
 if __name__ == '__main__':
     unittest.main()

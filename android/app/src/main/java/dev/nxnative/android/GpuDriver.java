@@ -149,7 +149,10 @@ public final class GpuDriver {
     }
 
     // PEANUTS begin: match the launch driver's overrides before creating a Vulkan device.
-    static boolean launchesSystem(Context c, String titleId) {
+    static boolean launchesSystem(Context c, String titleId) { return DriverLaunch.usesSystem(startLines(c, titleId)); }
+
+    /** The driver's lines and the player's own (advanced settings, env.txt, the game's), in the order a start takes them */
+    static List<String> startLines(Context c, String titleId) {
         List<String> lines = new ArrayList<>();
         env(c, titleId, lines);
         lines.addAll(AdvancedSettings.lines(c, titleId, GameActivity.PROTECTED));
@@ -157,7 +160,7 @@ public final class GpuDriver {
         lines.addAll(driverFileLines(new File(files, "env.txt")));
         lines.addAll(GameActivity.envLines(Prefs.gameEnv(c, titleId)));
         lines.addAll(driverFileLines(new File(files, "env-" + titleId + ".txt")));
-        return DriverLaunch.usesSystem(lines);
+        return lines;
     }
 
     private static List<String> driverFileLines(File file) {

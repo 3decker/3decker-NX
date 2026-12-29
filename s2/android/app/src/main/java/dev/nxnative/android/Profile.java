@@ -22,6 +22,8 @@ import java.util.Map;
 final class Profile {
     final String titleId, name, shaderInputs, builds, reqs, status;
     final int shaderTotal;
+    int unreadable;   // the files and parts a generated profile's search could not read and left out (split.tsv, scripts/split_android.py)
+    boolean asksAll;   // the search finished and found no shader (a container no reader knows): the game starts without a library and the layer builds everything it asks for
     boolean generated;
     static volatile File registry;
     String buildKey;
@@ -592,7 +594,7 @@ final class Profile {
         File title = new File(registry, id);
         try {
             String name = new String(Files.readAllBytes(new File(title, "title").toPath()), StandardCharsets.UTF_8);
-            return provisional(id, name, "", null);
+            return provisional(id, named(name) ? name : id, "", null);
         } catch (IOException e) {
             return null;
         }
@@ -648,7 +650,8 @@ final class Profile {
 
     private static Profile provisional(String id, String name, String builds, File games) {
         String inputs = "";
-        int total = 0;
+        int total = 0, unreadable = 0;
+        boolean asksAll = false;
         if (games != null) {
             File stamp = new File(new File(games, id), "split.tsv");
             try {
@@ -659,7 +662,9 @@ final class Profile {
                 }
                 if (id.equalsIgnoreCase(rows.get("game")) && rows.getOrDefault("inputs", "").matches("[0-9a-f]{12}")) {
                     total = Integer.parseInt(rows.getOrDefault("count", "0"));
-                    if (total > 0) inputs = rows.get("inputs");
+                    unreadable = Math.max(0, Integer.parseInt(rows.getOrDefault("unreadable", "0")));
+                    asksAll = "0".equals(rows.get("count")) && unreadable > 0;   // (split_android.py publish)
+                    if (total > 0 || asksAll) inputs = rows.get("inputs");
                 }
             } catch (IOException | NumberFormatException e) {
                 // The split publishes its marker last. It may still be preparing or need a retry.
@@ -667,12 +672,16 @@ final class Profile {
         }
         Profile p = new Profile(id, name, Math.max(total, 0), inputs, builds, "", "bring-up");
         p.generated = true;
+        p.unreadable = unreadable;
+        p.asksAll = asksAll;
         String[] fps = fpsPlan(id);   // the generic host takes the repo profile's timing plan from the launcher (GameActivity: DM_FPS_PROFILE_*)
         if (fps != null) p.fpsProfileCaps = java.util.Arrays.stream(fps[1].trim().split(" +")).mapToInt(Integer::parseInt).toArray();
         p.gamesDir = games;
         p.buildKey = games == null ? null : games.getParentFile().getName();
         return p;
     }
+
+    private static boolean named(String name) { return !name.isEmpty() && name.indexOf('\0') < 0; }   // not what a sudden restart left of the file
 
     static Profile forBuild(String id, String key) {
         Profile p = curated(id);
@@ -681,7 +690,7 @@ final class Profile {
         if (games == null) return null;
         try {
             List<String> data = Files.readAllLines(new File(games.getParentFile(), "import.tsv").toPath(), StandardCharsets.UTF_8);
-            if (data.size() != 2) return null;
+            if (data.size() != 2 || !named(data.get(0))) return null;
             return provisional(id, data.get(0), data.get(1), games);
         } catch (IOException e) {
             return null;
@@ -710,7 +719,8 @@ final class Profile {
         if (file.isFile() && java.util.Arrays.equals(Files.readAllBytes(file.toPath()), bytes)) return;
         java.nio.file.Path tmp = Files.createTempFile(file.getParentFile().toPath(), ".import-", ".tmp");
         try {
-            Files.write(tmp, bytes);
+            // On storage before the rename: a sudden restart could leave the new name with only zeros and the older content gone
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp.toFile())) { out.write(bytes); out.getFD().sync(); }
             Files.move(tmp, file.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         } finally {
             Files.deleteIfExists(tmp);

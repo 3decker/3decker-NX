@@ -128,6 +128,7 @@ public final class NspJvmTest {
             check("Example Game".equals(meta.title), "converted title: " + meta.title);
             check("Example Publisher".equals(meta.publisher), "converted publisher: " + meta.publisher);
             check("2.0.7".equals(meta.version), "converted version: " + meta.version);
+            check("en-US ja pl".equals(meta.languages), "converted languages: " + meta.languages);
             check(Arrays.equals(meta.icon, Files.readAllBytes(new File(a[2]).toPath())), "converted icon differs");
             return;
         }

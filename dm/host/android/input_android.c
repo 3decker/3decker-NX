@@ -94,6 +94,7 @@ static void publish_pad(int p) {   // under g_mu
     }
     nxin_pad rest, *from = &g_pad[p]; float tilt = 0; int tm = tilt_mode();   // 3DECKER-NX: tilt with buttons: the triggers or the right stick go to the sensor, not to the game
     if (tm == NXIN_TILT_TRIGGERS) { tilt = nxin_tilt_triggers(from, &rest); from = &rest; }
+    if (tm == NXIN_TILT_STICK) k.invert = 0;   // left tilts left: the inverted axes are the camera's, and the game does not get this stick
     nxin_pad_out_sticks(from, &k, &b, &lx, &ly, &rx, &ry);
     if (tm == NXIN_TILT_STICK) tilt = nxin_tilt_stick(&rx, &ry);
     if (tm) dm_motion_tilt(p, tilt);
@@ -573,7 +574,7 @@ bool nxhost_input_motion(int device, const float acc[3], const float gyro[3]) {
         if (none) { pad_motion_rate(&acc_only[p], acc, now_ns(), r); for (int i = 0; i < 3; i++) { a[i] = -acc[i] / 9.80665f; w[i] = r[i]; } }
         else pad_motion_feed(&g_pm_cal[p], acc, gyro, now_ns(), a, w);
         if (!g_pm_log[p]) { g_pm_log[p] = 1; LOG("input: player %d: six-axis sensor from the controller's own %s", p + 1, none ? "accelerometer (it has no gyroscope)" : "gyroscope and accelerometer"); }
-        dm_motion_set(p, a, w);   // GameController's path: DM_MOTION_AXES / DM_MOTION_ACC_SIGN apply, and the controller's motion outranks the phone's
+        (none ? dm_motion_set_accel : dm_motion_set)(p, a, w);   // GameController's path: DM_MOTION_AXES / DM_MOTION_ACC_SIGN apply, and the controller's motion outranks the phone's
     }
     pthread_mutex_unlock(&g_mu);
     return true;
@@ -789,7 +790,7 @@ void nxhost_audio_interrupt(bool on) {
 void nxhost_audio_route_changed(void) { LOG("audio: the output device changed; opening the streams again"); dm_audio_reset(); }
 static void input_release(void) {   // what is held when the app leaves the screen is let go: the game must not see a button stuck down
     pthread_mutex_lock(&g_mu);
-    for (int p = 0; p < DM_PLAYERS; p++) if (g_slots.owner[p]) { memset(&g_pad[p], 0, sizeof g_pad[p]); g_pad[p].map = map_for(g_slots.owner[p]); dm_pad_set_player(p, 0, 0, 0, 0, 0); }
+    for (int p = 0; p < DM_PLAYERS; p++) if (g_slots.owner[p]) { memset(&g_pad[p], 0, sizeof g_pad[p]); g_pad[p].map = map_for(g_slots.owner[p]); dm_pad_set_player(p, 0, 0, 0, 0, 0); dm_motion_tilt(p, 0); }   // 3DECKER-NX: the tilt of L2, R2 or the stick too
     touch_release_all();
     pthread_mutex_unlock(&g_mu);
 }

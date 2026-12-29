@@ -187,3 +187,15 @@ an address but text (`NAME0`, `FILE_PAT`): the block had already been handed out
   1.9.2 a rule this game's `patches.py` named did it for its `main` alone.
 - **Open:** not seen here (the crash never came on the Galaxy Z Fold6), so the players' next reports decide.
   #1899 and #1960 (a jump to a wild address on the main thread) may be the same damage or something else.
+
+## 3decker-NX: closes on phones with a Mali-G57 (open)
+
+Not one fault. The reports of 1.8.3 to 2.0.2 with a log, by what ended the run:
+
+- **`main+0x637538`, a read at 0xba8** (#3418 on 2.0.0, #3150 on 1.9.3; #3446 sends #3150's log again), after 14 and 16 minutes on phones with 8 GB: a null object in the game's code. It is there with the ordering of
+  the exclusive loads too (2.0.0, if the game was prepared again).
+- **A jump to an address in the heap, called from `main+0x12d3178`** (#3259 on 1.9.0, system driver; #3838 on 1.8.3, PanVK), after 2 minutes: a function pointer read from memory that no longer holds one. Both are older
+  than the ordering of every exclusive load and store.
+- **No memory left** on phones with 4 GB (#1892, #2657, #3288, #3427): Android closes the app.
+- **The driver ends a job** (#3528, 2.0.1, system driver, about 4 minutes in at 30 fps): `JOB_READ_FAULT` and `TERMINATED` with no address. #1796 and #2098 (Mali-G615, system driver) are read faults with an address. Which draw
+  it was is not in the report.
