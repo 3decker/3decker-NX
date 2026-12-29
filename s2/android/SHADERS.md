@@ -253,9 +253,10 @@ not read, or some shaders do not build (`PrepareText.canLeaveOut`), and the shad
 
 A finished search that finds no shader is published with `count 0` and `unreadable 1` (`Profile.asksAll`): there is no shader step, the pack has no library, and the layer builds
 what the game hands to NVN. The search still stops when a file failed with a system error, a `.nup` fails its checksums, or an earlier search or the pack holds shaders.
-Every such game's page says "Not tested". A build in which no shader succeeds stops and keeps no library. When more than 5 fail and they are more
-than one in 20 (`prepare_partial.py` `too_many`, `PrepareText.tooMany`; the reports so far had at most 548 of 36,649) the step stops too: the card gives both numbers and offers
-Try anyway, which writes the library without them (`DM_SHADERS_ANYWAY=1`), listed and counted in the same way. `DMSH_VK_CHAIN` and the kept results do not change.
+Every such game's page says "Not tested". A build in which no shader succeeds stops and keeps no library. When more than half fail, or more than 5
+that are more than one in 20 (`prepare_partial.py` `too_many`, `PrepareText.tooMany`; the reports so far had at most 548 of 36,649) the step stops too: the card gives both numbers and offers
+Try anyway, which writes the library without them (`DM_SHADERS_ANYWAY=1`), listed and counted in the same way. That yes is its own
+(`Job.shadersAnyway`): a Try anyway for an unreadable file does not give it, and it ends when another app version starts the shader steps over. `DMSH_VK_CHAIN` and the kept results do not change.
 
 ## The Apple chain on Vulkan
 

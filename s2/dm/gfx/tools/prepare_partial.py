@@ -3,7 +3,7 @@
 The shaders step runs this only after prepare_shaders.py stopped on shaders that did not build (PackService leavesOut), with the same arguments. The kept results are used
 and the failed shaders tried again. What still fails is listed in <cache>/v-<DMSH_VK_CHAIN>/failed.tsv (key, stage, status, error) beside the library: ShaderLibs.failed
 counts its rows for the player and pack_android.py copies it. When none builds no library is kept, nor when more than
-a few fail (too_many), unless the player chose Try anyway (DM_SHADERS_ANYWAY=1).
+a few fail (too_many), unless the player accepted that (DM_SHADERS_ANYWAY=1).
 After Asterwake's DMSH_VK_PARTIAL (5620caaa8, GPL-3.0), kept out of vk_android_build.py and prepare_shaders.py so that neither the library version nor the kept results change.
 """
 import json
@@ -26,8 +26,8 @@ def stages(path):
 
 
 def too_many(bad, total):
-    """Whether bad of total shaders are more than a library may lack without asking the player: over FEW and over one in SHARE. A library without most of its game must not pass as finished"""
-    return bad > FEW and bad * SHARE > total
+    """Whether bad of total shaders are more than a library may lack without asking the player: over half, or over FEW and over one in SHARE. A library without most of its game must not pass as finished"""
+    return bad * 2 > total or bad > FEW and bad * SHARE > total
 
 
 def record(folder, stage_of, anyway=False):
