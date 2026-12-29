@@ -335,8 +335,8 @@ final class FeedbackFlow {
             fold(a, box, "More details (optional)", pick, otherVer, otherFps);
         }
         android.widget.CheckBox attach = new android.widget.CheckBox(a);
-        attach.setText(t(a, k == Feedback.Kind.BUILD ? "Attach the preparation log (its first and last lines, without file names, folders or keys): it shows where it stopped"
-                : "Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong"));
+        attach.setText(t(a, k == Feedback.Kind.BUILD ? "Attach the preparation log (its first and last lines and some from between, without file names, folders or keys): it shows where it stopped"
+                : "Attach the game's log (its first and last lines and some from between, without file names, folders or keys): it shows what went wrong"));
         attach.setChecked(true);
         if (auto && log != null) {
             box.group(attach);

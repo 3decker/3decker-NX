@@ -67,8 +67,8 @@ final class UnsentOffer {
             box.under(Ui.small(a, o.what)).setTextIsSelectable(true);
         }
         android.widget.CheckBox attach = new android.widget.CheckBox(a);
-        attach.setText(t(a, Feedback.Kind.BUILD.name().equals(o.kind) ? "Attach the preparation log (its first and last lines, without file names, folders or keys): it shows where it stopped"
-                : "Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong"));
+        attach.setText(t(a, Feedback.Kind.BUILD.name().equals(o.kind) ? "Attach the preparation log (its first and last lines and some from between, without file names, folders or keys): it shows where it stopped"
+                : "Attach the game's log (its first and last lines and some from between, without file names, folders or keys): it shows what went wrong"));
         attach.setChecked(true);
         if (o.log != null) box.group(attach);
         android.widget.TextView lines = Ui.small(a, o.report);
