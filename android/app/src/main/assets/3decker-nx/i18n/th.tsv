@@ -6780,4 +6780,4 @@ Test app only. Lay the controller flat and still	เฉพาะแอปทด�
 Mali speed-ups	เพิ่มความเร็ว Mali
 On trial: compare the same scene with it on and off	กำลังทดลอง: เทียบฉากเดียวกันตอนเปิดและปิด
 The usual	ตามปกติ
-New ways to save work on phones with a Mali GPU. Nobody has measured them in a game yet: try the same scene with this off and on, and tell us the frame rate and any wrong picture. From the next start.	วิธีใหม่ในการลดงานบนโทรศัพท์ที่ใช้ GPU Mali ยังไม่มีใครวัดผลในเกม ลองฉากเดียวกันทั้งตอนปิดและเปิด แล้วบอกเราเรื่อง FPS และภาพที่ผิดปกติ มีผลตั้งแต่การเริ่มครั้งถัดไป
+New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on.	วิธีใหม่ในการลดงานบนโทรศัพท์ Mali ยังไม่ได้วัดผล เทียบฉากเดียวกันตอนปิดและเปิด
