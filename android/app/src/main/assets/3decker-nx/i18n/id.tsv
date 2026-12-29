@@ -6762,3 +6762,14 @@ The phone's storage was full, so RAM saver had no room for its files. Free at le
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	Penyimpanan ponsel penuh saat Anda bermain. Kosongkan setidaknya 3 GB, lalu buka lagi gamenya.
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	Folder ini berisi beberapa cadangan, bukan satu data simpanan. Pilih satu cadangan, atau folder berisi cadangan game ini.
 newest	terbaru
+Motion over the cable	Gerakan lewat kabel
+The app reads this controller over the USB cable while you play, because Android gives no motion for it. Android asks for your permission. Being tested.	Aplikasi membaca controller ini lewat kabel USB saat kamu bermain, karena Android tidak memberi data geraknya. Android meminta izinmu. Sedang diuji.
+In games, over the USB cable. Being tested.	Di dalam game, lewat kabel USB. Sedang diuji.
+This controller gives no motion over the cable. First try it by Bluetooth: some devices give its motion there. If not, turn on Motion over the cable, below.	Controller ini tidak memberi data gerak lewat kabel. Coba dulu lewat Bluetooth: di beberapa perangkat datanya ada di sana. Jika tidak, aktifkan Gerakan lewat kabel di bawah.
+This controller gives no motion here. Connect it with a USB cable and look at this page again: you can try Motion over the cable. Or turn on Tilt with buttons in the game's settings.	Controller ini tidak memberi data gerak di sini. Sambungkan dengan kabel USB lalu lihat halaman ini lagi: kamu bisa mencoba Gerakan lewat kabel. Atau aktifkan Miringkan dengan tombol di pengaturan game.
+Android does not let apps read this controller while microphone access is off for the whole device, because it has a microphone. Turn it on and try again.	Android tidak mengizinkan aplikasi membaca controller ini selama akses mikrofon dimatikan untuk seluruh perangkat, karena controller ini punya mikrofon. Aktifkan lalu coba lagi.
+Not turned on: the app needs Android's permission to read this controller.	Tidak diaktifkan: aplikasi perlu izin Android untuk membaca controller ini.
+The controller gave no data over the cable, so Android has it again, without motion.	Controller tidak mengirim data lewat kabel, jadi dikembalikan ke Android, tanpa gerakan.
+To play with this controller's motion over the cable, turn it on again in Controllers.	Untuk bermain dengan gerakan controller ini lewat kabel, aktifkan lagi di Controller.
+USB motion test	Uji gerakan USB
+Test app only. Lay the controller flat and still	Hanya di aplikasi uji. Letakkan controller mendatar dan diam

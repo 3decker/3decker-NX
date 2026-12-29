@@ -44,6 +44,10 @@ import java.util.concurrent.RejectedExecutionException;
  * The question comes only for such a controller. A no is kept for its model: no start asks again, only plugging the controller in during a game does.
  * 3DECKER-NX: from Peanuts Native's open pull request #3658 by skirnefta (ltkien0105) with davdxpx, and davdxpx's c9beb5ec1 (GPL-3.0). The same file stands in
  * android/app and s2/android/app (a test keeps them equal)
+ * <p>
+ * 3DECKER-NX: and a PlayStation controller on a cable whose motion Android does not give, only for a model the player turned it on for (the Controllers page: PsUsb,
+ * PsReport). Android does drive that one, so it is taken from Android while the game shows and given back in every other case: the game in the background or ended,
+ * no reports, Android's own copy still there (it is on Bluetooth too), or anything else that is not clear. No question comes up in a game for it
  */
 final class UsbPad {
     /** The device ids of these controllers: never an Android input device's (small positive numbers) */
@@ -60,6 +64,8 @@ final class UsbPad {
         void gone(int id);
         void listen(BroadcastReceiver r, IntentFilter f);   // registered so that only the system and this app reach it
         void say(String text);   // a short message over the game, in the app's language
+        void moved(int id, float[] acc, float[] gyro);   // a PlayStation controller's motion, its own axes, m/s² and rad/s; on the reader's thread
+        float strength(InputDevice d);   // the player's rumble strength for a controller, 0 for none
     }
 
     private final Activity a;
@@ -69,9 +75,19 @@ final class UsbPad {
     private final String grant;
     private final Map<Integer, Link> links = new HashMap<>();   // by id, on the UI thread
     private final Set<String> asked = new HashSet<>();   // the connections (device names) Android was asked about, once each
-    private boolean started, focused;   // focused: the game's window has the focus: only then a controller's input is the game's, as Android's own events
+    private boolean started, away, focused;   // focused: the game's window has the focus: only then a controller's input is the game's, as Android's own events
     /** After a plug-in: how long Android has to make a gamepad of it, and to give a permission it kept (it starts UsbAttach after the attach broadcast), before the app asks */
     private static final long SETTLE_MS = 1000, KEPT_WAIT_MS = 2000, STEP_MS = 250;
+
+    // PlayStation controllers
+    static final String GIVEN_BACK = "The controller gave no data over the cable, so Android has it again, without motion.",
+            ALLOW_AGAIN = "To play with this controller's motion over the cable, turn it on again in Controllers.";
+    /** After a plug-in or a return to the game: Android needs the time to make a gamepad of it, and its sensors can come later still (PadMotion.attach) */
+    private static final long PS_SETTLE_MS = 3000;
+    /** No reports for this long: it goes back to Android. It sends hundreds a second, also at rest */
+    private static final long PS_SILENT_MS = 1500;
+    private final Set<String> taking = new HashSet<>(), left = new HashSet<>();   // by connection (device name): being taken; left to Android for good
+    private static volatile UsbPad now;   // the game's, for letGo
 
     UsbPad(Activity a, Handler ui, Host host) {
         this.a = a; this.ui = ui; this.host = host;
@@ -80,6 +96,9 @@ final class UsbPad {
     }
 
     /** The controller of a device id, null when it is none of these */
+    /** What Android said of a controller before it was taken: its setup on the Controllers page goes by it. null for none */
+    InputDevice was(int id) { Link l = id >= ID_BASE ? links.get(id) : null; return l == null ? null : l.was; }
+
     PadOrder.Pad pad(int id) { Link l = id >= ID_BASE ? links.get(id) : null; return l == null ? null : l.pad; }
 
     /** Its motors for the game's rumble, null when it is none of these */
@@ -95,6 +114,8 @@ final class UsbPad {
         // The system's attach and detach still come; the grant is this app's own (its PendingIntent goes out as this app)
         host.listen(receiver, f);
         for (UsbDevice d : usb.getDeviceList().values()) offer(d, 0);
+        now = this;
+        psAll(0);
     }
 
     void stop() {
@@ -106,11 +127,33 @@ final class UsbPad {
         asked.clear();
     }
 
+    /** The game left the screen (true) or is back: a PlayStation controller is Android's meanwhile, for the launcher and other apps */
+    void away(boolean gone) {
+        if (away == gone) return;
+        away = gone;
+        if (!started) return;
+        if (!gone) { settle(); psAll(PS_SETTLE_MS); return; }
+        for (Link l : links.values().toArray(new Link[0])) if (l.ps != null) drop(l);
+    }
+
+    private long settled;   // uptime: no look before it (the focus comes back sooner than Android's gamepad and its sensors)
+    private void settle() { settled = SystemClock.uptimeMillis() + PS_SETTLE_MS - 100; }
+    private void psAll(long ms) { for (UsbDevice d : usb.getDeviceList().values()) if (PsUsb.supported(d)) ui.postDelayed(() -> ps(d), ms); }
+
+    /** The process is about to end on purpose (ExitRequest): a controller taken goes back first, two seconds at most. Not on the UI thread */
+    static void letGo() {
+        UsbPad p = now;
+        if (p == null) return;
+        for (Link l : p.held) try { l.teller.submit(() -> l.back(700)).get(2, java.util.concurrent.TimeUnit.SECONDS); } catch (Exception e) { /* closing already, or slow: the launcher looks after it (PsUsb.repair) */ }
+    }
+    private final Set<Link> held = java.util.concurrent.ConcurrentHashMap.newKeySet();   // PlayStation controllers taken and not given back yet
+
     /** GameActivity's window got or lost the focus: behind a dialog or another app every button is let go and every stick centred until it is back */
     void focus(boolean has) {
         if (focused == has) return;
         focused = has;
         for (Link l : links.values().toArray(new Link[0])) l.give();
+        if (has && started) psAll(250);   // back from Android's own question at a plug-in: it may be the app's now
     }
 
     /** Once a second (GameActivity.padPlayers): each ring shows its controller's player */
@@ -121,9 +164,11 @@ final class UsbPad {
             UsbDevice d = device(i);
             if (d == null || !started) return;
             String act = i.getAction();
-            if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(act)) { if (xinput(d) != null) ui.postDelayed(() -> offer(d, SystemClock.uptimeMillis() + KEPT_WAIT_MS), SETTLE_MS); }
+            if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(act) && PsUsb.supported(d)) { settle(); ui.postDelayed(() -> ps(d), PS_SETTLE_MS); }
+            else if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(act)) { if (xinput(d) != null) ui.postDelayed(() -> offer(d, SystemClock.uptimeMillis() + KEPT_WAIT_MS), SETTLE_MS); }
             else if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(act)) {
                 asked.remove(d.getDeviceName());
+                left.remove(d.getDeviceName());
                 Link l = links.get(id(d));
                 if (l == null) return;
                 l.leave();   // every button and stick let go first, while it still has its player
@@ -226,6 +271,101 @@ final class UsbPad {
         l.reader.start();
     }
 
+    // ---- PlayStation controllers
+
+    private final Map<String, String> noted = new HashMap<>();   // the last line of each connection: said once, not at every look
+    private void note(UsbDevice d, String s) { if (!s.equals(noted.put(d.getDeviceName(), s))) Native.note("usbmotion: " + model(d) + ": " + s); }
+
+    /** A PlayStation controller on USB: taken only when the player turned its model on, Android gives it no motion, and it is clear which one it is. On the UI thread */
+    private void ps(UsbDevice d) {
+        String name = d.getDeviceName();
+        if (!started || away || SystemClock.uptimeMillis() < settled || left.contains(name) || taking.contains(name) || links.containsKey(id(d)) || !usb.getDeviceList().containsKey(name)) return;
+        if (!PsUsb.on(a).contains(model(d))) return;
+        if (!usb.hasPermission(d)) {   // unplugged since the player's yes, and Android did not keep it: said once, never asked for here
+            if (focused && asked.add(name)) { note(d, "Android does not let the app use it now: it stays Android's"); host.say(ALLOW_AGAIN); }
+            return;
+        }
+        java.util.List<InputDevice> own = PsUsb.android(d.getVendorId(), d.getProductId());
+        if (PsUsb.only(usb, d.getVendorId(), d.getProductId()) == null || own.size() > 1) { note(d, "more than one of this model: left to Android"); return; }
+        InputDevice was = own.isEmpty() ? null : own.get(0);
+        int gives = was == null ? 0 : PadMotion.gives(was);
+        if (gives > 0 && !PsUsb.testApp(a)) { note(d, "Android gives its motion (" + gives + "): left to Android"); return; }
+        note(d, "Android gives " + (was == null ? "no gamepad" : gives > 0 ? "its motion too (test app)" : "no motion") + ": taking it");
+        taking.add(name);
+        new Thread(() -> take(d, was), "usbpad-take").start();
+    }
+
+    /** Off the UI thread: takes it, reads its calibration, and waits for a first report and for Android's own copy to go. Anything else: back to Android */
+    private void take(UsbDevice d, InputDevice was) {
+        UsbInterface f = PsUsb.hid(d);
+        PsUsb.Hold h = null;
+        for (int i = 0; i < 30 && h == null; i++) { h = PsUsb.Hold.take(a); if (h == null) SystemClock.sleep(100); }   // the last one is still on its way back
+        UsbDeviceConnection c = null;
+        String why = h == null ? "another part of the app holds one" : !h.mark() ? "the mark could not be written" : null;
+        try { if (why == null) c = usb.openDevice(d); } catch (RuntimeException e) { why = "could not be opened (" + e.getClass().getSimpleName() + ")"; }
+        if (why == null && c == null) why = "could not be opened";
+        if (why == null && !c.claimInterface(f, true)) why = "its interface is taken";
+        if (why != null) {
+            if (c != null) c.close();
+            boolean back = h == null || PsUsb.back(usb, d, 2500);
+            if (h != null) h.end(back);
+            String w = why;
+            ui.post(() -> { taking.remove(d.getDeviceName()); left.add(d.getDeviceName()); note(d, w + ": left to Android"); });
+            return;
+        }
+        PsReport ps = new PsReport(PsReport.kind(d.getVendorId(), d.getProductId()));
+        byte[] b = new byte[ps.calibrationSize()];
+        boolean calibrated = ps.calibrate(b, PsUsb.feature(c, f, ps.calibrationId(), b));
+        if (ps.kind == PsReport.DUALSENSE) { byte[] w = new byte[PsReport.FIRMWARE_SIZE]; ps.firmware(w, PsUsb.feature(c, f, PsReport.FIRMWARE_ID, w)); }
+        String name = was != null ? was.getName() : name(d);
+        // Android's own descriptor stays its key: the player's choice of player 1 goes by it
+        PadOrder.Pad p = new PadOrder.Pad(id(d), was != null ? was.getDescriptor() : "usb:" + model(d), name, true, true, d.getVendorId());
+        Link l = new Link(p, c, f, PsUsb.end(f, UsbConstants.USB_DIR_IN), PsUsb.end(f, UsbConstants.USB_DIR_OUT));
+        l.ps = ps; l.was = was; l.device = d; l.hold = h;
+        boolean reports = false, gone = false;
+        byte[] r = new byte[PsReport.SIZE];
+        for (long until = SystemClock.uptimeMillis() + PS_SILENT_MS; SystemClock.uptimeMillis() < until && !(reports && gone); ) {
+            reports |= PsReport.input(r, c.bulkTransfer(l.in, r, r.length, 100));
+            gone = PsUsb.android(d.getVendorId(), d.getProductId()).isEmpty();
+        }
+        String bad = !reports ? "no reports" : !gone ? "Android still has it (on Bluetooth too?)" : null;
+        ui.post(() -> {
+            taking.remove(d.getDeviceName());
+            if (bad != null || !started || away || !usb.getDeviceList().containsKey(d.getDeviceName())) {
+                if (bad != null) left.add(d.getDeviceName());
+                note(d, (bad != null ? bad : "the game is not there any more") + ": back to Android");
+                l.close();
+                if (bad != null && usb.getDeviceList().containsKey(d.getDeviceName())) host.say(GIVEN_BACK);
+                return;
+            }
+            held.add(l);
+            l.gain = was == null ? 1 : host.strength(was);
+            if (was != null) host.gone(was.getId());   // before its place is given again: it keeps its player
+            links.put(p.id, l);
+            note(d, "read by the app over the cable (" + (calibrated ? "calibrated" : "without its calibration") + (l.out == null ? ", no motors" : "") + ")");
+            host.connected(p);
+            l.reader.start();
+        });
+    }
+
+    /** A PlayStation controller back to Android: every button let go, its player free, then the interface */
+    private void drop(Link l) {
+        if (links.get(l.pad.id) != l) return;
+        l.leave();
+        links.remove(l.pad.id);
+        l.close();
+        host.gone(l.pad.id);
+        note(l.device, "back to Android");
+    }
+
+    private void silent(Link l) {
+        if (links.get(l.pad.id) != l || !usb.getDeviceList().containsKey(l.device.getDeviceName())) return;   // unplugged: the detach has it
+        note(l.device, "no reports for " + PS_SILENT_MS + " ms");
+        left.add(l.device.getDeviceName());
+        drop(l);
+        host.say(GIVEN_BACK);
+    }
+
     /** One controller: its reads on a thread of their own, what it is told (motors, lights) on another, its events on the UI thread */
     private final class Link implements Rumble.Motor {
         final PadOrder.Pad pad;
@@ -240,6 +380,10 @@ final class UsbPad {
         private int buttons;
         private float[] axes = new float[Xbox360Report.AXES.length];
         private final Xbox360Report.Given given = new Xbox360Report.Given();
+        // A PlayStation controller's (ps null: the Xbox 360 kind). Set before the reader starts
+        PsReport ps; InputDevice was; UsbDevice device; PsUsb.Hold hold;
+        volatile float gain = 1;
+        private final java.util.concurrent.atomic.AtomicReference<float[]> sticks = new java.util.concurrent.atomic.AtomicReference<>();   // the newest, not given yet
 
         Link(PadOrder.Pad pad, UsbDeviceConnection c, UsbInterface f, UsbEndpoint in, UsbEndpoint out) {
             this.pad = pad; this.c = c; this.f = f; this.in = in; this.out = out;
@@ -247,7 +391,39 @@ final class UsbPad {
             reader.setDaemon(true);
         }
 
+        /** A PlayStation controller's: hundreds of reports a second, so only what changed goes to the UI thread; the motion goes straight to the host */
+        private void readPs() {
+            byte[] r = new byte[PsReport.SIZE];
+            float[] acc = new float[3], gyro = new float[3], last = new float[Xbox360Report.AXES.length];
+            int b0 = 0, count = 0;
+            long good = SystemClock.uptimeMillis(), moved = 0, first = good;
+            while (open) {
+                long t0 = SystemClock.uptimeMillis();
+                int n = c.bulkTransfer(in, r, r.length, 250);
+                long t = SystemClock.uptimeMillis();
+                if (!PsReport.input(r, n)) {
+                    if (t - good > PS_SILENT_MS) { ui.post(() -> silent(this)); return; }
+                    if (n < 0 && t - t0 < 20) SystemClock.sleep(20);
+                    continue;
+                }
+                good = t;
+                if (++count == 1000) Native.note("usbmotion: " + pad.name + ": " + Math.round(1_000_000f / Math.max(1, t - first)) + " reports a second");
+                if (t - moved >= 3) { moved = t; ps.motion(r, acc, gyro); if (open) host.moved(pad.id, acc, gyro); }   // an Edge sends 1000 a second
+                int b = ps.buttons(r);
+                float[] ax = new float[last.length];
+                ps.axes(r, ax);
+                if (b != b0) {   // every press and release by itself: a quick tap is never lost
+                    b0 = b; last = ax; sticks.set(null);
+                    ui.post(() -> { if (open) { buttons = b; axes = ax; give(); } });
+                } else if (!java.util.Arrays.equals(ax, last)) {
+                    last = ax;
+                    if (sticks.getAndSet(ax) == null) ui.post(() -> { float[] v = sticks.getAndSet(null); if (open && v != null) { axes = v; give(); } });
+                }
+            }
+        }
+
         private void read() {
+            if (ps != null) { readPs(); return; }
             byte[] r = new byte[Math.max(32, in.getMaxPacketSize())];
             while (open) {
                 long t0 = SystemClock.uptimeMillis();
@@ -293,14 +469,29 @@ final class UsbPad {
             try { teller.execute(() -> c.bulkTransfer(out, b, b.length, 100)); } catch (RejectedExecutionException e) { /* closed */ }
         }
 
-        void lights(int player) { if (player != shown) { shown = player; send(Xbox360Report.lights(player)); } }
+        void lights(int player) { if (ps == null && player != shown) { shown = player; send(Xbox360Report.lights(player)); } }
 
-        @Override public void vibrate(int amp) { send(Xbox360Report.rumble(amp, amp)); }
-        @Override public void cancel() { send(Xbox360Report.rumble(0, 0)); }
+        @Override public void vibrate(int amp) { int v = Math.round(amp * gain); send(ps == null ? Xbox360Report.rumble(amp, amp) : ps.rumble(v, v)); }
+        @Override public void cancel() { send(ps == null ? Xbox360Report.rumble(0, 0) : ps.rumble(0, 0)); }
+
+        /** A PlayStation controller back to Android, once; the mark goes when Android has it. Not on the UI thread */
+        synchronized void back(long ms) {
+            if (hold == null) return;
+            open = false;
+            if (reader.isAlive()) try { reader.join(1000); } catch (InterruptedException e) { /* the release ends its read */ }
+            if (out != null) { byte[] b = ps.rumble(0, 0); c.bulkTransfer(out, b, b.length, 100); }
+            c.releaseInterface(f);
+            c.close();
+            boolean back = PsUsb.back(usb, device, ms);
+            hold.end(back); hold = null;
+            held.remove(this);
+            Native.note("usbmotion: " + pad.name + (back ? ": Android has it again, or it is unplugged" : ": Android did not take it back yet: the launcher tries again"));
+        }
 
         /** Motors off, then the connection ends, once the reader is out of it (closing it under a read would free what the read uses) */
         void close() {
             open = false;
+            if (ps != null) { teller.execute(() -> back(2500)); teller.shutdown(); return; }
             cancel();
             teller.execute(() -> {
                 try { reader.join(); } catch (InterruptedException e) { return; }

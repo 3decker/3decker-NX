@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The PlayStation controllers PsReport reads (vendor 1356 = 0x054c): DualShock 4 (1476 = 0x05c4, 2508 = 0x09cc), DualSense (3302 = 0x0ce6), DualSense Edge (3570 = 0x0df2) -->
+<resources>
+    <usb-device vendor-id="1356" product-id="1476" />
+    <usb-device vendor-id="1356" product-id="2508" />
+    <usb-device vendor-id="1356" product-id="3302" />
+    <usb-device vendor-id="1356" product-id="3570" />
+</resources>

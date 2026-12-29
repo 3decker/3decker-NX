@@ -779,6 +779,7 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
+        PsCable.repair(this);   // 3DECKER-NX: a controller read over USB, if its game's process ended without giving it back
         TvFocus.resume(this);   // 3DECKER-NX: the controller comes back from a TV when its game ends
         if (gameBox != null) {   // a card FrontendLaunch added while Home was in the background; 3DECKER-NX: the list parsed off the UI thread
             android.content.Context app = getApplicationContext();

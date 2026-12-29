@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	controles
+status	en prueba
+tier	todas
+es	Movimiento por cable para mandos de PS4 y PS5: si Android no da el movimiento de tu mando por cable, la app puede leerlo ella misma mientras juegas a un juego de Switch 1 o Switch 2. Viene apagado: conecta el mando con el cable USB y actívalo en Controles. Prueba antes por Bluetooth, que en algunos equipos ya lo da. En prueba.
+pt	Movimento pelo cabo para controles de PS4 e PS5: se o Android não der o movimento do seu controle pelo cabo, o app pode lê-lo ele mesmo enquanto você joga um jogo de Switch 1 ou Switch 2. Vem desligado: conecte o controle com o cabo USB e ligue em Controles. Tente antes por Bluetooth, que em alguns aparelhos já funciona. Em teste.
+en	Motion over the cable for PS4 and PS5 controllers: if Android gives no motion for your controller on a cable, the app can read it itself while you play a Switch 1 or Switch 2 game. It is off at first: connect the controller with the USB cable and turn it on in Controllers. Try Bluetooth first, which already gives it on some devices. Being tested.
+source	PsReport, PsUsb, UsbPad, PadMotion (both launchers), PsCable, ControllersActivity; layouts after Linux's hid-playstation.c and SDL, no code; test_android_psusb.py; not run with a controller
