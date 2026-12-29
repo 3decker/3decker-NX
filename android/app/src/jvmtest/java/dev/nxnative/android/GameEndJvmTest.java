@@ -45,6 +45,21 @@ public final class GameEndJvmTest {
         check(!g.look(true, RUN_BEFORE, "running"), "a game runs on the TV and keeps running: it took this start (singleTask)");
         check(g.look(false, -1, null), "that game ended");
 
+        g = started();
+        for (int i = 1; i < GameEnd.NONE; i++) check(!g.look(false, RUN_BEFORE, "stopped"), "still on its way at look " + i);
+        check(g.look(false, RUN_BEFORE, "stopped"), "no process for that long: the start came to nothing, and Home takes the controller back");
+        check(!g.look(false, RUN_BEFORE, "stopped") && !g.waiting(), "told once");
+
+        g = started();
+        for (int i = 1; i < GameEnd.NONE; i++) g.look(false, RUN_BEFORE, "stopped");
+        g.look(true, RUN_BEFORE, "stopped");
+        check(!g.look(false, RUN_BEFORE, "stopped"), "a process seen in between starts the count again");
+        g.starting(PRESSED + 1);
+        for (int i = 1; i < GameEnd.NONE; i++) check(!g.look(false, RUN_BEFORE, "stopped"), "and so does another start");
+
+        g = started();
+        check(!g.look(true, PRESSED - 3_600_000, "running") && g.look(false, -1, null), "the clock went back an hour during the start: the game counts all the same");
+
         g = new GameEnd();
         check(!g.look(false, RUN_BEFORE, "stopped"), "nothing was started: an old record ends nothing");
         g.look(true, -1, null);
