@@ -2777,6 +2777,8 @@ static int pool_need(const void *addr, uint64_t len, const char *why, int join, 
         if (lg) placed_line(tot);
     }
 }
+// 3DECKER-NX: DM_VK_MALI_JOIN (live; default the profile's mali_copy_join, the games whose reports show the fault): 1 = the copy mode joins a pool's parts (join_shadow), 0 = it joins nothing, as before
+static int join_shadow_on(void) { return VKA_ENV("DM_VK_MALI_JOIN", DM_GAME_MALI_COPY_JOIN) != 0; }
 // 3DECKER-NX begin: the replay thread found [a, a + n), which the GPU is given, in more than one segment (vka_draw.c short_fix): its parts are asked to be joined again, after a
 // growing wait (vka_short.h), when it lies in one pool. An ask made earlier may have been refused for memory, or dropped, and pool_need's record of the asks with nothing left to
 // place kept this thread from asking again. A range across the pools of the game is left as it is: joining neighbours would make one segment of pools that come and go
@@ -2786,10 +2788,10 @@ int vka_mem_short(uint64_t a, uint64_t n, const char *why) {
     int due, found = 0; int rj = 0, np = 0; if (!n || n > VKSR_JOIN_MAX) return 0;
     vksr_ask *k = vksr_at(tab, a, n, mono_ns(), &due); if (!k) return 0;
     if (!due) return k->in;
-    int q = 0;
+    int q = 0, joins = (!V.mali_staging || join_shadow_on()) && VKA_ENV("DM_VK_SHORT_RANGE", 1) != 3;   // (the copy mode without joins: an ask would only wait the queue idle to be refused)
     pthread_mutex_lock(&g_pmu);
     for (int i = 0; i < g_npool && !found; i++) if (g_pool[i].mem <= a && a + n <= g_pool[i].mem + g_pool[i].size) {
-        found = 1;
+        found = 1; if (!joins) break;
         if (g_pool[i].lazy == 1 && parts_placed(&g_pool[i], (uintptr_t)a, (uintptr_t)(a + n))) q = join_queue(g_pool[i].id, (uintptr_t)a, (uintptr_t)(a + n), why);
         else if (g_pool[i].lazy == 1) np = 1;   // (a part of it not placed yet)
         else if (!g_pool[i].lazy) rj = 1;       // (placed whole after parts, which drops the joins its asks queued)
@@ -2901,9 +2903,10 @@ static void join_finish(seg_t *sp, seg_t *old, int cnt, seglist *l);
 // what moves is the GPU's copy, which can hold bytes the guest does not have yet (g_gpu_auth), so it is read from the old buffers and not from the guest. The tables of what
 // is current (g_mali_ivs, g_gpu_auth) go by address and stay true. The table's write lock is held from the first byte read to the new segment in the table, so no CPU copy
 // into an old buffer is lost. Only parts in cached memory (reading back the other kind is far too slow), without a range given back inside. Before this the copy mode joined nothing: a
-// draw whose indices lay across two parts was skipped for good, and a storage buffer or vertex stream there was cut (Pirate Warriors 4 #3629, Three Houses #3335, Kirby #1271)
+// draw whose indices lay across two parts was skipped for good, and a storage buffer or vertex stream there was cut (Pirate Warriors 4 #3629, Three Houses #3335, Kirby #1271).
+// Only for the games that ask for it (join_shadow_on): no Mali phone here to see what a join costs in the others
 static int join_shadow(int k0, int k1, seglist *l) {
-    if (!VKA_ENV("DM_VK_SHORT_RANGE", 1)) return 0;
+    if (!join_shadow_on()) return 0;
     uintptr_t lo = g_sg[k0].lo, hi = g_sg[k1].hi; size_t n = hi - lo; int cnt = k1 - k0 + 1;
     for (int k = k0; k <= k1; k++) if (!g_sg[k].mali_mapped || g_sg[k].ahb || g_sg[k].fd_alias) return 0;
     if (!VKA_ENV("DM_VK_MALI_HOST_CACHED", V.mali_policy >= 2 ? 1 : 0)) return 0;

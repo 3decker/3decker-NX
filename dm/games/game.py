@@ -200,6 +200,8 @@ def header(g):
     if vra_k not in ('on', 'off'): sys.exit(f'{g.id}: vk_row_align_one must be on or off: {vra_k}')
     ofp_k = g.get('offline_pages', 'off')   # PEANUTS: on = the launcher shows the page of nn::web::ShowOfflineHtmlPage and the game gets the player's answer; off = accepted at once (hle_offline.c)
     if ofp_k not in ('on', 'off'): sys.exit(f'{g.id}: offline_pages must be on or off: {ofp_k}')   # PEANUTS
+    mcj = g.get('mali_copy_join', 'off')   # 3DECKER-NX: Android, the Mali engine's copy mode joins the parts of a pool a range lies across (vka_mem.c join_shadow; DM_VK_MALI_JOIN overrides)
+    if mcj not in ('on', 'off'): sys.exit(f'{g.id}: mali_copy_join must be on or off: {mcj}')
     utr_k = g.get('unorm_tie_rtne', 'off')   # 3DECKER-NX: a halfway constant a pixel shader writes to its outputs, rounded to even as the Switch writes 8-bit UNORM (vka_unorm_tie.h)
     if utr_k not in ('on', 'off'): sys.exit(f'{g.id}: unorm_tie_rtne must be on or off: {utr_k}')
     qm = g.get('qos_map', 'off')   # 3DECKER-NX (from Polar): Switch priority -> host QoS / Android nice mapping (hle_thread.c qos_map_init): on / off; DM_QOS_MAP overrides
@@ -477,6 +479,7 @@ def header(g):
          f'#define DM_GAME_AUDIO_FOLLOW_OFF {int(auf == "off")}',   # PEANUTS
          f'#define DM_GAME_NVN_OWN_MINOR {int(nom_k == "on")}',   # 3DECKER-NX: nvn_own_minor (hle_nvn.c nvn_api)
          f'#define DM_GAME_VK_ROW_ALIGN_ONE {int(vra_k == "on")}',   # 3DECKER-NX: vk_row_align_one (vka_guest.c guest_limits)
+         f'#define DM_GAME_MALI_COPY_JOIN {int(mcj == "on")}',   # 3DECKER-NX: mali_copy_join (vka_mem.c join_shadow)
          f'#define DM_GAME_LDN_DEVICE_DISABLED {int(ldd_k == "on")}',   # 3DECKER-NX: ldn_device_disabled (hle_offline.c h_ldn_Init)
          f'#define DM_GAME_OFFLINE_PAGES {int(ofp_k == "on")}',   # PEANUTS: offline_pages (hle_offline.c h_web_Offline)
          f'#define DM_GAME_UNORM_TIE_RTNE {int(utr_k == "on")}',   # 3DECKER-NX: unorm_tie_rtne (vka_shader.c unorm_tie)

@@ -98,6 +98,7 @@
 #define DM_GAME_AUDIO_FOLLOW_OFF (g_profile.audio_follow_off)   // PEANUTS: game.tsv audio_follow off (peanuts.c pn_as_game_off: the sound keeps its own speed)
 #define DM_GAME_NVN_OWN_MINOR (g_profile.nvn_own_minor)   // 3DECKER-NX: game.tsv nvn_own_minor on (hle_nvn.c nvn_api: the minor version of the game's own NVN 53, not 313)
 #define DM_GAME_VK_ROW_ALIGN_ONE (g_profile.vk_row_align_one)   // 3DECKER-NX: game.tsv vk_row_align_one on (vka_guest.c guest_limits)
+#define DM_GAME_MALI_COPY_JOIN (g_profile.mali_copy_join)   // 3DECKER-NX: game.tsv mali_copy_join on (vka_mem.c join_shadow: the Mali engine's copy mode joins the parts of a pool)
 #define DM_GAME_LDN_DEVICE_DISABLED (g_profile.ldn_device_disabled)   // 3DECKER-NX: game.tsv ldn_device_disabled on (hle_offline.c h_ldn_Init)
 #define DM_GAME_OFFLINE_PAGES (g_profile.offline_pages)   // PEANUTS: game.tsv offline_pages on (hle_offline.c h_web_Offline: the launcher shows the page the game waits for)
 #define DM_GAME_UNORM_TIE_RTNE (g_profile.unorm_tie_rtne)   // 3DECKER-NX: game.tsv unorm_tie_rtne on (vka_shader.c unorm_tie)

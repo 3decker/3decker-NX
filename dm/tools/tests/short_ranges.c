@@ -14,7 +14,8 @@
 #define VRED(...) (g_reds++)
 #define VRED_ONCE(...) (g_reds++)
 static int g_logs, g_reds, g_env = 1;
-static int64_t env_(const char *k, int64_t d) { return !strcmp(k, "DM_VK_SHORT_RANGE") ? g_env : d; }
+static int g_mjoin = -1; static int DM_GAME_MALI_COPY_JOIN = 1;   // the switch (-1: not set) and the profile
+static int64_t env_(const char *k, int64_t d) { return !strcmp(k, "DM_VK_SHORT_RANGE") ? g_env : !strcmp(k, "DM_VK_MALI_JOIN") && g_mjoin >= 0 ? g_mjoin : d; }
 #define VKA_ENV(k, d) env_(k, d)
 typedef struct { VkBuffer buf; uint8_t *ptr; VkDeviceSize off; } vka_span;
 static struct { VkDeviceSize sb_align, ub_align; VkDevice dev; int bda, mali_staging, mali_policy; VkPhysicalDeviceMemoryProperties memp; } V = {.sb_align = 64, .ub_align = 256, .mali_policy = 2};
@@ -89,7 +90,8 @@ static int functions(void) {
     again(); uint64_t t0 = g_now; for (int i = 0; i < 100000; i++) { g_now = t0 + (uint64_t)i * 1000000; short_fix(a, n, run, 1, 0, "t", &b, &o); } CHECK(g_joins >= 6 && g_joins <= 11);
     // whole, off, a virtual address, too large: nothing. 2: the joins alone
     again(); CHECK(!short_fix(a, n, n, 0, 0, "t", &b, &o) && !short_fix(a, n, 0, 0, 0, "t", &b, &o) && !short_fix(a | 1ull << 60, n, run, 0, 0, "t", &b, &o) && !g_joins && !g_copies);
-    g_env = 0; CHECK(!short_fix(a, n, run, 0, 0, "t", &b, &o) && !g_joins); g_env = 2; CHECK(!short_fix(a, n, run, 0, 0, "t", &b, &o) && g_joins == 1 && !g_copies); g_env = 1;
+    g_env = 0; CHECK(!short_fix(a, n, run, 0, 0, "t", &b, &o) && !g_joins); g_env = 2; CHECK(!short_fix(a, n, run, 0, 0, "t", &b, &o) && g_joins == 1 && !g_copies);
+    again(); g_env = 3; CHECK(short_fix(a, n, run, 0, 0, "t", &b, &o) && !g_joins && g_copies == 1); g_env = 1;   // 3: the copies alone
     // past the end of a small pool (Breath of the Wild): no join; a storage buffer is copied, a vertex stream is bound as before
     again(); g_npool = 2; g_pool[0] = (pool_ent){.id = 1, .mem = GA, .size = SEG}; g_pool[1] = (pool_ent){.id = 2, .mem = GA + SEG, .size = SEG};
     CHECK(short_fix(a, n, run, 0, 0, "t", &b, &o) && !g_joins && !g_rjoins && !short_fix(a, n, run, 0, 1, "t", &b, &o));
@@ -102,17 +104,20 @@ static int functions(void) {
     for (int i = 0; i < 200; i++) CHECK(short_fix(GA + (uint64_t)i * 64, n, run, 0, 0, "t", &b, &o) && !memcmp(g_scr + o, G + i * 64, n));   // more ranges than places for them
 #ifdef HOST_mali
     V.memp.memoryTypeCount = 1; V.memp.memoryTypes[0].propertyFlags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_CACHED_BIT;
-    for (int turn = 0; turn < 4; turn++) {   // 0: joined; 1: no memory; 2: a range given back inside; 3: off
+    V.mali_staging = 1;   // in the copy mode: without the joins nothing is asked for again, and the copy still stands in
+    again(); DM_GAME_MALI_COPY_JOIN = 0; CHECK(short_fix(a, n, run, 0, 0, "t", &b, &o) && !g_joins && g_copies == 1);
+    again(); DM_GAME_MALI_COPY_JOIN = 1; CHECK(short_fix(a, n, run, 0, 0, "t", &b, &o) && g_joins == 1);
+    for (int turn = 0; turn < 6; turn++) {   // 0: joined (the profile); 1: no memory; 2: a range given back inside; 3: the switch off; 4: a game without the key; 5: such a game with the switch on
         uint8_t *p[3]; g_nsg = 3; g_pool[0].segs.n = 0; g_after = 0;
         for (int i = 0; i < 3; i++) { p[i] = malloc(SEG); memcpy(p[i], G, SEG); memset(p[i], i + 1, 100);   // (bytes only the GPU's copy has)
             g_sg[i] = (seg_t){.lo = GA + (uintptr_t)i * SEG, .hi = GA + (uintptr_t)(i + 1) * SEG, .refs = 1, .mali_mapped = p[i], .mali_cached = 1, .mem_size = SEG}; sl_add(&g_pool[0].segs, g_sg[i].lo); }
-        g_nomem = turn == 1; g_hole.lo = turn == 2 ? GA + 5 : 0; g_hole.hi = turn == 2 ? GA + 9 : 0; g_env = turn != 3;
+        g_nomem = turn == 1; g_hole.lo = turn == 2 ? GA + 5 : 0; g_hole.hi = turn == 2 ? GA + 9 : 0; g_mjoin = turn == 3 ? 0 : turn == 5 ? 1 : -1; DM_GAME_MALI_COPY_JOIN = turn < 4;
         uint64_t gen = g_sg_gen; int r = join_shadow(0, 1, NULL);
-        if (turn) CHECK(!r && g_nsg == 3 && g_sg[1].mali_mapped == p[1] && gen == g_sg_gen);
+        if (turn && turn != 5) CHECK(!r && g_nsg == 3 && g_sg[1].mali_mapped == p[1] && gen == g_sg_gen);
         else CHECK(r && g_nsg == 2 && g_sg[0].lo == GA && g_sg[0].hi == GA + 2 * SEG && g_sg[0].refs == 1 && g_sg[1].mali_mapped == p[2] && gen != g_sg_gen && g_after == 2
                    && !memcmp(g_sg[0].mali_mapped, p[0], SEG) && !memcmp((uint8_t *)g_sg[0].mali_mapped + SEG, p[1], SEG) && g_pool[0].segs.n == 2);
     }
-    g_env = 1; g_nomem = 0; g_hole.lo = g_hole.hi = 0;
+    g_mjoin = -1; DM_GAME_MALI_COPY_JOIN = 1; V.mali_staging = 0; g_nomem = 0; g_hole.lo = g_hole.hi = 0;
 #endif
     // what a binding costs
     again(); g_clock = 1; enum { N = 2000000 }; volatile int sink = 0; double t; const uint64_t sz[] = {0x750, 65536, 1 << 20};

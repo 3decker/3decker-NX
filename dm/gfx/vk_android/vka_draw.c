@@ -1324,7 +1324,7 @@ static void ubs_tick(void) {
 // 3DECKER-NX begin: a range the GPU is given that is not whole in one segment (vka_short.h): run of its want bytes are. 1 = a copy of the CPU's bytes stands for it (*b, *o), the
 // bytes no memory is mapped for as zeros; 0 = bound as far as it goes, as before. The copy is made once a submission, and again when a GPU write recorded since is over
 // it. No copy while a GPU write over it is not done (the CPU does not have those bytes), for a shader that may write it, or for an address of a virtual pool (its writes
-// are followed at the physical address). DM_VK_SHORT_RANGE (live, default 1): 0 = as before, 2 = the joins are asked for again, no copies
+// are followed at the physical address). DM_VK_SHORT_RANGE (live, default 1): 0 = as before, 2 = the joins are asked for again, no copies, 3 = the copies alone
 static struct { int n, at; struct { uint64_t addr, n, seq; VkBuffer b; VkDeviceSize o; } e[VKSR_COPIES]; } g_srt;   // this submission's copies
 static void short_reset(void) { g_srt.n = g_srt.at = 0; }
 static int short_copy(uint64_t addr, uint64_t n, VkBuffer *b, VkDeviceSize *o) {

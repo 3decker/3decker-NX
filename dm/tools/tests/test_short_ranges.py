@@ -32,6 +32,7 @@ def pieces(host):
     out = ['#define HOST_%s 1\n' % host, '#include "%s"\n' % (d / 'vka_short.h').as_posix()]
     out.append(re.search(r'^static struct \{ int n, at; struct .*\} g_srt;[^\n]*\n', draw, re.M)[0])
     out += [function(draw, h) for h in (r'static void short_reset\(void\) ', r'static int short_copy\(', r'static int short_fix\(')]
+    if host == 'mali': out.append(function(mem, r'static int join_shadow_on\('))
     out.append(function(mem, r'int vka_mem_short\('))
     if host == 'mali':
         out += [function(mem, r'static void join_finish\(seg_t \*sp, seg_t \*old, int cnt, seglist \*l\) '), function(mem, r'static int join_shadow\(')]
@@ -54,6 +55,15 @@ class ShortRanges(unittest.TestCase):
                 r = hostcc.subprocess.run([str(self.build(host, t))], capture_output=True, text=True, timeout=120)
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
                 if os.environ.get('SHORT_RANGES_BENCH'): print(host, r.stdout)
+
+    def test_the_games_whose_copy_mode_joins(self):
+        on = {p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if re.search(r'^mali_copy_join\ton$', p.read_text(encoding='utf-8'), re.M)}
+        self.assertEqual(on, {'01008FE00E2F6000', '010055D009F78000', '01004D300C5AE000'})   # those with reports it explains
+        for gid, want in (('01008FE00E2F6000', '1'), ('010085500130A000', '0')):
+            with tempfile.TemporaryDirectory() as t:
+                h = Path(t) / 'game.h'
+                hostcc.subprocess.run([sys.executable, '-X', 'utf8', '-I', str(REPO / 'dm/games/game.py'), 'header', gid, str(h)], check=True, capture_output=True, timeout=120)
+                self.assertRegex(h.read_text(encoding='utf-8'), r'(?m)^#define DM_GAME_MALI_COPY_JOIN %s\b' % want)
 
     def test_one_header(self):
         h = {(REPO / d / 'vka_short.h').read_text(encoding='utf-8') for d in HOSTS.values()}

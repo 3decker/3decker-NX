@@ -2064,10 +2064,10 @@ int vka_mem_short(uint64_t a, uint64_t n, const char *why) {
     int due, found = 0; if (!n || n > VKSR_JOIN_MAX) return 0;
     vksr_ask *k = vksr_at(tab, a, n, mono_ns(), &due); if (!k) return 0;
     if (!due) return k->in;
-    int q = 0;
+    int q = 0, joins = VKA_ENV("DM_VK_SHORT_RANGE", 1) != 3;
     pthread_mutex_lock(&g_pmu);
     for (int i = 0; i < g_npool && !found; i++) if (g_pool[i].mem <= a && a + n <= g_pool[i].mem + g_pool[i].size) {
-        found = 1;
+        found = 1; if (!joins) break;
         if (g_pool[i].lazy == 1 && parts_placed(&g_pool[i], (uintptr_t)a, (uintptr_t)(a + n))) q = join_queue(g_pool[i].id, (uintptr_t)a, (uintptr_t)(a + n), why);
     }
     pthread_mutex_unlock(&g_pmu);
