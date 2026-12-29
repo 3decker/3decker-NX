@@ -2134,6 +2134,7 @@ static void rt_comp_tick(uint64_t period_ns);
 static double g_rt_comp_ms;   // Currently declared real-time computation amount (ms; 0 = not declared)
 static double g_rt_period_ms;
 static void sleep_until_ns(uint64_t dl);
+__attribute__((weak)) void dm_thread_native_wait(int entering);   // 3DECKER-NX: hle_thread.c; absent in the graphics unit tests, which have no game threads
 static uint64_t present_period(const win_t *o);
 static uint64_t rt_period_ns(const win_t *o, uint64_t period);
 static int present_itv(const win_t *o);
@@ -2176,11 +2177,20 @@ NVN(nvnWindowAcquireTexture, NVNwindowAcquireTextureResult, NVNwindow *w, NVNsyn
         if (pace < 0) { const char *e = getenv("DM_DETCLOCK_PACE"), *d = getenv("DM_DETCLOCK"); step = d ? strtoull(d, 0, 0) : 0; pace = e && atoi(e) && step; }
         if (pace) { if (last && now_ns() < last + step) sleep_until_ns(last + step); last = now_ns(); }
     }
+    // 3DECKER-NX: the two waits below are native waits of the game's thread, as sleep_until_ns. Each marked on its own: a marked thread must not touch the game's memory (the window, idx)
+    if (dm_thread_native_wait) dm_thread_native_wait(1);
     pace_ns += mtl_snap_acquire_wait();   // ring capacity is waited for at acquire, where the game does not hold its present lock
+    if (dm_thread_native_wait) dm_thread_native_wait(0);
     g_acq_wait_ns += wait; trow(g_frame, "@late_ms", wait ? (now_ns() - at) / 1e6 : 0);
     // The previous present of this texture has not yet been processed by the present thread (display cannot keep up, a whole swapchain round behind): wait for it to be returned, then hand it to the game to draw
     uint64_t tk = *idx < 4 ? o->ticket[*idx] : 0;
-    if (tk) { uint64_t w0 = now_ns(); mtl_present_wait(tk); g_pq_wait_ns += now_ns() - w0; }
+    if (tk) {
+        uint64_t w0 = now_ns();
+        if (dm_thread_native_wait) dm_thread_native_wait(1);
+        mtl_present_wait(tk);
+        if (dm_thread_native_wait) dm_thread_native_wait(0);
+        g_pq_wait_ns += now_ns() - w0;
+    }
     if (s) { ((sync_t *)s)->fenced = 2; ((sync_t *)s)->fence = mtl_acquire_fence(*idx < 4 ? o->pfence[*idx] : 0); }   // The swapchain texture becomes available once the graphics layer says (mtl_acquire_fence) (fenced 2: an acquire sync, for the wait ledger)
     if (!g_fs_start) {   // the start and the resume count read as a pair: a pause between the two reads takes both again
         uint64_t sq; do { sq = atomic_load(&g_fs_settle_seq); g_fs_start = now_ns(); } while (sq != atomic_load(&g_fs_settle_seq));
@@ -2456,7 +2466,11 @@ static void rt_comp_tick(uint64_t period_ns) {
 static void sleep_until_ns(uint64_t dl) {   // absolute time on the monotonic clock
     static plat_timebase_t tb; if (!tb.denom) plat_timebase(&tb);
     uint64_t now = now_ns(); if (dl <= now) return;
+    // 3DECKER-NX (as dm/gfx/nvn/hle_nvn.c): a pacing sleep is a native wait of the game's thread: it cannot come back to game code while a stop of all threads holds (dm_guest_stop_all), so the
+    // stop need not wait the sleep out. Unmarked, a 30 fps game's 33 ms sleep outlasted the 20 ms the code cheats' stop waits, every time
+    if (dm_thread_native_wait) dm_thread_native_wait(1);
     plat_wait_until(plat_abs_time() + (dl - now) * tb.denom / tb.numer);
+    if (dm_thread_native_wait) dm_thread_native_wait(0);
 }
 // Present is fixed at 60 Hz: the adaptive mechanism stepped down at frame 60 in 24/24 real-device logs and never came back up, so for this phase 60 fps is the hard floor.
 // DM_PRESENT_HZ=0 (uncapped frame rate) serves only as an explicit performance profiling switch: some of the game's UI logic counts frames (with the same save, uncapped gives
