@@ -1289,9 +1289,11 @@ static void fault_report(void) {
     static const char *const kind[] = {"none", "read of an invalid address", "write to an invalid address", "execution at an invalid address", "instruction pointer unknown",
                                        "instruction pointer invalid", "instruction pointer of the fault"};
     VRED("GPU hang: the driver's fault report: \"%s\" (%u addresses, %u vendor codes)", fi.description, n.addressInfoCount, n.vendorInfoCount);
-    for (uint32_t i = 0; i < n.addressInfoCount; i++)
+    for (uint32_t i = 0; i < n.addressInfoCount; i++) {
         VRED("GPU hang: fault address %#llx (within %#llx): %s", (unsigned long long)ai[i].reportedAddress, (unsigned long long)ai[i].addressPrecision,
              (unsigned)ai[i].addressType < 7 ? kind[ai[i].addressType] : "?");
+        if (i < 4 && ai[i].reportedAddress) { void vka_mem_describe_fault(uint64_t, char *, size_t); char d[480]; vka_mem_describe_fault(ai[i].reportedAddress, d, sizeof d); VRED("GPU hang: that address is %s", d); }   // 3DECKER-NX
+    }
     for (uint32_t i = 0; i < n.vendorInfoCount; i++)
         VRED("GPU hang: vendor fault \"%s\": code %#llx, data %#llx", vi[i].description, (unsigned long long)vi[i].vendorFaultCode, (unsigned long long)vi[i].vendorFaultData);
 }
