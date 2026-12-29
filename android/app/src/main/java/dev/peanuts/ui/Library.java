@@ -3357,7 +3357,7 @@ public final class Library {
         int supported = AboutPage.matches(a, find);   // games this app builds that the player has not added: Settings › About › Games finds them
         if (supported == 0) PUi.add(c, clear, 12, PUi.wrap());
         else {
-            TextView s = PUi.small(a, (supported == 1 ? "1 supported game matches" : supported + " supported games match") + " “" + find + "”.");
+            TextView s = PUi.small(a, (supported == 1 ? "1 game matches" : supported + " games match") + " “" + find + "”.");
             s.setGravity(Gravity.CENTER);
             PUi.add(c, s, 6);
             String words = find;
