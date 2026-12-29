@@ -3236,6 +3236,25 @@ def phyre_shaders(d, label, compute=False):
     return out
 
 
+def map_main_keys():
+    """3DECKER-NX: the keys the profile's shader_map.tsv has from the game's code (main, NROs) or from a capture (NOT_ROMFS); none without a map"""
+    p = GAME.table('shader_map.tsv')
+    if not os.path.isfile(p): return frozenset()
+    with open(p, encoding='utf-8') as f: rows = [ln.rstrip('\n').split('\t') for ln in f if '\t' in ln]
+    return frozenset(c[3] for c in rows if len(c) > 4 and c[0].endswith('.bin') and (not c[4].startswith('/') or c[4].startswith(NOT_ROMFS)))
+
+def raw_mapped(d, label, c, nctl, n, ctl, found, mapped):
+    """3DECKER-NX: for raw_shaders, a control section nothing references: the neighbour whose key the profile's map has, when what the neighbour rule found has none. A headerless compute
+    code area is checked by its length alone, so the end of the program before it passes too: both passed and the control section was left out, or the wrong one alone passed and was taken.
+    LEGO Star Wars: The Skywalker Saga's main has 85 loose compute programs in its map (nxnative's adjacent_shader tells the two apart by their EXIT), and a build log (report 1309) leaves out 21 of them at least. A key is the hash of the
+    control section and the code, so a match is that shader. The same three places as nxnative's. No other shader is ever taken here: the tables of the other profiles stay as they were"""
+    if not mapped or len(found) == 1 and skey(ctl, found[0][1]) in mapped: return found
+    for k in dict.fromkeys((c + nctl, (c + nctl + 15) & ~15, c - n)):
+        if k < 0 or k + n > len(d) or CTL_MAGIC in d[k:k + n]: continue
+        code = d[k:k + n]; st = glslc_stage(ctl, code)
+        if st and not check(label, st, ctl, code) and skey(ctl, code) in mapped: return [(st, code, k)]
+    return found
+
 def raw_shaders(d, label, known=(), claimed=()):   # 3DECKER-NX: claimed (shader_readers.main_spans): spans left out, none but in Yakuza Kiwami's main
     """Control sections in main that are in no GLSLC output and no BNSH file: a shader compiled offline whose control section and code area the code hands to nvnShaderData itself (Advance Wars 1+2:
     Re-Boot Camp, Unity 2020.2 with Bink 2: the movie player's 32: 2 vertex, 22 pixel and 8 compute shaders; without them its movies drew white). Most are 0x20-byte records in data {code area
@@ -3282,6 +3301,7 @@ def raw_shaders(d, label, known=(), claimed=()):   # 3DECKER-NX: claimed (shader
     built = adrp_targets(d, min(ctls) - 0x100000, max(ctls) + 0x100000) if any(c not in code_of for c in ctls) else {}
     out, taken = [], []   # PEANUTS(upstream-candidate): taken: the control sections and code areas of the programs taken
     targets = set(rel.values())   # 3DECKER-NX: for the SHAD records below
+    mapped = map_main_keys()   # 3DECKER-NX: raw_mapped
     for c in ctls:
         nctl, n = struct.unpack_from('<I', d, c + 0x20)[0], struct.unpack_from('<I', d, c + 0x704)[0]
         # 3DECKER-NX (from seedds/nxnative f1cc3fddc, seedds, MIT): Diablo II: Resurrected's main holds 10 records of its SHAD containers' form (shad_record: a 0x14-byte header, the code
@@ -3304,6 +3324,7 @@ def raw_shaders(d, label, known=(), claimed=()):   # 3DECKER-NX: claimed (shader
                 found.append((st, code, k))
                 if chosen: break
         if not chosen and not found: found = flush_code(d, label, c, nctl, n, ctl)   # PEANUTS(upstream-candidate): neither neighbour passes (flush_code)
+        if not chosen: found = raw_mapped(d, label, c, nctl, n, ctl, found, mapped)   # 3DECKER-NX
         if not chosen and len(found) != 1: found = []   # both neighbours pass the checks, so which one the control section owns stays unknown
         for st, code, k in found: out.append((f'{label}#RAW@{c:#x}', st, ctl, code)); taken += [(c, c + nctl), (k, k + n)]; why = None
         # 3DECKER-NX: only for a profile that ships no shader_map.tsv: a shader more would no longer be the list the other profiles were made with
@@ -3320,6 +3341,7 @@ def raw_shaders(d, label, known=(), claimed=()):   # 3DECKER-NX: claimed (shader
             code = d[k:k + n]; st = glslc_stage(ctl, code)
             if st and not check(label, st, ctl, code): found.append((st, code, k))
         if not found: found = flush_code(d, label, c, nctl, n, ctl)   # PEANUTS(upstream-candidate): neither neighbour passes (flush_code)
+        found = raw_mapped(d, label, c, nctl, n, ctl, found, mapped)   # 3DECKER-NX
         if len(found) != 1: continue   # no neighbour passes, or both do: taken only when exactly one passes, as for an aligned control section, and left out in silence
         st, code, k = found[0]
         out.append((f'{label}#RAW@{c:#x}', st, ctl, code)); taken += [(c, c + nctl), (k, k + n)]

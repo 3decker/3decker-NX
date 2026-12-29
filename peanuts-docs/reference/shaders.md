@@ -535,6 +535,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** `raw_shaders` tries one more code area, the one starting exactly at the control section's end (`flush_code`), only for a control section with no built-address evidence and when neither neighbour passes the checks. A control section taken by the rule above keeps its code area.
 - **Found on:** The Elder Scrolls V: Skyrim (`01000A10041EA000`, update v393216, main `0c0cac3fcf0f0beb`): 37 of its movie player's 50 records (3 at `main+0x20e0cf0`, 48 at `main+0x21216c8`) were left out; the opening movie binds two of them.
 
+### Loose compute programs in main that only the map can tell apart
+
+- **Symptom:** the split prints `[RED] main control section @…: no code area…; left out` for programs `shader_map.tsv` has, the library lacks them, and a run says `[RED] vk: shader … (program stage 0) is not in the shader library`.
+- **Cause:** a compute code area without a header is checked by its length alone. In a row of `{control section, code area}` records with nothing pointing at them, the end of the record before passes as well as the real code area, so the neighbour rule of `raw_shaders` left the control section out; or the real one, not 16-byte aligned, was not looked at and the wrong one was taken, under a key no game asks for. nxnative, whose map the profile has, tells them apart by their `EXIT` instruction (`adjacent_shader`).
+- **Fix:** `raw_mapped`: when what the neighbour rule finds has no key in the profile's map, the neighbour whose key the map has is taken. A key is the hash of the control section and the code, so a match is that shader, and no shader outside the map is ever added. A profile without a map is read as before.
+- **Found on:** [LEGO Star Wars: The Skywalker Saga](../../dm/games/010042D00D900000/README.md) (3decker-NX-reports #1309's build log has 24 such lines, #3873 and #3758 the missing shaders). Not run with the game's files.
+- **Check:** `dm/tools/tests/test_raw_shaders_mapped.py` (synthetic records).
+
 ### SNVN program records in Retro Studios' RFRM forms
 
 <!-- PEANUTS(upstream-candidate): nxnative Retro reader format notes, including the Prime 4 zstd and aligned-record fixes. -->

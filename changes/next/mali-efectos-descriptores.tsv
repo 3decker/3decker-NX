@@ -1,0 +1,8 @@
+games	-
+area	drivers
+kind	gráficos
+status	en prueba
+tier	todas
+es	En teléfonos con gráficos Mali, un efecto calculado justo después de preparar una imagen podía usar datos que no eran suyos y verse mal. Está corregido, pero no está probado con ningún juego: cuéntanos si algo se ve distinto.
+pt	Em telefones com gráficos Mali, um efeito calculado logo depois de preparar uma imagem podia usar dados que não eram dele e aparecer errado. Está corrigido, mas não foi testado com nenhum jogo: conte se algo aparece diferente.
+en	On phones with Mali graphics, an effect computed right after a picture was prepared could use data that was not its own and look wrong. It is corrected, but not tested with any game: tell us if anything looks different.

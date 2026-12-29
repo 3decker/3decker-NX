@@ -1297,7 +1297,7 @@ def cpk_shaders(path, rel, ents, out):
         try: d = cpk.read(path, e)
         except (ValueError, IndexError) as x:   # a compression cpk.py does not decode: the entry is left out, and the split goes on
             print(f'[RED] /{rel}/{e[0]}: {x}; not scanned', flush=True); continue
-        asset = unityfs.bundle_payload(d) if COMMON is not None else None
+        asset = unityfs.bundle_payload(d) if COMMON is not None and GENERIC else None   # (a curated profile's tables were made without them: a row more, and Prepare refuses the dump)
         if asset is None: scan_blob(d, f'/{rel}/{e[0]}', out); continue
         member = []   # a Unity bundle (Ace Angler: Fishing Spirits, by nxnative's notes); one without type trees takes unityfs.py's layouts at once
         try: pairs |= unity_shaders(asset, f'/{rel}/{e[0]}', member, {**{k: unityfs.known_tree(*k) for k in unityfs.KNOWN_TREES}, **(TREES or {})})
@@ -2597,7 +2597,7 @@ def raw_shaders(d, label, known=()):
     and 16 unaligned, two of them the runtime's captured keys 6db47b250e545e02 and 3933ce26c4dbd8eb byte for byte. A control section the old rules paired keeps its pairing (the rule is
     asked only where they had no candidate), and the aligned [RED] lines stay as they were. Switch 2 control sections (NVN2, version 0xc9) hold their lengths at other places, so the
     rules above never paired one: the generic finder's layout rule reads them (gen_loose; Red Dead Redemption: 170 in main, most at odd offsets, each right behind its code area; without them its
-    films and first menus waited for shaders made while playing). NX?S containers (Media.Vision, nxsh_in) are read first by their headers and their spans skipped"""
+    films and first menus waited for shaders made while playing), as GENERIC says: for a provisional profile only. NX?S containers (Media.Vision, nxsh_in) are read first by their headers and their spans skipped"""
     skip = []
     for m in re.finditer(b'\x91\x68\x86\x19', d):
         size, _, first, _ = glslc_layout(d, m.start())
@@ -2606,6 +2606,8 @@ def raw_shaders(d, label, known=()):
     state = GenState(len(d), False)
     two = gen_loose(d, label, {key_ctl(k) for k in known if nvn2_ctl(k)}, state, only_nvn2=True)
     if state.lost: print(f'[RED] {label}: {state.lost} NVN2 control section(s) with no code area the layout gives; left out', flush=True)
+    if two and not GENERIC:   # a curated profile's tables hold what its readers gave: a row more, and Prepare refuses the dump (PackService.splitMatchesProfile)
+        print(f'[RED] {label}: {len(two)} loose NVN2 program(s) that no reader of this profile\'s gives; left out (DM_SPLIT_GENERIC=1 takes them)', flush=True); two = []
     old = lambda c: d[c + 4:c + 8] != b'\xc9\0\0\0'
     nx = nxsh_in(d, label, skip)   # Media.Vision's NX?S containers, read by their headers (Digimon Story Time Stranger: 202 in main); their spans join skip
     ctls = [c for m in re.finditer(re.escape(CTL_MAGIC), d) if not (c := m.start()) & 3 and old(c) and not any(a <= c < b for a, b in skip) and d[c:c + struct.unpack_from('<I', d, c + 0x20)[0]] not in known]
@@ -5029,7 +5031,7 @@ def scan_buffer(d, path, rel, head, found, trees):
         else:
             d = xnb_decompress(d)
     import unityfs
-    if COMMON is not None and (bundle := unityfs.bundle_payload(d)) is not None: d = bundle   # (one behind a short prefix or an XOR mask too)
+    if COMMON is not None and GENERIC and (bundle := unityfs.bundle_payload(d)) is not None: d = bundle   # (one behind a short prefix or an XOR mask too; not for a curated profile, whose tables were made without them)
     if d[:8] == unityfs.UNITYFS or (d[8:11] == b'\0\0\0' and unityfs.is_serialized(d)):
         try: pairs = unity_shaders(d, '/' + rel, found, trees if not TREES else dict(TREES))
         except unityfs.NoTree: return rel, {}, set(), 'defer'
