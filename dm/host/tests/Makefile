@@ -163,7 +163,8 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_imgholds   # 3DECKER-NX
 	$(B)/t_android_cmdhandle
 	$(B)/t_android_wbfollow
-	$(B)/t_android_acqwait $(B)/t_android_swapalt
+	$(B)/t_android_acqwait
+	$(B)/t_android_swapalt
 # PEANUTS: shader images viewed as raw R32 (profile image_raw32)
 	$(B)/t_android_raw32
 # PEANUTS: uncompressed SPARSE plain-pool tracking and 2D_ARRAY mip mirroring (profile sparse_plain_all)
@@ -532,18 +533,23 @@ $(B)/t_stack_text: t_stack_text.c ../stack_text.h | $(B)   # 3DECKER-NX
 run: $(B)/t_stack_text
 $(B)/t_movie_vui: t_movie_vui.c ../movie_vui.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -o $@ t_movie_vui.c
-$(B)/t_movie_avc: t_movie_avc.c ../hle_movie.c ../hle_movie_avc.c ../hle_movie_avc.h $(GAME_H) ../gen/vpx/libvpx.a | $(B)
-	$(CLANG) -O1 -g -Wno-unused-function -Wno-tautological-compare $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -Wl,-dead_strip $(WEAK_HOST) -o $@ t_movie_avc.c ../gen/vpx/libvpx.a \
+$(B)/t_movie_avc: t_movie_avc.c ../hle_movie.c ../hle_movie_avc.c ../hle_movie_avc.h $(GAME_H) $(B)/libvpx.a | $(B)
+	$(CLANG) -O1 -g -Wno-unused-function -Wno-tautological-compare $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -Wl,-dead_strip $(WEAK_HOST) -o $@ t_movie_avc.c $(B)/libvpx.a \
 		-framework AudioToolbox -framework VideoToolbox -framework CoreMedia -framework CoreVideo -framework CoreFoundation
-$(B)/t_movie_vpx: t_movie_vpx.c ../hle_movie.c $(GAME_H) ../gen/vpx/libvpx.a | $(B)
-	$(CLANG) -O1 -g -Wno-unused-function -Wno-tautological-compare $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -Wl,-dead_strip $(WEAK_HOST) -o $@ t_movie_vpx.c ../gen/vpx/libvpx.a -framework AudioToolbox
-$(B)/t_codec_video: t_codec_video.c ../hle_codec_video.c ../hle_movie.c ../hle_movie_avc.c ../hle_movie_avc.h ../hle_movie_yuv.h $(GAME_H) ../gen/vpx/libvpx.a | $(B)
-	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-tautological-compare -fsanitize=address,undefined $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis $(WEAK_HOST) -o $@ t_codec_video.c ../gen/vpx/libvpx.a \
+$(B)/t_movie_vpx: t_movie_vpx.c ../hle_movie.c $(GAME_H) $(B)/libvpx.a | $(B)
+	$(CLANG) -O1 -g -Wno-unused-function -Wno-tautological-compare $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -Wl,-dead_strip $(WEAK_HOST) -o $@ t_movie_vpx.c $(B)/libvpx.a -framework AudioToolbox
+$(B)/t_codec_video: t_codec_video.c ../hle_codec_video.c ../hle_movie.c ../hle_movie_avc.c ../hle_movie_avc.h ../hle_movie_yuv.h $(GAME_H) $(B)/libvpx.a | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-tautological-compare -fsanitize=address,undefined $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis $(WEAK_HOST) -o $@ t_codec_video.c $(B)/libvpx.a \
 		-framework AudioToolbox -framework VideoToolbox -framework CoreMedia -framework CoreVideo -framework CoreFoundation
-../gen/vpx/libvpx.a: FORCE
-	$(MAKE) -C .. GAME=$(GAME) gen/vpx/libvpx.a
-.PHONY: FORCE
-FORCE:
+# libvpx as the app builds it (android/host/CMakeLists.txt): its arm64 configuration, all of its C files
+VPX = ../../third_party/libvpx
+VPX_C = $(shell find $(VPX) -name '*.c')
+$(B)/libvpx.a: $(patsubst $(VPX)/%.c,$(B)/vpx/%.o,$(VPX_C))
+	rm -f $@
+	ar rcs $@ $^
+$(B)/vpx/%.o: $(VPX)/%.c | $(B)
+	mkdir -p $(@D)
+	$(CLANG) -O2 -w -I$(VPX) -I$(VPX)/config -c -o $@ $<
 $(B):
 	mkdir -p $@
 .PHONY: run tsan
@@ -554,7 +560,7 @@ $(B)/t_guest_layout: t_guest_layout.c ../guest_layout.h | $(B)
 guest-layout: $(B)/t_guest_layout
 	$(B)/t_guest_layout
 $(B)/t_resolution: t_resolution.c ../hle_fpslock.c ../hle.h ../dm.h $(GAME_H) | $(B)
-	clang -O1 -Wall -Werror -Wno-unused-function -fsanitize=undefined -I.. $(GINC) -o $@ t_resolution.c
+	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -fsanitize=undefined -I.. $(GINC) -o $@ t_resolution.c
 .PHONY: resolution
 run: resolution
 resolution: $(B)/t_resolution
@@ -581,7 +587,7 @@ $(B)/t_svc_memory_16k: $(MEM_DEPS) | $(B)
 $(B)/t_svc_memory_tsan: $(MEM_DEPS) | $(B)
 	$(CLANG) $(MEM_FLAGS) -fsanitize=thread -o $@ t_svc_memory.c
 $(B)/t_svc_memory_dirty: $(MEM_DEPS) ../../gfx/nvn/nvn_dirty.c ../../gfx/nvn/nvn_dirty.h | $(B)
-	$(CLANG) $(MEM_FLAGS) -DTEST_REAL_DIRTY -o $@ t_svc_memory.c ../../gfx/nvn/nvn_dirty.c
+	$(CLANG) $(MEM_FLAGS) -DTEST_REAL_DIRTY -DTEST_PAGE_16K -o $@ t_svc_memory.c ../../gfx/nvn/nvn_dirty.c
 .PHONY: memory memory-tsan memory-dirty memory-profile
 memory: $(B)/t_svc_memory $(B)/t_svc_memory_unlimited $(B)/t_svc_memory_16k $(B)/t_svc_memory_switchpool $(B)/t_map_limit
 	$(B)/t_svc_memory
@@ -609,6 +615,18 @@ run: notify-scheduler
 # Sanitizer builds (../../sanitizers/sanitizers.mk): make asan runs every test of run under ASan and UBSan; make tsan-threads runs the tests that start threads under TSan
 # (t_audio_spsc, t_hid and t_svc_memory have their own TSan targets above: tsan, memory-tsan)
 include ../../sanitizers/sanitizers.mk
+# 3DECKER-NX: tests that `run` built for a long time and that no line of it ran (their `run: $(B)/t_x` lines only build them)
+ALSO = t_android_bc1alpha t_android_depth_resolve t_android_fgpace t_android_finite t_android_gbmove t_android_glattr t_android_glsl_fix t_android_holes t_android_imglife \
+	t_android_mali_trimcull t_android_orphan t_android_panel t_android_pend_race t_android_psosync t_android_resscale t_android_spvpatch t_android_tbuf t_android_tf \
+	t_android_unreserve t_android_vwidx t_android_warmnote t_android_zonly t_audio_feed t_diag_dedup t_movie_vui
+.PHONY: $(ALSO:%=also-%)
+run: $(ALSO:%=also-%)
+$(ALSO:%=also-%): also-%: $(B)/%
+	$(B)/$*
+# 3DECKER-NX: all of `run` on a PC, as the phone runs it: built for arm64 and run under qemu's user mode (arm64/run.py: what it needs, and the tests that cannot run there with the reason)
+.PHONY: arm64
+arm64:
+	$(PYTHON) arm64/run.py --game $(or $(strip $(GAME)),$(error GAME is not set: make arm64 GAME=<base game title ID>)) $(ARM64_ARGS)
 .PHONY: asan tsan-threads tsan-threads-run
 asan:
 	@$(call san_fresh,$(B)/asan,$(ASAN_FLAGS))
@@ -648,7 +666,7 @@ coverage:
 	@$(call cov_export,$(B)/cov)
 # PEANUTS(upstream-candidate): t_android_texcontent joins the list below
 # The Android host's pure parts (dm/host/android): resampler, channel map, SPS size, MediaCodec picture layouts; gamepad / touch / sensor mapping
-run: $(B)/t_android_av $(B)/t_android_input $(B)/t_android_shlib $(B)/t_android_spvpatch $(B)/t_android_imgmem $(B)/t_android_zshare $(B)/t_android_texlimit $(B)/t_android_livemap $(B)/t_android_smap $(B)/t_android_mapbudget $(B)/t_android_psogate $(B)/t_android_psoguard $(B)/t_android_psocrash $(B)/t_android_pwcost $(B)/t_android_ppcover $(B)/t_android_wbfollow $(B)/t_android_pckeep $(B)/t_android_pwlist $(B)/t_android_fmtlist $(B)/t_android_place $(B)/t_android_ovl $(B)/t_android_pace $(B)/t_android_skipwarn $(B)/t_android_gmem $(B)/t_android_fpenv $(B)/t_android_soft $(B)/t_android_qsched $(B)/t_android_poolslot $(B)/t_android_prepass $(B)/t_android_tlsig $(B)/t_android_texown $(B)/t_android_texcontent $(B)/t_android_gbar $(B)/t_android_memu $(B)/t_android_auto $(B)/t_android_dgate $(B)/t_android_presentpin $(B)/t_android_glattr $(B)/t_android_glsl_fix $(B)/t_android_glcheck $(B)/t_android_imgdecl $(B)/t_android_dynsrc   # PEANUTS: t_android_glattr, t_android_imgdecl $(B)/t_android_compwake
+run: $(B)/t_android_av $(B)/t_android_input $(B)/t_android_shlib $(B)/t_android_spvpatch $(B)/t_android_imgmem $(B)/t_android_zshare $(B)/t_android_texlimit $(B)/t_android_livemap $(B)/t_android_smap $(B)/t_android_mapbudget $(B)/t_android_psogate $(B)/t_android_psoguard $(B)/t_android_psocrash $(B)/t_android_pwcost $(B)/t_android_ppcover $(B)/t_android_wbfollow $(B)/t_android_pckeep $(B)/t_android_pwlist $(B)/t_android_fmtlist $(B)/t_android_place $(B)/t_android_ovl $(B)/t_android_pace $(B)/t_android_skipwarn $(B)/t_android_gmem $(B)/t_android_fpenv $(B)/t_android_soft $(B)/t_android_qsched $(B)/t_android_poolslot $(B)/t_android_prepass $(B)/t_android_tlsig $(B)/t_android_texown $(B)/t_android_texcontent $(B)/t_android_gbar $(B)/t_android_memu $(B)/t_android_auto $(B)/t_android_dgate $(B)/t_android_presentpin $(B)/t_android_glattr $(B)/t_android_glsl_fix $(B)/t_android_glcheck $(B)/t_android_imgdecl $(B)/t_android_dynsrc # PEANUTS: t_android_glattr, t_android_imgdecl $(B)/t_android_compwake
 $(B)/t_android_av: t_android_av.c ../android/av_android.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. $(WEAK_HOST) -o $@ t_android_av.c
 # plat/movie_avc_android.c on Linux against a stand-in MediaCodec (stub_media/): the measured H.264 reorder bound

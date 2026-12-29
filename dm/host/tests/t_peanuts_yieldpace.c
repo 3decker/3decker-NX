@@ -13,6 +13,7 @@
 #include <time.h>
 #include <ucontext.h>
 #include <unistd.h>
+#if defined(__x86_64__)
 static __uint128_t g_no_v[32];
 #undef PLAT_UC_X
 #undef PLAT_UC_FP
@@ -32,6 +33,7 @@ static __uint128_t g_no_v[32];
 #define PLAT_UC_V(uc) g_no_v
 #define PLAT_UC_FPSR(uc) 0
 #define PLAT_UC_FPCR(uc) 0
+#endif
 #undef dm_slot_get
 #define dm_slot_get(s) ((void *)0)
 

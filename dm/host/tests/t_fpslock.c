@@ -20,6 +20,7 @@ int g_nmod;
 // PEANUTS: Provide the movie-state input for the host pacing test.
 int dm_movie_playing(void) { return 0; }
 static int writes;
+uint64_t now_ns(void) { return plat_clock_ns(CLOCK_MONOTONIC); }
 void dm_guest_write_prepare(void *p, size_t n) { (void)p; assert(n == 4 || n == 8); writes++; }
 static void (*g_sead_gate)(uint64_t *, int);
 void gate_obs_set(int id, void (*fn)(uint64_t *, int)) { if (id == OBS_SEAD_RATE) g_sead_gate = fn; }

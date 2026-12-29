@@ -1,12 +1,10 @@
 // Save states: hle_ueheap.c: random blocks from several threads: contents, alignment, sizes, the ranges of a state, a state put back
-#define PLAT_ANDROID 1
 #include <assert.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
 #include "../hle_ueheap.c"
-void die(const char *f, ...) { va_list a; va_start(a, f); vprintf(f, a); va_end(a); abort(); }
 static uint32_t rnd(uint32_t *s) { *s ^= *s << 13; *s ^= *s >> 17; *s ^= *s << 5; return *s; }
 enum { N = 4000, ROUNDS = 400000 };
 typedef struct { uint8_t *p; size_t n; uint8_t v; } blk;
