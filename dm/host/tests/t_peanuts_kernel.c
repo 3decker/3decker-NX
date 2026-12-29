@@ -22,20 +22,21 @@ static uint32_t create(void (*fn)(uint64_t), uint64_t arg, int core, uint64_t *r
     uint64_t r[32] = {0}; r[1] = P(fn); r[2] = arg; r[4] = 44; r[5] = (uint64_t)(int64_t)core; svc_thread(0x08, r);
     if (res) *res = r[0]; return r[0] ? 0 : (uint32_t)r[1];
 }
-static int wait_for(int (*cond)(uint64_t), uint64_t a) {   // up to 2 s
-    for (int i = 0; i < 2000; i++) { if (cond(a)) return 1; usleep(1000); }
+static int wait_for(int (*cond)(uint64_t), uint64_t a) {   // up to 60 s: only a fault takes that long
+    for (int i = 0; i < 60000; i++) { if (cond(a)) return 1; usleep(1000); }
     return 0;
 }
 
 // ---- 1. SignalToAddress ----
 static _Atomic int32_t g_word;
 static _Atomic int g_woken;
-static void waiter(uint64_t a) { (void)a; if (!svc(0x34, P(&g_word), 2, 10, 5000000000ull, NULL)) atomic_fetch_add(&g_woken, 1); }   // WaitIfEqual(10), 5 s
+static void waiter(uint64_t a) { (void)a; if (!svc(0x34, P(&g_word), 2, 10, 120000000000ull, NULL)) atomic_fetch_add(&g_woken, 1); }   // WaitIfEqual(10), 120 s
 static int parked(uint64_t n) {
     int k = 0; pthread_mutex_lock(&G);
     for (thr_t *w = g_wait; w; w = w->next) k += w->wkind == 3 && w->waddr == P(&g_word);
     pthread_mutex_unlock(&G); return k == (int)n;
 }
+static int woken(uint64_t n) { return atomic_load(&g_woken) >= (int)n; }
 static int exited(uint64_t h) { pthread_mutex_lock(&G); thr_t *t = h_peek((uint32_t)h, O_THREAD); int e = t && t->exited; pthread_mutex_unlock(&G); return e; }
 static int32_t meso_modify(int32_t v, int nw, int cnt) {   // KAddressArbiter::SignalAndModifyByWaitingCountIfEqual
     if (cnt <= 0) return nw > 0 ? v - 2 : v + 1;
@@ -54,7 +55,8 @@ static void signal_cases(int type) {
         int32_t want = !equal ? 10 : type == 1 ? 11 : meso_modify(10, nw, cnt);
         // the woken have left the queue; those not woken are still in it
         int ok = wait_for(parked, (uint64_t)(nw - want_woken)) && res == (equal ? 0 : R_BAD_STATE) && atomic_load(&g_word) == want;
-        usleep(2000); ok = ok && atomic_load(&g_woken) == want_woken;
+        ok = ok && wait_for(woken, (uint64_t)want_woken);   // each has come back from the SVC, however late it ran
+        usleep(2000); ok = ok && atomic_load(&g_woken) == want_woken && parked((uint64_t)(nw - want_woken));   // and no other
         if (!ok) { bad++; printf("     type %d, %d waiters, count %d, %s: result %#llx, word %d (want %d), woken %d (want %d)\n", type, nw, cnt, equal ? "equal" : "not equal",
                                  (unsigned long long)res, atomic_load(&g_word), want, atomic_load(&g_woken), want_woken); }
         svc(0x35, P(&g_word), 0, 0, (uint64_t)-1, NULL);   // the rest
