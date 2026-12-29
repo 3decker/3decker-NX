@@ -76,6 +76,9 @@
     X(DM_VK_BANDS,               1, live, tex, "", 0, "0: a tracked block-linear 2D texture whose storage the CPU wrote is re-uploaded whole instead of only the...") \
     X(DM_VK_BAR_KEEP,            1, live, sync, "", 0, "1: a game barrier inside an open draw pass is taken inside the pass when no draw of the pass wrote memory...") \
     X(DM_VK_BAR_NARROW,          1, live, sync, "", 0, "0: records every game barrier outside a draw pass as a full barrier at once, as before 2026-11-10; default 1:...") \
+    X(DM_VK_BAR_PASS_DST,        0, live, sync, "", 0, "1: the barrier after a draw pass that wrote no memory reaches later fragment shaders and attachments only; the rest is recorded before the first...") \
+    X(DM_VK_BAR_SCOPED,          0, live, sync, "", 0, "1: the barrier after a draw pass covers the pass's own attachment (and shader) writes instead of every earlier command") \
+    X(DM_VK_BAR_UNWRITTEN,       0, live, sync, "", 0, "1: a draw after a game barrier taken inside the pass that samples only targets the pass has not written no longer ends the pass") \
     X(DM_VK_BC_RT,               1, live, draw, "", 0, "0: a block-compressed texture drawn into through an uncompressed view of its blocks (a GPU block encoder) is...") \
     X(DM_VK_BIGIMG_MB,           64.0, live, tex, "", 0, "=<MiB>: logs a large image: line (texture serial, size, format, flags, pool) for each image whose memory is...") \
     X(DM_VK_BIND_LOG,            VKS_AT_USE, live, draw, "", 0, "=<hex key>[,…]: logs the binding records of those compute shaders' dispatches (the first 12 in all): each...") \
@@ -451,6 +454,7 @@
     X(DM_VK_PSO_SLOTS,           VKS_AT_USE, live, pso, "", 0, "=<n>: background pipeline compiles that run at once at most; fewer while MemAvailable is under 2 GiB plus 512...") \
     X(DM_VK_PUSH_DEDUP,          1, live, draw, "", 0, "0: a push descriptor update equal to the last one of its bind point is pushed again instead of skipped") \
     X(DM_VK_PUSH_DELTA,          0, live, draw, "", 0, "1: push descriptor updates write only the descriptors that changed since the last push of the same set; off...") \
+    X(DM_VK_PUSH_WHY,            0, live, draw, "", 0, "1: counts why each push descriptor set differs from the last one, in the replay statistics' descriptors: line") \
     X(DM_VK_QS_TRACE,            VKS_AT_USE, restart, sync, "", 0, "=<n>: keeps the last n events of the GPU-wait scheduler and the submissions (each submission taken, park,...") \
     X(DM_VK_QUAD_IND,            1, live, sync, "", 0, "0: converts non-indexed indirect QUADS draws (nvnCommandBufferDrawArraysIndirect) on compute before the...") \
     X(DM_VK_QUAD_SWAP,           0, restart, shader, "", 0, "0 / 1 / 2: pixel shaders' shuffles of lane ^ 1, 2 or 3 as quad swaps (1; picture not settled on Turnip) or relative shuffles (2)") \

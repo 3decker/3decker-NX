@@ -541,6 +541,9 @@ DM_VK_ATLAS_OBSERVE	developer	Diagnostics			text			both
 DM_VK_BANDS	developer	Graphics			text			both							
 DM_VK_BAR_KEEP	developer	Diagnostics			text			both							
 DM_VK_BAR_NARROW	developer	Graphics			text			both							
+DM_VK_BAR_PASS_DST	developer	Graphics			text			both							
+DM_VK_BAR_SCOPED	developer	Graphics			text			both							
+DM_VK_BAR_UNWRITTEN	developer	Graphics			text			both							
 DM_VK_BC_RT	developer	Graphics			text			both							
 DM_VK_BIGIMG_MB	developer	Diagnostics			text			both							
 DM_VK_BIND_LOG	developer	Diagnostics			text			both							
@@ -925,6 +928,7 @@ DM_VK_PSO_PREP_MIN_AVAIL_MB	developer	Memory			text			both
 DM_VK_PSO_SLOTS	developer	Performance			text		1 with Turnip, 4 with other drivers	both							
 DM_VK_PUSH_DEDUP	developer	Graphics			text			both							
 DM_VK_PUSH_DELTA	developer	Diagnostics			text			both							
+DM_VK_PUSH_WHY	developer	Diagnostics			text			both							
 DM_VK_QS_TRACE	developer	Diagnostics			text			both							
 DM_VK_QUAD_IND	developer	Graphics			text			both							
 DM_VK_QUAD_SWAP	developer	Diagnostics			text			both							
