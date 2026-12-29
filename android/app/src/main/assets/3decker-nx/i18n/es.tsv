@@ -6424,3 +6424,8 @@ Many problems go away with another GPU driver. Try the game with at least 3 diff
 Different drivers tried with this game: {}	Drivers diferentes probados con este juego: {}
 Send it anyway	Enviar de todos modos
 Choose another driver	Elegir otro driver
+Invert motion is on	Invertir movimiento está activado
+PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	Los mandos de PlayStation y Nintendo ya se mueven en el sentido correcto, así que la inversión guardada para este juego puede hacer que apunten o se inclinen al revés. Si la activaste para corregir tu mando, desactívala. Si la usas para el movimiento de este equipo, déjala activada.\n\nPuedes cambiarla cuando quieras en Ajustes del juego › Controles.
+Turn it off	Desactivar
+Keep it on	Dejar activada
+This controller only tilts. Games use this device's gyroscope.	Este mando solo se inclina. Los juegos usan el giroscopio de este equipo.

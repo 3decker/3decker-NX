@@ -6634,3 +6634,8 @@ Many problems go away with another GPU driver. Try the game with at least 3 diff
 Different drivers tried with this game: {}	Driver berbeda yang sudah dicoba dengan game ini: {}
 Send it anyway	Tetap kirim
 Choose another driver	Pilih driver lain
+Invert motion is on	Balik gerak sedang aktif
+PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	Controller PlayStation dan Nintendo kini bergerak ke arah yang benar, jadi pembalikan yang tersimpan untuk game ini bisa membuat bidikan atau kemiringannya terbalik. Jika kamu mengaktifkannya untuk membetulkan controller, matikan. Jika kamu memakainya untuk gerak perangkat ini, biarkan aktif.\n\nKamu bisa mengubahnya kapan saja di Pengaturan game › Kontrol.
+Turn it off	Matikan
+Keep it on	Biarkan aktif
+This controller only tilts. Games use this device's gyroscope.	Controller ini hanya membaca kemiringan. Game memakai giroskop perangkat ini.

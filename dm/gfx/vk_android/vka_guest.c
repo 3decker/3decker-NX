@@ -1948,10 +1948,10 @@ static VkResult dg_vkEnumerateDeviceExtensionProperties(VkPhysicalDevice d, cons
     diag_result("vkEnumerateDeviceExtensionProperties", r, layer);
     return r;
 }
-// 3DECKER-NX: a guest is told an optimal row alignment of 1 byte for buffer to image copies, the Switch driver's own answer. The value is advice on speed: a copy of any row length is valid. Turnip
+// 3DECKER-NX: with the profile's vk_row_align_one a guest is told an optimal row alignment of 1 byte for buffer to image copies, the Switch driver's own answer. The value is advice on speed: a copy of any row length is valid. Turnip
 // says 128; The Forge's loader pads its copies to it while STAR WARS: Battlefront Classic Collection writes its rows without padding, so every picture came out slanted
-// (igawa6/peanuts-native#4105, by Dooode)
-static void guest_limits(VkPhysicalDeviceLimits *l) { l->optimalBufferCopyRowPitchAlignment = 1; }
+// (igawa6/peanuts-native#4105, by Dooode). The other games keep the driver's value: a game that lays its copies out by it would change its rows and pay for unaligned ones
+static void guest_limits(VkPhysicalDeviceLimits *l) { if (DM_GAME_VK_ROW_ALIGN_ONE) l->optimalBufferCopyRowPitchAlignment = 1; }
 static void dg_vkGetPhysicalDeviceProperties(VkPhysicalDevice d, VkPhysicalDeviceProperties *o) {
     dg_real_vkGetPhysicalDeviceProperties(d, o);
     if (o) guest_limits(&o->limits);
@@ -2147,8 +2147,8 @@ static void *wrapped(const char *name) {
     if (!strcmp(name, "vkGetInstanceProcAddr")) return guest_vkGetInstanceProcAddr;
     if (!strcmp(name, "vkGetDeviceProcAddr")) return guest_vkGetDeviceProcAddr;
     void *gx = gx_wrapped(name); if (gx) return gx;   // vka_guest_fix.h
-    if (!strcmp(name, "vkGetPhysicalDeviceProperties") && dg_real_vkGetPhysicalDeviceProperties) return (void *)dg_vkGetPhysicalDeviceProperties_bs;   // 3DECKER-NX: guest_limits
-    if (!strcmp(name, "vkGetPhysicalDeviceProperties2") && dg_real_vkGetPhysicalDeviceProperties2) return (void *)dg_vkGetPhysicalDeviceProperties2_bs;
+    if (DM_GAME_VK_ROW_ALIGN_ONE && !strcmp(name, "vkGetPhysicalDeviceProperties") && dg_real_vkGetPhysicalDeviceProperties) return (void *)dg_vkGetPhysicalDeviceProperties_bs;   // 3DECKER-NX: guest_limits
+    if (DM_GAME_VK_ROW_ALIGN_ONE && !strcmp(name, "vkGetPhysicalDeviceProperties2") && dg_real_vkGetPhysicalDeviceProperties2) return (void *)dg_vkGetPhysicalDeviceProperties2_bs;
 #define TR_W(f) if (!strcmp(name, #f)) return (void *)tr_##f;
     TR_W(vkCreateCommandPool) TR_W(vkDestroyCommandPool) TR_W(vkResetCommandPool) TR_W(vkAllocateCommandBuffers) TR_W(vkFreeCommandBuffers)
 #undef TR_W

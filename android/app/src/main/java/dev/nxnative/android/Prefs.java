@@ -653,6 +653,9 @@ public final class Prefs {
         for (int i = 0; i < b.length; i++) b[i] = on.contains(MOTION_AXES[i]);
         return b;
     }
+    /** 3DECKER-NX: the player answered MotionFixed's notice for this game, or saved the inversion after the controllers' axes were corrected */
+    static boolean motionInvertAnswered(Context c, String titleId) { return of(c).getBoolean(gameKey("motion_invert_answered", titleId), false); }
+    static void motionInvertAnswered(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("motion_invert_answered", titleId), on).commit(); }
     static String motionInvertSpec(Context c, String titleId) {
         boolean[] b = motionInvert(c, titleId);
         StringBuilder s = new StringBuilder();
@@ -660,6 +663,7 @@ public final class Prefs {
         return s.toString();
     }
     static void motionInvert(Context c, String titleId, boolean[] b) {
+        motionInvertAnswered(c, titleId, true);   // chosen with the axes as they are now
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < MOTION_AXES.length; i++) if (b[i]) s.append(s.length() > 0 ? "," : "").append(MOTION_AXES[i]);
         if (s.length() == 0) of(c).edit().remove(gameKey("motion_invert", titleId)).commit(); else of(c).edit().putString(gameKey("motion_invert", titleId), s.toString()).commit();

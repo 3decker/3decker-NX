@@ -5743,11 +5743,28 @@
     "todas"
    ],
    "text": {
-    "es": "El movimiento de los controles de PlayStation y Nintendo se lee en la posición correcta. También si sus sensores tardan en aparecer. Si usabas Invertir movimiento para corregirlo, quítalo. La página Controles dice si tu control no da movimiento. En prueba.",
-    "pt": "O movimento dos controles de PlayStation e Nintendo é lido na posição certa. Também se os sensores demoram a aparecer. Se você usava Inverter movimento para corrigir, desligue. A página Controles diz se o seu controle não dá movimento. Em teste.",
-    "en": "The motion of PlayStation and Nintendo controllers is read the right way up. Also when their sensors are slow to appear. If you used Invert motion to correct it, turn it off. The Controllers page says when a controller gives no motion. Being tested."
+    "es": "El movimiento de los controles de PlayStation y Nintendo se lee en la posición correcta. También si sus sensores tardan en aparecer. Si usabas Invertir movimiento para corregirlo, el juego te pregunta una vez si quieres quitarlo. La página Controles dice si tu control no da movimiento. En prueba.",
+    "pt": "O movimento dos controles de PlayStation e Nintendo é lido na posição certa. Também se os sensores demoram a aparecer. Se você usava Inverter movimento para corrigir, o jogo pergunta uma vez se quer desligar. A página Controles diz se o seu controle não dá movimento. Em teste.",
+    "en": "The motion of PlayStation and Nintendo controllers is read the right way up. Also when their sensors are slow to appear. If you used Invert motion to correct it, the game asks you once whether to turn it off. The Controllers page says when a controller gives no motion. Being tested."
    },
    "area": "controles"
+  },
+  {
+   "id": "2.0.4-mods-tras-actualizar",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos preparados con mods siguen abriendo después de actualizar la app. Si los hiciste con la versión 1.7.2 o una posterior, no hace falta volver a hacerlos. En prueba.",
+    "pt": "Os jogos preparados com mods continuam abrindo depois de atualizar o app. Se você os fez com a versão 1.7.2 ou uma posterior, não precisa refazê-los. Em teste.",
+    "en": "Games prepared with mods still open after an update of the app. If you made them with version 1.7.2 or a later one, there is no need to make them again. Being tested."
+   },
+   "area": "app"
   },
   {
    "id": "2.0.4-inclinar-con-botones",

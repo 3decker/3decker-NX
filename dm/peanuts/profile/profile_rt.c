@@ -41,12 +41,36 @@ static const char *check_strings(const dm_game_profile_t *p) {
     return NULL;
 }
 
+// 3DECKER-NX: a file of an earlier version whose layout is today's without some of the last fields (schema_stamp.h DM_PROFILE_OLDER, from OLDER in gen_runtime_profile.py): read into
+// today's, the fields it lacks 0, their default. Only by its exact schema and size; every other check is the one of today's files. 0: not one of them
+static int older_form(const char *buf, size_t n) {
+    static const struct { uint32_t schema, size, nmissing; size_t missing[DM_PROFILE_OLDER_CAP]; } older[] = DM_PROFILE_OLDER;
+    uint32_t head[2]; if (n < sizeof head) return 0;
+    memcpy(head, buf, sizeof head);
+    if (head[0] != DM_PROFILE_MAGIC) return 0;
+    for (size_t k = 0; k < sizeof older / sizeof older[0]; k++) {
+        if (head[1] != older[k].schema || n != older[k].size) continue;
+        memset(&g_profile, 0, sizeof g_profile);
+        char *to = (char *)&g_profile; size_t src = 0, dst = 0;
+        for (uint32_t i = 0; i < older[k].nmissing; i++) {
+            size_t len = older[k].missing[i] - dst;
+            memcpy(to + dst, buf + src, len); src += len; dst += len + sizeof(uint32_t);
+        }
+        size_t left = n - src < sizeof g_profile - dst ? n - src : sizeof g_profile - dst;   // the last fields, or the padding at the end
+        memcpy(to + dst, buf + src, left);
+        g_profile.schema = DM_PROFILE_SCHEMA_VERSION;
+        return 1;
+    }
+    return 0;
+}
+
 const char *profile_rt_load(const char *path) {
     size_t n = 0;
     char *buf = slurp(path, &n);
     if (!buf) return "profile: cannot read the title's profile.bin (DM_PROFILE_PATH / pack directory)";
-    if (n != sizeof(dm_game_profile_t)) { free(buf); return "profile: size does not match this host's dm_game_profile_t (schema mismatch: rebuild the pack)"; }
-    memcpy(&g_profile, buf, n);
+    int old = older_form(buf, n);
+    if (!old && n != sizeof(dm_game_profile_t)) { free(buf); return "profile: size does not match this host's dm_game_profile_t (schema mismatch: rebuild the pack)"; }
+    if (!old) memcpy(&g_profile, buf, n);
     free(buf);
     if (g_profile.magic != DM_PROFILE_MAGIC) return "profile: bad magic (not a profile.bin, or truncated)";
     // G-2 (found in review): the schema covers the layout (field names, sizes and capacities - DM_PROFILE_LAYOUT_SIZE below, generated into

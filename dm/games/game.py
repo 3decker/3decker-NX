@@ -194,6 +194,10 @@ def header(g):
     if nls_k not in ('on', 'off'): sys.exit(f'{g.id}: net_local_sockets must be on or off: {nls_k}')
     ldd_k = g.get('ldn_device_disabled', 'off')   # 3DECKER-NX: with no local wireless, nn::ldn::Initialize answers a console's "device disabled", not the generic failure (hle_offline.c)
     if ldd_k not in ('on', 'off'): sys.exit(f'{g.id}: ldn_device_disabled must be on or off: {ldd_k}')
+    nom_k = g.get('nvn_own_minor', 'off')   # 3DECKER-NX: an SDK 10 or older game is told its own NVN's minor version (loader.c dm_sdk_nvn1_minor), not 53.313 (hle_nvn.c nvn_api)
+    if nom_k not in ('on', 'off'): sys.exit(f'{g.id}: nvn_own_minor must be on or off: {nom_k}')
+    vra_k = g.get('vk_row_align_one', 'off')   # 3DECKER-NX: a guest Vulkan game is told an optimal copy row alignment of 1 byte, not the driver's (vka_guest.c guest_limits)
+    if vra_k not in ('on', 'off'): sys.exit(f'{g.id}: vk_row_align_one must be on or off: {vra_k}')
     utr_k = g.get('unorm_tie_rtne', 'off')   # 3DECKER-NX: a halfway constant a pixel shader writes to its outputs, rounded to even as the Switch writes 8-bit UNORM (vka_unorm_tie.h)
     if utr_k not in ('on', 'off'): sys.exit(f'{g.id}: unorm_tie_rtne must be on or off: {utr_k}')
     qm = g.get('qos_map', 'off')   # 3DECKER-NX (from Polar): Switch priority -> host QoS / Android nice mapping (hle_thread.c qos_map_init): on / off; DM_QOS_MAP overrides
@@ -467,6 +471,8 @@ def header(g):
          f'#define DM_GAME_NET_LOCAL_SOCKETS {int(nls_k == "on")}',   # 3DECKER-NX: net_local_sockets (net_local.c)
          f'#define DM_GAME_MOVIE_VIDEO_OUTPUTS {int(mvo)}',   # PEANUTS
          f'#define DM_GAME_AUDIO_FOLLOW_OFF {int(auf == "off")}',   # PEANUTS
+         f'#define DM_GAME_NVN_OWN_MINOR {int(nom_k == "on")}',   # 3DECKER-NX: nvn_own_minor (hle_nvn.c nvn_api)
+         f'#define DM_GAME_VK_ROW_ALIGN_ONE {int(vra_k == "on")}',   # 3DECKER-NX: vk_row_align_one (vka_guest.c guest_limits)
          f'#define DM_GAME_LDN_DEVICE_DISABLED {int(ldd_k == "on")}',   # 3DECKER-NX: ldn_device_disabled (hle_offline.c h_ldn_Init)
          f'#define DM_GAME_UNORM_TIE_RTNE {int(utr_k == "on")}',   # 3DECKER-NX: unorm_tie_rtne (vka_shader.c unorm_tie)
          f'#define DM_GAME_QOS_MAP {int(qm == "on")}',   # 3DECKER-NX: qos_map / qos_edges (hle_thread.c qos_map_init)

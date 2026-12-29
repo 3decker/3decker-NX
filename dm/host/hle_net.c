@@ -246,7 +246,7 @@ int dm_sk_select(int nfds, const uint64_t *r, const uint64_t *w, const uint64_t 
         want[k][fd >> 6] |= 1ull << (fd & 63); any = 1;
     }
     pthread_mutex_unlock(&g_efd_mu);
-    int64_t ms = tv ? tv[0] * 1000 + (tv[1] + 999) / 1000 : -1;   // 3DECKER-NX: rounded up, or a wait under 1 ms never slept and the game's loop kept a core busy (nxnative ac3bd9e0, MIT)
+    int64_t ms = tv ? tv[0] * 1000 + tv[1] / 1000 : -1;
     if (!any) return sk_idle(ms);
     sk_pollfd p[(EFD_MAX + DM_COOP_FD_MAX) * 3]; unsigned char from[sizeof p / sizeof *p];
     int np = 0, ev[3] = {SK_POLLIN, SK_POLLOUT, 0};

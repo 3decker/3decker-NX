@@ -6635,3 +6635,8 @@ Many problems go away with another GPU driver. Try the game with at least 3 diff
 Different drivers tried with this game: {}	التعريفات المختلفة التي جُرّبت مع هذه اللعبة: {}
 Send it anyway	إرسال على أي حال
 Choose another driver	اختيار تعريف آخر
+Invert motion is on	عكس الحركة مفعّل
+PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	تتحرك الآن أيدي تحكم PlayStation وNintendo في الاتجاه الصحيح، لذلك قد يجعلها العكس المحفوظ لهذه اللعبة تصوّب أو تميل في الاتجاه الخطأ. إذا فعّلته لتصحيح يد التحكم، فأوقفه. وإذا كنت تستخدمه لحركة هذا الجهاز نفسه، فأبقه مفعّلًا.\n\nيمكنك تغييره في أي وقت من إعدادات اللعبة › التحكم.
+Turn it off	إيقافه
+Keep it on	إبقاؤه مفعّلًا
+This controller only tilts. Games use this device's gyroscope.	يد التحكم هذه تستشعر الإمالة فقط. تستخدم الألعاب جيروسكوب هذا الجهاز.

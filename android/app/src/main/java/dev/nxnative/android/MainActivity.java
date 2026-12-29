@@ -2089,7 +2089,32 @@ public final class MainActivity extends Activity {
     }
 
     private void startWithDriver(Game g) {   // PEANUTS: the existing launch continues after the driver choice
-        startWithDriver(g, null);
+        if (Prefs.motionInvertSpec(this, g.titleId).isEmpty() || Prefs.motionInvertAnswered(this, g.titleId)) { startWithDriver(g, null); return; }
+        new Thread(() -> {   // 3DECKER-NX: Invert motion made up for a controller whose motion is right now: asked once, never cleared by the app (MotionFixed)
+            boolean ask = asksInvert(this, g.titleId);
+            runOnUiThread(() -> { if (isFinishing() || isDestroyed()) return; if (ask) motionAsk(g); else startWithDriver(g, null); });
+        }, "nx-motion").start();
+    }
+
+    /** 3DECKER-NX: whether this game's start asks about its Invert motion (MotionFixed): a controller is connected whose axes are read another way than before. Off the UI thread */
+    static boolean asksInvert(android.content.Context c, String titleId) {
+        String inverted = Prefs.motionInvertSpec(c, titleId);
+        if (inverted.isEmpty() || Prefs.motionInvertAnswered(c, titleId)) return false;
+        boolean own = false;
+        for (String l : GpuDriver.startLines(c, titleId)) if (l.startsWith("DM_MOTION_AXES=")) own = l.length() > "DM_MOTION_AXES=".length();   // the last one counts
+        for (int id : android.view.InputDevice.getDeviceIds()) {
+            android.view.InputDevice d = android.view.InputDevice.getDevice(id);
+            if (d != null && dev.peanuts.controllers.PadPrefs.gamepad(d) && MotionFixed.asks(inverted, false, own, d.getVendorId(), PadMotion.gives(d))) return true;
+        }
+        return false;
+    }
+
+    /** 3DECKER-NX: the start follows the answer; Cancel starts nothing, and the next start asks again */
+    private void motionAsk(Game g) {
+        new dev.peanuts.ui.Sheet(this).setTitle(MotionFixed.TITLE).setMessage(MotionFixed.TEXT)
+                .setPositiveButton(MotionFixed.OFF, (d, w) -> { Prefs.motionInvert(this, g.titleId, new boolean[Prefs.MOTION_AXES.length]); startWithDriver(g, null); })
+                .setNeutralButton(MotionFixed.KEEP, (d, w) -> { Prefs.motionInvertAnswered(this, g.titleId, true); startWithDriver(g, null); })
+                .setNegativeButton("Cancel", null).show();
     }
 
     /** switched: the start of oe::ExecuteProgram's next program (ProgramSwitchActivity.take), with its launch parameter, its user and the display of the program before */
