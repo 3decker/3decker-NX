@@ -109,6 +109,12 @@ class CommitAsync(unittest.TestCase):
                 for term in ("vka_enc_on()", "vka_worker_on()", "!vka_gp_active", "!vks_any()"):
                     self.assertIn(term, cond)
 
+    def test_a_gpu_profile_starts_on_a_begun_buffer(self):
+        # vka_gp_sub_begin writes its first query into the command buffer itself: its reset and begin must not still wait in the ring
+        for engine in ENGINES:
+            with self.subTest(engine=engine):
+                self.assertIn('VKA_ENV("DM_VK_GPUPROF", 0) > 0', body(self.read(engine, "vka_enc.c"), "int vka_enc_open("))
+
     def test_the_ends_are_made_after_a_lost_device_too(self):
         # The Switch 2 encoder drops the calls waiting in its ring once the device is lost: not a submission's end (its effects would never run) nor its mark (vka_enc_settle would never return)
         enc, rec = (self.read("s2/dm/gfx/vk_android", f) for f in ("vka_enc.c", "vka_exec.c"))

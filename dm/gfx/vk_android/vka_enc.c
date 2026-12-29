@@ -561,7 +561,7 @@ int vka_enc_commit(void (*fn)(const void *), const void *arg, size_t n) {
 int vka_enc_open(VkCommandBuffer cb) {
     extern int vka_gp_active;
     if (atomic_load(&g_cm_done) == atomic_load(&g_cm_n)) return 0;
-    if (!VKA_ENV("DM_VK_ENC", 1) || vka_gp_active || vka_nan_on() || vka_texstats_on()) { vka_enc_sync(); return 0; }
+    if (!VKA_ENV("DM_VK_ENC", 1) || vka_gp_active || VKA_ENV("DM_VK_GPUPROF", 0) > 0 || vka_nan_on() || vka_texstats_on()) { vka_enc_sync(); return 0; }   // (GPUPROF: vka_gp_sub_begin writes into cb itself)
     atomic_store(&g_ecb, cb);
     return 1;
 }
