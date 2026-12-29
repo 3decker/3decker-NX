@@ -50,12 +50,10 @@ int main(int argc, char **argv) {
 SHIM = r'''
 #include <stdint.h>
 #include <string.h>
-#include <time.h>
 int plat_mem_read(uint64_t addr, void *out, size_t len) { memcpy(out, (const void *)(uintptr_t)addr, len); return 0; }
-uint64_t now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + (uint64_t)t.tv_nsec; }
+uint64_t now_ns(void);   // t_resolution.c has it, and dm_movie_playing
 uint64_t plat_abs_time(void) { return now_ns(); }
 void plat_wait_until(uint64_t abs) { (void)abs; }
-int dm_movie_playing(void) { return 0; }
 '''
 INTERVAL_I32, INTERVAL_MODE_U32 = 11, 12
 

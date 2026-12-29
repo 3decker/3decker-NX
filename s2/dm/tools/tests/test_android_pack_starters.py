@@ -1,4 +1,5 @@
 """Check real native pack/local recipe merging and promotion using small compute records."""
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -8,6 +9,7 @@ VK = Path(__file__).resolve().parents[2] / 'gfx/vk_android'
 
 
 class PackStarter(unittest.TestCase):
+    @unittest.skipIf(os.name == 'nt', 'maps memory with mmap (sys/mman.h)')
     def test_real_load_observe_save(self):
         native = (VK / 'vka_pso.c').read_text()
         def section(start, end):

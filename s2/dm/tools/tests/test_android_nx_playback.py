@@ -1,4 +1,5 @@
 """Exercise the Android NX input and pack identity checks with a file-picker stand-in."""
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -42,7 +43,7 @@ int main(void) {
 ''')
             subprocess.run(['cc', '-std=c11', '-Wall', '-Werror', 'progress.c', '-o', 'progress'],
                            cwd=tmp, check=True)
-            subprocess.run(['./progress'], cwd=tmp, check=True)
+            subprocess.run([str(Path(tmp) / 'progress')], cwd=tmp, check=True)
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
@@ -198,6 +199,7 @@ class Test {
 
 class Replacement(unittest.TestCase):
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JVM')
+    @unittest.skipIf(os.name == 'nt', 'makes a symbolic link, which Windows keeps for administrators')
     def test_only_delete_after_publication(self):
         """Exercise the actual two-way file handoff with a stand-in for Android settings."""
         source = (JAVA / 'NxPlayback.java').read_text()

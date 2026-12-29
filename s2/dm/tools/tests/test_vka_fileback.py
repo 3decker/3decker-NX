@@ -1,4 +1,5 @@
 """Exercise the pool move and its recovery with allocation and extent failures."""
+import os
 import subprocess
 import tempfile
 import unittest
@@ -75,6 +76,7 @@ int main(void) {
                             "-I", str(VKA), "-x", "c", "-", "-o", exe], input=code, text=True, check=True)
             subprocess.run([exe], check=True, timeout=10)
 
+    @unittest.skipIf(os.name == 'nt', 'maps memory with mmap (sys/mman.h)')
     def test_new_alias_mapping(self):
         src = (VKA / "vka_mem.c").read_text()
         host = (VKA.parents[1] / "host/hle_svc.c").read_text()
@@ -157,6 +159,7 @@ int main(int argc,char **argv) {
             for fault in range(8):
                 subprocess.run([str(out), str(fault), tmp], check=True)
 
+    @unittest.skipIf(os.name == 'nt', 'maps memory with mmap (sys/mman.h)')
     def test_failed_move_preserves_original_bytes(self):
         src = (VKA / "vka_mem.c").read_text()
         hdr = (VKA / "vka_fileback.h").read_text()

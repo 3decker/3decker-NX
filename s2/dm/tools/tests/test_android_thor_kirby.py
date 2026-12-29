@@ -91,22 +91,25 @@ class Fixture {
         check(ThorProfile.defaultRecommendation(c)==null);
         ThorProfile.ensureBundled(c); check(GpuDriver.installs==6 && !ThorProfile.staleBundled(c));   // all three installed again, once
         check(ThorProfile.bundledV3(c, ThorProfile.DRIVER, "3"));
-        check(ThorProfile.mainDefault().equals(ThorProfile.DRIVER));   // every other game's, until the main screen has a pick (no gpu_model file: unreadable counts)
+        check(ThorProfile.mainDefault(c).equals(ThorProfile.DRIVER));   // every other game's, until the main screen has a pick (no gpu_model file: unreadable counts)
         check(ThorProfile.DRIVER.equals(ThorProfile.defaultRecommendation(c)));
         for (String choice : new String[] {"", "by_hand", ThorProfile.OQ}) {
             Prefs.in.put("gpu_driver",choice); check(ThorProfile.defaultRecommendation(c)==null);
         }
         Prefs.in.put("gpu_driver",ThorProfile.DRIVER); check(ThorProfile.DRIVER.equals(ThorProfile.defaultRecommendation(c)));
         Prefs.in.remove("gpu_driver");
-        BuildConfig.NX_THOR_DRIVER = false; check(ThorProfile.defaultRecommendation(c)==null); BuildConfig.NX_THOR_DRIVER = true;
+        BuildConfig.NX_THOR_DRIVER = false;   // an APK without the bundled zips: DRIVER while its folder is there, else the phone's own
+        check(ThorProfile.mainDefault(c).equals(ThorProfile.DRIVER) && ThorProfile.DRIVER.equals(ThorProfile.defaultRecommendation(c)));
+        File lib = new File(new File(c.dir, ThorProfile.DRIVER), "libvulkan_freedreno.so"); lib.delete();
+        check(ThorProfile.mainDefault(c).isEmpty() && ThorProfile.defaultRecommendation(c)==null); lib.createNewFile(); BuildConfig.NX_THOR_DRIVER = true;
         File model = new File(c.dir, "gpu_model"); ThorProfile.gpuModel = model.getPath();
         for (String g : new String[] {"Adreno740v2", "Adreno610v1", "Adreno830v2", "Adreno 650"}) {   // any Adreno 6xx-8xx phone, whatever its model name: the same defaults
-            java.nio.file.Files.write(model.toPath(), g.getBytes()); check(ThorProfile.bundledSelected(c,o) && ThorProfile.mainDefault().equals(ThorProfile.DRIVER));
+            java.nio.file.Files.write(model.toPath(), g.getBytes()); check(ThorProfile.bundledSelected(c,o) && ThorProfile.mainDefault(c).equals(ThorProfile.DRIVER));
             check(ThorProfile.DRIVER.equals(ThorProfile.defaultRecommendation(c)));
         }
-        java.nio.file.Files.write(model.toPath(), "Adreno506v1".getBytes()); check(!ThorProfile.bundledSelected(c,o) && ThorProfile.mainDefault().isEmpty());   // no Turnip for a 5xx: the phone's own
+        java.nio.file.Files.write(model.toPath(), "Adreno506v1".getBytes()); check(!ThorProfile.bundledSelected(c,o) && ThorProfile.mainDefault(c).isEmpty());   // no Turnip for a 5xx: the phone's own
         check(ThorProfile.defaultRecommendation(c)==null);
-        java.nio.file.Files.write(model.toPath(), "garbage".getBytes()); check(ThorProfile.mainDefault().equals(ThorProfile.DRIVER)); model.delete();   // a name it cannot read counts
+        java.nio.file.Files.write(model.toPath(), "garbage".getBytes()); check(ThorProfile.mainDefault(c).equals(ThorProfile.DRIVER)); model.delete();   // a name it cannot read counts
         File meta = new File(new File(c.dir, ThorProfile.OQ), "meta.json");
         meta.delete(); ThorProfile.ensureBundled(c); check(GpuDriver.installs==7);   // but the picker's builds, a removed one back
         new File(new File(c.dir, ThorProfile.DRIVER), "meta.json").delete();

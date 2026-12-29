@@ -1,4 +1,5 @@
 """Replay overlapping buffer requests with the renderer's submission queue."""
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -174,6 +175,7 @@ int main(void) {
                            input=code, text=True, check=True)
             subprocess.run([str(exe)], check=True)
 
+    @unittest.skipIf(os.name == 'nt', 'maps memory with mmap (sys/mman.h)')
     def test_exported_join_tail(self):
         src = (VKA / "vka_mem.c").read_text()
 
@@ -222,7 +224,7 @@ static uint64_t join_cap(void) { return cap; }
         code += "static pool_ent g_pool[1]; static int g_npool=1;\n"
         code += section("enum { NJOIN", "static uint64_t join_cap(")
         code += section("static int join_queue(", "typedef struct { uint64_t gen; uintptr_t a, e;")
-        code += section("static uint32_t join_head(", "void mtl_pool_need(")
+        code += section("static uint32_t join_head(", "static uint64_t parts_grow(")
         code += section("static int alias_tail_ok(", "static int place(")
         code += section("typedef struct { uintptr_t lo, hi; VkBuffer buf;", "typedef struct { uint64_t gen; seg_view")
         code += r"""

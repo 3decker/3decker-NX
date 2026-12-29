@@ -1,4 +1,5 @@
 """Host-side storage view selection for 64-bit image atomics."""
+import os
 import tempfile
 import unittest
 
@@ -6,6 +7,7 @@ from dm.tools.tests.test_vka_texture_replay import DM, run_fixture, section
 
 
 class WideImageViews(unittest.TestCase):
+    @unittest.skipIf(os.name == 'nt', 'saves the learned formats and reads them back with the phone\'s file calls')
     def test_wide_storage_format_learning_and_usage(self):
         code = r"""
 #include <assert.h>

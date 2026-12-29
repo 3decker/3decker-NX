@@ -11,7 +11,8 @@ module's in s2/, which has its own dm/, scripts/ and game profiles. A file run f
 without the tree on PYTHONPATH fails for that reason alone, so this script sets all three (DM_GAME only when --game or the
 environment does not give one: DM_GAME counts for the main set, DM_GAME_S2 for the Switch 2 one).
 
-A file passes when it ends with 0. The counts of tests and the reasons of the skips come from unittest's own output (-v);
+A file passes when it ends with 0 and tests of it ran: one that ran none and does not say it was skipped counts as failed. A file
+without unittest.main() is run by unittest itself. The counts of tests and the reasons of the skips come from unittest's own output (-v);
 a file that raises SkipTest as it loads counts as a skipped file, with its reason. Every run writes the whole output of
 each file to the logs folder. Ends with 1 when a file failed, 2 when no file matched."""
 import argparse
@@ -40,6 +41,8 @@ SKIP_LINE = re.compile(r'^skip(?:ped)?: (.*)$', re.M | re.I)   # a plain script'
 def command(path):
     """The file's command line: -v (the reasons of the skips) where the file hands its arguments to unittest"""
     text = path.read_text(encoding='utf-8', errors='replace')
+    if re.search(r'^class \w+\(.*TestCase', text, re.M) and not re.search(r'unittest\.main\(|TextTestRunner', text):   # as a script it would run none of its tests and end with 0
+        return [sys.executable, '-X', 'utf8', '-m', 'unittest', '-v', path.stem]
     return [sys.executable, '-X', 'utf8', str(path)] + (['-v'] if re.search(r'unittest\.main\(\s*\)', text) else [])
 
 
@@ -52,6 +55,7 @@ def read(code, out):
     ran = sum(map(int, RAN.findall(out)))
     n = sum(int(x) for r in RESULT.findall(out) for x in re.findall(r'skipped=(\d+)', r))
     why = [m[1] for m in SKIP.findall(out)] or ([] if RAN.search(out) else [s.strip() for s in SKIP_LINE.findall(out)])
+    if not ran and not n and not why: return 'failed', 0, 0, []   # it ended with 0 without a test
     return 'passed', ran, max(n, 0), why
 
 
@@ -69,6 +73,9 @@ def one(name, path, args, logs, tmp):
     log = logs / f'{name}-{path.stem}.log'
     log.write_text(out, encoding='utf-8', newline='\n')
     return (name, path.relative_to(REPO).as_posix(), code, time.monotonic() - t, log, *read(code, out))
+
+
+def how(r): return f'exit {r[2]}' if r[2] else 'it ran no tests'
 
 
 def main():
@@ -92,7 +99,7 @@ def main():
         with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
             for f in concurrent.futures.as_completed([pool.submit(one, n, p, args, logs, tmp) for n, p in jobs if n == name]):
                 done.append(f.result())
-                if done[-1][5] == 'failed': print(f'FAILED {done[-1][1]} (exit {done[-1][2]}): {done[-1][4]}', flush=True)
+                if done[-1][5] == 'failed': print(f'FAILED {done[-1][1]} ({how(done[-1])}): {done[-1][4]}', flush=True)
     done.sort()
     bad = False
     for name in SETS:
@@ -108,7 +115,7 @@ def main():
             for r in rows:
                 for w in r[8]: print(f'    {r[1]}: {w}')
         for r in rows:
-            if r[5] == 'failed': print(f'  FAILED {r[1]} (exit {r[2]}, {r[3]:.0f} s): {r[4]}')
+            if r[5] == 'failed': print(f'  FAILED {r[1]} ({how(r)}, {r[3]:.0f} s): {r[4]}')
     return 1 if bad else 0
 
 

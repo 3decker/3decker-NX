@@ -1,4 +1,5 @@
 """Race an alias release and a normal placement against the pending restore worker."""
+import os
 import subprocess
 import tempfile
 import unittest
@@ -9,6 +10,7 @@ VKA = Path(__file__).resolve().parents[2] / "gfx/vk_android"
 
 
 class PoolRelease(unittest.TestCase):
+    @unittest.skipIf(os.name == 'nt', 'maps memory with mmap (sys/mman.h)')
     def test_only_drop_untracked_whole_segments_on_committed_release(self):
         src = (VKA / "vka_mem.c").read_text()
 

@@ -1,4 +1,5 @@
 """Inspect the real replay's sampled view ranges for NVN textures sharing mip storage."""
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -12,6 +13,7 @@ NVN = DM / "gfx/nvn"
 
 
 @unittest.skipUnless(shutil.which("cc"), "C compiler required")
+@unittest.skipIf(os.name == 'nt', 'uses POSIX threads without linking them')
 class MipViews(unittest.TestCase):
     def test_child_ranges_and_attached_mips(self):
         tex = (VK / "vka_tex.c").read_text()
