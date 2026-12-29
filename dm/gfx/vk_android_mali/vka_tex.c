@@ -1943,6 +1943,32 @@ static uint8_t *unmapped_content(const tex_t *t) {
 }
 #include "vka_edges.h"   // 3DECKER-NX: the shared edge pages of a tracked texture (img_edges_take, img_edges_clean), apart for the host test
 static int img_edges_clean(vka_img *im) { return img_edges_clean_(im, VKA_ENV("DM_VK_MALI_DIRTY_OPT", 1) != 0); }
+// 3DECKER-NX: a copy that fills the whole of a texture with no image yet. The new image took its old content from the storage (an upload of all of it), and the copy recorded right after wrote
+// over every texel. The copy names what it writes before it asks for the image (vka_exec.c copy_b2t, copy_t2t_over); when that is all of the new image (over_whole: one level, every
+// layer, a color format, from its corner to its size), the upload alone is left out: the layout change, the mode, the tracking and its page protection are as before. A copy can still be
+// left out (a source that is not placed, a format pair with no path), and then the image was not written by the GPU: vka_tex_over_end makes the upload that was owed. Only the first use of
+// an image is concerned. DM_VK_COPY_OVER=0 (live): the old content is uploaded first, as before
+static _Thread_local struct { const tex_t *t; uint32_t lv, l0; NVNcopyRegion r; vka_img *im; } g_over;   // the copy being recorded; im: its new image, whose upload is owed
+static _Thread_local int g_over_now;   // (this first use is that image's: over_skip)
+static uint64_t g_over_n, g_over_bytes, g_over_back;   // (under g_tmu) uploads left out, their storage bytes, and those made after all
+void vka_tex_over_begin(const tex_t *t, unsigned lv, unsigned l0, const NVNcopyRegion *r) {
+    memset(&g_over, 0, sizeof g_over);
+    if (VKA_ENV("DM_VK_COPY_OVER", 1)) { g_over.t = t; g_over.lv = lv; g_over.l0 = l0; g_over.r = *r; }
+}
+static int over_whole(const vka_img *im, const tex_t *t) {
+    const NVNcopyRegion *r = &g_over.r; uint32_t nz = r->depth > 0 ? (uint32_t)r->depth : 1, layers = im->layers ? im->layers : 1, slices = im->depth > 1 ? im->depth : layers;
+    return g_over.t && g_over.t->serial == t->serial && !g_over.im && t->mem && !(im->is_video || im->gl_ahb || im->m.fam || im->vpool || im->base || im->soft || im->rs || im->rsc) && im->f.kind < 3 && im->samples <= 1 && im->levels == 1 && !g_over.lv && !g_over.l0
+        && !(im->depth > 1 && layers > 1) && !r->xoffset && !r->yoffset && !r->zoffset && r->width > 0 && r->height > 0 && (uint32_t)r->width == im->w && (uint32_t)r->height == im->h
+        && nz == slices && nz <= 64;   // (64: copy_bt's regions)
+}
+static int over_skip(vka_img *im, const tex_t *t) {   // in place of a first use's upload: 1 = left out, owed until the copy is recorded
+    if (!g_over_now) return 0;
+    g_over.im = im; g_over_bytes += t->L.size;
+    if (++g_over_n <= 8 || !(g_over_n & (g_over_n - 1)))
+        VLOG("copy over a new texture: serial %llu %ux%u layers %u format %#x: its old content (%.1f MiB) not uploaded, the copy writes all of it (%llu so far, %.1f MiB; %llu made after all)", (unsigned long long)t->serial,
+             im->w, im->h, im->layers, t->d.format, t->L.size / 1048576.0, (unsigned long long)g_over_n, g_over_bytes / 1048576.0, (unsigned long long)g_over_back);
+    return 1;
+}
 static void upload_tracked(vka_img *im, const tex_t *t, VkCommandBuffer cb) {   // stamp, protect, then read (nvn_mtl.m pkg_upload): a write during the copy is seen at the next check
     if (V.mali_staging && t->mem && t->L.size) {
         if (VKA_ENV("DM_VK_MALI_READBACK_OPT", 1)) mali_gw_sync_spans_locked(vka_done(), (uintptr_t)t->mem, (uintptr_t)t->mem + t->L.size, M6C_SRC_RECONCILE, NULL, 0, 0, 0);
@@ -1952,6 +1978,7 @@ static void upload_tracked(vka_img *im, const tex_t *t, VkCommandBuffer cb) {   
     im->tf_up = g_tf_epoch;   // (texture follow: GPU writes over the storage after this one win over a later CPU write, vka_tf_reupload_ok)
     img_edges_take(im);
     if (vka_nan_on()) im->hash = mem_hash(t->mem, t->L.size);
+    if (over_skip(im, t)) return;   // 3DECKER-NX: the copy being recorded writes all of it
     uint8_t *c = im->vpool ? NULL : gw_content(t->mem, t->L.size, &im->gw_seen);   // (a sparse pool's storage is read through its page table: upload_)
     if (!c && !im->vpool) c = unmapped_content(t);
     if (c) { tex_t tc = *t; tc.mem = c; upload(im, &tc, cb); free(c); g_gw_over++; } else upload(im, t, cb);
@@ -1964,9 +1991,22 @@ static void upload_fill(vka_img *im, const tex_t *t, VkCommandBuffer cb) {   // 
         vka_mali_auth_reconcile((uintptr_t)t->mem, t->L.size);
     }
     im->tf_up = g_tf_epoch;
+    if (over_skip(im, t)) return;   // 3DECKER-NX: the copy being recorded writes all of it
     uint8_t *c = im->vpool ? NULL : gw_content(t->mem, t->L.size, &im->gw_seen);
     if (!c && !im->vpool) c = unmapped_content(t);
     if (c) { tex_t tc = *t; tc.mem = c; upload(im, &tc, cb); free(c); g_gw_over++; } else upload(im, t, cb);
+}
+void vka_tex_over_end(VkCommandBuffer cb) {   // the copy is recorded, or was left out: then the image gets the storage's content now
+    vka_img *im = g_over.im; const tex_t *t = g_over.t; memset(&g_over, 0, sizeof g_over);
+    if (!im) return;
+    pthread_mutex_lock(&g_tmu);
+    smap_ent *e = map_get(t->serial);
+    if (e && e->im == im && !im->gpu_owned) {
+        g_over_back++;
+        if (im->track) upload_tracked(im, t, cb); else upload_fill(im, t, cb);
+        if ((cb = vka_up_cur(cb))) vka_barrier(cb);
+    }
+    pthread_mutex_unlock(&g_tmu);
 }
 // PEANUTS: tbuf (see img_create_ above). A buffer texture's image (img_create_: 2D rows of NVN_TBUF_ROW elements, back to back in the storage as the wrapped fetch assumes): rows [r0, r1) copied from the storage through
 // scratch memory, in pieces of at most 4 MiB; the part of the last row past the storage's end is zeros (the storage holds exactly the elements, nothing past it is read).
@@ -3670,7 +3710,9 @@ vka_img *vka_tex_get(const tex_t *t, VkCommandBuffer cb) {
             }
             // Its first content through the upload batch when cb is the replay's (vka_dev.c "Upload batches"): staging that retires on the batch's own completion
             VkCommandBuffer ucb = !ds_here(im, cb) && cb && cb == vka_rp_cb() ? vka_up_begin() : VK_NULL_HANDLE;
+            g_over_now = !g_ss_fill && over_whole(im, t);   // 3DECKER-NX
             img_first_use(im, t, ucb ? ucb : cb, mode);
+            g_over_now = 0;
             if (ucb) { vka_up_point(vka_up_cur(ucb)); vka_up_end(); }   // (an upload of many pieces, upload_mt, checks the batch budget only here)
             throttle = ucb != VK_NULL_HANDLE;
         }

@@ -1403,6 +1403,7 @@ static int local_play(void) { return &dm_coop_node_made && dm_coop_node_made(); 
 uint64_t vka_panel_tick(uint64_t period_ns) {
     return vkpanel_tick(period_ns, atomic_load_explicit(&g_panel_ns, memory_order_relaxed), VKA_ENV("DM_VK_PACE_PANEL", 1), local_play());
 }
+int vka_pace_late_grid(void) { return VKA_ENV("DM_VK_PACE_LATE_GRID", 0) != 0; }   // 3DECKER-NX: nvn_pace.h nvn_pace_free. Any thread
 // One line per statistics window of the game's thread (hle_nvn.c tsummary, after its on-screen line): the panel's period, what the acquire pacer ticks on, and how
 // many refreshes each game frame stayed on screen. iv_ms: the window's on-screen intervals (-1 discarded, 0 no reading); nominal_ns / tick_ns: the pacer's period on
 // the host's clock and the one it used at the last present

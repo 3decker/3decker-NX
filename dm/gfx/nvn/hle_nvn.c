@@ -1442,6 +1442,9 @@ NVN(nvnCommandBufferResolveDepthBuffer, void, NVNcommandBuffer *c) { (void)c; st
 // depth-stencil state still does. The host does no ZCull, so there is nothing to set (Donkey Kong Bananza: EQUAL, 0xff)
 NVN_NOPROTO(nvnCommandBufferSetStencilCullCriteria, void, NVNcommandBuffer *c, int func, int ref) { (void)c; (void)func; (void)ref; }
 static _Atomic uint64_t g_sync_ns;
+// 3DECKER-NX: for the on-screen line, per window: the game's blocked fence waits, and the part of them before the replay had handed the fence's work to the queue
+__attribute__((weak)) uint64_t vka_fence_queued_at(uint64_t fence) { (void)fence; return 0; }
+static _Atomic uint64_t g_syncw_ns, g_syncw_rec_ns;
 // SyncWait's answers by kind, and QueueFinish calls, for diagnostics (vka_draw.c, DM_VK_DISP_OBJ): [0] already signaled, [1] satisfied after a wait, [2] timed out on a fenced
 // sync, [3] a sync never fenced (answered at once), [4] QueueFinish   // PEANUTS(upstream-candidate)
 _Atomic uint64_t nvn_sync_wait_n[5];
@@ -1478,7 +1481,9 @@ NVN(nvnSyncWait, NVNsyncWaitResult, const NVNsync *s, uint64_t timeout) {
     if (o->fenced == 3) return nvn_gl_sync_wait(o->fence, timeout) ? NVN_SYNC_WAIT_RESULT_CONDITION_SATISFIED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;   // PEANUTS: a GL fence (GL interop)
     int (*w)(uint64_t, uint64_t) = o->fenced == 2 ? mtl_wait_acq : mtl_wait;
     if (w(o->fence, 0)) { atomic_fetch_add_explicit(&nvn_sync_wait_n[0], 1, memory_order_relaxed); return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED; }
-    uint64_t t0 = now_ns(); int ok = w(o->fence, timeout); atomic_fetch_add(&g_sync_ns, now_ns() - t0);   // the frame's blocked SyncWait time (@sync_ms)
+    uint64_t t0 = now_ns(); int ok = w(o->fence, timeout); uint64_t t1 = now_ns(); atomic_fetch_add(&g_sync_ns, t1 - t0);   // the frame's blocked SyncWait time (@sync_ms)
+    { uint64_t q = vka_fence_queued_at(o->fence); if (!ok && !q) q = t1;   // 3DECKER-NX: a timeout with the work still not queued is all recording
+      atomic_fetch_add_explicit(&g_syncw_ns, t1 - t0, memory_order_relaxed); if (q > t0) atomic_fetch_add_explicit(&g_syncw_rec_ns, (q < t1 ? q : t1) - t0, memory_order_relaxed); }
     atomic_fetch_add_explicit(&nvn_sync_wait_n[ok ? 1 : 2], 1, memory_order_relaxed);
     return ok ? NVN_SYNC_WAIT_RESULT_CONDITION_SATISFIED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;
 }
@@ -2472,6 +2477,7 @@ void mtl_res_stats(char *out, size_t n);
 void mtl_barrier_stats(uint64_t *skip, uint64_t *full);
 extern uint32_t mtl_present_qos(void);
 static uint64_t g_frame;
+static uint64_t g_pace_late[4], g_pace_late_ns; static int g_pace_ntex;   // 3DECKER-NX: how late each texture's last present came (under a period), the acquire waits that added this window, the window's textures
 static uint64_t g_acq_wait_ns, g_pq_wait_ns;   // Accumulated display-link wait / wait for the present queue to return inside acquire, recorded per frame at present (there can be several acquires within one frame)
 static uint64_t g_fs_start, g_fs_wait;   // frame step (fstep_tick): when the first acquire after a present returned (the frame's start, 0 = none yet), and its pacing wait
 uint64_t dm_nvn_frame_count(void) { return g_frame; }
@@ -2504,6 +2510,8 @@ NVN(nvnWindowAcquireTexture, NVNwindowAcquireTextureResult, NVNwindow *w, NVNsyn
     }
     if (dm_thread_native_wait) dm_thread_native_wait(1);   // PEANUTS: the two waits below (a ring slot, the present queue's return of this texture) are native waits too, see sleep_until_ns
     pace_ns += mtl_snap_acquire_wait();   // ring capacity is waited for at acquire, where the game does not hold its present lock
+    if (wait && *idx < 4) g_pace_late_ns += nvn_pace_late_wait(at, g_pace_late[*idx], now);   // 3DECKER-NX
+    g_pace_ntex = o->ntex;
     g_acq_wait_ns += wait; trow(g_frame, "@late_ms", wait ? (now_ns() - at) / 1e6 : 0);
     // The previous present of this texture has not yet been processed by the present thread (display cannot keep up, a whole swapchain round behind): wait for it to be returned, then hand it to the game to draw
     uint64_t tk = *idx < 4 ? o->ticket[*idx] : 0;
@@ -2613,6 +2621,8 @@ int nxhost_fps_limit_get(void) __attribute__((weak));   // the host's frame limi
 // PEANUTS: the Android layer's panel-locked pacing (vka_present.c, vka_panel.h; these defaults elsewhere): a pacing period in whole refreshes of the panel as
 // measured, and its line after the on-screen line. g_pace_nominal / g_pace_tick: the acquire pacer's period on the host's clock and the one it used at the last present
 __attribute__((weak)) uint64_t vka_panel_tick(uint64_t period_ns) { return period_ns; }
+// 3DECKER-NX: DM_VK_PACE_LATE_GRID (nvn_pace_free), and when the replay handed a fence's work to the queue (0 = not known)
+__attribute__((weak)) int vka_pace_late_grid(void) { return 0; }
 __attribute__((weak)) void vka_tex_follow_line(unsigned long long frame) { (void)frame; }   // texture follow's per-window line (Android vka_tex.c)
 __attribute__((weak)) void nvn_tex_follow_counts(uint64_t *c) { memset(c, 0, NVN_TF_N * sizeof *c); }   // its cumulative decisions (vka_texfollow.h VKA_TF_*)
 __attribute__((weak)) void vka_panel_line(unsigned long long frame, const double *iv_ms, unsigned n, uint64_t nominal_ns, uint64_t tick_ns) { (void)frame; (void)iv_ms; (void)n; (void)nominal_ns; (void)tick_ns; }
@@ -2684,7 +2694,10 @@ static void tsummary(uint64_t frame) {
           drop = discard; for (unsigned i = 0; i < k; i++) drop += v[i] > e * 1.5; } }
       int64_t foot = plat_footprint_bytes(); double fp = foot >= 0 ? foot / 1048576.0 : -1;
       double br = dm_brightness_now();   // footprint / brightness are carried on the on-screen present row: does not depend on the tick-entry observation gate (camp runs have it too)
-      if (k) { qsort(v, k, sizeof *v, dcmp); LOG("[nvn] on-screen up to frame %llu: %u frames, dropped %u (discarded %u), p99 %.2f ms; footprint %.0f MiB; brightness %.2f; thermal %d", frame, k + discard, drop, discard, v[(k * 99) / 100 < k ? (k * 99) / 100 : k - 1], fp, br, dm_thermal_now()); }
+      if (k) { qsort(v, k, sizeof *v, dcmp); LOG("[nvn] on-screen up to frame %llu: %u frames, dropped %u (discarded %u), p99 %.2f ms; footprint %.0f MiB; brightness %.2f; thermal %d; the game's fence waits %.1f ms a frame, %.1f of them before the replay had recorded the work; window of %d textures, late presents held acquires %.2f ms a frame",
+          frame, k + discard, drop, discard, v[(k * 99) / 100 < k ? (k * 99) / 100 : k - 1], fp, br, dm_thermal_now(),
+          atomic_load(&g_syncw_ns) / 1e6 / TWIN, atomic_load(&g_syncw_rec_ns) / 1e6 / TWIN, g_pace_ntex, g_pace_late_ns / 1e6 / TWIN); }
+      atomic_store(&g_syncw_ns, 0); atomic_store(&g_syncw_rec_ns, 0); g_pace_late_ns = 0;   // 3DECKER-NX: per window
       vka_panel_line(frame, g_pres_iv, n, g_pace_nominal, g_pace_tick);   // PEANUTS: the panel's period, the pacer's source, on-screen intervals in refreshes
 #ifdef NX_VK_MALI   // 3DECKER-NX: M6G telemetry (above)
       { unsigned cmax = 0; vka_panel_late_consec(&cmax); if (cmax > g_m6g_consec_max_cum) g_m6g_consec_max_cum = cmax;
@@ -3200,7 +3213,10 @@ NVN(nvnQueuePresentTexture, void, NVNqueue *q, NVNwindow *w, int idx) {
     nvn_pacer pc = {o->pace};
     uint64_t slot = now + nvn_pace(&pc, now, period);
     o->pace = pc.target;
-    if (idx >= 0 && idx < 4) o->avail[idx] = period ? slot + period : 0;
+    if (idx >= 0 && idx < 4) {
+        int grid = vka_pace_late_grid();   // 3DECKER-NX: DM_VK_PACE_LATE_GRID
+        o->avail[idx] = nvn_pace_free(&pc, slot, period, grid); g_pace_late[idx] = period && !grid && pc.target < slot ? slot - pc.target : 0;
+    }
     static uint64_t prev_slot; if (prev_slot && period) trow(f, "@display_ms", (slot - prev_slot) / 1e6); prev_slot = slot;   // display interval between two adjacent frames on screen (this is the one to look at for dropped frames)
     // Actual presentation interval (windowed mode): taken 8 presents late (the presented callback has arrived by then), as the difference between the n-th and the (n−1)-th; −1 = discarded
     // PEANUTS: the two times are asked for by the presents' tickets (g_pres_tk), not by the window's count of presents. The graphics layer keeps a present's time under

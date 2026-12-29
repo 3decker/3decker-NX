@@ -100,6 +100,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_mali_onelane
 	$(B)/t_android_mali_tbufssbo
 	$(B)/t_android_mali_ivlist
+	$(B)/t_android_mali_uploadopt
 	$(B)/t_android_mali_edges
 	$(B)/t_android_mali_bindmemo
 	$(B)/t_android_mali_bcbands   # 3DECKER-NX: DM_VK_MALI_BC_BANDS
@@ -791,6 +792,13 @@ $(B)/t_android_mali_astcmode: t_android_mali_astcmode.c ../../gfx/vk_android_mal
 run: $(B)/t_android_mali_ivlist
 $(B)/t_android_mali_ivlist: t_android_mali_ivlist.c ../../gfx/vk_android_mali/vka_ivlist.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_mali_ivlist.c
+# 3DECKER-NX: the copy mode's ranges kept between submissions, over the real write tracking (vk_android_mali/vka_mem.c; DM_VK_MALI_UPLOAD_OPT). With an argument it measures
+run: $(B)/t_android_mali_uploadopt
+$(B)/t_android_mali_uploadopt: t_android_mali_uploadopt.c ../../gfx/vk_android_mali/vka_mem.c ../../gfx/vk_android_mali/vka_ivlist.h ../../gfx/nvn/nvn_dirty.c ../../gfx/nvn/nvn_dirty.h | $(B)
+	mkdir -p $(B)/uploadopt
+	sed '/^#include "..\/..\/host\/dm.h"/d' ../../gfx/nvn/nvn_dirty.c > $(B)/uploadopt/dirty_body.h
+	sed -n -e '/^void vka_mali_sync_reset(void) {/,/^}/p' -e '/^static void mali_iv_insert_locked(/,/^}/p' -e '/^void vka_mali_sync_ro(/,/^}/p' ../../gfx/vk_android_mali/vka_mem.c > $(B)/uploadopt/uploadopt_body.h
+	$(CLANG) -O1 -g -Wall -Wno-unused-function -DNX_VK_MALI -D_GNU_SOURCE -I$(B)/uploadopt -I../../gfx/nvn -o $@ t_android_mali_uploadopt.c -lpthread
 # 3DECKER-NX: a tracked texture's shared edge pages, the quick answer against the full one (vk_android_mali/vka_edges.h)
 run: $(B)/t_android_mali_edges
 $(B)/t_android_mali_edges: t_android_mali_edges.c ../../gfx/vk_android_mali/vka_edges.h | $(B)

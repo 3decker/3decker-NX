@@ -201,6 +201,8 @@ uint64_t vka_fence_next(void);                      // reserve the next fence va
 uint64_t vka_exec_cur_fence(void);   // replay thread only: the fence of the submission being recorded (vka_exec.c, vka_retire.h)
 uint64_t vka_fence_last(void);                      // the last fence reserved (its submission may still be recording on another thread)
 uint64_t vka_fence_queued(void);                    // the last fence handed to the queue: the most a submission (the present's) may wait for without a wait-before-signal on its own queue
+void vka_fence_queue(uint64_t signal);              // 3DECKER-NX: signal was handed to the queue (under qmu)
+uint64_t vka_fence_queued_at(uint64_t fence);       // 3DECKER-NX: when (ns; 0 = not yet, or not known any more)
 // The replay (vka_exec.c), entered by the replay worker (vka_worker.c) or inline by the mtl_* calls of the submitting thread
 void vka_rp_sub_begin(uint64_t reserved);   // PEANUTS: the worker's fence, or zero for an inline submission that reserves at commit
 void vka_rp_sub_cont(int on);   // the next vka_rp_sub_begin goes on with a submission cut at a GPU wait (vka_worker.c): its texture work was done at its first part
@@ -490,6 +492,8 @@ void vka_lrz_touch(VkCommandBuffer cb, vka_img *cur, int loads, int mode);   // 
 // Before a copy out of im, or into its texture level dst_level (-1: a copy out of it): a soft texture (vka_soft.h) the game copies from, or into at its finest level, is made
 // whole again from its storage and stays whole (vka_tex.c soft_harden). Any thread that records; no render pass may be open in cb unless upload batches are on
 void vka_tex_soft_copy(vka_img *im, int dst_level, VkCommandBuffer cb);
+void vka_tex_over_begin(const tex_t *t, unsigned lv, unsigned l0, const NVNcopyRegion *r);   // 3DECKER-NX: the copy about to be recorded writes this region of t: a new image it fills whole takes no old content first (DM_VK_COPY_OVER)
+void vka_tex_over_end(VkCommandBuffer cb);   // after that copy: the content is uploaded after all when it was not recorded
 void vka_tex_soft_stats(char *b, size_t n);          // soft textures now: how many, the storage bytes their finest levels take, and how many went whole
 void vka_tex_big_stats(char *b, size_t n);           // the largest images the GPU has not written, with what sampled them and what lies over their storage (DM_VK_BIGIMG_MB)
 void vka_tex_kind_log(void);                          // log lines: the live images by content and by why the cache keeps them, and the largest (the ctl stats)

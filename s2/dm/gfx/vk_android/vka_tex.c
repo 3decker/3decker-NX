@@ -1795,6 +1795,32 @@ static int probe_cpu(const vka_img *im) {
     return im->track && im->span && im->mem && !im->vpool && !im->gpu_owned && !im->is_video && !im->wt && !im->block_source
            && !probe_gpu((uintptr_t)im->mem, im->L.size);
 }
+// 3DECKER-NX: a copy that fills the whole of a texture with no image yet. The new image took its old content from the storage (an upload of all of it), and the copy recorded right after wrote
+// over every texel. The copy names what it writes before it asks for the image (vka_exec.c copy_b2t, copy_t2t_over); when that is all of the new image (over_whole: one level, every
+// layer, a color format, from its corner to its size), the upload alone is left out: the layout change, the mode, the tracking and its page protection are as before. A copy can still be
+// left out (a source that is not placed, a format pair with no path), and then the image was not written by the GPU: vka_tex_over_end makes the upload that was owed. Only the first use of
+// an image is concerned. DM_VK_COPY_OVER=0 (live): the old content is uploaded first, as before
+static _Thread_local struct { const tex_t *t; uint32_t lv, l0; NVNcopyRegion r; vka_img *im; } g_over;   // the copy being recorded; im: its new image, whose upload is owed
+static _Thread_local int g_over_now;   // (this first use is that image's: over_skip)
+static uint64_t g_over_n, g_over_bytes, g_over_back;   // (under g_tmu) uploads left out, their storage bytes, and those made after all
+void vka_tex_over_begin(const tex_t *t, unsigned lv, unsigned l0, const NVNcopyRegion *r) {
+    memset(&g_over, 0, sizeof g_over);
+    if (VKA_ENV("DM_VK_COPY_OVER", 1)) { g_over.t = t; g_over.lv = lv; g_over.l0 = l0; g_over.r = *r; }
+}
+static int over_whole(const vka_img *im, const tex_t *t) {
+    const NVNcopyRegion *r = &g_over.r; uint32_t nz = r->depth > 0 ? (uint32_t)r->depth : 1, layers = im->layers ? im->layers : 1, slices = im->depth > 1 ? im->depth : layers;
+    return g_over.t && g_over.t->serial == t->serial && !g_over.im && t->mem && !(im->is_video || im->half || im->vpool || im->base || im->soft || im->rs || vka_grid_enabled || vka_atlas_on()) && im->f.kind < 3 && im->samples <= 1 && im->levels == 1 && !g_over.lv && !g_over.l0
+        && !(im->depth > 1 && layers > 1) && !r->xoffset && !r->yoffset && !r->zoffset && r->width > 0 && r->height > 0 && (uint32_t)r->width == im->w && (uint32_t)r->height == im->h
+        && nz == slices && nz <= 64;   // (64: copy_bt's regions)
+}
+static int over_skip(vka_img *im, const tex_t *t) {   // in place of a first use's upload: 1 = left out, owed until the copy is recorded
+    if (!g_over_now) return 0;
+    g_over.im = im; g_over_bytes += t->L.size;
+    if (++g_over_n <= 8 || !(g_over_n & (g_over_n - 1)))
+        VLOG("copy over a new texture: serial %llu %ux%u layers %u format %#x: its old content (%.1f MiB) not uploaded, the copy writes all of it (%llu so far, %.1f MiB; %llu made after all)", (unsigned long long)t->serial,
+             im->w, im->h, im->layers, t->d.format, t->L.size / 1048576.0, (unsigned long long)g_over_n, g_over_bytes / 1048576.0, (unsigned long long)g_over_back);
+    return 1;
+}
 static _Atomic uint64_t g_late_edge_n, g_late_edge_ns, g_late_edge_us, g_late_edge_maj;
 typedef struct { unsigned skip, dirty, edge; uint64_t ns, edge_ns; } edge_stats;
 static edge_stats g_edge;
@@ -1835,6 +1861,7 @@ static void upload_tracked(vka_img *im, const tex_t *t, VkCommandBuffer cb, int 
     if (first) { atomic_fetch_add_explicit(&g_first_prot_ns, t1 - t0, memory_order_relaxed); if (!late_edges) atomic_fetch_add_explicit(&g_first_edge_ns, now_ns() - t1, memory_order_relaxed); }
     if (vka_nan_on()) { first_read(); im->hash = mem_hash(t->mem, t->L.size); }
     if (first && mip_moves && mip_restore(im, cb)) return;
+    if (over_skip(im, t)) return;   // 3DECKER-NX: the copy being recorded writes all of it
     uint8_t *c = im->vpool ? NULL : gw_content(t->mem, t->L.size, &im->gw_seen);   // (a sparse pool's storage is read through its page table: upload_)
     int overlay = c != NULL;
     if (!c && !im->vpool) c = unmapped_content(t);
@@ -1846,9 +1873,22 @@ static void upload_tracked(vka_img *im, const tex_t *t, VkCommandBuffer cb, int 
         if (!im->snap) im->snap = malloc(256); if (im->snap) memcpy(im->snap, t->mem, t->L.size < 256 ? t->L.size : 256); }
 }
 static void upload_fill(vka_img *im, const tex_t *t, VkCommandBuffer cb) {   // the same without tracking (ST_FILL)
+    if (over_skip(im, t)) return;   // 3DECKER-NX: the copy being recorded writes all of it
     uint8_t *c = im->vpool ? NULL : gw_content(t->mem, t->L.size, &im->gw_seen);
     if (!c && !im->vpool) c = unmapped_content(t);
     if (c) { tex_t tc = *t; tc.mem = c; upload(im, &tc, cb); free(c); g_gw_over++; } else upload(im, t, cb);
+}
+void vka_tex_over_end(VkCommandBuffer cb) {   // the copy is recorded, or was left out: then the image gets the storage's content now
+    vka_img *im = g_over.im; const tex_t *t = g_over.t; memset(&g_over, 0, sizeof g_over);
+    if (!im) return;
+    pthread_mutex_lock(&g_tmu);
+    smap_ent *e = map_get(t->serial);
+    if (e && e->im == im && !im->gpu_owned) {
+        g_over_back++;
+        if (im->track) upload_tracked(im, t, cb, 0); else upload_fill(im, t, cb);
+        if ((cb = vka_up_cur(cb))) vka_barrier(cb);
+    }
+    pthread_mutex_unlock(&g_tmu);
 }
 // A linear 2D texture of one level and layer whose pages the CPU wrote between byte lo and hi of its storage: only those rows again (Donkey Kong Bananza's glyph cache,
 // 1024x8192 R8: the whole 8 MB was deswizzled and copied each time a glyph was rasterized into it). 0 = not such a texture (the caller uploads all of it)
@@ -4174,7 +4214,9 @@ vka_img *vka_tex_get(const tex_t *t, VkCommandBuffer cb) {
             uint64_t tb = now_ns() - tb0;
             if (touch_active()) touch_faults(1);
             if (vka_atlas_on() && (mode == ST_TRACK || mode == ST_FILL)) atlas_arrival(im);
+            g_over_now = !block_candidate && over_whole(im, t);   // 3DECKER-NX (block_discover below reads the new image)
             img_first_use(im, t, ucb ? ucb : cb, mode);
+            g_over_now = 0;
             if (touch_active()) touch_faults(0);
             if (ucb) { tb0 = now_ns(); vka_up_point(vka_up_cur(ucb)); vka_up_end(); tb += now_ns() - tb0; }   // (an upload of many pieces, upload_mt or the helpers', checks the batch budget only here)
             atomic_fetch_add_explicit(&g_first_batch_ns, tb, memory_order_relaxed);

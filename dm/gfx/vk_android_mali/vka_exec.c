@@ -1028,7 +1028,7 @@ static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
             if (vka_queue_idle()) {   // from BananaNative d00ccdb920 (MIT): the host signals only once the queue is confirmed idle
                 pthread_mutex_lock(&V.qmu);
                 sr = vka_hung() ? VK_ERROR_DEVICE_LOST : vka_host_signal(V.tl, signal);
-                if (!sr && signal > V.tl_queued) __atomic_store_n(&V.tl_queued, signal, __ATOMIC_RELEASE);
+                if (!sr) vka_fence_queue(signal);
                 pthread_mutex_unlock(&V.qmu);
             }
             if (sr && !vka_hung()) vka_signal_failed(signal);   // no safe signal remains: stop before scratch is reused
@@ -1784,6 +1784,12 @@ decoded:
     g_stat_ops++;
     mali_xfer_barrier(g_cb);
 }
+// 3DECKER-NX: a copy into a texture says which texels it writes before it asks for the image, so a new one does not take its old content first (vka_tex.c "a copy that fills the whole")
+static void copy_b2t(const p_copy_b2t *c) {
+    if (c->tex) vka_tex_over_begin(c->tex, c->has_view && c->view.set_levels ? c->view.base_level : 0, c->has_view && c->view.set_layers ? c->view.min_layer : 0, &c->r);
+    copy_bt(c, 1);
+    vka_tex_over_end(g_cb);   // (g_cb: another one when the copy had to wait for the GPU)
+}
 // PEANUTS(upstream-candidate): sRGB<->linear converting copy between formats for copy_t2t (Link's Awakening); general fix, not Peanuts-specific. Covers sconv_image below,
 // the format-mismatch branch in copy_t2t and the plain-copy vs blit condition it changed (s->f.srgb / s->f.vk == d->f.vk && s->f.srgb == d->f.srgb checks further down).
 // Scratch images of a real sRGB format for copy_t2t's sRGB ↔ linear conversions: one per format and size class, transfer use only, kept for the process (a 1080p one is 8 MiB;
@@ -2303,6 +2309,19 @@ done:
     else vka_img_written(d);
     g_stat_ops++;
     mali_xfer_barrier(g_cb);
+}
+// (as copy_b2t: only a plain copy, one source level's texels to as many of the destination, of one format. A source with mips is left out: its copy may be mirrored into the storage,
+// vka_tex_mirror_mip, and the destination then keeps following it)
+static void copy_t2t_over(const p_copy_t2t *c) {
+    if (c->src && c->dst && !vka_rs_on() && c->src != c->dst && c->src->d.levels <= 1 && c->src->d.samples <= 1 && c->src->d.format == c->dst->d.format && !(c->has_sv && c->sv.set_format) && !(c->has_dv && c->dv.set_format)
+        && !(c->flags & (DM_COPY_RESOLVE | NVN_COPY_FLAGS_MIRROR_X_BIT | NVN_COPY_FLAGS_MIRROR_Y_BIT | NVN_COPY_FLAGS_MIRROR_Z_BIT)) && c->sr.width == c->dr.width && c->sr.height == c->dr.height
+        && c->sr.xoffset >= 0 && c->sr.yoffset >= 0 && (int64_t)c->sr.xoffset + c->sr.width <= (int64_t)c->src->d.width && (int64_t)c->sr.yoffset + c->sr.height <= (int64_t)c->src->d.height
+        && (c->sr.depth <= 1 || (c->src->d.target != NVN_TEXTURE_TARGET_3D && c->dst->d.target != NVN_TEXTURE_TARGET_3D))) {
+        NVNcopyRegion r = c->dr; r.depth = c->sr.depth;   // (the layers copied: copy_t2t's nz)
+        vka_tex_over_begin(c->dst, c->has_dv && c->dv.set_levels ? c->dv.base_level : 0, c->has_dv && c->dv.set_layers ? c->dv.min_layer : 0, &r);
+    }
+    copy_t2t(c);
+    vka_tex_over_end(g_cb);
 }
 
 // NVN2's DLSS (OP_DLSS, hle_nvn.c "NVN2's DLSS"): the network has no Vulkan counterpart, so the replay writes the output texture itself, so the game's post chain reads a
@@ -2848,9 +2867,9 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         case OP_CLEAR_COLOR: if (!S.rc_skip && g_cb) clear_color(a); break;
         case OP_CLEAR_DS: if (!S.rc_skip && g_cb) clear_ds(a); break;
         case OP_CLEAR_TEX: if (!S.rc_skip && g_cb) clear_tex(a); break;
-        case OP_COPY_B2T: if (g_cb) copy_bt(a, 1); break;
+        case OP_COPY_B2T: if (g_cb) copy_b2t(a); break;
         case OP_COPY_T2B: mdx_write(); if (g_cb) { vka_rw_pre(g_cb); copy_bt(a, 0); vka_rw_point(g_cb, 't', 0, 0, 0); } break;
-        case OP_COPY_T2T: if (g_cb) copy_t2t(a); break;
+        case OP_COPY_T2T: if (g_cb) copy_t2t_over(a); break;
         case OP_DLSS: if (!S.rc_skip && g_cb) dlss_eval(a); break;
         case OP_BARRIER: if (g_cb && !bar_kept) { if (rp_bar_ended && vka_mali_bar_opt_on()) atomic_fetch_add_explicit(&g_m5b_diag.mali_bar_dedup, 1, memory_order_relaxed); else { int32_t bits; memcpy(&bits, a, 4); if (!vka_gbar_game(g_cb, (uint32_t)bits)) vka_barrier(g_cb); } } break;   // (vka_gbar.c: between dispatches, a compute-to-compute barrier at the next one)
         case OP_DRAW: if (S.rc_skip) vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition");
