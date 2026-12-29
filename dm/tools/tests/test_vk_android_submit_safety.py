@@ -56,6 +56,7 @@ static void vka_qtrace(int a, uint64_t b, uint64_t c, uint64_t d, uint32_t e, ui
 static VkResult vka_submit(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, const VkSemaphore *w, const uint64_t *wv, const void *st, VkSemaphore bin) {
     assert(!cb && !nwait && !bin); note('s'); g_val = signal; if (!g_submit_r && signal > V.tl_queued) V.tl_queued = signal; return g_submit_r; }
 static int vka_queue_idle(void) { assert(pthread_mutex_trylock(&V.qmu) == 0); pthread_mutex_unlock(&V.qmu); note('i'); return !idle_failed; }   // (takes V.qmu itself)
+static void vka_fence_queue(uint64_t signal) { assert(pthread_mutex_trylock(&V.qmu) != 0); if (signal > V.tl_queued) V.tl_queued = signal; }
 static void vka_signal_failed(uint64_t signal) { note('x'); g_hung = 1; }
 static VkResult vka_host_signal(VkSemaphore s, uint64_t v) { assert(pthread_mutex_trylock(&V.qmu) != 0); note('h'); g_val = v; return VK_SUCCESS; }
 static void post_run(void *ops, int n) {}
