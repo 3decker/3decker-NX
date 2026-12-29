@@ -9,6 +9,7 @@
 // stretch and 94-98 ms after 2.6 s of idle GPU: its clock follows load). DM_VK_ADPF_GPU=0 (live) reports CPU time only
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_rectime.h"
 #include "vka_lfwait.h"
 #include <dlfcn.h>
 #include <stdlib.h>
@@ -343,6 +344,7 @@ static int pace_thr(int tid, vkpace_thr *o) {
     if (ok && (f = fopen(p, "re"))) { size_t k = fread(b, 1, sizeof b - 1, f); b[k] = 0; fclose(f); if (!vkpace_status(b, o)) o->vol = o->invol = 0; }
     return ok;
 }
+void vka_rec_times(vka_rct_sum *o);   // vka_exec.c: the time by kind of record
 static void pace_cost(uint64_t f, double nf, uint64_t draws, double rec_ms) {
     static int rtid, etid; static vkpace_thr r0, e0; static uint64_t b0, p0, c0, ce0, cu0, cs0, ql0, qc0, qn0, qh0[4], sl0, jn0, ji0;
     uint64_t bg, pr, cm, ce, cu, cs, ql, qc, qn, qh[4], sl, jn, ji; vka_qhold_stats(qh); vka_exec_phases(&bg, &pr, &cm); vka_exec_commit_parts(&ce, &cu, &cs); vka_submit_stats(&ql, &qc, &qn);
@@ -359,11 +361,13 @@ static void pace_cost(uint64_t f, double nf, uint64_t draws, double rec_ms) {
     else snprintf(rs, sizeof rs, "%s", rok ? "from the next line" : "not readable");
     if (eok && !efirst && nf) snprintf(es, sizeof es, "on a core %.1f ms, waited for a core %.1f ms, %.0f blocked / %.0f preempted switches", ed.run_ns / 1e6 / nf, ed.wait_ns / 1e6 / nf, ed.vol / nf, ed.invol / nf);
     else snprintf(es, sizeof es, "%s", eok ? "from the next line" : et ? "not readable" : "off");
-    if (nf) VLOG("pace cost up to frame %llu, a frame: recording %.1f ms = draws %.1f + texture prepare %.1f + submission start %.1f (waiting for a command buffer slot's GPU work %.1f, segment joins %.1f (queue idle %.1f), the rest %.1f) + commit %.1f (encoder drain %.1f, uploads %.1f, queue submit %.1f) + other records %.1f; all queue submits %.1f a frame: their lock %.1f ms, the driver %.1f ms; the lock held by the present %.1f ms (its submit %.1f, vkQueuePresentKHR %.1f) and the GPU clock floor %.1f; replay thread %s; encoder %s; "
+    static vka_rct_sum k0; vka_rct_sum k1; vka_rec_times(&k1); char ks[420]; rct_text(ks, sizeof ks, &k1, &k0, nf, RCT_TOP, 0.05);
+    double oms = rec_ms - dms - pms - bms - cms;
+    if (nf) VLOG("pace cost up to frame %llu, a frame: recording %.1f ms = draws %.1f + texture prepare %.1f + submission start %.1f (waiting for a command buffer slot's GPU work %.1f, segment joins %.1f (queue idle %.1f), the rest %.1f) + commit %.1f (encoder drain %.1f, uploads %.1f, queue submit %.1f) + other records %.1f (%s%sthe rest, state and what the draws took over their mean, %.1f); all queue submits %.1f a frame: their lock %.1f ms, the driver %.1f ms; the lock held by the present %.1f ms (its submit %.1f, vkQueuePresentKHR %.1f) and the GPU clock floor %.1f; replay thread %s; encoder %s; "
                  "encoder calls ms (count): %s; %s", (unsigned long long)f, rec_ms, dms, pms, bms, sms, jms, ims, bms - sms - jms, cms, (ce - ce0) / 1e6 / nf, (cu - cu0) / 1e6 / nf, (cs - cs0) / 1e6 / nf,
-                 rec_ms - dms - pms - bms - cms, (qn - qn0) / nf, (ql - ql0) / 1e6 / nf, (qc - qc0) / 1e6 / nf,
+                 oms, ks, ks[0] ? "; " : "", oms - rct_top_ms(&k1, &k0) / nf, (qn - qn0) / nf, (ql - ql0) / 1e6 / nf, (qc - qc0) / 1e6 / nf,
                  (qh[0] - qh0[0] + qh[1] - qh0[1]) / 1e6 / nf, (qh[0] - qh0[0]) / 1e6 / nf, (qh[1] - qh0[1]) / 1e6 / nf, (qh[2] - qh0[2]) / 1e6 / nf, rs, es, ep[0] ? ep : "none", dp[0] ? dp : "no draws timed");
-    rtid = rt; etid = et; if (rok) r0 = r1; if (eok) e0 = e1; b0 = bg; p0 = pr; c0 = cm; sl0 = sl; jn0 = jn; ji0 = ji; ce0 = ce; cu0 = cu; cs0 = cs; ql0 = ql; qc0 = qc; qn0 = qn; for (int i = 0; i < 4; i++) qh0[i] = qh[i];
+    k0 = k1; rtid = rt; etid = et; if (rok) r0 = r1; if (eok) e0 = e1; b0 = bg; p0 = pr; c0 = cm; sl0 = sl; jn0 = jn; ji0 = ji; ce0 = ce; cu0 = cu; cs0 = cs; ql0 = ql; qc0 = qc; qn0 = qn; for (int i = 0; i < 4; i++) qh0[i] = qh[i];
 }
 static void pace_tick(double period_s) {
     static vkpace P; static uint64_t sampled;
@@ -501,10 +505,10 @@ static void *ts_main(void *a) {
 }
 // The line's start (vka_lfwait.h): the game's waits at its submits and its present, the replay's texture prepare up to now, the new images. Called with mtl_frame_extra
 void mtl_frame_head(char *out, size_t n) {
-    static vka_lfw_tot was; static int init; vka_lfw_tot a = {0};
+    static vka_lfw_tot was; static vka_rct_sum kwas; static int init; vka_lfw_tot a = {0}; vka_rct_sum k; vka_rec_times(&k);
     vka_worker_waits(&a.room, NULL); vka_tex_new_stats(&a.nimg, &a.img_ns); vka_tex_waits(&a.lock, &a.reg, &a.prep); a.pq = vka_present_queue_waits();
-    if (init) lfw_head(out, n, &a, &was); else if (n) out[0] = 0;
-    was = a; init = 1;
+    if (init) { lfw_head(out, n, &a, &was); rct_head(out, n, &k, &kwas); } else if (n) out[0] = 0;
+    was = a; kwas = k; init = 1;
 }
 void mtl_frame_extra(uint64_t f, char *out, size_t n) {
     static uint64_t psub, penc, psave, ppw, ppl, pplb, ppln, pgv, pwr, pwo, pt, psc; static int init;

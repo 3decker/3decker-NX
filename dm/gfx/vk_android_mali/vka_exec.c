@@ -20,6 +20,7 @@
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"   // 3DECKER-NX: a handle that names no record is left out, as the standard tree (a87a44544; first audit C-3)
 #include "vka_rtown.h"
+#include "vka_rectime.h"
 #include "vka_skipwarn.h"
 #include "vka_warmnote.h"   // PEANUTS
 #include "vka_bc_dec.h"
@@ -1512,6 +1513,7 @@ static void flush_wait_cb(void) {
     part_begin(&pa);
     vka_draw_cb_switch(g_cb);
 }
+static vka_rct g_rct;   // 3DECKER-NX: the time by kind of record (vka_rectime.h), written by the thread that records
 // Buffer ↔ texture: c->src is the buffer's guest address. Rows are SetCopyRowStride bytes apart (tightly packed without it), layers / slices SetCopyImageStride
 static void copy_bt(const p_copy_b2t *c, int to_tex) {
     g_part_info[g_cur_slot][g_cur_part < NCHUNK + 1 ? g_cur_part : NCHUNK].copies++;
@@ -1561,7 +1563,7 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
             atomic_fetch_add_explicit(&g_m5b_diag.rb_copy_bt_calls, 1, memory_order_relaxed);
             if (b1 > b0) atomic_fetch_add_explicit(&g_m5b_diag.rb_copy_bt_bytes, b1 - b0, memory_order_relaxed);
             atomic_fetch_add_explicit(&g_m5b_diag.readback_waits, 1, memory_order_relaxed);
-            atomic_fetch_add_explicit(&g_m5b_diag.readback_wait_ns, now_ns() - rwt0, memory_order_relaxed);
+            { uint64_t rw = now_ns() - rwt0; atomic_fetch_add_explicit(&g_m5b_diag.readback_wait_ns, rw, memory_order_relaxed); rct_add(&g_rct, RCT_WAIT, rw); }
         }
         uint64_t bc_rb_t0 = now_ns();
         uint8_t *bc_src = malloc(span);
@@ -1638,7 +1640,7 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
                     uint8_t *slice_dst = s_dec.ptr + (size_t)z * ((size_t)c->r.width * c->r.height * dst_bpp);
                     vka_bc_decode(im->d.format, slice_src, slice_dst, c->r.width, c->r.height);
                 }
-                uint64_t bc_cpu_ns = now_ns() - bc_cpu_t0;
+                uint64_t bc_cpu_ns = now_ns() - bc_cpu_t0; rct_add(&g_rct, RCT_DEC, bc_cpu_ns + bc_rb_ns);
                 vka_bc_prof_note(VKA_BC_SITE_COPY_BT, im->serial, im->d.format, (uint32_t)c->r.width, (uint32_t)c->r.height,
                                  packed_total, dec_span, bc_cpu_ns, bc_rb_ns);
             }
@@ -1661,7 +1663,7 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
                 uint8_t *slice_dst = s_dec.ptr + (size_t)z * ((size_t)c->r.width * c->r.height * dst_bpp);
                 vka_bc_decode(im->d.format, slice_src, slice_dst, c->r.width, c->r.height);
             }
-            uint64_t bc_cpu_ns = now_ns() - bc_cpu_t0;
+            uint64_t bc_cpu_ns = now_ns() - bc_cpu_t0; rct_add(&g_rct, RCT_DEC, bc_cpu_ns + bc_rb_ns);
             free(packed_buf);
             free(bc_src);
             vka_bc_prof_note(VKA_BC_SITE_COPY_BT, im->serial, im->d.format, (uint32_t)c->r.width, (uint32_t)c->r.height,
@@ -2717,6 +2719,7 @@ uint32_t vka_exec_discard_mask(const p_set_rt *rt, int has_rt, uint32_t w, uint3
     }
     return mask;
 }
+void vka_rec_times(vka_rct_sum *o) { rct_read(&g_rct, o); }
 static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk holds where it goes on)
     for (;;) {
         op_hdr h; memcpy(&h, p, sizeof h);
@@ -2726,6 +2729,7 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         if (g_memu_cover && !memu_allowed(h.op) && !(h.op == OP_BARRIER && memu_cross())) g_memu_cover = 0;   // (mesh draws through compute: the look-ahead stopped here)
         int bar_kept = 0, rp_bar_ended = 0;   // a game barrier taken inside the open pass (vka_rp_game_barrier): no pass end, no full barrier
         if (S.rcg.on && S.rcg.sub != g_n_sub && (h.op == OP_UPDATE_UB || h.op == OP_COPY_B2B || h.op == OP_CLEAR_BUF || h.op == OP_COPY_T2B || h.op == OP_TF_STATE)) rcg_settle();   // PEANUTS: DM_VK_RC_GPU: the predicate reads memory before the block's own writes
+        const int rct = rct_class(h.op); const uint64_t rct_t0 = rct >= 0 ? now_ns() : 0;
         switch (h.op) {   // GPU work other than a dispatch: after the barrier the dispatches before it left pending (vka_draw.c "Dispatch order"), and before a part ends at a draw
         case OP_DRAW: case OP_DRAW_IDX: case OP_DRAW_TEX: case OP_CLEAR_COLOR: case OP_CLEAR_DS: case OP_CLEAR_TEX: case OP_CLEAR_BUF: case OP_COPY_B2B: case OP_COPY_B2T:
         case OP_COPY_T2B: case OP_COPY_T2T: case OP_REPORT_COUNTER: vka_disp_settle(g_cb); break;   // PEANUTS: OP_UPDATE_UB settles only on fallback / flush
@@ -2822,6 +2826,7 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         case OP_DRAW_TEX: if (!draw_skip()) { if (g_cb) draw_tex(a); if (g_oq_count) { g_oq_lost++; g_oqs_skip++; } } break;   // 3DECKER-NX: drawn (vka_drawtex.inc); an occlusion count over it stays "not known"
         default: break;   // state: taken by vka_state_op above
         }
+        if (rct >= 0) rct_add(&g_rct, rct, now_ns() - rct_t0);
         if (g_rcl) rcl_op(h.op, a);
         if (h.size < 8) { VRED("command record of size %u at %p (op %u): the list is cut here", h.size, (const void *)p, h.op); return 0; }
         p += h.size;
