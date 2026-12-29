@@ -931,6 +931,11 @@ $(B)/t_android_segfront: t_android_segfront.c $(VKA)/vka_segfront.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -o $@ $<
 	$@
 run: $(B)/t_android_segfront
+# The images a done GPU write reaches (vka_gwreach.h)
+$(B)/t_android_gwreach: t_android_gwreach.c $(VKA)/vka_gwreach.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -o $@ $<
+	$@
+run: $(B)/t_android_gwreach
 # The replay's parallel deswizzle, whole uploads and changed bands (vka_upparts.h; DM_VK_UPLOAD_MT, DM_VK_BANDS_MT)
 $(B)/t_android_upparts: t_android_upparts.c $(VKA)/vka_upparts.h ../../gfx/tex/nvn_deswizzle.c ../../gfx/nvn/nvn_tex.c | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_upparts.c ../../gfx/tex/nvn_deswizzle.c ../../gfx/nvn/nvn_tex.c -lpthread
