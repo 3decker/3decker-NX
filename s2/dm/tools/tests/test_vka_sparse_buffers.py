@@ -38,7 +38,8 @@ typedef struct { uint64_t buffer, offset, range; } VkDescriptorBufferInfo;
 typedef struct { uint64_t src, dst, size; } VkBufferCopy;
 #define VK_NULL_HANDLE 0
 #define VLOG(...) ((void)0)
-#define VKA_ENV(name, d) (d)
+static int copy_holes = 1;
+#define VKA_ENV(name, d) (strcmp(name, "DM_VK_COPY_HOLES") ? (d) : copy_holes)
 #define SPLS(x) ((void)0)
 #define SPL_ASKED(x) ((void)(x))
 #define SPL_WALKED(x) ((void)(x))
@@ -51,7 +52,7 @@ typedef struct { int sType, flags; uint64_t size; int usage; } VkBufferCreateInf
 typedef struct { uint64_t size, alignment; uint32_t memoryTypeBits; } VkMemoryRequirements;
 static struct { uint64_t sb_range; int dev, sparse_buf; uint32_t guest_type; } V = {65536, 0, 1, 0};
 static int errors, copies, g_cb = 1;
-static uint64_t need, recorded, copied;
+static uint64_t need, recorded, copied; static uint8_t *bytes[3];   // bytes: when set, copies and fills act on the buffers' memory
 static void mtl_pool_need(const void *p, uint64_t n, const char *why) {
     assert(!pthread_mutex_trylock(&g_vp_mu));
     pthread_mutex_unlock(&g_vp_mu);
@@ -92,11 +93,13 @@ static const seg_view *lookup(uintptr_t a, seg_view *tmp) {
     return NULL;
 }
 static void copy(int cb, VkBuffer a, VkBuffer b, int n, VkBufferCopy *c) {
+    if (bytes[1]) { memcpy(bytes[b] + c->dst, bytes[a] + c->src, c->size); copies++; return; }
     assert(a == 1 && b == 2 && n == 1 && c->src == copied);
     copied += c->size; copies++;
 }
 static uint64_t filled;
 static void fill(int cb, VkBuffer b, uint64_t o, uint64_t n, uint32_t v) {
+    if (bytes[1]) { assert(!((o | n) & 3)); for (uint64_t i = 0; i < n; i += 4) memcpy(bytes[b] + o + i, &v, 4); filled += n; return; }
     assert(b == 2 && v == 42 && !(o & 3)); filled += n;
 }
 static struct {
@@ -107,8 +110,9 @@ static struct {
     void (*vkGetBufferMemoryRequirements)(int, VkBuffer, VkMemoryRequirements *);
 } vk = {copy, fill, create, destroy, requirements};
 typedef struct { uint8_t *ptr; uint64_t off, buf; } vka_span;
-static uint8_t scratch[64];
+static uint8_t scratch[64], *big;
 static int vka_scratch(uint64_t n, int align, vka_span *s) {
+    if (big) { *s = (vka_span){big, 0, 1}; return 1; }
     assert(n <= sizeof scratch); *s = (vka_span){scratch, 0, 1}; return 1;
 }
 #define vka_tex_gw_fill(d,n,v) (write_dst = (d))
@@ -135,19 +139,22 @@ static uint64_t write_dst;
         code += function((GFX / "vk_android/vka.h").read_text(encoding="utf-8"), "static inline int vka_indirect_range(")
         code += function(draw, "static int mdi_ranges(")
         code += function(draw, "static int ssbo_desc(")
+        code += function(nvn, "int nvn_sparse_in(").split("\n")[0] + "\n"
+        code += function(replay, "static uint64_t hole_run(") + "static void buf_fill(uint64_t dst, uint64_t n, uint32_t value);\n"
         code += function(replay, "static void buf_copy(")
-        code += function(replay, "static void buf_fill(")
+        code += function(replay, "static void buf_fill(uint64_t dst, uint64_t n, uint32_t value) {")
         code += function(replay, "static void buf_update(")
         code += r"""
 int main(void) {
-    static _Alignas(4096) uint8_t phys[0x5000], reservation[0x4000];
+    static _Alignas(4096) uint8_t phys[0x5000], reservation[0x6000];   // (the pool is the first POOL bytes: what follows it is nobody's)
+    enum { POOL = 0x4000 };
     const uint64_t va = (uintptr_t)reservation, pa = (uintptr_t)phys, src = 0x40000000ull;
     vpte *pt[] = {NULL};
-    struct vpool v = {.base=reservation, .len=sizeof reservation, .size=sizeof reservation, .pt=pt};
+    struct vpool v = {.base=reservation, .len=POOL, .size=POOL, .pt=pt};
     struct vpool *pool = &v; g_vp = &pool; g_nvp = 1;
     // (the copies' source is a made-up address below the program's own memory)
     sg[0] = (seg_view){src, src + 0x4000, 1, 0, 11, 1}; sg[1] = (seg_view){pa, pa + sizeof phys, 2, 0, 22, 2};
-    nvn_vp_lo = va; nvn_vp_hi = va + sizeof reservation;
+    nvn_vp_lo = va; nvn_vp_hi = va + POOL;
     vpt_set(&v, 0, 0x2000, phys + 0x1000);
     vpt_set(&v, 0x2000, 0x1000, phys);
     uint64_t p, b, o, cb, co;
@@ -202,11 +209,33 @@ int main(void) {
     assert(nvn_sparse_buffer_run(va + 0x1000, 0x1000, &p) == 0x800);
     assert(!nvn_sparse_buffer_run(va + 0x1800, 1, &p));
     // An untouched page of the same virtual pool never triggers placement on a new mapping.
-    v.len = sizeof reservation;
+    v.len = POOL;
     v.buffer_pages[0] = 1u << 1;
     vpt_set(&v, 0, 0x4000, phys);
     sparse_buffer_place(va, 0x4000, 0);
     assert(need == pa + 0x1000 && recorded == 96 + 0x3000);
+    // Unmapped pages in copies, fills and inline updates: read as zeros, writes dropped, and the rest of the command is made. va: page 0 mapped, 1 and 2 not, 3 mapped
+    static uint8_t plain[0x4000], inl[0x4000]; bytes[1] = plain; bytes[2] = phys; errors = 0;
+    vpt_set(&v, 0, 0x4000, NULL); vpt_set(&v, 0, 0x1000, phys); vpt_set(&v, 0x3000, 0x1000, phys + 0x1000);
+    memset(phys, 0x11, sizeof phys); memset(plain, 0x22, sizeof plain); copies = 0; filled = 0;
+    buf_copy(va + 0x800, src, 0x3000);   // from it
+    for (int i = 0; i < 0x4000; i++) assert(plain[i] == (i < 0x800 || (i >= 0x2800 && i < 0x3000) ? 0x11 : i < 0x2800 ? 0 : 0x22));
+    assert(copies == 2 && filled == 0x2000 && !errors);
+    memset(plain, 0x33, sizeof plain); buf_copy(src, va + 0x800, 0x3000);   // into it
+    for (int i = 0; i < 0x3000; i++) assert(phys[i] == ((i >= 0x800 && i < 0x1800) ? 0x33 : 0x11));
+    buf_fill(va, 0x4000, 0x44444444);
+    for (int i = 0; i < 0x3000; i++) assert(phys[i] == (i < 0x2000 ? 0x44 : 0x11));
+    memset(inl, 0x55, sizeof inl); big = plain; buf_update(inl, va + 0x800, 0x3000); big = NULL;
+    for (int i = 0; i < 0x3000; i++) assert(phys[i] == ((i >= 0x800 && i < 0x1800) ? 0x55 : i < 0x2000 ? 0x44 : 0x11));
+    buf_copy(va + 0x1000, va + 0x2000, 0x2000);   // a hole into a hole, then a hole into a mapped page
+    for (int i = 0; i < 0x3000; i++) assert(phys[i] == (i < 0x800 ? 0x44 : i < 0x1000 ? 0x55 : i < 0x2000 ? 0 : 0x11));
+    assert(!errors);
+    buf_fill(va + 0x3000, 0x2000, 0); assert(errors == 1);   // past the pool there is no hole: it ends there, as ever
+    vpt_set(&v, 0x1000, 0x1000, (const uint8_t *)0x1000); buf_fill(va, 0x4000, 0x66666666);   // a mapped page the GPU has no memory for ends it too
+    assert(errors == 2 && phys[0] == 0x66 && !phys[0x1000]);
+    copy_holes = 0; vpt_set(&v, 0x1000, 0x1000, NULL); buf_fill(va, 0x4000, 0x77777777);   // the switch: as before
+    assert(errors == 3 && phys[0] == 0x77 && !phys[0x1000]);
+    bytes[1] = NULL;
     // Every operand resolved (DM_VK_VPOOL=511, the RE Engine games), with the replay thread's memo: a range over a hole is one buffer, the hole unbound (it reads 0)
     vka_vp_bits = 511; g_rlc_tp = __builtin_thread_pointer(); errors = 0;
     vpt_set(&v, 0, 0x4000, NULL); vpt_set(&v, 0, 0x1000, phys + 0x4000); vpt_set(&v, 0x2000, 0x1000, phys + 0x1000);
