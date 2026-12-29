@@ -6633,4 +6633,8 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	컨트롤러에서, 기울이기만
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	이 컨트롤러는 모션을 보내지 않습니다. 게임은 이 기기의 모션을 사용합니다. 컨트롤러로 기울이려면 게임 설정에서 버튼으로 기울이기를 켜세요.
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	이 컨트롤러는 모션을 보내지 않습니다. 이 컨트롤러로 기울이려면 게임 설정에서 버튼으로 기울이기를 켜세요.
+Invert motion is on	모션 반전이 켜져 있습니다
+PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	이제 PlayStation 및 Nintendo 컨트롤러의 모션이 올바른 방향으로 작동합니다. 그래서 이 게임에 저장된 반전 때문에 조준이나 기울이기가 반대로 될 수 있습니다. 컨트롤러를 바로잡으려고 켰다면 끄세요. 이 기기의 모션에 쓰고 있다면 그대로 두세요.\n\n게임 설정 › 컨트롤에서 언제든지 바꿀 수 있습니다.
+Turn it off	끄기
+Keep it on	켜 두기
 This controller only tilts. Games use this device's gyroscope.	이 컨트롤러는 기울기만 감지합니다. 게임은 이 기기의 자이로스코프를 사용합니다.

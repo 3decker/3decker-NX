@@ -6629,4 +6629,8 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	Dari controller, hanya kemiringan
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	Controller ini tidak memberi data gerak. Game memakai gerak perangkat ini. Untuk memiringkan dengan controller, aktifkan Miringkan dengan tombol di pengaturan game.
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	Controller ini tidak memberi data gerak. Untuk memiringkan dengannya, aktifkan Miringkan dengan tombol di pengaturan game.
+Invert motion is on	Balik gerak sedang aktif
+PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	Controller PlayStation dan Nintendo kini bergerak ke arah yang benar, jadi pembalikan yang tersimpan untuk game ini bisa membuat bidikan atau kemiringannya terbalik. Jika kamu mengaktifkannya untuk membetulkan controller, matikan. Jika kamu memakainya untuk gerak perangkat ini, biarkan aktif.\n\nKamu bisa mengubahnya kapan saja di Pengaturan game › Kontrol.
+Turn it off	Matikan
+Keep it on	Biarkan aktif
 This controller only tilts. Games use this device's gyroscope.	Controller ini hanya membaca kemiringan. Game memakai giroskop perangkat ini.

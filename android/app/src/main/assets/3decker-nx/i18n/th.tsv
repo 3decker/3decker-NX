@@ -6633,4 +6633,8 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	จากคอนโทรลเลอร์ เฉพาะการเอียง
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	คอนโทรลเลอร์นี้ไม่ส่งการเคลื่อนไหว เกมจะใช้ของเครื่องนี้ หากต้องการเอียงด้วยคอนโทรลเลอร์ ให้เปิด เอียงด้วยปุ่ม ในการตั้งค่าของเกม
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	คอนโทรลเลอร์นี้ไม่ส่งการเคลื่อนไหว หากต้องการเอียงด้วยคอนโทรลเลอร์นี้ ให้เปิด เอียงด้วยปุ่ม ในการตั้งค่าของเกม
+Invert motion is on	เปิดกลับด้านการเคลื่อนไหวอยู่
+PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	ตอนนี้คอนโทรลเลอร์ PlayStation และ Nintendo เคลื่อนไหวถูกทิศทางแล้ว การกลับด้านที่บันทึกไว้สำหรับเกมนี้จึงอาจทำให้เล็งหรือเอียงผิดทาง หากคุณเปิดไว้เพื่อแก้ทิศทางของคอนโทรลเลอร์ ให้ปิด หากใช้กับการเคลื่อนไหวของเครื่องนี้ ให้เปิดไว้ต่อไป\n\nคุณเปลี่ยนได้ทุกเมื่อที่ การตั้งค่าเกม › การควบคุม
+Turn it off	ปิด
+Keep it on	เปิดไว้ต่อไป
 This controller only tilts. Games use this device's gyroscope.	คอนโทรลเลอร์นี้ตรวจจับได้เฉพาะการเอียง เกมจะใช้ไจโรสโคปของเครื่องนี้

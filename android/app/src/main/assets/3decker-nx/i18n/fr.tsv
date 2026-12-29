@@ -6633,4 +6633,8 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	Depuis la manette, inclinaison seulement
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	Cette manette ne donne pas de mouvement. Les jeux utilisent celui de cet appareil. Pour incliner avec la manette, activez Incliner avec les boutons dans les réglages du jeu.
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	Cette manette ne donne pas de mouvement. Pour incliner avec elle, activez Incliner avec les boutons dans les réglages du jeu.
+Invert motion is on	Inverser les mouvements est activé
+PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	Les manettes PlayStation et Nintendo bougent maintenant dans le bon sens. L'inversion enregistrée pour ce jeu peut donc les faire viser ou s'incliner à l'envers. Si vous l'aviez activée pour corriger votre manette, désactivez-la. Si vous l'utilisez pour les mouvements de cet appareil, gardez-la.\n\nVous pouvez la changer à tout moment dans Paramètres du jeu › Commandes.
+Turn it off	Désactiver
+Keep it on	Garder activé
 This controller only tilts. Games use this device's gyroscope.	Cette manette détecte seulement l'inclinaison. Les jeux utilisent le gyroscope de cet appareil.

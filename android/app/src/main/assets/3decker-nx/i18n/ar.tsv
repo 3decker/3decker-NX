@@ -6630,4 +6630,8 @@ Missing blocks fix	إصلاح المربعات المفقودة
 Keeps parts of the stage and the singers from turning black in some songs. Turnip only. Restart the game to apply.	يمنع أن تسودّ أجزاء من المسرح والمغنين في بعض الأغاني. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
 GPU hang fix	إصلاح تعليق GPU
 Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	يمنع توقف اللعبة بسبب تعليق GPU في بعض الأغاني. يقلل السرعة قليلًا. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
+Invert motion is on	عكس الحركة مفعّل
+PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	تتحرك الآن أيدي تحكم PlayStation وNintendo في الاتجاه الصحيح، لذلك قد يجعلها العكس المحفوظ لهذه اللعبة تصوّب أو تميل في الاتجاه الخطأ. إذا فعّلته لتصحيح يد التحكم، فأوقفه. وإذا كنت تستخدمه لحركة هذا الجهاز نفسه، فأبقه مفعّلًا.\n\nيمكنك تغييره في أي وقت من إعدادات اللعبة › التحكم.
+Turn it off	إيقافه
+Keep it on	إبقاؤه مفعّلًا
 This controller only tilts. Games use this device's gyroscope.	يد التحكم هذه تستشعر الإمالة فقط. تستخدم الألعاب جيروسكوب هذا الجهاز.
