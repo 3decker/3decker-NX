@@ -46,6 +46,12 @@ int main(void) {
     CHECK(vksoft_saved(1u << 20, 6) == 6u << 20, "six layers");
     CHECK(vksoft_saved(1u << 20, 0) == 1u << 20, "no layer count: one");
 
+    // on by itself only when the scene's own images hardly fit, then for good
+    CHECK(!vksoft_auto(0, 2331, 7226) && !vksoft_auto(0, 699, 800) && vksoft_auto(0, 700, 800) && vksoft_auto(0, 900, 800), "from seven eighths of the limit");
+    CHECK(!vksoft_auto(0, 0, 0) && !vksoft_auto(0, 700, 0) && !vksoft_auto(0, 0, 800) && vksoft_auto(VKSOFT_AUTO_RUN, 1, 800) == VKSOFT_AUTO_RUN, "nothing measured: off; once on it stays on");
+    int run = 0; for (int i = 0; i < VKSOFT_AUTO_RUN - 1; i++) run = vksoft_auto(run, 700, 800);
+    CHECK(run < VKSOFT_AUTO_RUN && !vksoft_auto(run, 600, 800) && vksoft_auto(run, 700, 800) == VKSOFT_AUTO_RUN, "only when it lasts: one measurement with room starts over");
+
     // the whole-storage set: added once, found, grows past its first table
     vksoft_set s = {0};
     CHECK(!vksoft_has(&s, 0x1000), "empty");

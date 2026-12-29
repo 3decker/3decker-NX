@@ -1,0 +1,192 @@
+; A mesh module that keeps its vertices in a workgroup array and copies them to the outputs at the end, in the form of the translator's SpirvMeshEntry.cs (written by hand, no game code), for vka_spv_vstore.
+; 32 vertices of 5 values. Vertex v: position (v, wg.x, 0.5, 1); location 0 is (v + 2, 0, 0, 1), but only for v below 20: the others keep the default 0. Triangle t: (t, t + 1, t + 2), t below 30
+               OpCapability Shader
+               OpCapability MeshShadingEXT
+               OpExtension "SPV_EXT_mesh_shader"
+               OpMemoryModel Logical GLSL450
+               OpEntryPoint MeshEXT %main "main" %wg %lid %pos %out0 %idx %copy
+               OpExecutionMode %main LocalSize 32 1 1
+               OpExecutionMode %main OutputVertices 32
+               OpExecutionMode %main OutputPrimitivesEXT 32
+               OpExecutionMode %main OutputTrianglesEXT
+               OpName %copy "mesh_vertex_copy"
+               OpDecorate %wg BuiltIn WorkgroupId
+               OpDecorate %lid BuiltIn LocalInvocationIndex
+               OpDecorate %pv Block
+               OpMemberDecorate %pv 0 BuiltIn Position
+               OpDecorate %out0 Location 0
+               OpDecorate %idx BuiltIn PrimitiveTriangleIndicesEXT
+       %void = OpTypeVoid
+         %fn = OpTypeFunction %void
+       %uint = OpTypeInt 32 0
+      %float = OpTypeFloat 32
+       %bool = OpTypeBool
+     %v3uint = OpTypeVector %uint 3
+    %v4float = OpTypeVector %float 4
+   %fn_store = OpTypeFunction %void %uint %uint
+   %u0 = OpConstant %uint 0
+   %u1 = OpConstant %uint 1
+   %u2 = OpConstant %uint 2
+   %u3 = OpConstant %uint 3
+   %u4 = OpConstant %uint 4
+   %u5 = OpConstant %uint 5
+   %u20 = OpConstant %uint 20
+   %u30 = OpConstant %uint 30
+   %u31 = OpConstant %uint 31
+   %u32 = OpConstant %uint 32
+   %u124 = OpConstant %uint 124
+   %u128 = OpConstant %uint 128
+   %u160 = OpConstant %uint 160
+   %u256 = OpConstant %uint 256
+   %u264 = OpConstant %uint 264
+   %u384 = OpConstant %uint 384
+   %u512 = OpConstant %uint 512
+   %u640 = OpConstant %uint 640
+   %u1056964608 = OpConstant %uint 1056964608
+   %u1065353216 = OpConstant %uint 1065353216
+    %float_0 = OpConstant %float 0
+    %float_1 = OpConstant %float 1
+         %pv = OpTypeStruct %v4float
+     %pv_arr = OpTypeArray %pv %u32
+     %v4_arr = OpTypeArray %v4float %u32
+    %idx_arr = OpTypeArray %v3uint %u32
+   %copy_arr = OpTypeArray %uint %u160
+   %p_in_v3u = OpTypePointer Input %v3uint
+   %p_in_u32 = OpTypePointer Input %uint
+   %p_out_pv = OpTypePointer Output %pv_arr
+  %p_out_v4a = OpTypePointer Output %v4_arr
+  %p_out_idx = OpTypePointer Output %idx_arr
+   %p_out_v4 = OpTypePointer Output %v4float
+  %p_out_v3u = OpTypePointer Output %v3uint
+     %p_wg_a = OpTypePointer Workgroup %copy_arr
+     %p_wg_u = OpTypePointer Workgroup %uint
+         %wg = OpVariable %p_in_v3u Input
+        %lid = OpVariable %p_in_u32 Input
+        %pos = OpVariable %p_out_pv Output
+       %out0 = OpVariable %p_out_v4a Output
+        %idx = OpVariable %p_out_idx Output
+       %copy = OpVariable %p_wg_a Workgroup
+       %none = OpConstantComposite %v3uint %u0 %u0 %u0
+       %body = OpFunction %void None %fn
+         %b0 = OpLabel
+         %bv = OpLoad %uint %lid
+        %wgp = OpAccessChain %p_in_u32 %wg %u0
+        %wgx = OpLoad %uint %wgp
+         %fv = OpConvertUToF %float %bv
+         %fx = OpConvertUToF %float %wgx
+         %vx = OpBitcast %uint %fv
+         %vy = OpBitcast %uint %fx
+         %hi = OpShiftRightLogical %uint %bv %u5
+         %hb = OpIMul %uint %hi %u640
+         %l4 = OpShiftLeftLogical %uint %bv %u2
+         %lb = OpBitwiseAnd %uint %l4 %u124
+         %at = OpIAdd %uint %hb %lb
+        %w0 = OpShiftRightLogical %uint %at %u2
+        %r0 = OpFunctionCall %void %store %w0 %vx
+        %a1 = OpIAdd %uint %at %u128
+        %w1 = OpShiftRightLogical %uint %a1 %u2
+        %r1 = OpFunctionCall %void %store %w1 %vy
+        %a2 = OpIAdd %uint %at %u256
+        %w2 = OpShiftRightLogical %uint %a2 %u2
+        %r2 = OpFunctionCall %void %store %w2 %u1056964608
+        %a3 = OpIAdd %uint %at %u384
+        %w3 = OpShiftRightLogical %uint %a3 %u2
+        %r3 = OpFunctionCall %void %store %w3 %u1065353216
+        %low = OpULessThan %bool %bv %u20
+               OpSelectionMerge %b2 None
+               OpBranchConditional %low %b1 %b2
+         %b1 = OpLabel
+         %v2 = OpIAdd %uint %bv %u2
+         %f2 = OpConvertUToF %float %v2
+         %vz = OpBitcast %uint %f2
+        %a4 = OpIAdd %uint %at %u512
+        %w4 = OpShiftRightLogical %uint %a4 %u2
+        %r4 = OpFunctionCall %void %store %w4 %vz
+               OpBranch %b2
+         %b2 = OpLabel
+               OpReturn
+               OpFunctionEnd
+       %main = OpFunction %void None %fn
+         %m0 = OpLabel
+          %l = OpLoad %uint %lid
+               OpSetMeshOutputsEXT %u32 %u32
+          %b = OpIMul %uint %l %u5
+       %dp0 = OpAccessChain %p_wg_u %copy %b
+               OpStore %dp0 %u0
+       %di1 = OpIAdd %uint %b %u1
+       %dp1 = OpAccessChain %p_wg_u %copy %di1
+               OpStore %dp1 %u0
+       %di2 = OpIAdd %uint %b %u2
+       %dp2 = OpAccessChain %p_wg_u %copy %di2
+               OpStore %dp2 %u0
+       %di3 = OpIAdd %uint %b %u3
+       %dp3 = OpAccessChain %p_wg_u %copy %di3
+               OpStore %dp3 %u1065353216
+       %di4 = OpIAdd %uint %b %u4
+       %dp4 = OpAccessChain %p_wg_u %copy %di4
+               OpStore %dp4 %u0
+               OpControlBarrier %u2 %u2 %u264
+        %run = OpFunctionCall %void %body
+               OpControlBarrier %u2 %u2 %u264
+         %t1 = OpIAdd %uint %l %u1
+         %t2 = OpIAdd %uint %l %u2
+        %tri = OpCompositeConstruct %v3uint %l %t1 %t2
+         %in = OpULessThan %bool %l %u30
+        %sel = OpSelect %v3uint %in %tri %none
+         %ip = OpAccessChain %p_out_v3u %idx %l
+               OpStore %ip %sel
+       %ep0 = OpAccessChain %p_wg_u %copy %b
+        %n0 = OpLoad %uint %ep0
+        %f_0 = OpBitcast %float %n0
+       %ei1 = OpIAdd %uint %b %u1
+       %ep1 = OpAccessChain %p_wg_u %copy %ei1
+        %n1 = OpLoad %uint %ep1
+        %f_1 = OpBitcast %float %n1
+       %ei2 = OpIAdd %uint %b %u2
+       %ep2 = OpAccessChain %p_wg_u %copy %ei2
+        %n2 = OpLoad %uint %ep2
+        %f_2 = OpBitcast %float %n2
+       %ei3 = OpIAdd %uint %b %u3
+       %ep3 = OpAccessChain %p_wg_u %copy %ei3
+        %n3 = OpLoad %uint %ep3
+        %f_3 = OpBitcast %float %n3
+       %ei4 = OpIAdd %uint %b %u4
+       %ep4 = OpAccessChain %p_wg_u %copy %ei4
+        %n4 = OpLoad %uint %ep4
+        %f_4 = OpBitcast %float %n4
+       %vpos = OpCompositeConstruct %v4float %f_0 %f_1 %f_2 %f_3
+         %pp = OpAccessChain %p_out_v4 %pos %l %u0
+               OpStore %pp %vpos
+         %o0 = OpCompositeConstruct %v4float %f_4 %float_0 %float_0 %float_1
+         %op = OpAccessChain %p_out_v4 %out0 %l
+               OpStore %op %o0
+               OpReturn
+               OpFunctionEnd
+      %store = OpFunction %void None %fn_store
+       %word = OpFunctionParameter %uint
+      %value = OpFunctionParameter %uint
+         %s0 = OpLabel
+         %c0 = OpULessThan %bool %word %u160
+               OpSelectionMerge %s4 None
+               OpBranchConditional %c0 %s1 %s4
+         %s1 = OpLabel
+         %sm = OpUMod %uint %word %u160
+         %sd = OpUDiv %uint %word %u160
+         %sr = OpIMul %uint %sd %u32
+         %sl = OpBitwiseAnd %uint %sm %u31
+         %sv = OpIAdd %uint %sr %sl
+         %c1 = OpULessThan %bool %sv %u32
+               OpSelectionMerge %s3 None
+               OpBranchConditional %c1 %s2 %s3
+         %s2 = OpLabel
+         %sb = OpIMul %uint %sv %u5
+         %sp = OpShiftRightLogical %uint %sm %u5
+         %si = OpIAdd %uint %sb %sp
+         %sc = OpAccessChain %p_wg_u %copy %si
+               OpStore %sc %value
+               OpBranch %s3
+         %s3 = OpLabel
+               OpBranch %s4
+         %s4 = OpLabel
+               OpReturn
+               OpFunctionEnd

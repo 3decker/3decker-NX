@@ -1326,6 +1326,7 @@ void front_progress(const char *title, long done, long total) {
 
 // Software keyboard input box (front.h): the main thread shows an NSAlert + text field and the guest thread waits synchronously for the result. Not shown in windowless mode (returns -1, the caller treats it as cancel)
 extern int g_swkbd_min_chars;   // hle_swkbd.c: this input's minimum length from ShowKeyboardArg; the applet keeps OK disabled until the text is long enough
+int front_web_page(int kind, const char *path, int link_ends, char *url, int url_cap) { (void)kind; (void)path; (void)link_ends; (void)url; (void)url_cap; return -1; }   // pages are shown on Android only
 int front_text_input(const char *title, const char *sub, const char *guide, const char *initial, int max_chars, char *out, int out_cap) {
     if (!g_layer) return -1;
     __block int r = 0;
@@ -1342,7 +1343,7 @@ int front_text_input(const char *title, const char *sub, const char *guide, cons
             a.messageText = title && *title ? @(title) : @"Input";
             a.informativeText = info;
             [a addButtonWithTitle:@"OK"]; [a addButtonWithTitle:@"Cancel"];
-            NSTextField *f = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 300, 24)];
+            NSTextField *f = [[g_swkbd_kind & SWKBD_PASSWORD ? NSSecureTextField.class : NSTextField.class alloc] initWithFrame:NSMakeRect(0, 0, 300, 24)];
             f.stringValue = text ?: (initial ? @(initial) : @"");
             if (guide && *guide) f.placeholderString = @(guide);
             a.accessoryView = f; a.window.initialFirstResponder = f;

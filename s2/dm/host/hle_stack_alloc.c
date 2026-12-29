@@ -7,6 +7,7 @@
 // After nxnative's dm/host/hle_stack_alloc.c (seedds, MIT), which places every stack itself
 #include "hle.h"
 
+// (written out again in the HLE_FORCE lines: dm/tools/arm32_thunks.py reads names there)
 #define CTOR1 "_ZN2nn2os6detail21AddressSpaceAllocatorC1Emmm"
 #define CTOR2 "_ZN2nn2os6detail21AddressSpaceAllocatorC2Emmm"
 #define CTOR_BASE "_ZN2nn2os6detail25AddressSpaceAllocatorBaseImmEC2EmmmPKNS1_36AddressSpaceAllocatorForbiddenRegionEm"
@@ -48,25 +49,25 @@ static void *sal_fn(int k) {
     return g_sal_fn[k];
 }
 
-HLE_FORCE(CTOR1, "the SDK's, then noted when it is the stack region's (AllocateSpace below)", void, h_sal_ctor1, void *self, uint64_t start, uint64_t end, uint64_t guard) {
+HLE_FORCE("_ZN2nn2os6detail21AddressSpaceAllocatorC1Emmm", "the SDK's, then noted when it is the stack region's (AllocateSpace below)", void, h_sal_ctor1, void *self, uint64_t start, uint64_t end, uint64_t guard) {
     ((void (*)(void *, uint64_t, uint64_t, uint64_t))sal_fn(0))(self, start, end, guard); sal_track(self, start, end, guard, 0);
 }
-HLE_FORCE(CTOR2, "the SDK's, then noted when it is the stack region's (AllocateSpace below)", void, h_sal_ctor2, void *self, uint64_t start, uint64_t end, uint64_t guard) {
+HLE_FORCE("_ZN2nn2os6detail21AddressSpaceAllocatorC2Emmm", "the SDK's, then noted when it is the stack region's (AllocateSpace below)", void, h_sal_ctor2, void *self, uint64_t start, uint64_t end, uint64_t guard) {
     ((void (*)(void *, uint64_t, uint64_t, uint64_t))sal_fn(1))(self, start, end, guard); sal_track(self, start, end, guard, 0);
 }
-HLE_FORCE(CTOR_BASE, "the SDK's, then noted when it is the stack region's (AllocateSpace below)", void, h_sal_ctor_base,
+HLE_FORCE("_ZN2nn2os6detail25AddressSpaceAllocatorBaseImmEC2EmmmPKNS1_36AddressSpaceAllocatorForbiddenRegionEm", "the SDK's, then noted when it is the stack region's (AllocateSpace below)", void, h_sal_ctor_base,
           void *self, uint64_t start, uint64_t end, uint64_t guard, const void *forbidden, size_t nforbidden) {
     ((void (*)(void *, uint64_t, uint64_t, uint64_t, const void *, size_t))sal_fn(2))(self, start, end, guard, forbidden, nforbidden); sal_track(self, start, end, guard, nforbidden);
 }
-HLE_FORCE(ALLOC2, "the SDK's random tries, then the first free gap of the stack region", uint64_t, h_sal_alloc2, void *self, uint64_t size, uint64_t align) {
+HLE_FORCE("_ZN2nn2os6detail21AddressSpaceAllocator13AllocateSpaceEmm", "the SDK's random tries, then the first free gap of the stack region", uint64_t, h_sal_alloc2, void *self, uint64_t size, uint64_t align) {
     uint64_t a = ((uint64_t (*)(void *, uint64_t, uint64_t))sal_fn(3))(self, size, align);
     return a ? a : sal_place(self, size, align, 0);
 }
-HLE_FORCE(ALLOC3, "the SDK's random tries, then the first free gap of the stack region", uint64_t, h_sal_alloc3, void *self, uint64_t size, uint64_t align, uint64_t off) {
+HLE_FORCE("_ZN2nn2os6detail25AddressSpaceAllocatorBaseImmE13AllocateSpaceEmmm", "the SDK's random tries, then the first free gap of the stack region", uint64_t, h_sal_alloc3, void *self, uint64_t size, uint64_t align, uint64_t off) {
     uint64_t a = ((uint64_t (*)(void *, uint64_t, uint64_t, uint64_t))sal_fn(4))(self, size, align, off);
     return a ? a : sal_place(self, size, align, off);
 }
-HLE_FORCE(ALLOC4, "the SDK's random tries, then the first free gap of the stack region", uint64_t, h_sal_alloc4, void *self, uint64_t size, uint64_t align, uint64_t off, uint64_t (*random)(uint64_t)) {
+HLE_FORCE("_ZN2nn2os6detail25AddressSpaceAllocatorBaseImmE13AllocateSpaceEmmmPFmmE", "the SDK's random tries, then the first free gap of the stack region", uint64_t, h_sal_alloc4, void *self, uint64_t size, uint64_t align, uint64_t off, uint64_t (*random)(uint64_t)) {
     uint64_t a = ((uint64_t (*)(void *, uint64_t, uint64_t, uint64_t, uint64_t (*)(uint64_t)))sal_fn(5))(self, size, align, off, random);
     return a ? a : sal_place(self, size, align, off);
 }

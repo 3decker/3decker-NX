@@ -41,6 +41,9 @@ static int test_sleep(const struct timespec *ts, struct timespec *left) {
 #undef nanosleep
 void dm_applet_enter(const char *name) { (void)name; }   // hle_oe.c: the shop stand-ins hold the game out of focus
 void dm_applet_leave(void) {}
+void *objmap_get(const void *k) { (void)k; return NULL; }   // hle_os.c: the shop accessor's state, not reached here
+void objmap_put(const void *k, void *v) { (void)k; (void)v; }
+void *objmap_del(const void *k) { (void)k; return NULL; }
 
 struct dm_flags g_flag;
 module_t *g_mod;
@@ -51,11 +54,12 @@ pthread_key_t g_key18;
 void dm_audren_dump(void) {}   // hle_thread.c declares it weak; Apple's linker needs a definition
 void crash_thread_init(void) {}
 void guest_thread_init(void) {}
-void guest_thread_set_id(uint64_t id) { (void)id; }
+void guest_thread_set_handle(uint32_t handle) { (void)handle; }
 void guest_gate_stack(int own_stack) { (void)own_stack; }
 void dm_thread_enter(uint64_t entry, uint64_t arg, uint64_t sp) { (void)entry; (void)arg; (void)sp; abort(); }
 uint64_t now_ns(void) { return clock_ns; }
 uint64_t guest_ns(void) { return now_ns(); }
+void guest_clock_read_wait(void) {}
 int dm_detclock_enabled(void) { return 0; }
 int dm_guest_as_contains(uintptr_t addr) { (void)addr; return 0; }
 int dm_aoc_usable(int index) { (void)index; return 1; }

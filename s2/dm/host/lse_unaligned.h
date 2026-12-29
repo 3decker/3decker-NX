@@ -5,7 +5,7 @@
 // on the aligned 16-byte block that holds the bytes (LDAXP / STLXP), so a neighbour's aligned atomic access to the same bytes is ordered with it as on the console. Bytes that cross a
 // 16-byte block (the console's access would not be one atomic access either) are done under a lock, atomic only against another unaligned access of this kind.
 // Done: LDADD LDCLR LDEOR LDSET LDSMAX LDSMIN LDUMAX LDUMIN, SWP and CAS, 32 and 64 bits, every acquire / release form (all done with acquire and release, which is stronger), and STADD..STUMIN
-// (the same with the result register XZR). Also LDAR, 16 to 64 bits: Asterwake 2.0's rewriter turns the game's plain load after a store-release into one (this one's does so only in Unity's stream buffer), and a plain load may be
+// (the same with the result register XZR). Also LDAR, 16 to 64 bits: patch_nso.py's store_load_sites turns the game's plain load after a store-release into one, and a plain load may be
 // unaligned where LDAR may not, across a 16-byte block with FEAT_LSE2 as well: Kirby Air Riders' main+0x28b279c, ldr x8, [x22] with x22 = 0x...0ac, when a race is chosen (2026-12-24). The 8 and 16 bit forms cannot be unaligned. Pure: the registers go in and out through lse_regs, so a test runs it without a signal.
 #pragma once
 #include <stdint.h>

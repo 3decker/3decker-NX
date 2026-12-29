@@ -13,6 +13,8 @@
 //   9. a thread that exits while a stop waits for it does not hold the stop up;
 //  10. two stoppers at once: one at a time, the second waits for the first within its bound, and is told "busy" (-2) when the bound is too short;
 //  11. where the threads stand: a return address on a thread's stack and a thread in a native wait are found in a code range, not only a pc.
+//  12. the suspended application: threads that never leave game code are held soon after, stay held through a stop and resume of all threads and through a signal, and run
+//      again after the resume; a suspend that ends at once holds nobody, and a thread the host made for itself runs on.
 // Build with the NDK and run on an Android arm64 device (it needs ELF sections and the Linux signal context): make GAME=<id> NDK_CC=<ndk clang> stopworld-thor in
 // dm/host/tests, then adb push build/t_stopworld /data/local/tmp/ and adb shell /data/local/tmp/t_stopworld
 #define _GNU_SOURCE
@@ -24,14 +26,16 @@
 #include <unistd.h>
 #undef dm_slot_get
 #define dm_slot_get(s) ((void *)0)
+#define DM_TEST_SUSPENDED
 #include "../hle_thread.c"
 
 // ---- the host services hle_thread.c takes from other files ----
 struct dm_flags g_flag;
+static _Atomic int g_suspended; int dm_guest_suspended(void) { return atomic_load(&g_suspended); }
 uint64_t g_t0_ns;
 void crash_thread_init(void) {}
 void guest_thread_init(void) {}
-void guest_thread_set_id(uint64_t id) { (void)id; }
+void guest_thread_set_handle(uint32_t handle) { (void)handle; }
 void guest_gate_stack(int own_stack) { (void)own_stack; }
 void *guest_sym(const char *name) { (void)name; return NULL; }
 uint64_t now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + (uint64_t)t.tv_nsec; }
@@ -55,7 +59,7 @@ int plat_threads(plat_thread_t **list, unsigned *n) { (void)list; (void)n; retur
 void plat_threads_release(plat_thread_t *list, unsigned n) { (void)list; (void)n; }
 int plat_qos_set_self(plat_qos_t q) { (void)q; return 0; }
 plat_qos_t plat_qos_of(pthread_t t) { (void)t; return PLAT_QOS_USER_INITIATED; }
-void *plat_qos_override_start(pthread_t t, plat_qos_t q) { (void)t; (void)q; return NULL; }
+void *plat_qos_override_start(pthread_t t, plat_qos_t q, int ahead) { (void)ahead; (void)t; (void)q; return NULL; }
 void plat_qos_override_end(void *o) { (void)o; }
 size_t plat_page_size(void) { return 4096; }
 struct fpsimd_context *plat_uc_fpsimd(ucontext_t *uc) { (void)uc; static struct fpsimd_context none; return &none; }   // only GetThreadContext3 reads the vector registers
@@ -167,6 +171,9 @@ static int still(work_t *ws, int n) {
     return 1;
 }
 int dm_guest_stop_all(uint64_t timeout_ns); void dm_guest_resume_all(void); int dm_guest_stopped_in(uint64_t lo, uint64_t hi); void dm_guest_code_range(uint64_t lo, uint64_t hi);
+
+// This thread counts as a game thread, so the suspend signals it too, and a usleep would return at once
+static void nap(uint64_t us) { for (uint64_t end = now_ns() + us * 1000; now_ns() < end; ) usleep(1000); }
 
 int main(void) {
     signal(SIGALRM, on_alarm); alarm(60);
@@ -294,6 +301,25 @@ int main(void) {
     check(pc1 >= NSPIN, "and the threads standing in game code are still counted there");
     atomic_store(&g_outer_wait.in_host, 0); until_moving(&g_outer_wait);
 
+    // 12
+    work_t *sp = g_spin;
+    atomic_store(&g_suspended, 1); dm_guest_suspend_threads(1);
+    int kept = 0; uint64_t at[NSPIN];
+    for (int try = 0; try < 20 && !kept; try++) {   // 4 s: with more threads than cores one may get its turn, and the signal, late
+        nap(100000); for (int i = 0; i < NSPIN; i++) at[i] = sum(&sp[i]);
+        nap(100000); kept = 1; for (int i = 0; i < NSPIN; i++) kept &= sum(&sp[i]) == at[i];
+    }
+    if (!kept) { printf("    "); for (int i = 0; i < NSPIN; i++) printf(" %s", sum(&sp[i]) == at[i] ? "held" : "runs");
+        for (thr_t *t = g_all; t; t = t->all) printf(" [%#x st%d ex%d own%d paused%d nat%d svc%d ctx%d]", t->handle, t->started, t->exited, t->host_owned, t->paused, t->native_wait, atomic_load(&t->svc_regs) != NULL, t->ctx_ok); puts(""); }
+    check(kept, "suspended: threads that never leave game code are held soon after");
+    { uint64_t o = sum(&g_owned); nap(100000); check(sum(&g_owned) != o, "a thread the host made for itself runs on"); }
+    r = dm_guest_stop_all(200000000ull); if (r == 0) dm_guest_resume_all();
+    check(r == 0 && still(sp, NSPIN), "a stop and resume of all threads meanwhile works and lets none of them run");
+    atomic_store(&g_suspended, 0); dm_guest_suspend_threads(0); for (int i = 0; i < NSPIN; i++) until_moving(&sp[i]);
+    check(1, "after the suspend they run again");
+    atomic_store(&g_suspended, 1); dm_guest_suspend_threads(1); atomic_store(&g_suspended, 0); dm_guest_suspend_threads(0); nap(900000);
+    check(!still(sp, NSPIN), "a suspend that ends at once holds nobody");
+
     // 6
     int bad = 0, gave_up = 0;
     for (int i = 0; i < 300; i++) {
@@ -306,6 +332,7 @@ int main(void) {
         dm_guest_resume_all();
         if (i % 7 == 0) usleep(300);
     }
+    if (bad || gave_up) printf("     moved %d, given up %d\n", bad, gave_up);
     check(!bad && !gave_up, "300 stops in a row, nine game threads: no thread moved during one, none was given up");
     printf(g_fail ? "FAILED: %d\n" : "all passed%.0d\n", g_fail);
     fflush(stdout); _exit(g_fail ? 1 : 0);

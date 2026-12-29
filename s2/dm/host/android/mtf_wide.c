@@ -26,7 +26,7 @@
 // written): a 16:9 matrix there gets its x row (wider picture) or y row (narrower) scaled, so the layout sits in the middle 16:9; the draw info gets the scaled copy. The capture path
 // nro0+0xaf6440 (a pane drawn into a texture with its own ortho, the draw info's matrix saved and put back) is not gated, so captures keep their own projection.
 // A pane over the whole canvas (fades, backdrops: size x global matrix >= 98% of 1920x1080) keeps the whole picture: nn::ui2d's draw constant-buffer setup and text setup are the
-// same SDK code as Mario Kart World 1.8.0's (mkw_wide.c; the projection getter nro0+0x66718 is the same five words, the two functions the same instructions and registers), so
+// same SDK code as Mario Kart World 1.8.0's (sead_wide.c; the projection getter nro0+0x66718 is the same five words, the two functions the same instructions and registers), so
 // kind 3 (nro0+0x75a98, before its bl to the getter; pane matrix x23, size x22) and kind 4 (nro0+0x8a2ec; pane x21) point x0 at a thread-local draw info holding the unscaled matrix
 // when the draw info holds a matrix kind 2 scaled. DM_MTF_HUD=0 leaves the 2D layer stretched with the frame.
 //

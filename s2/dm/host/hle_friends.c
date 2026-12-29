@@ -48,7 +48,7 @@ HLE_FORCE("_ZN2nn7friends29GetPlayHistoryRegistrationKeyEPNS0_26PlayHistoryRegis
 // Notification queue
 HLE_FORCE("_ZN2nn7friends17NotificationQueueC1Ev", "notification queue creates no session (cut)", void, h_fr_NqCtor, void *self) { (void)self; }
 HLE_FORCE("_ZN2nn7friends17NotificationQueueD1Ev", "notification queue has no session to close (cut)", void, h_fr_NqDtor, void *self) { (void)self; }
-HLE_FORCE("_ZN2nn7friends17NotificationQueue10InitializeERKNS_7account3UidE", "notification queue init fails (cut)", Result, h_fr_NqInit, void *self, const void *uid) { (void)self; (void)uid; return RES_FAIL; }
+HLE_FORCE("_ZN2nn7friends17NotificationQueue10InitializeERKNS_7account3UidE", "notification queue opens and stays empty, as on a console without a connection", Result, h_fr_NqInit, void *self, const void *uid) { (void)self; (void)uid; return RES_OK; }
 HLE_FORCE("_ZN2nn7friends17NotificationQueue14GetSystemEventEv", "notification event never fires (cut)", void *, h_fr_NqGetEv, void *self) { (void)self; return quiet_event(g_ev_notify); }
 HLE_FORCE("_ZN2nn7friends17NotificationQueue3PopEPNS0_16NotificationInfoE", "notification queue is always empty (cut)", Result, h_fr_NqPop, void *self, void *info) { (void)self; (void)info; return RES_FAIL; }
 // GetProfileList and UpdateFriendInfo with no Uid, a profile's image URL, and the members of the two classes whose constructors are cut above: unhooked, the first three connect to the
@@ -93,15 +93,20 @@ HLE_FORCE("_ZN2nn7friends29DeclareCloseOnlinePlaySessionERKNS_7account3UidE", "o
 HLE_FORCE("_ZN2nn7friends12UserPresence10InitializeERKNS_7account3UidE", "presence accepted, not published (cut)", Result, h_fr_UpInit, void *self, const void *uid) { (void)self; (void)uid; return RES_OK; }
 HLE_FORCE("_ZN2nn7friends12UserPresence14SetDescriptionEPKc", "presence accepted, not published (cut)", Result, h_fr_UpDesc, void *self, const char *s) { (void)self; (void)s; return RES_OK; }
 HLE_FORCE("_ZN2nn7friends12UserPresence6CommitEv", "presence accepted, not published (cut)", Result, h_fr_UpCommit, void *self) { (void)self; return RES_OK; }
-// The rest of the application's own calls that reached friend:u with no session (SUPER BOMBERMAN R 2 1.3.1, reports #2737 #2739: Result 0xe15 after half an hour): the forms with
-// no Uid, for the open user, and the friend request ones. Each answers as its Uid form above and in hle_offline.c does
-HLE_FORCE("_ZN2nn7friends27CheckFriendListAvailabilityEPb", "friend list unavailable (cut)", Result, h_fr_ListAvailNoUid, uint8_t *out) { if (out) *out = 0; return RES_OK; }
-HLE_FORCE("_ZN2nn7friends32CheckBlockedUserListAvailabilityEPb", "blocked user list unavailable (cut)", Result, h_fr_BlockedAvailNoUid, uint8_t *out) { if (out) *out = 0; return RES_OK; }
-HLE_FORCE("_ZN2nn7friends25EnsureFriendListAvailableEPNS0_12AsyncContextE", "friend list (cut): the request fails at once", Result, h_fr_ListEnsureNoUid, void *ctx) { (void)ctx; return RES_FAIL; }
-HLE_FORCE("_ZN2nn7friends30EnsureBlockedUserListAvailableEPNS0_12AsyncContextE", "blocked user list (cut): the request fails at once", Result, h_fr_BlockedEnsureNoUid, void *ctx) { (void)ctx; return RES_FAIL; }
+// The forms without a Uid (the preselected user) and the blocked user list's availability: the SDK's own opens the friends service and aborts with 0xe15 (SUPER BOMBERMAN R 2 leaving its
+// title screen). Cut as the Uid forms are, here and in hle_offline.c
+HLE_FORCE("_ZN2nn7friends12UserPresence10InitializeEv", "presence accepted, not published (cut)", Result, h_fr_UpInit0, void *self) { (void)self; return RES_OK; }
+HLE_FORCE("_ZN2nn7friends28DeclareOpenOnlinePlaySessionEv", "online play session unavailable (cut)", Result, h_fr_OpenSession0, void) { return RES_FAIL; }
+HLE_FORCE("_ZN2nn7friends29DeclareCloseOnlinePlaySessionEv", "online play session unavailable (cut)", Result, h_fr_CloseSession0, void) { return RES_FAIL; }
+HLE_FORCE("_ZN2nn7friends6Friend6UpdateEv", "friend info update fails (cut)", Result, h_fr_FriendUpdate, void *self) { (void)self; return RES_FAIL; }
+HLE_FORCE("_ZN2nn7friends25EnsureFriendListAvailableEPNS0_12AsyncContextE", "friend list (cut): the request fails at once", Result, h_fr_ListEnsure0, void *ctx) { (void)ctx; return RES_FAIL; }
+HLE_FORCE("_ZN2nn7friends27CheckFriendListAvailabilityEPb", "friend list unavailable (cut)", Result, h_fr_ListAvail0, uint8_t *out) { *out = 0; return RES_OK; }
+HLE_FORCE("_ZN2nn7friends30EnsureBlockedUserListAvailableEPNS0_12AsyncContextE", "blocked user list (cut): the request fails at once", Result, h_fr_BlockedEnsure0, void *ctx) { (void)ctx; return RES_FAIL; }
 HLE_FORCE("_ZN2nn7friends30EnsureBlockedUserListAvailableEPNS0_12AsyncContextERKNS_7account3UidE", "blocked user list (cut): the request fails at once", Result, h_fr_BlockedEnsure, void *ctx, const void *uid) { (void)ctx; (void)uid; return RES_FAIL; }
-HLE_FORCE("_ZN2nn7friends28DeclareOpenOnlinePlaySessionEv", "online play session unavailable (cut)", Result, h_fr_OpenSessionNoUid, void) { return RES_FAIL; }
-HLE_FORCE("_ZN2nn7friends29DeclareCloseOnlinePlaySessionEv", "online play session unavailable (cut)", Result, h_fr_CloseSessionNoUid, void) { return RES_FAIL; }
+HLE_FORCE("_ZN2nn7friends32CheckBlockedUserListAvailabilityEPb", "blocked user list unavailable (cut)", Result, h_fr_BlockedAvail0, uint8_t *out) { *out = 0; return RES_OK; }
+// Methods of objects whose constructors are cut: the SDK's own lock a mutex nothing initialized
+HLE_FORCE("_ZN2nn7friends17NotificationQueue10InitializeEv", "notification queue opens and stays empty (Beach Buggy Racing 2 quits at start when it fails)", Result, h_fr_NqInit0, void *self) { (void)self; return RES_OK; }
+// 3DECKER-NX: the friend request forms and the play history key by account ID
 HLE_FORCE("_ZN2nn7friends17SendFriendRequestEPNS0_12AsyncContextERKNS_7account3UidENS3_23NetworkServiceAccountIdERKNS0_15InAppScreenNameESA_", "friend request (cut): fails at once", Result, h_fr_SendReq, void *ctx, const void *uid, uint64_t nsa, const void *a, const void *b) { (void)ctx; (void)uid; (void)nsa; (void)a; (void)b; return RES_FAIL; }
 HLE_FORCE("_ZN2nn7friends36GetFacedFriendRequestRegistrationKeyEPNS0_33FacedFriendRequestRegistrationKeyERKNS_7account3UidE", "in-person friend request key (cut)", Result, h_fr_FacedKey, void *k, const void *uid) { (void)k; (void)uid; return RES_FAIL; }
 HLE_FORCE("_ZN2nn7friends21AddFacedFriendRequestERKNS_7account3UidERKNS0_33FacedFriendRequestRegistrationKeyERKNS1_8NicknameEPKvmRKNS0_15InAppScreenNameESF_", "in-person friend request (cut)", Result, h_fr_FacedAdd, const void *uid, const void *k, const void *nick, const void *img, size_t n, const void *a, const void *b) { (void)uid; (void)k; (void)nick; (void)img; (void)n; (void)a; (void)b; return RES_FAIL; }

@@ -9,6 +9,9 @@ module_t *g_mod;
 int g_nmod;
 uint64_t g_t0_ns;
 uint64_t now_ns(void) { return 0; }
+static uint64_t g_guest; static int g_waited;
+uint64_t guest_ns(void) { return g_guest; }
+void guest_clock_read_wait(void) { g_waited++; }
 int dm_sdk_major(void) { return 3; }
 int dm_sdk_ounce(void) { return 0; }
 static int nfp_init_imported = 1;   // the game imports nn::nfp::Initialize (h_nfp_LibState asks)
@@ -30,7 +33,29 @@ static void *forced(const hle_force_ent *e, const char *name) {
     return e->fn;
 }
 
+// nn::diag's module list from the host's module table: an NRO is left out, a short buffer takes what fits
+static void test_modules(void) {
+    static uint8_t img[2][16]; static module_t m[3];
+    strcpy(m[0].name, "main"); m[0].base = img[0]; m[0].size = 0x3000; m[0].ro_off = 0x1000; m[0].data_off = 0x2000;
+    strcpy(m[1].name, "plugin"); m[1].nro = 1; m[1].base = img[1];
+    strcpy(m[2].name, "sdk"); m[2].base = img[1]; m[2].size = 0x5000; m[2].ro_off = 0x3000; m[2].data_off = 0x4000;
+    g_mod = m; g_nmod = 3;
+    uint64_t buf[13]; void *out = NULL; buf[12] = 0xa5;
+    CHECK(h_diag_ModSize() == 0x60, "module list size: two modules");
+    CHECK(h_diag_Mods(&out, buf, 0x60) == 2 && out == buf && buf[12] == 0xa5, "two modules, within the buffer");
+    CHECK(!strcmp((const char *)buf[0], "main") && buf[1] == (uint64_t)img[0] && buf[2] == 0x3000, "the first is main");
+    CHECK(!strcmp((const char *)buf[6], "sdk") && buf[7] == (uint64_t)img[1] && buf[8] == 0x5000, "the NRO is left out");
+    CHECK(h_diag_Mods(&out, buf, 0x5f) == 1 && h_diag_Mods(&out, NULL, 0) == 0, "a short buffer and none");
+    uint64_t s = 0, e = 0;
+    CHECK(h_diag_RoRange(&s, &e, (uint64_t)img[1]) == 1 && s == (uint64_t)img[1] + 0x3000 && e == (uint64_t)img[1] + 0x4000, "the sdk's read-only data");
+    CHECK(h_diag_RoRange(&s, &e, 1) == 0, "no module at this address");
+    g_mod = NULL; g_nmod = 0;
+}
+
 int main(void) {
+    test_modules();
+    // GetProgramTotalActiveTime (movie players time their frames with it): the guest clock, which stands still in the background, where a read waits
+    g_t0_ns = 1000; g_guest = 6000; CHECK(h_oe_ActiveTime() == 5000 && g_waited == 1, "active time follows the guest clock"); g_t0_ns = 0;
     void (*init)(void) = forced(&hle_force_h_nfc_Init, "_ZN2nn3nfc10InitializeEv");
     void (*fini)(void) = forced(&hle_force_h_nfc_Fini, "_ZN2nn3nfc8FinalizeEv");
     int (*state)(void) = forced(&hle_force_h_nfc_State, "_ZN2nn3nfc8GetStateEv");

@@ -141,10 +141,15 @@ static int nsp_romfs(int fd, uint64_t fsize, nsp_b *b, uint64_t off, uint64_t si
     free(tab); return ok;
 }
 
+// Whether id is program n > 0 of the application app: the same title with n in the low byte, on its platform or the Switch 2 (04) beside a Switch game (01)
+static int nsp_program_of(uint64_t id, uint64_t app) {
+    return app && !(app & 0xfff) && (id & 0xff) && !((id ^ app) & 0x00ffffffffffff00ull) && (id >> 56 == app >> 56 || (id >> 56 == 4 && app >> 56 == 1));
+}
+
 // Builds the TOC (malloc'd, *toc_size bytes) and the package count. 0 with why on a failure
 static int nsp_toc_build(int fd, uint64_t fsize, uint8_t **toc, uint64_t *toc_size, uint32_t *npk, char *why, size_t wn) {
     nsp_ent *ents = NULL; uint32_t ne = 0; nsp_b b; memset(&b, 0, sizeof b);
-    struct { uint64_t tid; uint32_t ver, root, romfs; uint8_t kind, flags; } pk[64]; uint32_t np = 0;
+    struct { uint64_t tid; uint32_t ver, root, romfs; uint8_t kind, flags; } *pk = NULL; uint32_t np = 0; uint64_t cap = 0;
     int ok = 0;
     if (!nsp_pfs(fd, fsize, 0, fsize, &ents, &ne, why, wn)) goto done;
     for (uint32_t i = 0; i < ne; i++) {
@@ -160,37 +165,41 @@ static int nsp_toc_build(int fd, uint64_t fsize, uint8_t **toc, uint64_t *toc_si
         uint64_t id = nsp_u64(c); uint32_t ver = nsp_u32(c + 8); uint8_t typ = c[12]; uint16_t exs, cnt; memcpy(&exs, c + 14, 2); memcpy(&cnt, c + 16, 2);
         if (typ != 0x80 && typ != 0x82) { free(c); snprintf(why, wn, "%s: a content meta of type %#x; only a game snapshot or a DLC is read", ents[i].name, typ); goto done; }
         if (0x20 + (uint64_t)exs + 0x38ull * cnt + 0x20 > csz) { free(c); snprintf(why, wn, "%s: the .cnmt is cut off", ents[i].name); goto done; }
-        uint32_t romfs = 0xFFFFFFFFu, rno;
-        for (uint32_t j = 0; j < cnt; j++) {
-            const uint8_t *r = c + 0x20 + exs + 0x38ull * j; uint8_t want = typ == 0x80 ? 1 : 2; char nm[40];
-            if (r[0x36] != want) continue;   // a game's Program NCA, a DLC's Data NCA; the control NCA and the rest hold nothing the host reads
-            for (int q = 0; q < 16; q++) snprintf(nm + 2 * q, 3, "%02x", r[0x20 + q]);
-            strcat(nm, ".nca");
-            nsp_ent *n = NULL; for (uint32_t q = 0; q < ne; q++) if (!strcmp(ents[q].name, nm)) n = &ents[q];
-            if (!n) { free(c); snprintf(why, wn, "content %s is not in the NSP", nm); goto done; }
-            nsp_sec s2[4]; int n2; uint8_t t2; uint64_t tid2;
-            if (!nsp_nca(fd, fsize, n, &t2, &tid2, s2, &n2, why, wn)) { free(c); goto done; }
-            if (tid2 != id) { free(c); snprintf(why, wn, "%s: program ID %016llX, the record's is %016llX", nm, (unsigned long long)tid2, (unsigned long long)id); goto done; }
-            for (int q = 0; q < n2; q++) if (s2[q].romfs && romfs == 0xFFFFFFFFu) {
-                uint32_t rid;
-                if (!nsp_romfs(fd, fsize, &b, s2[q].off, s2[q].size, &rid, why, wn)) { free(c); goto done; }
-                romfs = rid;
+        for (int program = 0; program < 256; program++) {   // each program of the application is a package of its own: program 0 the game (or the DLC), program n a base package with its own ID
+            uint32_t romfs = 0xFFFFFFFFu, rno; uint64_t own = id; int found = !program;
+            for (uint32_t j = 0; j < cnt; j++) {
+                const uint8_t *r = c + 0x20 + exs + 0x38ull * j; uint8_t want = typ == 0x80 ? 1 : 2; char nm[40];
+                if (r[0x36] != want || (typ == 0x80 ? r[0x37] : 0) != program) continue;   // a game's Program NCA, a DLC's Data NCA; the control NCA and the rest hold nothing the host reads
+                for (int q = 0; q < 16; q++) snprintf(nm + 2 * q, 3, "%02x", r[0x20 + q]);
+                strcat(nm, ".nca");
+                nsp_ent *n = NULL; for (uint32_t q = 0; q < ne; q++) if (!strcmp(ents[q].name, nm)) n = &ents[q];
+                if (!n) { free(c); snprintf(why, wn, "content %s is not in the NSP", nm); goto done; }
+                nsp_sec s2[4]; int n2; uint8_t t2; uint64_t tid2;
+                if (!nsp_nca(fd, fsize, n, &t2, &tid2, s2, &n2, why, wn)) { free(c); goto done; }
+                if (program ? !nsp_program_of(tid2, id) || (tid2 & 0xff) != (uint64_t)program : tid2 != id) { free(c); snprintf(why, wn, "%s: program ID %016llX, the record's is %016llX", nm, (unsigned long long)tid2, (unsigned long long)id); goto done; }
+                own = tid2; found = 1;
+                for (int q = 0; q < n2; q++) if (s2[q].romfs && romfs == 0xFFFFFFFFu) {
+                    uint32_t rid;
+                    if (!nsp_romfs(fd, fsize, &b, s2[q].off, s2[q].size, &rid, why, wn)) { free(c); goto done; }
+                    romfs = rid;
+                }
             }
+            if (!found) continue;
+            if (!nsp_grow((void **)&pk, &cap, (uint64_t)np + 1, sizeof *pk)) { free(c); snprintf(why, wn, "out of memory"); goto done; }
+            // the package's root directory: its only child is the RomFS folder, named "romfs"
+            if (!nsp_grow((void **)&b.d, &b.cd, b.nd + 1, sizeof *b.d) || !nsp_name(&b, (const uint8_t *)"", 0, &rno)) { free(c); snprintf(why, wn, "out of memory"); goto done; }
+            uint32_t me = (uint32_t)b.nd; b.d[b.nd++] = (nsp_bdir){rno, 0, 0, 0};
+            if (romfs != 0xFFFFFFFFu) {
+                uint32_t no2; if (!nsp_grow((void **)&b.k, &b.ck, b.nk + 1, sizeof *b.k) || !nsp_name(&b, (const uint8_t *)"romfs", 5, &no2)) { free(c); snprintf(why, wn, "out of memory"); goto done; }
+                b.d[romfs].no = no2; b.d[romfs].nl = 5;   // the RomFS root, whose own name is empty, is the package's "romfs" folder
+                b.d[me].first = (uint32_t)b.nk; b.d[me].cnt = 1; b.k[b.nk++] = romfs;
+            }
+            (void)ctype;
+            pk[np].tid = own; pk[np].root = me; pk[np].romfs = romfs; pk[np].ver = ver;
+            pk[np].kind = typ == 0x82 ? 2 : (ver && !program ? 1 : 0); pk[np].flags = (typ == 0x82 || !ver || program) ? 0 : 1;   // a snapshot of a version is a base-less update (flag 1)
+            np++;
         }
         free(c);
-        if (np >= 64) { snprintf(why, wn, "too many content metas"); goto done; }
-        // the package's root directory: its only child is the RomFS folder, named "romfs"
-        if (!nsp_grow((void **)&b.d, &b.cd, b.nd + 1, sizeof *b.d) || !nsp_name(&b, (const uint8_t *)"", 0, &rno)) { snprintf(why, wn, "out of memory"); goto done; }
-        uint32_t me = (uint32_t)b.nd; b.d[b.nd++] = (nsp_bdir){rno, 0, 0, 0};
-        if (romfs != 0xFFFFFFFFu) {
-            uint32_t no2; if (!nsp_grow((void **)&b.k, &b.ck, b.nk + 1, sizeof *b.k) || !nsp_name(&b, (const uint8_t *)"romfs", 5, &no2)) { snprintf(why, wn, "out of memory"); goto done; }
-            b.d[romfs].no = no2; b.d[romfs].nl = 5;   // the RomFS root, whose own name is empty, is the package's "romfs" folder
-            b.d[me].first = (uint32_t)b.nk; b.d[me].cnt = 1; b.k[b.nk++] = romfs;
-        }
-        (void)ctype;
-        pk[np].tid = id; pk[np].root = me; pk[np].romfs = romfs; pk[np].ver = ver;
-        pk[np].kind = typ == 0x82 ? 2 : (ver ? 1 : 0); pk[np].flags = (typ == 0x82 || !ver) ? 0 : 1;   // a snapshot of a version is a base-less update (flag 1)
-        np++;
     }
     if (!np) { snprintf(why, wn, "no metadata NCA (*.cnmt.nca): not an NSP Box package"); goto done; }
     {   // emit
@@ -210,6 +219,6 @@ static int nsp_toc_build(int fd, uint64_t fsize, uint8_t **toc, uint64_t *toc_si
         *toc = t; *toc_size = total; *npk = np; ok = 1;
     }
 done:
-    free(ents); free(b.d); free(b.f); free(b.k); free(b.pool);
+    free(ents); free(pk); free(b.d); free(b.f); free(b.k); free(b.pool);
     return ok;
 }

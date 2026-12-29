@@ -2,6 +2,7 @@
 // decision and the stale count across updates, with a library made of a table of keys and entry hashes
 #include "../../gfx/vk_android/vka_pckeep.h"
 #include <stdio.h>
+#include <unistd.h>
 
 static int g_fail;
 #define CHECK(c, ...) do { if (!(c)) { g_fail++; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
@@ -112,8 +113,30 @@ static void test_decide(void) {
     vka_pck_free(&sa); vka_pck_free(&sb); vka_pck_free(&sc); vka_pck_free(&sd); vka_pck_free(&so);
 }
 
+static void put(const char *p, const char *text) { FILE *f = fopen(p, "wb"); if (f) { fputs(text, f); fclose(f); } }
+static int is(const char *p, const char *text) { char b[64] = {0}; FILE *f = fopen(p, "rb"); if (!f) return text == NULL; size_t n = fread(b, 1, 63, f); fclose(f); return text && n == strlen(text) && !strcmp(b, text); }
+
+// An update makes library B while A is played, in turns: neither one's cache is lost
+static void test_aside(void) {
+    char c[1024], cl[1100], o[1100], ol[1100]; const char *t = getenv("TMPDIR");
+    snprintf(c, sizeof c, "%s/t_pckeep_%d.bin", t && *t ? t : "/tmp", (int)getpid()); snprintf(cl, sizeof cl, "%s.lib", c); snprintf(o, sizeof o, "%s.other", c); snprintf(ol, sizeof ol, "%s.other.lib", c);
+    const char *A = "000000000000000a\n", *B = "000000000000000b\n";
+    CHECK(!vka_pck_aside(c) && !vka_pck_take_back(c, 0xA), "no cache yet");
+    put(c, "A's"); put(cl, A);
+    CHECK(!vka_pck_take_back(c, 0xA) && !vka_pck_take_back(c, 0xB) && is(c, "A's"), "nothing waits");
+    CHECK(vka_pck_aside(c) && is(c, NULL) && is(cl, NULL) && is(o, "A's") && is(ol, A), "A's set aside for B");
+    CHECK(vka_pck_take_back(c, 0xA) && is(c, "A's") && is(cl, A) && is(o, NULL), "A's back before B saved anything");
+    vka_pck_aside(c); put(c, "B's"); put(cl, B);
+    CHECK(!vka_pck_take_back(c, 0xB), "B's is in place");
+    CHECK(vka_pck_take_back(c, 0xA) && is(c, "A's") && is(cl, A) && is(o, "B's") && is(ol, B), "A plays: they changed places");
+    CHECK(vka_pck_take_back(c, 0xB) && is(c, "B's") && is(cl, B) && is(o, "A's") && is(ol, A), "B goes on: and back");
+    remove(ol); CHECK(!vka_pck_take_back(c, 0xA) && is(c, "B's"), "a waiting cache without its stamp is not taken");
+    put(ol, A); vka_pck_drop_other(c); CHECK(is(o, NULL) && is(ol, NULL) && is(c, "B's") && is(cl, B), "B complete: A's goes");
+    remove(c); remove(cl);
+}
+
 int main(void) {
-    test_parse(); test_format_merge(); test_decide();
+    test_parse(); test_format_merge(); test_decide(); test_aside();
     if (g_fail) { printf("t_android_pckeep: %d FAILED\n", g_fail); return 1; }
     printf("t_android_pckeep: ok\n");
     return 0;

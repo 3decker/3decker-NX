@@ -12,23 +12,40 @@
 
 // ---------- oe ----------
 HLE_FORCE("_ZN2nn2oe15SetCpuBoostModeENS0_12CpuBoostModeE", "CPU boost mode; the host does not scale clocks", void, h_oe_CpuBoost, int m) { (void)m; }
-// DisplayVersion = char[16] (the application's display version): the value from that version's control data (NACP), chosen by main's build ID (the game profile's build rows); unknown builds get 1.0.0
+// DisplayVersion = char[16] (the application's display version): the value from that version's control data (NACP), chosen by main's build ID (the game profile's build rows).
+// A row that holds no version ("?", the numeric "v131072"), a build without one, or a row that is only the start of what the file says gets DM_DISPLAY_VERSION, which the launcher reads from the player's file at each start; with neither, the row, else 1.0.0
+// The console hands over the field as it stands in the control data. Fate/hollow ataraxia's is "1.0.2 b723", of which a row keeps "1.0.2": the game took 2 for its build number instead of 723 and
+// showed every save as empty (nxnative's note)
+static int version_from_file(const char *row, const char *said) {
+    if (!said || *said < '0' || *said > '9' || strlen(said) >= 16) return 0;
+    size_t n = strlen(row);
+    return *row < '0' || *row > '9' || (!strncmp(said, row, n) && said[n] && said[n] != '.' && (said[n] < '0' || said[n] > '9'));
+}
 HLE_FORCE("_ZN2nn2oe17GetDisplayVersionEPNS0_14DisplayVersionE", "display version (by the main build ID)", void, h_oe_DispVer, char *v) {
 #ifdef DM_GENERIC_HOST   // 3DECKER-NX: a generated profile's one version; a named profile's build rows (game_rt.h)
     const dm_version_row *k = dm_rt.versions; unsigned nk = dm_rt.generated ? 0 : (unsigned)dm_rt.nversions;
     const char *ver = dm_rt.generated ? dm_generic.display : "1.0.0";
 #else
     static const dm_version_row k[] = {DM_GAME_DISPLAY_VERSIONS}; const unsigned nk = sizeof k / sizeof *k;
-    const char *ver = "1.0.0";
+    const char *ver = "";
 #endif
     for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main"))
         for (unsigned j = 0; j < nk; j++) if (!strcmp(g_mod[i].build_id, k[j].build)) ver = k[j].ver;
+    const char *said = getenv("DM_DISPLAY_VERSION");
+    int from_file = version_from_file(ver, said);
+    if (from_file) ver = said;
+    int unknown = !*ver || !strcmp(ver, "?");
+    if (unknown) ver = "1.0.0";   // no game can read "?" as a version
+    static atomic_int logged;
+    if (!atomic_exchange(&logged, 1)) LOG("game version: %s (%s)", ver, from_file ? "from the game's file" : unknown ? "not known, the default" : "from the pack");
     memset(v, 0, 16); strlcpy(v, ver, 16);
 }
 HLE_FORCE("_ZN2nn2oe24GetExpectedVolumeBalanceEPfS1_", "system / application volume balance; the host always reports 1:1", void, h_oe_GetVolBal, float *sys, float *app) { *sys = 1.0f; *app = 1.0f; }
 HLE_FORCE("_ZN2nn2oe24SetExpectedVolumeBalanceEff", "volume balance; the host ignores it", void, h_oe_SetVolBal, float sys, float app) { (void)sys; (void)app; }
-// Program total active time (nn::TimeSpan, nanoseconds): the host's monotonic time since startup
-HLE_FORCE("_ZN2nn2oe25GetProgramTotalActiveTimeEv", "total active time → time since the host started", int64_t, h_oe_ActiveTime, void) { return (int64_t)(now_ns() - g_t0_ns); }
+// Program total active time (nn::TimeSpan, nanoseconds): the guest clock since startup. The time the app is held in the background does not count, and a read meanwhile waits, as a
+// system tick read does. With the host's own time, Echoes of Wisdom's movie player took every later frame for late after some seconds away and stalled for good (nxnative
+// 650b599f3, MIT, through 3decker-NX 12535ece6)
+HLE_FORCE("_ZN2nn2oe25GetProgramTotalActiveTimeEv", "total active time → the guest clock since the host started", int64_t, h_oe_ActiveTime, void) { guest_clock_read_wait(); return (int64_t)(guest_ns() - g_t0_ns); }
 // Enter / LeaveExitRequestHandlingSection: hle_oe.c
 
 // ---------- time ----------
@@ -317,6 +334,13 @@ HLE_FORCE("_ZN2nn2pl13GetSharedFontEPiPNS0_14SharedFontDataEiNS_8settings12Langu
     }
     *count = n; return n > 0;
 }
+// The same in the service's own three lists (SwitchBrew, pl:u GetSharedFontInOrderOfPriority)
+HLE_FORCE("_ZN2nn2pl30GetSharedFontInOrderOfPriorityEPiPNS0_14SharedFontTypeEPPKvPmiNS_8settings12LanguageCodeE", "every shared font as three lists: the stand-in TTFs, types 0-5 in order", unsigned, h_pl_FontLists,
+          int *count, uint32_t *types, const void **addresses, size_t *sizes, int max, uint64_t lang) {
+    pl_font_data_t d[6]; int n; unsigned ok = h_pl_GetSharedFont(&n, d, 6, lang); if (n > max) n = max;
+    for (int i = 0; i < n; i++) { types[i] = d[i].type; addresses[i] = d[i].address; sizes[i] = d[i].size; }
+    *count = n; return ok;
+}
 // One built-in font (SDK 21's pl, Switch 2 and Switch 1 overloads; Splatoon Raiders, sdk+0x59a2b0 and sdk+0x59a670): fills {u8, u8, pad, const void *address, u64 size} from the service's reply and returns whether
 //   it is loaded. Unhooked, the SDK connects to pl:u and aborts. The two bytes are the low bits of the reply's first word, which the game does not read (main+0x36c8518). Types 0-5 are the shared font types, by the
 //   file names main maps to them (main+0x36c8020: nintendo_udsg-r_std, _org_zh-cn, _ext_zh-cn, udjxh-db_zh-tw, udsg-r_ko, nintendo_ext). The address is the plain TTF, past the 8-byte BFTTF header, as
@@ -414,6 +438,12 @@ HLE_FORCE("_ZN2nn3nfp21AttachDeactivateEventEPNS_2os15SystemEventTypeERKNS0_12De
 HLE_FORCE("_ZN2nn3nfp5MountERKNS0_12DeviceHandleENS0_9ModelTypeE", "mount tag (two arguments): no tag", Result, h_nfp_Mount2, const NfpDeviceHandle *h, int model) { (void)h; (void)model; return nfp_no_tag("Mount"); }
 HLE_FORCE("_ZN2nn3nfp7UnmountERKNS0_12DeviceHandleE", "unmount tag: no tag", Result, h_nfp_Unmount, const NfpDeviceHandle *h) { (void)h; return nfp_no_tag("Unmount"); }
 HLE_FORCE("_ZN2nn3nfp13GetCommonInfoEPNS0_10CommonInfoERKNS0_12DeviceHandleE", "common info: no tag", Result, h_nfp_CommonInfo, void *out, const NfpDeviceHandle *h) { (void)out; (void)h; return nfp_no_tag("GetCommonInfo"); }
+// The extended application area (SDK 7 on) and a damaged tag's restore: no tag either
+HLE_FORCE("_ZN2nn3nfp37InitializeWithExtendedApplicationAreaEv", "amiibo library init with the extended application area; the same device", void, h_nfp_InitExt, void) { h_nfp_Init(); }
+HLE_FORCE("_ZN2nn3nfp26GetExtendedApplicationAreaEPvPmRKNS0_12DeviceHandleEm", "read the extended application area: no tag", Result, h_nfp_GetAreaExt, void *buf, uint64_t *n, const NfpDeviceHandle *h, uint64_t size) { (void)buf; (void)h; (void)size; if (n) *n = 0; return nfp_no_tag("GetExtendedApplicationArea"); }
+HLE_FORCE("_ZN2nn3nfp26SetExtendedApplicationAreaERKNS0_12DeviceHandleEPKvm", "write the extended application area: no tag", Result, h_nfp_SetAreaExt, const NfpDeviceHandle *h, const void *buf, uint64_t size) { (void)h; (void)buf; (void)size; return nfp_no_tag("SetExtendedApplicationArea"); }
+HLE_FORCE("_ZN2nn3nfp30GetExtendedApplicationAreaInfoEPNS0_27ExtendedApplicationAreaInfoERKNS0_12DeviceHandleE", "extended application area info: no tag", Result, h_nfp_AreaExtInfo, void *out, const NfpDeviceHandle *h) { (void)out; (void)h; return nfp_no_tag("GetExtendedApplicationAreaInfo"); }
+HLE_FORCE("_ZN2nn3nfp7RestoreERKNS0_12DeviceHandleE", "restore a damaged tag: no tag", Result, h_nfp_Restore, const NfpDeviceHandle *h) { (void)h; return nfp_no_tag("Restore"); }
 HLE_FORCE("_ZN2nn3nfp15GetRegisterInfoEPNS0_12RegisterInfoERKNS0_12DeviceHandleE", "register info: no tag", Result, h_nfp_RegInfo, void *out, const NfpDeviceHandle *h) { (void)out; (void)h; return nfp_no_tag("GetRegisterInfo"); }
 // A game that imports GetState and not Initialize cannot bring the library up through the host: told 0 it starts a client of its own, which connects to nfp:user, a service
 // the host does not serve, and the SDK aborts (Kirby Air Riders 1.3.3 imports GetState alone: `sf: the game connects to service nfp:user itself`, then Result 0xe15 at
@@ -517,6 +547,31 @@ HLE_FORCE("_ZN2nn4diag6detail10VAbortImplEPKcS3_S3_iPKNS_6ResultEPKNS_2os17UserE
     LOG("[diag] abort at %s: %s (%s:%d) message format %s", fn ? fn : "?", expr ? expr : "?", file ? file : "?", line, fmt ? fmt : "?");
     diag_abort(res ? *(const uint32_t *)res : 0, __builtin_return_address(0));   // VAbortImpl never returns to its caller
 }
+// The module list: the SDK walks svcQueryMemory blocks for it and finds nothing on the host (Hitman: Absolution looks for the module that holds its read-only data and traps without one).
+// Answered from the host's module table. An entry is 0x30 bytes: the name's address, the base address, the size, the rest zero
+#define DIAG_MODULE_INFO 0x30
+HLE_FORCE("_ZN2nn4diag40GetRequiredBufferSizeForGetAllModuleInfoEv", "module list: the host's module table", size_t, h_diag_ModSize, void) {
+    size_t n = 0; for (int i = 0; i < g_nmod; i++) n += !g_mod[i].nro;
+    return n * DIAG_MODULE_INFO;
+}
+HLE_FORCE("_ZN2nn4diag16GetAllModuleInfoEPPNS0_10ModuleInfoEPvm", "module list: the host's module table", int, h_diag_Mods, void **out, void *buf, size_t size) {
+    int n = 0;
+    for (int i = 0; buf && i < g_nmod && (size_t)(n + 1) * DIAG_MODULE_INFO <= size; i++) {
+        if (g_mod[i].nro) continue;
+        uint64_t e[DIAG_MODULE_INFO / 8] = {(uint64_t)(uintptr_t)g_mod[i].name, (uint64_t)(uintptr_t)g_mod[i].base, g_mod[i].size};
+        memcpy((uint8_t *)buf + n++ * DIAG_MODULE_INFO, e, sizeof e);
+    }
+    if (out) *out = buf;
+    return n;
+}
+HLE_FORCE("_ZN2nn4diag27GetReadOnlyDataSectionRangeEPmS1_m", "the read-only data of the module at this base address", unsigned, h_diag_RoRange, uint64_t *start, uint64_t *end, uint64_t base) {
+    for (int i = 0; i < g_nmod; i++) if (!g_mod[i].nro && (uint64_t)(uintptr_t)g_mod[i].base == base) {
+        if (start) *start = base + g_mod[i].ro_off;
+        if (end) *end = base + g_mod[i].data_off;
+        return 1;
+    }
+    return 0;
+}
 HLE_FORCE("_ZN2nn4diag13GetSymbolNameEPcmm", "symbol name; the host provides none (empty string)", uint64_t, h_diag_SymName, char *buf, size_t n, uint64_t addr) { (void)addr; if (buf && n) buf[0] = 0; return 0; }
 
 // ---------- settings: language enum <-> language code ----------
@@ -553,13 +608,20 @@ HLE_FORCE("_ZN2nn8settings12LanguageCode4MakeENS0_8LanguageE", "language enum �
 }
 // Every language code the system offers, in nn::settings::Language order, as the settings service lists them; returns how many were written (Paper Mario: The Thousand-Year Door, SDK 15:
 // nnMain asks for 32 and takes the index of GetDesiredLanguage's code in the list as its language, main+0x327888; the SDK's own version aborted in sm::Initialize)
-HLE_FORCE("_ZN2nn8settings25GetAvailableLanguageCodesEPNS0_12LanguageCodeEi", "available language codes (the fixed system table)", int, h_set_AvailLang, char *out, int count) {
-    int n = 0;
-    for (; n < count && n < (int)(sizeof k_lang_code / sizeof *k_lang_code); n++) { memset(out + 8 * n, 0, 8); strncpy(out + 8 * n, k_lang_code[n], 8); }
+// The list follows the game's SDK, since a game may take the position in it as its language. SDK 1 to 3: the first 15; from SDK 4 the settings service's 18, which has no Polish and Thai (SwitchBrew,
+// GetAvailableLanguageCodes2). The libraries of SDK 19.3.15 and 20.5.17 hold their own list, without zh-CN and zh-TW; SDK 21's adds Polish and Thai to it. Where between 15 and 19 that began is not known
+enum { SDK3_LANGUAGES = 15, SERVICE_LANGUAGES = 18, OWN_LANGUAGE_LIST = 19, POLISH_AND_THAI = 21 };
+static int language_list(char *out, int count) {
+    int sdk = dm_sdk_major(), own = !sdk || sdk >= OWN_LANGUAGE_LIST, n = 0;
+    int end = !sdk || sdk >= POLISH_AND_THAI ? (int)(sizeof k_lang_code / sizeof *k_lang_code) : sdk <= 3 ? SDK3_LANGUAGES : SERVICE_LANGUAGES;
+    for (int i = 0; i < end && n < count; i++) {
+        if (own && (i == 6 || i == 11)) continue;
+        if (out) { memset(out + 8 * n, 0, 8); strncpy(out + 8 * n, k_lang_code[i], 8); }
+        n++;
+    }
     return n;
 }
+HLE_FORCE("_ZN2nn8settings25GetAvailableLanguageCodesEPNS0_12LanguageCodeEi", "available language codes (the list of the game's SDK)", int, h_set_AvailLang, char *out, int count) { return language_list(out, count); }
 // How many codes that list holds (Catherine: Full Body, SDK 8.2.1: nnMain compares LanguageCode::Make(0 … count − 1) with GetDesiredLanguage's code and keeps the matching index,
 // main+0x117590; the SDK's own version aborted in sm::Initialize)
-HLE_FORCE("_ZN2nn8settings29GetAvailableLanguageCodeCountEv", "number of available language codes (the fixed system table)", int, h_set_AvailLangN, void) {
-    return (int)(sizeof k_lang_code / sizeof *k_lang_code);
-}
+HLE_FORCE("_ZN2nn8settings29GetAvailableLanguageCodeCountEv", "number of available language codes (the list of the game's SDK)", int, h_set_AvailLangN, void) { return language_list(NULL, INT32_MAX); }

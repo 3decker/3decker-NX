@@ -109,13 +109,21 @@ int nxin_pad_axes(nxin_pad *p, const int *axes, const float *v, int n) {
     for (int i = 0; i < n; i++) if (!(z && (axes[i] == AA_RX || axes[i] == AA_RY))) used |= nxin_pad_axis(p, axes[i], v[i]);
     return used;
 }
+// Full tilt a little before the end of the axis: few sticks report all of it in every direction, and one that stops at 0.96 never gave a game its full tilt (a run that needs it
+// started only at the very edge, or never). A console does the same: its controllers carry a range ratio below 1 beside their dead zone (10 % on a Pro Controller, 15 % on a Joy-Con)
+#define STICK_REACH 0.95f
 void nxin_stick(float x, float y, float dz, int32_t *ox, int32_t *oy) {
     if (!(dz >= 0)) dz = 0; if (dz > 0.9f) dz = 0.9f;
     x = clamp1(x); y = clamp1(y);
     float m = sqrtf(x * x + y * y);
     if (m <= dz || m == 0) { *ox = *oy = 0; return; }
-    float s = (m - dz) / (1 - dz) / m; if (m * s > 1) s = 1 / m;   // rescaled radius, at most full tilt
+    float s = (m - dz) / (STICK_REACH - dz) / m; if (m * s > 1) s = 1 / m;   // rescaled radius, at most full tilt
     *ox = (int32_t)lrintf(x * s * DM_STICK_MAX); *oy = (int32_t)lrintf(-y * s * DM_STICK_MAX);
+}
+static void stick_gain(float g, int32_t *x, int32_t *y) {
+    if (!(g > 0) || g == 1) return;
+    float m = sqrtf((float)*x * (float)*x + (float)*y * (float)*y); if (m * g > DM_STICK_MAX) g = DM_STICK_MAX / m;   // the direction stays
+    *x = (int32_t)lrintf((float)*x * g); *y = (int32_t)lrintf((float)*y * g);
 }
 void nxin_pad_out(nxin_pad *p, float dz, uint64_t *buttons, int32_t *lx, int32_t *ly, int32_t *rx, int32_t *ry) {
     p->lt_on = p->lt_on ? p->lt > 0.4f : p->lt > 0.5f;   // the trigger hysteresis is state
@@ -126,6 +134,7 @@ void nxin_pad_out(nxin_pad *p, float dz, uint64_t *buttons, int32_t *lx, int32_t
     if (p->hat_y < -0.5f) b |= mapped(m, SRC_UP, DM_BTN_UP); if (p->hat_y > 0.5f) b |= mapped(m, SRC_DOWN, DM_BTN_DOWN);
     *buttons = b;
     nxin_stick(p->lx, p->ly, dz, lx, ly); nxin_stick(p->rx, p->ry, dz, rx, ry);
+    stick_gain(p->sens, lx, ly); stick_gain(p->sens, rx, ry);
 }
 
 // ---------- 3DECKER-NX: tilt with buttons ----------
@@ -197,12 +206,12 @@ static float dist(const nxin_touch *t, const nxhost_touch_control *c, float x, f
     *dx = (x - c->x) * a; *dy = y - c->y;
     return sqrtf(*dx * *dx + *dy * *dy);
 }
+static float grab_of(const nxhost_touch_control *c) { return c->kind == NXT_STICK ? STICK_GRAB : c->kind == NXT_DPAD ? DPAD_GRAB : 1; }
 static int hit(const nxin_touch *t, float x, float y) {
     int best = -1; float bd = 0;
     for (int i = 0; i < t->n; i++) {
         const nxhost_touch_control *c = &t->c[i]; float dx, dy, d = dist(t, c, x, y, &dx, &dy);
-        float grab = c->kind == NXT_STICK ? STICK_GRAB : c->kind == NXT_DPAD ? DPAD_GRAB : 1;
-        if (d <= c->r * grab && (best < 0 || d / c->r < bd)) { best = i; bd = d / c->r; }
+        if (d <= c->r * grab_of(c) && (best < 0 || d / c->r < bd)) { best = i; bd = d / c->r; }
     }
     return best;
 }
@@ -272,6 +281,25 @@ int nxin_touch_fingers(const nxin_touch *t, nxin_finger *out, int max) {
         out[n++] = (nxin_finger){(uint32_t)p->slot, fx, fy};
     }
     return n;
+}
+
+static int near_control(const nxin_touch *t, float x, float y) {
+    for (int i = 0; t->enabled && i < t->n; i++) { const nxhost_touch_control *c = &t->c[i]; float dx, dy; if (dist(t, c, x, y, &dx, &dy) < c->r * grab_of(c) + NXTAP_NEAR) return 1; }
+    return 0;
+}
+int nxin_taps_event(nxin_taps *s, const nxin_touch *t, int action, int id, float x, float y, int held, uint64_t now) {
+    if (held) { s->busy = now; s->on = s->n = 0; return 0; }
+    if (action == AM_DOWN) {
+        s->on = t->np == 1 && t->p[0].ctl == -1 && !near_control(t, x, y) && !(s->busy && now - s->busy < NXTAP_QUIET_NS);
+        s->id = id; s->x = x; s->y = y; s->down = now;
+    } else if (action != AM_MOVE && action != AM_UP) s->on = 0;   // a second finger, or the gesture was taken away
+    float a = t->sh > 0 ? t->sw / t->sh : 1, dx = (x - s->x) * a, dy = y - s->y;
+    if (s->on && (id != s->id || sqrtf(dx * dx + dy * dy) > NXTAP_STILL || now - s->down > NXTAP_NS)) s->on = 0;
+    if (!s->on) { s->n = 0; return 0; }
+    if (action != AM_UP) return 0;
+    s->on = 0; s->n = s->n && s->down - s->last <= NXTAP_GAP_NS ? 2 : 1; s->last = now;
+    if (s->n < 2) return 0;
+    s->n = 0; return 1;
 }
 
 // ---------- Motion ----------

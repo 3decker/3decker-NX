@@ -186,6 +186,31 @@ int main(void) {
     poll_step(500, 0, 0); assert(backoffs() == b0 + 1);
     puts("PASS: a lengthened wait returns at the signal and the next poll starts a new run");
     zero_waits(ev_w, ev_r);
+    {   // timeout 0: WaitForAddress (wait if equal) and WaitSynchronization
+        static uint32_t word[4]; uint64_t slept; int64_t last = 0;
+        #define ZERO(a, x20, gap) do { uint64_t q[32] = {(uint64_t)(a), 2, 0, 0}; q[20] = (x20); atomic_fetch_add(&poll_clock, (gap)); svc_thread(0x34, q); last = (int64_t)q[0]; } while (0)
+        record_sleep = 1; requested_sleep_ns = 0; b0 = backoffs();
+        ZERO(word, 0, 30000);
+        for (int i = 0; i < 1999; i++) ZERO(word, 0, 1000);
+        assert(last == R_TIMEOUT && backoffs() == b0 && !requested_sleep_ns);
+        ZERO(word, 0, 1000);
+        assert(last == R_TIMEOUT && backoffs() == b0 + 1 && requested_sleep_ns == 250000);
+        puts("PASS: zero-timeout polls that keep timing out sleep from 2 ms on, not before");
+        slept = requested_sleep_ns; word[0] = 1; ZERO(word, 0, 1000); word[0] = 0;
+        assert(last == R_BAD_STATE && requested_sleep_ns == slept); ZERO(word, 0, 1000); assert(requested_sleep_ns == slept);
+        puts("PASS: a poll that finds its value changed answers at once and ends the run");
+        for (int i = 0; i < 5000; i++) ZERO(word, i, 1000);
+        for (int i = 0; i < 5000; i++) ZERO(&word[i & 3], 0, 1000);
+        for (int i = 0; i < 5000; i++) ZERO(word, 0, 2001);
+        assert(requested_sleep_ns == slept);
+        puts("PASS: a loop that moves on, polls several objects in turn or works between its polls never sleeps");
+        for (int i = 0; i < 2100; i++) { atomic_fetch_add(&poll_clock, 1000); poll_step(0, 0, ev_r); }
+        assert(requested_sleep_ns > slept); slept = requested_sleep_ns;
+        r[0] = ev_w; svc_thread(0x11, r);
+        for (int i = 0; i < 2100; i++) { uint64_t q[32] = {0, (uint64_t)&ev_r, 1, 0}; atomic_fetch_add(&poll_clock, 1000); svc_thread(0x18, q); assert(!q[0]); }
+        assert(requested_sleep_ns == slept); record_sleep = 0;
+        puts("PASS: the same with WaitSynchronization, and a signalled event is taken at once every time");
+    }
     r[0] = ev_w; svc_thread(0x16, r); r[0] = ev_r; svc_thread(0x16, r);
 #ifdef __ANDROID__
     {   // a thread's wait condition variable keeps its deadline on the monotonic clock (WAIT_CLOCK): one on the wall clock would take this deadline, the

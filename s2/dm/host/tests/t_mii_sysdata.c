@@ -2,6 +2,7 @@
 // (0400000000000849) both mount, with every texture and shape file the games name, in the layout their Mii code reads. Nintendo Switch Sports Resort mounts the Switch 2 archive as
 // MiiResource: and, refused, crashed later reading a texture file's part sizes through a null pointer. Expectations are written from the games' readers, not from this code
 #include "../hle_fs.c"
+int dm_sdk_ounce(void) { return 0; }
 #include "../hle_mii.c"
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -11,6 +12,7 @@ uint64_t now_ns(void) { return 0; }
 void dm_guest_write_prepare(void *a, size_t n) { (void)a; (void)n; }
 uint64_t dm_entropy64(void) { return 0x1234; }
 module_t *g_mod; int g_nmod;
+module_t *module_of(const void *p) { (void)p; return 0; }   // call chains in DM_FS lines: no guest modules in the unit test
 int dm_guest_as_contains(uintptr_t a) { (void)a; return 0; }
 void *guest_sym(const char *name) { (void)name; return NULL; }
 int dm_game_imports(const char *prefix) { (void)prefix; return 0; }
@@ -125,6 +127,9 @@ int main(void) {
     CHECK(all, "every texture file Switch Sports Resort names (NX and Ounce sets) reads in the texture layout, every part a texture that inflates");
     CHECK(shape_ok("MiiResource:/ShapeMid.dat") && shape_ok("MiiResource:/ShapeHigh.dat"), "both shape files read in the shape layout, every part one mesh in the file");
     g_nmnt = 0;
+    CHECK(h_fs_QuerySysDataCache(&cache, 0x0400000000000802ull) == RES_OK && h_fs_MountSysData("MiiNx", 0x0400000000000802ull, NULL, cache) == RES_OK,
+          "the Switch's archive under its Switch 2 ID (Mario Kart 8 Deluxe's Switch 2 Edition) mounts too");
+    CHECK(h_fs_MountSysData("Other", 0x0400000000000803ull, NULL, cache) == RES_TARGET_NOT_FOUND, "an archive the host has not is still not found");
     CHECK(h_fs_QuerySysDataCache(&cache, 0x0100000000000802ull) == RES_OK && h_fs_MountSysData("MiiResource", 0x0100000000000802ull, NULL, cache) == RES_OK,
           "the Switch's MiiModel still mounts");
     CHECK(texture_ok("MiiResource:/NXTextureMidSRGB.dat") && shape_ok("MiiResource:/ShapeHigh.dat"), "with its files");

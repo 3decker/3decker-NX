@@ -55,7 +55,7 @@ static _Atomic uint32_t condition;
 static _Atomic int ready;
 static uint64_t before[LS_N];
 static uint32_t main_tag;
-static int host_work, blocked, tag_is_id;
+static int host_work, blocked;
 
 static void wait_for_waiter(int queued) {
     for (;;) {
@@ -94,13 +94,8 @@ static void release_blocked(uint64_t arg) {
 static void handoff(enum release_when when) {
     memcpy(before, g_lock_counts, sizeof before);
     atomic_store(&ready, 0);
-    uint32_t h = create(owner, when, 1), tag = h;
-    if (tag_is_id) {
-        uint64_t r[32] = {0, h};
-        assert(svc_thread(0x25, r) && !r[0]);
-        tag = (uint32_t)r[1];
-    }
-    atomic_store(&word, tag | WAITERS_BIT);
+    uint32_t h = create(owner, when, 1);
+    atomic_store(&word, h | WAITERS_BIT);
     start(h);
     uint32_t helper = 0;
     if (blocked) {
@@ -110,7 +105,7 @@ static void handoff(enum release_when when) {
     } else {
         while (!atomic_load(&ready)) sched_yield();
     }
-    arbitrate(&word, tag, main_tag);
+    arbitrate(&word, h, main_tag);
     close_thread(h);   // can race the owner's exit and the freeing of its handle
     if (helper) join(helper);
     assert(atomic_load(&word) == (when == ON_SPIN ? 0 : main_tag));
@@ -135,11 +130,16 @@ static void next_owner(uint64_t arg) {
     unlock(&word);
 }
 static void reuse_handle(uint64_t h) {
-    join((uint32_t)h);
-    uint32_t next = create(next_owner, 0, 1);
-    assert(next == h);
-    start(next);
-    join(next);
+    uint32_t old = (uint32_t)h, next = create(next_owner, 0, 1);
+    uint64_t r[32] = {0, (uintptr_t)&old, 1, (uint64_t)-1};
+    assert(svc_thread(0x18, r) && !r[0]);
+    pthread_mutex_lock(&G);   // in one step: between a close and a create the word would name no thread, which ArbitrateLock refuses
+    thr_t *gone = g_h[old - 0x1000].obj, *t = g_h[next - 0x1000].obj;
+    g_h[old - 0x1000].obj = t; t->handle = old; g_h[next - 0x1000].obj = gone; gone->handle = next;
+    pthread_mutex_unlock(&G);
+    close_thread(next);
+    start(old);
+    join(old);
 }
 static void owner_exit(void) {
     memcpy(before, g_lock_counts, sizeof before);
@@ -209,7 +209,7 @@ int main(void) {
     test_clock += 1000000;
     handoff(ON_SPIN);    // a later acquisition on the same word may spin again
 
-    host_work = 1; tag_is_id = 1;
+    host_work = 1;
     for (int i = 0; i < 200; i++) { test_clock += 1000000; handoff(ON_SPIN); }
     host_work = 0;
     test_clock += 1000000;
@@ -217,14 +217,6 @@ int main(void) {
     handoff(AFTER_OWNER_STOPS);
     handoff(AFTER_TIMEOUT);
     owner_exit();
-    pthread_mutex_lock(&G);
-    uint64_t next_id = g_next_id;
-    g_next_id = main_tag;   // the new owner's ID also names the main thread by handle
-    pthread_mutex_unlock(&G);
-    handoff(ON_QUEUE);
-    pthread_mutex_lock(&G);
-    g_next_id = next_id;
-    pthread_mutex_unlock(&G);
 
     atomic_store(&test_clock, 0);
     stress(2000000);

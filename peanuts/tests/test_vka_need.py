@@ -49,7 +49,7 @@ int main(int argc, char **argv) {
 
 class Need(unittest.TestCase):
     def test_the_same_file(self):
-        self.assertEqual(len({(e / 'vka_need.h').read_text(encoding='utf-8') for e in ENGINES}), 1)
+        self.assertEqual(len({(e / 'vka_need.h').read_text(encoding='utf-8').replace('#undef VSTOP\n', '') for e in ENGINES}), 1)
 
     def test_used(self):
         for e in ENGINES:

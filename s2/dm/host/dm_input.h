@@ -25,6 +25,9 @@ uint64_t dm_cheats_keys(void);
 void dm_pad_set(uint64_t buttons, int32_t lx, int32_t ly, int32_t rx, int32_t ry);
 void dm_pad_set_player(int player, uint64_t buttons, int32_t lx, int32_t ly, int32_t rx, int32_t ry);   // player 0..DM_PLAYERS-1 (player 1..8)
 void dm_pad_players(uint32_t mask);   // bit p: player p + 1 has a controller; player 1 always counts as connected (the keyboard, the touch gamepad, DM_KEYS)
+// bit p: player p + 1's controller is two separate Joy-Con. The game sees a Joy-Con pair (JoyDual) when it takes one, on No1 for player 1 in handheld mode too, as on a console with
+// the Joy-Con off its sides, and each hand's sensor is its own Joy-Con's
+void dm_pad_pairs(uint32_t mask);
 uint32_t dm_pad_usable(void);   // bit p: the game reads player p + 1 (its npad is supported; every player in a one-player game), for pad_slot_fill
 void dm_pad_usable_callback(void (*fn)(void));   // the front end's: called on a guest thread when the supported npads change and when the controller applet opens
 // The game's assignments (hle_hid.c SwapNpadAssignment, DisconnectNpad), on a guest thread: DM_PAD_SWAP the controllers of players a and b trade places, DM_PAD_DISCONNECT
@@ -34,6 +37,7 @@ void dm_pad_assign_callback(void (*fn)(int op, int a, int b));
 // Live controller motion (hle_hid.c, motion_fusion.h): player 0..DM_PLAYERS-1's gyro and accelerometer as GameController reports them, acceleration in G (gravity direction,
 // (0, 0, -1) face up) and rotation rate in rad/s, in Apple's controller frame. While samples keep coming the player's six-axis sensor follows the controller; dm_motion_clear stops it
 void dm_motion_set(int player, const float acc[3], const float rot[3]);
+void dm_motion_set_right(int player, const float acc[3], const float rot[3]);   // the right Joy-Con of a pair (dm_pad_pairs); dm_motion_set is then the left one's
 void dm_motion_sens(float factor);   // the phone's rotation rates times this from now on (DM_MOTION_SENS sets the start value)
 void dm_motion_set_switch(int player, const float acc[3], const float rot[3]);   // player 0 only: the phone's own sensors in the Switch frame, kept separate; DM_MOTION_AXES does not apply
 void dm_motion_set_switch_at(int player, const float acc[3], const float rot[3], uint64_t sample_ns);   // the same with the sample's own time on the host clock (now_ns; 0: now), so samples read together keep their real spacing
@@ -46,6 +50,18 @@ void dm_motion_clear_hid(int player);
 void dm_motion_set_accel(int player, const float acc[3], const float rot[3]);
 // 3DECKER-NX: tilt with buttons (motion_tilt.h): -1 (left) .. 1 (right) rolls the player's six-axis sensor there and holds it, 0 lets it go back; it outranks every other source meanwhile
 void dm_motion_tilt(int player, float amount);
+// The keyboard nn::hid reports, which only the modeless software keyboard types on (hle_swkbd.c): a character's key held, 0 connected with no key, -1 not connected.
+// Returns 0 when a US keyboard has no key for the character (nothing changes)
+int dm_kbd_press(int ch);
+// A mouse on the host as player 1's right Joy-Con 2 lying on its side (hle_hid.c): movement since the last call in screen pixels, buttons 1 left (R) and 2 right (ZR). Any thread.
+// In a game that reads only a plain mouse it is that one, with MotionEvent's five buttons.
+// dm_mouse_wanted: the game has set up the mouse sensor or pointer; until then a front end keeps its mouse for touches
+void dm_mouse(float dx, float dy, unsigned buttons);
+int dm_mouse_wanted(void);
+// A keyboard on the host as the one nn::hid reports: an evdev key code (0: every key is let go) and the locks that are on (KeyboardState's modifier bits 8 caps, 9 scroll, 10 num).
+// 0: not a key of a USB keyboard. dm_keyboard_wanted: the game has read the keyboard
+int dm_key(int code, int down, unsigned locks);
+int dm_keyboard_wanted(void);
 uint32_t dm_player_npad(int player);  // the npad id the game reads player p + 1 on: Handheld (0x20) or No1 (0) for player 1, No n (id n - 1) for player n
 
 // Optional diagnostic DM_HID_RECEIPT_LOG=<writable JSONL path>: received samples of real GetNpadState returns.

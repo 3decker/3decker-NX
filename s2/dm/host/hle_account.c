@@ -57,10 +57,7 @@ static void users_load(void) {
         for (int k = 0; k < g_nusers; k++) if (uid_eq(&g_users[k].uid, &du)) g_def = k;
         if (!uid_eq(&g_users[g_def].uid, &du)) LOG("[RED] account: DM_USER %s is none of the %d users: the first starts", d, g_nusers);
     }
-    if (g_nusers > 1 || e) {
-        char h[33]; uid_hex(&g_users[g_def].uid, h);
-        LOGQ(hle, "account: %d user(s), the game starts with user %d (%s)", g_nusers, g_def + 1, h);
-    }
+    if (g_nusers > 1 || e) LOGQ(hle, "account: %d user(s), the game starts with user %d", g_nusers, g_def + 1);   // no names or ids: players share these logs
 }
 static void users(void) { pthread_once(&g_users_once, users_load); }
 static int user_index(const Uid *u) { users(); if (!u) return -1; for (int k = 0; k < g_nusers; k++) if (uid_eq(&g_users[k].uid, u)) return k; return -1; }
@@ -83,11 +80,6 @@ __attribute__((weak)) int front_user_select(const char *const *names, const int 
 HLE_FORCE("_ZN2nn7account10InitializeEv", "connects to the acc:u0 account service; the host keeps the front end's users (DM_USERS)", void, h_acc_Init, void) { users(); }
 
 static int list_users(Uid *out, int max) { users(); int k = 0; for (; out && k < max && k < g_nusers; k++) out[k] = g_users[k].uid; return k; }
-HLE_FORCE("_ZN2nn7account13ListOpenUsersEPiPNS0_3UidEi", "list of open users; the preselected user", Result, h_acc_ListOpen, int *n, Uid *out, int max) {
-    users(); *n = 0;
-    if (max > 0 && out) { out[0] = g_users[g_def].uid; *n = 1; }
-    return RES_OK;
-}
 HLE_FORCE("_ZN2nn7account12ListAllUsersEPiPNS0_3UidEi", "list of all users (DM_USERS; Super Mario 3D World + Bowser's Fury)", Result, h_acc_ListAll, int *n, Uid *out, int max) {
     *n = list_users(out, max); return RES_OK;
 }
@@ -114,23 +106,62 @@ HLE_FORCE("_ZN2nn7account16ShowUserSelectorEPNS0_3UidERKNS0_21UserSelectionSetti
     LOGQ(hle, "account: user selector: user %d (%d of %d offered)", pick + 1, nof, g_nusers);
     *out = g_users[pick].uid; return RES_OK;
 }
+// The users the game has open, one bit a user: PushOpenUsers hands them to the next program of the application (hle_oe.c ExecuteProgram), which takes them with PopOpenUsers
+static _Atomic unsigned g_open, g_pushed; static _Atomic int g_open_known;   // g_open_known: the game has opened a user itself
+static void open_mark(const Uid *u, int on) { int k = user_index(u); if (k >= 0) { if (on) g_open |= 1u << k; else g_open &= ~(1u << k); } }
+static void handle_set(UserHandle *h, const Uid *u) { h->v[0] = u->v[0]; h->v[1] = u->v[1]; h->v[2] = HANDLE_MAGIC; open_mark(u, 1); g_open_known = 1; }
+// The users open now, as the name says: two players' both, none after CloseUser. Before the game has opened one, the user the system opened for it at launch
+HLE_FORCE("_ZN2nn7account13ListOpenUsersEPiPNS0_3UidEi", "list of open users; before the game opens one, the preselected user", Result, h_acc_ListOpen, int *n, Uid *out, int max) {
+    users(); *n = 0; unsigned open = g_open_known ? g_open : 1u << g_def;
+    for (int k = 0; out && k < g_nusers && *n < max; k++) if (open >> k & 1) out[(*n)++] = g_users[k].uid;
+    return RES_OK;
+}
+const char *dm_account_pushed_users(void) {   // <uid>,<uid>,... for DM_OPEN_USERS; the one caller holds a lock (hle_oe.c program_switch)
+    static char s[USERS_MAX * 33 + 1]; char *p = s; *p = 0;
+    for (int k = 0; k < g_nusers; k++) if (g_pushed & 1u << k) { if (p != s) *p++ = ','; uid_hex(&g_users[k].uid, p); p += 32; }
+    return s;
+}
 // Take the users the system opened on the application's behalf (Mario 1.2.1 asks this first and falls back to TryOpenPreselectedUser on 0; the game only reads the count, not the return value):
-// the host has no such users and returns 0, so the game opens the preselected user itself, as in v0
-HLE_FORCE("_ZN2nn7account12PopOpenUsersEPiPNS0_10UserHandleEi", "users opened by the system: none (the game falls back to the preselected user)", void, h_acc_PopOpen, int *n, UserHandle *out, int max) { (void)out; (void)max; *n = 0; }
-// Hand the open users to the next program of a multi-program application (Octopath Traveler 0 imports it with oe::ExecuteProgram): the host runs one program, so there is nothing to hand over
-HLE_FORCE("_ZN2nn7account13PushOpenUsersEv", "hand the open users to the next program: the host runs only this one", void, h_acc_PushOpen, void) {}
+// those the program before this one pushed (DM_OPEN_USERS), once; else none, so the game opens the preselected user itself, as in v0
+HLE_FORCE("_ZN2nn7account12PopOpenUsersEPiPNS0_10UserHandleEi", "users the program before this one handed over (DM_OPEN_USERS), else none", void, h_acc_PopOpen, int *n, UserHandle *out, int max) {
+    static _Atomic int popped; const char *e = getenv("DM_OPEN_USERS"); Uid u;
+    *n = 0;
+    if (!e || !out || atomic_exchange(&popped, 1)) return;
+    for (; *n < max && strlen(e) >= 32 && uid_parse(e, &u); e += 33) {
+        if (user_index(&u) >= 0) handle_set(&out[(*n)++], &u);
+        if (e[32] != ',') break;
+    }
+}
+// The same users, without taking them (the SDK asks for up to 8 and returns how many)
+HLE_FORCE("_ZN2nn7account19ListPushedOpenUsersEPNS0_3UidEi", "users the program before this one handed over (DM_OPEN_USERS), left in place", int, h_acc_ListPushed, Uid *out, int max) {
+    const char *e = getenv("DM_OPEN_USERS"); Uid u; int n = 0;
+    for (; e && out && n < max && strlen(e) >= 32 && uid_parse(e, &u); e += 33) {
+        if (user_index(&u) >= 0) out[n++] = u;
+        if (e[32] != ',') break;
+    }
+    return n;
+}
+// Octopath Traveler 0 imports it with oe::ExecuteProgram
+HLE_FORCE("_ZN2nn7account13PushOpenUsersEv", "hand the open users to the next program", void, h_acc_PushOpen, void) { g_pushed = g_open; }
+// The one user a console has, without asking; with several there is none, and the game shows the selector (SwitchBrew, acc TrySelectUserWithoutInteraction; libnx acc.h). Returns whether there is one.
+// ponytail: the setting that the user must be linked to a Nintendo Account is not looked at, its place in the settings is not public
+static unsigned select_only(Uid *out) { users(); *out = g_nusers == 1 ? g_users[0].uid : (Uid){0}; return g_nusers == 1; }
+HLE_FORCE("_ZN2nn7account23TrySelectUserImplicitlyEPNS0_3UidERKNS0_29ImplicitUserSelectionSettingsE", "the only user, without asking (returns bool)", unsigned, h_acc_TrySelect, Uid *out, const void *settings) { (void)settings; return select_only(out); }
+HLE_FORCE("_ZN2nn7account23TrySelectUserImplicitlyEPNS0_3UidENS0_20UserSelectionPurposeERKNS0_29ImplicitUserSelectionSettingsE", "the only user, without asking (returns bool)", unsigned, h_acc_TrySelectFor, Uid *out, int purpose, const void *settings) {
+    (void)purpose; (void)settings; return select_only(out);
+}
 HLE_FORCE("_ZN2nn7account22TryOpenPreselectedUserEPNS0_10UserHandleE", "user preselected at launch: DM_USER (returns bool)", unsigned, h_acc_TryOpenPre, UserHandle *h) {
-    users(); h->v[0] = g_users[g_def].uid.v[0]; h->v[1] = g_users[g_def].uid.v[1]; h->v[2] = HANDLE_MAGIC; return 1;
+    users(); handle_set(h, &g_users[g_def].uid); return 1;
 }
 // The aborting form (Super Mario Odyssey, SDK 7): without the hook the SDK's IPC call fails and aborts with no message. In SDK 6 the same symbol returns a Result, and Fire Emblem: Three Houses
 // skips its save mount when it is non-zero (main+0x53b7e0); returning void left the handle pointer in w0, so the game never mounted "save" and its loading screen waited forever for save:/system.
 // It returns 0 now, which SDK 7+ callers ignore
 HLE_FORCE("_ZN2nn7account19OpenPreselectedUserEPNS0_10UserHandleE", "user preselected at launch: DM_USER (returns a Result in SDK 6, later versions abort on failure)", Result, h_acc_OpenPre, UserHandle *h) {
-    users(); h->v[0] = g_users[g_def].uid.v[0]; h->v[1] = g_users[g_def].uid.v[1]; h->v[2] = HANDLE_MAGIC; return RES_OK;
+    users(); handle_set(h, &g_users[g_def].uid); return RES_OK;
 }
 HLE_FORCE("_ZN2nn7account17GetLastOpenedUserEPNS0_3UidE", "last opened user: the preselected user (Super Mario Odyssey)", Result, h_acc_LastOpened, Uid *out) { users(); *out = g_users[g_def].uid; return RES_OK; }
 HLE_FORCE("_ZN2nn7account8OpenUserEPNS0_10UserHandleERKNS0_3UidE", "open user; the handle holds the Uid itself", Result, h_acc_OpenUser, UserHandle *h, const Uid *uid) {
-    h->v[0] = uid->v[0]; h->v[1] = uid->v[1]; h->v[2] = HANDLE_MAGIC; return RES_OK;
+    handle_set(h, uid); return RES_OK;
 }
 HLE_FORCE("_ZN2nn7account9GetUserIdEPNS0_3UidERKNS0_10UserHandleE", "gets the Uid from the handle", Result, h_acc_GetUserId, Uid *out, const UserHandle *h) {
     // The SDK's accessor copies the Uid, the handle's first 16 bytes, and returns 0; it never reads the third word (FC 27: nn::account::GetUserId sdk+0x1c0040 calls
@@ -243,14 +274,26 @@ HLE_FORCE_BIG("_ZN2nn7account16LoadProfileImageEPmPvmRKNS0_3UidE", "user profile
     if (buf) memcpy(buf, k_profile_jpeg, sz < len ? sz : len);
     if (n) *n = len; return RES_OK;
 }
+HLE_FORCE_BIG("_ZN2nn7account21LoadProfileLargeImageEPmPvmRKNS0_3UidE", "user profile image, large: the same picture", Result, h_acc_LoadLarge, uint64_t *n, void *buf, uint64_t sz, const Uid *uid) { return h_acc_LoadImage(n, buf, sz, uid); }
 // The save-data thumbnail is what the system's data management screen shows next to a save (The Great Ace Attorney Chronicles, SDK 10); the host has no such screen and keeps none
 HLE_FORCE("_ZN2nn7account27StoreSaveDataThumbnailImageERKNS0_3UidEPKvm", "save-data thumbnail for the system's data management screen; the host keeps none", Result, h_acc_StoreThumb, const Uid *uid, const void *img, uint64_t n) {
     (void)uid; (void)img; (void)n; return RES_OK;
 }
 HLE_FORCE("_ZN2nn7account28DeleteSaveDataThumbnailImageERKNS0_3UidE", "save-data thumbnail; the host keeps none", Result, h_acc_DeleteThumb, const Uid *uid) { (void)uid; return RES_OK; }
 HLE_FORCE("_ZN2nn7account32IsNetworkServiceAccountAvailableEPbRKNS0_10UserHandleE", "network service account, out of scope; always unavailable", Result, h_acc_NsaAvail, uint8_t *out, const UserHandle *h) { (void)h; *out = 0; return RES_OK; }
-HLE_FORCE("_ZN2nn7account9CloseUserERKNS0_10UserHandleE", "close user; the handle holds no session", void, h_acc_CloseUser, const UserHandle *h) { (void)h; }
+HLE_FORCE("_ZN2nn7account9CloseUserERKNS0_10UserHandleE", "close user; the handle holds no session", void, h_acc_CloseUser, const UserHandle *h) { open_mark((const Uid *)h, 0); }
 HLE_FORCE("_ZN2nn7account12AsyncContext6CancelEv", "async context cancel; no request", Result, h_acc_AcCancel, void *self) { (void)self; return RES_OK; }
 HLE_FORCE("_ZN2nn7account12AsyncContext7HasDoneEPb", "async context: always done", Result, h_acc_AcHasDone, void *self, uint8_t *done) { (void)self; *done = 1; return RES_OK; }
 HLE_FORCE("_ZN2nn7account12AsyncContextD1Ev", "async context destructor; no session to close", void, h_acc_AcDtor, void *self) { (void)self; }
 HLE_FORCE("_ZN2nn7account12AsyncContextaSEOS1_", "async context move assignment; the object holds no host state", void *, h_acc_AcMove, void *self, void *other) { (void)other; return self; }
+
+// ---- The same calls in their other forms: const members, and the application or the error named ----
+HLE_FORCE("_ZNK2nn7account12AsyncContext9GetResultEv", "async result; networking is cut, always fails", Result, h_acc_AcGetResC, void *self) { return h_acc_AcGetRes(self); }
+HLE_FORCE("_ZNK2nn7account12AsyncContext7HasDoneEPb", "async context: always done", Result, h_acc_AcHasDoneC, void *self, uint8_t *done) { return h_acc_AcHasDone(self, done); }
+HLE_FORCE("_ZNK2nn7account42NintendoAccountAuthorizationRequestContext34GetResultWithInteractionIfRequiredEv", "authorization result; always fails", Result, h_acc_NaGetResC, void *self) { return h_acc_NaGetRes(self); }
+HLE_FORCE("_ZN2nn7account18ListQualifiedUsersEPiPNS0_3UidEiRKNS_13ApplicationIdE", "list of qualified users: every user, for any application", Result, h_acc_ListQualApp, int *n, Uid *out, int max, const uint64_t *app) { (void)app; return h_acc_ListQual(n, out, max); }
+HLE_FORCE("_ZN2nn7account27StoreSaveDataThumbnailImageERKNS0_3UidERKNS_13ApplicationIdEPKvm", "save-data thumbnail; the host keeps none", Result, h_acc_StoreThumbApp, const Uid *uid, const uint64_t *app, const void *img, uint64_t n) { (void)app; return h_acc_StoreThumb(uid, img, n); }
+HLE_FORCE("_ZN2nn7account28DeleteSaveDataThumbnailImageERKNS0_3UidERKNS_13ApplicationIdE", "save-data thumbnail; the host keeps none", Result, h_acc_DeleteThumbApp, const Uid *uid, const uint64_t *app) { (void)app; return h_acc_DeleteThumb(uid); }
+HLE_FORCE("_ZN2nn7account40ShowLicenseRequirementsForNetworkServiceERKNS0_10UserHandleERKNS_3err9ErrorCodeE", "online membership notice applet, out of scope; cut", Result, h_acc_ShowLicErr, const UserHandle *h, const uint64_t *code) { (void)code; return h_acc_ShowLic(h); }
+HLE_FORCE("_ZN2nn7account40ShowLicenseRequirementsForNetworkServiceERKNS0_3UidE", "online membership notice applet, out of scope; cut", Result, h_acc_ShowLicUid, const Uid *u) { (void)u; return RES_FAIL; }
+HLE_FORCE("_ZN2nn7account40ShowLicenseRequirementsForNetworkServiceERKNS0_3UidERKNS_3err9ErrorCodeE", "online membership notice applet, out of scope; cut", Result, h_acc_ShowLicUidErr, const Uid *u, const uint64_t *code) { (void)u; (void)code; return RES_FAIL; }

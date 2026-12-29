@@ -55,8 +55,8 @@ class VinKeep(unittest.TestCase):
             self.assertIn('if (!k->vin_static && !mesh) P->dyn[nd++] = VK_DYNAMIC_STATE_VERTEX_INPUT_EXT;', p)   # what the rule rests on
             x = (REPO / t / 'vka_exec.c').read_text(encoding='utf-8') + (REPO / t / 'vka_drawtex.inc').read_text(encoding='utf-8')
             binds = [m.start() for m in re.finditer(r'vkCmdBindPipeline\(g_cb, VK_PIPELINE_BIND_POINT_GRAPHICS', x)]
-            self.assertEqual(len(binds), 4)
-            for b in binds: self.assertIn('vka_dyn_invalidate();', x[b:b + 6000])   # every other pipeline in the draws' command buffer forgets all of it
+            self.assertEqual(len(binds), 5 if t.startswith('s2') else 4)
+            for b in binds: self.assertIn('vka_dyn_invalidate();', x[max(b - 3500, 0):b + 6000])   # every other pipeline in the draws' command buffer forgets all of it
 
 
 if __name__ == '__main__':

@@ -2,6 +2,7 @@
 // (The former 136 HLE entries for nn::os/mem/lmem/C++ ABI have been deleted: the SDK brings its own nn::os, and at load time not one of these entries was resolved and used.)
 #include <pthread.h>
 #include "hle.h"
+#include "arm32_hooks.h"
 #include <stdatomic.h>
 
 // ---------- Side table ----------
@@ -93,12 +94,14 @@ static pthread_mutex_t g_gfz_mu = PTHREAD_MUTEX_INITIALIZER; static unsigned g_g
 // the other reasons
 enum { GFZ_WAIT_MASK = (1u << 1) | (1u << 3) };
 static pthread_cond_t g_gfz_cv = PTHREAD_COND_INITIALIZER; static _Atomic int g_gfz_wait;
-void guest_clock_read_wait(void) {
-    if (!atomic_load(&g_gfz_wait) || atomic_load(&dm_host_work)) return;
+// Keep the lock and host-work check off the usual counter read, including ARM32's MRRC.
+static __attribute__((noinline)) void clock_read_block(void) {
+    if (atomic_load(&dm_host_work)) return;
     pthread_mutex_lock(&g_gfz_mu);
     while (g_gfz_reasons & GFZ_WAIT_MASK) pthread_cond_wait(&g_gfz_cv, &g_gfz_mu);
     pthread_mutex_unlock(&g_gfz_mu);
 }
+void guest_clock_read_wait(void) { if (atomic_load(&g_gfz_wait)) clock_read_block(); }
 void guest_clock_freeze_for(int reason, int on) {
     pthread_mutex_lock(&g_gfz_mu);
     if (on) g_gfz_reasons |= 1u << reason; else g_gfz_reasons &= ~(1u << reason);
@@ -114,12 +117,14 @@ void guest_clock_freeze(int on) { guest_clock_freeze_for(0, on); }
 // second with the game frozen, which burns power for nothing. Horizon suspends the whole process; here each guest thread stops at its next SVC (hle.c gate_dispatch), spin
 // gate (dm_spin_wait) or sleep (dm_guest_sleep_ns), and waits on a condition variable without waking until the suspend ends. Host work (a submit or present that is under way)
 // is never stopped. Set after the graphics suspend has drained the GPU work, lifted before the graphics resume
+__attribute__((weak)) void dm_guest_suspend_threads(int on) { (void)on; }   // hle_thread.c; a unit linked without it has no guest threads
 static pthread_mutex_t g_gs_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_gs_cv = PTHREAD_COND_INITIALIZER; static _Atomic int g_gs;
 void dm_guest_suspend(int on) {
     pthread_mutex_lock(&g_gs_mu);
     atomic_store(&g_gs, on != 0);
     if (!on) pthread_cond_broadcast(&g_gs_cv);
     pthread_mutex_unlock(&g_gs_mu);
+    dm_guest_suspend_threads(on != 0);   // those that never come to such a place
 }
 int dm_guest_suspended(void) { return atomic_load(&g_gs); }
 // Only guest threads stop: a host thread that runs guest code (the movie decoder calling the game's operator delete, hle_movie.c) is no guest thread of the suspended app.
@@ -173,17 +178,19 @@ HLE_FORCE("getenv", "the game profile's game_env answers its names; the SDK's ow
     size_t n = name ? strlen(name) : 0;
     for (const char *const *p = game_env(); n && *p; p++) if (!strncmp(*p, name, n) && (*p)[n] == '=') return (char *)*p + n + 1;
     if (!orig && !(orig = guest_sym("getenv"))) return NULL;
-    return orig(name);
+    return g_is_arm32 ? arm32_ptr((uint32_t)guest_call((void *)orig, GUEST_P(name), 0, 0, 0)) : orig(name);
 }
 
-// ---------- nn::mem::StandardAllocator::Allocate(size): Vanillaware's large blocks aligned to 64 KB (profile key alloc_big_align) ----------
+// ---------- nn::mem::StandardAllocator::Allocate(size): large blocks aligned to 64 KB, as a memory pool's GPU address is on the Switch ----------
 // 13 Sentinels 1.10's own malloc (main 4b632573…, main+0x310550) is StandardAllocator::Allocate(size). It gets the storage of a GPU memory pool from malloc rounded only to 4 KB (main+0x3073b8),
 //   then cuts three ring heaps out of the pool at 64 KB alignment relative to the GPU address (main+0x30c118), and the pool size is exactly their sum (main+0x307adc). On the Switch a pool's GPU address is aligned to a big page;
 //   the host's GPU address is the CPU address, which is only 4 KB aligned, so up to 60 KB is lost at the start, the third ring heap (16 MB, used by the main thread's allocations while a command buffer is recorded) does not fit and keeps base 0,
 //   and the first allocation while recording writes through a null pointer (main+0x2fa9a0, when the prologue enters its first battle).
 // Unicorn Overlord 1.05 (main c841ffe2…), the same engine: operator new (main+0x5a55d4) takes the calling thread's ring heap (bump allocator main+0x5b8504: cursor +0x20 starts at the base) and one kept base 0.
 //   Past the title screen the first allocation from it returned 0, which operator new's null check skipped, and the next returned 0x200; its constructor (main+0x5a3224 via main+0x4c754) wrote to 0x268.
-//   With the profile key, allocations of 64 KB or more are aligned to 64 KB (Allocate(size, 0x10000)), which puts the pool storage on a 64 KB boundary. Other games forward unchanged
+//   Allocations of 64 KB or more are aligned to 64 KB (Allocate(size, 0x10000)), which puts the pool storage on a 64 KB boundary: for every game on Android, on the other
+//   hosts with the profile key alloc_big_align. A heap with room for the block but not for the alignment refuses it: the plain call is made then, as on the Switch.
+//   DM_ALLOC_BIG_ALIGN=0 / 1 overrides both. The default for every game and the second try follow 3decker-NX (3decker, GPL-3.0-or-later: dm/host/sa_align.h)
 static void *(*g_sa_alloc)(void *, size_t), *(*g_sa_alloc_al)(void *, size_t, size_t);
 static int g_sa_big_align;
 static pthread_once_t g_sa_once = PTHREAD_ONCE_INIT;
@@ -192,10 +199,16 @@ static void sa_init(void) {
     g_sa_alloc = ms ? module_sym(ms, "_ZN2nn3mem17StandardAllocator8AllocateEm") : NULL;
     g_sa_alloc_al = ms ? module_sym(ms, "_ZN2nn3mem17StandardAllocator8AllocateEmm") : NULL;
     if (!g_sa_alloc || !g_sa_alloc_al) die("StandardAllocator::Allocate not found in the SDK");
+#ifdef __ANDROID__
+    g_sa_big_align = 1;
+#else
     g_sa_big_align = DM_GAME_ALLOC_BIG_ALIGN;
-    if (g_sa_big_align) LOGQ(mem, "StandardAllocator::Allocate: allocations ≥ 64 KB are 64 KB aligned (game profile alloc_big_align: memory pool storage, see hle_os.c)");
+#endif
+    const char *e = getenv("DM_ALLOC_BIG_ALIGN"); if (e && *e) g_sa_big_align = atoi(e) != 0;
+    if (g_sa_big_align) LOGQ(mem, "StandardAllocator::Allocate: allocations ≥ 64 KB are 64 KB aligned (memory pool storage, see hle_os.c; DM_ALLOC_BIG_ALIGN=0 off)");
 }
-HLE_FORCE("_ZN2nn3mem17StandardAllocator8AllocateEm", "passed straight to the SDK; with the profile's alloc_big_align (13 Sentinels, Unicorn Overlord) allocations ≥ 64 KB are 64 KB aligned (memory pool start)", void *, h_mem_SAAllocate, void *self, size_t size) {
+HLE_FORCE("_ZN2nn3mem17StandardAllocator8AllocateEm", "allocations ≥ 64 KB are 64 KB aligned where the heap has room (memory pool start; Android, or the profile's alloc_big_align), the rest passed straight to the SDK", void *, h_mem_SAAllocate, void *self, size_t size) {
     pthread_once(&g_sa_once, sa_init);
-    return g_sa_big_align && size >= 0x10000 ? g_sa_alloc_al(self, size, 0x10000) : g_sa_alloc(self, size);
+    void *p = g_sa_big_align && size >= 0x10000 ? g_sa_alloc_al(self, size, 0x10000) : NULL;
+    return p ? p : g_sa_alloc(self, size);
 }

@@ -337,8 +337,33 @@ plat_qos_t plat_qos_of(pthread_t t) {
     if (errno) return PLAT_QOS_UNSPECIFIED;
     return n < 0 ? PLAT_QOS_USER_INTERACTIVE : n > 0 ? PLAT_QOS_UTILITY : PLAT_QOS_USER_INITIATED;
 }
-void *plat_qos_override_start(pthread_t t, plat_qos_t q) { (void)t; (void)q; return NULL; }   // no priority lending between threads of an app
-void plat_qos_override_end(void *ov) { (void)ov; }
+// qos loans begin (host/tests/t_qos_loan.c compiles this part with its own getpriority and setpriority)
+// Priority lending: a thread may set another of its process's nice value. Loans to one thread overlap and end in any order; it has the best of them, and its own value again after the last.
+// Only to a thread that is behind the others (utility): any other gets a core soon enough, and a loan costs four system calls under the caller's scheduler lock (hle_thread.c G), which guards the list.
+// A lender that is itself ahead of every class (DM_VK_LEAD_NICE) lends to any thread, one step less than its own value: ahead of all but the lead threads, and lead_nice's look for that exact value passes it by
+typedef struct qos_loan { struct qos_loan *next; id_t tid; int own, nice; } qos_loan;
+static qos_loan *g_loans;
+static int loans_nice(id_t tid, int own) { for (qos_loan *l = g_loans; l; l = l->next) if (l->tid == tid && l->nice < own) own = l->nice; return own; }
+void *plat_qos_override_start(pthread_t t, plat_qos_t q, int ahead) {
+    id_t tid = (id_t)pthread_gettid_np(t); int nice = qos_nice(q), lent = 0; errno = 0; int mine = ahead ? getpriority(PRIO_PROCESS, 0) : 0;
+    if ((ahead = ahead && !errno && mine + 1 < qos_nice(PLAT_QOS_USER_INTERACTIVE))) nice = mine + 1;
+    errno = 0; int now = getpriority(PRIO_PROCESS, tid), own = now;
+    if (errno) return NULL;
+    for (qos_loan *l = g_loans; l; l = l->next) if (l->tid == tid) { own = l->own; lent = 1; }
+    if (lent && now != loans_nice(tid, own)) { own = now; for (qos_loan *l = g_loans; l; l = l->next) if (l->tid == tid) l->own = now; }   // the game gave it another priority meanwhile
+    if (own <= nice || (!ahead && own < qos_nice(PLAT_QOS_UTILITY))) return NULL;
+    qos_loan *l = malloc(sizeof *l); if (!l) return NULL;
+    if (now > nice && setpriority(PRIO_PROCESS, tid, nice)) { free(l); return NULL; }
+    *l = (qos_loan){g_loans, tid, own, nice}; g_loans = l; return l;
+}
+void plat_qos_override_end(void *ov) {
+    qos_loan *l = ov; int was = loans_nice(l->tid, l->own);
+    for (qos_loan **p = &g_loans; *p; p = &(*p)->next) if (*p == l) { *p = l->next; break; }
+    int nice = loans_nice(l->tid, l->own); errno = 0;
+    if (nice != was && getpriority(PRIO_PROCESS, l->tid) == was && !errno) setpriority(PRIO_PROCESS, l->tid, nice);   // else the thread ended, or something set its value meanwhile
+    free(l);
+}
+// qos loans end
 
 struct plat_sem { sem_t s; };
 plat_sem_t *plat_sem_create(long value) { plat_sem_t *s = malloc(sizeof *s); if (s && sem_init(&s->s, 0, (unsigned)value)) { free(s); s = NULL; } return s; }

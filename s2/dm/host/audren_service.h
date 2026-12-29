@@ -22,8 +22,13 @@ enum {
     AUD_BAD_ADDRESS = 0x5499, AUD_BAD_GRAPH = 0x5699, AUD_UNSUPPORTED = 0x40299,
     SF_UNKNOWN_COMMAND = (221 << 9) | 10, SF_NO_OBJECT = (261 << 9) | 10
 };
-#define AUD_BUILTIN_SPEAKER "AudioBuiltInSpeakerOutput"
-extern _Atomic float dm_audio_device_volume;
+// The console's sound outputs (hle_audren.c), names as in the SDK: the television docked, the built-in speaker in handheld mode
+enum { AUD_DEVICE_NAME = 0x100, AUD_DEVICES = 4 };
+int aud_device_list(char *names, int n);   // names: n entries of AUD_DEVICE_NAME bytes
+const char *aud_device_active(void);
+void aud_device_set_volume(const char *name, float v);
+float aud_device_volume(const char *name);
+void aud_device_apply(int16_t *pcm, size_t n);   // the active output's volume on n samples
 void aud_service_close_event(uint32_t handle);
 size_t ar_service_work_size(const uint8_t *param);
 Result aud_service_command(aud_object object, unsigned cmd, const aud_request *req, aud_reply *reply);

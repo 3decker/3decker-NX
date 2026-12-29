@@ -2,25 +2,103 @@
 // oe::Initialize is in hle_sdkinit.c, not here.
 // Environment switches: DM_OPMODE=0 handheld / 1 console (default: the profile's op_mode, console unless set; console corresponds to the console-mode render profile); DM_LANG=language code (default en-US; a BCP-47 style tag such as fr-FR is mapped to the console's code, dm_lang_code; the iOS app sets it from the IPA's DMLanguage, main.m).
 #include "hle.h"
+#include "hle_wait.h"
 #include <ctype.h>
 
 // The operation mode is runtime state (the front end can change it: iOS overheat downgrade switches to handheld): the single source is here, taken once from DM_OPMODE at startup, the environment variable is not read again afterwards
+#include <signal.h>
 #include <stdatomic.h>
+#include <unistd.h>
 static _Atomic int g_opmode = -1;
+#include "oe_auto.h"
+#include "oe_touch.h"
+#include "front.h"
+// The picture's size (DM_AUTO_MODE, from the launcher for a game without a profile written by hand): fast is handheld at graphics scale 2, sharp is docked, the player's picks; 1 is the
+// game's own of the two (oe_auto.h). A mode or scale from the environment wins
+// Hold full resolution (DM_SCENE_HOLD, the game's own setting): a game with a dynamic resolution reads the GPU time, and on a phone its scene sinks to the smallest level and stays
+// there, though its pixels are not what costs the time (Ocarina of Time: 683x384 instead of 1536x864 docked, 569x320 instead of 960x540 handheld, for about 10 % of the GPU time).
+// Held, the game is told a small GPU time (vka_exec.c), so the scene keeps its largest level. 1 always, 0 never, auto (also the default of the automatic console mode) from the first
+// frame on, in games whose upscaler shows the scene's size (vka_scene_plain), and given back to the game once if it is only a little too slow, which a smaller scene can make up for.
+// What was learned is kept in DM_AUTO_FILE as "7 <hold> <next start Fast> <had room for Sharp> <scene pixels Sharp> <Fast> <windows of play at Fast> <without room> <settled: 1 Sharp, 2 Fast> <Fast at the handheld scale: 1, 2 no larger there>" (the launcher's, one a
+// game, over game updates; Prefs.pictureNote reads the first four), else $DM_TEMP/auto-mode. Of a note with another first number, an earlier build's, only the hold counts
+static int auto_on(void) {   // 0 off, 1 the game's own, 2 Fast, 3 Sharp
+    const char *e = getenv("DM_AUTO_MODE"); if (!e || getenv("DM_OPMODE") || getenv("DM_GRAPHICS_SCALE")) return 0;
+    return !strcmp(e, "1") ? 1 : !strcmp(e, "fast") ? 2 : !strcmp(e, "sharp") ? 3 : 0;
+}
+static int hold_auto(void) { const char *e = getenv("DM_SCENE_HOLD"); return e && *e ? !strcmp(e, "auto") : auto_on(); }
+static FILE *auto_open(const char *mode) {
+    const char *f = getenv("DM_AUTO_FILE"), *t = getenv("DM_TEMP"); FILE *o = f && *f ? fopen(f, mode) : NULL; char p[1100];
+    return o ? o : t && *t && snprintf(p, sizeof p, "%s/auto-mode", t) < (int)sizeof p ? fopen(p, mode) : NULL;   // (read there too: the note of a build before DM_AUTO_FILE)
+}
+static void auto_sizes(oa_size *k) {   // a version whose sizes are known (DM_AUTO_SIZES=<Sharp>/<Fast> scene pixels, the launcher's VersionExtras): as if both had been seen
+    const char *e = getenv("DM_AUTO_SIZES"); long a, b; char x;
+    if (!e || k->set || sscanf(e, "%ld/%ld%c", &a, &b, &x) != 2 || a <= 0 || b <= 0) return;
+    k->px[0] = a; k->px[1] = b; k->set = 1 + oa_next(k, 1);   // (settled: nothing is compared while the game runs)
+}
+static int auto_read(oa_size *k) {   // what earlier starts learned: the sizes; the hold (held without a note)
+    *k = (oa_size){0}; FILE *f = auto_open("re"); if (!f) return 1;
+    int s = 0, h = 1; oa_size v = {0};
+    int n = fscanf(f, "%d %d %*d %*d %ld %ld %d %d %d %d", &s, &h, &v.px[0], &v.px[1], &v.n, &v.tight, &v.set, &v.hand); fclose(f);
+    if (n < 1 || s < 0 || s > 7 || h < 0 || h > 2) return 1;
+    if (s == 7 && n >= 6 && v.px[0] >= 0 && v.px[1] >= 0 && v.n >= 0 && v.tight >= 0 && v.set >= 0 && v.set <= 2 && v.hand >= 0 && v.hand <= 2) *k = v;   // (six: a build before the seventh)
+    return h;
+}
+#ifndef OE_SWITCH2
+#define OE_SWITCH2 (!strncmp(DM_GAME_ID, "04", 2))   // a Switch 2 title ID
+#endif
+static int auto_note(oa_size *k) { int h = auto_read(k); auto_sizes(k); return h; }
+static int auto_keep(int hold, const oa_size *k) {
+    FILE *f = auto_open("we"); if (!f) return 0;
+    fprintf(f, "7 %d %d %d %ld %ld %d %d %d %d\n", hold > 2 ? 1 : hold, oa_next(k, OE_SWITCH2), oa_room(k), k->px[0], k->px[1], k->n, k->tight, k->set, k->hand); return !fclose(f);
+}
+static int auto_judges(void) { return DM_GAME_OPMODE == 1 ? auto_on() : 0; }
+static _Atomic int g_auto_small = -1;
+static int auto_scale(void) { oa_size k; return auto_judges() == 1 && (auto_note(&k), k.hand == 1) ? 0 : 2; }   // Fast's graphics scale
+static int auto_small(void) {   // this start's picture, 1 Fast
+    if (g_auto_small < 0) { oa_size k; int m = auto_judges(); g_auto_small = m == 2 || (m == 1 && (auto_note(&k), oa_next(&k, OE_SWITCH2))); }
+    return g_auto_small;
+}
 int dm_opmode(void) {
     int m = g_opmode;
-    if (m < 0) { const char *e = getenv("DM_OPMODE"); int v = e ? atoi(e) : DM_GAME_OPMODE; int exp = -1; atomic_compare_exchange_strong(&g_opmode, &exp, v); m = g_opmode; }
+    if (m < 0) { const char *e = getenv("DM_OPMODE"); int v = e ? atoi(e) : auto_small() ? 0 : DM_GAME_OPMODE; int exp = -1; atomic_compare_exchange_strong(&g_opmode, &exp, v); m = g_opmode; }
     return m;
 }
+// Handheld mode with the docked sizes: a game that needs the console in hand (it takes touch, or it would calibrate a TV that a phone does not have) keeps the performance mode, display
+// resolution and graphics scale it had docked, so the change by itself does not make its picture smaller
+static _Atomic int g_in_hand;
+static int size_mode_of(int mode, int in_hand) { return in_hand ? 1 : mode; }
+int dm_sizemode(void) { int m = dm_opmode(); return size_mode_of(m, g_in_hand); }   // the mode the answers about sizes follow
+static int undock_ok(void) { return !getenv("DM_OPMODE") && auto_on() != 3; }   // the player's own Docked or Sharp stays
+// The modules are linked, no game code has run (loader.c). A game that asks which panel the TV has does so to keep a sound delay for each TV, and docked it stops at a calibration by ear
+// until one is saved for that panel (Rhythm Heaven Groove). No call hands a game a finished delay, and the phone is its own screen: such a game starts in hand, as on a console without a TV
+#ifndef OE_STICK   // (t_oe has its own)
+__attribute__((weak)) int dm_game_imports(const char *prefix) { (void)prefix; return 0; }   // loader.c
+#endif
+static int touch_start(void);
+void dm_oe_linked(void) {
+    if (!undock_ok() || dm_opmode() != 1) return;
+    if (touch_start()) {
+        g_in_hand = 1; g_opmode = 0;
+        LOG("oe: the game was played by touch at the docked picture size before: it starts in handheld mode"); return;
+    }
+    const char *e = getenv("DM_START_IN_HAND");   // a version known to need the touch screen (the launcher's VersionExtras)
+    if (e && *e == '1') {
+        g_in_hand = 1; g_opmode = 0;
+        LOG("oe: this version of the game is played by touch: it starts in handheld mode at the docked picture size (DM_START_IN_HAND)"); return;
+    }
+    if (!dm_game_imports("_ZN2nn2vi32GetDefaultDisplayPanelIdentifier")) return;
+    g_in_hand = 1; g_opmode = 0;
+    LOG("oe: the game keeps settings for each TV (GetDefaultDisplayPanelIdentifier): it starts in handheld mode at the docked picture size, without a TV calibration");
+}
 // ---------- System notification queue (AppletMessage): front end state changes → fetched by the game every frame with TryPopNotificationMessage ----------
-// Message numbers the host sends: 15 focus change, 30 operation mode change, 31 performance mode change, 95 startup logo disappeared, 300 graphics scale change (Switch 2
+// Message numbers the host sends: 4 exit request (pn_oe_request_exit), 15 focus change, 16 execution resumed after a suspension (dm_focus_set), 30 operation mode change, 31 performance mode change, 95 startup logo disappeared, 300 graphics scale change (Switch 2
 // SDKs: the games' notification handlers take 300 to oe::GetCurrentGraphicsScale, as 30 to GetOperationMode and 31 to GetPerformanceMode: Mario Kart World 1.8.0 main+0x29957b8,
 // Ocarina of Time main+0x3bc038c, Splatoon Raiders main+0x3e91528)
-enum { MSG_EXIT = 4, MSG_FOCUS = 15, MSG_OPMODE = 30, MSG_PERFMODE = 31, MSG_STARTUP_LOGO = 95, MSG_GFXSCALE = 300 };
+enum { MSG_EXIT = 4, MSG_FOCUS = 15, MSG_RESUME = 16, MSG_OPMODE = 30, MSG_PERFMODE = 31, MSG_STARTUP_LOGO = 95, MSG_GFXSCALE = 300 };
 #define MQ 32
 static pthread_mutex_t g_mq_lock = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_mq_cond = PTHREAD_COND_INITIALIZER;   // cond: wakes the blocking PopNotificationMessage
 static uint32_t g_mq[MQ]; static int g_mqh, g_mqn;
-static _Atomic int g_ntf_opmode, g_ntf_perfmode, g_ntf_gfxscale;          // only pushed after the game turns it on with Set*NotificationEnabled
+static _Atomic int g_ntf_opmode, g_ntf_perfmode, g_ntf_gfxscale, g_ntf_resume;          // only pushed after the game turns it on with Set*NotificationEnabled
 // Notification event (Hades main+0x3ed18c polls it every frame and pops one message each time it fires): the SDK's version returns the event oe::Initialize would have
 // created, and the host's oe::Initialize is a no-op, so TryWaitSystemEvent asserted on it. A host-owned auto-clear SystemEvent instead, which follows the queue as the am service's
 // does: signalled while a notification is queued, cleared when the last one is popped. Monster Hunter Rise's MessageSuperviseThread (main+0x6bc8fc4) waits on it with WaitAny,
@@ -41,10 +119,10 @@ static void mq_push_(uint32_t m) {
     pthread_mutex_lock(&g_mq_lock);
     // 15/30/31/300 are invalidation notifications meaning "query the current state", not events carrying historical values.
     // While one of the same type has not been taken yet, the first queue position is kept: a consumer loop only reads the latest state, repeated notifications write back the same thing, and with the same size there is no further resize.
-    // Only these four state notifications are merged; future per-occurrence events (such as Resume/Exit) must not use this rule.
-    // Legitimate state producers only send these four, so at most four of them are pending, and any number of focus losses/restores no longer hits the 32-slot limit; after a pop, new changes are enqueued as usual.
+    // Exit request and resume (4, 16) merge too: each says "there is one", and a game that pops nothing while it is suspended again and again must not fill the queue.
+    // Any number of focus losses/restores no longer hits the 32-slot limit; after a pop, new changes are enqueued as usual.
     // Per-occurrence messages (95, startup logo disappeared) keep a position each.
-    if (m == MSG_FOCUS || m == MSG_OPMODE || m == MSG_PERFMODE || m == MSG_GFXSCALE)
+    if (m != MSG_STARTUP_LOGO)
         for (int i = 0; i < g_mqn; i++)
             if (g_mq[(g_mqh + i) % MQ] == m) { pthread_mutex_unlock(&g_mq_lock); return; }
     if (g_mqn == MQ) die("oe notification queue overflow (is the game not popping?)");
@@ -119,9 +197,9 @@ int pn_oe_request_exit(void (*done)(void)) {
     }
     return 1;
 }
-static void oe_state_set(int m, int scale, int64_t size);   // with the graphics scale and size, below
+static void oe_state_set(int m, int scale, int64_t size, int in_hand);   // with the graphics scale and size, below
 // Called by the front end (overheat downgrade etc.): change the state and push 30 / 31 (and 300 when the scale follows the mode) according to the switches the game has turned on
-void dm_set_opmode(int m) { oe_state_set(m, -2, -1); }
+void dm_set_opmode(int m) { oe_state_set(m, -2, -1, 0); }
 // FocusState: 1 InFocus, 2 OutOfFocus, 3 Background. The front end calls dm_focus_set (iOS lifecycle / Mac window losing focus)
 static _Atomic int g_focus = 1; static _Atomic uint64_t g_focus_in_ns;   // the front end's state; time of its most recent entry into InFocus
 // Focus handling mode the game set (-1: none). The SDK's oe::SetFocusHandlingMode (SDK 18 sdk+0x3c5770) turns it into am's SetFocusHandlingMode(notify, ?, suspend) and
@@ -153,7 +231,10 @@ uint64_t dm_focus_in_since(void) { return atomic_load(&g_focus_in_ns); }   // gr
 void dm_focus_set(int st) {
     if (st < 1 || st > 3) die("dm_focus_set: invalid state %d", st);
     if (st == 1) atomic_store(&g_focus_in_ns, now_ns());
-    if (atomic_exchange(&g_focus, st) == st) return;
+    int was = atomic_exchange(&g_focus, st); if (was == st) return;
+    // Every front end sets Background when it suspends the game and leaves it when the game runs again (HOME, sleep, pause): the console then sends 16 to a game that asked for
+    // it with SetResumeNotificationEnabled, whatever its focus mode, and before the focus change. Games use it to drop what went stale: timers, connections, the clock they show
+    if (was == 3 && g_ntf_resume) mq_push(MSG_RESUME);
     focus_sync(0);
 }
 static int opmode(void) { return dm_opmode(); }
@@ -183,26 +264,70 @@ HLE_FORCE("_ZN2nn2oe15EnableRecordingEv", "video recording switch; the host has 
 // Applet resource user ID (ARUID, the number am assigns to this process): the host has no am, and the SDK's own getter returns 0. SDK 20's OpenAudioRenderer (the CPU rendering + manual execution path, sdk+0x221730)
 //   aborts when it gets 0 (The Legend of Zelda: Breath of the Wild 1.9.0); SDK 16 did not check. Report a fixed non-zero ID, used only as an identifier
 HLE_FORCE("_ZN2nn6applet23GetAppletResourceUserIdEv", "applet resource user ID; the host returns a fixed non-zero value", uint64_t, h_applet_Aruid, void) { return 0x80; }
-// Launch parameter (present only when another program launched this one with one; returns bool): the host never passes one
-// The SDK otherwise queries the application proxy, which the host does not open (null read at startup, Super Mario Party Jamboree + Jamboree TV). No TensorRT runtime is provided
-HLE_FORCE("_ZN2nn2oe19IsTensorRtSupportedEv", "TensorRT unavailable on the host", unsigned, h_oe_TensorRt, void) { return 0; }
-HLE_FORCE("_ZN2nn2oe21TryPopLaunchParameterEPmPvm", "launch parameter: none", unsigned, h_oe_PopLaunchParam, size_t *out, void *buf, size_t n) { (void)buf; (void)n; if (out) *out = 0; return 0; }
+// ---------- Programs of a multi-program application ----------
+// The host starts once per process, so another program is another process. The front end that can start one registers nxhost_program_callback: asked with the program's index, the
+// parameter and the open users, it answers 1 once it has taken the request and ends this process as its Stop does; the thread that asked never runs on. The new process gets them back in its environment: DM_LAUNCH_PARAM (hex), DM_PREV_PROGRAM and DM_OPEN_USERS (hle_account.c). 0, or no callback (the Mac, iOS): the host ends
+enum { PROGRAM_RESTART = -1, PROGRAM_ENDED = -2, LAUNCH_PARAM_MAX = 4096 };   // 4096: the largest parameter am takes
+typedef int (*program_fn)(void *ctx, int index, const void *param, size_t n, const char *users);
+static program_fn g_program_fn; static void *g_program_ctx;
+__attribute__((visibility("default"))) void nxhost_program_callback(program_fn fn, void *ctx) { g_program_ctx = ctx; g_program_fn = fn; }   // before the host starts
+__attribute__((weak)) const char *dm_account_pushed_users(void) { return ""; }   // hle_account.c PushOpenUsers; "" in the unit test, which builds this file alone
+static void end_process(void) { kill(getpid(), SIGTERM); for (;;) pause(); }   // another thread ends the host
+static void program_switch(int index, const void *param, size_t n) {   // returns only when nothing took the request
+    static pthread_mutex_t one = PTHREAD_MUTEX_INITIALIZER;
+    if (!g_program_fn) return;
+    pthread_mutex_lock(&one);   // kept once taken: a second caller waits for the end of the process
+    if (g_program_fn(g_program_ctx, index, param, n, dm_account_pushed_users())) for (;;) pause();
+    pthread_mutex_unlock(&one);
+}
+// ExitProcess (hle_svc.c): the front end starts program 0 again when this is another program of a collection (a game chosen from its menu); else returns
+void dm_program_ended(void) { program_switch(PROGRAM_ENDED, NULL, 0); }
+
+HLE_FORCE_BIG("_ZN2nn2oe21TryPopLaunchParameterEPmPvm", "launch parameter: what the program that started this one passed (DM_LAUNCH_PARAM), once", unsigned, h_oe_PopLaunchParam, size_t *out, uint8_t *buf, size_t cap) {
+    static _Atomic int popped;
+    if (out) *out = 0;
+    const char *e = getenv("DM_LAUNCH_PARAM");
+    if (!e || !*e || !buf || atomic_exchange(&popped, 1)) return 0;
+    size_t n = 0; unsigned v; int used;
+    for (; n < cap && sscanf(e, "%2x%n", &v, &used) == 1 && used == 2; e += 2) buf[n++] = (uint8_t)v;
+    if (*e) LOG("[RED] oe::TryPopLaunchParameter: the parameter does not fit the game's %zu bytes, or is not hex: %zu given", cap, n);
+    if (out) *out = n;
+    return n != 0;
+}
 // Tears of the Kingdom (SDK 20.5.22): the index of the program that launched this one in a multi-program application. The SDK asks the applet proxy, which the host never opens
 // (null read in applet::GetPreviousProgramIndex right after the window setup); -1 = launched from the home menu
-HLE_FORCE("_ZN2nn2oe23GetPreviousProgramIndexEv", "previous program index: launched from HOME, -1", int, h_oe_PrevProgram, void) { return -1; }
-// Launch another program of a multi-program application (Octopath Traveler 0 imports it); on hardware it does not return. The host has only this program: logged, and the game carries on
-HLE_FORCE("_ZN2nn2oe14ExecuteProgramEiPKvm", "launch another program of the application: the host runs only this one (logged)", void, h_oe_ExecProgram, int index, const void *param, size_t n) {
-    (void)param; LOG("[RED] oe::ExecuteProgram(%d, %zu bytes of parameters): the host runs only this program; the game carries on", index, n);
+HLE_FORCE("_ZN2nn2oe23GetPreviousProgramIndexEv", "previous program index: DM_PREV_PROGRAM, else -1 (launched from HOME)", int, h_oe_PrevProgram, void) {
+    const char *e = getenv("DM_PREV_PROGRAM"); return e && *e ? atoi(e) : -1;
 }
+// Launch another program of a multi-program application (a collection's games, a Switch 2 Edition's original game); on hardware it does not return
+HLE_FORCE_BIG("_ZN2nn2oe14ExecuteProgramEiPKvm", "launch another program of the application: the front end starts it in a new process", void, h_oe_ExecProgram, int index, const void *param, size_t n) {
+    LOG("oe::ExecuteProgram(%d, %zu bytes of parameters)", index, n);
+    if (!param) n = 0;
+    if (n > LAUNCH_PARAM_MAX) { LOG("[RED] oe::ExecuteProgram: parameter cut to %d bytes", LAUNCH_PARAM_MAX); n = LAUNCH_PARAM_MAX; }
+    if (index >= 0 && index <= 0xff) program_switch(index, param, n);
+    LOG("[RED] oe::ExecuteProgram(%d): nothing starts it; it ends here, start the game again", index);   // what follows the call in the game is a trap or the next function: it never returns
+    end_process();
+}
+// Restart the application (Super Smash Bros. Ultimate after a language change, once the choice is saved); on hardware it does not return. The SDK reads the null applet proxy.
+// Without a front end that starts it again the host only ends, and the player opens the game
+static void restart(const char *call, const void *param, size_t n) {
+    LOG("oe::%s(%zu bytes of parameters): the game asks to restart", call, n);
+    if (n > LAUNCH_PARAM_MAX) { LOG("[RED] oe::%s: parameter cut to %d bytes", call, LAUNCH_PARAM_MAX); n = LAUNCH_PARAM_MAX; }
+    program_switch(PROGRAM_RESTART, param, n);
+    LOG("[RED] oe::%s: nothing starts it again; it ends here, start it again", call);
+    end_process();
+}
+HLE_FORCE_BIG("_ZN2nn2oe28RequestToRelaunchApplicationEv", "restart the application: the front end starts it again in a new process; never returns", void, h_oe_Relaunch, void) { restart("RequestToRelaunchApplication", NULL, 0); }
+HLE_FORCE_BIG("_ZN2nn2oe14RestartProgramEPKvm", "restart this program; the next start pops the parameters; never returns", void, h_oe_RestartProgram, const void *param, size_t n) { restart("RestartProgram", param, param ? n : 0); }
+// Super Mario Party Jamboree's Switch 2 program asks at boot; the SDK's version asks the applet proxy, which the host never opens
+HLE_FORCE("_ZN2nn2oe19IsTensorRtSupportedEv", "Tensor RT cores: the host has none", unsigned, h_oe_TensorRt, void) { return 0; }
 HLE_FORCE("_ZN2nn2oe16DisableRecordingEv", "video recording switch; the host has no system recording", void, h_oe_DisableRec, void) {}
 // Silence the game's sound in system video captures (through am; FINAL FANTASY RESONANCE imports both): the host records nothing
 HLE_FORCE("_ZN2nn2oe13MuteRecordingEv", "mute the sound of system video recording; the host has no system recording", void, h_oe_MuteRec, void) {}
 HLE_FORCE("_ZN2nn2oe15UnmuteRecordingEv", "unmute the sound of system video recording; the host has no system recording", void, h_oe_UnmuteRec, void) {}
-// 3DECKER-NX: the crash-report switch (am IApplicationFunctions command 90), as in the Switch 1 engine (dm/host/hle_oe.c, FIFA 23 Legacy Edition): the SDK's own
-// DisableCrashReport calls through the application-functions proxy, which the host never makes, and read a null interface. The host sends no crash reports
-static _Atomic int g_crash_report = 1;
-HLE_FORCE("_ZN2nn2oe17EnableCrashReportEv", "application crash reports on (through am); the host sends no crash reports", void, h_oe_CrashReportOn, void) { g_crash_report = 1; }
-HLE_FORCE("_ZN2nn2oe18DisableCrashReportEv", "application crash reports off (through am); the host sends no crash reports", void, h_oe_CrashReportOff, void) { g_crash_report = 0; }
+HLE_FORCE("_ZN2nn2oe23EnableGamePlayRecordingEPvm", "start system video recording; the host has no system recording", void, h_oe_EnableGameRec, void *work, size_t n) { (void)work; (void)n; }
+HLE_FORCE("_ZN2nn2oe17EnableCrashReportEv", "system crash report switch; the host has none", void, h_oe_EnableCrash, void) {}
+HLE_FORCE("_ZN2nn2oe18DisableCrashReportEv", "system crash report switch; the host has none", void, h_oe_DisableCrash, void) {}
 HLE_FORCE("_ZN2nn2oe16EnableScreenShotEv", "screenshot switch; the host has no system screenshot", void, h_oe_EnableShot, void) {}
 HLE_FORCE("_ZN2nn2oe17DisableScreenShotEv", "screenshot switch; the host has no system screenshot", void, h_oe_DisableShot, void) {}
 // Super Mario Odyssey: HOME button blocking around its own menus, screenshot orientation, and the auto-sleep query (all through am)
@@ -232,7 +357,7 @@ __attribute__((weak)) int dm_render_perf_mode(void) { return -1; }
 __attribute__((weak)) int dm_render_active(void) { return 0; }
 __attribute__((weak)) int dm_render_script(const char *key, int v) { (void)key; (void)v; return 0; }
 HLE_FORCE("_ZN2nn2oe18GetPerformanceModeEv", "performance mode query; same as the operation mode (profile perf_mode boost: Boost; render_cfg: the graphics quality's)", int, h_oe_GetPerfMode, void) {
-    int r = dm_render_perf_mode(); return r >= 0 ? r : DM_GAME_PERF_BOOST ? 1 : opmode();
+    int r = dm_render_perf_mode(); return r >= 0 ? r : DM_GAME_PERF_BOOST ? 1 : dm_sizemode();
 }
 // SDK 11 calls of Monster Hunter Rise: the CPU overclock query reads an apm session the host never opened (null read in sdk+0x35258 at the start of nnMain, main+0x6bc8650);
 // the default display resolution is the TV's (1080p docked) or the panel's (720p handheld) and only changes with the operation mode
@@ -255,43 +380,156 @@ static int gfx_setting(void) {
     if (v < 0) {
         const char *e = getenv("DM_GRAPHICS_SCALE");
         if (e && *e >= '0' && *e <= '2' && !e[1]) { v = *e - '0'; LOGQ(hle, "oe: graphics scale %d in every operation mode (DM_GRAPHICS_SCALE)", v); }
-        else { if (e && *e) LOG("[RED] DM_GRAPHICS_SCALE=%s: must be 0, 1 or 2; the scale follows the operation mode", e); v = 3; }
+        else { if (e && *e) LOG("[RED] DM_GRAPHICS_SCALE=%s: must be 0, 1 or 2; the scale follows the operation mode", e); v = auto_small() ? auto_scale() : 3; }
         int exp = -1; atomic_compare_exchange_strong(&g_gfx_scale, &exp, v); v = g_gfx_scale;
     }
     return v;
 }
 static int gfx_scale_of(int setting, int mode) { return setting < 3 ? setting : mode == 1; }
-static int gfx_scale(void) { return dm_render_active() ? 0 : gfx_scale_of(gfx_setting(), opmode()); }   // render_cfg: 0, the configurations carry the sizes
+static int gfx_scale(void) { return dm_render_active() ? 0 : gfx_scale_of(gfx_setting(), dm_sizemode()); }   // render_cfg: 0, the configurations carry the sizes
 HLE_FORCE("_ZN2nn2oe23GetCurrentGraphicsScaleEv", "graphics scale (Switch 2, through am): 0 handheld, 1 console (DM_GRAPHICS_SCALE or the in-game panel: 0-2 in every mode)", int, h_oe_GfxScale, void) { return gfx_scale(); }
 HLE_FORCE("_ZN2nn2oe28GetGraphicsScalingParametersEv", "graphics scaling parameters (Switch 2, through am): 10 / 20 / 30 for graphics scale 0 / 1 / 2", unsigned, h_oe_GfxScaleParams, void) { return 10u * (gfx_scale() + 1); }
 HLE_FORCE("_ZN2nn2oe42SetGraphicsScaleChangedNotificationEnabledEb", "graphics scale change notification switch (Switch 2, through am): message 300",
           void, h_oe_GfxScaleNotify, unsigned on) { g_ntf_gfxscale = on & 0xff; }
 // Default display resolution change events the game asked for (GetDefaultDisplayResolutionChangeEvent): signalled when an operation mode change changes the resolution
 #define DEFRES_EV 4
-static void *g_defres_ev[DEFRES_EV]; static _Atomic int g_defres_n;
+// An event is known by its binding as well as its address: the game may destroy one, and use its memory for something else, without telling the host
+static struct { void *ev; uint64_t binding; } g_defres[DEFRES_EV];
+static pthread_mutex_t g_defres_lock = PTHREAD_MUTEX_INITIALIZER;
 // Operation mode and graphics scale changes, as the console makes them (docking, the system's graphics settings): the whole new state first, then one notification per query
 // whose answer changed (30 and 31 for the mode, 300 for the scale), each only when the game turned it on, so a game that re-queries on the first one already sees all of it.
 // m -1 keeps the mode; scale -2 keeps the setting, 3 follows the mode, 0-2 holds that scale in every mode; size -1 keeps the graphics size, else w << 16 | h (0: the game's own).
 // A size change posts 300 like a scale change, once with it: the panel's switch from 540p to 1080p changes both, and two notifications made the game draw 720p in between
 static int gfx_size_store(int64_t v);   // below: 1 when the size changed
+__attribute__((weak)) void dm_audio_opmode_changed(void) {}   // hle_audren.c
 __attribute__((weak)) void dm_hid_opmode_changed(void) {}   // hle_hid.c; the weak default is for builds without it (the unit tests that include this file)
 static pthread_mutex_t g_state_lock = PTHREAD_MUTEX_INITIALIZER;   // two producers (the panel, an overheat downgrade) do not interleave their read and store
-static void oe_state_set(int m, int scale, int64_t size) {
+static void oe_state_set(int m, int scale, int64_t size, int in_hand) {   // in_hand: g_in_hand from now on
     pthread_mutex_lock(&g_state_lock);
     int om = opmode(), os = gfx_setting(), nm = m < 0 ? om : m, ns = scale == -2 ? os : scale < 0 || scale > 2 ? 3 : scale;
-    int scale_changed = gfx_scale_of(ns, nm) != gfx_scale_of(os, om);
+    int osz = size_mode_of(om, g_in_hand), nsz = size_mode_of(nm, in_hand), scale_changed = gfx_scale_of(ns, nsz) != gfx_scale_of(os, osz);
     int size_changed = size >= 0 && gfx_size_store(size);
-    g_opmode = nm; g_gfx_scale = ns;
+    g_opmode = nm; g_gfx_scale = ns; g_in_hand = in_hand;
     pthread_mutex_unlock(&g_state_lock);
     if (nm != om) LOGQ(hle, "oe operation mode %d → %d", om, nm);
-    if (ns != os) LOGQ(hle, "oe: graphics scale setting %d → %d (3: following the operation mode), the game's scale %d", os, ns, gfx_scale_of(ns, nm));
-    if (nm != om) {
-        if (g_ntf_opmode) mq_push(MSG_OPMODE);
+    if (ns != os) LOGQ(hle, "oe: graphics scale setting %d → %d (3: following the operation mode), the game's scale %d", os, ns, gfx_scale_of(ns, nsz));
+    if (nm != om && g_ntf_opmode) mq_push(MSG_OPMODE);
+    if (nsz != osz) {
         if (g_ntf_perfmode && !DM_GAME_PERF_BOOST) mq_push(MSG_PERFMODE);   // the performance mode follows the operation mode (profile perf_mode boost: always Boost, it does not change)
-        int n = atomic_load(&g_defres_n); for (int i = 0; i < n; i++) hle_signal_system_event(g_defres_ev[i]);
+        pthread_mutex_lock(&g_defres_lock);
+        for (int i = 0; i < DEFRES_EV; i++) if (g_defres[i].binding) hle_signal_system_event_binding(g_defres[i].binding);   // a destroyed event's binding is skipped
+        pthread_mutex_unlock(&g_defres_lock);
+    }
+    if (nm != om) {
+        dm_audio_opmode_changed();
         dm_hid_opmode_changed();   // player 1's controller moves between No1 and Handheld with the mode: the style events fire, as on the console
     }
     if ((scale_changed || size_changed) && g_ntf_gfxscale) mq_push(MSG_GFXSCALE);
+}
+static _Atomic int g_auto_hold = -1;
+int dm_auto_hold(void) {   // the game's own dynamic resolution: 0 left alone, 1 held (automatic), 2 held for good (automatic: a smaller scene did not or cannot help), 3 always (the player's)
+    int v = g_auto_hold;
+    if (v < 0) {
+        const char *e = getenv("DM_SCENE_HOLD"); v = 0;
+        if (e && !strcmp(e, "1")) v = 3; else if (hold_auto()) { v = auto_note(&(oa_size){0}); if (!v && auto_judges()) v = 1; }   // (an earlier build gave the scene back)
+        int exp = -1; atomic_compare_exchange_strong(&g_auto_hold, &exp, v); v = g_auto_hold;
+    }
+    return v;
+}
+// The GPU does not keep up with a scene: clear 1 by more than 30 % (vka_pace.h vkpace_heavy), scene_low 1 when the game's upscaler starts from a small scene, -1 when it has none.
+// A little too slow gives the scene back to the game's dynamic resolution once; if that does not do, or the gap is clear, the scene is held for good. 1 = changed
+int dm_auto_hold_judge(int clear, int scene_low) {
+    int hold = dm_auto_hold(); if (!hold_auto()) return 0;
+    if (auto_judges()) return 0;   // (Fast and Sharp look the same at any speed: given back, Ocarina of Time sank to 569x320 at Fast too)
+    int nh = hold == 1 && !clear && scene_low >= 0 ? 0 : clear || scene_low > 0 ? 2 : hold;
+    if (nh == hold) return 0;
+    oa_size k; auto_note(&k); int ok = auto_keep(nh, &k); g_auto_hold = nh;
+    LOG("oe: the graphics chip does not keep up: %s; kept for the next starts (DM_SCENE_HOLD)%s", nh ? "the 3D scene held at its full size" : "the 3D scene's size left to the game", ok ? "" : ", could not be kept");
+    return 1;
+}
+// Each shown frame and each window of scenes (vka_present.c, vka_perf.c: one thread): the sizes the game draws, and the change to the better one in the first start itself (oe_auto.h)
+void dm_oe_perfmode_notify(void);
+static oe_auto g_auto; static oa_size g_auto_kept; static _Atomic int g_auto_open = -1;   // 1 while the picture is the game's own (DM_AUTO_MODE=1); 0 once the player sets one in the panel
+unsigned dm_touch_hand_reads(void);   // hle_hid.c: reads of the touch screen in handheld mode
+#if !defined(OE_STICK) && !defined(__ANDROID__)   // t_oe and Android supply both hooks
+__attribute__((weak)) void front_touch_mode(int in_hand) { (void)in_hand; }   // front.h
+__attribute__((weak)) unsigned dm_touch_hand_reads(void) { return 0; }
+#endif
+#ifndef OE_STICK   // (t_oe has its own)
+__attribute__((weak)) int dm_pad_stick_held(void) { return 0; }   // hle_hid.c
+#define OE_STICK dm_pad_stick_held()
+#endif
+static int auto_open_now(void) {
+    if (g_auto_open < 0) { int on = auto_judges() == 1, exp = -1; if (on) { g_auto = (oe_auto){.fast = auto_small()}; auto_note(&g_auto.k); g_auto_kept = g_auto.k; } atomic_compare_exchange_strong(&g_auto_open, &exp, on); }
+    return g_auto_open;
+}
+// Taps on the picture take the console out of its dock (hle_hid.c dm_touch_tapped), for as long as oe_touch.h finds that right. What was found is kept beside DM_AUTO_FILE as
+// <file>.touch: 1 the player has seen the message, 2 taps do nothing in this game. After the 1 stands the docked picture's size in pixels: with it the game's next starts are in handheld mode
+// from the first frame, so its menus take touch at once. Such a start whose picture stays smaller than that goes back to the dock, and the size leaves the note (taps are tried as before)
+static _Atomic int g_touch_asked, g_touch_known = -1;
+static long g_touch_size;   // in a session that started in handheld mode for its touch: the docked picture it must reach
+static int touch_note(int put, long *size) {   // put 0: read
+    const char *f = getenv("DM_AUTO_FILE"); char p[1100]; int v = 0;
+    if (!f || !*f || snprintf(p, sizeof p, "%s.touch", f) >= (int)sizeof p) return 0;
+    FILE *o = fopen(p, put ? "we" : "re"); if (!o) return 0;
+    if (put) fprintf(o, "%d %ld\n", v = put, *size); else if (fscanf(o, "%d %ld", &v, size) < 1) v = 0;
+    fclose(o); return v;
+}
+static int touch_known(void) { if (g_touch_known < 0) g_touch_known = touch_note(0, &(long){0}); return g_touch_known; }
+static int touch_start(void) { long s = 0; if (touch_note(0, &s) != 1 || s <= 0) return 0; g_touch_size = s; return 1; }
+int dm_touch_undock(void) {   // 1: asked for, with the next frame
+    if (!undock_ok() || dm_opmode() != 1 || touch_known() == 2) return 0;
+    g_touch_asked = 1; return 1;
+}
+void dm_touch_frame(double now_ms, long picture, long scene) {   // each frame the game hands over (vka_present.c), one at a time
+    static oe_touch t; static unsigned reads; static double small;
+    if (g_touch_size) {
+        enum { START_SMALL_MS = 10000 };   // (the logos may come in another size)
+        if (dm_opmode()) { g_touch_size = 0; touch_note(1, &(long){0}); }   // the player docked it in the panel
+        else if (picture <= 0) return;
+        else if ((double)picture * 100 >= (double)g_touch_size * OT_PCT) small = 0;
+        else if (!small) small = now_ms;
+        else if (now_ms - small >= START_SMALL_MS) {
+            g_touch_size = 0; small = 0; oe_state_set(1, -2, -1, 0); touch_note(1, &(long){0});
+            LOG("oe: started in handheld mode for its touch, the game draws smaller than docked: docked again, as its next starts");
+        }
+        return;
+    }
+    int asked = atomic_exchange(&g_touch_asked, 0) && dm_opmode() == 1;
+    if (t.st == OT_KEPT && dm_opmode()) { t.st = OT_NEVER; touch_note(1, &(long){0}); }   // docked in the panel: the next start is docked too
+    if (t.st == OT_TRIAL && dm_opmode()) t.st = OT_DOCKED;   // the player chose a mode in the panel meanwhile
+    switch (ot_frame(&t, now_ms, picture, scene, asked, dm_touch_hand_reads() != reads)) {
+    case OT_GO: reads = dm_touch_hand_reads(); g_auto_open = 0; oe_state_set(0, -2, -1, 1); break;
+    case OT_KEEP:
+        LOG("oe: taps on the picture: the game takes touch in handheld mode and draws as large as before: it stays there (DM_TOUCH_DOCKED)");
+        touch_note(1, &t.was[0][0]);
+        if (!touch_known()) { g_touch_known = 1; front_touch_mode(1); }
+        break;
+    case OT_SMALLER:
+        oe_state_set(1, -2, -1, 0); g_touch_known = 2; touch_note(2, &(long){0}); front_touch_mode(0);
+        LOG("oe: taps on the picture: the game draws smaller in handheld mode: docked again, and taps change nothing from now on"); break;
+    case OT_UNUSED:
+        oe_state_set(1, -2, -1, 0); g_touch_known = 2; touch_note(2, &(long){0});
+        LOG("oe: taps on the picture: the game does not read the touch screen in handheld mode either: docked again, and taps change nothing from now on"); break;
+    }
+}
+static void auto_save(void) {
+    const oa_size *k = &g_auto.k; int ok = auto_keep(dm_auto_hold(), k), news = k->px[0] != g_auto_kept.px[0] || k->px[1] != g_auto_kept.px[1] || k->set != g_auto_kept.set; g_auto_kept = *k;
+    if (news || !ok) LOG("oe: picture %s, %s (3D scene pixels: Sharp %ld, Fast %ld, 0 not seen; DM_AUTO_MODE)%s", g_auto.fast ? "Fast" : "Sharp",
+                         k->set ? "settled for every start" : oa_next(k, OE_SWITCH2) ? "the next start Fast" : "the next start Sharp", k->px[0], k->px[1], ok ? "" : ", could not be kept");
+}
+void dm_auto_frame(double now_ms, long scene) {
+    if (!auto_open_now()) return;
+    const oa_size *k = &g_auto.k; int go = oa_frame(&g_auto, now_ms, scene, OE_STICK, OE_SWITCH2 ? !!g_ntf_opmode | (g_ntf_gfxscale || g_ntf_perfmode) << 1 : 0);
+    if (k->px[0] != g_auto_kept.px[0] || k->px[1] != g_auto_kept.px[1] || k->set != g_auto_kept.set) auto_save();
+    if (go < 0) return;
+    int hand = go && k->hand == 1; LOG("oe: picture %s from here on: its 3D scene is compared with the other size's", hand ? "Fast at the handheld scale" : go ? "Fast" : "Sharp");
+    oe_state_set(!go, hand ? 0 : go ? 2 : 3, -1, 0);   // (the scales these start with: gfx_setting)
+    if (hand) dm_oe_perfmode_notify();   // some games choose their sizes anew only at this one (Fortune's Weave)
+}
+void dm_auto_window(double gpu_ms, double asked_ms) {
+    if (!auto_open_now()) return;
+    oa_window(&g_auto, gpu_ms, asked_ms); if (g_auto.k.n >= g_auto_kept.n + 6) auto_save();   // (every half minute)
 }
 // The launcher's in-game panel (Game resolution while the game runs, Native.graphicsSet): the graphics scale, operation mode and graphics size of the choice's graphics_scale row
 // (Profile.resolutionLive), set together with one round of notifications. scale -1 follows the mode and m -1 is the profile's op_mode: both -1 is what a start without the lines
@@ -300,11 +538,11 @@ static void oe_state_set(int m, int scale, int64_t size) {
 void dm_oe_perfmode_notify(void) { if (g_ntf_perfmode) mq_push(MSG_PERFMODE); }
 __attribute__((visibility("default"))) void nxhost_graphics_mode_set(int scale, int m) {
     LOGQ(hle, "main: Game resolution from the launcher's in-game panel: graphics scale %d, operation mode %d (-1: the game's own)", scale, m);
-    oe_state_set(m < 0 ? DM_GAME_OPMODE : m, scale < 0 ? 3 : scale, -1);
+    g_auto_open = 0; oe_state_set(m < 0 ? DM_GAME_OPMODE : m, scale < 0 ? 3 : scale, -1, 0);
 }
 __attribute__((visibility("default"))) void nxhost_graphics_set(int scale, int m, int w, int h) {
     LOGQ(hle, "main: Game resolution from the launcher's in-game panel: graphics scale %d, operation mode %d (-1: the game's own), graphics size %dx%d", scale, m, w, h);
-    oe_state_set(m < 0 ? DM_GAME_OPMODE : m, scale < 0 ? 3 : scale, w > 0 && h > 0 ? (int64_t)w << 16 | h : 0);
+    g_auto_open = 0; oe_state_set(m < 0 ? DM_GAME_OPMODE : m, scale < 0 ? 3 : scale, w > 0 && h > 0 ? (int64_t)w << 16 | h : 0, 0);
 }
 // The size the player chose for a game that draws below what its graphics scales give (DM_GRAPHICS_SIZE=<w>x<h>: the launcher passes its graphics_scale row's size; the in-game
 // panel sets it live with the scale, nxhost_graphics_set). No Horizon query answers it: only a game's own size gate reads it (android/mtf_size.c), and the gate never goes above the size the
@@ -340,15 +578,20 @@ HLE_FORCE("_ZN2nn2gs3sdk26SetGraphicsFrameLengthModeENS1_23GraphicsFrameLengthMo
     static int last = -1; if (mode != last) { LOGQ(hle, "gs: graphics frame length mode %d (0 auto, 1 30 fps, 2 60 fps, 3 120 fps)", mode); last = mode; }
 }
 HLE_FORCE("_ZN2nn2oe27GetDefaultDisplayResolutionEPiS1_", "default display resolution: 1920x1080 docked, 1280x720 handheld", void, h_oe_DefRes, int *w, int *h) {
-    int con = opmode() == 1; if (w) *w = con ? 1920 : 1280; if (h) *h = con ? 1080 : 720;
+    int con = dm_sizemode() == 1; if (w) *w = con ? 1920 : 1280; if (h) *h = con ? 1080 : 720;
 }
 HLE_FORCE("_ZN2nn2oe38GetDefaultDisplayResolutionChangeEventEPNS_2os11SystemEventE", "default display resolution change event: signalled when the operation mode changes",
           void, h_oe_DefResEv, void *ev) {
     hle_bind_system_event(ev, 1);   // auto-clear, as on a console: TryWaitSystemEvent takes the signal, so a game that polls it makes its window again once, not every frame
-    int n = atomic_load(&g_defres_n);
-    for (int i = 0; i < n; i++) if (g_defres_ev[i] == ev) return;
-    if (n < DEFRES_EV) { g_defres_ev[n] = ev; atomic_store(&g_defres_n, n + 1); }
+    uint64_t binding = hle_system_event_binding(ev); int slot = -1;
+    pthread_mutex_lock(&g_defres_lock);
+    for (int i = 0; i < DEFRES_EV; i++) {
+        if (g_defres[i].ev == ev) { slot = i; break; }
+        if (slot < 0 && (!g_defres[i].ev || hle_system_event_binding(g_defres[i].ev) != g_defres[i].binding)) slot = i;   // free, or its event is gone
+    }
+    if (slot >= 0) { g_defres[slot].ev = ev; g_defres[slot].binding = binding; }
     else LOG("[RED] oe: more than %d default display resolution change events; the later ones are not signalled", DEFRES_EV);
+    pthread_mutex_unlock(&g_defres_lock);
 }
 HLE_FORCE("_ZN2nn2oe40SendServerMaintenanceOverlayNotificationENS_4time9PosixTimeES2_", "server maintenance overlay (through am); the host has no system overlay", void, h_oe_MaintOverlay, int64_t a, int64_t b) { (void)a; (void)b; }
 // apm performance configurations: Normal 0x00010000 (CPU 1020 / GPU 384 / EMC 1600 MHz, the handheld default), Boost 0x00010001 (GPU 768 MHz, the docked default)
@@ -364,6 +607,9 @@ HLE_FORCE("_ZN2nn2oe33EnableAlbumImageTakenNotificationEv", "screenshot-taken no
 HLE_FORCE("_ZN2nn2oe24IsInStoreDemoModeEnabledEv", "retail store demo mode (through am); never", unsigned, h_oe_StoreDemo, void) { return 0; }
 HLE_FORCE("_ZN2nn2oe27SetPerformanceConfigurationENS0_15PerformanceModeEi", "set the CPU/GPU clock config; the host does not scale clocks", void, h_oe_SetPerfCfg, int mode, int cfg) {
     LOGQ(hle, "oe::SetPerformanceConfiguration mode=%d cfg=%#x (ignored)", mode, cfg);
+}
+HLE_FORCE("_ZN2nn2oe27SetPerformanceConfigurationEi", "set the CPU/GPU clock config of the current mode; the host does not scale clocks", void, h_oe_SetPerfCfgCur, int cfg) {
+    LOGQ(hle, "oe::SetPerformanceConfiguration cfg=%#x (ignored)", cfg);
 }
 
 // Scripted state changes (verify lifecycle / overheat downgrade / a graphics scale change without a window): DM_OE_SCRIPT="focus=3@10,focus=1@20,opmode=0@30,gscale=2@40" (second N;
@@ -385,8 +631,8 @@ static void *oe_script(void *arg) {
         if (due > now) usleep((useconds_t)((due - now) / 1000));
         if (!strcmp(key, "focus")) dm_focus_set(v);
         else if (!strcmp(key, "opmode")) dm_set_opmode(v);
-        else if (!strcmp(key, "gscale")) oe_state_set(-1, v < 0 ? 3 : v, -1);   // 0-2, or -1: follow the operation mode again
-        else if (!strcmp(key, "gsize")) oe_state_set(-1, -2, v > 0 ? (int64_t)(v * 16 / 9) << 16 | v : 0);   // a 16:9 graphics size by its height, 0: the game's own
+        else if (!strcmp(key, "gscale")) oe_state_set(-1, v < 0 ? 3 : v, -1, g_in_hand);   // 0-2, or -1: follow the operation mode again
+        else if (!strcmp(key, "gsize")) oe_state_set(-1, -2, v > 0 ? (int64_t)(v * 16 / 9) << 16 | v : 0, g_in_hand);   // a 16:9 graphics size by its height, 0: the game's own
         else if (!strcmp(key, "bg")) script_bg(v);
         else if (dm_render_script(key, v)) {}   // outh / rscale / quality: a render_cfg game's output height, render scale and graphics quality (hle_render.c)
         else die("DM_OE_SCRIPT unknown key '%s' (focus / opmode / gscale / gsize / bg / outh / rscale / quality)", key);
@@ -418,18 +664,30 @@ HLE_FORCE("_ZN2nn2oe25TryPopNotificationMessageEPj", "system notification queue;
 }
 // The blocking form (Link's Awakening pops on a thread of its own, main+0xfa1ff8): the SDK's version waits on the system event oe::Initialize would have created,
 // and the host's oe::Initialize is a no-op, so it aborted on an uninitialized event. Wait for the host queue instead, then take the message the Try path's way
-HLE_FORCE("_ZN2nn2oe22PopNotificationMessageEv", "system notification queue (blocking); waits on the host queue", uint32_t, h_oe_PopMsg, void) {
-    pthread_once(&g_oe_once, oe_script_start);   // DM_OE_SCRIPT also for games that only pop this way (Mario Kart 8 Deluxe): the wait below reaches the Try path only once a notification is queued
-    uint32_t m = 0;
+HLE_WAIT(mq_wait, uint32_t, void) {
+    regs[0] = regs[1] = 0;
+    uint32_t m;
     for (;;) {
-        pthread_mutex_lock(&g_mq_lock);
+        hle_wait_enter(regs);
         while (!g_mqn) {
             dm_thread_native_wait(1);
             pthread_cond_wait(&g_mq_cond, &g_mq_lock);
             dm_thread_native_wait(0);
         }
         pthread_mutex_unlock(&g_mq_lock);
-        if (h_oe_TryPopMsg(&m)) return m;   // another thread may have taken it in between: wait again
+        thr_svc_leave();
+        if (h_oe_TryPopMsg(&m)) return m;
+        pthread_mutex_lock(&g_mq_lock);
+    }
+}
+HLE_FORCE("_ZN2nn2oe22PopNotificationMessageEv", "system notification queue (blocking); waits on the host queue", uint32_t, h_oe_PopMsg, void) {
+    pthread_once(&g_oe_once, oe_script_start);   // DM_OE_SCRIPT also for games that only pop this way (Mario Kart 8 Deluxe): the wait below reaches the Try path only once a notification is queued
+    uint32_t m;
+    for (;;) {
+        pthread_mutex_lock(&g_mq_lock);
+        if (!g_mqn) { __attribute__((musttail)) return mq_wait(); }
+        pthread_mutex_unlock(&g_mq_lock);
+        if (h_oe_TryPopMsg(&m)) return m;
     }
 }
 HLE_FORCE("_ZN2nn2oe27GetNotificationMessageEventEv", "notification event: the host's auto-clear SystemEvent, signalled while the queue holds notifications", void *, h_oe_GetMsgEv, void) {
@@ -438,7 +696,7 @@ HLE_FORCE("_ZN2nn2oe27GetNotificationMessageEventEv", "notification event: the h
     return g_mq_ev;
 }
 // bool arguments: Switch callers do not extend them, declared as unsigned and only the low 8 bits are looked at
-HLE_FORCE("_ZN2nn2oe28SetResumeNotificationEnabledEb", "resume notification switch; the host expresses resume as focus notification 15", void, h_oe_SetResumeNtf, unsigned on) { (void)on; }
+HLE_FORCE("_ZN2nn2oe28SetResumeNotificationEnabledEb", "resume notification switch: message 16 when the game runs again after a suspension (dm_focus_set)", void, h_oe_SetResumeNtf, unsigned on) { g_ntf_resume = on & 0xff; }
 HLE_FORCE("_ZN2nn2oe42SetOperationModeChangedNotificationEnabledEb", "operation mode change notification switch", void, h_oe_SetOpModeNtf, unsigned on) { g_ntf_opmode = on & 0xff; }
 HLE_FORCE("_ZN2nn2oe44SetPerformanceModeChangedNotificationEnabledEb", "performance mode change notification switch", void, h_oe_SetPerfModeNtf, unsigned on) { g_ntf_perfmode = on & 0xff; }
 
@@ -482,8 +740,8 @@ static int dm_lang_code(const char *tag, char out[8]) {
 static int lang_listed(const char *list, const char *code) {
     size_t n = strlen(code);
     for (const char *p = list; *p; ) {
-        while (*p == ' ') p++;
-        const char *q = p; while (*q && *q != ' ') q++;
+        while (*p == ' ') p++;   // NOLINT(clang-analyzer-security.ArrayBound): both loops stop at the zero byte
+        const char *q = p; while (*q && *q != ' ') q++;   // NOLINT(clang-analyzer-security.ArrayBound): stops at the zero byte
         if ((size_t)(q - p) == n && !strncmp(p, code, n)) return 1;
         p = q;
     }
@@ -493,19 +751,32 @@ static int lang_listed(const char *list, const char *code) {
 // The language a console gives a game: oe::GetDesiredLanguage returns one of the languages in the game's control data (its NACP), never the system's own when the game does not list it. A game
 // handed a language it has no data for is on its own: Ocarina of Time, given Thai (the table of its message archives has THth, its romfs has no Mals/THth), crashed in its opening reading a resource
 // that was not there (null object, main+0xa7ec18; issue #290; phone check of the link open). DM_LANGS, which the launcher reads from the game's control data, names what the game ships; a profile's `languages` wins (a .nup from elsewhere has no control data). The nearest
-// listed one wins: the same language's other variant (en-GB for en-US, fr-CA for fr, es-419 for es, pt-BR for pt, the other Chinese script), else en-US, else en-GB, else the first of the list.
+// listed one in the console's order for that language wins, else the first of the list.
 // No list: no limit.
 // The profile's list is `list`; the language in `code` is replaced when the list does not have it. Returns 1 when it was replaced
 static int dm_lang_limit(const char *list, char code[8]) {
     if (!*list || lang_listed(list, code)) return 0;
-    static const char *const near[][2] = {{"en-US", "en-GB"}, {"en-GB", "en-US"}, {"fr", "fr-CA"}, {"fr-CA", "fr"}, {"es", "es-419"}, {"es-419", "es"}, {"pt", "pt-BR"}, {"pt-BR", "pt"},
-                                           {"zh-Hans", "zh-Hant"}, {"zh-Hant", "zh-Hans"}};
-    const char *pick = NULL;
-    for (unsigned i = 0; i < sizeof near / sizeof *near && !pick; i++) if (!strcmp(code, near[i][0]) && lang_listed(list, near[i][1])) pick = near[i][1];
-    if (!pick && lang_listed(list, "en-US")) pick = "en-US";
-    if (!pick && lang_listed(list, "en-GB")) pick = "en-GB";
-    char first[8] = {0};
-    if (!pick) { size_t n = strcspn(list + strspn(list, " "), " "); memcpy(first, list + strspn(list, " "), n < 7 ? n : 7); pick = first; }
+    // The order for each language, the player's own first (ns' lists as yuzu worked them out, src/core/hle/service/ns/language.cpp, GPL-3.0-or-later; not checked on a console). A European gets British English
+    // before American; every other language comes before the first of the game's list. Brazilian Portuguese is only in its own list: elsewhere it is that first one
+    static const char *const order[] = {
+        "en-US en-GB es-419 fr-CA fr de es it nl pt ru ja zh-Hans zh-Hant ko pl th", "en-GB en-US fr de es it nl pt ru es-419 fr-CA ja zh-Hans zh-Hant ko pl th",
+        "ja en-US en-GB es-419 fr-CA fr de es it nl pt ru zh-Hans zh-Hant ko pl th", "fr fr-CA en-GB en-US de es it nl pt ru es-419 ja zh-Hans zh-Hant ko pl th",
+        "de en-GB en-US fr es it nl pt ru es-419 fr-CA ja zh-Hans zh-Hant ko pl th", "es-419 es en-US en-GB pt fr-CA fr it de nl ru ja zh-Hans zh-Hant ko pl th",
+        "es es-419 en-GB en-US fr de it nl pt ru fr-CA ja zh-Hans zh-Hant ko pl th", "it en-GB en-US fr de es nl pt ru es-419 fr-CA ja zh-Hans zh-Hant ko pl th",
+        "nl en-GB en-US fr de es it pt ru es-419 fr-CA ja zh-Hans zh-Hant ko pl th", "fr-CA fr en-US en-GB es-419 es de it nl pt ru ja zh-Hans zh-Hant ko pl th",
+        "pt pt-BR en-GB en-US fr de es it nl ru es-419 fr-CA ja zh-Hans zh-Hant ko pl th", "ru en-GB en-US fr de es it nl pt es-419 fr-CA ja zh-Hans zh-Hant ko pl th",
+        "ko en-US en-GB es-419 fr-CA fr de es it nl pt ru ja zh-Hans zh-Hant pl th", "zh-Hant zh-Hans en-US en-GB ja es-419 fr-CA fr de es it nl pt ru ko pl th",
+        "zh-Hans zh-Hant en-US en-GB ja es-419 fr-CA fr de es it nl pt ru ko pl th", "pt-BR pt es-419 en-US en-GB ja fr de es it nl fr-CA ru ko zh-Hans zh-Hant pl th",
+        "th en-US en-GB ja fr de es it nl fr-CA ru ko zh-Hans zh-Hant pl", "pl en-US en-GB ja fr de es it nl fr-CA ru ko zh-Hans zh-Hant th"};
+    char pick[8] = {0}; size_t own = strlen(code);
+    for (unsigned i = 0; i < sizeof order / sizeof *order && !*pick; i++) {
+        if (strncmp(order[i], code, own) || order[i][own] != ' ') continue;
+        for (const char *p = order[i]; *p && !*pick; p += strspn(p, " ")) {
+            size_t n = strcspn(p, " "); char c[8] = {0}; memcpy(c, p, n < 7 ? n : 7);
+            if (lang_listed(list, c)) memcpy(pick, c, 8);
+            p += n; }
+    }
+    if (!*pick) { const char *f = list + strspn(list, " "); size_t n = strcspn(f, " "); memcpy(pick, f, n < 7 ? n : 7); }
     memset(code, 0, 8); strncpy(code, pick, 7);
     return 1;
 }
@@ -555,3 +826,42 @@ HLE_FORCE("_ZN2nn2oe17GetPseudoDeviceIdEPNS_4util4UuidE", "pseudo device ID; a f
     static const uint8_t k[16] = {0x78, 0x62, 0x6c, 0x00, 0x53, 0x57, 0x4e, 0x41, 0x54, 0x49, 0x56, 0x45, 0x31, 0x30, 0x30, 0x31};
     memcpy(uuid, k, 16);
 }
+
+HLE_FORCE("_ZN2nn2oe40SendServerMaintenanceOverlayNotificationENS_4time9PosixTimeE", "server maintenance overlay without an end time; the host has no system overlay", void, h_oe_MaintOverlay1, int64_t a) { (void)a; }
+
+// ---- Calls that reach the am services through the SDK's own code: the host opens none, so each of these read a null object ----
+// Sections and switches of system features the host does not have (the recording of the last 30 seconds, HOME and capture button handling, auto-dimming, the TV's power, wireless priority): nothing to do
+#define OE_NOTHING(mangled, cname) HLE_FORCE(mangled, "a system feature the host does not have (through am): nothing to do", void, cname, void) {}
+OE_NOTHING("_ZN2nn2oe25BeginMediaPlaybackSectionEv", h_oe_No_BeginMediaPlaybackSection)
+OE_NOTHING("_ZN2nn2oe23EndMediaPlaybackSectionEv", h_oe_No_EndMediaPlaybackSection)
+OE_NOTHING("_ZN2nn2oe22PauseGamePlayRecordingEv", h_oe_No_PauseGamePlayRecording)
+OE_NOTHING("_ZN2nn2oe24RestartGamePlayRecordingEv", h_oe_No_RestartGamePlayRecording)
+OE_NOTHING("_ZN2nn2oe35BeginBlockingHomeButtonShortPressedEv", h_oe_No_BeginBlockingHomeButtonShortPressed)
+OE_NOTHING("_ZN2nn2oe35BeginBlockingHomeButtonShortPressedENS_8TimeSpanE", h_oe_No_BeginBlockingHomeButtonShortPressedFor)
+OE_NOTHING("_ZN2nn2oe33EndBlockingHomeButtonShortPressedEv", h_oe_No_EndBlockingHomeButtonShortPressed)
+OE_NOTHING("_ZN2nn2oe38BeginHandlingCaptureButtonShortPressedEv", h_oe_No_BeginHandlingCaptureButtonShortPressed)
+OE_NOTHING("_ZN2nn2oe36EndHandlingCaptureButtonShortPressedEv", h_oe_No_EndHandlingCaptureButtonShortPressed)
+OE_NOTHING("_ZN2nn2oe18ReportUserIsActiveEv", h_oe_No_ReportUserIsActive)
+OE_NOTHING("_ZN2nn2oe26ReportUserIsActiveInternalEv", h_oe_No_ReportUserIsActiveInternal)
+OE_NOTHING("_ZN2nn2oe20SetAudioOutputPolicyENS0_17AudioOutputPolicyE", h_oe_No_SetAudioOutputPolicy)
+OE_NOTHING("_ZN2nn2oe21SetExpectedThemeColorENS0_14ThemeColorTypeE", h_oe_No_SetExpectedThemeColor)
+OE_NOTHING("_ZN2nn2oe23SetWirelessPriorityModeENS0_20WirelessPriorityModeE", h_oe_No_SetWirelessPriorityMode)
+OE_NOTHING("_ZN2nn2oe27SetTvPowerStateMatchingModeENS0_24TvPowerStateMatchingModeE", h_oe_No_SetTvPowerStateMatchingMode)
+OE_NOTHING("_ZN2nn2oe31SetRtcModeChangedMessageEnabledEb", h_oe_No_SetRtcModeChangedMessageEnabled)
+OE_NOTHING("_ZN2nn2oe20SetupGpuErrorHandlerEv", h_oe_No_SetupGpuErrorHandler)
+OE_NOTHING("_ZN2nn2oe29SetDelayTimeToAbortOnGpuErrorENS_8TimeSpanE", h_oe_No_SetDelayTimeToAbortOnGpuError)
+OE_NOTHING("_ZN2nn2oe33SuppressDisablingSleepTemporarilyENS_8TimeSpanE", h_oe_No_SuppressDisablingSleepTemporarily)
+OE_NOTHING("_ZN2nn2oe20NotifyRunningForTestEv", h_oe_No_NotifyRunningForTest)
+HLE_FORCE("_ZN2nn2oe38SetHidInputMagnificationForApplicationERKNS0_10LayoutRectE", "input magnification: the front end maps touches to the whole picture", void, h_oe_HidMagnify, const void *rect) { (void)rect; }
+#define OE_ANSWER(mangled, cname, why, v) HLE_FORCE(mangled, why, unsigned, cname, void) { return v; }
+OE_ANSWER("_ZN2nn2oe28IsGamePlayRecordingSupportedEv", h_oe_RecSupported, "recording of the last 30 seconds: not supported", 0)
+OE_ANSWER("_ZN2nn2oe27IsApplicationLicenseLimitedEv", h_oe_LicLimited, "trial license: never, the game is the full one", 0)
+OE_ANSWER("_ZN2nn2oe32GetLimitedApplicationLicenseTypeEv", h_oe_LicType, "trial license: none", 0)
+OE_ANSWER("_ZN2nn2oe14IsSleepEnabledEv", h_oe_SleepOn, "console sleep: enabled, as a console's default", 1)
+OE_ANSWER("_ZN2nn2oe26IsDisablingSleepSuppressedEv", h_oe_SleepSupp, "sleep suppression: none", 0)
+HLE_FORCE("_ZN2nn2oe15ExitApplicationEv", "the game's own exit: the host ends cleanly; never returns", void, h_oe_Exit, void) {
+    LOG("oe::ExitApplication: the game ends itself");
+    kill(getpid(), SIGTERM);
+    for (;;) pause();   // as RequestToRelaunchApplication
+}
+HLE_FORCE("_ZN2nn2oe17GetDeviceNickNameEPNS0_14DeviceNickNameE", "the console's name (set:sys), 128 bytes of UTF-8", void, h_oe_NickName, char *name) { memset(name, 0, 128); strcpy(name, "Nintendo Switch"); }

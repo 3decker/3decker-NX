@@ -21,8 +21,18 @@ int main(void) {
     CHECK(h_fr_UpInit(presence, uid) == RES_OK, "UserPresence::Initialize succeeds");
     CHECK(h_fr_UpDesc(presence, "in game") == RES_OK, "UserPresence::SetDescription succeeds");
     CHECK(h_fr_UpCommit(presence) == RES_OK, "UserPresence::Commit succeeds");
-    CHECK(h_fr_NqInit(presence, uid) == RES_FAIL, "NotificationQueue::Initialize still fails");
+    CHECK(h_fr_NqInit(presence, uid) == RES_OK && h_fr_NqInit0(presence) == RES_OK && h_fr_NqClear(presence) == RES_OK, "NotificationQueue opens empty");
     CHECK(h_fr_OpenSession(uid) == RES_FAIL, "DeclareOpenOnlinePlaySession still fails");
+    // The forms without a Uid and the blocked user list: a request fails, an availability query succeeds and says no
+    static const char *const fail1[] = {"_ZN2nn7friends25EnsureFriendListAvailableEPNS0_12AsyncContextE", "_ZN2nn7friends30EnsureBlockedUserListAvailableEPNS0_12AsyncContextE",
+        "_ZN2nn7friends30EnsureBlockedUserListAvailableEPNS0_12AsyncContextERKNS_7account3UidE", "_ZN2nn7friends28DeclareOpenOnlinePlaySessionEv", "_ZN2nn7friends29DeclareCloseOnlinePlaySessionEv"};
+    for (size_t i = 0; i < sizeof fail1 / sizeof *fail1; i++) { Result (*f)(void *, const void *) = hook(fail1[i]); if (f) CHECK(f(presence, uid) == RES_FAIL, "fails at once"); }
+    static const char *const avail[] = {"_ZN2nn7friends27CheckFriendListAvailabilityEPb", "_ZN2nn7friends32CheckBlockedUserListAvailabilityEPb", "_ZN2nn7friends32CheckBlockedUserListAvailabilityEPbRKNS_7account3UidE"};
+    for (size_t i = 0; i < sizeof avail / sizeof *avail; i++) {
+        uint8_t out[2] = {0xa5, 0xa5}; Result (*f)(uint8_t *, const void *) = hook(avail[i]);
+        if (f) CHECK(f(out, uid) == RES_OK && out[0] == 0 && out[1] == 0xa5, "unavailable, one byte written");
+    }
+    CHECK(h_fr_UpInit0(presence) == RES_OK, "UserPresence::Initialize without a Uid succeeds");
     // Resolve the actual takeovers: a missing or misspelled overload would run the SDK's friends client instead (PR #2162).
     Result (*key_uid)(void *, const void *, int) = hook("_ZN2nn7friends29GetPlayHistoryRegistrationKeyEPNS0_26PlayHistoryRegistrationKeyERKNS_7account3UidEb");
     Result (*key_no_uid)(void *, int) = hook("_ZN2nn7friends29GetPlayHistoryRegistrationKeyEPNS0_26PlayHistoryRegistrationKeyEb");

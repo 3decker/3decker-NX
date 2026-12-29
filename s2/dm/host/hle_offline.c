@@ -3,6 +3,9 @@
 // Return convention as in hle_friends.c: Result returns RES_FAIL ("saved / submitted" kinds return RES_OK so the game does not retry); bool returns false; events get a bound SystemEvent that never fires.
 #include "hle.h"
 #include "hle_coop.h"
+#include <errno.h>
+#include <sys/stat.h>
+#include <time.h>
 
 static _Alignas(16) uint8_t g_ev_ldn[0x100];
 
@@ -29,67 +32,71 @@ HLE_FORCE("_ZN2nn5prepo27AddInternetConnectionStatusEPNS0_10PlayReportEPKcS4_S4_
 HLE_FORCE("_ZN2nn5prepo28RequestImmediateTransmissionEv", "telemetry immediate upload; nothing is sent, reports success", Result, h_prepo_Tx, void) { return RES_OK; }
 
 // ---------- ldn: local wireless. With a co-op node (DM_COOP set, hle_coop.c) the calls are the portable co-op module's; without, as before: initialization fails, state is always "none" ----------
+// Without the co-op module Initialize answers 2203-0022, one of the failures it gives on a console, and everything after it 2203-0037, not initialized (SwitchBrew, Error codes, LDN). The general failure given before is a code of another
+// module, which no game expects from here
+#define LDN_OFF (203 | 22 << 9)
+#define LDN_NOT_INITIALIZED (203 | 37 << 9)
 #define LDN_N coop_node *cn = dm_coop_node()
-HLE_FORCE("_ZN2nn3ldn10InitializeEv", "local wireless: the co-op module's (DM_COOP), else cut: initialization fails", Result, h_ldn_Init, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_initialize(cn) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn10InitializeEv", "local wireless: the co-op module's (DM_COOP), else cut: initialization fails", Result, h_ldn_Init, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_initialize(cn) : (int64_t)(LDN_OFF); dm_coop_trace(__func__, r_); return r_; }
 HLE_FORCE("_ZN2nn3ldn8FinalizeEv", "local wireless: the co-op module's, else cut", void, h_ldn_Fini, void) { LDN_N; dm_coop_trace(__func__, 0); if (cn) coop_ldn_finalize(cn); dm_coop_set_event(NULL); }
 HLE_FORCE("_ZN2nn3ldn8GetStateEv", "local wireless: the co-op module's state, else 0 (none)", int, h_ldn_State, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_state(cn) : (int64_t)(0); dm_coop_trace(__func__, r_); return r_; }
 HLE_FORCE("_ZN2nn3ldn22AttachStateChangeEventEPNS_2os15SystemEventTypeE", "local wireless state event: bound; signalled by the co-op module's state changes, never otherwise", void, h_ldn_Attach, void *ev) { hle_bind_system_event(ev, 0); dm_coop_set_event(ev); (void)g_ev_ldn; dm_coop_trace(__func__, 0); }
-HLE_FORCE("_ZN2nn3ldn11OpenStationEv", "local wireless: the co-op module's, else cut", Result, h_ldn_OpenSta, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_open_station(cn) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn12CloseStationEv", "local wireless: the co-op module's, else cut", Result, h_ldn_CloseSta, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_close_station(cn) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn15OpenAccessPointEv", "local wireless: the co-op module's, else cut", Result, h_ldn_OpenAp, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_open_ap(cn) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn16CloseAccessPointEv", "local wireless: the co-op module's, else cut", Result, h_ldn_CloseAp, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_close_ap(cn) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn10DisconnectEv", "local wireless: the co-op module's, else cut", Result, h_ldn_Disc, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_disconnect(cn) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn14DestroyNetworkEv", "local wireless: the co-op module's, else cut", Result, h_ldn_Destroy, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_destroy_network(cn) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn11OpenStationEv", "local wireless: the co-op module's, else cut", Result, h_ldn_OpenSta, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_open_station(cn) : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn12CloseStationEv", "local wireless: the co-op module's, else cut", Result, h_ldn_CloseSta, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_close_station(cn) : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn15OpenAccessPointEv", "local wireless: the co-op module's, else cut", Result, h_ldn_OpenAp, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_open_ap(cn) : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn16CloseAccessPointEv", "local wireless: the co-op module's, else cut", Result, h_ldn_CloseAp, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_close_ap(cn) : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn10DisconnectEv", "local wireless: the co-op module's, else cut", Result, h_ldn_Disc, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_disconnect(cn) : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn14DestroyNetworkEv", "local wireless: the co-op module's, else cut", Result, h_ldn_Destroy, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_destroy_network(cn) : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
 HLE_FORCE("_ZN2nn3ldn4ScanEPNS0_11NetworkInfoEPiiRKNS0_10ScanFilterEi", "local wireless scan: the co-op module's, else cut: 0 found", Result, h_ldn_Scan, void *out, int *n, int max, const void *f, int ch) {
-    LDN_N; dm_coop_trace(__func__, cn ? 1 : 0); if (cn) return coop_ldn_scan(cn, out, n, max, f, ch); if (n) *n = 0; return RES_FAIL; }
-HLE_FORCE("_ZN2nn3ldn11ScanPrivateEPNS0_11NetworkInfoEPiiRKNS0_10ScanFilterEi", "local wireless scan (cut): 0 found", Result, h_ldn_ScanP, void *out, int *n, int max, const void *f, int ch) { (void)out; (void)max; (void)f; (void)ch; if (n) *n = 0; return RES_FAIL; }
+    LDN_N; dm_coop_trace(__func__, cn ? 1 : 0); if (cn) return coop_ldn_scan(cn, out, n, max, f, ch); if (n) *n = 0; return LDN_NOT_INITIALIZED; }
+HLE_FORCE("_ZN2nn3ldn11ScanPrivateEPNS0_11NetworkInfoEPiiRKNS0_10ScanFilterEi", "local wireless scan (cut): 0 found", Result, h_ldn_ScanP, void *out, int *n, int max, const void *f, int ch) { (void)out; (void)max; (void)f; (void)ch; if (n) *n = 0; return LDN_NOT_INITIALIZED; }
 HLE_FORCE("_ZN2nn3ldn13CreateNetworkERKNS0_13NetworkConfigERKNS0_14SecurityConfigERKNS0_10UserConfigE", "local wireless: the co-op module's, else cut", Result, h_ldn_Create,
-          const void *a, const void *b, const void *c) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_create_network(cn, a, b, c) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+          const void *a, const void *b, const void *c) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_create_network(cn, a, b, c) : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
 HLE_FORCE("_ZN2nn3ldn20CreateNetworkPrivateERKNS0_13NetworkConfigERKNS0_14SecurityConfigERKNS0_17SecurityParameterERKNS0_10UserConfigEiPKNS0_12AddressEntryE", "local wireless (cut)",
-          Result, h_ldn_CreateP, const void *a, const void *b, const void *c, const void *d, int n, const void *e) { (void)a; (void)b; (void)c; (void)d; (void)n; (void)e; return RES_FAIL; }
+          Result, h_ldn_CreateP, const void *a, const void *b, const void *c, const void *d, int n, const void *e) { (void)a; (void)b; (void)c; (void)d; (void)n; (void)e; return LDN_NOT_INITIALIZED; }
 HLE_FORCE("_ZN2nn3ldn7ConnectERKNS0_11NetworkInfoERKNS0_14SecurityConfigERKNS0_10UserConfigEiNS0_13ConnectOptionE", "local wireless: the co-op module's, else cut", Result, h_ldn_Connect,
-          const void *a, const void *b, const void *c, int v, int o) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_connect(cn, a, b, c, v, o) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+          const void *a, const void *b, const void *c, int v, int o) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_connect(cn, a, b, c, v, o) : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
 HLE_FORCE("_ZN2nn3ldn14ConnectPrivateERKNS0_13NetworkConfigERKNS0_14SecurityConfigERKNS0_17SecurityParameterERKNS0_10UserConfigEiNS0_13ConnectOptionE", "local wireless (cut)",
-          Result, h_ldn_ConnectP, const void *a, const void *b, const void *c, const void *d, int v, int o) { (void)a; (void)b; (void)c; (void)d; (void)v; (void)o; return RES_FAIL; }
-HLE_FORCE("_ZN2nn3ldn14GetNetworkInfoEPNS0_11NetworkInfoE", "local wireless: the co-op module's, else cut", Result, h_ldn_NetInfo, void *o) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_network_info(cn, o) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+          Result, h_ldn_ConnectP, const void *a, const void *b, const void *c, const void *d, int v, int o) { (void)a; (void)b; (void)c; (void)d; (void)v; (void)o; return LDN_NOT_INITIALIZED; }
+HLE_FORCE("_ZN2nn3ldn14GetNetworkInfoEPNS0_11NetworkInfoE", "local wireless: the co-op module's, else cut", Result, h_ldn_NetInfo, void *o) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_network_info(cn, o) : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+// The older Connect without the option, and the newer GetNetworkInfo with what changed at each node since the last call (nothing is kept: 0)
+HLE_FORCE("_ZN2nn3ldn7ConnectERKNS0_11NetworkInfoERKNS0_14SecurityConfigERKNS0_10UserConfigEi", "local wireless: the co-op module's, else cut", Result, h_ldn_Connect4, const void *a, const void *b, const void *c, int v) { return h_ldn_Connect(a, b, c, v, 0); }
 HLE_FORCE("_ZN2nn3ldn14GetIpv4AddressEPNS0_11Ipv4AddressEPNS0_10SubnetMaskE", "local wireless: the co-op module's, else cut", Result, h_ldn_Ip, uint32_t *a, uint32_t *m) {
-    LDN_N; if (cn) return coop_ldn_ipv4(cn, a, m); if (a) *a = 0; if (m) *m = 0; return RES_FAIL; }
-HLE_FORCE("_ZN2nn3ldn20GetSecurityParameterEPNS0_17SecurityParameterE", "local wireless: the co-op module's, else cut", Result, h_ldn_SecPrm, void *o) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_security_parameter(cn, o) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn16SetAdvertiseDataEPKvm", "local wireless: the co-op module's, else cut", Result, h_ldn_Adv, const void *d, uint64_t n) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_set_advertise(cn, d, n) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+    LDN_N; if (cn) return coop_ldn_ipv4(cn, a, m); if (a) *a = 0; if (m) *m = 0; return LDN_NOT_INITIALIZED; }
+HLE_FORCE("_ZN2nn3ldn20GetSecurityParameterEPNS0_17SecurityParameterE", "local wireless: the co-op module's, else cut", Result, h_ldn_SecPrm, void *o) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_security_parameter(cn, o) : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn16SetAdvertiseDataEPKvm", "local wireless: the co-op module's, else cut", Result, h_ldn_Adv, const void *d, uint64_t n) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_set_advertise(cn, d, n) : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
 HLE_FORCE("_ZN2nn3ldn19GetDisconnectReasonEv", "local wireless: the co-op module's, else 0", int, h_ldn_DiscReason, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_disconnect_reason(cn) : (int64_t)(0); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn20AddAcceptFilterEntryENS0_10MacAddressE", "local wireless (cut; the co-op module accepts every station)", Result, h_ldn_Filter, uint64_t mac) { (void)mac; return RES_FAIL; }
-HLE_FORCE("_ZN2nn3ldn22SetStationAcceptPolicyENS0_12AcceptPolicyE", "local wireless: the co-op module's, else cut", Result, h_ldn_Policy, int p) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_set_accept_policy(cn, p) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn6RejectENS0_11Ipv4AddressE", "local wireless: the co-op module's, else cut", Result, h_ldn_Reject, uint32_t a) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_reject(cn, a) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn16GetNetworkConfigEPNS0_13NetworkConfigE", "local wireless: the co-op module's, else cut", Result, h_ldn_NetCfg, void *o) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_network_config(cn, o) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn20AddAcceptFilterEntryENS0_10MacAddressE", "local wireless (cut; the co-op module accepts every station)", Result, h_ldn_Filter, uint64_t mac) { (void)mac; return LDN_NOT_INITIALIZED; }
+HLE_FORCE("_ZN2nn3ldn22SetStationAcceptPolicyENS0_12AcceptPolicyE", "local wireless: the co-op module's, else cut", Result, h_ldn_Policy, int p) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_set_accept_policy(cn, p) : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn6RejectENS0_11Ipv4AddressE", "local wireless: the co-op module's, else cut", Result, h_ldn_Reject, uint32_t a) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_reject(cn, a) : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn16GetNetworkConfigEPNS0_13NetworkConfigE", "local wireless: the co-op module's, else cut", Result, h_ldn_NetCfg, void *o) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_network_config(cn, o) : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
 // How the console's radio is shared with its wireless controllers while the LDN runs: nothing to set here. Unhooked it reaches the SDK's own call, whose service object only the SDK's
 // Initialize makes (hooked above): a null read (Super Smash Bros. Ultimate calls it right after Initialize)
 HLE_FORCE("_ZN2nn3ldn32SetWirelessControllerRestrictionENS0_29WirelessControllerRestrictionE", "local wireless: wireless controllers alongside it; nothing to set, reports success with the co-op module, else cut", Result, h_ldn_WlCtl, int r) {
-    LDN_N; (void)r; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+    LDN_N; (void)r; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
 // The SDK's other forms of the calls above. Each one reads the service object of the SDK's own Initialize too: unhooked, a null read (It Takes Two reads the NetworkInfo with the node
 // changes while it looks for a nearby player: sdk+0x2fa2c4, report #681). NodeLatestUpdate is 8 bytes, the change in the first
 HLE_FORCE("_ZN2nn3ldn14GetNetworkInfoEPNS0_11NetworkInfoEPNS0_16NodeLatestUpdateEi", "local wireless, with the node changes since the last call: the co-op module's with no change reported, else cut", Result, h_ldn_NetInfoUpd,
-          void *o, void *u, int max) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_network_info(cn, o) : (int64_t)(RES_FAIL); if (cn && u && max > 0) memset(u, 0, (size_t)(max < 8 ? max : 8) * 8); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn7ConnectERKNS0_11NetworkInfoERKNS0_14SecurityConfigERKNS0_10UserConfigEi", "local wireless: the co-op module's, else cut", Result, h_ldn_Connect4,
-          const void *a, const void *b, const void *c, int v) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_connect(cn, a, b, c, v, 1) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }   // 1: the option the SDK gives when the game names none
+          void *o, void *u, int max) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_network_info(cn, o) : (int64_t)(LDN_NOT_INITIALIZED); if (cn && u && max > 0) memset(u, 0, (size_t)(max < 8 ? max : 8) * 8); dm_coop_trace(__func__, r_); return r_; }
 HLE_FORCE("_ZN2nn3ldn14ConnectPrivateERKNS0_13NetworkConfigERKNS0_14SecurityConfigERKNS0_17SecurityParameterERKNS0_10UserConfigEi", "local wireless (cut)",
-          Result, h_ldn_ConnectP5, const void *a, const void *b, const void *c, const void *d, int v) { (void)a; (void)b; (void)c; (void)d; (void)v; return RES_FAIL; }
+          Result, h_ldn_ConnectP5, const void *a, const void *b, const void *c, const void *d, int v) { (void)a; (void)b; (void)c; (void)d; (void)v; return LDN_NOT_INITIALIZED; }
 HLE_FORCE("_ZN2nn3ldn20AddAcceptFilterEntryERKNS0_8NodeInfoE", "local wireless (cut; the co-op module accepts every station)", Result, h_ldn_FilterN,
-          const void *nd) { (void)nd; return RES_FAIL; }
-HLE_FORCE("_ZN2nn3ldn17ClearAcceptFilterEv", "local wireless: the filter is always empty with the co-op module, else cut", Result, h_ldn_FilterClr, void) { LDN_N; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+          const void *nd) { (void)nd; return LDN_NOT_INITIALIZED; }
+HLE_FORCE("_ZN2nn3ldn17ClearAcceptFilterEv", "local wireless: the filter is always empty with the co-op module, else cut", Result, h_ldn_FilterClr, void) { LDN_N; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
 HLE_FORCE("_ZN2nn3ldn38SetBluetoothAudioDeviceConnectableModeENS0_35BluetoothAudioDeviceConnectableModeE", "local wireless: Bluetooth audio alongside it; nothing to set, reports success with the co-op module, else cut",
-          Result, h_ldn_BtAudio, int m) { LDN_N; (void)m; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+          Result, h_ldn_BtAudio, int m) { LDN_N; (void)m; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
 // SDK 20's additions, which read the same service object: the radio's power, protocol, channel and sharing have nothing to set here; action frames (raw frames between consoles) are
 // not carried by the co-op module, so they always fail
-HLE_FORCE("_ZN2nn3ldn10SetTxPowerEi", "local wireless: radio power; nothing to set, reports success with the co-op module, else cut", Result, h_ldn_TxPow, int p) { LDN_N; (void)p; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn12ResetTxPowerEv", "local wireless: radio power; nothing to set, reports success with the co-op module, else cut", Result, h_ldn_TxPowClr, void) { LDN_N; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn11SetProtocolENS0_8ProtocolE", "local wireless: radio protocol; nothing to set, reports success with the co-op module, else cut", Result, h_ldn_Proto, int p) { LDN_N; (void)p; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn14SetHomeChannelEi", "local wireless: home channel; nothing to set, reports success with the co-op module, else cut", Result, h_ldn_HomeCh, int ch) { LDN_N; (void)ch; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn22SetWirelessAudioPolicyENS_4util7BitPackIjNS0_24WirelessAudioPolicyFieldEEE", "local wireless: wireless audio alongside it; nothing to set, reports success with the co-op module, else cut", Result, h_ldn_AudPol, uint32_t p) { LDN_N; (void)p; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn27SetWirelessControllerPolicyENS_4util7BitPackIjNS0_29WirelessControllerPolicyFieldEEE", "local wireless: wireless controllers alongside it; nothing to set, reports success with the co-op module, else cut", Result, h_ldn_CtlPol, uint32_t p) { LDN_N; (void)p; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
-HLE_FORCE("_ZN2nn3ldn17EnableActionFrameERKNS0_19ActionFrameSettingsE", "local wireless action frames (cut)", Result, h_ldn_AfOn, const void *s) { (void)s; dm_coop_trace(__func__, RES_FAIL); return RES_FAIL; }
-HLE_FORCE("_ZN2nn3ldn18DisableActionFrameEv", "local wireless action frames (cut)", Result, h_ldn_AfOff, void) { dm_coop_trace(__func__, RES_FAIL); return RES_FAIL; }
-HLE_FORCE("_ZN2nn3ldn15SendActionFrameENS0_10MacAddressES1_PKvmiNS_4util10BitFlagSetILi32ENS0_11MessageFlagEEE", "local wireless action frames (cut)", Result, h_ldn_AfSend, uint64_t to, uint64_t bss, const void *d, uint64_t n, int ch, uint32_t fl) { (void)to; (void)bss; (void)d; (void)n; (void)ch; (void)fl; dm_coop_trace(__func__, RES_FAIL); return RES_FAIL; }
-HLE_FORCE("_ZN2nn3ldn15RecvActionFrameEPvPmPNS0_10MacAddressES4_PiS5_mNS_4util10BitFlagSetILi32ENS0_11MessageFlagEEE", "local wireless action frames (cut)", Result, h_ldn_AfRecv, void *d, uint64_t *got, void *from, void *bss, int *ch, int *rssi, uint64_t cap, uint32_t fl) { (void)d; (void)from; (void)bss; (void)ch; (void)rssi; (void)cap; (void)fl; if (got) *got = 0; dm_coop_trace(__func__, RES_FAIL); return RES_FAIL; }
+HLE_FORCE("_ZN2nn3ldn10SetTxPowerEi", "local wireless: radio power; nothing to set, reports success with the co-op module, else cut", Result, h_ldn_TxPow, int p) { LDN_N; (void)p; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn12ResetTxPowerEv", "local wireless: radio power; nothing to set, reports success with the co-op module, else cut", Result, h_ldn_TxPowClr, void) { LDN_N; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn11SetProtocolENS0_8ProtocolE", "local wireless: radio protocol; nothing to set, reports success with the co-op module, else cut", Result, h_ldn_Proto, int p) { LDN_N; (void)p; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn14SetHomeChannelEi", "local wireless: home channel; nothing to set, reports success with the co-op module, else cut", Result, h_ldn_HomeCh, int ch) { LDN_N; (void)ch; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn22SetWirelessAudioPolicyENS_4util7BitPackIjNS0_24WirelessAudioPolicyFieldEEE", "local wireless: wireless audio alongside it; nothing to set, reports success with the co-op module, else cut", Result, h_ldn_AudPol, uint32_t p) { LDN_N; (void)p; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn27SetWirelessControllerPolicyENS_4util7BitPackIjNS0_29WirelessControllerPolicyFieldEEE", "local wireless: wireless controllers alongside it; nothing to set, reports success with the co-op module, else cut", Result, h_ldn_CtlPol, uint32_t p) { LDN_N; (void)p; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(LDN_NOT_INITIALIZED); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn17EnableActionFrameERKNS0_19ActionFrameSettingsE", "local wireless action frames (cut)", Result, h_ldn_AfOn, const void *s) { (void)s; dm_coop_trace(__func__, LDN_NOT_INITIALIZED); return LDN_NOT_INITIALIZED; }
+HLE_FORCE("_ZN2nn3ldn18DisableActionFrameEv", "local wireless action frames (cut)", Result, h_ldn_AfOff, void) { dm_coop_trace(__func__, LDN_NOT_INITIALIZED); return LDN_NOT_INITIALIZED; }
+HLE_FORCE("_ZN2nn3ldn15SendActionFrameENS0_10MacAddressES1_PKvmiNS_4util10BitFlagSetILi32ENS0_11MessageFlagEEE", "local wireless action frames (cut)", Result, h_ldn_AfSend, uint64_t to, uint64_t bss, const void *d, uint64_t n, int ch, uint32_t fl) { (void)to; (void)bss; (void)d; (void)n; (void)ch; (void)fl; dm_coop_trace(__func__, LDN_NOT_INITIALIZED); return LDN_NOT_INITIALIZED; }
+HLE_FORCE("_ZN2nn3ldn15RecvActionFrameEPvPmPNS0_10MacAddressES4_PiS5_mNS_4util10BitFlagSetILi32ENS0_11MessageFlagEEE", "local wireless action frames (cut)", Result, h_ldn_AfRecv, void *d, uint64_t *got, void *from, void *bss, int *ch, int *rssi, uint64_t cap, uint32_t fl) { (void)d; (void)from; (void)bss; (void)ch; (void)rssi; (void)cap; (void)fl; if (got) *got = 0; dm_coop_trace(__func__, LDN_NOT_INITIALIZED); return LDN_NOT_INITIALIZED; }
 
 // ---------- bluetooth: BLE (Pokémon Violet 3.0.1 at boot, likely its Pokémon GO Plus + support). InitializeBle connects to bt and btm:u (an SDK abort without them); the host has no radio:
 // events never fire, scans find nothing, so the GATT calls after a connect are never reached ----------
@@ -128,6 +135,15 @@ HLE_FORCE("_ZN2nn6socket8RecvFromEiPvmiP8sockaddrPj", "offline (cut)", long, h_s
 HLE_FORCE("_ZN2nn6socket11GetAddrInfoEPKcS2_PK8addrinfoPPS3_", "name resolution (cut): EAI_FAIL", int, h_sk_Gai2, const char *h, const char *s, const void *hint, void **res) { (void)hint; NET_TRACE("socket::GetAddrInfo \"%.80s\" \"%.20s\" -> EAI_FAIL", h ? h : "(null)", s ? s : "(null)"); if (res) *res = NULL; return SK_EAI_FAIL; }
 HLE_FORCE("_ZN2nn6socket12FreeAddrInfoEP8addrinfo", "pairs with GetAddrInfo (cut)", void, h_sk_FreeAi2, void *ai) { (void)ai; }
 HLE_FORCE("_ZN2nn6socket11GAIStrErrorENS0_7AiErrnoE", "resolver error text", const char *, h_sk_GaiStr, int e) { (void)e; return "network unavailable"; }
+HLE_FORCE("_ZN2nn6socket11GAIStrErrorEi", "resolver error text", const char *, h_sk_GaiStr2, int e) { return h_sk_GaiStr(e); }
+HLE_FORCE("_ZN2nn6socket9HStrErrorEi", "resolver error text", const char *, h_sk_HStr, int e) { return h_sk_GaiStr(e); }
+HLE_FORCE("_ZN2nn6socket9HStrErrorENS0_6HErrnoE", "resolver error text", const char *, h_sk_HStr2, int e) { return h_sk_GaiStr(e); }
+// Address to name. A caller that ignores the error still reads terminated strings. The forms with a ResolverOption pass only that after these arguments
+static int sk_no_name(char *host, size_t hn, char *serv, size_t sn) { if (host && hn) *host = 0; if (serv && sn) *serv = 0; return SK_EAI_FAIL; }
+HLE_FORCE("_ZN2nn6socket11GetNameInfoEPK8sockaddrjPcjS4_ji", "address to name (cut): EAI_FAIL", int, h_sk_NameInfo, const void *a, unsigned an, char *h, unsigned hn, char *s, unsigned sn, int f) { (void)a; (void)an; (void)f; return sk_no_name(h, hn, s, sn); }
+HLE_FORCE("_ZN2nn6socket11GetNameInfoEPK8sockaddrjPcjS4_jiPKNS0_14ResolverOptionEm", "address to name (cut): EAI_FAIL", int, h_sk_NameInfoOpt, const void *a, unsigned an, char *h, unsigned hn, char *s, unsigned sn, int f) { (void)a; (void)an; (void)f; return sk_no_name(h, hn, s, sn); }
+HLE_FORCE("_ZN2nn6socket11GetNameInfoEPKNS0_8SockAddrEjPcmS4_mNS0_12NameInfoFlagE", "address to name (cut): EAI_FAIL", int, h_sk_NameInfo2, const void *a, unsigned an, char *h, size_t hn, char *s, size_t sn, int f) { (void)a; (void)an; (void)f; return sk_no_name(h, hn, s, sn); }
+HLE_FORCE("_ZN2nn6socket11GetNameInfoEPKNS0_8SockAddrEjPcmS4_mNS0_12NameInfoFlagEPKNS0_14ResolverOptionEm", "address to name (cut): EAI_FAIL", int, h_sk_NameInfoOpt2, const void *a, unsigned an, char *h, size_t hn, char *s, size_t sn, int f) { (void)a; (void)an; (void)f; return sk_no_name(h, hn, s, sn); }
 // SDK 11's overloads with plain sockaddr / int arguments (Big Brain Academy: Brain vs. Brain, through Pia)
 HLE_FORCE("_ZN2nn6socket7ConnectEiPK8sockaddrj", "offline (cut)", int, h_sk_Connect2, int s, const void *a, unsigned n) { (void)s; (void)a; (void)n; NET_TRACE("socket::Connect -> fail"); return sk_plain_fail(); }
 HLE_FORCE("_ZN2nn6socket6AcceptEiP8sockaddrPj", "offline (cut)", int, h_sk_Accept2, int s, void *a, unsigned *n) { (void)s; (void)a; (void)n; return sk_plain_fail(); }
@@ -135,6 +151,34 @@ HLE_FORCE("_ZN2nn6socket11GetSockNameEiP8sockaddrPj", "offline (cut)", int, h_sk
 HLE_FORCE("_ZN2nn6socket10GetSockOptEiiiPvPj", "offline (cut)", int, h_sk_GetSockOpt2, int s, int l, int o, void *v, unsigned *n) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_getsockopt(dm_coop_node(), s, l, o, v, n)); return sk_plain_fail(); }
 HLE_FORCE("_ZN2nn6socket10SetSockOptEiiiPKvj", "offline (cut)", int, h_sk_SetSockOpt2, int s, int l, int o, const void *v, unsigned n) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_setsockopt(dm_coop_node(), s, l, o, v, n)); return sk_plain_fail(); }
 HLE_FORCE("_ZN2nn6socket5FcntlEiiz", "offline (cut)", int, h_sk_Fcntl2, int s, int c, long a) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_fcntl(dm_coop_node(), s, c, (int)a)); return sk_plain_fail(); }
+// Without a session these abort in the SDK (sdk+0x181e50: the socket library is not initialized). None is served over the co-op node
+#define SK_ABSENT(m, cname) HLE_FORCE(m, "offline (cut): -1", long, cname, void) { return sk_plain_fail(); }
+SK_ABSENT("_ZN2nn6socket5IoctlEijPvm", h_sk_Ioctl)
+SK_ABSENT("_ZN2nn6socket5IoctlEiNS0_12IoctlCommandEPvm", h_sk_IoctlCmd)
+SK_ABSENT("_ZN2nn6socket5IoctlEiNS_4util7BitPackIjNS_4anif17IoctlRequestFieldEEEPvm", h_sk_IoctlAnif)
+SK_ABSENT("_ZN2nn6socket7SendMsgEiPK6msghdri", h_sk_SendMsg)
+SK_ABSENT("_ZN2nn6socket7SendMsgEiPKNS0_6MsgHdrENS0_7MsgFlagE", h_sk_SendMsg2)
+SK_ABSENT("_ZN2nn6socket7RecvMsgEiP6msghdri", h_sk_RecvMsg)
+SK_ABSENT("_ZN2nn6socket7RecvMsgEiPNS0_6MsgHdrENS0_7MsgFlagE", h_sk_RecvMsg2)
+SK_ABSENT("_ZN2nn6socket12SendMsgNoMemEiPKNS0_6MsgHdrENS0_7MsgFlagE", h_sk_SendMsgNoMem)
+SK_ABSENT("_ZN2nn6socket12RecvMsgNoMemEiPNS0_6MsgHdrENS0_7MsgFlagE", h_sk_RecvMsgNoMem)
+SK_ABSENT("_ZN2nn6socket13SendMMsgNoMemEiPNS0_7MMsgHdrEmNS0_7MsgFlagE", h_sk_SendMMsg)
+SK_ABSENT("_ZN2nn6socket13RecvMMsgNoMemEiPNS0_7MMsgHdrEmNS0_7MsgFlagEPNS_8TimeSpanE", h_sk_RecvMMsg)
+SK_ABSENT("_ZN2nn6socket10SockAtMarkEi", h_sk_AtMark)
+HLE_FORCE("_ZN2nn6socket10GetIfAddrsEPPNS0_7IfAddrsE", "network interfaces (cut): -1", int, h_sk_IfAddrs, void **out) { if (out) *out = NULL; return sk_plain_fail(); }
+enum { SK_NO_RECOVERY = 3 };   // HErrno
+#define SK_NO_HOST(m, cname) HLE_FORCE(m, "name resolution (cut): NULL", void *, cname, void) { (void)sk_plain_fail(); return NULL; }
+SK_NO_HOST("_ZN2nn6socket13GetHostByNameEPKc", h_sk_HostByName)
+SK_NO_HOST("_ZN2nn6socket13GetHostByNameEPKcPKNS0_14ResolverOptionEm", h_sk_HostByNameOpt)
+SK_NO_HOST("_ZN2nn6socket13GetHostByAddrEPKvji", h_sk_HostByAddr)
+SK_NO_HOST("_ZN2nn6socket13GetHostByAddrEPKvjiPKNS0_14ResolverOptionEm", h_sk_HostByAddrOpt)
+SK_NO_HOST("_ZN2nn6socket16GetHostEntByAddrEPKvjNS0_6FamilyE", h_sk_HostEntByAddr)
+SK_NO_HOST("_ZN2nn6socket16GetHostEntByAddrEPKvjNS0_6FamilyEPKNS0_14ResolverOptionEm", h_sk_HostEntByAddrOpt)
+HLE_FORCE("_ZN2nn6socket9GetHErrnoEv", "resolver error: cannot recover", int, h_sk_HErrno, void) { return SK_NO_RECOVERY; }
+HLE_FORCE("_ZN2nn6socket9GetHErrorEv", "resolver error: cannot recover", int, h_sk_HError, void) { return SK_NO_RECOVERY; }
+#define SK_NO_ADDR(m, cname) HLE_FORCE(m, "name resolution (cut): EAI_FAIL", int, cname, const char *h, const char *s, const void *hint, void **res) { return h_sk_Gai2(h, s, hint, res); }
+SK_NO_ADDR("_ZN2nn6socket11GetAddrInfoEPKcS2_PK8addrinfoPPS3_PKNS0_14ResolverOptionEm", h_sk_GaiOpt)
+SK_NO_ADDR("_ZN2nn6socket11GetAddrInfoEPKcS2_PKNS0_8AddrInfoEPPS3_PKNS0_14ResolverOptionEm", h_sk_GaiOpt2)
 HLE_FORCE("_ZN2nn6socket4RecvEiPvmi", "offline (cut)", long, h_sk_Recv2, int s, void *b, unsigned long n, int f) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_recvfrom(dm_coop_node(), s, b, n, f, NULL, NULL)); return sk_plain_fail(); }
 HLE_FORCE("_ZN2nn6socket4SendEiPKvmi", "offline (cut)", long, h_sk_Send2, int s, const void *b, unsigned long n, int f) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_sendto(dm_coop_node(), s, b, n, f, NULL, 0)); return sk_plain_fail(); }
 
@@ -165,15 +209,11 @@ HLE_FORCE("_ZN2nn8irsensor30GetImageTransferProcessorStateEPNS0_27ImageTransferP
           void *s, void *b, size_t n, const void *h) { (void)s; (void)b; (void)n; (void)h; return RES_FAIL; }
 
 // ---------- ssl: offline, creating a context fails ----------
-HLE_FORCE("_ZN2nn3ssl7Context15ImportClientPkiEPmPKcS4_jj", "SSL (cut)", Result, h_ssl_ImpCli, void *self, uint64_t *id, const char *a, const char *b, unsigned x, unsigned y) { (void)self; (void)a; (void)b; (void)x; (void)y; if (id) *id = 0; return RES_FAIL; }
-HLE_FORCE("_ZN2nn3ssl7Context15ImportServerPkiEPmPKcjNS0_17CertificateFormatE", "SSL (cut)", Result, h_ssl_ImpSrv, void *self, uint64_t *id, const char *a, unsigned n, int f) { (void)self; (void)a; (void)n; (void)f; if (id) *id = 0; return RES_FAIL; }
-HLE_FORCE("_ZN2nn3ssl7Context9ImportCrlEPmPKcj", "SSL (cut)", Result, h_ssl_ImpCrl, void *self, uint64_t *id, const char *a, unsigned n) { (void)self; (void)a; (void)n; if (id) *id = 0; return RES_FAIL; }
 HLE_FORCE("_ZN2nn3ssl14BuiltInManager22GetBuiltInCertificatesEPPNS0_26BuiltInCertificateInfoBaseEPhjPNS0_15CaCertificateIdEj", "SSL (cut)", Result, h_ssl_Certs,
           void **out, uint8_t *buf, unsigned bn, void *ids, unsigned n) { (void)buf; (void)bn; (void)ids; (void)n; if (out) *out = NULL; return RES_FAIL; }
 
 // ---------- nifm / nsd: offline ----------
 HLE_FORCE("_ZN2nn4nifm19SetLocalNetworkModeEb", "offline: the local network mode switch is ignored", void, h_nifm_LocalMode, unsigned on) { (void)on; }
-HLE_FORCE("_ZN2nn4nifm27SubmitNetworkRequestAndWaitEv", "offline: the network request is not submitted (returns at once, IsNetworkAvailable is always false)", void, h_nifm_SubmitWait, void) {}
 HLE_FORCE("_ZN2nn4nifm22GetCurrentIpConfigInfoEP7in_addrS2_S2_S2_S2_", "offline: no IP configuration", Result, h_nifm_IpCfg, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d, uint32_t *e) {
     uint32_t *p[5] = {a, b, c, d, e}; for (int i = 0; i < 5; i++) if (p[i]) *p[i] = 0; return RES_FAIL;
 }
@@ -212,15 +252,10 @@ HLE_FORCE("_ZN2nn3ngc15ProfanityFilter19CheckProfanityWordsEPjjPPKDsm", "profani
 HLE_FORCE("_ZN2nn3ngc47CheckProfanityWordsInTextForPlatformRegionChinaEPbPKc", "China-region profanity check (ngct:u): no profanity", Result, h_ngc_CheckCn, uint8_t *out, const char *text) { (void)text; if (out) *out = 0; return RES_OK; }
 HLE_FORCE("_ZN2nn3ngc46MaskProfanityWordsInTextForPlatformRegionChinaEPc", "China-region profanity masking (ngct:u): nothing is masked", Result, h_ngc_MaskCn, char *text) { (void)text; return RES_OK; }
 
-// ---------- err: error display applet. Only logged, no UI is shown ----------
-HLE_FORCE("_ZN2nn3err9ShowErrorENS0_9ErrorCodeE", "error display applet; the host only logs it", void, h_err_ShowCode, uint64_t code) { DM_APPLET("error"); LOG("game asks to show an error: %04u-%04u", (unsigned)(code & 0xffffffff), (unsigned)(code >> 32)); }
-HLE_FORCE("_ZN2nn3err9ShowErrorERKNS0_18ErrorResultVariantE", "error display applet; the host only logs it", void, h_err_ShowVar, const void *v) { DM_APPLET("error"); (void)v; LOG("game asks to show an error (ErrorResultVariant)"); }
-HLE_FORCE("_ZN2nn3err40ShowUnacceptableAddOnContentVersionErrorEv", "add-on content version mismatch error applet; the host only logs it", void, h_err_AocVer, void) { DM_APPLET("error"); LOG("game asks to show an error: add-on content version mismatch"); }
-HLE_FORCE("_ZN2nn3err39ShowUnacceptableApplicationVersionErrorEv", "game version mismatch error applet; the host only logs it", void, h_err_AppVer, void) { DM_APPLET("error"); LOG("game asks to show an error: game version mismatch"); }
-// Pokémon Legends: Z-A (SDK 19): the application's own error screen (an error code number and two messages in the argument) goes through the error applet as well
-HLE_FORCE("_ZN2nn3err20ShowApplicationErrorERKNS0_19ApplicationErrorArgE", "application error applet; the host only logs it", void, h_err_ShowApp, const void *arg) { DM_APPLET("error"); (void)arg; LOG("game asks to show an application error (ApplicationErrorArg)"); }
+// ---------- err: network errors are only logged, as the host itself has no online services; the other errors are shown (hle_err.c) ----------
 // Pokémon Sword (SDK 7.3.2): the error applet's network service form, after a failed online call
 HLE_FORCE("_ZN2nn3err23ShowNetworkServiceErrorENS0_9ErrorCodeE", "network service error applet; the host only logs it", void, h_err_ShowNet, uint64_t code) { DM_APPLET("error"); LOG("game asks to show a network service error: %04u-%04u", (unsigned)(code & 0xffffffff), (unsigned)(code >> 32)); }
+HLE_FORCE("_ZN2nn3err23ShowNetworkServiceErrorENS_6ResultE", "network service error applet; the host only logs it", void, h_err_ShowNetRes, Result r) { DM_APPLET("error"); LOG("game asks to show a network service error: Result %#x", r); }
 
 // ---------- pdm: the system's play log ----------
 // Pokémon Sword asks at boot how often this user has launched two other games (main+0xc88074, one ID each call, 0x18 bytes {application ID, play time, launch count} per entry; the result is
@@ -230,14 +265,41 @@ HLE_FORCE("_ZN2nn3pdm30QueryApplicationPlayStatisticsEPNS0_25ApplicationPlayStat
     (void)uid; for (int i = 0; out && ids && i < n; i++) { out[3 * i] = ids[i]; out[3 * i + 1] = 0; out[3 * i + 2] = 0; }
     return RES_OK;
 }
+// Without a user it returns the number of records written: none (Persona 5 Strikers checks the count before it reads the array)
+HLE_FORCE("_ZN2nn3pdm30QueryApplicationPlayStatisticsEPNS0_25ApplicationPlayStatisticsEPKNS_13ApplicationIdEi", "play statistics of any user: no records", int, h_pdm_QueryStatsAll, void *out, const uint64_t *ids, int n) { (void)out; (void)ids; (void)n; return 0; }
 
 // ---------- web: web page applet (online lobby). Unavailable ----------
-HLE_FORCE("_ZN2nn3web13ShowLobbyPageEPNS0_20LobbyPageReturnValueERKNS0_16ShowLobbyPageArgE", "online lobby web applet (cut)", Result, h_web_Lobby, void *rv, const void *arg) { (void)rv; (void)arg; LOGQ(hle, "web::ShowLobbyPage (cut)"); return RES_FAIL; }
+HLE_FORCE("_ZN2nn3web13ShowLobbyPageEPNS0_20LobbyPageReturnValueERKNS0_16ShowLobbyPageArgE", "online lobby web applet (cut)", Result, h_web_Lobby, void *rv, const void *arg) { (void)rv; (void)arg; LOGQ(hle, "web::ShowLobbyPage (cut)"); return RES_WEB_NONE; }
 // Tears of the Kingdom imports the general web page applet too (the game constructs the return value itself, so it stays as constructed)
-HLE_FORCE("_ZN2nn3web11ShowWebPageEPNS0_18WebPageReturnValueERKNS0_14ShowWebPageArgE", "web page applet (cut)", Result, h_web_Page, void *rv, const void *arg) { (void)rv; (void)arg; LOGQ(hle, "web::ShowWebPage (cut)"); return RES_FAIL; }
-// Octopath Traveler 0 imports the offline HTML page applet too (pages shipped in the game's HTML document NCA, which the host does not extract)
-HLE_FORCE("_ZN2nn3web19ShowOfflineHtmlPageEPNS0_26OfflineHtmlPageReturnValueERKNS0_22ShowOfflineHtmlPageArgE", "offline HTML page applet (cut)", Result, h_web_Offline, void *rv, const void *arg) {
-    (void)rv; (void)arg; LOGQ(hle, "web::ShowOfflineHtmlPage (cut)"); return RES_FAIL;
+HLE_FORCE("_ZN2nn3web11ShowWebPageEPNS0_18WebPageReturnValueERKNS0_14ShowWebPageArgE", "web page applet (cut)", Result, h_web_Page, void *rv, const void *arg) { (void)rv; (void)arg; LOGQ(hle, "web::ShowWebPage (cut)"); return RES_WEB_NONE; }
+// The game's own pages: an import keeps them (Nsp.java PAGES), the launcher shows them (WebPage.java). The argument and the return value as SwitchBrew (Internet Browser: TLVs, WebCommonReturnValue)
+// and libnx (web.h) describe them: a header {u16 entries, u16, u32 kind} and entries {u16 type, u16 size, u32, data} in 0x2000 bytes; {u32 reason, u32, char url[0x1000], u64 url size with its 0}
+int front_web_page(int kind, const char *path, int link_ends, char *url, int url_cap);   // front.h
+static const uint8_t *web_tlv(const uint8_t *arg, unsigned type, unsigned *size) {
+    uint16_t n, t, z; memcpy(&n, arg, 2);
+    for (unsigned at = 8; n-- && at + 8 <= 0x2000; at += 8 + z) {
+        memcpy(&t, arg + at, 2); memcpy(&z, arg + at + 2, 2);
+        if (at + 8 + z > 0x2000) break;
+        if (t == type) { *size = z; return arg + at + 8; }
+    }
+    return NULL;
+}
+Result dm_web_page(void *rv, const void *arg, const char *call) {
+    enum { DOCUMENT_PATH = 6, DOCUMENT_KIND = 7, CALLBACKABLE_URL = 4 };
+    char path[0xC01] = "", url[0x1000] = ""; uint32_t kind = 0; unsigned n = 0; const uint8_t *v; int reason = -1;
+    DM_APPLET("web page");
+    if (arg && (v = web_tlv(arg, DOCUMENT_PATH, &n)) && n < sizeof path) memcpy(path, v, n);
+    if (arg && (v = web_tlv(arg, DOCUMENT_KIND, &n)) && n == 4) memcpy(&kind, v, 4);
+    if (*path && (kind == 1 || kind == 2)) reason = front_web_page((int)kind, path, !web_tlv(arg, CALLBACKABLE_URL, &n), url, sizeof url);
+    if (reason < 0) { LOG("[RED] web::%s: the page is not shown (kind %u), closed as with B", call, kind); return WEB_CLOSED(rv); }
+    LOG("web::%s: closed, reason %d", call, reason);
+    if (!rv) return RES_OK;
+    uint8_t *o = rv; uint32_t why = (uint32_t)reason; uint64_t len = reason == 3 ? strnlen(url, sizeof url - 1) + 1 : 0;
+    memset(o, 0, 0x1010); memcpy(o, &why, 4); if (len) memcpy(o + 8, url, len - 1); memcpy(o + 0x1008, &len, 8);
+    return RES_OK;
+}
+HLE_FORCE("_ZN2nn3web19ShowOfflineHtmlPageEPNS0_26OfflineHtmlPageReturnValueERKNS0_22ShowOfflineHtmlPageArgE", "offline HTML page applet: the game's own page, over the game", Result, h_web_Offline, void *rv, const void *arg) {
+    return dm_web_page(rv, arg, "ShowOfflineHtmlPage");
 }
 
 // ---------- C interface (nnsocket* / nnssl*): offline as well. The arguments are all in registers and the host does not look at them ----------
@@ -258,14 +320,42 @@ HLE_FORCE("_ZN2nn4bcat25MountDeliveryCacheStorageEv", "mount delivery cache: no 
 HLE_FORCE("_ZN2nn4bcat27UnmountDeliveryCacheStorageEv", "unmount delivery cache", void, h_bcat_Unmount, void) {}
 
 // ---------- album: the capture album (Monster Hunter Rise saves its own photo-mode pictures there). Initialize connects to the capture service (capsrv, an abort in sm::Initialize at the start of
-// nnMain, main+0x6bc5478); the host has no album, so saving fails and showing it does nothing. GetImageWidth / GetImageHeight only compute and keep running in the SDK ----------
+// nnMain, main+0x6bc5478). A picture a game saves is a PNG in <DM_SAVE>_album, as the console keeps it in its album (Android; the Mac fails); listing answers none and showing it does nothing. GetImageWidth / GetImageHeight only compute and keep running in the SDK ----------
 HLE_FORCE("_ZN2nn5album10InitializeEv", "capture album init (capsrv); the host has no album, no-op", void, h_album_Init, void) {}
 HLE_FORCE("_ZN2nn5album8FinalizeEv", "capture album", void, h_album_Fini, void) {}
-HLE_FORCE("_ZN2nn5album14SaveScreenshotEPKvmNS0_9ImageSizeENS0_16ImageOrientationENS0_17AlbumReportOptionE", "save a picture to the album: no album, fails", Result, h_album_Save,
-          const void *p, size_t n, int size, int orient, int report) { (void)p; (void)n; (void)size; (void)orient; (void)report; LOGQ(hle, "album::SaveScreenshot (no album)"); return RES_FAIL; }
+#ifndef ALBUM_TEST   // for programs without a renderer; the strong ones are vka_ctl.c's (and nvn_mtl.m's shot)
+__attribute__((weak)) int vka_png_rgb(const char *path, const uint8_t *rgb, int w, int h) { (void)path; (void)rgb; (void)w; (void)h; return 0; }
+__attribute__((weak)) void dm_gfx_shot_at(long k, const char *path) { (void)k; (void)path; }
+#endif
+static int album_path(char *out, size_t cap) {
+    static _Atomic unsigned n; char d[1024]; const char *s = getenv("DM_SAVE");
+    if (!s || !*s) return 0;
+    snprintf(d, sizeof d, "%s", s); size_t L = strlen(d); while (L > 1 && d[L - 1] == '/') d[--L] = 0;
+    if (L + 7 > sizeof d) return 0;
+    strcat(d, "_album");
+    if (mkdir(d, 0755) && errno != EEXIST) return 0;
+    return snprintf(out, cap, "%s/%lld-%u.png", d, (long long)time(NULL), atomic_fetch_add(&n, 1)) < (int)cap;
+}
+// Pixels: RGBA8, rows packed; size 0 = 1280x720, 1 = 1920x1080 (SwitchBrew, Capture services; the SDK asserts on any other size and on a short buffer)
+// ponytail: the orientation is only logged, its values are not documented
+static Result album_save(const uint8_t *p, size_t n, int size, int orient) {
+    int w = size == 1 ? 1920 : 1280, h = size == 1 ? 1080 : 720; char path[1100]; size_t px = (size_t)w * (size_t)h;
+    if (!p || (unsigned)size > 1 || n < px * 4 || !album_path(path, sizeof path)) { LOG("[RED] album: a picture of %zu bytes, size %d, is not saved", n, size); return RES_FAIL; }
+    uint8_t *rgb = malloc(px * 3); if (!rgb) return RES_FAIL;
+    for (size_t i = 0; i < px; i++) { rgb[3 * i] = p[4 * i]; rgb[3 * i + 1] = p[4 * i + 1]; rgb[3 * i + 2] = p[4 * i + 2]; }
+    int ok = vka_png_rgb(path, rgb, w, h); free(rgb);
+    LOG("%salbum: picture %dx%d, orientation %d, %s %s", ok ? "" : "[RED] ", w, h, orient, ok ? "saved as" : "cannot be written to", path);
+    return ok ? RES_OK : RES_FAIL;
+}
+HLE_FORCE("_ZN2nn5album26SaveScreenshotWithUserDataEPKvmNS0_9ImageSizeENS0_16ImageOrientationENS0_17AlbumReportOptionES2_m", "save a picture to the album; the game's own data beside it is not kept", Result, h_album_SaveData,
+          const void *p, size_t n, int size, int orient, int report, const void *user, size_t un) { (void)report; (void)user; (void)un; return album_save(p, n, size, orient); }
+HLE_FORCE("_ZN2nn5album14SaveScreenshotEPKvmNS0_9ImageSizeENS0_16ImageOrientationENS0_17AlbumReportOptionE", "save a picture to the album", Result, h_album_Save,
+          const void *p, size_t n, int size, int orient, int report) { (void)report; return album_save(p, n, size, orient); }
 // The SDK 7 overload, without an orientation (DRAGON QUEST XI S)
-HLE_FORCE("_ZN2nn5album14SaveScreenshotEPKvmNS0_9ImageSizeENS0_17AlbumReportOptionE", "save a picture to the album: no album, fails", Result, h_album_Save7,
-          const void *p, size_t n, int size, int report) { (void)p; (void)n; (void)size; (void)report; LOGQ(hle, "album::SaveScreenshot (no album)"); return RES_FAIL; }
+HLE_FORCE("_ZN2nn5album14SaveScreenshotEPKvmNS0_9ImageSizeENS0_17AlbumReportOptionE", "save a picture to the album", Result, h_album_Save7,
+          const void *p, size_t n, int size, int report) { (void)report; return album_save(p, n, size, 0); }
+HLE_FORCE("_ZN2nn5album14SaveScreenshotEPKvmNS0_9ImageSizeENS0_16ImageOrientationENS0_17AlbumReportOptionEPKNS_7account3UidEi", "save a picture to the album for some users", Result, h_album_SaveUsers,
+          const void *p, size_t n, int size, int orient, int report, const void *uids, int count) { (void)uids; (void)count; return h_album_Save(p, n, size, orient, report); }
 HLE_FORCE("_ZN2nn5album22SaveAndShareScreenshotEPKvmNS0_9ImageSizeENS0_16ImageOrientationENS0_17AlbumReportOptionERKNS_7account3UidEPKc", "save and share a picture: no album, fails", Result, h_album_Share,
           const void *p, size_t n, int size, int orient, int report, const void *uid, const char *text) { (void)p; (void)n; (void)size; (void)orient; (void)report; (void)uid; (void)text; return RES_FAIL; }
 // The SDK 20 overload that hands back a share ID, and the URL of the last post (Animal Crossing: New Horizons 3.0.3)
@@ -275,4 +365,9 @@ HLE_FORCE("_ZN2nn5album21GetSharePostedLastUrlEPcmRKNS0_7ShareIdE", "URL of the 
     (void)id; if (url && n) url[0] = 0; return RES_FAIL; }
 HLE_FORCE("_ZN2nn5album14ShowAlbumFilesEv", "album applet: not shown", Result, h_album_Show, void) { return RES_FAIL; }
 // Pokémon Legends: Z-A (SDK 19): a screenshot of the current frame, taken by the capture service
-HLE_FORCE("_ZN2nn5album21SaveCurrentScreenshotENS0_17AlbumReportOptionE", "screenshot of the current frame (capsrv): no album, fails", Result, h_album_SaveCur, int report) { (void)report; LOGQ(hle, "album::SaveCurrentScreenshot (no album)"); return RES_FAIL; }
+HLE_FORCE("_ZN2nn5album21SaveCurrentScreenshotENS0_17AlbumReportOptionE", "screenshot of the current frame (capsrv): the next presented one, to the same folder", Result, h_album_SaveCur, int report) {
+    (void)report; char path[1100]; if (!album_path(path, sizeof path)) return RES_FAIL;
+    dm_gfx_shot_at(1, path); LOG("album: the current picture goes to %s", path); return RES_OK;
+}
+
+HLE_FORCE("_ZN2nn4bcat25MountDeliveryCacheStorageENS_13ApplicationIdE", "mount another application's delivery cache: no delivery data, fails", Result, h_bcat_MountApp, uint64_t app) { (void)app; return RES_FAIL; }

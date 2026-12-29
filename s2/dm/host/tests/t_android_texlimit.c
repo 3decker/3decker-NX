@@ -155,7 +155,31 @@ static void texture_probes(void) {
     CHECK(!b.bytes && ra_book_hint(&b, full, 4096) == 0 && ra_book_hint(&b, r, 4096) == RA_CAP, "exactly one MiB");
 }
 
+// A picture is kept when a draw left out of it would be lost: never drawn before, not drawn lately, or drawn over fewer than VKTL_KEPT_RUN frames
+static void kept(void) {
+    CHECK(vktl_kept(100, 0, 0, 0), "a picture never drawn is kept");
+    CHECK(vktl_kept(100, 100, 0, 1), "its first frame, drawn earlier in this one");
+    CHECK(vktl_kept(103, 102, 101, 3), "built up over its first frames");
+    CHECK(vktl_kept(100, 97, 96, 500), "a long run that ended");
+    CHECK(vktl_kept(100, 100, 40, 1), "drawn again after a pause");
+    CHECK(!vktl_kept(100, 99, 98, 60), "drawn every frame");
+    CHECK(!vktl_kept(100, 100, 99, 60), "drawn every frame, already in this one");
+    CHECK(!vktl_kept(100, 98, 96, 60), "drawn every second frame");
+    // Three images in turn: each looks kept by itself, their kind does not
+    vktl_kind t[VKTL_KINDS] = {{0}}; uint64_t screen = vktl_kind_of(1920, 1080, 0x25), part = vktl_kind_of(1024, 1024, 0x25);
+    CHECK(vktl_kept(100, 97, 94, 1), "an image drawn every third frame looks kept");
+    for (uint64_t f = 1; f <= 59; f++) { vktl_kind_drawn(t, screen, f); vktl_kind_drawn(t, screen, f); }
+    CHECK(!vktl_kind_redrawn(t, screen, 60), "not yet: 59 frames, twice in each");
+    vktl_kind_drawn(t, screen, 60);
+    CHECK(vktl_kind_redrawn(t, screen, 60) && vktl_kind_redrawn(t, screen, 62) && !vktl_kind_redrawn(t, screen, 63), "60 frames in a row: redrawn, until it pauses");
+    vktl_kind_drawn(t, part, 50); vktl_kind_drawn(t, part, 60);
+    CHECK(!vktl_kind_redrawn(t, part, 60) && !vktl_kind_redrawn(t, vktl_kind_of(1080, 1920, 0x25), 60), "a kind drawn now and then, and one never drawn");
+    vktl_kind_drawn(t, screen, 70);
+    CHECK(!vktl_kind_redrawn(t, screen, 70), "after a pause the run starts again");
+}
+
 int main(void) {
+    kept();
     uint32_t visits = 262144;
     CHECK(!vktl_pack_visits(&visits, UINT32_MAX, 1) && visits == 262144, "oversize tables refused without overflow");
     CHECK(vktl_pack_visits(&visits, 122880, 8192) && !visits, "preflight charges both scans");
@@ -326,6 +350,26 @@ int main(void) {
         CHECK(!vktl_gpu_gate(&gc, 0, 3.3, 0, 1152 * MIB), "MemAvailable not known: shut");
         gc.psi = 0;
         CHECK(!vktl_gpu_gate(&gc, 1, 30.0, 681 * MIB, 0) && vktl_gpu_gate(&gc, 0, -1, 681 * MIB, 1152 * MIB), "DM_VK_IMG_PSI=0: only the RAM gate"); }
+    {   // the search for writers from vktl_sweep finds the same first writer as one from 0: 200 random layouts of 300 images, small, large and at one address
+        uint32_t x = 1; int bad = 0, hits = 0;
+        #define RND(n) ((x = x * 1664525u + 1013904223u) >> 8) % (n)
+        for (int t = 0; t < 200; t++) {
+            enum { N = 300 }; struct { uint64_t a, n, last, wr; } w[N]; uint64_t end[N], at = 0x1000;
+            for (int i = 0; i < N; i++) {
+                at += RND(4) ? RND(0x300) : 0; w[i].a = at; w[i].n = RND(40) ? 1 + RND(0x400) : 0x8000; w[i].last = RND(100); w[i].wr = RND(100);
+                end[i] = at + w[i].n; if (i && end[i - 1] > end[i]) end[i] = end[i - 1];
+            }
+            for (int i = 0, from = 0; i < N; i++) {
+                int j = 0, k, one2d = i & 1; from = k = vktl_sweep(end, N, from, w[i].a);
+                while (j < N && w[j].a < w[i].a + w[i].n && !vktl_overwritten(w[i].a, w[i].n, w[i].last, one2d, w[j].a, w[j].n, w[j].wr)) j++;
+                while (k < N && w[k].a < w[i].a + w[i].n && !vktl_overwritten(w[i].a, w[i].n, w[i].last, one2d, w[k].a, w[k].n, w[k].wr)) k++;
+                int hj = j < N && w[j].a < w[i].a + w[i].n, hk = k < N && w[k].a < w[i].a + w[i].n;
+                bad += hj != hk || (hj && j != k); hits += hj;
+            }
+        }
+        #undef RND
+        CHECK(!bad && hits > 1000, "vktl_sweep: the same first writer as a search from the lowest address");
+    }
     {   // a GPU-written image overwritten since its last use (vktl_overwritten)
         CHECK(vktl_overwritten(0x1000, 0x100, 50, 0, 0x1000, 0x400, 51), "a larger target drawn over it later: gone");
         CHECK(vktl_overwritten(0x1300, 0x100, 50, 0, 0x1000, 0x400, 51), "at the larger one's end: gone");
@@ -514,6 +558,19 @@ int main(void) {
       CHECK(vktl_reserve(2 * GIB, &sv, 0) == 512 * MIB && vktl_reserve(11 * GIB, &pin, 0) == 800 * MIB, "never under the 32nd's floor; DM_VK_IMG_RESERVE_MB still wins");
       sv.mb = 800; CHECK(vktl_reserve(11 * GIB, &sv, 0) == 800 * MIB, "a pinned reserve wins over the saver"); sv.mb = 0;
       vktl_cfg st = sv; st.saver = 2;
+      {   // Strong on the 8 GB route, frame 31420. The allocated cache includes holes.
+          vktl_in run = {.mem_total = 15255 * MIB, .mem_avail = 425 * MIB, .fb_bytes = 3072 * MIB,
+                         .img_bytes = 1135 * MIB, .ws_bytes = 807 * MIB, .recent_bytes = 8383 * MIB / 10,
+                         .cache_allocated = 12817 * MIB / 10, .process_total = 60662 * MIB / 10};
+          run.saver_budget = vktl_saver_budget(&st, 4800, run.mem_total);
+          uint64_t cap = vktl_saver_cap(&run), keep = vktl_saver_keep(&run);
+          CHECK(vktl_limit(&run, &st, 0) / MIB == 879 && cap == run.recent_bytes, "only the recent set fits the cap");
+          CHECK(vktl_saver_live_limit(cap, 1068 * MIB / 10, keep) == keep, "holes cannot cut into the protected set");
+          run.process_total = 59474 * MIB / 10; run.cache_allocated = 11205 * MIB / 10;
+          run.img_bytes = 1076 * MIB; run.ws_bytes = 779 * MIB; run.recent_bytes = 8922 * MIB / 10;
+          CHECK(run.process_total - run.cache_allocated > run.saver_budget && vktl_saver_cap(&run) == run.recent_bytes &&
+                vktl_limit(&run, &st, 1) == run.recent_bytes, "over budget without images, the two limits coincide");
+      }
       CHECK(vktl_reserve(11 * GIB, &st, 0) == vktl_reserve(11 * GIB, &fix, 0), "strong leaves the reserve as it is too");
       uint64_t b12 = vktl_saver_budget(&sv, 0, 11203 * MIB), b8 = vktl_saver_budget(&st, 0, 7400 * MIB);   // (MemTotal of a 12 GB phone, the S24+ below, and of an 8 GB one)
       CHECK(b12 / MIB == 7842 && b8 / MIB == 4662, "0 takes 70%% of MemTotal at On (about 8 GB on a 12 GB phone), 63%% at Strong (4.7 GB on an 8 GB one)");
@@ -594,9 +651,13 @@ int main(void) {
     { vktl_load l = {0};   // a loading screen: little drawn, and much made meanwhile
       CHECK(!vktl_load_update(&l, 1, 1000, 1800 * MIB, 900 * MIB, 5 * GIB) && !l.frame, "a scene that draws half the cache is no load");
       CHECK(!vktl_load_update(&l, 1, 1060, 1800 * MIB, 60 * MIB, 5 * GIB) && l.frame == 1060, "little drawn: not a load yet (a menu draws as little)");
+      CHECK(!vktl_load_quiet(&l, 1059, 2, 1) && !vktl_load_quiet(&l, 1119, 2, 1), "wait 60 frames on the same low working set");
+      CHECK(!vktl_load_quiet(&l, 1120, 1, 1) && !vktl_load_quiet(&l, 1120, 2, 0), "only Strong under pressure");
+      CHECK(vktl_load_quiet(&l, 1120, 2, 1) && !l.on, "a stalled load permits reclaiming empty space only");
       CHECK(!vktl_load_update(&l, 1, 1300, 1800 * MIB, 60 * MIB, 5 * GIB + 50 * MIB) && l.frame == 1060, "a menu's few images do not make it one");
       CHECK(vktl_load_keep_frames(&l, 1300, 300) == 300, "the usual keep while it is none");
       CHECK(vktl_load_update(&l, 1, 1200, 1800 * MIB, 60 * MIB, 5 * GIB + 256 * MIB), "an area's images made meanwhile: a load");
+      CHECK(!vktl_load_quiet(&l, 1200, 2, 1), "confirmed load takes its usual path");
       CHECK(vktl_load_keep_frames(&l, 1200, 300) == 148 && vktl_load_keep_frames(&l, 2000, 300) == 300, "kept: what was used since the fall, at most the usual frames");
       CHECK(vktl_load_gpu(&l, 60, 1, 0) && !vktl_load_gpu(&l, 3, 1, 0), "a target drawn every frame may go, one drawn over an area's first frames may not");
       int history = vktl_gpu_history(101, 100, 200, 0);
@@ -605,12 +666,31 @@ int main(void) {
       CHECK(vktl_gpu_history(102, 102, 206, 206) && !vktl_gpu_history(102, 102, 206, 207), "only a later pool submission proves the draw came first");
       CHECK(!vktl_load_gpu(&l, 60, 1, history) && vktl_load_gpu(&l, 60, 2, history) && !vktl_load_gpu(&l, 60, 0, 0), "even one earlier history read protects the target in mode 1");
       CHECK(!vktl_load_update(&l, 1, 1400, 1200 * MIB, 600 * MIB, 6 * GIB) && !l.frame && !vktl_load_gpu(&l, 60, 1, 0), "the area drawn again: over");
+      CHECK(!vktl_load_quiet(&l, 1400, 2, 1), "leave as soon as the working set returns");
       CHECK(!vktl_load_update(&l, 0, 1500, 1800 * MIB, 0, 9 * GIB) && !l.frame, "off without RAM saver"); }
     { vktl_kgsl kgsl = {0};
       CHECK(!vktl_kgsl_update(&kgsl, 0, MIB), "a failed first KGSL sample leaves Vulkan eligible");
       CHECK(vktl_kgsl_update(&kgsl, 1, GIB) && kgsl.bytes == GIB, "a successful KGSL sample becomes the source");
       CHECK(vktl_kgsl_update(&kgsl, 0, 2 * GIB) && kgsl.bytes == GIB, "an incomplete KGSL read keeps the last successful sample");
       CHECK(vktl_kgsl_update(&kgsl, 1, 0) && vktl_kgsl_update(&kgsl, 0, MIB) && kgsl.bytes == 0, "a valid zero is still a KGSL sample"); }
+    CHECK(vktl_atlas_shape(1, 0, 0, 0, 1, 1, 0) && vktl_atlas_shape(0, 1, 0, 1, 3, 1, 1) && vktl_atlas_shape(0, 0, 1, 1, 3, 1, 1), "baked lighting: BC5 2D, BC6H and BC7 arrays");
+    CHECK(!vktl_atlas_shape(0, 0, 1, 0, 1, 1, 1) && !vktl_atlas_shape(1, 0, 0, 0, 1, 9, 1) && !vktl_atlas_shape(0, 0, 0, 1, 3, 1, 1), "not a menu picture, a material with levels or another format");
+    CHECK(vktl_atlas_room(0, 0) && vktl_atlas_room(255 * MIB, GIB) && !vktl_atlas_room(256 * MIB, GIB), "atlases made ahead: a quarter of the limit");
+    CHECK(vktl_ahead_ok(MIB, 0, 0, 0, 0) && vktl_ahead_ok(20 * MIB, 0, 0, 0, 0) && vktl_ahead_ok(MIB, 3 * MIB, 63 * MIB, 0, 0), "textures made at their registration: a large one alone, small ones up to the share");
+    CHECK(!vktl_ahead_ok(0, 0, 0, 0, 0) && !vktl_ahead_ok(2 * MIB, 3 * MIB, 0, 0, 0) && !vktl_ahead_ok(2 * MIB, 0, 63 * MIB, 0, 0), "textures made at their registration: not past a prepare's share or the unread bound");
+    CHECK(vktl_ahead_ok(MIB, 0, 0, 63, 0) && !vktl_ahead_ok(MIB, 0, 0, 64, 0) && vktl_ahead_ok(MIB, 0, 0, 64, 1) && !vktl_ahead_ok(MIB, 0, 0, 50407, 487), "textures made at their registration: after the trial only as reads earn it");
+    CHECK(vktl_supersede_frames(-1, 1, 16 * GIB, 8 * GIB) == 10 && vktl_supersede_frames(1, 0, 16 * GIB, 8 * GIB) == 10 && !vktl_supersede_frames(0, 2, 16 * GIB, GIB), "drawn over: at once with RAM saver or 1, never with 0");
+    CHECK(vktl_supersede_frames(-1, 0, 16 * GIB, 3 * GIB) == 1800 && !vktl_supersede_frames(-1, 0, 16 * GIB, 4 * GIB) && !vktl_supersede_frames(-1, 0, 0, 0), "without RAM saver: after a minute, only while RAM is short");
+    CHECK(!vktl_age_auto(0, GIB) && !vktl_age_auto(16 * GIB, 0) && !vktl_age_auto(16 * GIB, 4 * GIB), "age: nothing goes while a quarter of RAM is available, or unread");
+    CHECK(vktl_age_auto(16 * GIB, 3 * GIB) == 3600 && vktl_age_auto(16 * GIB, 2 * GIB) == 1800, "age: two minutes at 30 fps, one when RAM is shorter");
+    CHECK(vktl_aged(4900, 1000, 1300, 0, 0) && !vktl_aged(4899, 1000, 1300, 0, 0), "age with RAM to spare: shown for a moment, gone after 3600 frames");
+    CHECK(!vktl_aged(20000, 1000, 4000, 0, 0) && vktl_aged(34000, 1000, 4000, 0, 0), "age with RAM to spare: in use for long stays ten times as long");
+    CHECK(!vktl_aged(900000, 1000, 1400, 0, 1) && !vktl_aged(1400, 1000, 1400, 0, 0), "age with RAM to spare: what came back once stays, and what is in use");
+    CHECK(vktl_aged(5800, 1000, 4000, 1800, 1) && !vktl_aged(5799, 1000, 4000, 1800, 0), "age while RAM is short: by the frames alone");
+    CHECK(vktl_park_keep_max(16 * GIB) == 256 * MIB && vktl_park_keep_max(8 * GIB) == 128 * MIB && vktl_park_keep_max(0) == 256 * MIB, "kept parked images: a 64th of RAM");
+    CHECK(vktl_image_cap(8 * GIB, 0, GIB) == 8 * GIB && vktl_image_cap(8 * GIB, 2 * GIB, GIB) == 2 * GIB, "image cap: off, and over a small scene");
+    CHECK(vktl_image_cap(8 * GIB, GIB, 2 * GIB) == 2 * GIB + 256 * MIB, "image cap: a scene that needs more keeps it, with room to load");
+    CHECK(vktl_image_cap(GIB, 2 * GIB, 0) == GIB && vktl_image_cap(GIB, 512 * MIB, 4 * GIB) == GIB, "image cap: never raises the measured limit");
     if (!fails) printf("t_android_texlimit: ok\n");
     return fails != 0;
 }

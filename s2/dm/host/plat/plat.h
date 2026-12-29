@@ -145,7 +145,7 @@ PLAT_FN void plat_threads_release(plat_thread_t *list, unsigned n);
 typedef enum { PLAT_QOS_UNSPECIFIED = 0x00, PLAT_QOS_UTILITY = 0x11, PLAT_QOS_USER_INITIATED = 0x19, PLAT_QOS_USER_INTERACTIVE = 0x21 } plat_qos_t;
 PLAT_FN int plat_qos_set_self(plat_qos_t q);   // 0 = set
 PLAT_FN plat_qos_t plat_qos_of(pthread_t t);
-PLAT_FN void *plat_qos_override_start(pthread_t t, plat_qos_t q);   // lend a thread a class until _end (NULL when not possible)
+PLAT_FN void *plat_qos_override_start(pthread_t t, plat_qos_t q, int ahead);   // lend a thread a class until _end (NULL when not possible); ahead: also this thread's place before that class, if it has one (Android)
 PLAT_FN void plat_qos_override_end(void *ov);
 // A counting semaphore with a timed wait (dispatch_semaphore on Apple)
 typedef struct plat_sem plat_sem_t;

@@ -11,7 +11,16 @@ void gate_obs_set(int id, void (*fn)(uint64_t *, int)) { assert(id == OBS_UE_MAL
 int dm_guest_as_contains(uintptr_t a) { return 0; }
 int dm_map_source_overlap(uint64_t a, uint64_t n, uint64_t *start, uint64_t *size) { return 0; }
 
+static void *(*sdk_alloc)(size_t, size_t); static void (*sdk_free)(void *, size_t);
+static void sdk_set(void *(*a)(size_t, size_t), void (*f)(void *, size_t)) { sdk_alloc = a; sdk_free = f; }
+void *guest_sym(const char *name) { assert(!strcmp(name, "_ZN2nn2os32SetMemoryAllocatorForThreadLocalEPFPvmmEPFvS1_mE")); return (void *)sdk_set; }
+static void *game_alloc(size_t n, size_t a) { (void)n; (void)a; return NULL; }
+static void game_free(void *p, size_t n) { (void)p; (void)n; }
+
 int main(void) {
+    // Without the host zone the SDK's thread-local allocator gets the game's own pair
+    h_ue_SetTlsAllocator(game_alloc, game_free);
+    assert(sdk_alloc == game_alloc && sdk_free == game_free);
     uint64_t words[64] = {0};
     main_module = (module_t){.name="main", .base=(uint8_t *)words, .size=sizeof words, .data_off=32, .ue_malloc_vt=48};
     const unsigned layouts[][2] = {{19, 21}, {22, 26}, {26, 32}};
@@ -36,4 +45,14 @@ int main(void) {
             assert(installed == 1);
         }
     }
+    // With it, the host's: memory of the asked alignment (0 = the default) that its own free takes back
+    h_ue_SetTlsAllocator(game_alloc, game_free);
+    assert(sdk_alloc != game_alloc && sdk_free != game_free);
+    const size_t aligns[] = {0, 16, 64, 4096};
+    for (int i = 0; i < 4; i++) {
+        uint8_t *p = sdk_alloc(0x408, aligns[i]);
+        assert(p && !((uintptr_t)p & ((aligns[i] ? aligns[i] : 16) - 1)));
+        memset(p, 0xa5, 0x408); sdk_free(p, 0x408);
+    }
+    sdk_free(NULL, 0);
 }

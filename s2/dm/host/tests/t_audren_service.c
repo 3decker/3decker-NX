@@ -5,14 +5,18 @@
 #define HLE_FORCE(mangled, why, ret, name, ...) static ret name(__VA_ARGS__)
 #undef HLE_FORCE_BIG
 #define HLE_FORCE_BIG HLE_FORCE
+void dm_host_helper_qos(plat_qos_t q) { (void)q; }
 #include "../hle_sf.c"
 #include "../hle_audren.c"
 #include "../hle_audren_svc.c"
 #include "../hle_svc.c"
 
 static int sdk, event_ends, events_full;
-static _Atomic int outputs, closed, signals, queued;
-static int16_t first_block[2*FRAME];
+static _Atomic int outputs, closed, signals;
+static int16_t heard[2*FRAME*2];
+static const void *output;
+static void *audio;
+void audren_pull(void *out, int16_t *dst, size_t bytes);
 __thread _Atomic int dm_host_work;
 static uint8_t original_param[32] = {0x55}; // shorter than the CPU/manual SDK's parameter
 static int client_calls, client_with_event;
@@ -34,9 +38,13 @@ void *guest_sym(const char *name) {
     if (strstr(name, "18CloseAudioRenderer")) return client_close;
     return NULL;
 }
-void *objmap_get(const void *key) { abort(); }
-void objmap_put(const void *key, void *value) { abort(); }
-void *objmap_del(const void *key) { abort(); }
+void *objmap_get(const void *key) { assert(key == output); return audio; }
+void objmap_put(const void *key, void *value) { assert(!output); output = key; audio = value; atomic_fetch_add(&outputs, 1); }
+void *objmap_del(const void *key) { assert(key == output); output = NULL; atomic_fetch_add(&closed, 1); return audio; }
+int dm_sdk_ounce(void) { return 0; }
+int dm_guest_suspended(void) { return 1; }   // keep the silent sink idle: the test drives pull
+void hle_signal_system_event(void *ev) { abort(); }
+void *dm_bigstack_caller(void *ra) { return ra; }
 static module_t regions[8];
 module_t *g_mod = regions;
 int g_nmod;
@@ -63,7 +71,10 @@ int dm_ue_heap_owns(uint64_t addr, uint64_t n) { abort(); }
 void dm_ue_heap_why(uint64_t addr, uint64_t n, char *buf, size_t len) { abort(); }
 void *dm_guest_thread_spawn(void (*fn)(void *), void *arg, int prio, size_t stack) { abort(); }
 void dm_guest_thread_join(void *thread) { abort(); }
-void hle_bind_system_event(void *ev, int autoclear) { abort(); }
+static int g_mode_t = 1, ad_signals; static void *ad_signaled;
+int dm_opmode(void) { return g_mode_t; }
+int hle_signal_bound_system_event(void *ev) { ad_signals++; ad_signaled = ev; return 1; }
+void hle_bind_system_event(void *ev, int autoclear) { (void)ev; (void)autoclear; }
 uint64_t g_t0_ns;
 uint32_t hle_new_event(uint32_t *write_end) {
     if (!write_end) { event_ends++; return 43; }
@@ -76,24 +87,16 @@ uint32_t hle_try_new_event(uint32_t *write_end) { return events_full ? 0 : hle_n
 uint32_t hle_try_dup_readable_handle(uint32_t h) { return events_full ? 0 : hle_dup_readable_handle(h); }
 int svc_thread(int num, uint64_t *regs) {
     if (num == 0x16) { assert(regs[0] >= 40 && regs[0] <= 43 && event_ends > 0); event_ends--; }
-    else { assert(num == 0x11 && regs[0] == 41); atomic_fetch_add(&signals, 1); }
+    else {
+        assert(num == 0x11 && regs[0] == 41);
+        if (atomic_load(&signals) == 1) audren_pull((void *)output, heard, sizeof heard);
+        atomic_fetch_add(&signals, 1);
+    }
     return 1;
 }
 static void *forbidden_prepare;
 void dm_guest_write_prepare(void *addr, size_t n) { assert(addr != forbidden_prepare); }
 uint64_t now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec*1000000000ull + t.tv_nsec; }
-void *dm_pcmout_open(int ch) { assert(ch == 2); atomic_fetch_add(&outputs, 1); return &outputs; }
-void dm_pcmout_start(void *out) { assert(out == &outputs); }
-void dm_pcmout_close(void *out) { assert(out == &outputs); atomic_fetch_add(&closed, 1); }
-int dm_pcmout_append(void *out, void *block) {
-    pcm_block *b = block;
-    assert(out == &outputs && b->size == sizeof first_block);
-    if (!atomic_load(&queued)) memcpy(first_block, b->ptr, b->size);
-    atomic_fetch_add(&queued, 1);
-    return 1;
-}
-void dm_pcmout_wait(void *out, int ms) { usleep(ms * 1000); }
-void *dm_pcmout_released(void *out) { return NULL; }
 
 static uint32_t msg[128];
 static void put_alias(uint32_t *p, aud_buffer b) {
@@ -172,6 +175,13 @@ static int16_t coef[16];
 static aud_buffer ib, ob;
 static uint32_t renderer, object;
 static Result update(void) { return call(renderer, object, 4, NULL, 0, 0, ib, ob); }
+// What the pitch filter makes of `x` at unchanged speed, the voice's first sample being x[0]
+static float pitched(const int16_t *x, int n, int j) {
+    float y = 0;
+    for (int k = 0; k < 4; k++) if (j - 4 + k >= 0 && j - 4 + k < n) y += (float)x[j - 4 + k] * pitch_slow[0][k];
+    return y / 32768;
+}
+static int near(float want, int got) { return fabsf(want - got) <= 1.01f; }
 static void fixture(int format) {
     memset(input, 0, sizeof input);
     uint32_t header[16] = {0x32564552, 16, POOLS*0x20, 2*0x170, 2*0x70, 0xc0, 3*0x930, 0x140, 16};
@@ -228,6 +238,85 @@ static void malformed(void) {
     samples->loaded = 1;
     for (size_t j = 0; j < sizeof status; j++) assert(status[j] == 0xa7);
 }
+// A click of 16000 in the voice, one effect on its mix. The numbers are those of an SDK's own effect code, run in an emulator (its rounding aside).
+static void click(aud_renderer *r, int type, const void *p, size_t n, float *heard, int frames) {
+    int16_t out[2*FRAME], keep[FRAME];
+    memcpy(keep, pcm, sizeof keep);
+    memset(pcm, 0, sizeof pcm); pcm[0] = 16000;
+    fixture(2);
+    f32(input+VOICE+0x20, 1); f32(input+RESOURCE+4, 1);
+    input[EFFECT] = type; input[EFFECT+1] = input[EFFECT+2] = 1;
+    memcpy(input+EFFECT+0x20, p, n);
+    assert(!update() && status[VOICE_STATUS+32] == 3 && !get32(status+OUT_SIZE-0x10));
+    input[VOICE+8] = input[EFFECT+1] = 0; u32(input+VOICE+0x3c, 0);
+    if (type != FX_AUX) input[EFFECT+0x20+n-1] = FX_KEEP;     // the status byte ends the others; the game moves it on after an update
+    for (int f = 0; f < frames; f++) {
+        render_frame(r, out);
+        for (int j = 0; j < FRAME; j++) heard[f*FRAME+j] = out[2*j];
+        assert(!update());
+    }
+    memcpy(pcm, keep, sizeof keep);
+}
+static void effects(aud_renderer *r) {
+    static float y[20*FRAME];
+    enum { AT = 3, ONE = 16384 };      // the click leaves the pitch filter three samples late
+    fx_delay_in d = {.io = {.max_channels = 1, .channels = 1}, .max_ms = 20, .ms = 10, .rate = 48000*ONE, .in = ONE, .feedback = ONE/2, .wet = ONE/2, .dry = ONE};
+    click(r, FX_DELAY, &d, sizeof d, y, 10);
+    assert(near(15937, (int)y[AT]) && near(7968, (int)y[AT+480]) && near(3984, (int)y[AT+960]) && !y[AT+700]);
+    // Even a zero maximum needs the delay line for the minimum one-sample tap.
+    d.max_ms = d.ms = 0; d.dry = d.feedback = 0; d.wet = ONE;
+    click(r, FX_DELAY, &d, sizeof d, y, 1);
+    assert(near(15937, (int)y[AT+1]));
+    // A click of 20000 through an SDK's own reverb gave these; the pitch filter leaves 15937 of our 16000
+    static const int echo[][2] = {{0, 8000}, {481, 2799}, {649, 2719}, {860, 2799}, {1080, 6719}, {1416, 3294}, {1704, 3294}, {1752, -1384}};
+    fx_reverb_in v = {.io = {.max_channels = 6, .channels = 1}, .rate = 48*ONE, .early_gain = ONE/2, .pre_ms = 10*ONE, .late_gain = ONE/2, .decay = 2*ONE,
+        .hf_ratio = 9830, .color = 4915, .reverb_gain = ONE/2, .wet = 13107, .dry = 6553};
+    click(r, FX_REVERB, &v, sizeof v, y, 10);
+    for (int k = 0; k < 8; k++) assert(fabsf(y[AT+echo[k][0]] - echo[k][1] * 15937 / 20000.0f) < 20);
+    static const int hall[][2] = {{0, 10000}, {865, -4151}, {866, -799}};
+    fx_i3dl2_in w = {.io = {.max_channels = 6, .channels = 1}, .rate = 48000, .room_hf = -100, .hf_reference = 5000, .decay = 1.49f, .hf_ratio = 0.83f, .room = -1000,
+        .reflections = -2602, .reverb = 200, .diffusion = 100, .reflection_delay = 0.007f, .reverb_delay = 0.011f, .density = 100, .dry = 0.5f};
+    click(r, FX_I3DL2, &w, sizeof w, y, 10);
+    for (int k = 0; k < 3; k++) assert(fabsf(y[AT+hall[k][0]] - hall[k][1] * 15937 / 20000.0f) < 20);
+    fx_biquad_in half = {.k = {ONE/2}, .channels = 1};
+    click(r, FX_BIQUAD, &half, sizeof half, y, 1);
+    assert(near(7968, (int)y[AT]));
+
+    // The game's own effect: what the mix sends lies in its ring, what it returns replaces the mix
+    static struct { uint8_t head[0x80]; int32_t pcm[3*FRAME]; } send, back;
+    register_buffer(&send, sizeof send, 1); register_buffer(&back, sizeof back, 1);
+    for (int j = 0; j < 3*FRAME; j++) back.pcm[j] = 100 + j;
+    fx_aux_in a = {.channels = 1, .rate = 48000, .storage = 3*FRAME, .max_channels = 1, .send_info = (uintptr_t)&send, .return_info = (uintptr_t)&back};
+    click(r, FX_AUX, &a, sizeof a, y, 2);
+    assert(near(15937, send.pcm[AT]) && get32(send.head+0x44) == 2*FRAME && get32(back.head+0x40) == 2*FRAME);
+    assert(y[0] == 100 && y[2*FRAME-1] == 99 + 2*FRAME);
+    input[EFFECT+2] = 0; assert(!update());
+    int16_t out[2*FRAME]; render_frame(r, out);
+    assert(!get32(send.head+0x44) && !get32(back.head+0x40) && !out[0]);
+    g_nmod -= 2;
+    a.channels = 25; memcpy(input+EFFECT+0x20, &a, sizeof a); input[EFFECT+2] = 1;
+    assert(!update() && status[VOICE_STATUS+32] == 4 && get32(status+OUT_SIZE-0xb0) == AUD_BAD_UPDATE);
+
+    // Volumes slide over a frame, and a paused voice fades out instead of stopping dead
+    int16_t keep[FRAME]; memcpy(keep, pcm, sizeof keep);
+    for (int j = 0; j < FRAME; j++) pcm[j] = 8000;
+    fixture(2);
+    input[VOICE+0x60+0x18] = 1; f32(input+VOICE+0x20, 1); f32(input+RESOURCE+4, 1);
+    assert(!update()); render_frame(r, out); render_frame(r, out);
+    float level = out[0];
+    assert(level > 7900 && level <= 8000);
+    input[VOICE+8] = 0; u32(input+VOICE+0x3c, 0); f32(input+VOICE+0x20, 0.5f);
+    assert(!update()); render_frame(r, out);
+    assert(near(level, out[0]) && near(level*0.75f, out[FRAME]) && out[2*FRAME-2] < level*0.503f);
+    input[VOICE+10] = 2;
+    assert(!update()); render_frame(r, out);
+    assert(abs(out[0] - (int)(level/2*0.962189f)) < 20);
+    assert(out[2] < out[0] && out[40] > 1000 && !out[2*FRAME-2]);
+    input[VOICE+10] = 0;
+    assert(!update()); render_frame(r, out);
+    assert(!out[0] && near(level/4, out[FRAME]));
+    memcpy(pcm, keep, sizeof keep);
+}
 static void play(aud_renderer *r) {
     int16_t out[2*FRAME];
     for (int i = 0; i < FRAME; i++) pcm[i] = (int16_t)(8*i-800);
@@ -235,7 +324,7 @@ static void play(aud_renderer *r) {
     assert(!update() && get32(status+0x3c) == OUT_SIZE && get32(status+0x40) == 5);
     malformed();  // the previous frame must survive even a failure after a new wave was copied
     render_frame(r, out);
-    for (int j = 0; j < FRAME; j++) { assert(out[2*j] == pcm[j]/4); assert(out[2*j+1] == -pcm[j]/8); }
+    for (int j = 0; j < FRAME; j++) { assert(near(pitched(pcm, FRAME, j)/4, out[2*j])); assert(near(-pitched(pcm, FRAME, j)/8, out[2*j+1])); }
     input[VOICE+8] = 0; input[VOICE+0x60+0x1a] = 1;
     assert(!update() && get64(status+VOICE_STATUS) == FRAME && get32(status+VOICE_STATUS+8) == 1);
 
@@ -244,14 +333,16 @@ static void play(aud_renderer *r) {
     input[EFFECT+0x38] = 1; f32(input+EFFECT+0x50, 0.75f); u32(input+EFFECT+0xb0, 1);
     assert(!update() && status[VOICE_STATUS + 32] == 3);
     render_frame(r, out);
-    assert(out[0] == -200 && out[1] == -50);
+    assert(near(pitched(pcm, FRAME, 9)/4, out[18]) && near(pitched(pcm, FRAME, 9)/16, out[19]));
     input[EFFECT+2] = 0;
     assert(!update() && status[VOICE_STATUS + 32] == 4);
-    input[EFFECT] = 5; input[EFFECT+2] = 1;
+    input[EFFECT] = 7; input[EFFECT+2] = 1;
     assert(!update() && status[VOICE_STATUS + 32] == 4);
     assert(get32(status+OUT_SIZE-0xb0) == AUD_UNSUPPORTED && get32(status+OUT_SIZE-0x10) == 1);
+    fixture(2); assert(!update());
     render_frame(r, out);
-    assert(out[0] == -200 && out[1] == 100);
+    assert(near(pitched(pcm, FRAME, 9)/4, out[18]) && near(-pitched(pcm, FRAME, 9)/8, out[19]));
+    effects(r);
     fixture(6);
     // Predictor 1 uses half the previous sample. Nibbles +1,-1,+2,+7,-2,-8 at scale 4.
     coef[2] = 1024;
@@ -268,16 +359,17 @@ static void play(aud_renderer *r) {
     assert(!update());
     g_nmod--;
     render_frame(r, out);
-    int expected[] = {4,-2,7,32,8,-28};
-    for (unsigned k = 0; k < sizeof expected / sizeof *expected; k++) assert(out[2*k] == expected[k]);
-    for (int j = 14; j < FRAME; j++) assert(!out[2*j] && !out[2*j+1]);
+    int16_t expected[] = {4,-2,7,32,8,-28,-14,-7,-3,-1};
+    for (int k = 0; k < 9; k++) assert(near(pitched(expected, 10, k), out[2*k]));
+    for (int j = 18; j < FRAME; j++) assert(!out[2*j] && !out[2*j+1]);
 
     fixture(2);
     uint8_t *v = input+VOICE;
     v[0x24] = 1; int16_t b0 = 8192; memcpy(v+0x26, &b0, 2); // half-gain biquad
     v[0x60+0x18] = 1; f32(v+0x1c, 0.5f);
     assert(!update()); render_frame(r, out);
-    assert(out[0] == -100 && out[2] == -99 && out[4] == -99);
+    // Half speed: every other sample lies on one of the wave's own, the ones between are weighed over four
+    assert(!out[0] && near(pcm[10]/4.0f/2, out[2*26]) && near((pcm[10]+pcm[11])/16.0f, out[2*27]));
     v[8] = 0; v[10] = 2; v[0x60+0x1a] = 1;
     assert(!update() && get64(status+VOICE_STATUS) == 120);
     render_frame(r, out);
@@ -303,15 +395,16 @@ static void stereo_ring(aud_renderer *r) {
     v[8] = 0; u32(v+0x3c, 0);
     assert(!update()); // leave both queued waves alone, even with unsent descriptors
     render_frame(r, out);
-    assert(!memcmp(pcm, out, sizeof pcm));
-    for (int i = 240; i < 2*FRAME; i++) assert(!out[i]);
+    int16_t side[2][120];
+    for (int i = 0; i < 240; i++) side[i & 1][i / 2] = pcm[i];
+    for (int i = 0; i < 2*FRAME; i++) assert(near(pitched(side[i & 1], 120, i / 2), out[i]));
     v[8] = 0; a[0x1a] = b[0x1a] = 1;
     assert(!update() && get64(status+VOICE_STATUS) == 120 && get32(status+VOICE_STATUS+8) == 2);
     // The pool remains attached when a client omits a transition in its next update.
     memset(input+0x50, 0, 0x20); memcpy(a+0x38, b, 0x38); a[0x38+0x1a] = 0;
     head = 1; memcpy(v+0x40, &head, 2); u32(v+0x3c, 1);
     assert(!update()); render_frame(r, out);
-    assert(!memcmp(out, pcm, 32*4));
+    for (int i = 0; i < 64; i++) assert(near(pitched(side[i & 1], 32, i / 2), out[i]));
 }
 static void bad_ipc(uint32_t h) {
     memset(msg, 0, sizeof msg);
@@ -366,12 +459,17 @@ static void session(int domain) {
     fixture(2);
     input[VOICE+0x60+0x18] = 1;
     assert(!update());
-    atomic_store(&queued, 0); atomic_store(&signals, 0);
+    atomic_store(&signals, 0);
     assert(!simple(renderer, object, 5));
-    for (int i = 0; i < 1000 && !atomic_load(&signals); i++) usleep(1000);
-    assert(atomic_load(&signals) && atomic_load(&queued));
+    for (int i = 0; i < 1000 && atomic_load(&signals) < 2; i++) usleep(1000);
+    assert(atomic_load(&signals) >= 2);
     assert(!simple(renderer, object, 6));
-    for (int j = 0; j < FRAME; j++) assert(first_block[j*2] == pcm[j]/4);
+    int16_t loop[2*FRAME];
+    memcpy(loop, pcm, sizeof pcm); memcpy(loop + FRAME, pcm, sizeof pcm);
+    for (int j = 0; j < 2*FRAME; j++) {
+        assert(near(pitched(loop, 2*FRAME, j)/4, heard[2*j]));
+        assert(near(-pitched(loop, 2*FRAME, j)/8, heard[2*j+1]));
+    }
     if (domain) {
         memset(msg, 0, sizeof msg); msg[0] = 4; msg[1] = 8; msg[4] = 2; msg[5] = object;
         assert(!h_sf_Send(renderer, msg, sizeof msg));
@@ -420,10 +518,26 @@ static void lower_rate(void) {
     for (int i = 0; i < 3; i++) u32(input+MIX+i*0x930+4, 32000);
     assert(!update());
     int16_t block[FRAME*2]; render_frame(r, block);
-    assert(block[0] == 0 && block[2] == -133 && block[6] == pcm[1]/4);
+    assert(!block[0] && near(pitched(pcm, FRAME, 9)/4, block[2*15]));
     render_frame(r, block);
-    assert(block[0] == pcm[159]/4 && block[6] == pcm[161]/4);
+    assert(near(pitched(pcm, FRAME, 159)/4, block[0]) && near(pitched(pcm, FRAME, 161)/4, block[6]));
     h_sf_Close(renderer); h_sf_Close(manager);
+}
+static void devices(void) {   // which output plays, its volume, and the event at a change
+    char names[4][AUD_DEVICE_NAME];
+    assert(h_ad_List(names[0], 4) == 4 && !strcmp(names[1], "AudioBuiltInSpeakerOutput") && !strcmp(names[3], "AudioUsbDeviceOutput") && h_ad_List(names[0], 0) == 0);
+    h_ad_Active(names[0]); assert(!strcmp(names[0], "AudioTvOutput"));
+    h_ad_SetVol("AudioTvOutput", 0.5f); assert(h_ad_GetVol("AudioTvOutput") == 0.5f && h_ad_GetVol("AudioBuiltInSpeakerOutput") == 1);
+    h_ad_SetVol("AudioStereoJackOutput", 0.25f); assert(h_ad_GetVol("AudioUsbDeviceOutput") == 0.25f);   // USB follows the headphones
+    h_ad_SetVol("AudioUsbDeviceOutput", 0.75f); h_ad_SetVol("AudioStereoJackOutput", 1); assert(h_ad_GetVol("AudioUsbDeviceOutput") == 0.75f);
+    int16_t s = 1000;
+    g_mode_t = 0; h_ad_Active(names[0]); assert(!strcmp(names[0], "AudioBuiltInSpeakerOutput"));
+    aud_device_apply(&s, 1); assert(s == 1000);   // the television's volume is not the speaker's
+    g_mode_t = 1; h_ad_SetVol("AudioTvOutput", 0); aud_device_apply(&s, 1); assert(!s);
+    h_ad_SetVol("AudioTvOutput", 1); h_ad_SetVol("unknown", 0.5f); assert(h_ad_GetVol("unknown") == 1);
+    int ev; dm_audio_opmode_changed(); assert(!ad_signals);
+    assert(!h_ad_Notify(&ev)); dm_audio_opmode_changed(); assert(ad_signals == 1 && ad_signaled == &ev);
+    h_ad_NotifyEnd(&ev); dm_audio_opmode_changed(); assert(ad_signals == 1);
 }
 static void device(void) {
     uint32_t manager, h;
@@ -434,7 +548,8 @@ static void device(void) {
     char name[256] = {0};
     register_buffer(name, sizeof name, 1);
     assert(!call(h, 0, 0, NULL, 0, 0, (aud_buffer){0}, (aud_buffer){(uintptr_t)name, sizeof name}));
-    assert(!strcmp(name, "AudioBuiltInSpeakerOutput") && value(0) == 1);
+    assert(!strcmp(name, "AudioStereoJackOutput") && value(0) == 1);   // room for one of the four
+    assert(!call(h, 0, 3, NULL, 0, 0, (aud_buffer){0}, (aud_buffer){(uintptr_t)name, sizeof name}) && !strcmp(name, "AudioTvOutput"));
     assert(!simple(h, 0, 5) && value(0) == 2);
     const unsigned event_commands[] = {4, 11, 12};
     for (unsigned i = 0; i < 3; i++) {
@@ -454,6 +569,8 @@ static void device(void) {
     assert(!call(h, 0, 1, &volume, 4, 0, device_name, (aud_buffer){0}));
     assert(!call(h, 0, 2, NULL, 0, 0, device_name, (aud_buffer){0}));
     memcpy(&got, msg+8, 4); assert(got == volume);
+    int16_t two[2] = {1000, -1000}; aud_device_apply(two, 2); assert(two[0] == 750 && two[1] == -750);   // the active one is heard
+    aud_device_set_volume(name, 1); two[0] = 1000; aud_device_apply(two, 1); assert(two[0] == 1000);
     assert(simple(h, 0, 99) == SF_UNKNOWN_COMMAND);
     // Auto-select C descriptor with an empty B descriptor.
     memset(msg, 0, sizeof msg); memset(name, 0, sizeof name);
@@ -461,12 +578,13 @@ static void device(void) {
     msg[8] = 0x49434653; msg[10] = 10;
     uintptr_t addr = (uintptr_t)name;
     msg[13] = (uint32_t)addr; msg[14] = (uint32_t)(addr >> 32) | sizeof name << 16;
-    assert(!h_sf_Send(h, msg, sizeof msg) && !msg[6] && !strcmp(name, "AudioBuiltInSpeakerOutput"));
+    assert(!h_sf_Send(h, msg, sizeof msg) && !msg[6] && !strcmp(name, "AudioTvOutput"));
     assert(h_sf_Send(h, (void *)(uintptr_t)1, 256) == 0xe401);
     g_nmod--;
     h_sf_Close(h);
 }
 int main(void) {
+    setenv("DM_AUDIO", "0", 1); unsetenv("DM_AUDIO_DUMP"); dm_audio_set_volume(1);
     guest_ranges();
     dm_guest_local.tlr = (dm_guest_span){(uintptr_t)msg, sizeof msg};
     register_buffer(input, sizeof input, 0);
@@ -483,6 +601,6 @@ int main(void) {
     client_with_event = 1;
     assert(!h_ar_Open(NULL, NULL, original_param, NULL, 4096));
     h_ar_Close(NULL, NULL); assert(client_calls == 4 && !atomic_load(&outputs));
-    device(); session(0); session(1); lower_rate(); rev2_startup();
-    puts("audren service: IPC sessions and domains, output and events, PCM16, ADPCM, filter, submixes and rejected updates passed");
+    devices(); device(); session(0); session(1); lower_rate(); rev2_startup();
+    puts("audren service: IPC sessions and domains, output and events, PCM16, ADPCM, pitch and other filters, echo and reverb, the game's own effect, submixes and rejected updates passed");
 }

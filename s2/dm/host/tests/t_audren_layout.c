@@ -36,6 +36,7 @@ void *dm_guest_thread_spawn(void (*fn)(void *), void *arg, int prio, size_t stac
 void dm_guest_thread_join(void *tt) { (void)tt; }
 uint64_t g_t0_ns; uint64_t now_ns(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec; }   // the render thread's 5 ms clock
 module_t *module_of(const void *p) { (void)p; return NULL; }
+void dm_host_helper_qos(plat_qos_t q) { (void)q; }
 __thread _Atomic int dm_host_work;   // dm.h's host-work count (hle_thread.c), which the render lock's waiters raise: test_renderer_blocks runs the render thread's loop
 void *dm_pcmout_open(int ch) { (void)ch; return NULL; }
 void dm_pcmout_close(void *k) { (void)k; }
@@ -50,6 +51,8 @@ int dm_pcmout_append(void *k, void *b) {
 }
 void *dm_pcmout_released(void *k) { (void)k; return drv_on && drv.ring_head != drv.ring_tail ? drv.ring[drv.ring_head++ % NBUF] : NULL; }
 void dm_pcmout_wait(void *k, int ms) { (void)k; (void)ms; }
+int dm_opmode(void) { return 1; }
+int hle_signal_bound_system_event(void *ev) { (void)ev; return 0; }
 void hle_bind_system_event(void *ev, int ac) { (void)ev; (void)ac; }
 void hle_clear_system_event(void *ev) { (void)ev; pthread_mutex_lock(&drv.mu); drv.clears++; drv.signaled = 0; pthread_mutex_unlock(&drv.mu); }
 uint32_t hle_dup_readable_handle(uint32_t h) { return h; }

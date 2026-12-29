@@ -23,5 +23,7 @@ int mav1_av1c(const uint8_t *obu, size_t n, uint8_t c[4], int *w, int *h);
 // mav1_send: one unit in with its timestamp; the pictures that are ready (in order, possibly from earlier units) go to emit. Returns how many, or -1 when the decoder refused the unit.
 // mav1_flush: the end of the stream, every picture still in flight. Without mav1_async, mav1_decode and mav1_set_time as before
 int mav1_async(const mav1 *a);
+void mav1_note_slow(mav1 *a);   // this stream decodes slower than it plays: on Android it goes to frame-parallel dav1d at its next key frame, the game's later AV1 streams from their start (DM_AV1_SLOW_DAV1D=0: no)
+int mav1_key_switch(mav1 *a, const uint8_t *data, size_t n);   // before a packet that mav1_async does not take: 1 when it does from this packet on
 int mav1_send(mav1 *a, const uint8_t *data, size_t n, int64_t ts, mav1_emit emit, void *ctx);
 int mav1_flush(mav1 *a, mav1_emit emit, void *ctx);

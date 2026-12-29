@@ -210,6 +210,38 @@ class Verdicts(Base):
         d = self.digest(start())   # an older log has no [adv] lines: no block
         self.assertIsNone(d['adv']); self.assertNotIn('Settings changed', L.render(d))
 
+    def test_gpu_diagnostics(self):
+        env = ['DM_VK_CRUMBS=1', 'DM_VK_CRUMBS=2', 'DM_VK_GRID_TRACE=2']
+        lines = ['[dm] [vk] GPU breadcrumbs: level 2 (each part, dispatch and render pass; DM_VK_CRUMBS)',
+                 '[dm] [vk] grid trace mode=2 mip writeback=1 slots=8 bytes=4096',
+                 '[dm] [vk] gridcpu armed bytes=0x34000 rounded=0x35000 limit=8',
+                 '[dm] [vk] grid frame=300 events=8 copy=2 probe=1 missed=0',
+                 '[dm] [vk] present: gate game ticket=19 pending=1 wait_us=30001 frame_fence=47 submit_wait=47 restored=1',
+                 '[dm] [vk] present: gate game ticket=22 pending=2 wait_us=0 frame_fence=55 submit_wait=55 restored=0',
+                 '[dm] [vk] present: 25 of 600 frames waited for a gate to open',
+                 '[dm] [vk] render conditions: per frame 2.1 decided by the CPU']
+        d = self.digest(start(env) + lines)
+        self.assertEqual(d['gpu_diagnostics']['breadcrumbs'], {'requested': 2, 'observed': 2})
+        self.assertEqual(d['gpu_diagnostics']['grid'], {'requested': 2, 'observed': 2})
+        q = self.digest(['[nxlaunch] GPU diagnostics requested breadcrumbs=2 grid=2'] + lines[:1])
+        self.assertEqual(q['gpu_diagnostics']['breadcrumbs'], {'requested': 2, 'observed': 2})
+        self.assertEqual(q['gpu_diagnostics']['grid'], {'requested': 2, 'observed': None})
+        by = {e['label']: e for e in d['graphics']}
+        self.assertIn('ticket=19', by['pending gates']['first'])
+        self.assertIn('ticket=22', by['pending gates']['last'])
+        for label in ('gate summary', 'grid CPU', 'grid frames', 'render conditions'):
+            self.assertEqual(by[label]['count'], 1)
+        self.assertIn('breadcrumbs requested 2, observed 2', L.render(d))
+        d = self.digest(start(env + ['DM_VK_CRUMBS=0']) + frames(1))
+        self.assertEqual(d['gpu_diagnostics']['breadcrumbs'], {'requested': 0, 'observed': None})
+        self.assertIn('grid requested 2, unconfirmed', L.render(d))
+        d = self.digest(['[dm] [vk] pace up to frame 100'])
+        self.assertEqual(d['gpu_diagnostics']['breadcrumbs'], {'requested': None, 'observed': None})
+        self.assertIn('breadcrumbs unconfirmed', L.render(d))
+        self.assertEqual(self.digest(['[dm] started'])['gpu_diagnostics'], {})
+        d = self.digest(start(['DM_VK_CRUMBS=2']) + ['[dm] [vk] GPU breadcrumbs: allocation failed'])
+        self.assertIn('breadcrumbs requested 2, allocation failed', L.render(d))
+
     def test_graphics_section(self):
         g = ['[dm] [vk] mesh draws through compute: 10 draws in 5 batches (2.0 a batch), 3 render passes split for one, 0 not prepared',
              '[dm] [vk] lower vegetation detail: 1 mesh draws omitted',

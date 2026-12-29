@@ -252,3 +252,8 @@ int dm_mii_standin(const char *dir) {
 // The Mii editor (MiiEdit library applet): the player closed it without adding a Mii
 HLE_FORCE("_ZN2nn3mii9AppendMiiEPi", "MiiEdit applet; cancelled", Result, h_mii_Append, int *index) { DM_APPLET("Mii editor"); (void)index; LOGQ(hle, "mii: AppendMii (the host has no Mii editor: cancelled)"); return MII_RES_CANCELED; }
 HLE_FORCE("_ZN2nn3mii11ShowMiiEditEv", "MiiEdit applet; closed at once", Result, h_mii_Edit, void) { DM_APPLET("Mii editor"); LOGQ(hle, "mii: ShowMiiEdit (the host has no Mii editor)"); return RES_OK; }
+HLE_FORCE("_ZN2nn3mii16EditAndUpdateMiiEPNS0_8CharInfoERKS1_", "MiiEdit applet on one Mii; closed with it unchanged", Result, h_mii_EditUpdate, mii_charinfo *out, const mii_charinfo *in) {
+    DM_APPLET("Mii editor"); LOGQ(hle, "mii: EditAndUpdateMii (the host has no Mii editor: the Mii stays as it was)");
+    if (out != in) *out = *in;
+    return RES_OK;
+}

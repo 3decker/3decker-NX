@@ -4,11 +4,15 @@
 // not written again, and a full queue refuses without losing the keys; a stage or pair it cannot write is handed back (unmarked), a removed folder is made again, a pair is
 // appended once across runs; and the layer's mappings: a replaced one is dropped when its last lookup gives it back
 #include "../../gfx/vk_android/vka_shlib.h"
+#include <stdlib.h>
+static int fail_alloc;
+static void *test_calloc(size_t n, size_t size) { return fail_alloc ? NULL : calloc(n, size); }
+#define calloc test_calloc
 #include "../../gfx/vk_android/vka_layerreq.h"
+#undef calloc
 #include "../../gfx/nvn/dmsh_chain.h"
 #include "../../gfx/nvn/dmsh_chain_vk.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include <errno.h>
@@ -100,7 +104,7 @@ static char *slurp(const char *p) {
     char *b = calloc(1, (size_t)n + 1); if (fread(b, 1, (size_t)n, f) != (size_t)n) { free(b); b = NULL; } fclose(f); return b;
 }
 
-// What vka_shader.c does at a program whose shaders the (empty) library lacks: every stage is asked for, the program's (vertex, pixel) pairs with them
+// What vka_shader.c does at a program whose shaders the (empty) library lacks: every stage is asked for, the program's (vertex or mesh, pixel) pairs with them
 static vka_lreq *program(const vka_keyset *done, const uint64_t *keys, const char *const *stage, unsigned n) {
     vka_lreq *r = calloc(1, sizeof *r); uint8_t ctl[0xd8], code[300];
     for (unsigned i = 0; i < n; i++) {
@@ -109,14 +113,14 @@ static vka_lreq *program(const vka_keyset *done, const uint64_t *keys, const cha
         vka_lreq_add(r, keys[i], ctl, sizeof ctl, code, 100 + 50 * i);
     }
     for (unsigned a = 0; r->ns && a < n; a++) for (unsigned b = 0; b < n; b++)
-        if (!strcmp(stage[a], "vertex") && !strcmp(stage[b], "pixel")) vka_lreq_pair(r, keys[a], keys[b]);
+        if (vka_lreq_pairs(stage[a], stage[b])) vka_lreq_pair(r, keys[a], keys[b]);
     return r;
 }
 // The caller's unmarking (vka_shader.c req_unwritten): the keys and pairs handed back
-static vka_keyset *g_unmark_keys, *g_unmark_pairs; static int g_nunw, g_unw_err;
+static vka_keyset *g_unmark_keys; static vka_pairset *g_unmark_pairs; static int g_nunw, g_unw_err;
 static void unwritten(void *ctx, int pair, uint64_t a, uint64_t b, int err) {
     (void)ctx; g_nunw++; g_unw_err = err;
-    if (pair) { if (g_unmark_pairs) vka_keyset_del(g_unmark_pairs, vka_lreq_pair_id(a, b)); }
+    if (pair) { if (g_unmark_pairs) vka_pairset_del(g_unmark_pairs, vka_lreq_pair_id(a, b)); }
     else if (g_unmark_keys) vka_keyset_del(g_unmark_keys, a);
 }
 static int ask(vka_lrq *q, const char *root, vka_keyset *done, const uint64_t *keys, const char *const *stage, unsigned n) {   // (layer_request) the stages queued
@@ -124,6 +128,90 @@ static int ask(vka_lrq *q, const char *root, vka_keyset *done, const uint64_t *k
     for (unsigned i = 0; i < ns; i++) ks[i] = r->st[i].key;
     if (ns && vka_lrq_push(q, root, r)) { for (unsigned i = 0; i < ns; i++) vka_keyset_add(done, ks[i]); return (int)ns; }
     vka_lreq_free(r); return ns ? -1 : 0;
+}
+
+static void test_many_pairs(const char *root) {
+    static vka_pairset done;
+    const unsigned cap = VKA_KEYSET_CAP;
+    uint64_t first = vka_lreq_pair_id(1, 1), next = vka_lreq_pair_id(1, cap + 1);
+    for (unsigned i = 1; i <= cap; i++) CHECK(vka_pairset_add(&done, vka_lreq_pair_id(1, i)) == 1, "add %u", i);
+    fail_alloc = 1;
+    CHECK(vka_pairset_add(&done, next) == -1 && vka_pairset_has(&done, first) && !vka_pairset_has(&done, next), "failed growth");
+    fail_alloc = 0;
+    for (unsigned i = cap + 1; i <= 2 * cap + 1; i++) CHECK(vka_pairset_add(&done, vka_lreq_pair_id(1, i)) == 1, "grow %u", i);
+    CHECK(vka_pairset_del(&done, first) && !vka_pairset_add(&done, next), "no duplicate in a freed slot");
+    CHECK(vka_pairset_del(&done, next) && !vka_pairset_has(&done, next) && !vka_pairset_del(&done, next), "remove overflow pair");
+    CHECK(vka_pairset_add(&done, first) == 1 && vka_pairset_add(&done, next) == 1, "retry removed pairs");
+    for (unsigned i = 1; i <= 2 * cap + 1; i++) CHECK(vka_pairset_has(&done, vka_lreq_pair_id(1, i)), "lost %u", i);
+
+    // Exercise the writer synchronously, first with a full table and two new pairs.
+    static vka_lrq q = VKA_LRQ_INIT;
+    snprintf(q.root, sizeof q.root, "%s", root);
+    q.unwritten = unwritten; g_unmark_pairs = &done; g_nunw = 0;
+    char path[800]; snprintf(path, sizeof path, "%s/req", root); mkdir(path, 0777);
+    snprintf(path, sizeof path, "%s/req/pairs.tsv", root);
+    FILE *f = fopen(path, "w");
+    if (!f) { CHECK(0, "open pairs"); return; }
+    for (unsigned i = 1; i <= cap; i++) fprintf(f, "%016x\t%016x\n", 1, i);
+    fclose(f);
+    vka_lreq r = {0};
+    vka_lreq_pair(&r, 1, 1); vka_lreq_pair(&r, 1, cap + 1); vka_lreq_pair(&r, 1, cap + 2);
+    fail_alloc = 1;
+    static vka_lrq full = VKA_LRQ_INIT;
+    snprintf(full.root, sizeof full.root, "%s", root);
+    vka_lreq_write(&full, &r); vka_lreq_write(&full, &r);
+    CHECK(full.failed == 4 && full.pairs_read && fsize(path) == 34L * cap, "failed reservations never append untracked pairs");
+    // A later run starts with the first overflow pair already on disk.
+    f = fopen(path, "a");
+    if (!f) { fail_alloc = 0; CHECK(0, "append pairs"); return; }
+    fprintf(f, "%016x\t%016x\n", 1, cap + 1); fclose(f);
+    vka_lreq_write(&q, &r); vka_lreq_write(&q, &r);
+    CHECK(g_nunw == 4 && g_unw_err == ENOMEM && !q.pairs_read && fsize(path) == 34L * (cap + 1), "no appends after incomplete replay");
+    CHECK(vka_pairset_has(&done, first) && !vka_pairset_has(&done, next), "unmark only unconfirmed pairs");
+    fail_alloc = 0;
+    vka_lreq_write(&q, &r); vka_lreq_write(&q, &r);
+    CHECK(q.pairs_read && g_nunw == 4 && fsize(path) == 34L * (cap + 2), "replay and retry append one new pair");
+    static vka_lrq fresh = VKA_LRQ_INIT;
+    snprintf(fresh.root, sizeof fresh.root, "%s", root);
+    vka_lreq_write(&fresh, &r);
+    CHECK(!fresh.failed && vka_pairset_has(&fresh.pseen, vka_lreq_pair_id(1, cap + 2)) && fsize(path) == 34L * (cap + 2), "no duplicates next run");
+
+    // Reserve a pair, fail the append, then retry it after the path becomes writable.
+    char saved[800]; snprintf(saved, sizeof saved, "%s/req/saved", root);
+    CHECK(!rename(path, saved) && !mkdir(path, 0777), "block append");
+    vka_lreq_pair(&r, 1, cap + 3);
+    vka_lreq_write(&q, &r);
+    CHECK(g_nunw == 5 && !vka_pairset_has(&q.pseen, vka_lreq_pair_id(1, cap + 3)), "failed append releases reservation");
+    CHECK(!rmdir(path) && !rename(saved, path), "restore pairs");
+    vka_lreq_write(&q, &r); vka_lreq_write(&q, &r);
+    CHECK(g_nunw == 5 && fsize(path) == 34L * (cap + 3), "failed pair retried once");
+}
+
+static int64_t mtime_us(const char *root, uint64_t key) {
+    char f[900]; struct stat sb; snprintf(f, sizeof f, "%s/req/%016llx.ctl", root, (unsigned long long)key);
+    if (stat(f, &sb)) return -1;
+#ifdef __APPLE__
+    return sb.st_mtimespec.tv_sec * 1000000ll + sb.st_mtimespec.tv_nsec / 1000;
+#else
+    return sb.st_mtim.tv_sec * 1000000ll + sb.st_mtim.tv_nsec / 1000;
+#endif
+}
+// The order the builder takes: what the picture lacks now, a frame's last pass newest, before everything asked later but not drawn any more
+static void test_want(const char *root) {
+    static vka_lrq q = VKA_LRQ_INIT; static vka_keyset done; enum { N = 40 }; const char *s[1] = {"pixel"};
+    vka_lrq_want(&q, 1); CHECK(!q.nwant, "nothing asked yet: no writer to give it to");
+    for (uint64_t k = 1; k <= N; k++) CHECK(ask(&q, root, &done, &k, s, 1) == 1, "asked");
+    const uint64_t drawn[3] = {9, 2, 5};
+    for (int round = 0; round < 2; round++) {
+        for (int i = 0; i < 3; i++) vka_lrq_want(&q, drawn[i]);
+        vka_lrq_drain(&q);
+        int64_t t9 = mtime_us(root, 9), t2 = mtime_us(root, 2), t5 = mtime_us(root, 5);
+        CHECK(t9 > 0 && t9 < t2 && t2 < t5, "in the order drawn: %lld %lld %lld", (long long)t9, (long long)t2, (long long)t5);
+        for (uint64_t k = 1; k <= N; k++) if (k != 9 && k != 2 && k != 5) CHECK(mtime_us(root, k) <= t9, "%llu before the ones drawn now", (unsigned long long)k);
+    }
+    vka_lrq_want(&q, 0x77); vka_lrq_drain(&q); CHECK(mtime_us(root, 0x77) == -1, "no file is made for a key without a request");
+    pthread_mutex_lock(&q.mu); for (unsigned i = 0; i < VKA_WANT_CAP + 5; i++) q.want[q.nwant++ % VKA_WANT_CAP] = i ? 3 : 4; pthread_cond_signal(&q.cv); pthread_mutex_unlock(&q.mu);
+    vka_lrq_drain(&q); CHECK(q.ntouched == q.nwant && mtime_us(root, 3) > mtime_us(root, 5) && mtime_us(root, 4) < mtime_us(root, 5), "a frame past the ring keeps its last ones");
 }
 
 static void test_requests(void) {
@@ -139,6 +227,8 @@ static void test_requests(void) {
     CHECK(ask(&q, lr, &done, p1, s1, 3) == 0, "the same program again: nothing asked");
     const uint64_t p3[1] = {0x3333000000000005ull}; const char *s3[1] = {"compute"};
     CHECK(ask(&q, lr, &done, p3, s3, 1) == 1, "a compute program queued");
+    const uint64_t pm[3] = {0x4444000000000007ull, 0x4444000000000008ull, 0x1111000000000002ull}; const char *sm[3] = {"task", "mesh", "pixel"};   // a mesh program is told its pixel shader
+    CHECK(ask(&q, lr, &done, pm, sm, 3) == 2, "a mesh program queued");
     vka_lrq_drain(&q);
     char f[800];
     for (int i = 0; i < 3; i++) {
@@ -148,9 +238,9 @@ static void test_requests(void) {
     snprintf(f, sizeof f, "%s/req/%016llx.code", lr, (unsigned long long)p2[1]); CHECK(fsize(f) == 150, "%s: %ld", f, fsize(f));   // (the program's stage 1: 150 bytes)
     snprintf(f, sizeof f, "%s/req/%016llx.ctl", lr, (unsigned long long)p3[0]); CHECK(fsize(f) == 0xd8, "compute request");
     snprintf(f, sizeof f, "%s/req/pairs.tsv", lr); char *pairs = slurp(f);
-    CHECK(pairs && !strcmp(pairs, "1111000000000001\t1111000000000002\n1111000000000001\t2222000000000002\n"), "pairs.tsv: %s", pairs ? pairs : "(none)");
+    CHECK(pairs && !strcmp(pairs, "1111000000000001\t1111000000000002\n1111000000000001\t2222000000000002\n4444000000000008\t1111000000000002\n"), "pairs.tsv: %s", pairs ? pairs : "(none)");
     free(pairs);
-    CHECK(q.written == 5, "%llu stages written", q.written);
+    CHECK(q.written == 7, "%llu stages written", q.written);
     // A later run (a new key set): an earlier run's request is on disk, so it is not written again, and its program adds no pairs
     static vka_keyset done2; static vka_lrq q2 = VKA_LRQ_INIT;
     snprintf(f, sizeof f, "%s/req/%016llx.ctl", lr, (unsigned long long)p3[0]); FILE *o = fopen(f, "wb"); fputs("x", o); fclose(o);   // (marked: a 1-byte .ctl)
@@ -202,11 +292,13 @@ static void test_requests(void) {
     pt = slurp(f);
     CHECK(pt && !strcmp(pt, "6666000000000006\t7777000000000007\n6666000000000006\t88\n7777000000000007\t6666000000000006\n"), "a later run: %s", pt ? pt : "(none)"); free(pt);
     // A pair that cannot be appended is handed back
-    static vka_keyset pairs9; static vka_lrq q9 = VKA_LRQ_INIT; q9.unwritten = unwritten; g_unmark_pairs = &pairs9; g_nunw = 0;
-    vka_keyset_add(&pairs9, vka_lreq_pair_id(p6[0], p7[0]));
+    static vka_pairset pairs9; static vka_lrq q9 = VKA_LRQ_INIT; q9.unwritten = unwritten; g_unmark_pairs = &pairs9; g_nunw = 0;
+    vka_pairset_add(&pairs9, vka_lreq_pair_id(p6[0], p7[0]));
     r = calloc(1, sizeof *r); vka_lreq_pair(r, p6[0], p7[0]); vka_lrq_push(&q9, bad, r); vka_lrq_drain(&q9);
-    CHECK(g_nunw == 1 && !vka_keyset_has(&pairs9, vka_lreq_pair_id(p6[0], p7[0])), "an unwritten pair handed back (%d)", g_nunw);
+    CHECK(g_nunw == 1 && !vka_pairset_has(&pairs9, vka_lreq_pair_id(p6[0], p7[0])), "an unwritten pair handed back (%d)", g_nunw);
     CHECK(vka_lreq_pair_id(1, 2) != vka_lreq_pair_id(2, 1) && vka_lreq_pair_id(0, 0), "pair ids");
+    test_many_pairs(root);
+    char wr[700]; snprintf(wr, sizeof wr, "%s/want", root); test_want(wr);
     snprintf(cmd, sizeof cmd, "rm -rf '%s'", root); if (system(cmd)) {}
 }
 

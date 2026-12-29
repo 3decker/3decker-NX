@@ -39,6 +39,8 @@ static jboolean j_axes(JNIEnv *env, jclass c, jint dev, jintArray axes, jfloatAr
     return nxhost_input_axes(dev, (const int *)a, v, n);
 }
 static void j_deadzone(JNIEnv *env, jclass c, jfloat dz) { (void)env; (void)c; nxhost_input_deadzone(dz); }
+static jboolean j_keyboard(JNIEnv *env, jclass c, jint code, jboolean down, jint meta) { (void)env; (void)c; return nxhost_input_keyboard(code, down, meta); }
+static jboolean j_mouse(JNIEnv *env, jclass c, jfloat dx, jfloat dy, jint buttons) { (void)env; (void)c; return nxhost_input_mouse(dx, dy, buttons); }
 static void j_touch(JNIEnv *env, jclass c, jint action, jint id, jfloat x, jfloat y) { (void)env; (void)c; nxhost_input_touch(action, id, x, y); }
 static void j_touch_layout(JNIEnv *env, jclass c, jfloat vw, jfloat vh, jfloat px, jfloat py, jfloat pw, jfloat ph) { (void)env; (void)c; nxhost_touch_layout(vw, vh, px, py, pw, ph); }
 static void j_touch_enable(JNIEnv *env, jclass c, jboolean on) { (void)env; (void)c; nxhost_touch_controls_enable(on); }
@@ -108,6 +110,8 @@ static const JNINativeMethod k_methods[] = {
     {"key", "(IIZ)Z", (void *)j_key},
     {"axes", "(I[I[F)Z", (void *)j_axes},
     {"deadzone", "(F)V", (void *)j_deadzone},
+    {"keyboard", "(IZI)Z", (void *)j_keyboard},
+    {"mouse", "(FFI)Z", (void *)j_mouse},
     {"touch", "(IIFF)V", (void *)j_touch},
     {"touchLayout", "(FFFFFF)V", (void *)j_touch_layout},
     {"touchControlsEnable", "(Z)V", (void *)j_touch_enable},

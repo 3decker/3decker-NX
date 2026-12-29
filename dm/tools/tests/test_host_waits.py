@@ -22,6 +22,7 @@ HEAD = '''#include <pthread.h>
 #define HLE_FORCE(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__)
 #define HLE_FORCE_BIG HLE_FORCE
 #define RES_OK 0u
+#define RES_FAIL 0x2A2u
 typedef uint32_t Result;
 static int fails;
 #define CHECK(c, msg) do { if (!(c)) { fails++; fprintf(stderr, "FAIL: %s\\n", msg); } } while (0)
@@ -49,7 +50,8 @@ class HostWaits(unittest.TestCase):
                 s = (REPO / host / 'host/hle_audio.c').read_text(encoding='utf-8')
                 pop = 'static gbuf *au_pop_released(' if 'au_pop_released(' in s else 'HLE_FORCE("_ZN2nn5audio25GetReleasedAudioOutBufferEPNS0_8AudioOutE"'
                 a = s.index(pop); pop = s[a:s.index('\n// ', s.index('h_au_Released, void *g) {', a))]
-                start = s.index('// 3DECKER-NX: a stream started with room') if 'os_start_one(' in s else s.index('HLE_FORCE_BIG("_ZN2nn5audio17StartOutputStreamEPN')
+                start = s.index('// 3DECKER-NX: a stream started with room') if 'os_start_one(' in s else s.index('static Result os_started(') if 'os_started(' in s else s.index('HLE_FORCE_BIG("_ZN2nn5audio17StartOutputStreamEPN')
+                always = 'static Result os_started(' in s   # the Switch 2 host (Asterwake 2.0): every start signals, room or not
                 self.built('''enum { QMAX = 32, RELMAX = 64 };
 typedef struct { void *ptr; uint64_t cap, size; } gbuf;
 typedef struct { pthread_mutex_t m; void *event; gbuf *rel[RELMAX]; _Atomic uint32_t rel_head, rel_tail; } aout;
@@ -64,6 +66,8 @@ typedef struct { gbuf b; int frames; int16_t pcm[]; } oblock;
 static ostream O = {.m = PTHREAD_MUTEX_INITIALIZER, .cap = 480, .state = OS_STOPPED};
 static ostream *os_of(const void *g) { return &O; }
 static void os_log_stats(ostream *o, const char *why) {}
+static void notify_release(aout *a) { hle_signal_bound_system_event(a->event); }   // (the Switch 2 host's: its notify thread does)
+#define ALWAYS ''' + str(int(always)) + '''
 ''' + pop + '\n' + between(s, 'static void os_reclaim(', '\n}\n') + '\n}\n' + s[start:s.index('HLE_FORCE_BIG("_ZN2nn5audio16StopOutputStreamE', start)] + '''
 int main(void) {
     gbuf b[3]; for (int i = 0; i < 3; i++) A.rel[i] = &b[i];
@@ -71,8 +75,8 @@ int main(void) {
     while (woken) { woken = 0; sig = 0; got += h_au_Released(&A) != NULL; woken = sig; }
     CHECK(got == 3, "every buffer that ended is taken by a game that takes one per wake");
     sig = 0; CHECK(!h_au_Released(&A) && !sig, "nothing left, no signal");
-    CHECK(!h_os_Start(&O) && sig == 1, "a stream started empty signals its event"); h_os_Start(&O); CHECK(sig == 1, "once");
-    O.state = OS_STOPPED; O.queued = O.cap; h_os_Start(&O); CHECK(sig == 1, "a full one waits for a block to end");
+    CHECK(!h_os_Start(&O) && sig == 1, "a stream started empty signals its event"); if (!ALWAYS) { h_os_Start(&O); CHECK(sig == 1, "once"); }
+    O.state = OS_STOPPED; O.queued = O.cap; h_os_Start(&O); CHECK(sig == 1 + ALWAYS, "a full one waits for a block to end"); sig = 1;
     oblock *k = calloc(2, 64); A.rel[3] = malloc(64); A.rel[4] = malloc(64); A.rel_tail = 5; O.nblk = 2; ((oblock *)A.rel[3])->frames = ((oblock *)A.rel[4])->frames = 240;
     pthread_mutex_lock(&O.m); os_reclaim(&O); pthread_mutex_unlock(&O.m); CHECK(!O.queued && !O.nblk && sig == 1, "the host's own reader takes all and signals nothing");
     return fails;
@@ -135,13 +139,15 @@ int main(void) {
         for host in ('dm', 's2/dm'):
             with self.subTest(host):
                 s = (REPO / host / 'host/hle_thread.c').read_text(encoding='utf-8')
-                wait = between(s, '    pthread_mutex_lock(&G); while (!t->started', '    t->entered = 1; pthread_mutex_unlock(&G);' if 'while (!t->started && !t->exited)' in s else '\n')
+                if '    while (!t->started && !t->closed)' in s: wait = '    pthread_mutex_lock(&G);\n' + between(s, '    while (!t->started && !t->closed)', '    t->entered = 1; pthread_mutex_unlock(&G);')   # the Switch 2 host
+                else: wait = between(s, '    pthread_mutex_lock(&G); while (!t->started', '    t->entered = 1; pthread_mutex_unlock(&G);' if 'while (!t->started && !t->exited)' in s else '\n')
                 close = between(s, '            thr_t *t = g_h[i].obj;\n            g_h[i].type = O_FREE; g_h[i].obj = NULL;\n            t->closed = 1;', '\n        }')
                 self.built('''typedef struct { int done; } lstk; typedef struct { pthread_cond_t cv; int started, exited, entered, closed, pins; lstk *lstk; void *_Atomic rst; int pause_req; pthread_cond_t pcv; } thr_t;   // rst on: a loaded save state, none here
 static void ss_jump(thr_t *t) { (void)t; }
 static pthread_mutex_t G = PTHREAD_MUTEX_INITIALIZER; static pthread_key_t g_keythr; static _Atomic int freed, ended; enum { O_FREE };
 static struct { int type; void *obj; } g_h[2];
 static void thr_free(thr_t *t) { freed++; }
+static void thr_try_free(thr_t *t) { if (t->closed && t->exited) freed++; }
 static void *thread_main(void *p) {
     thr_t *t = p;
 ''' + wait.replace('return NULL;', '{ ended = 1; return NULL; }') + '''

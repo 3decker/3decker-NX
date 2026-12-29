@@ -480,6 +480,13 @@ def perf_lines(p):
 # pipelines). Each label keeps its count, its first and its last line: most of these lines are running totals, so the last one is the run's total. The section
 # answers the "what was the replay doing" questions of a rendering report without reading the log. (label, regex matched at the line's start, keep the first line too)
 GFX = (
+    ('pending gates', '[dm] [vk] present: gate game ticket=', True),
+    ('generated gates', '[dm] [vk] present: gate generated ticket=', True),
+    ('rejected gates', '[dm] [vk] present: gate rejected ticket=', False),
+    ('gate summary', r'[dm] [vk] present: \d+ of \d+ frames waited for a gate', False),
+    ('render conditions', '[dm] [vk] render conditions: per frame ', False),
+    ('grid CPU', '[dm] [vk] gridcpu armed bytes=', False),
+    ('grid frames', '[dm] [vk] grid frame=', True),
     ('swapchain', '[dm] [vk] swapchain ', False),
     ('GPU clock floor', '[dm] [vk] GPU clock floor', False),
     ('mesh path', '[dm] [vk] mesh draws through compute (', False),
@@ -504,10 +511,36 @@ GFX_RX = [(label, re.compile(re.escape(p).replace(re.escape('\\d+'), r'\d+')), f
 
 
 class Gfx:
-    def __init__(self): self.seen = {}   # label -> [count, first (n, line) or None, last (n, line)]
+    def __init__(self):
+        self.seen = {}   # label -> [count, first (n, line) or None, last (n, line)]
+        self.observed = {}
+        self.requested = {}
+
+    def diagnostics(self, env):
+        # An env line requests tracing. Only the renderer can confirm that it started.
+        out = {}
+        for name, key in (('breadcrumbs', 'DM_VK_CRUMBS'), ('grid', 'DM_VK_GRID_TRACE')):
+            if name not in self.requested and key not in env and name not in self.observed:
+                if name != 'breadcrumbs' or not self.seen: continue
+            value = env.get(key, '')
+            fallback = int(value) if re.fullmatch(r'[0-9]{1,3}', value) else None
+            out[name] = {'requested': self.requested.get(name, fallback),
+                         'observed': self.observed.get(name)}
+        return out
 
     def feed(self, n, line):
+        if line.startswith('[nxlaunch] GPU diagnostics requested '):
+            m = re.fullmatch(r'\[nxlaunch\] GPU diagnostics requested breadcrumbs=([0-9]{1,3}) grid=([0-9]{1,3})', line)
+            if m: self.requested = {'breadcrumbs': int(m[1]), 'grid': int(m[2])}
+            return
         if not line.startswith(('[dm] [vk] ', '[dm] [nvn] ')): return
+        if line.startswith('[dm] [vk] GPU breadcrumbs: allocation failed'):
+            self.observed['breadcrumbs'] = 'allocation failed'
+            return
+        if line.startswith(('[dm] [vk] GPU breadcrumbs: level ', '[dm] [vk] grid trace mode=')):
+            m = re.match(r'\[dm\] \[vk\] (GPU breadcrumbs: level |grid trace mode=)([0-9]{1,3})\b', line)
+            if m: self.observed['grid' if m[1].startswith('grid') else 'breadcrumbs'] = int(m[2])
+            return
         for label, rx, first in GFX_RX:
             if rx.match(line):
                 s = self.seen.get(label)
@@ -902,7 +935,8 @@ class Digest:
         rules = sorted((self._rule(i) for i in self.rule_hits), key=lambda r: (r['first_line'] or 10 ** 12, r['id']))
         return {'file': name, 'bytes': size, 'lines': self.n, 'key_lines_dropped': self.dropped_keys, 'header': header, 'stage': stage,
                 'verdict': self.verdict(rec), 'crash': crash, 'errors': errors, 'symptoms': self.symptom_matches(), 'rules': rules,
-                'adv': self.adv if self.adv_seen else None, 'perf': self.perf.summary(), 'graphics': self.gfx.summary(), 'audio': self.audio.summary(), 'tail': [{'line': n, 'text': redact(t)} for n, t in self.tail]}
+                'adv': self.adv if self.adv_seen else None, 'perf': self.perf.summary(), 'graphics': self.gfx.summary(),
+                'gpu_diagnostics': self.gfx.diagnostics(self.env), 'audio': self.audio.summary(), 'tail': [{'line': n, 'text': redact(t)} for n, t in self.tail]}
 
 
 ADV_TITLE = 'Settings changed from the defaults'
@@ -972,7 +1006,12 @@ def render(d):
         if len(rs) > 12: o.append(f'  +{len(rs) - 12} more rules')
     p = perf_lines(d['perf'])
     if p: o.append('-- performance'); o += [f'  {x}' for x in p]
-    g = gfx_lines(d.get('graphics') or [])
+    g = []
+    for name, diag in d.get('gpu_diagnostics', {}).items():
+        req, obs = diag['requested'], diag['observed']
+        state = 'unconfirmed' if obs is None else f'observed {obs}' if isinstance(obs, int) else obs
+        g.append(name + (f' requested {req}, ' if req is not None else ' ') + state)
+    g += gfx_lines(d.get('graphics') or [])
     if g: o.append('-- graphics'); o += [f'  {x}' for x in g]
     au = audio_lines(d.get('audio') or {})
     if au: o.append('-- audio'); o += [f'  {x}' for x in au]

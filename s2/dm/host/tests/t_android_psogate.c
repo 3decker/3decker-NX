@@ -2,6 +2,7 @@
 // once, the frame's compiles before the speculative ones (prewarm, optimizer), a known long compile alone, and a simulated market backlog (Ocarina of Time,
 // Castle Town, Turnip on the Adreno 840) under the gate against the one-at-a-time mutex it replaced
 #include <stdio.h>
+#include <stdlib.h>
 #include "../../gfx/vk_android/vka_psogate.h"
 
 static int fails;
@@ -185,6 +186,17 @@ int main(void) {
     CHECK(vkpg_may_enter(&s, 4, 1, 0) && !vkpg_may_enter(&s, 4, 0, 0), "a speculative long one waiting: frame compiles go on, speculative ones drain");
     s = (vkpg_state){.busy = 0, .frame_wait = 1};
     CHECK(!vkpg_may_enter(&s, 4, 0, 1), "a speculative long one does not start while the frame's wait");
+    // Where a long compile does not take the maps (not Adreno): it counts as two and nothing waits for it to be alone
+    s = (vkpg_state){.busy = 1, .heavy_busy = 1};
+    CHECK(vkpg_may_enter_beside(&s, 4, 0, 1) && !vkpg_may_enter_beside(&s, 3, 0, 1) && vkpg_may_enter_beside(&s, 3, 0, 0) && !vkpg_may_enter_beside(&s, 2, 1, 0), "two long ones take four slots, a long and a short one three");
+    s = (vkpg_state){.busy = 0};
+    CHECK(vkpg_may_enter_beside(&s, 1, 0, 1), "one slot: a long one still runs");
+    s = (vkpg_state){.busy = 1, .spec_heavy_wait = 1};
+    CHECK(!vkpg_may_enter_beside(&s, 2, 0, 0) && vkpg_may_enter_beside(&s, 2, 1, 0), "a speculative long one waiting: no short one takes its place, the frame's go on");
+    s = (vkpg_state){.busy = 1, .frame_heavy_wait = 1};
+    CHECK(!vkpg_may_enter_beside(&s, 2, 1, 0) && !vkpg_may_enter_beside(&s, 2, 1, 1) && vkpg_may_enter_beside(&s, 3, 1, 1), "the frame's long one waiting: it is next");
+    s = (vkpg_state){.busy = 0, .frame_wait = 1};
+    CHECK(!vkpg_may_enter_beside(&s, 4, 0, 0) && vkpg_may_enter_beside(&s, 4, 1, 0), "the frame's go first here too");
 
     // The market: 2 asynchronous threads with 300 frame jobs (5 ticks each, some long), 4 prewarm threads with 700 speculative jobs, arriving at once.
     enum { NF = 300, NS = 700 };
@@ -202,7 +214,7 @@ int main(void) {
     int fifo_last = (NS + NF) * 5;   // every job before the last frame one ran first, one at a time
     CHECK(one < fifo_last / 2, "frame first beats arrival order by more than half (%d against %d)", one, fifo_last);
 
-    // The hold's time left: the current step's own pace, started again at a new step (recorded keys fast, .heavy predictions one at a time)
+    // The hold's time left: the current step's own pace, started again at a new step (recorded keys fast, .heavy ones one at a time)
     {
         vkpg_eta e = {.step = -1}; uint32_t done = 0; double s = 0; int left = 0;
         CHECK(vkpg_eta_left(&e, 0, s, done, 3000) == -1, "no time at the start");
@@ -213,6 +225,33 @@ int main(void) {
         for (double t0 = s; s < t0 + 60; s += 1.2, done += 1) left = vkpg_eta_left(&e, 3, s, done, 3000);
         CHECK(left > 1300 && left < 2200, "heavy ones at 1.2 s each, ~1,450 left: about 29 min, not the earlier pace's (%d)", left);
         CHECK(vkpg_eta_left(&e, 3, s + 1, 3000, 3000) == -1, "nothing left: no time");
+    }
+    // A list whose slow builds come first (2 s each for 300 compute programs, then 5,000 graphics ones at 0.05 s), one thread: 850 s in all
+    {
+        vkpg_eta old = {.step = -1}; vkpg_work w = {0}; double s = 0; int worst_old = 0, worst = 0, shown = 0;
+        for (int i = 0; i < 5300; i++) vkpg_work_add(&w, (vkpg_rec){i < 300 ? VKPG_COMPUTE : VKPG_GRAPHICS, 0});
+        for (int i = 0; i < 5300; i++) {
+            double c = i < 300 ? 2 : 0.05, real = i < 300 ? 600 - s + 250 : (5300 - i) * 0.05;
+            int o = vkpg_eta_left(&old, 0, s, (uint32_t)i, 5300), left = vkpg_work_left(&w, 1, 0);
+            if (o - (int)real > worst_old) worst_old = o - (int)real;
+            if (left >= 0) { shown++; int d = left - (int)real; if (abs(d) > worst) worst = abs(d); }
+            CHECK(i >= 300 || left == -1, "no time while the graphics pipelines are still unknown (%d at %d)", left, i);
+            vkpg_work_done(&w, (vkpg_rec){i < 300 ? VKPG_COMPUTE : VKPG_GRAPHICS, 0}, c); s += c;
+        }
+        CHECK(worst_old > 6000, "the pace so far was hours wrong here (%d s)", worst_old);
+        CHECK(worst <= 2 && shown > 4900, "by kind it is right as soon as it shows (%d s off, shown %d times)", worst, shown);
+    }
+    // Builds timed in an earlier run, slowest first, on a driver twice as slow now, two threads: right from the first few on
+    {
+        vkpg_work w = {0}; double left_s = 0;
+        for (uint32_t i = 0; i < 1000; i++) { uint32_t ms = 2000 / (i / 20 + 1); vkpg_work_add(&w, (vkpg_rec){VKPG_TIMED, ms}); left_s += ms * 2 / 1000.0; }
+        for (uint32_t i = 0; i < 900; i++) {
+            uint32_t ms = 2000 / (i / 20 + 1); int left = vkpg_work_left(&w, 2, 0);
+            CHECK(i < VKPG_WORK_MIN ? left == -1 : abs(left - (int)(left_s / 2)) <= 1, "timed builds: %d s against %.0f at %u", left, left_s / 2, i);
+            vkpg_work_done(&w, (vkpg_rec){VKPG_TIMED, ms}, ms * 2 / 1000.0); left_s -= ms * 2 / 1000.0;
+        }
+        CHECK(vkpg_work_left(&w, 2, 5000) == -1, "a compute list after it, none of it built yet: no time");
+        CHECK(vkpg_work_left(&w, 0, 0) == -1, "no thread: no time");
     }
     if (fails) { printf("t_android_psogate: %d failed\n", fails); return 1; }
     printf("t_android_psogate: ok\n");

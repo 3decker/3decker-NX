@@ -40,6 +40,7 @@ __thread _Atomic int dm_host_work;
 int dm_guest_as_contains(uintptr_t a) { (void)a; return 0; } // No guest address space: the real big-stack entry keeps the calling host stack.
 uint64_t g_t0_ns; uint64_t now_ns(void) { return 0; }
 static void *key, *value;
+int dm_sdk_ounce(void) { return 0; }
 void *objmap_get(const void *k) { return k == key ? value : NULL; }
 void objmap_put(const void *k, void *v) { key = (void *)k; value = v; }
 void *objmap_del(const void *k) { void *v = objmap_get(k); key = value = NULL; return v; }
@@ -56,7 +57,7 @@ static int render(void *out, int count, int with_pcm) {
     aout *a = ao(out);
     for (int i = 0; i < count; i++) {
         int frames = 1 + (i & 1); int16_t input[] = {123, -456, 789, -1234}, played[4] = {0};
-        gbuf b = {input, sizeof input, (uint64_t)frames * 4};
+        gbuf b = {.ptr = input, .cap = sizeof input, .size = (uint64_t)frames * 4};
         if (with_pcm && !h_au_Append(out, &b)) return 0;
         AudioBufferList bl = {.mNumberBuffers = 1, .mBuffers = {{2, frames * 4, played}}};
         in_callback = 1; au_render(a, NULL, NULL, 0, frames, &bl); in_callback = 0;

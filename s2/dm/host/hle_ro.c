@@ -7,6 +7,7 @@
 // (on Horizon they become the module's memory; the game keeps them until UnloadModule).
 // Only success matters for the failures: the game checks IsSuccess only, so a failure code is a non-zero value under the ro module number 22.
 #include "hle.h"
+#include "arm32_hooks.h"
 
 #define RO_FAIL ((Result)(22 | (1 << 9)))   // a failure under ro module 22
 #define RO_NOT_NRO ((Result)0x816)           // the SDK's result for an image without NRO0 (sdk+0x3471e8)
@@ -15,16 +16,47 @@ static pthread_mutex_t g_ro_mu = PTHREAD_MUTEX_INITIALIZER;   // the SDK holds g
 HLE_FORCE("_ZN2nn2ro10InitializeEv", "connect to the ldr:ro service; the host has none, symbol lookups search the loaded modules directly", Result, h_ro_Initialize, void) { LOGQ(hle, "init takeover: ro::Initialize (no-op)"); dm_thread_service_connect(); return 0; }
 
 HLE_FORCE("_ZN2nn2ro12LookupSymbolEPmPKc", "look up a definition by name in the loaded modules", Result, h_ro_LookupSymbol, uintptr_t *out, const char *name) {
-    void *p = name ? guest_sym(name) : NULL;
+    // As an import of that name is bound: the host's replacement, else the module's own (err::ShowApplicationError looked up this way ran the SDK's, which needs the applet service and crashed).
+    // Then the graphics driver, which on the console is a module of its own (RenderDragon asks here for vkGetInstanceProcAddr); both from nxnative's notes
+    void *guest_lookup_symbol(const char *name); int hle_implements(const char *name); uint64_t resolve_import(module_t *m, const char *name);
+    void *p = !name ? NULL : g_is_arm32 ? arm32_lookup(name) : guest_lookup_symbol(name);
+    if (!p && name && !g_is_arm32 && !strncmp(name, "vk", 2) && hle_implements(name)) p = (void *)resolve_import(NULL, name);
     static int n; if (n++ < 40) LOGQ(hle, "ro::LookupSymbol %s → %p", name ? name : "(null)", p);
     if (!p) { static int red; if (!red++) LOG("[RED] ro::LookupSymbol cannot find %s (first case)", name ? name : "(null)"); return RO_FAIL; }
     if (out) *out = (uintptr_t)p;
     return 0;
 }
 
+#define RO_SYMBOL_NOT_FOUND ((Result)0xa16)  // the SDK's result when the module or the symbol is not there
+static Result ro_symbol(uintptr_t *out, void *p) { if (!p) return RO_SYMBOL_NOT_FOUND; if (out) *out = (uintptr_t)p; return 0; }
+// The SDK walks rtld's module lists for these three, which are empty under the host's loader: they answer from the module table
+HLE_FORCE("_ZN2nn2ro21GetModuleAddressRangeEPmS1_m", "the loaded module holding an address", bool, h_ro_ModuleRange, uintptr_t *base, size_t *size, uintptr_t addr) {
+    module_t *m = module_of((const void *)addr);
+    if (!m || !m->loaded) return false;
+    *base = (uintptr_t)m->base; *size = m->size; return true;
+}
+HLE_FORCE("_ZN2nn2ro18LookupModuleSymbolEPmmPKc", "look up a definition in the module at this base", Result, h_ro_LookupAtBase, uintptr_t *out, uintptr_t base, const char *name) {
+    module_t *m = module_of((const void *)base);
+    return ro_symbol(out, name && m && m->loaded && (uintptr_t)m->base == base ? module_sym(m, name) : NULL);
+}
+HLE_FORCE("_ZN2nn2ro16LookupNextSymbolEPmPKc", "look up a definition in the modules after the caller's", Result, h_ro_LookupNext, uintptr_t *out, const char *name) {
+    module_t *m = module_of(dm_bigstack_caller(__builtin_return_address(0)));
+    return ro_symbol(out, guest_sym_after(m, name));
+}
+// Epic Online Services is never loaded (h_ro_LoadModule). An import nothing defines returns 0, which here means success, and the game goes on to use a null platform (Teenage Mutant
+// Ninja Turtles: Shredder's Revenge). HLE, not HLE_FORCE: a module that does define it wins
+#define EOS_NOT_IMPLEMENTED 16
+HLE("EOS_Initialize", int32_t, h_eos_Initialize, const void *options) { (void)options; LOGQ(hle, "EOS_Initialize: offline, not available"); return EOS_NOT_IMPLEMENTED; }
+
 // nn::ro::Module as the SDK fills it (LoadModuleInternal): +0 the module object (RoModule, inside the NRO on Horizon; the host's module_t here), +8 state (1 = loaded), +0x10 image, +0x18 buffer
 typedef struct { void *module; uint32_t state, pad; const void *image; void *buffer; } ro_module;
-static module_t *module_from(const ro_module *rm) {
+typedef struct { uint32_t module, state, image, buffer; } ro_module32;   // a 32-bit game's; module: its address there
+static module_t *module_from(const void *mod) {
+    const ro_module *rm = mod; const ro_module32 *r32 = mod;
+    if (g_is_arm32) {
+        for (int i = 0; mod && r32->state == 1 && i < g_nmod; i++) if (g_mod[i].nro && g_mod[i].loaded && g_mod[i].guest_base32 == r32->module) return &g_mod[i];
+        return NULL;
+    }
     if (!rm || rm->state != 1) return NULL;
     for (int i = 0; i < g_nmod; i++) if (rm->module == (void *)&g_mod[i] && g_mod[i].nro && g_mod[i].loaded) return &g_mod[i];
     return NULL;
@@ -36,15 +68,6 @@ HLE_FORCE("_ZN2nn2ro18LookupModuleSymbolEPmPKNS0_6ModuleEPKc", "look up a defini
     // only its debug builds define. Only a module the host does not know is wrong
     if (!p && m) { static int n; if (n++ < 8) LOGQ(hle, "ro::LookupModuleSymbol %s: not defined in that module (failure, as on Horizon)", name ? name : "(null)"); return RO_FAIL; }
     if (!p) { static int red; if (!red++) LOG("[RED] ro::LookupModuleSymbol %s: not a loaded module", name ? name : "(null)"); return RO_FAIL; }
-    if (out) *out = (uintptr_t)p;
-    return 0;
-}
-
-// The overload that names the module by its base address. The SDK's own reads rtld's module lists, which are empty here, and never finds anything
-HLE_FORCE("_ZN2nn2ro18LookupModuleSymbolEPmmPKc", "look up a definition by name in the module at this base; the SDK reads rtld's module lists, empty here", Result, h_ro_LookupModuleSymbolAtBase, uintptr_t *out, uintptr_t base, const char *name) {
-    void *p = name ? guest_module_sym(base, name) : NULL;
-    static _Atomic int n; if (n++ < 8) LOGQ(hle, "ro::LookupModuleSymbol %s in the module at %#zx → %p", name ? name : "(null)", (size_t)base, p);
-    if (!p) return (Result)0xa16;   // the SDK's result for a name that is not found
     if (out) *out = (uintptr_t)p;
     return 0;
 }
@@ -77,10 +100,11 @@ HLE_FORCE("_ZN2nn2ro10LoadModuleEPNS0_6ModuleEPKvPvmi", "load an NRO rewritten o
     if (m->nro_size != n) LOG("[RED] ro::LoadModule: %s is %u bytes, nro.tsv says %u", m->name, n, m->nro_size);
     nro_load(m);
     ro_module *rm = mod;
-    if (rm) { rm->module = m; rm->state = 1; rm->image = image; rm->buffer = buf; }
+    if (rm && g_is_arm32) *(ro_module32 *)mod = (ro_module32){m->guest_base32, 1, arm32_out(GUEST_P(image)), arm32_out(GUEST_P(buf))};
+    else if (rm) { rm->module = m; rm->state = 1; rm->image = image; rm->buffer = buf; }
     pthread_mutex_unlock(&g_ro_mu);
     LOGQ(hle, "ro::LoadModule %s (SHA-256 %s…, %u bytes, buffer %#zx, bind %s): init %s", m->name, hx, n, size, flag & 1 ? "now" : "lazy", m->init ? "called" : "none");
-    if (m->init) ((void (*)(void))(m->base + m->init))();   // as RoModule::CallInit: the module's _init (registers it and runs its init_array)
+    if (m->init) guest_call(m->base + m->init, 0, 0, 0, 0);   // as RoModule::CallInit: the module's _init (registers it and runs its init_array)
     return 0;
 }
 
@@ -94,10 +118,11 @@ HLE_FORCE("_ZN2nn2ro8FinalizeEv", "Initialize opened no ldr:ro session", void, h
 HLE_FORCE("_ZN2nn2ro12UnloadModuleEPNS0_6ModuleE", "unload an NRO: its fini, then out of the symbol lookups", void, h_ro_UnloadModule, void *mod) {
     module_t *m = module_from(mod);
     if (!m || !m->loaded) { LOG("[RED] ro::UnloadModule: not a loaded module (%p)", mod); return; }
-    if (m->fini) ((void (*)(void))(m->base + m->fini))();   // as RoModule::CallFini
+    if (m->fini) guest_call(m->base + m->fini, 0, 0, 0, 0);   // as RoModule::CallFini
     pthread_mutex_lock(&g_ro_mu);
     nro_unload(m);
-    ((ro_module *)mod)->state = 0; ((ro_module *)mod)->module = NULL;
+    if (g_is_arm32) ((ro_module32 *)mod)->state = ((ro_module32 *)mod)->module = 0;
+    else { ((ro_module *)mod)->state = 0; ((ro_module *)mod)->module = NULL; }
     pthread_mutex_unlock(&g_ro_mu);
 }
 
@@ -118,3 +143,5 @@ HLE_FORCE("_ZN2nn2ro18RegisterModuleInfoEPNS0_16RegistrationInfoEPKv", "register
 }
 
 HLE_FORCE("_ZN2nn2ro20UnregisterModuleInfoEPNS0_16RegistrationInfoE", "NRRs are not registered", void, h_ro_UnregisterModuleInfo, void *info) { (void)info; }
+
+HLE_FORCE("_ZN2nn2ro18RegisterModuleInfoEPNS0_16RegistrationInfoEPKvj", "register an NRR of a given kind: as without it", Result, h_ro_RegisterModuleInfoKind, void *info, const void *nrr, uint32_t kind) { (void)kind; return h_ro_RegisterModuleInfo(info, nrr); }

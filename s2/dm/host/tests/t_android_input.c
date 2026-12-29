@@ -37,8 +37,22 @@ static void t_pad(void) {
     CHECK(rx == 0 && ry == 0, "inside the dead zone: %d %d", rx, ry);
     nxin_pad_axis(&p, AA_X, 1); nxin_pad_axis(&p, AA_Y, 0); nxin_pad_out(&p, 0.1f, &b, &lx, &ly, &rx, &ry);
     CHECK(lx == DM_STICK_MAX && ly == 0, "full right: %d %d", lx, ly);
+    // a stick that stops a little short of its axis' end still reaches full tilt, and a small tilt past the dead zone a small one
+    nxin_stick(0, -0.96f, 0.1f, &lx, &ly); CHECK(lx == 0 && ly == DM_STICK_MAX, "0.96 of the axis is full tilt: %d %d", lx, ly);
+    nxin_stick(0.68f, 0.68f, 0.1f, &lx, &ly); CHECK(lx == 23170 && ly == -23170, "a diagonal of 0.96 too: %d %d", lx, ly);
+    nxin_stick(0.2f, 0, 0.1f, &lx, &ly); CHECK(lx > DM_STICK_MAX * 0.11 && lx < DM_STICK_MAX * 0.13, "a fifth of the way: %d", lx);
+    nxin_stick(0.92f, 0, 0.9f, &lx, &ly); CHECK(lx > 0 && lx < DM_STICK_MAX, "the largest dead zone leaves a range: %d", lx);
     nxin_pad_key(&p, AK_BUTTON_B, 0, 0);
     // triggers: on above 0.5, off below 0.4; the gas / brake axes count too
+    {   // sensitivity: a half tilt past the dead zone doubles, a full one stays full, the direction and the dead zone stay
+        nxin_pad s = {.sens = 2}; int32_t x, y, u, v;
+        nxin_pad_axis(&s, AA_X, 0.3125f); nxin_pad_axis(&s, AA_RZ, -1); nxin_pad_axis(&s, AA_Z, 1);
+        nxin_pad_out(&s, 0.1f, &b, &x, &y, &u, &v);
+        CHECK(abs(x - DM_STICK_MAX / 2) < 3 && !y, "sensitivity 2 doubles a quarter tilt");
+        CHECK(abs(u - v) < 2 && fabs(sqrt((double)u * u + (double)v * v) - DM_STICK_MAX) < 3, "a full diagonal stays full and diagonal");
+        nxin_pad_axis(&s, AA_X, 0.09f); nxin_pad_out(&s, 0.1f, &b, &x, &y, &u, &v); CHECK(!x, "the dead zone comes first");
+        s.sens = 0.5f; nxin_pad_axis(&s, AA_X, 1); nxin_pad_out(&s, 0.1f, &b, &x, &y, &u, &v); CHECK(abs(x - DM_STICK_MAX / 2) < 3, "sensitivity 0.5 halves a full tilt");
+    }
     nxin_pad_axis(&p, AA_LTRIGGER, 0.45f); nxin_pad_out(&p, 0.1f, &b, &lx, &ly, &rx, &ry); CHECK(!(b & DM_BTN_ZL), "ZL off at 0.45");
     nxin_pad_axis(&p, AA_LTRIGGER, 0.6f); nxin_pad_out(&p, 0.1f, &b, &lx, &ly, &rx, &ry); CHECK(b & DM_BTN_ZL, "ZL on at 0.6");
     nxin_pad_axis(&p, AA_LTRIGGER, 0.45f); nxin_pad_out(&p, 0.1f, &b, &lx, &ly, &rx, &ry); CHECK(b & DM_BTN_ZL, "ZL holds at 0.45");
@@ -230,6 +244,29 @@ static void t_map(void) {
     for (int i = 0; i < NXIN_SRC_N; i++) CHECK(nxin_src_of_key(src_keys[i]) == i, "source %s", nxin_src_names[i]);
     for (int i = 0; i < 16; i++) { char spec[32]; snprintf(spec, sizeof spec, "BUTTON_A=%s", nxin_switch_names[i]); nxin_map_parse(&m, spec, bad, sizeof bad); CHECK(m.to[0] == 1ull << i, "%s", spec); }
 }
+static void t_taps(void) {
+    nxin_touch t; nxin_touch_init(&t); nxin_taps s = {0}; uint64_t now = 100000000000ull; const uint64_t MS = 1000000;
+    const nxhost_touch_control *c = &t.c[0]; float cx = 0.5f, cy = 0.3f;   // clear of the default layout's controls
+#define EV(a, id, x, y, held) (nxin_touch_event(&t, a, id, x, y), nxin_taps_event(&s, &t, a, id, x, y, held, now))
+#define TAP(x, y, ms) ({ EV(AM_DOWN, 0, x, y, 0); now += (ms) * MS; int r_ = EV(AM_UP, 0, x, y, 0); now += 200 * MS; r_; })
+    CHECK(!TAP(cx, cy, 80), "one tap"); CHECK(TAP(cx, cy, 80), "two in a row");
+    CHECK(!TAP(cx, cy, 80), "a third starts again"); now += 3000 * MS; CHECK(!TAP(cx, cy, 80), "too late for the first"); CHECK(TAP(cx, cy, 80), "and its own second");
+    TAP(cx, cy, 80); CHECK(!TAP(cx, cy, 900) && !TAP(cx, cy, 80), "a long touch ends the row"); CHECK(TAP(cx, cy, 80), "(clean again)");
+    // every control, missed by a little on every side: never a tap, however often
+    int bad = 0; for (int i = 0; i < t.n; i++) for (int k = 0; k < 16; k++) {
+        float r = t.c[i].r * (t.c[i].kind == NXT_STICK ? 1.4f : t.c[i].kind == NXT_DPAD ? 1.3f : 1) + 0.05f, x = t.c[i].x + r * cosf(k * 0.3927f) * 9 / 16, y = t.c[i].y + r * sinf(k * 0.3927f);
+        if (x < 0 || y < 0 || x > 1 || y > 1) continue;
+        for (int q = 0; q < 4; q++) bad += TAP(x, y, 80);
+        now += 5000 * MS;
+    }
+    CHECK(!bad, "missed presses: %d counted", bad);
+    TAP(cx, cy, 80); EV(AM_DOWN, 0, cx, cy, 0); EV(AM_POINTER_DOWN, 1, cx + 0.1f, cy, 0); EV(AM_POINTER_UP, 1, cx + 0.1f, cy, 0); CHECK(!EV(AM_UP, 0, cx, cy, 0), "two fingers");
+    now += 5000 * MS; TAP(cx, cy, 80); EV(AM_DOWN, 0, cx, cy, 0); EV(AM_MOVE, 0, cx + 0.1f, cy, 0); CHECK(!EV(AM_UP, 0, cx, cy, 0), "a swipe");
+    now += 5000 * MS; EV(AM_DOWN, 0, cx, cy, 1); EV(AM_UP, 0, cx, cy, 1); now += 1000 * MS; CHECK(!TAP(cx, cy, 80) && !TAP(cx, cy, 80), "a button held or let go a moment ago");
+    now += 5000 * MS; t.enabled = 0; TAP(c->x, c->y, 80); CHECK(TAP(c->x, c->y, 80), "no controls shown: anywhere");
+#undef TAP
+#undef EV
+}
 static void t_fit(void) {
     int r[4];
     vka_fit_rect(2400, 1080, 1920, 1080, 0, 100, 5000, 5000, r); CHECK(r[0] == 240 && r[1] == 0 && r[2] == 1920 && r[3] == 1080, "fit, centred: %d %d %d %d", r[0], r[1], r[2], r[3]);
@@ -245,7 +282,7 @@ static void t_fit(void) {
     vka_fit_rect(2400, 1080, 1920, 1080, 0, 0, 5000, 5000, r); CHECK(r[2] == 1920 && r[3] == 1080, "0 (unset) reads as 100");
 }
 int main(void) {
-    t_map(); t_fit();
+    t_map(); t_fit(); t_taps();
     t_keys(); t_pad(); t_touch(); t_layout(); t_motion(); t_shake();
     if (fails) { printf("t_android_input: %d failures\n", fails); return 1; }
     printf("t_android_input: ok\n");

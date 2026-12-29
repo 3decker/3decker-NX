@@ -182,6 +182,10 @@ int main(void) {
     CHECK(vkfb_take(&u, 0x12000, 0x13000, 0, &cut, &end) == 1 && u.n == 3 && u.p[1].lo == 0x13000 && u.p[1].off == 0x3000, "a middle cut splits: n %d", u.n);
     for (int i = 0; i < 3; i++) CHECK(vkfb_take(&u, 0, 0x100000, 0, &cut, &end) == 1, "take %d", i);
     CHECK(!u.n && !vkfb_take(&u, 0, 0x100000, 0, &cut, &end), "everything");
+    static vkfb_notes nt;
+    CHECK(!vkfb_noted(&nt, 0, 0) && !vkfb_noted(&nt, 0x40acfc0000, 0x40ad1c0000), "no pool noted yet");
+    vkfb_note(&nt, 0x40acfc0000, 0x40ad1c0000);
+    CHECK(vkfb_noted(&nt, 0x40acfc0000, 0x40ad1c0000) && !vkfb_noted(&nt, 0x40acfc0000, 0x40ad0c0000) && !vkfb_noted(&nt, 0x40aad10000, 0x40aaf10000), "a pool placed after its move: that place and size only");
     free(u.p); free(tab.p);
     munmap(g_lo, NP * PG);
     close(fd); if (pm >= 0) close(pm);

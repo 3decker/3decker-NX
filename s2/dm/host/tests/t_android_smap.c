@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
-typedef struct img { int id, refs; const void *pool; uint32_t smap_n; uint64_t serial; } img;   // smap_n: the image's entries (vka_smap.h)
+typedef struct img { int id, refs; const void *pool; uint32_t smap_n; uint64_t serial; } img;   // smap_n: the image's entries, serial: the one tried first (vka_smap.h)
 #define VKA_SMAP_IM img
 #include "../../gfx/vk_android/vka_smap.h"
 
@@ -33,7 +33,7 @@ static void pool_ownership(void) {
     img *other = owned_image(&b, 1);
     vksm_put(&m, 1, shared); vksm_put(&m, 2, shared);
     vksm_put(&m, 3, only_mapped); vksm_put(&m, 4, other);
-    CHECK(!vksm_cache_only(&m, shared, shared->refs), "cache eviction accepted two active consumers");
+    CHECK(!vksm_cache_only(shared, shared->refs), "cache eviction accepted two active consumers");
     vksm_release_pool(&m, &a, drop_image);
     CHECK(!vksm_get(&m, 1) && !vksm_get(&m, 2) && !vksm_get(&m, 3), "finalized pool kept a serial");
     CHECK(m.live == 1 && vksm_get(&m, 4)->im == other, "another pool lost its image");
@@ -42,7 +42,7 @@ static void pool_ownership(void) {
     CHECK(destroyed == 1 && shared->refs == 1, "the queued write must survive the present's release");
     drop_image(shared);
     CHECK(destroyed == 2, "last owner must free the retired image");
-    CHECK(vksm_cache_only(&m, other, other->refs), "cache-only image could not be evicted");
+    CHECK(vksm_cache_only(other, other->refs), "cache-only image could not be evicted");
     vksm_release_image(&m, other, drop_image);
     CHECK(destroyed == 3 && !m.live, "cache eviction must drop its final reference");
     free(m.e);
@@ -95,6 +95,14 @@ int main(void) {
         for (int q = 0; q < 8; q++) {   // each image counts its entries (image 1's are out of has[] already: want)
             uint32_t c = 0; for (int j = 0; j < K; j++) c += has[j] && ref[j] == &ims[q];
             CHECK(ims[q].smap_n == (q == 1 ? (uint32_t)want : c), "image %d counts %u entries, has %u", q, ims[q].smap_n, q == 1 ? (uint32_t)want : c); }
+        for (int q = 1; q < 8; q++) {   // refs that only the map holds, by a walk of it: vksm_cache_only's answer
+            int c = 0; for (size_t i = 0; i < m.cap; i++) c += m.e[i].im == &ims[q];
+            CHECK(vksm_cache_only(&ims[q], c) && !vksm_cache_only(&ims[q], c + 1), "image %d: %d entries in the table", q, c); }
+        // the one under its own serial goes first, once; a serial of its own that is another image's by now is left alone
+        for (int j = 0; j < K; j++) if (vksm_get(&m, (uint64_t)j * 4096 + 7) && vksm_get(&m, (uint64_t)j * 4096 + 7)->im == &ims[1]) ims[1].serial = (uint64_t)j * 4096 + 7;
+        ims[2].serial = ims[1].serial; int two = (int)ims[2].smap_n;
+        CHECK(vksm_del_im(&m, &ims[2]) == two && vksm_get(&m, ims[1].serial) && vksm_get(&m, ims[1].serial)->im == &ims[1], "del_im took another image's entry");
+        for (int j = 0; j < K; j++) if (ref[j] == &ims[2]) has[j] = 0;
         CHECK(vksm_del_im(&m, &ims[1]) == want && want > 0, "del_im %d", want);
         CHECK(ims[1].smap_n == 0 && vksm_del_im(&m, &ims[1]) == 0, "an image without entries: nothing to scan for");
         for (size_t i = 0; i < m.cap; i++) CHECK(!(m.e[i].serial && m.e[i].serial != VKSM_TOMB && m.e[i].im == &ims[1]), "image left an entry");
@@ -113,20 +121,29 @@ int main(void) {
     {   vksm m = {0}; vksm_put(&m, 5, NULL); vksm_put(&m, 5, NULL); CHECK(m.live == 1, "set live %zu", m.live);
         CHECK(vksm_del(&m, 5) && !vksm_del(&m, 5) && !vksm_get(&m, 5), "set remove"); free(m.e); }
     {
-        vksm m = {0};
-        vksm_epochs epochs = {0};
+        static vksm_epochs epochs;
+        vksm m = {.epochs = epochs};
         img im = {0};
         uint64_t colliding_serial = 1 + VKSM_EPOCH_COUNT;
         CHECK(vksm_put(&m, 1, &im) && vksm_put(&m, 2, &im) && vksm_put(&m, colliding_serial, &im), "map aliases");
         vksm_stamp removed = vksm_stamp_of(epochs, 1);
         vksm_stamp other = vksm_stamp_of(epochs, 2);
         vksm_stamp collision = vksm_stamp_of(epochs, colliding_serial);
-        vksm_del_scoped(&m, epochs, colliding_serial + VKSM_EPOCH_COUNT);
+        CHECK(!vksm_del(&m, colliding_serial + VKSM_EPOCH_COUNT), "deleted a serial that is not there");
         CHECK(vksm_stamp_valid(epochs, removed), "a missing serial leaves its bucket alone");
-        vksm_del_scoped(&m, epochs, 1);
+        CHECK(vksm_del(&m, 1), "del");
         CHECK(!vksm_get(&m, 1) && !vksm_stamp_valid(epochs, removed), "removed mapping and stamp expire");
         CHECK(vksm_get(&m, colliding_serial) && !vksm_stamp_valid(epochs, collision), "colliding stamp expires conservatively");
         CHECK(vksm_get(&m, 2) && vksm_stamp_valid(epochs, other), "unrelated alias remains valid");
+        // The other ways out of the map: an image let go with its entries, an eviction, a finalized pool. Each expires the serials it takes and no other one's
+        img a = {.refs = 9, .pool = &a}, b = {.refs = 9, .pool = &b}, c = {.refs = 9, .pool = &c}; vksm_stamp s[6];
+        CHECK(vksm_put(&m, 11, &a) && vksm_put(&m, 12, &a) && vksm_put(&m, 13, &b) && vksm_put(&m, 14, &c), "put");
+        #define TAKE() for (int i = 1; i < 5; i++) s[i] = vksm_stamp_of(epochs, 10 + (uint64_t)i)
+        #define IS(w1, w2, w3, w4) (vksm_stamp_valid(epochs, s[1]) == w1 && vksm_stamp_valid(epochs, s[2]) == w2 && vksm_stamp_valid(epochs, s[3]) == w3 && vksm_stamp_valid(epochs, s[4]) == w4)
+        TAKE(); CHECK(vksm_del_im(&m, &b) == 1 && IS(1, 1, 0, 1), "del_im expires its image's serial alone");
+        TAKE(); vksm_release_pool(&m, &a, drop_image); CHECK(IS(0, 0, 1, 1), "a finalized pool expires its images' serials alone");
+        TAKE(); vksm_release_image(&m, &c, drop_image); CHECK(IS(1, 1, 1, 0), "an eviction expires its image's serial alone");
+        TAKE(); CHECK(vksm_put(&m, 15, &a) && vksm_rebuild(&m, m.cap * 2) && IS(1, 1, 1, 1), "a new serial or a table made again expires nothing");
         free(m.e);
     }
     printf(fails ? "t_android_smap: %d FAILED\n" : "t_android_smap: OK\n", fails); return fails != 0;

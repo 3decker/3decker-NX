@@ -49,6 +49,7 @@ static void mavc_param_sets(mavc *a, const uint8_t *p, size_t n) { (void)a; (voi
 static void mavc_avcc(mavc *a, const uint8_t *p, size_t n) { (void)a; (void)p; (void)n; }
 static void md_avc_open(mdec_t *d) { (void)d; }
 static void md_aac_flush(mdec_t *d) { (void)d; }
+static void md_aac_config(mdec_t *d, void *md) { (void)d; (void)md; }   // (the Switch 2 host's)
 static void stb_vorbis_close(stb_vorbis *v) { (void)v; }
 static void md_pump_async(mdec_t *d) {   // every packet sent is decoded, its input given back
     while (d->npend) { int i = d->pend[0].in; memmove(d->pend, d->pend + 1, (size_t)--d->npend * sizeof *d->pend); d->infree[d->ninfree++] = i; decoded++; }

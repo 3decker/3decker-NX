@@ -4,7 +4,7 @@
 // its own whose tree ends at its own RootPane, so the part panes RaceInfo_1 names, L_Lap_00 and the others, are never above them), a text box's own text, and the name of the
 // texture a picture shows. Nothing is read off the picture and nothing is written. From Alpine 2.0.840 (android/NOTICE.md); changed here: guarded reads for every pane (mkw_map.h
 // mkm_get), and a clock's digit is kept with its text (Alpine read its pane's name again later, from the companion's thread, when the pane could be gone).
-// Fields of nn::ui2d as main 1.9.0 has them. A text box's draw passes none of mkw_wide.c's gates (its glyphs are drawn by nn::font), so the numbers are read from the panes beside the
+// Fields of nn::ui2d as main 1.9.0 has them. A text box's draw passes none of sead_wide.c's gates (its glyphs are drawn by nn::font), so the numbers are read from the panes beside the
 // plate that is drawn under them
 #ifndef MKW_HUD_H
 #define MKW_HUD_H

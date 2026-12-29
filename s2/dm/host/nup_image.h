@@ -231,19 +231,21 @@ done:
     return pid;
 }
 
-// Normalize only the private TOC copy, keeping every selector tied to its own physical package.
-static int nup_resolve_base(const nup_tables *t, int fd, uint8_t *p) {
+// Normalize only the private TOC copy, keeping every selector tied to its own physical package. An NSP's TOC has no ExeFS: its records carry the program IDs
+static int nup_resolve_base(const nup_tables *t, int fd, int nsp, uint8_t *p) {
+    if (nsp) return 1;
     uint32_t exe = nup_u32(p + 0xc);
     uint64_t label = nup_u64(p), pid = nup_program_id(t, fd, exe);
-    if (!pid || (label && ((label ^ pid) & 0x00fffffffffffffeull))) return 0;
+    if (!pid || (label && ((label ^ pid) & 0x00ffffffffffff00ull))) return 0;
     memcpy(p, &pid, 8);
     if (nup_u32(p + 0x10) == NUP_NONE) {
         uint32_t programs = nup_child(t, nup_u32(p + 8), "program");
-        uint32_t root = nup_child(t, programs, pid & 1 ? "1" : "0");
+        char index[4]; snprintf(index, sizeof index, "%u", (unsigned)(pid & 0xff));
+        uint32_t root = nup_child(t, programs, index);
         uint32_t rom = nup_child(t, root, "romfs");
         if (rom < t->nd && nup_child(t, root, "exefs") == exe) memcpy(p + 0x10, &rom, 4);
     }
-    return !(pid & 1) || nup_u32(p + 0x10) < t->nd;
+    return !(pid & 0xff) || nup_u32(p + 0x10) < t->nd;
 }
 
 // Opens spec as an image; NULL with errno set (EINVAL for a file that is not a valid NUP or a selector naming no package) and a reason in why.
@@ -287,44 +289,50 @@ static romfs_img *nup_image_open(const char *spec, char *why, size_t wn) {
     uint64_t nkids = (pool_off - o_kids) / 4;   // the children array runs up to the string pool (SPEC §3: the pool comes after it)
     const uint8_t *pool = toc + pool_off;
 
-    uint8_t *base[2];
-    uint32_t bases = 0;
-    for (uint32_t i = 0; i < npk; i++) {
-        uint8_t *p = toc + o_pk + 0x40ull * i;
-        if (p[0x18] != 0) continue;
-        if (bases == 2) NUP_BAD("more than two base packages");
-        base[bases++] = p;
+    // An application's programs are base packages: program n's ID has n in the low byte. Program 0 may be only in an update; program n alone, with none, is the base
+    // (Nup.classifyBases and nup.py _classify_bases read a file the same way)
+    uint32_t bases = 0; uint64_t app = 0, low = 0;
+    for (uint32_t i = 0; i < npk; i++) { const uint8_t *p = toc + o_pk + 0x40ull * i; if (p[0x18] == 0) { bases++; low = nup_u64(p) & 0xff; } }
+    nup_tables t = {toc + o_dir, toc + o_file, toc + o_kids, pool, nd, nf, nkids, pool_size, blob, fsize};
+    int several = bases > 1;
+    if (several || low) for (uint32_t i = 0; i < npk; i++) {
+        const uint8_t *p = toc + o_pk + 0x40ull * i;
+        uint64_t id = p[0x18] != 1 ? 0 : nsp ? nup_u64(p) & ~0x800ull : nup_u32(p + 0xc) < nd ? nup_program_id(&t, fd, nup_u32(p + 0xc)) : 0;
+        if (id && !(id & 0xfff)) { app = id; several = 1; }
     }
-    uint64_t app = 0, edition = 0;
-    if (bases == 2) {
-        nup_tables t = {toc + o_dir, toc + o_file, toc + o_kids, pool, nd, nf, nkids, pool_size, blob, fsize};
-        for (int i = 0; i < 2; i++) {
-            if (!nup_resolve_base(&t, fd, base[i])) NUP_BAD("invalid program or missing data in paired base %d", i + 1);
-            uint64_t pid = nup_u64(base[i]);
-            if ((pid >> 48) == 0x0100 && !(pid & 0xfff)) app = pid;
-            if ((pid >> 48) == 0x0400 && (pid & 0xfff) == 1) edition = pid;
+    if (several) {
+        for (uint32_t i = 0; i < npk; i++) {
+            uint8_t *p = toc + o_pk + 0x40ull * i;
+            if (p[0x18] != 0) continue;
+            if (!nup_resolve_base(&t, fd, nsp, p)) NUP_BAD("invalid program or missing data in base package %u", i + 1);
+            if (!(nup_u64(p) & 0xfff)) app = nup_u64(p);
         }
-        if (!app || edition != (0x0400000000000001ull | (app & 0x00ffffffffffffffull))) NUP_BAD("ambiguous base packages");
+        for (uint32_t i = 0; i < npk; i++) {
+            const uint8_t *p = toc + o_pk + 0x40ull * i; uint64_t id = nup_u64(p);
+            if (p[0x18] != 0) continue;
+            if (id != app && !nsp_program_of(id, app)) NUP_BAD("base packages of unrelated programs");
+            for (uint32_t j = 0; j < i; j++) if (toc[o_pk + 0x40ull * j + 0x18] == 0 && nup_u64(toc + o_pk + 0x40ull * j) == id) NUP_BAD("two base packages of program %016llX", (unsigned long long)id);
+        }
     }
-    int program1 = !strcmp(sel, "program/1");
-    if (program1 && bases != 2) NUP_BAD("no program 1");
+    uint32_t program = !strncmp(sel, "program/", 8) && sel[8] >= '1' && sel[8] <= '9' && strspn(sel + 8, "0123456789") == strlen(sel + 8) ? (uint32_t)strtoul(sel + 8, NULL, 10) : 0;
+    if (program && !several) NUP_BAD("no program %u", program);
     int64_t pick = -1; uint32_t best_ver = 0; int want_kind = -1; uint64_t want_tid = 0; uint32_t want_ver = 0; int aoc = -1;
     if (!sel[0]) want_kind = -2;   // the highest-version update, else the base
-    else if (!strcmp(sel, "base") || program1) want_kind = 0;
+    else if (!strcmp(sel, "base") || program) want_kind = 0;
     else if (!strncmp(sel, "update/", 7) && sel[7] && strspn(sel + 7, "0123456789") == strlen(sel + 7)) { want_kind = 1; want_ver = (uint32_t)strtoul(sel + 7, NULL, 10); }
     else if (!strncmp(sel, "addon/", 6) && strlen(sel + 6) == 16 && strspn(sel + 6, "0123456789abcdefABCDEF") == 16) { want_kind = 2; want_tid = strtoull(sel + 6, NULL, 16); }
     else if (!strncmp(sel, "aoc/", 4) && sel[4] && strspn(sel + 4, "0123456789") == strlen(sel + 4)) { want_kind = 2; aoc = atoi(sel + 4); }
-    else NUP_BAD("unknown selector \"%s\" (base, program/1, update/<version> or addon/<title ID>)", sel);
+    else NUP_BAD("unknown selector \"%s\" (base, program/<n>, update/<version> or addon/<title ID>)", sel);
     for (uint32_t i = 0; i < npk; i++) {
         const uint8_t *p = toc + o_pk + 0x40ull * i; uint8_t kind = p[0x18];
         if (kind >= 5) NUP_BAD("package %u: unknown kind %u", i, kind);
         uint64_t tid = nup_u64(p); uint32_t ver = nup_u32(p + 0x14);
-        if (bases == 2 && kind == 0 && tid != (program1 ? edition : app)) continue;
-        if (bases == 2 && kind == 1 && tid != app && tid != (app | 0x800)) NUP_BAD("update does not belong to the Switch base");
+        if (several && kind == 0 && (tid & 0xff) != program) continue;
+        if (several && kind == 1 && tid != app && tid != (app | 0x800)) NUP_BAD("update does not belong to the application");
         if (nup_u32(p + 0x10) == NUP_NONE || (pick >= 0 && want_kind != -2)) continue;
         if (want_kind == -2) { if (kind == 1 && (pick < 0 || toc[o_pk + 0x40 * pick + 0x18] != 1 || ver > best_ver)) { pick = i; best_ver = ver; }
                                else if (kind == 0 && pick < 0) pick = i; }
-        else if (kind == want_kind && (want_kind == 0 || (want_kind == 1 && ver == want_ver) || (want_kind == 2 && (aoc >= 0 ? (int)(tid & 0xfff) == aoc : tid == want_tid)))) { pick = i; if (bases != 2) break; }
+        else if (kind == want_kind && (want_kind == 0 || (want_kind == 1 && ver == want_ver) || (want_kind == 2 && (aoc >= 0 ? (int)(tid & 0xfff) == aoc : tid == want_tid)))) { pick = i; if (!several) break; }
     }
     if (pick < 0) NUP_BAD("no package %s with a RomFS", sel[0] ? sel : "(update or base)");
     uint32_t root = nup_u32(toc + o_pk + 0x40 * pick + 0x10);

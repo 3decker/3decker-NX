@@ -8,6 +8,7 @@ typedef struct maac maac;
 // NULL when the phone has no AAC decoder or it refuses the configuration
 maac *maac_new(int *rate, int *ch, const uint8_t *asc, int asc_n);
 void maac_free(maac *m);
-// One AAC frame in; PCM16 interleaved in the track's channel count out, at most max_vals values (one output's worth). Returns the values written: 0 while the decoder is still
-// priming. Decoded samples beyond max_vals wait for the next call
-int maac_decode(maac *m, const uint8_t *p, int n, int64_t pts_us, int16_t *out, int max_vals);
+// One AAC frame in, at most max_vals interleaved PCM16 values out (0 while priming). *pts_us goes in with the packet and comes back with the samples.
+// end drains the decoder after the packet, which can be empty. Further calls without input take the remaining samples.
+int maac_decode(maac *m, const uint8_t *p, int n, int64_t *pts_us, int end, int16_t *out, int max_vals);
+int maac_pending(const maac *m);

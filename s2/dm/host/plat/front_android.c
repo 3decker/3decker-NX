@@ -4,6 +4,7 @@
 #include "../dm.h"
 #include "../front.h"
 #include "../android/input_android.h"
+#include <errno.h>
 #include <malloc.h>
 #include <stdatomic.h>
 void front_run(void (*guest)(void)) { LOGQ(boot, "front end: the guest runs on this thread; presents go to the launcher's window (nxhost_set_window)"); guest(); }
@@ -18,6 +19,8 @@ extern int g_swkbd_min_chars;   // hle_swkbd.c: this input's minimum length from
 int front_text_input(const char *title, const char *sub, const char *guide, const char *initial, int max_chars, char *out, int out_cap) {
     return android_text_input(title, sub, guide, initial, max_chars, g_swkbd_min_chars > 0 ? g_swkbd_min_chars : 0, out, out_cap);
 }
+// The game's own web pages (front.h): the launcher's viewer (input_android.c, GameActivity's WebPage)
+int front_web_page(int kind, const char *path, int link_ends, char *url, int url_cap) { return android_web_page(kind, path, link_ends, url, url_cap); }
 // User selector (front.h): the launcher's picker over the game (input_android.c, GameActivity's UserPicker); -2 without its callback (the host takes the preselected user)
 int front_user_select(const char *const *names, const int *offered, int n, int def) { return android_user_select(names, offered, n, def); }
 // Controller applet (front.h): the launcher's join screen over the game (input_android.c, GameActivity's CtrlScreen); -2 without its callback (the host answers at once)
@@ -32,6 +35,9 @@ void front_save_failed(int err) {
     LOG("[RED] save not written (errno=%d): %s", err, fn ? "the player is told once a run (the launcher's notice)" : "no launcher notice in this build");
     if (fn) fn(atomic_load(&g_sf_ctx), err);
 }
+// The game's error messages (front.h): the launcher's dialog (input_android.c, GameActivity's GameMessage)
+int front_message(const char *title, const char *text) { return android_message(NXHOST_MESSAGE_ERROR, title, text); }
+void front_touch_mode(int in_hand) { android_message(in_hand ? NXHOST_MESSAGE_TOUCH_ON : NXHOST_MESSAGE_TOUCH_SMALLER, "", ""); }
 int main(int argc, char **argv);
 // The launcher (android/app) calls this on a thread of its own with an 8 MB stack, which is not attached to ART. Heap pointer tagging goes off first: Bionic's malloc hands
 // out pointers with a tag in the top byte (0xb4) since Android 11, and the host gives malloc'd blocks to the guest (its TLS and thread-local region, the libc passthrough),

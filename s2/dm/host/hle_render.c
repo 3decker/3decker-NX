@@ -65,8 +65,9 @@ static void red_once(unsigned bit, const char *what) { if (!(g_red & bit)) { g_r
 static void rfind(void) {
     for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main"))
         for (int k = 0; k < DM_RENDER_NCFG_ROWS; k++) if (k_rcfg[k].build[0] && !strcmp(g_mod[i].build_id, k_rcfg[k].build)) { g_row = &k_rcfg[k]; g_rbase = g_mod[i].base; }
+    if (DM_GAME_EXTRAS && !(getenv("DM_WINDOW_SIZE") && *getenv("DM_WINDOW_SIZE"))) g_row = NULL;   // the shared host: the player picked no size
     if (!g_row) {
-        if (DM_RENDER_NCFG_ROWS) LOG("[RED] [res] the profile has no render_cfg row for main build %s: the game's own render configurations", dm_main_build());
+        if (DM_RENDER_NCFG_ROWS && !DM_GAME_EXTRAS) LOG("[RED] [res] the profile has no render_cfg row for main build %s: the game's own render configurations", dm_main_build());
         return;
     }
     // the setting as the loader read it for the render target pool (render_cfg.h rcfg_setting), and what was wrong in it

@@ -19,6 +19,7 @@ void *dm_bigstack_caller(void *ra) { return ra; }
 __thread _Atomic int dm_host_work;
 static uint64_t vt;   // 3DECKER-NX: the clock of play(), below; 0: the real one
 uint64_t now_ns(void) { if (vt) return vt; struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + t.tv_nsec; }
+int dm_sdk_ounce(void) { return 0; }
 void *objmap_get(const void *k) { (void)k; return NULL; }
 void objmap_put(const void *k, void *v) { (void)k; (void)v; }
 void *objmap_del(const void *k) { (void)k; return NULL; }
@@ -76,10 +77,10 @@ static void *game(void *p) {   // as the game's audio thread: a released block g
 }
 static void setup(int feed) {
     memset(&A, 0, sizeof A); memset(&O, 0, sizeof O);
-    A.ch = 6; atomic_init(&A.state, STATE_STARTED); atomic_init(&A.vol, 0x3f800000u);
+    A.ch = 6; A.rate = RATE; atomic_init(&A.state, STATE_STARTED); atomic_init(&A.vol, 0x3f800000u);
     for (int i = 0; i < nb; i++) {
         for (int f = 0; f < bf; f++) { int16_t *s = pcm[i] + f * 6; memset(s, 0, 12); s[0] = 10000; s[2] = 10000; }   // front left and center: left 10000 + 7070, right 7070
-        blk[i] = (gbuf){pcm[i], (uint64_t)bf * 12, (uint64_t)bf * 12}; A.q[i] = &blk[i];
+        blk[i] = (gbuf){0, pcm[i], (uint64_t)bf * 12, (uint64_t)bf * 12}; A.q[i] = &blk[i];
     }
     atomic_init(&A.q_tail, nb);
     O.a = &A; O.ch = 2; O.rate = RATE; atomic_init(&O.lost, 0);
@@ -106,8 +107,8 @@ typedef struct { const char *name; int pat[8], gap_us, blocks, frames, ch, turn_
 typedef struct { unsigned under[4]; double ms[4]; uint32_t ring, most; } played;   // each 2,000 callbacks
 static played play(const shape *g, int grow) {
     static int16_t snd[8][2048 * 6]; static gbuf b[8]; int16_t out[2048 * 2]; played r = {0};
-    memset(&A, 0, sizeof A); memset(&O, 0, sizeof O); A.ch = g->ch; atomic_init(&A.state, STATE_STARTED); atomic_init(&A.vol, 0x3f800000u);
-    for (int i = 0; i < g->blocks; i++) { b[i] = (gbuf){snd[i], (uint64_t)g->frames * 2 * g->ch, (uint64_t)g->frames * 2 * g->ch}; A.q[i] = &b[i]; }
+    memset(&A, 0, sizeof A); memset(&O, 0, sizeof O); A.ch = g->ch; A.rate = RATE; atomic_init(&A.state, STATE_STARTED); atomic_init(&A.vol, 0x3f800000u);
+    for (int i = 0; i < g->blocks; i++) { b[i] = (gbuf){0, snd[i], (uint64_t)g->frames * 2 * g->ch, (uint64_t)g->frames * 2 * g->ch}; A.q[i] = &b[i]; }
     atomic_init(&A.q_tail, g->blocks);
     O.a = &A; O.ch = 2; O.rate = RATE;
     if (g->first) { O.ring = malloc((size_t)FEED_RING * 4); O.target = g->first; atomic_store(&O.fon, 1); while (atomic_load(&O.rt) < O.target && aa_feed_step(&O, 1500) == 500) {} }

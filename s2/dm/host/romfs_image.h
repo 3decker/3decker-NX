@@ -26,13 +26,14 @@ static int romfs_image_read(int fd, void *buf, size_t size, off_t off) {
     return 1;
 }
 // NULL for an incomplete or invalid image (errno EINVAL), an I/O error, or allocation failure. The caller owns the descriptor and index on success.
-static romfs_img *romfs_image_open(const char *path) {
-    int fd = open(path, O_RDONLY); struct stat st; uint8_t h[32]; romfs_img *m = NULL; uint64_t ioff, isz, n;
+static romfs_img *romfs_image_load(int fd, uint64_t index_start, uint64_t payload_size) {
+    struct stat st; uint8_t h[32]; romfs_img *m = NULL; uint64_t ioff, isz, n;
     if (fd < 0) return NULL;
     if (fstat(fd, &st) || !romfs_image_read(fd, h, sizeof h, 0)) goto bad;
     errno = EINVAL;
-    if (memcmp(h, "DMROMFS1", 8) || st.st_size < (off_t)sizeof h) goto bad;
+    if (memcmp(h, index_start ? "DMSPLIT1" : "DMROMFS1", 8) || st.st_size < (off_t)sizeof h) goto bad;
     memcpy(&ioff, h + 8, 8); memcpy(&isz, h + 16, 8); memcpy(&n, h + 24, 8);
+    if (index_start) ioff = index_start;
     if (!n || n > UINT32_MAX || ioff < sizeof h || ioff > (uint64_t)st.st_size || isz != (uint64_t)st.st_size - ioff || isz > SIZE_MAX || n > isz / sizeof(img_ent)) goto bad;
     if (!(m = calloc(1, sizeof *m))) goto bad;
     m->fd = fd;
@@ -47,8 +48,10 @@ static romfs_img *romfs_image_open(const char *path) {
         m->damaged += x->flags;
         const char *name = m->names + x->name;
         if (k && (!x->nlen || x->nlen > 0x300 || memchr(name, 0, x->nlen) || memchr(name, '/', x->nlen) || (x->nlen == 1 && name[0] == '.') || (x->nlen == 2 && !memcmp(name, "..", 2)))) goto bad;
-        if (x->type) { if (x->a < sizeof h || x->a > ioff || x->b > ioff - x->a) goto bad; }
-        else {
+        if (x->type) {
+            uint64_t limit = index_start ? payload_size : ioff;
+            if ((!index_start && x->a < sizeof h) || x->a > limit || x->b > limit - x->a) goto bad;
+        } else {
             // Breadth-first child runs partition entries 1..n-1; reject cycles, aliases and unreachable entries.
             if (x->a != next_child || x->a <= k || x->a > n || x->b > n - x->a) goto bad;
             next_child += x->b;
@@ -70,4 +73,8 @@ bad: {
     if (m) romfs_image_close(m); else close(fd);
     errno = e; return NULL;
     }
+}
+
+static romfs_img *romfs_image_open(const char *path) {
+    return romfs_image_load(open(path, O_RDONLY), 0, 0);
 }

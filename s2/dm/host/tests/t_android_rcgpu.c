@@ -17,6 +17,9 @@ int main(void) {
     CHECK(!rcg_use_count(1, 1, 1), "inverted condition needs the global predicate");
     CHECK(!rcg_use_count(1, 0, 0), "keep the original count on a multi-draw");
     CHECK(!rcg_use_count(0, 1, 0), "unavailable or disabled indirect count");
+    CHECK(rcg_untracked(2, 0, 0), "a pair without any recorded report cannot justify hiding a draw");
+    CHECK(!rcg_untracked(2, 1, 0) && !rcg_untracked(2, 0, 1) && !rcg_untracked(2, 1, 1), "one reported side suffices for the usual comparison");
+    CHECK(!rcg_untracked(1, 0, 0), "the full replay mode still compares memory");
     // Both known: the CPU, both modes (mode 1 = draw if not equal)
     CHECK(rcg_decide(1, known(0), known(0), 2, &why, &which, &inv) == RCG_CPU_SKIP, "equal counts under draw-if-not-equal were not skipped");
     CHECK(rcg_decide(0, known(0), known(0), 2, &why, &which, &inv) == RCG_CPU_DRAW, "equal counts under draw-if-equal were not drawn");

@@ -13,6 +13,7 @@ static OSStatus synthetic_decode(VTDecompressionSessionRef, CMSampleBufferRef, V
 #include "../hle_movie_avc.c"
 #undef VTDecompressionSessionDecodeFrame
 #include <assert.h>
+void *objmap_get(const void *k) { (void)k; return NULL; } void objmap_put(const void *k, void *v) { (void)k; (void)v; } void *objmap_del(const void *k) { (void)k; return NULL; }   // hle_os.c: 32-bit games only
 
 uint64_t now_ns(void) { return 1; }
 __thread _Atomic int dm_host_work;   // hle_thread.c
@@ -147,7 +148,7 @@ static void sequence_boundaries(void) {
 // End of stream with three pictures held for reordering (POC type 0): an end-of-stream packet without data, nout output slots of which the client
 // returns each one it takes. Every picture comes out without the end-of-stream flag, then one output without a picture carries it with the packet's time
 static void drain(int nout) {
-    static mdec_t d; d = (mdec_t){ .type = MD_TYPE_AVC, .fmt = MD_FMT_NV12, .nout = nout, .started = 1, .fmt_sent = 1, .w = 16, .h = 16 };
+    static mdec_t d; d = (mdec_t){ .incap = MD_INCAP, .type = MD_TYPE_AVC, .fmt = MD_FMT_NV12, .nout = nout, .started = 1, .fmt_sent = 1, .w = 16, .h = 16 };
     pthread_mutex_init(&d.mu, NULL); pthread_mutex_init(&d.dmu, NULL); pthread_mutex_init(&d.wmu, NULL); pthread_cond_init(&d.wcv, NULL);
     assert(!pthread_create(&d.wk, NULL, md_worker, &d));
     md_avc_open(&d); writer w; size_t n = sps(&w, 100, 0, 1, 0); keep_ps(d.avc, w.p, n);
@@ -171,7 +172,7 @@ static void drain(int nout) {
     for (;;) {   // the client returns each output it takes, so the next one is always ready
         assert(!h_movie_AcqOut(self, &idx, &pts, &flags, &left));
         if (++got < 4) assert(d.out[idx].pic && pts == 0 && !(flags & 4));
-        else { assert(!d.out[idx].pic && pts == 777 && flags == 4 && !d.avc_drain && !mavc_queued(d.avc) && !left); break; }
+        else { assert(!d.out[idx].pic && pts == 777 && flags == 4 && !d.draining && !mavc_queued(d.avc) && !left); break; }
         assert(md_rel(&d, idx));
     }
     assert(md_rel(&d, idx));
@@ -197,7 +198,7 @@ static void drain(int nout) {
 }
 // No output slots: submissions remain queued, so input ownership and the EOS commit can be checked independently of decode scheduling.
 static void terminal_inputs(void) {
-    mdec_t d = { .type = MD_TYPE_AVC, .fmt_sent = 1, .started = 1, .ninfree = MD_NIN };
+    mdec_t d = { .incap = MD_INCAP, .type = MD_TYPE_AVC, .fmt_sent = 1, .started = 1, .ninfree = MD_NIN };
     pthread_mutex_init(&d.mu, NULL); pthread_mutex_init(&d.dmu, NULL);
     void *self[2] = { NULL, &d }; int inputs[MD_NIN], idx, left;
     for (int i = 0; i < MD_NIN; i++) d.infree[i] = i;
@@ -235,7 +236,7 @@ static void terminal_inputs(void) {
 static void take(mdec_t *d, int i) { d->out[i].used = d->out[i].cli = 1; }
 static int rendered(mdec_t *d, int i) { pthread_mutex_lock(&d->mu); int n = md_rendered(d, i); pthread_mutex_unlock(&d->mu); return n; }
 static void tex_slots(void) {
-    static mdec_t d; d = (mdec_t){ .type = MD_TYPE_AVC, .mode = MD_MODE_TEX, .nout = 4, .started = 1 };
+    static mdec_t d; d = (mdec_t){ .incap = MD_INCAP, .type = MD_TYPE_AVC, .mode = MD_MODE_TEX, .nout = 4, .started = 1 };
     pthread_mutex_init(&d.mu, NULL); pthread_mutex_init(&d.dmu, NULL);
     take(&d, 0); assert(!rendered(&d, 0) && d.out[0].used && d.out[0].rnd);
     take(&d, 1); assert(rendered(&d, 1) == 1 && !d.out[0].used && !d.out[0].cli && d.out[1].rnd);   // never released: slot 0 returns at the next GetOutputBuffer
@@ -261,7 +262,7 @@ int nvn_host_write_texture(const void *tex, const void *src, int w, int h, size_
     return 0x25;
 }
 static void native_buffers(void) {
-    mdec_t d = { .type = MD_TYPE_AVC, .mode = MD_MODE_TEX, .nout = 1, .w = 2, .h = 2 };
+    mdec_t d = { .incap = MD_INCAP, .type = MD_TYPE_AVC, .mode = MD_MODE_TEX, .nout = 1, .w = 2, .h = 2 };
     uint8_t pixels[16] = {0};
     pthread_mutex_init(&d.mu, NULL);
     d.out[0].pic = 1; d.out[0].frm = pixels;

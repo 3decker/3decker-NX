@@ -6,6 +6,7 @@
 #include <stdint.h>
 typedef struct { uint32_t id; float x, y; } dm_touch;
 void dm_touch_set(const dm_touch *t, int n);
+void touch_range(int gestures, int w, int h);
 int gesture_fill(void *out, int n, uint64_t now_ns);
 typedef struct { int64_t samp, ctx; int32_t type, dir, x, y, dx, dy; float vx, vy; uint32_t attr; float scale, rot; int32_t npt, pt[4][2]; } gesture_state;
 enum { IDLE, COMPLETE, CANCEL, TOUCH, PRESS, TAP, PAN, SWIPE, PINCH, ROTATE };
@@ -82,6 +83,10 @@ int main(void) {
     rd(7 * S + 50 * MS); one(0.5f, 0.5f); up();
     rd(8 * S); newest("between reads: Touch", 35, 18, TOUCH, 640, 360, 0, 0, NEW, 0, 1);
     rd(8 * S + 16 * MS); newest("between reads: Tap", 36, 18, TAP, 640, 360, 0, 0, 0, 0, 1);
+    // 10 A Switch 2 game's range: the same rules, the coordinates in 1920x1080
+    touch_range(1, 1920, 1080);
+    rd(9 * S); dm_touch_set(two, 2); rd(9 * S + 16 * MS);
+    check("in 1920x1080: the point and both fingers", g[0].x == 960 && g[0].y == 540 && g[0].npt == 2 && g[0].pt[0][0] == 480 && g[0].pt[1][0] == 1440 && g[0].pt[0][1] == 540);
     printf("== %d checks, %d failed ==\n", cases, fails);
     return fails != 0;
 }

@@ -39,6 +39,27 @@ int main(int argc, char **argv) {
     CHECK(*(uint32_t *)(base + display + 0x504) == (!wrong && target == 30 ? 1 : 0));
     if (dynamic) { scale[1] = 0x3f59999a; dm_fps_lock_tick(); CHECK(scale[1] == 0x3f59999a); }
     if (wrong) CHECK(writes == 0);
+    if (!old && !wrong && !target) {
+        uint32_t *mode = (uint32_t *)(base + display + 0x504), *interval = (uint32_t *)(device + 0x9c160);
+        CHECK(dm_fps_lock_rates() == (1 | 2 | 4 | 32));
+        dm_fps_target_set(15, "test"); dm_fps_lock_tick(); CHECK(*mode == 3 && *interval == 4);
+        int n = writes; dm_fps_lock_tick(); CHECK(writes == n);
+        dm_fps_target_set(30, "test"); dm_fps_lock_tick(); CHECK(*mode == 1 && *interval == 2);
+        dm_fps_target_set(20, "test"); dm_fps_lock_tick(); CHECK(*mode == 2 && *interval == 3);
+        dm_fps_target_set(60, "test"); dm_fps_lock_tick(); CHECK(*mode == 0 && *interval == 1);
+        dm_fps_target_set(15, "test"); dm_fps_lock_tick();
+        dm_fps_target_set(0, "test"); dm_fps_lock_tick(); CHECK(*mode == 0 && *interval == 1);
+
+        *mode = 1; *interval = 2;
+        dm_fps_target_set(20, "test"); dm_fps_lock_tick();
+        *interval = 1;   // the game changed just the interval
+        dm_fps_target_set(0, "test"); dm_fps_lock_tick(); CHECK(*mode == 1 && *interval == 1);
+        dm_fps_target_set(15, "test"); dm_fps_lock_tick();
+        *(uint64_t *)(base + display) = (uint64_t)(device + 8); interval[2] = 4;
+        dm_fps_target_set(0, "test"); dm_fps_lock_tick(); CHECK(*mode == 1 && *interval == 4 && interval[2] == 4);
+        *mode = 3; n = writes;   // unexpected game values, even if a previous cap wrote the same numbers
+        dm_fps_target_set(30, "test"); dm_fps_lock_tick(); CHECK(writes == n && *mode == 3 && interval[2] == 4);
+    }
     printf("t_resolution %s fps%s %s: %d checks, %d failed\n", argv[1], argv[2], argv[3], checks, failed);
     free(device); free(base); return failed != 0;
 }

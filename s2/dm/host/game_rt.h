@@ -31,7 +31,7 @@ struct dm_rt {
     int pad_layout, opmode, perf_boost; const char *languages;
     int tex_flush_upload; const char *tex_copy_staging_build; uint64_t tex_copy_staging_pc;
     int shader_key_skip_off, shader_key_skip_len;
-    int render_cond, tex_dirty_upload, tex_dyn_slots, tex_mip_writeback, tex_soft, occlusion_split_pass, event_wait, gpu_ts_segment, draw_barriers_game,
+    int render_cond, tex_dirty_upload, tex_dyn_slots, tex_soft, occlusion_split_pass, event_wait, gpu_ts_segment, gpu_ts_submission, draw_barriers_game,
         vconv_range, av1_dav1d, video_stop_fences, swkbd_utf8, warp_shared_order, gpu_floor_fixed;
     int low_ram_place_part_mb, low_ram_img_cache_max_mb, low_ram_app_pool_mb;
     const char *romfs_subst;
@@ -50,10 +50,10 @@ struct dm_rt {
     const rtpool_row_t *rt_pool; int nrt_pool;
     const dm_res_levels_row *res_levels; int nres_levels;
     int has_nvn_api, nvn_api_major, nvn_api_minor;   // DM_GAME_NVN_API_MAJOR / _MINOR are defined only for a profile with device_api
-    // The profile's binary files, a named host's embedded data (android/host/CMakeLists.txt): vk_prewarm.bin, vk_progs.bin (vk_prewarm_seed.h), shader_edits.bin and
+    // The profile's binary files, a named host's embedded data (android/host/CMakeLists.txt): vk_prewarm.bin (vk_prewarm_seed.h), shader_edits.bin and
     // shader_edits_optional.bin (vka_shlib.c, NX_PROFILE_EDITS). NULL / 0: the profile has none
-    const unsigned char *prewarm_seed, *progs_seed, *edits, *edits_optional, *known;   // known: vk_known.bin (game.py known_list; DM_VK_PREWARM_KNOWN)
-    size_t prewarm_seed_len, progs_seed_len, edits_len, edits_optional_len, known_len;
+    const unsigned char *prewarm_seed, *edits, *edits_optional, *known;   // known: vk_known.bin (game.py known_list; DM_VK_PREWARM_KNOWN)
+    size_t prewarm_seed_len, edits_len, edits_optional_len, known_len;
 };
 extern struct dm_rt dm_rt;
 
@@ -113,11 +113,11 @@ void dm_rt_defaults(struct dm_rt *r);
 #define DM_GAME_RENDER_COND dm_rt.render_cond
 #define DM_GAME_TEX_DIRTY_UPLOAD dm_rt.tex_dirty_upload
 #define DM_GAME_TEX_DYN_SLOTS dm_rt.tex_dyn_slots
-#define DM_GAME_TEX_MIP_WRITEBACK dm_rt.tex_mip_writeback
 #define DM_GAME_TEX_SOFT dm_rt.tex_soft
 #define DM_GAME_OCCLUSION_SPLIT_PASS dm_rt.occlusion_split_pass
 #define DM_GAME_EVENT_WAIT dm_rt.event_wait
 #define DM_GAME_GPU_TS_SEGMENT dm_rt.gpu_ts_segment
+#define DM_GAME_GPU_TS_SUBMISSION dm_rt.gpu_ts_submission
 #define DM_GAME_DRAW_BARRIERS_GAME dm_rt.draw_barriers_game
 #define DM_GAME_VCONV_RANGE dm_rt.vconv_range
 #define DM_GAME_AV1_DAV1D dm_rt.av1_dav1d

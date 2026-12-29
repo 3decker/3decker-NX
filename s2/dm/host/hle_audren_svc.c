@@ -1,6 +1,8 @@
 // Client-side audio libraries send a complete renderer configuration each update.
 // Only the wave queue, decoder/filter histories and playback counters persist between them.
 #include "audren_service.h"
+#include "audren_fx.h"
+#include "audren_pitch.h"
 #include <math.h>
 #include <time.h>
 
@@ -99,12 +101,17 @@ typedef struct {
     int looping;
     uint32_t consumed;
     uint64_t played;
-    double pos;
-    int next;                         // ADPCM samples decoded in this slice, including the lookahead
+    unsigned at;                      // the next sample of the slice
+    uint32_t fraction;                // Q15, how far the pitch filter stands past the first of its four samples
+    int16_t taps[CHANNELS][4];        // those four, the oldest first
+    int next;                         // ADPCM samples decoded in this slice
     int16_t h1, h2, coef[16], loop_h1, loop_h2;
     float history[2][CHANNELS][4];
+    // The console slides from the last frame's volumes to this one's, and lets a voice that is stopped fade out from its last sample
+    float volume, gain[CHANNELS][LANES], last[CHANNELS][LANES];
+    uint8_t begun;                    // a new voice starts at its volumes
 } voice_state;
-typedef struct { void *ptr; uint64_t cap, size; } pcm_block;
+typedef struct { void *next, *ptr; uint64_t cap, size; void *tag; } pcm_block;   // hle_audio.c's gbuf (nn::audio::AudioOutBuffer): the output reads the blocks as these
 struct aud_renderer {
     renderer_param p;
     update_header input, output;
@@ -113,7 +120,9 @@ struct aud_renderer {
     wave **pending;
     int16_t (*coef)[16];
     uint8_t *status;
-    float (*mix)[FRAME], last[2];
+    float (*mix)[FRAME], last[2], *depop;
+    fx_state *fx[256];
+    uint32_t fx_shape[256];
     size_t wave_bytes;
     uint32_t read_event, write_event, limit;
     pthread_mutex_t lock;
@@ -126,6 +135,7 @@ void *dm_pcmout_open(int channels);
 void dm_pcmout_close(void *out);
 void dm_pcmout_start(void *out);
 int dm_pcmout_append(void *out, void *block);
+void dm_host_helper_qos(plat_qos_t q);   // hle_thread.c
 void *dm_pcmout_released(void *out);
 void dm_pcmout_wait(void *out, int ms);
 int svc_thread(int num, uint64_t *regs);
@@ -146,7 +156,10 @@ static Result parameter(const aud_request *req, renderer_param *p, uint64_t *wor
     if (req->size < sizeof *p) return AUD_FAILED;
     memcpy(p, req->raw, sizeof *p);
     if ((p->revision & 0xffffff) != (REV1 & 0xffffff) || p->revision < REV1 || p->revision > REV4 ||
-        p->splitters || p->destinations || p->mode) return AUD_UNSUPPORTED;
+        p->splitters || p->destinations || p->mode) {
+        fprintf(stderr, "[dm] audren:u refused: revision %#x, %u splitters, %u destinations, mode %u\n", p->revision, p->splitters, p->destinations, p->mode);
+        return AUD_UNSUPPORTED;
+    }
     if ((p->rate != 48000 && p->rate != 32000) || p->samples != p->rate / 200 ||
         !p->voices || p->voices > 1024 || !p->buffers || p->buffers > 256 ||
         p->submixes >= 256 || !p->sinks || p->sinks > 256 || p->effects > 256 || p->perf > 256) return AUD_FAILED;
@@ -298,6 +311,43 @@ static Result stage_voice(aud_renderer *r, unsigned i) {
     }
     return RES_OK;
 }
+// Where an effect takes its sound from and leaves it, in the order its code expects: the console hands the echo of a six-channel mix centre and bass before the rear pair
+static unsigned effect_lanes(const effect_in *e, uint8_t *in, uint8_t *out) {
+    static const uint8_t rear_last[FX_CH] = {0, 1, 4, 5, 2, 3};
+    const void *p = e->source;
+    if (e->type == FX_AUX) { const fx_aux_in *a = p; memcpy(in, a->in, LANES); memcpy(out, a->out, LANES); return a->channels; }
+    unsigned n = e->type == FX_BIQUAD ? ((const fx_biquad_in *)p)->channels : ((const fx_io *)p)->channels;
+    for (unsigned k = 0; k < n && k < FX_CH; k++) {
+        unsigned from = e->type == FX_DELAY && n == FX_CH ? rear_last[k] : k;
+        in[k] = ((const fx_io *)p)->in[from]; out[k] = ((const fx_io *)p)->out[from];
+    }
+    return n;
+}
+static int effect_fits(const render_config *c, unsigned submixes, const effect_in *e) {
+    uint8_t in[LANES], out[LANES];
+    if (e->mix > submixes || c->mix_index[e->mix] < 0 || !fx_valid(e->type, e->source)) return 0;
+    unsigned n = effect_lanes(e, in, out), count = c->mix[c->mix_index[e->mix]].count;
+    for (unsigned k = 0; k < n; k++) if (in[k] >= count || out[k] >= count) return 0;
+    return 1;
+}
+// Echo and reverb keep their delay lines here. The console uses the memory the game hands over for that; nothing else reads it.
+static void commit_effect(aud_renderer *r, unsigned i) {
+    const effect_in *e = &r->next->effect[i];
+    const void *p = e->source;
+    int type = e->type >= FX_DELAY && e->type <= FX_BIQUAD && effect_fits(r->next, r->p.submixes, e) ? e->type : 0;
+    uint32_t shape = type == FX_DELAY ? ((const fx_delay_in *)p)->io.channels << 16 | ((const fx_delay_in *)p)->max_ms : 0;
+    if (r->fx[i] && (!type || r->fx[i]->type != type || r->fx_shape[i] != shape)) { free(r->fx[i]); r->fx[i] = NULL; }
+    if (!type) return;
+    if (!r->fx[i]) {
+        r->fx[i] = fx_new(type, p, r->p.rate / 1000);
+        r->fx_shape[i] = shape;
+    } else if (e->fresh) r->fx[i]->status = FX_INIT;
+    else if (r->fx[i]->status == FX_KEEP) {
+        uint8_t status = type == FX_DELAY ? ((const fx_delay_in *)p)->status : type == FX_REVERB ? ((const fx_reverb_in *)p)->status
+            : type == FX_I3DL2 ? ((const fx_i3dl2_in *)p)->status : ((const fx_biquad_in *)p)->status;
+        r->fx[i]->status = status < FX_KEEP ? status : FX_KEEP;
+    }
+}
 static Result stage_update(aud_renderer *r) {
     render_config *c = r->next;
     // Fixed section sizes come from the negotiated counts. Check all of them before
@@ -349,16 +399,16 @@ static Result stage_update(aud_renderer *r) {
     for (unsigned i = 0; i < r->p.effects; i++, status += 16) {
         const effect_in *e = &c->effect[i];
         status[0] = !e->type ? 0 : e->enabled ? 3 : 4;
-        if (!e->type || !e->enabled) continue;
-        if (e->type != 1) {
-            uint32_t code = AUD_UNSUPPORTED;
-            if (errors < 10) memcpy(behavior + 16 * errors++, &code, sizeof code);
+        if (!e->type || (e->type == FX_MIX && !e->enabled)) continue;   // the others pass the sound on when they are off
+        if (e->type > FX_BIQUAD || (e->type != FX_MIX && !effect_fits(c, r->p.submixes, e))) {
+            uint32_t code = e->type > FX_BIQUAD ? AUD_UNSUPPORTED : AUD_BAD_UPDATE;
+            if (e->enabled && errors < 10) memcpy(behavior + 16 * errors++, &code, sizeof code);
             status[0] = 4;
             continue;
         }
-        if (e->mix > r->p.submixes || c->mix_index[e->mix] < 0 || e->count > LANES) return AUD_BAD_UPDATE;
+        if (e->mix > r->p.submixes || c->mix_index[e->mix] < 0 || (e->type == FX_MIX && e->count > LANES)) return AUD_BAD_UPDATE;
         unsigned count = c->mix[c->mix_index[e->mix]].count;
-        for (unsigned k = 0; k < e->count; k++)
+        for (unsigned k = 0; e->type == FX_MIX && k < e->count; k++)
             if (e->source[k] >= count || e->dest[k] >= count || !isfinite(e->gain[k])) return AUD_BAD_UPDATE;
         unsigned *link = &c->first_effect[e->mix];
         while (*link && c->effect[*link-1].order <= e->order) link = &c->next_effect[*link-1];
@@ -385,7 +435,7 @@ static void commit_voice(aud_renderer *r, unsigned i) {
         if (*w) { s->queue[k] = *w; *w = NULL; }
         if (s->queue[k] && v->play == 1) { wave_free(r, &s->queue[k]); s->consumed++; }
     }
-    if (v->play == 1) { s->pos = 0; s->next = s->looping = 0; s->played = 0; s->h1 = s->h2 = 0; }
+    if (v->play == 1) { s->at = 0; s->fraction = 0; memset(s->taps, 0, sizeof s->taps); s->next = s->looping = 0; s->played = 0; s->h1 = s->h2 = 0; }
     else if (!s->queue[s->head]) {
         // A stopped voice may have returned several slots at once. Resume at the
         // first submitted buffer in the client's ring order.
@@ -396,6 +446,7 @@ static void commit_voice(aud_renderer *r, unsigned i) {
     }
 }
 static Result request_update(aud_renderer *r, const aud_request *req) {
+    dm_host_helper_qos(PLAT_QOS_USER_INITIATED);   // the game's thread that feeds the sound
     if (!buffer_fits(req->input, r->input.total) || !buffer_fits(req->output, r->output.total)) return AUD_BAD_UPDATE;
     if (dm_guest_read_checked(req->input.addr, r->next->header, r->input.total)) return AUD_BAD_ADDRESS;
     pthread_mutex_lock(&r->lock);
@@ -403,6 +454,7 @@ static Result request_update(aud_renderer *r, const aud_request *req) {
     if (!rc) rc = write_buffer(req->output, r->status, r->output.total);
     if (!rc) {
         for (unsigned i = 0; i < r->p.voices; i++) commit_voice(r, i);
+        for (unsigned i = 0; i < r->p.effects; i++) commit_effect(r, i);
         // Rotate the wire buffers and their precomputed routing tables.
         render_config *tmp = r->active; r->active = r->next; r->next = tmp;
     } else {
@@ -435,61 +487,133 @@ static void adpcm_decode(voice_state *s, const wave *w, unsigned through) {
         s->h2 = s->h1; s->h1 = x < -32768 ? -32768 : x > 32767 ? 32767 : (int16_t)x;
     }
 }
-static float filter_sample(const voice_in *v, voice_state *s, unsigned ch, float x) {
-    for (unsigned i = 0; i < 2; i++) {
-        const biquad *b = &v->filters[i];
-        if (!b->on) continue;
-        float *h = s->history[i][ch];
-        float y = (b->k[0]*x + b->k[1]*h[0] + b->k[2]*h[1] + b->k[3]*h[2] + b->k[4]*h[3]) / 16384.0f;
-        if (!isfinite(y)) { memset(h, 0, 4 * sizeof *h); continue; }
-        h[1] = h[0]; h[0] = x; h[3] = h[2]; h[2] = y;
-        x = y;
-    }
-    return x;
+// Reads the voice's next sample into the last tap; 0 when nothing is queued
+static int next_sample(aud_renderer *r, const voice_in *v, voice_state *s) {
+    wave *w = s->queue[s->head];
+    if (!w) return 0;
+    if (v->format == 6) { adpcm_decode(s, w, w->skip + s->at); s->taps[0][3] = s->h1; }
+    else for (unsigned ch = 0; ch < v->channels; ch++) s->taps[ch][3] = ((const int16_t *)w->data)[s->at * v->channels + ch];
+    s->played++;
+    if (++s->at < w->length) return 1;
+    s->at = 0; s->next = 0;
+    s->looping = w->loop;
+    if (w->loop) { s->h1 = s->loop_h1; s->h2 = s->loop_h2; return 1; }
+    if (w->eos) s->played = 0;
+    wave_free(r, &s->queue[s->head]);
+    s->consumed++;
+    s->head = (s->head + 1) % WAVES;
+    return 1;
 }
 static void mix_voice(aud_renderer *r, unsigned i) {
     const render_config *c = r->active;
     const voice_in *v = &c->voice[i];
-    if (!v->used || v->play) return;
+    if (!v->used) return;
     voice_state *s = &r->voice[i];
-    double step = (double)v->rate / r->p.rate * v->pitch;
     const mix_in *m = v->dest == NO_MIX ? NULL : &c->mix[c->mix_index[v->dest]];
-    for (unsigned j = 0; j < r->p.samples; j++) {
-        wave *w = s->queue[s->head];
-        if (!w) break;
-        unsigned at = (unsigned)s->pos, look = at + (at + 1 < w->length);
-        float fraction = (float)(s->pos - at);
-        if (v->format == 6) adpcm_decode(s, w, w->skip + look);
-        for (unsigned ch = 0; ch < v->channels; ch++) {
-            int a, b;
-            if (v->format == 6) { a = at == look ? s->h1 : s->h2; b = s->h1; }
-            else {
-                const int16_t *pcm = (const int16_t *)w->data;
-                a = pcm[at * v->channels + ch]; b = pcm[look * v->channels + ch];
-            }
-            float x = v->volume * filter_sample(v, s, ch, a + (b-a) * fraction);
-            int res = c->resource_index[v->resource[ch]];
-            if (m && res >= 0) for (unsigned lane = 0; lane < m->count; lane++)
-                r->mix[c->offset[c->mix_index[v->dest]] + lane][j] += x * c->resource[res].gain[lane];
-        }
-        s->pos += step;
-        s->played += (uint64_t)s->pos - at;
-        while (w && s->pos >= w->length) {
-            if (v->format == 6) adpcm_decode(s, w, w->skip + w->length - 1);
-            s->pos -= w->length; s->next = 0;
-            s->looping = w->loop;
-            if (w->loop) {
-                s->h1 = s->loop_h1; s->h2 = s->loop_h2;
-            } else {
-                if (w->eos) s->played = (uint64_t)s->pos;
-                wave_free(r, &s->queue[s->head]);
-                s->consumed++;
-                s->head = (s->head + 1) % WAVES;
-                w = s->queue[s->head];
-            }
-        }
-        if (!w) { s->played -= (uint64_t)s->pos; s->pos = 0; }
+    unsigned n = r->p.samples, offset = m ? c->offset[c->mix_index[v->dest]] : 0;
+    if (v->play) {      // stopped or paused: its last sample fades out in render_frame, and it comes back from silence
+        for (unsigned ch = 0; ch < v->channels; ch++) for (unsigned lane = 0; m && lane < m->count; lane++) r->depop[offset + lane] += s->last[ch][lane];
+        memset(s->last, 0, sizeof s->last);
+        s->volume = 0;
+        return;
     }
+    if (!s->queue[s->head]) {       // out of data: the filter's last samples still come out, then nothing until the game sends more
+        int left = 0;
+        for (unsigned ch = 0; ch < v->channels; ch++) for (int k = 0; k < 4; k++) left |= s->taps[ch][k];
+        if (!left) { s->begun = 0; memset(s->last, 0, sizeof s->last); return; }
+    }
+    float x[CHANNELS][FRAME];
+    uint32_t ratio = (uint32_t)((double)v->rate / r->p.rate * v->pitch * PITCH_ONE);
+    for (unsigned j = 0; j < n; j++) {
+        const int16_t *k = pitch_taps(ratio, s->fraction);
+        for (unsigned ch = 0; ch < v->channels; ch++) {
+            const int16_t *a = s->taps[ch];
+            x[ch][j] = (float)((int64_t)a[0]*k[0] + a[1]*k[1] + (int64_t)a[2]*k[2] + a[3]*k[3]) / PITCH_ONE;
+        }
+        s->fraction += ratio;
+        for (; s->fraction >= PITCH_ONE; s->fraction -= PITCH_ONE) {
+            for (unsigned ch = 0; ch < v->channels; ch++) { memmove(s->taps[ch], s->taps[ch] + 1, 3 * sizeof(int16_t)); s->taps[ch][3] = 0; }
+            next_sample(r, v, s);
+        }
+    }
+    if (!m) return;
+    if (!s->begun) s->volume = v->volume;
+    for (unsigned ch = 0; ch < v->channels; ch++) {
+        for (unsigned f = 0; f < 2; f++) if (v->filters[f].on) biquad_run(v->filters[f].k, s->history[f][ch], x[ch], x[ch], n);
+        for (unsigned j = 0; j < n; j++) x[ch][j] *= s->volume + (v->volume - s->volume) * j / n;
+        int res = c->resource_index[v->resource[ch]];
+        for (unsigned lane = 0; res >= 0 && lane < m->count; lane++) {
+            float to = c->resource[res].gain[lane], from = s->begun ? s->gain[ch][lane] : to, y = 0, *mix = r->mix[offset + lane];
+            s->gain[ch][lane] = to;
+            if (from || to) for (unsigned j = 0; j < n; j++) mix[j] += y = x[ch][j] * (from + (to - from) * j / n);
+            s->last[ch][lane] = y;
+        }
+    }
+    s->volume = v->volume;
+    s->begun = 1;
+}
+// The game's own effect: the mix goes out into a ring in its memory, what it left in a second ring comes back
+static uint32_t aux_ring(aud_renderer *r, uint64_t info, uint32_t storage, uint32_t field, uint32_t at, uint32_t step, int32_t *pcm, int out) {
+    uint32_t base, n = r->p.samples;
+    if (!info || !storage || dm_guest_read_checked(info + 0x40 + field, &base, 4)) return 0;
+    if (base >= storage || at > storage) return 0;
+    uint64_t data = info + 0x80;
+    for (uint32_t done = 0, p = (base + at) % storage; done < n; p = 0) {
+        uint32_t part = storage - p < n - done ? storage - p : n - done;
+        if (out ? dm_guest_write_checked(data + 4ull * p, pcm + done, 4 * part) : dm_guest_read_checked(data + 4ull * p, pcm + done, 4 * part)) return 0;
+        done += part;
+    }
+    if (step) { base = (base + step) % storage; dm_guest_write_checked(info + 0x40 + field, &base, 4); }
+    return n;
+}
+static void aux_effect(aud_renderer *r, const effect_in *e, float **in, float **out, unsigned count) {
+    const fx_aux_in *p = (const void *)e->source;
+    unsigned n = r->p.samples;
+    if (!e->enabled) {
+        static const uint32_t zero[2];
+        for (int k = 0; k < 2; k++) {
+            uint64_t info = (k ? p->return_info : p->send_info) + 0x40;
+            if (info > 0x40) { dm_guest_write_checked(info, zero, 8); dm_guest_write_checked(info + 12, zero, 4); }
+        }
+        return;
+    }
+    if (!p->send_info || !p->return_info) return;
+    for (unsigned k = 0; k < count; k++) {
+        int32_t pcm[FRAME];
+        uint32_t step = k + 1 == count ? count * n : 0;
+        for (unsigned j = 0; j < n; j++) pcm[j] = fabsf(in[k][j]) < 1e9f ? (int32_t)in[k][j] : 0;
+        aux_ring(r, p->send_info, p->storage, 4, k * n, step, pcm, 1);
+        if (!aux_ring(r, p->return_info, p->storage, 0, k * n, step, pcm, 0)) memset(pcm, 0, sizeof pcm);
+        for (unsigned j = 0; j < n; j++) out[k][j] = pcm[j];
+    }
+}
+static void run_effect(aud_renderer *r, const render_config *c, unsigned i, unsigned offset) {
+    const effect_in *e = &c->effect[i];
+    unsigned n = r->p.samples;
+    if (e->type == FX_MIX) {
+        for (unsigned k = 0; k < e->count; k++) {
+            const float *src = r->mix[offset + e->source[k]];
+            float *dst = r->mix[offset + e->dest[k]];
+            for (unsigned j = 0; j < n; j++) dst[j] += src[j] * e->gain[k];
+        }
+        return;
+    }
+    uint8_t from[LANES], to[LANES];
+    float *in[LANES], *out[LANES];
+    unsigned count = effect_lanes(e, from, to);
+    for (unsigned k = 0; k < count; k++) { in[k] = r->mix[offset + from[k]]; out[k] = r->mix[offset + to[k]]; }
+    fx_state *s = r->fx[i];
+    if (e->type == FX_AUX) aux_effect(r, e, in, out, count);
+    if (!e->enabled || (e->type != FX_AUX && !s)) {
+        for (unsigned k = 0; k < count; k++) if (in[k] != out[k]) memcpy(out[k], in[k], n * sizeof(float));
+        return;
+    }
+    if (e->type == FX_AUX) return;
+    if (e->type == FX_BIQUAD) {
+        if (s->status != FX_KEEP) memset(s->biquad, 0, sizeof s->biquad);
+        for (unsigned k = 0; k < count; k++) biquad_run(((const fx_biquad_in *)e->source)->k, s->biquad[k], in[k], out[k], n);
+    } else fx_run(s, e->source, s->status, in, out, n, r->p.rate / 1000);
+    s->status = FX_KEEP;
 }
 static int16_t pcm16(float x) {
     if (isnan(x)) return 0;
@@ -502,14 +626,13 @@ static void render_frame(aud_renderer *r, int16_t *out) {
     for (unsigned k = 0; k < c->nmix; k++) {
         unsigned i = c->order[k];
         const mix_in *m = &c->mix[i];
-        for (unsigned fx = c->first_effect[m->id]; fx; fx = c->next_effect[fx-1]) {
-            const effect_in *e = &c->effect[fx-1];
-            for (unsigned n = 0; n < e->count; n++) {
-                const float *src = r->mix[c->offset[i] + e->source[n]];
-                float *dst = r->mix[c->offset[i] + e->dest[n]];
-                for (unsigned j = 0; j < r->p.samples; j++) dst[j] += src[j] * e->gain[n];
-            }
+        for (unsigned lane = 0; lane < m->count; lane++) {
+            float d = r->depop[c->offset[i] + lane], *mix = r->mix[c->offset[i] + lane];
+            if (!d) continue;
+            for (unsigned j = 0; j < r->p.samples; j++) mix[j] += d *= r->p.rate == 48000 ? 0.962189f : 0.943695f;
+            r->depop[c->offset[i] + lane] = fabsf(d) >= 1 && fabsf(d) < 1e9f ? d : 0;
         }
+        for (unsigned fx = c->first_effect[m->id]; fx; fx = c->next_effect[fx-1]) run_effect(r, c, fx - 1, c->offset[i]);
         if (!m->id || m->dest == NO_MIX) continue;
         unsigned dest = c->mix_index[m->dest];
         for (unsigned a = 0; a < m->count; a++) for (unsigned b = 0; b < c->mix[dest].count; b++) {
@@ -524,7 +647,7 @@ static void render_frame(aud_renderer *r, int16_t *out) {
         const sink_in *s = &c->sink[i];
         if (!s->used || !s->count) continue;
         unsigned final = c->mix_index[0];
-        static const float standard[] = {1, 0.70710678f, 0, 0.70710678f};
+        static const float standard[] = {1, 0.707f, 0.251f, 0.707f};   // front, centre, bass, rear (Ryujinx.Audio's Constants.cs)
         const float *g = s->custom ? s->downmix : standard;
         for (unsigned j = 0; j < r->p.samples; j++) {
             float ch[CHANNELS] = {0};
@@ -555,7 +678,7 @@ static void *render_thread(void *arg) {
     unsigned count = BLOCKS;
     void *output = dm_pcmout_open(2);
     for (unsigned i = 0; i < BLOCKS; i++) {
-        blocks[i] = (pcm_block){samples[i], sizeof samples[i], sizeof samples[i]};
+        blocks[i] = (pcm_block){.ptr = samples[i], .cap = sizeof samples[i], .size = sizeof samples[i]};
         available[i] = &blocks[i];
     }
     dm_pcmout_start(output);
@@ -578,7 +701,7 @@ static void *render_thread(void *arg) {
         pthread_mutex_lock(&r->lock);
         if (atomic_load(&r->started)) {
             pcm_block *block = available[count-1];
-            render_frame(r, block->ptr);
+            render_frame(r, block->ptr); aud_device_apply(block->ptr, 2 * FRAME);
             if (dm_pcmout_append(output, block)) count--;
             event_svc(0x11, r->write_event);
         }
@@ -594,7 +717,9 @@ static void renderer_free(aud_renderer *r) {
     if (r->read_event) aud_service_close_event(r->read_event);
     pthread_mutex_destroy(&r->lock);
     free(r->active->header); free(r->next->header); free(r->status);
-    free(r->coef); free(r->pending); free(r->voice); free(r->mix); free(r);
+    free(r->coef); free(r->pending); free(r->voice); free(r->mix); free(r->depop);
+    for (unsigned i = 0; i < 256; i++) free(r->fx[i]);
+    free(r);
 }
 static Result open_renderer(const renderer_param *p, aud_reply *reply) {
     if (renderers >= 2) return AUD_FAILED;
@@ -608,8 +733,9 @@ static Result open_renderer(const renderer_param *p, aud_reply *reply) {
     r->pending = calloc(p->voices * WAVES, sizeof *r->pending);
     r->coef = calloc(p->voices, sizeof *r->coef);
     r->mix = calloc(p->buffers, sizeof *r->mix);
+    r->depop = calloc(p->buffers, sizeof *r->depop);
     r->status = calloc(1, r->output.total);
-    if (!r->voice || !r->pending || !r->coef || !r->mix || !r->status ||
+    if (!r->voice || !r->pending || !r->coef || !r->mix || !r->depop || !r->status ||
         !config_alloc(r->active, &r->input) || !config_alloc(r->next, &r->input)) {
         renderer_free(r); return AUD_FAILED;
     }
@@ -636,24 +762,33 @@ static Result reply_u32(aud_reply *reply, uint32_t value) {
     reply->value_size = 4;
     return RES_OK;
 }
+static int device_name(const aud_request *req, char *name) {   // the request's device, ended by a zero; 0 when read
+    size_t n = req->input.size < AUD_DEVICE_NAME ? req->input.size : AUD_DEVICE_NAME - 1;
+    return dm_guest_read_checked(req->input.addr, name, n) ? 1 : 0;
+}
 static Result device_command(unsigned cmd, const aud_request *req, aud_reply *reply) {
-    static const char name[256] = AUD_BUILTIN_SPEAKER;
+    char name[AUD_DEVICES * AUD_DEVICE_NAME] = {0};
     switch (cmd) {
-    case 0: case 6:
-        reply_u32(reply, 1);
-        if (req->output.size < sizeof name) return RES_OK;
-        return write_buffer(req->output, name, sizeof name);
-    case 3: case 10: return write_buffer(req->output, name, sizeof name);
+    case 0: case 6: {
+        size_t room = req->output.size / AUD_DEVICE_NAME;
+        int n = aud_device_list(name, room < AUD_DEVICES ? (int)room : AUD_DEVICES);
+        reply_u32(reply, (uint32_t)n);
+        return n ? write_buffer(req->output, name, (size_t)n * AUD_DEVICE_NAME) : RES_OK;
+    }
+    case 3: case 10:
+        strlcpy(name, aud_device_active(), AUD_DEVICE_NAME);
+        return write_buffer(req->output, name, AUD_DEVICE_NAME);
     case 1: case 7: {
         float v;
-        if (req->size < sizeof v) return AUD_FAILED;
+        if (req->size < sizeof v || device_name(req, name)) return AUD_FAILED;
         memcpy(&v, req->raw, sizeof v);
         if (!isfinite(v) || v < 0 || v > 1) return AUD_FAILED;
-        atomic_store(&dm_audio_device_volume, v);
+        aud_device_set_volume(name, v);
         return RES_OK;
     }
     case 2: case 8: {
-        float v = atomic_load(&dm_audio_device_volume);
+        if (device_name(req, name)) return AUD_FAILED;
+        float v = aud_device_volume(name);
         memcpy(&reply->value, &v, sizeof v); reply->value_size = sizeof v; return RES_OK;
     }
     case 4: case 11: case 12:

@@ -36,6 +36,14 @@ int main(void) {
     CHECK(nvn_dpool_add(&v, &p[16], 256) == -1, "a 17th live pool got a range");
     nvn_dpool_release(&v, &p[3]);
     CHECK(nvn_dpool_add(&v, &p[16], 256) > 0, "a pool made after one of 16 was finalized got no range");
+    // each level's pool larger than every one before it, at a new address: past 16 ranges a pool still gets one of its own
+    nvn_dpool_tab w = {0}; static char lv[60]; int last = nvn_dpool_add(&w, &scene, 4096);
+    for (int i = 0; i < 60; i++) { int g = nvn_dpool_add(&w, &lv[i], 4096 + 256 * i); CHECK(g > last, "level %d's pool got range %d, not one of its own", i, g); last = g; nvn_dpool_release(&w, &lv[i]); }
+    // a live pool initialized again with more entries: not into the range after it
+    nvn_dpool_tab x = {0}; nvn_dpool_add(&x, &a, 256); int xb = nvn_dpool_add(&x, &b, 256);
+    int xa = nvn_dpool_add(&x, &a, 1024);
+    CHECK(xa >= xb + 256 && nvn_dpool_find(&x, &a) == xa, "a pool initialized again with 1,024 entries runs over the next pool's range (base %d)", xa);
+    CHECK(nvn_dpool_add(&x, &a, 512) == xa, "initialized again with fewer entries: it moved");
     printf("%s: %s\n", __FILE__, fails ? "FAILED" : "ok");
     return fails != 0;
 }

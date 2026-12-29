@@ -8,6 +8,7 @@ enum { NBUF = 100000, MAX_SIZE = 37 };
 
 uint64_t g_t0_ns; uint64_t now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + t.tv_nsec; }
 static struct { const void *k; void *v; } om[8];
+int dm_sdk_ounce(void) { return 0; }
 void *objmap_get(const void *k) { for (int i = 0; i < 8; i++) if (om[i].k == k) return om[i].v; return NULL; }
 void objmap_put(const void *k, void *v) { for (int i = 0; i < 8; i++) if (!om[i].k) { om[i].k = k; om[i].v = v; return; } }
 void *objmap_del(const void *k) { for (int i = 0; i < 8; i++) if (om[i].k == k) { om[i].k = 0; return om[i].v; } return NULL; }
@@ -118,8 +119,18 @@ static int stop_pending(void) {
     printf("Stop releases partial/pending buffers in order, signals and preserves pre-start buffers: %s\n",failed?"FAIL":"PASS");
     atomic_store(&g_sig,0); return failed;
 }
+// A game that never takes its played buffers back: the queue is full for it, it does not end
+static int never_taken(void) {
+    char out[64], ev[64]; uint8_t prm[16], byte[8] = {0}, played[8]; gbuf b[RELMAX + 1] = {0};
+    h_au_InitParam(prm); if (h_au_Open(out, ev, NULL, prm)) return 1;
+    aout *a = ao(out); atomic_store(&a->state, STATE_STARTED); int taken = 0;
+    for (int i = 0; i <= RELMAX; i++) { b[i].ptr = byte; b[i].size = b[i].cap = sizeof byte; taken += h_au_Append(out, &b[i]); pull(a, played, sizeof played); }
+    int failed = taken != RELMAX || h_au_Released(out) != &b[0] || !h_au_Append(out, &b[0]);
+    h_au_Close(out); atomic_store(&g_sig, 0);
+    printf("Buffers never taken back: %s\n", failed ? "FAIL" : "PASS"); return failed;
+}
 int main(void) {
-    if (stop_pending()) return 1;
+    if (stop_pending() || never_taken()) return 1;
     char out[64], ev[64]; uint8_t prm[16];
     test_ctx t = {0};
     t.bufs = calloc(NBUF, sizeof *t.bufs); t.data = calloc(NBUF, sizeof *t.data); t.sizes = calloc(NBUF, sizeof *t.sizes); t.scratch = malloc(512);

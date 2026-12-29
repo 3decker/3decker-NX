@@ -25,6 +25,9 @@ static int memory_getpagesize(void) {
 #define mmap memory_mmap
 #define abort memory_abort
 #define DM_TEST_ALIAS_HISTORY
+static uint64_t test_total, test_avail;
+#define RAM_READ(t, a) (*(t) = test_total, *(a) = test_avail)
+#define POOL_RESERVE ((int64_t)1 << 20)
 #include "../hle_svc.c"
 #undef abort
 #undef mprotect
@@ -40,9 +43,12 @@ int svc_thread(int num, uint64_t *regs) { (void)num; (void)regs; return 0; }
 void dm_backtrace(uint64_t fp) { (void)fp; }
 void guest_clock_read_wait(void) {}
 uint64_t guest_ns(void) { return 0; }
-uint64_t guest_ticks(void) { return 0; }
+uint64_t now_ns(void) { return 0; }
+uint64_t guest_ticks(void) { return 0x123456789a; }
 uint64_t dm_entropy64(void) { return 0; }
 int thr_limit_used(void) { return 0; }
+void dm_thread_host_spawn(int on) { (void)on; }
+int64_t dm_thread_ticks(uint32_t h, uint64_t core, uint32_t *res) { *res = h == 0xFFFF8000u && core == UINT64_MAX ? 0 : 0xE401; return 1920; }   // t_thread_answers has the real one
 static uint64_t ue_heap, ue_heap_n;   // Unreal's heap outside the guest block (stack_place_taken); none elsewhere in this fixture
 int dm_ue_heap_owns(uint64_t a, uint64_t n) { return ue_heap_n && a >= ue_heap && n <= ue_heap_n && a - ue_heap <= ue_heap_n - n; }
 void dm_ue_heap_why(uint64_t a, uint64_t n, char *buf, size_t len) { (void)a; (void)n; snprintf(buf, len, "no Unreal allocator in this fixture"); }
@@ -98,7 +104,7 @@ static int memory_mprotect(void *addr, size_t size, int prot) {
     return mprotect(addr, size, prot);
 }
 static void *memory_mmap(void *addr, size_t size, int prot, int flags, int fd, off_t offset) {
-    if (fail_mmap) { errno = ENOMEM; return MAP_FAILED; }
+    if (fail_mmap) { errno = EACCES; return MAP_FAILED; }
     return mmap(addr, size, prot, flags, fd, offset);
 }
 static _Noreturn void memory_abort(void) {
@@ -159,7 +165,7 @@ static void alias_lifecycle(void) {
     assert(g_alias_mapped == 6 * P);
     expect(alias + 7 * P, alias + 4 * P, 6 * P, 5, 0, 3);
     expect((uintptr_t)g_as, (uintptr_t)g_as, alias + 4 * P - (uintptr_t)g_as, 0, 0, 0);
-    expect(stack, alias + 10 * P, heap - alias - 10 * P, 0, 0, 0);
+    expect(alias + DM_GAME_MEM_ALIAS, alias + 10 * P, heap - alias - 10 * P, 0, 0, 0);
     for (size_t i = 0; i < 4 * P; ++i) assert(((uint8_t *)alias)[4 * P + i] == 0x53);
     for (size_t i = 8 * P; i < 10 * P; ++i) assert(((uint8_t *)alias)[i] == 0);
     unsigned before = protects;
@@ -182,10 +188,10 @@ static void alias_lifecycle(void) {
         for (size_t i = 0; i < P; ++i) assert(((uint8_t *)alias)[P + i] == 0);
     }
     assert(!pages(0, alias, pg));
-    assert(pages(1, alias, 0) == BAD && pages(1, alias + 1, P) == BAD);
-    assert(pages(1, alias, P + 1) == BAD && pages(1, alias - P, P) == BAD);
-    assert(pages(1, UINTPTR_MAX - P + 1, 2 * P) == BAD);
-    assert(pages(1, alias + g_alias_cap - P, 2 * P) == BAD);
+    assert(pages(1, alias, 0) == 0xca01 && pages(1, alias + 1, P) == 0xcc01);
+    assert(pages(1, alias, P + 1) == 0xca01 && pages(1, alias - P, P) == 0xdc01);
+    assert(pages(1, UINTPTR_MAX - P + 1, 2 * P) == 0xdc01);
+    assert(pages(1, alias + g_alias_cap - P, 2 * P) == 0xdc01);
 }
 
 static void ownership(void) {
@@ -207,7 +213,7 @@ static void ownership(void) {
     assert(!pages(1, alias + 15 * P, 2 * P));
     expect(alias + P, alias + P, 2 * P, 5, 1, 0);
     assert(*(uint8_t *)(alias + P) == 0x34);
-    expect(UINTPTR_MAX, UINTPTR_MAX - P + 1, P, 0, 0, 0);
+    expect(UINTPTR_MAX, 1ull << 39, 0 - (1ull << 39), 0x10, 0, 0);
     assert(call(2, alias + P, P, 3) == BAD && call(3, alias + P, P, 0) == BAD);
     assert(unmap(stack + P, alias + P, P) == BAD);
     assert(unmap(stack + P, alias + 4 * P, 2 * P) == BAD);
@@ -223,6 +229,7 @@ static void ownership(void) {
     assert(map(stack, alias, P) == BAD);
     assert(map(stack + 1, alias, P) == 0xcc01 && map(stack, alias, 0) == 0xca01);
     assert(map(alias, alias, P) == 0xdc01 && map(stack, UINTPTR_MAX - P + 1, 2 * P) == BAD);
+    assert(resize(0x1000) == 0xCA01 && resize(0x201000) == 0xCA01 && !g_heap_cur);   // the heap grows in 2 MB steps: ResultInvalidSize, not a failed mprotect
     assert(!resize(4 * 1024 * 1024));
     assert(!map(stack, heap + 3 * 1024 * 1024, P));
     assert(resize(2 * 1024 * 1024) == BAD && g_heap_cur == 4 * 1024 * 1024);
@@ -233,10 +240,23 @@ static void ownership(void) {
     assert(!resize(0));
 }
 
+// The loaded image on a 4 KiB host. Only the first page is executable.
+static void small_module(void) {
+    uint8_t *b = mmap(NULL, 0xc000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    assert(b != MAP_FAILED);
+    g_mod[0] = (module_t){.base=b, .size=0xc000, .text_end=0x1000, .text_rx_end=0x1000, .ro_off=0x1000, .data_off=0x2000,
+        .patch_off=0x8000, .key_page_off=0x4000, .key_page_size=0x4000, .loaded=1};
+    g_nmod = 1;
+    expect((uintptr_t)b + 0x2000, (uintptr_t)b + 0x2000, 0x2000, 4, 0, 3);
+    assert(!map(stack, (uintptr_t)b + 0x2000, P));
+    assert(!unmap(stack, (uintptr_t)b + 0x2000, P));
+    g_nmod = 0; memset(g_mod, 0, sizeof test_modules); assert(!munmap(b, 0xc000));
+}
+
 static void module_sources(void) {
     uint8_t *b = mmap(NULL, 0x20000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     assert(b != MAP_FAILED);
-    g_mod[0] = (module_t){.base=b, .size=0x20000, .text_end=0x2800, .ro_off=0x2800,
+    g_mod[0] = (module_t){.base=b, .size=0x20000, .text_end=0x2800, .text_rx_end=0x4000, .ro_off=0x2800,
         .data_off=0x3000, .patch_off=0x1e000, .key_page_off=0x8000, .key_page_size=0x4000, .loaded=1};
     g_nmod = 1;
     assert(!mprotect(b, 0x4000, PROT_READ));
@@ -264,7 +284,7 @@ static void module_sources(void) {
 static void module_back_patch(void) {
     uint8_t *a = mmap(NULL, 0x30000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0), *b = a + 0x8000;
     assert(a != MAP_FAILED);
-    g_mod[0] = (module_t){.base=b, .size=0x28000, .text_end=0x2800, .ro_off=0x2800, .data_off=0x3000, .patch_off=-0x8000, .patch_len=0x4000, .image_size=0x28000,
+    g_mod[0] = (module_t){.base=b, .size=0x28000, .text_end=0x2800, .text_rx_end=0x4000, .ro_off=0x2800, .data_off=0x3000, .patch_off=-0x8000, .patch_len=0x4000, .image_size=0x28000,
         .file_image_len=0x4000, .key_page_off=0x10000, .key_page_size=0x4000, .back_off=0x20000, .back_len=0x8000, .loaded=1};
     g_nmod = 1;
     assert(!mprotect(b, 0x4000, PROT_READ));
@@ -515,7 +535,10 @@ static void helper_wait(void *tt) { (void)tt; assert(helper_started); }
 static void helper_destroy(void *tt) {
     (void)tt; assert(!unmap(stack, (uintptr_t)helper_stack, helper_size)); helper_destroyed = 1;
 }
+static int older_sdk;
 void *guest_sym(const char *name) {
+    if (!strcmp(name, "_ZN2nn7nlibsdk4heap14TlsHeapCentral8AllocPhyEPvm")) return older_sdk ? helper_malloc : NULL;
+    if (!strcmp(name, "_ZN2nn7nlibsdk4heap14TlsHeapCentral9AllocPhy_EPvm")) return NULL;
     if (!strcmp(name, "malloc")) return helper_malloc;
     if (!strcmp(name, "free")) return helper_free;
     if (!strcmp(name, "_ZN2nn2os12CreateThreadEPNS0_10ThreadTypeEPFvPvES3_S3_mi")) return helper_create;
@@ -560,8 +583,74 @@ static void reported_lower(void) {
     assert(g_rep_total == half);
     uint64_t used = info(I_UsedNonSys);                                          // the read past the total: lifted
     assert(used == half + P && g_rep_total == DM_GAME_APP_POOL);
+    assert(info(I_AddressSpaceSize) == 1ull << 39 && !info(I_ShadowStackSize) && !info(I_TransferMemoryHint));
     assert(info(I_TotalMem) == DM_GAME_APP_POOL && info(I_TotalNonSys) == DM_GAME_APP_POOL && info(I_UsedMem) == used);
     assert(!pages(0, alias, g_alias_cap) && !g_alias_mapped);
+}
+// The SDK allocator's AllocPhy_ in small: maps; when that is refused, unmaps what was freed and still mapped, if anything, and maps once more
+static uint64_t sdk_cached; static int sdk_calls;
+static int sdk_alloc(void *heap, void *p, size_t n) {
+    (void)heap; sdk_calls++;
+    if (!pages(1, (uint64_t)p, n)) return 0;
+    if (!sdk_cached) return 12;
+    assert(!pages(0, alias + 0x1000000, sdk_cached)); sdk_cached = 0;
+    return pages(1, (uint64_t)p, n) ? 12 : 0;
+}
+static void ask_back(void) {
+    const uint64_t G = UINT64_C(1) << 30, S = 1000000000; const size_t n = 4 * P, c = 64 * P; uint64_t now = 100 * S; void *a = (void *)alias;
+    assert(!ram_short(0, 0) && ram_short(11 * G, G) && !ram_short(11 * G, 2 * G) && !ram_short(15 * G, G) && ram_short(15 * G, G / 4));
+#define ALLOC() (sdk_calls = 0, alloc_phy(sdk_alloc, NULL, a, n, now))
+    test_total = 11 * G; test_avail = 4 * G; assert(!pages(1, alias + 0x1000000, c)); sdk_cached = c;
+    assert(!ALLOC() && sdk_cached == c && g_alias_mapped == n + c);          // room: the freed pages stay mapped
+    assert(!pages(0, alias, n)); test_avail = G; assert(!ALLOC() && sdk_cached == c);   // looked a moment ago
+    assert(!pages(0, alias, n)); now += S; assert(!ALLOC() && !sdk_cached && sdk_calls == 1 && g_alias_mapped == n);   // short: given back, and the map went in
+    assert(!pages(0, alias, n)); now += 10 * S; assert(!ALLOC() && sdk_calls == 1);      // it brought little: left alone for a minute
+    assert(!pages(0, alias, n)); now += 60 * S; assert(!ALLOC() && sdk_calls == 2 && g_alias_mapped == n && !t_ask);   // nothing to give back: the game does not see a failure
+    now += 100 * S; assert(!ALLOC() && sdk_calls == 1 && !t_ask);            // pages mapped already need no memory: no refusal
+    // DM_MEM_PRETEND_MB: a 15 GB device that decides like one of 12 GB, with as much less free
+    uint64_t mt = 15 * G, ma = 5 * G; mem_pretend_to(12 * G, &mt, &ma); assert(mt == 12 * G && ma == 2 * G && ram_tight(mt, ma));
+    mem_pretend_to(16 * G, &mt, &ma); mem_pretend_to(0, &mt, &ma); assert(mt == 12 * G && ma == 2 * G);   // no larger than the device, and off
+    mem_pretend_to(8 * G, &mt, &ma); assert(mt == 8 * G && ma == MEM_PRETEND_LEAST);                       // nothing left: never 0, which means not known
+    mt = ma = 0; mem_pretend_to(12 * G, &mt, &ma); assert(!mt && !ma);
+    // a quarter of RAM free, not yet short: only once per ASK_GROWN of growth, and only on a device of 12 GB or less
+    assert(ram_tight(11 * G, 2 * G) && !ram_tight(11 * G, 3 * G) && !ram_tight(15 * G, G) && !ram_tight(0, 0));
+    #define FRESH() (assert(!pages(0, alias, n)), now += 100 * S)
+    uint64_t grown = atomic_load(&g_alias_mapped); test_avail = 2 * G;
+    FRESH(); assert(!pages(1, alias + 0x1000000, c)); sdk_cached = c;
+    atomic_store(&g_ask_base, grown); assert(!ALLOC() && sdk_cached == c);               // no growth: left alone
+    FRESH(); atomic_store(&g_ask_base, g_alias_mapped - ASK_GROWN);                      // (the test's region is small: the mark moves instead of the mapped bytes; it wraps, as the sum does)
+    test_avail = 4 * G; assert(!ALLOC() && sdk_cached == c);                             // room
+    FRESH(); test_avail = 2 * G; assert(!ALLOC() && !sdk_cached && g_alias_mapped == n && atomic_load(&g_ask_base) == n);   // given back, the mark follows
+    FRESH(); assert(!pages(1, alias + 0x1000000, c)); sdk_cached = c; assert(!ALLOC() && sdk_cached == c);   // and it is not asked again until it grew
+    assert(!pages(0, alias + 0x1000000, c)); sdk_cached = 0; atomic_store(&g_ask_base, 0);
+#undef FRESH
+    assert(!pages(0, alias, n) && !g_alias_mapped); test_total = test_avail = 0;
+#undef ALLOC
+}
+// A full pool: past it only after the SDK gave back what it had, by POOL_RESERVE at most, and not on a device short of memory
+static void pool_reserve(void) {
+    const uint64_t G = UINT64_C(1) << 30, now = 1, a = alias + 0x1800000, cache = alias + 0x1000000;
+    const size_t n = 4 * P, c = 64 * P, all = DM_GAME_APP_POOL - DM_GAME_MEM_USED;
+    test_total = 12 * G; test_avail = 6 * G; g_ask_next = UINT64_MAX;   // (no ask-back in between)
+#define ALLOC(at, size) (sdk_calls = 0, alloc_phy(sdk_alloc, NULL, (void *)(at), size, now))
+    assert(!pages(1, alias, all - c) && !pages(1, cache, c) && t_refused_size == 0);
+    atomic_store(&g_phy_seen, 0);   // full, and AllocPhy_ never came through here: refused once, the same size asked again gets the reserve, another size does not
+    assert(pages(1, a, n) == LIMIT && pages(1, a, P) == LIMIT && pages(1, a, n) == LIMIT && !pages(1, a, n) && g_alias_mapped == all + n);
+    assert(!t_refused_size && !pages(0, a, n) && pages(1, a, n) == LIMIT); t_refused_size = 0;       // a map that went through ends the row
+    sdk_cached = c; assert(!ALLOC(a, n) && sdk_calls == 1 && !sdk_cached && g_alias_mapped == all - c + n);   // given back: no reserve
+    assert(!pages(0, a, n) && !pages(1, cache, c));
+    test_avail = G; assert(ALLOC(a, n) && g_alias_mapped == all);        // a device short of memory
+    test_avail = 6 * G; assert(!ALLOC(a, n) && sdk_calls == 2 && g_alias_mapped == all + n && !t_reserve);
+    assert(info(I_UsedMem) == info(I_TotalMem));                                           // never more used than there is
+    assert(ALLOC(a + n, POOL_RESERVE) && g_alias_mapped == all + n);                       // the reserve ends
+    assert(!pages(1, a + n, P) && pages(1, a + 2 * n, POOL_RESERVE) == LIMIT && !pages(0, a + n, P));       // a map from elsewhere has no cache behind it: the reserve at once, no more than it
+#undef ALLOC
+    // an older SDK, which keeps nothing back: its plain maps get the reserve, under the same conditions
+    assert(!pages(0, a, n) && g_alias_mapped == all); older_sdk = 1; atomic_store(&g_sdk_older, -1);
+    test_avail = G; assert(pages(1, a, n) == LIMIT); test_avail = 6 * G;
+    assert(!pages(1, a, n) && !pages(1, a + n, POOL_RESERVE - n) && pages(1, a + POOL_RESERVE, P) == LIMIT && info(I_UsedMem) == info(I_TotalMem));
+    older_sdk = 0; atomic_store(&g_sdk_older, -1);
+    assert(!pages(0, alias, g_alias_cap) && !g_alias_mapped); atomic_store(&g_ask_next, 0); test_total = test_avail = 0;
 }
 static void alias_mapping_history(void) {
     size_t pg = (size_t)memory_getpagesize();
@@ -601,23 +690,164 @@ static void stack_place_taken(void) {
     assert(!unmap(at + 2 * P, s, n));
     ue_heap = ue_heap_n = 0; assert(!munmap(m, 2 * n));
 }
+// GetInfo(CoreMask): the cores the game's file names; cores 0 to 2 without a usable file or with DM_GAME_CORES=0. One answer for the whole run, so each case is a process
+static void core_answers(void) {
+    static const struct { const char *file, *on; uint64_t want; } k[] = {
+        {NULL, NULL, 7}, {"0x3f", NULL, 0x3f}, {"0x7", NULL, 7}, {"0x3f", "0", 7}, {"0x3f", "1", 0x3f}, {"0x7", "1", 7}, {NULL, "1", 7}, {"", "1", 7}, {"0", "1", 7}, {"junk", "1", 7}, {"0x1ff", "1", 7}};
+    for (unsigned i = 0; i < sizeof k / sizeof *k; i++) {
+        pid_t c = fork(); int st = -1;
+        if (!c) {
+            if (k[i].file) setenv("DM_NPDM_CORES", k[i].file, 1); else unsetenv("DM_NPDM_CORES");
+            if (k[i].on) setenv("DM_GAME_CORES", k[i].on, 1); else unsetenv("DM_GAME_CORES");
+            uint64_t v = info(I_CoreMask); setenv("DM_GAME_CORES", "1", 1); setenv("DM_NPDM_CORES", "0x3f", 1);
+            // a game picks a core for a thread so: each of its wanted cores alone must leave one, and one outside the file none
+            for (unsigned c = 0; c < 8; c++) if (!!(v & 1u << c) != !!(k[i].want & 1u << c)) _exit(2);
+            _exit(v == k[i].want && info(I_CoreMask) == v ? 0 : 1);
+        }
+        assert(c > 0 && waitpid(c, &st, 0) == c && WIFEXITED(st) && !WEXITSTATUS(st));
+    }
+}
+// A call the host does not have: one [RED] line that names the call and the game, and the answer stays success
+static void absent_call(void) {
+    int err = dup(2), p[2]; assert(!pipe(p)); fflush(stderr); dup2(p[1], 2);
+    uint64_t r[31] = {5, 6, 7};
+    assert(!svc_dispatch(0x4B, r, 0) && !r[0]); r[0] = 9; assert(!svc_dispatch(0x4B, r, 0) && !r[0]);
+    fflush(stderr); dup2(err, 2); close(err); close(p[1]);
+    char s[1024]; ssize_t n = read(p[0], s, sizeof s - 1); close(p[0]); assert(n > 0); s[n] = 0;
+    char *line = strstr(s, "[RED] svc"); char game[17]; snprintf(game, sizeof game, "%016llx", (unsigned long long)info(I_ProgramId));
+    assert(line && strstr(line, "0x4b (CreateCodeMemory)") && strstr(line, game) && !strstr(line + 1, "[RED] svc"));
+}
+// GetInfo(PriorityMask): what the game's file allows, else nn::os's range; never 0. ThreadTickCount under both its numbers, and a handle that names no thread
+static void priority_answers(void) {
+    static const struct { const char *file; uint64_t want; } k[] = {
+        {NULL, UINT64_C(0x0FFFFFFFF0000000)}, {"0xffffffff0000000", UINT64_C(0x0FFFFFFFF0000000)}, {"0xf00000000000", UINT64_C(0xf00000000000)}, {"0", UINT64_C(0x0FFFFFFFF0000000)}, {"junk", UINT64_C(0x0FFFFFFFF0000000)},
+        {"0xfff", UINT64_C(0x0FFFFFFFF0000000)}};   // the kernel's own priorities: such a program does not start on a console
+    for (unsigned i = 0; i < sizeof k / sizeof *k; i++) {
+        if (k[i].file) setenv("DM_NPDM_PRIO", k[i].file, 1); else unsetenv("DM_NPDM_PRIO");
+        assert(info(I_PriorityMask) == k[i].want);
+    }
+    unsetenv("DM_NPDM_PRIO");
+    for (unsigned i = 0; i < 2; i++) {
+        uint64_t id = i ? 0xF0000002 : I_ThreadTickCount, r[31] = {0, id, 0xFFFF8000u, UINT64_MAX}, bad[31] = {0, id, 0, UINT64_MAX};
+        svc_dispatch(0x29, r, 0); assert(!r[0] && r[1] == 1920);
+        svc_dispatch(0x29, bad, 0); assert(bad[0] == 0xE401);
+    }
+    uint64_t tick[31] = {7, 8}; svc_dispatch(0x1E, tick, 0); assert(tick[0] == 0x123456789a && tick[1] == 8);   // GetSystemTick has no result code: the count itself is in x0
+    uint64_t p[31] = {0, 0xFFFF8001u}; svc_dispatch(0x24, p, 0); assert(!p[0] && p[1] > 0x50 && p[1] < 0x1000);   // GetProcessId
+}
+// QueryMemory from address 0 to the end, as a program that lists its memory does: ranges join up, each holds its address, the last is inaccessible and ends at 2^64
+static void address_space_walk(void) {
+    uint64_t a = 0; unsigned n = 0, seen = 0; memory_info m;
+    do {
+        m = query(a);
+        assert(m.base <= a && m.size && (m.base + m.size > a || !(m.base + m.size)) && ++n < 4096);
+        if (a >= (uintptr_t)g_as && a < (uintptr_t)g_as + g_reserve) seen = 1;
+        assert(m.state != 0x10 || m.base + m.size == 0);
+        a = m.base + m.size;
+    } while (a);
+    assert(seen && m.state == 0x10 && !m.perm);
+    m = query(UINT64_MAX); assert(m.state == 0x10 && m.base + m.size == 0);
+    m = query((uintptr_t)g_as - 1); assert(m.state == 0 && m.base + m.size == (uintptr_t)g_as && m.base < (uintptr_t)g_as - 0x1000);
+}
+// Map / UnmapPhysicalMemory name what is wrong with their arguments
+static void physical_arguments(void) {
+    const struct { uint64_t a, n, want; } k[] = {{alias + 1, 0x1000, 0xCC01}, {alias + 1, 0, 0xCC01}, {alias, 0, 0xCA01}, {alias, 0x1001, 0xCA01}, {alias - 0x1000, 0x1000, 0xDC01}, {alias, UINT64_MAX & ~0xfffull, 0xDC01}, {heap, 0x1000, 0xDC01}};
+    for (unsigned i = 0; i < sizeof k / sizeof *k; i++) for (int s = 0x2C; s <= 0x2D; s++) { uint64_t r[31] = {k[i].a, k[i].n}; svc_dispatch(s, r, 0); assert(r[0] == k[i].want); }
+}
+static void permission_arguments(void) {   // SetMemoryPermission(address, size, permission) and SetMemoryAttribute(address, size, mask, value)
+    const struct { int svc; uint64_t a, n, x, y, want; } k[] = {{2, alias, 0x1000, 3, 0, 0}, {2, alias, 0x1000, 0, 0, 0}, {2, alias + 1, 0, 3, 0, 0xCC01}, {2, alias, 0, 3, 0, 0xCA01}, {2, alias, 0x1001, 3, 0, 0xCA01},
+        {2, alias, UINT64_MAX & ~0xfffull, 3, 0, 0xD401}, {2, alias, 0x1000, 2, 0, 0xD801}, {2, alias, 0x1000, 5, 0, 0xD801}, {3, alias, 0x1000, 8, 8, 0}, {3, alias, 0x1000, 8, 0, 0}, {3, alias, 0x1000, 0, 8, 0xE801}, {3, alias + 8, 0x1000, 8, 8, 0xCC01}};
+    for (unsigned i = 0; i < sizeof k / sizeof *k; i++) { uint64_t r[31] = {k[i].a, k[i].n, k[i].x, k[i].y}; svc_dispatch(k[i].svc, r, 0); assert(r[0] == k[i].want); }
+}
+static void heap_permissions(void) {
+    const size_t unit = 0x200000;
+    assert(call(2, heap, P, 1) == BAD);
+    assert(!resize(2 * unit));
+    unsigned before = protects;
+    assert(!call(2, heap, unit, 1));
+    expect(heap, heap, unit, 5, 0, 1);
+    expect(heap + unit, heap + unit, unit, 5, 0, 3);
+    assert(!call(2, heap, unit, 3));
+    expect(heap + unit, heap, 2 * unit, 5, 0, 3);
+
+    // Guest pages are 4 KiB even when the host can protect only a group of them. Only the report changes.
+    assert(!call(2, heap + P, 3 * P, 1) && !call(2, heap + 2 * P, P, 0));
+    expect(heap, heap, P, 5, 0, 3);
+    expect(heap + P, heap + P, P, 5, 0, 1);
+    expect(heap + 3 * P - 1, heap + 2 * P, P, 5, 0, 0);
+    expect(heap + 3 * P, heap + 3 * P, P, 5, 0, 1);
+    expect(heap + 4 * P, heap + 4 * P, 2 * unit - 4 * P, 5, 0, 3);
+    *(volatile uint8_t *)(heap + 2 * P) = 0x53;
+    assert(*(volatile uint8_t *)(heap + 2 * P) == 0x53 && protects == before);
+    assert(!call(2, heap + 2 * P, P, 1) && !call(2, heap, P, 1));
+    expect(heap + P, heap, 4 * P, 5, 0, 1);
+    assert(!call(2, heap + P, 4 * P, 3));
+    expect(heap + P, heap + P, 2 * unit - P, 5, 0, 3);
+
+    // Argument errors take precedence. A range partly outside the open heap must not change even the pages inside it.
+    assert(call(2, heap - P, 2 * P, 3) == BAD && call(2, heap + 2 * unit - P, 2 * P, 1) == BAD);
+    assert(call(2, outside_end(), P, 2) == 0xd801 && call(2, outside_end(), P, 1) == BAD);
+    assert(call(2, UINT64_MAX - P + 1, P, 2) == BAD && call(2, heap + 2 * unit, P, 0) == BAD);
+    expect(heap, heap, P, 5, 0, 1);
+    expect(heap + 2 * unit - 1, heap + P, 2 * unit - P, 5, 0, 3);
+    assert(!call(2, heap, 2 * unit, 3));
+
+    // A mapped source stays as it is, and so does the whole range that touches it.
+    assert(!map(stack, heap + unit, P));
+    assert(call(2, heap + unit - P, 2 * P, 1) == BAD);
+    expect(heap, heap, unit, 5, 0, 3);
+    assert(!unmap(stack, heap + unit, P));
+
+    // Fragment in reverse order, then erase all the internal boundaries at once.
+    for (int i = 63; i >= 0; i--) assert(!call(2, heap + i * P, P, i & 1));
+    for (int i = 0; i < 64; i++) expect(heap + i * P, heap + i * P, P, 5, 0, i & 1);
+    assert(!call(2, heap, 64 * P, 3));
+    expect(heap, heap, 2 * unit, 5, 0, 3);
+
+    assert(!call(2, heap + unit - P, unit + P, 1));
+    assert(!map(stack, heap + unit, P) && resize(unit) == BAD);
+    expect(heap + unit + P, heap + unit + P, unit - P, 5, 0, 1);
+    assert(!unmap(stack, heap + unit, P) && !resize(unit));
+    expect(heap + unit - 1, heap + unit - P, P, 5, 0, 1);
+    assert(!resize(2 * unit));
+    expect(heap + unit, heap + unit, unit, 5, 0, 3);
+    assert(!resize(0) && !resize(2 * unit));
+    expect(heap, heap, 2 * unit, 5, 0, 3);
+    assert(!resize(0));
+}
 int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "--heap-probe")) {
         mem_init();
-        assert(resize(g_heap_cap + 0x200000) == OOM);
-        g_nmod = 1; g_mod[0].size = 0xa00000;
-        assert(resize(0x800000) == LIMIT);
+        assert(resize(g_heap_cap + 0x200000) == (g_heap_cap >= 8ull << 30 ? OOM : LIMIT));   // past this host's region, within a console's 8 GB: over the limit
+        g_nmod = 1; g_mod[0].size = 0xa00000;   // modules larger than mem_used: the pool less the used memory reported still fits, 2 MB more does not
+        assert(!resize(DM_GAME_APP_POOL - DM_GAME_MEM_USED) && !resize(0));
+        assert(resize(DM_GAME_APP_POOL - DM_GAME_MEM_USED + 0x200000) == LIMIT);
+        { size_t cap = g_heap_cap; g_heap_cap = 11ull << 30; assert(resize((8ull << 30) + 0x200000) == OOM); g_heap_cap = cap; }   // a phone's larger heap region: still past the console's
         return 0;
     }
+    if (argc == 2 && !strcmp(argv[1], "--pool-switches")) {   // the pool ends 1 MiB early and has no reserve, also for an older SDK; the total stays
+        setenv("DM_MEM_POOL_LESS_MB", "1", 1); setenv("DM_MEM_POOL_RESERVE_MB", "0", 1);
+        mem_init(); alias = info(I_AliasAddr); older_sdk = 1; test_total = UINT64_C(12) << 30; test_avail = test_total / 2;
+        const size_t all = DM_GAME_APP_POOL - DM_GAME_MEM_USED - (1 << 20);
+        assert(!pages(1, alias, all) && pages(1, alias + all, P) == LIMIT && info(I_TotalMem) == DM_GAME_APP_POOL);
+        call(0x26, 0x80000000u, 0, 0);   // the Makefile looks for the line that names the refused map
+        return 0;
+    }
+    core_answers(); priority_answers(); absent_call();
     pthread_t threads[8]; uint64_t addresses[8];
     for (unsigned i = 0; i < 8; ++i) assert(!pthread_create(&threads[i], NULL, init_worker, &addresses[i]));
     for (unsigned i = 0; i < 8; ++i) { assert(!pthread_join(threads[i], NULL)); assert(addresses[i] == addresses[0]); }
     alias = addresses[0]; stack = info(I_StackAddr); heap = info(I_HeapAddr);
-    lazy_commit(); alias_lifecycle(); ownership(); unmap_gives_pages_back(); module_sources(); module_back_patch(); failures(); release_fallback(); concurrency(); fragmented_queries();
+    assert(heap == alias + DM_GAME_MEM_ALIAS + DM_GAME_MEM_STACK && info(I_HeapSize) == RESERVE - 0x10000000 - DM_GAME_MEM_ALIAS - DM_GAME_MEM_STACK);   // wherever the stacks are
+    assert(STACK_REGION ? stack == heap + info(I_HeapSize) && info(I_StackSize) == STACK_REGION && info(I_AslrSize) == RESERVE + STACK_REGION
+                        : stack == alias + DM_GAME_MEM_ALIAS && info(I_StackSize) == DM_GAME_MEM_STACK && info(I_AslrSize) == RESERVE);
+    lazy_commit(); alias_lifecycle(); ownership(); unmap_gives_pages_back(); small_module(); module_sources(); module_back_patch(); failures(); release_fallback(); concurrency(); fragmented_queries();
     stack_place_taken();   // 3DECKER-NX
-    guest_helper(); read_mapped_race();
+    guest_helper(); read_mapped_race(); address_space_walk(); physical_arguments(); permission_arguments(); heap_permissions();
     if (!DM_GAME_MEM_MAP_LIMIT) metadata_limit();
     else reported_lower();
+    ask_back();
+    if (DM_GAME_MEM_MAP_LIMIT) pool_reserve();
 #ifdef TEST_REAL_DIRTY
     dirty_integration();
 #endif
@@ -633,9 +863,15 @@ int main(int argc, char **argv) {
     g_mod[0].back_len = 0x40000;   // a back patch area (patch_nso.py TWO) is code from the file, not bss
     assert(info(I_UsedMem) == DM_GAME_MEM_USED + 0xfec0000);
     g_mod[0].back_len = 0;
-    assert(image_bytes() == 0x10000000);
-    g_nmod = 0;
-    free(g_alias_bits); free(g_alias_exposed); assert(!munmap(g_as, RESERVE));
+    // SetHeapSize charges the used memory GetInfo reports, not the size of the rewritten modules (patch areas and key pages): a heap of total − used fits however large the host's copies
+    // are (a game whose modules exceed mem_used was refused the heap nninitStartup asks for, then aborted). 2 MB more, the SDK's heap granularity, is ResultLimitReached
+    g_nmod = 1; g_mod[0] = (module_t){.size=4 * DM_GAME_APP_POOL, .patch_off=0x100000};
+    assert(info(I_UsedMem) == DM_GAME_MEM_USED && info(I_UsedNonSys) == DM_GAME_MEM_USED);
+    size_t room = DM_GAME_APP_POOL - info(I_UsedMem);
+    assert(room <= g_heap_cap && !resize(room) && info(I_UsedMem) == DM_GAME_MEM_USED + room && !resize(0));
+    assert(resize(room + 0x200000) == LIMIT && !g_heap_cur && info(I_UsedMem) == DM_GAME_MEM_USED);
+    g_nmod = 0; memset(g_mod, 0, sizeof test_modules);
+    free(g_alias_bits); free(g_alias_exposed); assert(!munmap(g_as, g_reserve));
     printf("memory SVCs passed (map limit=%d, host page=%d)\n", DM_GAME_MEM_MAP_LIMIT, memory_getpagesize());
     return 0;
 }

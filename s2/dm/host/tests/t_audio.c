@@ -6,6 +6,7 @@
 __thread _Atomic int dm_host_work;   // defined by the graphics host in a full build
 uint64_t g_t0_ns; uint64_t now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + t.tv_nsec; }
 static struct { const void *k; void *v; } om[8];
+static int ounce; int dm_sdk_ounce(void) { return ounce; }
 void *objmap_get(const void *k) { for (int i = 0; i < 8; i++) if (om[i].k == k) return om[i].v; return NULL; }
 void objmap_put(const void *k, void *v) { for (int i = 0; i < 8; i++) if (!om[i].k) { om[i].k = k; om[i].v = v; return; } }
 void *objmap_del(const void *k) { for (int i = 0; i < 8; i++) if (om[i].k == k) { om[i].k = 0; return om[i].v; } return NULL; }
@@ -31,8 +32,8 @@ static int test_surround_output(void) {
         for (int f = 0; f < FRAMES; f++) for (int ch = 0; ch < 6; ch++)
             in[f * 6 + ch] = test < 6 ? (test == ch ? 10000 : 0) : test == 6 ? 32767 : -32768;
         memset(out, 0xa5, sizeof out);
-        gbuf b[2] = {{in, SPLIT * 12, SPLIT * 12}, {in + SPLIT * 6, (FRAMES - SPLIT) * 12, (FRAMES - SPLIT) * 12}};
-        aout a = {.ch = 6};
+        gbuf b[2] = {{0, in, SPLIT * 12, SPLIT * 12}, {0, in + SPLIT * 6, (FRAMES - SPLIT) * 12, (FRAMES - SPLIT) * 12}};
+        aout a = {.ch = 6, .rate = RATE};
         atomic_init(&a.state, STATE_STARTED); atomic_init(&a.vol, 0x3f800000u);
         a.q[0] = b; a.q[1] = b + 1; atomic_init(&a.q_tail, 2);
         AudioBufferList bl = {.mNumberBuffers = 1, .mBuffers = {{2, sizeof out, out}}};
@@ -92,8 +93,8 @@ static int test_app_volume(void) {
     const float app[4] = {-1.f, 0.5f, 0.25f, 0.f}, own[4] = {1.f, 1.f, 0.5f, 1.f};
     const int16_t want[4] = {5000, 5000, 1250, 0};   // the first case keeps the start value: no live change yet
     for (int t = 0; t < 4; t++) {
-        gbuf b = {in, sizeof in, sizeof in};
-        aout a = {.ch = 2};
+        gbuf b = {.ptr = in, .cap = sizeof in, .size = sizeof in};
+        aout a = {.ch = 2, .rate = RATE};
         atomic_init(&a.state, STATE_STARTED); atomic_init(&a.vol, 0x3f800000u);
         a.q[0] = &b; atomic_init(&a.q_tail, 1);
         int key = 1; objmap_put(&key, &a);
@@ -138,8 +139,62 @@ static int test_flush(void) {
     puts("FlushAudioOutBuffers: a playing output hands back its queue in order and keeps playing; a stopped one keeps it");
     return 0;
 }
+static int test_contains(void) {
+    uint32_t out[16] = {0}; uint8_t prm[16]; int16_t pcm[2] = {10, -10}, played[2]; gbuf b = {0}, other = {0};
+    h_au_SetBuf(&b, pcm, sizeof pcm, sizeof pcm); h_au_InitParam(prm);
+    if (h_au_Rate(out) || h_au_Ch(out) || h_au_Fmt(out) || h_au_State(out) || h_au_Contains(out, &b)) { puts("FAIL AudioOut queries before the open"); return 1; }
+    if (h_au_Open(out, NULL, NULL, prm)) return 1;
+    int ok = !h_au_Contains(out, &b) && h_au_Append(out, &b) && h_au_Contains(out, &b) && !h_au_Contains(out, &other);
+    atomic_store(&ao(out)->state, STATE_STARTED);
+    pull(ao(out), (uint8_t *)played, sizeof played);
+    ok &= h_au_Contains(out, &b) && h_au_Released(out) == &b && !h_au_Contains(out, &b);   // played, then taken back
+    h_au_Close(out);
+    ok &= h_au_Rate(out) == RATE && h_au_Ch(out) == 2 && h_au_Fmt(out) == FMT_PCM16 && h_au_State(out) == STATE_STOPPED;
+    if (!ok) { puts("FAIL ContainsAudioOutBuffer or the queries after the close"); return 1; }
+    return 0;
+}
+static int test_microphone(void) {   // the built-in microphone, muted
+    char names[2][0x100]; uint8_t s[0x40], props[0x110]; os_format f = {OS_PCM16, 2, RATE}, bad = {99, 2, RATE}; int16_t pcm[8];
+    memset(names, 0xaa, sizeof names); memset(props, 0xbb, sizeof props);
+    int ok = h_is_List(names[0], 2) == 1 && !strcmp(names[0], "RawAudioIn") && (uint8_t)names[1][0] == 0xaa && h_is_List(names[0], 0) == 0;
+    ok &= h_is_Props(props, names[0]) == RES_OK && !strcmp((char *)props, "RawAudioIn") && props[0x10c] == 0xbb && h_is_Props(props, "Other") == RES_FAIL;
+    ok &= h_is_FmtOk(names[0], &f) && !h_is_FmtOk(names[0], &bad);
+    ok &= h_is_State(s) == OS_NONE && h_is_Start(s) == RES_FAIL && h_is_Read(s, pcm, 4) == 0 && h_is_GetGain(s) == 1.0f;   // never opened (Ocarina of Time)
+    ok &= h_is_Open(s, NULL, 0, "Other", &f, 1920) == RES_FAIL && h_is_Open(s, NULL, 0, names[0], &bad, 1920) == RES_FAIL;
+    ok &= h_is_Open(s, NULL, 0, names[0], &f, 1920) == RES_OK && h_is_State(s) == OS_STOPPED && h_is_Format(s).channels == 2 && h_is_Capacity(s) == 1920;
+    ok &= h_is_Start(s) == RES_OK && h_is_State(s) == OS_STARTED && h_is_Filled(s) == 0 && h_is_Read(s, pcm, 4) == 0 && h_is_Free(s) == 1920;
+    h_is_SetGain(s, 0.5f, 0); ok &= h_is_GetGain(s) == 0.5f;
+    char sn[64]; h_is_SetName(s, "voice"); h_is_GetName(sn, s); ok &= !strcmp(sn, "voice");
+    h_is_Stop(s); ok &= h_is_State(s) == OS_STOPPED; h_is_Close(s); ok &= h_is_State(s) == OS_NONE;
+    if (!ok) { puts("FAIL the muted built-in microphone"); return 1; }
+    return 0;
+}
+// What an open that cannot be answers: the console's error, and the game goes on
+static int open_errors(void) {
+    uint32_t a[128] = {0}, b[9][128] = {{0}}; uint8_t p[8] = {0}; int bad = 0;
+    *(int32_t *)p = 1000; bad |= h_au_OpenDef0(a, p) != 0x699;            // a rate no output has: ResultInvalidSampleRate
+    *(int32_t *)p = 0;
+    for (int i = 0; i < 8; i++) bad |= h_au_OpenDef0(b[i], p) != 0;
+    bad |= h_au_OpenDef0(b[8], p) != 0xa99;                                // one more than there is room for: ResultOutOfResource
+    for (int i = 1; i < 8; i++) h_au_Close(b[i]);
+    ounce = 1; bad |= h_au_OpenDef0(b[0], p) != 0x1299; ounce = 0;         // open already: ResultAlreadyOpen
+    h_au_Close(b[0]);
+    bad |= h_ai_OpenDef(a, NULL, p) != 0xc99 || h_ai_Open(a, NULL, "BuiltInHeadset", p) != 0x299;   // no microphone: no default one, none of that name
+    printf("open errors: %s\n", bad ? "FAIL" : "PASS");
+    return bad;
+}
+// A game may go on with an output whose open failed, or one it closed: every call answers, none ends the game
+static int test_not_open(void) {
+    static uint32_t g[64]; gbuf b = {0}; char name[64]; int16_t pcm[4] = {0}; void *gs[1] = { g };
+    if (!h_au_Start(g) || h_au_Append(g, &b) || h_au_Released(g) || h_au_BufCount(g) || h_au_Played(g) || h_au_Flush(g) || h_au_GetVol(g) != 1.f) { puts("FAIL a closed AudioOut"); return 1; }
+    h_au_SetVol(g, 0.5f); h_au_Stop(g); h_au_Close(g);
+    if (!h_os_Start(g) || !h_os_StartN(gs, 1) || h_os_Free(g) || h_os_Write(g, pcm, 1) || h_os_Filled(g) || h_os_Cap(g) || h_os_Format(g)->rate || h_os_GetGain(g) != 1.f) { puts("FAIL a closed stream"); return 1; }
+    h_os_Gain(g, 1.f, 0); h_os_Purge(g); h_os_Stop(g); h_os_SetName(g, "x"); h_os_GetName(name, g); h_os_Close(g);
+    return name[0] != 0;
+}
 int main(void) {
-    if (test_app_volume() || test_flush() || test_surround_output() || test_output_lifetime()) return 1;
+    if (open_errors()) return 1;
+    if (test_not_open() || test_app_volume() || test_flush() || test_surround_output() || test_output_lifetime() || test_contains() || test_microphone()) return 1;
     char out[64], ev[64]; uint8_t prm[16]; gbuf b[3]; static int16_t pcm[3][4800 * 2];
     h_au_InitParam(prm);
     if (h_au_Open(out, ev, NULL, prm)) return 1;

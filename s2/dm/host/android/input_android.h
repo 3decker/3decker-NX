@@ -15,6 +15,9 @@ NXHOST_API int nxhost_input_device_player(int device);   // -1 when the device h
 // The device becomes player 1 (connected first if it was not; name as for added): player 1's holder moves to the device's old player (pad_slot_first). Both players' buttons
 // and sticks are let go. 0, or -1 with every player taken
 NXHOST_API int nxhost_input_device_first(int device, const char *name);
+// The device is two separate Joy-Con, a left and a right one whose events the launcher sends under one device id (JoyCons.java): the game sees a Joy-Con pair when it takes one
+// (dm_pad_pairs). Called after added, and with false when one of them goes. Buttons and sticks are let go
+NXHOST_API void nxhost_input_device_pair(int device, bool on);
 // KeyEvent from dispatchKeyEvent: keycode and down (ACTION_DOWN; repeats may be passed). True when it is a pad button: the launcher returns true and does not pass it on
 NXHOST_API bool nxhost_input_key(int device, int keycode, bool down);
 // MotionEvent from dispatchGenericMotionEvent (SOURCE_JOYSTICK / SOURCE_GAMEPAD): one axis (MotionEvent.AXIS_*), or every axis of one event at once (published once)
@@ -22,15 +25,20 @@ NXHOST_API bool nxhost_input_axis(int device, int axis, float value);
 NXHOST_API bool nxhost_input_axes(int device, const int *axes, const float *values, int n);
 NXHOST_API void nxhost_input_deadzone(float dz);   // radial stick dead zone, 0..0.9 (default 0.1, or DM_PAD_DEADZONE)
 // A gamepad's own motion sensors (the launcher reads them with InputDevice.getSensorManager, PadMotion.java): one sample of the device's accelerometer (m/s², Android's specific force)
-// and gyroscope (rad/s) in the controller's frame, as player n's six-axis sensor (dm_motion_set), a rest offset taken off the gyro (pad_motion.h). DM_MOTION_AXES maps the controller's
-// axes to the Switch's, DM_MOTION_LOG=1 logs the result. False when controller motion is off (DM_MOTION=0 or DM_PAD_MOTION=0): the launcher then stops reading the sensors.
+// and gyroscope (rad/s), x right, y to the triggers, z out of the face, as player n's six-axis sensor (dm_motion_set), a rest offset taken off the gyro (pad_motion.h). DM_MOTION_AXES turns
+// them further, DM_MOTION_LOG=1 logs the result. False when controller motion is off (DM_MOTION=0 or DM_PAD_MOTION=0): the launcher then stops reading the sensors.
 // A device without a player yet is dropped (true); the phone's own sensors (nxhost_motion_start) stay the fallback for player 1 while no controller motion arrives
 // 3DECKER-NX: both turned to the game's axes by the caller (PadFrame.java: x right, y toward the triggers, z up); a gyroscope of NaN: the controller has none
 NXHOST_API bool nxhost_input_motion(int device, const float acc_ms2[3], const float gyro_rads[3]);
+NXHOST_API bool nxhost_input_motion_side(int device, int side, const float acc_ms2[3], const float gyro_rads[3]);   // side 1: the right Joy-Con of a pair; 0: its left one, or any other controller
 
 // ---- Touch ----
 // One pointer of a MotionEvent from the SurfaceView's onTouchEvent: action = getActionMasked(), id = getPointerId(i), x / y = the pointer's position divided by the view's width
 // and height. ACTION_MOVE carries every pointer: call once per pointer. Touches on an on-screen control drive it; the rest inside the game's picture are touchscreen fingers
+// A mouse the launcher has captured: its relative movement and MotionEvent.getButtonState(). False when the game reads no Joy-Con mouse (its clicks then stay touches)
+NXHOST_API bool nxhost_input_mouse(float dx, float dy, int buttons);
+// A keyboard's key: KeyEvent.getScanCode() (0: all are let go) and getMetaState(). False when the game reads no keyboard or it is no key of one
+NXHOST_API bool nxhost_input_keyboard(int scancode, bool down, int meta);
 NXHOST_API void nxhost_input_touch(int action, int id, float x, float y);
 // The view's size in pixels and where the game's picture lies in it (normalized; 0, 0, 1, 1 when the picture fills the view)
 NXHOST_API void nxhost_touch_layout(float view_w, float view_h, float pic_x, float pic_y, float pic_w, float pic_h);
@@ -57,6 +65,7 @@ NXHOST_API void nxhost_motion_rotation(int rotation);   // Display.getRotation()
 typedef void (*nxhost_rumble_fn)(void *ctx, int player, float intensity, float sharpness);
 NXHOST_API void nxhost_rumble_callback(nxhost_rumble_fn fn, void *ctx);
 NXHOST_API void nxhost_rumble_route(int player, bool available);
+// A Joy-Con pair: route(player + 8, 1) says its right Joy-Con has a vibrator of its own. fn then gets the left motor as player and the right one as player + 8
 
 // ---- Text input (the keyboard applet) ----
 // Optional. The host calls fn from the guest thread that opened the keyboard (not attached to the VM) and that thread waits until fn returns: the launcher shows its input box
@@ -65,6 +74,8 @@ NXHOST_API void nxhost_rumble_route(int player, bool available);
 // Without a callback the applet takes its no-window path (cancel). While fn runs the pads and touches the game saw are let go and no input reaches it
 typedef int (*nxhost_text_input_fn)(void *ctx, const char *title, const char *sub, const char *guide, const char *initial, int max_chars, int min_chars, char *out, int out_cap);
 NXHOST_API void nxhost_text_input_callback(nxhost_text_input_fn fn, void *ctx);
+// What the box takes, asked from fn: 1 digits only (and up to two more ASCII keys, in bits 8-15 and 16-23), 2 a password (hidden), 4 line breaks, 8 US keys only
+NXHOST_API int nxhost_text_input_kind(void);
 // Host-internal (front_android.c): asks the callback (-1 without one), with the input held around it
 int android_text_input(const char *title, const char *sub, const char *guide, const char *initial, int max_chars, int min_chars, char *out, int out_cap);
 // The user selector (nn::account::ShowUserSelector): fn shows the launcher's picker over the game with the n users' names (UTF-8), offered[i] = whether user i may be
@@ -72,6 +83,17 @@ int android_text_input(const char *title, const char *sub, const char *guide, co
 typedef int (*nxhost_user_select_fn)(void *ctx, const char *const *names, const int *offered, int n, int def);
 NXHOST_API void nxhost_user_select_callback(nxhost_user_select_fn fn, void *ctx);
 int android_user_select(const char *const *names, const int *offered, int n, int def);   // host-internal (front_android.c): -2 without a callback
+// The game's own web pages (nn::web::ShowOfflineHtmlPage): fn shows the page over the game and returns once it is closed, as front_web_page says (front.h); -1 when it cannot
+typedef int (*nxhost_web_page_fn)(void *ctx, int kind, const char *path, int link_ends, char *url, int url_cap);
+NXHOST_API void nxhost_web_page_callback(nxhost_web_page_fn fn, void *ctx);
+int android_web_page(int kind, const char *path, int link_ends, char *url, int url_cap);   // host-internal (front_android.c)
+// Messages over the game, called from a guest thread. NXHOST_MESSAGE_ERROR: the game's error applet, title its code and text its own message (UTF-8, either may be empty); fn returns
+// once the player has closed it, and the input is held as for text. The two save kinds: a save was not written, the storage full or another reason; title and text are empty, and fn
+// returns at once. Without a callback nothing is shown
+enum { NXHOST_MESSAGE_ERROR = 0, NXHOST_MESSAGE_SAVE_FULL = 1, NXHOST_MESSAGE_SAVE_FAILED = 2, NXHOST_MESSAGE_TOUCH_ON = 3, NXHOST_MESSAGE_TOUCH_SMALLER = 4 };   // TOUCH_*: front_touch_mode (front.h)
+typedef void (*nxhost_message_fn)(void *ctx, int kind, const char *title, const char *text);
+NXHOST_API void nxhost_message_callback(nxhost_message_fn fn, void *ctx);
+int android_message(int kind, const char *title, const char *text);   // host-internal (front_android.c): 1, or -1 without a callback
 // The controller applet's join screen (nn::hid::ShowControllerSupport, pad_join.h). The host calls fn(ctx, 1) from the guest thread when the screen opens and fn(ctx, 0) when
 // it ends (a short call each: the launcher shows or hides its screen on its own thread). While it is open, the pad keys the launcher sends go to the screen, not the game:
 // L and R held together join a controller, A on a joined one ends it once enough have joined, B cancels; sticks and touches are held. With no controller on player 1 the

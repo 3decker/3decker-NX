@@ -548,7 +548,9 @@ static void pose_live(void) {
 }
 // DM_PROBE_LIVE=<hex offset>[?xN=<hex>][,...] (into main): each new offset gets a printing probe while the game runs, no restart (at most 6 printed hits each unless
 // DM_PROBE_LIMIT says otherwise). The same rules as DM_PROBE: function entries, never a PC-relative instruction
+void dm_window_test_live(void) __attribute__((weak));   // window_test.c; missing in the unit tests
 static void probe_live(void) {
+    if (&dm_window_test_live) dm_window_test_live();
     watch_start();
     teleport_live();
     pose_live();
@@ -576,7 +578,7 @@ static void devtools_start(void) {
     if (!devtools_on()) return;
     if (!&vka_env_gen) { LOG("[RED] dev tools: this host has no live control (vka_env_gen): DM_DEVTOOLS does nothing"); return; }
     pthread_t t; pthread_create(&t, NULL, devtools_run, NULL); pthread_detach(t);
-    LOG("dev tools on (DM_DEVTOOLS): DM_PROBE_LIVE, DM_PROBE_WATCH, DM_TELEPORT, DM_POSE_SET and DM_POSE_GET are read again at each live control change");
+    LOG("dev tools on (DM_DEVTOOLS): DM_PROBE_LIVE, DM_PROBE_WATCH, DM_TELEPORT, DM_POSE_SET, DM_POSE_GET and DM_TEST_WINDOW are read again at each live control change");
 }
 #endif
 
@@ -759,7 +761,7 @@ static void drs_install(void) {
     module_t *m = NULL; for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main")) m = &g_mod[i];
     DM_ROWS(dm_drs_row, rows, drs_ctl, DM_GAME_DRS_CTL);
     int r = -1; for (int k = 0; m && k < DM_GAME_NDRS_CTL; k++) if (!strcmp(rows[k].build, m->build_id)) r = k;
-    if (r < 0) return;   // no drs_ctl row for this main: the game keeps its own range
+    if (r < 0 || (DM_GAME_EXTRAS && !getenv("DM_DRS"))) return;   // no drs_ctl row for this main, or the shared host without the player's pick: the game keeps its own range
     if (*(uint32_t *)(m->base + rows[r].params) != 0xf942e948u) { LOG("[RED] dynamic resolution: main+%#llx (drs_ctl) is not ldr x8, [x10, #0x5d0]: the game keeps its own range", (unsigned long long)rows[r].params); return; }
     probe_add(m, rows[r].params, -1, drs_hit); g_probe[g_nprobe - 1].once = 1;
     g_drs_pick = rows[r].pick; g_drs_budget = rows[r].budget; g_drs_preset = rows[r].preset;

@@ -12,7 +12,7 @@ void hlecount_seal(void) {}
 void *hlecount_wrap(const char *kind, const char *name, void *fn) { (void)kind; (void)name; return fn; }
 static uint64_t missing;
 uint64_t resolve_import(module_t *m, const char *name) { (void)m; (void)name; return (uint64_t)&missing; }
-int hle_implements(const char *name) { (void)name; return 0; }
+int hle_implements(const char *name) { return !strcmp(name, "vkGetInstanceProcAddr"); }
 int svc_nro_deactivate(module_t *m) { m->loaded = 0; return 1; }   // no memory mappings in this fixture
 
 typedef struct {
@@ -52,7 +52,19 @@ static void fixture(int i) {
 static void load(int i) { assert(h_ro_LoadModule(&handles[i - 1], raw[i - 1], NULL, 32, 1) == 0); }
 static void unload(int i) { h_ro_UnloadModule(&handles[i - 1]); assert(!g_mod[i].loaded); }
 
+static int caller;
+void *dm_bigstack_caller(void *ra) { (void)ra; return images[caller].slots; }
+static void manual_lookup_slot(void) {
+    static struct { Elf64_Sym sym[2]; char names[80]; void **slot; } im;
+    strcpy(im.names + 1, "_ZN2nn2ro6detail36g_pLookupGlobalManualFunctionPointerE");
+    im.sym[1] = (Elf64_Sym){.st_name = 1, .st_shndx = 1, .st_value = (uintptr_t)&im.slot - (uintptr_t)&im};
+    module_t m = {.base = (uint8_t *)&im, .size = sizeof im, .data_off = im.sym[1].st_value, .symtab = im.sym, .strtab = im.names, .nsym = 2};
+    build_symhash(&m); init_manual_lookup(&m);
+    assert(im.slot && !*im.slot); *im.slot = &im; void **was = im.slot; init_manual_lookup(&m); assert(im.slot == was && *was == &im);   // one slot for every module
+    im.slot = NULL; m.data_off = sizeof im; init_manual_lookup(&m); assert(!im.slot);   // not in the module's data: left alone
+}
 int main(void) {
+    manual_lookup_slot();
     FILE *manifest = tmpfile(); assert(manifest);
     fputs("# NRO manifest\n\nrefused 00 128\n", manifest);
     for (int i = 0; i < 1432; i++) fprintf(manifest, "nro%d 00 128\n", i);
@@ -82,12 +94,29 @@ int main(void) {
     uintptr_t p; assert(h_ro_LookupModuleSymbol(&p, &handles[0], "shared") == 0 && p == first);
     assert(h_ro_LoadModule(&handles[0], raw[0], NULL, 32, 1) != 0);
 
+    // A lookup by name at run time gives what an import is bound to: the host's replacement where it has one
+    assert(h_ro_LookupSymbol(&p, "shared") == 0 && p == second);
+    // The activation list is main, test2, test1. Neither lookup should depend on the order of the hashes in the manifest.
+    assert(h_ro_LookupNext(&p, "shared") == 0 && p == second);
+    caller = 2; assert(h_ro_LookupNext(&p, "shared") == 0 && p == first);
+    caller = 1; assert(h_ro_LookupNext(&p, "shared") == RO_SYMBOL_NOT_FOUND && p == first);
+    caller = 0;
+    { static int ours; static const hle_force_ent ent = {.name = "shared", .fn = &ours}; static unsigned hits, idx[2] = {1, 1};
+      g_force = &ent; g_nforce = 1; g_force_hits = &hits; g_fidx = idx; g_fmask = 1; idx[(sym_hash("shared") + 1) & 1] = 0;
+      assert(h_ro_LookupSymbol(&p, "shared") == 0 && p == (uintptr_t)&ours && hits == 1);
+      g_force = NULL; g_nforce = 0; g_fmask = 0; g_fidx = NULL; }
+    assert(h_ro_LookupSymbol(&p, "vkGetInstanceProcAddr") == 0 && p == (uintptr_t)&missing && h_ro_LookupSymbol(&p, "absent") == RO_FAIL);
+
     unload(2);
     assert((uint64_t)guest_sym("shared") == first && images[0].slots[0] == first + 8);
     assert(h_ro_LookupModuleSymbol(&p, &handles[1], "shared") != 0);
+    caller = 2; assert(h_ro_LookupNext(&p, "shared") == RO_SYMBOL_NOT_FOUND);
     images[2].value = 999; images[2].bss = 456; load(2);
     assert(images[2].value == 123 && images[2].bss == 0 && images[2].slots[0] == first + 8);
     assert((uint64_t)guest_sym("shared") == first);
+    assert(h_ro_LookupNext(&p, "shared") == RO_SYMBOL_NOT_FOUND);   // reloaded at the end
+    caller = 1; assert(h_ro_LookupNext(&p, "shared") == 0 && p == second);
+    caller = 0; assert(h_ro_LookupNext(&p, "shared") == 0 && p == first);
     unload(1);
     assert(images[0].slots[0] == second + 8 && images[0].slots[1] == 0 && images[2].slots[1] == 0);
     unload(2);
@@ -102,7 +131,12 @@ int main(void) {
     assert(handles[1].module == &g_mod[last] && &g_mod[1] == first_slot);
     assert(nro_find(g_mod[last].sha256) == &g_mod[last]);
     assert((uint64_t)guest_sym("shared") == second && images[0].slots[0] == second + 8);
+    uintptr_t at = 0, base = 0; size_t span = 0;
+    assert(h_ro_LookupNext(&at, "shared") == 0 && at == second && h_ro_LookupNext(&at, "none") == RO_SYMBOL_NOT_FOUND);
+    assert(h_ro_LookupAtBase(&at, (uintptr_t)g_mod[last].base, "shared") == 0 && at == second && h_ro_LookupAtBase(&at, (uintptr_t)g_mod[last].base + 8, "shared") == RO_SYMBOL_NOT_FOUND);
+    assert(h_ro_ModuleRange(&base, &span, second) && base == (uintptr_t)g_mod[last].base && span == g_mod[last].size && !h_ro_ModuleRange(&base, &span, 16));
     h_ro_UnloadModule(&handles[1]); assert(!g_mod[last].loaded && !guest_sym("shared"));
+    assert(!h_ro_ModuleRange(&base, &span, second) && h_ro_LookupNext(&at, "shared") == RO_SYMBOL_NOT_FOUND);
 
     memcpy(g_refused[0], g_mod[1].sha256, 32); g_nrefused = 1;
     uint8_t nrr[0x380] = {0}; memcpy(nrr, "NRR0", 4); *(uint32_t *)(nrr + 0x340) = 0x350; *(uint32_t *)(nrr + 0x344) = 1;

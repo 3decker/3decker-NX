@@ -186,3 +186,16 @@ void dm_ue_malloc_install(void) {
         }
     }
 }
+
+// The SDK's thread-local allocator keeps two bare function pointers. Unreal registers GMalloc's Malloc and Free there, usually through a function that calls the object's vtable, which is the
+// host's. Unreal 5.5's can be FMallocBinned3's own code instead, which the SDK's static initializer runs on an object that was never made (Professor Layton and the New World of Steam: a null
+// read before nnMain). With the host zone up the SDK gets the host's pair; otherwise the game's own
+static void *tls_alloc(size_t n, size_t a) { return m_Malloc(NULL, n, a ? (uint32_t)a : 16); }
+static void tls_free(void *p, size_t n) { (void)n; release(p); }
+HLE_FORCE("_ZN2nn2os32SetMemoryAllocatorForThreadLocalEPFPvmmEPFvS1_mE", "the SDK's thread-local allocator: the host's zone where Unreal's allocator runs on it, else the game's own pair", void, h_ue_SetTlsAllocator,
+          void *(*alloc_fn)(size_t, size_t), void (*free_fn)(void *, size_t)) {
+    void (*set)(void *(*)(size_t, size_t), void (*)(void *, size_t)) = guest_sym("_ZN2nn2os32SetMemoryAllocatorForThreadLocalEPFPvmmEPFvS1_mE");
+    if (!set) die("the sdk lacks nn::os::SetMemoryAllocatorForThreadLocal");
+    if (g_zone) { LOGQ(mem, "%s: the SDK's thread-local allocator runs on the host malloc zone", g_what); alloc_fn = tls_alloc; free_fn = tls_free; }
+    set(alloc_fn, free_fn);
+}

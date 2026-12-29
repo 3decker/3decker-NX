@@ -1,11 +1,15 @@
-// Touchscreen unit test: dm_touch_set -> touch_fill, and the TouchScreenState<16> written out (0x290 bytes) matches the hand-computed expectation byte for byte.
+// Touchscreen unit test: dm_touch_set -> touch_states, and the TouchScreenState<16> written out (0x290 bytes) matches the hand-computed expectation byte for byte.
 // Expected values are hand-written by layout (sample number / touch count / per point delta_time attribute finger_id x y diameter rotation angle), not computed by calling the implementation under test.
+#include <sys/wait.h>
+#include <unistd.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
 typedef struct { uint32_t id; float x, y; } dm_touch;
 void dm_touch_set(const dm_touch *t, int n);
-int touch_fill(void *out, uint64_t now_ns);
+void touch_range(int gestures, int w, int h);
+int touch_states(void *out, int max, int n, uint64_t now_ns, int on);
+static int touch_fill(void *out, uint64_t now_ns) { touch_states(out, 16, 1, now_ns, 1); int32_t n; memcpy(&n, (uint8_t *)out + 8, 4); return n; }
 static int fails, cases;
 typedef struct { int64_t dt; uint32_t attr; int32_t fid, x, y; } want_pt;
 static void expect(const char *what, uint64_t now, int64_t samp, int n, const want_pt *w) {
@@ -23,6 +27,13 @@ static void expect(const char *what, uint64_t now, int64_t samp, int n, const wa
     else printf("✓ %s\n", what);
 }
 int main(void) {
+    // The first read of all, with room for 16: one sample, and no entry left as the caller's memory had it (Brotato walks all 16 whatever count comes back)
+    // In a process of its own: the checks below count samples from 1
+    fflush(stdout); pid_t first = fork();
+    if (!first) { static uint8_t e[16 * 0x290]; int full = 0; memset(e, 0xa5, sizeof e); int got = touch_states(e, 16, 16, 1, 0);
+      for (int i = 0; i < 16; i++) { int32_t n; memcpy(&n, e + i * 0x290 + 8, 4); full += n != 0; }
+      if (got != 1 || full) { printf("✗ first read: %d samples, %d entries with fingers\n", got, full); fflush(stdout); _exit(1); } _exit(0); }
+    int bad = 0; waitpid(first, &bad, 0); cases++; if (bad) fails++;
     const uint64_t T0 = 1000000000ull;
     // 1 Down: id 2 at (0.5, 0.25) -> Start, x = 0.5*1280 = 640, y = 0.25*720 = 180, delta_time = 0 on the first read
     dm_touch a = {2, 0.5f, 0.25f}; dm_touch_set(&a, 1);
@@ -55,6 +66,44 @@ int main(void) {
     dm_touch_set(NULL, 0); e.x = 0.5f; e.y = 0.5f; dm_touch_set(&e, 1);
     expect("re-press: the old End first (320, 180)", T0 + 233333338, 15, 1, (want_pt[]){{16666667, 2, 3, 320, 180}});
     expect("re-press: then the new Start (640, 360)", T0 + 250000005, 16, 1, (want_pt[]){{16666667, 1, 3, 640, 360}});
+    // 8 Two readers in one frame: the second, within 4 ms, gets the same sample, Start included; the history holds the samples before it, newest first
+#define OK(c, what) do { cases++; if (!(c)) fails++; printf("%s %s\n", (c) ? "✓" : "✗", what); } while (0)
+    typedef struct { int64_t samp; int32_t n, pad; struct { int64_t dt; uint32_t attr; int32_t rest[7]; } p[1]; } st1;
+    uint64_t t = T0 + 300000000; st1 r[20];
+    dm_touch_set(NULL, 0); touch_fill((uint8_t[0x290]){0}, t); touch_fill((uint8_t[0x290]){0}, t += 16666667);   // samples 17 (End), 18 (empty)
+    dm_touch f = {0, 0.5f, 0.5f}; dm_touch_set(&f, 1);
+    expect("first reader: Start", t += 16666667, 19, 1, (want_pt[]){{16666667, 1, 0, 640, 360}});
+    expect("second reader 1 ms later: the same sample", t + 1000000, 19, 1, (want_pt[]){{16666667, 1, 0, 640, 360}});
+    OK(touch_states(r, 1, 3, t + 5000000, 1) == 3 && r[0].samp == 20 && r[0].n == 1 && !r[0].p[0].attr && r[1].samp == 19 && r[1].p[0].attr == 1 && r[2].samp == 18 && !r[2].n, "a read 5 ms on: a new sample, and the history below it");
+    OK(touch_states(r, 1, 20, t + 6000000, 1) == 16 && r[15].samp == 5, "16 samples are kept");
+    OK(touch_states(r, 1, 1, t + 6100000, 0) == 1 && r[0].samp == 21 && !r[0].n, "docked: an empty sample at once, in the same sequence");
+    OK(touch_states(r, 1, 1, t + 6200000, 1) == 1 && r[0].samp == 22 && r[0].n == 1, "undocked: the finger is back, with a higher number");
+    // 9 A Switch 2 game's range: the same finger in 1920x1080, clamped to its edge
+    touch_range(0, 1920, 1080); touch_range(0, 0, 0);
+    dm_touch w[2] = {{0, 0.5f, 0.5f}, {1, 1.0f, 1.0f}}; dm_touch_set(w, 2);
+    expect("in 1920x1080", t + 20000000, 23, 2, (want_pt[]){{13800000, 0, 0, 960, 540}, {13800000, 1, 1, 1919, 1079}});
+    // The front end reuses the lowest free slot. A second tap can finish before the first End is read.
+    dm_touch_set(NULL, 0);
+    dm_touch tap = {0, 0.25f, 0.25f};
+    dm_touch_set(&tap, 1); dm_touch_set(NULL, 0);
+    t += 24000000;
+    expect("both original fingers end at their own positions", t, 24, 2, (want_pt[]){{4000000, 2, 0, 960, 540}, {4000000, 2, 1, 1919, 1079}});
+    expect("the second tap starts", t += 4000000, 25, 1, (want_pt[]){{4000000, 1, 0, 480, 270}});
+    expect("a second reader sees the same Start", t + 1, 25, 1, (want_pt[]){{4000000, 1, 0, 480, 270}});
+    expect("the second tap ends", t += 4000000, 26, 1, (want_pt[]){{4000000, 2, 0, 480, 270}});
+    expect("no finger left down", t += 4000000, 27, 0, NULL);
+    // Three presses between reads, the last still held and moving.
+    dm_touch_set(&tap, 1); dm_touch_set(NULL, 0);
+    tap.x = 0.5f; dm_touch_set(&tap, 1); dm_touch_set(NULL, 0);
+    tap.x = 0.75f; dm_touch_set(&tap, 1);
+    expect("first short tap", t += 4000000, 28, 1, (want_pt[]){{4000000, 1, 0, 480, 270}});
+    tap.y = 0.5f; dm_touch_set(&tap, 1);
+    expect("first lift", t += 4000000, 29, 1, (want_pt[]){{4000000, 2, 0, 480, 270}});
+    expect("second short tap", t += 4000000, 30, 1, (want_pt[]){{4000000, 1, 0, 960, 270}});
+    expect("second lift", t += 4000000, 31, 1, (want_pt[]){{4000000, 2, 0, 960, 270}});
+    expect("held press at its latest position", t += 4000000, 32, 1, (want_pt[]){{4000000, 1, 0, 1440, 540}});
+    dm_touch_set(NULL, 0);
+    expect("last lift", t += 4000000, 33, 1, (want_pt[]){{4000000, 2, 0, 1440, 540}});
     printf("== %d checks, %d failed ==\n", cases, fails);
     return fails != 0;
 }

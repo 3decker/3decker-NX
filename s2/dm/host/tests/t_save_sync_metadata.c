@@ -1,10 +1,12 @@
 // Exercise the real metadata writer with stdio failures, without cloud or game files.
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 static int fail_open, fail_write, fail_close, fail_rename, cleanup_errno;
@@ -45,12 +47,19 @@ static int test_unlink(const char *path) {
     if (cleanup_errno) errno = cleanup_errno;
     return r;
 }
+static int reads, fail_read_at;   // the fail_read_at-th readdir answers NULL with EIO, as a folder on a failing card does; 0: none
+static struct dirent *test_readdir(DIR *d) {
+    if (++reads == fail_read_at) { errno = EIO; return NULL; }
+    return readdir(d);
+}
+#define readdir test_readdir
 #define fopen test_fopen
 #define fprintf test_fprintf
 #define fclose test_fclose
 #define rename test_rename
 #define unlink test_unlink
 #include "../save_sync.c"
+#undef readdir
 #undef fopen
 #undef fprintf
 #undef fclose
@@ -87,6 +96,29 @@ static void run_case(const char *save, const char *name, int open_error, int wri
     read_base(save, hash);
     CHECK(!strcmp(hash, expected_errno ? old_hash : new_hash), "failed updates preserve previous metadata; success replaces it");
 }
+static int count_entry(void *ctx, const char *abs, const char *rel, const struct stat *st) { (void)abs; (void)rel; (void)st; ++*(int *)ctx; return 0; }
+// A save whose folder cannot be read to its end is never a shorter save, an empty one or a deleted one, whichever read fails
+static void unreadable_folder(const char *folder) {
+    const char *name = "unreadable folder";
+    char save[PATH_MAX], sub[PATH_MAX], none[PATH_MAX], path[PATH_MAX]; char **v; size_t n; int seen = 0;
+    snprintf(save, sizeof save, "%s/tree", folder); snprintf(sub, sizeof sub, "%s/sub", save); snprintf(none, sizeof none, "%s/none", folder);
+    mkdir(save, 0755); mkdir(sub, 0755);
+    const char *files[] = { "a", "b", "sub/c" };
+    for (int i = 0; i < 3; i++) { snprintf(path, sizeof path, "%s/%s", save, files[i]); FILE *f = fopen(path, "w"); if (!f || fclose(f)) abort(); }
+    fail_read_at = 0;
+    CHECK(!names_of(save, &v, &n) && n == 3 && !strcmp(v[0], "a") && !strcmp(v[2], "sub"), "all names, in order"); free_names(v, n);
+    CHECK(!has_entries(none), "a missing save is empty");
+    reads = 0; CHECK(!walk(save, "", count_entry, &seen) && seen == 4, "the walk sees every entry"); int all = reads;
+    reads = 0; CHECK(has_entries(save) == 1, "a save with files is not empty"); int one = reads;
+    for (int k = 1; k <= one; k++) {
+        reads = 0; fail_read_at = k; errno = 0; CHECK(names_of(save, &v, &n) == -1 && errno == EIO, "a failed read is an error, and says which");
+        reads = 0; fail_read_at = k; CHECK(has_entries(save) == 1, "a save that cannot be read is not empty");
+    }
+    for (int k = 1; k <= all; k++) { reads = 0; fail_read_at = k; seen = 0; CHECK(walk(save, "", count_entry, &seen) == -1, "a walk cut short fails"); }
+    reads = 0; fail_read_at = one; CHECK(rm_tree(save) == -1 && !access(path, F_OK), "a folder that cannot be listed is not reported deleted");
+    fail_read_at = 0; chmod(save, 0); CHECK(has_entries(save) == 1, "a save that cannot be opened is not empty"); chmod(save, 0755);
+    CHECK(!rm_tree(save) && access(save, F_OK) == -1, "and is deleted once it can be read");
+}
 int main(void) {
     char folder[] = "/tmp/dm-save-sync-metadata-XXXXXX", save[PATH_MAX], path[PATH_MAX];
     if (!mkdtemp(folder)) return 1;
@@ -97,6 +129,7 @@ int main(void) {
     run_case(save, "close failure", 0, 0, 1, 0, EIO);
     run_case(save, "rename failure", 0, 0, 0, 1, EROFS);
     run_case(save, "success", 0, 0, 0, 0, 0);
+    unreadable_folder(folder);
     snprintf(path, sizeof path, "%s.sync", save); unlink(path); rmdir(folder);
     printf("save-sync metadata: %d checks, %d failed\n", checks, failures);
     return failures != 0;

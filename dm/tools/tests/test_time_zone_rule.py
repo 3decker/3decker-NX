@@ -75,6 +75,12 @@ static void die(const char *w) { fprintf(stderr, "%s\n", w); exit(3); }
 static uint64_t guest_ns(void) { return plat_clock_ns(CLOCK_MONOTONIC); }
 '''
 
+ARM32_H = '''enum { g_is_arm32 = 0 };   /* 64-bit games only here */
+#define GUEST_P(p) ((uint64_t)(uintptr_t)(p))
+#define arm32_addr(p) ((uint32_t)(uintptr_t)(p))
+#define arm32_out(v) ((uint32_t)(v))
+#define arm32_call6(...) 0
+'''
 # One run of a game: its arguments are the calls it makes, in order
 HARNESS = r'''
 #include "hle_time.c"
@@ -124,7 +130,9 @@ class TimeZoneRule(unittest.TestCase):
         d = Path(tmp.name)
         shutil.copy(cls.HOST / 'hle_time.c', d)
         shutil.copy(ROOT / 'dm/host/hle_note.h', d)
+        if (cls.HOST / 'tz_rule.h').is_file(): shutil.copy(cls.HOST / 'tz_rule.h', d)
         (d / 'hle.h').write_text(HLE_H, encoding='utf-8')
+        (d / 'arm32_hooks.h').write_text(ARM32_H, encoding='utf-8')
         (d / 'h.c').write_text(HARNESS, encoding='utf-8')
         cls.exe = d / 'h'
         r = subprocess.run(['cc', '-std=gnu11', '-D_GNU_SOURCE', '-O1', '-w', '-pthread', '-o', str(cls.exe), str(d / 'h.c')], capture_output=True, text=True)
@@ -138,10 +146,12 @@ class TimeZoneRule(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.splitlines(), [line for line in r.stderr.splitlines() if 'LoadTimeZoneRule' in line]
 
+    def known(self, name): return True
+
     def test_names_of_utc(self):
         for tz in (INDIA, BRAZIL, LONDON):
             for names, zone in ((GMT_NAMES, 'GMT'), (UTC_NAMES, 'UTC')):
-                for name in names:
+                for name in filter(self.known, names):
                     with self.subTest(tz=tz, name=name):
                         self.assertEqual(self.game(tz, f'load={name}', 'summer')[0], [GMT.replace('GMT', zone)])
 
@@ -178,8 +188,37 @@ class TimeZoneRule(unittest.TestCase):
             self.assertEqual(len(re.findall(rf'HLE_FORCE\("_ZN2nn4time{name}"', src)), 1, name)
 
 
+@unittest.skipUnless(Path('/usr/share/zoneinfo/Asia/Tokyo').is_file(), 'needs the time zone files')
 class TimeZoneRuleS2(TimeZoneRule):
+    """The Switch 2 host (Asterwake 2.0) reads the named zone's own rule from the zone files, so another zone converts in that zone; a name they do not have is not found,
+    unless it is the device's own"""
     HOST = ROOT / 's2/dm/host'
+
+    def known(self, name): return Path('/usr/share/zoneinfo', name).is_file()   # Ubuntu keeps the old names in a package of their own; a phone has them
+
+    def test_the_rule_buffer_carries_the_zone(self):
+        ist = '2026-07-01 17:30 IST 19800 dst=0 n=1 +0'
+        out, _ = self.game(INDIA, 'summer', 'load=GMT', 'summer', 'swap', 'device', 'load-device', 'summer', 'swap-back', 'summer')
+        self.assertEqual(out, [ist, GMT, 'device IST-5:30', ist, GMT])   # (the name is TZ's own text; a phone's is a zone's name)
+
+    def test_another_zone_is_the_phones(self):
+        out, log = self.game(BRAZIL, 'load=Asia/Tokyo', 'summer', 'load=Etc/GMT+3', 'summer')
+        self.assertEqual(out, ['2026-07-01 21:00 JST 32400 dst=0 n=1 +0', '2026-07-01 09:00 -03 -10800 dst=0 n=1 +0'])
+        self.assertEqual(log, ['[dm] time::LoadTimeZoneRule Asia/Tokyo', '[dm] time::LoadTimeZoneRule Etc/GMT+3'])
+
+    def test_a_name_nobody_has(self):
+        out, log = self.game(INDIA, 'load=No/Where', 'device', 'load-device')
+        self.assertEqual(out, ['load failed', 'device IST-5:30'])
+        self.assertEqual(log, ['[dm] [RED] time::LoadTimeZoneRule: no zone named "No/Where"', "[dm] time::LoadTimeZoneRule IST-5:30: not in the zone files, the device's zone is used"])
+
+    def test_london(self):
+        bst, winter = '2026-07-01 13:00 BST 3600 dst=1 n=1 +0', '2026-01-15 12:00 GMT 0 dst=0 n=1 +0'
+        self.assertEqual(self.game(LONDON, 'load=GMT', 'summer', 'snapshot', 'load=GMT', 'summer')[0], [GMT, f'snapshot {LONDON}', GMT])
+        self.assertEqual(self.game(INDIA, 'load=Europe/London', 'summer', 'winter')[0], [bst, winter])   # whatever the phone's zone
+
+    def test_one_line_per_name(self):   # a line for each load
+        _, log = self.game(INDIA, 'load=GMT')
+        self.assertEqual(log, ['[dm] time::LoadTimeZoneRule GMT'])
 
 
 if __name__ == '__main__':

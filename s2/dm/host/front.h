@@ -29,7 +29,12 @@ void front_progress(const char *title, long done, long total);
 // All text is UTF-8; max_chars is the maximum character count (0 = unlimited, only a hint for the front end; truncation is done uniformly by the caller hle_swkbd.c in UTF-16 units).
 // Confirm returns 1 and writes the result into out (including the terminating 0); cancel returns 0;
 // with no window (front_metal_layer() == NULL) nothing is shown and -1 is returned.
+// A web page of the game's own (hle_offline.c): kind 1 of its HtmlDocument content, 2 of its LegalInformation, path as the game gave it. Returns once it is closed, with the console's
+// exit reason (nn::web: 0 X, 1 B, 3 a link to localhost, whose address is in url); link_ends 0 = such a link does not close it. -1: this host shows no pages, or the game has none here
+int front_web_page(int kind, const char *path, int link_ends, char *url, int url_cap);
 int front_text_input(const char *title, const char *sub, const char *guide, const char *initial, int max_chars, char *out, int out_cap);
+enum { SWKBD_DIGITS = 1, SWKBD_PASSWORD = 2, SWKBD_LINES = 4, SWKBD_US_KEYS = 8 };   // g_swkbd_kind (hle_swkbd.c): digits (extra keys in bits 8-15 and 16-23), hidden text, line breaks, US keys only
+extern int g_swkbd_kind;
 // User selector (nn::account::ShowUserSelector, hle_account.c): the front end shows the n users' names (UTF-8), offered[i] = whether user i may be picked (the game leaves
 // some out), def = the preselected user; the calling thread blocks until one is picked. The picked index, -1 for a cancel, -2 when the front end has no picker (the host
 // then takes the preselected user). Android: the launcher's picker (front_android.c); elsewhere a weak default returns -2
@@ -48,9 +53,15 @@ void dm_host_preload_start(int argc, char **argv);
 // The host converts to the panel coordinates the game reads, 1280x720 (x·1280, y·720), and latches short taps (a down and up between two reads is reported at least once). May be called from any thread.
 typedef struct { uint32_t id; float x, y; } dm_touch;
 void dm_touch_set(const dm_touch *t, int n);
+void dm_touch_tapped(void);   // two taps in a row on the picture, away from every control: can take a docked game to handheld mode (hle_hid.c)
+void dm_touch_frame(double now_ms, long picture, long scene);   // each frame the game hands over: whether that was right (hle_oe.c)
+void front_touch_mode(int in_hand);   // tell the player, once a game: 1 the game is in handheld mode now for its touch controls, 0 it takes touch there only and draws smaller, so it stays docked
 void dm_touch_script(const dm_touch *t, int n);   // scripted touches (DM_KEYS, DM_CTL; hle_hid.c): as dm_touch_set, but never recorded by DM_REC
 
 // Save not written (called by the host's hle_fs.c; the iOS front end provides a strong implementation of the same name that shows the native prompt "Not enough storage. Progress was not saved"; the default weak implementation only logs).
 // Timing: when a save write fails (disk full etc.) within one of the game's save transactions (between two Commits), so that this Commit is refused and the previously committed save is unchanged, it is called once per refused transaction;
 // the next transaction that succeeds commits as usual, and the front end need not do any recovery. err = the first failing errno (ENOSPC = 28 means out of space). Called on the game thread; the front end switches to the main thread itself and must not block
 void front_save_failed(int err);
+// The error applet (nn::err, hle_err.c): the error's code as the title ("" none) and the game's own text (UTF-8, "" none); the calling thread waits until the player closes it.
+// 1 closed, -1 nothing shown (no window, or a front end without it: the weak default)
+int front_message(const char *title, const char *text);

@@ -9,6 +9,7 @@
 #include "../hle_offline.c"
 #pragma pop_macro("HLE_FORCE")
 #include <assert.h>
+int front_web_page(int kind, const char *path, int link_ends, char *url, int url_cap) { (void)kind; (void)path; (void)link_ends; (void)url; (void)url_cap; return -1; }
 
 // Close a real virtual socket at the exact validation-to-poll boundary.
 static int close_before_poll = -1;

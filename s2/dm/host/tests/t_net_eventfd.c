@@ -74,6 +74,11 @@ int main(void) {
     h_sk_EventFdRead(fd, &v);
     CHECK(h_sk_Close(7) == -1, "close of one: fails");
     h_sk_Close(fd); h_sk_Close(sem); h_sk_Close(b);
+    // certificates: local on a console, so they are taken without a network; a connection still fails
+    uint64_t id1 = 0, id2 = 0, id3 = 0;
+    CHECK(h_ssl_ImpSrv(NULL, &id1) == RES_OK && h_ssl_ImpCli(NULL, &id2) == RES_OK && h_ssl_CtxRegPki(NULL, &id3) == RES_OK && id1 && id1 != id2 && id2 != id3 && h_ssl_CtxRemovePki(NULL, id1) == RES_OK, "certificate imports succeed offline, each with its own number");
+    CHECK(h_ssl_CnCreate(NULL, NULL) != RES_OK, "a secure connection still fails");
+
     printf("eventfd: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }

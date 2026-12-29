@@ -50,8 +50,8 @@ int main(int argc, char **argv) {
     ref.tex_flush_upload = DM_GAME_TEX_FLUSH_UPLOAD; ref.tex_copy_staging_build = DM_GAME_TEX_COPY_STAGING_BUILD; ref.tex_copy_staging_pc = DM_GAME_TEX_COPY_STAGING_PC;
     ref.shader_key_skip_off = DM_GAME_SHADER_KEY_SKIP_OFF; ref.shader_key_skip_len = DM_GAME_SHADER_KEY_SKIP_LEN;
     ref.render_cond = DM_GAME_RENDER_COND; ref.tex_dirty_upload = DM_GAME_TEX_DIRTY_UPLOAD; ref.tex_dyn_slots = DM_GAME_TEX_DYN_SLOTS;
-    ref.tex_mip_writeback = DM_GAME_TEX_MIP_WRITEBACK; ref.tex_soft = DM_GAME_TEX_SOFT; ref.occlusion_split_pass = DM_GAME_OCCLUSION_SPLIT_PASS;
-    ref.event_wait = DM_GAME_EVENT_WAIT; ref.gpu_ts_segment = DM_GAME_GPU_TS_SEGMENT; ref.draw_barriers_game = DM_GAME_DRAW_BARRIERS_GAME;
+    ref.tex_soft = DM_GAME_TEX_SOFT; ref.occlusion_split_pass = DM_GAME_OCCLUSION_SPLIT_PASS;
+    ref.event_wait = DM_GAME_EVENT_WAIT; ref.gpu_ts_segment = DM_GAME_GPU_TS_SEGMENT; ref.gpu_ts_submission = DM_GAME_GPU_TS_SUBMISSION; ref.draw_barriers_game = DM_GAME_DRAW_BARRIERS_GAME;
     ref.vconv_range = DM_GAME_VCONV_RANGE; ref.av1_dav1d = DM_GAME_AV1_DAV1D; ref.video_stop_fences = DM_GAME_VIDEO_STOP_FENCES;
     ref.swkbd_utf8 = DM_GAME_SWKBD_UTF8; ref.warp_shared_order = DM_GAME_WARP_SHARED_ORDER; ref.gpu_floor_fixed = DM_GAME_GPU_FLOOR_FIXED;
     ref.low_ram_place_part_mb = DM_GAME_LOW_RAM_PLACE_PART_MB; ref.low_ram_img_cache_max_mb = DM_GAME_LOW_RAM_IMG_CACHE_MAX_MB; ref.low_ram_app_pool_mb = DM_GAME_LOW_RAM_APP_POOL_MB;
@@ -76,7 +76,6 @@ int main(int argc, char **argv) {
     ref.has_nvn_api = 1; ref.nvn_api_major = DM_GAME_NVN_API_MAJOR; ref.nvn_api_minor = DM_GAME_NVN_API_MINOR;
 #endif
     ref.prewarm_seed = dm_vk_prewarm_seed_len ? dm_vk_prewarm_seed : NULL; ref.prewarm_seed_len = dm_vk_prewarm_seed_len;
-    ref.progs_seed = dm_vk_progs_seed_len ? dm_vk_progs_seed : NULL; ref.progs_seed_len = dm_vk_progs_seed_len;
     ref.known = dm_vk_known_len ? dm_vk_known : NULL; ref.known_len = dm_vk_known_len;
     slurp(argc > 2 ? argv[2] : NULL, &ref.edits, &ref.edits_len);
     slurp(argc > 3 ? argv[3] : NULL, &ref.edits_optional, &ref.edits_optional_len);
@@ -87,7 +86,7 @@ int main(int argc, char **argv) {
     if (e) { printf("load failed: %s\n", e); return 1; }
     const char *d = dm_rt_diff(&ref, &dm_rt);
     if (d) { printf("differs: %s\n", d); return 1; }
-    printf("same: %s, %d modules, %d builds, edits %zu+%zu bytes, seed %zu, progs %zu\n", DM_GAME_ID, dm_rt.nmod, dm_rt.nversions, dm_rt.edits_len,
-           dm_rt.edits_optional_len, dm_rt.prewarm_seed_len, dm_rt.progs_seed_len);
+    printf("same: %s, %d modules, %d builds, edits %zu+%zu bytes, seed %zu\n", DM_GAME_ID, dm_rt.nmod, dm_rt.nversions, dm_rt.edits_len,
+           dm_rt.edits_optional_len, dm_rt.prewarm_seed_len);
     return 0;
 }

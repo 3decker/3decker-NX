@@ -15,6 +15,7 @@
 // a pool without its mode, and a submission event returned rather than written out. Its player can take pictures the GPU route: GetDecoderImagePoolNativeImageHandle's handle goes through
 // nvnNativeImage to an RGBA texture (hle_nvn.c "Native images"), so a pool whose handle was asked for keeps each picture as RGBA in the pool's own memory, which the texture is made over
 #include "hle.h"
+#include "arm32_hooks.h"
 #include <pthread.h>
 #include <stdatomic.h>
 #include <stdbool.h>
@@ -49,17 +50,25 @@ typedef struct { uint16_t w, h; uint32_t fmt, mode, magic; uint32_t pad[2]; } cv
 typedef struct { uint32_t magic; uint16_t w, h; uint32_t fmt, count; vpx_image_t **img; uint8_t *mem; uint64_t size; int slot; _Atomic int native; _Atomic uint64_t gen; } cv_pool;   // mem, size: the game's pool memory; native: a handle was asked for (RGBA kept in mem); slot: its place in g_cv_pools + 1
 typedef struct { uint32_t magic, dec, idx, gen; } cv_sync;   // nn::gs::NativeSyncHandle (16 bytes)
 enum { CV_VP8, CV_VP9, CV_H264, CV_AV1 };
+#ifdef __ANDROID__
+#define CV_AVC_NAME "MediaCodec"
+#else
+#define CV_AVC_NAME "VideoToolbox"
+#endif
 static const char *const k_cv_name[] = {"VP8", "VP9", "H.264", "AV1"};
 typedef struct {
-    uint32_t magic, id; pthread_mutex_t mu; vpx_codec_ctx_t vpx; int vpx_ok; void *event; uint64_t submits, pictures;
+    uint32_t magic, id; pthread_mutex_t mu; vpx_codec_ctx_t vpx; int vpx_ok; void *event; uint8_t event32[0x80]; uint64_t submits, pictures;
     int codec; uint16_t w, h; mavc *avc; uint8_t *csd; size_t csd_n;   // H.264: VideoToolbox and the parameter sets Initialize gave
     mav1 *av1;   // AV1: VideoToolbox, or dav1d where the chip has no AV1 decoder (hle_movie_av1.c)
-    struct { cv_pool *pool; uint32_t pidx; int reg, filled; uint32_t gen, filled_gen; uint16_t w, h; int64_t ts; uint8_t eos; } buf[CV_BUFS];
+    struct { cv_pool *pool; uint32_t pidx; int reg, filled; uint32_t gen, filled_gen; uint16_t w, h; int64_t ts; uint8_t eos, passed, first; } buf[CV_BUFS];   // passed: cv_pass; first: spt_first
     uint32_t fifo[8], fhead, fcount;          // acquirable indices
     uint32_t pend[CV_BUFS], phead, pcount;    // released, waiting for a picture
     vpx_image_t *held[CV_HOLDMAX]; int64_t held_ts[CV_HOLDMAX]; uint8_t held_eos[CV_HOLDMAX]; int nheld;
+    int slow_n, slow_done; uint64_t slow_ns; int64_t slow_ts0;   // cv_too_slow
+    int stopped;   // Stop came and Start has not (cv_pass)
     int eos_pending, input_ended;   // EOS waiting for an output slot; separately, the last input was accepted
-    int stopped;   // Stop came and Start not yet (cv_stop_fences): fences of buffers released meanwhile are passed at once
+    int draining; int64_t drain_ts;   // the last pull filled every slot: keep its last picture until the decoder says whether another follows
+    int avc_trace;
     unsigned startup_trace_left;   // DM_CODEC_STATS=2, under mu after Initialize
     FILE *picture_trace;   // optional VP9 reference stream, written by the thread that calls libvpx
     int seq; uint64_t stream_pkts;   // DM_MOVIE_SKIP: the decoder's place in the session and packets since Stop / Flush
@@ -75,7 +84,8 @@ typedef struct {
 typedef struct cv_pkt { struct cv_pkt *next; uint64_t size; int64_t ts; bool eos; uint8_t data[]; } cv_pkt;
 static int cv_thread_on(void); static void *cv_worker(void *a); static void cv_qwait(cv_dec *d);   // the decode thread (below cv_dec_submit)
 
-static cv_dec *g_cv[16];
+enum { CV_DECS = 64 };   // decoders open at once: one past it is refused
+static cv_dec *g_cv[CV_DECS];
 static int g_cv_dec_seq;
 static pthread_mutex_t g_cv_mu = PTHREAD_MUTEX_INITIALIZER;   // lock order: g_cv_mu, then a decoder's mu, then g_spt_mu
 static cv_pool *g_active_pools[64];
@@ -100,10 +110,12 @@ static cv_pool *pool_of(const void *t) { cv_pool *p = t ? *(cv_pool *const *)t :
 static void kirby_preview_buffer(uint64_t *r, int param) {
     (void)param;
     if ((uint32_t)r[8] != 3) return;
+    static int off = -1; if (off < 0) { const char *e = getenv("DM_CODEC_PREVIEW_GATE"); off = e && *e == '0'; }   // 0: cv_first_fill alone, to show this gate is not needed
+    if (off) return;
     const uint8_t *node = *(const uint8_t **)(uintptr_t)(r[29] + 0x18);
     cv_sync ready;
     memcpy(&ready, node + 0x98, sizeof ready);
-    if (ready.magic != CV_SYNC || ready.gen || !ready.dec || ready.dec > 16 ||
+    if (ready.magic != CV_SYNC || ready.gen || !ready.dec || ready.dec > CV_DECS ||
         ready.idx >= CV_BUFS || ready.idx != *(const uint32_t *)(node + 0xc0)) return;
     pthread_mutex_lock(&g_cv_mu);
     cv_dec *d = g_cv[ready.dec - 1];
@@ -180,7 +192,13 @@ static vpx_image_t *img_copy(const vpx_image_t *im) {   // an owned I420 copy of
 // initialisation the host replaces, so CreateSyncPointEvent jumped through its null table (pc 0). The event type (0x80 bytes in Bananza's layout) holds a SystemEvent the host
 // binds at +0 (0x30 bytes) and the awaited handle at +0x40; an armed one is signalled when its buffer is filled
 typedef struct { uint32_t magic, armed; cv_sync want; } cv_spt;
-#define SPT(e) ((cv_spt *)((uint8_t *)(e) + 0x40))
+static cv_spt *spt_of(const void *e) {
+    if (!g_is_arm32) return (cv_spt *)((uint8_t *)e + 0x40);
+    cv_spt *t = objmap_get(e); if (t) return t;   // a 32-bit event type is smaller, by how much is not known: the host keeps its part
+    if (!(t = calloc(1, sizeof *t))) die("nn::syncpt: no memory for an event");
+    objmap_put(e, t); return t;
+}
+#define SPT(e) spt_of(e)
 static void *g_spt[64];   // armed events (g_spt_mu)
 static pthread_mutex_t g_spt_mu = PTHREAD_MUTEX_INITIALIZER;
 static bool sync_reached(const cv_sync *s);
@@ -243,7 +261,7 @@ static void pool_native_write(cv_pool *p, uint32_t i, const vpx_image_t *im, int
     else if (stride == (uint32_t)p->w * 4) { md_rgba(im, dst, p->w, p->h); }
     else {
         uint8_t *tmp = malloc((size_t)p->w * p->h * 4);
-        if (!tmp) return;
+        if (!tmp) { if (hold) CV_UNHOLD_PAGES(); return; }
         md_rgba(im, tmp, p->w, p->h);
         for (uint32_t y = 0; y < p->h; y++) memcpy(dst + (size_t)y * stride, tmp + (size_t)y * p->w * 4, (size_t)p->w * 4);
         free(tmp);
@@ -278,7 +296,7 @@ static void cv_stat_flush(cv_dec *d, uint64_t now, const char *why) {   // decod
     for (uint32_t k = 0; k < d->st.ngap; k++) if (d->st.gap_ms[k] > 1.5f * g50) late++;
     LOG("[codec] %s decoder %u, %.1f s%s: %u packets decoded in p50 %.1f / p95 %.1f / max %.1f ms (%s, %s); %u pictures filled, the game took them every p50 %.1f / p95 %.1f / "
         "max %.1f ms (%u gaps over 1.5x the median); the game found no picture %u times; pictures waiting for a buffer %.1f on average, %u at most; %u packets refused (DM_CODEC_STATS)",
-        k_cv_name[d->codec], d->id, (now - d->st.t0) / 1e9, why, d->st.ndec, d50, d95, dmx, d->th_ok ? "on the decode thread" : "on the game's thread", d->codec == CV_AV1 ? mav1_backend(d->av1) : d->codec == CV_H264 ? "VideoToolbox" : "libvpx",
+        k_cv_name[d->codec], d->id, (now - d->st.t0) / 1e9, why, d->st.ndec, d50, d95, dmx, d->th_ok ? "on the decode thread" : "on the game's thread", d->codec == CV_AV1 ? mav1_backend(d->av1) : d->codec == CV_H264 ? CV_AVC_NAME : "libvpx",
         d->st.nfill, g50, g95, gmx, late, d->st.none, d->st.held_n ? (double)d->st.held_sum / d->st.held_n : 0.0, d->st.held_max, d->st.refused);
     uint64_t last = d->st.last_pic_ns; memset(&d->st, 0, sizeof d->st); d->st.t0 = now; d->st.last_pic_ns = last;
 }
@@ -293,7 +311,7 @@ static int cv_full_at(const cv_dec *d) { return d->th_ok ? CV_QMAX : CV_HOLD; }
 static void drain_from(cv_dec *d, int took, int before) {
     if (before < 0) before = cv_load(d);
     int held0 = d->nheld;
-    while (d->pcount && (d->nheld || d->eos_pending)) {
+    while (d->pcount && (d->nheld > d->draining || d->eos_pending)) {
         uint32_t i = d->pend[d->phead]; d->phead = (d->phead + 1) % CV_BUFS; d->pcount--;
         typeof(d->buf[0]) *b = &d->buf[i];
         if (d->nheld) {
@@ -315,13 +333,12 @@ static void drain_from(cv_dec *d, int took, int before) {
             if (!d->pictures++) LOGQ(codec, "[codec] %s decoder %u: first picture %ux%u into buffer %u", k_cv_name[d->codec], d->id, b->w, b->h, i);
         } else { b->w = b->h = 0; b->ts = 0; b->eos = 1; d->eos_pending = 0; }
         if (b->eos) LOGQ(codec, "[codec] %s decoder %u: end of stream after %llu pictures", k_cv_name[d->codec], d->id, (unsigned long long)d->pictures);
-        b->filled = 1; b->filled_gen = b->gen; d->seen[i] = 0; d->st.nfill++;
+        b->filled = 1; b->passed = b->first = 0; b->filled_gen = b->gen; d->seen[i] = 0; d->st.nfill++;
         spt_fire(d, i);
     }
     if (d->nheld < held0 && d->th_ok) pthread_cond_signal(&d->qcv);   // pictures went to buffers: the decode thread may have room again (cv_worker)
     if (d->event && !d->input_ended) { if (cv_load(d) >= cv_ready_at(d)) hle_clear_system_event(d->event); else if (took || before >= cv_ready_at(d)) hle_signal_system_event(d->event); }
 }
-static void drain(cv_dec *d, int took) { drain_from(d, took, -1); }
 
 HLE_FORCE("_ZN2nn5codec5video10InitializeEv", "the decoder service is the host's (hle_codec_video.c)", Result, h_cv_init, void) { return 0; }
 HLE_FORCE("_ZN2nn5codec5video8FinalizeEv", "the decoder service is the host's", Result, h_cv_fin, void) { return 0; }
@@ -368,7 +385,7 @@ HLE_FORCE("_ZN2nn5codec24FinalizeDecoderImagePoolEPNS0_25VideoDecoderImagePoolTy
     atomic_fetch_add_explicit(&g_vpool_epoch, 1, memory_order_release);
     pthread_mutex_unlock(&g_active_pools_mu);
     pthread_mutex_lock(&g_cv_mu);   // a decoder still holding a buffer of this pool keeps it, with no pool to write its picture into
-    for (int k = 0; k < 16; k++) if (g_cv[k]) { pthread_mutex_lock(&g_cv[k]->mu); for (int i = 0; i < CV_BUFS; i++) if (g_cv[k]->buf[i].pool == p) g_cv[k]->buf[i].pool = NULL; pthread_mutex_unlock(&g_cv[k]->mu); }
+    for (int k = 0; k < CV_DECS; k++) if (g_cv[k]) { pthread_mutex_lock(&g_cv[k]->mu); for (int i = 0; i < CV_BUFS; i++) if (g_cv[k]->buf[i].pool == p) g_cv[k]->buf[i].pool = NULL; pthread_mutex_unlock(&g_cv[k]->mu); }
     if (p->slot) g_cv_pools[p->slot - 1] = NULL;
     pthread_mutex_unlock(&g_cv_mu);
     for (uint32_t i = 0; i < p->count; i++) if (p->img[i]) cv_img_free(p->img[i]);
@@ -464,46 +481,61 @@ uint64_t dm_codec_video_gen(const void *mem) {
     pthread_mutex_unlock(&g_active_pools_mu);
     return latest;
 }
-HLE_FORCE("_ZN2nn5codec29ReadDecoderOutputImageRgbaHdrEPKNS0_25VideoDecoderImagePoolTypeEjttttPvmm", "HDR pictures are not served: black",
-          Result, h_cv_rgbahdr, const void *t, uint32_t i, uint64_t x, uint64_t y, uint64_t w, uint64_t h, void *dst, uint64_t stride, uint64_t size) {
-    (void)t; (void)i; (void)x; (void)y; (void)w; (void)h; (void)stride;
-    static int once; if (!once++) LOG("[RED] nn::codec::ReadDecoderOutputImageRgbaHdr: HDR pictures are not served, black");
-    memset(dst, 0, size); return 0;
-}
-HLE_FORCE("_ZN2nn5codec34ReadDecoderOutputImageRgbaHdrFloatEPKNS0_25VideoDecoderImagePoolTypeEjttttPvmm", "HDR pictures are not served: black",
-          Result, h_cv_rgbahdrf, const void *t, uint32_t i, uint64_t x, uint64_t y, uint64_t w, uint64_t h, void *dst, uint64_t stride, uint64_t size) {
-    (void)t; (void)i; (void)x; (void)y; (void)w; (void)h; (void)stride;
-    static int once; if (!once++) LOG("[RED] nn::codec::ReadDecoderOutputImageRgbaHdrFloat: HDR pictures are not served, black");
-    memset(dst, 0, size); return 0;
-}
 HLE_FORCE("_ZN2nn5codec31InitializeDecoderAliasImagePoolEPNS0_25VideoDecoderImagePoolTypeENS_2gs17NativeImageHandleEj", "alias pools (the GPU route) are not served",
           Result, h_cv_aliaspool, void *t) {
     *(void **)t = NULL; static int once; if (!once++) LOG("[RED] nn::codec::InitializeDecoderAliasImagePool: alias pools (the GPU route) are not served, Initialize fails");
     return CV_R(2004);
 }
-// The picture of pool image i (the region x, y, w, h; Bananza reads it whole) as RGBA or as NV12
-HLE_FORCE("_ZN2nn5codec26ReadDecoderOutputImageRgbaEPKNS0_25VideoDecoderImagePoolTypeEjttttPvmm", "converts the host's picture (md_rgba)",
-          Result, h_cv_rgba, const void *t, uint32_t i, uint16_t x, uint16_t y, uint16_t w, uint16_t h, void *dst, uint64_t stride, uint64_t size) {
+// The region x, y, w, h of pool image i, rows `stride` apart, in what the function's name says. In the SDK (20.5) Rgba and RgbaHdr are one function: it copies the pool's own
+// four bytes a pixel, which for the output formats 4 to 6 are 10-bit colours, and the Float one copies eight.
+// ponytail: the host decodes 10-bit films to 8 bits, so an HDR picture has their steps; keep the 10 bits in the pool if a game shows such a film
+enum { CV_RGBA, CV_BGRA, CV_HDR10, CV_HALF };
+static Result cv_read_rgb(const void *t, uint32_t i, int kind, unsigned x, unsigned y, unsigned w, unsigned h, uint8_t *dst, uint64_t stride, uint64_t size) {
     cv_pool *p = pool_of(t); const vpx_image_t *im = p && i < p->count ? p->img[i] : NULL;
     if (p && cv_trace_width(p->w)) LOG("[codec-trace] read RGBA pool=%p index=%u image=%p dst=%p pitch=%llu ns=%llu",
-        (void *)p->mem, i, (const void *)im, dst, (unsigned long long)stride, (unsigned long long)now_ns());
+        (void *)p->mem, i, (const void *)im, (void *)dst, (unsigned long long)stride, (unsigned long long)now_ns());
     if (!im) { memset(dst, 0, size); return 0; }
-    if (x || y || stride != (uint64_t)w * 4 || size < (uint64_t)w * h * 4) { static int once; if (!once++) LOG("[RED] nn::codec::ReadDecoderOutputImageRgba: region %u,%u stride %llu: only whole tight pictures are served", x, y, (unsigned long long)stride); return 0; }
-    md_rgba(im, dst, w, h);
+    if (kind == CV_RGBA && !x && !y && stride == (uint64_t)w * 4 && size >= stride * h) { md_rgba(im, dst, (int)w, (int)h); return 0; }
+    uint64_t row = (uint64_t)w * (kind == CV_HALF ? 8 : 4);
+    if (!w || !h || stride < row || size < stride * (h - 1) + row) { static int once; if (!once++) LOG("[RED] nn::codec: a picture of %ux%u does not fit rows of %llu in %llu bytes", w, h, (unsigned long long)stride, (unsigned long long)size); return 0; }
+    static int once; if (kind >= CV_HDR10 && !once++) LOGQ(codec, "[codec] an HDR picture was read (%s): 8-bit colours, brightness curve as the film has it", kind == CV_HALF ? "half floats" : "10 bits");
+    unsigned W = x + w, H = y + h;
+    uint8_t *tmp = malloc((size_t)W * H * 4); if (!tmp) return 0;
+    md_rgba(im, tmp, (int)W, (int)H);
+    for (unsigned r = 0; r < h; r++) {
+        const uint8_t *s = tmp + 4 * ((size_t)(y + r) * W + x); uint8_t *o = dst + r * stride;
+        if (kind == CV_RGBA) { memcpy(o, s, row); continue; }
+        for (unsigned k = 0; k < w; k++, s += 4) {
+            if (kind == CV_BGRA) { uint8_t px[4] = {s[2], s[1], s[0], s[3]}; memcpy(o + 4 * k, px, 4); }
+            else if (kind == CV_HDR10) { uint32_t v = 3u << 30; for (int c = 0; c < 3; c++) v |= (uint32_t)(s[c] << 2 | s[c] >> 6) << 10 * c; memcpy(o + 4 * k, &v, 4); }
+            else { __fp16 v[4] = {s[0] / 255.0f, s[1] / 255.0f, s[2] / 255.0f, 1}; memcpy(o + 8 * k, v, 8); }
+        }
+    }
+    free(tmp);
     return 0;
 }
+#define CV_READ(fn, name, why, kind) HLE_FORCE("_ZN2nn5codec" name "EPKNS0_25VideoDecoderImagePoolTypeEjttttPvmm", why, \
+    Result, fn, const void *t, uint32_t i, uint16_t x, uint16_t y, uint16_t w, uint16_t h, void *dst, uint64_t stride, uint64_t size) { return cv_read_rgb(t, i, kind, x, y, w, h, dst, stride, size); }
+static int cv_rgba_kind(const void *t) { cv_pool *p = pool_of(t); return p && p->fmt > 3 ? CV_HDR10 : CV_RGBA; }
+CV_READ(h_cv_rgba, "26ReadDecoderOutputImageRgba", "converts the host's picture (md_rgba)", cv_rgba_kind(t))
+CV_READ(h_cv_rgbahdr, "29ReadDecoderOutputImageRgbaHdr", "converts the host's picture (md_rgba)", cv_rgba_kind(t))
+CV_READ(h_cv_bgra, "26ReadDecoderOutputImageBgra", "converts the host's picture (md_rgba)", CV_BGRA)
+CV_READ(h_cv_rgbahdrf, "34ReadDecoderOutputImageRgbaHdrFloat", "converts the host's picture (md_rgba)", CV_HALF)
 HLE_FORCE("_ZN2nn5codec26ReadDecoderOutputImageNv12EPKNS0_25VideoDecoderImagePoolTypeEjttttPvmmS4_mm", "converts the host's picture (md_nv12)",
           Result, h_cv_nv12, const void *t, uint32_t i, uint16_t x, uint16_t y, uint16_t w, uint16_t h, void *ydst, uint64_t ystride, uint64_t ysize, void *uvdst, uint64_t uvstride, uint64_t uvsize) {
     cv_pool *p = pool_of(t); const vpx_image_t *im = p && i < p->count ? p->img[i] : NULL;
     if (p && cv_trace_width(p->w)) LOG("[codec-trace] read NV12 pool=%p index=%u image=%p Y=%p/%llu UV=%p/%llu ns=%llu",
         (void *)p->mem, i, (const void *)im, ydst, (unsigned long long)ystride, uvdst, (unsigned long long)uvstride, (unsigned long long)now_ns());
-    if (x || y || ystride != w || uvstride != w || ysize < (uint64_t)w * h || uvsize < (uint64_t)w * h / 2) { static int once; if (!once++) LOG("[RED] nn::codec::ReadDecoderOutputImageNv12: region %u,%u strides %llu / %llu: only whole tight pictures are served", x, y, (unsigned long long)ystride, (unsigned long long)uvstride); return 0; }
+    if (!w || h < 2 || ystride < w || uvstride < w || ysize < ystride * (h - 1u) + w || uvsize < uvstride * (h / 2 - 1u) + w) { static int once; if (!once++) LOG("[RED] nn::codec::ReadDecoderOutputImageNv12: a picture of %ux%u does not fit strides %llu / %llu", w, h, (unsigned long long)ystride, (unsigned long long)uvstride); return 0; }
     if (!im) { memset(ydst, 16, ysize); memset(uvdst, 128, uvsize); return 0; }
-    if ((uint8_t *)uvdst == (uint8_t *)ydst + (size_t)w * h) { md_nv12(im, ydst, w, h); return 0; }
-    uint8_t *tmp = malloc((size_t)w * h * 3 / 2);
+    if (!x && !y && ystride == w && uvstride == w && (uint8_t *)uvdst == (uint8_t *)ydst + (size_t)w * h) { md_nv12(im, ydst, w, h); return 0; }
+    size_t W = (size_t)((x & ~1u) + w + 1u) & ~1u, H = (size_t)((y & ~1u) + h + 1u) & ~1u;
+    uint8_t *tmp = malloc(W * H * 3 / 2);
     if (!tmp) { memset(ydst, 16, ysize); memset(uvdst, 128, uvsize); return 0; }   // no memory: black, as for a buffer with no picture
-    md_nv12(im, tmp, w, h);
-    memcpy(ydst, tmp, (size_t)w * h); memcpy(uvdst, tmp + (size_t)w * h, (size_t)w * h / 2); free(tmp);
+    md_nv12(im, tmp, (int)W, (int)H);
+    for (unsigned r = 0; r < h; r++) memcpy((uint8_t *)ydst + r * ystride, tmp + ((y & ~1u) + r) * W + (x & ~1u), w);
+    for (unsigned r = 0; r < h / 2u; r++) memcpy((uint8_t *)uvdst + r * uvstride, tmp + W * H + (y / 2u + r) * W + (x & ~1u), w);
+    free(tmp);
     return 0;
 }
 
@@ -534,7 +566,9 @@ static inline void cv_startup_call(cv_dec *d, const char *call, int index, Resul
     LOG("[codec] startup %s decoder %u: %s result %#x, buffer %d pool valid %d, %u acquirable, %u released, %d packets, %d pictures waiting",
         k_cv_name[d->codec], d->id, call, (unsigned)result, index, pool_ok, d->fcount, d->pcount, d->nq, d->nheld);
 }
-static Result cv_dec_init(void *t, int codec, uint16_t w, uint16_t h, uint32_t in, uint32_t out, const void *csd, uint64_t csd_n) {
+static Result cv_dec_init(const char *route, void *t, int codec, uint16_t w, uint16_t h, uint32_t in, uint32_t out, const void *csd, uint64_t csd_n) {
+    pthread_mutex_lock(&g_cv_mu); int room = 0; for (int i = 0; i < CV_DECS; i++) room |= !g_cv[i]; pthread_mutex_unlock(&g_cv_mu);
+    if (!room) { LOG("[RED] nn::codec: more than %d video decoders open: this one is refused", CV_DECS); return CV_R(2004); }   // the console's code for it is not known
     cv_dec *d = calloc(1, sizeof *d);
     d->magic = CV_MAGIC; d->codec = codec; d->w = w; d->h = h; pthread_mutex_init(&d->mu, NULL);
     const char *stats = getenv("DM_CODEC_STATS");
@@ -544,16 +578,21 @@ static Result cv_dec_init(void *t, int codec, uint16_t w, uint16_t h, uint32_t i
     cv_open(d);
     pthread_cond_init(&d->qcv, NULL); pthread_cond_init(&d->idle, NULL); d->qtail = &d->q;
     pthread_mutex_lock(&g_cv_mu);
-    for (int i = 0; i < 16; i++) if (!g_cv[i]) { g_cv[i] = d; d->id = (uint32_t)i + 1; break; }
+    for (int i = 0; i < CV_DECS; i++) if (!g_cv[i]) { g_cv[i] = d; d->id = (uint32_t)i + 1; break; }
     pthread_mutex_unlock(&g_cv_mu);
-    if (!d->id) die("nn::codec: more than 16 video decoders");
+    if (!d->id) die("nn::codec: more than %d video decoders", CV_DECS);
+    d->avc_trace = codec == CV_H264 && d->startup_trace_left;
+    if (d->avc_trace)
+        LOG("[codec] AVC session %d decoder %u route %s, supplied %d, bytes %llu, accepted %zu, size %ux%u, input %u, output %u",
+            d->seq, d->id, route, csd != NULL, (unsigned long long)csd_n, d->csd_n, w, h, in, out);
     if (codec == CV_VP9 && cv_trace_width(w)) d->picture_trace = cv_trace_open(d);
-    d->event = (uint8_t *)t + CV_EVENT_OFF; hle_bind_system_event(d->event, 0); hle_signal_system_event(d->event);
+    // A 32-bit game's decoder type is smaller: the event stays with the host and the game gets a copy of its own
+    d->event = g_is_arm32 ? d->event32 : (uint8_t *)t + CV_EVENT_OFF; hle_bind_system_event(d->event, 0); hle_signal_system_event(d->event);
     if (cv_thread_on()) { if (!pthread_create(&d->th, NULL, cv_worker, d)) d->th_ok = 1; else LOG("[RED] nn::codec: the decode thread did not start: packets decode on the submitting thread"); }
     *(cv_dec **)t = d;
     if (cv_stat_on()) cv_stat_head(d, "parameter sets", d->csd, d->csd_n, 0, false);
     LOGQ(codec, "[codec] %s decoder %u at %.1f s: %ux%u, input format %u, output format %u%s (%s on the host, %s)", k_cv_name[codec], d->id, dm_rel_s(), w, h, in, out,
-        d->csd_n ? ", with parameter sets" : "", codec == CV_AV1 ? mav1_backend(d->av1) : codec == CV_H264 ? "VideoToolbox" : "libvpx",
+        d->csd_n ? ", with parameter sets" : "", codec == CV_AV1 ? mav1_backend(d->av1) : codec == CV_H264 ? CV_AVC_NAME : "libvpx",
         d->th_ok ? "on a decode thread of its own" : "on the submitting thread (DM_CODEC_THREAD=0)");
     return 0;
 }
@@ -576,15 +615,15 @@ static Result cv_dec_fin(void *t) {
     free(d->csd); d->magic = 0;
     // The submission-ready event goes with the decoder, as in the SDK. Kept, it stayed in the host's bound-event table, so the next decoder initialised in the same memory found its
     // event "bound" and was not given one: the game had cleared that memory, and nn::os aborted on the uninitialised event (Donkey Kong Bananza, its second movie)
-    static void (*destroy)(void *); if (!destroy && !(destroy = guest_sym("_ZN2nn2os18DestroySystemEventEPNS0_15SystemEventTypeE"))) die("nn::os::DestroySystemEvent missing");
-    destroy(d->event);
+    static void *destroy; if (!destroy && !(destroy = guest_sym("_ZN2nn2os18DestroySystemEventEPNS0_15SystemEventTypeE"))) die("nn::os::DestroySystemEvent missing");
+    guest_call(destroy, GUEST_P(d->event), 0, 0, 0);
     pthread_cond_destroy(&d->qcv); pthread_cond_destroy(&d->idle); pthread_mutex_destroy(&d->mu); free(d); *(cv_dec **)t = NULL;
     return 0;
 }
 static Result cv_dec_reg(void *t, uint32_t i, void *pool, uint32_t pidx) {
     cv_dec *d = cv_of(t); if (!d || i >= CV_BUFS) { LOG("[RED] nn::codec::Register…DecoderBuffer index %u", i); return CV_R(2004); }
     pthread_mutex_lock(&d->mu);
-    d->buf[i].pool = pool_of(pool); d->buf[i].pidx = pidx; d->buf[i].reg = 1; d->buf[i].filled = 0; d->buf[i].gen = 0; d->buf[i].filled_gen = 0;
+    d->buf[i].pool = pool_of(pool); d->buf[i].pidx = pidx; d->buf[i].reg = 1; d->buf[i].filled = 0; d->buf[i].gen = 0; d->buf[i].filled_gen = 0; d->buf[i].passed = d->buf[i].first = 0;
     if (d->fcount < 8) { d->fifo[(d->fhead + d->fcount) % 8] = i; d->fcount++; } else LOG("[RED] nn::codec: acquirable queue full at register %u", i);
     cv_startup_call(d, "register", (int)i, 0);
     pthread_mutex_unlock(&d->mu);
@@ -604,19 +643,6 @@ static Result cv_dec_unreg(void *t, uint32_t i) {   // the buffer leaves the dec
     pthread_mutex_unlock(&d->mu);
     return 0;
 }
-// Fences after Stop (profile video_stop_fences; DM_CODEC_STOP_FENCES=0 / 1 overrides). Kirby Air Riders keeps releasing output buffers after Stop and has its work wait on
-// their sync handles before it calls Finalize; no picture fills them while the decoder is stopped, so the wait never ended (a menu freeze when the preview movies switch).
-// While stopped, every handle the host gave out is passed (filled_gen = gen, the buffer itself stays unfilled: its properties still answer CV_NONE), at Stop for the ones
-// out already and at each Release until Start. A later fill of such a buffer finds its handle passed already, as on the console, where Stop advances the decoder's sync
-// point past every value handed out. After Lichii 84a8aea2b2 (nx2:vdec, "complete fences of images released after Stop"); behaviour reimplemented for this decoder's
-// per-buffer generations, no Lichii code copied. Flush keeps the stream running and passes nothing
-static int cv_stop_fences(void) { static int v = -1; if (v < 0) { const char *e = getenv("DM_CODEC_STOP_FENCES"); v = e && *e ? *e != '0' : DM_GAME_VIDEO_STOP_FENCES; } return v; }
-static int cv_pass_fence(cv_dec *d, uint32_t i) {   // decoder lock held: buffer i's handles read as reached; 1 when one was waiting
-    typeof(d->buf[0]) *b = &d->buf[i];
-    if (!b->reg || b->filled_gen >= b->gen) return 0;
-    b->filled_gen = b->gen; spt_fire(d, i);
-    return 1;
-}
 static Result cv_dec_reset(void *t, const char *call) {   // Stop / Flush: pictures not yet given to a buffer and a pending end of stream are dropped, the decoder starts over at the next key frame
     cv_dec *d = cv_of(t); if (!d) return 0;
     { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 32) LOGQ(codec, "[codec] %s decoder %u stopped or flushed at %.1f s: %llu packets in, %llu pictures out so far", k_cv_name[d->codec], d->id, dm_rel_s(), (unsigned long long)d->submits, (unsigned long long)d->pictures); }
@@ -624,17 +650,31 @@ static Result cv_dec_reset(void *t, const char *call) {   // Stop / Flush: pictu
     if (d->th_ok) cv_qwait(d);   // queued packets dropped, a decode running finishes (its pictures given up) before the codec starts over
     for (int i = 0; i < d->nheld; i++) cv_img_free(d->held[i]);
     if (cv_stat_on()) { cv_stat_flush(d, now_ns(), " (to Stop / Flush)"); d->st.last_pic_ns = 0; }
-    d->nheld = 0; d->eos_pending = 0; d->input_ended = 0; d->stream_pkts = 0; d->ref_pending = 0;
+    d->nheld = 0; d->draining = 0; d->eos_pending = 0; d->input_ended = 0; d->stream_pkts = 0; d->ref_pending = 0; d->slow_n = 0; d->slow_done = 0;
     cv_open(d);
-    if (!strcmp(call, "stop") && cv_stop_fences()) {
-        int n = 0; d->stopped = 1;
-        for (uint32_t i = 0; i < CV_BUFS; i++) n += cv_pass_fence(d, i);
-        static _Atomic int logs; if (n && atomic_fetch_add(&logs, 1) < 16) LOGQ(codec, "[codec] %s decoder %u: Stop passed the sync handles of %d unfilled buffers (video_stop_fences)", k_cv_name[d->codec], d->id, n);
-    }
     if (d->event) hle_signal_system_event(d->event);
     cv_startup_call(d, call, -1, 0);
     pthread_mutex_unlock(&d->mu);
     return 0;
+}
+// A stopped decoder fills no buffer, so the sync handles of unfilled ones count as reached until Start: those out at Stop and those of each later Release. Kirby Air Riders'
+// menu keeps releasing buffers after Stop and waits for their handles before Finalize: it froze when the preview movies changed (Lichii 84a8aea2b2, through 3decker-NX
+// 623f0e2b8, GPL-3.0-or-later). The buffer stays unfilled (3604), and Start makes the handles wait for a picture again. Flush passes none: the decoder goes on.
+// DM_CODEC_STOP_FENCES=0: they wait for a picture, as before
+static void cv_pass(cv_dec *d, uint32_t i) {   // decoder lock held
+    static int on = -1; if (on < 0) { const char *e = getenv("DM_CODEC_STOP_FENCES"); on = !(e && *e == '0'); }
+    if (!d->buf[i].first && (!on || !d->buf[i].reg || d->buf[i].filled_gen >= d->buf[i].gen)) return;
+    d->buf[i].first = 0;
+    d->buf[i].filled_gen = d->buf[i].gen; d->buf[i].passed = 1; spt_fire(d, i);
+    static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) LOGQ(codec, "[codec] %s decoder %u is stopped: the sync handle of unfilled buffer %u counts as reached", k_cv_name[d->codec], d->id, i);
+}
+static Result cv_dec_stop(void *t) {
+    Result r = cv_dec_reset(t, "stop"); cv_dec *d = cv_of(t); if (!d) return r;
+    pthread_mutex_lock(&d->mu);
+    d->stopped = 1;
+    for (uint32_t i = 0; i < CV_BUFS; i++) cv_pass(d, i);
+    pthread_mutex_unlock(&d->mu);
+    return r;
 }
 // A started decoder that has room takes packets, whatever became of the signal Initialize gave. Mario Tennis Fever's player (nro0+0xd19d18) clears that one and drops it while it is not yet started,
 // then counts only later signals: with none at Start it never sent a packet, and every movie stayed black, with the game waiting behind it
@@ -643,6 +683,11 @@ static Result cv_dec_start(void *t) {
     { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 32) LOGQ(codec, "[codec] %s decoder %u started at %.1f s", k_cv_name[d->codec], d->id, dm_rel_s()); }
     pthread_mutex_lock(&d->mu);
     d->stopped = 0;
+    for (int i = 0; i < CV_BUFS; i++) if (d->buf[i].passed) {
+        d->buf[i].passed = 0;
+        if (d->buf[i].gen) d->buf[i].filled_gen = d->buf[i].gen - 1;
+        else d->buf[i].first = 1;   // cv_pass left the initial buffer pending. Rearming its event must not queue it twice.
+    }
     if (d->event && !d->input_ended && cv_load(d) < cv_ready_at(d)) hle_signal_system_event(d->event);
     cv_startup_call(d, "start", -1, 0);
     pthread_mutex_unlock(&d->mu);
@@ -694,8 +739,12 @@ static void cv_fp_take(void *c_, const mav1_picture *p, int64_t ts) {
     c->pic[c->n] = im; c->pts[c->n++] = ts;
 }
 static int cv_room(cv_dec *d) { return d->codec == CV_AV1 && mav1_async(d->av1) ? CV_HOLDMAX : CV_HOLD; }   // pictures a decoder may hold (CV_HOLDMAX: frame-parallel dav1d)
+// The most pictures one packet can bring: frame-parallel dav1d gives none or several, up to its frames in flight (DM_DAV1D_FRAME_DELAY, at most 8) with the packet's own and one to spare.
+// Taking a packet with room for one lost the others: Ocarina of Time's title film on the Pixel, whose player takes nothing while the game loads
+static int cv_burst(cv_dec *d) { return cv_room(d) == CV_HOLDMAX ? 10 : 1; }
 static int cv_decode(cv_dec *d, const void *data, uint64_t size, int64_t ts, bool eos, vpx_image_t **pic, int64_t *pts, int cap) {
     int n = 0;
+    if (d->codec == CV_AV1 && size && !mav1_async(d->av1) && mav1_key_switch(d->av1, data, (size_t)size)) cap = CV_HOLDMAX - d->nheld;   // (cv_room is larger from here on; only this thread adds pictures)
     if (d->codec == CV_AV1 && mav1_async(d->av1)) {   // profile av1_decoder dav1d: pictures leave some packets after their own, each with its packet's time; all of them at the end of the stream
         cv_fp c = {pic, pts, cap, 0};
         if (size) mav1_send(d->av1, data, (size_t)size, ts, cv_fp_take, &c);
@@ -703,7 +752,7 @@ static int cv_decode(cv_dec *d, const void *data, uint64_t size, int64_t ts, boo
         return c.n;
     }
     if (d->codec == CV_H264 && d->avc) {   // VideoToolbox reorders: pictures leave in presentation order, all of them at the end of the stream
-        if (size && mavc_decode(d->avc, data, (int)size, ts / 1000) < 0) { static int k; if (k++ < 4) LOG("[RED] nn::codec H.264: VideoToolbox could not decode a packet"); }
+        if (size && mavc_decode(d->avc, data, (int)size, ts / 1000) < 0) { static int k; if (k++ < 4) LOG("[RED] nn::codec H.264: %s could not decode a packet (configuration bytes=%zu, packet bytes=%zu)", CV_AVC_NAME, d->csd_n, (size_t)size); }
         uint8_t *nv12 = malloc((size_t)d->w * d->h * 3 / 2); int64_t p = 0;
         while (nv12 && n < cap && mavc_take(d->avc, eos, nv12, d->w, d->h, &p) == 1) { vpx_image_t *c = nv12_to_i420(nv12, d->w, d->h); if (c) { pic[n] = c; pts[n++] = p * 1000; } }
         free(nv12);
@@ -729,13 +778,32 @@ static int cv_decode(cv_dec *d, const void *data, uint64_t size, int64_t ts, boo
     return n;
 }
 // A packet's pictures wait for released buffers (end of stream marks the last one, or comes as a buffer of its own); decoder lock held
-static void cv_deliver(cv_dec *d, vpx_image_t **pic, const int64_t *pts, int n, bool eos, uint64_t dec_ns, int counted) {
+static void cv_deliver(cv_dec *d, vpx_image_t **pic, const int64_t *pts, int n, int cap, bool eos, uint64_t dec_ns, int counted) {
     int got = 0; for (int k = 0; k < n; k++) got += cv_hold(d, pic[k], pts[k]);
-    if (eos) { if (got) d->held_eos[d->nheld - 1] = 1; else d->eos_pending = 1; }
+    if (eos) {
+        // With one slot left, the first reordered picture used to end the film. A full pull has not tested for the next picture yet.
+        int more = n == cap && (d->codec == CV_H264 || (d->codec == CV_AV1 && !mav1_async(d->av1)));
+        if (!more) { if (got || d->draining) d->held_eos[d->nheld - 1] = 1; else d->eos_pending = 1; }
+        if (d->draining) counted = 0;   // another pull of the same packet
+        d->draining = more;
+    }
     if (cv_stat_on()) {
         if (counted && d->st.ndec < CV_STAT_N) d->st.dec_ms[d->st.ndec++] = (float)(dec_ns / 1e6);
         d->st.held_sum += (uint32_t)d->nheld; d->st.held_n++; if ((uint32_t)d->nheld > d->st.held_max) d->st.held_max = (uint32_t)d->nheld;
         cv_stat_tick(d, now_ns());
+    }
+}
+static void cv_decode_now(cv_dec *d, const void *data, uint64_t size, int64_t ts, bool eos) {
+    vpx_image_t *pic[CV_HOLDMAX]; int64_t pts[CV_HOLDMAX]; uint64_t t0 = now_ns();
+    int cap = cv_room(d) - d->nheld;
+    int n = cv_decode(d, data, size, ts, eos, pic, pts, cap);
+    cv_deliver(d, pic, pts, n, cap, eos, now_ns() - t0, size || eos);
+}
+static void drain(cv_dec *d, int took) {
+    drain_from(d, took, -1);
+    while (d->draining && !d->th_ok && d->nheld < CV_HOLD) {
+        cv_decode_now(d, NULL, 0, d->drain_ts, true);
+        drain_from(d, 0, -1);
     }
 }
 // The decode thread (one a decoder; DM_CODEC_THREAD=0: none, packets decode on the submitting thread as before). Submit used to decode on the game's thread, which is the
@@ -747,12 +815,26 @@ static void cv_qdrop(cv_dec *d) {   // packets not yet taken by the decode threa
     for (cv_pkt *p = d->q, *nx; p; p = nx) { nx = p->next; free(p); d->nq--; }
     d->q = NULL; d->qtail = &d->q;
 }
+// Whether the decoder takes longer than the stream plays: the decode time of 60 packets against their times, once a stream (1 at the packet that shows it). The first 10
+// packets are left out (the decoder opens there). The packet's own time is used, so a stream whose times do not move gives no answer
+static int cv_too_slow(cv_dec *d, uint64_t dec_ns, int64_t ts) {
+    enum { SKIP = 10, WINDOW = 60 };
+    if (d->slow_done) return 0;
+    int k = d->slow_n++;
+    if (k < SKIP) return 0;
+    if (k == SKIP) { d->slow_ts0 = ts; d->slow_ns = dec_ns; return 0; }
+    if (k < SKIP + WINDOW) { d->slow_ns += dec_ns; return 0; }
+    int64_t span = ts - d->slow_ts0; uint64_t ns = d->slow_ns;
+    d->slow_n = SKIP + 1; d->slow_ts0 = ts; d->slow_ns = dec_ns;
+    if (span <= 0 || span > WINDOW * 100000000ll || ns * 10 <= (uint64_t)span * 11) return 0;   // over 1.1 times the playing time
+    d->slow_done = 1; return 1;
+}
 static void *cv_worker(void *a) {
     cv_dec *d = a; char name[16]; snprintf(name, sizeof name, "dm-codec%u", d->id); plat_thread_set_name(name);
     pthread_mutex_lock(&d->mu);
     for (;;) {
         // A packet is taken once its pictures have room (the packets wait queued meanwhile, CV_QMAX; drain_from wakes this thread when pictures go to buffers)
-        while (!d->quit && (!d->q || cv_room(d) - d->nheld <= 0)) pthread_cond_wait(&d->qcv, &d->mu);
+        while (!d->quit && (!d->q || cv_room(d) - d->nheld < cv_burst(d))) pthread_cond_wait(&d->qcv, &d->mu);
         if (d->quit) break;
         cv_pkt *p = d->q; d->q = p->next; if (!d->q) d->qtail = &d->q;
         // The room the pictures have, taken under the lock as the synchronous path does: only this thread adds pictures and releases only take them, so it holds until
@@ -762,11 +844,17 @@ static void *cv_worker(void *a) {
         vpx_image_t *pic[CV_HOLDMAX]; int64_t pts[CV_HOLDMAX]; uint64_t t0 = now_ns();
         int n = cap > 0 ? cv_decode(d, p->data, p->size, p->ts, p->eos, pic, pts, cap) : 0;
         uint64_t dns = now_ns() - t0;
+        if (d->codec == CV_AV1 && p->size && !mav1_async(d->av1) && cv_too_slow(d, dns, p->ts)) mav1_note_slow(d->av1);
         pthread_mutex_lock(&d->mu);
         // Submit signalled for this packet when it took it (drain took = 1); here the event rises only if room came back. Signalling again (took = 1) gave two signals for one
         // packet, and Mario Tennis Fever's player counts each as a packet it may send (CV_HOLD)
         int before = cv_load(d); d->nq--; d->busy = 0;
-        if (gen == d->qgen && !d->quit) { cv_deliver(d, pic, pts, n, p->eos, dns, p->size || p->eos); drain_from(d, 0, before); }
+        if (gen == d->qgen && !d->quit) {
+            cv_deliver(d, pic, pts, n, cap, p->eos, dns, p->size || p->eos);
+            // The end packet is the last in the queue. Resume the drain on this thread when a buffer comes back, without submitting its data twice.
+            if (d->draining) { p->size = 0; d->q = p; d->qtail = &p->next; d->nq++; p = NULL; }
+            drain_from(d, 0, before);
+        }
         else for (int k = 0; k < n; k++) cv_img_free(pic[k]);   // decoded across a Stop / Flush or Finalize: given up
         pthread_cond_broadcast(&d->idle);
         free(p);
@@ -818,12 +906,9 @@ static Result cv_dec_submit(uint64_t *out, void *t, const void *data, uint64_t s
         p->next = NULL; p->size = size; p->ts = ts; p->eos = eos; if (size) memcpy(p->data, data, (size_t)size);
         *d->qtail = p; d->qtail = &p->next; d->nq++;
         pthread_cond_signal(&d->qcv);
-    } else {
-        vpx_image_t *pic[CV_HOLDMAX]; int64_t pts[CV_HOLDMAX]; uint64_t t0 = now_ns();
-        int n = cv_decode(d, data, size, ts, eos, pic, pts, cv_room(d) - d->nheld);
-        cv_deliver(d, pic, pts, n, eos, now_ns() - t0, size || eos);
-    }
+    } else cv_decode_now(d, data, size, ts, eos);
     if (eos) {
+        d->drain_ts = ts;
         d->input_ended = 1;
         if (d->event) hle_clear_system_event(d->event);
     }
@@ -848,23 +933,41 @@ static void cv_dec_rel(void *t, uint32_t i, cv_sync sync) {
     pthread_mutex_lock(&d->mu);
     if (d->picture_trace) LOG("[codec-trace] release session=%d buf=%u gen=%u fence=%08x/%u/%u/%u ns=%llu",
         d->seq, i, d->buf[i].gen, sync.magic, sync.dec, sync.idx, sync.gen, (unsigned long long)now_ns());
-    d->buf[i].gen++; d->buf[i].filled = 0;
+    d->buf[i].gen++; d->buf[i].filled = 0; d->buf[i].passed = d->buf[i].first = 0;
+    cv_drop_index(d->pend, &d->phead, &d->pcount, CV_BUFS, i);   // once in the queue: a stopped decoder's buffers are released again and again, unfilled
     if (d->pcount < CV_BUFS) { d->pend[(d->phead + d->pcount) % CV_BUFS] = i; d->pcount++; }
     if (d->fcount < 8) { d->fifo[(d->fhead + d->fcount) % 8] = i; d->fcount++; } else LOG("[RED] nn::codec: acquirable queue full at release %u", i);
     drain(d, 0);
-    if (d->stopped && !d->buf[i].filled) cv_pass_fence(d, i);   // released after Stop: no picture comes until Start (cv_stop_fences)
+    if (d->stopped) cv_pass(d, i);
     cv_startup_call(d, "release", (int)i, 0);
     pthread_mutex_unlock(&d->mu);
+}
+// A buffer the client registered and never released, read after the decoder got packets: the client counts on the first picture being there (a player that starts before its worker
+// recycled the initial buffers). It takes the oldest picture as if released, waiting for one still being decoded. Before any packet there is none to give (3604).
+// DM_CODEC_FIRST_FILL=0: 3604 as before. Decoder lock held
+static void cv_first_fill(cv_dec *d, uint32_t i) {
+    static int on = -1; if (on < 0) { const char *e = getenv("DM_CODEC_FIRST_FILL"); on = !(e && *e == '0'); }
+    if (!on || !d->buf[i].reg || d->buf[i].gen || d->buf[i].filled || (d->pcount && !d->buf[i].first)) return;
+    struct timespec dl; clock_gettime(CLOCK_REALTIME, &dl); dl.tv_nsec += 200000000; if (dl.tv_nsec >= 1000000000) { dl.tv_sec++; dl.tv_nsec -= 1000000000; }
+    uint32_t gen = d->qgen;
+    while (!d->nheld && !d->buf[i].filled && d->nq && gen == d->qgen && !d->quit && !pthread_cond_timedwait(&d->idle, &d->mu, &dl)) {}
+    if (!d->nheld || d->pcount || d->buf[i].gen || d->buf[i].filled) return;
+    d->pend[d->phead] = i; d->pcount = 1; drain(d, 0);
+    static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) LOGQ(codec, "[codec] %s decoder %u: initial buffer %u read before its first release: it takes the first picture", k_cv_name[d->codec], d->id, i);
 }
 static Result cv_dec_props(uint16_t *w, uint16_t *h, uint16_t *cw, uint16_t *ch, int64_t *ts, bool *eos, void *t, uint32_t i) {
     cv_dec *d = cv_of(t); if (!d || i >= CV_BUFS) return CV_R(2004);
     pthread_mutex_lock(&d->mu);
+    cv_first_fill(d, i);
     int ok = d->buf[i].filled;
     if (ok) { *w = *cw = d->buf[i].w; *h = *ch = d->buf[i].h; *ts = d->buf[i].ts; *eos = d->buf[i].eos != 0; }
     if (cv_stat_on()) {   // the game taking a picture (the first read of a fill), or asking before the decoder filled the buffer
         if (!ok) d->st.none++;
         else if (!d->seen[i]) {
             uint64_t t = now_ns(); d->seen[i] = 1;
+            if (d->avc_trace && (!d->st.last_pic_ns || *eos))
+                LOG("[codec] AVC session %d decoder %u properties read, size %ux%u, EOS %d, packets submitted %llu, pictures filled %llu",
+                    d->seq, d->id, *w, *h, (int)*eos, (unsigned long long)d->stream_pkts, (unsigned long long)d->pictures);
             if (d->st.last_pic_ns && d->st.ngap < CV_STAT_N) d->st.gap_ms[d->st.ngap++] = (float)((t - d->st.last_pic_ns) / 1e6);
             d->st.last_pic_ns = t; cv_stat_tick(d, t);
         }
@@ -874,18 +977,14 @@ static Result cv_dec_props(uint16_t *w, uint16_t *h, uint16_t *cw, uint16_t *ch,
     return ok ? 0 : CV_NONE;
 }
 static Result cv_dec_encrypted(void) { static int once; if (!once++) LOG("[RED] nn::codec: an encrypted input buffer: protected streams are not served"); return CV_R(2004); }
-// The two Initialize overloads of a codec without parameter sets (H.264's take them: below)
-#define CV_INIT(tag, codec, s_init, s_init2) \
-    HLE_FORCE(s_init, "decoded on the host", Result, h_cv_##tag##init, void *t, void *work, uint64_t wsize, uint64_t bs, uint16_t w, uint16_t h, uint32_t refs, uint32_t in, uint32_t out) { (void)work; (void)wsize; (void)bs; (void)refs; return cv_dec_init(t, codec, w, h, in, out, NULL, 0); } \
-    HLE_FORCE(s_init2, "decoded on the host", Result, h_cv_##tag##init2, void *t, uint64_t bs, uint16_t w, uint16_t h, uint32_t refs, uint32_t in, uint32_t out) { (void)bs; (void)refs; return cv_dec_init(t, codec, w, h, in, out, NULL, 0); }
-// Each decoder type's other entry points, by their names in the SDK (the work buffer, …)
-#define CV_FAMILY(tag, codec, s_work, s_fin, s_reg, s_unreg, s_start, s_stop, s_flush, s_ev, s_sub, s_enc, s_acq, s_rel, s_props) \
+// Each decoder type's shared entry points. H.264 also has parameter sets on its oldest two initializers.
+#define CV_FAMILY(tag, s_work, s_fin, s_reg, s_unreg, s_start, s_stop, s_flush, s_ev, s_sub, s_enc, s_acq, s_rel, s_props) \
     HLE_FORCE(s_work, "the host decoder needs no work memory", Result, h_cv_##tag##work, uint64_t *size, uint64_t *align, uint64_t bs, uint16_t w, uint16_t h) { (void)bs; (void)w; (void)h; *size = 0x1000; *align = 0x1000; return 0; } \
     HLE_FORCE(s_fin, "frees the host decoder", Result, h_cv_##tag##fin, void *t) { return cv_dec_fin(t); } \
     HLE_FORCE(s_reg, "a buffer of the host decoder, acquirable at once", Result, h_cv_##tag##reg, void *t, uint32_t i, void *pool, uint32_t pidx) { return cv_dec_reg(t, i, pool, pidx); } \
     HLE_FORCE(s_unreg, "the buffer leaves the host decoder", Result, h_cv_##tag##unreg, void *t, uint32_t i) { return cv_dec_unreg(t, i); } \
     HLE_FORCE(s_start, "the host decoder decodes on submission; ready for packets from here on", Result, h_cv_##tag##start, void *t) { return cv_dec_start(t); } \
-    HLE_FORCE(s_stop, "drops undelivered pictures", Result, h_cv_##tag##stop, void *t) { return cv_dec_reset(t, "stop"); } \
+    HLE_FORCE(s_stop, "drops undelivered pictures", Result, h_cv_##tag##stop, void *t) { return cv_dec_stop(t); } \
     HLE_FORCE(s_flush, "drops undelivered pictures", Result, h_cv_##tag##flush, void *t) { return cv_dec_reset(t, "flush"); } \
     HLE_FORCE(s_ev, "signalled while the host decoder takes packets", Result, h_cv_##tag##event, void **out, void *t) { return cv_dec_event(out, t); } \
     HLE_FORCE(s_sub, "decodes the packet on the submitting thread", Result, h_cv_##tag##submit, uint64_t *out, void *t, const void *data, uint64_t size, int64_t ts, bool eos) { return cv_dec_submit(out, t, data, size, ts, eos); } \
@@ -893,10 +992,13 @@ static Result cv_dec_encrypted(void) { static int once; if (!once++) LOG("[RED] 
     HLE_FORCE(s_acq, "the oldest acquirable buffer and its sync handle", Result, h_cv_##tag##acq, uint32_t *idx, cv_sync *sync, void *t) { return cv_dec_acq(idx, sync, t); } \
     HLE_FORCE(s_rel, "the buffer waits for the next picture and is acquirable again", void, h_cv_##tag##rel, void *t, uint32_t i, cv_sync sync) { cv_dec_rel(t, i, sync); } \
     HLE_FORCE(s_props, "the filled buffer's picture size, time and end of stream", Result, h_cv_##tag##props, uint16_t *w, uint16_t *h, uint16_t *cw, uint16_t *ch, int64_t *ts, bool *eos, void *t, uint32_t i) { return cv_dec_props(w, h, cw, ch, ts, eos, t, i); }
+#define CV_INIT(tag, codec, s_init, s_init2) \
+    HLE_FORCE(s_init, "decoded on the host", Result, h_cv_##tag##init, void *t, void *work, uint64_t wsize, uint64_t bs, uint16_t w, uint16_t h, uint32_t refs, uint32_t in, uint32_t out) { (void)work; (void)wsize; (void)bs; (void)refs; return cv_dec_init(__func__, t, codec, w, h, in, out, NULL, 0); } \
+    HLE_FORCE(s_init2, "decoded on the host", Result, h_cv_##tag##init2, void *t, uint64_t bs, uint16_t w, uint16_t h, uint32_t refs, uint32_t in, uint32_t out) { (void)bs; (void)refs; return cv_dec_init(__func__, t, codec, w, h, in, out, NULL, 0); }
 CV_INIT(vp9, CV_VP9,
     "_ZN2nn5codec20InitializeVp9DecoderEPNS0_14Vp9DecoderTypeEPvmmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatE",
     "_ZN2nn5codec20InitializeVp9DecoderEPNS0_14Vp9DecoderTypeEmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatE")
-CV_FAMILY(vp9, CV_VP9, "_ZN2nn5codec29CalculateVp9DecoderWorkBufferEPmS1_mtt",
+CV_FAMILY(vp9, "_ZN2nn5codec29CalculateVp9DecoderWorkBufferEPmS1_mtt",
     "_ZN2nn5codec18FinalizeVp9DecoderEPNS0_14Vp9DecoderTypeE", "_ZN2nn5codec24RegisterVp9DecoderBufferEPNS0_14Vp9DecoderTypeEjPNS0_25VideoDecoderImagePoolTypeEj",
     "_ZN2nn5codec26UnregisterVp9DecoderBufferEPNS0_14Vp9DecoderTypeEj", "_ZN2nn5codec15StartVp9DecoderEPNS0_14Vp9DecoderTypeE", "_ZN2nn5codec14StopVp9DecoderEPNS0_14Vp9DecoderTypeE",
     "_ZN2nn5codec15FlushVp9DecoderEPNS0_14Vp9DecoderTypeE", "_ZN2nn5codec33GetVp9DecoderSubmissionReadyEventEPPNS_2os15SystemEventTypeEPNS0_14Vp9DecoderTypeE",
@@ -907,7 +1009,7 @@ CV_FAMILY(vp9, CV_VP9, "_ZN2nn5codec29CalculateVp9DecoderWorkBufferEPmS1_mtt",
 CV_INIT(vp8, CV_VP8,
     "_ZN2nn5codec20InitializeVp8DecoderEPNS0_14Vp8DecoderTypeEPvmmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatE",
     "_ZN2nn5codec20InitializeVp8DecoderEPNS0_14Vp8DecoderTypeEmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatE")
-CV_FAMILY(vp8, CV_VP8, "_ZN2nn5codec29CalculateVp8DecoderWorkBufferEPmS1_mtt",
+CV_FAMILY(vp8, "_ZN2nn5codec29CalculateVp8DecoderWorkBufferEPmS1_mtt",
     "_ZN2nn5codec18FinalizeVp8DecoderEPNS0_14Vp8DecoderTypeE", "_ZN2nn5codec24RegisterVp8DecoderBufferEPNS0_14Vp8DecoderTypeEjPNS0_25VideoDecoderImagePoolTypeEj",
     "_ZN2nn5codec26UnregisterVp8DecoderBufferEPNS0_14Vp8DecoderTypeEj", "_ZN2nn5codec15StartVp8DecoderEPNS0_14Vp8DecoderTypeE", "_ZN2nn5codec14StopVp8DecoderEPNS0_14Vp8DecoderTypeE",
     "_ZN2nn5codec15FlushVp8DecoderEPNS0_14Vp8DecoderTypeE", "_ZN2nn5codec33GetVp8DecoderSubmissionReadyEventEPPNS_2os15SystemEventTypeEPNS0_14Vp8DecoderTypeE",
@@ -916,18 +1018,16 @@ CV_FAMILY(vp8, CV_VP8, "_ZN2nn5codec29CalculateVp8DecoderWorkBufferEPmS1_mtt",
     "_ZN2nn5codec29AcquireVp8DecoderOutputBufferEPjPNS_2gs16NativeSyncHandleEPNS0_14Vp8DecoderTypeE", "_ZN2nn5codec29ReleaseVp8DecoderOutputBufferEPNS0_14Vp8DecoderTypeEjNS_2gs16NativeSyncHandleE",
     "_ZN2nn5codec35GetVp8DecoderOutputBufferPropertiesEPtS1_S1_S1_PNS_8TimeSpanEPbPNS0_14Vp8DecoderTypeEj")
 // H.264: its Initialize overloads also take the stream's parameter sets (SPS / PPS, a pointer and a size), one of them an output mode too
-// The first two are the ones PRAGMATA's player calls (main+0x46d97e4 with work memory, +0x46d98fc without). It takes the parameter sets from the extractor's track configuration (Annex B, made
-// from the MP4's avcC box) and hands them over here only, not in its packets: dropped, no packet decoded ("AVC has no SPS / PPS")
 HLE_FORCE("_ZN2nn5codec21InitializeH264DecoderEPNS0_15H264DecoderTypeEPvmmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatEPKvm",
           "decoded on the host", Result, h_cv_h264init, void *t, void *work, uint64_t wsize, uint64_t bs, uint64_t w, uint64_t h, uint32_t refs, uint32_t in, uint64_t out,
-          const void *csd, uint64_t csd_n) {   // past the registers: 8-byte slots, as the SDK 22 forms below
-    (void)work; (void)wsize; (void)bs; (void)refs; return cv_dec_init(t, CV_H264, (uint16_t)w, (uint16_t)h, in, (uint32_t)out, csd, csd_n);
+          const void *csd, uint64_t csd_n) {
+    (void)work; (void)wsize; (void)bs; (void)refs; return cv_dec_init(__func__, t, CV_H264, (uint16_t)w, (uint16_t)h, in, (uint32_t)out, csd, csd_n);
 }
 HLE_FORCE("_ZN2nn5codec21InitializeH264DecoderEPNS0_15H264DecoderTypeEmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatEPKvm",
           "decoded on the host", Result, h_cv_h264init2, void *t, uint64_t bs, uint64_t w, uint64_t h, uint32_t refs, uint32_t in, uint32_t out, const void *csd, uint64_t csd_n) {
-    (void)bs; (void)refs; return cv_dec_init(t, CV_H264, (uint16_t)w, (uint16_t)h, in, out, csd, csd_n);
+    (void)bs; (void)refs; return cv_dec_init(__func__, t, CV_H264, (uint16_t)w, (uint16_t)h, in, out, csd, csd_n);
 }
-CV_FAMILY(h264, CV_H264, "_ZN2nn5codec30CalculateH264DecoderWorkBufferEPmS1_mtt",
+CV_FAMILY(h264, "_ZN2nn5codec30CalculateH264DecoderWorkBufferEPmS1_mtt",
     "_ZN2nn5codec19FinalizeH264DecoderEPNS0_15H264DecoderTypeE", "_ZN2nn5codec25RegisterH264DecoderBufferEPNS0_15H264DecoderTypeEjPNS0_25VideoDecoderImagePoolTypeEj",
     "_ZN2nn5codec27UnregisterH264DecoderBufferEPNS0_15H264DecoderTypeEj", "_ZN2nn5codec16StartH264DecoderEPNS0_15H264DecoderTypeE", "_ZN2nn5codec15StopH264DecoderEPNS0_15H264DecoderTypeE",
     "_ZN2nn5codec16FlushH264DecoderEPNS0_15H264DecoderTypeE", "_ZN2nn5codec34GetH264DecoderSubmissionReadyEventEPPNS_2os15SystemEventTypeEPNS0_15H264DecoderTypeE",
@@ -938,7 +1038,7 @@ CV_FAMILY(h264, CV_H264, "_ZN2nn5codec30CalculateH264DecoderWorkBufferEPmS1_mtt"
 CV_INIT(av1, CV_AV1,
     "_ZN2nn5codec20InitializeAv1DecoderEPNS0_14Av1DecoderTypeEPvmmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatE",
     "_ZN2nn5codec20InitializeAv1DecoderEPNS0_14Av1DecoderTypeEmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatE")
-CV_FAMILY(av1, CV_AV1, "_ZN2nn5codec29CalculateAv1DecoderWorkBufferEPmS1_mtt",
+CV_FAMILY(av1, "_ZN2nn5codec29CalculateAv1DecoderWorkBufferEPmS1_mtt",
     "_ZN2nn5codec18FinalizeAv1DecoderEPNS0_14Av1DecoderTypeE", "_ZN2nn5codec24RegisterAv1DecoderBufferEPNS0_14Av1DecoderTypeEjPNS0_25VideoDecoderImagePoolTypeEj",
     "_ZN2nn5codec26UnregisterAv1DecoderBufferEPNS0_14Av1DecoderTypeEj", "_ZN2nn5codec15StartAv1DecoderEPNS0_14Av1DecoderTypeE", "_ZN2nn5codec14StopAv1DecoderEPNS0_14Av1DecoderTypeE",
     "_ZN2nn5codec15FlushAv1DecoderEPNS0_14Av1DecoderTypeE", "_ZN2nn5codec33GetAv1DecoderSubmissionReadyEventEPPNS_2os15SystemEventTypeEPNS0_14Av1DecoderTypeE",
@@ -946,18 +1046,19 @@ CV_FAMILY(av1, CV_AV1, "_ZN2nn5codec29CalculateAv1DecoderWorkBufferEPmS1_mtt",
     "_ZN2nn5codec36SubmitEncryptedAv1DecoderInputBufferEPmPNS0_14Av1DecoderTypeEPKNS0_18EncryptionPropertyEPKvmNS_8TimeSpanEb",
     "_ZN2nn5codec29AcquireAv1DecoderOutputBufferEPjPNS_2gs16NativeSyncHandleEPNS0_14Av1DecoderTypeE", "_ZN2nn5codec29ReleaseAv1DecoderOutputBufferEPNS0_14Av1DecoderTypeEjNS_2gs16NativeSyncHandleE",
     "_ZN2nn5codec35GetAv1DecoderOutputBufferPropertiesEPtS1_S1_S1_PNS_8TimeSpanEPbPNS0_14Av1DecoderTypeEj")
+#undef CV_INIT
 #undef CV_FAMILY
 #undef CV_INIT
 HLE_FORCE("_ZN2nn5codec21InitializeH264DecoderEPNS0_15H264DecoderTypeEPvmmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatENS0_22VideoDecoderOutputModeEPKvm",
           "decoded with VideoToolbox on the host", Result, h_cv_h264init3, void *t, void *work, uint64_t wsize, uint64_t bs, uint64_t w, uint64_t h, uint32_t refs, uint32_t in, uint64_t out,
           uint64_t mode, const void *csd, uint64_t csd_n) {   // past the registers: 8-byte slots, as the SDK 22 forms below
-    (void)work; (void)wsize; (void)bs; (void)refs; (void)mode; return cv_dec_init(t, CV_H264, (uint16_t)w, (uint16_t)h, in, (uint32_t)out, csd, csd_n);
+    (void)work; (void)wsize; (void)bs; (void)refs; (void)mode; return cv_dec_init(__func__, t, CV_H264, (uint16_t)w, (uint16_t)h, in, (uint32_t)out, csd, csd_n);
 }
 // SDK 22's forms of the entry points (the movie module's), for every codec. ByTransferMemory has ten arguments and ByRemoteMemory eight (H.264 two more: the parameter sets): past the eight registers
 // the guest's AAPCS64 gives each its own 8-byte slot where Apple's arm64 packs them, so those are declared 64 bits wide; the 16-bit size arguments are masked, as the guest does not extend them
 #define CV_SDK22(tag, codec, s_tm, s_rm, s_ev) \
-    HLE_FORCE(s_tm, "decoded on the host", Result, h_cv_##tag##tm, void *t, void *work, uint64_t wsize, uint64_t bs, uint64_t w, uint64_t h, uint32_t refs, uint32_t in, uint64_t out, uint64_t mode) { (void)work; (void)wsize; (void)bs; (void)refs; (void)mode; return cv_dec_init(t, codec, (uint16_t)w, (uint16_t)h, in, (uint32_t)out, NULL, 0); } \
-    HLE_FORCE(s_rm, "decoded on the host", Result, h_cv_##tag##rm, void *t, uint64_t bs, uint64_t w, uint64_t h, uint32_t refs, uint32_t in, uint32_t out, uint32_t mode) { (void)bs; (void)refs; (void)mode; return cv_dec_init(t, codec, (uint16_t)w, (uint16_t)h, in, out, NULL, 0); } \
+    HLE_FORCE(s_tm, "decoded on the host", Result, h_cv_##tag##tm, void *t, void *work, uint64_t wsize, uint64_t bs, uint64_t w, uint64_t h, uint32_t refs, uint32_t in, uint64_t out, uint64_t mode) { (void)work; (void)wsize; (void)bs; (void)refs; (void)mode; return cv_dec_init(__func__, t, codec, (uint16_t)w, (uint16_t)h, in, (uint32_t)out, NULL, 0); } \
+    HLE_FORCE(s_rm, "decoded on the host", Result, h_cv_##tag##rm, void *t, uint64_t bs, uint64_t w, uint64_t h, uint32_t refs, uint32_t in, uint32_t out, uint32_t mode) { (void)bs; (void)refs; (void)mode; return cv_dec_init(__func__, t, codec, (uint16_t)w, (uint16_t)h, in, out, NULL, 0); } \
     HLE_FORCE(s_ev, "signalled while the host decoder takes packets", void *, h_cv_##tag##ev22, void *t) { cv_dec *d = cv_of(t); return d ? d->event : NULL; }
 CV_SDK22(vp9, CV_VP9, "_ZN2nn5codec36InitializeVp9DecoderByTransferMemoryEPNS0_14Vp9DecoderTypeEPvmmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatENS0_22VideoDecoderOutputModeE",
     "_ZN2nn5codec34InitializeVp9DecoderByRemoteMemoryEPNS0_14Vp9DecoderTypeEmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatENS0_22VideoDecoderOutputModeE",
@@ -971,11 +1072,11 @@ CV_SDK22(av1, CV_AV1, "_ZN2nn5codec36InitializeAv1DecoderByTransferMemoryEPNS0_1
 #undef CV_SDK22
 HLE_FORCE("_ZN2nn5codec37InitializeH264DecoderByTransferMemoryEPNS0_15H264DecoderTypeEPvmmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatENS0_22VideoDecoderOutputModeEPKvm",
           "decoded with VideoToolbox on the host", Result, h_cv_h264tm, void *t, void *work, uint64_t wsize, uint64_t bs, uint64_t w, uint64_t h, uint32_t refs, uint32_t in, uint64_t out, uint64_t mode, const void *csd, uint64_t csd_n) {
-    (void)work; (void)wsize; (void)bs; (void)refs; (void)mode; return cv_dec_init(t, CV_H264, (uint16_t)w, (uint16_t)h, in, (uint32_t)out, csd, csd_n);
+    (void)work; (void)wsize; (void)bs; (void)refs; (void)mode; return cv_dec_init(__func__, t, CV_H264, (uint16_t)w, (uint16_t)h, in, (uint32_t)out, csd, csd_n);
 }
 HLE_FORCE("_ZN2nn5codec35InitializeH264DecoderByRemoteMemoryEPNS0_15H264DecoderTypeEmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatENS0_22VideoDecoderOutputModeEPKvm",
           "decoded with VideoToolbox on the host", Result, h_cv_h264rm, void *t, uint64_t bs, uint64_t w, uint64_t h, uint32_t refs, uint32_t in, uint32_t out, uint32_t mode, const void *csd, uint64_t csd_n) {
-    (void)bs; (void)refs; (void)mode; return cv_dec_init(t, CV_H264, (uint16_t)w, (uint16_t)h, in, out, csd, csd_n);
+    (void)bs; (void)refs; (void)mode; return cv_dec_init(__func__, t, CV_H264, (uint16_t)w, (uint16_t)h, in, out, csd, csd_n);
 }
 HLE_FORCE("_ZN2nn5codec34GetH264DecoderSubmissionReadyEventEPNS0_15H264DecoderTypeE", "signalled while the host decoder takes packets", void *, h_cv_h264ev22, void *t) { cv_dec *d = cv_of(t); return d ? d->event : NULL; }
 // SDK 19's forms (Mario Kart World's base game, SDK 19.3.3 Ounce, whose movie player is in main). Initialize by remote memory takes two sizes before the picture size (`mmttj`), eight
@@ -985,7 +1086,7 @@ HLE_FORCE("_ZN2nn5codec34GetH264DecoderSubmissionReadyEventEPNS0_15H264DecoderTy
 // output formats (sdk+0x2c6040); the game picks one of the two per decoder (main+0x19e7860)
 #define CV_SDK19(tag, codec, s_rm, s_props) \
     HLE_FORCE(s_rm, "decoded on the host", Result, h_cv_##tag##rm19, void *t, uint64_t bs, uint64_t mem, uint64_t w, uint64_t h, uint32_t refs, uint32_t in, uint32_t out) { \
-        (void)bs; (void)mem; (void)refs; return cv_dec_init(t, codec, (uint16_t)w, (uint16_t)h, in, out, NULL, 0); } \
+        (void)bs; (void)mem; (void)refs; return cv_dec_init(__func__, t, codec, (uint16_t)w, (uint16_t)h, in, out, NULL, 0); } \
     HLE_FORCE(s_props, "the filled buffer's picture size, time and end of stream; colour space 0", Result, h_cv_##tag##props19, uint16_t *w, uint16_t *h, uint16_t *cw, uint16_t *ch, uint32_t *cs, \
               int64_t *ts, bool *eos, void *t, uint64_t i) { *cs = 0; return cv_dec_props(w, h, cw, ch, ts, eos, t, (uint32_t)i); }
 CV_SDK19(vp9, CV_VP9, "_ZN2nn5codec20InitializeVp9DecoderEPNS0_14Vp9DecoderTypeEmmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatE",
@@ -997,7 +1098,7 @@ CV_SDK19(av1, CV_AV1, "_ZN2nn5codec20InitializeAv1DecoderEPNS0_14Av1DecoderTypeE
 #undef CV_SDK19
 HLE_FORCE("_ZN2nn5codec21InitializeH264DecoderEPNS0_15H264DecoderTypeEmmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatEPKvm",
           "decoded with VideoToolbox on the host", Result, h_cv_h264rm19, void *t, uint64_t bs, uint64_t mem, uint64_t w, uint64_t h, uint32_t refs, uint32_t in, uint32_t out, const void *csd, uint64_t csd_n) {
-    (void)bs; (void)mem; (void)refs; return cv_dec_init(t, CV_H264, (uint16_t)w, (uint16_t)h, in, out, csd, csd_n);
+    (void)bs; (void)mem; (void)refs; return cv_dec_init(__func__, t, CV_H264, (uint16_t)w, (uint16_t)h, in, out, csd, csd_n);
 }
 HLE_FORCE("_ZN2nn5codec36GetH264DecoderOutputBufferPropertiesEPtS1_S1_S1_PNS_5movie10ColorSpaceEPNS_8TimeSpanEPbPNS0_15H264DecoderTypeEj",
           "the filled buffer's picture size, time and end of stream; colour space 0", Result, h_cv_h264props19, uint16_t *w, uint16_t *h, uint16_t *cw, uint16_t *ch, uint32_t *cs, int64_t *ts, bool *eos,
@@ -1010,14 +1111,13 @@ HLE_FORCE("_ZN2nn5codec3sdk34MakeDecodeImagePreferenceForCompatEttNS0_24VideoDec
 static bool sync_reached(const cv_sync *s) {
     if (s->magic == DM_SYNC_NEVER) return false;   // GameChat's camera pictures: no camera (hle_misc.c)
     if (s->magic != CV_SYNC) { static int once; if (!once++ && (s->magic || s->dec)) LOG("[RED] nn::codec: a sync handle the host did not make (%#x): signalled", s->magic); return true; }
-    if (!s->gen) return true;
     pthread_mutex_lock(&g_cv_mu);   // held until the decoder's lock is: FinalizeVp9Decoder cannot free it in between
-    cv_dec *d = s->dec && s->dec <= 16 ? g_cv[s->dec - 1] : NULL;
+    cv_dec *d = s->dec && s->dec <= CV_DECS ? g_cv[s->dec - 1] : NULL;
     bool r = true;
     if (d && s->idx < CV_BUFS) {
         pthread_mutex_lock(&d->mu);
         // Release clears the current picture's properties; earlier completed fences stay signalled.
-        r = d->buf[s->idx].filled_gen >= s->gen;
+        r = d->buf[s->idx].filled_gen >= s->gen && !(d->buf[s->idx].first && !s->gen);   // first: spt_first
         if (!r && cv_stat_on()) d->st.none++;
         pthread_mutex_unlock(&d->mu);
     }
@@ -1028,12 +1128,34 @@ HLE_FORCE("_ZN2nn2gs17TryWaitNativeSyncERKNS0_16NativeSyncHandleE", "decoder syn
     return sync_reached(s);
 }
 HLE_FORCE("_ZN2nn6syncpt3sdk20CreateSyncPointEventEPNS1_18SyncPointEventTypeE", "a host-bound SystemEvent inside the event type", Result, h_spt_create, void *e) {
-    memset(e, 0, 0x58); hle_bind_system_event(e, 0); SPT(e)->magic = CV_SYNC;
+    if (!g_is_arm32) memset(e, 0, 0x58);
+    hle_bind_system_event(e, 0); SPT(e)->magic = CV_SYNC;
     return 0;
 }
 HLE_FORCE("_ZN2nn6syncpt3sdk25InitializeMultiWaitHolderEPNS_2os19MultiWaitHolderTypeEPNS1_18SyncPointEventTypeE", "links the event's SystemEvent", void, h_spt_holder, void *holder, void *e) {
-    static void (*init)(void *, void *); if (!init && !(init = guest_sym("_ZN2nn2os25InitializeMultiWaitHolderEPNS0_19MultiWaitHolderTypeEPNS0_15SystemEventTypeE"))) die("nn::os::InitializeMultiWaitHolder(SystemEventType) missing");
-    init(holder, e);
+    static void *init; if (!init && !(init = guest_sym("_ZN2nn2os25InitializeMultiWaitHolderEPNS0_19MultiWaitHolderTypeEPNS0_15SystemEventTypeE"))) die("nn::os::InitializeMultiWaitHolder(SystemEventType) missing");
+    guest_call(init, GUEST_P(holder), GUEST_P(e), 0, 0);
+}
+// A client that asks for an event on a buffer it registered and never released is told when the first picture is in it, as if it had released the buffer. Signalled at once, the
+// event woke the worker of nn::movie's player (built into the game) for an empty buffer. It gives that back only while the player is not started; if Start came first it read the
+// picture's properties instead, kept 3604 as the player's error and the game went on with a null picture (Kirby Air Riders 1.3.3 main+0xc5f09c, main+0xc624d8: once in three
+// starts on the Thor). The worker holds the lock Submit needs, so cv_first_fill cannot wait for a picture there. A client that polls the handle and asks for no event sees it
+// reached, as before. DM_CODEC_FIRST_EVENT=0: signalled at once, as before
+static void spt_first(const cv_sync *s) {
+    static int on = -1; if (on < 0) { const char *e = getenv("DM_CODEC_FIRST_EVENT"); on = !(e && *e == '0'); }
+    if (!on || s->magic != CV_SYNC || s->gen || !s->dec || s->dec > CV_DECS || s->idx >= CV_BUFS) return;
+    pthread_mutex_lock(&g_cv_mu);
+    cv_dec *d = g_cv[s->dec - 1];
+    if (d) {
+        pthread_mutex_lock(&d->mu);
+        typeof(d->buf[0]) *b = &d->buf[s->idx];
+        if (b->reg && !b->gen && !b->filled && !b->first && !d->stopped && d->pcount < CV_BUFS) {
+            b->first = 1; d->pend[(d->phead + d->pcount) % CV_BUFS] = s->idx; d->pcount++;
+            drain(d, 0);
+        }
+        pthread_mutex_unlock(&d->mu);
+    }
+    pthread_mutex_unlock(&g_cv_mu);
 }
 HLE_FORCE("_ZN2nn6syncpt3sdk21RequestSyncPointEventEPNS1_18SyncPointEventTypeERKNS1_15SyncPointHandleE", "signalled when the decoder fills the awaited buffer",
           Result, h_spt_request, void *e, const cv_sync *s) {
@@ -1041,6 +1163,7 @@ HLE_FORCE("_ZN2nn6syncpt3sdk21RequestSyncPointEventEPNS1_18SyncPointEventTypeERK
     SPT(e)->want = *s; SPT(e)->armed = 1;
     pthread_mutex_lock(&g_spt_mu); int k = 0; while (k < 64 && g_spt[k]) k++; if (k < 64) g_spt[k] = e; pthread_mutex_unlock(&g_spt_mu);
     if (k == 64) { LOG("[RED] nn::syncpt: more than 64 armed events: signalled at once"); hle_signal_system_event(e); return 0; }
+    spt_first(s);
     if (sync_reached(s)) { spt_unarm(e); hle_signal_system_event(e); }
     return 0;
 }
@@ -1048,11 +1171,12 @@ HLE_FORCE("_ZN2nn6syncpt3sdk20CancelSyncPointEventEPNS1_18SyncPointEventTypeE", 
 // Whether the awaited picture is in its buffer: the event's SystemEvent is signalled (manual clear, so the look leaves it signalled). Mario Kart World's base game asks it before each
 // request (main+0x19e779c, SDK 19.3.3); the SDK's own went through the same null table as CreateSyncPointEvent (pc 0)
 HLE_FORCE("_ZN2nn6syncpt3sdk21TryWaitSyncPointEventEPKNS1_18SyncPointEventTypeE", "the event's SystemEvent is signalled", bool, h_spt_trywait, const void *e) {
-    static uint32_t (*tw)(void *); if (!tw && !(tw = guest_sym("_ZN2nn2os18TryWaitSystemEventEPNS0_15SystemEventTypeE"))) die("nn::os::TryWaitSystemEvent missing");
-    return (tw((void *)e) & 0xff) != 0;
+    static void *tw; if (!tw && !(tw = guest_sym("_ZN2nn2os18TryWaitSystemEventEPNS0_15SystemEventTypeE"))) die("nn::os::TryWaitSystemEvent missing");
+    return (guest_call(tw, GUEST_P(e), 0, 0, 0) & 0xff) != 0;
 }
 HLE_FORCE("_ZN2nn6syncpt3sdk21DestroySyncPointEventEPNS1_18SyncPointEventTypeE", "destroys the event's SystemEvent", void, h_spt_destroy, void *e) {
     spt_unarm(e);
-    static void (*destroy)(void *); if (!destroy && !(destroy = guest_sym("_ZN2nn2os18DestroySystemEventEPNS0_15SystemEventTypeE"))) die("nn::os::DestroySystemEvent missing");
-    destroy(e); SPT(e)->magic = 0;
+    static void *destroy; if (!destroy && !(destroy = guest_sym("_ZN2nn2os18DestroySystemEventEPNS0_15SystemEventTypeE"))) die("nn::os::DestroySystemEvent missing");
+    guest_call(destroy, GUEST_P(e), 0, 0, 0); SPT(e)->magic = 0;
+    if (g_is_arm32) free(objmap_del(e));
 }

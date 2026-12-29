@@ -1,6 +1,7 @@
 // Miscellaneous service layer: add-on content / shop / error applet / profanity filter / server name resolution / parental controls / software keyboard.
 // On the real device each goes through IPC or a system applet; the host gives results as single-player offline. Pure-computation SDK parts (hash, util, software Opus) are not taken over, the original implementation is used directly.
 #include "hle.h"
+#include "arm32_hooks.h"
 #include "hle_coop.h"
 #include <dirent.h>
 #include <pthread.h>
@@ -104,32 +105,37 @@ HLE_FORCE("_ZN2nn2ec28ShowShopConsumableItemDetailERKNS0_12ConsumableIdENS0_5NsU
 HLE_FORCE("_ZN2nn2ec28ShowShopConsumableItemDetailERKNS0_12ConsumableIdENS0_5NsUidERKNS_7account10UserHandleE", "shop applet, out of scope; cut: no-op", void, h_ec_ConsDet4, void) { DM_APPLET("shop"); LOGQ(hle, "ec::ShowShopConsumableItemDetail (cut): the host has no shop"); }
 HLE_FORCE("_ZN2nn2ec27ShowShopSubscriptionDetailsERKNS0_8CourseIdENS0_5NsUidERKNS_7account10UserHandleE", "shop applet, out of scope; cut: no-op", void, h_ec_SubDet, void) { DM_APPLET("shop"); LOGQ(hle, "ec::ShowShopSubscriptionDetails (cut): the host has no shop"); }
 // The shop service accessor (Unreal's online subsystem, DRAGON QUEST XI S: FOnlineSubsystemSwitch::Init calls InitializeForShopServiceAccessors, whose SDK version connects to the ec service:
-// an abort in sm::Initialize at the start of nnMain). The library init succeeds with nothing to set up; an accessor never initializes, so no request is ever sent. The accessor and its async
-// response are stubbed whole: the SDK's destructor calls Finalize and aborts unless it succeeds. A response is complete at once and holds nothing
+// an abort in sm::Initialize at the start of nnMain). On a console the library init and an accessor's Initialize only make local objects, so both succeed offline (Minecraft Dungeons II ends
+// itself when Initialize fails); the network is first needed by Request, which fails with the SDK's "internet request not accepted". The accessor and its async response are stubbed whole:
+// the SDK's destructor calls Finalize and aborts unless it succeeds. The host keeps whether an accessor is initialized in objmap. A response is complete at once and holds nothing
+#define RES_EC_NO_INTERNET 0x70a4u     // module 164, description 56
+#define RES_EC_NO_REQUEST 0x190a4u     // module 164, description 200: a response no request was attached to
 HLE_FORCE("_ZN2nn2ec33InitializeForShopServiceAccessorsEPvm", "shop service accessors' library init (ec service); offline, nothing to set up", Result, h_ec_InitSsa, void *mem, size_t n) { (void)mem; (void)n; return RES_OK; }
-HLE_FORCE("_ZN2nn2ec19ShopServiceAccessorC1Ev", "shop service accessor: no session (cut)", void, h_ec_SsaCtor, void *self) { (void)self; }
-HLE_FORCE("_ZN2nn2ec19ShopServiceAccessorD1Ev", "shop service accessor: no session to close (cut)", void, h_ec_SsaDtor, void *self) { (void)self; }
-HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor10InitializeERKNS0_11ShopServiceE", "shop service accessor: the shop is unavailable offline (cut)", Result, h_ec_SsaInit, void *self, const void *svc) { (void)self; (void)svc; return RES_FAIL; }
+HLE_FORCE("_ZN2nn2ec19ShopServiceAccessorC1Ev", "shop service accessor: not initialized yet", void, h_ec_SsaCtor, void *self) { objmap_del(self); }
+HLE_FORCE("_ZN2nn2ec19ShopServiceAccessorD1Ev", "shop service accessor: no session to close", void, h_ec_SsaDtor, void *self) { objmap_del(self); }
+HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor10InitializeERKNS0_11ShopServiceE", "shop service accessor: a local object, succeeds offline", Result, h_ec_SsaInit, void *self, const void *svc) { (void)svc; objmap_put(self, self); return RES_OK; }
+HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor8FinalizeEv", "shop service accessor: no session to close", Result, h_ec_SsaFini, void *self) { objmap_del(self); return RES_OK; }
+HLE_FORCE("_ZNK2nn2ec19ShopServiceAccessor11IsAvailableEv", "shop service accessor: whether it is initialized", unsigned, h_ec_SsaAvail, const void *self) { return objmap_get(self) != NULL; }
 HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor7RequestEPNS1_13AsyncResponseERKNS_7account3UidENS0_11ShopService6MethodEPKcRKNS1_8PostDataENS_8TimeSpanE", "shop request: never sent (cut)",
           Result, h_ec_SsaRequest, void *self, void *resp, const void *uid, int method, const char *path, const void *post, int64_t timeout) {
-    (void)self; (void)resp; (void)uid; (void)method; (void)path; (void)post; (void)timeout; return RES_FAIL;
+    (void)self; (void)resp; (void)uid; (void)method; (void)path; (void)post; (void)timeout; return RES_EC_NO_INTERNET;
 }
 HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor13AsyncResponseC1Ev", "shop async response: no request (cut)", void, h_ec_ArCtor, void *self) { (void)self; }
 HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor13AsyncResponseD1Ev", "shop async response: nothing to detach (cut)", void, h_ec_ArDtor, void *self) { (void)self; }
 HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor13AsyncResponse7TryWaitEv", "shop async response: complete at once (cut)", unsigned, h_ec_ArTryWait, void *self) { (void)self; return 1; }
-HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor13AsyncResponse7GetSizeEPm", "shop async response: no data (cut)", Result, h_ec_ArGetSize, void *self, size_t *n) { (void)self; if (n) *n = 0; return RES_FAIL; }
-HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor13AsyncResponse3GetEPvm", "shop async response: no data (cut)", Result, h_ec_ArGet, void *self, void *buf, size_t n) { (void)self; (void)buf; (void)n; return RES_FAIL; }
+HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor13AsyncResponse7GetSizeEPm", "shop async response: no data (cut)", Result, h_ec_ArGetSize, void *self, size_t *n) { (void)self; if (n) *n = 0; return RES_EC_NO_REQUEST; }
+HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor13AsyncResponse3GetEPvm", "shop async response: no data (cut)", Result, h_ec_ArGet, void *self, void *buf, size_t n) { (void)self; (void)buf; (void)n; return RES_EC_NO_REQUEST; }
 // DRAGON QUEST VII Reimagined (Unreal Engine 4.27) also imports these three: the library's finalize (its SDK version closes the ec session the init never opened) and two response calls
 HLE_FORCE("_ZN2nn2ec31FinalizeForShopServiceAccessorsEv", "shop service accessors' library finalize: nothing was set up", void, h_ec_FinSsa, void) {}
 HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor13AsyncResponse6CancelEv", "shop async response: nothing to cancel (cut)", void, h_ec_ArCancel, void *self) { (void)self; }
+HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor13AsyncResponse8FinalizeEv", "shop async response: nothing to finalize (cut)", void, h_ec_ArFini, void *self) { (void)self; }
+HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor13AsyncResponse4WaitEv", "shop async response: complete at once (cut)", void, h_ec_ArWait, void *self) { (void)self; }
+static _Alignas(16) uint8_t g_ec_done[0x100];
+HLE_FORCE("_ZN2nn2ec19ShopServiceAccessor13AsyncResponse8GetEventEv", "shop async response: its event, already signalled (cut)", void *, h_ec_ArEvent, void *self) { (void)self; hle_signal_system_event(g_ec_done); return g_ec_done; }
 HLE_FORCE("_ZNK2nn2ec19ShopServiceAccessor13AsyncResponse12GetErrorCodeEv", "shop async response: no error code (cut)", uint64_t, h_ec_ArErr, const void *self) { (void)self; return 0; }
 // The "add-on content lost" error screen is an applet too: logged only
 HLE_FORCE("_ZN2nn3aoc25ShowAddOnContentLostErrorEPKii", "add-on content lost error applet; the host only logs it", void, h_aoc_LostErr, const int *idx, int n) { DM_APPLET("error"); (void)idx; LOG("aoc::ShowAddOnContentLostError (%d entries) (cut)", n); }
 
-// ---------- err error applet: printed by the host ----------
-HLE_FORCE("_ZN2nn3err9ShowErrorENS_6ResultE", "error display applet; the host prints the module / description number", void, h_err_ShowError, Result r) { DM_APPLET("error");
-    LOG("err::ShowError Result=%#x (module %u, description %u)", r, r & 0x1ff, (r >> 9) & 0x1fff);
-}
 
 // ---------- ngc profanity filter: the word list is in a system data save (mounted via IPC); single-player has no text visible to others, always judged as no profanity ----------
 // The class is polymorphic, and games call it through its vtable too: Monster Hunter Rise checks the hunter's name with slot 8, MaskProfanityWordsInText(int *, char16_t *, uint32_t)
@@ -165,11 +171,16 @@ static void *ngc_vtable(void) {
     return &vt[2];
 }
 HLE_FORCE("_ZN2nn3ngc15ProfanityFilterC1Ev", "profanity filter, the word list is in a system save; the host builds none and gives the object a host vtable", void, h_ngc_Ctor, void *self) {
+    if (g_is_arm32) {   // the SDK's own table: the loader has bound its slots to the host's versions by name, and the destructors that are left only free
+        uint8_t *t = guest_sym("_ZTVN2nn3ngc15ProfanityFilterE");
+        if (t && self) *(uint32_t *)self = arm32_addr(t) + 8;
+        return;
+    }
     void *vt = ngc_vtable(); if (vt && self) memcpy(self, &vt, sizeof vt);
 }
 HLE_FORCE("_ZN2nn3ngc15ProfanityFilterD1Ev", "profanity filter", void, h_ngc_Dtor, void *self) { (void)self; }
 HLE_FORCE("_ZN2nn3ngc15ProfanityFilter10InitializeEPvm", "profanity filter init; the host has no word list", Result, h_ngc_Init, void *self, void *work, uint64_t sz) { (void)self; (void)work; (void)sz; return RES_OK; }
-HLE_FORCE("_ZN2nn3ngc15ProfanityFilter17GetContentVersionEv", "word list version; the host returns 0", uint32_t, h_ngc_Ver, void *self) { (void)self; return 0; }
+HLE_FORCE("_ZN2nn3ngc15ProfanityFilter17GetContentVersionEv", "word list version; not 0, which says there is no list (Story of Seasons)", uint32_t, h_ngc_Ver, void *self) { (void)self; return 1; }
 HLE_FORCE("_ZN2nn3ngc15ProfanityFilter19CheckProfanityWordsEPjjPPKcm", "profanity check; never a hit", Result, h_ngc_Check, void *self, uint32_t *masks, uint32_t pat, const char **words, uint64_t n) {
     (void)self; (void)pat; (void)words;
     for (uint64_t i = 0; i < n; i++) masks[i] = 0;
@@ -224,12 +235,13 @@ static uint8_t g_stpl_ev[0x80] __attribute__((aligned(16)));
 HLE_FORCE("_ZN2nn10streamplay30GetConnectionStateChangedEventEv", "streamplay connection state event: bound, never signaled", void *, h_stpl_ConnEv, void) {
     hle_bind_system_event(g_stpl_ev, 0); return g_stpl_ev; }
 HLE_FORCE("_ZN2nn10streamplay18GetConnectionStateEPNS0_15ConnectionStateE", "streamplay connection state: not connected (0)", void, h_stpl_ConnState, uint32_t *s) { *s = 0; }
-static _Atomic uint32_t g_stpl_styles, g_stpl_hold;
+static _Atomic uint32_t g_stpl_styles, g_stpl_hold, g_stpl_hid;
 HLE_FORCE("_ZN2nn10streamplay29SetSupportedGuestNpadStyleSetENS_4util10BitFlagSetILi32ENS_3hid12NpadStyleTagEEE", "guest pad styles: kept for the getter", void, h_stpl_SetStyles, uint32_t s) { g_stpl_styles = s; }
 HLE_FORCE("_ZN2nn10streamplay29GetSupportedGuestNpadStyleSetEv", "guest pad styles: what the game set", uint32_t, h_stpl_GetStyles, void) { return g_stpl_styles; }
 HLE_FORCE("_ZN2nn10streamplay23SetGuestNpadJoyHoldTypeENS_3hid15NpadJoyHoldTypeE", "guest Joy-Con hold type: kept for the getter", void, h_stpl_SetHold, uint32_t t) { g_stpl_hold = t; }
 HLE_FORCE("_ZN2nn10streamplay23GetGuestNpadJoyHoldTypeEv", "guest Joy-Con hold type: what the game set", uint32_t, h_stpl_GetHold, void) { return g_stpl_hold; }
-HLE_FORCE("_ZN2nn10streamplay25SetSupportedHidFeatureSetENS_4util10BitFlagSetILi32ENS0_13HidFeatureTagEEE", "guest hid features: no guest", void, h_stpl_HidFeat, uint32_t s) { (void)s; }
+HLE_FORCE("_ZN2nn10streamplay25SetSupportedHidFeatureSetENS_4util10BitFlagSetILi32ENS0_13HidFeatureTagEEE", "guest hid features: kept for the getter", void, h_stpl_HidFeat, uint32_t s) { g_stpl_hid = s; }
+HLE_FORCE("_ZN2nn10streamplay25GetSupportedHidFeatureSetEv", "guest hid features: what the game set", uint32_t, h_stpl_GetHidFeat, void) { return g_stpl_hid; }
 HLE_FORCE("_ZN2nn10streamplay19GetGuestPadStyleSetERKNS0_10GuestPadIdE", "guest pad style: none (no guest)", uint32_t, h_stpl_PadStyle, const void *id) { (void)id; return 0; }
 #define STPL_PAD(mangled, cname) HLE_FORCE(mangled, "guest pad states: none (no guest)", int, cname, void *out, int n, const void *id) { (void)out; (void)n; (void)id; return 0; }
 STPL_PAD("_ZN2nn10streamplay17GetGuestPadStatesEPNS0_13GuestPadStateINS_3hid16NpadFullKeyStateEEEiRKNS0_10GuestPadIdE", h_stpl_PadFull)
@@ -273,24 +285,20 @@ HLE_FORCE("_ZN2nn4chat44EndFullScreenWithLocalCameraAvailableSectionEv", "GameCh
 typedef struct { uint64_t a, b; } chat_uid_t;   // nn::account::Uid, returned in two registers
 HLE_FORCE("_ZN2nn4chat14GetChattingUidEv", "GameChat: the chatting user; nobody (a zero Uid)", chat_uid_t, h_chat_ChattingUid, void) { return (chat_uid_t){0, 0}; }
 HLE_FORCE("_ZN2nn4chat28ShowLocalCameraConfigurationENS0_25CameraImageProcessingModeE", "GameChat camera configuration applet: not shown", Result, h_chat_ShowCamCfg2, int mode) { (void)mode; return RES_OK; }
-// Animal Crossing: New Horizons (Switch 2) binds the local camera's mode event at boot (sdk+0x631f48 read the null service object, from main+0x16ab0d8).
-// CameraImageProcessingMode is a 1-byte enum (SDK 20 / 21 IPC clients store it with strb).
-HLE_FORCE("_ZN2nn4chat50AttachToLocalCameraImageProcessingModeChangedEventEPNS_2os11SystemEventE", "GameChat local camera mode event: bound, never signaled (no camera)", Result, h_chat_CamModeEvent,
-          void *ev) { hle_bind_system_event(ev, 0); return RES_OK; }
-HLE_FORCE("_ZN2nn4chat33GetLocalCameraImageProcessingModeEPNS0_25CameraImageProcessingModeE", "GameChat local camera image processing mode: the default", Result, h_chat_LocalCamMode,
-          uint8_t *mode) { if (mode) *mode = 0; return RES_OK; }
-// Super Mario Party Jamboree's Switch 2 program binds the zoom event at boot (sdk+0x639208 read the null service object, from main+0x237060)
-static _Atomic float g_chat_zoom = 1.0f;
-HLE_FORCE("_ZN2nn4chat48AttachToLocalCameraZoomMagnificationChangedEventEPNS_2os11SystemEventE", "GameChat local camera zoom event: bound, never signaled (no camera)", Result, h_chat_ZoomEvent,
-          void *ev) { hle_bind_system_event(ev, 0); return RES_OK; }
-HLE_FORCE("_ZN2nn4chat31GetLocalCameraZoomMagnificationEv", "GameChat local camera zoom: what the game last set (1.0 at start)", float, h_chat_GetZoom, void) { return g_chat_zoom; }
-HLE_FORCE("_ZN2nn4chat31SetLocalCameraZoomMagnificationEf", "GameChat local camera zoom: kept for the getter (no camera)", Result, h_chat_SetZoom, float z) { g_chat_zoom = z; return RES_OK; }
-HLE_FORCE("_ZN2nn4chat21ShowCameraPlaySupportENS0_25CameraImageProcessingModeEb", "GameChat camera play support applet: not shown", Result, h_chat_ShowPlay, int mode, unsigned b) { (void)mode; (void)b; return RES_OK; }
-HLE_FORCE("_ZN2nn4chat15ReadAudioStreamEPmPvmRKNS_7account23NetworkServiceAccountIdE", "GameChat member audio stream: no members, nothing read", Result, h_chat_ReadAudio,
-          size_t *out, void *buf, size_t n, const void *id) { (void)buf; (void)n; (void)id; if (out) *out = 0; return RES_OK; }
-HLE_FORCE("_ZN2nn4chat24StopAudioStreamRecordingERKNS_7account23NetworkServiceAccountIdE", "GameChat member audio recording stopped (no members)", void, h_chat_StopAudio, const void *id) { (void)id; }
-HLE_FORCE("_ZN2nn4chat28DestroyAudioStreamWorkBufferEv", "GameChat audio stream work buffer: none to release", void, h_chat_AudioBufEnd, void) {}
 HLE_FORCE("_ZN2nn4chat44GetCameraImageProcessingModeForVirtualCameraEv", "GameChat camera image processing mode: the default", int, h_chat_CamMode, void) { return 0; }
+// The local camera's own settings. Switch 2 games bind these events at boot whether or not a camera is there, and the SDK's versions read the service object Initialize would have
+// made. The mode is a one-byte enum: a wider write would reach past the game's variable
+HLE_FORCE("_ZN2nn4chat50AttachToLocalCameraImageProcessingModeChangedEventEPNS_2os11SystemEventE", "GameChat camera mode change event: bound, never signalled (no camera)", Result, h_chat_CamModeEv, void *ev) { hle_bind_system_event(ev, 0); return RES_OK; }
+HLE_FORCE("_ZN2nn4chat33GetLocalCameraImageProcessingModeEPNS0_25CameraImageProcessingModeE", "GameChat local camera image processing mode: the default", Result, h_chat_LocalCamMode, uint8_t *mode) { if (mode) *mode = 0; return RES_OK; }
+HLE_FORCE("_ZN2nn4chat48AttachToLocalCameraZoomMagnificationChangedEventEPNS_2os11SystemEventE", "GameChat camera zoom change event: bound, never signalled (no camera)", Result, h_chat_ZoomEv, void *ev) { hle_bind_system_event(ev, 0); return RES_OK; }
+static _Atomic float g_chat_zoom = 1.0f;
+HLE_FORCE("_ZN2nn4chat31GetLocalCameraZoomMagnificationEv", "GameChat camera zoom: what the game last set, 1 at start", float, h_chat_GetZoom, void) { return g_chat_zoom; }
+HLE_FORCE("_ZN2nn4chat31SetLocalCameraZoomMagnificationEf", "GameChat camera zoom: kept for the getter (no camera)", Result, h_chat_SetZoom, float zoom) { g_chat_zoom = zoom; return RES_OK; }
+HLE_FORCE("_ZN2nn4chat21ShowCameraPlaySupportENS0_25CameraImageProcessingModeEb", "GameChat camera support applet: no camera, closes at once", Result, h_chat_ShowPlay, int mode, unsigned on) { (void)mode; (void)on; return RES_OK; }
+HLE_FORCE("_ZN2nn4chat15ReadAudioStreamEPmPvmRKNS_7account23NetworkServiceAccountIdE", "GameChat member's audio: no members, nothing read", Result, h_chat_ReadAudio,
+          size_t *out, void *buf, size_t n, const void *id) { (void)buf; (void)n; (void)id; if (out) *out = 0; return RES_OK; }
+HLE_FORCE("_ZN2nn4chat24StopAudioStreamRecordingERKNS_7account23NetworkServiceAccountIdE", "GameChat member's audio: no members, nothing recorded", void, h_chat_StopAudio, const void *id) { (void)id; }
+HLE_FORCE("_ZN2nn4chat28DestroyAudioStreamWorkBufferEv", "GameChat audio work buffer: none to release", void, h_chat_AudioBufEnd, void) {}
 HLE_FORCE("_ZN2nn4chat22GetRealtimeAudioLevelsEPNS0_10AudioLevelEiPKNS_7account23NetworkServiceAccountIdEi", "GameChat members' audio levels: no members, none written", int, h_chat_AudioLevels,
           void *levels, int n, const void *ids, int nids) { (void)levels; (void)n; (void)ids; (void)nids; return 0; }
 HLE_FORCE("_ZN2nn4chat23InitializeVirtualCameraEPNS0_17VirtualCameraTypeE", "GameChat virtual camera: nothing to show it to", Result, h_chat_VcamInit, void *cam) { (void)cam; return RES_OK; }
@@ -374,3 +382,9 @@ HLE_FORCE("_ZN2nn4chat27RequestNextLocalCameraImageEPNS_2gs16NativeSyncHandleEPN
           uint32_t, h_chat_LocalNext, void *sync, void *t, int i) { (void)t; (void)i; cam_never(sync); return 0; }
 HLE_FORCE("_ZN2nn4chat28RequestNextRemoteCameraImageEPNS_2gs16NativeSyncHandleEPNS0_21RemoteCameraVideoTypeEiS2_RKNS_7account23NetworkServiceAccountIdE", "GameChat camera picture: never comes (nobody streams)",
           uint32_t, h_chat_RemoteNext, void *sync, void *t, int i) { (void)t; (void)i; cam_never(sync); return 0; }
+
+HLE_FORCE("_ZN2nn3aoc19PrepareAddOnContentEi", "make an add-on content ready to mount: the host's are plain files", Result, h_aoc_Prepare, int index) { (void)index; return RES_OK; }
+// The ambient light sensor (through am): a console in its dock has none to read
+HLE_FORCE("_ZN2nn2pl22IsIlluminanceAvailableEv", "ambient light sensor: none", unsigned, h_pl_LuxQ, void) { return 0; }
+HLE_FORCE("_ZN2nn2pl21GetCurrentIlluminanceEv", "ambient light: a lit room", float, h_pl_Lux, void) { return 300.0f; }
+HLE_FORCE("_ZN2nn2pl21GetCurrentIlluminanceEPb", "ambient light: a lit room, not over the sensor's range", float, h_pl_LuxOver, uint8_t *over) { if (over) *over = 0; return 300.0f; }

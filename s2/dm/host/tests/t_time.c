@@ -291,8 +291,43 @@ static void check_steady_clock(void) {
     CHECK(!same_source(a.last, b.first, 0x90), "unavailable storage gives a cold process a distinct source");
     unsetenv("NX_STEADY_DIR");
 }
+// Named zones against this Mac's own C library, over 1902 to 2090, and Android's one file of them
+static void check_zone_rules(void) {
+    static const char *const zones[] = {"America/New_York", "Europe/London", "Europe/Dublin", "Asia/Tokyo", "Australia/Sydney", "America/Nuuk", "Asia/Kolkata", "America/Sao_Paulo", "Africa/Casablanca", "Pacific/Apia", "Etc/UTC"};
+    static tz_rule r, s; char name[0x24]; int bad = 0, n = 0; static uint8_t file[1 << 16];
+    setenv("TZ", "Asia/Seoul", 1); tzset();
+    for (unsigned z = 0; z < sizeof zones / sizeof *zones; z++) {
+        memset(name, 0, sizeof name); strlcpy(name, zones[z], sizeof name); memset(&r, 0xa5, sizeof r);
+        CHECK(h_time_LoadRule(&r, name) == RES_OK && r.typecnt > 0, "a named zone loads");
+        int64_t end = strcmp(zones[z], "America/Nuuk") ? 3786000000 : 2145916800;   // macOS leaves out Greenland's summer time after 2037 (its rule starts before midnight); Python's zoneinfo has it, as ours
+        for (int64_t t = -2145000000; t < end; t += 5000011) {
+            CalendarTime c, w; CalendarAdditionalInfo i, j; int64_t back[2] = {0}; int k = 0;
+            h_time_ToCalendarTimeRule(&c, &i, &t, &r); h_time_ToPosixTimeRule(&k, back, 2, &c, &r);
+            setenv("TZ", zones[z], 1); tzset(); h_time_ToCalendarTime(&w, &j, &t); n++;
+            int wrong = memcmp(&c, &w, sizeof c) || memcmp(&i, &j, sizeof i) || !(back[0] == t || (k == 2 && back[1] == t));
+            if (wrong && bad++ < 3) printf("%s at %lld: %02d:%02d %s %d, expected %02d:%02d %s %d, back %d\n", zones[z], (long long)t, c.hour, c.minute, i.tzname, i.offset, w.hour, w.minute, j.tzname, j.offset, k);
+            setenv("TZ", "Asia/Seoul", 1); tzset();
+        }
+    }
+    printf("time zones: %d times compared\n", n); CHECK(!bad, "every time as the C library's");
+    memset(name, 0, sizeof name); h_time_LocName(name); CHECK(!strcmp(name, "Asia/Seoul"), "the device's zone is a location");
+    CHECK(h_time_LoadRule(&s, "Nowhere/City\0........................") == RES_TIME_ZONE_NOT_FOUND && !s.typecnt, "an unknown zone is not found");
+    int64_t t = 1700000000; CalendarTime a, b; h_time_ToCalendarTimeRule(&a, NULL, &t, &s); h_time_ToCalendarTime(&b, NULL, &t); CHECK(!memcmp(&a, &b, sizeof a), "an empty rule is the device's zone");
+    h_time_LoadRule(&r, "America/New_York\0....................");   // 2023: 5 November 01:30 twice, 12 March 02:30 never
+    int64_t two[2]; int k; h_time_ToPosixTimeRule(&k, two, 2, &(CalendarTime){2023, 11, 5, 1, 30, 0, 0}, &r); CHECK(k == 2 && two[0] == 1699162200 && two[1] == 1699165800, "a time that comes twice");
+    h_time_ToPosixTimeRule(&k, two, 2, &(CalendarTime){2023, 3, 12, 2, 30, 0, 0}, &r); CHECK(k == 1 && two[0] == 1678606200, "a time that never comes");
+    // Android's file: the header, two zones in the index, their data
+    char path[] = "/tmp/t_time_tz_XXXXXX"; int fd = mkstemp(path); FILE *in = fopen("/usr/share/zoneinfo/Asia/Tokyo", "rb"); size_t len = fread(file, 1, sizeof file, in); fclose(in);
+    uint8_t head[24 + 104] = "tzdata2026a"; head[15] = 24; head[19] = 128; strcpy((char *)head + 24, "Africa/Abidjan"); strcpy((char *)head + 76, "Asia/Tokyo"); head[76 + 46] = (uint8_t)(len >> 8); head[76 + 47] = (uint8_t)len;
+    CHECK(write(fd, head, sizeof head) == sizeof head && write(fd, file, len) == (ssize_t)len, "written"); close(fd);
+    memset(&r, 0, sizeof r); tz_parse(file, len, &r); CHECK(tz_load(path, "Asia/Tokyo", &s) == 1 && !memcmp(&r, &s, sizeof r), "from Android's file, the same rule");
+    CHECK(!tz_load(path, "Asia/Seoul", &s) && !tz_load(path, "Africa/Abidjan", &s) && tz_load("/nowhere", "Asia/Tokyo", &s) == -1, "not in it, empty, no file"); unlink(path);
+    for (size_t cut = 0; cut < len; cut++) tz_parse(file, cut, &s);   // a file cut short is refused or whole, never read past its end
+    unsetenv("TZ"); tzset(); h_time_LocName(name); CHECK(strchr(name, '/') || !strcmp(name, "UTC"), "without TZ, the system's setting");
+}
 int main(void) {
     check_steady_clock();
+    check_zone_rules();
     Result (*snap)(uint8_t *) = hook("_ZN2nn4time13ClockSnapshot29CreateWithStandardSystemClockEPS1_");
     Result (*adj_snap)(uint8_t *) = hook("_ZN2nn4time13ClockSnapshot31CreateWithAdjustableSystemClockEPS1_");
     unsigned (*span)(int64_t *, const uint8_t *, const uint8_t *) = hook("_ZN2nn4time20CalculateSpanBetweenEPNS_8TimeSpanERKNS0_13ClockSnapshotES5_");

@@ -46,11 +46,30 @@ int main(void) {
     CHECK(h_sf_Connect(&h, "olsc:u") == RES_OK && h, "olsc:u is served");
     CHECK(request(h, m, 0) == RES_OK, "olsc:u request");
     CHECK(!(m[1] >> 31) && m[4] == 0x4f434653 && m[6] == RES_OK, "olsc:u: success, no special header, SFCO at +0x10");
-    CHECK(h_sf_Connect(&h, "chat:u") == 0xe15u, "a service the host does not serve is not registered");
 
-    uint32_t mn = 0, unserved = 0;
+    // A service nobody wrote answers for: a session that succeeds with zeroed output, the caller's output buffer included. The file system stays refused (a false success could lose a save),
+    // and DM_SF_REFUSE=1 refuses them all
+    uint32_t any = 0, copy = 0; uint8_t list[0x40], zero[sizeof list] = {0};
+    CHECK(h_sf_Connect(&any, "chat:u") == RES_OK && any && any != h, "a service without answers of its own gets a session");
+    CHECK(request(any, m, 7) == RES_OK && !(m[1] >> 31) && m[4] == 0x4f434653 && m[6] == RES_OK && m[8] == 0, "its request: success, zeroed output, no handle");
+    CHECK(h_sf_Dup(&copy, any) == RES_OK && h_sf_ToDomain(&(uint32_t){0}, copy) == RES_OK, "a duplicate of it as a domain");
+    memset(list, 0xa5, sizeof list);
+    CHECK(domain_request(copy, m, 8, 1, list, sizeof list) == RES_OK && m[10] == RES_OK && !memcmp(list, zero, sizeof list), "its map-alias output buffer reads as empty");
+    memset(list, 0xa5, sizeof list); memset(m, 0xcc, sizeof m);
+    m[0] = 4; m[1] = 8 | 3u << 10;   // one receive list entry after the data words
+    m[4] = 0x49434653; m[5] = 0; m[6] = 9; m[7] = 0;
+    m[10] = (uint32_t)(uintptr_t)list; m[11] = (uint32_t)((uint64_t)(uintptr_t)list >> 32 & 0xffff) | (uint32_t)sizeof list << 16;
+    CHECK(h_sf_Send(any, m, sizeof m) == RES_OK && m[6] == RES_OK && !memcmp(list, zero, sizeof list), "its pointer output buffer reads as empty");
+    h_sf_Close(copy); h_sf_Close(any);
+    CHECK(h_sf_Connect(&any, "fsp-srv") == RES_OK && any, "the file system service opens");
+    CHECK(request(any, m, 1) == RES_OK && m[6] == RES_OK, "and takes the process");
+    CHECK(request(any, m, 51) == RES_OK && m[6] == 0x202u && request(any, m, 51) == RES_OK && m[6] == 0x202u, "but nothing else: path not found, which a game survives"); h_sf_Close(any);
+    setenv("DM_SF_REFUSE", "1", 1);
+    CHECK(h_sf_Connect(&any, "chat:u") == 0xe15u && h_sf_Connect(&any, "olsc:u") == RES_OK, "DM_SF_REFUSE: only the services with answers are served");
+    unsetenv("DM_SF_REFUSE"); h_sf_Close(any);
+
+    uint32_t mn = 0;
     CHECK(h_sf_Connect(&mn, "mnpp:app") == RES_OK && mn && mn != h, "mnpp:app is served");
-    CHECK(h_sf_Connect(&unserved, "mnpp:sys") == 0xe15u && h_sf_Connect(&unserved, "mnpp:web") == 0xe15u, "other mnpp service names remain unserved");
     if (mn) {
         uint8_t empty[sizeof m - 0x20] = {0};
         // Initialize: PID in a special header, reserved u64 after SFCI; 3 alignment words + 4 CMIF words + 2 input words.

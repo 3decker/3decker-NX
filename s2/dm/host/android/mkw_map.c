@@ -2,7 +2,7 @@
 // Mario Kart World's race for the companion screen (KartCompanionView.java), from Alpine 2.0.840 (its mkw_map.c and mkw_hud.c; android/NOTICE.md). Two things are read, nothing is written:
 //   the map: its place in the picture and every icon's place on it, from the panes the 2D layer draws (mkw_map.h);
 //   the HUD: the place, lap, coins, items, a time trial's clock and the racers' faces, from the same panes (mkw_hud.h). A picture is told by its texture's name only.
-// Both come from the gate mkw_wide.c already has before each pane's draw (kind 1), so the rewriter's patches are the ones every prepared game has. While no companion asks
+// Both come from the gate sead_wide.c already has before each pane's draw (kind 1), so the rewriter's patches are the ones every prepared game has. While no companion asks
 // (nxhost_kart_map within the last 2 s) a pane costs one read of g_asked. The pane being drawn is read by its address: its matrix and size are the ones the game is reading in that
 // very call, on this thread. Everything reached from it goes through plat_mem_read (mkm_get), which answers "not there" where a plain read would end the game.
 // The course itself: the game opens the course's own map picture, one Layout/MiniMap_<course> file each, as a race loads; the last few names are kept (hle_fs.c's opens, dm_fs_opened) and

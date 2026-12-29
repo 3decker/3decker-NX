@@ -44,14 +44,15 @@ static int by_name(const void *a, const void *b) { return strcmp(*(char *const *
 static int names_of(const char *dir, char ***out, size_t *count) {
     DIR *d = opendir(dir); if (!d) return -1;
     char **v = NULL; size_t n = 0, cap = 0; struct dirent *e; int r = 0;
-    while ((e = readdir(d))) {
+    while (errno = 0, (e = readdir(d))) {
         if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
         if (n == cap) { char **w = realloc(v, (cap = cap ? cap * 2 : 16) * sizeof *v); if (!w) { r = -1; break; } v = w; }
         if (!(v[n] = strdup(e->d_name))) { r = -1; break; }
         n++;
     }
-    closedir(d);
-    if (r) { free_names(v, n); return -1; }
+    if (!e && errno) r = -1;   // the folder could not be read to its end
+    int er = errno; closedir(d);
+    if (r) { free_names(v, n); errno = er; return -1; }
     if (n) qsort(v, n, sizeof *v, by_name);
     *out = v; *count = n; return 0;
 }
@@ -72,9 +73,10 @@ static int rm_tree(const char *p) {   // rm -rf: 0 when nothing is left
     return rmdir(p) ? -1 : r;
 }
 
-// Anything in it but Finder's .DS_Store: an empty folder is no save (the host makes DM_SAVE at every mount, DM_SAVE_device at the device save's)
+// Anything in it but Finder's .DS_Store: an empty folder is no save (the host makes DM_SAVE at every mount, DM_SAVE_device at the device save's).
+// A folder that is there but cannot be read counts as holding something: taken as empty, a save would be replaced without a backup
 static int has_entries(const char *dir) {
-    char **v; size_t n, k = 0; if (names_of(dir, &v, &n)) return 0;
+    char **v; size_t n, k = 0; if (names_of(dir, &v, &n)) return errno != ENOENT;
     for (size_t i = 0; i < n; i++) k += strcmp(v[i], ".DS_Store") != 0;
     free_names(v, n); return k > 0;
 }

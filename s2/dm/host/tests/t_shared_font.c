@@ -52,6 +52,8 @@ module_t *g_mod;
 int g_nmod;
 uint64_t g_t0_ns;
 uint64_t now_ns(void) { return 0; }
+uint64_t guest_ns(void) { return 0; }
+void guest_clock_read_wait(void) {}
 int dm_sdk_major(void) { return 20; }
 int dm_sdk_ounce(void) { return 0; }
 int dm_game_imports(const char *prefix) { (void)prefix; return 1; }
@@ -184,6 +186,8 @@ int main(void) {
     CHECK(h_pl_Addr(4) == k.p && h_pl_Size(4) == k.n, "(SDK 20 with Decode: the header is kept)");
     int cnt = 0; pl_font_data_t all[8]; memset(all, 0, sizeof all);
     CHECK(h_pl_GetSharedFont(&cnt, all, 8, 0) && cnt == 6, "GetSharedFont: six fonts");
+    uint32_t ty[6]; const void *ad[6]; size_t si[6]; int few = 0;
+    CHECK(h_pl_FontLists(&few, ty, ad, si, 5, 0) && few == 5 && ty[4] == 4 && ad[4] == all[4].address && si[4] == all[4].size, "the same as three lists, at most as many as fit");
     CHECK(all[4].type == 4 && all[4].address == k.p + 8 && all[4].size == kr_n && all[5].address == font_get(5).p + 8 && all[0].address == f0.p + 8 && all[0].size == std_n, "GetSharedFont: each type's TTF past the header");
     // The switches win. DM_SHARED_FONT: one font for types 0-4 whatever the folder holds; DM_SHARED_FONT_EXT for type 5
     memset(type_f, 0, sizeof type_f); memset(type_done, 0, sizeof type_done);

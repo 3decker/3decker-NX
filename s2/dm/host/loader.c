@@ -8,6 +8,7 @@
 #include <unistd.h>
 #include <limits.h>
 #include "hle.h"
+#include "arm32_hooks.h"
 #include "fpslocker_plan.h"
 #include "fps_profile_plan.h"
 #if PLAT_ANDROID
@@ -33,6 +34,7 @@ static void tsd_check(void) { plat_slot_check(*(uint64_t *)(g_mod[0].base + g_mo
 
 static void build_symhash(module_t *m);
 static void parse_dynamic(module_t *m) {
+    if (m->is_arm32) { arm32_parse_dynamic(m); build_symhash(m); return; }
     uint32_t mod0 = *(uint32_t *)(m->base + 4);
     if (memcmp(m->base + mod0, "MOD0", 4)) die("%s: no MOD0", m->name);
     m->dyn = (const Elf64_Dyn *)(m->base + mod0 + *(int32_t *)(m->base + mod0 + 4));
@@ -48,10 +50,11 @@ static void parse_dynamic(module_t *m) {
     build_symhash(m);
 }
 
+// ELF addresses add the load bias modulo the address width. A plugin entry may precede the image base.
 static void *module_sym_linear(module_t *m, const char *name) {
     for (unsigned i = 1; i < m->nsym; i++) {
         const Elf64_Sym *s = &m->symtab[i];
-        if (s->st_shndx && !strcmp(m->strtab + s->st_name, name)) return m->base + s->st_value;
+        if (s->st_shndx && !strcmp(m->strtab + s->st_name, name)) return (void *)((uintptr_t)m->base + s->st_value);
     }
     return NULL;
 }
@@ -77,14 +80,14 @@ void *module_sym(module_t *m, const char *name) {
     void *r = NULL;
     for (unsigned j = sym_hash(name) & m->symh_mask; m->symh[j]; j = (j + 1) & m->symh_mask) {
         const Elf64_Sym *s = &m->symtab[m->symh[j]];
-        if (!strcmp(m->strtab + s->st_name, name)) { r = m->base + s->st_value; break; }
+        if (!strcmp(m->strtab + s->st_name, name)) { r = (void *)((uintptr_t)m->base + s->st_value); break; }
     }
     static int chk = -1; if (chk < 0) chk = getenv("DM_SYMCHECK") != NULL;
     if (chk) { void *l = module_sym_linear(m, name); g_symchk_n++; nq = g_symchk_n;
                if (l != r) { g_symchk_bad++; LOG("[RED] DM_SYMCHECK: %s in %s hash %p ≠ linear %p", name, m->name, r, l); } }
     return r;
 }
-static void *loaded_sym(const char *name) {   // caller holds g_modules_mu, or is doing startup relocation before guest threads run
+void *loaded_sym(const char *name) {   // caller holds g_modules_mu, or is doing startup relocation before guest threads run
     for (int i = 0; i < g_nloaded; i++) { void *p = module_sym(g_loaded[i], name); if (p) return p; }
     return NULL;
 }
@@ -96,6 +99,16 @@ void *guest_module_sym(uintptr_t base, const char *name) {
     void *p = NULL;
     pthread_rwlock_rdlock(&g_modules_mu);
     for (int i = 0; i < g_nloaded; i++) if ((uintptr_t)g_loaded[i]->base == base) { p = module_sym(g_loaded[i], name); break; }
+    pthread_rwlock_unlock(&g_modules_mu);
+    return p;
+}
+// LookupNextSymbol follows the same activation list as relocation, including after an unload and reload.
+void *guest_sym_after(module_t *caller, const char *name) {
+    if (!caller || !name) return NULL;
+    pthread_rwlock_rdlock(&g_modules_mu);
+    int i = 0; void *p = NULL;
+    while (i < g_nloaded && g_loaded[i] != caller) i++;
+    for (i++; i < g_nloaded && !p; i++) p = module_sym(g_loaded[i], name);
     pthread_rwlock_unlock(&g_modules_mu);
     return p;
 }
@@ -111,6 +124,7 @@ module_t *module_of(const void *p) {
 
 // Whether main or an NRO imports a symbol whose name starts with prefix (an undefined dynamic symbol: one the module calls but another module defines), for behaviour that
 // follows what the game uses. The NROs count too, loaded or not: main may be only a boot stub that loads the game's code as an NRO (Mario Tennis Fever)
+__attribute__((weak)) void dm_oe_linked(void) {}   // hle_oe.c: what the modules' imports say about the operation mode
 int dm_game_imports(const char *prefix) {
     size_t n = strlen(prefix);
     for (int i = 0; i < g_nmod; i++) if (g_mod[i].nro || !strcmp(g_mod[i].name, "main")) {
@@ -244,6 +258,24 @@ static void *force_lookup(const char *name) {
     }
     return NULL;
 }
+// A name looked up while the game runs (nn::ro::LookupSymbol): what an import of it would be bound to, NULL when no module defines it
+void *guest_lookup_symbol(const char *name) {
+    pthread_rwlock_wrlock(&g_modules_mu);   // force_lookup counts its hits
+    void *p = loaded_sym(name), *forced = p ? force_lookup(name) : NULL;
+    pthread_rwlock_unlock(&g_modules_mu);
+    return forced ? forced : p;
+}
+// The console's runtime linker gives each startup module that exports this pointer the address of one slot, where nn::ro::InitializeForRuntime puts the lookup for modules loaded later. Without it
+// the SDK wrote through a null pointer (NBA 2K26, nxnative's note)
+static void init_manual_lookup(module_t *m) {
+    static void *slot; static uint32_t slot32;   // a 32-bit game's: its address in the game's memory
+    void **p = module_sym(m, "_ZN2nn2ro6detail36g_pLookupGlobalManualFunctionPointerE");
+    uint64_t off = p ? (uint64_t)((uint8_t *)p - m->base) : 0;
+    if (off < m->data_off || !off || off + (g_is_arm32 ? 4 : sizeof *p) > m->size) return;
+    if (!g_is_arm32) { *p = &slot; return; }
+    if (!slot32) slot32 = arm32_alloc_aux(4, 4);
+    memcpy(p, &slot32, 4);
+}
 // Generic host: the list serves several games, so entries a game does not reference are only noted; with DM_FORCE_STRICT=1 it still fails loudly (for checking a mistyped list)
 static void force_check(void) {
     unsigned unused = 0; int strict = getenv("DM_FORCE_STRICT") != NULL;
@@ -262,7 +294,8 @@ static void read_layout(module_t *m, const char *dir) {
     char line[256], key[48]; unsigned long v; unsigned seen = 0, android = 0;
     while (fgets(line, sizeof line, f)) {
         if (sscanf(line, "# %47s %lx", key, &v) != 2) die("%s: the output comes from an old rewriter; rewrite the modules again with dm/tools/patch_nso.py", path);
-        if (!strcmp(key, "PATCH_OFF")) m->patch_off = strtoll(line + 2 + strlen(key), NULL, 16);   // may be negative (patch area before the base)
+        if (!strcmp(key, "ARCH")) { m->is_arm32 = v == 0x32; if (!m->is_arm32) die("%s: unknown ARCH %lx", path, v); }
+        else if (!strcmp(key, "PATCH_OFF")) m->patch_off = strtoll(line + 2 + strlen(key), NULL, 16);   // may be negative (patch area before the base)
         else if (!strcmp(key, "IMAGE_SIZE")) m->image_size = v;
         else if (!strcmp(key, "FILE_IMAGE_LEN")) m->file_image_len = v;
         else if (!strcmp(key, "BACK_OFF")) m->back_off = v;
@@ -304,6 +337,16 @@ static void read_layout(module_t *m, const char *dir) {
         }
     }
     fclose(f);
+    m->text_rx_end = (m->text_end + 0x3FFF) & ~0x3FFFull;
+    if (m->is_arm32) { arm32_check_layout(m, path); m->key_page_off = m->image_size; return; }   // no key page: there the read-only data, data and bss end
+    // Keep the executable padding used by variants. If the usual 16 KiB seal would cover
+    // writable data, seal only through the last host page of text and its padding.
+    if (!PLAT_IOS && m->data_off && m->data_off < m->text_rx_end) {
+        uint64_t pg = plat_page_size(), end = m->ro_off > m->text_end ? m->ro_off : m->text_end;
+        m->text_rx_end = (end + pg - 1) & ~(pg - 1);
+        if (m->data_off < m->text_rx_end)   // a phone with 16 KiB pages cannot part them: sealed as before, so a module that never writes there still runs
+            LOG("[RED] %s: code and writable data at %#llx share a %llu KiB page; a write there stops the game", path, (unsigned long long)m->data_off, (unsigned long long)(pg >> 10));
+    }
     if ((int)android != PLAT_ANDROID) die("%s: rewritten for %s, this host runs on %s: rewrite the modules with dm/tools/patch_nso.py%s", path, android ? "Android" : "Apple", PLAT_ANDROID ? "Android" : "Apple", PLAT_ANDROID ? " --target android" : "");
     if (!m->patch_off || m->key_page_off % 0x4000 || m->key_page_size != 0x4000 || seen != (1u << KEY_N) - 1)
         die("%s: the output comes from an old rewriter; rewrite the modules again with dm/tools/patch_nso.py", path);
@@ -410,9 +453,11 @@ static unsigned relr_apply(module_t *m, uint64_t relr, uint64_t relrsz, uint64_t
 // The address a symbol relocation of module m binds to, as Horizon's rtld would with the modules loaded now (forced take-over, then the loaded modules in load order, then HLE / stub).
 // *other: the module's own definition was taken over by an earlier module's; *weak0: an undefined weak symbol nothing defines, bound to 0
 __attribute__((weak)) void *dm_gfx_guest_memcpy(void) { return NULL; }   // the memcpy the game's modules get (vka_mem.c "Fresh writes"); NULL: the SDK's
+static module_t *g_alone;   // the module nro_load_alone is relocating: its own definitions are not taken over
 static uint64_t bind_sym(module_t *m, const Elf64_Sym *s, int *other, int *weak0) {
-    uint64_t v = (uint64_t)force_lookup(m->strtab + s->st_name);
     *other = *weak0 = 0;
+    if (m == g_alone && s->st_shndx) return (uint64_t)m->base + s->st_value;
+    uint64_t v = (uint64_t)force_lookup(m->strtab + s->st_name);
     if (!v && !strcmp(m->strtab + s->st_name, "memcpy") && (v = (uint64_t)dm_gfx_guest_memcpy())) return v;
     // Symbols the module defines itself are also looked up globally in load order (the ELF default; Horizon's rtld does the same): the definition of an earlier-loaded module overrides a later one; only local / non-default visibility binds to itself.
     // Engage's main defines its own operator new / delete (Unity's memory manager) and sdk has a copy too (forwarding to malloc / free): previously sdk bound its own delete,
@@ -448,6 +493,7 @@ static relocs_t relocs_of(const module_t *m) {
 }
 
 static void relocate(module_t *m) {
+    if (m->is_arm32) { arm32_relocate(m); return; }
     relocs_t rl = relocs_of(m);
     int cnt[3] = {0}, nint = 0, nweak0 = 0;
     unsigned nrelr = rl.relr ? relr_apply(m, rl.relr, rl.relrsz, (uint64_t)m->base) : 0;
@@ -539,6 +585,7 @@ module_t *nro_find(const uint8_t sha256[32]) {
 
 // Bind the symbol relocations of module k again: those whose symbol nm defines (load) or whose slot points into nm (unload). Returns how many changed
 static unsigned rebind(module_t *k, module_t *nm, int load) {
+    if (k->is_arm32) return arm32_rebind(k, nm, load);
     relocs_t rl = relocs_of(k); unsigned n = 0;
     uint64_t lo = (uint64_t)nm->base, hi = lo + nm->size;
     for (int t = 0; t < 2; t++)
@@ -555,8 +602,7 @@ static unsigned rebind(module_t *k, module_t *nm, int load) {
     return n;
 }
 
-void nro_load(module_t *m) {
-    pthread_rwlock_wrlock(&g_modules_mu);
+static void nro_restore(module_t *m) {   // the data as rewritten, before relocation
     // No guest code can modify an inactive NRO before its first load. Copy here, before relocation/init: eagerly copying FFX/X-2's 1,432 modules committed 5.8 GB of mostly unused bss.
     if (!m->pristine) {
         if (!(m->pristine = malloc(m->pristine_len ? m->pristine_len : 1))) die("%s: pristine data copy", m->name);
@@ -566,12 +612,26 @@ void nro_load(module_t *m) {
         memcpy(m->base + m->data_off, m->pristine, m->pristine_len);
         memset(m->base + m->data_off + m->pristine_len, 0, m->key_page_off - m->data_off - m->pristine_len);
     }
+}
+
+void nro_load(module_t *m) {
+    pthread_rwlock_wrlock(&g_modules_mu);
+    nro_restore(m);
     m->loads++; m->loaded = 1; g_loaded[g_nloaded++] = m;
     relocate(m);
     unsigned n = 0;
     for (int i = 0; i < g_nmod; i++) if (g_mod[i].loaded && &g_mod[i] != m) n += rebind(&g_mod[i], m, 1);
     pthread_rwlock_unlock(&g_modules_mu);
     LOGQ(boot, "NRO %s loaded (load %u, base %p): %u imports of the modules loaded before bound to it", m->name, m->loads, m->base, n);
+}
+
+// A JIT plugin (hle_jit.c) runs in a process of its own on Horizon: the game sees none of its symbols, and it sees none of the game's in place of its own
+void nro_load_alone(module_t *m) {
+    pthread_rwlock_wrlock(&g_modules_mu);
+    if (m->loaded) die("%s: loaded by the game already, cannot be a JIT plugin too", m->name);
+    nro_restore(m); m->loads++;
+    g_alone = m; relocate(m); g_alone = NULL;
+    pthread_rwlock_unlock(&g_modules_mu);
 }
 
 void nro_unload(module_t *m) {
@@ -788,6 +848,7 @@ __attribute__((weak)) int vka_low_ram(void);
 static void rt_pool_apply(module_t *m) {
     DM_ROWS(rtpool_row_t, rows, rt_pool, DM_GAME_RT_POOL);
     if (m->nro) return;
+    if (DM_GAME_EXTRAS) { const char *w = getenv("DM_WINDOW_SIZE"); if (!w || !*w || !render_cfg_row(m->build_id)) return; }   // the shared host: the player picked no size, or another game
     int r = -1, other = -1;
     for (int i = 0; i < DM_GAME_NRT_POOL; i++) if (rows[i].build[0] && !strcmp(rows[i].module, m->name)) { if (!strcmp(rows[i].build, m->build_id)) r = i; else other = i; }
     if (r < 0) {
@@ -838,6 +899,32 @@ static void rt_pool_apply(module_t *m) {
 // writable: cam = h / w (the 3D camera's height over width), squeeze = shape x 9/16 (the UI's y in the 16:9 frame), the UI height 1920 / shape, shift = (that - 1080) / 2
 // (the edge move), nshift = -shift, fade = 1 + shift / 360, top = half the UI height, stretch = the UI height / 1080. A word that does not hold its 4:3 value (another
 // pack's cut) leaves all seven as they are, and so does a shape outside 1:1..16:9: the variant is then the 4:3 mod.
+static const struct { const char *build, *variant; unsigned first, n; } k_vcut[] = DM_GAME_VARIANT_CUTS;
+static int variant_row(const char *build, const char *v) {
+    for (int i = 0; v && *v && i < DM_GAME_NVARIANT_CUTS; i++) if (!strcmp(k_vcut[i].build, build) && !strcmp(k_vcut[i].variant, v)) return i;
+    return -1;
+}
+// The shared host's way to a native-aspect variant (DM_PATCH_VARIANT): its pack has no second copy of main, so the words the variant changes (game.py variant_cuts) are written
+// here, while the text is still writable. All of them or none: a word that is not the game's own (the rewriter needed it, or the pack's main already is the variant) stops it
+static void variant_apply(module_t *m) {
+    static const struct { uint32_t off, was, now; } w[] = DM_GAME_VARIANT_WORDS;
+    if (strcmp(m->name, "main") || m->nro) return;
+    const char *v = getenv("DM_PATCH_VARIANT"); int r = variant_row(m->build_id, v);
+    if (r < 0) return;
+    unsigned a = k_vcut[r].first, z = a + k_vcut[r].n, had = 0;
+    uint64_t end = (m->text_end + 0x3FFF) & ~0x3FFFull; if (m->ro_off && m->ro_off < end) end = m->ro_off; if (m->key_page_off && m->key_page_off < end) end = m->key_page_off; if (end > m->size) end = m->size;   // the padding after the text is sealed with it, and variants have code there
+    for (unsigned i = a; i < z; i++) {
+        uint32_t cur;
+        if ((uint64_t)w[i].off + 4 > end) { LOG("[RED] variant %s: main+%#x is outside main's text; the game runs without it", v, w[i].off); return; }
+        memcpy(&cur, m->base + w[i].off, 4);
+        if (cur == w[i].now && cur != w[i].was) had++;
+        else if (cur != w[i].was) { LOG("[RED] variant %s: main+%#x is %08x, not the game's %08x; the game runs without it", v, w[i].off, cur, w[i].was); return; }
+    }
+    if (had) { if (had != z - a) LOG("[RED] variant %s: %u of %u words are in place already; the game runs as it is", v, had, z - a); return; }
+    for (unsigned i = a; i < z; i++) memcpy(m->base + w[i].off, &w[i].now, 4);
+    LOGQ(boot, "variant %s: %u words of main written", v, z - a);
+}
+
 static void shape_apply(module_t *m) {
     DM_ROWS(dm_shape_row, rows, shape_table, DM_GAME_SHAPE_TABLE);
     static const float four3[7] = {0.75f, 0.75f, 180.0f, -180.0f, 1.5f, 720.0f, 4.0f / 3.0f};
@@ -1015,6 +1102,7 @@ void *dm_module_arena_tail(size_t size) {
     g_tail += size; return p;
 }
 static size_t module_span(module_t *m, const char *dir) {   // what map_image maps for m, before it runs
+    if (m->is_arm32) return 0;   // in the 4 GB window of its own
     char path[1024]; snprintf(path, sizeof path, "%s/%s.patched.bin", dir, m->name);
     struct stat st; if (stat(path, &st)) die("stat %s", path);
     size_t extra = fps_profile_select(m) ? 2 * FPW_AUX_PAGE : fpslocker_select(m, 0) == LOCKER_CLOCK ? 0x4000 : 0;
@@ -1039,9 +1127,10 @@ static uint8_t *module_mmap(const char *name, size_t len, int nro) {   // the ne
     return p;
 }
 
-// Seal the code area immediately after copying into anonymous pages (16 KB pages): [0, text_end) and the patch area are read-only+execute, and from then on any write to the code area crashes on the spot;
+// Seal the code area immediately after copying into anonymous pages: [0, text_end) and the patch area are read-only+execute, and from then on any write to the code area crashes on the spot;
 // what lies between (ro and data on the same page can only go together) is writable
 static void map_image(module_t *m, const char *dir) {
+    if (m->is_arm32) { arm32_map_image(m, dir); return; }
     char path[1024]; snprintf(path, sizeof path, "%s/%s.patched.bin", dir, m->name);
     size_t sz; uint8_t *raw = slurp(path, &sz);
     int profile = fps_profile_select(m);
@@ -1058,11 +1147,10 @@ static void map_image(module_t *m, const char *dir) {
         if (a == MAP_FAILED) die("%s mmap %#llx", m->name, (unsigned long long)(pre + m->size));
         m->base = a + pre;
         memcpy(m->base, raw, fl); memcpy(a, raw + fl, sz - bl - fl); if (bl) memcpy(m->base + m->back_off, raw + sz - bl, bl);
-        free(raw); install_key_page(m); window_apply(m); shape_apply(m); fiber_pac_apply(m); pac_patch_text(m); rt_pool_apply(m); fpslocker_install(m, locker);
+        free(raw); install_key_page(m); window_apply(m); variant_apply(m); shape_apply(m); fiber_pac_apply(m); pac_patch_text(m); rt_pool_apply(m); fpslocker_install(m, locker);
         if (profile) fps_profile_install(m);
         if (bl && mprotect(m->base + m->back_off, bl, PROT_READ | PROT_EXEC)) die("%s mprotect back patch", m->name);
-        uint64_t rx = (m->text_end + 0x3FFF) & ~0x3FFFull;
-        if (mprotect(m->base, rx, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
+        if (mprotect(m->base, m->text_rx_end, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
         if (mprotect(a, m->patch_len, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
         if (pre > m->patch_len && mprotect(a + m->patch_len, pre - m->patch_len, PROT_NONE)) die("%s mprotect gap", m->name);
         return;
@@ -1070,10 +1158,9 @@ static void map_image(module_t *m, const char *dir) {
     m->size = (sz + 0x3FFF) & ~0x3FFFull;
     m->base = module_mmap(m->name, m->size + extra, m->nro);   // the module arena (see above)
     if (m->base == MAP_FAILED) die("%s mmap", m->name);
-    memcpy(m->base, raw, sz); free(raw); install_key_page(m); window_apply(m); shape_apply(m); fiber_pac_apply(m); pac_patch_text(m); rt_pool_apply(m); fpslocker_install(m, locker);
+    memcpy(m->base, raw, sz); free(raw); install_key_page(m); window_apply(m); variant_apply(m); shape_apply(m); fiber_pac_apply(m); pac_patch_text(m); rt_pool_apply(m); fpslocker_install(m, locker);
     if (profile) fps_profile_install(m);
-    uint64_t rx = (m->text_end + 0x3FFF) & ~0x3FFFull;
-    if (mprotect(m->base, rx, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
+    if (mprotect(m->base, m->text_rx_end, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
     uint64_t po = m->patch_off & ~0x3FFFull;
     if (mprotect(m->base + po, m->size - po, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
 }
@@ -1090,7 +1177,7 @@ static const char *variant_dir(const char *dir, const char *name, char *buf, siz
     const char *v = getenv("DM_PATCH_VARIANT");
     if (!v || !*v || strchr(v, '/') || strchr(v, '.')) return dir;
     char p[1100]; snprintf(p, sizeof p, "%s/%s", dir, v);
-    if (access(p, R_OK)) { static int told; if (!told++) LOG("[RED] DM_PATCH_VARIANT=%s: the pack has no %s/ folder (Prepare again makes it): the game runs without the variant", v, v); return dir; }
+    if (access(p, R_OK)) { static int told; if (!DM_GAME_EXTRAS && !told++) LOG("[RED] DM_PATCH_VARIANT=%s: the pack has no %s/ folder (Prepare again makes it): the game runs without the variant", v, v); return dir; }
     snprintf(p, sizeof p, "%s/%s/%s.patched.bin", dir, v, name);
     if (access(p, R_OK)) return dir;   // a module the variant leaves as it is
     snprintf(buf, n, "%s/%s", dir, v);
@@ -1126,9 +1213,9 @@ void load_modules(const char *dir, const char **names, int n) {
     for (int i = 0; i < n; i++) {
         module_t *m = &g_mod[i];
         t = now_ns(); map_image(m, mdir[i]); tm += now_ns() - t;   // On return the code area is already read-only+execute; from here on the loader only writes data
-        if (!i) tsd_check();
+        if (!i && !m->is_arm32) tsd_check();
         t = now_ns(); parse_dynamic(m); tp += now_ns() - t;
-        t = now_ns(); register_gates(m, mdir[i]); tg += now_ns() - t;
+        t = now_ns(); if (!m->is_arm32) register_gates(m, mdir[i]); tg += now_ns() - t;
         LOGQ(boot, "%s: base %p size %#zx", names[i], m->base, m->size);
         m->loaded = 1; g_loaded[g_nloaded++] = m; g_nmod++;
     }
@@ -1137,7 +1224,9 @@ void load_modules(const char *dir, const char **names, int n) {
 #endif
     force_init();
     t = now_ns(); for (int i = 0; i < g_nmod; i++) relocate(&g_mod[i]); tr = now_ns() - t;
+    for (int i = 0; i < g_nmod; i++) init_manual_lookup(&g_mod[i]);
     force_check();
+    dm_oe_linked();
     preload_nros(dir, nros);   // mapped now, relocated when the game loads them (hle_ro.c)
     { void hlecount_seal(void); hlecount_seal(); }   // DM_HLECOUNT: relocation done, seal the counting stub pages as read-only executable
     if (getenv("DM_SYMCHECK")) LOG("DM_SYMCHECK: %lu symbol lookups at load time, hash and linear disagree %lu", g_symchk_n, g_symchk_bad);
@@ -1145,12 +1234,15 @@ void load_modules(const char *dir, const char **names, int n) {
                              tm / 1e6, tp / 1e6, tg / 1e6, tr / 1e6, (now_ns() - t0) / 1e6);
 }
 
-// Plays the role of rtld's InitModules (rtld+0x830): call each module's DT_INIT in forward order of the load list.
+// Plays the role of rtld's InitModules (rtld+0x830): call each module's DT_INIT, in reverse of the load list. A module
+// depends on the ones after it: the sdk's constructs the C++ library's globals (std::cout), which main's static initializers may write to (Little Busters! Converted Edition
+// crashed there in forward order).
 // The timing is decided by nn::init::Start: after nninitStartup and _init_libc2, before nnMain (the 4th argument callback of Start).
 void run_module_inits(void) {
-    for (int i = 0; i < g_nmod; i++) {
+    for (int i = g_nmod - 1; i >= 0; i--) {
         module_t *m = &g_mod[i];
         if (!m->init || m->nro) continue;   // an NRO's init runs when the game loads it (hle_ro.c)
+        if (m->is_arm32) { arm32_module_init(m); continue; }
         LOGQ(boot, "%s: DT_INIT +%#llx (init_array %llu entries)", m->name, m->init, m->init_arraysz / 8);
         ((void (*)(void))(m->base + m->init))();
     }

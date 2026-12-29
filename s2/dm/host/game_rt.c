@@ -139,8 +139,8 @@ static const struct { const char *key; int kind; size_t off; } k_scalar[] = {
     S("TEX_FLUSH_UPLOAD", F_INT, tex_flush_upload), S("TEX_COPY_STAGING_BUILD", F_STR, tex_copy_staging_build), S("TEX_COPY_STAGING_PC", F_U64, tex_copy_staging_pc),
     S("SHADER_KEY_SKIP_OFF", F_INT, shader_key_skip_off), S("SHADER_KEY_SKIP_LEN", F_INT, shader_key_skip_len),
     S("RENDER_COND", F_INT, render_cond), S("TEX_DIRTY_UPLOAD", F_INT, tex_dirty_upload), S("TEX_DYN_SLOTS", F_INT, tex_dyn_slots),
-    S("TEX_MIP_WRITEBACK", F_INT, tex_mip_writeback), S("TEX_SOFT", F_INT, tex_soft), S("OCCLUSION_SPLIT_PASS", F_INT, occlusion_split_pass),
-    S("EVENT_WAIT", F_INT, event_wait), S("GPU_TS_SEGMENT", F_INT, gpu_ts_segment), S("DRAW_BARRIERS_GAME", F_INT, draw_barriers_game),
+    S("TEX_SOFT", F_INT, tex_soft), S("OCCLUSION_SPLIT_PASS", F_INT, occlusion_split_pass),
+    S("EVENT_WAIT", F_INT, event_wait), S("GPU_TS_SEGMENT", F_INT, gpu_ts_segment), S("GPU_TS_SUBMISSION", F_INT, gpu_ts_submission), S("DRAW_BARRIERS_GAME", F_INT, draw_barriers_game),
     S("VCONV_RANGE", F_INT, vconv_range), S("AV1_DAV1D", F_INT, av1_dav1d), S("VIDEO_STOP_FENCES", F_INT, video_stop_fences),
     S("SWKBD_UTF8", F_INT, swkbd_utf8), S("WARP_SHARED_ORDER", F_INT, warp_shared_order), S("GPU_FLOOR_FIXED", F_INT, gpu_floor_fixed),
     S("LOW_RAM_PLACE_PART_MB", F_INT, low_ram_place_part_mb), S("LOW_RAM_IMG_CACHE_MAX_MB", F_INT, low_ram_img_cache_max_mb),
@@ -423,7 +423,6 @@ const char *dm_rt_load_named(const char *title, const char *dir) {
     // The profile's binary files (game.py HOST_FILES), each only when the profile has it
     static const struct { const char *name; size_t data, len; } files[] = {
         {"vk_prewarm.bin", offsetof(struct dm_rt, prewarm_seed), offsetof(struct dm_rt, prewarm_seed_len)},
-        {"vk_progs.bin", offsetof(struct dm_rt, progs_seed), offsetof(struct dm_rt, progs_seed_len)},
         {"vk_known.bin", offsetof(struct dm_rt, known), offsetof(struct dm_rt, known_len)},
         {"shader_edits.bin", offsetof(struct dm_rt, edits), offsetof(struct dm_rt, edits_len)},
         {"shader_edits_optional.bin", offsetof(struct dm_rt, edits_optional), offsetof(struct dm_rt, edits_optional_len)}};
@@ -504,7 +503,6 @@ const char *dm_rt_diff(const struct dm_rt *a, const struct dm_rt *b) {
         for (int k = 0; k < 12; k++) if (x->l[k].off != y->l[k].off || x->l[k].len != y->l[k].len) return "DM_GAME_RES_LEVELS";
     }
     if (a->prewarm_seed_len != b->prewarm_seed_len || (a->prewarm_seed_len && memcmp(a->prewarm_seed, b->prewarm_seed, a->prewarm_seed_len))) return "vk_prewarm.bin";
-    if (a->progs_seed_len != b->progs_seed_len || (a->progs_seed_len && memcmp(a->progs_seed, b->progs_seed, a->progs_seed_len))) return "vk_progs.bin";
     if (a->known_len != b->known_len || (a->known_len && memcmp(a->known, b->known, a->known_len))) return "vk_known.bin";
     if (a->edits_len != b->edits_len || (a->edits_len && memcmp(a->edits, b->edits, a->edits_len))) return "shader_edits.bin";
     if (a->edits_optional_len != b->edits_optional_len || (a->edits_optional_len && memcmp(a->edits_optional, b->edits_optional, a->edits_optional_len))) return "shader_edits_optional.bin";

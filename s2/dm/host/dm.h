@@ -8,6 +8,13 @@
 #include <string.h>
 #include "game_profile.h"   // constants of the current game profile (generated from dm/games/<id>/game.tsv, chosen by the Makefile's GAME)
 #include "game_rows.h"     // 3DECKER-NX: its tables' row types; the shared host's profile at run time (game_rt.h)
+// 3DECKER-NX: the shared host reads one game's own profile at run time (game_rt.h), so it never holds other games' rows: Asterwake's extras (every game's tables in one host) are off
+#ifndef DM_GAME_EXTRAS
+#define DM_GAME_EXTRAS 0
+#define DM_GAME_VARIANT_CUTS {{"", "", 0, 0}}
+#define DM_GAME_NVARIANT_CUTS 0
+#define DM_GAME_VARIANT_WORDS {{0, 0, 0}}
+#endif
 
 // Explicit host work does not occupy a guest core (Metal submission, or a blocked native codec lock). A contended host mutex must count as blocked: a signal's same-core handoff
 // can otherwise wait forever for a peer that needs the signaller's native lock. Uncontended locks retain guest ordering; the counter nests inside existing host work.
@@ -92,6 +99,7 @@ typedef struct {
     uint8_t *base;             // Start address of the image (including the patch area) in the host address space
     size_t size;
     uint64_t text_end, ro_off, data_off, key_page_off, key_page_size;   // From the rewriter fixups header
+    uint64_t text_rx_end;   // End of the text pages sealed by the loader, including any executable padding
     uint64_t ue_malloc_vt;     // Unreal's FMallocBinned3 vtable, found by the rewriter (patch_nso.py, ue_malloc.py; hle_uemalloc.c); 0 = none
     unsigned ue_malloc_slot;   // the slot of its name getter, which names the slot layout
     uint64_t fps_target_ptr;   // a target frame rate the game steps by, an int32 at [main + fps_target_ptr] + fps_target_field (patch_nso.py, fps_target.py; hle_fpslock.c); 0 = none
@@ -128,6 +136,7 @@ typedef struct {
     uint32_t nro_size;         // an NRO's file size (header +0x18), the bytes the hash covers
     uint8_t *pristine; size_t pristine_len;   // an NRO's initialized data as rewritten; reload restores this and zeroes its bss
     unsigned loads;            // how many times the game loaded it
+    int is_arm32; uint32_t guest_base32;   // a module of a 32-bit game (arm32_load.c) and its address there; 0 for every 64-bit one
 } module_t;
 
 extern module_t *g_mod;         // allocated once from the NSO list and NRO manifest; module addresses stay stable
@@ -145,18 +154,21 @@ void run_module_inits(void);
 module_t *nro_find(const uint8_t sha256[32]);   // the mapped NRO with this hash (loader.c)
 int nro_refused(const uint8_t sha256[32]);      // an NRO the pack refused (an online SDK, nro.tsv "refused")
 void nro_load(module_t *m);     // relocate an NRO against the loaded modules and bind the earlier modules' imports it defines (the caller runs its init)
+void nro_load_alone(module_t *m);   // relocate an NRO that neither gives the game its symbols nor takes the game's for its own (a JIT plugin)
 void nro_unload(module_t *m);   // take an NRO out of the lookups and bind the imports that pointed into it again
 int svc_nro_deactivate(module_t *m);   // mark inactive under the memory map lock, refusing while a stack borrows its data
 void *module_sym(module_t *m, const char *name);
 int dm_stack_region_matches(uint64_t start, uint64_t end);   // hle_svc.c: [start, end) is the guest's stack region
 uint64_t dm_stack_place(uint64_t size, uint64_t align, uint64_t align_offset, uint64_t guard);   // hle_svc.c: the first free place for a stack with its guards, 0 when none fits
 void *guest_module_sym(uintptr_t base, const char *name);   // loader.c: a definition in the loaded module at exactly this base (nn::ro::LookupModuleSymbol by base)
+void *loaded_sym(const char *name);   // guest_sym for a caller that holds the module lock or relocates at startup
 int dm_sdk_major(void);   // SDK major version from the sdk module's version string (loader.c); 0 = unknown
 int dm_sdk_ounce(void);   // 1 when the sdk module was built for the Switch 2 (its spec string "spec: Ounce", loader.c)
 int dm_sdk_nvn2_item(unsigned item, int *out);   // a constant NVN2's own nvnDeviceGetInteger answers for item, read from the sdk module (loader.c); 0 when it has none
 #define DM_SDK_OLD(major) ((major) > 0 && (major) <= 10)   // SDK 10 and older: NVN API 53, the shared-font address points at the TTF itself
 int dm_game_imports(const char *prefix);   // main or an NRO imports a symbol whose name starts with prefix (loader.c)
 void *guest_sym(const char *name);
+void *guest_sym_after(module_t *caller, const char *name);
 module_t *module_of(const void *p);
 // Gate dispatch: rewritten svc / timer reads come in through the common entry, ret_addr = the return point of that gate block, regs points to the saved x0..x30
 uint64_t gate_dispatch(uint64_t ret_addr, uint64_t *regs);
@@ -170,7 +182,7 @@ enum { OBS_UE_MALLOC = 21,                                       // Unreal's FMa
        OBS_PKP_CAM_SUBMIT = 28, OBS_PKP_PROJ_BUILD = 29, OBS_PKP_PROJ_DONE = 30, // Pokopia exact-build opt-in camera observation gates (android/pkp_aspect.c)
        OBS_OOT_WIDE = 31,                                               // Ocarina of Time (main v131072): 3D camera projections about to be read (register in the parameter bits 0-4) and the 2D layer sites (kind in bits 5 up: HUD, movie, save picture) (android/oot_wide.c)
        OBS_DKB_WIDE = 32,                                               // Donkey Kong Bananza (main v458752): the scene camera's updater about to be read (register in the parameter bits 0-4) and, by the kind in bits 5 up, the UI projection copies, a pane just sized and a layout just built (android/dkb_wide.c)
-       OBS_MKW_WIDE = 33,                                               // Mario Kart World (main 1.8.0): camera aspect stores (register in the parameter bits 0-4) and the 2D layer's projection reads (kind in bits 5 up) (android/mkw_wide.c)
+       OBS_SEAD_WIDE = 33,                                              // sead's camera lenses and nn::ui2d's projections, found by their code in any main (dm/tools/sead_view.py; kind in the parameter bits 5-7, android/sead_wide.c)
        OBS_MTF_SIZE = 34,                                               // Mario Tennis Fever (nro0 1.1.1): its scenes' size just computed from the graphics scale (android/mtf_size.c)
        OBS_OOT_SHADOW = 35,                                             // Ocarina of Time (main v131072): the cascade fit's entry, the depth shadow in the register of the parameter bits 0-4 (android/oot_shadow.c)
        OBS_OOT_FOLIAGE = 36,                                            // Ocarina of Time (main v131072): the foliage update's loads of a LodSetting distance (field offset in the parameter bits; android/oot_foliage.c)
@@ -179,13 +191,19 @@ enum { OBS_UE_MALLOC = 21,                                       // Unreal's FMa
        OBS_MTF_SKIP = 39,                                               // Mario Tennis Fever (nro0 1.1.1): the frame function's loads of its draw flag (parameter 0 the frame's start, 1 the submit; android/mtf_speed.c)
        OBS_KIRBY_PREVIEW_BUFFER = 40,                                  // Kirby Air Riders 1.3.3: the movie worker chooses whether to recycle a decoder buffer or read its picture
        OBS_MTF_GLYPH = 41,                                              // Mario Tennis Fever (nro0 1.1.1): the glyph upload's store that marks the dirty-rect ring consumed (android/mtf_glyph.c). Upstream's number is 40, which packs of Kirby Air Riders made by this fork already carry
-       OBS_MAX = 42 };   // 28-30 are Pokopia's camera gates on its own branch (android/pkp_aspect.c)
+       OBS_SEAD_STEP = 42,                                              // sead's frame-rate controller in a main whose profile says nothing of it: the interval about to divide 60 (hle_fpslock.c sead_step; registers as OBS_SEAD_RATE's, the interval's field / 4 in bits 15-22)
+       OBS_SEAD_JOIN = 43,                                              // the same, where the paths of the controller meet before it hands the rate and the interval on (nso_code.py sead_join): the controller's register, the interval's field / 4 in bits 5-12, the rate's in bits 13-20
+       OBS_STEPS = 44,                                                  // a framework of whole 1/60 s steps about to read its mode (sead_view.py step_site, hle_fpslock.c steps_tick): its register in the parameter bits 0-4, the mode's offset / 4 above
+       OBS_MAX = 45 };   // 28-30 are Pokopia's camera gates on its own branch (android/pkp_aspect.c)
 // A gate number's bits from 8 up are a parameter for its callback (OBS_REGION_GOT: the register that holds the address). Callbacks read the registers; a write to x0–x29 takes
 // effect when the gate returns (entry.S restores them from the frame), which OBS_STDALLOC_INIT and OBS_UE_REGION do
 void gate_obs_set(int id, void (*fn)(uint64_t *regs, int param));
 int gate_obs_present(int id);
 uint64_t now_ns(void);
 void dm_fs_time(uint64_t *open_ns, uint64_t *read_ns, uint64_t *read_bytes);   // cumulative host time in open / pread for the game, all threads (hle_fs.c)
+int dm_guest_pinned(int *tid, int *core, int *prio, int cap);   // the running game threads allowed on one Switch core only: their OS thread ids, that core and their Switch priority (hle_thread.c); returns how many
+void dm_lead_locks(int prio);   // game threads of Switch core 0 alone with this priority or better lend their place to the owner of a lock they wait for (hle_thread.c); -1: off
+void dm_qos_edges(const char *e);   // DM_QOS_EDGES while the game runs (hle_thread.c)
 int dm_guest_wait_take(uint64_t *total_ns, uint64_t *max_ns, uint64_t *sleep_ns, uint64_t *native_ns, char *what, size_t n);   // this thread's guest waits since its last call: in all, the longest (and what ended it), SleepThread's sleeps, native HLE waits; 0 = not a guest thread (hle_thread.c)
 uint64_t guest_ns(void);              // Guest clock (hle_os.c; does not advance while frozen, guest_clock_freeze)
 uint64_t guest_ticks(void);           // The guest's system counter on that clock: 19.2 MHz, or 31.25 MHz for the Switch 2 (hle_os.c)
@@ -195,6 +213,7 @@ void guest_clock_freeze(int on);
 void guest_clock_freeze_for(int reason, int on);   // Freeze by reason (1 background, 2 system keyboard, 3 the boot hold); see hle_os.c
 void guest_clock_read_wait(void);     // A guest read of the system counter: waits while the app is in the background (hle_os.c)
 void dm_guest_suspend(int on);         // The application suspended as Horizon suspends it (hle_os.c): guest threads stop at their next SVC, spin gate or sleep (dm_guest_suspend_wait)
+void dm_guest_suspend_threads(int on); // those that come to none of these: held by a signal half a second later (hle_thread.c)
 void dm_guest_suspend_wait(void);      // where a guest thread stops while suspended (not inside host work)
 int dm_guest_suspended(void);
 int dm_guest_stop_all(uint64_t timeout_ns);   // every game thread stopped for a companion's code writes (hle_thread.c): 0 = stopped, G held until dm_guest_resume_all; -1 timeout, -2 another stop
@@ -215,6 +234,7 @@ void crash_watch_pregame_done(void);
 uint64_t crash_watch_progress_count(void);
 void crash_set_abort_note(void (*fn)(void)); // SIGABRT, once: in the signal handler, the aborting thread may hold the allocator's lock. No allocation, no lock, no stdio.
 void crash_set_gpu_dump(void (*fn)(void));   // fatal signals and watchdogs. Only lock-free state and signal-safe output here.
+void crash_set_note(void (*fn)(void));   // called first on the thread of a fatal fault (not of an abort or a watchdog), after the hooks that resolve faults. Signal-safe calls only
 void crash_dump_now(const char *why);   // Dump state on demand (threads + graphics wait points), without exiting
 // Diagnostic switches: read once from environment variables when main starts (getenv takes the libc global environment lock, and on a hot path it would make all guest threads queue up)
 extern uint64_t g_t0_ns;   // Host start time (now_ns), used for relative times in the log

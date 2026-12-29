@@ -57,6 +57,19 @@ int main(void) {
     CHECK(vkpace_span_pct(-1, 1, 0, 0) == 0 && vkpace_span_pct(-1, 0, 0, 0) == 0, "no floor (DM_VK_GPU_FLOOR=0): the old reports either way");
     CHECK(vkpace_span_pct(0, 1, 1, 1) == 0 && vkpace_span_pct(60, 0, 0, 0) == 60 && vkpace_span_pct(250, 0, 1, 0) == 100, "DM_VK_ADPF_SPAN wins, clamped");
 
+    // Hold full resolution's rule: four windows in a row over the period the game asks for most, in a scene
+    vkpace h = {0}; int run = 0; for (int i = 0; i < 90; i++) vkpace_frame(&h, 1 / 60.0);
+    for (int i = 0; i < VKP_HEAVY - 1; i++) CHECK(!vkpace_heavy(&run, &h, 20, 2200), "not before %d windows", VKP_HEAVY);
+    CHECK(vkpace_heavy(&run, &h, 20, 2200) == 1 && !run && !vkpace_heavy(&run, &h, 20, 2200), "then once, counting anew");
+    CHECK(!vkpace_heavy(&run, &h, 16.6, 2200) && !run, "a window that fits starts over");
+    CHECK(vkpace_heavy(&run, &h, 54.6, 2200) == 2 && !run, "over twice the period: clear after one window");
+    run = VKP_HEAVY - 1; CHECK(!vkpace_heavy(&run, &h, 300, 40) && !run, "a menu or a film is no scene");
+    vkpace h30 = {0}; for (int i = 0; i < 90; i++) vkpace_frame(&h30, i < 60 ? 1 / 30.0 : 1 / 60.0);
+    run = VKP_HEAVY - 1; CHECK(!vkpace_heavy(&run, &h30, 30, 2200), "a 30 fps game at 30 ms fits");
+    run = VKP_HEAVY - 1; CHECK(vkpace_heavy(&run, &h30, 40, 2200) == 1, "a 30 fps game at 40 ms does not");
+    run = 0; CHECK(!vkpace_heavy(&run, &h30, 47, 2200) && vkpace_heavy(&run, &h30, 47, 2200) == 2 && !run, "40 %% over: clear after two windows");
+    vkpace none = {0}; run = VKP_HEAVY - 1; CHECK(!vkpace_heavy(&run, &none, 99, 2200), "no frames, no verdict");
+
     if (fails) { printf("t_android_pace: %d failed\n", fails); return 1; }
     printf("t_android_pace: ok\n");
     return 0;

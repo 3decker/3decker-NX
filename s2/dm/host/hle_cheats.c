@@ -1725,7 +1725,7 @@ static void report_build(void) {
     #undef ADD
 }
 
-// This build's display version from the profile's build rows (by the whole main build ID), as GetDisplayVersion answers it
+// This build's display version from the profile's build rows (by the whole main build ID), as GetDisplayVersion answers it; "" when they give none
 static void profile_version(void) {
 #ifdef DM_GENERIC_HOST   // 3DECKER-NX: a generated profile's one version; a named profile's build rows (game_rt.h)
     if (dm_rt.generated) { snprintf(g_version, sizeof g_version, "%s", dm_generic.display); return; }
@@ -1736,6 +1736,7 @@ static void profile_version(void) {
     const char *bid = dm_main_build();
     for (unsigned j = 0; j < sizeof k / sizeof *k; j++) if (!strcasecmp(bid, k[j].build)) snprintf(g_version, sizeof g_version, "%s", k[j].ver);
 #endif
+    if (*g_version < '0' || *g_version > '9') g_version[0] = 0;   // "?" or the number "v131072": not a version to show
 }
 
 // The anchored sources (*.cheats.toml) in the folder, for the panel's "compile them for this build" hint

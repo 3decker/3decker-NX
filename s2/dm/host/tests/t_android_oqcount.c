@@ -31,6 +31,8 @@ static int oq_on(void) { return g_oq > 0; }
 void vka_oq_pass_end(void); void vka_oq_draw(void);
 static void vka_rp_end(void) { vka_oq_pass_end(); }
 #include "oq_body.h"
+static void ps_close(void) {}   // the pipeline statistics have their own part of the file
+static void ps_draw(void) {}
 
 static int fails;
 #define CHECK(c, ...) do { if (!(c)) { fails++; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)

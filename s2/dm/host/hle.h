@@ -12,6 +12,11 @@ typedef struct { const char *name; void *fn; } hle_ent;
 
 typedef uint32_t Result;   // nn::Result: w0, 0 = success
 #define RES_OK 0u
+#define RES_WEB_NONE 0x2D2u  // what the SDK's own web page calls answer when the page left no result (22: ShowWebPage, ShowLobbyPage, ShowOfflineHtmlPage, WaitForExit)
+// A page of the game's own that the player closed at once: OfflineHtmlPageReturnValue {u32 exit reason; u32; char last URL[0x1000]; u64 its size}, reason 1 = B pressed on the first page
+// (libnx, web.h; the layout as the SDK's getters read it). The host does not show the page
+#define WEB_CLOSED(rv) ((rv) ? (memset((rv), 0, 0x1010), *(uint32_t *)(rv) = 1, RES_OK) : RES_OK)
+Result dm_web_page(void *rv, const void *arg, const char *call);   // hle_offline.c: shows the game's own page that arg names and writes how it was closed
 #define RES_FAIL 0x2A2u      // Generic failure (cut features such as networking uniformly return this)
 
 // Guest address → host object side table
@@ -63,7 +68,7 @@ typedef struct { const char *name; void *fn; const char *why; const char *to; } 
 void *dm_bigstack_caller(void *ra);
 
 // Operation mode (0 handheld / 1 docked): owned by hle_oe.c, and the hid controller style follows it; the front end can switch it at runtime
-int dm_opmode(void);
+int dm_opmode(void); int dm_sizemode(void);   // dm_sizemode: the mode the answers about sizes follow (hle_oe.c g_in_hand)
 void dm_set_opmode(int m);          // On change, push notification 30 / 31 (and 300 when the graphics scale follows the mode) according to the switches the game has turned on
 // Focus (1 foreground / 2 focus lost / 3 background): called by the front end on lifecycle changes; a change pushes notification 15
 void dm_focus_set(int st);

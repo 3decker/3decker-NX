@@ -25,9 +25,11 @@ static pad_slots g_slots;
 static int g_labelled[DM_PLAYERS];
 static nxin_pad g_pad[DM_PLAYERS];
 static float g_dz = -1;
-static nxin_touch g_touch; static int g_touch_init;
+static nxin_touch g_touch; static int g_touch_init; static nxin_taps g_taps; static uint32_t g_pads_held;   // g_pads_held: a bit a player whose controller holds a button or a stick
 static uint64_t g_shake_btn;
-static pad_motion_cal g_pm_cal[DM_PLAYERS];   // each controller's rest offset of the gyro (pad_motion.h), under g_mu
+typedef struct { pad_motion_cal side[2]; } pad_cal;   // a controller's gyro, or a Joy-Con pair's left and right one
+static pad_cal g_pm_cal[DM_PLAYERS];   // each controller's rest offset of the gyro (pad_motion.h), under g_mu
+static void cal_reset(pad_cal *c) { pad_motion_cal_reset(&c->side[0]); pad_motion_cal_reset(&c->side[1]); }
 static int g_pm_log[DM_PLAYERS];
 static int g_held;   // the text input box is up: pad and touch events are dropped (android_text_input)
 static uint64_t g_since[DM_PLAYERS];   // when each player's controller connected (now_ns), for pad_slot_back
@@ -37,14 +39,21 @@ static pthread_cond_t g_join_cv = PTHREAD_COND_INITIALIZER;
 static const char g_handheld_tag;
 #define HANDHELD ((const void *)&g_handheld_tag)   // the on-screen controls as the console's handheld controller: player 1's when no controller holds it
 // The connected devices' names and labels: a controller the game let go (DisconnectNpad) or the join screen left out has no player until its next press, which connects it again as it was
-static struct { int device, labelled; char name[64]; } g_known[32];
+static struct { int device, labelled, pair; char name[64]; } g_known[32];   // pair: two separate Joy-Con (nxhost_input_device_pair)
 static void known_set(int device, const char *name, int labelled) {   // under g_mu
     int k = -1; for (int i = 0; i < 32; i++) if (g_known[i].name[0] && g_known[i].device == device) k = i;
-    for (int i = 0; k < 0 && i < 32; i++) if (!g_known[i].name[0]) k = i;
+    for (int i = 0; k < 0 && i < 32; i++) if (!g_known[i].name[0]) { k = i; g_known[i].pair = 0; }
     if (k < 0) return;
     g_known[k].device = device; g_known[k].labelled = labelled; snprintf(g_known[k].name, sizeof g_known[k].name, "%s", name && *name ? name : "unnamed");
 }
 static int known_of(int device) { for (int i = 0; i < 32; i++) if (g_known[i].name[0] && g_known[i].device == device) return i; return -1; }
+
+static int device_of(const void *o) { return o == HANDHELD ? -2 : o ? (int)((intptr_t)o - 0x100000000ll) : -1; }
+static void publish_players(void) {   // under g_mu: who holds a player, and which of them are Joy-Con pairs
+    uint32_t pairs = 0;
+    for (int p = 0; p < DM_PLAYERS; p++) { int k = g_slots.owner[p] ? known_of(device_of(g_slots.owner[p])) : -1; if (k >= 0 && g_known[k].pair) pairs |= 1u << p; }
+    dm_pad_players(pad_slot_mask(&g_slots)); dm_pad_pairs(pairs);
+}
 
 static void touch_once(void) { if (!g_touch_init) { nxin_touch_init(&g_touch); g_touch_init = 1; } }
 static const void *owner(int device) { return (const void *)(intptr_t)((int64_t)device + 0x100000000ll); }   // never NULL, even for device 0
@@ -61,14 +70,22 @@ static int tilt_mode(void) {
     }
     return g_tilt_mode;
 }
+static float stick_sens(void) {   // DM_PAD_STICK_SENS, 0.25..4, read once
+    static float s; if (s) return s;
+    const char *e = getenv("DM_PAD_STICK_SENS"); float v = e ? (float)atof(e) : 1;
+    return s = !(v > 0) ? 1 : v < 0.25f ? 0.25f : v > 4 ? 4 : v;
+}
 static void publish_pad(int p) {   // under g_mu
     uint64_t b; int32_t lx, ly, rx, ry;
+    g_pad[p].sens = stick_sens();
     nxin_pad rest, *from = &g_pad[p]; float tilt = 0; int tm = tilt_mode();   // 3DECKER-NX: tilt with buttons: the triggers or the right stick go to the sensor, not to the game
     if (tm == NXIN_TILT_TRIGGERS) { tilt = nxin_tilt_triggers(from, &rest); from = &rest; }
     nxin_pad_out(from, deadzone(), &b, &lx, &ly, &rx, &ry);
     if (tm == NXIN_TILT_STICK) tilt = nxin_tilt_stick(&rx, &ry);
     if (tm) dm_motion_tilt(p, tilt);
     dm_pad_set_player(p, b, lx, ly, rx, ry);
+    int held = b || lx || ly || rx || ry; if (held || g_pads_held >> p & 1) g_taps.busy = now_ns();
+    g_pads_held = (g_pads_held & ~(1u << p)) | (uint32_t)held << p;
 }
 static void publish_touch_pad(void) {   // under g_mu
     uint64_t b; int32_t lx, ly, rx, ry;
@@ -96,9 +113,9 @@ static const nxin_map *pad_map(void) {   // under g_mu
 // nxhost_input_device_player (its rumble follows: GameActivity.padPlayers)
 static void move_state(int from, int to) {   // under g_mu: a controller's state follows it from player from to player to (pad_slots has moved it already)
     g_pad[to] = g_pad[from]; g_labelled[to] = g_labelled[from]; g_pm_cal[to] = g_pm_cal[from]; g_pm_log[to] = g_pm_log[from]; g_since[to] = g_since[from];
-    memset(&g_pad[from], 0, sizeof g_pad[from]); g_labelled[from] = 0; pad_motion_cal_reset(&g_pm_cal[from]); g_pm_log[from] = 0;
+    memset(&g_pad[from], 0, sizeof g_pad[from]); g_labelled[from] = 0; cal_reset(&g_pm_cal[from]); g_pm_log[from] = 0;
     dm_pad_set_player(from, 0, 0, 0, 0, 0); dm_motion_clear(from);
-    dm_pad_players(pad_slot_mask(&g_slots)); publish_pad(to);
+    publish_players(); publish_pad(to);
 }
 static void fill(const void *only) {   // under g_mu
     uint32_t usable = dm_pad_usable(); int from, to;
@@ -117,11 +134,11 @@ static void on_assign(int op, int a, int b) {
         pad_slot_swap(&g_slots, a, b);
         nxin_pad tp = g_pad[a]; g_pad[a] = g_pad[b]; g_pad[b] = tp;
         int tl = g_labelled[a]; g_labelled[a] = g_labelled[b]; g_labelled[b] = tl;
-        pad_motion_cal tc = g_pm_cal[a]; g_pm_cal[a] = g_pm_cal[b]; g_pm_cal[b] = tc;
+        pad_cal tc = g_pm_cal[a]; g_pm_cal[a] = g_pm_cal[b]; g_pm_cal[b] = tc;
         int tg = g_pm_log[a]; g_pm_log[a] = g_pm_log[b]; g_pm_log[b] = tg;
         uint64_t ts = g_since[a]; g_since[a] = g_since[b]; g_since[b] = ts;
         dm_motion_clear(a); dm_motion_clear(b);
-        dm_pad_players(pad_slot_mask(&g_slots));
+        publish_players();
         if (g_slots.owner[a]) publish_pad(a); else dm_pad_set_player(a, 0, 0, 0, 0, 0);
         if (g_slots.owner[b]) publish_pad(b); else dm_pad_set_player(b, 0, 0, 0, 0, 0);
         LOGQ(input, "input: the game swaps players %d and %d: player %d is device %d (%s), player %d is device %d (%s)", a + 1, b + 1,
@@ -131,7 +148,7 @@ static void on_assign(int op, int a, int b) {
         int device = (int)((intptr_t)g_slots.owner[a] - 0x100000000ll);
         pad_slot_free(&g_slots, g_slots.owner[a]);
         memset(&g_pad[a], 0, sizeof g_pad[a]); dm_pad_set_player(a, 0, 0, 0, 0, 0);
-        dm_pad_players(pad_slot_mask(&g_slots)); dm_motion_clear(a); pad_motion_cal_reset(&g_pm_cal[a]); g_pm_log[a] = 0;
+        publish_players(); dm_motion_clear(a); cal_reset(&g_pm_cal[a]); g_pm_log[a] = 0;
         LOGQ(input, "input: the game disconnects player %d: device %d (%s) has no player until it presses a button", a + 1, device, g_slots.last[a]);
     }
     pthread_mutex_unlock(&g_mu);
@@ -146,7 +163,7 @@ static int take(int device, const char *name, int labelled) {   // under g_mu
         const char *e = getenv("DM_PAD_LABELLED");
         g_labelled[p] = e ? atoi(e) : labelled; memset(&g_pad[p], 0, sizeof g_pad[p]); g_pad[p].map = pad_map();   // 1: all four face buttons by label; 2: A and B by label, X and Y by position
         g_since[p] = now_ns();
-        dm_pad_players(pad_slot_mask(&g_slots));
+        publish_players();
         LOGQ(input, "input: device %d (%s) is player %d%s", device, name && *name ? name : "unnamed", p + 1, g_labelled[p] == 1 ? ", face buttons by label" : g_labelled[p] == 2 ? ", A and B by label, X and Y by position" : "");
         static int registered; if (!registered) { registered = 1; dm_pad_usable_callback(on_usable); dm_pad_assign_callback(on_assign); }
     }
@@ -160,7 +177,7 @@ void nxhost_input_device_removed(int device) {
     int p = pad_slot_free(&g_slots, owner(device));
     if (p >= 0) {
         memset(&g_pad[p], 0, sizeof g_pad[p]); dm_pad_set_player(p, 0, 0, 0, 0, 0);
-        dm_pad_players(pad_slot_mask(&g_slots)); dm_motion_clear(p); pad_motion_cal_reset(&g_pm_cal[p]); g_pm_log[p] = 0;
+        publish_players(); dm_motion_clear(p); cal_reset(&g_pm_cal[p]); g_pm_log[p] = 0;
         LOGQ(input, "input: device %d (player %d) removed", device, p + 1);
         // The same controller listed again as a new device a moment before this one went (Bluetooth): it takes this player back (pad_slot_back)
         int q = pad_slot_back(&g_slots, p, g_since, now_ns(), 3000000000ull);
@@ -181,11 +198,25 @@ int nxhost_input_device_first(int device, const char *name) {
         int lab = g_labelled[0]; g_labelled[0] = g_labelled[p]; g_labelled[p] = lab;
         p = pad_slot_first(&g_slots, owner(device), name, &moved);
         for (int q = 0; q < DM_PLAYERS; q++) if (q == 0 || q == from) { memset(&g_pad[q], 0, sizeof g_pad[q]); g_pad[q].map = pad_map(); publish_pad(q); }
-        dm_pad_players(pad_slot_mask(&g_slots));
+        publish_players();
         if (moved > 0) LOGQ(input, "input: device %d (%s) is player 1; player 1's device moves to player %d", device, name && *name ? name : "unnamed", moved + 1);
         else LOGQ(input, "input: device %d (%s) is player 1", device, name && *name ? name : "unnamed");
     }
     pthread_mutex_unlock(&g_mu); return p;
+}
+void nxhost_input_device_pair(int device, bool on) {
+    pthread_mutex_lock(&g_mu);
+    int k = known_of(device), p = pad_slot_of(&g_slots, owner(device));
+    if (k >= 0 && g_known[k].pair != on) {
+        g_known[k].pair = on;
+        if (p >= 0) {   // what the half that came or went held is let go, and the sensors start again
+            memset(&g_pad[p], 0, sizeof g_pad[p]); g_pad[p].map = pad_map();
+            dm_motion_clear(p); cal_reset(&g_pm_cal[p]); g_pm_log[p] = 0;
+            publish_players(); publish_pad(p);
+        }
+        LOGQ(input, "input: device %d (player %d) is %s", device, p + 1, on ? "a left and a right Joy-Con together" : "one Joy-Con");
+    }
+    pthread_mutex_unlock(&g_mu);
 }
 int nxhost_input_device_player(int device) { pthread_mutex_lock(&g_mu); int p = pad_slot_of(&g_slots, owner(device)); pthread_mutex_unlock(&g_mu); return p; }
 bool nxhost_input_key(int device, int keycode, bool down) {
@@ -222,17 +253,39 @@ bool nxhost_input_axes(int device, const int *axes, const float *values, int n) 
     if (g_held) { pthread_mutex_unlock(&g_mu); return true; }
     // A known controller without a player (the game or the join screen let it go) connects again on a button press, as on a console, not on a stick
     int p = pad_slot_of(&g_slots, owner(device)) < 0 && known_of(device) >= 0 ? -1 : take(device, NULL, 0);
-    if (p >= 0) { nxin_pad_axes(&g_pad[p], axes, values, n); publish_pad(p); }
+    if (p >= 0) {
+        nxin_pad_axes(&g_pad[p], axes, values, n); publish_pad(p);
+        // How far the sticks come on their axes, once a controller has been played for a while: a report of "full tilt only at the edge" is answered by this line
+        static struct { int device; unsigned n; float l, r; } reach[DM_PLAYERS];
+        const nxin_pad *g = &g_pad[p]; float l = fmaxf(fabsf(g->lx), fabsf(g->ly)), r = fmaxf(fabsf(g->rx), fabsf(g->ry));
+        if (!reach[p].n || reach[p].device != device) { memset(&reach[p], 0, sizeof reach[p]); reach[p].device = device; }
+        reach[p].l = fmaxf(reach[p].l, l); reach[p].r = fmaxf(reach[p].r, r);
+        if (++reach[p].n == 5000) LOGQ(input, "input: device %d: the sticks reached %.2f (left) and %.2f (right) of their axes so far; dead zone %.2f, sensitivity %.2f", device, reach[p].l, reach[p].r, deadzone(), stick_sens());
+    }
     pthread_mutex_unlock(&g_mu);
     return true;
 }
 bool nxhost_input_axis(int device, int axis, float value) { return nxhost_input_axes(device, &axis, &value, 1); }
 void nxhost_input_deadzone(float dz) { pthread_mutex_lock(&g_mu); g_dz = dz < 0 ? 0 : dz > 0.9f ? 0.9f : dz; pthread_mutex_unlock(&g_mu); }
 
+bool nxhost_input_mouse(float dx, float dy, int buttons) {   // Android's BUTTON_PRIMARY is 1, BUTTON_SECONDARY 2, as dm_mouse's
+    pthread_mutex_lock(&g_mu); int held = g_held; pthread_mutex_unlock(&g_mu);
+    int wanted = dm_mouse_wanted(); if (held || !wanted) dx = dy = 0, buttons = 0;
+    dm_mouse(dx, dy, (unsigned)buttons); return wanted;
+}
+bool nxhost_input_keyboard(int scancode, bool down, int meta) {
+    if (!scancode) { dm_key(0, 0, 0); return false; }   // (0 also comes from keys without a code)
+    pthread_mutex_lock(&g_mu); int held = g_held; pthread_mutex_unlock(&g_mu);
+    if (!dm_keyboard_wanted() || (held && down)) return false;
+    return dm_key(scancode, down, (meta & 0x100000 ? 1u << 8 : 0) | (meta & 0x400000 ? 1u << 9 : 0) | (meta & 0x200000 ? 1u << 10 : 0));   // META_CAPS_LOCK_ON, META_SCROLL_LOCK_ON, META_NUM_LOCK_ON
+}
 void nxhost_input_touch(int action, int id, float x, float y) {
     pthread_mutex_lock(&g_mu); touch_once();
     if (g_held) { pthread_mutex_unlock(&g_mu); return; }
+    int held = g_pads_held != 0; for (int i = 0; i < g_touch.np; i++) held |= g_touch.p[i].ctl >= 0;   // (before the event too: a control being let go)
     int r = nxin_touch_event(&g_touch, action, id, x, y);
+    for (int i = 0; i < g_touch.np; i++) held |= g_touch.p[i].ctl >= 0;
+    if (nxin_taps_event(&g_taps, &g_touch, action, id, x, y, held, now_ns())) dm_touch_tapped();
     if (r & 1) publish_touch_pad();
     if (r & 2) publish_fingers();
     pthread_mutex_unlock(&g_mu);
@@ -284,6 +337,8 @@ void nxhost_text_input_callback(nxhost_text_input_fn fn, void *ctx) {
     atomic_store(&g_ti_ctx, ctx); atomic_store(&g_ti_fn, fn);
     LOGQ(input, "input: the keyboard applet goes to the launcher's input box%s", fn ? "" : " (none: cancel)");
 }
+extern int g_swkbd_kind;   // hle_swkbd.c: SWKBD_* (front.h)
+int nxhost_text_input_kind(void) { return g_swkbd_kind; }
 static void input_hold(int on) {
     pthread_mutex_lock(&g_mu);
     g_held = on;
@@ -328,13 +383,39 @@ int android_user_select(const char *const *names, const int *offered, int n, int
     return r;
 }
 
+// ---- The game's own web pages: the launcher's viewer (front_web_page), the input held around it as for the user selector ----
+static nxhost_web_page_fn _Atomic g_wp_fn; static void *_Atomic g_wp_ctx;
+void nxhost_web_page_callback(nxhost_web_page_fn fn, void *ctx) { atomic_store(&g_wp_ctx, ctx); atomic_store(&g_wp_fn, fn); }
+int android_web_page(int kind, const char *path, int link_ends, char *url, int url_cap) {
+    nxhost_web_page_fn fn = atomic_load(&g_wp_fn);
+    if (!fn) return -1;
+    input_hold(1);
+    int native = ui_native_wait();
+    if (native) dm_thread_native_wait(1);
+    int r = fn(atomic_load(&g_wp_ctx), kind, path, link_ends, url, url_cap);
+    if (native) dm_thread_native_wait(0);
+    input_hold(0);
+    return r;
+}
+
+// ---- Messages over the game (front_message, front_save_failed) ----
+static nxhost_message_fn _Atomic g_msg_fn; static void *_Atomic g_msg_ctx;
+void nxhost_message_callback(nxhost_message_fn fn, void *ctx) { atomic_store(&g_msg_ctx, ctx); atomic_store(&g_msg_fn, fn); }
+int android_message(int kind, const char *title, const char *text) {
+    nxhost_message_fn fn = atomic_load(&g_msg_fn);
+    if (!fn) return -1;
+    if (kind == NXHOST_MESSAGE_ERROR) input_hold(1);
+    fn(atomic_load(&g_msg_ctx), kind, title, text);
+    if (kind == NXHOST_MESSAGE_ERROR) input_hold(0);
+    return 1;
+}
+
 // ---- Controller applet: the join screen (pad_join.h), drawn by the launcher (CtrlScreen.java), fed here by the pad keys (nxhost_input_key) and the screen's buttons ----
 static nxhost_ctrl_fn _Atomic g_ctrl_fn; static void *_Atomic g_ctrl_ctx;
 void nxhost_ctrl_callback(nxhost_ctrl_fn fn, void *ctx) {
     atomic_store(&g_ctrl_ctx, ctx); atomic_store(&g_ctrl_fn, fn);
     LOGQ(input, "input: the controller applet goes to the launcher's join screen%s", fn ? "" : " (none: it answers at once)");
 }
-static int device_of(const void *o) { return o == HANDHELD ? -2 : o ? (int)((intptr_t)o - 0x100000000ll) : -1; }
 static const char *name_of(const void *o) {   // under g_mu
     if (o == HANDHELD) return "On-screen controls";
     int k = known_of(device_of(o)); if (k >= 0) return g_known[k].name;
@@ -344,9 +425,9 @@ static const char *name_of(const void *o) {   // under g_mu
 // press again. Their buttons start released (the input was held), motion calibrations go with them
 static void join_apply(void) {   // under g_mu
     pad_slots ns; memset(&ns, 0, sizeof ns);
-    int lab[DM_PLAYERS] = {0}, plog[DM_PLAYERS] = {0}; pad_motion_cal cal[DM_PLAYERS]; uint64_t since[DM_PLAYERS] = {0};
+    int lab[DM_PLAYERS] = {0}, plog[DM_PLAYERS] = {0}; pad_cal cal[DM_PLAYERS]; uint64_t since[DM_PLAYERS] = {0};
     for (int p = 0; p < DM_PLAYERS; p++) {
-        pad_motion_cal_reset(&cal[p]);
+        cal_reset(&cal[p]);
         const void *o = g_join.player[p]; int q = o && o != HANDHELD ? pad_slot_of(&g_slots, o) : -1;
         if (q < 0) continue;
         ns.owner[p] = o; memcpy(ns.last[p], g_slots.last[q], sizeof ns.last[p]); ns.pressed[p] = g_slots.pressed[q];
@@ -360,7 +441,7 @@ static void join_apply(void) {   // under g_mu
         memset(&g_pad[p], 0, sizeof g_pad[p]); g_pad[p].map = pad_map(); publish_pad(p); dm_motion_clear(p);
         if (g_join.player[p]) LOGQ(input, "controller applet: player %d is device %d (%s)", p + 1, device_of(g_join.player[p]), name_of(g_join.player[p]));
     }
-    dm_pad_players(pad_slot_mask(&g_slots));
+    publish_players();
 }
 int android_controller_support(const void *arg, int *count) {
     nxhost_ctrl_fn fn = atomic_load(&g_ctrl_fn);
@@ -448,17 +529,18 @@ static int g_yaw_fill; static nxin_yaw_fill g_yf; static int64_t g_yf_ts;   // P
 
 // ---- A controller's own motion sensors (the launcher's PadMotion.java reads them): the six-axis sensor of the player the device has ----
 static int pad_motion_off(void) { static int off = -1; if (off < 0) off = env_off("DM_MOTION") || env_off("DM_PAD_MOTION"); return off; }
-bool nxhost_input_motion(int device, const float acc[3], const float gyro[3]) {
+bool nxhost_input_motion(int device, const float acc[3], const float gyro[3]) { return nxhost_input_motion_side(device, 0, acc, gyro); }
+bool nxhost_input_motion_side(int device, int side, const float acc[3], const float gyro[3]) {
     if (pad_motion_off()) return false;
     pthread_mutex_lock(&g_mu);
     int p = pad_slot_of(&g_slots, owner(device));
     if (p >= 0 && !g_held) {
         float a[3], w[3], r[3]; int none = gyro[0] != gyro[0];   // 3DECKER-NX: NaN: the controller has no gyroscope
-        static pad_motion_tilt acc_only[DM_PLAYERS];
+        static pad_motion_tilt acc_only[DM_PLAYERS]; side = side == 1;
         if (none) { pad_motion_rate(&acc_only[p], acc, now_ns(), r); for (int i = 0; i < 3; i++) { a[i] = -acc[i] / 9.80665f; w[i] = r[i]; } }
-        else pad_motion_feed(&g_pm_cal[p], acc, gyro, now_ns(), a, w);
+        else pad_motion_feed(&g_pm_cal[p].side[side], acc, gyro, now_ns(), a, w);
         if (!g_pm_log[p]) { g_pm_log[p] = 1; LOGQ(input, "input: player %d: six-axis sensor from the controller's own %s", p + 1, none ? "accelerometer (it has no gyroscope)" : "gyroscope and accelerometer"); }
-        (none ? dm_motion_set_accel : dm_motion_set)(p, a, w);   // GameController's path: DM_MOTION_AXES / DM_MOTION_ACC_SIGN apply, and the controller's motion outranks the phone's
+        (none ? dm_motion_set_accel : side ? dm_motion_set_right : dm_motion_set)(p, a, w);   // GameController's path: DM_MOTION_AXES / DM_MOTION_ACC_SIGN apply, and the controller's motion outranks the phone's
     }
     pthread_mutex_unlock(&g_mu);
     return true;
@@ -554,27 +636,28 @@ void nxhost_motion_stop(void) {
 // ---- Rumble: the host's snapshots (hle_haptics.h) go to a thread of their own, which calls the launcher ----
 static pthread_mutex_t g_rb_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_rb_cv = PTHREAD_COND_INITIALIZER;
 static nxhost_rumble_fn g_rb_fn; static void *g_rb_ctx;
-static dm_haptic_state g_rb_state[DM_PLAYERS]; static uint32_t g_rb_dirty; static float g_rb_gain = 1;
+static dm_haptic_state g_rb_state[DM_PLAYERS]; static uint32_t g_rb_dirty, g_rb_split; static float g_rb_gain = 1;   // split, bit p: player p + 1's right Joy-Con has a vibrator of its own
 static void rumble_sink(dm_haptic_state s) {   // under the haptics lock: copy and wake only
     if (s.player < 0 || s.player >= DM_PLAYERS) return;
     pthread_mutex_lock(&g_rb_mu); g_rb_state[s.player] = s; g_rb_dirty |= 1u << s.player; pthread_cond_signal(&g_rb_cv); pthread_mutex_unlock(&g_rb_mu);
 }
 static void *rumble_thread(void *arg) {
     (void)arg; plat_thread_set_name("dm rumble");
-    dm_haptic_level sent[DM_PLAYERS] = {0};
+    dm_haptic_level sent[2 * DM_PLAYERS] = {0};
     for (;;) {
         pthread_mutex_lock(&g_rb_mu);
         while (!g_rb_dirty) pthread_cond_wait(&g_rb_cv, &g_rb_mu);
-        uint32_t d = g_rb_dirty; g_rb_dirty = 0; dm_haptic_state st[DM_PLAYERS]; memcpy(st, g_rb_state, sizeof st);
+        uint32_t d = g_rb_dirty, split = g_rb_split; g_rb_dirty = 0; dm_haptic_state st[DM_PLAYERS]; memcpy(st, g_rb_state, sizeof st);
         nxhost_rumble_fn fn = g_rb_fn; void *ctx = g_rb_ctx;
         pthread_mutex_unlock(&g_rb_mu);
-        for (int p = 0; p < DM_PLAYERS; p++) {
+        for (int i = 0; i < 2 * DM_PLAYERS; i++) {   // players 1 to 8, then the right Joy-Con of a pair: each side its own motor, else both on the one vibrator
+            int p = i % DM_PLAYERS, right = i >= DM_PLAYERS, own = split >> p & 1;
             if (!(d & 1u << p)) continue;
-            dm_haptic_level l = dm_haptics_level(st[p].motor, 2, g_rb_gain);
+            dm_haptic_level l = dm_haptics_level(st[p].motor + right, own ? 1 : right ? 0 : 2, g_rb_gain);
             l.intensity = roundf(l.intensity * 255) / 255; l.sharpness = roundf(l.sharpness * 32) / 32;   // the vibrator's amplitude steps: no call for a change it cannot show
-            if (l.intensity == sent[p].intensity && (l.intensity == 0 || l.sharpness == sent[p].sharpness)) continue;
-            sent[p] = l;
-            if (fn) fn(ctx, p, l.intensity, l.sharpness);
+            if (l.intensity == sent[i].intensity && (l.intensity == 0 || l.sharpness == sent[i].sharpness)) continue;
+            sent[i] = l;
+            if (fn) fn(ctx, i, l.intensity, l.sharpness);
         }
     }
     return NULL;
@@ -590,7 +673,12 @@ void nxhost_rumble_callback(nxhost_rumble_fn fn, void *ctx) {
     static pthread_once_t once = PTHREAD_ONCE_INIT;
     if (fn) pthread_once(&once, rumble_start);
 }
-void nxhost_rumble_route(int player, bool on) { dm_haptics_route(player, on); }
+void nxhost_rumble_route(int player, bool on) {
+    if (player < DM_PLAYERS) { dm_haptics_route(player, on); return; }
+    int p = player - DM_PLAYERS; if (p >= DM_PLAYERS) return;
+    pthread_mutex_lock(&g_rb_mu); if (on) g_rb_split |= 1u << p; else g_rb_split &= ~(1u << p); pthread_mutex_unlock(&g_rb_mu);
+    dm_haptics_clear(p);   // both vibrators start from quiet
+}
 
 // ---- Lifecycle ----
 static pthread_mutex_t g_lc_mu = PTHREAD_MUTEX_INITIALIZER;

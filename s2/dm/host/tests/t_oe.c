@@ -3,10 +3,20 @@
 #ifndef HLE_OE_SOURCE
 #define HLE_OE_SOURCE "../hle_oe.c"
 #endif
+static int g_test_stick;
+#define OE_STICK g_test_stick
+// The Fast and Sharp checks bring their own game: a profile that starts docked, and a Switch 2 game unless a check says otherwise
+#include "../dm.h"
+#undef DM_GAME_OPMODE
+#define DM_GAME_OPMODE 1
+static int g_test_switch2 = 1;
+#define OE_SWITCH2 g_test_switch2
 #include HLE_OE_SOURCE
 #include <signal.h>
 #include <sys/wait.h>
 void dm_thread_native_wait(int entering) { (void)entering; } // queue-only test, without the guest scheduler
+void thr_svc_enter(uint64_t *regs, uint64_t pc) { (void)regs; (void)pc; }
+void thr_svc_leave(void) {}
 uint64_t now_ns(void) { return 0; }
 void dm_audio_suspend(int on) { (void)on; }   // stubs for the bg item of DM_OE_SCRIPT (hle_audio.c / hle_os.c / hle_nvn.c)
 void guest_clock_freeze_for(int reason, int on) { (void)reason; (void)on; }
@@ -14,12 +24,21 @@ void dm_gfx_suspend(int on) { (void)on; }
 void dm_bigstack_enter(void) {}   // the exit section entries are HLE_FORCE_BIG; the stack switch itself is t_bigstack's
 // The notification event (hle_thread.c binds a kernel event): the unit test only tracks whether it is signalled
 static int ev_bound, ev_sig, defres_sig, defres_auto;   // defres_sig: signals of any other event (the default display resolution change event)
-void hle_bind_system_event(void *g, int autoclear) { if (g == g_mq_ev) ev_bound = 1; else defres_auto = autoclear; }
+static struct { void *ev; uint64_t id; } bound[8]; static uint64_t next_binding = 1;   // the other events: id 0 = destroyed (its write handle closed)
+uint64_t hle_system_event_binding(void *g) { for (int i = 0; i < 8; i++) if (bound[i].id && bound[i].ev == g) return bound[i].id; return 0; }
+void hle_bind_system_event(void *g, int autoclear) {
+    if (g == g_mq_ev) { ev_bound = 1; return; }
+    defres_auto = autoclear;
+    if (!hle_system_event_binding(g)) for (int i = 0; i < 8; i++) if (!bound[i].id) { bound[i].ev = g; bound[i].id = next_binding++; return; }
+}
+static void destroy_event(void *g) { for (int i = 0; i < 8; i++) if (bound[i].ev == g) bound[i].id = 0; }
+int hle_signal_system_event_binding(uint64_t id) { for (int i = 0; i < 8; i++) if (id && bound[i].id == id) { defres_sig++; return 1; } return 0; }
 void hle_signal_system_event(void *g) { if (g == g_mq_ev) ev_sig = 1; else defres_sig++; }
 void hle_clear_system_event(void *g) { (void)g; ev_sig = 0; }
+int dm_guest_as_contains(uintptr_t a) { (void)a; return 0; }   // hle_bigstack.c: no game thread here
 static int checks, fails;
 #define CHECK(c, s) do { checks++; int ok = !!(c); fails += !ok; printf("%s %s\n", ok ? "✓" : "✗", s); } while (0)
-static void reset(void) { g_mqh = g_mqn = 0; g_focus = 1; g_seen = 1; g_applets = 0; g_opmode = 1; g_ntf_opmode = g_ntf_perfmode = g_ntf_gfxscale = 0; g_gfx_scale = 3; g_focus_mode = -1;
+static void reset(void) { g_mqh = g_mqn = 0; g_focus = 1; g_seen = 1; g_applets = 0; g_opmode = 1; g_ntf_opmode = g_ntf_perfmode = g_ntf_gfxscale = 0; g_gfx_scale = 3; g_focus_mode = -1; g_ntf_resume = 0;
     pthread_mutex_lock(&g_exit_lock);
     g_exit_depth = g_exit_asked = g_exit_logs = 0; g_exit_done = NULL; g_exit_t0 = 0;
     pthread_mutex_unlock(&g_exit_lock);
@@ -27,6 +46,15 @@ static void reset(void) { g_mqh = g_mqn = 0; g_focus = 1; g_seen = 1; g_applets 
 static int pop_is(uint32_t want) { uint32_t m = 999; return h_oe_TryPopMsg(&m) && m == want; }
 static int empty(void) { uint32_t m = 999; return !h_oe_TryPopMsg(&m) && m == 999; }
 static int child_kind;
+static struct { int calls, index, take; size_t n; uint8_t param[8]; } asked;   // what the front end was asked (nxhost_program_callback)
+static int on_program(void *ctx, int index, const void *param, size_t n, const char *users) {
+    (void)users; asked.calls++; asked.index = index; asked.n = n; if (n && n <= sizeof asked.param) memcpy(asked.param, param, n);
+    return ctx == &asked && asked.take;
+}
+static int on_restart(void *ctx, int index, const void *param, size_t n, const char *users) {   // in a child: the exit code says what arrived
+    (void)ctx; (void)users;
+    _exit(index != PROGRAM_RESTART ? 2 : n == 3 && !memcmp(param, "a\0b", 3) ? 50 : n == 0 ? 51 : n == LAUNCH_PARAM_MAX ? 52 : 3);
+}
 static void abort_exit(int sig) { (void)sig; dprintf(2, "[RED] t_oe child kind=%d: 10 s watchdog timeout\n", child_kind); _exit(97); } // the old-version die in the child process can be checked, avoiding a crash report or core
 static void *focus_burst(void *p) { (void)p; for (int i = 0; i < 17; i++) { dm_focus_set(2); dm_focus_set(1); } return NULL; }
 static void *mode_burst(void *p) { (void)p; for (int i = 0; i < 17; i++) dm_set_opmode(i % 2); return NULL; }
@@ -114,9 +142,62 @@ static void exit_request_checks(void) {
     CHECK(race_ok, "concurrent LeaveExitRequestHandlingSection vs pn_oe_request_exit is race-free");
     reset();
 }
+// A docked game taken to handheld mode by taps (oe_touch.h), and one that asks for the TV's panel
+static int t_panel; int dm_game_imports(const char *prefix) { return t_panel && strstr(prefix, "PanelIdentifier"); }
+static unsigned t_reads; unsigned dm_touch_hand_reads(void) { return t_reads; }
+static int t_told = -1; void front_touch_mode(int in_hand) { t_told = in_hand; }
+static double t_ms = 1e6;
+static int t_trial(const char *file, long docked, long hand, long scene, int reads) {   // the mode after ten seconds
+    char p[1100]; snprintf(p, sizeof p, "%s.touch", file); unlink(p); setenv("DM_AUTO_FILE", file, 1);
+    reset(); g_touch_known = -1; g_in_hand = 0; t_told = -1;
+    for (int i = 0; i < 120; i++) dm_touch_frame(t_ms += 17, docked, docked);
+    if (!dm_touch_undock()) return -1;
+    for (int i = 0; i < 600; i++) { t_reads += reads; dm_touch_frame(t_ms += 17, g_opmode ? docked : hand, g_opmode ? docked : i % 7 ? scene : 0); }
+    return g_opmode;
+}
+static void t_touch(void) {
+    const char *d = getenv("TMPDIR"); char f[1000]; snprintf(f, sizeof f, "%s/t_oe_touch", d && *d ? d : "/tmp"); const long FHD = 1920 * 1080, HD = 1280 * 720;
+    CHECK(t_trial(f, FHD, FHD, FHD, 1) == 0 && t_told == 1, "taps: handheld mode stays when the game reads touch and draws as large");
+    { long s = 0; CHECK(touch_note(0, &s) == 1 && s == FHD, "noted with its docked picture"); }
+    CHECK(h_oe_GetPerfMode() == 1 && dm_sizemode() == 1 && gfx_scale() == 1, "with the docked performance mode and graphics scale");
+    { int w, h; h_oe_DefRes(&w, &h); CHECK(w == 1920 && h == 1080, "and display resolution"); }
+    reset(); g_in_hand = 0; g_touch_known = -1; t_told = -1; g_ntf_opmode = g_ntf_perfmode = g_ntf_gfxscale = 1;
+    oe_state_set(0, -2, -1, 1); CHECK(pop_is(30) && empty(), "the game hears of the mode only: no size changes"); oe_state_set(1, -2, -1, 0); CHECK(pop_is(30) && empty(), "and back");
+    dm_set_opmode(0); CHECK(pop_is(30) && pop_is(31) && pop_is(300) && empty() && h_oe_GetPerfMode() == 0, "a real change to handheld says all three");
+    oe_state_set(0, -2, -1, 0);
+    oe_touch t = {0}; double now = 1000;
+#define RUN(n, pic, sc, ask, rd) ({ int r_ = 0; for (int i_ = 0; i_ < (n) && !r_; i_++) r_ = ot_frame(&t, now += 17, pic, sc, ask, rd); r_; })
+    RUN(200, FHD, FHD, 0, 0); CHECK(RUN(1, FHD, FHD, 1, 0) == OT_GO && RUN(400, HD, HD, 0, 1) == OT_SMALLER && now < 1000 + 17 * 235, "a smaller picture: docked again within half a second");
+    CHECK(RUN(400, FHD, FHD, 1, 1) == OT_NOTHING && t.st == OT_NEVER, "and taps do nothing more");
+    t = (oe_touch){0}; RUN(200, FHD, FHD, 0, 0); RUN(1, FHD, FHD, 1, 0); CHECK(RUN(400, FHD, HD, 0, 1) == OT_SMALLER, "a smaller 3D scene in the same window too");
+    t = (oe_touch){0}; RUN(200, FHD, FHD, 0, 0); RUN(1, FHD, FHD, 1, 0); CHECK(RUN(400, FHD, 0, 0, 0) == OT_UNUSED, "touch not read: docked again");
+    t = (oe_touch){0}; RUN(200, FHD, FHD, 0, 0); RUN(1, FHD, FHD, 1, 0); RUN(10, HD, HD, 0, 0); CHECK(RUN(400, FHD, FHD, 0, 1) == OT_KEEP, "a few small frames while the game changes over");
+#undef RUN
+    char p[1100]; snprintf(p, sizeof p, "%s.touch", f); setenv("DM_AUTO_FILE", f, 1);
+    FILE *o = fopen(p, "w"); fputs("2\n", o); fclose(o); reset(); g_touch_known = -1; CHECK(!dm_touch_undock(), "a game it was wrong in: not tried at the next start");
+    o = fopen(p, "w"); fputs("1\n", o); fclose(o); g_touch_known = -1; CHECK(dm_touch_undock() && touch_known() == 1, "one it was right in: tried, without the message"); g_touch_asked = 0; unlink(p); unsetenv("DM_AUTO_FILE");
+    // The start after one it was right in: in hand from the first frame, at the docked sizes; the note's size is what the picture must reach
+#define NOTED(text) ({ FILE *n_ = fopen(p, "w"); fputs(text, n_); fclose(n_); setenv("DM_AUTO_FILE", f, 1); reset(); g_in_hand = 0; g_touch_size = 0; g_touch_known = -1; dm_oe_linked(); (int)g_opmode; })
+#define SHOWN(n, px) do { for (int i_ = 0; i_ < (n); i_++) dm_touch_frame(t_ms += 17, px, px); } while (0)
+    CHECK(NOTED("1 2073600\n") == 0 && g_opmode == 0 && dm_sizemode() == 1 && h_oe_GetPerfMode() == 1, "its next start: handheld mode at the docked size, without a tap");
+    SHOWN(200, HD); SHOWN(2000, FHD); CHECK(g_opmode == 0, "small logos first: it stays");
+    CHECK(NOTED("1 2073600\n") == 0, "and so the start after"); SHOWN(700, HD); CHECK(g_opmode == 1 && NOTED("1 0\n") == 1, "a game that draws smaller when it starts in hand: docked again, a note without a size starts docked");
+    { long s = 1; CHECK(NOTED("1 2073600\n") == 0, "in hand"); g_opmode = 1; SHOWN(3, FHD); CHECK(touch_note(0, &s) == 1 && !s, "the player docks it in the panel: the next start is docked"); }
+    CHECK(NOTED("1\n") == 1 && NOTED("2 2073600\n") == 1, "an earlier build's note, and a game taps were wrong in: docked");
+    setenv("DM_AUTO_MODE", "sharp", 1); CHECK(NOTED("1 2073600\n") == 1, "the player's Sharp wins"); unsetenv("DM_AUTO_MODE");
+#undef NOTED
+#undef SHOWN
+    g_touch_size = 0; unlink(p); unsetenv("DM_AUTO_FILE");
+    reset(); g_in_hand = 0; dm_oe_linked(); CHECK(g_opmode == 1, "a game that does not ask for the panel starts docked");
+    setenv("DM_START_IN_HAND", "1", 1); dm_oe_linked(); CHECK(g_opmode == 0 && dm_sizemode() == 1, "a version known to need touch: in hand, at the docked size");
+    reset(); g_in_hand = 0; setenv("DM_AUTO_MODE", "sharp", 1); dm_oe_linked(); CHECK(g_opmode == 1, "the player's Sharp wins over it"); unsetenv("DM_AUTO_MODE"); unsetenv("DM_START_IN_HAND"); reset(); g_in_hand = 0;
+    t_panel = 1; dm_oe_linked(); CHECK(g_opmode == 0 && dm_sizemode() == 1 && h_oe_GetPerfMode() == 1, "one that does: in hand, at the docked size");
+    reset(); g_in_hand = 0; setenv("DM_OPMODE", "1", 1); dm_oe_linked(); CHECK(g_opmode == 1, "the player's Docked stays"); unsetenv("DM_OPMODE");
+    setenv("DM_AUTO_MODE", "sharp", 1); dm_oe_linked(); CHECK(g_opmode == 1, "and Sharp"); unsetenv("DM_AUTO_MODE"); t_panel = 0; g_touch_known = -1; reset();
+}
 int main(void) {
     unsetenv("DM_OE_SCRIPT"); reset();
-    exit_request_checks();
+    exit_request_checks(); t_touch(); reset();
     CHECK(h_oe_InactivityMode() == 0 && !h_oe_InactivityExtQ(), "inactivity extension starts disabled");
     h_oe_InactivityExtSafe(1);
     CHECK(h_oe_InactivityMode() == 1 && h_oe_InactivityExtQ(), "normal inactivity extension is mode 1");
@@ -124,8 +205,7 @@ int main(void) {
     CHECK(h_oe_InactivityMode() == 2 && h_oe_InactivityExtQ(), "unsafe inactivity extension is mode 2");
     h_oe_InactivityExtSafe(0x100);
     CHECK(h_oe_InactivityMode() == 0 && !h_oe_InactivityExtQ(), "clearing the extension restores mode 0");
-    h_oe_CrashReportOff(); CHECK(g_crash_report == 0, "DisableCrashReport returns without an am proxy (as in the Switch 1 engine: FIFA 23 Legacy Edition crashed on a null one)");
-    h_oe_CrashReportOn(); CHECK(g_crash_report == 1, "EnableCrashReport returns without an am proxy");
+    h_oe_DisableCrash(); h_oe_EnableCrash();   // return without an am proxy (as in the Switch 1 engine: FIFA 23 Legacy Edition crashed on a null one)
     CHECK(empty(), "empty queue at start: returns false and leaves the output alone");
     h_oe_FinishLogo();
     CHECK(empty(), "finishing absent startup logo does not notify without registration");
@@ -157,8 +237,18 @@ int main(void) {
     CHECK(pop_is(31) && empty(), "notification bool reads only the low 8 bits, performance alone sends only 31");
     h_oe_SetOpModeNtf(0x101); h_oe_SetPerfModeNtf(0x100); dm_set_opmode(0);
     CHECK(pop_is(30) && empty(), "operation mode alone sends only 30");
-    reset(); mq_push(16); mq_push(16);
-    CHECK(pop_is(16) && pop_is(16) && empty(), "per-occurrence event 16 not merged, both kept in FIFO");
+    // Resume (16): only for a game that asked for it (the low 8 bits), once per return from Background, before the focus message, whatever the focus mode; OutOfFocus alone is no suspension
+    reset(); dm_focus_set(3); dm_focus_set(2); dm_focus_set(1);
+    CHECK(pop_is(15) && empty(), "back from the background without SetResumeNotificationEnabled: no 16");
+    h_oe_SetResumeNtf(0x101); dm_focus_set(2); dm_focus_set(1);
+    CHECK(pop_is(15) && empty(), "focus lost and back without a suspension: no 16");
+    dm_focus_set(3); CHECK(pop_is(15) && empty(), "going to the background sends no 16");
+    dm_focus_set(2); dm_focus_set(1);
+    CHECK(pop_is(16) && pop_is(15) && empty(), "back from the background: 16, then 15");
+    h_oe_SetFocusMode(0);
+    for (int i = 0; i < 40; i++) { dm_focus_set(3); dm_focus_set(1); }
+    CHECK(pop_is(16) && empty(), "suspended 40 times without a pop, focus mode 0: one 16, no overflow");
+    h_oe_SetResumeNtf(0x100); dm_focus_set(3); dm_focus_set(1); CHECK(empty(), "resume notification off again: none");
     reset(); g_ntf_opmode = g_ntf_perfmode = 1; dm_set_opmode(0);
     CHECK(pop_is(30), "of the mode pair 30 popped first, 31 not yet");
     dm_set_opmode(1);
@@ -256,7 +346,14 @@ int main(void) {
       nxhost_graphics_mode_set(0, 1); CHECK(defres_sig == 0, "default display resolution change event: not signalled without a mode change");
       nxhost_graphics_mode_set(0, 0); CHECK(defres_sig == 1, "default display resolution change event: signalled once on a mode change (asked for twice, kept once)");
       while (h_oe_TryPopMsg(&(uint32_t){0})) {}
-      g_defres_n = 0; }
+      destroy_event(ev); nxhost_graphics_mode_set(0, 1);
+      CHECK(defres_sig == 1, "default display resolution change event: a destroyed one is left alone, its memory may be anything");
+      uint8_t more[6]; for (int i = 0; i < 6; i++) { h_oe_DefResEv(&more[i]); if (i < 5) destroy_event(&more[i]); }
+      nxhost_graphics_mode_set(0, 0); CHECK(defres_sig == 2, "default display resolution change event: the sixth is signalled when the first five are gone");
+      destroy_event(&more[5]); h_oe_DefResEv(&more[5]);
+      nxhost_graphics_mode_set(0, 1); CHECK(defres_sig == 3, "default display resolution change event: one made again at the same address is signalled once");
+      destroy_event(&more[5]); nxhost_graphics_mode_set(0, 0);
+      while (h_oe_TryPopMsg(&(uint32_t){0})) {} }
     // Graphics size (DM_GRAPHICS_SIZE, the in-game panel's nxhost_graphics_set): read once, 0x0 the game's own; a live change posts 300 so the game sizes its scenes again
     { fflush(stdout); pid_t p = fork();
       if (!p) { int w, h, a; setenv("DM_GRAPHICS_SIZE", "960x540", 1); g_gfx_size = UINT32_MAX; dm_graphics_size(&w, &h); a = w == 960 && h == 540;
@@ -271,6 +368,69 @@ int main(void) {
       nxhost_graphics_set(0, 0, 0, 0); dm_graphics_size(&w, &h);
       CHECK(!w && !h && h_oe_GfxScale() == 0 && pop_is(300) && empty(), "540p to 1080p: size and scale together, one 300 (no 720p between)");
       nxhost_graphics_mode_set(2, 0); dm_graphics_size(&w, &h); CHECK(!w && !h && pop_is(300) && empty(), "the mode setter alone keeps the size"); }
+    // Hold full resolution: held from the first frame, then the game's own resolution or held for good; kept for the next start
+    { char d[] = "/tmp/t_oe_auto.XXXXXX", f[64], g[64]; CHECK(mkdtemp(d) != NULL, "a folder"); snprintf(f, sizeof f, "%s/auto-mode", d); snprintf(g, sizeof g, "%s/note", d); setenv("DM_TEMP", d, 1);
+      unsetenv("DM_OPMODE"); unsetenv("DM_GRAPHICS_SCALE"); unsetenv("DM_SCENE_HOLD"); unsetenv("DM_AUTO_FILE");
+      #define START() (reset(), g_opmode = -1, g_gfx_scale = -1, g_auto_hold = -1, g_auto_open = -1, g_auto_small = -1, h_oe_SetOpModeNtf(1), h_oe_GfxScaleNotify(1), dm_opmode())
+      #define DRAIN() while (h_oe_TryPopMsg(&(uint32_t){0})) {}
+      static double now; static long full, small, hand;   // the game's scene by size; it follows a change at once
+      #define SCENE() (dm_opmode() ? full : hand && !h_oe_GfxScale() ? hand : small)   // hand 0: the game ignores the scale
+      #define SHOW(n) for (int i_ = 0; i_ < (n); i_++) dm_auto_frame(now += 1000 / 60.0, SCENE())
+      #define BLACK(n) for (int i_ = 0; i_ < (n); i_++) dm_auto_frame(now += 1000 / 60.0, 0)
+      #define PLAY() do { g_test_stick = 1; SHOW(400); g_test_stick = 0; } while (0)
+      #define COST(n, ms) for (int i_ = 0; i_ < (n); i_++) dm_auto_window(ms, 33.3)
+      #define IS_SMALL() (!dm_opmode() && h_oe_GfxScale() == 2)
+      #define IS_FULL() (dm_opmode() == 1 && h_oe_GfxScale() == 1)
+      full = 1536 * 864; small = 960 * 540;
+      unsetenv("DM_AUTO_MODE"); START(); PLAY(); COST(60, 5); CHECK(IS_FULL() && !dm_auto_hold() && !dm_auto_hold_judge(1, 1) && empty() && access(f, F_OK), "off: nothing changes, nothing kept");
+      setenv("DM_AUTO_MODE", "1", 1);
+      #define SESSION(n, ms) do { START(); PLAY(); COST(n, ms); CHECK(empty(), "never changed while the game runs"); START(); } while (0)   // one start's play, then the next start
+      #define ROOM() ({ oa_size k_; auto_note(&k_); oa_room(&k_); })
+      START(); CHECK(IS_SMALL() && dm_auto_hold() == 1, "a Switch 2 game starts Fast"); SHOW(400); COST(60, 3); CHECK(empty() && IS_SMALL() && !ROOM(), "a title of the expected size changes nothing");
+      g_test_switch2 = 0; START(); CHECK(IS_FULL() && dm_auto_hold() == 1, "a Switch 1 game starts Sharp"); g_test_switch2 = 1; START();
+      SESSION(60, 90); CHECK(IS_SMALL() && !ROOM(), "slow: still Fast"); CHECK(!dm_auto_hold_judge(0, 0) && dm_auto_hold() == 1, "and the scene is not given back (Dev 783: 569x320)");
+      unlink(f); SESSION(59, 8); CHECK(IS_SMALL() && !ROOM(), "under five minutes: no suggestion"); SESSION(6, 8); CHECK(IS_SMALL() && ROOM(), "room for Sharp: suggested, still Fast"); SESSION(6, 30); CHECK(IS_SMALL() && !ROOM(), "slow stretches take it back");
+      // The first start finds the better of the two itself, and every later one is the same
+      #define SAME(sharp, why) do { DRAIN(); for (int s_ = 0; s_ < 2; s_++) { START(); CHECK((sharp) ? IS_FULL() : IS_SMALL(), why ": the next start is the same"); SHOW(400); BLACK(5); PLAY(); BLACK(5); PLAY(); CHECK(empty() && ((sharp) ? IS_FULL() : IS_SMALL()), why ": and stays so"); } } while (0)
+      unlink(f); full = 1536 * 864; small = 1920 * 1080; START(); SHOW(20); CHECK(IS_SMALL() && empty(), "not sure yet"); SHOW(20); CHECK(IS_FULL() && !empty(), "Fast draws a large title (Kirby Air Riders): Sharp within a second");
+      SHOW(60); PLAY(); CHECK(IS_FULL() && ROOM() == 0, "Sharp draws less: it stays"); SAME(1, "Kirby");
+      unlink(f); full = 2560 * 1440; START(); SHOW(80); CHECK(IS_SMALL(), "Sharp draws more (Red Dead Redemption): back within a second"); PLAY(); CHECK(IS_SMALL(), "and it stays"); SAME(0, "Red Dead");
+      unlink(f); full = 768 * 432; small = 640 * 360; START(); SHOW(260); PLAY(); CHECK(IS_FULL(), "small already: Sharp"); SAME(1, "a small scene");
+      unlink(f); full = 1920 * 1080; START(); SHOW(260); PLAY(); CHECK(IS_FULL(), "a tiny Fast scene does not win against 1920x1080 (Fast Fusion)"); SAME(1, "tiny");
+      // A scene too small at Fast: the handheld scale first
+      #define IS_HAND() (!dm_opmode() && h_oe_GfxScale() == 0)
+      unlink(f); full = 2048 * 1152; hand = 960 * 540; small = 640 * 360; START(); SHOW(40); CHECK(IS_HAND() && pop_is(300) && empty(), "Fast draws a tiny title (Fortune's Weave): the handheld scale within a second, one message"); SHOW(300); PLAY(); BLACK(5); CHECK(IS_HAND() && empty(), "large enough there: it stays, Sharp is not tried");
+      for (int m = 0; m < 2; m++) { START(); CHECK(IS_HAND(), "the next start has it from the first frame"); SHOW(80); for (int i = 0; i < 10; i++) { PLAY(); BLACK(5); } CHECK(IS_HAND() && empty(), "and keeps it, settled or not"); }
+      setenv("DM_AUTO_MODE", "fast", 1); START(); CHECK(IS_SMALL(), "the player's own Fast stays Fast"); setenv("DM_AUTO_MODE", "1", 1);
+      unlink(f); hand = 700 * 394; full = 1920 * 1080; START(); SHOW(200); CHECK(IS_FULL(), "still tiny there: Sharp"); DRAIN(); SHOW(80); PLAY(); SAME(1, "tiny at both scales");
+      unlink(f); hand = 1920 * 1080; full = 1536 * 864; START(); SHOW(200); CHECK(IS_FULL(), "large there: compared with Sharp, which draws less"); DRAIN(); PLAY(); SAME(1, "large at the handheld scale");
+      unlink(f); full = 3840 * 2160; START(); SHOW(200); CHECK(IS_HAND(), "Sharp draws more: back to the handheld scale, not to the tiny one"); DRAIN(); PLAY(); START(); CHECK(IS_HAND(), "and at the next start");
+      unlink(f); hand = 960 * 540; full = 1920 * 1080; START(); g_ntf_gfxscale = 0; SHOW(80); CHECK(IS_FULL(), "a game that does not listen for the scale: Sharp at once"); DRAIN();
+      unlink(f); START(); g_test_stick = 1; SHOW(100); g_test_stick = 0; CHECK(IS_SMALL() && empty(), "a tiny scene first in play: nothing jumps"); BLACK(5); CHECK(IS_HAND(), "changed behind the loading screen"); DRAIN(); hand = 0;
+      unlink(f); full = small = 1920 * 1080; START(); SHOW(60); CHECK(IS_FULL(), "compared"); SHOW(300); CHECK(IS_SMALL(), "the same in both: Fast again"); SAME(0, "one size");
+      unlink(f); full = 1536 * 864; small = 1280 * 720; START(); SHOW(60); PLAY(); small = 1920 * 1080; PLAY(); CHECK(IS_SMALL() && empty(), "a large scene first in play: nothing jumps"); BLACK(5); CHECK(IS_FULL(), "changed behind the loading screen"); SHOW(60); PLAY(); SAME(1, "found in play");
+      unlink(f); small = 1280 * 720; START(); for (int m = 0; m < 10; m++) PLAY(); small = 1920 * 1080; PLAY(); BLACK(5); PLAY(); CHECK(IS_SMALL() && empty(), "settled after a minute of play: a large scene hours later changes nothing"); SAME(0, "settled");
+      unlink(f); START(); g_ntf_opmode = 0; SHOW(80); PLAY(); BLACK(5); CHECK(IS_SMALL() && empty(), "a game that does not listen for the mode stays Fast"); START(); CHECK(IS_SMALL(), "at the next start too");
+      unlink(f); DRAIN();
+      // Sizes known before the first start (DM_AUTO_SIZES, the launcher's version-specific ones) are settled from the first frame
+      unlink(f); full = 1536 * 864; small = 1920 * 1080; setenv("DM_AUTO_SIZES", "1327104/2073600", 1); START(); CHECK(IS_FULL(), "sizes known before (Kirby Air Riders): Sharp from the first frame"); SHOW(80); PLAY(); BLACK(5); CHECK(IS_FULL() && empty(), "and nothing is compared");
+      unlink(f); setenv("DM_AUTO_SIZES", "518400/1440000", 1); full = 1920 * 1080; small = 1600 * 900; START(); SHOW(80); PLAY(); BLACK(5); CHECK(IS_FULL() && empty(), "a larger scene than the known one (Star Fox) changes nothing"); START(); CHECK(IS_FULL(), "nor at the next start");
+      { FILE *b = fopen(f, "w"); fputs("7 1 0 0 0 1440000 1 0\n", b); fclose(b); START(); CHECK(IS_FULL(), "known sizes win over an unsettled note of an earlier build"); }
+      unlink(f); setenv("DM_AUTO_MODE", "fast", 1); START(); CHECK(IS_SMALL(), "the player's Fast wins over them"); setenv("DM_AUTO_MODE", "1", 1); setenv("DM_AUTO_SIZES", "a/b", 1); START(); CHECK(IS_SMALL(), "a broken line counts as none"); unsetenv("DM_AUTO_SIZES"); unlink(f); DRAIN();
+      // The player's own choice, the launcher's file, notes of other builds
+      setenv("DM_AUTO_MODE", "fast", 1); SESSION(60, 5); CHECK(IS_SMALL() && dm_auto_hold() == 1, "the player's Fast wins"); full = 1536 * 864; small = 960 * 540; unlink(f); setenv("DM_AUTO_MODE", "sharp", 1); SESSION(60, 90);
+      CHECK(IS_FULL() && dm_auto_hold() == 1 && !dm_auto_hold_judge(0, 0) && access(f, F_OK), "the player's Sharp too, at any speed"); setenv("DM_AUTO_MODE", "1", 1);
+      setenv("DM_OPMODE", "1", 1); SESSION(60, 47); CHECK(IS_FULL() && access(f, F_OK), "docked from the environment wins"); setenv("DM_OPMODE", "0", 1); CHECK(START() == 0 && h_oe_GfxScale() == 0, "an earlier Handheld choice keeps its size");
+      setenv("DM_SCENE_HOLD", "auto", 1); CHECK(dm_auto_hold_judge(0, 0) && !dm_auto_hold() && START() == 0 && !dm_auto_hold(), "there a little too slow: the game's own resolution first, kept"); CHECK(dm_auto_hold_judge(0, 1) && dm_auto_hold() == 2, "still too slow with a small scene: held for good");
+      unlink(f); START(); CHECK(dm_auto_hold_judge(1, 0) && dm_auto_hold() == 2 && START() == 0 && dm_auto_hold() == 2, "a clear gap: held for good, and kept"); unlink(f); START(); CHECK(!dm_auto_hold_judge(0, -1) && dm_auto_hold() == 1, "no upscaler that shows the size: left as it is");
+      unsetenv("DM_SCENE_HOLD"); unsetenv("DM_OPMODE"); unlink(f); START(); nxhost_graphics_mode_set(-1, 1); PLAY(); COST(60, 47); CHECK(IS_FULL() && access(f, F_OK), "the panel's choice while the game runs wins"); DRAIN();
+      setenv("DM_AUTO_FILE", g, 1); SESSION(6, 47); CHECK(!access(g, F_OK) && access(f, F_OK), "the launcher's file takes the note"); unlink(g); unsetenv("DM_AUTO_FILE");
+      setenv("DM_SCENE_HOLD", "0", 1); START(); CHECK(!dm_auto_hold(), "the player's Off: never held"); setenv("DM_SCENE_HOLD", "1", 1); START(); CHECK(dm_auto_hold() == 3, "the player's On: always"); unsetenv("DM_SCENE_HOLD");
+      setenv("DM_AUTO_MODE", "1", 1); unlink(f); full = 1536 * 864; small = 1920 * 1080; setenv("DM_SCENE_HOLD", "1", 1); START(); SHOW(60); PLAY(); CHECK(IS_FULL(), "compared under the player's On"); SAME(1, "with the player's On the settled size is kept"); unsetenv("DM_SCENE_HOLD"); unlink(f); DRAIN();
+      const struct { const char *t; int m, h; } old[] = {{"3\n", 0, 1}, {"9", 0, 1}, {"2 2\n", 0, 2}, {"4 1 1 1\n", 0, 1}, {"5 1 0 1 2 1327104 2073600 a\n", 0, 1}, {"6 1 0 1 3 1327104 2073600 60 0 0 0 0 a\n", 0, 1}, {"7 1 1 0 1327104 2073600 1 0\n", 1, 1}, {"7 2 1 0 9\n", 0, 2}, {"7 1 0 0 0 2073600 1 0\n", 0, 1}, {"7 1 0 0 1327104 2073600 1 0 1\n", 1, 1}, {"7 1 1 0 3686400 2073600 1 0 2\n", 0, 1}};
+      for (int i = 0; i < 11; i++) { FILE *b = fopen(f, "w"); fputs(old[i].t, b); fclose(b); CHECK(START() == old[i].m && dm_auto_hold() == old[i].h, "an earlier build's size (Dev 789) does not count, its hold does; a broken note counts as none"); }
+      setenv("DM_AUTO_MODE", "sharp", 1); START(); CHECK(!dm_touch_undock() && dm_opmode() == 1, "the player's Sharp stays"); setenv("DM_OPMODE", "1", 1); START(); CHECK(!dm_touch_undock() && dm_opmode() == 1, "and Docked"); unsetenv("DM_OPMODE");
+      unlink(f); rmdir(d); unsetenv("DM_AUTO_MODE"); unsetenv("DM_TEMP"); }
     // DM_LANG: the console's codes as they are, BCP-47 style tags mapped to them (fr-FR fell back to Japanese when it went to the game as typed), others en-US
     static const char *const lang_in[][2] = {
         {"ja", "ja"}, {"en-US", "en-US"}, {"en-GB", "en-GB"}, {"fr", "fr"}, {"fr-CA", "fr-CA"}, {"de", "de"}, {"it", "it"}, {"es", "es"}, {"es-419", "es-419"}, {"nl", "nl"},
@@ -290,7 +450,7 @@ int main(void) {
     {   static const char *const ootl = "ja en-US en-GB fr fr-CA de it es es-419 nl pt-BR ru ko zh-Hans zh-Hant pl";
         static const struct { const char *list, *ask, *want; } lim[] = {
             {"", "th", "th"}, {ootl, "th", "en-US"}, {ootl, "pl", "pl"}, {ootl, "pt", "pt-BR"}, {ootl, "fr", "fr"}, {ootl, "zh-Hans", "zh-Hans"},
-            {"ja fr", "th", "ja"}, {"fr en-GB", "th", "en-GB"}, {"fr en-GB", "en-US", "en-GB"}, {"en-US es", "es-419", "es"}, {"zh-Hant ja", "zh-Hans", "zh-Hant"}, {"de ja", "fr-CA", "de"},
+            {"ja fr", "th", "ja"}, {"en-US en-GB ja", "de", "en-GB"}, {"en-US en-GB", "fr", "en-GB"}, {"en-US en-GB", "ko", "en-US"}, {"ja pt", "es-419", "pt"}, {"pt-BR ja zh-Hans fr", "ko", "fr"}, {"pt-BR ja", "fr", "ja"}, {"pt-BR", "fr", "pt-BR"}, {"fr en-GB", "th", "en-GB"}, {"fr en-GB", "en-US", "en-GB"}, {"en-US es", "es-419", "es"}, {"zh-Hant ja", "zh-Hans", "zh-Hant"}, {"de ja", "fr-CA", "de"},
             {" ja  fr ", "th", "ja"}, {"ja", "ja", "ja"}, {"ja fr-CAx", "fr-CA", "ja"},
         };
         for (unsigned i = 0; i < sizeof lim / sizeof *lim; i++) {
@@ -319,5 +479,44 @@ int main(void) {
     setenv("DM_LANG", "es-MX", 1); CHECK(h_oe_GetRegion() == 1, "es-MX is an American console");
     unsetenv("DM_LANG");
     { uint64_t v = h_oe_GetLang(); char c[9] = {0}; memcpy(c, &v, 8); CHECK(!strcmp(c, "en-US"), "no DM_LANG is en-US"); }
+    {   // A restart request ends the process through SIGTERM, which the host takes as a clean exit (hle_lifecycle.c), and never returns to the game
+        fflush(stdout); pid_t child = fork(); int st = 0;
+        if (!child) { signal(SIGTERM, SIG_DFL); alarm(10); h_oe_Relaunch(); _exit(1); }
+        CHECK(waitpid(child, &st, 0) == child && WIFSIGNALED(st) && WTERMSIG(st) == SIGTERM, "RequestToRelaunchApplication ends the host with SIGTERM");
+    }
+    {   // Another program of the application: the front end is asked; refused, the game carries on; taken, the thread waits for the front end to end the process
+        nxhost_program_callback(on_program, &asked);
+        program_switch(3, "a\0b", 3);
+        CHECK(asked.calls == 1 && asked.index == 3 && asked.n == 3 && !memcmp(asked.param, "a\0b", 3), "a program change passes the index and the parameter's bytes, and returns when refused");
+        for (int k = 0; k < 3; k++) {   // no front end, no such index, refused
+            fflush(stdout); pid_t child = fork(); int st = 0;
+            if (!child) { signal(SIGTERM, SIG_DFL); if (!k) nxhost_program_callback(NULL, NULL); h_oe_ExecProgram(k == 1 ? -1 : 1, NULL, 9); _exit(1); }
+            CHECK(waitpid(child, &st, 0) == child && WIFSIGNALED(st) && WTERMSIG(st) == SIGTERM, "ExecuteProgram that nothing takes ends the host, and never returns to the game");
+        }
+        dm_program_ended();
+        CHECK(asked.calls == 2 && asked.index == PROGRAM_ENDED, "ExitProcess asks the front end and returns when refused");
+        for (int k = 0; k < 2; k++) {
+            fflush(stdout); pid_t child = fork(); int st = 0;
+            if (!child) { signal(SIGALRM, SIG_DFL); alarm(1); asked.take = 1; if (k) h_oe_Relaunch(); else h_oe_ExecProgram(1, NULL, 0); _exit(1); }
+            CHECK(waitpid(child, &st, 0) == child && WIFSIGNALED(st) && WTERMSIG(st) == SIGALRM, k ? "a restart the front end took never returns to the game" : "ExecuteProgram the front end took never returns to the game");
+        }
+        for (int k = 0; k < 3; k++) {   // a restart hands its parameters to the next start: given, absent, too long
+            static uint8_t big[LAUNCH_PARAM_MAX + 9]; fflush(stdout); pid_t child = fork(); int st = 0;
+            if (!child) {
+                alarm(5); nxhost_program_callback(on_restart, NULL);
+                if (k == 0) h_oe_RestartProgram("a\0b", 3); else if (k == 1) h_oe_RestartProgram(NULL, 9); else h_oe_RestartProgram(big, sizeof big);
+                _exit(1);
+            }
+            CHECK(waitpid(child, &st, 0) == child && WIFEXITED(st) && WEXITSTATUS(st) == 50 + k, k == 0 ? "RestartProgram passes the parameter's bytes" : k == 1 ? "RestartProgram without a parameter passes none" : "RestartProgram cuts a parameter that is too long");
+        }
+        uint8_t b[4] = {9, 9, 9, 9}; size_t n = 7;
+        unsetenv("DM_LAUNCH_PARAM"); unsetenv("DM_PREV_PROGRAM");
+        CHECK(!h_oe_PopLaunchParam(&n, b, 4) && n == 0 && h_oe_PrevProgram() == -1, "started from the launcher: no parameter, previous program -1");
+        setenv("DM_LAUNCH_PARAM", "610062", 1); setenv("DM_PREV_PROGRAM", "2", 1);
+        CHECK(h_oe_PopLaunchParam(&n, b, 4) && n == 3 && !memcmp(b, "a\0b\x09", 4) && h_oe_PrevProgram() == 2, "the parameter's bytes and the previous program arrive");
+        CHECK(!h_oe_PopLaunchParam(&n, b, 4) && n == 0, "the parameter is popped once");
+        unsetenv("DM_LAUNCH_PARAM"); unsetenv("DM_PREV_PROGRAM");
+    }
+    CHECK(h_oe_TensorRt() == 0, "no Tensor RT cores");
     printf("== oe %d checks, %d failed ==\n", checks, fails); return fails != 0;
 }

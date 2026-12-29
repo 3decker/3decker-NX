@@ -45,7 +45,7 @@ class FrozenEndpoint(unittest.TestCase):
             pre = PRE if sys.platform == 'win32' else PRE.replace('#include <io.h>\n', '')
             (d / 'pre.h').write_text(pre, encoding='utf-8')
             if sys.platform == 'win32': (d / 'ucontext.h').write_text('typedef struct { int unused; } ucontext_t;\n', encoding='utf-8')
-            (d / 't.c').write_text(TEST.read_text(encoding='utf-8').replace('"../hle', f'"{(ROOT / tree / "host").as_posix()}/hle'), encoding='utf-8')
+            (d / 't.c').write_text(TEST.read_text(encoding='utf-8').replace('"../hle', f'"{(ROOT / tree / "host").as_posix()}/hle') + '\n__attribute__((weak)) int dm_sdk_ounce(void) { return 1; }\n', encoding='utf-8')
             r = subprocess.run(['cc', '-std=gnu11', '-O1', '-w', '-D_GNU_SOURCE', '-D__ANDROID__', '-include', str(d / 'pre.h'), '-I', str(d), '-I', str(ROOT / 'dm/host/tests/stub_aaudio'),
                                 '-I', str(ROOT / tree / 'host'), '-I', str(ROOT / tree / 'gfx/nvn/include'), '-I', str(ROOT / tree), '-o', str(d / 't.exe'), str(d / 't.c'), '-lpthread', *(['-lwinmm'] if sys.platform == 'win32' else [])],
                                capture_output=True, text=True, encoding='utf-8', errors='replace')

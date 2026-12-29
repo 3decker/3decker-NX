@@ -150,7 +150,7 @@ static inline void plat_threads_release(plat_thread_t *list, unsigned n) {
 }
 static inline int plat_qos_set_self(plat_qos_t q) { return pthread_set_qos_class_self_np((qos_class_t)q, 0); }
 static inline plat_qos_t plat_qos_of(pthread_t t) { qos_class_t qc = QOS_CLASS_UNSPECIFIED; int rp = 0; pthread_get_qos_class_np(t, &qc, &rp); return (plat_qos_t)qc; }
-static inline void *plat_qos_override_start(pthread_t t, plat_qos_t q) { return pthread_override_qos_class_start_np(t, (qos_class_t)q, 0); }
+static inline void *plat_qos_override_start(pthread_t t, plat_qos_t q, int ahead) { (void)ahead; return pthread_override_qos_class_start_np(t, (qos_class_t)q, 0); }
 static inline void plat_qos_override_end(void *ov) { pthread_override_qos_class_end_np(ov); }
 
 #ifndef __OBJC__   // dispatch objects are Objective-C objects under ARC: the host's Objective-C files do not use these
