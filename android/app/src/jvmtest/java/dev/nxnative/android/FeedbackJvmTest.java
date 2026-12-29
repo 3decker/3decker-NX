@@ -71,6 +71,24 @@ public final class FeedbackJvmTest {
             log.delete();
             System.out.println("logonce\t" + on.contains("AAudio stream: 48000 Hz, 2 channels, burst 192") + " " + on.contains("OpenAudioOut") + " " + on.contains("compute shader b940aa86d8939c47 crashed") + " " + on.contains("GPU page fault (Mali): address 0x60639b8000, read") + " " + (on.contains("the heap region is 1550 MB") && on.contains("ModelMemoryPool: 128 MB") && on.contains("refused 0x301000")) + " " + (on.split("the stream asks for more", -1).length == 2)
                     + " " + (on.indexOf("lines not sent") < on.indexOf("burst 192") && on.indexOf("burst 192") < on.indexOf("frame 2999")) + " " + (on.length() <= Feedback.LOG_MAX));
+            // 3DECKER-NX: the engine's line with the driver that really ran: one, the newest, without the folder of the picked driver; not twice when the tail or the head has it
+            String dl = "[dm] [vk] driver: turnip Mesa driver (Mesa 27.0.0-devel (git-01638af585)), driver ID 18, conformance 1.4.0.0, driver version 0x6863063; custom (DM_VK_DRIVER)\n";
+            StringBuilder dv = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n");
+            for (int i = 0; i < 100; i++) dv.append("[dm] boot ").append(i).append('\n');
+            dv.append("[dm] [vk] custom GPU driver: /data/user/0/dev.nxnative.android/files/gpu_drivers/Turnip_v27/vulkan.so (hooks in /data/app/x), pipeline cache vk_pipelines-1.bin\n");
+            dv.append("[dm] [vk] driver: Qualcomm Technologies Inc. Adreno Vulkan Driver (Driver Build: 061cb3b5d1), driver ID 8; system\n");
+            for (int i = 0; i < 40; i++) dv.append("[dm] audio #").append(i).append(" AAudio stream: 48000 Hz, burst ").append(i).append('\n');   // more than LOG_ONCE: the driver's line still goes
+            dv.append(dl);
+            for (int i = 0; i < 3000; i++) dv.append("[dm] frame ").append(i).append(" ok\n");
+            java.nio.file.Files.write(log.toPath(), dv.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String dx = Feedback.logExcerpt(log);
+            java.nio.file.Files.write(log.toPath(), (dv + dl).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String dt = Feedback.logExcerpt(log);
+            java.nio.file.Files.write(log.toPath(), ("[nxlaunch] build 3decker-nx-2.0.5\n" + dl + dv.substring(dv.indexOf("\n") + 1).replace(dl, "").replaceAll("\\[dm\\] \\[vk\\] driver: Q.*\n", "")).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String dh = Feedback.logExcerpt(log);
+            log.delete();
+            System.out.println("logdriver\t" + dx.contains("driver: turnip Mesa driver (Mesa 27.0.0-devel (git-01638af585)), driver ID 18") + " " + (dx.split("\\[vk\\] driver: ", -1).length == 2) + " " + !dx.contains("Turnip_v27")
+                    + " " + (dx.split("AAudio stream", -1).length - 1 == Feedback.LOG_ONCE) + " " + (dt.split("\\[vk\\] driver: ", -1).length == 2) + " " + (dh.split("\\[vk\\] driver: ", -1).length == 2));
             // Mark this moment: a mark far from both ends is still sent, and counted
             StringBuilder marksLog = new StringBuilder("[nxlaunch] build 3decker-nx-1.9.2\n");
             for (int i = 0; i < 100; i++) marksLog.append("[dm] boot ").append(i).append('\n');
