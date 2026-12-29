@@ -48,6 +48,13 @@ int main(void) {
     CHECK(!strcmp(hd, " (texture prepare 2.3 ms, tables and first uses 2.3, 0 read again)"), "the rest of the prepare, once: %s", hd);
     lfw_head(hd, sizeof hd, &b, &b); CHECK(!hd[0], "nothing waited for, nothing said: %s", hd);
 
+    // A part inside another: the memory check of every 60 frames under its own name, the rest still the part it interrupts; nothing outside a prepare
+    static vka_lfw w2; vka_lfw_tot b0 = {0}, c = {0}; uint64_t u = end + 20 * MS; CHECK(lfw_sub(&w2, LFW_LIMIT, u) == -1, "no prepare runs"); lfw_back(&w2, -1, u + MS); lfw_read(&w2, u + 2 * MS, &c.prep);
+    lfw_head(hd, sizeof hd, &c, &b0); CHECK(!hd[0], "a part outside a prepare counts nothing: %s", hd);
+    lfw_part(&w2, LFW_START, u); int in = lfw_sub(&w2, LFW_DEAD, u + MS / 2); lfw_sub(&w2, LFW_LIMIT, u + MS); lfw_back(&w2, in, u + 5 * MS); lfw_part(&w2, -1, u + 6 * MS);
+    lfw_read(&w2, u + 6 * MS, &c.prep); lfw_head(hd, sizeof hd, &c, &b0);
+    CHECK(!strcmp(hd, " (texture prepare 6.0 ms, the memory check 4.0, 0 read again)"), "the inner part: %s", hd);
+
     // The line, and where a report cuts it
     nvn_lf_rec r = {.f = 33303, .fr = 373.7, .nv = 357.7, .t_s = 1598.27, .up = 3, .rup = 12, .up_mb = 96, .up_ms = 341};
     lfw_read(&w, end + 16 * MS, &a.prep); lfw_head(r.hd, sizeof r.hd, &a, &was); strcpy(r.ex, "; waits: GPU fences 0.0");
