@@ -6488,3 +6488,8 @@ Prepare your games on a PC	Prepara tus juegos en una PC
 Open this address on your PC: {}	Abre esta dirección en tu PC: {}
 A .zip file (made by Export pack…)	Un archivo .zip (hecho con Exportar paquete…)
 A pack folder (with pack.tsv and shaders/)	Una carpeta de paquete (con pack.tsv y shaders/)
+A report was not sent	Un reporte no se envió
+Your report of {} could not be sent. It is only on this phone, and nothing is sent until you press Send.	Tu reporte del {} no se pudo enviar. Está solo en este teléfono, y no se envía nada hasta que toques Enviar.
+The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	El reporte se queda en este teléfono, y la app te lo vuelve a ofrecer cuando la abras. No se envía nada hasta que toques Enviar.
+Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	Los reportes son públicos. Este se borra del teléfono al enviarlo, o a los 14 días.
+Deleted from this phone. It was not sent.	Borrado de este teléfono. No se envió.

@@ -6717,3 +6717,8 @@ Prepare your games on a PC	Préparez vos jeux sur un PC
 Open this address on your PC: {}	Ouvrez cette adresse sur votre PC : {}
 A .zip file (made by Export pack…)	Un fichier .zip (fait par Exporter le pack…)
 A pack folder (with pack.tsv and shaders/)	Un dossier de pack (avec pack.tsv et shaders/)
+A report was not sent	Un signalement n'a pas été envoyé
+Your report of {} could not be sent. It is only on this phone, and nothing is sent until you press Send.	Votre signalement du {} n'a pas pu être envoyé. Il est seulement sur ce téléphone, et rien n'est envoyé tant que vous n'appuyez pas sur Envoyer.
+The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	Le signalement reste sur ce téléphone, et l'app vous le propose à nouveau à son ouverture. Rien n'est envoyé tant que vous n'appuyez pas sur Envoyer.
+Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	Les signalements sont publics. Celui-ci est supprimé du téléphone une fois envoyé, ou après 14 jours.
+Deleted from this phone. It was not sent.	Supprimé de ce téléphone. Il n'a pas été envoyé.

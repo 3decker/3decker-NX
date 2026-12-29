@@ -6714,3 +6714,8 @@ Prepare your games on a PC	جهّز ألعابك على الكمبيوتر
 Open this address on your PC: {}	افتح هذا العنوان على الكمبيوتر: {}
 A .zip file (made by Export pack…)	ملف .zip (أنشأه «تصدير حزمة…»)
 A pack folder (with pack.tsv and shaders/)	مجلد حزمة (يحتوي على pack.tsv وshaders/)
+A report was not sent	لم يُرسل أحد البلاغات
+Your report of {} could not be sent. It is only on this phone, and nothing is sent until you press Send.	تعذّر إرسال بلاغك بتاريخ {}. هو موجود على هذا الهاتف فقط، ولن يُرسل شيء حتى تضغط إرسال.
+The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	يبقى البلاغ على هذا الهاتف، ويعرضه التطبيق مجددًا عند فتحه. لن يُرسل شيء حتى تضغط إرسال.
+Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	البلاغات علنية. يُحذف هذا البلاغ من الهاتف عند إرساله، أو بعد 14 يومًا.
+Deleted from this phone. It was not sent.	حُذف من هذا الهاتف. لم يُرسل.
