@@ -1,4 +1,5 @@
 """A GPU hang's report names the dispatch the GPU was in (vka_draw.c hd_*, vka_exec.c vka_crumb_last), over stand-ins for the engine around them."""
+import os
 import shutil
 import subprocess
 import tempfile
@@ -67,7 +68,7 @@ class HangDispatches(unittest.TestCase):
             src = Path(tmp) / "t.c"
             src.write_text(HEAD.replace("@PROGRAM@", program) + crumb + hd + MAIN, encoding="utf-8")
             subprocess.run(["cc", "-std=gnu11", "-Wall", "-Werror", "-Wno-unused-function", "-g", "-fsanitize=address,undefined", str(src), "-o", str(src.with_suffix(""))], check=True)
-            return subprocess.run([str(src.with_suffix("")), str(crumbs), str(before)], check=True, capture_output=True, text=True, env={"ASAN_OPTIONS": "detect_leaks=0"}).stdout
+            return subprocess.run([str(src.with_suffix("")), str(crumbs), str(before)], check=True, capture_output=True, text=True, env={**os.environ, "ASAN_OPTIONS": "detect_leaks=0"}).stdout
 
     def test_the_dispatch_the_gpu_was_in(self):
         for before in (0, 5000):   # 5000: both rings have gone round

@@ -3,6 +3,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import hostcc  # the POSIX calls a Windows C library lacks
 
 GFX = Path(__file__).resolve().parents[2] / "gfx"
 
@@ -260,7 +261,8 @@ int main(void) {
             source = Path(tmp) / "sparse.c"
             source.write_text(code, encoding="utf-8")
             exe = source.with_suffix("")
-            subprocess.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined",
+            tp = ["-D__builtin_thread_pointer()=((void *)1)"] if hostcc.WINDOWS else []   # clang has none for Windows; one thread here
+            hostcc.run(["cc", "-std=gnu11", "-Werror", *tp, "-fsanitize=address,undefined",
                             "-pthread", "-I", GFX / "nvn", "-I", GFX / "vk_android", source, "-o", exe], check=True)
             subprocess.run([exe], check=True)
 
