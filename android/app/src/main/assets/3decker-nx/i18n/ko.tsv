@@ -6320,6 +6320,9 @@ libcdio (in Flycast)	libcdio (Flycast 내)
 What the disc format looks like. xBRZ and the sound chip's processor, also in Flycast, are under the GPL too	디스크 형식의 정의입니다. Flycast에 함께 있는 xBRZ와 사운드 칩 프로세서도 GPL을 따릅니다
 Libraries in Flycast	Flycast의 라이브러리
 libchdr, vixl, libzip, Zstandard, LZMA SDK, libelf, GGPO and others	libchdr, vixl, libzip, Zstandard, LZMA SDK, libelf, GGPO 등
+Nintendo 64 games, by the Mupen64Plus team, M4xw and the libretro team	Nintendo 64 게임, Mupen64Plus 팀, M4xw, libretro 팀
+Libraries in Mupen64Plus-Next	Mupen64Plus-Next의 라이브러리
+paraLLEl-RDP and paraLLEl-RSP by Hans-Kristian Arntzen, GNU Lightning, CXD4, zlib, minizip, xxHash and others	Hans-Kristian Arntzen의 paraLLEl-RDP와 paraLLEl-RSP, GNU Lightning, CXD4, zlib, minizip, xxHash 등
 Shay Green's Blip_Buffer and T6W28_Apu, the V30MZ emulator, libretro-common	Shay Green의 Blip_Buffer와 T6W28_Apu, V30MZ 에뮬레이터, libretro-common
 Flycast 2.7 5aa091fde6 (LibretroDroid 0.14.0)	Flycast 2.7 5aa091fde6 (LibretroDroid 0.14.0)
 Picture touch-ups	화면 보정
