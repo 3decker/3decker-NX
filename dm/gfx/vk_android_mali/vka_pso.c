@@ -2636,6 +2636,16 @@ static void pp_mark(uint32_t upto) {   // the first upto programs of this step a
     atomic_store(&g_pairs_done, g_pp_base_pairs + (upto < np ? upto : np));
     atomic_store(&g_learn_done, g_pp_base_learn + (upto < np ? 0 : upto - np));
 }
+// 3DECKER-NX: from Peanuts Native #3945 (thehobbit85, GPL-3.0). The step's shader modules dropped (vka_shader_drop_modules), or 0 when a pipeline library is kept by its modules'
+// handles. Done at a poll whenever PP_MODS_MB of SPIR-V became modules (and the prewarm threads have ended), not only at the end: a program needs its modules only while it is
+// compiled, but a driver keeps each module's SPIR-V until it is destroyed. Kept to the end they are the library's size: Monster Hunter Rise (102,345 programs, 63,111 shaders)
+// was killed half way at 5.4 GB on an Adreno phone. 256 MiB is a quarter of the memory the step leaves free (VKPG_MIN_AVAIL_MB). vka_shader_unpin gives none back here: with
+// graphics pipeline libraries, which the step needs, it keeps every module
+enum { PP_MODS_MB = 256 };
+static size_t pp_drop_modules(void) {
+    pthread_mutex_lock(&g_mu); int kept = g_lib[L_PRE].n || g_lib[L_FS].n || g_lib[L_PREFS].n; pthread_mutex_unlock(&g_mu);
+    return kept ? 0 : vka_shader_drop_modules();
+}
 static void pp_prepare(void) {
     if (!VKA_ENV("DM_VK_PSO_PREP", 1) || getenv("DM_GLSLC_CAPTURE") || !vka_init()) return;
     pc_open();
@@ -2665,8 +2675,10 @@ static void pp_prepare(void) {
     // Play anyway (g_pp_skip): a thread ends once the program it is at is made, and the step waits for that: a single large shader takes 40 s of it in Super
     // Mario Odyssey. Leaving that thread to finish beside the game's start was tried (2026-11-20): the game crashed in its own code in one of two starts
     if (!up) { VRED_ONCE("preparing shaders: no thread could be started: nothing prepared"); return; }   // (nothing is marked made)
+    size_t dropped = 0;   // 3DECKER-NX
     while (up) {
         usleep(200000);
+        if (vka_shader_module_bytes() > (size_t)PP_MODS_MB << 20 && atomic_load(&g_pw_running) <= 0) dropped += pp_drop_modules();   // 3DECKER-NX
         uint32_t low = atomic_load(&g_pp_next); int live = 0;
         if (low > g_pp_total) low = g_pp_total;
         for (int i = 0; i < nt; i++) { uint32_t c = atomic_load(&g_pp_cur[i]); if (c != UINT32_MAX) { live = 1; if (c < low) low = c; } }   // (PP_HELD: alive, above every low)
@@ -2709,8 +2721,7 @@ static void pp_prepare(void) {
     }
     int pw_live = atomic_load(&g_pp_skip) && atomic_load(&g_pw_running) > 0;   // 342: Skip: the game starts now, the prewarm goes on beside it and keeps the modules
     while (!pw_live && atomic_load(&g_pw_running) > 0) usleep(20000);
-    pthread_mutex_lock(&g_mu); int kept = pw_live || g_lib[L_PRE].n || g_lib[L_FS].n || g_lib[L_PREFS].n; pthread_mutex_unlock(&g_mu);
-    size_t dropped = kept ? 0 : vka_shader_drop_modules();
+    if (!pw_live) dropped += pp_drop_modules();
     VLOG("preparing shaders: done, %u programs in %.1f s (%llu with their shader parts made, %llu of them in under 3 ms: found in the cache; %llu without: a shader the library lacks or the driver refused; %.0f ms of compiles over %d threads); "
          "%zu shader modules made for it dropped", g_pp_total, (now_ns() - t0) / 1e9, (unsigned long long)atomic_load(&g_pp_made), (unsigned long long)atomic_load(&g_pp_quick), (unsigned long long)atomic_load(&g_pp_none),
          atomic_load(&g_pp_ns) / 1e6, up, dropped);   // PEANUTS: g_pp_quick

@@ -767,7 +767,8 @@ void vka_pso_prefetch(const uint8_t md[6][8], unsigned n);   // PEANUTS: a progr
 int vka_shaders_by_keys(const uint8_t md[6][8], unsigned n, vka_shader *sh[VKA_NSTAGE]);   // PEANUTS: (vka_shader.c)
 void vka_pso_prefetch_line(char *out, size_t n);   // PEANUTS
 void vka_tex_bindless_ready(void);   // PEANUTS: (vka_tex.c) before a pipeline layout is made
-size_t vka_shader_drop_modules(void);   // PEANUTS: (vka_shader.c) the end of the preparing step
+size_t vka_shader_drop_modules(void);   // PEANUTS: (vka_shader.c) the preparing step, while it runs (3DECKER-NX) and at its end
+size_t vka_shader_module_bytes(void);   // 3DECKER-NX: the SPIR-V made into library modules since the last drop
 void vka_prog_put(uint64_t serial, const vka_progsh *ps);   // a program made by the host itself (the selftest), by serial
 vka_shader *vka_shader_make(const vka_shlib *L, uint64_t key);
 const char *vka_shader_lib_path(void);   // the library file loaded ("" before or without one): this version's, or an older one of the same ABI or of a compatible older one (vka_abi_compat.h)

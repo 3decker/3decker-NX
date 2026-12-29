@@ -4711,6 +4711,23 @@
    "area": "app"
   },
   {
+   "id": "2.0.6-preparar-menos-memoria",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar los sombreadores antes de jugar usa mucha menos memoria en juegos con decenas de miles de ellos: la app devuelve lo que ya no necesita mientras prepara, y no solo al final. Debería haber menos cierres a mitad de la preparación. En prueba.",
+    "pt": "Preparar os shaders antes de jogar usa muito menos memória em jogos com dezenas de milhares deles: o app devolve o que não precisa mais enquanto prepara, e não só no fim. Deve haver menos fechamentos no meio da preparação. Em teste.",
+    "en": "Preparing shaders before you play uses much less memory in games with tens of thousands of them: the app gives back what it no longer needs while it prepares, not only at the end. There should be fewer closes halfway through. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.6-nup-orden-carpetas",
    "version": "2.0.6",
    "date": "-",

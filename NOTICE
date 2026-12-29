@@ -407,6 +407,8 @@ Why a module's rewrite stopped (pack_android.py rewrite_stopped in both packers,
 RuntimeShaders.java), with their tests: Peanuts Native's open pull requests #3699 and #3697 by thehobbit85, GPL-3.0
 The memory guard of the shaders prepared while a game runs (vka_psoguard.h vkpg_pf_check and vka_pso.c pf_main in dm/gfx/vk_android and dm/gfx/vk_android_mali, its tests):
 Peanuts Native's open pull request #4050 by marcinsz89, GPL-3.0
+The preparing step gives its shader modules back while it runs (vka_pso.c pp_drop_modules, vka_shader.c vka_shader_hold in dm/gfx/vk_android, and the same with its own pins in
+dm/gfx/vk_android_mali, test_pso_prep_drops_modules.py): Peanuts Native's open pull request #3945 by thehobbit85, GPL-3.0
 Switch 2: a samples-passed count that starts with its first report (s2/dm/gfx/vk_android/vka_exec.c): Peanuts Native 8fdd860c (pull request #1738) by tapionallanaire
 with igawa6, GPL-3.0; and the rows of linear textures with their padding (s2/dm/gfx/nvn/nvn_tex.c, hle_nvn.c, vka_tex.c, t_tex_layout.c): Peanuts Native 49d5a9d97 by
 CerberusRev with davdxpx, GPL-3.0
