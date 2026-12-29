@@ -205,6 +205,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_pace
 	$(B)/t_android_skipwarn
 	$(B)/t_android_gmem
+	$(B)/t_android_cbrenew
 	$(B)/t_android_retire
 	$(B)/t_android_fpenv
 	$(B)/t_android_soft
@@ -1231,6 +1232,10 @@ $(B)/t_android_gbar: t_android_gbar.c $(VKA)/vka_gbar.h | $(B)
 # The launcher's overlay drawn into the swapchain image: where each block goes for every preTransform and corner (vka_ovl.h; vka_present.c ovl_draw)
 $(B)/t_android_ovl: t_android_ovl.c $(VKA)/vka_ovl.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_ovl.c
+# The replay's command buffers made anew, so the driver gives back their largest recordings (vka_cbrenew.h)
+run: $(B)/t_android_cbrenew
+$(B)/t_android_cbrenew: t_android_cbrenew.c $(VKA)/vka_cbrenew.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I../../third_party/vulkan-headers/include -o $@ $<
 # Raw global memory's pool table: the lookup hints and the sink (vka_gmem.h; vka_draw.c gmem_map, vka_mem.c vka_mem_sink)
 run: $(B)/t_android_retire
 $(B)/t_android_retire: t_android_retire.c $(VKA)/vka_retire.h | $(B)

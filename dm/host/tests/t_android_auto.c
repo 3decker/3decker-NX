@@ -33,12 +33,13 @@ int main(void) {
     CHECK((v = val(r, n, "DM_VK_PUSH_DELTA")) && !strcmp(v, "1"), "Turnip: partial pushes");   // PEANUTS: #503
     CHECK(!val(r, n, "DM_VK_PUSH_DESC"), "Turnip: push descriptors stay on with the profile's push_desc_qcom_old off");   // PEANUTS
     CHECK(!val(r, n, "DM_VK_DESC_LOCK"), "Turnip: descriptor writes not serialized");   // PEANUTS: DM_VK_DESC_LOCK
-    CHECK(n == 10, "Turnip: 10 rules, got %d", n);   // PEANUTS: 10 (DM_VK_QUAD_SHFL, DM_VK_CS_WARM, DM_VK_PUSH_DELTA, DM_VK_DEV_ALLOC)
+    CHECK((v = val(r, n, "DM_VK_CB_RENEW")) && !strcmp(v, "32"), "Turnip: command buffers made anew (memory.md, Command buffers keep the memory of their largest recording)");
+    CHECK(n == 11, "Turnip: 11 rules, got %d", n);   // PEANUTS: DM_VK_QUAD_SHFL, DM_VK_CS_WARM, DM_VK_PUSH_DELTA, DM_VK_DEV_ALLOC
     CHECK((v = val(r, n, "DM_VK_DEV_ALLOC")) && !strcmp(v, "1"), "Turnip: the device's host allocation callbacks");
     CHECK(!val(r, n, "DM_VK_KGSL_PRIO"), "Turnip, not an Adreno 8xx: the kernel's choice of context priority");
     // ... on an Adreno 8xx: the kernel context's priority; not on Qualcomm's driver, which names its own   // 3DECKER-NX
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_TURNIP, .a8xx = 1}, r, 16);
-    CHECK((v = val(r, n, "DM_VK_KGSL_PRIO")) && !strcmp(v, "1") && n == 11, "Turnip, Adreno 8xx: context priority (%d rules)", n);
+    CHECK((v = val(r, n, "DM_VK_KGSL_PRIO")) && !strcmp(v, "1") && n == 12, "Turnip, Adreno 8xx: context priority (%d rules)", n);
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_QCOM, .a8xx = 1}, r, 16);
     CHECK(!val(r, n, "DM_VK_KGSL_PRIO"), "Qualcomm, Adreno 8xx: no context priority");
 
@@ -49,7 +50,7 @@ int main(void) {
           !vka_rgba8ui_ubwc_bad(18, "Turnip Adreno (TM) 830"), "Turnip on other Adreno GPUs");
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_TURNIP}, r, 16); CHECK(!val(r, n, "DM_VK_RGBA8UI_PLAIN"), "Turnip on another Adreno: as the driver makes them");
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_TURNIP, .rgba8ui_ubwc_bad = 1}, r, 16);
-    CHECK((v = val(r, n, "DM_VK_RGBA8UI_PLAIN")) && !strcmp(v, "1") && n == 11, "Turnip on an Adreno 735 or 750: R8G8B8A8_UINT images without UBWC, got %d rules", n);
+    CHECK((v = val(r, n, "DM_VK_RGBA8UI_PLAIN")) && !strcmp(v, "1") && n == 12, "Turnip on an Adreno 735 or 750: R8G8B8A8_UINT images without UBWC, got %d rules", n);
     CHECK(!val(r, vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_QCOM, .rgba8ui_ubwc_bad = 1}, r, 16), "DM_VK_RGBA8UI_PLAIN"), "Qualcomm's driver: no such rule");
 
     // Qualcomm's driver (512.800 or later), mesh draws through compute, profile with every key

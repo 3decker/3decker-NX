@@ -1,0 +1,8 @@
+games	010074F013262000
+kind	estabilidad
+status	mejorado
+tier	todas
+driver	Turnip
+es	La memoria de gráficos crece mucho menos en partidas largas. Antes podía subir unos 100 MB por hora.
+pt	A memória de gráficos cresce bem menos em partidas longas. Antes ela podia subir uns 100 MB por hora.
+en	Graphics memory grows much less in long sessions. It used to rise by up to about 100 MB an hour.
