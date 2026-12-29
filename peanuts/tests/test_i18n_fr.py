@@ -17,7 +17,7 @@ MARKS = re.compile(r'%(?:\d\$)?[sdf]|%%|</?[a-zA-Z][^>]*>|\{[a-z]+\}|\{\}')
 SAME = {
     ' · version ', '1 amiibo', '2 axes', '3 axes', '3DNX1.…', '4 axes', '5 axes', '6 axes', 'Accent', 'App', 'Auto', 'Bob-omb', 'Boomerang', 'Bronze',
     'Build kit', 'CRT', 'Capture', 'Centre', 'Cheat', 'Cheats', 'Code', 'Compact', 'Console', 'Consoles', 'Destination', 'Diagnostics', 'Dreamcast', 'Dynamic rendering',
-    'Extras', 'FAQ', 'Firmware', 'GNU General Public License, version 3', 'GPU', 'Game Boy Light', 'Game Boy Pocket', 'GameCube / Wii', 'Graphite', 'Guide',
+    'Extras', 'FAQ', 'Firmware', 'Flycast 2.7 5aa091fde6 (LibretroDroid 0.14.0)', 'GNU General Public License, version 3', 'GPU', 'Game Boy Light', 'Game Boy Pocket', 'GameCube / Wii', 'Graphite', 'Guide',
     'Hardcore', 'Horizon', 'Internet / Tailscale', 'LCD', 'Link Play', 'Max', 'Menu', 'Minimal', 'Mode', 'Mods', 'Monochrome', 'NES', 'Nintendo DS', 'Normal',
     'Notes', 'OK', 'Orange', 'PC', 'PSP', 'Pack', 'Pack ({})', 'PanVK faux123 (rg556)', 'Pause', 'PlayStation', 'Portrait', 'Position', 'RAM', 'Rose', 'SOC',
     'Sega', 'Select', 'Site', 'Skin', 'Standard', 'Start', 'Sticks', 'Style', 'Super Nintendo', 'Switch (B/A, Y/X)', 'Switch 1 · {}', 'Switch 2 Edition',
