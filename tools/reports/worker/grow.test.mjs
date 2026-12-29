@@ -79,7 +79,7 @@ test("rows a newer snapshot already has are dropped", async () => {
   const w = world(older(150));
   w.data.set(KEY, JSON.stringify({ to: base - 5, rows: [{ n: base - 5, c: null, m: null }] }));
   assert.deepEqual(await kept(w.env), { to: base, rows: [] });
-  w.data.set(KEY, JSON.stringify({ to: base + 1, rows: [{ n: base + 1, c: null, m: null }, { n: base, c: null, m: null }] }));
+  w.data.set(KEY, JSON.stringify({ to: base + 1, from: base - 5, rows: [{ n: base + 1, c: null, m: null }, { n: base, c: null, m: null }] }));
   assert.equal((await kept(w.env)).rows.length, 1);
 });
 
@@ -90,4 +90,13 @@ test("the timer is wired, and /compat shows the kept reports", async () => {
   const waits = [], r = await compatPage(new Request("https://x/compat"), w.env, { waitUntil: p => waits.push(p) }, "en");
   assert.match(await r.text(), /Test Game Q/);
   assert.equal(r.headers.get("X-Reports-Snapshot"), String(base + 1));
+});
+
+test("an older Worker put back after a newer snapshot dropped rows: the missing ones are said, not hidden", async () => {
+  const w = world([...older(150), ...Array.from({ length: 900 }, (_, i) => issue(base + 1 + i, 20))]);
+  w.data.set(KEY, JSON.stringify({ to: base + 900, from: base + 500, rows: [{ n: base + 900, c: null, m: null }] }));   // kept by a Worker whose snapshot.js went up to base + 500
+  assert.deepEqual(await kept(w.env), { to: base, rows: [] });
+  assert.equal((await page(w)).h.get("X-Reports-Missing"), "100");
+  await assert.rejects(grow(w.env, "a/b", NOW), /were not reached/);
+  assert.equal(JSON.parse(w.data.get(KEY)).to, base + 900);
 });

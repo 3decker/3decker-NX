@@ -22,6 +22,6 @@ export async function grow(env, repo, now = Date.now()) {
   if (!add.length) return { to: old.to, added: 0 };
   const to = Math.max(old.to, ...add.map(r => r.n));
   const rows = add.concat(old.rows).filter(r => r.n > SNAPSHOT.to).map(({ n, c, m }) => ({ n, c, m }));
-  await env.LIMITS.put(KEY, JSON.stringify({ to, rows }));
+  await env.LIMITS.put(KEY, JSON.stringify({ to, from: SNAPSHOT.to, rows }));
   return { to, added: add.length };
 }
