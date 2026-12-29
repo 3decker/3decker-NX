@@ -2189,7 +2189,11 @@ else:
 from rewriter_source import canonical
 equiv_dir = Path(__file__).resolve().with_name('rewriter_equiv')
 with open(os.path.join(outdir, 'build_src.sha256'), 'w', encoding='utf-8', newline='\n') as f:   # canonical source identity, the same for equivalent implementations
-    for src_ in (os.path.abspath(__file__), nso.__file__, nso_code.__file__, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sead_view.py'), version_gates.__file__, nso_asm.__file__, ue_cvar.__file__, ue_malloc.__file__, fps_target.__file__, monolith_fps.__file__, ue_fixed_rate.__file__, unity_fps.__file__, unity_bucket.__file__, movie_network.__file__, ue_region.__file__, ue_ring.__file__, snowdrop_pools.__file__, os.path.join(os.path.dirname(ue_malloc.__file__), 'loader_census.py'), *PATCH_FILES): f.write(hashlib.sha256(canonical(src_, equiv_dir)).hexdigest() + f'  {os.path.relpath(os.path.abspath(src_), os.path.dirname(os.path.abspath(__file__))).replace(os.sep, "/")}\n')
+    for src_ in (os.path.abspath(__file__), nso.__file__, nso_code.__file__, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sead_view.py'), version_gates.__file__, nso_asm.__file__, ue_cvar.__file__, ue_malloc.__file__, fps_target.__file__, monolith_fps.__file__, ue_fixed_rate.__file__, unity_fps.__file__, unity_bucket.__file__, movie_network.__file__, ue_region.__file__, ue_ring.__file__, snowdrop_pools.__file__, os.path.join(os.path.dirname(ue_malloc.__file__), 'loader_census.py'), *PATCH_FILES):
+        src_, here_ = os.path.abspath(src_), os.path.dirname(os.path.abspath(__file__))
+        # 3DECKER-NX: a profile on another drive (DM_GAMES_DIR, Windows) has no path from here (relpath raises ValueError): its whole path, then
+        path_ = os.path.relpath(src_, here_) if os.path.splitdrive(src_)[0].lower() == os.path.splitdrive(here_)[0].lower() else src_
+        f.write(hashlib.sha256(canonical(src_, equiv_dir)).hexdigest() + f'  {path_.replace(os.sep, "/")}\n')
 with open(P('fixups.tsv'), 'w', encoding='utf-8', newline='\n') as f:
     f.write(f'# PATCH_OFF\t{PATCH_OFF:#x}\n# KEY_PAGE_OFF\t{KEY_PAGE_OFF:#x}\n# KEY_PAGE_SIZE\t0x4000\n# TEXT_END\t{TEXT_END:#x}\n# RO_OFF\t{RO_OFF:#x}\n# DATA_OFF\t{DATA_OFF:#x}\n')
     if FAR: f.write(f'# IMAGE_SIZE\t{IMAGE_SIZE:#x}\n# FILE_IMAGE_LEN\t{FILE_IMAGE_LEN:#x}\n')   # patch area before the base (negative PATCH_OFF): whole image size, length of the image part of the file
