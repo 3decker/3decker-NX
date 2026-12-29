@@ -3662,6 +3662,7 @@ static int tiled_wb_record(VkCommandBuffer cb, vka_img *im, uint32_t levels) {
 
 // 3DECKER-NX: on for LEGO Star Wars: The Skywalker Saga, whose 4096x4096 DXT5 levels need one group more than the device's limit (reports #2200, #3606: "65536 workgroups, limit 65535")
 // and were left out of their storage; off for the others, as Peanuts has it
+static int b2t_3d(void) { return VKA_ENV("DM_VK_B2T_3D", !strcmp(DM_GAME_ID, "010042D00D900000")) != 0; }   // 3D copies for that game alone: a dispatch and two barriers a slice, for each such copy (hle_nvn.c b2t_need has the same rule)
 static int b2t_grid(void) { return VKA_ENV("DM_VK_B2T_GRID", !strcmp(DM_GAME_ID, "010042D00D900000")) != 0; }
 
 // PEANUTS(upstream-candidate): LEGO CITY UNDERCOVER moves texture storage with GPU buffer copies (its heap defragmenter); a buffer -> texture copy's result was only in the VkImage, so the moved
@@ -3675,6 +3676,7 @@ int vka_tex_b2t_mirror(VkCommandBuffer cb, const vka_img *im, const tex_t *t, un
     static _Atomic int partial_log, skip_log;
     if (!VKA_ENV("DM_VK_B2T_MIRROR", 1)) return 0;
     // PEANUTS(upstream-candidate): why a copy was not mirrored: the first 16 skips, each with its reason and the values it was decided on (LEGO CITY UNDERCOVER: textures still black after the mirror)
+    if (t && t->d.target == NVN_TEXTURE_TARGET_3D && !b2t_3d()) return 0;
     #define B2T_SKIP(why, ...) do { if (atomic_fetch_add(&skip_log, 1) < 16) VLOG("buffer -> texture copy into serial %llu %ux%u format %#x level %u layer %u: not mirrored into its storage: " why, \
         (unsigned long long)(im ? im->serial : 0), im ? im->w : 0, im ? im->h : 0, t ? t->d.format : 0, level, layer, ##__VA_ARGS__); return 0; } while (0)
     if (!V.push_desc) B2T_SKIP("no push descriptors");

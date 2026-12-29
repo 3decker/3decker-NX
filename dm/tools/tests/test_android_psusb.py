@@ -72,6 +72,18 @@ class NeverWithoutButtons(unittest.TestCase):
         back = method(self.t, 'synchronized void back(long ms)', '\n        }\n')
         self.steps(back, 'reader.join(1000)', 'c.releaseInterface(f)', 'c.close()', 'PsUsb.back(', 'hold.end(back)')
 
+    def test_one_just_taken_is_not_lost_with_the_screen(self):
+        """GameActivity drops its handler's messages as it ends, take's last step among them: stop and letGo find the controller in held"""
+        take = method(self.t, 'private void take(')
+        self.steps(take, 'c.claimInterface(f, true)', 'held.add(l);', 'ui.post(() -> {\n            taking.remove')
+        self.assertIn('for (Link l : held) l.close();', method(self.t, '    void stop() {'))
+        self.steps(method(self.t, 'static void letGo()'), 'l.close(700)', 'l.teller.awaitTermination(2,')
+        close = method(self.t, 'private void close(long ms)', '\n        }\n')
+        self.steps(close, 'back(ms)', 'RejectedExecutionException')   # twice does no harm
+
+    def test_android_gets_time_to_bring_it_back_first(self):
+        self.steps(method(self.t, 'private void ps(UsbDevice d)'), 'own.isEmpty() && late.add(name)', 'PadMotion.gives(was)', 'take(d, was)')
+
     def test_one_left_behind_is_repaired_and_a_held_one_is_not_touched(self):
         repair = method(read(APP / 'PsUsb.java'), 'static boolean repair(')
         self.steps(repair, '.length() == 0) return true', 'Hold.take(c)', 'if (h == null) return false', 'came(d, 0)', 'handOver(m, d)', 'h.end(all)')

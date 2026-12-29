@@ -103,7 +103,11 @@ static void volume(int target, int fmt, int flags, int bpb, int bw, uint32_t w, 
 int main(int argc, char **argv) {
     const char *c = argc > 1 ? argv[1] : "";
     V.props.limits.minStorageBufferOffsetAlignment = 64; V.props.limits.maxStorageBufferRange = 128u << 20; V.props.limits.maxComputeWorkGroupCount[0] = V.props.limits.maxComputeWorkGroupCount[1] = 65535;
-    if (!strcmp(c, "volume")) {   // BC6H, as the game's light volumes, in several depths
+    if (strcmp(c, "flat")) g_game = "010042D00D900000";
+    if (!strcmp(c, "others")) {   // any other game: a 3D copy costs nothing and changes nothing
+        g_game = "0100000000000000"; tex_t t = {0}; t.d.target = NVN_TEXTURE_TARGET_3D; vka_img im = {0}; NVNcopyRegion r = {0};
+        CHECK(vka_tex_b2t_mirror(NULL, &im, &t, 0, 0, &r, (VkBuffer)1, 0, 0, 0) == 0 && !g_dispatches && !g_hi, "mirrored");
+    } else if (!strcmp(c, "volume")) {   // BC6H, as the game's light volumes, in several depths
         volume(NVN_TEXTURE_TARGET_3D, 0x50, 0, 16, 4, 64, 64, 32, 1, 0); volume(NVN_TEXTURE_TARGET_3D, 0x50, NVN_TEXTURE_FLAGS_MINIMAL_LAYOUT, 16, 4, 40, 24, 12, 1, 0); volume(NVN_TEXTURE_TARGET_3D, 0x50, 0, 16, 4, 128, 128, 1, 1, 0);
     } else if (!strcmp(c, "levels")) {
         for (unsigned l = 0; l < 4; l++) volume(NVN_TEXTURE_TARGET_3D, NVN_FORMAT_RGBA8, 0, 4, 1, 72, 80, 40, 4, l);
@@ -111,7 +115,7 @@ int main(int argc, char **argv) {
         volume(NVN_TEXTURE_TARGET_2D, NVN_FORMAT_RGBA8, 0, 4, 1, 200, 120, 1, 2, 1); volume(NVN_TEXTURE_TARGET_2D_ARRAY, 0x42, 0, 8, 4, 128, 64, 5, 3, 1);
     } else if (!strcmp(c, "wide")) {   // a level of one group more than the device takes along X: left out, except for the game that needs it
         nvn_texdesc d = {0}; d.target = NVN_TEXTURE_TARGET_2D; d.format = 0x44; d.width = d.height = 4096; d.levels = d.depth = 1;
-        g_game = "010042D00D900000"; volume(NVN_TEXTURE_TARGET_2D, 0x44, 0, 16, 4, 4096, 4096, 1, 1, 0); CHECK(g_dispatches == 1, "%d dispatches", g_dispatches);
+        volume(NVN_TEXTURE_TARGET_2D, 0x44, 0, 16, 4, 4096, 4096, 1, 1, 0); CHECK(g_dispatches == 1, "%d dispatches", g_dispatches);
     } else return 1;
     return 0;
 }
@@ -150,7 +154,7 @@ class B2tMirror3d(unittest.TestCase):
         for tree in TREES:
             src = (ROOT / tree / 'vka_tex.c').read_text(encoding='utf-8')
             code = src[src.index('\nstatic VkPipeline g_tiled_wb_pipe;'):src.index('\nstatic int tiled_wb_pipeline(void)')] + '\n'
-            code += ''.join(function(src, f) for f in ('tiled_wb_pipeline', 'b2t_grid', 'vka_tex_b2t_mirror'))
+            code += ''.join(function(src, f) for f in ('tiled_wb_pipeline', 'b2t_3d', 'b2t_grid', 'vka_tex_b2t_mirror'))
             shader = shader_as_c((ROOT / tree / 'block_linear.comp').read_text(encoding='utf-8'))
             with tempfile.TemporaryDirectory() as d:
                 c, exe = Path(d, 't.c'), Path(d, 't')
@@ -159,7 +163,7 @@ class B2tMirror3d(unittest.TestCase):
                                     *[f'-I{ROOT / i}' for i in (tree, 'dm/gfx/nvn/include', 'dm/gfx/nvn', 'dm/third_party/vulkan-headers/include')], '-o', str(exe), str(c),
                                     str(ROOT / 'dm/gfx/nvn/nvn_tex.c'), str(ROOT / 'dm/gfx/tex/nvn_deswizzle.c')], capture_output=True, text=True)
                 self.assertEqual(r.returncode, 0, r.stderr[-6000:])
-                for case in ('volume', 'levels', 'flat', 'wide'):
+                for case in ('volume', 'levels', 'flat', 'wide', 'others'):
                     with self.subTest(tree=tree, case=case):
                         run = subprocess.run([str(exe), case], capture_output=True, text=True, timeout=120, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
                         self.assertEqual(run.returncode, 0, (run.stdout[-1500:] + run.stderr[-3000:]))
@@ -172,7 +176,8 @@ class B2tMirror3d(unittest.TestCase):
                 self.assertNotIn('if (!is3d)', calls[0])
                 self.assertIn('(is3d ? 0 : l0)', calls[0])   # a 3D texture's slice is not a layer of the view
         need = function((ROOT / 'dm/gfx/nvn/hle_nvn.c').read_text(encoding='utf-8'), 'b2t_need')
-        self.assertIn('NVN_TEXTURE_TARGET_3D', need)   # the storage is placed when the copy is recorded
+        self.assertIn('on3d && o->d.target == NVN_TEXTURE_TARGET_3D', need)
+        self.assertIn('010042D00D900000', need)   # the storage is placed when the copy is recorded
 
     def test_the_compiled_shader_is_the_source(self):
         exe = glslc()

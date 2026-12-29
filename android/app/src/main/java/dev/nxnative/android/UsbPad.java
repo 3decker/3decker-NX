@@ -86,7 +86,7 @@ final class UsbPad {
     private static final long PS_SETTLE_MS = 3000;
     /** No reports for this long: it goes back to Android. It sends hundreds a second, also at rest */
     private static final long PS_SILENT_MS = 1500;
-    private final Set<String> taking = new HashSet<>(), left = new HashSet<>();   // by connection (device name): being taken; left to Android for good
+    private final Set<String> taking = new HashSet<>(), left = new HashSet<>(), late = new HashSet<>();   // by connection (device name): being taken; left to Android for good; waited for once
     private static volatile UsbPad now;   // the game's, for letGo
 
     UsbPad(Activity a, Handler ui, Host host) {
@@ -95,10 +95,10 @@ final class UsbPad {
         grant = a.getPackageName() + ".USB_PAD_GRANT";
     }
 
-    /** The controller of a device id, null when it is none of these */
     /** What Android said of a controller before it was taken: its setup on the Controllers page goes by it. null for none */
     InputDevice was(int id) { Link l = id >= ID_BASE ? links.get(id) : null; return l == null ? null : l.was; }
 
+    /** The controller of a device id, null when it is none of these */
     PadOrder.Pad pad(int id) { Link l = id >= ID_BASE ? links.get(id) : null; return l == null ? null : l.pad; }
 
     /** Its motors for the game's rumble, null when it is none of these */
@@ -124,6 +124,7 @@ final class UsbPad {
         try { a.unregisterReceiver(receiver); } catch (RuntimeException e) { /* not registered */ }
         for (Link l : links.values()) l.close();
         links.clear();
+        for (Link l : held) l.close();   // one just taken, not the game's yet: what take posted went with the game's screen
         asked.clear();
     }
 
@@ -144,7 +145,10 @@ final class UsbPad {
     static void letGo() {
         UsbPad p = now;
         if (p == null) return;
-        for (Link l : p.held) try { l.teller.submit(() -> l.back(700)).get(2, java.util.concurrent.TimeUnit.SECONDS); } catch (Exception e) { /* closing already, or slow: the launcher looks after it (PsUsb.repair) */ }
+        for (Link l : p.held) try {
+            l.close(700);
+            l.teller.awaitTermination(2, java.util.concurrent.TimeUnit.SECONDS);   // also one that was on its way back: another launcher may have started the game, and it repairs nothing
+        } catch (InterruptedException e) { return; }   // slow: this app's launcher looks after it (PsUsb.repair)
     }
     private final Set<Link> held = java.util.concurrent.ConcurrentHashMap.newKeySet();   // PlayStation controllers taken and not given back yet
 
@@ -169,6 +173,7 @@ final class UsbPad {
             else if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(act)) {
                 asked.remove(d.getDeviceName());
                 left.remove(d.getDeviceName());
+                late.remove(d.getDeviceName());
                 Link l = links.get(id(d));
                 if (l == null) return;
                 l.leave();   // every button and stick let go first, while it still has its player
@@ -287,6 +292,7 @@ final class UsbPad {
         }
         java.util.List<InputDevice> own = PsUsb.android(d.getVendorId(), d.getProductId());
         if (PsUsb.only(usb, d.getVendorId(), d.getProductId()) == null || own.size() > 1) { note(d, "more than one of this model: left to Android"); return; }
+        if (own.isEmpty() && late.add(name)) { ui.postDelayed(() -> ps(d), PS_SETTLE_MS); return; }   // on its way back from another game, most likely: its setup and its player go by Android's
         InputDevice was = own.isEmpty() ? null : own.get(0);
         int gives = was == null ? 0 : PadMotion.gives(was);
         if (gives > 0 && !PsUsb.testApp(a)) { note(d, "Android gives its motion (" + gives + "): left to Android"); return; }
@@ -328,6 +334,7 @@ final class UsbPad {
             reports |= PsReport.input(r, c.bulkTransfer(l.in, r, r.length, 100));
             gone = PsUsb.android(d.getVendorId(), d.getProductId()).isEmpty();
         }
+        held.add(l);   // from here on stop and letGo know it
         String bad = !reports ? "no reports" : !gone ? "Android still has it (on Bluetooth too?)" : null;
         ui.post(() -> {
             taking.remove(d.getDeviceName());
@@ -338,7 +345,6 @@ final class UsbPad {
                 if (bad != null && usb.getDeviceList().containsKey(d.getDeviceName())) host.say(GIVEN_BACK);
                 return;
             }
-            held.add(l);
             l.gain = was == null ? 1 : host.strength(was);
             if (was != null) host.gone(was.getId());   // before its place is given again: it keeps its player
             links.put(p.id, l);
@@ -489,9 +495,10 @@ final class UsbPad {
         }
 
         /** Motors off, then the connection ends, once the reader is out of it (closing it under a read would free what the read uses) */
-        void close() {
+        void close() { close(2500); }
+        private void close(long ms) {
             open = false;
-            if (ps != null) { teller.execute(() -> back(2500)); teller.shutdown(); return; }
+            if (ps != null) { try { teller.execute(() -> back(ms)); teller.shutdown(); } catch (RejectedExecutionException e) { /* on its way back already */ } return; }
             cancel();
             teller.execute(() -> {
                 try { reader.join(); } catch (InterruptedException e) { return; }
