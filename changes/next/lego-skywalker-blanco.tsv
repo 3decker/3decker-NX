@@ -1,0 +1,9 @@
+games	010042D00D900000
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	En LEGO Star Wars: The Skywalker Saga, los personajes y los objetos ya no deberían verse blancos o demasiado brillantes. El juego mueve en la memoria los datos de su luz y la app perdía una parte. No hace falta volver a preparar el juego. En prueba: cuéntanos cómo se ve.
+pt	Em LEGO Star Wars: The Skywalker Saga, os personagens e os objetos não devem mais aparecer brancos ou brilhantes demais. O jogo move na memória os dados da sua luz e o app perdia uma parte. Não é preciso preparar o jogo de novo. Em teste: conte para nós como fica.
+en	In LEGO Star Wars: The Skywalker Saga, characters and objects should no longer look white or far too bright. The game moves its lighting data in memory and the app lost part of it. You do not need to prepare the game again. Being tested: tell us how it looks.
+source	vka_tex.c vka_tex_b2t_mirror (Adreno and Mali): a buffer to texture copy into a 3D texture reaches its storage slice by slice, after nxnative 3870fcc0 (issue #1856, David / daviddiblasi, GPL-3.0; confirmed there in this game on a Mac); and DM_VK_B2T_GRID on for this game (reports #2200, #3606: 65536 workgroups, limit 65535). test_b2t_mirror_3d. Reports #4827, #4358, #4213, #4021 and others. Not run on a phone; Mali with staging uploads keeps no storage copy. The Switch 2 engine has no such mirror and no report of this

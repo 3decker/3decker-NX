@@ -595,7 +595,7 @@ A32_HEAP_RX = re.compile(r'\[dm\] \[RED\] a32: the heap region is (\d+) MB, less
 A32_FAULT_RX = re.compile(r'^\[dm\] a32: the fault \((?:read|write) (0x[0-9a-f]+|\(nil\))\) is in the translation of ')
 A32_HOSTCALL_RX = re.compile(r'^\[dm\] a32: the crash is in a host function the game called')   # 3DECKER-NX: a null the game passed on (a failed allocation's pool, reports 260/286)
 # 3DECKER-NX: the run's game version is none of the profile's builds (RunVersions.unlisted): the player went on past the untested version warnings
-UNLISTED_RX = re.compile(r'^\[nxlaunch\] version not supported: runs ([^";]+); this app supports ([^"]+)$')
+UNLISTED_RX = re.compile(r'^(?:\[nxlaunch\] ){1,2}version not supported: runs ([^";]+); this app supports ([^"]+)$')
 SYM_RX = re.compile(r'^([^+\s]+)\+0x[0-9a-f]+$')
 GAME_NAME = re.compile(r'^(?:main|sdk|subsdk\d*|rtld)$')
 HOST_LIB = re.compile(r'nxhost|nxlaunch|dmhost|^Java_|^JNI_')
@@ -769,7 +769,7 @@ class Digest:
 
     def context(self, line):
         """The lines a crash's facts need: the guest address space, the modules (the game's, a mod's), the readiness check's result and a game version this app has no profile for"""
-        if line.startswith('[nxlaunch] version not supported: '):
+        if line.startswith(('[nxlaunch] [nxlaunch] version not supported: ', '[nxlaunch] version not supported: ')):   # (Native.note adds a prefix to the line's own)
             m = UNLISTED_RX.match(line)
             if m: self.ctx['unlisted'] = f'version="{m.group(1)}" supported="{m.group(2)}" '   # the facts' fields, with the space after them
             return

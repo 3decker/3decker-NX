@@ -4,7 +4,7 @@ layout(local_size_x = 64) in;
 layout(set = 0, binding = 0, std430) readonly buffer Linear { uint words[]; } src;
 layout(set = 0, binding = 1, std430) buffer Tiled { uint words[]; } dst;
 layout(push_constant) uniform Geometry {
-    uint srcWord, dstWord, rowBytes, pitchWords, rows, gobsX, tileH, words, switch2;
+    uint srcWord, dstWord, rowBytes, pitchWords, rows, gobsX, tileH, words, switch2, tileD;   // tileD: 3DECKER-NX, a slice of a 3D level
 } g;
 void main() {
     uint word = gl_GlobalInvocationID.x + gl_WorkGroupID.y * gl_NumWorkGroups.x * gl_WorkGroupSize.x;
@@ -22,11 +22,14 @@ void main() {
            + ((offset & 192u) >> 5) + ((offset & 16u) >> 4);
     if (x >= g.rowBytes || y >= g.rows) return;
 
+    // 3DECKER-NX: a 3D level's blocks are 2^tileD GOBs deep and hold their slices one after the other, so the pieces of one slice (a block's GOBs) lie that many apart;
+    // dstWord is the slice's first piece
+    uint at = g.dstWord + (block << (g.tileH + g.tileD + 7u)) + (word & ((128u << g.tileH) - 1u));
     uint value = src.words[g.srcWord + y * g.pitchWords + (x >> 2)];
     uint count = min(g.rowBytes - x, 4u);
     if (count < 4u) {
         uint mask = (1u << (count * 8u)) - 1u;
-        value = (value & mask) | (dst.words[g.dstWord + word] & ~mask);
+        value = (value & mask) | (dst.words[at] & ~mask);
     }
-    dst.words[g.dstWord + word] = value;
+    dst.words[at] = value;
 }
