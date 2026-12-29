@@ -26,6 +26,9 @@ class StorageNames(unittest.TestCase):
         pz, dz, lp = (SRC / 'PackZip.java').read_text(encoding='utf-8'), (SRC / 'DriverZip.java').read_text(encoding='utf-8'), (SRC / 'LogProvider.java').read_text(encoding='utf-8')
         self.assertEqual(const(scan, 'PACK_PARTIAL'), const(pz, 'PARTIAL'))
         self.assertEqual(const(scan, 'PACK_REPLACED'), const(pz, 'REPLACED'))
+        self.assertIn('id.matches(TITLE + "\\\\.[1-9]")', scan)   # tools/pc-prep/phone.ps1's names for what it could not delete
+        self.assertIn('"$target.$n.replaced"', (REPO / 'tools/pc-prep/phone.ps1').read_text(encoding='utf-8'))
+        self.assertIn('p.importance < ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED', (SRC / 'StorageUi.java').read_text(encoding='utf-8'))
         self.assertEqual(const(scan, 'DRIVER_INSTALLING'), const(dz, 'INSTALLING'))
         self.assertEqual(const(scan, 'DRIVER_REPLACED'), const(dz, 'REPLACED'))
         self.assertEqual(const(scan, 'DIGEST'), const(lp, 'DIGEST'))

@@ -40,6 +40,9 @@ A step-by-step guide in Spanish, for the app and this tool: [docs/tutorial](../.
      - Switch 1 games: `Android/data/dev.threedecker.nx/files/packs/<title ID>`
      - Switch 2 games: `Android/data/dev.threedecker.nx/files/s2/packs/<title ID>`
 
+     The copy is opened to the app (what `adb` writes belongs to the phone's shell user, and many phones shut the app out of it) and checked before it takes the old
+     pack's place. If the phone does not allow that, the script says so and the old pack stays: use the other way. Open the app once before the first copy.
+
      Add `-DryRun` to see the adb commands without copying anything.
    - or copy the pack folder to the phone yourself and use the app's **Import pack**.
 4. Open 3decker-NX. The game's card uses the new pack; no Prepare is needed.

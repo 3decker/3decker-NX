@@ -98,6 +98,7 @@ final class StorageScan {
      * after it). Compared by canonical paths; a path that cannot be resolved is refused.
      */
     static String refuse(Roots r, File f) {
+        if (f != null && copying(f)) return "a copy that is being written now: " + f;
         if (f == null) return Words.s("game_no_path", "no path");
         String c;
         try { c = canon(f); } catch (IOException e) { return "cannot resolve " + f; }
@@ -120,6 +121,25 @@ final class StorageScan {
             if (parent != null && parent.equals(sf.getParent()) && name.startsWith(sf.getName())) return "beside a save, named after it: " + f;
         }
         return null;
+    }
+
+    static final long COPYING_MS = 5 * 60_000;
+
+    /**
+     * Whether f is a pack that is being copied in now (&lt;title ID&gt;.partial: from a PC over adb, which this app cannot ask, or an import): something in it was written
+     * in the last minutes. A stopped one is offered once it is older
+     */
+    static boolean copying(File f) {
+        if (!f.getName().matches(TITLE + "\\.partial")) return false;
+        long[] last = {f.lastModified()};
+        try {
+            Files.walkFileTree(f.toPath(), new SimpleFileVisitor<Path>() {
+                @Override public FileVisitResult preVisitDirectory(Path d, BasicFileAttributes a) { last[0] = Math.max(last[0], a.lastModifiedTime().toMillis()); return FileVisitResult.CONTINUE; }
+                @Override public FileVisitResult visitFile(Path x, BasicFileAttributes a) { last[0] = Math.max(last[0], a.lastModifiedTime().toMillis()); return FileVisitResult.CONTINUE; }
+                @Override public FileVisitResult visitFileFailed(Path x, IOException e) { return FileVisitResult.CONTINUE; }   // shut to the app until the PC program opens it: its own time counts
+            });
+        } catch (IOException | SecurityException ignored) { /* what was seen */ }
+        return Math.abs(System.currentTimeMillis() - last[0]) < COPYING_MS;
     }
 
     // ---- Sizes and deletion (no link followed) ----
@@ -212,7 +232,8 @@ final class StorageScan {
             if (n.endsWith(PACK_PARTIAL) && n.substring(0, n.length() - PACK_PARTIAL.length()).matches(TITLE)) { add(r, out, Kind.UNFINISHED, p, r.ext); continue; }
             if (n.endsWith(PACK_REPLACED)) {
                 String id = n.substring(0, n.length() - PACK_REPLACED.length());   // put back by PackZip.recover when the pack itself is missing: only then is it still needed
-                if (id.matches(TITLE) && new File(new File(packs, id), "pack.tsv").isFile()) add(r, out, Kind.UNFINISHED, p, r.ext);
+                if (id.matches(TITLE + "\\.[1-9]")) add(r, out, Kind.UNFINISHED, p, r.ext);   // tools/pc-prep/phone.ps1: what adb could not delete of an older pack; nothing puts it back
+                else if (id.matches(TITLE) && new File(new File(packs, id), "pack.tsv").isFile()) add(r, out, Kind.UNFINISHED, p, r.ext);
                 continue;
             }
             if (!n.matches(TITLE) || !p.isDirectory()) continue;

@@ -110,6 +110,7 @@ final class BuildClean {
             String id = w.titleId, key = w.cacheKey();
             // .replaced before the pack: AppStorage.pack puts it back as soon as the pack is gone (PackZip.recover)
             if (r.ext != null) for (String s : new String[] {StorageScan.PACK_REPLACED, StorageScan.PACK_PARTIAL, ""}) add(r, w, listed, p, Kind.PACK, r.ext, "packs/" + key + s);
+            if (r.ext != null) for (int n = 1; n <= 9; n++) add(r, w, listed, p, Kind.PACK, r.ext, "packs/" + key + "." + n + StorageScan.PACK_REPLACED);   // the PC program's (StorageScan)
             File home = w.game.getParentFile();
             if (w.oldPack) add(r, w, listed, p, Kind.PACK, home, w.work() + "/android-pack");
             if (r.noBackup != null && w.modded != null) add(r, w, listed, p, Kind.MOD_PACK, r.noBackup, "code-packs/" + w.modded);
@@ -141,7 +142,7 @@ final class BuildClean {
     private static boolean shape(Kind k, Where w, String rel) {
         String i = "(?i:" + w.titleId + ")", b = w.build == null ? "" : w.build, key = i + (w.build == null ? "" : "-" + b), work = i + "-work" + (w.build == null ? "" : "/" + b);
         switch (k) {
-            case PACK: return rel.matches("packs/" + key + "(\\.partial|\\.replaced)?") || w.oldPack && rel.matches(work + "/android-pack");
+            case PACK: return rel.matches("packs/" + key + "(\\.partial|(\\.[1-9])?\\.replaced)?") || w.oldPack && rel.matches(work + "/android-pack");
             case MOD_PACK: return w.modded != null && rel.matches("code-packs/[0-9a-f]{64}") && rel.endsWith("/" + w.modded);
             case WORK: return rel.matches(work + "/ondevice");
             case RESULTS: return rel.matches("(split\\.scan|xlate|prepare)/" + key + "|shader-index/" + i + "/" + key + "\\.tsv|glslc/" + i);
@@ -159,6 +160,7 @@ final class BuildClean {
             want = new File(it.root.getCanonicalFile(), it.rel).getPath();
         } catch (IOException e) { return "cannot resolve it"; }
         if (!c.equals(want) || Files.isSymbolicLink(it.file.toPath())) return "a link, or below one";
+        if (StorageScan.copying(it.file)) return "a copy that is being written now";
         for (File k : r.all()) if (holds(c, k)) return "an app folder, or holds one";
         for (File s : r.saves) {
             if (holds(c, s)) return "holds a save";

@@ -212,7 +212,7 @@ class Window:
 
     def send(self):
         if not messagebox.askokcancel(self.t('title'), self.t('ask_send'), parent=self.root): return
-        def then(_): self.sent = True; self.tell('done_send', GREEN)
+        def then(r): self.sent = True; self.tell('done_send_left' if r['left'] else 'done_send', GREEN)
         self.start(steps.Send(), then, self.game, self.pack, self.apk, self.work(), self.with_game.get())
 
     def cancel(self):

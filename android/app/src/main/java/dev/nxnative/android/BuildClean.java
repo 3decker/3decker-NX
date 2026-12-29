@@ -88,6 +88,7 @@ final class BuildClean {
             File packs = new File(r.ext, "packs");
             // .replaced before the pack: AppStorage.pack puts it back as soon as the pack is gone (PackZip.recover)
             for (String s : new String[] {StorageScan.PACK_REPLACED, StorageScan.PACK_PARTIAL, ""}) add(r, fs, w, listed, p, Kind.PACK, packs, id + s);
+            for (String n : names(packs)) if (n.matches("(?i)" + id + "\\.[1-9]\\.replaced")) add(r, fs, w, listed, p, Kind.PACK, packs, n);   // the PC program's (StorageScan)
             for (String n : names(packs)) if (n.matches("(?i)" + id + "-mod-.*")) add(r, fs, w, listed, p, Kind.MOD_PACK, packs, n);
         }
         for (File b : w.buildGames) {
@@ -128,7 +129,7 @@ final class BuildClean {
 
     /** Whether rel is a name this kind has for this game */
     private static boolean shape(Kind k, String id, String rel) {
-        String i = "(?i:" + id + ")", cut = "(\\.partial|\\.replaced)?";
+        String i = "(?i:" + id + ")", cut = "(\\.partial|(\\.[1-9])?\\.replaced)?";
         switch (k) {
             case PACK: return rel.matches("(" + i + "|pack)" + cut);
             case MOD_PACK: return rel.matches(i + MOD + "|mod-[0-9a-f]{6,}/pack");
@@ -153,6 +154,7 @@ final class BuildClean {
             want = new File(it.root.getCanonicalFile(), it.rel).getPath();
         } catch (IOException e) { return "cannot resolve it"; }
         if (!c.equals(want) || Files.isSymbolicLink(it.file.toPath())) return "a link, or below one";
+        if (StorageScan.copying(it.file)) return "a copy that is being written now";
         if (it.kind == Kind.NUP && (w.nup == null || !it.file.equals(w.nup) || !it.file.isFile())) return "not known to be made by this app";
         if (it.kind == Kind.DIRECT && (!it.file.equals(w.direct) || !new File(it.file, DIRECT_MANIFEST).isFile())) return "not known to be made by this app";
         List<File> keep = new ArrayList<>(fs.builds);
