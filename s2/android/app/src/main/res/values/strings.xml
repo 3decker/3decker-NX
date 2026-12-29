@@ -1388,8 +1388,11 @@
     <string name="prepare_untested_text">This app has no settings of its own for this game: it is prepared from its files alone. It may not start or may look wrong.</string>
     <string name="prepare_untested_version_title">Untested version of %1$s</string>
     <string name="prepare_untested_version_ask">Your copy of %1$s is %2$s. The app knows %3$s, and its fixes and settings are for that version only. It can prepare yours from its files alone, without them. It is untested: it may look wrong, run worse than the version the app knows, or not start. What you have already prepared stays as it is.</string>
-    <string name="prepare_untested_version_saves">All versions of a game use the same save. Copy it first (the game\'s page, Saves): a save made with one version may not open in an older one.</string>
+    <string name="prepare_untested_version_saves">All versions of a game use the same save, and one made with one version may not open in an older one. If you have a save, the app copies it before this version plays for the first time.</string>
     <string name="prepare_untested_version_text">The app knows %1$s of this game, not the version you have. It is prepared from its files alone, without the fixes and settings of that version: it may look wrong, run worse or not start.</string>
+    <string name="unlisted_save_copied">This version plays for the first time, with the same save as the other versions, so the app copied it first. To bring the copy back: the game\'s page, Saves, Restore saves.</string>
+    <string name="unlisted_save_failed">The save could not be copied before this version plays for the first time. It was only read, never changed. If you play now, this version may change it so that an older one can no longer open it.</string>
+    <string name="unlisted_save_play">Play without a copy</string>
     <string name="prepare_incomplete">This game starts incomplete. Files that could not be read: %1$d. Shaders that could not be translated: %2$d. Parts of the picture may be missing.</string>
     <string name="prepare_no_shaders_in_files">The app found no shaders in this game\'s files, so it builds them while you play. The first minutes can be black or incomplete.</string>
     <string name="prepare_no_shader_built">" None of this game\'s shaders could be translated, so it cannot be played with this version of the app."</string>

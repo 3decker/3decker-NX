@@ -1287,8 +1287,11 @@
     <string name="prepare_untested_text">La app no tiene ajustes propios para este juego: lo prepara solo con sus archivos. Puede que no arranque o que se vea mal.</string>
     <string name="prepare_untested_version_title">Versión sin probar de %1$s</string>
     <string name="prepare_untested_version_ask">Tu copia de %1$s es %2$s. La app conoce %3$s, y sus correcciones y ajustes son solo para esa versión. Puede preparar la tuya solo con sus archivos, sin ellos. Está sin probar: puede verse mal, ir peor que la versión que la app conoce o no arrancar. Lo que ya tengas preparado se queda como está.</string>
-    <string name="prepare_untested_version_saves">Todas las versiones de un juego usan la misma partida. Haz antes una copia (página del juego, Partidas): una partida guardada con una versión puede no abrirse en otra más antigua.</string>
+    <string name="prepare_untested_version_saves">Todas las versiones de un juego usan la misma partida, y una guardada con una versión puede no abrirse en otra más antigua. Si tienes partida, la app la copia antes de jugar por primera vez con esta versión.</string>
     <string name="prepare_untested_version_text">La app conoce %1$s de este juego, no la versión que tienes. Se prepara solo con sus archivos, sin las correcciones y ajustes de esa versión: puede verse mal, ir peor o no arrancar.</string>
+    <string name="unlisted_save_copied">Es la primera vez que juegas con esta versión, que usa la misma partida que las demás, así que la app la copió antes. Para recuperar la copia: página del juego, Partidas, Restaurar partidas.</string>
+    <string name="unlisted_save_failed">No se pudo copiar la partida antes de jugar por primera vez con esta versión. Solo se leyó, no se cambió. Si juegas ahora, esta versión puede cambiarla y que una más antigua ya no la abra.</string>
+    <string name="unlisted_save_play">Jugar sin copia</string>
     <string name="prepare_incomplete">Este juego empieza incompleto. Archivos que no se pudieron leer: %1$d. Shaders que no se pudieron traducir: %2$d. Pueden faltar partes de la imagen.</string>
     <string name="prepare_no_shaders_in_files">La app no encontró shaders en los archivos de este juego, así que los crea mientras juegas. Los primeros minutos pueden verse en negro o incompletos.</string>
     <string name="prepare_no_shader_built">" No se pudo traducir ningún shader de este juego, así que no se puede jugar con esta versión de la app."</string>

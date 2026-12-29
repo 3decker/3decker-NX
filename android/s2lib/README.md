@@ -55,7 +55,8 @@ Then build 3decker-NX as always: `settings.gradle` includes the module when `src
   (`<title ID>/unlisted-<dump>`, `<build key>/unlisted`) and each pack says which host it is for (`Pack.host`), so a listed version keeps its profile, its pack
   (`packs/<title ID>`) and its card beside the other (`packs/<title ID>-<build key>`). A dump that holds a listed version is that version. Nothing of the profile
   reaches an unlisted one: the rewrite reads only the shared fingerprint patches (`pack_android.py shared_patches_only`), `Native.load` hands no host data and
-  `Profile.fpsPlan` gives no plan. Saves are one per title ID for every version, as before. Tests: `GameListJvmTest.unlistedVersion`, `test_android_discovery.py`.
+  `Profile.fpsPlan` gives no plan. Saves are one per title ID for every version, as before; one
+  that is there is copied before an unlisted version's first Play (`VersionSave`, `SaveUi.copyFirst`: Back up saves' own copy and place). Tests: `GameListJvmTest.unlistedVersion`, `test_android_discovery.py`.
 - **Settings search** (2.0.1): `SettingsFind` finds a row of a game's page or of Settings by its views (every `Ui.Setting` tags its own). What matches is
   the app's `dev.peanuts.ui.SettingsSearch`, given through `S2Hooks.search` (`S2.look`), so the module has no copy of it; without the hook there is no search
   button. `Tx` remembers which resource a text came from, so a row is found by its English name too: a row's title is asked for with `Tx.s`, not `getString`.

@@ -521,6 +521,30 @@ public final class GameListJvmTest {
         Pack.use(new File(run, "none"), FIX2);
         check(!Profile.of(FIX2).generated, "no pack: the title's profile");
 
+        // the save is copied before the unknown version's first Play, once; never for the known one
+        File save = new File(run, "saves/" + FIX2), backups = new File(run, "save-backups/" + FIX2);
+        java.util.Set<String> done = java.util.Collections.emptySet();
+        String b1 = VersionSave.build(p1.dir, FIX2);
+        check(key.equals(b1) && VersionSave.build(p0.dir, FIX2) == null && VersionSave.build(new File(run, "none"), FIX2) == null, "only the unknown version's pack asks: " + b1);
+        check(!VersionSave.due(done, b1, save), "no save folder: nothing to copy");
+        check(save.mkdirs() && !VersionSave.due(done, b1, save), "an empty save: nothing to copy");
+        write(new File(save, "slot/progress.bin"), "level 40");
+        check(VersionSave.due(done, b1, save) && !VersionSave.due(done, null, save), "a save: copied first, for the unknown version alone");
+        write(new File(run, "a-file"), "x");
+        try { SaveStore.backup(save, new File(run, "a-file/" + FIX2), "20261228-210000"); check(false, "a copy into a place that cannot be made"); } catch (IOException e) { n++; }
+        check(VersionSave.due(done, b1, save) && new String(Files.readAllBytes(new File(save, "slot/progress.bin").toPath()), StandardCharsets.UTF_8).equals("level 40"),
+                "a copy that failed: the save as it was, and still due");
+        SaveStore.Backup copy = SaveStore.backup(save, backups, "20261228-210001");
+        done = VersionSave.with(done, b1, save);
+        check(!VersionSave.due(done, b1, save) && VersionSave.due(done, b1, new File(save.getPath())) == false, "once");
+        File user2 = new File(run, "saves/" + FIX2 + "_user_2");
+        write(new File(user2, "slot/progress.bin"), "level 3");
+        check(VersionSave.due(done, b1, user2) && VersionSave.due(done, "131072-" + b1.substring(b1.indexOf('-') + 1), save), "another user's save and another build have their own first time");
+        write(new File(save, "slot/progress.bin"), "written by the unknown version");
+        check(SaveStore.list(backups).size() == 1, "Restore saves lists it");
+        SaveStore.restore(copy.dir, save, backups, "20261228-210002");
+        check(new String(Files.readAllBytes(new File(save, "slot/progress.bin").toPath()), StandardCharsets.UTF_8).equals("level 40"), "and brings the progress back");
+
         // another unlisted version in the same dump: asked again
         write(new File(other, "updates/65537/exefs/main"), nso(13, 4109));
         check(DumpLayout.find(other).otherBuild && !BuildCheck.build(p1, other).ok(), "a further version is asked about");

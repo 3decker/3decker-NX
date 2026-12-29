@@ -3166,6 +3166,7 @@ public final class MainActivity extends Activity {
     }
 
     private void start(Game g, Game artCard) {
+        if (SaveUi.copyFirst(this, g, artCard, () -> start(g, artCard))) return;   // 3DECKER-NX: the first Play of a version the profile does not list: the save is copied first
         returningFromPlay = true;
         Ondevice.playTakesLead(this);   // a running shader check stops and waits at the front of the line; the game does not wait for it
         Game.touch(this, g);   // the entry played last is the one kept if the list ever holds this game twice
