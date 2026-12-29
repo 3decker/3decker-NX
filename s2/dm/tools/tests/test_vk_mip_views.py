@@ -1,4 +1,5 @@
 """Inspect the Vulkan replay's sampled view types and subresource ranges."""
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -12,6 +13,7 @@ NVN = DM / "gfx/nvn"
 
 
 @unittest.skipUnless(shutil.which("cc"), "C compiler required")
+@unittest.skipIf(os.name == 'nt', 'uses POSIX threads without linking them')
 class MipViews(unittest.TestCase):
     def test_view_types_and_subresource_ranges(self):
         tex = (VK / "vka_tex.c").read_text()

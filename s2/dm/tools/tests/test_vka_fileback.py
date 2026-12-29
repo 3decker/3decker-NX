@@ -1,4 +1,5 @@
 """Exercise the pool move and its recovery with allocation and extent failures."""
+import os
 import subprocess
 import tempfile
 import unittest
@@ -148,6 +149,7 @@ int main(int argc, char **argv) {
     vkfb_copy_touched(fake, to, (uintptr_t)src, n);
     assert(!to[0] && !memcmp(to + 512 * PG, src + 512 * PG, n - 512 * PG));
     assert(!vkfb_copy_touched(-1, to, (uintptr_t)src, n) && !memcmp(to, src, n));   // no page map: all copied
+    free(to);
     assert(vkfb_line_anon("7a00000000-7a10000000 rw-p 00000000 00:00 0 \n"));
     assert(vkfb_line_anon("7a00000000-7a10000000 r--p 00000000 00:00 0    [anon:guest]\n"));
     assert(!vkfb_line_anon("7a00000000-7a10000000 rw-s 00000000 00:01 77 /memfd:x (deleted)\n"));
@@ -162,6 +164,7 @@ int main(int argc, char **argv) {
                             "-x", "c", "-", "-o", exe], input=code, text=True, check=True)
             subprocess.run([exe, Path(tmp) / "pagemap"], check=True, timeout=10)
 
+    @unittest.skipIf(os.name == 'nt', 'maps memory with mmap (sys/mman.h)')
     def test_new_alias_mapping(self):
         src = (VKA / "vka_mem.c").read_text()
         host = (VKA.parents[1] / "host/hle_svc.c").read_text()
@@ -244,6 +247,7 @@ int main(int argc,char **argv) {
             for fault in range(8):
                 subprocess.run([str(out), str(fault), tmp], check=True)
 
+    @unittest.skipIf(os.name == 'nt', 'maps memory with mmap (sys/mman.h)')
     def test_failed_move_preserves_original_bytes(self):
         src = (VKA / "vka_mem.c").read_text()
         hdr = (VKA / "vka_fileback.h").read_text()

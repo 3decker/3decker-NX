@@ -89,6 +89,8 @@ class ThorLowerScreen extends Activity {
     Stats stats;
     void requestDeviceReadings() { reads++; resetCpu = false; }
     void loadCover(Handler session, Intent intent) {}
+    int drawn;
+    void drew() { drawn++; }
     PERIOD
     APPS
     FIELDS
@@ -155,6 +157,7 @@ class ThorLowerScreen extends Activity {
         SystemClock.now = 6000;
         ui.queue.remove(0).run();
         assert !lower.resetCpu && Native.polls == 6 && stats.updates == 3 && lower.reads == 3;
+        assert lower.drawn == stats.updates;   // each sample shown, and only those, keeps the page from resting
         lower.showApps();
         lower.onPause();
         assert lower.apps == null && ui.queue.isEmpty();
@@ -237,6 +240,9 @@ static struct { int q; uint64_t tl_queued; } V;
 static int answer, calls;
 static int submit(int q, const int *pi) { (void)q; (void)pi; calls++; return answer; }
 static struct { int (*vkQueuePresentKHR)(int, const int *); } vk = {submit};
+static uint64_t clock_ns = 1, g_order_safe;
+static uint64_t now_ns(void) { return clock_ns; }
+static _Atomic uint64_t vka_park_let_go_ns;
 STATE
 static int present(uint64_t ticket, int r, int result) {
     struct { uint64_t ticket; } item = {ticket}, *it = &item;
@@ -251,6 +257,7 @@ int main(void) {
     assert(!present(2, -1, 0) && !present(3, 0, -1)); assert(nxhost_game_present() == 1);
     assert(present(4, 0, VK_SUBOPTIMAL_KHR)); assert(nxhost_game_present() == 4 && calls == 4);
     assert(present_order(0) && !present_order(1));   /* a frame already queued needs no wait */
+    order_watch(); assert(!g_order_safe); clock_ns += ORDER_LONG_NS + 1; order_watch(); assert(g_order_safe == 1);   /* a long frame: the safe way for a while */
 }
 '''
         with tempfile.TemporaryDirectory() as d:
