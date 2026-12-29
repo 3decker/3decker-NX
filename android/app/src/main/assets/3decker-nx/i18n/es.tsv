@@ -1440,6 +1440,8 @@ Android did not let graphics setup start. Open the app and tap Retry.	Android no
 Finishing graphics setup needs the game to start, and a game is running. Close it, then tap Retry.	Terminar la configuración gráfica necesita que el juego inicie, y hay un juego abierto. Ciérralo y toca Reintentar.
 Finishing graphics setup: %,d of %,d	Terminando la configuración gráfica: %,d de %,d
 Finishing graphics setup could not make its folder.	Terminar la configuración gráfica no pudo crear su carpeta.
+Finishing graphics setup stopped. {}\n{}	La configuración gráfica final se detuvo. {}\n{}
+This phone is not ready for the game, so its graphics setup cannot finish. 	Este teléfono no está listo para el juego, así que su configuración gráfica no puede terminar. 
 This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}.	Este teléfono no está listo para el juego, así que su configuración gráfica no puede terminar. Falta: {}.
 This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}. Another GPU driver may have it: pick one in Settings › GPU driver, then tap Retry.	Este teléfono no está listo para el juego, así que su configuración gráfica no puede terminar. Falta: {}. Otro driver de GPU puede tenerlo: elige uno en Ajustes › Driver de GPU y toca Reintentar.
 This can take a minute.	Esto puede tardar un minuto.

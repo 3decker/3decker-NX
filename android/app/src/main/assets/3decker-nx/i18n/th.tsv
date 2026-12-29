@@ -1441,6 +1441,8 @@ Android did not let graphics setup start. Open the app and tap Retry.	Android �
 Finishing graphics setup needs the game to start, and a game is running. Close it, then tap Retry.	การตั้งค่ากราฟิกให้เสร็จต้องเริ่มเกม แต่มีเกมกำลังทำงานอยู่ ปิดมันแล้วแตะ ลองใหม่
 Finishing graphics setup: %,d of %,d	กำลังตั้งค่ากราฟิกให้เสร็จ: %,d จาก %,d
 Finishing graphics setup could not make its folder.	การตั้งค่ากราฟิกให้เสร็จสร้างโฟลเดอร์ของตัวเองไม่ได้
+Finishing graphics setup stopped. {}\n{}	การตั้งค่ากราฟิกให้เสร็จหยุดลง {}\n{}
+This phone is not ready for the game, so its graphics setup cannot finish. 	โทรศัพท์เครื่องนี้ยังไม่พร้อมสำหรับเกมนี้ จึงตั้งค่ากราฟิกให้เสร็จไม่ได้ 
 This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}.	โทรศัพท์เครื่องนี้ยังไม่พร้อมสำหรับเกมนี้ จึงตั้งค่ากราฟิกให้เสร็จไม่ได้ ขาด: {}
 This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}. Another GPU driver may have it: pick one in Settings › GPU driver, then tap Retry.	โทรศัพท์เครื่องนี้ยังไม่พร้อมสำหรับเกมนี้ จึงตั้งค่ากราฟิกให้เสร็จไม่ได้ ขาด: {} ไดรเวอร์ GPU ตัวอื่นอาจมี: เลือกตัวหนึ่งใน การตั้งค่า › ไดรเวอร์ GPU แล้วแตะ ลองใหม่
 This can take a minute.	อาจใช้เวลาหนึ่งนาที
