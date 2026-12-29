@@ -2976,7 +2976,7 @@ static int join_shadow(int k0, int k1, seglist *l) {
     sg_insert(&s);
     pthread_rwlock_unlock(&g_rw);
     for (int i = 0; i < cnt; i++) {   // (the queue is idle; a copy another thread is recording may still name a part: freed with the submission that begins now, as unplace does)
-        seg_t *c = malloc(sizeof *c); if (c) { *c = old[i]; vka_after(vka_fence_last() + 1, mali_seg_destroy, c); } else seg_free(&old[i], 1, 0); }
+        mali_gone *c = malloc(sizeof *c); if (c) { c->s = old[i]; c->freed_id = freed_note(&old[i], vka_fence_last()); vka_after(vka_fence_last() + 1, mali_seg_destroy, c); } else seg_free(&old[i], 1, 0); }
     join_finish(&s, old, cnt, l);
     return 1;
 }

@@ -52,7 +52,9 @@ static int vkh_over(void *t, uint64_t lo, uint64_t hi) { (void)t; return g_hole.
 static int sg_find(uintptr_t a) { int h = -1; for (int i = 0; i < g_nsg; i++) if (g_sg[i].lo <= a) h = i; return h; }
 static void sg_insert(const seg_t *s) { int i = g_nsg; while (i > 0 && g_sg[i - 1].lo > s->lo) { g_sg[i] = g_sg[i - 1]; i--; } g_sg[i] = *s; g_nsg++; }
 static int sl_add(seglist *l, uintptr_t lo) { if (l->n == l->cap) l->lo = realloc(l->lo, (size_t)(l->cap = l->cap * 2 + 4) * sizeof *l->lo); l->lo[l->n++] = lo; return 1; }
-static int g_after, g_freed, g_nomem; static void mali_seg_destroy(void *a) { free(a); }
+static int g_after, g_freed, g_nomem; typedef struct { seg_t s; uint64_t freed_id; } mali_gone;
+static uint64_t freed_note(const seg_t *s, uint64_t fence) { return s->lo ^ fence ^ 0x5a; }
+static void mali_seg_destroy(void *a) { mali_gone *g = a; if (g->freed_id != (g->s.lo ^ 7 ^ 0x5a)) abort(); free(g); }   // (vka_mem.c: what it is given is a noted give-back)
 static uint64_t vka_fence_last(void) { return 7; }
 static void vka_after(uint64_t f, void (*fn)(void *), void *a) { if (f == 8) g_after++; fn(a); }
 static void seg_free(const seg_t *s, int w, uint64_t f) { (void)s; (void)w; (void)f; g_freed++; }
