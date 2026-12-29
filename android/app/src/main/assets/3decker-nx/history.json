@@ -5987,6 +5987,23 @@
    ]
   },
   {
+   "id": "2.0.4-copias-automaticas-sin-permiso",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las copias automáticas de partidas ya se hacen también sin acceso a todos los archivos: se guardan dentro de la app. Antes se saltaban sin avisar. Ajustes dice dónde van, y si una copia falla, la app lo avisa una vez. En prueba.",
+    "pt": "Os backups automáticos agora também são feitos sem acesso a todos os arquivos: ficam dentro do app. Antes eram pulados sem aviso. As Configurações dizem para onde vão e, se um falha, o app avisa uma vez. Em teste.",
+    "en": "Automatic save backups are now made without access to all files too: they stay inside the app. Before, they were skipped without a word. Settings says where they go, and if one fails the app says so once. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "2.0.4-consejos-de-driver",
    "version": "2.0.4",
    "date": "-",

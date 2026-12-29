@@ -3355,6 +3355,13 @@ Automatic save backups	Copies automatiques des sauvegardes
 After each session the game's save is copied to save-backups, if it changed. The last 5 stay; a sync app can copy that folder off the phone	Après chaque session, la sauvegarde du jeu est copiée dans save-backups si elle a changé. Les 5 dernières restent ; une app de synchronisation peut copier ce dossier hors du téléphone
 Off: only the backups you make	Désactivé : seulement les copies que vous faites
 Last automatic backup: {}	Dernière copie automatique : {}
+After each session the game's save is copied inside the app, if it changed. The last 5 stay, but uninstalling the app can delete them. With file access allowed they go to save-backups	Après chaque session, la sauvegarde du jeu est copiée dans l'app si elle a changé. Les 5 dernières restent, mais désinstaller l'app peut les effacer. Avec l'accès aux fichiers autorisé, elles vont dans save-backups
+The last automatic backup did not work: {}	La dernière copie automatique n'a pas fonctionné : {}
+The last automatic backup did not work	La dernière copie automatique n'a pas fonctionné
+Automatic copies stay inside the app; uninstalling it can delete them	Les copies automatiques restent dans l'app ; la désinstaller peut les effacer
+No automatic backup made	Aucune copie automatique faite
+The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	La sauvegarde de {} n'a pas pu être copiée. Elle a seulement été lue, jamais modifiée, et vos copies précédentes restent. L'app réessaie après la prochaine session.
+Copies go to: {}	Les copies vont dans : {}
 Works well for {n} players with your {gpu}	Fonctionne bien pour {n} joueurs avec votre {gpu}
 Use these settings	Utiliser ces réglages
 Share my settings	Partager mes réglages
@@ -3374,7 +3381,7 @@ Off. GameCube and Wii: turn on and log in with your RetroAchievements account	D�
 On, not logged in	Activé, non connecté
 Logged in as {}	Connecté en tant que {}
 Hardcore	Hardcore
-After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone.	Après chaque session, une copie de la sauvegarde du jeu va dans le dossier save-backups si elle a changé. Les 5 dernières copies automatiques restent, vos propres copies ne sont jamais touchées, et Restaurer les sauvegardes les liste. Une app de synchronisation (Syncthing, une app de dossier cloud) peut copier ce dossier hors du téléphone.
+After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone. Without file access the copies stay inside the app, and uninstalling it can delete them.	Après chaque session, une copie de la sauvegarde du jeu va dans le dossier save-backups si elle a changé. Les 5 dernières copies automatiques restent, vos propres copies ne sont jamais touchées, et Restaurer les sauvegardes les liste. Une app de synchronisation (Syncthing, une app de dossier cloud) peut copier ce dossier hors du téléphone. Sans accès aux fichiers, les copies restent dans l'app, et la désinstaller peut les effacer.
 GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to turn them on and log in with your retroachievements.org account. Dolphin keeps only your name and a token, never the password. 3DS games have none yet.	Les jeux GameCube et Wii peuvent obtenir des RetroAchievements : ceci ouvre la page de Dolphin pour les activer et vous connecter avec votre compte retroachievements.org. Dolphin ne garde que votre nom et un jeton, jamais le mot de passe. Les jeux 3DS n'en ont pas encore.
 How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	Comment Game Launcher et Game Booster de Samsung peuvent aider au lieu de ralentir les jeux, et Pause USB PD charging pour jouer sur le chargeur.
 Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong	Joindre le journal du jeu (ses premières et dernières lignes, sans noms de fichiers, dossiers ni clés) : il montre ce qui n'a pas marché
