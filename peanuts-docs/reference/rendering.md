@@ -289,6 +289,14 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Open:** textures the GPU renders to and the game then moves with buffer copies are not written back before the move (the colour render targets' tiled write-back runs once per submission, after the copies recorded in it).
 - **Found on:** [LEGO CITY UNDERCOVER](../../dm/games/010085500130A000/README.md#resolved) (SDK 1.3.1; its whole GPU heap is one 2 GiB pool): Chase McCain's torso prints, the police car, hands and props black or noise; 11 defragmenter copies read the storage of 8 copy-filled 2048×2048 DXT1 textures in one run. After the fix more than a thousand copies are mirrored a run and the first mission draws right on Turnip.
 
+### Characters and objects lit white: copies into a 3D texture were not in its storage (Android)
+
+- **Symptom:** every dynamically lit object and character is white or glows; the static scene is right or nearly so. No missing shader is needed for it, and skipping compute shaders does not cure it.
+- **Cause:** the game fills its BC6H light volumes a slice at a time with `CopyBufferToTexture`, then moves them to new textures with buffer copies of their storage. The mirror above took 2D textures only, and `copy_bt` left 3D ones out without a log line, so the moved volumes held whatever the pool held before (the half-float maximum, 65504, in the Mac host's report).
+- **Fix (in testing):** `vka_tex_b2t_mirror` takes a 3D texture's copy a slice at a time, `block_linear.comp` spaces a slice's pieces by the level's block depth (`tileD`), and `b2t_need` asks for a 3D destination's storage. After nxnative 3870fcc0 (issue #1856). `test_b2t_mirror_3d` packs whole volumes and compares them with `nvn_swizzle` byte for byte; the players' picture is not confirmed yet.
+- **Open:** 3D to 3D texture copies and render passes into a 3D texture are still not in the storage, nor any copy where the Mali engine uses staging uploads (`mali_staging`).
+- **Found on:** [LEGO Star Wars: The Skywalker Saga](../../dm/games/010042D00D900000/README.md) (reports #4827, #4358, #4213, #4021).
+
 ### A copy made twice in a texture's first upload (Android)
 
 - **Symptom:** a texture made right after the game moved memory with GPU buffer copies shows its content shifted by the copies' step (straight vertical cuts in block-compressed menu art, boxes that end in the middle of their text), the same way on every run; the texture's storage, read with the `memdump` ctl command, holds the right content while the image (`DM_VK_IMG_DUMP`) does not, and no copy writes into the texture after it is made.
@@ -2615,7 +2623,7 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 
 - **Symptom:** the first Episode IV corridor is nearly white with bright patches of color. The log shows `65536 workgroups, limit 65535` on two BC6H uploads.
 - **Cause:** the Vulkan replay copies the image but skips the copy into block-linear guest storage when the compute dispatch exceeds the X limit. Later buffer copies can read stale bytes.
-- **Fix:** with `DM_VK_B2T_GRID=1`, spread the mirror over multiple rows within both device limits. The shader counts words across the rows and ignores padding at the end.
+- **Fix:** with `DM_VK_B2T_GRID=1` (on by default for this game in 3decker-NX), spread the mirror over multiple rows within both device limits. The shader counts words across the rows and ignores padding at the end.
 - **Found on:** LEGO Star Wars: The Skywalker Saga 1.10.0, AYN Thor, Turnip 27.0.0-R2.
 
 ### A swapchain the GPU driver refuses (Android)
