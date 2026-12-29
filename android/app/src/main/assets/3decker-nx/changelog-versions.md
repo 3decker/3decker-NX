@@ -1,5 +1,25 @@
 # Changelog de 3decker-NX
 
+## 2.0.3 (2026-12-28)
+
+**Resumen:** menos cierres en juegos con problemas y tres opciones nuevas para probar, en prueba.
+
+### Juegos con problemas (en prueba: cuéntanos)
+- **Demon Slayer: The Hinokami Chronicles, en Mali con 8 GB o menos:** sus texturas ocupan menos memoria, así que Android debería cerrarlo menos.
+- **World War Z:** tiene funciones que faltaban cuando la imagen se paraba a los dos minutos. Aún no sabemos si esa era la causa.
+- **Super Mario Odyssey con drivers Turnip:** preparar los shaders ya no debería llenar la memoria del teléfono y cerrar la app.
+- **Sakuna: Of Rice and Ruin:** ya no debería cerrarse en una pantalla de carga al empezar un sonido.
+- **Luigi's Mansion 2 HD:** la preparación ya no debería cerrarse al final en equipos con poca memoria de 32 bits, como la AYN Thor.
+- **FATAL FRAME II (Switch 2):** ya no debería cerrarse al abrir.
+- **TetherGeist:** ya debería poder prepararse.
+
+### Opciones nuevas para probar (todas vienen apagadas, en las opciones del juego)
+- **SnowRunner:** «Cierre al cargar (en prueba)». Sin ella, el juego se sigue cerrando.
+- **Minecraft Dungeons II, Mali:** «Arreglo del parpadeo negro (Mali, en prueba)». Le funcionó a un jugador.
+- **DRAGON BALL: Sparking! ZERO, Mali:** «Texturas grandes más rápidas (Mali)», contra los tirones.
+
+**Probado en un Galaxy Z Fold 6:** nueve juegos de Switch 1, un minuto cada uno a unos 60 fps y sin errores, entre ellos Super Mario Odyssey, Breath of the Wild, Luigi's Mansion 2 HD y Mario Kart 8 Deluxe. Odyssey preparó sus 30.889 programas desde cero con un driver Turnip sin quedarse sin memoria. Mario Kart World abre y llega a la portada. No tenemos los demás juegos de esta lista ni un teléfono Mali: por eso están en prueba. Legacy y Mali no se probaron.
+
 ## 2.0.2 (2026-12-28)
 
 **Resumen:** la app en francés, mejores consejos sobre qué driver usar, y cambios para juegos con problemas, en prueba.
