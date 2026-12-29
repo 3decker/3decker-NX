@@ -1,0 +1,8 @@
+games	0400D4201C6EA000
+kind	gráficos
+status	en prueba
+tier	todas
+source	Ounce2NX (MIT), s2/dm/host/game_opts.h
+es	Dos ajustes para aligerar los gráficos: las sombras del escenario y las sombras cercanas. Vienen apagados y están en Opciones del juego; se aplican al volver a abrir el juego, sin prepararlo otra vez. No están probados con el juego: cuéntanos si ayudan y si algo se ve mal.
+pt	Dois ajustes para deixar os gráficos mais leves: as sombras do cenário e as sombras próximas. Vêm desligados e ficam em Opções do jogo; valem ao abrir o jogo de novo, sem prepará-lo outra vez. Não foram testados com o jogo: conte se ajudam e se algo aparece errado.
+en	Two settings for lighter graphics: the scenery's shadows and the near shadows. They are off and in Game options; they apply when you open the game again, with no need to prepare it again. Not tested with the game: tell us whether they help and whether anything looks wrong.

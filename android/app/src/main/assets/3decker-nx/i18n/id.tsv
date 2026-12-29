@@ -6759,3 +6759,8 @@ Draws the fog of the races with less detail. Experimental	Menggambar kabut balap
 Lighter indirect light	Cahaya tidak langsung lebih ringan
 Draws the light that bounces off things at half size: blurrier and lighter. Water may look a little different. Experimental	Menggambar cahaya yang memantul dari benda setengah ukuran: lebih buram dan lebih ringan. Air bisa tampak sedikit berbeda. Eksperimental
 Options of some Switch 2 games, adapted	Opsi beberapa game Switch 2, diadaptasi
+Scenery shadows	Bayangan pemandangan
+The scenery casts no shadows. Those of the clouds stay. Experimental	Pemandangan tidak menghasilkan bayangan. Bayangan awan tetap ada. Eksperimental
+Near shadows	Bayangan dekat
+Three quarters	Tiga perempat
+What is near the camera casts no shadows. Those of the scenery stay. Experimental	Yang dekat kamera tidak menghasilkan bayangan. Bayangan pemandangan tetap ada. Eksperimental

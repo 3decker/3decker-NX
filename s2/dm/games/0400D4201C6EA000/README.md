@@ -85,6 +85,17 @@ Current (2026-11-16; experimental, unit-tested, not run on a phone yet). Game se
 - **The layouts (kinds 2-4).** `nro0+0x11d54a0` sets a layout's draw info up: an ortho projection from the layout rect (1920x1080 units), or a perspective one for a layout with a field of view, built at `sp+0x80` (row by row, the x row first) and copied into the draw info's `+0x10` by `nro0+0x665fc` (a plain 64-byte copy) at `nro0+0x11d6620`. Kind 2, the instruction before that `bl` (`nro0+0x11d661c`; straight-line code from the merge `nro0+0x11d649c`, x1 the matrix, not written in between), scales a 16:9 matrix's x row (wider) or y row (narrower), so the layout sits in the middle 16:9. Full-canvas panes (fades, backdrops: size × global matrix at least 98 % of 1920x1080) keep the whole picture: nn::ui2d's draw constant-buffer setup (`nro0+0x75968`) and text setup (`nro0+0x8a1e0`) are the same SDK code as Mario Kart World 1.8.0's (the projection getter `nro0+0x66718` is the same five words; prologue, registers and the pane arguments match), so kinds 3 (`nro0+0x75a98`) and 4 (`nro0+0x8a2ec`) point x0 at a thread-local draw info holding the unscaled matrix, as [Mario Kart World](../0400C3F00006E000/README.md#aspect-ratio-android-180)'s `sead_wide.c` does. Only a matrix kind 2 scaled counts, so the capture path `nro0+0xaf6440` (a pane drawn into a texture with its own ortho; the draw info's matrix saved and put back) and the per-player matrix `nro0+0x11da7e4` copies are left. `DM_MTF_HUD=0` leaves the layouts stretched with the frame (for comparing on the phone).
 - **Open.** See [Open](#open): the world-anchored markers, doubles, which layouts the setup serves (unchecked), other readers of the camera's fovy.
 
+## Lighter graphics
+
+Off by default, in Game settings › Game options, from the next start and with no Prepare again: the host writes them into `nro0` at load ([`game_opts.h`](../../host/game_opts.h)), only on this build and only where the game's own words are. The places and what they mean come from [Ounce2NX](https://github.com/traumzip/Ounce2NX) (MIT), which runs this game on a Switch 1; its table names the same NRO as ours (the SHA-256 that `boot_nro.py` has for 1.1.1). **Not run here**: nobody has looked at these on a phone yet, so what each one saves is not known.
+
+| Option | What it changes |
+|---|---|
+| Scenery shadows (half to a sixteenth) | the side of the large shadow map the game makes once a scene, 7168 (`nro0+0x1246a2c`): 3584, 1792, 896 or 448 |
+| Scenery shadows (none) | the map is left as the game leaves it between scenes: no storage, no texture, its pass off. The clouds' shadows are another effect and stay |
+| Near shadows (three quarters, half) | the side of the near map drawn every frame, 1024 (`nro0+0x1246804`): 768 or 512 |
+| Near shadows (none) | the 512 map, cleared as before, without the jobs that draw into it |
+
 ## Driving it on the Mac
 
 The work folder `0400D4201C6EA000-work` beside the dump has `run/boot.sh <log> <secs> [VAR=value…]`, `run/drive.py` (control lines, `wait S`, `snap NAME`), `run/tomatch.py <log>` (from a save, to the first serve of a Free Play match in about 100 s) and `run/rally.py`. With no save, A from 25 s goes through the movie into the practice, and Plus twice leaves it for the main menu. The stick moves the menus (`LDown`). A tosses and hits. The opponent and court are the menu's defaults or random.

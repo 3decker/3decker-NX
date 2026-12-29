@@ -68,3 +68,15 @@ aspect	1:1
 # ---- Shader split (shader_split.py) ----
 shader_groups	/shader/=shader /model/=model /effect/=effect /layout/=layout /ssg_system/=system
 shader_note	Mario Tennis Fever shaders
+
+# 3DECKER-NX: lighter graphics, off by default, written into the game's code at the start (dm/host/game_opts.h, after Ounce2NX, MIT): no Prepare again
+option_group	scenery_shadows	Scenery shadows	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental
+option	DM_MTF_SHADOW_3584	Half size	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=scenery_shadows
+option	DM_MTF_SHADOW_1792	A quarter	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=scenery_shadows
+option	DM_MTF_SHADOW_896	An eighth	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=scenery_shadows
+option	DM_MTF_SHADOW_448	A sixteenth	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=scenery_shadows
+option	DM_MTF_SHADOW_OFF	No shadows	The scenery casts no shadows. Those of the clouds stay. Experimental	settings group=scenery_shadows
+option_group	near_shadows	Near shadows	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental
+option	DM_MTF_NEAR_768	Three quarters	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=near_shadows
+option	DM_MTF_NEAR_512	Half size	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=near_shadows
+option	DM_MTF_NEAR_OFF	No shadows	What is near the camera casts no shadows. Those of the scenery stay. Experimental	settings group=near_shadows

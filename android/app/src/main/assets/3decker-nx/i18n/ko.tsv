@@ -6763,3 +6763,8 @@ Draws the fog of the races with less detail. Experimental	레이스의 안개를
 Lighter indirect light	가벼운 간접광
 Draws the light that bounces off things at half size: blurrier and lighter. Water may look a little different. Experimental	사물에 튕긴 빛을 절반 크기로 그려요. 더 흐리고 더 가벼워요. 물이 조금 달라 보일 수 있어요. 실험 기능
 Options of some Switch 2 games, adapted	일부 Switch 2 게임의 옵션, 수정해서 사용
+Scenery shadows	배경 그림자
+The scenery casts no shadows. Those of the clouds stay. Experimental	배경이 그림자를 드리우지 않아요. 구름 그림자는 남아요. 실험 기능
+Near shadows	가까운 그림자
+Three quarters	4분의 3
+What is near the camera casts no shadows. Those of the scenery stay. Experimental	카메라 가까이 있는 것은 그림자를 드리우지 않아요. 배경 그림자는 남아요. 실험 기능

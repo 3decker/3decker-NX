@@ -250,6 +250,14 @@ DM_MOVIE_SKIP	developer	Diagnostics			text			both
 DM_MOVIE_TRACE	developer	Diagnostics			text			both							
 DM_MSL_DIR	internal	Diagnostics			text			both						Mac or iOS only	
 DM_MTF_HUD	developer	Diagnostics			text			both							
+DM_MTF_NEAR_512	internal	Graphics			text			both						one of the game's options	
+DM_MTF_NEAR_768	internal	Graphics			text			both						one of the game's options	
+DM_MTF_NEAR_OFF	internal	Graphics			text			both						one of the game's options	
+DM_MTF_SHADOW_1792	internal	Graphics			text			both						one of the game's options	
+DM_MTF_SHADOW_3584	internal	Graphics			text			both						one of the game's options	
+DM_MTF_SHADOW_448	internal	Graphics			text			both						one of the game's options	
+DM_MTF_SHADOW_896	internal	Graphics			text			both						one of the game's options	
+DM_MTF_SHADOW_OFF	internal	Graphics			text			both						one of the game's options	
 DM_MTF_SKIP_EARLY	developer	Performance			text			both				0400D4201C6EA000			
 DM_MTF_SKIP_LOG	developer	Performance			text			both				0400D4201C6EA000			
 DM_MTF_SKIP_MAX	developer	Performance			text			both				0400D4201C6EA000			

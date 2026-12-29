@@ -6531,3 +6531,8 @@ Draws the fog of the races with less detail. Experimental	Dibuja la niebla de la
 Lighter indirect light	Luz indirecta más ligera
 Draws the light that bounces off things at half size: blurrier and lighter. Water may look a little different. Experimental	Dibuja a la mitad de tamaño la luz que rebota en las cosas: más borrosa y más ligera. El agua puede verse un poco distinta. Experimental
 Options of some Switch 2 games, adapted	Opciones de algunos juegos de Switch 2, adaptadas
+Scenery shadows	Sombras del escenario
+The scenery casts no shadows. Those of the clouds stay. Experimental	El escenario no proyecta sombras. Las de las nubes se quedan. Experimental
+Near shadows	Sombras cercanas
+Three quarters	A tres cuartos
+What is near the camera casts no shadows. Those of the scenery stay. Experimental	Lo que está cerca de la cámara no proyecta sombras. Las del escenario se quedan. Experimental

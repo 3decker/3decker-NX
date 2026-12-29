@@ -87,6 +87,7 @@ typedef struct { const char *env, *build, *module; const go_edit *e; uint8_t n; 
 #define DKB_MAIN "e25c90c1c136638885659fd55bf8a03b", "main"       // Donkey Kong Bananza v458752
 #define DKB_SHADOW(f) S(0x81918, 0x1e220801, GOS_SCALES0, f), S(0x32f548, 0x1e220801, GOS_SCALES0, f)
 #define DKB_TERRAIN(f, far) GO_E(S(0x1730dc, 0x294b2668, GOS_TERRAIN, f), W(0x1731d8, 0x39038a7f, 0xd503201f), W(0x1908138, 0x52a84909, far))
+#define MTF_NRO "250a510a934129cb38e930c9a29082b6", "nro0"        // Mario Tennis Fever 1.1.1
 static const go_row go_rows[] = {
     // Fast Fusion: the shadow map the scene asks for (8192 a side, three of them) at most this wide; 64 and no draws without shadows
     {"DM_FF_SHADOW_4096", FF_MAIN, FF_SHADOW(4096)},
@@ -113,6 +114,15 @@ static const go_row go_rows[] = {
     // the distances from which the terrain uses its simpler versions, times a half or a quarter
     {"DM_DKB_TERRAIN_LOW", DKB_MAIN, DKB_TERRAIN(0x3f000000, 0x52a83909)},
     {"DM_DKB_TERRAIN_LOWEST", DKB_MAIN, DKB_TERRAIN(0x3e800000, 0x52a82909)},
+    // Mario Tennis Fever: the large shadow map's side (7168) and the near one's (1024)
+    {"DM_MTF_SHADOW_3584", MTF_NRO, GO_E(W(0x1246a2c, 0xf2c38008, 0xf2c1c008))},
+    {"DM_MTF_SHADOW_1792", MTF_NRO, GO_E(W(0x1246a2c, 0xf2c38008, 0xf2c0e008))},
+    {"DM_MTF_SHADOW_896", MTF_NRO, GO_E(W(0x1246a2c, 0xf2c38008, 0xf2c07008))},
+    {"DM_MTF_SHADOW_448", MTF_NRO, GO_E(W(0x1246a2c, 0xf2c38008, 0xf2c03808))},
+    {"DM_MTF_SHADOW_OFF", MTF_NRO, GO_E(W(0x1246a60, 0xf90006d4, 0xf90006df), W(0x1246a7c, 0x94021831, 0xd503201f), W(0x1246a98, 0xf92b7af6, 0xf92b7aff), W(0x1246aac, 0x39000379, 0x3900037f))},
+    {"DM_MTF_NEAR_768", MTF_NRO, GO_E(W(0x1246804, 0xb9405419, 0x52806019))},
+    {"DM_MTF_NEAR_512", MTF_NRO, GO_E(W(0x1246804, 0xb9405419, 0x52804019))},
+    {"DM_MTF_NEAR_OFF", MTF_NRO, GO_E(W(0x1246804, 0xb9405419, 0x52804019), W(0x11aa900, 0x7100053f, 0xb8746aa8), B(0x11aa904, 0x54ff776b, 0x11a9760))},
 };
 #undef W
 #undef B

@@ -6760,3 +6760,8 @@ Draws the fog of the races with less detail. Experimental	يرسم ضباب ال
 Lighter indirect light	إضاءة غير مباشرة أخف
 Draws the light that bounces off things at half size: blurrier and lighter. Water may look a little different. Experimental	يرسم الضوء المرتد عن الأشياء بنصف الحجم: أكثر ضبابية وأخف. قد يبدو الماء مختلفًا قليلًا. تجريبي
 Options of some Switch 2 games, adapted	خيارات بعض ألعاب Switch 2، مُكيَّفة
+Scenery shadows	ظلال المشهد
+The scenery casts no shadows. Those of the clouds stay. Experimental	لا يلقي المشهد ظلالًا. تبقى ظلال الغيوم. تجريبي
+Near shadows	الظلال القريبة
+Three quarters	ثلاثة أرباع
+What is near the camera casts no shadows. Those of the scenery stay. Experimental	ما هو قريب من الكاميرا لا يلقي ظلالًا. تبقى ظلال المشهد. تجريبي

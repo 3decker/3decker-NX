@@ -6763,3 +6763,8 @@ Draws the fog of the races with less detail. Experimental	Dessine le brouillard 
 Lighter indirect light	Lumière indirecte plus légère
 Draws the light that bounces off things at half size: blurrier and lighter. Water may look a little different. Experimental	Dessine en taille réduite de moitié la lumière qui rebondit sur les choses : plus floue et plus légère. L'eau peut paraître un peu différente. Expérimental
 Options of some Switch 2 games, adapted	Options de certains jeux Switch 2, adaptées
+Scenery shadows	Ombres du décor
+The scenery casts no shadows. Those of the clouds stay. Experimental	Le décor ne projette pas d'ombres. Celles des nuages restent. Expérimental
+Near shadows	Ombres proches
+Three quarters	Trois quarts
+What is near the camera casts no shadows. Those of the scenery stay. Experimental	Ce qui est près de la caméra ne projette pas d'ombres. Celles du décor restent. Expérimental

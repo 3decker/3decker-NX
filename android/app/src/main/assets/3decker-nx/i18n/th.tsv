@@ -6763,3 +6763,8 @@ Draws the fog of the races with less detail. Experimental	วาดหมอก�
 Lighter indirect light	แสงทางอ้อมแบบเบา
 Draws the light that bounces off things at half size: blurrier and lighter. Water may look a little different. Experimental	วาดแสงที่สะท้อนจากสิ่งต่าง ๆ ที่ขนาดครึ่งหนึ่ง เบลอขึ้นและเบาลง น้ำอาจดูต่างไปเล็กน้อย ทดลองใช้
 Options of some Switch 2 games, adapted	ตัวเลือกของเกม Switch 2 บางเกม ดัดแปลงมาใช้
+Scenery shadows	เงาของฉาก
+The scenery casts no shadows. Those of the clouds stay. Experimental	ฉากจะไม่ทอดเงา เงาของเมฆยังอยู่ ทดลองใช้
+Near shadows	เงาระยะใกล้
+Three quarters	สามในสี่
+What is near the camera casts no shadows. Those of the scenery stay. Experimental	สิ่งที่อยู่ใกล้กล้องจะไม่ทอดเงา เงาของฉากยังอยู่ ทดลองใช้
