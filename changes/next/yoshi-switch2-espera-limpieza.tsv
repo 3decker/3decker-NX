@@ -1,0 +1,9 @@
+games	0400245021D2C000
+area	app
+kind	estabilidad
+status	en prueba
+tier	gama alta
+es	El juego debería cerrarse menos: cuando el teléfono tardaba más de 10 segundos en preparar gráficos nuevos, se cerraba a propósito; ahora sigue esperando hasta 2 minutos más. En prueba: si se te cierra, envía el reporte.
+pt	O jogo deve fechar menos: quando o celular levava mais de 10 segundos para preparar gráficos novos, ele fechava de propósito; agora ele continua esperando por até 2 minutos a mais. Em teste: se ele fechar, envie o relatório.
+en	The game should close less: when the phone took more than 10 seconds to prepare new graphics, it closed on purpose; it now waits for up to 2 minutes more. Being tested: if it closes, send the report.
+source	after Alpine 2.0.920 (GPL-3.0): s2/dm/host/hle_uecvar.c ue_gc_stuck, ours only for the game whose instructions were read, with a limit; and nvnWindowBuilderGetPresentInterval (s2/dm/gfx/nvn/hle_nvn.c), which the same game asks for; t_uecvar, synthetic; the game is not ours and was not run

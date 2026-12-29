@@ -458,6 +458,8 @@ The check for a .nup whose copy was cut (Nup.blank in android/app/src/main/java/
 GPL-3.0-or-later
 A Switch 2 render pass kept open over the same targets set again (DM_VK_RT_SERIAL: vka_rtown.h, vka_draw.c in s2/dm/gfx/vk_android):
 after Alpine 2.0.784 and Banana Native afb6e331, GPL-3.0-or-later
+The Switch 2 engine's answer to Unreal's garbage collection watchdog (s2/dm/host/hle_uecvar.c ue_gc_stuck, its test) and to a window builder's present
+interval (s2/dm/gfx/nvn/hle_nvn.c): from Alpine 2.0.920 (https://github.com/AlpineBuilds/alpine-releases), GPL-3.0-or-later
 An Unreal draw's parameters for a shader that is not there, passed over (s2/dm/host/hle_uecvar.c, its test): from Alpine 2.0.840, GPL-3.0-or-later
 One controller for a game's two players (s2/android/app/src/main/java/dev/nxnative/android/DuoPad.java): after Alpine 2.0.825's SoloPads, GPL-3.0-or-later
 Mario Kart World's race map for a second screen (s2/dm/host/android/mkw_map.h, mkw_map.c, mkw_hud.h, mkw_pic.h, KartCompanionView.java, KartMap.java and
