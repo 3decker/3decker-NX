@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "2.0.9",
+   "date": "-"
+  },
+  {
    "version": "2.0.8",
    "date": "2026-12-30"
   },
@@ -4616,6 +4620,23 @@
   }
  },
  "entries": [
+  {
+   "id": "2.0.9-sigue-la-tv",
+   "version": "2.0.9",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El modo de consola puede seguir la TV: elige Seguir la TV y los juegos pasan a Dock al conectar una TV o monitor, y a Portátil al quitarlo, sin reiniciar. Viene apagado. En los juegos de Switch 2 con ajustes propios de resolución, la TV usa además 1080p, o menos si no llega, y los gráficos de calidad; puedes elegir otra.",
+    "pt": "O modo do console pode seguir a TV: escolha Seguir a TV e os jogos passam para Dock ao conectar uma TV ou monitor, e para Portátil ao tirar, sem reiniciar. Vem desligado. Nos jogos de Switch 2 com ajustes próprios de resolução, a TV também usa 1080p, ou menos se não chegar, e os gráficos de qualidade; você pode escolher outra.",
+    "en": "Console mode can follow the TV: pick Follow the TV and games dock when a TV or monitor connects, and go back to handheld when it is gone, without a restart. Off by default. Switch 2 games with their own resolution rows also use 1080p, or less if the TV shows less, and quality graphics while on it; you can pick another."
+   },
+   "area": "ajustes"
+  },
   {
    "id": "2.0.8-zelda-ocarina-imagen-al-mover-memoria",
    "version": "2.0.8",

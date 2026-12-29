@@ -177,7 +177,7 @@ public final class CtlTest {
         }
         @Override public String titleId() { return "0100F2C0115B6000"; }
         @Override public int consoleMode() { return mode; }
-        @Override public boolean consoleMode(int m) { calls.add("mode " + m); mode = m; return modeLive; }
+        @Override public boolean consoleMode(int m) { calls.add("mode " + m); mode = m == 2 ? 0 : m; return modeLive; }   // 2: Follow the TV, with a TV there
         @Override public int[] caps() { return limited ? new int[] {-2, 120, 90, 0, 45, 40, 30, 20} : new int[] {0, 120, 90, 60, 45, 40, 30, 20, 15}; }
         @Override public String capLabel(int v) { return limited ? (v == -2 ? "Game owned" : (v <= 0 ? 60 : v) + " fps") : v == 0 ? "Game owned" : v + " fps"; }
         @Override public boolean capOffered(int v) { return !limited || v != 120 && v != 90; }
@@ -330,6 +330,7 @@ class CtlTest(unittest.TestCase):
         self.assertEqual(self.set('console_mode', 'Handheld', own=True), 'ok console_mode true 1 next_start')
         self.assertEqual(self.set('console_mode', 'default'), 'ok console_mode false -1 next_start')   # each game's own
         self.assertEqual(self.set('console_mode', 'default', own=True), 'ok console_mode true null next_start')
+        self.assertEqual(self.set('console_mode', 'follow_tv', own=True), 'ok console_mode true 2 next_start')
         self.assertEqual(self.set('console_mode', 'tv'), 'bad bad_value')
         self.assertEqual(self.set('res_scale', '0.5'), 'ok res_scale false 2 next_start')
         self.assertEqual(self.set('res_scale', '1.5x', own=True), 'ok res_scale true 6 next_start')
@@ -508,6 +509,8 @@ class CtlTest(unittest.TestCase):
         self.assertEqual((r['calls'], r['result']['message'], r['result']['data']['effective']), (['mode 1'], 'The console mode is handheld now.', 'now'))
         r = self.live('do=console_mode', 'value=docked', mode='handheld', mode_live=False)
         self.assertEqual((r['result']['message'], r['result']['data']['effective']), ('The console mode is set to docked. It applies at the next start.', 'next_start'))
+        r = self.live('do=console_mode', 'value=follow_tv', mode='handheld')   # the answer names the mode the TV gives
+        self.assertEqual((r['calls'], r['result']['message'], r['result']['data']['console_mode']), (['mode 2'], 'The console mode is docked now.', 'docked'))
         r = self.live('do=console_mode', 'value=docked', mode='fixed')
         self.assertEqual((r['calls'], r['result']['error']), ([], 'not_for_this_game'))
         r = self.live('do=second_screen', 'value=off')

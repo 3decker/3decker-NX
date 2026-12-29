@@ -6783,3 +6783,6 @@ The pack is for {}, the game .nup holds {}.	O pack é para {}, mas o .nup do jog
 The pack is for {}, the game folder holds {}.	O pack é para {}, mas a pasta do jogo contém {}.
 {} has no {} with a RomFS (the pack is for version {}).	{} não tem {} com RomFS (o pack é para a versão {}).
 Waits, {}	Espera, {}
+Follow the TV	Seguir a TV
+Follow the TV: docked while a TV or monitor is connected, handheld without one	Seguir a TV: Dock enquanto houver uma TV ou monitor conectado, Portátil sem um
+Follow the TV (default)	Seguir a TV (padrão)

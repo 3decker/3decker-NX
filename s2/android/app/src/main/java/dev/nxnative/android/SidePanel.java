@@ -656,6 +656,9 @@ final class SidePanel extends FrameLayout {
         });
     }
 
+    /** The TV came or went: the open panel shows the render setting the game has now (Prefs.render) */
+    void renderChanged() { View f = box.findFocus(); restyle(f == null ? 0 : f.getId()); }
+
     private TextView head(String t) {
         TextView h = new TextView(act);
         h.setText(t);
@@ -1015,7 +1018,7 @@ final class SidePanel extends FrameLayout {
             // When Resolution already offers Docked and Handheld the separate choice would conflict.
             head(Tx.s(R.string.game_console_mode));
             RadioGroup g = new RadioGroup(act);
-            int mode = Prefs.opMode(act, game());
+            int mode = Prefs.opChoice(act, game());
             int def = p == null ? 1 : p.startMode(Prefs.startWindow(act, game()));
             for (int i = -1; i < 2; i++) {
                 RadioButton b = new RadioButton(act);
@@ -1023,13 +1026,23 @@ final class SidePanel extends FrameLayout {
                 b.setText(i < 0 ? Tx.s(R.string.game_default_value, Profile.modeName(1 - def)) : Profile.modeName(i));
                 g.addView(b);
             }
-            g.check(mode < 0 ? ID_MODE : ID_MODE + 2 - mode);
+            if (S2Hooks.tv != null) {
+                RadioButton b = new RadioButton(act);
+                b.setId(ID_MODE + 3);
+                b.setText(S2Hooks.t(act, Prefs.FOLLOW_TV_NAME));
+                g.addView(b);
+            }
+            g.check(mode < 0 ? ID_MODE : mode == Prefs.FOLLOW_TV ? ID_MODE + 3 : ID_MODE + 2 - mode);
             g.setOnCheckedChangeListener((gr, id) -> {
-                Prefs.opMode(act, game(), id == ID_MODE ? -1 : ID_MODE + 2 - id);
-                if (now) applyResolution(p);
+                boolean tv = id == ID_MODE + 3 || mode == Prefs.FOLLOW_TV;   // to or from Follow the TV
+                Prefs.opMode(act, game(), id == ID_MODE ? -1 : id == ID_MODE + 3 ? Prefs.FOLLOW_TV : ID_MODE + 2 - id);
+                if (tv && act instanceof GameActivity && ((GameActivity) act).live()) ((GameActivity) act).modeNow();
+                else if (now) applyResolution(p);
+                if (tv) restyle(id);   // on a TV it has a Resolution of its own, and its note differs
             });
             box.addView(g);
-            note(Tx.s(now ? R.string.game_applies_now_resizes_picture : R.string.game_applies_at_the_next_start_3));
+            note(mode == Prefs.FOLLOW_TV ? S2Hooks.t(act, "Changes now, as when a Switch leaves its dock, and is kept for this game. A game may take the new picture size only at its next scene, or at its next start.")
+                    : Tx.s(now ? R.string.game_applies_now_resizes_picture : R.string.game_applies_at_the_next_start_3));
         }
         if (p != null && p.renderCfg()) { renderResolution(p); return; }
         if (p == null || !p.hasResolution()) return;

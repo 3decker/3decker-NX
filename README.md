@@ -2524,8 +2524,8 @@ After an app update, rebuilding every game is strongly recommended: hold the cov
 
 ## Settings worth knowing
 
-- **Console mode**: Docked or Handheld, for all games in Settings and per game on its page. It can also be changed
-  while the game runs, from the in-game panel.
+- **Console mode**: Docked, Handheld or Follow the TV (Docked while a TV or monitor is connected), for all games in
+  Settings and per game on its page. It can also be changed while the game runs, from the in-game panel.
 - **Resolution scale** (first version): 0.5x to 2x of the size the game draws at. Not every effect follows it.
 - **Mods & Cheats**: hold the cover, then **Mods & Cheats**. Add cheats or mods from a file, zip or folder; each one
   has its own switch, also in the in-game panel's **Mods** tab. A mod that changes the game's code gets its own build,

@@ -140,7 +140,13 @@ final class Prefs {
     // takes the default (the main screen's Settings, global). DKB with nothing of its own set runs exactly as before ----
     static String gameKey(String key, String titleId) { return key + "@" + titleId; }
     /** Game settings › Console mode: DM_OPMODE at the next start, 1 docked or 0 handheld; -1 the mode Resolution gives. A game with graphics_scale rows starts on a row of the mode (Profile.inMode) */
-    static int opMode(Context c, String id) { return of(c).getInt(gameKey("op_mode", id), -1); }
+    static int opMode(Context c, String id) { int v = opChoice(c, id); return v == FOLLOW_TV ? S2Hooks.tvLines(c) > 0 ? 1 : 0 : v; }
+    /** What is chosen for it: opMode's values, or FOLLOW_TV: docked while a TV or monitor is connected, handheld without one (only where the app tells of one: S2Hooks.tv) */
+    static int opChoice(Context c, String id) { int v = of(c).getInt(gameKey("op_mode", id), -1); return v == FOLLOW_TV && S2Hooks.tv == null ? -1 : v; }
+    static final int FOLLOW_TV = 2;
+    static final String FOLLOW_TV_SHORT = "Follow the TV", FOLLOW_TV_NAME = "Follow the TV: docked while a TV or monitor is connected, handheld without one";
+    /** The game follows the TV and one is connected: its lines, else 0 */
+    private static int tvLines(Context c, String id) { return opChoice(c, id) == FOLLOW_TV ? S2Hooks.tvLines(c) : 0; }
     static void opMode(Context c, String id, int v) { android.content.SharedPreferences.Editor e = of(c).edit(); (v < 0 ? e.remove(gameKey("op_mode", id)) : e.putInt(gameKey("op_mode", id), v)).commit(); }
     /** Rumble (Rumble.java): the main screen's default (on), then each game's own */
     static boolean rumble(Context c) { return of(c).getBoolean("rumble", true); }
@@ -307,7 +313,7 @@ final class Prefs {
     /** The recommended frame rate cap as the launcher stores it (Recommend.cap), null for none */
     static Integer recCap(Context c, String titleId) { return Recommend.cap(rec(c, titleId, Recommend.FPS_CAP), limited(titleId)); }
     /** Game settings › Reset to defaults: every choice of the game's own back to the main screen's default (Extra environment's lines stay) */
-    static final String[] GAME_SETTINGS = {"npu_enabled", "npu_flow", "npu_fsr", "npu_mlfg", "window", "op_mode", "render_pct", "gfx_quality", "fps_cap", "fps_locker", "gpu_driver", "skip_query_waits", "gpu_ts", "gpu_diagnostics", "pause_return", "ndsr_choice2", "ndsr_sharp", "drs2", "ram_saver", "ram_saver_strong", "ram_saver2", "ram_saver_level", "decouple", "hold60", "vk_adpf_span_any", "full_vegetation", "gsr2_clarity", "dlss_sharp", "dlss_mode", "scene_res", "res_preset", "aspect", "cheats", "screen_scale", "picture_fx", "distant_tex", "tilt_buttons", "quiet_lower_screen", KartCompanionView.CHOICE, "custom_card"};
+    static final String[] GAME_SETTINGS = {"npu_enabled", "npu_flow", "npu_fsr", "npu_mlfg", "window", "op_mode", "render_pct", "gfx_quality", "tv_window", "tv_render_pct", "tv_gfx_quality", "fps_cap", "fps_locker", "gpu_driver", "skip_query_waits", "gpu_ts", "gpu_diagnostics", "pause_return", "ndsr_choice2", "ndsr_sharp", "drs2", "ram_saver", "ram_saver_strong", "ram_saver2", "ram_saver_level", "decouple", "hold60", "vk_adpf_span_any", "full_vegetation", "gsr2_clarity", "dlss_sharp", "dlss_mode", "scene_res", "res_preset", "aspect", "cheats", "screen_scale", "picture_fx", "distant_tex", "tilt_buttons", "quiet_lower_screen", KartCompanionView.CHOICE, "custom_card"};
     static void resetGame(Context c, String titleId) {
         SharedPreferences.Editor e = of(c).edit();
         for (String k : GAME_SETTINGS) e.remove(gameKey(k, titleId));
@@ -542,13 +548,19 @@ final class Prefs {
     /**
      * Resolution, Upscaling quality and Graphics quality of a game whose profile has a render_cfg row (Profile.renderCfg): the output in "window" (the Game resolution key, so
      * an older choice carries over), the render scale in "render_pct" and the graphics quality in "gfx_quality" (1 quality, 0 performance), each per game. Read through
-     * Profile.renderSetting (the lazy migration of an older Game resolution value); a pick writes all three
+     * Profile.renderSetting (the lazy migration of an older Game resolution value); a pick writes all three.
+     * While the game follows the TV and one is connected, a setting of its own under "tv_…" keys, from Profile.tvRender until the player picks there: the handheld one is kept
      */
     static Profile.Render render(Context c, Profile p, String titleId) {
-        return p.renderSetting(gameWindow(c, titleId), of(c).getInt(gameKey("render_pct", titleId), -1), of(c).getInt(gameKey("gfx_quality", titleId), -1));
+        Profile.Render own = p.renderSetting(gameWindow(c, titleId), of(c).getInt(gameKey("render_pct", titleId), -1), of(c).getInt(gameKey("gfx_quality", titleId), -1));
+        int lines = tvLines(c, titleId);
+        if (lines == 0) return own;
+        String out = of(c).getString(gameKey("tv_window", titleId), null);
+        return out == null ? p.tvRender(own, lines) : p.renderSetting(out, of(c).getInt(gameKey("tv_render_pct", titleId), -1), of(c).getInt(gameKey("tv_gfx_quality", titleId), -1));
     }
     static void render(Context c, String titleId, Profile.Render r) {
-        of(c).edit().putString(gameKey("window", titleId), r.out).putInt(gameKey("render_pct", titleId), r.pct).putInt(gameKey("gfx_quality", titleId), r.quality ? 1 : 0).commit();
+        String at = tvLines(c, titleId) > 0 ? "tv_" : "";
+        of(c).edit().putString(gameKey(at + "window", titleId), r.out).putInt(gameKey(at + "render_pct", titleId), r.pct).putInt(gameKey(at + "gfx_quality", titleId), r.quality ? 1 : 0).commit();
     }
     /** The device class of the host's render target pool choice (vka_low_ram: MemTotal 12 GiB or less; ActivityManager's totalMem is MemTotal) */
     static boolean lowRam(Context c) {

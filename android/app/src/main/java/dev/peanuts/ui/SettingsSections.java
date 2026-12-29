@@ -212,7 +212,7 @@ public final class SettingsSections {
             {"Companion on a TV", "on", "tv-companion", "off", "tv"},
             {"Screen rotation", "Automatic", "screen-rotate", "Landscape", "screen-landscape", "Reverse", "screen-landscape-reverse"},
             {"Keep the screen on while preparing", "on", "awake", "off", "sleep"},
-            {"Console mode", "Docked", "docked", "Handheld", "console"}};
+            {"Console mode", "Docked", "docked", "Handheld", "console", "Follow the TV", "tv"}};
 
     /** Whether the row's icon follows its value (BY_VALUE) */
     public static boolean followsValue(String title) {

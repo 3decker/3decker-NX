@@ -733,6 +733,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         Profile prof = Profile.of(id);
         // Console mode (Prefs.opMode): docked or handheld. A game with graphics_scale rows starts on a row of that mode (Profile.inMode); any other game gets DM_OPMODE, and a
         // Switch 2 game's graphics scale follows the mode
+        tvLines = S2Hooks.tvLines(this);
         int opMode = Prefs.opMode(this, id);
         if (prof != null) env.addAll(prof.resolutionEnv(prof.inMode(Prefs.startWindow(this, id), opMode)));   // a Resolution preset's window, else Game resolution's (Prefs.startWindow, ResPresets)
         if ((prof == null || !prof.resolutionLive()) && opMode >= 0) env.add("DM_OPMODE=" + opMode);
@@ -1653,6 +1654,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (padMotion != null) { padMotion.release(); padMotion = null; }
         if (inputManager != null) inputManager.unregisterInputDeviceListener(this);
         if (usbPads != null) { usbPads.stop(); usbPads = null; }
+        if (displays != null) displays.unregisterDisplayListener(tvWatch);
         if (audio != null) {
             if (focus != null) audio.abandonAudioFocusRequest(focus);
             if (audioMode != null) { audio.removeOnModeChangedListener(audioMode); audioMode = null; }
@@ -1865,12 +1867,38 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         ui.postDelayed(this::tail, 1000);
     }
 
+    // ---- Console mode's Follow the TV: a TV or monitor that connects docks the running game, one that goes undocks it ----
+    private android.hardware.display.DisplayManager displays;
+    private int tvLines;   // the TV's when the game's mode was last set (settingsEnv, modeNow)
+    private final android.hardware.display.DisplayManager.DisplayListener tvWatch = new android.hardware.display.DisplayManager.DisplayListener() {
+        @Override public void onDisplayAdded(int id) { onDisplayChanged(id); }
+        @Override public void onDisplayRemoved(int id) { onDisplayChanged(id); }
+        @Override public void onDisplayChanged(int id) { if (S2Hooks.tvLines(GameActivity.this) != tvLines && Prefs.opChoice(GameActivity.this, titleId()) == Prefs.FOLLOW_TV) { modeNow(); if (panel != null) panel.renderChanged(); } }
+    };
+    /** The running game takes the mode and the render setting it has now (Prefs.opMode, Prefs.render); the host leaves alone what does not change */
+    void modeNow() {
+        tvLines = S2Hooks.tvLines(this);
+        String id = titleId();
+        Profile p = Profile.of(id);
+        int mode = Prefs.opMode(this, id);
+        int[] row = p == null ? null : p.resolutionLive(p.inMode(Prefs.startWindow(this, id), mode));
+        boolean ok = row != null ? Native.graphicsSet(row) : Native.graphicsModeSet(-1, mode);
+        Profile.Render r = p != null && p.renderCfg() ? Prefs.render(this, p, id) : null;
+        if (r != null) ok &= Native.renderSet(p.renderOutH(r), r.pct, r.quality ? 1 : 0);
+        Native.note("Console mode: " + (mode == 1 ? "docked" : mode == 0 ? "handheld" : "the game's own") + ", TV " + (tvLines > 0 ? tvLines + " lines" : "none") + (r == null ? "" : ", " + r) + (ok ? "" : ": this host cannot change it all live, the rest at the next start"));
+    }
+
     // ---- The host's side of the Activity: input devices, audio focus and route, motion, lifecycle ----
     private void hostSetup() {
         Native.EVENTS.own(this);   // 3DECKER-NX: what a screen this one replaced still sends is not for the game any more
         if (lsfgFollow == null) lsfgFollow = Lsfg.follow(this, ui);   // the screen's refresh set higher or lower while the game runs: frame generation's choices follow
         inputManager = (InputManager) getSystemService(Context.INPUT_SERVICE);
         inputManager.registerInputDeviceListener(this, ui);
+        if (S2Hooks.tv != null) {
+            displays = getSystemService(android.hardware.display.DisplayManager.class);
+            displays.registerDisplayListener(tvWatch, ui);
+            tvWatch.onDisplayChanged(0);   // one that came or went since settingsEnv read it
+        }
         padMotion = new PadMotion();
         order = new PadOrder(new PadOrder.Host() {
             @Override public int add(PadOrder.Pad p) {

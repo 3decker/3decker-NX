@@ -48,6 +48,9 @@ public final class S2Hooks {
     /** Whether that screen is built in below the first one (the Pocket DS), so a game started there belongs on the first; false for one that clips on */
     public static volatile java.util.function.Predicate<Context> secondBelow;
 
+    /** A TV or monitor connected now (the app's dev.peanuts.Screens); null for none. Null in Asterwake's own build: Console mode has no Follow the TV */
+    public static volatile Function<Context, android.view.Display> tv;
+
     /** How long the lower screen's page waits before it rests (GuardCover): {a page that stays the same, one that moves with the game} in ms, null when the app's
      *  setting is off. Null in Asterwake's own build: it never rests */
     public static volatile Function<Context, long[]> secondRest;
@@ -89,6 +92,16 @@ public final class S2Hooks {
         BiConsumer<android.app.Activity, Object[]> p = prepare;
         if (p == null) { go.run(); return; }
         p.accept(a, new Object[] {(titleId == null ? GpuDriver.selected(a) : GpuDriver.selected(a, titleId)) != null, go});
+    }
+
+    /** The lines of the TV or monitor connected now, 0 for none */
+    static int tvLines(Context c) {
+        Function<Context, android.view.Display> f = tv;
+        if (f == null) return 0;
+        try {
+            android.view.Display d = f.apply(c);
+            return d == null ? 0 : Math.min(d.getMode().getPhysicalWidth(), d.getMode().getPhysicalHeight());
+        } catch (RuntimeException e) { return 0; }
     }
 
     /** text, or s as it is when the app gave none (Asterwake's own build) */

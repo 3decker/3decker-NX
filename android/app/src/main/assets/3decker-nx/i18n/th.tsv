@@ -6872,3 +6872,6 @@ The pack is for {}, the game .nup holds {}.	แพ็กนี้สำหรั
 The pack is for {}, the game folder holds {}.	แพ็กนี้สำหรับ {} แต่โฟลเดอร์ของเกมมี {}
 {} has no {} with a RomFS (the pack is for version {}).	{} ไม่มี {} ที่มี RomFS (แพ็กนี้สำหรับเวอร์ชัน {})
 Waits, {}	รออยู่ {}
+Follow the TV	ตามทีวี
+Follow the TV: docked while a TV or monitor is connected, handheld without one	ตามทีวี: โหมดด็อกเมื่อต่อทีวีหรือจอมอนิเตอร์อยู่ โหมดพกพาเมื่อไม่ได้ต่อ
+Follow the TV (default)	ตามทีวี (ค่าเริ่มต้น)

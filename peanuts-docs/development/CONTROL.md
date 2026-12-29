@@ -85,7 +85,7 @@ rest of the file.
 | `game` | `-e cmd game -e do stop -e confirm true` | Ends the running game as its panel's Stop does: the game is asked to stop itself, and the answer comes when it has (`answered` true). When it does not answer within 4 s its process is ended from the launcher (`answered` false). Unsaved progress is lost |
 | | `-e cmd game -e do ctl -e line "A~0.5"` | One line into the running game's live control file (the lines of `peanuts-docs/development/android/TESTING.md`, "Live control"). Its answer is in the run's log. `-e line` without `do` is the same |
 | | `-e cmd game -e do fps_cap -e value 30` | The running game's frame rate cap, as the stats page on the second screen sets it: a rate (`30`), `own` (Game owned) or `default`. See below |
-| | `-e cmd game -e do console_mode -e value handheld` | The running game's console mode, `docked` or `handheld`, as the stats page sets it |
+| | `-e cmd game -e do console_mode -e value handheld` | The running game's console mode, `docked`, `handheld` or `follow_tv`, as the stats page sets it |
 | | `-e cmd game -e do second_screen -e value off` | Hides or shows the second screen's companion or game page, as a four-finger tap on the game does: `toggle`, `on` or `off` |
 | | `-e cmd game -e do controls` | The running game's console mode, frame rate cap, the caps it offers and whether the second screen shows |
 | `followup` | `-e cmd followup` | 3DECKER-NX: the start's check for a developer question on this phone's reports, now, without its once-an-hour limit: a question shows as the popup. Refused with `no_reports` when the phone has sent none the Worker can be asked about (sent from 1.5.4 on) |
@@ -137,7 +137,7 @@ keeps no choice of its own. For a game that started Game owned before 0.1.8 (opt
 ```
 
 `console_mode` applies now when the game can change it while it runs, else at its next start
-(`data.effective`). `second_screen` answers the state after it in `data.second_screen` (`on` or `off`) and
+(`data.effective`); `data.console_mode` is the mode it has then, so `follow_tv` answers `docked` or `handheld`. `second_screen` answers the state after it in `data.second_screen` (`on` or `off`) and
 `data.changed` (false when `on` or `off` asked for what was there already). `controls` answers
 `console_mode` (`docked`, `handheld`, or `fixed` when the game's Resolution sets it), `cap`, `cap_label`,
 `running`, `running_label`, `caps` (every cap of the menu: `value`, `label`, `offered`) and
@@ -253,7 +253,7 @@ sentence of "Pack not imported". Both dialogs stay on the screen, as after the B
 
 | Key | Values | For one game |
 |---|---|---|
-| `console_mode` | `docked`, `handheld`, `default` | yes; not for a game whose mode is fixed |
+| `console_mode` | `docked`, `handheld`, `follow_tv` (docked while a TV or monitor is connected, handheld without one), `default` | yes; not for a game whose mode is fixed |
 | `res_scale` | `0.5`, `0.75`, `1`, `1.25`, `1.5`, `2`, `default` | yes; not for a game with its own Resolution rows |
 | `upscaler` | `nearest`, `bilinear`, `fsr1`, `native`, `sgsr1` (one game: also `default`) | yes; not for a game on the DLSS stand-in or with Resolution presets |
 | `fps_cap` | `default`, `own`, supported numeric target. Limited profiles offer supported targets from 20/30/40/45/60/90/120, above 60 only up to the display's highest refresh rate (`message` says why). A profile with fps_limit_min 30 rejects 20; unsupported rates are rejected. The others offer 60/30/20/15, and 40/45 where the game's engine rows hold them (the same caps Game settings enables). Game owned uses the game's own pacing and requires restart when entering/leaving it. `default` uses 60 for adjustable profiles. | yes; native-only games accept `own`/`default` |

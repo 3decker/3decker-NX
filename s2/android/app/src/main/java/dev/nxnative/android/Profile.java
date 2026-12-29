@@ -456,6 +456,17 @@ final class Profile {
         return new Render(o, p, q);
     }
 
+    /**
+     * The setting a TV or monitor of so many lines starts with (Console mode's Follow the TV): the largest output it shows whole up to
+     * 1080 lines (2560x1440 took 04007EF01F8AE000 from 30 to 22 fps on a Snapdragon 8 Gen 2; the player can still pick it), the docked picture's Quality graphics, own's upscaling
+     */
+    Render tvRender(Render own, int lines) {
+        String[] outs = renderOutputs();
+        String o = outs[outs.length - 1];
+        for (String w : outs) if (renderOut(w)[1] <= Math.min(lines, 1080)) { o = w; break; }
+        return new Render(o, own.pct, true);
+    }
+
     /** The host's lines for a setting: DM_WINDOW_SIZE, DM_RENDER_PCT and DM_GFX_QUALITY (hle_render.c; the loader picks the render target pool from the first two) */
     static List<String> renderEnv(Render r) {
         return List.of("DM_WINDOW_SIZE=" + r.out, "DM_RENDER_PCT=" + r.pct, "DM_GFX_QUALITY=" + (r.quality ? "quality" : "performance"));

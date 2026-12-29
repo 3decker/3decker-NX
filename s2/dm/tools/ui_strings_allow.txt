@@ -431,3 +431,9 @@ main/java/dev/nxnative/android/UsbPad.java	without its calibration
 main/java/dev/nxnative/android/UsbPad.java	back to Android
 main/java/dev/nxnative/android/UsbPad.java	 ms
 main/java/dev/nxnative/android/UsbPad.java	no reports for 
+# 3DECKER-NX: Console mode's Follow the TV: its two names, each given to S2Hooks.t as it is shown
+main/java/dev/nxnative/android/Prefs.java	Follow the TV
+main/java/dev/nxnative/android/Prefs.java	Follow the TV: docked while a TV or monitor is connected, handheld without one
+# 3DECKER-NX: its log line, never on a screen
+main/java/dev/nxnative/android/GameActivity.java	the game's own
+main/java/dev/nxnative/android/GameActivity.java	: this host cannot change it all live, the rest at the next start

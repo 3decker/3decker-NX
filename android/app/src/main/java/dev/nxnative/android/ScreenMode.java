@@ -16,9 +16,12 @@ import java.util.Set;
 public final class ScreenMode {
     private ScreenMode() {}
 
-    static final String KEY = "console_mode";   // int: 0 docked, 1 handheld; absent: the default (the game's own key: Prefs.gameKey)
-    static final String[] NAMES = {"Docked: the TV picture, up to 1080p", "Handheld: up to 720p, lighter on the GPU"};
-    static final String[] SHORT = {"Docked", "Handheld"};
+    static final String KEY = "console_mode";   // int: 0 docked, 1 handheld, 2 follow the TV (TV); absent: the default (the game's own key: Prefs.gameKey)
+    static final String[] NAMES = {"Docked: the TV picture, up to 1080p", "Handheld: up to 720p, lighter on the GPU",
+            "Follow the TV: docked while a TV or monitor is connected, handheld without one"};
+    static final String[] SHORT = {"Docked", "Handheld", "Follow the TV"};
+    /** 3DECKER-NX: the choice that is no mode of its own: a TV or monitor connected gives docked, none handheld (resolve), and GameActivity changes the running game with it */
+    static final int TV = 2;
     /** Title IDs whose profile says op_mode handheld (build.gradle handheldGames) */
     private static final Set<String> HANDHELD = new HashSet<>(Arrays.asList(BuildConfig.NX_PEANUTS_HANDHELD.split(" ")));
     /** op_mode handheld: an APK game by HANDHELD, as before; a game a build kit added (not compiled into NX_PEANUTS_HANDHELD) by its index row (Profile.kitHandheld) */
@@ -55,8 +58,8 @@ public final class ScreenMode {
         return null;
     }
 
-    /** The default for every game: 0 docked, 1 handheld, -1 each game's own */
-    static int global(Context c) { int v = Prefs.of(c).getInt(KEY, -1); return v == 0 || v == 1 ? v : -1; }
+    /** The default for every game: 0 docked, 1 handheld, TV, -1 each game's own */
+    static int global(Context c) { int v = Prefs.of(c).getInt(KEY, -1); return v >= 0 && v <= TV ? v : -1; }
 
     public static void global(Context c, int v) {
         if (v < 0) Prefs.of(c).edit().remove(KEY).commit();
@@ -65,9 +68,16 @@ public final class ScreenMode {
 
     static boolean own(Context c, String id) { return Prefs.of(c).contains(Prefs.gameKey(KEY, id)); }
 
-    static int mode(Context c, String id) {
+    /** The mode a choice gives now: 0 docked, 1 handheld */
+    static int resolve(int choice, boolean tv) { return choice == TV ? tv ? 0 : 1 : choice == 1 ? 1 : 0; }
+
+    /** The mode the game has now: 0 docked, 1 handheld */
+    static int mode(Context c, String id) { int k = choice(c, id); return resolve(k, k == TV && dev.peanuts.Screens.anyTv(c) != null); }
+
+    /** What is chosen for the game: 0 docked, 1 handheld, TV */
+    static int choice(Context c, String id) {
         int g = global(c);
-        return Prefs.of(c).getInt(Prefs.gameKey(KEY, id), BatterySaver.on(c, id) ? 1 : g < 0 ? ownMode(c, id) : g) == 1 ? 1 : 0;   // PEANUTS: ownMode (12 GB or less); 3DECKER-NX: Handheld under Battery saver
+        return Prefs.of(c).getInt(Prefs.gameKey(KEY, id), BatterySaver.on(c, id) ? 1 : g < 0 ? ownMode(c, id) : g);   // PEANUTS: ownMode (12 GB or less); 3DECKER-NX: Handheld under Battery saver
     }
 
     public static void set(Context c, String id, Integer v) {
@@ -90,13 +100,13 @@ public final class ScreenMode {
         if (fx != null && fx.isEmpty()) return null;
         if (fx != null) return new Ui.Setting(a, "📺", "Console mode", null).value(fx);
         Ui.Setting s = new Ui.Setting(a, "📺", "Console mode", v -> {
-            String[] labels = {"Default (" + (BatterySaver.on(a, id) ? "Battery saver: Handheld" : global(a) < 0 ? "this game: " + SHORT[ownMode(a, id)] /* PEANUTS: ownMode */ : "Settings: " + SHORT[global(a)]) + ")", NAMES[0], NAMES[1]};
-            new dev.peanuts.ui.Sheet(a).setTitle("Console mode \u00b7 " + g.name).setSingleChoiceItems(labels, own(a, id) ? mode(a, id) + 1 : 0, (x, w) -> {
+            String[] labels = {"Default (" + (BatterySaver.on(a, id) ? "Battery saver: Handheld" : global(a) < 0 ? "this game: " + SHORT[ownMode(a, id)] /* PEANUTS: ownMode */ : "Settings: " + SHORT[global(a)]) + ")", NAMES[0], NAMES[1], NAMES[TV]};
+            new dev.peanuts.ui.Sheet(a).setTitle("Console mode \u00b7 " + g.name).setSingleChoiceItems(labels, own(a, id) ? choice(a, id) + 1 : 0, (x, w) -> {
                 set(a, id, w == 0 ? null : w - 1);
                 x.dismiss();
                 done.run();
             }).setNegativeButton("Cancel", null).show();
-        }).value(SHORT[mode(a, id)] + (own(a, id) ? "" : " (default)")).chevron(a);
+        }).value(SHORT[choice(a, id)] + (own(a, id) ? "" : " (default)")).chevron(a);
         String n = note(id);
         return s.note((n != null ? n + " " : "The picture size the game draws at, as on a Switch. Handheld also turns on the game's touch screen. ") + "From the next start; while the game runs, its in-game panel changes it at once.");
     }
@@ -105,7 +115,7 @@ public final class ScreenMode {
     static Ui.Setting defaultRow(MainActivity a) {
         Ui.Setting[] s = new Ui.Setting[1];
         s[0] = new Ui.Setting(a, "📺", "Console mode", v -> new dev.peanuts.ui.Sheet(a).setTitle("Console mode")
-                .setSingleChoiceItems(new String[] {"Each game's own", NAMES[0], NAMES[1]}, global(a) + 1, (d, w) -> {
+                .setSingleChoiceItems(new String[] {"Each game's own", NAMES[0], NAMES[1], NAMES[TV]}, global(a) + 1, (d, w) -> {
                     global(a, w - 1);
                     s[0].value(globalLabel(a));
                     d.dismiss();

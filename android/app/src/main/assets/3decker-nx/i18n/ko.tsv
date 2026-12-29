@@ -6872,3 +6872,6 @@ The pack is for {}, the game .nup holds {}.	팩은 {}용인데 게임 .nup에는
 The pack is for {}, the game folder holds {}.	팩은 {}용인데 게임 폴더에는 {}이(가) 들어 있어요.
 {} has no {} with a RomFS (the pack is for version {}).	{}에 RomFS가 있는 {}이(가) 없어요(팩은 버전 {}용).
 Waits, {}	대기 중, {}
+Follow the TV	TV에 맞추기
+Follow the TV: docked while a TV or monitor is connected, handheld without one	TV에 맞추기: TV나 모니터가 연결되어 있으면 독 모드, 없으면 휴대 모드
+Follow the TV (default)	TV에 맞추기(기본값)

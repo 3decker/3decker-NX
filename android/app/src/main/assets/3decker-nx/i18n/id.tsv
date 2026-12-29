@@ -6868,3 +6868,6 @@ The pack is for {}, the game .nup holds {}.	Paket ini untuk {}, tetapi .nup game
 The pack is for {}, the game folder holds {}.	Paket ini untuk {}, tetapi folder game berisi {}.
 {} has no {} with a RomFS (the pack is for version {}).	{} tidak punya {} dengan RomFS (paket ini untuk versi {}).
 Waits, {}	Menunggu, {}
+Follow the TV	Ikuti TV
+Follow the TV: docked while a TV or monitor is connected, handheld without one	Ikuti TV: Docked selama TV atau monitor tersambung, Handheld jika tidak ada
+Follow the TV (default)	Ikuti TV (default)
