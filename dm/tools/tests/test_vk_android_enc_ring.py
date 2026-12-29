@@ -6,12 +6,12 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-ENC = REPO / 'dm/gfx/vk_android/vka_enc.c'
+ENGINES = ('dm/gfx/vk_android', 'dm/gfx/vk_android_mali', 's2/dm/gfx/vk_android')
 
 
-class EncoderRing(unittest.TestCase):
+class Ring:
     def setUp(self):
-        self.src = ENC.read_text(encoding='utf-8')
+        self.src = (REPO / self.engine / 'vka_enc.c').read_text(encoding='utf-8')
 
     def body(self, head):
         i = self.src.index(head)
@@ -34,6 +34,18 @@ class EncoderRing(unittest.TestCase):
         self.assertIn('if (pos + n > RING) {', alloc)
         self.assertNotIn('RING_ROOM', alloc)
         self.assertIn('g_ring + t % RING', self.src, 'the encoder thread reads records modulo RING')
+
+
+class EncoderRing(Ring, unittest.TestCase):
+    engine = ENGINES[0]
+
+
+class EncoderRingMali(Ring, unittest.TestCase):
+    engine = ENGINES[1]
+
+
+class EncoderRingSwitch2(Ring, unittest.TestCase):
+    engine = ENGINES[2]
 
 
 if __name__ == '__main__':
