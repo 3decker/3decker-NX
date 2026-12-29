@@ -229,6 +229,9 @@ final class SessionStats {
     /** How many different drivers this game was played with here, the last session's too (a version before the list may have written it) */
     static int driversTried(Context c, String id) { return triedNames(c, id).size(); }
 
+    /** Whether the driver advised for this phone is among them */
+    static boolean triedAdvised(Context c, String id, dev.peanuts.ui.DriverAdvice.Advice a) { return dev.peanuts.ui.DriverAdvice.tried(a, triedNames(c, id)); }
+
     private static java.util.List<String> triedNames(Context c, String id) {
         Map<String, String> last = read(c, id);
         return DriversTried.names(DriversTried.add(tried(c, id), last == null ? null : last.get("driver")));

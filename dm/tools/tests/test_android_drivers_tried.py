@@ -61,6 +61,20 @@ class Wiring(unittest.TestCase):
         self.assertIn('DriversTried.count(f.get("drivers_tried"))', ask, 'the notice shows and stops by the same number')
         self.assertNotIn('s2 ? -1', ask)
 
+    def test_notice_names_the_recommended_driver(self):
+        """For Switch 1 only: the advice comes from reports of Switch 1 games"""
+        f = (SRC / 'FeedbackFlow.java').read_text(encoding='utf-8')
+        ask = f[f.index('private static boolean triedFirst('):f.index('private static void questions(')]
+        self.assertIn('s2 ? null : FirstSteps.advice()', ask)
+        self.assertIn('!SessionStats.triedAdvised(a, id, adv)', ask)
+        row = 'Recommended for this phone, and not tried with this game yet: {}'
+        self.assertIn('"' + row + '"', ask)
+        for lang in ('ar', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
+            table = (REPO / f'android/app/src/main/assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8')
+            rows = [l.split('\t') for l in table.splitlines() if l.startswith(row + '\t')]
+            self.assertEqual(len(rows), 1, lang)
+            self.assertIn('{}', rows[0][1], lang)
+
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
 class DriversTriedJvm(unittest.TestCase):

@@ -69,6 +69,13 @@ public final class DriverAdviceJvmTest {
         for (String gpu : new String[] {"Mali-G52 MC2", "Mali-G77 MC9", "Mali-G1-Ultra MC12", "Mali-G610 MC6"}) eq(true, of(gpu).altEn.startsWith("Almost no player"));
         eq(false, DriverAdvice.advise("PowerVR B-Series BXM-8-256", 34, "mali").whyEn.contains("not been tested"));
 
+        // whether a game was already tried with the advised driver (a report's notice names it if not)
+        eq(true, DriverAdvice.tried(of("Adreno 830"), java.util.Arrays.asList("System", "Turnip v27.0.0-R4-patched (Vulkan 1.4.370)")));
+        eq(false, DriverAdvice.tried(of("Adreno 830"), java.util.Arrays.asList("System", "Turnip Adreno Driver T31v2 (@Mr_Purple_666)")));
+        eq(true, DriverAdvice.tried(of("Mali-G57"), java.util.Arrays.asList("PanVK faux123 v1.1.9", "System")));
+        eq(false, DriverAdvice.tried(of("Mali-G57"), java.util.Collections.singletonList("PanVK faux123 v1.1.9")));
+        eq(false, DriverAdvice.tried(of("Mali-G57"), java.util.Collections.<String>emptyList()));
+
         // Samsung Xclipse: the phone's own stays the advice; RADV is only offered to test, where its zip can load (Android 14, its minApi 34), in every APK
         for (String flavor : new String[] {"standard", "legacy", "mali"}) {
             DriverAdvice.Advice x = DriverAdvice.advise("ANGLE ((Samsung Xclipse 940) on Vulkan 1.3.304)", 34, flavor);

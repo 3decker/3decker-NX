@@ -6642,4 +6642,5 @@ On Adreno 810 no driver wins every game, and there are still few reports: start 
 If a game fails, try Turnip Gen8 V41 (StevenMXZ) for that game: it did well in the few reports we have.	게임이 안 되면 그 게임에 Turnip Gen8 V41(StevenMXZ)을 시도하세요: 몇 안 되는 신고에서 결과가 좋았어요.
 If a game fails, try another one for that game: Mr. Purple T31v2 or Turnip v27.0.0-R4-patched. Both did well in the few reports we have.	게임이 안 되면 그 게임에 다른 것을 시도하세요: Mr. Purple T31v2 또는 Turnip v27.0.0-R4-patched. 몇 안 되는 신고에서 둘 다 결과가 좋았어요.
 If a game does not start or looks wrong: FristOneRR's PanVK driver, in the downloads. In the few reports we have from Mali-G57 phones it did better than other PanVK drivers; many games still fail. If it goes worse, go back to the system driver.	게임이 시작되지 않거나 이상하면: 다운로드의 FristOneRR PanVK 드라이버. 몇 안 되는 Mali-G57 휴대폰 신고에서는 다른 PanVK 드라이버보다 나았어요. 많은 게임은 여전히 실패해요. 더 나빠지면 시스템 드라이버로 돌아가세요.
+Recommended for this phone, and not tried with this game yet: {}	이 휴대폰에 추천하지만 이 게임에서 아직 써 보지 않은 드라이버: {}
 Turnip 27.0 (Mr. Purple T31v2)	Turnip 27.0(Mr. Purple T31v2)

@@ -197,6 +197,12 @@ public final class DriverAdvice {
                 null, null, LOW, null);
     }
 
+    /** Whether one of the drivers a game was played with here (SessionStats' names: "System" for the phone's own) is the advised one */
+    public static boolean tried(Advice a, java.util.List<String> names) {
+        for (String n : names) if (a.system ? n.startsWith("System") : fits(a, n)) return true;
+        return false;
+    }
+
     /** Whether an installed driver's name fits the advice (a Turnip build for a Turnip advice) */
     public static boolean fits(Advice a, String driverName) {
         if (a == null || a.system || driverName == null || !driverName.toLowerCase(Locale.ROOT).contains("turnip")) return false;
