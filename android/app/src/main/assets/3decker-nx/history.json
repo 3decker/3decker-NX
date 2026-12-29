@@ -4595,9 +4595,9 @@
     "todas"
    ],
    "text": {
-    "es": "En algunos juegos había un tirón pequeño cada 60 imágenes, más o menos una vez por segundo a 60 fps. Era un repaso de la memoria que detenía el juego. Ahora ese repaso se hace aparte o repartido entre varias imágenes. Falta comprobarlo en un teléfono: si sigues notando el tirón, envía un reporte.",
-    "pt": "Em alguns jogos havia uma travadinha a cada 60 quadros, mais ou menos uma vez por segundo a 60 fps. Era uma verificação da memória que parava o jogo. Agora ela é feita à parte ou dividida entre vários quadros. Falta conferir em um celular: se você ainda notar a travadinha, envie um relatório.",
-    "en": "Some games had a small hitch every 60 frames, about once a second at 60 fps. It was a check of the memory that held the game up. It is now done on the side or spread over several frames. It still has to be checked on a phone: if you still notice the hitch, send a report."
+    "es": "En algunos juegos había un tirón pequeño cada 60 imágenes, más o menos una vez por segundo a 60 fps. Era un repaso de la memoria que detenía el juego. Ahora ese repaso se hace aparte o repartido entre varias imágenes, así que el tirón debería desaparecer o notarse menos. Falta comprobarlo en un teléfono: si sigues notando el tirón, envía un reporte.",
+    "pt": "Em alguns jogos havia uma travadinha a cada 60 quadros, mais ou menos uma vez por segundo a 60 fps. Era uma verificação da memória que parava o jogo. Agora ela é feita à parte ou dividida entre vários quadros, então a travadinha deve sumir ou ser menos notada. Falta conferir em um celular: se você ainda notar a travadinha, envie um relatório.",
+    "en": "Some games had a small hitch every 60 frames, about once a second at 60 fps. It was a check of the memory that held the game up. It is now done on the side or spread over several frames, so the hitch should be gone or smaller. It still has to be checked on a phone: if you still notice the hitch, send a report."
    },
    "area": "app",
    "reports": [
@@ -4632,9 +4632,9 @@
     "todas"
    ],
    "text": {
-    "es": "Arreglos en juegos de Switch 2: texturas y luces que faltaban en juegos con Unreal Engine 5, y juegos con módulos comprimidos que no se podían preparar. Un juego sin perfil recibe solo un idioma que trae. En prueba.",
-    "pt": "Correções em jogos de Switch 2: texturas e luzes que faltavam em jogos com Unreal Engine 5, e jogos com módulos comprimidos que não podiam ser preparados. Um jogo sem perfil recebe só um idioma que ele traz. Em teste.",
-    "en": "Fixes in Switch 2 games: textures and lights missing in Unreal Engine 5 games, and games with packed modules that could not be prepared. A game without a profile is given only a language it has. Being tested."
+    "es": "Cambios en juegos de Switch 2: deberían verse texturas y luces que faltaban en juegos con Unreal Engine 5, y deberían poder prepararse juegos con módulos comprimidos. Un juego sin perfil recibe solo un idioma que trae. En prueba.",
+    "pt": "Mudanças em jogos de Switch 2: devem aparecer texturas e luzes que faltavam em jogos com Unreal Engine 5, e jogos com módulos comprimidos devem poder ser preparados. Um jogo sem perfil recebe só um idioma que ele traz. Em teste.",
+    "en": "Changes in Switch 2 games: textures and lights missing in Unreal Engine 5 games should appear, and games with packed modules should be possible to prepare. A game without a profile is given only a language it has. Being tested."
    },
    "area": "app"
   },
@@ -5797,9 +5797,9 @@
     "todas"
    ],
    "text": {
-    "es": "El movimiento de los controles de PlayStation y Nintendo se lee en la posición correcta. También si sus sensores tardan en aparecer. Si usabas Invertir movimiento para corregirlo, el juego te pregunta una vez si quieres quitarlo. La página Controles dice si tu control no da movimiento. En prueba.",
-    "pt": "O movimento dos controles de PlayStation e Nintendo é lido na posição certa. Também se os sensores demoram a aparecer. Se você usava Inverter movimento para corrigir, o jogo pergunta uma vez se quer desligar. A página Controles diz se o seu controle não dá movimento. Em teste.",
-    "en": "The motion of PlayStation and Nintendo controllers is read the right way up. Also when their sensors are slow to appear. If you used Invert motion to correct it, the game asks you once whether to turn it off. The Controllers page says when a controller gives no motion. Being tested."
+    "es": "El movimiento de los controles de PlayStation y Nintendo debería leerse en la posición correcta. También si sus sensores tardan en aparecer. Si usabas Invertir movimiento para corregirlo, el juego te pregunta una vez si quieres quitarlo. La página Controles dice si tu control no da movimiento. En prueba.",
+    "pt": "O movimento dos controles de PlayStation e Nintendo deve ser lido na posição certa. Também se os sensores demoram a aparecer. Se você usava Inverter movimento para corrigir, o jogo pergunta uma vez se quer desligar. A página Controles diz se o seu controle não dá movimento. Em teste.",
+    "en": "The motion of PlayStation and Nintendo controllers should be read the right way up. Also when their sensors are slow to appear. If you used Invert motion to correct it, the game asks you once whether to turn it off. The Controllers page says when a controller gives no motion. Being tested."
    },
    "area": "controles"
   },
@@ -5814,11 +5814,51 @@
     "todas"
    ],
    "text": {
-    "es": "Los juegos preparados con mods siguen abriendo después de actualizar la app. Si los hiciste con la versión 1.7.2 o una posterior, no hace falta volver a hacerlos. En prueba.",
-    "pt": "Os jogos preparados com mods continuam abrindo depois de atualizar o app. Se você os fez com a versão 1.7.2 ou uma posterior, não precisa refazê-los. Em teste.",
-    "en": "Games prepared with mods still open after an update of the app. If you made them with version 1.7.2 or a later one, there is no need to make them again. Being tested."
+    "es": "Los juegos preparados con mods deberían seguir abriendo después de actualizar la app. Si los hiciste con la versión 1.7.2 o una posterior, no debería hacer falta volver a hacerlos. En prueba.",
+    "pt": "Os jogos preparados com mods devem continuar abrindo depois de atualizar o app. Se você os fez com a versão 1.7.2 ou uma posterior, não deve precisar refazê-los. Em teste.",
+    "en": "Games prepared with mods should still open after an update of the app. If you made them with version 1.7.2 or a later one, there should be no need to make them again. Being tested."
    },
    "area": "app"
+  },
+  {
+   "id": "2.0.4-mali-efectos-descriptores",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con gráficos Mali, un efecto calculado justo después de preparar una imagen podía usar datos que no eran suyos y verse mal. Está corregido, pero no está probado con ningún juego: cuéntanos si algo se ve distinto.",
+    "pt": "Em telefones com gráficos Mali, um efeito calculado logo depois de preparar uma imagem podia usar dados que não eram dele e aparecer errado. Está corrigido, mas não foi testado com nenhum jogo: conte se algo aparece diferente.",
+    "en": "On phones with Mali graphics, an effect computed right after a picture was prepared could use data that was not its own and look wrong. It is corrected, but not tested with any game: tell us if anything looks different."
+   },
+   "area": "drivers"
+  },
+  {
+   "id": "2.0.4-lego-star-wars-efectos",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "010042D00D900000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ahora se preparan unos efectos que faltaban. La app no los encontraba en el código del juego y pueden ser la causa de colores o brillos raros. Pide una actualización rápida. No está probado con el juego: cuéntanos cómo va.",
+    "pt": "Agora são preparados alguns efeitos que faltavam. O app não os encontrava no código do jogo e eles podem ser a causa de cores ou brilhos estranhos. Pede uma atualização rápida. Não foi testado com o jogo: conte como foi.",
+    "en": "Some effects that were missing are now prepared. The app did not find them in the game code, and they may be the cause of odd colours or glows. It asks for a quick update. Not tested with the game: tell us how it goes."
+   },
+   "reports": [
+    3873,
+    3758
+   ],
+   "rebuild": true
   },
   {
    "id": "2.0.4-inclinar-con-botones",
@@ -5838,6 +5878,36 @@
     "en": "You can tilt with L2 and R2, or with the right stick, if your controller has no motion. It is in Controls > Tilt with buttons, for other games too, and comes off. Being tested."
    },
    "area": "controles"
+  },
+  {
+   "id": "2.0.4-fifa-mali-tirones",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "01001C8016B4E000",
+    "0100F7B002340000",
+    "0100C49025D3E000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con gráficos Mali, debería haber menos tirones cuando el juego prepara camisetas, caras y otras imágenes. No está probado con el juego: cuéntanos si notas la diferencia o si alguna imagen se ve mal.",
+    "pt": "Em telefones com gráficos Mali, deve haver menos travadinhas quando o jogo prepara camisas, rostos e outras imagens. Não foi testado com o jogo: conte se notou a diferença ou se alguma imagem ficou errada.",
+    "en": "On phones with Mali graphics there should be less stutter when the game prepares shirts, faces and other pictures. Not tested with the game: tell us if you notice the difference or if any picture looks wrong."
+   },
+   "reports": [
+    3811,
+    3712,
+    3769,
+    3699,
+    3635,
+    3528,
+    3752,
+    3784
+   ]
   },
   {
    "id": "2.0.4-core-keeper-preparacion",
@@ -5890,9 +5960,9 @@
     "todas"
    ],
    "text": {
-    "es": "Corregido un cierre en los menús, también con la actualización más nueva del juego. Pide una actualización rápida del juego preparado. No está probado con el juego: cuéntanos cómo va.",
-    "pt": "Corrigido um fechamento nos menus, também com a atualização mais nova do jogo. Pede uma atualização rápida do jogo preparado. Não foi testado com o jogo: conte como foi.",
-    "en": "Fixed a crash in the menus, also with the game's newest update. It asks for a quick update of the prepared game. Not tested with the game: tell us how it goes."
+    "es": "Ya no debería cerrarse en los menús, tampoco con la actualización más nueva del juego. Pide una actualización rápida del juego preparado. No está probado con el juego: cuéntanos cómo va.",
+    "pt": "Não deve mais fechar nos menus, nem com a atualização mais nova do jogo. Pede uma atualização rápida do jogo preparado. Não foi testado com o jogo: conte como foi.",
+    "en": "It should no longer close in the menus, also with the game's newest update. It asks for a quick update of the prepared game. Not tested with the game: tell us how it goes."
    },
    "reports": [
     3730,
@@ -5933,9 +6003,9 @@
     "todas"
    ],
    "text": {
-    "es": "La actualización rápida ya no se pide una y otra vez: pasaba cuando a tus archivos del juego les faltan algunos gráficos que la app conoce. Puede pedirla una última vez. No está probado con el juego.",
-    "pt": "A atualização rápida não é mais pedida repetidamente: isso acontecia quando faltam nos seus arquivos do jogo alguns gráficos que o app conhece. Pode pedi-la uma última vez. Não foi testado com o jogo.",
-    "en": "The quick update is no longer asked for again and again: it happened when your game files lack some graphics the app knows. It may ask one last time. Not tested with the game."
+    "es": "La actualización rápida ya no debería pedirse una y otra vez: pasaba cuando a tus archivos del juego les faltan algunos gráficos que la app conoce. Puede pedirla una última vez. No está probado con el juego.",
+    "pt": "A atualização rápida não deve mais ser pedida repetidamente: isso acontecia quando faltam nos seus arquivos do jogo alguns gráficos que o app conhece. Pode pedi-la uma última vez. Não foi testado com o jogo.",
+    "en": "The quick update should no longer be asked for again and again: it happened when your game files lack some graphics the app knows. It may ask one last time. Not tested with the game."
    },
    "reports": [
     3859,

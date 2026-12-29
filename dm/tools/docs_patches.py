@@ -630,6 +630,7 @@ _TSB_CHECK = ("a check, not a fix and no repair: the rewriter's Unity 2018 Threa
               "and the profile's `rule unity_tsb <count>` row only makes a rewrite where it changes fewer loads than the cut rows it listed until 2026-12-07 a [RED] line")
 _NIER = {'class': 'enhance', 'why': '60 fps and its dynamic-resolution floor: the console runs it at 30'}
 PATCH_LEDGER = [   # (title ID, the BINDING entry's 'what', entry {'class', 'why'[, 'retire': a repair's only]})
+    ('0100C3601518C000', 'Stack frames of an odd size rounded up to 16 bytes', {'class': 'repair', 'why': "Android's kernel raises SIGBUS at a store with sp 8 bytes off, which the Switch runs (untested here)", 'retire': 'the rewriter rounds such frames in every module'}),
     ('01007E700DBF6000', "the targets of main's jump table at +0x1c58cac", {'class': 'repair', 'why': "the rewriter has no form for this dispatch, so the profile names its five targets (from peanuts-native #1028; untested here)", 'retire': 'the rewriter reads the dispatch by itself'}),
     ('0100E5600EE8E000', "the loading screen's idle thread looks every 4 ms, not every 1", {'class': 'enhance', 'why': "fewer wake-ups for a thread that only waits (from nx2android #926; untested here)"}),
     ('01000BF0152FA000', 'the shop is never there', {'class': 'repair', 'why': 'the host has no stand-in for the online shop object the game asks and closes (from peanuts-kits; untested here)', 'retire': 'nn::ec::ShopServiceAccessor answers offline in the host'}),

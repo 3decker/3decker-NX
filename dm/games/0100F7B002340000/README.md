@@ -82,3 +82,11 @@ an address but text (`NAME0`, `FILE_PAT`): the block had already been handed out
   1.9.2 a rule this game's `patches.py` named did it for its `main` alone.
 - **Open:** not seen here (the crash never came on the Galaxy Z Fold6), so the players' next reports decide.
   #1899 and #1960 (a jump to a wild address on the main thread) may be the same damage or something else.
+
+## 3decker-NX: stutter on Mali phones when textures are made (being tested)
+
+Report #3752: 520 waits for the GPU in a session, 7.8 s, 15 ms each. The counts read as a game that compresses textures on the GPU (a dispatch writes the blocks, a copy brings them into the texture). Mali phones have no such
+formats, so the copy is decoded, and until now the replay sent its work, waited for the GPU, read the blocks back and decoded them on the CPU, once for each copy. `DM_VK_MALI_BC_COPY_GPU` (on in this game;
+`0` = as before) decodes them on the GPU in the same command buffer, without the wait. In a synthetic test on a PC (17 copies written by the GPU, a software Vulkan driver) the waits go from 17 to 0 and the
+texels are the same within 1 of 255. Not tested with the game, nor on a Mali phone: how much time a frame gets back is not known, and the GPU's own work grows a little. The `replay:` part of a `[longframe]`
+line (`waits for the GPU's results`) shows whether waits are left.

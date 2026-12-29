@@ -39,6 +39,24 @@ class LongFrames(unittest.TestCase):
         self.assertEqual((r['room'], r['tlock'], r['tlreg'], r['pq']), (1.5, 2.5, 3.5, 300.0))
         self.assertEqual(longframes.cause(r), 'game waiting for the present queue')
 
+    def test_records(self):
+        """the replay's slow kinds of record, as dm/host/tests/t_rectime.c checks the hosts write them: named, and no other field reads their numbers"""
+        want = "buffer to texture copies 238.0 ms (17), dispatches 3.4 ms (17); of the recording, waits for the GPU's results 221.0 ms (17)"
+        self.assertIn(f'replay: {want})', (REPO / 'dm/host/tests/t_rectime.c').read_text(encoding='utf-8'))
+        for plain, line in ((NEW, NEW.replace('new images 3, 8.0 ms)', f'new images 3, 8.0 ms; replay: {want})')), (OLD, OLD.replace('(its CPU 300.0)', f'(its CPU 300.0; {want})'))):
+            self.assertNotEqual(plain, line)
+            r = longframes.parse(line)
+            self.assertEqual(r.pop('records'), want)
+            self.assertEqual(r, longframes.parse(plain))
+
+    def test_records_same_file(self):
+        """the three engines hold the same vka_rectime.h, and each times its records"""
+        one = (REPO / 'dm/gfx/vk_android/vka_rectime.h').read_bytes()
+        for e in ('dm/gfx/vk_android', 'dm/gfx/vk_android_mali', 's2/dm/gfx/vk_android'):
+            self.assertEqual((REPO / e / 'vka_rectime.h').read_bytes(), one, e)
+            src = (REPO / e / 'vka_exec.c').read_text(encoding='utf-8')
+            self.assertEqual((src.count('rct_class(h.op)'), src.count('rct_add(&g_rct, rct, now_ns() - rct_t0)')), (1, 1), e)
+
     def test_old_line(self):
         r = longframes.parse(OLD)
         self.assertEqual((r['room'], r['rec'], r['rec_cpu'], r['new_n'], r['new_ms'], r['acq']), (12.5, 380.0, 300.0, 2, 3.0, 23.6))
