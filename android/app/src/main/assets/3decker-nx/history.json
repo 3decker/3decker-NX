@@ -3170,6 +3170,10 @@
    "console": "Switch 1",
    "name": "SEGA Genesis – Nintendo Switch Online"
   },
+  "0100B3F000BE2000": {
+   "console": "Switch 1",
+   "name": "POKKÉN TOURNAMENT DX"
+  },
   "0100B4001F81C000": {
    "console": "Switch 1",
    "name": "Citizen Sleeper 2: Starward Vector"
@@ -5049,6 +5053,27 @@
    },
    "reports": [
     1276
+   ]
+  },
+  {
+   "id": "2.0.4-perfil-pokk-n-tournament-dx",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100B3F000BE2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1368
    ]
   },
   {
