@@ -34,3 +34,7 @@ shader_note	Devil May Cry 5 shaders
 
 # ---- Graphics ----
 depth_mode	zero
+
+# ---- 3decker-NX ----
+option	DM_VK_PREPARE_SLOTS	Prepare the graphics calmly	Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. For Turnip drivers. The first start takes several minutes longer. Untested. Restart the game to apply	restart	value=2
+# DM_VK_PREPARE_SLOTS=2: at most two pipelines at once while the graphics are made at the start (the usual limit is 8). Off by default. See README.md, "Memory maps at the start".
