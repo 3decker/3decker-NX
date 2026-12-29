@@ -235,19 +235,14 @@ public final class ModsSection {
 
     /**
      * Whether the variant's own profile (profile.bin beside its pack: scripts/pack_android.py writes one for a build that adds a module or has its own memory
-     * numbers, and the host reads it in place of the app's, dev.peanuts.build.GenericProfile) is of another schema than this app's profile of the game: their
-     * first eight bytes, the magic and the schema version. An update of the app that changes the schema left the variant with a profile the host refuses at
+     * numbers, and the host reads it in place of the app's, dev.peanuts.build.GenericProfile) is of a schema this app's host does not read (GenericProfile.fits). An update of the app that changes the schema left the variant with a profile the host refuses at
      * the game's start ("schema version does not match"), until its mods were built again. Without a profile of its own, or without the app's to compare: no
      */
     private static boolean staleProfile(android.content.Context c, String titleId, File variantPack) {
         File own = new File(variantPack, "profile.bin");
         if (!own.isFile()) return false;
-        byte[] a = new byte[8], b = new byte[8];
-        try (java.io.DataInputStream x = new java.io.DataInputStream(new java.io.FileInputStream(own));
-             java.io.DataInputStream y = new java.io.DataInputStream(c.getAssets().open("profiles/" + titleId + ".profile.bin"))) {
-            x.readFully(a);
-            y.readFully(b);
-            return !java.util.Arrays.equals(a, b);
+        try {
+            return !dev.peanuts.build.GenericProfile.fits(c, titleId, own, true);
         } catch (IOException e) {
             return false;
         }

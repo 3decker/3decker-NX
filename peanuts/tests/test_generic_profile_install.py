@@ -143,6 +143,16 @@ public class Check {
         boolean stopped = false;
         try { GenericProfile.envLines(c, "title", variant.toFile()); } catch (java.io.IOException e) { stopped = e.getMessage().contains("Rebuild with mods"); }
         assert stopped;
+        // one of a released version the host still reads (2.0.3's schema and size): a build with mods plays with it, the game's own pack with the app's
+        c.profile = new byte[8728]; System.arraycopy(new byte[]{'R', 'P', 'N', 'P', 1, 1, 1, 1}, 0, c.profile, 0, 8);
+        byte[] released = new byte[8712]; System.arraycopy(new byte[]{'R', 'P', 'N', 'P', 0x1a, (byte) 0xf4, (byte) 0xdb, (byte) 0x98, 6}, 0, released, 0, 9);
+        Files.write(variant.resolve("profile.bin"), released); Files.write(override, released);
+        assert Arrays.equals(Files.readAllBytes(file(GenericProfile.envLines(c, "title", variant.toFile()).get(0))), released);
+        assert Arrays.equals(Files.readAllBytes(file(GenericProfile.envLines(c, "title", pack.toFile()).get(0))), c.profile);
+        Files.write(variant.resolve("profile.bin"), Arrays.copyOf(released, 8704));   // its schema with another size
+        stopped = false;
+        try { GenericProfile.envLines(c, "title", variant.toFile()); } catch (java.io.IOException e) { stopped = true; }
+        assert stopped;
         // a pack a remote APK built keeps its build kit's play files (<pack>/kit/)
         Path built = Files.createDirectories(Path.of("built/kit"));
         byte[] own = {'P', 'N', 'R', 'P', 1, 0, 0, 0, 10}, kept = {'P', 'N', 'R', 'P', 1, 0, 0, 0, 20}, later = {'P', 'N', 'R', 'P', 2, 0, 0, 0, 30};

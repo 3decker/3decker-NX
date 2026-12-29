@@ -1,7 +1,8 @@
 // PEANUTS: the generic host's runtime game profile (one libnxhost.so for every title, -PnxGenericHost=true).
 // This struct is the binary layout `gen_runtime_profile.py` writes into each title's <id>.profile.bin (packed, no padding: every field below is read back
 // by profile_rt_load() with the same offsets, in the same order). Do not reorder or resize a field without bumping DM_PROFILE_SCHEMA_VERSION in
-// gen_runtime_profile.py and rebuilding every title's .profile.bin; a mismatched schema hash is refused at load (profile_rt_load returns an error string).
+// gen_runtime_profile.py and rebuilding every title's .profile.bin; a mismatched schema hash is refused at load (profile_rt_load returns an error string), but for the released
+// layouts of OLDER in gen_runtime_profile.py, which lack only some of the last fields.
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -118,8 +119,8 @@ typedef struct {
     uint32_t net_ipv4_literal;   // 3DECKER-NX: game.tsv net_ipv4_literal on (hle_net.c sk_gethost)
     uint32_t net_local_sockets;   // 3DECKER-NX: game.tsv net_local_sockets on (net_local.c)
     uint32_t unorm_tie_rtne;   // 3DECKER-NX: game.tsv unorm_tie_rtne on (vka_shader.c unorm_tie)
-    uint32_t movie_video_outputs;   // PEANUTS: game.tsv movie_video_outputs, 0 = the host's count (hle_movie.c)
     uint32_t ldn_device_disabled;   // 3DECKER-NX: game.tsv ldn_device_disabled on (hle_offline.c h_ldn_Init)
+    uint32_t movie_video_outputs;   // PEANUTS: game.tsv movie_video_outputs, 0 = the host's count (hle_movie.c)
     uint32_t audio_follow_off;   // PEANUTS: game.tsv audio_follow off (peanuts.c pn_as_game_off: the sound keeps its own speed)
     uint32_t nvn_own_minor;   // 3DECKER-NX: game.tsv nvn_own_minor on (hle_nvn.c nvn_api: the minor version of the game's own NVN 53, not 313)
     uint32_t vk_row_align_one;   // 3DECKER-NX: game.tsv vk_row_align_one on (vka_guest.c guest_limits)
