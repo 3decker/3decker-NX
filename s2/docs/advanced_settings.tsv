@@ -472,8 +472,8 @@ DM_SPIN_POLL	developer	Performance			text			both
 DM_SPLIT_DUMP	developer	Diagnostics			text			both							
 DM_SPLIT_FILES	developer	Diagnostics			text			both							
 DM_SPLIT_GENERIC	developer	Diagnostics			text			both							
-DM_SPLIT_HEAD_THREADS	developer	Packing			text			both							
 DM_SPLIT_HAD	internal	Packing			text			both						set by the launcher during Prepare	
+DM_SPLIT_HEAD_THREADS	developer	Packing			text			both							
 DM_SPLIT_INCOMPLETE	internal	Packing			text			both						set by the launcher during Prepare	
 DM_SPLIT_LARGE	developer	Diagnostics			text			both							
 DM_SPLIT_NVN	developer	Diagnostics			text			both							
