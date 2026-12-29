@@ -142,7 +142,7 @@ class Source(unittest.TestCase):
         self.assertIn('SaveStore.beyond(dir, SUFFIX, KEEP)', read('AutoBackup.java'))
 
     def test_update_backup_has_the_retro_consoles(self):
-        self.assertIn('new File[] {Gba.dir(c), Nds.dir(c), N64.dir(c), Nes.dir(c), Snes.dir(c), Sega.dir(c), Ps1.dir(c)}', read('UpdateSavesUi.java'))
+        self.assertIn('new File[] {Gba.dir(c), Nds.dir(c), N64.dir(c), Nes.dir(c), Snes.dir(c), Sega.dir(c), Ps1.dir(c), Dc.dir(c)}', read('UpdateSavesUi.java'))
 
         for folder in ('saves', 'states', 'resume'):   # resume: the automatic states (RetroState.auto)
             self.assertIn(f'new File(d, "{folder}")', read('UpdateSavesUi.java'))

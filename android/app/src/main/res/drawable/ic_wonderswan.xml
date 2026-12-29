@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: WonderSwan's symbol (drawn for this app: a wide handheld, its screen, two sets of four direction buttons and two round ones cut out), tinted in code; its word sits beside it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:fillType="evenOdd"
+        android:pathData="M3.500,5h17a2.500,2.500 0 0 1,2.500 2.500v9a2.500,2.500 0 0 1,-2.500 2.500h-17a2.500,2.500 0 0 1,-2.500 -2.500v-9a2.500,2.500 0 0 1,2.500 -2.500zM8.200,7.200v8h9v-8zM4.500,7h1v1h-1zM4.500,10h1v1h-1zM3,8.500h1v1h-1zM6,8.500h1v1h-1zM4.500,13h1v1h-1zM4.500,16h1v1h-1zM3,14.500h1v1h-1zM6,14.500h1v1h-1zM20.500,11.500a0.900,0.900 0 1,0 0.001,0zM19.300,14.300a0.900,0.900 0 1,0 0.001,0z" />
+</vector>

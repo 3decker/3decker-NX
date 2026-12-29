@@ -1,0 +1,36 @@
+diff --git a/libretro.c b/libretro.c
+index f1655bc..429d27d 100644
+--- a/libretro.c
++++ b/libretro.c
+@@ -1910,7 +1910,10 @@ static void check_variables(bool first_run)
+          else if (strcmp(var.value, "System Card 2 US") == 0)
+             strcpy(setting_pce_fast_cdbios, "syscard2u.pce");
+       }
++   }
+ 
++   /* 3DECKER-NX: the controller of a game can be changed while it runs */
++   {
+       {
+          char key[256];
+          int i;
+@@ -2179,6 +2182,11 @@ bool retro_load_game(const struct retro_game_info *info)
+          content_ext[sizeof(content_ext) - 1] = '\0';
+       }
+    }
++   else if (info && info->data && info->size > 0)   /* 3DECKER-NX: the bytes as they are */
++   {
++      content_data = (const uint8_t *)info->data;
++      content_size = info->size;
++   }
+    else
+    {
+       const char *ext = NULL;
+@@ -2612,7 +2620,7 @@ void retro_get_system_info(struct retro_system_info *info)
+ #define GIT_VERSION ""
+ #endif
+    info->library_version  = MEDNAFEN_CORE_VERSION GIT_VERSION;
+-   info->need_fullpath    = true;
++   info->need_fullpath    = false;   /* 3DECKER-NX: only cartridges, by their bytes */
+    info->valid_extensions = MEDNAFEN_CORE_EXTENSIONS;
+    info->block_extract    = false;
+ }
