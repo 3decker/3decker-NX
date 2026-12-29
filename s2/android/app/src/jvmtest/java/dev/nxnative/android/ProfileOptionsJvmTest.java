@@ -67,6 +67,19 @@ public final class ProfileOptionsJvmTest {
         List<String> env = Profile.buildOptionsEnv(m, enabled::contains);
         check(env.equals(List.of("DM_OOT_MAX_RESOLUTION=1", "DM_OOT_TEXTURE_POOL_X2=1", "DM_OOT_FPS_UNLOCK=1")), "selected options env: " + env);
 
+        // Option groups: one member at most, an unknown token ignored, the warning kept
+        List<Profile.Option> gr = Profile.parseOptions("DM_G_A|Half|Half of it|settings||||group=size;DM_G_B|None|None of it|settings||||x=1|group=size;DM_G_C|Alone|By itself|settings|||");
+        check(gr.size() == 3 && gr.get(0).group.equals("size") && gr.get(1).group.equals("size") && gr.get(2).group.isEmpty() && gr.get(0).value.equals("1"), "group parsed");
+        check(gr.get(0).toString().endsWith("|settings|group=size") && !gr.get(0).equals(gr.get(1)), "group encoded");
+        check(Profile.groupMembers(gr, "size").size() == 2 && Profile.groupMembers(gr, "").isEmpty() && Profile.groupMembers(gr, "other").isEmpty(), "members");
+        check(Profile.buildOptionsEnv(gr, e -> false).isEmpty(), "no member on: nothing passed");
+        check(Profile.buildOptionsEnv(gr, e -> true).equals(List.of("DM_G_A=1", "DM_G_C=1")), "at most one member of a group");
+        check(Profile.buildOptionsEnv(gr, "DM_G_B"::equals).equals(List.of("DM_G_B=1")), "the chosen member");
+        check(Profile.groupChoice(gr, "size", e -> false) == null && Profile.groupChoice(gr, "size", "DM_G_B"::equals) == gr.get(1), "the group's choice");
+        List<Profile.OptionGroup> og = Profile.parseOptionGroups("size|Shadows|How large|;event|Event|One event|It changes the save");
+        check(og.size() == 2 && og.get(0).warning.isEmpty() && og.get(1).label.equals("Event") && og.get(1).warning.equals("It changes the save"), "groups parsed");
+        check(Profile.parseOptionGroups(null).isEmpty() && Profile.parseOptionGroups("").isEmpty() && Profile.parseOptionGroups("size|Shadows").isEmpty(), "no groups");
+
         // Profile.parse integration
         String line = "0400486024DEC000\tThe Legend of Zelda: Ocarina of Time\t22852\tabcdef012345\t131072 main=aa\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t1\t" + multi;
         List<Profile> profiles = Profile.parse(line);

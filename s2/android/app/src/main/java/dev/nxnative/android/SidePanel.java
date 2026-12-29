@@ -1175,6 +1175,7 @@ final class SidePanel extends FrameLayout {
         if (prof != null && !prof.options.isEmpty()) {
             for (Profile.Option opt : prof.options) {
                 if (opt.live || opt.settingsOnly) continue;   // a settings-only option is the launcher's Game options alone
+                if (!opt.group.isEmpty()) continue;   // 3DECKER-NX: an option group too
                 android.widget.CheckBox cb = new android.widget.CheckBox(act);
                 cb.setText(opt.label);
                 Profile.Option source = Profile.findImpliedBy(prof.options, opt, env -> Prefs.gameOption(act, game(), env));

@@ -67,6 +67,14 @@ class OptionTsv(unittest.TestCase):
         self.assertIn("optionsOf(g)", gradle)
         self.assertIn("implies=", gradle)
         self.assertIn("needs=", gradle)
+        self.assertIn("'group=' + group", gradle)
+        self.assertIn('optionGroupsOf(g)].join(', gradle)   # the last column (Profile.parse c[35])
+
+    def test_a_group_asks_before_a_warned_choice(self):
+        ui = (REPO / 'android/app/src/main/java/dev/nxnative/android/GameSettings.java').read_text(encoding='utf-8')
+        body = ui[ui.index('private static void optionGroup('):]; body = body[:body.index('\n    }\n')]
+        self.assertLess(body.index('grp.warning.isEmpty()'), body.index('setMessage(grp.warning)'))
+        self.assertIn('(y, z) -> keep.run()', body)   # only the dialog's yes keeps the choice
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')

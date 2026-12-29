@@ -602,7 +602,13 @@ final class GameSettings {
                 }
             };
 
+            java.util.Set<String> groupsShown = new java.util.HashSet<>();   // 3DECKER-NX: option groups
             for (Profile.Option opt : prof.options) {
+                Profile.OptionGroup grp = prof.optionGroup(opt.group);
+                if (grp != null) {   // one row at its first member's place
+                    if (groupsShown.add(grp.name)) options.add(optionGroupRow(a, g, prof, grp, again));
+                    continue;
+                }
                 if (turnip8xx && opt.env.equals("DM_VK_OCCLUSION") && opt.value.equals("0")) continue;
                 Ui.Setting setting = new Ui.Setting(a, optionIcon(opt.env), opt.label, null)
                         .toggle(a, Prefs.gameOption(a, id, opt.env), (button, checked) -> {
@@ -929,6 +935,28 @@ final class GameSettings {
         System.arraycopy(names, 0, labels, 1, names.length);
         new PadFocus.Builder(a).setTitle(title + " · " + g.name).setSingleChoiceItems(labels, checked + 1, (x, w) -> { picked.accept(w - 1); x.dismiss(); done.run(); })
                 .setNegativeButton(Tx.s(R.string.common_cancel), null).show();
+    }
+
+    // 3DECKER-NX: an option group's row (game.tsv option_group): its label, the choice as the value and what it does under it; a list as the frame rate cap's, at the next start
+    private static Ui.Setting optionGroupRow(MainActivity a, Game g, Profile prof, Profile.OptionGroup grp, Runnable again) {
+        Profile.Option cur = Profile.groupChoice(prof.options, grp.name, env -> Prefs.gameOption(a, g.titleId, env));
+        return new Ui.Setting(a, "🎚️", grp.label, v -> optionGroup(a, g, prof, grp, again)).chevron(a)
+                .value(cur == null ? Tx.s(R.string.game_the_game_s_own) : cur.label).note(cur == null ? grp.description : cur.description);
+    }
+
+    private static void optionGroup(MainActivity a, Game g, Profile prof, Profile.OptionGroup grp, Runnable done) {
+        java.util.List<Profile.Option> members = Profile.groupMembers(prof.options, grp.name);
+        Profile.Option cur = Profile.groupChoice(prof.options, grp.name, env -> Prefs.gameOption(a, g.titleId, env));
+        String[] labels = new String[members.size() + 1];
+        labels[0] = Tx.s(R.string.game_the_game_s_own);
+        for (int k = 0; k < members.size(); k++) labels[k + 1] = members.get(k).label;
+        new PadFocus.Builder(a).setTitle(grp.label).setSingleChoiceItems(labels, 1 + members.indexOf(cur), (x, w) -> {
+            x.dismiss();
+            Runnable keep = () -> { Prefs.gameOptionGroup(a, g.titleId, grp.name, w == 0 ? null : members.get(w - 1).env); done.run(); };
+            if (w == 0 || grp.warning.isEmpty() || members.get(w - 1) == cur) { keep.run(); return; }
+            new PadFocus.Builder(a).setTitle(grp.label).setMessage(grp.warning)   // the list's choice stays as it was unless the player says yes
+                    .setPositiveButton(Tx.s(R.string.settings_turn_on), (y, z) -> keep.run()).setNegativeButton(Tx.s(R.string.common_cancel), null).show();
+        }).setNegativeButton(Tx.s(R.string.common_cancel), null).show();
     }
 
     private static void radio(MainActivity a, String title, String[] labels, int checked, java.util.function.IntConsumer picked) {

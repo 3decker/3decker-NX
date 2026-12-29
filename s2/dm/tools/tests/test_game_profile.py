@@ -329,5 +329,28 @@ class CoreMask(unittest.TestCase):   # core_mask: GetInfo(CoreMask), cores 0-2 w
             self.assertNotEqual(rc, 0, rows)
 
 
+
+class OptionGroups(unittest.TestCase):   # 3DECKER-NX: option_group rows and group=<name> (one choice of a list)
+    def rows(self, a='settings group=draw', b='settings group=draw', more=''):
+        return f'option_group\tdraw\tDraw distance\tHow far detail reaches.\noption\tDM_A\tHigh\tFar.\t{a}\noption\tDM_B\tUltra\tFarther.\t{b}\n{more}'
+
+    def test_valid(self):
+        self.assertEqual(header(self.rows()), (0, ''))
+        self.assertEqual(header(self.rows().replace('reaches.', 'reaches.\tIt changes the save.')), (0, ''))
+
+    def test_rejected(self):
+        for rows, msg in ((self.rows(a='settings group=other'), 'without an option_group row'),
+                          (self.rows(a='live group=draw'), 'must be a restart option'),
+                          (self.rows(a='settings group=draw implies=DM_X'), 'must be a restart option'),
+                          (self.rows(b='settings'), 'needs at least two options'),
+                          (self.rows(more='option_group\tdraw\tAgain\tAgain.\n'), 'option_group takes'),
+                          (self.rows(more='option\tDM_C\tC\tC.\trestart implies=DM_A\n'), 'a member of group'),
+                          (self.rows(a='settings group=Draw'), 'option group takes')):
+            with self.subTest(msg=msg):
+                rc, out = header(rows)
+                self.assertNotEqual(rc, 0)
+                self.assertIn(msg, out)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -478,7 +478,7 @@ def header(g, runtime=False):
         occlusion.append(row[0])
     for r in g.values('option'):
         if len(r) < 3 or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', r[0]) or not r[1].strip() or not r[2].strip():
-            sys.exit(f'{g.id}: option takes <ENV name> <label> <one-line description> [restart|live|settings] [implies=<ENV>] [needs=<marker>] [value=<v>]: {r}')
+            sys.exit(f'{g.id}: option takes <ENV name> <label> <one-line description> [restart|live|settings] [implies=<ENV>] [needs=<marker>] [value=<v>] [group=<name>]: {r}')
         for col in r[3:]:
             for tok in col.split():
                 if tok in ('restart', 'live', 'settings'):
@@ -494,8 +494,27 @@ def header(g, runtime=False):
                 elif tok.startswith('value='):   # what the option sets when on (default 1): DM_VK_CHUNK=96, DM_MEM_FILEBACK_KINDS=shader,texture
                     if not re.fullmatch(r'[A-Za-z0-9_.,-]+', tok.split('=', 1)[1]):
                         sys.exit(f'{g.id}: option value takes letters, digits and . , - _: {tok}')
+                elif tok.startswith('group='):   # 3DECKER-NX: option groups (below)
+                    if not re.fullmatch(r'[a-z0-9_]+', tok.split('=', 1)[1]):
+                        sys.exit(f'{g.id}: option group takes an option_group name ([a-z0-9_]): {tok}')
                 else:
-                    sys.exit(f'{g.id}: option unknown attribute (expected restart|live|settings, implies=<ENV>, needs=<marker>, value=<v>): {tok}')
+                    sys.exit(f'{g.id}: option unknown attribute (expected restart|live|settings, implies=<ENV>, needs=<marker>, value=<v>, group=<name>): {tok}')
+    # 3DECKER-NX: option groups, as the main app's. `option_group <name> <label> <description> [<warning>]` titles the options whose row says group=<name>: Game settings shows
+    # them as one list (the game's own, then each member), so at most one is on. A member is not live and has no implies= (nothing else can turn it on)
+    def opt_attrs(r): return ' '.join(r[3:]).split()
+    option_group = {r[0]: next((t.split('=', 1)[1] for t in opt_attrs(r) if t.startswith('group=')), None) for r in g.values('option')}
+    groups = set()
+    for r in g.values('option_group'):
+        if len(r) not in (3, 4) or not re.fullmatch(r'[a-z0-9_]+', r[0]) or not all(x.strip() for x in r) or r[0] in groups:
+            sys.exit(f'{g.id}: option_group takes a unique <name> ([a-z0-9_]) <label> <one-line description> [<warning>]: {r}')
+        groups.add(r[0])
+    for r in g.values('option'):
+        grp, imp = option_group[r[0]], next((t.split('=', 1)[1] for t in opt_attrs(r) if t.startswith('implies=')), None)
+        if grp and grp not in groups: sys.exit(f'{g.id}: option {r[0]} names group {grp} without an option_group row')
+        if grp and ('live' in opt_attrs(r) or imp): sys.exit(f'{g.id}: option {r[0]} in group {grp} must be a restart option without implies=')
+        if imp and option_group.get(imp): sys.exit(f'{g.id}: option {r[0]} implies {imp}, a member of group {option_group[imp]}')
+    for name in sorted(groups):
+        if sum(v == name for v in option_group.values()) < 2: sys.exit(f'{g.id}: option_group {name} needs at least two options')
     # Shaders whose subgroup operations run as subgroups of one invocation on Qualcomm's own driver even where the device has them (vka_shader.c single_lane, one_lane_forced;
     # a workaround, Android): one key per row
     sol = []

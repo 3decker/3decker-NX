@@ -36,6 +36,7 @@ final class Profile {
     boolean vegetationDetail;
     int[] fpsProfileCaps = {};
     List<Option> options = Collections.emptyList();
+    List<OptionGroup> optionGroups = Collections.emptyList();   // 3DECKER-NX: option_group rows
     String scenes = "";   // game.tsv scene_scale rows with a scene_scale_palette, then scene_arg rows (build.gradle sceneOf): "name|label|scale|mode" or "name|label|scale|arg|arguments", ';' between them; Game settings › Resolution › Advanced › 3D scene (SceneRes.presets)
     String presets = "";   // game.tsv res_preset rows with their windows' scene_output rows (build.gradle presetsOf): "id|label|window|mode|height|outW|outH|measured", ';' between them; Game settings › Resolution (ResPresets)
     boolean steps;   // game.tsv has fps_steps rows (build.gradle stepsOf): a framework of whole fixed steps a frame, which Hold 60 fps keeps at one (Prefs.steps)
@@ -99,6 +100,7 @@ final class Profile {
         public final String implies; // env var of option implied by this option, or ""
         public final String needs;   // fixup marker required by this option (e.g. "OOT_PATCHES"), or ""
         public final String value;   // what the option sets when on (game.tsv value=; "1" without one)
+        public final String group;   // 3DECKER-NX: the option_group it belongs to (one choice of a list, at most one member on), or ""
 
         public Option(String env, String label, String description, boolean live, String implies, String needs) {
             this(env, label, description, live, implies, needs, false);
@@ -109,6 +111,11 @@ final class Profile {
         }
 
         public Option(String env, String label, String description, boolean live, String implies, String needs, boolean settingsOnly, String value) {
+            this(env, label, description, live, implies, needs, settingsOnly, value, "");
+        }
+
+        public Option(String env, String label, String description, boolean live, String implies, String needs, boolean settingsOnly, String value, String group) {
+            this.group = group != null ? group : "";
             this.value = value != null && !value.isEmpty() ? value : "1";
             this.env = env != null ? env : "";
             this.label = label != null ? label : "";
@@ -139,20 +146,61 @@ final class Profile {
             Option that = (Option) o;
             return live == that.live && settingsOnly == that.settingsOnly && env.equals(that.env) && label.equals(that.label)
                     && description.equals(that.description) && implies.equals(that.implies)
-                    && needs.equals(that.needs) && value.equals(that.value);
+                    && needs.equals(that.needs) && value.equals(that.value) && group.equals(that.group);
         }
 
         @Override public int hashCode() {
-            return java.util.Objects.hash(env, label, description, live, settingsOnly, implies, needs, value);
+            return java.util.Objects.hash(env, label, description, live, settingsOnly, implies, needs, value, group);
         }
 
         @Override public String toString() {
             return env + "|" + label + "|" + description + "|" + (live ? "live" : settingsOnly ? "settings" : "restart")
-                    + (hasImplies() ? "|implies=" + implies : "") + (hasNeeds() ? "|needs=" + needs : "") + ("1".equals(value) ? "" : "|value=" + value);
+                    + (hasImplies() ? "|implies=" + implies : "") + (hasNeeds() ? "|needs=" + needs : "") + ("1".equals(value) ? "" : "|value=" + value)
+                    + (group.isEmpty() ? "" : "|group=" + group);
         }
     }
 
-    /** Parse option rows encoded as "<env>|<label>|<description>|<restart|live|settings>[|<implies>[|<needs>[|<value>]]]", ';' between them */
+    // 3DECKER-NX: option groups (game.tsv option_group <name> <label> <description> [<warning>], members' group=<name>), as the main app's: Game settings shows the members as
+    // one list, the game's own (none on) first; choosing one turns the others off (Prefs.gameOptionGroup), and the launch takes at most one. A warning is asked about
+    // before a member goes on
+    public static final class OptionGroup {
+        public final String name, label, description, warning;
+        public OptionGroup(String name, String label, String description, String warning) {
+            this.name = name; this.label = label; this.description = description; this.warning = warning;
+        }
+    }
+
+    /** Parse option_group rows encoded as "<name>|<label>|<description>[|<warning>]", ';' between them */
+    static List<OptionGroup> parseOptionGroups(String text) {
+        if (text == null || text.trim().isEmpty()) return Collections.emptyList();
+        List<OptionGroup> out = new ArrayList<>();
+        for (String row : text.split(";")) {
+            String[] f = row.trim().split("\\|", -1);
+            if (f.length >= 3 && !f[0].trim().isEmpty()) out.add(new OptionGroup(f[0].trim(), f[1].trim(), f[2].trim(), f.length > 3 ? f[3].trim() : ""));
+        }
+        return Collections.unmodifiableList(out);
+    }
+
+    /** A group's members, in the profile's order */
+    static List<Option> groupMembers(List<Option> options, String group) {
+        List<Option> out = new ArrayList<>();
+        if (options != null && group != null && !group.isEmpty()) for (Option o : options) if (group.equals(o.group)) out.add(o);
+        return out;
+    }
+
+    /** The group's member that is on (the first, should stored settings have more), or null for the game's own */
+    static Option groupChoice(List<Option> options, String group, java.util.function.Predicate<String> isOptionOn) {
+        for (Option o : groupMembers(options, group)) if (isOptionOn.test(o.env)) return o;
+        return null;
+    }
+
+    /** The group of that name, or null */
+    OptionGroup optionGroup(String name) {
+        for (OptionGroup g : optionGroups) if (g.name.equals(name)) return g;
+        return null;
+    }
+
+    /** Parse option rows encoded as "<env>|<label>|<description>|<restart|live|settings>[|<implies>[|<needs>[|<value>[|group=<name>]]]]", ';' between them */
     static List<Option> parseOptions(String text) {
         if (text == null || text.trim().isEmpty()) return Collections.emptyList();
         List<Option> out = new ArrayList<>();
@@ -166,7 +214,9 @@ final class Profile {
                 String implies = f.length > 4 ? f[4].trim() : "";
                 String needs = f.length > 5 ? f[5].trim() : "";
                 String value = f.length > 6 ? f[6].trim() : "";
-                out.add(new Option(f[0].trim(), f[1].trim(), f[2].trim(), live, implies, needs, settingsOnly, value));
+                String group = "";   // from the 8th field on, <key>=<value> tokens written only when set; a key this build does not know is ignored
+                for (int k = 7; k < f.length; k++) if (f[k].trim().startsWith("group=")) group = f[k].trim().substring("group=".length()).trim();
+                out.add(new Option(f[0].trim(), f[1].trim(), f[2].trim(), live, implies, needs, settingsOnly, value, group));
             }
         }
         return Collections.unmodifiableList(out);
@@ -189,6 +239,7 @@ final class Profile {
         if (options == null || options.isEmpty()) return env;
         for (Option opt : options) {
             boolean on = isOptionOn.test(opt.env) || findImpliedBy(options, opt, isOptionOn) != null;
+            if (!opt.group.isEmpty()) on = groupChoice(options, opt.group, isOptionOn) == opt;   // 3DECKER-NX: one member of a group at most
             if (on) env.add(opt.envLine());
         }
         return env;
@@ -566,6 +617,7 @@ final class Profile {
             p.handheld = c.length > 31 && c[31].equals("1");
             p.texSoft = c.length > 33 && c[33].equals("1");
             p.ramSaver = c.length > 34 && c[34].equals("1");
+            p.optionGroups = parseOptionGroups(c.length > 35 ? c[35] : "");
             if (c.length > 32 && !c[32].isEmpty()) {
                 p.fpsProfileCaps = java.util.Arrays.stream(c[32].split(" +")).mapToInt(Integer::parseInt).toArray();
             }

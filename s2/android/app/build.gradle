@@ -169,17 +169,21 @@ def optionsOf = { String game ->
         def implies = ''
         def needs = ''
         def value = ''
+        def group = ''   // 3DECKER-NX: option groups
         if (c.size() > 4) {
             c.drop(4).collectMany { it.trim().split(/\s+/) as List }.each { tok ->
                 if (tok == 'restart' || tok == 'live' || tok == 'settings') mode = tok
                 else if (tok.startsWith('implies=')) implies = tok.substring('implies='.length()).trim()
                 else if (tok.startsWith('needs=')) needs = tok.substring('needs='.length()).trim()
                 else if (tok.startsWith('value=')) value = tok.substring('value='.length()).trim()
+                else if (tok.startsWith('group=')) group = tok.substring('group='.length()).trim()   // 3DECKER-NX
             }
         }
-        [env, label, desc, mode, implies, needs, value].collect { it.replaceAll(/[\t\n\\"]/, ' ').replaceAll(/[;|]/, ',').trim() }.join('|')
+        ([env, label, desc, mode, implies, needs, value] + (group ? ['group=' + group] : [])).collect { it.replaceAll(/[\t\n\\"]/, ' ').replaceAll(/[;|]/, ',').trim() }.join('|')
     }.join(';')
 }
+// 3DECKER-NX: option groups (game.tsv option_group rows: "<name>|<label>|<description>|<warning>", ';' between them: Profile.optionGroups, the last column)
+def optionGroupsOf = { String game -> tsvRows(game, 'option_group').findAll { it.size() > 3 }.collect { c -> (c[1..3] + (c.size() > 4 ? [c[4]] : [''])).collect { it.trim().replaceAll(/[\t\n\\"]/, ' ').replaceAll(/[;|]/, ',') }.join('|') }.join(';') }
 // The 3D scene choices for Advanced (or 3D scene): the overlays (game.tsv scene_scale rows, only with a scene_scale_palette row: dm/tools/scene_res.py), "<name>|<label>|<scale>|<mode>",
 // then the game arguments (scene_arg rows: dm/games/game.py scene_args checks them), "<name>|<label>|<scale or ->|arg|<arguments with {s} replaced>"; ';' between them (Profile.scenes, SceneRes)
 def sceneOf = { String game ->
@@ -270,7 +274,7 @@ def nxFpsPlans = (new File(repo, 'dm/games').listFiles() ?: []).findAll { it.isD
     def g = d.name
     [g, fpsProfileCapsOf(g), tsvRows(g, 'fps_plan').collect { it[1..-1]*.trim().join(',') }.join(';'), tsvRows(g, 'fps_memory').collect { it[1..-1]*.trim().join(',') }.join(';')].join('\\t')
 }.join('\\n')
-def nxProfiles = nxGames.collect { g -> [g, nameOf(g).replaceAll(/[\t\n\\"]/, ' '), shaderTotalOf(g), shaderInputsOf(g), buildsOf(g), reqsOf(g), statusOf(g), deltaOf(g), stampOf(g), resolutionOf(g), romfsChecksOf(g), gpuTsOf(g), windowOf(g), decoupleOf(g), drsOf(g), fpsLimitOf(g), dlssOf(g), presentOnlyOf(g), stepsOf(g), tsvRows(g, 'mesh_vegetation_cut').isEmpty() ? '' : '1', optionsOf(g), sceneOf(g), presetsOf(g), skipLayersOf(g), recommendOf(g), variantsOf(g), presetFromOf(g), linkPlayOf(g), aspectsOf(g), timeOfDayOf(g), cheatsOf(g), handheldOf(g), fpsProfileCapsOf(g), texSoftOf(g), ramSaverOf(g)].join('\\t') }.join('\\n')
+def nxProfiles = nxGames.collect { g -> [g, nameOf(g).replaceAll(/[\t\n\\"]/, ' '), shaderTotalOf(g), shaderInputsOf(g), buildsOf(g), reqsOf(g), statusOf(g), deltaOf(g), stampOf(g), resolutionOf(g), romfsChecksOf(g), gpuTsOf(g), windowOf(g), decoupleOf(g), drsOf(g), fpsLimitOf(g), dlssOf(g), presentOnlyOf(g), stepsOf(g), tsvRows(g, 'mesh_vegetation_cut').isEmpty() ? '' : '1', optionsOf(g), sceneOf(g), presetsOf(g), skipLayersOf(g), recommendOf(g), variantsOf(g), presetFromOf(g), linkPlayOf(g), aspectsOf(g), timeOfDayOf(g), cheatsOf(g), handheldOf(g), fpsProfileCapsOf(g), texSoftOf(g), ramSaverOf(g), optionGroupsOf(g)].join('\\t') }.join('\\n')
 def lockOf = { String key -> def f = new File(repo, 'dm/gfx/tools/dmsh_chain.lock'); f.isFile() ? (f.readLines().find { it.startsWith(key + '\t') }?.split('\t')?.getAt(1) ?: 'unknown') : 'unknown' }
 // 3DECKER-NX: the older translator source this one's output is byte-identical to (dmsh_chain_same.tsv), so a job made with it is not translated again (Job.apkChanged)
 def xlateSame = { String v -> def f = new File(repo, 'dm/gfx/tools/dmsh_chain_same.tsv'); (f.isFile() ? f.readLines().find { it.startsWith(v + '\t') }?.split('\t')?.getAt(1) : null) ?: v }
