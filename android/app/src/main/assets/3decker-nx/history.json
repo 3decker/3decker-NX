@@ -1,8 +1,12 @@
 {
  "versions": [
   {
-   "version": "2.0.6",
+   "version": "2.0.7",
    "date": "-"
+  },
+  {
+   "version": "2.0.6",
+   "date": "2026-12-29"
   },
   {
    "version": "2.0.5",
@@ -4609,8 +4613,8 @@
  },
  "entries": [
   {
-   "id": "2.0.6-yoshi-switch2-espera-limpieza",
-   "version": "2.0.6",
+   "id": "2.0.7-yoshi-switch2-espera-limpieza",
+   "version": "2.0.7",
    "date": "-",
    "games": [
     "0400245021D2C000"
@@ -4628,9 +4632,128 @@
    "area": "app"
   },
   {
+   "id": "2.0.7-textura-ranura-cero",
+   "version": "2.0.7",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La granja y los personajes ya no deberían verse borrosos en STORY OF SEASONS: Friends of Mineral Town: la app no leía una textura que el juego usa para saber qué queda enfocado. Puede ayudar a otros juegos con el mismo problema. En prueba.",
+    "pt": "A fazenda e os personagens não devem mais aparecer borrados em STORY OF SEASONS: Friends of Mineral Town: o app não lia uma textura que o jogo usa para saber o que fica em foco. Pode ajudar outros jogos com o mesmo problema. Em teste.",
+    "en": "The farm and characters should no longer look blurry in STORY OF SEASONS: Friends of Mineral Town: the app did not read a texture the game uses to know what is in focus. It may help other games with the same problem. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.7-suelo-negro-primera-vez",
+   "version": "2.0.7",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El suelo de los juegos de mundo abierto, como Hogwarts Legacy, ya no debería quedar negro, entero o a cuadros, la primera vez que se juega. La app se saltaba dibujos que el juego guarda y no repite mientras preparaba sus sombreadores. En prueba.",
+    "pt": "O chão dos jogos de mundo aberto, como Hogwarts Legacy, não deve mais ficar preto, inteiro ou em quadrados, na primeira vez que se joga. O app pulava desenhos que o jogo guarda e não repete enquanto preparava seus shaders. Em teste.",
+    "en": "The ground in open world games such as Hogwarts Legacy should no longer stay black, all of it or in squares, the first time you play. The app skipped drawing that the game keeps and does not repeat while it prepared its shaders. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.7-sombreadores-juego-memoria",
+   "version": "2.0.7",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con poca memoria libre, la app deja de preparar sombreadores por adelantado durante la partida, y salta el que estaba haciendo cuando Android cerró el juego la vez anterior. Debería haber menos cierres por falta de memoria en los primeros minutos. En prueba.",
+    "pt": "Com pouca memória livre, o app para de preparar shaders antecipadamente durante a partida e pula o que estava fazendo quando o Android fechou o jogo da vez anterior. Deve haver menos fechamentos por falta de memória nos primeiros minutos. Em teste.",
+    "en": "With little free memory, the app stops preparing shaders ahead while you play, and skips the one it was making when Android closed the game the time before. There should be fewer closes for lack of memory in the first minutes. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.7-preparar-menos-memoria",
+   "version": "2.0.7",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar los sombreadores antes de jugar usa mucha menos memoria en juegos con decenas de miles de ellos: la app devuelve lo que ya no necesita mientras prepara, y no solo al final. Debería haber menos cierres a mitad de la preparación. En prueba.",
+    "pt": "Preparar os shaders antes de jogar usa muito menos memória em jogos com dezenas de milhares deles: o app devolve o que não precisa mais enquanto prepara, e não só no fim. Deve haver menos fechamentos no meio da preparação. Em teste.",
+    "en": "Preparing shaders before you play uses much less memory in games with tens of thousands of them: the app gives back what it no longer needs while it prepares, not only at the end. There should be fewer closes halfway through. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.7-importar-carpeta-copias",
+   "version": "2.0.7",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si al importar una partida eliges una carpeta con varias copias de seguridad, ahora puedes escoger cuál también en juegos de Switch 2, y la carpeta entera nunca se importa como si fuera la partida (eso podía cerrar Mario Kart World). Tu partida actual se copia antes, como siempre.",
+    "pt": "Se ao importar um jogo salvo você escolher uma pasta com vários backups, agora pode escolher qual também em jogos de Switch 2, e a pasta inteira nunca é importada como se fosse o jogo salvo (isso podia fechar o Mario Kart World). Seu jogo salvo atual é copiado antes, como sempre.",
+    "en": "If you pick a folder with several backups when you import a save, you can now choose which one in Switch 2 games too, and the whole folder is never imported as if it were the save (that could close Mario Kart World). Your current save is copied first, as always."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.0.7-cerrar-recientes-sin-congelar",
+   "version": "2.0.7",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al salir de un juego o cerrarlo desde las apps recientes, la app ya no debería quedarse congelada si los gráficos tardan en terminar: espera un momento y sigue. Tu partida guardada queda siempre entera: la última que el juego terminó de guardar. También en juegos de Switch 2. En prueba.",
+    "pt": "Ao sair de um jogo ou fechá-lo pelos apps recentes, o app não deve mais congelar se os gráficos demorarem a terminar: ele espera um momento e segue. Seu jogo salvo fica sempre inteiro: o último que o jogo terminou de salvar. Também em jogos de Switch 2. Em teste.",
+    "en": "When you leave a game or close it from the recent apps, the app should no longer freeze if the graphics take long to finish: it waits a moment and goes on. Your save is always whole: the last one the game finished saving. In Switch 2 games too. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.7-aviso-almacenamiento-lleno",
+   "version": "2.0.7",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si al teléfono le quedan menos de 3 GB libres, la app te avisa antes de jugar (una vez al día por juego, y siempre puedes seguir). Y si un juego se cierra porque el almacenamiento estaba lleno, el aviso te lo dice. También en juegos de Switch 2.",
+    "pt": "Se restarem menos de 3 GB livres no celular, o app avisa antes de jogar (uma vez por dia por jogo, e você sempre pode continuar). E se um jogo fechar porque o armazenamento estava cheio, o aviso diz isso. Também em jogos de Switch 2.",
+    "en": "If the phone has less than 3 GB free, the app tells you before you play (once a day per game, and you can always go on). And if a game closes because the storage was full, the notice says so. In Switch 2 games too."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.6-trucos-codigo-juntos",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4647,7 +4770,7 @@
   {
    "id": "2.0.6-tiempo-gpu-cuadro-correcto",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -4662,26 +4785,9 @@
    "area": "app"
   },
   {
-   "id": "2.0.6-textura-ranura-cero",
-   "version": "2.0.6",
-   "date": "-",
-   "games": [],
-   "kind": "gráficos",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "La granja y los personajes ya no deberían verse borrosos en STORY OF SEASONS: Friends of Mineral Town: la app no leía una textura que el juego usa para saber qué queda enfocado. Puede ayudar a otros juegos con el mismo problema. En prueba.",
-    "pt": "A fazenda e os personagens não devem mais aparecer borrados em STORY OF SEASONS: Friends of Mineral Town: o app não lia uma textura que o jogo usa para saber o que fica em foco. Pode ajudar outros jogos com o mesmo problema. Em teste.",
-    "en": "The farm and characters should no longer look blurry in STORY OF SEASONS: Friends of Mineral Town: the app did not read a texture the game uses to know what is in focus. It may help other games with the same problem. Being tested."
-   },
-   "area": "app"
-  },
-  {
    "id": "2.0.6-switch2-trucos-codigo",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4698,7 +4804,7 @@
   {
    "id": "2.0.6-switch2-trucos-cierre",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4713,43 +4819,9 @@
    "area": "app"
   },
   {
-   "id": "2.0.6-suelo-negro-primera-vez",
-   "version": "2.0.6",
-   "date": "-",
-   "games": [],
-   "kind": "gráficos",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "El suelo de los juegos de mundo abierto, como Hogwarts Legacy, ya no debería quedar negro, entero o a cuadros, la primera vez que se juega. La app se saltaba dibujos que el juego guarda y no repite mientras preparaba sus sombreadores. En prueba.",
-    "pt": "O chão dos jogos de mundo aberto, como Hogwarts Legacy, não deve mais ficar preto, inteiro ou em quadrados, na primeira vez que se joga. O app pulava desenhos que o jogo guarda e não repete enquanto preparava seus shaders. Em teste.",
-    "en": "The ground in open world games such as Hogwarts Legacy should no longer stay black, all of it or in squares, the first time you play. The app skipped drawing that the game keeps and does not repeat while it prepared its shaders. Being tested."
-   },
-   "area": "app"
-  },
-  {
-   "id": "2.0.6-sombreadores-juego-memoria",
-   "version": "2.0.6",
-   "date": "-",
-   "games": [],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Con poca memoria libre, la app deja de preparar sombreadores por adelantado durante la partida, y salta el que estaba haciendo cuando Android cerró el juego la vez anterior. Debería haber menos cierres por falta de memoria en los primeros minutos. En prueba.",
-    "pt": "Com pouca memória livre, o app para de preparar shaders antecipadamente durante a partida e pula o que estava fazendo quando o Android fechou o jogo da vez anterior. Deve haver menos fechamentos por falta de memória nos primeiros minutos. Em teste.",
-    "en": "With little free memory, the app stops preparing shaders ahead while you play, and skips the one it was making when Android closed the game the time before. There should be fewer closes for lack of memory in the first minutes. Being tested."
-   },
-   "area": "app"
-  },
-  {
    "id": "2.0.6-shaders-dlc-otros-juegos",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -4766,7 +4838,7 @@
   {
    "id": "2.0.6-shaders-dlc",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010074F013262000"
    ],
@@ -4785,7 +4857,7 @@
   {
    "id": "2.0.6-preparar-motivo-claro",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4800,26 +4872,9 @@
    "area": "app"
   },
   {
-   "id": "2.0.6-preparar-menos-memoria",
-   "version": "2.0.6",
-   "date": "-",
-   "games": [],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Preparar los sombreadores antes de jugar usa mucha menos memoria en juegos con decenas de miles de ellos: la app devuelve lo que ya no necesita mientras prepara, y no solo al final. Debería haber menos cierres a mitad de la preparación. En prueba.",
-    "pt": "Preparar os shaders antes de jogar usa muito menos memória em jogos com dezenas de milhares deles: o app devolve o que não precisa mais enquanto prepara, e não só no fim. Deve haver menos fechamentos no meio da preparação. Em teste.",
-    "en": "Preparing shaders before you play uses much less memory in games with tens of thousands of them: the app gives back what it no longer needs while it prepares, not only at the end. There should be fewer closes halfway through. Being tested."
-   },
-   "area": "app"
-  },
-  {
    "id": "2.0.6-nup-orden-carpetas",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4839,7 +4894,7 @@
   {
    "id": "2.0.6-memoria-alineada-unreal",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4856,7 +4911,7 @@
   {
    "id": "2.0.6-mandos-xbox-360-usb",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "controles",
    "status": "en prueba",
@@ -4873,7 +4928,7 @@
   {
    "id": "2.0.6-mando-llamadas-que-faltaban",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "010036B0034E4000"
    ],
@@ -4896,7 +4951,7 @@
   {
    "id": "2.0.6-lista-juegos-por-version",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4913,7 +4968,7 @@
   {
    "id": "2.0.6-juego-al-frente-dos-pantallas",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4928,26 +4983,9 @@
    "area": "app"
   },
   {
-   "id": "2.0.6-importar-carpeta-copias",
-   "version": "2.0.6",
-   "date": "-",
-   "games": [],
-   "kind": "arreglo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Si al importar una partida eliges una carpeta con varias copias de seguridad, ahora puedes escoger cuál también en juegos de Switch 2, y la carpeta entera nunca se importa como si fuera la partida (eso podía cerrar Mario Kart World). Tu partida actual se copia antes, como siempre.",
-    "pt": "Se ao importar um jogo salvo você escolher uma pasta com vários backups, agora pode escolher qual também em jogos de Switch 2, e a pasta inteira nunca é importada como se fosse o jogo salvo (isso podia fechar o Mario Kart World). Seu jogo salvo atual é copiado antes, como sempre.",
-    "en": "If you pick a folder with several backups when you import a save, you can now choose which one in Switch 2 games too, and the whole folder is never imported as if it were the save (that could close Mario Kart World). Your current save is copied first, as always."
-   },
-   "area": "partidas"
-  },
-  {
    "id": "2.0.6-hogwarts-switch2-sdk",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [
     "04009570209F8000"
    ],
@@ -4969,7 +5007,7 @@
   {
    "id": "2.0.6-guardar-congelado-carga",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4986,7 +5024,7 @@
   {
    "id": "2.0.6-gamecube-wii-giro-pantalla",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5003,7 +5041,7 @@
   {
    "id": "2.0.6-gamecube-wii-botones-plegable",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5020,7 +5058,7 @@
   {
    "id": "2.0.6-compartir-registro-limpio",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5035,43 +5073,9 @@
    "area": "reportes"
   },
   {
-   "id": "2.0.6-cerrar-recientes-sin-congelar",
-   "version": "2.0.6",
-   "date": "-",
-   "games": [],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Al salir de un juego o cerrarlo desde las apps recientes, la app ya no debería quedarse congelada si los gráficos tardan en terminar: espera un momento y sigue. Tu partida guardada queda siempre entera: la última que el juego terminó de guardar. También en juegos de Switch 2. En prueba.",
-    "pt": "Ao sair de um jogo ou fechá-lo pelos apps recentes, o app não deve mais congelar se os gráficos demorarem a terminar: ele espera um momento e segue. Seu jogo salvo fica sempre inteiro: o último que o jogo terminou de salvar. Também em jogos de Switch 2. Em teste.",
-    "en": "When you leave a game or close it from the recent apps, the app should no longer freeze if the graphics take long to finish: it waits a moment and goes on. Your save is always whole: the last one the game finished saving. In Switch 2 games too. Being tested."
-   },
-   "area": "app"
-  },
-  {
-   "id": "2.0.6-aviso-almacenamiento-lleno",
-   "version": "2.0.6",
-   "date": "-",
-   "games": [],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Si al teléfono le quedan menos de 3 GB libres, la app te avisa antes de jugar (una vez al día por juego, y siempre puedes seguir). Y si un juego se cierra porque el almacenamiento estaba lleno, el aviso te lo dice. También en juegos de Switch 2.",
-    "pt": "Se restarem menos de 3 GB livres no celular, o app avisa antes de jogar (uma vez por dia por jogo, e você sempre pode continuar). E se um jogo fechar porque o armazenamento estava cheio, o aviso diz isso. Também em jogos de Switch 2.",
-    "en": "If the phone has less than 3 GB free, the app tells you before you play (once a day per game, and you can always go on). And if a game closes because the storage was full, the notice says so. In Switch 2 games too."
-   },
-   "area": "app"
-  },
-  {
    "id": "2.0.6-apoyar-kofi",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5088,7 +5092,7 @@
   {
    "id": "2.0.6-ajustes-vivos-sin-cierre",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5105,7 +5109,7 @@
   {
    "id": "2.0.6-actualizacion-rapida-no-cambia-version",
    "version": "2.0.6",
-   "date": "-",
+   "date": "2026-12-29",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
