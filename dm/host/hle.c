@@ -116,7 +116,7 @@ void stubs_report(void) { LOG("stubs=%u", g_nstub); }
 // ---------- Host gate dispatch ----------
 // The rewriter replaces every svc #n / mrs cntpct with a call to dm_gate; here we remember, by gate block return point (absolute address), what it originally was.
 // Lookup: open-addressing hash, one hit (it used to do module_of + a linear compare over 110 entries on every gate call, keyed by in-module offset, which would collide across modules).
-enum { G_SVC, G_CNTPCT, G_CNTVCT, G_OBS, G_SPIN };
+enum { G_SVC, G_CNTPCT, G_CNTVCT, G_OBS, G_SPIN, G_CNT_SAVED };
 // Observation gates (inserted offline from the rewriter's OBS table): number → read-only callback; with no callback attached the gate returns after one pass in and out
 static void (*g_obs_fn[OBS_MAX])(uint64_t *regs, int param); static int g_obs_have[OBS_MAX];
 void gate_obs_set(int id, void (*fn)(uint64_t *regs, int param)) { if (id <= 0 || id >= OBS_MAX) die("observation gate number out of range %d", id); g_obs_fn[id] = fn; }
@@ -139,6 +139,7 @@ static inline unsigned gate_h(uint64_t a) { return (unsigned)(((a >> 2) * 0x9E37
 void gate_register(uint64_t ret_abs, const char *kind, int arg, uint64_t orig) {
     int k = !strcmp(kind, "svc") ? G_SVC : !strcmp(kind, "cntpct") ? G_CNTPCT : !strcmp(kind, "cntvct") ? G_CNTVCT : !strcmp(kind, "obs") ? G_OBS : !strcmp(kind, "spin") ? G_SPIN : -1;
     if (k < 0) die("unknown gate kind %s", kind);
+    if ((k == G_CNTPCT || k == G_CNTVCT) && (arg == 18 || arg == 29 || arg == 30)) k = G_CNT_SAVED;
     if (k == G_OBS) { if ((arg & 0xff) <= 0 || (arg & 0xff) >= OBS_MAX) die("observation gate number out of range %d", arg & 0xff); g_obs_have[arg & 0xff] = 1; }
     if (++g_ngate > (1 << GATE_BITS) / 4) die("gate overflow");
     unsigned i = gate_h(ret_abs);
@@ -159,6 +160,13 @@ uint64_t gate_dispatch(uint64_t ret_addr, uint64_t *regs) {
                 guest_clock_read_wait();
                 uint64_t t = guest_ticks();    // the system counter (19.2 / 31.25 MHz); original instruction mrs xN, cntpct_el0, arg = N
                 regs[g->arg] = t;
+                return t;
+            }
+            case G_CNT_SAVED: {   // entry.S skips x18 and returns through regs[30]. The gate block pops the guest's x29/x30 from its own stack.
+                guest_clock_read_wait();
+                uint64_t t = guest_ticks();
+                if (g->arg == 18) dm_slot_set(18, (void *)(uintptr_t)t);
+                else ((uint64_t *)(uintptr_t)regs[99])[g->arg - 29] = t;
                 return t;
             }
             case G_OBS: if (g_obs_fn[g->arg & 0xff]) g_obs_fn[g->arg & 0xff](regs, g->arg >> 8); return 0;   // dm_gate writes x0–x29 back: the original values, unless the callback changed one (OBS_STDALLOC_INIT)
