@@ -180,6 +180,9 @@ if (-not $head.Success) { Fail "the changelog has no '## $Version (<date>)' head
 if (Check ($head.Groups[1].Value -match 'sin publicar|unreleased') "the changelog still says '$($head.Groups[1].Value)' for ${Version}: put the release date there") { Ok "changelog: $($head.Value)" }
 cmd /c "`"$py`" -I peanuts/scripts/issue_forms.py --check 2>&1"
 $formsOk = Check ($LASTEXITCODE -ne 0) 'the issue forms are not up to date: run python peanuts/scripts/issue_forms.py and commit them'
+# 3DECKER-NX: the list of games in Settings > About > Games. Only the first project's catalog.yml writes it by itself, so here nobody noticed when it stayed behind
+cmd /c "`"$py`" -I peanuts/scripts/games_catalog.py --check 2>&1"
+if (Check ($LASTEXITCODE -ne 0) 'the game catalog is not up to date: run python peanuts/scripts/games_catalog.py --refresh and commit it') { Ok 'game catalog: up to date' }
 # 3DECKER-NX: the notes players read (docs/release-notes-template.md): no other app names, internal switch names, hashes, source file names or code
 # spans, and a summary of 500 characters at most. The changelog's entry always; the -Notes file too when publishing, before anything is built
 cmd /c "`"$py`" -I tools/release/lint_notes.py --version $Version 2>&1"

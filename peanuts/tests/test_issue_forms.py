@@ -91,6 +91,11 @@ class Catalog(unittest.TestCase):
             self.skipTest(f'out of date: {", ".join(stale)} (a game, a version or a companion changed): catalog.yml writes them on main, or '
                           'run python3 peanuts/scripts/games_catalog.py')
 
+    def test_a_release_checks_the_written_catalog(self):
+        """3DECKER-NX: catalog.yml runs only in the first project, so the release is what stops on an old catalog (this file only skips)"""
+        ps = (ROOT / 'tools/release/release.ps1').read_text(encoding='utf-8')
+        self.assertRegex(ps, r'games_catalog\.py --check 2>&1"\r?\n(?:if \()?.*Check \(\$LASTEXITCODE -ne 0\)')
+
     def test_the_table_is_every_shipped_game_in_its_order(self):
         rows = list(catalog_mod.game_rows())
         order = self.catalog['readme_order']
