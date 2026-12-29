@@ -251,6 +251,7 @@ BESIDE = {
     'tools/i18n/glossary_fr.md': "the French table's words, read by whoever corrects it",
     'tools/i18n/glossary_ko.md': "the Korean table's words, read by whoever corrects it",
     'tools/i18n/glossary_th.md': "the Thai table's words, read by whoever corrects it",
+    'tools/pc-app/DESIGN.md': "why the Windows program is a window of our own, beside its code",
     'tools/compat/team_tested.md': "the compatibility page's team table, read by its tool",
 }
 # Trees outside peanuts-docs with their own rules: the agents' and skills' prompts (.claude/), and the Switch 2 module imported whole from its own repository (s2/)
