@@ -6633,3 +6633,4 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	จากคอนโทรลเลอร์ เฉพาะการเอียง
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	คอนโทรลเลอร์นี้ไม่ส่งการเคลื่อนไหว เกมจะใช้ของเครื่องนี้ หากต้องการเอียงด้วยคอนโทรลเลอร์ ให้เปิด เอียงด้วยปุ่ม ในการตั้งค่าของเกม
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	คอนโทรลเลอร์นี้ไม่ส่งการเคลื่อนไหว หากต้องการเอียงด้วยคอนโทรลเลอร์นี้ ให้เปิด เอียงด้วยปุ่ม ในการตั้งค่าของเกม
+This controller only tilts. Games use this device's gyroscope.	คอนโทรลเลอร์นี้ตรวจจับได้เฉพาะการเอียง เกมจะใช้ไจโรสโคปของเครื่องนี้

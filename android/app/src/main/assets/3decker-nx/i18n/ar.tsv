@@ -6630,3 +6630,4 @@ Missing blocks fix	إصلاح المربعات المفقودة
 Keeps parts of the stage and the singers from turning black in some songs. Turnip only. Restart the game to apply.	يمنع أن تسودّ أجزاء من المسرح والمغنين في بعض الأغاني. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
 GPU hang fix	إصلاح تعليق GPU
 Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	يمنع توقف اللعبة بسبب تعليق GPU في بعض الأغاني. يقلل السرعة قليلًا. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
+This controller only tilts. Games use this device's gyroscope.	يد التحكم هذه تستشعر الإمالة فقط. تستخدم الألعاب جيروسكوب هذا الجهاز.

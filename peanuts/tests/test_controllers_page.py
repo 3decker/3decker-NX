@@ -21,6 +21,10 @@ PAGE = CTL / 'ControllersActivity.java'
 
 
 class Source(unittest.TestCase):
+    def test_the_motion_row_shows_its_whole_text(self):
+        self.assertIn('setting("Motion", motionLine(d), null).whole();', PAGE.read_text(encoding='utf-8'))   # what to do comes last in it: two lines cut it
+        self.assertRegex((CTL.parent / 'ui/PUi.java').read_text(encoding='utf-8'), r'public Setting whole\(\) \{ value\.setMaxLines\(Integer\.MAX_VALUE\); value\.setEllipsize\(null\);')
+
     def test_settings_has_one_way_in(self):
         main = (NX / 'MainActivity.java').read_text(encoding='utf-8')
         self.assertIn('"Controllers", v -> dev.peanuts.controllers.ControllersActivity.open(this)', main)
