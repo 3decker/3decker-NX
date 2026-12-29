@@ -879,7 +879,7 @@ DM_VK_VIN_SKIP	developer	Graphics			text			both
 DM_VK_VS_NOCLIP	developer	Diagnostics			text			both						
 DM_VK_VS_NOPAD	developer	Diagnostics			text			both						
 DM_VK_VWIN	developer	Graphics			text			both						
-DM_VK_VWIN_SEG	developer	Graphics			text			1						
+DM_VK_VWIN_SEG	developer	Graphics			text		1	both						
 DM_VK_WB_LOG	developer	Diagnostics			text			both						
 DM_VK_WB_MALI_SYNC	developer	Graphics			text			both						
 DM_VK_WORKER	developer	Graphics			text			both						
