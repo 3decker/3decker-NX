@@ -57,12 +57,14 @@ final class GcRotation {
 
     private void resume() {
         motion.resume();
+        GcButtonPlaces.watch(a, true);
         tries = 0;
         apply();
     }
 
     private void pause() {
         motion.pause();
+        GcButtonPlaces.watch(a, false);
         ui.removeCallbacksAndMessages(null);
         if (!set) return;
         set = false;

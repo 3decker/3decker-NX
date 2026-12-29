@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En GameCube y Wii los botones táctiles ya deberían quedar en su sitio en las dos pantallas de un teléfono plegable: antes, al abrirlo o cerrarlo, algunos quedaban fuera de la pantalla o unos encima de otros. Si moviste botones a mano, se conservan en la pantalla donde lo hiciste. En prueba.
+pt	No GameCube e no Wii os botões de toque já devem ficar no lugar nas duas telas de um telefone dobrável: antes, ao abrir ou fechar, alguns ficavam fora da tela ou um em cima do outro. Se você moveu botões à mão, eles são mantidos na tela em que fez isso. Em teste.
+en	In GameCube and Wii games the touch buttons should now stay in place on both screens of a foldable phone: before, some ended up off the screen or over each other when you opened or closed it. Buttons you moved by hand are kept for the screen you did it on. Being tested.
+source	GcButtons, GcButtonPlaces; GcButtonsJvmTest, not run on a phone
