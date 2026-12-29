@@ -36,21 +36,22 @@
 #define ENC_ID(f) E_##f,
 enum { E_WRAP = 0, E_CALL, ENC_FNS(ENC_ID) E_N };
 #define ENC_REAL(f) PFN_##f f;
-// 3DECKER-NX: what each thread writes is on cache lines of its own (128 bytes: the lines some cores fetch in pairs). As single variables they lay where the linker put them: in a release
-// build g_running, stored by the encoder twice a call, shared its line with g_batch, read by the replay thread at every call, and the replay thread's g_ph shared one with
-// the encoder's g_tail and the last entry points; so each call of one thread took the line from the other's core, ~10,000-60,000 times a frame
-#define ENC_LINE __attribute__((aligned(128)))
-#define ENC_OWN_LINES(v) _Static_assert(sizeof(v) % 128 == 0 && _Alignof(__typeof__(v)) == 128, "on lines of its own")
-static struct ENC_LINE { ENC_FNS(ENC_REAL) uint8_t *ring; int up; } R;   // the driver's entry points; written before the encoder's first call, then only read
-ENC_OWN_LINES(R);
+static struct { ENC_FNS(ENC_REAL) } R __attribute__((aligned(128)));   // the driver's entry points (3DECKER-NX: aligned: the last ones' line held the other thread's variables)
 
 enum { RING = 8 << 20 };   // bytes; a frame's ~8,000 draws make ~2 MB of calls
 // Room past the ring's end that no record uses: Qualcomm's driver reads past the end of a call's arrays (vkCmdBindVertexBuffers2's, in pieces wider
 // than one binding's 8 bytes), so a record that ended at the ring's end had it read the page after the allocation: SIGSEGV in vulkan.adreno.so on this
 // thread, the fault address the ring's end. Zeroed, so such a read finds the same bytes in every run
 enum { RING_ROOM = 4096 };
-#define g_ring R.ring
-#define g_up R.up                          // 1 thread running, -1 failed
+// 3DECKER-NX: what each thread writes is on cache lines of its own (128 bytes: the lines some cores fetch in pairs). As single variables they lay where the linker put them: in a release
+// build g_running, stored by the encoder twice a call, shared its line with g_batch, read by the replay thread at every call, and the replay thread's g_ph shared one with
+// the encoder's g_tail and the last entry points; so the threads kept taking those lines from each other's core, at nearly every call of a frame's thousands
+#define ENC_LINE __attribute__((aligned(128)))
+#define ENC_OWN_LINES(v) _Static_assert(sizeof(v) % 128 == 0 && _Alignof(__typeof__(v)) == 128, "on lines of its own")
+// Written before the encoder's first call, then only read: the ring; up: 1 thread running, -1 failed
+static struct ENC_LINE { uint8_t *ring; int up; } g_rd; ENC_OWN_LINES(g_rd);
+#define g_ring g_rd.ring
+#define g_up g_rd.up
 // The replay thread's: ph its head (published at each call's end), pub the head published last, ecb the command buffer whose calls are deferred (NULL: none), statistics
 static struct ENC_LINE { uint64_t ph, pub, n_calls, n_total, n_direct, n_waits, wait_ns; _Atomic(VkCommandBuffer) ecb; uint32_t batch; } g_prod = {.batch = 4096};
 ENC_OWN_LINES(g_prod);
@@ -466,7 +467,7 @@ void vka_perf_thread(int nice);
 // store-release, a full fence and a load: after each of the ~60,000 calls of a heavy frame the fence waited for the driver's stores of that call to drain. The replay thread
 // needs the tail only for room in the 8 MB ring and at its syncs
 static _Atomic uint32_t g_tail_every = 16384;
-// Where the encoder's time goes (the pace line, vka_enc_pace): one call in 16 timed by its kind (the virtual counter), and every call counted. Written by the encoder thread only
+// Where the encoder's time goes (the pace line, vka_enc_pace; g_kn, g_kt, g_ktn): one call in 16 timed by its kind (the virtual counter), and every call counted
 static _Atomic int g_enc_tid;
 int vka_enc_tid(void) { return atomic_load_explicit(&g_enc_tid, memory_order_relaxed); }
 static inline uint64_t enc_cnt(void) { uint64_t v; __asm__ volatile("mrs %0, cntvct_el0" : "=r"(v)); return v; }
