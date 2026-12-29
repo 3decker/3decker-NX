@@ -6743,3 +6743,5 @@ Game, title ID or version (2.0.4)	لعبة أو معرّفها أو إصدار (
 added in {}	أُضيفت في {}
 added in 1.4.0 or earlier	أُضيفت في 1.4.0 أو قبله
 No game was added in that version.	لم تُضف أي لعبة في ذلك الإصدار.
+Join a world hosted in Recompia on a PC on the same Wi-Fi. Enter the host's IPv4 address.	انضم إلى عالم مستضاف في Recompia على كمبيوتر على شبكة Wi-Fi نفسها. أدخل عنوان IPv4 للمضيف.
+Enter the PC's address on this Wi-Fi: it starts with 192.168, 10 or 172.16 to 172.31.	أدخل عنوان الكمبيوتر على شبكة Wi-Fi هذه: يبدأ بـ 192.168 أو 10 أو من 172.16 إلى 172.31.

@@ -28,7 +28,7 @@ public final class LinkPlay {
         return get(c, "code_" + get(c, "friend", id), id);
     }
     private static boolean internet(Context c, String id) {
-        return p(c).getBoolean(k("internet", id), !room(c, id).isEmpty());
+        return LinkPlayConfig.INTERNET && p(c).getBoolean(k("internet", id), !room(c, id).isEmpty());
     }
 
     public static List<String> env(Context c, String id) {
@@ -57,7 +57,8 @@ public final class LinkPlay {
     private static void visit(MainActivity a, Game g, Runnable done) {
         String id = g.titleId;
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
-        box.text("Join a world hosted in Recompia on a PC. Enter the host's IPv4 address and, for Internet / Tailscale, its room code.");
+        box.text(LinkPlayConfig.INTERNET ? "Join a world hosted in Recompia on a PC. Enter the host's IPv4 address and, for Internet / Tailscale, its room code."
+                : "Join a world hosted in Recompia on a PC on the same Wi-Fi. Enter the host's IPv4 address.");
         EditText addr = new EditText(a);
         addr.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         addr.setSingleLine(true);
@@ -68,8 +69,8 @@ public final class LinkPlay {
         CheckBox inet = new CheckBox(a);
         inet.setText("Internet / Tailscale");
         inet.setChecked(internet(a, id));
-        box.group(inet);
-        box.note("Use the same Internet setting as the PC host. A room code is required when this is on.");
+        if (LinkPlayConfig.INTERNET) box.group(inet);
+        if (LinkPlayConfig.INTERNET) box.note("Use the same Internet setting as the PC host. A room code is required when this is on.");
         EditText code = new EditText(a);
         code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         code.setSingleLine(true);
@@ -78,7 +79,7 @@ public final class LinkPlay {
         code.setText(room(a, id));
         code.setEnabled(inet.isChecked());
         inet.setOnCheckedChangeListener((v, on) -> { code.setEnabled(on); code.setError(null); addr.setError(null); });
-        box.group(code);
+        if (LinkPlayConfig.INTERNET) box.group(code);
         box.note("Saved for next time, including when Link Play is off. Applies at the game's next start. In the game: PC > Link Play > Local connection > Visit.");
         AlertDialog d = Ui.sheet(a, "Join PC host", box).setPositiveButton("Save", null).setNegativeButton("Cancel", null).create();
         d.setOnShowListener(ignored -> d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
@@ -89,9 +90,9 @@ public final class LinkPlay {
             if (inet.isChecked() && normalizedCode == null) {
                 code.setError("Enter the host's 16-letter/digit room code."); code.requestFocus(); return;
             }
-            boolean saved = p(a).edit().putString(k("addr", id), LinkPlayConfig.address(address))
-                    .putString(k("room", id), normalizedCode != null ? normalizedCode : rawCode.trim())
-                    .putBoolean(k("internet", id), inet.isChecked()).putString(k("mode", id), "visit").commit();
+            SharedPreferences.Editor e = p(a).edit().putString(k("addr", id), LinkPlayConfig.address(address)).putString(k("mode", id), "visit");
+            if (LinkPlayConfig.INTERNET) e.putString(k("room", id), normalizedCode != null ? normalizedCode : rawCode.trim()).putBoolean(k("internet", id), inet.isChecked());
+            boolean saved = e.commit();
             if (!saved) { dev.peanuts.ui.Toasts.makeText(a, "Could not save Link Play settings.", Toast.LENGTH_LONG).show(); return; }
             d.dismiss();
             done.run();

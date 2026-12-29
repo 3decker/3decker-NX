@@ -6746,3 +6746,5 @@ Game, title ID or version (2.0.4)	게임, 타이틀 ID 또는 버전(2.0.4)
 added in {}	{}에 추가됨
 added in 1.4.0 or earlier	1.4.0 또는 그 이전에 추가됨
 No game was added in that version.	그 버전에 추가된 게임이 없어요.
+Join a world hosted in Recompia on a PC on the same Wi-Fi. Enter the host's IPv4 address.	같은 Wi-Fi에 있는 PC의 Recompia에서 호스트한 월드에 참가해요. 호스트의 IPv4 주소를 입력하세요.
+Enter the PC's address on this Wi-Fi: it starts with 192.168, 10 or 172.16 to 172.31.	이 Wi-Fi에서 쓰는 PC 주소를 입력하세요. 192.168, 10 또는 172.16~172.31로 시작해요.
