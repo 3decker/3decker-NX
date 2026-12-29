@@ -660,6 +660,7 @@ DM_VK_ONE_LANE_ZERO	advanced	Graphics	Sunlight fix (Mali)	Sunlit places turn whi
 DM_VK_OQ_SPLIT_PASS	developer	Diagnostics			text		0	both						
 DM_VK_OQ_SYSMEM	developer	Diagnostics			text			both						
 DM_VK_OVERLAY	developer	Graphics			text			both						
+DM_VK_PACE_LATE_GRID	developer	Performance			text			both						
 DM_VK_PACE_LOG	developer	Diagnostics			text			both						
 DM_VK_PACE_PANEL	developer	Performance			text			both						
 DM_VK_PACE_POWER	developer	Diagnostics			text			both						

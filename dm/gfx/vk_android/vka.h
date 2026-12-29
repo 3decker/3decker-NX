@@ -201,6 +201,8 @@ uint64_t vka_fence_next(void);                      // reserve the next fence va
 uint64_t vka_exec_cur_fence(void);   // replay thread only: the fence of the submission being recorded (vka_exec.c, vka_retire.h)
 uint64_t vka_fence_last(void);                      // the last fence reserved (its submission may still be recording on another thread)
 uint64_t vka_fence_queued(void);                    // the last fence handed to the queue: the most a submission (the present's) may wait for without a wait-before-signal on its own queue
+void vka_fence_queue(uint64_t signal);              // 3DECKER-NX: signal was handed to the queue (under qmu)
+uint64_t vka_fence_queued_at(uint64_t fence);       // 3DECKER-NX: when (ns; 0 = not yet, or not known any more)
 // The replay (vka_exec.c), entered by the replay worker (vka_worker.c) or inline by the mtl_* calls of the submitting thread
 void vka_rp_sub_begin(uint64_t reserved);   // PEANUTS: the worker's fence, or zero for an inline submission that reserves at commit
 void vka_rp_sub_cont(int on);   // the next vka_rp_sub_begin goes on with a submission cut at a GPU wait (vka_worker.c): its texture work was done at its first part

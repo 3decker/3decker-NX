@@ -736,6 +736,19 @@ VkResult vka_host_signal(VkSemaphore s, uint64_t v) {
 }
 
 static VkResult submit_x(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, const VkSemaphore *wait, const uint64_t *wait_vals, const VkPipelineStageFlags *stages, VkSemaphore bin_signal, VkFence fence);
+// 3DECKER-NX: the last fence handed to the queue (under V.qmu), and when, for the last FQ_N fences: a game's wait on one is split into the replay's part and the GPU's
+enum { FQ_N = 256 };
+static _Atomic uint64_t g_fq_at[FQ_N], g_fq_id[FQ_N];
+void vka_fence_queue(uint64_t signal) {
+    uint64_t was = V.tl_queued; if (signal <= was) return;
+    uint64_t t = now_ns();
+    for (uint64_t f = signal - was > FQ_N ? signal - FQ_N + 1 : was + 1; f <= signal; f++) { g_fq_id[f % FQ_N] = 0; g_fq_at[f % FQ_N] = t; g_fq_id[f % FQ_N] = f; }
+    __atomic_store_n(&V.tl_queued, signal, __ATOMIC_RELEASE);
+}
+uint64_t vka_fence_queued_at(uint64_t fence) {   // 0: not queued yet, or too long ago to tell
+    if (!fence || g_fq_id[fence % FQ_N] != fence) return 0;
+    uint64_t t = g_fq_at[fence % FQ_N]; return g_fq_id[fence % FQ_N] == fence ? t : 0;
+}
 // Every vka_submit's time waiting for the queue's lock and in the driver's vkQueueSubmit, and the calls (cumulative; the pace cost line, vka_perf.c)
 static _Atomic uint64_t g_qs_lock_ns, g_qs_call_ns, g_qs_n;
 void vka_submit_stats(uint64_t *lock_ns, uint64_t *call_ns, uint64_t *n) { *lock_ns = g_qs_lock_ns; *call_ns = g_qs_call_ns; *n = g_qs_n; }
@@ -771,7 +784,7 @@ static VkResult submit_x(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, co
     if (!r && hf && fence) { VkSubmitInfo e = {VK_STRUCTURE_TYPE_SUBMIT_INFO}; r = vka_submit_again(V.q, &e, hf); }   // the caller's fence and then the host signal's (an empty submission after it)
     if (hf) tls_queued(V.tl, signal, hf, r);
     g_qs_lock_ns += t1 - t0; g_qs_call_ns += now_ns() - t1; g_qs_n++;
-    if (!r && signal > V.tl_queued) __atomic_store_n(&V.tl_queued, signal, __ATOMIC_RELEASE);
+    if (!r) vka_fence_queue(signal);
     pthread_mutex_unlock(&V.qmu);
     if (r == VK_ERROR_DEVICE_LOST) vka_device_lost("a submission");
     return r;

@@ -1028,7 +1028,7 @@ static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
             if (vka_queue_idle()) {   // from BananaNative d00ccdb920 (MIT): the host signals only once the queue is confirmed idle
                 pthread_mutex_lock(&V.qmu);
                 sr = vka_hung() ? VK_ERROR_DEVICE_LOST : vka_host_signal(V.tl, signal);
-                if (!sr && signal > V.tl_queued) __atomic_store_n(&V.tl_queued, signal, __ATOMIC_RELEASE);
+                if (!sr) vka_fence_queue(signal);
                 pthread_mutex_unlock(&V.qmu);
             }
             if (sr && !vka_hung()) vka_signal_failed(signal);   // no safe signal remains: stop before scratch is reused
