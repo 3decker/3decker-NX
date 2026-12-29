@@ -4740,9 +4740,9 @@
     "todas"
    ],
    "text": {
-    "es": "En teléfonos Mali y Xclipse, el juego podría colgarse menos al empezar un partido o al salir de él: ya no debería leer texturas que se habían borrado de la memoria. No está probado en un teléfono y no es seguro que esa sea la causa: si te sigue pasando, envía un reporte.",
-    "pt": "Em telefones Mali e Xclipse, o jogo pode travar menos ao começar uma partida ou ao sair dela: não deveria mais ler texturas que já tinham sido apagadas da memória. Não foi testado em um telefone e não é certo que essa seja a causa: se continuar acontecendo, envie um relatório.",
-    "en": "On Mali and Xclipse phones, the game may hang less often when a match starts or when you leave one: it should no longer read textures already removed from memory. It is not tested on a phone, and it is not certain that this is the cause: if it still happens, send a report."
+    "es": "En teléfonos Mali y Xclipse, el juego podría colgarse menos al empezar un partido o al salir de él: puede dejar de leer texturas que se habían borrado de la memoria. No está probado en un teléfono y no es seguro que esa sea la causa: si te sigue pasando, envía un reporte.",
+    "pt": "Em telefones Mali e Xclipse, o jogo pode travar menos ao começar uma partida ou ao sair dela: pode deixar de ler texturas que já tinham sido apagadas da memória. Não foi testado em um telefone e não é certo que essa seja a causa: se continuar acontecendo, envie um relatório.",
+    "en": "On Mali and Xclipse phones, the game may hang less often when a match starts or when you leave one: it may stop reading textures already removed from memory. It is not tested on a phone, and it is not certain that this is the cause: if it still happens, send a report."
    },
    "reports": [
     1594,
@@ -4776,9 +4776,9 @@
     "todas"
    ],
    "text": {
-    "es": "En árabe, el tiempo de juego, los tamaños, los fps, las fechas y las versiones dentro de una frase ya deberían leerse en su orden: antes «3 h 19 min» salía como «h 19 min 3». Y en todos los idiomas, un texto que solo tenemos en inglés, como los del historial de un juego, ya no debería salir con las primeras palabras traducidas y el resto en inglés. En prueba.",
-    "pt": "Em árabe, o tempo de jogo, os tamanhos, os fps, as datas e as versões dentro de uma frase agora devem aparecer na ordem certa: antes «3 h 19 min» saía como «h 19 min 3». E em todos os idiomas, um texto que só temos em inglês, como os do histórico de um jogo, não deve mais sair com as primeiras palavras traduzidas e o resto em inglês. Em teste.",
-    "en": "In Arabic, the time played, sizes, fps, dates and versions inside a sentence should now read in their order: \"3 h 19 min\" used to show as \"h 19 min 3\". And in every language, a text we only have in English, such as those of a game's history, should no longer show its first words translated and the rest in English. Being tested."
+    "es": "En árabe, el tiempo de juego, los tamaños, los fps, las fechas y las versiones dentro de una frase se escriben ahora en su orden: antes «3 h 19 min» salía como «h 19 min 3». Y en todos los idiomas, un texto que solo tenemos en inglés, como los del historial de un juego, puede dejar de salir con las primeras palabras traducidas y el resto en inglés. En prueba.",
+    "pt": "Em árabe, o tempo de jogo, os tamanhos, os fps, as datas e as versões dentro de uma frase agora são escritos na ordem certa: antes «3 h 19 min» saía como «h 19 min 3». E em todos os idiomas, um texto que só temos em inglês, como os do histórico de um jogo, pode deixar de sair com as primeiras palavras traduzidas e o resto em inglês. Em teste.",
+    "en": "In Arabic, the time played, sizes, fps, dates and versions inside a sentence are now written in their order: \"3 h 19 min\" used to show as \"h 19 min 3\". And in every language, a text we only have in English, such as those of a game's history, may stop showing its first words translated and the rest in English. Being tested."
    },
    "area": "idioma"
   },
@@ -4835,9 +4835,9 @@
     "todas"
    ],
    "text": {
-    "es": "Cuando la preparación de shaders ya terminó, el siguiente inicio del juego no debería volver a repasar unos pocos que ya estaban listos. En prueba.",
-    "pt": "Quando a preparação de shaders já terminou, a próxima abertura do jogo não deve repassar alguns que já estavam prontos. Em teste.",
-    "en": "Once the shaders have been prepared, the next start of the game should not go over a few that were ready already. Being tested."
+    "es": "Cuando la preparación de shaders ya terminó, el siguiente inicio del juego puede dejar de repasar otra vez unos pocos que ya estaban listos. En prueba.",
+    "pt": "Quando a preparação de shaders já terminou, a próxima abertura do jogo pode deixar de repassar alguns que já estavam prontos. Em teste.",
+    "en": "Once the shaders have been prepared, the next start of the game may skip going over a few that were ready already. Being tested."
    },
    "area": "app"
   },
@@ -4854,9 +4854,9 @@
     "todas"
    ],
    "text": {
-    "es": "En los reportes, el chip gráfico se quedaba parado en dos cálculos pesados y el juego se cerraba. Los dos tienen ahora un límite, para que no lo dejen ocupado sin fin. No sabemos la causa y no está probado con el juego: puede seguir cerrándose. Si pasa, envía un reporte: el registro explica más.",
-    "pt": "Nos relatórios, o chip gráfico ficava parado em dois cálculos pesados e o jogo fechava. Os dois agora têm um limite, para não deixá-lo ocupado sem fim. Não sabemos a causa e não foi testado com o jogo: ele ainda pode fechar. Se acontecer, envie um relatório: o registro explica mais.",
-    "en": "In the reports, the graphics chip got stuck in two heavy calculations and the game closed. Both now have a limit, so they should not keep it busy forever. We do not know the cause and it is not tested with the game: it may still close. If it does, send a report: the log says more."
+    "es": "En los reportes, el chip gráfico se quedaba parado en dos cálculos pesados y el juego se cerraba. Los dos tienen ahora un límite. No sabemos la causa y no está probado con el juego: puede seguir cerrándose. Si pasa, envía un reporte: el registro explica más.",
+    "pt": "Nos relatórios, o chip gráfico ficava parado em dois cálculos pesados e o jogo fechava. Os dois agora têm um limite. Não sabemos a causa e não foi testado com o jogo: ele ainda pode fechar. Se acontecer, envie um relatório: o registro explica mais.",
+    "en": "In the reports, the graphics chip got stuck in two heavy calculations and the game closed. Both now have a limit. We do not know the cause and it is not tested with the game: it may still close. If it does, send a report: the log says more."
    },
    "reports": [
     3760,
@@ -5022,9 +5022,9 @@
     "todas"
    ],
    "text": {
-    "es": "En los pocos teléfonos cuyo Android deja muy poca memoria de 32 bits, el juego ya no debería cerrarse con un error en el título: la app no lo abre y explica el motivo. Sigue sin funcionar en ellos. Reiniciar el teléfono puede cambiar ese reparto. En prueba.",
-    "pt": "Nos poucos telefones em que o Android deixa muito pouca memória de 32 bits, o jogo não deve mais fechar com um erro no título: o app não o abre e explica o motivo. Ele continua sem funcionar neles. Reiniciar o telefone pode mudar essa divisão. Em teste.",
-    "en": "On the few phones whose Android leaves very little 32-bit memory, the game should no longer crash at the title: the app does not open it and explains why. It still does not work on them. Restarting the phone may change how that memory is split. Being tested."
+    "es": "En los pocos teléfonos cuyo Android deja muy poca memoria de 32 bits, el juego puede dejar de cerrarse con un error en el título: la app no lo abre y explica el motivo. Sigue sin funcionar en ellos. Reiniciar el teléfono puede cambiar ese reparto. En prueba.",
+    "pt": "Nos poucos telefones em que o Android deixa muito pouca memória de 32 bits, o jogo pode deixar de fechar com um erro no título: o app não o abre e explica o motivo. Ele continua sem funcionar neles. Reiniciar o telefone pode mudar essa divisão. Em teste.",
+    "en": "On the few phones whose Android leaves very little 32-bit memory, the game may stop crashing at the title: the app does not open it and explains why. It still does not work on them. Restarting the phone may change how that memory is split. Being tested."
    },
    "area": "juego",
    "reports": [
@@ -5083,9 +5083,9 @@
     "todas"
    ],
    "text": {
-    "es": "En teléfonos Mali y Xclipse, los juegos de Switch 2 ya no deberían leer texturas que se habían borrado de la memoria, y los de Switch 1 que juntan trozos de memoria, en cualquier teléfono, tampoco deberían leer un trozo ya devuelto. Se encontró con pruebas en el PC, no por un fallo de un juego concreto. En prueba.",
-    "pt": "Em telefones Mali e Xclipse, os jogos de Switch 2 não deveriam mais ler texturas que já tinham sido apagadas da memória, e os de Switch 1 que juntam pedaços de memória, em qualquer telefone, também não deveriam ler um pedaço já devolvido. Foi encontrado com testes no PC, não por uma falha de um jogo específico. Em teste.",
-    "en": "On Mali and Xclipse phones, Switch 2 games should no longer read textures already removed from memory, and Switch 1 games that join pieces of memory, on any phone, should no longer read a piece already given back. It was found with tests on the PC, not through a fault in a particular game. Being tested."
+    "es": "En teléfonos Mali y Xclipse, los juegos de Switch 2 pueden dejar de leer texturas que se habían borrado de la memoria, y los de Switch 1 que juntan trozos de memoria, en cualquier teléfono, también pueden dejar de leer un trozo ya devuelto. Se encontró con pruebas en el PC, no por un fallo de un juego concreto. En prueba.",
+    "pt": "Em telefones Mali e Xclipse, os jogos de Switch 2 podem deixar de ler texturas que já tinham sido apagadas da memória, e os de Switch 1 que juntam pedaços de memória, em qualquer telefone, também podem deixar de ler um pedaço já devolvido. Foi encontrado com testes no PC, não por uma falha de um jogo específico. Em teste.",
+    "en": "On Mali and Xclipse phones, Switch 2 games may stop reading textures already removed from memory, and Switch 1 games that join pieces of memory, on any phone, may stop reading a piece already given back. It was found with tests on the PC, not through a fault in a particular game. Being tested."
    },
    "area": "app"
   },

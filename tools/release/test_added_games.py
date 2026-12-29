@@ -13,8 +13,9 @@ import added_games as A  # noqa: E402
 import lint_notes as L  # noqa: E402
 
 ONE, TWO, THREE, FOUR, MOVED = ('010000000000' + x for x in ('1000', '2000', '3000', '4000', '5000'))
-UNLISTED = '0100000000009000'
+UNLISTED = '0100000000009000'   # a profile the app does not offer
 S2 = '0400000000001000'
+S2_NOT_OFFERED = '0400000000002000'
 
 
 def profile(name, *builds):
@@ -35,13 +36,13 @@ class Repo(unittest.TestCase):
         cls.dir = Path(cls.tmp.name) / 'repo'
         cls.dir.mkdir()
         cls.git('init', '-q')
-        cls.titles(ONE, TWO, MOVED)
+        cls.offer('', ONE, TWO, MOVED)
         cls.write('dm', ONE, profile('Old Game', (0, '1.0.0'), (65536, '1.0.1')))
         cls.write('dm', TWO, profile('Same Game', (0, '1.0.0')))
         cls.write('dm', MOVED, profile('Moved Game', (0, '1.0.0')))
         cls.commit('v1.0.0')
         cls.commit('v1.0.1')   # nothing changes
-        cls.titles(ONE, TWO, THREE, FOUR)
+        cls.offer('', ONE, TWO, THREE, FOUR)
         cls.write('dm', ONE, profile('Old Game', (0, '1.0.0'), (65536, '1.0.1'), (131072, 'v1.0.2')))
         cls.write('dm', TWO, profile('Same Game', (0, '1.0.0')) + 'fps_target\t60\n')
         cls.write('dm', THREE, profile('Banana™ [Citra] Kart®', (0, '1.0.0')))
@@ -49,7 +50,13 @@ class Repo(unittest.TestCase):
         cls.write('dm', UNLISTED, profile('Not Released', (0, '1.0.0')))
         cls.write('s2/dm', MOVED, profile('Moved Game', (0, '1.0.0')))
         cls.write('s2/dm', S2, profile('Second Console Game', (0, '1.0.0')))
+        cls.write('s2/dm', S2_NOT_OFFERED, profile('Only A Profile', (0, '1.0.0')))
+        cls.offer('s2', S2, MOVED)
         cls.commit('v1.1.0')
+        cls.offer('s2', S2, MOVED, S2_NOT_OFFERED)
+        cls.commit('v1.2.0')
+        cls.offer('s2')
+        cls.commit('v1.3.0')
 
     @classmethod
     def tearDownClass(cls):
@@ -67,9 +74,10 @@ class Repo(unittest.TestCase):
         f.write_bytes(text.encode('utf-8'))
 
     @classmethod
-    def titles(cls, *ids):
-        (cls.dir / 'peanuts').mkdir(exist_ok=True)
-        (cls.dir / 'peanuts/release-titles.txt').write_bytes(('# ids\n' + '\n'.join(ids) + '\n').encode())
+    def offer(cls, root, *ids):
+        f = cls.dir / root / A.OFFERED
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes((f'# {S2_NOT_OFFERED} is a comment\nnxGames=' + ','.join(ids) + f'\nnxOwnHost={S2_NOT_OFFERED}\n').encode())
 
     @classmethod
     def commit(cls, tag):
@@ -84,6 +92,12 @@ class Repo(unittest.TestCase):
         added, updated = A.changes(self.dir, 'v1.0.1', 'v1.1.0')
         self.assertEqual([x[1] for x in added], [THREE, FOUR, S2], 'not the one outside the release, nor the one that moved')
         self.assertEqual(updated, [('1', ONE, 'Old Game', '1.0.1', 'v1.0.2')], 'a changed profile with the same versions is no update')
+
+    def test_a_switch_2_folder_is_not_an_offer(self):
+        self.assertNotIn(S2_NOT_OFFERED, A.games(self.dir, 'v1.1.0'), 'its profile is there, and nxGames does not name it')
+        self.assertEqual([x[:3] for x in A.changes(self.dir, 'v1.1.0', 'v1.2.0')[0]], [('2', S2_NOT_OFFERED, 'Only A Profile')], 'new when the app offers it')
+        with self.assertRaises(A.Problem):
+            A.games(self.dir, 'v1.3.0')   # folders and no list: never a guess
 
     def test_words(self):
         text = A.block('1.1.0', *A.changes(self.dir, 'v1.0.1', 'v1.1.0'))

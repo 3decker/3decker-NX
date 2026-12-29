@@ -9,8 +9,9 @@
     --repo DIR       the repository (default: this one)
 
 Two folded lists between <!-- added-games --> and <!-- /added-games -->: the games that are new, and the games already there whose profile knows a newer
-game version than before (name, old and new version). A Switch 1 game counts when peanuts/release-titles.txt names it and dm/games has its folder; a Switch 2
-game when s2/dm/games has it. A game that only moved between the two is not new. lint_notes.py leaves the block out: a game's name is no other app's.
+game version than before (name, old and new version). A game counts when the app offers it: nxGames names it
+(android/app/gradle.properties for Switch 1, s2/android/app/gradle.properties for Switch 2) and its folder is in dm/games or s2/dm/games. A folder alone is a
+profile the app does not offer. A game that only moved between the two is not new. lint_notes.py leaves the block out: a game's name is no other app's.
 
 Python 3 standard library only; runs with python -I.
 """
@@ -28,6 +29,8 @@ BEGIN, END = '<!-- added-games -->', '<!-- /added-games -->'
 BLOCK = re.compile(re.escape(BEGIN) + r'.*?' + re.escape(END), re.S)
 FOLDER = re.compile(r'(?:s2/)?dm/games/([0-9A-F]{16})/game\.tsv')
 CONSOLES = (('1', 'Nintendo Switch'), ('2', 'Nintendo Switch 2'))
+ROOTS = {'1': '', '2': 's2/'}
+OFFERED = 'android/app/gradle.properties'   # under each root: its nxGames row is what the app offers
 
 
 class Problem(Exception):
@@ -79,13 +82,18 @@ def games(repo, ref):
         m = FOLDER.fullmatch(path)
         if m:
             found['2' if path.startswith('s2/') else '1'][m.group(1)] = meta.split()[2]
-    listed = set()
-    if git(repo, 'ls-tree', '--full-tree', ref, '--', 'peanuts/release-titles.txt').strip():
-        text = git(repo, 'show', f'{ref}:peanuts/release-titles.txt').decode('utf-8', 'replace')
-        listed = {m.group(1).upper() for m in re.finditer(r'^\s*([0-9A-Fa-f]{16})\b', text, re.M)}
-    one = {i: b for i, b in found['1'].items() if i in listed} or found['1']
-    out = {i: ('1', b) for i, b in one.items()}
-    out.update({i: ('2', b) for i, b in found['2'].items()})
+    out = {}
+    for console, folders in found.items():
+        if not folders:
+            continue
+        path, text = ROOTS[console] + OFFERED, ''
+        if git(repo, 'ls-tree', '--full-tree', ref, '--', path).strip():
+            text = git(repo, 'show', f'{ref}:{path}').decode('utf-8', 'replace')
+        row = re.search(r'^nxGames=(.*)$', text, re.M)
+        offered = {x.strip().upper() for x in row.group(1).split(',')} if row else set()
+        if not offered & set(folders):
+            raise Problem(f'{path} at {ref} does not say which games the app offers (nxGames)')
+        out.update({i: (console, b) for i, b in folders.items() if i in offered})
     return out
 
 
