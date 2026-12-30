@@ -2,7 +2,7 @@
 
 What players report runs, on which device, with which driver and settings. Made automatically from the "It works" reports players send from the app (**Report this game** › **It works well**, kept in [3decker-NX-reports](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aworks)) and the older [It works on my device](https://github.com/3decker/3decker-NX/issues?q=label%3Acompatibility) issues.
 
-2313 reports of 374 games.
+2346 reports of 376 games.
 
 ## Tested by the 3decker-NX team
 
@@ -10,6 +10,8 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| Super Mario Odyssey | Switch | as the game is set | Almost ten minutes at 60 fps with a clean picture; saved, left and opened again with no closes, with a test build of 2.0.8 | 2.0.8 |
+| Mario Kart World | Switch 2 | as the game is set | A whole cup, about 20 minutes, with no wrong textures and no closes, with a test build of 2.0.8 | 2.0.8 |
 | Super Mario Odyssey, Breath of the Wild, Luigi's Mansion 2 HD, New Super Mario Bros. U Deluxe | Switch | as each game is set | They play with a good picture and no crashes; Odyssey closed many times while saving and its save stayed whole, with a test build of 2.0.7 | 2.0.7 |
 | Mario Kart World | Switch 2 | as the game is set | A whole race at 25 fps on average with a clean picture; ten closes around a save left it whole, with a test build of 2.0.7 | 2.0.7 |
 | Super Mario Odyssey, Breath of the Wild | Switch | as each game is set | Played, saved, left and opened again with no closes (about 20 minutes in a row in Breath of the Wild), with a test build of 2.0.6 | 2.0.6 |
@@ -114,7 +116,7 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 ## New games by version
 
-The version that added each game. 🆕 marks the 578 games **not tested yet**: we have not run them on a phone and no player has reported on them. Try one and tell us from the app (**Report this game**). [The same list, with a search](https://3decker-nx-reports.3deckertool.workers.dev/compat?lang=en#new).
+The version that added each game. 🆕 marks the 574 games **not tested yet**: we have not run them on a phone and no player has reported on them. Try one and tell us from the app (**Report this game**). [The same list, with a search](https://3decker-nx-reports.3deckertool.workers.dev/compat?lang=en#new).
 
 <details><summary><b>2.0.5</b>: 3 games, 2 not tested yet</summary>
 
@@ -124,7 +126,7 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 
 </details>
 
-<details><summary><b>2.0.4</b>: 57 games, 43 not tested yet</summary>
+<details><summary><b>2.0.4</b>: 57 games, 42 not tested yet</summary>
 
 - 🆕 Aokana - Four Rhythms Across the Blue
 - 🆕 Axiom Verge
@@ -168,7 +170,6 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - 🆕 Umineko When They Cry Saku: Symphony of Catbox and Dreams
 - 🆕 Valiant Hearts: Coming Home
 - 🆕 WITCH ON THE HOLY NIGHT (0100751018DBA000)
-- 🆕 Xuan Yuan Sword 7
 - ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION (010039301B7E0000)
 - ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION (0100E3401D660000)
 - Assassin's Creed® Ⅲ Remastered
@@ -183,6 +184,7 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - Super Mario Party
 - The LEGO® NINJAGO® Movie Video Game (01007FC00206E000)
 - Tony Hawk’s™ Pro Skater™ 1 + 2
+- Xuan Yuan Sword 7
 
 </details>
 
@@ -208,7 +210,7 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 
 </details>
 
-<details><summary><b>1.9.4</b>: 117 games, 89 not tested yet</summary>
+<details><summary><b>1.9.4</b>: 117 games, 88 not tested yet</summary>
 
 - 🆕 A-Train: All Aboard! Tourism
 - 🆕 ABZU
@@ -279,7 +281,6 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - 🆕 Shin Sangoku Musou 7 with Moushouden DX
 - 🆕 Shrek 2 Remastered
 - 🆕 Splatoon 2 (Europe)
-- 🆕 Star Overdrive
 - 🆕 SUPER ROBOT WARS V
 - 🆕 Super Woden Rally Edge
 - 🆕 Tape to Tape
@@ -323,6 +324,7 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - Samurai Warriors 5
 - Shadowverse: Champion's Battle
 - Splatoon 2
+- Star Overdrive
 - SUPER ROBOT WARS T
 - Teenage Mutant Ninja Turtles: Shredder's Revenge (0100FE701475A000)
 - The Elder Scrolls V: Skyrim
@@ -411,15 +413,15 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 
 </details>
 
-<details><summary><b>1.9.2</b>: 7 games, 4 not tested yet</summary>
+<details><summary><b>1.9.2</b>: 7 games, 3 not tested yet</summary>
 
 - 🆕 Danganronpa V3: Killing Harmony Anniversary Edition (010083A016192000)
 - 🆕 NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release)
-- 🆕 Spyro Reignited Trilogy
 - 🆕 Tales of Berseria Remastered (Japanese release)
 - NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Japanese release)
 - Sniper Elite 4
 - Sonic Frontiers
+- Spyro Reignited Trilogy
 
 </details>
 
@@ -965,7 +967,7 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 
 </details>
 
-<details><summary><b>1.5.3</b>: 49 games, 13 not tested yet</summary>
+<details><summary><b>1.5.3</b>: 49 games, 12 not tested yet</summary>
 
 - 🆕 Bloodstained: Curse of the Moon
 - 🆕 Cozy Land
@@ -973,7 +975,6 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - 🆕 Farming Simulator 26: Nintendo Switch Edition
 - 🆕 Fate/hollow ataraxia REMASTERED
 - 🆕 Fate/stay night REMASTERED
-- 🆕 Outlast 2
 - 🆕 Re:ZERO -Starting Life in Another World- The Prophecy of the Throne
 - 🆕 Resident Evil
 - 🆕 Sam & Max: The Devil's Playhouse
@@ -1003,6 +1004,7 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - Metro 2033 Redux
 - Minecraft for Nintendo Switch
 - No Man's Sky
+- Outlast 2
 - Outlast: Bundle of Terror
 - Persona 5 Strikers
 - Rayman Legends: Definitive Edition
@@ -1309,13 +1311,13 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - [A.O.T. 2: Final Battle](#a-o-t-2-final-battle-0100f6c00641c000) (1)
 - [ACA NEOGEO METAL SLUG](#aca-neogeo-metal-slug-0100ebe002b3e000) (1)
 - [Aeterna Noctis](#aeterna-noctis-0100eb60159e4000) (3)
-- [Alan Wake Remastered](#alan-wake-remastered-0100623017a58000) (3)
+- [Alan Wake Remastered](#alan-wake-remastered-0100623017a58000) (4)
 - [Alien: Isolation](#alien-isolation-010075d00e8ba000) (2)
 - [Animal Crossing: New Horizons](#animal-crossing-new-horizons-01006f8002326000) (2)
 - [Another Code: Recollection](#another-code-recollection-0100cb9018f5a000) (1)
 - [Apollo Justice: Ace Attorney Trilogy](#apollo-justice-ace-attorney-trilogy-010020d01b890000) (1)
 - [ARK: Survival Evolved - Ultimate Survivor Edition](#ark-survival-evolved-ultimate-survivor-edition-0100d4a00b284000) (1)
-- [ARMS](#arms-01009b500007c000) (3)
+- [ARMS](#arms-01009b500007c000) (4)
 - [Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag](#assassin-s-creed-the-rebel-collection-assassin-s-creed-iv-black-flag-010044700deb0000) (21)
 - [Assassin's Creed: The Rebel Collection - Assassin's Creed Rogue](#assassin-s-creed-the-rebel-collection-assassin-s-creed-rogue-010044700deb0001) (5)
 - [ASTLIBRA Revision](#astlibra-revision-0100f8d01a06e000) (1)
@@ -1341,7 +1343,7 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - [Boomerang Fu](#boomerang-fu-010081a00ee62000) (5)
 - [Borderlands 2](#borderlands-2-010096f00ff22000) (2)
 - [Borderlands: Game of the Year Edition](#borderlands-game-of-the-year-edition-010064800f66a000) (2)
-- [BRAVELY DEFAULT Ⅱ](#bravely-default-01006dc010326000) (3)
+- [BRAVELY DEFAULT Ⅱ](#bravely-default-01006dc010326000) (4)
 - [Broforce](#broforce-010060a00b53c000) (1)
 - [Brotato](#brotato-01002ef01a316000) (2)
 - [Burnout Paradise Remastered](#burnout-paradise-remastered-0100dbf01000a000) (5)
@@ -1383,10 +1385,10 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - [Donkey Kong Country Returns HD](#donkey-kong-country-returns-hd-01009d901bc56000) (4)
 - [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze-0100c1f0051b6000) (5)
 - [Doraemon Story of Seasons](#doraemon-story-of-seasons-010073700e412000) (1)
-- [DRAGON BALL FighterZ](#dragon-ball-fighterz-0100a250097f0000) (9)
+- [DRAGON BALL FighterZ](#dragon-ball-fighterz-0100a250097f0000) (10)
 - [DRAGON BALL Sparking! ZERO](#dragon-ball-sparking-zero-010035f022078000) (17)
 - [DRAGON BALL Z: KAKAROT + A NEW POWER AWAKENS SET](#dragon-ball-z-kakarot-a-new-power-awakens-set-010051c0134f8000) (5)
-- [DRAGON BALL: Sparking! ZERO](#dragon-ball-sparking-zero-010035f022078000) (49)
+- [DRAGON BALL: Sparking! ZERO](#dragon-ball-sparking-zero-010035f022078000) (52)
 - [Dragon Quest Builders 2](#dragon-quest-builders-2-01001c500e72e000) (1)
 - [DRAGON QUEST BUILDERS 2](#dragon-quest-builders-2-010042000a986000) (2)
 - [DRAGON QUEST I & II HD-2D Remake](#dragon-quest-i-ii-hd-2d-remake-0100d7c01f254000) (2)
@@ -1403,7 +1405,7 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - [ENDER LILIES: Quietus of the Knights](#ender-lilies-quietus-of-the-knights-0100ccf012e9a000) (3)
 - [ENDER MAGNOLIA: Bloom in the Mist](#ender-magnolia-bloom-in-the-mist-0100ef901e552000) (1)
 - [ESP Ra.De. Ψ](#esp-ra-de-0100f9600e746000) (1)
-- [FANTASY LIFE i: The Girl Who Steals Time](#fantasy-life-i-the-girl-who-steals-time-0100755017ee0000) (2)
+- [FANTASY LIFE i: The Girl Who Steals Time](#fantasy-life-i-the-girl-who-steals-time-0100755017ee0000) (3)
 - [Fast Fusion (Switch 2)](#fast-fusion-switch-2-040041e0212ae000) (1)
 - [Fate/Samurai Remnant](#fate-samurai-remnant-01003ae01aa76000) (1)
 - [FEZ](#fez-01008d900b984000) (1)
@@ -1433,7 +1435,7 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - [GRID Autosport](#grid-autosport-0100dc800a602000) (4)
 - [GrimGrimoire OnceMore](#grimgrimoire-oncemore-0100189018e56000) (1)
 - [Guilty Gear Strive](#guilty-gear-strive-0100ab401f136000) (12)
-- [Hades](#hades-0100535012974000) (3)
+- [Hades](#hades-0100535012974000) (4)
 - [Hades II](#hades-ii-0100a00019de0000) (6)
 - [Harvest Moon: Echoes of Teradea](#harvest-moon-echoes-of-teradea-0100839022642000) (1)
 - [Hellblade: Senua's Sacrifice](#hellblade-senua-s-sacrifice-010044500cf8e000) (1)
@@ -1476,12 +1478,12 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - [Little Nightmares III](#little-nightmares-iii-010066101a55a000) (12)
 - [Live A Live](#live-a-live-0100cf801776c000) (3)
 - [LOLLIPOP CHAINSAW RePOP](#lollipop-chainsaw-repop-0100dd301a686000) (3)
-- [Luigi's Mansion 2 HD](#luigi-s-mansion-2-hd-010048701995e000) (18)
+- [Luigi's Mansion 2 HD](#luigi-s-mansion-2-hd-010048701995e000) (19)
 - [Luigi's Mansion 3](#luigi-s-mansion-3-0100dca0064a6000) (13)
 - [Mario & Luigi: Brothership](#mario-luigi-brothership-01006d0017f7a000) (4)
 - [Mario + Rabbids Kingdom Battle](#mario-rabbids-kingdom-battle-010067300059a000) (3)
 - [Mario + Rabbids® Sparks of Hope](#mario-rabbids-sparks-of-hope-0100317013770000) (2)
-- [Mario Kart 8 Deluxe](#mario-kart-8-deluxe-0100152000022000) (81)
+- [Mario Kart 8 Deluxe](#mario-kart-8-deluxe-0100152000022000) (82)
 - [Mario Kart World (Switch 2)](#mario-kart-world-switch-2-0400c3f00006e000) (1)
 - [Mario Party Superstars](#mario-party-superstars-01006fe013472000) (8)
 - [Mario Strikers: Battle League](#mario-strikers-battle-league-010019401051c000) (31)
@@ -1505,19 +1507,19 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - [Mortal Kombat 1](#mortal-kombat-1-01006560184e6000) (22)
 - [Mortal Kombat 11](#mortal-kombat-11-0100f2200c984000) (85)
 - [MotoGP 19](#motogp-19-01004b800d0e8000) (2)
-- [MotoGP 24](#motogp-24-010040401d564000) (3)
+- [MotoGP 24](#motogp-24-010040401d564000) (4)
 - [MotoGP 25](#motogp-25-01006c7021024000) (7)
-- [MY HERO ONE'S JUSTICE](#my-hero-one-s-justice-010039000b68e000) (1)
+- [MY HERO ONE'S JUSTICE](#my-hero-one-s-justice-010039000b68e000) (2)
 - [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS](#naruto-x-boruto-ultimate-ninja-storm-connections-01005a20190a6000) (1)
 - [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS](#naruto-x-boruto-ultimate-ninja-storm-connections-0100d2d0190a4000) (2)
 - [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Japanese release)](#naruto-x-boruto-ultimate-ninja-storm-connections-japanese-release-0100fa10190a0000) (1)
 - [NBA 2K26](#nba-2k26-0100cbf022e18000) (2)
-- [Need For Speed™ Hot Pursuit Remastered](#need-for-speed-hot-pursuit-remastered-010029b0118e8000) (8)
+- [Need For Speed™ Hot Pursuit Remastered](#need-for-speed-hot-pursuit-remastered-010029b0118e8000) (9)
 - [NEO: The World Ends with You](#neo-the-world-ends-with-you-010043b013c5c000) (1)
 - [Neva](#neva-01001d301b83a000) (1)
 - [New Super Mario Bros. U Deluxe](#new-super-mario-bros-u-deluxe-0100ea80032ea000) (114)
 - [Ni no Kuni: Wrath of the White Witch](#ni-no-kuni-wrath-of-the-white-witch-0100e5600d446000) (1)
-- [NieR:Automata The End of YoRHa Edition](#nier-automata-the-end-of-yorha-edition-010056b015fe8000) (3)
+- [NieR:Automata The End of YoRHa Edition](#nier-automata-the-end-of-yorha-edition-010056b015fe8000) (4)
 - [NieR:Automata The End of YoRHa Edition](#nier-automata-the-end-of-yorha-edition-0100b8e016f76000) (6)
 - [Nine Sols](#nine-sols-0100d810170d0000) (13)
 - [NINJA GAIDEN 3: Razor's Edge](#ninja-gaiden-3-razor-s-edge-01002af014f4c000) (10)
@@ -1526,9 +1528,9 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - [NINJA GAIDEN: Ragebound](#ninja-gaiden-ragebound-0100781020710000) (1)
 - [Nintendo 64 – Nintendo Switch Online](#nintendo-64-nintendo-switch-online-0100c9a00ece6000) (2)
 - [Nintendo Switch Sports](#nintendo-switch-sports-0100d2f00d5c0000) (1)
-- [No Man's Sky](#no-man-s-sky-0100853015e86000) (2)
+- [No Man's Sky](#no-man-s-sky-0100853015e86000) (3)
 - [No More Heroes 3](#no-more-heroes-3-01007c600eb42000) (3)
-- [OCTOPATH TRAVELER](#octopath-traveler-010057d006492000) (3)
+- [OCTOPATH TRAVELER](#octopath-traveler-010057d006492000) (4)
 - [OCTOPATH TRAVELER 0](#octopath-traveler-0-01005270232f2000) (1)
 - [OCTOPATH TRAVELER II](#octopath-traveler-ii-0100a3501946e000) (8)
 - [One Piece Odyssey Deluxe Edition](#one-piece-odyssey-deluxe-edition-0100d9601a994000) (1)
@@ -1544,8 +1546,8 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - [Patapon 1+2 Replay](#patapon-1-2-replay-01006dc020db8000) (3)
 - [PAW Patrol World](#paw-patrol-world-0100273018d70000) (1)
 - [Persona 3 Portable](#persona-3-portable-0100dcd01525a000) (1)
-- [Persona 4 Golden](#persona-4-golden-010062b01525c000) (3)
-- [Persona 5 Royal](#persona-5-royal-01005ca01580e000) (11)
+- [Persona 4 Golden](#persona-4-golden-010062b01525c000) (4)
+- [Persona 5 Royal](#persona-5-royal-01005ca01580e000) (12)
 - [Persona 5 Royal (Asia)](#persona-5-royal-asia-01004b10157f2000) (4)
 - [Persona 5 Strikers](#persona-5-strikers-0100801011c3e000) (2)
 - [Phoenix Wright: Ace Attorney Trilogy](#phoenix-wright-ace-attorney-trilogy-0100cb000a142000) (5)
@@ -1556,8 +1558,8 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - [Planet of Lana II](#planet-of-lana-ii-010015401f89e000) (1)
 - [Plants vs. Zombies: Replanted for Nintendo Switch™](#plants-vs-zombies-replanted-for-nintendo-switch-01008c50239be000) (6)
 - [Pokémon Brilliant Diamond](#pok-mon-brilliant-diamond-0100000011d90000) (9)
-- [Pokémon Legends: Arceus](#pok-mon-legends-arceus-01001f5010dfa000) (11)
-- [Pokémon Legends: Z-A](#pok-mon-legends-z-a-0100f43008c44000) (20)
+- [Pokémon Legends: Arceus](#pok-mon-legends-arceus-01001f5010dfa000) (12)
+- [Pokémon Legends: Z-A](#pok-mon-legends-z-a-0100f43008c44000) (21)
 - [Pokémon Mystery Dungeon: Rescue Team DX](#pok-mon-mystery-dungeon-rescue-team-dx-01003d200baa2000) (3)
 - [Pokémon Scarlet](#pok-mon-scarlet-0100a3d008c5c000) (5)
 - [Pokémon Shield](#pok-mon-shield-01008db008c2c000) (7)
@@ -1566,14 +1568,14 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - [Pokémon Violet](#pok-mon-violet-01008f6008c5e000) (9)
 - [Pokémon: Let's Go, Eevee!](#pok-mon-let-s-go-eevee-0100187003a36000) (4)
 - [Pokémon: Let's Go, Pikachu!](#pok-mon-let-s-go-pikachu-010003f003a34000) (8)
-- [Prince of Persia: The Lost Crown](#prince-of-persia-the-lost-crown-0100210019428000) (3)
+- [Prince of Persia: The Lost Crown](#prince-of-persia-the-lost-crown-0100210019428000) (4)
 - [Princess Peach Showtime!](#princess-peach-showtime-01007a3009184000) (21)
 - [Professor Layton and the New World of Steam](#professor-layton-and-the-new-world-of-steam-01007e301aa90000) (2)
 - [Rayman Legends: Definitive Edition](#rayman-legends-definitive-edition-01005ff002e2a000) (14)
 - [Red Dead Redemption](#red-dead-redemption-01007820196a6000) (8)
 - [Resident Evil 0 HD Remaster](#resident-evil-0-hd-remaster-010097000bc10000) (1)
 - [Resident Evil 4](#resident-evil-4-010099a00bc1e000) (1)
-- [Resident Evil 5](#resident-evil-5-010018100cd46000) (2)
+- [Resident Evil 5](#resident-evil-5-010018100cd46000) (3)
 - [Resident Evil 6](#resident-evil-6-01002a000cd48000) (4)
 - [Resident Evil Revelations](#resident-evil-revelations-0100643002136000) (3)
 - [Rhythm Heaven Groove](#rhythm-heaven-groove-0100d9f01d474000) (1)
@@ -1598,37 +1600,39 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - [SnowRunner](#snowrunner-0100fbd013ab6000) (1)
 - [Sonic Frontiers](#sonic-frontiers-01004ad014bf0000) (2)
 - [Sonic Mania](#sonic-mania-01009aa000faa000) (3)
-- [Sonic Racing CrossWorlds](#sonic-racing-crossworlds-01006e001823c000) (28)
+- [Sonic Racing CrossWorlds](#sonic-racing-crossworlds-01006e001823c000) (29)
 - [Sonic Superstars](#sonic-superstars-01008f701c074000) (2)
 - [South Park: The Fractured but Whole](#south-park-the-fractured-but-whole-01008f2005154000) (1)
 - [South Park: The Stick of Truth](#south-park-the-stick-of-truth-010095300b6a4000) (3)
 - [Splatoon 3](#splatoon-3-0100c2500fc20000) (4)
 - [SpongeBob SquarePants: The Cosmic Shake](#spongebob-squarepants-the-cosmic-shake-01009fb0172f4000) (1)
 - [SpongeBob SquarePants: Titans of the Tide](#spongebob-squarepants-titans-of-the-tide-0100a0902789a000) (4)
+- [Spyro Reignited Trilogy](#spyro-reignited-trilogy-010077b00e046000) (2)
 - [SPY×ANYA Operation Memories](#spy-anya-operation-memories-010089b01ab44000) (1)
 - [STAR OCEAN THE SECOND STORY R](#star-ocean-the-second-story-r-010065301a2e0000) (1)
+- [Star Overdrive](#star-overdrive-010047e01ea24000) (1)
 - [Stardew Valley](#stardew-valley-0100e65002bb8000) (1)
 - [SteamWorld Dig 2](#steamworld-dig-2-0100ca9002322000) (1)
 - [STEINS;GATE RE:BOOT](#steins-gate-re-boot-01008bc024fde000) (1)
 - [Stray](#stray-010075101ef84000) (2)
 - [Streets of Rage 4](#streets-of-rage-4-0100ec9010258000) (6)
-- [Subnautica](#subnautica-0100429011144000) (1)
+- [Subnautica](#subnautica-0100429011144000) (2)
 - [Suika Game](#suika-game-0100800015926000) (1)
 - [Suikoden I&II HD Remaster](#suikoden-i-ii-hd-remaster-01004bd017080000) (2)
 - [Suikoden I&II HD Remaster Gate Rune and Dunan Unification Wars](#suikoden-i-ii-hd-remaster-gate-rune-and-dunan-unification-wars-01004bd017080000) (1)
 - [Super Mario 3D All-Stars: Super Mario Sunshine](#super-mario-3d-all-stars-super-mario-sunshine-010049900f546002) (1)
 - [Super Mario 3D World + Bowser's Fury](#super-mario-3d-world-bowser-s-fury-010028600ebda000) (45)
-- [Super Mario Bros. Wonder](#super-mario-bros-wonder-010015100b514000) (64)
+- [Super Mario Bros. Wonder](#super-mario-bros-wonder-010015100b514000) (65)
 - [Super Mario Galaxy](#super-mario-galaxy-010099c022b96000) (62)
 - [Super Mario Galaxy 2](#super-mario-galaxy-2-0100fd8022daa000) (30)
 - [Super Mario Maker 2](#super-mario-maker-2-01009b90006dc000) (11)
 - [Super Mario Odyssey](#super-mario-odyssey-0100000000010000) (37)
 - [Super Mario Party Jamboree](#super-mario-party-jamboree-0100965017338000) (6)
 - [Super Mario RPG](#super-mario-rpg-0100bc0018138000) (8)
-- [Super Nintendo Entertainment System – Nintendo Classics](#super-nintendo-entertainment-system-nintendo-classics-01008d300c50c000) (6)
+- [Super Nintendo Entertainment System – Nintendo Classics](#super-nintendo-entertainment-system-nintendo-classics-01008d300c50c000) (7)
 - [SUPER ROBOT WARS 30 (Korean version)](#super-robot-wars-30-korean-version-0100ecb0129be000) (1)
 - [SUPER ROBOT WARS T](#super-robot-wars-t-01006c900cc60000) (3)
-- [Super Smash Bros. Ultimate](#super-smash-bros-ultimate-01006a800016e000) (38)
+- [Super Smash Bros. Ultimate](#super-smash-bros-ultimate-01006a800016e000) (39)
 - [Team Sonic Racing](#team-sonic-racing-010092b0091d0000) (3)
 - [Teenage Mutant Ninja Turtles: Shredder's Revenge](#teenage-mutant-ninja-turtles-shredder-s-revenge-0100fe701475a000) (1)
 - [Terminator 2D: NO FATE](#terminator-2d-no-fate-0100b51020b68000) (3)
@@ -1668,7 +1672,7 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - [Well Dweller](#well-dweller-0100217023f6c000) (2)
 - [Woodo](#woodo-01001b90277be000) (1)
 - [World War Z](#world-war-z-010099f013898000) (2)
-- [Xenoblade Chronicles 2](#xenoblade-chronicles-2-0100e95004038000) (3)
+- [Xenoblade Chronicles 2](#xenoblade-chronicles-2-0100e95004038000) (4)
 - [Xenoblade Chronicles 3](#xenoblade-chronicles-3-010074f013262000) (1)
 - [Xenoblade Chronicles X: Definitive Edition](#xenoblade-chronicles-x-definitive-edition-0100453019aa8000) (3)
 - [Xenoblade Chronicles: Definitive Edition](#xenoblade-chronicles-definitive-edition-0100ff500e34a000) (2)
@@ -1677,7 +1681,7 @@ The version that added each game. 🆕 marks the 578 games **not tested yet**: w
 - [Yoshi's Crafted World](#yoshi-s-crafted-world-01006000040c2000) (1)
 - [Ys VIII: Lacrimosa of DANA](#ys-viii-lacrimosa-of-dana-01007f200b0c0000) (5)
 - [Ys X: Nordics](#ys-x-nordics-0100bac01e57e000) (11)
-- [Zombie Army 4: Dead War](#zombie-army-4-dead-war-01000bf0152fa000) (2)
+- [Zombie Army 4: Dead War](#zombie-army-4-dead-war-01000bf0152fa000) (3)
 
 <a id="13-sentinels-aegis-rim-asia-01008d7016438000"></a>
 ## 13 Sentinels: Aegis Rim (Asia) (01008D7016438000)
@@ -1734,6 +1738,7 @@ In 3decker-NX since 1.5.3.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 30.0 (1% low 29) | samsung SM-S928B | Adreno 750 · SM8650 | 17 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; Cutscene speed fix: On; lsfg = true (changed) | 1.0.1 | 2.0.7 standard | [#5615](https://github.com/3decker/3decker-NX-reports/issues/5615) 2026-12-30 |
 | 🟢 Perfect | 29.9 (1% low 28) | vivo I2407 | Adreno 810 · SM7635 | 16 | Turnip Adreno Driver T31 (@Mr_Purple_666) (27.0.0-T31-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; Cutscene speed fix: On; console_mode = 1 (changed) | 1.0.1 | 2.0.0 standard | [#3502](https://github.com/3decker/3decker-NX-reports/issues/3502) 2026-12-28 |
 | 🟢 Perfect | 29.7 (1% low 29) | samsung SM-S928U | Adreno 750 · SM8650 | 17 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; Cutscene speed fix: On; lsfg = true (changed) | 1.0.1 | 1.9.1 standard | [#2978](https://github.com/3decker/3decker-NX-reports/issues/2978) 2026-12-28 |
 | 🟢 Perfect | 30.0 (1% low 30) | Xiaomi 23113RKC6G | Adreno 740 · SM8550 | 15 | Turnip v27.0.0-R4 (Vulkan 1.4.370) | Upscaler: FSR 1 (changed); Frame rate cap: the game's own (changed); Background pipelines: On; Cutscene speed fix: On; fps_cap = -2 (changed); ndsr_choice2 = 2… | 1.0.1 | 1.8.4 standard | [#2392](https://github.com/3decker/3decker-NX-reports/issues/2392) 2026-12-27 |
@@ -1792,6 +1797,7 @@ In 3decker-NX since 1.9.3.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Great | 47.8 (1% low 40) | HONOR MTN-NX3 | Adreno 810 · SM6650 | 17 | Turnip Gen8 patched V41 (Vulkan 1.4.370) | Upscaler: Bilinear (changed); Frame rate cap: 60 fps; Background pipelines: On; ndsr_choice2 = 1 (changed) | 5.5.1 | 2.0.5 standard | [#5612](https://github.com/3decker/3decker-NX-reports/issues/5612) 2026-12-30 |
 | 🟢 Perfect | 50.8 (1% low 41) | motorola motorola edge 30 pro | Adreno 730 · SM8450 | 14 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; console_mode = 1 (changed); lsfg = true (changed); battery_saver = false (changed) | 5.5.1 | 2.0.5 standard | [#5151](https://github.com/3decker/3decker-NX-reports/issues/5151) 2026-12-30 |
 | 🟢 Great | 47.2 (1% low 32) | HONOR MTN-NX3 | Adreno 810 · SM6650 | 17 | Turnip Gen8 patched V41 (Vulkan 1.4.370) | Upscaler: Bilinear (changed); Frame rate cap: 60 fps; Background pipelines: On; ndsr_choice2 = 1 (changed) | 5.5.1 | 2.0.5 standard | [#4970](https://github.com/3decker/3decker-NX-reports/issues/4970) 2026-12-29 |
 | 🟢 Great | 46.9 (1% low 28) | HONOR MTN-NX3 | Adreno 810 · SM6650 | 17 | System driver | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 5.5.1 | 2.0.5 standard | [#4958](https://github.com/3decker/3decker-NX-reports/issues/4958) 2026-12-29 |
@@ -2105,6 +2111,7 @@ In 3decker-NX since 1.5.3.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Great | 25.3 (1% low 12) | Xiaomi 2602BPC18G | Mali-G925-Immortalis MC11 · MT6991 | 17 | PanVK G925-Imortallis v0.003 (Mesa 27.0.0-devel-eed0ec65125) (Vulkan 1.4.368) | Upscaler: SGSR 1; Frame rate cap: unset fps; Background pipelines: On | 1.0.0 | 2.0.7 mali | [#5609](https://github.com/3decker/3decker-NX-reports/issues/5609) 2026-12-30 |
 | 🟢 Perfect | 54.8 (1% low 22) | vivo V2425A | Adreno 750 · SM8650 | 17 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps (changed); Background pipelines: On; fps_cap = 60 (changed); console_mode = 1 (changed); res_scale = 4 (changed); lsfg… | 1.0.0 | 1.8.3 standard | [#2035](https://github.com/3decker/3decker-NX-reports/issues/2035) 2026-12-27 |
 | 🟢 Perfect | 52.6 (1% low 10) | vivo V2425A | Adreno 750 · SM8650 | 17 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: unset fps; Background pipelines: On; console_mode = 1 (changed) | 1.0.0 | 1.8.3 standard | [#1856](https://github.com/3decker/3decker-NX-reports/issues/1856) 2026-12-26 |
 | 🟢 Great | 34.1 (1% low 23) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: the game's own (changed); Background pipelines: On; fps_cap = -2 (changed); console_mode = 1 (changed); lsfg = true (changed) | 1.0.0 | 1.7.0 standard | [#378](https://github.com/3decker/3decker-NX-reports/issues/378) 2026-12-23 |
@@ -2653,6 +2660,7 @@ In 3decker-NX since 1.4.0 or earlier.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Great | 34.5 (1% low 14) | samsung SM-A356E | Mali-G68 · s5e8835 | 17 | PanVK faux123 universal v2.0.0 (26.3.0-devel) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.33 | 2.0.5 mali | [#5653](https://github.com/3decker/3decker-NX-reports/issues/5653) 2026-12-30 |
 | 🟢 Perfect | 58.5 (1% low 31) | samsung SM-S938B | Adreno 830 · SM8750 | 17 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.33 | 2.0.5 standard | [#5272](https://github.com/3decker/3decker-NX-reports/issues/5272) 2026-12-30 |
 | 🟡 Playable | 55.8 (1% low 23) | samsung SM-S916B | Adreno 740 · SM8550 | 16 | Turnip 27.0.0-R2-Oneui (Vulkan 1.4.367) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; Memory: Save memory (changed); ram_saver = true (changed) | 1.33 | 2.0.5 standard | [#4999](https://github.com/3decker/3decker-NX-reports/issues/4999) 2026-12-29 |
 | 🟢 Perfect | 58.2 (1% low 27) | motorola motorola edge 30 fusion | Adreno 660 · SM8350 | 14 | Turnip Adreno Driver T30 (@Mr_Purple_666) (26.3.0-T30-1.4.359) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; console_mode = 1 (changed) | 1.33 | 2.0.4 standard | [#4572](https://github.com/3decker/3decker-NX-reports/issues/4572) 2026-12-29 |
@@ -2708,6 +2716,9 @@ In 3decker-NX since 1.4.0 or earlier.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 27.6 (1% low 4) | Xiaomi M2102J20SG | Adreno 640 · SM8150 | 12 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: Bilinear (changed); Frame rate cap: 60 fps; Background pipelines: On; Slow motion fix: On; Faster large textures (Mali): Off; Memory: Save memory (ch… | 1.0.0 | 2.0.7 legacy | [#5645](https://github.com/3decker/3decker-NX-reports/issues/5645) 2026-12-30 |
+| 🟢 Perfect | 55.2 (1% low 14) | Xiaomi 25053PC47G | Adreno 825 · SM8735 | 17 | Turnip Gen8 V39 (Vulkan 1.4.367) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; Slow motion fix: On; Faster large textures (Mali): Off; console_mode = 1 (changed) | 2.0.76 | 2.0.6 standard | [#5631](https://github.com/3decker/3decker-NX-reports/issues/5631) 2026-12-30 |
+| 🟢 Perfect | 35.6 (1% low 1) | Xiaomi M2102J20SG | Adreno 640 · SM8150 | 12 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: Bilinear (changed); Frame rate cap: 60 fps; Background pipelines: On; Slow motion fix: On; Faster large textures (Mali): Off; Memory: Save memory (ch… | 1.0.0 | 2.0.7 legacy | [#5625](https://github.com/3decker/3decker-NX-reports/issues/5625) 2026-12-30 |
 | 🟢 Perfect | 57.8 (1% low 27) | samsung SM-S948U | Adreno 840 · SM8850 | 17 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; Slow motion fix: On; Faster large textures (Mali): Off | 2.0.76 | 2.0.6 standard | [#5509](https://github.com/3decker/3decker-NX-reports/issues/5509) 2026-12-30 |
 | 🟢 Perfect | 30.6 (1% low 15) | samsung SM-S931B | Adreno 830 · SM8750 | 17 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 30 fps (changed); Background pipelines: On; Slow motion fix: On; fps_cap = 30 (changed) | 2.0.76 | 2.0.1 standard | [#5421](https://github.com/3decker/3decker-NX-reports/issues/5421) 2026-12-30 |
 | 🟢 Perfect | 54.7 (1% low 15) | samsung SM-S906U | Adreno 730 · SM8450 | 16 | Turnip Adreno Driver T31 (@Mr_Purple_666) (27.0.0-T31-1.4.368) | Upscaler: Bilinear; Frame rate cap: 60 fps (changed); Background pipelines: On; Slow motion fix: On; Faster large textures (Mali): Off; fps_cap = 60 (changed);… | 2.0.76 | 2.0.5 standard | [#5388](https://github.com/3decker/3decker-NX-reports/issues/5388) 2026-12-30 |
@@ -2980,6 +2991,7 @@ In 3decker-NX since 1.4.0 or earlier.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 29.5 (1% low 24) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Turnip_A6xx_A7xx_P1-Fix (Vulkan 1.4.367) | Upscaler: SGSR 1; Frame rate cap: 30 fps (changed); Background pipelines: On; fps_cap = 30 (changed) | 2.2.0 | 2.0.6 standard | [#5642](https://github.com/3decker/3decker-NX-reports/issues/5642) 2026-12-30 |
 | 🟢 Perfect | 55.1 (1% low 28) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Balemuni Apex Ultimate (Mesa 26.3.0-devel - SD8 Gen 2 / Adreno 740) (26.3.0-devel-apex-a740-v2) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 2.2.0 | 1.8.4 standard | [#3151](https://github.com/3decker/3decker-NX-reports/issues/3151) 2026-12-28 |
 | 🟡 Playable | 45.6 (1% low 29) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; console_mode = 0 (changed); lsfg = true (changed) | 2.2.0 | 1.7.2 standard | [#630](https://github.com/3decker/3decker-NX-reports/issues/630) 2026-12-24 |
 
@@ -3398,6 +3410,7 @@ In 3decker-NX since 1.4.0 or earlier.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 59.9 (1% low 57) | Moorechip Retroid Pocket 6 | Adreno 740 · QCS8550 | 13 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.0.38233 | 1.9.4 standard | [#5613](https://github.com/3decker/3decker-NX-reports/issues/5613) 2026-12-30 |
 | 🟢 Perfect | 118.9 (1% low 112) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Balemuni Apex v2 ULTIMATE (SD 8 Gen 2 · Adreno 6xx/7xx/8xx · Android 13+) [b9a2bf3] (26.3.0-devel-kgsl-apex-v2-b9a2bf3) | Upscaler: SGSR 1; Frame rate cap: 120 fps (changed); Background pipelines: On; fps_cap = 120 (changed) | 1.0.38233 | 2.0.4 standard | [#4691](https://github.com/3decker/3decker-NX-reports/issues/4691) 2026-12-29 |
 | 🟢 Perfect | 59.9 (1% low 57) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Turnip Adreno Driver T31 (@Mr_Purple_666) (27.0.0-T31-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.0.38233 | 2.0.3 standard | [#4240](https://github.com/3decker/3decker-NX-reports/issues/4240) 2026-12-29 |
 | 🟢 Perfect | 30.0 (1% low 30) | Xiaomi 2410CRP4CG | Adreno 732 · SM7675 | 16 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: Bilinear; Frame rate cap: 60 fps (changed); Background pipelines: On; Memory: Save memory (changed); fps_cap = 60 (changed); ram_saver = true (change… | 1.0.38233 | 2.0.3 standard | [#4052](https://github.com/3decker/3decker-NX-reports/issues/4052) 2026-12-29 |
@@ -3936,6 +3949,7 @@ In 3decker-NX since 1.5.2.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 59.7 (1% low 59) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: unset fps; Background pipelines: On; Fit in 32-bit memory: On; More free memory (test): On (changed); Driver crash guard: On… | 1.0.0 | 2.0.7 standard | [#5602](https://github.com/3decker/3decker-NX-reports/issues/5602) 2026-12-30 |
 | 🟢 Perfect | 59.9 (1% low 60) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | ARMSX2 Turnip axfl3-012 (27.0.0-devel) | Upscaler: SGSR 1; Frame rate cap: unset fps; Background pipelines: On; Fit in 32-bit memory: On; More free memory (test): Off; Driver crash guard: Off | 1.0.0 | 2.0.5 standard | [#5168](https://github.com/3decker/3decker-NX-reports/issues/5168) 2026-12-30 |
 | 🟢 Perfect | 56.7 (1% low 29) | samsung SM-G990U | Adreno 660 · SM8350 | 16 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: unset fps; Background pipelines: On; Fit in 32-bit memory: On; More free memory (test): Off; Driver crash guard: Off; console… | 1.0.0 | 2.0.5 standard | [#5128](https://github.com/3decker/3decker-NX-reports/issues/5128) 2026-12-30 |
 | 🟢 Perfect |  | Xiaomi 2312DRA50G | Adreno 710 · SM7435 | 16 | 710, 720 & 722 v3.6 (Mesa 26.3.0 Vulkan 1.4.359) | Upscaler: SGSR 1; Frame rate cap: the game's own (changed); Background pipelines: On; Fit in 32-bit memory: On; fps_cap = -2 (changed); console_mode = 1 (chang… | 1.0.0 | 1.8.3 standard | [#5033](https://github.com/3decker/3decker-NX-reports/issues/5033) 2026-12-29 |
@@ -4016,6 +4030,7 @@ In 3decker-NX since 1.4.0 or earlier.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 59.3 (1% low 1) | Xiaomi 2512BPNDAG | Adreno 840 · SM8850 | 17 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; Safer memory give-back: On | 4.0.1 | 2.0.7 standard | [#5651](https://github.com/3decker/3decker-NX-reports/issues/5651) 2026-12-30 |
 | 🟢 Perfect | 60.0 (1% low 56) | Xiaomi 25053PC47G | Adreno 825 · SM8735 | 17 | Turnip Gen8 patched V41 (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; Safer memory give-back: On; console_mode = 1 (changed) | 4.0.1 | 2.0.6 standard | [#5591](https://github.com/3decker/3decker-NX-reports/issues/5591) 2026-12-30 |
 | 🟢 Great | 59.4 (1% low 35) | Xiaomi 25053PC47G | Adreno 825 · SM8735 | 17 | Turnip Gen8 patched V41 (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; Safer memory give-back: On; console_mode = 1 (changed) | 4.0.1 | 2.0.6 standard | [#5567](https://github.com/3decker/3decker-NX-reports/issues/5567) 2026-12-30 |
 | 🟢 Great | 59.5 (1% low 50) | samsung SM-S948B | Adreno 840 · SM8850 | 17 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; Safer memory give-back: On | 4.0.1 | 2.0.6 standard | [#5478](https://github.com/3decker/3decker-NX-reports/issues/5478) 2026-12-30 |
@@ -4527,6 +4542,7 @@ In 3decker-NX since 1.9.4.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 27.5 (1% low 3) | vivo I2407 | Adreno 810 · SM7635 | 16 | Turnip Gen8 V41 (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 30 fps (changed); Background pipelines: On; fps_cap = 30 (changed); console_mode = 1 (changed); lsfg = true (changed) | 1.0.5 | 2.0.4 standard | [#5635](https://github.com/3decker/3decker-NX-reports/issues/5635) 2026-12-30 |
 | 🟢 Great | 26.7 (1% low 1) | vivo I2219 | Adreno 710 · SM6450 | 16 | WN-Turnip-1.19-b Axxx (WN-1.19-b) | Upscaler: Bilinear; Frame rate cap: 30 fps (changed); Background pipelines: On; fps_cap = 30 (changed); res_scale = 4 (changed) | 1.0.5 | 2.0.5 standard | [#5056](https://github.com/3decker/3decker-NX-reports/issues/5056) 2026-12-30 |
 | 🟢 Perfect | 28.1 (1% low 2) | INFINIX Infinix X6871 | Mali-G610 MC6 · MT6896 | 16 | System driver | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.0.5 | 2.0.4 mali | [#4612](https://github.com/3decker/3decker-NX-reports/issues/4612) 2026-12-29 |
 | 🟢 Great | 27.2 (1% low 2) | OnePlus GM1903 | Adreno 630 | 11 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: Native; Frame rate cap: 30 fps (changed); Background pipelines: On; fps_cap = 30 (changed) | 1.0.5 | 2.0.3 legacy | [#4090](https://github.com/3decker/3decker-NX-reports/issues/4090) 2026-12-29 |
@@ -4553,6 +4569,7 @@ In 3decker-NX since 1.9.3.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟠 Poor | 8.0 (1% low 1) | ITEL itel P661N | Mali-G57 MC2 · MT6833GP | 13 | PanVK faux123 universal v2.0.0 (26.3.0-devel) | Upscaler: SGSR 1; Frame rate cap: unset fps; Background pipelines: On | 1.0.3 | 2.0.7 mali | [#5639](https://github.com/3decker/3decker-NX-reports/issues/5639) 2026-12-30 |
 | 🟢 Great | 56.3 (1% low 6) | Xiaomi 24069PC21G | Adreno 735 · SM8635 | 16 | turnip_v25.3.0_R11 (Vulkan 1.4.304) | Upscaler: SGSR 1; Frame rate cap: 30 fps; Background pipelines: On | 1.0.3 | 2.0.4 standard | [#4666](https://github.com/3decker/3decker-NX-reports/issues/4666) 2026-12-29 |
 
 <a id="naruto-x-boruto-ultimate-ninja-storm-connections-01005a20190a6000"></a>
@@ -4600,6 +4617,7 @@ In 3decker-NX since 1.7.1.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 36.3 (1% low 30) | Xiaomi 2410CRP4CG | Adreno 732 · SM7675 | 16 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: Bilinear; Frame rate cap: 30 fps (changed); Background pipelines: On; Memory: Save memory (changed); fps_cap = 30 (changed); ram_saver = true (change… | 1.0.3 | 2.0.6 standard | [#5607](https://github.com/3decker/3decker-NX-reports/issues/5607) 2026-12-30 |
 | 🟢 Perfect | 57.5 (1% low 28) | samsung SM-S731U1 | ANGLE ((Samsung Xclipse 940) on Vulkan 1.3.304) · s5e9945 | 17 | System driver | Upscaler: SGSR 1; Frame rate cap: unset fps; Background pipelines: On | 1.0.3 | 2.0.5 mali | [#4972](https://github.com/3decker/3decker-NX-reports/issues/4972) 2026-12-29 |
 | 🟢 Perfect | 60.0 (1% low 57) | HONOR YLE-W09 | Adreno 829 · SM8845P | 17 | Turnip Gen8 patched V41 (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: unset fps; Background pipelines: On | 1.0.3 | 2.0.4 standard | [#4656](https://github.com/3decker/3decker-NX-reports/issues/4656) 2026-12-29 |
 | 🟢 Perfect | 59.9 (1% low 58) | Xiaomi 25099RP08G | Adreno 732 · SM7675 | 16 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: unset fps; Background pipelines: On | 1.0.3 | 1.8.4 standard | [#2264](https://github.com/3decker/3decker-NX-reports/issues/2264) 2026-12-27 |
@@ -4765,6 +4783,7 @@ In 3decker-NX since 1.7.1.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 59.3 (1% low 47) | Xiaomi 2410CRP4CG | Adreno 732 · SM7675 | 16 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: Bilinear; Frame rate cap: the game's own (changed); Background pipelines: On; Memory: Save memory (changed); fps_cap = -2 (changed); ram_saver = true… | 1.0.3 | 2.0.6 standard | [#5616](https://github.com/3decker/3decker-NX-reports/issues/5616) 2026-12-30 |
 | 🟢 Great | 34.4 (1% low 18) | Xiaomi 22081212UG | Adreno 730 · SM8475 | 15 | Mesa Turnip v27.0.0-20261117-r3 (Vulkan 1.4.368) | Upscaler: SGSR 1; Frame rate cap: 30 fps (changed); Background pipelines: On; fps_cap = 30 (changed); console_mode = 1 (changed) | 1.0.3 | 2.0.5 standard | [#5048](https://github.com/3decker/3decker-NX-reports/issues/5048) 2026-12-30 |
 | 🟢 Perfect | 59.6 (1% low 55) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Turnip_A6xx_A7xx_P1-Fix (Vulkan 1.4.367) | Upscaler: SGSR 1; Frame rate cap: unset fps; Background pipelines: On | 1.0.3 | 2.0.3 standard | [#4113](https://github.com/3decker/3decker-NX-reports/issues/4113) 2026-12-29 |
 | 🟢 Perfect | 59.8 (1% low 59) | LENOVO TB322FC | Adreno 830 · SM8750P | 17 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: unset fps; Background pipelines: On | 1.0.3 | 1.8.0 standard | [#885](https://github.com/3decker/3decker-NX-reports/issues/885) 2026-12-25 |
@@ -4878,6 +4897,7 @@ In 3decker-NX since 1.5.3.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟡 Playable | 27.4 (1% low 7) | Xiaomi 25053PC47I | Adreno 825 · SM8735 | 16 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; Compressed texture fix: Off; Start and picture fix: On; lsfg = true (changed) | 7.10.0 | 2.0.6 standard | [#5592](https://github.com/3decker/3decker-NX-reports/issues/5592) 2026-12-30 |
 | 🟡 Playable | 31.1 (1% low 20) | samsung SM-S938B | Adreno 830 · SM8750 | 17 | Turnip-Peanuts-A8xx-Gen8-b6d490eaa1 (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; Compressed texture fix: Off; Start and picture fix: On | 7.10.0 | 2.0.5 standard | [#4957](https://github.com/3decker/3decker-NX-reports/issues/4957) 2026-12-29 |
 | 🟢 Great | 29.6 (1% low 27) | Xiaomi 24018RPACG | Adreno 740 · SM8550 | 16 | Turnip v27.0.0-R4 (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; Compressed texture fix: Off; Start and picture fix: On; console_mode = 0 (changed); res_sca… | 7.10.0 | 2.0.1 standard | [#3494](https://github.com/3decker/3decker-NX-reports/issues/3494) 2026-12-28 |
 
@@ -4899,6 +4919,7 @@ In 3decker-NX since 1.4.0 or earlier.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 29.0 (1% low 8) | Xiaomi 2410CRP4CG | Adreno 732 · SM7675 | 16 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: Bilinear; Frame rate cap: the game's own (changed); Background pipelines: On; Memory: Save memory (changed); fps_cap = -2 (changed); ram_saver = true… | 1.0.5 | 2.0.7 standard | [#5628](https://github.com/3decker/3decker-NX-reports/issues/5628) 2026-12-30 |
 | 🟢 Great | 55.7 (1% low 38) | Moorechip Retroid Pocket Duo | Adreno 722 · CQ7790S | 16 | Turnip Duo v15.2.1 (Mesa 27.0.0 Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps (changed); Background pipelines: On; fps_cap = 60 (changed); console_mode = 1 (changed) | 1.0.5 | 2.0.3 standard | [#4281](https://github.com/3decker/3decker-NX-reports/issues/4281) 2026-12-29 |
 | 🟢 Great | 48.0 (1% low 36) | Moorechip Retroid Pocket Duo | Adreno 722 · CQ7790S | 16 | Turnip Duo v15.2.1 (Mesa 27.0.0 Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 45 fps (changed); Background pipelines: On; fps_cap = 45 (changed); console_mode = 1 (changed) | 1.0.5 | 1.7.0 standard | [#3687](https://github.com/3decker/3decker-NX-reports/issues/3687) 2026-12-28 |
 | 🟢 Great | 29.2 (1% low 15) | Xiaomi 2311DRK48G | Mali-G615 MC6 · MT6897 | 16 | System driver | Upscaler: SGSR 1; Frame rate cap: 30 fps (changed); Background pipelines: On; fps_cap = 30 (changed); res_scale = 3 (changed) | 1.0.5 | 1.8.4 mali | [#2087](https://github.com/3decker/3decker-NX-reports/issues/2087) 2026-12-27 |
@@ -5066,6 +5087,7 @@ In 3decker-NX since 1.4.0 or earlier.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 59.9 (1% low 54) | Xiaomi 2410CRP4CG | Adreno 732 · SM7675 | 16 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: Bilinear; Frame rate cap: the game's own (changed); Background pipelines: On; Memory: Save memory (changed); fps_cap = -2 (changed); ram_saver = true… | 1.0.2 | 2.0.7 standard | [#5641](https://github.com/3decker/3decker-NX-reports/issues/5641) 2026-12-30 |
 | 🟢 Perfect | 59.8 (1% low 58) | Xiaomi 24069PC21G | Adreno 735 · SM8635 | 16 | Turnip Adreno 735 (POCO F6 / 8s Gen 3) (Mesa Turnip 25.0 (SM8635 Tuned v1.3.2)) | Upscaler: SGSR 1; Frame rate cap: 30 fps; Background pipelines: On; lsfg = true (changed) | 1.0.2 | 1.8.3 standard | [#1540](https://github.com/3decker/3decker-NX-reports/issues/1540) 2026-12-26 |
 | 🟢 Perfect |  | samsung SM-S938N | Adreno 830 · SM8750 | 17 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.0.2 | 1.8.1 standard | [#1037](https://github.com/3decker/3decker-NX-reports/issues/1037) 2026-12-25 |
 | 🟢 Perfect | 60.0 (1% low 58) | samsung SM-S938N | Adreno 830 · SM8750 | 17 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.0.2 | 1.8.0 standard | [#937](https://github.com/3decker/3decker-NX-reports/issues/937) 2026-12-25 |
@@ -5077,6 +5099,7 @@ In 3decker-NX since 1.4.0 or earlier.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 29.6 (1% low 23) | samsung SM-A366B | Adreno 710 · SM6475 | 17 | 710 720 & 722 v4.9-sw (Mesa 27.0.0 Vulkan 1.4.370) | Upscaler: SGSR 1 (changed); Frame rate cap: 30 fps (changed); Background pipelines: On; fps_cap = 30 (changed); ndsr_choice2 = 4 (changed); ndsr_sharp = 0.25 (… | 1.0.2 | 2.0.6 standard | [#5610](https://github.com/3decker/3decker-NX-reports/issues/5610) 2026-12-30 |
 | 🟢 Perfect | 59.5 (1% low 56) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.0.2 | 2.0.6 standard | [#5553](https://github.com/3decker/3decker-NX-reports/issues/5553) 2026-12-30 |
 | 🟢 Great | 51.4 (1% low 34) | Xiaomi 24069PC21G | Adreno 735 · SM8635 | 16 | Mesa Turnip driver v26.0.0 - R8 (Vulkan 1.4.335) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.0.2 | 2.0.3 standard | [#4430](https://github.com/3decker/3decker-NX-reports/issues/4430) 2026-12-29 |
 | 🟢 Perfect | 59.9 (1% low 54) | Xiaomi 24069PC21G | Adreno 735 · SM8635 | 16 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.0.2 | 2.0.3 standard | [#4167](https://github.com/3decker/3decker-NX-reports/issues/4167) 2026-12-29 |
@@ -5215,6 +5238,7 @@ In 3decker-NX since 1.4.0 or earlier.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 28.5 (1% low 24) | Xiaomi 2602DPT53G | Mali-G720 MC8 · MT6899 | 16 | PanVK faux123 v1.1.9 (26.3.0-devel) | Upscaler: SGSR 1; Frame rate cap: 30 fps (changed); Background pipelines: On; fps_cap = 30 (changed) | 1.1.1 | 2.0.7 mali | [#5626](https://github.com/3decker/3decker-NX-reports/issues/5626) 2026-12-30 |
 | 🟢 Perfect | 59.6 (1% low 47) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.1.1 | 2.0.6 standard | [#5443](https://github.com/3decker/3decker-NX-reports/issues/5443) 2026-12-30 |
 | 🟢 Perfect | 26.8 (1% low 17) | Xiaomi 22101320G | Adreno 642L · SM7325 | 14 | WN-Turnip-1.19-b Axxx (WN-1.19-b) | Upscaler: Bilinear (changed); Frame rate cap: 30 fps (changed); Background pipelines: On; fps_cap = 30 (changed); ndsr_choice2 = 1 (changed); console_mode = 1… | 1.1.1 | 2.0.4 standard | [#4818](https://github.com/3decker/3decker-NX-reports/issues/4818) 2026-12-29 |
 | 🟢 Great | 24.0 (1% low 15) | vivo I2218 | Adreno 720 · SM7550 | 16 | 710 720 & 722 v4.8 (Mesa 27.0.0 Vulkan 1.4.368) | Upscaler: SGSR 1; Frame rate cap: 30 fps (changed); Background pipelines: On; fps_cap = 30 (changed) | 1.1.1 | 2.0.3 standard | [#4289](https://github.com/3decker/3decker-NX-reports/issues/4289) 2026-12-29 |
@@ -5234,6 +5258,7 @@ In 3decker-NX since 1.4.0 or earlier.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 30.0 (1% low 29) | samsung SM-S938B | Adreno 830 · SM8750 | 17 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 30 fps; Background pipelines: On; res_scale = 4 (changed) | 2.0.2 | 2.0.5 standard | [#5652](https://github.com/3decker/3decker-NX-reports/issues/5652) 2026-12-30 |
 | 🟢 Perfect | 29.8 (1% low 22) | samsung SM-S938B | Adreno 830 · SM8750 | 17 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 30 fps; Background pipelines: On | 2.0.2 | 2.0.5 standard | [#5419](https://github.com/3decker/3decker-NX-reports/issues/5419) 2026-12-30 |
 | 🟢 Great | 30.1 (1% low 29) | vivo I2405 | Adreno 825 · SM8735 | 17 | Turnip Gen8 V41 (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 30 fps; Background pipelines: On; gpu_ts = segment (changed) | 2.0.2 | 2.0.5 standard | [#5245](https://github.com/3decker/3decker-NX-reports/issues/5245) 2026-12-30 |
 | 🟢 Perfect | 25.0 (1% low 15) | samsung SM-T975 | Adreno 650 · SM8250 | 13 | Mesa Turnip Driver v24.2.0 - R20 (Vulkan 1.3.289) | Upscaler: SGSR 1; Frame rate cap: 30 fps; Background pipelines: On | 2.0.2 | 2.0.5 standard | [#5239](https://github.com/3decker/3decker-NX-reports/issues/5239) 2026-12-30 |
@@ -5371,6 +5396,7 @@ In 3decker-NX since 1.7.1.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 51.4 (1% low 30) | Xiaomi 2410CRP4CG | Adreno 732 · SM7675 | 16 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: Bilinear; Frame rate cap: the game's own (changed); Background pipelines: On; Memory: Save memory (changed); fps_cap = -2 (changed); ram_saver = true… | 1.4.2 | 2.0.7 standard | [#5650](https://github.com/3decker/3decker-NX-reports/issues/5650) 2026-12-30 |
 | 🟢 Perfect | 56.0 (1% low 30) | Xiaomi 2412DPC0AG | Mali-G720 MC7 · MT6899 | 17 | System driver | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; console_mode = 1 (changed) | 1.4.2 | 2.0.5 mali | [#4906](https://github.com/3decker/3decker-NX-reports/issues/4906) 2026-12-29 |
 | 🟢 Perfect | 59.2 (1% low 30) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Turnip Adreno Driver T31 (@Mr_Purple_666) (27.0.0-T31-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.4.2 | 1.8.3 standard | [#1996](https://github.com/3decker/3decker-NX-reports/issues/1996) 2026-12-27 |
 | 🟢 Great | 56.9 (1% low 30) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Balemuni Apex Ultimate (Mesa 26.3.0-devel - SD8 Gen 2 / Adreno 740) (26.3.0-devel-apex-a740-v2) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.4.2 | 1.8.1 standard | [#1044](https://github.com/3decker/3decker-NX-reports/issues/1044) 2026-12-25 |
@@ -5477,6 +5503,7 @@ In 3decker-NX since 1.7.2.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Great | 26.1 (1% low 2) | Xiaomi 2306EPN60G | Mali-G610 MC6 · MT6896 | 16 | malisx2 0.8.1 (62af14b8d4) (44.1.0) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; console_mode = 1 (changed) | 1.0.3 | 2.0.7 mali | [#5640](https://github.com/3decker/3decker-NX-reports/issues/5640) 2026-12-30 |
 | 🟢 Great | 60.0 (1% low 59) | Xiaomi 25113PN0EG | Adreno 840 · SM8850 | 16 | Qualcomm Adreno 842.8 (Vulkan 1.4.304) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.0.3 | 1.8.3 standard | [#1304](https://github.com/3decker/3decker-NX-reports/issues/1304) 2026-12-26 |
 | 🟢 Great | 60.0 (1% low 59) | Xiaomi 25113PN0EG | Adreno 840 · SM8850 | 16 | Qualcomm Adreno 842.8 (Vulkan 1.4.304) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.0.3 | 1.8.3 standard | [#1278](https://github.com/3decker/3decker-NX-reports/issues/1278) 2026-12-26 |
 
@@ -5736,6 +5763,7 @@ In 3decker-NX since 1.8.0.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 58.3 (1% low 16) | Moorechip Retroid Pocket 6 | Adreno 740 · QCS8550 | 13 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 2.00 | 2.0.6 standard | [#5617](https://github.com/3decker/3decker-NX-reports/issues/5617) 2026-12-30 |
 | 🟢 Perfect | 58.0 (1% low 9) | Moorechip Retroid Pocket 6 | Adreno 740 · QCS8550 | 13 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 2.00 | 2.0.6 standard | [#5569](https://github.com/3decker/3decker-NX-reports/issues/5569) 2026-12-30 |
 | 🟢 Great | 29.3 (1% low 8) | nubia NX789J | Adreno 830 · SM8750 | 16 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: FSR 1; Frame rate cap: 60 fps; Background pipelines: On |  | 2.0.3 standard | [#4618](https://github.com/3decker/3decker-NX-reports/issues/4618) 2026-12-29 |
 | 🟢 Perfect | 54.1 (1% low 4) | Xiaomi 22021211RC | Adreno 650 · SM8250 | 17 | Turnip v27.0.0-R3 (Vulkan 1.4.368) | Upscaler: SGSR 1; Frame rate cap: the game's own (changed); Background pipelines: On; fps_cap = -2 (changed); console_mode = 0 (changed) | 2.00 | 2.0.4 standard | [#4486](https://github.com/3decker/3decker-NX-reports/issues/4486) 2026-12-29 |
@@ -5828,6 +5856,16 @@ In 3decker-NX since 1.7.1.
 | 🟡 Playable | 27.3 (1% low 17) | samsung SM-A566E | ANGLE ((Samsung Xclipse 540) on Vulkan 1.3.304) · s5e8855 | 17 | RADV Xclipse (Mesa 27.0.0-devel-1fb017b) (Vulkan 1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; lsfg = true (changed) | 1.4.0 | 2.0.3 standard | [#4133](https://github.com/3decker/3decker-NX-reports/issues/4133) 2026-12-29 |
 | 🟢 Perfect | 27.8 (1% low 12) | Xiaomi 2602BPC18G | Mali-G925-Immortalis MC11 · MT6991 | 17 | PanVK faux123 universal v2.0.0 (26.3.0-devel) | Upscaler: SGSR 1 (changed); Frame rate cap: 30 fps (changed); Background pipelines: On; fps_cap = 30 (changed); ndsr_choice2 = 4 (changed); console_mode = 1 (c… | 1.4.0 | 1.8.6 mali | [#2830](https://github.com/3decker/3decker-NX-reports/issues/2830) 2026-12-28 |
 
+<a id="spyro-reignited-trilogy-010077b00e046000"></a>
+## Spyro Reignited Trilogy (010077B00E046000)
+
+In 3decker-NX since 1.9.2.
+
+| How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 58.6 (1% low 51) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.01 | 2.0.6 standard | [#5648](https://github.com/3decker/3decker-NX-reports/issues/5648) 2026-12-30 |
+| 🟢 Perfect | 58.4 (1% low 42) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Turnip_A6xx_A7xx_P1-Fix (Vulkan 1.4.367) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.01 | 2.0.6 standard | [#5630](https://github.com/3decker/3decker-NX-reports/issues/5630) 2026-12-30 |
+
 <a id="spy-anya-operation-memories-010089b01ab44000"></a>
 ## SPY×ANYA Operation Memories (010089B01AB44000)
 
@@ -5845,6 +5883,15 @@ In 3decker-NX since 1.4.0 or earlier.
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Perfect | 29.4 (1% low 20) | vivo I2405 | Adreno 825 · SM8735 | 17 | Turnip Gen8 patched V41 (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 30 fps (changed); Background pipelines: On; fps_cap = 30 (changed) | 1.1.0 | 1.8.2 standard | [#1140](https://github.com/3decker/3decker-NX-reports/issues/1140) 2026-12-25 |
+
+<a id="star-overdrive-010047e01ea24000"></a>
+## Star Overdrive (010047E01EA24000)
+
+In 3decker-NX since 1.9.4.
+
+| How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Great | 54.0 (1% low 36) | Xiaomi 24117RK2CG | Adreno 750 · SM8650 | 15 | Mesa Turnip v27.0.0-20261117-r3 (Vulkan 1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | update v0 | 2.0.6 standard | [#5646](https://github.com/3decker/3decker-NX-reports/issues/5646) 2026-12-30 |
 
 <a id="stardew-valley-0100e65002bb8000"></a>
 ## Stardew Valley (0100E65002BB8000)
@@ -5904,6 +5951,7 @@ In 3decker-NX since 1.7.1.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟡 Playable | 29.2 (1% low 23) | Xiaomi 25053PC47G | Adreno 825 · SM8735 | 16 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: FSR 1 (changed); Frame rate cap: 60 fps; Background pipelines: On; ndsr_choice2 = 2 (changed); ndsr_sharp = 0.0 (changed); console_mode = 0 (changed)… | 1.23.83358 | 2.0.7 standard | [#5643](https://github.com/3decker/3decker-NX-reports/issues/5643) 2026-12-30 |
 | 🟢 Great | 28.9 (1% low 23) | vivo I2407 | Adreno 810 · SM7635 | 16 | Turnip Gen8 V39-patched (Vulkan 1.4.367) | Upscaler: SGSR 1; Frame rate cap: the game's own (changed); Background pipelines: On; fps_cap = -2 (changed); console_mode = 1 (changed); lsfg = true (changed) | 1.23.83358 | 2.0.3 standard | [#4238](https://github.com/3decker/3decker-NX-reports/issues/4238) 2026-12-29 |
 
 <a id="suika-game-0100800015926000"></a>
@@ -6003,6 +6051,7 @@ In 3decker-NX since 1.4.0 or earlier.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 30.4 (1% low 30) | Xiaomi 21061110AG | Mali-G77 MC9 · MT6891 | 13 | FristOneRR v4.0.1 (Mesa 27.0.0) (FristOneRR v4.0.1 (Mesa 27.0.0)) | Upscaler: SGSR 1; Frame rate cap: 30 fps (changed); Background pipelines: On; fps_cap = 30 (changed); console_mode = 1 (changed); res_scale = 3 (changed) | 1.2.0 | 2.0.6 mali | [#5633](https://github.com/3decker/3decker-NX-reports/issues/5633) 2026-12-30 |
 | 🟢 Perfect | 50.1 (1% low 30) | Xiaomi 2410CRP4CG | Adreno 732 · SM7675 | 16 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: Bilinear; Frame rate cap: the game's own (changed); Background pipelines: On; Memory: Save memory (changed); fps_cap = -2 (changed); ram_saver = true… | 1.2.0 | 2.0.6 standard | [#5520](https://github.com/3decker/3decker-NX-reports/issues/5520) 2026-12-30 |
 | 🟢 Perfect | 59.4 (1% low 50) | samsung SM-A576B | ANGLE ((Samsung Xclipse 550) on Vulkan 1.4.304) · s5e8865 | 17 | RADV Xclipse (Mesa 27.0.0-devel-1fb017b) (Vulkan 1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.2.0 | 2.0.5 standard | [#5400](https://github.com/3decker/3decker-NX-reports/issues/5400) 2026-12-30 |
 | 🟢 Perfect | 54.6 (1% low 42) | motorola motorola edge 70 fusion | Adreno 810 · SM7635 | 17 | Turnip Gen8 V41 (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 1.2.0 | 2.0.5 standard | [#5238](https://github.com/3decker/3decker-NX-reports/issues/5238) 2026-12-30 |
@@ -6277,6 +6326,7 @@ In 3decker-NX since 1.4.5.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟡 Playable |  | Xiaomi 25053PC47I | Adreno 825 · SM8735 | 16 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 6.0.0 | 2.0.7 standard | [#5601](https://github.com/3decker/3decker-NX-reports/issues/5601) 2026-12-30 |
 | 🟢 Great | 60.0 (1% low 60) | Xiaomi 24069PC21G | Adreno 735 · SM8635 | 16 | Mesa Turnip driver v26.0.0 - R8 (Vulkan 1.4.335) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; console_mode = 0 (changed) |  | 2.0.6 standard | [#5442](https://github.com/3decker/3decker-NX-reports/issues/5442) 2026-12-30 |
 | 🟢 Perfect | 60.0 (1% low 60) | OnePlus CPH2745 | Adreno 840 · SM8850 | 17 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 6.0.0 | 1.8.3 standard | [#1965](https://github.com/3decker/3decker-NX-reports/issues/1965) 2026-12-27 |
 | 🟢 Perfect | 60.0 (1% low 56) | OnePlus CPH2493 | Mali-G710 MC10 · MT6983 | 16 | PanVK faux123 universal v2.0.0 (26.3.0-devel) | Upscaler: Bilinear; Frame rate cap: 60 fps; Background pipelines: On | 6.0.0 | 1.8.3 mali | [#1753](https://github.com/3decker/3decker-NX-reports/issues/1753) 2026-12-26 |
@@ -6311,6 +6361,7 @@ In 3decker-NX since 1.4.0 or earlier.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 59.9 (1% low 52) | Xiaomi 25053PC47G | Adreno 825 · SM8735 | 17 | Turnip Gen8 patched V41 (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 13.0.5 | 2.0.6 standard | [#5620](https://github.com/3decker/3decker-NX-reports/issues/5620) 2026-12-30 |
 | 🟢 Perfect | 59.9 (1% low 57) | samsung SM-S948B | Adreno 840 · SM8850 | 17 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 13.0.5 | 2.0.6 standard | [#5426](https://github.com/3decker/3decker-NX-reports/issues/5426) 2026-12-30 |
 | 🟢 Perfect | 59.3 (1% low 43) | nubia NX729J | Adreno 740 · SM8550 | 15 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On | 13.0.5 | 2.0.5 standard | [#5416](https://github.com/3decker/3decker-NX-reports/issues/5416) 2026-12-30 |
 | 🟢 Great | 59.8 (1% low 50) | samsung SM-S931B | Adreno 830 · SM8750 | 17 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: the game's own (changed); Background pipelines: On; fps_cap = -2 (changed); res_scale = 6 (changed) | 13.0.5 | 2.0.5 standard | [#5381](https://github.com/3decker/3decker-NX-reports/issues/5381) 2026-12-30 |
@@ -6875,6 +6926,7 @@ In 3decker-NX since 1.4.0 or earlier.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 29.6 (1% low 21) | AYN AYN Thor | Adreno 740 · QCS8550 | 13 | Turnip_A6xx_A7xx_P1-Fix (Vulkan 1.4.367) | Upscaler: SGSR 1; Frame rate cap: 30 fps; Background pipelines: On | 2.1.0 | 2.0.6 standard | [#5621](https://github.com/3decker/3decker-NX-reports/issues/5621) 2026-12-30 |
 | 🟢 Perfect | 26.2 (1% low 19) | motorola moto g57 power | Adreno 710 · SM6435 | 17 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1 (changed); Frame rate cap: 30 fps; Background pipelines: On; ndsr_choice2 = 4 (changed); res_scale = 4 (changed); lsfg = true (changed) | 2.1.0 | 2.0.3 standard | [#4140](https://github.com/3decker/3decker-NX-reports/issues/4140) 2026-12-29 |
 | 🟢 Great | 19.5 (1% low 0) | motorola moto g57 power | Adreno 710 · SM6435 | 17 | Turnip Adreno Driver T29 (@Mr_Purple_666) (26.2.0-T29-1.4.354) | Upscaler: Bilinear (changed); Frame rate cap: 30 fps; Background pipelines: On; ndsr_choice2 = 1 (changed); lsfg = true (changed) | 2.1.0 | 2.0.3 standard | [#4126](https://github.com/3decker/3decker-NX-reports/issues/4126) 2026-12-29 |
 | 🟢 Perfect | 29.9 (1% low 28) | samsung SM-S938N | Adreno 830 · SM8750 | 17 | Turnip v27.0.0-R4-patched (Vulkan 1.4.370) | Upscaler: SGSR 1; Frame rate cap: 30 fps; Background pipelines: On | 2.1.0 | 2.0.3 standard | [#4040](https://github.com/3decker/3decker-NX-reports/issues/4040) 2026-12-29 |
@@ -6977,5 +7029,6 @@ In 3decker-NX since 1.9.4.
 
 | How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Perfect | 30.1 (1% low 25) | Xiaomi 24069PC21G | Adreno 735 · SM8635 | 16 | Turnip v27.0.0-R3 (Vulkan 1.4.368) | Upscaler: SGSR 1; Frame rate cap: the game's own; Background pipelines: On; Host command overflow: On | 1.1.0 | 2.0.7 standard | [#5614](https://github.com/3decker/3decker-NX-reports/issues/5614) 2026-12-30 |
 | 🟢 Perfect | 29.4 (1% low 16) | realme RMX3701 | Adreno 725 · SM7475 | 16 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1 (changed); Frame rate cap: 60 fps; Background pipelines: On; Host command overflow: On; ndsr_choice2 = 4 (changed); lsfg = false (changed) | 1.0.0 | 2.0.4 standard | [#4586](https://github.com/3decker/3decker-NX-reports/issues/4586) 2026-12-29 |
 | 🟢 Perfect | 30.0 (1% low 27) | realme RMX3701 | Adreno 725 · SM7475 | 16 | Turnip Adreno Driver T31v2 (@Mr_Purple_666) (27.0.0-T31v2-1.4.368) | Upscaler: SGSR 1; Frame rate cap: 60 fps; Background pipelines: On; Host command overflow: On | 1.0.0 | 2.0.4 standard | [#4319](https://github.com/3decker/3decker-NX-reports/issues/4319) 2026-12-29 |
