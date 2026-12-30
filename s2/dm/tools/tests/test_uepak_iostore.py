@@ -4,6 +4,7 @@ from pathlib import Path
 import struct
 import sys
 import tempfile
+import tracemalloc
 import unittest
 from unittest.mock import patch
 import zlib
@@ -155,6 +156,29 @@ class IoStore(unittest.TestCase):
         container(self.romfs, 'Game_0_P.utoc', [(LIB, library([(GROUP, b'missing', b'missing')]))])
         with self.assertRaisesRegex(ValueError, rf'Game_0_P.utoc: shader group 0 \({GROUP.hex()}\).*no container'):
             self.run_job()
+
+    def test_large_block_table_stays_packed(self):
+        # One large, mostly uninteresting container beside a shader library.
+        path = container(self.romfs, 'Game.utoc', [(GROUP, b'1234')])
+        b = bytearray(path.read_bytes())
+        count = 16384
+        struct.pack_into('<I', b, 28, count)
+        block = bytes.fromhex('0123456789 103254 98badc fe')
+        path.write_bytes(b + block * (count - 1))
+        if not tracemalloc.is_tracing():
+            tracemalloc.start()
+            self.addCleanup(tracemalloc.stop)
+        before = tracemalloc.get_traced_memory()[0]
+        toc = uepak.Toc(str(path))
+        retained = tracemalloc.get_traced_memory()[0] - before
+        self.assertLess(retained, 2 * path.stat().st_size)
+        self.assertEqual(len(toc.blocks), count)
+        self.addCleanup(uepak.close_partitions, [toc])
+        self.assertEqual(toc.read(0), b'1234')
+        self.assertEqual(toc.blocks[count - 1], (0x8967452301, 0x543210, 0xdcba98, 0xfe))
+        self.assertEqual(toc.blocks[-1], toc.blocks[count - 1])
+        with self.assertRaises(IndexError): _ = toc.blocks[count]
+        with self.assertRaises(IndexError): _ = toc.blocks[-count - 1]
 
     def test_block_and_chunk_lengths_are_independent(self):
         toc = container(self.romfs, 'Game.utoc', [(GROUP, b'1234')], compressed=True)

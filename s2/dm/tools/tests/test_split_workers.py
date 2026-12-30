@@ -2,6 +2,7 @@
 import contextlib
 import importlib.util
 import io
+import itertools
 import os
 from pathlib import Path
 import subprocess
@@ -18,6 +19,27 @@ with patch.dict(os.environ, DM_GAME='0400486024DEC000'):
     import prepare_split
 from test_split_targeted import bnsh, ps, vs
 split = prepare_split.split
+
+
+class FileProgress(unittest.TestCase):
+    def test_retry_counts_each_file_inside_the_remaining_batches(self):
+        # Automatic retry after a process exit uses a single interpreter with complete batches from the earlier attempt.
+        files = [('path', str(i)) for i in range(355)]
+        expected = [(rel, {}, set(), {}) for _, rel in files]
+        cache = split.ScanCache(None)
+        cache.have = {10 + i: r for i, r in enumerate(expected) if not 16 <= i < 48}
+        scan = prepare_split.PrepareScan(None, 1, None)
+        said, seen = io.StringIO(), []
+        def read(job, raw):
+            seen.append(int(job[1]))
+            return expected[seen[-1]]
+        serial = split.InProcess(lambda: None, ())
+        with patch.object(split, 'PREPARE_SCAN', scan), contextlib.redirect_stdout(said), patch.object(split, 'scan_file', read):
+            with patch.object(split, 'time', monotonic=lambda: len(seen)):
+                results = split.pooled(serial, files, 365, start=10, chunk=16, cache=cache, after_archives=True)
+        self.assertEqual(results, expected)
+        self.assertEqual(seen, list(range(16, 48)))
+        self.assertEqual(said.getvalue().splitlines(), [f'progress {i} 355 archive-files' for i in range(323, 356)])
 
 
 @unittest.skipUnless(hasattr(prepare_split.concurrent.futures, 'InterpreterPoolExecutor'), 'needs interpreters (Python 3.14)')
@@ -62,6 +84,54 @@ class Workers(unittest.TestCase):
         again, scan, _ = self.scan(3)
         self.assertEqual((again, scan.hits), (one, scan.decoded))   # every decoded package from the cache the workers share
         self.assertFalse(list(self.cache.glob('*.tmp')))
+
+    def test_files_finished_in_a_partial_batch_count_before_the_large_files(self):
+        for fast in (False, True):
+            with self.subTest(fast=fast): self.check_file_progress(fast)
+
+    def test_worker_handoff_saves_the_first_large_file_before_the_second(self):
+        files = list(self.files)
+        files[2] = files[4] = files.pop()
+        expected, _, _ = self.scan(1, files)
+        scan = prepare_split.PrepareScan(None, 2, None)
+        batch, folder = scan.batch, str(self.cache / 'resume')
+        saved = []
+        def here(jobs):
+            saved.append(split.ScanCache(folder, 'same'))
+            return batch(jobs)
+        # No timed write during the workers. Each large file then takes one save interval.
+        with patch.object(split, 'PREPARE_SCAN', scan), contextlib.redirect_stdout(io.StringIO()), \
+             patch.object(split, 'time', monotonic=lambda: len(saved) * split.ScanCache.EVERY):
+            with scan.file_workers(files, None, {}) as ex, patch.object(scan, 'batch', here):
+                got = split.pooled(ex, files, len(files), chunk=16, cache=split.ScanCache(folder, 'same'))
+            self.assertEqual(got, expected)
+            self.assertEqual([set(range(len(files))) - c.have.keys() for c in saved], [{2, 4}, {4}])
+            self.assertEqual([c.seq for c in saved], [1, 2])
+            with patch.object(split, 'scan_file', wraps=split.scan_file) as read:
+                again = split.pooled(split.InProcess(lambda: None, ()), files, len(files), chunk=16, cache=saved[1])
+            read.assert_called_once_with(files[4], None)
+            self.assertEqual(again, expected)
+
+    def check_file_progress(self, fast):
+        # Two batches each need the main interpreter. The other 29 files in them are already done.
+        large = {16, 17, 32}
+        files = [(self.files[-1 if i in large else 0][0], str(i)) for i in range(355)]
+        scan = prepare_split.PrepareScan(None, 2, None)
+        said, before, batch = io.StringIO(), [], scan.batch
+        def counts():
+            return [int(line.split()[1]) for line in said.getvalue().splitlines() if line.endswith(' 355 archive-files')]
+        def here(jobs):
+            before.append((int(jobs[0][1]), counts()[-1]))
+            return batch(jobs)
+        with patch.object(split, 'PREPARE_SCAN', scan), contextlib.redirect_stdout(said), scan.file_workers(files, None, {}) as ex:
+            # Fast workers finish within a single display interval, then each large file takes a second.
+            tick = (lambda: len(before)) if fast else itertools.count().__next__
+            with patch.object(split, 'time', monotonic=tick), patch.object(scan, 'batch', here):
+                results = split.pooled(ex, files, 365, start=10, chunk=16, after_archives=True)
+        self.assertEqual(before, [(16, 352), (17, 353), (32, 354)])
+        self.assertEqual([r[0] for r in results], [rel for _, rel in files])
+        self.assertEqual(counts(), sorted(counts()))
+        self.assertEqual(counts()[-1], len(files))
 
     @unittest.skipUnless(importlib.util.find_spec('lz4'), 'no lz4 module')
     def test_a_file_with_lz4_goes_to_the_main_interpreter(self):

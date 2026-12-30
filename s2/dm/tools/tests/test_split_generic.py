@@ -10,6 +10,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import tracemalloc
 import unittest
 import zipfile
 import zlib
@@ -129,6 +130,43 @@ class Streams(unittest.TestCase):
 
 
 class Bounds(unittest.TestCase):
+    def check_stream_peak(self, pack):
+        size = 12 << 20
+        data = record([nvn1('vs', 21), nvn1('ps', 22)]).ljust(size, b'\0')
+        packed = pack(data)
+        for cap in (size, size - 13):
+            with self.subTest(codec=pack.__module__, cap=cap):
+                tracemalloc.start()
+                try:
+                    decoded, n = ss.gen_decode(memoryview(packed + b'tail'), cap)
+                    peak = tracemalloc.get_traced_memory()[1]
+                finally: tracemalloc.stop()
+                self.assertIs(type(decoded), bytes)
+                self.assertEqual((decoded, n), (data[:cap], len(packed) if cap == size else None))
+                self.assertLess(peak, size * 3 // 2)
+
+    def test_stream_peak(self):
+        for pack in (zlib.compress, gzip.compress, zstd.compress): self.check_stream_peak(pack)
+
+    @unittest.skipUnless(__import__('importlib').util.find_spec('lz4'), 'no lz4 module')
+    def test_linked_frame_peak(self):
+        import lz4.frame
+        self.check_stream_peak(lz4.frame.compress)
+
+    def test_cut_stream_reuses_the_decoded_prefix(self):
+        d = b'data' + zlib.compress(ss.CTL_MAGIC + bytes(3 << 20))[:-1]
+        state = ss.GenState(len(d), False)
+        with mock.patch.object(ss, 'gen_feed', wraps=ss.gen_feed) as feed:
+            self.assertFalse(ss.gen_streams(d, '/data', state, 0))
+        self.assertEqual(state.short, ['/data@0x4: a stream that ends before its end'])
+        self.assertEqual(feed.call_count, 2)   # the sniff and the full attempt
+
+    def test_cut_deflate_drains_the_last_match(self):
+        data = record([nvn1('vs', 4), nvn1('ps', 5)]).ljust((1 << 20) + 1, b'0')
+        packed = gzip.compress(data)[:-9]
+        expected = zlib.decompressobj(31).decompress(packed)
+        self.assertEqual(ss.gen_decode(memoryview(packed), len(data)), (expected, None))
+
     def test_budget(self):
         d = zstd.compress(ss.CTL_MAGIC + bytes(8 << 20))   # a sign at its start, then 8 MiB of zeros from a few hundred bytes
         with mock.patch.object(ss, 'GEN_FLOOR', 1 << 20), mock.patch.object(ss, 'GEN_SPACE', 1):
@@ -672,6 +710,20 @@ class ScanFile(unittest.TestCase):
         (rel, uniq, pairs, extra), out = self.scan(self.bad_pak(), 'a.pak', True)
         self.assertEqual(set(uniq), keys(self.prog)); self.assertEqual(extra[0], 'generic'); self.assertIn('none of 36, 52 or 60 bytes each', extra[1])
         self.assertIn('(read by the generic program finder instead: 2 program stage(s))', out)
+
+    def test_fallback_releases_the_first_mapping(self):
+        import weakref
+        first, overlap, read = [], [], ss.generic_file
+        def stop(data, *args):
+            first.append(weakref.ref(data))
+            raise ValueError('unrecognized layout')
+        def retry(*args):
+            overlap.append(first[0]() is not None)
+            return read(*args)
+        with mock.patch.object(ss, 'scan_buffer', stop), mock.patch.object(ss, 'generic_file', retry):
+            (_, uniq, pairs, extra), _ = self.scan(record(self.prog), 'part.ucas', True)
+        self.assertEqual(overlap, [False])
+        self.assertEqual((set(uniq), pairs, extra[0]), (keys(self.prog), {tuple(ss.skey(*p) for p in self.prog)}, 'generic'))
 
     def test_reader_stops_curated_profile_as_before(self):
         (rel, uniq, pairs, extra), out = self.scan(self.bad_pak(), 'a.pak', False)

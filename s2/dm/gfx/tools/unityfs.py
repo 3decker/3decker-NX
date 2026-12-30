@@ -536,14 +536,14 @@ def _tables(d, common, want, trees):
         objs.append((pid, start, size, ti))
     return le, doff, tlist, objs
 
-def is_serialized(d):
+def is_serialized(d, size=None):
     """does it look like a serialized file (big-endian header: format 17..22; from 22 the sizes follow +0x14)"""
     if len(d) < 48: return False
     ver = struct.unpack_from('>I', d, 8)[0]
     if not 17 <= ver <= 22 or d[16] not in (0, 1): return False
     if ver >= 22: msz, fsz, doff = struct.unpack_from('>Iqq', d, 20)
     else: msz, fsz, _, doff = struct.unpack_from('>IIII', d, 0)
-    return fsz == len(d) and 0 < msz < fsz and doff <= fsz
+    return fsz == (len(d) if size is None else size) and 0 < msz < fsz and doff <= fsz
 
 def shader_programs(sh, only=None):
     """Shader object → yields (platform, subprogram index, subprogram bytes); only = the subprogram indices to yield (None: all)"""

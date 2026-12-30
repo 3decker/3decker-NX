@@ -34,6 +34,10 @@ class Limit(Exception):
     """The caller keeps completed records and reports this file as unreadable."""
 
 
+class FileLimit(Limit):
+    """The file's own probing allowance ran out, independently of the rest of the search."""
+
+
 class Search:
     def __init__(self):
         self.left, self.tries, self.input = SEARCH_BYTES, SEARCH_TRIES, SEARCH_INPUT
@@ -80,10 +84,10 @@ class Budget:
         self.look, self.marks, self.lengths = FILE_LOOK, FILE_MARKS, FILE_LENGTHS
         self.sequences = FILE_SEQUENCES
         self.programs, self.records = FILE_PROGRAMS, FILE_RECORD_BYTES
-        self.short, self.issue, self.parts = None, None, None
+        self.short = self.issue = self.parts = self.file_limit = None
 
     def __enter__(self):
-        self.short = self.issue = None
+        self.short = self.issue = self.file_limit = None
         self.parts = []
         self.token = _file.set(self)
         return self
@@ -100,21 +104,21 @@ class Budget:
 
     def marker(self, look):
         self.track()
-        if not self.marks or look > self.look: raise Limit('file LZ4 marker search')
+        if not self.marks or look > self.look: raise FileLimit('file LZ4 marker search')
         self.marks -= 1
         self.look -= look
 
     def begin(self, size, stored):
         """One decoder call. Never pass a zero max_length to zlib (it means unlimited)."""
         self.track()
-        if self.tries <= 0 or self.search.tries <= 0:
-            raise Limit('file tries' if self.tries <= 0 else 'search tries')
+        if self.tries <= 0: raise FileLimit('file tries')
+        if self.search.tries <= 0: raise Limit('search tries')
         n = min(self.left, self.search.left, self.stream - size)
         if n <= 0:
-            if self.left <= 0: raise Limit('file bytes')
+            if self.left <= 0: raise FileLimit('file bytes')
             raise Limit('search bytes' if self.search.left <= 0 else 'stream bytes')
-        if stored > self.input or stored > self.search.input:
-            raise Limit('file input' if stored > self.input else 'search input')
+        if stored > self.input: raise FileLimit('file input')
+        if stored > self.search.input: raise Limit('search input')
         self.input -= stored
         self.search.input -= stored
         self.tries -= 1
@@ -144,7 +148,7 @@ def lz4_append(src, out, end, budget=None, base=0):
     i, stop, last = 0, len(src), None
     while i < stop:
         if budget:
-            if not budget.sequences: raise Limit('file LZ4 sequences')
+            if not budget.sequences: raise FileLimit('file LZ4 sequences')
             budget.sequences -= 1
         token = src[i]; i += 1
         lit = token >> 4
@@ -220,7 +224,7 @@ def lengths(d, lo, m, budget):
         if i >= lo + 60 and d[i - 60:i + 4] == _ZEROS:   # no word in either byte order in this padding
             i -= 57
             continue
-        if not budget.lengths: raise Limit('file LZ4 lengths')
+        if not budget.lengths: raise FileLimit('file LZ4 lengths')
         budget.lengths -= 1
         for p, order in ((i - 3, 'little'), (i, 'big')):
             if p < lo or p + 4 >= m: continue
@@ -237,13 +241,13 @@ def lengths(d, lo, m, budget):
 _REVERSE = bytes(int(f'{i:08b}'[::-1], 2) for i in range(256))
 
 
-def deflate_start(d, at):
+def deflate_start(d, at, size=None):
     """Necessary conditions on the first block header, without starting a decoder."""
     kind = d[at] >> 1 & 3
     if kind == 3: return False
     if kind == 0:   # stored: LEN and NLEN
         n, other = struct.unpack_from('<HH', d, at + 1)
-        return n ^ other == 0xffff and n <= len(d) - at - 5
+        return n ^ other == 0xffff and n <= (len(d) if size is None else size) - at - 5
     if kind == 2:   # dynamic: the code length alphabet must make a complete prefix code
         bits = int.from_bytes(d[at:at + 10], 'little')
         if bits >> 3 & 31 > 29 or bits >> 8 & 31 > 29: return False
@@ -268,13 +272,16 @@ def deflate_start(d, at):
     return True
 
 
-def offsets(d):
-    end = len(d) - 16
+def offsets(d, size=None):
+    """With the first 64 bytes and full size, keep every offset whose header might continue past the prefix."""
+    if size is None: size = len(d)
+    end = size - 16
     if end < 0: return
     words = struct.unpack_from('<16I', d) if end >= 48 else struct.unpack_from(f'<{len(d) // 4}I', d)
     named = {v for v in words if v <= end and v not in (0, 8, 16)}
     for at in sorted(named | {0, 8, 16}) if named else (0, 8, 16):
-        if at <= end and deflate_start(d, at): yield at
+        if at > end: continue
+        if (at + 24 > len(d) and len(d) < size) or deflate_start(d, at, size): yield at
 
 
 def inflate(d, at, budget, wbits=-15, zs=None):

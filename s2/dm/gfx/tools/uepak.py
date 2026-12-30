@@ -679,6 +679,20 @@ def lz4_shaders(b, a):
 TOC_MAGIC, IO_SHADER_LIBRARY, IO_SHADER_CODE = b'-==--==--==--==-', 8, 9   # EIoChunkType in Unreal Engine 5 (TOC version 4 and later; 4.27 numbers its chunk types otherwise)
 IO_EXPORT_BUNDLE, IO_EXPORT_BUNDLE_427 = 1, 2   # a cooked package's exports: EIoChunkType in Unreal Engine 5 (TOC version 4 and later), in Unreal Engine 4.27 (TOC version 3)
 
+class _IoBlocks:
+    """Keep the 12-byte compression block records packed. The shader search
+    opens every TOC together and may read only a few of a million blocks."""
+    def __init__(self, table): self.table = table
+    def __len__(self): return len(self.table) // 12
+
+    def __getitem__(self, i):
+        if i < 0: i += len(self)
+        if not 0 <= i < len(self): raise IndexError(i)
+        # 40-bit offset, 24-bit stored size, 24-bit raw size, 8-bit method.
+        first, last = struct.unpack_from('<QI', self.table, i * 12)
+        return first & 0xffffffffff, first >> 40, last & 0xffffff, last >> 24
+
+
 class Toc:
     """An IoStore container: the .utoc's chunk table and compression blocks, the data in the .ucas beside it (<name>_s<n>.ucas for partitions after the first). A chunk is a range of the
     container's uncompressed stream, which is cut into blocks of one size, each stored or compressed on its own (method index 0 = stored, else the TOC's method names from 1).
@@ -701,10 +715,7 @@ class Toc:
             raise ValueError(f'{path}: truncated IoStore tables')
         o = hsz; self.ids = [b[o + 12 * i:o + 12 * i + 12] for i in range(n)]; o += 12 * n
         self.ranges = [(int.from_bytes(b[o + 10 * i:o + 10 * i + 5], 'big'), int.from_bytes(b[o + 10 * i + 5:o + 10 * i + 10], 'big')) for i in range(n)]; o += 10 * n + 4 * nseeds + 4 * nover
-        self.blocks = []
-        for i in range(nblk):
-            e = b[o + 12 * i:o + 12 * i + 12]
-            self.blocks.append((int.from_bytes(e[:5], 'little'), int.from_bytes(e[5:8], 'little'), int.from_bytes(e[8:11], 'little'), e[11]))
+        self.blocks = _IoBlocks(b[o:o + 12 * nblk])
         o += 12 * nblk
         self.methods = [b[o + mlen * i:o + mlen * (i + 1)].rstrip(b'\0').decode('latin1') for i in range(nmeth)]
         o += mlen * nmeth
