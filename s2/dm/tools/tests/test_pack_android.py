@@ -367,6 +367,7 @@ class CopyOnExfat(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.TemporaryDirectory(); self.addCleanup(self.d.cleanup)
         self.src = Path(self.d.name) / 'src.bin'; self.src.write_bytes(os.urandom(300_000))
+        os.utime(self.src, ns=(10**18, 10**18))   # old: two files written in one tick of Windows' clock have the same time
         self.dst = Path(self.d.name) / 'dst.bin.partial'
         import shutil
         def deny(*a, **k): raise PermissionError(1, 'Operation not permitted')
