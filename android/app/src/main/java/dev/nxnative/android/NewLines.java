@@ -100,6 +100,7 @@ final class NewLines {
         "[codec] AVC session %d decoder %u properties read, size %ux%u, EOS %d, packets submitted %llu, pictures filled %llu",
         "[codec] AVC session %d decoder %u route %s, supplied %d, bytes %llu, accepted %zu, size %ux%u, input %u, output %u",
         "[codec] an HDR picture was read (%s): 8-bit colours, brightness curve as the film has it",
+        "[lifecycle] continued with the screen away: the game goes on when it is back",
         "[mem] MapPhysicalMemory +%#zx refused for good: %.2f GB mapped, the application pool is full; the game may close itself now",
         "[mem] SetHeapSize %#zx > app pool %#llx less used memory %#llx",
         "[mem] the application pool is full and the SDK has nothing to give back: %.0f of the reserve's %lld MiB in use, %.2f GB mapped before it",
