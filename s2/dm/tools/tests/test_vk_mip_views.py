@@ -70,6 +70,7 @@ static smap_ent *map_get(uint64_t serial) { return &mapped[serial]; }
 static treg_ent g_treg[4]; static int g_ntreg=4, *g_tdirty, g_ntd, g_tdcap; static uint8_t *g_tdflag;
 static _Atomic uint32_t versions[4], *g_tver=versions, g_tgen;
 static void memo_flush(void) { atomic_fetch_add(&g_tgen, 1); }
+static int join_scoped(void) { return 0; }   // DM_VK_JOIN_SCOPED off
 static void redirty_id(int id);
 enum { TEX_IDS = 4, SAMP_IDS = 4 };
 static _Atomic uint32_t samp_versions[SAMP_IDS], *g_sver=samp_versions;
