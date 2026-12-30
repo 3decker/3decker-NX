@@ -1,0 +1,8 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Juegos de Switch 2: al arrancar, una parte del motor podía quedarse sin avisar a Android de que trabaja para el juego. Ahora entran siempre todas. No sabemos si se nota en la fluidez.
+pt	Jogos de Switch 2: ao iniciar, uma parte do motor podia ficar sem avisar o Android de que trabalha para o jogo. Agora entram sempre todas. Não sabemos se isso se nota na fluidez.
+en	Switch 2 games: at the start, one part of the engine could miss telling Android that it works for the game. Now every part always does. We do not know whether it shows in how smooth games run.
