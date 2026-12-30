@@ -4652,6 +4652,28 @@
    "area": "app"
   },
   {
+   "id": "2.0.8-trucos-juegos-32-bits",
+   "version": "2.0.8",
+   "date": "-",
+   "games": [
+    "0100EA80032EA000",
+    "010048701995E000",
+    "0100F4C009322000",
+    "010051D00E3A4000",
+    "0100E5600D446000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los trucos ya deberían funcionar en los juegos de 32 bits: antes se quedaban en «Próximo inicio» para siempre. Los que dejaste encendidos empezarán a actuar. Los que cambian el código del juego todavía no se pueden usar, y la app ahora lo dice. En prueba.",
+    "pt": "As trapaças agora devem funcionar nos jogos de 32 bits: antes ficavam em «Próximo início» para sempre. As que você deixou ligadas vão começar a agir. As que mudam o código do jogo ainda não podem ser usadas, e o app agora avisa. Em teste.",
+    "en": "Cheats should now work in 32-bit games: they used to stay on \"Next start\" for ever. The ones you left on will start acting. The ones that change the game code cannot be used yet, and the app now says so. Being tested."
+   }
+  },
+  {
    "id": "2.0.8-switch2-hilos-sesion-rendimiento",
    "version": "2.0.8",
    "date": "-",

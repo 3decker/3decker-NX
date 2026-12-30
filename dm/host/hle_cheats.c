@@ -153,6 +153,38 @@ static int g_any;              // DM_CHEATS_ANY_BUILD
 static module_t *g_main_mod;   // the "main" module of the profile (not an NRO), found at init; its loaded fields come from loader.c
 int dm_guest_as_contains(uintptr_t a);              // hle_svc.c: the address lies in the reserved guest address block
 void svc_guest_range(uint8_t **base, size_t *size); // hle_svc.c: that block (the aslr region of GetInfo), NULL before mem_init
+// 3DECKER-NX begin: a 32-bit game (cheats_low.h). g_low_on: the modules come from g_low_mod and the regions from g_low, never from loader.c and hle_svc.c
+#include "cheats_low.h"
+static dm_cheats_low g_low; static int g_low_on;
+static module_t g_low_mod[DM_CHEATS_LOW_MODS];
+void dm_cheats_set_low(const dm_cheats_low *l) {
+    g_low = *l; if (g_low.nmod > DM_CHEATS_LOW_MODS) g_low.nmod = DM_CHEATS_LOW_MODS;
+    for (int i = 0; i < g_low.nmod; i++) {
+        const dm_cheats_low_mod *s = &g_low.mod[i]; module_t *m = &g_low_mod[i];
+        snprintf(m->name, sizeof m->name, "%s", s->name); snprintf(m->build_id, sizeof m->build_id, "%s", s->build_id);
+        m->base = (uint8_t *)(uintptr_t)s->base; m->size = s->size; m->patch_off = -1;   // no key page and no patch area in a 32-bit image
+        m->text_end = (s->text_end + 0xFFFull) & ~0xFFFull; if (m->text_end > m->size) m->text_end = m->size;   // to the code's last page (what follows starts on a page of its own): a cheat's code cave too
+        m->data_off = m->text_end; m->key_page_off = m->size; m->key_page_size = 0;
+    }
+    g_low_on = 1;
+}
+static module_t *mods_at(int i) { return g_low_on ? (i < g_low.nmod ? &g_low_mod[i] : NULL) : (i < g_nmod ? &g_mod[i] : NULL); }
+static const char *main_bid(void) {
+    if (!g_low_on) return dm_main_build();
+    for (int i = 0; i < g_low.nmod; i++) if (!strcmp(g_low_mod[i].name, "main")) return g_low_mod[i].build_id;
+    return "";
+}
+static void heap_range(uint64_t *base, size_t *open_len) {
+    if (!g_low_on) { dm_guest_heap_range(base, open_len); return; }
+    *base = *g_low.heap_lo; *open_len = *(const volatile uint32_t *)g_low.heap_size;
+}
+static void alias_range(uint64_t *base, size_t *cap) {
+    if (!g_low_on) { dm_guest_alias_range(base, cap); return; }
+    if (base) *base = g_low.alias_lo;
+    if (cap) *cap = g_low.alias_size;
+}
+static int low_in(uint64_t addr, uint64_t len, uint32_t lo, uint32_t size) { return addr >= lo && addr - lo < size && len <= size - (addr - lo); }
+// 3DECKER-NX end
 
 // A second mapping of main's memory (same physical pages, mach_vm_remap with copy = false), protected read+write for the
 // whole process: a cheat's write to a code page goes through it while the game's own mapping stays executable. Toggling
@@ -471,14 +503,18 @@ static int where_get(uint64_t addr, uint64_t len, where_t *w) {
         uint64_t b = (uint64_t)(uintptr_t)g_main_mod->base, off = addr - b;
         if (addr >= b && off < g_main_mod->size && len <= g_main_mod->size - off) { w->kind = WH_MAIN; w->mod = g_main_mod; w->base = b; return 0; }
     }
-    for (int i = 0; i < g_nmod; i++) {   // the other modules of the loader's table (NSOs and NROs, all mapped at start)
-        module_t *m = &g_mod[i];
+    module_t *m;
+    for (int i = 0; (m = mods_at(i)); i++) {   // the other modules of the loader's table (NSOs and NROs, all mapped at start)   // 3DECKER-NX: mods_at
         if (m == g_main_mod || !m->base || !m->size) continue;
         uint64_t b = (uint64_t)(uintptr_t)m->base, off = addr - b;
         if (addr >= b && off < m->size && len <= m->size - off) { w->kind = WH_MODULE; w->mod = m; w->base = b; return 0; }
     }
-    uint64_t hb; size_t hopen; dm_guest_heap_range(&hb, &hopen);
+    uint64_t hb; size_t hopen; heap_range(&hb, &hopen);
     if (hb && hopen && addr >= hb && addr - hb < hopen && len <= hopen - (addr - hb)) { w->kind = WH_HEAP; w->base = hb; return 0; }
+    if (g_low_on) {   // 3DECKER-NX: a 32-bit game's thread stacks (MapMemory) and alias region
+        if (!low_in(addr, len, g_low.alias_lo, g_low.alias_size) && !low_in(addr, len, g_low.stack_lo, g_low.stack_size)) return -1;
+        w->kind = WH_GUEST; w->base = 0; return 0;
+    }
     if (dm_guest_as_contains((uintptr_t)addr) && dm_guest_as_contains((uintptr_t)(addr + len - 1))) {
         uint8_t *as = NULL; size_t n = 0; svc_guest_range(&as, &n);
         w->kind = WH_GUEST; w->base = (uint64_t)(uintptr_t)as; return 0;
@@ -503,7 +539,7 @@ static int guest_page_write(uint64_t addr, const void *src, uint64_t len) {
 static int mem_read(uint64_t addr, uint64_t len, uint64_t *out) {
     where_t w; uint64_t v = 0;
     if (where_get(addr, len, &w)) return -1;
-    if (w.kind == WH_HEAP) { if (dm_guest_heap_read(addr, &v, len)) return -1; }
+    if (w.kind == WH_HEAP) { if (g_low_on ? guest_page_read(addr, &v, len) : dm_guest_heap_read(addr, &v, len)) return -1; }   // 3DECKER-NX: g_low_on: the kernel's copy, which fails on a page given back meanwhile
     else if (w.kind == WH_GUEST) { if (guest_page_read(addr, &v, len)) return -1; }
     else memcpy(&v, (void *)(uintptr_t)addr, len);
     if (PN_CODE && w.kind == WH_MAIN) pn_code_read(addr, len, &v);   // PEANUTS: the words this pass queued for main's code read as written
@@ -563,7 +599,7 @@ static int changed_hit(uint64_t off, uint64_t len) {
 //     signed code, which can never be made writable
 // Data is written through the alias too when there is one, else directly (those pages are read + write). The checks
 // run in a dry run too (main_write_check, before the description), so the preview says the write would stop the cheat
-static uint64_t main_rx_end(void) { static long pg; if (!pg) pg = getpagesize(); if (pg < 0x4000) pg = 0x4000;   /* PEANUTS(upstream-candidate): loader.c seals the text to 16 KB on every platform, a 4 KB phone too */ return (g_main_mod->text_end + pg - 1) & ~(uint64_t)(pg - 1); }
+static uint64_t main_rx_end(void) { if (g_low_on) return g_main_mod->text_end; /* 3DECKER-NX */ static long pg; if (!pg) pg = getpagesize(); if (pg < 0x4000) pg = 0x4000;   /* PEANUTS(upstream-candidate): loader.c seals the text to 16 KB on every platform, a 4 KB phone too */ return (g_main_mod->text_end + pg - 1) & ~(uint64_t)(pg - 1); }
 static int main_write_check(cheat_t *c, uint64_t addr, uint64_t len) {
     module_t *m = g_main_mod; uint64_t off = addr - (uint64_t)(uintptr_t)m->base;
     if (off + len > m->key_page_off) {
@@ -571,6 +607,10 @@ static int main_write_check(cheat_t *c, uint64_t addr, uint64_t len) {
         return -1;
     }
     if (off < main_rx_end()) {   // the text, to its last page as the loader sealed it
+        if (g_low_on) {   // 3DECKER-NX: the code that runs is the translated one: the write would do nothing
+            cheat_kill(c, "changes a 32-bit game's code (main+0x%llX), which runs translated", (unsigned long long)off);
+            return -1;
+        }
         if (!g_alias && !PN_CODE) {   // PEANUTS: on Android the write goes through peanuts_cheats.inc (no alias there)
             cheat_kill(c, "%s", "code write without the writable alias of main");
             return -1;
@@ -604,7 +644,7 @@ static void addr_name(uint64_t addr, char *out, size_t n) {
     where_t w;
     uint64_t ab = region_base(2);
     if (where_get(addr, 1, &w) || w.kind == WH_GUEST) {
-        size_t acap; dm_guest_alias_range(NULL, &acap);
+        size_t acap; alias_range(NULL, &acap);
         if (ab && addr >= ab && addr - ab < (uint64_t)acap) snprintf(out, n, "alias+0x%llX", (unsigned long long)(addr - ab));
         else snprintf(out, n, "0x%llX", (unsigned long long)addr);
     } else snprintf(out, n, "%s+0x%llX", w.kind == WH_MAIN ? "main" : w.kind == WH_HEAP ? "heap" : w.mod->name, (unsigned long long)(addr - w.base));
@@ -665,7 +705,7 @@ static void cheat_write(cheat_t *c, uint64_t addr, uint64_t len, uint64_t val) {
             main_write_pages(addr, len, &val); break;
         // The heap write happens under the memory lock (dm_guest_heap_write), so a concurrent SetHeapSize cannot shrink it
         // out from under the copy; it only refuses if the span shrank since the check a moment ago: a failed access as ever
-        case WH_HEAP: bad = dm_guest_heap_write(addr, &val, len) != 0; break;
+        case WH_HEAP: bad = (g_low_on ? guest_page_write(addr, &val, len) : dm_guest_heap_write(addr, &val, len)) != 0; break;   // 3DECKER-NX: g_low_on
         case WH_MODULE: dm_guest_write_prepare((void *)(uintptr_t)addr, (size_t)len); memcpy((void *)(uintptr_t)addr, &val, len); break;
         default: bad = guest_page_write(addr, &val, len) != 0; break;
     }
@@ -706,9 +746,10 @@ static uint64_t g_static[256];              // the reference's static registers 
 static uint64_t region_base(int m) {
     uint64_t hb; size_t hopen;
     switch (m) {
-        case 1: dm_guest_heap_range(&hb, &hopen); return hb && hopen ? hb : 0;
-        case 2: dm_guest_alias_range(&hb, NULL); return hb;
-        case 3: { uint8_t *as = NULL; size_t n = 0; svc_guest_range(&as, &n); return (uint64_t)(uintptr_t)as; }
+        case 1: heap_range(&hb, &hopen); return hb && hopen ? hb : 0;
+        case 2: alias_range(&hb, NULL); return hb;
+        case 3: if (g_low_on) return 0x200000;   /* 3DECKER-NX: what GetInfo answers a 32-bit game (a32_os.c) */
+                { uint8_t *as = NULL; size_t n = 0; svc_guest_range(&as, &n); return (uint64_t)(uintptr_t)as; }
         case 4: return 0;
         default: return g_main_mod ? (uint64_t)(uintptr_t)g_main_mod->base : 0;
     }
@@ -721,13 +762,13 @@ static uint64_t region_base(int m) {
 // with the block's partition (alias = block + 256 MB in hle_svc.c mem_init_once), else region 2 stays refused, logged once
 static int region_ready(cheat_t *c, int m) {
     if (m == 1) {
-        uint64_t hb; size_t hopen; dm_guest_heap_range(&hb, &hopen);
+        uint64_t hb; size_t hopen; heap_range(&hb, &hopen);
         if (hb && hopen) return 1;
         if (g_dry) dry_line("waits: region 1 (heap) has no span opened yet");
         else if (!c->heap_wait) { c->heap_wait = 1; LOG("cheats: \"%s\" waits for the game's heap (region 1 has no span opened yet)", c->name); }
         return 0;
     }
-    if (m == 2) {
+    if (m == 2 && !g_low_on) {   // 3DECKER-NX: a 32-bit game's alias region is reserved before any pass and lies where it fitted
         static int warned;
         uint64_t ab = region_base(2), as = region_base(3);
         if (!ab || !as) {   // the block is not reserved yet (the idle thread passes from start-up, before mem_init): wait, silently
@@ -1734,12 +1775,12 @@ static void report_build(void) {
 // This build's display version from the profile's build rows (by the whole main build ID), as GetDisplayVersion answers it
 static void profile_version(void) {
 #ifdef DM_RUNTIME_PROFILE   // PEANUTS: the generic host reads the profile's own table; DM_GAME_DISPLAY_VERSIONS is one of the
-    const char *bid = dm_main_build();   // nine macros game_profile_generic.h leaves undefined on purpose, so the #else branch's #ifdef would miss here
+    const char *bid = main_bid();   // nine macros game_profile_generic.h leaves undefined on purpose, so the #else branch's #ifdef would miss here
     for (unsigned j = 0; j < g_profile.ndisplay_versions; j++) if (!strcasecmp(bid, g_profile.display_versions[j].build)) snprintf(g_version, sizeof g_version, "%s", g_profile.display_versions[j].ver);
 #else
 #ifdef DM_GAME_DISPLAY_VERSIONS
     static const struct { const char *build, *ver; } k[] = {DM_GAME_DISPLAY_VERSIONS};
-    const char *bid = dm_main_build();
+    const char *bid = main_bid();
     for (unsigned j = 0; j < sizeof k / sizeof *k; j++) if (!strcasecmp(bid, k[j].build)) snprintf(g_version, sizeof g_version, "%s", k[j].ver);
 #endif
 #endif   // PEANUTS: closes the DM_RUNTIME_PROFILE branch
@@ -1810,13 +1851,14 @@ static void load_all(void) {
     // The writable alias of main is mapped once a cheat file is actually picked, not at init merely because DM_ROOT is
     // set: a run without cheats would otherwise always map a second image of main and log a line for it. At init the
     // pick happens before the guest starts; a later "Reload cheats" retries only when no alias mapped the first time
-    if (PN_CODE && g_main_mod && !g_alias) { static int said; if (!said++) LOG("cheats: main's code is written with the game's threads stopped (no alias of main on Android: dm/peanuts/peanuts_cheats.inc)"); }   // PEANUTS
+    if (g_low_on) ;   // 3DECKER-NX: a 32-bit game: data only (main_write_check)
+    else if (PN_CODE && g_main_mod && !g_alias) { static int said; if (!said++) LOG("cheats: main's code is written with the game's threads stopped (no alias of main on Android: dm/peanuts/peanuts_cheats.inc)"); }   // PEANUTS
     else if (g_main_mod && !g_alias) {
         alias_setup();
         if (g_alias) LOG("cheats: writable alias of main mapped");
         else LOG("cheats: no writable alias of main on Android yet (plat_mem_alias, peanuts-docs/development/android/PORTING.md): cheats write data only");
     }
-    if (g_alias || PN_CODE) changed_load();   // which text words a code write must leave alone (only where code can be written at all)   // PEANUTS: || PN_CODE, Android writes code too
+    if ((g_alias || PN_CODE) && !g_low_on) changed_load();   // which text words a code write must leave alone (only where code can be written at all)   // PEANUTS: || PN_CODE, Android writes code too
     parse_file(g_path);
     meta_load(g_path);
     pairs_link();
@@ -1860,7 +1902,7 @@ void dm_cheats_init(void) {
     snprintf(g_tid, sizeof g_tid, "%016llX", (unsigned long long)DM_GAME_PROGRAM_ID);
     // g_build: the main NSO's first 16 hex digits, upper case like the menu and the brief state them; the candidate
     // match itself is case-insensitive (name_is_build lower-cases both sides)
-    const char *bid = dm_main_build();
+    const char *bid = main_bid();
     if (strlen(bid) >= 16) {
         for (int k = 0; k < 16; k++) g_build[k] = (char)toupper((unsigned char)bid[k]);
         g_build[16] = 0;
@@ -1878,7 +1920,7 @@ void dm_cheats_init(void) {
     }
     if (!g_dir[0]) { LOG("cheats: off (neither DM_CHEATS nor DM_ROOT is set)"); }
     else {   // for the main module the pass needs its base: the loader's g_mod tables them by name
-        for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main") && !g_mod[i].nro) { g_main_mod = &g_mod[i]; break; }
+        module_t *mm; for (int i = 0; (mm = mods_at(i)); i++) if (!strcmp(mm->name, "main") && !mm->nro) { g_main_mod = mm; break; }   // 3DECKER-NX: mods_at
         folder_flags();
         if (g_main_mod) { pthread_mutex_lock(&g_lock); load_all(); pthread_mutex_unlock(&g_lock); }   // load_all maps the writable alias once a file is picked
         atexit(dm_cheats_exit);   // exit() paths (⌘Q, closing the window); dm_host_exit's _exit calls it itself

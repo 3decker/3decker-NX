@@ -1981,6 +1981,7 @@ It is made only for the version its file is for: its place cannot be found again
 It writes a fixed address, which the Switch does not have.	يكتب في عنوان ثابت، غير موجود في Switch.
 It writes a part of the game's memory 3decker-NX cannot reach yet.	يكتب في جزء من ذاكرة اللعبة لا يصل إليه 3decker-NX بعد.
 It writes a part of the game's memory 3decker-NX does not know.	يكتب في جزء من ذاكرة اللعبة لا يعرفه 3decker-NX.
+This cheat changes the game's code, and 3decker-NX cannot do that yet in a 32-bit game like this one.	يغيّر هذا الكود شيفرة اللعبة، ولا يستطيع 3decker-NX فعل ذلك بعد في لعبة 32 بت مثل هذه.
 Its code is longer than 3decker-NX can run yet.	برمجته أطول مما يستطيع 3decker-NX تشغيله بعد.
 Its place lies outside the game.	مكانه خارج اللعبة.
 Its place was found more than once in this version of the game, so it is not clear which one it is.	وُجد مكانه أكثر من مرة في هذا الإصدار من اللعبة، فلا يتضح أيها هو.

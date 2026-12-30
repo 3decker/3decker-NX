@@ -1981,6 +1981,7 @@ It is made only for the version its file is for: its place cannot be found again
 It writes a fixed address, which the Switch does not have.	Switch에 없는 고정 주소에 써요.
 It writes a part of the game's memory 3decker-NX cannot reach yet.	3decker-NX가 아직 접근할 수 없는 게임 메모리 영역에 써요.
 It writes a part of the game's memory 3decker-NX does not know.	3decker-NX가 모르는 게임 메모리 영역에 써요.
+This cheat changes the game's code, and 3decker-NX cannot do that yet in a 32-bit game like this one.	이 치트는 게임 코드를 바꾸는데, 3decker-NX는 아직 이런 32비트 게임에서 그렇게 할 수 없어요.
 Its code is longer than 3decker-NX can run yet.	코드가 3decker-NX가 아직 실행할 수 있는 길이보다 길어요.
 Its place lies outside the game.	위치가 게임 밖이에요.
 Its place was found more than once in this version of the game, so it is not clear which one it is.	이 버전의 게임에서 위치가 두 번 이상 발견되어 어느 것인지 확실하지 않아요.

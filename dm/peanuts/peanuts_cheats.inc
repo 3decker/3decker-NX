@@ -396,7 +396,7 @@ static int pn_holds(const cheat_t *c) {
 }
 
 // The reason field: "" or "<token>:<detail>". The tokens the launcher maps to a player's words: rewritten (a word the rewriter changed or moved), nolist (no
-// main.changed.tsv: code writes refused), region (a write past main's image), unsupported (an opcode or form this host does not run), other; on a running cheat
+// main.changed.tsv: code writes refused), region (a write past main's image), code32 (a write into a 32-bit game's code), unsupported (an opcode or form this host does not run), other; on a running cheat
 // access (accesses that failed, a pointer not set yet) or wait (a code write waits for a stop of the game's threads). The detail is the host's own text
 static void pn_reason(const cheat_t *c, int ci, char *out, size_t n) {
     char why[160] = "";
@@ -405,7 +405,7 @@ static void pn_reason(const cheat_t *c, int ci, char *out, size_t n) {
     if (c->broken || c->dead || c->noted) pn_why(c, why, sizeof why);
     const char *tok = NULL;
     if (c->broken) tok = !strncmp(why, "malformed", 9) || !strncmp(why, "no code words", 13) ? "other" : "unsupported";
-    else if (c->dead) tok = strstr(why, "rewriter changed or moved") ? "rewritten" : strstr(why, "main.changed.tsv") ? "nolist" : strstr(why, "past the game's image") ? "region" : "other";
+    else if (c->dead) tok = strstr(why, "rewriter changed or moved") ? "rewritten" : strstr(why, "main.changed.tsv") ? "nolist" : strstr(why, "past the game's image") ? "region" : strstr(why, "32-bit game's code") ? "code32" : "other";
     else if (ci < CHEAT_MAX && g_pn_wait[ci] && pn_runs(c)) {
         snprintf(out, n, "wait:%s", g_pn_wait[ci] == 2 ? "a game thread stands inside the code words" : "the game's threads did not stop in time");
         return;

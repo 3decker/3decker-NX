@@ -15,6 +15,7 @@
 #include <string.h>
 #include "../dm.h"
 #include "../hle.h"
+#include "../cheats_low.h"
 #include "../plat/plat.h"
 #include "a32_bridge.h"
 #include "a32_locks.h"
@@ -967,6 +968,15 @@ static int sentinel_early(void) {
     LOG("a32: Android's sentinel page given back before the host's own blocks: about %u MB for the heap region instead of %u MB", now.size >> 20, was.size >> 20);
     return 1;
 }
+/* 3DECKER-NX: where the cheat engine finds this game (hle_cheats.c): main.c starts it once this returns */
+static void cheats_regions(void) {
+    dm_cheats_low l = {.heap_lo = &g_os.heap_lo, .heap_size = &g_os.heap_size, .alias_lo = g_os.alias_lo, .alias_size = g_os.alias_size, .stack_lo = g_os.stack_lo, .stack_size = g_os.stack_size};
+    for (int i = 0; i < g_rt.n_mods && l.nmod < DM_CHEATS_LOW_MODS; i++) {
+        const a32_module *m = &g_rt.mods[i];
+        l.mod[l.nmod++] = (dm_cheats_low_mod){m->name, m->build_id, m->base, m->size, m->code_lo + 4 * m->table_n};
+    }
+    dm_cheats_set_low(&l);
+}
 void a32_app_preload(const char *dir, const char **names, int n) {
     dm_set_module_dir(dir);   /* the pack: its shader library (vka_shader.c) and the rewriter's tables are read there */
     where_start();
@@ -1033,6 +1043,7 @@ void a32_app_preload(const char *dir, const char **names, int n) {
         if (!a32_os_init(&g_os, &g_rt, heap, A32_STACK_REGION, A32_ALIAS_REGION)) {
             g_heap_region = heap;
             locks_install();
+            cheats_regions();
             heap_hooks_install();   /* 3DECKER-NX: after the region is known (its failed-allocation log is on only for a short one); the game has not run yet */
             /* 3DECKER-NX: a heap this small makes the games above stop at their start on a null pointer (the game's own allocation fails), which a crash report alone does not name */
             if (heap < 0x6A000000u)
