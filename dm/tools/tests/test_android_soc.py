@@ -19,7 +19,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('{"soc", "Phone temperature (its case, else the battery)"}', t)
         self.assertIn('boolean soc = Prefs.overlayItem(ctx, "soc");', t)
         self.assertIn('&& !soc && ', t)
-        self.assertIn('int t = dev.peanuts.overlay.CaseTemp.celsius(batTemp);', t)
+        self.assertIn('int t = SurfaceTemp.celsius(), st = HeatRead.state();', t)   # 3DECKER-NX: the surface, not the hottest core
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')

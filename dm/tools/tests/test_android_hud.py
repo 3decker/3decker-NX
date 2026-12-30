@@ -115,7 +115,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('int[] pm = slot == 1 ? dev.peanuts.overlay.Hud.margins(view, h, this.inL, this.inT, this.inR) : null;   // PEANUTS', o)
         self.assertLess(o.index('Hud.margins(view'), o.index('int bw = w + inL + inR, bh = h + inT;'))
         self.assertIn('public static int[] margins(android.view.View view, int h, int l, int t, int r)', h)
-        for k in ('icon(d, IconSpan.TEMP, lv)', 'icon(d, IconSpan.BATTERY, lv)', 'icon(d, IconSpan.RAM, lv)', 'GREY = dev.peanuts.ingame.Look.QUIET, ICON = dev.peanuts.ingame.Look.TEXT'):   # PEANUTS: the pill in the in-game menu's look (#1201)
+        for k in ('icon(d, IconSpan.TEMP, hot)', 'icon(d, IconSpan.BATTERY, lv)', 'icon(d, IconSpan.RAM, lv)', 'GREY = dev.peanuts.ingame.Look.QUIET, ICON = dev.peanuts.ingame.Look.TEXT'):   # PEANUTS: the pill in the in-game menu's look (#1201)
             self.assertIn(k, h)
         span = (OV / 'HistogramSpan.java').read_text(encoding='utf-8')
         self.assertIn('{0xFF4CAF50, 0xFFFFC107, 0xFFF44336}', span)
@@ -216,7 +216,7 @@ class Compiles(unittest.TestCase):
         srcs += [PEA / 'ui/Lang.java', PEA / 'ui/ProgressWords.java', PEA / 'ui/ArabicText.java', PEA / 'ui/Rtl.java']   # the power row's "Charging" / "Plugged in" in the app's language
         srcs.append(PEA / 'ui/DeviceStats.java')   # PEANUTS: Hud.gpuText reads kgsl load % and clock via DeviceStats
         srcs.append(PEA / 'local/RoomState.java')   # PEANUTS: Bridge.localRoomSafe parses with dev.peanuts.local.RoomState (Peanuts Local)
-        srcs += [OV / 'CpuUse.java', OV / 'CaseTemp.java', NX / 'Compat.java']   # 3DECKER-NX: the CPU row (a1ce0bbbb), the case temperature, Compat.windowBounds (13ff996f9)
+        srcs += [OV / 'CpuUse.java', NX / 'Compat.java', NX / 'HeatRead.java', NX / 'HeatState.java', NX / 'HeatPlan.java', NX / 'SurfaceTemp.java']   # 3DECKER-NX: the CPU row (a1ce0bbbb), the surface and the heat state, Compat.windowBounds (13ff996f9)
         with tempfile.TemporaryDirectory() as d:
             c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:-deprecation', '-cp', str(jar()), '-d', d] + [str(s) for s in srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)

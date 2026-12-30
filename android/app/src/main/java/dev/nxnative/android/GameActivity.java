@@ -435,6 +435,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         warmStart();   // PEANUTS: the "Preparing graphics" notice, started and stopped with this one
         ThermalGuard.start(this, ui, () -> !stopped && !paused);   // 3DECKER-NX: Heat guard (off by default), started with this one
         AutoTune.start(this, ui, autoHost, () -> !stopped && !paused);   // 3DECKER-NX: AutoTune (on where the phone gives a thermal forecast)
+        HeatMode.start(this, ui, heatHost, () -> !stopped && !paused);   // 3DECKER-NX: "When the phone gets hot" (off by default)
         if (!skipShown) ui.postDelayed(skipRun, 30000);
     }
     // 3DECKER-NX begin: the heat notice and Compare drivers' end of a run
@@ -849,7 +850,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             android.view.Display d = Compat.display(GameActivity.this);
             if (d == null || Prefs.displayMaxHz(d) < 119f || dev.peanuts.Screens.onTv(GameActivity.this)) return false;   // (the panel's top mode: the window may be at 60 Hz now)
             int cur = Prefs.paceCap(GameActivity.this, id);
-            return cur > 40 && FrameRateCaps.contains(Prefs.offeredCaps(GameActivity.this, id, liveRates()), 40) && !fpsRestartRequired(40);
+            return FrameRateCaps.limitAbove(cur, 40) && FrameRateCaps.contains(Prefs.offeredCaps(GameActivity.this, id, liveRates()), 40) && !fpsRestartRequired(40);
         }
         @Override public void cap40(boolean on) {
             String id = titleId(); int v = on ? 40 : Prefs.paceCap(GameActivity.this, id);
@@ -857,6 +858,24 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             Native.fpsLimitSet(limitRate(v));
             Profile p = Profile.of(id);
             if (p != null && p.usesFpsModeTarget()) Native.fpsCapSet(p.fpsModeTarget(onScreen(v)));
+        }
+    };
+
+    /** 3DECKER-NX: HeatMode's 30 fps, as cap40 above: the limit the host held before (a battery goal's too) comes back, the saved cap is not touched */
+    private final HeatMode.Host heatHost = new HeatMode.Host() {
+        private int before;
+        private int now() {
+            try { String[] f = Native.fpsCapStatus().split(" "); int v = f.length > 3 ? Integer.parseInt(f[3]) : 0; if (v > 0) return v; } catch (RuntimeException e) { /* as saved */ }
+            return limitRate(Prefs.paceCap(GameActivity.this, titleId()));
+        }
+        @Override public boolean can30() { return !gameOwnedAtStart() && !fpsRestartRequired(30) && !heldForHeat() && HeatMode.can30(GameActivity.this, titleId()) && HeatPlan.above30(now()); }
+        @Override public boolean set30(boolean on) {
+            if (on) before = now();
+            int v = on ? 30 : before >= 60 && before < 90 ? 0 : before;
+            Native.fpsLimitSet(limitRate(v));
+            Profile p = Profile.of(titleId());
+            if (p != null && p.usesFpsModeTarget()) Native.fpsCapSet(p.fpsModeTarget(onScreen(v)));
+            return true;
         }
     };
 
@@ -1067,6 +1086,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         genv.addAll(envLines(Prefs.gameEnv(this, id)));
         genv.addAll(quietEnv(new File(files, "env-" + id + ".txt")));
         AutoTune.newRun(id, genv);   // 3DECKER-NX: AutoTune starts each run with nothing held, and reads the run's DM_AUTO_TUNE, DM_LSFG_AUTO_BELOW and DM_VK_GPU_FLOOR
+        HeatMode.newRun(id);   // 3DECKER-NX
         String[] denv = Readiness.gameEnv(genv, PROTECTED);
         readinessEnv = denv.length;
         probedChoice = probedChoice(denv, id);

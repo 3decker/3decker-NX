@@ -42,7 +42,7 @@ import java.util.concurrent.Executors;
  * switch (Prefs.overlayItem), all on by default, under the master switch (Prefs.overlay). The build tag top left is one of them too (GameActivity), on by default
  * like the rest, so screenshots and recordings name their build; the log's first line names it either way.
  *
- * <p>The throttle dot, worst of three readings:
+ * <p>3DECKER-NX: the throttle dot follows the heat state the panel names (HeatState, HeatRead); where no state is known, worst of three readings:
  * <ul>
  * <li>red: thermal status MODERATE or worse (PowerManager.getCurrentThermalStatus() >= 2), or thermal headroom >= 1.0 (getThermalHeadroom(10): 1.0 is SEVERE, where the system
  *     throttles hard), or the main CPU cluster capped below 65 % of its top clock;</li>
@@ -65,7 +65,7 @@ final class Overlay {
             {"gpu", Tx.s(R.string.game_gpu_time_a_frame)},
             {"cpu", Tx.s(R.string.game_cpu_clock_caps)},
             {"charge", Tx.s(R.string.ready_battery) + " (%)"},
-            {"temp", Tx.s(R.string.ready_battery) + " (°C)"},
+            {"temp", S2Hooks.t(NxApp.app, "Phone temperature (its case, else the battery)")},   // 3DECKER-NX: SurfaceTemp
             {"tag", Tx.s(R.string.game_build_tag)},
             {"app_ram", Tx.s(R.string.ready_memory) + " · " + Tx.s(R.string.game_game)},
             {"system_ram", Tx.s(R.string.ready_memory) + " · " + Tx.s(R.string.common_system)},
@@ -137,7 +137,6 @@ final class Overlay {
     // ---- Readings ----
     private static final class Cluster { String dir; int cores; long maxKHz, capKHz; }
     private final Context ctx;
-    private final PowerManager power;
     private List<Cluster> clusters;   // read once: /sys/devices/system/cpu/cpufreq/policy*, main cluster first
     private int ticks, thermal = -1, level = -1, noted = -2, batLevel = -1;
     private float headroom = Float.NaN, batTemp = Float.NaN;
@@ -159,7 +158,7 @@ final class Overlay {
     private volatile long rss = -1, memTotal, memAvail;
     private volatile boolean memLow;
 
-    Overlay(Context c) { ctx = c; power = c.getSystemService(PowerManager.class); am = c.getSystemService(ActivityManager.class); }
+    Overlay(Context c) { ctx = c; am = c.getSystemService(ActivityManager.class); }
 
     /** On the memory thread: this process's resident set (the host and the game run in it) and the phone's memory */
     private void readMemory() {
@@ -226,9 +225,30 @@ final class Overlay {
         cpuAt = now; cpuMillis = used;
     }
 
-    private void readThermal(boolean forecast) {
-        thermal = power != null ? power.getCurrentThermalStatus() : -1;
-        if (power != null && forecast) headroom = power.getThermalHeadroom(10);   // NaN when asked more than about once a second
+    // 3DECKER-NX: the reading shared with "When the phone gets hot" (HeatRead), which keeps its own times
+    private void readHeat() {
+        HeatRead.read(ctx, true);
+        thermal = HeatRead.status(); headroom = HeatRead.headroom();
+        int s = HeatRead.state();
+        if (s != heat) { heat = s; Native.note("[overlay] heat " + HeatRead.line()); }
+    }
+    private int heat = HeatState.NONE;   // the state the log has
+
+    /** 3DECKER-NX: "Surface 42°C", or null where the phone has no such sensor */
+    private String surfaceText() {
+        int t = SurfaceTemp.celsius();
+        return t == SurfaceTemp.NONE ? null : S2Hooks.t(ctx, "Surface") + " " + t + "°C";
+    }
+
+    /** 3DECKER-NX: what the heat does, in words, a line each, in its colour (HeatState); nothing while it is not known */
+    private void heatLines(SpannableStringBuilder s) {
+        int st = HeatRead.state();
+        if (st == HeatState.NONE) return;
+        int start = s.length() + (s.length() > 0 ? 1 : 0);
+        line(s, S2Hooks.t(ctx, HeatState.phrase(st)));
+        String[] more = HeatRead.detail();
+        if (more != null) line(s, S2Hooks.t(ctx, more[0]).replace("{}", more[1]));
+        if (st > HeatState.FINE) s.setSpan(new ForegroundColorSpan(DOT[st]), start, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
 
     private void readBattery(boolean refresh) {
@@ -246,11 +266,11 @@ final class Overlay {
     /** The lower screen samples the same device readings once a second. */
     void sampleDevice(boolean cap, boolean soc, boolean battery) {
         if (cap) readCpu();
-        if (soc) readThermal(false);
+        if (soc || battery) readHeat();
         if (battery) readBattery(true);
     }
 
-    boolean thermalWarning() { return thermal >= PowerManager.THERMAL_STATUS_MODERATE; }
+    boolean thermalWarning() { return HeatRead.state() == HeatState.SLOWED; }   // 3DECKER-NX: as the words
 
     float mainCap() {
         if (clusters == null || clusters.isEmpty()) return Float.NaN;
@@ -357,7 +377,11 @@ final class Overlay {
         if (gpu && (ticks % 2 == 1 || gpuBusy < 0)) readGpuBusy();   // once a second (the overlay ticks twice a second)
         if (cpu && (ticks % 2 == 1 || cpuAt == 0)) readCpuLoad();
         if (!cpu) { cpuAt = 0; cpuLoad = Float.NaN; }   // a stale share would show when the item is turned back on
-        if (dot) { readThermal(ticks % 4 == 1); level = level(); note(); }
+        if (dot || temp) {
+            if (dot || cpu) HeatRead.cpu(mainCap());
+            readHeat();
+        }
+        if (dot) { level = HeatRead.state() == HeatState.NONE ? level() : HeatRead.state(); note(); }   // 3DECKER-NX: the dot and the words say the same
         if (bat) readBattery(ticks % 4 == 1);
         boolean fresh = (fps || frame || fg || gpu) && Native.fps(rate);
 
@@ -386,9 +410,12 @@ final class Overlay {
         if (gpuLine != null) line(s, gpuLine);
         if (cpu) caps(s);
         if (bat) {
-            String battery = batteryText(charge, temp);
-            if (battery != null) line(s, battery);
+            String surface = temp ? surfaceText() : null;   // 3DECKER-NX: the surface; the battery's degrees, named so, only where that cannot be read
+            if (surface != null) line(s, surface);
+            String battery = batteryText(charge, temp && surface == null);
+            if (battery != null) line(s, Tx.s(R.string.ready_battery) + " " + battery);
         }
+        if (dot || temp) heatLines(s);
         if (app && rss >= 0) line(s, MemText.app(rss));
         if (system && memTotal > 0) {
             line(s, MemText.system(memTotal, memAvail));

@@ -25,7 +25,7 @@ final class LowerStats extends LinearLayout {
     private final String unknown;
     private final NumberFormat decimal;
     private final char separator;
-    private final TextView driver, generation, fps, presented, frame, gpu, cpu, cap, soc, battery, message;
+    private final TextView driver, generation, fps, presented, frame, gpu, cpu, cap, soc, battery, message, heat;
     private final FrameGraph graph;
     private final LinearLayout performance, top, game, history, timings, device;
     private final View rule, beforeFrame, beforeGpu;
@@ -106,6 +106,10 @@ final class LowerStats extends LinearLayout {
         soc = metric(device, R.string.lower_screen_soc, 0.85f, 22);
         battery = metric(device, R.string.ready_battery, 1.4f, 22);
         performance.setGravity(Gravity.CENTER_VERTICAL);
+        heat = line(this, "", 14, 24, R.color.bn_text_2, 700);   // 3DECKER-NX: the surface and what the heat does (HeatState)
+        heat.setGravity(Gravity.CENTER);
+        fit(heat, 14);
+        heat.setVisibility(GONE);
         applyItems();
     }
 
@@ -145,6 +149,7 @@ final class LowerStats extends LinearLayout {
         showMetric(soc, showSoc);
         showMetric(battery, showCharge || showTemp);
         if (!showCharge && !showTemp) chargeText = tempText = null;
+        if (!showSoc && !showTemp) heat.setVisibility(GONE);
         updateBattery();
         visible(device, showCpu || showCap || showSoc || showCharge || showTemp);
     }
@@ -236,6 +241,7 @@ final class LowerStats extends LinearLayout {
         graph.setVisibility(GONE);
         for (TextView v : new TextView[] {fps, presented, frame, gpu, cpu, cap, soc, battery, generation}) set(v, unknown);
         soc.setTextColor(getContext().getColor(R.color.bn_text));
+        heat.setVisibility(GONE);
     }
 
     void frames(long now, float[] rate, String driverName) {
@@ -265,6 +271,22 @@ final class LowerStats extends LinearLayout {
         chargeText = charge;
         tempText = temperature;
         updateBattery();
+        heat();
+    }
+
+    /** 3DECKER-NX: "Surface 42°C · Slowed down by heat · graphics at 37%", in words and in the state's colour; gone while neither is known */
+    private void heat() {
+        Context c = getContext();
+        int t = SurfaceTemp.celsius(), st = HeatRead.state();
+        StringBuilder s = new StringBuilder(t == SurfaceTemp.NONE ? "" : S2Hooks.t(c, "Surface") + " " + c.getString(R.string.lower_screen_celsius, t));
+        if (st != HeatState.NONE) {
+            s.append(s.length() > 0 ? " · " : "").append(S2Hooks.t(c, HeatState.phrase(st)));
+            String[] more = HeatRead.detail();
+            if (more != null) s.append(" · ").append(S2Hooks.t(c, more[0]).replace("{}", more[1]));
+        }
+        set(heat, s.toString());
+        heat.setTextColor(st == HeatState.SLOWED ? c.getColor(R.color.bn_danger) : st == HeatState.NEAR ? 0xFFFFC107 : c.getColor(R.color.bn_text_2));
+        visible(heat, s.length() > 0 && (showSoc || showTemp));
     }
 
     private void updateBattery() {

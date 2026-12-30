@@ -368,6 +368,14 @@ final class Profile {
         return c.equals(m[0]) ? 0 : c.equals(m[1]) ? 1 : -1;
     }
 
+    /** 3DECKER-NX: whether size is a graphics_scale row of its own and the choice now draws larger (HeatMode); a choice with no row or no size is the game's own, the largest */
+    boolean larger(String now, String size) {
+        if (!size.equals(windowRow(size))) return false;
+        String r = windowRow(now);
+        int[] a = r == null ? null : size(r), b = size(size);
+        return a == null || (long) a[0] * a[1] > (long) b[0] * b[1];
+    }
+
     /** The operation mode a Game resolution value starts the game in: 1 console, 0 handheld; its graphics_scale row's, else the profile's op_mode */
     int startMode(String choice) { int[] m = scaleRow(choice); return m != null ? m[1] : handheld ? 0 : 1; }
 

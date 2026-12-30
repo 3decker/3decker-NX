@@ -529,6 +529,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         });
     }
 
+    /** 3DECKER-NX: "When the phone gets hot" (HeatMode), for the run this screen shows */
+    private void heatStart() { HeatMode.start(this, ui, titleId(), () -> gamepads().size(), () -> live() && !stopped && !paused, this::bottomNotice); }
+
     /** A small notice at the bottom, gone at a tap or after 20 s */
     private void bottomNotice(String text) {
         TextView h = new TextView(this);
@@ -1338,6 +1341,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (Prefs.debugLogs(this)) env.add("DM_LOG=all");   // Debug logs (Settings); a DM_LOG line of the player's (user, next) wins: the last line wins
             env.addAll(user);
             GpuDriver.queryWaitEnv(this, id, env);
+            HeatMode.env(env);   // 3DECKER-NX
             env.add("NX_STEADY_DIR=" + getNoBackupFilesDir().getAbsolutePath());
             env.add("NX_BOOT_ID=" + steadyBootId());
             for (String k : Readiness.unknownSwitches(user, KNOWN_SWITCHES)) unknownNotes.add(Readiness.unknownLine(k, switchFrom(k, files, id), KNOWN_SWITCHES));
@@ -1422,6 +1426,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             overlay.setText(fullLog() ? Tx.s(R.string.game_name_starting_log, name, log) : Tx.s(R.string.game_name_starting, bootName));
             ui.postDelayed(this::tail, 500);
             ui.postDelayed(this::fpsTick, 500);
+            heatStart();
         } catch (IOException | RuntimeException e) {
             fail(String.valueOf(e.getMessage()));
         } finally {
@@ -1546,6 +1551,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (hostPaused == 1 || hostInBackground && Prefs.pauseOnReturn(this, titleId())) { paused = true; Native.EVENTS.lifecycle(4); pausedView.setVisibility(View.VISIBLE); }
         ui.postDelayed(this::fpsTick, 500);
         pinStart();
+        heatStart();
         skipStart();
         prepareStart();   // the compiling-shaders screen (PrepareScreen)
         layerStart();

@@ -6576,3 +6576,27 @@ The phone's storage was full, so RAM saver had no room for its files. Free at le
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	El almacenamiento del teléfono se llenó mientras jugabas. Libera al menos 3 GB y vuelve a abrir el juego.
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	Esta carpeta tiene varias copias de seguridad, no una partida guardada. Elige una copia, o la carpeta con las copias de este juego.
 newest	la más reciente
+When the phone gets hot	Cuando se calienta el teléfono
+Change nothing	No cambiar nada
+Smooth: about 720p, enlarged	Fluidez: unos 720p, ampliado
+Sharp: same resolution, 30 fps	Nitidez: misma resolución, 30 fps
+For this game	Para este juego
+Acts a little before the phone slows down and goes back once it has cooled. Your saved settings are not changed. The picture may go black for a moment when it changes.	Actúa un poco antes de que el teléfono baje su velocidad y vuelve cuando se ha enfriado. Tus ajustes guardados no cambian. La imagen puede quedar negra un momento al cambiar.
+In this game Smooth does nothing: its resolution cannot be lowered while you play.	En este juego Fluidez no hace nada: su resolución no se puede bajar mientras juegas.
+In this game Sharp does nothing: it is at 30 fps already, picks its own frame rate, or would run in slow motion.	En este juego Nitidez no hace nada: ya va a 30 fps, elige sus propios fps o iría en cámara lenta.
+The phone is getting hot: lower resolution for now. It goes back when the phone cools down.	El teléfono se está calentando: resolución más baja por ahora. Vuelve cuando el teléfono se enfríe.
+The phone is getting hot: 30 fps for now. It goes back when the phone cools down.	El teléfono se está calentando: 30 fps por ahora. Vuelve cuando el teléfono se enfríe.
+What a game does shortly before the phone slows down: nothing, a lower resolution (about 720p, enlarged), or the same resolution at 30 fps where that is not slow motion. It goes back once the phone has cooled, and your saved settings are not changed. A game can have its own, also while you play. While it is on, the Heat guard and Smart performance take no steps.	Qué hace un juego poco antes de que el teléfono baje su velocidad: nada, una resolución más baja (unos 720p, ampliado) o la misma resolución a 30 fps donde eso no sea cámara lenta. Vuelve cuando el teléfono se ha enfriado, y tus ajustes guardados no cambian. Un juego puede tener el suyo, también mientras juegas. Mientras está activo, la Protección térmica y el Rendimiento inteligente no actúan.
+Surface	Superficie
+Heat	Calor
+Chip	Chip
+Chip ▲{}°	Chip ▲{}°
+Fine	Bien
+Near the limit	Cerca del límite
+Slowed down	Frenando
+Heat: fine	Calor: bien
+Heat: near the limit	Calor: cerca del límite
+Slowed down by heat	Frenando por calor
+{}°C left before it slows down	faltan {} °C para que frene
+graphics at {}%	gráfica al {} %
+graphics up to {} MHz	gráfica hasta {} MHz

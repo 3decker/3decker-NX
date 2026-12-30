@@ -15,7 +15,6 @@ import android.graphics.Typeface;
 import android.os.BatteryManager;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -47,6 +46,9 @@ import dev.peanuts.ingame.Look;
 import dev.peanuts.PeanutsPrefs;
 import dev.peanuts.overlay.FrameStats;
 import dev.peanuts.overlay.Hud;
+import dev.nxnative.android.HeatRead;
+import dev.nxnative.android.HeatState;
+import dev.nxnative.android.SurfaceTemp;
 import dev.peanuts.overlay.SocTemp;
 
 /**
@@ -129,7 +131,7 @@ public final class StatsView extends FrameLayout {
     private int batFrom = -1;
     private long batFromAt;
     private boolean wasCharging;
-    private float ampsAvg = Float.NaN, headroom = Float.NaN;
+    private float ampsAvg = Float.NaN;
     private int thermal = -1, gpuBusy = -1, cause = -1, causeSeen = -2;   // the state pill: the last reading of each, the cause shown and the one seen last second
     private float paceNow = Float.NaN;
     private int socPeak = SocTemp.NONE, gpuPeak = -1;   // this run's peaks
@@ -377,7 +379,7 @@ public final class StatsView extends FrameLayout {
             return unit(Math.round(v) + "%", mhz > 0 ? " " + mhz + "MHz" : "");
         }, "\u2014", 5f);
         vCpu = tileView(c, StatsConfig.CPU, "CPU", cCpu, mCpu);
-        soc = new Num(tileView(c, StatsConfig.SOC, "Temp", cSoc, mSoc), v -> Math.round(v) + "\u00B0", "\u2014", 2f);
+        soc = new Num(tileView(c, StatsConfig.SOC, "Chip", cSoc, mSoc), v -> Math.round(v) + "\u00B0", "\u2014", 2f);
         vBat = tileView(c, StatsConfig.BAT, "Battery", cBat, mBat);
         watts = new Num(vBat, v -> unit((wasCharging ? "+" : "") + String.format(Locale.ROOT, "%.1f", v), "W"), "\u2014", 0.5f);
         vRam = tileView(c, StatsConfig.RAM, "Game RAM", cMem, mRam);
@@ -760,14 +762,23 @@ public final class StatsView extends FrameLayout {
         int now = GameStats.cause(thermal, gpuBusy, paceNow);
         boolean held = now == causeSeen;
         causeSeen = now;
-        if (now == cause || (!held && cause != -1)) return;
+        if (now != cause && !held && cause != -1 || now == cause && now < 0) return;
         cause = now;
         View p = (View) thrText.getParent();
         p.setVisibility(now < 0 || !shown.contains(StatsConfig.PILLS) ? View.GONE : View.VISIBLE);
         if (now < 0) return;
-        thrText.setText(now == GameStats.COOL ? "Cool" : now == GameStats.WARM ? "Warm" : now == GameStats.THROTTLING ? "Throttling" : "GPU-bound");
+        CharSequence s = now == GameStats.GPU_BOUND ? "GPU-bound" : heatText();
+        if (!s.toString().contentEquals(thrText.getText())) thrText.setText(s);
         int col = now == GameStats.COOL ? good : now == GameStats.THROTTLING ? warnRed : warnYellow;
         thrDot.setBackground(PUi.round(col, PUi.dp(getContext(), 3), 0, 0));
+    }
+
+    /** 3DECKER-NX: the heat in words, what it leaves out and the surface, as the overlay says them (HeatState, SurfaceTemp) */
+    private CharSequence heatText() {
+        Context c = getContext();
+        String[] more = HeatRead.detail();
+        int t = SurfaceTemp.celsius();
+        return PUi.joined(Lang.any(c, HeatState.phrase(thermal)), more == null ? null : Lang.format(c, more[0], more[1]), t == SurfaceTemp.NONE ? null : Lang.any(c, "Surface") + " " + t + "\u00B0C");
     }
 
     private void slowStats() {
@@ -776,12 +787,10 @@ public final class StatsView extends FrameLayout {
         driver.setText(d == null ? "" : d);
         ((View) driver.getParent()).setVisibility(d == null || !shown.contains(StatsConfig.PILLS) ? View.GONE : View.VISIBLE);
 
-        PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
-        int th = pm != null ? pm.getCurrentThermalStatus() : -1;
-        if (pm != null) { float h = dev.nxnative.android.Compat.headroom(pm, 10); if (!Float.isNaN(h)) headroom = h; }   // NaN when asked again within about a second (the overlay asks too): the last one
-        // Android's thermal signals only. Overlay's dot also counts a CPU cap below 85 % as throttling, but on the AYN Thor the main cluster sits at 64 % of its
-        // top clock in the default performance mode with thermal status 0 (seen 2026-11-21): a cap is a mode as often as heat, so the CPU tile shows it instead
-        thermal = GameStats.throttle(th, headroom, Float.NaN);
+        // 3DECKER-NX: the overlay's own reading (HeatRead), so both say the same. Its rules know that a CPU cap is a mode as often as heat: on the AYN Thor the main cluster sits
+        // at 64 % of its top clock in the default performance mode with thermal status 0 (seen 2026-11-21); the CPU tile shows the cap
+        HeatRead.read(c, true);
+        thermal = HeatRead.state();
 
         int t = SocTemp.celsius();
         if (t != SocTemp.NONE && (socPeak == SocTemp.NONE || t > socPeak)) socPeak = t;
@@ -793,7 +802,7 @@ public final class StatsView extends FrameLayout {
         mSoc.peak(socPeak == SocTemp.NONE ? -1f : socPeak / 100f);
         // the peak named when it is 3 degrees above now: a run that warmed and cooled again
         boolean peaked = t != SocTemp.NONE && socPeak >= t + 3;
-        ((TextView) soc.view.getTag()).setText(bento ? (peaked ? "\u25B2" + socPeak + "\u00B0 peak" : "Now") : peaked ? "Temp \u25B2" + socPeak + "\u00B0" : "Temp");
+        ((TextView) soc.view.getTag()).setText(bento ? (peaked ? "\u25B2" + socPeak + "\u00B0 peak" : "Now") : peaked ? "Chip \u25B2" + socPeak + "\u00B0" : "Chip");
 
         battery(c);
         memory(c);
@@ -909,7 +918,7 @@ public final class StatsView extends FrameLayout {
             {StatsConfig.LOW, "1% low", "The frame rate of the slowest 1 % of frames. Close to the FPS means no stutter.", "Slowest 1 % of frames. Close to FPS: no stutter."},
             {StatsConfig.GPU, "GPU", "How busy the graphics chip is, its clock, and the video memory the game uses (VRAM).", "Graphics chip load, clock and VRAM."},
             {StatsConfig.CPU, "CPU", "The main cores' clock now and at most. CPU cap: how far the system lets them run.", "Main cores' clock. Cap: what the system allows."},
-            {StatsConfig.SOC, "Temp", "The chip's temperature. The ▲ number is the highest this run.", "Chip temperature; ▲ is this run's highest."},
+            {StatsConfig.SOC, "Chip", "The chip's temperature. The ▲ number is the highest this run.", "Chip temperature; ▲ is this run's highest."},
             {StatsConfig.BAT, "Power", "The battery's charge, or the power drawn in watts, and the time left.", "Charge or watts, and time left."},
             {StatsConfig.RAM, "RAM", "The memory the game uses, and the phone's memory in use of all of it.", "Game memory, and the phone's in use."},
             {StatsConfig.RUN, "Time", "How long this game has been running.", "How long this game has run."},
@@ -1324,7 +1333,7 @@ public final class StatsView extends FrameLayout {
         String icon, title;
         int col;
         switch (key) {
-            case StatsConfig.SOC: icon = "temp"; title = "Temp"; col = cSoc; break;
+            case StatsConfig.SOC: icon = "temp"; title = "Chip"; col = cSoc; break;
             case StatsConfig.BAT: icon = "battery"; title = "Power"; col = cBat; break;
             case StatsConfig.RAM: icon = "storage"; title = "RAM"; col = cMem; break;
             case StatsConfig.RUN: icon = "clock"; title = "Time"; col = PUi.col(c, R.color.bn_banana); break;

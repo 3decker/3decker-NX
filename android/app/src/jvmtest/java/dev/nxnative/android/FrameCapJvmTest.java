@@ -89,6 +89,8 @@ public final class FrameCapJvmTest {
             check(FrameRateCaps.normalize(FrameCap.globalLimit(null), max) == FrameRateCaps.normalize(-1, max), "never set on the frame limit list, max " + max);
             for (int s : LEGACY) check(FrameCap.globalLimit(s) == FrameCap.toLimitGlobal(s), "stored " + s + " on the frame limit list");
         }
+        for (int v : new int[]{0, 45, 90, 120}) check(FrameRateCaps.limitAbove(v, 40), "limit " + v + " leaves room for the 40 fps step");
+        for (int v : new int[]{40, 30, 20, FrameRateCaps.GAME_OWNED}) check(!FrameRateCaps.limitAbove(v, 40), "limit " + v + " does not");
         check(capOf(FrameCap.globalTarget(null)) == 60, "never set on the fps_target list: 60");
         for (int s : LEGACY) check(FrameCap.globalTarget(s) == FrameCap.toTarget(s), "stored " + s + " on the fps_target list");
         for (Profile p : games.values()) check(FrameRateCaps.targetDefault(p, null) == (p != null && p.fpsTarget > 0 ? -1 : FrameCap.GLOBAL_DEFAULT), "never set: the profile's target, else the default");

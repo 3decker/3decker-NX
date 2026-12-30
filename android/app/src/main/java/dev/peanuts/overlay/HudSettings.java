@@ -28,7 +28,7 @@ public final class HudSettings {
             {"gpu", "GPU load, clock and time a frame"},
             {"cpu", "CPU clock caps"},
             {"battery", "Battery temperature and level"},
-            {"soc", "Phone temperature (its case, else the battery)"},   // 3DECKER-NX: CaseTemp, not the hottest core
+            {"soc", "Phone temperature (its case, else the battery)"},   // 3DECKER-NX: SurfaceTemp, not the hottest core
             {"graph", "Frame time graph and 1% low"},
             {"driver", "GPU driver"},
             {"tag", "Build tag"},

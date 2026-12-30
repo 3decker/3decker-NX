@@ -92,6 +92,10 @@ final class S2 {
             java.util.function.Predicate<android.content.Context> auto = AutoBackup::on;
             Class.forName(HOOKS).getField("autoBackup").set(null, auto);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no save backup hook: " + e); }
+        try {   // Settings' "When the phone gets hot" for its games without a choice of their own (its HeatMode); a module made before it has no such field
+            java.util.function.Function<android.content.Context, Integer> heat = HeatMode::global;
+            Class.forName(HOOKS).getField("heatMode").set(null, heat);
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no heat mode hook: " + e); }
         try {   // Its settings search matches as this app's own (SettingsSearch: any order, no accents, no case); a module made before it has no such field, and no search
             java.util.function.BiFunction<java.util.List<String[]>, String, java.util.List<Integer>> search = (rows, query) -> {
                 java.util.List<String> titles = new java.util.ArrayList<>(), texts = new java.util.ArrayList<>();
