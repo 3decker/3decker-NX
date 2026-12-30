@@ -1985,6 +1985,7 @@ It is made only for the version its file is for: its place cannot be found again
 It writes a fixed address, which the Switch does not have.	เขียนลงที่อยู่ตายตัว ซึ่ง Switch ไม่มี
 It writes a part of the game's memory 3decker-NX cannot reach yet.	เขียนลงส่วนของหน่วยความจำเกมที่ 3decker-NX ยังเข้าถึงไม่ได้
 It writes a part of the game's memory 3decker-NX does not know.	เขียนลงส่วนของหน่วยความจำเกมที่ 3decker-NX ไม่รู้จัก
+This cheat changes the game's code, and 3decker-NX cannot do that yet in a 32-bit game like this one.	สูตรโกงนี้แก้โค้ดของเกม ซึ่ง 3decker-NX ยังทำไม่ได้ในเกม 32 บิตแบบเกมนี้
 Its code is longer than 3decker-NX can run yet.	โค้ดยาวเกินกว่าที่ 3decker-NX รันได้ตอนนี้
 Its place lies outside the game.	ตำแหน่งอยู่นอกเกม
 Its place was found more than once in this version of the game, so it is not clear which one it is.	พบตำแหน่งมากกว่าหนึ่งแห่งในเกมเวอร์ชันนี้ จึงไม่ชัดว่าเป็นอันไหน

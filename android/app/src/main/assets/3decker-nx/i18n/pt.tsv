@@ -1984,6 +1984,7 @@ It is made only for the version its file is for: its place cannot be found again
 It writes a fixed address, which the Switch does not have.	Grava num endereço fixo, que o Switch não tem.
 It writes a part of the game's memory 3decker-NX cannot reach yet.	Grava numa parte da memória do jogo que o 3decker-NX ainda não alcança.
 It writes a part of the game's memory 3decker-NX does not know.	Grava numa parte da memória do jogo que o 3decker-NX não conhece.
+This cheat changes the game's code, and 3decker-NX cannot do that yet in a 32-bit game like this one.	Esta trapaça altera o código do jogo, e o 3decker-NX ainda não consegue fazer isso em um jogo de 32 bits como este.
 Its code is longer than 3decker-NX can run yet.	O código dele é mais longo do que o 3decker-NX consegue rodar por enquanto.
 Its place lies outside the game.	O lugar dele fica fora do jogo.
 Its place was found more than once in this version of the game, so it is not clear which one it is.	O lugar dele foi encontrado mais de uma vez nesta versão do jogo, então não está claro qual é.
