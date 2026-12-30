@@ -337,6 +337,8 @@ MIT, Copyright (c) 2026 seedds), 026e7ead8 (hle_oe.c and the launcher's Nacp, Nu
 The Switch 2 engine's images moved between memory blocks only when the GPU work before is done, each texture slot following its image
 (s2/dm/gfx/vk_android/vka_tex.c, test_vka_texture_replay.py): from Asterwake 99f62c302 (pull request 109) by Kevin Hester (geeksville), GPL-3.0,
 with Link-248's corrections
+The Switch 2 engine's performance hint session looks its functions up once, so every thread joins it (s2/dm/gfx/vk_android/vka_perf.c, test_vka_perf_session.py):
+from Peanuts Native ebbdace43 (pull request #3487) by igawa6, GPL-3.0-or-later
 Five Vulkan fixes in s2/dm/gfx from Peanuts Native's open pull requests #3091 by ZahakJ (vka_devalloc.h), #3134 by TristanAdams03,
 #3230 by aidencantcode, #3555 and #3660 by Filip722 (GPL-3.0-or-later)
 Switch 2 game profiles in s2/dm/games: 17 from Cherry Native cherry-v1.2.0-352 (GPL-3.0, by skoghostz), which took
