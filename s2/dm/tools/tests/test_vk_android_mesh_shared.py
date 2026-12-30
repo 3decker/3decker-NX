@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -19,6 +20,18 @@ import vk_android_delta as delta
 import vk_android_spv as spv
 
 KEY = '0000000000000001'
+
+
+@contextlib.contextmanager
+def closed_file(suffix='', dir=None):
+    fd, name = tempfile.mkstemp(suffix, dir=dir)
+    os.close(fd)
+
+    def write(data): Path(name).write_bytes(data)
+    try: yield types.SimpleNamespace(name=name, write=write, flush=lambda: None)
+    finally: os.unlink(name)
+
+
 FS = '''OpCapability Shader
 OpMemoryModel Logical GLSL450
 OpEntryPoint Fragment %main "main" %i0 %i1 %unused %o0 %o1
@@ -72,6 +85,8 @@ def builder(*partners, vertex=True):
     nodes = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) or
              isinstance(n, ast.Assign) and any(getattr(t, 'id', None) == 'CAP_FLAGS' for t in n.targets)]
     exec(compile(ast.Module(body=nodes, type_ignores=[]), 'vk_android_build.py', 'exec'), ns)
+    if os.name == 'nt':   # an open temporary file cannot be read by another program there: it goes at the end of the with instead
+        ns['tempfile'] = types.SimpleNamespace(TemporaryDirectory=tempfile.TemporaryDirectory, NamedTemporaryFile=closed_file)
     ns['VALIDATE'] = ns['spirv_validator']('spirv-val')
     return ns
 

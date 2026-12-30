@@ -99,7 +99,14 @@ static VkResult capture(VkDevice d, VkPipelineCache c, unsigned n, const VkCompu
     assert(expected_pin ? ci->stage.pNext && ci->stage.pNext->requiredSubgroupSize == expected_pin : !ci->stage.pNext);
     *out = 4; return VK_SUCCESS;
 }
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 int main(int argc, char **argv) {
+#ifdef _WIN32
+    _setmode(0, _O_BINARY); _setmode(1, _O_BINARY);   // SPIR-V through the pipes as it is
+#endif
     assert(argc == 9);
     V.subgroup_size = atoi(argv[1]); V.subgroup_min = atoi(argv[2]); V.subgroup_max = atoi(argv[3]);
     V.subgroup_stages = V.subgroup_req_stages = VK_SHADER_STAGE_COMPUTE_BIT;

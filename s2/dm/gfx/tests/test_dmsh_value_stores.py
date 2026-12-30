@@ -23,6 +23,13 @@ PATCH = '''#include <stdlib.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <stddef.h>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#define BINARY() (_setmode(0, _O_BINARY), _setmode(1, _O_BINARY))   // SPIR-V through the pipes as it is
+#else
+#define BINARY() ((void)0)
+#endif
 #pragma clang attribute push (__attribute__((internal_linkage)), apply_to = function)
 #include "vka_spvpatch.c"
 #pragma clang attribute pop
@@ -131,6 +138,7 @@ def vertex_tool():
 typedef enum {{ {formats} }} VkFormat;
 {table}
 int main(void) {{
+    BINARY();
     const int fmt[] = {{NVN_FORMAT_RGBA32UI, NVN_FORMAT_RGBA32I, NVN_FORMAT_RGBA32_I2F,
                        NVN_FORMAT_R32_UI2F, NVN_FORMAT_RG32_UI2F, NVN_FORMAT_RGB32_UI2F, NVN_FORMAT_RGBA32_UI2F}};
     const int location[] = {{0, 1, 2, 3, 4, 5, 31}};

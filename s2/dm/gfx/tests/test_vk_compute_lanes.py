@@ -34,7 +34,7 @@ def build(d):
     (d / 'compile.inc').write_text(section(pso, 'typedef struct {\n    VkPipeline p;', 'static cs_result cs_create('))
     (d / 'module.inc').write_text(section(shader, 'static VkShaderModule spv_module_(', '// An instanced variant'))
     exe = d / 'compute'
-    subprocess.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-Wno-unused-function', '-Wno-misleading-indentation', '-Wno-array-parameter', '-pthread', '-I', VK, '-I', d,
+    subprocess.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-Wno-unused-function', '-Wno-misleading-indentation', '-Wno-array-parameter', '-Wno-unknown-warning-option', '-Wno-unused-but-set-variable', '-Wno-unused-but-set-global', '-pthread', '-I', VK, '-I', d,
                     HERE / 'vk_compute_lanes.c', VK / 'vka_memu_spv.c', VK / 'vka_spvpatch.c', VK / 'vka_spv_bcast.c', '-o', exe], check=True)
     return exe
 
