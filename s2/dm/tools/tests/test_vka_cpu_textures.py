@@ -51,7 +51,7 @@ static int mode(int comp, int sampled, unsigned flags) {
 int main(int argc, char **argv) {
     nvn2 = atoi(argv[1]); assert(argc == 2);
     static const unsigned pools[] = {UNCACHED, CACHED, NOACCESS};
-    static const unsigned blocked[] = {NVN_TEXTURE_FLAGS_IMAGE, NVN_TEXTURE_FLAGS_COMPRESSIBLE};
+    static const unsigned blocked[] = {NVN_TEXTURE_FLAGS_COMPRESSIBLE, NVN_TEXTURE_FLAGS_COMPRESSIBLE | NVN_TEXTURE_FLAGS_IMAGE};
     for (int p = 0; p < 3; p++) for (int bits = 0; bits < 16; bits++) {
         pool_flags = pools[p]; data = bits & 1; flushed = bits >> 1 & 1; gpu_over = bits >> 2 & 1; int comp = bits >> 3;
         key = 0; int off = mode(comp, 1, 0);
@@ -72,6 +72,10 @@ int main(int argc, char **argv) {
         assert(first == (comp && data && pool_flags != NOACCESS ? ST_TRACK :
                          data && (comp || pool_flags != CACHED || flushed) ? ST_FILL : ST_ZERO));
         for (int i = 0; i < 2; i++) assert(mode(comp, 1, blocked[i]) != ST_TRACK);
+        // IMAGE permits a store, which a first read does not make: storage the CPU still fills is followed from it, until the GPU writes there
+        int coherent = pool_flags == UNCACHED || (pool_flags == CACHED && nvn2), image = mode(comp, 1, NVN_TEXTURE_FLAGS_IMAGE);
+        if (coherent && !gpu_over) assert(image == ST_TRACK && g_follow); else assert(image != ST_TRACK);
+        assert(mode(comp, 0, NVN_TEXTURE_FLAGS_IMAGE) != ST_TRACK);
         assert(mode(comp, 1, NVN_TEXTURE_FLAGS_SPARSE) == off);   // the flag alone, in an ordinary pool, says nothing (test_vka_sparse_flag.py)
     }
     // An evicted render target made again over empty storage has lost its content, tracked or not: the eviction rule must still learn from it
