@@ -42,7 +42,7 @@ static int vka_atlas_on(void) { return 0; } static int vka_rs_on(void) { return 
 static uint64_t nvn_dirty_now(void) { return 1; } static int g_protects; static void nvn_dirty_protect(const void *p, size_t n) { (void)p; (void)n; g_protects++; }
 static uint64_t now_ns(void) { return 0; } static int compressed(const vka_fmt *f) { return f->bw > 1; }
 static _Atomic uint64_t g_first_prot_ns, g_first_edge_ns; static int mip_moves; static int mip_restore(vka_img *i, int c) { (void)i; (void)c; return 0; } static void grid_source(vka_img *i, const tex_t *t, uint8_t *c, int o, int f) { (void)i; (void)t; (void)c; (void)o; (void)f; }
-static void late_hash(vka_img *i, int d) { (void)i; (void)d; } static void first_read(void) {} static void img_edges_take(vka_img *i) { (void)i; } static uint64_t mem_hash(const void *p, size_t n) { (void)p; (void)n; return 0; }
+static void late_hash(vka_img *i, int d) { (void)i; (void)d; } static void first_read(void) {} static void img_edges_take(vka_img *i) { (void)i; } static __attribute__((unused)) void img_edges_forget(vka_img *i) { (void)i; } static uint64_t mem_hash(const void *p, size_t n) { (void)p; (void)n; return 0; }
 static uint8_t *gw_content(const void *p, size_t n, uint64_t *s) { (void)p; (void)n; *s = 1; return NULL; } static uint8_t *unmapped_content(const tex_t *t) { (void)t; return NULL; }
 static uint64_t vka_fence_last(void) { return 0; } static uint64_t vka_done(void) { return 0; } enum { M6C_SRC_RECONCILE };
 static void mali_gw_sync_spans_locked(uint64_t d, uintptr_t a, uintptr_t b, int s, void *p, int x, int y) { (void)d; (void)a; (void)b; (void)s; (void)p; (void)x; (void)y; } static void vka_mali_auth_reconcile(uintptr_t a, size_t n) { (void)a; (void)n; }
