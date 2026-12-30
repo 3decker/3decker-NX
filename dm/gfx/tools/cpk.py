@@ -4,10 +4,57 @@
 # DirName, FileName, FileSize (stored), ExtractSize, FileOffset (relative to the smaller of TocOffset and ContentOffset). A file whose stored size is smaller than its size is
 # CRILAYLA-compressed (crilayla). The @UTF tables may be stored masked (Unicorn Overlord; unmask). shader_split.py reads every CPK through it (cpk_jobs).
 # Usage: cpk.py <file.cpk> [--extract <dir> [<name regex>]] lists (or extracts) the files.
-import re, struct, sys, os
+import contextlib, os, re, struct, sys, threading
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../tools'))
 from romfs import open
 from pathlib import Path
+
+CPK_LIB_ENV = 'DM_CPK_LIB'   # the path (or a bare name the dynamic linker finds) of libnxcpk, dm/gfx/tools/cpk_crilayla.c
+_libs = {}   # path → the library's crilayla (None: not there), each loaded once
+_local = threading.local()
+
+def native():
+    """libnxcpk's CRILAYLA decoder (cpk_crilayla.c; from Asterwake #150, Senooy, GPL-3.0) through ctypes, or None: $DM_CPK_LIB, else libnxcpk.so on Android (the APK's lib/ has it),
+    else none (the Python loop below). A $DM_CPK_LIB that does not load is a ValueError; an APK without the library reads the archives with the Python loop, slowly"""
+    env = os.environ.get(CPK_LIB_ENV)
+    path = env or ('libnxcpk.so' if sys.platform == 'android' else '')
+    if not path: return None
+    if path not in _libs:
+        try: _libs[path] = _load(path)
+        except OSError as e:
+            if env: raise ValueError(f'{CPK_LIB_ENV}: {path} does not load ({e})') from None
+            print(f'cpk: {path} does not load ({e}): the slow decoder is used', flush=True); _libs[path] = None
+    return _libs[path]
+
+def _load(path):
+    import ctypes
+    f = ctypes.CDLL(path).cpk_crilayla
+    f.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t]
+    f.restype = ctypes.c_int
+    def run(c, usz):
+        out = bytearray(usz + 0x100)
+        dst = (ctypes.c_char * len(out)).from_buffer(out)
+        rc = f(bytes(c), len(c), dst, len(out))
+        del dst   # the buffer export ends before out is copied
+        if rc: raise ValueError(f'corrupt CRILAYLA stream ({rc})')
+        return bytes(out)
+    return run
+
+@contextlib.contextmanager
+def held(path):
+    """One open reader of path for a range of entries (cpk_shaders), opened at the first read"""
+    opened = _local.__dict__.setdefault('held', {})
+    prev, slot = opened.get(path), [None]
+    opened[path] = slot
+    try: yield
+    finally:
+        if prev is None: opened.pop(path, None)
+        else: opened[path] = prev
+        if slot[0] is not None: slot[0].close()
+
+def each(path, ents):
+    """The entries one by one, with one reader of path for all of them (held)"""
+    with held(path): yield from ents
 
 def unmask(b):
     """An @UTF table stored masked (Unicorn Overlord's CPKs): each byte XOR the low byte of a 16-bit value that starts at 0x655f and is multiplied by 0x4115 after every byte"""
@@ -81,10 +128,13 @@ _BITS = [format(i, '08b') for i in range(256)]
 def crilayla(c):
     """CRILAYLA: 'CRILAYLA', u32 size, u32 compressed length, then the compressed bits, then 0x100 bytes stored as they are (the output's first 0x100). The bits are read from the end of the
     compressed bytes backwards, highest bit first, and the output is written from its end backwards: a 1 bit, 13 offset bits (+3, forward from the write position) and a length in growing
-    fields (2, 3, 5 bits, then 8 bits while all ones; +3), or a 0 bit and a literal byte. The bits are read from a string of '0' / '1' (twice as fast as shifting in Python: 29 MB/s on
+    fields (2, 3, 5 bits, then 8 bits while all ones; +3), or a 0 bit and a literal byte. libnxcpk decodes when there is one (native); else the bits are read from a string of '0' / '1' (twice as fast as shifting in Python: 29 MB/s on
     Bayonetta 2's shader.dat)"""
-    if c[:8] != b'CRILAYLA': raise ValueError('not CRILAYLA')
+    if len(c) < 0x10 or c[:8] != b'CRILAYLA': raise ValueError('not CRILAYLA')
     usz, csz = struct.unpack_from('<II', c, 8)
+    if csz > len(c) - 0x10 or len(c) - 0x10 - csz < 0x100: raise ValueError('truncated CRILAYLA stream')
+    lib = native()
+    if lib: return lib(c, usz)
     out = bytearray(usz + 0x100)
     out[:0x100] = c[0x10 + csz:0x10 + csz + 0x100]
     s = ''.join(map(_BITS.__getitem__, c[0x10 + csz - 1:0xf:-1]))
@@ -111,8 +161,13 @@ def crilayla(c):
 
 def read(path, ent):
     nm, off, csz, usz = ent
-    with open(path, 'rb') as f:
-        f.seek(off); c = f.read(csz)
+    slot = _local.__dict__.get('held', {}).get(path)
+    if slot is not None:
+        if slot[0] is None: slot[0] = open(path, 'rb')
+        slot[0].seek(off); c = slot[0].read(csz)
+    else:
+        with open(path, 'rb') as f:
+            f.seek(off); c = f.read(csz)
     if csz != usz or c[:8] == b'CRILAYLA':
         c = crilayla(c)
     if len(c) != usz: raise ValueError(f'{path}#{nm}: {len(c)} bytes, the TOC says {usz}')
