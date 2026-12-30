@@ -4847,6 +4847,23 @@
    "area": "drivers"
   },
   {
+   "id": "2.1.0-dos-copias-la-que-se-usa",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 1 con dos copias en tus carpetas: la app busca la actualización y el DLC al lado de la copia que usas, no de la otra. En prueba.",
+    "pt": "Jogos de Switch 1 com duas cópias nas suas pastas: o app procura a atualização e a DLC ao lado da cópia que você usa, não da outra. Em teste.",
+    "en": "Switch 1 games with two copies in your folders: the app looks for the update and DLC beside the copy you use, not the other one. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.0-donkey-kong-bananza-graficos-ligeros",
    "version": "2.1.0",
    "date": "-",

@@ -82,6 +82,9 @@ class GameListJvm(unittest.TestCase):
         scan = (ui / 'LibraryScanner.java').read_text(encoding='utf-8')
         self.assertIn('places.add(new File(dev.nxnative.android.AppStorage.packs(ctx), t.titleId));', scan)
         self.assertNotIn('games.removeIf(', lib)
+        # and with two copies in the folders it works from the listed one before it looks for updates and DLC beside the game
+        self.assertLess(scan.index('        inUse(t, sources, list);'), scan.index('there = DumpLayout.filesBeside(t.base.file);'))
+        self.assertIn('GameList.copyInUse(t.base.file.getPath(), copies, all, ready,', scan)
 
     @unittest.skipUnless(os.environ.get('NX_TEST_DKB_NUP') and Path(os.environ.get('NX_TEST_DKB_NUP', '')).is_file(), 'NX_TEST_DKB_NUP: no real .nup')
     def test_real_dkb_nup(self):

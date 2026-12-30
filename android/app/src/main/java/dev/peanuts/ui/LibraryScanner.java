@@ -260,13 +260,14 @@ final class LibraryScanner {
 
     /**
      * 3DECKER-NX: a title whose base is a .nup, with updates or DLC in .nup files of their own. A game prepared from an update's .nup that holds the whole game stays on that
-     * file, whatever lies beside it now. The files beside the base are joined to it (DumpLayout.filesBeside); one in another folder is not used, and the list of files not
+     * file, whatever lies beside it now, and with two copies of the game the one on the list is the base (GameList.copyInUse). The files beside the base are joined to it (DumpLayout.filesBeside); one in another folder is not used, and the list of files not
      * shown says so
      */
     private void beside(Title t, List<Source> sources, List<Upstream.Entry> list) {
         if (t.base == null || !t.base.isNup() || t.base.plainNsp) return;
         if (!t.base.standalone)
             for (Source s : sources) if (s.standalone && s.appId.equals(t.titleId) && listed(s, list) && !listed(t.base, list)) { t.base = s; break; }
+        inUse(t, sources, list);
         java.util.Set<File> there = null;
         java.util.Set<String> told = new java.util.HashSet<>();   // a file with several DLC is said once
         for (List<Source> l : Arrays.asList(t.updates, t.dlcs))
@@ -280,6 +281,19 @@ final class LibraryScanner {
                 File at = s.file.getParentFile(), home = t.base.file.getParentFile();
                 if (at != null && home != null && !samePath(at.getPath(), home.getPath()) && told.add(s.file.getPath())) skipped.add(new String[] { s.file.getName(), NOT_BESIDE });
             }
+    }
+
+    private static void inUse(Title t, List<Source> sources, List<Upstream.Entry> list) {
+        List<String> copies = new ArrayList<>(), all = new ArrayList<>(), ready = new ArrayList<>();
+        for (Source s : sources) if (s.kind == BASE && s.appId.equals(t.titleId) && s.isNup() && !s.plainNsp && s.standalone == t.base.standalone) copies.add(s.file.getPath());
+        if (copies.size() < 2) return;
+        for (Upstream.Entry e : list) {
+            if (!e.titleId.equalsIgnoreCase(t.titleId)) continue;
+            all.add(e.gameDir);
+            if (e.ready) ready.add(e.gameDir);
+        }
+        String use = dev.nxnative.android.GameList.copyInUse(t.base.file.getPath(), copies, all, ready, (a, b) -> dev.nxnative.android.Game.sameBuild(a, b, t.titleId));
+        for (Source s : sources) if (s.kind == BASE && s.appId.equals(t.titleId) && s.file.getPath().equals(use)) { t.base = s; return; }
     }
 
     private static boolean listed(Source s, List<Upstream.Entry> list) {

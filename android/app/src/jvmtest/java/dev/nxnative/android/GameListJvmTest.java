@@ -357,8 +357,21 @@ public final class GameListJvmTest {
         check(many.size() == 64 && many.get(63).was.dir.equals("/o/99"), "a limit, the newest stay");
     }
 
+    /** 3DECKER-NX: two copies of a game in the folders: a scan works from the one on the list, whose update or DLC lies beside it */
+    static void inUse() {
+        String a = "/g/first.nup", b = "/h/second.nup", c = "/i/other build.nup";
+        java.util.function.BiPredicate<String, String> same = (x, y) -> !x.equals(c) && !y.equals(c);
+        List<String> copies = List.of(a, b, c), none = List.of();
+        check(GameList.copyInUse(a, copies, none, none, same).equals(a), "nothing on the list: the first found");
+        check(GameList.copyInUse(a, copies, List.of(b), List.of("/h//second.nup"), same).equals(b), "the copy on the list");
+        check(GameList.copyInUse(a, copies, List.of(a, b), List.of(b), same).equals(a), "both on the list: the first, prepared or not");
+        check(GameList.copyInUse(a, copies, List.of(b), none, same).equals(a), "the listed copy does not play");
+        check(GameList.copyInUse(a, copies, List.of(c), List.of(c), same).equals(a), "another build on the list is not a copy");
+        check(GameList.copyInUse(a, copies, List.of("/z/away.nup"), List.of("/z/away.nup"), same).equals(a), "a copy outside the folders");
+    }
+
     public static void main(String[] a) throws Exception {
-        if (a.length > 0 && a[0].equals("replaced")) { replaced(); System.out.println("ok " + n); return; }
+        if (a.length > 0 && a[0].equals("replaced")) { replaced(); inUse(); System.out.println("ok " + n); return; }
         if (a.length > 0 && a[0].equals("real")) { real(a); return; }
         File repo = new File(a[0]), run = new File(a[1]);
         String python = a[2];

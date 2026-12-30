@@ -145,6 +145,17 @@ public final class GameList {
         return out;
     }
 
+    /**
+     * 3DECKER-NX: of the copies of one game the folders hold, the one a scan works from: base, unless the list has another copy of the same build in its place (all: the
+     * list's files, ready: those that play). An update or DLC beside a game is beside that copy, and preparing again starts from it
+     */
+    public static String copyInUse(String base, List<String> copies, List<String> all, List<String> ready, java.util.function.BiPredicate<String, String> sameBuild) {
+        for (String x : all) if (samePath(x, base)) return base;
+        for (String c : copies)
+            for (String x : ready) if (samePath(x, c) && sameBuild.test(c, base)) return c;
+        return base;
+    }
+
     private static <T extends View> boolean better(List<T> list, Predicate<T> ready, Boolean[] isReady, int a, int b) {
         boolean ra = readyAt(list, ready, isReady, a), rb = readyAt(list, ready, isReady, b);
         if (ra != rb) return ra;

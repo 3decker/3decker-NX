@@ -92,6 +92,12 @@ public final class Game implements GameList.View {
 
     static String key(Game g) { return key(g.gameDir, g.titleId); }
 
+    /** 3DECKER-NX: whether two files are copies of one build of a game, as the list takes one for the other (GameList.matches) */
+    public static boolean sameBuild(String a, String b, String titleId) {
+        String k = key(a, titleId);
+        return k != null && k.equals(key(b, titleId));
+    }
+
     /**
      * The game into the list: it replaces the entries of the same file or of the same title and build (GameList.matches; the latest used time is kept), and the
      * entries in replace (the user chose to replace another dump of the title). Reads the dumps' build keys: call it off the main thread when it can be.
