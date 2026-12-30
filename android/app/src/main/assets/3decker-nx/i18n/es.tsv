@@ -1506,7 +1506,7 @@ Right found, left skipped	Derecho encontrado, izquierdo omitido
 Right stick	Stick derecho
 Rumble and motion	Vibración y movimiento
 Rumble no	Vibración no
-Rumble to find	Vibración por detectar
+Rumble to find	Vibrar para encontrarlo
 Rumble yes	Vibración sí
 Skipped	Omitido
 So 3decker-NX knows where your controller has its A.	Para que 3decker-NX sepa dónde tiene tu mando su A.
@@ -4295,6 +4295,11 @@ Version {}	Versión {}
 Importing the game files{}	Importando los archivos del juego{}
 Reading the game files{}	Leyendo los archivos del juego{}
 A to change it, then press the button you want. The button it replaces takes the old one.	A para cambiarlo, luego presiona el botón que quieras. El botón que reemplaza toma el anterior.
+A to change it, then press the button you want.	A para cambiarlo, luego presiona el botón que quieras.
+A button the drawing does not have	Un botón que el dibujo no tiene
+A is at the bottom or on the right. Press the one that says A.	La A está abajo o a la derecha. Presiona el que dice A.
+3decker-NX cannot use this button yet. Skip it.	3decker-NX todavía no puede usar este botón. Omítelo.
+3decker-NX cannot use this button yet. Pick another.	3decker-NX todavía no puede usar este botón. Elige otro.
 Dead zone {} and {}	Zona muerta {} y {}
 Dead zone {} and {}. Right stick inverted	Zona muerta {} y {}. Palanca derecha invertida
 Every press only lights up. Hold {} to leave.	Cada pulsación solo se ilumina. Mantén {} para salir.
@@ -4307,7 +4312,7 @@ Pushed.	Presionado.
 Rumble in games	Vibración en los juegos
 Set up {}	Configurar {}
 Sticks	Palancas
-The dot is your stick right now. Let go of it: the yellow circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	El punto es tu palanca ahora mismo. Suéltala: el círculo amarillo debería contener justo el punto. Un círculo más grande evita el drift, uno más pequeño reacciona antes. Rango: una palanca que nunca llega a su borde alcanza la inclinación completa antes, con menos recorrido.
+The dot is your stick right now. Let go of it: the circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	El punto es tu palanca ahora mismo. Suéltala: el círculo debería contener justo el punto. Un círculo más grande evita el drift, uno más pequeño reacciona antes. Rango: una palanca que nunca llega a su borde alcanza la inclinación completa antes, con menos recorrido.
 The next {} you connect is known at once, on any player.	El próximo {} que conectes se reconoce al instante, en cualquier jugador.
 Xbox: A at the bottom{}	Xbox: A abajo{}
 Copying {}'s save failed ({}). {} What was copied stays in {}.	No se pudo copiar la partida de {} ({}). {} Lo que se copió se queda en {}.
@@ -6498,7 +6503,7 @@ Invert motion is on	Invertir movimiento está activado
 PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	Los mandos de PlayStation y Nintendo ya se mueven en el sentido correcto, así que la inversión guardada para este juego puede hacer que apunten o se inclinen al revés. Si la activaste para corregir tu mando, desactívala. Si la usas para el movimiento de este equipo, déjala activada.\n\nPuedes cambiarla cuando quieras en Ajustes del juego › Controles.
 Turn it off	Desactivar
 Keep it on	Dejar activada
-This controller only tilts. Games use this device's gyroscope.	Este mando solo se inclina. Los juegos usan el giroscopio de este equipo.
+This controller only tilts. Games use this device's gyroscope.	Este mando solo da la inclinación. Los juegos usan el giroscopio de este equipo.
 Recommended for this phone, and not tried with this game yet: {}	Recomendado para este teléfono, y sin probar aún con este juego: {}
 Slow on this phone? Prepare it on your PC	¿Tarda mucho en este teléfono? Prepáralo en tu PC
 Opens in the browser the guide of 3decker-NX PC, a program for Windows. To read it on the PC: 3decker.github.io/3decker-NX/pc	Abre en el navegador la guía de 3decker-NX PC, un programa para Windows. Para leerla en la PC: 3decker.github.io/3decker-NX/pc

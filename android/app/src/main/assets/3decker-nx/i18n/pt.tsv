@@ -1506,7 +1506,7 @@ Right found, left skipped	Direito encontrado, esquerdo pulado
 Right stick	Analógico direito
 Rumble and motion	Vibração e movimento
 Rumble no	Vibração não
-Rumble to find	Vibração a detectar
+Rumble to find	Vibrar para encontrar
 Rumble yes	Vibração sim
 Skipped	Pulado
 So 3decker-NX knows where your controller has its A.	Para o 3decker-NX saber onde fica o A do seu controle.
@@ -4403,6 +4403,11 @@ Version {}	Versão {}
 Importing the game files{}	Importando os arquivos do jogo{}
 Reading the game files{}	Lendo os arquivos do jogo{}
 A to change it, then press the button you want. The button it replaces takes the old one.	A para mudá-lo, depois aperte o botão que você quiser. O botão substituído fica com o antigo.
+A to change it, then press the button you want.	A para mudá-lo, depois aperte o botão que você quiser.
+A button the drawing does not have	Um botão que o desenho não tem
+A is at the bottom or on the right. Press the one that says A.	O A fica embaixo ou à direita. Aperte o que diz A.
+3decker-NX cannot use this button yet. Skip it.	O 3decker-NX ainda não pode usar este botão. Pule-o.
+3decker-NX cannot use this button yet. Pick another.	O 3decker-NX ainda não pode usar este botão. Escolha outro.
 Dead zone {} and {}	Zona morta {} e {}
 Dead zone {} and {}. Right stick inverted	Zona morta {} e {}. Analógico direito invertido
 Every press only lights up. Hold {} to leave.	Cada toque só acende. Segure {} para sair.
@@ -4415,7 +4420,7 @@ Pushed.	Pressionado.
 Rumble in games	Vibração nos jogos
 Set up {}	Configurar {}
 Sticks	Analógicos
-The dot is your stick right now. Let go of it: the yellow circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	O ponto é o seu analógico agora. Solte-o: o círculo amarelo deve conter só o ponto. Um círculo maior evita o drift, um menor reage antes. Alcance: um analógico que nunca chega à borda alcança a inclinação total antes, com menos movimento.
+The dot is your stick right now. Let go of it: the circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	O ponto é o seu analógico agora. Solte-o: o círculo deve conter só o ponto. Um círculo maior evita o drift, um menor reage antes. Alcance: um analógico que nunca chega à borda alcança a inclinação total antes, com menos movimento.
 The next {} you connect is known at once, on any player.	O próximo {} que você conectar é reconhecido na hora, em qualquer jogador.
 Xbox: A at the bottom{}	Xbox: A embaixo{}
 Copying {}'s save failed ({}). {} What was copied stays in {}.	Não foi possível copiar o salvamento de {} ({}). {} O que foi copiado fica em {}.

@@ -97,6 +97,8 @@ public final class PadTextJvmTest {
             }
         }
         for (String s : new String[] {"D-pad", "Home", "Layout", "Buttons", "Sticks", "Rumble and motion", "Found", "Skipped", "In games, A is", "The button labelled A", "The bottom one", "The right one, like a Switch"}) o.add(s);
+        o.add(PadText.of(1, 19));
+        for (String s : new String[] {"A to change it, then press the button you want.", "A button the drawing does not have", "A is at the bottom or on the right. Press the one that says A.", "Rumble to find"}) o.add(s);
         o.remove("");
     }
 
