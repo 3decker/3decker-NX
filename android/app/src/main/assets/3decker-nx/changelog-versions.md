@@ -1,5 +1,28 @@
 # Changelog de 3decker-NX
 
+## 2.0.7 (2026-12-30)
+
+**Resumen:** aviso de almacenamiento casi lleno, elegir qué copia importar, menos memoria al preparar los sombreadores, salir de un juego sin que la app se congele, trucos en juegos de 32 bits y volver muy rápido al juego sin que quede en negro, en prueba.
+
+### Nuevo (en prueba: cuéntanos)
+- **Almacenamiento casi lleno:** con menos de 3 GB libres, la app te avisa antes de jugar, y puedes seguir. Si un juego se cierra porque el almacenamiento estaba lleno, el aviso lo dice.
+- **Importar una partida:** si la carpeta que eliges tiene varias copias, escoges cuál, también en juegos de Switch 2. Antes se copia tu partida actual.
+- **Inicio:** tocar un juego de otra consola abre su página, salvo que hayas encendido **Tocar un juego lo inicia**.
+
+### Problemas (en prueba)
+- **Cierres al preparar los sombreadores** o en los primeros minutos de un juego de Switch 1: la app usa ahora menos memoria ahí.
+- **Al salir de un juego,** la app ya no debería congelarse, y tu partida queda entera.
+- **Salir a Inicio y volver muy rápido** varias veces ya no debería dejar el juego en negro y sin sonido.
+- **Suelo negro la primera vez que juegas** (Hogwarts Legacy, Switch 1): ahora debería dibujarse. No lo hemos ejecutado con el cambio.
+- **STORY OF SEASONS: Friends of Mineral Town:** los personajes y la granja ya no deberían verse borrosos. No lo hemos ejecutado con el cambio.
+- **Yoshi and the Mysterious Book (Switch 2):** la app espera más en vez de cerrarse. No tenemos el juego.
+- **Listas que no se podían leer** con el teléfono en modo claro: ahora la letra es clara.
+- **Trucos en juegos de 32 bits** (New Super Mario Bros. U Deluxe, Luigi's Mansion 2 HD, Pikmin 3 Deluxe y otros): se quedaban en «Próximo inicio» para siempre. Ahora deberían actuar. **Si dejaste alguno encendido, empezará a actuar:** apaga los que no quieras. Los que cambian el código del juego todavía no son posibles ahí, y la app lo dice.
+
+Ningún juego necesita prepararse otra vez. El resto está en la app, en el historial de cada juego y de la app.
+
+**Probado en un Galaxy Z Fold 6:** Super Mario Odyssey, Breath of the Wild y Mario Kart World: jugar, cerrar el juego justo al guardar (más de 30 veces entre Odyssey y Mario Kart World, y la partida quedó siempre entera), y salir y volver muy rápido. También el aviso de almacenamiento casi lleno, importar una partida, Inicio y las listas en modo claro. Los trucos en juegos de 32 bits: el reloj de New Super Mario Bros. U Deluxe se quedó quieto con un truco; en Luigi's Mansion 2 HD el truco se enciende, pero no vimos su efecto. Los demás juegos no se volvieron a probar en esta versión. No tenemos la mayoría de los juegos de la lista de problemas, ni un teléfono Mali o Xclipse: por eso están en prueba. Legacy y Mali no se probaron.
+
 ## 2.0.6 (2026-12-30)
 
 **Resumen:** trucos que cambian el código también en Switch 2, Compartir registro sin datos privados y un cambio para los juegos que se paran al guardar con el teléfono muy cargado, en prueba.
