@@ -888,7 +888,6 @@ int nvn_sparse_changed(uint64_t since, uint64_t lo, uint64_t hi); int nvn_sparse
 int nvn_sparse_protect_since(const void *pool, uint64_t a, uint64_t n, uint64_t gen);
 int nvn_sparse_any(const void *pool, uint64_t a, uint64_t n); int nvn_sparse_mapped(const void *pool, uint64_t a, uint64_t n);
 static int upload(vka_img *im, const tex_t *t, VkCommandBuffer cb);
-static uint64_t g_rows_up;   // bytes of partial row re-uploads (upload_rows_tracked)
 
 // ---------- Sparse textures: images of their mapped levels ----------
 // A sampled texture of a sparse virtual pool holds what the physical pages mapped behind it hold (hle_nvn.c), and games map only part of it: Mario Kart World's 8192x8192 x 68-layer
@@ -1273,7 +1272,7 @@ static int mem_any(const uint8_t *p, uint64_t n) { uint64_t i = 0, v; for (; i +
 static uint64_t g_st_up[4], g_reup;
 // Time and bytes of uploads from guest memory (deswizzle / row copy into scratch and the copy commands), on the replay thread: the [longframe] line's "texture uploads ... MB / ms"
 // (hle_nvn.c mtl_upload_ns_take, mtl_upload_bytes; stubs that said 0 until 2026-11-03)
-static _Atomic uint64_t g_up_ns, g_up_bytes;
+static _Atomic uint64_t g_up_ns, g_up_bytes, g_row_reups;
 uint64_t mtl_upload_ns_take(void) { return atomic_exchange(&g_up_ns, 0); }
 uint64_t mtl_upload_bytes(void) { return atomic_load(&g_up_bytes); }
 // New images (vka_tex_get: the search for one to share, the cache's prune, the image, its memory and its first content, the uploads above included), cumulative: the
@@ -2073,10 +2072,15 @@ static int edge_take(const uint8_t *mem, size_t len, const void *span, uint64_t 
     for (int i = 0; i < 2; i++) h[i] = r[i][1] > r[i][0] ? ft_hash(r[i][0], r[i][1]) : 0;
     return nvn_dirty_since_span(span, mem, len, stamp) ? 0 : whole ? EDGE_WHOLE : EDGE_PARTIAL;
 }
-static void img_edges_take(vka_img *im) {
-    if (!im) return;
+// A GPU transfer can replace the image without a CPU fault. The CPU may
+// later restore exactly the old bytes. Discard even a helper's pending hash.
+static void img_edges_forget(vka_img *im) {
     up_settle(im, 0);
     im->edged = 0; im->edge_skipped = 0;
+}
+static void img_edges_take(vka_img *im) {
+    if (!im) return;
+    img_edges_forget(im);
     if (im->vpool || !im->span || !im->mem) return;
     first_read();
     im->edged = edge_take(im->mem, im->L.size, im->span, im->stamp, im->mip_pgen && mip_candidate(im), im->edge_h);
@@ -2094,6 +2098,8 @@ static int mip_cpu_clean(vka_img *im) {
     nvn_dirty_protect(im->mem, n);
     return ft_hash(a, a + n) == im->edge_h[0] && !nvn_dirty_since_span(im->span, im->mem, n, stamp);
 }
+static _Atomic uint64_t g_edge_skips;
+uint64_t mtl_pkg_edge_skips(void) { return atomic_load_explicit(&g_edge_skips, memory_order_relaxed); }
 static int img_edges_clean(vka_img *im) {
     if (im) up_settle(im, 1);
     if (!im || !im->edged || im->vpool || !im->span || !im->mem) return 0;
@@ -2113,9 +2119,9 @@ static int img_edges_clean(vka_img *im) {
     // if the comparison did not race a write.
     if (nvn_dirty_since_span(im->span, im->mem, im->L.size, st)) return 0;
     im->stamp = st;
-    static uint64_t g_edge_skips;
-    if (++g_edge_skips <= 8) VLOGQ(tex, "texture serial %llu %ux%u format %#x: only shared pages written beside it, re-upload skipped (%llu so far)",
-                                  (unsigned long long)im->serial, im->w, im->h, im->d.format, (unsigned long long)g_edge_skips);
+    uint64_t skips = atomic_fetch_add_explicit(&g_edge_skips, 1, memory_order_relaxed) + 1;
+    if (skips <= 8) VLOGQ(tex, "texture serial %llu %ux%u format %#x: only shared pages written beside it, re-upload skipped (%llu so far)",
+                         (unsigned long long)im->serial, im->w, im->h, im->d.format, (unsigned long long)skips);
     return 1;
 }
 static inline void block_changed(vka_img *im) {
@@ -2202,18 +2208,25 @@ static void upload_tracked(vka_img *im, const tex_t *t, VkCommandBuffer cb, int 
     // The copy can fault source pages in on the upload helpers before the replay thread hashes the edges.
     // img_edges_take invalidates the baseline if there was a write since the stamp taken above.
     int late_edges = first && compressed(&im->f) && VKA_ENV("DM_VK_FIRST_EDGES_AFTER_UPLOAD", 1);
-    if (!late_edges) img_edges_take(im);
-    if (first) { atomic_fetch_add_explicit(&g_first_prot_ns, t1 - t0, memory_order_relaxed); if (!late_edges) atomic_fetch_add_explicit(&g_first_edge_ns, now_ns() - t1, memory_order_relaxed); }
+    if (first) atomic_fetch_add_explicit(&g_first_prot_ns, t1 - t0, memory_order_relaxed);
     if (vka_nan_on()) { first_read(); im->hash = mem_hash(t->mem, t->L.size); }
-    if (first && mip_moves && mip_restore(im, cb)) return;
-    if (over_skip(im, t)) return;   // 3DECKER-NX: the copy being recorded writes all of it
+    if (first && mip_moves && mip_restore(im, cb)) { img_edges_forget(im); return; }
+    if (over_skip(im, t)) { img_edges_forget(im); return; }   // 3DECKER-NX: the copy being recorded writes all of it
     uint8_t *c = im->vpool ? NULL : gw_content(t->mem, t->L.size, &im->gw_seen);   // (a sparse pool's storage is read through its page table: upload_)
     int overlay = c != NULL;
+    // Check completion before hashing. A write that just landed is part of
+    // the upload. For a pending write, guest memory is still the old image.
+    if (overlay) img_edges_forget(im);
+    else if (!late_edges) {
+        uint64_t start = first ? now_ns() : 0;
+        img_edges_take(im);
+        if (first) atomic_fetch_add_explicit(&g_first_edge_ns, now_ns() - start, memory_order_relaxed);
+    }
     if (!c && !im->vpool) c = unmapped_content(t);
     if (vka_grid_enabled) grid_source(im, t, c, overlay, first);
     int direct = !c;
     if (c) { tex_t tc = *t; tc.mem = c; upload(im, &tc, cb); free(c); g_gw_over++; } else upload(im, t, cb);
-    if (late_edges) late_hash(im, direct);
+    if (late_edges && !overlay) late_hash(im, direct);
     if (vka_nan_on()) { im->head = mem_hash(t->mem, t->L.size < 64 ? t->L.size : 64); im->up_fence = vka_fence_last() + 1;
         if (!im->snap) im->snap = malloc(256); if (im->snap) memcpy(im->snap, t->mem, t->L.size < 256 ? t->L.size : 256); }
 }
@@ -2245,6 +2258,15 @@ static int upload_rows_tracked(vka_img *im, const tex_t *t, VkCommandBuffer cb, 
     if (st < pitch) return 0;
     uint32_t r0 = (uint32_t)(lo / st), r1 = (uint32_t)((hi + st - 1) / st); if (r1 > by) r1 = by;
     if (r0 >= r1) r0 = 0, r1 = by;
+    // Only the whole upload merges pending buffer writes with CPU edits.
+    // A plain row copy could undo a fill already applied to this image.
+    uintptr_t a = (uintptr_t)t->mem;
+    for (int i = 0; i < g_ngw; i++) {
+        const gw_t *w = &g_gw[i];
+        if (w->hi <= a || w->lo >= a + t->L.size) continue;
+        if (w->kind != GW_OPAQUE && !(w->kind == GW_COPY && w->data)) return 0;
+    }
+    uint64_t start = now_ns();
     im->stamp = stamp; nvn_dirty_protect(t->mem, t->L.size);
     img_edges_take(im);
     vka_span s; if (!vka_scratch(pitch * (r1 - r0), 16, &s)) return 1;
@@ -2268,7 +2290,10 @@ static int upload_rows_tracked(vka_img *im, const tex_t *t, VkCommandBuffer cb, 
     if (vka_atlas_on()) atlas_event(im->serial, AO_UPLOAD);
     if (vka_picture_trace(im->w)) VLOG("[codec-trace] rows frame=%llu tex=%llu mem=%p rows=%u..%u pitch=%zu ns=%llu",
         (unsigned long long)vka_frame(), (unsigned long long)t->serial, (const void *)t->mem, r0, r1, st, (unsigned long long)now_ns());
-    g_rows_up += pitch * (r1 - r0);
+    // This path returns before the whole-image and band counters. Count only rows recorded, without stride padding.
+    atomic_fetch_add_explicit(&g_up_ns, now_ns() - start, memory_order_relaxed);
+    atomic_fetch_add_explicit(&g_up_bytes, pitch * rows, memory_order_relaxed);
+    atomic_fetch_add_explicit(&g_row_reups, 1, memory_order_relaxed);
     return 1;
 }
 // A dense block-linear 2D texture whose pages the CPU wrote since im->stamp (old): only the bands (one row of GOB blocks, one range of the storage) with a written page
@@ -4815,6 +4840,7 @@ void vka_tex_gw_apply(VkCommandBuffer cb) {
             if (c && seen >= w.seq) {
                 if (!up++) vka_barrier(cb);
                 tex_t t = {0}; t.serial = im->serial; t.d = im->d; t.L = im->L; t.mem = c;
+                img_edges_forget(im);
                 im->gw_seen = seen; upload(im, &t, cb);
             }
             free(c);
@@ -5210,8 +5236,7 @@ static int upload_beside(vka_img *im, const tex_t *t, VkCommandBuffer cb) {
     if (c || dm_guest_unmapped((uintptr_t)t->mem, t->L.size)) { free(c); return 0; }   // (its content is not simply its storage)
     up_job *j = calloc(1, sizeof *j); if (!j) return 0;
     j->d = t->d; j->mem = t->mem; j->len = t->L.size; j->span = im->span; j->chain = im->mip_pgen && mip_candidate(im);
-    up_settle(im, 0);
-    im->edged = 0; im->edge_skipped = 0;
+    img_edges_forget(im);
     if (!g_reup_beside && compressed(&im->f) && late_skip(im)) { im->edge_skipped = 1; g_edge.skip++; } else j->edges = 1;
     j->stamp = im->stamp = nvn_dirty_now();   // before the protection, as upload_tracked
     g_up_job = j; upload(im, t, cb);
@@ -5550,6 +5575,7 @@ void vka_tex_writeback(VkCommandBuffer cb, uint64_t fence) {
         if (!any) { vka_barrier(cb); any = 1; }
         VkBufferImageCopy c = {o, (uint32_t)(row / bpb), h, {im->aspect, 0, 0, 1}, {0, 0, 0}, {im->w, h, 1}};
         vk.vkCmdCopyImageToBuffer(cb, im->img, VK_IMAGE_LAYOUT_GENERAL, b, 1, &c);
+        img_edges_forget(im);
         im->wb_fence = vka_fence_use();   // (the submission this copy is recorded in, as vka_img_written's last_fence: vka_wbfollow.h)
         static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VLOGQ(tex, "linear texture serial %llu %ux%u format %#x: the GPU's content copied back into its storage", (unsigned long long)im->serial, im->w, h, im->d.format);
         unref_locked(im);
@@ -5572,8 +5598,7 @@ void vka_tex_writeback(VkCommandBuffer cb, uint64_t fence) {
             if (stored) {
                 // The upload hash predates this GPU write. A later clear back
                 // to those same bytes must be treated as a real edit.
-                up_settle(im, 0);
-                im->edged = 0;
+                img_edges_forget(im);
                 im->wb_fence = fence;
                 mip_published(im);
                 // A conditional marker must never hide the actual writer in gml_entry.
@@ -5591,7 +5616,10 @@ int mtl_tex_gpu_owned(uint64_t serial) {   // hle_nvn.c nvn_ft_poll: the GPU has
 unsigned mtl_cpu_tex_count(void) {   // live images whose content follows their storage
     pthread_mutex_lock(&g_tmu); unsigned n = 0; for (int i = 0; i < g_nlive; i++) n += g_live[i]->track && !g_live[i]->gpu_owned; pthread_mutex_unlock(&g_tmu); return n;
 }
-void mtl_pkg_stats(uint64_t *uploads, uint64_t *reuploads) { if (uploads) *uploads = g_st_up[ST_TRACK] + g_st_up[ST_FILL] + g_st_up[ST_SPARSE]; if (reuploads) *reuploads = g_reup; }
+void mtl_pkg_stats(uint64_t *uploads, uint64_t *reuploads) {
+    if (uploads) *uploads = g_st_up[ST_TRACK] + g_st_up[ST_FILL] + g_st_up[ST_SPARSE];
+    if (reuploads) *reuploads = g_reup + atomic_load_explicit(&g_row_reups, memory_order_relaxed);
+}
 // The CPU wrote the texture's storage: uploaded at its first use, or again at the next submission unless the GPU has written it since (then the GPU's content wins)
 static uint64_t *g_redo; static int g_nredo, g_redocap;
 static void redo_add_locked(vka_img *im) {   // (g_tmu held) its guest storage holds a write the next prepare must read again
