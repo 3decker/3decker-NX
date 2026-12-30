@@ -40,6 +40,9 @@ final class FrameRateCaps {
         return value <= 0 || value >= 60 ? 0 : value >= 45 ? 45 : value >= 40 ? 40 : value >= 30 ? 30 : 20;
     }
 
+    /** 3DECKER-NX: whether a saved frame limit runs above fps (saved 0 is 60; GAME_OWNED is no limit of ours) */
+    static boolean limitAbove(int saved, int fps) { return saved != GAME_OWNED && (saved <= 0 ? 60 : saved) > fps; }
+
     // PEANUTS begin: which caps a game offers, from its profile alone (Prefs, GameSettings, SidePanel, the stats page and adb all ask here; fps cap audit 2026-11-24)
 
     /** The frame limit list (the host's limiter, DM_FPS_LIMIT): paced games, a profile's fps_limit, and opt-in present pacing (fps_limit_present with no fps_limit) */

@@ -850,7 +850,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             android.view.Display d = Compat.display(GameActivity.this);
             if (d == null || Prefs.displayMaxHz(d) < 119f || dev.peanuts.Screens.onTv(GameActivity.this)) return false;   // (the panel's top mode: the window may be at 60 Hz now)
             int cur = Prefs.paceCap(GameActivity.this, id);
-            return cur > 40 && FrameRateCaps.contains(Prefs.offeredCaps(GameActivity.this, id, liveRates()), 40) && !fpsRestartRequired(40);
+            return FrameRateCaps.limitAbove(cur, 40) && FrameRateCaps.contains(Prefs.offeredCaps(GameActivity.this, id, liveRates()), 40) && !fpsRestartRequired(40);
         }
         @Override public void cap40(boolean on) {
             String id = titleId(); int v = on ? 40 : Prefs.paceCap(GameActivity.this, id);
