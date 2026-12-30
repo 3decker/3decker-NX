@@ -6987,3 +6987,6 @@ Last PC: {}, today {}	마지막 PC: {}, 오늘 {}
 TODAY	오늘
 YESTERDAY	어제
 {}D AGO	{}일 전
+Follow the TV	TV에 맞추기
+Follow the TV: docked while a TV or monitor is connected, handheld without one	TV에 맞추기: TV나 모니터가 연결되어 있으면 독 모드, 없으면 휴대 모드
+Follow the TV (default)	TV에 맞추기(기본값)

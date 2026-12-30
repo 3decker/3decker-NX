@@ -6987,3 +6987,6 @@ Last PC: {}, today {}	Dernier PC : {}, aujourd'hui {}
 TODAY	AUJOURD'HUI
 YESTERDAY	HIER
 {}D AGO	IL Y A {} J
+Follow the TV	Suivre la TV
+Follow the TV: docked while a TV or monitor is connected, handheld without one	Suivre la TV : mode TV tant qu'une TV ou un moniteur est connecté, mode portable sinon
+Follow the TV (default)	Suivre la TV (par défaut)

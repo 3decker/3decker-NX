@@ -971,8 +971,8 @@ public final class StatsView extends FrameLayout {
         else if (kind == MODE) {
             box.addView(section(c, "Console mode"));
             int cur = h.consoleMode();
-            PUi.add(box, choices(c, new String[] {"Docked", "Handheld"}, cur, new boolean[] {cur >= 0, cur >= 0},
-                    m -> { h.consoleMode(m); modeText.setText((m == 0 ? "Docked" : "Handheld") + " \u25BE"); closeControl(); }), 8);
+            PUi.add(box, choices(c, new String[] {"Docked", "Handheld", "Follow the TV"}, h.followsTv() ? 2 : cur, new boolean[] {cur >= 0, cur >= 0, cur >= 0},
+                    m -> { h.consoleMode(m); modeText.setText((h.consoleMode() == 0 ? "Docked" : "Handheld") + " \u25BE"); closeControl(); }), 8);
             if (cur < 0) { TextView n = PUi.small(c, "This game's Resolution sets the mode (the game's page › Graphics)."); n.setTextColor(labelCol); PUi.add(box, n, 8); }
         } else {
             box.addView(section(c, "Frame rate cap"));

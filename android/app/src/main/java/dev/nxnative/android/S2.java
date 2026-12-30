@@ -76,6 +76,10 @@ final class S2 {
             Class.forName(HOOKS).getField("secondScreen").set(null, second);
             Class.forName(HOOKS).getField("secondBelow").set(null, below);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no second screen hook: " + e); }
+        try {   // Its Console mode's Follow the TV (dev.peanuts.Screens says which display is a TV or monitor); a module made before it has no such field
+            java.util.function.Function<android.content.Context, android.view.Display> tv = dev.peanuts.Screens::anyTv;
+            Class.forName(HOOKS).getField("tv").set(null, tv);
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no TV hook: " + e); }
         try {   // Settings › Screens › Rest the second screen, for its lower-screen page; a module made before it has no such field
             java.util.function.Function<android.content.Context, long[]> rest = c -> dev.peanuts.PeanutsPrefs.screenRest(c) ? dev.peanuts.Screens.restTimes() : null;
             Class.forName(HOOKS).getField("secondRest").set(null, rest);

@@ -28,14 +28,14 @@ public final class GameLive {
     /** game, do=stop: the game ends itself (GameLink.stop); Ctl ends its process from outside when no answer comes */
     public static final String STOP = "stop";
     public static final List<String> ACTIONS = Arrays.asList("fps_cap", "console_mode", "second_screen", "controls", "amiibo");
-    static final List<String> MODES = Arrays.asList("docked", "handheld"), SCREEN = Arrays.asList("toggle", "on", "off");
+    static final List<String> MODES = Arrays.asList("docked", "handheld", "follow_tv"), SCREEN = Arrays.asList("toggle", "on", "off");
 
     /** The running game's controls, as the game's process has them */
     public interface Live {
         String titleId();
         /** 0 Docked, 1 Handheld; -1 when the game's Resolution sets the mode */
         int consoleMode();
-        /** true: applied now; false: stored, it applies at the next start */
+        /** m: 0 Docked, 1 Handheld, 2 Follow the TV. true: applied now; false: stored, it applies at the next start */
         boolean consoleMode(int m);
         /** The caps in menu order, with their labels ("Game owned", "30 fps") and whether each is offered for this game */
         int[] caps();
@@ -195,8 +195,9 @@ public final class GameLive {
     private static void consoleMode(String value, Live live, Result res) throws Request.Bad {
         if (live.consoleMode() < 0) throw new Request.Bad("not_for_this_game", "This game's Resolution sets the console mode.");
         boolean now = live.consoleMode(MODES.indexOf(value));
-        res.ok(now ? "The console mode is " + value + " now." : "The console mode is set to " + value + ". It applies at the next start.")
-                .put("console_mode", value).put("effective", now ? "now" : "next_start");
+        String is = modeWord(live.consoleMode());   // follow_tv: the mode the TV gives
+        res.ok(now ? "The console mode is " + is + " now." : "The console mode is set to " + value + ". It applies at the next start.")
+                .put("console_mode", is).put("effective", now ? "now" : "next_start");
     }
 
     static String modeWord(int m) { return m == 0 ? "docked" : m == 1 ? "handheld" : "fixed"; }

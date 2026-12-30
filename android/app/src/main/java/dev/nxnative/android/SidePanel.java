@@ -64,7 +64,7 @@ final class SidePanel extends FrameLayout {
     }
 
     // The ids of the choices a rebuild gives the focus back to (restyle)
-    private static final int ID_SIZE = 5000, ID_TEXT = 5100, ID_FIT = 5200, ID_MAP = 5300, ID_ONE = 5400, ID_RES = 5500, ID_RES_PRESET = 5590, ID_CONSOLE = 5600 /* PEANUTS: the two buttons of Console mode */, ID_DRIVER = 5800 /* 3DECKER-NX: the GPU driver row (driverRow) */, ID_RES_SCALE = 5810 /* 3DECKER-NX: Resolution scale (resScaleRow) */, ID_PICTURE_FX = 5820 /* 3DECKER-NX: Picture touch-ups */, ID_TILT = 5830 /* 3DECKER-NX: Tilt with buttons */, ID_HEAT_MODE = 5840 /* 3DECKER-NX: When the phone gets hot */, ID_OPT_GROUP = 6000 /* PEANUTS: option groups, 16 ids each, 16 groups at most (6000-6255; 5700 is #715's ID_WORDS) */;
+    private static final int ID_SIZE = 5000, ID_TEXT = 5100, ID_FIT = 5200, ID_MAP = 5300, ID_ONE = 5400, ID_RES = 5500, ID_RES_PRESET = 5590, ID_CONSOLE = 5600 /* PEANUTS: the buttons of Console mode */, ID_DRIVER = 5800 /* 3DECKER-NX: the GPU driver row (driverRow) */, ID_RES_SCALE = 5810 /* 3DECKER-NX: Resolution scale (resScaleRow) */, ID_PICTURE_FX = 5820 /* 3DECKER-NX: Picture touch-ups */, ID_TILT = 5830 /* 3DECKER-NX: Tilt with buttons */, ID_HEAT_MODE = 5840 /* 3DECKER-NX: When the phone gets hot */, ID_OPT_GROUP = 6000 /* PEANUTS: option groups, 16 ids each, 16 groups at most (6000-6255; 5700 is #715's ID_WORDS) */;
 
     SidePanel(Activity a, Rows rows) {
         super(a);
@@ -420,12 +420,12 @@ final class SidePanel extends FrameLayout {
         if (ScreenMode.fixed(game()) == null) {
             head("Console mode");
             RadioGroup cm = new RadioGroup(act);
-            for (int k = 0; k < 2; k++) { RadioButton b = new RadioButton(act); b.setId(ID_CONSOLE + k); b.setText(ScreenMode.NAMES[k]); cm.addView(b); }
-            cm.check(ID_CONSOLE + ScreenMode.mode(act, game()));
+            for (int k = 0; k < ScreenMode.NAMES.length; k++) { RadioButton b = new RadioButton(act); b.setId(ID_CONSOLE + k); b.setText(ScreenMode.NAMES[k]); cm.addView(b); }
+            cm.check(ID_CONSOLE + ScreenMode.choice(act, game()));
             cm.setOnCheckedChangeListener((gr, id) -> {
                 int m = id - ID_CONSOLE;
                 ScreenMode.set(act, game(), m);
-                if (act instanceof GameActivity && !Native.graphicsModeSet(-1, 1 - m)) Native.note("Console mode: this host cannot change it while the game runs; it applies at the next start");
+                if (act instanceof GameActivity && !Native.graphicsModeSet(-1, 1 - ScreenMode.mode(act, game()))) Native.note("Console mode: this host cannot change it while the game runs; it applies at the next start");
                 restyle(id);
             });
             box.addView(cm);

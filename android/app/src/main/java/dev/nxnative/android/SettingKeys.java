@@ -108,6 +108,7 @@ public final class SettingKeys {
             // the Switch 2 side's own (its s2_launcher file)
             k("npu_enabled", 'b', GAME_ONLY, S2, "S2"), k("npu_flow", 'i', GAME_ONLY, S2, "S2"), k("npu_fsr", 'i', GAME_ONLY, S2, "S2"), k("npu_mlfg", 'b', GAME_ONLY, S2, "S2"),
             k("op_mode", 'i', GAME_ONLY, S2, "S2"), k("render_pct", 'i', GAME_ONLY, S2, "S2"), k("gfx_quality", 'i', GAME_ONLY, S2, "S2"),
+            k("tv_window", 's', GAME_ONLY, S2, "S2"), k("tv_render_pct", 'i', GAME_ONLY, S2, "S2"), k("tv_gfx_quality", 'i', GAME_ONLY, S2, "S2"),   // the same three while the game follows a TV
             k("fps_locker", 'b', GAME_ONLY, S2, "S2"), k("skip_query_waits", 'b', GAME_ONLY, S2, "S2"), k("gpu_diagnostics", 'b', GAME_ONLY, S2, "S2"),
             k("ram_saver_strong", '?', GAME_ONLY, S2, "S2: an old key, no reader"), k("ram_saver2", 'b', GAME_ONLY, S2, "S2"), k("ram_saver_level", 'i', GAME_ONLY, S2, "S2"),
             k("vk_adpf_span_any", 'b', GAME_ONLY, S2, "S2"), k("screen_scale", 'i', GAME_ONLY, S2, "S2"), k("quiet_lower_screen", 'b', GAME_ONLY, S2, "S2"),

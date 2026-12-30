@@ -2120,7 +2120,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             @Override public int player(int id) { return Native.devicePlayer(id); }
             @Override public void release(int id) { Native.deviceRemoved(id); Native.note("input: device " + id + " lets its player go: the game is on a TV or monitor with a controller"); }
         }, Prefs.padFirst(this), onTv());
-        rotationWatch.displaysChanged = () -> { if (order != null) order.tv(onTv()); };   // docking, a TV or monitor connected or gone
+        rotationWatch.displaysChanged = () -> { if (order != null) order.tv(onTv()); followTv(); };   // docking, a TV or monitor connected or gone
         ui.postDelayed(padPlayers, 1000);
         java.util.List<PadOrder.Pad> now = new java.util.ArrayList<>();
         for (int id : inputManager.getInputDeviceIds()) { InputDevice d = InputDevice.getDevice(id); if (gamepadLike(d)) now.add(pad(d)); }
@@ -2187,9 +2187,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         GameActivity act = this;
         return new dev.peanuts.ui.GameControls.Host() {
             @Override public int consoleMode() { return ScreenMode.fixed(titleId()) != null ? -1 : ScreenMode.mode(act, titleId()); }
+            @Override public boolean followsTv() { return ScreenMode.fixed(titleId()) == null && ScreenMode.choice(act, titleId()) == ScreenMode.TV; }
             @Override public boolean consoleMode(int m) {
                 if (ScreenMode.fixed(titleId()) != null) return false;
                 ScreenMode.set(act, titleId(), m);
+                m = ScreenMode.mode(act, titleId());   // 3DECKER-NX: what the TV gives when m is ScreenMode.TV
                 if (Native.graphicsModeSet(-1, 1 - m)) return true;
                 Native.note("Console mode: this host cannot change it while the game runs; it applies at the next start");
                 return false;
@@ -2717,6 +2719,13 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         return true;
     }
     void touchPlays(boolean on) { controls.setTouchPlays(on); }
+    /** 3DECKER-NX: Console mode's Follow the TV: a TV or monitor that connects docks the running game, one that goes undocks it */
+    private void followTv() {
+        if (!started || ScreenMode.fixed(titleId()) != null || ScreenMode.choice(this, titleId()) != ScreenMode.TV) return;
+        int console = 1 - ScreenMode.mode(this, titleId());
+        if (dev.peanuts.Bridge.opModeSafe() == console) return;   // displays also report changes that are no TV's (a refresh rate); -1 before the first frame: set again, or a TV that came during the start would be missed
+        Native.note("Console mode: follows the TV, " + (console == 1 ? "docked" : "handheld") + (Native.graphicsModeSet(-1, console) ? "" : " at the next start: this host cannot change it while the game runs"));
+    }
     /** A TV or monitor: the game is on one, or one is connected (the controllers are the players there, PadOrder.tv) */
     private boolean onTv() { return dev.peanuts.Screens.onTv(this) || dev.peanuts.Screens.tvConnected(this); }
 }

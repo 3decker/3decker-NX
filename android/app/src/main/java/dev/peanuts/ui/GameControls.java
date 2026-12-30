@@ -8,7 +8,9 @@ public final class GameControls {
     public interface Host {
         /** 0 Docked, 1 Handheld (ScreenMode); -1 when the game's Resolution sets the mode (no choice) */
         int consoleMode();
-        /** true: applied now; false: stored, it applies at the next start (the host cannot change it while the game runs) */
+        /** 3DECKER-NX: the mode follows the TV (ScreenMode.TV): consoleMode() is what that gives now */
+        default boolean followsTv() { return false; }
+        /** m: 0 Docked, 1 Handheld, 2 Follow the TV. true: applied now; false: stored, it applies at the next start (the host cannot change it while the game runs) */
         boolean consoleMode(int m);
         /** The caps in menu order (0: game owned) */
         int[] caps();

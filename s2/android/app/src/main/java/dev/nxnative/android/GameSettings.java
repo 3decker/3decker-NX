@@ -467,7 +467,7 @@ final class GameSettings {
 
         // ---- Picture ----
         if (prof == null || prof.modes() == null)   // Console mode; a game whose Resolution is the two choices Docked and Handheld (Profile.modes) has them there
-            picture.add(new Ui.Setting(a, "📺", Tx.s(R.string.game_console_mode), v -> consoleMode(a, g, again)).value(Profile.modeName(modeIndex(a, prof, id))).chevron(a));
+            picture.add(new Ui.Setting(a, "📺", Tx.s(R.string.game_console_mode), v -> consoleMode(a, g, again)).value(Prefs.opChoice(a, id) == Prefs.FOLLOW_TV ? S2Hooks.t(a, Prefs.FOLLOW_TV_SHORT) : Profile.modeName(modeIndex(a, prof, id))).chevron(a));
         List<ResPresets.Preset> rps = ResPresets.presets(prof);
         boolean simple = Prefs.simpleRes(a, id);   // a game with Resolution presets and the tester rows off (Settings › Help): Resolution's choices alone, no Advanced, and Dynamic resolution only where the profile recommends it (the Upscaler is there for every game)
         if (!rps.isEmpty()) {   // a profile with res_preset rows: one Resolution (window and 3D scene together, ResPresets); Advanced shows the two settings apart
@@ -1363,10 +1363,12 @@ final class GameSettings {
 
     private static void consoleMode(MainActivity a, Game g, Runnable done) {   // DM_OPMODE at the next start (Prefs.opMode); the first choice goes back to the profile's mode
         Profile p = Profile.of(g.titleId);
-        int own = Prefs.opMode(a, g.titleId);
-        choose(a, Tx.s(R.string.game_title_for, Tx.s(R.string.game_console_mode), g.name), new String[] {Profile.modeName(0), Profile.modeName(1)},
-               Tx.s(R.string.game_default_value, Profile.modeName(defaultModeIndex(a, p, g.titleId))), own >= 0, own >= 0 ? 1 - own : 0,
-               v -> Prefs.opMode(a, g.titleId, v == null ? -1 : 1 - v), done);
+        int own = Prefs.opChoice(a, g.titleId);
+        String[] names = {Profile.modeName(0), Profile.modeName(1), S2Hooks.t(a, Prefs.FOLLOW_TV_NAME)};
+        if (S2Hooks.tv == null) names = java.util.Arrays.copyOf(names, 2);
+        choose(a, Tx.s(R.string.game_title_for, Tx.s(R.string.game_console_mode), g.name), names,
+               Tx.s(R.string.game_default_value, Profile.modeName(defaultModeIndex(a, p, g.titleId))), own >= 0, own == Prefs.FOLLOW_TV ? 2 : own >= 0 ? 1 - own : 0,
+               v -> Prefs.opMode(a, g.titleId, v == null ? -1 : v == 2 ? Prefs.FOLLOW_TV : 1 - v), done);
     }
 
     private static void upscaler(MainActivity a, Game g, Runnable done) {   // the Upscaler (GameUpscaler: DM_VK_NDSR and the present's scaling); the in-game panel changes it live

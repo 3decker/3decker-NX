@@ -228,6 +228,11 @@ public final class LauncherJvmTest {
             Profile.Render got = fe.renderSetting((String) m[0], (Integer) m[1], (Integer) m[2]);
             check(got.equals(new Profile.Render((String) m[3], (Integer) m[4], (Boolean) m[5])), "migration of " + java.util.Arrays.toString(m) + ": " + got);
         }
+        // Console mode's Follow the TV: a TV starts with the largest output it shows whole up to 1080 lines, Quality graphics and the player's upscaling
+        for (Object[] m : new Object[][] {{2160, "1920x1080"}, {1440, "1920x1080"}, {1200, "1920x1080"}, {1080, "1920x1080"}, {768, "1280x720"}, {480, "1280x720"}}) {
+            Profile.Render tv = fe.tvRender(new Profile.Render("1280x720", 67, false), (Integer) m[0]);
+            check(tv.toString().equals(m[1] + "@67/quality"), "a TV of " + m[0] + " lines: " + tv);
+        }
         // the render target pool each setting needs (rt_pool.h, the host's unit test has the same table): 12 GB or less, and more (1536 at least)
         String[] ws = {"1280x720", "1920x1080", "original", "2560x1440"};
         int[] ps = {33, 50, 59, 67, 100};

@@ -177,6 +177,11 @@ as it does on a TV. **Handheld: up to 720p, lighter on the GPU** makes it draw a
 your screen. Handheld also turns on the game's touch screen. With nothing chosen (**Each game's own** in Settings), each game uses its own mode,
 which is Docked for most; a few games start in Handheld, some of them only on a phone with 12 GB of memory or less.
 
+**Follow the TV** changes the mode for you: Docked while a TV or monitor is connected, by cable or wireless, and Handheld without one. A game that
+runs changes at once when the TV connects or goes. A Switch 2 game with its own Resolution, Upscaling quality and Graphics quality rows also takes
+1080p, or less if the TV shows less, and Quality graphics while it is on one. What you pick there is kept for the TV, apart from what
+you use without one.
+
 The row applies from the next start. To change it while you play, open the quick menu: **Console mode** is at the top of its **Performance**
 tab. It changes at once, as when a Switch leaves its dock, and is kept for that game. Some games take the new picture size only at their next
 scene or their next start.

@@ -50,7 +50,8 @@ public final class Settings {
                 if (dflt) return perGame ? new Change(k, true, null, "next_start") : new Change(k, false, -1, "next_start");   // every game: each game's own mode
                 if (v.equals("docked")) return new Change(k, perGame, 0, "next_start");
                 if (v.equals("handheld")) return new Change(k, perGame, 1, "next_start");
-                throw bad(k, "docked, handheld or default", v);
+                if (v.equals("follow_tv")) return new Change(k, perGame, 2, "next_start");
+                throw bad(k, "docked, handheld, follow_tv or default", v);
             case "res_scale": {
                 if (dflt && perGame) return new Change(k, true, null, "next_start");
                 String s = dflt ? "1" : v.endsWith("x") ? v.substring(0, v.length() - 1) : v;
