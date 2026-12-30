@@ -134,7 +134,9 @@ def crilayla(c):
     usz, csz = struct.unpack_from('<II', c, 8)
     if csz > len(c) - 0x10 or len(c) - 0x10 - csz < 0x100: raise ValueError('truncated CRILAYLA stream')
     lib = native()
-    if lib: return lib(c, usz)
+    if lib:
+        try: return lib(c, usz)
+        except ValueError: pass   # a stream it refuses ends as the loop below ends it: a damaged file gives the same with and without the library
     out = bytearray(usz + 0x100)
     out[:0x100] = c[0x10 + csz:0x10 + csz + 0x100]
     s = ''.join(map(_BITS.__getitem__, c[0x10 + csz - 1:0xf:-1]))

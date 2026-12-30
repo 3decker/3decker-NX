@@ -73,6 +73,7 @@ DM_COOP_ROOM	developer	Game			text			both
 DM_COOP_TCP	developer	Game			text			both						
 DM_CORE_LOCK_SECS	developer	Performance			text			both						
 DM_CORE_PREEMPT	developer	Game			text			both						
+DM_CPK_LIB	developer	Diagnostics			text			both							
 DM_CRASH_CODE	developer	Diagnostics			text			both						
 DM_CRA_LIB	developer	Diagnostics			text			both						
 DM_CTL	internal	Diagnostics			text			both						Mac or iOS only

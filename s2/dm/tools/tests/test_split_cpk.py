@@ -273,12 +273,12 @@ class NativeCrilayla(unittest.TestCase):
             self.assertEqual(py, raw, f'python mismatch on case {i}')
             self.assertEqual(c, raw, f'C mismatch on case {i}')
 
-    def test_native_is_used_and_errors_do_not_fallback(self):
+    def test_a_named_library_that_does_not_load(self):
         with mock.patch.dict(os.environ, {cpk.CPK_LIB_ENV: os.path.join(tempfile.gettempdir(), 'no-such-libnxcpk.so')}):
             with self.assertRaises(ValueError):
                 cpk.crilayla(encode_crilayla(bytes(0x110)))
 
-    def test_malformed_streams_raise_value_error(self):
+    def test_the_library_refuses_malformed_streams(self):
         good = encode_crilayla(bytes(range(256)) + b'hello world!' * 20)
         bad_cases = [
             b'',
@@ -296,7 +296,44 @@ class NativeCrilayla(unittest.TestCase):
             for idx, bad in enumerate(bad_cases):
                 with self.subTest(idx=idx):
                     with self.assertRaises(ValueError):
-                        cpk.crilayla(bad)
+                        cpk.native()(bad, struct.unpack_from('<I', bad, 8)[0] if len(bad) >= 12 else 10)
+
+    def outcome(self, stream, lib):
+        """The bytes, or that the reader refused the stream"""
+        with mock.patch.dict(os.environ, {cpk.CPK_LIB_ENV: lib} if lib else {}):
+            if not lib: os.environ.pop(cpk.CPK_LIB_ENV, None)
+            try: return cpk.crilayla(stream)
+            except (ValueError, IndexError): return 'refused'
+
+    def test_cut_and_damaged_streams_end_alike(self):
+        rng, seen = random.Random(150), set()
+        raw = rng.randbytes(0x100) + b''.join(rng.randbytes(rng.randint(1, 9)) * rng.randint(1, 30) for _ in range(40))
+        good = encode_crilayla(raw)
+        for i in range(600):
+            bad = bytearray(good)
+            if i % 3 == 0: bad = bad[:rng.randrange(len(bad))]
+            else:
+                for _ in range(rng.randint(1, 4)): bad[rng.randrange(8 if i % 3 == 1 else 16, len(bad))] = rng.randrange(256)
+                if struct.unpack_from('<I', bad, 8)[0] > 1 << 20: continue   # a size no archive here has
+            py, c = self.outcome(bytes(bad), None), self.outcome(bytes(bad), self.lib)
+            self.assertEqual(py, c, f'case {i}')
+            seen.add(type(py))
+        self.assertEqual(seen, {bytes, str}, 'both kinds of end were met')
+
+    def test_whole_archive_alike(self):
+        rng = random.Random(7)
+        raws = [rng.randbytes(0x100) + rng.randbytes(20) * 90 for _ in range(6)]
+        archive = make_cpk([('dir', f'{i}.dat', encode_crilayla(r) if i % 2 else r, len(r)) for i, r in enumerate(raws)])
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'test.cpk'
+            p.write_bytes(archive)
+            ents = cpk.files(str(p))
+            for lib in (None, self.lib):
+                with mock.patch.dict(os.environ, {cpk.CPK_LIB_ENV: lib} if lib else {}):
+                    self.assertEqual([cpk.read(str(p), e) for e in cpk.each(str(p), ents)], raws)
+            p.write_bytes(archive[:0x900])   # cut inside the first files
+            with mock.patch.dict(os.environ, {cpk.CPK_LIB_ENV: self.lib}):
+                with self.assertRaises(ValueError): [cpk.read(str(p), e) for e in cpk.each(str(p), ents)]
 
     def test_asan_ubsan_c_harness(self):
         src = os.path.join(os.path.dirname(os.path.abspath(cpk.__file__)), 'cpk_crilayla.c')
