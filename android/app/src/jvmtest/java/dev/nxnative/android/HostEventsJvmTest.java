@@ -58,7 +58,29 @@ public final class HostEventsJvmTest {
         void pause() { send(0); }
         void tap() { if (paused) { paused = false; send(5); } }
         void windowGoes() { Object other = all ? null : ev.windowWent(holder); h.window = other; }
-        void stop() { stopped = true; if (all || ev.owns(this)) { inBackground = true; send(1); check(ev.settle(5000), "onStop"); } }
+        void stop() { stopped = true; if (all || ev.stops(this)) { inBackground = true; send(1); check(ev.settle(5000), "onStop"); } }
+    }
+
+    /** A screen made over a running game and ended before its onStart (cleared by the next tap on the icon): no onStop of its own. late: the older screen's onStop comes after its end */
+    private static void neverShown() {
+        for (int c = 0; c < 3; c++) {
+            Host h = new Host(); HostEvents ev = new HostEvents(h::event);
+            Screen.inBackground = false;
+            Screen now = new Screen(h, ev, false);
+            Object made = new Object();
+            now.pause(); ev.own(made);
+            if (c == 0) now.stop();                                                  // the old screen's end first, passed over
+            if (ev.gone(made)) ev.lifecycle(made, 1);
+            if (c == 1) now.stop();                                                  // or after: it has the game again
+            if (c == 2) ev.lifecycle(now, 3);                                        // or it never left: the game goes on
+            check(ev.settle(5000), "settled");
+            check(c == 2 ? h.plays() && h.resumed : h.away && !h.plays(), "case " + c + ": " + h);
+        }
+        // the newer screen's own onStop after the older one's: nothing is owed
+        Host h = new Host(); HostEvents ev = new HostEvents(h::event);
+        Screen a = new Screen(h, ev, false); a.pause(); Screen b = new Screen(h, ev, false); a.stop(); b.pause(); b.stop();
+        check(!ev.gone(b) && ev.settle(5000) && h.away, "stopped once");
+        check(!ev.gone(a), "an older screen's end");
     }
 
     private static void quickReturns() {
@@ -148,6 +170,7 @@ public final class HostEventsJvmTest {
         check(h.settle(5000) && all.equals(List.of("audio", "2")), "the focus in its place: " + all);
         check(HostEvents.STOP_MS + 2000 < 5000, "onStop and the window's end stay under Android's 5 s");
         quickReturns();
+        neverShown();
         System.out.println("ok");
     }
 }

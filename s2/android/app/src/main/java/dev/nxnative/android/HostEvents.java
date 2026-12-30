@@ -52,10 +52,26 @@ final class HostEvents {
     // start it again, and took its picture and its sound: black and silent, and the tap on Paused did nothing. Only the newest screen speaks for the game ----
 
     /** This screen has the running game from now on */
-    synchronized void own(Object s) { if (screen.get() != s) screen = new WeakReference<>(s); }
+    synchronized void own(Object s) { if (screen.get() != s) { screen = new WeakReference<>(s); passed = false; } }
 
     /** Whether s speaks for the game: no newer screen took it over */
     synchronized boolean owns(Object s) { Object o = screen.get(); return o == null || o == s; }
+
+    private boolean passed;   // an older screen's onStop came while this one had the game: not told to the host
+
+    /** A screen's onStop: whether it is for the host. One of an older screen is remembered: the newer one may go before it ever started (gone) */
+    synchronized boolean stops(Object s) { boolean mine = owns(s); passed = !mine; return mine; }
+
+    /**
+     * A screen's onDestroy: it has the game no more, so what an older screen still sends counts again. True when an older screen's onStop was passed over and this one, made
+     * and ended without an onStart (so with no onStop of its own), leaves nobody in front: the host has to be told, or the game ran on in the background
+     */
+    synchronized boolean gone(Object s) {
+        if (screen.get() != s) return false;
+        screen = new WeakReference<>(null);
+        boolean p = passed; passed = false;
+        return p;
+    }
 
     /** Whether a screen's event is for the host: one that starts or resumes has the game; an onPause or onStop of a screen that another one replaced is over already */
     boolean takes(Object s, int event) {

@@ -1659,6 +1659,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (route != null) { audio.unregisterAudioDeviceCallback(route); route = null; }
         }
         boolean ends = RunGuard.endsProcess(isFinishing(), isChangingConfigurations()) && (!started || Native.EVENTS.owns(this));   // 3DECKER-NX: not under a newer screen of the game (a quick return)
+        if (started && Native.EVENTS.gone(this)) { hostInBackground = true; Native.EVENTS.lifecycle(this, 1); }   // 3DECKER-NX: made and ended before it was ever in front, over a screen that is away
         super.onDestroy();
         if (!ends || ExitRequest.busy()) return;   // busy: a Stop waits for the game's save, and ends the process itself (endNow)
         if (started && !ending) { ExitWatch.stopped(); ExitRequest.then(this, this::endProcess); }
@@ -2166,7 +2167,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     }
     @Override protected void onStop() {
         ThorLowerScreen.release(this);
-        boolean mine = !started || Native.EVENTS.owns(this);   // 3DECKER-NX: not when a newer screen of the game is already in front (a quick return)
+        boolean mine = !started || Native.EVENTS.stops(this);   // 3DECKER-NX: not when a newer screen of the game is already in front (a quick return)
         if (started) stopped = true;
         if (started && mine) { if (!isChangingConfigurations()) hostInBackground = true; Native.EVENTS.lifecycle(this, 1); if (!Native.EVENTS.settle(HostEvents.STOP_MS)) Native.note("the pause for the background still waits for the graphics: it goes on by itself"); }
         super.onStop();
