@@ -109,6 +109,21 @@ The game keeps its speed at every cap: from the same save, the same 3 s walk end
 
 <!-- PEANUTS end -->
 
+## GPU driver on the Thor
+
+Measured on an AYN Thor (Adreno 740) with 3decker-NX 1.8.5, update 1.0.2 (131072, not the tested 1.0.1) and a mod that sets `r.DynamicRes.MinScreenPercentage` and `MaxScreenPercentage` in `DefaultDeviceProfiles.ini`. One save near the start: field, walk to the first battle, battle menu and attack.
+
+| Driver | Mode | 3D world | Field / walk / menu / attack, fps |
+| --- | --- | --- | --- |
+| T31v2 (Mr Purple) | docked, Thor high-performance | 1152x648 | 59.1 / 58.6 / 59.1 / 59.1 |
+| Turnip v27.0.0-R4-patched (StevenMXZ) | docked, Thor high-performance | 1440x812 | 59.1 / 59.2 / 59.1 / 59.1 |
+| T31v2 | handheld, Thor standard | 768x436 | 59.1 / 59.1 / 59.1 / 59.1 |
+| R4-patched | handheld, Thor standard | 960x540 | 59.1 / 59.1 / 59.1 / 59.1 |
+
+- R4-patched at 1440x812 read 58.8 to 58.9 fps in each of 19 one-minute readings over 20 minutes docked in the field, with no crash and no thermal throttling reported. It leaves little room: the field's GPU time was 16.1 ms of the 16.7 ms a frame has.
+- The game reads the mod's `[Switch DeviceProfile]` section in both modes. The same lines in `[SwitchConsole DeviceProfile]` or `[SwitchHandheld DeviceProfile]` change nothing, so a percentage set for docked also applies handheld.
+- Not measured: other areas, later battles, the stock game without the mod, a TV.
+
 ## Mac routes
 
 - The first boot shows the brightness screen. From a fresh save, `DM_KEYS="f600:A,f1500:A,f1700:A,f1850:Up,f1950:A,f2400:A*36/150,f7950:B,f8100:B,f8250:B,f8400:B"` takes New Game, Normal, "Yes", the opening and the tutorials into the first field (about frame 9,600 at 30 fps; B closes a tutorial on its last page, the stick turns its pages).
