@@ -236,7 +236,7 @@ final class Overlay {
 
     /** 3DECKER-NX: "Surface 42°C", or null where the phone has no such sensor */
     private String surfaceText() {
-        int t = SurfaceTemp.celsius();
+        int t = HeatRead.surface();
         return t == SurfaceTemp.NONE ? null : S2Hooks.t(ctx, "Surface") + " " + t + "°C";
     }
 

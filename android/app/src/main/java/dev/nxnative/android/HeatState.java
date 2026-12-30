@@ -12,7 +12,7 @@ public final class HeatState {
     /** Headroom from which a limit that fell while playing is heat: the Fold6's first cut came at 0.62 */
     private static final float WARM = 0.55f, WARM_STAY = 0.50f, LOW = 0.85f, LOW_STAY = 0.95f, CPU_LOW = 0.65f;
     /** Android's normalised headroom spans 30 degrees (ThermalManagerService: 1.0 at the skin sensor's SEVERE threshold, 0 thirty degrees under it) */
-    private static final float DEGREES = 30f;
+    static final float DEGREES = 30f;
 
     private int state = NONE;
     private long since = -1, readAt;

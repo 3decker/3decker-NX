@@ -145,8 +145,15 @@ class HeatPanel(unittest.TestCase):
             self.assertIn('HeatRead.read(c, false);', read(d / 'HeatMode.java'))
             for n in PANELS['S1' if d is S1 else 'S2']:
                 s = read(d / n)
-                for w in ('HeatRead.state()', 'HeatRead.detail()', 'SurfaceTemp.celsius()', 'HeatState.phrase(' if 'Hud' not in n else 'HeatState.word('): self.assertIn(w, s, n)
-                for w in ('getThermalHeadroom(10);', 'getCurrentThermalStatus();', 'Compat.headroom('): self.assertNotIn(w, s, n)
+                for w in ('HeatRead.state()', 'HeatRead.detail()', 'HeatRead.surface()', 'HeatState.phrase(' if 'Hud' not in n else 'HeatState.word('): self.assertIn(w, s, n)
+                for w in ('SurfaceTemp.celsius()', 'getThermalHeadroom(10);', 'getCurrentThermalStatus();', 'Compat.headroom('): self.assertNotIn(w, s, n)
+
+    def test_no_decision_uses_the_surface(self):
+        for d in (S1, S2):
+            for n in ('HeatMode.java', 'HeatPlan.java', 'HeatState.java'):
+                for w in ('SurfaceTemp', 'surface()'): self.assertNotIn(w, read(d / n), n)
+        s = read(S1 / 'SurfaceTemp.java')
+        for w in ('"xo-therm"', '"quiet-therm"', '"sys-therm'): self.assertNotIn(w, s)   # board sensors, not the surface
 
     def test_headroom_is_not_asked_too_often(self):
         s = read(S1 / 'HeatRead.java')

@@ -277,7 +277,7 @@ final class LowerStats extends LinearLayout {
     /** 3DECKER-NX: "Surface 42°C · Slowed down by heat · graphics at 37%", in words and in the state's colour; gone while neither is known */
     private void heat() {
         Context c = getContext();
-        int t = SurfaceTemp.celsius(), st = HeatRead.state();
+        int t = HeatRead.surface(), st = HeatRead.state();
         StringBuilder s = new StringBuilder(t == SurfaceTemp.NONE ? "" : S2Hooks.t(c, "Surface") + " " + c.getString(R.string.lower_screen_celsius, t));
         if (st != HeatState.NONE) {
             s.append(s.length() > 0 ? " · " : "").append(S2Hooks.t(c, HeatState.phrase(st)));

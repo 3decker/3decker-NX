@@ -37,7 +37,7 @@ public final class HeatRead {
         PowerManager pm = c.getApplicationContext().getSystemService(PowerManager.class);
         long asked = Math.max(aheadAt, nowAt);
         if (t - asked >= APART_MS) {
-            if (t - aheadAt >= HEADROOM_MS) {
+            if (t - aheadAt >= HEADROOM_MS && !(panel && nowAt < 0)) {   // (a panel's first one is the headroom now: its surface)
                 aheadAt = t;
                 float h = headroom(pm, 10);
                 if (!Float.isNaN(h)) { ahead = h; aheadGood = t; }
@@ -64,6 +64,15 @@ public final class HeatRead {
 
     /** HeatState's: NONE, FINE, NEAR or SLOWED */
     public static synchronized int state() { return state; }
+    /** The phone's surface in °C (SurfaceTemp), SurfaceTemp.NONE where it cannot be known. For the panels only: the state and "When the phone gets hot" never use it */
+    public static synchronized int surface() {
+        int s = SurfaceTemp.skin(now, SurfaceTemp.severe(Build.MODEL, moderate));
+        if (s != SurfaceTemp.NONE) return s;
+        int zone = SurfaceTemp.celsius();
+        return check.ok(zone, now) ? zone : SurfaceTemp.NONE;
+    }
+    private static final SurfaceTemp.Check check = new SurfaceTemp.Check();
+
     /** HeatState.detail for the state now: {template, value}, or null */
     public static synchronized String[] detail() {
         return HeatState.detail(state, HeatState.left(now, moderate), limit > 0 && table > 0 ? Math.round(100f * limit / table) : 0, (int) (limit / 1_000_000));
@@ -72,7 +81,7 @@ public final class HeatRead {
     static synchronized String line() {
         String[] n = {"unknown", "fine", "near", "slowed"};
         return String.format(java.util.Locale.ROOT, "%s: surface %s, thermal status %d, headroom %.2f in 10 s, %.2f now, moderate at %.2f, GPU limit %d MHz of %d (highest seen %d)", n[state + 1],
-                SurfaceTemp.celsius() == SurfaceTemp.NONE ? "not readable" : SurfaceTemp.celsius() + " °C", status, ahead, now, moderate, limit / 1_000_000, Math.max(0, table) / 1_000_000, seen / 1_000_000);
+                surface() == SurfaceTemp.NONE ? "not known" : surface() + " °C", status, ahead, now, moderate, limit / 1_000_000, Math.max(0, table) / 1_000_000, seen / 1_000_000);
     }
     /** The headroom ten seconds ahead, NaN for none */
     static synchronized float headroom() { return ahead; }

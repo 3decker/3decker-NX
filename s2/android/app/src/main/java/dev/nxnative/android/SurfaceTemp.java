@@ -11,9 +11,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * 3DECKER-NX: the phone's surface temperature for the stats panels, from the thermal zone that reads it; NONE where the phone has none an app may read (the panels then show the
- * battery's own, named so). The hottest CPU / GPU core jumps to 80-85 °C for a few seconds when a game loads while the phone stays cool in the hand: players read that as a hot
- * phone (2026-12-21). Read every 2 s on a thread of its own. The same file in both launchers (Switch 1 and Switch 2): change one, change the other.
+ * 3DECKER-NX: the phone's surface temperature for the stats panels (HeatRead.surface); NONE where it cannot be known: the panels then show the battery's own, named so. Two sources:
+ * <ul>
+ * <li>Android's own skin sensor, on a phone whose SEVERE threshold is known (KNOWN): the headroom is that sensor's distance to it, so the degrees follow exactly;</li>
+ * <li>else a thermal zone its maker names as the skin or the case, for as long as it moves with that headroom (Check).</li>
+ * </ul>
+ * Board sensors (xo-therm, quiet-therm, sys-therm) are not the surface: a Fold6's xo-therm read as its skin when cool, and 5 to 8 °C over it in a race (2026-12-30).
+ * The zone is read every 2 s on a thread of its own. The same file in both launchers (Switch 1 and Switch 2): change one, change the other.
  */
 public final class SurfaceTemp {
     private SurfaceTemp() {}
@@ -21,11 +25,40 @@ public final class SurfaceTemp {
     public static final int NONE = Integer.MIN_VALUE;
     /** °C: orange from WARM, red from HOT, where no heat state is known (a case near 45 °C is uncomfortable and the system starts to slow it) */
     static final int WARM = 40, HOT = 45;
+    /** The zone types whose maker says they read the surface, best first */
+    static final String[] TYPES = {"skin-therm", "skin-msm-therm", "skin", "case-therm", "back-therm"};
+
     /**
-     * The zone types that read the surface (what a hand feels), best first. Qualcomm phones name the board sensor near the crystal xo-therm (a Fold6 read 36.7 °C there with
-     * Android's own skin sensors at 36.3 and 37.6, 2026-12-29); others name it skin / quiet / sys / case
+     * {model, the skin sensor's SEVERE threshold in °C, the headroom of its MODERATE one}, each read on that model with `dumpsys thermalservice`. No app may read the threshold
+     * itself, and another model's can differ: only what was read goes here. The third value is checked on the phone, so an update that moves the thresholds turns the row off
      */
-    static final String[] TYPES = {"xo-therm", "skin-therm", "skin-msm-therm", "skin", "quiet-therm", "sys-therm-0", "sys-therm", "case-therm", "back-therm"};
+    private static final Object[][] KNOWN = {{"SM-F956", 45f, 0.9f}};   // Galaxy Z Fold6: SKIN 38 / 40 / 42 / 45 / 47 (none, light, moderate, severe, critical)
+
+    /** The model's SEVERE threshold in °C, NaN when it is not known. moderate: the headroom this phone gives for MODERATE (NaN: none) */
+    static float severe(String model, float moderate) {
+        if (model != null) for (Object[] k : KNOWN) if (model.startsWith((String) k[0]) && Math.abs(moderate - (Float) k[2]) < 0.005f) return (Float) k[1];
+        return Float.NaN;
+    }
+    /** The skin sensor in °C from the headroom now (0: Android cut it there, so not known) and the SEVERE threshold; NONE when either is missing */
+    static int skin(float now, float severe) { return now > 0 && !Float.isNaN(severe) ? Math.round(severe + (now - 1f) * HeatState.DEGREES) : NONE; }
+
+    /**
+     * Whether a zone moves as the skin sensor does. Zone and headroom together give the SEVERE threshold; that is one number, so when it wanders by more than LIMIT the zone reads
+     * something else (a board that heats faster), and it is not shown again in this run
+     */
+    static final class Check {
+        private static final float LIMIT = 4f;
+        private float low = Float.NaN, high = Float.NaN;
+        private boolean bad;
+        boolean ok(int zone, float now) {
+            if (zone != NONE && now > 0) {
+                float s = zone + (1f - now) * HeatState.DEGREES;
+                low = Float.isNaN(low) ? s : Math.min(low, s); high = Float.isNaN(high) ? s : Math.max(high, s);
+                bad |= high - low > LIMIT;
+            }
+            return !bad;
+        }
+    }
 
     private static ExecutorService thread;
     private static volatile boolean looked, busy;   // looked: the zones were searched (zone may still be null: none)
@@ -33,7 +66,7 @@ public final class SurfaceTemp {
     private static volatile int last = NONE;
     private static volatile long askedAt;
 
-    /** The surface in °C, NONE for no sensor or before the first reading; asks for the next one */
+    /** That zone in °C, NONE for no sensor or before the first reading; asks for the next one */
     public static int celsius() {
         long now = SystemClock.elapsedRealtime();
         if (!busy && !(looked && now - askedAt < 2000)) {
@@ -69,7 +102,7 @@ public final class SurfaceTemp {
     static int rank(String type) {
         if (type == null) return -1;
         String t = type.trim().toLowerCase(Locale.ROOT);
-        for (int i = 0; i < TYPES.length; i++) if (t.equals(TYPES[i]) || (i == 3 && t.startsWith("skin"))) return i;
+        for (int i = 0; i < TYPES.length; i++) if (t.equals(TYPES[i]) || (i == 2 && t.startsWith("skin"))) return i;
         return -1;
     }
 
