@@ -39,6 +39,7 @@ import java.util.zip.ZipOutputStream;
  */
 final class PackZip {
     static final String PARTIAL = ".partial", REPLACED = ".replaced";
+    static final String IMPORTED = ".imported";   // 3DECKER-NX: ImportOverJob's mark in a pack that takes its place
 
     private PackZip() {}
 
@@ -91,7 +92,7 @@ final class PackZip {
     static boolean exported(String rel) {
         if (rel.equals(LAYER) || rel.startsWith(LAYER + "/")) return false;
         String name = rel.substring(rel.lastIndexOf('/') + 1);
-        if (rel.startsWith(".rewrite-") || rel.contains("/.rewrite-") || rel.equals(Pack.SWAPPING)) return false;   // a new rewrite not in the pack yet, and the mark of its swap (scripts/pack_android.py)
+        if (rel.startsWith(".rewrite-") || rel.contains("/.rewrite-") || rel.equals(Pack.SWAPPING) || rel.equals(IMPORTED)) return false;   // a new rewrite not in the pack yet, and the mark of its swap (scripts/pack_android.py)
         return !name.endsWith(".tmp") && !name.endsWith(PARTIAL) && !name.equals(BUILDING);
     }
 
@@ -253,16 +254,21 @@ final class PackZip {
                     SaveStore.copyTree(e.getValue(), f);
                 }
             } else extract(source, part);
-            Pack p = Pack.read(part);
-            if (!p.titleId.equals(id)) throw new IOException("pack.tsv names " + p.titleId);
-            if (p.simulated) throw new IOException("that pack is a placeholder of the simulated engine, not a pack to play");
-            String m = p.unfinishedModule();
-            if (m != null) throw new IOException("the pack's code is unfinished (" + m + " has no .android.key): prepare it again where it was made");
-            return p;
+            return checked(part, id);
         } catch (IOException | RuntimeException e) {
             SaveStore.deleteTree(part);
             throw e instanceof IOException ? (IOException) e : new IOException(e.getMessage(), e);
         }
+    }
+
+    /** The pack in dir when it is whole and of this title, else why not: what an import asks of a pack before it takes its place */
+    static Pack checked(File dir, String id) throws IOException {
+        Pack p = Pack.read(dir);
+        if (!p.titleId.equals(id)) throw new IOException("pack.tsv names " + p.titleId);
+        if (p.simulated) throw new IOException("that pack is a placeholder of the simulated engine, not a pack to play");
+        String m = p.unfinishedModule();
+        if (m != null) throw new IOException("the pack's code is unfinished (" + m + " has no .android.key): prepare it again where it was made");
+        return p;
     }
 
     /** Puts a checked .partial folder in place of target; the pack that was there is kept until the new one has its name, then removed */

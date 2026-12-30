@@ -6,4 +6,4 @@ tier	todas
 es	Con la preparación de un juego de Switch 2 en pausa o fallida, ya deberías poder importar un paquete hecho en otro teléfono, sin prepararlo entero. En prueba.
 pt	Com a preparação de um jogo de Switch 2 em pausa ou com falha, você já deve poder importar um pacote feito em outro telefone, sem preparar tudo. Em teste.
 en	When preparing a Switch 2 game is paused or has failed, you should now be able to import a pack made on another phone without preparing it all. Being tested.
-source	s2 ImportOverJob, Ondevice.canImport, PackUi; test_android_import_over_job.py
+source	s2 ImportOverJob, PackZip.checked, Ondevice.canImport, PackUi; test_android_import_over_job.py

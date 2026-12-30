@@ -36,15 +36,18 @@ class Wiring(unittest.TestCase):
         """The same checks as from the Storage tab; the job is looked at before the copy and again at the swap, and a job that runs refuses it"""
         run = between(self.ui, 'private static void importRun(', '\n    interface Work')
         steps = [run.index(s) for s in ('if (!Ondevice.stopped(a, j))', 'PackZip.stage(', 'PackCheck.blocking(', 'SaveUi.gameRunning(a, g)) throw', 'ImportOverJob.swap(',
-                                        'Job.forget(a, jf)', 'Game.put(a, g)', 'Ondevice.forgetCleared(a)')]
+                                        'Game.put(a, g)', 'Job.forget(a, jf)', 'Ondevice.forgetCleared(a)')]
         self.assertEqual(steps, sorted(steps))
         self.assertIn('return now.updated() == seen && Ondevice.stopped(a, now);', run)
         self.assertEqual(len(re.findall(r'PackZip\.swapIn\(', run)), 1)
 
     def test_the_launcher_waits_and_recovers(self):
         load = between(self.card, 'void load() {', '\n        }\n')
-        self.assertLess(load.index('if (ImportOverJob.working()) return;'), load.index('ImportOverJob.recover(f);'))
-        self.assertLess(load.index('ImportOverJob.recover(f);'), load.index('job = null'))
+        self.assertLess(load.index('if (ImportOverJob.working()) return;'), load.index('recoverImport(f)'))
+        self.assertLess(load.index('recoverImport(f)'), load.index('f == null || !f.isFile()'))
+        rec = between(self.card, 'private boolean recoverImport(File f) {', '\n        }\n')
+        steps = [rec.index(s) for s in ('ImportOverJob.recover(f, ', 'ImportOverJob.in(', 'PackCheck.blocking(', 'Game.put(a, ', 'ImportOverJob.finish(', 'Job.forget(a, f)')]
+        self.assertEqual(steps, sorted(steps))
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')

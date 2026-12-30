@@ -1,7 +1,9 @@
 package dev.nxnative.android;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 
 /**
  * 3DECKER-NX: Import pack… for a game whose first Prepare stopped (paused, failed or not started). Add game starts Prepare at once, and until it ends the game has no
@@ -28,12 +30,17 @@ final class ImportOverJob {
 
     interface Check { boolean stillStopped() throws IOException; }
 
-    /** The checked pack (part, PackZip.stage) in target's place, and the job with this file ended. Throws with the job and target's pack as they were */
-    static void swap(File job, Check check, File part, File target, String started) throws IOException {
+    /**
+     * The checked pack (part, PackZip.stage) in target's place, and the job with this file ended; list: the game goes into the list. Throws with the job and target's pack as
+     * they were. A mark written into the checked pack moves with it in one rename, so after any end of the app target tells by itself whether the imported pack is in ({@link #in})
+     */
+    static void swap(File job, Check check, File part, File target, String started, Runnable list) throws IOException {
         File aside = aside(job);
         working = true;
         try {
             if (!check.stillStopped()) throw new IOException(started);
+            Files.deleteIfExists(mark(target).toPath());
+            try (FileOutputStream out = new FileOutputStream(mark(part))) { out.getFD().sync(); }
             if (!job.renameTo(aside)) throw new IOException("cannot move " + job + " aside");
             try {
                 if (job.exists()) throw new IOException(started);   // the service wrote it again: it had read the job just before
@@ -42,17 +49,43 @@ final class ImportOverJob {
                 if (!job.exists()) aside.renameTo(job); else aside.delete();
                 throw e;
             }
-            aside.delete();
+            list.run();
+            finish(job, target);
         } finally {
             working = false;
         }
     }
 
-    /** An import that ended with the app before the new pack was in: the job comes back */
-    static void recover(File job) {
-        File aside = aside(job);
-        if (!working && !job.exists() && aside.isFile()) aside.renameTo(job);
+    /** The import is over: the job's file first, the mark after it. Ended in between, only a mark is left, which says nothing without the file */
+    static void finish(File job, File target) {
+        aside(job).delete();
+        if (!aside(job).exists()) mark(target).delete();
     }
 
-    private static File aside(File job) { return new File(job.getPath() + ASIDE); }
+    interface Imported { boolean in(File aside) throws IOException; }
+
+    /**
+     * An import that ended with the app while the job's file was aside. The new pack is not in, or it cannot be told: the job comes back, and no pack is removed. It is in
+     * (PackZip.swapIn was still removing the old one): the job must not come back, since going on would write over the imported pack; true, and the caller lists the
+     * game and ends the import (finish). Ended before that, the next start does it again
+     */
+    static boolean recover(File job, Imported imported) {
+        File aside = aside(job);
+        if (working || job.exists() || !aside.isFile()) return false;
+        boolean in;
+        try { in = imported.in(aside); } catch (IOException | RuntimeException e) { in = false; }
+        if (!in) aside.renameTo(job);
+        return in;
+    }
+
+    /** Whether the imported pack took its place: its mark is there, its first folder is not, and it passes the checks of an import again (PackZip.checked) */
+    static boolean in(File part, File target, String id) throws IOException {
+        if (part.exists() || !mark(target).isFile()) return false;
+        PackZip.checked(target, id);
+        return true;
+    }
+
+    static File aside(File job) { return new File(job.getPath() + ASIDE); }
+
+    private static File mark(File pack) { return new File(pack, PackZip.IMPORTED); }
 }

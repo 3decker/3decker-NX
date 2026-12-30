@@ -1000,13 +1000,30 @@ final class Ondevice {
             if (ImportOverJob.working()) return;   // 3DECKER-NX: its file is aside for a moment
             String active = PackService.active(a);
             File f = active == null ? Job.remembered(a) : new File(active);
-            if (f != null) ImportOverJob.recover(f);
+            if (f != null && recoverImport(f)) { job = null; return; }
             if (f == null || !f.isFile()) { job = null; return; }
             try {
                 job = Job.read(f);
             } catch (IOException e) {
                 // being renamed over, or damaged: keep the last one
             }
+        }
+
+        /** 3DECKER-NX: an import the app's end cut short (ImportOverJob.recover); true when its pack is in: the job ends here and its game goes into the list, as the import would have done */
+        private boolean recoverImport(File f) {
+            if (!ImportOverJob.recover(f, aside -> {
+                Job j = Job.read(aside);
+                return ImportOverJob.in(new File(AppStorage.packs(a), j.titleId() + PackZip.PARTIAL), j.pack(), j.titleId()) && PackCheck.blocking(a, Pack.read(j.pack()), j.dump()) == null;
+            })) return false;
+            try {
+                Job j = Job.read(ImportOverJob.aside(f));
+                if (!listed(j)) Game.put(a, new Game(j.titleId(), j.name(), j.dump().getPath(), j.pack().getPath()));
+                Folders.pickedPack(a, j.titleId(), null);   // as an import: a picked folder would win over the imported pack
+                h.post(a::refresh);   // after this card is made
+                ImportOverJob.finish(f, j.pack());   // last: ended before it, the next start does this again
+                Job.forget(a, f);
+            } catch (IOException e) { android.util.Log.w("nxpack", "import: " + e.getMessage()); }
+            return true;
         }
 
         @Override public void onServiceConnected(ComponentName n, IBinder b) {

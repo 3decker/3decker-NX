@@ -237,9 +237,10 @@ final class PackUi {
                 else {
                     File jf = over;
                     long seen = updated;
-                    ImportOverJob.swap(jf, () -> { Job now = Job.read(jf); return now.updated() == seen && Ondevice.stopped(a, now); }, p.dir, target, refused.getMessage());
+                    ImportOverJob.swap(jf, () -> { Job now = Job.read(jf); return now.updated() == seen && Ondevice.stopped(a, now); }, p.dir, target, refused.getMessage(), () -> {
+                        if (Game.load(a).stream().noneMatch(x -> GameList.samePath(x.gameDir, g.gameDir) && x.titleId.equals(g.titleId))) Game.put(a, g);   // its first Prepare never ended: not in the list yet
+                    });
                     Job.forget(a, jf);
-                    if (Game.load(a).stream().noneMatch(x -> GameList.samePath(x.gameDir, g.gameDir) && x.titleId.equals(g.titleId))) Game.put(a, g);   // its first Prepare never ended: not in the list yet
                 }
             } finally {
                 if (p.dir.exists()) SaveStore.deleteTree(p.dir);
