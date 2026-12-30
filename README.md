@@ -39,42 +39,42 @@
 ## What's new
 
 <!-- news:begin -->
-**2.0.5** (2026-12-29): Five more consoles, being tested: Dreamcast, WonderSwan, Neo Geo Pocket, Atari Lynx and PC Engine. Automatic save backups for Switch 2 games too. Our own test GPU driver for Adreno. 1,066 games with a profile, most of them untested. Changes, not tested with the games, for Resident Evil Requiem, EA SPORTS FC 27, Crysis Remastered, METAL GEAR SOLID 4 and Mali phones.
+**2.0.6** (2026-12-30): Cheats that change the game's code, in Switch 2 games too, being tested. Share log sends a copy without paths or names. A change, being tested, so that a game does not stay waiting while saving with the phone very busy.
 <!-- news:end -->
 
 <!-- stars:begin -->
 ## What players say
 
-**★ 4.6 out of 5**, from 965 opinions sent from the app up to 2026-12-29. **510 of the 640 people** who answered would recommend it to a friend, 101 said maybe and 29 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
+**★ 4.6 out of 5**, from 1085 opinions sent from the app up to 2026-12-30. **569 of the 722 people** who answered would recommend it to a friend, 117 said maybe and 36 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
 
-Version 2.0.4 alone: **4.8 out of 5**, from 99 opinions.
+Version 2.0.5 alone: **4.6 out of 5**, from 105 opinions.
 
 <details>
 <summary>By stars and by phone</summary>
 
 | Stars | Opinions |
 |---|---|
-| ★★★★★ | 758 |
-| ★★★★☆ | 135 |
-| ★★★☆☆ | 37 |
-| ★★☆☆☆ | 10 |
-| ★☆☆☆☆ | 25 |
+| ★★★★★ | 845 |
+| ★★★★☆ | 159 |
+| ★★★☆☆ | 39 |
+| ★★☆☆☆ | 13 |
+| ★☆☆☆☆ | 29 |
 
 | Graphics chip | Average | Opinions |
 |---|---|---|
-| Fast Snapdragon (Adreno 740 and up) | 4.8 | 380 |
-| Other Snapdragon (Adreno) | 4.7 | 292 |
-| Mali and PowerVR | 4.5 | 259 |
-| Others (Samsung Xclipse) | 4.3 | 34 |
+| Fast Snapdragon (Adreno 740 and up) | 4.8 | 418 |
+| Other Snapdragon (Adreno) | 4.7 | 323 |
+| Mali and PowerVR | 4.5 | 304 |
+| Others (Samsung Xclipse) | 4.3 | 40 |
 
 | Main problem, from those who gave 1 to 3 stars | Opinions |
 |---|---|
-| It runs slowly | 13 |
-| A game does not open | 5 |
+| It runs slowly | 14 |
+| A game does not open | 8 |
 | It closes by itself | 5 |
-| Picture or sound | 4 |
-| Something else | 3 |
-| Hard to use | 2 |
+| Picture or sound | 5 |
+| Hard to use | 4 |
+| Something else | 4 |
 
 </details>
 <!-- stars:end -->
@@ -163,15 +163,16 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 ### Our changes, version by version
 
 <!-- versions:begin -->
+- **2.0.6** (2026-12-30): Cheats that change the game's code, in Switch 2 games too, being tested. Share log sends a copy without paths or names. A change, being tested, so that a game does not stay waiting while saving with the phone very busy.
 - **2.0.5** (2026-12-29): Five more consoles, being tested: Dreamcast, WonderSwan, Neo Geo Pocket, Atari Lynx and PC Engine. Automatic save backups for Switch 2 games too. Our own test GPU driver for Adreno. 1,066 games with a profile, most of them untested. Changes, not tested with the games, for Resident Evil Requiem, EA SPORTS FC 27, Crysis Remastered, METAL GEAR SOLID 4 and Mali phones.
 - **2.0.4** (2026-12-29): The app is now in Arabic. You can choose the Nintendo 64 buttons, and tilt with buttons if your controller has no motion. It brings 57 more games and editions to try, none of them run by us, and changes, being tested, for World War Z, Civilization VII, two LEGO games and the stutter of FIFA on Mali phones.
 - **2.0.3** (2026-12-28): Fewer closings in games with problems, being tested: Demon Slayer on Mali, Super Mario Odyssey with Turnip drivers, Sakuna, Luigi's Mansion 2 HD and FATAL FRAME II. It has three new options to try, in SnowRunner, Minecraft Dungeons II and DRAGON BALL: Sparking! ZERO.
 - **2.0.2** (2026-12-28): The app is now in French. It gives better advice on which GPU driver to use on Adreno 840, Adreno 825 and Samsung Xclipse phones. It brings changes, being tested, for World War Z, RAIDOU Remastered, Civilization VI and 32-bit games.
-- **2.0.1** (2026-12-28): A magnifier on each game's page finds any setting. The app is now in Korean and Thai, and you can choose how it uses the processor cores. It brings changes, being tested, for games with problems.
 
 <details>
-<summary><b>Older versions (60)</b></summary>
+<summary><b>Older versions (61)</b></summary>
 
+- **2.0.1** (2026-12-28): A magnifier on each game's page finds any setting. The app is now in Korean and Thai, and you can choose how it uses the processor cores. It brings changes, being tested, for games with problems.
 - **2.0.0** (2026-12-28): Switch 1 games are prepared faster and with more careful code. The ones you already prepared keep working and offer a quick update: on our phone, 20 of 21 took 12 to 82 seconds each.
 - **1.9.5** (2026-12-28): Choose which consoles Home shows, covers for Switch 2 games, and fixes for games whose preparation stopped, such as Persona 3 Reload and Kunitsu-Gami (not run by us). The resolution scale now holds in FIFA 23.
 - **1.9.4** (2026-12-28): 117 more games you can prepare and try, among them Skyrim, Splatoon 2, Nintendo Switch Sports and Metal Slug, none of them run by us. On two-screen handhelds, a guide and a magnifier on the second screen.
