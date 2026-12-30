@@ -16,6 +16,7 @@
 // nvnNativeImage to an RGBA texture (hle_nvn.c "Native images"), so a pool whose handle was asked for keeps each picture as RGBA in the pool's own memory, which the texture is made over
 #include "hle.h"
 #include "arm32_hooks.h"
+#include "audio_gap.h"   // 3DECKER-NX: DM_AUDIO_GAPS
 #include <pthread.h>
 #include <stdatomic.h>
 #include <stdbool.h>
@@ -318,7 +319,7 @@ static void drain_from(cv_dec *d, int took, int before) {
             vpx_image_t *im = d->held[0]; int64_t ts = d->held_ts[0]; uint8_t eos = d->held_eos[0];
             memmove(d->held, d->held + 1, sizeof d->held[0] * (CV_HOLDMAX - 1)); memmove(d->held_ts, d->held_ts + 1, sizeof d->held_ts[0] * (CV_HOLDMAX - 1));
             memmove(d->held_eos, d->held_eos + 1, CV_HOLDMAX - 1); d->nheld--;
-            b->w = (uint16_t)im->d_w; b->h = (uint16_t)im->d_h; b->ts = ts; b->eos = eos;
+            b->w = (uint16_t)im->d_w; b->h = (uint16_t)im->d_h; b->ts = ts; b->eos = eos; ag_hit(AG_VPIC);
             if (b->pool && b->pidx < b->pool->count) {
                 uint64_t start = 0;
                 unsigned tag = (((unsigned)d->seq & 15) << 12) | ((unsigned)(d->pictures + 1) & 4095);
@@ -645,6 +646,7 @@ static Result cv_dec_unreg(void *t, uint32_t i) {   // the buffer leaves the dec
 }
 static Result cv_dec_reset(void *t, const char *call) {   // Stop / Flush: pictures not yet given to a buffer and a pending end of stream are dropped, the decoder starts over at the next key frame
     cv_dec *d = cv_of(t); if (!d) return 0;
+    ag_hit(AG_VSTOP);
     { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 32) LOGQ(codec, "[codec] %s decoder %u stopped or flushed at %.1f s: %llu packets in, %llu pictures out so far", k_cv_name[d->codec], d->id, dm_rel_s(), (unsigned long long)d->submits, (unsigned long long)d->pictures); }
     pthread_mutex_lock(&d->mu);
     if (d->th_ok) cv_qwait(d);   // queued packets dropped, a decode running finishes (its pictures given up) before the codec starts over
@@ -889,7 +891,7 @@ static Result cv_dec_submit(uint64_t *out, void *t, const void *data, uint64_t s
         d->ref_pending = 1; d->ref_ts = ts; d->ref_size = size;
         if (d->event) hle_clear_system_event(d->event);
         cv_startup_call(d, "submit", -1, CV_BUSY);
-        d->st.refused++; pthread_mutex_unlock(&d->mu); return CV_BUSY;
+        d->st.refused++; ag_hit(AG_VREFUSED); pthread_mutex_unlock(&d->mu); return CV_BUSY;
     }
     if (d->ref_pending) {
         if (ts != d->ref_ts || size != d->ref_size) {
@@ -912,7 +914,7 @@ static Result cv_dec_submit(uint64_t *out, void *t, const void *data, uint64_t s
         d->input_ended = 1;
         if (d->event) hle_clear_system_event(d->event);
     }
-    *out = ++d->submits; d->stream_pkts++;
+    *out = ++d->submits; d->stream_pkts++; ag_hit(AG_VIN); if (eos) ag_hit(AG_VEND);
     drain(d, 1);
     cv_startup_call(d, "submit", -1, 0);
     pthread_mutex_unlock(&d->mu);

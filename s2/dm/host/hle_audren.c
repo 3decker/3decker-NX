@@ -18,6 +18,7 @@
 #include "arm32_hooks.h"
 #include "audren_service.h"
 #include "audio_sync.h"
+#include "audio_gap.h"   // 3DECKER-NX: DM_AUDIO_GAPS
 #include <math.h>
 #include <stdatomic.h>
 #include <time.h>
@@ -128,6 +129,7 @@ typedef struct {
     pthread_mutex_t mu;
     int sink_logged;
     uint64_t win_frames, win_nonsilent; int32_t win_peak;   // capture's log window since its last line
+    uint32_t cmds; ag_t gap;                 // 3DECKER-NX: the last list's command count, and the holes in its sound (audio_gap.h)
     int32_t up_buf[2 * (15 + FRAME_MAX)]; uint32_t up_pos;   // up_3_2's last samples and position
     int16_t pcm[NBUF][FRAME_MAX * 2]; gbuf bufs[NBUF];   // the blocks its output plays from: AudioOut queues only the pointer and copies the samples when the sound card asks (nxnative issue #1336)
 } ar_t;
@@ -205,8 +207,10 @@ static void render_main(void *arg) {
         next += FRAME_NS - FRAME_NS / 200;
         // The renderer's lock (a->mu) over the render and the SDK's signal of the game's renderer event, against an update and its clear of that event (h_ars_Update); the render
         // lock over the render and the copy of the frame (see render_lock)
+        const uint64_t tl = ag_on() ? now_ns() : 0;
         dm_host_mutex_lock(&a->mu);
         render_lock();
+        const uint64_t tr = tl ? now_ns() : 0;
         a->frame_n = 0;
         exec(a->handle[0], a->handle[1]);   // SDK: generate commands → CPU processing (output taken in the host takeover) → signal the game's renderer event
         int got = a->frame_n, n = got ? got : 240;
@@ -214,6 +218,7 @@ static void render_main(void *arg) {
         if (got) { memcpy(b->ptr, a->frame, (size_t)n * 4); aud_device_apply(b->ptr, (size_t)n * 2); } else memset(b->ptr, 0, (size_t)n * 4);
         render_unlock();
         pthread_mutex_unlock(&a->mu);
+        if (tl) ag_note(&a->gap, tr, b->ptr, 2 * n, a->cmds, tr - tl, audio_sync_pace());   // DM_AUDIO_GAPS
         // Played at the game's pace (audio_sync.h): the block comes out a little longer or shorter, or empty while the time-stretch fills its look-ahead, and the clock's next
         // render moves by the frames it gave out
         int f = audio_sync_follow(ar_index(a), b->ptr, n, FRAME_MAX);
@@ -420,6 +425,7 @@ static int capture(ar_t *a, const uint8_t *cl, size_t len, int16_t *dst) {
     if (len < 0x20) return 0;
     uint32_t ncmd = *(const uint32_t *)(cl + 4), samples = *(const uint32_t *)(cl + 0x14), rate = *(const uint32_t *)(cl + 0x18);
     const int32_t *mix = *(const int32_t *const *)(cl + 8); const uint8_t *cend = cl + len;
+    a->cmds = ncmd;
     static int logged, hist_logged, layout_done;
     if (!layout_done && ncmd) {   // the header layout, from the first list that walks in exactly one (SDK 21's first lists have 4 commands or fewer, which the old layout would report as malformed)
         // A list generated before the game's first update need not walk in any layout: Mario Kart 8 Deluxe's (SDK 4.4.0) first list, made by the render thread before the first
@@ -650,6 +656,7 @@ HLE_FORCE("_ZN2nn5audio6server17AudioRenderSystem6UpdateEPvmS3_mPKvm", "renderer
     if (!a) return orig(sys, o, on, p, pn, in, inn);   // two renderers just opened, neither has rendered nor been updated yet: not known which one this is
     dm_host_helper_qos(PLAT_QOS_USER_INITIATED);   // the game's thread that feeds the sound
     uint64_t u = atomic_fetch_add(&a->updates, 1) + 1;
+    ag_hit(AG_UPDATE);
     dm_host_mutex_lock(&a->mu);
     uint64_t r = atomic_load(&a->renders);
     static int tr = -1; if (tr < 0) tr = getenv("DM_AUDREN_TRACE") != NULL;
@@ -680,6 +687,7 @@ HLE_FORCE("_ZN2nn5audio17SetVoicePlayStateEPNS0_9VoiceTypeENS1_9PlayStateE", "vo
           void, h_ar_VoicePlayState, void *voice, int state) {
     static void *orig; if (!orig) orig = gsym("_ZN2nn5audio17SetVoicePlayStateEPNS0_9VoiceTypeENS1_9PlayStateE");
     guest_call(orig, GUEST_P(voice), (uint32_t)state, 0, 0);
+    if (state == VP_PAUSED) ag_hit(AG_PAUSE); else if (state == VP_STARTED) ag_hit(AG_RESTART);
     uint64_t now = now_ns(); int group = 0;
     pthread_mutex_lock(&g_vp_mu);
     int i = 0; while (i < VP_MAX && g_vp[i].v != voice) i++;

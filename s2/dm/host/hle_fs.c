@@ -5,6 +5,7 @@
 // Paths look like "rom:/data/x". FileHandle / DirectoryHandle are 8 bytes passed by value, here they store the host fd (FH_OUT) / DIR*.
 // Struct layout follows the public Horizon ABI: DirectoryEntry = {char name[0x301], pad[3], s8 type, pad[3], s64 size} (0x310 bytes).
 #include "hle.h"
+#include "audio_gap.h"   // 3DECKER-NX: DM_AUDIO_GAPS
 #include "front.h"
 #include <dirent.h>
 #include <errno.h>
@@ -1353,6 +1354,7 @@ HLE_FORCE("_ZN2nn2fs8ReadFileEPmNS0_10FileHandleElPvm", "fsp-srv → pread(2)", 
         reprep = 0;   // 3DECKER-NX: as Switch 1 (72be2ba8e, #1444): the 8 EFAULT retries count per stuck offset, not across a large read that keeps moving
     }
     *out = got;
+    if (ag_on() && now_ns() - fst0 > AG_SLOWREAD_NS) ag_hit(AG_SLOWREAD);
     fs_stat_note(1, fst0, got);
     if (g_fslog) { pthread_mutex_lock(&g_fslog_lock);
         static int hash_on = -1; if (hash_on < 0) hash_on = getenv("DM_FSLOG_HASH") != NULL;   // DM_FSLOG_HASH=1: append a column with the FNV-1a 64 of the content read (to compare whether the bytes read from two resource packs match)

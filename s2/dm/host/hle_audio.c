@@ -3,6 +3,7 @@
 //       iOS defaults to real audio output (the product must have sound), tests that want silence set DM_AUDIO=0 explicitly; Mac defaults to the silent sink (replay / gate checks are silent), DM_AUDIO=1 for real audio output.
 // The contents of AudioOut / AudioOutBuffer / AudioOutParameter are read and written only through the interfaces below; the host defines its own internal layout and only writes the front part of the structs (AudioOut: the SDK's own fields, au_info).
 #include "hle.h"
+#include "audio_gap.h"   // 3DECKER-NX: DM_AUDIO_GAPS
 #if PLAT_APPLE
 #include <AudioToolbox/AudioToolbox.h>
 typedef AudioUnit au_t; typedef OSStatus au_status_t;
@@ -101,6 +102,10 @@ static void au_note(aout *a, const char *what, void *lr) {
     if (a->nlog < 32) { a->nlog++; LOGQ(audio, "audio #%d %s (call site %s)%s", a->id, what, site(lr, b, sizeof b), a->nlog == 32 ? "; not logged from here on" : ""); }
 }
 
+static void au_dry(aout *a, uint64_t bytes) {   // a callback with nothing (more) to play
+    atomic_fetch_add(&a->under_n, 1); atomic_fetch_add(&a->under_b, bytes);
+    ag_hit(a->host_out ? AG_DRY : AG_DRY2); ag_add(AG_DRYFRAMES, bytes / (2u * (uint64_t)a->ch));
+}
 static void notify_release(aout *a) {
     atomic_store_explicit(&a->notify_pending, 1, memory_order_release);
     if (atomic_exchange_explicit(&a->notify_armed, 1, memory_order_acq_rel) == 0)
@@ -135,7 +140,7 @@ static uint64_t pull_x(aout *a, uint8_t *dst, uint64_t n, int pad) {   // pad 0 
         uint32_t qt = atomic_load_explicit(&a->q_tail, memory_order_acquire);
         if (qh == qt || atomic_load_explicit(&a->state, memory_order_acquire) != STATE_STARTED) {
             if (!pad) break;
-            if (qh == qt && atomic_load_explicit(&a->state, memory_order_acquire) == STATE_STARTED) { atomic_fetch_add(&a->under_n, 1); atomic_fetch_add(&a->under_b, n); }
+            if (qh == qt && atomic_load_explicit(&a->state, memory_order_acquire) == STATE_STARTED) au_dry(a, n);
             memset(dst, 0, n); break; }
         gbuf *b = a->q[qh & (QMAX - 1)];
         uint64_t k = b->size - a->pos; if (k > n) k = n;
@@ -380,7 +385,7 @@ static void aa_take(struct aa_out *o, uint8_t *dst, uint64_t frames) {
     atomic_store_explicit(&o->rh, rh + n, memory_order_release);
     if (n < frames) {
         memset(dst + (size_t)n * 2 * o->ch, 0, (size_t)(frames - n) * 2 * o->ch);
-        if (atomic_load_explicit(&a->state, memory_order_acquire) == STATE_STARTED) { atomic_fetch_add(&a->under_n, 1); atomic_fetch_add(&a->under_b, (frames - n) * 2 * (uint64_t)a->ch); }
+        if (atomic_load_explicit(&a->state, memory_order_acquire) == STATE_STARTED) au_dry(a, (frames - n) * 2 * (uint64_t)a->ch);
     }
 }
 static aaudio_data_callback_result_t aa_render(AAudioStream *s, void *ctx, void *data, int32_t frames) {

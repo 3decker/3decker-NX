@@ -3,6 +3,7 @@
 // The host takes over Decoder (below; VP8 / VP9 are decoded with libvpx, H.264 with VideoToolbox in hle_movie_avc.c, Vorbis audio with stb_vorbis): Engage's movies are 103 VP9 WebM files under RomFS/Data/StreamingAssets/Movie (2.7 GB, no audio track), and the game does not go on until the opening movie S01F has played.
 #include "hle.h"
 #include "arm32_hooks.h"
+#include "audio_gap.h"   // 3DECKER-NX: DM_AUDIO_GAPS
 #include <arm_neon.h>
 #include <pthread.h>
 #include <stdatomic.h>
@@ -715,7 +716,7 @@ static void md_pump(mdec_t *d) {
         d->infree[d->ninfree++] = pk.in;
         int ready = got || eos;   // an end-of-stream packet without a picture still yields an output to carry the flag back
         if (ready) { d->out[slot].pic = got; d->out[slot].pts = got && delayed ? d->jpts_out : got ? pk.pts : md_eos_pts(d, pk.pts); d->out[slot].flags = more ? pk.flags & ~4u : pk.flags; d->outq[d->noutq++] = slot;
-            if (got) d->last_pts = d->out[slot].pts; }
+            if (got) { d->last_pts = d->out[slot].pts; if (!MD_AUDIO(d)) ag_hit(AG_VPIC); } }
         else d->out[slot].used = 0;
         if (more) { d->draining = 1; d->drain_pts = pk.pts; }
         int ineos = d->in_eos;
@@ -870,6 +871,7 @@ HLE_FORCE("_ZN5movie7Decoder5StartEv", "movie decoder start: all inputs empty, n
 }
 // clear the queues and slots; with close, the libvpx decoder is closed too (rebuilt at the next packet)
 static void md_reset(mdec_t *d, int close) {
+    ag_hit(AG_VSTOP);
     dm_host_lock(&d->dmu);   // wait for the packet being decoded
     if (close) md_job(d, MDJ_CLOSE);
     else {
@@ -983,6 +985,7 @@ HLE_FORCE("_ZN5movie7Decoder24SendInputBufferForDecodeEiiilj", "movie decoder: s
     if (flags & 4) d->in_eos = 1;   // only an accepted end-of-stream packet: no more input until Flush / Stop
     int queued = d->npend;
     pthread_mutex_unlock(&d->mu);
+    ag_hit(MD_AUDIO(d) ? AG_MSOUND : AG_VIN); if (flags & 4) ag_hit(AG_VEND);
     MD_TRACE(d, 7, "SendInputBufferForDecode index %d offset %d length %d time %lld µs flags %#x (%d packets queued)", i, off, size, (long long)pts, flags, queued);
     if (fmt_now) md_event(d, 2);
     md_pump_async(d);
