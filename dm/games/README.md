@@ -1137,21 +1137,21 @@ One row per profile; the notes are each profile's `README.md`.
 | [Kizuna AI - Touch the Beat!](0100BF2019B98000/README.md) | `0100BF2019B98000` | 1.0.3 | 14 | Unity (IL2CPP); profile from nxnative, untested here | NVN |
 | [GROOVE COASTER WAI WAI PARTY!!!!](0100EB500D92E000/README.md) | `0100EB500D92E000` | 1.0.22 | 9 | its own engine; profile from nxnative, untested here | NVN |
 | [Guns Gore and Cannoli 2](01006D4003BCE000/README.md) | `01006D4003BCE000` | 1.0.0 | 3.8.0 | Unity 5.6.6f2 (IL2CPP), FMOD; profile from nxnative, untested here | NVN |
-| [CONERU -DIMENSION GIRL-](010008A021BF4000/README.md) | `010008A021BF4000` | 1.6.0 | 18 | Unity (IL2CPP); profile from nxnative, untested here | NVN |
-| [Yasha Legends of the Demon Blade](010009C01DDDA000/README.md) | `010009C01DDDA000` | 1.0.0 | 18 | Unity (IL2CPP), FMOD; profile from nxnative, untested here | NVN |
-| [Kemono Teatime](010010701FB5E000/README.md) | `010010701FB5E000` | 1.0.2 | 18 | Unity (IL2CPP); profile from nxnative, untested here | NVN |
-| [CRYMACHINA](01001AD01ABE8000/README.md) | `01001AD01ABE8000` | 1.2.0 | 14 | Unreal Engine 4; profile from nxnative, untested here | NVN |
-| [Natsuno-Kanata: Beyond Summer](010032C01C4C0000/README.md) | `010032C01C4C0000` | 1.0.6 | 19 | Unity (IL2CPP); profile from nxnative, untested here | NVN |
-| [Noctuary](01003A10208FA000/README.md) | `01003A10208FA000` | 1.4.1 | 18 | Unity (IL2CPP); profile from nxnative, untested here | NVN |
+| [CONERU -DIMENSION GIRL-](010008A021BF4000/README.md) | `010008A021BF4000` | 1.6.0 | 18 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
+| [Yasha Legends of the Demon Blade](010009C01DDDA000/README.md) | `010009C01DDDA000` | 1.0.0 | 18 | Unity (IL2CPP), FMOD; profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
+| [Kemono Teatime](010010701FB5E000/README.md) | `010010701FB5E000` | 1.0.2 | 18 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
+| [CRYMACHINA](01001AD01ABE8000/README.md) | `01001AD01ABE8000` | 1.2.0 | 14 | Unreal Engine 4; profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
+| [Natsuno-Kanata: Beyond Summer](010032C01C4C0000/README.md) | `010032C01C4C0000` | 1.0.6 | 19 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
+| [Noctuary](01003A10208FA000/README.md) | `01003A10208FA000` | 1.4.1 | 18 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
 | [BlazBlue Entropy Effect X](01003DA0254A4000/README.md) | `01003DA0254A4000` | ~ion20250925.26 | 19 | Unity (IL2CPP), CRIWARE; profile from nx2android, untested here | NVN |
-| [Dragon Loop](010076202629E000/README.md) | `010076202629E000` | 1.0.2 | 18 | Unity (IL2CPP); profile from nxnative, untested here | NVN |
-| [Shady Part of Me](0100820013612000/README.md) | `0100820013612000` | 0.3 | 10 | its own engine, FMOD; profile from nxnative, untested here | NVN |
-| [Death end re;Quest Code Z](0100B4D023D4C000/README.md) | `0100B4D023D4C000` | 1.0.0 | 17 | Unity (IL2CPP), CRIWARE; profile from nxnative, untested here | NVN |
-| [GIRLS MADE PUDDING](0100D11022B68000/README.md) | `0100D11022B68000` | 1.3.0 | 19 | Unity (IL2CPP); profile from nxnative, untested here | NVN |
-| [Sixtar Gate: STARTRAIL](0100D29019BE4000/README.md) | `0100D29019BE4000` | 1.0.018 | 18 | Unity (IL2CPP); profile from nxnative, untested here | NVN |
-| [Zumba - Galactic Marble Blast](0100E62024012000/README.md) | `0100E62024012000` | 1.0 | 20 | Unity (IL2CPP); profile from nxnative, untested here | NVN |
-| [CRYSTAR](0100E7B016778000/README.md) | `0100E7B016778000` | 1.0.2 | 12 | Unity (IL2CPP); profile from nxnative, untested here | NVN |
-| [Puyo Puyo Tetris 2](0100F5801190A000/README.md) | `0100F5801190A000` | 1.3.1 | 10 | SEGA's Needle engine, CRIWARE; profile from nxnative, untested here | NVN |
+| [Dragon Loop](010076202629E000/README.md) | `010076202629E000` | 1.0.2 | 18 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
+| [Shady Part of Me](0100820013612000/README.md) | `0100820013612000` | 0.3 | 10 | its own engine, FMOD; profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
+| [Death end re;Quest Code Z](0100B4D023D4C000/README.md) | `0100B4D023D4C000` | 1.0.0 | 17 | Unity (IL2CPP), CRIWARE; profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
+| [GIRLS MADE PUDDING](0100D11022B68000/README.md) | `0100D11022B68000` | 1.3.0 | 19 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
+| [Sixtar Gate: STARTRAIL](0100D29019BE4000/README.md) | `0100D29019BE4000` | 1.0.018 | 18 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
+| [Zumba - Galactic Marble Blast](0100E62024012000/README.md) | `0100E62024012000` | 1.0 | 20 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
+| [CRYSTAR](0100E7B016778000/README.md) | `0100E7B016778000` | 1.0.2 | 12 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
+| [Puyo Puyo Tetris 2](0100F5801190A000/README.md) | `0100F5801190A000` | 1.3.1 | 10 | SEGA's Needle engine, CRIWARE; profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
 
 ## Keys
 
