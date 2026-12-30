@@ -6599,3 +6599,39 @@ Player {}. Needed. Open. Press L and R together on a controller to join, or play
 Player {}. Optional. Open. Press L and R together on a controller to join.	Jugador {}. Opcional. Libre. Presiona L y R a la vez en un mando para unirte.
 Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	Jugador {}. Opcional. Libre. Presiona L y R a la vez en un mando para unirte, o juega con táctil.
 D-pad	Cruceta
+# Library and Prepare: lines the code puts together (Lang.sentences)
+Built with this app version	Preparado con esta versión de la app
+Built with this app version.	Preparado con esta versión de la app.
+Built with {}.	Preparado con {}.
+The build goes on if you leave the app.	La preparación sigue aunque salgas de la app.
+Tap Retry to build again.	Toca Reintentar para preparar de nuevo.
+Free up some space, then tap Retry.	Libera espacio y toca Reintentar.
+Tap Resume to go on from where it stopped.	Toca Reanudar para seguir desde donde quedó.
+Open the game page to pick the file again.	Abre la página del juego para elegir el archivo otra vez.
+Open the game page and tap Import again.	Abre la página del juego y toca Importar de nuevo.
+Add the DLC on the game page's DLC card.	Agrega el DLC en la tarjeta de DLC de la página del juego.
+DLC for this game was found. Tap Import again with DLC to add it.	Se encontró DLC de este juego. Toca Importar de nuevo con DLC para agregarlo.
+No update and DLC folder is set. Tap Add a DLC folder, then import the game again.	No hay carpeta de actualizaciones y DLC. Toca Agregar una carpeta de DLC y luego importa el juego de nuevo.
+To try it anyway, open the game page and tap Build anyway. Or choose the version it recommends on its Update card.	Para probarlo igual, abre la página del juego y toca Preparar de todos modos. O elige la versión recomendada en su tarjeta de la actualización.
+Details says why. Open the game page to check the files, or dump the game again.	Detalles dice por qué. Abre la página del juego para revisar los archivos, o vuelca el juego otra vez.
+{}, {} % of this step	{}, {} % de este paso
+About 1 hour {} minutes left	Falta más o menos 1 hora y {} minutos
+About {} hours {} minutes left	Faltan unas {} horas y {} minutos
+about an hour	alrededor de una hora
+about {} minutes	unos {} minutos
+about {} hours	unas {} horas
+about 1 hour {} minutes	alrededor de 1 hora y {} minutos
+about {} hours {} minutes	unas {} horas y {} minutos
+Ready, in {}	Listo, en {}
+{} builds now.	{} se está preparando ahora.
+{} builds now, and 1 game waits.	{} se está preparando ahora y 1 juego espera.
+{} builds now, and {} games wait.	{} se está preparando ahora y {} juegos esperan.
+{} games wait.	{} juegos esperan.
+Needs Prepare: {}. No pack that fits was found: its card's Prepare makes one on this phone (one game at a time).	Falta preparar: {}. No se encontró un paquete que le sirva: Preparar, en su tarjeta, hace uno en este teléfono (un juego a la vez).
+Not Supported Yet: {}. Install a build that includes them (Settings › About lists the games this one has).	Aún no compatible: {}. Instala una versión de la app que los incluya (Ajustes › Acerca de muestra los juegos que tiene esta).
+No pack found for this .nup, and it is not a dump Prepare can start from.	No se encontró paquete para este .nup, y no es un volcado con el que Preparar pueda empezar.
+No pack found for this folder, and it is not a dump Prepare can start from.	No se encontró paquete para esta carpeta, y no es un volcado con el que Preparar pueda empezar.
+The pack is for {}, the game .nup holds {}.	El paquete es para {}, pero el .nup del juego contiene {}.
+The pack is for {}, the game folder holds {}.	El paquete es para {}, pero la carpeta del juego contiene {}.
+{} has no {} with a RomFS (the pack is for version {}).	{} no tiene {} con RomFS (el paquete es para la versión {}).
+Waits, {}	Espera, {}

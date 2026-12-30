@@ -98,6 +98,53 @@ public final class GameList {
         return out;
     }
 
+    // ---- 3DECKER-NX: the entry an added copy took the place of ----
+
+    private static final int REPLACED_MAX = 64;
+
+    /** An entry that left the list because another copy of the same title and build was added (Game.put); by: that copy's path */
+    static final class Replaced<T> {
+        final String by;
+        final T was;
+
+        Replaced(String by, T was) { this.by = by; this.was = was; }
+    }
+
+    private static boolean is(View g, View x) { return g.titleId().equalsIgnoreCase(x.titleId()) && samePath(g.gameDir(), x.gameDir()); }
+
+    /** The replaced entries once now is on the list in place of gone: gone's copies are kept by now's path; now itself is on the list again, so no longer replaced */
+    static <T extends View> List<Replaced<T>> replaced(List<Replaced<T>> kept, T now, List<T> gone) {
+        List<Replaced<T>> out = new ArrayList<>(kept);
+        out.removeIf(r -> is(r.was, now));
+        for (T g : gone) {
+            if (samePath(g.gameDir(), now.gameDir())) continue;   // the same file by another spelling: the same entry
+            out.removeIf(r -> is(r.was, g) && samePath(r.by, now.gameDir()));
+            out.add(new Replaced<>(now.gameDir(), g));
+        }
+        while (out.size() > REPLACED_MAX) out.remove(0);
+        return out;
+    }
+
+    /**
+     * The list without the entries that go; where one of them had taken another copy's place, that copy's entry is back in it as it was, when its file is still
+     * there and it is not on the list. kept loses what was used. No file is touched
+     */
+    static <T extends View> List<T> without(List<T> list, Predicate<T> goes, List<Replaced<T>> kept, Predicate<T> there) {
+        List<T> out = new ArrayList<>();
+        for (T g : list) if (!goes.test(g)) out.add(g);
+        int at = 0;
+        for (T g : list) {
+            if (!goes.test(g)) { at++; continue; }
+            for (Replaced<T> r : new ArrayList<>(kept)) {
+                if (!r.was.titleId().equalsIgnoreCase(g.titleId()) || !samePath(r.by, g.gameDir())) continue;
+                kept.remove(r);
+                if (goes.test(r.was) || !there.test(r.was) || out.stream().anyMatch(x -> is(x, r.was))) continue;
+                out.add(at++, r.was);
+            }
+        }
+        return out;
+    }
+
     private static <T extends View> boolean better(List<T> list, Predicate<T> ready, Boolean[] isReady, int a, int b) {
         boolean ra = readyAt(list, ready, isReady, a), rb = readyAt(list, ready, isReady, b);
         if (ra != rb) return ra;

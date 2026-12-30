@@ -689,7 +689,7 @@ public final class Library {
             canonicalAhead(t, list);
             staleGames(list, a);
             for (LibraryScanner.Title x : t) {
-                if (x.status != LibraryScanner.Status.READY || x.launch == null || x.packDir == null || listedIn(list, x)) continue;
+                if (x.status != LibraryScanner.Status.READY || x.launch == null || x.packDir == null || listedIn(list, x) || otherCopy(list, x)) continue;
                 if (!listed.add(x.launch.getPath())) continue;
                 Upstream.addToList(a, x.launch, x.packDir, x.titleId, x.name);
             }
@@ -772,6 +772,12 @@ public final class Library {
         }, "peanuts-stale").start();
     }
 
+    /** 3DECKER-NX: another copy of the game is on the list and plays with the same pack: a scan does not put this one in its place (Game.put), the player's add stays */
+    private static boolean otherCopy(List<Upstream.Entry> list, LibraryScanner.Title t) {
+        for (Upstream.Entry e : list) if (e.ready && e.titleId.equalsIgnoreCase(t.titleId) && samePath(e.packDir, t.packDir.getPath())) return true;
+        return false;
+    }
+
     private static boolean listedIn(List<Upstream.Entry> list, LibraryScanner.Title t) {
         for (Upstream.Entry e : list) if (samePath(e.gameDir, t.launch.getPath()) && !Upstream.otherProgram(e.titleId, t.titleId, e.gameDir)) return true;
         return false;
@@ -849,12 +855,7 @@ public final class Library {
     private static void removeEntry(Activity act, String gameDir) {
         act.runOnUiThread(() -> {
             try {
-                synchronized (dev.nxnative.android.Game.class) {   // Game's own lock (its put/load/save take Game.class): a scan thread adding a game between our load and save would be lost
-                    List<dev.nxnative.android.Game> games = dev.nxnative.android.Game.load(act);
-                    boolean gone = games.removeIf(x -> gameDir.equals(x.gameDir));
-                    if (!gone) return;
-                    dev.nxnative.android.Game.save(act, games);
-                }
+                if (!dev.nxnative.android.Game.remove(act, x -> gameDir.equals(x.gameDir))) return;   // under Game's own lock; 3DECKER-NX: the copy it had replaced comes back
                 Log.i("peanuts", "[library] removed the entry of a missing game: " + gameDir);
                 rescan(act);
             } catch (RuntimeException e) {

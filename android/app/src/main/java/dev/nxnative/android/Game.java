@@ -104,18 +104,20 @@ public final class Game implements GameList.View {
             List<Integer> same = GameList.matches(list, g.titleId, g.gameDir, k, Game::key);
             long used = g.used;
             for (int i : same) used = Math.max(used, list.get(i).used);
-            List<Game> out = new ArrayList<>();
+            List<Game> out = new ArrayList<>(), gone = new ArrayList<>();   // 3DECKER-NX: gone
             int at = -1;
             for (int i = 0; i < list.size(); i++) {
                 Game x = list.get(i);
                 boolean drop = same.contains(i) || replace != null && replace.contains(x.gameDir);
                 if (drop && at < 0) at = out.size();   // the card keeps its place
                 if (!drop) out.add(x);
+                else if (same.contains(i)) gone.add(x);   // 3DECKER-NX: not one the player chose to replace
             }
             Game n = new Game(g.titleId, g.name, g.gameDir, g.packDir, used);
             if (at < 0) out.add(n);
             else out.add(at, n);
             save(c, out);
+            replaced(c, GameList.replaced(replaced(c), n, gone));   // 3DECKER-NX
             return n;
         }
     }
@@ -131,6 +133,46 @@ public final class Game implements GameList.View {
                 if (x.gameDir.equals(g.gameDir) && x.packDir.equals(g.packDir)) list.set(i, new Game(x.titleId, x.name, x.gameDir, x.packDir, System.currentTimeMillis()));
             }
             save(c, list);
+        }
+    }
+
+    // ---- 3DECKER-NX: the entry an added copy took the place of (GameList.Replaced), kept beside the list ----
+
+    private static List<GameList.Replaced<Game>> replaced(Context c) {
+        List<GameList.Replaced<Game>> out = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(prefs(c).getString("replaced", "[]"));
+            for (int i = 0; i < a.length(); i++) out.add(new GameList.Replaced<>(a.getJSONObject(i).getString("by"), fromJson(a.getJSONObject(i).getJSONObject("was"))));
+        } catch (JSONException e) {
+            // damaged: a removed copy then leaves the list as before
+        }
+        return out;
+    }
+
+    private static void replaced(Context c, List<GameList.Replaced<Game>> l) {
+        JSONArray a = new JSONArray();
+        try {
+            for (GameList.Replaced<Game> r : l) a.put(new JSONObject().put("by", r.by).put("was", r.was.toJson()));
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+        if (!a.toString().equals(prefs(c).getString("replaced", "[]"))) prefs(c).edit().putString("replaced", a.toString()).commit();
+    }
+
+    /**
+     * The entries that go leave the list, and a copy one of them had replaced comes back as it was (GameList.without): its pack and its place are remembered, so it is
+     * ready if it was. Nothing on the storage changes. True when the list changed
+     */
+    public static boolean remove(Context c, java.util.function.Predicate<Game> goes) {
+        synchronized (Game.class) {
+            List<Game> list = load(c);
+            List<GameList.Replaced<Game>> kept = replaced(c);
+            if (list.stream().noneMatch(goes)) return false;
+            List<Game> out = GameList.without(list, goes, kept, x -> new File(x.gameDir).exists() || PickedNup.granted(c, new File(x.gameDir)));
+            for (Game g : out) if (!list.contains(g)) android.util.Log.i("nxnative", "Home: back on the list, the copy added after it was removed: " + g.titleId + " " + g.gameDir + " (pack " + g.packDir + ")");
+            save(c, out);
+            replaced(c, kept);
+            return true;
         }
     }
 

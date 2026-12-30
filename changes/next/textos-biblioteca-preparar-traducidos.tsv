@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Varios avisos de la biblioteca y de Preparar que salían en inglés, como el de juego agregado, con qué versión se preparó y la cola de preparación, ahora salen en tu idioma. En prueba.
+pt	Vários avisos da biblioteca e de Preparar que apareciam em inglês, como o de jogo adicionado, com qual versão ele foi preparado e a fila de preparação, agora aparecem no seu idioma. Em teste.
+en	Several lines in the library and Prepare that stayed in English, such as the game added message, the version a game was built with and the build queue, now show in your language. Being tested.
+source	Lang.sentences, Lang.optional, i18n tables; test_i18n_sentences.py

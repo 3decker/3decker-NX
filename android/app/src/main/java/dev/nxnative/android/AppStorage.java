@@ -66,7 +66,7 @@ public final class AppStorage {
     }
 
     /** The folder that holds the packs (packs/&lt;title ID&gt;) */
-    static File packs(Context c) { return new File(root(c), "packs"); }
+    public static File packs(Context c) { return new File(root(c), "packs"); }
 
     /** A game's pack folder: in app storage when it is there already, else the build folder's {@code <title ID>/pack} when the user set one (Settings ›
      *  Library › Build folder) — a new build then lands there instead of the app's own storage, organized by title ID; an existing pack already in app
