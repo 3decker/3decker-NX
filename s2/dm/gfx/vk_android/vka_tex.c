@@ -4089,6 +4089,21 @@ static void img_age_out(uint64_t cur_frame) {
     static _Atomic int n;
     if (atomic_fetch_add(&n, 1) < 128) VLOG("image cache age-out: evicted %d images unused for %d+ frames (%.1f MiB freed, %d live remaining, %.1f MiB; %sDM_VK_IMG_AGE)", nc, age, freed / 1048576.0, g_nlive, after / 1048576.0, spare ? "shown for a short time only, " : self ? "RAM is short, " : "");
 }
+// 3DECKER-NX: DM_VK_IMG_RESIZED=1 (live, off: not run on a phone yet): for two minutes after a resolution change the two rules below also take what the game drew at the old size (vktl_resized),
+// whatever RAM is free. Mario Kart World kept about 0.75 GB more after its first change, until it was closed: without RAM saver an overwritten image goes only while RAM is short.
+// With the switch off too, one line 20 s after a change says what stayed
+__attribute__((weak)) unsigned dm_oe_resizes(void) { return 0; }   // hle_oe.c
+static uint64_t g_resize_at, g_resize_b; static unsigned g_resize_n; static int g_resize_told = 1;
+static uint64_t img_read_or_bound(const vka_img *im) { return im->last_frame > im->pfb_frame ? im->last_frame : im->pfb_frame; }
+static void img_resize_tick(uint64_t cur) {
+    static unsigned seen; unsigned n = dm_oe_resizes();
+    if (n != seen) { seen = n; g_resize_at = cur; g_resize_b = 0; g_resize_n = 0; g_resize_told = 0; }
+    if (g_resize_told || cur - g_resize_at < 600) return;
+    g_resize_told = 1; int k = 0; uint64_t b = 0;
+    for (int i = 0; i < g_nlive; i++) if (g_live[i]->gpu_owned && vktl_resized(cur, g_resize_at, img_read_or_bound(g_live[i]))) { k++; b += g_live[i]->bytes; }
+    VLOG("after a resolution change: %u images of the size before let go, %.1f MiB; %d the GPU drew stay unused, %.1f MiB; %.0f MiB of images in all (DM_VK_IMG_RESIZED %d)", g_resize_n, g_resize_b / 1048576.0,
+         k, b / 1048576.0, g_img_bytes / 1048576.0, VKA_ENV("DM_VK_IMG_RESIZED", 0));
+}
 // GPU-written images overwritten since (DM_VK_IMG_SUPERSEDE, live; vktl_supersede_frames): at most every 10 frames, a GPU-written image unused for 10 frames or more (1800 without RAM saver) goes when
 // the GPU wrote, after its last use, another image over its storage (vktl_overwritten). On the console its content is gone then, so the game draws it again before it reads
 // it. Ocarina of Time lays its render targets out in shared memory, anew per area and camera: 605 of them, 701 MiB, at one area load, some unused for 4,000 frames
@@ -4118,8 +4133,8 @@ static int overwrite_writer(const vka_img *im, vka_img **w, int nw, int from, in
 static void img_overwritten_out(uint64_t cur) {
     enum { EVERY = 10, MOST = 256 };
     static uint64_t last, *wend; static vka_img **w; static int wcap;   // wend: vktl_sweep
-    int unused = cur - last < EVERY ? 0 : supersede_frames();
-    if (!unused || VKA_ENV("DM_VK_EAGER_TEX", 0)) return;
+    int due = cur - last >= EVERY, unused = due ? supersede_frames() : 0, after = due && VKA_ENV("DM_VK_IMG_RESIZED", 0) && vktl_resize_open(cur, g_resize_at);   // 3DECKER-NX: after
+    if ((!unused && !after) || VKA_ENV("DM_VK_EAGER_TEX", 0)) return;
     last = cur;
     if (wcap < g_nlive) {
         int n = g_nlive + 256; vka_img **a = realloc(w, (size_t)n * sizeof *a); if (!a) return; w = a;
@@ -4131,13 +4146,15 @@ static void img_overwritten_out(uint64_t cur) {
     for (int i = 0; i < nw; i++) { uint64_t e = (uint64_t)(uintptr_t)w[i]->mem + w[i]->L.size; wend[i] = i && wend[i - 1] > e ? wend[i - 1] : e; }
     for (int i = 0; i < nw && nc < MOST; i++) {
         vka_img *im = w[i];
-        if (!im->last_frame || cur - im->last_frame < (uint64_t)unused || im->is_video || sup_kept(im->d.width, im->d.height, im->d.format, 0) || !vktl_evictable(cur, im->last_frame, im->holds, 0, 0, im->last_fence && done < im->last_fence, 0)) continue;
+        int resized = after && vktl_resized(cur, g_resize_at, img_read_or_bound(im));
+        if (!im->last_frame || ((!unused || cur - im->last_frame < (uint64_t)unused) && !resized) || im->is_video || sup_kept(im->d.width, im->d.height, im->d.format, 0) || !vktl_evictable(cur, im->last_frame, im->holds, 0, 0, im->last_fence && done < im->last_fence, 0)) continue;
         // (one the game went on reading after its last write, vktl_park_keep, is drawn once and its content nowhere else: Ocarina's floor maps. Only all of it overwritten counts)
         int one2d = im->levels == 1 && im->layers == 1 && im->depth <= 1 && !vktl_park_keep(im->last_frame, im->wr_frame, VKTL_KEEP_FRAMES) && pfb_avail();
         from = vktl_sweep(wend, nw, from, (uint64_t)(uintptr_t)im->mem);
         int j = overwrite_writer(im, w, nw, from, one2d);
         if (j < nw && vksm_cache_only(im, im->refs)) {
             c[nc++] = (prune_ent){.im = im, .last = im->last_frame, .gpu = 1};
+            if (resized) { g_resize_n++; g_resize_b += im->bytes; }
             if (vka_sup_diag()) sup_note(im, w, nw, j, one2d, cur);
         }
     }
@@ -4157,11 +4174,13 @@ static nvn_hmap g_tex_own; static int tex_obj_holds(uintptr_t obj, uint64_t seri
 static void img_orphans_out(uint64_t cur) {
     enum { EVERY = 60, MOST = 64 };
     static uint64_t last;
-    if (cur - last < EVERY || !VKA_ENV("DM_VK_IMG_DEAD", 0) || VKA_ENV("DM_VK_EAGER_TEX", 0)) return;
+    if (cur - last < EVERY) return;
+    int all = VKA_ENV("DM_VK_IMG_DEAD", 0), after = VKA_ENV("DM_VK_IMG_RESIZED", 0) && vktl_resize_open(cur, g_resize_at);   // 3DECKER-NX: after
+    if ((!all && !after) || VKA_ENV("DM_VK_EAGER_TEX", 0)) return;
     last = cur;
     vka_img *c[MOST]; int nc = 0; uint64_t done = vka_done(), bytes = 0;
     for (int i = 0; i < g_nlive && nc < MOST; i++) {
-        vka_img *im = g_live[i];
+        vka_img *im = g_live[i]; int resized = after && vktl_resized(cur, g_resize_at, img_read_or_bound(im)); if (!all && !resized) continue;
         int busy = im->holds || im->nkids || im->par || im->is_video || im->rs || im->wb_pending || im->mode == ST_SPARSE, pend = im->last_fence && done < im->last_fence;
         if (!vktl_orphan(cur, im->last_frame, im->gpu_owned, busy, pend, im->refs, 1, 1, 0)) continue;   // (the cheap part first)
         smap_ent *e = map_get(im->serial); if (!e || e->im != im) continue;
@@ -4171,12 +4190,12 @@ static void img_orphans_out(uint64_t cur) {
             const treg_ent *te = &g_treg[id];
             reg = te->t.serial == im->serial && !(te->t.pool && te->pgen && !nvn_pool_registration_live(&te->t, te->pgen));
         }
-        if (vktl_orphan(cur, im->last_frame, im->gpu_owned, busy, pend, im->refs, 1, 1, reg)) { c[nc++] = im; bytes += im->bytes; }
+        if (vktl_orphan(cur, im->last_frame, im->gpu_owned, busy, pend, im->refs, 1, 1, reg)) { c[nc++] = im; bytes += im->bytes; if (resized) { g_resize_n++; g_resize_b += im->bytes; } }
     }
     if (!nc) return;
     for (int k = 0; k < nc; k++) img_evict_(c[k], 1, RC_OVERWRITE);   // (collected first: an eviction changes g_live)
     static _Atomic int n;
-    if (atomic_fetch_add(&n, 1) < 64) VLOG("GPU-written images no texture object holds any more: %d let go, %.1f MiB; %d live, %.0f MiB of images (DM_VK_IMG_DEAD)", nc, bytes / 1048576.0, g_nlive, g_img_bytes / 1048576.0);
+    if (atomic_fetch_add(&n, 1) < 64) VLOG("GPU-written images no texture object holds any more: %d let go, %.1f MiB; %d live, %.0f MiB of images (DM_VK_IMG_DEAD, DM_VK_IMG_RESIZED)", nc, bytes / 1048576.0, g_nlive, g_img_bytes / 1048576.0);
 }
 static VkResult image_create_view(const vka_img *im, VkFormat fmt, VkImageViewType type, VkImageAspectFlags asp, uint32_t level, uint32_t nlevels,
                                   uint32_t layer, uint32_t nlayers, const VkComponentMapping *swz, VkImageView *out) {
@@ -4567,6 +4586,7 @@ static void vka_tex_prune_locked(uint64_t request) {   // bytes about to be made
     int trim = vka_mem_trim_active();
     vka_imem_spare_tick(g_psi.pressed || g_img_tight || trim);
     img_age_out(cur_frame);
+    img_resize_tick(cur_frame);
     img_overwritten_out(cur_frame);
     img_orphans_out(cur_frame);
     int pressed = g_psi.pressed;
@@ -7080,7 +7100,9 @@ static int slots_ready(vka_img *im) {
         if ((g_stand[b].v = (VkImageView)g_sv[b].e[ref >> 2].v)) { g_stand[b].im = im; im->kheld++; }
         return 0;
     }
-    if (n > g_snullcap) { int cap = g_snullcap ? g_snullcap : 64; while (cap < n) cap *= 2; void *p = realloc(g_snull, (size_t)cap * sizeof *g_snull); if (!p) return 0; g_snull = p; g_snullcap = cap; }
+    if (n > g_snullcap) { int cap = g_snullcap ? g_snullcap : 64; while (cap < n) cap *= 2; void *p = realloc(g_snull, (size_t)cap * sizeof *g_snull);
+        if (!p) { VRED_ONCE("no memory for the list of %d texture pool slots to clear: the images they name are kept until there is (DM_VK_POOL_SLOT_RETIRE)", cap); return 0; }
+        g_snull = p; g_snullcap = cap; }
     return 1;
 }
 static void held_poll_locked(void) {   // at a submission's start, before its slots are written

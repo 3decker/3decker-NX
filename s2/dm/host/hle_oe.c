@@ -404,12 +404,15 @@ static int gfx_size_store(int64_t v);   // below: 1 when the size changed
 __attribute__((weak)) void dm_audio_opmode_changed(void) {}   // hle_audren.c
 __attribute__((weak)) void dm_hid_opmode_changed(void) {}   // hle_hid.c; the weak default is for builds without it (the unit tests that include this file)
 static pthread_mutex_t g_state_lock = PTHREAD_MUTEX_INITIALIZER;   // two producers (the panel, an overheat downgrade) do not interleave their read and store
+static _Atomic unsigned g_resizes;   // changes that can make the game draw at another size; vka_tex.c lets the old size's images go by it (DM_VK_IMG_RESIZED)
+unsigned dm_oe_resizes(void) { return atomic_load(&g_resizes); }
 static void oe_state_set(int m, int scale, int64_t size, int in_hand) {   // in_hand: g_in_hand from now on
     pthread_mutex_lock(&g_state_lock);
     int om = opmode(), os = gfx_setting(), nm = m < 0 ? om : m, ns = scale == -2 ? os : scale < 0 || scale > 2 ? 3 : scale;
     int osz = size_mode_of(om, g_in_hand), nsz = size_mode_of(nm, in_hand), scale_changed = gfx_scale_of(ns, nsz) != gfx_scale_of(os, osz);
     int size_changed = size >= 0 && gfx_size_store(size);
     g_opmode = nm; g_gfx_scale = ns; g_in_hand = in_hand;
+    if (nsz != osz || scale_changed || size_changed) atomic_fetch_add(&g_resizes, 1);
     pthread_mutex_unlock(&g_state_lock);
     if (nm != om) LOGQ(hle, "oe operation mode %d → %d", om, nm);
     if (ns != os) LOGQ(hle, "oe: graphics scale setting %d → %d (3: following the operation mode), the game's scale %d", os, ns, gfx_scale_of(ns, nsz));

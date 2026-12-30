@@ -679,6 +679,9 @@ int main(void) {
     CHECK(vktl_ahead_ok(MIB, 0, 0, 0, 0) && vktl_ahead_ok(20 * MIB, 0, 0, 0, 0) && vktl_ahead_ok(MIB, 3 * MIB, 63 * MIB, 0, 0), "textures made at their registration: a large one alone, small ones up to the share");
     CHECK(!vktl_ahead_ok(0, 0, 0, 0, 0) && !vktl_ahead_ok(2 * MIB, 3 * MIB, 0, 0, 0) && !vktl_ahead_ok(2 * MIB, 0, 63 * MIB, 0, 0), "textures made at their registration: not past a prepare's share or the unread bound");
     CHECK(vktl_ahead_ok(MIB, 0, 0, 63, 0) && !vktl_ahead_ok(MIB, 0, 0, 64, 0) && vktl_ahead_ok(MIB, 0, 0, 64, 1) && !vktl_ahead_ok(MIB, 0, 0, 50407, 487), "textures made at their registration: after the trial only as reads earn it");
+    CHECK(!vktl_resized(5000, 0, 100) && vktl_resized(1300, 1000, 1000) && vktl_resized(1300, 1000, 10) && !vktl_resized(1299, 1000, 1000), "the size before: only after a change, and unused for 300 frames");
+    CHECK(vktl_resized(1479, 1000, 1179) && !vktl_resized(1480, 1000, 1180) && !vktl_resized(1300, 1000, 0), "a use up to 180 frames after the change counts, a later one is the new size's; never one not used yet");
+    CHECK(vktl_resized(4599, 1000, 900) && !vktl_resized(4600, 1000, 900) && !vktl_resize_open(999, 1000), "for 3600 frames after the change");
     CHECK(vktl_supersede_frames(-1, 1, 16 * GIB, 8 * GIB) == 10 && vktl_supersede_frames(1, 0, 16 * GIB, 8 * GIB) == 10 && !vktl_supersede_frames(0, 2, 16 * GIB, GIB), "drawn over: at once with RAM saver or 1, never with 0");
     CHECK(vktl_supersede_frames(-1, 0, 16 * GIB, 3 * GIB) == 1800 && !vktl_supersede_frames(-1, 0, 16 * GIB, 4 * GIB) && !vktl_supersede_frames(-1, 0, 0, 0), "without RAM saver: after a minute, only while RAM is short");
     CHECK(!vktl_age_auto(0, GIB) && !vktl_age_auto(16 * GIB, 0) && !vktl_age_auto(16 * GIB, 4 * GIB), "age: nothing goes while a quarter of RAM is available, or unread");

@@ -324,13 +324,13 @@ int main(void) {
     }
     // Live graphics scale (the launcher's in-game panel, nxhost_graphics_mode_set): the state changes first, then 30 / 31 for a mode change and 300 for a scale change, each
     // only when the game turned it on. Mario Kart World, Ocarina of Time and Splatoon Raiders turn 300 on and take it to GetCurrentGraphicsScale (main+0x29957b8 in MKW 1.8.0)
-    reset(); g_opmode = 0; g_gfx_scale = 0;
-    nxhost_graphics_mode_set(2, 0);
+    reset(); g_opmode = 0; g_gfx_scale = 0; unsigned rz = dm_oe_resizes();
+    nxhost_graphics_mode_set(2, 0); CHECK(dm_oe_resizes() == rz + 1, "a scale change counts for the image cache");
     CHECK(empty() && h_oe_GfxScale() == 2 && h_oe_GfxScaleParams() == 30, "scale change with the notification off: the new scale is queried, nothing queued");
     reset(); g_opmode = 0; g_gfx_scale = 0; h_oe_GfxScaleNotify(0x101); g_ntf_opmode = g_ntf_perfmode = 1;
     nxhost_graphics_mode_set(2, 0);
     CHECK(pop_is(300) && empty() && h_oe_GfxScale() == 2 && h_oe_GetOpMode() == 0, "handheld scale 0 → 2: only 300, mode unchanged");
-    nxhost_graphics_mode_set(2, 0); CHECK(empty(), "the same scale again: nothing queued");
+    rz = dm_oe_resizes(); nxhost_graphics_mode_set(2, 0); CHECK(empty() && dm_oe_resizes() == rz, "the same scale again: nothing queued, nothing counted");
     nxhost_graphics_mode_set(1, 1);
     CHECK(pop_is(30) && pop_is(31) && pop_is(300) && empty() && h_oe_GetOpMode() == 1 && h_oe_GetPerfMode() == 1 && h_oe_GfxScale() == 1,
           "handheld 2 → console 1: 30, 31, 300 in that order, the whole new state queried");
@@ -364,7 +364,7 @@ int main(void) {
       dm_graphics_size(&w, &h); CHECK(!w && !h && empty(), "no DM_GRAPHICS_SIZE: 0x0, nothing queued");
       nxhost_graphics_set(2, 0, 960, 540); dm_graphics_size(&w, &h);
       CHECK(w == 960 && h == 540 && pop_is(300) && empty(), "live size: the new size, then 300");
-      nxhost_graphics_set(2, 0, 960, 540); CHECK(empty(), "the same size again: nothing queued");
+      rz = dm_oe_resizes(); nxhost_graphics_set(2, 0, 960, 540); CHECK(empty() && dm_oe_resizes() == rz, "the same size again: nothing queued");
       nxhost_graphics_set(0, 0, 0, 0); dm_graphics_size(&w, &h);
       CHECK(!w && !h && h_oe_GfxScale() == 0 && pop_is(300) && empty(), "540p to 1080p: size and scale together, one 300 (no 720p between)");
       nxhost_graphics_mode_set(2, 0); dm_graphics_size(&w, &h); CHECK(!w && !h && pop_is(300) && empty(), "the mode setter alone keeps the size"); }

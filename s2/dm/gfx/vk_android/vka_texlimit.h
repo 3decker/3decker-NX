@@ -484,6 +484,14 @@ static inline int vktl_supersede_frames(int sw, int saver, uint64_t total, uint6
     if (sw >= 0 ? sw > 0 : saver > 0) return 10;
     return sw < 0 && vktl_age_auto(total, avail) ? 1800 : 0;
 }
+// 3DECKER-NX: the GPU-written images of the size the game drew at before a resolution change (DM_VK_IMG_RESIZED). at: the frame the change was seen, 0 none yet; used: the last
+// frame the image was bound or read through the pool. The game goes on with the old size for some frames, so one last used shortly after the change counts too. It has to be unused
+// for ten seconds at 30 fps, and this only says when it is looked at: it goes by the rules above (vktl_overwritten, vktl_orphan), as its content may be needed otherwise
+enum { VKTL_RESIZE_GRACE = 180, VKTL_RESIZE_UNUSED = 300, VKTL_RESIZE_WINDOW = 3600 };
+static inline int vktl_resize_open(uint64_t cur, uint64_t at) { return at && cur >= at && cur - at < VKTL_RESIZE_WINDOW; }
+static inline int vktl_resized(uint64_t cur, uint64_t at, uint64_t used) {
+    return vktl_resize_open(cur, at) && used && used < at + VKTL_RESIZE_GRACE && cur > used && cur - used >= VKTL_RESIZE_UNUSED;
+}
 // What the parked images kept for their content (vktl_park_keep) may hold together: a 64th of RAM, 256 MiB while RAM is not read yet
 static inline uint64_t vktl_park_keep_max(uint64_t total) { return total ? total / 64 : 256 * VKTL_MIB; }
 // Baked-lighting and other data atlases (DM_VK_ATLAS_PREFETCH): shaders read them only through the texture pool, so no draw names them before the first read, and that read

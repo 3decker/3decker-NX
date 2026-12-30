@@ -19,7 +19,9 @@ PRELUDE = r'''
 #define VKA_ENV(n, d) (!strcmp(n, "DM_VK_POOL_SLOT_RETIRE") ? RETIRE : (d))
 #define VLOG(...) ((void)0)
 #define VLOGQ(...) ((void)0)
-#define VRED_ONCE(...) ((void)0)
+static int reds, no_list, listed;
+#define VRED_ONCE(...) (reds++)
+static void *list_realloc(void *p, size_t n) { if (no_list) return NULL; listed++; return realloc(p, n); }   // no_list: no memory for the list of slots to clear
 #define NVN_TEXTURE_FLAGS_IMAGE 0
 typedef uint64_t VkImageView, VkSampler, VkDescriptorSet, VkCommandBuffer, VkImage; typedef int VkFormat, vka_imem;
 enum { VK_NULL_HANDLE = 0, VK_FORMAT_UNDEFINED = 0, VK_IMAGE_LAYOUT_GENERAL = 1, VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
@@ -143,11 +145,11 @@ static void finalize(int id) { vka_img *im = T[id].serial ? image(&T[id]) : NULL
 static int fresh[12], nfresh;   // the textures registered since the last submission: their slots are the ones being written
 static void game(void) { if (rand() % 6 == 0 && nfresh) finalize(fresh[rand() % nfresh]); }
 int main(int argc, char **argv) {
-    int mode = argc > 1 ? atoi(argv[1]) : 0, lag = argc > 2 ? atoi(argv[2]) : 3, ph_at = argc > 3 ? atoi(argv[3]) : 0; V.driver_id = 1; static pool_t P[8]; uint64_t serial = 0, gen = 0; srand(7); KIDS = mode == 4;
+    int mode = argc > 1 ? atoi(argv[1]) : 0, lag = argc > 2 ? atoi(argv[2]) : 3, ph_at = argc > 3 ? atoi(argv[3]) : 0, list_at = argc > 4 ? atoi(argv[4]) : 0; V.driver_id = 1; static pool_t P[8]; uint64_t serial = 0, gen = 0; srand(7); KIDS = mode == 4;
     g_treg = calloc(N, sizeof *g_treg); g_pfb_st = calloc(MAXID, 1);
     for (int i = 0; i < 8; i++) P[i].gen = ++gen;
     for (int step = 0; step < 3000; step++) {
-        no_ph = step < ph_at;
+        no_ph = step < ph_at; no_list = step < list_at;
         nfresh = 0; for (int k = 0; k < 12; k++) {   // the game registers textures and draws with some of them
             int id = 1 + rand() % (N - 1); if (T[id].serial) { if (rand() % 2) { vka_tex_get(&T[id], 0); dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, MAXID, id); } continue; }
             T[id] = (tex_t){.serial = ++serial, .mem = &T[id], .pool = &P[rand() % 8]}; fresh[nfresh++] = id; reg(id, &T[id], mode == 3 || (mode > 3 && rand() % 4 == 0)); vka_tex_get(&T[id], 0);
@@ -182,6 +184,8 @@ int main(int argc, char **argv) {
     int late = 0; for (vka_img *h = g_held; h; h = h->hnext) late += h->hfence + 64 < g_done;
     if (RETIRE && late > (ph_at >= 3000 ? 4 : 0)) { printf("%d images are kept for good\n", late); return 4; }
     if (ph_at >= 3000 && !late) { printf("nothing stands in for the placeholder: the case was not met\n"); return 5; }
+    if (RETIRE && list_at && mode != 8 && (!reds || !listed)) { printf("no line for the list without memory\n"); return 6; }
+    if (!list_at && reds) { printf("a line with memory there\n"); return 7; }
     printf("%ld %ld\n", bad, early); return 0;
 }
 '''
@@ -201,7 +205,7 @@ def program():
     slots = ''   # (none in the engine before the switch)
     if 'static int slot_retire(void) {' in s:
         slots = s[s.index('// 3DECKER-NX: an image that goes takes its views with it, and its slots kept them.'):]
-        slots = slots[:slots.index('// Slot id of binding b will hold v: 1 = write it')]
+        slots = '#define realloc list_realloc\n' + slots[:slots.index('// Slot id of binding b will hold v: 1 = write it')] + '#undef realloc\n'
     own = cut(s, 'static int img_own(vka_img *im, VkCommandBuffer cb) {')
     own = own[own.index('    VkImage oi = im->img;'):]
     rebase = s[s.index('    img_slots_to(im, old);\n'):]; rebase = rebase[:rebase.index('    vka_img_barrier(cb,')]
@@ -231,7 +235,7 @@ class PoolSlotRetire(unittest.TestCase):
             raise unittest.SkipTest('needs a C compiler')
 
     # per mode: slots read through a view that is destroyed, and slots written with zeros while a submission that uses their texture is not done
-    def stale(self, retire, lag=3, null=0, ph=0):   # null: the driver takes null descriptors (slots_clear_locked then clears the slots of images that went)
+    def stale(self, retire, lag=3, null=0, ph=0, nolist=0):   # null: the driver takes null descriptors (slots_clear_locked then clears the slots of images that went)
         with tempfile.TemporaryDirectory() as tmp:
             c, x = Path(tmp) / 't.c', Path(tmp) / 't'
             c.write_text(program(), encoding='utf-8', newline='')
@@ -242,7 +246,7 @@ class PoolSlotRetire(unittest.TestCase):
             # an image swapped once its texture went; finalized by another thread while the slots are being written (with the switch off that frees an image under the writer: not run)
             # 8: a streamed texture's levels change
             for mode in ('012345678' if retire else '012345'):
-                r = subprocess.run([str(x), mode, str(lag), str(ph)], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
+                r = subprocess.run([str(x), mode, str(lag), str(ph), str(nolist)], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
                 self.assertEqual(r.returncode, 0, f'mode {mode}: ' + r.stdout + r.stderr[:4000])
                 out.append(tuple(int(v) for v in r.stdout.split()))
             return out
@@ -257,6 +261,9 @@ class PoolSlotRetire(unittest.TestCase):
         # not for the first 1500 submissions, and never: one image let go stands in for it, a binding, and the others go
         for ph in (1500, 3000):
             with self.subTest(ph=ph): self.assertEqual(self.stale(1, 3, ph=ph), [(0, 0)] * 9)
+
+    def test_no_memory_for_the_list_of_slots(self):   # the images wait, with their views, a line says so, and they go once there is some
+        self.assertEqual(self.stale(1, nolist=1500), [(0, 0)] * 9)
 
     def test_the_fault_shows_with_the_switch_off(self):
         n = self.stale(0)
