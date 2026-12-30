@@ -1367,13 +1367,13 @@ static int follow_ends(vka_img *im) {
 // Whether a sampled texture's storage is its content with no profile key: a block-compressed one is no render target itself (a target drawn over its storage makes it
 // GPU content: gpu_image_over, block_copy), and an uncached pool or a range flushed with nvnMemoryPoolFlushMappedRange is what the CPU published. A Switch 1
 // uncompressed texture in a cached pool with no such flush cannot be told from a target not drawn yet: it is followed from what its storage holds until the GPU draws over it
-// (follow_ends). One with the IMAGE flag or first used other than by a sample follows once the game flushes it (flush_drain_locked)
+// (follow_ends). Other untracked images may start following on a flush (flush_drain_locked)
 static int cpu_storage(const tex_t *t, int comp, unsigned pf) {
     int rule = VKA_ENV("DM_VK_STORAGE_FIRST_USE", 2);   // 1: without the uncompressed texture in a cached pool that nothing flushed
     return rule != 0 && (rule == 2 || comp || (pf & NVN_MEMORY_POOL_FLAGS_CPU_UNCACHED) || nvn_flushed(t->mem, t->L.size));
 }
 static uint64_t g_nvn2_first[2];   // textures taken from their storage at a first sample (nvn2_sampled_content): [0] with data, [1] storage all zero (tracked from zeros)
-static int g_follow;   // (under g_tmu) the last storage_mode chose ST_TRACK by cpu_storage alone
+static int g_follow;   // (under g_tmu) stop following on a later GPU draw over this storage
 static int storage_mode(const tex_t *t, const uint8_t *c, const vka_fmt *f, int cpuw, int sampled) {   // c: the storage's content as the GPU will see it (t->mem or gw_content's copy)
     const nvn_texdesc *d = &t->d; g_follow = 0;
     if (!t->mem || d->samples > 1 || f->kind >= 3 || d->target == NVN_TEXTURE_TARGET_BUFFER) return ST_ZERO;
@@ -1403,6 +1403,15 @@ static int storage_mode(const tex_t *t, const uint8_t *c, const vka_fmt *f, int 
             if (any) VLOGQ(tex, "texture serial %llu %ux%ux%u format %#x pool flags %#x: written by the CPU before its first use, a sample (NVN2): uploaded from its storage, re-uploaded when it changes (%llu so far, %llu more with empty storage)",
                                (unsigned long long)t->serial, d->width, d->height, d->depth, d->format, pf, (unsigned long long)k + 1, (unsigned long long)g_nvn2_first[1]);
         }
+    }
+    // IMAGE permits stores, but a first read does not make one. Follow coherent storage even
+    // when it is still empty. A later GPU write takes ownership, including through an alias.
+    else if (sampled && t->pool && (d->flags & NVN_TEXTURE_FLAGS_IMAGE) && !(d->flags & NVN_TEXTURE_FLAGS_COMPRESSIBLE) &&
+             !(pf & (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS | NVN_MEMORY_POOL_FLAGS_VIRTUAL)) &&
+             ((pf & NVN_MEMORY_POOL_FLAGS_CPU_UNCACHED) || ((pf & NVN_MEMORY_POOL_FLAGS_CPU_CACHED) && vka_nvn2())) &&
+             VKA_ENV("DM_VK_STORAGE_FIRST_USE", 2) && !gpu_image_over(t->mem) && !gpu_drawn_over(t->mem, t->L.size, NULL)) {
+        want = ST_TRACK;
+        g_follow = 1;
     }
     // Profile tex_dirty_upload (upstream Banana Native #549): hle_nvn.c no longer protects a texture's pages at nvnTextureInitialize on Android, so a sampled texture
     // whose storage holds nothing yet is tracked from this first use, and what the CPU writes afterwards is uploaded (before, nvn_ft_poll found it). The guards are
@@ -7709,7 +7718,7 @@ static VkImageView id_view_ex(int id, VkCommandBuffer cb, uint8_t dim, int stora
     treg_ent e = *te, e0 = e;   // (e0: the registration as it is, for the slot's own view)
     if (storage && VKA_ENV("DM_VK_IMG_UPGRADE", 1)) e.t.d.flags |= NVN_TEXTURE_FLAGS_IMAGE;   // bound to an image slot: image intent (img_storage_upgrade)
     pthread_mutex_unlock(&g_tmu);
-    nvn_pool_use(1); g_first_sampled = !storage; vka_img *im = treg_dead(id, &e) ? NULL : vka_tex_get(&e.t, cb); g_first_sampled = 0; nvn_pool_use(0);
+    nvn_pool_use(1); g_first_sampled = !writes; vka_img *im = treg_dead(id, &e) ? NULL : vka_tex_get(&e.t, cb); g_first_sampled = 0; nvn_pool_use(0);
     if (!im) return VK_NULL_HANDLE;
     pthread_mutex_lock(&g_tmu); im->holds++; pthread_mutex_unlock(&g_tmu);
     int vt = dim_view_type(dim);

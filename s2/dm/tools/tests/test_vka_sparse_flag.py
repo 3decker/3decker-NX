@@ -44,6 +44,7 @@ typedef struct { int kind, bpb, bw; } vka_fmt;
 #define VLOG(...) ((void)0)
 #define VLOGQ(...) ((void)0)
 #define DM_GAME_TEX_DIRTY_UPLOAD 0
+#define vka_nvn2() 0
 static unsigned pool_flags; static int pool_sparse_, filled;
 static int nvn_pool_live(const void *p, unsigned *pf, int *sp) { *pf = pool_flags; *sp = pool_sparse_; return 1; }
 static int sparse_sampled(const tex_t *t, const vka_fmt *f) { return 1; }
