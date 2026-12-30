@@ -683,9 +683,12 @@ public final class GameListJvmTest {
         Files.createDirectories(shelf.toPath());
         Files.copy(nup.toPath(), alone.toPath());
         check(DumpLayout.find(alone).version == 0 && BuildCheck.build(pack, alone).ok(), "prepared from the .nup alone");
+        File files = new File(upd, "romfs/b.txt");   // an update .nup holds the whole RomFS (NUP.md); this dump's has the base's otherwise
+        write(files, "update\n");
         Process packer = new ProcessBuilder(python, new File(repo, "dm/tools/nup_pack.py").getPath(), dump.getPath(), beside.getPath(), "--raw", "--only", "update").redirectErrorStream(true).start();
         String said = new String(packer.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         check(packer.waitFor() == 0, "nup_pack.py: " + said);
+        Files.delete(files.toPath()); Files.delete(files.getParentFile().toPath());
         check(DumpLayout.newest(alone) == 65536 && DumpLayout.newestOwn(alone) == 0, "the update is found beside it");
         check(BuildCheck.build(pack, alone).ok(), "an update beside it does not stop the prepared game: " + BuildCheck.build(pack, alone).message);
         check(DumpLayout.find(alone, false, 0, DumpLayout.played(pack, alone)).version == 0 && BuildCheck.build(pack, alone).ok(), "an automatic update keeps the pack's version");
