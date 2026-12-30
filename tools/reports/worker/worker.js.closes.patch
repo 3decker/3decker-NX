@@ -1,0 +1,18 @@
+--- worker.js
++++ worker.js
+@@ -43,6 +43,7 @@
+ import { language, languageStats } from "./language.js";
+ import { reply, replyCheck } from "./reply.js";
+ import { grow } from "./grow.js";
++import { closeDone } from "./closes.js";
+ import { answerOf, continuesOf, continuesLine, findEarlier, linkBoth } from "./continues.js";
+ 
+ const REPO = "3decker/3decker-NX-reports";
+@@ -152,6 +153,7 @@
+       await github(env, issue.url + "/comments", { body: c }).catch(() => null);
+     }
+     await keepContact(env, issue.number, contact);
++    await closeDone(env, issue, kind, more, { github });   // a [Works] report closes itself (closes.js)
+     return json(sent(mark, { number: issue.number, url: issue.html_url, key: await reportKey(env, issue.number) }));
+ }
+ 

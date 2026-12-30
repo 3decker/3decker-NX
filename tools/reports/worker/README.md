@@ -232,3 +232,13 @@ What `tools/release/reports_snapshot.py refresh` runs in the folder `worker/` of
 - `snapshot-make.mjs`: `snapshot.js` from every report but the newest 200. Only what `/compat` and `/community.tsv` count stays: no GPU, phone, stars or fps of a report that does not say the game works
   (but the fps of a slow one). The same rows as the first one for the reports up to #595.
 - `snapshot.test.mjs`: its tests, and that the `snapshot.js` beside it is whole.
+
+# Reports Worker: a [Works] report closes itself (`closes.js`)
+
+> Deployed on 2026-12-29.
+
+A report of a game that works has nothing left to do, so the Worker closes it as completed once its labels, link and log are on it. It stays open when the player says something is still wrong
+(better but not completely, the same, the sound). If GitHub refuses, the report just stays open and the player's app sees no difference.
+
+- `closes.js`: which reports, and the closing. Copy beside `worker.js`; `worker.js.closes.patch` (two lines, on top of `/grow`) wires it in. **Deploying takes `closes.js` as a module too.**
+- `closes.test.mjs`: its tests (those through `worker.js` are skipped without it).

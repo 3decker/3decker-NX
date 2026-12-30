@@ -6,11 +6,11 @@
   },
   {
    "version": "2.0.7",
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "version": "2.0.6",
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "version": "2.0.5",
@@ -4792,7 +4792,7 @@
   {
    "id": "2.0.7-yoshi-switch2-espera-limpieza",
    "version": "2.0.7",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [
     "0400245021D2C000"
    ],
@@ -4811,7 +4811,7 @@
   {
    "id": "2.0.7-volver-rapido-al-juego",
    "version": "2.0.7",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4828,7 +4828,7 @@
   {
    "id": "2.0.7-trucos-juegos-32-bits",
    "version": "2.0.7",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [
     "0100EA80032EA000",
     "010048701995E000",
@@ -4850,7 +4850,7 @@
   {
    "id": "2.0.7-todas-consolas-volver-filtro",
    "version": "2.0.7",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4867,7 +4867,7 @@
   {
    "id": "2.0.7-textura-ranura-cero",
    "version": "2.0.7",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -4884,7 +4884,7 @@
   {
    "id": "2.0.7-suelo-negro-primera-vez",
    "version": "2.0.7",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -4901,7 +4901,7 @@
   {
    "id": "2.0.7-sombreadores-juego-memoria",
    "version": "2.0.7",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4918,7 +4918,7 @@
   {
    "id": "2.0.7-preparar-menos-memoria",
    "version": "2.0.7",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4935,7 +4935,7 @@
   {
    "id": "2.0.7-listas-letra-legible",
    "version": "2.0.7",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4952,7 +4952,7 @@
   {
    "id": "2.0.7-inicio-tocar-abre-pagina",
    "version": "2.0.7",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4969,7 +4969,7 @@
   {
    "id": "2.0.7-importar-carpeta-copias",
    "version": "2.0.7",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4986,7 +4986,7 @@
   {
    "id": "2.0.7-cerrar-recientes-sin-congelar",
    "version": "2.0.7",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5003,7 +5003,7 @@
   {
    "id": "2.0.7-aviso-almacenamiento-lleno",
    "version": "2.0.7",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5020,7 +5020,7 @@
   {
    "id": "2.0.6-trucos-codigo-juntos",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5037,7 +5037,7 @@
   {
    "id": "2.0.6-todas-consolas-parar-vuelve",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5054,7 +5054,7 @@
   {
    "id": "2.0.6-todas-consolas-pagina-switch1",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5071,7 +5071,7 @@
   {
    "id": "2.0.6-tiempo-gpu-cuadro-correcto",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -5088,7 +5088,7 @@
   {
    "id": "2.0.6-switch2-trucos-codigo",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5105,7 +5105,7 @@
   {
    "id": "2.0.6-switch2-trucos-cierre",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5122,7 +5122,7 @@
   {
    "id": "2.0.6-shaders-dlc-otros-juegos",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -5139,7 +5139,7 @@
   {
    "id": "2.0.6-shaders-dlc",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [
     "010074F013262000"
    ],
@@ -5158,7 +5158,7 @@
   {
    "id": "2.0.6-preparar-motivo-claro",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5175,7 +5175,7 @@
   {
    "id": "2.0.6-nup-orden-carpetas",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5195,7 +5195,7 @@
   {
    "id": "2.0.6-memoria-alineada-unreal",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5212,7 +5212,7 @@
   {
    "id": "2.0.6-mandos-xbox-360-usb",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "controles",
    "status": "en prueba",
@@ -5229,7 +5229,7 @@
   {
    "id": "2.0.6-mando-llamadas-que-faltaban",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [
     "010036B0034E4000"
    ],
@@ -5252,7 +5252,7 @@
   {
    "id": "2.0.6-lista-juegos-por-version",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5269,7 +5269,7 @@
   {
    "id": "2.0.6-juego-al-frente-dos-pantallas",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5286,7 +5286,7 @@
   {
    "id": "2.0.6-hogwarts-switch2-sdk",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [
     "04009570209F8000"
    ],
@@ -5308,7 +5308,7 @@
   {
    "id": "2.0.6-guardar-congelado-carga",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5325,7 +5325,7 @@
   {
    "id": "2.0.6-gamecube-wii-giro-pantalla",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5342,7 +5342,7 @@
   {
    "id": "2.0.6-gamecube-wii-botones-plegable",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5359,7 +5359,7 @@
   {
    "id": "2.0.6-copias-partidas-sesion-corta",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5376,7 +5376,7 @@
   {
    "id": "2.0.6-copias-partidas-carpeta-sin-acceso",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5393,7 +5393,7 @@
   {
    "id": "2.0.6-compartir-registro-limpio",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5410,7 +5410,7 @@
   {
    "id": "2.0.6-apoyar-kofi",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5427,7 +5427,7 @@
   {
    "id": "2.0.6-ajustes-vivos-sin-cierre",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5444,7 +5444,7 @@
   {
    "id": "2.0.6-actualizacion-rapida-no-cambia-version",
    "version": "2.0.6",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
