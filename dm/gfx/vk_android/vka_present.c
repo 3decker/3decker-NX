@@ -1284,6 +1284,17 @@ static int present_one(const pq_item *it) {
 }
 
 void vka_perf_thread(int nice); void vka_perf_frame(double period_s);   // vka_perf.c
+// A loading screen without a frame limit (hle_fpslock.c dm_load_free) makes hundreds of frames a second. The swapchain is FIFO: each one shown would hold the game to the
+// panel's rate, so one is shown every LOAD_SHOW_NS, the Switch's 30 a second, and the others only give their window texture back
+#define LOAD_SHOW_NS 33000000ull
+int dm_load_free(void) __attribute__((weak));
+static int load_unshown(void) {   // present thread
+    static uint64_t shown;
+    if (!&dm_load_free || !dm_load_free()) return 0;
+    uint64_t now = now_ns();
+    if (now - shown < LOAD_SHOW_NS) return 1;
+    shown = now; return 0;
+}
 static void *present_main(void *arg) {
     (void)arg; pthread_setname_np(pthread_self(), "vk-present"); vka_fp_host("vk-present"); vka_perf_thread(-8);
     pthread_mutex_lock(&g_pmu);
@@ -1295,6 +1306,10 @@ static void *present_main(void *arg) {
         if (g_win_ack != g_win_gen) { window_take(); prev_acq_ns = prev_gpu_ns = 0; continue; }
         pq_item it = g_pq[g_pq_read % PQ]; g_pq_read++;
         pthread_mutex_unlock(&g_pmu);
+        if (load_unshown()) {
+            vka_tex_drop(it.pin); pres_note(it.ticket, -1);
+            pthread_mutex_lock(&g_pmu); if (it.ticket > g_pq_done) g_pq_done = it.ticket; pthread_cond_broadcast(&g_pcv); continue;
+        }
         vka_img *gen[VKA_FG_MAX]; double hold = 0, out_period = 0; uint64_t fg_wait_ns = 0;   // 3DECKER-NX: fg_wait_ns (upstream #3581)   // frame generation: the images shown before this frame, each for hold seconds
         pthread_mutex_lock(&vka_rs_mu);   // PEANUTS: DM_RES_SCALE: frame generation reads the window texture's size and handle too (present_one; always, as there)
         int ng = g_surf ? vka_fg_frame(it.t.serial, it.has_crop ? it.crop : NULL, it.period, it.fence, (int)it.t.d.format,

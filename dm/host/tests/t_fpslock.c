@@ -324,6 +324,29 @@ static void limit_state_check(void) {
     dm_fps_limit_state = NULL;
 }
 
+// Loading screens without a frame limit (DM_FAST_LOADS; peanuts-docs/reference/frame-rate.md, Loading screens last twice as long): 27 draws a frame and
+// files read are Xenoblade Chronicles 3's loading screen, 1,300 draws its field
+static uint64_t g_draws, g_read;
+void mtl_stats(uint64_t *passes, uint64_t *draws) { (void)passes; *draws = g_draws; }
+uint64_t dm_fs_last_read(void) { return g_read; }
+static void presents(int n, int d) { while (n--) { g_draws += (uint64_t)d; g_read = now_ns(); load_tick(); } }
+static void fast_loads_check(const char *mode) {
+    static uint8_t page[0x1000];
+    int all = !strcmp(mode, "1"), on = strcmp(mode, "0") != 0;
+    setenv("DM_FAST_LOADS", mode, 1); setenv("DM_FPS_LIMIT", "30", 1);
+    presents(60, 1300); assert(!dm_load_free() && nxhost_fps_limit_get() == 30);
+    presents(20, 27); assert(dm_load_free() == all && nxhost_fps_limit_get() == (on ? 60 : 30));
+    g_hot = 1; presents(1, 27); assert(!dm_load_free() && nxhost_fps_limit_get() == 30);   // the phone is too hot
+    g_hot = 0; presents(1, 27); assert(dm_load_free() == all);
+    dm_fps_target_set(30, "test"); presents(1, 27); assert(!dm_load_free());   // the player's present cap
+    dm_fps_target_set(0, "test"); presents(1, 27); assert(dm_load_free() == all);
+    // A frame step gives a frame whole vsyncs of game time: 500 frames a second would run the game eight times too fast. With no frame limit too
+    dm_fps_state = page; presents(1, 27); assert(!dm_load_free() && dm_fps_limit_step() == (on ? 60 : 30));
+    nxhost_fps_limit_set(0); presents(1, 27); assert(!dm_load_free());
+    dm_fps_state = NULL; nxhost_fps_limit_set(120); presents(1, 27); assert(dm_load_free() == all && nxhost_fps_limit_get() == 120);
+    nxhost_fps_limit_set(30); presents(1, 1300); assert(!dm_load_free() && nxhost_fps_limit_get() == 30);   // the field's first frame
+}
+
 // A framework's fixed steps per frame (steps_tick): the cap is the steps a frame through its mode, the game's own mode comes back, the frame limit folds in, presentation follows the game
 static void steps_check(int which) {
     size_t len = 0x200000; uint8_t *base = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(base != MAP_FAILED);
@@ -375,6 +398,7 @@ int main(void) {
     { pid_t p = fork(); assert(p >= 0); if (!p) { thermal_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // PEANUTS: thermal_check
     { pid_t p = fork(); assert(p >= 0); if (!p) { step_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     { pid_t p = fork(); assert(p >= 0); if (!p) { limit_state_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
+    for (int i = 0; i < 3; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { fast_loads_check((const char *const[]){"0", "1", "60"}[i]); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     // Each process starts the production one-time initialization with a fresh build and target.
     for (int i = 0; i < 25; i++) {   // PEANUTS: 25 (case 22, FC 27 1.8d.f570; 23, a malformed fps_lock row; 24, FPSLocker rows first)
         // Paired Unreal variables can start at interval 1 or 2. Both must survive a cap change and return to the game's own.
@@ -384,5 +408,5 @@ int main(void) {
             int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0);
         }
     }
-    puts("Frame limits: integer/float FPS, milliseconds, vsync copies, floors behind pointers and under the controller's maximum, caps set while running, build gates and overrides, sead's controller at the measured rate (on and off live), framework step counts, the thermal cap's hold of the frame limit passed");   // PEANUTS: the thermal cap
+    puts("Frame limits: loading screens without one, integer/float FPS, milliseconds, vsync copies, floors behind pointers and under the controller's maximum, caps set while running, build gates and overrides, sead's controller at the measured rate (on and off live), framework step counts, the thermal cap's hold of the frame limit passed");   // PEANUTS: the thermal cap
 }

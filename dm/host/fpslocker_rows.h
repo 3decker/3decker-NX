@@ -91,7 +91,8 @@ static inline int fpw_parse(const char *spec, const char *build,
                            "target_offset_f32", "frame_offset_ms_f32", // PEANUTS: (fps + a) * b and b * 1000 / (fps + a)
                            "vsync_index_u32", // PEANUTS: 60 / fps - 1, a vsync count's index (Kirby Star Allies: 0 for 60, 1 for 30, 3 for 15)
                            "vsync_floor_u32", // PEANUTS: Use a 60 Hz integer engine interval of at least one.
-                           "zero_u8"}; // PEANUTS: one byte cleared, at any alignment (fpw_apply_bytes): INAZUMA ELEVEN: Victory Road's FPS lock flag
+                           "zero_u8", // PEANUTS: one byte cleared, at any alignment (fpw_apply_bytes): INAZUMA ELEVEN: Victory Road's FPS lock flag
+                           "load_f32"}; // a on a loading screen without a frame limit, else b (fpw_apply_loads)
     for (unsigned i = 0; i < sizeof kinds / sizeof *kinds; i++)
       if (!strcmp(f[1], kinds[i]))
         r.kind = i + 1;
@@ -141,7 +142,7 @@ static inline int fpw_parse(const char *spec, const char *build,
       r.ticks_max = (uint32_t)ceiling;
     } else if ((r.kind >= 6 && r.kind <= 10) || (r.kind >= 13 && r.kind != 20 && r.kind != 21 && r.kind != 22)) { // PEANUTS: Integer vsync rows take no factors
       if (!fpw_factors(f[4], &r.a, &r.b) ||
-          (r.kind != 10 && r.kind != 14 && r.kind != 16 && r.a == 0))
+          (r.kind != 10 && r.kind != 14 && r.kind != 16 && r.kind != 23 && r.a == 0))
         return -1;
       if ((r.kind == 14 || r.kind == 16) &&
           (r.a > 16777215 || truncf(r.a) != r.a))
@@ -301,7 +302,7 @@ static inline unsigned fpw_apply_context_storage(const struct fpw_rows *rows,
   unsigned applied = 0;
   for (unsigned i = 0; i < rows->n; i++) {
     const struct fpw_row *r = &rows->row[i];
-    if (r->kind == 10 || r->kind == 16 || r->kind == 22)   // PEANUTS: zero_u8: fpw_apply_bytes
+    if (r->kind == 10 || r->kind == 16 || r->kind == 22 || r->kind == 23)   // PEANUTS: zero_u8: fpw_apply_bytes; load_f32: fpw_apply_loads
       continue;
     uint64_t ptr = fpw_address(r, base, aux, read);
     if (r->kind == 13) {
@@ -402,6 +403,24 @@ static inline unsigned fpw_apply_bytes(const struct fpw_rows *rows, uint64_t bas
       uint8_t cur;
       if (read(ptr + c, &cur, 1) && cur) { write8(ptr + c, 0); applied++; }
     }
+  }
+  return applied;
+}
+// The load_f32 rows: a float the game (or its code plan) reads, a while a loading screen runs without a frame limit (hle_fpslock.c dm_load_free), b otherwise: a factor on
+// the wait of the game's own limiter, 0 then. Whatever the frame rate. Returns how many words were written
+static inline unsigned fpw_apply_loads(const struct fpw_rows *rows, uint64_t base, uint64_t aux, int loading, fpw_read_fn read, fpw_write_fn write) {
+  unsigned applied = 0;
+  for (unsigned i = 0; i < rows->n; i++) {
+    const struct fpw_row *r = &rows->row[i];
+    if (r->kind != 23)
+      continue;
+    uint64_t ptr = fpw_address(r, base, aux, read);
+    if (!ptr || (ptr & 3) || ptr > UINT64_MAX - r->copies * 4)
+      continue;
+    uint32_t cur, value;
+    memcpy(&value, loading ? &r->a : &r->b, 4);
+    for (unsigned c = 0; c < r->copies; c++)
+      if (read(ptr + c * 4, &cur, 4) && cur != value) { write(ptr + c * 4, value); applied++; }
   }
   return applied;
 }

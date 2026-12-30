@@ -101,6 +101,7 @@ static void fpslocker_store64(uint64_t a, uint64_t value) {
     dm_guest_write_prepare(p, sizeof *p); __atomic_store_n(p, value, __ATOMIC_RELEASE);
 }
 static int limit_raw(void);
+int dm_load_free(void);
 __attribute__((weak)) int dm_fpslocker_plan_active(void) { return 0; }
 static struct fpw_rows g_fpw; static uint8_t *g_fpw_main,*g_fpw_aux; static uint64_t g_fpw_last;
 static int g_fpw_pair; static struct fpw_step_filter g_fpw_filter;
@@ -138,6 +139,7 @@ static int fpslocker_tick(void) {
         atomic_store(&g_fpw_pair_on,on);
     }
     unsigned wrote_bytes=fpw_apply_bytes(&g_fpw,(uint64_t)(uintptr_t)g_fpw_main,(uint64_t)(uintptr_t)g_fpw_aux,fps,rd,fpslocker_store8);   // PEANUTS: zero_u8 rows
+    if (fpw_apply_loads(&g_fpw,(uint64_t)(uintptr_t)g_fpw_main,(uint64_t)(uintptr_t)g_fpw_aux,dm_load_free(),rd,fpslocker_store)) wrote_bytes=1;
     if ((fpw_apply_context_storage(&g_fpw,(uint64_t)(uintptr_t)g_fpw_main,(uint64_t)(uintptr_t)g_fpw_aux,fps,elapsed,pair_elapsed,rd,fpslocker_store,fpslocker_store16,fpslocker_store64) || wrote_bytes) && !logged) {
         logged=1;LOG("main: reviewed FPS memory writes applied at %d fps; presentation limiter controls the live cap",fps);
     }
@@ -589,25 +591,34 @@ int dm_thermal_capped(void);
 #ifndef DM_TEST_THERMAL
 __attribute__((weak)) int dm_thermal_capped(void) { return 0; }   // hle_nvn.c; host unit tests have no graphics layer (t_fpslock has its own)
 #endif
-// Loading screens at 60 fps (DM_FAST_LOADS=1, off by default): a loader that advances a step a frame takes twice as long under a limit of 30, so a limit below LOAD_FPS is
-// raised to it while one is on (load_lift.h). The FPSLocker rows and the frame step follow it as they follow the player's choice of 60, so game time stays real time. A movie keeps
-// the limit: it is read from a file and draws little too. The draws are those the replay has recorded, a frame or two behind the game
+// Loading screens without a frame limit (DM_FAST_LOADS=1, off by default): a loader that advances a step a frame loads as fast as the frames come. While one is on (load_lift.h)
+// the limiter does not wait, nothing paces the presents (dm_load_free: hle_nvn.c present_period) and the display shows some of the frames (vka_present.c). A game that waits
+// by a limiter of its own needs a load_f32 row (fpslocker_rows.h) to let it go. What the game steps by a fixed amount a frame runs faster meanwhile. A frame step gives each
+// frame whole vsyncs of game time, so a game with one goes at LOAD_FPS, as every game does with DM_FAST_LOADS=60: the FPSLocker rows and the frame step then follow that rate as
+// they follow the player's choice of it. A movie keeps the limit: it is read from a file and draws little too. The draws are those the replay has recorded, a frame or two
+// behind the game
 enum { LOAD_FPS = 60 };
 void mtl_stats(uint64_t *passes, uint64_t *draws) __attribute__((weak));   // vka_exec.c; host unit tests have no graphics layer
 uint64_t dm_fs_last_read(void) __attribute__((weak));   // hle_fs.c
-static _Atomic int g_load_lift;
+static int host_steps(void);
+static _Atomic int g_load_lift, g_load_free;
+int dm_load_free(void) { return atomic_load_explicit(&g_load_free, memory_order_relaxed); }
 static void load_tick(void) {   // each present, before the limiter's wait
-    static int on = -1, nlog; static struct load_lift st;
-    if (on < 0) { const char *e = getenv("DM_FAST_LOADS"); on = e && atoi(e) > 0 && &mtl_stats && &dm_fs_last_read; }
-    if (!on) return;
+    static int mode = -1, nlog; static struct load_lift st;   // mode: 0 off, 1 no limit, 60 LOAD_FPS
+    if (mode < 0) { const char *e = getenv("DM_FAST_LOADS"); int v = e ? atoi(e) : 0; mode = v <= 0 || !&mtl_stats || !&dm_fs_last_read ? 0 : v == LOAD_FPS ? LOAD_FPS : 1; }
+    if (!mode) return;
     uint64_t draws = 0, before = st.draws; mtl_stats(NULL, &draws);
-    int lift = load_lift_step(&st, draws, dm_fs_last_read(), now_ns()) && !dm_movie_playing();
-    if (atomic_exchange(&g_load_lift, lift) == lift) return;
+    int lift = load_lift_step(&st, draws, dm_fs_last_read(), now_ns()) && !dm_movie_playing(), was = atomic_exchange(&g_load_lift, lift);
+    int lim = limit_raw(), cap = dm_fps_target();   // under LOAD_FPS while lifted: the thermal cap or a cutscene cap
+    int free = lift && mode == 1 && !host_steps() && (!lim || lim >= LOAD_FPS) && (!cap || cap >= LOAD_FPS);
+    atomic_store_explicit(&g_load_free, free, memory_order_relaxed);
+    if (was == lift) return;
     dm_fps_step_fold();
     if (nlog < 64) {
         nlog++;
-        if (lift) LOG("main: loading screen (%llu draws, files read): a frame limit below %d fps is raised to it", (unsigned long long)(draws - before), LOAD_FPS);
-        else LOG("main: loading screen over (%llu draws): the frame limit is back", (unsigned long long)(draws - before));
+        if (!lift) LOG("main: loading screen over (%llu draws): the frame limit is back", (unsigned long long)(draws - before));
+        else if (free) LOG("main: loading screen (%llu draws, files read): no frame limit", (unsigned long long)(draws - before));
+        else LOG("main: loading screen (%llu draws, files read): a frame limit below %d fps is raised to it", (unsigned long long)(draws - before), LOAD_FPS);
     }
 }
 static int limit_raw(void) {
@@ -630,7 +641,8 @@ static int limit_raw(void) {
 // same way: its steps a frame and its present interval are the limit's vsyncs
 static int limit_step(int l) { return l >= 60 ? 60 : l >= 30 ? 30 : l >= 20 ? 20 : 0; }
 // PEANUTS: Elapsed-time hooks do not quantize the rate to whole steps.
-int dm_fps_limit_step(void) { return (dm_fps_state && !dm_fps_elapsed_step()) || steps_row() ? limit_step(limit_raw()) : 0; }
+static int host_steps(void) { return (dm_fps_state && !dm_fps_elapsed_step()) || steps_row(); }   // the host gives this game's frames whole vsyncs of time
+int dm_fps_limit_step(void) { return host_steps() ? limit_step(limit_raw()) : 0; }
 // The frame step's cap in the state page (+0, float; 0 = the stubs run the game's own logic): the frame rate cap (fps_target, the in-game panel's cap) and the frame limit's
 // step, whichever is lower. The stubs know 30 and 60 (several compare with 30.0): a 20 fps limit writes 30 there, and hle_nvn.c fps_step_cap takes the 20 from dm_fps_limit_step
 void dm_fps_step_fold(void) {
@@ -690,6 +702,7 @@ static void fps_limit_wait(void) {
     int hle_web_page_shows(void) __attribute__((weak));
     int web = &hle_web_page_shows && hle_web_page_shows();
     if (web && (!lim || lim > WEB_PAGE_FPS)) lim = WEB_PAGE_FPS;
+    if (dm_load_free() && !fixed && !web) lim = 0;
     static uint64_t next; static uint32_t last_gen;   // PEANUTS(upstream-candidate): reset pacer phase immediately on live panel cap changes
     uint32_t gen = atomic_load(&g_fps_limit_gen);
     if (gen != last_gen) { last_gen = gen; next = 0; }
