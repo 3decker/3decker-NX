@@ -422,3 +422,22 @@ main/java/dev/nxnative/android/HeatMode.java	Smooth: about 720p, enlarged
 main/java/dev/nxnative/android/HeatState.java	{}°C left before it slows down
 main/java/dev/nxnative/android/HeatState.java	graphics at {}%
 main/java/dev/nxnative/android/HeatState.java	graphics up to {} MHz
+# 3DECKER-NX: the "usbmotion:" lines of the game's log (UsbPad.note), never on the screen; what the player reads goes through Host.say
+main/java/dev/nxnative/android/UsbPad.java	Android does not let the app use it now: it stays Android's
+main/java/dev/nxnative/android/UsbPad.java	more than one of this model: left to Android
+main/java/dev/nxnative/android/UsbPad.java	): left to Android
+main/java/dev/nxnative/android/UsbPad.java	Android gives its motion (
+main/java/dev/nxnative/android/UsbPad.java	: taking it
+main/java/dev/nxnative/android/UsbPad.java	Android gives 
+main/java/dev/nxnative/android/UsbPad.java	its motion too (test app)
+main/java/dev/nxnative/android/UsbPad.java	no gamepad
+main/java/dev/nxnative/android/UsbPad.java	no motion
+main/java/dev/nxnative/android/UsbPad.java	: left to Android
+main/java/dev/nxnative/android/UsbPad.java	: back to Android
+main/java/dev/nxnative/android/UsbPad.java	the game is not there any more
+main/java/dev/nxnative/android/UsbPad.java	, no motors
+main/java/dev/nxnative/android/UsbPad.java	read by the app over the cable (
+main/java/dev/nxnative/android/UsbPad.java	without its calibration
+main/java/dev/nxnative/android/UsbPad.java	back to Android
+main/java/dev/nxnative/android/UsbPad.java	 ms
+main/java/dev/nxnative/android/UsbPad.java	no reports for 

@@ -77,6 +77,48 @@ android/app/src/main/java/dev/nxnative/android/PrepareText.java	id	Oodle in the 
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	ko	Oodle in the Mac host failed on a 
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	pt	Oodle in the Mac host failed on a 
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	th	Oodle in the Mac host failed on a 
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android does not let the app use it now: it stays Android's
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android gives its motion ({}): left to Android
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android gives its motion too (test app): taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android gives no gamepad: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android gives no motion: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android still has it (on Bluetooth too?)
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	es	Android does not let the app use it now: it stays Android's
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	es	Android gives its motion ({}): left to Android
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	es	Android gives its motion too (test app): taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	es	Android gives no gamepad: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	es	Android gives no motion: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	es	Android still has it (on Bluetooth too?)
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	fr	Android does not let the app use it now: it stays Android's
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	fr	Android gives its motion ({}): left to Android
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	fr	Android gives its motion too (test app): taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	fr	Android gives no gamepad: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	fr	Android gives no motion: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	fr	Android still has it (on Bluetooth too?)
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	id	Android does not let the app use it now: it stays Android's
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	id	Android gives its motion ({}): left to Android
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	id	Android gives its motion too (test app): taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	id	Android gives no gamepad: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	id	Android gives no motion: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	id	Android still has it (on Bluetooth too?)
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	ko	Android does not let the app use it now: it stays Android's
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	ko	Android gives its motion ({}): left to Android
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	ko	Android gives its motion too (test app): taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	ko	Android gives no gamepad: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	ko	Android gives no motion: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	ko	Android still has it (on Bluetooth too?)
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	pt	Android does not let the app use it now: it stays Android's
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	pt	Android gives its motion ({}): left to Android
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	pt	Android gives its motion too (test app): taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	pt	Android gives no gamepad: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	pt	Android gives no motion: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	pt	Android still has it (on Bluetooth too?)
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	th	Android does not let the app use it now: it stays Android's
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	th	Android gives its motion ({}): left to Android
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	th	Android gives its motion too (test app): taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	th	Android gives no gamepad: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	th	Android gives no motion: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	th	Android still has it (on Bluetooth too?)
 android/app/src/main/java/dev/nxnative/android/Zstd.java	ar	Huffman stream not used up
 android/app/src/main/java/dev/nxnative/android/Zstd.java	ar	Huffman tree deeper than 11
 android/app/src/main/java/dev/nxnative/android/Zstd.java	ar	Huffman weights do not complete a tree

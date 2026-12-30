@@ -2424,6 +2424,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     @Override protected void onStart() {
         super.onStart();
         if (!started) return;
+        if (usbPads != null) usbPads.away(false);
         // back from the background: stays suspended (4 before 2, so the host never lets it run in between) until the tap
         long ctlAt = controllersOpenAt; controllersOpenAt = 0;   // PEANUTS: back from the Controllers page the game menu opened: no pause, unless the page went to the background or it is long ago
         boolean fromControllers = ctlAt > 0 && android.os.SystemClock.elapsedRealtime() - ctlAt < CONTROLLERS_NO_PAUSE_MS && dev.peanuts.controllers.PadPrefs.pageLeftAt(this) < ctlAt;
@@ -2469,6 +2470,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     /** A controller's own setup (the Controllers page, per model) to the host: its button map and sticks, at once on its player */
     private void padSetup(int id) {
         InputDevice d = InputDevice.getDevice(id);
+        if (d == null && usbPads != null) d = usbPads.was(id);   // 3DECKER-NX: read over USB by the app: its setup is the one it has as Android's
         if (d == null) return;
         dev.peanuts.controllers.PadSetup s = dev.peanuts.controllers.PadPrefs.get(this, d);
         Native.deviceSetup(id, s.map, s.dzLeft, s.dzRight, s.rangeLeft, s.rangeRight, s.invert());
@@ -2483,6 +2485,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         super.onPause();
     }
     @Override protected void onStop() {
+        if (usbPads != null && !isChangingConfigurations()) usbPads.away(true);   // 3DECKER-NX: a PlayStation controller read over USB is Android's again meanwhile
         if (started) { stopped = true; if (!isChangingConfigurations()) hostInBackground = true; SaveStates.lifecycle(1); if (!Native.EVENTS.settle(HostEvents.STOP_MS)) Native.note("the pause for the background still waits for the graphics: it goes on by itself"); }
         if (!isChangingConfigurations()) dev.peanuts.Companion.away();   // PEANUTS: Home or another app is in front: the companion's window leaves the second display (a Presentation outlives its activity's stop)
         super.onStop();
@@ -2563,6 +2566,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             @Override public void key(KeyEvent e) { dispatchKeyEvent(e); }
             @Override public void motion(MotionEvent e) { dispatchGenericMotionEvent(e); }
             @Override public void gone(int id) { onInputDeviceRemoved(id); }
+            @Override public void moved(int id, float[] acc, float[] gyro) { PadMotion m = padMotion; if (m != null) m.feed(id, acc, gyro); }
+            @Override public float strength(InputDevice d) { return dev.peanuts.controllers.PadSetup.RUMBLE[dev.peanuts.controllers.PadPrefs.get(GameActivity.this, d).rumble]; }
             @Override public void listen(android.content.BroadcastReceiver r, android.content.IntentFilter f) { dev.peanuts.InternalBroadcast.register(GameActivity.this, r, f); }
             @Override public void say(String text) { android.widget.Toast.makeText(GameActivity.this, dev.peanuts.ui.Lang.any(GameActivity.this, text), android.widget.Toast.LENGTH_LONG).show(); }
         });

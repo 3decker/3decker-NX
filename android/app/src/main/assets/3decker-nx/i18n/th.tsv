@@ -6844,3 +6844,67 @@ graphics at {}%	กราฟิกที่ {}%
 graphics up to {} MHz	กราฟิกสูงสุด {} MHz
 That file is compressed	ไฟล์นั้นเป็นไฟล์บีบอัด
 Nothing changed. The app does not open .rar, .zip or .7z files. Extract it first: inside there should be an .nsp or .xci. Then choose that file.	ไม่มีอะไรเปลี่ยน แอปไม่เปิดไฟล์ .rar, .zip หรือ .7z ให้แตกไฟล์ก่อน ข้างในควรมีไฟล์ .nsp หรือ .xci แล้วเลือกไฟล์นั้น
+Motion over the cable	การเคลื่อนไหวผ่านสาย
+The app reads this controller over the USB cable while you play, because Android gives no motion for it. Android asks for your permission. Being tested.	แอปอ่านคอนโทรลเลอร์นี้ผ่านสาย USB ขณะคุณเล่น เพราะ Android ไม่ส่งการเคลื่อนไหวให้ Android จะขออนุญาตคุณ กำลังทดสอบ
+In games, over the USB cable. Being tested.	ในเกม ผ่านสาย USB กำลังทดสอบ
+This controller gives no motion over the cable. First try it by Bluetooth: some devices give its motion there. If not, turn on Motion over the cable, below.	คอนโทรลเลอร์นี้ไม่ส่งการเคลื่อนไหวผ่านสาย ลองใช้ Bluetooth ก่อน เพราะบางอุปกรณ์ส่งได้ทางนั้น ถ้าไม่ได้ ให้เปิด การเคลื่อนไหวผ่านสาย ด้านล่าง
+This controller gives no motion here. Connect it with a USB cable and look at this page again: you can try Motion over the cable. Or turn on Tilt with buttons in the game's settings.	คอนโทรลเลอร์นี้ไม่ส่งการเคลื่อนไหวที่นี่ ต่อด้วยสาย USB แล้วดูหน้านี้อีกครั้ง คุณจะลอง การเคลื่อนไหวผ่านสาย ได้ หรือเปิด เอียงด้วยปุ่ม ในการตั้งค่าของเกม
+Android does not let apps read this controller while microphone access is off for the whole device, because it has a microphone. Turn it on and try again.	Android ไม่ให้แอปอ่านคอนโทรลเลอร์นี้ขณะที่ปิดการเข้าถึงไมโครโฟนทั้งเครื่อง เพราะคอนโทรลเลอร์มีไมโครโฟน เปิดแล้วลองอีกครั้ง
+Not turned on: the app needs Android's permission to read this controller.	ยังไม่ได้เปิด: แอปต้องได้รับอนุญาตจาก Android เพื่ออ่านคอนโทรลเลอร์นี้
+The controller gave no data over the cable, so Android has it again, without motion.	คอนโทรลเลอร์ไม่ส่งข้อมูลผ่านสาย จึงกลับไปเป็นของ Android โดยไม่มีการเคลื่อนไหว
+To play with this controller's motion over the cable, turn it on again in Controllers.	หากต้องการเล่นด้วยการเคลื่อนไหวของคอนโทรลเลอร์นี้ผ่านสาย ให้เปิดอีกครั้งในหน้าคอนโทรลเลอร์
+USB motion test	ทดสอบการเคลื่อนไหวผ่าน USB
+Test app only. Lay the controller flat and still	เฉพาะแอปทดสอบ วางคอนโทรลเลอร์ให้ราบและนิ่ง
+# Controllers page and Players window: lines made from parts, whole (controllers.PadText)
+Player {}: {}, for every game	ผู้เล่น {}: {} สำหรับทุกเกม
+Player {}, no controller	ผู้เล่น {} ไม่มีคอนโทรลเลอร์
+Player {}, {}	ผู้เล่น {}, {}
+5 connected	เชื่อมต่อ 5
+6 connected	เชื่อมต่อ 6
+7 connected	เชื่อมต่อ 7
+8 connected	เชื่อมต่อ 8
+2 connected: {} is player 1, {} is player 2	เชื่อมต่อ 2: {} คือผู้เล่น 1, {} คือผู้เล่น 2
+3 connected: {} is player 1, {} is player 2, {} is player 3	เชื่อมต่อ 3: {} คือผู้เล่น 1, {} คือผู้เล่น 2, {} คือผู้เล่น 3
+Battery {} %	แบตเตอรี่ {} %
+Battery {} %. The other one connected shares these settings.	แบตเตอรี่ {} %. อีกตัวที่เชื่อมต่อใช้การตั้งค่านี้ร่วมกัน
+Battery {} %. The others connected share these settings.	แบตเตอรี่ {} %. ตัวอื่นที่เชื่อมต่อใช้การตั้งค่านี้ร่วมกัน
+Nintendo: A on the right, found by the set-up	Nintendo: A อยู่ขวา พบจากการตั้งค่า
+Nintendo: A on the right, as labelled	Nintendo: A อยู่ขวา ตามรุ่นของคอนโทรลเลอร์
+Xbox: A at the bottom, found by the set-up	Xbox: A อยู่ล่าง พบจากการตั้งค่า
+Xbox: A at the bottom, as labelled	Xbox: A อยู่ล่าง ตามรุ่นของคอนโทรลเลอร์
+PlayStation: symbols, found by the set-up	PlayStation: สัญลักษณ์ พบจากการตั้งค่า
+PlayStation: symbols, as labelled	PlayStation: สัญลักษณ์ ตามรุ่นของคอนโทรลเลอร์
+Nintendo layout, found by the set-up	การจัดวางแบบ Nintendo พบจากการตั้งค่า
+Nintendo layout, as labelled	การจัดวางแบบ Nintendo ตามรุ่นของคอนโทรลเลอร์
+Xbox layout, A is the button labelled A	การจัดวางแบบ Xbox A คือปุ่มที่มีป้าย A
+PlayStation layout, A is the bottom button	การจัดวางแบบ PlayStation A คือปุ่มล่าง
+Xbox layout, A is the right button, as on a Switch	การจัดวางแบบ Xbox A คือปุ่มขวา เหมือนบน Switch
+PlayStation layout, A is the right button, as on a Switch	การจัดวางแบบ PlayStation A คือปุ่มขวา เหมือนบน Switch
+{}   Confirm in most games	{}   ยืนยันในเกมส่วนใหญ่
+{}   Back	{}   กลับ
+{}   Left stick press	{}   กดแกนซ้าย
+{}   Right stick press	{}   กดแกนขวา
+{} is on no button	{} ไม่ได้อยู่บนปุ่มใด
+{} is the top button	{} คือปุ่มบน
+{} is the right button	{} คือปุ่มขวา
+{} is the bottom button	{} คือปุ่มล่าง
+{} is the left button	{} คือปุ่มซ้าย
+{}: D-pad left	{}: D-pad ซ้าย
++ and −	+ และ −
+Start and Select	Start และ Select
+Menu and View	Menu และ View
+Options and Create	Options และ Create
+{} found, {} skipped	พบ {} ข้าม {}
+Rumble yes, motion yes	สั่นได้ มีการเคลื่อนไหว
+Rumble yes, motion no	สั่นได้ ไม่มีการเคลื่อนไหว
+Rumble no, motion yes	ไม่สั่น มีการเคลื่อนไหว
+Rumble no, motion no	ไม่สั่น ไม่มีการเคลื่อนไหว
+Player {}. {} is ready.	ผู้เล่น {} {} พร้อม
+Player {}. {} is ready. You can also play with touch.	ผู้เล่น {} {} พร้อม เล่นด้วยการสัมผัสได้ด้วย
+Player {}. Open. Press L and R together on a controller to join.	ผู้เล่น {} ว่าง กด L และ R พร้อมกันบนคอนโทรลเลอร์เพื่อเข้าร่วม
+Player {}. Open. Press L and R together on a controller to join, or play with touch.	ผู้เล่น {} ว่าง กด L และ R พร้อมกันบนคอนโทรลเลอร์เพื่อเข้าร่วม หรือเล่นด้วยการสัมผัส
+Player {}. Needed. Open. Press L and R together on a controller to join.	ผู้เล่น {} ต้องมี ว่าง กด L และ R พร้อมกันบนคอนโทรลเลอร์เพื่อเข้าร่วม
+Player {}. Needed. Open. Press L and R together on a controller to join, or play with touch.	ผู้เล่น {} ต้องมี ว่าง กด L และ R พร้อมกันบนคอนโทรลเลอร์เพื่อเข้าร่วม หรือเล่นด้วยการสัมผัส
+Player {}. Optional. Open. Press L and R together on a controller to join.	ผู้เล่น {} ไม่บังคับ ว่าง กด L และ R พร้อมกันบนคอนโทรลเลอร์เพื่อเข้าร่วม
+Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	ผู้เล่น {} ไม่บังคับ ว่าง กด L และ R พร้อมกันบนคอนโทรลเลอร์เพื่อเข้าร่วม หรือเล่นด้วยการสัมผัส
+D-pad	ปุ่มทิศทาง (D-pad)

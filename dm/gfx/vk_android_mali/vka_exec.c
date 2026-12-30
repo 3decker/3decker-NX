@@ -1889,7 +1889,8 @@ decoded:
             vka_img_written_rect(im, lv, l0 + (uint32_t)c->r.zoffset, (uint32_t)nz, (uint32_t)c->r.xoffset, (uint32_t)c->r.yoffset, (uint32_t)c->r.width, (uint32_t)c->r.height);
         else vka_img_written(im);
         // PEANUTS(upstream-candidate): LEGO CITY UNDERCOVER moves texture storage with GPU buffer copies and the copy's result was only in the VkImage: the same bytes into the block-linear storage, in queue order
-        if (!is3d) for (int z = 0; z < nz; z++) if (!vka_tex_b2t_mirror(g_cb, im, c->tex, lv_game, l0 + (unsigned)(c->r.zoffset + z), &c->r, bounce ? s.buf : b, (bounce ? s.off : o) + (VkDeviceSize)z * img, row, row * rows)) break;
+        // 3DECKER-NX: a 3D texture's slices too (LEGO Star Wars: The Skywalker Saga: its light volumes)
+        for (int z = 0; z < nz; z++) if (!vka_tex_b2t_mirror(g_cb, im, c->tex, lv_game, (is3d ? 0 : l0) + (unsigned)(c->r.zoffset + z), &c->r, bounce ? s.buf : b, (bounce ? s.off : o) + (VkDeviceSize)z * img, row, row * rows)) break;
     }
     else {
         vka_tex_gw_opaque(c->src, span);

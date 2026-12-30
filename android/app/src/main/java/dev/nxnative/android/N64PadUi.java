@@ -49,7 +49,7 @@ final class N64PadUi {
         if (pads.size() == 1) { edit(a, pads.get(0), saved, end); return; }
         pads.sort((p, q) -> Boolean.compare(q.getId() == last, p.getId() == last));
         String[] names = new String[pads.size()];
-        for (int i = 0; i < names.length; i++) names[i] = pads.get(i).getName();
+        for (int i = 0; i < names.length; i++) names[i] = PadPrefs.name(pads.get(i));
         boolean[] picked = {false};
         new Sheet(a).setTitle(Lang.any(a, "Choose a controller"))
                 .setItems(names, (x, i) -> { picked[0] = true; edit(a, pads.get(i), saved, end); })
@@ -92,7 +92,7 @@ final class N64PadUi {
             box.row(line);
         }
         show.run();
-        new Sheet(a).setTitle(Lang.any(a, "Buttons") + " · " + d.getName()).setView(box)
+        new Sheet(a).setTitle(Lang.any(a, "Buttons") + " · " + PadPrefs.name(d)).setView(box)
                 .setPositiveButton(Lang.any(a, "Save"), (x, w) -> keep(a, d, m, saved))
                 .setNeutralButton(Lang.any(a, "Reset to default"), (x, w) -> { m.reset(); keep(a, d, m, saved); })
                 .setNegativeButton(Lang.any(a, "Cancel"), null)

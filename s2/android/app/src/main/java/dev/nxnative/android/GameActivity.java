@@ -2126,6 +2126,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         raceMapTest();
         if (audio != null) lowerScreen();   // (before the start: hostSetup shows it)
         if (!started) return;
+        if (usbPads != null) usbPads.away(false);
         Native.audioVolume(AppVolume.gain(Prefs.volume(this, titleId())));   // a volume changed in the launcher meanwhile (the game's own, or the default)
         // back from the background: stays suspended (4 before 2, so the host never lets it run in between) until the tap
         if (stopped && !paused && Prefs.pauseOnReturn(this, titleId()) && !getIntent().getBooleanExtra("no_pause", false)) {
@@ -2198,6 +2199,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         super.onPause();
     }
     @Override protected void onStop() {
+        if (usbPads != null && !isChangingConfigurations()) usbPads.away(true);   // 3DECKER-NX: a PlayStation controller read over USB is Android's again meanwhile
         ThorLowerScreen.release(this);
         if (started) { stopped = true; if (!isChangingConfigurations()) hostInBackground = true; Native.EVENTS.lifecycle(1); if (!Native.EVENTS.settle(HostEvents.STOP_MS)) Native.note("the pause for the background still waits for the graphics: it goes on by itself"); }
         super.onStop();
@@ -2272,6 +2274,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             @Override public void key(KeyEvent e) { dispatchKeyEvent(e); }
             @Override public void motion(MotionEvent e) { dispatchGenericMotionEvent(e); }
             @Override public void gone(int id) { onInputDeviceRemoved(id); }
+            @Override public void moved(int id, float[] acc, float[] gyro) { PadMotion m = padMotion; if (m != null) m.feed(id, acc, gyro); }
+            @Override public float strength(InputDevice d) { return 1; }   // these games have no strength of each controller (Rumble)
             @Override public void listen(android.content.BroadcastReceiver r, android.content.IntentFilter f) {
                 if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(r, f, Context.RECEIVER_NOT_EXPORTED);
                 else registerReceiver(r, f, getPackageName() + ".permission.INTERNAL_BROADCAST", null);   // the app's own signature permission (dev.peanuts.InternalBroadcast)

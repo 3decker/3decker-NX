@@ -6844,3 +6844,67 @@ graphics at {}%	GPU à {} %
 graphics up to {} MHz	GPU jusqu'à {} MHz
 That file is compressed	Ce fichier est compressé
 Nothing changed. The app does not open .rar, .zip or .7z files. Extract it first: inside there should be an .nsp or .xci. Then choose that file.	Rien n'a changé. L'app n'ouvre pas les fichiers .rar, .zip ni .7z. Décompressez-le d'abord : il doit contenir un .nsp ou un .xci. Choisissez ensuite ce fichier.
+Motion over the cable	Mouvement par le câble
+The app reads this controller over the USB cable while you play, because Android gives no motion for it. Android asks for your permission. Being tested.	L'app lit cette manette par le câble USB pendant que vous jouez, car Android ne donne pas son mouvement. Android demande votre autorisation. En test.
+In games, over the USB cable. Being tested.	Dans les jeux, par le câble USB. En test.
+This controller gives no motion over the cable. First try it by Bluetooth: some devices give its motion there. If not, turn on Motion over the cable, below.	Cette manette ne donne pas de mouvement par le câble. Essayez d'abord en Bluetooth : certains appareils le donnent ainsi. Sinon, activez Mouvement par le câble, ci-dessous.
+This controller gives no motion here. Connect it with a USB cable and look at this page again: you can try Motion over the cable. Or turn on Tilt with buttons in the game's settings.	Cette manette ne donne pas de mouvement ici. Branchez-la avec un câble USB et revenez sur cette page : vous pourrez essayer Mouvement par le câble. Ou activez Incliner avec les boutons dans les réglages du jeu.
+Android does not let apps read this controller while microphone access is off for the whole device, because it has a microphone. Turn it on and try again.	Android ne laisse pas les apps lire cette manette tant que l'accès au micro est coupé pour tout l'appareil, car elle a un micro. Activez-le et réessayez.
+Not turned on: the app needs Android's permission to read this controller.	Pas activé : l'app a besoin de l'autorisation d'Android pour lire cette manette.
+The controller gave no data over the cable, so Android has it again, without motion.	La manette n'a rien envoyé par le câble : Android l'a reprise, sans mouvement.
+To play with this controller's motion over the cable, turn it on again in Controllers.	Pour jouer avec le mouvement de cette manette par le câble, activez-le à nouveau dans Manettes.
+USB motion test	Test de mouvement par USB
+Test app only. Lay the controller flat and still	App de test seulement. Posez la manette à plat, sans bouger
+# Controllers page and Players window: lines made from parts, whole (controllers.PadText)
+Player {}: {}, for every game	Joueur {} : {}, pour tous les jeux
+Player {}, no controller	Joueur {}, aucune manette
+Player {}, {}	Joueur {}, {}
+5 connected	5 connectées
+6 connected	6 connectées
+7 connected	7 connectées
+8 connected	8 connectées
+2 connected: {} is player 1, {} is player 2	2 connectées : {} pour le joueur 1, {} pour le joueur 2
+3 connected: {} is player 1, {} is player 2, {} is player 3	3 connectées : {} pour le joueur 1, {} pour le joueur 2, {} pour le joueur 3
+Battery {} %	Batterie {} %
+Battery {} %. The other one connected shares these settings.	Batterie {} %. L'autre manette connectée partage ces réglages.
+Battery {} %. The others connected share these settings.	Batterie {} %. Les autres manettes connectées partagent ces réglages.
+Nintendo: A on the right, found by the set-up	Nintendo : A à droite, trouvée par la configuration
+Nintendo: A on the right, as labelled	Nintendo : A à droite, d'après le modèle de la manette
+Xbox: A at the bottom, found by the set-up	Xbox : A en bas, trouvée par la configuration
+Xbox: A at the bottom, as labelled	Xbox : A en bas, d'après le modèle de la manette
+PlayStation: symbols, found by the set-up	PlayStation : symboles, trouvée par la configuration
+PlayStation: symbols, as labelled	PlayStation : symboles, d'après le modèle de la manette
+Nintendo layout, found by the set-up	Disposition Nintendo, trouvée par la configuration
+Nintendo layout, as labelled	Disposition Nintendo, d'après le modèle de la manette
+Xbox layout, A is the button labelled A	Disposition Xbox, A est le bouton marqué A
+PlayStation layout, A is the bottom button	Disposition PlayStation, A est le bouton du bas
+Xbox layout, A is the right button, as on a Switch	Disposition Xbox, A est le bouton de droite, comme sur une Switch
+PlayStation layout, A is the right button, as on a Switch	Disposition PlayStation, A est le bouton de droite, comme sur une Switch
+{}   Confirm in most games	{}   Valider dans la plupart des jeux
+{}   Back	{}   Retour
+{}   Left stick press	{}   Pression du stick gauche
+{}   Right stick press	{}   Pression du stick droit
+{} is on no button	{} n'est sur aucun bouton
+{} is the top button	{} est le bouton du haut
+{} is the right button	{} est le bouton de droite
+{} is the bottom button	{} est le bouton du bas
+{} is the left button	{} est le bouton de gauche
+{}: D-pad left	{} : Croix gauche
++ and −	+ et −
+Start and Select	Start et Select
+Menu and View	Menu et View
+Options and Create	Options et Create
+{} found, {} skipped	{} trouvés, {} ignorés
+Rumble yes, motion yes	Vibrations oui, mouvement oui
+Rumble yes, motion no	Vibrations oui, mouvement non
+Rumble no, motion yes	Vibrations non, mouvement oui
+Rumble no, motion no	Vibrations non, mouvement non
+Player {}. {} is ready.	Joueur {}. {} : prête.
+Player {}. {} is ready. You can also play with touch.	Joueur {}. {} : prête. Vous pouvez aussi jouer au tactile.
+Player {}. Open. Press L and R together on a controller to join.	Joueur {}. Libre. Appuyez sur L et R ensemble sur une manette pour rejoindre.
+Player {}. Open. Press L and R together on a controller to join, or play with touch.	Joueur {}. Libre. Appuyez sur L et R ensemble sur une manette pour rejoindre, ou jouez au tactile.
+Player {}. Needed. Open. Press L and R together on a controller to join.	Joueur {}. Nécessaire. Libre. Appuyez sur L et R ensemble sur une manette pour rejoindre.
+Player {}. Needed. Open. Press L and R together on a controller to join, or play with touch.	Joueur {}. Nécessaire. Libre. Appuyez sur L et R ensemble sur une manette pour rejoindre, ou jouez au tactile.
+Player {}. Optional. Open. Press L and R together on a controller to join.	Joueur {}. Facultatif. Libre. Appuyez sur L et R ensemble sur une manette pour rejoindre.
+Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	Joueur {}. Facultatif. Libre. Appuyez sur L et R ensemble sur une manette pour rejoindre, ou jouez au tactile.
+D-pad	Croix directionnelle

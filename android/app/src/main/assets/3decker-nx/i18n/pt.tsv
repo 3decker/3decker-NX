@@ -6755,3 +6755,67 @@ graphics at {}%	GPU a {}%
 graphics up to {} MHz	GPU até {} MHz
 That file is compressed	Esse arquivo está compactado
 Nothing changed. The app does not open .rar, .zip or .7z files. Extract it first: inside there should be an .nsp or .xci. Then choose that file.	Nada mudou. O app não abre arquivos .rar, .zip nem .7z. Descompacte primeiro: dentro deve haver um .nsp ou .xci. Depois escolha esse arquivo.
+Motion over the cable	Movimento pelo cabo
+The app reads this controller over the USB cable while you play, because Android gives no motion for it. Android asks for your permission. Being tested.	O app lê este controle pelo cabo USB enquanto você joga, porque o Android não dá o movimento dele. O Android pede sua permissão. Em teste.
+In games, over the USB cable. Being tested.	Nos jogos, pelo cabo USB. Em teste.
+This controller gives no motion over the cable. First try it by Bluetooth: some devices give its motion there. If not, turn on Motion over the cable, below.	Este controle não envia movimento pelo cabo. Tente primeiro por Bluetooth: em alguns aparelhos funciona assim. Se não, ligue Movimento pelo cabo, aqui embaixo.
+This controller gives no motion here. Connect it with a USB cable and look at this page again: you can try Motion over the cable. Or turn on Tilt with buttons in the game's settings.	Este controle não envia movimento aqui. Conecte-o com um cabo USB e veja esta página de novo: você pode testar Movimento pelo cabo. Ou ligue Inclinar com botões nas configurações do jogo.
+Android does not let apps read this controller while microphone access is off for the whole device, because it has a microphone. Turn it on and try again.	O Android não deixa os apps lerem este controle enquanto o acesso ao microfone está desligado no aparelho todo, porque o controle tem microfone. Ligue-o e tente de novo.
+Not turned on: the app needs Android's permission to read this controller.	Não foi ligado: o app precisa da permissão do Android para ler este controle.
+The controller gave no data over the cable, so Android has it again, without motion.	O controle não enviou dados pelo cabo, então voltou para o Android, sem movimento.
+To play with this controller's motion over the cable, turn it on again in Controllers.	Para jogar com o movimento deste controle pelo cabo, ligue-o de novo em Controles.
+USB motion test	Teste de movimento por USB
+Test app only. Lay the controller flat and still	Só no app de teste. Deixe o controle plano e parado
+# Controllers page and Players window: lines made from parts, whole (controllers.PadText)
+Player {}: {}, for every game	Jogador {}: {}, para todos os jogos
+Player {}, no controller	Jogador {}, sem controle
+Player {}, {}	Jogador {}, {}
+5 connected	5 conectados
+6 connected	6 conectados
+7 connected	7 conectados
+8 connected	8 conectados
+2 connected: {} is player 1, {} is player 2	2 conectados: {} é o jogador 1, {} é o jogador 2
+3 connected: {} is player 1, {} is player 2, {} is player 3	3 conectados: {} é o jogador 1, {} é o jogador 2, {} é o jogador 3
+Battery {} %	Bateria {} %
+Battery {} %. The other one connected shares these settings.	Bateria {} %. O outro conectado compartilha estas configurações.
+Battery {} %. The others connected share these settings.	Bateria {} %. Os outros conectados compartilham estas configurações.
+Nintendo: A on the right, found by the set-up	Nintendo: A à direita, encontrado na configuração
+Nintendo: A on the right, as labelled	Nintendo: A à direita, conforme o modelo do controle
+Xbox: A at the bottom, found by the set-up	Xbox: A embaixo, encontrado na configuração
+Xbox: A at the bottom, as labelled	Xbox: A embaixo, conforme o modelo do controle
+PlayStation: symbols, found by the set-up	PlayStation: símbolos, encontrado na configuração
+PlayStation: symbols, as labelled	PlayStation: símbolos, conforme o modelo do controle
+Nintendo layout, found by the set-up	Layout Nintendo, encontrado na configuração
+Nintendo layout, as labelled	Layout Nintendo, conforme o modelo do controle
+Xbox layout, A is the button labelled A	Layout Xbox, A é o botão marcado como A
+PlayStation layout, A is the bottom button	Layout PlayStation, A é o botão de baixo
+Xbox layout, A is the right button, as on a Switch	Layout Xbox, A é o botão da direita, como num Switch
+PlayStation layout, A is the right button, as on a Switch	Layout PlayStation, A é o botão da direita, como num Switch
+{}   Confirm in most games	{}   Confirmar na maioria dos jogos
+{}   Back	{}   Voltar
+{}   Left stick press	{}   Apertar analógico esquerdo
+{}   Right stick press	{}   Apertar analógico direito
+{} is on no button	{} não está em nenhum botão
+{} is the top button	{} é o botão de cima
+{} is the right button	{} é o botão da direita
+{} is the bottom button	{} é o botão de baixo
+{} is the left button	{} é o botão da esquerda
+{}: D-pad left	{}: Direcional para a esquerda
++ and −	+ e −
+Start and Select	Start e Select
+Menu and View	Menu e View
+Options and Create	Options e Create
+{} found, {} skipped	{} encontrados, {} pulados
+Rumble yes, motion yes	Vibração sim, movimento sim
+Rumble yes, motion no	Vibração sim, movimento não
+Rumble no, motion yes	Vibração não, movimento sim
+Rumble no, motion no	Vibração não, movimento não
+Player {}. {} is ready.	Jogador {}. {} está pronto.
+Player {}. {} is ready. You can also play with touch.	Jogador {}. {} está pronto. Você também pode jogar com toque.
+Player {}. Open. Press L and R together on a controller to join.	Jogador {}. Livre. Aperte L e R juntos em um controle para entrar.
+Player {}. Open. Press L and R together on a controller to join, or play with touch.	Jogador {}. Livre. Aperte L e R juntos em um controle para entrar, ou jogue com toque.
+Player {}. Needed. Open. Press L and R together on a controller to join.	Jogador {}. Necessário. Livre. Aperte L e R juntos em um controle para entrar.
+Player {}. Needed. Open. Press L and R together on a controller to join, or play with touch.	Jogador {}. Necessário. Livre. Aperte L e R juntos em um controle para entrar, ou jogue com toque.
+Player {}. Optional. Open. Press L and R together on a controller to join.	Jogador {}. Opcional. Livre. Aperte L e R juntos em um controle para entrar.
+Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	Jogador {}. Opcional. Livre. Aperte L e R juntos em um controle para entrar, ou jogue com toque.
+D-pad	Direcional

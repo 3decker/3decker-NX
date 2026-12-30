@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si preparas un juego en una versión que la app no admite y se cierra, el aviso ahora debería decir qué versión hace falta añadir. Antes decía solo que el juego pidió algo que la app no puede hacer. Visto en DRAGON BALL XENOVERSE 2 sin su actualización. En prueba.
+pt	Se você prepara um jogo em uma versão que o app não aceita e ele fecha, o aviso agora deve dizer qual versão é preciso adicionar. Antes dizia só que o jogo pediu algo que o app não pode fazer. Visto em DRAGON BALL XENOVERSE 2 sem a sua atualização. Em teste.
+en	If you prepare a game in a version the app does not support and it closes, the notice should now say which version to add. Before, it only said the game asked for something the app cannot do. Seen in DRAGON BALL XENOVERSE 2 without its update. Being tested.
+source	log_digest.py and LogDigest.java UNLISTED_RX: a run's log has the launcher's prefix twice, and the rule took one only, so untested-version never matched (reports #4494, #4559, #4562). test_android_logdigest test_errors_untested_version uses the real line

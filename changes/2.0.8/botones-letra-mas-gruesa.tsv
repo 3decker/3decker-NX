@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	controles
+status	en prueba
+tier	todas
+es	Los botones de color y las opciones elegidas llevan la letra más gruesa, y con el tema claro y el vidrio el brillo del botón ya no aclara el texto blanco. Debería leerse mejor. En prueba.
+pt	Os botões coloridos e as opções escolhidas têm a letra mais grossa, e com o tema claro e o vidro o brilho do botão não clareia mais o texto branco. Deve ficar mais fácil de ler. Em teste.
+en	Coloured buttons and picked choices have heavier letters, and with the light theme and glass the button's shine no longer washes out white text. It should read better. Being tested.
+source	PUi, Ui (both launchers), Glass.Gloss; test_text_on_yellow.py checks every look and accent at 4.5:1

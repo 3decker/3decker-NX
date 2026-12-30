@@ -81,7 +81,7 @@ class Source(unittest.TestCase):
 class Jvm(unittest.TestCase):
     def test_planes(self):
         with tempfile.TemporaryDirectory() as d:
-            c = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(ART), str(KIND), str(SETUP), str(TEST)], capture_output=True, text=True)
+            c = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(ART), str(KIND), str(CTL / 'PadText.java'), str(SETUP), str(TEST)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
             r = javarun.run(['java', '-cp', d, 'dev.peanuts.controllers.PadArtJvmTest', str(ASSET)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)

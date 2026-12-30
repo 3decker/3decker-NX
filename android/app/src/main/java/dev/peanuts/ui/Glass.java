@@ -169,7 +169,8 @@ public final class Glass {
             color(fill);
         }
 
-        @Override void shaped(Rect b) { top.setShader(sheen(r, 0x47)); }
+        /** Under white text (an accent of the Light ground) the light on top is half as strong: it would wash the button's words out */
+        @Override void shaped(Rect b) { top.setShader(sheen(r, Color.luminance(fill.getColor()) < 0.3f ? 0x24 : 0x47)); }
 
         @Override public void draw(Canvas c) {
             if (getBounds().isEmpty()) return;

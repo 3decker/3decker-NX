@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	controles
+status	arreglado
+tier	todas
+es	Controles: las líneas que quedaban en inglés al configurar un mando (la distribución encontrada, los botones encontrados y omitidos, la vibración y el movimiento, qué hace cada botón) ya salen en el idioma de la app, en los siete idiomas.
+pt	Controles: as linhas que ficavam em inglês ao configurar um controle (o layout encontrado, os botões encontrados e pulados, a vibração e o movimento, o que cada botão faz) agora aparecem no idioma do app, nos sete idiomas.
+en	Controllers: the lines that stayed in English when a controller was set up (the layout found, the buttons found and skipped, rumble and motion, what each button does) now show in the app's language, in all seven languages.
+source	PadText, ControllersActivity, JoinScreen, Lang.walk; the seven i18n tables; test_controllers_text.py makes every line and looks it up in every table

@@ -307,7 +307,8 @@ class LauncherDigest(unittest.TestCase):
 
     def test_errors_untested_version(self):
         """3DECKER-NX: a game started in a version the profile does not list (reports 489, 498): the notice names the version to add; without the line, as before"""
-        line = '[nxlaunch] version not supported: runs 0 (base); this app supports 1.9.589692'   # RunVersionsJvmTest has the same line
+        # as a run's log has it: RunVersions' own prefix (RunVersionsJvmTest) after the one Native.note adds (reports 4494, 4559, 4562: with only one accepted, they said not-supported)
+        line = '[nxlaunch] [nxlaunch] version not supported: runs 0 (base); this app supports 1.9.589692'
         filler = [f'[dm] [vk] note {i:05d} ' + 'x' * 90 for i in range(800)]
         ended, native = RUN.replace('state=running', 'state=host_exit') + 'rc=1\n', RUN + 'state=native\n'
         for lines, rec, reason, status, want in (([], ended, 1, 1, 'untested-version'), (CRASH, native, CRASH_NATIVE, 11, 'crash-untested-version'),
@@ -321,6 +322,8 @@ class LauncherDigest(unittest.TestCase):
         self.assertEqual(py['-- error'][1], '  crash-untested-version: The game was started in a version this app was not made for.')
         self.assertEqual(py['-- error'][2], '  do: This app supports version 1.9.589692 of the game. Add that version, then go to the game\'s page › Build › Prepare again.')
         self.assertIn('addr=null version="0 (base)" supported="1.9.589692" ready=pass', py['-- error'][4])
+        py, _ = self.same(start() + [line.replace('[nxlaunch] ', '', 1)] + frames(1) + CRASH, native, CRASH_NATIVE, 11)   # one prefix: read too
+        self.assertTrue(py['-- error'][1].startswith('  crash-untested-version: '))
         self.assertTrue(self.error([], ended, 1, 1)[1].startswith('  not-supported: '))
         self.assertTrue(self.error(CRASH)[1].startswith('  crash-game-null: '))
 

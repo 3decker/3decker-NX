@@ -6840,3 +6840,67 @@ graphics at {}%	GPU di {}%
 graphics up to {} MHz	GPU sampai {} MHz
 That file is compressed	File itu terkompresi
 Nothing changed. The app does not open .rar, .zip or .7z files. Extract it first: inside there should be an .nsp or .xci. Then choose that file.	Tidak ada yang berubah. Aplikasi tidak membuka file .rar, .zip atau .7z. Ekstrak dulu: di dalamnya harus ada .nsp atau .xci. Lalu pilih file itu.
+Motion over the cable	Gerakan lewat kabel
+The app reads this controller over the USB cable while you play, because Android gives no motion for it. Android asks for your permission. Being tested.	Aplikasi membaca controller ini lewat kabel USB saat kamu bermain, karena Android tidak memberi data geraknya. Android meminta izinmu. Sedang diuji.
+In games, over the USB cable. Being tested.	Di dalam game, lewat kabel USB. Sedang diuji.
+This controller gives no motion over the cable. First try it by Bluetooth: some devices give its motion there. If not, turn on Motion over the cable, below.	Controller ini tidak memberi data gerak lewat kabel. Coba dulu lewat Bluetooth: di beberapa perangkat datanya ada di sana. Jika tidak, aktifkan Gerakan lewat kabel di bawah.
+This controller gives no motion here. Connect it with a USB cable and look at this page again: you can try Motion over the cable. Or turn on Tilt with buttons in the game's settings.	Controller ini tidak memberi data gerak di sini. Sambungkan dengan kabel USB lalu lihat halaman ini lagi: kamu bisa mencoba Gerakan lewat kabel. Atau aktifkan Miringkan dengan tombol di pengaturan game.
+Android does not let apps read this controller while microphone access is off for the whole device, because it has a microphone. Turn it on and try again.	Android tidak mengizinkan aplikasi membaca controller ini selama akses mikrofon dimatikan untuk seluruh perangkat, karena controller ini punya mikrofon. Aktifkan lalu coba lagi.
+Not turned on: the app needs Android's permission to read this controller.	Tidak diaktifkan: aplikasi perlu izin Android untuk membaca controller ini.
+The controller gave no data over the cable, so Android has it again, without motion.	Controller tidak mengirim data lewat kabel, jadi dikembalikan ke Android, tanpa gerakan.
+To play with this controller's motion over the cable, turn it on again in Controllers.	Untuk bermain dengan gerakan controller ini lewat kabel, aktifkan lagi di Controller.
+USB motion test	Uji gerakan USB
+Test app only. Lay the controller flat and still	Hanya di aplikasi uji. Letakkan controller mendatar dan diam
+# Controllers page and Players window: lines made from parts, whole (controllers.PadText)
+Player {}: {}, for every game	Pemain {}: {}, untuk semua game
+Player {}, no controller	Pemain {}, tanpa controller
+Player {}, {}	Pemain {}, {}
+5 connected	5 tersambung
+6 connected	6 tersambung
+7 connected	7 tersambung
+8 connected	8 tersambung
+2 connected: {} is player 1, {} is player 2	2 tersambung: {} untuk pemain 1, {} untuk pemain 2
+3 connected: {} is player 1, {} is player 2, {} is player 3	3 tersambung: {} untuk pemain 1, {} untuk pemain 2, {} untuk pemain 3
+Battery {} %	Baterai {} %
+Battery {} %. The other one connected shares these settings.	Baterai {} %. Controller tersambung yang satu lagi memakai pengaturan ini juga.
+Battery {} %. The others connected share these settings.	Baterai {} %. Controller tersambung lainnya memakai pengaturan ini juga.
+Nintendo: A on the right, found by the set-up	Nintendo: A di kanan, ditemukan saat penyiapan
+Nintendo: A on the right, as labelled	Nintendo: A di kanan, sesuai model controller
+Xbox: A at the bottom, found by the set-up	Xbox: A di bawah, ditemukan saat penyiapan
+Xbox: A at the bottom, as labelled	Xbox: A di bawah, sesuai model controller
+PlayStation: symbols, found by the set-up	PlayStation: simbol, ditemukan saat penyiapan
+PlayStation: symbols, as labelled	PlayStation: simbol, sesuai model controller
+Nintendo layout, found by the set-up	Tata letak Nintendo, ditemukan saat penyiapan
+Nintendo layout, as labelled	Tata letak Nintendo, sesuai model controller
+Xbox layout, A is the button labelled A	Tata letak Xbox, A adalah tombol berlabel A
+PlayStation layout, A is the bottom button	Tata letak PlayStation, A adalah tombol bawah
+Xbox layout, A is the right button, as on a Switch	Tata letak Xbox, A adalah tombol kanan, seperti di Switch
+PlayStation layout, A is the right button, as on a Switch	Tata letak PlayStation, A adalah tombol kanan, seperti di Switch
+{}   Confirm in most games	{}   Konfirmasi di kebanyakan game
+{}   Back	{}   Kembali
+{}   Left stick press	{}   Tekan stick kiri
+{}   Right stick press	{}   Tekan stick kanan
+{} is on no button	{} tidak ada di tombol mana pun
+{} is the top button	{} adalah tombol atas
+{} is the right button	{} adalah tombol kanan
+{} is the bottom button	{} adalah tombol bawah
+{} is the left button	{} adalah tombol kiri
+{}: D-pad left	{}: D-pad kiri
++ and −	+ dan −
+Start and Select	Start dan Select
+Menu and View	Menu dan View
+Options and Create	Options dan Create
+{} found, {} skipped	{} ditemukan, {} dilewati
+Rumble yes, motion yes	Getaran ya, gerak ya
+Rumble yes, motion no	Getaran ya, gerak tidak
+Rumble no, motion yes	Getaran tidak, gerak ya
+Rumble no, motion no	Getaran tidak, gerak tidak
+Player {}. {} is ready.	Pemain {}. {} siap.
+Player {}. {} is ready. You can also play with touch.	Pemain {}. {} siap. Kamu juga bisa main dengan sentuhan.
+Player {}. Open. Press L and R together on a controller to join.	Pemain {}. Kosong. Tekan L dan R bersamaan di controller untuk bergabung.
+Player {}. Open. Press L and R together on a controller to join, or play with touch.	Pemain {}. Kosong. Tekan L dan R bersamaan di controller untuk bergabung, atau main dengan sentuhan.
+Player {}. Needed. Open. Press L and R together on a controller to join.	Pemain {}. Diperlukan. Kosong. Tekan L dan R bersamaan di controller untuk bergabung.
+Player {}. Needed. Open. Press L and R together on a controller to join, or play with touch.	Pemain {}. Diperlukan. Kosong. Tekan L dan R bersamaan di controller untuk bergabung, atau main dengan sentuhan.
+Player {}. Optional. Open. Press L and R together on a controller to join.	Pemain {}. Opsional. Kosong. Tekan L dan R bersamaan di controller untuk bergabung.
+Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	Pemain {}. Opsional. Kosong. Tekan L dan R bersamaan di controller untuk bergabung, atau main dengan sentuhan.
+D-pad	Tombol arah (D-pad)

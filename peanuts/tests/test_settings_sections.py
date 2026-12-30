@@ -231,7 +231,8 @@ class Wiring(unittest.TestCase):
         self.assertIn('} else if (s.key.equals("controls")) {', g)
         self.assertIn('ControllersActivity.connectedShort(dev.peanuts.controllers.ControllersActivity.connected(a))', g)
         act = (APP / 'main/java/dev/peanuts/controllers/ControllersActivity.java').read_text(encoding='utf-8')
-        self.assertIn('public static String connectedShort(int n) { return n <= 0 ? "None connected" : n + " connected"; }', act)
+        self.assertIn('public static String connectedShort(int n) { return PadText.connected(n); }', act)
+        self.assertIn('return n <= 0 ? "None connected" : n == 1 ? "1 connected" : n + " connected";', (APP / 'main/java/dev/peanuts/controllers/PadText.java').read_text(encoding='utf-8'))
         self.assertIn('List<InputDevice> all = gamepads(a);', between(act, 'public static String summary(Activity a) {', '\n    }\n'))   # the same count as the row
         page = (UI / 'SettingsPage.java').read_text(encoding='utf-8')
         self.assertIn('if (s.key.equals("controls")) followControllers(a, t, g);', page, 'the card follows controllers that come and go')

@@ -6841,3 +6841,67 @@ graphics at {}%	الرسومات عند {}%
 graphics up to {} MHz	الرسومات حتى {} MHz
 That file is compressed	هذا الملف مضغوط
 Nothing changed. The app does not open .rar, .zip or .7z files. Extract it first: inside there should be an .nsp or .xci. Then choose that file.	لم يتغير شيء. لا يفتح التطبيق ملفات .rar أو .zip أو .7z. فك ضغطه أولًا: يجب أن يكون بداخله ملف .nsp أو .xci. ثم اختر ذلك الملف.
+Motion over the cable	الحركة عبر الكابل
+The app reads this controller over the USB cable while you play, because Android gives no motion for it. Android asks for your permission. Being tested.	يقرأ التطبيق يد التحكم هذه عبر كابل USB أثناء اللعب، لأن أندرويد لا يعطي حركتها. يطلب أندرويد إذنك. قيد الاختبار.
+In games, over the USB cable. Being tested.	في الألعاب، عبر كابل USB. قيد الاختبار.
+This controller gives no motion over the cable. First try it by Bluetooth: some devices give its motion there. If not, turn on Motion over the cable, below.	يد التحكم هذه لا ترسل حركة عبر الكابل. جرّبها أولًا عبر البلوتوث: بعض الأجهزة تعطي حركتها هناك. وإن لم تعمل، فعّل «الحركة عبر الكابل» في الأسفل.
+This controller gives no motion here. Connect it with a USB cable and look at this page again: you can try Motion over the cable. Or turn on Tilt with buttons in the game's settings.	يد التحكم هذه لا ترسل حركة هنا. وصّلها بكابل USB وانظر إلى هذه الصفحة مرة أخرى: يمكنك تجربة «الحركة عبر الكابل». أو فعّل «الإمالة بالأزرار» في إعدادات اللعبة.
+Android does not let apps read this controller while microphone access is off for the whole device, because it has a microphone. Turn it on and try again.	لا يسمح أندرويد للتطبيقات بقراءة يد التحكم هذه ما دام الوصول إلى الميكروفون متوقفًا في الجهاز كله، لأن فيها ميكروفونًا. فعّله وحاول مرة أخرى.
+Not turned on: the app needs Android's permission to read this controller.	لم يتم التفعيل: يحتاج التطبيق إلى إذن أندرويد لقراءة يد التحكم هذه.
+The controller gave no data over the cable, so Android has it again, without motion.	لم ترسل يد التحكم بيانات عبر الكابل، فعادت إلى أندرويد دون حركة.
+To play with this controller's motion over the cable, turn it on again in Controllers.	للعب بحركة يد التحكم هذه عبر الكابل، فعّلها مرة أخرى في صفحة أيدي التحكم.
+USB motion test	اختبار الحركة عبر USB
+Test app only. Lay the controller flat and still	في تطبيق الاختبار فقط. ضع يد التحكم مستوية وثابتة
+# Controllers page and Players window: lines made from parts, whole (controllers.PadText)
+Player {}: {}, for every game	اللاعب {}: {}، لكل الألعاب
+Player {}, no controller	اللاعب {}، لا توجد يد تحكم
+Player {}, {}	اللاعب {}، {}
+5 connected	5 متصلة
+6 connected	6 متصلة
+7 connected	7 متصلة
+8 connected	8 متصلة
+2 connected: {} is player 1, {} is player 2	2 متصلتان: {} للاعب 1، {} للاعب 2
+3 connected: {} is player 1, {} is player 2, {} is player 3	3 متصلة: {} للاعب 1، {} للاعب 2، {} للاعب 3
+Battery {} %	البطارية {} %
+Battery {} %. The other one connected shares these settings.	البطارية {} %. الأخرى المتصلة تشارك هذه الإعدادات.
+Battery {} %. The others connected share these settings.	البطارية {} %. الأخريات المتصلة تشارك هذه الإعدادات.
+Nintendo: A on the right, found by the set-up	Nintendo: زر A على اليمين، عُثر عليه في الإعداد
+Nintendo: A on the right, as labelled	Nintendo: زر A على اليمين، حسب طراز يد التحكم
+Xbox: A at the bottom, found by the set-up	Xbox: زر A في الأسفل، عُثر عليه في الإعداد
+Xbox: A at the bottom, as labelled	Xbox: زر A في الأسفل، حسب طراز يد التحكم
+PlayStation: symbols, found by the set-up	PlayStation: رموز، عُثر عليه في الإعداد
+PlayStation: symbols, as labelled	PlayStation: رموز، حسب طراز يد التحكم
+Nintendo layout, found by the set-up	تخطيط Nintendo، عُثر عليه في الإعداد
+Nintendo layout, as labelled	تخطيط Nintendo، حسب طراز يد التحكم
+Xbox layout, A is the button labelled A	تخطيط Xbox، A هو الزر المكتوب عليه A
+PlayStation layout, A is the bottom button	تخطيط PlayStation، A هو الزر السفلي
+Xbox layout, A is the right button, as on a Switch	تخطيط Xbox، A هو الزر الأيمن كما في Switch
+PlayStation layout, A is the right button, as on a Switch	تخطيط PlayStation، A هو الزر الأيمن كما في Switch
+{}   Confirm in most games	{}   التأكيد في معظم الألعاب
+{}   Back	{}   رجوع
+{}   Left stick press	{}   ضغط العصا اليسرى
+{}   Right stick press	{}   ضغط العصا اليمنى
+{} is on no button	{} ليس على أي زر
+{} is the top button	{} هو الزر العلوي
+{} is the right button	{} هو الزر الأيمن
+{} is the bottom button	{} هو الزر السفلي
+{} is the left button	{} هو الزر الأيسر
+{}: D-pad left	{}: أزرار الاتجاهات: يسار
++ and −	+ و −
+Start and Select	Start و Select
+Menu and View	Menu و View
+Options and Create	Options و Create
+{} found, {} skipped	عُثر على {}، وتم تخطي {}
+Rumble yes, motion yes	الاهتزاز: نعم، الحركة: نعم
+Rumble yes, motion no	الاهتزاز: نعم، الحركة: لا
+Rumble no, motion yes	الاهتزاز: لا، الحركة: نعم
+Rumble no, motion no	الاهتزاز: لا، الحركة: لا
+Player {}. {} is ready.	اللاعب {}. {} جاهزة.
+Player {}. {} is ready. You can also play with touch.	اللاعب {}. {} جاهزة. يمكنك اللعب باللمس أيضًا.
+Player {}. Open. Press L and R together on a controller to join.	اللاعب {}. متاح. اضغط L و R معًا على يد تحكم للانضمام.
+Player {}. Open. Press L and R together on a controller to join, or play with touch.	اللاعب {}. متاح. اضغط L و R معًا على يد تحكم للانضمام، أو العب باللمس.
+Player {}. Needed. Open. Press L and R together on a controller to join.	اللاعب {}. مطلوب. متاح. اضغط L و R معًا على يد تحكم للانضمام.
+Player {}. Needed. Open. Press L and R together on a controller to join, or play with touch.	اللاعب {}. مطلوب. متاح. اضغط L و R معًا على يد تحكم للانضمام، أو العب باللمس.
+Player {}. Optional. Open. Press L and R together on a controller to join.	اللاعب {}. اختياري. متاح. اضغط L و R معًا على يد تحكم للانضمام.
+Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	اللاعب {}. اختياري. متاح. اضغط L و R معًا على يد تحكم للانضمام، أو العب باللمس.
+D-pad	أزرار الاتجاهات

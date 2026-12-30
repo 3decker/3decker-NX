@@ -4365,7 +4365,7 @@ static int tiled_wb_pipeline(void) {
         .bindingCount = 2, .pBindings = bindings};
     VkDescriptorSetLayout set;
     if (vk.vkCreateDescriptorSetLayout(V.dev, &di, NULL, &set)) return 0;
-    VkPushConstantRange push = {VK_SHADER_STAGE_COMPUTE_BIT, 0, 9 * sizeof(uint32_t)};
+    VkPushConstantRange push = {VK_SHADER_STAGE_COMPUTE_BIT, 0, 10 * sizeof(uint32_t)};
     VkPipelineLayoutCreateInfo li = {VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
         .setLayoutCount = 1, .pSetLayouts = &set, .pushConstantRangeCount = 1, .pPushConstantRanges = &push};
     VkResult rc = vk.vkCreatePipelineLayout(V.dev, &li, NULL, &g_tiled_wb_layout);
@@ -4410,7 +4410,7 @@ static int tiled_wb_record(VkCommandBuffer cb, vka_img *im, uint32_t levels) {
     if (dst_bytes > V.props.limits.maxStorageBufferRange) return 0;
 
     VkBufferImageCopy copies[32];
-    uint32_t geometry[32][9], count = 0;
+    uint32_t geometry[32][10], count = 0;
     VkDeviceSize size = 0;
     for (uint32_t lv = 0; lv < im->levels && lv < 32; lv++) {
         if (!(levels & (UINT32_C(1) << lv))) continue;
@@ -4428,7 +4428,7 @@ static int tiled_wb_record(VkCommandBuffer cb, vka_img *im, uint32_t levels) {
         copies[count] = (VkBufferImageCopy){size, pitch / bpb, 0,
             {VK_IMAGE_ASPECT_COLOR_BIT, lv, 0, 1}, {0, 0, 0}, {row / bpb, rows, 1}};
         uint32_t g[] = {size / 4, (dst_off - dst_base + base) / 4, row, pitch / 4, rows,
-                        gobs, th, bytes / 4, nvn_gob_switch2};
+                        gobs, th, bytes / 4, nvn_gob_switch2, 0};
         memcpy(geometry[count++], g, sizeof g);
         size += (VkDeviceSize)pitch * rows;
     }
@@ -4462,16 +4462,24 @@ static int tiled_wb_record(VkCommandBuffer cb, vka_img *im, uint32_t levels) {
     return 1;
 }
 
+// 3DECKER-NX: on for LEGO Star Wars: The Skywalker Saga, whose 4096x4096 DXT5 levels need one group more than the device's limit (reports #2200, #3606: "65536 workgroups, limit 65535")
+// and were left out of their storage; off for the others, as Peanuts has it
+static int b2t_3d(void) { return VKA_ENV("DM_VK_B2T_3D", !strcmp(DM_GAME_ID, "010042D00D900000")) != 0; }   // 3D copies for that game alone: a dispatch and two barriers a slice, for each such copy (hle_nvn.c b2t_need has the same rule)
+static int b2t_grid(void) { return VKA_ENV("DM_VK_B2T_GRID", !strcmp(DM_GAME_ID, "010042D00D900000")) != 0; }
+
 static void redo_add_locked(vka_img *im);
 // PEANUTS(upstream-candidate): LEGO CITY UNDERCOVER moves texture storage with GPU buffer copies (its heap defragmenter); a buffer -> texture copy's result was only in the VkImage, so the moved
 // bytes were stale and the texture made at the new address was uploaded from them (half noise, half black). On the Switch a copy into a texture writes its storage: here the copy's source
 // is packed into the level's block-linear storage by the compute shader of tiled_wb_record, recorded at the copy's place in the queue (a later copy out of the storage reads it right).
 // Whole levels of a 2D texture (any layer, block-compressed or not) in a CPU-accessible, placed, non-sparse pool; returns 1 when the storage was written, 0 when it was left (the copy stands
 // alone, as before). sbuf / soff: the copy's source in the placed memory, row: its row stride in bytes, span: the bytes it reads
+// 3DECKER-NX (after nxnative 3870fcc0, issue #1856, David / daviddiblasi): a 3D texture's copy too, a slice at a time: layer is then the slice. LEGO Star Wars: The Skywalker Saga fills
+// its BC6H light volumes with such copies, then moves their storage with buffer copies: the moved volumes held the pool's old bytes and what they light came out white
 int vka_tex_b2t_mirror(VkCommandBuffer cb, const vka_img *im, const tex_t *t, unsigned level, unsigned layer, const NVNcopyRegion *r, VkBuffer sbuf, VkDeviceSize soff, size_t row, size_t span) {
     static _Atomic int partial_log, skip_log;
     if (V.mali_staging || !VKA_ENV("DM_VK_B2T_MIRROR", 1)) return 0;
     // PEANUTS(upstream-candidate): why a copy was not mirrored: the first 16 skips, each with its reason and the values it was decided on (LEGO CITY UNDERCOVER: textures still black after the mirror)
+    if (t && t->d.target == NVN_TEXTURE_TARGET_3D && !b2t_3d()) return 0;
     #define B2T_SKIP(why, ...) do { if (atomic_fetch_add(&skip_log, 1) < 16) VLOG("buffer -> texture copy into serial %llu %ux%u format %#x level %u layer %u: not mirrored into its storage: " why, \
         (unsigned long long)(im ? im->serial : 0), im ? im->w : 0, im ? im->h : 0, t ? t->d.format : 0, level, layer, ##__VA_ARGS__); return 0; } while (0)
     if (!V.push_desc) B2T_SKIP("no push descriptors");
@@ -4481,13 +4489,14 @@ int vka_tex_b2t_mirror(VkCommandBuffer cb, const vka_img *im, const tex_t *t, un
     if (im->samples > 1 || im->f.kind >= 3) B2T_SKIP("samples %u, format kind %d", (unsigned)im->samples, (int)im->f.kind);
     unsigned flags = t->d.flags, pf = 0; int sparse = 0;
     if (flags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET | NVN_TEXTURE_FLAGS_SPARSE | NVN_TEXTURE_FLAGS_COMPRESSIBLE | NVN_TEXTURE_FLAGS_IMAGE)) B2T_SKIP("texture flags %#x", flags);
-    if (t->d.target != NVN_TEXTURE_TARGET_2D && t->d.target != NVN_TEXTURE_TARGET_2D_ARRAY && t->d.target != NVN_TEXTURE_TARGET_CUBEMAP && t->d.target != NVN_TEXTURE_TARGET_CUBEMAP_ARRAY) B2T_SKIP("target %d", (int)t->d.target);   // PEANUTS(upstream-candidate): a cube map is layered 2D (nvn_deswizzle_geom gives each face its base)
+    if (t->d.target != NVN_TEXTURE_TARGET_2D && t->d.target != NVN_TEXTURE_TARGET_2D_ARRAY && t->d.target != NVN_TEXTURE_TARGET_CUBEMAP && t->d.target != NVN_TEXTURE_TARGET_CUBEMAP_ARRAY && t->d.target != NVN_TEXTURE_TARGET_3D) B2T_SKIP("target %d", (int)t->d.target);   // PEANUTS(upstream-candidate): a cube map is layered 2D (nvn_deswizzle_geom gives each face its base)
     if (level >= t->d.levels) B2T_SKIP("level %u of %u", level, (unsigned)t->d.levels);
     { uint64_t live = im->pgen ? nvn_pool_live(im->pool, &pf, &sparse) : 0;
       if (!im->pgen || live != im->pgen || sparse || (pf & (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS | NVN_MEMORY_POOL_FLAGS_VIRTUAL))) B2T_SKIP("pool: image pgen %llu live %llu sparse %d pool flags %#x", (unsigned long long)im->pgen, (unsigned long long)live, sparse, pf); }
     uint32_t row_bytes, rows, slices, bpb; uint64_t base; unsigned th, td;
-    int grc = nvn_deswizzle_geom(&t->d, level, layer, &row_bytes, &rows, &slices, &base, &th, &td, &bpb);
-    if (grc || td || slices != 1 || bpb != im->f.bpb || base % 4 || !bpb) B2T_SKIP("geometry: rc %d td %u slices %u bpb %u (image %u) base %#llx", grc, td, slices, bpb, (unsigned)im->f.bpb, (unsigned long long)base);
+    int is3d = t->d.target == NVN_TEXTURE_TARGET_3D;
+    int grc = nvn_deswizzle_geom(&t->d, level, is3d ? 0 : layer, &row_bytes, &rows, &slices, &base, &th, &td, &bpb);
+    if (grc || (is3d ? layer >= slices : td || slices != 1) || bpb != im->f.bpb || base % 4 || !bpb) B2T_SKIP("geometry: rc %d td %u slices %u bpb %u (image %u) base %#llx", grc, td, slices, bpb, (unsigned)im->f.bpb, (unsigned long long)base);
     int bw = im->f.bw ? im->f.bw : 1, bh = im->f.bh ? im->f.bh : 1;
     uint32_t wb = (uint32_t)((r->width + bw - 1) / bw) * bpb, hb = (uint32_t)((r->height + bh - 1) / bh);
     if (r->xoffset || r->yoffset || wb != row_bytes || hb != rows) {   // a part of the level: the shader packs whole levels only
@@ -4496,7 +4505,12 @@ int vka_tex_b2t_mirror(VkCommandBuffer cb, const vka_img *im, const tex_t *t, un
         return 0;
     }
     uint32_t gobs = nvn_tex_level_gobs(&t->d, level);
-    uint64_t bytes = (uint64_t)gobs * ((rows + (8u << th) - 1) >> (3 + th)) * (512u << th), groups = (bytes / 4 + 63) / 64;
+    uint64_t bytes = (uint64_t)gobs * ((rows + (8u << th) - 1) >> (3 + th)) * (512u << th), groups = (bytes / 4 + 63) / 64, words = bytes / 4;
+    if (is3d && bytes) {   // the slice's place in the level: its pieces are a block apart, a block being 2^td slices deep (nvn_bl_offset)
+        uint64_t piece = 512u << th;
+        base += (uint64_t)(layer >> td) * (bytes << td) + (uint64_t)(layer & ((1u << td) - 1)) * piece;
+        bytes = ((bytes / piece - 1) << td) * piece + piece;
+    }
     if (!gobs) B2T_SKIP("no GOBs");
     if (row % 4 || row < row_bytes || row_bytes % 4 || soff % 4) B2T_SKIP("source: row %zu (level row %u), source offset %#llx", row, row_bytes, (unsigned long long)soff);
     if (base + bytes > t->L.size) B2T_SKIP("level storage %#llx + %#llx beyond the texture's %#llx", (unsigned long long)base, (unsigned long long)bytes, (unsigned long long)t->L.size);
@@ -4504,7 +4518,7 @@ int vka_tex_b2t_mirror(VkCommandBuffer cb, const vka_img *im, const tex_t *t, un
     uint32_t max_x = V.props.limits.maxComputeWorkGroupCount[0];
     uint32_t gx = (uint32_t)groups, gy = 1;
     if (groups > max_x) {
-        if (!VKA_ENV("DM_VK_B2T_GRID", 0)) B2T_SKIP("%llu workgroups, limit %u", (unsigned long long)groups, max_x);
+        if (!b2t_grid()) B2T_SKIP("%llu workgroups, limit %u", (unsigned long long)groups, max_x);
         if (!vka_mirror_grid(groups, max_x, V.props.limits.maxComputeWorkGroupCount[1], &gx, &gy))
             B2T_SKIP("%llu workgroups exceed the dispatch grid", (unsigned long long)groups);
     }
@@ -4520,7 +4534,7 @@ int vka_tex_b2t_mirror(VkCommandBuffer cb, const vka_img *im, const tex_t *t, un
     VkWriteDescriptorSet writes[2];
     for (uint32_t i = 0; i < 2; i++)
         writes[i] = (VkWriteDescriptorSet){VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstBinding = i, .descriptorCount = 1, .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, .pBufferInfo = &buffers[i]};
-    uint32_t g[] = {(uint32_t)((so - src_base) / 4), (uint32_t)((dst_off - dst_base) / 4), row_bytes, (uint32_t)(row / 4), rows, gobs, th, (uint32_t)(bytes / 4), (uint32_t)nvn_gob_switch2};
+    uint32_t g[] = {(uint32_t)((so - src_base) / 4), (uint32_t)((dst_off - dst_base) / 4), row_bytes, (uint32_t)(row / 4), rows, gobs, th, (uint32_t)words, (uint32_t)nvn_gob_switch2, is3d ? td : 0};
     vk.vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_tiled_wb_pipe);
     vk.vkCmdPushDescriptorSetKHR(cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_tiled_wb_layout, 0, 2, writes);
     vk.vkCmdPushConstants(cb, g_tiled_wb_layout, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof g, g);

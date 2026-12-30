@@ -44,6 +44,7 @@ final class ExitRequest {
     }
 
     private static void ask() {
+        UsbPad.letGo();   // 3DECKER-NX: a controller read over USB goes back to Android before the process ends
         try {
             Native.EVENTS.settle(HostEvents.SETTLE_MS);   // the screen's own events first: what the background step saves is saved before the end
             int r = Native.requestExit(TIMEOUT_MS);

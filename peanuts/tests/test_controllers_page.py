@@ -49,7 +49,7 @@ class Source(unittest.TestCase):
         self.assertIn('if (!isFinishing() && !isChangingConfigurations()) PadPrefs.pageLeft(this);', PAGE.read_text(encoding='utf-8'),
                       'the page says when it went to the background (the game runs in another process)')
         prefs = (CTL / 'PadPrefs.java').read_text(encoding='utf-8')
-        self.assertIn('&& (by == null || by.equals(own))) s = p.getString(what + sent, null);', prefs,
+        self.assertIn('&& (by == null || by.equals(own))) s = file.apply(what + sent);', (CTL / 'PadSetup.java').read_text(encoding='utf-8'),
                       "a re-sent copy's change goes to the model that came direct last, not to every model of its name")
 
     def test_menus_take_each_controllers_own_a_and_b(self):
@@ -114,7 +114,7 @@ class Source(unittest.TestCase):
         self.assertIn('nxin_map_over(&g_setup[i].map, pad_map(), &own);', host)
 
     def test_texts(self):
-        for f in (PAGE, CTL / 'PadSetup.java', CTL / 'SetupSteps.java', CTL / 'PadPrefs.java'):
+        for f in (PAGE, CTL / 'PadText.java', CTL / 'PadSetup.java', CTL / 'SetupSteps.java', CTL / 'PadPrefs.java'):
             for s in re.findall(r'"((?:[^"\\]|\\.)*)"', f.read_text(encoding='utf-8')):
                 for bad in ('\u2014', '\u2013', '\u00b7', ' \u2022 ', '...', '\u2026', '!', 'Oops', "Let's"):
                     self.assertNotIn(bad, s, f'{f.name}: "{s}" (UI-RULES.md)')
@@ -124,7 +124,7 @@ class Source(unittest.TestCase):
 class Jvm(unittest.TestCase):
     def test_plain_parts(self):
         with tempfile.TemporaryDirectory() as d:
-            files = [CTL / 'PadKind.java', CTL / 'PadSetup.java', CTL / 'SetupSteps.java', CTL / 'ZAxes.java', APP / 'jvmtest/java/dev/peanuts/controllers/ControllerPageJvmTest.java']
+            files = [CTL / 'PadText.java', CTL / 'PadKind.java', CTL / 'PadSetup.java', CTL / 'SetupSteps.java', CTL / 'ZAxes.java', APP / 'jvmtest/java/dev/peanuts/controllers/ControllerPageJvmTest.java']
             c = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d] + [str(f) for f in files], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
             r = javarun.run(['java', '-cp', d, 'dev.peanuts.controllers.ControllerPageJvmTest'], capture_output=True, text=True)

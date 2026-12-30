@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	controles
+status	en prueba
+tier	todas
+es	Controles: un mando tipo PS4 o PS5 debería salir con su propio nombre y ya no como «Wireless Controller Touchpad». La configuración que ya tenía guardada se conserva. En prueba.
+pt	Controles: um controle tipo PS4 ou PS5 deve aparecer com o próprio nome e não mais como "Wireless Controller Touchpad". A configuração que já estava salva continua valendo. Em teste.
+en	Controllers: a PS4 or PS5 type controller should show its own name, no longer "Wireless Controller Touchpad". The set-up already saved for it is kept. Being tested.
+source	PadText.name, PadSetup.kept and keep, PadPrefs, N64PadUi; PadTextJvmTest; seen in a player's photo of a Xiaomi Pad 6, not run with a controller

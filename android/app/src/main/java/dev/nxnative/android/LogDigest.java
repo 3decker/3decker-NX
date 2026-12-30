@@ -182,7 +182,7 @@ final class LogDigest {
     // a crash in a host function the game called (with the crash's own addr=null): a null the game passed on, as a failed allocation's (the tool's A32_HOSTCALL_RX)
     private static final Pattern A32_HOSTCALL_RX = Pattern.compile("^\\[dm\\] a32: the crash is in a host function the game called", FLAGS);
     // 3DECKER-NX: the run's game version is none of the profile's builds (RunVersions.unlisted; the tool's UNLISTED_RX)
-    private static final Pattern UNLISTED_RX = Pattern.compile("^\\[nxlaunch\\] version not supported: runs ([^\";]+); this app supports ([^\"]+)$", FLAGS);
+    private static final Pattern UNLISTED_RX = Pattern.compile("^(?:\\[nxlaunch\\] ){1,2}version not supported: runs ([^\";]+); this app supports ([^\"]+)$", FLAGS);
     private static final Pattern SYM_RX = Pattern.compile("^([^+\\s]+)\\+0x[0-9a-f]+$", FLAGS);
     private static final Pattern GAME_NAME = Pattern.compile("^(?:main|sdk|subsdk\\d*|rtld)$", FLAGS);
     static final Pattern HOST_LIB = Pattern.compile("nxhost|nxlaunch|dmhost|^Java_|^JNI_", FLAGS);
@@ -295,7 +295,7 @@ final class LogDigest {
 
     /** The lines a crash's facts need: the guest address space, the modules (the game's, a mod's) and the readiness check's result */
     void context(String line) {
-        if (line.startsWith("[nxlaunch] version not supported: ")) {
+        if (line.startsWith("[nxlaunch] [nxlaunch] version not supported: ") || line.startsWith("[nxlaunch] version not supported: ")) {   // (Native.note adds a prefix to the line's own)
             Matcher u = UNLISTED_RX.matcher(line);
             if (u.find()) unlisted = "version=\"" + u.group(1) + "\" supported=\"" + u.group(2) + "\" ";
             return;
