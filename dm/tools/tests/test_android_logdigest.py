@@ -411,7 +411,8 @@ class Packaging(unittest.TestCase):
         src = (JAVA_DIR / 'LogDigest.java').read_text(encoding='utf-8')
         self.assertIn('RULES_ASSET = "digest/log_rules.tsv", NOISE_ASSET = "digest/log_noise.tsv"', src)
         self.assertIn('ASSET = "digest/errors.tsv"', (JAVA_DIR / 'Errors.java').read_text(encoding='utf-8'))
-        copies = [p for p in [*(REPO / 'android').rglob('log_*.tsv'), *(REPO / 'android').rglob('errors.tsv')] if 'build' not in p.relative_to(REPO / 'android').parts]
+        copies = [p for p in [*(REPO / 'android').rglob('log_*.tsv'), *(REPO / 'android').rglob('errors.tsv')] if 'build' not in p.relative_to(REPO / 'android').parts
+                  and REPO / 'android/s2lib/src/main/assets/s2' not in p.parents]   # 3DECKER-NX: nor the assets import_s2.py makes there for a build (not in git)
         self.assertEqual(copies, [], 'a hand copy of a digest table in android/')
 
     def test_docs_base_is_this_projects_repository(self):   # 3DECKER-NX: the notice's links open this project's own repository, where the updater looks too
