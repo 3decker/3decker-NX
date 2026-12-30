@@ -113,7 +113,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('IconCache.put(x.titleId, b); landed(x.titleId, b);', scan, 'on the Home that shows now, not on the one that began the scan')
         self.assertIn('LibraryScanner.iconFromBuild(a, x.titleId, g.getPath())', method(self.lib, 'private static File coverFile('), "a game folder's own icon, as its page shows it")
         self.assertIn('HomeFront.coverLanded(id, b);', method(self.lib, 'private static void landed('))
-        self.assertIn('if (scanning) scanNext = true; else scan();', self.lib, 'keys or a folder that come while a scan runs get a scan of their own')
+        self.assertIn('if (scanning) { scanNext = true; return; }', scan, 'keys or a folder that come while a scan runs get a scan of their own')
         all_games = (REPO / 'android/app/src/main/java/dev/nxnative/android/AllGamesActivity.java').read_text(encoding='utf-8')
         self.assertIn('GameMeta.iconNow(new java.io.File(g.game))', method(all_games, 'static Bitmap s2Picture('), "a Switch 2 game's own icon")
 

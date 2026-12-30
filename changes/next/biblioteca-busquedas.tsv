@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Un juego recién preparado o añadido ya no debería faltar en Inicio cuando coincide con otra búsqueda o al plegar el teléfono. En prueba.
+pt	Um jogo recém-preparado ou adicionado não deve mais faltar no Início quando coincide com outra busca ou ao dobrar o telefone. Em teste.
+en	A game just prepared or added should no longer be missing on Home when another search was running or you folded the phone. Being tested.
+source	peanuts-native #4188; test_library_scans.py

@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Al dar el permiso de archivos, la app lee tus carpetas sola: los juegos aparecen sin tocar nada más. En prueba.
+pt	Ao dar a permissão de arquivos, o app lê suas pastas sozinho: os jogos aparecem sem tocar em mais nada. Em teste.
+en	Once you allow file access, the app reads your folders by itself: games show up without a Rescan. Being tested.
+source	peanuts-native #4178; test_library_scans.py
