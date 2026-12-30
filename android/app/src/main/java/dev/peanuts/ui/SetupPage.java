@@ -46,6 +46,7 @@ final class SetupPage {
     static final int WIDE_DP = 600;
 
     private static Activity owner;
+    private static java.lang.ref.WeakReference<View> add = new java.lang.ref.WeakReference<>(null);   // 3DECKER-NX: Home's floating Add game
     private static LinearLayout root;          // the page in Home's box: the peanut's stage and the step, kept for the whole setup
     private static LinearLayout page;          // the step's own views beside (under) the stage: the one part built again, when what it shows changed
     private static FrameLayout tile;           // the peanut's round tile
@@ -362,8 +363,21 @@ final class SetupPage {
         if (dev.nxnative.android.Compat.allFiles() != drawnWithAccess || current(a) == Step.DRIVER) Library.changed(a);   // 3DECKER-NX: back from the driver page   // back from Android's All files access page: the step without its access chip, and a scan
     }
 
+    /** 3DECKER-NX: Home made its floating Add game (after the page: the setup may show already) */
+    static void addButton(Activity a, View v) {
+        add = new java.lang.ref.WeakReference<>(v);
+        plus(needed(a));
+    }
+
+    /** 3DECKER-NX: Add game stands over the setup's own buttons: hidden with it, except while Home shows another console's games, whose setup this is not */
+    static void plus(boolean setup) {
+        View v = add.get();
+        if (v != null) v.setVisibility(setup && !dev.nxnative.android.HomeFront.elsewhere() ? View.GONE : View.VISIBLE);
+    }
+
     /** Home's header and upstream's file access card (what stands before the box) hidden for the setup, shown again after it */
     private static void chrome(LinearLayout box, boolean show) {
+        plus(!show);   // 3DECKER-NX
         if (!(box.getParent() instanceof ViewGroup)) return;
         ViewGroup p = (ViewGroup) box.getParent();
         int at = p.indexOfChild(box);

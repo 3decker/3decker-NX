@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	El botón de agregar juego ya no debería tapar los botones de la configuración inicial. En prueba.
+pt	O botão de adicionar jogo não deve mais cobrir os botões da configuração inicial. Em teste.
+en	The Add game button should no longer cover the buttons of the first setup. Being tested.
+source	SetupPage.plus; test_setup_steps.py

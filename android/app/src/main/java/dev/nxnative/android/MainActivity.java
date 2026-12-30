@@ -406,6 +406,7 @@ public final class MainActivity extends Activity {
         b.setClickable(true);
         b.setFocusable(true);
         b.setOnClickListener(v -> { if (front == null || !front.add()) addGame(); });   // 3DECKER-NX: to the console Home shows
+        dev.peanuts.ui.Library.addButton(this, b);   // 3DECKER-NX: not over the first-run setup's own buttons
         return b;
     }
 

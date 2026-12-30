@@ -1019,6 +1019,9 @@ public final class Library {
     static Library of(Activity a) { return current != null && current.a == a ? current : null; }
     static Library now() { return current; }
 
+    /** 3DECKER-NX: Home's floating Add game: hidden while the first-run setup shows (it stood over Allow access, Continue and Get the driver), back after it */
+    public static void addButton(Activity a, View v) { SetupPage.addButton(a, v); }
+
     // ---- 3DECKER-NX: Home's Consoles sheet (dev.nxnative.android.ConsolesSheet): the Switch 1 card's numbers and Continue ----
 
     /** Home's games as its tabs count them: {all, ready} (a game being built is in all, not in ready); null while Home's library is not on a's screen */
@@ -3300,6 +3303,7 @@ public final class Library {
 
     /** 3DECKER-NX: Home's front shows this console's games or another's: the buttons that act on them come or go */
     public static void toolsAgain(Activity a) {
+        SetupPage.plus(SetupPage.needed(a));   // 3DECKER-NX: Add game belongs to the console Home shows
         Library l = current;
         if (l == null || l.a != a || l.toolRows == null) return;
         l.tools(l.toolRows, l.toolGames);
