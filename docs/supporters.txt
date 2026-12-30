@@ -1,0 +1,7 @@
+# The people who donated on 3decker's Ko-fi AND said yes to having their name here. One name on each line, exactly as they chose it.
+#
+# The rule: no name without that person's own yes. Never an amount, an e-mail, a payment detail or anything else about them. If they ask to be taken out, delete the
+# line. Write only the name: a note about the person would be public too.
+#
+# After a change:  python -I tools/release/supporters.py write
+# It writes README.md's Supporters part and the app's list (Settings > About > Licenses). Without names, neither shows anything.

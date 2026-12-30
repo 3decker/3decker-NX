@@ -677,6 +677,12 @@ public final class Lang {
         x.setSpan(new Made(), 0, x.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
         return x;
     }
+    /** 3DECKER-NX: a person's name: never looked up, so one that is also a word of the app stays as its owner wrote it */
+    static CharSequence name(String s) {
+        android.text.SpannableString x = new android.text.SpannableString(s);
+        x.setSpan(new Made(), 0, x.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
+        return x;
+    }
     private static final class Made extends android.text.style.CharacterStyle { @Override public void updateDrawState(android.text.TextPaint p) { /* the mark alone */ } }
 
     /** Text with a style or a link in it; a selectable text's own selection marks are not a style */
