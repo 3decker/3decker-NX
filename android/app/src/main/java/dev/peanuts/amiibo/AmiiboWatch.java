@@ -256,9 +256,6 @@ public final class AmiiboWatch {
 
     // ---- keys ----
 
-    /** The card or the show is up and has the controller */
-    public static boolean up() { return show != null || card != null && !card.leaving(); }
-
     /**
      * InGamePanel.backKey and menuKey: the card's A, B, left and right, and any button that skips the show; true when taken. A held key's repeats (Android sends
      * its DOWN again and again) and its release go with its press: the card's also after it closed, and the game's stay the game's when the card comes

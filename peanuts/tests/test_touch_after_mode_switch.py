@@ -55,6 +55,8 @@ void crash_dump_now(const char *why) { (void)why; }
 void diag_flush_repeats(int force) { (void)force; }   // these four are weak in hle_oe.c, which not every linker takes undefined
 void hlecount_flush(void) {}
 void dm_cheats_exit(void) {}
+void dm_state_ctl(int load, const char *path) { (void)load; (void)path; }
+int dm_guest_pause_asked(void) { return 0; }
 void plat_after_ns(uint64_t ns, void (*fn)(void *), void *arg) { (void)ns; (void)fn; (void)arg; }
 int plat_sort_stable(void *b, size_t n, size_t size, int (*cmp)(const void *, const void *)) { qsort(b, n, size, cmp); return 0; }
 

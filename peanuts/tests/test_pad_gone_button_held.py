@@ -37,6 +37,7 @@ void dm_pad_set_player(int p, uint64_t b, int32_t lx, int32_t ly, int32_t rx, in
 void dm_pad_usable_callback(void (*fn)(void)) {}
 void dm_pad_assign_callback(void (*fn)(int, int, int)) {}
 void dm_motion_clear(int p) {}
+void dm_motion_tilt(int p, float a) {}
 void dm_input_set(uint64_t b, int32_t lx, int32_t ly, int32_t rx, int32_t ry) {}
 void dm_touch_set(const dm_touch *t, int n) {}
 uint64_t now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000000000ull + t.tv_nsec; }
