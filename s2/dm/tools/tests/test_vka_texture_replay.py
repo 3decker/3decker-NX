@@ -561,6 +561,8 @@ static vka_img *g_live[]={&im0,&im1};
 #include "vka_wbfollow.h"
 #define img_pool_dead(im) (visited++,dead)
 static _Atomic int g_tgen;
+static int g_scan_on; static uint64_t g_scan_part[5];
+#define SCAN_UP(call) call
 static void memo_flush(void) { g_tgen++; }
 static int g_rebase;
 static unsigned common=2;

@@ -615,7 +615,7 @@ static int init_once(void) {
     if (pdr.driverID == VK_DRIVER_ID_MESA_TURNIP && (getenv("TU_DEBUG") || getenv("DM_VK_TU_SYSMEM")))   // (what Turnip got: Fast FP16 shader math, the option or a line of the player's)
         VLOG("%sTU_DEBUG=%s", getenv("DM_VK_TU_SYSMEM") ? "DM_VK_TU_SYSMEM: " : "", getenv("TU_DEBUG") ? getenv("TU_DEBUG") : "(unset)");
     V.sysmem_cache = pdr.driverID == VK_DRIVER_ID_MESA_TURNIP && strstr(pdr.driverInfo, "[tu-sysmem-v1]");
-    V.descriptor_join = VKA_ENV("DM_VK_IMG_SAMP_MEMO", 0);
+    V.descriptor_join = VKA_ENV("DM_VK_IMG_SAMP_MEMO", 0) || VKA_ENV("DM_VK_BIND_SLOTS", 0);   // 3DECKER-NX: the slots are filled from that memo alone (vka_slot_img_samp); without it they never held anything
     V.ub_join = VKA_ENV("DM_VK_UB_JOIN", 0);
     V.ub_shadows = VKA_ENV("DM_VK_UB_SHADOWS", 0);
     V.replay_hot = VKA_ENV("DM_VK_REPLAY_HOT", 1);

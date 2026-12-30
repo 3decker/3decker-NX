@@ -55,7 +55,7 @@ static uint64_t g_last, g_done; static struct { uint64_t f; vka_img *im; } A[819
 static VkImageView GPU[3][N]; static uint8_t dead[NV], idead[NV]; static VkImage vimg[NV], nexti; static VkImageView freev[NV]; static int nfree; static VkImageView nextv = 2;
 static void img_destroy(void *a); static void vka_after(uint64_t f, void (*fn)(void *), void *a); static void img_retired(void *a) { img_destroy(a); }
 #define vka_retire vka_after
-static void memo_flush(void) {} static int g_scoped; static int g_pool_refresh = 1; static uint64_t g_pool_last_read; static uint64_t g_atlas_bytes;
+static void memo_flush(void) {} static int g_scoped; static int join_scoped(void) { return 0; } static int g_pool_refresh = 1; static uint64_t g_pool_last_read; static uint64_t g_atlas_bytes;
 static uint64_t vka_rp_prep_fence(void) { return 0; }
 static uint64_t vka_fence_last(void) { return g_last; }
 static uint64_t vka_done(void) { return g_done; }

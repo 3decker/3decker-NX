@@ -38,6 +38,7 @@
 #include "vka_used.h"
 #include <math.h>
 #include <stdio.h>
+#include <sched.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <time.h>
@@ -46,6 +47,7 @@ uint64_t vka_mem_gen(void);   // vka_mem.c
 
 static VkCommandBuffer g_cb; static unsigned g_slot; static int g_prof, g_dyn_filter = 1, g_pass_keep = 1, g_vb_filter = 1;   // g_prof: this draw is timed (vka_draw)
 extern int vka_samp_filter;   // set at device initialization
+static int g_pq_on;   // DM_VK_PACE_PARTS, below
 static int g_prof_all, g_prof_every;   // DM_VK_PROF: every draw timed; the pace line's sample (DM_VK_PACE_PROF): one draw in g_prof_every
 static int g_vin_skip = 1;             // DM_VK_VIN_SKIP (vin_build_kept)
 // 3DECKER-NX: DM_VK_VIN_KEEP (live from the next submission, default 0; Turnip only): the vertex input state is not set again only because a pipeline was bound. Vulkan does not
@@ -442,6 +444,7 @@ void vka_draw_sub_begin(VkCommandBuffer cb, unsigned slot) {
     { void vka_mem_rec_thread(void); vka_mem_rec_thread(); }   // the address lookups' cache outside TLS for the recording thread (vka_mem.c)
     drv_memo_reset();   // the last submission's scratch spans go with its fence
     short_reset();   // 3DECKER-NX: and the copies of ranges cut at their memory's end
+    g_pq_on = VKA_ENV("DM_VK_PACE_PARTS", 0) != 0;
     g_prof_all = VKA_ENV("DM_VK_PROF", 0) != 0; g_prof = g_prof_all; g_prof_every = VKA_ENV("DM_VK_PACE_LOG", 5000) > 0 ? VKA_ENV("DM_VK_PACE_PROF", 16) : 0; g_dyn_filter = VKA_ENV("DM_VK_DYN_FILTER", 1); g_pass_keep = VKA_ENV("DM_VK_PASS_KEEP", 1); g_vb_filter = VKA_ENV("DM_VK_VB_FILTER", 1); g_inst_on = VKA_ENV("DM_VK_INSTANCE", 0) && inst_device_ok();   // live: from this submission
     static uint32_t settings_gen;
     uint32_t gen = atomic_load_explicit(&vka_env_gen, memory_order_acquire);
@@ -2453,6 +2456,9 @@ VkImageView placeholder(uint8_t dim, int storage) {
 // Where a draw's CPU time goes: the virtual counter at each phase boundary of vka_draw, in the draws timed (every draw with DM_VK_PROF=1, logged with the replay statistics;
 // else one in DM_VK_PACE_PROF for the pace line). Cumulative; each reader keeps its own last reading. g_pt_n: draws timed, g_pt_tot: their whole time
 static uint64_t g_pt_last, g_pt[9], g_ps[6], g_pt_n, g_pt_tot; static int g_pt_ph;
+// DM_VK_PACE_PARTS (3DECKER-NX; live, off): in the timed draws, "images+pass+key" cut in five (images first used, what ends the open pass, the pass, the texture classes; the
+// key is the rest) and the core each was recorded on. Cumulative, as above
+static uint64_t g_pq_last, g_pq[4], g_pq_n, g_pq_core[16];
 static inline uint64_t cntvct(void) { uint64_t v; __asm__ volatile("mrs %0, cntvct_el0" : "=r"(v)); return v; }
 // ---------- Set 0 from the walk ----------
 typedef struct { VkWriteDescriptorSet w[512]; VkDescriptorBufferInfo bi[512]; VkDescriptorImageInfo ii[512]; VkBufferView bv[512]; uint64_t ad[512]; uint8_t dim[512]; uint32_t n; } writes_t;   // ad: a guest buffer's address (0 = other); dim: the shape the shader declares (set_no_nulls)
@@ -4160,6 +4166,7 @@ static void ib_restart(VkIndexType it, uint32_t cut) {
     ib_cut = key;
 }
 #endif
+#define PQ(i) do { if (__builtin_expect(g_prof & g_pq_on, 0)) { uint64_t t_ = cntvct(); if ((i) >= 0) g_pq[(i) >= 0 ? (i) : 0] += t_ - g_pq_last; g_pq_last = t_; } } while (0)   // -1 starts
 #define PT(i) do { if (g_prof) { uint64_t t_ = cntvct(); if ((i) > 0 && g_pt_ph == (i) - 1) g_pt[(i) > 0 ? (i) - 1 : 0] += t_ - g_pt_last; g_pt_last = t_; g_pt_ph = (i); } } while (0)
 // ---------- Instanced runs (DM_VK_INSTANCE) ----------
 // Donkey Kong Bananza draws many objects as runs of draws that repeat one mesh (the same pipeline, index range, base vertex and vertex streams) and differ only in where one
@@ -4372,6 +4379,18 @@ void vka_draw_pace(char *b, size_t n, double *draw_us) {
     if (sh + sm && o < n) o += (size_t)snprintf(b + o, n - o, "%stextures kept from the draw before %.0f %% (DM_VK_BIND_SLOTS)", o ? "; " : "", 100.0 * sh / (double)(sh + sm));
     if (o < n) o += (size_t)snprintf(b + o, n - o, "%svertex input kept %.0f %% (DM_VK_VIN_SKIP), vertex buffers kept %.0f %%, driver segments %.0f %% by their inputs (DM_VK_DRV_STAMP) of %.0f %% bound again",
                                       o ? "; " : "", vk + vb ? 100.0 * vk / (double)(vk + vb) : 0.0, bk + bb ? 100.0 * bk / (double)(bk + bb) : 0.0, dh ? 100.0 * ds / (double)dh : 0.0, dh + dm ? 100.0 * dh / (double)(dh + dm) : 0.0);
+}
+// The timed draws since the last reading, for DM_VK_PACE_PARTS' line (vka_perf.c pace_parts): 0 = none
+int vka_draw_parts(char *b, size_t n) {
+    static uint64_t q0[4], n0, c0[16]; uint64_t q[4], dn = g_pq_n - n0; size_t o = 0; n0 = g_pq_n;
+    static const char *const nm[4] = {"images first used", "what ends the open pass", "pass", "texture classes"};
+    for (int i = 0; i < 4; i++) { q[i] = g_pq[i] - q0[i]; q0[i] = g_pq[i]; }
+    if (n) b[0] = 0;
+    for (int i = 0; i < 4 && dn && o < n; i++) o += (size_t)snprintf(b + o, n - o, "%s%s %.2f", i ? ", " : "", nm[i], (double)q[i] * tick_us() / (double)dn);
+    if (dn && o < n) o += (size_t)snprintf(b + o, n - o, " us (the timed draws, on core");
+    for (int c = 0, first = 1; c < 16; c++) { uint64_t k = g_pq_core[c] - c0[c]; c0[c] = g_pq_core[c]; if (dn && k && o < n) { o += (size_t)snprintf(b + o, n - o, "%s %d %.0f %%", first ? "" : ",", c, 100.0 * (double)k / (double)dn); first = 0; } }
+    if (dn && o < n) snprintf(b + o, n - o, ")");
+    return dn != 0;
 }
 static int vegetation_cut_p(const vka_dstate *d, vka_shader *const *sh);   // (below; the look-ahead of vka_memu_draw.inc asks it for the draws it prepares)
 static VkRect2D exclusive_rect(const p_exclusive *box, unsigned half) {
@@ -4720,6 +4739,7 @@ void vka_draw(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_scissor *sc
     tick = 0; g_prof = 1; g_pt_ph = -1;
     uint64_t t0 = cntvct();
     draw_body(d, rt, has_rt, sc, has_sc, dw, di);
+    if (__builtin_expect(g_pq_on, 0)) { int c = sched_getcpu(); g_pq_n++; if (c >= 0 && c < 16) g_pq_core[c]++; }
     g_pt_tot += cntvct() - t0; g_pt_n++; g_prof = g_prof_all;
 }
 // Any of the shaders may write memory, by their bindings alone (no walk)
@@ -5442,11 +5462,13 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
                 VLOG("bindings of draw %016llx stage %d: binding %u elem %u what %u desc %u dim %#x flags %#x tid %d sid %d addr %#llx size %#llx %s", (unsigned long long)sh[st]->key, st,
                      x->binding, x->elem, x->what, x->desc, x->dim, x->flags, x->tid, x->sid, (unsigned long long)x->addr, (unsigned long long)x->size, why); }
     }
+    PQ(-1);
     if (make_images(d, sh, 1)) {
         int group = VKA_ENV("DM_VK_AHEAD_GROUP", 1) && ahead_images(sh);
         vka_rp_end_why(VKPB_E_IMAGES); make_images(d, sh, 0);
         if (group) vka_tex_ahead_end();
     }
+    PQ(0);
     if (R.on && R.bar_pending) {   // the game barrier taken inside the pass is needed here: the pass ends (its barrier) first
         int why = bar_hazard(sh, d, R.swrote);
         if (why == 4 && VKA_ENV("DM_VK_BAR_UNWRITTEN", 0)) g_bar_spared++;   // (live) the targets it samples are as they were when the pass began
@@ -5527,6 +5549,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
     // for a game that sets more than one)
     const vka_shader *last_vp = mesh ? sh[7] : sh[2] ? sh[2] : sh[4] ? sh[4] : sh[0];
     d->vp_many = last_vp->multi_vp == 1 || ((d->scx_mask | (d->vp_mask & ~1u)) && vka_shader_multi_vp((vka_shader *)last_vp));
+    PQ(1);
     int pass = rp_begin(rt, has_rt && !capture, sc, has_sc, d, capture, sh);
     if (!pass) { COUNT_SKIP(VKS_PASS); return; }
     if (pass < 0) return;
@@ -5549,7 +5572,9 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
         own_pos_note(d->ms_pos, ok ? "applied" : off ? "not applied, multisampling is off" : "not applied, the driver's standard positions are used", ok ? 0 : off ? 1 : 2);
     }
     k.ncolor = (uint8_t)R.ncolor; k.samples = (uint8_t)R.samples; k.dfmt = R.df; k.sfmt = R.sf;
+    PQ(2);
     tex_masks(sh, k.tex_u, k.tex_s);
+    PQ(3);
     if (g_fs_sub) { int rg = vka_shader_tex_range(g_fs_sub);   // a texture retype starts from the library's module, not the moved inputs: not drawn (the colour draw then tests LEQUAL)
                     if (rg >= 0 && rg < 5 && (k.tex_u[rg] | k.tex_s[rg])) { VRED_ONCE("mesh_prepass_cut: the prepass's pixel shader %016llx reads integer textures: its depth not drawn", (unsigned long long)g_fs_sub->key); return; } }
     if (!mesh) key_topology(&k, topo, d);   // (a mesh pipeline's topology stays 0)

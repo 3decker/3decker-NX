@@ -308,6 +308,9 @@ static int g_scoped = 1; static _Atomic uint64_t g_memo_flush, g_memo_miss;
 static _Atomic int g_memo_again;   // a view was made in the image's own format although the image may still be remade with the asked one (image_view): looked up again from the next frame
 static void memo_flush(void) { atomic_fetch_add_explicit(&g_tgen, 1, memory_order_release); atomic_fetch_add_explicit(&g_memo_flush, 1, memory_order_relaxed); }
 void vka_tex_memo_stats(uint64_t *flush, uint64_t *miss) { *flush = atomic_load_explicit(&g_memo_flush, memory_order_relaxed); *miss = atomic_load_explicit(&g_memo_miss, memory_order_relaxed); }
+// DM_VK_JOIN_SCOPED=1 (3DECKER-NX; live, off), with DM_VK_IMG_SAMP_MEMO or DM_VK_BIND_SLOTS and DM_VK_TEX_SCOPED: an image or pool let go does not expire every kept view and
+// sampler. Its serials leave the map right after (vksm_del_ent), which expires those found through them, as it does for the plain memo of views
+static int join_scoped(void) { return g_scoped && VKA_ENV("DM_VK_JOIN_SCOPED", 0); }
 static void map_del(uint64_t s) { if (vksm_del(&g_smap, s) && !g_scoped) memo_flush(); }
 static void map_del_im(vka_img *im) { if (im && vksm_del_im(&g_smap, im) && !g_scoped) memo_flush(); }
 static int cpuw_take(uint64_t s, int add) {   // add: insert; else: remove and say whether it was there
@@ -3451,7 +3454,7 @@ static void img_evict_(vka_img *im, int ids, int reason) {   // ids 0: the calle
     }
     if (ids) redirty_ids(im);
     if (park_drop_locked(im)) return;   // (a parked image: no serial maps it, so vksm_release_image would let nothing go)
-    if (V.descriptor_join) memo_flush();
+    if (V.descriptor_join && !join_scoped()) memo_flush();
     vksm_release_image(&g_smap, im, unref_locked);
 }
 static void img_evict_locked(vka_img *im) { img_evict_(im, 1, RC_AGE); }
@@ -5051,7 +5054,7 @@ void vka_tex_drop_pool(const void *pool) {
         }
     }
     // Mip children have serial mappings but no separate entry in g_live.
-    if (V.descriptor_join) memo_flush();
+    if (V.descriptor_join && !join_scoped()) memo_flush();
     size_t serials = vksm_release_pool(&g_smap, pool, unref_locked);
     if (ndrop || serials) {
         for (int id = 1; id < g_ntreg; id++) {
@@ -8045,6 +8048,11 @@ static int reup_unused(const vka_img *im, uint64_t done) {
 // images (evictions, WriteTexels, done GPU writes); the scan with its re-uploads; the pool's slots (with the images made for them), and how many slots
 static uint64_t g_prep_part[5];
 void vka_tex_prepare_parts(uint64_t out[5]) { memcpy(out, g_prep_part, sizeof g_prep_part); }
+// DM_VK_PACE_PARTS (3DECKER-NX; live, off): the scan of the live images, cumulative (replay thread only): scans, images in the list, those whose pages were asked for, their
+// pages, and the ns of the uploads made in it
+static uint64_t g_scan_part[5]; static int g_scan_on;
+void vka_tex_scan_parts(uint64_t out[5]) { memcpy(out, g_scan_part, sizeof g_scan_part); }
+#define SCAN_UP(call) do { uint64_t su_ = __builtin_expect(g_scan_on, 0) ? now_ns() : 0; call; if (__builtin_expect(su_ != 0, 0)) g_scan_part[4] += now_ns() - su_; } while (0)
 static uint64_t prep_lap(int part, uint64_t t0) { uint64_t t = now_ns(); g_prep_part[part] += t - t0; return t; }
 void vka_tex_prepare(VkCommandBuffer cb) {
     probe_frame();   // on replay: a memo hit can advance last_frame outside g_tmu
@@ -8240,6 +8248,7 @@ void vka_tex_prepare(VkCommandBuffer cb) {
     if (full_scan || g_wbf_wait || g_sparse_wait || space) {
         SPL_CNT(SPC_SCAN);
         int retry = g_sparse_wait; g_sparse_wait = 0;
+        if ((g_scan_on = VKA_ENV("DM_VK_PACE_PARTS", 0) != 0)) { g_scan_part[0]++; g_scan_part[1] += (uint64_t)g_nlive; }
         seen = now; vseen = vnow; vw_seen = vw; ve_seen = ve; g_wbf_wait = 0;
         static prune_ent unused[REUP_UNUSED_MAX]; int nunused = 0;
         enum { SCAN_AHEAD = 8, SCAN_BYTES = offsetof(vka_img, vpool) + sizeof(void *) };   // (each image is an allocation of its own: read ahead, or every one waits for memory)
@@ -8284,7 +8293,7 @@ void vka_tex_prepare(VkCommandBuffer cb) {
             if (im->vtrack && !im->gpu_owned && im->mem) {
                 int changed = (!finer || full_scan) && sparse_due(im);
                 if (!changed && !finer) continue;
-                int uploaded = sparse_refresh(im, cb, changed);
+                int uploaded; SCAN_UP(uploaded = sparse_refresh(im, cb, changed));
                 if (va_scan) space = vks_va_free();
                 if (!uploaded || im->vretry) continue;
                 if (g_reup++ < 8) VLOGQ(tex, "sparse texture serial %llu %ux%u format %#x: re-uploaded after a change to its pages, mappings or available sparse address space", (unsigned long long)im->serial, im->w, im->h, im->d.format);
@@ -8302,11 +8311,12 @@ void vka_tex_prepare(VkCommandBuffer cb) {
             int wbf = im->gpu_owned;   // (counted below once its pages were found written: DM_VK_WB_FOLLOW's line)
             uint64_t size = im->L.size;
             if (!im->span) im->span = nvn_dirty_span(im->mem, size);
+            if (__builtin_expect(g_scan_on, 0)) { g_scan_part[2]++; g_scan_part[3] += (size + 4095) >> 12; }
             if (!nvn_dirty_since_span(im->span, im->mem, size, im->stamp)) continue;
             // Written storage of an image nothing can draw ("Written images nothing can draw", reup_unused). Asked before img_edges_clean, which protects the pages again
             if (!wbf && !im->refs) { reup_dropped(im); if (park_drop_locked(im)) { g_park_stale++; i--; continue; } }   // (i--: the live list moved another image into this place)
             if (!wbf && nunused < REUP_UNUSED_MAX && reup_unused(im, done)) { unused[nunused++] = (prune_ent){.im = im}; continue; }
-            reup_img(im, cb);
+            SCAN_UP(reup_img(im, cb));
         }
         if (nunused) {
             int ok = prune_ids_gather(unused, nunused);
@@ -8315,7 +8325,7 @@ void vka_tex_prepare(VkCommandBuffer cb) {
                 vka_img *im = unused[k].im;
                 if (ok && !unused[k].gpu) { reup_dropped(im); if (!im->follow) cpuw_take(im->serial, 1); img_evict_(im, 0, RC_RELEASE); g_unused_n++; continue; }   // (cpuw: made again, its content is the storage's)
                 im->named_frame = vka_frame();
-                reup_img(im, cb);
+                SCAN_UP(reup_img(im, cb));
             }
         }
     }
