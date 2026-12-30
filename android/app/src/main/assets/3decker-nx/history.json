@@ -4621,6 +4621,23 @@
  },
  "entries": [
   {
+   "id": "next-partida-ilegible",
+   "version": "next",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el teléfono no puede leer por un momento la carpeta de una partida, la app ya no debería tomarla por vacía al terminar una restauración, copiarla o hacer su copia de seguridad: se detiene y sigue la próxima vez. En prueba.",
+    "pt": "Se o telefone não consegue ler por um momento a pasta de um jogo salvo, o app não deve mais tratá-la como vazia ao terminar uma restauração, copiá-la ou fazer o backup: ele para e continua na próxima vez. Em teste.",
+    "en": "If the phone cannot read a save's folder for a moment, the app should no longer take it for an empty one while it finishes a restore, copies it or backs it up: it stops and goes on the next time. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "2.1.0-volver-rapido-segunda-pantalla",
    "version": "2.1.0",
    "date": "2026-12-30",
