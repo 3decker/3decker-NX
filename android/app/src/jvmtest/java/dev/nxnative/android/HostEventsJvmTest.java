@@ -27,6 +27,88 @@ public final class HostEventsJvmTest {
         return l;
     }
 
+    // ---- Leaving and coming back faster than Android ends the screen that went: a new screen each time (the app's icon), the old one's end after the new one's start ----
+
+    /** The host's own state, as nxhost_lifecycle, nxhost_audio_interrupt and nxhost_set_window keep it */
+    private static final class Host {
+        volatile boolean away, paused, resumed, silent; Object window;
+        void event(int e) { switch (e) { case 0: resumed = false; break; case 1: away = true; break; case 2: away = false; break; case 3: resumed = true; break; case 4: paused = true; break; case 5: paused = false; break; default: } }
+        boolean plays() { return !away && !paused; }
+        @Override public String toString() { return (away ? "away " : "") + (paused ? "paused " : "") + (silent ? "silent " : "") + (window == null ? "no window" : "window"); }
+    }
+
+    /** GameActivity's calls (test_android_host_events.py holds the source to them); all: every screen's events reach the host, as before HostEvents knew the screens */
+    private static final class Screen {
+        final Host h; final HostEvents ev; final boolean all; final Object holder = new Object();
+        boolean paused, stopped;
+        static boolean inBackground;
+        Screen(Host h, HostEvents ev, boolean all) {   // attach, onStart, onResume, surfaceCreated
+            this.h = h; this.ev = ev; this.all = all;
+            if (!all) ev.own(this);
+            focus(false);
+            check(ev.settle(5000), "settled");
+            if (h.paused || inBackground) { paused = true; send(4); }
+            inBackground = false;
+            send(2); send(3);
+            if (!all) ev.windowCame(holder);
+            h.window = holder;
+        }
+        void send(int e) { if (all) ev.lifecycle(e); else ev.lifecycle(this, e); }
+        void focus(boolean lost) { if (all || ev.owns(this)) ev.post(() -> h.silent = lost); }
+        void pause() { send(0); }
+        void tap() { if (paused) { paused = false; send(5); } }
+        void windowGoes() { Object other = all ? null : ev.windowWent(holder); h.window = other; }
+        void stop() { stopped = true; if (all || ev.owns(this)) { inBackground = true; send(1); check(ev.settle(5000), "onStop"); } }
+    }
+
+    private static void quickReturns() {
+        // The phone's own order (5 returns about 0.3 s apart): the new screen starts, the old one loses the focus and its window, and its onStop comes last of all
+        for (boolean all : new boolean[] {true, false}) {
+            Host h = new Host(); HostEvents ev = new HostEvents(h::event);
+            Screen.inBackground = false;
+            Screen now = new Screen(h, ev, all), old = null;
+            for (int i = 0; i < 5; i++) {
+                now.pause();
+                Screen went = old; old = now;
+                now = new Screen(h, ev, all);
+                old.focus(true); old.windowGoes();
+                if (went != null) went.stop();
+            }
+            old.stop();
+            now.tap();
+            check(ev.settle(5000), "settled");
+            if (all) check(!h.plays() && h.window == null && h.silent, "without the screens the game is black and silent, as seen: " + h);
+            else check(h.plays() && h.resumed && h.window == now.holder && !h.silent, "the game goes on: " + h);
+        }
+        // Any pace and any lateness: what the player did last is what the host has
+        Random r = new Random(33);
+        for (int round = 0; round < 1000; round++) {
+            Host h = new Host(); HostEvents ev = new HostEvents(h::event);
+            Screen.inBackground = false;
+            Screen now = new Screen(h, ev, false);
+            List<Runnable> late = new ArrayList<>();   // what Android still owes the screens that went, each screen's in its order
+            for (int i = r.nextInt(8); i > 0; i--) {
+                Screen old = now;
+                if (r.nextInt(4) == 0) { now.tap(); }
+                if (r.nextInt(5) == 0 && !now.paused) { now.paused = true; now.send(4); }
+                now.pause();
+                late.add(() -> old.windowGoes()); late.add(old::stop);
+                for (int k = r.nextInt(late.size() + 1); k > 0; k--) late.remove(0).run();
+                now = new Screen(h, ev, false);
+                old.focus(true);
+                for (int k = r.nextInt(late.size() + 1); k > 0; k--) late.remove(0).run();
+            }
+            boolean leaves = r.nextBoolean(), taps = r.nextBoolean();
+            if (taps) now.tap();
+            boolean paused = now.paused;
+            if (leaves) { now.pause(); late.add(now::windowGoes); late.add(now::stop); }
+            for (Runnable x : late) x.run();
+            check(ev.settle(5000), "settled");
+            if (leaves) check(h.away && !h.resumed && h.window == null, "round " + round + ": left, so stopped: " + h);
+            else check(h.paused == paused && h.plays() == !paused && h.resumed && h.window == now.holder && !h.silent, "round " + round + ": in front, paused as its screen says (" + paused + "): " + h);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         // every order arrives as it was sent, one at a time, with a host that takes its time; what follows a settle finds them all done
         Random r = new Random(207);
@@ -65,6 +147,7 @@ public final class HostEventsJvmTest {
         h.lifecycle(0); h.post(() -> { all.add("audio"); check(h.settle(1), "own thread"); }); h.lifecycle(2);
         check(h.settle(5000) && all.equals(List.of("audio", "2")), "the focus in its place: " + all);
         check(HostEvents.STOP_MS + 2000 < 5000, "onStop and the window's end stay under Android's 5 s");
+        quickReturns();
         System.out.println("ok");
     }
 }

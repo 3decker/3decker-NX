@@ -18,11 +18,11 @@ PREFS = REPO / 'android/app/src/main/java/dev/peanuts/PeanutsPrefs.java'   # PEA
 class Wiring(unittest.TestCase):
     def test_activity_uses_it(self):
         t = ACTIVITY.read_text(encoding='utf-8')
-        self.assertIn('Native.audioFocus(focusState.changed(f))', t)   # the listener goes through AudioFocus
+        self.assertIn('Native.audioFocus(this, focusState.changed(f))', t)   # the listener goes through AudioFocus
         self.assertIn('focusState.requested(g)', t)                          # every request's answer is recorded
         start = t[t.index('protected void onStart()'):t.index('protected void onResume()')]
         self.assertIn('focusState.askAgain()', start)                        # the return asks again
-        self.assertLess(start.index('focusState.askAgain()'), start.index('SaveStates.lifecycle(2)'))   # before the host resumes the sound
+        self.assertLess(start.index('focusState.askAgain()'), start.index('SaveStates.lifecycle(this, 2)'))   # before the host resumes the sound
 
     # PEANUTS begin: Settings › App › Extras › Play with other apps' sound (#819). Off (the default) the focus above as it was; on, no focus, and the audio
     # mode stands in for a phone call
@@ -30,15 +30,15 @@ class Wiring(unittest.TestCase):
         t = ACTIVITY.read_text(encoding='utf-8')
         i = t.index('if (dev.peanuts.PeanutsPrefs.mixAudio(this)) {')
         on, off = t[i:t.index('// PEANUTS end', i)].split('} else {')
-        self.assertIn('Native.audioFocus(AudioFocus.interrupts(m))', on)              # the mode listener goes through AudioFocus
+        self.assertIn('Native.audioFocus(this, AudioFocus.interrupts(m))', on)              # the mode listener goes through AudioFocus
         self.assertIn('addOnModeChangedListener(', on)
         self.assertNotIn('requestFocus()', on)                                              # on: no focus asked for
         self.assertIn('new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)', off)   # off: the request as before
-        self.assertIn('if (requestFocus()) Native.audioFocus(false);', off)
+        self.assertIn('if (requestFocus()) Native.audioFocus(this, false);', off)
         self.assertIn('removeOnModeChangedListener(audioMode)', t)                          # the listener goes with the screen
         start = t[t.index('protected void onStart()'):t.index('protected void onResume()')]
-        self.assertIn('if (audio != null && audioMode != null) Native.audioFocus(AudioFocus.interrupts(audio.getMode()));', start)
-        self.assertLess(start.index('AudioFocus.interrupts(audio.getMode())'), start.index('SaveStates.lifecycle(2)'))   # the return follows the mode as it is now
+        self.assertIn('if (audio != null && audioMode != null) Native.audioFocus(this, AudioFocus.interrupts(audio.getMode()));', start)
+        self.assertLess(start.index('AudioFocus.interrupts(audio.getMode())'), start.index('SaveStates.lifecycle(this, 2)'))   # the return follows the mode as it is now
         self.assertIn('getBoolean("mix_audio", false)', PREFS.read_text(encoding='utf-8'))  # off by default
 
     def test_settings_value_follows_the_audio_preference(self):
