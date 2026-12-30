@@ -1586,7 +1586,7 @@ public final class MainActivity extends Activity {
             if (k.pack != null) {
                 String err = add(k.game, k.id, k.pack.dir, null);
                 if (err == null) ok.add(k.pack.pack.name.isEmpty() ? k.name : k.pack.pack.name);
-                else failed.add(k.game.getName() + ": " + err);
+                else failed.add(k.game.getName() + ": " + dev.peanuts.ui.Lang.any(this, err));
             } else if (k.dump) {
                 cardFor(k.game, k.id);
                 prepare.add(k.name);
