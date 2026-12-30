@@ -805,7 +805,7 @@ void nxhost_lifecycle(int ev) {
     case 2: g_bg = 0; suspend_apply("foreground"); if (g_pause) LOG("[lifecycle] foreground, paused: the game waits for a tap"); break;   // onStart
     case 3: g_resumed = 1; dm_haptics_suspend(DM_HAPTICS_INACTIVE, 0); if (!g_susp) dm_focus_set(1); break;                     // onResume
     case 4: if (!g_pause) { g_pause = 1; input_release(); suspend_apply("paused"); } break;                                   // Pause (the in-game panel, or the return)
-    case 5: if (g_pause) { g_pause = 0; suspend_apply("continued"); } break;                                                    // the tap that continues
+    case 5: if (g_pause) { g_pause = 0; suspend_apply("continued"); if (g_bg) LOG("[lifecycle] continued with the screen away: the game goes on when it is back"); } break;                                                    // the tap that continues
     default: LOG("[RED] nxhost_lifecycle: unknown event %d", ev);
     }
     pthread_mutex_unlock(&g_lc_mu);
