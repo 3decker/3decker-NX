@@ -123,7 +123,7 @@ int main(int argc, char **argv) {
 '''
 
 
-@unittest.skipUnless(shutil.which('cc'), 'needs a C compiler')
+@unittest.skipUnless(os.name == 'posix' and shutil.which('cc'), 'a Unix C compiler (with pthreads)')
 class TouchAfterModeSwitch(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
