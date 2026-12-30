@@ -1,6 +1,7 @@
 """Capture the driver-visible compute set list before and after the first guest submission."""
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 import hostcc  # the POSIX calls a Windows C library lacks
@@ -8,6 +9,7 @@ from pathlib import Path
 
 DM = Path(__file__).resolve().parents[2]
 VK = DM / 'gfx/vk_android'
+RUNS = [('0', '0', '0'), ('104', '0', '0'), ('0', '1', '0'), ('104', '0', '104')]   # the shader that fails, a cache that cannot be saved, one that traces rays
 
 
 def function(source, signature):
@@ -55,6 +57,14 @@ static pthread_t caller;
 static int samples, stop, fail, saved, write_error, rays;
 static int cs_no_rays(const void *lib, const dmsh_vk_entry *e) { return rays && (int)e->key == rays; }   // traces rays, which are off: never made
 static _Atomic int active, seen[110], started, big, beside;
+// In a group of several workers a big shader is taken first and small ones are made while it is. Each side waits for the other, as threads this short need never meet by
+// chance (on Windows they often did not); an engine that keeps them apart leaves the wait at its end, and the test fails
+static int pair;   // this group has a big one and small ones
+static _Atomic int big_in, small_in;
+static void meet(_Atomic int *other) {
+    for (int i = 0; i < 3000 && !*other; i++) usleep(1000);
+    assert(*other);
+}
 static void vka_fp_host(const char *who) {}
 static int vka_init(void) { return 1; }
 static int lib_ready(void) { return 1; }
@@ -91,7 +101,11 @@ static int vka_pso_prep_skip(uint64_t k) { return k == 22; }
 #define vka_pso_crash_skip(cs) 0
 #define INT_KEY_XOR 0x494e545645525331ull
 static int group;
-static void vka_pso_prep_begin(const uint64_t *keys, int n) { group = n; }
+static void vka_pso_prep_begin(const uint64_t *keys, int n) {
+    int bigs = 0;
+    for (int i = 0; i < n; i++) bigs += keys[i] <= 106 && keys[i] % 9 == 3;
+    group = n; pair = n > 8 && bigs && bigs < n; big_in = small_in = 0;
+}
 static void vka_pso_prep_end(const uint64_t *keys, int n) {
     assert(active == 0);
     for (int i = 0; i < n; i++) assert(keys[i] > 109 ? second[keys[i] ^ INT_KEY_XOR] : seen[keys[i]]);
@@ -115,8 +129,8 @@ static int vka_prepare_compute_pipeline(vka_shader *s, int *layout, uint64_t uma
     int large = cs_bytes(s) > 4096;
     if (large) {
         assert(atomic_fetch_add(&big, 1) == 0);   // one at a time ...
-        for (int i = 0; i < 100 && group > 8; i++) { if (active > 1) beside = 1; usleep(100); }   // ... and small ones beside it
-    }
+        if (pair) { big_in = 1; meet(&small_in); beside = 1; }   // ... and small ones beside it
+    } else if (pair) { small_in = 1; meet(&big_in); }
     if (k <= 7) {
         atomic_fetch_add(&started, 1);
         while (started < 7) {}
@@ -246,8 +260,15 @@ int main(int argc, char **argv) {
             exe = Path(temp, 'import')
             hostcc.run(['clang', '-std=gnu11', '-Werror', '-I', str(DM / 'third_party/vulkan-headers/include'), '-I', str(VK), '-o', str(exe),
                             str(path), '-pthread'], check=True)
-            for error, save, rays in [('0', '0', '0'), ('104', '0', '0'), ('0', '1', '0'), ('104', '0', '104')]:
-                subprocess.run([exe, Path(temp, error + save + rays), error, save, rays], check=True, timeout=10)
+            for error, save, rays in RUNS:
+                subprocess.run([exe, Path(temp, error + save + rays), error, save, rays], check=True, timeout=60)
+            # The same threads under the race detector, where there is one
+            tsan = Path(temp, 'import-tsan')
+            if sys.platform.startswith('linux') and not hostcc.run(['clang', '-std=gnu11', '-g', '-O1', '-fsanitize=thread', '-I', str(DM / 'third_party/vulkan-headers/include'),
+                                                                    '-I', str(VK), '-o', str(tsan), str(path), '-pthread'], capture_output=True).returncode:
+                for error, save, rays in RUNS:
+                    ran = subprocess.run([tsan, Path(temp, 'tsan' + error + save + rays), error, save, rays], capture_output=True, encoding='utf-8', errors='replace', timeout=120)
+                    self.assertEqual((ran.returncode, ran.stderr), (0, ''))
 
     def test_import_and_guest_layouts_and_cursor(self):
         device = (VK / 'vka_dev.c').read_text(encoding='utf-8')
