@@ -12,9 +12,10 @@ opening movies, the first enemy defeat, destination tutorials, walking and the
 engagement-area collision boundary work. All 27,055 base/update shaders compile
 for Mac and iOS. The unsigned IPA is built and its archive checks pass.
 
-iOS runtime testing, DLC gameplay and later-game allocation peaks remain open.
-The supplied four DLC packs are included; their additional shaders have not been
-integrated into the base/update shader census, so DLC rendering is unvalidated.
+iOS runtime testing, DLC gameplay on Mac and iOS and later-game allocation peaks
+remain open. The base/update shader census leaves out the 7,958 more shaders of the
+four DLC packs. On Android, Prepare adds them from the player's own DLC
+([how](../../../peanuts-docs/reference/shaders.md#the-shaders-of-add-ons-a-profile-was-made-without)).
 
 <!-- PEANUTS begin: Android results (#639, tapionallanaire), on the 0.1.10 release list -->
 ## Android (AYN Thor, Turnip v27.0.0-R1, 2026-11-26)
@@ -23,7 +24,8 @@ On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default
 
 - 2.2.1 (European release), built on the phone by the app: title, New Game and the first battle won, no crash. Present times over 63 s of the battle average 30.10 fps.
 - The European release has British English but not American English. The launcher gives the game a language it has (`[nxlaunch] game language: DM_LANG=en-GB`), from its NACP; before #639 a phone set to US English crashed at boot.
-- Not checked: Qualcomm's own driver, releases other than the European one, DLC, a dual-screen handheld.
+- Not checked: Qualcomm's own driver, releases other than the European one, a dual-screen handheld.
+- DLC (#108; AYN Thor, Turnip v27.0.0-20261117-r3, 3decker-NX 2.0.3 with that change, 2026-12-29): with the four DLC packs the library holds 35,013 shaders. Ino, Eunie's DLC costume and Future Redeemed's ground and heroes draw whole at 30 fps, with no missing shader in the log. The rest of the DLC is not checked.
 
 ### Frame rate (AYN Odin 2, Turnip 27.0.0-R2, 2026-12-01)
 
