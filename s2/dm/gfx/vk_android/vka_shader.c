@@ -131,7 +131,7 @@ static void half_bcast(uint64_t key, int run, int lib_stage, uint32_t **w, size_
 // (vka_spv_last_lane; PRAGMATA's pixel shaders on Turnip, at 64 lanes, with VK_EXT_shader_subgroup_ballot; not run on a phone). DM_VK_MERGE_IFS (restart; default 0): pixel shaders'
 // runs of ifs on one condition, one for each predicated guest instruction, made one if, so the work under a false predicate is skipped and not computed and thrown away (vka_spv_merge_ifs)
 static void quad_swap(uint64_t key, int run, uint32_t **w, size_t *nb) {
-    static int on = -1; if (on < 0) { on = VKA_ENV("DM_VK_QUAD_SWAP", 0); if (!(V.subgroup_ops & (on == 2 ? VK_SUBGROUP_FEATURE_SHUFFLE_BIT : VK_SUBGROUP_FEATURE_QUAD_BIT))) on = 0; }
+    static _Atomic int on = -1; if (on < 0) { int m = VKA_ENV("DM_VK_QUAD_SWAP", 0); on = V.subgroup_ops & (m == 2 ? VK_SUBGROUP_FEATURE_SHUFFLE_BIT : VK_SUBGROUP_FEATURE_QUAD_BIT) ? m : 0; }   // (stored once, checked: several threads make modules)
     if (!on || run != DMSH_VK_STAGE_FS) return;
     size_t n = 0; int sites = 0, kept = 0; char e[256] = ""; uint32_t *o = vka_spv_quad_swap(*w, *nb / 4, on == 2, &n, &sites, &kept, e, sizeof e);
     static _Atomic int c; if (!o) { if (e[0] && atomic_fetch_add(&c, 1) < 8) VRED("pixel shader %016llx: neighbour shuffles not rewritten: %s", (unsigned long long)key, e); return; }
@@ -142,7 +142,7 @@ static void quad_swap(uint64_t key, int run, uint32_t **w, size_t *nb) {
 // 3DECKER-NX: PRAGMATA's pixel shaders on Turnip alone take the rewrites below: they were measured there (2026-12-24) and nowhere else
 #define PIXEL_SHUFFLES ((uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull && V.driver_id == VK_DRIVER_ID_MESA_TURNIP)
 static void last_lane(uint64_t key, int run, uint32_t **w, size_t *nb) {
-    static int on = -1; if (on < 0) on = VKA_ENV("DM_VK_LAST_LANE", 0) && PIXEL_SHUFFLES && V.read_lane;
+    static _Atomic int on = -1; if (on < 0) on = VKA_ENV("DM_VK_LAST_LANE", 0) && PIXEL_SHUFFLES && V.read_lane;
     if (!on || run != DMSH_VK_STAGE_FS || !runs_64(run)) return;
     size_t n = 0; int sites = 0; char e[256] = ""; uint32_t *o = vka_spv_last_lane(*w, *nb / 4, &n, &sites, e, sizeof e);
     static _Atomic int c; if (!o) { if (e[0] && atomic_fetch_add(&c, 1) < 8) VRED("pixel shader %016llx: last-lane shuffles not rewritten: %s", (unsigned long long)key, e); return; }
@@ -150,7 +150,7 @@ static void last_lane(uint64_t key, int run, uint32_t **w, size_t *nb) {
     free(*w); *w = o; *nb = n * 4;
 }
 static void merge_ifs(uint64_t key, int stage, uint32_t **w, size_t *nb) {
-    static int on = -1; if (on < 0) on = VKA_ENV("DM_VK_MERGE_IFS", 0);
+    static _Atomic int on = -1; if (on < 0) on = VKA_ENV("DM_VK_MERGE_IFS", 0);
     if (!on || stage != DMSH_VK_STAGE_FS) return;
     size_t n = 0; int ifs = 0, gone = 0; char e[256] = ""; uint32_t *o = vka_spv_merge_ifs(*w, *nb / 4, &n, &ifs, &gone, e, sizeof e);
     static _Atomic int c; if (!o) { if (e[0] && atomic_fetch_add(&c, 1) < 8) VRED("pixel shader %016llx: its ifs are not merged: %s", (unsigned long long)key, e); return; }
@@ -163,7 +163,7 @@ static void merge_ifs(uint64_t key, int stage, uint32_t **w, size_t *nb) {
 // for pipelines whose tests must stay late). DM_VK_RO_BUFFERS (restart; default 0, a mask; PRAGMATA on Turnip): the storage buffers a shader only reads marked as such, so reads go through the
 // texture cache (vka_spv_ro_buffers): 1 = pixel shaders, 2 = compute shaders. On an Adreno 750 at 366 MHz the first gave the same picture and 203 -> 118 ms of GPU a frame with 3, 153 with 1 (one scene, 2026-12-24)
 #include "vka_early_z.inc"
-static int early_z_mode(void) { static int on = -1; if (on < 0) on = PIXEL_SHUFFLES ? VKA_ENV("DM_VK_EARLY_Z", 3) : 0; return on; }
+static int early_z_mode(void) { static _Atomic int on = -1; if (on < 0) on = PIXEL_SHUFFLES ? VKA_ENV("DM_VK_EARLY_Z", 3) : 0; return on; }
 static int early_z_listed(uint64_t key) {
     size_t a = 0, b = sizeof EARLY_Z_KEYS / sizeof *EARLY_Z_KEYS;
     while (a < b) { size_t c = (a + b) / 2; if (EARLY_Z_KEYS[c] < key) a = c + 1; else b = c; }
@@ -177,7 +177,7 @@ static void early_z(uint64_t key, int stage, uint32_t **w, size_t *nb) {
     free(*w); *w = o; *nb = n * 4;
 }
 static void ro_buffers(uint64_t key, int stage, uint32_t **w, size_t *nb) {
-    static int on = -1; if (on < 0) on = PIXEL_SHUFFLES ? VKA_ENV("DM_VK_RO_BUFFERS", 0) : 0;
+    static _Atomic int on = -1; if (on < 0) on = PIXEL_SHUFFLES ? VKA_ENV("DM_VK_RO_BUFFERS", 0) : 0;
     if (!(on & (stage == DMSH_VK_STAGE_FS ? 1 : stage == DMSH_VK_STAGE_CS ? 2 : 0))) return;
     size_t n = 0; int k = 0; char e[256] = ""; uint32_t *o = vka_spv_ro_buffers(*w, *nb / 4, &n, &k, e, sizeof e);
     static _Atomic int c; if (!o) { if (e[0] && atomic_fetch_add(&c, 1) < 8) VRED("shader %016llx: its read-only buffers are not marked: %s", (unsigned long long)key, e); return; }
@@ -912,7 +912,7 @@ static void fs_nan_zero(uint64_t key, int clear_only, uint32_t **w, size_t *nb) 
 // between (vka_spv_warp_shared): NVIDIA guest code's warp-synchronous scans and reductions read words their warp's other threads just stored. Orbitals' GPU particle sort
 // (the aurora), after Lichii 42f94b8d7e. DM_VK_WARP_SHARED (restart; read once): 0 = off, 1 = on for any game
 static int warp_shared_on(void) {
-    static int on = -1;
+    static _Atomic int on = -1;
     if (on < 0) { const char *e = getenv("DM_VK_WARP_SHARED"); on = e && *e ? strcmp(e, "0") != 0 : DM_GAME_WARP_SHARED_ORDER;
                   if (on) VLOG("warp-synchronous shared memory: shared loads after shared stores get a subgroup memory barrier (%s)", e && *e ? "DM_VK_WARP_SHARED=1" : "profile warp_shared_order; DM_VK_WARP_SHARED=0: off"); }
     return on;
