@@ -381,7 +381,7 @@ public final class Lang {
         java.util.List<Integer> ends = new ArrayList<>();
         java.util.regex.Matcher x = SENTENCE.matcher(l);
         while (x.find()) ends.add(x.end());
-        if (ends.isEmpty() || ends.size() > 6) return null;
+        if (ends.isEmpty() || ends.size() > 6 || !ENGLISH.matcher(l).find()) return null;
         ends.add(l.length());
         StringBuilder b = new StringBuilder();
         int from = 0;
@@ -399,6 +399,8 @@ public final class Lang {
         return b.toString();
     }
 
+    /** A small word only English has: a text already in the player's language (every layout walks those too, the history's included) is not tried sentence by sentence, which took 6 times as long as the rest of text() */
+    private static final java.util.regex.Pattern ENGLISH = java.util.regex.Pattern.compile("\\b(?:[Tt]he|[Tt]his|[Tt]hat|[Tt]hey|[Ii]t|[Ii]ts|[Yy]ou|[Yy]our|with|of|to|and|or|from|is|are|was|be|not|goes|builds|waits?)\\b");
     private static final java.util.regex.Pattern SENTENCE = java.util.regex.Pattern.compile("[.!?] (?=\\p{Lu})");
 
     private static String sentence(String s, Map<String, String> m) {
