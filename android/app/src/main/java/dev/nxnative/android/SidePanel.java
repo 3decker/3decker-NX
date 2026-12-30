@@ -64,7 +64,7 @@ final class SidePanel extends FrameLayout {
     }
 
     // The ids of the choices a rebuild gives the focus back to (restyle)
-    private static final int ID_SIZE = 5000, ID_TEXT = 5100, ID_FIT = 5200, ID_MAP = 5300, ID_ONE = 5400, ID_RES = 5500, ID_RES_PRESET = 5590, ID_CONSOLE = 5600 /* PEANUTS: the two buttons of Console mode */, ID_DRIVER = 5800 /* 3DECKER-NX: the GPU driver row (driverRow) */, ID_RES_SCALE = 5810 /* 3DECKER-NX: Resolution scale (resScaleRow) */, ID_PICTURE_FX = 5820 /* 3DECKER-NX: Picture touch-ups */, ID_TILT = 5830 /* 3DECKER-NX: Tilt with buttons */, ID_OPT_GROUP = 6000 /* PEANUTS: option groups, 16 ids each, 16 groups at most (6000-6255; 5700 is #715's ID_WORDS) */;
+    private static final int ID_SIZE = 5000, ID_TEXT = 5100, ID_FIT = 5200, ID_MAP = 5300, ID_ONE = 5400, ID_RES = 5500, ID_RES_PRESET = 5590, ID_CONSOLE = 5600 /* PEANUTS: the two buttons of Console mode */, ID_DRIVER = 5800 /* 3DECKER-NX: the GPU driver row (driverRow) */, ID_RES_SCALE = 5810 /* 3DECKER-NX: Resolution scale (resScaleRow) */, ID_PICTURE_FX = 5820 /* 3DECKER-NX: Picture touch-ups */, ID_TILT = 5830 /* 3DECKER-NX: Tilt with buttons */, ID_HEAT_MODE = 5840 /* 3DECKER-NX: When the phone gets hot */, ID_OPT_GROUP = 6000 /* PEANUTS: option groups, 16 ids each, 16 groups at most (6000-6255; 5700 is #715's ID_WORDS) */;
 
     SidePanel(Activity a, Rows rows) {
         super(a);
@@ -585,6 +585,14 @@ final class SidePanel extends FrameLayout {
         note(ResScale.own(act, id, act instanceof GameActivity && ((GameActivity) act).live() ? "Above 1x is sharper and heavier, below 1x is lighter. Applies now. Kept for this game."
                 : "Above 1x is sharper and heavier, below 1x is lighter. Applies at the next start. Kept for this game."));   // push goes through DM_CTL: without it, the next start
         }
+        head(HeatMode.TITLE);   // 3DECKER-NX: HeatMode, live at its next reading
+        Button hot = row(ID_HEAT_MODE, "For this game", HeatMode.NAMES[HeatMode.mode(act, id)]);
+        hot.setOnClickListener(v -> padDialog(new dev.peanuts.ui.Sheet(act).setTitle(HeatMode.TITLE).setSingleChoiceItems(HeatMode.labels(act), HeatMode.checked(act, id), (d, w) -> {
+            HeatMode.pick(act, id, w);
+            d.dismiss();
+            restyle(ID_HEAT_MODE);
+        }).setNegativeButton("Cancel", null).show()));
+        note(HeatMode.note(act, id));
         head("Heat guard \u00b7 All games");   // 3DECKER-NX: Heat guard (ThermalGuard) is one setting for every game, unlike the rows around it: its own heading says so
         android.widget.CheckBox heat = new android.widget.CheckBox(act);   // live at its next reading
         heat.setText("Lower the load when the phone gets hot");

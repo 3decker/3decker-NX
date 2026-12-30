@@ -6,6 +6,7 @@ The rows of **Settings** that are about the app itself, your saves and getting h
 
 - **Light mode for entry-level phones**: Automatic (by this phone), On or Off. With it on, games start at a lower resolution scale, with RAM saver and the Heat guard on. Only the defaults change: what you pick for a game still wins.
 - **Heat guard**: when the phone gets hot, the resolution scale goes down a step at a time while the game plays (never below 0.5x), and back up once it has cooled down. Your saved setting is not changed.
+- **When the phone gets hot**: what a game does shortly before the phone slows down. **Change nothing** (the default), **Smooth** (a lower resolution, about 720p, enlarged) or **Sharp** (the same resolution at 30 fps, only in games that do not go into slow motion there). It goes back once the phone has cooled, and your saved settings are not changed. A game can have its own choice on its page, and the in-game panel's Performance tab changes it while you play. On Switch 2, Smooth works only in games whose resolution can change during play, and only with enough free memory. While it is on, the Heat guard and Smart performance take no steps.
 - **GPU clock**: how the app holds the GPU's clock while a game plays. Auto (as fast as each frame needs) suits most games; Always max can help a game that stutters, but the phone gets warmer; Off lets the phone decide and is the coolest. Battery saver makes it Off. Switch 2 games follow it too. From the next start.
 
 ## System

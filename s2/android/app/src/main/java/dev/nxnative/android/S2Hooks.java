@@ -67,6 +67,10 @@ public final class S2Hooks {
     /** Settings › Saves › Automatic save backups, the app's one switch for all its games (its AutoBackup.on; AutoBackup here). Null in Asterwake's own build: none are made */
     public static volatile java.util.function.Predicate<Context> autoBackup;
 
+    /** Settings › Graphics › Speed › When the phone gets hot, the app's choice for all its games (its HeatMode.global: 0 change nothing, 1 smooth, 2 sharp; HeatMode here). Null in
+     *  Asterwake's own build: change nothing */
+    public static volatile Function<Context, Integer> heatMode;
+
     /** The guide of the app's Windows program that prepares a game on a PC, in the browser: a row on a game's Storage tab. Null in Asterwake's own build, and until the app
      *  announces the program: no row */
     public static volatile Consumer<android.app.Activity> pcGuide;

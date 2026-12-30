@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Nuevo ajuste para cuando se calienta el teléfono: poco antes de que baje su velocidad, el juego puede bajar la resolución (unos 720p) o seguir nítido a 30 fps, y vuelve solo al enfriarse. Viene en «No cambiar nada»; en Switch 2 solo sirve en algunos juegos.
+pt	Nova configuração para quando o celular esquenta: pouco antes de ele ficar mais lento, o jogo pode baixar a resolução (cerca de 720p) ou continuar nítido a 30 fps, e volta sozinho quando esfria. Vem em «Não mudar nada»; no Switch 2 só funciona em alguns jogos.
+en	New setting for when the phone gets hot: shortly before it slows down, the game can lower its resolution (about 720p) or stay sharp at 30 fps, and it goes back by itself once cool. It comes as "Change nothing"; on Switch 2 it works in some games only.
+source	ours: HeatPlan.java, HeatMode.java (both launchers); marks from one run of Mario Kart World on a Galaxy Z Fold6; no phone run of the setting yet

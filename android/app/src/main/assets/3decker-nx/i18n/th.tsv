@@ -6808,3 +6808,14 @@ The phone's storage was full, so RAM saver had no room for its files. Free at le
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	พื้นที่เก็บข้อมูลของโทรศัพท์เต็มขณะที่คุณเล่น โปรดเพิ่มพื้นที่ว่างอย่างน้อย 3 GB แล้วเริ่มเกมอีกครั้ง
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	โฟลเดอร์นี้มีข้อมูลสำรองหลายชุด ไม่ใช่เซฟเดียว เลือกข้อมูลสำรองหนึ่งชุด หรือโฟลเดอร์ที่มีข้อมูลสำรองของเกมนี้
 newest	ล่าสุด
+When the phone gets hot	เมื่อโทรศัพท์ร้อน
+Change nothing	ไม่เปลี่ยนอะไร
+Smooth: about 720p, enlarged	ลื่นไหล: ประมาณ 720p ขยายภาพ
+Sharp: same resolution, 30 fps	คมชัด: ความละเอียดเดิม 30 fps
+For this game	สำหรับเกมนี้
+Acts a little before the phone slows down and goes back once it has cooled. Your saved settings are not changed. The picture may go black for a moment when it changes.	ทำงานก่อนโทรศัพท์จะช้าลงเล็กน้อย และกลับคืนเมื่อเย็นลงแล้ว การตั้งค่าที่บันทึกไว้ไม่เปลี่ยน ภาพอาจดำครู่หนึ่งตอนเปลี่ยน
+In this game Smooth does nothing: its resolution cannot be lowered while you play.	ในเกมนี้ ลื่นไหล ไม่มีผล: ลดความละเอียดขณะเล่นไม่ได้
+In this game Sharp does nothing: it is at 30 fps already, picks its own frame rate, or would run in slow motion.	ในเกมนี้ คมชัด ไม่มีผล: เกมอยู่ที่ 30 fps แล้ว เลือกเฟรมเรตเอง หรือจะกลายเป็นภาพช้า
+The phone is getting hot: lower resolution for now. It goes back when the phone cools down.	โทรศัพท์กำลังร้อน: ลดความละเอียดไว้ก่อน จะกลับคืนเมื่อโทรศัพท์เย็นลง
+The phone is getting hot: 30 fps for now. It goes back when the phone cools down.	โทรศัพท์กำลังร้อน: ใช้ 30 fps ไว้ก่อน จะกลับคืนเมื่อโทรศัพท์เย็นลง
+What a game does shortly before the phone slows down: nothing, a lower resolution (about 720p, enlarged), or the same resolution at 30 fps where that is not slow motion. It goes back once the phone has cooled, and your saved settings are not changed. A game can have its own, also while you play. While it is on, the Heat guard and Smart performance take no steps.	สิ่งที่เกมทำก่อนโทรศัพท์จะช้าลงเล็กน้อย: ไม่ทำอะไร ลดความละเอียด (ประมาณ 720p ขยายภาพ) หรือความละเอียดเดิมที่ 30 fps ในเกมที่ไม่กลายเป็นภาพช้า จะกลับคืนเมื่อโทรศัพท์เย็นลง และการตั้งค่าที่บันทึกไว้ไม่เปลี่ยน แต่ละเกมมีค่าของตัวเองได้ เปลี่ยนขณะเล่นได้ด้วย ขณะเปิดใช้ การป้องกันความร้อนและประสิทธิภาพอัจฉริยะจะไม่ทำงาน

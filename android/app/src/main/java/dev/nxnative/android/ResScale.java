@@ -151,6 +151,7 @@ public final class ResScale {
     static void push(Context c, String id) {
         if (runStart == 0) return;
         ThermalGuard.userSet();   // the player's choice ends Heat guard's steps
+        HeatMode.userRes();
         sendLive(c, quarters(c, id));
     }
 

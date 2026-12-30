@@ -91,7 +91,7 @@ final class ThermalGuard {
         int now = ResScale.live();
         if (now == 0) return;   // no run yet
         if (AutoTune.active(c) && (from == 0 || AutoTune.holdsRes())) { hotSince = coolSince = -1; return; }   // 3DECKER-NX: AutoTune runs: it takes the resolution steps (lowerOne), this guard's setting allowing them without the GPU reading. A step this guard took before AutoTune ran (turned on in the panel, or before its first forecast) stays this guard's to give back
-        if (!on(c)) {   // turned off while it held a step: back to where it was
+        if (!on(c) || HeatMode.on(c)) {   // turned off while it held a step (or "When the phone gets hot" does the work now): back to where it was
             if (from != 0) { int to = from; from = 0; ResScale.sendLive(c, to); Native.note("[3decker-NX] heat guard off: resolution scale back to " + ResScale.name(to)); }
             hotSince = coolSince = -1;
             return;

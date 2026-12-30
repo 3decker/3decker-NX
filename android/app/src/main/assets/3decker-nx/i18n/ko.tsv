@@ -6808,3 +6808,14 @@ The phone's storage was full, so RAM saver had no room for its files. Free at le
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	플레이하는 동안 휴대전화 저장 공간이 가득 찼습니다. 3GB 이상 비운 뒤 게임을 다시 시작하세요.
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	이 폴더에는 세이브 하나가 아니라 여러 백업이 들어 있습니다. 백업 하나를 고르거나 이 게임의 백업이 있는 폴더를 고르세요.
 newest	최신
+When the phone gets hot	휴대폰이 뜨거워질 때
+Change nothing	아무것도 바꾸지 않음
+Smooth: about 720p, enlarged	부드럽게: 약 720p, 확대
+Sharp: same resolution, 30 fps	선명하게: 같은 해상도, 30 fps
+For this game	이 게임에
+Acts a little before the phone slows down and goes back once it has cooled. Your saved settings are not changed. The picture may go black for a moment when it changes.	휴대폰이 느려지기 조금 전에 작동하고, 식으면 되돌아가요. 저장한 설정은 바뀌지 않아요. 바뀔 때 화면이 잠깐 검게 될 수 있어요.
+In this game Smooth does nothing: its resolution cannot be lowered while you play.	이 게임에서는 '부드럽게'가 아무것도 하지 않아요. 플레이 중에 해상도를 낮출 수 없어요.
+In this game Sharp does nothing: it is at 30 fps already, picks its own frame rate, or would run in slow motion.	이 게임에서는 '선명하게'가 아무것도 하지 않아요. 이미 30 fps이거나, 게임이 프레임 레이트를 직접 정하거나, 느린 동작이 돼요.
+The phone is getting hot: lower resolution for now. It goes back when the phone cools down.	휴대폰이 뜨거워지고 있어요. 지금은 해상도를 낮춰요. 휴대폰이 식으면 되돌아가요.
+The phone is getting hot: 30 fps for now. It goes back when the phone cools down.	휴대폰이 뜨거워지고 있어요. 지금은 30 fps로 해요. 휴대폰이 식으면 되돌아가요.
+What a game does shortly before the phone slows down: nothing, a lower resolution (about 720p, enlarged), or the same resolution at 30 fps where that is not slow motion. It goes back once the phone has cooled, and your saved settings are not changed. A game can have its own, also while you play. While it is on, the Heat guard and Smart performance take no steps.	휴대폰이 느려지기 조금 전에 게임이 할 일이에요. 아무것도 안 하기, 해상도 낮추기(약 720p, 확대), 또는 느린 동작이 되지 않는 게임에서 같은 해상도로 30 fps. 휴대폰이 식으면 되돌아가고, 저장한 설정은 바뀌지 않아요. 게임마다 따로 정할 수 있고, 플레이 중에도 바꿀 수 있어요. 켜져 있는 동안 발열 보호와 스마트 성능은 작동하지 않아요.

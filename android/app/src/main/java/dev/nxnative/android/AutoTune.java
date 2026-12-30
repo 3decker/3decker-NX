@@ -62,7 +62,7 @@ final class AutoTune {
 
     static boolean on(Context c) { return envOn != null ? envOn == 1 : pref(c); }
     /** AutoTune runs in this run now (on, and the phone gives a forecast): the Heat guard leaves the resolution to it */
-    static boolean active(Context c) { return support > 0 && on(c); }
+    static boolean active(Context c) { return support > 0 && on(c) && !HeatMode.on(c); }
     /** The resolution is lowered by AutoTune's own steps now, not by the Heat guard's */
     static boolean holdsRes() { return policy.holds(AutoTunePolicy.RES); }
 
@@ -99,7 +99,7 @@ final class AutoTune {
 
     private static void step(Activity a, Context c, PowerManager pm, boolean playing) {
         if (id == null || ResScale.live() == 0) return;   // no run yet
-        if (!on(c)) { if (policy.depth() > 0) undoAll(c, "AutoTune off"); if (fgAutoSent) fgAuto(c); return; }
+        if (!on(c) || HeatMode.on(c)) { if (policy.depth() > 0) undoAll(c, on(c) ? "\"When the phone gets hot\" is on" : "AutoTune off"); if (fgAutoSent) fgAuto(c); return; }
         if (!playing) { policy.pause(); return; }
         if (support < 0) return;
         float h30 = Compat.headroom(pm, 30);

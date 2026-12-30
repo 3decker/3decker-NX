@@ -113,6 +113,7 @@ final class InGamePeanuts {
         }
 
         @Override public void set(int fps, boolean keep) {
+            HeatMode.userCap();   // 3DECKER-NX: the goal's cap is the one in effect now
             try {
                 if (limited()) {
                     int saved = fps == 60 ? 0 : fps, hz = Prefs.displayMaxHz(a);   // a limited game's 60 is saved as 0 (FrameRateCaps.normalize)

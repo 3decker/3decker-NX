@@ -537,6 +537,7 @@ final class GameSettings {
         }
         if (Prefs.drsGame(id) && (!simple || Prefs.rec(a, id, Recommend.DRS) != null))   // the host's dynamic resolution slider: testers only for a game with Resolution presets (Quality is the game's own dynamic resolution), unless the profile recommends a value on this phone
             speed.add(track(recRows, Recommend.DRS, new Ui.Setting(a, "📏", Tx.s(R.string.common_dynamic_resolution), v -> drs(a, g, again)).value(drsValue(Prefs.drs(a, id))).chevron(a)));
+        speed.add(HeatMode.row(a, id, again));   // 3DECKER-NX: When the phone gets hot
         // The ADPF reports against the game's shortest period with any GPU clock floor (DM_VK_ADPF_SPAN_ANY): fixes a game stuck at a low frame rate after a menu on a phone whose
         // system caps the GPU from those reports, at the cost of a higher GPU clock in menus (heat)
         speed.add(track(recRows, Recommend.KEEP_GPU_UP, new Ui.Setting(a, "🌡️", Tx.s(R.string.game_keep_gpu_clock_up), null)

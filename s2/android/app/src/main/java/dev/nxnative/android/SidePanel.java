@@ -770,6 +770,13 @@ final class SidePanel extends FrameLayout {
         fx.setOnClickListener(v -> PictureFx.show(act, game(), fxText));
         box.addView(fx);
         note(S2Hooks.t(act, PictureFx.NOTE));
+        head(S2Hooks.t(act, HeatMode.TITLE));   // 3DECKER-NX: live at its next reading
+        android.widget.Button hot = new android.widget.Button(act);
+        hot.setAllCaps(false);
+        hot.setText(HeatMode.label(act, game()));
+        TextView hotNote = note(HeatMode.note(act, game()));
+        box.addView(hot, box.indexOfChild(hotNote));
+        hot.setOnClickListener(v -> HeatMode.show(act, game(), () -> { hot.setText(HeatMode.label(act, game())); hotNote.setText(HeatMode.note(act, game())); }));
         Profile rp = Profile.of(game());
         if (rp != null && rp.renderCfg()) renderQuality(rp);   // a render_cfg game: Upscaling quality and Graphics quality under the Upscaler (Resolution is on Display)
         if (Prefs.drsGame(game()) && !simple) {
@@ -997,6 +1004,7 @@ final class SidePanel extends FrameLayout {
     /** Read the same effective window and mode at launch and after any live selection. */
     private void applyResolution(Profile p) {
         int[] m = p.resolutionLive(p.inMode(Prefs.startWindow(act, game()), Prefs.opMode(act, game())));
+        HeatMode.userRes();   // 3DECKER-NX: the player's pick is the size now
         if (m != null && !Native.graphicsSet(m)) Native.note("Resolution: this host cannot change the window live. It applies at the next start.");
     }
 

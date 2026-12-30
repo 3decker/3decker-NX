@@ -238,6 +238,7 @@ public final class GameSettings {
         if (BuildConfig.NX_LSFG)   // on / off for this game (Lsfg.on); its target, multiplier and motion estimation stay Settings' for every game
             speed.add(new Ui.Setting(a, "✨", Lsfg.title(), null).toggle(a, Lsfg.on(a, id), (b, on) -> Lsfg.on(a, id, on)).says("Adds frames between the game's own", "The game's own frames only"));
         speed.add(BatterySaver.row(a, g, again));   // 3DECKER-NX: Battery saver for this game, else Settings'
+        speed.add(HeatMode.row(a, g, again));   // 3DECKER-NX: When the phone gets hot
         speed.add(track(recRows, Recommend.DRIVER, new Ui.Setting(a, "🎮", "GPU driver", v -> dev.peanuts.ui.DriverActivity.openForGame(a, g.titleId, g.name)).value(driverShort(a, id)).chevron(a)));   // PEANUTS: the full GPU driver page, scoped to this game
         {   // 3DECKER-NX: Turnip render mode (TU_DEBUG preset), only while this game starts with a Turnip build
             GpuDriver.Info drv = GpuDriver.selected(a, id);
