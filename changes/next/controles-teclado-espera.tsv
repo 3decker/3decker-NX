@@ -1,0 +1,9 @@
+games	*switch2
+area	controles
+kind	arreglo
+status	en prueba
+tier	todas
+es	El resto del juego ya no debería quedarse esperando mientras escribes en el teclado en pantalla. En prueba.
+pt	O resto do jogo não deve mais ficar esperando enquanto você digita no teclado na tela. Em teste.
+en	The rest of the game should no longer wait while you type on the on-screen keyboard. Being tested.
+source	peanuts-native #4183; test_keyboard_native_wait.py

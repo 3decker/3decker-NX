@@ -1,0 +1,9 @@
+games	-
+area	controles
+kind	arreglo
+status	en prueba
+tier	todas
+es	Un mando que se desconecta con un botón pulsado ya no debería volver a aparecer como jugador al abrir un menú. En prueba.
+pt	Um controle desconectado com um botão pressionado não deve mais voltar a aparecer como jogador ao abrir um menu. Em teste.
+en	A controller unplugged with a button held should no longer come back as a player when a menu opens. Being tested.
+source	peanuts-native #4179; test_pad_gone_button_held.py

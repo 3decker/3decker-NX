@@ -403,11 +403,15 @@ static int player_of(uint32_t id) {   // the reported player on npad id; -1 when
 // (styles_now), so no game is left without input.
 static _Atomic int g_styles_set;
 static int styles_set(void) { return atomic_load(&g_styles_set); }
-// A numbered npad is a Pro Controller, unless the game's supported styles leave it out and have the Joy-Con pair: then it is the pair, as the console connects no controller of a style the
-// game does not take. Ben 10 and WarioWare: Move It! take no full-key controller and read no input at all from one (Peanuts pull request #2249; s2/dm/host/hle_hid.c pad_style)
+// A controller on No n is a Pro Controller (full key) unless the game's supported styles leave that out: then the first of dual Joy-Con, right Joy-Con, left Joy-Con the game
+// supports, as a console would have the player attach. Just Dance 2020 supports only Handheld, JoyLeft and JoyRight (0x1a) and asks for one Joy-Con held upright: docked, a full
+// key controller was no controller to it ("The main Joy-Con is disconnected. Press A or + to take control of navigation") and no press reached its menus
 static uint32_t g_styles_supported = 0xffffffffu;
-static uint32_t numbered_style(void) { return !(g_styles_supported & STYLE_FULLKEY) && (g_styles_supported & STYLE_JOYDUAL) ? STYLE_JOYDUAL : STYLE_FULLKEY; }
-static uint32_t style_for_player(uint32_t id, int p) { return p < 0 || !styles_set() ? 0 : id == NPAD_HANDHELD ? STYLE_HANDHELD : numbered_style(); }   // PEANUTS: styles_set
+static uint32_t npad_style(void) {
+    uint32_t sup = g_styles_supported;
+    return sup & STYLE_FULLKEY ? STYLE_FULLKEY : sup & STYLE_JOYDUAL ? STYLE_JOYDUAL : sup & STYLE_JOYRIGHT ? STYLE_JOYRIGHT : sup & STYLE_JOYLEFT ? STYLE_JOYLEFT : STYLE_FULLKEY;
+}
+static uint32_t style_for_player(uint32_t id, int p) { return p < 0 || !styles_set() ? 0 : id == NPAD_HANDHELD ? STYLE_HANDHELD : npad_style(); }   // styles_set
 static uint32_t style_of(uint32_t id) { return style_for_player(id, player_of(id)); }
 static int32_t ax(uint64_t v, int i) { return (int16_t)(v >> (16 * i)); }
 static int32_t pick(int32_t a, int32_t b) { return (a < 0 ? -a : a) >= (b < 0 ? -b : b) ? a : b; }   // whichever of two sources is deflected more
@@ -617,6 +621,10 @@ static void fill(NpadState *s, uint32_t id, uint32_t style) {
         uint64_t c = atomic_load(&g_sc_axes); for (int i = 0; i < 4; i++) a[i] = pick(a[i], ax(c, i));
         if (dm_pad_hook) dm_pad_hook(now_ns(), &b, &a[0], &a[1], &a[2], &a[3]);   // DM_PAD_ROUTE (route_hook): after every source, before the sticks' direction bits
     }
+    // one Joy-Con has one stick: the right Joy-Con's is the right stick, the left one's the left stick; the host's sources (a pad's left stick, DM_KEYS LUp) are merged into it
+    { uint32_t st = style_for_player(id, pl);
+      if (st == STYLE_JOYRIGHT) { a[2] = pick(a[2], a[0]); a[3] = pick(a[3], a[1]); a[0] = a[1] = 0; }
+      else if (st == STYLE_JOYLEFT) { a[0] = pick(a[0], a[2]); a[1] = pick(a[1], a[3]); a[2] = a[3] = 0; } }
     s->lx = a[0]; s->ly = a[1]; s->rx = a[2]; s->ry = a[3];
     b &= 0xffffull;
     if (s->lx < -STICK_THRESH) b |= 1u << 16;
@@ -632,7 +640,9 @@ static void fill(NpadState *s, uint32_t id, uint32_t style) {
       if (gate) { int32_t g[4] = {s->lx, s->ly, s->rx, s->ry}; gate(id == NPAD_HANDHELD ? 8 : (int)id, &b, g); s->lx = g[0]; s->ly = g[1]; s->rx = g[2]; s->ry = g[3]; } }
     // PEANUTS end
     s->buttons = b;
-    s->attributes = ATTR_CONNECTED | (id == NPAD_HANDHELD ? ATTR_WIRED | ATTR_LEFT_CONN | ATTR_LEFT_WIRED | ATTR_RIGHT_CONN | ATTR_RIGHT_WIRED : ATTR_LEFT_CONN | ATTR_RIGHT_CONN);
+    { uint32_t st = style_for_player(id, pl);
+      s->attributes = ATTR_CONNECTED | (id == NPAD_HANDHELD ? ATTR_WIRED | ATTR_LEFT_CONN | ATTR_LEFT_WIRED | ATTR_RIGHT_CONN | ATTR_RIGHT_WIRED
+                                       : st == STYLE_JOYRIGHT ? ATTR_RIGHT_CONN : st == STYLE_JOYLEFT ? ATTR_LEFT_CONN : ATTR_LEFT_CONN | ATTR_RIGHT_CONN); }
 }
 // PEANUTS begin: the companion runtime and the pad (dm/peanuts). Two directions, as Eden Duo's controller focus mode has them:
 //   dm_pad_raw: what player 1 holds as fill composes it for the game (keyboard / touch / the companion's own presses, the controller and the controllers merged into player 1,
@@ -712,8 +722,14 @@ HLE_FORCE("_ZN2nn3hid22SetSupportedNpadIdTypeEPKjm", "supported controller ids; 
     usable_changed();   // controllers on players the game no longer reads move to free ones it reads
 }
 HLE_FORCE("_ZN2nn3hid24SetSupportedNpadStyleSetENS_4util10BitFlagSetILi32ENS0_12NpadStyleTagEEE", "supported controller styles; the host records them and picks the reported style from them", void, h_hid_SetStyles, uint32_t styles) {
+    uint32_t was = npad_style();
     if (styles != g_styles_supported) LOG("hid supported controller styles %#x", styles); g_styles_supported = styles;
-    if (styles) styles_now("the game set its supported styles");   // PEANUTS
+    uint32_t now = npad_style();
+    if (now != was) {   // the controllers on No n change style (npad_style): their style events fire, as at a reconnect
+        LOG("hid: controllers on No n reported as %s (the game supports no full key controller)", now == STYLE_JOYDUAL ? "dual Joy-Con" : now == STYLE_JOYRIGHT ? "a right Joy-Con" : now == STYLE_JOYLEFT ? "a left Joy-Con" : "full key");
+        if (styles_set()) for (uint32_t id = 0; id < DM_PLAYERS; id++) if (style_of(id)) style_changed(id);
+    }
+    if (styles) styles_now("the game set its supported styles");
 }
 HLE_FORCE("_ZN2nn3hid15GetNpadStyleSetERKj", "controller style query; follows DM_OPMODE", uint32_t, h_hid_GetStyle, const uint32_t *id) { return style_of(*id); }
 HLE_FORCE("_ZN2nn3hid13GetNpadStatesEPNS0_16NpadFullKeyStateEiRKj", "full-key controller states", int, h_hid_StatesFullKey, NpadState *s, int n, const uint32_t *id) { return states(s, n, *id, STYLE_FULLKEY); }
@@ -1227,8 +1243,7 @@ HLE_FORCE_BIG("_ZN2nn3hid28ShowControllerFirmwareUpdateERKNS0_27ControllerFirmwa
 int touch_fill_n(void *out, int max, uint64_t now_ns);
 static void touch_read(void *s, int n) {
     keys_sync();   // DM_KEYS frame steps due in this frame (their touches), before the read
-    if (dm_opmode() == 0) { touch_fill_n(s, n, now_ns()); return; }
-    int64_t *p = s; p[0] = atomic_fetch_add(&g_sampling, 1) + 1; ((int32_t *)s)[2] = 0; ((int32_t *)s)[3] = 0;
+    touch_fill_n(s, dm_opmode() == 0 ? n : 0, now_ns());
 }
 HLE_FORCE("_ZN2nn3hid21InitializeTouchScreenEv", "connect to the hid touch screen; the host takes touch points from the front end", void, h_hid_InitTouch, void) {}
 // SDK 18 overload with two ints (Super Mario Galaxy); the SDK's own one opens the hid service and aborts in sm::Initialize

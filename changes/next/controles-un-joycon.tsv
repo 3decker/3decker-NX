@@ -1,0 +1,9 @@
+games	*switch1
+area	controles
+kind	arreglo
+status	en prueba
+tier	todas
+es	Los juegos que solo aceptan un Joy-Con suelto deberían reconocer tu mando también en modo consola. En prueba.
+pt	Os jogos que só aceitam um Joy-Con avulso devem reconhecer seu controle também no modo TV. Em teste.
+en	Games that only take a single Joy-Con should recognize your controller in console mode too. Being tested.
+source	peanuts-native #4123; t_hid.c, test_hid_unit_linux.py
