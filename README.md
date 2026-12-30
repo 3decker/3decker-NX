@@ -160,6 +160,8 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
+<!-- supporters:begin -->
+<!-- supporters:end -->
 ### Our changes, version by version
 
 <!-- versions:begin -->

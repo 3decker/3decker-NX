@@ -569,6 +569,34 @@ final class AboutPage {
         PUi.add(pad, thanks, 6);
         people.addView(pad);
         pair(a, body, wide, made, people);
+        View supporters = supporters(a);
+        if (supporters != null) PUi.add(body, supporters, 12);
+    }
+
+    /** 3DECKER-NX: who supports the project and chose to be named (Supporters), with the way to its Ko-fi; null, so no card and no gap, while there is no name */
+    private static View supporters(Activity a) {
+        List<String> all;
+        try (java.io.InputStream in = a.getAssets().open(Supporters.ASSET)) { all = Supporters.read(in); } catch (java.io.IOException e) { return null; }
+        if (all.isEmpty()) return null;
+        LinearLayout card = section(a, "Supporters");
+        LinearLayout pad = new LinearLayout(a);
+        pad.setOrientation(LinearLayout.VERTICAL);
+        int p = PUi.dp(a, 8);
+        pad.setPadding(p, PUi.dp(a, 4), p, p);
+        Flow names = new Flow(a, p);
+        for (String n : all) {   // plain names: nothing to tap
+            TextView t = PUi.chip(a, Lang.name(n));
+            t.setTextColor(PUi.col(a, R.color.bn_text));
+            t.setTextSize(13);
+            t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+            names.addView(t);
+        }
+        pad.addView(names, PUi.fill());
+        PUi.add(pad, PUi.small(a, "Thank you to the people who support 3decker-NX and chose to appear here. Donating is voluntary and unlocks no extra features."), 8);
+        card.addView(pad);
+        String kofi = Kofi.page(Kofi.USER);
+        if (kofi != null) card.addView(linkRow(a, "Support the project", "Voluntary, on Ko-fi. The app is free and complete for everyone.", null, kofi, null));
+        return card;
     }
 
     /** A contributor: the round initial and the name, on the tint; opens their GitHub page */

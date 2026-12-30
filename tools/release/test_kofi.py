@@ -74,7 +74,8 @@ class Kofi(unittest.TestCase):
         user = (kofi.ROOT / kofi.SOURCE).read_text(encoding='utf-8').strip()
         self.assertEqual(out.strip(), 'page ' + ('null' if user == kofi.UNSET else 'https://ko-fi.com/' + user))
         about = ABOUT.read_text(encoding='utf-8')
-        self.assertEqual(about.count('Kofi.'), 2)
+        self.assertEqual(about.count('Kofi.page(Kofi.USER)'), 2)   # Overview's row, and the supporters' card (test_supporters.py)
+        self.assertEqual(about.count('Kofi.'), 4)
         self.assertRegex(about, r'String kofi = Kofi\.page\(Kofi\.USER\);[^\n]*\n\s*if \(kofi != null\) PUi\.add\(info, linkRow\(a, "Support the project"')
         others = [p.name for p in (kofi.ROOT / JAVA).rglob('*.java') if p.name not in ('AboutPage.java', 'Kofi.java', 'DonateAsk.java', 'DonateRule.java') and re.search(r'\bKofi\.|ko-fi', p.read_text(encoding='utf-8', errors='replace'))]
         self.assertEqual(others, [])
