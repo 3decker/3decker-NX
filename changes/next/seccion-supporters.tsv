@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	La app y la página de GitHub tienen ahora una sección «Supporters» (Ajustes › Acerca de › Licencias) que agradece a quienes apoyan el proyecto en Ko-fi. Solo aparece quien ha dicho que sí, y donar no da nada extra: la app es igual para todos.
+pt	O app e a página do GitHub agora têm uma seção “Supporters” (Configurações › Sobre › Licenças) que agradece a quem apoia o projeto no Ko-fi. Só aparece quem disse que sim, e doar não dá nada a mais: o app é igual para todos.
+en	The app and the GitHub page now have a "Supporters" section (Settings › About › Licenses) that thanks the people who support the project on Ko-fi. Only those who said yes appear, and donating gives nothing extra: the app is the same for everyone.
+source	ours: docs/supporters.txt, tools/release/supporters.py, AboutPage.java; not run on a phone with names

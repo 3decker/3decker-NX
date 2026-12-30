@@ -63,8 +63,9 @@ class Supporters(unittest.TestCase):
 
     def test_only_its_part_of_the_readme_changes(self):
         was = self.text(S.README)
+        before, after = was.split(S.BEGIN + '\n')[0], was.split(S.END)[1]
         part = self.put(SIXTY)
-        self.assertEqual(self.text(S.README).replace(part, ''), was)
+        self.assertEqual(self.text(S.README), before + S.BEGIN + '\n' + part + S.END + after)
         self.assertNotIn('igawa6', part)
         about, peanuts = was.index('## About this fork'), was.index('<h1 align="center">Peanuts Native</h1>')
         self.assertTrue(about < was.index(S.BEGIN) < peanuts < was.index('https://ko-fi.com/igawa6'), "in 3decker's part, away from igawa6's Ko-fi")

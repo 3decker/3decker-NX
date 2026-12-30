@@ -5,3 +5,4 @@
 #
 # After a change:  python -I tools/release/supporters.py write
 # It writes README.md's Supporters part and the app's list (Settings > About > Licenses). Without names, neither shows anything.
+Gabriel P.
