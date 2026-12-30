@@ -273,7 +273,7 @@ $(B)/t_nro: t_nro.c ../loader.c ../hle_ro.c ../hle.h ../dm.h $(GAME_H) | $(B)
 nro: $(B)/t_nro
 	$(B)/t_nro
 # the cheat engine (hle_cheats.c, compiled into the test with stubs for the loader, the heap and the keys)
-$(B)/t_cheats: t_cheats.c ../hle_cheats.c ../../peanuts/peanuts_cheats.h ../../peanuts/peanuts_cheats.inc ../dm.h ../dm_input.h $(GAME_H) | $(B)
+$(B)/t_cheats: t_cheats.c ../hle_cheats.c ../cheats_low.h ../../peanuts/peanuts_cheats.h ../../peanuts/peanuts_cheats.inc ../dm.h ../dm_input.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_cheats.c
 .PHONY: cheats
 cheats: $(B)/t_cheats
@@ -1500,7 +1500,7 @@ $(B)/t_peanuts_yieldpace: t_peanuts_yieldpace.c ../hle_thread.c ../dm.h $(GAME_H
 peanuts-cheats: $(B)/t_cheats_android
 	TMPDIR="$(abspath $(B))" $(B)/t_cheats_android 2> $(B)/t_cheats_android.log
 peanuts-host: peanuts-cheats
-$(B)/t_cheats_android: t_cheats.c t_peanuts_cheats_plat.c ../hle_cheats.c ../../peanuts/peanuts_cheats.h ../../peanuts/peanuts_cheats.inc ../dm.h ../dm_input.h $(GAME_H) | $(B)
+$(B)/t_cheats_android: t_cheats.c t_peanuts_cheats_plat.c ../hle_cheats.c ../cheats_low.h ../../peanuts/peanuts_cheats.h ../../peanuts/peanuts_cheats.inc ../dm.h ../dm_input.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Wno-unused-function $(PN_ASIF) -I.. $(GINC) -o $@ t_cheats.c t_peanuts_cheats_plat.c -lpthread
 # t_cheats_alias: the same file with PN_CODE 0, the path of every platform but Android (the Mac's): code written through a writable alias of main, here a memfd mapped
 # twice (t_peanuts_cheats_plat.c PN_TEST_ALIAS); upstream's cases of t_cheats.c, the Android case left out
@@ -1508,8 +1508,15 @@ $(B)/t_cheats_android: t_cheats.c t_peanuts_cheats_plat.c ../hle_cheats.c ../../
 peanuts-cheats-alias: $(B)/t_cheats_alias
 	TMPDIR="$(abspath $(B))" $(B)/t_cheats_alias 2> $(B)/t_cheats_alias.log
 peanuts-host: peanuts-cheats-alias
-$(B)/t_cheats_alias: t_cheats.c t_peanuts_cheats_plat.c ../hle_cheats.c ../../peanuts/peanuts_cheats.h ../../peanuts/peanuts_cheats.inc ../dm.h ../dm_input.h $(GAME_H) | $(B)
+$(B)/t_cheats_alias: t_cheats.c t_peanuts_cheats_plat.c ../hle_cheats.c ../cheats_low.h ../../peanuts/peanuts_cheats.h ../../peanuts/peanuts_cheats.inc ../dm.h ../dm_input.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Wno-unused-function $(PN_ASIF) -DPN_CODE=0 -DPN_TEST_ALIAS=1 -I.. $(GINC) -o $@ t_cheats.c t_peanuts_cheats_plat.c -lpthread
+# 3DECKER-NX: t_cheats_low: the engine in a 32-bit game (cheats_low.h), as for Android: data cheats at 32-bit addresses, code writes refused with their reason
+.PHONY: cheats-low
+cheats-low: $(B)/t_cheats_low
+	TMPDIR="$(abspath $(B))" $(B)/t_cheats_low 2> $(B)/t_cheats_low.log
+peanuts-host: cheats-low
+$(B)/t_cheats_low: t_cheats_low.c t_peanuts_cheats_plat.c ../hle_cheats.c ../cheats_low.h ../../peanuts/peanuts_cheats.h ../../peanuts/peanuts_cheats.inc ../dm.h ../dm_input.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Wno-unused-function $(PN_ASIF) -I.. $(GINC) -o $@ t_cheats_low.c t_peanuts_cheats_plat.c -lpthread
 # t_peanuts_audren_svc: the audio renderer service of an SDK with no renderer of its own (hle_audren_svc.c with hle_sf.c, included): the mixer through two submixes,
 # an absurd channel count, a renderer on the session it moves to the client and its close
 .PHONY: peanuts-audren-svc

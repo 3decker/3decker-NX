@@ -155,6 +155,7 @@ public final class CheatLoaderJvmTest {
         check(CheatStatus.line(c1, true, true, cost.reason).startsWith("3decker-NX rewrote"), "rewritten, in the player's words");
         check(CheatStatus.why("nolist:x", c1).contains("Build the game again") && CheatStatus.why("region:x", c1).contains("memory")
                 && CheatStatus.why("odd:x", c1).equals("The game stopped this cheat. The others go on."), "the refusals; an unknown token reads as other");
+        check(CheatStatus.why("code32:x", c1).contains("32-bit game") && !CheatStatus.why("code32:x", c1).contains("start"), "a code cheat in a 32-bit game: not available yet, said plainly");   // 3DECKER-NX
         check(CheatStatus.line(c1, false, true, num.reason).endsWith("Its change waits for a moment when the game can be stopped."), "wait on a running cheat");
         check(CheatStatus.line(c1, false, false, "").endsWith("It is in the game from the next start."), "Next start in its line");
         check(CheatStatus.line(c1, false, true, "").equals(CheatFile.describe(c1)), "else what it changes");

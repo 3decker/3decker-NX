@@ -8,7 +8,7 @@ import java.util.Map;
  * The host's cheat status for the in-game Mods tab (ModsTab), and what a row shows from it. The text is Part B's Native.cheatStatus (read through
  * CheatsBridge.status): a line per entry of the loaded file, labels too, "key \t state \t flags \t reason". state: on, off, master, label, refused (turned
  * off while the game ran), unsupported (never runs). flags: a comma list (code, hold, wait; a flag this reader does not know is ignored). reason: "" or
- * "token:detail" (rewritten, nolist, region, unsupported, other; access or wait on a running cheat; an unknown token reads as other). No Android here, so
+ * "token:detail" (rewritten, nolist, region, code32, unsupported, other; access or wait on a running cheat; an unknown token reads as other). No Android here, so
  * CheatLoaderJvmTest reads it.
  */
 public final class CheatStatus {
@@ -97,6 +97,7 @@ public final class CheatStatus {
             case "rewritten": return "3decker-NX rewrote this place of the game's code while building it, so this cheat cannot change it.";
             case "nolist": return "This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.";
             case "region": return "It writes a part of the game's memory this host does not give it.";
+            case "code32": return "This cheat changes the game's code, and 3decker-NX cannot do that yet in a 32-bit game like this one.";   // 3DECKER-NX
             case "unsupported": return "It uses a part of the cheat format 3decker-NX does not run" + (c.why != null ? " (" + c.why + ")" : "") + ".";
             default: return "The game stopped this cheat. The others go on.";
         }

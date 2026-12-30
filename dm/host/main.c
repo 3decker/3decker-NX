@@ -149,7 +149,7 @@ static void host_preload(int argc, char **argv) {
 #endif
 #if PLAT_ANDROID
     { int a32_pack_is(const char *); void a32_app_preload(const char *, const char **, int);   // a 32-bit game (pack.tsv arch a32): dm/host/a32
-      if (a32_pack_is(argv[1])) { g_a32 = 1; a32_app_preload(argv[1], names, n); hid_keys_init(); return; } }
+      if (a32_pack_is(argv[1])) { g_a32 = 1; a32_app_preload(argv[1], names, n); dm_cheats_init(); hid_keys_init(); return; } }   // 3DECKER-NX: the cheats too (cheats_low.h); without the call the app showed "Next start" for ever
 #endif
     load_modules(argv[1], names, n);
     dm_cheats_init();   // the Atmosphère cheat files for this build (hle_cheats.c): picked by first 16 hex digits of main's build ID, which the loader knows now
