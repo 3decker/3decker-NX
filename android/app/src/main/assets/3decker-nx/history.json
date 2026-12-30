@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "2.1.0",
-   "date": "-"
+   "date": "2026-12-30"
   },
   {
    "version": "2.0.8",
@@ -4623,7 +4623,7 @@
   {
    "id": "2.1.0-volver-rapido-segunda-pantalla",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4640,7 +4640,7 @@
   {
    "id": "2.1.0-trucos-codigo-32-bits",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4657,7 +4657,7 @@
   {
    "id": "2.1.0-switch2-texturas-viejas",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -4674,7 +4674,7 @@
   {
    "id": "2.1.0-switch2-texturas-tardias",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -4691,7 +4691,7 @@
   {
    "id": "2.1.0-switch2-texturas-grandes-reintento",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -4708,7 +4708,7 @@
   {
    "id": "2.1.0-switch2-preparar-memoria",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4725,7 +4725,7 @@
   {
    "id": "2.1.0-switch2-pasada-sin-sitio",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4742,7 +4742,7 @@
   {
    "id": "2.1.0-switch2-actualizacion-nup-importada",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4759,7 +4759,7 @@
   {
    "id": "2.1.0-switch1-actualizacion-nup-aparte",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4776,7 +4776,7 @@
   {
    "id": "2.1.0-seccion-supporters",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4793,7 +4793,7 @@
   {
    "id": "2.1.0-pokopia-eventos",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [
     "0400A3A01EE4C000"
    ],
@@ -4811,7 +4811,7 @@
   {
    "id": "2.1.0-pokopia-3-0-0",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [
     "0400A3A01EE4C000"
    ],
@@ -4829,7 +4829,7 @@
   {
    "id": "2.1.0-mario-tennis-fever-graficos-ligeros",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [
     "0400D4201C6EA000"
    ],
@@ -4847,7 +4847,7 @@
   {
    "id": "2.1.0-mario-kart-world-relacion-de-aspecto",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [
     "0400C3F00006E000"
    ],
@@ -4865,7 +4865,7 @@
   {
    "id": "2.1.0-inicio-juego-switch2-abierto",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4882,7 +4882,7 @@
   {
    "id": "2.1.0-importar-paquete-switch2",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4899,7 +4899,7 @@
   {
    "id": "2.1.0-icono-temporada-permisos",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4916,7 +4916,7 @@
   {
    "id": "2.1.0-fechas-y-textos-en-su-idioma",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4933,7 +4933,7 @@
   {
    "id": "2.1.0-fast-fusion-graficos-ligeros",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [
     "040041E0212AE000"
    ],
@@ -4951,7 +4951,7 @@
   {
    "id": "2.1.0-driver-cambio-cortado",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4968,7 +4968,7 @@
   {
    "id": "2.1.0-dos-copias-la-que-se-usa",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4985,7 +4985,7 @@
   {
    "id": "2.1.0-donkey-kong-bananza-graficos-ligeros",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [
     "040074A01BF12000"
    ],
@@ -5003,7 +5003,7 @@
   {
    "id": "2.1.0-cuando-se-calienta",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -5020,7 +5020,7 @@
   {
    "id": "2.1.0-calor-en-palabras",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5037,7 +5037,7 @@
   {
    "id": "2.1.0-boton-agregar-asistente",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5054,7 +5054,7 @@
   {
    "id": "2.1.0-aviso-trabajo-en-marcha",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5071,7 +5071,7 @@
   {
    "id": "2.1.0-aviso-cierre-segundo-plano",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5088,7 +5088,7 @@
   {
    "id": "2.1.0-atras-pagina-switch2",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5105,7 +5105,7 @@
   {
    "id": "2.1.0-archivo-comprimido-elegido",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5122,7 +5122,7 @@
   {
    "id": "2.1.0-ajustes-consola-tarjetas",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5139,7 +5139,7 @@
   {
    "id": "2.1.0-actualizacion-junto-sin-acceso",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5156,7 +5156,7 @@
   {
    "id": "2.1.0-ace-combat-7-nubes",
    "version": "2.1.0",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [
     "0100E3401D660000",
     "010039301B7E0000"
