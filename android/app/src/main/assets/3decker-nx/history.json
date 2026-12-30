@@ -4863,6 +4863,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.0-importar-paquete-switch2",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con la preparación de un juego de Switch 2 en pausa o fallida, ya deberías poder importar un paquete hecho en otro teléfono, sin prepararlo entero. En prueba.",
+    "pt": "Com a preparação de um jogo de Switch 2 em pausa ou com falha, você já deve poder importar um pacote feito em outro telefone, sem preparar tudo. Em teste.",
+    "en": "When preparing a Switch 2 game is paused or has failed, you should now be able to import a pack made on another phone without preparing it all. Being tested."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.0-icono-temporada-permisos",
    "version": "2.1.0",
    "date": "-",
