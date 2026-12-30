@@ -6819,3 +6819,16 @@ In this game Sharp does nothing: it is at 30 fps already, picks its own frame ra
 The phone is getting hot: lower resolution for now. It goes back when the phone cools down.	โทรศัพท์กำลังร้อน: ลดความละเอียดไว้ก่อน จะกลับคืนเมื่อโทรศัพท์เย็นลง
 The phone is getting hot: 30 fps for now. It goes back when the phone cools down.	โทรศัพท์กำลังร้อน: ใช้ 30 fps ไว้ก่อน จะกลับคืนเมื่อโทรศัพท์เย็นลง
 What a game does shortly before the phone slows down: nothing, a lower resolution (about 720p, enlarged), or the same resolution at 30 fps where that is not slow motion. It goes back once the phone has cooled, and your saved settings are not changed. A game can have its own, also while you play. While it is on, the Heat guard and Smart performance take no steps.	สิ่งที่เกมทำก่อนโทรศัพท์จะช้าลงเล็กน้อย: ไม่ทำอะไร ลดความละเอียด (ประมาณ 720p ขยายภาพ) หรือความละเอียดเดิมที่ 30 fps ในเกมที่ไม่กลายเป็นภาพช้า จะกลับคืนเมื่อโทรศัพท์เย็นลง และการตั้งค่าที่บันทึกไว้ไม่เปลี่ยน แต่ละเกมมีค่าของตัวเองได้ เปลี่ยนขณะเล่นได้ด้วย ขณะเปิดใช้ การป้องกันความร้อนและประสิทธิภาพอัจฉริยะจะไม่ทำงาน
+Surface	พื้นผิว
+Heat	ความร้อน
+Chip	ชิป
+Chip ▲{}°	ชิป ▲{}°
+Fine	ปกติ
+Near the limit	ใกล้ขีดจำกัด
+Slowed down	ช้าลง
+Heat: fine	ความร้อน: ปกติ
+Heat: near the limit	ความร้อน: ใกล้ขีดจำกัด
+Slowed down by heat	ช้าลงเพราะความร้อน
+{}°C left before it slows down	อีก {}°C จะเริ่มช้าลง
+graphics at {}%	กราฟิกที่ {}%
+graphics up to {} MHz	กราฟิกสูงสุด {} MHz

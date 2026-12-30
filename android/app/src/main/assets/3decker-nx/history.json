@@ -4910,6 +4910,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.0-calor-en-palabras",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las estadísticas del juego dicen ahora la temperatura de la superficie del teléfono (si el teléfono deja leerla; si no, la de la batería, con su nombre) y si el calor va bien, está cerca del límite o ya lo está frenando.",
+    "pt": "As estatísticas do jogo agora mostram a temperatura da superfície do celular (se ele deixar ler; se não, a da bateria, com o nome dela) e se o calor está bem, perto do limite ou já deixando o celular mais lento.",
+    "en": "The in-game stats now show the temperature of the phone's surface (where the phone lets it be read; if not, the battery's, named so) and whether the heat is fine, near the limit or already slowing the phone down."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.0-aviso-cierre-segundo-plano",
    "version": "2.1.0",
    "date": "-",

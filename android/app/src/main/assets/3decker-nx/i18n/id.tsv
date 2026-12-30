@@ -6815,3 +6815,16 @@ In this game Sharp does nothing: it is at 30 fps already, picks its own frame ra
 The phone is getting hot: lower resolution for now. It goes back when the phone cools down.	HP mulai panas: resolusi lebih rendah untuk sementara. Akan kembali setelah HP dingin.
 The phone is getting hot: 30 fps for now. It goes back when the phone cools down.	HP mulai panas: 30 fps untuk sementara. Akan kembali setelah HP dingin.
 What a game does shortly before the phone slows down: nothing, a lower resolution (about 720p, enlarged), or the same resolution at 30 fps where that is not slow motion. It goes back once the phone has cooled, and your saved settings are not changed. A game can have its own, also while you play. While it is on, the Heat guard and Smart performance take no steps.	Yang dilakukan game sesaat sebelum HP melambat: tidak ada, resolusi lebih rendah (sekitar 720p, diperbesar), atau resolusi sama di 30 fps jika itu tidak membuat game berjalan lambat. Kembali setelah HP dingin, dan pengaturan tersimpanmu tidak diubah. Tiap game bisa punya pilihannya sendiri, juga saat kamu bermain. Selama ini aktif, Penjaga panas dan Performa pintar tidak bertindak.
+Surface	Permukaan
+Heat	Panas
+Chip	Chip
+Chip ▲{}°	Chip ▲{}°
+Fine	Aman
+Near the limit	Dekat batas
+Slowed down	Melambat
+Heat: fine	Panas: aman
+Heat: near the limit	Panas: dekat batas
+Slowed down by heat	Melambat karena panas
+{}°C left before it slows down	{} °C lagi sebelum melambat
+graphics at {}%	GPU di {}%
+graphics up to {} MHz	GPU sampai {} MHz

@@ -6816,3 +6816,16 @@ In this game Sharp does nothing: it is at 30 fps already, picks its own frame ra
 The phone is getting hot: lower resolution for now. It goes back when the phone cools down.	الهاتف يسخن: دقة أقل مؤقتًا. تعود عندما يبرد الهاتف.
 The phone is getting hot: 30 fps for now. It goes back when the phone cools down.	الهاتف يسخن: 30 fps مؤقتًا. يعود كما كان عندما يبرد الهاتف.
 What a game does shortly before the phone slows down: nothing, a lower resolution (about 720p, enlarged), or the same resolution at 30 fps where that is not slow motion. It goes back once the phone has cooled, and your saved settings are not changed. A game can have its own, also while you play. While it is on, the Heat guard and Smart performance take no steps.	ما تفعله اللعبة قبل أن يتباطأ الهاتف بقليل: لا شيء، أو دقة أقل (نحو 720p مع تكبير)، أو الدقة نفسها على 30 fps حيث لا يصبح ذلك حركة بطيئة. تعود بعد أن يبرد الهاتف، ولا تتغير إعداداتك المحفوظة. يمكن أن يكون لكل لعبة خيارها، حتى أثناء اللعب. وما دام مفعلًا، لا يعمل حارس الحرارة ولا الأداء الذكي.
+Surface	السطح
+Heat	السخونة
+Chip	الشريحة
+Chip ▲{}°	الشريحة ▲{}°
+Fine	جيد
+Near the limit	قريب من الحد
+Slowed down	أبطأ
+Heat: fine	السخونة: جيدة
+Heat: near the limit	السخونة: قريبة من الحد
+Slowed down by heat	أبطأ بسبب السخونة
+{}°C left before it slows down	بقي {}°C قبل أن يبطئ
+graphics at {}%	الرسومات عند {}%
+graphics up to {} MHz	الرسومات حتى {} MHz

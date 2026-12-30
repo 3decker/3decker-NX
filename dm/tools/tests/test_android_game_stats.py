@@ -51,7 +51,7 @@ class Wiring(unittest.TestCase):
 
     def test_readings(self):
         s = (UI / 'StatsView.java').read_text(encoding='utf-8')
-        for k in ('BATTERY_PROPERTY_CURRENT_NOW', 'BATTERY_PROPERTY_CHARGE_COUNTER', 'GameStats.drainPerHour(', 'device.hasGpu()', 'GameStats.throttle(',
+        for k in ('BATTERY_PROPERTY_CURRENT_NOW', 'BATTERY_PROPERTY_CHARGE_COUNTER', 'GameStats.drainPerHour(', 'device.hasGpu()', 'HeatRead.read(c, true)',
                   'Choreographer.getInstance().postFrameCallback', 'GameStats.newFrames('):
             self.assertIn(k, s)
 

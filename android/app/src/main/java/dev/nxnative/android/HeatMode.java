@@ -5,16 +5,11 @@ import android.app.ActivityManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
-import android.os.PowerManager;
 import android.os.SystemClock;
 
 import dev.peanuts.ui.Lang;
 import dev.peanuts.ui.Sheet;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
 
@@ -60,7 +55,6 @@ final class HeatMode {
     private static Runnable tick;
     private static int from;              // the scale (quarters) before SMOOTH's step
     private static boolean told, noRoom;
-    private static long gpuTop;           // the highest GPU clock limit seen in this run
 
     /** A new run: nothing lowered (a process plays one game) */
     static void newRun(String titleId) { id = titleId; }
@@ -75,26 +69,26 @@ final class HeatMode {
         host = h;
         if (tick != null) ui.removeCallbacks(tick);
         Context app = a.getApplicationContext();
-        PowerManager pm = app.getSystemService(PowerManager.class);
         Runnable[] self = {null};
         self[0] = () -> {
             if (a.isFinishing() || a.isDestroyed()) return;
-            try { step(a, app, pm, playing.getAsBoolean()); } catch (RuntimeException e) { android.util.Log.w(dev.peanuts.LogTags.APP, "heat mode: " + e); }
+            try { step(a, app, playing.getAsBoolean()); } catch (RuntimeException e) { android.util.Log.w(dev.peanuts.LogTags.APP, "heat mode: " + e); }
             ui.postDelayed(self[0], HeatPlan.POLL_MS);
         };
         tick = self[0];
         ui.postDelayed(tick, HeatPlan.POLL_MS + 2_500);   // (between the Heat guard's reading and AutoTune's)
     }
 
-    private static void step(Activity a, Context c, PowerManager pm, boolean playing) {
+    private static void step(Activity a, Context c, boolean playing) {
         if (id == null || ResScale.live() == 0) return;   // no run yet
         if (!playing) { plan.pause(); return; }
         int m = mode(c, id);
         if (plan.held() == HeatPlan.SHARP && !speedFree(c, id)) m = HeatPlan.NONE;   // Full game speed turned off meanwhile: 30 fps would be slow motion now
         if (m == HeatPlan.NONE && plan.held() == HeatPlan.NONE) return;
         if (ThermalGuard.holds()) return;   // the Heat guard or AutoTune still holds a step: it gives it back first
-        float h = Compat.headroom(pm, 10), gpu = gpuLimit();
-        int st = pm != null ? pm.getCurrentThermalStatus() : -1;
+        HeatRead.read(c, false);
+        float h = HeatRead.headroom(), gpu = HeatRead.gpuOfSeen();
+        int st = HeatRead.status();
         for (int k = 0; k < 2; k++) {
             long t = SystemClock.elapsedRealtime();
             int r = plan.tick(t, m, can(c, m), h, st, gpu);
@@ -135,16 +129,6 @@ final class HeatMode {
         if (to == 0 || !ResScale.sendLive(c, to)) return false;
         from = now;
         return true;
-    }
-
-    /** The GPU's clock limit over the highest seen in this run, NaN where it cannot be read (not an Adreno). A run started hot sees a low one first: the headroom alone counts then */
-    private static float gpuLimit() {
-        try (BufferedReader r = new BufferedReader(new FileReader(new File("/sys/class/kgsl/kgsl-3d0/max_gpuclk")))) {
-            long v = Long.parseLong(r.readLine().trim());
-            if (v <= 0) return Float.NaN;
-            gpuTop = Math.max(gpuTop, v);
-            return (float) v / gpuTop;
-        } catch (IOException | RuntimeException e) { return Float.NaN; }
     }
 
     /** What the chosen mode does in this game, for the rows: the note, or why it does nothing */

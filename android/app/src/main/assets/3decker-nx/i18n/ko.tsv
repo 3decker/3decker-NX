@@ -6819,3 +6819,16 @@ In this game Sharp does nothing: it is at 30 fps already, picks its own frame ra
 The phone is getting hot: lower resolution for now. It goes back when the phone cools down.	휴대폰이 뜨거워지고 있어요. 지금은 해상도를 낮춰요. 휴대폰이 식으면 되돌아가요.
 The phone is getting hot: 30 fps for now. It goes back when the phone cools down.	휴대폰이 뜨거워지고 있어요. 지금은 30 fps로 해요. 휴대폰이 식으면 되돌아가요.
 What a game does shortly before the phone slows down: nothing, a lower resolution (about 720p, enlarged), or the same resolution at 30 fps where that is not slow motion. It goes back once the phone has cooled, and your saved settings are not changed. A game can have its own, also while you play. While it is on, the Heat guard and Smart performance take no steps.	휴대폰이 느려지기 조금 전에 게임이 할 일이에요. 아무것도 안 하기, 해상도 낮추기(약 720p, 확대), 또는 느린 동작이 되지 않는 게임에서 같은 해상도로 30 fps. 휴대폰이 식으면 되돌아가고, 저장한 설정은 바뀌지 않아요. 게임마다 따로 정할 수 있고, 플레이 중에도 바꿀 수 있어요. 켜져 있는 동안 발열 보호와 스마트 성능은 작동하지 않아요.
+Surface	표면
+Heat	발열
+Chip	칩
+Chip ▲{}°	칩 ▲{}°
+Fine	양호
+Near the limit	한계에 가까움
+Slowed down	느려짐
+Heat: fine	발열: 양호
+Heat: near the limit	발열: 한계에 가까움
+Slowed down by heat	발열로 느려짐
+{}°C left before it slows down	느려지기까지 {}°C 남음
+graphics at {}%	그래픽 {}%
+graphics up to {} MHz	그래픽 최대 {} MHz

@@ -6587,3 +6587,16 @@ In this game Sharp does nothing: it is at 30 fps already, picks its own frame ra
 The phone is getting hot: lower resolution for now. It goes back when the phone cools down.	El teléfono se está calentando: resolución más baja por ahora. Vuelve cuando el teléfono se enfríe.
 The phone is getting hot: 30 fps for now. It goes back when the phone cools down.	El teléfono se está calentando: 30 fps por ahora. Vuelve cuando el teléfono se enfríe.
 What a game does shortly before the phone slows down: nothing, a lower resolution (about 720p, enlarged), or the same resolution at 30 fps where that is not slow motion. It goes back once the phone has cooled, and your saved settings are not changed. A game can have its own, also while you play. While it is on, the Heat guard and Smart performance take no steps.	Qué hace un juego poco antes de que el teléfono baje su velocidad: nada, una resolución más baja (unos 720p, ampliado) o la misma resolución a 30 fps donde eso no sea cámara lenta. Vuelve cuando el teléfono se ha enfriado, y tus ajustes guardados no cambian. Un juego puede tener el suyo, también mientras juegas. Mientras está activo, la Protección térmica y el Rendimiento inteligente no actúan.
+Surface	Superficie
+Heat	Calor
+Chip	Chip
+Chip ▲{}°	Chip ▲{}°
+Fine	Bien
+Near the limit	Cerca del límite
+Slowed down	Frenando
+Heat: fine	Calor: bien
+Heat: near the limit	Calor: cerca del límite
+Slowed down by heat	Frenando por calor
+{}°C left before it slows down	faltan {} °C para que frene
+graphics at {}%	gráfica al {} %
+graphics up to {} MHz	gráfica hasta {} MHz

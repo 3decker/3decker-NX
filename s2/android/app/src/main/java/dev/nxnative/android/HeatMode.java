@@ -7,9 +7,7 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.SystemClock;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.List;
@@ -60,7 +58,6 @@ final class HeatMode {
     private static Runnable tick;
     private static int capBefore;         // a steps game's cap before SHARP
     private static boolean told, noRoom, envOwn;
-    private static long gpuTop;           // the highest GPU clock limit seen in this run
 
     /** The player picked a resolution / a frame rate cap while the game runs */
     static void userRes() { plan.userSet(HeatPlan.SMOOTH); }
@@ -88,8 +85,9 @@ final class HeatMode {
         int m = mode(c, id);
         if (plan.held() == HeatPlan.SHARP && !speedFree(c, id)) m = HeatPlan.NONE;   // Full game speed turned off meanwhile: 30 fps would be slow motion now
         if (m == HeatPlan.NONE && plan.held() == HeatPlan.NONE) return;
-        float h = LayerWatch.headroom(c), gpu = gpuLimit();
-        int st = LayerWatch.thermal(c);
+        HeatRead.read(c, false);
+        float h = HeatRead.headroom(), gpu = HeatRead.gpuOfSeen();
+        int st = HeatRead.status();
         for (int k = 0; k < 2; k++) {
             long t = SystemClock.elapsedRealtime();
             int r = plan.tick(t, m, can(c, m), h, st, gpu);
@@ -158,16 +156,6 @@ final class HeatMode {
         if (ext == null) return;
         try (FileWriter w = new FileWriter(new File(ext, "ctl.txt"), true)) { w.write("env " + line + "\n"); }
         catch (IOException e) { Native.note("[3decker-NX] heat mode: " + line + " could not be sent (" + e.getMessage() + ")"); }
-    }
-
-    /** The GPU's clock limit over the highest seen in this run, NaN where it cannot be read (not an Adreno). A run started hot sees a low one first: the headroom alone counts then */
-    private static float gpuLimit() {
-        try (BufferedReader r = new BufferedReader(new FileReader(new File("/sys/class/kgsl/kgsl-3d0/max_gpuclk")))) {
-            long v = Long.parseLong(r.readLine().trim());
-            if (v <= 0) return Float.NaN;
-            gpuTop = Math.max(gpuTop, v);
-            return (float) v / gpuTop;
-        } catch (IOException | RuntimeException e) { return Float.NaN; }
     }
 
     /** The note under the rows, or why the chosen mode does nothing in this game */

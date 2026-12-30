@@ -120,5 +120,49 @@ class Wiring(unittest.TestCase):
             for t in texts: self.assertIn(t, have, l)
 
 
+SHARED = ('HeatState.java', 'HeatRead.java', 'SurfaceTemp.java')
+PANELS = {'S1': ('Overlay.java', '../../peanuts/overlay/Hud.java', '../../peanuts/ui/StatsView.java'), 'S2': ('Overlay.java', 'LowerStats.java')}
+
+
+class HeatPanel(unittest.TestCase):
+    """What the stats panels say about heat: HeatState (the words), HeatRead (one reading for all), SurfaceTemp (the phone's own sensor)"""
+    @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+    def test_state_and_surface(self):
+        with tempfile.TemporaryDirectory() as t:
+            stub = Path(t) / 'src/android/os/SystemClock.java'
+            stub.parent.mkdir(parents=True)
+            stub.write_text('package android.os;\npublic final class SystemClock { public static long elapsedRealtime() { return 0; } }\n', encoding='utf-8')
+            r = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t, str(stub)] + [str(S1 / n) for n in ('HeatPlan.java', 'HeatState.java', 'SurfaceTemp.java')]
+                            + [str(TEST.with_name('HeatStateJvmTest.java'))], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            r = javarun.run(['java', '-ea', '-cp', t, 'dev.nxnative.android.HeatStateJvmTest'], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertTrue(r.stdout.startswith('ok '), r.stdout)
+
+    def test_one_source(self):
+        for n in SHARED: self.assertEqual(read(S1 / n), read(S2 / n), n)
+        for d in (S1, S2):
+            self.assertIn('HeatRead.read(c, false);', read(d / 'HeatMode.java'))
+            for n in PANELS['S1' if d is S1 else 'S2']:
+                s = read(d / n)
+                for w in ('HeatRead.state()', 'HeatRead.detail()', 'SurfaceTemp.celsius()', 'HeatState.phrase(' if 'Hud' not in n else 'HeatState.word('): self.assertIn(w, s, n)
+                for w in ('getThermalHeadroom(10);', 'getCurrentThermalStatus();', 'Compat.headroom('): self.assertNotIn(w, s, n)
+
+    def test_headroom_is_not_asked_too_often(self):
+        s = read(S1 / 'HeatRead.java')
+        self.assertIn('HEADROOM_MS = 9_000, APART_MS = 1_000', s)
+        self.assertEqual(s.count('pm.getThermalHeadroom('), 1)
+
+    def test_words_in_seven_languages(self):
+        s = read(S1 / 'HeatState.java').split('// ---- The words')[1]
+        words = [w for w in re.findall(r'"([^"]*)"', s) if w] + ['Surface', 'Heat', 'Battery', 'Chip', 'Chip \u25b2{}\u00b0', 'Phone temperature (its case, else the battery)']
+        self.assertEqual(len(words), 15)
+        for l in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar'):
+            have = dict(x.split('\t', 1) for x in read(REPO / f'android/app/src/main/assets/3decker-nx/i18n/{l}.tsv').split('\n') if '\t' in x)
+            for w in words:
+                self.assertIn(w, have, l)
+                self.assertEqual(w.count('{}'), have[w].count('{}'), (l, w))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -41,7 +41,7 @@ import java.util.concurrent.Executors;
  * switch (Prefs.overlayItem), all on by default, under the master switch (Prefs.overlay). The build tag top left is one of them too (GameActivity), on by default
  * like the rest, so screenshots and recordings name their build; the log's first line names it either way.
  *
- * <p>The throttle dot, worst of three readings:
+ * <p>3DECKER-NX: the throttle dot follows the heat state the panel names (HeatState, HeatRead); where no state is known, worst of three readings:
  * <ul>
  * <li>red: thermal status MODERATE or worse (PowerManager.getCurrentThermalStatus() >= 2), or thermal headroom >= 1.0 (getThermalHeadroom(10): 1.0 is SEVERE, where the system
  *     throttles hard), or the main CPU cluster capped below 65 % of its top clock;</li>
@@ -60,7 +60,7 @@ final class Overlay {
             {"gpu", "GPU load, clock and time a frame"},
             {"cpu", "CPU clock caps"},
             {"battery", "Battery temperature and level"},
-            {"soc", "Phone temperature (its case, else the battery)"},   // PEANUTS: SoC temperature (dev.peanuts.overlay.SocTemp)   // 3DECKER-NX: the case now (dev.peanuts.overlay.CaseTemp), not the hottest core
+            {"soc", "Phone temperature (its case, else the battery)"},   // PEANUTS: SoC temperature (dev.peanuts.overlay.SocTemp)   // 3DECKER-NX: the surface now (SurfaceTemp), not the hottest core
             {"graph", "Frame time graph and 1% low"},   // PEANUTS: frame time table (dev.peanuts.overlay.Hud)
             {"driver", "GPU driver"},   // PEANUTS: frame time table (Hud)
             {"tag", "Build tag"},
@@ -93,7 +93,6 @@ final class Overlay {
     // ---- Readings ----
     private static final class Cluster { String dir; int cores; long maxKHz, capKHz; }
     private final Context ctx;
-    private final PowerManager power;
     private List<Cluster> clusters;   // read once: /sys/devices/system/cpu/cpufreq/policy*, main cluster first
     private int ticks, thermal = -1, level = -1, noted = -2, batLevel = -1;
     private float headroom = Float.NaN, batTemp = Float.NaN;
@@ -109,7 +108,7 @@ final class Overlay {
     private volatile long rss = -1, memTotal, memAvail;
     private volatile boolean memLow;
 
-    Overlay(Context c) { ctx = c; power = c.getSystemService(PowerManager.class); am = c.getSystemService(ActivityManager.class); }
+    Overlay(Context c) { ctx = c; am = c.getSystemService(ActivityManager.class); }
 
     /** On the memory thread: this process's resident set (the host and the game run in it) and the phone's memory */
     private void readMemory() {
@@ -153,12 +152,16 @@ final class Overlay {
         for (Cluster k : clusters) k.capKHz = readLong(new File(k.dir, "scaling_max_freq"));
     }
 
-    private void readThermal() {
-        if (power == null) { thermal = -1; return; }
-        if (ticks % 4 != 1 && thermal >= 0) return;   // 3DECKER-NX: every 2 s, as the headroom and the battery (each a binder call; the status changes over seconds, not every 500 ms)
-        thermal = power.getCurrentThermalStatus();
-        if (ticks % 4 == 1) headroom = Compat.headroom(power, 10);   // NaN when asked more than about once a second: every 2 s
+    // 3DECKER-NX: the shared reading (HeatRead), every 2 s
+    private void readHeat(boolean cpuRead) {
+        if (ticks % 4 != 1 && heat != null) return;
+        if (cpuRead) HeatRead.cpu(mainCap());
+        HeatRead.read(ctx, true);
+        thermal = HeatRead.status(); headroom = HeatRead.headroom();
+        String s = HeatRead.state() + "";
+        if (!s.equals(heat)) { heat = s; Native.note("[overlay] heat " + HeatRead.line()); }
     }
+    private String heat;   // the state the log has
 
     private void readBattery() {
         if (ticks % 4 != 1 && batLevel >= 0) return;   // every 2 s
@@ -214,8 +217,9 @@ final class Overlay {
         boolean soc = Prefs.overlayItem(ctx, "soc");   // PEANUTS: SoC temperature (SocTemp)
         if (!fps && !dot && !gpu && !cpu && !bat && !mem && !soc && !dev.peanuts.overlay.Hud.extra(ctx)) return null;   // PEANUTS: && !soc (SocTemp), graph / driver items (Hud)
         if (mem) askMemory();
-        if (dot || cpu) readCpu();
-        if (dot) { readThermal(); level = level(); note(); }
+        if (dot || cpu || soc) readCpu();
+        readHeat(dot || cpu || soc);   // (the pill shows a hot phone with the item off too)
+        if (dot) { level = HeatRead.state() == HeatState.NONE ? level() : HeatRead.state(); note(); }   // 3DECKER-NX: the dot and the words say the same
         if (bat) readBattery();
         boolean fresh = (fps || gpu) && Native.fps(rate);
 
@@ -244,18 +248,28 @@ final class Overlay {
             line(s, String.format(Locale.ROOT, "GPU %.1f ms", rate[5]));
         }
         if (cpu) caps(s);
-        if (soc) {   // PEANUTS: SoC temperature line (SocTemp)   // 3DECKER-NX: the phone's case, else the battery (CaseTemp), as the table and the pill
+        if (soc) {   // PEANUTS: SoC temperature line (SocTemp)   // 3DECKER-NX: the phone's surface (SurfaceTemp), else the battery, named so, as the table and the pill
             if (!bat) readBattery();
-            int t = dev.peanuts.overlay.CaseTemp.celsius(batTemp);
-            if (t != dev.peanuts.overlay.CaseTemp.NONE) {
+            int t = SurfaceTemp.celsius(), st = HeatRead.state();
+            if (t != SurfaceTemp.NONE) {
                 int start = s.length() + (s.length() > 0 ? 1 : 0);
-                line(s, "TEMP " + t + "°C");
-                if (dev.peanuts.overlay.CaseTemp.level(t) == 2) s.setSpan(new ForegroundColorSpan(DOT[2]), start, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                line(s, dev.peanuts.ui.Lang.any(ctx, "Surface") + " " + t + "°C");
+                if (st == HeatState.NONE && SurfaceTemp.level(t) == 2) s.setSpan(new ForegroundColorSpan(DOT[2]), start, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            } else if (!bat && !Float.isNaN(batTemp)) line(s, dev.peanuts.ui.Lang.any(ctx, "Battery") + String.format(Locale.ROOT, " %.0f°C", batTemp));
+        }
+        if (soc || dot) {   // 3DECKER-NX: the state in words (HeatState), beside the dot too: never by colour alone
+            int st = HeatRead.state();
+            if (st != HeatState.NONE) {
+                int start = s.length() + (s.length() > 0 ? 1 : 0);
+                line(s, dev.peanuts.ui.Lang.any(ctx, HeatState.phrase(st)));
+                String[] more = HeatRead.detail();
+                if (more != null) line(s, dev.peanuts.ui.Lang.format(ctx, more[0], more[1]));
+                if (st > HeatState.FINE) s.setSpan(new ForegroundColorSpan(DOT[st]), start, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
         }
         if (bat && batLevel >= 0) {
             float w = Prefs.overlayItem(ctx, "power") && dev.peanuts.overlay.Hud.classic(ctx) ? dev.peanuts.overlay.Hud.power(ctx, charging) : Float.NaN;   // PEANUTS: one power reading (Hud.power)
-            line(s, (Float.isNaN(batTemp) ? "" : String.format(Locale.ROOT, "%.0f°C ", batTemp)) + batLevel + (charging ? "% ⚡\uFE0E" : "%")
+            line(s, dev.peanuts.ui.Lang.any(ctx, "Battery") + " " + (Float.isNaN(batTemp) ? "" : String.format(Locale.ROOT, "%.0f°C ", batTemp)) + batLevel + (charging ? "% ⚡\uFE0E" : "%")
                     + dev.peanuts.overlay.FrameStats.powerText(w, charging));
         }
         if (mem && memTotal > 0) {   // two short lines, as the others: the game process's resident set, then the phone's RAM in use / total, "low" in red when Android says so

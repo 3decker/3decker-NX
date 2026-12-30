@@ -12,6 +12,9 @@ import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.TypefaceSpan;
 
+import dev.nxnative.android.HeatRead;
+import dev.nxnative.android.HeatState;
+import dev.nxnative.android.SurfaceTemp;
 import dev.peanuts.Bridge;
 import dev.peanuts.ui.DeviceStats;
 import dev.peanuts.ui.GameStats;
@@ -106,7 +109,7 @@ public final class Hud {
         final String label, value;
         String hist;
         int icon = -1, color = SECONDARY;
-        boolean big;
+        boolean big, sub;   // sub: 3DECKER-NX: a line under the row above, whole (the driver's caption is cut to the table's width)
         Row(int group, String label, String value) { this.group = group; this.label = label; this.value = value; }
     }
 
@@ -163,8 +166,15 @@ public final class Hud {
         }
         if (has.test("cpu") && !Float.isNaN(cap)) rows.add(row(0, dev.peanuts.ui.Lang.any(c, "CPU limit"), fmt("%.0f%%", cap * 100f), -1, 0));
         if (has.test("soc")) {
-            int t = CaseTemp.celsius(batTemp);   // 3DECKER-NX: the phone's case (else its battery), not the hottest core's short peaks (CaseTemp)
-            if (t != CaseTemp.NONE) rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Temp"), t + "°", IconSpan.TEMP, CaseTemp.level(t)));
+            // 3DECKER-NX: the phone's surface, not the hottest core's short peaks (SurfaceTemp), else the battery's own, named so; then what the heat does (HeatState)
+            int t = SurfaceTemp.celsius(), st = HeatRead.state(), lv = heatLevel(t, st);
+            if (t != SurfaceTemp.NONE) rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Surface"), t + "°C", IconSpan.TEMP, lv));
+            else if (!Float.isNaN(batTemp) && !(has.test("battery") && batLevel >= 0)) rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Battery"), fmt("%.0f°C", batTemp), IconSpan.BATTERY, 0));
+            if (st != HeatState.NONE) {
+                rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Heat"), dev.peanuts.ui.Lang.any(c, HeatState.word(st)), IconSpan.TEMP, st));
+                String[] more = HeatRead.detail();
+                if (more != null) { Row r = row(1, "", dev.peanuts.ui.Lang.format(c, more[0], more[1]), -1, st); r.sub = true; rows.add(r); }
+            }
         }
         if (has.test("power")) {
             // on USB power the battery's current is what goes in or out of it, not what the game draws (a full Fold6 on a charger read +1 W to +35 W on one screen):
@@ -175,7 +185,7 @@ public final class Hud {
         }
         if (has.test("battery") && batLevel >= 0) {
             int lv = FrameStats.batteryLevel(batTemp);   // the battery's own temperature shows only when it is the problem, as in the pill
-            rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Battery"), (lv > 0 && !Float.isNaN(batTemp) ? fmt("%.0f° ", batTemp) : "") + batLevel + "%", IconSpan.BATTERY, lv));
+            rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Battery"), ((lv > 0 || has.test("soc") && SurfaceTemp.celsius() == SurfaceTemp.NONE) && !Float.isNaN(batTemp) ? fmt("%.0f°C ", batTemp) : "") + batLevel + "%", IconSpan.BATTERY, lv));
         }
         if (has.test("memory")) {
             // Game: the app's own resident memory; RAM: the phone's used / total (" low" when it runs short)
@@ -196,6 +206,9 @@ public final class Hud {
     private static int gpuBusy = -1, gpuMhz = -1;
     private static long gpuAt;
     private static boolean gpuRead;
+
+    /** 3DECKER-NX: the colour of the temperature: the heat state's, or by the surface's own degrees where no state is known */
+    private static int heatLevel(int surface, int state) { return state != HeatState.NONE ? state : SurfaceTemp.level(surface); }
 
     /** GPU load % and clock (MHz) via DeviceStats (sampled at most once per second; -1 when kgsl is unreadable) plus frame time in ms */
     public static String gpuText(float ms, boolean fresh) {
@@ -249,7 +262,7 @@ public final class Hud {
         float em = 0f;
         for (Row r : rows) {
             k.append(r.label).append('/');
-            if (r.hist == null && !r.label.isEmpty()) em = Math.max(em, RowSpan.need(r.label, r.value, r.icon >= 0, r.big));
+            if (r.hist == null && (!r.label.isEmpty() || r.sub)) em = Math.max(em, RowSpan.need(r.label, r.value, r.icon >= 0, r.big));
         }
         if (!k.toString().equals(tableRows)) { tableRows = k.toString(); tableEm = 0f; }
         tableEm = Math.max(tableEm, (float) Math.ceil(em * 2f) / 2f);
@@ -447,10 +460,13 @@ public final class Hud {
         }
         // the phone's group: the temperature, the battery, RAM (the throttle is the bottom screen stats page's: its level reads red on a capped clock, not heat)
         SpannableStringBuilder d = new SpannableStringBuilder();
-        int t = CaseTemp.celsius(batTemp);   // 3DECKER-NX: the phone's case (else its battery), as the table (CaseTemp)
-        if (t != CaseTemp.NONE) {
-            int lv = CaseTemp.level(t);
-            if (has.test("soc") || lv > 0) { icon(d, IconSpan.TEMP, lv); put(d, t + "°", secondary(lv), SECONDARY_SIZE, false); }
+        int t = SurfaceTemp.celsius(), st = HeatRead.state(), hot = heatLevel(t, st);   // 3DECKER-NX: as the table: the surface (else the battery, named so) and what the heat does
+        boolean own = t == SurfaceTemp.NONE && !Float.isNaN(batTemp);
+        if ((t != SurfaceTemp.NONE || own || st != HeatState.NONE) && (has.test("soc") || hot > 0)) {
+            icon(d, IconSpan.TEMP, hot);
+            if (own) put(d, dev.peanuts.ui.Lang.any(c, "Battery"), GREY, SECONDARY_SIZE, false);
+            if (t != SurfaceTemp.NONE || own) put(d, (own ? Math.round(batTemp) : t) + "°", secondary(hot), SECONDARY_SIZE, false);
+            if (st != HeatState.NONE) put(d, dev.peanuts.ui.Lang.any(c, HeatState.word(st)), secondary(hot), SECONDARY_SIZE, false);
         }
         if (batLevel >= 0) {
             int lv = FrameStats.batteryLevel(batTemp);
