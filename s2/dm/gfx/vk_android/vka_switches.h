@@ -337,6 +337,7 @@
     X(DM_VK_INSTANCE,            0, live, draw, "", 0, "1: runs of direct indexed draws that repeat one mesh and move only one vertex and one pixel uniform block by...") \
     X(DM_VK_INSTANCE_FAST,       1, live, draw, "", 0, "0: a draw joins an instanced run only through the full path (the descriptor walk), never by the fast...") \
     X(DM_VK_INTEGER_CLEARS,      1, restart, draw, "", 0, "0 restores float recording of integer colors and skips signed texture clears") \
+    X(DM_VK_JOIN_SCOPED,         0, live, tex, "", 0, "1: a texture let go expires only its own kept view and sampler pairs, not all of them (with DM_VK_BIND_SLOTS or DM_VK_IMG_SAMP_MEMO)") \
     X(DM_VK_KGSL_FILTER,         1, restart, dev, "", 0, "0: leaves the Vulkan driver's own kernel calls as they are; with 1 the libraries the driver brings call ioctl...") \
     X(DM_VK_KGSL_PRIO,           VKS_AT_USE, restart, dev, "", 0, "1-15 / 0: the priority the Vulkan driver's kernel context asks for on an Adreno, 1 the highest; 0 leaves it to...") \
     X(DM_VK_KGSL_RECOVER,        1, restart, dev, "", 0, "0: the Vulkan driver is told of a GPU fault the kernel already recovered from, and most drivers then lose the device") \
@@ -433,6 +434,7 @@
     X(DM_VK_OVERLAY,             1, live, present, "", 0, "0: the launcher's overlay (build tag, frame rate and its items) is shown by Android views over the game...") \
     X(DM_PRESENT_LINK,           1, live, present, "", 0, "0: the game is paced by the host's own 60 Hz clock instead of the panel's vsyncs (vka_tick.c)") \
     X(DM_VK_PACE_LOG,            5000, live, perf, "", 0, "=<ms>: a [vk] pace line every that many ms: intervals, fps, GPU busy and span p50/p90, the replay's recording...") \
+    X(DM_VK_PACE_PARTS,          0, live, perf, "", 0, "1: with DM_VK_PACE_LOG, a line with what a draw's images and pass part and the scan for changed textures are made of") \
     X(DM_VK_PACE_PROF,           16, live, perf, "", 0, "=<n>: with DM_VK_PACE_LOG, one draw in n is timed by phase for the [vk] pace cost line (ten counter reads in...") \
     X(DM_VK_PARK_CPU_MS,         2, live, sync, "", 0, "=<ms>: a queue parked at a GPU wait that a CPU thread waits behind is given up only once the GPU is out of work...") \
     X(DM_VK_PARTLOG,             0, live, sync, "", 0, "1: one line for each part a submission goes to the queue in (its draws, when it ended) and for each part the...") \

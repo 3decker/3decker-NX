@@ -441,6 +441,7 @@ final class NewLines {
         "ray tracing: the game builds acceleration structures",
         "ray tracing: triangles with a primitive offset (%#x) are left out",
         "ray tracing: vertex format %#x is not known: its triangles are left out",
+        "recording parts up to frame %llu: a draw's images+pass+key past the walk: %s; the scan for changed textures, a frame: %.1f scans, %.0f images, %.0f of them asked for %.0f pages, uploads in it %.2f ms",
         "render conditions: cannot track a pending timestamp, using the ordinary store",
         "rounding: %llu modules ask for rounding to the nearest (DM_VK_HALF_EVEN=0 off)",
         "rt counted skip frame=%llu reason=%s site=%d draw=%s mode=%s producer=%016llx fs=%016llx target=%s scissor=%s",
@@ -562,6 +563,7 @@ final class NewLines {
     /** Pieces that older lines have now: the line goes without them */
     static final String[] PIECES = {
         " (meanwhile on a core %.1f, blocked %.1f (longest %.1f, ended by %#x), neither %.1f)",
+        " us (the timed draws, on core",
         "%stextures kept from the draw before %.0f %% (DM_VK_BIND_SLOTS)",
         ", compute programs ahead (DM_VK_CS_AHEAD): %llu fetched, %.2f ms each, %llu waited for at their dispatch (%.1f ms)",
         ", shader parts store (DM_VK_PARTS): %llu loaded, %llu of another state, %llu damaged, %.2f ms each (%.2f of it read and unpacked), longest %.2f, %u not prepared; draws left to the background: %u over the frame's loading time, %u not stored, %u of another state, damaged or being made, %u after a slow try",

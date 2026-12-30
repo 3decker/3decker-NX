@@ -292,6 +292,13 @@ static void slow_recording(void) {
 }
 void vka_mem_lookup_counts(uint64_t *search, uint64_t *walk); void vka_tex_overlay_counts(uint64_t *calls, uint64_t *scan);
 void vka_rec_times(vka_rct_sum *o);   // vka_exec.c: the time by kind of record
+int vka_draw_parts(char *b, size_t n); void vka_tex_scan_parts(uint64_t out[5]);
+static void pace_parts(uint64_t f, double nf) {   // DM_VK_PACE_PARTS (3DECKER-NX): what the pace cost line's two largest parts are made of
+    static uint64_t s0[5]; uint64_t s[5]; char b[500]; vka_tex_scan_parts(s); int any = vka_draw_parts(b, sizeof b);
+    if (nf && VKA_ENV("DM_VK_PACE_PARTS", 0)) VLOGQ(perf, "recording parts up to frame %llu: a draw's images+pass+key past the walk: %s; the scan for changed textures, a frame: %.1f scans, %.0f images, %.0f of them asked for %.0f pages, uploads in it %.2f ms",
+                                                   (unsigned long long)f, any ? b : "no draws timed", (double)(s[0] - s0[0]) / nf, (double)(s[1] - s0[1]) / nf, (double)(s[2] - s0[2]) / nf, (double)(s[3] - s0[3]) / nf, (double)(s[4] - s0[4]) / 1e6 / nf);
+    memcpy(s0, s, sizeof s0);
+}
 static void pace_cost(uint64_t f, double nf, uint64_t draws, double rec_ms) {
     static int rtid, etid; static vkpace_thr r0, e0; static uint64_t b0, p0, c0, ce0, cu0, cs0, ql0, qc0, qn0, qh0[4], sl0, jn0, ji0;
     uint64_t bg, pr, cm, ce, cu, cs, ql, qc, qn, qh[4], sl, jn, ji; vka_qhold_stats(qh); vka_exec_phases(&bg, &pr, &cm); vka_exec_commit_parts(&ce, &cu, &cs); vka_submit_stats(&ql, &qc, &qn);
@@ -318,7 +325,7 @@ static void pace_cost(uint64_t f, double nf, uint64_t draws, double rec_ms) {
     if (nf) VLOGQ(perf, "address searches up to frame %llu, a frame: %.0f in the segment table, %.0f walks of a virtual pool's pages, %.0f reads through pending GPU writes that looked at %.0f writes; %.0f texture views looked up again, all of them expired %.1f times; the recording thread %.1f ms in the kernel, %.0f page faults; the texture prepare's locks %.2f ms, evictions and writes %.2f, changed textures %.2f, %.0f pool slots %.2f", (unsigned long long)f,
                  (double)(ls[0] - ls0[0]) / nf, (double)(ls[1] - ls0[1]) / nf, (double)(ls[2] - ls0[2]) / nf, (double)(ls[3] - ls0[3]) / nf, (double)(ls[5] - ls0[5]) / nf, (double)(ls[4] - ls0[4]) / nf, (double)(ls[6] - ls0[6]) / 1e6 / nf, (double)(ls[7] - ls0[7]) / nf,
                  (q[0] - q0[0]) / 1e6 / nf, (q[1] - q0[1]) / 1e6 / nf, (q[2] - q0[2]) / 1e6 / nf, (double)(q[4] - q0[4]) / nf, (q[3] - q0[3]) / 1e6 / nf);
-    memcpy(ls0, ls, sizeof ls0); memcpy(q0, q, sizeof q0);
+    memcpy(ls0, ls, sizeof ls0); memcpy(q0, q, sizeof q0); pace_parts(f, nf);
     k0 = k1; rtid = rt; etid = et; if (rok) r0 = r1; if (eok) e0 = e1; b0 = bg; p0 = pr; c0 = cm; sl0 = sl; jn0 = jn; ji0 = ji; ce0 = ce; cu0 = cu; cs0 = cs; ql0 = ql; qc0 = qc; qn0 = qn; for (int i = 0; i < 4; i++) qh0[i] = qh[i];
 }
 // ---------- DM_VK_REPLAY_SPLIT (vka_split.h) ----------
