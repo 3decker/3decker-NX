@@ -64,6 +64,25 @@ class GameListJvm(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-3000:])
         self.assertRegex(r.stdout, r'^ok \d+')
 
+    def test_removed_copy_gives_the_first_back(self):
+        """A second copy of a game takes the first one's entry; removing it puts the first back as it was (its pack), and every removal goes through Game.remove"""
+        r = self.java('replaced')
+        self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-3000:])
+        self.assertRegex(r.stdout, r'^ok \d+')
+        game = (SRC / 'Game.java').read_text(encoding='utf-8')
+        self.assertIn('replaced(c, GameList.replaced(replaced(c), n, gone));', game)
+        self.assertIn('GameList.without(list, goes, kept,', game)
+        ui = REPO / 'android/app/src/main/java/dev/peanuts/ui'
+        main = (SRC / 'MainActivity.java').read_text(encoding='utf-8')
+        self.assertRegex(main, r'void dropEntry\(Game g\) \{\n\s+Game\.remove\(this,')
+        lib = (ui / 'Library.java').read_text(encoding='utf-8')
+        self.assertIn('Game.remove(act, x -> gameDir.equals(x.gameDir))', lib)
+        self.assertIn('listedIn(list, x) || otherCopy(list, x)) continue;', lib)
+        # the scan looks for a pack in the app's own packs folder too, so a game whose entry went is still ready
+        scan = (ui / 'LibraryScanner.java').read_text(encoding='utf-8')
+        self.assertIn('places.add(new File(dev.nxnative.android.AppStorage.packs(ctx), t.titleId));', scan)
+        self.assertNotIn('games.removeIf(', lib)
+
     @unittest.skipUnless(os.environ.get('NX_TEST_DKB_NUP') and Path(os.environ.get('NX_TEST_DKB_NUP', '')).is_file(), 'NX_TEST_DKB_NUP: no real .nup')
     def test_real_dkb_nup(self):
         run = self.tmp / 'real'

@@ -423,7 +423,41 @@ public final class GameListJvmTest {
         @Override public String toString() { return dir; }
     }
 
+    static List<String> dirs(List<E> l) { List<String> out = new ArrayList<>(); for (E e : l) out.add(e.dir); return out; }
+
+    /** 3DECKER-NX: a second copy takes the first one's entry (Game.put); once it is removed the first is back as it was. No file, so it also runs on Windows */
+    static void replaced() {
+        String t = "0100000000AB0000";
+        E first = new E(t, "/g/first.nup", 5, true), second = new E(t, "/h/second.nup", 6, true), third = new E(t, "/i/third.nup", 7, true);
+        E other = new E("0100000000AC0000", "/g/other.nup", 1, true), last = new E("0100000000AD0000", "/g/last.nup", 1, true);
+        List<GameList.Replaced<E>> kept = GameList.replaced(new ArrayList<>(), second, List.of(first));
+        List<E> on = List.of(other, second, last);
+        List<GameList.Replaced<E>> k = new ArrayList<>(kept);
+        List<E> l = GameList.without(on, x -> x == second, k, x -> true);
+        check(dirs(l).equals(List.of(other.dir, first.dir, last.dir)) && l.get(1) == first && k.isEmpty(), "back in its place, the same entry: " + dirs(l));
+        check(GameList.without(on, x -> x == other, new ArrayList<>(kept), x -> true).equals(List.of(second, last)), "another game removed: nothing comes back");
+        check(GameList.without(on, x -> x == second, new ArrayList<>(kept), x -> x != first).equals(List.of(other, last)), "its file is gone: it does not come back");
+        check(GameList.without(List.of(first, second), x -> x == second, new ArrayList<>(kept), x -> true).equals(List.of(first)), "on the list already: once");
+        check(GameList.without(on, x -> x == second || x == first, new ArrayList<>(kept), x -> true).equals(List.of(other, last)), "both removed");
+        // a third copy after the second: each removal gives back the one before
+        List<GameList.Replaced<E>> three = GameList.replaced(kept, third, List.of(second));
+        l = GameList.without(List.of(third), x -> x == third, three, x -> true);
+        check(l.equals(List.of(second)), "third removed: " + dirs(l));
+        l = GameList.without(l, x -> x == second, three, x -> true);
+        check(l.equals(List.of(first)) && three.isEmpty(), "second removed: " + dirs(l));
+        // the first added again over the second: removing it gives the second back, and then there is none left to give
+        List<GameList.Replaced<E>> again = GameList.replaced(kept, first, List.of(second));
+        l = GameList.without(List.of(first), x -> x == first, again, x -> true);
+        check(l.equals(List.of(second)), "the second comes back: " + dirs(l));
+        check(GameList.without(l, x -> x == second, again, x -> true).isEmpty() && again.isEmpty(), "no circle");
+        check(GameList.replaced(new ArrayList<>(), first, List.of(new E(t, "/g//first.nup", 1, true))).isEmpty(), "the same file added again replaces nothing");
+        List<GameList.Replaced<E>> many = new ArrayList<>();
+        for (int i = 0; i < 100; i++) many = GameList.replaced(many, new E(t, "/n/" + i, 1, true), List.of(new E(t, "/o/" + i, 1, true)));
+        check(many.size() == 64 && many.get(63).was.dir.equals("/o/99"), "a limit, the newest stay");
+    }
+
     public static void main(String[] a) throws Exception {
+        if (a.length > 0 && a[0].equals("replaced")) { replaced(); System.out.println("ok " + n); return; }
         if (a.length > 0 && a[0].equals("registered")) {
             Profile.registry = new File(a[1]);
             String key = Profile.dumpKey(new File(a[2]), a[3]);

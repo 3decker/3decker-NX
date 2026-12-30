@@ -1809,9 +1809,7 @@ public final class MainActivity extends Activity {
 
     /** The list entry alone */
     void dropEntry(Game g) {
-        List<Game> list = Game.load(this);
-        list.removeIf(x -> x.gameDir.equals(g.gameDir) && !GameList.otherProgram(x.titleId, g.titleId, g.gameDir));
-        Game.save(this, list);
+        Game.remove(this, x -> x.gameDir.equals(g.gameDir) && !GameList.otherProgram(x.titleId, g.titleId, g.gameDir));   // 3DECKER-NX: the copy it had replaced comes back
         PickedNup.forget(this, new File(g.gameDir));   // a .nup used where it is: its read permission goes back (another entry of it keeps it)
         refresh();
     }
