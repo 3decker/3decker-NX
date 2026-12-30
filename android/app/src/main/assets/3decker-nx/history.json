@@ -4617,6 +4617,24 @@
  },
  "entries": [
   {
+   "id": "2.0.8-zelda-ocarina-imagen-al-mover-memoria",
+   "version": "2.0.8",
+   "date": "-",
+   "games": [
+    "0400486024DEC000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Tras varios minutos de juego, al ordenar la memoria de las imágenes podían aparecer barras negras o verdes, faltar los globos de texto o quedarse el mundo en blanco. Ahora la app solo mueve una imagen cuando nada la está usando. No hace falta volver a preparar el juego. En prueba: cuéntanos si lo ves.",
+    "pt": "Depois de vários minutos de jogo, ao organizar a memória das imagens podiam aparecer barras pretas ou verdes, faltar os balões de texto ou o mundo ficar branco. Agora o app só move uma imagem quando nada a está usando. Não é preciso preparar o jogo de novo. Em teste: conte para nós se você vir isso.",
+    "en": "After several minutes of play, tidying the memory of the images could bring black or green bars, missing speech bubbles or a white world. The app now moves an image only when nothing is using it. You do not need to prepare the game again. Being tested: tell us if you see it."
+   }
+  },
+  {
    "id": "2.0.8-version-sin-soporte-aviso",
    "version": "2.0.8",
    "date": "-",

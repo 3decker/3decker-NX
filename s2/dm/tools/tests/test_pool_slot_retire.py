@@ -33,7 +33,7 @@ typedef struct { int set_target, target, set_format, format; } view_t;
 typedef struct { tex_t t; view_t v; uint8_t has_v, img; uint64_t pgen; } treg_ent;
 struct vka_mem { uint64_t size; int z; };
 typedef struct vka_img { int refs, holds, nkids, gpu_owned, usage, track, pdead, soft, is_video, mode, w, h, fl; uint8_t pool_named; uint64_t serial, last_fence, first_fence, last_frame, bytes, soft_saved; void *mem, *views; const void *pool; nvn_texdesc d;
-    struct vka_img *par, *zold, *hnext; uint64_t hfence; uint32_t smap_n, slots, kheld; VkImage img; struct vka_mem m; } vka_img;
+    struct vka_img *par, *zold, *hnext; uint64_t hfence; uint32_t smap_n, slots, kheld; VkImage img; struct vka_mem m; int cflags, nvf, vf[2]; } vka_img;
 #define VKA_SMAP_IM vka_img
 static pthread_mutex_t g_tmu = PTHREAD_MUTEX_INITIALIZER;
 #include "vka_smap.h"

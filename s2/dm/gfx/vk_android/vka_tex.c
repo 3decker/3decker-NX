@@ -2386,6 +2386,8 @@ static int img_own(vka_img *im, VkCommandBuffer cb) {   // caller holds g_tmu; 1
     n->inited = 1;
     VkImage oi = im->img; vka_imem om = im->m; void *ov = im->views;
     im->img = n->img; im->m = n->m; im->views = NULL; im->usage = n->usage; im->bytes = n->bytes; im->fl = n->fl;
+    // Moves recreate this handle from its flags and format list. The zero-shared image had different flags.
+    im->cflags = n->cflags; im->nvf = n->nvf; memcpy(im->vf, n->vf, sizeof im->vf);
     n->img = oi; n->m = om; n->views = ov; n->bytes = 0;
     img_slots_to(im, n);
     if (im->holds) { n->zold = im->zold; im->zold = n; }   // (a holder may read im->img unlocked: the old image stays until it lets go, vka_tex_drop)
@@ -3583,6 +3585,7 @@ static VkResult image_create_view(const vka_img *im, VkFormat fmt, VkImageViewTy
 // blocks, up to DM_VK_IMG_MOVE_MB of moved images a pass. Without cb (DM_VK_IMG_MOVE_MB=0) only evictions, as before
 typedef struct { const void *blk; vka_img *im; uint8_t cls; } drain_ent;   // cls: 0 may go, 1 in use, held or read through the pool, 2 GPU-written, 3 to be moved
 typedef struct { int at, n; vka_imem_blkinfo b; } drain_blk;
+typedef struct { uint32_t *links[3]; int failed; } drain_slots;
 enum { LOAD_IMAGES = 24, LOAD_VIEWS = 64 };
 typedef struct { int images, views; uint32_t visits, writes; } load_budget;
 typedef struct {
@@ -3601,8 +3604,8 @@ static int drain_blk_cmp(const void *a, const void *b) { uint64_t x = ((const dr
 // child's parent (the children share its VkImage), written at least once (its layout is GENERAL), not sparse, soft, video or zero-shared, and at most 16 levels.
 // Single-sample only. Depth and stencil images move too (Ocarina of Time's half-free blocks were all kept by them, up to 202 images in 27 blocks): the copy is recorded into
 // the submission's own command buffer with no pass open, as ds_here records a depth image's first content (the Turnip device loss came from a depth image first written in
-// the upload batch), and Turnip's vkCmdCopyImage2 disables LRZ for a depth destination (tu_disable_lrz). Not the old image of a put-off slot write (slot_late_locked): that slot names it by its view,
-// which a move destroys, and the ID's serial maps to the new image, so the move's ID rewrite does not reach the slot
+// the upload batch), and Turnip's vkCmdCopyImage2 disables LRZ for a depth destination (tu_disable_lrz). Leave the old image of a put-off slot write
+// (slot_late_locked) in place until the slot has switched to its new image.
 // img_unmovable: the first reason an image may not be moved (g_mv_why, named in the drain's log), or -1
 static int late_names(uint64_t serial);
 enum { MV_NWHY = 10 };
@@ -3614,6 +3617,43 @@ static int img_unmovable(const vka_img *im) {
 }
 static int img_movable(const vka_img *im) { return im->img && !im->m.z && img_unmovable(im) < 0; }
 static int move_slots(const vka_img *im, const vka_img *n, load_budget *idle);
+static int drain_view(drain_slots *slots, uint64_t serial, VkImageView old, VkImageView replacement);
+// A move preserves the image's creation parameters and does not count as load traffic.
+// Packing reserves the run separately and needs every cached view. The ordinary drain
+// can recreate unbound views on demand, as before.
+static vka_img *move_create(const vka_img *im, const vka_imem *plan, drain_slots *slots) {
+    vka_img *n = calloc(1, sizeof *n);
+    if (!n) return NULL;
+    VkImage img;
+    if (image_create_handle(im, &img)) { free(n); return NULL; }
+    n->img = img; n->usage = im->usage;
+    if (plan) {
+        if (!vka_imem_bind_move(img, plan)) goto fail;
+    } else {
+        VkMemoryRequirements mr; vk.vkGetImageMemoryRequirements(V.dev, img, &mr);
+        if (mr.size != im->bytes) goto fail;
+        uint32_t mt = vka_mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0);
+        if (mt == UINT32_MAX) mt = vka_mem_type(mr.memoryTypeBits, 0, 0);
+        if (mt == UINT32_MAX || vka_imem_bind_kind(img, mt, &mr, im->gpu_owned || im->mode == ST_ZERO, &n->m)) goto fail;
+    }
+    view_ent **tail = &VIEWS(n);
+    for (view_ent *v = im->views; v; v = v->next) {
+        if (!plan) {
+            int named = drain_view(slots, im->serial, v->v, VK_NULL_HANDLE);
+            if (named < 0) goto fail;
+            if (!named) continue;
+        }
+        view_ent *w = malloc(sizeof *w);
+        if (!w) goto fail;
+        *w = *v; w->next = NULL;
+        if (image_create_view(n, v->f, v->t, v->asp, v->l0, v->nl, v->a0, v->na, &v->swz, &w->v)) { free(w); goto fail; }
+        *tail = w; tail = &w->next;
+    }
+    return n;
+fail:
+    img_destroy(n);
+    return NULL;
+}
 // A load pass reserves every destination and duplicates every cached view before it
 // records anything for this block. Do not run image policy again (mip floor, usage,
 // learned formats), count a move as new load traffic or create a fresh allocation.
@@ -3646,23 +3686,10 @@ static int load_reserve(drain_ent *e, int count, vka_img **dst, load_budget *lef
     // Charge attempts too, even if creating a later image or view fails.
     left->images -= count; left->views -= views;
     for (int i = 0; i < count; i++) {
-        vka_img *im = e[i].im, *n = dst[i] = calloc(1, sizeof *n);
-        VkImage img;
-        if (!n || image_create_handle(im, &img)) goto fail;
-        n->img = img; n->usage = im->usage;
-        if (!vka_imem_bind_move(img, &plan[i])) goto fail;
-        view_ent **tail = &VIEWS(n);
-        for (view_ent *v = im->views; v; v = v->next) {
-            view_ent *w = malloc(sizeof *w);
-            if (!w) goto fail;
-            *w = *v; w->next = NULL;
-            if (image_create_view(n, v->f, v->t, v->asp, v->l0, v->nl, v->a0, v->na, &v->swz, &w->v)) { free(w); goto fail; }
-            *tail = w; tail = &w->next;
-        }
-        continue;
-    fail:
+        dst[i] = move_create(e[i].im, &plan[i], NULL);
+        if (dst[i]) continue;
         stats->create++;
-        for (int j = 0; j <= i; j++) if (dst[j]) img_destroy(dst[j]);
+        for (int j = 0; j < i; j++) img_destroy(dst[j]);
         vka_imem_finish(src[0], plan, (uint32_t)count, VKA_PACK_CANCEL);
         return 0;
     }
@@ -3671,24 +3698,17 @@ static int load_reserve(drain_ent *e, int count, vka_img **dst, load_budget *lef
     return 1;
 }
 static int g_slots_incomplete;
-// The ordinary drain makes a replacement through image policy and checks its
-// shape. The load drain already has an exact replacement and its cached views.
-static vka_img *move_create(vka_img *im) {
-    tex_t t = {0}; t.serial = im->serial; t.mem = (uint8_t *)im->mem; t.d = im->d; t.L = im->L;
-    if (im->usage & VK_IMAGE_USAGE_STORAGE_BIT) t.d.flags |= NVN_TEXTURE_FLAGS_IMAGE;   // (made with storage use, or upgraded to it)
-    g_imkind = im->gpu_owned || im->mode == ST_ZERO;
-    vka_img *n = img_create(&t, &im->f, im->base);
-    g_imkind = 0;
-    if (!n) return NULL;
-    if (n->rs || n->soft || n->base != im->base || n->w != im->w || n->h != im->h || n->depth != im->depth || n->levels != im->levels || n->layers != im->layers || n->samples != im->samples
-        || n->f.vk != im->f.vk || n->aspect != im->aspect || (im->usage & ~n->usage)) { g_img_bytes -= n->bytes; img_destroy(n); return NULL; }   // (not the same image: it stays)
-    return n;
+static int drain_slots_ok(drain_slots *slots, const drain_ent *e, int count) {
+    for (int i = 0; i < count; i++) if (e[i].cls == 3)
+        for (view_ent *v = e[i].im->views; v; v = v->next)
+            if (drain_view(slots, e[i].im->serial, v->v, VK_NULL_HANDLE) < 0) return 0;
+    return 1;
 }
 // At submission start under g_tmu, copy every level and layer. Swap in place so
 // all serials follow the move. The caller barriers the copies and invalidates
 // the recording memo before any draws. Keep both allocations through the copy.
-static int img_move(vka_img *im, VkCommandBuffer cb, vka_img *reserved) {
-    vka_img *n = reserved ? reserved : move_create(im);
+static int img_move(vka_img *im, VkCommandBuffer cb, vka_img *reserved, drain_slots *slots) {
+    vka_img *n = reserved ? reserved : move_create(im, NULL, slots);
     if (!n) return 0;
     vka_img_barrier(cb, n->img, im->aspect, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
     VkImageCopy c[16]; uint32_t nc = 0;
@@ -3701,13 +3721,15 @@ static int img_move(vka_img *im, VkCommandBuffer cb, vka_img *reserved) {
     uint64_t pf = vka_rp_prep_fence();
     if (reserved) move_slots(im, n, NULL);
     else {
-        im->usage = n->usage; im->cflags = n->cflags; im->nvf = n->nvf; memcpy(im->vf, n->vf, sizeof im->vf);
-        im->bytes = n->bytes; im->fl = n->fl; im->pool_fit = n->pool_fit; g_img_bytes -= ob;
+        // The new list has just the views with slots, in the old list's order.
+        view_ent *w = n->views;
+        for (view_ent *v = im->views; v && w; v = v->next)
+            if (drain_view(slots, im->serial, v->v, w->v) > 0) w = w->next;
     }
     im->img = n->img; im->m = n->m; im->views = n->views; im->first_fence = pf;
     if (im->last_fence < pf) im->last_fence = pf;   // even a cold destination is in use until this copy finishes
     n->img = oi; n->m = od; n->views = ov; n->bytes = ob;
-    if (reserved) img_kids_to(im, n); else img_slots_to(im, n);   // (reserved: move_slots wrote its slots)
+    img_kids_to(im, n);   // 3DECKER-NX: (its slots were written with the new views above: they stay the image's own)
     img_let(n, reserved ? pf : vka_fence_last() + 1);
     return 1;
 }
@@ -3754,9 +3776,8 @@ static void img_drain_blocks(uint64_t cur_frame, VkCommandBuffer cb) {   // call
     if (load) {
         if (was && cur_frame - last < 3) return;
         if (g_slots_incomplete) { g_load_drain.incomplete++; g_load_drain.changed = 1; return; }
-        if (pf < highest) { g_load_drain.busy++; g_load_drain.changed = 1; return; }
     } else if (cur_frame - last < 60) return;
-    if (mmb > 0 && (!pf || vka_done() + 1 != pf)) {
+    if (mmb > 0 && (!pf || pf < highest || g_slots_incomplete || vka_done() + 1 != pf)) {
         if (load) { g_load_drain.busy++; g_load_drain.changed = 1; return; }
         if (cur_frame - last < 60 + DRAIN_IDLE_WAIT) return;
         mmb = 0; g_drain_mv_timeout++;
@@ -3823,6 +3844,7 @@ static void img_drain_blocks(uint64_t cur_frame, VkCommandBuffer cb) {   // call
     // av: the blocks moved images must not go to: every block this pass empties, and the ones waiting for the move budget (a moved image put there would move again)
     // A freed block takes its room and the moved bytes (placed in other blocks' free space) out of left; the kept empty block adds its evicted bytes
     int ns = 0, nb = 0, nav = 0, over = 0, mv_n = 0; uint64_t img_b = 0, mv_b = 0, left = slack, mvcap = (uint64_t)(mmb > 0 ? mmb : 0) << 20; uint8_t spare[VK_MAX_MEMORY_TYPES] = {0};
+    drain_slots slots = {0};
     enum { NAV = 64 };
     const void *av[NAV]; vka_img *reserved[LOAD_IMAGES];
     load_budget budget = idle ? (load_budget){4, 8, 262144, 8} : (load_budget){LOAD_IMAGES, LOAD_VIEWS, 0, 0};
@@ -3836,7 +3858,10 @@ static void img_drain_blocks(uint64_t cur_frame, VkCommandBuffer cb) {   // call
             if (mv_b + bm > mvcap || bn > budget.images || g[k].b.used + g[k].b.room > left) { stats->budget++; continue; }
             qsort(e + g[k].at, (size_t)bn, sizeof *e, drain_size_cmp);
             if (!load_reserve(e + g[k].at, bn, reserved + ns, &budget, stats, idle)) continue;
-        } else if (bm && (mv_b + bm > mvcap || mv_n + bn > DRAIN_MOVE_MAX || nav == NAV)) { over++; if (nav < NAV) av[nav++] = e[g[k].at].blk; continue; }
+        } else if (bm) {
+            if (mv_b + bm > mvcap || mv_n + bn > DRAIN_MOVE_MAX || nav == NAV) { over++; if (nav < NAV) av[nav++] = e[g[k].at].blk; continue; }
+            if (!drain_slots_ok(&slots, e + g[k].at, g[k].n)) continue;
+        }
         if (!pack && nav < NAV) av[nav++] = e[g[k].at].blk;
         mv_b += bm; mv_n += bn; nb++;
         for (int q = g[k].at; q < g[k].at + g[k].n; q++) { sel[ns++] = (prune_ent){.im = e[q].im, .last = e[q].im->last_frame, .gpu = e[q].cls == 3}; img_b += e[q].im->bytes; }
@@ -3856,6 +3881,7 @@ static void img_drain_blocks(uint64_t cur_frame, VkCommandBuffer cb) {   // call
     char wb[512]; int wl = 0; wb[0] = 0;
     for (int w = 0; w < MV_NWHY && wl < (int)sizeof wb; w++) if (why[w]) wl += snprintf(wb + wl, sizeof wb - (size_t)wl, "%s%d %s", wl ? ", " : "", why[w], g_mv_why[w]);
     if (!ns) {
+        free(slots.links[0]); free(slots.links[2]);
         if (atomic_fetch_add(&nlog, 1) < DRAIN_LOG_MAX)
             VLOGQ(tex, "image memory blocks: %.0f MiB free in %d blocks, none can be emptied now (over half free and kept: %d by a GPU-written image, %d by images in use, held or read through the pool; "
                        "%d of them hold %u runs of no image in the cache; images there that may not move: %s; %d not moved for want of an idle GPU; %d waiting for the move budget; pass %.2f ms; "
@@ -3864,14 +3890,17 @@ static void img_drain_blocks(uint64_t cur_frame, VkCommandBuffer cb) {   // call
     }
     uint64_t before = g_img_bytes, moved_b = 0, t0 = now_ns(); int nmoved = 0, nmfail = 0, nev = 0;
     if (nav) vka_imem_avoid(av, nav);
-    int rd = !pack && prune_ids_gather(sel, ns); uint32_t rd_at = 0;
+    // Moved views follow their actual slots. Only evictions need the current registrations.
+    int rd = ns > mv_n && prune_ids_gather(sel, ns); uint32_t rd_at = 0;
     for (int k = 0; k < ns; k++) {
-        // (a moved image's texture IDs are written again too: their slots named its old view; an evicted one's get the null view as at any eviction)
-        if (rd) { while (rd_at < g_nrdp && g_rdp[rd_at].k < (uint32_t)k) rd_at++; for (; rd_at < g_nrdp && g_rdp[rd_at].k == (uint32_t)k; rd_at++) redirty_id((int)g_rdp[rd_at].id); }
-        if (!sel[k].gpu) { img_evict_(sel[k].im, !rd, RC_DRAIN); nev++; continue; }
+        if (!sel[k].gpu) {
+            if (rd) { while (rd_at < g_nrdp && g_rdp[rd_at].k < (uint32_t)k) rd_at++; for (; rd_at < g_nrdp && g_rdp[rd_at].k == (uint32_t)k; rd_at++) redirty_id((int)g_rdp[rd_at].id); }
+            img_evict_(sel[k].im, !rd, RC_DRAIN); nev++; continue;
+        }
         uint64_t b = sel[k].im->bytes;
-        if (img_move(sel[k].im, cb, pack ? reserved[k] : NULL)) { nmoved++; moved_b += b; if (!pack && !rd) redirty_ids(sel[k].im); } else nmfail++;
+        if (img_move(sel[k].im, cb, pack ? reserved[k] : NULL, &slots)) { nmoved++; moved_b += b; } else nmfail++;
     }
+    free(slots.links[0]); free(slots.links[2]);
     if (nav) vka_imem_avoid(NULL, 0);
     uint64_t dt = now_ns() - t0;
     if (nmoved) { vka_barrier(cb); atomic_fetch_add_explicit(&g_tgen, 1, memory_order_release); }   // (the copies before anything later in the submission writes or reads the
@@ -3883,7 +3912,7 @@ static void img_drain_blocks(uint64_t cur_frame, VkCommandBuffer cb) {   // call
         return;
     }
     if (load) { stats->copied += moved_b; return; }
-    uint64_t freed = before > g_img_bytes ? before - g_img_bytes : 0;   // (a move takes its old bytes out and the same new ones in: the evictions' bytes)
+    uint64_t freed = before > g_img_bytes ? before - g_img_bytes : 0;   // (only evictions change the live bytes)
     if (g_img_saver.cap) g_img_saver.drain_freed += freed;
     g_img_evict_n += (uint64_t)nev; g_img_evict_b += freed;
     if (atomic_fetch_add(&nlog, 1) < DRAIN_LOG_MAX) VLOGQ(tex, "image memory blocks drained: %d blocks emptied: %d images evicted (%.1f MiB, unused for %llu+ frames), %d moved with their content (%.1f MiB copied, "
@@ -5925,6 +5954,46 @@ static int slot_put_locked(int b, int id, VkImageView v, uint64_t serial, vka_im
     if (old) vka_qtrace(QT_SLOT, (uint64_t)why, 0, (uint64_t)(uintptr_t)old, (uint32_t)b, (uint32_t)id, 0, 0, (const volatile void *)v);
     return 1;
 }
+static void move_slot(int b, uint32_t id, VkImageView view, uint64_t serial) {
+    VkDescriptorImageInfo di = {VK_NULL_HANDLE, view, VK_IMAGE_LAYOUT_GENERAL};
+    VkWriteDescriptorSet wr = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = g_set, .dstBinding = (uint32_t)b, .dstArrayElement = id, .descriptorCount = 1,
+                               .descriptorType = b ? VK_DESCRIPTOR_TYPE_STORAGE_IMAGE : VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, .pImageInfo = &di};
+    // 3DECKER-NX: the same image's slot (its image moved): it stays in that image's chain
+    const vkps_lnk *s = vkps_at(g_sv, id << 2 | (uint32_t)b);
+    vka_img *im = s && s->own ? (vka_img *)((char *)s->own - offsetof(vka_img, slots)) : NULL;
+    slot_put_locked(b, (int)id, view, serial, im, 2);
+    vk.vkUpdateDescriptorSets(V.dev, 1, &wr, 0, NULL);
+}
+// Index each pool table once per ordinary pass, under g_tmu. Up to 64 KiB of
+// bucket heads per binding, then one link per slot. Zero is never a slot.
+// -1: ambiguous or unknown, 0: unused, 1: named (rewrite if given a replacement).
+static int drain_view(drain_slots *slots, uint64_t serial, VkImageView old, VkImageView replacement) {
+    if (!g_set) return 0;
+    if (slots->failed) return -1;
+    int named = 0;
+    for (int b = 0; b <= 2; b += 2) {
+        uint32_t n = g_sv[b].n;
+        if (!n) continue;
+        uint32_t heads = n < 16384 ? n : 16384;   // both powers of two
+        uint32_t *links = slots->links[b];
+        if (!links) {
+            links = slots->links[b] = calloc(heads + (size_t)n, sizeof *links);
+            if (!links) { slots->failed = 1; return -1; }
+            for (uint32_t id = 1; id < n; id++) if (g_sv[b].e[id].v) {
+                size_t h = vksm_hslot((uintptr_t)g_sv[b].e[id].v, heads);
+                links[heads + id] = links[h]; links[h] = id;
+            }
+        }
+        for (uint32_t id = links[vksm_hslot((uintptr_t)old, heads)]; id; id = links[heads + id]) {
+            vkps_ent slot = g_sv[b].e[id];
+            if (slot.v != (const void *)old) continue;
+            if (slot.serial != serial) return -1;
+            named = 1;
+            if (replacement) move_slot(b, id, replacement, serial);
+        }
+    }
+    return named;
+}
 // Check the actual slots during reservation (n == NULL), then replace their
 // views in the same list order. A different serial with the same handle can
 // mean revival or handle reuse. Leave that block alone in either case. Under
@@ -5947,11 +6016,7 @@ static int move_slots(const vka_img *im, const vka_img *n, load_budget *idle) {
         while (v && (const void *)v->v != slot.v) { v = v->next; if (w) w = w->next; }
         if (!v) continue;
         if (!n) return 0;
-        VkDescriptorImageInfo di = {VK_NULL_HANDLE, w->v, VK_IMAGE_LAYOUT_GENERAL};
-        VkWriteDescriptorSet wr = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = g_set, .dstBinding = (uint32_t)b, .dstArrayElement = id, .descriptorCount = 1,
-                                   .descriptorType = b ? VK_DESCRIPTOR_TYPE_STORAGE_IMAGE : VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, .pImageInfo = &di};
-        slot_put_locked(b, (int)id, w->v, slot.serial, (vka_img *)im, 2);
-        vk.vkUpdateDescriptorSets(V.dev, 1, &wr, 0, NULL);
+        move_slot(b, id, w->v, slot.serial);
     }
     return 1;
 }
