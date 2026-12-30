@@ -115,6 +115,18 @@ final class PickedNup implements Nup.Opener {
         NotNup(String sentence, String name) { super(sentence); this.name = name; }
     }
 
+    /** 3DECKER-NX: the picked file is a .rar, .zip or .7z (CompressedPick): it has to be extracted first */
+    static final class Compressed extends IOException {
+        Compressed(String name) { super(name + " is a compressed file. Extract it first: inside there should be an .nsp or .xci. Then choose that file."); }
+    }
+
+    private static boolean compressed(ContentResolver cr, Uri u, String name) {
+        byte[] head = null;
+        try (java.io.InputStream in = cr.openInputStream(u)) { if (in != null) head = CompressedPick.head(in); }
+        catch (IOException | RuntimeException e) { /* its name says */ }
+        return CompressedPick.kind(name, head) != null;
+    }
+
     /** The app can no longer open a picked .nup: moved, renamed, deleted, or its permission was taken back */
     static final class Lost extends IOException {
         Lost(String name, String detail) {
@@ -153,6 +165,7 @@ final class PickedNup implements Nup.Opener {
     static File picked(Context c, Uri u) throws IOException {
         ContentResolver cr = c.getContentResolver();
         String name = displayName(cr, u);
+        if (compressed(cr, u, name)) throw new Compressed(name);
         String bad = PickedPath.nameProblem(name);
         if (bad != null && name != null && Nup.extOf(name.toLowerCase(Locale.ROOT)) == null) throw new NotNup(bad, name);
         if (bad != null) throw new IOException(bad);

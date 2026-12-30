@@ -6839,3 +6839,5 @@ Slowed down by heat	أبطأ بسبب السخونة
 {}°C left before it slows down	بقي {}°C قبل أن يبطئ
 graphics at {}%	الرسومات عند {}%
 graphics up to {} MHz	الرسومات حتى {} MHz
+That file is compressed	هذا الملف مضغوط
+Nothing changed. The app does not open .rar, .zip or .7z files. Extract it first: inside there should be an .nsp or .xci. Then choose that file.	لم يتغير شيء. لا يفتح التطبيق ملفات .rar أو .zip أو .7z. فك ضغطه أولًا: يجب أن يكون بداخله ملف .nsp أو .xci. ثم اختر ذلك الملف.

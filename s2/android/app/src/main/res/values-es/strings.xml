@@ -1742,6 +1742,8 @@
     <string name="tdx_switch1_body">%1$s es un juego de Nintendo Switch 1 (%2$s). Los juegos de Switch 1 corren en la parte de Switch 1 de esta app, con sus perfiles y el soporte de 32 bits: agrégalo ahí. Si lo agregas aquí, lo más probable es que no termine de prepararse o no arranque.</string>
     <string name="tdx_switch1_folder">Juegos de Switch 1 que no se añadieron aquí: %1$s. Agrégalos en la parte de Switch 1 de esta app.</string>
     <string name="tdx_nup_beside_unseen">Sin el acceso a todos los archivos, la app solo ve el archivo que elegiste. Si la actualización o el DLC de este juego está en otro .nup de la misma carpeta, activa el acceso y vuelve: el juego se agrega junto con ellos. Con Ahora no, se agrega sin ellos.</string>
+    <string name="tdx_compressed_title">Ese archivo está comprimido</string>
+    <string name="tdx_compressed_body">La app no abre archivos .rar, .zip ni .7z. Descomprímelo primero: dentro debe haber un .nsp o .xci. Luego elige ese archivo.</string>
     <string name="tdx_switch1_go">Agregar en Switch 1</string>
     <string name="tdx_add_here">Agregar aquí de todos modos</string>
     <string name="tdx_untested_title">No es un juego probado</string>

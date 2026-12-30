@@ -6607,3 +6607,5 @@ Slowed down by heat	Frenando por calor
 {}°C left before it slows down	faltan {} °C para que frene
 graphics at {}%	gráfica al {} %
 graphics up to {} MHz	gráfica hasta {} MHz
+That file is compressed	Ese archivo está comprimido
+Nothing changed. The app does not open .rar, .zip or .7z files. Extract it first: inside there should be an .nsp or .xci. Then choose that file.	No se cambió nada. La app no abre archivos .rar, .zip ni .7z. Descomprímelo primero: dentro debe haber un .nsp o .xci. Luego elige ese archivo.

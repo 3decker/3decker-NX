@@ -6842,3 +6842,5 @@ Slowed down by heat	ช้าลงเพราะความร้อน
 {}°C left before it slows down	อีก {}°C จะเริ่มช้าลง
 graphics at {}%	กราฟิกที่ {}%
 graphics up to {} MHz	กราฟิกสูงสุด {} MHz
+That file is compressed	ไฟล์นั้นเป็นไฟล์บีบอัด
+Nothing changed. The app does not open .rar, .zip or .7z files. Extract it first: inside there should be an .nsp or .xci. Then choose that file.	ไม่มีอะไรเปลี่ยน แอปไม่เปิดไฟล์ .rar, .zip หรือ .7z ให้แตกไฟล์ก่อน ข้างในควรมีไฟล์ .nsp หรือ .xci แล้วเลือกไฟล์นั้น

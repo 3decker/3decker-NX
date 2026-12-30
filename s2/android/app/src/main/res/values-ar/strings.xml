@@ -1766,6 +1766,8 @@
     <string name="tdx_switch1_body">%1$s لعبة لجهاز Nintendo Switch 1 (%2$s). تعمل ألعاب Switch 1 في قسم Switch 1 من هذا التطبيق، بملفاتها التعريفية الخاصة ودعم 32 بت: أضفها هناك. إذا أضفتها هنا، فالأرجح أنها لن تُكمل التجهيز أو لن تبدأ.</string>
     <string name="tdx_switch1_folder">ألعاب Switch 1 لم تُضف هنا: %1$s. أضفها في قسم Switch 1 من هذا التطبيق.</string>
     <string name="tdx_nup_beside_unseen">دون الوصول إلى جميع الملفات لا يرى التطبيق إلا الملف الذي اخترته. إذا كان تحديث هذه اللعبة أو محتواها الإضافي في ملف ‎.nup مستقل في المجلد نفسه، ففعّل الوصول ثم عُد: تُضاف اللعبة معه. وعند اختيار «ليس الآن» تُضاف من دونه.</string>
+    <string name="tdx_compressed_title">هذا الملف مضغوط</string>
+    <string name="tdx_compressed_body">لا يفتح التطبيق ملفات .rar أو .zip أو .7z. فك ضغطه أولًا: يجب أن يكون بداخله ملف .nsp أو .xci. ثم اختر ذلك الملف.</string>
     <string name="tdx_switch1_go">إضافة في Switch 1</string>
     <string name="tdx_add_here">إضافة هنا على أي حال</string>
     <string name="tdx_untested_title">لعبة غير مختبرة</string>

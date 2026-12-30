@@ -1830,6 +1830,8 @@
     <string name="tdx_switch1_body">%1$s is a Nintendo Switch 1 game (%2$s). Switch 1 games run on the Switch 1 side of this app, with their own profiles and 32-bit support: add it there. Added here, it will most likely not finish preparing or not start.</string>
     <string name="tdx_switch1_folder">Switch 1 games, not added here: %1$s. Add them on the Switch 1 side of this app.</string>
     <string name="tdx_nup_beside_unseen">Without All files access the app sees only the file you picked. If this game’s update or DLC is in a .nup of its own in the same folder, turn the access on and come back: the game is added together with them. With Not now, it is added without them.</string>
+    <string name="tdx_compressed_title">That file is compressed</string>
+    <string name="tdx_compressed_body">The app does not open .rar, .zip or .7z files. Extract it first: inside there should be an .nsp or .xci. Then choose that file.</string>
     <string name="tdx_switch1_go">Add on Switch 1</string>
     <string name="tdx_add_here">Add here anyway</string>
     <string name="tdx_untested_title">Not a tested game</string>

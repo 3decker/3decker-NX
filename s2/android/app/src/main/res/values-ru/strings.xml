@@ -1749,6 +1749,8 @@
     <string name="tdx_switch1_body">%1$s — игра для Nintendo Switch 1 (%2$s). Игры Switch 1 работают в части Switch 1 этого приложения, со своими профилями и поддержкой 32 бит: добавьте её там. Если добавить здесь, она, скорее всего, не закончит подготовку или не запустится.</string>
     <string name="tdx_switch1_folder">Игры Switch 1, не добавленные здесь: %1$s. Добавьте их в части Switch 1 этого приложения.</string>
     <string name="tdx_nup_beside_unseen">Без доступа ко всем файлам приложение видит только выбранный файл. Если обновление или DLC этой игры лежит в отдельном .nup в той же папке, включите доступ и вернитесь: игра будет добавлена вместе с ними. Если выбрать «Не сейчас», она будет добавлена без них.</string>
+    <string name="tdx_compressed_title">Этот файл сжат</string>
+    <string name="tdx_compressed_body">Приложение не открывает файлы .rar, .zip и .7z. Сначала распакуйте его: внутри должен быть .nsp или .xci. Затем выберите этот файл.</string>
     <string name="tdx_switch1_go">Добавить в Switch 1</string>
     <string name="tdx_add_here">Всё равно добавить сюда</string>
     <string name="tdx_untested_title">Непроверенная игра</string>

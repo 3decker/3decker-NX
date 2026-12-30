@@ -2303,7 +2303,16 @@ public final class MainActivity extends Activity {
         if (p == null) { nupHere(u); return; }
         pickedUri = null;
         File f = new File(p);
+        String packed = CompressedPick.kind(f);   // 3DECKER-NX: a .zip inside a dump folder is a file of that dump, as before
+        if (packed != null && !(packed.equals(".zip") && Pack.npdmOf(PackFind.dumpOf(f)) != null)) { relinkFor = null; compressed(); return; }
         gamePicked(Nup.extOf(f.getName().toLowerCase(Locale.ROOT)) != null || PickedPath.importArchive(f.getName()) ? f : PackFind.dumpOf(f));
+    }
+
+    /** 3DECKER-NX: a .rar, .zip or .7z picked as a game, an update or a DLC: what to do with it */
+    private void compressed() {
+        new PadFocus.Builder(this).setTitle(Words.s("tdx_compressed_title", "That file is compressed"))
+                .setMessage(Words.s("tdx_compressed_body", "The app does not open .rar, .zip or .7z files. Extract it first: inside there should be an .nsp or .xci. Then choose that file."))
+                .setPositiveButton(android.R.string.ok, null).show();
     }
 
     /** The file picker for a .nup used where it is (PickedNup) */
@@ -2374,19 +2383,22 @@ public final class MainActivity extends Activity {
             String err = null;
             boolean streamed = false;
             String notNup = null;   // the picked file's name when it is not a .nup or .nsp
+            boolean packed = false;   // 3DECKER-NX: a .rar, .zip or .7z
             try { f = PickedNup.picked(this, u); }
+            catch (PickedNup.Compressed e) { packed = true; }
             catch (PickedNup.Streamed e) { err = e.getMessage(); streamed = true; }
             catch (PickedNup.NotNup e) { err = e.getMessage(); notNup = e.name; }
             catch (IOException e) { err = e.getMessage(); }
             File ff = f;
             String fe = err, fn = notNup;
-            boolean fs = streamed;
+            boolean fs = streamed, fp = packed;
             boolean more = ff != null && !Environment.isExternalStorageManager() && Nup.mayHaveMore(ff);   // 3DECKER-NX: the files beside it cannot be seen
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 if (ff == null) {
                     boolean relinking = relinkFor != null;
                     relinkFor = null;
+                    if (fp) { compressed(); return; }
                     if (fn != null && !relinking && !Environment.isExternalStorageManager()) { dumpNeedsAccess(u, fn); return; }
                     AlertDialog.Builder b = Ui.explain(this, Tx.s(R.string.home_cannot_use_this_file), fe, u.toString()).setNegativeButton(android.R.string.ok, null);
                     if (fs) b.setPositiveButton(Tx.s(R.string.home_copy_into_the_app), (d, w) -> GameCopy.copyNup(this, u));

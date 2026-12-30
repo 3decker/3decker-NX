@@ -649,11 +649,19 @@ public final class GameSheet {
     /** A picked file that is no update of this game: nothing changed, and what to look for */
     private void notTheUpdate(MissingUpdate.Picked what) {
         if (a.isFinishing() || a.isDestroyed()) return;
+        if (what == MissingUpdate.Picked.COMPRESSED) { compressed(a, this::pickUpdateFile); return; }
         String head = what == MissingUpdate.Picked.BASE ? "That file is the base game, not the update" : what == MissingUpdate.Picked.DLC ? "That file is a DLC, not the update"
                 : what == MissingUpdate.Picked.OTHER_GAME ? "That file is of another game" : "The app could not read that file";
         String next = what == MissingUpdate.Picked.UNREAD ? "Nothing changed. Copy the file again, and check that your console keys are in the app."
                 : title != null && title.recommendedVersion > 0 ? "Nothing changed. Look for the file of update " + versionWords(title.recommendedVersion) + "." : "Nothing changed. Look for the file of the game's update.";
         new Sheet(a).setTitle(head).setMessage(next).setPositiveButton("Choose another file", (d, w) -> pickUpdateFile()).setNegativeButton("Cancel", null).show();
+    }
+
+    /** A .rar, .zip or .7z picked as a game, an update or a DLC: nothing changed, and what to do with it; again: the picker once more */
+    public static void compressed(Activity a, Runnable again) {
+        new Sheet(a).setTitle("That file is compressed")
+                .setMessage("Nothing changed. The app does not open .rar, .zip or .7z files. Extract it first: inside there should be an .nsp or .xci. Then choose that file.")
+                .setPositiveButton("Choose another file", (d, w) -> again.run()).setNegativeButton("Cancel", null).show();
     }
 
     // ---- What is needed first ----
@@ -1637,8 +1645,9 @@ public final class GameSheet {
                 probing = f;
                 new Thread(() -> {
                     LibraryScanner.Source h = null;
-                    MissingUpdate.Picked is = null;   // 3DECKER-NX: the base game (or any other file) was taken as an update "v0"
-                    for (LibraryScanner.Source s : new LibraryScanner(a).probe(f)) {
+                    boolean packed = dev.nxnative.android.CompressedPick.kind(f) != null;
+                    MissingUpdate.Picked is = packed ? MissingUpdate.Picked.COMPRESSED : null;   // 3DECKER-NX: the base game (or any other file) was taken as an update "v0"
+                    if (!packed) for (LibraryScanner.Source s : new LibraryScanner(a).probe(f)) {
                         MissingUpdate.Picked one = MissingUpdate.one(s.kind, s.appId, s.version, titleId);
                         is = MissingUpdate.best(is, one);
                         if (one == MissingUpdate.Picked.UPDATE && (h == null || s.version > h.version)) h = s;
@@ -1673,6 +1682,7 @@ public final class GameSheet {
                 return;
             }
         } else if (request == REQ_DLC) {
+            if (dev.nxnative.android.CompressedPick.kind(f) != null) { compressed(a, this::pickDlcFile); return; }
             if (!dev.peanuts.build.BuildRequest.isDlcFile(f)) {
                 Toasts.makeText(a, "Choose a DLC file (.nsp, .nsz, .xci or .xcz). Unsupported file: " + f.getName(), Toast.LENGTH_LONG).show();
                 return;

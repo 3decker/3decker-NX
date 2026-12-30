@@ -1725,6 +1725,8 @@
     <string name="tdx_switch1_body">%1$s adalah game Nintendo Switch 1 (%2$s). Game Switch 1 berjalan di sisi Switch 1 aplikasi ini, dengan profil sendiri dan dukungan 32-bit: tambahkan di sana. Jika ditambahkan di sini, kemungkinan besar game tidak selesai disiapkan atau tidak dapat dimulai.</string>
     <string name="tdx_switch1_folder">Game Switch 1, tidak ditambahkan di sini: %1$s. Tambahkan di sisi Switch 1 aplikasi ini.</string>
     <string name="tdx_nup_beside_unseen">Tanpa akses Semua file, aplikasi hanya melihat file yang Anda pilih. Jika pembaruan atau DLC game ini berada dalam .nup sendiri di folder yang sama, aktifkan aksesnya lalu kembali: game ditambahkan bersama file itu. Dengan Jangan sekarang, game ditambahkan tanpa file itu.</string>
+    <string name="tdx_compressed_title">File itu terkompresi</string>
+    <string name="tdx_compressed_body">Aplikasi tidak membuka file .rar, .zip atau .7z. Ekstrak dulu: di dalamnya harus ada .nsp atau .xci. Lalu pilih file itu.</string>
     <string name="tdx_switch1_go">Tambahkan di Switch 1</string>
     <string name="tdx_add_here">Tetap tambahkan di sini</string>
     <string name="tdx_untested_title">Bukan game yang diuji</string>

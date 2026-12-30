@@ -1725,6 +1725,8 @@
     <string name="tdx_switch1_body">%1$sはNintendo Switch 1のゲームです（%2$s）。Switch 1のゲームは、専用プロファイルと32ビット対応を備えたこのアプリのSwitch 1側で動きます。そちらに追加してください。ここに追加すると、準備が完了しないか起動しない可能性が高いです。</string>
     <string name="tdx_switch1_folder">Switch 1のゲームはここに追加していません：%1$s。このアプリのSwitch 1側で追加してください。</string>
     <string name="tdx_nup_beside_unseen">すべてのファイルへのアクセスがないと、アプリには選んだファイルしか見えません。このゲームの更新データやDLCが同じフォルダーの別の.nupにある場合は、アクセスをオンにして戻ってください。ゲームと一緒に追加されます。「今はしない」を選ぶと、それらなしで追加されます。</string>
+    <string name="tdx_compressed_title">そのファイルは圧縮されています</string>
+    <string name="tdx_compressed_body">このアプリは .rar、.zip、.7z ファイルを開けません。先に展開してください。中に .nsp または .xci があるはずです。そのファイルを選んでください。</string>
     <string name="tdx_switch1_go">Switch 1側に追加</string>
     <string name="tdx_add_here">このままここに追加</string>
     <string name="tdx_untested_title">未テストのゲームです</string>

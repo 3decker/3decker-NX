@@ -45,8 +45,8 @@ final class MissingUpdate {
         return m != null && m.find() ? m.group(1) : null;
     }
 
-    /** What a file picked as the update is */
-    enum Picked { UPDATE, BASE, DLC, OTHER_GAME, UNREAD }
+    /** What a file picked as the update is; COMPRESSED: a .rar, .zip or .7z, to be extracted first (CompressedPick) */
+    enum Picked { UPDATE, BASE, DLC, OTHER_GAME, UNREAD, COMPRESSED }
 
     /** One title in a picked file, by kind (0 base, 1 update, 2 DLC) */
     static Picked one(int kind, String appId, long version, String titleId) {

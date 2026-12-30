@@ -6842,3 +6842,5 @@ Slowed down by heat	발열로 느려짐
 {}°C left before it slows down	느려지기까지 {}°C 남음
 graphics at {}%	그래픽 {}%
 graphics up to {} MHz	그래픽 최대 {} MHz
+That file is compressed	압축된 파일이에요
+Nothing changed. The app does not open .rar, .zip or .7z files. Extract it first: inside there should be an .nsp or .xci. Then choose that file.	아무것도 바뀌지 않았어요. 앱은 .rar, .zip, .7z 파일을 열지 않아요. 먼저 압축을 푸세요. 안에 .nsp 또는 .xci가 있어야 해요. 그런 다음 그 파일을 선택하세요.

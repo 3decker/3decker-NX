@@ -1350,17 +1350,19 @@ public final class MainActivity extends Activity {
         new Thread(() -> {
             File f = null;
             String err = null;
-            boolean streamed = false;
-            try { f = PickedNup.picked(this, u); } catch (PickedNup.Streamed e) { err = e.getMessage(); streamed = true; } catch (IOException e) { err = e.getMessage(); }
+            boolean streamed = false, packed = false;   // packed: a .rar, .zip or .7z
+            try { f = PickedNup.picked(this, u); } catch (PickedNup.Compressed e) { packed = true; } catch (PickedNup.Streamed e) { err = e.getMessage(); streamed = true; } catch (IOException e) { err = e.getMessage(); }
             File ff = f;
             String fe = err;
-            boolean fs = streamed;
+            boolean fs = streamed, fp = packed;
             boolean more = ff != null && !dev.nxnative.android.Compat.allFiles() && Nup.mayHaveMore(ff);   // 3DECKER-NX: the files beside it cannot be seen
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 if (ff == null) {
                     boolean relinking = relinkFor != null;
+                    Game g = relinkFor;
                     relinkFor = null;
+                    if (fp) { dev.peanuts.ui.GameSheet.compressed(this, () -> { relinkFor = g; pickNupHere(); }); return; }
                     Runnable plain = () -> {
                         AlertDialog.Builder b = Ui.explain(this, "Cannot use this file", fe, u.toString()).setNegativeButton("OK", null);
                         if (fs) b.setPositiveButton("Copy into the app", (d, w) -> GameCopy.copyNup(this, u));
@@ -1450,6 +1452,12 @@ public final class MainActivity extends Activity {
      * dump subfolders), all of which are added (addAll); a folder with one game is that game
      */
     private void gamePicked(File game) {
+        if (CompressedPick.kind(game) != null) {   // 3DECKER-NX: a .rar was "an empty folder"
+            Game g = relinkFor;
+            relinkFor = null;
+            dev.peanuts.ui.GameSheet.compressed(this, () -> { relinkFor = g; pickNup(); });
+            return;
+        }
         if (relinkFor != null) { Game g = relinkFor; relinkFor = null; relinkTo(g, game); return; }
         if (Nup.isNup(game) || Nup.wrongCase(game)) { nupPicked(game); return; }
         if (!game.isDirectory() && game.getName().toLowerCase(java.util.Locale.ROOT).matches(".*\\.(xci|nsz|xcz)")) {   // 3DECKER-NX: not read by Add game: which console, and the Library's way
