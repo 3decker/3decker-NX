@@ -1350,6 +1350,7 @@ public final class MainActivity extends Activity {
         if (settingsGame != null && !advancedOpen && settingsPlayedMs != Prefs.playedMs(this, settingsGame.titleId)) gameSettingsAgain();
         onResumeViews();
         Ondevice.resume(this);
+        GameCopy.resume(this);   // how a copy into the app ended, when the screen that started it is gone
         Updater.resume(this);   // back from "Install unknown apps" with an update download waiting
         ExitWatch.resume(this);
         List<Game> played = Game.load(this);   // 3DECKER-NX: the save of the session that just ended, backed up, and a backup that failed said (AutoBackup); a game's own crash notice goes first

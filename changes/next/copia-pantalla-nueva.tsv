@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si la pantalla cambia mientras copias un juego a la app, al terminar se añade igual y se te avisa. En prueba.
+pt	Se a tela mudar enquanto você copia um jogo para o app, ele é adicionado do mesmo jeito e você é avisado. Em teste.
+en	If the screen changes while you copy a game into the app, it is still added at the end and you are told. Being tested.
+source	peanuts-native #4175; test_copy_end.py
