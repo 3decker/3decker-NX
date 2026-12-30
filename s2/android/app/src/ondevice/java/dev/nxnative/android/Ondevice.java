@@ -1390,15 +1390,15 @@ final class Ondevice {
                         show();
                         if (start) startService(j, card);
                         else if (canSkip(j))   // stopped in the shader translation: it can also finish with the code only and play now
-                            new PadFocus.Builder(a).setTitle(Tx.s(R.string.prepare_resume_preparing)).setMessage(j.statusText(false) + "\n\n" + Tx.s(R.string.prepare_it_goes_on) + " " + PrepareText.SKIP_SHADERS_TEXT())
+                            new PadFocus.Builder(a).setTitle(Tx.s(R.string.prepare_resume_preparing)).setMessage(j.statusText(a) + "\n\n" + Tx.s(R.string.prepare_it_goes_on) + " " + PrepareText.SKIP_SHADERS_TEXT())
                                     .setPositiveButton(Tx.s(R.string.prepare_resume), (d, w) -> startService(j)).setNeutralButton(PrepareText.SKIP_SHADERS(), (d, w) -> skipShaders(j))
                                     .setNegativeButton(Tx.s(R.string.common_cancel), null).show();
-                        else confirm(Tx.s(R.string.prepare_resume_preparing), j.statusText(false) + Tx.s(R.string.prepare_n_nit_goes_on_from), Tx.s(R.string.prepare_resume), () -> startService(j));
+                        else confirm(Tx.s(R.string.prepare_resume_preparing), j.statusText(a) + Tx.s(R.string.prepare_n_nit_goes_on_from), Tx.s(R.string.prepare_resume), () -> startService(j));
                         return;
                     }
                     if (!s.equals("done") && !s.isEmpty() && !(!s.equals("running") && j.version() != r.version && DumpLayout.beside(r.dump, r.version))) {   // (3DECKER-NX: one stopped before the update was put beside the game: a new job replaces it) unfinished, for another pack folder: never written over (its job.json is this dump's)
                         if (card) return;   // an automatic update leaves it to the user
-                        Ui.explain(a, Tx.s(R.string.prepare_preparing_is_not_finished), Tx.s(R.string.prepare_already_being_prepared), j.statusText(false) + "\n\n" + j.errorDetail())
+                        Ui.explain(a, Tx.s(R.string.prepare_preparing_is_not_finished), Tx.s(R.string.prepare_already_being_prepared), j.statusText(a) + "\n\n" + j.errorDetail())
                                 .setPositiveButton(android.R.string.ok, null).show();
                         select(j);
                         show();

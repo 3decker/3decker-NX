@@ -619,13 +619,13 @@ public final class Ondevice {
                         job = j;
                         show();
                         if (start) startService(j);
-                        else confirm("Resume the build?", j.statusText(false) + "\n\nTap Resume to go on from where it stopped.", "Resume", () -> startService(j));   // PEANUTS: build text in the player's words (0.1.8)
+                        else confirm("Resume the build?", j.statusText(a) + "\n\nTap Resume to go on from where it stopped.", "Resume", () -> startService(j));   // PEANUTS: build text in the player's words (0.1.8)
                         return;
                     }
                     if (!s.equals("done") && !s.isEmpty() && !(!s.equals("running") && j.version() != r.version && DumpLayout.beside(r.dump, r.version))) {   // (3DECKER-NX: one stopped before the update was put beside the game: a new job replaces it) unfinished, for another pack folder: never written over (its job.json is this dump's)
                         if (card) return;   // an automatic update leaves it to the user
                         Ui.explain(a, "The build is not finished", "These game files are already being built into another folder. Tap Resume on its card, or delete "   // PEANUTS: build text in the player's words (0.1.8)
-                                + "its working files first: tap ⋯, then Delete working files.", j.statusText(false) + "\n\n" + j.errorDetail())
+                                + "its working files first: tap ⋯, then Delete working files.", j.statusText(a) + "\n\n" + j.errorDetail())
                                 .setPositiveButton("OK", null).show();
                         Job.remember(a, f.existing);
                         job = j;

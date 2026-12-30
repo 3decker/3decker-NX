@@ -694,6 +694,12 @@ public final class Job {
         return PrepareText.stepCountText(STEP_TEXT[i], STEPS[i].equals("split"), d, t, part);   // the split counts files: "Finding the shaders: 1,203 of 1,890 files"
     }
 
+    /**
+     * 3DECKER-NX: the same line for a screen that is not bound to the service: "Tap Resume" is said only when the packer's process is gone. The hint about Go on anyway is
+     * left to the job's card, which has that button
+     */
+    String statusText(Context c) { return statusText("running".equals(state()) && dev.peanuts.GameReturn.processAlive(c, ":pack", -1)); }
+
     /** One line for the screen and the notification: what the job is doing or why it stopped */
     public synchronized String statusText(boolean serviceAlive) {
         String s = state();

@@ -140,7 +140,7 @@ public final class PackUi {
             if (remembered != null && remembered.isFile()) {
                 Job j = Job.read(remembered);
                 if (SaveStore.same(j.pack(), target) && !"done".equals(j.state()))
-                    throw new IOException("a Prepare job of this game writes to " + target + " (" + j.statusText(false) + "): let it finish, or forget it in its ⋯ Manage, first");
+                    throw new IOException("a Prepare job of this game writes to " + target + " (" + j.statusText(a) + "): let it finish, or forget it in its ⋯ Manage, first");
             }
             Pack p = PackZip.stage(source, packs, g.titleId);
             try {
