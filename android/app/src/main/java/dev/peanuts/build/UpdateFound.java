@@ -19,15 +19,23 @@ public final class UpdateFound {
     /** A package of the game: inside its .nup, or a file of its own beside it */
     public static final class Part {
         final int kind; final String titleId; final long version; final boolean inside;
-        public Part(int kind, String titleId, long version, boolean inside) {
+        final boolean ready;   // 3DECKER-NX: a .nup beside the game's, which a build joins as it is: no import
+        public Part(int kind, String titleId, long version, boolean inside) { this(kind, titleId, version, inside, false); }
+        public Part(int kind, String titleId, long version, boolean inside, boolean ready) {
+            this.ready = ready;
             this.kind = kind; this.titleId = titleId == null ? "" : titleId.toUpperCase(Locale.ROOT); this.version = version; this.inside = inside;
         }
     }
 
+    /** 3DECKER-NX: the games whose update or DLC beside the .nup the player asked for by name: their next build takes it in, a quick update after an app update too (Prepare) */
+    public static final java.util.Set<String> asked = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     /** What is new: the newest update to take in (0: none) and the add-on contents not inside yet */
     public static final class Found {
         public final long update; public final List<String> dlcs;
-        Found(long update, List<String> dlcs) { this.update = update; this.dlcs = dlcs; }
+        /** 3DECKER-NX: every one of them is a .nup beside the game's: Build takes them in as they are, with no Import again */
+        public final boolean ready;
+        Found(long update, List<String> dlcs, boolean ready) { this.update = update; this.dlcs = dlcs; this.ready = ready; }
         /** What "Not now" remembers: the same finds ask no more, a newer one asks again */
         public String key() { return update + "|" + String.join(",", dlcs); }
     }
@@ -41,7 +49,14 @@ public final class UpdateFound {
         TreeSet<String> dlcs = new TreeSet<>();
         for (Part p : parts) if (!p.inside && p.kind == DLC && !p.titleId.isEmpty() && !inside.contains(p.titleId)) dlcs.add(p.titleId);
         if (best == 0 && dlcs.isEmpty()) return null;
-        return new Found(best, new ArrayList<>(dlcs));
+        boolean update = best == 0, all = true;   // whether the update, and every DLC, is there as a ready .nup
+        for (Part p : parts) if (!p.inside && p.ready && p.kind == UPDATE && p.version == best) update = true;
+        for (String id : dlcs) {
+            boolean has = false;
+            for (Part p : parts) has |= !p.inside && p.ready && p.kind == DLC && p.titleId.equals(id);
+            all &= has;
+        }
+        return new Found(best, new ArrayList<>(dlcs), update && all);
     }
 
     /**
@@ -61,8 +76,13 @@ public final class UpdateFound {
         return (f.dlcs.size() == 1 ? "An add-on" : d.substring(0, 1).toUpperCase(Locale.ROOT) + d.substring(1)) + " found";
     }
 
+    // 3DECKER-NX: sentences of their own, so that each has its row in the language tables
+    static final String READY_ONE = "It is beside the game's file. Build joins it to the game. Your files and saves stay as they are.",
+            READY_MORE = "They are beside the game's file. Build joins them to the game. Your files and saves stay as they are.";
+
     /** The dialog's text below the title */
     public static String ask(Found f, String name) {
+        if (f.ready) return (f.update > 0 ? 1 : 0) + f.dlcs.size() == 1 ? READY_ONE : READY_MORE;
         return (f.update > 0 && !f.dlcs.isEmpty() ? "They are" : f.update > 0 || f.dlcs.size() == 1 ? "It is" : "They are") + " beside the game file of " + name
                 + ", which does not hold " + (f.update > 0 && !f.dlcs.isEmpty() || f.dlcs.size() > 1 ? "them" : "it") + " yet. Build takes "
                 + (f.update > 0 && !f.dlcs.isEmpty() || f.dlcs.size() > 1 ? "them" : "it") + " in with Import again. What did not change since the last build is "

@@ -688,14 +688,26 @@ public final class GameSheet {
         if (t == null || t.base == null || !t.base.canReimport()) return null;
         FileChoice c = choice(a, t);
         List<UpdateFound.Part> parts = new ArrayList<>();
-        for (LibraryScanner.Source s : t.updates) if (!s.needsImport() || c.update(s.version)) parts.add(new UpdateFound.Part(UpdateFound.UPDATE, s.titleId, s.version, !s.needsImport()));
-        for (LibraryScanner.Source s : t.dlcs) if (!s.needsImport() || c.dlc(s.titleId)) parts.add(new UpdateFound.Part(UpdateFound.DLC, s.titleId, s.version, !s.needsImport()));
+        for (LibraryScanner.Source s : t.updates) if (!s.needsImport() || c.update(s.version)) parts.add(new UpdateFound.Part(UpdateFound.UPDATE, s.titleId, s.version, !s.needsImport() && !s.fresh, s.joined));
+        for (LibraryScanner.Source s : t.dlcs) if (!s.needsImport() && !s.joined || c.dlc(s.titleId)) parts.add(new UpdateFound.Part(UpdateFound.DLC, s.titleId, s.version, !s.needsImport() && !s.fresh, s.joined));
         return UpdateFound.of(parts, t.profileBuilds.keySet());   // (not supportedBuilds: a BUILD title's only, empty for a READY one)
     }
 
     private String updateName(UpdateFound.Found f) {
         String n = title == null ? null : title.profileBuilds.get(f.update);
         return n != null && !n.isEmpty() ? n : String.valueOf(f.update);
+    }
+
+    /** 3DECKER-NX: what was found is a .nup beside the game's: a Rebuild takes it in as it is. The update is the player's choice now, so the build does not leave it for later (Prepare) */
+    private void buildReady(UpdateFound.Found f) {
+        takeFound(a, titleId, f);
+        if (f.update > 0) for (LibraryScanner.Source u : title.updates) if (u.version == f.update) chosenUpdate = u;
+        startBuild();
+    }
+
+    static void takeFound(Activity a, String titleId, UpdateFound.Found f) {
+        UpdateFound.asked.add(titleId);
+        if (f.update > 0) PeanutsPrefs.takeUpdate(a, titleId, f.update);
     }
 
     /** An update or DLC beside a built game's .nup (issue #120): Build with it, or Not now (the cover asks no more for these) */
@@ -708,7 +720,7 @@ public final class GameSheet {
         LinearLayout buttons = PUi.row(a);
         buttons.setGravity(Gravity.CENTER_VERTICAL);
         buttons.addView(PUi.button(a, f.update > 0 ? "Build with update " + updateName(f) : "Build with it", PUi.Kind.TONAL,
-                Haptics.on(Haptics.Word.TICK, v -> importAgain(a, Library.now(), title, companion, this::refresh, f, false))), PUi.wrap());
+                Haptics.on(Haptics.Word.TICK, v -> { if (f.ready) buildReady(f); else importAgain(a, Library.now(), title, companion, this::refresh, f, false); })), PUi.wrap());
         if (!seen) {
             LinearLayout.LayoutParams lp = PUi.wrap();
             lp.setMarginStart(PUi.dp(a, 12));
@@ -914,7 +926,7 @@ public final class GameSheet {
     /** The update inside the .nup the game has, 0 when it has none (or is no .nup) */
     private static long inside(LibraryScanner.Title t) {
         long v = 0;
-        for (LibraryScanner.Source u : t.updates) if (!u.needsImport()) v = Math.max(v, u.version);
+        for (LibraryScanner.Source u : t.updates) if (!u.needsImport() && !u.joined) v = Math.max(v, u.version);
         return v;
     }
 
@@ -922,6 +934,7 @@ public final class GameSheet {
     private static boolean updateDiffers(Activity a, LibraryScanner.Title t) {
         if (t.base == null || !t.base.canReimport()) return false;
         long want = choice(a, t).update;
+        for (LibraryScanner.Source u : t.updates) if (u.joined && u.version == want) return false;   // 3DECKER-NX: a .nup beside the game's: a build takes it as it is
         return want != FileChoice.ANY && want != inside(t);
     }
 
@@ -930,7 +943,7 @@ public final class GameSheet {
     static boolean differs(Activity a, LibraryScanner.Title t) {
         if (t.base == null || !t.base.canReimport()) return false;
         FileChoice c = choice(a, t);
-        for (LibraryScanner.Source d : t.dlcs) if (!d.needsImport() && !c.dlc(d.titleId)) return true;
+        for (LibraryScanner.Source d : t.dlcs) if (!d.needsImport() && !d.joined && !c.dlc(d.titleId)) return true;
         return updateDiffers(a, t);
     }
 
@@ -951,7 +964,7 @@ public final class GameSheet {
         int at = ups.size();
         for (int i = 0; i < ups.size(); i++) {
             LibraryScanner.Source u = ups.get(i);
-            labels[i] = "Update " + versionWords(u.version) + stateWord(u.version) + "\n" + (u.needsImport() ? u.file.getName() + (title.base != null && u.file.equals(title.base.file) ? ", with the game" : "") : "In the game's .nup");
+            labels[i] = "Update " + versionWords(u.version) + stateWord(u.version) + "\n" + (u.needsImport() || u.joined ? u.file.getName() + (title.base != null && u.file.equals(title.base.file) ? ", with the game" : "") : "In the game's .nup");
             if (chosenUpdate != null && chosenUpdate.version == u.version) at = i;
         }
         long base = LibraryScanner.baseVersion(title);
@@ -1388,8 +1401,8 @@ public final class GameSheet {
     static Reimport.Plan plan(Activity a, LibraryScanner.Title t) {
         List<Reimport.Part> inside = new ArrayList<>(), found = new ArrayList<>();
         for (LibraryScanner.Source s : t.originals) found.add(new Reimport.Part(Reimport.BASE, s.titleId, s.version, s.file));
-        for (LibraryScanner.Source s : t.updates) (s.needsImport() ? found : inside).add(new Reimport.Part(Reimport.UPDATE, s.titleId, s.version, s.needsImport() ? s.file : null));
-        for (LibraryScanner.Source s : t.dlcs) (s.needsImport() ? found : inside).add(new Reimport.Part(Reimport.DLC, s.titleId, s.version, s.needsImport() ? s.file : null));
+        for (LibraryScanner.Source s : t.updates) if (!s.joined) (s.needsImport() ? found : inside).add(new Reimport.Part(Reimport.UPDATE, s.titleId, s.version, s.needsImport() ? s.file : null));
+        for (LibraryScanner.Source s : t.dlcs) if (!s.joined) (s.needsImport() ? found : inside).add(new Reimport.Part(Reimport.DLC, s.titleId, s.version, s.needsImport() ? s.file : null));
         for (String d : PeanutsPrefs.chosenDlc(a, t.titleId)) {
             File f = new File(d);
             boolean known = false;
@@ -1436,7 +1449,7 @@ public final class GameSheet {
             return;
         }
         long had = -1;   // the update the .nup holds (as Reimport.plan takes it)
-        for (LibraryScanner.Source s : t.updates) if (!s.needsImport()) had = Math.max(had, s.version);
+        for (LibraryScanner.Source s : t.updates) if (!s.needsImport() && !s.joined) had = Math.max(had, s.version);
         if (UpdateFound.takesWhatItNamed(named, had, p.update != null ? p.updateVersion : -1)) { startImport(a, lib, t, companion, p, false, anyway, started); return; }
         PUi.confirmDanger(a, "Import again?", Reimport.confirm(p, t.name), "Import again", () -> startImport(a, lib, t, companion, p, false, anyway, started));
     }

@@ -562,7 +562,7 @@ public final class Pack {
             return f == null ? null : f.getPath();
         }
         String sel = romfsSelector();
-        File holder = Nup.holder(game, sel);   // the version may be an NSP of its own beside the game's
+        File holder = Nup.holder(game, sel);   // the version may be a file of its own beside the game's
         Nup n = Nup.open(holder);
         Nup.Pkg p = n.find(sel);
         if (p != null && p.romfsDir == Nup.NONE && sel.startsWith("update/")) {   // an update without a RomFS of its own: the base's (DumpLayout)
@@ -582,7 +582,7 @@ public final class Pack {
      */
     public String gameVersion(File game) {
         if (program > 0) return programSelector();   // a program pack: its program/<n> folder or .nup packages (BuildCheck.mod reads them), not one of program 0's versions
-        long v = DumpLayout.versionWith(game, BuildCheck.builds(this));
+        long v = DumpLayout.versionWith(game, BuildCheck.builds(this), version);
         return v >= 0 ? String.valueOf(v) : version;
     }
 
@@ -670,7 +670,7 @@ public final class Pack {
                 continue;
             }
             File target = hasAddon(game, e.getKey()) ? game.getAbsoluteFile() : null;
-            if (target == null) {   // an NSP game's DLC are NSPs beside it: any of them that holds the add-on
+            if (target == null) {   // a DLC in a file of its own beside the game: any of them that holds the add-on
                 for (Nup c : Nup.companions(game)) if (hasAddon(c.file, e.getKey())) { target = c.file.getAbsoluteFile(); break; }
             }
             if (target == null) {

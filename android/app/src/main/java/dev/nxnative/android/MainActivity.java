@@ -1274,8 +1274,8 @@ public final class MainActivity extends Activity {
     private void addGameNow() {
         if (!dev.nxnative.android.Compat.allFiles()) { addWithoutAccess(); return; }
         new dev.peanuts.ui.Sheet(this).setTitle("Add game: your dump is…")
-                .setItems(new String[] {dev.peanuts.ui.Lang.any(this, "A folder (with base/, and updates/ if any)"), dev.peanuts.ui.Lang.any(this, "A .nup file, or an NSP Box .nsp file")}, (d, w) -> {
-                    if (w == 0) pickFolder(PICK_GAME, "Pick your dump folder (with base/, and updates/ if any)");
+                .setItems(new String[] {dev.peanuts.ui.Lang.any(this, "A folder (with your .nup, or with base/, and updates/ if any)"), dev.peanuts.ui.Lang.any(this, "A .nup file, or an NSP Box .nsp file")}, (d, w) -> {
+                    if (w == 0) pickFolder(PICK_GAME, "Pick your game's folder (with your .nup, or with base/, and updates/ if any)");
                     else pickNup();
                 })
                 .setNegativeButton("Cancel", null).show();
@@ -1354,6 +1354,7 @@ public final class MainActivity extends Activity {
             File ff = f;
             String fe = err;
             boolean fs = streamed;
+            boolean more = ff != null && !dev.nxnative.android.Compat.allFiles() && Nup.mayHaveMore(ff);   // 3DECKER-NX: the files beside it cannot be seen
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 if (ff == null) {
@@ -1370,9 +1371,18 @@ public final class MainActivity extends Activity {
                 }
                 if (relinkFor != null) { Game g = relinkFor; relinkFor = null; relinkTo(g, ff); return; }
                 pickedUri = u;
-                addAll(List.of(ff), true);
+                if (more) besideUnseen(ff);
+                else addAll(List.of(ff), true);
             });
         }, "nx-pick-nup").start();
+    }
+
+    /** 3DECKER-NX: a .nup used where it is without All files access: an update or DLC in a file beside it cannot be seen, and nothing else would say so */
+    private void besideUnseen(File game) {
+        new dev.peanuts.ui.Sheet(this).setTitle("Allow file access")
+                .setMessage("Without All files access the app sees only the file you picked. If this game's update or DLC is in a .nup of its own in the same folder, turn the access on and add the game again: the app uses them together. With Not now, the game is added without them.")
+                .setPositiveButton("Open settings", (d, w) -> openAccessSettings())
+                .setNegativeButton("Not now", (d, w) -> addAll(List.of(game), true)).show();
     }
 
     /**
@@ -1477,6 +1487,7 @@ public final class MainActivity extends Activity {
         DumpLayout.Found found;   // without a pack: the version Prepare would start from, or why it cannot (DumpLayout.find)
         String key;               // its game build (Game.key: title, version, main's build ID), null when it cannot be told
         final List<Game> others = new ArrayList<>();   // Home's entries of the same title that are another dump (GameList.others): the user decides
+        Game owner;               // 3DECKER-NX: the listed game this update or DLC file is beside (ownerOf): it is that game's, not a game of its own
 
         Pick(File game) { this.game = game; name = game.getName(); }
     }
@@ -1520,6 +1531,7 @@ public final class MainActivity extends Activity {
                 Pick k = new Pick(g);
                 out.add(k);
                 if (Nup.wrongCase(g)) { k.error = g.getName() + ": rename it so that its name ends in \".nup\" or \".nsp\" (lower case)."; continue; }
+                if ((k.owner = ownerOf(g)) != null) continue;
                 try { k.id = Pack.playableIdOf(g); } catch (IOException e) {   // playableIdOf: program 0, else a program n > 0 this APK runs (a Switch 2 Edition)
                     k.error = e.getMessage();
                     if (e instanceof Nsp.Refused) k.plain = ((Nsp.Refused) e).plain;
@@ -1543,6 +1555,7 @@ public final class MainActivity extends Activity {
     private void added(List<Pick> picks, boolean single) {
         if (single) {
             Pick k = picks.get(0);
+            if (k.owner != null) { attached(k.game, k.owner); return; }
             if (k.error != null) {
                 Uri from = pickedUri;
                 if (k.unsupported && wrongConsole(k.id, k.game, from, k.game.getName())) return;   // 3DECKER-NX: a Switch 2 game, or one without a profile here
@@ -1580,6 +1593,7 @@ public final class MainActivity extends Activity {
         }
         List<String> ok = new ArrayList<>(), unsupported = new ArrayList<>(), prepare = new ArrayList<>(), noPack = new ArrayList<>(), failed = new ArrayList<>(), twice = new ArrayList<>();
         for (Pick k : picks) {
+            if (k.owner != null) continue;   // 3DECKER-NX: an update or DLC beside its game: the game finds it there (Nup.companions)
             if (k.unsupported) { unsupported.add(k.game.getName() + " (" + k.id + ")"); continue; }
             if (k.error != null) { failed.add(k.plain != null ? k.game.getName() + ": " + k.plain : k.error); continue; }
             if (k.pack != null) {
@@ -1606,6 +1620,34 @@ public final class MainActivity extends Activity {
                 TextUtils.join(", ", twice)));
         android.util.Log.i("nxnative", "Add game: " + m.toString().replace("\n\n", " | "));
         new dev.peanuts.ui.Sheet(this).setTitle(ok.isEmpty() && prepare.isEmpty() ? "No game added" : "Games added").setMessage(m).setPositiveButton("OK", null).show();
+    }
+
+    /** 3DECKER-NX: the listed game whose file a .nup with no base package (an update or DLC) is beside (Nup.companions), null when none */
+    private Game ownerOf(File f) {
+        try { if (!Nup.isNup(f) || Nup.open(f).base() != null) return null; } catch (IOException | RuntimeException e) { return null; }
+        File me = f.getAbsoluteFile(), dir = me.getParentFile();
+        for (Game g : Game.load(this)) {
+            File gf = new File(g.gameDir).getAbsoluteFile();
+            if (gf.equals(me) || dir == null || !dir.equals(gf.getParentFile())) continue;
+            for (Nup c : Nup.companions(gf)) if (c.file.getAbsoluteFile().equals(me)) return g;
+        }
+        return null;
+    }
+
+    /** 3DECKER-NX: an update or DLC file added beside its game (ownerOf): the game goes on as it was prepared; Prepare takes the file in */
+    private void attached(File file, Game g) {
+        android.util.Log.i("nxnative", "Add game: update or DLC kept beside its game " + g.gameDir + ": " + file);
+        refresh();
+        new dev.peanuts.ui.Sheet(this).setTitle(dev.peanuts.ui.Lang.format(this, "Added to {}", g.name))
+                .setMessage(dev.peanuts.ui.Lang.format(this, "{} stays a file of its own beside the game, as its update or DLC. The game keeps the version it was prepared with until you prepare it again: then the app joins the file to it. Your saves stay.", file.getName()))
+                .setPositiveButton("Prepare", (d, w) -> {
+                    long update = 0;
+                    try { for (Nup.Pkg p : Nup.open(file).of(Nup.UPDATE)) update = Math.max(update, p.version); } catch (IOException e) { /* Prepare says what is wrong */ }
+                    if (update > 0) dev.peanuts.PeanutsPrefs.takeUpdate(this, g.titleId, update);
+                    dev.peanuts.build.UpdateFound.asked.add(g.titleId);
+                    Ondevice.prepare(this, new File(g.gameDir), true, g.titleId);
+                })
+                .setNegativeButton("Not now", null).show();
     }
 
     /**

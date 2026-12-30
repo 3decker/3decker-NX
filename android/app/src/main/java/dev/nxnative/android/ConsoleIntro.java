@@ -51,15 +51,13 @@ final class ConsoleIntro {
                         : "A folder with your .nup: tap + and choose the game's .nup inside it. A .nup is read where it is, so do not move or delete it.")
                 : (es ? "Una carpeta con tu .nup: toca + y elige la opción de carpeta. La app agrega todos los juegos que tenga. Un .nup se lee donde está, así que no lo muevas ni lo borres."
                         : "A folder with your .nup: tap + and choose the option for a folder. The app adds every game in it. A .nup is read where it is, so do not move or delete it.");
-        String update = two   // Switch 2 finds the update and DLC .nup files beside the game's (its Nup.companions); Switch 1 reads the one .nup only
+        String update = two   // both find the update and DLC .nup files beside the game's (Nup.companions)
                 ? (es ? "Actualizaciones y DLC en su propio .nup: déjalos en la misma carpeta que el .nup del juego y permite el acceso a todos los archivos, y la app los usa. Si agregas uno después, vuelve a preparar el juego. Si eliges una actualización en NSP, la app te pide el juego base."
                         : "Updates and DLC in a .nup of their own: keep them in the same folder as the game's .nup and allow All files access, and the app uses them. If you add one later, prepare the game again. If you choose an update as NSP, the app asks for the base game.")
-                : es ? "Actualizaciones: un .nup se usa tal como está, así que ya debe traer adentro la actualización que pide el juego (la página del juego dice cuál). "
-                        + "Si tu .nup no la trae, usa el NSP o XCI base junto con el NSP de la actualización (y de sus DLC): la app arma un .nup nuevo con todo adentro. "
-                        + "Si ya tienes un .nup sin la actualización, en la página del juego toca Importar de nuevo, en Más opciones."
-                : "Updates: a .nup is used as it is, so it must already hold the update the game needs (the game page says which). "
-                        + "If your .nup does not, use the base NSP or XCI together with the update's NSP (and its DLC): the app makes a new .nup with all of them in it. "
-                        + "If you already have a .nup without the update, tap Import again under More ways on the game page.";
+                : es ? "Actualizaciones y DLC: pueden venir dentro del .nup del juego, o en su propio .nup en la misma carpeta; en ese caso permite el acceso a todos los archivos, y la app los une. Si agregas uno después, vuelve a preparar el juego. "
+                        + "Si los tienes en NSP, usa el NSP o XCI base junto con el NSP de la actualización (y de sus DLC): la app arma un .nup nuevo con todo adentro."
+                : "Updates and DLC: they can be inside the game's .nup, or in a .nup of their own in the same folder; then allow All files access, and the app joins them. If you add one later, prepare the game again. "
+                        + "If you have them as NSP, use the base NSP or XCI together with the update's NSP (and its DLC): the app makes a new .nup with all of them in it.";
         String own = es ? "Los juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos." : "Games must be dumps of games you own. The app neither comes with games nor downloads them.";
         return head + "\n\n" + files + "\n\n" + folder + "\n\n" + update + "\n\n" + own;
     }

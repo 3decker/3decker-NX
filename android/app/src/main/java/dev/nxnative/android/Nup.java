@@ -347,24 +347,56 @@ public final class Nup {
         }
     }
 
-    // ---- NSPs beside an NSP ----
+    // ---- Files beside a game that are parts of it ----
+
+    /** The application's title ID as a base or update package's record gives it: an update's has the application's own, or 0x800 more, as the importer writes it */
+    static long appOf(Pkg p) { return p.kind == UPDATE ? p.titleId & ~0x800L : p.titleId; }
+
+    /** Whether a package is a version of the application's program 0 */
+    static boolean versionOf(Pkg p, long app) { return (p.kind == BASE || p.kind == UPDATE) && p.program() == 0 && appOf(p) == app; }
+
+    /** Whether a package is a DLC of the application: its title ID is the application's plus 0x1000 plus an index of 1 to 2000 */
+    static boolean addonOf(Pkg p, long app) {
+        long idx = p.titleId - app - 0x1000;
+        return p.kind == ADDON && idx > 0 && idx <= 2000;
+    }
+
+    private static final Map<String, List<Pkg>> records = new LinkedHashMap<>(16, 0.75f, true);   // the package records of the .nup files beside games, by path, size and time
+
+    /** 3DECKER-NX: a .nup's package records (peek), kept while the file is the same: a game's folder can hold the whole collection, and companions is asked often */
+    private static List<Pkg> records(File f) throws IOException {
+        String key = f.getAbsolutePath() + "|" + f.length() + "|" + f.lastModified();
+        synchronized (records) {
+            List<Pkg> l = records.get(key);
+            if (l != null) return l;
+        }
+        List<Pkg> l = peek(f).packages;
+        synchronized (records) {
+            records.put(key, l);
+            while (records.size() > 512) records.remove(records.keySet().iterator().next());
+        }
+        return l;
+    }
 
     /**
-     * The other NSPs in an NSP game's folder that are of the same game (NSP Box writes each version of a game and each DLC as an NSP of its own), found by what they
-     * hold, whatever they are called: a game snapshot with the same program ID, a DLC whose title ID is the game's plus 0x1000 plus an index of 1 to 2000. Sorted by
-     * path. Empty for a .nup (it holds its own updates and add-ons), for an NSP that is a DLC itself, and for one that cannot be read; a sibling that cannot be read is
-     * left out
+     * The other files in a game's folder that are parts of the same game, found by what they hold, whatever they are called: NSP Box writes each version of a game
+     * and each DLC as an NSP of its own, and a game's update or DLC can be a .nup of its own (3DECKER-NX). A version of the same program ID, or a DLC (addonOf).
+     * A .nup with a base package is a game of its own, never a part of another; an update in a .nup is a version of a game that has its base (else each is a game
+     * of its own), with its whole code and RomFS. Sorted by path. Empty for a file that is a DLC itself, and for one that cannot be read; a sibling that cannot be
+     * read is left out. Nothing is written to any of them
      */
     static List<Nup> companions(File game) {
         List<Nup> out = new ArrayList<>();
-        if (game == null || !game.getName().endsWith(EXT_NSP)) return out;
+        if (game == null || extOf(game.getName()) == null) return out;
         File parent = game.getAbsoluteFile().getParentFile();
-        File[] l = parent == null ? null : parent.listFiles(f -> f.isFile() && f.getName().endsWith(EXT_NSP) && !f.getName().startsWith("."));
+        File[] l = parent == null ? null : parent.listFiles(f -> extOf(f.getName()) != null && !f.getName().startsWith(".") && f.isFile());
         if (l == null) return out;
         long app;
+        boolean full;   // the game has its base package
         try {
             Nup me = open(game);
             if (me.base() == null && me.newest() == null) return out;
+            full = me.base() != null;
             app = Long.parseUnsignedLong(me.programId(), 16);
         } catch (IOException | RuntimeException e) {
             return out;
@@ -373,24 +405,22 @@ public final class Nup {
         for (File f : l) {
             if (f.getAbsoluteFile().equals(game.getAbsoluteFile())) continue;
             try {
-                Nup n = open(f);
-                boolean mine = false;
-                for (Pkg p : n.packages) {
-                    long idx = p.titleId - app - 0x1000;
-                    if (p.kind == ADDON && idx > 0 && idx <= 2000) mine = true;
-                    else if ((p.kind == BASE || p.kind == UPDATE) && p.titleId == app) mine = true;
-                }
-                if (mine) out.add(n);
+                boolean nupFile = f.getName().endsWith(EXT), mine = false;
+                List<Pkg> pk = nupFile ? records(f) : open(f).packages;
+                if (nupFile && pk.stream().anyMatch(p -> p.kind == BASE)) continue;
+                for (Pkg p : pk)
+                    if (addonOf(p, app) || versionOf(p, app) && (!nupFile || full && p.exefsDir != NONE && p.romfsDir != NONE)) mine = true;
+                if (mine) out.add(open(f));
             } catch (IOException | RuntimeException e) {
-                // not a plaintext NSP of this game
+                // not a file of this game the app can read
             }
         }
         return out;
     }
 
-    /** The file that holds a package of a game: the game's own, else the companion NSP that has it (null selector: the game's own) */
+    /** The file that holds a package of a game: the game's own, else the companion that has it (null selector: the game's own; another program's packages are the game's own) */
     static File holder(File game, String selector) {
-        if (selector == null || !game.getName().endsWith(EXT_NSP)) return game;
+        if (selector == null || selector.startsWith("program/") || extOf(game.getName()) == null) return game;
         try {
             if (open(game).find(selector) != null) return game;
         } catch (IOException e) {
@@ -398,6 +428,14 @@ public final class Nup {
         }
         for (Nup n : companions(game)) if (n.find(selector) != null) return n.file;
         return game;
+    }
+
+    /** 3DECKER-NX: whether a game's file may have its update or DLC in files of their own beside it: it holds the base game, and not both an update and DLC */
+    static boolean mayHaveMore(File game) {
+        try {
+            Nup n = open(game);
+            return n.base() != null && (n.of(UPDATE).isEmpty() || n.of(ADDON).isEmpty());
+        } catch (IOException | RuntimeException e) { return false; }
     }
 
     // ---- Packages ----

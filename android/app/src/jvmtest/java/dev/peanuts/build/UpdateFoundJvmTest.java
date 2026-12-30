@@ -55,6 +55,17 @@ public final class UpdateFoundJvmTest {
         check(UpdateFound.takesWhatItNamed(addonOnBase, -1, -1), "an add-on for a base-only .nup");
         check(!UpdateFound.takesWhatItNamed(addonOnBase, -1, 327680), "an add-on for a base-only .nup, and an update file beside it");
         check(!UpdateFound.takesWhatItNamed(update, 196608, 0) && !UpdateFound.takesWhatItNamed(null, 196608, 262144), "an update of no version; no question");
+
+        // 3DECKER-NX: a .nup beside the game's is taken in by a build as it is: no Import again, and the question says so; one file that needs it keeps the import for all
+        UpdateFound.Part ready = new UpdateFound.Part(U, "x", 262144, false, true), readyDlc = new UpdateFound.Part(D, dlc1, 0, false, true);
+        f = UpdateFound.of(Arrays.asList(in(U, "x", 196608), ready), supported);
+        check(f.ready && f.update == 262144 && UpdateFound.ask(f, "x").equals(UpdateFound.READY_ONE), "a ready update");
+        f = UpdateFound.of(Arrays.asList(in(U, "x", 196608), ready, readyDlc), supported);
+        check(f.ready && UpdateFound.ask(f, "x").equals(UpdateFound.READY_MORE), "a ready update and DLC");
+        check(UpdateFound.of(Collections.singletonList(readyDlc), supported).ready, "a ready DLC");
+        check(!UpdateFound.of(Arrays.asList(ready, readyDlc, file(D, dlc2, 0)), supported).ready, "one of them needs the import");
+        check(!UpdateFound.of(Arrays.asList(file(U, "x", 262144), new UpdateFound.Part(U, "x", 196608, false, true)), supported).ready, "the newest update needs the import");
+        check(UpdateFound.of(Arrays.asList(new UpdateFound.Part(U, "x", 262144, true, true), in(U, "x", 196608)), supported) == null, "joined already");
         System.out.println("ok");
     }
 }

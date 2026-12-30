@@ -538,6 +538,8 @@ public final class Ondevice {
             File packDir;    // the pack Folders.packFor finds for it (null: none)
             Pack pack;       // that pack, when it reads as this game's pack
             String build;    // PackCheck.blocking: why its code cannot run with this dump (unfinished, another game build), null when it fits
+            java.util.Collection<String> dlcs = java.util.List.of();   // 3DECKER-NX: the DLC beside the game that the pack was not made with (DumpLayout.addonsBeside)
+            boolean moves;   // 3DECKER-NX: the pack plays the game without the update that lies beside it (DumpLayout.moves): that version is made whole
             Boolean code;    // PackCheck.code: its code is this APK's rewriter's (null: cannot tell)
         }
 
@@ -560,17 +562,24 @@ public final class Ondevice {
             new Thread(() -> {
                 Found f = new Found();
                 boolean any = anyBuild;
+                long only = -1;   // 3DECKER-NX: an update that lies beside the game is for the player's Prepare: an automatic update keeps the version the pack plays, and a job that began goes on with its own
                 try {
                     String id = Pack.titleIdOf(dump);   // a .nup, a folder's base, or an update-only dump's newest update
                     File jf = Job.fileOf(DumpCheck.workOf(dump, id));
                     if (jf.isFile()) {
                         f.existing = jf;
-                        try { any |= Job.read(jf).tryAnyway(); } catch (IOException e) { /* another format: a new job replaces it */ }
+                        try {
+                            Job old = Job.read(jf);
+                            any |= old.tryAnyway();
+                            if (!old.state().isEmpty() && !"done".equals(old.state()) && old.dump().getPath().equals(dump.getPath())) only = old.version();
+                        } catch (IOException e) { /* another format: a new job replaces it */ }
                     }
                 } catch (IOException e) {
                     // DumpCheck says what is wrong
                 }
-                f.r = DumpCheck.check(dump, f.existing == null, any);
+                if (card) try { only = DumpLayout.played(Pack.read(packOverride), dump); } catch (IOException e) { /* no pack to update: found below */ }
+                f.r = DumpCheck.check(dump, f.existing == null, any, only);
+                if (!f.r.ok() && only >= 0 && !card) f.r = DumpCheck.check(dump, false, any);   // the job's own version cannot be prepared: what the game has now
                 if (f.r.ok() && (packOverride == null || card)) {
                     f.packDir = card ? packOverride : Folders.packFor(a, f.r.dump, f.r.titleId);
                     try {
@@ -579,6 +588,8 @@ public final class Ondevice {
                             f.pack = p;
                             f.build = PackCheck.blocking(a, p, f.r.dump);
                             if (f.build == null) f.code = PackCheck.code(a, p, f.r.dump);
+                            f.moves = DumpLayout.moves(p, f.r.dump, f.r.version);
+                            f.dlcs = DumpLayout.addonsBeside(p, f.r.dump).values();
                         }
                     } catch (IOException e) {
                         // no usable pack: the whole job
@@ -611,7 +622,7 @@ public final class Ondevice {
                         else confirm("Resume the build?", j.statusText(false) + "\n\nTap Resume to go on from where it stopped.", "Resume", () -> startService(j));   // PEANUTS: build text in the player's words (0.1.8)
                         return;
                     }
-                    if (!s.equals("done") && !s.isEmpty()) {   // unfinished, for another pack folder: never written over (its job.json is this dump's)
+                    if (!s.equals("done") && !s.isEmpty() && !(!s.equals("running") && j.version() != r.version && DumpLayout.beside(r.dump, r.version))) {   // (3DECKER-NX: one stopped before the update was put beside the game: a new job replaces it) unfinished, for another pack folder: never written over (its job.json is this dump's)
                         if (card) return;   // an automatic update leaves it to the user
                         Ui.explain(a, "The build is not finished", "These game files are already being built into another folder. Tap Resume on its card, or delete "   // PEANUTS: build text in the player's words (0.1.8)
                                 + "its working files first: tap ⋯, then Delete working files.", j.statusText(false) + "\n\n" + j.errorDetail())
@@ -635,9 +646,9 @@ public final class Ondevice {
             if (f.pack != null) {
                 File pd = f.packDir;
                 String lp = PackCheck.shaders(pd, r.titleId);
-                boolean code = f.build != null || again && !Boolean.TRUE.equals(f.code), shaders = lp != null || !code && dev.peanuts.build.BuildPipeline.addonsUnread(a, pd, r.titleId);   // 3DECKER-NX: addonsUnread
+                boolean code = f.build != null || f.moves || again && !Boolean.TRUE.equals(f.code), shaders = lp != null || f.moves || again && !card && !f.dlcs.isEmpty() || !code && dev.peanuts.build.BuildPipeline.addonsUnread(a, pd, r.titleId);   // 3DECKER-NX: addonsUnread
                 if (!code && !shaders) { adopt(r, pd, false, false); return; }
-                Runnable redo = () -> adopt(r, pd, code, shaders);
+                Runnable redo = () -> adopt(r, pd, code, shaders, card ? f.dlcs : java.util.List.of());   // an automatic update takes no DLC in
                 if (start) { redo.run(); return; }
                 int delta = lp != null ? deltaShaders(pd, r.titleId) : -1;
                 String what = code && shaders ? (delta >= 0 ? "Converting the game's code takes a few minutes. " + shadersText(pd, r.titleId)   // PEANUTS: build text in the player's words (0.1.8)
@@ -693,9 +704,13 @@ public final class Ondevice {
         }
 
         /** A pack that is already there (PackCheck): ready (a done job pointing at it, the game added to the list), or a job that redoes its code, its shaders or both */
-        void adopt(DumpCheck.Result r, File packDir, boolean code, boolean shaders) {
+        void adopt(DumpCheck.Result r, File packDir, boolean code, boolean shaders) { adopt(r, packDir, code, shaders, java.util.List.of()); }
+
+        /** without: the DLC beside the game that does not go in (Job.without) */
+        void adopt(DumpCheck.Result r, File packDir, boolean code, boolean shaders, java.util.Collection<String> without) {
             try {
                 Job j = Job.adopt(r, packDir, code, shaders);
+                j.without(without);
                 j.save();
                 Job.remember(a, j.file);
                 job = j;

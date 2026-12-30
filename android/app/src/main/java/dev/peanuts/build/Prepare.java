@@ -167,6 +167,16 @@ final class Prepare {
         // Version row got the player's explicit "Build anyway" for this request (consent); a resumed job that was already marked tryAnyway (anyBuild from the
         // existing job.json) still resumes as it was, since that choice was already made once
         Object r = program > 0 ? Upstream.dumpCheckProgram(dump, program, fresh) : Upstream.dumpCheck(dump, fresh, anyBuild);
+        // 3DECKER-NX: an update or DLC in a file of its own beside the game goes in when the player prepares the game; not in the quick update an app update asks for,
+        // nor in a build that had begun without it, nor when the player chose another version (or no update, or left the DLC out)
+        java.util.TreeSet<String> without = new java.util.TreeSet<>();
+        boolean asked = UpdateFound.asked.remove(id);
+        if (program == 0 && dev.nxnative.android.DumpLayout.hasBeside(dump)) {
+            without.addAll(dev.peanuts.PeanutsPrefs.skipDlc(c, id));
+            Object quick = asked ? null : quickPack(destination, dump, id);
+            if (quick != null) without.addAll(Upstream.addonsBeside(quick, dump));
+            r = besideOrNot(r, dump, id, reimported ? null : existing, quick, fresh, anyBuild);
+        }
         String error = Upstream.resultError(r);
         if (error != null && !anyBuild && Upstream.resultOtherBuild(r)) {
             if (!consent && !had) {
@@ -210,7 +220,8 @@ final class Prepare {
             }
             if (same && (s.equals("running") || s.equals("paused") || s.equals("failed") || s.equals("pending"))) job = existing;   // resumed where it stopped
             else if (same && s.equals("done") && Upstream.jobPack(existing).isDirectory() && Upstream.packRead(Upstream.jobPack(existing)) != null
-                    && current(Upstream.jobPack(existing), dumpR, id) && !noOrig(Upstream.jobPack(existing)) && !addonsUnread(c, Upstream.jobPack(existing), id)) {   // (a pack an app update left behind is redone below: step 3; so is one without main.orig.bin)
+                    && current(Upstream.jobPack(existing), dumpR, id) && !noOrig(Upstream.jobPack(existing)) && !addonsUnread(c, Upstream.jobPack(existing), id)
+                    && without.containsAll(Upstream.addonsBeside(Upstream.packRead(Upstream.jobPack(existing)), dumpR))) {   // (a pack an app update left behind is redone below: step 3; so is one without main.orig.bin)
                 // already prepared by an earlier run: the game only needs listing
                 p.on(percent.prepared(SystemClock.elapsedRealtime()), "Already built");
                 Upstream.addGame(c, existing);
@@ -251,7 +262,10 @@ final class Prepare {
                 boolean kitFix = Kits.asks(fix), kitCode = Kits.FIX_BUILD.equals(fix) || Kits.FIX_CODE.equals(fix), kitShaders = Kits.FIX_BUILD.equals(fix) || Kits.FIX_SHADERS.equals(fix);
                 boolean code = blocking != null || noOrig(packDir) || Boolean.FALSE.equals(Upstream.packCode(c, pack, dumpR)) || kitCode, sh = shaders != null || stale || needsShaderRepair(packDir, id) || kitShaders;
                 if (!code && !sh) sh = addonsUnread(c, packDir, id);   // 3DECKER-NX: not beside a code update: its cover said how short it is (BuildEstimate)
+                if (program == 0 && Upstream.packMoves(pack, dumpR, version)) code = sh = true;   // 3DECKER-NX: to an update beside the game, or back from it: another version, made whole
+                if (program == 0 && !without.containsAll(Upstream.addonsBeside(pack, dumpR))) sh = true;   // 3DECKER-NX: a DLC beside the game goes in, with its shaders
                 job = Upstream.jobAdopt(r, packDir, code, sh);
+                Upstream.jobWithout(job, without);
                 if (program > 0) Upstream.jobProgram(job, program);
                 Upstream.jobSave(job);
                 Upstream.jobRemember(c, Upstream.jobFile(job));
@@ -267,6 +281,7 @@ final class Prepare {
         }
         if (job == null) {
             job = Upstream.jobCreate(r, destination != null ? destination : Upstream.appPack(c, id));
+            Upstream.jobWithout(job, without);
             if (program > 0) Upstream.jobProgram(job, program);
             Upstream.jobSave(job);
             Upstream.jobRemember(c, Upstream.jobFile(job));
@@ -457,6 +472,30 @@ final class Prepare {
         return oldDump.getPath().equals(dump.getPath()) && oldVersion != version;
     }
 
+    /** 3DECKER-NX: the game's pack when it fits the game and an app update left it behind: the build now brings it up to date and changes nothing else ({@link #addonsUnread}); else null */
+    private Object quickPack(File destination, File dump, String id) {
+        try {
+            File dir = destination != null ? destination : Upstream.packFor(c, dump, id);
+            Object pack = dir == null ? null : Upstream.packRead(dir);
+            if (pack == null || Upstream.packSimulated(pack) || !id.equals(Upstream.packTitleId(pack)) || Upstream.packBlocking(c, pack, dump) != null) return null;
+            return upToDate(dir, dump, id) ? null : pack;
+        } catch (RuntimeException e) { return null; }
+    }
+
+    /** 3DECKER-NX: the dump's check for the version this build takes, when the newest one is a file of its own beside the game */
+    private Object besideOrNot(Object newest, File dump, String id, Object job, Object quick, boolean fresh, boolean anyBuild) {
+        long only = -1, chosen = dev.peanuts.PeanutsPrefs.takeUpdate(c, id);
+        String s = job == null ? "done" : Upstream.jobState(job);
+        if (!s.equals("done") && !s.isEmpty() && Upstream.jobDump(job).getPath().equals(dump.getPath())) only = Upstream.jobVersion(job);
+        else if (chosen != FileChoice.ANY) only = chosen;
+        else if (quick != null) only = Upstream.packPlays(quick, dump);
+        if (only < 0 || Upstream.resultError(newest) == null && (only == Upstream.resultVersion(newest) || !Upstream.versionBeside(dump, Upstream.resultVersion(newest)))) return newest;
+        Object own = Upstream.dumpCheck(dump, fresh, anyBuild, only);
+        if (Upstream.resultError(own) != null || Upstream.resultVersion(own) != only) return newest;
+        log("prepare: the update beside the game is not taken in this time: version " + only + " goes on");
+        return own;
+    }
+
     /** Whether the pack fits this APK as it is: startable code of this rewriter (PackCheck.blocking / code) and this APK's shader library (PackCheck.shaders) */
     /** A pack whose main was rewritten before the rewriter kept the file's own bytes of what it changed (main.orig.bin) */
     private static boolean noOrig(File packDir) { return new File(packDir, "main.changed.tsv").isFile() && !new File(packDir, "main.orig.bin").isFile(); }
@@ -534,7 +573,9 @@ final class Prepare {
         String id = titleId;
         try { id = Upstream.titleIdOf(dump); } catch (ReflectiveOperationException | RuntimeException e) { /* DumpCheck says what is wrong */ }
         if (id == null || id.isEmpty()) id = titleId;
-        Object r = Upstream.dumpCheck(dump, true, true);   // true/true: the normal build already checked the version; a modded rebuild of the same dump never asks again
+        Object normal = null;   // 3DECKER-NX: the version the normal build has, not an update beside the game it was not made with
+        if (dev.nxnative.android.DumpLayout.hasBeside(dump)) try { normal = Upstream.packRead(Upstream.packFor(c, dump, id)); } catch (RuntimeException e) { /* no pack: the newest */ }
+        Object r = Upstream.dumpCheck(dump, true, true, normal == null ? -1 : Upstream.packPlays(normal, dump));   // true/true: the normal build already checked the version; a modded rebuild of the same dump never asks again
         String error = Upstream.resultError(r);
         if (error != null) throw new BuildListener.Failure("The app cannot use these game files for a build with mods.\n" + error, BuildListener.INVALID_DUMP);
         String rid = Upstream.resultTitleId(r);
@@ -563,6 +604,7 @@ final class Prepare {
         boolean resumedMod = job != null;
         if (job == null) {
             job = Upstream.jobCreate(r, packDir);
+            if (normal != null) Upstream.jobWithout(job, Upstream.addonsBeside(normal, dump));
             Upstream.jobModArgs(job, modArgs == null ? "" : modArgs);
             Upstream.jobReuseShaders(job, normalPackShaders);
             Upstream.jobSave(job);

@@ -147,22 +147,37 @@ final class PackFind {
     }
 
     /**
-     * Whether an NSP in the list is a part of a game that another NSP of the list stands for: a DLC (no game snapshot in it), or a version of the game older than
-     * another's. Then Add game adds the newest one only, which finds the rest beside it (Nup.companions). Always false for a .nup
+     * Whether a file of the list is a part of a game that another file of the list stands for, so that Add game lists that one only and it finds the rest beside
+     * it (Nup.companions): a DLC NSP; an NSP of a version that a newer NSP of the game outranks, or of a game with a .nup beside it that has its base; a .nup with no
+     * base package (an update or DLC of its own) beside a .nup of its game that has one. A .nup with a base package stands for itself, whatever else is beside it
      */
     private static boolean companion(File f, File[] folder) {
-        if (!f.getName().endsWith(Nup.EXT_NSP)) return false;
+        boolean nup = f.getName().endsWith(Nup.EXT);
+        if (!nup && !f.getName().endsWith(Nup.EXT_NSP)) return false;
         try {
-            Nup me = Nup.open(f);
+            Nup me = Nup.peek(f);
+            if (nup && me.base() != null) return false;
             Nup.Pkg mine = me.newest();
-            if (mine == null) return true;   // a DLC: it belongs to a game NSP beside it, or to none (then nothing is lost: it is no game)
-            String id = me.programId();
+            if (mine == null && !nup) return true;   // a DLC NSP: it belongs to a game beside it, or to none (then nothing is lost: it is no game)
             for (File g : folder) {
-                if (g.equals(f) || !g.getName().endsWith(Nup.EXT_NSP) || g.getName().startsWith(".")) continue;
+                if (g.equals(f) || g.getName().startsWith(".") || !g.isFile()) continue;
+                boolean gnup = g.getName().endsWith(Nup.EXT);
+                if (!gnup && !g.getName().endsWith(Nup.EXT_NSP)) continue;
                 Nup o;
-                try { o = Nup.open(g); } catch (IOException | RuntimeException e) { continue; }
+                try { o = Nup.peek(g); } catch (IOException | RuntimeException e) { continue; }
                 Nup.Pkg p = o.newest();
-                if (p != null && o.programId().equals(id) && (p.version > mine.version || p.version == mine.version && g.getName().compareTo(f.getName()) < 0)) return true;
+                if (p == null) continue;
+                long app = Nup.appOf(p);
+                if (mine == null) {   // a .nup of DLC only: hidden when a game beside it has that DLC, else listed (Add game says why it is no game)
+                    for (Nup.Pkg a : me.packages) {
+                        long idx = a.titleId - app - 0x1000;
+                        if (a.kind == Nup.ADDON && idx > 0 && idx <= 2000) return true;
+                    }
+                    continue;
+                }
+                if (app != Nup.appOf(mine)) continue;   // another game
+                if (gnup || nup) { if (gnup && o.base() != null) return true; continue; }
+                if (p.version > mine.version || p.version == mine.version && g.getName().compareTo(f.getName()) < 0) return true;
             }
         } catch (IOException | RuntimeException e) {
             return false;   // unreadable: listed, so that Add game says why

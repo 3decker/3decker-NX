@@ -161,15 +161,18 @@ def nup_scan(path):
         if not 0 < (index := dlc_index(p.title_id, app)) <= 2000: raise Error(f'{path}: add-on {p.title_id:016X} is not a DLC of {app:016X}')
         if p.romfs == nup.NONE: raise Error(f'{path}: add-on {p.title_id:016X} has no RomFS')
         dlc[app0 + 0x1000 + index] = pkg(p, '/romfs')   # PEANUTS: app0, the application's (program N's add-ons are the application's)
-    if str(n.path).endswith('.nsp'):   # NSP Box writes each DLC, and each version of the game, as an NSP of its own: the ones beside the game's that are of it (found by their content, whatever they are called)
-        for f in sorted(Path(n.path).parent.glob('*.nsp')):
-            if str(f) == n.path: continue
+    if str(n.path).endswith(('.nsp', '.nup')):   # NSP Box writes each DLC, and each version of the game, as an NSP of its own, and a game's update or DLC can be a .nup of its own (3DECKER-NX): the ones beside the game's that are of it (found by their content, whatever they are called), as the launcher's Nup.companions
+        without = {int(t, 16) for t in os.environ.get('DM_NUP_WITHOUT', '').split(',') if t}   # the DLC beside the game that this build leaves out (PackService, Job.without)
+        for f in sorted(g for ext in ('*.nsp', '*.nup') for g in Path(n.path).parent.glob(ext)):
+            if str(f) == n.path or f.name.startswith('.'): continue
             try: m = nup.open_nup(f)
             except (nup.Error, OSError): continue
+            if f.suffix == '.nup' and any(p.kind == nup.BASE for p in m.packages): continue   # a game of its own
             for p in m.packages:
-                if p.kind == nup.ADDON and 0 < (index := dlc_index(p.title_id, app)) <= 2000 and p.romfs != nup.NONE:
+                if p.kind == nup.ADDON and 0 < (index := dlc_index(p.title_id, app)) <= 2000 and p.romfs != nup.NONE and p.title_id not in without:
                     dlc.setdefault(app0 + 0x1000 + index, romfs.Path(f'{m.path}:{p.selector}/romfs'))   # PEANUTS: app0
-                elif p.kind == nup.UPDATE and p.title_id == app and p.exefs != nup.NONE and p.romfs != nup.NONE:   # another version of the game, a snapshot of its own
+                elif p.kind == nup.UPDATE and not p.program and p.title_id & ~0x800 == app and p.exefs != nup.NONE and p.romfs != nup.NONE:   # another version of the game, a snapshot of its own (its record may have the update's own ID, 0x800 more)
+                    if f.suffix == '.nup' and not base: continue   # (without a base package here, each is a game of its own)
                     vers.setdefault(p.version, romfs.Path(f'{m.path}:{p.selector}'))
     return app, vers, dlc
 

@@ -924,6 +924,7 @@ Pick a pack folder	เลือกโฟลเดอร์แพ็ก
 Pick pack folder	เลือกโฟลเดอร์แพ็ก
 Pick the pack folder (android-pack, with pack.tsv)	เลือกโฟลเดอร์แพ็ก (android-pack ที่มี pack.tsv)
 Pick your dump folder (with base/, and updates/ if any)	เลือกโฟลเดอร์ดัมพ์ของคุณ (มี base/ และ updates/ ถ้ามี)
+Pick your game's folder (with your .nup, or with base/, and updates/ if any)	เลือกโฟลเดอร์เกมของคุณ (มี .nup ของคุณ หรือมี base/ และ updates/ ถ้ามี)
 Pick your game's .nup or .nsp file	เลือกไฟล์ .nup หรือ .nsp ของเกม
 Play without mods?	เล่นแบบไม่มีม็อดไหม
 Lossless.dll is your own file; it is never part of the app. License: Settings › About.	Lossless.dll เป็นไฟล์ของคุณเอง ไม่ได้เป็นส่วนของแอป ใบอนุญาต: การตั้งค่า › เกี่ยวกับ
@@ -3352,6 +3353,12 @@ Another GPU driver than last time: it prepares this game's shaders again, so the
 It ran {} minutes on Turnip before it closed. If it keeps closing after a while, try the system driver: the game's page, GPU driver.	ทำงานบน Turnip ได้ {} นาทีก่อนปิดตัว ถ้ายังปิดหลังเล่นสักพัก ลองไดรเวอร์ระบบ: หน้าเกม, ไดรเวอร์ GPU
 Could not read it: the file may be damaged or not finished copying, or your keys may be older than the game.	อ่านไม่ได้: ไฟล์อาจเสียหายหรือคัดลอกไม่เสร็จ หรือคีย์ของคุณอาจเก่ากว่าเกม
 An update or DLC: its base game is not in your folders. Add the base game and both show as one.	อัปเดตหรือ DLC: ตัวเกมหลักไม่อยู่ในโฟลเดอร์ของคุณ เพิ่มตัวเกมหลักแล้วทั้งสองจะแสดงเป็นอันเดียว
+It is beside the game's file. Build joins it to the game. Your files and saves stay as they are.	ไฟล์อยู่ข้างไฟล์เกม การบิลด์จะรวมเข้ากับเกม ไฟล์และเซฟของคุณยังเหมือนเดิม
+They are beside the game's file. Build joins them to the game. Your files and saves stay as they are.	ไฟล์เหล่านี้อยู่ข้างไฟล์เกม การบิลด์จะรวมทั้งหมดเข้ากับเกม ไฟล์และเซฟของคุณยังเหมือนเดิม
+An update or DLC in another folder than its game. Put the file beside the game's .nup to use it.	อัปเดตหรือ DLC อยู่คนละโฟลเดอร์กับเกม วางไฟล์ไว้ข้าง .nup ของเกมเพื่อใช้งาน
+Added to {}	เพิ่มเข้ากับ {} แล้ว
+{} stays a file of its own beside the game, as its update or DLC. The game keeps the version it was prepared with until you prepare it again: then the app joins the file to it. Your saves stay.	{} ยังเป็นไฟล์แยกอยู่ข้างเกม เป็นอัปเดตหรือ DLC ของเกม เกมจะใช้เวอร์ชันที่เตรียมไว้จนกว่าคุณจะเตรียมใหม่ แล้วแอปจะรวมไฟล์นี้เข้ากับเกม เซฟของคุณยังอยู่
+Without All files access the app sees only the file you picked. If this game's update or DLC is in a .nup of its own in the same folder, turn the access on and add the game again: the app uses them together. With Not now, the game is added without them.	ถ้าไม่มีสิทธิ์เข้าถึงไฟล์ทั้งหมด แอปจะเห็นแค่ไฟล์ที่คุณเลือก ถ้าอัปเดตหรือ DLC ของเกมนี้เป็น .nup แยกในโฟลเดอร์เดียวกัน ให้เปิดสิทธิ์แล้วเพิ่มเกมอีกครั้ง แอปจะใช้ร่วมกัน ถ้าเลือก ไม่ใช่ตอนนี้ เกมจะถูกเพิ่มโดยไม่มีไฟล์เหล่านั้น
 A compressed archive: unpack it first, then Rescan.	ไฟล์บีบอัด: แตกไฟล์ก่อน แล้ว สแกนใหม่
 {} files not shown	ไม่แสดง {} ไฟล์
 Files not shown	ไฟล์ที่ไม่แสดง
@@ -5371,7 +5378,7 @@ Your request was sent to the developer.	ส่งคำขอของคุณ�
 You can also ask for it on GitHub, with a GitHub account: the form opens filled in.	ขอบน GitHub ก็ได้ด้วยบัญชี GitHub: ฟอร์มจะเปิดพร้อมกรอกไว้
 Open on GitHub	เปิดบน GitHub
 Supported now: add it	รองรับแล้ว: เพิ่มเลย
-A folder (with base/, and updates/ if any)	โฟลเดอร์ (มี base/ และ updates/ ถ้ามี)
+A folder (with your .nup, or with base/, and updates/ if any)	โฟลเดอร์ (มี .nup ของคุณ หรือมี base/ และ updates/ ถ้ามี)
 A .nup file, or an NSP Box .nsp file	ไฟล์ .nup หรือไฟล์ .nsp ของ NSP Box
 {} draws with its own Vulkan or OpenGL shaders, and this app version cannot build that kind of game for Android yet. Retrying will not help: a later app version will say when it can.	{} วาดด้วยเชเดอร์ Vulkan หรือ OpenGL ของตัวเอง และแอปเวอร์ชันนี้ยังบิลด์เกมแบบนั้นสำหรับ Android ไม่ได้ การลองใหม่ไม่ช่วย: แอปรุ่นภายหลังจะบอกเมื่อทำได้
 # Nintendo DS (1.7.0)
@@ -6386,7 +6393,7 @@ A game can be an .nsp, .nsz, .xci or .xcz, a .nup, or a dump folder.	เกม�
 A folder with your .nup: tap + and choose the option for a folder. The app adds every game in it. A .nup is read where it is, so do not move or delete it.	โฟลเดอร์ที่มี .nup ของคุณ: แตะ + แล้วเลือกตัวเลือกโฟลเดอร์ แอปจะเพิ่มทุกเกมที่อยู่ข้างใน แอปอ่าน .nup จากที่เดิม จึงอย่าย้ายหรือลบ
 A folder with your .nup: tap + and choose the game's .nup inside it. A .nup is read where it is, so do not move or delete it.	โฟลเดอร์ที่มี .nup ของคุณ: แตะ + แล้วเลือก .nup ของเกมที่อยู่ข้างใน แอปอ่าน .nup จากที่เดิม จึงอย่าย้ายหรือลบ
 Updates and DLC in a .nup of their own: keep them in the same folder as the game's .nup and allow All files access, and the app uses them. If you add one later, prepare the game again. If you choose an update as NSP, the app asks for the base game.	อัปเดตและ DLC ที่เป็น .nup แยก: เก็บไว้ในโฟลเดอร์เดียวกับ .nup ของเกมและอนุญาตเข้าถึงไฟล์ทั้งหมด แล้วแอปจะใช้ ถ้าเพิ่มทีหลัง ให้เตรียมเกมอีกครั้ง ถ้าเลือกอัปเดตที่เป็น NSP แอปจะขอเกมหลัก
-Updates: a .nup is used as it is, so it must already hold the update the game needs (the game page says which). If your .nup does not, use the base NSP or XCI together with the update's NSP (and its DLC): the app makes a new .nup with all of them in it. If you already have a .nup without the update, tap Import again under More ways on the game page.	อัปเดต: .nup ใช้ตามที่เป็น จึงต้องมีอัปเดตที่เกมต้องใช้อยู่แล้ว (หน้าเกมบอกว่าอันไหน) ถ้า .nup ไม่มี ใช้ NSP หรือ XCI ตัวหลักพร้อม NSP ของอัปเดต (และ DLC): แอปจะสร้าง .nup ใหม่ที่มีทั้งหมด ถ้ามี .nup ที่ไม่มีอัปเดตอยู่แล้ว แตะ นำเข้าอีกครั้ง ใต้ วิธีอื่น ในหน้าเกม
+Updates and DLC: they can be inside the game's .nup, or in a .nup of their own in the same folder; then allow All files access, and the app joins them. If you add one later, prepare the game again. If you have them as NSP, use the base NSP or XCI together with the update's NSP (and its DLC): the app makes a new .nup with all of them in it.	อัปเดตและ DLC: อยู่ใน .nup ของเกมได้ หรือเป็น .nup แยกในโฟลเดอร์เดียวกันก็ได้ ถ้าแยก ให้อนุญาตเข้าถึงไฟล์ทั้งหมด แล้วแอปจะรวมให้ ถ้าเพิ่มทีหลัง ให้เตรียมเกมอีกครั้ง ถ้ามีเป็น NSP ใช้ NSP หรือ XCI ตัวหลักพร้อม NSP ของอัปเดต (และ DLC): แอปจะสร้าง .nup ใหม่ที่มีทั้งหมด
 Wii U needs Android 11 or newer.	Wii U ต้องใช้ Android 11 ขึ้นไป
 It reads decrypted .3ds, .cci and .cxi games and .3dsx homebrew: those show in the folder's list by themselves.	อ่านเกม .3ds, .cci และ .cxi ที่ถอดรหัสแล้ว และโฮมบรูว์ .3dsx: แสดงในรายการของโฟลเดอร์เอง
 To add games tap Add games, at the bottom right: install a .cia, or choose your games folder (a .3ds, .cci or .cia there shows in the list without installing it). An encrypted .cia or .3ds (even only its manual) needs your own 3DS's keys: your aes_keys.txt in Azahar's sysdata folder. Nintendo DS games (.nds) do not run here.	ถ้าจะเพิ่มเกม แตะ เพิ่มเกม ที่มุมล่างขวา: ติดตั้ง .cia หรือเลือกโฟลเดอร์เกม (.3ds, .cci หรือ .cia ในนั้นแสดงในรายการโดยไม่ต้องติดตั้ง) .cia หรือ .3ds ที่เข้ารหัส (แม้แค่คู่มือ) ต้องใช้คีย์ของ 3DS ของคุณเอง: aes_keys.txt ในโฟลเดอร์ sysdata ของ Azahar เกม Nintendo DS (.nds) รันที่นี่ไม่ได้

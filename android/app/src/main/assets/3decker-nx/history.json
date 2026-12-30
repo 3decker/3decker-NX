@@ -4683,6 +4683,40 @@
    "area": "app"
   },
   {
+   "id": "2.1.0-switch2-actualizacion-nup-importada",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: ya se usa la actualización que la propia app guardó en su .nup. Antes, un .nup de actualización creado con Importar no se reconocía junto al juego. Un juego ya preparado sigue en su versión hasta que lo prepares otra vez.",
+    "pt": "Jogos de Switch 2: agora é usada a atualização que o próprio app salvou em um .nup. Antes, um .nup de atualização criado com Importar não era reconhecido junto do jogo. Um jogo já preparado continua na versão dele até você prepará-lo de novo.",
+    "en": "Switch 2 games: the update that the app itself saved as a .nup is now used. Before, an update .nup made with Import was not recognised beside the game. A game that is already prepared stays on its version until you prepare it again."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-switch1-actualizacion-nup-aparte",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 1: la actualización o el DLC en su propio .nup ya se une al juego. Déjalo en la misma carpeta que el .nup del juego y prepáralo otra vez; hasta entonces sigue en la versión que tenía. Tus archivos y partidas no se tocan. Si la actualización está en otra carpeta, la app te lo dice.",
+    "pt": "Jogos de Switch 1: a atualização ou a DLC em um .nup próprio agora se une ao jogo. Deixe-a na mesma pasta que o .nup do jogo e prepare-o de novo; até lá ele continua na versão que tinha. Seus arquivos e saves não são alterados. Se a atualização estiver em outra pasta, o app avisa.",
+    "en": "Switch 1 games: an update or DLC in a .nup of its own now joins the game. Keep it in the same folder as the game's .nup and prepare the game again; until then it stays on the version it had. Your files and saves are not changed. If the update is in another folder, the app says so."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.0-suelo-negro-primera-vez",
    "version": "2.1.0",
    "date": "-",
@@ -4940,6 +4974,23 @@
     "es": "Si al teléfono le quedan menos de 3 GB libres, la app te avisa antes de jugar (una vez al día por juego, y siempre puedes seguir). Y si un juego se cierra porque el almacenamiento estaba lleno, el aviso te lo dice. También en juegos de Switch 2.",
     "pt": "Se restarem menos de 3 GB livres no celular, o app avisa antes de jogar (uma vez por dia por jogo, e você sempre pode continuar). E se um jogo fechar porque o armazenamento estava cheio, o aviso diz isso. Também em jogos de Switch 2.",
     "en": "If the phone has less than 3 GB free, the app tells you before you play (once a day per game, and you can always go on). And if a game closes because the storage was full, the notice says so. In Switch 2 games too."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-actualizacion-junto-sin-acceso",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app te avisa si no puede ver la actualización o el DLC que está junto al juego. Pasa cuando agregas un .nup sin dar acceso a todos los archivos; el aviso trae el botón para permitirlo.",
+    "pt": "O app avisa se não consegue ver a atualização ou a DLC que está junto do jogo. Acontece quando você adiciona um .nup sem dar acesso a todos os arquivos; o aviso traz o botão para permitir.",
+    "en": "The app tells you when it cannot see the update or DLC beside the game. This happens when you add a .nup without allowing All files access; the notice has the button to allow it."
    },
    "area": "app"
   },

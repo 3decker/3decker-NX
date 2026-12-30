@@ -57,6 +57,18 @@ final class Upstream {
         return DumpCheck.check(dump, needFree, anyBuild);
     }
 
+    // 3DECKER-NX begin: an update or DLC in a file of its own beside the game (Nup.companions)
+    /** The same for one version, when the dump has it (DumpLayout.find's only) */
+    static Object dumpCheck(File dump, boolean needFree, boolean anyBuild, long only) { return DumpCheck.check(dump, needFree, anyBuild, only); }
+    static boolean versionBeside(File dump, long version) { return DumpLayout.beside(dump, version); }
+    static long packPlays(Object pack, File dump) { return DumpLayout.played((Pack) pack, dump); }
+    static boolean packMoves(Object pack, File dump, long version) { return DumpLayout.moves((Pack) pack, dump, version); }
+    static java.util.Collection<String> addonsBeside(Object pack, File dump) { return DumpLayout.addonsBeside((Pack) pack, dump).values(); }
+    static void jobWithout(Object job, java.util.Collection<String> ids) throws ReflectiveOperationException {
+        try { ((Job) job).without(ids); } catch (org.json.JSONException e) { throw failed("without", e); }
+    }
+    // 3DECKER-NX end
+
     // A DumpCheck.Result's fields
     static String resultError(Object r) { return ((DumpCheck.Result) r).error; }
     static boolean resultOtherBuild(Object r) { return ((DumpCheck.Result) r).otherBuild; }
@@ -138,9 +150,10 @@ final class Upstream {
         }
     }
 
-    /** DumpLayout.find(dump, anyBuild): its modules' build IDs (module → NSO build ID), null when it found none; why goes to why[0] */
-    static java.util.Map<String, String> dumpBuildIds(File dump, boolean anyBuild, String[] why) {
-        DumpLayout.Found f = DumpLayout.find(dump, anyBuild);
+    /** DumpLayout.findFor(the game's pack, dump, anyBuild): its modules' build IDs (module → NSO build ID), null when it found none; why goes to why[0] */
+    static java.util.Map<String, String> dumpBuildIds(Context c, String titleId, File dump, boolean anyBuild, String[] why) {
+        File dir = DumpLayout.hasBeside(dump) ? packFor(c, dump, titleId) : null;   // 3DECKER-NX: the version the pack plays, not an update beside the game it was not made with
+        DumpLayout.Found f = DumpLayout.findFor(dir == null ? null : (Pack) packRead(dir), dump, anyBuild);
         why[0] = f.error;
         return f.buildIds;
     }
