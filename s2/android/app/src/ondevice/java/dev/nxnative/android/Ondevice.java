@@ -1226,6 +1226,7 @@ final class Ondevice {
             String build;    // PackCheck.blocking: why its code cannot run with this dump (unfinished, another game build), null when it fits
             Boolean code;    // PackCheck.code: its code is this APK's rewriter's (null: cannot tell)
             boolean wantShaders;   // the player asked for the shaders (Ondevice.prepareShaders)
+            boolean moves;   // 3DECKER-NX: the pack plays the game without the update that lies beside it (DumpLayout.moves): that version is made whole
         }
 
         /**
@@ -1257,17 +1258,24 @@ final class Ondevice {
                 Found f = new Found();
                 f.wantShaders = want;
                 boolean any = false;
+                long only = -1;   // 3DECKER-NX: an update that lies beside the game is for the player's Prepare: an automatic update keeps the version the pack plays, and a job that began goes on with its own
                 try {
                     String id = program > 0 ? Edition.program1(dump) : Pack.titleIdOf(dump);   // a .nup, a folder's base, or an update-only dump's newest update
                     File jf = id == null ? null : Job.fileOf(DumpCheck.workOf(dump, id));
                     f.existing = ownJob(jf);
                     if (f.existing != null) {
-                        try { Job old = Job.read(jf); any = !anyBuild && old.tryAnyway() && (card || packOverride != null || !"done".equals(old.state()) && !"failed".equals(old.state())); } catch (IOException e) { /* another format: a new job replaces it */ }
+                        try {
+                            Job old = Job.read(jf);
+                            any = !anyBuild && old.tryAnyway() && (card || packOverride != null || !"done".equals(old.state()) && !"failed".equals(old.state()));
+                            if (!old.state().isEmpty() && !"done".equals(old.state()) && old.dump().getPath().equals(dump.getPath())) only = old.version();
+                        } catch (IOException e) { /* another format: a new job replaces it */ }
                     }
                 } catch (IOException e) {
                     // DumpCheck says what is wrong
                 }
-                f.r = anyBuild && program == 0 ? DumpCheck.checkUnlisted(dump, true) : DumpCheck.check(dump, f.existing == null, any, program);
+                if (card) try { only = DumpLayout.played(Pack.read(packOverride), dump); } catch (IOException e) { /* no pack to update: found below */ }
+                f.r = anyBuild && program == 0 ? DumpCheck.checkUnlisted(dump, true) : DumpCheck.check(dump, f.existing == null, any, program, only);
+                if (!f.r.ok() && only >= 0 && !card && !(anyBuild && program == 0)) f.r = DumpCheck.check(dump, false, any, program);   // the job's own version cannot be prepared: what the game has now
                 if (f.r.ok() && f.r.buildKey != null) {
                     f.existing = ownJob(Job.fileOf(f.r.work));
                 }
@@ -1280,6 +1288,7 @@ final class Ondevice {
                             f.pack = p;
                             f.build = PackCheck.blocking(a, p, f.r.dump);
                             if (f.build == null) f.code = PackCheck.code(a, p, f.r.dump);
+                            f.moves = DumpLayout.moves(p, f.r.dump, f.r.version);
                         }
                     } catch (IOException e) {
                         // no usable pack: the whole job
@@ -1342,7 +1351,7 @@ final class Ondevice {
                         else confirm(Tx.s(R.string.prepare_resume_preparing), j.statusText(false) + Tx.s(R.string.prepare_n_nit_goes_on_from), Tx.s(R.string.prepare_resume), () -> startService(j));
                         return;
                     }
-                    if (!s.equals("done") && !s.isEmpty()) {   // unfinished, for another pack folder: never written over (its job.json is this dump's)
+                    if (!s.equals("done") && !s.isEmpty() && !(!s.equals("running") && j.version() != r.version && DumpLayout.beside(r.dump, r.version))) {   // (3DECKER-NX: one stopped before the update was put beside the game: a new job replaces it) unfinished, for another pack folder: never written over (its job.json is this dump's)
                         if (card) return;   // an automatic update leaves it to the user
                         Ui.explain(a, Tx.s(R.string.prepare_preparing_is_not_finished), Tx.s(R.string.prepare_already_being_prepared), j.statusText(false) + "\n\n" + j.errorDetail())
                                 .setPositiveButton(android.R.string.ok, null).show();
@@ -1361,7 +1370,7 @@ final class Ondevice {
                 String lp = PackCheck.shaders(pd, r.titleId);
                 String env = Prefs.layerEnv(a, r.titleId);
                 // The packer requires current rewrite keys when it keeps a provisional build's code.
-                boolean code = f.build != null || (again || r.buildKey != null) && !Boolean.TRUE.equals(f.code), shaders = lp != null;
+                boolean code = f.build != null || f.moves || (again || r.buildKey != null) && !Boolean.TRUE.equals(f.code), shaders = lp != null || f.moves;
                 // Shaders are the player's choice whenever the game plays without them (ShaderState.need): the layer builds them all as it runs (Pack.shadersOnDemand), or
                 // the host plays an older library of the pack meanwhile (the layer filling what it lacks when it covers the game). A code update keeps that library: the
                 // shaders depend on the profile's shader inputs, not on the code. Only a pack nothing can play needs the shaders

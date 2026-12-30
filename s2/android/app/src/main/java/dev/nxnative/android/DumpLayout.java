@@ -18,13 +18,16 @@ final class DumpLayout {
     private DumpLayout() {}
 
     /** The versions a dump holds (each with its own exefs/main), lowest first; the base is version 0. A one-version folder (exefs/ at its top) has none: it needs a pack made elsewhere */
-    static List<Long> versions(File dump) {
+    static List<Long> versions(File dump) { return versions(dump, true); }
+
+    /** beside false: only what a .nup holds itself, not the versions in files beside it (Nup.companions) */
+    private static List<Long> versions(File dump, boolean beside) {
         List<Long> out = new ArrayList<>();
         try {
             if (Nup.isNup(dump)) {
                 List<Nup> all = new ArrayList<>();
                 all.add(Nup.open(dump));
-                all.addAll(Nup.companions(dump));   // other versions of an NSP game, each an NSP of its own
+                if (beside) all.addAll(Nup.companions(dump));   // the game's other versions, each a file of its own
                 for (Nup n : all)
                     for (Nup.Pkg p : n.packages) {
                         long v = p.kind == Nup.BASE ? 0L : p.version;
@@ -114,6 +117,12 @@ final class DumpLayout {
     /** The newest version a dump holds, -1 when none */
     static long newest(File dump) {
         List<Long> v = versions(dump);
+        return v.isEmpty() ? -1 : v.get(v.size() - 1);
+    }
+
+    /** 3DECKER-NX: the newest version a .nup holds itself (a card is told by its own file: an update put beside it later does not make it another game); a folder's or an NSP's: newest */
+    static long newestOwn(File dump) {
+        List<Long> v = versions(dump, !dump.getName().endsWith(Nup.EXT));
         return v.isEmpty() ? -1 : v.get(v.size() - 1);
     }
 
@@ -401,9 +410,15 @@ final class DumpLayout {
      * player picked the Edition at Play): its title ID (its main.npdm's), its version (programVersion) and its own ExeFS's modules, registered for the generic host
      * as an unlisted program 0 is (discover). The job then packs it with pack_android.py --program n. A program with a profile of its own still needs a computer-made pack.
      */
-    static Found find(File dump, boolean anyBuild, int program) {
+    static Found find(File dump, boolean anyBuild, int program) { return find(dump, anyBuild, program, -1); }
+
+    /**
+     * 3DECKER-NX: only &gt;= 0: that version when the dump holds it, whatever else it holds: an update that lies beside the game (Nup.companions) is taken when the player
+     * prepares the game, never by an automatic update of its pack nor by a job that began without it
+     */
+    static Found find(File dump, boolean anyBuild, int program, long only) {
         Found f = new Found();
-        f.error = find(f, dump, anyBuild, program, false);
+        f.error = find(f, dump, anyBuild, program, false, only);
         return f;
     }
 
@@ -413,11 +428,11 @@ final class DumpLayout {
      */
     static Found findUnlisted(File dump) {
         Found f = new Found();
-        f.error = find(f, dump, false, 0, true);
+        f.error = find(f, dump, false, 0, true, -1);
         return f;
     }
 
-    private static String find(Found f, File dump, boolean anyBuild, int program, boolean unlisted) {
+    private static String find(Found f, File dump, boolean anyBuild, int program, boolean unlisted, long only) {
         String fn = dump.getName();
         boolean nup = Nup.isNup(dump);
         if (Nup.wrongCase(dump)) return fn + ": rename it so that its name ends in \".nup\" or \".nsp\" (lower case); the tools and the game read only that name.";
@@ -426,6 +441,7 @@ final class DumpLayout {
             try { Nup.open(dump); } catch (IOException e) { return fn + " cannot be used: " + e.getMessage(); }
         } else if (!dump.isDirectory()) return dump + " is not a folder this app can read. Check that All files access is on.";
         List<Long> have = versions(dump);
+        if (have.contains(only)) have = List.of(only);
         if (have.isEmpty()) {
             if (!nup && new File(dump, "exefs/main.npdm").isFile())
                 return fn + " is one version's folder. Pick the dump folder above it, the one with base/ (and updates/).";
@@ -450,7 +466,7 @@ final class DumpLayout {
                 long version = program > 0 ? programVersion(dump, program) : have.get(have.size() - 1);
                 f.profile = discover(dump, f.titleId, version, f.buildIds, program);
                 f.version = f.build = version;
-                if (nup) f.dlc = Nup.open(dump).of(Nup.ADDON).size();
+                if (nup) f.dlc = addons(dump);
                 else {
                     File[] dlc = new File(dump, "dlc").listFiles(File::isDirectory);
                     f.dlc = dlc == null ? 0 : dlc.length;
@@ -494,7 +510,7 @@ final class DumpLayout {
                     f.version = f.build = version;
                     f.untested = true;
                     f.buildIds.putAll(ids);
-                    if (nup) f.dlc = Nup.open(dump).of(Nup.ADDON).size();
+                    if (nup) f.dlc = addons(dump);
                     else {
                         File[] dlc = new File(dump, "dlc").listFiles(File::isDirectory);
                         f.dlc = dlc == null ? 0 : dlc.length;
@@ -536,7 +552,7 @@ final class DumpLayout {
         try {
             String id = npdmTitle(dump, v);
             if (!id.equals(f.titleId)) return where + " is of " + id + ", the game is " + f.titleId + ".";
-            if (nup) f.dlc = Nup.open(dump).of(Nup.ADDON).size();
+            if (nup) f.dlc = addons(dump);
         } catch (IOException e) {
             return where + ": " + e.getMessage();
         }
@@ -554,11 +570,46 @@ final class DumpLayout {
      * identified by its code, not by its version number: identical build IDs are identical code (the rewriter's cuts and the host's build gates are keyed by
      * build ID), so a dump that keeps a supported build's code under another version number (Mario Kart World "1.8.1" with 1.8.0's modules) is that build
      */
-    static long versionWith(File dump, Map<String, String> build) {
+    static long versionWith(File dump, Map<String, String> build) { return versionWith(dump, build, true); }
+
+    /**
+     * 3DECKER-NX: versionWith for a pack made from version made: an update put beside a .nup later can have the very same code with other game files. The pack goes on
+     * with what its own .nup holds, as before the update was there, until the player prepares the game again (made is then the update's)
+     */
+    static long versionWith(File dump, Map<String, String> build, String made) {
+        long v = versionWith(dump, build);
+        if (v <= 0 || !dump.getName().endsWith(Nup.EXT) || String.valueOf(v).equals(made) || Nup.holder(dump, Nup.versionSelector(v)).equals(dump)) return v;
+        long own = versionWith(dump, build, false);
+        return own >= 0 ? own : v;
+    }
+
+    private static long versionWith(File dump, Map<String, String> build, boolean beside) {
         if (build == null || build.isEmpty()) return -1;
-        List<Long> vs = versions(dump);
+        List<Long> vs = versions(dump, beside);
         for (int i = vs.size() - 1; i >= 0; i--) if (ids(dump, vs.get(i), build) != null) return vs.get(i);
         return -1;
+    }
+
+    /** 3DECKER-NX: the version of the dump a pack plays (find's only, for an update of the pack that nobody asked for), -1 for another program's pack */
+    static long played(Pack p, File dump) {
+        try { return p.program > 0 ? -1 : Long.parseLong((p.host() != null && p.host().generated ? p.version : p.gameVersion(dump))); } catch (NumberFormatException e) { return -1; }
+    }
+
+    /** 3DECKER-NX: whether preparing for this version takes a pack that fits to an update that lies beside the game (Nup.companions), or back from it: all of it is made again */
+    static boolean moves(Pack p, File dump, long version) {
+        long now = played(p, dump);
+        return p.program == 0 && now != version && (beside(dump, version) || beside(dump, now));
+    }
+
+    /** Whether a version of a .nup or NSP game is in a file of its own beside it */
+    public static boolean beside(File dump, long version) { return version > 0 && Nup.isNup(dump) && !Nup.holder(dump, Nup.versionSelector(version)).equals(dump); }
+
+    /** How many DLC a .nup or NSP game has: its own and those in the files beside it, each once */
+    static int addons(File dump) throws IOException {
+        java.util.Set<Long> ids = new java.util.HashSet<>();
+        for (Nup.Pkg p : Nup.open(dump).of(Nup.ADDON)) ids.add(p.titleId);
+        for (Nup n : Nup.companions(dump)) for (Nup.Pkg p : n.of(Nup.ADDON)) ids.add(p.titleId);
+        return ids.size();
     }
 
     /** A version's modules' build IDs when they are all of this profile build row's, else null */
@@ -582,8 +633,8 @@ final class DumpLayout {
     /** The program ID of a version's main.npdm (its own, else the base's) */
     static String npdmTitle(File dump, long v) throws IOException {
         if (!Nup.isNup(dump)) return Pack.programId(new File(path(dump, v, "exefs/main.npdm")));
-        Nup n = Nup.open(dump);
         String sel = selector(dump, v, false);
+        Nup n = Nup.open(Nup.holder(dump, sel));   // the version may be a file of its own beside the game's
         Nup.Pkg p = n.find(sel);
         Nup.Node x = p == null ? null : n.lookup(p, "exefs/main.npdm");
         if (x == null || x.dir) throw new IOException("no exefs/main.npdm");

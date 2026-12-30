@@ -2781,7 +2781,9 @@ public final class MainActivity extends Activity {
                 }
                 if (!keep && TitleProbe.switch1Only(k.id)) { k.switch1 = true; continue; }   // 3DECKER-NX: a Switch 1 game: the Switch 1 side is offered first (added); in a folder it is left out and named (#3074)
                 if (Profile.curated(k.id) == null && Profile.canGenerate(k.id)) {
-                    k.found = DumpLayout.find(g);
+                    long made = -1;   // 3DECKER-NX: a game that is on the list and prepared: looking at its file again must not take an update beside it (Prepare does)
+                    for (Game o : Game.load(this)) if (GameList.samePath(o.gameDir, g.getPath())) try { made = DumpLayout.played(Pack.read(new File(o.packDir)), g); } catch (IOException e) { /* not prepared yet */ }
+                    k.found = DumpLayout.find(g, false, 0, made);
                     if (k.found.error != null) { k.error = k.found.error; continue; }
                 }
                 String why = Profile.missing(k.id, single ? null : g.getName());

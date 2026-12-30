@@ -165,7 +165,9 @@ final class BuildCheck {
         if (known != null && known.generated) {
             String key = p.generatedKey();
             // (a program pack's version is its program/<n> folder's, pack_android.py --program: DumpLayout.programVersion, not program 0's newest)
-            if (key == null || !key.equals(Profile.dumpKey(game, p.titleId)) || (p.program > 0 ? DumpLayout.programVersion(game, p.program) : DumpLayout.newest(game)) != parse(p.version)
+            // 3DECKER-NX: a pack made from the .nup alone goes on with it when an update is beside it: the update is used from the next Prepare
+            if (key == null || !key.equals(Profile.dumpKey(game, p.titleId))
+                    || (p.program > 0 ? DumpLayout.programVersion(game, p.program) != parse(p.version) : DumpLayout.newest(game) != parse(p.version) && DumpLayout.newestOwn(game) != parse(p.version))
                     || !want.keySet().equals(new java.util.HashSet<>(java.util.Arrays.asList(p.modules))))
                 return new Result(Kind.OTHER_BUILD, Words.s("err_imported_pack_mismatch", "This pack does not match the imported version and its modules. Prepare this dump again."), "");
         }
@@ -266,7 +268,7 @@ final class BuildCheck {
      */
     static String gameKey(File game, String titleId) {
         try {
-            long v = DumpLayout.newest(game);
+            long v = DumpLayout.newestOwn(game);
             if (v < 0) return null;
             String version = String.valueOf(v);
             Mod m = mod(game, version, "main");

@@ -220,7 +220,7 @@ METHOD
     static class DumpLayout {
         static List<String> npdmEnv(File dump, int program, long v) { assert v == 9; return List.of("DM_NPDM_CORES=0x7", "DM_NPDM_STACK=33554432"); }
         static Found input = new Found();
-        static Found find(File dump) { return input; }
+        static Found find(File dump, boolean anyBuild, int program, long only) { return input; }
         static File dir(File dump, long v) { return new File(dump, "selected-version"); }
         static class Found {
             long version = 9, build = 9;

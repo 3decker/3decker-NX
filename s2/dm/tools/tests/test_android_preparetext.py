@@ -146,7 +146,7 @@ class Wiring(unittest.TestCase):
 
     def test_try_anyway_relaxes_only_named_checks(self):
         src = (ONDEVICE / 'PackService.java').read_text(encoding='utf-8')
-        self.assertIn('DumpCheck.check(j.dump(), false, j.tryAnyway(), j.program())', src)   # (and the job's program: a Switch 2 Edition's program 1 on the generic host)
+        self.assertIn('DumpCheck.check(j.dump(), false, j.tryAnyway(), j.program(), j.version())', src)   # (and the job's program: a Switch 2 Edition's program 1 on the generic host)
         # 3DECKER-NX: Job.relaxed() is Try anyway, or a game.tsv also_build row's build (Mario Kart World 1.9.0), whose split is not the build row's tables
         self.assertIn('j.relaxed() ? null : splitMatchesProfile(j, split)', src)
         self.assertIn('PackEngine.setenv("DMSH_VK_REQUIRE_ALL", !generated && j.relaxed() ? "0" : "1")', src)

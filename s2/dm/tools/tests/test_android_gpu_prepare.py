@@ -255,7 +255,7 @@ public class Handoff {
         static Job other;
         static File remembered(Handoff h) { return other == null ? null : other.file; }
         static Job read(File f) throws IOException { return other; }
-        File dump() { return file; }
+        File dump() { return file; } long version() { return 0; }
         boolean gpuRecheck() { return recheck; }
         boolean gpuUserPaused() { return userPaused; }
         void startGpuRecheck() { stage="running"; recheck=true; }
@@ -279,7 +279,7 @@ public class Handoff {
     static class DumpLayout {
         static class Found { String error, titleId="id"; JobProfile profile=new JobProfile(); }
         static class JobProfile { String buildKey="key"; }
-        static Found now=new Found(); static Found find(File f) { return now; } static Found find(File f, boolean anyBuild, int program) { return now; }
+        static Found now=new Found(); static Found find(File f) { return now; } static Found find(File f, boolean anyBuild, int program, long only) { return now; }
     }
     static class GpuPrepareService {
         static class Result { boolean complete, cancelled, again; String message="test result"; }
