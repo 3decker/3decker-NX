@@ -1,5 +1,12 @@
 # 3DECKER-NX: English texts with no row in es.tsv / pt.tsv / id.tsv / ko.tsv / th.tsv / fr.tsv / ar.tsv when this baseline was written (tools/i18n/check_untranslated.py --baseline).
 # CI fails only on a text not listed here. Add the rows, then shrink this file with --update. path<TAB>lang<TAB>text (\n = line break)
+android/app/src/main/java/dev/nxnative/android/ExitNotice.java	ar	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
+android/app/src/main/java/dev/nxnative/android/ExitNotice.java	es	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
+android/app/src/main/java/dev/nxnative/android/ExitNotice.java	fr	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
+android/app/src/main/java/dev/nxnative/android/ExitNotice.java	id	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
+android/app/src/main/java/dev/nxnative/android/ExitNotice.java	ko	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
+android/app/src/main/java/dev/nxnative/android/ExitNotice.java	pt	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
+android/app/src/main/java/dev/nxnative/android/ExitNotice.java	th	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	ar	Antes de empezar
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	ar	Before you start
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	ar	Each app keeps its own prepared pack. In Peanuts: the game's page › Files › Export pack…. Then here, before you tap Prepare: the game's page › Files › Import pack…, and pick that .zip.
@@ -49,6 +56,97 @@ android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	th	It has to be 
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	th	Saves go apart from the pack. In Peanuts: the game's page › Saves › Back up saves. Here, once the game is ready to play: the game's page › Saves › Import save › A save folder, and pick the folder with the game's code inside save-backups (or the .zip, if Peanuts made one).
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	th	This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	th	Your .nup files work as they are. Tap Add folder below and pick the folder they are in: there is nothing to copy.
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	AudioOut %p is already open: the open fails
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	ClearTexturei requires a signed integer view
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	DrawTexture: expected one target layer
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	DrawTexture: missing or unsupported 2D texture or sampler (handle %#llx)
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	DrawTexture: no independent destination image
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	MemoryPool %p finalized: mem=%p size=%#llx
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	OpenGL: Mesa does not start on this GPU driver (it needs VK_KHR_maintenance5 or Vulkan 1.4, and nullDescriptor); the driver that comes with the app has them
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	SetFloatBlendClamp on: float blend results past the format's range are the driver's
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	SetHeapSize past console region: req %#zx
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	WriteTexels: a linear texture ends past its memory pool: left out
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	AudioOut %p is already open: the open fails
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	ClearTexturei requires a signed integer view
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	DrawTexture: expected one target layer
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	DrawTexture: missing or unsupported 2D texture or sampler (handle %#llx)
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	DrawTexture: no independent destination image
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	MemoryPool %p finalized: mem=%p size=%#llx
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	OpenGL: Mesa does not start on this GPU driver (it needs VK_KHR_maintenance5 or Vulkan 1.4, and nullDescriptor); the driver that comes with the app has them
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	SetFloatBlendClamp on: float blend results past the format's range are the driver's
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	SetHeapSize past console region: req %#zx
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	WriteTexels: a linear texture ends past its memory pool: left out
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	AudioOut %p is already open: the open fails
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	ClearTexturei requires a signed integer view
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	DrawTexture: expected one target layer
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	DrawTexture: missing or unsupported 2D texture or sampler (handle %#llx)
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	DrawTexture: no independent destination image
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	MemoryPool %p finalized: mem=%p size=%#llx
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	OpenGL: Mesa does not start on this GPU driver (it needs VK_KHR_maintenance5 or Vulkan 1.4, and nullDescriptor); the driver that comes with the app has them
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	SetFloatBlendClamp on: float blend results past the format's range are the driver's
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	SetHeapSize past console region: req %#zx
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	WriteTexels: a linear texture ends past its memory pool: left out
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	AudioOut %p is already open: the open fails
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	ClearTexturei requires a signed integer view
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	DrawTexture: expected one target layer
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	DrawTexture: missing or unsupported 2D texture or sampler (handle %#llx)
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	DrawTexture: no independent destination image
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	MemoryPool %p finalized: mem=%p size=%#llx
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	OpenGL: Mesa does not start on this GPU driver (it needs VK_KHR_maintenance5 or Vulkan 1.4, and nullDescriptor); the driver that comes with the app has them
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	SetFloatBlendClamp on: float blend results past the format's range are the driver's
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	SetHeapSize past console region: req %#zx
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	WriteTexels: a linear texture ends past its memory pool: left out
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	AudioOut %p is already open: the open fails
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	ClearTexturei requires a signed integer view
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	DrawTexture: expected one target layer
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	DrawTexture: missing or unsupported 2D texture or sampler (handle %#llx)
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	DrawTexture: no independent destination image
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	MemoryPool %p finalized: mem=%p size=%#llx
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	OpenGL: Mesa does not start on this GPU driver (it needs VK_KHR_maintenance5 or Vulkan 1.4, and nullDescriptor); the driver that comes with the app has them
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	SetFloatBlendClamp on: float blend results past the format's range are the driver's
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	SetHeapSize past console region: req %#zx
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	WriteTexels: a linear texture ends past its memory pool: left out
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	AudioOut %p is already open: the open fails
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	ClearTexturei requires a signed integer view
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	DrawTexture: expected one target layer
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	DrawTexture: missing or unsupported 2D texture or sampler (handle %#llx)
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	DrawTexture: no independent destination image
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	MemoryPool %p finalized: mem=%p size=%#llx
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	OpenGL: Mesa does not start on this GPU driver (it needs VK_KHR_maintenance5 or Vulkan 1.4, and nullDescriptor); the driver that comes with the app has them
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	SetFloatBlendClamp on: float blend results past the format's range are the driver's
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	SetHeapSize past console region: req %#zx
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	WriteTexels: a linear texture ends past its memory pool: left out
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	AudioOut %p is already open: the open fails
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	ClearTexturei requires a signed integer view
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	DrawTexture: expected one target layer
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	DrawTexture: missing or unsupported 2D texture or sampler (handle %#llx)
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	DrawTexture: no independent destination image
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	MemoryPool %p finalized: mem=%p size=%#llx
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	OpenGL: Mesa does not start on this GPU driver (it needs VK_KHR_maintenance5 or Vulkan 1.4, and nullDescriptor); the driver that comes with the app has them
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	SetFloatBlendClamp on: float blend results past the format's range are the driver's
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	SetHeapSize past console region: req %#zx
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	WriteTexels: a linear texture ends past its memory pool: left out
 android/app/src/main/java/dev/nxnative/android/Opinion.java	ar	Don't ask again was picked
 android/app/src/main/java/dev/nxnative/android/Opinion.java	es	Don't ask again was picked
 android/app/src/main/java/dev/nxnative/android/Opinion.java	fr	Don't ask again was picked
