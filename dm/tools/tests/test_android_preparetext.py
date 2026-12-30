@@ -53,7 +53,7 @@ class Wiring(unittest.TestCase):
                       'the shaders step leaves them out by its key list, with DMSH_VK_REQUIRE_ALL=1: no Try anyway')
         self.assertLess(m.index('PrepareText.shadersDifferUnread('), m.index('PrepareText.addonNotImported('))
         self.assertLess(m.index('PrepareText.addonNotImported('), m.index('PrepareText.shadersDiffer(j.name(), ver, lack.missing'))
-        self.assertIn('Nup.open(dump).of(Nup.ADDON).size()', m)
+        self.assertIn('DumpLayout.addons(dump)', m)
         self.assertIn('n.lookup(p, "romfs" + s)', m, 'a file is looked up in the RomFS the split read')
 
     def test_addon_cause_reaches_the_job_file(self):   # PEANUTS: the build stops and asks for this cause instead of pressing Try anyway by itself (dev.peanuts.build.AutoRelax)
@@ -132,7 +132,7 @@ class Wiring(unittest.TestCase):
 
     def test_try_anyway_relaxes_only_named_checks(self):
         src = (ONDEVICE / 'PackService.java').read_text(encoding='utf-8')
-        self.assertIn('DumpCheck.check(j.dump(), false, j.tryAnyway())', src)
+        self.assertIn('DumpCheck.check(j.dump(), false, j.tryAnyway(), j.version())', src)
         self.assertIn('j.tryAnyway() ? null : splitMatchesProfile(j, split)', src)
         self.assertIn('PackEngine.setenv("DMSH_VK_REQUIRE_ALL", j.tryAnyway() ? "0" : "1")', src)
 

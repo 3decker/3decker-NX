@@ -678,6 +678,21 @@ public final class GameListJvmTest {
         DumpLayout.Found update = DumpLayout.find(dump);
         check(update.error == null && update.version == 65536 && !update.profile.buildKey.equals(initial.profile.buildKey), "update uses its own profile");
         check(!BuildCheck.build(pack, dump).ok() && BuildCheck.build(pack, nup).ok(), "older pack still matches the older dump only");
+        // 3DECKER-NX: the same update as a .nup beside the .nup the pack was made from: the pack goes on until the player prepares the game again
+        File shelf = new File(run, "shelf"), alone = new File(shelf, "alone.nup"), beside = new File(shelf, "beside.nup");
+        Files.createDirectories(shelf.toPath());
+        Files.copy(nup.toPath(), alone.toPath());
+        check(DumpLayout.find(alone).version == 0 && BuildCheck.build(pack, alone).ok(), "prepared from the .nup alone");
+        File files = new File(upd, "romfs/b.txt");   // an update .nup holds the whole RomFS (NUP.md); this dump's has the base's otherwise
+        write(files, "update\n");
+        Process packer = new ProcessBuilder(python, new File(repo, "dm/tools/nup_pack.py").getPath(), dump.getPath(), beside.getPath(), "--raw", "--only", "update").redirectErrorStream(true).start();
+        String said = new String(packer.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        check(packer.waitFor() == 0, "nup_pack.py: " + said);
+        Files.delete(files.toPath()); Files.delete(files.getParentFile().toPath());
+        check(DumpLayout.newest(alone) == 65536 && DumpLayout.newestOwn(alone) == 0, "the update is found beside it");
+        check(BuildCheck.build(pack, alone).ok(), "an update beside it does not stop the prepared game: " + BuildCheck.build(pack, alone).message);
+        check(DumpLayout.find(alone, false, 0, DumpLayout.played(pack, alone)).version == 0 && BuildCheck.build(pack, alone).ok(), "an automatic update keeps the pack's version");
+        check(DumpLayout.moves(pack, alone, 65536) && DumpLayout.find(alone).version == 65536, "Prepare takes the update");
         check(update.profile.shaderInputs.isEmpty() && Profile.forBuild(tid, initial.profile.buildKey).shaderTotal == 3, "different versions cannot borrow inputs");
         write(new File(upd, "exefs/sdk"), nso(21, 512));
         DumpLayout.Found changed = DumpLayout.find(dump);

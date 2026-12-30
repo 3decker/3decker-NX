@@ -924,6 +924,7 @@ Pick a pack folder	اختر مجلد حزمة
 Pick pack folder	اختيار مجلد الحزمة
 Pick the pack folder (android-pack, with pack.tsv)	اختر مجلد الحزمة (android-pack، وفيه pack.tsv)
 Pick your dump folder (with base/, and updates/ if any)	اختر مجلد نسختك (فيه base/، وupdates/ إن وجد)
+Pick your game's folder (with your .nup, or with base/, and updates/ if any)	اختر مجلد لعبتك (فيه ملف .nup، أو فيه base/، وupdates/ إن وجد)
 Pick your game's .nup or .nsp file	اختر ملف لعبتك .nup أو .nsp
 Play without mods?	اللعب بدون تعديلات؟
 Lossless.dll is your own file; it is never part of the app. License: Settings › About.	Lossless.dll هو ملفك الخاص؛ وليس جزءًا من التطبيق أبدًا. الترخيص: الإعدادات › حول.
@@ -3352,6 +3353,12 @@ Another GPU driver than last time: it prepares this game's shaders again, so the
 It ran {} minutes on Turnip before it closed. If it keeps closing after a while, try the system driver: the game's page, GPU driver.	عملت {} دقيقة على Turnip قبل أن تنغلق. إذا استمرت في الانغلاق بعد فترة، فجرب تعريف النظام: صفحة اللعبة، تعريف GPU.
 Could not read it: the file may be damaged or not finished copying, or your keys may be older than the game.	تعذرت قراءتها: قد يكون الملف تالفًا أو لم يكتمل نسخه، أو أن مفاتيحك أقدم من اللعبة.
 An update or DLC: its base game is not in your folders. Add the base game and both show as one.	تحديث أو DLC: لعبته الأساسية ليست في مجلداتك. أضف اللعبة الأساسية ليظهرا كلعبة واحدة.
+It is beside the game's file. Build joins it to the game. Your files and saves stay as they are.	إنه بجانب ملف اللعبة. التجهيز يضمّه إلى اللعبة. تبقى ملفاتك وحفظاتك كما هي.
+They are beside the game's file. Build joins them to the game. Your files and saves stay as they are.	إنها بجانب ملف اللعبة. التجهيز يضمّها إلى اللعبة. تبقى ملفاتك وحفظاتك كما هي.
+An update or DLC in another folder than its game. Put the file beside the game's .nup to use it.	تحديث أو DLC في مجلد غير مجلد لعبته. ضع الملف بجانب ملف .nup الخاص باللعبة لاستخدامه.
+Added to {}	أُضيف إلى {}
+{} stays a file of its own beside the game, as its update or DLC. The game keeps the version it was prepared with until you prepare it again: then the app joins the file to it. Your saves stay.	يبقى {} ملفًا مستقلًا بجانب اللعبة، كتحديث أو DLC لها. تحتفظ اللعبة بالإصدار الذي جُهّزت به حتى تجهّزها مجددًا: عندها يضمّ التطبيق الملف إليها. تبقى حفظاتك.
+Without All files access the app sees only the file you picked. If this game's update or DLC is in a .nup of its own in the same folder, turn the access on and add the game again: the app uses them together. With Not now, the game is added without them.	دون الوصول إلى جميع الملفات لا يرى التطبيق إلا الملف الذي اخترته. إذا كان تحديث هذه اللعبة أو DLC في ملف .nup خاص به في المجلد نفسه، ففعّل الوصول وأضف اللعبة مجددًا: يستخدمهما التطبيق معًا. عند اختيار «ليس الآن» تُضاف اللعبة من دونه.
 A compressed archive: unpack it first, then Rescan.	أرشيف مضغوط: فك ضغطه أولًا، ثم أعد المسح.
 {} files not shown	ملفات غير ظاهرة: {}
 Files not shown	ملفات غير ظاهرة
@@ -5369,7 +5376,7 @@ Your request was sent to the developer.	أُرسل طلبك إلى المطور.
 You can also ask for it on GitHub, with a GitHub account: the form opens filled in.	يمكنك أيضًا طلبها على GitHub بحساب GitHub: يفتح النموذج معبأً.
 Open on GitHub	فتح على GitHub
 Supported now: add it	مدعومة الآن: أضفها
-A folder (with base/, and updates/ if any)	مجلد (فيه base/، وupdates/ إن وجد)
+A folder (with your .nup, or with base/, and updates/ if any)	مجلد (فيه ملف .nup، أو فيه base/، وupdates/ إن وجد)
 A .nup file, or an NSP Box .nsp file	ملف .nup، أو ملف .nsp من NSP Box
 {} draws with its own Vulkan or OpenGL shaders, and this app version cannot build that kind of game for Android yet. Retrying will not help: a later app version will say when it can.	ترسم {} بمظللات Vulkan أو OpenGL الخاصة بها، ولا يستطيع إصدار التطبيق هذا تجهيز هذا النوع من الألعاب لـ Android بعد. لن تفيد إعادة المحاولة: سيخبرك إصدار لاحق عندما يستطيع.
 # Nintendo DS (1.7.0)
@@ -6380,7 +6387,10 @@ Adding a Switch game	إضافة لعبة Switch
 Switch 2 games run in their own part of 3decker-NX, with their own list, settings and builds.	تعمل ألعاب Switch 2 في قسمها الخاص من 3decker-NX، بقائمتها وإعداداتها وتجهيزاتها.
 3decker-NX builds each Switch game for your phone the first time, then plays it.	يجهز 3decker-NX كل لعبة Switch لهاتفك في المرة الأولى، ثم يشغلها.
 A game can be an .nsp, .nsz, .xci or .xcz, a .nup, or a dump folder.	يمكن أن تكون اللعبة .nsp أو .nsz أو .xci أو .xcz، أو .nup، أو مجلدًا مستخرجًا.
-Updates: a .nup is used as it is, so it must already hold the update the game needs (the game page says which). If your .nup does not, use the base NSP or XCI together with the update's NSP (and its DLC): the app makes a new .nup with all of them in it. If you already have a .nup without the update, tap Import again under More ways on the game page.	التحديثات: يُستخدم ملف .nup كما هو، لذا يجب أن يحوي من قبل التحديث الذي تحتاجه اللعبة (تقول صفحة اللعبة أيه). إذا لم يكن ملف .nup كذلك، فاستخدم ملف NSP أو XCI الأساسي مع NSP التحديث (وDLC الخاص به): يصنع التطبيق ملف .nup جديدًا فيها كلها. إذا كان لديك .nup دون التحديث، فالمس «استيراد مجددًا» تحت «طرق أخرى» في صفحة اللعبة.
+A folder with your .nup: tap + and choose the option for a folder. The app adds every game in it. A .nup is read where it is, so do not move or delete it.	مجلد فيه ملف .nup الخاص بك: المس + واختر خيار المجلد. يضيف التطبيق كل الألعاب التي فيه. يُقرأ ملف .nup من مكانه، فلا تنقله ولا تحذفه.
+A folder with your .nup: tap + and choose the game's .nup inside it. A .nup is read where it is, so do not move or delete it.	مجلد فيه ملف .nup الخاص بك: المس + واختر ملف .nup الخاص باللعبة من داخله. يُقرأ ملف .nup من مكانه، فلا تنقله ولا تحذفه.
+Updates and DLC in a .nup of their own: keep them in the same folder as the game's .nup and allow All files access, and the app uses them. If you add one later, prepare the game again. If you choose an update as NSP, the app asks for the base game.	التحديثات وDLC في ملف .nup خاص بها: أبقها في المجلد نفسه مع ملف .nup الخاص باللعبة واسمح بالوصول إلى جميع الملفات، فيستخدمها التطبيق. إذا أضفت واحدًا لاحقًا، فجهّز اللعبة مجددًا. إذا اخترت تحديثًا بصيغة NSP، يطلب التطبيق اللعبة الأساسية.
+Updates and DLC: they can be inside the game's .nup, or in a .nup of their own in the same folder; then allow All files access, and the app joins them. If you add one later, prepare the game again. If you have them as NSP, use the base NSP or XCI together with the update's NSP (and its DLC): the app makes a new .nup with all of them in it.	التحديثات وDLC: يمكن أن تكون داخل ملف .nup الخاص باللعبة، أو في ملف .nup خاص بها في المجلد نفسه؛ عندها اسمح بالوصول إلى جميع الملفات، فيضمّها التطبيق. إذا أضفت واحدًا لاحقًا، فجهّز اللعبة مجددًا. إذا كانت لديك بصيغة NSP، فاستخدم ملف NSP أو XCI الأساسي مع NSP التحديث (وDLC الخاص به): يصنع التطبيق ملف .nup جديدًا فيه كلها.
 Wii U needs Android 11 or newer.	يحتاج Wii U إلى Android 11 أو أحدث.
 It reads decrypted .3ds, .cci and .cxi games and .3dsx homebrew: those show in the folder's list by themselves.	يقرأ ألعاب .3ds و.cci و.cxi المفكوكة التشفير وبرامج .3dsx المنزلية: تظهر هذه في قائمة المجلد من تلقاء نفسها.
 To add games tap Add games, at the bottom right: install a .cia, or choose your games folder (a .3ds, .cci or .cia there shows in the list without installing it). An encrypted .cia or .3ds (even only its manual) needs your own 3DS's keys: your aes_keys.txt in Azahar's sysdata folder. Nintendo DS games (.nds) do not run here.	لإضافة ألعاب المس «إضافة ألعاب» أسفل اليمين: ثبت ملف .cia، أو اختر مجلد ألعابك (ملف .3ds أو .cci أو .cia فيه يظهر في القائمة دون تثبيته). ملف .cia أو .3ds المشفر (حتى دليله فقط) يحتاج إلى مفاتيح جهاز 3DS الخاص بك: ملف aes_keys.txt في مجلد sysdata في Azahar. ألعاب Nintendo DS (.nds) لا تعمل هنا.

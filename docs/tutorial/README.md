@@ -93,6 +93,30 @@ Si está en otro lugar, toca el botón redondo **+** abajo a la derecha (desde 3
 
 <!-- FOTO: img/04-add-game.jpg — el botón + de Switch 1 (1.3.1) -->
 
+#### Si ya tienes una carpeta con tu `.nup`
+
+No hay que descomprimir ni convertir nada.
+
+1. Copia la carpeta a tu teléfono o a la tarjeta SD.
+2. En la pantalla principal, con **Switch 1** elegido, toca el botón **+**.
+3. Toca **Una carpeta (con tu .nup, o con base/, y updates/ si hay)**.
+4. Entra en tu carpeta, toca **Usar esta carpeta** y luego **Permitir**.
+5. Si hay un solo juego, la app te ofrece **Preparar** enseguida. Si hay varios, los agrega todos y los preparas uno por uno.
+
+- **No borres ni muevas el `.nup`.** La app no lo copia: lo lee donde está, también después de prepararlo.
+- **Espacio libre:** al menos 2 GB para prepararlo.
+- **Actualización y DLC:** pueden venir dentro del `.nup` del juego o en otros `.nup` de la **misma carpeta** (desde 3decker-NX 2.1). La app
+  los une al preparar, si le diste acceso a todos los archivos.
+- **¿Sacaste la actualización después?** Ponla en esa carpeta y **prepara el juego otra vez**. Hasta entonces sigue en la versión que ya
+  tenía. Tus partidas se conservan.
+- **¿Solo te deja elegir un archivo o copiar la carpeta?** Falta el acceso a archivos: toca **Permitir acceso a todos los archivos**, o
+  elige directamente el `.nup`.
+- **¿La carpeta es un paquete que preparaste en tu PC** (tiene un `pack.tsv` y ningún `.nup`)? Ese no se agrega con **+**: ve a la
+  [sección 7.6](#76-importar-el-paquete-en-3decker-nx).
+
+<!-- FOTO: img/04-carpeta-nup.jpg — tras tocar + en Switch 1: «Agregar juego: tu volcado es…», con la opción de carpeta -->
+<!-- FOTO: img/04-usar-carpeta.jpg — el selector de Android dentro de la carpeta del .nup, con «Usar esta carpeta» -->
+
 ### 4.2 Prepararlo (solo la primera vez)
 
 Cada juego se **prepara una sola vez**: la app adapta su código al teléfono y traduce sus shaders (los gráficos) para tu GPU.
@@ -137,6 +161,25 @@ En la barra de la pantalla principal, toca el botón **Switch 2**.
 
 1. Toca el botón redondo **+** abajo a la derecha (se ve en la foto de arriba).
 2. Elige el archivo del juego (normalmente un `.nup`). Si es una carpeta de dump, elige cualquier archivo dentro de ella.
+
+#### Si ya tienes una carpeta con tu `.nup`
+
+En Switch 2 se elige el archivo, no la carpeta.
+
+1. Copia la carpeta a tu teléfono o a la tarjeta SD.
+2. En la sección Switch 2, toca el botón **+**.
+3. Entra en tu carpeta y toca el **`.nup` del juego** (no el de la actualización ni el de un DLC).
+4. Toca **Preparar**.
+
+- **Actualización y DLC en otros `.nup`:** déjalos en la **misma carpeta** que el del juego. La app los encuentra sola y los usa con él,
+  si le diste acceso a todos los archivos. Sin ese acceso solo ve el archivo que elegiste, y te lo dice (desde 3decker-NX 2.1).
+- **¿Sacaste la actualización después?** Ponla en esa carpeta, toca **+** y elígela. La app dice **Añadido a** y el nombre del juego:
+  toca **Preparar** otra vez. Tus partidas se conservan.
+- **No borres ni muevas esos archivos.** La app no los copia: los lee donde están.
+- **Espacio libre:** al menos 2 GB junto al juego para prepararlo.
+- **¿La carpeta es un paquete que preparaste en tu PC?** Ve a la [sección 7.6](#76-importar-el-paquete-en-3decker-nx).
+
+<!-- FOTO: img/05-elegir-nup.jpg — el selector de archivos de Switch 2 dentro de la carpeta, con el .nup del juego (y el de la actualización) a la vista -->
 
 > **El juego debe estar en la versión que la app soporta.** La lista está en el [README](../../README.md#about-this-fork)
 > (por ejemplo Mario Kart World 1.8.0 o 1.9.0, Kirby and the Forgotten Land 1.1.0). Si tu versión no está, la app lo dice y ofrece
@@ -372,6 +415,9 @@ la PC).
 ## 9. Si algo sale mal
 
 - **El juego no aparece:** revisa que esté en tu carpeta de juegos, o agrégalo con el botón **+**.
+- **"La app ya no puede abrir…" o "No se encontraron los archivos del juego":** el `.nup` se movió, se renombró o se borró. Vuelve a ponerlo donde
+  estaba, o elígelo otra vez.
+- **Te pide renombrar el archivo:** el nombre tiene que terminar en `.nup`, en minúsculas.
 - **"Unsupported version" (Switch 2):** tu juego tiene otra versión que la soportada. Actualízalo a la versión de la lista, o usa
   **Try anyway**.
 - **"The file is damaged":** el archivo se copió mal. Cópialo otra vez desde tu PC o tu respaldo.

@@ -2381,6 +2381,7 @@ public final class MainActivity extends Activity {
             File ff = f;
             String fe = err, fn = notNup;
             boolean fs = streamed;
+            boolean more = ff != null && !Environment.isExternalStorageManager() && Nup.mayHaveMore(ff);   // 3DECKER-NX: the files beside it cannot be seen
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 if (ff == null) {
@@ -2395,9 +2396,18 @@ public final class MainActivity extends Activity {
                 if (relinkFor != null) { Game g = relinkFor; relinkFor = null; relinkTo(g, ff); return; }
                 pickedUri = u;
                 if (PickedPath.importArchive(ff.getName())) gamePicked(ff);
+                else if (more) besideUnseen(ff, u);
                 else addAll(List.of(ff), true);
             });
         }, "nx-pick-nup").start();
+    }
+
+    /** 3DECKER-NX: a .nup used where it is without All files access: an update or DLC in a file beside it cannot be seen, and nothing else would say so */
+    private void besideUnseen(File game, Uri u) {
+        new PadFocus.Builder(this).setTitle(Tx.s(R.string.home_allow_file_access))
+                .setMessage(Words.s("tdx_nup_beside_unseen", "Without All files access the app sees only the file you picked. If this game’s update or DLC is in a .nup of its own in the same folder, turn the access on and come back: the game is added together with them. With Not now, it is added without them."))
+                .setPositiveButton(Tx.s(R.string.common_open_settings), (d, w) -> { accessFor = u; openAccessSettings(); })
+                .setNegativeButton(Tx.s(R.string.game_not_now), (d, w) -> addAll(List.of(game), true)).show();
     }
 
     /**
@@ -2781,7 +2791,9 @@ public final class MainActivity extends Activity {
                 }
                 if (!keep && TitleProbe.switch1Only(k.id)) { k.switch1 = true; continue; }   // 3DECKER-NX: a Switch 1 game: the Switch 1 side is offered first (added); in a folder it is left out and named (#3074)
                 if (Profile.curated(k.id) == null && Profile.canGenerate(k.id)) {
-                    k.found = DumpLayout.find(g);
+                    long made = -1;   // 3DECKER-NX: a game that is on the list and prepared: looking at its file again must not take an update beside it (Prepare does)
+                    for (Game o : Game.load(this)) if (GameList.samePath(o.gameDir, g.getPath())) try { made = DumpLayout.played(Pack.read(new File(o.packDir)), g); } catch (IOException e) { /* not prepared yet */ }
+                    k.found = DumpLayout.find(g, false, 0, made);
                     if (k.found.error != null) { k.error = k.found.error; continue; }
                 }
                 String why = Profile.missing(k.id, single ? null : g.getName());

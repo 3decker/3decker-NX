@@ -1238,7 +1238,7 @@ public final class PackService extends Service {
         if (s.equals("identify")) {
             File nxKeys = dev.peanuts.PeanutsPrefs.keysFile(this);   // PEANUTS: direct NSP RomfsCheck needs prod.keys path
             if (nxKeys.isFile()) dev.peanuts.build.NspDirect.setKeysPath(nxKeys.getPath());   // PEANUTS
-            DumpCheck.Result r = j.program() > 0 ? DumpCheck.checkProgram(j.dump(), j.program(), false) : DumpCheck.check(j.dump(), false, j.tryAnyway());   // PEANUTS: program n
+            DumpCheck.Result r = j.program() > 0 ? DumpCheck.checkProgram(j.dump(), j.program(), false) : DumpCheck.check(j.dump(), false, j.tryAnyway(), j.version());   // PEANUTS: program n
             if (!r.ok()) {
                 failure = new PrepareText.Failure(r.error, r.detail, r.otherBuild ? PrepareText.FIX_ANYWAY : PrepareText.FIX_RETRY);
                 return r.error;
@@ -1464,6 +1464,7 @@ public final class PackService extends Service {
         // the split reads only the files the profile's shader_map.tsv names when the dump's build is the profile's, and keeps that result only when its tables are the
         // profile's; otherwise it scans every file (peanuts-docs/development/android/SHADERS.md, Targeted split)
         PackEngine.setenv("DM_SPLIT_TARGETED", "1");
+        PackEngine.setenv("DM_NUP_WITHOUT", j.without());   // 3DECKER-NX: the DLC beside the game that does not go in (pack_dump.py)
         // 3DECKER-NX: and every file of the add-ons when the profile was made without them: their shaders join the library (ShaderLibs.addsAddons)
         PackEngine.setenv("DM_SPLIT_ADDONS", s.equals("split") && !engine.simulated() && ShaderLibs.addonsUnlisted(PackNative.game(j.titleId())) ? "1" : "0");
         // PEANUTS: an Unreal game's shader code archives are decoded by the split itself (ue_ondevice.py; the Mac's NSP script did it before the split): into the app's own storage,
@@ -1786,7 +1787,7 @@ public final class PackService extends Service {
             }
             File dump = j.dump();
             String[] dlc = new File(dump, "dlc").list();
-            l.addons = Nup.isNup(dump) ? Nup.open(dump).of(Nup.ADDON).size()
+            l.addons = Nup.isNup(dump) ? DumpLayout.addons(dump)
                     : dev.peanuts.build.NspDirect.isDirect(dump) ? dev.peanuts.build.NspDirect.read(dump).aoc.size()
                     : dlc == null ? 0 : dlc.length;
             return l;
@@ -1801,8 +1802,9 @@ public final class PackService extends Service {
     private static boolean inRomfs(File dump, long version, String path) throws IOException {
         String romfs = DumpCheck.versionPath(dump, version, "romfs");
         boolean direct = dev.peanuts.build.NspDirect.isDirect(dump);
-        Nup n = Nup.isNup(dump) ? Nup.open(dump) : null;
-        Nup.Pkg p = n == null ? null : n.find(Nup.parse(romfs).selector);
+        Nup.Ref in = Nup.isNup(dump) ? Nup.parse(romfs) : null;
+        Nup n = in == null ? null : Nup.open(new File(in.path));   // the version may be a file of its own beside the game's
+        Nup.Pkg p = n == null ? null : n.find(in.selector);
         if (n != null && p == null) throw new IOException(dump.getName() + " has no package for " + romfs);
         for (String s = path; !s.isEmpty(); s = s.substring(0, s.lastIndexOf('/'))) {
             if (n != null) { Nup.Node node = n.lookup(p, "romfs" + s); if (node != null) return !node.dir; }

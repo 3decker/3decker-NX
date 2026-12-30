@@ -270,7 +270,7 @@ public final class BuildCheck {
      */
     static String gameKey(File game, String titleId) {
         try {
-            long v = DumpLayout.newest(game);
+            long v = DumpLayout.newestOwn(game);
             if (v < 0) return null;
             String version = String.valueOf(v);
             Mod m = mod(game, version, "main");

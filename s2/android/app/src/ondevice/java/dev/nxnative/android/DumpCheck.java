@@ -64,7 +64,10 @@ final class DumpCheck {
     static Result check(File dump, boolean needFree, boolean anyBuild) { return check(dump, needFree, anyBuild, 0); }
 
     /** program n &gt; 0: program n of the dump instead of the game, on the generic host (DumpLayout.find); its title ID names the work and pack folders */
-    static Result check(File dump, boolean needFree, boolean anyBuild, int program) { return check(dump, program, DumpLayout.find(dump, anyBuild, program), needFree); }
+    static Result check(File dump, boolean needFree, boolean anyBuild, int program) { return check(dump, needFree, anyBuild, program, -1); }
+
+    /** 3DECKER-NX: only &gt;= 0: that version when the dump holds it (DumpLayout.find), else as check */
+    static Result check(File dump, boolean needFree, boolean anyBuild, int program, long only) { return check(dump, program, DumpLayout.find(dump, anyBuild, program, only), needFree); }
 
     /** 3DECKER-NX: the player said yes to a version the game's profile does not list: checked and kept for this dump (Profile.accept), so its work and pack folders are its own */
     static Result checkUnlisted(File dump, boolean needFree) {

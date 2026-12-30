@@ -74,6 +74,9 @@ final class LibraryScanner {
          *  a dump), and of a compressed file what unpacking (solid) and checking (block) it takes */
         long size = -1, unpack, check;
         boolean plainNsp;   // A plaintext NSP verified by the package reader.
+        boolean standalone;   // 3DECKER-NX: a base made up for an update's .nup that holds the whole game: a .nup with the game's own base goes before it
+        /** 3DECKER-NX: an update or DLC in a .nup of its own beside the game's .nup, which a build joins to it (DumpLayout.filesBeside); fresh: the build there is was made without it */
+        boolean joined, fresh;
         boolean isNup() { return plainNsp || file.getName().toLowerCase(Locale.ROOT).endsWith(".nup"); }
         boolean canReimport() { return !plainNsp && isNup() && file.isFile(); }
         boolean isDump() { return file.isDirectory(); }
@@ -140,6 +143,7 @@ final class LibraryScanner {
      */
     static final String NOT_UNREADABLE = "Could not read it: the file may be damaged or not finished copying, or your keys may be older than the game.",
             NOT_NO_BASE = "An update or DLC: its base game is not in your folders. Add the base game and both show as one.",
+            NOT_BESIDE = "An update or DLC in another folder than its game. Put the file beside the game's .nup to use it.",
             NOT_ARCHIVE = "A compressed archive: unpack it first, then Rescan.";
     static volatile List<String[]> notShown = java.util.Collections.emptyList();
     private static final Set<String> ARCHIVE = new HashSet<>(Arrays.asList(".zip", ".rar", ".7z"));
@@ -164,6 +168,7 @@ final class LibraryScanner {
         }
         saveCache();
         Map<String, Title> titles = group(sources);
+        for (Title t : titles.values()) beside(t, sources, list);
         Set<String> orphan = new HashSet<>();
         for (Source x : sources) if (x.kind != BASE && !switch2(x.appId) && !titles.containsKey(x.appId) && orphan.add(x.file.getPath())) skipped.add(new String[] { x.file.getName(), NOT_NO_BASE });
         notShown = java.util.Collections.unmodifiableList(new ArrayList<>(skipped));
@@ -197,6 +202,7 @@ final class LibraryScanner {
                 t.packDir = packOf(t, list);
                 boolean directMissing = t.base != null && t.base.isDirect() && !dev.peanuts.build.NspDirect.missingFiles(t.base.file).isEmpty();
                 t.status = t.launch != null && t.packDir != null && !directMissing ? Status.READY : Status.BUILD;
+                if (t.status == Status.READY) fresh(t);
             }
             Collections.sort(t.updates, (a, b) -> Long.compare(b.version, a.version));
             // P1: the version state (not computed for READY: the pack already fits, and for NO_PROFILE the sheet's Profile.missing sentence is the whole story)
@@ -226,7 +232,8 @@ final class LibraryScanner {
             if (s.kind != BASE) continue;
             if (switch2(s.appId)) continue;   // 3DECKER: a Switch 2 game is the Switch 2 side's (its own library), never a Switch 1 title with No support
             Title t = titles.computeIfAbsent(s.appId, Title::new);
-            if (t.base == null || (s.isNup() || s.isDump()) && t.base.needsImport() || t.base.isCompressed() && s.needsImport() && !s.isCompressed()) t.base = s;
+            if (t.base == null || (s.isNup() || s.isDump()) && t.base.needsImport() || t.base.isCompressed() && s.needsImport() && !s.isCompressed()
+                    || t.base.standalone && !s.standalone && (s.isNup() || s.isDump())) t.base = s;
         }
         for (Source s : sources) {   // a .nup base: the NSPs/XCIs of the same title it was made from (see Title.originals)
             if (s.kind != BASE || !s.needsImport() || !s.file.isFile()) continue;
@@ -249,6 +256,47 @@ final class LibraryScanner {
             else if (into.get(twin).isCompressed()) into.set(twin, s);   // the same title as .nsp and .nsz: the uncompressed one
         }
         return titles;
+    }
+
+    /**
+     * 3DECKER-NX: a title whose base is a .nup, with updates or DLC in .nup files of their own. A game prepared from an update's .nup that holds the whole game stays on that
+     * file, whatever lies beside it now. The files beside the base are joined to it (DumpLayout.filesBeside); one in another folder is not used, and the list of files not
+     * shown says so
+     */
+    private void beside(Title t, List<Source> sources, List<Upstream.Entry> list) {
+        if (t.base == null || !t.base.isNup() || t.base.plainNsp) return;
+        if (!t.base.standalone)
+            for (Source s : sources) if (s.standalone && s.appId.equals(t.titleId) && listed(s, list) && !listed(t.base, list)) { t.base = s; break; }
+        java.util.Set<File> there = null;
+        java.util.Set<String> told = new java.util.HashSet<>();   // a file with several DLC is said once
+        for (List<Source> l : Arrays.asList(t.updates, t.dlcs))
+            for (java.util.Iterator<Source> i = l.iterator(); i.hasNext(); ) {
+                Source s = i.next();
+                if (s.needsImport() || samePath(s.file.getPath(), t.base.file.getPath())) continue;
+                if (there == null) there = DumpLayout.filesBeside(t.base.file);
+                s.joined = there.contains(s.file.getAbsoluteFile());
+                if (s.joined) continue;
+                i.remove();
+                File at = s.file.getParentFile(), home = t.base.file.getParentFile();
+                if (at != null && home != null && !samePath(at.getPath(), home.getPath()) && told.add(s.file.getPath())) skipped.add(new String[] { s.file.getName(), NOT_BESIDE });
+            }
+    }
+
+    private static boolean listed(Source s, List<Upstream.Entry> list) {
+        for (Upstream.Entry e : list) if (e.ready && samePath(e.gameDir, s.file.getPath())) return true;
+        return false;
+    }
+
+    /** 3DECKER-NX: marks what lies beside a built game and its build was made without: a newer update, a DLC */
+    private static void fresh(Title t) {
+        if (t.updates.stream().noneMatch(s -> s.joined) && t.dlcs.stream().noneMatch(s -> s.joined)) return;
+        try {
+            dev.nxnative.android.Pack p = dev.nxnative.android.Pack.read(t.packDir);
+            long plays = DumpLayout.played(p, t.base.file);
+            java.util.Collection<String> dlc = DumpLayout.addonsBeside(p, t.base.file).values();
+            for (Source s : t.updates) s.fresh = s.joined && plays >= 0 && s.version > plays;
+            for (Source s : t.dlcs) s.fresh = s.joined && dlc.contains(s.titleId.toUpperCase(Locale.ROOT));
+        } catch (IOException | RuntimeException e) { /* a build that cannot be read: its own checks say so */ }
     }
 
     /** The pack for a title: upstream's list when it has the game ready, else a pack.tsv in <home>/<ID>-work/<any>/ or <home's parent>/<ID>-work/<any>/, else the build folder's own pack when it is complete */
@@ -458,6 +506,7 @@ final class LibraryScanner {
             if (profiles != null && out.stream().anyMatch(x -> x.kind == BASE && !x.appId.equals(menu))) out.removeIf(x -> x.appId.equals(menu));
             if (app != null && !hasBase && standaloneVersion >= 0) {
                 out.add(new Source(f, BASE, app, app, standaloneVersion, "", ""));
+                out.get(out.size() - 1).standalone = true;
             } else if (out.isEmpty() && app != null) {
                 out.add(new Source(f, BASE, app, app, 0, "", ""));
             }

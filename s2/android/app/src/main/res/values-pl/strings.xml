@@ -1748,6 +1748,7 @@
     <string name="tdx_switch1_title">Gra ze Switch 1</string>
     <string name="tdx_switch1_body">%1$s to gra na Nintendo Switch 1 (%2$s). Gry ze Switch 1 działają w części Switch 1 tej aplikacji, z własnymi profilami i obsługą 32-bitową: dodaj ją tam. Dodana tutaj najpewniej nie zostanie do końca przygotowana lub się nie uruchomi.</string>
     <string name="tdx_switch1_folder">Gry ze Switch 1, nie dodane tutaj: %1$s. Dodaj je w części Switch 1 tej aplikacji.</string>
+    <string name="tdx_nup_beside_unseen">Bez dostępu do wszystkich plików aplikacja widzi tylko wybrany plik. Jeśli aktualizacja lub DLC tej gry jest w osobnym pliku .nup w tym samym folderze, włącz dostęp i wróć: gra zostanie dodana razem z nimi. Po wybraniu „Nie teraz” zostanie dodana bez nich.</string>
     <string name="tdx_switch1_go">Dodaj w Switch 1</string>
     <string name="tdx_add_here">Dodaj tutaj mimo to</string>
     <string name="tdx_untested_title">Gra nieprzetestowana</string>

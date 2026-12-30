@@ -18,13 +18,16 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
     private DumpLayout() {}
 
     /** The versions a dump holds (each with its own exefs/main), lowest first; the base is version 0. A one-version folder (exefs/ at its top) has none: it needs a pack made elsewhere */
-    static List<Long> versions(File dump) {
+    static List<Long> versions(File dump) { return versions(dump, true); }
+
+    /** beside false: only what a .nup holds itself, not the versions in files beside it (Nup.companions) */
+    private static List<Long> versions(File dump, boolean beside) {
         List<Long> out = new ArrayList<>();
         try {
             if (Nup.isNup(dump)) {
                 List<Nup> all = new ArrayList<>();
                 all.add(Nup.open(dump));
-                all.addAll(Nup.companions(dump));   // other versions of an NSP game, each an NSP of its own
+                if (beside) all.addAll(Nup.companions(dump));   // the game's other versions, each a file of its own
                 for (Nup n : all)
                     for (Nup.Pkg p : n.packages) {
                         long v = p.kind == Nup.BASE ? 0L : p.version;
@@ -73,7 +76,7 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
             if (Nup.isNup(dump)) {
                 List<Nup> all = new ArrayList<>();
                 all.add(Nup.open(dump));
-                all.addAll(Nup.companions(dump));   // the DLC and other versions beside an NSP game, each an NSP of its own
+                all.addAll(Nup.companions(dump));   // the DLC and other versions beside the game, each a file of its own
                 for (Nup n : all)
                 for (Nup.Pkg p : n.packages) {
                     if (p.program() != 0) continue;   // PEANUTS: another program of the game (NUP.md, Programs): its pack reads it
@@ -120,6 +123,12 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
     /** The newest version a dump holds, -1 when none */
     static long newest(File dump) {
         List<Long> v = versions(dump);
+        return v.isEmpty() ? -1 : v.get(v.size() - 1);
+    }
+
+    /** 3DECKER-NX: the newest version a .nup holds itself (a card is told by its own file: an update put beside it later does not make it another game); a folder's or an NSP's: newest */
+    static long newestOwn(File dump) {
+        List<Long> v = versions(dump, !dump.getName().endsWith(Nup.EXT));
         return v.isEmpty() ? -1 : v.get(v.size() - 1);
     }
 
@@ -230,7 +239,7 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
         String own = Nup.versionSelector(v);
         if (v == 0) return own;
         try {
-            nup = Nup.holder(nup, own);   // an update that is an NSP of its own (beside the game's)
+            nup = Nup.holder(nup, own);   // an update that is a file of its own (beside the game's)
             Nup n = Nup.open(nup);
             Nup.Pkg p = n.find(own), b = n.base();
             if (p != null && (romfs ? hasRomfs(n, p) : p.exefsDir != Nup.NONE)) return own;
@@ -344,13 +353,19 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
      * main.npdm and a RomFS is taken (untested), with its modules' own build IDs. The rewriter then applies only what holds for any build (build-gated cuts and the
      * host's fixed addresses check the build ID), and the shaders are found by key
      */
-    public static Found find(File dump, boolean anyBuild) {
+    public static Found find(File dump, boolean anyBuild) { return find(dump, anyBuild, -1); }
+
+    /**
+     * 3DECKER-NX: only &gt;= 0: that version when the dump holds it, whatever else it holds: an update that lies beside the game (Nup.companions) is taken when the player
+     * prepares the game, never by an automatic update of its pack nor by a job that began without it
+     */
+    static Found find(File dump, boolean anyBuild, long only) {
         Found f = new Found();
-        f.error = find(f, dump, anyBuild);
+        f.error = find(f, dump, anyBuild, only);
         return f;
     }
 
-    private static String find(Found f, File dump, boolean anyBuild) {
+    private static String find(Found f, File dump, boolean anyBuild, long only) {
         String fn = dump.getName();
         boolean nup = Nup.isNup(dump);
         if (Nup.wrongCase(dump)) {   // PEANUTS: build text in the player's words (0.1.8)
@@ -372,6 +387,7 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
             return "The app cannot read the folder " + fn + ". Check that All files access is on for the app.";
         }
         List<Long> have = versions(dump);
+        if (have.contains(only)) have = List.of(only);
         if (have.isEmpty()) {
             if (!nup && new File(dump, "exefs/main.npdm").isFile()) {
                 f.detail = dump + " has exefs/ at its top, and no base/ or updates/.";
@@ -458,7 +474,7 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
                 f.detail = where + " is of " + id + ", the game is " + f.titleId + ".";
                 return "These game files mix parts of two different games. Keep only one game's files together, then try again.";
             }
-            if (nup) f.dlc = Nup.open(dump).of(Nup.ADDON).size();
+            if (nup) f.dlc = addons(dump);
             else if (Direct.is(dump)) f.dlc = Direct.read(dump).aoc.size();   // PEANUTS: direct NSP/XCI add-ons
         } catch (IOException e) {
             f.detail = where + ": " + e.getMessage();
@@ -517,11 +533,77 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
      * identified by its code, not by its version number: identical build IDs are identical code (the rewriter's cuts and the host's build gates are keyed by
      * build ID), so a dump that keeps a supported build's code under another version number (Mario Kart World "1.8.1" with 1.8.0's modules) is that build
      */
-    static long versionWith(File dump, Map<String, String> build) {
+    static long versionWith(File dump, Map<String, String> build) { return versionWith(dump, build, true); }
+
+    /**
+     * 3DECKER-NX: versionWith for a pack made from version made: an update put beside a .nup later can have the very same code with other game files. The pack goes on
+     * with what its own .nup holds, as before the update was there, until the player prepares the game again (made is then the update's)
+     */
+    static long versionWith(File dump, Map<String, String> build, String made) {
+        long v = versionWith(dump, build);
+        if (v <= 0 || !dump.getName().endsWith(Nup.EXT) || String.valueOf(v).equals(made) || Nup.holder(dump, Nup.versionSelector(v)).equals(dump)) return v;
+        long own = versionWith(dump, build, false);
+        return own >= 0 ? own : v;
+    }
+
+    private static long versionWith(File dump, Map<String, String> build, boolean beside) {
         if (build == null || build.isEmpty()) return -1;
-        List<Long> vs = versions(dump);
+        List<Long> vs = versions(dump, beside);
         for (int i = vs.size() - 1; i >= 0; i--) if (ids(dump, vs.get(i), build) != null) return vs.get(i);
         return -1;
+    }
+
+    /** 3DECKER-NX: the version of the dump a pack plays (find's only, for an update of the pack that nobody asked for), -1 for another program's pack */
+    public static long played(Pack p, File dump) {
+        try { return p.program > 0 ? -1 : Long.parseLong(p.gameVersion(dump)); } catch (NumberFormatException e) { return -1; }
+    }
+
+    /** 3DECKER-NX: whether preparing for this version takes a pack that fits to an update that lies beside the game (Nup.companions), or back from it: all of it is made again */
+    public static boolean moves(Pack p, File dump, long version) {
+        long now = played(p, dump);
+        return p.program == 0 && now != version && (beside(dump, version) || beside(dump, now));
+    }
+
+    /** 3DECKER-NX: find for a game as its pack plays it (null: none): an update beside the game that the pack was not made with is not the version that runs */
+    public static Found findFor(Pack p, File dump, boolean anyBuild) {
+        Found f = find(dump, anyBuild);
+        return p == null || !beside(dump, f.version) ? f : find(dump, anyBuild, played(p, dump));
+    }
+
+    /**
+     * 3DECKER-NX: the DLC in the files beside a .nup or NSP game (Nup.companions) that a pack has no row for, neither it nor the game's own file: title ID (16 capital
+     * hex digits) by index. They come in when the player prepares the game again
+     */
+    public static Map<Integer, String> addonsBeside(Pack p, File dump) {
+        Map<Integer, String> out = new java.util.TreeMap<>();
+        if (!Nup.isNup(dump)) return out;
+        for (Nup n : Nup.companions(dump))
+            for (Nup.Pkg a : n.of(Nup.ADDON)) {
+                int index = (int) (a.titleId & 0xFFF);
+                if (a.romfsDir != Nup.NONE && !p.aoc.containsKey(index) && !Pack.hasAddon(dump, index)) out.putIfAbsent(index, String.format(Locale.ROOT, "%016X", a.titleId));
+            }
+        return out;
+    }
+
+    /** 3DECKER-NX: the files beside a game that are joined to it (Nup.companions) */
+    public static java.util.Set<File> filesBeside(File dump) {
+        java.util.Set<File> out = new java.util.HashSet<>();
+        for (Nup n : Nup.companions(dump)) out.add(n.file.getAbsoluteFile());
+        return out;
+    }
+
+    /** 3DECKER-NX: whether a .nup or NSP game has an update or DLC in a file beside it */
+    public static boolean hasBeside(File dump) { return Nup.isNup(dump) && !Nup.companions(dump).isEmpty(); }
+
+    /** Whether a version of a .nup or NSP game is in a file of its own beside it */
+    public static boolean beside(File dump, long version) { return version > 0 && Nup.isNup(dump) && !Nup.holder(dump, Nup.versionSelector(version)).equals(dump); }
+
+    /** How many DLC a .nup or NSP game has: its own and those in the files beside it, each once */
+    static int addons(File dump) throws IOException {
+        java.util.Set<Long> ids = new java.util.HashSet<>();
+        for (Nup.Pkg p : Nup.open(dump).of(Nup.ADDON)) ids.add(p.titleId);
+        for (Nup n : Nup.companions(dump)) for (Nup.Pkg p : n.of(Nup.ADDON)) ids.add(p.titleId);
+        return ids.size();
     }
 
     /** A version's modules' build IDs when they are all of this profile build row's, else null */
@@ -545,8 +627,8 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
     /** The program ID of a version's main.npdm (its own, else the base's) */
     static String npdmTitle(File dump, long v) throws IOException {
         if (!Nup.isNup(dump)) return Pack.programId(new File(path(dump, v, "exefs/main.npdm")));
-        Nup n = Nup.open(dump);
         String sel = selector(dump, v, false);
+        Nup n = Nup.open(Nup.holder(dump, sel));   // the version may be a file of its own beside the game's
         Nup.Pkg p = n.find(sel);
         Nup.Node x = p == null ? null : n.lookup(p, "exefs/main.npdm");
         if (x == null || x.dir) throw new IOException("no exefs/main.npdm");

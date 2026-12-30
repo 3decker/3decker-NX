@@ -1724,6 +1724,7 @@
     <string name="tdx_switch1_title">Trò chơi Switch 1</string>
     <string name="tdx_switch1_body">%1$s là trò chơi Nintendo Switch 1 (%2$s). Trò chơi Switch 1 chạy ở phần Switch 1 của ứng dụng này, với cấu hình riêng và hỗ trợ 32-bit: hãy thêm ở đó. Nếu thêm ở đây, rất có thể trò chơi sẽ không chuẩn bị xong hoặc không khởi động.</string>
     <string name="tdx_switch1_folder">Trò chơi Switch 1 không được thêm ở đây: %1$s. Hãy thêm ở phần Switch 1 của ứng dụng này.</string>
+    <string name="tdx_nup_beside_unseen">Khi không có quyền truy cập mọi tệp, ứng dụng chỉ thấy tệp bạn đã chọn. Nếu bản cập nhật hoặc DLC của trò chơi này nằm trong một .nup riêng ở cùng thư mục, hãy bật quyền rồi quay lại: trò chơi sẽ được thêm cùng với chúng. Với “Để sau”, trò chơi được thêm mà không có chúng.</string>
     <string name="tdx_switch1_go">Thêm vào Switch 1</string>
     <string name="tdx_add_here">Vẫn thêm ở đây</string>
     <string name="tdx_untested_title">Trò chơi chưa được thử</string>

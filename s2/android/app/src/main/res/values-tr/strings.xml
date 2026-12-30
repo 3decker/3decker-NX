@@ -1732,6 +1732,7 @@
     <string name="tdx_switch1_title">Bir Switch 1 oyunu</string>
     <string name="tdx_switch1_body">%1$s bir Nintendo Switch 1 oyunudur (%2$s). Switch 1 oyunları, kendi profilleri ve 32 bit desteğiyle bu uygulamanın Switch 1 tarafında çalışır: oraya ekleyin. Buraya eklenirse büyük olasılıkla hazırlanması bitmez veya açılmaz.</string>
     <string name="tdx_switch1_folder">Buraya eklenmeyen Switch 1 oyunları: %1$s. Bunları bu uygulamanın Switch 1 tarafına ekleyin.</string>
+    <string name="tdx_nup_beside_unseen">Tüm dosyalara erişim olmadan uygulama yalnızca seçtiğiniz dosyayı görür. Bu oyunun güncellemesi veya DLC’si aynı klasörde ayrı bir .nup içindeyse erişimi açıp geri dönün: oyun onlarla birlikte eklenir. “Şimdi değil” seçilirse onlarsız eklenir.</string>
     <string name="tdx_switch1_go">Switch 1’e ekle</string>
     <string name="tdx_add_here">Yine de buraya ekle</string>
     <string name="tdx_untested_title">Test edilmemiş oyun</string>

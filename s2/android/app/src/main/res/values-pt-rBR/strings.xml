@@ -1740,6 +1740,7 @@
     <string name="tdx_switch1_title">Um jogo de Switch 1</string>
     <string name="tdx_switch1_body">%1$s é um jogo de Nintendo Switch 1 (%2$s). Os jogos de Switch 1 rodam na parte de Switch 1 deste app, com seus próprios perfis e suporte a 32 bits: adicione-o lá. Se adicionar aqui, o mais provável é que não termine de ser preparado ou não inicie.</string>
     <string name="tdx_switch1_folder">Jogos de Switch 1 que não foram adicionados aqui: %1$s. Adicione-os na parte de Switch 1 deste app.</string>
+    <string name="tdx_nup_beside_unseen">Sem o acesso a todos os arquivos, o app só vê o arquivo que você escolheu. Se a atualização ou a DLC deste jogo estiver em outro .nup da mesma pasta, ative o acesso e volte: o jogo é adicionado junto com elas. Com Agora não, ele é adicionado sem elas.</string>
     <string name="tdx_switch1_go">Adicionar no Switch 1</string>
     <string name="tdx_add_here">Adicionar aqui mesmo assim</string>
     <string name="tdx_untested_title">Não é um jogo testado</string>

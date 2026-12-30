@@ -195,14 +195,15 @@ final class PackFind {
                 try { o = Nup.peek(g); } catch (IOException | RuntimeException e) { continue; }
                 Nup.Pkg p = o.newest();
                 if (p == null) continue;
+                long app = Nup.appOf(p);
                 if (mine == null) {   // a .nup of DLC only: hidden when a game beside it has that DLC, else listed (Add game says why it is no game)
                     for (Nup.Pkg a : me.packages) {
-                        long idx = a.titleId - p.titleId - 0x1000;
+                        long idx = a.titleId - app - 0x1000;
                         if (a.kind == Nup.ADDON && idx > 0 && idx <= 2000) return true;
                     }
                     continue;
                 }
-                if (p.titleId != mine.titleId) continue;   // another game
+                if (app != Nup.appOf(mine)) continue;   // another game
                 if (gnup || nup) { if (gnup && o.base() != null) return true; continue; }
                 if (p.version > mine.version || p.version == mine.version && g.getName().compareTo(f.getName()) < 0) return true;
             }

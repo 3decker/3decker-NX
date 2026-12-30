@@ -581,7 +581,7 @@ final class Pack {
      */
     String gameVersion(File game) {
         if (program > 0) return programSelector();   // a program pack: its program/<n> folder (BuildCheck.module reads it), not one of program 0's versions
-        long v = DumpLayout.versionWith(game, BuildCheck.builds(this));
+        long v = DumpLayout.versionWith(game, BuildCheck.builds(this), version);
         return v >= 0 ? String.valueOf(v) : version;
     }
 

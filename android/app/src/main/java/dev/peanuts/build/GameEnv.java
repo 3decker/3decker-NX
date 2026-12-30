@@ -50,7 +50,7 @@ public final class GameEnv {
         if (Upstream.collectionApp(titleId) != null) return;   // a collection's game: DumpLayout.find reads program 0, the menu, whose build ID is not the game's
         try {
             String[] why = {null};
-            java.util.Map<String, String> ids = Upstream.dumpBuildIds(dump, true, why);
+            java.util.Map<String, String> ids = Upstream.dumpBuildIds(c, titleId, dump, true, why);
             Object main = ids != null ? ids.get("main") : null;
             if (main == null || main.toString().length() < 16) {   // no PN_BUILD_ID: a companion module that lists whole build ids then refuses the game, so say why
                 Log.w(TAG, "env " + titleId + " build id: none from " + dump + ": " + why[0]);

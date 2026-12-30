@@ -27,7 +27,16 @@ class Wiring(unittest.TestCase):
         sheet = (APP / 'main/java/dev/peanuts/ui/GameSheet.java').read_text(encoding='utf-8')
         self.assertIn('static void importAgain(Activity a, Library lib, LibraryScanner.Title t, CompanionPort.Item companion, Runnable started, UpdateFound.Found named, boolean anyway)', sheet)
         self.assertIn('if (UpdateFound.takesWhatItNamed(named, had, p.update != null ? p.updateVersion : -1))', sheet)   # else Import again's confirmation
-        self.assertIn('GameSheet.importAgain(a, this, r.title, CompanionPort.forTitle(catalog, r.id()), null, f, false))', lib)
+        self.assertIn('GameSheet.importAgain(a, this, r.title, CompanionPort.forTitle(catalog, r.id()), null, f, false);', lib)
+        self.assertIn('if (f.ready) { GameSheet.takeFound(a, r.id(), f); resumeBuild(r.title); }', lib)   # 3DECKER-NX: a .nup beside the game's: a build joins it, no import
+        self.assertIn('if (f.ready) buildReady(f); else importAgain(', sheet)
+
+    def test_a_nup_beside_the_game(self):   # 3DECKER-NX: marked by what a build joins (Nup.companions); one elsewhere is said not to be used
+        scanner = (APP / 'main/java/dev/peanuts/ui/LibraryScanner.java').read_text(encoding='utf-8')
+        self.assertIn('there = DumpLayout.filesBeside(t.base.file);', scanner)
+        self.assertIn('skipped.add(new String[] { s.file.getName(), NOT_BESIDE });', scanner)
+        prepare = (APP / 'main/java/dev/peanuts/build/Prepare.java').read_text(encoding='utf-8')
+        self.assertIn('boolean asked = UpdateFound.asked.remove(id);', prepare)
 
     def test_the_marks_follow_the_text_rules(self):
         # UI-RULES 1: no separator glyph between values (the cover's mark and the second screen's card had a middle dot before "later")

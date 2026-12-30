@@ -91,6 +91,10 @@ public final class Job {
         return j;
     }
 
+    /** 3DECKER-NX: the title IDs of the DLC in files beside the game (Nup.companions) that this job leaves out, joined by ',': left out by the player, or not in the pack an update of the app only brings up to date */
+    public synchronized String without() { return o.optString("without", ""); }
+    public synchronized void without(java.util.Collection<String> ids) throws JSONException { if (ids.isEmpty()) o.remove("without"); else o.put("without", String.join(",", ids)); }
+
     // PEANUTS begin: a modded variant build (dev.peanuts.build.ModdedBuild/Prepare.runModded, DESIGN-MODS.md "Code injection"/"ExeFS binary patch"):
     // its own job, created the normal way (create()) with its own work/pack folders, carrying the rewrite step's extra argv and reusing the normal
     // build's own shaders - a normal (unmodded) job never has mod_args set and never calls reuseShaders, so this is additive only.

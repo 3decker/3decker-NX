@@ -923,6 +923,7 @@ Pick a pack folder	Elige una carpeta de paquete
 Pick pack folder	Elegir carpeta de paquete
 Pick the pack folder (android-pack, with pack.tsv)	Elige la carpeta del paquete (android-pack, con pack.tsv)
 Pick your dump folder (with base/, and updates/ if any)	Elige la carpeta de tu volcado (con base/, y updates/ si hay)
+Pick your game's folder (with your .nup, or with base/, and updates/ if any)	Elige la carpeta de tu juego (con tu .nup, o con base/, y updates/ si hay)
 Pick your game's .nup or .nsp file	Elige el archivo .nup o .nsp de tu juego
 Play without mods?	¿Jugar sin mods?
 Lossless.dll is your own file; it is never part of the app. License: Settings › About.	Lossless.dll es un archivo tuyo; nunca forma parte de la app. Licencia: Ajustes › Acerca de.
@@ -3351,6 +3352,12 @@ Another GPU driver than last time: it prepares this game's shaders again, so the
 It ran {} minutes on Turnip before it closed. If it keeps closing after a while, try the system driver: the game's page, GPU driver.	Funcionó {} minutos con Turnip antes de cerrarse. Si se sigue cerrando al rato, prueba el driver del sistema: página del juego, Driver de GPU.
 Could not read it: the file may be damaged or not finished copying, or your keys may be older than the game.	No se pudo leer: el archivo puede estar dañado o sin terminar de copiarse, o tus claves pueden ser más antiguas que el juego.
 An update or DLC: its base game is not in your folders. Add the base game and both show as one.	Una actualización o DLC: su juego base no está en tus carpetas. Añade el juego base y se mostrarán juntos.
+It is beside the game's file. Build joins it to the game. Your files and saves stay as they are.	Está junto al archivo del juego. Preparar lo une al juego. Tus archivos y partidas quedan como están.
+They are beside the game's file. Build joins them to the game. Your files and saves stay as they are.	Están junto al archivo del juego. Preparar los une al juego. Tus archivos y partidas quedan como están.
+An update or DLC in another folder than its game. Put the file beside the game's .nup to use it.	Una actualización o DLC en otra carpeta que la de su juego. Pon el archivo junto al .nup del juego para usarlo.
+Added to {}	Añadido a {}
+{} stays a file of its own beside the game, as its update or DLC. The game keeps the version it was prepared with until you prepare it again: then the app joins the file to it. Your saves stay.	{} sigue siendo un archivo aparte junto al juego, como su actualización o DLC. El juego conserva la versión con la que se preparó hasta que lo prepares de nuevo: entonces la app le une el archivo. Tus partidas se conservan.
+Without All files access the app sees only the file you picked. If this game's update or DLC is in a .nup of its own in the same folder, turn the access on and add the game again: the app uses them together. With Not now, the game is added without them.	Sin el acceso a todos los archivos, la app solo ve el archivo que elegiste. Si la actualización o el DLC de este juego está en otro .nup de la misma carpeta, activa el acceso y agrega el juego otra vez: la app los usa juntos. Con Ahora no, el juego se agrega sin ellos.
 A compressed archive: unpack it first, then Rescan.	Un archivo comprimido: descomprímelo primero y luego Volver a buscar.
 {} files not shown	{} archivos no mostrados
 Files not shown	Archivos no mostrados
@@ -5370,7 +5377,7 @@ Your request was sent to the developer.	Tu pedido se envió al desarrollador.
 You can also ask for it on GitHub, with a GitHub account: the form opens filled in.	También puedes pedirlo en GitHub, con una cuenta de GitHub: el formulario se abre ya lleno.
 Open on GitHub	Abrir en GitHub
 Supported now: add it	Ya tiene soporte: agrégalo
-A folder (with base/, and updates/ if any)	Una carpeta (con base/, y updates/ si hay)
+A folder (with your .nup, or with base/, and updates/ if any)	Una carpeta (con tu .nup, o con base/, y updates/ si hay)
 A .nup file, or an NSP Box .nsp file	Un archivo .nup, o un .nsp de NSP Box
 The app could not read the shaders of {}, but your copy is not the problem. Close other apps, then tap Retry. If it stops again, share the build log with a bug report.	La app no pudo leer los shaders de {}, pero tu copia no es el problema. Cierra otras apps y toca Reintentar. Si se detiene de nuevo, comparte el registro de preparación con un reporte.
 {} draws with its own Vulkan or OpenGL shaders, and this app version cannot build that kind of game for Android yet. Retrying will not help: a later app version will say when it can.	{} dibuja con sus propios shaders de Vulkan u OpenGL, y esta versión de la app todavía no puede preparar ese tipo de juego para Android. Reintentar no va a ayudar: una versión futura de la app dirá cuándo se pueda.

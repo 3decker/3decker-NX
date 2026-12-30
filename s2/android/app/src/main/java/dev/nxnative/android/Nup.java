@@ -385,10 +385,13 @@ final class Nup {
 
     // ---- NSPs beside an NSP ----
 
+    /** The application's title ID as a base or update package's record gives it: an update's has the application's own, or 0x800 more, as the importer writes it */
+    static long appOf(Pkg p) { return p.kind == UPDATE ? p.titleId & ~0x800L : p.titleId; }
+
     /**
      * The other NSPs in an NSP game's folder that are of the same game (NSP Box writes each version of a game and each DLC as an NSP of its own), found by what they
      * hold, whatever they are called: a game snapshot with the same program ID, a DLC whose title ID is the game's plus 0x1000 plus an index of 1 to 2000. Sorted by
-     * path. Empty for a .nup (it holds its own updates and add-ons), for an NSP that is a DLC itself, and for one that cannot be read; a sibling that cannot be read is
+     * path. A game's update or DLC can be a .nup of its own too. Empty for an NSP that is a DLC itself, and for one that cannot be read; a sibling that cannot be read is
      * left out
      */
     static List<Nup> companions(File game) {
@@ -418,7 +421,7 @@ final class Nup {
                 for (Pkg p : n.packages) {
                     long idx = p.titleId - app - 0x1000;
                     if (p.kind == ADDON && idx > 0 && idx <= 2000) mine = true;
-                    else if ((p.kind == BASE || p.kind == UPDATE) && p.titleId == app && (full || !nupFile)) mine = true;
+                    else if ((p.kind == BASE || p.kind == UPDATE) && appOf(p) == app && (!nupFile || full && p.exefsDir != NONE && p.romfsDir != NONE)) mine = true;
                 }
                 if (mine) out.add(open(f));
             } catch (IOException | RuntimeException e) {
@@ -438,6 +441,14 @@ final class Nup {
         }
         for (Nup n : companions(game)) if (n.find(selector) != null) return n.file;
         return game;
+    }
+
+    /** 3DECKER-NX: whether a game's file may have its update or DLC in files of their own beside it: it holds the base game, and not both an update and DLC */
+    static boolean mayHaveMore(File game) {
+        try {
+            Nup n = open(game);
+            return n.base() != null && (n.of(UPDATE).isEmpty() || n.of(ADDON).isEmpty());
+        } catch (IOException | RuntimeException e) { return false; }
     }
 
     // ---- Packages ----

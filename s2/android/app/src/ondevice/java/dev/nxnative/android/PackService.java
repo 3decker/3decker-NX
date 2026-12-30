@@ -628,7 +628,7 @@ public final class PackService extends Service {
                 return;
             }
             if (j.buildKey() != null) {
-                DumpLayout.Found now = DumpLayout.find(j.dump(), false, j.program());
+                DumpLayout.Found now = DumpLayout.find(j.dump(), false, j.program(), j.version());
                 if (now.error != null || now.profile == null || !j.buildKey().equals(now.profile.buildKey) || !j.titleId().equals(now.titleId)) {
                     String error = now.error == null ? Tx.s(R.string.prepare_imported_changed) : now.error;
                     j.fail(new PrepareText.Failure(error, "", PrepareText.FIX_RETRY));
@@ -761,7 +761,7 @@ public final class PackService extends Service {
 
     private void runGpuRecheck(Job j) throws InterruptedException {
         if (j.buildKey() != null) {
-            DumpLayout.Found now = DumpLayout.find(j.dump(), false, j.program());
+            DumpLayout.Found now = DumpLayout.find(j.dump(), false, j.program(), j.version());
             if (now.error != null || now.profile == null || !j.buildKey().equals(now.profile.buildKey) || !j.titleId().equals(now.titleId)) return;
         }
         if (!j.publishedPack()) return;
@@ -897,7 +897,7 @@ public final class PackService extends Service {
     private String step(Job j, int i) throws IOException {
         String s = Job.STEPS[i];
         if (s.equals("identify")) {
-            DumpCheck.Result r = DumpCheck.check(j.dump(), false, j.tryAnyway(), j.program());
+            DumpCheck.Result r = DumpCheck.check(j.dump(), false, j.tryAnyway(), j.program(), j.version());
             if (!r.ok()) {
                 failure = new PrepareText.Failure(r.error, r.detail, r.otherBuild ? PrepareText.FIX_ANYWAY : PrepareText.FIX_RETRY);
                 return r.error;
@@ -1279,7 +1279,7 @@ public final class PackService extends Service {
         try (java.util.stream.Stream<String> rows = Files.lines(map.toPath(), StandardCharsets.UTF_8)) {
             if (rows.noneMatch(row -> row.contains("/glslc_capture/"))) return null;
         }
-        DumpLayout.Found found = DumpLayout.find(j.dump());
+        DumpLayout.Found found = DumpLayout.find(j.dump(), false, 0, j.version());
         if (found.error != null || !j.titleId().equals(found.titleId) || j.version() != found.version) return null;
         String build = Profile.buildKey(found.version, found.buildIds);
         if (build == null || j.buildKey() != null && !build.equals(j.buildKey())) return null;

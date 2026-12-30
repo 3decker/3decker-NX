@@ -1748,6 +1748,7 @@
     <string name="tdx_switch1_title">Гра для Switch 1</string>
     <string name="tdx_switch1_body">%1$s — гра для Nintendo Switch 1 (%2$s). Ігри Switch 1 працюють у частині Switch 1 цього додатка, зі своїми профілями та підтримкою 32 біт: додайте її там. Якщо додати тут, вона, найімовірніше, не завершить підготовку або не запуститься.</string>
     <string name="tdx_switch1_folder">Ігри Switch 1, не додані тут: %1$s. Додайте їх у частині Switch 1 цього додатка.</string>
+    <string name="tdx_nup_beside_unseen">Без доступу до всіх файлів додаток бачить лише вибраний файл. Якщо оновлення або DLC цієї гри в окремому .nup у тій самій папці, увімкніть доступ і поверніться: гру буде додано разом із ними. Якщо вибрати «Не зараз», її буде додано без них.</string>
     <string name="tdx_switch1_go">Додати в Switch 1</string>
     <string name="tdx_add_here">Однаково додати сюди</string>
     <string name="tdx_untested_title">Неперевірена гра</string>
