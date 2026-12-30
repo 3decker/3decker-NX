@@ -53,6 +53,17 @@ public final class Season {
     /** Two digits, as the countdown shows them */
     public static String two(int v) { return v < 10 ? "0" + v : Integer.toString(v); }
 
+    /**
+     * Whether the phone's icon may change now: Android closes the app's task with its alias, and with it a page of another app that is open in it (the file access page,
+     * a folder or file picker). Not until the first-run setup is over, nor while a page the app opened (opened: in a task of its own, a browser) or one on top of the
+     * app's tasks (tops: their packages, null for none) is another app's
+     */
+    public static boolean iconMayChange(boolean setupDone, boolean opened, String own, java.util.List<String> tops) {
+        if (!setupDone || opened) return false;
+        for (String p : tops) if (p != null && !p.equals(own)) return false;
+        return true;
+    }
+
     /** The launcher icon's alias for a season (Home: the usual one): MainActivity's aliases in the manifest */
     public static String alias(int season) { return season == CHRISTMAS ? "HomeChristmas" : season == NEW_YEAR ? "HomeNewYear" : "Home"; }
 }

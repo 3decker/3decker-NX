@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Al abrir la página de permisos de Android o elegir una carpeta, la app ya no debería cerrarse por el cambio del icono de temporada. En prueba.
+pt	Ao abrir a página de permissões do Android ou escolher uma pasta, o app não deve mais fechar por causa da troca do ícone da temporada. Em teste.
+en	Opening the Android permission page or choosing a folder should no longer close the app because of the seasonal icon change. Being tested.
+source	Season.iconMayChange, Seasonal; test_season.py

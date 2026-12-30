@@ -103,6 +103,17 @@ class Wiring(unittest.TestCase):
         self.assertNotIn('"Select"', page)
         self.assertNotRegex(page, r'BUTTON_(START|SELECT)')
 
+    def test_add_game_does_not_stand_over_the_setup(self):
+        """Home's floating Add game covered half of Allow access, Continue and Get the driver: hidden with the setup's page, back after it, and there on another console's games"""
+        page = src(UI / 'SetupPage.java')
+        self.assertIn('v.setVisibility(setup && !dev.nxnative.android.HomeFront.elsewhere() ? View.GONE : View.VISIBLE);', page)
+        self.assertIn('plus(!show);', between(page, 'private static void chrome(LinearLayout box, boolean show) {', '\n    }\n'))
+        self.assertIn('plus(needed(a));', between(page, 'static void addButton(Activity a, View v) {', '\n    }\n'))
+        lib = src(UI / 'Library.java')
+        self.assertIn('SetupPage.plus(SetupPage.needed(a));', between(lib, 'public static void toolsAgain(Activity a) {', 'if (l == null'), 'before the early return')
+        main = src(APP / 'main/java/dev/nxnative/android/MainActivity.java')
+        self.assertIn('dev.peanuts.ui.Library.addButton(this, b);', between(main, 'private View addButton() {', '\n    }\n'))
+
     def test_a_wrong_keys_file_shows_on_the_keys_step(self):
         lib = src(UI / 'LibrarySettings.java')
         refused = between(lib, 'private static void keysRefused(Activity a, String why) {', '\n    }\n')

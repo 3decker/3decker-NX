@@ -173,6 +173,12 @@ public final class AllGamesActivity extends Activity {
     private TextView summary;
     private volatile boolean gone;
 
+    /** 3DECKER-NX: every startActivity comes through here: the season's icon waits while another app's page is open (Seasonal) */
+    @Override public void startActivityForResult(Intent i, int request, android.os.Bundle options) {
+        super.startActivityForResult(i, request, options);
+        dev.peanuts.ui.Seasonal.started(this, i);
+    }
+
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         tilePx = Ui.dp(this, 225);

@@ -406,6 +406,7 @@ public final class MainActivity extends Activity {
         b.setClickable(true);
         b.setFocusable(true);
         b.setOnClickListener(v -> { if (front == null || !front.add()) addGame(); });   // 3DECKER-NX: to the console Home shows
+        dev.peanuts.ui.Library.addButton(this, b);   // 3DECKER-NX: not over the first-run setup's own buttons
         return b;
     }
 
@@ -770,6 +771,12 @@ public final class MainActivity extends Activity {
     @Override protected void onStart() {
         super.onStart();
         dev.peanuts.ui.Seasonal.opened(this);   // 3DECKER-NX: New Year's fireworks each time the app is opened
+    }
+
+    /** 3DECKER-NX: every startActivity comes through here: the season's icon waits while another app's page is open (Seasonal) */
+    @Override public void startActivityForResult(Intent i, int request, android.os.Bundle options) {
+        super.startActivityForResult(i, request, options);
+        dev.peanuts.ui.Seasonal.started(this, i);
     }
 
     @Override protected void onUserLeaveHint() {

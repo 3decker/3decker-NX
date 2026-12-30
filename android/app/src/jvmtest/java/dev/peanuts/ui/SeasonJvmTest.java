@@ -60,6 +60,14 @@ public final class SeasonJvmTest {
         check("wishes once a season", Season.year(2026, 12), Season.year(2027, 1));
 
         check("aliases", Season.alias(Season.NONE) + Season.alias(Season.CHRISTMAS) + Season.alias(Season.NEW_YEAR), "HomeHomeChristmasHomeNewYear");
+
+        // the phone's icon: not before the setup is over, nor while another app's page the app opened is in use (it would close with the task)
+        java.util.List<String> none = java.util.Collections.emptyList(), ours = java.util.Arrays.asList("own.app", null), picker = java.util.Arrays.asList("own.app", "com.android.settings");
+        check("icon: left for good", Season.iconMayChange(true, false, "own.app", ours), true);
+        check("icon: no task left", Season.iconMayChange(true, false, "own.app", none), true);
+        check("icon: setup not over", Season.iconMayChange(false, false, "own.app", ours), false);
+        check("icon: a page in the app's task", Season.iconMayChange(true, false, "own.app", picker), false);
+        check("icon: a page in its own task", Season.iconMayChange(true, true, "own.app", ours), false);
         check("modes", Season.MODES.length + "," + Season.PREVIEWS.length, "3,3");
         System.out.println("ok " + n);
     }

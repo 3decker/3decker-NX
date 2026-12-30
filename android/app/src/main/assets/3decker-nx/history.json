@@ -4863,6 +4863,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.0-icono-temporada-permisos",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al abrir la página de permisos de Android o elegir una carpeta, la app ya no debería cerrarse por el cambio del icono de temporada. En prueba.",
+    "pt": "Ao abrir a página de permissões do Android ou escolher uma pasta, o app não deve mais fechar por causa da troca do ícone da temporada. Em teste.",
+    "en": "Opening the Android permission page or choosing a folder should no longer close the app because of the seasonal icon change. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.0-fechas-y-textos-en-su-idioma",
    "version": "2.1.0",
    "date": "-",
@@ -4980,6 +4997,23 @@
     "es": "Las estadísticas del juego dicen ahora la temperatura de la superficie del teléfono (si el teléfono deja leerla; si no, la de la batería, con su nombre) y si el calor va bien, está cerca del límite o ya lo está frenando.",
     "pt": "As estatísticas do jogo agora mostram a temperatura da superfície do celular (se ele deixar ler; se não, a da bateria, com o nome dela) e se o calor está bem, perto do limite ou já deixando o celular mais lento.",
     "en": "The in-game stats now show the temperature of the phone's surface (where the phone lets it be read; if not, the battery's, named so) and whether the heat is fine, near the limit or already slowing the phone down."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-boton-agregar-asistente",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El botón de agregar juego ya no debería tapar los botones de la configuración inicial. En prueba.",
+    "pt": "O botão de adicionar jogo não deve mais cobrir os botões da configuração inicial. Em teste.",
+    "en": "The Add game button should no longer cover the buttons of the first setup. Being tested."
    },
    "area": "app"
   },
