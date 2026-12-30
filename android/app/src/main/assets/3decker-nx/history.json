@@ -4621,23 +4621,6 @@
  },
  "entries": [
   {
-   "id": "2.1.0-textos-biblioteca-preparar-traducidos",
-   "version": "2.1.0",
-   "date": "-",
-   "games": [],
-   "kind": "arreglo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Varios avisos de la biblioteca y de Preparar que salían en inglés, como el de juego agregado, con qué versión se preparó y la cola de preparación, ahora salen en tu idioma. En prueba.",
-    "pt": "Vários avisos da biblioteca e de Preparar que apareciam em inglês, como o de jogo adicionado, com qual versão ele foi preparado e a fila de preparação, agora aparecem no seu idioma. Em teste.",
-    "en": "Several lines in the library and Prepare that stayed in English, such as the game added message, the version a game was built with and the build queue, now show in your language. Being tested."
-   },
-   "area": "app"
-  },
-  {
    "id": "2.1.0-switch2-texturas-viejas",
    "version": "2.1.0",
    "date": "-",
@@ -4753,23 +4736,6 @@
     "es": "Juegos de Switch 1: la actualización o el DLC en su propio .nup ya se une al juego. Déjalo en la misma carpeta que el .nup del juego y prepáralo otra vez; hasta entonces sigue en la versión que tenía. Tus archivos y partidas no se tocan. Si la actualización está en otra carpeta, la app te lo dice.",
     "pt": "Jogos de Switch 1: a atualização ou a DLC em um .nup próprio agora se une ao jogo. Deixe-a na mesma pasta que o .nup do jogo e prepare-o de novo; até lá ele continua na versão que tinha. Seus arquivos e saves não são alterados. Se a atualização estiver em outra pasta, o app avisa.",
     "en": "Switch 1 games: an update or DLC in a .nup of its own now joins the game. Keep it in the same folder as the game's .nup and prepare the game again; until then it stays on the version it had. Your files and saves are not changed. If the update is in another folder, the app says so."
-   },
-   "area": "app"
-  },
-  {
-   "id": "2.1.0-segunda-copia-sigue-listo",
-   "version": "2.1.0",
-   "date": "-",
-   "games": [],
-   "kind": "arreglo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Si agregas otra copia de un juego que ya tenías y luego la quitas de la lista, el juego de antes vuelve a su lugar tal como estaba, sin pedir que lo prepares otra vez. No se borra ningún archivo. En prueba.",
-    "pt": "Se você adicionar outra cópia de um jogo que já tinha e depois a remover da lista, o jogo de antes volta ao seu lugar como estava, sem pedir para preparar de novo. Nenhum arquivo é apagado. Em teste.",
-    "en": "If you add another copy of a game you already had and later remove it from the list, the earlier one comes back in its place as it was, without asking to be prepared again. No file is deleted. Being tested."
    },
    "area": "app"
   },
@@ -5038,6 +5004,23 @@
    "area": "app"
   },
   {
+   "id": "2.0.8-textos-biblioteca-preparar-traducidos",
+   "version": "2.0.8",
+   "date": "2026-12-29",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Varios avisos de la biblioteca y de Preparar que salían en inglés, como el de juego agregado, con qué versión se preparó y la cola de preparación, ahora salen en tu idioma. En prueba.",
+    "pt": "Vários avisos da biblioteca e de Preparar que apareciam em inglês, como o de jogo adicionado, com qual versão ele foi preparado e a fila de preparação, agora aparecem no seu idioma. Em teste.",
+    "en": "Several lines in the library and Prepare that stayed in English, such as the game added message, the version a game was built with and the build queue, now show in your language. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.8-switch2-hilos-sesion-rendimiento",
    "version": "2.0.8",
    "date": "2026-12-29",
@@ -5051,6 +5034,23 @@
     "es": "Juegos de Switch 2: al arrancar, una parte del motor podía quedarse sin avisar a Android de que trabaja para el juego. Ahora entran siempre todas. No sabemos si se nota en la fluidez.",
     "pt": "Jogos de Switch 2: ao iniciar, uma parte do motor podia ficar sem avisar o Android de que trabalha para o jogo. Agora entram sempre todas. Não sabemos se isso se nota na fluidez.",
     "en": "Switch 2 games: at the start, one part of the engine could miss telling Android that it works for the game. Now every part always does. We do not know whether it shows in how smooth games run."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.8-segunda-copia-sigue-listo",
+   "version": "2.0.8",
+   "date": "2026-12-29",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si agregas otra copia de un juego que ya tenías y luego la quitas de la lista, el juego de antes vuelve a su lugar tal como estaba, sin pedir que lo prepares otra vez. No se borra ningún archivo. En prueba.",
+    "pt": "Se você adicionar outra cópia de um jogo que já tinha e depois a remover da lista, o jogo de antes volta ao seu lugar como estava, sem pedir para preparar de novo. Nenhum arquivo é apagado. Em teste.",
+    "en": "If you add another copy of a game you already had and later remove it from the list, the earlier one comes back in its place as it was, without asking to be prepared again. No file is deleted. Being tested."
    },
    "area": "app"
   },
