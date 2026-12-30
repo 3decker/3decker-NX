@@ -100,24 +100,44 @@ final class HeatStateJvmTest {
     private static void surface() throws Exception {
         is(SurfaceTemp.celsius("36700\n") == 37 && SurfaceTemp.celsius("42900") == 43 && SurfaceTemp.celsius("31") == 31, "rounded, thousandths or whole");
         is(SurfaceTemp.celsius("0") == SurfaceTemp.NONE && SurfaceTemp.celsius("-40000") == SurfaceTemp.NONE && SurfaceTemp.celsius("x") == SurfaceTemp.NONE && SurfaceTemp.celsius(null) == SurfaceTemp.NONE, "no reading");
-        is(SurfaceTemp.rank("xo-therm\n") == 0 && SurfaceTemp.rank("skin-msm-therm") == 2 && SurfaceTemp.rank("skin-ap") == 3, "ranks");
-        is(SurfaceTemp.rank("cpu-0-0-0") == -1 && SurfaceTemp.rank("battery") == -1 && SurfaceTemp.rank(null) == -1, "not the surface");
+        is(SurfaceTemp.rank("skin-therm\n") == 0 && SurfaceTemp.rank("skin-msm-therm") == 1 && SurfaceTemp.rank("skin-ap") == 2, "ranks");
+        is(SurfaceTemp.rank("xo-therm") == -1 && SurfaceTemp.rank("quiet-therm") == -1 && SurfaceTemp.rank("sys-therm-0") == -1 && SurfaceTemp.rank("cpu-0-0-0") == -1 && SurfaceTemp.rank("battery") == -1 && SurfaceTemp.rank(null) == -1, "not the surface");
         is(SurfaceTemp.level(SurfaceTemp.NONE) == 0 && SurfaceTemp.level(36) == 0 && SurfaceTemp.level(43) == 1 && SurfaceTemp.level(45) == 2, "colour");
         File c = Files.createTempDirectory("surface").toFile();
         zone(c, 0, "cpu-1-0-0", null, "85000");
         zone(c, 1, "skin-therm", "disabled", "39000");
-        zone(c, 2, "quiet-therm", null, "33000");
+        zone(c, 2, "case-therm", null, "36700");
         zone(c, 3, "xo-therm", null, "36700");
         File best = SurfaceTemp.discover(c);
-        is(best != null && best.getParentFile().getName().equals("thermal_zone3"), "xo-therm wins: " + best);
+        is(best != null && best.getParentFile().getName().equals("thermal_zone2"), "the case, not the board nor a disabled one: " + best);
         is(SurfaceTemp.celsius(SurfaceTemp.read(best)) == 37, "36.7 reads 37");
         File none = Files.createTempDirectory("nosurface").toFile();
         zone(none, 0, "cpu-1-0-0", null, "85000");
+        zone(none, 1, "xo-therm", null, "49700");
         is(SurfaceTemp.discover(none) == null, "no sensor: the battery then");
     }
 
+    /** {SKIN, headroom now, xo-therm}, read together on a Galaxy Z Fold6: the first cool (the headroom from its thresholds), the rest in and just after a race (2026-12-30) */
+    private static final float[][] FOLD = {{37.6f, 0.7533f, 36.7f}, {42f, 0.9f, 49.6f}, {42.8f, 0.9266666f, 49.1f}, {42.8f, 0.9266666f, 49.7f}, {42.8f, 0.9266666f, 47.2f}, {42.1f, 0.9033333f, 47.5f}};
+    private static void skin() {
+        float severe = SurfaceTemp.severe("SM-F956B", 0.9f);
+        SurfaceTemp.Check board = new SurfaceTemp.Check(), real = new SurfaceTemp.Check(), quiet = new SurfaceTemp.Check();
+        boolean shown = true;
+        for (float[] r : FOLD) {
+            is(SurfaceTemp.skin(r[1], severe) == Math.round(r[0]), "Android's own skin sensor: " + r[0]);
+            shown = board.ok(Math.round(r[2]), r[1]);
+            is(real.ok(Math.round(r[0]), r[1]), "a zone that is the skin stays");
+            is(quiet.ok(Math.round(r[0]) - 2, r[1]), "a steady difference is not told apart: the zone's maker calls it the skin");
+        }
+        is(!shown && !board.ok(37, 0.7533f), "a zone that leaves the headroom behind goes, and does not come back when it cools");
+        is(new SurfaceTemp.Check().ok(40, NAN), "no headroom: nothing to hold against it");
+        is(Float.isNaN(SurfaceTemp.severe("SM-S928B", 0.9f)) && Float.isNaN(SurfaceTemp.severe(null, 0.9f)), "another model: not known");
+        is(Float.isNaN(SurfaceTemp.severe("SM-F956B", 0.8667f)) && Float.isNaN(SurfaceTemp.severe("SM-F956B", NAN)), "other thresholds than those read, or none: not known");
+        is(SurfaceTemp.skin(NAN, 45f) == SurfaceTemp.NONE && SurfaceTemp.skin(0f, 45f) == SurfaceTemp.NONE && SurfaceTemp.skin(0.9f, NAN) == SurfaceTemp.NONE, "never a guess");
+    }
+
     public static void main(String[] a) throws Exception {
-        tonight(); left(); curve(); steady(); phones(); surface();
+        tonight(); left(); curve(); steady(); phones(); surface(); skin();
         System.out.println("ok " + checks);
     }
 }

@@ -3,7 +3,7 @@ area	app
 kind	nuevo
 status	en prueba
 tier	todas
-es	Las estadísticas del juego dicen ahora la temperatura de la superficie del teléfono (si el teléfono deja leerla; si no, la de la batería, con su nombre) y si el calor va bien, está cerca del límite o ya lo está frenando.
-pt	As estatísticas do jogo agora mostram a temperatura da superfície do celular (se ele deixar ler; se não, a da bateria, com o nome dela) e se o calor está bem, perto do limite ou já deixando o celular mais lento.
-en	The in-game stats now show the temperature of the phone's surface (where the phone lets it be read; if not, the battery's, named so) and whether the heat is fine, near the limit or already slowing the phone down.
-source	ours: HeatState.java, HeatRead.java, SurfaceTemp.java (both launchers); numbers from one evening on a Galaxy Z Fold6; no phone run of the panels yet
+es	Las estadísticas del juego dicen ahora la temperatura de la superficie del teléfono (solo en los teléfonos donde se puede saber de verdad; en los demás, la de la batería, con su nombre) y si el calor va bien, está cerca del límite o ya lo está frenando.
+pt	As estatísticas do jogo agora mostram a temperatura da superfície do celular (só nos celulares em que dá para saber de verdade; nos outros, a da bateria, com o nome dela) e se o calor está bem, perto do limite ou já deixando o celular mais lento.
+en	The in-game stats now show the temperature of the phone's surface (only on phones where it can really be known; on the others, the battery's, named so) and whether the heat is fine, near the limit or already slowing the phone down.
+source	ours: HeatState.java, HeatRead.java, SurfaceTemp.java (both launchers); on a Galaxy Z Fold6 the surface is Android's skin sensor, from the thermal headroom and that model's SEVERE threshold (17 readings of 2026-12-30 match it to 0.1 °C); board sensors such as xo-therm are no longer used (4 to 8 °C over it in a race); no phone run of the panels yet

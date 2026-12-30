@@ -250,7 +250,7 @@ final class Overlay {
         if (cpu) caps(s);
         if (soc) {   // PEANUTS: SoC temperature line (SocTemp)   // 3DECKER-NX: the phone's surface (SurfaceTemp), else the battery, named so, as the table and the pill
             if (!bat) readBattery();
-            int t = SurfaceTemp.celsius(), st = HeatRead.state();
+            int t = HeatRead.surface(), st = HeatRead.state();
             if (t != SurfaceTemp.NONE) {
                 int start = s.length() + (s.length() > 0 ? 1 : 0);
                 line(s, dev.peanuts.ui.Lang.any(ctx, "Surface") + " " + t + "°C");

@@ -777,7 +777,7 @@ public final class StatsView extends FrameLayout {
     private CharSequence heatText() {
         Context c = getContext();
         String[] more = HeatRead.detail();
-        int t = SurfaceTemp.celsius();
+        int t = HeatRead.surface();
         return PUi.joined(Lang.any(c, HeatState.phrase(thermal)), more == null ? null : Lang.format(c, more[0], more[1]), t == SurfaceTemp.NONE ? null : Lang.any(c, "Surface") + " " + t + "\u00B0C");
     }
 

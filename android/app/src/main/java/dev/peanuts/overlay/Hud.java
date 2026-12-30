@@ -167,7 +167,7 @@ public final class Hud {
         if (has.test("cpu") && !Float.isNaN(cap)) rows.add(row(0, dev.peanuts.ui.Lang.any(c, "CPU limit"), fmt("%.0f%%", cap * 100f), -1, 0));
         if (has.test("soc")) {
             // 3DECKER-NX: the phone's surface, not the hottest core's short peaks (SurfaceTemp), else the battery's own, named so; then what the heat does (HeatState)
-            int t = SurfaceTemp.celsius(), st = HeatRead.state(), lv = heatLevel(t, st);
+            int t = HeatRead.surface(), st = HeatRead.state(), lv = heatLevel(t, st);
             if (t != SurfaceTemp.NONE) rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Surface"), t + "°C", IconSpan.TEMP, lv));
             else if (!Float.isNaN(batTemp) && !(has.test("battery") && batLevel >= 0)) rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Battery"), fmt("%.0f°C", batTemp), IconSpan.BATTERY, 0));
             if (st != HeatState.NONE) {
@@ -185,7 +185,7 @@ public final class Hud {
         }
         if (has.test("battery") && batLevel >= 0) {
             int lv = FrameStats.batteryLevel(batTemp);   // the battery's own temperature shows only when it is the problem, as in the pill
-            rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Battery"), ((lv > 0 || has.test("soc") && SurfaceTemp.celsius() == SurfaceTemp.NONE) && !Float.isNaN(batTemp) ? fmt("%.0f°C ", batTemp) : "") + batLevel + "%", IconSpan.BATTERY, lv));
+            rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Battery"), ((lv > 0 || has.test("soc") && HeatRead.surface() == SurfaceTemp.NONE) && !Float.isNaN(batTemp) ? fmt("%.0f°C ", batTemp) : "") + batLevel + "%", IconSpan.BATTERY, lv));
         }
         if (has.test("memory")) {
             // Game: the app's own resident memory; RAM: the phone's used / total (" low" when it runs short)
@@ -460,7 +460,7 @@ public final class Hud {
         }
         // the phone's group: the temperature, the battery, RAM (the throttle is the bottom screen stats page's: its level reads red on a capped clock, not heat)
         SpannableStringBuilder d = new SpannableStringBuilder();
-        int t = SurfaceTemp.celsius(), st = HeatRead.state(), hot = heatLevel(t, st);   // 3DECKER-NX: as the table: the surface (else the battery, named so) and what the heat does
+        int t = HeatRead.surface(), st = HeatRead.state(), hot = heatLevel(t, st);   // 3DECKER-NX: as the table: the surface (else the battery, named so) and what the heat does
         boolean own = t == SurfaceTemp.NONE && !Float.isNaN(batTemp);
         if ((t != SurfaceTemp.NONE || own || st != HeatState.NONE) && (has.test("soc") || hot > 0)) {
             icon(d, IconSpan.TEMP, hot);
