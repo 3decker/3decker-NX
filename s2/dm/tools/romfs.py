@@ -17,9 +17,11 @@ import json
 import mmap as _mmap
 import os as _os
 from pathlib import Path as _Path
+import shutil
 import stat as _stat
 import struct
 import sys
+import tempfile
 from types import SimpleNamespace
 sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import nup as _nup
@@ -407,7 +409,41 @@ class _BytesMap(_mmap.mmap):
         return found
 
 
-def mapped_bytes(f):
+def _staged_split_map(raw):
+    # A physical partition can span ZIP members or volumes. Keep a single address
+    # space for buffer readers without holding the entire partition in Python.
+    if _nup._free() < len(raw) + _nup.STAGE_SPARE:
+        raise OSError(errno.ENOSPC, 'not enough space to map the split file')
+    with tempfile.TemporaryFile(dir=_os.environ.get('DM_TEMP') or None) as tmp:
+        pos = raw.tell()
+        try:
+            raw.seek(0)
+            shutil.copyfileobj(raw, tmp, 64 << 10)
+        finally:
+            raw.seek(pos)
+        tmp.flush()
+        if tmp.tell() != len(raw): raise OSError('short split read')
+        return _BytesMap(tmp.fileno(), 0, access=_mmap.ACCESS_READ)
+
+
+def mapped_bytes(f, *, split_limit=0):
+    # Many files in a split ZIP lie entirely in one volume and one stored member.
+    # Map just their physical range. Keep the read fallback for a crossing or an
+    # interpreter where _Map cannot supply a buffer to struct and re.
+    raw = getattr(f, 'raw', f)
+    split = sys.modules.get('split_romfs')
+    is_split = split and isinstance(raw, split.Reader)
+    if is_split and split_limit and len(raw) and (len(raw.parts) > 1 or sys.version_info < (3, 12)):
+        if len(raw) > split_limit:
+            raise io.UnsupportedOperation('split file exceeds the temporary mapping limit')
+        return _staged_split_map(raw)
+    if is_split and sys.version_info >= (3, 12):
+        fd, start, size = raw.mapping_range()
+        try: return _Map(fd, start, size)
+        except ValueError:
+            if start + size > _os.fstat(fd).st_size:
+                raise OSError('short split read') from None
+            raise
     fd = f.fileno()
     if fd in _fd_ranges: return mmap.mmap(fd, 0, access=_mmap.ACCESS_READ)
     return _BytesMap(fd, 0, access=_mmap.ACCESS_READ)

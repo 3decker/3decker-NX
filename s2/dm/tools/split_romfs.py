@@ -52,6 +52,19 @@ class Reader(io.RawIOBase):
         self.pos = pos
         return pos
 
+    def _volume(self, path):
+        if path not in self.handles:
+            self.handles[path] = path.open('rb', buffering=0)
+        return self.handles[path]
+
+    def mapping_range(self):
+        """Map the same open volume that supplies reads, even after replacement."""
+        self._checkClosed()
+        if len(self.parts) != 1 or not self.size:
+            raise io.UnsupportedOperation('fileno')
+        path, start, size = self.parts[0]
+        return self._volume(path).fileno(), start, size
+
     def readinto(self, dest):
         self._checkClosed()
         if self.pos >= self.size:
@@ -59,9 +72,7 @@ class Reader(io.RawIOBase):
         view = memoryview(dest).cast('B')
         done = 0
         for path, start, n in spans(self.parts, self.pos, min(len(view), self.size - self.pos)):
-            if path not in self.handles:
-                self.handles[path] = path.open('rb', buffering=0)
-            f = self.handles[path]
+            f = self._volume(path)
             f.seek(start)
             while n:
                 got = f.readinto(view[done:done+n])
