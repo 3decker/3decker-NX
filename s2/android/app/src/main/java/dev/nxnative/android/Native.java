@@ -161,7 +161,8 @@ final class Native {
     static native void lifecycle(int event);
     /** The screen's events, in order and off the main thread */
     static final HostEvents EVENTS = new HostEvents(Native::lifecycle);
-    static void audioFocus(boolean lost) { EVENTS.post(() -> audioInterrupt(lost)); }
+    /** The audio focus as this screen has it; one that a newer screen replaced lost it to that one, not to another app */
+    static void audioFocus(Object screen, boolean lost) { if (EVENTS.owns(screen)) EVENTS.post(() -> audioInterrupt(lost)); }
     static synchronized void stopping() { if (loaded != null) lifecycle(6); }
 
     /** Whether the host is paused (4 until 5; nxhost_paused): 1 or 0, -1 when this host has no such entry point. */
