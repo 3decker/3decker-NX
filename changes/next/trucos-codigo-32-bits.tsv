@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En los juegos de 32 bits, un truco que cambia el código ya debería decir siempre que no es posible: también en la página del juego y también con otro truco encendido. En prueba.
+pt	Nos jogos de 32 bits, um truque que muda o código já deve dizer sempre que não é possível: também na página do jogo e também com outro truque ligado. Em teste.
+en	In 32-bit games, a cheat that changes the code should now always say it is not possible: on the game's page too, and with another cheat on too. Being tested.
+source	hle_cheats.c low_code_store, CheatsPage.Model.refused, CheatsBridge.textEnd32; t_cheats_low.c, test_android_quick_return_home.py

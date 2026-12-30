@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Volver muy rápido a un juego ya no debería cerrar la segunda pantalla ni el servicio que mantiene el juego abierto. En prueba.
+pt	Voltar muito rápido a um jogo não deve mais fechar a segunda tela nem o serviço que mantém o jogo aberto. Em teste.
+en	Coming back to a game very quickly should no longer close the second screen or the service that keeps the game open. Being tested.
+source	Companion.ended, GameActivity.onDestroy; test_android_quick_return_home.py

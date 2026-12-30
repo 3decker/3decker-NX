@@ -834,6 +834,24 @@ static int cond_met(unsigned cond, uint64_t got, uint64_t want) {
 
 // One pass of cheat c; the VM state is whatever the caller reset. Returns -1 when the cheat killed itself (its
 // word-boundary verdicts already marked it broken at load; a skip over a shuffled word could still fail here)
+// 3DECKER-NX: a 32-bit game: whether a static store (0TMR) aims at main's code and only a register another cheat left behind moves it elsewhere. All the cheats of a
+// pass share the registers, so a code cheat turned on beside a data cheat wrote to a wrong place, or to none, and its row said it was running. Not when this
+// cheat or a master sets the register itself (words of the program before n): then the place is what its author meant
+static int sets_reg(const cheat_t *c, int n, unsigned r) {
+    static cheat_t probe;   // the decoder's scratch; the pass holds g_lock
+    for (int a = 0; a < n && a < c->nins;) {
+        ins_t in; int len = ins_dec(&probe, c->ins + a, c->nins - a, &in);
+        if (len <= 0) return 0;
+        if (in.op == 0xC2 || in.op == 0xC1 || (((in.op >= 3 && in.op <= 7) || in.op == 9 || in.op == 0xA || in.op == 0xC3) && in.r == r)) return 1;
+        a += len;
+    }
+    return 0;
+}
+static int low_code_store(const cheat_t *c, int idx, const ins_t *in) {
+    if (!g_low_on || in->m != 0 || !g_reg[in->r] || in->rel >= main_rx_end() || sets_reg(c, idx, in->r)) return 0;
+    for (int i = 0; i < g_ncheat; i++) if (g_cheat[i].master && &g_cheat[i] != c && sets_reg(&g_cheat[i], g_cheat[i].nins, in->r)) return 0;
+    return 1;
+}
 static int vm_run(cheat_t *c) {
     const uint32_t *ins = c->ins; int nins = c->nins;
     int idx = 0, depth = 0;   // like the reference Execute: one instruction pointer, one conditional depth
@@ -847,6 +865,7 @@ static int vm_run(cheat_t *c) {
         switch (in.op) {
             case 0: {   // static store: base + rel + reg[r] (the bounds check is the span check inside cheat_write)
                 if (!region_ready(c, in.m)) return -1;
+                if (low_code_store(c, idx, &in)) { main_write_check(c, region_base(0) + in.rel, in.t); if (!g_dry) return -1; break; }   // 3DECKER-NX: refused with its reason
                 cheat_write(c, region_base(in.m) + in.rel + g_reg[in.r], in.t, in.val & width_mask(in.t));
             } break;
             case 8: case 0xC4: case 1: {   // key-press conditionals (8, C4) / memory conditional (1): depth counted like the reference, before the verdict

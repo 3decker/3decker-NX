@@ -92,6 +92,7 @@ public final class CheatsBridge {
     /** The size of main's code in the pack (main.fixups.tsv "# TEXT_END"), which tells a code cheat from a data cheat; -1 when the pack has none */
     public static long textEnd(String packDir) {
         if (packDir == null || packDir.isEmpty()) return -1;
+        if (is32(packDir)) return textEnd32(new File(packDir, "main.a32code"));   // 3DECKER-NX: it has no main.fixups.tsv: a data cheat was called a code one
         File f = new File(packDir, "main.fixups.tsv");
         if (!f.isFile()) return -1;
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(f), StandardCharsets.UTF_8))) {
@@ -101,6 +102,19 @@ public final class CheatsBridge {
             }
         } catch (IOException | NumberFormatException ignored) { }
         return -1;
+    }
+
+    /** 3DECKER-NX: whether the pack is a 32-bit game's: the host refuses its code cheats (cheats_low.h), so the page says it before the game runs */
+    public static boolean is32(String packDir) { return packDir != null && !packDir.isEmpty() && Pack.a32(new File(packDir)); }
+
+    /** The end of a 32-bit main's code as the host has it: the first code offset and four bytes for each entry of the table (a32_rt.c a32_code_parse); -1 for another file */
+    static long textEnd32(File f) {
+        try (java.io.DataInputStream in = new java.io.DataInputStream(new java.io.FileInputStream(f))) {
+            byte[] h = new byte[32];
+            in.readFully(h);
+            java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(h).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            return h[0] == 'A' && h[1] == '3' && h[2] == '2' && h[3] == 'C' ? (b.getInt(8) & 0xFFFFFFFFL) + 4 * (b.getInt(20) & 0xFFFFFFFFL) : -1;
+        } catch (IOException e) { return -1; }
     }
 
     /**

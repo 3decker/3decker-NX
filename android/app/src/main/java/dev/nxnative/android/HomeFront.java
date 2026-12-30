@@ -692,16 +692,22 @@ public final class HomeFront {
         Entry best = null;
         List<String> on = consoles(a);
         if (games != null) for (Entry e : games) if (e.last > 0 && on.contains(e.console) && (best == null || e.last > best.last) && (e.s2 == null || e.s2.canPlay(a))) best = e;
-        String open = dev.peanuts.GameReturn.running(a);
+        String open = dev.peanuts.GameReturn.running(a), open2 = null;
+        for (Entry e : games == null ? List.<Entry>of() : games) {   // a Switch 2 game still open behind Home: that one, whatever was played after it
+            if (e.s2 == null || !on.contains(e.console)) continue;
+            if (open2 == null && (open2 = dev.peanuts.GameReturn.runningSwitch2(a)) == null) break;
+            if (e.s2.titleId.equalsIgnoreCase(open2) && (best == null || best.s2 == null || !best.s2.titleId.equalsIgnoreCase(open2) || e.last > best.last)) best = e;
+        }
+        boolean back2 = open2 != null && best != null && best.s2 != null && best.s2.titleId.equalsIgnoreCase(open2);
         String[] own = Library.continueGame(a), s1 = own != null && !on.contains(AllGamesActivity.SWITCH) && !own[0].equalsIgnoreCase(open) ? null : own;   // a hidden Switch 1: only a game that is still open
         boolean mine = false;
         if (s1 != null) {
             long at = 0;
             try { at = Long.parseLong(s1[2]); } catch (NumberFormatException ignored) { }
-            mine = best == null || at >= best.last || s1[0].equalsIgnoreCase(open);
+            mine = best == null || at >= best.last && !back2 || s1[0].equalsIgnoreCase(open);
         }
         if (!mine && best == null) { heroKey = ""; hero.removeAllViews(); return; }
-        boolean back = mine && s1[0].equalsIgnoreCase(open);
+        boolean back = mine ? s1[0].equalsIgnoreCase(open) : back2;
         String key = mine ? "s:" + s1[0] : best.key, name = mine ? s1[1] : best.name, console = mine ? "Switch 1" : best.kind;
         Bitmap cover = mine ? SwitchGamesPort.cover(s1[0]) : PICTURES.get(key);
         String look = key + back + (cover != null);

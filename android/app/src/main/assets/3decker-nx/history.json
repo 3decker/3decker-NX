@@ -4621,6 +4621,40 @@
  },
  "entries": [
   {
+   "id": "2.1.0-volver-rapido-segunda-pantalla",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Volver muy rápido a un juego ya no debería cerrar la segunda pantalla ni el servicio que mantiene el juego abierto. En prueba.",
+    "pt": "Voltar muito rápido a um jogo não deve mais fechar a segunda tela nem o serviço que mantém o jogo aberto. Em teste.",
+    "en": "Coming back to a game very quickly should no longer close the second screen or the service that keeps the game open. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-trucos-codigo-32-bits",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de 32 bits, un truco que cambia el código ya debería decir siempre que no es posible: también en la página del juego y también con otro truco encendido. En prueba.",
+    "pt": "Nos jogos de 32 bits, um truque que muda o código já deve dizer sempre que não é possível: também na página do jogo e também com outro truque ligado. Em teste.",
+    "en": "In 32-bit games, a cheat that changes the code should now always say it is not possible: on the game's page too, and with another cheat on too. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.0-switch2-texturas-viejas",
    "version": "2.1.0",
    "date": "-",
@@ -4812,6 +4846,23 @@
    }
   },
   {
+   "id": "2.1.0-inicio-juego-switch2-abierto",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con un juego de Switch 2 abierto de fondo, el inicio ya debería decir «Volver al juego» y no «Jugar». En prueba.",
+    "pt": "Com um jogo de Switch 2 aberto em segundo plano, o início já deve dizer «Voltar ao jogo» e não «Jogar». Em teste.",
+    "en": "With a Switch 2 game open in the background, Home should now say \"Back to the game\", not \"Play\". Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.0-fast-fusion-graficos-ligeros",
    "version": "2.1.0",
    "date": "-",
@@ -4933,6 +4984,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.0-atras-pagina-switch2",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al volver de la página de un juego de Switch 2 abierta desde el inicio, ya debería volverse al inicio sin pasar por la lista de Switch 2. En prueba.",
+    "pt": "Ao voltar da página de um jogo de Switch 2 aberta pelo início, já deve voltar ao início sem passar pela lista de Switch 2. Em teste.",
+    "en": "Going back from a Switch 2 game's page opened from Home should now return to Home without passing through the Switch 2 list. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.0-archivo-comprimido-elegido",
    "version": "2.1.0",
    "date": "-",
@@ -4946,6 +5014,23 @@
     "es": "Si eliges un .rar, .zip o .7z como juego, actualización o DLC, la app te dice que está comprimido y que primero lo descomprimas. Antes te pedía revisar las claves. Vale para Switch 1 y Switch 2.",
     "pt": "Se você escolhe um .rar, .zip ou .7z como jogo, atualização ou DLC, o app diz que está compactado e que é preciso descompactar primeiro. Antes pedia para conferir as chaves. Vale para Switch 1 e Switch 2.",
     "en": "If you choose a .rar, .zip or .7z as a game, update or DLC, the app tells you it is compressed and to extract it first. Before, it told you to check your keys. For Switch 1 and Switch 2."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-ajustes-consola-tarjetas",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Ajustes, las tarjetas de la pantalla anterior ya no deberían quedarse dibujadas debajo de una sección corta como Consola. En prueba.",
+    "pt": "Nos Ajustes, os cartões da tela anterior não devem mais ficar desenhados embaixo de uma seção curta como Console. Em teste.",
+    "en": "In Settings, the cards of the screen before should no longer stay drawn under a short section such as Console. Being tested."
    },
    "area": "app"
   },

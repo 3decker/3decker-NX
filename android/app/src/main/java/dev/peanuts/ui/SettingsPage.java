@@ -196,6 +196,7 @@ public final class SettingsPage {
         }
         if (pane.getParent() instanceof ScrollView) ((ScrollView) pane.getParent()).scrollTo(0, 0);
         for (Runnable g : glances) g.run();   // a phone's cards: what a section's page changed in place
+        redraw();
         if (animate) Motion.enterPage(hubPage, 1);
         explained = null;
         if (owner != null) BottomScreen.explain(owner, null);
@@ -206,6 +207,13 @@ public final class SettingsPage {
             }
         });
         dev.peanuts.ctl.Ctl.screen();
+    }
+
+    /** 3DECKER-NX: the whole window drawn again, now and once the new page is laid out: under a shorter page the last tiles of the one before stayed on the screen (Console) */
+    private static void redraw() {
+        View root = pane.getRootView();
+        root.invalidate();
+        pane.post(root::invalidate);
     }
 
     private static boolean isIn(View v, View group) {
@@ -729,6 +737,7 @@ public final class SettingsPage {
         }
         for (View e : entries) style(e, e.getTag() instanceof Entry && key.equals(((Entry) e.getTag()).key));
         if (changed && pane.getParent() instanceof ScrollView) ((ScrollView) pane.getParent()).scrollTo(0, 0);
+        redraw();
         if (animate) Motion.enterPage(page, 1);
         if (changed) explainSection(key);
         dev.peanuts.ctl.Ctl.screen();

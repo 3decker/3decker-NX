@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Al volver de la página de un juego de Switch 2 abierta desde el inicio, ya debería volverse al inicio sin pasar por la lista de Switch 2. En prueba.
+pt	Ao voltar da página de um jogo de Switch 2 aberta pelo início, já deve voltar ao início sem passar pela lista de Switch 2. Em teste.
+en	Going back from a Switch 2 game's page opened from Home should now return to Home without passing through the Switch 2 list. Being tested.
+source	s2 MainActivity.leaveGamePage; test_android_quick_return_home.py

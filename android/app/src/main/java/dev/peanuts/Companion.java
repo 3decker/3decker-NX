@@ -600,10 +600,27 @@ public final class Companion {
         held = game.getApplicationContext();
     }
 
-    public static void stop() {
+    /**
+     * 3DECKER-NX: a screen of the game is over (GameActivity.onDestroy). A return within a second makes the new screen before the old one's end: the end of the old one
+     * stopped the companion and the service that keeps the game alive under the new one, whose own start had found them running and done nothing. They go to
+     * the new screen then, the service without a stop; next: that screen, null for none
+     */
+    public static void ended(Activity game, Activity next, String gameName) {
+        if (next == null) { stop(); return; }
+        if (decidingGame != game) return;   // the new screen's own already
+        boolean gone = away;
+        held = null;   // GameHold stays up
+        end(false);
+        start(next, gameName);
+        if (gone) away();   // the new one left the foreground meanwhile
+    }
+
+    public static void stop() { end(true); }
+
+    private static void end(boolean beside) {
         tell(held, "stopped");
         closeHere();
-        CompanionBeside.stop();
+        if (beside) CompanionBeside.stop();   // not when a newer screen attached itself
         stopped = true;
         wanted = -1;
         GameScreen.close();

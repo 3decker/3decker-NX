@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Con un juego de Switch 2 abierto de fondo, el inicio ya debería decir «Volver al juego» y no «Jugar». En prueba.
+pt	Com um jogo de Switch 2 aberto em segundo plano, o início já deve dizer «Voltar ao jogo» e não «Jogar». Em teste.
+en	With a Switch 2 game open in the background, Home should now say "Back to the game", not "Play". Being tested.
+source	HomeFront.lastPlayed, GameReturn.runningSwitch2; test_android_quick_return_home.py

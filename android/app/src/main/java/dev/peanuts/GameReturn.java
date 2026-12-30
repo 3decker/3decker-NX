@@ -64,6 +64,17 @@ public final class GameReturn {
         return pid > 0 && processAlive(c, GAME_PROCESS, pid) ? t : null;
     }
 
+    /**
+     * 3DECKER-NX: the title ID of the Switch 2 game that runs now, null when none. Its launcher keeps its own run record (files/s2, ExitWatch there) and its games
+     * a process of their own (import_s2.py); Home's Continue said "Play" for one that was still open
+     */
+    public static String runningSwitch2(Context c) {
+        Map<String, String> rec = record(new File(new File(c.getFilesDir(), "s2"), "last-exit.txt"));
+        String t = "running".equals(rec.get("state")) ? rec.get("title") : null;
+        int pid = runningPid(rec, t);
+        return pid > 0 && processAlive(c, GAME_PROCESS + "_s2", pid) ? t : null;
+    }
+
     /** Starts the running game's screen again (its "Paused" screen shows); false when no remembered game runs. The launcher's start and Home's Continue */
     public static boolean resume(Activity home) {
         if (!processAlive(home, GAME_PROCESS, -1)) return false;
@@ -98,8 +109,8 @@ public final class GameReturn {
     }
 
     /** The game's own record of its run (dev.peanuts.ctl.ExitRecord); empty when there is none */
-    private static Map<String, String> record(Context c) {
-        File f = new File(c.getFilesDir(), "last-exit.txt");
+    private static Map<String, String> record(Context c) { return record(new File(c.getFilesDir(), "last-exit.txt")); }
+    private static Map<String, String> record(File f) {
         try { return ExitRecord.parse(f.isFile() && f.length() < 4096 ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : null); }
         catch (IOException e) { return ExitRecord.parse(null); }
     }

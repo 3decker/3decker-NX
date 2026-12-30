@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En Ajustes, las tarjetas de la pantalla anterior ya no deberían quedarse dibujadas debajo de una sección corta como Consola. En prueba.
+pt	Nos Ajustes, os cartões da tela anterior não devem mais ficar desenhados embaixo de uma seção curta como Console. Em teste.
+en	In Settings, the cards of the screen before should no longer stay drawn under a short section such as Console. Being tested.
+source	SettingsPage.redraw; test_android_quick_return_home.py

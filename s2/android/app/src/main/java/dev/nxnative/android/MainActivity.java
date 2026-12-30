@@ -61,6 +61,7 @@ public final class MainActivity extends Activity {
     private boolean advancedOpen;   // the Advanced page (AdvancedPage) is open over Settings or a game's page
     private String advancedTitleId, advancedName;   // its game (null: Settings' page for every game)
     private String advancedTyped;   // 3DECKER-NX: the words its search opens with, once
+    private boolean pageOnly;   // 3DECKER-NX: the game's page was opened from the app's Home (tdx_game_page): Back goes there again, not to this list
     private Game settingsGame;   // the game whose settings page shows (GameSettings), else null
     private long settingsPlayedMs;
     private boolean returningFromPlay;
@@ -100,6 +101,7 @@ public final class MainActivity extends Activity {
         if (saved != null && saved.getString("nsp_input") != null) pendingNsp = new File(saved.getString("nsp_input"));
         if (saved != null) {
             settingsPage = saved.getBoolean("settings");
+            pageOnly = saved.getBoolean("tdx_page_only");
             pendingNx = saved.getString("nx_card");
         }
         if (saved != null && saved.getString("game_settings") != null)   // a fold or unfold makes the activity again: the game's settings page stays open
@@ -142,6 +144,7 @@ public final class MainActivity extends Activity {
         if (pendingNsp != null) out.putString("nsp_input", pendingNsp.getPath());
         if (pendingNx != null) out.putString("nx_card", pendingNx);
         if (settingsGame != null) out.putString("game_settings", settingsGame.gameDir);
+        out.putBoolean("tdx_page_only", pageOnly);
     }
 
     @Override protected void onDestroy() {
@@ -212,6 +215,7 @@ public final class MainActivity extends Activity {
         if (!wasUsers && settingsPage == settings && settingsGame == null) return;
         settingsPage = settings;
         settingsGame = null;
+        pageOnly = false;
         if (settings) Ondevice.pause(this);   // the job's tile is on Home only: no updates while Settings shows
         build();
         if (resumed) { onResumeViews(); if (!settings) Ondevice.resume(this); }
@@ -386,8 +390,14 @@ public final class MainActivity extends Activity {
         if (advancedOpen) closeAdvanced();
         else if (usersPage) { if (usersEdit != null) usersBack(); else page(false); }
         else if (settingsPage && settingsGame == null && settingsOpen >= 0 && getResources().getConfiguration().screenWidthDp < 600) { settingsOpen = -1; build(); }   // a section back to the list
-        else if (settingsPage || settingsGame != null) page(false);
+        else if (settingsGame != null) leaveGamePage();
+        else if (settingsPage) page(false);
         else super.onBackPressed();
+    }
+
+    /** Back from a game's page: to the list, or to the app's Home when the page was opened from there */
+    private void leaveGamePage() {
+        if (pageOnly) { pageOnly = false; finish(); } else page(false);
     }
 
     /** (Re)builds the current page above the bananas (Ui.page: the same gutter, width and header spacing as every screen; a game's settings page wider on a wide window, for its rail) */
@@ -411,7 +421,7 @@ public final class MainActivity extends Activity {
             gameBox = null;
             overlayRow = null;
             settingsPlayedMs = Prefs.playedMs(this, settingsGame.titleId);
-            GameSettings.build(this, content, settingsGame, this::gameSettingsAgain, () -> page(false));
+            GameSettings.build(this, content, settingsGame, this::gameSettingsAgain, this::leaveGamePage);
         }
         else if (usersPage) { accessCard = null; gameBox = null; overlayRow = null; UsersUi.build(this, content, usersEdit); }
         else if (settingsPage) buildSettings(content);
@@ -1279,7 +1289,7 @@ public final class MainActivity extends Activity {
             String dir = i.getStringExtra("tdx_game_page_dir");
             Game found = null;
             for (Game g : Game.load(this)) if (g.titleId.equalsIgnoreCase(gp) && (found == null || (dir != null && dir.equals(g.gameDir)))) found = g;
-            if (found != null) manage(found);
+            if (found != null) { manage(found); pageOnly = true; }
             return;
         }
         String fg = i.getStringExtra("frontend_game");   // FrontendLaunch: a game it could not start at once

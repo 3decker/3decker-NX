@@ -74,11 +74,15 @@ int main(void) {
           "[Above 4 GB]\n40010000 00000001 00000100\n64010000 00000000 00000055\n"
           "[Code]\n04000000 00000400 E3A00063\n"
           "[Cave]\n04000000 00004F00 E12FFF1E\n"
+          "[Leaves r1]\n400F0000 00000000 00006000\n"
+          "[Code r1]\n040F0000 00000408 E3A00063\n"
+          "[Own r1]\n400F0000 00000000 00006000\n040F0000 00000500 00000005\n"
+          "[Data r1]\n040F0000 00006600 00000006\n"
           "[Mixed]\n04000000 00006400 00000001\n04000000 00000404 E1A00000\n", f); fclose(f);
-    wr(MAIN + 0x400, 0xE1A01000); wr(MAIN + 0x404, 0xE1A02000);
+    wr(MAIN + 0x400, 0xE1A01000); wr(MAIN + 0x404, 0xE1A02000); wr(MAIN + 0x408, 0xE1A03000);
     setenv("DM_CHEATS", dir, 1);
     dm_cheats_init();
-    CHECK(g_ncheat == 18 && !strcmp(g_build, "1111111111111111") && g_main_mod && g_main_mod->base == (void *)(uintptr_t)MAIN, "the file of the 32-bit main's build is loaded");
+    CHECK(g_ncheat == 22 && !strcmp(g_build, "1111111111111111") && g_main_mod && g_main_mod->base == (void *)(uintptr_t)MAIN, "the file of the 32-bit main's build is loaded");
     CHECK(!strcmp(row("Data"), "Data\toff\t\t"), "the app's status has the cheats: no \"Next start\"");
     CHECK(!g_alias && g_changed_state == 0, "no alias and no rewriter's list asked");
 
@@ -117,8 +121,13 @@ int main(void) {
     CHECK(rd(MAIN + 0x400) == 0xE1A01000 && rd(MAIN + 0x404) == 0xE1A02000 && rd(MAIN + 0x4F00) == 0 && !stops, "the game's code stays as it was");
     CHECK(strstr(row("Code"), "\trefused\t\tcode32:") && strstr(row("Cave"), "\trefused\t\tcode32:") && strstr(row("Mixed"), "\trefused\t\tcode32:"), "the status says why");
     wr(MAIN + 0x6100, 0); cheats_pass(); CHECK(rd(MAIN + 0x6100) == 999999, "the other cheats go on");
+    // a register another cheat of the pass left behind: a code cheat is refused all the same; one that sets the register itself, or that writes data, is not
+    pass("Leaves r1"); pass("Code r1"); pass("Own r1"); pass("Data r1");
+    CHECK(strstr(row("Code r1"), "\trefused\t\tcode32:") && rd(MAIN + 0x408) == 0xE1A03000, "a code cheat after a data cheat that used its register: refused with the reason");
+    CHECK(!strstr(row("Own r1"), "refused") && rd(MAIN + 0x6500) == 5, "a cheat that sets the register itself reaches its place");
+    CHECK(!strstr(row("Data r1"), "refused"), "a data address with a register left behind is not taken for code");
     char out[1024]; dm_cheat_preview(at("Data"), out, sizeof out); CHECK(strstr(out, "main+0x6100 (4 bytes): 999999"), "the preview names the place");
-    CHECK(nxhost_cheats_reload() == 18 && !strcmp(row("Data"), "Data\ton\t\t"), "read again while the game runs: the switches stay");
+    CHECK(nxhost_cheats_reload() == 22 && !strcmp(row("Data"), "Data\ton\t\t"), "read again while the game runs: the switches stay");
 
     dm_cheats_exit(); files_drain();
     snprintf(p, sizeof p, "rm -rf '%s'", dir); if (system(p)) return 1;   // NOLINT(bugprone-command-processor): the folder mkdtemp made above

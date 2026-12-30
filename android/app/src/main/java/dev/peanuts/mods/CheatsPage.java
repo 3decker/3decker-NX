@@ -232,6 +232,7 @@ public final class CheatsPage {
         final List<CheatSources.Source> sources;
         final Set<String> on;
         final boolean appHas, appOn;
+        final boolean a32;        // 3DECKER-NX: a 32-bit game, whose code cheats the host refuses
         final File pack;          // the game's pack: its own main for the check data (CheatSources.prepare), null for none
         final boolean canCheck;   // the pack has its main to record check data from and search
 
@@ -246,6 +247,8 @@ public final class CheatsPage {
             merged = build == null ? null : CheatsBridge.merged(c, g.titleId, g.gameDir, g.packDir, build, textEnd);
             sources = CheatSources.list(folder);
             on = CheatsBridge.on(c, g.titleId);
+            a32 = CheatsBridge.is32(g.packDir) && textEnd >= 0;
+            if (a32 && merged != null) for (CheatSources.Row r : merged.rows) if (refused(r.cheat)) on.remove(r.key);   // kept on by an earlier version: the host refuses it, so it is not on
             appHas = build != null && CheatsBridge.appText(g.packDir, build) != null;
             Boolean ao = CheatSources.appEnabled(folder);
             appOn = ao == null || ao;
@@ -280,6 +283,9 @@ public final class CheatsPage {
 
         /** The cheats the game has now: the switchable ones of the sources that are on */
         int cheats() { return merged == null ? 0 : merged.keys().size(); }
+
+        /** 3DECKER-NX: a cheat that changes the code of a 32-bit game: said here too, not only while the game runs */
+        boolean refused(CheatFile.Cheat c) { return a32 && c.kind == CheatFile.Kind.CODE; }
 
         int onCount() { int n = 0; if (merged != null) for (String k : merged.keys()) if (on.contains(k)) n++; return n; }
 
@@ -630,7 +636,7 @@ public final class CheatsPage {
     /** One cheat: its name over its chips (kind, hold), a switch; Not supported: no switch that moves */
     private static View cheatRow(Activity a, Model m, CheatSources.Block b, CheatFile.Cheat c, String source, String from) {
         String key = m.merged.key(b.id, c.key);
-        boolean can = c.switchable() && key != null;
+        boolean can = c.switchable() && key != null && !m.refused(c);
         LinearLayout row = PUi.row(a);
         row.setPaddingRelative(PUi.dp(a, 12), PUi.dp(a, 7), PUi.dp(a, 10), PUi.dp(a, 7));
         row.setMinimumHeight(PUi.dp(a, 52));
@@ -644,7 +650,7 @@ public final class CheatsPage {
         col.addView(t);
         LinearLayout chips = PUi.row(a);
         chips.setPadding(0, PUi.dp(a, 4), 0, 0);
-        chips(a, chips, b, c);
+        chips(a, m, chips, b, c);
         col.addView(chips);
         row.addView(col, PUi.weight());
         Switch sw = new Switch(a);
@@ -684,8 +690,8 @@ public final class CheatsPage {
     }
 
     /** A cheat's chips: its kind ("Not possible here" for one of check data that does not run here), its hold buttons, and "Moved" at a new place */
-    private static void chips(Context a, LinearLayout chips, CheatSources.Block b, CheatFile.Cheat c) {
-        chips.addView(chip(a, MncfWords.OWN_ONLY.equals(c.reason) ? "Its own version only" : c.reason != null ? "Not possible here" : c.kind.label, false));
+    private static void chips(Context a, Model m, LinearLayout chips, CheatSources.Block b, CheatFile.Cheat c) {
+        chips.addView(chip(a, MncfWords.OWN_ONLY.equals(c.reason) ? "Its own version only" : c.reason != null || m.refused(c) ? "Not possible here" : c.kind.label, false));
         if (c.holdLabel() != null) { LinearLayout.LayoutParams lp = PUi.wrap(); lp.setMarginStart(PUi.dp(a, 6)); chips.addView(chip(a, c.holdLabel(), true), lp); }
         if (b != null && b.movedFrom != null && c.reason == null) { LinearLayout.LayoutParams lp = PUi.wrap(); lp.setMarginStart(PUi.dp(a, 6)); chips.addView(chip(a, "Moved", false), lp); }
     }
@@ -697,9 +703,9 @@ public final class CheatsPage {
     private static void details(Activity a, Model m, CheatSources.Block b, CheatFile.Cheat c, String source, String from) {
         Sheet.Body box = new Sheet.Body(a);
         LinearLayout chips = PUi.row(a);
-        chips(a, chips, b, c);
+        chips(a, m, chips, b, c);
         box.group(chips);
-        box.text(CheatFile.describe(c));
+        box.text(m.refused(c) ? CheatStatus.why("code32", c) : CheatFile.describe(c));
         box.note("From " + source + (from.startsWith("From ") ? ", " + from.substring(5) : "") + "." + (c.group.isEmpty() ? "" : " In " + c.group + "."));
         boolean moved = b != null && b.movedFrom != null, own = MncfWords.OWN_ONLY.equals(c.reason);
         String made = moved ? m.versionOf(b.movedFrom) : null;
@@ -886,12 +892,12 @@ public final class CheatsPage {
         BottomScreen.Explain e = new BottomScreen.Explain();
         e.key = "mods-cheat:" + key + ":" + on;
         String fromLine = "From " + source + (from.startsWith("From ") ? ", " + from.substring(5) : "");
-        e.view = ctx -> explainView(ctx, c, on, fromLine);
+        e.view = ctx -> explainView(ctx, c, on, fromLine, m.refused(c));
         BottomScreen.explain(a, e);
     }
 
     /** The bottom screen's page of a cheat: its name, its chips, what it changes, where it is from, the buttons */
-    static View explainView(Context c, CheatFile.Cheat ch, boolean on, String fromLine) {
+    static View explainView(Context c, CheatFile.Cheat ch, boolean on, String fromLine, boolean refused) {
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(PUi.dp(c, 22), PUi.dp(c, 20), PUi.dp(c, 22), PUi.dp(c, 20));
@@ -900,16 +906,16 @@ public final class CheatsPage {
         name.setEllipsize(TextUtils.TruncateAt.END);
         box.addView(name);
         LinearLayout chips = PUi.row(c);
-        chips.addView(chip(c, ch.kind.label, false));
+        chips.addView(chip(c, refused ? "Not possible here" : ch.kind.label, false));
         if (ch.holdLabel() != null) chips.addView(chip(c, ch.holdLabel(), true), chipLp(c));
-        if (ch.switchable()) chips.addView(chip(c, on ? "On" : "Works at once", false), chipLp(c));
+        if (ch.switchable() && !refused) chips.addView(chip(c, on ? "On" : "Works at once", false), chipLp(c));
         PUi.add(box, chips, 12);
-        TextView d = PUi.text(c, CheatFile.describe(ch), 16, R.color.bn_text, 400);
+        TextView d = PUi.text(c, refused ? CheatStatus.why("code32", ch) : CheatFile.describe(ch), 16, R.color.bn_text, 400);
         d.setLineSpacing(0, 1.2f);
         PUi.add(box, d, 12);
         PUi.add(box, PUi.text(c, fromLine + ".", 14, R.color.bn_text_2, 400), 10);
         LinearLayout keys = PUi.row(c);
-        if (ch.switchable()) keys.addView(key(c, "A", on ? "Turn off" : "Turn on"));
+        if (ch.switchable() && !refused) keys.addView(key(c, "A", on ? "Turn off" : "Turn on"));
         keys.addView(key(c, "Y", "Details"));
         keys.addView(key(c, "X", "All off"));
         PUi.add(box, keys, 22);

@@ -1780,7 +1780,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         peanutsCtl = null;
         runningDisplayMode.clear(this);   // PEANUTS: release this game window's display request
         rotationWatch.pause();   // PEANUTS: #811 (onPause did it already; a destroy without one keeps no listener)
-        dev.peanuts.Companion.stop();   // PEANUTS
+        GameActivity newer = activeInstance == this ? null : activeInstance;   // 3DECKER-NX: a quick return made it before this one's end
+        dev.peanuts.Companion.ended(this, newer, newer == null ? null : newer.getIntent().getStringExtra("name"));   // PEANUTS
         dev.peanuts.launch.PlayTime.flush(this);   // PEANUTS: total play time, what is still in memory
         SessionStats.flush(this);   // 3DECKER-NX
         if (isFinishing()) dev.peanuts.online.OnlineBeat.end(this);   // PEANUTS: the online start's end to Nextendo
