@@ -1710,9 +1710,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // The host is still stopped (the screen that went sent onStop; nothing runs before onStart). It stays paused when it was (the in-game panel's Pause, or a return
         // not yet continued), and is paused when pause-on-return is on, as a return from the background is: the overlay shows whenever the host is paused, a tap continues
         int hostPaused = Native.EVENTS.settle(HostEvents.STOP_MS) ? Native.paused() : Native.EVENTS.pauseAsked() ? 1 : 0;   // (a host still busy with the pause would hold this call too)
-        if (hostPaused < 0) SaveStates.lifecycle(5);   // a host without nxhost_paused: its pause is not known, so it is continued and paused again by the setting alone
+        if (hostPaused < 0) SaveStates.lifecycle(this, 5);   // a host without nxhost_paused: its pause is not known, so it is continued and paused again by the setting alone
         // Pause-on-return only after a real trip to the background: a screen recreated while it showed (a wallpaper colour or theme change) does not pause the game
-        if (hostPaused == 1 || hostInBackground && Prefs.pauseOnReturn(this, titleId()) && !dev.peanuts.local.LocalStart.active()) { paused = true; SaveStates.lifecycle(4); pausedView.setVisibility(View.VISIBLE); }   // PEANUTS: not in a local room (LocalStart)
+        if (hostPaused == 1 || hostInBackground && Prefs.pauseOnReturn(this, titleId()) && !dev.peanuts.local.LocalStart.active()) { paused = true; SaveStates.lifecycle(this, 4); pausedView.setVisibility(View.VISIBLE); }   // PEANUTS: not in a local room (LocalStart)
         ui.postDelayed(this::fpsTick, 500);
         pinStart();
         skipStart();
@@ -1799,6 +1799,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (route != null) { audio.unregisterAudioDeviceCallback(route); route = null; }
         }
         if (activeInstance == this) activeInstance = null;
+        if (started && Native.EVENTS.gone(this)) { hostInBackground = true; SaveStates.lifecycle(this, 1); }   // 3DECKER-NX: made and ended before it was ever in front, over a screen that is away
         super.onDestroy();
     }
 
@@ -2103,6 +2104,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     // ---- The host's side of the Activity: input devices, audio focus and route, motion, lifecycle ----
     private void hostSetup() {
+        Native.EVENTS.own(this);   // 3DECKER-NX: what a screen this one replaced still sends is not for the game any more
         presentationDeadlineUpdate();   // PEANUTS: publish the initial display deadline once the host is ready
         inputManager = (InputManager) getSystemService(Context.INPUT_SERVICE);
         inputManager.registerInputDeviceListener(this, ui);
@@ -2123,7 +2125,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         for (int id : inputManager.getInputDeviceIds()) { InputDevice d = InputDevice.getDevice(id); if (gamepadLike(d)) now.add(pad(d)); }
         order.start(now);   // best first: an external controller is player 1 before a phone's own gamepad-like device (PadOrder)
         if (!dev.peanuts.build.ShaderCapture.active(this)) usbStart();   // after the order: a USB controller connected now joins as one plugged in during the game
-        if (resumedNow) { SaveStates.lifecycle(3); rotationWatch.resume(); } else rotationWatch.now();   // PEANUTS: resumed before the start, onResume did not follow the turns (#811) or set host g_resumed
+        if (resumedNow) { SaveStates.lifecycle(this, 3); rotationWatch.resume(); } else rotationWatch.now();   // PEANUTS: resumed before the start, onResume did not follow the turns (#811) or set host g_resumed
         if (resumedNow && !paused) { Native.motionStart(); padMotion.resume(); }   // the screen was resumed before the game started (onResume then did nothing): the sensors start here
         audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         // PEANUTS begin: Settings › App › Extras › Play with other apps' sound (PeanutsPrefs.mixAudio, off by default; #819). On: no audio focus, so the game plays
@@ -2131,18 +2133,18 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // interruption the screen that went saw once the call is over. Off: the focus request below, as before
         if (dev.peanuts.PeanutsPrefs.mixAudio(this)) {
             if (Build.VERSION.SDK_INT >= 31) {   // 3DECKER-NX: the audio mode listener is Android 12+; on Android 10 a call does not pause the game's sound
-                audioMode = m -> Native.audioFocus(AudioFocus.interrupts(m));
+                audioMode = m -> Native.audioFocus(this, AudioFocus.interrupts(m));
                 audio.addOnModeChangedListener(getMainExecutor(), audioMode);
             }
-            Native.audioFocus(AudioFocus.interrupts(audio.getMode()));
+            Native.audioFocus(this, AudioFocus.interrupts(audio.getMode()));
             Native.note("audio: playing with other apps' sound, no audio focus (Settings › App › Extras)");
         } else {
             focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                     .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_UNKNOWN).build())
-                    .setOnAudioFocusChangeListener(f -> Native.audioFocus(focusState.changed(f)), ui)
+                    .setOnAudioFocusChangeListener(f -> Native.audioFocus(this, focusState.changed(f)), ui)
                     .build();
             // Granted at once calls no listener: an interruption the screen that went saw (a call while in the background) is over for this one
-            if (requestFocus()) Native.audioFocus(false);
+            if (requestFocus()) Native.audioFocus(this, false);
             else Native.note("audio focus not granted at start");
         }
         // PEANUTS end
@@ -2360,7 +2362,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     void pause() {
         if (!started || paused) return;
         paused = true;
-        SaveStates.lifecycle(4);
+        SaveStates.lifecycle(this, 4);
         Native.motionStop();
         if (padMotion != null) padMotion.pause();
         if (rumble != null) rumble.stopAll();
@@ -2371,7 +2373,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (!paused) return;
         paused = false;
         pausedView.setVisibility(View.GONE);
-        SaveStates.lifecycle(5);
+        SaveStates.lifecycle(this, 5);
         if (resumedNow) { Native.motionStart(); if (padMotion != null) padMotion.resume(); }
     }
 
@@ -2429,7 +2431,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         long ctlAt = controllersOpenAt; controllersOpenAt = 0;   // PEANUTS: back from the Controllers page the game menu opened: no pause, unless the page went to the background or it is long ago
         boolean fromControllers = ctlAt > 0 && android.os.SystemClock.elapsedRealtime() - ctlAt < CONTROLLERS_NO_PAUSE_MS && dev.peanuts.controllers.PadPrefs.pageLeftAt(this) < ctlAt;
         if (stopped && !paused && !fromControllers && Prefs.pauseOnReturn(this, titleId()) && !getIntent().getBooleanExtra("no_pause", false) && !dev.peanuts.local.LocalStart.active()) {   // PEANUTS: not in a local room (LocalStart)
-            paused = true; SaveStates.lifecycle(4);
+            paused = true; SaveStates.lifecycle(this, 4);
             if (!controls.editing()) pausedView.setVisibility(View.VISIBLE);   // the layout editor stays usable; its Done shows Paused (onEditEnd)
         }
         stopped = false;
@@ -2438,18 +2440,18 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         dev.peanuts.Companion.back(this);   // PEANUTS: the companion returns to the second display with the game (it left at onStop)
         // Another app took the audio focus for good while the game was away (AudioFocus): no gain would come, and the game stayed silent. Asked for again here
         if (audio != null && focus != null && focusState.askAgain()) {
-            if (requestFocus()) { Native.note("audio focus asked for again on the return: granted"); Native.audioFocus(false); }
+            if (requestFocus()) { Native.note("audio focus asked for again on the return: granted"); Native.audioFocus(this, false); }
             else Native.note("audio focus asked for again on the return: refused");
         }
         // PEANUTS: Play with other apps' sound (no focus): the sound on the return follows the audio mode as it is now, only a call still going on keeps it interrupted
-        if (audio != null && audioMode != null) Native.audioFocus(AudioFocus.interrupts(audio.getMode()));
-        SaveStates.lifecycle(2);
+        if (audio != null && audioMode != null) Native.audioFocus(this, AudioFocus.interrupts(audio.getMode()));
+        SaveStates.lifecycle(this, 2);
     }
     @Override protected void onResume() {
         super.onResume(); task = getTaskId();
         resumedNow = true;   // also before the start: start() can come after the first onResume (the readiness check), and hostSetup() then starts the sensors
         if (!started) return;
-        SaveStates.lifecycle(3);
+        SaveStates.lifecycle(this, 3);
         rotationWatch.resume();   // PEANUTS: told again, then every turn while resumed (#811: a half turn between the landscape sides changes no configuration)
         for (int id : pads) padSetup(id);   // the Controllers page may have changed a controller's setup while this screen was away
         if (rumble != null) rumble.reroute(pads);
@@ -2480,14 +2482,16 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         resumedNow = false;
         rotationWatch.pause();   // PEANUTS: #811
         if (controls != null) controls.releaseTimed();
-        if (started) { Native.motionStop(); if (padMotion != null) padMotion.pause(); SaveStates.lifecycle(0); }
+        if (started) { Native.motionStop(); if (padMotion != null) padMotion.pause(); SaveStates.lifecycle(this, 0); }
         if (started && !isChangingConfigurations() && controls != null) GameCapture.keepFrame(this, gameSurface, controls.pictureRect(), titleId());   // the layout editor's background
         super.onPause();
     }
     @Override protected void onStop() {
         if (usbPads != null && !isChangingConfigurations()) usbPads.away(true);   // 3DECKER-NX: a PlayStation controller read over USB is Android's again meanwhile
-        if (started) { stopped = true; if (!isChangingConfigurations()) hostInBackground = true; SaveStates.lifecycle(1); if (!Native.EVENTS.settle(HostEvents.STOP_MS)) Native.note("the pause for the background still waits for the graphics: it goes on by itself"); }
-        if (!isChangingConfigurations()) dev.peanuts.Companion.away();   // PEANUTS: Home or another app is in front: the companion's window leaves the second display (a Presentation outlives its activity's stop)
+        boolean mine = !started || Native.EVENTS.stops(this);   // 3DECKER-NX: not when a newer screen of the game is already in front (a quick return)
+        if (started) stopped = true;
+        if (started && mine) { if (!isChangingConfigurations()) hostInBackground = true; SaveStates.lifecycle(this, 1); if (!Native.EVENTS.settle(HostEvents.STOP_MS)) Native.note("the pause for the background still waits for the graphics: it goes on by itself"); }
+        if (mine && !isChangingConfigurations()) dev.peanuts.Companion.away();   // PEANUTS: Home or another app is in front: the companion's window leaves the second display (a Presentation outlives its activity's stop)
         super.onStop();
     }
     @Override public void onConfigurationChanged(Configuration c) {
@@ -2497,10 +2501,17 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (started) rotationWatch.now();   // PEANUTS: through RotationWatch, which tells the host only a change (#811)
     }
 
-    @Override public void surfaceCreated(SurfaceHolder h) { Native.setSurface(h.getSurface()); }
+    @Override public void surfaceCreated(SurfaceHolder h) { Native.EVENTS.windowCame(h); Native.setSurface(h.getSurface()); }
     // The replay letterboxes the game's 16:9 picture into the window (vka_present.c); TouchControls gives the host that rectangle (nxhost_touch_layout) with its own size
-    @Override public void surfaceChanged(SurfaceHolder h, int format, int w, int ht) { Native.setSurface(h.getSurface()); }
-    @Override public void surfaceDestroyed(SurfaceHolder h) { Native.setSurface(null); }
+    @Override public void surfaceChanged(SurfaceHolder h, int format, int w, int ht) { Native.EVENTS.windowCame(h); Native.setSurface(h.getSurface()); }
+    @Override public void surfaceDestroyed(SurfaceHolder h) { windowWent(h); }
+
+    /** 3DECKER-NX: this screen's window is let go before Android ends it; a newer screen's window (a quick return) is given to the game again at once */
+    private static void windowWent(SurfaceHolder h) {
+        Object other = Native.EVENTS.windowWent(h);
+        Native.setSurface(null);
+        if (other instanceof SurfaceHolder && ((SurfaceHolder) other).getSurface().isValid()) Native.setSurface(((SurfaceHolder) other).getSurface());
+    }
 
     private static boolean gamepad(int source) {
         return (source & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD || (source & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK

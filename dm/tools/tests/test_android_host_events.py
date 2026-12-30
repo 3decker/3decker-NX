@@ -49,13 +49,26 @@ class Launchers(unittest.TestCase):
                     self.assertNotRegex(re.sub(r'^\s*\*.*$', '', t, flags=re.M), r'(?<![\w.])Native\.(lifecycle|audioInterrupt)\(', f.name)
                 g = read(tree / J / 'GameActivity.java')
                 stop = g[g.index('    @Override protected void onStop()'):]
-                self.assertRegex(stop[:stop.index('\n    }')], r'lifecycle\(1\); if \(!Native\.EVENTS\.settle\(HostEvents\.STOP_MS\)\)')
+                self.assertRegex(stop[:stop.index('\n    }')], r'lifecycle\(this, 1\); if \(!Native\.EVENTS\.settle\(HostEvents\.STOP_MS\)\)')
                 self.assertIn('Native.EVENTS.settle(HostEvents.STOP_MS) ? Native.paused()', g)
+                # two screens at once (a quick return): every event, focus and window says whose it is, and only the newest screen's counts
+                self.assertNotRegex(g, r'(?:EVENTS|SaveStates)\.lifecycle\([0-6]\)' if name == 'Switch 1' else r'EVENTS\.lifecycle\([02-6]\)')
+                self.assertEqual(len(re.findall(r'Native\.audioFocus\((?!this, )', g)), 0)
+                self.assertRegex(g, r'private void hostSetup\(\) \{\n\s+Native\.EVENTS\.own\(this\);')
+                self.assertIn('boolean mine = !started || Native.EVENTS.stops(this);', stop[:stop.index('\n    }')])
+                self.assertRegex(g[g.index('protected void onDestroy()'):], r'if \(started && Native\.EVENTS\.gone\(this\)\) \{ hostInBackground = true; (?:SaveStates|Native\.EVENTS)\.lifecycle\(this, 1\); \}')
+                self.assertIn('if (started && mine) {', stop[:stop.index('\n    }')])
+                self.assertEqual((g.count('Native.EVENTS.windowCame(h); Native.setSurface(h.getSurface());'), g.count('Native.setSurface(null)'), g.count('Native.setSurface(')), (2, 1, 4))
+                self.assertIn('if (EVENTS.owns(screen)) EVENTS.post', read(tree / J / 'Native.java'))
+                # a tap that finds the screen away is said in the log, not passed over
+                self.assertRegex(read(tree / 'dm/host/android/input_android.c'), r'suspend_apply\("continued"\); if \(g_bg\) LOG\(')
                 # the player's Stop: the screen's own events first, then the game is asked
                 a = read(tree / J / 'ExitRequest.java')
                 self.assertLess(a.index('Native.EVENTS.settle('), a.index('Native.requestExit('))
                 self.assertIn('TIMEOUT_MS + HostEvents.SETTLE_MS + 2000', a)
         s = read(REPO / J / 'SaveStates.java')
+        self.assertIn('if (!Native.EVENTS.takes(screen, event)) return; if (busy) later.add(event);', s)
+        self.assertIn('&& (!started || Native.EVENTS.owns(this))', read(REPO / 's2' / J / 'GameActivity.java'))   # the old screen's end does not end the game under the new one
         for call in ('Native.stateSave(', 'Native.stateLoad('):   # a pause asked just before a state is written or read comes first
             i = s.index(call); self.assertIn('Native.EVENTS.settle(', s[i - 260:i])
 

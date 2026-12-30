@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Salir del juego y volver muy rápido varias veces seguidas ya no debería dejarlo en negro, sin sonido y sin responder al toque de continuar. En prueba.
+pt	Sair do jogo e voltar muito rápido várias vezes seguidas não deve mais deixá-lo preto, sem som e sem responder ao toque de continuar. Em teste.
+en	Leaving the game and coming back very quickly several times in a row should no longer leave it black, silent and deaf to the tap that continues. Being tested.
+source	HostEvents.own/takes/windowWent, GameActivity (both launchers); test_android_host_events.py

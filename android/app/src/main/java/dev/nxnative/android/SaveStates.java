@@ -107,7 +107,7 @@ final class SaveStates {
     }
 
     /** The screen's events to the host (GameActivity): while a state is written or read the game's threads are the host's, so a suspension waits for its end */
-    static void lifecycle(int event) { if (busy) later.add(event); else Native.EVENTS.lifecycle(event); }
+    static void lifecycle(Object screen, int event) { if (!Native.EVENTS.takes(screen, event)) return; if (busy) later.add(event); else Native.EVENTS.lifecycle(event); }
 
     /** A game's states, inside the app: they are of one installed build and take hundreds of MB */
     private static File dir(Context c, String id) { return new File(c.getFilesDir(), "states/" + id.replaceAll("[^0-9A-Za-z]", "")); }

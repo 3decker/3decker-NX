@@ -1,5 +1,6 @@
 package dev.nxnative.android;
 
+import java.lang.ref.WeakReference;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -22,6 +23,8 @@ final class HostEvents {
     private final LinkedBlockingQueue<Runnable> queue = new LinkedBlockingQueue<>();
     private final Thread thread;
     private volatile boolean paused;
+    /** The screen the running game belongs to now, and the window it draws in (weak: a screen that is gone is not kept) */
+    private WeakReference<Object> screen = new WeakReference<>(null), window = new WeakReference<>(null);
 
     HostEvents(IntConsumer host) {
         this.host = host;
@@ -42,6 +45,52 @@ final class HostEvents {
     void lifecycle(int event) {
         if (event == 4 || event == 5) paused = event == 4;
         post(() -> host.accept(event));
+    }
+
+    // ---- Two screens at once. A return in under a second or so (the app's icon) makes a new screen of the game while the old one is still going: Android gives the old one its
+    // onStop, its surface's end and the loss of the audio focus after the new one started. Passed on, they stopped the game under the new screen with nothing left to
+    // start it again, and took its picture and its sound: black and silent, and the tap on Paused did nothing. Only the newest screen speaks for the game ----
+
+    /** This screen has the running game from now on */
+    synchronized void own(Object s) { if (screen.get() != s) { screen = new WeakReference<>(s); passed = false; } }
+
+    /** Whether s speaks for the game: no newer screen took it over */
+    synchronized boolean owns(Object s) { Object o = screen.get(); return o == null || o == s; }
+
+    private boolean passed;   // an older screen's onStop came while this one had the game: not told to the host
+
+    /** A screen's onStop: whether it is for the host. One of an older screen is remembered: the newer one may go before it ever started (gone) */
+    synchronized boolean stops(Object s) { boolean mine = owns(s); passed = !mine; return mine; }
+
+    /**
+     * A screen's onDestroy: it has the game no more, so what an older screen still sends counts again. True when an older screen's onStop was passed over and this one, made
+     * and ended without an onStart (so with no onStop of its own), leaves nobody in front: the host has to be told, or the game ran on in the background
+     */
+    synchronized boolean gone(Object s) {
+        if (screen.get() != s) return false;
+        screen = new WeakReference<>(null);
+        boolean p = passed; passed = false;
+        return p;
+    }
+
+    /** Whether a screen's event is for the host: one that starts or resumes has the game; an onPause or onStop of a screen that another one replaced is over already */
+    boolean takes(Object s, int event) {
+        if (event == 2 || event == 3) own(s);
+        return event > 1 || owns(s);
+    }
+
+    /** An event of this screen, when it is for the host */
+    void lifecycle(Object s, int event) { if (takes(s, event)) lifecycle(event); }
+
+    /** This window came: the game draws in it */
+    synchronized void windowCame(Object w) { window = new WeakReference<>(w); }
+
+    /** This window goes: the newer one the game keeps, null when there is none */
+    synchronized Object windowWent(Object w) {
+        Object o = window.get();
+        if (o != null && o != w) return o;
+        window = new WeakReference<>(null);
+        return null;
     }
 
     /** Another call to the host whose place among the events matters */

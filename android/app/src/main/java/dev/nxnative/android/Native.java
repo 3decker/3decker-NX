@@ -112,7 +112,8 @@ public final class Native {
     static native void lifecycle(int event);
     /** The screen's events, in order and off the main thread; only the host's own calls go past it */
     static final HostEvents EVENTS = new HostEvents(Native::lifecycle);
-    static void audioFocus(boolean lost) { EVENTS.post(() -> audioInterrupt(lost)); }
+    /** The audio focus as this screen has it; one that a newer screen replaced lost it to that one, not to another app */
+    static void audioFocus(Object screen, boolean lost) { if (EVENTS.owns(screen)) EVENTS.post(() -> audioInterrupt(lost)); }
     /** 3DECKER-NX: before this process is ended: waits (3 s at most) for the shader cache's save that the pause or the background started, which goes on on its own thread */
     public static void saved() { EVENTS.settle(HostEvents.SETTLE_MS); try { lifecycle(6); } catch (LinkageError e) { /* the host was never loaded: nothing to save */ } }
 

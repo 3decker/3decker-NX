@@ -94,11 +94,11 @@ class ResumedBeforeStart(unittest.TestCase):
     def test_host_setup_tells_the_host_it_is_resumed(self):
         t = (SRC / 'GameActivity.java').read_text()
         on_resume = t[t.index('protected void onResume()'):]
-        self.assertLess(on_resume.index('if (!started) return;'), on_resume.index('Native.EVENTS.lifecycle(3)'), 'onResume no longer returns before lifecycle(3): this test is out of date')
+        self.assertLess(on_resume.index('if (!started) return;'), on_resume.index('Native.EVENTS.lifecycle(this, 3)'), 'onResume no longer returns before lifecycle(3): this test is out of date')
         setup = t[t.index('private void hostSetup()'):]
         setup = setup[:setup.index('\n    }\n')]
-        self.assertIn('if (resumedNow) Native.EVENTS.lifecycle(3);', setup)
-        self.assertLess(setup.index('if (resumedNow) Native.EVENTS.lifecycle(3);'), setup.index('Native.motionStart()'))
+        self.assertIn('if (resumedNow) Native.EVENTS.lifecycle(this, 3);', setup)
+        self.assertLess(setup.index('if (resumedNow) Native.EVENTS.lifecycle(this, 3);'), setup.index('Native.motionStart()'))
 
     def test_continue_gives_focus_only_when_resumed(self):   # the host rule the fix relies on
         t = (REPO / 'dm/host/android/input_android.c').read_text()

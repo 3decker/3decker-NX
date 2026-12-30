@@ -5178,6 +5178,23 @@
    "area": "app"
   },
   {
+   "id": "2.0.7-volver-rapido-al-juego",
+   "version": "2.0.7",
+   "date": "2026-12-29",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Salir del juego y volver muy rápido varias veces seguidas ya no debería dejarlo en negro, sin sonido y sin responder al toque de continuar. En prueba.",
+    "pt": "Sair do jogo e voltar muito rápido várias vezes seguidas não deve mais deixá-lo preto, sem som e sem responder ao toque de continuar. Em teste.",
+    "en": "Leaving the game and coming back very quickly several times in a row should no longer leave it black, silent and deaf to the tap that continues. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.7-trucos-juegos-32-bits",
    "version": "2.0.7",
    "date": "2026-12-29",
