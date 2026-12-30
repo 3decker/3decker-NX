@@ -1,5 +1,25 @@
 # Changelog de 3decker-NX
 
+## 2.0.8 (2026-12-30)
+
+**Resumen:** movimiento por cable para mandos de PS4 y PS5, apagado de fábrica y sin probar con un mando, la página de Controles y la biblioteca en tu idioma, quitar una segunda copia de un juego sin perder la primera y un cambio para LEGO Star Wars: The Skywalker Saga, que se veía blanco, en prueba.
+
+### Nuevo (en prueba: cuéntanos)
+- **Movimiento por cable** para mandos de PS4 y PS5, en juegos de Switch 1 y Switch 2. Viene apagado hasta que lo actives: conecta el mando con su cable USB y entra en **Controles**. **No lo hemos probado con un mando:** si lo usas, cuéntanos cuál tienes y si funciona. Si el mando deja de responder, apaga la opción y conéctalo otra vez. Prueba antes por Bluetooth: en algunos equipos ya da el movimiento.
+- **Página de Controles:** sus líneas en el idioma de la app, cada mando con su nombre y botones que se leen mejor. Lo que tenías configurado se conserva.
+
+### Problemas (en prueba)
+- **LEGO Star Wars: The Skywalker Saga:** los personajes y los objetos ya no deberían verse blancos o demasiado brillantes. No tenemos el juego y no lo hemos ejecutado con el cambio. En algunos teléfonos Mali puede seguir igual.
+- **The Legend of Zelda: Ocarina of Time (Switch 2):** barras negras o verdes, globos de texto que faltan o el mundo en blanco tras unos minutos. La app ya solo mueve una imagen en la memoria cuando nada la está usando. No tenemos el juego en nuestro teléfono y no lo hemos ejecutado.
+- **Juegos de Switch 2:** al arrancar, una parte del motor podía quedarse sin avisar a Android de que trabaja para el juego. No sabemos si notarás el cambio.
+- **Un juego preparado en una versión que la app no admite:** si se cierra, el aviso debería decir qué versión añadir. Solo lo hemos probado en un PC.
+- **Una segunda copia de un juego:** si la agregas y luego la quitas de la lista, la primera debería volver lista, sin prepararla otra vez. No se borra ningún archivo.
+- **Biblioteca y Preparar:** varias líneas que salían en inglés ahora salen en el idioma de la app.
+
+Ningún juego necesita prepararse otra vez. El resto está en la app, en el historial de cada juego y de la app.
+
+**Probado en un Galaxy Z Fold 6:** Super Mario Odyssey y Mario Kart World: jugar (una copa entera, unos 20 minutos, en Mario Kart World), guardar, salir y volver a abrir, sin cierres. También quitar una segunda copia de un juego (Captain Toad y Mario Kart World) y la página de Controles, con un mando simulado y en español. Mortal Kombat 1 abre bien, pero no se jugó un combate. Los demás juegos no se volvieron a probar en esta versión. No tenemos la mayoría de los juegos de la lista de problemas, ni un teléfono Mali o Xclipse: por eso están en prueba. Legacy y Mali no se probaron.
+
 ## 2.0.7 (2026-12-30)
 
 **Resumen:** aviso de almacenamiento casi lleno, elegir qué copia importar, menos memoria al preparar los sombreadores, salir de un juego sin que la app se congele, trucos en juegos de 32 bits y volver muy rápido al juego sin que quede en negro, en prueba.

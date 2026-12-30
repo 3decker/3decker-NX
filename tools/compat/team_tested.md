@@ -4,6 +4,8 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| Super Mario Odyssey | Switch | as the game is set | Almost ten minutes at 60 fps with a clean picture; saved, left and opened again with no closes, with a test build of 2.0.8 | 2.0.8 |
+| Mario Kart World | Switch 2 | as the game is set | A whole cup, about 20 minutes, with no wrong textures and no closes, with a test build of 2.0.8 | 2.0.8 |
 | Super Mario Odyssey, Breath of the Wild, Luigi's Mansion 2 HD, New Super Mario Bros. U Deluxe | Switch | as each game is set | They play with a good picture and no crashes; Odyssey closed many times while saving and its save stayed whole, with a test build of 2.0.7 | 2.0.7 |
 | Mario Kart World | Switch 2 | as the game is set | A whole race at 25 fps on average with a clean picture; ten closes around a save left it whole, with a test build of 2.0.7 | 2.0.7 |
 | Super Mario Odyssey, Breath of the Wild | Switch | as each game is set | Played, saved, left and opened again with no closes (about 20 minutes in a row in Breath of the Wild), with a test build of 2.0.6 | 2.0.6 |
