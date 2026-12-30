@@ -1,0 +1,8 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	La app te avisa si no puede ver la actualización o el DLC que está junto al juego. Pasa cuando agregas un .nup sin dar acceso a todos los archivos; el aviso trae el botón para permitirlo.
+pt	O app avisa se não consegue ver a atualização ou a DLC que está junto do jogo. Acontece quando você adiciona um .nup sem dar acesso a todos os arquivos; o aviso traz o botão para permitir.
+en	The app tells you when it cannot see the update or DLC beside the game. This happens when you add a .nup without allowing All files access; the notice has the button to allow it.

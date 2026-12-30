@@ -1726,6 +1726,7 @@
     <string name="tdx_switch1_title">這是 Switch 1 遊戲</string>
     <string name="tdx_switch1_body">%1$s 是 Nintendo Switch 1 遊戲（%2$s）。Switch 1 遊戲在本應用程式的 Switch 1 部分執行，有專屬設定檔和 32 位元支援：請在那裡新增。如果新增到這裡，很可能無法完成準備或無法啟動。</string>
     <string name="tdx_switch1_folder">以下 Switch 1 遊戲未新增到這裡：%1$s。請在本應用程式的 Switch 1 部分新增。</string>
+    <string name="tdx_nup_beside_unseen">沒有「所有檔案存取權」時，本應用程式只能看到你選擇的檔案。如果此遊戲的更新或 DLC 是同一資料夾中的單獨 .nup，請開啟權限後返回：遊戲會連同它們一起新增。選擇「暫不」則只新增遊戲本身。</string>
     <string name="tdx_switch1_go">新增到 Switch 1</string>
     <string name="tdx_add_here">仍新增到這裡</string>
     <string name="tdx_untested_title">未經測試的遊戲</string>
