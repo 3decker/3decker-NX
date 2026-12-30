@@ -154,6 +154,16 @@ class Source(unittest.TestCase):
         self.assertIn('static final int THANKS_MAX = 500;', (J / 'Opinion.java').read_text(encoding='utf-8'))
         self.assertNotIn('LIMITS', js)
 
+    def test_the_test_app_closes_the_thanks_without_sending(self):
+        """Wishes' Close: only in the test app (BuildConfig.NX_TEST), it makes and sends no thank-you and the window does not come back by itself"""
+        w = (J / 'Wishes.java').read_text(encoding='utf-8')
+        self.assertEqual(w.count('"Close"'), 1)
+        at = w.index('if (BuildConfig.NX_TEST && count) sh.setNegativeButton("Close"')
+        close = w[at:w.index('\n        });', at)]
+        self.assertIn('putBoolean(TEST_CLOSED, true)', close)
+        self.assertNotRegex(close, r'\b(thank|send)\(')
+        self.assertIn('if (BuildConfig.NX_TEST && Prefs.of(a).getBoolean(TEST_CLOSED, false)) return NOT_DUE;', w)
+
 
 if __name__ == '__main__':
     unittest.main()

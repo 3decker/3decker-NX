@@ -12,7 +12,7 @@ import dev.peanuts.ui.Season;
  * installation once: the window says so, and what is sent is a random number made for this only, the app's version and the comment, if one was written (POST /thanks,
  * tools/reports/worker/thanks.js). GitHub's downloads count each update again, so they do not say how many use the app. When it cannot be sent, the window closes all the
  * same and the app tries again at a later start, with the same number, so it still counts once. Who has thanked sees the next seasons' wishes as a plain window:
- * nothing is sent. It waits until Home is free, as the opinion window does; only the tutorial's window (TutorialTip) follows it in that start.
+ * nothing is sent. The test app (BuildConfig.NX_TEST) also has a Close button there, which sends nothing. It waits until Home is free, as the opinion window does; only the tutorial's window (TutorialTip) follows it in that start.
  */
 final class Wishes {
     private Wishes() {}
@@ -33,8 +33,11 @@ final class Wishes {
 
     private static boolean thanked(MainActivity a) { return URL.isEmpty() || Prefs.of(a).contains(ID); }
 
+    private static final String TEST_CLOSED = "wishes_test_closed";   // the test app only: closed with Close, nothing sent
+
     private static int due(MainActivity a) {
         if (!dev.peanuts.PeanutsPrefs.setupDone(a)) return NOT_DUE;
+        if (BuildConfig.NX_TEST && Prefs.of(a).getBoolean(TEST_CLOSED, false)) return NOT_DUE;
         LocalDate d = LocalDate.now();
         int w = Season.wishes(d.getMonthValue(), d.getDayOfMonth());
         if (!thanked(a)) return w;
@@ -45,7 +48,7 @@ final class Wishes {
     static void again(MainActivity a) {
         if (waiting != null) MAIN.removeCallbacks(waiting);
         waiting = null;
-        if (BuildConfig.NX_TEST && new java.io.File(a.getExternalFilesDir(null), "thanks-again").delete()) Prefs.of(a).edit().remove(ID).commit();   // the test app only: the window once more
+        if (BuildConfig.NX_TEST && new java.io.File(a.getExternalFilesDir(null), "thanks-again").delete()) Prefs.of(a).edit().remove(ID).remove(TEST_CLOSED).commit();   // the test app only: the window once more
         send(a);
         if (due(a) == NOT_DUE || FollowUp.windowShown()) return;
         MAIN.postDelayed(waiting = () -> {
@@ -103,6 +106,10 @@ final class Wishes {
             if (!count) return;
             thank(a);
             send(a);
+        });
+        if (BuildConfig.NX_TEST && count) sh.setNegativeButton("Close", (x, b) -> {   // the test app only: no thank-you is made or sent, and the window does not come back (thanks-again brings it)
+            Prefs.of(a).edit().putBoolean(TEST_CLOSED, true).apply();
+            typed = "";
         });
         sh.setOnDismissListener(x -> {
             if (open != a || a.isChangingConfigurations()) return;   // resume shows it again
