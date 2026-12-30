@@ -334,6 +334,9 @@ nxnative contributors)
 Engine and module fixes of the Switch 2 module from Asterwake 2.0 by Link-248, GPL-3.0: d51837f89 (vka_bind.c), c497853ef (crash.c, lse_unaligned.h), 93a2f05fc (hle.c),
 fca09b548 (entry.S), ab2f2a711 (vka_mem.c), bee145c44 (nro_collect.py, decomp.py; which game packs its modules how comes from nxnative, https://github.com/seedds/nxnative,
 MIT, Copyright (c) 2026 seedds), 026e7ead8 (hle_oe.c and the launcher's Nacp, Nup, Nsp, DumpLayout), a part of 4a57e3b39 (Pack, Profile, Job, pack_android.py), all under s2/
+The Switch 2 engine's images moved between memory blocks only when the GPU work before is done, each texture slot following its image
+(s2/dm/gfx/vk_android/vka_tex.c, test_vka_texture_replay.py): from Asterwake 99f62c302 (pull request 109) by Kevin Hester (geeksville), GPL-3.0,
+with Link-248's corrections
 Five Vulkan fixes in s2/dm/gfx from Peanuts Native's open pull requests #3091 by ZahakJ (vka_devalloc.h), #3134 by TristanAdams03,
 #3230 by aidencantcode, #3555 and #3660 by Filip722 (GPL-3.0-or-later)
 Switch 2 game profiles in s2/dm/games: 17 from Cherry Native cherry-v1.2.0-352 (GPL-3.0, by skoghostz), which took

@@ -1316,6 +1316,168 @@ int main(void) {
 }
 """)
 
+    def drain_fixture(self, operations):
+        code = r"""
+#include <assert.h>
+#include <stdatomic.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "vka_texlimit.h"
+#include "vka_poolslot.h"
+#define MB (1ull << 20)
+#define VK_MAX_MEMORY_TYPES 32
+#define VK_NULL_HANDLE NULL
+typedef const void *VkImageView;
+typedef struct view_ent { struct view_ent *next; VkImageView v; int f; } view_ent;
+typedef int VkCommandBuffer;
+typedef int VkImage;
+typedef struct { void *blk; int z; } vka_imem;
+typedef struct { vka_imem m; int gpu_owned, nkids, refs, smap_n, is_video, holds;
+                 uint64_t pfb_frame, last_frame, last_fence, first_fence, bytes, serial; view_ent *views; const void *pool;
+                 VkImage img; uint32_t usage, aspect, w, h, depth, levels, layers; } vka_img;
+#define VKA_SMAP_IM vka_img
+#include "vka_smap.h"
+static vkps g_sv[3];
+static int g_set = 1;
+static void move_slot(int b, uint32_t id, VkImageView view, uint64_t serial) {
+    assert(vkps_put(&g_sv[b], id, view, serial, NULL));
+}
+typedef struct { uint32_t runs, type; uint64_t used, room; int spare; } vka_imem_blkinfo;
+static vktl_load g_img_load;
+static _Atomic uint64_t g_stage_until;
+static uint64_t g_load_end_ns, now = 1, fence = 9, done = 7, g_img_bytes, g_img_evict_b, g_img_evict_n;
+static int g_slots_incomplete, g_nlive = 2, moves, fit, switch_on = 1;
+static _Atomic int g_tgen;
+static vka_img *g_live[10];
+static int attempts;
+static struct { int cap, drain_freed; } g_img_saver;
+static int strong;
+#define VKA_ENV(k, d) (!strcmp(k, "DM_VK_RAM_SAVER") ? strong : strcmp(k, "DM_VK_IMG_LOAD_DRAIN") ? (d) : switch_on)
+#define now_ns() now
+#define vka_rp_prep_fence() fence
+#define vka_done() done
+static uint64_t vka_imem_returns(uint64_t *p, uint64_t *i) { if (p) *p = 0; if (i) *i = 0; return 0; }
+static uint64_t slack_bytes = 16*MB, used = 5*MB;
+#define vka_imem_slack() slack_bytes
+#define vka_imem_blk_info(m, b) (*(b) = (vka_imem_blkinfo){2, 0, used, 8*MB-used})
+#define img_keep_frames_env() 300
+#define dm_movie_playing() 0
+#define img_movable(im) (!(im)->holds)
+#define img_unmovable(im) 0
+#define MV_NWHY 1
+static const char *g_mv_why[] = {"held"};
+#define redirty_id(...) abort()
+#define redirty_ids(...) abort()
+#define prune_ids_gather(...) 0
+#define VLOGQ(...) ((void)0)
+"""
+        code += section("typedef struct { vka_img *im; uint64_t last;", "} prune_ent;") + "} prune_ent;\n"
+        code += section("typedef struct { uint32_t k, id; } rd_pair;", "static int rdp_cmp")
+        code += section("typedef struct { const void *blk; vka_img *im;", "// Whether an image may")
+        code += section("static int drain_view(drain_slots *slots, uint64_t serial, VkImageView old, VkImageView replacement) {", "// DM_VK_POOL_HANDLES_LOG")
+        code += section("static int drain_slots_ok(", "// At submission start under")
+        code += section("static void stage_update(", "static vktl_load g_img_load;")
+        return code + operations + section("static int load_drain_tick(", "static void vka_tex_prune_locked(void) {")
+
+    def test_ordinary_drain(self):
+        code = self.drain_fixture(r"""
+static int evicted, avoided, block, made, failed, freed, barriers, handles[4], pack, finished, changed_size;
+enum { VKA_PACK_CANCEL, VKA_PACK_LOAD, VKA_PACK_IDLE };
+#define vka_imem_plan(src, plan, n) (assert(pack && (n) == 2), (plan)[0].blk = (plan)[1].blk = &pack, ++attempts)
+#define vka_imem_finish(src, plan, n, how) (finished = (how))
+#define vka_barrier(cb) (++barriers)
+#define vka_imem_avoid(a, n) (avoided = (n))
+#define img_evict_(...) (++evicted)
+#define VIEWS(im) ((im)->views)
+typedef struct { uint64_t size; } VkMemoryRequirements;
+typedef struct { uint32_t aspect, level, base, layers; } VkImageSubresourceLayers;
+typedef struct { VkImageSubresourceLayers src; int a[3]; VkImageSubresourceLayers dst; int b[3]; uint32_t extent[3]; } VkImageCopy;
+#define image_create_handle(im, out) (assert((im)->usage == 7), *(out) = ++made, 0)
+#define vka_imem_bind_move(img, plan) (assert(!avoided && (plan)->blk == &pack), 1)
+#define vka_mem_type(...) 0
+#define vka_imem_bind_kind(img, mt, mr, kind, out) (assert(avoided && !changed_size), (out)->blk = &block, 0)
+#define image_create_view(n, fmt, t, asp, l, nl, a, na, swz, out) (assert((n)->usage == 7), *(out) = &handles[fmt], (fmt) == failed)
+#define vka_img_barrier(...) ((void)0)
+#define vka_fence_last() (fence + 2)
+#define img_let(n, f) (assert((f) == (pack ? fence : fence + 3)), free(n))
+#define img_kids_to(im, n) ((void)0)
+static void requirements(int dev, VkImage img, VkMemoryRequirements *mr) { mr->size = MB + changed_size; }
+static void copy(int cb, VkImage old, int l, VkImage dst, int r, uint32_t count, VkImageCopy *c) {
+    assert(dst != old && count == 2 && c[1].src.layers == 6 && c[1].extent[0] == 32);
+    moves++;
+}
+#define VK_IMAGE_LAYOUT_GENERAL 1
+static struct { int dev; } V;
+static struct { typeof(&requirements) vkGetImageMemoryRequirements; typeof(&copy) vkCmdCopyImage; } vk = {requirements, copy};
+static void img_destroy(vka_img *n) {
+    assert(n->m.blk == (pack || changed_size ? NULL : &block));
+    while (n->views) { view_ent *v = n->views; n->views = v->next; free(v); freed++; }
+    free(n);
+}
+""" + section("static vka_img *move_create(", "static int g_slots_incomplete;") +
+            section("static int img_move(", "// Follow the cache's load edges"))
+        run_fixture(code + r"""
+int main(void) {
+    // An ordinary, more than half empty block with two live images.
+    vka_img a = {.m.blk=&a, .bytes=MB, .gpu_owned=1, .usage=7, .levels=2, .layers=6, .w=64}, b = a;
+    g_live[0] = &a; g_live[1] = &b;
+    g_img_bytes = used = 2*MB; slack_bytes = 300*MB;
+    done = 10; fence = 12; img_drain_blocks(1, 1);   // 11 parked whole, 12 went first
+    fence = 11; img_drain_blocks(60, 1); assert(!moves && !evicted);
+    done = 12; fence = 13; img_drain_blocks(61, 1); assert(moves == 2 && !avoided);
+    done = 13; fence = 14; img_drain_blocks(121, 1); assert(moves == 4);
+    done = 14; fence = 15; g_slots_incomplete = 1;
+    img_drain_blocks(182, 1); assert(moves == 4);
+    // Timeout still frees a block consisting entirely of cold CPU images.
+    a.gpu_owned = b.gpu_owned = 0; a.last_frame = b.last_frame = 1;
+    img_drain_blocks(600, 1);
+    assert(moves == 4 && evicted == 2 && !avoided && !attempts && g_tgen == 2);
+
+    // A foreign view keeps the whole mixed block, including the cold image.
+    g_slots_incomplete = 0; b.gpu_owned = 1; b.serial = 42;
+    view_ent v = {.v=&b, .f=2}, unused = {&v, &evicted, 3}, first = {&unused, &block, 1}; b.views = &first;
+    vkps_put(&g_sv[0], 3, &block, 42, NULL);
+    vkps_put(&g_sv[0], 7, &b, 42, NULL);
+    vkps_put(&g_sv[0], 32767, &b, 42, NULL);
+    vkps_put(&g_sv[2], 9, &b, 17, NULL);
+    img_drain_blocks(660, 1); assert(moves == 4 && evicted == 2);
+    vkps_put(&g_sv[2], 9, &b, 42, NULL);
+    vkps_put(&g_sv[0], 5, &b, 17, NULL);
+    img_drain_blocks(720, 1); assert(moves == 4 && evicted == 2);
+    vkps_put(&g_sv[0], 5, &a, 17, NULL);   // unrelated handle
+    // A failed second view leaves the old views intact, with no copy or descriptor write.
+    int old = b.img; a.gpu_owned = 1; failed = 2;
+    img_drain_blocks(780, 1);
+    assert(moves == 5 && freed == 1 && b.img == old && b.views == &first && g_sv[0].e[3].v == &block && g_sv[2].e[9].v == &b);
+    failed = 0;
+    img_drain_blocks(840, 1); assert(moves == 7 && evicted == 2 && b.first_fence == 15 && b.last_fence == 15);
+    assert(b.views->v == &handles[1] && b.views->next->v == &handles[2] && !b.views->next->next);
+    assert(g_sv[0].e[3].v == &handles[1] && g_sv[0].e[5].v == &a);
+    assert(g_sv[0].e[7].v == &handles[2] && g_sv[2].e[9].v == &handles[2]);
+    assert(g_sv[0].e[32767].v == &handles[2] && g_img_bytes == 2*MB);
+    assert(barriers == 4 && g_tgen == barriers);
+    changed_size = 1; img_drain_blocks(900, 1); changed_size = 0;
+    assert(moves == 7 && g_img_bytes == 2*MB && g_tgen == barriers && !avoided);
+    free(b.views->next); free(b.views);
+
+    // A load pass must still reserve both images, including the unused view.
+    slack_bytes = 40*MB; b.views = &first; pack = 1; g_img_load.on = 1;
+    vkps_put(&g_sv[0], 3, &block, 42, NULL);
+    vkps_put(&g_sv[0], 7, &b, 42, NULL);
+    vkps_put(&g_sv[0], 32767, &b, 42, NULL);
+    vkps_put(&g_sv[2], 9, &b, 42, NULL);
+    failed = 3; finished = -1;
+    img_drain_blocks(910, 1);
+    assert(attempts == 1 && finished == VKA_PACK_CANCEL && moves == 7 && b.views == &first && g_sv[0].e[3].v == &block);
+    failed = 0; img_drain_blocks(925, 1);
+    assert(attempts == 2 && finished == VKA_PACK_LOAD && moves == 9 && a.m.blk == &pack && b.m.blk == &pack);
+    assert(b.views->next->v == &handles[3] && g_sv[0].e[3].v == &handles[1] && g_sv[2].e[9].v == &handles[2]);
+    free(b.views->next->next); free(b.views->next); free(b.views);
+    vkps_free(&g_sv[0]); vkps_free(&g_sv[2]);
+}
+""")
+
     def test_load_drain(self):
         code = r"""
 #include <assert.h>
@@ -1356,7 +1518,8 @@ static uint64_t slack_bytes = 16*MB, used = 5*MB;
 #define MV_NWHY 1
 static const char *g_mv_why[] = {"held"};
 #define load_reserve(e, n, dst, budget, stats, idle) (++attempts, assert((n) == 2), (dst)[0] = (e)[0].im, (dst)[1] = (e)[1].im, fit)
-#define img_move(im, cb, dst) (assert((im) == (dst)), ++moves)
+#define img_move(im, cb, dst, slots) (assert((im) == (dst)), ++moves)
+#define drain_slots_ok(...) 1
 #define img_evict_(...) abort()
 #define redirty_id(...) abort()
 #define redirty_ids(...) abort()
