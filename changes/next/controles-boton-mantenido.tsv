@@ -1,0 +1,9 @@
+games	-
+area	controles
+kind	arreglo
+status	en prueba
+tier	todas
+es	Mantener pulsado el botón que cierra un menú ya no debería dejarlo pulsado dentro del juego. En prueba.
+pt	Manter pressionado o botão que fecha um menu não deve mais deixá-lo pressionado dentro do jogo. Em teste.
+en	Holding the button that closes a menu should no longer leave it pressed inside the game. Being tested.
+source	peanuts-native #4176; test_held_key_menu.py

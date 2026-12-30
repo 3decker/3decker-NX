@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "2.1.1",
+   "date": "-"
+  },
+  {
    "version": "2.1.0",
    "date": "2026-12-30"
   },
@@ -4621,8 +4625,8 @@
  },
  "entries": [
   {
-   "id": "next-partida-ilegible",
-   "version": "next",
+   "id": "2.1.1-partida-ilegible",
+   "version": "2.1.1",
    "date": "-",
    "games": [],
    "kind": "arreglo",
@@ -4636,6 +4640,97 @@
     "en": "If the phone cannot read a save's folder for a moment, the app should no longer take it for an empty one while it finishes a restore, copies it or backs it up: it stops and goes on the next time. Being tested."
    },
    "area": "partidas"
+  },
+  {
+   "id": "2.1.1-controles-un-joycon",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos que solo aceptan un Joy-Con suelto deberían reconocer tu mando también en modo consola. En prueba.",
+    "pt": "Os jogos que só aceitam um Joy-Con avulso devem reconhecer seu controle também no modo TV. Em teste.",
+    "en": "Games that only take a single Joy-Con should recognize your controller in console mode too. Being tested."
+   },
+   "area": "controles"
+  },
+  {
+   "id": "2.1.1-controles-teclado-espera",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El resto del juego ya no debería quedarse esperando mientras escribes en el teclado en pantalla. En prueba.",
+    "pt": "O resto do jogo não deve mais ficar esperando enquanto você digita no teclado na tela. Em teste.",
+    "en": "The rest of the game should no longer wait while you type on the on-screen keyboard. Being tested."
+   },
+   "area": "controles"
+  },
+  {
+   "id": "2.1.1-controles-tactil-modo",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La pantalla táctil debería volver a funcionar al pasar de modo consola a modo portátil. En prueba.",
+    "pt": "A tela sensível ao toque deve voltar a funcionar ao passar do modo TV para o modo portátil. Em teste.",
+    "en": "The touch screen should work again after changing from console mode to handheld mode. Being tested."
+   },
+   "area": "controles"
+  },
+  {
+   "id": "2.1.1-controles-mando-desconectado",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un mando que se desconecta con un botón pulsado ya no debería volver a aparecer como jugador al abrir un menú. En prueba.",
+    "pt": "Um controle desconectado com um botão pressionado não deve mais voltar a aparecer como jogador ao abrir um menu. Em teste.",
+    "en": "A controller unplugged with a button held should no longer come back as a player when a menu opens. Being tested."
+   },
+   "area": "controles"
+  },
+  {
+   "id": "2.1.1-controles-boton-mantenido",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Mantener pulsado el botón que cierra un menú ya no debería dejarlo pulsado dentro del juego. En prueba.",
+    "pt": "Manter pressionado o botão que fecha um menu não deve mais deixá-lo pressionado dentro do jogo. Em teste.",
+    "en": "Holding the button that closes a menu should no longer leave it pressed inside the game. Being tested."
+   },
+   "area": "controles"
   },
   {
    "id": "2.1.0-volver-rapido-segunda-pantalla",

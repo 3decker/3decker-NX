@@ -1,0 +1,9 @@
+games	*switch1
+area	controles
+kind	arreglo
+status	en prueba
+tier	todas
+es	La pantalla táctil debería volver a funcionar al pasar de modo consola a modo portátil. En prueba.
+pt	A tela sensível ao toque deve voltar a funcionar ao passar do modo TV para o modo portátil. Em teste.
+en	The touch screen should work again after changing from console mode to handheld mode. Being tested.
+source	peanuts-native #4174; test_touch_after_mode_switch.py
