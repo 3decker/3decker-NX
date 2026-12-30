@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "2.0.8",
-   "date": "-"
+   "date": "2026-12-30"
   },
   {
    "version": "2.0.7",
@@ -4619,7 +4619,7 @@
   {
    "id": "2.0.8-zelda-ocarina-imagen-al-mover-memoria",
    "version": "2.0.8",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [
     "0400486024DEC000"
    ],
@@ -4637,7 +4637,7 @@
   {
    "id": "2.0.8-version-sin-soporte-aviso",
    "version": "2.0.8",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4654,7 +4654,7 @@
   {
    "id": "2.0.8-textos-biblioteca-preparar-traducidos",
    "version": "2.0.8",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4671,7 +4671,7 @@
   {
    "id": "2.0.8-switch2-hilos-sesion-rendimiento",
    "version": "2.0.8",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4688,7 +4688,7 @@
   {
    "id": "2.0.8-segunda-copia-sigue-listo",
    "version": "2.0.8",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4705,7 +4705,7 @@
   {
    "id": "2.0.8-movimiento-cable-ps4-ps5",
    "version": "2.0.8",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "controles",
    "status": "en prueba",
@@ -4722,7 +4722,7 @@
   {
    "id": "2.0.8-mandos-textos-traducidos",
    "version": "2.0.8",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "controles",
    "status": "arreglado",
@@ -4739,7 +4739,7 @@
   {
    "id": "2.0.8-mando-nombre-propio",
    "version": "2.0.8",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "controles",
    "status": "en prueba",
@@ -4756,7 +4756,7 @@
   {
    "id": "2.0.8-lego-skywalker-blanco",
    "version": "2.0.8",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [
     "010042D00D900000"
    ],
@@ -4775,7 +4775,7 @@
   {
    "id": "2.0.8-botones-letra-mas-gruesa",
    "version": "2.0.8",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "controles",
    "status": "en prueba",

@@ -1274,8 +1274,7 @@ body:
         - "2.0.8 (the newest)"
         - "2.0.7"
         - "2.0.6"
-        - "2.0.5"
-        - "2.0.4 or older"
+        - "2.0.5 or older"
         - "A test or development build (say which in \"Anything else\")"
     validations:
       required: true
