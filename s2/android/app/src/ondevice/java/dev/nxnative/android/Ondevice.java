@@ -621,6 +621,12 @@ final class Ondevice {
         return facts;
     }
 
+    /** 3DECKER-NX: whether this job stopped, for Import pack… in its place (ImportOverJob.stopped) */
+    static boolean stopped(Context c, Job j) {
+        String f = j.file.getPath();
+        return ImportOverJob.stopped(j.state(), j.reason(), f.equals(PackService.active(c)), PackService.queued(c).contains(f), j.gpuPhase());
+    }
+
     /** Whether a folder or .nup is a dump Prepare can start from: an update, or a base game with its code and RomFS (Pack.isDump; DumpCheck checks it fully) */
     static boolean isDump(File dir) { return Pack.isDump(dir); }
     static void resume(MainActivity a) {
@@ -761,7 +767,7 @@ final class Ondevice {
         final TextView head, title, status, detail, tile;
         ComputeProgress compute;
         final ProgressBar bar;
-        final Button go, goOn, anyway, update, skip, report;
+        final Button go, goOn, anyway, update, skip, importPack, report;
         final Ui.Details why;   // a failed job's technical part (the tool's error, the folders, the logs), closed by default
         final Ui.Action play;
         final View more;
@@ -836,6 +842,16 @@ final class Ondevice {
             skip = Ui.button(a, PrepareText.SKIP_SHADERS(), Ui.Kind.SOFT, v -> { if (canSkip(job)) skipShaders(job); });
             skip.setVisibility(View.GONE);
             Ui.add(card, skip, 8);
+            // 3DECKER-NX: a pack made elsewhere in place of a job that stopped (canImport)
+            importPack = Ui.button(a, Tx.s(R.string.common_import_pack), Ui.Kind.SOFT, v -> {
+                Job j = job;
+                if (j == null || !canImport(j)) return;
+                closeSheet();
+                Game g = listedGame(j);
+                PackUi.importPick(a, g != null ? g : new Game(j.titleId(), j.name(), j.dump().getPath(), j.pack().getPath()));
+            });
+            importPack.setVisibility(View.GONE);
+            Ui.add(card, importPack, 8);
             // a failed job that this app build cannot finish (PrepareText.FIX_UPDATE): the release app's updater, where it has one
             update = Ui.button(a, Tx.s(R.string.common_check_for_updates), Ui.Kind.SOFT, v -> Updater.checkNow(a));
             update.setVisibility(View.GONE);
@@ -981,8 +997,10 @@ final class Ondevice {
         }
 
         void load() {
+            if (ImportOverJob.working()) return;   // 3DECKER-NX: its file is aside for a moment
             String active = PackService.active(a);
             File f = active == null ? Job.remembered(a) : new File(active);
+            if (f != null) ImportOverJob.recover(f);
             if (f == null || !f.isFile()) { job = null; return; }
             try {
                 job = Job.read(f);
@@ -1108,6 +1126,7 @@ final class Ondevice {
             goOn.setVisibility(alive && job.canGoOn() ? View.VISIBLE : View.GONE);
             anyway.setVisibility(!alive && !noFix && job.offersAnyway() ? View.VISIBLE : View.GONE);
             skip.setVisibility(notIncluded == null && !broken && canSkip(job) ? View.VISIBLE : View.GONE);
+            importPack.setVisibility(notIncluded == null && canImport(job) ? View.VISIBLE : View.GONE);
             report.setVisibility(failed && !alive && notIncluded == null && S2Hooks.report != null ? View.VISIBLE : View.GONE);
             keepScreen(running && Prefs.keepScreenPreparing(a));
             play.setEnabled(ready && (!running || job.gpuPhase()) || !ready && playsOld(job));
@@ -1165,6 +1184,15 @@ final class Ondevice {
             if (j == null || j.buildKey() != null || !j.canSkipShaders() || alive()) return false;
             boolean older = Pack.playableLibrary(j.pack(), j.titleId()) != null || Pack.legacyLibrary(j.pack(), j.titleId()) != null;
             return ShaderState.canSkipShaders(ShaderLibs.layerCovers(j.titleId(), Prefs.layerEnv(a, j.titleId())), older, j.redoesCode(), playsOld(j));
+        }
+
+        private String importSeen; private boolean importFits;   // whether the job writes where an import goes: read once per state of the job (show runs every second)
+        /** 3DECKER-NX: Import pack… on the card: the job stopped, nothing of the game plays yet (a playing game has it on its Storage tab), and it writes the pack an import replaces */
+        boolean canImport(Job j) {
+            if (alive() || j.program() > 0 || !stopped(a, j) || playsOld(j)) return false;
+            String seen = j.file + "@" + j.updated();
+            if (!seen.equals(importSeen)) { importSeen = seen; importFits = SaveStore.same(j.pack(), AppStorage.pack(a, j.dump(), j.titleId())); }
+            return importFits;
         }
 
         /** Finish without the shader set: the job goes on with its pack step, packing with no library (Job.codeOnly); the game then builds its shaders as it plays */

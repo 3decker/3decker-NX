@@ -205,6 +205,10 @@ final class PackUi {
         });
     }
 
+    private static IOException refusal(Job j, File target) {
+        return new IOException("a Prepare job of this game writes to " + target + " (" + j.statusText(false) + Tx.s(R.string.prepare_let_it_finish_or_forget));
+    }
+
     private static void importRun(MainActivity a, Game g, File source) {
         if (!ready(a, g)) return;
         File packs = AppStorage.packs(a), target = AppStorage.pack(a, new File(g.gameDir), g.titleId);
@@ -212,18 +216,31 @@ final class PackUi {
             long need = size(source);
             if (packs.getParentFile() != null && packs.getParentFile().getUsableSpace() < need + (256L << 20))
                 throw new IOException("the pack needs " + SaveStore.size(need) + ", and the app's storage has " + SaveStore.size(packs.getParentFile().getUsableSpace()) + " free");
-            File remembered = Job.remembered(a);
+            File remembered = Job.remembered(a), over = null;   // 3DECKER-NX: over: a stopped job's file, which the imported pack ends (ImportOverJob)
+            long updated = 0;
+            IOException refused = null;
             if (remembered != null && remembered.isFile()) {
                 Job j = Job.read(remembered);
-                if (SaveStore.same(j.pack(), target) && !"done".equals(j.state()))
-                    throw new IOException("a Prepare job of this game writes to " + target + " (" + j.statusText(false) + Tx.s(R.string.prepare_let_it_finish_or_forget));
+                if (SaveStore.same(j.pack(), target) && !"done".equals(j.state())) {
+                    refused = refusal(j, target);
+                    if (!Ondevice.stopped(a, j)) throw refused;
+                    over = remembered;
+                    updated = j.updated();
+                }
             }
             Pack p = PackZip.stage(source, packs, g.titleId);
             try {
                 String bad = PackCheck.blocking(a, p, new File(g.gameDir));
                 if (bad != null) throw new IOException(bad);
                 if (SaveUi.gameRunning(a, g)) throw new IOException(g.name + " was started meanwhile");
-                PackZip.swapIn(p.dir, target);
+                if (over == null) PackZip.swapIn(p.dir, target);
+                else {
+                    File jf = over;
+                    long seen = updated;
+                    ImportOverJob.swap(jf, () -> { Job now = Job.read(jf); return now.updated() == seen && Ondevice.stopped(a, now); }, p.dir, target, refused.getMessage());
+                    Job.forget(a, jf);
+                    if (Game.load(a).stream().noneMatch(x -> GameList.samePath(x.gameDir, g.gameDir) && x.titleId.equals(g.titleId))) Game.put(a, g);   // its first Prepare never ended: not in the list yet
+                }
             } finally {
                 if (p.dir.exists()) SaveStore.deleteTree(p.dir);
             }
@@ -235,6 +252,7 @@ final class PackUi {
                         (cut > 0 ? err.substring(cut + 2) + "\n" : "") + "Pack folder: " + target).setPositiveButton(android.R.string.ok, null).show();
                 return;
             }
+            Ondevice.forgetCleared(a);   // 3DECKER-NX: the job the import ended
             String old = Folders.pickedPack(a, g.titleId);
             Folders.pickedPack(a, g.titleId, null);   // the card plays the imported pack; a picked folder would win over it at the next Add game
             if (old != null && old.equals(Prefs.folder(a, "pack"))) Prefs.folder(a, "pack", null);
