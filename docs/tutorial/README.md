@@ -99,14 +99,16 @@ No hay que descomprimir ni convertir nada.
 
 1. Copia la carpeta a tu teléfono o a la tarjeta SD.
 2. En la pantalla principal, con **Switch 1** elegido, toca el botón **+**.
-3. Toca **Una carpeta (con base/, y updates/ si hay)**. Sirve también cuando adentro solo está tu `.nup`.
+3. Toca **Una carpeta (con tu .nup, o con base/, y updates/ si hay)**.
 4. Entra en tu carpeta, toca **Usar esta carpeta** y luego **Permitir**.
 5. Si hay un solo juego, la app te ofrece **Preparar** enseguida. Si hay varios, los agrega todos y los preparas uno por uno.
 
 - **No borres ni muevas el `.nup`.** La app no lo copia: lo lee donde está, también después de prepararlo.
 - **Espacio libre:** al menos 2 GB para prepararlo.
-- **Actualización y DLC:** en Switch 1 tienen que venir **dentro del mismo `.nup`**. Si están en otros `.nup` de la carpeta, la app no los
-  une al juego.
+- **Actualización y DLC:** pueden venir dentro del `.nup` del juego o en otros `.nup` de la **misma carpeta** (desde 3decker-NX 2.1). La app
+  los une al preparar, si le diste acceso a todos los archivos.
+- **¿Sacaste la actualización después?** Ponla en esa carpeta y **prepara el juego otra vez**. Hasta entonces sigue en la versión que ya
+  tenía. Tus partidas se conservan.
 - **¿Solo te deja elegir un archivo o copiar la carpeta?** Falta el acceso a archivos: toca **Permitir acceso a todos los archivos**, o
   elige directamente el `.nup`.
 - **¿La carpeta es un paquete que preparaste en tu PC** (tiene un `pack.tsv` y ningún `.nup`)? Ese no se agrega con **+**: ve a la
@@ -170,7 +172,7 @@ En Switch 2 se elige el archivo, no la carpeta.
 4. Toca **Preparar**.
 
 - **Actualización y DLC en otros `.nup`:** déjalos en la **misma carpeta** que el del juego. La app los encuentra sola y los usa con él,
-  si le diste acceso a todos los archivos.
+  si le diste acceso a todos los archivos. Sin ese acceso solo ve el archivo que elegiste, y te lo dice (desde 3decker-NX 2.1).
 - **¿Sacaste la actualización después?** Ponla en esa carpeta, toca **+** y elígela. La app dice **Añadido a** y el nombre del juego:
   toca **Preparar** otra vez. Tus partidas se conservan.
 - **No borres ni muevas esos archivos.** La app no los copia: los lee donde están.
