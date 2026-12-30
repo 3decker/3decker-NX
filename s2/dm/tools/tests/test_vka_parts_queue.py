@@ -77,7 +77,8 @@ class PartsQueue(unittest.TestCase):
 #include <string.h>
 #include "vka_cachefile.h"
 enum { TYPED_ASK, TYPED_PASS, TYPED_PLAY };
-static int store, same; static uint32_t g_pt_n; static int at, of, out;
+static int store, same, room = 1; static uint32_t g_pt_n; static int at, of, out;
+static int pt_room(void) { return room; }
 ''' + typed + r'''
 static int parts_on(void) { return 1; }
 static int pt_open(uint32_t more) { g_pt_n = store > 0 ? store : 0; return store >= 0; }
@@ -102,6 +103,12 @@ int main(void) {
     is("1 00 50 50 0\\n", 50, 1, -1, -1); is("1 00 50 50 0\\n", 50, 0, 0, 50); is("1 00 20 50 0\\n", 50, 0, -1, -1); is(NULL, 9, 0, 0, 9);
     // Play must leave a completed pass, with or without skips, alone even before the update check has run.
     is("1 00 50 50 7\\n", 50, 1, -1, -1);
+    // A pass checking older settings ran out of space. It kept the older .set until all replacements fit.
+    room = 0;
+    for (int play = 0; play < 3; play++) is("1 00 50 50 7\\n", 50, 0, -1, -1);
+    is("1 00 50 50 0\\n", 50, 0, 0, 50);   // no previous shortage
+    room = 1;
+    is("1 00 50 50 7\\n", 50, 0, 0, 50);
     assert(!unlink("r.typed"));   // prepared before the second versions for whole-number textures: one step open, what found no room stays counted, an open pass and one over other settings as they are
     is("1 00 50 50 7\\n", 50, 1, 50, 51); assert(out == 7);
     is("1 00 50 51 7\\n", 50, 1, -1, -1); is("1 00 51 51 7\\n", 51, 1, -1, -1);
@@ -127,9 +134,9 @@ int main(void) {
 #include <unistd.h>
 struct statvfs { unsigned long f_bavail, f_frsize; };
 enum { PT_MB = 4096, PT_FREE_MB = 2048 };
-static uint64_t g_pt_end, free_mb; static int g_pt_fd;
+static uint64_t g_pt_end, free_mb, extra_blocks; static int g_pt_fd;
 #define VKA_ENV(n, d) (d)
-static int fstatvfs(int fd, struct statvfs *v) { v->f_frsize = 4096; v->f_bavail = free_mb << 8; return 0; }
+static int fstatvfs(int fd, struct statvfs *v) { v->f_frsize = 4096; v->f_bavail = (free_mb << 8) + extra_blocks; return 0; }
 static void vka_cache_replace(const char *p, const void *b, size_t n) { FILE *f = fopen(p, "w"); fwrite(b, 1, n, f); fclose(f); }
 ''' + body + r'''
 static int noted(void) { return !access("r.parts.short", F_OK); }
@@ -137,6 +144,8 @@ int main(void) {
     setenv("DM_VK_IMPORT_PROGRESS", "r", 1);
     free_mb = 9000; assert(pt_room() && !noted());
     free_mb = 1900; assert(!pt_room()); pt_short(!pt_full()); assert(noted());   // the disk
+    free_mb = 2048; extra_blocks = 255; assert(!pt_room());
+    free_mb = 2049; extra_blocks = 0; assert(pt_room());
     pt_short(0); assert(!noted());                                            // the next pass begins
     free_mb = 9000; g_pt_end = 4096ull << 20; assert(!pt_room()); pt_short(!pt_full()); assert(!noted());   // the store's own size
 }
