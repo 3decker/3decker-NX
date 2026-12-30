@@ -56,7 +56,7 @@ public final class GpuDriver {
     /** The installed drivers, by folder name */
     public static List<Info> installed(Context c) {
         List<Info> out = new ArrayList<>();
-        File[] l = root(c).listFiles(d -> d.isDirectory() && !d.getName().startsWith("."));   // never .installing or .replaced-<name> (DriverZip)
+        File[] l = DriverZip.installed(root(c));   // never .installing or .replaced-<name> (DriverZip)
         if (l == null) return out;
         Arrays.sort(l);
         for (File d : l) {
@@ -354,7 +354,7 @@ public final class GpuDriver {
                     if (sel == null) return;
                     Ui.confirmDanger(a, "Remove " + sel.label() + "?", "Deleted: this driver's copy inside the app (" + sel.dir + ").\n\nKept: the zip you installed it from, "
                             + "your games, packs and saves. The game uses the phone's own driver until you pick another.", "Remove driver", () -> {
-                        DriverZip.deleteTree(sel.dir); select(a, null);
+                        DriverZip.remove(sel.dir); select(a, null);
                         dev.peanuts.ui.Toasts.makeText(a, "Removed " + sel.label() + "; the system driver is used", Toast.LENGTH_LONG).show();
                     });
                 })

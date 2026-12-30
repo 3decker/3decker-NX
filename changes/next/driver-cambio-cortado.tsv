@@ -1,0 +1,8 @@
+games	-
+area	drivers
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si la app se cerraba justo al actualizar un driver de GPU, los juegos podían volver al driver del teléfono sin avisar. Ahora el que tenías elegido vuelve solo.
+pt	Se o app fechasse bem na hora de atualizar um driver de GPU, os jogos podiam voltar ao driver do telefone sem avisar. Agora o que você escolheu volta sozinho.
+en	If the app closed right while updating a GPU driver, games could go back to the phone's driver without saying so. Now the one you picked comes back by itself.
