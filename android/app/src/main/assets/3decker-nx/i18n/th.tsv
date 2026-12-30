@@ -4306,6 +4306,11 @@ Version {}	เวอร์ชัน {}
 Importing the game files{}	กำลังนำเข้าไฟล์เกม{}
 Reading the game files{}	กำลังอ่านไฟล์เกม{}
 A to change it, then press the button you want. The button it replaces takes the old one.	ปุ่ม A เพื่อเปลี่ยน แล้วกดปุ่มที่ต้องการ ปุ่มที่ถูกแทนจะได้อันเก่า
+A to change it, then press the button you want.	กด A เพื่อเปลี่ยน แล้วกดปุ่มที่ต้องการ
+A button the drawing does not have	ปุ่มที่ไม่มีในภาพ
+A is at the bottom or on the right. Press the one that says A.	A อยู่ด้านล่างหรือด้านขวา กดปุ่มที่เขียนว่า A
+3decker-NX cannot use this button yet. Skip it.	3decker-NX ยังใช้ปุ่มนี้ไม่ได้ ข้ามไปได้เลย
+3decker-NX cannot use this button yet. Pick another.	3decker-NX ยังใช้ปุ่มนี้ไม่ได้ เลือกปุ่มอื่น
 Dead zone {} and {}	เดดโซน {} และ {}
 Dead zone {} and {}. Right stick inverted	เดดโซน {} และ {} กลับด้านแกนขวา
 Every press only lights up. Hold {} to leave.	ทุกการกดแค่ทำให้สว่าง กดค้าง {} เพื่อออก
@@ -4318,7 +4323,7 @@ Pushed.	ดันแล้ว
 Rumble in games	การสั่นในเกม
 Set up {}	ตั้งค่า {}
 Sticks	แกนอนาล็อก
-The dot is your stick right now. Let go of it: the yellow circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	จุดคือแกนของคุณตอนนี้ ปล่อยมัน: วงกลมเหลืองควรครอบจุดพอดี วงใหญ่กว่าแก้การไหล วงเล็กกว่าตอบสนองเร็วกว่า ระยะ: แกนที่ดันไม่ถึงขอบจะได้เอียงเต็มเร็วขึ้นด้วยค่าน้อยกว่า
+The dot is your stick right now. Let go of it: the circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	จุดคือแกนของคุณตอนนี้ ปล่อยมัน: วงกลมควรครอบจุดพอดี วงใหญ่กว่าแก้การไหล วงเล็กกว่าตอบสนองเร็วกว่า ระยะ: แกนที่ดันไม่ถึงขอบจะได้เอียงเต็มเร็วขึ้นด้วยค่าน้อยกว่า
 The next {} you connect is known at once, on any player.	{} ตัวถัดไปที่คุณต่อจะรู้จักทันที บนผู้เล่นใดก็ได้
 Xbox: A at the bottom{}	Xbox: A อยู่ล่าง{}
 Copying {}'s save failed ({}). {} What was copied stays in {}.	คัดลอกเซฟของ {} ไม่สำเร็จ ({}) {} สิ่งที่คัดลอกแล้วยังอยู่ใน {}

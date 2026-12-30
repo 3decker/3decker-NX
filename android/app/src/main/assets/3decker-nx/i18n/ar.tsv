@@ -4306,6 +4306,11 @@ Version {}	الإصدار {}
 Importing the game files{}	جارٍ استيراد ملفات اللعبة{}
 Reading the game files{}	جارٍ قراءة ملفات اللعبة{}
 A to change it, then press the button you want. The button it replaces takes the old one.	اضغط A لتغييره، ثم اضغط الزر الذي تريده. يأخذ الزر الذي يحل محله الزر القديم.
+A to change it, then press the button you want.	اضغط A لتغييره، ثم اضغط الزر الذي تريده.
+A button the drawing does not have	زر غير موجود في الرسم
+A is at the bottom or on the right. Press the one that says A.	يوجد A في الأسفل أو على اليمين. اضغط الزر الذي يحمل A.
+3decker-NX cannot use this button yet. Skip it.	لا يستطيع 3decker-NX استخدام هذا الزر بعد. تخطّه.
+3decker-NX cannot use this button yet. Pick another.	لا يستطيع 3decker-NX استخدام هذا الزر بعد. اختر زرًا آخر.
 Dead zone {} and {}	المنطقة الميتة {} و{}
 Dead zone {} and {}. Right stick inverted	المنطقة الميتة {} و{}. العصا اليمنى معكوسة
 Every press only lights up. Hold {} to leave.	كل ضغطة تضيء فقط. اضغط مطولًا على {} للخروج.
@@ -4318,7 +4323,7 @@ Pushed.	ضُغط.
 Rumble in games	الاهتزاز في الألعاب
 Set up {}	إعداد {}
 Sticks	العصي
-The dot is your stick right now. Let go of it: the yellow circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	النقطة هي عصاك الآن. أفلتها: يجب أن تحتوي الدائرة الصفراء النقطة بالكاد. دائرة أكبر توقف الانجراف، وأصغر تستجيب أسرع. المدى: العصا التي لا تبلغ حافتها تصل للميل الكامل أسرع بمدى أقل.
+The dot is your stick right now. Let go of it: the circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	النقطة هي عصاك الآن. أفلتها: يجب أن تحتوي الدائرة النقطة بالكاد. دائرة أكبر توقف الانجراف، وأصغر تستجيب أسرع. المدى: العصا التي لا تبلغ حافتها تصل للميل الكامل أسرع بمدى أقل.
 The next {} you connect is known at once, on any player.	{} التالية التي تصلها تُعرف فورًا، على أي لاعب.
 Xbox: A at the bottom{}	Xbox: زر A في الأسفل{}
 Copying {}'s save failed ({}). {} What was copied stays in {}.	فشل نسخ حفظ {} ({}). {} يبقى ما نُسخ في {}.

@@ -44,6 +44,14 @@ class Lines(unittest.TestCase):
                             capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_the_page_s_own_lines(self):
+        """The lines with the app's name in them (the lookup above takes it for English), and no colour for the dead zone's circle: it follows the theme"""
+        for t in (MAIN / 'assets/3decker-nx/i18n').glob('*.tsv'):
+            rows = dict(l.split('\t', 1) for l in t.read_text(encoding='utf-8').splitlines() if '\t' in l and not l.startswith('#'))
+            for s in ('3decker-NX cannot use this button yet. Skip it.', '3decker-NX cannot use this button yet. Pick another.'):
+                self.assertTrue(rows.get(s), t.name)
+        self.assertNotIn('yellow circle', (CTL / 'ControllersActivity.java').read_text(encoding='utf-8'))
+
     def test_no_line_is_joined_beside_its_view(self):
         for f in ('ControllersActivity.java', 'JoinScreen.java'):
             for i, l in enumerate((CTL / f).read_text(encoding='utf-8').splitlines(), 1):

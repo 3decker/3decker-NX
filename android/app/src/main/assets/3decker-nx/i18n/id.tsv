@@ -1510,7 +1510,7 @@ Right found, left skipped	Kanan ditemukan, kiri dilewati
 Right stick	Stick kanan
 Rumble and motion	Getaran dan gerak
 Rumble no	Getaran tidak
-Rumble to find	Getaran untuk mencari
+Rumble to find	Getarkan untuk mencari
 Rumble yes	Getaran ya
 Skipped	Dilewati
 So 3decker-NX knows where your controller has its A.	Supaya 3decker-NX tahu di mana tombol A controller kamu.
@@ -4305,6 +4305,11 @@ Version {}	Versi {}
 Importing the game files{}	Mengimpor file game{}
 Reading the game files{}	Membaca file game{}
 A to change it, then press the button you want. The button it replaces takes the old one.	A untuk mengubahnya, lalu tekan tombol yang kamu mau. Tombol yang digantikan mengambil yang lama.
+A to change it, then press the button you want.	A untuk mengubahnya, lalu tekan tombol yang kamu mau.
+A button the drawing does not have	Tombol yang tidak ada di gambar
+A is at the bottom or on the right. Press the one that says A.	A ada di bawah atau di kanan. Tekan yang bertuliskan A.
+3decker-NX cannot use this button yet. Skip it.	3decker-NX belum bisa memakai tombol ini. Lewati saja.
+3decker-NX cannot use this button yet. Pick another.	3decker-NX belum bisa memakai tombol ini. Pilih yang lain.
 Dead zone {} and {}	Zona mati {} dan {}
 Dead zone {} and {}. Right stick inverted	Zona mati {} dan {}. Stick kanan dibalik
 Every press only lights up. Hold {} to leave.	Tiap tekanan hanya menyala. Tahan {} untuk keluar.
@@ -4317,7 +4322,7 @@ Pushed.	Didorong.
 Rumble in games	Getaran di game
 Set up {}	Atur {}
 Sticks	Stick
-The dot is your stick right now. Let go of it: the yellow circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	Titik itu posisi stick kamu sekarang. Lepaskan: lingkaran kuning harus pas menahan titik. Lingkaran lebih besar menghentikan drift, yang lebih kecil bereaksi lebih cepat. Jangkauan: stick yang tidak pernah sampai tepi mencapai miring penuh lebih cepat dengan nilai lebih kecil.
+The dot is your stick right now. Let go of it: the circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	Titik itu posisi stick kamu sekarang. Lepaskan: lingkaran itu harus pas menahan titik. Lingkaran lebih besar menghentikan drift, yang lebih kecil bereaksi lebih cepat. Jangkauan: stick yang tidak pernah sampai tepi mencapai miring penuh lebih cepat dengan nilai lebih kecil.
 The next {} you connect is known at once, on any player.	{} berikutnya yang kamu sambungkan langsung dikenali, untuk pemain mana pun.
 Xbox: A at the bottom{}	Xbox: A di bawah{}
 Copying {}'s save failed ({}). {} What was copied stays in {}.	Gagal menyalin simpanan {} ({}). {} Yang sudah disalin tetap di {}.

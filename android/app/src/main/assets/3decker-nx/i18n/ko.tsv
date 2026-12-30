@@ -4306,6 +4306,11 @@ Version {}	버전 {}
 Importing the game files{}	게임 파일 가져오는 중{}
 Reading the game files{}	게임 파일 읽는 중{}
 A to change it, then press the button you want. The button it replaces takes the old one.	A로 바꾼 뒤 원하는 버튼을 누르세요. 바뀌는 버튼은 이전 것을 가져가요.
+A to change it, then press the button you want.	A로 바꾼 뒤 원하는 버튼을 누르세요.
+A button the drawing does not have	그림에 없는 버튼
+A is at the bottom or on the right. Press the one that says A.	A는 아래쪽이나 오른쪽에 있어요. A라고 적힌 버튼을 누르세요.
+3decker-NX cannot use this button yet. Skip it.	3decker-NX에서 아직 이 버튼을 쓸 수 없어요. 건너뛰세요.
+3decker-NX cannot use this button yet. Pick another.	3decker-NX에서 아직 이 버튼을 쓸 수 없어요. 다른 버튼을 고르세요.
 Dead zone {} and {}	데드존 {} 및 {}
 Dead zone {} and {}. Right stick inverted	데드존 {} 및 {}. 오른쪽 스틱 반전
 Every press only lights up. Hold {} to leave.	모든 입력이 불만 켜져요. 나가려면 {}을(를) 길게 누르세요.
@@ -4318,7 +4323,7 @@ Pushed.	밀었어요.
 Rumble in games	게임에서 진동
 Set up {}	{} 설정
 Sticks	스틱
-The dot is your stick right now. Let go of it: the yellow circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	점은 지금 내 스틱이에요. 손을 떼면 노란 원이 점을 감싸야 해요. 원이 크면 드리프트를 막고, 작으면 빨리 반응해요. 범위: 가장자리까지 닿지 않는 스틱은 값이 작을수록 끝까지 기울인 것으로 빨리 인식해요.
+The dot is your stick right now. Let go of it: the circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	점은 지금 내 스틱이에요. 손을 떼면 원이 점을 감싸야 해요. 원이 크면 드리프트를 막고, 작으면 빨리 반응해요. 범위: 가장자리까지 닿지 않는 스틱은 값이 작을수록 끝까지 기울인 것으로 빨리 인식해요.
 The next {} you connect is known at once, on any player.	다음에 연결하는 {}은(는) 어느 플레이어에서든 바로 인식해요.
 Xbox: A at the bottom{}	Xbox: A가 아래쪽{}
 Copying {}'s save failed ({}). {} What was copied stays in {}.	{}의 세이브 복사에 실패했어요({}). {} 복사한 것은 {}에 남아요.

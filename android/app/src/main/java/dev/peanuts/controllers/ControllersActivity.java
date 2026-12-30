@@ -992,7 +992,7 @@ public final class ControllersActivity extends Activity implements InputManager.
                 row.addView(card, lp);
             } else PUi.add(content, card, 12);
         }
-        PUi.add(content, PUi.small(this, "The dot is your stick right now. Let go of it: the yellow circle should just hold the dot. A bigger circle stops drift, a smaller one reacts "
+        PUi.add(content, PUi.small(this, "The dot is your stick right now. Let go of it: the circle should just hold the dot. A bigger circle stops drift, a smaller one reacts "
                 + "sooner. Range: a stick that never reaches its edge gets full tilt sooner with less."), 12);
         second(c -> testHalf(c, d, "Press anything to test it. What you press lights up."));
     }

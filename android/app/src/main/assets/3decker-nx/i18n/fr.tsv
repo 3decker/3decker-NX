@@ -1511,7 +1511,7 @@ Right found, left skipped	Droit trouvé, gauche ignoré
 Right stick	Stick droit
 Rumble and motion	Vibrations et mouvement
 Rumble no	Pas de vibrations
-Rumble to find	Vibrer pour trouver
+Rumble to find	Vibrer pour la trouver
 Rumble yes	Vibrations oui
 Skipped	Ignoré
 So 3decker-NX knows where your controller has its A.	Ainsi 3decker-NX sait où se trouve le A de votre manette.
@@ -4306,6 +4306,11 @@ Version {}	Version {}
 Importing the game files{}	Importation des fichiers du jeu{}
 Reading the game files{}	Lecture des fichiers du jeu{}
 A to change it, then press the button you want. The button it replaces takes the old one.	A pour le changer, puis appuyez sur le bouton voulu. Le bouton qu'il remplace prend l'ancien.
+A to change it, then press the button you want.	A pour le changer, puis appuyez sur le bouton voulu.
+A button the drawing does not have	Un bouton absent du dessin
+A is at the bottom or on the right. Press the one that says A.	Le A est en bas ou à droite. Appuyez sur celui qui indique A.
+3decker-NX cannot use this button yet. Skip it.	3decker-NX ne peut pas encore utiliser ce bouton. Passez-le.
+3decker-NX cannot use this button yet. Pick another.	3decker-NX ne peut pas encore utiliser ce bouton. Choisissez-en un autre.
 Dead zone {} and {}	Zone morte {} et {}
 Dead zone {} and {}. Right stick inverted	Zone morte {} et {}. Stick droit inversé
 Every press only lights up. Hold {} to leave.	Chaque appui ne fait que s'allumer. Maintenez {} pour quitter.
@@ -4318,7 +4323,7 @@ Pushed.	Enfoncé.
 Rumble in games	Vibration dans les jeux
 Set up {}	Configurer {}
 Sticks	Sticks
-The dot is your stick right now. Let go of it: the yellow circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	Le point, c'est votre stick à cet instant. Relâchez-le : le cercle jaune doit tout juste contenir le point. Un cercle plus grand arrête la dérive, un plus petit réagit plus tôt. Portée : un stick qui n'atteint jamais son bord arrive plus tôt à l'inclinaison maximale avec une valeur plus basse.
+The dot is your stick right now. Let go of it: the circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	Le point, c'est votre stick à cet instant. Relâchez-le : le cercle doit tout juste contenir le point. Un cercle plus grand arrête la dérive, un plus petit réagit plus tôt. Portée : un stick qui n'atteint jamais son bord arrive plus tôt à l'inclinaison maximale avec une valeur plus basse.
 The next {} you connect is known at once, on any player.	La prochaine {} que vous connectez est reconnue aussitôt, pour n'importe quel joueur.
 Xbox: A at the bottom{}	Xbox : A en bas{}
 Copying {}'s save failed ({}). {} What was copied stays in {}.	La copie de la sauvegarde de {} a échoué ({}). {} Ce qui a été copié reste dans {}.

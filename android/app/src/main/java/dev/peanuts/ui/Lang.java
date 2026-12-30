@@ -367,6 +367,7 @@ public final class Lang {
             if (e == null) e = list(l, m);
             if (e == null) e = percent(l, m);
             if (e == null) e = count(l, m);
+            if (e == null) e = place(l, m);   // 3DECKER-NX: "1 of 19" alone (the controller set-up's count)
             if (e == null) e = sentences(l, m);
             if (e != null) { any = true; b.append(ArabicText.measured(ArabicText.counts(e))); } else b.append(l);
         }
