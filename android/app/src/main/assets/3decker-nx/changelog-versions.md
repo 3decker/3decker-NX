@@ -1,5 +1,73 @@
 # Changelog de 3decker-NX
 
+## 2.0.8 (2026-12-30)
+
+**Resumen:** movimiento por cable para mandos de PS4 y PS5, apagado de fábrica y sin probar con un mando, la página de Controles y la biblioteca en tu idioma, quitar una segunda copia de un juego sin perder la primera y un cambio para LEGO Star Wars: The Skywalker Saga, que se veía blanco, en prueba.
+
+### Nuevo (en prueba: cuéntanos)
+- **Movimiento por cable** para mandos de PS4 y PS5, en juegos de Switch 1 y Switch 2. Viene apagado hasta que lo actives: conecta el mando con su cable USB y entra en **Controles**. **No lo hemos probado con un mando:** si lo usas, cuéntanos cuál tienes y si funciona. Si el mando deja de responder, apaga la opción y conéctalo otra vez. Prueba antes por Bluetooth: en algunos equipos ya da el movimiento.
+- **Página de Controles:** sus líneas en el idioma de la app, cada mando con su nombre y botones que se leen mejor. Lo que tenías configurado se conserva.
+
+### Problemas (en prueba)
+- **LEGO Star Wars: The Skywalker Saga:** los personajes y los objetos ya no deberían verse blancos o demasiado brillantes. No tenemos el juego y no lo hemos ejecutado con el cambio. En algunos teléfonos Mali puede seguir igual.
+- **The Legend of Zelda: Ocarina of Time (Switch 2):** barras negras o verdes, globos de texto que faltan o el mundo en blanco tras unos minutos. La app ya solo mueve una imagen en la memoria cuando nada la está usando. No tenemos el juego en nuestro teléfono y no lo hemos ejecutado.
+- **Juegos de Switch 2:** al arrancar, una parte del motor podía quedarse sin avisar a Android de que trabaja para el juego. No sabemos si notarás el cambio.
+- **Un juego preparado en una versión que la app no admite:** si se cierra, el aviso debería decir qué versión añadir. Solo lo hemos probado en un PC.
+- **Una segunda copia de un juego:** si la agregas y luego la quitas de la lista, la primera debería volver lista, sin prepararla otra vez. No se borra ningún archivo.
+- **Biblioteca y Preparar:** varias líneas que salían en inglés ahora salen en el idioma de la app.
+
+Ningún juego necesita prepararse otra vez. El resto está en la app, en el historial de cada juego y de la app.
+
+**Probado en un Galaxy Z Fold 6:** Super Mario Odyssey y Mario Kart World: jugar (una copa entera, unos 20 minutos, en Mario Kart World), guardar, salir y volver a abrir, sin cierres. También quitar una segunda copia de un juego (Captain Toad y Mario Kart World) y la página de Controles, con un mando simulado y en español. Mortal Kombat 1 abre bien, pero no se jugó un combate. Los demás juegos no se volvieron a probar en esta versión. No tenemos la mayoría de los juegos de la lista de problemas, ni un teléfono Mali o Xclipse: por eso están en prueba. Legacy y Mali no se probaron.
+
+## 2.0.7 (2026-12-30)
+
+**Resumen:** aviso de almacenamiento casi lleno, elegir qué copia importar, menos memoria al preparar los sombreadores, salir de un juego sin que la app se congele, trucos en juegos de 32 bits y volver muy rápido al juego sin que quede en negro, en prueba.
+
+### Nuevo (en prueba: cuéntanos)
+- **Almacenamiento casi lleno:** con menos de 3 GB libres, la app te avisa antes de jugar, y puedes seguir. Si un juego se cierra porque el almacenamiento estaba lleno, el aviso lo dice.
+- **Importar una partida:** si la carpeta que eliges tiene varias copias, escoges cuál, también en juegos de Switch 2. Antes se copia tu partida actual.
+- **Inicio:** tocar un juego de otra consola abre su página, salvo que hayas encendido **Tocar un juego lo inicia**.
+
+### Problemas (en prueba)
+- **Cierres al preparar los sombreadores** o en los primeros minutos de un juego de Switch 1: la app usa ahora menos memoria ahí.
+- **Al salir de un juego,** la app ya no debería congelarse, y tu partida queda entera.
+- **Salir a Inicio y volver muy rápido** varias veces ya no debería dejar el juego en negro y sin sonido.
+- **Suelo negro la primera vez que juegas** (Hogwarts Legacy, Switch 1): ahora debería dibujarse. No lo hemos ejecutado con el cambio.
+- **STORY OF SEASONS: Friends of Mineral Town:** los personajes y la granja ya no deberían verse borrosos. No lo hemos ejecutado con el cambio.
+- **Yoshi and the Mysterious Book (Switch 2):** la app espera más en vez de cerrarse. No tenemos el juego.
+- **Listas que no se podían leer** con el teléfono en modo claro: ahora la letra es clara.
+- **Trucos en juegos de 32 bits** (New Super Mario Bros. U Deluxe, Luigi's Mansion 2 HD, Pikmin 3 Deluxe y otros): se quedaban en «Próximo inicio» para siempre. Ahora deberían actuar. **Si dejaste alguno encendido, empezará a actuar:** apaga los que no quieras. Los que cambian el código del juego todavía no son posibles ahí, y la app lo dice.
+
+Ningún juego necesita prepararse otra vez. El resto está en la app, en el historial de cada juego y de la app.
+
+**Probado en un Galaxy Z Fold 6:** Super Mario Odyssey, Breath of the Wild y Mario Kart World: jugar, cerrar el juego justo al guardar (más de 30 veces entre Odyssey y Mario Kart World, y la partida quedó siempre entera), y salir y volver muy rápido. También el aviso de almacenamiento casi lleno, importar una partida, Inicio y las listas en modo claro. Los trucos en juegos de 32 bits: el reloj de New Super Mario Bros. U Deluxe se quedó quieto con un truco; en Luigi's Mansion 2 HD el truco se enciende, pero no vimos su efecto. Los demás juegos no se volvieron a probar en esta versión. No tenemos la mayoría de los juegos de la lista de problemas, ni un teléfono Mali o Xclipse: por eso están en prueba. Legacy y Mali no se probaron.
+
+## 2.0.6 (2026-12-30)
+
+**Resumen:** trucos que cambian el código también en Switch 2, Compartir registro sin datos privados y un cambio para los juegos que se paran al guardar con el teléfono muy cargado, en prueba.
+
+### Nuevo (en prueba: cuéntanos)
+- **Trucos en juegos de Switch 2:** también se pueden usar los que cambian el código del juego, como en los de Switch 1. Si uno no se puede aplicar, la app dice por qué y el juego sigue. El archivo de trucos lo pones tú, hecho para tu versión del juego. Probamos un código inventado en Mario Kart World: la app lo pone y lo quita, pero no tiene un efecto que se vea. En los juegos de Switch 1 de 32 bits, como New Super Mario Bros. U Deluxe y Luigi's Mansion 2 HD, los trucos aún no actúan.
+- **Compartir registro** envía una copia sin rutas, nombres de archivos ni de personas, direcciones ni códigos de sala. Revísala antes de publicarla.
+- **¿Funciona mi juego?** dice en qué versión se añadió cada juego. Escribe una versión en el buscador para ver los suyos.
+- **Juegos con DLC:** al prepararlos también se busca lo que dibuja el DLC. Si te falta algo del DLC, usa **Preparar de nuevo**. Un colaborador lo probó solo con Xenoblade Chronicles 3.
+- **Mandos de Xbox 360 por cable** que Android no reconoce: la app puede leerlos en juegos de Switch 1 y Switch 2. No tenemos ninguno para probar.
+- **Una ventana sobre Ko-fi,** una sola vez. Apoyar el proyecto es voluntario; la app sigue gratis y completa.
+
+### Problemas (en prueba)
+- **Guardar:** con el teléfono muy cargado, un juego podía esperar para siempre un guardado que ya había terminado. Lo cambiamos, en juegos de Switch 1 y de Switch 2. Lo encontramos con pruebas en un PC, no en un reporte. Si un juego se te para al guardar, envía un reporte.
+- **GameCube y Wii:** la imagen gira con el teléfono, y los botones táctiles se quedan en su sitio en las dos pantallas de un plegable.
+- **Todas las consolas:** tocar un juego de Switch 1 abre su página.
+- **Con dos pantallas o una TV,** la biblioteca ya no debería tapar un juego que está abriendo. No lo hemos probado con una TV.
+- **Hogwarts Legacy (Switch 2):** corregimos un motivo por el que se cerraba al abrir. No lo hemos ejecutado y no sabemos hasta dónde llega ahora.
+- **Archivos .nup** que guardan sus carpetas en otro orden: ya no se rechazan por eso. Probado solo con archivos inventados.
+- **La imagen se para pero el juego sigue** (Wolfenstein II, Dying Light, Crysis): no está arreglado. Si te pasa, un reporte desde la app nos ayuda.
+
+El resto está en la app, en el historial de cada juego y de la app.
+
+**Probado en un Galaxy Z Fold 6:** Super Mario Odyssey, Breath of the Wild y Mario Kart World: jugar, guardar, salir y volver a abrir, sin cierres (unos 20 minutos seguidos en Breath of the Wild y media hora en Mario Kart World). También los trucos en esos tres juegos, la ventana de Ko-fi, los botones de GameCube y Wii al plegar y abrir el teléfono, el movimiento y la vibración de un mando de PS5 por Bluetooth, las copias automáticas y la limpieza del registro que se comparte. Los demás juegos no se volvieron a probar en esta versión. No tenemos la mayoría de los juegos de la lista de problemas, ni un teléfono Mali o Xclipse: por eso están en prueba. Legacy y Mali no se probaron.
+
 ## 2.0.5 (2026-12-29)
 
 **Resumen:** cinco consolas más en prueba, copias automáticas en Switch 2, nuestro driver de GPU de prueba, partidas mejor protegidas, 1.066 juegos con perfil, la mayoría sin probar, y cambios para juegos con problemas, sin probar con ellos.
