@@ -52,6 +52,10 @@ public final class S2Hooks {
      *  setting is off. Null in Asterwake's own build: it never rests */
     public static volatile Function<Context, long[]> secondRest;
 
+    /** The display mode of the running game's window, for a game that asks for the panel's 60 Hz mode (SteadyDisplay): the app's RunningDisplayMode with {Native.fpsCapStatus'
+     *  text, the game's measured frames a second (Float), a log line's taker (Consumer of String)}; null takes the request back. Null in Asterwake's own build: no request */
+    public static volatile BiConsumer<android.app.Activity, Object[]> runningDisplay;
+
     /** Before the player starts a Prepare: the app's message when this phone cannot run Switch 2 games (its ApkGate), then the Runnable; from {whether the game would
      *  load a driver the player picked (Boolean), what to go on with (Runnable)}. Null in Asterwake's own build: straight on */
     public static volatile BiConsumer<android.app.Activity, Object[]> prepare;

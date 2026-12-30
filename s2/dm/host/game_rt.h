@@ -31,7 +31,7 @@ struct dm_rt {
     int pad_layout, opmode, perf_boost; const char *languages;
     int tex_flush_upload; const char *tex_copy_staging_build; uint64_t tex_copy_staging_pc;
     int shader_key_skip_off, shader_key_skip_len;
-    int render_cond, tex_dirty_upload, tex_dyn_slots, tex_mip_writeback, tex_soft, occlusion_split_pass, event_wait, gpu_ts_segment, draw_barriers_game,
+    int render_cond, tex_dirty_upload, tex_dyn_slots, tex_mip_writeback, tex_soft, occlusion_split_pass, event_wait, display_slow, gpu_ts_segment, draw_barriers_game,
         vconv_range, av1_dav1d, video_stop_fences, swkbd_utf8, warp_shared_order, gpu_floor_fixed;
     int low_ram_place_part_mb, low_ram_img_cache_max_mb, low_ram_app_pool_mb;
     const char *romfs_subst;
@@ -117,6 +117,7 @@ void dm_rt_defaults(struct dm_rt *r);
 #define DM_GAME_TEX_SOFT dm_rt.tex_soft
 #define DM_GAME_OCCLUSION_SPLIT_PASS dm_rt.occlusion_split_pass
 #define DM_GAME_EVENT_WAIT dm_rt.event_wait
+#define DM_GAME_DISPLAY_SLOW dm_rt.display_slow
 #define DM_GAME_GPU_TS_SEGMENT dm_rt.gpu_ts_segment
 #define DM_GAME_DRAW_BARRIERS_GAME dm_rt.draw_barriers_game
 #define DM_GAME_VCONV_RANGE dm_rt.vconv_range

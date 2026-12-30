@@ -743,6 +743,9 @@ void nxhost_fps_cap_set(int fps) { dm_fps_target_set(fps, "the launcher's in-gam
 int nxhost_fps_cap_status(char *buf, int n) {
     int loaded = dm_main_build()[0] != 0 && !dm_fps_lock_pending(), cap = dm_fps_target(), rates = loaded ? dm_fps_lock_rates() : 0;   // the limiters are looked for once, so only after main (and any fps_half_draw NRO) is loaded
     // the fourth: the rate the frame limit holds (hle_fpslock.c nxhost_fps_limit_get; a frame-step game holds 60, 30 or 20 only, so 45 and 40 run at 30), 0 = none
-    if (buf && n > 0) snprintf(buf, (size_t)n, "%d %d %d %d", cap, rates, loaded ? nvn_game_fps() : 0, loaded ? nxhost_fps_limit_get() : 0);
+    // 3DECKER-NX: the fifth: 0 (the Switch 1 side's thermal cap, which this host does not have); the sixth: DM_DISPLAY_SLOW, else the profile's display_slow: 1 lets the
+    // launcher ask the panel's 60 Hz mode for a game capped at 30 fps, or at a steady 60, 30, 20 or 15 (SteadyDisplay)
+    const char *slow = getenv("DM_DISPLAY_SLOW");
+    if (buf && n > 0) snprintf(buf, (size_t)n, "%d %d %d %d 0 %d", cap, rates, loaded ? nvn_game_fps() : 0, loaded ? nxhost_fps_limit_get() : 0, slow && *slow ? atoi(slow) > 0 : DM_GAME_DISPLAY_SLOW);
     return cap;
 }

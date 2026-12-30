@@ -80,6 +80,10 @@ final class S2 {
             java.util.function.Function<android.content.Context, long[]> rest = c -> dev.peanuts.PeanutsPrefs.screenRest(c) ? dev.peanuts.Screens.restTimes() : null;
             Class.forName(HOOKS).getField("secondRest").set(null, rest);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no second screen rest hook: " + e); }
+        try {   // The 60 Hz mode for a game of its that asks for it (display_slow), by this app's rule for Switch 1 games; a module made before it has no such field
+            java.util.function.BiConsumer<Activity, Object[]> display = new dev.peanuts.display.RunningDisplayMode()::switch2;
+            Class.forName(HOOKS).getField("runningDisplay").set(null, display);
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no display mode hook: " + e); }
         try {   // Before a Prepare there: this phone cannot run Switch 2 games (ApkGate); a module made before it has no such field
             java.util.function.BiConsumer<Activity, Object[]> prepare = (act, x) -> ApkGate.ask(act, (Boolean) x[0], true, (Runnable) x[1]);
             Class.forName(HOOKS).getField("prepare").set(null, prepare);

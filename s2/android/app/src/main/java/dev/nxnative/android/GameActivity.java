@@ -552,6 +552,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         h.postDelayed(gone, 20000);
     }
 
+    private final SteadyDisplay steadyDisplay = new SteadyDisplay();   // 3DECKER-NX
+    private final float[] displayFps = new float[7];
+
     /**
      * The overlay, twice a second: top right the frame rate and the other items that are on (Overlay), top left the build tag; nothing is read while it is off. Both go to
      * the host's present, which draws them into the game's images (Overlay.Block, redrawn only when the text changed), so the window over the SurfaceView stays still; the
@@ -560,6 +563,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private void fpsTick() {
         refreshThorWindow();
         updatePlayTime();
+        boolean playing = started && resumedNow && !stopped && !paused && Native.gamePresent() > 0;   // presenting: main is loaded
+        steadyDisplay.tick(S2Hooks.runningDisplay, this, playing ? Native.fpsCapStatus() : null, playing ? Native.frameGenStatus() : null,
+                playing && Native.fps(displayFps) ? displayFps[0] : Float.NaN, Native::note);
         if (stopped || paused) { ui.postDelayed(this::fpsTick, 2000); return; }   // nothing to show: no readings (thermal, battery, the host's counters) while suspended
         boolean on = overlayOn();
         CharSequence t = on ? stats.tick(layerMessage) : null, g = on && Prefs.overlayItem(this, "tag") ? tag.getText() : null;
