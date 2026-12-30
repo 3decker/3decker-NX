@@ -72,7 +72,7 @@ No, a built game keeps playing. An update can change how a game's code and shade
 earlier version keeps the old result until it is built again. To see where a game stands, hold its cover, open **Build** on its
 page, and read the line in the **Rebuild** card:
 
-- "Built with this app version": nothing to do.
+- "Its preparation is up to date": nothing to do. An earlier app version may have built it: what counts is that its shaders are still the ones this version uses.
 - "Built with" an earlier version, with a note that this app version makes shaders in a new way: the game plays with the shaders
   it has until they are made again once, with **Rebuild** or **Update shaders**.
 - A warning that the game's graphics were prepared with an earlier Peanuts Native and miss the graphics fixes since then: only

@@ -319,7 +319,7 @@ public final class DefaultSaves {
     }
 
     static String when(long t) {
-        return t <= 0 ? "never" : new java.text.SimpleDateFormat("d MMM yyyy, HH:mm", Locale.getDefault()).format(new java.util.Date(t));
+        return t <= 0 ? dev.peanuts.ui.Lang.format("never") : dev.peanuts.ui.Lang.date("d MMM yyyy", t) + new java.text.SimpleDateFormat(", HH:mm", Locale.ROOT).format(new java.util.Date(t));   // 3DECKER-NX: the app's language, not the phone's
     }
 
     /** Title ID folders in a saves folder (its Settings row's line), without looking inside them */

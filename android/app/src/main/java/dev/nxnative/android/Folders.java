@@ -300,22 +300,23 @@ public final class Folders {
         return Prefs.migratedFrom(a, titleId) == null && SaveMigrate.needed(old, app) ? old : app;
     }
 
-    /** The default save folder's state in words: in app storage (and copied there from where), or still beside the game until the next start copies it */
+    /** The default save folder and its state in words: in app storage (and copied there from where), or still beside the game until the next start copies it */
     static String saveState(Context a, Game g, File save) {
         String id = saveId(a, g);   // 3DECKER-NX: the save it plays
-        if (Prefs.folder(a, SavePick.key(id)) != null) return " (picked for the whole collection)";
+        if (Prefs.folder(a, SavePick.key(id)) != null) return dev.peanuts.ui.Lang.format(a, "{} (picked for the whole collection)", save);
         File app = AppStorage.save(a, id);
-        if (!SaveStore.same(save, app)) return " (default: your save from an earlier version, beside the game. The game's next start copies it into the app's storage, "
-                + app + ", and plays it from there; this folder is never changed)";
+        if (!SaveStore.same(save, app)) return dev.peanuts.ui.Lang.format(a, "{} (default: your save from an earlier version, beside the game. The game's next start copies it into the app's storage, "
+                + "{}, and plays it from there; this folder is never changed)", save, app);
         if (!SaveStore.same(app, AppStorage.appSave(a, id)))   // PEANUTS: Settings › Library › Saves folder (DefaultSaves)
-            return " (default: in the saves folder set in Settings › Library)";
+            return dev.peanuts.ui.Lang.format(a, "{} (default: in the saves folder set in Settings › Library)", save);
         String from = Prefs.migratedFrom(a, id);
         if (dev.peanuts.PeanutsPrefs.saveDir(a) != null)
-            return " (default: in the app's storage. A saves folder is set in Settings › Library, but this game's save stays here until it is copied there: "
-                    + "Settings › Library › Saves folder › Pick another, and pick the same folder, copies it.)";
-        return " (default: in the app's storage" + (from != null ? "; copied from " + from + ", which is kept as it was" : "")
-                + ")." + (SaveUi.exports(a, g) ? " Back up saves makes a .zip in a place you pick, so it stays when the app is uninstalled."
-                : " Back up saves puts copies in " + SaveUi.backups(g) + ", on shared storage: they stay when the app is uninstalled.");
+            return dev.peanuts.ui.Lang.format(a, "{} (default: in the app's storage. A saves folder is set in Settings › Library, but this game's save stays here until it is copied there: "
+                    + "Settings › Library › Saves folder › Pick another, and pick the same folder, copies it.)", save);
+        return (from != null ? dev.peanuts.ui.Lang.format(a, "{} (default: in the app's storage; copied from {}, which is kept as it was).", save, from)
+                : dev.peanuts.ui.Lang.format(a, "{} (default: in the app's storage).", save)) + " "
+                + (SaveUi.exports(a, g) ? dev.peanuts.ui.Lang.any(a, "Back up saves makes a .zip in a place you pick, so it stays when the app is uninstalled.")
+                : dev.peanuts.ui.Lang.format(a, "Back up saves puts copies in {}, on shared storage: they stay when the app is uninstalled.", SaveUi.backups(g)));
     }
 
     /** Settings › Folders: the only game's folders, else the user picks the game first */
@@ -335,13 +336,13 @@ public final class Folders {
 
         String pack = pickedPack(a, g.titleId);
         String lp = Pack.libraryProblem(new File(g.packDir), g.titleId);
-        String packState = "\n" + (lp == null ? "Shader library " + BuildConfig.NX_DMSH_VK_CHAIN + ": present." : lp);
+        String packState = "\n" + (lp == null ? dev.peanuts.ui.Lang.format(a, "Shader library {}: present.", BuildConfig.NX_DMSH_VK_CHAIN) : dev.peanuts.ui.Lang.any(a, lp));
         File save = save(a, g);
         SavePick choice = saveChoice(a, g);   // 3DECKER-NX
 
         row(a, box, Nup.isNup(new File(g.gameDir)) ? "Game (.nup file)" : "Game folder", g.gameDir, "Pick…", v -> { d[0].dismiss(); a.addGame(); }, null, null);
         boolean inApp = SaveStore.inside(new File(g.packDir), AppStorage.packs(a));
-        row(a, box, "Pack and shader folder (pack.tsv, shaders/)", g.packDir + (pack != null ? " (picked)" : inApp ? " (default: in the app's storage)" : " (default: beside the game)") + packState,
+        row(a, box, "Pack and shader folder (pack.tsv, shaders/)", dev.peanuts.ui.Lang.format(a, pack != null ? "{} (picked)" : inApp ? "{} (default: in the app's storage)" : "{} (default: beside the game)", g.packDir) + packState,
                 "Pick…", v -> { d[0].dismiss(); a.pickFolder(PICK_PACK, "Pick the pack folder (the one with pack.tsv and shaders/)"); },
                 pack == null ? null : "Default", v -> {
                     d[0].dismiss();
@@ -352,8 +353,8 @@ public final class Folders {
                     dialog(a, g);
                 });
         boolean savePicked = choice.picked != null;
-        row(a, box, "Save folder", save.getPath() + (choice.ask != SavePick.Ask.NONE ? "\n\n" + dev.peanuts.ui.Lang.format(a, "You picked {}: Play asks which save to use.", choice.picked)
-                : savePicked ? " (picked)" : saveState(a, g, save)),
+        row(a, box, "Save folder", choice.ask != SavePick.Ask.NONE ? save.getPath() + "\n\n" + dev.peanuts.ui.Lang.format(a, "You picked {}: Play asks which save to use.", choice.picked)
+                : savePicked ? dev.peanuts.ui.Lang.format(a, "{} (picked)", save) : saveState(a, g, save),
                 "Pick…", v -> { d[0].dismiss(); a.pickFolder(PICK_SAVE, "Pick the folder for " + g.name + "'s save"); },
                 savePicked ? "Default" : null, v -> { d[0].dismiss(); pickSave(a, g.titleId, null); dialog(a, g); });
         File strayed = strayed(a, g, save);   // 3DECKER-NX: a save imported where no start looked

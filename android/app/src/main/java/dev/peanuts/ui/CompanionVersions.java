@@ -205,7 +205,7 @@ public final class CompanionVersions {
 
     /** A release's date ("2026-10-29T05:11:33Z") as words in the pattern ("29 October 2026"); the date as given when it is not one */
     private static String day(String date, String pattern) {
-        try { return java.time.LocalDate.parse(date.substring(0, 10)).format(java.time.format.DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH)); }
+        try { return Lang.day(java.time.LocalDate.parse(date.substring(0, 10)), pattern); }
         catch (RuntimeException e) { return date; }
     }
 

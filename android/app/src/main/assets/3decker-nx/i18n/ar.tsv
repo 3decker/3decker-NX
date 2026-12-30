@@ -6912,8 +6912,8 @@ Player {}. Optional. Open. Press L and R together on a controller to join.	ال�
 Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	اللاعب {}. اختياري. متاح. اضغط L و R معًا على يد تحكم للانضمام، أو العب باللمس.
 D-pad	أزرار الاتجاهات
 # Library and Prepare: lines the code puts together (Lang.sentences)
-Built with this app version	جُهزت بإصدار التطبيق هذا
-Built with this app version.	جُهزت بإصدار التطبيق هذا.
+Its preparation is up to date	تجهيزها محدّث
+Its preparation is up to date.	تجهيزها محدّث.
 Built with {}.	جُهزت بـ {}.
 The build goes on if you leave the app.	يستمر التجهيز إذا غادرت التطبيق.
 Tap Retry to build again.	المس «إعادة المحاولة» للتجهيز مجددًا.
@@ -6947,3 +6947,38 @@ The pack is for {}, the game .nup holds {}.	الحزمة مخصصة لـ {}، ل
 The pack is for {}, the game folder holds {}.	الحزمة مخصصة لـ {}، لكن مجلد اللعبة يحوي {}.
 {} has no {} with a RomFS (the pack is for version {}).	لا يحوي {} على {} مع RomFS (الحزمة للإصدار {}).
 Waits, {}	تنتظر، {}
+Found: {}	عُثر على: {}
+Found: {}.	عُثر على: {}.
+Goes in: {}.	يُضاف: {}.
+Left out: {}.	استُبعد: {}.
+None of {}	لا شيء من {}
+Add picks a DLC file yourself.	«إضافة» تختار ملف DLC بنفسك.
+Choose leaves one out or adds a file.	«اختيار» يستبعد واحدًا أو يضيف ملفًا.
+They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them.	تأتي مع DLC لم يُستورد: تعمل اللعبة الأساسية، وما يضيفه DLC يُرسم بدونها.
+Version {}, {}, not installed	الإصدار {}، {}، غير مثبت
+Version {}, {}, after the build	الإصدار {}، {}، بعد التجهيز
+Version {} installed, version {} available	الإصدار {} مثبت، والإصدار {} متاح
+Version {} installed, version {} after the build	الإصدار {} مثبت، والإصدار {} بعد التجهيز
+Pick…	اختيار…
+{} (picked)	{} (مختار)
+{} (default: in the app's storage)	{} (الافتراضي: في مساحة تخزين التطبيق)
+{} (default: in the app's storage).	{} (الافتراضي: في مساحة تخزين التطبيق).
+{} (default: beside the game)	{} (الافتراضي: بجانب اللعبة)
+{} (default: in the app's storage; copied from {}, which is kept as it was).	{} (الافتراضي: في مساحة تخزين التطبيق؛ منسوخ من {}، الذي يبقى كما كان).
+{} (default: in the saves folder set in Settings › Library)	{} (الافتراضي: في مجلد الحفظ المحدد في الإعدادات › المكتبة)
+{} (default: in the app's storage. A saves folder is set in Settings › Library, but this game's save stays here until it is copied there: Settings › Library › Saves folder › Pick another, and pick the same folder, copies it.)	{} (الافتراضي: في مساحة تخزين التطبيق. يوجد مجلد حفظ محدد في الإعدادات › المكتبة، لكن حفظ هذه اللعبة يبقى هنا حتى يُنسخ إليه: لنسخه افتح الإعدادات › المكتبة › مجلد الحفظ › اختيار آخر، واختر المجلد نفسه.)
+{} (default: your save from an earlier version, beside the game. The game's next start copies it into the app's storage, {}, and plays it from there; this folder is never changed)	{} (الافتراضي: حفظك من إصدار سابق، بجانب اللعبة. عند تشغيل اللعبة المرة القادمة يُنسخ إلى مساحة تخزين التطبيق، {}، وتُلعب من هناك؛ هذا المجلد لا يتغير أبدًا)
+Back up saves makes a .zip in a place you pick, so it stays when the app is uninstalled.	ينشئ نسخ الحفظ احتياطيًا ملف zip في مكان تختاره، فيبقى عند إزالة التطبيق.
+Back up saves puts copies in {}, on shared storage: they stay when the app is uninstalled.	يضع نسخ الحفظ احتياطيًا نسخًا في {}، في مساحة التخزين المشتركة: تبقى عند إزالة التطبيق.
+Shader library {}: present.	مكتبة المظللات {}: موجودة.
+today at {}	اليوم في {}
+yesterday at {}	أمس في {}
+on {} at {}	{} في {}
+after {}	بعد {}
+since {}	منذ {}
+never	أبدًا
+Last PC: {}, {}	آخر حاسوب: {}، {}
+Last PC: {}, today {}	آخر حاسوب: {}، اليوم {}
+TODAY	اليوم
+YESTERDAY	أمس
+{}D AGO	قبل {} يوم

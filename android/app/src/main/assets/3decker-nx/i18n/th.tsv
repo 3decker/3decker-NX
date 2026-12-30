@@ -6915,8 +6915,8 @@ Player {}. Optional. Open. Press L and R together on a controller to join.	ผ�
 Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	ผู้เล่น {} ไม่บังคับ ว่าง กด L และ R พร้อมกันบนคอนโทรลเลอร์เพื่อเข้าร่วม หรือเล่นด้วยการสัมผัส
 D-pad	ปุ่มทิศทาง (D-pad)
 # Library and Prepare: lines the code puts together (Lang.sentences)
-Built with this app version	บิลด์ด้วยแอปเวอร์ชันนี้
-Built with this app version.	บิลด์ด้วยแอปเวอร์ชันนี้
+Its preparation is up to date	บิลด์เป็นปัจจุบันแล้ว
+Its preparation is up to date.	บิลด์เป็นปัจจุบันแล้ว
 Built with {}.	บิลด์ด้วย {}
 The build goes on if you leave the app.	บิลด์ดำเนินต่อแม้คุณออกจากแอป
 Tap Retry to build again.	แตะ ลองใหม่ เพื่อบิลด์อีกครั้ง
@@ -6950,3 +6950,38 @@ The pack is for {}, the game .nup holds {}.	แพ็กนี้สำหรั
 The pack is for {}, the game folder holds {}.	แพ็กนี้สำหรับ {} แต่โฟลเดอร์ของเกมมี {}
 {} has no {} with a RomFS (the pack is for version {}).	{} ไม่มี {} ที่มี RomFS (แพ็กนี้สำหรับเวอร์ชัน {})
 Waits, {}	รออยู่ {}
+Found: {}	พบ: {}
+Found: {}.	พบ: {}
+Goes in: {}.	ใส่: {}
+Left out: {}.	ตัดออก: {}
+None of {}	ไม่มีเลยจาก {}
+Add picks a DLC file yourself.	เพิ่ม ให้เลือกไฟล์ DLC เอง
+Choose leaves one out or adds a file.	เลือก ให้ตัดออกหนึ่งอันหรือเพิ่มไฟล์
+They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them.	มาพร้อม DLC ที่ไม่ได้นำเข้า: เกมหลักรันได้ และสิ่งที่ DLC เพิ่มจะวาดโดยไม่มีมัน
+Version {}, {}, not installed	เวอร์ชัน {}, {}, ยังไม่ได้ติดตั้ง
+Version {}, {}, after the build	เวอร์ชัน {}, {}, หลังบิลด์
+Version {} installed, version {} available	ติดตั้งเวอร์ชัน {} แล้ว มีเวอร์ชัน {}
+Version {} installed, version {} after the build	ติดตั้งเวอร์ชัน {} แล้ว เวอร์ชัน {} หลังบิลด์
+Pick…	เลือก…
+{} (picked)	{} (เลือกไว้)
+{} (default: in the app's storage)	{} (ค่าเริ่มต้น: ในพื้นที่ของแอป)
+{} (default: in the app's storage).	{} (ค่าเริ่มต้น: ในพื้นที่ของแอป)
+{} (default: beside the game)	{} (ค่าเริ่มต้น: ข้างเกม)
+{} (default: in the app's storage; copied from {}, which is kept as it was).	{} (ค่าเริ่มต้น: ในพื้นที่ของแอป คัดลอกมาจาก {} ซึ่งยังอยู่เหมือนเดิม)
+{} (default: in the saves folder set in Settings › Library)	{} (ค่าเริ่มต้น: ในโฟลเดอร์เซฟที่ตั้งไว้ใน การตั้งค่า › คลังเกม)
+{} (default: in the app's storage. A saves folder is set in Settings › Library, but this game's save stays here until it is copied there: Settings › Library › Saves folder › Pick another, and pick the same folder, copies it.)	{} (ค่าเริ่มต้น: ในพื้นที่ของแอป มีโฟลเดอร์เซฟตั้งไว้ใน การตั้งค่า › คลังเกม แต่เซฟของเกมนี้จะอยู่ที่นี่จนกว่าจะคัดลอกไป: ถ้าจะคัดลอก ไปที่ การตั้งค่า › คลังเกม › โฟลเดอร์เซฟ › เลือกอันอื่น แล้วเลือกโฟลเดอร์เดิม)
+{} (default: your save from an earlier version, beside the game. The game's next start copies it into the app's storage, {}, and plays it from there; this folder is never changed)	{} (ค่าเริ่มต้น: เซฟของคุณจากเวอร์ชันก่อน อยู่ข้างเกม การเริ่มเกมครั้งถัดไปจะคัดลอกไปที่พื้นที่ของแอป {} และเล่นจากที่นั่น โฟลเดอร์นี้จะไม่ถูกเปลี่ยน)
+Back up saves makes a .zip in a place you pick, so it stays when the app is uninstalled.	สำรองเซฟ สร้างไฟล์ .zip ในที่ที่คุณเลือก จึงยังอยู่แม้ถอนการติดตั้งแอป
+Back up saves puts copies in {}, on shared storage: they stay when the app is uninstalled.	สำรองเซฟ เก็บสำเนาไว้ที่ {} ในพื้นที่ที่ใช้ร่วมกัน จึงยังอยู่แม้ถอนการติดตั้งแอป
+Shader library {}: present.	ไลบรารีเชเดอร์ {}: มีอยู่
+today at {}	วันนี้ เวลา {}
+yesterday at {}	เมื่อวาน เวลา {}
+on {} at {}	{} เวลา {}
+after {}	หลัง {}
+since {}	ตั้งแต่ {}
+never	ไม่เคย
+Last PC: {}, {}	พีซีล่าสุด: {}, {}
+Last PC: {}, today {}	พีซีล่าสุด: {}, วันนี้ {}
+TODAY	วันนี้
+YESTERDAY	เมื่อวาน
+{}D AGO	{} วันก่อน

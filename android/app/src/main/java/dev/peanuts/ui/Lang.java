@@ -143,8 +143,9 @@ public final class Lang {
     /** A language other than English shows (Spanish, Portuguese, Indonesian, Korean, Thai, French or Arabic) */
     public static boolean translated(Context c) { return !lang(c).isEmpty(); }
 
-    static Locale locale(Context c) {
-        String l = lang(c);
+    static Locale locale(Context c) { return locale(lang(c)); }
+
+    private static Locale locale(String l) {
         return l.equals("es") ? new Locale("es") : l.equals("pt") ? new Locale("pt", "BR") : l.equals("id") ? new Locale("id", "ID")
                 : l.equals("ko") ? new Locale("ko", "KR") : l.equals("th") ? new Locale("th")
                 : l.equals("fr") ? new Locale("fr", "FR") : l.equals("ar") ? Locale.forLanguageTag(AR) : plain(Locale.getDefault());
@@ -210,8 +211,60 @@ public final class Lang {
      *  names: the whole one ("28 ديسمبر 2026") */
     public static String datePattern(String language, String pattern) {
         if ("ar".equals(language)) return pattern.replaceAll("(?<!M)MMM(?!M)", "MMMM");
+        if ("es".equals(language) || "pt".equals(language)) return pattern.replaceAll("(?<!M)MMMM(?!M)( yyyy)?", "'de' MMMM$1").replace("MMMM yyyy", "MMMM 'de' yyyy");   // "28 de diciembre de 2026"
         if (!"ko".equals(language)) return pattern;
+        pattern = pattern.replace("MMMM", "MMM");
         return "d MMM yyyy".equals(pattern) ? "yyyy년 M월 d일" : "d MMM".equals(pattern) ? "M월 d일" : pattern;
+    }
+
+    /** 3DECKER-NX: as date(Context, pattern, ms), for code without a Context of its own (the app's, set by install) */
+    public static String date(String pattern, long ms) {
+        Context c = appContext;
+        return c != null ? date(c, pattern, ms) : new java.text.SimpleDateFormat(pattern, Locale.getDefault()).format(new java.util.Date(ms));
+    }
+
+    /** 3DECKER-NX: a day the code has as year, month and day (a release's), in the app's language; in English its months are English whatever the phone's language */
+    public static String day(java.time.LocalDate d, String pattern) {
+        Context c = appContext;
+        return day(d, pattern, c == null ? "" : lang(c));
+    }
+
+    static String day(java.time.LocalDate d, String pattern, String language) {
+        return d.format(java.time.format.DateTimeFormatter.ofPattern(datePattern(language, pattern), language.isEmpty() ? Locale.ENGLISH : locale(language)));
+    }
+
+    /** 3DECKER-NX: the language of the table in use, for the dates inside a text made in English (when); "" until one is read */
+    static volatile String dates = "";
+
+    private static final String MONTHS = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec";
+    private static final java.util.regex.Pattern DAY = java.util.regex.Pattern.compile("(\\d{1,2}) (" + MONTHS + ")( \\d{4})?(,? \\d{1,2}:\\d{2})?");
+    private static final java.util.regex.Pattern WHEN = java.util.regex.Pattern.compile("(?:(today|yesterday)|on (\\d{1,2} (?:" + MONTHS + ")(?: \\d{4})?)) at (\\d{1,2}:\\d{2})");
+    private static final java.util.regex.Pattern ENDED = java.util.regex.Pattern.compile("(.+?) ((?:today|yesterday|on \\d{1,2} (?:" + MONTHS + ")(?: \\d{4})?) at \\d{1,2}:\\d{2})(?: after (.+))?");
+
+    /** 3DECKER-NX: a date the code writes in English and nothing else, "28 Dec 01:37" (GameFiles.name) or "yesterday at 21:05" (LogChoice.when), in the app's language; null for any other text */
+    static String when(String s, Map<String, String> m) {
+        String l = dates;
+        if (l.isEmpty() || s.length() > 40) return null;
+        java.util.regex.Matcher x = WHEN.matcher(s);
+        if (x.matches()) {
+            String row = m.get(x.group(1) != null ? x.group(1) + " at {}" : "on {} at {}");
+            if (row == null) return null;
+            return x.group(1) != null ? fill(row, x.group(3)) : fill(row, when(x.group(2), m), x.group(3));
+        }
+        x = DAY.matcher(s);
+        if (!x.matches()) return null;
+        try {
+            java.time.LocalDate d = java.time.LocalDate.of(x.group(3) == null ? 2024 : Integer.parseInt(x.group(3).trim()), MONTHS.indexOf(x.group(2)) / 4 + 1, Integer.parseInt(x.group(1)));   // 2024: a 29 Feb without its year
+            return day(d, x.group(3) == null ? "d MMM" : "d MMM yyyy", l) + (x.group(4) == null ? "" : x.group(4));
+        } catch (java.time.DateTimeException e) { return null; }
+    }
+
+    /** 3DECKER-NX: how and when a run or a build ended, "Finished today at 14:32 after 18 min" (LogChoice): how it ended in the table's words, then when and how long */
+    private static String ended(String s, Map<String, String> m) {
+        java.util.regex.Matcher x = ENDED.matcher(s);
+        if (!x.matches()) return null;
+        String how = known(x.group(1), m), at = when(x.group(2), m), after = x.group(3) == null ? "" : m.get("after {}");
+        return how == null || at == null || after == null ? null : how + ", " + at + (after.isEmpty() ? "" : ", " + fill(after, x.group(3)));
     }
 
     /** The words for a text the code makes itself: the Spanish one when Spanish shows */
@@ -270,6 +323,7 @@ public final class Lang {
 
     static Map<String, String> table(Context c) {
         String l = lang(c);
+        dates = l;
         boolean p = l.equals("pt"), i = l.equals("id"), k = l.equals("ko"), h = l.equals("th"), f = l.equals("fr"), a = l.equals("ar");
         Map<String, String> m = a ? ar : f ? fr : h ? th : k ? ko : i ? id : p ? pt : es;
         if (m != null) return m;
@@ -361,6 +415,8 @@ public final class Lang {
             if (i > 0) b.append('\n');
             String l = lines[i], e = m.get(l);
             if (e == null) e = ProgressWords.text(l, x -> known(x, m));   // 3DECKER-NX: a step with its counts, before the loose rows ("{}: {}")
+            if (e == null) e = when(l, m);
+            if (e == null) e = ended(l, m);
             if (e == null) e = pattern(l, m);
             if (e == null) e = parts(l, ": ", m);
             if (e == null) e = parts(l, DOT_SEP, m);   // 3DECKER-NX: a line of parts joined by a middle dot, as texts made elsewhere still are
@@ -507,6 +563,7 @@ public final class Lang {
                 String g = i <= x.groupCount() ? x.group(i) : "";
                 String e = m.get(g);
                 if (e == null) e = place(g, m);
+                if (e == null) e = when(g, m);   // 3DECKER-NX: "Log, 28 Dec 01:37"
                 if (e == null && g.startsWith("about ")) e = pattern(g, m);   // 3DECKER-NX: "It takes about 1 hour 5 minutes."
                 if (e == null && g.startsWith(" ")) { String v = m.get(g.substring(1)); if (v != null) e = " " + v; }   // 3DECKER-NX: "The build stopped.{}": a note after its space
                 if (e == null && !g.equals(l)) e = ProgressWords.text(g, k -> { String v = m.get(k); return v != null ? v : k.matches("still working.*|.*\\d.*") ? pattern(k, m) : null; });   // 3DECKER-NX: "Stopped at {}. Tap Resume…"

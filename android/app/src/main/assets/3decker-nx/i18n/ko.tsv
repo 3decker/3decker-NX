@@ -6915,8 +6915,8 @@ Player {}. Optional. Open. Press L and R together on a controller to join.	플�
 Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	플레이어 {}. 선택 사항. 비어 있음. 참가하려면 컨트롤러에서 L과 R을 함께 누르세요. 터치로 플레이할 수도 있어요.
 D-pad	방향 패드
 # Library and Prepare: lines the code puts together (Lang.sentences)
-Built with this app version	이 앱 버전으로 빌드됨
-Built with this app version.	이 앱 버전으로 빌드했어요.
+Its preparation is up to date	빌드가 최신 상태예요
+Its preparation is up to date.	빌드가 최신 상태예요.
 Built with {}.	{}(으)로 빌드했어요.
 The build goes on if you leave the app.	앱을 나가도 빌드는 계속돼요.
 Tap Retry to build again.	'재시도'를 탭하면 다시 빌드해요.
@@ -6950,3 +6950,38 @@ The pack is for {}, the game .nup holds {}.	팩은 {}용인데 게임 .nup에는
 The pack is for {}, the game folder holds {}.	팩은 {}용인데 게임 폴더에는 {}이(가) 들어 있어요.
 {} has no {} with a RomFS (the pack is for version {}).	{}에 RomFS가 있는 {}이(가) 없어요(팩은 버전 {}용).
 Waits, {}	대기 중, {}
+Found: {}	찾음: {}
+Found: {}.	찾음: {}.
+Goes in: {}.	포함: {}.
+Left out: {}.	제외: {}.
+None of {}	{}개 중 없음
+Add picks a DLC file yourself.	'추가'로 DLC 파일을 직접 고르세요.
+Choose leaves one out or adds a file.	'선택'에서 빼거나 파일을 추가하세요.
+They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them.	가져오지 않은 DLC에 딸린 것이에요: 기본 게임은 실행되고 DLC가 추가하는 것은 셰이더 없이 그려져요.
+Version {}, {}, not installed	버전 {}, {}, 설치 안 됨
+Version {}, {}, after the build	버전 {}, {}, 빌드 후
+Version {} installed, version {} available	버전 {} 설치됨, 버전 {} 사용 가능
+Version {} installed, version {} after the build	버전 {} 설치됨, 버전 {} 빌드 후
+Pick…	선택…
+{} (picked)	{} (선택함)
+{} (default: in the app's storage)	{} (기본: 앱 저장 공간)
+{} (default: in the app's storage).	{} (기본: 앱 저장 공간).
+{} (default: beside the game)	{} (기본: 게임 옆)
+{} (default: in the app's storage; copied from {}, which is kept as it was).	{} (기본: 앱 저장 공간, 복사해 온 곳: {}, 원본은 그대로 있어요).
+{} (default: in the saves folder set in Settings › Library)	{} (기본: 설정 › 라이브러리에서 정한 세이브 폴더)
+{} (default: in the app's storage. A saves folder is set in Settings › Library, but this game's save stays here until it is copied there: Settings › Library › Saves folder › Pick another, and pick the same folder, copies it.)	{} (기본: 앱 저장 공간. 설정 › 라이브러리에 세이브 폴더가 정해져 있지만, 이 게임의 세이브는 그곳으로 복사할 때까지 여기에 있어요. 복사하려면 설정 › 라이브러리 › 세이브 폴더 › 다른 것 선택에서 같은 폴더를 고르세요.)
+{} (default: your save from an earlier version, beside the game. The game's next start copies it into the app's storage, {}, and plays it from there; this folder is never changed)	{} (기본: 이전 버전의 세이브, 게임 옆. 다음에 게임을 시작하면 앱 저장 공간 {}에 복사해 그곳에서 플레이해요. 이 폴더는 바뀌지 않아요)
+Back up saves makes a .zip in a place you pick, so it stays when the app is uninstalled.	세이브 백업은 고른 위치에 .zip을 만들어서 앱을 지워도 남아 있어요.
+Back up saves puts copies in {}, on shared storage: they stay when the app is uninstalled.	세이브 백업은 공유 저장 공간의 {}에 사본을 둬요. 앱을 지워도 남아 있어요.
+Shader library {}: present.	셰이더 라이브러리 {}: 있음.
+today at {}	오늘 {}
+yesterday at {}	어제 {}
+on {} at {}	{} {}
+after {}	{} 후
+since {}	{}부터
+never	없음
+Last PC: {}, {}	마지막 PC: {}, {}
+Last PC: {}, today {}	마지막 PC: {}, 오늘 {}
+TODAY	오늘
+YESTERDAY	어제
+{}D AGO	{}일 전

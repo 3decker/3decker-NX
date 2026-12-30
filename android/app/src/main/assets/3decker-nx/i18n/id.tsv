@@ -6911,8 +6911,8 @@ Player {}. Optional. Open. Press L and R together on a controller to join.	Pemai
 Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	Pemain {}. Opsional. Kosong. Tekan L dan R bersamaan di controller untuk bergabung, atau main dengan sentuhan.
 D-pad	Tombol arah (D-pad)
 # Library and Prepare: lines the code puts together (Lang.sentences)
-Built with this app version	Disiapkan dengan versi aplikasi ini
-Built with this app version.	Disiapkan dengan versi aplikasi ini.
+Its preparation is up to date	Persiapannya sudah terbaru
+Its preparation is up to date.	Persiapannya sudah terbaru.
 Built with {}.	Disiapkan dengan {}.
 The build goes on if you leave the app.	Persiapan berlanjut kalau kamu keluar aplikasi.
 Tap Retry to build again.	Ketuk Ulangi untuk menyiapkan lagi.
@@ -6946,3 +6946,38 @@ The pack is for {}, the game .nup holds {}.	Paket ini untuk {}, tetapi .nup game
 The pack is for {}, the game folder holds {}.	Paket ini untuk {}, tetapi folder game berisi {}.
 {} has no {} with a RomFS (the pack is for version {}).	{} tidak punya {} dengan RomFS (paket ini untuk versi {}).
 Waits, {}	Menunggu, {}
+Found: {}	Ditemukan: {}
+Found: {}.	Ditemukan: {}.
+Goes in: {}.	Disertakan: {}.
+Left out: {}.	Ditinggalkan: {}.
+None of {}	Tidak ada dari {}
+Add picks a DLC file yourself.	Tambah memilih file DLC sendiri.
+Choose leaves one out or adds a file.	Pilih meninggalkan satu atau menambah file.
+They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them.	Ada bersama DLC yang tidak diimpor: game dasar jalan, dan yang ditambahkan DLC digambar tanpanya.
+Version {}, {}, not installed	Versi {}, {}, belum terpasang
+Version {}, {}, after the build	Versi {}, {}, setelah persiapan
+Version {} installed, version {} available	Versi {} terpasang, versi {} tersedia
+Version {} installed, version {} after the build	Versi {} terpasang, versi {} setelah persiapan
+Pick…	Pilih…
+{} (picked)	{} (dipilih)
+{} (default: in the app's storage)	{} (default: di penyimpanan aplikasi)
+{} (default: in the app's storage).	{} (default: di penyimpanan aplikasi).
+{} (default: beside the game)	{} (default: di sebelah game)
+{} (default: in the app's storage; copied from {}, which is kept as it was).	{} (default: di penyimpanan aplikasi; disalin dari {}, yang tetap seperti semula).
+{} (default: in the saves folder set in Settings › Library)	{} (default: di folder simpanan yang diatur di Pengaturan › Koleksi)
+{} (default: in the app's storage. A saves folder is set in Settings › Library, but this game's save stays here until it is copied there: Settings › Library › Saves folder › Pick another, and pick the same folder, copies it.)	{} (default: di penyimpanan aplikasi. Folder simpanan sudah diatur di Pengaturan › Koleksi, tetapi simpanan game ini tetap di sini sampai disalin ke sana: untuk menyalinnya, buka Pengaturan › Koleksi › Folder simpanan › Pilih lain, lalu pilih folder yang sama.)
+{} (default: your save from an earlier version, beside the game. The game's next start copies it into the app's storage, {}, and plays it from there; this folder is never changed)	{} (default: simpananmu dari versi sebelumnya, di sebelah game. Saat game dimulai berikutnya, simpanan disalin ke penyimpanan aplikasi, {}, dan dimainkan dari sana; folder ini tidak pernah diubah)
+Back up saves makes a .zip in a place you pick, so it stays when the app is uninstalled.	Cadangkan simpanan membuat .zip di tempat yang kamu pilih, jadi tetap ada saat aplikasi dihapus.
+Back up saves puts copies in {}, on shared storage: they stay when the app is uninstalled.	Cadangkan simpanan menaruh salinan di {}, di penyimpanan bersama: tetap ada saat aplikasi dihapus.
+Shader library {}: present.	Pustaka shader {}: ada.
+today at {}	hari ini pukul {}
+yesterday at {}	kemarin pukul {}
+on {} at {}	{} pukul {}
+after {}	setelah {}
+since {}	sejak {}
+never	belum pernah
+Last PC: {}, {}	PC terakhir: {}, {}
+Last PC: {}, today {}	PC terakhir: {}, hari ini {}
+TODAY	HARI INI
+YESTERDAY	KEMARIN
+{}D AGO	{} HARI LALU

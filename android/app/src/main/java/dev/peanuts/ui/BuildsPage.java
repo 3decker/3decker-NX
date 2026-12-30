@@ -650,8 +650,8 @@ public final class BuildsPage {
         int days = (int) Math.round((startOfDay(now) - startOfDay(then)) / 86_400_000.0);
         if (days <= 0) return "Today";
         if (days == 1) return "Yesterday";
-        if (days < 7) return then.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.LONG, Locale.getDefault());
-        return android.text.format.DateFormat.getMediumDateFormat(a).format(new java.util.Date(t));
+        if (days < 7) return then.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.LONG, Lang.locale(a));
+        return Lang.translated(a) ? Lang.date(a, t) : android.text.format.DateFormat.getMediumDateFormat(a).format(new java.util.Date(t));   // 3DECKER-NX: the app's language, not the phone's
     }
 
     private static long startOfDay(Calendar c) {

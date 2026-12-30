@@ -671,7 +671,7 @@ public final class BottomPanel extends Presentation {
             String none = "\u2014";
             statValue[0].setText(k.play == null ? none : dev.peanuts.launch.PlayLedger.compact(k.play.ms));
             statValue[1].setText(k.play == null || k.play.lastRun <= 0 ? none : dev.peanuts.launch.PlayLedger.compact(k.play.lastRun));
-            statValue[2].setText(playedShort(last));
+            statValue[2].setText(playedShort(c, last));
         }
         String l2 = ready ? (k.update != null ? k.update : stats ? "" : played(k.played)) : toBuild ? k.space : "";   // a newer update or add-ons found say so first
         setLine(cardLine1, cardLine1Row, l1);
@@ -977,13 +977,14 @@ public final class BottomPanel extends Presentation {
     }
 
     /** "TODAY", "YESTERDAY", "3D AGO", else the date ("NOV 14") */
-    private static String playedShort(long at) {
+    private static String playedShort(Context c, long at) {
         Calendar now = Calendar.getInstance(), then = Calendar.getInstance();
         then.setTimeInMillis(at);
         int days = daysBetween(then, now);
-        if (days <= 0) return "TODAY";
-        if (days == 1) return "YESTERDAY";
-        if (days < 7) return days + "D AGO";
+        if (days <= 0) return Lang.any(c, "TODAY");
+        if (days == 1) return Lang.any(c, "YESTERDAY");
+        if (days < 7) return Lang.format(c, "{}D AGO", days);
+        if (Lang.translated(c)) return Lang.date(c, "d MMM", at).toUpperCase(Lang.locale(c));   // 3DECKER-NX: the month in the app's language
         return new java.text.SimpleDateFormat("MMM d", java.util.Locale.US).format(new java.util.Date(at)).toUpperCase(java.util.Locale.US);
     }
 

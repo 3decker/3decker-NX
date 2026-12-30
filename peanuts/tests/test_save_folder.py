@@ -223,7 +223,7 @@ class Words(unittest.TestCase):
         kinds = (PEANUTS / 'folders/FolderKinds.java').read_text(encoding='utf-8')
         self.assertIn('new FolderKind("saves", "Saves folder", "Saves", "folder-saves",', kinds, '"Saves folder", apart from a game\'s own "Save folder"')
         self.assertIn('put(m, "Saves folder", ', (PEANUTS / 'ui/SettingsHelp.java').read_text(encoding='utf-8'))
-        self.assertIn('" (default: in the saves folder set in Settings › Library)"', read('Folders.java'))
+        self.assertIn('"{} (default: in the saves folder set in Settings › Library)"', read('Folders.java'))
 
 
 if __name__ == '__main__':

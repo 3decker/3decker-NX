@@ -33,6 +33,8 @@ public final class LangTextJvmTest {
                     throw new AssertionError(a[i] + ": " + q);
             }
             library(a[i], m);
+            dates(a[i], m);
+            prepare(a[i], m);
             for (String n : names) {   // a name fits as before
                 String e = Lang.text("Preparing " + n, m);
                 if (e == null || !e.contains(n)) throw new AssertionError(a[i] + ": Preparing " + n + ": " + e);
@@ -54,11 +56,47 @@ public final class LangTextJvmTest {
         System.out.println("ok");
     }
 
+    /** The dates the code writes in English take the app's language, alone and inside a line; a name that only looks like one, and every text in English, stay */
+    private static void dates(String file, Map<String, String> m) {
+        String l = Paths.get(file).getFileName().toString().replace(".tsv", "");
+        Lang.dates = "";
+        eq(Lang.when("28 Dec 01:37", m), null);
+        Lang.dates = l;
+        String day = Lang.day(java.time.LocalDate.of(2026, 12, 28), "d MMM", l), year = Lang.day(java.time.LocalDate.of(2025, 8, 3), "d MMM yyyy", l);
+        if (day.contains("Dec") || year.contains("Aug") || !day.contains("28") || !year.contains("2025")) throw new AssertionError(file + ": " + day + ", " + year);
+        if (l.equals("es") && (!day.startsWith("28 dic") || !Lang.day(java.time.LocalDate.of(2025, 12, 28), "d MMMM yyyy", l).equals("28 de diciembre de 2025"))) throw new AssertionError(day);
+        if (l.equals("ko") && (!day.equals("12월 28일") || !Lang.day(java.time.LocalDate.of(2025, 12, 28), "d MMMM yyyy", l).equals("2025년 12월 28일"))) throw new AssertionError(day);
+        String[][] all = {{"Log, 28 Dec 01:37", day, "01:37"}, {"28 Dec", day}, {"3 Aug 2025", year}, {"Running now, started on 28 Dec at 09:10", day, "09:10"},
+                {"Finished on 3 Aug 2025 at 18:40 after 2 h 5 min", year, "18:40", "2 h 5 min"}, {"Building now, started today at 14:10", "14:10"}, {"Failed yesterday at 21:05", "21:05"}};
+        for (String[] x : all) {
+            String e = Lang.text(x[0], m);
+            if (e == null || e.matches(".*\\b(?:Dec|Aug|today|yesterday|after|on|at|started|now|Finished|Failed)\\b.*")) throw new AssertionError(file + ": " + x[0] + " → " + e);
+            for (int i = 1; i < x.length; i++) if (!e.contains(x[i])) throw new AssertionError(file + ": " + x[0] + " → " + e + ", without " + x[i]);
+        }
+        for (String x : new String[] {"40 Dec", "28 Dec Night", "Track 12 May", "12 Marching"}) eq(Lang.when(x, m), null);
+        Lang.dates = "";
+    }
+
+    /** What GameSheet and Folders fill themselves (Lang.format): a row for each sentence, in every language */
+    private static void prepare(String file, Map<String, String> m) {
+        for (String s : new String[] {"Found: {}", "Found: {}.", "Goes in: {}.", "Left out: {}.", "None of {}", "None found", "Left out by you", "Built without %,d of its %,d shaders",
+                "No DLC was found for this game.", "No DLC goes in, as you chose.", "Add picks a DLC file yourself.", "Choose leaves one out or adds a file.", "Import again takes the DLC found now.",
+                "They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them.",
+                "Version {}, {}, not installed", "Version {}, {}, after the build", "Version {} installed, version {} available", "Version {} installed, version {} after the build",
+                "Pick…", "{} (picked)", "{} (picked for the whole collection)", "{} (default: in the app's storage)", "{} (default: in the app's storage).", "{} (default: beside the game)",
+                "{} (default: in the app's storage; copied from {}, which is kept as it was).", "{} (default: in the saves folder set in Settings › Library)",
+                "Back up saves makes a .zip in a place you pick, so it stays when the app is uninstalled.",
+                "Back up saves puts copies in {}, on shared storage: they stay when the app is uninstalled.", "Shader library {}: present.",
+                "today at {}", "yesterday at {}", "on {} at {}", "after {}", "since {}", "never", "Last PC: {}, {}", "Last PC: {}, today {}", "TODAY", "YESTERDAY", "{}D AGO"})
+            if (m.get(s) == null || m.get(s).equals(s)) throw new AssertionError(file + ": no row for " + s);
+        eq(m.get("Built with this app version"), null);
+    }
+
     /** The lines the library and Prepare put together from parts: no English word stays in them, with a note after the first sentence and without */
     private static void library(String file, Map<String, String> m) {
         for (String s : new String[] {
                 "Added Zelda.", "Added Zelda. It has no shaders for this app version yet. Build makes them.",
-                "Built with this app version.", "Built with 2.0.4.",
+                "Its preparation is up to date.", "Built with 2.0.4.",
                 "Built with 2.0.4. This app version makes shaders in a new way, so this game's shaders are made again once, with Rebuild or Update shaders. It plays with the shaders it has until then.",
                 "No game matches \u201CZelda\u201D.", "Every game is built and up to date with this app version.", "The build stopped.",
                 "The build stopped. Tap Retry to build again.", "The build stopped. Free up some space, then tap Retry.", "The build stopped. Add the DLC on the game page's DLC card.",

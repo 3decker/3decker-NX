@@ -6680,8 +6680,8 @@ Player {}. Optional. Open. Press L and R together on a controller to join.	Jugad
 Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	Jugador {}. Opcional. Libre. Presiona L y R a la vez en un mando para unirte, o juega con táctil.
 D-pad	Cruceta
 # Library and Prepare: lines the code puts together (Lang.sentences)
-Built with this app version	Preparado con esta versión de la app
-Built with this app version.	Preparado con esta versión de la app.
+Its preparation is up to date	Su preparación está al día
+Its preparation is up to date.	Su preparación está al día.
 Built with {}.	Preparado con {}.
 The build goes on if you leave the app.	La preparación sigue aunque salgas de la app.
 Tap Retry to build again.	Toca Reintentar para preparar de nuevo.
@@ -6715,3 +6715,38 @@ The pack is for {}, the game .nup holds {}.	El paquete es para {}, pero el .nup 
 The pack is for {}, the game folder holds {}.	El paquete es para {}, pero la carpeta del juego contiene {}.
 {} has no {} with a RomFS (the pack is for version {}).	{} no tiene {} con RomFS (el paquete es para la versión {}).
 Waits, {}	Espera, {}
+Found: {}	Encontrados: {}
+Found: {}.	Encontrados: {}.
+Goes in: {}.	Se incluye: {}.
+Left out: {}.	Fuera: {}.
+None of {}	Ninguno de {}
+Add picks a DLC file yourself.	Agregar te deja elegir un archivo de DLC.
+Choose leaves one out or adds a file.	Elegir deja uno fuera o agrega un archivo.
+They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them.	Vienen con un DLC que no se importó: el juego base funciona, y lo que agrega el DLC se dibuja sin ellos.
+Version {}, {}, not installed	Versión {}, {}, sin instalar
+Version {}, {}, after the build	Versión {}, {}, después de preparar
+Version {} installed, version {} available	Versión {} instalada, versión {} disponible
+Version {} installed, version {} after the build	Versión {} instalada, versión {} después de preparar
+Pick…	Elegir…
+{} (picked)	{} (elegida)
+{} (default: in the app's storage)	{} (predeterminada: en el almacenamiento de la app)
+{} (default: in the app's storage).	{} (predeterminada: en el almacenamiento de la app).
+{} (default: beside the game)	{} (predeterminada: junto al juego)
+{} (default: in the app's storage; copied from {}, which is kept as it was).	{} (predeterminada: en el almacenamiento de la app; copiada de {}, que se conserva como estaba).
+{} (default: in the saves folder set in Settings › Library)	{} (predeterminada: en la carpeta de partidas elegida en Ajustes › Biblioteca)
+{} (default: in the app's storage. A saves folder is set in Settings › Library, but this game's save stays here until it is copied there: Settings › Library › Saves folder › Pick another, and pick the same folder, copies it.)	{} (predeterminada: en el almacenamiento de la app. Hay una carpeta de partidas elegida en Ajustes › Biblioteca, pero la partida de este juego se queda aquí hasta copiarla allí: para copiarla, ve a Ajustes › Biblioteca › Carpeta de partidas › Elegir otro y elige la misma carpeta.)
+{} (default: your save from an earlier version, beside the game. The game's next start copies it into the app's storage, {}, and plays it from there; this folder is never changed)	{} (predeterminada: tu partida de una versión anterior, junto al juego. El próximo inicio del juego la copia al almacenamiento de la app, {}, y la juega desde ahí; esta carpeta nunca se cambia)
+Back up saves makes a .zip in a place you pick, so it stays when the app is uninstalled.	Respaldar partidas hace un .zip en un lugar que eliges, así que se queda aunque se desinstale la app.
+Back up saves puts copies in {}, on shared storage: they stay when the app is uninstalled.	Respaldar partidas pone copias en {}, en el almacenamiento compartido: se quedan aunque se desinstale la app.
+Shader library {}: present.	Biblioteca de shaders {}: presente.
+today at {}	hoy a las {}
+yesterday at {}	ayer a las {}
+on {} at {}	el {} a las {}
+after {}	después de {}
+since {}	desde {}
+never	nunca
+Last PC: {}, {}	Última PC: {}, {}
+Last PC: {}, today {}	Última PC: {}, hoy {}
+TODAY	HOY
+YESTERDAY	AYER
+{}D AGO	HACE {} D

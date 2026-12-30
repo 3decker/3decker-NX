@@ -205,6 +205,8 @@ final class PcBar {
         Object[] last = PcWatch.last(c);
         if (last == null) return "No PC has connected yet";
         long at = (Long) last[1];
+        if (Lang.translated(c)) return DateUtils.isToday(at) ? Lang.format(c, "Last PC: {}, today {}", last[0], Lang.time(c, at))   // 3DECKER-NX
+                : Lang.format(c, "Last PC: {}, {}", last[0], Lang.date(c, "d MMM", at) + ", " + Lang.time(c, at));
         String when = DateUtils.isToday(at) ? "today " + DateUtils.formatDateTime(c, at, DateUtils.FORMAT_SHOW_TIME)
                 : DateUtils.formatDateTime(c, at, DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_TIME | DateUtils.FORMAT_ABBREV_MONTH);
         return "Last PC: " + last[0] + ", " + when;

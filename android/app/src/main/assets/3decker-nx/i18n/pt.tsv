@@ -6826,8 +6826,8 @@ Player {}. Optional. Open. Press L and R together on a controller to join.	Jogad
 Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	Jogador {}. Opcional. Livre. Aperte L e R juntos em um controle para entrar, ou jogue com toque.
 D-pad	Direcional
 # Library and Prepare: lines the code puts together (Lang.sentences)
-Built with this app version	Preparado com esta versão do app
-Built with this app version.	Preparado com esta versão do app.
+Its preparation is up to date	A preparação dele está em dia
+Its preparation is up to date.	A preparação dele está em dia.
 Built with {}.	Preparado com {}.
 The build goes on if you leave the app.	A preparação continua se você sair do app.
 Tap Retry to build again.	Toque em Tentar de novo para preparar outra vez.
@@ -6861,3 +6861,38 @@ The pack is for {}, the game .nup holds {}.	O pack é para {}, mas o .nup do jog
 The pack is for {}, the game folder holds {}.	O pack é para {}, mas a pasta do jogo contém {}.
 {} has no {} with a RomFS (the pack is for version {}).	{} não tem {} com RomFS (o pack é para a versão {}).
 Waits, {}	Espera, {}
+Found: {}	Encontrados: {}
+Found: {}.	Encontrados: {}.
+Goes in: {}.	É incluído: {}.
+Left out: {}.	De fora: {}.
+None of {}	Nenhum de {}
+Add picks a DLC file yourself.	Adicionar permite escolher um arquivo de DLC.
+Choose leaves one out or adds a file.	Escolher deixa um de fora ou adiciona um arquivo.
+They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them.	Eles vêm com um DLC que não foi importado: o jogo base funciona, e o que o DLC adiciona é desenhado sem eles.
+Version {}, {}, not installed	Versão {}, {}, não instalada
+Version {}, {}, after the build	Versão {}, {}, depois da preparação
+Version {} installed, version {} available	Versão {} instalada, versão {} disponível
+Version {} installed, version {} after the build	Versão {} instalada, versão {} depois da preparação
+Pick…	Escolher…
+{} (picked)	{} (escolhida)
+{} (default: in the app's storage)	{} (padrão: no armazenamento do app)
+{} (default: in the app's storage).	{} (padrão: no armazenamento do app).
+{} (default: beside the game)	{} (padrão: ao lado do jogo)
+{} (default: in the app's storage; copied from {}, which is kept as it was).	{} (padrão: no armazenamento do app; copiada de {}, que fica como estava).
+{} (default: in the saves folder set in Settings › Library)	{} (padrão: na pasta de salvamentos definida em Configurações › Biblioteca)
+{} (default: in the app's storage. A saves folder is set in Settings › Library, but this game's save stays here until it is copied there: Settings › Library › Saves folder › Pick another, and pick the same folder, copies it.)	{} (padrão: no armazenamento do app. Há uma pasta de salvamentos definida em Configurações › Biblioteca, mas o salvamento deste jogo fica aqui até ser copiado para lá: para copiar, vá em Configurações › Biblioteca › Pasta de salvamentos › Escolher outro e escolha a mesma pasta.)
+{} (default: your save from an earlier version, beside the game. The game's next start copies it into the app's storage, {}, and plays it from there; this folder is never changed)	{} (padrão: seu salvamento de uma versão anterior, ao lado do jogo. O próximo início do jogo copia para o armazenamento do app, {}, e joga de lá; esta pasta nunca é alterada)
+Back up saves makes a .zip in a place you pick, so it stays when the app is uninstalled.	Fazer backup dos salvamentos cria um .zip em um lugar que você escolhe, então ele fica mesmo se o app for desinstalado.
+Back up saves puts copies in {}, on shared storage: they stay when the app is uninstalled.	Fazer backup dos salvamentos põe cópias em {}, no armazenamento compartilhado: elas ficam mesmo se o app for desinstalado.
+Shader library {}: present.	Biblioteca de shaders {}: presente.
+today at {}	hoje às {}
+yesterday at {}	ontem às {}
+on {} at {}	em {} às {}
+after {}	depois de {}
+since {}	desde {}
+never	nunca
+Last PC: {}, {}	Último PC: {}, {}
+Last PC: {}, today {}	Último PC: {}, hoje {}
+TODAY	HOJE
+YESTERDAY	ONTEM
+{}D AGO	HÁ {} D

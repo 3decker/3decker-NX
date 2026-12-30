@@ -859,17 +859,20 @@ public final class GameSheet {
         List<File> added = new ArrayList<>();
         for (File f : extraDlc) { boolean known = false; for (LibraryScanner.Source d : title.dlcs) if (d.file.equals(f)) known = true; if (!known) { names.add(f.getName()); added.add(f); } }
         int dlcAll = names.size() + left.size();
-        String dlcValue = dlcAll == 0 ? "None found" : left.isEmpty() ? (dlcAll == 1 ? "1 found" : dlcAll + " found") : names.isEmpty() ? "None of " + dlcAll : names.size() + " of " + dlcAll;
-        String dlcLine = dlcAll == 0 ? "" : names.isEmpty() ? "Left out by you" : String.join(", ", names);
+        String dlcValue = dlcAll == 0 ? Lang.any(a, "None found") : left.isEmpty() ? Lang.format(a, "Found: {}", dlcAll)
+                : names.isEmpty() ? Lang.format(a, "None of {}", dlcAll) : Lang.of(a, names.size(), dlcAll);   // 3DECKER-NX: each part in the app's language, its names as they are
+        String dlcLine = dlcAll == 0 ? "" : names.isEmpty() ? Lang.any(a, "Left out by you") : String.join(", ", names);
         String dlcAct = found.isEmpty() ? "Add" : "Choose";
         View.OnClickListener add = building ? null : v -> { Haptics.play(v, Haptics.Word.TICK); chooseDlc(); };
-        String note = without == null ? null : String.format(Locale.getDefault(), "Built without %,d of its %,d shaders", without[0], without[1]);
-        View dlc = fileCard(wide, "dlc", wide ? "DLC" : "DLC", wide ? dlcValue : (dlcAll == 0 ? "None found" : left.isEmpty() ? dlcLine : dlcValue + ". " + dlcLine), wide ? dlcLine : null, 0, null,
+        String note = without == null ? null : String.format(Locale.getDefault(), Lang.any(a, "Built without %,d of its %,d shaders"), without[0], without[1]);
+        View dlc = fileCard(wide, "dlc", wide ? "DLC" : "DLC", wide ? dlcValue : (dlcAll == 0 ? dlcValue : left.isEmpty() ? dlcLine : dlcValue + ". " + dlcLine), wide ? dlcLine : null, 0, null,
                 note == null ? null : new Object[] {note, R.color.bn_danger}, add == null ? null : new Object[] {dlcAct, add});
         place(row, list, dlc, 2);
-        explain(dlc, () -> show(start("dlc", "dlc", "DLC", (dlcAll == 0 ? "No DLC was found for this game." : names.isEmpty() ? "No DLC goes in, as you chose." : (left.isEmpty() ? "Found: " : "Goes in: ") + String.join(", ", names) + ".")
-                + (left.isEmpty() ? "" : " Left out: " + String.join(", ", left) + ".") + (note == null ? "" : " " + note + ". They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. "
-                + "Import again takes the DLC found now.") + (found.isEmpty() ? " Add picks a DLC file yourself." : " Choose leaves one out or adds a file."), null),
+        explain(dlc, () -> show(start("dlc", "dlc", "DLC", (dlcAll == 0 ? Lang.any(a, "No DLC was found for this game.") : names.isEmpty() ? Lang.any(a, "No DLC goes in, as you chose.")
+                : Lang.format(a, left.isEmpty() ? "Found: {}." : "Goes in: {}.", String.join(", ", names)))
+                + (left.isEmpty() ? "" : " " + Lang.format(a, "Left out: {}.", String.join(", ", left))) + (note == null ? "" : " " + note + ". "
+                + Lang.any(a, "They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them.") + " " + Lang.any(a, "Import again takes the DLC found now."))
+                + " " + Lang.any(a, found.isEmpty() ? "Add picks a DLC file yourself." : "Choose leaves one out or adds a file."), null),
                 keys(building ? null : new String[] {"A", dlcAct}, yKey(), new String[] {"B", "Back"})));
         // the DLC added here: each can be taken out again
         for (File f : added) {
@@ -1174,9 +1177,9 @@ public final class GameSheet {
     private CharSequence companionLine() {
         String installed = companion == null ? null : CompanionPort.installedVersion(title.companionRoot(), companion.packageName);
         return companion == null ? "None for this game yet"
-                : installed == null ? "Version " + companion.version + ", " + size(companion.size) + (installCompanion ? ", after the build" : ", not installed")
+                : installed == null ? Lang.format(a, installCompanion ? "Version {}, {}, after the build" : "Version {}, {}, not installed", companion.version, size(companion.size))
                 : installed.equals(companion.version) ? "Version " + installed + " installed, up to date"
-                : "Version " + installed + " installed, version " + companion.version + " " + (installCompanion ? "after the build" : "available");
+                : Lang.format(a, installCompanion ? "Version {} installed, version {} after the build" : "Version {} installed, version {} available", installed, companion.version);
     }
 
     /**

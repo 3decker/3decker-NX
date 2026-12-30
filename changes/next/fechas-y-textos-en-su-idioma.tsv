@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Las fechas y varios textos que seguían en inglés (los DLC y el acompañante en la página del juego, Archivos › Carpetas y la ventana para quitar un juego) deberían salir en el idioma de la app. La página de un juego dice ahora «Su preparación está al día» cuando la preparación sigue sirviendo, aunque la hiciera una versión anterior. En prueba.
+pt	As datas e vários textos que continuavam em inglês (as DLCs e a tela complementar na página do jogo, Arquivos › Pastas e a janela para remover um jogo) devem aparecer no idioma do app. A página de um jogo agora diz “A preparação dele está em dia” quando a preparação ainda serve, mesmo que uma versão anterior a tenha feito. Em teste.
+en	Dates and several texts that stayed in English (the DLC and the companion on the game's page, Files › Folders and the window that removes a game) should show in the app's language. A game's page now says "Its preparation is up to date" when the preparation still fits, even if an earlier version made it. Being tested.
+source	Lang.when, Lang.day, GameSheet, Folders, BuiltWith; test_i18n_sentences.py, test_built_with.py

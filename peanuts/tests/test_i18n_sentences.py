@@ -46,6 +46,23 @@ class Sentences(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
+    def test_dates_and_parts_at_the_source(self):
+        """3DECKER-NX: no page writes a month in English or in the phone's language by itself, and the DLC card, the companion's line and the Folders sheet fill whole sentences of the tables"""
+        J = MAIN / 'java/dev'
+        src = {f: (J / f).read_text(encoding='utf-8') for f in ('peanuts/ui/KitsUi.java', 'peanuts/ui/CompanionVersions.java', 'peanuts/ui/BuildsPage.java', 'peanuts/ui/BottomPanel.java',
+                                                                'peanuts/ui/PcBar.java', 'peanuts/ui/GameSheet.java', 'nxnative/android/UnsentOffer.java', 'nxnative/android/DefaultSaves.java',
+                                                                'nxnative/android/Folders.java')}
+        for f in ('peanuts/ui/KitsUi.java', 'peanuts/ui/CompanionVersions.java'):
+            self.assertIn('Lang.day(', src[f], f)
+            self.assertNotIn('DateTimeFormatter', src[f], f)
+        self.assertIn('Lang.locale(a))', src['peanuts/ui/BuildsPage.java'])
+        for f in ('peanuts/ui/BuildsPage.java', 'peanuts/ui/BottomPanel.java', 'peanuts/ui/PcBar.java', 'nxnative/android/UnsentOffer.java', 'nxnative/android/DefaultSaves.java'):
+            self.assertIn('Lang.date(', src[f], f)
+        sheet, folders = src['peanuts/ui/GameSheet.java'], src['nxnative/android/Folders.java']
+        for old in ('dlcAll + " found"', '", not installed"', '"Left out: "', '" Left out: "'): self.assertNotIn(old, sheet)
+        self.assertIn('Lang.format(a, "Found: {}", dlcAll)', sheet)
+        for old in ('" (picked)"', '" (default: ', '"Shader library "'): self.assertNotIn(old, folders)
+
     def test_wiring(self):
         """The history's texts are shown whole, and every text of a page gets its numbers in order (styled lines too: the time played on the game's page)"""
         card = (MAIN / 'java/dev/nxnative/android/HistoryCard.java').read_text(encoding='utf-8')

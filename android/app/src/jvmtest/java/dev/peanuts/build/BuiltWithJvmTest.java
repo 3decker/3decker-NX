@@ -44,7 +44,7 @@ public final class BuiltWithJvmTest {
         }
         check("Built with 0.1.7".equals(BuiltWith.label(BuiltWith.of("c679ddfbc5db", V18, DM18))) && BuiltWith.warning(BuiltWith.of("c679ddfbc5db", V18, DM18)) == null
                 && BuiltWith.note(BuiltWith.of("c679ddfbc5db", V18, DM18)) == null, "a quick upgrade is quiet");
-        check("Built with this app version".equals(BuiltWith.label(BuiltWith.of(CUR, CUR, DM))) && BuiltWith.warning(BuiltWith.of(CUR, CUR, DM)) == null
+        check("Its preparation is up to date".equals(BuiltWith.label(BuiltWith.of(CUR, CUR, DM))) && BuiltWith.warning(BuiltWith.of(CUR, CUR, DM)) == null
                 && BuiltWith.note(BuiltWith.of(CUR, CUR, DM)) == null, "current is quiet");
         check(BuiltWith.label(BuiltWith.of("66d1dd2cd5ff", CUR, DM)) == null && BuiltWith.warning(BuiltWith.of("66d1dd2cd5ff", CUR, DM)) == null, "unknown says nothing");
         for (String[] o : old) check(BuiltWith.note(BuiltWith.of(o[0], CUR, DM)) == null, o[1] + ": the warning, no note");

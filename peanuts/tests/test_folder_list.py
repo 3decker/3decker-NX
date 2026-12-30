@@ -100,7 +100,7 @@ class Text(unittest.TestCase):
                 self.assertNotIn(bad, strings, f'{f.name}: {bad!r} in its text')
             self.assertIsNone(re.search('[\U0001F300-\U0001FAFF☀-➿]', strings), f'{f.name}: an emoji in its text')
             if f == saves:   # no word in capitals for stress (an acronym such as DLC is fine elsewhere)
-                self.assertIsNone(re.search(r'\b[A-Z]{3,}\b', strings.replace('d MMM yyyy, HH:mm', '')), f'{f.name}: a word in capitals in its text')
+                self.assertIsNone(re.search(r'\b[A-Z]{3,}\b', strings.replace('d MMM yyyy', '').replace(', HH:mm', '')), f'{f.name}: a word in capitals in its text')
 
 
 if __name__ == '__main__':

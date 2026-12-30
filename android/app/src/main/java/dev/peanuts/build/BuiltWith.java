@@ -106,7 +106,8 @@ public final class BuiltWith {
 
     /** The chip's or the line's words: "Built with 0.1.3", "Built with this app version"; null for UNKNOWN */
     public static String label(Result r) {
-        return r == null || r.kind == Kind.UNKNOWN ? null : "Built with " + (r.release == null ? "this app version" : r.release);
+        // 3DECKER-NX: this version's shaders, which an earlier app version may have made too (the version of the shaders changes less often than the app's): what counts is that it fits
+        return r == null || r.kind == Kind.UNKNOWN ? null : r.release == null ? "Its preparation is up to date" : "Built with " + r.release;
     }
 
     /** What the OLD chip says when tapped; null for any other kind */
