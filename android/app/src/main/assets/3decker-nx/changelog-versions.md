@@ -1,5 +1,30 @@
 # Changelog de 3decker-NX
 
+## 2.0.6 (2026-12-30)
+
+**Resumen:** trucos que cambian el código también en Switch 2, Compartir registro sin datos privados y un cambio para los juegos que se paran al guardar con el teléfono muy cargado, en prueba.
+
+### Nuevo (en prueba: cuéntanos)
+- **Trucos en juegos de Switch 2:** también se pueden usar los que cambian el código del juego, como en los de Switch 1. Si uno no se puede aplicar, la app dice por qué y el juego sigue. El archivo de trucos lo pones tú, hecho para tu versión del juego. Probamos un código inventado en Mario Kart World: la app lo pone y lo quita, pero no tiene un efecto que se vea. En los juegos de Switch 1 de 32 bits, como New Super Mario Bros. U Deluxe y Luigi's Mansion 2 HD, los trucos aún no actúan.
+- **Compartir registro** envía una copia sin rutas, nombres de archivos ni de personas, direcciones ni códigos de sala. Revísala antes de publicarla.
+- **¿Funciona mi juego?** dice en qué versión se añadió cada juego. Escribe una versión en el buscador para ver los suyos.
+- **Juegos con DLC:** al prepararlos también se busca lo que dibuja el DLC. Si te falta algo del DLC, usa **Preparar de nuevo**. Un colaborador lo probó solo con Xenoblade Chronicles 3.
+- **Mandos de Xbox 360 por cable** que Android no reconoce: la app puede leerlos en juegos de Switch 1 y Switch 2. No tenemos ninguno para probar.
+- **Una ventana sobre Ko-fi,** una sola vez. Apoyar el proyecto es voluntario; la app sigue gratis y completa.
+
+### Problemas (en prueba)
+- **Guardar:** con el teléfono muy cargado, un juego podía esperar para siempre un guardado que ya había terminado. Lo cambiamos, en juegos de Switch 1 y de Switch 2. Lo encontramos con pruebas en un PC, no en un reporte. Si un juego se te para al guardar, envía un reporte.
+- **GameCube y Wii:** la imagen gira con el teléfono, y los botones táctiles se quedan en su sitio en las dos pantallas de un plegable.
+- **Todas las consolas:** tocar un juego de Switch 1 abre su página.
+- **Con dos pantallas o una TV,** la biblioteca ya no debería tapar un juego que está abriendo. No lo hemos probado con una TV.
+- **Hogwarts Legacy (Switch 2):** corregimos un motivo por el que se cerraba al abrir. No lo hemos ejecutado y no sabemos hasta dónde llega ahora.
+- **Archivos .nup** que guardan sus carpetas en otro orden: ya no se rechazan por eso. Probado solo con archivos inventados.
+- **La imagen se para pero el juego sigue** (Wolfenstein II, Dying Light, Crysis): no está arreglado. Si te pasa, un reporte desde la app nos ayuda.
+
+El resto está en la app, en el historial de cada juego y de la app.
+
+**Probado en un Galaxy Z Fold 6:** Super Mario Odyssey, Breath of the Wild y Mario Kart World: jugar, guardar, salir y volver a abrir, sin cierres (unos 20 minutos seguidos en Breath of the Wild y media hora en Mario Kart World). También los trucos en esos tres juegos, la ventana de Ko-fi, los botones de GameCube y Wii al plegar y abrir el teléfono, el movimiento y la vibración de un mando de PS5 por Bluetooth, las copias automáticas y la limpieza del registro que se comparte. Los demás juegos no se volvieron a probar en esta versión. No tenemos la mayoría de los juegos de la lista de problemas, ni un teléfono Mali o Xclipse: por eso están en prueba. Legacy y Mali no se probaron.
+
 ## 2.0.5 (2026-12-29)
 
 **Resumen:** cinco consolas más en prueba, copias automáticas en Switch 2, nuestro driver de GPU de prueba, partidas mejor protegidas, 1.066 juegos con perfil, la mayoría sin probar, y cambios para juegos con problemas, sin probar con ellos.
