@@ -4863,6 +4863,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.0-icono-temporada-permisos",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al abrir la página de permisos de Android o elegir una carpeta, la app ya no debería cerrarse por el cambio del icono de temporada. En prueba.",
+    "pt": "Ao abrir a página de permissões do Android ou escolher uma pasta, o app não deve mais fechar por causa da troca do ícone da temporada. Em teste.",
+    "en": "Opening the Android permission page or choosing a folder should no longer close the app because of the seasonal icon change. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.0-fechas-y-textos-en-su-idioma",
    "version": "2.1.0",
    "date": "-",

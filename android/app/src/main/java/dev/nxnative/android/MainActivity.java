@@ -772,6 +772,12 @@ public final class MainActivity extends Activity {
         dev.peanuts.ui.Seasonal.opened(this);   // 3DECKER-NX: New Year's fireworks each time the app is opened
     }
 
+    /** 3DECKER-NX: every startActivity comes through here: the season's icon waits while another app's page is open (Seasonal) */
+    @Override public void startActivityForResult(Intent i, int request, android.os.Bundle options) {
+        super.startActivityForResult(i, request, options);
+        dev.peanuts.ui.Seasonal.started(this, i);
+    }
+
     @Override protected void onUserLeaveHint() {
         super.onUserLeaveHint();
         dev.peanuts.ui.Seasonal.left();

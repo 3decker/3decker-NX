@@ -48,6 +48,18 @@ class Wiring(unittest.TestCase):
         self.assertIn('"dev.nxnative.android." + alias', seasonal)
         self.assertIn('PackageManager.DONT_KILL_APP', seasonal)
 
+    def test_icon_waits_for_the_setup_and_outside_pages(self):
+        """Android closes the app's task with its alias, and a permission page or picker open in it: the icon asks Season.iconMayChange before it changes,
+        the screens that open other apps' pages say so, and any of the app's own in front again ends it"""
+        s = (UI / 'Seasonal.java').read_text(encoding='utf-8')
+        icon = s[s.index('void icon('):]
+        self.assertLess(icon.index('!Season.iconMayChange(PeanutsPrefs.setupDone(c), outside, c.getPackageName(), tops(c))'), icon.index('setComponentEnabledSetting'))
+        self.assertIn('onActivityResumed(Activity a) { outside = false; }', s)
+        for f in (UI.parents[1] / 'nxnative/android/MainActivity.java', UI.parents[1] / 'nxnative/android/AllGamesActivity.java', UI / 'DriverActivity.java'):
+            t = f.read_text(encoding='utf-8')
+            self.assertRegex(t, r'void startActivityForResult\(Intent i, int request, android\.os\.Bundle options\) \{\s+super\.startActivityForResult\(i, request, options\);\s+'
+                                r'dev\.peanuts\.ui\.Seasonal\.started\(this, i\);', f.name)
+
     def test_icon_inside_the_safe_zone(self):
         """The phone's icon and the launch screen take the logo at 80 % and only the *_icon overlays, made for the 66 dp safe zone (One UI draws a
         foreground past its mask): every confetti piece's corners and the hats' tips within 132 px of the centre of the 432 px icon"""

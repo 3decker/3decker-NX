@@ -6,6 +6,7 @@ import android.app.ActivityManager;
 import android.app.Application;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
@@ -32,7 +33,8 @@ import dev.peanuts.PeanutsPrefs;
  * 3DECKER-NX: the app dressed for the season (Season: Christmas from December 1 to January 6, New Year from December 31 to January 2), by the phone's date.
  * <ul>
  * <li>The phone's icon ({@link #icon}): one of MainActivity's three launcher aliases is on (Home, HomeChristmas, HomeNewYear). It changes only when the
- * season does, only while the app is in the background, and never while a game or another of the app's processes runs: some launchers drop the icon
+ * season does, only while the app is in the background, never while a game or another of the app's processes runs, before the setup is over or while a page the
+ * app opened in another app is in use ({@link Season#iconMayChange}): some launchers drop the icon
  * from the home screen when the alias changes. Settings › App › Look › Seasonal icon turns it off.</li>
  * <li>The logo in the app ({@link #logo}, {@link #over}): Christmas, Santa's hat, snow on the top layer and icicles; New Year, fireworks, a party hat and
  * the year's badge (the year drawn here, so it follows the date). The launch screen's icon ({@link #splash}, Android 13+): the same, still.</li>
@@ -216,7 +218,7 @@ public final class Seasonal {
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityCreated(Activity a, Bundle b) {}
             @Override public void onActivityStarted(Activity a) { STARTED.add(a); }
-            @Override public void onActivityResumed(Activity a) {}
+            @Override public void onActivityResumed(Activity a) { outside = false; }
             @Override public void onActivityPaused(Activity a) {}
             @Override public void onActivityStopped(Activity a) {
                 STARTED.remove(a);
@@ -227,6 +229,25 @@ public final class Seasonal {
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
             @Override public void onActivityDestroyed(Activity a) { STARTED.remove(a); }
         });
+    }
+
+    private static boolean outside;   // the app opened another app's page, and none of its own came back since
+
+    /** A screen of the app started this: when it is another app's page, the icon waits until the app shows again and is left for good */
+    public static void started(Activity a, Intent i) {
+        ComponentName to = i == null ? null : i.getComponent();
+        if (to == null || !a.getPackageName().equals(to.getPackageName())) outside = true;
+    }
+
+    /** The packages of the screens on top of the app's tasks: another app's picker or permission page opens in the task of the screen that asked for it */
+    private static java.util.List<String> tops(Context c) {
+        java.util.List<String> l = new java.util.ArrayList<>();
+        ActivityManager am = c.getSystemService(ActivityManager.class);
+        if (am != null) for (ActivityManager.AppTask t : am.getAppTasks()) {
+            try { ComponentName top = t.getTaskInfo().topActivity; l.add(top == null ? null : top.getPackageName()); }
+            catch (RuntimeException gone) { /* the task ended meanwhile */ }
+        }
+        return l;
     }
 
     /** The alias the icon should have now: the season's with Seasonal icon on, else the usual one */
@@ -244,7 +265,7 @@ public final class Seasonal {
         String want = wanted(c);
         boolean same = true;
         for (String n : ALIASES) if (enabled(pm, c, n) != n.equals(want)) same = false;
-        if (same || !quiet(c)) return;
+        if (same || !quiet(c) || !Season.iconMayChange(PeanutsPrefs.setupDone(c), outside, c.getPackageName(), tops(c))) return;
         try {
             pm.setComponentEnabledSetting(component(c, want), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
             for (String n : ALIASES) {
