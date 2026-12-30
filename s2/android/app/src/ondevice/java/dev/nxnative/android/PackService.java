@@ -612,6 +612,7 @@ public final class PackService extends Service {
         wake.acquire(7 * 3600_000L);
         boolean ownsPython = !gpuRecheckOnly;
         if (ownsPython) PackLock.beginJob();
+        SaveStore.Lock atWork = JobAlive.hold(this, j.dir());   // 3DECKER-NX: what the screens not bound to this service look up (JobAlive.running)
         try {
             recordPackProcess(j);
             // A job of a game this app version does not include (a job.json an APK with its profile made: the launcher remembers it across installs): its steps would
@@ -744,6 +745,7 @@ public final class PackService extends Service {
             j.fail(PrepareText.crashed(Job.stepText(j.current()), String.valueOf(e)));
             save(j, true);
         } finally {
+            if (atWork != null) atWork.close();
             if (ownsPython) PackLock.endJob();
             if (wake.isHeld()) wake.release();
             main.post(() -> finished(self));
