@@ -215,7 +215,7 @@ DM_NUP_BLOCK_KB	developer	Memory			text			both
 DM_NUP_CACHE_MB	developer	Diagnostics			text			both						
 DM_NUP_DISK_MB	developer	Diagnostics			text			both						
 DM_NUP_FD	developer	Diagnostics			text			both						
-DM_NUP_WITHOUT	internal	Packing			text			both						Set by the build from the player's choice of DLC [3DECKER-NX]
+DM_NUP_WITHOUT	internal	Packing			text			both						The DLC a build leaves out, set by the job [3DECKER-NX]
 DM_NVN_API	developer	Graphics			text			both						
 DM_NVN_CAPTURE	internal	Diagnostics			text			both						Mac or iOS only
 DM_NVN_CBLOG	developer	Diagnostics			text			both						
