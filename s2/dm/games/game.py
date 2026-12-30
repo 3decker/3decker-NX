@@ -282,6 +282,8 @@ def header(g, runtime=False):
     if rsv not in ('on', 'off'): sys.exit(f'{g.id}: ram_saver must be on or off: {rsv}')
     evw = g.get('event_wait', 'on')   # Android: GPU event and sync waits across NVN queues honoured by the Vulkan replay (vka_worker.c qs_on; DM_VK_EVENT_WAIT overrides): on / off
     if evw not in ('on', 'off'): sys.exit(f'{g.id}: event_wait must be on or off: {evw}')
+    dsl = g.get('display_slow', 'off')   # Android: the panel's 60 Hz mode for a game capped at 30 fps or at a steady 60, 30, 20 or 15 (input_android.c nxhost_fps_cap_status, the launcher's SteadyDisplay; DM_DISPLAY_SLOW overrides): on / off
+    if dsl not in ('on', 'off'): sys.exit(f'{g.id}: display_slow must be on or off: {dsl}')
     oqs = g.get('occlusion_split_pass', 'off')
     if oqs not in ('on', 'off'): sys.exit(f'{g.id}: occlusion_split_pass must be on or off: {oqs}')
     av1 = g.get('av1_decoder', 'hardware')   # Android: AV1 movies on the phone's hardware decoder (MediaCodec, the default) or dav1d frame-parallel (hle_movie_av1.c mav1_send)
@@ -590,6 +592,7 @@ def header(g, runtime=False):
          f'#define DM_GAME_TEX_SOFT {int(tsf == "on")}',
          f'#define DM_GAME_OCCLUSION_SPLIT_PASS {int(oqs == "on")}',
          f'#define DM_GAME_EVENT_WAIT {int(evw == "on")}',
+         f'#define DM_GAME_DISPLAY_SLOW {int(dsl == "on")}',
          f'#define DM_GAME_GPU_TS_SEGMENT {int(gts == "segment")}',   # (the Metal host)
          f'#define DM_GAME_GPU_TS_SUBMISSION {int(g.get("gpu_timestamps", "") == "submission")}',   # (Android: segment unless the profile says submission)
          f'#define DM_GAME_DRAW_BARRIERS_GAME {int(dbr == "game")}',

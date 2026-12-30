@@ -60,6 +60,14 @@ public final class RunningDisplayMode {
         apply(activity, selected);
     }
 
+    /** 3DECKER-NX: a Switch 2 game that asks for the slow mode (S2Hooks.runningDisplay, one game per process): {its status, its measured frames a second, a log line's taker}; null: it no longer asks */
+    @SuppressWarnings("unchecked")
+    public void switch2(Activity activity, Object[] x) {
+        if (x == null) { clear(activity); return; }
+        log = (java.util.function.Consumer<String>) x[2];
+        update(activity, (String) x[0], 0, 0, 0, (Float) x[1]);
+    }
+
     /** Below this rate (0: none) the even mode is looked for: the rate of an even mode the display did not take within WAIT updates of the request */
     private float ceiling;
     private int waited, rate, sinceCeiling, retryAfter = RETRY;

@@ -63,6 +63,9 @@ Then build 3decker-NX as always: `settings.gradle` includes the module when `src
 - **Automatic save backups** (2.0.5): `AutoBackup` backs up the save of the Switch 2 game played last when Home shows again, by the app's own rules (its `AutoBackup`):
   the same folders, the newest five, the same texts, and the app's one switch through `S2Hooks.autoBackup`. A start that meets an automatic backup stops it (`SaveStore.Stop`)
   and takes the save at once (`SaveLockWait`), as the app's own does; the backup is made after the next session. A restore, an import and a backup the player asked for are waited for.
+- **The panel's 60 Hz mode** (after 2.0.8): a game whose profile says `display_slow on` (or a run with `DM_DISPLAY_SLOW=1`) gets it: at once when a cap or a frame limit holds
+  it at 30 fps, else while it holds a steady 60, 30, 20 or 15 fps. `SteadyDisplay` passes the host's status on through `S2Hooks.runningDisplay`; the rule is the app's own for
+  Switch 1 games (`RunningDisplayMode.switch2`), so the module has no copy of it. No other game's window gets a request.
 - **A version the profile does not list** (after 2.0.4; after Asterwake c77d0fd6d, e18edf516, 6cb05e982 and 9c38db2eb, by Link-248): Prepare's question
   "Untested version" leads to a game without a profile (`DumpLayout.findUnlisted`, `Profile.accept`), where Try anyway prepared it with the listed version's
   shader tables and Play refused it. Asterwake turns the whole title with one marker; here the yes is kept per dump and build in the registry

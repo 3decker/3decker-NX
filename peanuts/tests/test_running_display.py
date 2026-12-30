@@ -323,6 +323,32 @@ public class DisplayTest {
         expect(live.window.attrs.preferredDisplayModeId,4);
         live.display=new android.view.Display(s60,new android.view.Display.Mode[]{s120,s60});
         sv.update(live,"0 0 60 0 0 0",0,0,2,60f); expect(live.window.attrs.preferredDisplayModeId,1);
+        switch2();
+    }
+    // A Switch 2 game whose profile asks for it (display_slow) gets the panel's 60 Hz mode, by the rule above; no other game's window is touched.
+    // The rates are readings of Fire Emblem: Fortune's Weave on an AYN Thor: 30.0 in play, 22.8 while it loads
+    static void switch2() {
+        android.view.Display.Mode m120=new android.view.Display.Mode(2,1920,1080,120.00001f), m60=new android.view.Display.Mode(1,1920,1080,60.000004f);
+        Activity a=new Activity(); a.display=new android.view.Display(m120,new android.view.Display.Mode[]{m60,m120});
+        java.util.List<String> log=new java.util.ArrayList<>();
+        java.util.function.BiConsumer<Activity,Object[]> rule=new RunningDisplayMode()::switch2;
+        SteadyDisplay d=new SteadyDisplay();
+        for(String s:new String[]{"0 0 30 0 0 0","0 0 30 30 0 0","30 4 30 0 0 0","0 0 30 0","-1 0 0",null}) for(int i=0;i<30;i++) d.tick(rule,a,s,"0 off",30f,log::add);
+        expect(a.window.updates,0); expect(a.window.attrs.preferredDisplayModeId,0);   // does not ask, nor with a 30 fps limit or cap; an older host, no host, paused
+        d.tick(null,a,"0 0 30 0 0 1","0 off",30f,log::add);   // no rule given (Asterwake's own build)
+        for(int i=0;i<30;i++) d.tick(rule,a,"0 0 30 0 0 1","0 off",22.8f,log::add);
+        expect(a.window.attrs.preferredDisplayModeId,0);   // loading: not steady
+        for(int i=0;i<20;i++) d.tick(rule,a,"0 0 30 0 0 1","0 off",30f,log::add);
+        expect(a.window.attrs.preferredDisplayModeId,1); expect(log.size(),1);
+        d.tick(rule,a,"0 0 30 0 0 1","1 generating",30f,log::add); expect(a.window.attrs.preferredDisplayModeId,0);   // frame generation on: its images need the faster mode
+        for(int i=0;i<20;i++) d.tick(rule,a,"0 0 30 0 0 1","0 off",30f,log::add);
+        expect(a.window.attrs.preferredDisplayModeId,1);
+        int lines=log.size();
+        d.tick(rule,a,null,null,Float.NaN,log::add); expect(a.window.attrs.preferredDisplayModeId,0);   // paused: given back
+        int updates=a.window.updates;
+        d.tick(rule,a,null,null,Float.NaN,log::add); expect(a.window.updates,updates);
+        d.tick(rule,a,"30 4 22 0 0 1","0 off",22.8f,log::add);   // held at 30 by its profile's cap (fps_target 30), as Fortune's Weave is: at once, while it loads too
+        expect(a.window.attrs.preferredDisplayModeId,1); expect(log.size(),lines);
     }
 }
 ''',
@@ -335,6 +361,7 @@ public class DisplayTest {
                 path.write_text(content, encoding='utf-8', newline='')
                 paths.append(str(path))
             paths += [str(java / 'dev/peanuts/display' / name) for name in ('RunningDisplayMode.java', 'RunningDisplayPolicy.java')]
+            paths.append(str(ROOT / 's2/android/app/src/main/java/dev/nxnative/android/SteadyDisplay.java'))
             javarun.run(['javac', '-d', td, *paths], check=True)
             javarun.run(['java', '-cp', td, 'dev.nxnative.android.DisplayTest'], check=True)
 

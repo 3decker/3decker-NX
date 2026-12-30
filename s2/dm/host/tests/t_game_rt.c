@@ -51,7 +51,7 @@ int main(int argc, char **argv) {
     ref.shader_key_skip_off = DM_GAME_SHADER_KEY_SKIP_OFF; ref.shader_key_skip_len = DM_GAME_SHADER_KEY_SKIP_LEN;
     ref.render_cond = DM_GAME_RENDER_COND; ref.tex_dirty_upload = DM_GAME_TEX_DIRTY_UPLOAD; ref.tex_dyn_slots = DM_GAME_TEX_DYN_SLOTS;
     ref.tex_soft = DM_GAME_TEX_SOFT; ref.occlusion_split_pass = DM_GAME_OCCLUSION_SPLIT_PASS;
-    ref.event_wait = DM_GAME_EVENT_WAIT; ref.gpu_ts_segment = DM_GAME_GPU_TS_SEGMENT; ref.gpu_ts_submission = DM_GAME_GPU_TS_SUBMISSION; ref.draw_barriers_game = DM_GAME_DRAW_BARRIERS_GAME;
+    ref.event_wait = DM_GAME_EVENT_WAIT; ref.display_slow = DM_GAME_DISPLAY_SLOW; ref.gpu_ts_segment = DM_GAME_GPU_TS_SEGMENT; ref.gpu_ts_submission = DM_GAME_GPU_TS_SUBMISSION; ref.draw_barriers_game = DM_GAME_DRAW_BARRIERS_GAME;
     ref.vconv_range = DM_GAME_VCONV_RANGE; ref.av1_dav1d = DM_GAME_AV1_DAV1D; ref.video_stop_fences = DM_GAME_VIDEO_STOP_FENCES;
     ref.swkbd_utf8 = DM_GAME_SWKBD_UTF8; ref.warp_shared_order = DM_GAME_WARP_SHARED_ORDER; ref.gpu_floor_fixed = DM_GAME_GPU_FLOOR_FIXED;
     ref.low_ram_place_part_mb = DM_GAME_LOW_RAM_PLACE_PART_MB; ref.low_ram_img_cache_max_mb = DM_GAME_LOW_RAM_IMG_CACHE_MAX_MB; ref.low_ram_app_pool_mb = DM_GAME_LOW_RAM_APP_POOL_MB;
