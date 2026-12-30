@@ -176,7 +176,10 @@ typedef struct {
 enum { NVN_TEXTURE_FLAGS_LINEAR=1, NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET=2, NVN_TEXTURE_TARGET_3D=3 };
 typedef struct { VkBuffer buf; uint8_t *ptr; VkDeviceSize off; } vka_span;
 static uint8_t *out;
-static size_t g_rows_up, requested;
+static size_t requested;
+static uint64_t tick;
+#define now_ns() (++tick)
+enum { ST_ZERO, ST_FILL, ST_TRACK, ST_SPARSE };
 static VkBufferImageCopy sent;
 static int vka_scratch(size_t n, int align, vka_span *span) {
     assert(n<=page*4); requested=n; *span=(vka_span){.ptr=out}; return 1;
@@ -190,13 +193,18 @@ static int vka_scratch(size_t n, int align, vka_span *span) {
 #define nvn_dirty_protect(...) ((void)0)
 #define VKA_ENV(k,v) (v)
 #define vka_nan_on() 0
-#define gw_content(...) NULL
+#define vka_done() 0
+#define gw_base(c,a,n,done) (memcpy(c,(void *)(a),n), 0)
 #define nvn_tex_linear_stride(d, l, fallback) ((d)->stride ? (d)->stride : (fallback))   // (nvn_tex.c; no render target here)
 static void *allocate(size_t n) { allocated+=n; return malloc(n); }
 #define malloc allocate
 """
         code += "static struct { void (*vkCmdCopyBufferToImage)(VkCommandBuffer,VkBuffer,VkImage,VkImageLayout,int,const VkBufferImageCopy *); } vk;\n"
+        code += section("enum { GW_COPY,", "static _Atomic uint64_t g_ub_write_epoch;")
+        code += section("static uint8_t *gw_content(", "// A raw store's address")
         code += section("static uint8_t *unmapped_content(", "static uint64_t ft_hash(")
+        code += section("static uint64_t g_st_up[", "// New images (vka_tex_get:")
+        code += section("void mtl_pkg_stats(", "// The CPU wrote the texture's storage:")
         code += section("static int upload_rows_tracked(", "// A dense block-linear 2D texture")
         code += section("static int upload_bands_tracked(", "    // Only a full upload can acknowledge")
         code += r"""
@@ -229,15 +237,36 @@ int main(int argc, char **argv) {
         im.h=6; t.d.stride=page/2;
         uint8_t *ref=unmapped_content(&t);
         assert(ref && ref[0]==0x35 && !ref[page] && ref[2*page]==0x79);
+        uint64_t total=0, first, again;
+        g_reup=3;  // whole or band uploads already recorded
         for (int i=0;i<5;i++) {
             if (i==2) { assert(!mprotect(mem+page,page,PROT_READ)); hole=0; memset(ref+page,0x35,page); }
             if (i==4) hole=(uintptr_t)mem+size; // no edge hash, still fully mapped
             copied=allocated=0; im.w=t.d.stride-(i%2?16:0);
             assert(upload_rows_tracked(&im,&t,0,page/2,5*page/2,7));
+            total+=4*im.w;
+            mtl_pkg_stats(&first,&again);
+            assert(!first && again==4+i && mtl_upload_bytes()==total);
+            assert(mtl_upload_ns_take()>0 && !mtl_upload_ns_take());
             assert(im.stamp==7 && sent.imageOffset.y==1 && sent.imageExtent.height==4);
             assert(requested==4*im.w && !allocated && copied==(i<2 ? 2*im.w : 0));
             for (int y=0;y<4;y++) assert(!memcmp(out+y*im.w, ref+(y+1)*t.d.stride, im.w));
         }
+        // A pending fill supplies the first pixel. The CPU edited the second.
+        // A plain row copy would put the old first pixel back into the image.
+        t.L.size=im.L.size=t.d.stride=32; im.f.bpb=16; im.w=2; im.h=1;
+        uintptr_t a=(uintptr_t)mem;
+        gw_t w={.lo=a, .hi=a+16, .kind=GW_FILL, .value=0x3f800000, .seq=1};
+        g_gw=&w; g_ngw=1; g_gwseq=2;
+        mem[16]=0x42;
+        assert(!upload_rows_tracked(&im,&t,0,16,32,8) && im.stamp==7);
+        uint64_t seen;
+        uint8_t *merged=gw_content(mem,32,&seen);
+        assert(merged && seen==1 && !memcmp(merged,&w.value,4) && merged[16]==0x42);
+        free(merged);
+        w.lo=a+32; w.hi=a+48;
+        assert(upload_rows_tracked(&im,&t,0,16,32,8) && im.stamp==8);
+        assert(!memcmp(out,mem,32));
         free(ref); free(out);
     }
     assert(!munmap(mem,size));
@@ -2342,6 +2371,135 @@ int main(void) {
 """
         run_fixture(code)
 
+    def test_cpu_restores_pre_gpu_texture_bytes(self):
+        # One 2x1 RGBA32F texture in a shared page. Simulate the dirty clock and device copies.
+        code = r"""
+#include <assert.h>
+#include <stdatomic.h>
+#include <stdlib.h>
+#include <string.h>
+#include <vulkan/vulkan_core.h>
+#include "vka_wbfollow.h"
+#include "vka_texlimit.h"
+typedef struct { uint64_t size; } layout;
+typedef struct { unsigned stride; } desc;
+typedef struct { uint8_t *mem; layout L; desc d; uint64_t serial; } tex_t;
+typedef struct {
+    uint8_t *mem, *snap; layout L; desc d; struct { int kind, bpb; } f;
+    const void *span;
+    uint64_t stamp, edge_h[2], mip_pgen, gw_seen, serial, drawn_seq, wr_frame, wb_fence;
+    uint64_t up_rp, hash, head, up_fence;
+    int vpool, edged, edge_skipped, inited, par, is_video, samples, from_mem, gpu_owned, wr_run;
+    int wb_pending, w, h, aspect; VkImage img;
+} vka_img;
+static uint8_t gpu[32], page[4096];
+static uint64_t clock_, completed, g_by_end[1];
+static vka_img *g_by[1], *g_wb[1];
+static int g_gw_due, g_nwb, mip_moves, g_reup_beside;
+static _Atomic uint64_t g_first_prot_ns, g_first_edge_ns;
+#define mip_candidate(im) 0
+#define first_read() ((void)0)
+#define VLOGQ(...) ((void)0)
+#define VRED_ONCE(...) ((void)0)
+#define getpagesize() 4096
+#define nvn_dirty_block_bytes() 4096
+#define nvn_dirty_span(p,n) (&clock_)
+#define dm_guest_unmapped(a,n) 0
+#define nvn_dirty_now() clock_
+#define nvn_dirty_protect(p,n) ((void)0)
+#define nvn_dirty_since_span(s,p,n,t) (clock_ > (t))
+#define now_ns() 0
+static uint8_t *landing;
+static uint64_t vka_done(void) {
+    if (landing) { memcpy(landing,&(float){1.0f},4); landing=NULL; completed=2; }
+    return completed;
+}
+#define vka_rp_fence() 1
+#define vka_fence_use() 2
+#define vka_fence_last() 1
+#define vka_frame() 1
+#define vka_barrier(cb) ((void)0)
+#define by_sorted() ((void)0)
+#define by_before(a) 1
+#define nvn_pool_use(x) ((void)0)
+#define pthread_mutex_lock(p) ((void)0)
+#define pthread_mutex_unlock(p) ((void)0)
+#define img_pool_dead(im) 0
+#define gpu_drawn_over(...) 0
+#define img_wb_kind(im) 0
+#define unref_locked(im) ((void)0)
+#define vka_addr(a,n,b,o,s) (*(b)=VK_NULL_HANDLE, *(o)=0, 1)
+#define vkCmdCopyImageToBuffer(cb,i,l,b,n,c) copyback(im)
+static struct { void (*copyback)(vka_img *); } vk;
+static void copyback(vka_img *im) { memcpy(im->mem, gpu, sizeof gpu); }
+#define VKA_ENV(k,v) (v)
+#define compressed(f) 0
+#define vka_nan_on() 0
+#define mem_hash(...) 0
+static int mip_restore(vka_img *im, VkCommandBuffer cb) {
+    memcpy(gpu,&(float){1.0f},4); im->gw_seen=1; return 1;
+}
+#define grid_source(...) ((void)0)
+#define unmapped_content(t) NULL
+#define g_over_now 0   // 3DECKER-NX: no copy recorded over a new texture
+#define over_skip(im, t) 0
+#define nvn_tex_linear_stride(d, l, fallback) ((d)->stride ? (d)->stride : (fallback))
+#define upload_beside(...) 0
+#define late_hash(im,direct) img_edges_take(im)
+#define gw_base(c,a,n,done) (memcpy(c,(void *)(a),n), 0)
+static int upload(vka_img *im, const tex_t *t, VkCommandBuffer cb) {
+    memcpy(gpu, t->mem, sizeof gpu); return 1;
+}
+"""
+        code += section("enum { EDGE_PARTIAL =", "static int mip_cpu_clean(")
+        code += section("enum { GW_COPY,", "static _Atomic uint64_t g_ub_write_epoch;")
+        code += section("static uint8_t *gw_content(", "// A raw store's address")
+        code += section("static uint64_t ft_hash(", "static inline void block_changed(")
+        code += section("static void upload_tracked(", "static int upload_fill(")
+        code += section("void vka_tex_gw_apply(", "// ---------- Level children")
+        code += section("void vka_tex_writeback(", "    // CPU copies bypass") + "}\n"
+        run_fixture(code + r"""
+int main(int argc, char **argv) {
+    uint8_t *p = page + 512;
+    uint64_t a = (uintptr_t)p;
+    vka_img im = {.mem=p, .span=&clock_, .L={32}, .inited=1, .samples=1, .from_mem=1,
+                  .w=2, .h=1, .f={.bpb=16}};
+    tex_t t = {.mem=p, .L=im.L};
+    gw_t w = {.lo=a, .hi=a+4, .seq=1, .kind=GW_FILL, .value=0x3f800000};
+    g_gw=&w; g_by[0]=&im; g_by_end[0]=a+32;
+    upload_tracked(&im,&t,0,1);
+    page[0]++; clock_++;
+    assert(img_edges_clean(&im));  // control, neighbour only
+    if (argc == 1) {
+        im.gpu_owned=1; im.wb_pending=1;
+        g_wb[0]=&im; g_nwb=1; vk.copyback=copyback;
+        memcpy(gpu,&w.value,4);
+        vka_tex_writeback(0,2);
+        assert(!wbf_follows(1,1,im.wb_pending,im.wb_fence,1));
+        assert(wbf_follows(1,1,im.wb_pending,im.wb_fence,2));
+    } else {
+        g_ngw=1; g_gwseq=2;
+        if (argc == 2) { g_gw_due=1; vka_tex_gw_apply(0); }
+        else {
+            if (argc == 4) mip_moves=1; // GPU snapshot replaces guest bytes
+            if (argc == 5) { w.fence=2; landing=p; } // lands at the fence check
+            upload_tracked(&im,&t,0,1);
+        }
+        assert(im.gw_seen == 1);
+        memcpy(p,&w.value,4); // GPU fill lands
+        g_ngw=0;
+    }
+    completed=2;
+    assert(!memcmp(gpu,p,32) && !memcmp(gpu,&w.value,4));
+    memset(p,0,4); clock_++;  // CPU resets 1.0 to the original 0.0
+    assert(!img_edges_clean(&im));
+    upload_tracked(&im,&t,0,0);
+    assert(!memcmp(gpu,p,32));
+    page[0]++; clock_++;
+    assert(img_edges_clean(&im));
+}
+""", args=((), ("apply",), ("first", "fill"), ("first", "mip", "restore"), ("first", "fill", "just", "landed")))
+
     def test_pending_texture_update_keeps_placed_storage(self):
         code = r"""
 #include <assert.h>
@@ -2484,6 +2642,7 @@ int main(void) {
 
     def test_edge_reads_under_shared_writes(self):
         code = r"""
+#include <stdatomic.h>
 #include <assert.h>
 #include "vka_texlimit.h"
 typedef struct {
@@ -2654,6 +2813,7 @@ int main(void) {
     def test_mip_copy_after_shared_block_fault(self):
         source = (DM / "gfx/vk_android/vka_mip_back.inc").read_text(encoding='utf-8')
         code = r"""
+#include <stdatomic.h>
 #include <assert.h>
 #include "vka_texlimit.h"
 typedef struct {
@@ -3001,6 +3161,7 @@ int main(void) {
 
     def test_publish_only_the_committing_draw(self):
         code = r"""
+#define img_edges_forget(im) ((im)->edged = 0)
 #include <assert.h>
 #include <stdint.h>
 #include <stddef.h>
@@ -3071,6 +3232,7 @@ int main(void) {
     def test_dirty_published_chain_taken_over_before_paint(self):
         draw = (DM / "gfx/vk_android/vka_draw.c").read_text(encoding='utf-8')
         code = r"""
+#define img_edges_forget(im) ((im)->edged = 0)
 #include <assert.h>
 #include <stdatomic.h>
 #include <stdlib.h>

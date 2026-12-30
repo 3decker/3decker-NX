@@ -143,6 +143,30 @@ public final class DriverZipJvmTest {
         DriverZip.deleteTree(new File(root, "Other"));
         unchanged(root, "after recover");
 
+        // 3DECKER-NX: the app closed between the two renames: the list itself brings the driver back, and leaves an install that may be running alone
+        File had = new File(root, "Turnip_v32"), kept = new File(root, DriverZip.REPLACED + "Turnip_v32"), running = new File(root, DriverZip.INSTALLING);
+        check(had.renameTo(kept) && running.mkdirs(), "a stop between the renames staged");
+        File[] list = DriverZip.installed(root);
+        check(list != null && list.length == 1 && list[0].equals(had) && !kept.exists(), "installed: the picked driver is back under its name");
+        check(running.isDirectory(), "installed: .installing is not touched");
+        DriverZip.deleteTree(running);
+        unchanged(root, "after installed");
+        // stopped after the new one had its name: removing the driver removes what was kept of the old one, so the list does not bring it back
+        File gone = new File(root, "Gone"), old = new File(root, DriverZip.REPLACED + "Gone");
+        check(gone.mkdirs() && old.mkdirs(), "a stop before the old copy went staged");
+        check(DriverZip.installed(root).length == 2 && old.exists(), "installed: the new one stays, the kept one is not listed");
+        DriverZip.remove(gone);
+        check(DriverZip.installed(root).length == 1 && !old.exists(), "a removed driver does not come back");
+        unchanged(root, "after remove");
+        // another process holds the lock: the list answers at once, without the missing one
+        check(had.renameTo(kept), "a running replacement staged");
+        try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(new File(t, "gpu_drivers.install.lock"), "rw"); java.nio.channels.FileLock held = f.getChannel().lock()) {
+            check(DriverZip.installed(root).length == 0 && kept.exists(), "installed: nothing moved under another's lock");
+            check(refused(root, good, "an install under another's lock").contains("another driver"), "the install says why");
+        }
+        check(DriverZip.installed(root).length == 1, "and is back once the lock is free");
+        unchanged(root, "after the lock");
+
         // a good zip of the same name replaces it, with nothing left beside it
         d = install(root, good, "fallback");
         check(d.getName().equals("Turnip_v32") && read(new File(d, "libvulkan_freedreno.so")).equals("v33 lib"), "replaced by the new version");

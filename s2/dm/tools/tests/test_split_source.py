@@ -1,5 +1,6 @@
 """Synthetic two-volume, nested RomFS and staged module preparation."""
 import contextlib
+import errno
 import hashlib
 import io
 import json
@@ -65,6 +66,7 @@ def pak(tag, key, codec=0):
 
 class Source(unittest.TestCase):
     def setUp(self):
+        self.enterContext(mock.patch.object(ss, 'COMMON', None))   # no Unity table in this source, even after another test ran split_tables
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.exe = self.root / 'stage/exefs'
         self.exe.mkdir(parents=True)
@@ -101,10 +103,10 @@ class Source(unittest.TestCase):
                      'natives/test/runtime.args': b'fixture'}
         self.archive()
 
-    def archive(self, reverse=False, codec=0, gap=False, duplicate=False):
+    def archive(self, reverse=False, codec=0, gap=False, duplicate=False, crossing=PAK):
         blob = make_romfs(self.tree)
         offsets = {k: [blob.index(v), len(v)] for k, v in self.tree.items()}
-        cut = offsets[PAK][0] + 66
+        cut = offsets[crossing][0] + 66
         chunks = [('romfs.bin.00', blob[:cut]), ('romfs.bin.02' if gap else 'romfs.bin.01', blob[cut:]),
                   ('test.nro', self.nro)]
         if duplicate:
@@ -400,6 +402,228 @@ class Source(unittest.TestCase):
         self.assertNotEqual(p.returncode, 0)
         self.assertIn('main.npdm', p.stdout)
         self.assertFalse(self.out.exists())
+
+    @unittest.skipUnless(sys.version_info >= (3, 12), 'bounded maps require the Python buffer protocol')
+    def test_single_extent_scan(self):
+        from dm.tools.tests.test_split_targeted import bnsh, vs, ps
+        data = b'x' * 65533 + bnsh(vs(1), ps(2))
+        name = 'loose.dat'
+        self.tree[name] = data
+        self.archive()
+        path = str(self.virtual / name)
+        loose = self.root / name
+        loose.write_bytes(data)
+        with mock.patch.object(ss, 'LARGE_FILE', 4096), mock.patch.object(ss, 'SCAN_WINDOW', 4096):
+            with ss.whole(path) as d:
+                self.assertGreater(d.delta, 0)
+                self.assertEqual((len(d), d[:], d.find(b'BNSH')), (len(data), data, 65533))
+            for generic in (False, True):
+                with mock.patch.object(ss, 'GENERIC', generic), mock.patch.object(split_romfs.Reader, 'readall', side_effect=AssertionError('read whole')):
+                    expected = ss.scan_file((str(loose), name))
+                    self.assertEqual(len(expected[1]), 2)
+                    self.assertEqual(ss.scan_file((path, name)), expected)
+
+    def test_partition_across_split_ranges(self):
+        from dm.tools.tests.test_split_targeted import bnsh, vs, ps
+        name = 'Physical.ucas'
+        # The marker starts in the first volume, continues in the second and ends in the next member.
+        data = b'x' * 63 + bnsh(vs(1), ps(2)) + bytes(70000)
+        self.tree[name] = data
+        self.archive(crossing=name)
+        loose = self.root / name
+        loose.write_bytes(data)
+        path = str(self.virtual / name)
+        with romfs.open(path, 'rb') as f:
+            self.assertEqual([n for _, _, n in f.raw.parts], [65, 1, len(data)-66])
+        readinto = split_romfs.Reader.readinto
+        def bounded(reader, dest):
+            self.assertLessEqual(len(dest), 65536)
+            return readinto(reader, dest)
+        for generic in (False, True):
+            with self.subTest(generic=generic), mock.patch.object(ss, 'GENERIC', generic), \
+                    mock.patch.object(split_romfs.Reader, 'readinto', bounded), \
+                    mock.patch.object(split_romfs.Reader, 'readall', side_effect=AssertionError('read whole')):
+                expected = ss.scan_file((str(loose), name))
+                self.assertEqual(len(expected[1]), 2)
+                self.assertEqual(ss.scan_file((path, name)), expected)
+
+    def test_generic_finder_across_split_ranges(self):
+        from dm.tools.tests.test_split_generic import record, found_keys, keys
+        name = 'material.bin'
+        programs = [nvn2('vs', 1), nvn2('ps', 2)]
+        self.tree[name] = record(programs)
+        self.archive(crossing=name, reverse=True)
+        found, short = ss.generic_file(str(self.virtual / name), name)
+        self.assertIsNone(short)
+        self.assertEqual(found_keys(found), keys(programs))
+
+    def test_staged_split_mapping_limits(self):
+        data = self.tree[PAK]
+        need = len(data) + romfs._nup.STAGE_SPARE
+        with romfs.open(self.virtual / PAK, 'rb') as f:
+            self.assertEqual(f.read(4), data[:4])
+            with mock.patch.object(romfs._nup, '_free', return_value=need-1), \
+                    mock.patch.object(tempfile, 'TemporaryFile', side_effect=AssertionError('no room')):
+                with self.assertRaises(OSError) as exc:
+                    romfs.mapped_bytes(f, split_limit=ss.WORKER_FILE)
+                self.assertEqual(exc.exception.errno, errno.ENOSPC)
+            with mock.patch.object(romfs._nup, '_free', return_value=need):
+                with romfs.mapped_bytes(f, split_limit=ss.WORKER_FILE) as d:
+                    self.assertEqual(d[:], data)
+                self.assertEqual(f.read(), data[4:])
+                self.last.write_bytes(b'')
+                with self.assertRaisesRegex(OSError, 'short split read'):
+                    romfs.mapped_bytes(f, split_limit=ss.WORKER_FILE)
+
+    def test_split_mapping_size_and_interruption(self):
+        with split_romfs.Reader([(self.first, 0, 12 << 30), (self.last, 0, 12 << 30)]) as huge, \
+                mock.patch.object(tempfile, 'TemporaryFile', side_effect=AssertionError('unbounded copy')):
+            with self.assertRaises(io.UnsupportedOperation):
+                romfs.mapped_bytes(huge, split_limit=ss.WORKER_FILE)
+        scratch = self.root / 'scratch'
+        scratch.mkdir()
+        def interrupt(reader, dest, chunk):
+            dest.write(reader.read(8))
+            dest.flush()
+            raise KeyboardInterrupt
+        with mock.patch.dict(os.environ, DM_TEMP=str(scratch)), romfs.open(self.virtual / PAK, 'rb', buffering=0) as f, \
+                mock.patch.object(shutil, 'copyfileobj', side_effect=interrupt) as copy:
+            f.seek(4)
+            with self.assertRaises(KeyboardInterrupt):
+                romfs.mapped_bytes(f, split_limit=ss.WORKER_FILE)
+            self.assertTrue(copy.call_args.args[1].closed)
+            self.assertEqual(f.tell(), 4)
+            self.assertEqual(list(scratch.iterdir()), [])
+
+    @unittest.skipUnless(sys.version_info >= (3, 12) and os.name != 'nt', 'requires replacement of an open volume')
+    def test_split_mapping_uses_open_volume(self):
+        name = 'natives/test/runtime.args'
+        with romfs.open(self.virtual / name, 'rb', buffering=0) as f:
+            self.assertEqual(f.read(1), self.tree[name][:1])
+            (volume, start, size), = f.parts
+            replacement = self.root / 'new'
+            replacement.write_bytes(b'x' * (start + size))
+            replacement.replace(volume)
+            with romfs.mapped_bytes(f) as d:
+                self.assertEqual(d[:], self.tree[name])
+            self.assertEqual(f.read(), self.tree[name][1:])
+        with self.assertRaises(ValueError):
+            romfs.mapped_bytes(f)
+
+    def test_empty_split_file(self):
+        self.tree['empty.dat'] = b''
+        self.archive()
+        path = str(self.virtual / 'empty.dat')
+        self.assertEqual(ss.whole(path), b'')
+        with romfs.open(path, 'rb') as f, split_romfs.Reader([(self.first, 0, 0)]) as empty:
+            self.assertEqual(f.raw.parts, ())
+            for source in (f, empty):
+                with self.assertRaises(io.UnsupportedOperation):
+                    romfs.mapped_bytes(source)
+
+    def test_truncated_split_mapping(self):
+        with romfs.open(self.virtual / 'natives/test/runtime.args', 'rb') as f:
+            (volume, start, size), = f.raw.parts
+            with volume.open('r+b') as out:
+                out.truncate(start + size - 1)
+            with self.assertRaises(OSError):
+                romfs.mapped_bytes(f)
+            with self.assertRaisesRegex(OSError, 'short split read'):
+                f.read()
+
+    def test_split_mapping_fallback(self):
+        with mock.patch.object(ss, 'LARGE_FILE', 4):
+            # The first PAK spans three ranges in two volumes.
+            self.assertEqual(ss.whole(str(self.virtual / PAK)), self.tree[PAK])
+            name = 'natives/test/runtime.args'
+            path = str(self.virtual / name)
+            with mock.patch.object(romfs, '_Map', side_effect=OSError('mapping refused')):
+                self.assertEqual(ss.whole(path), self.tree[name])
+                self.assertEqual(ss.scan_file((path, name)), (name, {}, set(), {}))
+
+    def test_split_stream_scan(self):
+        from dm.tools.tests.test_split_targeted import bnsh, vs, ps
+        with mock.patch.object(ss, 'GENERIC', False), mock.patch.object(ss, 'LARGE_FILE', 32), mock.patch.object(ss, 'SCAN_WINDOW', 17):
+            path = str(self.virtual / PAK)
+            self.tree[PAK] = b'x' * 4096
+            self.archive()
+            with mock.patch.object(split_romfs.Reader, 'readall', side_effect=AssertionError('read whole')):
+                self.assertEqual(ss.scan_file((path, PAK)), (PAK, {}, set(), {}))
+            self.tree[PAK] = b'x' * 63 + bnsh(vs(1), ps(2))
+            self.archive()
+            loose = self.root / 'loose.dat'
+            loose.write_bytes(self.tree[PAK])
+            expected = ss.scan_file((str(loose), PAK))
+            self.assertEqual(len(expected[1]), 2)
+            self.assertEqual(ss.scan_file((path, PAK)), expected)
+
+    def test_stream_scan_boundaries(self):
+        path = self.root / 'loose.bin'
+        def empty(data):
+            path.write_bytes(data)
+            with path.open('rb') as f:
+                return ss.stream_empty(f, f.read(16), str(path))
+        with mock.patch.object(ss, 'GENERIC', False), mock.patch.object(ss, 'SCAN_WINDOW', 17):
+            self.assertTrue(empty(bytes(128)))
+            for cut in range(1, len(ss.SUMO_NX)):
+                self.assertFalse(empty(bytes(65 - cut) + ss.SUMO_NX))
+            self.assertFalse(empty(b'SARC' + bytes(100) + b'Yaz0'))
+            self.assertFalse(empty(struct.pack('>4I', 4, 128, 17, 48) + bytes(112)))
+            with mock.patch.object(ss, 'COMMON', {}):
+                self.assertFalse(empty(bytes(128)))
+            with mock.patch.object(ss, 'GENERIC', True):
+                self.assertTrue(empty(bytes(128)))
+                for marker in (ss.GFX_MAGIC, ss.CS_MAGIC, ss.ZSTD_MAGIC, ss.LZ4_FRAME_MAGIC, b'\x78\x9c', b'\x1f\x8b\x08'):
+                    self.assertFalse(empty(bytes(63) + marker + bytes(128)))
+                self.assertFalse(empty(b'HBH1' + bytes(124)))
+                self.assertFalse(empty(bytes(60) + struct.pack('<I', 90) + bytes(64)))
+                self.assertFalse(empty(b'\x01' + struct.pack('<HH', 100, 65535-100) + bytes(123)))
+
+    def test_generic_split_stream_scan(self):
+        from dm.tools.tests.test_split_generic import record
+        from dm.tools.tests.test_split_unmarked import raw_deflate, Unmarked
+        name = 'part.bin'
+        path = str(self.virtual / name)
+        with mock.patch.object(ss, 'GENERIC', True), mock.patch.object(ss, 'LARGE_FILE', 1024):
+            self.tree[name] = b'plain000' + bytes(4096)
+            self.archive(crossing=name)
+            with mock.patch.object(split_romfs.Reader, 'readall', side_effect=AssertionError('read whole')):
+                self.assertEqual(ss.scan_file((path, name)), (name, {}, set(), {}))
+            self.tree[name] = bytes(60) + struct.pack('<I', 4096) + bytes(4096-64) + raw_deflate(record(Unmarked.ONE))
+            self.archive(crossing=name)
+            loose = self.root / name
+            loose.write_bytes(self.tree[name])
+            expected = ss.scan_file((str(loose), name))
+            self.assertEqual(len(expected[1]), 2)
+            self.assertEqual(ss.scan_file((path, name)), expected)
+
+    def test_nup_stream_scan(self):
+        import errno
+        from dm.tools.tests.test_nup import nup, write_nup
+        from dm.tools.tests.test_split_targeted import bnsh, vs, ps
+        src = self.root / 'src'
+        files = src / 'base/romfs'
+        files.mkdir(parents=True)
+        data = b'BNTX' + bytes(24) + struct.pack('<I', 4096) + bytes(4064)
+        (files / 'plain').write_bytes(b'plain000' + bytes(4096))
+        (files / 'one').write_bytes(data)
+        (files / 'two').write_bytes(data + bnsh(vs(1), ps(2)))
+        base = str(write_nup(src, self.root / 'fixture.nup')) + ':base/romfs/'
+        with mock.patch.object(nup, 'SMALL', 1), mock.patch.object(ss, 'LARGE_FILE', 1024), mock.patch.object(ss, 'GENERIC', True), nup.held(), \
+             mock.patch.object(tempfile, 'TemporaryFile', side_effect=OSError(errno.ENOSPC, 'fixture')) as stage:
+            with mock.patch.object(nup._Zstd, 'readall', side_effect=AssertionError('read whole')):
+                self.assertEqual(ss.scan_file((base + 'plain', 'plain')), ('plain', {}, set(), {}))
+                self.assertEqual(ss.scan_file((base + 'one', 'one')), ('one', {}, set(), {}))
+            self.assertTrue(stage.called)
+            read = nup._Zstd.readinto
+            def damaged(raw, dest):
+                if raw.tell() >= 48: raise OSError('fixture short read')
+                return read(raw, dest)
+            with mock.patch.object(nup._Zstd, 'readinto', damaged):
+                self.assertRaisesRegex(OSError, 'fixture short read', ss.scan_file_in, (base + 'one', 'one'))
+            expected = ss.scan_file((str(files / 'two'), 'two'))
+            self.assertEqual(len(expected[1]), 2)
+            self.assertEqual(ss.scan_file((base + 'two', 'two')), expected)
 
     def test_signature_across_zstd_frames(self):
         data = b'SDF\0' + random.Random(11).randbytes(65532)

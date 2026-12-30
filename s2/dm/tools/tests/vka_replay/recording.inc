@@ -1,0 +1,10 @@
+// No pending dispatch, device hang, profiling or tracing during replay.
+_Atomic int vka_hang_declared;
+int vka_gp_active;
+void vka_enc_sync(void) {}
+void vka_gp_mark(VkCommandBuffer cb, const char *file, int line) {}
+void vka_qtrace(int kind, uint64_t q, uint64_t fence, uint64_t x, uint32_t a, uint32_t b, uint32_t c, uint32_t d, const volatile void *w) {}
+VkCommandBuffer vka_rp_cb(void) { return (VkCommandBuffer)(uintptr_t)1; }
+static void format_properties(VkPhysicalDevice pd, VkFormat format, VkFormatProperties *out) {
+    *out = (VkFormatProperties){.optimalTilingFeatures=VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT | VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT};
+}

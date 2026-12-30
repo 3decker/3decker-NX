@@ -334,6 +334,10 @@ nxnative contributors)
 Engine and module fixes of the Switch 2 module from Asterwake 2.0 by Link-248, GPL-3.0: d51837f89 (vka_bind.c), c497853ef (crash.c, lse_unaligned.h), 93a2f05fc (hle.c),
 fca09b548 (entry.S), ab2f2a711 (vka_mem.c), bee145c44 (nro_collect.py, decomp.py; which game packs its modules how comes from nxnative, https://github.com/seedds/nxnative,
 MIT, Copyright (c) 2026 seedds), 026e7ead8 (hle_oe.c and the launcher's Nacp, Nup, Nsp, DumpLayout), a part of 4a57e3b39 (Pack, Profile, Job, pack_android.py), all under s2/
+Later changes of Asterwake after 2.0.1 (https://github.com/Link-248/asterwake, up to 71c0beeec) by Link-248, GPL-3.0: textures and shader variants of the Switch 2 engine
+(5735aae29, a5fa73ab1, 556e2c966, 71ab8b201 in s2/dm/gfx), the texture replay harness (71c0beeec, s2/dm/tools/tests/vka_replay), split ZIPs and the shader search
+(8ec0e25b2, c5e7b49d2, 38936f4f4, d6a3c2a4a, 9c770cbff, 7bfdea682, cc9e9a2e9, 5a1ab2310, 06140271f, ab13e943e, 6d26a372c, a87e82ff2, f394e4802, f7b93bb08), the store of
+shader parts (40f2392a8) and the replacement of an installed GPU driver (de823b11b, android/app DriverZip)
 Five Vulkan fixes in s2/dm/gfx from Peanuts Native's open pull requests #3091 by ZahakJ (vka_devalloc.h), #3134 by TristanAdams03,
 #3230 by aidencantcode, #3555 and #3660 by Filip722 (GPL-3.0-or-later)
 Switch 2 game profiles in s2/dm/games: 17 from Cherry Native cherry-v1.2.0-352 (GPL-3.0, by skoghostz), which took

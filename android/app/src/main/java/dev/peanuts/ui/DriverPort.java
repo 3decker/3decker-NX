@@ -90,7 +90,7 @@ final class DriverPort {
     /** Deletes the driver's copy in the app; the phone's own driver when it was the pick (as upstream's Remove does), for every console */
     static void remove(Context c, Driver d) {
         boolean picked = d.dir.equals(selected(c));
-        DriverZip.deleteTree(d.dir);
+        DriverZip.remove(d.dir);
         if (picked) select(c, null);
         ConsoleDrivers.forget(c, d.dir.getName());   // 3DECKER-NX: the other consoles that picked it go to System
     }

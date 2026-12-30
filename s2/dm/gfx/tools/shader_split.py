@@ -79,7 +79,7 @@
 # Memory: the shaders are deduplicated by key as they are found (Shaders), and a large compressed container is inflated into a temporary file rather than memory (idrk_shaders); a file of
 #   RomFS over LARGE bytes prints 'progress: <done>/<total> <n>%' as it is read, when the scan runs in this process (J=1)
 # Pair table: (vertex key, pixel key) of every BNSH variation (every Unity program); dmsh_build uses it to give vertex shaders the outputs their pixel shaders read but they do not write (see dmsh_build.py vs_pad)
-import base64, collections, concurrent.futures as cf, contextlib, contextvars, errno, functools, glob, hashlib, heapq, itertools, json, os, pickle, posixpath, re, struct, subprocess, sys, time, zlib
+import base64, collections, concurrent.futures as cf, contextlib, contextvars, errno, functools, glob, hashlib, heapq, io, itertools, json, os, pickle, posixpath, re, struct, subprocess, sys, time, zlib
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../tools'))
 from typing import NoReturn
 from romfs import os, open, is_image, file_identity, refresh_mounts, content_identity, saved_heads   # noqa: F401   (exported to prepare_split)
@@ -685,6 +685,7 @@ def glslc_section(d, h, size):
     → [(control, code)] of each GPU code section, or None"""
     _, n, first, stride = glslc_layout(d, h); secs = []
     if not 0 < n <= 16 or h + first + stride * n > len(d): return None
+    d = memoryview(d)   # only an output that passes the stage and length checks is copied
     for i in range(n):
         s = h + first + stride * i
         ssz, soff, typ = struct.unpack_from('<3I', d, s)
@@ -700,21 +701,22 @@ def glslc_program(d, h, size, label):
     secs = glslc_section(d, h, size) or []
     sts = [glslc_stage(ctl, code) for ctl, code in secs]
     if len(secs) < 2 or len(set(sts)) < len(sts) or any(not st or check(label, st, ctl, code) for st, (ctl, code) in zip(sts, secs)): return []
-    return [(f'{label}#GLSLC@{h:#x}#var', st, ctl, code) for st, (ctl, code) in zip(sts, secs)]
+    return [(f'{label}#GLSLC@{h:#x}#var', st, bytes(ctl), bytes(code)) for st, (ctl, code) in zip(sts, secs)]
 
 SCAN_WINDOW = 64 << 20   # bytes of a mapped file a search leaves in the process at a time (search_windows)
 
-def search_windows(d):
+def search_windows(d, start=0, end=None):
     """The parts [a, b) a search of d goes through: d at once, or a mapped file of LARGE_FILE bytes or more in windows, each given back to the system when the search has passed it.
     Every page a search touches counts as the process's until then: Red Dead Redemption's 6 GB archive did so whole, and Android ended the preparation for lack of memory"""
     n, m, delta = len(d), getattr(d, 'mapping', d), getattr(d, 'delta', 0)   # romfs.py's map of a file inside a .nup starts delta bytes into its mapping
-    if n < LARGE_FILE or not hasattr(m, 'madvise'): yield 0, n; return
+    if end is None: end = n
+    if n < LARGE_FILE or not hasattr(m, 'madvise'): yield start, end; return
     import mmap
-    for a in range(0, n, SCAN_WINDOW):
-        b = min(a + SCAN_WINDOW, n)
+    for a in range(start, end, SCAN_WINDOW):
+        b = min(a + SCAN_WINDOW, end)
         yield a, b
-        start = (delta + a) // mmap.PAGESIZE * mmap.PAGESIZE
-        with contextlib.suppress(OSError): m.madvise(mmap.MADV_DONTNEED, start, delta + b - start)   # only a hint: the search goes on without it
+        page = (delta + a) // mmap.PAGESIZE * mmap.PAGESIZE
+        with contextlib.suppress(OSError): m.madvise(mmap.MADV_DONTNEED, page, delta + b - page)   # only a hint: the search goes on without it
 
 def finditer(rx, d, start=0):
     """re.finditer(rx, d) by search_windows. Patterns can read at most 64 bytes beyond their start."""
@@ -728,10 +730,18 @@ def finditer(rx, d, start=0):
             if m.start() >= b: break
             end = m.end(); yield m
 
+def find_magic(d, magic, start, end):
+    """d.find(magic, start, end) within a file range. A chance GLSLC marker can name several GiB."""
+    if end - start <= SCAN_WINDOW: return d.find(magic, start, end)
+    for a, b in search_windows(d, start, end):
+        pos = d.find(magic, a, min(b + len(magic) - 1, end))
+        if pos >= 0: return pos
+    return -1
+
 def holds(d, magic):
     """magic in d by search_windows"""
     if len(d) < LARGE_FILE or not hasattr(getattr(d, 'mapping', d), 'madvise'): return magic in d
-    return any(d.find(magic, a, min(b + len(magic) - 1, len(d))) >= 0 for a, b in search_windows(d))
+    return find_magic(d, magic, 0, len(d)) >= 0
 
 def glslc_shaders(d, label, need=True, skip=(), sink=None):
     """GLSLC compiler outputs (838 in 13 Sentinels' main read-only segment, one stage each): from the magic 0x19866891, +0x44 = the whole output's length; an output of one stage holds exactly one control section with the code area right after it (control +0x20 = control length),
@@ -752,15 +762,18 @@ def glslc_shaders(d, label, need=True, skip=(), sink=None):
             if not 0 < size <= len(d) - h: continue
             secs = glslc_section(d, h, size) or []
             if len(secs) > 1: out += glslc_program(d, h, size, label)
-            elif secs and (st := glslc_stage(*secs[0])) and not check(label, st, *secs[0]): out.append((f'{label}#GLSLC@{h:#x}', st, *secs[0]))
+            elif secs and (st := glslc_stage(*secs[0])) and not check(label, st, *secs[0]): out.append((f'{label}#GLSLC@{h:#x}', st, *map(bytes, secs[0])))
             continue
-        c = d.find(CTL_MAGIC, h, h + size) if 0x760 < size <= len(d) - h else -1
+        c = find_magic(d, CTL_MAGIC, h, h + size) if 0x760 < size <= len(d) - h else -1
         if c < 0: continue
-        if d.find(CTL_MAGIC, c + 4, h + size) >= 0:
+        if find_magic(d, CTL_MAGIC, c + 4, h + size) >= 0:
             out += glslc_program(d, h, size, label); continue
         nctl, ncode = (struct.unpack_from('<I', d, c + 0x20)[0], struct.unpack_from('<I', d, c + 0x704)[0]) if c + 0x708 <= h + size else (0, 0)   # 0: a control section the output does not hold
-        ctl, code = d[c:c + nctl], d[c + nctl:c + nctl + ncode]
-        st = glslc_stage(ctl, code) if nctl >= 0x760 and not nctl & 3 and c + nctl + ncode <= h + size else None
+        st = None
+        if nctl >= 0x760 and not nctl & 3 and c + nctl + ncode <= h + size:
+            view = memoryview(d)
+            ctl, code = view[c:c + nctl], view[c + nctl:c + nctl + ncode]
+            st = glslc_stage(ctl, code)
         if not st or check(label, st, ctl, code):
             # SDK 4's GLSLC (output version 0x20.4, Dark Souls Remastered: 44 of main's 72 outputs and the pixel shaders in its archives) writes control sections whose +0x20 is
             # 12 bytes short of their length, so the code area is not right after it; the output's own section header says where both are (glslc_section). Only outputs the rule
@@ -769,7 +782,7 @@ def glslc_shaders(d, label, need=True, skip=(), sink=None):
             if not sec or len(sec) != 1: continue
             (ctl, code), = sec; st = glslc_stage(ctl, code)
             if not st or check(label, st, ctl, code): continue
-        out.append((f'{label}#GLSLC@{h:#x}', st, ctl, code))
+        out.append((f'{label}#GLSLC@{h:#x}', st, bytes(ctl), bytes(code)))
     if not out and need: red(f'{label}: no GLSLC output')
     return out
 
@@ -3903,7 +3916,8 @@ def lz4_frame(f, limit=None, *, budget=None):
     if flg >> 6 != 1 or not 4 <= bd >> 4 & 7: raise ValueError(f'an LZ4 frame descriptor this reader does not know (FLG {flg:#04x}, BD {bd:#04x})')
     bmax = 1 << 8 + 2 * (bd >> 4 & 7)   # the block maximum: 4 = 64 KiB … 7 = 4 MiB
     linked = not flg & 0x20
-    o, out = 6 + (8 if flg & 8 else 0) + (4 if flg & 1 else 0) + 1, bytearray()   # after the content size and dictionary ID when present, and the header checksum
+    o = 6 + (8 if flg & 8 else 0) + (4 if flg & 1 else 0) + 1   # after the content size and dictionary ID when present, and the header checksum
+    out = bytearray() if budget else io.BytesIO()   # unmarked writes individual bytes; the ordinary reader returns the buffer as bytes without copying the whole frame
     while True:
         if o + 4 > len(f): raise ValueError('the LZ4 frame ends before its end mark')
         n = int.from_bytes(f[o:o + 4], 'little'); o += 4
@@ -3913,7 +3927,7 @@ def lz4_frame(f, limit=None, *, budget=None):
                 if o > len(f) or flg & 8 and len(out) != int.from_bytes(f[6:14], 'little'): return None
                 return out, o
             if limit is not None and o > len(f): raise ValueError('the LZ4 frame ends inside its content checksum')
-            return bytes(out) if limit is None else (bytes(out), o)
+            return out.getvalue() if limit is None else (out.getvalue(), o)
         stored, n = n >> 31, n & 0x7FFFFFFF
         if n > bmax or o + n > len(f): raise ValueError(f'an LZ4 block of {n} bytes (at most {bmax}, {len(f) - o} left)')
         b = f[o:o + n]; o += n + (4 if flg & 0x10 else 0)   # and its checksum when the frame has them
@@ -3927,17 +3941,22 @@ def lz4_frame(f, limit=None, *, budget=None):
                 elif not unmarked.lz4_append(b, out, start + room, budget, 0 if linked else start): return None
             finally: budget.charge(len(out) - start)
             if len(out) - start > bmax: return None
-        elif stored: out += b
-        elif linked and out: out += lz4.block.decompress(b, uncompressed_size=bmax, dict=bytes(out[-0x10000:]))
-        else: out += lz4.block.decompress(b, uncompressed_size=bmax)
-        if limit is not None and len(out) > limit: return bytes(out[:limit]), None
+            continue
+        if stored: out.write(b)
+        elif linked and out.tell():
+            out.seek(max(0, out.tell() - 0x10000))
+            out.write(lz4.block.decompress(b, uncompressed_size=bmax, dict=out.read()))
+        else: out.write(lz4.block.decompress(b, uncompressed_size=bmax))
+        if limit is not None and out.tell() > limit:
+            out.truncate(limit)
+            return out.getvalue(), None
 
 def unsized(d, where):
     """A size-prefixed frame (HAL's .cmp containers, Kirby and the Forgotten Land): a 4-byte little-endian uncompressed size, then a zstd frame (with a dictionary as for a zstd file)
     or an LZ4 frame (its ubin/ map data) → the frame decompressed. Bytes whose frame header records another size are not such a container and are returned as they are (Tears of the
     Kingdom's 1,202 Cave/…/C.crbin.<hash>/*.quad files: the word before the frame is that hash). A frame that records none must decompress to exactly the prefix's size; one that does not,
     or does not decompress, is reported and returned as it is. So is a dictionary ZDICTS does not have, rather than stopping the split as for a zstd file: the ID may be any bytes after a magic at +4"""
-    n, f = struct.unpack_from('<I', d)[0], d[4:]
+    n, f = struct.unpack_from('<I', d)[0], memoryview(d)[4:]   # a frame may start a much larger mapped partition
     if frame_size(f) not in (None, n): return d
     did = zs_dict_id(f)
     try:
@@ -4217,9 +4236,14 @@ def may_hold_shaders(d):
     list of the readers' own magics, which scan_blob's readers outgrew: sead's NVN2 primitive drawer, PlatinumGames' shader objects and DAT archives, a '.tfxo file'
     and Star Fox's VIPR containers were read inside an archive and left out as files of their own, with no line saying so. A file with one of those magics and no
     control section is still passed on, so that its reader says what is wrong with it (an XNB effect without NVN shaders, mgfx_shaders)"""
-    if holds(d, CTL_MAGIC) or d[:4] == b'NARC' or d[:8] in (PACX4, SUMO_MUX) or d[:4] == b'SARC' and b'Yaz0' in d: return True
-    return (holds(d, b'BNSH\0\0\0\0') or holds(d, b'BAHS') or d[:4] in (b'MSHD', b'NDSR', b'NDVE', b'ROUL') or holds(d, b'\x91\x68\x86\x19') or holds(d, MGFX) or holds(d, NEEDLE)
-            or holds(d, SUMO_NX) or holds(d, NVNSH))
+    if d[:4] in (b'NARC', b'MSHD', b'NDSR', b'NDVE', b'ROUL') or d[:8] in (PACX4, SUMO_MUX): return True
+    markers = (CTL_MAGIC, b'BNSH\0\0\0\0', b'BAHS', b'\x91\x68\x86\x19', MGFX, NEEDLE, SUMO_NX, NVNSH)
+    if d[:4] == b'SARC': markers += (b'Yaz0',)
+    if len(d) < LARGE_FILE or not hasattr(getattr(d, 'mapping', d), 'madvise'): return any(m in d for m in markers)
+    # Check all the markers before giving a window back. A file with none used to walk the mapping eight times.
+    for a, b in search_windows(d):
+        if any(d.find(m, a, min(b + len(m) - 1, len(d))) >= 0 for m in markers): return True
+    return False
 
 # The generic program finder: NVN and NVN2 programs found by their own structure (control sections and the code areas the layout around them gives) in files and in the
 # compressed streams inside them, where no reader knows the container. The format readers stay first and exact; the finder covers what they cannot read, so a new engine's
@@ -4609,35 +4633,60 @@ def gen_decode(mv, limit):
             if did and did not in _ZD: _ZD[did] = zstd.ZstdDict(ZDICTS[did])
         new = (lambda: zstd.ZstdDecompressor(zstd_dict=_ZD[did]) if did else zstd.ZstdDecompressor()) if zs else lambda: zlib.decompressobj(31 if mv[0] == 0x1f else 15)
     except Exception: return None   # an LZ4 frame that does not decode, no zstd module: no stream this finder reads here
-    out = bytearray()
+    out = io.BytesIO()
     try: return gen_feed(new(), zs, mv, limit, 0x4000, out)
     except Exception as e:   # ZstdError, zlib.error: no stream this finder reads here, unless it showed programs
-        if len(out) < 0x80 and mv[0] != 0x78:   # the failing call's output is lost: a zstd or gzip stream fed again a byte at a time keeps all but its last byte's (a zlib header is too common by chance)
-            out = bytearray()
+        if out.tell() < 0x80 and mv[0] != 0x78:   # the failing call's output is lost: a zstd or gzip stream fed again a byte at a time keeps all but its last byte's (a zlib header is too common by chance)
+            out = io.BytesIO()
             try: gen_feed(new(), zs, mv[:0x8000], GEN_SNIFF, 1, out)
             except Exception: pass
-        return f'a stream that shows programs and stops decoding ({type(e).__name__}: {e})' if len(out) >= 0x80 and gen_sign(bytes(out[:GEN_SNIFF])) else None
+        return f'a stream that shows programs and stops decoding ({type(e).__name__}: {e})' if out.tell() >= 0x80 and gen_sign(out.getvalue()[:GEN_SNIFF]) else None
 
 def gen_feed(z, zs, mv, limit, step, out):
-    """gen_decode's loop: mv fed to the decompressor z (zstd when zs) in pieces of step bytes (doubling up to 1 MiB unless 1), its output into out → as gen_decode"""
+    """gen_decode's loop: mv fed to the decompressor z (zstd when zs) in pieces of step bytes (doubling up to 1 MiB unless 1), its output into out → as gen_decode.
+    Bound the output of one call too. A small piece can decode to hundreds of MiB. BytesIO gives us the finished bytes without a second copy of the stream."""
     o = 0
     while not z.eof:
-        if zs and not z.needs_input: piece = b''   # output it holds back for max_length
-        elif not zs and z.unconsumed_tail: piece = z.unconsumed_tail
-        elif o >= len(mv): return bytes(out), None
-        else: piece = mv[o:o + step]; o += len(piece); step = min(step * 2, 1 << 20) if step > 1 else 1
-        out += z.decompress(piece, max_length=limit + 1 - len(out)) if zs else z.decompress(piece, limit + 1 - len(out))
-        if len(out) > limit: return bytes(out[:limit]), None
-    return bytes(out), o - len(z.unused_data)
+        if o >= len(mv): return out.getvalue(), None
+        piece = mv[o:o + step]; o += len(piece); step = min(step * 2, 1 << 20) if step > 1 else 1
+        start = out.tell()
+        try:
+            while True:
+                room = min(1 << 20, limit + 1 - out.tell())
+                written = out.write(z.decompress(piece, max_length=room) if zs else z.decompress(piece, room))
+                if out.tell() > limit:
+                    out.truncate(limit)
+                    return out.getvalue(), None
+                # A final deflate match can still have output when it has consumed the entire input.
+                if z.eof or (z.needs_input if zs else written < room and not z.unconsumed_tail): break
+                piece = b'' if zs else z.unconsumed_tail
+        except Exception:   # gen_decode tests only the output of earlier, successful pieces
+            out.seek(start); out.truncate()
+            raise
+    return out.getvalue(), o - len(z.unused_data)
 
-def gen_chance(d, i, limit):
+def gen_chance(d, i, limit, attempt=None):
     """Whether what reads as a zlib stream at i inside d, and does not decode to an end, is two bytes that match by chance: the output shows no control section, or only ones
     that d holds as they are (what follows the two bytes can read as deflate's stored block, which copies the programs behind it)"""
-    mv, out = memoryview(d), bytearray()
-    if not i or mv[i] != 0x78: return False
-    try: gen_feed(zlib.decompressobj(), False, mv[i:], limit, 0x4000, out)
-    except zlib.error: pass
-    return all(next(finditer(re.escape(bytes(out[m.start():m.start() + 0x80])), d), None) for m in re.finditer(re.escape(CTL_MAGIC), out))
+    if not i or d[i] != 0x78: return False
+    if isinstance(attempt, tuple):
+        decoded = attempt[0]   # cut short: the bytes to check are already in memory
+        if len(decoded) >= limit: return False   # the budget ran out
+    else:
+        out = io.BytesIO()
+        try: gen_feed(zlib.decompressobj(), False, memoryview(d)[i:], limit, 0x4000, out)
+        except zlib.error: pass
+        decoded = out.getvalue()
+    return all(next(finditer(re.escape(decoded[m.start():m.start() + 0x80]), d), None) for m in re.finditer(re.escape(CTL_MAGIC), decoded))
+
+def gen_stream_starts(d):
+    """Merge the four searches within each window so none reads pages the others have already given back.
+    A stream magic is at most four bytes long and never overlaps itself. Count it where it starts."""
+    for a, b in search_windows(d):
+        end = min(b + 3, len(d))
+        for i in heapq.merge(*(map(re.Match.start, r.finditer(d, a, end)) for r in GEN_STREAMS)):
+            if i >= b: break
+            yield i
 
 def gen_streams(d, label, state, depth):
     """The programs in d's streams (GEN_STREAMS): each sniffed (GEN_SNIFF bytes), decoded whole when it shows a sign of programs (gen_sign), and searched as a buffer of its
@@ -4645,7 +4694,7 @@ def gen_streams(d, label, state, depth):
     stream already decoded is skipped"""
     out, past, mv = Held(), 0, memoryview(d)
     over = f'its streams decode to more than {GEN_SPACE} times the file'
-    for i in heapq.merge(*(map(re.Match.start, finditer(r, d)) for r in GEN_STREAMS)):
+    for i in gen_stream_starts(d):
         if i < past: continue
         r = gen_decode(mv[i:], GEN_SNIFF)
         if r is None: continue
@@ -4664,7 +4713,7 @@ def gen_streams(d, label, state, depth):
                 # zlib's header is two bytes, which a program's code holds by chance, and what follows can decode for more than GEN_SNIFF and even start like an SPH (Metroid
                 # Prime 4: 13 times in 384,640 stages). So one inside a buffer whose end is missing is said only when it shows a control section of its own (gen_chance), also
                 # where every stream is read whole. A buffer that starts with the header is a stream
-                if not (isinstance(r, tuple) and len(r[0]) >= cap) and gen_chance(d, i, cap): continue
+                if gen_chance(d, i, cap, r): continue
                 state.short.append(f'{label}@{i:#x}: ' + (r if isinstance(r, str) else 'a stream that stops decoding' if r is None else 'a stream that ends before its end' if len(r[0]) < cap
                                                          else f'a stream that decodes to more than {GEN_STREAM >> 20} MiB' if cap == GEN_STREAM else over))
                 if state.left <= 0: break
@@ -4717,7 +4766,7 @@ def gen_unmarked(d, label, state, depth, marks, nested=False):
         past = previous = 0
         found = False
         if nested:   # wrapped streams in the trial also pay for their failures or output
-            for i in heapq.merge(*(map(re.Match.start, finditer(r, d)) for r in GEN_STREAMS)):
+            for i in gen_stream_starts(d):
                 if i < past: continue
                 where = trial(i)
                 if d[i:i + 4] == LZ4_FRAME_MAGIC:
@@ -4759,7 +4808,7 @@ def gen_unmarked(d, label, state, depth, marks, nested=False):
                     past, found = end, True
                     break
         # gen_headers switched to ordinary controls only, even if some of the marks were inside a chain.
-        if len(marks) > unmarked.FILE_MARKS: raise unmarked.Limit('file LZ4 marker search')
+        if len(marks) > unmarked.FILE_MARKS: raise unmarked.FileLimit('file LZ4 marker search')
         if not found:
             past = 0
             for at in unmarked.offsets(d):
@@ -4771,6 +4820,8 @@ def gen_unmarked(d, label, state, depth, marks, nested=False):
         if nested: raise
         # Programs found before the limit say that more may follow: that counts as an unreadable part. Without one it is a chance match (split)
         budget.short = f'{label}: {"shader" if budget.programs < unmarked.FILE_PROGRAMS else UNMARKED_LIMIT} budget exhausted ({e})'
+        if isinstance(e, unmarked.FileLimit) and not state.short and budget.programs == unmarked.FILE_PROGRAMS:
+            budget.file_limit = label
 
 def gen_buffer(d, label, state, depth, readers=True, loose=True, known=()):
     """The programs the generic finder finds in d: the readers that go by a magic anywhere (scan_blob, whole GLSLC outputs) when readers, then the control sections
@@ -4886,7 +4937,7 @@ def generic_file(path, rel):
     if IN_WORKER or _PROBE_WORKER.get(): raise ForParent   # hand it back before a traceback can keep a view of the mapping alive
     if not os.path.getsize(path): return [], None
     from romfs import mapped_bytes
-    with open(path, 'rb') as f, mapped_bytes(f) as d:
+    with open(path, 'rb') as f, mapped_bytes(f, split_limit=WORKER_FILE) as d:
         try: return generic_programs(d, '/' + rel, whole=True)
         except DecoderServiceError: raise
         except (Exception, SystemExit) as e: why = unreadable_why(e, rel)   # here, so the traceback's views of the map are gone before it closes
@@ -5442,13 +5493,18 @@ class Lost:
 def scan_file(args, decoded=None):
     if not GENERIC: return _scan_file(args, decoded)
     with unmarked.for_file(args[0]) as budget:
+        fresh = budget.path is not None
         rel, uniq, pairs, extra = _scan_file(args, decoded)
         if budget.parts and not uniq:
             found = gen_add(Shaders(), budget.parts)
             uniq, pairs = found.uniq, var_pairs(found)
         budget.parts = None
         if (budget.short or budget.issue) and not (isinstance(extra, tuple) and extra[0] == 'unreadable'):
-            extra = ('unreadable', budget.short or budget.issue)
+            # A whole loose file with no hits at its own limit gets the same warning on resume.
+            # Always retry a shared limit, a partial read, or a file whose earlier jobs spent part of its allowance.
+            limited = (PREPARE_SCAN and fresh and len(args) == 2 and not uniq and not pairs and extra == {}
+                       and not budget.issue and budget.file_limit == '/' + rel)
+            extra = ('file-limit' if limited else 'unreadable', budget.short or budget.issue)
         return rel, uniq, pairs, extra
 
 def _scan_file(args, decoded=None):
@@ -5463,23 +5519,25 @@ def _scan_file(args, decoded=None):
     except MemoryError: raise   # out of memory is no file format: left out as unreadable, the scan went on short of its shaders
     except (Exception, SystemExit) as e:   # red() is a SystemExit
         why = unreadable_why(e, args[1])
-        if isinstance(e, DecoderServiceError): restart_decoder(e)
-        elif GENERIC and len(args) == 2:   # a whole file (not a range of an archive's entries): the generic finder reads it instead, and it counts as read when the finder finished it
-            try: progs, short = generic_file(*args)
-            except (Exception, SystemExit) as g:
-                if isinstance(g, DecoderServiceError): restart_decoder(g)
-                progs, short = [], unreadable_why(g, args[1])
-            if not short:
-                print(f'[RED] {why} (read by the generic program finder instead: {len(progs)} program stage(s))', flush=True)
-                found = gen_add(Shaders(), progs)
-                return args[1], uniq_keys(found), var_pairs(found), ('generic', why)
-            why += f'; the generic program finder did not finish it either: {short}'
-            if progs:   # what it found stays: one bad part costs itself, not a whole pack of materials
-                print(f'[RED] {why} ({len(progs)} program stage(s) found, the rest left out)', flush=True)
-                found = gen_add(Shaders(), progs)
-                return args[1], uniq_keys(found), var_pairs(found), ('unreadable', why)
-        print(f'[RED] {why} (its shaders are left out)', flush=True)
-        return args[1], {}, set(), ('unreadable', why)
+        decoder_error = isinstance(e, DecoderServiceError)
+        if decoder_error: restart_decoder(e)
+    # Leave the handler first. Its traceback can hold the first reader's mapping and decoded data throughout the second scan.
+    if GENERIC and len(args) == 2 and not decoder_error:
+        try: progs, short = generic_file(*args)
+        except (Exception, SystemExit) as g:
+            if isinstance(g, DecoderServiceError): restart_decoder(g)
+            progs, short = [], unreadable_why(g, args[1])
+        if not short:
+            print(f'[RED] {why} (read by the generic program finder instead: {len(progs)} program stage(s))', flush=True)
+            found = gen_add(Shaders(), progs)
+            return args[1], uniq_keys(found), var_pairs(found), ('generic', why)
+        why += f'; the generic program finder did not finish it either: {short}'
+        if progs:   # what it found stays: one bad part costs itself, not a whole pack of materials
+            print(f'[RED] {why} ({len(progs)} program stage(s) found, the rest left out)', flush=True)
+            found = gen_add(Shaders(), progs)
+            return args[1], uniq_keys(found), var_pairs(found), ('unreadable', why)
+    print(f'[RED] {why} (its shaders are left out)', flush=True)
+    return args[1], {}, set(), ('unreadable', why)
 
 def scan_file_in(args):
     path, rel = args[:2]
@@ -5503,7 +5561,7 @@ def scan_open(args, ext, stream):
     found = Shaders(); trees = {}
     if head and ext.lower() == '.ucas' and len(args) == 2:
         # A physical partition may start with a block from any member. Keep its offsets and map its bytes.
-        return scan_buffer(map_file(path), path, rel, head, found, trees)
+        return scan_buffer(map_file(path, split_limit=WORKER_FILE), path, rel, head, found, trees)
     if len(args) > 2 and args[2][0] == b'ARH':   # ARH1 and ARH2 share archive jobs
         arh_shaders(path, rel, args[2][1], found)
         return rel, uniq_keys(found), var_pairs(found), trees
@@ -5629,12 +5687,12 @@ def scan_open(args, ext, stream):
     finally:
         if large: LARGE_LOCK.release()
 
-def map_file(path):
+def map_file(path, *, split_limit=0):
     """A file's bytes as a mapping: its pages are the system's to take back, where a copy of a 4 GB movie file in the process had Android stop the preparation.
     Not closed here: a reader that stops leaves searches of it in its traceback, and closing it under them raises BufferError in place of the reader's reason.
     It goes with its last user"""
     from romfs import mapped_bytes
-    with open(path, 'rb') as f: return mapped_bytes(f)
+    with open(path, 'rb') as f: return mapped_bytes(f, split_limit=split_limit)
 
 def whole(path):
     """A file's bytes for a reader that takes only its parts: mapped from LARGE_FILE bytes on (map_file), else read"""
@@ -5643,10 +5701,43 @@ def whole(path):
         except OSError: pass   # a split file has no single fd to map
     with open(path, 'rb') as f: return f.read()
 
+def whole_texture(d, size):
+    return d[:8] == b'BNTX\0\0\0\0' and int.from_bytes(d[0x1c:0x20], 'little') == size
+
+def stream_empty(stream, head, path):
+    """After a failed mapping, apply scan_buffer's two empty results without an allocation the size of the file.
+    Leave every earlier format probe to its reader, including Unity bundles behind a prefix or mask."""
+    import unityfs
+    if COMMON is not None or len(head) != 16 or head.startswith((b'SHN!', b'\x1f\x8b\x08', b'HCPS', b'xbc1', b'DRSM', b'cmp\0zlib', b'RYHP', b'Yaz0', b'XNB', unityfs.UNITYFS)):
+        return False
+    if head[4:5] == b'\x78' and path.endswith('.gz') or head[4:8] in (ZSTD_MAGIC, LZ4_FRAME_MAGIC) or head[8:12] == GFX_MAGIC: return False
+    size = os.path.getsize(path)
+    prefix = head + stream.read(48)
+    if unityfs.is_serialized(prefix, size): return False
+    texture = whole_texture(prefix, size)
+    # A SARC's Yaz0 marker can be far from its header. The generic finder also looks inside unmarked streams.
+    if not texture and head[:4] == b'SARC': return False
+    # gen_loose also probes indexed data, gen_unmarked raw deflate at offsets named in the first 64 bytes.
+    # Defer any possible probe to the original scan, with its file and search budgets intact.
+    if GENERIC and not texture:
+        if len(prefix) < min(size, 64) or head[:4] == b'HBH1' or next(unmarked.offsets(prefix, size), None) is not None: return False
+    # Read to EOF even for a texture so a short read or damaged frame still fails the scan.
+    n, piece = len(prefix), prefix
+    while True:
+        if not texture:
+            if may_hold_shaders(piece): return False
+            if GENERIC and (GFX_MAGIC in piece or CS_MAGIC in piece or any(r.search(piece) for r in GEN_STREAMS)): return False
+        chunk = stream.read(min(SCAN_WINDOW, 1 << 20))
+        if not chunk: return n == size
+        n += len(chunk)
+        piece = piece[-15:] + chunk if not texture else b''   # SUMO_NX, the longest marker, has 16 bytes
+
 def scan_whole(path, rel, head, found, trees, stream):   # scan_file_in for a file no archive reader took: mapped when large, else read whole, decoded by its first bytes, then scanned
     if head and head[:4] != ZSTD_MAGIC and (path.lower().endswith('.pak') or os.path.getsize(path) >= min(LARGE_FILE, WORKER_FILE)):
         try: d = map_file(path)
-        except OSError as e: print(f'/{rel}: read whole, not mapped ({e})', flush=True)   # a split file has no single fd to map, and an expanded .nup member needs disk space
+        except OSError as e:
+            if stream_empty(stream, head, path): return rel, {}, set(), {}
+            print(f'/{rel}: read whole, not mapped ({e})', flush=True)   # a split file has no single fd to map, and an expanded .nup member needs disk space
         else:
             stream.close()
             return scan_buffer(d, path, rel, head, found, trees)
@@ -5691,7 +5782,7 @@ def scan_buffer(d, path, rel, head, found, trees):
         try: pairs = unity_shaders(d, '/' + rel, found, trees if not TREES else dict(TREES))
         except unityfs.NoTree: return rel, {}, set(), 'defer'
         return rel, uniq_keys(found), var_pairs(found) | {(*x, 'prog') if len(x) == 2 else x for x in pairs}, trees
-    elif d[:8] == b'BNTX\0\0\0\0' and int.from_bytes(d[0x1c:0x20], 'little') == len(d):   # one whole texture file: 19 of Ocarina of Time's 25 GB, 70 % of the search's time
+    elif whole_texture(d, len(d)):   # one whole texture file: 19 of Ocarina of Time's 25 GB, 70 % of the search's time
         return rel, {}, set(), {}
     elif not may_hold_shaders(d):
         if not GENERIC: return rel, {}, set(), {}
@@ -5870,6 +5961,8 @@ class ScanCache:
         # DM_SPLIT_MISSING can carry results across tool changes. Rescan a job
         # whose saved signatures still include the assembly listing.
         def current(result):
+            # A newer reader or different settings may find shaders before the limit.
+            if isinstance(result[3], tuple) and result[3][0] == 'file-limit': return False
             return all(shader_sig(v[2], v[3]) == v[4][0] for v in result[1].values()
                        if len(v[2]) > 0x880 and not nvn2_ctl(v[2]))
         for f in os.listdir(d):
@@ -6018,36 +6111,56 @@ def share_bytes(results):
 def pooled(ex, jobs, total, start=0, chunk=1, cache=None, archive_sizes=None, after_archives=False):
     """scan_file over jobs in the pool, the results in job order, with a 'progress: <done>/<total>' line at most twice a second (the NSP script shows it as
     the stage's count). The count is of the jobs finished in any order: counted in order it would stall behind one slow archive range while the others finish.
-    start is the index of the first job among all the split's jobs (the count's start and ScanCache's keys); batches the cache holds whole are not scanned again"""
+    start is the index of the first job among all the split's jobs (the count's start and ScanCache's keys)"""
     cache = cache or ScanCache(None)
-    batches = [(start + i, jobs[i:i + chunk]) for i in range(0, len(jobs), chunk)]
+    batches = []
+    for i in range(0, len(jobs), chunk):
+        end = min(i + chunk, len(jobs))
+        if PREPARE_SCAN and cache.have:   # a stop or unreadable file can leave holes inside one batch
+            for j in range(i + 1, end):
+                if (start + j in cache.have) != (start + i in cache.have):
+                    batches.append((start + i, jobs[i:j]))
+                    i = j
+        batches.append((start + i, jobs[i:end]))
     kept = {first: share_bytes(r) for first, b in batches if (r := cache.cached(first, len(b))) is not None}
     done, shown = start + sum(len(r) for r in kept.values()), 0.0
     todo = [(first, b) for first, b in batches if first not in kept]
     archive = ArchiveProgress(jobs, archive_sizes, (j for first, b in batches if first in kept for j in b)) if archive_sizes else None
     if archive and not archive.total: archive = None
-    def show():
-        if after_archives: print(f'progress {done - start} {len(jobs)} archive-files', flush=True)
-        else: print(f'progress: {done}/{total}', flush=True)
-    if jobs and (after_archives or kept and not archive): show(); shown = time.monotonic()
+    displayed = None
+    def show(count):
+        nonlocal shown, displayed
+        if after_archives: print(f'progress {count - start} {len(jobs)} archive-files', flush=True)
+        else: print(f'progress: {count}/{total}', flush=True)
+        shown, displayed = time.monotonic(), count
+    def progress(completed=0, handoff=False):
+        if handoff and cache.new: cache.flush()   # save the workers' last results before the first large file
+        count = done + completed
+        if (handoff and count != displayed) or count == start + len(jobs) or time.monotonic() - shown >= 0.5: show(count)
+    if jobs and (after_archives or kept and not archive): show(done)
     global AT, _archive_progress
     try:
         if isinstance(ex, InProcess):
+            def completed(n, result):
+                cache.add(first + n - 1, share_bytes([result]))
+                if after_archives and n < len(b): progress(n)
             for first, b in todo:
                 AT = None if archive or after_archives else (done, total)
                 if archive and id(b[0]) in archive.sizes:   # the archive pass uses one job per batch
                     _archive_progress = archive
                     archive.begin(b[0])
-                kept[first] = r = share_bytes(scan_batch(b)); cache.add(first, r); done += len(b)
+                if PREPARE_SCAN and len(b) > 1:
+                    kept[first] = PREPARE_SCAN.batch(b, completed)
+                else:
+                    kept[first] = r = share_bytes(scan_batch(b)); cache.add(first, r)
+                done += len(b)
                 if _archive_progress:
                     archive.advance(archive.end - archive.done)
                     _archive_progress = None
-                if not archive and (done == start + len(jobs) or time.monotonic() - shown >= 0.5): show(); shown = time.monotonic()
-        elif hasattr(ex, 'scan'):   # prepare_split.py's file workers: (first, results) in the order they finish, None between them so that the count goes on
-            for got in ex.scan(todo):
-                if got:
-                    kept[got[0]] = r = share_bytes(got[1]); cache.add(got[0], r); done += len(r)
-                if done == start + len(jobs) or time.monotonic() - shown >= 0.5: show(); shown = time.monotonic()
+                if not archive: progress()
+        elif hasattr(ex, 'scan'):
+            for first, results in ex.scan(todo, progress):
+                kept[first] = r = share_bytes(results); cache.add(first, r)
         else:
             here = []
             futures = {ex.submit(scan_batch_spilled, b, defer=GENERIC): (first, b) for first, b in todo}
@@ -6059,15 +6172,15 @@ def pooled(ex, jobs, total, start=0, chunk=1, cache=None, archive_sizes=None, af
                     r = share_bytes(unspill(f.result()))
                     if None in r: here.append((first, b, r)); continue
                     kept[first] = r; cache.add(first, r); done += len(r)
-                if not pending or time.monotonic() - shown >= 0.5: show(); shown = time.monotonic()
+                if not pending or time.monotonic() - shown >= 0.5: show(done)
             for first, b, r in sorted(here):   # one allowance, spent in input order even when the workers finished out of order
                 kept[first] = r = share_bytes([x if x is not None else scan_file(j) for j, x in zip(b, r)])
                 cache.add(first, r); done += len(r)
-                if done == start + len(jobs) or time.monotonic() - shown >= 0.5: show(); shown = time.monotonic()
+                progress()
     finally:
         AT = _archive_progress = None
         cache.flush()   # also on an interrupt (KeyboardInterrupt): what finished is kept
-    return [r for first, _ in batches for r in kept[first]]
+    return [r for first in sorted(kept) for r in kept[first]]
 
 
 # A list argument (RomFS, main, DLC) whose paths may hold a comma. The lists were parted at every ',', so one game file named with a comma ("Yoru, Tomosu
@@ -6101,6 +6214,18 @@ def finish_decoder(interrupted):
                         print(line.decode(errors='replace').rstrip(), flush=True)
 
 class UnverifiedCheckpoints(Exception): pass
+
+def verify_decoder(rd):
+    pending = os.path.join(rd, 'decoder.pending') if rd and sys.platform == 'android' and _OODLE else None
+    if rd and sys.platform == 'android':
+        active = os.path.join(rd, 'decoder.active')
+        if pending: os.replace(active, pending)
+        elif os.path.isfile(active):
+            # Killed after the last checkpoint but before the handshake. A partial resume
+            # with more decoder work can finish normally. A wholly cached session cannot.
+            raise UnverifiedCheckpoints('the decoder did not verify its completed checkpoints')
+    finish_decoder(interrupted=False)
+    return pending
 
 def restart_decoder(error):
     """Try anyway drops the decoder that lost this stream. The next request opens a new one."""
@@ -6169,8 +6294,11 @@ def resume_split(require_complete, rd):
     try: return split(require_complete)
     except UnverifiedCheckpoints:
         if _OOZ and _OOZ.used: raise
-        drop_decoder_checkpoints(rd)
-        return split(require_complete)
+    # A retry inside the handler retains the first split's tables and restored
+    # libraries through the traceback. Release its interned shader bytes too.
+    _BYTES.clear()
+    drop_decoder_checkpoints(rd)
+    return split(require_complete)
 
 
 def program_romfs(roots, mains):
@@ -6241,6 +6369,7 @@ def split(require_complete):
             captures = sorted(os.path.join(cap, f) for f in os.listdir(cap) if f.endswith('.glslc') and not f.startswith('._'))
         if not captures and glsl_sources(img) and 'glslcCompile' in main_imports(img) and glslc_module(os.path.dirname(os.path.abspath(mainnso))):
             print(f'[RED] main holds GLSL sources and imports glslcCompile, but there are no captured GLSLC outputs in {cap}: the shaders the game compiles at run time will have no translation', flush=True)
+        del img   # the expanded program would otherwise stay in memory through the entire archive and loose file scan
         for path in captures:
             with open(path, 'rb') as f: d = f.read()
             name = f'/glslc_capture/{os.path.basename(path)}'
@@ -6348,15 +6477,7 @@ def split(require_complete):
         if _OOZ and _OOZ.used:
             why = profile_differs(out, pairsout, psopairsout)
             if why: raise DecoderServiceError('the native split ' + why)
-    pending = os.path.join(rd, 'decoder.pending') if rd and sys.platform == 'android' and _OODLE else None
-    if rd and sys.platform == 'android':
-        active = os.path.join(rd, 'decoder.active')
-        if pending: os.replace(active, pending)
-        elif os.path.isfile(active):
-            # Killed after the last checkpoint but before the handshake. A partial resume
-            # with more decoder work can finish normally. A wholly cached session cannot.
-            raise UnverifiedCheckpoints('the decoder did not verify its completed checkpoints')
-    finish_decoder(interrupted=False)
+    pending = verify_decoder(rd)
     # A search of last resort that reached its limit without one program is no unreadable file: in Mario Kart World one model of 206,202 files had enough chance matches,
     # and the stop had every file's checksum read and the split run again. It is named and left at that
     limits = [b for b in out['bad'] if f'{UNMARKED_LIMIT} budget exhausted (' in b]
@@ -6617,6 +6738,11 @@ def split_tables(results, big, files, dumps, J, common, zdicts, cache, targeted=
         n = len(big) + len(files)
         has_archives = archive_sizes and any(archive_sizes.get(id(j), 0) for j in big)
         results += pooled(ex, big, n, cache=cache, archive_sizes=archive_sizes)
+        close_paks()   # file workers run in other interpreters and cannot release the last archive held here
+        # Verify a clean archive session before a stop in the loose files could force a full replay.
+        # A later request opens a new session. Native and restarted decoders still need the final checks.
+        if files and PREPARE_SCAN and sys.platform == 'android' and _OODLE and not _OOZ and not _decoder_restarts and (rd := os.environ.get('DM_SPLIT_RESUME')):
+            os.unlink(verify_decoder(rd))
         workers = PREPARE_SCAN.file_workers(files, common, zdicts) if PREPARE_SCAN and isinstance(ex, InProcess) else None
         with workers or contextlib.nullcontext(ex) as fx:
             loose = pooled(fx, files, n, len(big), chunk=16, cache=cache, after_archives=has_archives)
@@ -6658,7 +6784,7 @@ def split_tables(results, big, files, dumps, J, common, zdicts, cache, targeted=
         dumps = [d for d in dumps if (k := skey(d[2], d[3])) not in have
                  or (k in layouts and d[1] == 'cs' and compute_layout(d[2]) not in layouts[k])]
         results.append(('nvn_shdump', last_entries(dumps), pairs, {}))
-    bad = [extra[1] for *_, extra in results if isinstance(extra, tuple) and extra[0] == 'unreadable' for _ in range(extra[2] if len(extra) > 2 else 1)]
+    bad = [extra[1] for *_, extra in results if isinstance(extra, tuple) and extra[0] in ('unreadable', 'file-limit') for _ in range(extra[2] if len(extra) > 2 else 1)]
     generic = [extra[1] for *_, extra in results if isinstance(extra, tuple) and extra[0] == 'generic']   # files whose reader stopped, read by the generic finder instead (scan_file)
     scanned = {r for _, r, *_ in big + files}
     holding = list(dict.fromkeys(rel for rel, uniq, pr, _ in results if (uniq or pr) and rel in scanned))   # the files any shader was found in (DM_SPLIT_FILES), in scan order

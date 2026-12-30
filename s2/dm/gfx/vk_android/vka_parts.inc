@@ -235,6 +235,11 @@ static void pt_tried_close(int through) {
 }
 static void pt_line(char *s) { for (; *s; s++) if (*s == '\n') *s = s[1] ? ' ' : 0; }   // a switch a line, as one line
 static void pt_progress(uint32_t done, uint32_t n, uint32_t skipped);
+static int pt_full(void) { uint64_t mb = (uint32_t)VKA_ENV("DM_VK_PARTS_MB", PT_MB); return mb && g_pt_end >> 20 >= mb; }   // the store at its own size
+static int pt_room(void) {   // the store under its size and the disk not nearly full
+    struct statvfs v;
+    return !pt_full() && !fstatvfs(g_pt_fd, &v) && (uint64_t)v.f_bavail * v.f_frsize >> 20 > PT_FREE_MB;
+}
 static void pt_open_play(void) {
     char made[2048], now[2048];
     const char *base = getenv("DM_VK_IMPORT_PROGRESS"); char path[1100]; unsigned done = 0, all = 0, left = 0; FILE *f = NULL;
@@ -249,6 +254,9 @@ static void pt_open_play(void) {
     }
     const int typed = vka_pass_typed(TYPED_PLAY), same = pt_set_same(made, sizeof made, now, sizeof now);
     if (same && typed) return;
+    // A full store keeps its old .set until the replacements fit. Reopening that completed pass
+    // on every start would ask Home to repeat the same skips after every play.
+    if (!same && read && done == all && left && !pt_room()) return;
     pt_line(made); pt_line(now);
     if (same) VLOG("shader parts before play: this game was prepared without whole-number textures: the pass after this play makes the missing ones");
     else VRED("shader parts made before play: with other settings than this start's, so some are not found and are compiled during play. Made with: %s. Now: %s. The next preparation makes those again",
@@ -470,11 +478,6 @@ static int pt_slots(int limit) {
     int max = 0, maps = plat_maps_count(&max); uint64_t mb = mem_avail_mb();
     if (limit <= 0 || (max > 0 && maps >= max / 2) || (mb && mb < (uint32_t)VKA_ENV("DM_VK_PREWARM_MEM_MB", 2048))) return 0;
     return vkpg_slots(mb, maps, max, limit);
-}
-static int pt_full(void) { uint64_t mb = (uint32_t)VKA_ENV("DM_VK_PARTS_MB", PT_MB); return mb && g_pt_end >> 20 >= mb; }   // the store at its own size
-static int pt_room(void) {   // the store under its size and the disk not nearly full
-    struct statvfs v;
-    return !pt_full() && !fstatvfs(g_pt_fd, &v) && (uint64_t)v.f_bavail * v.f_frsize >> 20 > PT_FREE_MB;
 }
 static uint32_t pt_pairs(ptpair **out) {
     const char *lib = vka_shader_lib_path(), *slash = strrchr(lib, '/'); char path[1100], line[96]; uint32_t n = 0, cap = 0; ptpair *p = NULL;

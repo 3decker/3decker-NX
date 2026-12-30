@@ -1,0 +1,61 @@
+static VkImageUsageFlags usage;
+static VkResult wide_create(VkDevice dev, const VkImageViewCreateInfo *ci, const VkAllocationCallbacks *alloc, VkImageView *out) {
+    const VkImageViewUsageCreateInfo *vu = ci->pNext;
+    usage = vu ? vu->usage : 0;
+    return VK_SUCCESS;
+}
+static void wide_test(const char *dir) {
+    assert(setenv("DM_TEMP", dir, 1) == 0);
+    vk.vkCreateImageView = wide_create;
+    static treg_ent table[2];
+    g_treg = table;
+    g_ntreg = 2;
+    table[1].t.serial = 1;
+    table[1].t.d.format = NVN_FORMAT_RG32UI;
+    VkFormat own = VK_FORMAT_R32G32_UINT, wide = VK_FORMAT_R64_UINT, list[VKFL_MAX];
+    vka_img im = {.f = {.vk=own, .view=own, .kind=1, .bpb=8, .bw=1, .bh=1}, .aspect = VK_IMAGE_ASPECT_COLOR_BIT,
+                  .usage = VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT};
+    assert(vksm_put(&g_smap, 1, &im));
+    uint8_t dim = 1 | DMSH_VK_DIM_UINT | DMSH_VK_DIM_SINT;
+    assert(!tex_id_pending(1, dim, 0));
+    assert(!vl_pair_ok(own, wide));
+    V.image_atomic64 = 1;
+    assert(tex_id_pending(1, dim, 0));
+    assert(!vka_tex_id_pending(1) && !tex_id_pending(1, 1 | DMSH_VK_DIM_UINT, 0) && !tex_id_pending(1, 1 | DMSH_VK_DIM_SINT, 0));
+    im.f.bpb = 4;
+    assert(!tex_id_pending(1, dim, 0));
+    im.f.bpb = 8;
+    assert(!vl_pair_ok(VK_FORMAT_R32_UINT, wide));
+    assert(!vl_pair_ok(VK_FORMAT_D32_SFLOAT_S8_UINT, wide));
+    assert(!vl_pair_ok(VK_FORMAT_BC1_RGBA_UNORM_BLOCK, wide));
+    assert(img_view_learn_fmt(wide, &im) == wide);
+    assert(!vl_formats(own, 128, 32, 0, list, VKFL_MAX));
+    assert(vl_formats(own, 128, 32, 1, list, VKFL_MAX) == 1 && list[0] == wide);
+    im.fl.x[im.fl.nx++] = list[0];
+    assert(img_lists(&im, wide) && !img_view_learn_fmt(wide, &im));
+    assert(!tex_id_pending(1, dim, 0));
+    VkComponentMapping swizzle = {0};
+    VkImageView view;
+    assert(!image_create_view(&im, wide, VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1, &swizzle, &view));
+    assert(usage == VK_IMAGE_USAGE_STORAGE_BIT);
+    assert(!image_create_view(&im, own, VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1, &swizzle, &view));
+    assert(!usage);  // ordinary views inherit the original usage
+    g_vl_loaded = g_nvl = 0;
+    assert(vl_formats(own, 64, 16, 1, list, VKFL_MAX) == 1 && list[0] == wide);
+    g_vl_loaded = g_nvl = V.image_atomic64 = 0;
+    assert(!vl_formats(own, 64, 16, 1, list, VKFL_MAX));  // driver changed
+    // A sampled view in a format the image's list lacks ends the pass so the image can be remade, a bounded number of times; a storage binding never asks for it.
+    vka_img plain = {.f = {.vk=own, .view=own, .kind=1, .bpb=8, .bw=1, .bh=1}, .aspect = VK_IMAGE_ASPECT_COLOR_BIT, .usage = VK_IMAGE_USAGE_SAMPLED_BIT, .w = 64, .h = 16};
+    map_get(1)->im = &plain;
+    assert(!tex_id_pending(1, 1 | DMSH_VK_DIM_UINT, 1));
+    VkFormat wanted = VK_FORMAT_R16G16B16A16_SFLOAT;
+    table[1].has_v = table[1].v.set_format = 1;
+    table[1].v.format = NVN_FORMAT_RGBA16F;
+    assert(sampled_format(&table[1], &plain, 1) == wanted);
+    assert(!tex_id_pending(1, 1, 0) && !plain.no_view);
+    plain.holds = 1; assert(!tex_id_pending(1, 1, 1)); plain.holds = 0;
+    for (int i = 0; i < VIEW_TRIES; i++) assert(tex_id_pending(1, 1, 1));
+    assert(!tex_id_pending(1, 1, 1));
+    plain.no_view = 0; plain.fl.x[plain.fl.nx++] = wanted;
+    assert(!tex_id_pending(1, 1, 1) && !plain.no_view);
+}

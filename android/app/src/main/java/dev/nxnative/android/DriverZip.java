@@ -6,6 +6,11 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.RandomAccessFile;
+import java.nio.channels.FileLock;
+import java.nio.channels.OverlappingFileLockException;
+import java.util.Arrays;
+import java.util.concurrent.locks.ReentrantLock;
 
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -19,7 +24,7 @@ import java.util.zip.ZipInputStream;
  *     IOException with the reason: an install fails, it never crashes the app.</li>
  * <li>Only a checked copy (meta.json, the library it names) replaces an installed driver of the same name: the old folder is kept as .replaced-&lt;name&gt; until the
  *     new one has its name, and put back when that rename fails. A failed install leaves no .installing folder and the installed drivers as they were, so the
- *     picked driver (a folder name in the app's settings) stays valid. Leftovers of a killed install are cleaned at the next one (recover).</li>
+ *     picked driver (a folder name in the app's settings) stays valid. After a killed install, listing brings a missing driver back (installed); the rest is cleaned at the next install (recover).</li>
  * <li>One install at a time (a lock): the picker, Download… and adb may overlap.</li>
  * </ul>
  */
@@ -27,7 +32,14 @@ public final class DriverZip {
     static final int MAX_FILES = 256, MAX_META = 64 * 1024;
     static final long MAX_BYTES = 512L << 20;
     static final String INSTALLING = ".installing", REPLACED = ".replaced-", IMPORTING = ".importing";
-    private static final Object LOCK = new Object();
+    // 3DECKER-NX, after Asterwake de823b11b (Link-248, GPL-3.0): the launcher and a game's process share the folder, so a file lock beside it too. Threads wait for the first
+    // lock: closing a second descriptor of the file would let go of this process's file lock
+    private static final ReentrantLock LOCK = new ReentrantLock();
+    private static RandomAccessFile lockFile(File root) throws IOException { return new RandomAccessFile(new File(root.getAbsoluteFile().getParentFile(), root.getName() + ".install.lock"), "rw"); }
+    private static FileLock hold(RandomAccessFile file) throws IOException {
+        try { return file.getChannel().lock(); }
+        catch (OverlappingFileLockException e) { throw new IOException("another driver is being installed: try again", e); }
+    }
 
     private DriverZip() {}
 
@@ -46,18 +58,42 @@ public final class DriverZip {
         return t.length() > 64 ? t.substring(0, 64) : t;
     }
 
-    /** A killed install's leftovers: .installing goes; a .replaced-&lt;name&gt; comes back when &lt;name&gt; is missing, else goes */
-    static void recover(File root) {
+    /** A killed install's leftovers: .installing goes; a .replaced-&lt;name&gt; comes back when &lt;name&gt; is missing (it stays when that fails), else goes */
+    static void recover(File root) { recover(root, true); }
+    private static void recover(File root, boolean clean) {
         File[] l = root.listFiles();
         if (l == null) return;
         for (File f : l) {
             String n = f.getName();
-            if (n.equals(INSTALLING)) deleteTree(f);
+            if (n.equals(INSTALLING)) { if (clean) deleteTree(f); }
             else if (n.startsWith(REPLACED)) {
                 File dir = new File(root, n.substring(REPLACED.length()));
-                if (dir.exists() || !f.renameTo(dir)) deleteTree(f);
+                if (!dir.exists()) f.renameTo(dir);
+                else if (clean) deleteTree(f);
             }
         }
+    }
+
+    /**
+     * The driver folders of root. An app closed between an install's two renames left the picked driver only as .replaced-&lt;name&gt;, and games started with the
+     * system's until the next install: it gets its name back here. Never waits for a running install (it may be the one moving it), as the UI thread lists too
+     */
+    static File[] installed(File root) {
+        File[] l = root.listFiles();
+        if (l != null && Arrays.stream(l).anyMatch(f -> f.getName().startsWith(REPLACED)) && !LOCK.isHeldByCurrentThread() && LOCK.tryLock()) {
+            try (RandomAccessFile file = lockFile(root); FileLock held = file.getChannel().tryLock()) {
+                if (held != null) recover(root, false);
+            } catch (IOException | OverlappingFileLockException e) { /* the backup stays for a later look */ }
+            finally { LOCK.unlock(); }
+            l = root.listFiles();
+        }
+        return l == null ? null : Arrays.stream(l).filter(d -> d.isDirectory() && !d.getName().startsWith(".")).toArray(File[]::new);
+    }
+
+    /** Deletes an installed driver, first what an interrupted replacement kept of it: else {@link #installed} would bring it back */
+    public static void remove(File dir) {
+        deleteTree(new File(dir.getParentFile(), REPLACED + dir.getName()));
+        deleteTree(dir);
     }
 
     static byte[] readMeta(File f) {
@@ -68,8 +104,9 @@ public final class DriverZip {
 
     /** Unpacks the zip into root/&lt;name from its meta.json, else fallbackName&gt;/ and returns that folder; throws with the reason, leaving root as it was */
     static File install(File root, InputStream zin, String fallbackName, MetaReader meta) throws IOException {
-        synchronized (LOCK) {
-            if (!root.isDirectory() && !root.mkdirs()) throw new IOException("cannot create " + root);
+        if (!root.isDirectory() && !root.mkdirs()) throw new IOException("cannot create " + root);
+        LOCK.lock();
+        try (RandomAccessFile file = lockFile(root); FileLock held = hold(file)) {
             recover(root);
             File tmp = new File(root, INSTALLING);
             if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
@@ -81,7 +118,7 @@ public final class DriverZip {
             } catch (RuntimeException e) {   // the zip reader's IllegalArgumentException ("MALFORMED" names), a damaged zip's other surprises
                 throw new IOException("the zip cannot be read (damaged, or a file name in it is not UTF-8): " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()), e);
             } finally { deleteTree(tmp); }
-        }
+        } finally { LOCK.unlock(); }
     }
 
     /**
@@ -90,8 +127,9 @@ public final class DriverZip {
      * preferredName (else meta.json's name) made safe, with -2, -3, … when taken: an import never replaces an installed driver. Dot files (a stamp) come along.
      */
     static File importFolder(File root, File src, String preferredName, MetaReader meta) throws IOException {
-        synchronized (LOCK) {
-            if (!root.isDirectory() && !root.mkdirs()) throw new IOException("cannot create " + root);
+        if (!root.isDirectory() && !root.mkdirs()) throw new IOException("cannot create " + root);
+        LOCK.lock();
+        try (RandomAccessFile file = lockFile(root); FileLock held = hold(file)) {
             File tmp = new File(root, IMPORTING);   // its own name: an install's recover (any process) never takes it; callers hold ConsoleDrivers' file lock
             deleteTree(tmp);
             if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
@@ -120,7 +158,7 @@ public final class DriverZip {
                 if (!tmp.renameTo(dir)) throw new IOException("cannot move the driver to " + dir);
                 return dir;
             } finally { deleteTree(tmp); }
-        }
+        } finally { LOCK.unlock(); }
     }
 
     private static File unpack(File root, File tmp, InputStream zin, String fallbackName, MetaReader meta) throws IOException {

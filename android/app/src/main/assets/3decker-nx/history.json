@@ -4666,6 +4666,91 @@
    "area": "app"
   },
   {
+   "id": "2.1.0-switch2-texturas-viejas",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: una textura podía quedarse con una imagen vieja cuando el juego la volvía a poner como estaba.",
+    "pt": "Jogos de Switch 2: uma textura podia ficar com uma imagem antiga quando o jogo a colocava de novo como estava.",
+    "en": "Switch 2 games: a texture could keep an old picture when the game set it back to how it was."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-switch2-texturas-tardias",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: las texturas que el juego rellena después de usarlas por primera vez ya deberían verse. Puede quitar mundos u objetos en negro.",
+    "pt": "Jogos de Switch 2: as texturas que o jogo preenche depois de usá-las pela primeira vez já devem aparecer. Pode tirar mundos ou objetos pretos.",
+    "en": "Switch 2 games: textures that the game fills in after using them for the first time should now show. It may remove black worlds or objects."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-switch2-texturas-grandes-reintento",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: si a una textura grande le faltaba memoria al cargarse, podía quedarse vacía o borrosa. Ahora el motor lo vuelve a intentar cuando hay sitio.",
+    "pt": "Jogos de Switch 2: se faltava memória ao carregar uma textura grande, ela podia ficar vazia ou borrada. Agora o motor tenta de novo quando há espaço.",
+    "en": "Switch 2 games: if memory ran short while a large texture loaded, it could stay empty or blurry. Now the engine tries again when there is room."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-switch2-preparar-memoria",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: preparar un juego grande gasta menos memoria, y si Android corta la preparación, sigue desde los archivos ya terminados. También cuenta mejor lo que lleva hecho.",
+    "pt": "Jogos de Switch 2: preparar um jogo grande usa menos memória e, se o Android interromper a preparação, ela continua a partir dos arquivos já prontos. Também conta melhor o que já foi feito.",
+    "en": "Switch 2 games: preparing a large game uses less memory, and if Android cuts the preparation short, it goes on from the files already done. It also counts better what is done."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.0-switch2-pasada-sin-sitio",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: con el almacenamiento casi lleno, la preparación de gráficos ya no se vuelve a pedir tras cada partida para nada.",
+    "pt": "Jogos de Switch 2: com o armazenamento quase cheio, a preparação dos gráficos não é mais pedida à toa depois de cada partida.",
+    "en": "Switch 2 games: with storage almost full, the preparation of graphics is no longer asked for again for nothing after every play."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.0-switch2-hilos-sesion-rendimiento",
    "version": "2.1.0",
    "date": "-",
@@ -4873,6 +4958,23 @@
     "pt": "Sete ajustes para deixar os gráficos mais leves: sombras, reflexos, detalhes ao longe, oclusão de ambiente, desfoque, névoa e luz indireta. Vêm desligados e ficam em Opções do jogo; valem ao abrir o jogo de novo, sem prepará-lo outra vez. Não foram testados com o jogo: conte quais ajudam e se algo aparece errado.",
     "en": "Seven settings for lighter graphics: shadows, reflections, distant detail, ambient occlusion, motion blur, fog and indirect light. They are off and in Game options; they apply when you open the game again, with no need to prepare it again. Not tested with the game: tell us which ones help and whether anything looks wrong."
    }
+  },
+  {
+   "id": "2.1.0-driver-cambio-cortado",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si la app se cerraba justo al actualizar un driver de GPU, los juegos podían volver al driver del teléfono sin avisar. Ahora el que tenías elegido vuelve solo.",
+    "pt": "Se o app fechasse bem na hora de atualizar um driver de GPU, os jogos podiam voltar ao driver do telefone sem avisar. Agora o que você escolheu volta sozinho.",
+    "en": "If the app closed right while updating a GPU driver, games could go back to the phone's driver without saying so. Now the one you picked comes back by itself."
+   },
+   "area": "drivers"
   },
   {
    "id": "2.1.0-donkey-kong-bananza-graficos-ligeros",
