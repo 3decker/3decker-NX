@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "2.0.7",
-   "date": "-"
+   "date": "2026-12-30"
   },
   {
    "version": "2.0.6",
@@ -4615,7 +4615,7 @@
   {
    "id": "2.0.7-yoshi-switch2-espera-limpieza",
    "version": "2.0.7",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [
     "0400245021D2C000"
    ],
@@ -4634,7 +4634,7 @@
   {
    "id": "2.0.7-volver-rapido-al-juego",
    "version": "2.0.7",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4651,7 +4651,7 @@
   {
    "id": "2.0.7-trucos-juegos-32-bits",
    "version": "2.0.7",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [
     "0100EA80032EA000",
     "010048701995E000",
@@ -4673,7 +4673,7 @@
   {
    "id": "2.0.7-todas-consolas-volver-filtro",
    "version": "2.0.7",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4690,7 +4690,7 @@
   {
    "id": "2.0.7-textura-ranura-cero",
    "version": "2.0.7",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -4707,7 +4707,7 @@
   {
    "id": "2.0.7-suelo-negro-primera-vez",
    "version": "2.0.7",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -4724,7 +4724,7 @@
   {
    "id": "2.0.7-sombreadores-juego-memoria",
    "version": "2.0.7",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4741,7 +4741,7 @@
   {
    "id": "2.0.7-preparar-menos-memoria",
    "version": "2.0.7",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4758,7 +4758,7 @@
   {
    "id": "2.0.7-listas-letra-legible",
    "version": "2.0.7",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4775,7 +4775,7 @@
   {
    "id": "2.0.7-inicio-tocar-abre-pagina",
    "version": "2.0.7",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4792,7 +4792,7 @@
   {
    "id": "2.0.7-importar-carpeta-copias",
    "version": "2.0.7",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4809,7 +4809,7 @@
   {
    "id": "2.0.7-cerrar-recientes-sin-congelar",
    "version": "2.0.7",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4826,7 +4826,7 @@
   {
    "id": "2.0.7-aviso-almacenamiento-lleno",
    "version": "2.0.7",
-   "date": "-",
+   "date": "2026-12-30",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
