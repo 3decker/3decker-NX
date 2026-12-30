@@ -1,0 +1,8 @@
+games	-
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	Juegos de Switch 2: si a una textura grande le faltaba memoria al cargarse, podía quedarse vacía o borrosa. Ahora el motor lo vuelve a intentar cuando hay sitio.
+pt	Jogos de Switch 2: se faltava memória ao carregar uma textura grande, ela podia ficar vazia ou borrada. Agora o motor tenta de novo quando há espaço.
+en	Switch 2 games: if memory ran short while a large texture loaded, it could stay empty or blurry. Now the engine tries again when there is room.

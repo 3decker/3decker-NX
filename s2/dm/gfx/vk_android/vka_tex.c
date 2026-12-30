@@ -8342,7 +8342,8 @@ void vka_tex_prepare(VkCommandBuffer cb) {
                     continue;
                 }
             }
-            if ((im->vbind || (im->vtrack && !im->gpu_owned)) && im->mem) {   // its pages are looked through only if one could have changed since they last were
+            // (one whose upload failed, or that can take finer levels now, is due with no change to its pages: sparse_due, img_rebase)
+            if ((im->vbind || (im->vtrack && !im->gpu_owned && !im->vretry && !finer)) && im->mem) {   // its pages are looked through only if one could have changed since they last were
                 uint64_t va = (uint64_t)(uintptr_t)im->mem;
                 if (vka_map_ranges() && im->vchk_now == now && !nvn_sparse_changed(im->vchk_gen, va, va + im->L.size)) { im->vchk_gen = vnow; SPL_CNT(SPC_IMGKEEP); continue; }
                 SPL_CNT(SPC_IMG);
