@@ -1,0 +1,19 @@
+# kind: evidence  OMORI shaders (GLSLC in RomFS + main) → control section + code area keys (dm/gfx/tools/shader_split.py)
+# column 5 records where each key first appears; no PC shader pairing supplied
+package	index	stage	dm_ctl_sha16	source
+ps_assets.bin	0	pixel	77d686c45584958c	/Assets.dat#GLSLC@0x903e9#var
+vs_assets.bin	0	vertex	9364e20a1f6d6973	/Assets.dat#GLSLC@0x903e9#var
+ps_assets.bin	1	pixel	3261aa12f8071f41	/Assets.dat#GLSLC@0x93185#var
+vs_assets.bin	1	vertex	68dacf288e2be30f	/Assets.dat#GLSLC@0x93185#var
+vs_assets.bin	2	vertex	e3ee8dc606a5c347	/Assets.dat#GLSLC@0x996b1#var
+ps_assets.bin	2	pixel	e8ab03ab3465ea5b	/Assets.dat#GLSLC@0x996b1#var
+ps_assets.bin	3	pixel	12c85bda39ed2731	/Assets.dat#GLSLC@0xa0e5d#var
+vs_assets.bin	3	vertex	b4a135655086503d	/Assets.dat#GLSLC@0xa0e5d#var
+ps_assets.bin	4	pixel	08e546e614f96da7	/Assets.dat#GLSLC@0xa7b29#var
+vs_assets.bin	4	vertex	0ab2ed8ef13078a5	/Assets.dat#GLSLC@0xa7b29#var
+ps_assets.bin	5	pixel	825d05f23bdaf3ee	/Assets.dat#GLSLC@0xabe8d#var
+vs_assets.bin	5	vertex	c95fb2426125fcc8	/Assets.dat#GLSLC@0xabe8d#var
+ps_assets.bin	6	pixel	92d338529cedb789	/Assets.dat#GLSLC@0xb1181#var
+vs_assets.bin	6	vertex	9fb42007465a2926	/Assets.dat#GLSLC@0xb1181#var
+ps_assets.bin	7	pixel	9e42ef12b86e2683	/Assets.dat#GLSLC@0xb5115#var
+vs_assets.bin	7	vertex	a215b3b0f5fe8a15	/Assets.dat#GLSLC@0xb5115#var

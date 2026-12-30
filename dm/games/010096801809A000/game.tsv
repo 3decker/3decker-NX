@@ -1,0 +1,32 @@
+# Ghost Song 1.2.12b profile (Unity 2020.3.36f1, SDK 14_3_0)
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 07f4acc4 (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	010096801809A000
+program_id	010096801809A000
+
+# ---- App ----
+name	Ghost Song
+
+# ---- Versions ----
+build	v262144	1.2.12b	main=9375b396ade92e2ae2701fe7549db5ba	subsdk0=c781dd63daf0ddcdb9975da50a198f93	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
+package	v262144
+shader_versions	v262144
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	Data/globalgamemanagers
+zip_store	.assets:.dat:.png:.resource:.ress
+
+# ---- Memory ----
+mem_reserve	0x140000000
+mem_alias	0x118000000
+sys_resource	0x1000000
+address_space	39
+
+# ---- Graphics ----
+depth_mode	zero
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Ghost Song 1.2.12b shaders

@@ -1,6 +1,8 @@
 <!-- PEANUTS: Peanuts' profile of the EU edition, made from nxnative's profile of the RU edition (0100A0800E9C4000, commit a4c82979) -->
 # The Witcher 3: Wild Hunt — Complete Edition (`01003D100E9C6000`)
 
+> **3decker-NX, 2026-12-30:** also takes 4.05 (`v589824`), its build from [St-Yukio/peanuts-native](https://github.com/St-Yukio/peanuts-native/tree/8cd53433) (GPL-3.0-or-later), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 4.04b stays as it is, with nothing to prepare again.
+
 Update 4.04b (v458752) over the base game, SDK 15.3.0, on NVN. CD PROJEKT RED's REDengine 3 in Saber Interactive's Switch port; Havok, Wwise. Modules `main` and `sdk`. Hearts of Stone and Blood and Wine are in the base game's RomFS (`dlc/`): the main menu lists both as installed, with no DLC to add.
 
 ## Status

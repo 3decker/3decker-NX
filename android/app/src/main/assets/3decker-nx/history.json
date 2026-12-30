@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "2.1.1",
+   "date": "-"
+  },
+  {
    "version": "2.1.0",
    "date": "2026-12-30"
   },
@@ -362,9 +366,17 @@
    "console": "Switch 1",
    "name": "NAMCO MUSEUM"
   },
+  "010003000E146000": {
+   "console": "Switch 1",
+   "name": "Mario & Sonic at the Olympic Games Tokyo 2020"
+  },
   "010003402954C000": {
    "console": "Switch 1",
    "name": "GRIME II"
+  },
+  "010003B027152000": {
+   "console": "Switch 1",
+   "name": "Whisper of the House"
   },
   "010003F003A34000": {
    "console": "Switch 1",
@@ -394,6 +406,10 @@
    "console": "Switch 1",
    "name": "Sniper Elite 4"
   },
+  "010008000C8F6000": {
+   "console": "Switch 1",
+   "name": "Lyrica"
+  },
   "0100082010A4E000": {
    "console": "Switch 1",
    "name": "Voxelgram"
@@ -406,6 +422,10 @@
    "console": "Switch 1",
    "name": "Life is Strange: Before the Storm Remastered"
   },
+  "010008A021BF4000": {
+   "console": "Switch 1",
+   "name": "CONERU -DIMENSION GIRL-"
+  },
   "010008C00B2F2000": {
    "console": "Switch 1",
    "name": "Steven Universe: Save the Light"
@@ -417,6 +437,10 @@
   "0100092021C80000": {
    "console": "Switch 1",
    "name": "Tomb Raider: Definitive Edition"
+  },
+  "010009C01DDDA000": {
+   "console": "Switch 1",
+   "name": "Yasha Legends of the Demon Blade"
   },
   "010009E0263CA000": {
    "console": "Switch 1",
@@ -466,6 +490,10 @@
    "console": "Switch 1",
    "name": "Dicevaders"
   },
+  "01000CA019236000": {
+   "console": "Switch 1",
+   "name": "Hazelnut Hex"
+  },
   "01000CE002072000": {
    "console": "Switch 1",
    "name": "The LEGO® NINJAGO® Movie Video Game"
@@ -505,6 +533,10 @@
   "01001040220E8000": {
    "console": "Switch 1",
    "name": "Troublemaker"
+  },
+  "010010701FB5E000": {
+   "console": "Switch 1",
+   "name": "Kemono Teatime"
   },
   "010010A00A95E000": {
    "console": "Switch 1",
@@ -582,6 +614,10 @@
    "console": "Switch 1",
    "name": "Digimon Story Cyber Sleuth: Complete Edition"
   },
+  "010014E017B14000": {
+   "console": "Switch 1",
+   "name": "OMORI"
+  },
   "010015100B514000": {
    "console": "Switch 1",
    "name": "Super Mario Bros. Wonder"
@@ -593,6 +629,10 @@
   "0100152000022000": {
    "console": "Switch 1",
    "name": "Mario Kart 8 Deluxe"
+  },
+  "0100153014544000": {
+   "console": "Switch 1",
+   "name": "STAR WARS: The Force Unleashed"
   },
   "010015401F89E000": {
    "console": "Switch 1",
@@ -686,6 +726,10 @@
    "console": "Switch 1",
    "name": "Danganronpa V3: Killing Harmony Anniversary Edition (Asian release)"
   },
+  "01001AD01ABE8000": {
+   "console": "Switch 1",
+   "name": "CRYMACHINA"
+  },
   "01001B300B9BE000": {
    "console": "Switch 1",
    "name": "Diablo III: Eternal Collection"
@@ -693,6 +737,10 @@
   "01001B90277BE000": {
    "console": "Switch 1",
    "name": "Woodo"
+  },
+  "01001BA027DD8000": {
+   "console": "Switch 1",
+   "name": "Honogurashi no Niwa (Village in the Shade, Japan)"
   },
   "01001BB01E8E2000": {
    "console": "Switch 1",
@@ -1058,6 +1106,10 @@
    "console": "Switch 1",
    "name": "Dragon's Dogma: Dark Arisen"
   },
+  "010032C01C4C0000": {
+   "console": "Switch 1",
+   "name": "Natsuno-Kanata: Beyond Summer"
+  },
   "010032E00E6E2000": {
    "console": "Switch 1",
    "name": "Return of the Obra Dinn"
@@ -1065,6 +1117,10 @@
   "010032F01F7CC000": {
    "console": "Switch 1",
    "name": "Five Nights at Freddy's: Help Wanted 2"
+  },
+  "010033500B7B6000": {
+   "console": "Switch 1",
+   "name": "Darkwood"
   },
   "010033500E0DC000": {
    "console": "Switch 1",
@@ -1105,6 +1161,10 @@
   "010036B0034E4000": {
    "console": "Switch 1",
    "name": "Super Mario Party"
+  },
+  "010036C01F8D8000": {
+   "console": "Switch 1",
+   "name": "Angel at Dusk"
   },
   "010036D01937E000": {
    "console": "Switch 1",
@@ -1166,6 +1226,10 @@
    "console": "Switch 1",
    "name": "Blanc"
   },
+  "01003A10208FA000": {
+   "console": "Switch 1",
+   "name": "Noctuary"
+  },
   "01003A30012C0000": {
    "console": "Switch 1",
    "name": "LEGO® CITY UNDERCOVER"
@@ -1210,6 +1274,10 @@
    "console": "Switch 1",
    "name": "Splatoon 2"
   },
+  "01003CA01952E000": {
+   "console": "Switch 1",
+   "name": "Like Dreamer"
+  },
   "01003CE018AF6000": {
    "console": "Switch 1",
    "name": "SAMURAI MAIDEN"
@@ -1233,6 +1301,10 @@
   "01003DA010E8A000": {
    "console": "Switch 1",
    "name": "Miitopia"
+  },
+  "01003DA0254A4000": {
+   "console": "Switch 1",
+   "name": "BlazBlue Entropy Effect X"
   },
   "01003DC0144B6000": {
    "console": "Switch 1",
@@ -1361,6 +1433,10 @@
   "010044700DEB0001": {
    "console": "Switch 1",
    "name": "Assassin's Creed: The Rebel Collection - Assassin's Creed Rogue"
+  },
+  "0100449011506000": {
+   "console": "Switch 1",
+   "name": "The Last Campfire"
   },
   "0100453012FEA000": {
    "console": "Switch 1",
@@ -1506,6 +1582,10 @@
    "console": "Switch 1",
    "name": "Atelier Ryza 2: Lost Legends & the Secret Fairy DX"
   },
+  "01004D8020468000": {
+   "console": "Switch 1",
+   "name": "I am an Air Traffic Controller AIRPORT HERO Centrair 20TH ANNIVERSARY"
+  },
   "01004F4014C62000": {
    "console": "Switch 1",
    "name": "Stranded Deep"
@@ -1517,6 +1597,10 @@
   "010050001F7E4000": {
    "console": "Switch 1",
    "name": "コットンリブート ハイテンション！"
+  },
+  "01005010150CA000": {
+   "console": "Switch 1",
+   "name": "Vagante"
   },
   "0100505021440000": {
    "console": "Switch 1",
@@ -1566,6 +1650,10 @@
    "console": "Switch 1",
    "name": "OCTOPATH TRAVELER 0"
   },
+  "010052A01E9C0000": {
+   "console": "Switch 1",
+   "name": "ASTLIBRA Revision GAIDEN"
+  },
   "0100530012364000": {
    "console": "Switch 1",
    "name": "Nonogram Minimal"
@@ -1585,6 +1673,10 @@
   "010053E002EA2000": {
    "console": "Switch 1",
    "name": "Fate/EXTELLA"
+  },
+  "0100543019CB0000": {
+   "console": "Switch 1",
+   "name": "Chants Of Sennaar"
   },
   "010054400D2E6000": {
    "console": "Switch 1",
@@ -1685,6 +1777,10 @@
   "01005B901F8EE000": {
    "console": "Switch 1",
    "name": "LEGO® Voyagers"
+  },
+  "01005BF00E4DE000": {
+   "console": "Switch 1",
+   "name": "Rabi-Ribi"
   },
   "01005C600AC68000": {
    "console": "Switch 1",
@@ -1834,6 +1930,10 @@
    "console": "Switch 1",
    "name": "Borderlands: Game of the Year Edition"
   },
+  "010065001E400000": {
+   "console": "Switch 1",
+   "name": "Killing Time: Resurrected"
+  },
   "010065301A2E0000": {
    "console": "Switch 1",
    "name": "STAR OCEAN THE SECOND STORY R"
@@ -1905,6 +2005,10 @@
   "010068B0185E8000": {
    "console": "Switch 1",
    "name": "Richman 4 Fun"
+  },
+  "010069301B1D4000": {
+   "console": "Switch 1",
+   "name": "Monster Hunter Stories"
   },
   "010069301E220000": {
    "console": "Switch 1",
@@ -2038,6 +2142,10 @@
    "console": "Switch 1",
    "name": "Mario & Luigi: Brothership"
   },
+  "01006D4003BCE000": {
+   "console": "Switch 1",
+   "name": "Guns Gore and Cannoli 2"
+  },
   "01006DC010326000": {
    "console": "Switch 1",
    "name": "BRAVELY DEFAULT Ⅱ"
@@ -2082,6 +2190,10 @@
    "console": "Switch 1",
    "name": "Animal Crossing: New Horizons"
   },
+  "01006F900BF8E000": {
+   "console": "Switch 1",
+   "name": "Everybody 1-2-Switch!"
+  },
   "01006FD0080B2000": {
    "console": "Switch 1",
    "name": "Overcooked! 2"
@@ -2109,6 +2221,10 @@
   "010070E022546000": {
    "console": "Switch 1",
    "name": "Fate/hollow ataraxia REMASTERED"
+  },
+  "0100710013ABA000": {
+   "console": "Switch 1",
+   "name": "Spelunky"
   },
   "0100713016CCC000": {
    "console": "Switch 1",
@@ -2170,6 +2286,10 @@
    "console": "Switch 1",
    "name": "Tools Up! Ultimate Edition"
   },
+  "0100751007ADA000": {
+   "console": "Switch 1",
+   "name": "Don't Starve"
+  },
   "0100751018DBA000": {
    "console": "Switch 1",
    "name": "WITCH ON THE HOLY NIGHT"
@@ -2185,6 +2305,10 @@
   "010075D00E8BA000": {
    "console": "Switch 1",
    "name": "Alien: Isolation"
+  },
+  "010076202629E000": {
+   "console": "Switch 1",
+   "name": "Dragon Loop"
   },
   "010076801929A000": {
    "console": "Switch 1",
@@ -2306,6 +2430,10 @@
    "console": "Switch 1",
    "name": "Volcano Princess"
   },
+  "01007CD01FAE0000": {
+   "console": "Switch 1",
+   "name": "BAKERU"
+  },
   "01007DA0134C0000": {
    "console": "Switch 1",
    "name": "Rogue Legacy 2"
@@ -2374,6 +2502,10 @@
    "console": "Switch 1",
    "name": "Ticket To Ride"
   },
+  "0100820013612000": {
+   "console": "Switch 1",
+   "name": "Shady Part of Me"
+  },
   "010082301EC24000": {
    "console": "Switch 1",
    "name": "Touhou Danmaku Kagura Phantasia Lost"
@@ -2389,6 +2521,10 @@
   "010082E012A84000": {
    "console": "Switch 1",
    "name": "STORY OF SEASONS: Pioneers of Olive Town"
+  },
+  "010082F015576000": {
+   "console": "Switch 1",
+   "name": "FATAL FRAME: Maiden of Black Water"
   },
   "0100830004FB6000": {
    "console": "Switch 1",
@@ -2482,6 +2618,10 @@
    "console": "Switch 1",
    "name": "We Love Katamari REROLL + Royal Reverie"
   },
+  "01008A301952C000": {
+   "console": "Switch 1",
+   "name": "Cosmo Dreamer"
+  },
   "01008AF01AD22000": {
    "console": "Switch 1",
    "name": "The Patrick Star Game"
@@ -2545,6 +2685,10 @@
   "01008D1001512000": {
    "console": "Switch 1",
    "name": "Cars 3: Driven to Win"
+  },
+  "01008D10115C2000": {
+   "console": "Switch 1",
+   "name": "Hermitage: Strange Case Files"
   },
   "01008D300C50C000": {
    "console": "Switch 1",
@@ -2722,6 +2866,10 @@
    "console": "Switch 1",
    "name": "Downwell"
   },
+  "010093E01CEFE000": {
+   "console": "Switch 1",
+   "name": "GUNDAM BREAKER 4"
+  },
   "01009440095FE000": {
    "console": "Switch 1",
    "name": "Pode"
@@ -2749,6 +2897,10 @@
   "0100965017338000": {
    "console": "Switch 1",
    "name": "Super Mario Party Jamboree"
+  },
+  "010096801809A000": {
+   "console": "Switch 1",
+   "name": "Ghost Song"
   },
   "010096F00FF22000": {
    "console": "Switch 1",
@@ -2866,6 +3018,10 @@
    "console": "Switch 1",
    "name": "ACA NEOGEO THE KING OF FIGHTERS '95"
   },
+  "01009DE014D6E000": {
+   "console": "Switch 1",
+   "name": "Metallic Child"
+  },
   "01009E701356A000": {
    "console": "Switch 1",
    "name": "Destroy All Humans!"
@@ -2970,6 +3126,10 @@
    "console": "Switch 1",
    "name": "MIYAMOTO"
   },
+  "0100A3F00C536000": {
+   "console": "Switch 1",
+   "name": "Kill la Kill The Game - IF"
+  },
   "0100A4301AA0C000": {
    "console": "Switch 1",
    "name": "METAL GEAR SOLID 2: Sons of Liberty - Master Collection Version"
@@ -3033,6 +3193,10 @@
   "0100A9B0187CA000": {
    "console": "Switch 1",
    "name": "ANONYMOUS;CODE"
+  },
+  "0100A9C0134DE000": {
+   "console": "Switch 1",
+   "name": "Lyrica2 Stars align"
   },
   "0100A9D01C446000": {
    "console": "Switch 1",
@@ -3102,6 +3266,10 @@
    "console": "Switch 1",
    "name": "Picross S5"
   },
+  "0100AC602974E000": {
+   "console": "Switch 1",
+   "name": "TANUKI: Pon's Summer"
+  },
   "0100AC800D022000": {
    "console": "Switch 1",
    "name": "THE LAST REMNANT Remastered"
@@ -3158,6 +3326,10 @@
    "console": "Switch 1",
    "name": "LEGO Bricktales"
   },
+  "0100B1300FF08000": {
+   "console": "Switch 1",
+   "name": "The Wonderful 101: Remastered"
+  },
   "0100B1400E8FE000": {
    "console": "Switch 1",
    "name": "Sakuna: Of Rice and Ruin"
@@ -3173,6 +3345,10 @@
   "0100B2301F4A8000": {
    "console": "Switch 1",
    "name": "Life is Strange: Double Exposure"
+  },
+  "0100B2401D2A8000": {
+   "console": "Switch 1",
+   "name": "Urban Myth Dissolution Center"
   },
   "0100B28014132000": {
    "console": "Switch 1",
@@ -3193,6 +3369,10 @@
   "0100B3600AE9A000": {
    "console": "Switch 1",
    "name": "FINAL FANTASY X/X-2 HD Remaster"
+  },
+  "0100B3701E718000": {
+   "console": "Switch 1",
+   "name": "Romancing SaGa 2: Revenge of the Seven"
   },
   "0100B3C014BDA000": {
    "console": "Switch 1",
@@ -3218,9 +3398,17 @@
    "console": "Switch 1",
    "name": "ACA NEOGEO THE KING OF FIGHTERS '98"
   },
+  "0100B4D023D4C000": {
+   "console": "Switch 1",
+   "name": "Death end re;Quest Code Z"
+  },
   "0100B51020B68000": {
    "console": "Switch 1",
    "name": "Terminator 2D: NO FATE"
+  },
+  "0100B5D0238B4000": {
+   "console": "Switch 1",
+   "name": "Rue Valley"
   },
   "0100B620139D8000": {
    "console": "Switch 1",
@@ -3326,6 +3514,10 @@
    "console": "Switch 1",
    "name": "The Pyraplex"
   },
+  "0100BBF0122B4000": {
+   "console": "Switch 1",
+   "name": "Sally Face"
+  },
   "0100BC0018138000": {
    "console": "Switch 1",
    "name": "Super Mario RPG"
@@ -3374,6 +3566,14 @@
    "console": "Switch 1",
    "name": "Opus Magnum: Complete Edition"
   },
+  "0100BE6015772000": {
+   "console": "Switch 1",
+   "name": "Metal Slug Tactics"
+  },
+  "0100BE6017C7A000": {
+   "console": "Switch 1",
+   "name": "Akai Katana Shin"
+  },
   "0100BE7013E06000": {
    "console": "Switch 1",
    "name": "Ni no Kuni II: Revenant Kingdom"
@@ -3381,6 +3581,10 @@
   "0100BF00112C0000": {
    "console": "Switch 1",
    "name": "Catherine: Full Body"
+  },
+  "0100BF2019B98000": {
+   "console": "Switch 1",
+   "name": "Kizuna AI - Touch the Beat!"
   },
   "0100BF500207C000": {
    "console": "Switch 1",
@@ -3409,6 +3613,10 @@
   "0100C0E00F0AC000": {
    "console": "Switch 1",
    "name": "Double Dragon & Kunio-kun: Retro Brawler Bundle"
+  },
+  "0100C11009378000": {
+   "console": "Switch 1",
+   "name": "Valkyria Chronicles 4"
   },
   "0100C1101EE5A000": {
    "console": "Switch 1",
@@ -3606,6 +3814,10 @@
    "console": "Switch 1",
    "name": "Balatro"
   },
+  "0100CD901E498000": {
+   "console": "Switch 1",
+   "name": "System Shock 2: 25th Anniversary Remaster"
+  },
   "0100CE4010AAC000": {
    "console": "Switch 1",
    "name": "FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition"
@@ -3658,6 +3870,14 @@
    "console": "Switch 1",
    "name": "Hotline Miami 2: Wrong Number"
   },
+  "0100D11013E6A000": {
+   "console": "Switch 1",
+   "name": "ESCHATOS"
+  },
+  "0100D11022B68000": {
+   "console": "Switch 1",
+   "name": "GIRLS MADE PUDDING"
+  },
   "0100D1801A0F4000": {
    "console": "Switch 1",
    "name": "Risk of Rain Returns"
@@ -3670,6 +3890,10 @@
    "console": "Switch 1",
    "name": "The Case of the Golden Idol"
   },
+  "0100D1E01FB56000": {
+   "console": "Switch 1",
+   "name": "Pipistrello and the Cursed Yoyo"
+  },
   "0100D250083B4000": {
    "console": "Switch 1",
    "name": "Salt and Sanctuary"
@@ -3677,6 +3901,10 @@
   "0100D2600736A000": {
    "console": "Switch 1",
    "name": "Fe"
+  },
+  "0100D29019BE4000": {
+   "console": "Switch 1",
+   "name": "Sixtar Gate: STARTRAIL"
   },
   "0100D2C024D06000": {
    "console": "Switch 1",
@@ -3702,6 +3930,10 @@
    "console": "Switch 1",
    "name": "Suika Game Planet"
   },
+  "0100D440196AC000": {
+   "console": "Switch 1",
+   "name": "Rune Factory 3 Special"
+  },
   "0100D440269E8000": {
    "console": "Switch 1",
    "name": "Farming Simulator 26: Nintendo Switch Edition"
@@ -3726,6 +3958,10 @@
    "console": "Switch 1",
    "name": "SEGA AGES OUTRUN"
   },
+  "0100D4F01ABF2000": {
+   "console": "Switch 1",
+   "name": "Princess Maker 2 Regeneration (Asia)"
+  },
   "0100D5501857E000": {
    "console": "Switch 1",
    "name": "Sam & Max: The Devil's Playhouse"
@@ -3749,6 +3985,10 @@
   "0100D7000C2C6000": {
    "console": "Switch 1",
    "name": "Katamari Damacy REROLL"
+  },
+  "0100D700189C0000": {
+   "console": "Switch 1",
+   "name": "Graze Counter GM"
   },
   "0100D71004694000": {
    "console": "Switch 1",
@@ -3874,6 +4114,10 @@
    "console": "Switch 1",
    "name": "GRID Autosport"
   },
+  "0100DC802164A000": {
+   "console": "Switch 1",
+   "name": "Big Buck Hunter: Ultimate Trophy"
+  },
   "0100DCA0064A6000": {
    "console": "Switch 1",
    "name": "Luigi's Mansion 3"
@@ -3954,6 +4198,10 @@
    "console": "Switch 1",
    "name": "GRIS"
   },
+  "0100E1C0252F8000": {
+   "console": "Switch 1",
+   "name": "Maestro"
+  },
   "0100E1D01EB2E000": {
    "console": "Switch 1",
    "name": "Squeakross: Home Squeak Home"
@@ -4010,6 +4258,10 @@
    "console": "Switch 1",
    "name": "Darkest Dungeon II"
   },
+  "0100E62024012000": {
+   "console": "Switch 1",
+   "name": "Zumba - Galactic Marble Blast"
+  },
   "0100E6300AA3A000": {
    "console": "Switch 1",
    "name": "Batman: The Enemy Within"
@@ -4037,6 +4289,10 @@
   "0100E7A019246000": {
    "console": "Switch 1",
    "name": "Library Of Ruina"
+  },
+  "0100E7B016778000": {
+   "console": "Switch 1",
+   "name": "CRYSTAR"
   },
   "0100E870163CA000": {
    "console": "Switch 1",
@@ -4090,6 +4346,10 @@
    "console": "Switch 1",
    "name": "ACA NEOGEO THE KING OF FIGHTERS '94"
   },
+  "0100EB500D92E000": {
+   "console": "Switch 1",
+   "name": "GROOVE COASTER WAI WAI PARTY!!!!"
+  },
   "0100EB60159E4000": {
    "console": "Switch 1",
    "name": "Aeterna Noctis"
@@ -4101,6 +4361,10 @@
   "0100EBF00E702000": {
    "console": "Switch 1",
    "name": "STAR OCEAN First Departure R"
+  },
+  "0100EC100A790000": {
+   "console": "Switch 1",
+   "name": "PSYVARIAR DELTA"
   },
   "0100EC70226F0000": {
    "console": "Switch 1",
@@ -4125,6 +4389,10 @@
   "0100ECD018EBE000": {
    "console": "Switch 1",
    "name": "Paper Mario: The Thousand-Year Door"
+  },
+  "0100ED000D390000": {
+   "console": "Switch 1",
+   "name": "Dr Kawashima’s Brain Training for Nintendo Switch"
   },
   "0100ED400EEC2000": {
    "console": "Switch 1",
@@ -4238,6 +4506,10 @@
    "console": "Switch 1",
    "name": "StarVaders"
   },
+  "0100F5801190A000": {
+   "console": "Switch 1",
+   "name": "Puyo Puyo Tetris 2"
+  },
   "0100F5D01DA3A000": {
    "console": "Switch 1",
    "name": "Brain Memory Training Academy"
@@ -4302,6 +4574,10 @@
    "console": "Switch 1",
    "name": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Japanese release)"
   },
+  "0100FA401961E000": {
+   "console": "Switch 1",
+   "name": "Disney Illusion Island"
+  },
   "0100FA501AF90000": {
    "console": "Switch 1",
    "name": "Castlevania Dominus Collection"
@@ -4321,6 +4597,10 @@
   "0100FB701C48C000": {
    "console": "Switch 1",
    "name": "Tale of Immortal"
+  },
+  "0100FBD00F5F6000": {
+   "console": "Switch 1",
+   "name": "Remothered: Broken Porcelain"
   },
   "0100FBD013AB6000": {
    "console": "Switch 1",
@@ -4405,6 +4685,10 @@
   "0400152000022000": {
    "console": "Switch 2",
    "name": "Mario Kart 8 Deluxe"
+  },
+  "04001A3028890000": {
+   "console": "Switch 2",
+   "name": "Clive Barker's Hellraiser: Revival"
   },
   "040023502410A000": {
    "console": "Switch 2",
@@ -4509,6 +4793,10 @@
   "04008C6024BB4000": {
    "console": "Switch 2",
    "name": "The Elder Scrolls V: Skyrim Anniversary Edition"
+  },
+  "04008D30269A4000": {
+   "console": "Switch 2",
+   "name": "SHINOBI: Art of Vengeance"
   },
   "04008E001F098000": {
    "console": "Switch 2",
@@ -4620,6 +4908,1376 @@
   }
  },
  "entries": [
+  {
+   "id": "2.1.1-version-0100c29017106000",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100C29017106000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.0.1. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.0.1. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.0.1 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-version-01009ea00b714000",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01009EA00B714000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 2.6.1. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 2.6.1. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 2.6.1 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-version-01003d100e9c6000",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01003D100E9C6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 4.05. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 4.05. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 4.05 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-version-0100346017304000",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100346017304000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización v196608. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização v196608. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update v196608 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-version-0100052004384000",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100052004384000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.0.5. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.0.5. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.0.5 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-zumba-galactic-marble-blast",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100E62024012000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-yasha-legends-of-the-demon-blade",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010009C01DDDA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-whisper-of-the-house",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010003B027152000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.2.0.9. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.2.0.9. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.2.0.9. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-valkyria-chronicles-4-0100c11009378000",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100C11009378000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-vagante",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01005010150CA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-urban-myth-dissolution-center",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100B2401D2A8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-the-wonderful-101-remastered",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100B1300FF08000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-the-last-campfire",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100449011506000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-tanuki-pons-summer",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100AC602974E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.28494.20.29, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.28494.20.29, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.28494.20.29, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-system-shock-2-25th-anniversary-remaster",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100CD901E498000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-star-wars-the-force-unleashed",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100153014544000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-spelunky",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100710013ABA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-sixtar-gate-startrail",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100D29019BE4000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.018. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.018. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.018. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-shinobi-art-of-vengeance-ns2",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "04008D30269A4000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.1-perfil-shady-part-of-me",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100820013612000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-sally-face",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100BBF0122B4000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.5.50. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.5.50. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.5.50. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-rune-factory-3-special",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100D440196AC000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-rue-valley",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100B5D0238B4000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-romancing-saga-2-revenge-of-the-seven",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100B3701E718000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-remothered-broken-porcelain",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100FBD00F5F6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización v589824. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização v589824. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update v589824. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-rabi-ribi",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01005BF00E4DE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.2.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.2.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.2.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-puyo-puyo-tetris-2-0100f5801190a000",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100F5801190A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-psyvariar-delta",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100EC100A790000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-princess-maker-2-regeneration-asia",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100D4F01ABF2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Usa Turnip: con el driver de Qualcomm la pantalla del nombre pierde el texto.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Use Turnip: com o driver da Qualcomm a tela do nome perde o texto.",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game». Use Turnip: with Qualcomm's own driver the name screen loses its text."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-pipistrello-and-the-cursed-yoyo",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100D1E01FB56000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 2.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-omori",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010014E017B14000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-noctuary",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01003A10208FA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.4.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.4.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.4.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-natsuno-kanata-beyond-summer",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010032C01C4C0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.6. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.6. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.6. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-monster-hunter-stories",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010069301B1D4000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.2.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.2.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.2.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-metallic-child",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01009DE014D6E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.0.10. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.0.10. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.0.10. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-metal-slug-tactics",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100BE6015772000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-mario-sonic-at-the-olympic-games-tokyo-2020",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010003000E146000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-maestro",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100E1C0252F8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-lyrica2-stars-align",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100A9C0134DE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.4.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.4.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.4.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-lyrica",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010008000C8F6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.4.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.4.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.4.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-like-dreamer",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01003CA01952E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Crea shaders al arrancar: «Preparar» lo abre una vez por su cuenta para terminar.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ele cria shaders ao iniciar: «Preparar» o abre uma vez sozinho para terminar.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». It makes shaders when it starts: Prepare opens it once by itself to finish."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-kizuna-ai-touch-the-beat",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100BF2019B98000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-killing-time-resurrected",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010065001E400000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-kill-la-kill-the-game-if",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100A3F00C536000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-kemono-teatime",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010010701FB5E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-i-am-an-air-traffic-controller-airport-hero-centrair-20th-anniversary",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01004D8020468000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.7. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-honogurashi-no-niwa-village-in-the-shade-japan",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01001BA027DD8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.2.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.2.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.2.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-hermitage-strange-case-files",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01008D10115C2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-hazelnut-hex",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01000CA019236000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-guns-gore-and-cannoli-2",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01006D4003BCE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-gundam-breaker-4-010093e01cefe000",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010093E01CEFE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.12.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.12.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.12.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-groove-coaster-wai-wai-party",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100EB500D92E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.22. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.22. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.22. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-graze-counter-gm",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100D700189C0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-girls-made-pudding",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100D11022B68000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-ghost-song",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010096801809A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.2.12b. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.2.12b. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.2.12b. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-fatal-frame-maiden-of-black-water",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010082F015576000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-everybody-1-2-switch",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01006F900BF8E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-eschatos",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100D11013E6A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-dragon-loop",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010076202629E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-dr-kawashima-s-brain-training-for-nintendo-switch",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100ED000D390000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.2.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.2.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.2.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-dont-starve",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100751007ADA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.10. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.10. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.10. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-disney-illusion-island",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100FA401961E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-death-end-re-quest-code-z",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100B4D023D4C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-darkwood",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010033500B7B6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-crystar",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100E7B016778000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-crymachina",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01001AD01ABE8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.2.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.2.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.2.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-cosmo-dreamer",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01008A301952C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Crea shaders al arrancar: «Preparar» lo abre una vez por su cuenta para terminar.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ele cria shaders ao iniciar: «Preparar» o abre uma vez sozinho para terminar.",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game». It makes shaders when it starts: Prepare opens it once by itself to finish."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-coneru-dimension-girl",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010008A021BF4000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.6.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.6.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.6.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-clive-barkers-hellraiser-revival-ns2",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "04001A3028890000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.6, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.6, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.6, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.1-perfil-chants-of-sennaar",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100543019CB0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-blazblue-entropy-effect-x",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01003DA0254A4000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización ~ion20250925.26. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização ~ion20250925.26. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update ~ion20250925.26. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-big-buck-hunter-ultimate-trophy",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100DC802164A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 0.1.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 0.1.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 0.1.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-bakeru",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "01007CD01FAE0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-astlibra-revision-gaiden",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010052A01E9C0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.6. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Crea shaders al arrancar: «Preparar» lo abre una vez por su cuenta para terminar.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.6. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ele cria shaders ao iniciar: «Preparar» o abre uma vez sozinho para terminar.",
+    "en": "It can now be prepared in the app, with update 1.0.6. We have not tested it on a phone yet: tell us how it goes with «Report this game». It makes shaders when it starts: Prepare opens it once by itself to finish."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-angel-at-dusk",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010036C01F8D8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.08. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Crea shaders al arrancar: «Preparar» lo abre una vez por su cuenta para terminar.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.08. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ele cria shaders ao iniciar: «Preparar» o abre uma vez sozinho para terminar.",
+    "en": "It can now be prepared in the app, with update 2.08. We have not tested it on a phone yet: tell us how it goes with «Report this game». It makes shaders when it starts: Prepare opens it once by itself to finish."
+   }
+  },
+  {
+   "id": "2.1.1-perfil-akai-katana-shin",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "0100BE6017C7A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
   {
    "id": "2.1.0-volver-rapido-segunda-pantalla",
    "version": "2.1.0",

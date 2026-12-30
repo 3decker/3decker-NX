@@ -14,7 +14,9 @@ app_category	public.app-category.games
 
 # ---- Versions ----
 build	v1310720	2.1	main=54ff7713dd6df145accdc53705bc3509	subsdk0=84e50460493a12f26100e5150fbff271	sdk=d9add76fc264863d85fbbd1d70076c76
-package	v1310720
+# 3DECKER-NX: 2.6.1 from Panzarin/peanuts-kits (f1d5324c, GPL-3.0-only), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+build	v1572864	2.6.1	main=5c4c3e5cba223041868d4a831b9920e2	subsdk0=84e50460493a12f26100e5150fbff271	sdk=d9add76fc264863d85fbbd1d70076c76
+package	v1572864
 shader_versions	v1310720
 
 # ---- Files ----

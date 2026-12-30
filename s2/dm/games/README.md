@@ -247,6 +247,8 @@ One row per profile; the notes are each profile's `README.md`.
 | [Back to the Dawn](040055202608A000/README.md) | `040055202608A000` | 2.0.0.33-RC (Switch 2; from nxnative, untested here) | 20.5.21 (Ounce) (Ounce) | Unity 6000.0.61f1 IL2CPP, FMOD | NVN2 |
 | [Super Meat Boy 3D](040062C02722A000/README.md) | `040062C02722A000` | 1.5.3 (Switch 2; from nxnative, untested here) | 20.5.21 (Ounce) (Ounce) | Unreal Engine 5.6.1, FMOD 2.03.09, Bink 2, NintendoSDK_movie | NVN2 |
 | [EA SPORTS FC 26](0400C460219B2000/README.md) | `0400C460219B2000` | 1.8b.4f9d (Switch 2; from nxnative, untested here) | 20.5.8 (Ounce) (Ounce) | Frostbite 2024.1.2 (its NVN2 renderer in an NRO) | NVN2 |
+| [Clive Barker's Hellraiser: Revival](04001A3028890000/README.md) | `04001A3028890000` | 1.6 (Switch 2; from nxnative, untested here) | 22.2.4 (Ounce) | Unreal Engine 5.6.1, Wwise | NVN2 |
+| [SHINOBI: Art of Vengeance](04008D30269A4000/README.md) | `04008D30269A4000` | 1.0.0 (Switch 2; from nxnative, untested here) | 20.5.14 (Ounce) | Unity 6000.0.56f2 (IL2CPP), Wwise | NVN2 |
 
 ## Keys
 

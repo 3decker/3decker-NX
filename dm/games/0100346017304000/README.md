@@ -2,6 +2,8 @@
 
 > **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
 
+> **3decker-NX, 2026-12-30:** also takes the update `v196608`, its build from [wdjwxh/Taikou5-mobile](https://github.com/wdjwxh/Taikou5-mobile/tree/ed52763c) (MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.1.1 stays as it is, with nothing to prepare again.
+
 Update 1.1.1 (v131072) over the base game, SDK 12.3.3 (no other game's `sdk` build). Koei Tecmo's KTGL engine on NVN, mostly 2D. Modules `main` (15 MB), `subsdk0` (the movie library, NintendoSDK_movie: the WebM opening and ending movies) and `sdk`. In Japanese, Simplified and Traditional Chinese only (no English), so the NSP script packs Japanese (`DM_LANG` in `Documents/env.txt` switches). Plays on the iPhone (IPA 3.3 GB) by touch in handheld mode; 60 fps.
 
 ## What it needs

@@ -1,0 +1,38 @@
+# Cosmo Dreamer 1.0.1 (v65536), DXLib, Nintendo SDK 14.3.0, NVN.
+# No game-specific rewriter cuts or host overrides.
+# 3DECKER-NX: profile of seedds/nxnative 6a900198 (BalkrishanSingh, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	01008A301952C000
+program_id	01008A301952C000
+
+# ---- App ----
+name	Cosmo Dreamer
+ipa	CosmoDreamer.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v65536	1.0.1	main=acf362fd6e144d86926a75025dfcd634	subsdk0=1da80b86dbec7b78d16ed8f10c688606	subsdk1=c781dd63daf0ddcdb9975da50a198f93	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
+package	v65536
+shader_versions	v65536
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 subsdk1 sdk
+romfs_marker	media/stage/StageBack3.dds
+zip_store	.dds:.dft:.ogg:.png
+
+# ---- Memory ----
+# main sets a heap of at most the pool − 64 MB: a 3328 MB heap region
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# The NPDM declares no system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon.
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/glslc_capture/=runtime
+shader_note	Cosmo Dreamer shaders
+# 3DECKER-NX: from the author's notes
+glslc_outputs	22

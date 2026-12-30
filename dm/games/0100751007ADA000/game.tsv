@@ -1,0 +1,38 @@
+# Game profile of Don't Starve (Switch, update 1.0.10 = v655360). Klei's engine (Lua, FMOD) on SDK 4.5.0, NVN
+# Every value is read from the game's files. Played on an AYN Thor Max (app 0.2.3, Turnip v27.0.0-R1)
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 07f4acc4 (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100751007ADA000
+program_id	0100751007ADA000
+
+# ---- App ----
+name	Don't Starve
+ipa	DontStarve.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v655360	1.0.10	main=5649325afa6f4f47abf8da03ff7ba678	subsdk0=73f98f5f7a34d4c520bda7c1a19cd9bd	sdk=d95547528dcd684e2813ec83d338a472
+package	v655360
+shader_versions	v655360
+
+# ---- Files ----
+# subsdk0 is the SDK's movie library (movies/forbidden_knowledge.mp4)
+modules	main subsdk0 sdk
+romfs_marker	shaders/anim.ksh
+zip_store	.bank:.fsb:.mp4:.ogg:.zip
+
+# ---- Memory ----
+# main sets a heap of the pool less the used memory (32 MB when that is refused), without virtual address memory: the 4 GB layout.
+# The rewritten modules take 30 MiB (0x1e07000), so the default 64 MiB of used memory is enough
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 0 MB of system resource
+sys_resource	0x0
+
+# ---- Shader split ----
+# 53 .ksh files, each with one vertex and one pixel GLSLC output; main holds none. The game never sets the depth mode, so depth_mode keeps its default (gl)
+shader_groups	/shaders/=shaders
+shader_note	Don't Starve shaders

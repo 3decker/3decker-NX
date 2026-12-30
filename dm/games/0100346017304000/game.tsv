@@ -25,7 +25,9 @@ pad_layout	touch
 
 # ---- Versions ----
 build	v131072	1.1.1	main=f5ab74b9d45f955de2dc91da8e039c57	subsdk0=434729719bfacada3bd0ed4842a10e55	sdk=dfa12b7019fffbe725fa4b4f1335988c
-package	v131072
+# 3DECKER-NX: v196608 from wdjwxh/Taikou5-mobile (ed52763c, MIT), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+build	v196608	v196608	main=f90fdcaf95cce279df79279102062c88	subsdk0=434729719bfacada3bd0ed4842a10e55	sdk=dfa12b7019fffbe725fa4b4f1335988c
+package	v196608
 shader_versions	v131072
 
 # ---- Files ----

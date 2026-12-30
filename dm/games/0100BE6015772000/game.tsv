@@ -1,0 +1,20 @@
+# Metal Slug Tactics (0100BE6015772000)
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 07f4acc4 (marcinsz89, GPL-3.0-only). Not run in this app yet.
+title_id	0100BE6015772000
+program_id	0100BE6015772000
+name	Metal Slug Tactics
+build	v262144	1.0.4	main=61f64bfa56b20b8b7bb5870561b59fee	subsdk0=29b829cc3bb8021bbd447c98f71a66f2	sdk=71b1a025aa30641a53aa4fc53ca742a6
+package	v262144
+shader_versions	v262144
+modules	main subsdk0 sdk
+romfs_marker	Data/globalgamemanagers
+zip_store	.assets:.bank:.bundle:.dat:.json:.ress
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+address_space	39
+sys_resource	0x1000000
+shader_groups	/Data/StreamingAssets/=streaming /Data/=data /main=main
+shader_note	Metal Slug Tactics shaders
+depth_mode	zero

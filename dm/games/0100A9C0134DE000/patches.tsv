@@ -1,0 +1,7 @@
+format	1
+# Lyrica2 Stars align (0100A9C0134DE000), update 1.4.0: the rewriter's patch of this game's own build, from the patches.py of zxhzxhz/ns2ios-shell 98f28dab (zxhzxhz, MIT), whose words these are.
+# The play scene judges the touches on two paths, chosen by Application.platform: Unity's own Input.touches (iPhone, Android), or the game's own reader of the console's touch screen
+# (Switch), which waits for each finger's Start and End marks. The host gives each mark once, and Unity's poll takes it first, so taps and holds would never count. The cut takes the
+# Input.touches path. Its cost: a controller does not play the notes. NOT SEEN ON ANDROID.
+cut	039d9876893e1136ab5233277f7a8015	0x162cbbc	1f200071	10000014	CheckArea_Word.Update: always the Unity Input.touches path (cmp w0, #8 -> b #0x40)
+binding	what=the notes are judged by Unity's own touches	now=build	goal=game	purpose=runtime	why=the game's own reader of the touch screen waits for marks that Unity's poll has already taken, so no tap counts

@@ -1,0 +1,33 @@
+# BAKERU: Good-Feel / Spike Chunsoft, Unity 2021.3.35f1 (IL2CPP) with FMOD on NVN, SDK 17.5.4.
+# Modules main, subsdk0 (NintendoSDK_movie), and sdk, plus RomFS plugin Plugins/KatsugekiNative.nro. Update 1.0.2.1 (v196608).
+# 3DECKER-NX: profile of davdxpx/peanuts-kits ff024346 (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	01007CD01FAE0000
+program_id	01007CD01FAE0000
+
+# ---- App ----
+name	BAKERU
+
+# ---- Versions ----
+build	v196608	1.0.2.1	main=a0a5b35fb696ae31e7397596b7015a48	subsdk0=d0c48eef6dc2f1e7ac8b8dd5b5b03a60	sdk=1ea0b9fe6cd6867b18e374a5d53d7950
+package	v196608
+shader_versions	v196608
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	Data/data.unity3d
+zip_store	.bundle:.config:.dat:.json:.nro:.nrr:.unity3d:.xml
+
+# ---- Memory ----
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+address_space	39
+sys_resource	0x800000
+
+# ---- Shaders ----
+depth_mode	zero
+shader_groups	/Data/=data /Plugins/=plugins /.nrr/=nrr
+shader_note	BAKERU (01007CD01FAE0000)
