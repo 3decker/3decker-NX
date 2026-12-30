@@ -6906,3 +6906,39 @@ Player {}. Needed. Open. Press L and R together on a controller to join, or play
 Player {}. Optional. Open. Press L and R together on a controller to join.	اللاعب {}. اختياري. متاح. اضغط L و R معًا على يد تحكم للانضمام.
 Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	اللاعب {}. اختياري. متاح. اضغط L و R معًا على يد تحكم للانضمام، أو العب باللمس.
 D-pad	أزرار الاتجاهات
+# Library and Prepare: lines the code puts together (Lang.sentences)
+Built with this app version	جُهزت بإصدار التطبيق هذا
+Built with this app version.	جُهزت بإصدار التطبيق هذا.
+Built with {}.	جُهزت بـ {}.
+The build goes on if you leave the app.	يستمر التجهيز إذا غادرت التطبيق.
+Tap Retry to build again.	المس «إعادة المحاولة» للتجهيز مجددًا.
+Free up some space, then tap Retry.	أفرغ بعض المساحة، ثم المس «إعادة المحاولة».
+Tap Resume to go on from where it stopped.	المس «استئناف» للمتابعة من حيث توقف.
+Open the game page to pick the file again.	افتح صفحة اللعبة لاختيار الملف مجددًا.
+Open the game page and tap Import again.	افتح صفحة اللعبة والمس «استيراد مجددًا».
+Add the DLC on the game page's DLC card.	أضف DLC على بطاقة DLC في صفحة اللعبة.
+DLC for this game was found. Tap Import again with DLC to add it.	عُثر على DLC لهذه اللعبة. المس «استيراد مجددًا مع DLC» لإضافته.
+No update and DLC folder is set. Tap Add a DLC folder, then import the game again.	لم يُحدد مجلد للتحديثات وDLC. المس «إضافة مجلد DLC»، ثم استورد اللعبة مجددًا.
+To try it anyway, open the game page and tap Build anyway. Or choose the version it recommends on its Update card.	للتجربة على أي حال، افتح صفحة اللعبة والمس «جهز على أي حال». أو اختر الإصدار الموصى به على بطاقة التحديث.
+Details says why. Open the game page to check the files, or dump the game again.	«التفاصيل» تذكر السبب. افتح صفحة اللعبة لفحص الملفات، أو استخرج اللعبة مجددًا.
+{}, {} % of this step	{}، {} % من هذه الخطوة
+About 1 hour {} minutes left	بقي نحو ساعة و{} دقيقة
+About {} hours {} minutes left	بقي نحو {} ساعة و{} دقيقة
+about an hour	نحو ساعة
+about {} minutes	نحو {} دقيقة
+about {} hours	نحو {} ساعة
+about 1 hour {} minutes	نحو ساعة و{} دقيقة
+about {} hours {} minutes	نحو {} ساعة و{} دقيقة
+Ready, in {}	جاهزة، خلال {}
+{} builds now.	تُجهز {} الآن.
+{} builds now, and 1 game waits.	تُجهز {} الآن، ولعبة واحدة تنتظر.
+{} builds now, and {} games wait.	تُجهز {} الآن، وعدد الألعاب المنتظرة {}.
+{} games wait.	عدد الألعاب المنتظرة {}.
+Needs Prepare: {}. No pack that fits was found: its card's Prepare makes one on this phone (one game at a time).	تحتاج إلى تجهيز: {}. لم يُعثر على حزمة مناسبة: «تجهيز» على بطاقتها يصنع واحدة على هذا الهاتف (لعبة واحدة في كل مرة).
+Not Supported Yet: {}. Install a build that includes them (Settings › About lists the games this one has).	غير مدعومة بعد: {}. ثبت إصدارًا من التطبيق يشملها (الإعدادات › حول تعرض ألعاب هذا الإصدار).
+No pack found for this .nup, and it is not a dump Prepare can start from.	لم يُعثر على حزمة لملف .nup هذا، وليس نسخة يمكن لـ«تجهيز» البدء منها.
+No pack found for this folder, and it is not a dump Prepare can start from.	لم يُعثر على حزمة لهذا المجلد، وليس نسخة يمكن لـ«تجهيز» البدء منها.
+The pack is for {}, the game .nup holds {}.	الحزمة مخصصة لـ {}، لكن ملف .nup للعبة يحوي {}.
+The pack is for {}, the game folder holds {}.	الحزمة مخصصة لـ {}، لكن مجلد اللعبة يحوي {}.
+{} has no {} with a RomFS (the pack is for version {}).	لا يحوي {} على {} مع RomFS (الحزمة للإصدار {}).
+Waits, {}	تنتظر، {}

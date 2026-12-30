@@ -6905,3 +6905,39 @@ Player {}. Needed. Open. Press L and R together on a controller to join, or play
 Player {}. Optional. Open. Press L and R together on a controller to join.	Pemain {}. Opsional. Kosong. Tekan L dan R bersamaan di controller untuk bergabung.
 Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	Pemain {}. Opsional. Kosong. Tekan L dan R bersamaan di controller untuk bergabung, atau main dengan sentuhan.
 D-pad	Tombol arah (D-pad)
+# Library and Prepare: lines the code puts together (Lang.sentences)
+Built with this app version	Disiapkan dengan versi aplikasi ini
+Built with this app version.	Disiapkan dengan versi aplikasi ini.
+Built with {}.	Disiapkan dengan {}.
+The build goes on if you leave the app.	Persiapan berlanjut kalau kamu keluar aplikasi.
+Tap Retry to build again.	Ketuk Ulangi untuk menyiapkan lagi.
+Free up some space, then tap Retry.	Kosongkan ruang, lalu ketuk Ulangi.
+Tap Resume to go on from where it stopped.	Ketuk Lanjutkan untuk meneruskan dari tempat berhenti.
+Open the game page to pick the file again.	Buka halaman game untuk memilih filenya lagi.
+Open the game page and tap Import again.	Buka halaman game dan ketuk Impor lagi.
+Add the DLC on the game page's DLC card.	Tambahkan DLC di kartu DLC pada halaman game.
+DLC for this game was found. Tap Import again with DLC to add it.	DLC untuk game ini ditemukan. Ketuk Impor lagi dengan DLC untuk menambahkannya.
+No update and DLC folder is set. Tap Add a DLC folder, then import the game again.	Folder update dan DLC belum diatur. Ketuk Tambah folder DLC, lalu impor lagi game-nya.
+To try it anyway, open the game page and tap Build anyway. Or choose the version it recommends on its Update card.	Untuk tetap mencoba, buka halaman game dan ketuk Tetap siapkan. Atau pilih versi yang disarankan di kartu Update.
+Details says why. Open the game page to check the files, or dump the game again.	Detail menjelaskan sebabnya. Buka halaman game untuk memeriksa filenya, atau dump lagi game-nya.
+{}, {} % of this step	{}, {} % dari langkah ini
+About 1 hour {} minutes left	Sekitar 1 jam {} menit lagi
+About {} hours {} minutes left	Sekitar {} jam {} menit lagi
+about an hour	sekitar satu jam
+about {} minutes	sekitar {} menit
+about {} hours	sekitar {} jam
+about 1 hour {} minutes	sekitar 1 jam {} menit
+about {} hours {} minutes	sekitar {} jam {} menit
+Ready, in {}	Siap, dalam {}
+{} builds now.	{} sedang disiapkan sekarang.
+{} builds now, and 1 game waits.	{} sedang disiapkan sekarang, dan 1 game menunggu.
+{} builds now, and {} games wait.	{} sedang disiapkan sekarang, dan {} game menunggu.
+{} games wait.	{} game menunggu.
+Needs Prepare: {}. No pack that fits was found: its card's Prepare makes one on this phone (one game at a time).	Perlu disiapkan: {}. Tidak ada paket yang cocok: Siapkan di kartunya membuat paket di HP ini (satu game setiap kali).
+Not Supported Yet: {}. Install a build that includes them (Settings › About lists the games this one has).	Belum didukung: {}. Pasang versi aplikasi yang menyertakannya (Setelan › Tentang mencantumkan game di versi ini).
+No pack found for this .nup, and it is not a dump Prepare can start from.	Tidak ada paket untuk .nup ini, dan ini bukan dump yang bisa dipakai Siapkan.
+No pack found for this folder, and it is not a dump Prepare can start from.	Tidak ada paket untuk folder ini, dan ini bukan dump yang bisa dipakai Siapkan.
+The pack is for {}, the game .nup holds {}.	Paket ini untuk {}, tetapi .nup game berisi {}.
+The pack is for {}, the game folder holds {}.	Paket ini untuk {}, tetapi folder game berisi {}.
+{} has no {} with a RomFS (the pack is for version {}).	{} tidak punya {} dengan RomFS (paket ini untuk versi {}).
+Waits, {}	Menunggu, {}

@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si agregas otra copia de un juego que ya tenías y luego la quitas de la lista, el juego de antes vuelve a su lugar tal como estaba, sin pedir que lo prepares otra vez. No se borra ningún archivo. En prueba.
+pt	Se você adicionar outra cópia de um jogo que já tinha e depois a remover da lista, o jogo de antes volta ao seu lugar como estava, sem pedir para preparar de novo. Nenhum arquivo é apagado. Em teste.
+en	If you add another copy of a game you already had and later remove it from the list, the earlier one comes back in its place as it was, without asking to be prepared again. No file is deleted. Being tested.
+source	GameList.replaced/without, Game.remove, LibraryScanner.packOf (both apps); test_android_gamelist.py

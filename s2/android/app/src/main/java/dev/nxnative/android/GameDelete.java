@@ -63,8 +63,7 @@ final class GameDelete {
                 a.error(Tx.s(R.string.nx_only_unavailable));
                 return;
             }
-            list.removeIf(x -> x.gameDir.equals(g.gameDir));
-            Game.save(a, list);
+            Game.remove(a, x -> x.gameDir.equals(g.gameDir));   // 3DECKER-NX: the copy it had replaced comes back
         }
         Covers.delete(g.orderId());   // the player's own cover picture goes with the game
         PickedNup.forget(a, new File(g.gameDir));   // a .nup used where it is: its read permission goes back (another entry of it keeps it)

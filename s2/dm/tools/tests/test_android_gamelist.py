@@ -5,6 +5,7 @@ another build names every module whose build ID differs, a missing update, an un
 The three dump layouts (DumpLayout) and the RomFS check (RomfsCheck, game.tsv romfs_check) on folders and .nup files.
 With NX_TEST_DKB_NUP set to a real Donkey Kong Bananza .nup (update 458752), or NX_TEST_DKB_DIR to its folder dump, the checks also run on it (read only); skipped otherwise. Skipped without a JDK."""
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -70,6 +71,19 @@ class GameListJvm(unittest.TestCase):
         r = self.java(REPO, run, sys.executable)
         self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-3000:])
         self.assertRegex(r.stdout, r'^ok \d+')
+
+    def test_removed_copy_gives_the_first_back(self):
+        """A second copy of a game takes the first one's entry; removing it puts the first back as it was (its pack), and every removal goes through Game.remove"""
+        r = self.java('replaced')
+        self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-3000:])
+        self.assertRegex(r.stdout, r'^ok \d+')
+        game = (SRC / 'Game.java').read_text(encoding='utf-8')
+        self.assertIn('replaced(c, GameList.replaced(replaced(c), n, gone));', game)
+        self.assertIn('GameList.without(list, goes, kept,', game)
+        for n, times in (('MainActivity', 2), ('GameDelete', 1)):
+            f = (SRC / f'{n}.java').read_text(encoding='utf-8')
+            self.assertEqual(len(re.findall(r'Game\.remove\((?:this|a), x -> x\.gameDir\.equals\(g\.gameDir\)\)', f)), times)
+            self.assertNotIn('list.removeIf(x -> x.gameDir', f)
 
     @unittest.skipUnless(os.environ.get('NX_TEST_DKB_NUP') and Path(os.environ.get('NX_TEST_DKB_NUP', '')).is_file(), 'NX_TEST_DKB_NUP: no real .nup')
     def test_real_dkb_nup(self):

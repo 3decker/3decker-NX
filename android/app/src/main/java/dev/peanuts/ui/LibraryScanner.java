@@ -312,8 +312,12 @@ final class LibraryScanner {
         // The build folder's own place (<build folder>/<title ID>/pack, where a build with that folder set writes): a pack put there that no finished build
         // listed (copied from a PC, or left when its list entry went) was not seen until it was moved. Taken only when it starts the game as it is (Game.ready,
         // the check Play makes: the title, no unfinished module, the game's build, a shader library), so a pack a build is still writing is not called ready
-        for (File dir : PeanutsPrefs.buildGameDirs(ctx, t.titleId)) {
-            File built = new File(dir, "pack");
+        // 3DECKER-NX: and the app's own packs/<title ID>, where a build without that folder writes: a game whose list entry went (another copy of it was added and
+        // removed) said "Not prepared yet" with its pack there, until it was added again
+        List<File> places = new ArrayList<>();
+        for (File dir : PeanutsPrefs.buildGameDirs(ctx, t.titleId)) places.add(new File(dir, "pack"));
+        places.add(new File(dev.nxnative.android.AppStorage.packs(ctx), t.titleId));
+        for (File built : places) {
             if (new File(built, "pack.tsv").isFile() && ready(t.titleId, t.launch, built)) return built;
         }
         return null;

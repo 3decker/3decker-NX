@@ -32,6 +32,7 @@ public final class LangTextJvmTest {
                 if (q == null || !q.contains("Pikmin 4") || !q.endsWith("\n" + m.get(keeps)) || q.contains("Here it") || q.contains("Your game") || q.contains("An app update"))
                     throw new AssertionError(a[i] + ": " + q);
             }
+            library(a[i], m);
             for (String n : names) {   // a name fits as before
                 String e = Lang.text("Preparing " + n, m);
                 if (e == null || !e.contains(n)) throw new AssertionError(a[i] + ": Preparing " + n + ": " + e);
@@ -52,6 +53,42 @@ public final class LangTextJvmTest {
         eq(Lang.text("On Zelda\nmore", m), "Sur Zelda\nmore");
         System.out.println("ok");
     }
+
+    /** The lines the library and Prepare put together from parts: no English word stays in them, with a note after the first sentence and without */
+    private static void library(String file, Map<String, String> m) {
+        for (String s : new String[] {
+                "Added Zelda.", "Added Zelda. It has no shaders for this app version yet. Build makes them.",
+                "Built with this app version.", "Built with 2.0.4.",
+                "Built with 2.0.4. This app version makes shaders in a new way, so this game's shaders are made again once, with Rebuild or Update shaders. It plays with the shaders it has until then.",
+                "No game matches \u201CZelda\u201D.", "Every game is built and up to date with this app version.", "The build stopped.",
+                "The build stopped. Tap Retry to build again.", "The build stopped. Free up some space, then tap Retry.", "The build stopped. Add the DLC on the game page's DLC card.",
+                "The build stopped. Open the game page and tap Import again.", "The build stopped. Open the game page to pick the file again.",
+                "The build stopped. DLC for this game was found. Tap Import again with DLC to add it.",
+                "The build stopped. No update and DLC folder is set. Tap Add a DLC folder, then import the game again.",
+                "The build stopped. Details says why. Open the game page to check the files, or dump the game again.",
+                "The build stopped. To try it anyway, open the game page and tap Build anyway. Or choose the version it recommends on its Update card.",
+                "You paused the build. Tap Resume to go on from where it stopped.",
+                "Working. The build goes on if you leave the app.", "Converting the game's code. The build goes on if you leave the app.",
+                "Queued, 2 of 5", "2 of 5, about 20 min", "Zelda is in the build queue, 2 of 5.", "Waits, about 20 min", "Waits, about 2 hours 5 minutes", "Ready, in about 20 min",
+                "It builds first. It takes about 20 minutes. Build next puts it right after the game that builds now.",
+                "It builds after Zelda. It takes about 1 hour 5 minutes. Build next puts it right after the game that builds now.",
+                "About 1 hour 5 minutes left", "About 2 hours 5 minutes left",
+                "Converting the game's code, 40 % of this step. About 20 minutes left. Before each game the queue waits while the phone is hot, the battery is low or a game runs. It goes on with the screens off.",
+                "Zelda builds now.", "Zelda builds now, and 1 game waits.", "Zelda builds now, and 3 games wait.", "3 games wait.",
+                "Added: Zelda.\n\nNeeds Prepare: Zelda. No pack that fits was found: its card's Prepare makes one on this phone (one game at a time).",
+                "Not Supported Yet: Zelda. Install a build that includes them (Settings \u203A About lists the games this one has).",
+                "No pack found for this .nup, and it is not a dump Prepare can start from.", "No pack found for this folder, and it is not a dump Prepare can start from.",
+                "The pack is for 0100, the game .nup holds 0200.", "The pack is for 0100, the game folder holds 0200."}) {
+            String e = Lang.text(s, m);
+            if (e == null) throw new AssertionError(file + ": in English: " + s);
+            java.util.regex.Matcher w = LEFT.matcher(e);
+            if (w.find()) throw new AssertionError(file + ": \"" + w.group() + "\" left in: " + e);
+            if (s.contains("Zelda") && !e.contains("Zelda") || s.contains("2.0.4") && !e.contains("2.0.4") || e.contains("{}")) throw new AssertionError(file + ": " + e);
+        }
+        if (Lang.text("Working. A sentence nobody put in the table is here.", m) != null) throw new AssertionError(file + ": half translated");
+    }
+
+    private static final Pattern LEFT = Pattern.compile("(?<![\\p{L}])(?:the|this|with|about|Tap|Added|Built|Build|builds|build|stopped|waits|Waits|hour|holds|Ready|Queued|of)(?![\\p{L}])");
 
     private static Map<String, String> table(String file) throws Exception {
         Map<String, String> m = new HashMap<>();

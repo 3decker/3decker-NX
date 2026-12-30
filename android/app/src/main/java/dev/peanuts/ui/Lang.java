@@ -367,10 +367,63 @@ public final class Lang {
             if (e == null) e = list(l, m);
             if (e == null) e = percent(l, m);
             if (e == null) e = count(l, m);
+            if (e == null) e = sentences(l, m);
             if (e != null) { any = true; b.append(ArabicText.measured(ArabicText.counts(e))); } else b.append(l);
         }
         return any ? b.toString() : null;
     }
+
+    /**
+     * 3DECKER-NX: a line of several sentences put together by the code ("Converting the game's code." + " The build goes on if you leave the app."): each one in the table's
+     * words, and only when all of them are known, so a line is never left half in English. The longest known piece goes first: a row may hold two sentences
+     */
+    private static String sentences(String l, Map<String, String> m) {
+        java.util.List<Integer> ends = new ArrayList<>();
+        java.util.regex.Matcher x = SENTENCE.matcher(l);
+        while (x.find()) ends.add(x.end());
+        if (ends.isEmpty() || ends.size() > 6 || !ENGLISH.matcher(l).find()) return null;
+        ends.add(l.length());
+        StringBuilder b = new StringBuilder();
+        int from = 0;
+        while (from < l.length()) {
+            String e = null;
+            for (int k = ends.size() - 1; k >= 0 && ends.get(k) > from; k--) {
+                String s = l.substring(from, ends.get(k)).trim();
+                if (from == 0 && k == ends.size() - 1) continue;   // the whole line: tried already
+                e = sentence(s, m);
+                if (e != null) { from = ends.get(k); break; }
+            }
+            if (e == null) return null;
+            b.append(b.length() == 0 ? "" : " ").append(e);
+        }
+        return b.toString();
+    }
+
+    /** A small word only English has: a text already in the player's language (every layout walks those too, the history's included) is not tried sentence by sentence, which took 6 times as long as the rest of text() */
+    private static final java.util.regex.Pattern ENGLISH = java.util.regex.Pattern.compile("\\b(?:[Tt]he|[Tt]his|[Tt]hat|[Tt]hey|[Ii]t|[Ii]ts|[Yy]ou|[Yy]our|with|of|to|and|or|from|is|are|was|be|not|goes|builds|waits?)\\b");
+    private static final java.util.regex.Pattern SENTENCE = java.util.regex.Pattern.compile("[.!?] (?=\\p{Lu})");
+
+    private static String sentence(String s, Map<String, String> m) {
+        String e = m.get(s);
+        if (e != null || !s.endsWith(".")) return e != null ? e : known(s, m);
+        String l = s.substring(0, s.length() - 1);   // a step's name with the full stop the page puts after it
+        e = known(l, m);
+        if (e == null) e = ProgressWords.text(l, k -> known(k, m));
+        if (e == null) e = count(l, m);
+        if (e == null) return known(s, m);
+        return THAI.matcher(e).find() ? e : e + ".";   // Thai ends a sentence with a space
+    }
+
+    private static final java.util.regex.Pattern THAI = java.util.regex.Pattern.compile("[\\u0E00-\\u0E7F]");
+
+    /** 3DECKER-NX: "2 of 5", a place in the queue: "of" from the table, the numbers kept */
+    private static String place(String s, Map<String, String> m) {
+        java.util.regex.Matcher x = PLACE.matcher(s);
+        String of = m.get("of");
+        return of == null || !x.matches() ? null : x.group(1) + " " + of + " " + x.group(2);
+    }
+
+    private static final java.util.regex.Pattern PLACE = java.util.regex.Pattern.compile("(\\d[\\d.,]*) of (\\d[\\d.,]*)");
 
     private static String known(String s, Map<String, String> m) { String e = m.get(s); return e != null ? e : pattern(s, m); }
 
@@ -424,6 +477,7 @@ public final class Lang {
         for (int i = 0; i < p.length; i++) {
             String e = m.get(p[i]);
             if (e == null) e = pattern(p[i], m);   // 3DECKER-NX: a part with a number in it ("1 switch on")
+            if (e == null) e = place(p[i], m);
             if (e == null && NAME.matcher(p[i]).find()) return null;   // an English word not in the table
             if (e != null) any = true;
             p[i] = e != null ? e : p[i];
@@ -451,6 +505,9 @@ public final class Lang {
             for (int i = 1; i < to.length; i++) {
                 String g = i <= x.groupCount() ? x.group(i) : "";
                 String e = m.get(g);
+                if (e == null) e = place(g, m);
+                if (e == null && g.startsWith("about ")) e = pattern(g, m);   // 3DECKER-NX: "It takes about 1 hour 5 minutes."
+                if (e == null && g.startsWith(" ")) { String v = m.get(g.substring(1)); if (v != null) e = " " + v; }   // 3DECKER-NX: "The build stopped.{}": a note after its space
                 if (e == null && !g.equals(l)) e = ProgressWords.text(g, k -> { String v = m.get(k); return v != null ? v : k.matches("still working.*|.*\\d.*") ? pattern(k, m) : null; });   // 3DECKER-NX: "Stopped at {}. Tap Resume…"
                 if (e == null) { e = g; if (i <= x.groupCount() && !((boolean[]) p[3])[i - 1] && prose(g)) { fits = false; break; } }
                 b.append(arabic ? ArabicText.isolate(e) : e).append(to[i]);
@@ -489,7 +546,7 @@ public final class Lang {
             small++;
             verb |= VERBS.contains(bare);
         }
-        return verb && small >= 2 && !s.isEmpty() && !Character.isUpperCase(s.charAt(0)) || small >= 3 && (verb || s.matches("(?s)(?:the|a|an|some|each|every|your|this) .*"));
+        return verb && small >= 2 && !s.isEmpty() && !Character.isUpperCase(s.charAt(0)) || small >= 3 && (verb || s.matches("(?s)(?:to|the|a|an|some|each|every|your|this) .*"));
     }
     private static final java.util.regex.Pattern SMALL = java.util.regex.Pattern.compile("[a-z][a-z'\u2019]*");
 
@@ -504,13 +561,21 @@ public final class Lang {
             if (!k.contains("{}")) continue;
             StringBuilder r = new StringBuilder();
             String[] bits = k.split("\\{\\}", -1);
-            for (int i = 0; i < bits.length; i++) { if (i > 0) r.append("(.+?)"); r.append(java.util.regex.Pattern.quote(bits[i])); }
+            for (int i = 0; i < bits.length; i++) { if (i > 0) r.append(optional(bits, i) ? "(.*?)" : "(.+?)"); r.append(java.util.regex.Pattern.quote(bits[i])); }
             out.add(new Object[] {java.util.regex.Pattern.compile(r.toString(), java.util.regex.Pattern.DOTALL), e.getValue(), k.length(), whole(bits), k.indexOf('\n') >= 0});
         }
         out.sort((a, b) -> Integer.compare((Integer) b[2], (Integer) a[2]));   // the longest (most specific) English first
         patterns = out;
         patternsOf = m;
         return out;
+    }
+
+    /**
+     * 3DECKER-NX: whether the {} before bits[i] may hold nothing: one put right after a sentence's end and before a space or the end of the text ("Added {}.{}", "Every
+     * game is built.{}"), which is where the code adds a note only when there is one. Without it the plain sentence stayed in English
+     */
+    private static boolean optional(String[] bits, int i) {
+        return bits[i - 1].matches("(?s).*[.!?…”)]") && (i == bits.length - 1 && bits[i].isEmpty() || bits[i].startsWith(" ") || bits[i].startsWith("\n"));
     }
 
     /** A lower-case word of 2+ letters: English text, not a name or a number ("SGSR 1", "Turnip v27.0.0", "1x") */

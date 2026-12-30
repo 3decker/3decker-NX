@@ -6909,3 +6909,39 @@ Player {}. Needed. Open. Press L and R together on a controller to join, or play
 Player {}. Optional. Open. Press L and R together on a controller to join.	플레이어 {}. 선택 사항. 비어 있음. 참가하려면 컨트롤러에서 L과 R을 함께 누르세요.
 Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	플레이어 {}. 선택 사항. 비어 있음. 참가하려면 컨트롤러에서 L과 R을 함께 누르세요. 터치로 플레이할 수도 있어요.
 D-pad	방향 패드
+# Library and Prepare: lines the code puts together (Lang.sentences)
+Built with this app version	이 앱 버전으로 빌드됨
+Built with this app version.	이 앱 버전으로 빌드했어요.
+Built with {}.	{}(으)로 빌드했어요.
+The build goes on if you leave the app.	앱을 나가도 빌드는 계속돼요.
+Tap Retry to build again.	'재시도'를 탭하면 다시 빌드해요.
+Free up some space, then tap Retry.	공간을 확보한 뒤 '재시도'를 탭하세요.
+Tap Resume to go on from where it stopped.	'이어하기'를 탭하면 멈춘 곳에서 계속해요.
+Open the game page to pick the file again.	게임 페이지를 열어 파일을 다시 선택하세요.
+Open the game page and tap Import again.	게임 페이지를 열고 '다시 가져오기'를 탭하세요.
+Add the DLC on the game page's DLC card.	게임 페이지의 DLC 카드에서 DLC를 추가하세요.
+DLC for this game was found. Tap Import again with DLC to add it.	이 게임의 DLC를 찾았어요. 'DLC와 함께 다시 가져오기'를 탭해 추가하세요.
+No update and DLC folder is set. Tap Add a DLC folder, then import the game again.	업데이트 및 DLC 폴더가 설정되지 않았어요. 'DLC 폴더 추가'를 탭한 뒤 게임을 다시 가져오세요.
+To try it anyway, open the game page and tap Build anyway. Or choose the version it recommends on its Update card.	그래도 해 보려면 게임 페이지를 열고 '그래도 빌드'를 탭하세요. 또는 '업데이트' 카드에서 추천하는 버전을 선택하세요.
+Details says why. Open the game page to check the files, or dump the game again.	'세부 정보'에 이유가 있어요. 게임 페이지를 열어 파일을 확인하거나 게임을 다시 덤프하세요.
+{}, {} % of this step	{}, 이 단계의 {} %
+About 1 hour {} minutes left	약 1시간 {}분 남음
+About {} hours {} minutes left	약 {}시간 {}분 남음
+about an hour	약 1시간
+about {} minutes	약 {}분
+about {} hours	약 {}시간
+about 1 hour {} minutes	약 1시간 {}분
+about {} hours {} minutes	약 {}시간 {}분
+Ready, in {}	준비됨, {} 걸림
+{} builds now.	지금 {}을(를) 빌드 중이에요.
+{} builds now, and 1 game waits.	지금 {}을(를) 빌드 중이고 게임 1개가 기다려요.
+{} builds now, and {} games wait.	지금 {}을(를) 빌드 중이고 게임 {}개가 기다려요.
+{} games wait.	게임 {}개가 기다려요.
+Needs Prepare: {}. No pack that fits was found: its card's Prepare makes one on this phone (one game at a time).	준비 필요: {}. 맞는 팩을 찾지 못했어요. 카드의 '준비'가 이 휴대폰에서 팩을 만들어요(한 번에 게임 하나).
+Not Supported Yet: {}. Install a build that includes them (Settings › About lists the games this one has).	아직 지원 안 됨: {}. 이 게임이 들어 있는 앱 버전을 설치하세요(이 버전의 게임 목록은 설정 › 정보에 있어요).
+No pack found for this .nup, and it is not a dump Prepare can start from.	이 .nup의 팩을 찾지 못했고, '준비'를 시작할 수 있는 덤프도 아니에요.
+No pack found for this folder, and it is not a dump Prepare can start from.	이 폴더의 팩을 찾지 못했고, '준비'를 시작할 수 있는 덤프도 아니에요.
+The pack is for {}, the game .nup holds {}.	팩은 {}용인데 게임 .nup에는 {}이(가) 들어 있어요.
+The pack is for {}, the game folder holds {}.	팩은 {}용인데 게임 폴더에는 {}이(가) 들어 있어요.
+{} has no {} with a RomFS (the pack is for version {}).	{}에 RomFS가 있는 {}이(가) 없어요(팩은 버전 {}용).
+Waits, {}	대기 중, {}

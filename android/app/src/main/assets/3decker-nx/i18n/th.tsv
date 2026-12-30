@@ -6909,3 +6909,39 @@ Player {}. Needed. Open. Press L and R together on a controller to join, or play
 Player {}. Optional. Open. Press L and R together on a controller to join.	ผู้เล่น {} ไม่บังคับ ว่าง กด L และ R พร้อมกันบนคอนโทรลเลอร์เพื่อเข้าร่วม
 Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	ผู้เล่น {} ไม่บังคับ ว่าง กด L และ R พร้อมกันบนคอนโทรลเลอร์เพื่อเข้าร่วม หรือเล่นด้วยการสัมผัส
 D-pad	ปุ่มทิศทาง (D-pad)
+# Library and Prepare: lines the code puts together (Lang.sentences)
+Built with this app version	บิลด์ด้วยแอปเวอร์ชันนี้
+Built with this app version.	บิลด์ด้วยแอปเวอร์ชันนี้
+Built with {}.	บิลด์ด้วย {}
+The build goes on if you leave the app.	บิลด์ดำเนินต่อแม้คุณออกจากแอป
+Tap Retry to build again.	แตะ ลองใหม่ เพื่อบิลด์อีกครั้ง
+Free up some space, then tap Retry.	เพิ่มพื้นที่ว่าง แล้วแตะ ลองใหม่
+Tap Resume to go on from where it stopped.	แตะ เล่นต่อ เพื่อทำต่อจากจุดที่หยุด
+Open the game page to pick the file again.	เปิดหน้าเกมเพื่อเลือกไฟล์อีกครั้ง
+Open the game page and tap Import again.	เปิดหน้าเกมแล้วแตะ นำเข้าอีกครั้ง
+Add the DLC on the game page's DLC card.	เพิ่ม DLC บนการ์ด DLC ในหน้าเกม
+DLC for this game was found. Tap Import again with DLC to add it.	พบ DLC ของเกมนี้ แตะ นำเข้าอีกครั้งพร้อม DLC เพื่อเพิ่ม
+No update and DLC folder is set. Tap Add a DLC folder, then import the game again.	ยังไม่ได้ตั้งโฟลเดอร์อัปเดตและ DLC แตะ เพิ่มโฟลเดอร์ DLC แล้วนำเข้าเกมอีกครั้ง
+To try it anyway, open the game page and tap Build anyway. Or choose the version it recommends on its Update card.	หากต้องการลองต่อ เปิดหน้าเกมแล้วแตะ บิลด์ต่อไป หรือเลือกเวอร์ชันที่แนะนำบนการ์ด อัปเดต
+Details says why. Open the game page to check the files, or dump the game again.	รายละเอียด บอกเหตุผล เปิดหน้าเกมเพื่อตรวจไฟล์ หรือดัมพ์เกมใหม่
+{}, {} % of this step	{}, {} % ของขั้นตอนนี้
+About 1 hour {} minutes left	เหลือประมาณ 1 ชั่วโมง {} นาที
+About {} hours {} minutes left	เหลือประมาณ {} ชั่วโมง {} นาที
+about an hour	ประมาณหนึ่งชั่วโมง
+about {} minutes	ประมาณ {} นาที
+about {} hours	ประมาณ {} ชั่วโมง
+about 1 hour {} minutes	ประมาณ 1 ชั่วโมง {} นาที
+about {} hours {} minutes	ประมาณ {} ชั่วโมง {} นาที
+Ready, in {}	พร้อม ใช้เวลา {}
+{} builds now.	กำลังบิลด์ {} อยู่
+{} builds now, and 1 game waits.	กำลังบิลด์ {} อยู่ และมี 1 เกมรอ
+{} builds now, and {} games wait.	กำลังบิลด์ {} อยู่ และมี {} เกมรอ
+{} games wait.	มี {} เกมรอ
+Needs Prepare: {}. No pack that fits was found: its card's Prepare makes one on this phone (one game at a time).	ต้องเตรียม: {} ไม่พบแพ็กที่เข้ากันได้: เตรียม บนการ์ดของเกมจะสร้างแพ็กบนโทรศัพท์นี้ (ทีละเกม)
+Not Supported Yet: {}. Install a build that includes them (Settings › About lists the games this one has).	ยังไม่รองรับ: {} ติดตั้งแอปเวอร์ชันที่มีเกมเหล่านี้ (การตั้งค่า › เกี่ยวกับ แสดงเกมที่เวอร์ชันนี้มี)
+No pack found for this .nup, and it is not a dump Prepare can start from.	ไม่พบแพ็กสำหรับ .nup นี้ และไม่ใช่ดัมพ์ที่ เตรียม ใช้เริ่มได้
+No pack found for this folder, and it is not a dump Prepare can start from.	ไม่พบแพ็กสำหรับโฟลเดอร์นี้ และไม่ใช่ดัมพ์ที่ เตรียม ใช้เริ่มได้
+The pack is for {}, the game .nup holds {}.	แพ็กนี้สำหรับ {} แต่ .nup ของเกมมี {}
+The pack is for {}, the game folder holds {}.	แพ็กนี้สำหรับ {} แต่โฟลเดอร์ของเกมมี {}
+{} has no {} with a RomFS (the pack is for version {}).	{} ไม่มี {} ที่มี RomFS (แพ็กนี้สำหรับเวอร์ชัน {})
+Waits, {}	รออยู่ {}
