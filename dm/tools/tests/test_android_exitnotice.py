@@ -143,6 +143,20 @@ class ExitNotice(unittest.TestCase):
         self.assertEqual(self.java('line', 'java.lang.IllegalStateException', 'two\nlines'), 'java.lang.IllegalStateException: two lines')
         self.assertEqual(self.java('line', 'java.lang.NullPointerException', '-'), 'java.lang.NullPointerException')
 
+    def test_restored(self):   # 3DECKER-NX: the screen restored after the process ended in the background: each thing once, the title of a game that ran, every line in the tables
+        lost = 'Unsaved progress is lost; start it again from the launcher.'
+        stopped = 'The game was stopped while it was in the background (Android ended its process).'
+        self.assertEqual(self.java('restored', '-'), stopped + '\\n\\n' + lost)
+        self.assertEqual(self.java('restored', 'The game ran into an error and crashed.'), stopped + '\\n\\nThe game ran into an error and crashed.\\n\\n' + lost)
+        for reason, status, desc in ((LOW_MEMORY, 0, None), (SIGNALED, 9, None), (13, 0, 'MemoryLimiter:AnonSwap')):
+            t = self.java('restored', self.cause(RUN, reason, status, desc, bg=True))
+            self.assertEqual((t.count('Unsaved progress is lost'), t.count('in the background')), (1, 1), t)
+        game = (SRC.parent / 'GameActivity.java').read_text(encoding='utf-8')
+        self.assertIn('fail(ExitNotice.TITLE, ExitNotice.restored(ExitWatch.restoredCause(this)));', game)
+        for lang in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar'):
+            rows = (SRC.parents[4] / f'assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8')
+            for text in (lost, stopped, 'The game stopped unexpectedly'): self.assertIn('\n' + text + '\t', rows, lang)
+
     def test_meaning_text_builder(self):
         self.assertEqual(self.java('meaning', 'What happened.', 'Technical cause.'), 'What happened.\\n\\nTechnical cause.')
         self.assertEqual(self.java('meaning', 'What happened.', '-'), 'What happened.')

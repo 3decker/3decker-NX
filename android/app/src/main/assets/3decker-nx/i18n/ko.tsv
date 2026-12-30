@@ -820,6 +820,7 @@ Second screen back. Four-finger tap to hide it.	보조 화면이 돌아왔어요
 Second screen hidden. Four-finger tap to show it.	보조 화면을 숨겼어요. 네 손가락으로 탭하면 다시 표시해요.
 The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.	앱에 설치할 수 있는 커스텀 드라이버는 Adreno GPU 전용이라, 이 휴대폰에서는 아직 게임을 그릴 수 없어요.
 The game was stopped while it was in the background (Android ended its process).	게임이 백그라운드에 있을 때 종료됐어요(Android가 프로세스를 끝냈어요).
+Unsaved progress is lost; start it again from the launcher.	저장하지 않은 진행은 사라져요. 앱에서 게임을 다시 시작하세요.
 Picture saved	이미지를 저장했어요
 The picture was not saved. Try again.	이미지를 저장하지 못했어요. 다시 시도하세요.
 Your keys did not load, so the game's NSP or XCI files cannot be read. Pick your keys in Settings › Console › Keys, then try again.	키를 불러오지 못해 게임의 NSP나 XCI 파일을 읽을 수 없어요. 설정 › 콘솔 › 키에서 키를 선택한 뒤 다시 시도하세요.

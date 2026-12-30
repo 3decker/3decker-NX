@@ -820,6 +820,7 @@ Second screen back. Four-finger tap to hide it.	عادت الشاشة الثان
 Second screen hidden. Four-finger tap to show it.	الشاشة الثانية مخفية. المس بأربعة أصابع لإظهارها.
 The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.	التعريفات المخصصة التي يثبتها التطبيق مخصصة لـ GPU من نوع Adreno فقط، لذا لا يستطيع هذا الهاتف رسم اللعبة بعد.
 The game was stopped while it was in the background (Android ended its process).	أُوقفت اللعبة وهي في الخلفية (أنهى Android عمليتها).
+Unsaved progress is lost; start it again from the launcher.	يضيع التقدم غير المحفوظ؛ ابدأ اللعبة من جديد من التطبيق.
 Picture saved	تم حفظ الصورة
 The picture was not saved. Try again.	لم تُحفظ الصورة. حاول مجددًا.
 Your keys did not load, so the game's NSP or XCI files cannot be read. Pick your keys in Settings › Console › Keys, then try again.	لم تُحمّل مفاتيحك، لذا لا يمكن قراءة ملفات NSP أو XCI للعبة. اختر مفاتيحك من الإعدادات › الجهاز › المفاتيح، ثم حاول مجددًا.

@@ -4893,6 +4893,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.0-aviso-cierre-segundo-plano",
+   "version": "2.1.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando Android cierra un juego que estaba en segundo plano, el aviso dice una sola vez que se pierde el progreso sin guardar, y su título ya no dice que el juego no se puede iniciar.",
+    "pt": "Quando o Android fecha um jogo que estava em segundo plano, o aviso diz uma só vez que o progresso não salvo é perdido, e o título já não diz que o jogo não pode ser iniciado.",
+    "en": "When Android closes a game that was in the background, the notice says once that unsaved progress is lost, and its title no longer says that the game cannot start."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.0-aviso-almacenamiento-lleno",
    "version": "2.1.0",
    "date": "-",

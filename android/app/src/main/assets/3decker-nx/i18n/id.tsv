@@ -819,6 +819,7 @@ Second screen back. Four-finger tap to hide it.	Layar kedua kembali. Ketuk empat
 Second screen hidden. Four-finger tap to show it.	Layar kedua disembunyikan. Ketuk empat jari untuk menampilkan.
 The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.	Driver kustom yang bisa dipasang aplikasi hanya untuk GPU Adreno, jadi HP ini belum bisa menggambar game.
 The game was stopped while it was in the background (Android ended its process).	Game dihentikan saat di latar belakang (Android mengakhiri prosesnya).
+Unsaved progress is lost; start it again from the launcher.	Progres yang belum disimpan hilang; mulai lagi game dari aplikasi.
 Picture saved	Gambar disimpan
 The picture was not saved. Try again.	Gambar tidak tersimpan. Coba lagi.
 Your keys did not load, so the game's NSP or XCI files cannot be read. Pick your keys in Settings › Console › Keys, then try again.	Key kamu tidak termuat, jadi file NSP atau XCI game tidak bisa dibaca. Pilih key di Pengaturan › Konsol › Key, lalu coba lagi.

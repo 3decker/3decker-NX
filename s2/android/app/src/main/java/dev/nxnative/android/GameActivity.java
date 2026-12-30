@@ -242,8 +242,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         else if (saved == null || saved.getBoolean("npuPreparing"))
             prepareAccelerator(saved == null || !saved.getBoolean("npuReturned"));
         else {
-            String why = ExitWatch.restoredCause(this);   // what Android said about the end, told here once (the launcher does not tell it again)
-            fail(Tx.s(R.string.err_stopped_in_background) + (why != null ? " " + why : "") + " " + Tx.s(R.string.err_unsaved_progress_lost));
+            fail(ExitNotice.TITLE(), ExitNotice.restored(ExitWatch.restoredCause(this)));   // what Android said about the end, told here once (the launcher does not tell it again)
         }
     }
 
@@ -1559,9 +1558,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      * A start that cannot go on: the reason, then the activity and its process end, as Stop does. A failed start must not leave an idle :game process: it would hold
      * this game's host (the next Play of another game would land in it, Native.load) and the save's lock
      */
-    private void fail(String why) {
+    private void fail(String why) { fail(Tx.s(R.string.err_cannot_start_name, getIntent().getStringExtra("name")), why); }
+    private void fail(String title, String why) {
         releaseUnstartedGpu();
-        new AlertDialog.Builder(this).setTitle(Tx.s(R.string.err_cannot_start_name, getIntent().getStringExtra("name"))).setMessage(why)
+        new PadFocus.Builder(this).setTitle(title).setMessage(why)   // 3DECKER-NX: PadFocus: in the app's language where this launcher has no texts in it
                 .setPositiveButton(android.R.string.ok, (d, w) -> end()).setCancelable(false).show();
     }
 

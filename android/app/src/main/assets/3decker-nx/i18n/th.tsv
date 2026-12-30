@@ -820,6 +820,7 @@ Second screen back. Four-finger tap to hide it.	จอที่สองกล�
 Second screen hidden. Four-finger tap to show it.	ซ่อนจอที่สองแล้ว แตะด้วยสี่นิ้วเพื่อแสดง
 The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.	ไดรเวอร์แบบกำหนดเองที่แอปติดตั้งได้ใช้กับ GPU Adreno เท่านั้น โทรศัพท์นี้จึงยังวาดเกมไม่ได้
 The game was stopped while it was in the background (Android ended its process).	เกมถูกหยุดขณะอยู่เบื้องหลัง (Android ปิดโปรเซสของมัน)
+Unsaved progress is lost; start it again from the launcher.	ความคืบหน้าที่ยังไม่บันทึกจะหายไป เริ่มเกมใหม่จากแอป
 Picture saved	บันทึกรูปแล้ว
 The picture was not saved. Try again.	บันทึกรูปไม่สำเร็จ ลองใหม่
 Your keys did not load, so the game's NSP or XCI files cannot be read. Pick your keys in Settings › Console › Keys, then try again.	โหลดคีย์ของคุณไม่ได้ จึงอ่านไฟล์ NSP หรือ XCI ของเกมไม่ได้ เลือกคีย์ใน การตั้งค่า › คอนโซล › คีย์ แล้วลองใหม่

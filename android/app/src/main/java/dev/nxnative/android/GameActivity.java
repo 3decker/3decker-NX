@@ -229,8 +229,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (hostRunning) attach();
         else if (saved == null) start();
         else {
-            String why = ExitWatch.restoredCause(this);   // what Android said about the end, told here once (the launcher does not tell it again)
-            fail("The game was stopped while it was in the background (Android ended its process)." + (why != null ? " " + why : "") + " Unsaved progress is lost; start it again from the launcher.");
+            fail(ExitNotice.TITLE, ExitNotice.restored(ExitWatch.restoredCause(this)));   // what Android said about the end, told here once (the launcher does not tell it again)
         }
     }
 
@@ -1706,9 +1705,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      * A start that cannot go on: the reason, then the activity and its process end, as Stop does. A failed start must not leave an idle :game process: it would hold
      * this game's host (the next Play of another game would land in it, Native.load) and the save's lock
      */
-    private void fail(String why) {
+    private void fail(String why) { fail("Cannot start " + getIntent().getStringExtra("name"), why); }
+    private void fail(String title, String why) {
         if (dev.peanuts.build.ShaderCapture.active(this)) { dev.peanuts.build.ShaderCapture.failure(this, why); end(); return; }   // PEANUTS: Build owns preparation errors
-        new dev.peanuts.ui.Sheet(this).setTitle("Cannot start " + getIntent().getStringExtra("name")).setMessage(why)
+        new dev.peanuts.ui.Sheet(this).setTitle(title).setMessage(why)
                 .setPositiveButton("OK", (d, w) -> end()).setCancelable(false).show();
     }
 

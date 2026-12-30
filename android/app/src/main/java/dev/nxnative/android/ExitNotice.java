@@ -148,6 +148,15 @@ final class ExitNotice {
         }
     }
 
+    /**
+     * 3DECKER-NX: the text for a game's screen restored after its process ended in the background (GameActivity.onCreate). A cause that says so itself, and that unsaved progress
+     * is lost, stands alone. The parts are lines of their own: the app's language is looked up by line
+     */
+    static String restored(String cause) {
+        if (MEMORY_BG.equals(cause) || LIMIT_BG.equals(cause) || KILLED_BG.equals(cause)) return cause;
+        return "The game was stopped while it was in the background (Android ended its process)." + (cause == null ? "" : "\n\n" + cause) + "\n\n" + "Unsaved progress is lost; start it again from the launcher.";
+    }
+
     /** The notice's text: the game's name and the sentence, then where to find the details */
     static String message(String name, String cause) { return message(name, cause, null); }
 

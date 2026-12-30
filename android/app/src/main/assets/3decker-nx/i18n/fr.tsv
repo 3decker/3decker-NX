@@ -820,6 +820,7 @@ Second screen back. Four-finger tap to hide it.	Second écran de retour. Touchez
 Second screen hidden. Four-finger tap to show it.	Second écran masqué. Touchez avec quatre doigts pour l'afficher.
 The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.	Les pilotes personnalisés que l'app peut installer sont réservés aux GPU Adreno ; ce téléphone ne peut donc pas encore afficher le jeu.
 The game was stopped while it was in the background (Android ended its process).	Le jeu a été arrêté alors qu'il était en arrière-plan (Android a mis fin à son processus).
+Unsaved progress is lost; start it again from the launcher.	La progression non enregistrée est perdue ; relancez le jeu depuis l'app.
 Picture saved	Image enregistrée
 The picture was not saved. Try again.	L'image n'a pas été enregistrée. Réessayez.
 Your keys did not load, so the game's NSP or XCI files cannot be read. Pick your keys in Settings › Console › Keys, then try again.	Vos clés ne se sont pas chargées, les fichiers NSP ou XCI du jeu ne peuvent donc pas être lus. Choisissez vos clés dans Paramètres › Console › Clés, puis réessayez.
