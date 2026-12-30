@@ -4,6 +4,9 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| Mario Kart World | Switch 2 | as the game is set | Preparing it (10 minutes); importing a 2.0.8 pack; 10 minutes of play after it; three races, a cup and free roam, with no closes, with a test build of 2.1.0 | 2.1.0 |
+| Donkey Kong Bananza | Switch 2 | as the game is set | Prepared, opened, played for 10 minutes, saved and opened again, with a test build of 2.1.0 | 2.1.0 |
+| Kirby and the Forgotten Land – Switch 2 Edition | Switch 2 | as the game is set | Prepared, opened, played for 10 minutes, saved and opened again, with a test build of 2.1.0 | 2.1.0 |
 | Super Mario Odyssey | Switch | as the game is set | Almost ten minutes at 60 fps with a clean picture; saved, left and opened again with no closes, with a test build of 2.0.8 | 2.0.8 |
 | Mario Kart World | Switch 2 | as the game is set | A whole cup, about 20 minutes, with no wrong textures and no closes, with a test build of 2.0.8 | 2.0.8 |
 | Super Mario Odyssey, Breath of the Wild, Luigi's Mansion 2 HD, New Super Mario Bros. U Deluxe | Switch | as each game is set | They play with a good picture and no crashes; Odyssey closed many times while saving and its save stayed whole, with a test build of 2.0.7 | 2.0.7 |

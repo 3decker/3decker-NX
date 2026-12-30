@@ -1,5 +1,34 @@
 # Changelog de 3decker-NX
 
+## 2.1.0 (2026-12-30)
+
+**Resumen:** copia antes tus partidas, porque no se puede volver a la 2.0 sin desinstalar. Motor nuevo para los juegos de Switch 2, con el que un juego puede ir mejor o peor, un ajuste para cuando se calienta el teléfono y actualizaciones y DLC en su propio .nup en Switch 1, en prueba. Abajo dice qué no se probó en un teléfono.
+
+### Antes de actualizar
+- Instálala encima de la que tienes. Desinstalar borra partidas, juegos preparados y ajustes.
+- Página de cada juego › **Partidas** › **Copia de seguridad de partidas** (en Switch 1, **Respaldar partidas**): una copia en **save-backups**, junto a tus juegos, o en un .zip donde elijas. **Actualizar** también copia casi todas, pero esa copia se borra al desinstalar.
+
+### Motor nuevo para los juegos de Switch 2 (en prueba)
+- Un juego puede ir mejor o peor. Cuéntanos cómo te va.
+- **Juegos ya preparados:** con la app en Inicio, su código se actualiza solo, un juego cada vez (unos 80 segundos en Mario Kart World, en nuestro teléfono). Mientras tanto, ese juego no se abre. Algunos piden **Preparar shaders**, que tarda más.
+- **Gráficos más ligeros,** apagados, en Fast Fusion, Donkey Kong Bananza y Mario Tennis Fever, y **Pokémon Pokopia** 3.0.0 con elegir evento, que cambia tu partida para siempre. No hemos probado estas opciones.
+- **Mario Kart World:** si nunca tocaste **Texture detail** (detalle de texturas), pasa de Softer a Full. Si te va más lento, vuelve a ponerlo como estaba.
+- **Fallo conocido en Mario Kart World:** el sonido se corta mientras se muestran las pistas de una copa. Ya pasaba en la 2.0.8.
+- **Texturas negras, que faltan o que no cambian:** cambios probados solo en un PC.
+
+### Nuevo (en prueba)
+- **Cuando se calienta el teléfono:** bajar la resolución o quedarse en 30 fps. Apagado hasta que elijas.
+- **Actualizaciones y DLC en su propio .nup,** también en Switch 1: deja el archivo junto al del juego y prepáralo otra vez.
+- **ACE COMBAT 7:** las nubes ya no deberían verse cortadas en cuadros. Prepáralo otra vez. No lo hemos ejecutado.
+
+El resto está en el historial de la app.
+
+**Probado en un Galaxy Z Fold 6:** en Mario Kart World, prepararlo (10 minutos); importar un paquete de la 2.0.8; 10 minutos de juego después; tres carreras, una copa y mundo libre, sin cierres. Donkey Kong Bananza y Kirby and the Forgotten Land – Switch 2 Edition: preparado, abierto, jugado 10 minutos, guardado y abierto otra vez.
+
+**No se probó en un teléfono:** Super Mario Bros. Wonder – Switch 2 Edition; cortar a medias la actualización del código; juegos de Switch 1; una partida nueva, y una de la 2.1 en la 2.0; mandos, movimiento, resolución, capturas, trucos y mods en Switch 2; el ajuste y las estadísticas del calor; .nup aparte en Switch 1; los avisos nuevos.
+
+Legacy, Mali y Xclipse no se probaron.
+
 ## 2.0.8 (2026-12-30)
 
 **Resumen:** movimiento por cable para mandos de PS4 y PS5, apagado de fábrica y sin probar con un mando, la página de Controles y la biblioteca en tu idioma, quitar una segunda copia de un juego sin perder la primera y un cambio para LEGO Star Wars: The Skywalker Saga, que se veía blanco, en prueba.
