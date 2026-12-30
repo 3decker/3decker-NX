@@ -860,6 +860,16 @@ final class Job {
 
     private static String append(String text, String part) { return part.isEmpty() ? text : text + " · " + part; }
 
+    /**
+     * 3DECKER-NX: the same line for a screen that is not bound to the service: whether the job runs is looked up (JobAlive), so "Tap Resume" is said only of a job that
+     * stopped. One that waits its turn in the queue says so. The hint about Go on anyway is left to the job's card, which has that button
+     */
+    String statusText(Context c) {
+        boolean runs = "running".equals(state()) && JobAlive.running(c, dir());
+        if (!runs && PackService.queued(c).contains(file.getPath())) return Tx.s(R.string.prepare_waiting_name, Tx.s(R.string.prepare_queue)) + " · " + stepText() + ".";
+        return statusText(runs);
+    }
+
     /** One line for the screen and the notification: what the job is doing or why it stopped */
     synchronized String statusText(boolean serviceAlive) {
         String s = state();

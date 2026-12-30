@@ -41,7 +41,7 @@ final class PackCheck {
         String m = p.unfinishedModule();
         if (m != null) return unfinished(m);
         Job j = rewriting(c, p.dir, game, p.titleId);
-        if (j != null) return "The pack's game code is being rewritten (" + j.name() + ": " + j.statusText(false) + "). Let preparing finish first.";
+        if (j != null) return "The pack's game code is being rewritten (" + j.name() + ": " + j.statusText(c) + "). Let preparing finish first.";
         return NxPlayback.build(c, p, game).message;
     }
 

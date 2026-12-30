@@ -205,8 +205,8 @@ final class PackUi {
         });
     }
 
-    private static IOException refusal(Job j, File target) {
-        return new IOException("a Prepare job of this game writes to " + target + " (" + j.statusText(false) + Tx.s(R.string.prepare_let_it_finish_or_forget));
+    private static IOException refusal(MainActivity a, Job j, File target) {
+        return new IOException("a Prepare job of this game writes to " + target + " (" + j.statusText(a) + Tx.s(R.string.prepare_let_it_finish_or_forget));
     }
 
     private static void importRun(MainActivity a, Game g, File source) {
@@ -222,7 +222,7 @@ final class PackUi {
             if (remembered != null && remembered.isFile()) {
                 Job j = Job.read(remembered);
                 if (SaveStore.same(j.pack(), target) && !"done".equals(j.state())) {
-                    refused = refusal(j, target);
+                    refused = refusal(a, j, target);
                     if (!Ondevice.stopped(a, j)) throw refused;
                     over = remembered;
                     updated = j.updated();

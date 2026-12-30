@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si pulsas Jugar mientras se actualiza el código de un juego, el aviso ya no debería pedirte que toques Reanudar cuando el trabajo sigue en marcha o espera en la cola. En prueba.
+pt	Se você toca em Jogar enquanto o código de um jogo é atualizado, o aviso não deve mais pedir para tocar em Retomar quando o trabalho continua ou espera na fila. Em teste.
+en	If you press Play while a game's code is being updated, the message should no longer ask you to tap Resume when the work is still going on or waiting in the queue. Being tested.
+source	Job.statusText(Context), JobAlive; test_android_job_alive.py
