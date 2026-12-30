@@ -180,7 +180,7 @@ final class HeatMode {
     /** The choices, the app's Settings' first; over a running game too (its next reading, within 10 s, takes it) */
     static void show(Activity a, String id, Runnable done) {
         String[] l = new String[NAMES.length + 1];
-        l[0] = S2Hooks.t(a, "Default (Settings: " + NAMES[global(a)] + ")");
+        l[0] = S2Hooks.t(a, "Default (Settings: {})").replace("{}", S2Hooks.t(a, NAMES[global(a)]));
         for (int i = 0; i < NAMES.length; i++) l[i + 1] = S2Hooks.t(a, NAMES[i]);
         new PadFocus.Builder(a).setTitle(S2Hooks.t(a, TITLE)).setSingleChoiceItems(l, own(a, id) ? mode(a, id) + 1 : 0, (d, w) -> {
             set(a, id, w == 0 ? null : w - 1);

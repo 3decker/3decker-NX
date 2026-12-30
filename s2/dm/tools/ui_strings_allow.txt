@@ -414,3 +414,7 @@ main/java/dev/nxnative/android/GameActivity.java	 is in use: a backup or restore
 main/java/dev/nxnative/android/ProgramLaunch.java	Return to {}
 # 3DECKER-NX: the reason inside "not removed (...)", English like the others beside it ("a save: ", "holds a save: "); shown only if a copy starts between the list and the delete
 main/java/dev/nxnative/android/StorageScan.java	a copy that is being written now: 
+# 3DECKER-NX: the choices of When the phone gets hot: HeatMode gives each one to S2Hooks.t as it shows it
+main/java/dev/nxnative/android/HeatMode.java	Change nothing
+main/java/dev/nxnative/android/HeatMode.java	Sharp: same resolution, 30 fps
+main/java/dev/nxnative/android/HeatMode.java	Smooth: about 720p, enlarged
