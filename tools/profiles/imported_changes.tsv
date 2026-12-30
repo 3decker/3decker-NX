@@ -87,3 +87,46 @@ id	what	row	why
 0100E000276F6000	added	build | v0 | 1.0.0 | main=db4bdcde753000a91639f5c2fc36cf75 | subsdk0=bd9af3397f38608dba3f01510fd206e8 | sdk=b33804825108340e4cad9d080a636a3f	the release without the update, from davdxpx/peanuts-kits#472 (alexispiron and Shimirus), who played it on a phone
 0100E000276F6000	added	mem_used | 0x4a00000	the modules take 70 MiB, more than the default 64: the game stopped at its start on a phone (the same kit)
 0100C56010FD8000	added	shader_coverage_one | on	its pixel shaders discard a fragment by the coverage mask, which the translator here does not give: without it surfaces are black
+010082F015576000	left	patches.py	its 60 fps code is not taken; the game keeps the console's frame rate
+010082F015576000	left	fps_target	nothing is taken from the profile's 60 fps code, and without it the row has no use
+010082F015576000	left	fps_hold	nothing is taken from the profile's 60 fps code, and without it the row has no use
+0100A3F00C536000	left	patches.py	its render scale code is not taken; the game keeps its own picture size
+0100A3F00C536000	left	render_base	nothing is taken from the profile's render scale code, and without it the row has no use
+010093E01CEFE000	left	patches.py	it cuts Unreal's allocator by hand: this app finds and replaces it in every Unreal game
+01005BF00E4DE000	left	build	its author names the update by the folder of the dump, v1: the row below has its number
+01005BF00E4DE000	left	package	its author names the update by the folder of the dump, v1: the row below has its number
+01005BF00E4DE000	left	shader_versions	its author names the update by the folder of the dump, v1: the row below has its number
+0100CD901E498000	left	build	its author names the update by the folder of the dump, v1: the row below has its number
+0100CD901E498000	left	package	its author names the update by the folder of the dump, v1: the row below has its number
+0100CD901E498000	left	shader_versions	its author names the update by the folder of the dump, v1: the row below has its number
+01005BF00E4DE000	added	build | v131072 | 1.2.0 | main=539e6bdf2b1108856106409e48f04c1e | subsdk0=a36dac0e0a5ed3b41482b6bb85625c73 | subsdk1=a0492af5b413a8bbdd463a470e8991ba | sdk=e30d2170165e907aba457c79fd83383d	the update's own number, which the author's notes give
+01005BF00E4DE000	added	package | v131072	the update's own number, which the author's notes give
+01005BF00E4DE000	added	shader_versions | v131072	the update's own number, which the author's notes give
+0100CD901E498000	added	build | v131072 | 1.3.0 | main=1ccc5e88e576d7aca15a84d1f06cc27a | subsdk2=1a77de1d3848fe339cb82de632a012e1 | subsdk3=ab62fe8edd07a6a293f885d54359e559 | sdk=0023a1b06130cd795f7bc4613772af0a	the update's own number, which the author's notes give
+0100CD901E498000	added	package | v131072	the update's own number, which the author's notes give
+0100CD901E498000	added	shader_versions | v131072	the update's own number, which the author's notes give
+010052A01E9C0000	added	capture_keys | 8:A*45/3	as in ASTLIBRA Revision: its engine makes most of its shaders at the changes of scene after the title
+010003B027152000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+010008000C8F6000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+0100A9C0134DE000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+01001BA027DD8000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+01009DE014D6E000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+0100B2401D2A8000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+0100BF2019B98000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+0100EB500D92E000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+01006D4003BCE000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+010008A021BF4000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+010009C01DDDA000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+010010701FB5E000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+01001AD01ABE8000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+010032C01C4C0000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+01003A10208FA000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+01003DA0254A4000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+010076202629E000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+0100820013612000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+0100B4D023D4C000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+0100D11022B68000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+0100D29019BE4000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+0100E62024012000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+0100E7B016778000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+0100F5801190A000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own

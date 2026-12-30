@@ -1,0 +1,38 @@
+# Hazelnut Hex (Switch 1.1.0 = v65536). GameMaker (game.win), SDK 16.2.4, OpenGL ES 3.2 through EGL.
+# Format: see dm/games/README.md
+# 3DECKER-NX: profile of seedds/nxnative db38bab0 (BalkrishanSingh, MIT). Not run in this app yet.
+
+# ---- Identity ----
+title_id	01000CA019236000
+program_id	01000CA019236000
+
+# ---- App ----
+name	Hazelnut Hex
+ipa	HazelnutHex.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v65536	1.1.0	main=d84d11e51cfbf1a749af13ac438fc44f	subsdk1=091bc184412bfb0ec5e395eafa4f7dd1	sdk=12f161039300861f1054371f0e36b8c9
+package	v65536
+shader_versions	v65536
+
+# ---- Files ----
+# EGL is supplied by the host. subsdk0 (NintendoSDK_OpenGL) stays unloaded. subsdk1 supplies NintendoSDK_movie.
+modules	main subsdk1 sdk
+romfs_marker	game.win
+zip_store	.png:.win
+
+# ---- Memory ----
+# The NPDM declares no system resource. The runner requests a 3.14 GiB heap in a 3.25 GiB region.
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+# ---- Shaders ----
+# GameMaker compiles its built-in GLSL on boot (captured via gl_capture.tsv) alongside 11 SHDR shaders in game.win.
+shader_groups	/=romfs
+
+# 3DECKER-NX: this row lets a pack have no NVN shaders (pack_android.py no_nvn_shaders)
+shader_note	Hazelnut Hex has no NVN shaders (its GLSL shaders go through the GL layer)

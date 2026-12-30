@@ -1,0 +1,27 @@
+# ESCHATOS 1.0.0 (v0), Nintendo SDK 11.4.0, NVN, NintendoWare Atk.
+# 3DECKER-NX: profile of seedds/nxnative 531d7a42 (BalkrishanSingh, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+title_id	0100D11013E6A000
+program_id	0100D11013E6A000
+
+name	ESCHATOS
+ipa	Eschatos.ipa
+app_category	public.app-category.games
+
+build	v0	1.0.0	main=477c3f0585ca8f9c2244cc36d7c6b030	sdk=b39add63421be525d352e576dab438d3
+package	v0
+shader_versions	v0
+
+modules	main sdk
+romfs_marker	nx/sound/jss3_remaster.bfsar
+zip_store	.bfsar:.bfstm
+
+# The NPDM declares 0 MB of system resource (IsVirtualAddressMemoryEnabled is false).
+# main sets a conventional heap within the 3,328 MB heap region.
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+shader_groups	/nx/=nx /common/=common /jss2/=jss2 /cs_en-US/=csenus /cs_ja-JP/=csjajp
+shader_note	ESCHATOS shaders

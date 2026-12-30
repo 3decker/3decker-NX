@@ -1,0 +1,8 @@
+games	010052A01E9C0000
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ya se puede preparar desde la app, con la actualización 1.0.6. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Crea shaders al arrancar: «Preparar» lo abre una vez por su cuenta para terminar.
+pt	Já pode ser preparado pelo app, com a atualização 1.0.6. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ele cria shaders ao iniciar: «Preparar» o abre uma vez sozinho para terminar.
+en	It can now be prepared in the app, with update 1.0.6. We have not tested it on a phone yet: tell us how it goes with «Report this game». It makes shaders when it starts: Prepare opens it once by itself to finish.
+source	seedds/nxnative fa8687a3 (MIT)

@@ -1,0 +1,38 @@
+# Killing Time: Resurrected (010065001E400000), SDK 17
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 07f4acc4 (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	010065001E400000
+program_id	010065001E400000
+
+# ---- App ----
+name	Killing Time: Resurrected
+
+# ---- Versions ----
+build	v65536	1.1.0	main=491e6b3f484490fdef23d0cf6f3a24f8	subsdk2=af43455c5ee0c424d726a5b728e5f983	subsdk3=29b829cc3bb8021bbd447c98f71a66f2	sdk=71b1a025aa30641a53aa4fc53ca742a6
+package	v65536
+shader_versions	v65536
+
+# ---- Files ----
+# not loaded, main takes nothing from them the host does not supply: subsdk0 (NintendoSDK_Vulkan), subsdk1 (NintendoSDK_OpenGL)
+modules	main subsdk2 subsdk3 sdk
+romfs_marker	graphics.tarc
+zip_store	.flac:.kpf:.mp4:.opus:.tarc:.webm
+
+# ---- Memory ----
+# guess: main sets a heap of at most the pool − 64 MB − 241 MB of bss (counted as used memory): a 3072 MB heap region
+mem_reserve	0xf0000000
+# guess
+mem_alias	0x10000000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
+sys_resource	0x0
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Graphics ----
+# confirmed on first boot: [dm] [nvn] depth mode near=0 (as D3D / Metal)
+depth_mode	zero
+
+# ---- Shader split ----
+shader_groups	/movies/=movies /music/=music
+shader_note	Killing Time: Resurrected shaders

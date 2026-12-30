@@ -1,0 +1,36 @@
+# Game profile of OMORI (Switch, update 1.0.4 = v262144)
+# MP2 Games RPG Maker MV native runtime on NVN, SDK 13.3.2; subsdk0 is the movie module (NintendoSDK_movie).
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 58188501 (dusphorosia, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	010014E017B14000
+program_id	010014E017B14000
+
+# ---- App ----
+name	OMORI
+ipa	OMORI.ipa
+app_category	public.app-category.role-playing-games
+
+# ---- Versions ----
+baseline	3
+build	v262144	1.0.4	main=318e91dded917c19dee42932587da4c4	subsdk0=a8cb97803f7f442a3b6cce1c7cd4ee4a	sdk=357efc198e728cb5d55265aff304f03c
+package	v262144
+shader_versions	v262144
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	Assets.dat
+zip_store	.dat:.ogg:.png:.webm
+
+# ---- Memory ----
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+address_space	39
+mem_used	0xB000000
+
+# ---- Shader split ----
+shader_groups	/Assets.dat=assets
+shader_note	OMORI shaders

@@ -626,6 +626,8 @@ OPTION_LEDGER = [   # (title ID, row, entry)
      'why': _PSO_ASYNC + ': the opening map drawn white; the player may still turn them on'}),
     ('01003DC0144B6000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
      'why': _PSO_ASYNC + ': the colour grading LUT, drawn once at scene load, stayed all zeros and the whole picture black on a cold cache'}),
+    ('010003000E146000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
+     'why': "3DECKER-NX, recommend any: from Toakhorizone's profile, whose README.md says why. Off, a new stage may pause the first time. Untested here"}),
     ('0100C8E01DD16000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
      'why': _PSO_ASYNC + ': the whole first level lit green and white; off it stalls up to 3.4 s on the first run instead'}),
     ('0100CBF022E18000', 'DM_VK_EAGER_TEX', {'class': 'repair', 'what': "a texture pool slot makes and uploads its texture when the slot is written (vka_tex.c write_tex), offered as an option and recommended on every driver",
@@ -638,6 +640,8 @@ _TSB_CHECK = ("a check, not a fix and no repair: the rewriter's Unity 2018 Threa
               "and the profile's `rule unity_tsb <count>` row only makes a rewrite where it changes fewer loads than the cut rows it listed until 2026-12-07 a [RED] line")
 _NIER = {'class': 'enhance', 'why': '60 fps and its dynamic-resolution floor: the console runs it at 30'}
 PATCH_LEDGER = [   # (title ID, the BINDING entry's 'what', entry {'class', 'why'[, 'retire': a repair's only]})
+    ('010008000C8F6000', "the notes are judged by Unity's own touches", {'class': 'repair', 'why': "the host gives each finger's Start and End marks once and Unity's poll takes them first, so the game's own reader never sees them (from zxhzxhz/ns2ios-shell; untested here)", 'retire': 'the host keeps a short history of touch states'}),
+    ('0100A9C0134DE000', "the notes are judged by Unity's own touches", {'class': 'repair', 'why': "the host gives each finger's Start and End marks once and Unity's poll takes them first, so the game's own reader never sees them (from zxhzxhz/ns2ios-shell; untested here)", 'retire': 'the host keeps a short history of touch states'}),
     ('0100C3601518C000', 'Stack frames of an odd size rounded up to 16 bytes', {'class': 'repair', 'why': "Android's kernel raises SIGBUS at a store with sp 8 bytes off, which the Switch runs (untested here)", 'retire': 'the rewriter rounds such frames in every module'}),
     ('01007E700DBF6000', "the targets of main's jump table at +0x1c58cac", {'class': 'repair', 'why': "the rewriter has no form for this dispatch, so the profile names its five targets (from peanuts-native #1028; untested here)", 'retire': 'the rewriter reads the dispatch by itself'}),
     ('0100E5600EE8E000', "the loading screen's idle thread looks every 4 ms, not every 1", {'class': 'enhance', 'why': "fewer wake-ups for a thread that only waits (from nx2android #926; untested here)"}),

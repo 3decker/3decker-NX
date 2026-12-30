@@ -1,0 +1,39 @@
+# Game profile of STAR WARS: The Force Unleashed (Switch, update 1.0.4 = v262144). Krome's own engine, FMOD, SDK 12.3.7, NVN
+# Format: see dm/games/README.md
+# Every row was read from the game's own files. Played on an AYN Thor Max: README.md
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 15b56404 (Shimirus, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100153014544000
+program_id	0100153014544000
+
+# ---- App ----
+name	STAR WARS: The Force Unleashed
+
+# ---- Versions ----
+build	v262144	1.0.4	main=ac50a83a79652384e1ec6ee6d14eb3ae	sdk=56ec24747ec9e7f19b3efb062483a19d
+package	v262144
+shader_versions	v262144
+
+# ---- Files ----
+modules	main sdk
+romfs_marker	Override_NX.rkv
+zip_store	.rkv
+
+# ---- Memory ----
+# main sets a heap of all the memory the console reports free, so at most the pool less 64 MB
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# The NPDM declares no system resource and a 39-bit address space
+sys_resource	0x0
+address_space	39
+
+# ---- Shader split ----
+shader_groups	/=romfs
+shader_note	Star Wars: The Force Unleashed shaders
+
+# ---- Graphics ----
+# main loads nvnDeviceSetDepthMode and never calls it: NVN's default, near = -w
+depth_mode	gl

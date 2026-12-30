@@ -426,3 +426,27 @@ Still out:
 - Pokémon FireRed (a texture pool of 2^20 entries), Pokémon Friends (account and add-on calls), DOOM (2016), Clubhouse Games, Street Fighter 30th, Tomb Raider I-III and IV-VI: host or rewriter work, not started.
 - Older versions of games we have in a newer one (Atelier Ryza 1.0.0, Bayonetta 1.0, Metroid Dread 1.0.0, NieR 1.0.2, High On Life 1.0.0, It Takes Two 1.0.2 in peanuts-kits; 16 more in nxnative): the free update is the version our tables were made from.
 - Borderlands: Game of the Year Edition 1.0.2: peanuts-kits and nxnative give `main` build IDs that differ in one digit (`...7868078d...` and `...7860078d...`). Ours is nxnative's, whose author ran the game; no dump here to settle it.
+
+## 2.1.1 (2026-12-30)
+
+Looked at: every branch and every open or closed pull request of the forks of nxnative, peanuts-native, peanuts-kits, nx2android, nx2arm, Ounce2NX, Asterwake and Polar (4,540 repositories, 13,238 commits), and
+of 664 more repositories found by name, topic or code, with their forks (2,782 repositories, 14,467 commits). 236 title IDs in the first group had no profile here and 167 were already explained above.
+
+Taken, untested here: 71 games (`tools/profiles/imported.tsv`, the rows of 2026-12-30), and a newer version of five: The Witcher 3 CE 4.05, LIVE A LIVE 1.0.1, Horizon Chase Turbo 2.6.1, Axiom Verge 1.0.5
+and Taiko Risshiden V DX v196608. Of 14 of the games nobody says they ran them, on any device; their profiles were made from the game's own files: CONERU -DIMENSION GIRL-, Yasha Legends of the Demon Blade, Kemono Teatime, CRYMACHINA, Natsuno-Kanata: Beyond Summer, Noctuary, Dragon Loop, Shady Part of Me, Death end re;Quest Code Z, GIRLS MADE PUDDING, Sixtar Gate: STARTRAIL, Zumba - Galactic Marble Blast, CRYSTAR, Puyo Puyo Tetris 2.
+
+Still out, with what each needs:
+- Kingdoms of Amalur: Re-Reckoning (`0100EF50132BE000`, NamelessSaint8/nxhost 2d0276bd, MIT; played for an hour at 60 fps on a Legion Y700): a reader of its shaders, an aPLib pack inside `main`, and a change of the window pictures' format. The best tested of this list.
+- A Hat in Time (`010056E00853A000`, 081944): a reader of its Zstandard chunks and a vertex rule of the shader chain. Shadows of the Damned (`010037A01F96C000`, 081944): a reader of Unreal Engine 3's compressed packages.
+- Yomawari 1+2 and 3 (`010043D00BA32000`, `01007730185E4000`, 081944): a reader of their shader files.
+- Castle Crashers (`010001300D14A000`, BalkrishanSingh): a rule of the shader translator (`shader_quad_prim_id`). Razion EX (`010032B013CE4000`, BalkrishanSingh): a zlib reader. N++ (`01000D5005974000`, BalkrishanSingh): a computer's OpenGL 3.2.
+- GROOVE COASTER FUTURE PERFORMERS (`01003F80212D8000`, zxhzxhz): three fixes that add code to the game (`CAVES`), a kind of patch this app does not have. Without them it closes at the first save.
+- I am Setsuna (`0100849000BDA000`, CowKillers, MIT; 60 fps on a Galaxy S23): six host patches, and 160 shaders in Unity bundles inside a CRI CPK archive.
+- Phantom Breaker: Battlegrounds Ultimate (`010031101A490000`, zxhzxhz, never run): two shaders in its engine's NRO that no reader here takes.
+- The Long Dark (`01007A700A87C000`, RibhuNoodleBoodle, experimental): a pool and a memory switch of another host. Game Builder Garage (`0100FA5010788000`, abossard): geometry shaders and its own host code.
+- Rocket League 1.0.0 (`01005EE0036EC000`, user99672223): no picture was ever drawn. Toy Story: Retro Roundup! (`0100F98025BC0000`, jsbonsai): a computer's OpenGL 4.5 and a libretro core.
+- Pillars of Eternity (`0100D6200E130000`, Desm0nt, MIT; plays on two Xiaomi): it runs inside the stock Unity player, another way of porting. Baldo (`0100A75005E92000`, CowKillers): its textures break.
+- Heaven Dust (`010059100D928000`, CowKillers): the repository has no licence.
+- Kingdom Come: Deliverance Royal Edition, Monster Hunter Generations Ultimate, GYLT, FNAF: Secret of the Mimic and the demos of Resonance, Frostpunk and Belmont's Curse: host or code changes, or no notes at all.
+- Newer versions not taken: Cyberpunk 2077 v393216 (two modules more, and patches by build), Citizen Sleeper 2 1.2.26 (Unity 6000.3, whose shader layout is not read here), Xenoblade Chronicles 3 3.0.0 (rows by build), Absolum 1.2.1,
+  LOLLIPOP CHAINSAW 1.21.1, Diablo II: Resurrected 1.0.35, DRAGON QUEST BUILDERS 2 1.7.3d, Tape to Tape 1.0.2 and FIFA 18 1.0.7 (another layout or patches by build).

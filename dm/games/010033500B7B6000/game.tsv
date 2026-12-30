@@ -1,0 +1,42 @@
+# Game profile for Darkwood (010033500B7B6000)
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 07f4acc4 (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	010033500B7B6000
+program_id	010033500B7B6000
+
+# ---- App ----
+name	Darkwood
+
+# ---- Versions ----
+build	v327680	1.0.5	main=f70bab0641292e4788e486919957f8b6	subsdk0=b2bfdeddd143de2d821031fe668d097b	sdk=e29be8ad6778527aa248310d0c71a8a5
+package	v327680
+shader_versions	v327680
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	Data/resources.assets.resS
+zip_store	.assets:.dat:.png:.resource:.ress
+
+# ---- Memory ----
+# guess: main sets a heap of at most the pool − 64 MB: a 3328 MB heap region
+mem_reserve	0x100000000
+# guess
+mem_alias	0x10000000
+# main + subsdk0 + sdk total 0x5000000 (80 MiB); default 0x4000000 causes single-shot SetHeapSize > app pool
+mem_used	0x5000000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon
+sys_resource	0x0
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+# Unity 2017.4 triggers bursts of placed-memory give-backs (~192 in 60 s, 707 ms copy+GPU wait); offload unplace() to worker
+pool_giveback	async
+
+# ---- Graphics ----
+# confirmed on first boot: [dm] [nvn] depth mode near=0 (as D3D / Metal)
+depth_mode	zero
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Darkwood shaders

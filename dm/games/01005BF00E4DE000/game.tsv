@@ -1,0 +1,51 @@
+# Rabi-Ribi (Switch, update 1.2.0 = v131072): CreSpirit's 2D engine on NVN, SDK 7.4.0; modules main + subsdk0 (GLSLC) + subsdk1 (movie) + sdk. No game file holds the shaders:
+# main keeps 5 GLSL sources and calls glslcCompile in subsdk0, so the game compiles them with its own GLSLC at run time. The shader tables were split with this repository's
+# shader_split.py from the 24 GLSLC outputs a bootstrap port saved on the device (--glslc-captures).
+# Format: key <TAB> value; several values of one key are separated by spaces; comments must be on their own line
+# 3DECKER-NX: profile of shirai91/nx2android 83fe27cc (KatyushaScarlet, MIT). Not run in this app yet.
+
+# ---- Identity ----
+title_id	01005BF00E4DE000
+program_id	01005BF00E4DE000
+
+# ---- App ----
+name	Rabi-Ribi
+ipa	RabiRibi.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+# the update NSP is v131072; the extracted version dir is v1 (display version 1.2.0 from the control data)
+# 3DECKER-NX: build left out: its author names the update by the folder of the dump, v1: the row below has its number
+# 3DECKER-NX: package left out: its author names the update by the folder of the dump, v1: the row below has its number
+# 3DECKER-NX: shader_versions left out: its author names the update by the folder of the dump, v1: the row below has its number
+
+# ---- Files ----
+modules	main subsdk0 subsdk1 sdk
+romfs_marker	dlc1/stream/bgm61.ogg
+zip_store	.map:.ogg:.otf:.png:.tga:.ttf
+
+# ---- Memory ----
+# the NPDM declares no system resource (META +0x14 = 0): the game uses SetHeapSize (main sets a heap of at most the pool - 64 MB: a 3328 MB heap region)
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+
+# ---- Input ----
+# a 2D platformer played with a controller; no touch or pointer input
+pad_layout	full
+
+# ---- Shader split ----
+shader_groups	/pack/=pack /data/=data /localize/=localize /dlc2/=dlc2 /dlc1/=dlc1 /dlc0/=dlc0 /glslc_capture/=runtime
+shader_note	Rabi-Ribi shaders
+# Run-time GLSLC outputs: a bootstrap port carries DM_GLSLC_CAPTURE in env.txt, boots the game on the device, and port again with --glslc-captures <folder> splits the tables
+# from the 24 outputs it saves (every one translated). See docs/ARCHITECTURE.md, "Games whose shaders are compiled at run time".
+
+# 3DECKER-NX: the update's own number, which the author's notes give
+build	v131072	1.2.0	main=539e6bdf2b1108856106409e48f04c1e	subsdk0=a36dac0e0a5ed3b41482b6bb85625c73	subsdk1=a0492af5b413a8bbdd463a470e8991ba	sdk=e30d2170165e907aba457c79fd83383d
+
+# 3DECKER-NX: the update's own number, which the author's notes give
+package	v131072
+
+# 3DECKER-NX: the update's own number, which the author's notes give
+shader_versions	v131072

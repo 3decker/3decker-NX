@@ -74,6 +74,8 @@ FILES_LEFT = {   # files of other projects this app can do without, and why
     'feral_defaults.tsv': "the author's first graphics settings: the game writes its own", 'ini_defaults.tsv': "the author's first settings: the game writes its own",
     'kt_defaults.tsv': "the author's 60 fps setting: the game keeps its own rate", 'gro_defaults.tsv': "the author's 60 fps setting: the game keeps its own rate",
     'fps_locks.tsv': "the author's frame rate change: the game keeps its own rate", 'vk_prewarm.bin': 'pipelines to build before the first picture: they are built when first drawn',
+    'launcher_theme.json': "the colours of its author's own launcher", 'costumes.inc': "costumes of a mod, added by its author's own app",
+    'runtime_android.c': "code of its author's own app: a mod's costumes and one switch for heavy scenes",
     'vk_delta.tsv': None, 'pc_build.tsv': None, 'INPUT_ASSESSMENT.md': None, 'shader_answers.tsv': None, 'edges.tsv': None}   # None: the author's own bookkeeping, nothing to say
 ANDROID_LEFT = {   # android.tsv's switches of nx2android's own graphics and movie code, which is not ours, and what they are for there
     'DM_FPS_CHOICE': 'a frame rate choice in its menu', 'DM_FRAME_RATE_MENU': 'a frame rate choice in its menu', 'DM_VK_GPL_PREP_MAX': 'how many pipelines it prepares ahead',
@@ -82,6 +84,9 @@ ANDROID_LEFT = {   # android.tsv's switches of nx2android's own graphics and mov
     'DM_MOVIE_ASYNC': 'its movie decoder on a thread', 'DM_MOVIE_EOS_SEPARATE': "the end of a movie, which this app already says after its last picture",
     'DM_MOVIE_EOS_EMPTY': 'the end of a movie, which this app already says after its last picture', 'DM_LAUNCH_PARAMS': "what the collection's first screen would tell the game, its language for one",
     'DM_TOUCH_DOCKED': 'touch while docked',
+    'DM_FPS_PIN': 'its frame pacing', 'DM_ADAPTIVE_FPS': 'its frame pacing', 'DM_ANDROID_DEFER_REPORTS': 'when it writes its log',
+    'DM_LANG': "the game's language: the player's own choice here",
+    'DM_PIN_REPLAY': 'which cores its drawing runs on', 'DM_VK_X_NOPRERESET': 'speed of its command buffers', 'DM_VK_PCACHE_DEFER': 'when it writes its pipeline cache',
 }
 ANDROID_ROWS = {'pacing': 'its frame pacing', 'data_bundles': 'how it splits the installed files', 'romfs_packs': 'how it splits the installed files'}
 EMPTY_LEFT = {'geo_pairs.tsv', 'mesh_pairs.tsv', 'shader_pso_pairs.tsv'}   # tables no tool here reads, left out only when they have no rows
@@ -178,7 +183,7 @@ def android(text):
 
 def game_tsv(r, text, commit, said=()):
     """The profile as this app takes it. The author's lines stay; what is left out or changed is said in a comment"""
-    text = re.sub(r', survey (?:[A-Z]:\\\S+|PATH_REMOVED)', '', text.replace('packer/', 'dm/gfx/tools/')).replace('\u00e2\u201e\u00a2', '\u2122')   # the author's own folder, and a trade mark sign read in the wrong encoding
+    text = re.sub(r', (?:survey|from) (?:/home/\S+|[A-Z]:\\\S+|\.\.\\\S+|<NSP folder>\S+|PATH_REMOVED)', '', text.replace('packer/', 'dm/gfx/tools/')).replace('\u00e2\u201e\u00a2', '\u2122')   # the author's own folder, and a trade mark sign read in the wrong encoding
     repo, licence = origin(r)[:2]
     lines, unity = text.rstrip('\n').split('\n'), 'Unity' in r['engine']
     head = [f"# 3DECKER-NX: profile of {repo} {commit} ({r['authors']}, {licence}). Not run in this app yet."]
@@ -241,6 +246,8 @@ def note(r, text, commit):
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's: {r['ran']}."]
     elif kind(r) in OWN:
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's, on {OWN[kind(r)]}: {r['ran']}."]
+    elif r['ran'].startswith('none: '):
+        out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. **Nobody says they ran the game with it, on any device:** {r['ran'][6:]}."]
     else:
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. **It has never run on Android, in any app:** the runs below are its author's, {r['ran'] if r['ran'].startswith('on ') else 'on ' + MAC[kind(r)] + ': ' + r['ran']}."]
     out.append('>')
@@ -303,7 +310,7 @@ def files(clone, rev, r):
     else: paths = [f'{root}/profile', f'{root}/shaders'] if kind(r) == 'kits' else [f'{root}/game.tsv']
     commit = git(clone, 'log', '-1', '--format=%h', '--abbrev=8', rev, '--', *paths).decode().strip()
     new, unknown, said, cut = {}, [], [], {row for _, row, _ in changes(r['id'], 'left')}
-    text = next(lf(d).decode('utf-8') for n, d in have.items() if n.rsplit('/', 1)[-1] == 'game.tsv')
+    text = next(lf(d).decode('utf-8-sig') for n, d in have.items() if n.rsplit('/', 1)[-1] == 'game.tsv')
     partial = any(tuple(l.split('\t')[:2]) in PARTIAL for l in text.splitlines())
     for name, data in have.items():
         base = name.rsplit('/', 1)[-1]
@@ -311,7 +318,7 @@ def files(clone, rev, r):
         if name.startswith('cheats/'): continue
         if base.endswith('.gz'): base, data = base[:-3], gzip.decompress(data)
         if base in cut: print(f"{r['id']}: {base} left out")
-        elif base in ('game.tsv', 'README.md') or base in TABLES: new[base] = lf(data).decode('utf-8')
+        elif base in ('game.tsv', 'README.md') or base in TABLES: new[base] = lf(data).decode('utf-8-sig')
         elif base == 'patches.py' and (folder(r) / 'patches.py').is_file(): print(f"{r['id']}: patches.py: the one here, already read, stays")
         elif base == 'patches.py' and (folder(r) / 'patches.tsv').is_file(): print(f"{r['id']}: patches.py left out, patches.tsv here stands for it")
         elif base == 'android.tsv' and kind(r) in APPS:   # that app's launcher card
@@ -320,7 +327,7 @@ def files(clone, rev, r):
         elif base in FILES_LEFT: pass
         elif base in EMPTY_LEFT and empty(lf(data).decode('utf-8')): pass
         elif base not in LEFT: unknown.append(name)
-    if bare(r) and not opengl(r): new = {n: t for n, t in new.items() if n in ('game.tsv', 'README.md', 'pso_manifest.tsv', 'smoke.tsv', 'patches.tsv') or kind(r) == 'nxnative'}   # pairs and facts without their map
+    if bare(r) and not opengl(r): new = {n: t for n, t in new.items() if n in ('game.tsv', 'README.md', 'pso_manifest.tsv', 'smoke.tsv', 'patches.tsv') or (kind(r) == 'nxnative' and 'shader_map.tsv' not in cut)}   # pairs and facts without their map
     if unknown: raise SystemExit(f"{r['id']}: files this tool does not know: {' '.join(unknown)}")
     if 'README.md' not in new: new['README.md'] = f"# {value(new['game.tsv'], 'name')} (`{r['id']}`)\n\nThe profile came with no notes of its own.\n"
     if value(new['game.tsv'], 'guest_vulkan'):   # the game brings its own SPIR-V: the kit's shader tables are headers alone, and Prepare splits nothing

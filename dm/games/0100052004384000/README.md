@@ -2,8 +2,10 @@
 
 > **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100052004384000) (dbc26c7f, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: seven and a half minutes in Eribu, 60 fps; on an iPhone too.
 >
-> - Only the update 1.0.3 (`v131072`) is accepted.
+> - Only the updates 1.0.3 (`v131072`) and 1.0.5 (`v262144`) are accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
+
+> **3decker-NX, 2026-12-30:** also takes 1.0.5 (`v262144`), its build from [rohitkug/nxnative](https://github.com/rohitkug/nxnative/tree/07ea7eac) (MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.3 stays as it is, with nothing to prepare again.
 
 Update 1.0.3 (v131072), SDK 4.4.0. MonoGame for the Switch: MonoGame's and the game's C# compiled to C++ by Sickhead's BRUTE into `main` (the build path `E:\Projects\AxiomVerge\Brute\Switch\bin\NX64\Release`). Sound goes through the SDK's audio renderer (`nn::audio`, no FMOD), on NVN. Modules `main` and `sdk` only. `sdk` is the same build as Mario + Rabbids Kingdom Battle's ([010067300059A000](../010067300059A000/README.md)). Brought up on the Mac with no host change. The iPhone and iPad needed two host changes that apply to every game ([iPhone and iPad](#iphone-and-ipad)).
 

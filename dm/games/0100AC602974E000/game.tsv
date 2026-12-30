@@ -1,0 +1,42 @@
+# Game profile of TANUKI: Pon's Summer (0100AC602974E000), base game v0 (1.0.28494.20.29), Unity 6000.3.14f1 IL2CPP with FMOD, SDK 21.4.7, NVN.
+# Format: see dm/games/README.md; bring-up and measurements in README.md beside this file.
+# 3DECKER-NX: profile of seedds/nxnative 35ad6782 (BalkrishanSingh, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	0100AC602974E000
+program_id	0100AC602974E000
+
+# ---- App ----
+name	TANUKI: Pon's Summer
+ipa	TanukiPonsSummer.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v0	1.0.28494.20.29	main=dcbcc748362529f07cc06b69a654d6e3	subsdk0=92a5f1a1e8d50e4d05b2212f564bf226	sdk=ab3835b2a37b1916e296f27e82dd4e36
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+# load order as on Horizon: main, subsdk*, sdk (subsdk0 = NintendoSDK_movie)
+modules	main subsdk0 sdk
+romfs_marker	Data/globalgamemanagers
+zip_store	.bundle:.dat:.resource:.ress
+
+# ---- Memory ----
+# the NPDM declares 16 MB of system resource (virtual address memory) and main never sets a heap: a 5 GB block with a 4.375 GB alias region, where the game maps its memory itself
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+
+# 3DECKER-NX: fps_target left out: nxnative's rule for Unity's frame limit (unity_fps.py) is not in this app
+
+# ---- Graphics ----
+# The game calls nvnDeviceSetDepthMode with near = 0: the pipeline bases made before it runs use the main0_z entries
+depth_mode	zero
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	TANUKI: Pon's Summer shaders

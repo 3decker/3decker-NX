@@ -1,6 +1,8 @@
 # LIVE A LIVE (`0100C29017106000`)
 
 > **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3550, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
+
+> **3decker-NX, 2026-12-30:** also takes 1.0.1 (`v65536`), its build from [081944/peanuts-native](https://github.com/081944/peanuts-native/tree/633fb90b) (GPL-3.0-or-later), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.0 stays as it is, with nothing to prepare again.
 <!-- games table row: sdk=12.3.2 | engine=Unreal Engine 4 -->
 
 ## Status

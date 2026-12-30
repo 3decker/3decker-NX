@@ -1,0 +1,38 @@
+# Angel at Dusk 2.08 (v131072), DxLib, Nintendo SDK 18.3.2, NVN.
+# No game-specific rewriter cuts or host overrides.
+# 3DECKER-NX: profile of seedds/nxnative a539a1a0 (BalkrishanSingh, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	010036C01F8D8000
+program_id	010036C01F8D8000
+
+# ---- App ----
+name	Angel at Dusk
+ipa	AngelAtDusk.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v131072	2.08	main=f1ac325a352a475d874a6afaf0835055	subsdk0=7b324425378e10cf513a280b6461c190	subsdk1=14765b1d77b12d8654ea87a61c65e2b1	sdk=f118ae1c2e7728471aaf1a0d58484968
+package	v131072
+shader_versions	v131072
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 subsdk1 sdk
+romfs_marker	data_02_dusk/map/map_dusk_conq_09.png
+zip_store	.bmp:.dat:.dds:.dft:.ogg:.png:.ttf
+
+# ---- Memory ----
+# main sets a heap of at most the pool − 64 MB: a 3328 MB heap region
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# The NPDM declares no system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon.
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/glslc_capture/=runtime
+shader_note	Angel at Dusk shaders
+# 3DECKER-NX: from the author's notes
+glslc_outputs	23

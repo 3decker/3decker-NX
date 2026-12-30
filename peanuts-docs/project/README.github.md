@@ -32,7 +32,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 17 higher than this table's, because 17 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1067 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 17 higher than this table's, because 17 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -70,9 +70,11 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Aeterna Noctis | `0100EB60159E4000` | 3.2.000 | No |  |
 | AI: THE SOMNIUM FILES | `010089B00D09C000` | 1.0.1 | No |  |
 | AI: THE SOMNIUM FILES - nirvanA Initiative | `0100713016CCC000` | 1.0.2 | No |  |
+| Akai Katana Shin | `0100BE6017C7A000` | 1.0.1 | No |  |
 | Alan Wake Remastered | `0100623017A58000` | 1.0.1 | No |  |
 | Alba | `01007FB013B10000` | 1.2.3, 1.0.1 | No |  |
 | Alien: Isolation | `010075D00E8BA000` | 1.1 | No |  |
+| Angel at Dusk | `010036C01F8D8000` | 2.08 | No |  |
 | Animal Crossing: New Horizons | `01006F8002326000` | 3.0.3 | Yes |  |
 | ANONYMOUS;CODE | `0100A9B0187CA000` | 1.2.0 | No |  |
 | Another Code: Recollection | `0100CB9018F5A000` | 1.0.0 | No |  |
@@ -91,6 +93,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag | `010044700DEB0000` | 1.0.0 | No |  |
 | Assassin’s Creed® The Ezio Collection | `0100670014482000` | 1.3 | No |  |
 | ASTLIBRA Revision | `0100F8D01A06E000` | 1.1.0 | No | <a href="https://github.com/ydorb-design"><img src="https://img.shields.io/badge/ydorb--design-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="ydorb-design"></a> |
+| ASTLIBRA Revision GAIDEN | `010052A01E9C0000` | 1.0.6 | No |  |
 | Astral Chain | `01007300020FA000` | 1.0.1 | No |  |
 | ASTRONEER | `0100E63013E60000` | 1.45.1.0 | No |  |
 | Atari 50: The Anniversary Celebration | `010099801870E000` | 1.0.11 | No |  |
@@ -110,9 +113,10 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Atelier Yumia: The Alchemist of Memories & the Envisioned Land | `0100544020572000` | 1.7.0 | No |  |
 | Atelier Yumia: The Alchemist of Memories & the Envisioned Land (Japanese version) | `010054A020574000` | 1.0.1 | No |  |
 | Avatar Legends™: The Fighting Game | `0100CBB027BA4000` | 1.0.5 | No |  |
-| Axiom Verge | `0100052004384000` | 1.0.3 | No |  |
+| Axiom Verge | `0100052004384000` | 1.0.3, 1.0.5 | No |  |
 | Baba Is You | `01002CD00A51C000` | 1.0.12 | No |  |
 | Bad North | `0100E98006F22000` | 2.00 | No |  |
+| BAKERU | `01007CD01FAE0000` | 1.0.2.1 | No |  |
 | Balatro | `0100CD801CE5E000` | 1.1.3 | No |  |
 | BALL x PIT | `010086A022444000` | 1.293, 1.308 | No | <a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
 | Bastion | `010038600B27E000` | 1.0.0 | No |  |
@@ -132,6 +136,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | BEYBLADE X EVOBATTLE | `0100D9702286C000` | 1.1.6 | No |  |
 | Beyond Blue | `0100DBC012C9E000` | v0 | No |  |
 | Big Brain Academy: Brain vs. Brain | `0100620012D6E000` | 1.2.0 | No |  |
+| Big Buck Hunter: Ultimate Trophy | `0100DC802164A000` | 0.1.2 | No |  |
 | Biomutant | `01004BA017CD6000` | 1.0.2 | No |  |
 | BioShock 2 Remastered | `01002620102C6000` | 1.0.2 | No |  |
 | BioShock Infinite: The Complete Edition | `0100D560102C8000` | 1.0.1 | No |  |
@@ -143,6 +148,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Blasphemous | `0100698009C6E000` | 1.0.8 | No |  |
 | Blasphemous 2 | `010040801A4C8000` | 1.0.8 | No |  |
 | BLAZBLUE CENTRALFICTION Special Edition | `0100EE800C93E000` | 1.0.1 | No |  |
+| BlazBlue Entropy Effect X | `01003DA0254A4000` | ~ion20250925.26 | No |  |
 | BlazBlue: Cross Tag Battle | `010090F00A76A000` | 2.0.2 | No |  |
 | Bloodstained: Curse of the Moon | `01004B800AF5A000` | 1.1.1 | No |  |
 | Bloodstained: Curse of the Moon 2 | `01004680124E6000` | 1.3.2 | No |  |
@@ -185,6 +191,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Cave Story+ | `0100B7D0022EE000` | 1.3 | No |  |
 | Celeste | `01002B30028F6000` | 1.3.0.0, 1.4.1.1 | No |  |
 | Chained Echoes | `0100C510166F0000` | 1.41 | Yes |  |
+| Chants Of Sennaar | `0100543019CB0000` | 1.0.3 | No |  |
 | Chicory: A Colorful Tale | `0100DEC01622A000` | 1.0.4 | No |  |
 | Child of Light Ultimate Edition + Valiant Hearts: The Great War | `01006C70146A2000` | 1.0 | No |  |
 | CHRONO CROSS: THE RADICAL DREAMERS EDITION | `0100AC20128AC000` | 1.0.3 | No |  |
@@ -193,10 +200,12 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Citizen Sleeper | `0100A650179CA000` | 1.4.9 | No |  |
 | Citizen Sleeper 2: Starward Vector | `0100B4001F81C000` | 1.1.14 | No |  |
 | CloverPit | `0100ABA02501A000` | 1.4.2 | No |  |
+| CONERU -DIMENSION GIRL- | `010008A021BF4000` | 1.6.0 | No |  |
 | Constance | `010030B01DC52000` | 1.1.2.18259 | No |  |
 | Contra Anniversary Collection | `0100DCA00DA7E000` | 1.1.1 | No |  |
 | Contra: Operation Galuga | `0100CF401A98E000` | 1.0.2 | No |  |
 | Core Keeper | `010070201D1BA000` | 1.3.0.5 | No |  |
+| Cosmo Dreamer | `01008A301952C000` | 1.0.1 | No |  |
 | COTTON Fantasy | `0100F67016E1E000` | 1.00 | No |  |
 | Cotton Reboot High Tension! | `010050001F7E4000` | 1.0.6 | No |  |
 | Cotton Reboot! | `01005E8013CD8000` | 1.0.2 | No |  |
@@ -208,9 +217,11 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | CRISIS CORE –FINAL FANTASY VII– REUNION | `01004BC0166CC000` | 1.0.0, 1.0.4 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | CrossCode | `01003D90058FC000` | 1.0.19 | No |  |
 | Cruis'n Blast | `0100B41013C82000` | 1.07 | No |  |
+| CRYMACHINA | `01001AD01ABE8000` | 1.2.0 | No |  |
 | Crysis 2 Remastered | `0100582010AE0000` | 1.3.0 | No |  |
 | Crysis 3 Remastered | `0100CD3010AE2000` | 1.3.0 | No |  |
 | Crysis Remastered | `0100E66010ADE000` | 1.8.0 | No |  |
+| CRYSTAR | `0100E7B016778000` | 1.0.2 | No |  |
 | Cubic Cosmos | `01000500296CA000` | 1.3 | No |  |
 | Cult of the Lamb | `01002E7016C46000` | 1.5.28 | Yes | <a href="https://github.com/bryan-era24"><img src="https://img.shields.io/badge/bryan--era24-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="bryan-era24"></a> |
 | Cultist Simulator: Initiate Edition | `01006F40119B6000` | 1.0 | No |  |
@@ -235,9 +246,11 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Darksiders II Deathinitive Edition | `010071800BA98000` | 1.0.0 | No |  |
 | Darksiders III | `0100F8F014190000` | 1.0.1 | No |  |
 | Darksiders Warmastered Edition | `0100E1400BA96000` | 1.0.0 | No |  |
+| Darkwood | `010033500B7B6000` | 1.0.5 | No |  |
 | DAVE THE DIVER | `010097F018538000` | 1.0.6.1267 | Yes |  |
 | Dead Cells | `0100646009FBE000` | 1.25.0 | No | <a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
 | DEAD OR ALIVE Xtreme 3 Scarlet | `01009CC00C97C000` | 1.0.6 | No | <a href="https://github.com/marojiro"><img src="https://img.shields.io/badge/marojiro-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="marojiro"></a> |
+| Death end re;Quest Code Z | `0100B4D023D4C000` | 1.0.0 | No |  |
 | Death's Door | `0100B31015AF8000` | 1.1.6a | No |  |
 | Deathsmiles I・II | `01009120119B4000` | 1.0.5 | No |  |
 | Deep Rock Galactic: Survivor | `01003EC027CC8000` | 1.0.3 | No |  |
@@ -258,10 +271,12 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Disgaea 7: Vows of the Virtueless | `01008D501A326000` | 1.3.1 | No |  |
 | Disney Dreamlight Valley | `0100D39012C1A000` | 1.25.3 | Yes |  |
 | Disney Epic Mickey: Rebrushed | `0100DA201EBF8000` | 1.0.4 | No |  |
+| Disney Illusion Island | `0100FA401961E000` | 1.3.1 | No |  |
 | Dispatch | `01008BA02525A000` | 1.0.19657 | No | <a href="https://github.com/delusional-png"><img src="https://img.shields.io/badge/delusional--png-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="delusional-png"></a> |
 | Divinity: Original Sin 2 - Definitive Edition | `010027400CDC6000` | 1.0.12 | No |  |
 | Dog Man: Mission Impawsible | `0100D90020486000` | v327680 | No |  |
 | Dome Keeper | `0100316025376000` | 1.0.1 | No |  |
+| Don't Starve | `0100751007ADA000` | 1.0.10 | No |  |
 | Donkey Kong Country Returns HD | `01009D901BC56000` | 1.1.0 | No | <a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |
 | Donkey Kong Country: Tropical Freeze | `0100C1F0051B6000` | 1.0.2 | Yes | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | DOOM 3 | `010029D00E740000` | 1.0.5 | No |  |
@@ -274,10 +289,12 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Double Dragon Revive | `01006AE02236C000` | 1.0.0, N1.10 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | Downwell | `010093D00C726000` | 1.0.2 | No |  |
 | Dr Kawashima's Brain Training for Nintendo Switch (Korea) | `010062200D392000` | 1.0.0 | No |  |
+| Dr Kawashima’s Brain Training for Nintendo Switch | `0100ED000D390000` | 1.2.0 | No |  |
 | DRAGON BALL FIGHTERZ | `0100A250097F0000` | 1.0.0, 1.33 | No | <a href="https://github.com/dnyan007"><img src="https://img.shields.io/badge/dnyan007-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dnyan007"></a> |
 | DRAGON BALL XENOVERSE 2 FOR NINTENDO SWITCH | `010078D000F88000` | 1.26.01, 1.27.00 | No |  |
 | DRAGON BALL Z: KAKAROT + A NEW POWER AWAKENS SET | `010051C0134F8000` | 1.70 | No |  |
 | DRAGON BALL: Sparking! ZERO | `010035F022078000` | 1.0.0, 2.0.76 | Yes | <a href="https://github.com/dnyan007"><img src="https://img.shields.io/badge/dnyan007-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dnyan007"></a> |
+| Dragon Loop | `010076202629E000` | 1.0.2 | No |  |
 | DRAGON QUEST BUILDERS 2 | `010042000A986000` | 1.7.3d | Yes |  |
 | Dragon Quest Builders 2 | `01001C500E72E000` | 1.7.3 | No |  |
 | DRAGON QUEST I & II HD-2D Remake | `0100D7C01F254000` | 1.0.2 | No | <a href="https://github.com/KylerN45"><img src="https://img.shields.io/badge/KylerN45-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="KylerN45"></a><br><a href="https://github.com/giftederic"><img src="https://img.shields.io/badge/giftederic-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="giftederic"></a> |
@@ -305,15 +322,18 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | ENDER MAGNOLIA: Bloom in the Mist | `0100EF901E552000` | 1.1.1 | No |  |
 | Endless Ocean Luminous | `010067B017588000` | 1.0.0 | No |  |
 | Enter the Gungeon | `01009D60076F6000` | 2.1.92 | No |  |
+| ESCHATOS | `0100D11013E6A000` | 1.0.0 | No |  |
 | ESP Ra.De. Ψ | `0100F9600E746000` | 1.4.1 | No |  |
 | Eternal Palace Sakura | `0100BC402704C000` | 1.0.1 | No |  |
 | Europa | `0100C8E01DD16000` | 1.4.0 | No |  |
+| Everybody 1-2-Switch! | `01006F900BF8E000` | 1.0.1 | No |  |
 | Exit the Gungeon | `0100DD30110CC000` | 2.1.3 | No |  |
 | Factorio | `01004200189F4000` | 2.0.76, 2.0.77 | No |  |
 | FANTASIAN Neo Dimension | `01001BB01E8E2000` | 1.0.0, 1.0.2 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | FANTASY LIFE i: The Girl Who Steals Time | `0100755017EE0000` | 1.5.0, 2.2.0 | Yes | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | Farming Simulator 26: Nintendo Switch Edition | `0100D440269E8000` | 1.0.1.0 | No |  |
 | FAST RMX | `01009510001CA000` | 1.0 | No |  |
+| FATAL FRAME: Maiden of Black Water | `010082F015576000` | 1.0.5 | No |  |
 | Fate/EXTELLA | `010053E002EA2000` | 1.0.0 | No |  |
 | Fate/hollow ataraxia REMASTERED | `010070E022546000` | 1.0.2 b723 | No |  |
 | Fate/Samurai Remnant | `01003AE01AA76000` | 1.3.2 | No |  |
@@ -355,7 +375,9 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Game Boy – Nintendo Classics | `0100C62011050000` | 3.1.0 | No |  |
 | Game Boy Advance – Nintendo Classics | `010012F017576000` | 3.2.0 | No |  |
 | Gas Guzzlers Extreme | `0100366013DA8000` | 1.8.0.210801, 1.8.0.210919 | No |  |
+| Ghost Song | `010096801809A000` | 1.2.12b | No |  |
 | Ghost Trick: Phantom Detective | `010029B018432000` | 1.0.0 | No |  |
+| GIRLS MADE PUDDING | `0100D11022B68000` | 1.3.0 | No |  |
 | GIRLS und PANZER Dream Tank Match DX | `01006DD00CC96000` | 1.0.1 | No |  |
 | Gloomhaven | `010035E0184E2000` | 1.0.7.0 | No |  |
 | GOD EATER 3 | `01001C700873E000` | 2.5.1, 2.1.0 | No |  |
@@ -369,6 +391,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | GRANDIA II HD Remaster | `0100E0600BBC8002` | 1.01.19 | No |  |
 | Graveyard Keeper | `0100B6800B5C8000` | 1.0.0.4633 | No |  |
 | Graveyard Keeper 2 | `0100005027A18000` | 1.0.4, 1.0.5 | No |  |
+| Graze Counter GM | `0100D700189C0000` | 1.0.2 | No |  |
 | Green Hell | `0100453012FEA000` | 1.0 | No |  |
 | GRID Autosport | `0100DC800A602000` | 1.10.1_70328 | No |  |
 | GRIME | `0100F300169B6000` | 1.3.9 | No |  |
@@ -376,8 +399,11 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | GrimGrimoire OnceMore | `0100189018E56000` | 1.0.0 | No | <a href="https://github.com/ydorb-design"><img src="https://img.shields.io/badge/ydorb--design-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="ydorb-design"></a> |
 | Grindstone | `0100538012496000` | 1.1.35, 1.1.36 | No |  |
 | GRIS | `0100E1700C31C000` | 2.0.1 | No |  |
+| GROOVE COASTER WAI WAI PARTY!!!! | `0100EB500D92E000` | 1.0.22 | No |  |
 | Guilty Gear Strive | `0100AB401F136000` | 1.08 | No |  |
 | GUNDAM BREAKER 4 | `010025C0145D4000` | v0 | No |  |
+| GUNDAM BREAKER 4 | `010093E01CEFE000` | 1.12.0 | No |  |
+| Guns Gore and Cannoli 2 | `01006D4003BCE000` | 1.0.0 | No |  |
 | Hades | `0100535012974000` | 1.0.38233 | Yes |  |
 | Hades II | `0100A00019DE0000` | 0.0.126424, 1.0.141667 | Yes |  |
 | Hand of Fate 2 | `01003620068EA000` | 1.0.5 | No |  |
@@ -388,15 +414,18 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Hatsune Miku: Project DIVA Mega Mix | `01001CC00FA1A000` | 1.0.6 | No |  |
 | Hauntii | `0100BB801B79C000` | 1.0.1 | No |  |
 | Haven | `0100E2600DBAA000` | v0 | No |  |
+| Hazelnut Hex | `01000CA019236000` | 1.1.0 | No |  |
 | Hellblade: Senua's Sacrifice | `010044500CF8E000` | 1.1.0 | No |  |
 | Hello Kitty Party Land | `01001340271EC000` | 1.0.2 | No |  |
+| Hermitage: Strange Case Files | `01008D10115C2000` | 1.0.0 | No |  |
 | High On Life | `0100C1101EE5A000` | 1.0.5 | No |  |
 | Hitman: Absolution | `010037C022390000` | 1.4_107768 | No |  |
 | Hogwarts Legacy | `0100F7E00C70E000` | 1.0.5 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | Hollow Knight | `0100633007D48000` | 1.5.12620 | No | <a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
 | Hollow Knight: Silksong | `010013C00E930000` | 1.0.30000, 1.0.30000b, 1.1.33182, 1.1.33404 | No | <a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
+| Honogurashi no Niwa (Village in the Shade, Japan) | `01001BA027DD8000` | 1.2.0 | No |  |
 | Horizon Chase 2 | `0100001019F6E000` | 1.6.9 | No |  |
-| Horizon Chase Turbo | `01009EA00B714000` | 2.1 | No |  |
+| Horizon Chase Turbo | `01009EA00B714000` | 2.1, 2.6.1 | No |  |
 | HOT WHEELS UNLEASHED 2 - Turbocharged | `01001BE01908C000` | 1.0.9 | No |  |
 | Hotline Miami | `0100D0E00E51E001` | 2.03 | No |  |
 | Hotline Miami 2: Wrong Number | `0100D0E00E51E002` | 2.03 | No |  |
@@ -404,6 +433,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Hyperdimension Neptunia Unlimited | `01005A901EE3E000` | 1.03 | No |  |
 | Hyrule Warriors: Age of Calamity | `01002B00111A2000` | 1.3.0, 1.4.1 | No |  |
 | Hyrule Warriors: Definitive Edition | `0100AE00096EA000` | 1.0.1 | No |  |
+| I am an Air Traffic Controller AIRPORT HERO Centrair 20TH ANNIVERSARY | `01004D8020468000` | 1.0.7 | No |  |
 | ibb & obb | `0100E09009600000` | 1.0.0 | No |  |
 | Iconoclasts | `0100BC60099FE000` | 1.15p | No | <a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
 | Ikaruga | `01009F20086A0000` | 1.0.2 | No |  |
@@ -428,8 +458,11 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Katamari Damacy REROLL | `0100D7000C2C6000` | 1.2 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | Katana ZERO | `010029600D56A000` | 1.0.5 | No |  |
 | KEMONO FRIENDS PICROSS | `01004B100BDA2000` | 1.0.0 | No |  |
+| Kemono Teatime | `010010701FB5E000` | 1.0.2 | No |  |
 | Kentucky Route Zero: TV Edition | `0100327005C94000` | 1.0.4 | No |  |
+| Kill la Kill The Game - IF | `0100A3F00C536000` | 1.0.0 | No |  |
 | Killer Queen Black | `0100F2900B3E2000` | 1.67 | No |  |
+| Killing Time: Resurrected | `010065001E400000` | 1.1.0 | No |  |
 | King of Tokyo | `0100204021538000` | 1.1.5 | No |  |
 | Kingdom Hearts Birth by Sleep Final Mix | `010090C022978004` | 1.0.0 | No |  |
 | Kingdom Hearts Final Mix | `010090C022978001` | 1.0.0 | No |  |
@@ -441,6 +474,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Kirby Star Allies | `01007E3006DDA000` | 4.0.0a | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
 | Kirby's Dream Buffet | `0100A8E016236000` | 1.0.0 | No |  |
 | Kirby's Return to Dream Land Deluxe | `01006B601380E000` | 1.0.0 | Yes | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
+| Kizuna AI - Touch the Beat! | `0100BF2019B98000` | 1.0.3 | No |  |
 | Kubits Gallery | `0100D5701E874000` | 1.1.0 | No |  |
 | Kynseed | `0100783020A1A000` | 1.0.0.55 | No |  |
 | L.A. Noire | `0100830004FB6000` | 1.2 | No |  |
@@ -464,11 +498,12 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Life is Strange Remastered | `0100DC301186A000` | 1.0.0, 1.0.1 | No |  |
 | Life is Strange: Before the Storm Remastered | `010008501186E000` | 1.0 | No |  |
 | Life is Strange: Double Exposure | `0100B2301F4A8000` | 1.0.3 | No |  |
+| Like Dreamer | `01003CA01952E000` | 1.0.0 | No |  |
 | LIMBO | `01009C8009026000` | 1.0.3 | No |  |
 | Little Nightmares | `01002FC00412C000` | 1.0.4 | No |  |
 | Little Nightmares II | `010097100EDD6000` | 1.4 | No |  |
 | Little Nightmares III | `010066101A55A000` | 1.2.1, 1.2.2 | No |  |
-| LIVE A LIVE | `0100C29017106000` | 1.0.0 | No |  |
+| LIVE A LIVE | `0100C29017106000` | 1.0.0, 1.0.1 | No |  |
 | Live A Live | `0100CF801776C000` | 1.0.1 | No |  |
 | Logic Pic | `0100ADE018E72000` | 1.1 | No |  |
 | LOLLIPOP CHAINSAW RePOP | `0100DD301A686000` | 1.0.0 | No |  |
@@ -479,10 +514,14 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Luigi's Mansion 2 HD | `010048701995E000` | 1.0.0 | No |  |
 | Luigi's Mansion 3 | `0100DCA0064A6000` | 1.4.0 | No |  |
 | LUNARiA -Virtualized Moonchild- | `010020901D47E000` | 1.0.0 | No |  |
+| Lyrica | `010008000C8F6000` | 1.4.0 | No |  |
+| Lyrica2 Stars align | `0100A9C0134DE000` | 1.4.0 | No |  |
+| Maestro | `0100E1C0252F8000` | 1.0.4 | No |  |
 | Magical Girl Witch Trials | `01006C5027060000` | 2.0.1b | No |  |
 | Maid of Salvation | `01002AA026586000` | 1.1.3 | No |  |
 | Manual Samuel | `0100748009A28000` | 1.0.0 | No |  |
 | Mario & Luigi: Brothership | `01006D0017F7A000` | 1.0.1 | Yes | <a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |
+| Mario & Sonic at the Olympic Games Tokyo 2020 | `010003000E146000` | 1.0.1 | No |  |
 | Mario + Rabbids Kingdom Battle | `010067300059A000` | 1.9.589692 | No | <a href="https://github.com/jhuerta27"><img src="https://img.shields.io/badge/jhuerta27-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="jhuerta27"></a> |
 | Mario + Rabbids® Sparks of Hope | `0100317013770000` | 1.6.2225577 | No |  |
 | Mario + Rabbids® Sparks of Hope | `0100FC60185AE000` | 1.6.2 | No |  |
@@ -508,6 +547,8 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | METAL GEAR SOLID - Master Collection Version | `0100C1301A9C2000` | 3.0.0 | No |  |
 | METAL GEAR SOLID 2: Sons of Liberty - Master Collection Version | `0100A4301AA0C000` | 2.1.0 | No |  |
 | METAL GEAR SOLID 4: Guns of the Patriots | `0100D0B01C4F4002` | v0, 1.4.1 | No |  |
+| Metal Slug Tactics | `0100BE6015772000` | 1.0.4 | No |  |
+| Metallic Child | `01009DE014D6E000` | 1.3.0.10 | No |  |
 | Metro 2033 Redux | `0100D4900E82C000` | 1.0.0 | No |  |
 | Metroid Dread | `010093801237C000` | 2.1.0 | Yes |  |
 | Metroid Prime 4: Beyond | `010019A01E2F2000` | 1.1.0 | No |  |
@@ -529,6 +570,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | MOBILE SUIT GUNDAM SEED BATTLE DESTINY REMASTERED | `010093C01F256000` | 1.0.0 | No |  |
 | Monster Boy and the Cursed Kingdom | `01006F7001D10000` | 1.0.5 | No |  |
 | Monster Hunter Rise | `0100B04011742000` | 16.0.2 | No | <a href="https://github.com/bombastompa"><img src="https://img.shields.io/badge/bombastompa-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="bombastompa"></a><br><a href="https://github.com/stiben7"><img src="https://img.shields.io/badge/stiben7-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="stiben7"></a> |
+| Monster Hunter Stories | `010069301B1D4000` | 1.2.2 | No |  |
 | Monster Hunter Stories 2: Wings of Ruin | `0100E21011446000` | 1.5.2, 1.6.1 | No | <a href="https://github.com/Alliance-Sky"><img src="https://img.shields.io/badge/Alliance--Sky-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Alliance-Sky"></a> |
 | Monster Sanctuary | `0100A0F00DA68000` | 2.1.0 | Yes |  |
 | Monster Train 2 | `010051701FB46000` | 1.1.1 | No |  |
@@ -563,6 +605,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release) | `0100D010190A8000` | 1.70, 1.7.1 | No |  |
 | NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Japanese release) | `0100FA10190A0000` | 1.70, 1.7.1 | No |  |
 | NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (US release) | `0100D2D0190A4000` | 1.70, 1.7.1 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
+| Natsuno-Kanata: Beyond Summer | `010032C01C4C0000` | 1.0.6 | No |  |
 | NBA 2K26 | `0100CBF022E18000` | 1.03, 1.10 | No |  |
 | Need For Speed™ Hot Pursuit Remastered | `010029B0118E8000` | 1.0.3 | No |  |
 | NEEDY STREAMER OVERLOAD | `0100918018510000` | 1.4.0 | No |  |
@@ -590,6 +633,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | No Man's Sky | `0100853015E86000` | 7.10.0 | No |  |
 | No More Heroes 3 | `01007C600EB42000` | 1.1.1 | No |  |
 | NOBUNAGA'S AMBITION: Awakening (Asian version) | `01007AB012872000` | 1.0.1 | No |  |
+| Noctuary | `01003A10208FA000` | 1.4.1 | No |  |
 | NONO ADVENTURE | `0100DC201AB0C000` | 1.0 | No |  |
 | Nonogram Minimal | `0100530012364000` | 1.0.1 | No |  |
 | Nonograms Prophecy | `0100FF500E738000` | 1.0.1 | No |  |
@@ -600,6 +644,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | OCTOPATH TRAVELER II | `0100A3501946E000` | 1.1.1 | No | <a href="https://github.com/zelkibuilds"><img src="https://img.shields.io/badge/zelkibuilds-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zelkibuilds"></a> |
 | Ōkami HD | `0100276009872000` | 1.0.0 | No | <a href="https://github.com/darth0n3"><img src="https://img.shields.io/badge/darth0n3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="darth0n3"></a> |
 | OlliOlli World | `0100C5D01128E000` | 1.3.1b | No |  |
+| OMORI | `010014E017B14000` | 1.0.4 | No |  |
 | Once Upon a Katamari | `0100BDF0197C8000` | 2.0.2 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | One Piece Odyssey Deluxe Edition | `0100D9601A994000` | 1.0.0 | No |  |
 | One Piece: Pirate Warriors 4 | `01008FE00E2F6000` | 1.0.0, 1.8.7 | No |  |
@@ -669,6 +714,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Pikmin 2 | `0100D680194B2000` | 1.1.0 | No |  |
 | Pikmin 3 Deluxe | `0100F4C009322000` | 1.2.0 | No |  |
 | Pikmin 4 | `0100B7C00933A000` | 1.1.1, 2.0.0 | No |  |
+| Pipistrello and the Cursed Yoyo | `0100D1E01FB56000` | 2.2 | No |  |
 | Pixel Puzzle Makeout League | `010000E00E612000` | 1.0.3 | No |  |
 | Planet of Lana | `01003AD01D316000` | 1.2.3.0 | No |  |
 | Planet of Lana II | `010015401F89E000` | 1.0.3 | No |  |
@@ -693,12 +739,16 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | PowerSlave Exhumed | `01008E100E416000` | 1.0.1624 | No |  |
 | PowerWash Simulator | `0100926016012000` | 1.11.0 | No |  |
 | Prince of Persia: The Lost Crown | `0100210019428000` | 1.4.2 | No |  |
+| Princess Maker 2 Regeneration (Asia) | `0100D4F01ABF2000` | 1.0.1 | No |  |
 | Princess Peach Showtime! | `01007A3009184000` | 1.0.0 | No |  |
 | Professor Layton and the New World of Steam | `01007E301AA90000` | 1.0.1 | No |  |
+| PSYVARIAR DELTA | `0100EC100A790000` | 1.3 | No |  |
 | Puppy Cross | `0100A2B013C4E000` | 1.0.2 | No |  |
 | Puyo Puyo Tetris 2 | `010038E011940000` | 1.3.2 | No |  |
+| Puyo Puyo Tetris 2 | `0100F5801190A000` | 1.3.1 | No |  |
 | Quake | `0100BA5012E54000` | 1.9 | No |  |
 | R-Type Tactics I • II Cosmos | `01003A8019D74000` | 1.0.11 | No |  |
+| Rabi-Ribi | `01005BF00E4DE000` | 1.2.0 | No |  |
 | Raging Loop | `010020400E1C2000` | 1.0.0 | No |  |
 | RAIDOU Remastered: The Mystery of the Soulless Army | `01002D601ADBA000` | 1.10 | No |  |
 | Ravenswatch | `0100E6701DF4E000` | 1.20.0 | No |  |
@@ -706,6 +756,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Re:ZERO -Starting Life in Another World- The Prophecy of the Throne | `0100D800117F4000` | 1.0.2 | No |  |
 | Red Dead Redemption | `01007820196A6000` | 1.0.7 | No |  |
 | Refunct | `01007A800D520000` | 11.1 | No |  |
+| Remothered: Broken Porcelain | `0100FBD00F5F6000` | v589824 | No |  |
 | Resident Evil | `010050F00BC1A000` | 1.0.0 | No |  |
 | Resident Evil 0 HD Remaster | `010097000BC10000` | 1.0.0 | No |  |
 | Resident Evil 4 | `010099A00BC1E000` | 131072 | Yes |  |
@@ -733,14 +784,18 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack | `0100ED7012DB2000` | 1.0.10 | No |  |
 | ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack Bundle (Asian version) | `0100CD4012DCA000` | 1.1.1 | No |  |
 | Romancing SaGa 2: Revenge of the Seven | `010045301B86C000` | 1.1.0 | No |  |
+| Romancing SaGa 2: Revenge of the Seven | `0100B3701E718000` | 1.1.0 | No |  |
 | Romancing SaGa 3 | `0100D0400D27A000` | 1.0.2 | No |  |
 | Roots of Pacha | `010091801BF70000` | 1.3.2.0 | No |  |
+| Rue Valley | `0100B5D0238B4000` | 1.0.0 | No |  |
 | Rune Factory 3 Special | `0100E000191B4000` | 1.0.4 | No |  |
+| Rune Factory 3 Special | `0100D440196AC000` | 1.0.3 | No |  |
 | Rune Factory 4 Special | `010051D00E3A4000` | 1.0.1 | No |  |
 | Rune Factory 5 | `01002F7013224000` | 1.0.2 | No |  |
 | Rune Factory: Guardians of Azuma | `01003AF0200B0000` | 1.1.4 | No |  |
 | S.T.A.L.K.E.R.: Call of Prypiat | `010008E01E32A000` | 1.0.3 | No |  |
 | Sakuna: Of Rice and Ruin | `0100B1400E8FE000` | 1.0.9 | No |  |
+| Sally Face | `0100BBF0122B4000` | 1.5.50 | No |  |
 | Salt and Sanctuary | `0100D250083B4000` | 1.0.0, 1.0.3 | No |  |
 | Sam & Max: The Devil's Playhouse | `0100D5501857E000` | 1.8.0 | No |  |
 | Samurai Jack: Battle Through Time | `01006C600E46E000` | 1.0.0, 1.0.3 | No |  |
@@ -762,6 +817,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Shadowrun: Dragonfall - Director's Cut | `01008310154C4000` | 1.3.0 | No |  |
 | Shadowrun: Hong Kong - Extended Edition | `0100C610154CA000` | 1.3.0 | No |  |
 | Shadowverse: Champion's Battle | `01003B90136DA000` | 1.3.0 | No |  |
+| Shady Part of Me | `0100820013612000` | 0.3 | No |  |
 | Shantae Advance: Risky Revolution | `010031101D400000` | 1.0.925387 | No |  |
 | Shantae: Half-Genie Hero | `0100AE0003424000` | 1.0.5 | No |  |
 | Shin chan: Me and the Professor on Summer Vacation -The Endless Seven-Day Journey- | `01005F0017566000` | 1.0.0 | No |  |
@@ -780,6 +836,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Sifu | `01007B5017A12000` | 0.1 | No |  |
 | SIGNALIS | `0100307018934000` | 1.4 | No |  |
 | Silver Pines | `0100D5B026844000` | 1.0.0, 1.0.2 | No |  |
+| Sixtar Gate: STARTRAIL | `0100D29019BE4000` | 1.0.018 | No |  |
 | Sky Force Reloaded | `01006FE005B6E000` | 1.1.1 | No |  |
 | Slay the Spire | `010026300BA4A000` | 1.0 | No |  |
 | Slots & Daggers | `0100A23026CF6000` | 1.0.2 | No |  |
@@ -801,6 +858,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | SpeedRunners | `0100C8B00C4AE000` | 1.0.0 | No |  |
 | SpeedRunners 2: King of Speed | `01004CC023582000` | 1.2.0 | No |  |
 | Spelunker HD Deluxe | `010042B015582000` | 1.0.0 | No |  |
+| Spelunky | `0100710013ABA000` | 1.0.5 | No |  |
 | Spiritfarer | `0100BD400DC52000` | 1.14 | No |  |
 | Splatoon 2 | `01003BC0000A0000` | 5.5.2 | No |  |
 | Splatoon 2 (Europe) | `0100F8F0000A2000` | 5.5.2 | No |  |
@@ -815,6 +873,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Star Ocean The Second Story R | `010065301A2E0000` | 1.1.0 | Yes |  |
 | Star Overdrive | `010047E01EA24000` | base | No |  |
 | Star Wars: Knights of the Old Republic | `0100854015868000` | 1.0.3 | No |  |
+| STAR WARS: The Force Unleashed | `0100153014544000` | 1.0.4 | No |  |
 | STAR WARS™: Battlefront Classic Collection | `010040701B948000` | 1.0.4 | No |  |
 | Stardew Valley | `0100E65002BB8000` | 1.6.15.13 | No |  |
 | Starlink: Battle for Atlas | `01002CC003FE6000` | 1.0.6 | No |  |
@@ -862,11 +921,12 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | SUPER ROBOT WARS Y | `010063301BD50000` | 1.4.1 | No |  |
 | Super Smash Bros. Ultimate | `01006A800016E000` | 13.0.5 | No | <a href="https://github.com/bryan-era24"><img src="https://img.shields.io/badge/bryan--era24-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="bryan-era24"></a> |
 | Super Woden Rally Edge | `010066C027434000` | 1.0.0 | No |  |
+| System Shock 2: 25th Anniversary Remaster | `0100CD901E498000` | 1.3.0 | No |  |
 | Tactics Ogre: Reborn | `0100E12013C1A000` | 1.0.7 | No |  |
 | Taiko no Tatsujin: Drum 'n' Fun! | `01002C000B552000` | 1.4.12 | No |  |
 | Taiko no Tatsujin: Rhythm Festival | `0100BCA0135A0000` | 7.0.0 | No |  |
 | Taiko no Tatsujin: Rhythm Festival | `01006B0016AD6000` | 7.0.0 | No |  |
-| Taiko Risshiden V DX | `0100346017304000` | 1.1.1 | No |  |
+| Taiko Risshiden V DX | `0100346017304000` | 1.1.1, v196608 | No |  |
 | Tale of Immortal | `0100FB701C48C000` | 1.0.9 | No |  |
 | Tales from the Borderlands | `0100F0C011A68000` | 1.0.0 | No |  |
 | Tales of Berseria Remastered | `0100C2801F22C000` | 1.0.5 | No |  |
@@ -874,6 +934,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Tales of Berseria Remastered (Japanese release) | `0100E0D01F224000` | 1.0.5 | No |  |
 | Tales of Eternia Remastered | `010006E0230AC000` | 2.1.0 | No |  |
 | Tales of Vesperia: Definitive Edition | `01002C0008E52000` | 1.0.2 | No |  |
+| TANUKI: Pon's Summer | `0100AC602974E000` | 1.0.28494.20.29 | No |  |
 | Tape to Tape | `0100D830204E0000` | 1.0.0 | No |  |
 | Taxi Chaos 2 | `0100FDE0228C6000` | 1.0.5 | No |  |
 | Team Sonic Racing | `010092B0091D0000` | 1.0.3 | No |  |
@@ -904,6 +965,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | The Invincible | `01001C70249B8000` | 1.0.0 | No |  |
 | The Journey Down Trilogy | `01008EF00C900000` | 1.0.0 | No |  |
 | THE KING OF FIGHTERS XIII GLOBAL MATCH | `0100DC701A388000` | 1.0.3 | No |  |
+| The Last Campfire | `0100449011506000` | 1.0.5 | No |  |
 | THE LAST REMNANT Remastered | `0100AC800D022000` | 1.0.1 | No |  |
 | The Legend of Heroes: Trails beyond the Horizon | `01007B102141A000` | 1.0.6 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | The Legend of Heroes: Trails into Reverie | `01008CB0156BC000` | 1.0.4 | No |  |
@@ -936,10 +998,11 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | The Walking Dead: The Final Season | `010060F00AA70000` | 1.0.3 | No |  |
 | The War of Genesis: Remnants of Gray | `0100276019E96000` | 1.0.0, 1.1.0 | No |  |
 | The Witcher 3: Wild Hunt | `0100E67012924000` | 4.04b | Yes |  |
-| The Witcher 3: Wild Hunt — Complete Edition | `01003D100E9C6000` | 4.04b | No |  |
+| The Witcher 3: Wild Hunt — Complete Edition | `01003D100E9C6000` | 4.04b, 4.05 | No |  |
 | The Witcher 3: Wild Hunt — Complete Edition | `0100A0800E9C4000` | 4.04b | No |  |
 | The Witcher 3: Wild Hunt — Complete Edition | `010019C00E9CC000` | 4.04d | No |  |
 | The Wolf Among Us Remastered | `0100E000276F6000` | 1.0.0, 1.0.1 | No |  |
+| The Wonderful 101: Remastered | `0100B1300FF08000` | 1.1.0 | No |  |
 | The World Ends with You -Final Remix- | `0100C1500B82E000` | 1.0.0 | No |  |
 | THEATRHYTHM FINAL BAR LINE | `010081B01777C000` | 1.0.5 | No |  |
 | There Is No Game: Wrong Dimension | `0100009013566000` | 1.0.4 | No |  |
@@ -978,15 +1041,18 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | UNDER NIGHT IN-BIRTH Exe:Late[cl-r] | `010038C00EC34000` | 1.0.3 | No |  |
 | UNDER NIGHT IN-BIRTH II Sys:Celes | `0100BD401D18A000` | 1.42 | No |  |
 | Undertale | `010080B00AD66000` | 1.11 | No |  |
-| Unicorn Overlord | `010069401ADB8000` | 1.05 | No |  |
+| Unicorn Overlord | `010069401ADB8000` | 1.05 | Yes |  |
 | Unicorn Overlord (Asia) | `010054B01AD92000` | 1.05 | No |  |
 | UnMetal | `01008F4014A74000` | 1.2.0 | No |  |
 | Unpacking | `0100701015846000` | 2.01 | No |  |
 | Unravel Two | `0100E5D00CC0C000` | 1.0.1 | No |  |
 | Untitled Goose Game | `010082400BCC6000` | 458752 | No | <a href="https://github.com/Alliance-Sky"><img src="https://img.shields.io/badge/Alliance--Sky-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Alliance-Sky"></a> |
 | Urban Jungle | `0100304027592000` | 1.0.1 | No |  |
+| Urban Myth Dissolution Center | `0100B2401D2A8000` | 1.3.0 | No |  |
+| Vagante | `01005010150CA000` | 1.0.2, 1.1.1 | No |  |
 | Valiant Hearts: Coming Home | `0100EDB01D368000` | 1.0.1 | No |  |
 | Valkyria Chronicles 4 | `01005C600AC68000` | 1.0.0 | No |  |
+| Valkyria Chronicles 4 | `0100C11009378000` | 1.0.1 | No |  |
 | Vampire Crawlers | `010040502453E000` | v1.5.1 | No |  |
 | Vampire Survivors | `010089A0197E4000` | 1.14.111 | No |  |
 | Velocity 2X | `010002800B818000` | 1.0.10 | No |  |
@@ -1005,6 +1071,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Webbed | `0100842014E72000` | 1.0.0 | No |  |
 | Well Dweller | `0100217023F6C000` | 1.0.0 | No |  |
 | What Remains of Edith Finch | `010038900DFE0000` | 1.0.0 | No |  |
+| Whisper of the House | `010003B027152000` | 1.2.0.9 | No |  |
 | Wife Quest | `010082D014B98000` | 1.0.2 | No |  |
 | Windswept | `0100B3202490A000` | 1.0.2 | No |  |
 | Wingspan | `0100E05011350000` | 1.7.723 | No |  |
@@ -1023,6 +1090,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Xenoblade Chronicles: Definitive Edition | `0100FF500E34A000` | 1.1.2 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | Xuan Yuan Sword 7 | `010029F01BA3E000` | 1.0.0 | No |  |
 | Yakuza Kiwami | `0100C9801FEE6000` | 1.01 | No |  |
+| Yasha Legends of the Demon Blade | `010009C01DDDA000` | 1.0.0 | No |  |
 | Yo-kai Gakuen Y: Waiwai Gakuen Seikatsu | `010051D010FC2000` | 4.0.0 | No |  |
 | Yo-kai Watch 4++ | `010086C00AF7C000` | 2.2.0 | No |  |
 | Yoru, Tomosu | `0100C2901153C000` | Base game (v0) | Yes |  |
@@ -1034,6 +1102,7 @@ This table has the 998 Switch 1 games with a profile in Peanuts Native 0.2.2.1. 
 | Ys X: Nordics | `0100BAC01E57E000` | 1.0.3 | No |  |
 | ZENONIA 1 | `01006BE029808000` | 1.1.1 | No |  |
 | Zombie Army 4: Dead War | `01000BF0152FA000` | 1.0.0, 1.1.0 | No |  |
+| Zumba - Galactic Marble Blast | `0100E62024012000` | 1.0 | No |  |
 
 <!-- PEANUTS end: the Supported games table -->
 

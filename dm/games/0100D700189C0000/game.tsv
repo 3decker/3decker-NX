@@ -1,0 +1,38 @@
+# Graze Counter GM 1.0.2 (v131072), GameMaker, Nintendo SDK 14.3.0, OpenGL ES 3.2.
+# No game-specific rewriter cuts or host overrides.
+# 3DECKER-NX: profile of seedds/nxnative 0892e90d (BalkrishanSingh, MIT). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100D700189C0000
+program_id	0100D700189C0000
+
+# ---- App ----
+name	Graze Counter GM
+ipa	GrazeCounterGm.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v131072	1.0.2	main=b3a628500d65416c803896d6982c8a87	subsdk1=c781dd63daf0ddcdb9975da50a198f93	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
+package	v131072
+shader_versions	v131072
+
+# ---- Files ----
+# subsdk0 (NintendoSDK_OpenGL) is not loaded; the host GL layer answers main's EGL imports.
+modules	main subsdk1 sdk
+romfs_marker	audiogroup2.dat
+zip_store	.dat:.exe:.pdf:.png:.win
+
+# ---- Memory ----
+# main sets a heap of at most the pool − 64 MB: a 3328 MB heap region
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# The NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon.
+sys_resource	0x0
+
+# ---- Shader split ----
+# No NVN shaders: gl_shaders.py translates the runtime GL capture into the GL Metal library.
+
+# 3DECKER-NX: this row lets a pack have no NVN shaders (pack_android.py no_nvn_shaders)
+shader_note	Graze Counter GM has no NVN shaders (its GLSL shaders go through the GL layer)

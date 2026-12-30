@@ -1,0 +1,45 @@
+# Game profile of Rue Valley 1.0.0 (Unity 2022.3.56f1 IL2CPP, FMOD, SDK 19.3.14, NVN).
+# Format: see dm/games/README.md; bring-up and measurements in README.md beside this file.
+# 3DECKER-NX: profile of seedds/nxnative 1ead9b9f (CarloCamacho, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	0100B5D0238B4000
+program_id	0100B5D0238B4000
+
+# ---- App ----
+name	Rue Valley
+ipa	RueValley.ipa
+app_category	public.app-category.adventure-games
+
+# ---- Versions ----
+build	v0	1.0.0	main=55d2afdf5efa02895f4ae6746f881566	subsdk0=b94b22a35b112945c8a43e9c40a93821	sdk=871fb219c95d507fd5b45f667d51f9c1
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/Voiceover.assets.bank
+zip_store	.assets:.bank:.bin:.dat:.resource:.ress
+
+# ---- Memory ----
+# Virtual address memory: the NPDM declares 16 MB of system resource and main never sets a heap, so a 5 GB block with a 4.375 GB alias region, in which
+# the game maps its own memory. The game reaches 2.00-2.25 GB mapped and +3.25 GB of the alias region in the motel street (README.md)
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+# The heap check's 1 GB pool aborted the game in nninitStartup (Unity's "cannot allocate system memory!"): StandardAllocator took the whole pool and
+# Unity's own pools had none left. With 2 GB the game boots, plays its intro and walks the street; the pool is not enforced by the host, so this is the
+# figure that leaves the alias region headroom (README.md)
+app_pool	0x80000000
+# the NPDM declares 16 MB of system resource
+sys_resource	0x1000000
+
+# ---- Graphics ----
+# main calls nvnDeviceSetDepthMode with near = 0 (the heap check boot sees the call), so vertex shaders use the main0_z entries
+depth_mode	zero
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Rue Valley shaders

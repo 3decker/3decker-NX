@@ -526,3 +526,74 @@ id	switch	source	authors	sdk	engine	date	reports	ran	en	es	pt	tested	name	set
 0100921006A04000	1	nxnative	seedds	3.5.2	Unity 5.6.4p1 (IL2CPP), FMOD	2026-12-28		from the title to the bus station of the prologue, 59.8 fps on a Mac; a player's iPad ran the prologue at 60 fps				
 0100F7901971C000	1	nxnative	seedds	17.5.8	Unity 2022.3.31 (IL2CPP), FMOD	2026-12-28		the menu, the intro film and the first campaign mission, 60 fps there (30 here, as on the Switch)				
 0100C56010FD8000	1	nxnative	seedds	10.4.0	Frostbite 2018.2	2026-12-28		the title, Town Center, Giddy Park and Sundrop Hills on a Mac with part of the shaders, 60 fps; standing still, no fight				
+010052A01E9C0000	1	nxnative	seedds	16.2.0	DxLib	2026-12-30		the intro film, the opening, the town and the first fights, 60 fps	It makes shaders when it starts: Prepare opens it once by itself to finish.	Crea shaders al arrancar: «Preparar» lo abre una vez por su cuenta para terminar.	Ele cria shaders ao iniciar: «Preparar» o abre uma vez sozinho para terminar.			glslc_outputs=11
+0100543019CB0000	1	nxnative	seedds	14.3.1	Unity 2021.3.16f1 (IL2CPP), Wwise	2026-12-30		the title and the opening of the game						
+04001A3028890000	2	nxnative	seedds	22.2.4	Unreal Engine 5.6.1, Wwise	2026-12-30		the Prologue						
+01006F900BF8E000	1	nxnative	seedds	11.4.2	NintendoWare Bezel Engine	2026-12-30		the setup for two players and the start of a Team Contest, 60 fps						
+0100E1C0252F8000	1	nxnative	seedds	20.5.15	Unreal Engine 4.27.2	2026-12-30		the first screens and the Masterclass hall, 60 fps						
+04008D30269A4000	2	nxnative	seedds	20.5.14	Unity 6000.0.56f2 (IL2CPP), Wwise	2026-12-30		the opening movie and the fights of Oboro Village						
+01004D8020468000	1	nxnative	seedds	18.3.2	Unity 2022.3.33f1 (IL2CPP), FMOD	2026-12-30		Stage 1						
+0100BE6017C7A000	1	nxnative@BalkrishanSingh	BalkrishanSingh	14.3.0	CAVE's own engine, NintendoWare Atk	2026-12-30		about 7 minutes of play, 60 fps						
+010036C01F8D8000	1	nxnative@BalkrishanSingh	BalkrishanSingh	18.3.2	DxLib	2026-12-30		about 31 minutes of play, 60 fps	It makes shaders when it starts: Prepare opens it once by itself to finish.	Crea shaders al arrancar: «Preparar» lo abre una vez por su cuenta para terminar.	Ele cria shaders ao iniciar: «Preparar» o abre uma vez sozinho para terminar.			glslc_outputs=23
+01008A301952C000	1	nxnative@BalkrishanSingh	BalkrishanSingh	14.3.0	DxLib	2026-12-30		the menus and play, 60 fps	It makes shaders when it starts: Prepare opens it once by itself to finish.	Crea shaders al arrancar: «Preparar» lo abre una vez por su cuenta para terminar.	Ele cria shaders ao iniciar: «Preparar» o abre uma vez sozinho para terminar.			glslc_outputs=22
+0100D11013E6A000	1	nxnative@BalkrishanSingh	BalkrishanSingh	11.4.0	its own engine, NintendoWare Atk	2026-12-30		the game boots and runs						
+0100D700189C0000	1	nxnative@BalkrishanSingh	BalkrishanSingh	14.3.0	GameMaker, OpenGL ES	2026-12-30		the menus and play, 60 fps						
+01000CA019236000	1	nxnative@BalkrishanSingh	BalkrishanSingh	16.2.4	GameMaker, OpenGL ES	2026-12-30		the menus and play, 60 fps						
+01003CA01952E000	1	nxnative@BalkrishanSingh	BalkrishanSingh	14.3.0	DxLib	2026-12-30		the menus and play, 60 fps	It makes shaders when it starts: Prepare opens it once by itself to finish.	Crea shaders al arrancar: «Preparar» lo abre una vez por su cuenta para terminar.	Ele cria shaders ao iniciar: «Preparar» o abre uma vez sozinho para terminar.			glslc_outputs=22
+0100EC100A790000	1	nxnative@BalkrishanSingh	BalkrishanSingh	4.4.0	Unity (IL2CPP), FMOD	2026-12-30		the opening movie, the menus and play, 60 fps						
+0100D1E01FB56000	1	nxnative@BalkrishanSingh	BalkrishanSingh	21.4.7	Unity 6000.0.67f1 (IL2CPP), FMOD	2026-12-30		the opening and the first rooms, 60 fps, with a few streaks on the picture						
+0100710013ABA000	1	nxnative@BalkrishanSingh	BalkrishanSingh	11.4.0	Mossmouth and BlitWorks' engine, FMOD	2026-12-30		the menus and the adventure mode, 60 fps						
+0100AC602974E000	1	nxnative@BalkrishanSingh	BalkrishanSingh	21.4.7	Unity 6000.3.14f1 (IL2CPP), FMOD	2026-12-30		23 minutes of play, 60 fps (30 here, as on the Switch)						
+01005010150CA000	1	nxnative@BalkrishanSingh	BalkrishanSingh	15.3.2	Nuke Nine's own engine	2026-12-30		its shaders translated and the game started						
+01007CD01FAE0000	1	kits	marcinsz89	17.5.4	Unity 2021.3.35f1 IL2CPP, FMOD	2026-12-30		AYN Thor Max (Snapdragon 8 Gen 2), Turnip: about 10 minutes of play						
+010033500B7B6000	1	kits	marcinsz89	6.4.0	Unity 2017.4.17f1 IL2CPP	2026-12-30		AYN Thor Max (Snapdragon 8 Gen 2), Turnip: about 10 minutes of play						
+0100FA401961E000	1	kits	marcinsz89	14.3.1	Unity IL2CPP	2026-12-30		AYN Thor Max (Snapdragon 8 Gen 2), Turnip: 13 minutes, 60 fps						
+0100751007ADA000	1	kits	marcinsz89	4.5.0	Klei's own engine, FMOD	2026-12-30		AYN Thor Max (Snapdragon 8 Gen 2), Turnip: 38 minutes, to the end of the first day, 60 fps						
+010096801809A000	1	kits	marcinsz89	14.3.0	Unity 2020.3.36f1 IL2CPP, FMOD	2026-12-30		AYN Thor Max (Snapdragon 8 Gen 2), Turnip: about 11 minutes, 60 fps						
+010065001E400000	1	kits	marcinsz89	17.5.8	Nightdive's KEX Engine	2026-12-30		AYN Thor Max (Snapdragon 8 Gen 2), Turnip: a run on 2026-12-30, 60 fps						
+0100BE6015772000	1	kits	marcinsz89	17.5.8	Unity 2022.3.29f1 IL2CPP, FMOD	2026-12-30		AYN Thor Max (Snapdragon 8 Gen 2), Turnip: 11 minutes						
+010014E017B14000	1	kits#599	dusphorosia	13.3.2	RPG Maker MV native runtime	2026-12-30		Galaxy Tab S9 with Turnip and with Qualcomm's driver, and Galaxy S24 FE (Xclipse 940): 12 to 13 minutes each, 60 fps						
+0100D4F01ABF2000	1	kits	isairz	16.2.0	Unity 2021.3.25f1 IL2CPP	2026-12-30		Retroid Pocket 6 (Snapdragon 8 Gen 2), Turnip 26.0.0 R8: over ten minutes in Korean	Use Turnip: with Qualcomm's own driver the name screen loses its text.	Usa Turnip: con el driver de Qualcomm la pantalla del nombre pierde el texto.	Use Turnip: com o driver da Qualcomm a tela do nome perde o texto.			
+0100FBD00F5F6000	1	kits#604	pwnguino	9	Unreal Engine 4	2026-12-30		OnePlus (Adreno 829), Turnip: 17 minutes past the first scene						
+0100153014544000	1	kits	Shimirus	12.3.7	Krome's own engine, FMOD	2026-12-30		AYN Thor Max (Snapdragon 8 Gen 2), Turnip: 13 minutes, to the middle of the first level						
+010082F015576000	1	peanuts@081944	081944	10.9.0	Koei Tecmo's KTGL engine	2026-12-30		Adreno 740 (Snapdragon 8 Gen 2): the opening movie and the first scenes						
+0100B3701E718000	1	peanuts@081944	081944	16.2.6	Unreal Engine 4	2026-12-30		AYN Thor (Snapdragon 8 Gen 2), Turnip: the opening and the first dungeon, 60 fps						
+0100B1300FF08000	1	peanuts@081944	081944	9.3.1	PlatinumGames' own engine, Wwise	2026-12-30		Snapdragon 8 Gen 2 (Adreno 740), Turnip: the opening movie, 60 fps						
+0100C11009378000	1	peanuts@081944	081944	4.5.0	SEGA's CANVAS engine	2026-12-30		AYN Thor (Snapdragon 8 Gen 2), Turnip: it plays at the 30 fps of the console						
+010003000E146000	1	peanuts-dm@Toakhorizone	Toakhorizone	6.4.0	Hedgehog Engine 2, CRIWARE	2026-12-30		Lenovo Legion Y700 (Snapdragon 8 Elite Gen 5), Turnip: the menus and two events, 60 fps						
+0100DC802164A000	1	nx2android@NamelessSaint8	NamelessSaint8	18.3.2	Unity 2022.3.51f1 (IL2CPP)	2026-12-30		Lenovo Legion Y700 (Adreno 840): hunts and bonus games of a 64 minute session, 60 fps						
+0100ED000D390000	1	nx2android@NamelessSaint8	NamelessSaint8	9.3.0	NintendoWare Bezel Engine	2026-12-30		Lenovo Legion Y700 (Adreno 840), handheld mode						
+010069301B1D4000	1	nx2android@NamelessSaint8	NamelessSaint8	16.2.4	Capcom's MT Framework	2026-12-30		Lenovo Legion Y700 (Adreno 840): the Secret Path and Hakum Village						
+010093E01CEFE000	1	nx2android@KatyushaScarlet	KatyushaScarlet	12.3.2	Unreal Engine 4.27	2026-12-30		brought up on Android, with no note of how far						
+01005BF00E4DE000	1	nx2android@KatyushaScarlet	KatyushaScarlet	7.4.0	CreSpirit's own engine	2026-12-30		AYN Thor (Snapdragon 8 Gen 2): the menus and play, 60 fps						
+0100CD901E498000	1	nx2android@RibhuNoodleBoodle	RibhuNoodleBoodle	20	Nightdive's KEX Engine	2026-12-30		Xiaomi POCO F1 (Snapdragon 845), Turnip T30: marked playable						
+01008D10115C2000	1	nx2arm@linoooqwq	linoooqwq	11	Unity 2019.4 IL2CPP, CRIWARE, FMOD	2026-12-30		its author's phone, 60 fps						
+0100BBF0122B4000	1	nx2arm@linoooqwq	linoooqwq	18	Unity 2021.3 IL2CPP, FMOD	2026-12-30		its author's phone						
+0100A3F00C536000	1	nxnative@DevZer0D4Y	DevZer0D4Y	7.4.0	Arc System Works' engine	2026-12-30		Episode 1 and the tutorial fight, 60 fps; it plays on an iPhone too						
+0100B5D0238B4000	1	nxnative@CarloCamacho	CarloCamacho	19.3.14	Unity 2022.3.56f1 (IL2CPP), FMOD	2026-12-30		the intro and the motel street						
+0100D440196AC000	1	nxnative@coldnew	coldnew	14.3.0	Unity 2020.3.40f1 (IL2CPP), CRI	2026-12-30		an experimental first start						
+0100449011506000	1	nxnative@arielherself	arielherself	10.4.1	Unity 2018.4.24f1 (IL2CPP)	2026-12-30		on an iPhone 16 Pro: play, 60 fps						
+010003B027152000	1	nxnative@zxhzxhz	zxhzxhz	18	Unity (IL2CPP), Wwise	2026-12-30		on an iPhone or iPad: the game drew and its author kept 76 of its shaders from that run						romfs_marker=Data/StreamingAssets/aa/Switch/sharedlevelitemgroup_assets_all_e2c57bdcf03f7be78713d199470f8528.bundle
+010008000C8F6000	1	nxnative@zxhzxhz	zxhzxhz	19	Unity (IL2CPP)	2026-12-30		on an iPhone or iPad: the songs, played by touch						romfs_marker=Data/resources.assets
+0100A9C0134DE000	1	nxnative@zxhzxhz	zxhzxhz	19	Unity (IL2CPP)	2026-12-30		on an iPhone or iPad: the songs, played by touch						romfs_marker=Data/resources.assets
+01001BA027DD8000	1	nxnative@zxhzxhz	zxhzxhz	20	Nippon Ichi's Nmpl engine	2026-12-30		on an iPhone or iPad: 60 fps, with a coloured band over the title screen					Honogurashi no Niwa (Village in the Shade, Japan)	
+01009DE014D6E000	1	nxnative@zxhzxhz	zxhzxhz	11	Unity (IL2CPP)	2026-12-30		on an iPhone or iPad: the game drew and its author kept 106 of its shaders from that run						
+0100B2401D2A8000	1	nxnative@zxhzxhz	zxhzxhz	17	Unity 2021.3.38f1 (IL2CPP)	2026-12-30		on an iPad: past the title						
+0100BF2019B98000	1	nxnative@zxhzxhz	zxhzxhz	14	Unity (IL2CPP)	2026-12-30		on an iPad: the menu and a song						
+0100EB500D92E000	1	nxnative@zxhzxhz	zxhzxhz	9	its own engine	2026-12-30		on an iPhone or iPad: the game drew and its author kept 33 of its shaders from that run						
+01006D4003BCE000	1	nxnative@jhfnetboy	jhfnetboy	3.8.0	Unity 5.6.6f2 (IL2CPP), FMOD	2026-12-30		the title, the opening movie and the first chapter, 60 fps						
+010008A021BF4000	1	nxnative@zxhzxhz	zxhzxhz	18	Unity (IL2CPP)	2026-12-30		none: its author made the profile from the game's own files						
+010009C01DDDA000	1	nxnative@zxhzxhz	zxhzxhz	18	Unity (IL2CPP), FMOD	2026-12-30		none: its author made the profile from the game's own files						
+010010701FB5E000	1	nxnative@zxhzxhz	zxhzxhz	18	Unity (IL2CPP)	2026-12-30		none: its author made the profile from the game's own files						
+01001AD01ABE8000	1	nxnative@zxhzxhz	zxhzxhz	14	Unreal Engine 4	2026-12-30		none: its author made the profile from the game's own files						
+010032C01C4C0000	1	nxnative@zxhzxhz	zxhzxhz	19	Unity (IL2CPP)	2026-12-30		none: its author made the profile from the game's own files						romfs_marker=Data/resources.assets.resS
+01003A10208FA000	1	nxnative@zxhzxhz	zxhzxhz	18	Unity (IL2CPP)	2026-12-30		none: its author made the profile from the game's own files						
+01003DA0254A4000	1	nx2android@spark-hash	spark-hash	19	Unity (IL2CPP), CRIWARE	2026-12-30		Retroid Pocket 6 (Adreno 740): it starts; play was not tried						
+010076202629E000	1	nxnative@zxhzxhz	zxhzxhz	18	Unity (IL2CPP)	2026-12-30		none: its author made the profile from the game's own files						
+0100820013612000	1	nxnative@zxhzxhz	zxhzxhz	10	its own engine, FMOD	2026-12-30		none: its author made the profile from the game's own files						
+0100B4D023D4C000	1	nxnative@zxhzxhz	zxhzxhz	17	Unity (IL2CPP), CRIWARE	2026-12-30		none: its author made the profile from the game's own files						romfs_marker=Data/StreamingAssets/aa/Switch/assets_mov_ed_assets_mov_ending_3ae14d08cf5d54fd60f54070878dd0f3
+0100D11022B68000	1	nxnative@zxhzxhz	zxhzxhz	19	Unity (IL2CPP)	2026-12-30		none: its author made the profile from the game's own files						
+0100D29019BE4000	1	nxnative@zxhzxhz	zxhzxhz	18	Unity (IL2CPP)	2026-12-30		none: its author made the profile from the game's own files						
+0100E62024012000	1	nxnative@zxhzxhz	zxhzxhz	20	Unity (IL2CPP)	2026-12-30		none: its author made the profile from the game's own files						
+0100E7B016778000	1	nxnative@zxhzxhz	zxhzxhz	12	Unity (IL2CPP)	2026-12-30		none: its author made the profile from the game's own files						
+0100F5801190A000	1	nxnative@zxhzxhz	zxhzxhz	10	SEGA's Needle engine, CRIWARE	2026-12-30		none: its author made the profile from the game's own files						
