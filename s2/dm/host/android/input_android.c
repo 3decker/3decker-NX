@@ -346,16 +346,6 @@ static void input_hold(int on) {
     touch_release_all();
     pthread_mutex_unlock(&g_mu);
 }
-int android_text_input(const char *title, const char *sub, const char *guide, const char *initial, int max_chars, int min_chars, char *out, int out_cap) {
-    nxhost_text_input_fn fn = atomic_load(&g_ti_fn);
-    if (!fn) return -1;
-    input_hold(1);
-    int r = fn(atomic_load(&g_ti_ctx), title ? title : "", sub ? sub : "", guide ? guide : "", initial ? initial : "", max_chars, min_chars, out, out_cap);
-    input_hold(0);
-    if (r > 0 && out_cap > 0) out[out_cap - 1] = 0;
-    return r > 0 ? 1 : 0;
-}
-// ---- User selector: the launcher's picker (front_user_select), the input held around it as for the input box ----
 static int g_ui_native_wait;
 static void ui_wait_init(void) {
     const char *e = getenv("DM_UI_NATIVE_WAIT");
@@ -366,6 +356,19 @@ static int ui_native_wait(void) {
     pthread_once(&once, ui_wait_init);
     return g_ui_native_wait;
 }
+int android_text_input(const char *title, const char *sub, const char *guide, const char *initial, int max_chars, int min_chars, char *out, int out_cap) {
+    nxhost_text_input_fn fn = atomic_load(&g_ti_fn);
+    if (!fn) return -1;
+    input_hold(1);
+    int native = ui_native_wait();   // a native wait, as in android_user_select below: a pause, a stop of all threads or a same-core waker does not wait the box out
+    if (native) dm_thread_native_wait(1);
+    int r = fn(atomic_load(&g_ti_ctx), title ? title : "", sub ? sub : "", guide ? guide : "", initial ? initial : "", max_chars, min_chars, out, out_cap);
+    if (native) dm_thread_native_wait(0);
+    input_hold(0);
+    if (r > 0 && out_cap > 0) out[out_cap - 1] = 0;
+    return r > 0 ? 1 : 0;
+}
+// ---- User selector: the launcher's picker (front_user_select), the input held around it as for the input box ----
 static nxhost_user_select_fn _Atomic g_us_fn; static void *_Atomic g_us_ctx;
 void nxhost_user_select_callback(nxhost_user_select_fn fn, void *ctx) {
     atomic_store(&g_us_ctx, ctx); atomic_store(&g_us_fn, fn);
