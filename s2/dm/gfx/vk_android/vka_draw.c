@@ -524,6 +524,7 @@ static struct {
     uint32_t ncolor; VkFormat cf[8]; uint8_t ckind[8]; VkFormat df, sf;
     vka_img *cim[8]; uint32_t clv[8], cl0[8]; int nci;   // the colour attachments (DM_VK_NANSCAN)
     unsigned grid_slots;
+    uint8_t amask, umask;                                // 3DECKER-NX: the attached slots and the UINT ones before DM_VK_RT_DUP empties any: the shader variant follows them (Asterwake 71ab8b201)
     uint8_t omitted;                                     // 3DECKER-NX: colour slots left empty because another one names the same view (DM_VK_RT_DUP); a draw that writes one ends the pass
     uint32_t zdraws, zlayer;                             // draws of a pass over one depth layer alone, and that layer's bit (0: another kind of pass): vka_img.zfew (DM_VK_ZCLEAR_DRAW)
     vka_img *target[9]; unsigned undrawn;                // bound targets still waiting for a draw with writes enabled
@@ -1141,6 +1142,7 @@ static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has
         vka_img_written(im, VKA_SUP_BIND);
         if (!im->gpu_first || (im->mip_pgen && im->gpu_last != vka_rp_fence())) R.undrawn |= 1u << i;
     }
+    for (int i = 0; i < n; i++) if (R.cf[i]) { R.amask |= (uint8_t)(1u << i); if (R.ckind[i] == 1) R.umask |= (uint8_t)(1u << i); }
     if (nfb > 1 && VKA_ENV("DM_VK_RT_DUP", 1)) {   // 3DECKER-NX: the same view at two slots is attached once, at the slot this draw writes (vka_rpdup.h; dm/gfx/vk_android 49c7239a2)
         uint64_t v[8] = {0}; int8_t own[8];
         for (int i = 0; i < n; i++) v[i] = (uint64_t)ca[i].imageView;
@@ -5601,8 +5603,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
     const vka_shader *fs = d->rast_discard ? NULL : sh[1];
     // The pixel shader's module (android/SHADERS.md "Variants"): MOD_UINT when every target it writes is a UINT attachment, MOD_UINT_MIXED when the UINT ones are exactly its
     // uint_mask, MOD_DUAL when target 0 blends with a SRC1 factor; else the base. The alpha test is the base's specialization constant in every variant
-    uint32_t umask = 0, amask = 0;
-    for (uint32_t i = 0; i < R.ncolor; i++) if (R.cf[i]) { amask |= 1u << i; if (R.ckind[i] == 1) umask |= 1u << i; }
+    uint32_t umask = R.umask, amask = R.amask;
     int variant = DMSH_VK_MOD_BASE;
     if (fs && !g_fs_sub) {   // (prepass_draw's pixel shader has only its base module, moved inputs; it writes no colour)
         uint32_t fm = fs->e->fout_mask;
