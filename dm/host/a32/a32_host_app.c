@@ -229,6 +229,7 @@ const char *a32_force_name64(const char *n32) {
 }
 
 /* a bridge slot: the guest's name, the host function's, and the call's plan (a32_bridge.h), made when it is bound; why: why it cannot be made */
+#define A32_NO_MODULE "(defined by no module)"
 typedef struct { char *name32; const char *name64; a32_bridge plan; const char *why; _Atomic int called; } slot_t;
 /* 1 at the first call only; a later one reads (a game's thread makes thousands of host calls a frame, several threads the same one) */
 static int first_call(_Atomic int *called) { return !atomic_load_explicit(called, memory_order_relaxed) && !atomic_exchange(called, 1); }
@@ -255,7 +256,7 @@ static uint32_t bind(void *user, const char *name, int flags) {
     }
     if ((uint32_t)g_slots >= 0x3FC0u) die("a32: more bridge slots than the bridge page holds");   /* 3DECKER-NX: above them the entry hooks' addresses (HOOK_SLOT0) */
     slot_t *s = &g_slot[g_slots]; memset(s, 0, sizeof *s);
-    s->name32 = strdup(name); s->name64 = n64 ? n64 : "(defined by no module)";
+    s->name32 = strdup(name); s->name64 = n64 ? n64 : A32_NO_MODULE;
     if (!n64) s->why = "no module defines it and the host does not replace it";
     else {
         const a32_hostsig *sig = hostsig(n64);
@@ -917,6 +918,15 @@ int a32_host_bridge(a32_ctx *c, uint32_t i) {
     if (i == HOOK_SLOT0 + 2 && g_fix_p3) return p3_init_hook(c);
     if (i >= (uint32_t)g_slots) return 0;
     slot_t *s = &g_slot[i];
+    /* 3DECKER-NX: a C function no module defines and the host does not replace answers 0 and the game goes on, as a 64-bit game's stub does (hle.c unimpl_c):
+       Rune Factory 4 Special closed at start on glslcSetAllocator, whose module its profile does not load.
+       A C++ name is still refused: in 32-bit code a constructor returns its object, not 0 */
+    if (!strcmp(s->name64, A32_NO_MODULE) && strncmp(s->name32, "_Z", 2)) {
+        if (first_call(&s->called)) LOG("UNIMPL %s (r0=%#x r1=%#x r2=%#x)", s->name32, c->r[0], c->r[1], c->r[2]);
+        c->r[0] = c->r[1] = 0;
+        c->next_pc = c->r[14];
+        return 1;
+    }
     if (s->why) { LOG("a32: host call %s [%s] refused: %s", s->name32, s->name64, s->why); return 0; }
     if (first_call(&s->called)) LOG("a32: host call %s [%s] (%s → %c)", s->name32, s->name64, s->plan.guest, s->plan.ret);
     a32_ctx *prev = t_cur; t_cur = c;
