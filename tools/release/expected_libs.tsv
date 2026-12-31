@@ -9,6 +9,7 @@ switch1	all	libnxhost.so
 switch1	all	libnxlaunch.so
 switch1	all	libnxpack.so
 switch1	all	libnximport.so
+switch1	all	libnxcpk.so
 switch1	all	libnxadreno.so
 switch1	all	libdmsh_xlate.so
 switch1	all	libdmsh_spvn.so
