@@ -22,6 +22,7 @@ put in every APK (standard, Legacy and Mali; Cemu needs Android 11, so on Androi
 
 1. Cemu's Android port at tag `0.5` with its submodules, and `cemu-0.5-3decker.patch` (this folder) applied, the part under
    `dependencies/libadrenotools` inside that submodule.
+   Then `cemu-0.5-fixes.patch` (this folder) on top of it: see [Later fixes from Cemu](#later-fixes-from-cemu).
 2. Its build needs JDK 17 or newer, Android SDK 36, NDK 29.0.14206865 and CMake 3.25 or newer. Its native libraries come from vcpkg, which also builds
    a few tools for the computer it runs on: on Windows without Visual Studio, put a MinGW-w64 GCC on `PATH` and set
    `VCPKG_DEFAULT_HOST_TRIPLET=x64-mingw-static`. From `src/android`: `gradlew :app:assembleRelease` (the first build takes long: vcpkg compiles
@@ -56,6 +57,21 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
   window keeps its own picture's size, so a graphic pack that widens only the TV's picture does not move the GamePad's touch. `getPadImageArea()` says where the pad window's picture is.
 - Resources: `ic_add`, `ic_build`, `ic_close`, `ic_delete`, `ic_refresh`, `ic_save`, `ic_search`, `ic_settings`, `ic_launcher`, `ic_launcher_round`,
   `app_name`, `backup_rules` and `data_extraction_rules` are `wiiu_*`.
+
+## Later fixes from Cemu
+
+`cemu-0.5-fixes.patch` holds three fixes of cemu-project/Cemu (MPL-2.0), made after 0.5:
+
+- `feb7c7b07` (Exzap): while a pipeline is still compiling in the background, the rest of that draw sequence is skipped instead of drawn with no pipeline.
+  0.5 has one draw function for the first and the following draws, so the one line covers upstream's two.
+- `d1ca2e987` (Crementif): the recompiler's function scan no longer reads unmapped memory.
+- `5a0430b75` (Exzap): an invalid geometry copy shader is an error of that shader, not a crash. Placed by hand in the geometry function (`git apply`
+  of upstream's own diff puts half of it in the pixel one).
+
+Not brought: `278500f55` and `aa5032cc2` (ARM64 `stfs` truncation). They need the single-precision FTZ store mode and the store optimisation pass, which 0.5
+does not have.
+
+The AAR has these fixes only once it is built again.
 
 ## GPU drivers
 

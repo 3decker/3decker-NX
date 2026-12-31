@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Cambios para evitar algunos cierres en Wii U mientras el juego prepara los gráficos o su código. No lo hemos probado en un teléfono.
+pt	Mudanças para evitar alguns fechamentos no Wii U enquanto o jogo prepara os gráficos ou o seu código. Ainda não testamos em um celular.
+en	Changes to avoid some crashes on Wii U while a game is preparing its graphics or its code. Not tested on a phone yet.
+source	Cemu feb7c7b07, d1ca2e987, 5a0430b75 (MPL-2.0); needs a rebuilt Wii U library
