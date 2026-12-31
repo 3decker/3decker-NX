@@ -57,6 +57,8 @@ OpenGL games (dm/gfx/vk_android/vka_glwin.inc, vka_glsl_fix.h, vka_gl150.h, vka_
 The import of games whose compression table has L2 nodes (dm/peanuts/import/nx_nca.c comp_load) from peanuts-native #4026 (91627afe2), GPL-3.0
 Sleeping on repeated waits with a timeout of 0 (dm/host/hle_thread.c and s2/dm/host/hle_thread.c, DM_ZERO_WAIT_SLEEP) after
 nxnative f9e0469b1 by lasscat, under the MIT notice preserved below
+IDCL version 13 shader archives (dm/gfx/tools/ssr_idcl.py v13_progs) after nxnative (https://github.com/seedds/nxnative, dm/gfx/tools/idcl.py
+at 2b815c3), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 Assassin's Creed: The Rebel Collection's (dm/games/010044700DEB0000 and 010044700DEB0001) from peanuts-kits too, by GJR787878,
 GPL-3.0-only; their lists of recorded pipelines (pso_manifest.tsv) from nxnative, under the MIT notice preserved below
 
