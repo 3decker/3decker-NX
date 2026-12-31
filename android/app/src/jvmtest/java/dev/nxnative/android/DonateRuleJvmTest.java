@@ -50,6 +50,9 @@ public final class DonateRuleJvmTest {
         is(false, r.may(true, false), "a game starts"); is(false, free(r, false), "a game starts, the wait ended");
         r.left(); r.opened();
         is(true, free(r, false), "back on Home after it");
+        // the greeting's days
+        is(false, DonateRule.newYear(12, 23), "before"); is(true, DonateRule.newYear(12, 24), "the first day"); is(true, DonateRule.newYear(12, 31), "the last night");
+        is(true, DonateRule.newYear(1, 1), "New Year"); is(true, DonateRule.newYear(1, 15), "the last day"); is(false, DonateRule.newYear(1, 16), "after"); is(false, DonateRule.newYear(7, 1), "summer");
         System.out.println("ok");
     }
 }

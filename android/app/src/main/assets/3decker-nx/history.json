@@ -6242,9 +6242,9 @@
     "todas"
    ],
    "text": {
-    "es": "Inicio muestra una vez un aviso nuevo para apoyar el proyecto en Ko-fi. Donar es voluntario y no desbloquea nada: la app sigue gratis y completa.",
-    "pt": "O Início mostra uma vez um novo aviso para apoiar o projeto no Ko-fi. Doar é voluntário e não libera nada: o app continua grátis e completo.",
-    "en": "Home shows once a new window about supporting the project on Ko-fi. Donating is voluntary and unlocks nothing: the app stays free and complete."
+    "es": "Inicio muestra una vez un aviso nuevo para apoyar el proyecto en Ko-fi, con una felicitación de Año Nuevo en estas fechas. Donar es voluntario y no desbloquea nada: la app sigue gratis y completa.",
+    "pt": "O Início mostra uma vez um novo aviso para apoiar o projeto no Ko-fi, com votos de Ano Novo nesta época. Doar é voluntário e não libera nada: o app continua grátis e completo.",
+    "en": "Home shows once a new window about supporting the project on Ko-fi, with New Year wishes at this time of year. Donating is voluntary and unlocks nothing: the app stays free and complete."
    },
    "area": "app"
   },

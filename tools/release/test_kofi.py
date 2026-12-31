@@ -91,8 +91,8 @@ class Kofi(unittest.TestCase):
         self.assertRegex(main, r'Handoff switched\) \{\n\s+DonateAsk\.starting\(\)')
         for f, call in (('OpinionForm.java', 'static void notNow() { DonateAsk.covered();'), ('HomeTour.java', 'DonateAsk.covered();'), ('ReleasePage.java', 'DonateAsk.covered();')):
             self.assertIn(call, (here / f).read_text(encoding='utf-8'), f)
-        texts = re.findall(r'\.set(?:Title|Message|PositiveButton|NegativeButton)\("([^"]+)"', ask)
-        self.assertEqual(len(texts), 4)
+        texts = re.findall('"([^"]+)"', ask[ask.index('.setTitle('):ask.index('.show();')])
+        self.assertEqual(len(texts), 6)   # title and message, each with the New Year's words, and the two buttons
         for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar'):
             rows = [x.split('\t')[0] for x in (kofi.ROOT / 'android/app/src/main/assets/3decker-nx/i18n' / f'{lang}.tsv').read_text(encoding='utf-8').splitlines()]
             for t in texts:

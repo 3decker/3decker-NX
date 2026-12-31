@@ -16,6 +16,9 @@ final class DonateRule {
     /** on: Kofi.WINDOW; page: Kofi.page, null while there is none; setupDone: the welcome steps are over; seen: it was shown once */
     static boolean due(boolean on, String page, boolean setupDone, boolean seen) { return on && page != null && setupDone && !seen; }
 
+    /** The days of the New Year greeting, by the phone's date: December 24 to January 15 */
+    static boolean newYear(int month, int day) { return month == 12 && day >= 24 || month == 1 && day <= 15; }
+
     /** Worth waiting for a free Home; shown: another of Home's windows showed in this start of the app */
     boolean may(boolean due, boolean shown) { return due && !shown && !covered && !starting; }
 
