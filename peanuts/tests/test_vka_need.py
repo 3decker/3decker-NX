@@ -46,8 +46,48 @@ int main(int argc, char **argv) {
 }
 '''
 
+# The standard engine's two version checks, cut out of vka_dev.c: the loader's and the device's
+VERSIONS = r'''
+#include <stdio.h>
+#include <vulkan/vulkan_core.h>
+static char g_init_why[400];
+#define VSTOP(...) do { snprintf(g_init_why, sizeof g_init_why, __VA_ARGS__); return 0; } while (0)
+#define VLOG(...) (g_said++)
+static int g_said; static struct { VkPhysicalDeviceProperties props; } V;
+static int loader(uint32_t api) {
+@LOADER@    return 1;
+}
+static int device(uint32_t api) {
+    V.props.apiVersion = api;
+@DEVICE@    return 1;
+}
+int main(void) {
+    if (loader(VK_API_VERSION_1_0) || g_said) return 1;
+    if (!loader(VK_API_VERSION_1_1) || g_said != 1) return 2;   // Android 12
+    if (!loader(VK_API_VERSION_1_3) || !loader(VK_API_VERSION_1_4) || g_said != 1) return 3;
+    if (device(VK_API_VERSION_1_1) || device(VK_MAKE_API_VERSION(0, 1, 2, 300)) || !device(VK_MAKE_API_VERSION(0, 1, 3, 128))) return 4;
+    return 0;
+}
+'''
+
 
 class Need(unittest.TestCase):
+    @unittest.skipUnless(CC, 'no C compiler')
+    def test_android_12_loader(self):
+        """A 1.1 loader does not stop the standard engine; a driver below 1.3 still does"""
+        dev = (ENGINES[0] / 'vka_dev.c').read_text(encoding='utf-8'); dev = dev[dev.index('static int init_once(void) {'):]
+
+        def standard(after):   # the #else of the first NX_VK_LEGACY block after a line
+            b = dev[dev.index(after):]; b = b[b.index('#ifdef NX_VK_LEGACY'):b.index('#endif')]
+            return b[b.index('#else\n') + 6:]
+        src = VERSIONS.replace('@LOADER@', standard('vk.vkEnumerateInstanceVersion(&api);')).replace('@DEVICE@', standard('vk.vkGetPhysicalDeviceProperties(V.pd, &V.props);'))
+        with tempfile.TemporaryDirectory() as t:
+            c, exe = Path(t) / 'ver.c', Path(t) / 'ver.exe'
+            c.write_text(src, encoding='utf-8')
+            r = subprocess.run([CC, '-std=gnu17', '-w', f"-I{ROOT / 'dm/third_party/vulkan-headers/include'}", str(c), '-o', str(exe)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(subprocess.run([str(exe)]).returncode, 0)
+
     def test_the_same_file(self):
         self.assertEqual(len({(e / 'vka_need.h').read_text(encoding='utf-8').replace('#undef VSTOP\n', '') for e in ENGINES}), 1)
 

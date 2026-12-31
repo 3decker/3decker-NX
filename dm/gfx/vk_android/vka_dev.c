@@ -211,7 +211,9 @@ static int init_once(void) {
     if (api < VK_API_VERSION_1_1) VSTOP("Vulkan instance %u.%u: the replay needs 1.1", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api));
     if (api < VK_API_VERSION_1_3) VLOG("Vulkan instance %u.%u: older than 1.3, the replay takes its 1.1/1.2 paths (a compatibility mode: expect driver bugs)", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api));
 #else
-    if (api < VK_API_VERSION_1_3) VSTOP("Vulkan instance %u.%u: the replay needs 1.3", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api));
+    // 3DECKER-NX: Android 12's loader answers 1.1 whatever the driver is, and takes an application's 1.3; the device's own version decides, below (Cherry Native bf23d784, GPL-3.0)
+    if (api < VK_API_VERSION_1_1) VSTOP("Vulkan instance %u.%u: the replay needs 1.1 and a Vulkan 1.3 driver", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api));
+    if (api < VK_API_VERSION_1_3) VLOG("Vulkan instance %u.%u: the system's loader is older than 1.3, the driver's own version decides", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api));
 #endif
     uint32_t ne = 0; vk.vkEnumerateInstanceExtensionProperties(NULL, &ne, NULL);
     VkExtensionProperties *ie = calloc(ne ? ne : 1, sizeof *ie); vk.vkEnumerateInstanceExtensionProperties(NULL, &ne, ie);

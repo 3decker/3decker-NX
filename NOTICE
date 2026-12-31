@@ -455,6 +455,8 @@ Nor is a draw into a material tile (vka_psosync.h vkps_material_tile in the same
 The Mali engine's texture decoders on a driver without push descriptors (dm/gfx/vk_android_mali/vka_draw.c vka_helper_bind, vka_bc_gpu.c, vka_astc_gpu.c, their tests), after Cherry Native
 bf23d784 by skoghostz, GPL-3.0
 A vertex shader that crashed the Mali driver's compiler with two pixel shaders left out (dm/gfx/vk_android_mali/vka_psocrash.h vkpx_vertex, its test): the idea from the same commit, GPL-3.0
+A system Vulkan loader that answers 1.1 does not stop the engine, the driver's version decides (dm/gfx/vk_android/vka_dev.c init_once, test_vka_need.py): Cherry Native bf23d784 by skoghostz,
+GPL-3.0
 The host's part of a frame of sound rendered on the game's thread runs on the big host stack (dm/host and s2/dm/host: hle_bigstack.c dm_bigstack_call, hle_audren.c capture_big, log_big,
 their tests): nx2android's b27b980 by Tung Pham and f793e3a6a by ElHereward, MIT (notice preserved below)
 A texture registered at slot 0 of its pool (vka_treg.h, vka_tex.c vka_tex_zero and vka_bind.c in the same two trees, test_vka_tex_registration.py): Peanuts Native's open pull request
