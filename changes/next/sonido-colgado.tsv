@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si el sonido se queda colgado a mitad de partida, la app vuelve a abrirlo de otra forma que tarda un poco más en sonar pero no debería colgarse igual. No lo hemos probado en un teléfono.
+pt	Se o som travar no meio do jogo, o app o abre de outra forma, que demora um pouco mais para tocar mas não deve travar do mesmo jeito. Ainda não testamos em um celular.
+en	If the sound hangs while playing, the app now reopens it another way, with a little more delay but it should not hang the same way. Not tested on a phone yet.
+source	BananaNative 8d9f02b4, 3e035ece; t_audio_feed

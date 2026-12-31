@@ -184,6 +184,19 @@ static void grown_live(void) {
     printf("audio feed: a ring made and made larger while the stream plays: %d wrong samples\n", wrong); fflush(stdout); assert(!wrong);
 }
 int main(void) {
+    {   // a stalled low-latency stream reopens through the mixer, once and for that output alone; a disconnect does not; a watchdog that ran late blames no stream
+        static struct aa_out stalled, routed, timed;
+        aa_error(NULL, &routed, AAUDIO_ERROR_DISCONNECTED);
+        assert(!aa_change_mode(&routed, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY, 1));
+        assert(!aa_change_mode(&stalled, AAUDIO_PERFORMANCE_MODE_NONE, 0));
+        assert(aa_change_mode(&stalled, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY, 0));
+        assert(stalled.use_mixer && atomic_load(&stalled.lost) && !routed.use_mixer);
+        assert(!aa_change_mode(&stalled, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY, 0));
+        aa_error(NULL, &timed, AAUDIO_ERROR_TIMEOUT);
+        assert(aa_change_mode(&timed, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY, 1));
+        assert(!wd_late(0, wd_stall_ns() * 2) && !wd_late(5, 5 + wd_stall_ns()));   // the first look, and one in time
+        assert(wd_late(5, 6 + wd_stall_ns()) && !wd_late(9, 5));
+    }
     patterns();   // 3DECKER-NX
     // one callback, no ring: a 6-channel block reaches the stereo device whole and in order (the frame stride is the guest's 12 bytes, the device's 4), the rest is silence
     setup(0); int16_t out[BURST * 2]; memset(out, 0x55, sizeof out);

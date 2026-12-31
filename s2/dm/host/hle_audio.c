@@ -314,7 +314,7 @@ static void au_teardown(au_t au) { AudioUnitUninitialize(au); AudioComponentInst
 enum { FEED_RING = 8192, FEED_MIN_BURST = 288, FEED_CHUNK = 240, FEED_MAXCH = 8 };
 // 3DECKER-NX: want: the ring's size the callback measured (aa_demand.h), for the watchdog to give (aa_feed_grow); fon: 0 the callback takes the game's blocks, 1 from the ring,
 // 2 a ring made while the stream plays: the next callback takes blocks one last time and sets 1, and only then the feeder starts (one consumer of the queue at a time)
-struct aa_out { AAudioStream *s; aout *a; int rate, ch; nx_rs rs; int16_t *scratch; uint32_t scratch_frames; _Atomic int lost;
+struct aa_out { AAudioStream *s; aout *a; int rate, ch; nx_rs rs; int16_t *scratch; uint32_t scratch_frames; _Atomic int lost, error; int use_mixer;
                 int16_t *ring; _Atomic uint32_t target; _Atomic uint32_t rh, rt; pthread_t ft; _Atomic int frun; _Atomic int fon;   // the ring, in frames of 48 kHz at the device's channels
                 aa_demand dem; _Atomic uint32_t want; int32_t burst;
                 int32_t kdev, kburst; uint32_t keep; };   // 3DECKER-NX: aa_drop: the device, burst and ring size of the stream it closed, for the next one on the same device
@@ -419,19 +419,31 @@ static aaudio_data_callback_result_t aa_render(AAudioStream *s, void *ctx, void 
 }
 static void aa_error(AAudioStream *s, void *ctx, aaudio_result_t err) {
     (void)s;
-    if (err == AAUDIO_ERROR_DISCONNECTED || err == AAUDIO_ERROR_TIMEOUT || err < 0)
+    if (err == AAUDIO_ERROR_DISCONNECTED || err == AAUDIO_ERROR_TIMEOUT || err < 0) {
+        atomic_store(&((struct aa_out *)ctx)->error, err);
         atomic_store(&((struct aa_out *)ctx)->lost, 1);
+    }
 }   // no stream call here: the next start reopens
 static void aa_close(struct aa_out *o) {
     if (o->s) { AAudioStream_close(o->s); o->s = NULL; }
     free(o->scratch); o->scratch = NULL; o->scratch_frames = 0;
     aa_feed_stop(o); free(o->ring); o->ring = NULL;
 }
+// From BananaNative 8d9f02b4 (MIT): an output whose low-latency stream stalled (no callback, or a timeout) opens through Android's mixer from then on. Asked by the watchdog only,
+// for that output alone; a disconnect or any other error keeps the request for low latency
+static int aa_change_mode(struct aa_out *o, int mode, int lost) {
+    if (o->use_mixer || mode != AAUDIO_PERFORMANCE_MODE_LOW_LATENCY) return 0;
+    int error = atomic_load(&o->error);
+    if (error != AAUDIO_ERROR_TIMEOUT && (error || lost)) return 0;
+    o->use_mixer = 1;
+    atomic_store(&o->lost, 1);   // a new stream, even if this one stops as it should
+    return 1;
+}
 static aaudio_result_t aa_try(struct aa_out *o, int rate) {
     AAudioStreamBuilder *b = NULL; aaudio_result_t r = AAudio_createStreamBuilder(&b);
     if (r != AAUDIO_OK) return r;
     AAudioStreamBuilder_setDirection(b, AAUDIO_DIRECTION_OUTPUT);
-    AAudioStreamBuilder_setPerformanceMode(b, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY);
+    AAudioStreamBuilder_setPerformanceMode(b, o->use_mixer ? AAUDIO_PERFORMANCE_MODE_NONE : AAUDIO_PERFORMANCE_MODE_LOW_LATENCY);
     AAudioStreamBuilder_setSharingMode(b, AAUDIO_SHARING_MODE_SHARED);   // several outputs at once (a game's middleware and the audio renderer)
     AAudioStreamBuilder_setFormat(b, AAUDIO_FORMAT_PCM_I16);
     AAudioStreamBuilder_setChannelCount(b, o->ch);
@@ -446,7 +458,7 @@ static aaudio_result_t aa_try(struct aa_out *o, int rate) {
     return r;
 }
 static aaudio_result_t aa_open(struct aa_out *o) {
-    aa_close(o); atomic_store(&o->lost, 0);
+    aa_close(o); atomic_store(&o->error, 0); atomic_store(&o->lost, 0);
     aaudio_result_t r = aa_try(o, o->a->rate);
     if (r != AAUDIO_OK) { aaudio_result_t r0 = r; r = aa_try(o, 0); if (r == AAUDIO_OK) LOG("[RED] audio #%d: no %d Hz stream (%s): resampling to the device's rate", o->a->id, o->a->rate, AAudio_convertResultToText(r0)); }
     if (r != AAUDIO_OK) { LOG("[RED] audio #%d: AAudio cannot open an output stream (%s)", o->a->id, AAudio_convertResultToText(r)); atomic_store(&o->lost, 1); return r; }
@@ -579,6 +591,8 @@ static uint64_t wd_stall_ns(void) {
     }
     return ns;
 }
+// From BananaNative 3e035ece (MIT): the watchdog itself did not run for the stall time, so the whole process stood still and its callbacks with it, which says nothing about a stream
+static int wd_late(uint64_t last, uint64_t now) { return last && now > last && now - last > wd_stall_ns(); }
 typedef struct { audio_stats stats; int id, ch, rate; } audio_report;
 // Both consumers hold g_aos_lock. A local copy owns every log argument, so a slow log cannot hold up registry changes or retain a closed output.
 static int stats_take(aout *a, audio_report *r) {
@@ -610,11 +624,11 @@ static void aa_drop_all(aout *failed, uint64_t now) {
     LOG("audio #%d: silent again after a restart: every output's stream is closed for a new endpoint", failed->id);
 }
 static void *au_watchdog(void *p) {
-    (void)p;
+    (void)p; uint64_t last = 0;
     for (;;) {
         usleep((dm_guest_suspended() ? 10 : 1) * WD_TICK_MS * 1000);   // suspended (dm_guest_suspend): every 0.5 s, the outputs stand still
         pthread_mutex_lock(&g_aos_lock);
-        uint64_t t = now_ns();
+        uint64_t t = now_ns(); int late = wd_late(last, t); last = t;
         for (int i = 0; i < AOMAX; i++) {
             aout *a = g_aos[i]; if (!a || !a->au) continue;
             uint64_t n = atomic_load_explicit(&a->cb_n, memory_order_relaxed);
@@ -622,15 +636,22 @@ static void *au_watchdog(void *p) {
 #if PLAT_ANDROID
             if (a->au && atomic_load(&((struct aa_out *)a->au)->lost)) lost = 1;
 #endif
+            if (late && !lost) { a->wd_n = n; a->wd_t = t; }
             if (a->backend != BK_AU || g_suspended) {
                 if (g_suspended) { a->wd_n = n; a->wd_t = t; }
             } else if (lost || (n == a->wd_n && t - a->wd_t > wd_stall_ns())) {
+                int changed = 0;
+#if PLAT_ANDROID
+                struct aa_out *o = a->au;
+                if (o->s && AAudioStream_getState(o->s) != AAUDIO_STREAM_STATE_DISCONNECTED) changed = aa_change_mode(o, AAudioStream_getPerformanceMode(o->s), lost);
+                if (changed) LOG("audio #%d: retrying this output through Android's mixer", a->id);
+#endif
                 LOG("[RED] audio #%d: the device has not called back for %.0f ms while playing%s: the silent sink stands in, retrying the AudioUnit",
                     a->id, (t - a->wd_t) / 1e6, lost ? " (stream lost/error)" : "");
                 int again = a->retry_ms == 1000;   // the restart brought no callback either: the endpoint itself may be frozen, and one output reopened alone would get it back
                 au_stop(a->au); a->backend = BK_NONE; null_start(a);
                 if (again) aa_drop_all(a, t);
-                a->stalled = 1; a->retry_ms = a->retry_ms ? (a->retry_ms < 8000 ? a->retry_ms * 2 : 8000) : 1000; a->retry_at = t + (uint64_t)a->retry_ms * 1000000;
+                a->stalled = 1; a->retry_ms = a->retry_ms ? (a->retry_ms < 8000 ? a->retry_ms * 2 : 8000) : 1000; a->retry_at = changed ? t : t + (uint64_t)a->retry_ms * 1000000;
             } else if (n != a->wd_n) {
                 a->retry_ms = 0;
                 a->wd_n = n; a->wd_t = t;
