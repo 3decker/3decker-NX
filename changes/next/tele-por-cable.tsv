@@ -4,6 +4,6 @@ kind	nuevo
 status	en prueba
 tier	todas
 es	Si la app toma tu TV por una segunda pantalla, ya puedes decírselo: Ajustes › Pantallas › La pantalla del cable es una TV. Así Seguir la TV puede usarla. En prueba.
-pt	Se o app confunde sua TV com uma segunda tela, agora você pode avisar: Ajustes › Telas › A tela do cabo é uma TV. Assim Seguir a TV pode usá-la. Em teste.
+pt	Se o app confunde sua TV com uma segunda tela, agora você pode avisar: Configurações › Telas › A tela do cabo é uma TV. Assim Seguir a TV pode usá-la. Em teste.
 en	If the app takes your TV for a second screen, you can now tell it: Settings › Screens › The screen on the cable is a TV. Follow the TV can then use it. Being tested.
 source	Facebook, Retroid Pocket G2; test_tv_screens.py
