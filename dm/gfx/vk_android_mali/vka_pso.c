@@ -782,11 +782,11 @@ static void vka_pso_wait_dump(void) {
 static int px_arm(void) { return V.driver_id == VK_DRIVER_ID_ARM_PROPRIETARY; }
 static int px_mode(void) { return VKA_ENV("DM_VK_PSO_CRASH_MEMO", px_arm()); }
 static int px_retry(void) { return !px_arm() || px_mode() == 2; }
-static int g_px_fd = -1, g_px_n; static uint64_t g_px[VKPX_MAX]; static pthread_once_t g_px_once = PTHREAD_ONCE_INIT;
+static int g_px_fd = -1, g_px_n; static vkpx_rec g_px[VKPX_MAX]; static _Atomic uint64_t g_px_ok[VKPX_OK]; static pthread_once_t g_px_once = PTHREAD_ONCE_INIT;
 static void px_open(void) {
     if (!px_mode() || !g_pc_path[0]) return;
     char p[1100]; snprintf(p, sizeof p, "%s.crashed", g_pc_path);
-    const char *b = getenv("DM_BUILD_COMMIT"); uint64_t w[VKPX_HEAD + VKPX_MAX], tag = vkpx_hash(VKPX_SEED, b ? b : "", b ? strlen(b) : 0);
+    const char *b = getenv("DM_BUILD_COMMIT"); uint64_t w[VKPX_HEAD + VKPX_REC * VKPX_MAX], tag = vkpx_hash(VKPX_SEED, b ? b : "", b ? strlen(b) : 0);
     tag = vkpx_hash(tag, V.props.pipelineCacheUUID, VK_UUID_SIZE); tag = vkpx_hash(tag, &V.props.driverVersion, sizeof V.props.driverVersion);
     int fd = open(p, O_RDWR | O_CREAT | O_APPEND | O_CLOEXEC, 0600); if (fd < 0) return;
     ssize_t got = pread(fd, w, sizeof w, 0); int n = vkpx_load(w, got > 0 ? (size_t)got / 8 : 0, tag, g_px);
@@ -838,7 +838,8 @@ static uint64_t cc_hash(uint64_t key, uint64_t um, uint64_t sm, uint64_t fm, uin
 static void build_explain(void *addr) {
     (void)addr; pid_t me = gettid();
     for (int i = 0; i < NBUILD; i++) if (atomic_load(&g_build[i].tid) == me && g_px_fd >= 0 && atomic_load(&g_build[i].px)) {   // 3DECKER-NX (a signal handler: write only)
-        uint64_t h = atomic_load(&g_build[i].px); int ok = write(g_px_fd, &h, sizeof h) == (ssize_t)sizeof h, again = vkpx_action(g_px, g_px_n, h, 1) != VKPX_NORMAL;   // (g_px: earlier runs')
+        uint64_t h = atomic_load(&g_build[i].px); uint64_t w[VKPX_REC]; size_t wn = 8 * vkpx_words(w, h, atomic_load(&g_build[i].vs), atomic_load(&g_build[i].fs), g_px_ok);
+        int ok = write(g_px_fd, w, wn) == (ssize_t)wn, again = vkpx_action(g_px, g_px_n, h, 1) != VKPX_NORMAL;   // (g_px: earlier runs')
         fprintf(stderr, "[dm] [vk] graphics crash memory: the driver crashed on the pipeline of shaders %016llx %016llx, %s\n", (unsigned long long)atomic_load(&g_build[i].vs), (unsigned long long)atomic_load(&g_build[i].fs),
                 !ok ? "not noted" : px_retry() && !again ? "made without optimization at the next start" : "left out at the next starts"); }
     for (int i = 0; i < NBUILD; i++) if (atomic_load(&g_build[i].tid) == me && atomic_load(&g_build[i].cc)) {   // 3DECKER-NX: vka_cscrash.h
@@ -931,6 +932,11 @@ static VkPipeline full_pipeline(pstate *P, vka_shader *const sh[VKA_NSTAGE], con
         if (act != VKPX_NORMAL && atomic_fetch_add(&told, 1) < 16)
             VRED("graphics pipeline (%s %016llx fragment %016llx): the driver crashed on it in %s; %s", P->mesh ? "mesh" : "vertex", v ? (unsigned long long)v->key : 0ull, sh[1] ? (unsigned long long)sh[1]->key : 0ull,
                  act == VKPX_SKIP && px_retry() ? "two runs or more" : "an earlier run", act == VKPX_SKIP ? "left out, its draws are skipped" : "made without optimization");
+        if (act != VKPX_SKIP && v && vkpx_vertex(g_px, g_px_n, v->key, px_retry())) {
+            act = VKPX_SKIP; static _Atomic int vtold;
+            if (atomic_fetch_add(&vtold, 1) < 16) VRED("graphics pipeline (%s %016llx fragment %016llx): the driver crashed on this %s shader with other pixel shaders in earlier runs: left out, its draws are skipped (DM_VK_PSO_CRASH_MEMO=0: made)",
+                 P->mesh ? "mesh" : "vertex", (unsigned long long)v->key, sh[1] ? (unsigned long long)sh[1]->key : 0ull, P->mesh ? "mesh" : "vertex");
+        }
         if (act == VKPX_SKIP) { pthread_mutex_lock(&g_mu); g_nfail++; pthread_mutex_unlock(&g_mu); return VK_NULL_HANDLE; }
         if (act == VKPX_PLAIN) P->ci.flags |= VK_PIPELINE_CREATE_DISABLE_OPTIMIZATION_BIT;
     }   // 3DECKER-NX end
@@ -968,6 +974,7 @@ static VkPipeline full_pipeline(pstate *P, vka_shader *const sh[VKA_NSTAGE], con
     if (diag) VLOG("[clip-diag] pipeline=%u exit result=%d handle=%p", diag, r, (void *)p);
     vka_crumb_untag();
     build_end(bslot);
+    if (!r && px && pre0) vkpx_ok_put(g_px_ok, pre0->key);   // 3DECKER-NX: this shader compiles: a crash later in this run is not laid on it
     uint64_t dns = now_ns() - t0; double ms_ = dns / 1e6;
     if (P->clip_emu_active) vka_shader_clip_pso_record(r == VK_SUCCESS, dns, pre0 ? pre0->key : 0, sh[1] ? sh[1]->key : 0);
     pthread_mutex_lock(&g_mu);

@@ -126,6 +126,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_cscrash   # 3DECKER-NX: the compute shaders a driver crashed on (vka_cscrash.h)
 	$(B)/t_android_malifault   # 3DECKER-NX: the GPU faults Arm's Mali driver prints (vka_mali_fault.h)
 	$(B)/t_android_psocrash   # 3DECKER-NX: the pipelines a driver crashed on (vka_psocrash.h)
+	$(B)/t_android_psocrash_mali
 # PEANUTS: detached prewarm pause barrier during pp_prepare (vka_pwquiesce.h)
 	$(B)/t_android_pwquiesce
 # PEANUTS: the pixel-input cover pairs (vka_ppcover.h)
@@ -753,6 +754,9 @@ $(B)/t_android_cscrash: t_android_cscrash.c $(VKA)/vka_cscrash.h | $(B)
 # 3DECKER-NX: pipelines the driver's compiler crashed on in earlier runs (vka_psocrash.h; vka_pso.c px_open, full_pipeline)
 $(B)/t_android_psocrash: t_android_psocrash.c $(VKA)/vka_psocrash.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_psocrash.c
+run: $(B)/t_android_psocrash_mali
+$(B)/t_android_psocrash_mali: t_android_psocrash.c ../../gfx/vk_android_mali/vka_psocrash.h | $(B)
+	$(CLANG) -DVKPX_MALI -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_psocrash.c
 # 3DECKER-NX: the switches set live beside another thread's getenv (vka_ctlenv.h; vka_ctl.c apply)
 run: $(B)/t_android_ctlenv
 $(B)/t_android_ctlenv: t_android_ctlenv.c $(VKA)/vka_ctlenv.h | $(B)

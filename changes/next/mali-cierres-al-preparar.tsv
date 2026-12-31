@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+driver	Mali
+es	Menos cierres seguidos al empezar un juego en teléfonos Mali: si el driver falla dos veces con el mismo sombreador, la app deja de usarlo. Puede faltar algún objeto en la imagen. En prueba.
+pt	Menos fechamentos seguidos ao iniciar um jogo em celulares Mali: se o driver falha duas vezes com o mesmo shader, o app deixa de usá-lo. Pode faltar algum objeto na imagem. Em teste.
+en	Fewer closes in a row when starting a game on Mali phones: if the driver fails twice on the same shader, the app stops using it. Some object may be missing from the picture. Being tested.
+source	vka_psocrash.h vkpx_vertex (Mali), idea from Cherry Native bf23d784 (skoghostz, GPL-3.0; its issue 63, NBA 2K26 on a Mali-G715). t_android_psocrash_mali. Not run on a phone
