@@ -52,7 +52,7 @@ int cpk_crilayla(const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_le
                  | ((uint32_t)src[14] << 16) | ((uint32_t)src[15] << 24);
 
     if ((size_t)csz > src_len - 0x10 || src_len - 0x10 - (size_t)csz < 0x100) return -2;
-    if ((size_t)usz > SIZE_MAX - 0x100 || dst_len != (size_t)usz + 0x100) return -3;
+    if (dst_len != (uint64_t)usz + 0x100) return -3;
 
     memcpy(dst, src + 0x10 + (size_t)csz, 0x100);
     if (usz == 0) return 0;
