@@ -17,6 +17,13 @@ static inline int vka_auto_mesh_off(int driver_id) { return driver_id == VKA_DRV
 static inline int vka_auto_a740(unsigned device_id) { return device_id >> 12 == 0x43050; }   // an Adreno 740 (0x43050a01 the Snapdragon 8 Gen 2's, 0x43050b00 the XR2 Gen 2's), as Turnip names it
 static inline int vka_auto_a8xx(unsigned device_id) { return device_id >> 24 == 0x44 || device_id >> 24 == 8; }        // an Adreno 8xx, by VkPhysicalDeviceProperties.deviceID
 
+// safe: Turnip's safe set on an Adreno 8xx (vka_hangset.h), after a run of this game ended because the GPU stopped. Tiles of large textures (vka_sparse.c vks_on) are off on an
+// Adreno 740 too: the driver patch that offers them there (since Dev 799) is suspected of Mario Kart World's graphics hangs. Without them large textures leave out levels past
+// DM_VK_SPARSE_DENSE_MB, and without the block of zeros (vka_tex.c img_zero_bound) images of zeros take memory
+static inline int vka_auto_sparse_tiles(int driver_id, unsigned device_id, int safe) { return !(driver_id == VKA_DRV_TURNIP && (device_id == 0x43050a01 || safe)); }
+static inline int vka_auto_zero_bind_mb(int driver_id, int safe) { return driver_id == VKA_DRV_TURNIP && !safe ? 32 : 0; }
+static inline int vka_auto_rc_gpu(int driver_id, int safe) { return driver_id == VKA_DRV_TURNIP && !safe; }   // vka_exec.c: render conditions decided on the GPU
+#define VKA_AUTO_SAFE "safe set: the GPU stopped in an earlier run of this game"
 // Swap2 721e0c3c (seedds, GPL-3.0): Qualcomm's own driver before 512.891 writes nothing for a vkCmdFillBuffer below 64 KiB whose offset in its buffer is a multiple of 64 KiB
 // other than 0 (measured there on 512.800.75, an Adreno 830; 512.891.14 and .17 write them all). vka_dev.c fill_install writes those with vkCmdUpdateBuffer
 static inline int vka_qcom_fill_lost(int driver_id, unsigned driver_version) { return driver_id == VKA_DRV_QCOM && driver_version < (512u << 22 | 891u << 12); }
@@ -33,6 +40,7 @@ typedef struct {
     int game_oot;           // the game is Ocarina of Time (DM_GAME_ID 0400486024DEC000)
     int a8xx;               // an Adreno 8xx (vka_auto_a8xx)
     int a740;               // an Adreno 740 (vka_auto_a740)
+    int safe;               // Turnip's safe set on an Adreno 8xx (vka_hangset.h)
 } vka_auto_in;
 
 typedef struct { const char *key, *why; char val[8]; } vka_auto_rule;   // why: NULL or what else the rule keys on, besides the driver ID
@@ -48,12 +56,13 @@ static inline int vka_auto_rules(const vka_auto_in *in, vka_auto_rule *o, int ma
     VKA_AUTO_ADD(t, "DM_VK_PSO_SLOTS", vkpg_cap_default(1), NULL);                                           // vka_pso.c gate_cap
     VKA_AUTO_ADD(t, "DM_VK_CS_PARALLEL", 1, NULL);                                                           // vka_pso.c vka_pso_prep_slots
     VKA_AUTO_ADD(t, "DM_VK_PRE_LAYOUT", 1, NULL);                                                            // vka_pso.c
-    VKA_AUTO_ADD(t, "DM_VK_PRESENT_GATE_WAIT", 150, NULL);                                                   // vka_present.c (ponytail: 30 there with DM_VK_RC_GPU=0, which this line does not show)
-    VKA_AUTO_ADD(t, "DM_VK_RC_GPU", 1, NULL);                                                                // vka_exec.c
+    VKA_AUTO_ADD(t, "DM_VK_PRESENT_GATE_WAIT", in->safe ? 30 : 150, in->safe ? VKA_AUTO_SAFE : NULL);                                                   // vka_present.c (ponytail: 30 there with DM_VK_RC_GPU=0, which this line does not show)
+    VKA_AUTO_ADD(t, "DM_VK_RC_GPU", !in->safe, in->safe ? VKA_AUTO_SAFE : NULL);                               // vka_exec.c
     VKA_AUTO_ADD(t, "DM_VK_RAWGROUP", 1, NULL);                                                              // vka_shader.c csm_rl
     VKA_AUTO_ADD(t, "DM_VK_RAWLOAD", 1, NULL);                                                               // vka_shader.c csm_rl
     VKA_AUTO_ADD(t, "DM_VK_ZSHARE_MAX_MB", 0, NULL);                                                         // vka_tex.c, vka_zshare.h vkz_max
-    VKA_AUTO_ADD(t, "DM_VK_ZSHARE_BIND_MB", 32, NULL);                                                       // vka_tex.c img_zero_bound
+    VKA_AUTO_ADD(t, "DM_VK_ZSHARE_BIND_MB", in->safe ? 0 : 32, in->safe ? VKA_AUTO_SAFE : NULL);             // vka_tex.c img_zero_bound
+    VKA_AUTO_ADD(t && in->safe, "DM_VK_SPARSE_RES", 0, VKA_AUTO_SAFE);                                       // vka_sparse.c vks_on
     VKA_AUTO_ADD(t, "DM_VK_SHADING_RATE", 1, "Switch 2 games");                                              // vka_dev.c x_rate
     VKA_AUTO_ADD(t, "DM_VK_FSR3_WAVE", 1, NULL);                                                             // vka_fsr3.c
     VKA_AUTO_ADD(t, "DM_VK_SUBGROUP_GS", 0, NULL);                                                           // vka_shader.c sg_plan

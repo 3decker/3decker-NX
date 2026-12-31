@@ -80,10 +80,9 @@ void vks_buf_forget(VkBuffer buf) {
     g_npb = j; pthread_mutex_unlock(&g_ks);
 }
 
-// Off by default for Turnip on the Adreno 740: the driver patch that offers sparse residency there (since Dev 799) is suspected of Mario Kart World's graphics hangs
-// (kernel status 00800005, 25 December 2026; turnip/hang-decode). DM_VK_SPARSE_RES=1 turns it on, 0 off, on every device
-static int vks_default(VkDriverId driver, uint32_t device) { return !(driver == VK_DRIVER_ID_MESA_TURNIP && device == 0x43050a01); }
-int vks_on(void) { static int on = -1; if (on < 0) { const char *e = getenv("DM_VK_SPARSE_RES"); on = V.sparse_res && (e && *e ? atoi(e) != 0 : vks_default(V.driver_id, V.props.deviceID)); } return on; }
+// Off by default for Turnip on the Adreno 740 and in its safe set (vka_auto.h vka_auto_sparse_tiles; the suspicion: Mario Kart World, kernel status 00800005,
+// 25 December 2026, turnip/hang-decode). DM_VK_SPARSE_RES=1 turns it on, 0 off, on every device
+int vks_on(void) { static int on = -1; if (on < 0) { const char *e = getenv("DM_VK_SPARSE_RES"); on = V.sparse_res && (e && *e ? atoi(e) != 0 : vka_auto_sparse_tiles(V.driver_id, V.props.deviceID, V.safe_set)); } return on; }
 
 // Sparse address space (sparseAddressSpaceSize: 4095 MiB on the Adreno 840, less than Mario Kart World's arrays span at full size), taken by each image's virtual size
 int vks_va_take(uint64_t n) {

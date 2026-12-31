@@ -174,6 +174,7 @@ typedef struct {
     // The driver (VkPhysicalDeviceDriverProperties.driverID: VK_DRIVER_ID_QUALCOMM_PROPRIETARY, VK_DRIVER_ID_MESA_TURNIP, ...). A per-driver default keys on this and on
     // feature queries, never on the driver's name; each such default keeps its DM_VK_* switch (android/README.md "Custom GPU drivers")
     int driver_id;
+    int safe_set;   // Turnip on an Adreno 8xx after a run of this game ended because the GPU stopped (vka_hangset.h)
     int query_draw_count;   // Turnip query wait batching with single-draw GPU counts
     int sysmem_cache;   // Turnip compiled without binning vertex shaders, with a separate cache UUID
     int descriptor_join, ub_join, ub_shadows, replay_hot, tf_barrier, tf_indexed, tf_gs;
@@ -372,7 +373,7 @@ typedef struct vks_img vks_img;
 int vks_timeline(void);                             // the sparse timeline exists (made on the first call)
 int vks_buf_bind(VkBuffer buf, VkDeviceSize at, VkDeviceSize n, VkDeviceMemory mem, VkDeviceSize moff);   // a bind of a sparse buffer (mem NULL: unbound), before the next submission
 void vks_buf_forget(VkBuffer buf);                  // its binds not handed to the queue yet are dropped (before its destruction)
-int vks_on(void);                                   // the device can (V.sparse_res) and DM_VK_SPARSE_RES (default 1, 0 on an Adreno 740 with Turnip) is on
+int vks_on(void);                                   // the device can (V.sparse_res) and DM_VK_SPARSE_RES (default 1, 0 on an Adreno 740 with Turnip and in its safe set) is on
 int vks_va_take(uint64_t bytes);                    // sparse address space for an image of that virtual size: 1 = taken
 void vks_va_give(uint64_t bytes);
 uint64_t vks_va_free(void);                         // sparse address space free now (a texture left at a coarser level tries a finer one once more is free than when it failed)

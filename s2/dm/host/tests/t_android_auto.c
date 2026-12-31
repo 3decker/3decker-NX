@@ -81,6 +81,17 @@ int main(void) {
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_QCOM, .a8xx = 1}, r, 24);
     CHECK(!val(r, n, "DM_VK_KGSL_PRIO"), "Qualcomm's driver names its own priority");
 
+    // Turnip's safe set on an Adreno 8xx, after the GPU stopped in the game (vka_hangset.h); without it an 8xx has the defaults of the others. Tiles are off on a 740 always
+    CHECK(vka_auto_sparse_tiles(VKA_DRV_TURNIP, 0x44050001u, 0) && !vka_auto_sparse_tiles(VKA_DRV_TURNIP, 0x44050001u, 1) && !vka_auto_sparse_tiles(VKA_DRV_TURNIP, 0x43050a01u, 0) &&
+          vka_auto_sparse_tiles(VKA_DRV_TURNIP, 0x43051401u, 0) && vka_auto_sparse_tiles(VKA_DRV_QCOM, 0x43050a01u, 0), "sparse tiles by driver, chip and set");
+    CHECK(vka_auto_zero_bind_mb(VKA_DRV_TURNIP, 0) == 32 && !vka_auto_zero_bind_mb(VKA_DRV_TURNIP, 1) && !vka_auto_zero_bind_mb(VKA_DRV_QCOM, 0), "one block of zeros by driver and set");
+    CHECK(vka_auto_rc_gpu(VKA_DRV_TURNIP, 0) && !vka_auto_rc_gpu(VKA_DRV_TURNIP, 1) && !vka_auto_rc_gpu(VKA_DRV_QCOM, 0), "render conditions on the GPU by driver and set");
+    n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_TURNIP, .a8xx = 1}, r, 24);
+    CHECK(n == 20 && !val(r, n, "DM_VK_SPARSE_RES") && !strcmp(val(r, n, "DM_VK_RC_GPU"), "1") && !strcmp(val(r, n, "DM_VK_ZSHARE_BIND_MB"), "32"), "an Adreno 8xx starts with the normal set");
+    n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_TURNIP, .a8xx = 1, .safe = 1}, r, 24);
+    CHECK(n == 21 && !strcmp(val(r, n, "DM_VK_SPARSE_RES"), "0") && !strcmp(val(r, n, "DM_VK_RC_GPU"), "0") && !strcmp(val(r, n, "DM_VK_ZSHARE_BIND_MB"), "0") &&
+          !strcmp(val(r, n, "DM_VK_PRESENT_GATE_WAIT"), "30"), "the safe set");
+
     // Whole-number textures through one shader version drew dark noise in PRAGMATA: on nowhere
     CHECK(vka_auto_a740(0x43050a01u) && vka_auto_a740(0x43050b00u) && !vka_auto_a740(0x43051401u) && !vka_auto_a740(0x44050001u), "Adreno 740 by device ID");
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_TURNIP, .a740 = 1}, r, 24);

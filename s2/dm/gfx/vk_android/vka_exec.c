@@ -28,6 +28,7 @@
 #include "vka_skipwarn.h"
 #include "vka_memu_order.h"
 #include "vka_rcgpu.h"
+#include "vka_auto.h"
 #include <unistd.h>
 #include <math.h>
 #include <stdlib.h>
@@ -568,7 +569,7 @@ typedef struct { VkCommandBuffer cb; uint32_t first, n; } rcg_cp;
 static void rcg_copy_cmd(const void *a) { rcg_cp w; memcpy(&w, a, sizeof w); if (!vka_hung()) G.copy(w.cb, OQ.pool, w.first, w.n, G.buf, 4ull * w.first, 4, VK_QUERY_RESULT_WAIT_BIT); }
 static int rcg_flush(void) {   // sub_commit, outside any pass: the queries this submission began (each ended in its pass), copied to their slots
     if (!g_cb || vka_hung() || g_oq != 1 || g_oq_head == g_rcg_copied || !rcg_init()) return 0;
-    if (!VKA_ENV("DM_VK_RC_GPU", V.driver_id == VK_DRIVER_ID_MESA_TURNIP)) { g_rcg_lo = g_rcg_copied = g_oq_head; return 0; }   // (none copied: no condition may use them)
+    if (!VKA_ENV("DM_VK_RC_GPU", vka_auto_rc_gpu(V.driver_id, V.safe_set))) { g_rcg_lo = g_rcg_copied = g_oq_head; return 0; }   // (none copied: no condition may use them)
     for (uint64_t s = g_rcg_copied; s < g_oq_head;) {
         uint32_t i = (uint32_t)(s % OQ_N), k = (uint32_t)(g_oq_head - s < OQ_N - i ? g_oq_head - s : OQ_N - i);
         rcg_cp w = {g_cb, i, k}; if (!vka_enc_call(rcg_copy_cmd, &w, sizeof w)) rcg_copy_cmd(&w);
@@ -579,7 +580,7 @@ static int rcg_flush(void) {   // sub_commit, outside any pass: the queries this
 }
 // vka_rp_end: a game may ask what is visible and use the answer in one submission (Pokémon Legends: Z-A, 300 to 500 draws a frame), so each pass's results are copied when
 // it has ended, not only at the commit. Nothing is recorded for a pass without queries. 1 = copies were recorded: a full barrier has to follow (vka_draw.c rp_end_barrier)
-int vka_rcg_results(void) { return VKA_ENV("DM_VK_RC_GPU", V.driver_id == VK_DRIVER_ID_MESA_TURNIP) ? rcg_flush() : 0; }
+int vka_rcg_results(void) { return VKA_ENV("DM_VK_RC_GPU", vka_auto_rc_gpu(V.driver_id, V.safe_set)) ? rcg_flush() : 0; }
 static void rcg_resolve(void) {   // sub_begin: the predicated blocks of finished submissions, from the predicate buffer (what the GPU decided)
     while (g_rcgr_t < g_rcgr_h) {
         const rcg_ent *r = &g_rcgr[g_rcgr_t % RCG_RING];
@@ -4170,7 +4171,7 @@ volatile uint32_t *vka_event_word(volatile uint32_t *w) {
     return (volatile uint32_t *)(uintptr_t)rc_address((uintptr_t)w, sizeof *w);
 }
 static int rc_cond(const p_render_cond *rc, const uint8_t *next) {
-    int on = next && VKA_ENV("DM_VK_RC_GPU", V.driver_id == VK_DRIVER_ID_MESA_TURNIP) != 0, why, which, inv;   // (next: the record after the condition; none for a condition the GPU does not take)
+    int on = next && VKA_ENV("DM_VK_RC_GPU", vka_auto_rc_gpu(V.driver_id, V.safe_set)) != 0, why, which, inv;   // (next: the record after the condition; none for a condition the GPU does not take)
     uint64_t q[2]; rcg_side s[2];
     const rc_ent *a = rcm_find(rc->addr), *b = rcm_find(rc->addr + 16);
     int untracked = rcg_untracked(DM_GAME_RENDER_COND, a != NULL, b != NULL);

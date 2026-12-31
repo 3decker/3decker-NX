@@ -1435,6 +1435,7 @@ int main(void) {
 #define DM_GAME_RENDER_COND 2
 static int gpu;
 #define VKA_ENV(k,d) (!strcmp(k, "DM_VK_RC_GPU") ? gpu : (d))
+#define vka_auto_rc_gpu(...) 1
 #define VRED_ONCE(...) ((void)0)
 #define vka_shader_lib_differs() 0
 #define vka_static(...) 0

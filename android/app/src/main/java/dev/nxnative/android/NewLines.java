@@ -93,6 +93,8 @@ final class NewLines {
         "Strong: malloc purge %d, %.1f MiB free, %.1f MiB live, RssAnon %.1f -> %.1f MiB, VmSwap %.1f -> %.1f MiB, %.2f ms",
         "Strong: packing before load confirmation at frame %llu, %.1f MiB free in blocks",
         "Strong: quiet staging after frame %llu, returned %.1f MiB, %.1f MiB left (%.1f ready, idle cap %d MiB), %.2f ms",
+        "Turnip on an Adreno 8xx: %s%s",
+        "Turnip on an Adreno 8xx: the next starts of this game with this driver %s",
         "WriteTexels: a linear texture ends past its memory pool: left out",
         "WriteTexels: region %d,%d,%d %dx%dx%d does not fit level %u (%ux%ux%u): left out",
         "[codec] %s decoder %u is stopped: the sync handle of unfilled buffer %u counts as reached",

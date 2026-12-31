@@ -631,7 +631,7 @@
     X(DM_VK_SPARSE_COPIES,       0, restart, tex, "", 0, "1 resolves virtual buffer pages for texture uploads and readbacks") \
     X(DM_VK_SPARSE_DENSE_MB,     128.0, live, tex, "", 0, "=<MiB>: a sampled sparse-pool texture with no sparse residency image (its format has none, as no...") \
     X(DM_VK_SPARSE_LEVELS,       VKS_AT_USE, env, tex, "", 0, "=0: makes every sampled texture of a sparse pool an image at its full size, as before, instead of an image of...") \
-    X(DM_VK_SPARSE_RES,          VKS_AT_USE, env, tex, "", 0, "0: large sampled textures of sparse pools are dense images instead of sparse residency images bound tile by tile; default 1, on an Adreno 740 with Turnip 0") \
+    X(DM_VK_SPARSE_RES,          VKS_AT_USE, env, tex, "", 0, "0: large sampled textures of sparse pools are dense images instead of sparse residency images bound tile by tile; default 1, on an Adreno 740 with Turnip and in its safe set 0") \
     X(DM_VK_SPARSE_RES_MB,       32.0, live, tex, "", 0, "=<MiB>: the size from which a sampled sparse-pool texture's image (from its base level) is a sparse residency...") \
     X(DM_VK_SPARSE_ROOM_MB,      80, live, tex, "", 0, "=<MiB>: the free memory a sparse bind batch waits for, a short while at most; 0 never waits") \
     X(DM_VK_SPARSE_ROOM_MS,      400.0, live, tex, "", 0, "=<ms>: the longest one sparse bind batch waits for DM_VK_SPARSE_ROOM_MB") \
@@ -738,7 +738,7 @@
     X(DM_VK_ZLOG_LINES,          30000, restart, draw, "", 0, "=<n>: the most lines DM_VK_ZLOG writes in a run") \
     X(DM_VK_ZLOG_MIN,            4096, restart, draw, "", 0, "=<px>: the smallest side of a depth pass DM_VK_ZLOG logs") \
     X(DM_VK_ZSHARE,              1, live, tex, "", 0, "0: every image has memory of its own, as before; on, a large image whose content is the GPU's and that...") \
-    X(DM_VK_ZSHARE_BIND_MB,      V.driver_id == VK_DRIVER_ID_MESA_TURNIP ? 32.0 : 0.0, live, tex, "", 0, "=<MiB>: images DM_VK_ZSHARE shares take no memory from this much storage on (Turnip): bound to one block of zeros; 0 off") \
+    X(DM_VK_ZSHARE_BIND_MB,      VKS_AT_USE, live, tex, "", 0, "=<MiB> (32 on Turnip, 0 in its safe set and with other drivers): images DM_VK_ZSHARE shares take no memory from this much storage on (Turnip): bound to one block of zeros; 0 off") \
     X(DM_VK_ZSHARE_MAX_MB,       -1.0, live, tex, "", 0, "=<MiB>: the largest color image that may share zeroed memory (DM_VK_ZSHARE); 0 no limit; default no limit on...") \
     X(DM_VK_ZSHARE_MB,           4.0, live, tex, "", 0, "=<MiB>: the smallest storage of an image DM_VK_ZSHARE shares; 0 turns it off") \
     X(FD_DEV_FEATURES,           VKS_AT_USE, driver, driver, "", 0, "enable_tp_ubwc_flag_hint=0|1 on an Adreno 740 with Turnip (vka_driver.c ubwc_hint, DM_VK_TU_UBWC_HINT=0 leaves it); a value set already is kept") \

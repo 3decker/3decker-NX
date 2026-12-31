@@ -11,6 +11,7 @@
 #include "vka_split.h"
 #include "vka_written.h"
 #include "vka_poolslot.h"
+#include "vka_auto.h"
 #include "../nvn/nvn_mtl.h"
 #include "../tex/nvn_deswizzle.h"
 #include "../nvn/dmsh_abi_vk.h"
@@ -1069,7 +1070,7 @@ static VkResult image_create_handle(const vka_img *im, VkImage *out) {
 // metadata would be the pages of its texels. For the same reason its first use does not clear it (img_first_use): the block holds zeros. That relies on the layout change
 // from UNDEFINED leaving uncompressed memory as it is, which Turnip does and Vulkan does not promise, so only Turnip gets it. 1 = made (im->img, im->m, *mr)
 static int img_zero_bound(vka_img *im, uint64_t storage, VkMemoryRequirements *mr) {
-    double mb = VKA_ENVF("DM_VK_ZSHARE_BIND_MB", V.driver_id == VK_DRIVER_ID_MESA_TURNIP ? 32.0 : 0.0);
+    double mb = VKA_ENVF("DM_VK_ZSHARE_BIND_MB", vka_auto_zero_bind_mb(V.driver_id, V.safe_set));
     if (mb <= 0 || !V.zero_bind || V.driver_id != VK_DRIVER_ID_MESA_TURNIP || im->f.kind >= 3 || (double)storage < mb * 1048576.0 || vks_va_free() < 16ull << 30) return 0;   // (the address space: enough left for the game's sparse textures)
     VkImageCompressionControlEXT cc = {VK_STRUCTURE_TYPE_IMAGE_COMPRESSION_CONTROL_EXT, .flags = VK_IMAGE_COMPRESSION_DISABLED_EXT};
     if (image_create_(im, &cc, (im->cflags & ~(VkImageCreateFlags)VK_IMAGE_CREATE_ALIAS_BIT) | VK_IMAGE_CREATE_SPARSE_BINDING_BIT | VK_IMAGE_CREATE_SPARSE_ALIASED_BIT, &im->img)) { im->img = VK_NULL_HANDLE; return 0; }

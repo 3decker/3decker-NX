@@ -14,6 +14,7 @@
 #include "vka_remap_probe.h"
 #include "vka_tlsig.h"
 #include "vka_auto.h"
+#include "vka_hangset.h"
 #include "vka_kgsl_fault.h"
 _Static_assert(VKA_DRV_QCOM == VK_DRIVER_ID_QUALCOMM_PROPRIETARY && VKA_DRV_ARM == VK_DRIVER_ID_ARM_PROPRIETARY && VKA_DRV_TURNIP == VK_DRIVER_ID_MESA_TURNIP && VKA_DRV_RADV == VK_DRIVER_ID_MESA_RADV && VKA_DRV_SAMSUNG == VK_DRIVER_ID_SAMSUNG_PROPRIETARY, "vka_auto.h driver IDs");
 
@@ -27,6 +28,21 @@ static void auto_log(const vka_auto_in *in, const char *name) {
         vka_auto_line(b, sizeof b, &r[i], in->driver_id, name);
         LOGQ(dev, "%s", b);
     }
+}
+
+// Turnip on an Adreno 8xx: the normal set or the safe one (vka_hangset.h), decided once at device creation. (The text must not say "GPU hang": the app looks for that to
+// tell why a run ended.)
+static char g_hs_path[1100]; static uint64_t g_hs_driver;   // "" = no record on this device
+static void hangset_load(const char *info) {
+    if (V.driver_id != VK_DRIVER_ID_MESA_TURNIP || !vka_auto_a8xx(V.props.deviceID)) return;
+    vkhs_path(g_hs_path, sizeof g_hs_path, getenv("DM_TEMP"));
+    g_hs_driver = vkhs_driver(vka_driver_tag(), info, V.props.driverVersion, V.props.deviceID);
+    V.safe_set = vkhs_has(g_hs_path, g_hs_driver);
+    static const char *const key[] = {"DM_VK_SPARSE_RES", "DM_VK_ZSHARE_BIND_MB", "DM_VK_RC_GPU"};
+    char own[160] = ""; size_t o = 0;
+    for (int i = 0; i < 3; i++) { char v[64]; if (vka_env_str(key[i], v, sizeof v)) o += (size_t)snprintf(own + o, sizeof own - o, "%s%s=%.12s", o ? ", " : "; set by the player and kept: ", key[i], v); }
+    VLOG("Turnip on an Adreno 8xx: %s%s", V.safe_set ? "safe set (no sparse tiles, no shared block of zeros, no hiding decided by the GPU), because the GPU stopped in an earlier run of this game with this driver"
+                                                     : "normal set, because no run of this game with this driver is known to have ended with the GPU stopped", own);
 }
 
 // One placed map of a 64 KiB host-visible allocation at an address reserved for it (vka_dev.c, unadvertised placed maps): 1 when the driver maps it exactly there and
@@ -599,7 +615,7 @@ static int init_once(void) {
     vk.vkGetPhysicalDeviceProperties2(V.pd, &p2);
     VLOGQ(dev, "driver: %s (%s), driver ID %d, conformance %u.%u.%u.%u, driver version %#x; %s", pdr.driverName, pdr.driverInfo, pdr.driverID, pdr.conformanceVersion.major,
          pdr.conformanceVersion.minor, pdr.conformanceVersion.subminor, pdr.conformanceVersion.patch, V.props.driverVersion, vka_driver_tag() ? "custom (DM_VK_DRIVER)" : "the system's");
-    V.driver_id = (int)pdr.driverID;
+    V.driver_id = (int)pdr.driverID; hangset_load(pdr.driverInfo);
     VkPhysicalDeviceFloatControlsProperties pfc = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FLOAT_CONTROLS_PROPERTIES}; VkPhysicalDeviceProperties2 pf2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &pfc};
     vk.vkGetPhysicalDeviceProperties2(V.pd, &pf2); V.round_even = pfc.roundingModeIndependence == VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_NONE ? 0 : (pfc.shaderRoundingModeRTEFloat16 != 0) | (pfc.shaderRoundingModeRTEFloat32 != 0) << 1;
     // A sample count may use all 32 bits even though the draw reads at most one record.
@@ -691,7 +707,7 @@ static int init_once(void) {
     }
     auto_log(&(vka_auto_in){.driver_id = V.driver_id, .qcom_old = V.qcom_old, .qcom_fill_lost = vka_qcom_fill_lost(V.driver_id, V.props.driverVersion), .mesh_ext = mesh_ext, .memu = V.memu, .vin_dyn_ext = vin_dyn_ext,
                             .prof_one_lane = DM_GAME_NSUBGROUP_ONE_LANE, .prof_prepass_cut = DM_GAME_NMESH_PREPASS_CUT, .prof_oq_split = DM_GAME_OCCLUSION_SPLIT_PASS,
-                            .a8xx = vka_auto_a8xx(V.props.deviceID), .a740 = vka_auto_a740(V.props.deviceID)}, pdr.driverName);
+                            .a8xx = vka_auto_a8xx(V.props.deviceID), .a740 = vka_auto_a740(V.props.deviceID), .safe = V.safe_set}, pdr.driverName);
     fill_install();   // DM_VK_FILL_UPDATE
     vka_enc_install();
     vka_gbar_install();   // on top of the encoder: sees every work command the replay records (vka_gbar.c)
@@ -1266,6 +1282,12 @@ void vka_gate_hang_report(void) {
     }
     if (locked) pthread_mutex_unlock(&g_gmu);
 }
+// The GPU has done all the work before the oldest gate and waits for the CPU to open it
+static int gate_holds_gpu(void) {
+    if (!vka_gate_pending() || pthread_mutex_trylock(&g_gmu)) return 0;
+    int held = g_gate_out < g_gate_in && g_gate[g_gate_out % NGATE].t_idle;
+    pthread_mutex_unlock(&g_gmu); return held;
+}
 // The host's own stalls of the present path (vka_gate_host_stall): the game's thread waits for the present thread (vka_present_reserve, 8 frames in flight), so while
 // that thread does long work of the host's (frame generation's chain, vka_framegen.c rebuild: 327 ms at 2560x1440 on the Adreno 740) the CPU cannot reach the signal a
 // gate waits for. Super Mario Bros. Wonder's program 1 turned frame generation on mid-run: a gate waited 200 ms with the GPU idle, opened by its time and banned its event
@@ -1431,6 +1453,8 @@ static void hang_declare(uint64_t want, uint64_t at, double s, const char *what)
     pthread_mutex_lock(&g_tlsmu); pthread_cond_broadcast(&g_tlsfcv); pthread_cond_broadcast(&g_tlscv); pthread_mutex_unlock(&g_tlsmu);
     VRED("GPU hang: %s; fence %llu not reached in %.1f s (done up to %llu, %llu handed to the queue, %llu reserved): nothing more is submitted, every fence reads as done",
          what, (unsigned long long)want, s, (unsigned long long)at, (unsigned long long)vka_fence_queued(), (unsigned long long)vka_fence_last());
+    if (g_hs_path[0] && vkhs_counts(atomic_load(&g_device_lost), what, gate_holds_gpu()))   // first: the reports below may not end on a lost device
+        VLOG("Turnip on an Adreno 8xx: the next starts of this game with this driver %s", vkhs_add(g_hs_path, g_hs_driver) ? "use the safe set" : "keep the normal set (the record could not be written)");
     vka_exec_hang_report(at + 1);
     vka_gate_hang_report();   // (the gates' state: whether one held the GPU)
     if (!strstr(what, "-4")) vka_exec_hang_parts();   // (the device still answers: which parts the GPU started and finished)
