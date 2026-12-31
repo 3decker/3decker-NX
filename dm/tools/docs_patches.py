@@ -159,7 +159,7 @@ HOST_BINDING = [
      'blocked': 'one Visual Concepts title and build on hand'}),
     # PEANUTS end
     ('fps_lock', 'NetherRealm', '', {'what': "NetherRealm's forced frame rate mode and online play bytes at fixed addresses (Mortal Kombat 1)", 'now': 'build', 'goal': 'engine', 'purpose': 'frame rate',
-     'checked': 'main 08e8842919224d63 (1.0.0), by disassembly; not run on a phone',
+     'checked': 'main 08e8842919224d63 (1.0.0): fights at full speed at a cap of 30 on one phone (Adreno 750)',
      'why': "the studio's own frame rate controller: the fight's step count reads the byte with a code shape a function fingerprint could find",
      'blocked': 'one build on hand'}),   # 3DECKER-NX
 ]

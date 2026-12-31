@@ -51,7 +51,7 @@ it showed them right on an AYN Thor (Turnip) with version 1.29.0; this profile i
 the same. No preparation is needed again. To check: a story fight with it on and off,
 and that no other picture gained holes.
 
-## Frame rate (1.0.0, by disassembly; not yet run on a phone)
+## Frame rate (1.0.0, by disassembly; the cap of 30 measured on one phone)
 
 What sets the game's speed: a fixed time step a drawn frame, never the time that passed. The game's own controller (`UNRSFrameRateCustomTimeStep`, `UpdateTimeStep` at `main+0x21010a8`) gives Unreal 1/60 s or 1/30 s a frame by its mode, and the engine then does not wait (`main+0x144077c`): only the present interval holds the real speed. There is no clamp and no catching up, so a late frame is lost time.
 
@@ -63,12 +63,25 @@ What sets the game's speed: a fixed time step a drawn frame, never the time that
 - The mode: one byte that forces it (`main+0x9aec2cc`, 0 = not forced, read first by every reader), then a request word per mode (`+0x9aec2d0` 60 fps, `2d4` 30 fps paused, `2d8` 30 fps, `2dc` unlocked). The begin-frame handler (`main+0x51f7564`) takes a changed mode at once: step, `rhi.SyncInterval`, frame budget and a few quality variables (cloth, kinematic bones, occluders, lights).
 - The fight: `main+0x121bf60` runs int(max(speed × (2 in the 30 fps modes, else 1), 1)) steps a frame, each a constant 1/60 s (the factor at `main+0x121c06c`, the loop from `0x121c0b4`). The step is the one the online resimulation repeats, so its hits, moves and frame counts do not depend on the drawing rate. `speed` is the game's own fight speed (float at `[main+0x9b98670]+0x43c`, 1.0; scripted scenes set it).
 
-**A cap of 30** (Game settings › Frame rate cap, or the in-game panel) holds the byte at 3 (`fps_lock` rows, `hle_fpslock.c` `nrs_tick`): a phone that draws a fight at 30 fps then plays it at full speed. The default cap stays 60, where nothing changes. Not used in online play (`[main+0x9af7078]+0xa20`). No new Prepare.
+**A cap of 30** (Game settings › Frame rate cap, or the in-game panel) holds the byte at 3 (`fps_lock` rows, `hle_fpslock.c` `nrs_tick`): a phone that draws a fight at 30 fps then plays it at full speed. The default cap stays 60, where fights are as they were. Not used in online play (`[main+0x9af7078]+0xa20`). No new Prepare.
 
-- **Below 30 fps** each frame is still 1/30 s, so 25 fps is 83 % of the speed (42 % without the mode). A third step is possible with the game's own `speed` at 1.5 (int(1.5 × 2) = 3), but Unreal's step would stay at 1/30 s for what is not in the fight step (effects, cloth, perhaps the camera). Not done: the phone has to show first that the mode works.
+**Measured** on 2026-12-31, one phone (Galaxy Z Fold 6, Adreno 750, Turnip), test build of 2.1.3, offline two-player Versus, the round timer in screen recordings against real time:
+
+| Cap | Drawn fps | Speed of the fight |
+|---|---|---|
+| 60 | 60 | 100 % |
+| 60, held at 30 by the frame limit | 30 | 50 % |
+| 30, held at 30 by the frame limit | 30 | 100 % |
+| 30, held at 25 by the frame limit | 25 | 83 % |
+| 60, GPU overloaded | 44 to 50 | about 75 % |
+| 30, the same fight, GPU overloaded | about 27, then 29.6 | about 90 %, then 100 % |
+
+Changing the cap in the middle of a fight took effect at once both ways. The sound of a hit stayed with its picture (10 hits at 30, 5 at 60; no drift). **Not tested:** Fatalities, the story, online play, a phone with a weaker GPU, version 1.29.0 (no rows).
+
+- **Below 30 fps** each frame is still 1/30 s, so 25 fps is 83 % of the speed (42 % without the mode). A third step is possible with the game's own `speed` at 1.5 (int(1.5 × 2) = 3), but Unreal's step would stay at 1/30 s for what is not in the fight step (effects, cloth, perhaps the camera). Not done.
 - **Sound:** Wwise plays in real time whatever the frame rate; the game only starts sounds, from its steps. At half speed the music and voices run ahead of the fight; at full speed they agree again.
 - **Input:** read once a drawn frame as far as the code shows, so both steps see the same buttons, and a press takes up to one 30 fps frame longer.
-- **Seen in the logs, not fixed:** at the cap of 60 the host writes `rhi.SyncInterval` 1 in the 30 fps scenes too, and menus presented at 60 fps with a 1/30 s step: by the code that is double speed on a phone that reaches 60. To check on a phone.
+- **The 30 fps scenes at a cap of 60** ran almost twice as fast: the same Fatal Blow took 15.7 s at the cap of 30 and 8.8 s at 60 (56 to 60 fps drawn). The host held `rhi.SyncInterval` and the present at 1 vsync while each frame was 1/30 s of game time. Now `nrs_tick` reads the mode the game is in (the forced byte, else the first request of unlocked, 30 fps, 30 fps paused, 60 fps, as the begin-frame handler does) and both are 2 while it is a 30 fps one, 1 again in the fight (`dm_fps_lock_scene`). Host tests only, **not yet run on a phone**. To check: that Fatal Blow at 60 takes about 16 s and draws 30 fps, and the fight after it 60. Not covered: the 60 fps mode with the word at `main+0x9aec310` at 1, which the controller also steps by 1/30 s; never seen.
 - Version 1.29.0 has no rows: its addresses are others.
 
 ## Open

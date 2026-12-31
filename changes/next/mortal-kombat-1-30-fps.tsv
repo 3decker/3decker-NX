@@ -2,7 +2,7 @@ games	01006560184E6000
 kind	rendimiento
 status	en prueba
 tier	gama baja, gama media
-es	Los combates pueden ir a velocidad normal a 30 fps, sin cámara lenta. Es experimental y solo para la versión 1.0.0: elige 30 en Límite de FPS, en Gráficos del juego. Si tu teléfono baja de 30, el combate aún se frena un poco. En línea no se usa.
-pt	As lutas podem rodar na velocidade normal a 30 fps, sem câmera lenta. É experimental e só para a versão 1.0.0: escolha 30 em Limite de FPS, em Gráficos do jogo. Se o seu celular cair abaixo de 30, a luta ainda fica um pouco mais lenta. Não é usado online.
-en	Fights can run at normal speed at 30 fps, with no slow motion. Experimental, and only for version 1.0.0: choose 30 in Frame rate cap, in the game's Graphics. If your phone drops below 30, the fight still slows a little. Not used online.
+es	Los combates van a velocidad normal a 30 fps, sin cámara lenta. Probado en un teléfono y solo para la versión 1.0.0; faltan por probar los Fatalities y la historia. Elige 30 en Límite de FPS, en Gráficos del juego. Si tu teléfono baja de 30, el combate aún se frena un poco. En línea no se usa.
+pt	As lutas rodam na velocidade normal a 30 fps, sem câmera lenta. Testado em um celular e só para a versão 1.0.0; falta testar os Fatalities e a história. Escolha 30 em Limite de FPS, em Gráficos do jogo. Se o seu celular cair abaixo de 30, a luta ainda fica um pouco mais lenta. Não é usado online.
+en	Fights run at normal speed at 30 fps, with no slow motion. Tested on one phone, and only for version 1.0.0; Fatalities and the story are still to be tested. Choose 30 in Frame rate cap, in the game's Graphics. If your phone drops below 30, the fight still slows a little. Not used online.
 source	dm/games/01006560184E6000/README.md, Frame rate

@@ -5901,6 +5901,24 @@
    "area": "crash"
   },
   {
+   "id": "2.1.3-mortal-kombat-1-escenas",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las escenas, como los Fatal Blow, pueden ir a su velocidad normal con el límite en 60 FPS. Antes iban casi al doble. Solo para la versión 1.0.0. No hay que preparar el juego otra vez.",
+    "pt": "As cenas, como os Fatal Blow, podem rodar na velocidade normal com o limite em 60 FPS. Antes rodavam quase no dobro. Só para a versão 1.0.0. Não é preciso preparar o jogo de novo.",
+    "en": "Scenes such as Fatal Blows can run at their normal speed with the limit at 60 FPS. Before, they ran almost twice as fast. Only for version 1.0.0. No need to prepare the game again."
+   }
+  },
+  {
    "id": "2.1.3-mortal-kombat-1-30-fps",
    "version": "2.1.3",
    "date": "-",
@@ -5914,9 +5932,9 @@
     "gama media"
    ],
    "text": {
-    "es": "Los combates pueden ir a velocidad normal a 30 fps, sin cámara lenta. Es experimental y solo para la versión 1.0.0: elige 30 en Límite de FPS, en Gráficos del juego. Si tu teléfono baja de 30, el combate aún se frena un poco. En línea no se usa.",
-    "pt": "As lutas podem rodar na velocidade normal a 30 fps, sem câmera lenta. É experimental e só para a versão 1.0.0: escolha 30 em Limite de FPS, em Gráficos do jogo. Se o seu celular cair abaixo de 30, a luta ainda fica um pouco mais lenta. Não é usado online.",
-    "en": "Fights can run at normal speed at 30 fps, with no slow motion. Experimental, and only for version 1.0.0: choose 30 in Frame rate cap, in the game's Graphics. If your phone drops below 30, the fight still slows a little. Not used online."
+    "es": "Los combates van a velocidad normal a 30 fps, sin cámara lenta. Probado en un teléfono y solo para la versión 1.0.0; faltan por probar los Fatalities y la historia. Elige 30 en Límite de FPS, en Gráficos del juego. Si tu teléfono baja de 30, el combate aún se frena un poco. En línea no se usa.",
+    "pt": "As lutas rodam na velocidade normal a 30 fps, sem câmera lenta. Testado em um celular e só para a versão 1.0.0; falta testar os Fatalities e a história. Escolha 30 em Limite de FPS, em Gráficos do jogo. Se o seu celular cair abaixo de 30, a luta ainda fica um pouco mais lenta. Não é usado online.",
+    "en": "Fights run at normal speed at 30 fps, with no slow motion. Tested on one phone, and only for version 1.0.0; Fatalities and the story are still to be tested. Choose 30 in Frame rate cap, in the game's Graphics. If your phone drops below 30, the fight still slows a little. Not used online."
    }
   },
   {

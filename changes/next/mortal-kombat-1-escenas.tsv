@@ -1,0 +1,8 @@
+games	01006560184E6000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Las escenas, como los Fatal Blow, pueden ir a su velocidad normal con el límite en 60 FPS. Antes iban casi al doble. Solo para la versión 1.0.0. No hay que preparar el juego otra vez.
+pt	As cenas, como os Fatal Blow, podem rodar na velocidade normal com o limite em 60 FPS. Antes rodavam quase no dobro. Só para a versão 1.0.0. Não é preciso preparar o jogo de novo.
+en	Scenes such as Fatal Blows can run at their normal speed with the limit at 60 FPS. Before, they ran almost twice as fast. Only for version 1.0.0. No need to prepare the game again.
+source	dm/games/01006560184E6000/README.md, Frame rate
