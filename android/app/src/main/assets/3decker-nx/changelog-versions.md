@@ -1,5 +1,27 @@
 # Changelog de 3decker-NX
 
+## 2.1.2 (2026-12-31)
+
+**Resumen:** Cambios en prueba: una opción para cuando la app toma tu TV por una segunda pantalla, juegos de Switch 2 desde lanzadores, amiibo rechazados, volver a copiar un juego y memoria en partidas largas. Abajo dice qué se probó en un teléfono.
+
+**Antes de actualizar:** instálala encima de la que tienes. Desinstalar borra partidas, juegos preparados y ajustes. Copia antes tus partidas. Desde la 2.1 no se puede volver a la 2.0 sin desinstalar.
+
+### Cambios en prueba
+- **Tu TV tomada por una segunda pantalla:** si «Seguir la TV» no cambia nada y Ajustes › Pantallas dice «Sin TV», enciende ahí «La pantalla del cable es una TV». Solo sale con la TV conectada.
+- **Lanzadores:** los juegos de Switch 2 ya deberían abrirse directamente desde ES-DE, Beacon y otros.
+- **Amiibo:** uno que el juego rechaza, por ejemplo porque ya lo usaste hoy, se retira solo a los 3 segundos.
+- **Copiar otra vez:** un juego copiado a la app que quitaste ya se puede volver a copiar.
+- **Memoria en partidas largas:** en juegos de Switch 1 debería crecer menos con los drivers Turnip. Quien lo hizo lo midió en Xenoblade Chronicles 3.
+- **Samsung Gaming Hub:** la app se presenta como juego. En nuestro Fold 6 todavía no aparece sola en su portada.
+
+**Corregido:** los textos de Ajustes › Pantallas nombran bien la pantalla superior y la inferior, y Yoshi and the Mysterious Book sale como juego de Switch 2.
+
+**Fallo conocido:** en Mario Kart World, la opción «Nitidez: misma resolución, 30 fps» de «Cuando se calienta el teléfono» baja a unos 23 fps con tirones. Mejor no usarla en ese juego por ahora.
+
+**Probado en un teléfono:** instalarla encima de la 2.1.1, con tus juegos en su sitio; abrir juegos de Switch 1 y Switch 2 con el pedido que manda un lanzador; guardar, cerrar y volver a abrir; 10 minutos de Mario Kart World y de Super Mario Odyssey; la opción de la TV, con una TV simulada; volver a copiar un juego quitado; si Samsung Gaming Hub muestra la app por sí solo.
+
+**No se probó en un teléfono:** la opción de la TV con una TV y una consola portátil reales, el amiibo rechazado dentro de Zelda, ES-DE y Beacon, y Xenoblade Chronicles 3. Tampoco Legacy ni Mali.
+
 ## 2.1.1 (2026-12-31)
 
 **Resumen:** 71 juegos y ediciones más para probar, que no hemos ejecutado, y cambios en prueba para preparar Bayonetta, las partidas, la biblioteca, los mandos, la pantalla táctil y los vídeos. El modo de consola puede seguir la TV, apagado hasta que lo elijas. Abajo dice qué se probó en un teléfono.
