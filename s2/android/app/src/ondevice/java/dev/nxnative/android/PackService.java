@@ -1221,7 +1221,8 @@ public final class PackService extends Service {
         }
         Log.i(TAG, s + ": exit " + code);
         if (code == PackEngine.INTERRUPTED) return "interrupted";
-        if (i == Job.PACK && (code == STALE_CODE || code == STALE_SURVEY) && !retriedRewrite) {
+        // 3DECKER-NX: split_android.py stops with STALE_SURVEY too (the app changed after the code step): without this every Retry ran the search alone and stopped again
+        if ((code == STALE_SURVEY && (i == Job.PACK || s.equals("split")) || code == STALE_CODE && i == Job.PACK) && !retriedRewrite) {
             retriedRewrite = true;
             j.retryRewrite(code == STALE_SURVEY);
             save(j, true);

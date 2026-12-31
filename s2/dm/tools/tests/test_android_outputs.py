@@ -62,7 +62,10 @@ class OutputsThatWent(unittest.TestCase):
         self.assertIn('int STALE_CODE = 3;', service)
         self.assertIn('int STALE_SURVEY = 4;', service)
         self.assertLess(service.index('retriedRewrite = false;'), service.index('while ((i = j.next()) >= 0)'))
-        retry = service[service.index('if (i == Job.PACK && (code == STALE_CODE || code == STALE_SURVEY) && !retriedRewrite)'):service.index('if (code != 0)', service.index('Log.i(TAG, s + ": exit "'))]
+        # the shader search (split) stops with the same code when the app changed after the code step: it queues the code again too, not a Retry that never passes
+        condition = 'if ((code == STALE_SURVEY && (i == Job.PACK || s.equals("split")) || code == STALE_CODE && i == Job.PACK) && !retriedRewrite)'
+        self.assertIn(condition, service)
+        retry = service[service.index(condition):service.index('if (code != 0)', service.index('Log.i(TAG, s + ": exit "'))]
         self.assertIn('retriedRewrite = true;', retry)
         self.assertIn('j.retryRewrite(code == STALE_SURVEY);', retry)
         self.assertIn('save(j, true);', retry)
