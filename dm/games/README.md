@@ -1176,6 +1176,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Mouthwashing](0100434022E6A000/README.md) | `0100434022E6A000` | 1.0.3416.20.134 | 20.5.29 | Unity 6000.2.15f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
 | [Turbo Overkill](0100D1A01D7BA000/README.md) | `0100D1A01D7BA000` | 1.2.0 | 18.3.2 | Unity 2022.3.36f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
 | [LEGO® Jurassic World™](01001C100E772000/README.md) | `01001C100E772000` | 1.0.1 | 7.3.2 | Traveller's Tales' engine; profile from Polar, untested here | NVN |
+| [Wolfenstein: Youngblood](01003BD00CAAE000/README.md) | `01003BD00CAAE000` | 1.6 | 8.2.0 | id Tech 6 (GLSLC), Havok, Wwise, Bink 2; profile from nxnative, untested here | NVN |
 
 ## Keys
 

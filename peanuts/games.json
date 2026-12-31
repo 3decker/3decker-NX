@@ -1093,7 +1093,8 @@
     "0100DA30189CA000",
     "0100434022E6A000",
     "0100D1A01D7BA000",
-    "01001C100E772000"
+    "01001C100E772000",
+    "01003BD00CAAE000"
   ],
   "games": [
     {
@@ -23229,6 +23230,26 @@
       "aka": [],
       "profile": "dm/games/01009040091E0000/game.tsv",
       "note": "dm/games/01009040091E0000/README.md"
+    },
+    {
+      "title_id": "01003BD00CAAE000",
+      "name": "Wolfenstein: Youngblood",
+      "profile_name": "Wolfenstein: Youngblood",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": "1.6"
+        }
+      ],
+      "readme_update": "1.6",
+      "package": "v393216",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01003BD00CAAE000/game.tsv",
+      "note": "dm/games/01003BD00CAAE000/README.md"
     },
     {
       "title_id": "01001B90277BE000",

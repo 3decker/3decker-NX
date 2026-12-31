@@ -32,7 +32,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1091 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 17 higher than this table's, because 17 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1092 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 17 higher than this table's, because 17 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -1102,6 +1102,7 @@ This table has the 1091 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | WITCH ON THE HOLY NIGHT | `010012A017F18000` | 1.0.3 | No |  |
 | WITCH ON THE HOLY NIGHT | `0100751018DBA000` | 1.0.3 | No |  |
 | Wolfenstein II: The New Colossus | `01009040091E0000` | 1.2 | No |  |
+| Wolfenstein: Youngblood | `01003BD00CAAE000` | 1.6 | No |  |
 | Woodo | `01001B90277BE000` | 1.1 | No |  |
 | World War Z | `010099F013898000` | 1.0.8 | No |  |
 | Wreckfest | `0100DC0012E48000` | 1.0.2 | No |  |

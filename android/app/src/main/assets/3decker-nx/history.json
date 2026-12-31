@@ -1298,6 +1298,10 @@
    "console": "Switch 1",
    "name": "Splatoon 2"
   },
+  "01003BD00CAAE000": {
+   "console": "Switch 1",
+   "name": "Wolfenstein: Youngblood"
+  },
   "01003CA01952E000": {
    "console": "Switch 1",
    "name": "Like Dreamer"
@@ -5066,6 +5070,24 @@
     "en": "The game closed while opening, before any picture, because it asked for a function the app did not have. The app now skips it and keeps starting. Not tested on a phone, and another fault may follow."
    },
    "area": "crash"
+  },
+  {
+   "id": "2.1.3-perfil-wolfenstein-youngblood",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "01003BD00CAAE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.6. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Añade también los DLC incluidos con el juego (del 1 al 4): sin ellos se queda en un aviso del menú principal.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.6. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Adicione também os DLCs incluídos com o jogo (do 1 ao 4): sem eles, ele para em um aviso no menu principal.",
+    "en": "It can now be prepared in the app, with update 1.6. We have not tested it on a phone yet: tell us how it goes with «Report this game». Add the game's bundled DLC files (1 to 4) too: without them it stops at a message in the main menu."
+   }
   },
   {
    "id": "2.1.3-perfil-warhammer-40-000-mechanicus",
