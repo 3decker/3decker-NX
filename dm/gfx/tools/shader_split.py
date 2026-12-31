@@ -1461,12 +1461,18 @@ TTDAT = 'TT Games DAT'   # job tag of a range of a DAT archive's files (ttdat_jo
 def ttdat_jobs(files, parts=64):
     """Every file of every TT Games DAT archive (found by its index, not its name) in ranges of about equal length: LEGO CITY UNDERCOVER's five, 14.7 GB of files, 61,000 of them RFPK-
     compressed; its shaders are BNSH files in the .nnx_shaders resources, but no file name is relied on. → ([(path, rel, (TTDAT, files)), …], the DAT paths)"""
-    import ttdat, ttcc4
-    dats, cc4 = [], []
+    import ttdat, ttcc4, ttv7
+    dats, cc4, v7 = [], [], []
     for p, r in files:
         h = HEADS.get(p)   # 3DECKER-NX: is_ttdat's own first test on the head read_heads read; the file is opened only when it may be an archive
         if h is not None and not ((at := ttdat.index_at(h[:8])) and at[1] >= 0x20): continue
-        if not ttdat.is_ttdat(p): continue
+        if not ttdat.is_ttdat(p):
+            if p.lower().endswith('.dat'):   # 3DECKER-NX: the legacy v-7 index (LEGO Jurassic World), no '.CC40TAD'
+                try:
+                    es = ttv7.entries(p)
+                    if es is not None: v7.append((p, r, [('v7', *e) for e in es]))
+                except (ValueError, OSError, struct.error) as e: print(f'[RED] /{r}: the DAT index cannot be read ({e}); scanned as one file', flush=True)
+            continue
         try:
             if ttcc4.is_cc4(p): cc4.append((p, r, [('cc4', *e) for e in ttcc4.entries(p) or ()]))   # 3DECKER-NX: LEGO Star Wars: The Skywalker Saga's index layout, its shader members alone
             else: dats.append((p, r, ttdat.files(p)))
@@ -1478,6 +1484,7 @@ def ttdat_jobs(files, parts=64):
             cur.append(e); size += e[3]
             if size >= step: jobs.append((p, r, (TTDAT, tuple(cur)))); cur, size = [], 0
         if cur: jobs.append((p, r, (TTDAT, tuple(cur))))
+    if any(es for _, _, es in v7): cc4 += v7   # 3DECKER-NX: the v-7 archives, once one of them holds shaders (a game's DLC archives hold none); else each is scanned as one file, as before
     step = max(sum(e[3] for _, _, es in cc4 for e in es) / parts, 1)   # 3DECKER-NX: e[3] of these is the stored length
     for p, r, es in cc4:
         cur, size = [], 0
@@ -1489,11 +1496,15 @@ def ttdat_jobs(files, parts=64):
 
 def ttdat_shaders(path, rel, ents, out):
     """A range of a DAT archive's files (ttdat_jobs), each decoded (RFPK / ZIPX chunks, or stored) and scanned like a loose file; labels /<DAT>/<path in the archive>"""
-    import ttdat, ttcc4
+    import ttdat, ttcc4, ttv7
     with open(path, 'rb') as f:
         for e in ents:
             if e[0] == 'cc4':   # 3DECKER-NX
                 try: d = ttcc4.read(f, e[1:], oodle)
+                except ValueError as x: print(f'[RED] /{rel}/{e[1]}: {x}; not scanned', flush=True); continue
+                out.extend(ttdat_programs(d, f'/{rel}/{e[1]}')); continue
+            if e[0] == 'v7':   # 3DECKER-NX
+                try: d = ttv7.read(f, e[1:])
                 except ValueError as x: print(f'[RED] /{rel}/{e[1]}: {x}; not scanned', flush=True); continue
                 out.extend(ttdat_programs(d, f'/{rel}/{e[1]}')); continue
             try: d = ttdat.read(path, e, f)

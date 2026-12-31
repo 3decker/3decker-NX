@@ -284,6 +284,7 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Found on:** [LEGO CITY UNDERCOVER](../../dm/games/010085500130A000/README.md): 5 archives, 75,792 files, 24,393 shaders (23,731 first found in 1,053 of the 3,527 `.nnx_shaders` files, 662 in `main`).
 - **Version -12:** the same layout, with more bytes after the file table that the reader does not need. Until the reader took -12 the split ended with `[RED] /GAME.DAT: the DAT index cannot be read (index version -12: only -11 is known); scanned as one file` for each archive and found only the shaders in `main`. Test: `test_split_ttdat.py`.
 - **Found on (version -12):** LEGO DC Super-Villains (`010070D009FEC000`): 8 archives, 13,959 shaders (13,498 from the DAT files, 461 in `main`).
+- **Version -7:** an older, little-endian index without `.CC40TAD` (LEGO Jurassic World). `dm/gfx/tools/ttv7.py` reads its `.nnx_shaders` members (stored or RFPK), and they are scanned as TT's serialized programs. Its RFPK differs from the one above in the long copy whose lowest op bit is set. From hidayat077/Polar (MIT); not run on a dump here.
 
 ### Gust's chunked zlib `.gz` files
 
