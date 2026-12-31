@@ -1,0 +1,9 @@
+games	010040401D564000
+area	crash
+kind	arreglo
+status	en prueba
+tier	todas
+es	El juego podía cerrarse al abrirlo, antes de mostrar nada, con el aviso de que la app no podía con algo del juego. Ahora la app pasa por alto ese dato que no usa y sigue arrancando. No lo hemos probado en un teléfono.
+pt	O jogo podia fechar ao abrir, antes de mostrar qualquer imagem, avisando que o app não conseguia lidar com algo do jogo. Agora o app ignora esse dado que não usa e continua iniciando. Ainda não testamos em um celular.
+en	The game could close while opening, before any picture, saying the app could not handle something in it. The app now skips that unused detail and keeps starting. Not tested on a phone yet.
+source	test_ue_cvar_fixups.py
