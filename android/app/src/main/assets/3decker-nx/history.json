@@ -4931,6 +4931,25 @@
    }
   },
   {
+   "id": "2.1.2-memoria-graficos-crece",
+   "version": "2.1.2",
+   "date": "-",
+   "games": [
+    "010074F013262000"
+   ],
+   "kind": "estabilidad",
+   "status": "mejorado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La memoria de gráficos crece mucho menos en partidas largas. Antes podía subir unos 100 MB por hora.",
+    "pt": "A memória de gráficos cresce bem menos em partidas longas. Antes ela podia subir uns 100 MB por hora.",
+    "en": "Graphics memory grows much less in long sessions. It used to rise by up to about 100 MB an hour."
+   },
+   "driver": "Turnip"
+  },
+  {
    "id": "2.1.1-video-ultimas-imagenes",
    "version": "2.1.1",
    "date": "2026-12-31",

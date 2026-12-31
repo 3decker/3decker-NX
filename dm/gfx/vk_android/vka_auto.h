@@ -70,6 +70,7 @@ static inline int vka_auto_rules(const vka_auto_in *in, vka_auto_rule *o, int ma
     VKA_AUTO_ADD(t, "DM_VK_QUAD_SHFL", 1, NULL);                                                             // vka_shader.c quad shuffles (PEANUTS)
     VKA_AUTO_ADD(t, "DM_VK_CS_WARM", 1, NULL);                                                               // vka_pso.c cw_start (PEANUTS)
     VKA_AUTO_ADD(t, "DM_VK_DEV_ALLOC", 1, NULL);                                                             // vka_dev.c g_dev_alloc, vka_devalloc.h
+    VKA_AUTO_ADD(t, "DM_VK_CB_RENEW", 32, NULL);                                                             // vka_exec.c vka_rp_sub_begin
     VKA_AUTO_ADD(t && in->rgba8ui_ubwc_bad, "DM_VK_RGBA8UI_PLAIN", 1, "Adreno 735 or 750");                  // vka_tex.c img_create_
     VKA_AUTO_ADD(t || q, "DM_VK_PUSH_DELTA", 1, NULL);                                                    // vka_draw.c partial pushes (PEANUTS: #503)
     VKA_AUTO_ADD(t && in->a8xx, "DM_VK_KGSL_PRIO", 1, "Adreno 8xx");                                         // vka_dev.c kg_ioctl (3DECKER-NX; Cherry Native PR #50)
