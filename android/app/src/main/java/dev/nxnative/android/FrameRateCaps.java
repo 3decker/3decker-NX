@@ -76,7 +76,7 @@ final class FrameRateCaps {
             return out;
         }
         // PEANUTS: Whole-step games expose only their supported divisors.
-        return p != null && (steps(p) || p.fpsLocker.contains(",vsync_u32,")) ? new int[] {GAME_OWNED, 0, 30, 20} : rates(paceMax(p), p == null ? 20 : p.fpsLimitMin);
+        return p != null && (steps(p) || p.fpsLocker.contains(",vsync_u32,") || p.fpsLocker.contains(",vsync_owed_u32,")) ? new int[] {GAME_OWNED, 0, 30, 20} : rates(paceMax(p), p == null ? 20 : p.fpsLimitMin);
     }
 
     /** The display's highest refresh rate as the menus use it: never below 60 (every display shows 60 and the caps under it) */

@@ -381,6 +381,9 @@ $(B)/t_fps_pace: t_fps_pace.c ../fps_pace.h | $(B)   # PEANUTS: t_fps_pace (#887
 FORCE:
 $(B)/%.ran: $(B)/% FORCE
 	$<
+run: $(B)/t_fpw_owed.ran   # 3DECKER-NX: the steps a frame owes
+$(B)/t_fpw_owed: t_fpw_owed.c ../fpw_owed.h ../fpslocker_rows.h | $(B)
+	$(CLANG) -O1 -Wall -Wno-format-security -o $@ t_fpw_owed.c -lm
 run: $(B)/t_a32_locks.ran   # 3DECKER-NX: DM_A32_LOCKS' table
 $(B)/t_a32_locks: t_a32_locks.c ../a32/a32_locks.h | $(B)
 	$(CLANG) -O2 -Wall -Wextra -Werror -o $@ t_a32_locks.c -lpthread

@@ -87,6 +87,7 @@ static const steps_row_t k_steps[] = DM_FPS_STEPS_ROWS;   // PEANUTS: the per-ti
 static int rd(uint64_t a, void *out, size_t n) { return a >= 0x1000 && !plat_mem_read(a, out, n); }
 // PEANUTS: preferred, reviewed Warehouse rows are build-gated and use the host presentation limiter's live target.
 #include "fpslocker_rows.h"
+#include "fpw_owed.h"   // 3DECKER-NX: the steps a frame owes (fpw_owed_next)
 #include "load_lift.h"
 #include "fps_pace.h"   // PEANUTS: fps_pace_next, a deadline held within one period (GitHub issue #887)
 static void fpslocker_store(uint64_t a, uint32_t value) {
@@ -114,6 +115,28 @@ static int g_fpw_pair; static struct fpw_step_filter g_fpw_filter;
 static _Atomic uint64_t g_fpw_pair_ns; static _Atomic int g_fpw_pair_on;
 int dm_fps_plan_step_take(uint64_t *ns) { *ns=atomic_exchange(&g_fpw_pair_ns,0); return atomic_load(&g_fpw_pair_on); }
 static int fpslocker_effective(int fps) { return g_fpw_main ? fpw_effective_cap(&g_fpw,(uint64_t)(uintptr_t)g_fpw_main,(uint64_t)(uintptr_t)g_fpw_aux,fps,rd) : fps; }
+// 3DECKER-NX: the coming frame's 1/60 s steps, for a game whose profile has an owed-steps row (fpslocker_rows.h vsync_owed_u32, rate_owed_f32; JUMP FORCE, DRAGON BALL: Sparking!
+// ZERO): the cap's own, and more when the phone does not hold the cap. The cap's own alone in online play (both sides must step alike), with local wireless to another
+// device on, while a movie plays and on a loading screen without a limit; a pause, a load and a new cap start again from no debt (fpw_owed.h)
+int pn_online_session(void) __attribute__((weak));   // dm/peanuts/net/pn_friends.c: the game declared its online play open
+struct coop_node; struct coop_node *dm_coop_node_made(void) __attribute__((weak));
+static int owed_off(void) {
+    return (&pn_online_session && pn_online_session()) || (&dm_coop_node_made && dm_coop_node_made()) || dm_movie_playing() || dm_load_free();
+}
+static int fpslocker_owed(int fps,double elapsed) {
+    const struct fpw_row *r=fpw_owed_row(&g_fpw);
+    static struct fpw_owed s; static double steps,ticks; static int nlog,nsum;
+    if (!r || !fpw_rate_ok(&g_fpw,fps)) { s.fps=0; return 0; }
+    int was=s.fps==fps?s.n:0,waits=r->kind==25,off=owed_off();
+    if (was && !off && elapsed>0 && elapsed<=FPW_OWED_GAP) { steps+=was; ticks+=elapsed*60; }
+    int n=fpw_owed_next(&s,fps,(int)r->most,waits,off,elapsed);
+    if (n!=was && was && n>60/fps && nlog<8) { nlog++; LOG("main: the phone does not hold %d fps: %d steps of 1/60 s in a frame, so the game keeps its speed",fps,n); }
+    if (ticks>=3600) {   // a minute of play: the speed the steps came to
+        if (nsum<60) { nsum++; LOG("main: game speed %.1f %% over a minute (%.0f steps of 1/60 s; frame rate cap %d)",steps*100/ticks,steps,fps); }
+        steps=ticks=0;
+    }
+    return n;
+}
 static int fpslocker_tick(void) {
     static int state,logged;
     if (!state) {
@@ -144,6 +167,7 @@ static int fpslocker_tick(void) {
         atomic_store(&g_fpw_pair_on,on);
     }
     unsigned wrote_bytes=fpw_apply_bytes(&g_fpw,(uint64_t)(uintptr_t)g_fpw_main,(uint64_t)(uintptr_t)g_fpw_aux,fps,rd,fpslocker_store8);   // PEANUTS: zero_u8 rows
+    if (fpw_apply_owed(&g_fpw,(uint64_t)(uintptr_t)g_fpw_main,(uint64_t)(uintptr_t)g_fpw_aux,fps,fpslocker_owed(fps,elapsed),rd,fpslocker_store)) wrote_bytes=1;   // 3DECKER-NX
     if (fpw_apply_loads(&g_fpw,(uint64_t)(uintptr_t)g_fpw_main,(uint64_t)(uintptr_t)g_fpw_aux,dm_load_free(),rd,fpslocker_store)) wrote_bytes=1;
     if ((fpw_apply_context_storage(&g_fpw,(uint64_t)(uintptr_t)g_fpw_main,(uint64_t)(uintptr_t)g_fpw_aux,fps,elapsed,pair_elapsed,rd,fpslocker_store,fpslocker_store16,fpslocker_store64) || wrote_bytes) && !logged) {
         logged=1;LOG("main: reviewed FPS memory writes applied at %d fps; presentation limiter controls the live cap",fps);

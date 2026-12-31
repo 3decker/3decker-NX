@@ -21,6 +21,7 @@ struct fpw_row {
     float b;
     uint32_t ticks_max;
   };
+  unsigned most; // 3DECKER-NX: an owed-steps row: the most 1/60 s steps a frame may take
 };
 struct fpw_rows {
   struct fpw_row row[FPW_MAX_ROWS];
@@ -92,7 +93,10 @@ static inline int fpw_parse(const char *spec, const char *build,
                            "vsync_index_u32", // PEANUTS: 60 / fps - 1, a vsync count's index (Kirby Star Allies: 0 for 60, 1 for 30, 3 for 15)
                            "vsync_floor_u32", // PEANUTS: Use a 60 Hz integer engine interval of at least one.
                            "zero_u8", // PEANUTS: one byte cleared, at any alignment (fpw_apply_bytes): INAZUMA ELEVEN: Victory Road's FPS lock flag
-                           "load_f32"}; // a on a loading screen without a frame limit, else b (fpw_apply_loads)
+                           "load_f32", // a on a loading screen without a frame limit, else b (fpw_apply_loads)
+                           "vsync_owed_u32", // 3DECKER-NX: the 1/60 s steps this frame owes, 60 / cap up to the row's most (fpw_apply_owed, fpw_owed.h)
+                           "rate_owed_f32", // 3DECKER-NX: 60 / those steps, for a fixed step written as a rate the engine also waits by
+                           "step_ticks_least_u32"}; // 3DECKER-NX: ticks / fps as step_ticks_u32's fixed step, a cap under the row's least fps written as that fps
     for (unsigned i = 0; i < sizeof kinds / sizeof *kinds; i++)
       if (!strcmp(f[1], kinds[i]))
         r.kind = i + 1;
@@ -140,6 +144,21 @@ static inline int fpw_parse(const char *spec, const char *build,
         return -1;
       r.ticks = (uint32_t)ticks;
       r.ticks_max = (uint32_t)ceiling;
+    } else if (r.kind == 24 || r.kind == 25) { // 3DECKER-NX: the most steps a frame, 1 to 3; one copy, one such row a build
+      if (strlen(f[4]) != 1 || f[4][0] < '1' || f[4][0] > '3' || r.copies != 1)
+        return -1;
+      r.most = (unsigned)(f[4][0] - '0');
+    } else if (r.kind == 26) { // 3DECKER-NX: ticks per second, then the least fps
+      size_t digits = strspn(f[4], "0123456789");
+      const char *least = f[4] + digits;
+      if (!digits || digits > 10 || *least++ != ':' || strlen(least) != 2 || strspn(least, "0123456789") != 2)
+        return -1;
+      unsigned long long ticks = strtoull(f[4], NULL, 10);
+      unsigned long fps = strtoul(least, NULL, 10);
+      if (ticks < 120 || ticks > UINT32_MAX || fps < 15 || fps > 60)
+        return -1;
+      r.ticks = (uint32_t)ticks;
+      r.ticks_max = (uint32_t)fps;
     } else if ((r.kind >= 6 && r.kind <= 10) || (r.kind >= 13 && r.kind != 20 && r.kind != 21 && r.kind != 22)) { // PEANUTS: Integer vsync rows take no factors
       if (!fpw_factors(f[4], &r.a, &r.b) ||
           (r.kind != 10 && r.kind != 14 && r.kind != 16 && r.kind != 23 && r.a == 0))
@@ -160,6 +179,9 @@ static inline int fpw_parse(const char *spec, const char *build,
       continue;
     if (result.n == FPW_MAX_ROWS)
       return -1;
+    for (unsigned i = 0; r.most && i < result.n; i++) // 3DECKER-NX: one frame has one count of steps
+      if (result.row[i].most)
+        return -1;
     result.row[result.n++] = r;
   }
   *out = result;
@@ -239,7 +261,7 @@ static inline int fpw_rate_ok(const struct fpw_rows *rows, int fps) {
   if (fps < 15 || fps > 120)
     return 0;
   for (unsigned i = 0; i < rows->n; i++)
-    if ((rows->row[i].kind == 5 || rows->row[i].kind == 20) && 60 % fps) // PEANUTS: vsync_index_u32
+    if ((rows->row[i].kind == 5 || rows->row[i].kind == 20 || rows->row[i].most) && 60 % fps) // PEANUTS: vsync_index_u32
       return 0;
   return 1;
 }
@@ -302,7 +324,7 @@ static inline unsigned fpw_apply_context_storage(const struct fpw_rows *rows,
   unsigned applied = 0;
   for (unsigned i = 0; i < rows->n; i++) {
     const struct fpw_row *r = &rows->row[i];
-    if (r->kind == 10 || r->kind == 16 || r->kind == 22 || r->kind == 23)   // PEANUTS: zero_u8: fpw_apply_bytes; load_f32: fpw_apply_loads
+    if (r->kind == 10 || r->kind == 16 || r->kind == 22 || r->kind == 23 || r->most)   // PEANUTS: zero_u8: fpw_apply_bytes; load_f32: fpw_apply_loads; owed steps: fpw_apply_owed
       continue;
     uint64_t ptr = fpw_address(r, base, aux, read);
     if (r->kind == 13) {
@@ -344,6 +366,8 @@ static inline unsigned fpw_apply_context_storage(const struct fpw_rows *rows,
           value = measured >= r->ticks_max ? r->ticks_max : (uint32_t)(measured + 0.5);
       }
     }
+    else if (r->kind == 26) // 3DECKER-NX: never a longer step than the least fps has
+      value = r->ticks / ((unsigned)fps > r->ticks_max ? (unsigned)fps : r->ticks_max);
     else if (r->kind == 11)
       value = (uint32_t)fps;
     else if (r->kind == 5)
@@ -423,6 +447,31 @@ static inline unsigned fpw_apply_loads(const struct fpw_rows *rows, uint64_t bas
       if (read(ptr + c * 4, &cur, 4) && cur != value) { write(ptr + c * 4, value); applied++; }
   }
   return applied;
+}
+// 3DECKER-NX: the owed-steps row of a set (NULL: none), and its write: steps is fpw_owed_next's count for the coming frame (fpw_owed.h). At the cap's own count the values are
+// the ones vsync_u32 and target_f32 write
+static inline const struct fpw_row *fpw_owed_row(const struct fpw_rows *rows) {
+  for (unsigned i = 0; i < rows->n; i++)
+    if (rows->row[i].most)
+      return &rows->row[i];
+  return NULL;
+}
+static inline unsigned fpw_apply_owed(const struct fpw_rows *rows, uint64_t base, uint64_t aux, int fps, int steps, fpw_read_fn read, fpw_write_fn write) {
+  const struct fpw_row *r = fpw_owed_row(rows);
+  if (!r || steps < 1 || !fpw_rate_ok(rows, fps))
+    return 0;
+  uint64_t ptr = fpw_address(r, base, aux, read);
+  uint32_t cur, value = (uint32_t)steps;
+  if (!ptr || (ptr & 3) || ptr > UINT64_MAX - 4 || !read(ptr, &cur, 4))
+    return 0;
+  if (r->kind == 25) {
+    float f = 60.f / (float)steps;
+    memcpy(&value, &f, 4);
+  }
+  if (cur == value)
+    return 0;
+  write(ptr, value);
+  return 1;
 }
 static inline unsigned fpw_apply_context_width(const struct fpw_rows *rows,
                                          uint64_t base, uint64_t aux, int fps,

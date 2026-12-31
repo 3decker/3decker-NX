@@ -18,7 +18,9 @@ static module_t test_modules[1];
 module_t *g_mod = test_modules;
 int g_nmod;
 // PEANUTS: Provide the movie-state input for the host pacing test.
-int dm_movie_playing(void) { return 0; }
+static int g_movie, g_online;   // 3DECKER-NX: owed_check
+int dm_movie_playing(void) { return g_movie; }
+int pn_online_session(void) { return g_online; }
 static int writes;
 uint64_t now_ns(void) { return plat_clock_ns(CLOCK_MONOTONIC); }
 void dm_guest_write_prepare(void *p, size_t n) { (void)p; assert(n == 1 || n == 4 || n == 8); writes++; }   // 1: a forced mode byte (nrs_check)
@@ -427,6 +429,29 @@ static void nrs_check(int which) {
     munmap(b, len);
 }
 
+// 3DECKER-NX: an owed-steps row through the present's own path: JUMP FORCE's kind (a count, 3 at most) and Sparking! ZERO's (a rate, 2 at most) with its present interval's row
+static void owed_present(double seconds) { g_fpw_last = now_ns() - (uint64_t)(seconds * 1e9); dm_fps_lock_tick(); }
+static void owed_check(int rate) {
+    #define OWED_B "1667568420912c733119f8ed92a52794"
+    static uint8_t b[0x1000] __attribute__((aligned(16))); g_nmod = 1; strcpy(g_mod[0].name, "main"); g_mod[0].base = b; strcpy(g_mod[0].build_id, OWED_B);
+    setenv("DM_FPSLOCKER", rate ? OWED_B ",rate_owed_f32,@0x100,1,2;" OWED_B ",vsync_u32,@0x104,1,0" : OWED_B ",vsync_owed_u32,@0x100,1,3;" OWED_B ",vsync_u32,@0x104,1,0", 1); setenv("DM_FPS_LIMIT", "60", 1);
+    float *f = (float *)(b + 0x100); int32_t *n = (int32_t *)(b + 0x100), *itv = (int32_t *)(b + 0x104);
+    #define STEPS (rate ? (int)(60 / *f + .5f) : *n)
+    dm_fps_lock_tick(); assert(STEPS == 1 && *itv == 1);
+    for (int i = 0; i < 60; i++) { owed_present(1 / 60.); assert(STEPS == 1 && *itv == 1); }
+    int most = 0; double steps = 0; for (int i = 0; i < 120; i++) { steps += STEPS; owed_present(1 / 30.); if (STEPS > most) most = STEPS; assert(*itv == 1); }
+    assert(most == 2 && steps > 220 && steps <= 241);   // 30 fps at a 60 cap: two steps a frame, the interval the cap's
+    owed_present(2.0); assert(STEPS == 1);   // a stall
+    for (int i = 0; i < 30; i++) owed_present(1 / 30.);
+    assert(STEPS == 2);
+    g_online = 1; for (int i = 0; i < 30; i++) { owed_present(1 / 30.); assert(STEPS == 1); }   // online play: the cap's own steps
+    g_online = 0; for (int i = 0; i < 30; i++) owed_present(1 / 30.);
+    assert(STEPS == 2);
+    g_movie = 1; owed_present(1 / 30.); assert(STEPS == 1); g_movie = 0;
+    atomic_store(&g_fps_limit, 30); owed_present(1 / 60.); assert(STEPS == 2 && *itv == 2);   // a live cap
+    atomic_store(&g_fps_limit, 60); owed_present(1 / 60.); assert(STEPS == 1 && *itv == 1);
+}
+
 int main(void) {
     // These synthetic games use their own interval unless the case requests display pacing. A display-paced build
     // would otherwise cache its initial target in sead_rate_check before the child processes set DM_FPS_TARGET.
@@ -434,6 +459,7 @@ int main(void) {
     setenv("DM_FPS_LIMIT", "0", 1);   // nor a frame limit of the profile this is built with (GAME); a case that wants one sets it
     for (int i = 0; i < 3; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { steps_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     for (int i = 0; i < 4; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { nrs_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
+    for (int i = 0; i < 2; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { owed_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     sead_rate_check();
     { pid_t p = fork(); assert(p >= 0); if (!p) { thermal_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // PEANUTS: thermal_check
     { pid_t p = fork(); assert(p >= 0); if (!p) { step_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
