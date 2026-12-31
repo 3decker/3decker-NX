@@ -1261,9 +1261,14 @@ static prent *pr_find(uint64_t s) {
 static void pr_put(uint64_t s, const vka_progsh *ps) {
     prent *e = pr_find(s); if (e) { e->ps = *ps; return; }
     if (2 * (g_prn + 1) > g_prcap) {
-        size_t nc = g_prcap ? 2 * g_prcap : 1024; prent *n = calloc(nc, sizeof *n);
+        // A game may replace the same few programs all through play. Rehash away their tombstones at the same size
+        // if that leaves at least an eighth of the table before the half-full trigger comes round again.
+        size_t live = 0; for (size_t i = 0; i < g_prcap; i++) live += g_pr[i].serial && g_pr[i].serial != ~0ull;
+        size_t nc = g_prcap ? g_prcap : 1024;
+        if (live > 3 * nc / 8) nc *= 2;
+        prent *n = calloc(nc, sizeof *n);
         for (size_t i = 0; i < g_prcap; i++) if (g_pr[i].serial && g_pr[i].serial != ~0ull) { size_t j = hslot(g_pr[i].serial, nc); while (n[j].serial) j = (j + 1) & (nc - 1); n[j] = g_pr[i]; }
-        free(g_pr); g_pr = n; g_prcap = nc; size_t live = 0; for (size_t i = 0; i < nc; i++) live += n[i].serial != 0; g_prn = live;
+        free(g_pr); g_pr = n; g_prcap = nc; g_prn = live;
     }
     size_t j = hslot(s, g_prcap); while (g_pr[j].serial && g_pr[j].serial != ~0ull) j = (j + 1) & (g_prcap - 1);
     if (!g_pr[j].serial) g_prn++;
