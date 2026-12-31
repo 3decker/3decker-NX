@@ -1,0 +1,9 @@
+games	-
+area	idioma
+kind	arreglo
+status	en prueba
+tier	todas
+es	La guía para traer tus juegos y partidas desde otra app ya sale en indonesio, coreano, tailandés, francés y árabe, y un aviso de la preparación sale traducido. En prueba.
+pt	O guia para trazer seus jogos e salvamentos de outro app agora aparece em indonésio, coreano, tailandês, francês e árabe, e um aviso da preparação aparece traduzido. Em teste.
+en	The guide for bringing your games and saves from another app now shows in Indonesian, Korean, Thai, French and Arabic, and one preparation notice is translated. Being tested.
+source	test_i18n_tables.py

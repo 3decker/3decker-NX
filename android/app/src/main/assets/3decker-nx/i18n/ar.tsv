@@ -6998,3 +6998,13 @@ YESTERDAY	أمس
 Follow the TV	اتباع التلفاز
 Follow the TV: docked while a TV or monitor is connected, handheld without one	اتباع التلفاز: وضع التلفاز ما دام تلفاز أو شاشة متصلًا، والوضع المحمول من دونهما
 Follow the TV (default)	اتباع التلفاز (افتراضي)
+1. Add the folder of your games	1. أضف مجلد ألعابك
+Your .nup files work as they are. Tap Add folder below and pick the folder they are in: there is nothing to copy.	ملفات .nup لديك تعمل كما هي. اضغط «إضافة مجلد» أدناه واختر المجلد الذي توجد فيه: لا حاجة إلى نسخ أي شيء.
+2. Bring the prepared game	2. انقل اللعبة المجهزة
+Each app keeps its own prepared pack. In Peanuts: the game's page › Files › Export pack…. Then here, before you tap Prepare: the game's page › Files › Import pack…, and pick that .zip.	كل تطبيق يحتفظ بحزمته الخاصة. في Peanuts: صفحة اللعبة › Files › Export pack…. ثم هنا، قبل أن تضغط «تجهيز»: صفحة اللعبة › الملفات › استيراد حزمة…، واختر ملف .zip ذاك.
+It has to be the same game and the same version. If the app does not accept the pack, nothing changes: tap Prepare. Sometimes Prepare is still needed after the import, but it does less.	يجب أن تكون اللعبة نفسها والإصدار نفسه. إذا لم يقبل التطبيق الحزمة فلن يتغير شيء: اضغط «تجهيز». أحيانًا يلزم التجهيز بعد الاستيراد، لكن العمل فيه يكون أقل.
+3. Bring your save	3. انقل بيانات الحفظ
+Saves go apart from the pack. In Peanuts: the game's page › Saves › Back up saves. Here, once the game is ready to play: the game's page › Saves › Import save › A save folder, and pick the folder with the game's code inside save-backups (or the .zip, if Peanuts made one).	بيانات الحفظ منفصلة عن الحزمة. في Peanuts: صفحة اللعبة › Saves › Back up saves. وهنا، بعد أن تصبح اللعبة جاهزة للعب: صفحة اللعبة › الحفظ › استيراد حفظ › مجلد حفظ، واختر المجلد الذي يحمل رمز اللعبة داخل save-backups (أو ملف .zip إن كان Peanuts قد أنشأه).
+Before you start	قبل أن تبدأ
+This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.	هذا لألعاب Switch 1. ابدأ بلعبة صغيرة وتحقق من المساحة الفارغة: كل من ملف .zip والنسخة الجديدة يشغل مساحة بقدر الحزمة. لا تحذف شيئًا في Peanuts حتى تعمل اللعبة هنا.
+This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.	أُنشئ هذا التجهيز بمحرك محاكاة، فهو مجرد عنصر مؤقت ولن تبدأ اللعبة. زر «العب» مفعل لأن التجهيز ومظللاته (shaders) مكتملة.

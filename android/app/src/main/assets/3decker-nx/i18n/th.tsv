@@ -7001,3 +7001,13 @@ YESTERDAY	เมื่อวาน
 Follow the TV	ตามทีวี
 Follow the TV: docked while a TV or monitor is connected, handheld without one	ตามทีวี: โหมดด็อกเมื่อต่อทีวีหรือจอมอนิเตอร์อยู่ โหมดพกพาเมื่อไม่ได้ต่อ
 Follow the TV (default)	ตามทีวี (ค่าเริ่มต้น)
+1. Add the folder of your games	1. เพิ่มโฟลเดอร์เกมของคุณ
+Your .nup files work as they are. Tap Add folder below and pick the folder they are in: there is nothing to copy.	ไฟล์ .nup ของคุณใช้ได้เลย แตะ เพิ่มโฟลเดอร์ ด้านล่าง แล้วเลือกโฟลเดอร์ที่เก็บไฟล์ไว้ ไม่ต้องคัดลอกอะไร
+2. Bring the prepared game	2. ย้ายเกมที่เตรียมแล้วมา
+Each app keeps its own prepared pack. In Peanuts: the game's page › Files › Export pack…. Then here, before you tap Prepare: the game's page › Files › Import pack…, and pick that .zip.	แต่ละแอปเก็บแพ็กของตัวเอง ใน Peanuts: หน้าเกม › Files › Export pack… จากนั้นที่นี่ ก่อนแตะ เตรียม: หน้าเกม › ไฟล์ › นำเข้าแพ็ก… แล้วเลือกไฟล์ .zip นั้น
+It has to be the same game and the same version. If the app does not accept the pack, nothing changes: tap Prepare. Sometimes Prepare is still needed after the import, but it does less.	ต้องเป็นเกมเดียวกันและเวอร์ชันเดียวกัน ถ้าแอปไม่รับแพ็ก จะไม่มีอะไรเปลี่ยน ให้แตะ เตรียม บางครั้งหลังนำเข้าแล้วยังต้องเตรียมอีก แต่ใช้งานน้อยลง
+3. Bring your save	3. ย้ายเซฟของคุณมา
+Saves go apart from the pack. In Peanuts: the game's page › Saves › Back up saves. Here, once the game is ready to play: the game's page › Saves › Import save › A save folder, and pick the folder with the game's code inside save-backups (or the .zip, if Peanuts made one).	เซฟแยกจากแพ็ก ใน Peanuts: หน้าเกม › Saves › Back up saves ที่นี่ เมื่อเกมพร้อมเล่นแล้ว: หน้าเกม › เซฟ › นำเข้าเซฟ › โฟลเดอร์เซฟ แล้วเลือกโฟลเดอร์ที่มีรหัสเกมใน save-backups (หรือไฟล์ .zip ถ้า Peanuts สร้างไว้)
+Before you start	ก่อนเริ่ม
+This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.	ใช้กับเกม Switch 1 เริ่มจากเกมเล็กและตรวจพื้นที่ว่าง ไฟล์ .zip และสำเนาใหม่ใช้พื้นที่เท่ากับแพ็กอย่างละชุด อย่าลบอะไรใน Peanuts จนกว่าเกมจะใช้งานได้ที่นี่
+This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.	บิลด์นี้สร้างด้วยเอนจินจำลอง จึงเป็นเพียงตัวแทนและเกมจะไม่เริ่ม ปุ่ม เล่น เปิดอยู่เพราะบิลด์และเชเดอร์ครบแล้ว

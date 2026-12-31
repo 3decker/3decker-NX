@@ -6997,3 +6997,13 @@ YESTERDAY	KEMARIN
 Follow the TV	Ikuti TV
 Follow the TV: docked while a TV or monitor is connected, handheld without one	Ikuti TV: Docked selama TV atau monitor tersambung, Handheld jika tidak ada
 Follow the TV (default)	Ikuti TV (default)
+1. Add the folder of your games	1. Tambahkan folder game Anda
+Your .nup files work as they are. Tap Add folder below and pick the folder they are in: there is nothing to copy.	File .nup Anda bisa langsung dipakai. Ketuk Tambah folder di bawah dan pilih folder tempat file itu berada: tidak ada yang perlu disalin.
+2. Bring the prepared game	2. Bawa game yang sudah disiapkan
+Each app keeps its own prepared pack. In Peanuts: the game's page › Files › Export pack…. Then here, before you tap Prepare: the game's page › Files › Import pack…, and pick that .zip.	Tiap aplikasi menyimpan paketnya sendiri. Di Peanuts: halaman game › Files › Export pack…. Lalu di sini, sebelum mengetuk Siapkan: halaman game › File › Impor paket…, dan pilih .zip itu.
+It has to be the same game and the same version. If the app does not accept the pack, nothing changes: tap Prepare. Sometimes Prepare is still needed after the import, but it does less.	Harus game yang sama dan versi yang sama. Jika aplikasi tidak menerima paketnya, tidak ada yang berubah: ketuk Siapkan. Kadang Siapkan masih perlu setelah impor, tetapi kerjanya lebih sedikit.
+3. Bring your save	3. Bawa simpanan Anda
+Saves go apart from the pack. In Peanuts: the game's page › Saves › Back up saves. Here, once the game is ready to play: the game's page › Saves › Import save › A save folder, and pick the folder with the game's code inside save-backups (or the .zip, if Peanuts made one).	Simpanan terpisah dari paket. Di Peanuts: halaman game › Saves › Back up saves. Di sini, setelah game siap dimainkan: halaman game › Simpanan › Impor simpanan › Folder simpanan, lalu pilih folder dengan kode game di dalam save-backups (atau .zip, jika Peanuts membuatnya).
+Before you start	Sebelum mulai
+This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.	Ini untuk game Switch 1. Mulai dengan game kecil dan periksa ruang kosong: .zip dan salinan baru masing-masing sebesar paketnya. Jangan hapus apa pun di Peanuts sampai game berjalan di sini.
+This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.	Build ini dibuat oleh mesin simulasi, jadi hanya pengganti sementara dan game tidak akan mulai. Tombol Main aktif karena build dan shadernya sudah lengkap.
