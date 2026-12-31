@@ -63,6 +63,16 @@ static inline int vkps_small_image_writer(const dmsh_vk_entry *e, const dmsh_vk_
     return image;
 }
 
+// 3DECKER-NX: the same for a dispatch whose shader writes a 3D image: engines fill a volume once with a compute shader and then only read it (light volumes at a level load, colour tables), so a skipped
+// fill is never made again. From Pathansan's peanuts_native_powervr 151a188c (GPL-3.0): DRAGON QUEST VII Reimagined on a cold pipeline cache, everything lit by ambient light black for the
+// whole session. A volume redone every frame (fog) costs its one compile on the frame. Shaders that write only buffers and 2D images stay skipped: the long effect compiles are there
+static inline int vkps_volume_writer(const dmsh_vk_entry *e, const dmsh_vk_bind *b) {
+    enum { VKPS_DIM_3D = 2 };   // SPIR-V Dim
+    for (unsigned i = 0; i < e->bind_count; i++)
+        if ((b[i].kind == DMSH_VK_KIND_IMG || b[i].kind == DMSH_VK_KIND_IMG_UBO) && (b[i].flags & (DMSH_VK_BF_RW | DMSH_VK_BF_ATOMIC)) && (b[i].dim & DMSH_VK_DIM_MASK) == VKPS_DIM_3D) return 1;
+    return 0;
+}
+
 // The draw as draw_body knows it where the pipeline is looked up. w, h: the pass's target in the game's own pixels (0: not known); layers: the pass's layers
 // (0 or 1: one); writes: the shaders write memory, or the rasterizer is off
 // 3DECKER-NX: copyback: its colour target is block-compressed, drawn through a shadow copied back at the pass end (R.bc with no staging buffer, vka_draw.c bcrt_attach). After peanuts-native #3918 (GPL-3.0)

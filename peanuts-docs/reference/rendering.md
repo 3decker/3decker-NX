@@ -2241,6 +2241,14 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 - **Cost:** a layered target up to 128x128 a layer that a game draws every frame (a small point light's shadow cube) also waits for its pipeline the first time each one is missing. Crisis Core Reunion on the AYN Thor, cold: 3 more pipelines on the frame path (28 against 25), about the same frame time for them in all (584 to 587 ms against 520 to 667 ms), longest frame after the boot window about 210 ms.
 - **Found on:** CRISIS CORE FINAL FANTASY VII REUNION (`01004BC0166CC000`, GitHub issue #578) on an AYN Thor (Adreno 740, Turnip v27.0.0-R1 and 27.0.0-R2): the Sector 1 station white on every first run; right with the rule from a cold cache on both drivers, with the Sentry fight played.
 
+### A volume's compute shader skipped for its pipeline left the scene black for the session (Android)
+
+- **Symptom:** (Android, Vulkan; `DM_VK_PSO_ASYNC`, the launcher's default) on a start whose pipeline cache lacks some compute pipelines, everything lit by ambient light is black from the area load for the whole session. A later run is right, and so is `DM_VK_CS_ASYNC=0`.
+- **Cause:** the case of the entries above, for dispatches. A dispatch whose compute pipeline is missing is skipped while a background thread makes it, and Unreal fills some 3D images once, at the area load, and only reads them from then on.
+- **Fix:** 3DECKER-NX, from Pathansan's peanuts_native_powervr `151a188c` (GPL-3.0): `vka_psosync.h` `vkps_volume_writer`, `vka_draw.c` `vka_dispatch`, Adreno and Mali. A dispatch whose shader writes a 3D image gets its pipeline on the frame path, retyped variants too. Test: `dm/host/tests/t_android_psosync.c`.
+- **Cost:** the frame waits once for each such pipeline the cache lacks, also for a volume redone every frame (fog).
+- **Found on:** DRAGON QUEST VII Reimagined there (Pixel 10 Pro XL, PowerVR). Not run on a phone here.
+
 ### Storage image views for textures with sRGB format lists on the Vulkan replay
 
 - **Symptom:** (Android, Vulkan) `[RED] vk: shader <hash> binding <n>: texture ID <id> has no view of shape 0x1 (storage)` during compute passes that bind an RGBA8 storage image.

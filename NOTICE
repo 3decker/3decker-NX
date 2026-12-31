@@ -449,6 +449,8 @@ The memory guard of the shaders prepared while a game runs (vka_psoguard.h vkpg_
 Peanuts Native's open pull request #4050 by marcinsz89, GPL-3.0
 A small compute fill the game keeps is never skipped while its pipeline is made (vka_psosync.h vkps_small_image_writer in dm/gfx/vk_android and dm/gfx/vk_android_mali, its test):
 Peanuts Native's open pull request #4140 by Filip722, GPL-3.0
+Nor is a dispatch whose shader writes a 3D image (vka_psosync.h vkps_volume_writer in the same two trees, its test): peanuts_native_powervr (https://github.com/Pathansan/peanuts_native_powervr)
+151a188c by Pathansan, GPL-3.0
 Nor is a draw into a material tile (vka_psosync.h vkps_material_tile in the same two trees, its test): Peanuts Native's open pull request #4141 by Filip722, GPL-3.0
 A texture registered at slot 0 of its pool (vka_treg.h, vka_tex.c vka_tex_zero and vka_bind.c in the same two trees, test_vka_tex_registration.py): Peanuts Native's open pull request
 #3236 by Filip722, GPL-3.0

@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	Los juegos con luz ambiental calculada al cargar cada zona ya no deberían verse a oscuras la primera vez que se juegan. La app se saltaba ese cálculo, que el juego no repite, mientras preparaba sus sombreadores. En prueba.
+pt	Jogos com luz ambiente calculada ao carregar cada área não devem mais ficar escuros na primeira vez que se joga. O app pulava esse cálculo, que o jogo não repete, enquanto preparava seus shaders. Em teste.
+en	Games that work out their ambient light as each area loads should no longer look dark the first time you play. The app skipped that work, which the game does not repeat, while it prepared its shaders. Being tested.
+source	vka_psosync.h vkps_volume_writer (Adreno and Mali), after peanuts_native_powervr 151a188c (Pathansan, GPL-3.0), found there on DRAGON QUEST VII Reimagined on a Pixel 10 Pro XL. t_android_psosync. Not run on a phone

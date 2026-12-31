@@ -123,6 +123,16 @@ int main(void) {
     k.att[0].mask = 15;
     k.cfmt[0] = k.cfmt[1];
     CHECK(!vkps_why(&d), "only linear targets");
+    // 3DECKER-NX: a dispatch whose shader writes a 3D image is not skipped, whatever else it binds; one that reads it, or writes 2D images and buffers, is
+#define B(k, f, d) {.kind = (k), .flags = (f), .dim = (d)}
+#define VOL(want, what, ...) do { dmsh_vk_bind v[] = {__VA_ARGS__}; dmsh_vk_entry q = {.local = {8, 8, 8}, .bind_count = sizeof v / sizeof *v}; CHECK(vkps_volume_writer(&q, v) == (want), what); } while (0)
+    VOL(1, "writes a volume", B(DMSH_VK_KIND_CBUF, 0, 0), B(DMSH_VK_KIND_IMG, DMSH_VK_BF_RW, 2));
+    VOL(1, "an integer volume", B(DMSH_VK_KIND_IMG, DMSH_VK_BF_RW, 2 | DMSH_VK_DIM_UINT));
+    VOL(1, "a volume by its handle in a uniform buffer", B(DMSH_VK_KIND_IMG_UBO, DMSH_VK_BF_RW, 2));
+    VOL(1, "atomics on a volume", B(DMSH_VK_KIND_IMG, DMSH_VK_BF_ATOMIC, 2 | DMSH_VK_DIM_UINT));
+    VOL(0, "only reads volumes", B(DMSH_VK_KIND_IMG, 0, 2), B(DMSH_VK_KIND_TEX, 0, 2));
+    VOL(0, "writes 2D images, an array, a cube and a buffer", B(DMSH_VK_KIND_IMG, DMSH_VK_BF_RW, 1), B(DMSH_VK_KIND_IMG, DMSH_VK_BF_RW, 1 | DMSH_VK_DIM_ARRAY), B(DMSH_VK_KIND_IMG, DMSH_VK_BF_RW, 3), B(DMSH_VK_KIND_SBUF, DMSH_VK_BF_RW, 2));
+    { dmsh_vk_entry q = {0}; CHECK(!vkps_volume_writer(&q, NULL), "no bindings"); }
     printf(fails ? "t_android_psosync: %d FAILED\n" : "t_android_psosync: ok\n", fails);
     return fails != 0;
 }
