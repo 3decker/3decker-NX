@@ -504,6 +504,14 @@ static void t_vibration(void) {
     CHECK(!vib_targets(3), "old docked handle is not valid in handheld mode");
     CHECK(!h_hid_VibMounted(&(uint32_t){3}) && h_hid_VibMounted(&h[0]), "mounted follows the connected controller's style");
     CHECK(!h_hid_VibMountedOunce(&(uint32_t){3}) && h_hid_VibMountedOunce(&h[0]), "Ounce mounted follows the connected controller's style");
+    // a rumble under way when the game goes between TV and handheld: it stops, on player 1 and on the controllers that feed it
+    dm_haptics_route(0, 1);
+    h_hid_SendVib(&h[0], &v);
+    CHECK(dm_haptics_actual(0, 0).amplitude_low != 0 && dm_haptics_actual(1, 0).amplitude_low != 0, "a rumble under way in handheld mode");
+    g_mode = 1; dm_hid_opmode_changed();
+    CHECK(dm_haptics_actual(0, 0).amplitude_low == 0 && dm_haptics_actual(1, 0).amplitude_low == 0, "going to TV mode stops it");
+    g_mode = 0; dm_hid_opmode_changed();
+    dm_haptics_route(0, 0);
     dm_haptics_route(1, 0);
     CHECK(!h_hid_VibPermit(), "disconnecting the last output disables vibration");
     dm_haptics_init(vibration_sink, 0); dm_haptics_route(0, 1);

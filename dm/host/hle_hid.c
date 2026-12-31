@@ -430,7 +430,17 @@ static void style_changed(uint32_t id) { int k = style_ev_slot(id); void *ev = k
 static _Atomic uint64_t g_mode_change_ns; static _Atomic int g_mode_changed;
 #define MODE_APPLET_NS 5000000000ull
 // PEANUTS end
-void dm_hid_opmode_changed(void) { atomic_store(&g_mode_change_ns, now_ns()); atomic_store(&g_mode_changed, 1); /* PEANUTS: for ctrl_support */ style_changed(NPAD_NO1); style_changed(NPAD_HANDHELD); }
+// A rumble under way stops with the old controller, as the game addresses the new one's motors from here on (as s2/dm/host/hle_hid.c; peanuts-native #4169). The lock
+// keeps a send that resolved the old controller (vib_send) from landing after the stop
+static pthread_mutex_t g_vib_lock = PTHREAD_MUTEX_INITIALIZER;
+void dm_hid_opmode_changed(void) {
+    atomic_store(&g_mode_change_ns, now_ns()); atomic_store(&g_mode_changed, 1);   // PEANUTS: for ctrl_support
+    pthread_mutex_lock(&g_vib_lock);
+    uint32_t moved = 1u | merged_players();   // player 1, and the controllers that feed it
+    for (int p = 0; p < DM_PLAYERS; p++) if (moved >> p & 1) dm_haptics_clear(p);
+    pthread_mutex_unlock(&g_vib_lock);
+    style_changed(NPAD_NO1); style_changed(NPAD_HANDHELD);
+}
 // 3DECKER-NX: player 1 went between Handheld and No1 because another player came or went (tabletop): both npads' styles changed. was: its npad before
 static void p1_npad_changed(uint32_t was) {
     uint32_t now = connected_id(); if (now == was) return;
@@ -1115,6 +1125,7 @@ static void vib_send(const uint32_t *handles, const dm_vibration *values, int n)
     if (!handles || !values || n <= 0) return;
     dm_vibration_update updates[DM_PLAYERS * 2];
     uint32_t used = 0; int unrouted = 0;
+    pthread_mutex_lock(&g_vib_lock);
     for (int i = 0; i < n; i++) {
         uint32_t targets = vib_targets(handles[i]);
         if (!targets) unrouted++;
@@ -1136,6 +1147,7 @@ static void vib_send(const uint32_t *handles, const dm_vibration *values, int n)
         pthread_mutex_unlock(&log_lock);
     }
     dm_haptics_send(updates, count);
+    pthread_mutex_unlock(&g_vib_lock);
 }
 HLE_FORCE("_ZN2nn3hid20IsVibrationPermittedEv", "vibration permission: enabled and an output available", unsigned, h_hid_VibPermit, void) { return dm_haptics_available() != 0; }
 // Games can cache handles once at startup, before GameController routes the pad's haptics (Unicorn Overlord kept an empty answer and sent every value to handle 0) or before any npad has a

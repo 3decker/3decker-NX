@@ -1,0 +1,9 @@
+games	*switch1
+area	controles
+kind	arreglo
+status	en prueba
+tier	todas
+es	La vibración ya no debería quedarse puesta al cambiar entre modo TV y portátil mientras juegas. En prueba.
+pt	A vibração não deve mais ficar ligada ao trocar entre o modo TV e o portátil enquanto você joga. Em teste.
+en	Rumble should no longer stay on when you switch between TV and handheld mode while playing. Being tested.
+source	peanuts-native #4169; t_hid

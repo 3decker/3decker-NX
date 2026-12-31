@@ -65,6 +65,7 @@ at 2b815c3), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 Assassin's Creed: The Rebel Collection's (dm/games/010044700DEB0000 and 010044700DEB0001) from peanuts-kits too, by GJR787878,
 GPL-3.0-only; their lists of recorded pipelines (pso_manifest.tsv) from nxnative, under the MIT notice preserved below
 The read-only save mount that sees what was saved after its first look (dm/host/hle_fs.c, tests/t_fs_case.c) after peanuts-native's open pull request #4177 (thehobbit85), GPL-3.0
+The rumble stopped when the game goes between TV and handheld mode (dm/host/hle_hid.c, tests/t_hid.c; as s2/dm/host/hle_hid.c already did) after peanuts-native's open pull request #4169 (thehobbit85), GPL-3.0
 
 OpenGL games' profiles, without their lists of Mac shaders: Undertale's (dm/games/010080B00AD66000) from peanuts-kits' open pull request #105 and dm/games/010040A01407E000 from its #91, both by Filip722, GPL-3.0-only;
 dm/games/0100B3202490A000 from fooskow's fork of peanuts-native, GPL-3.0-or-later; those of
