@@ -23,6 +23,7 @@ void *dm_guest_thread_spawn(void (*fn)(void *), void *arg, int prio, size_t stac
 void dm_guest_thread_join(void *tt) { (void)tt; }
 uint64_t now_ns(void) { return 0; }
 module_t *module_of(const void *p) { (void)p; return NULL; }   // PEANUTS: ar_open names the call site
+uint64_t dm_bigstack_call(uint64_t (*fn)(void *), void *arg) { return fn(arg); }   // PEANUTS: hle_bigstack.c's, no guest stack here
 __thread _Atomic int dm_host_work;   // PEANUTS: dm.h's host-work count (hle_thread.c), which the render lock's waiters raise: test_renderer_blocks runs the render thread's loop
 void *dm_pcmout_open(int ch) { (void)ch; return NULL; }
 void dm_pcmout_close(void *k) { (void)k; }

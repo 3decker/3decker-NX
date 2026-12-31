@@ -17,6 +17,7 @@ static int16_t heard[2*FRAME*2];
 static const void *output;
 static void *audio;
 void audren_pull(void *out, int16_t *dst, size_t bytes);
+uint64_t dm_bigstack_call(uint64_t (*fn)(void *), void *arg) { return fn(arg); }   // PEANUTS: hle_bigstack.c's, no guest stack here
 __thread _Atomic int dm_host_work;
 static uint8_t original_param[32] = {0x55}; // shorter than the CPU/manual SDK's parameter
 static int client_calls, client_with_event;

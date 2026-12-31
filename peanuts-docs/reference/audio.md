@@ -86,6 +86,13 @@ For a replaced DSP renderer the size query keeps the service's work-buffer contr
 - **Fix:** `render_once` looks up the `SdkMutexType` functions only when `update_lock` does not find `LockMutex` (`hle_audren.c`).
 - **Found on:** [OCTOPATH TRAVELER](../../dm/games/010057D006492000/README.md) (SDK 3.5.1), the first SDK 3 game through the audio renderer (Bayonetta 2's 3.6.0 plays through `AudioOut`).
 
+### A game that renders its audio on a small stack of its own
+
+- **Symptom:** a crash some seconds into the game on its sound thread, in `capture` or `vfprintf` under `render_once` (Muv-Luv Remastered, 31 s in, as reported to nx2android).
+- **Cause:** a game that calls `ExecuteAudioRendererRendering` does it on its own thread. The host then read the command list and wrote its log lines on that thread's stack, which the game sized for the SDK's code alone.
+- **Fix:** `hle_audren.c` `capture_big` and `log_big` (both hosts) go through `dm_bigstack_call` (`hle_bigstack.c`), as an `HLE_FORCE_BIG` take-over does. The SDK's command generation and processing stay on the game's stack.
+- **Check:** `t_bigstack` (`dm_bigstack_call` on a 16 KB guest stack), `t_audren_hold` (dm) and `t_audren_layout` (s2): the list is read through it and the SDK's functions are not. Not run on a phone.
+
 ### Where the `AudioRenderSystem` sits in `AudioRendererImpl`
 
 - **Symptom:** the sound is choppy: about two of every three 5 ms blocks are silent (a `DM_AUDIO_DUMP`), with no underruns. The log's `catch-up renders so far` grows by one for each rendered frame (2000 of every 2000), and every update logs `no frame rendered before update N`.

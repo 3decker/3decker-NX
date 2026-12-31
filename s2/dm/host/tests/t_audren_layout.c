@@ -23,7 +23,9 @@ static struct {
 } drv;
 static void drv_exec(void *obj, void *state);
 static Result drv_update(void *sys, void *o, size_t on, void *p, size_t pn, const void *in, size_t inn);
+static int once_on; static void *once_sym(const char *name);   // PEANUTS: test_capture_stack
 void *guest_sym(const char *name) {
+    if (once_on) return once_sym(name);
     if (blocks_on && strstr(name, "ExecuteAudioRendererRendering")) return (void *)blocks_exec;
     if (drv_on && strstr(name, "ExecuteAudioRendererRendering")) return (void *)drv_exec;
     if (drv_on && !strcmp(name, "_ZN2nn5audio6server17AudioRenderSystem6UpdateEPvmS3_mPKvm")) return (void *)drv_update;
@@ -37,6 +39,9 @@ void dm_guest_thread_join(void *tt) { (void)tt; }
 uint64_t g_t0_ns; uint64_t now_ns(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec; }   // the render thread's 5 ms clock
 module_t *module_of(const void *p) { (void)p; return NULL; }
 void dm_host_helper_qos(plat_qos_t q) { (void)q; }
+// PEANUTS: hle_bigstack.c's: no guest stack here, so it notes what would run on the host's big stack
+static __thread int on_big; static _Atomic int big_captures;
+uint64_t dm_bigstack_call(uint64_t (*fn)(void *), void *arg) { if (fn == capture_fn) atomic_fetch_add(&big_captures, 1); on_big++; uint64_t r = fn(arg); on_big--; return r; }
 __thread _Atomic int dm_host_work;   // dm.h's host-work count (hle_thread.c), which the render lock's waiters raise: test_renderer_blocks runs the render thread's loop
 void *dm_pcmout_open(int ch) { (void)ch; return NULL; }
 void dm_pcmout_close(void *k) { (void)k; }
@@ -333,6 +338,37 @@ static void test_event_paced_driver(void) {
     drv_teardown();
 }
 
+// PEANUTS begin: a frame rendered on the game's thread: the SDK's command generation and processing run on its stack, the host's reading of the list goes through dm_bigstack_call
+static size_t once_len; static int once_sdk;
+static int once_one(void *sys) { (void)sys; return 1; }   // manual execution, CPU
+static uint8_t *once_buf(void *sys) { (void)sys; return list; }
+static size_t once_size(void *sys) { (void)sys; return sizeof list; }
+static size_t once_gen(void *sys, void *cl, size_t n) { (void)sys; (void)n; assert(cl == list && !on_big); once_sdk++; return once_len; }
+static void once_tmax(void *p, uint32_t t) { (void)p; (void)t; }
+static void once_setup(void *p, const void *cl, size_t n) { (void)p; assert(cl == list && n == once_len && !on_big); }
+static void once_process(void *p) { (void)p; assert(!on_big); once_sdk++; }
+static void once_lock(void *p) { (void)p; }
+static void *once_sym(const char *name) {
+    if (strstr(name, "GetExecutionMode") || strstr(name, "GetRenderingDevice")) return (void *)once_one;
+    if (strstr(name, "GetCommandBufferWorkBufferSize")) return (void *)once_size;
+    if (strstr(name, "GetCommandBufferWorkBuffer")) return (void *)once_buf;
+    if (strstr(name, "GenerateCommandEPvm")) return (void *)once_gen;
+    if (strstr(name, "SetProcessTimeMax")) return (void *)once_tmax;
+    if (strstr(name, "CommandListProcessor5Setup")) return (void *)once_setup;
+    if (strstr(name, "CommandListProcessor7Process")) return (void *)once_process;
+    if (strstr(name, "SdkMutexType")) return (void *)once_lock;
+    return NULL;
+}
+static void test_capture_stack(void) {
+    static uint8_t sys[0x400]; static int16_t out[FRAME_MAX * 2]; int n = 0;
+    once_len = build(8, NCMD); once_on = 1;
+    int big = atomic_load(&big_captures);
+    assert(render_once(&g_ar[0], sys, out, &n) == RES_OK && n == SAMPLES && once_sdk == 2);
+    assert(atomic_load(&big_captures) == big + 1);
+    once_on = 0;
+}
+// PEANUTS end
+
 int main(int argc, char **argv) {
     setenv("DM_LOG", "all", 1);   // the histogram is a LOGQ line: every log group starts off on Android
     test_two_renderers();
@@ -342,6 +378,7 @@ int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "--histogram")) { test_histogram(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "--malformed")) { test_malformed(16, 0); return 0; }
     if (argc == 2 && !strcmp(argv[1], "--sink-id")) { test_sink_id_taken(); return 0; }
+    { pid_t pid = fork(); assert(pid >= 0); if (!pid) { test_capture_stack(); fflush(stdout); _exit(0); } int st; assert(waitpid(pid, &st, 0) == pid && WIFEXITED(st) && !WEXITSTATUS(st)); }   // PEANUTS
     { pid_t pid = fork(); assert(pid >= 0); if (!pid) { test_sink_id_taken(); fflush(stdout); _exit(0); } int st; assert(waitpid(pid, &st, 0) == pid && WIFEXITED(st) && !WEXITSTATUS(st)); }
     test_headers();
     const int sdks[] = {4, 5, 6, 16, 21};

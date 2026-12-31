@@ -67,6 +67,7 @@ typedef struct { const char *name; void *fn; const char *why; const char *to; } 
     PLAT_TABLE(swforce) static const hle_force_ent hle_force_alias_##n = {mangled, NULL, why, target}
 // The game's call site inside a HLE_FORCE_BIG implementation: pass __builtin_return_address(0), which after a stack switch is the entry's own (hle_bigstack.c)
 void *dm_bigstack_caller(void *ra);
+uint64_t dm_bigstack_call(uint64_t (*fn)(void *), void *arg);   // PEANUTS: fn(arg) on this thread's big host stack, from a take-over that runs on the game's stack (hle_bigstack.c)
 
 // Operation mode (0 handheld / 1 docked): owned by hle_oe.c, and the hid controller style follows it; the front end can switch it at runtime
 int dm_opmode(void); int dm_sizemode(void);   // dm_sizemode: the mode the answers about sizes follow (hle_oe.c g_in_hand)

@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+driver	-
+es	Evita un cierre a los pocos segundos en juegos que preparan su propio sonido con muy poca memoria reservada para ello. En prueba.
+pt	Evita um fechamento após alguns segundos em jogos que preparam o próprio som com muito pouca memória reservada para isso. Em teste.
+en	Avoids a close after a few seconds in games that prepare their own sound with very little memory set aside for it. Being tested.
+source	hle_audren.c capture_big / log_big, hle_bigstack.c dm_bigstack_call (dm and s2), from nx2android f793e3a6a (ElHereward) and b27b980 (Tung Pham), MIT; Muv-Luv Remastered in its author's report. t_bigstack, t_audren_hold, s2 t_audren_layout. Not run on a phone

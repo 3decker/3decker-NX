@@ -17,6 +17,7 @@
 #include "hle.h"
 #include "hle_savestate.h"
 #include <math.h>
+#include <stdarg.h>
 #include <stdatomic.h>
 #include <time.h>
 #include <unistd.h>
@@ -650,6 +651,15 @@ static int update_lock(const char *fn, size_t *off, int *os_mutex) {   // fn: th
     }
     return 0;
 }
+// PEANUTS begin (from nx2android f793e3a6a by ElHereward, MIT): a game that renders its audio by hand does it on its own thread, whose stack can be small (Muv-Luv Remastered). The SDK's command generation and
+// processing stay on it, as on the console; the host's reading of the command list and its log lines, which the console does not run there, take the big host stack
+typedef struct { ar_t *a; const uint8_t *cl; size_t n; int16_t *dst; } cap_args;
+static uint64_t capture_fn(void *p) { cap_args *c = p; return (uint64_t)capture(c->a, c->cl, c->n, c->dst); }
+static int capture_big(ar_t *a, const uint8_t *cl, size_t n, int16_t *dst) { cap_args c = {a, cl, n, dst}; return (int)dm_bigstack_call(capture_fn, &c); }
+typedef struct { const char *fmt; va_list ap; } log_args;
+static uint64_t log_fn(void *p) { log_args *l = p; char t[512]; vsnprintf(t, sizeof t, l->fmt, l->ap); LOG("%s", t); return 0; }
+__attribute__((format(printf, 1, 2))) static void log_big(const char *fmt, ...) { log_args l = {.fmt = fmt}; va_start(l.ap, fmt); dm_bigstack_call(log_fn, &l); va_end(l.ap); }
+// PEANUTS end
 static Result render_once(ar_t *a, uint8_t *sys, int16_t *dst, int *nout) {   // PEANUTS: a
     static int (*mode)(void *), (*device)(void *); static uint8_t *(*cbuf)(void *); static size_t (*cbsz)(void *), (*gen)(void *, void *, size_t);
     static span_t (*gen20)(void *, void *, size_t); static size_t mu_off;
@@ -669,7 +679,7 @@ static Result render_once(ar_t *a, uint8_t *sys, int16_t *dst, int *nout) {   //
         // SdkMutexType is looked up only when the SDK uses it: SDK 3.5.1 has none (OCTOPATH TRAVELER: LockMutex at +0x1f8)
         if (!gen20 && update_lock("_ZN2nn5audio6server17AudioRenderSystem6UpdateEPvmS3_mPKvm", &mu_off, &os_mutex) && os_mutex) { lock = gsym("_ZN2nn2os9LockMutexEPNS0_9MutexTypeE"); unlock = gsym("_ZN2nn2os11UnlockMutexEPNS0_9MutexTypeE"); }
         else { lock = gsym("_ZN2nn2os12SdkMutexType4LockEv"); unlock = gsym("_ZN2nn2os12SdkMutexType6UnlockEv"); }
-        LOG("audren: AudioRenderSystem in the SDK %s layout (update lock %s at +%#zx)", gen20 ? "20" : "16", os_mutex ? "nn::os::MutexType" : "SdkMutexType", mu_off);
+        log_big("audren: AudioRenderSystem in the SDK %s layout (update lock %s at +%#zx)", gen20 ? "20" : "16", os_mutex ? "nn::os::MutexType" : "SdkMutexType", mu_off);
         tmax = gsym("_ZN2nn5audio3dsp20CommandListProcessor17SetProcessTimeMaxEj"); setup = gsym("_ZN2nn5audio3dsp20CommandListProcessor5SetupEPKvm");
         process = gsym("_ZN2nn5audio3dsp20CommandListProcessor7ProcessEv");
     }
@@ -686,10 +696,10 @@ static Result render_once(ar_t *a, uint8_t *sys, int16_t *dst, int *nout) {   //
     atomic_fetch_add(&a->renders, 1);   // PEANUTS: a->
     uint64_t proc[16] __attribute__((aligned(16))) = {0};   // CommandListProcessor (0x58 bytes; 0x60 in SDK 21, whose Process reads +0x58)
     tmax(proc, 0xffffffffu); setup(proc, cl, n); process(proc);
-    if (dst) *nout = capture(a, cl, n, dst);   // PEANUTS: a
+    if (dst) *nout = capture_big(a, cl, n, dst);   // PEANUTS: a
     // render time per frame (budget: 5 ms per frame): mean / max every 2000 frames
     static uint64_t sum, mx, cnt; uint64_t d = now_ns() - t0; sum += d; if (d > mx) mx = d;
-    if (++cnt == 2000) { LOG("audren: render time mean %.2f ms / max %.2f ms (5 ms budget per frame, last 2000 frames); catch-up renders so far %llu", sum / 2000 / 1e6, mx / 1e6, (unsigned long long)atomic_load(&a->catchups)); sum = mx = cnt = 0; }   // PEANUTS: a->
+    if (++cnt == 2000) { log_big("audren: render time mean %.2f ms / max %.2f ms (5 ms budget per frame, last 2000 frames); catch-up renders so far %llu", sum / 2000 / 1e6, mx / 1e6, (unsigned long long)atomic_load(&a->catchups)); sum = mx = cnt = 0; }   // PEANUTS: a->
     render_unlock();   // PEANUTS: render lock (see above)
     return RES_OK;
 }
@@ -710,7 +720,7 @@ static size_t impl_sys_off(void) {
         if ((w & 0xffc003e0u) == 0x91000000u) { off = (w >> 10) & 0xfff; break; }   // add xd, x0, #imm12
         if ((w & 0x7c000000u) == 0x14000000u) break;   // b / bl: no offset before the first branch
     }
-    if (!atomic_exchange(&found, off + 1)) LOG("audren: AudioRenderSystem at +%#zx in AudioRendererImpl", off);
+    if (!atomic_exchange(&found, off + 1)) log_big("audren: AudioRenderSystem at +%#zx in AudioRendererImpl", off);
     return off;
 }
 // PEANUTS: a render from the host's render thread names the thread's renderer and its system; a game that executes its own CPU renderer renders into that renderer's frame, which nothing plays, as before
@@ -718,7 +728,7 @@ static Result ar_exec(uint8_t *sys) {
     ar_t *a = t_ar;
     if (a && !a->sys) { pthread_mutex_lock(&g_ar_mu); a->sys = sys; pthread_cond_broadcast(&g_ar_cv); pthread_mutex_unlock(&g_ar_mu); }   // an update may wait for it (ar_of_sys_wait)
     if (!a) a = ar_of_sys(sys);
-    if (!a) { LOG("[RED] audren: a render of a renderer the host did not open"); return RES_FAIL; }
+    if (!a) { log_big("[RED] audren: a render of a renderer the host did not open"); return RES_FAIL; }
     return render_once(a, sys, a->frame, &a->frame_n);
 }
 HLE_FORCE("_ZN2nn5audio6server24AudioRendererManagerImpl17AudioRendererImpl29ExecuteAudioRendererRenderingEv", "render one frame manually: SDK generates commands + CPU processing, the host takes the DeviceSink output",
@@ -789,7 +799,7 @@ HLE_FORCE("_ZN2nn5audio6server17AudioRenderSystem6UpdateEPvmS3_mPKvm", "renderer
     }
     if (hold && a->updated && r == a->last_r) {   // PEANUTS: a->, to the end of this block
         uint64_t c = atomic_fetch_add(&a->catchups, 1) + 1;
-        if (c <= 3) LOG("audren: renderer %d: no frame rendered before update %llu, rendering a catch-up frame first (%llu so far)", ar_index(a), (unsigned long long)u, (unsigned long long)c);
+        if (c <= 3) log_big("audren: renderer %d: no frame rendered before update %llu, rendering a catch-up frame first (%llu so far)", ar_index(a), (unsigned long long)u, (unsigned long long)c);
         uint32_t t = atomic_load(&a->cq_tail);
         if (!noblock && t - atomic_load(&a->cq_head) >= CQ) {   // queue full: wait for the render thread to play one (every 5 ms), so catch-up frames keep real time; at most 50 ms (an output that stopped)
             struct timespec dl; clock_gettime(CLOCK_REALTIME, &dl); dl.tv_nsec += 50000000; if (dl.tv_nsec >= 1000000000) { dl.tv_sec++; dl.tv_nsec -= 1000000000; }
@@ -804,7 +814,7 @@ HLE_FORCE("_ZN2nn5audio6server17AudioRenderSystem6UpdateEPvmS3_mPKvm", "renderer
         else render_once(a, sys, NULL, NULL);   // still full (the output stopped): render anyway, output discarded   (PEANUTS: a, in the two lines)
     }
     static int tr = -1; if (tr < 0) tr = getenv("DM_AUDREN_TRACE") != NULL;
-    if (tr && u < 200) LOG("audren update #%llu t=%.3f ms, %llu frames rendered since the last update", (unsigned long long)u, now_ns() / 1e6, (unsigned long long)(atomic_load(&a->renders) - (a->updated ? a->last_r : 0)));   // PEANUTS: a->
+    if (tr && u < 200) log_big("audren update #%llu t=%.3f ms, %llu frames rendered since the last update", (unsigned long long)u, now_ns() / 1e6, (unsigned long long)(atomic_load(&a->renders) - (a->updated ? a->last_r : 0)));   // PEANUTS: a->
     Result res = orig(sys, o, on, p, pn, in, inn);
     a->last_r = atomic_load(&a->renders); a->updated = 1;   // PEANUTS: a->
     if (a->effects > 0) atomic_store(&a->needs_frame, res != RES_OK || ar_needs_frame(in, inn, a->effects));

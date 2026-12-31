@@ -11,6 +11,10 @@
 int dm_guest_ptr4; void *(*dm_guest_low_alloc)(size_t); void *(*dm_guest_code)(const char *);   // a 64-bit game
 int dm_audren_served(void) { return 0; }   // the host's audio renderer service (hle_audren_svc.c), not served here
 
+// PEANUTS: hle_bigstack.c's: no guest stack here, so it notes what would run on the host's big stack
+static __thread int on_big; static _Atomic int big_captures;
+uint64_t dm_bigstack_call(uint64_t (*fn)(void *), void *arg) { if (fn == capture_fn) atomic_fetch_add(&big_captures, 1); on_big++; uint64_t r = fn(arg); on_big--; return r; }
+
 // The SDK, as far as an open, an update and a catch-up render reach it. The renderers' objects and systems are slots of these arrays
 static uint8_t objs[AR_MAX], systems[AR_MAX];
 static int sdk_updates[AR_MAX], next_obj;
@@ -31,8 +35,8 @@ static int sdk_one(void *sys) { (void)sys; return 1; }   // execution mode and r
 static uint8_t commands[0x100];
 static uint8_t *sdk_cbuf(void *sys) { (void)sys; return commands; }
 static size_t sdk_cbsz(void *sys) { (void)sys; return sizeof commands; }
-static size_t sdk_generate(void *sys, void *cl, size_t n) { (void)sys; (void)cl; (void)n; return 0; }   // an empty command list: capture finds nothing to play
-static void sdk_nothing(void *p) { (void)p; }
+static size_t sdk_generate(void *sys, void *cl, size_t n) { (void)sys; (void)cl; (void)n; assert(!on_big); return 0; }   // an empty command list: capture finds nothing to play
+static void sdk_nothing(void *p) { (void)p; assert(!on_big); }   // PEANUTS: on_big (the command list's processing among them)
 static void sdk_tmax(void *proc, uint32_t t) { (void)proc; (void)t; }
 static void sdk_setup(void *proc, const void *cl, size_t n) { (void)proc; (void)cl; (void)n; }
 static void sdk_attach(void *ev, uint32_t h, int managed, int clear) { (void)ev; (void)h; (void)managed; (void)clear; }
@@ -108,10 +112,11 @@ static void update(ar_t *a) { uint8_t out[16], perf[16], in[16] = {0}; assert(h_
 
 // Five updates in a row: every one reaches the SDK, and a held renderer renders a catch-up frame before each but the first (four fill the catch-up queue, CQ, so none waits for room)
 static void check(ar_t *a, int held) {
-    int u = sys_updates(a); uint64_t c = atomic_load(&a->catchups), r = atomic_load(&a->renders);
+    int u = sys_updates(a), big = atomic_load(&big_captures); uint64_t c = atomic_load(&a->catchups), r = atomic_load(&a->renders);
     for (int i = 0; i < 5; i++) update(a);
     assert(sys_updates(a) == u + 5);
     assert(atomic_load(&a->catchups) == c + (held ? 4 : 0) && atomic_load(&a->renders) == r + (held ? 4 : 0));
+    assert(atomic_load(&big_captures) == big + (held ? 4 : 0));   // PEANUTS: each frame's command list is read on the host's big stack, never the caller's
 }
 
 // The field and the layouts: a count from a parameter with its revision at +0x34 or (SDK 8) at +0x38; -1 for no revision, a revision word below REV1, a count out of range

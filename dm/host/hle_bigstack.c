@@ -100,6 +100,11 @@ __asm__(
     "    add sp, sp, #0xa0\n"
     "    br x16\n");
 
+// PEANUTS (dm_bigstack_call, from nx2android b27b980 by Tung Pham, MIT): a host function called from a take-over that stays on the game's stack, for the part that needs room: fn(arg) through the entry above, which switches
+// only on the game's stack and is a plain call elsewhere. fn must not call the game's code: a pause there would be read against the host stack
+__asm__(".text\n.p2align 2\n.globl " PLAT_ASM_SYM(dm_bigstack_call) "\n" PLAT_ASM_HIDDEN " " PLAT_ASM_SYM(dm_bigstack_call) "\n" PLAT_ASM_SYM(dm_bigstack_call) ":\n"
+        "    mov x16, x0\n    mov x0, x1\n    b " PLAT_ASM_SYM(dm_bigstack_enter) "\n");
+
 // The return address inside an implementation that came through the switch is _dm_bigstack_ret; the game's own is in the slot the entry stored below this thread's host stack top. Only the outermost
 // take-over of a thread switches (a nested one already runs off the guest block and is jumped to directly), so that slot belongs to the call in progress
 void *dm_bigstack_caller(void *ra) {

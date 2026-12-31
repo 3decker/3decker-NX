@@ -89,6 +89,14 @@ __asm__(".text\n.p2align 2\n.globl " PLAT_ASM_SYM(call_ctx) "\n" PLAT_ASM_SYM(ca
         "    ldp x29, x30, [sp], #96\n    ret\n");
 // PEANUTS(upstream-candidate) end
 
+// PEANUTS: dm_bigstack_call: a host function called from a take-over that stays on the guest stack
+static uint64_t need_room(void *p) {
+    volatile char big[64 << 10];   // as probe: running on the fake guest stack would fault in its guard page
+    big[0] = 1; big[sizeof big - 1] = 2;
+    g_fp = (uintptr_t)__builtin_frame_address(0);
+    return *(uint64_t *)p + (uint64_t)(big[0] + big[sizeof big - 1]);
+}
+
 static int checks, fails;
 #define CHECK(c, msg) do { checks++; if (!(c)) { fails++; fprintf(stderr, "FAIL: %s\n", msg); } } while (0)
 
@@ -141,6 +149,14 @@ int main(void) {
     r = call_ctx(regs_in, 0, probe_ctx_bs, &exp_sp, &exp_fp);
     CHECK(r == 55 && g_ctx_ok == 0, "dm_bigstack_guest_ctx returns 0 on the direct path");
     // PEANUTS(upstream-candidate) end
+
+    // PEANUTS begin: dm_bigstack_call(fn, arg) on the guest stack and off it
+    uint64_t v = 0x1234567890ull; g_fp = 0;
+    r = call_on((uint64_t)(uintptr_t)need_room, (uint64_t)(uintptr_t)&v, 0.0, g_hi, dm_bigstack_call);
+    CHECK(r == v + 3 && g_fp && !dm_guest_as_contains(g_fp), "dm_bigstack_call runs a function off the guest stack and gives its value back");
+    r = call_on((uint64_t)(uintptr_t)need_room, (uint64_t)(uintptr_t)&v, 0.0, 0, dm_bigstack_call);
+    CHECK(r == v + 3, "dm_bigstack_call on the direct path");
+    // PEANUTS end
 
     printf("big-stack entry: %d/%d checks %s\n", checks - fails, checks, fails ? "✗" : "✓");
     return fails != 0;
