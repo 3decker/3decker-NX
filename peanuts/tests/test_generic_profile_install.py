@@ -46,6 +46,7 @@ public class Context {
             if (tools == null) throw new FileNotFoundException(path);
             return new ByteArrayInputStream(tools);
         }
+        if (path.startsWith("profiles/0100000000AAA000.")) throw new FileNotFoundException(path);   // a game the APK lacks
         byte[] bytes = path.endsWith(".seed") ? seed : path.endsWith(".programs") ? programs : profile;
         if (bytes == null) throw new FileNotFoundException(path);
         return new ByteArrayInputStream(bytes);
@@ -198,6 +199,40 @@ public class Check {
         c.profile = apkProfile;   // a game the APK has: its own files, as before, whatever kit is on the phone
         assert Arrays.equals(Files.readAllBytes(file(GenericProfile.envLines(c, "added").get(0))), apkProfile);
         BuildConfig.NX_KITS = "bundled";
+        // 3DECKER-NX: a bundled APK and a game it lacks, added by an unsigned kit; "title" is the APK's, with a kit file of its own left on the phone
+        String id = "0100000000AAA000";
+        BuildConfig.NX_PROFILES = "title\\tA game";
+        for (String g : new String[] {id, "title"}) {
+            try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(Files.newOutputStream(kits.resolve("unsigned-" + g + ".zip")))) {
+                z.putNextEntry(new java.util.zip.ZipEntry("profiles/" + g + ".profile.bin")); z.write(new byte[]{'F', 'R', 'O', 'M', 'K', 'I', 'T'}); z.closeEntry();
+                z.putNextEntry(new java.util.zip.ZipEntry("profiles/" + g + ".seed")); z.write(new byte[]{44}); z.closeEntry();
+            }
+        }
+        byte[] made = {'P', 'N', 'R', 'P', 2, 0, 0, 0, 55};   // what the phone makes before the build (PnkKit.makeProfile), of the app's form
+        Files.write(kits.resolve("made-" + id + ".profile.bin"), made);
+        c.profile = later;
+        refused = false;
+        try { GenericProfile.envLines(c, id); } catch (java.io.IOException e) { refused = e.getMessage().contains("missing a file"); }
+        assert refused : "the switch off: the kit is not used";
+        Files.write(kits.resolve("unsigned-allowed"), new byte[0]);
+        List<String> first = GenericProfile.envLines(c, id);
+        assert Arrays.equals(Files.readAllBytes(file(first.get(0))), made) && Files.readAllBytes(file(first.get(1)))[0] == 44 : first;
+        assert Arrays.equals(Files.readAllBytes(file(GenericProfile.envLines(c, "title").get(0))), later) : "the APK's game: its own, whatever kit is there";
+        Path mine = Files.createDirectories(Path.of("mine/kit"));
+        Files.write(mine.resolve("profile.bin"), made);
+        Files.write(mine.resolve("pairs.bin"), new byte[16]);
+        List<String> play = GenericProfile.envLines(c, id, mine.getParent().toFile());
+        assert file(play.get(0)).equals(mine.resolve("profile.bin")) && file(play.get(2)).equals(mine.resolve("pairs.bin")) : play;
+        byte[] old = made.clone(); old[4] = 1;   // an app update changed the form of the profiles
+        Files.write(mine.resolve("profile.bin"), old);
+        refused = false;
+        try { GenericProfile.envLines(c, id, mine.getParent().toFile()); } catch (java.io.IOException e) { refused = e.getMessage().contains("Prepare it again"); }
+        assert refused : "an older form: prepared again, never given to the host";
+        // an app update brings the game: its own files, whatever the pack kept
+        BuildConfig.NX_PROFILES = "title\\tA game\\n" + id + "\\tNow in the app";
+        List<String> now = GenericProfile.envLines(c, "title", mine.getParent().toFile());
+        assert Arrays.equals(Files.readAllBytes(file(now.get(0))), later) : now;
+        assert !dev.peanuts.build.Kits.takesKit(c, id) && dev.peanuts.build.Kits.kit(c, id) == null : "the app's wins";
         BuildConfig.NX_GENERIC_HOST = false;
         assert GenericProfile.envLines(c, "title", pack.toFile()).isEmpty();
     }

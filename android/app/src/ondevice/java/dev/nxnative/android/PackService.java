@@ -746,10 +746,10 @@ public final class PackService extends Service {
             j.state("running", null, null);
             save(j, true);
             RewriteBeside.stopLeftover(besidePid(j));   // PEANUTS: a rewrite an earlier packer process left running
-            if (dev.peanuts.build.Kits.remote()) {
+            if (dev.peanuts.build.Kits.takesKit(this, j.titleId())) {   // every game of a remote APK; a game from an unsigned kit
                 // PEANUTS: program n of a multi-program game (nextProgram, Ondevice.programDue) has a kit of its own, which the game's build gets with its own
                 // (BuildService.stepKit); one not on the phone yet (a build before that, a download that failed) is fetched here, else the job says why
-                if (j.program() > 0 && dev.peanuts.build.Kits.kit(this, j.titleId()) == null)
+                if (!dev.peanuts.build.Kits.remote() || j.program() > 0 && dev.peanuts.build.Kits.kit(this, j.titleId()) == null)   // an unsigned kit: checked again, or why it cannot be used
                     dev.peanuts.build.Kits.fetch(this, j.titleId(), j.name(), (done, total) -> { }, line -> stepLog(j, line));
                 dev.peanuts.build.Kits.place(this, PackNative.repo(), j.titleId());   // PEANUTS: a remote APK's build kit, over the game's folder of the unpacked tools
                 if (!engine.simulated()) dev.peanuts.build.PnkKit.makeProfile(this, j.titleId(), engine::run);   // 3DECKER-NX: a game a .pnk kit added

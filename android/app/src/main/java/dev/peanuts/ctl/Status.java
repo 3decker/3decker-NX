@@ -164,7 +164,7 @@ final class Status {
                 m.put("game", r.game);
                 m.put("pack", r.pack);
                 String kitMark = dev.peanuts.build.Kits.mark(c, r.titleId, r.pack == null ? null : new File(r.pack));   // "Unsigned kit", "Needs a signed kit", or none
-                m.put("build_kit", !dev.peanuts.build.Kits.remote() ? "bundled" : kitMark == null ? "signed" : kitMark.equals(dev.peanuts.build.Kits.MARK) ? "unsigned" : "needs_signed");
+                m.put("build_kit", kitMark == null ? dev.peanuts.build.Kits.remote() ? "signed" : "bundled" : kitMark.equals(dev.peanuts.build.Kits.MARK_OFF) ? "needs_signed" : "unsigned");
                 String[] save = r.game == null ? null : dev.nxnative.android.GamePagePort.saveFolder(c, r.titleId, r.game);   // where the next start keeps its save
                 m.put("save", save == null ? null : save[0]);
                 m.put("picked", save == null ? null : (Object) Boolean.valueOf(save[1]));

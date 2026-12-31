@@ -3696,7 +3696,14 @@ public final class Library {
 
     /** Play for a listed, ready game: Banana's own launch (the pack search, the checks, its dialogs); its Manage sheet if that cannot be reached */
     private void play(Row r) {
-        if (dev.peanuts.build.Kits.MARK_OFF.equals(dev.peanuts.build.Kits.mark(a, r.id(), markPack(r)))) {   // built with an unsigned kit, now off
+        String kitMark = dev.peanuts.build.Kits.mark(a, r.id(), markPack(r));
+        if (dev.peanuts.build.Kits.MARK_KITS_OFF.equals(kitMark)) {   // a game the app lacks, from an unsigned kit, now off: there is no signed kit
+            new Sheet(a).setTitle(r.name() + " needs unsigned kits on")
+                    .setMessage("It was added with an unsigned build kit, and Allow unsigned build kits is off. Turn it on again in Settings › App › Build kits. Nothing was deleted.")
+                    .setPositiveButton("OK", null).show();
+            return;
+        }
+        if (dev.peanuts.build.Kits.MARK_OFF.equals(kitMark)) {   // built with an unsigned kit, now off
             AlertDialog.Builder d = new Sheet(a).setTitle(r.name() + " needs a signed kit")
                     .setMessage("It was built with an unsigned build kit, and Allow unsigned build kits is off. Rebuild it with its signed kit, or turn unsigned kits on again "
                             + "in Settings › App › Build kits. Nothing was deleted.")

@@ -516,6 +516,7 @@ final class Prepare {
         try {
             Object pack = Upstream.packRead(packDir);
             return pack != null && Upstream.packBlocking(c, pack, dump) == null && !Boolean.FALSE.equals(Upstream.packCode(c, pack, dump)) && Upstream.packShaders(packDir, id) == null && !needsShaderRepair(packDir, id)
+                    && !GenericProfile.madeForAnotherApp(c, id, packDir)
                     && !Kits.asks(Kits.fix(c, id, packDir));   // a newer build kit that changes a step: not current
         } catch (RuntimeException e) { return true; }   // cannot judge: as before
     }

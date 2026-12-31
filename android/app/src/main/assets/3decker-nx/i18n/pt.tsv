@@ -6918,7 +6918,6 @@ This is a Peanuts kit (.pnk) of {} ({}), so it was not used. Nothing was changed
 This is a build kit of {} ({}), so it was not used. Nothing was changed.	É um kit de preparação de {} ({}), então não foi usado. Nada foi alterado.
 This app version has no game with this number.	Esta versão do app não tem nenhum jogo com esse número.
 To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.	Para usá-lo, ative Permitir kits de preparação não assinados em Configurações › App › Kits de preparação e escolha o arquivo de novo.
-This version of the app brings its games inside it and does not take build kit files.	Esta versão do app já traz os jogos dentro dele e não aceita arquivos de kit de preparação.
 This Peanuts kit was not used. Nothing was changed.	Este kit do Peanuts não foi usado. Nada foi alterado.
 It is damaged or not a kit this app can read.	Está danificado ou não é um kit que este app consiga ler.
 It is too large.	É grande demais.
@@ -6932,3 +6931,20 @@ Its game.tsv lacks rows a new game needs: {}.	Faltam no game.tsv dele linhas que
 Peanuts kit (.pnk {}), signature not checked	Kit do Peanuts (.pnk {}), assinatura não verificada
 This unsigned build kit was not used: its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them). Nothing was changed.	Este kit não assinado não foi usado: o patches.tsv dele não é o do app (essas tabelas mudam o código do jogo e só um kit verificado pode mudá-las). Nada foi alterado.
 This game could not be set up from its unsigned kit: {}	Não foi possível preparar este jogo com o kit não assinado: {}
+This app already brings this game, so it takes no kit of it.	Este app já traz este jogo, então não aceita um kit dele.
+This app cannot add Switch 2 games with a kit file.	Este app não pode adicionar jogos de Switch 2 com um arquivo de kit.
+Kit files can add games	Arquivos de kit podem adicionar jogos
+Off, only the games the app brings	Desativado, só os jogos que o app traz
+A game's build kit holds its shader list and fixes. A kit file can add a game this app does not bring.	O kit de preparação de um jogo tem a lista de shaders e as correções dele. Um arquivo de kit pode adicionar um jogo que este app não traz.
+A kit file that adds a game this app does not bring	Um arquivo de kit que adiciona um jogo que este app não traz
+Off: only the games the app brings. {}	Desativado: só os jogos que o app traz. {}
+A game only an unsigned kit adds is no longer listed from the next start. Builds stay.	Um jogo que só um kit sem assinatura adiciona deixa de aparecer a partir do próximo início. As preparações ficam.
+The unsigned kits stay on this phone, unused. A game only an unsigned kit adds is not supported from the next start of the app.	Os kits sem assinatura ficam neste celular, sem uso. Um jogo que só um kit sem assinatura adiciona deixa de ser suportado a partir do próximo início do app.
+Added with an unsigned kit. Allow unsigned build kits is off: turn it on to play it	Adicionado com um kit sem assinatura. Permitir kits de preparação sem assinatura está desligado: ative para jogar
+Unsigned kits off	Kits sem assinatura desligados
+{} needs unsigned kits on	{} precisa dos kits sem assinatura ativados
+It was added with an unsigned build kit, and Allow unsigned build kits is off. Turn it on again in Settings › App › Build kits. Nothing was deleted.	Ele foi adicionado com um kit de preparação sem assinatura, e Permitir kits de preparação sem assinatura está desligado. Ative de novo em Ajustes › App › Kits de preparação. Nada foi apagado.
+{} was added with an unsigned build kit, which is off or was removed. Turn on Allow unsigned build kits in Settings › App › Build kits, or pick the kit file again.	{} foi adicionado com um kit de preparação sem assinatura, que está desligado ou foi removido. Ative Permitir kits de preparação sem assinatura em Ajustes › App › Kits de preparação, ou escolha o arquivo do kit de novo.
+This build was made by another version of the app. Prepare it again.	Outra versão do app fez esta preparação. Prepare de novo.
+A game's build kit holds its shader list and fixes. Allow unsigned build kits, off unless you turn it on, takes kit files from someone else or made by you, each only after you say yes to it; the project has not checked them.	O kit de preparação de um jogo tem a lista de shaders e as correções dele. Permitir kits de preparação sem assinatura, desligado até você ativar, aceita arquivos de kit de outra pessoa ou feitos por você, cada um só depois de você dizer sim; o projeto não os verificou.
+This unsigned build kit was not used. Nothing was changed.	Este kit de preparação sem assinatura não foi usado. Nada mudou.

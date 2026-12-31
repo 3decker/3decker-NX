@@ -58,7 +58,9 @@ def data_only_games():
 def compile_java(d, kits="remote"):
     for name, code in test_kits.STUBS.items():
         (d / 'src' / name).parent.mkdir(parents=True, exist_ok=True)
-        (d / 'src' / name).write_text(code.replace('NX_KITS = "remote"', f'NX_KITS = "{kits}"'), encoding='utf-8', newline='')
+        code = code.replace('NX_KITS = "remote"', f'NX_KITS = "{kits}"').replace('NX_PROFILES = "", ', '').replace(
+            'public final class BuildConfig { ', 'public final class BuildConfig { public static String NX_PROFILES = ""; ')   # an app update changes it
+        (d / 'src' / name).write_text(code, encoding='utf-8', newline='')
     src = [d / 'src' / n for n in test_kits.STUBS]
     src += [BUILD / f'{n}.java' for n in ('Kits', 'ModKits', 'KitNotes', 'BuildListener', 'BuildLogBundle', 'BuildLog', 'ProfilePairs', 'PnkKit', 'KitRow')]
     src += [BUILD.parent / 'mods' / n for n in ('ModPort.java', 'PortInstall.java', 'ModStore.java', 'Bflan.java', 'Bflyt.java', 'Bntx.java', 'Msbt.java', 'Sarc.java')]
@@ -81,7 +83,7 @@ class PnkJvm(unittest.TestCase):
     def test_pnk_kits(self):
         self.run_java('remote')
 
-    def test_an_app_without_kit_files(self):
+    def test_an_app_that_brings_its_games(self):
         self.run_java('bundled', bundled=True)
 
 

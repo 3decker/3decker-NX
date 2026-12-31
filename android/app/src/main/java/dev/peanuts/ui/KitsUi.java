@@ -16,7 +16,8 @@ import dev.peanuts.build.ModKits;
 
 /**
  * Settings › App › Updates › Build kits (peanuts-docs/development/BUILD-KITS.md): which kits the phone keeps ready ahead (KitsAhead), whether that may use mobile data,
- * a check now, and Use a kit file… for a phone without internet. Only an APK that downloads kits (Kits.remote) has the row.
+ * a check now, and Use a kit file… for a phone without internet. An APK that brings its games
+ * (bundled) downloads no build kit: its sheet has only the unsigned kits' switch, Use a kit file… (for a game the app lacks) and Remove unsigned kits.
  */
 final class KitsUi {
     private KitsUi() {}
@@ -27,12 +28,16 @@ final class KitsUi {
     static View row(Activity a) {
         PUi.Setting r = new PUi.Setting(a, "", "Build kits", null).chevron(a);
         r.value(line(a));
-        r.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> sheet(a, () -> r.value(line(a)))));
+        r.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> {
+            if (Kits.remote()) sheet(a, () -> r.value(line(a)));
+            else fileSheet(a, () -> r.value(line(a)));
+        }));
         return r.view;
     }
 
     /** The row's value: the choice, and where it downloads */
     private static String line(Activity a) {
+        if (!Kits.remote()) return Kits.unsignedAllowed(a) ? "Kit files can add games" : "Off, only the games the app brings";
         if (!Kits.allowed(a)) return "Off, nothing is downloaded";
         String m = PeanutsPrefs.kitsAhead(a);
         if (m.equals("build")) return "Each game's kit when you build it";
@@ -44,12 +49,13 @@ final class KitsUi {
      * a tap shows What's new. null in a bundled APK and for a game with no kit
      */
     static View sheetRow(Activity a, String titleId, String name, java.io.File pack) {
-        if (!Kits.remote()) return null;
+        if (!Kits.takesKit(a, titleId)) return null;
         String now = Kits.version(a, titleId);
         String mark = Kits.mark(a, titleId, pack);
         if (mark != null) {   // an unsigned kit: no release names it, so no version and no What's new
-            PUi.Setting r = new PUi.Setting(a, "", "Build kit", null).value(mark.equals(Kits.MARK)
-                    ? "Unsigned kit, not checked by the project" : "Built with an unsigned kit. Allow unsigned build kits is off: rebuild with a signed kit");
+            PUi.Setting r = new PUi.Setting(a, "", "Build kit", null).value(mark.equals(Kits.MARK) ? "Unsigned kit, not checked by the project"
+                    : mark.equals(Kits.MARK_KITS_OFF) ? "Added with an unsigned kit. Allow unsigned build kits is off: turn it on to play it"
+                    : "Built with an unsigned kit. Allow unsigned build kits is off: rebuild with a signed kit");
             Icons.tile((TextView) r.view.getChildAt(0), "kit");
             return r.view;
         }
@@ -199,6 +205,18 @@ final class KitsUi {
         PUi.sheet(a, "Mod kits", wrap).setPositiveButton("Done", null).show();
     }
 
+    /** Build kits in an APK that brings its games: nothing is downloaded, a kit file only adds a game the app lacks */
+    private static void fileSheet(Activity a, Runnable changed) {
+        Sheet.Body wrap = new Sheet.Body(a);
+        wrap.text("A game's build kit holds its shader list and fixes. A kit file can add a game this app does not bring.");
+        unsignedRows(a, wrap, changed);
+        PUi.Setting file = new PUi.Setting(a, "", "Use a kit file…", Haptics.on(Haptics.Word.TICK, v -> KitImportUi.pickGame(a)))
+                .value("A kit file that adds a game this app does not bring").chevron(a);
+        Icons.tile((TextView) file.view.getChildAt(0), "folder");
+        wrap.row(file.view);
+        PUi.sheet(a, "Build kits", wrap).setPositiveButton("Done", null).show();
+    }
+
     private static void sheet(Activity a, Runnable changed) {
         Sheet.Body wrap = new Sheet.Body(a);
         wrap.text("A game's build kit holds its shader list and fixes. Kept on the phone, a build starts at once and works without internet. "
@@ -300,7 +318,7 @@ final class KitsUi {
      */
     private static void unsignedRows(Activity a, Sheet.Body wrap, Runnable changed) {
         android.widget.Switch sw = new android.widget.Switch(a);
-        sw.setText(PUi.joined("Allow unsigned build kits", "Off: only kits a release names. " + UNSIGNED_WARNING));
+        sw.setText(PUi.joined("Allow unsigned build kits", (Kits.remote() ? "Off: only kits a release names. " : "Off: only the games the app brings. ") + UNSIGNED_WARNING));
         sw.setChecked(Kits.unsignedAllowed(a));
         sw.setMinHeight(PUi.dp(a, 48));
         wrap.group(sw);
@@ -310,7 +328,8 @@ final class KitsUi {
         Icons.tile((TextView) remove.view.getChildAt(0), "close");
         remove.view.setVisibility(games.isEmpty() ? View.GONE : View.VISIBLE);
         remove.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> new Sheet(a).setTitle("Remove unsigned kits?")
-                .setMessage("Games that build with one take their signed kit again. A game only an unsigned kit adds is no longer listed from the next start. Builds stay.")
+                .setMessage(Kits.remote() ? "Games that build with one take their signed kit again. A game only an unsigned kit adds is no longer listed from the next start. Builds stay."
+                        : "A game only an unsigned kit adds is no longer listed from the next start. Builds stay.")
                 .setPositiveButton("Remove", (d, w) -> { Kits.removeUnsigned(a); remove.view.setVisibility(View.GONE); changed.run(); Library.kitsChanged(); })
                 .setNegativeButton("Cancel", null).show()));
         wrap.row(remove.view);
@@ -322,7 +341,8 @@ final class KitsUi {
                 Kits.allowUnsigned(a, false);
                 if (!Kits.unsignedGames(a).isEmpty())
                     new Sheet(a).setTitle("Unsigned build kits off")
-                            .setMessage("The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit "
+                            .setMessage(!Kits.remote() ? "The unsigned kits stay on this phone, unused. A game only an unsigned kit adds is not supported from the next start of the app."
+                                    : "The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit "
                                     + "adds is not supported from the next start of the app.").setPositiveButton("OK", null).show();
                 changed.run();
                 Library.kitsChanged();

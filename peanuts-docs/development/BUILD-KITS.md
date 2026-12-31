@@ -14,7 +14,7 @@ Build kits are developed by [@davdxpx](https://github.com/davdxpx), and every ki
 | When | the default, for every build: dev, test, CI, `-PnxGames` bring-up apps, the fake engine, and a release until its kits are published | `-PnxKits=remote`, for a release whose kits are on its line's kits release ([One release a line](#one-release-a-line)) |
 | `tools.zip` | every game's `dm/games/<title ID>/` | each game's `game.tsv` only (`PackCheck`), and every `patches.py` (`patch_nso.py` loads only the game's own and `sdk_patches.py`; the others are no longer needed there). No `patches.tsv`, nor the files its rows name (`variant_rows`, `variant_pin`, `step_reloc_block`): a game's come with its kit |
 | A build | reads the tables from `tools.zip` | gets the game's kit first, then reads it |
-| Settings › App | as before | **Build kits** under Updates |
+| Settings › App | **Build kits** under Updates, for kit files that add a game ([Unsigned kits in a bundled APK](#unsigned-kits-in-a-bundled-apk)) | **Build kits** under Updates |
 
 A remote APK is about 59 MB smaller for 95 games, and a game added later costs about 6 KB in it. A bundled one also carries the [mod kits](#mod-kits), a remote one gets a mod's when the mod is added.
 
@@ -256,6 +256,8 @@ No kind carries code. A kit release must not become a second way to ship code to
   the player picks need no network and no yes. The answer is `files/peanuts/kits/allowed` (`Kits.allowed`).
 
 ## Unsigned kits
+
+The rules below are a remote APK's. A bundled APK takes them only for games it lacks ([Unsigned kits in a bundled APK](#unsigned-kits-in-a-bundled-apk)).
 
 Owner decision D4 (iii): a player may use a kit no release names, at their own risk, without the project checking it. The design keeps it to the player,
 one kit file at a time, and data only.
@@ -602,6 +604,24 @@ no kit file brings an entry, and **Use a kit file…** takes a mod kit only when
   and its mod kit converts it as when it is added any other way.
 - When **Add mod** installs a mod that an entry's mod kit converted, `source.tsv` beside it says which entry it came from, its source and the day; the
   app's other readers of a mod's folder never read it.
+
+## Unsigned kits in a bundled APK
+
+The published APKs are bundled. There a kit file (a `.pnk`, or an unsigned `.zip`) only **adds a game the APK lacks**. `Kits.remote()` still means "this APK
+downloads kits"; what a game is built and played from is `Kits.takesKit` (every game of a remote APK; in a bundled one only `Kits.fromUnsignedKit`).
+
+- **Settings.** Settings › App › Build kits has **Allow unsigned build kits** (off, with the same warning and the same question per file), **Use a kit file…**
+  and **Remove unsigned kits**. Nothing is downloaded and no download is spoken of.
+- **Refused.** A game the APK brings, and another program of one (the same application ID); a Switch 2 game; code of any kind, `patches.tsv`, a `game.tsv` row
+  of `PnkKit.CODE_KEYS`, and a game.tsv without the rows a new game needs.
+- **Made on the phone.** The index row comes from the kit's `game.tsv` and tables (`KitRow`) and `profile.bin` from the APK's `gen_runtime_profile.py`. A
+  `.zip`'s own `index` row and `profile.bin` are not used.
+- **Preparing.** The kit's folder is placed over the unpacked tools' `dm/games/<title ID>/`, as in a remote APK. The pack keeps its pairs, profile and seed in
+  `<pack>/kit/`. The record holds no `shader_inputs`: the library is compared with the row's, made from the same tables.
+- **Turned off or removed.** The game is not listed from the next start, and is never built or started as one of the APK's. Its mark says **Unsigned kits off**.
+- **A later app that brings the game** uses its own row, profile, tables and seed; the kit is ignored. The game folder, the pack and the save stay. The pack's
+  code and shader checks compare with the app's, so it may ask to be prepared again.
+- **A later app with another profile form** asks to prepare an added game again (`GenericProfile.madeForAnotherApp`): the APK has no profile of it to use.
 
 ## From a bundled app
 

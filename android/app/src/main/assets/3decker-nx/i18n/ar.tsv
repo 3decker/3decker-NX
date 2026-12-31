@@ -7013,7 +7013,6 @@ This is a Peanuts kit (.pnk) of {} ({}), so it was not used. Nothing was changed
 This is a build kit of {} ({}), so it was not used. Nothing was changed.	هذه حزمة تجهيز للعبة {} ({})، لذا لم تُستخدم. لم يتغير شيء.
 This app version has no game with this number.	لا توجد في هذا الإصدار من التطبيق لعبة بهذا الرقم.
 To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.	لاستخدامها، فعّل «السماح بحزم التجهيز غير الموقعة» في الإعدادات › التطبيق › حزم التجهيز، ثم اختر الملف مرة أخرى.
-This version of the app brings its games inside it and does not take build kit files.	هذا الإصدار من التطبيق يتضمن ألعابه ولا يقبل ملفات حزم التجهيز.
 This Peanuts kit was not used. Nothing was changed.	لم تُستخدم حزمة Peanuts هذه. لم يتغير شيء.
 It is damaged or not a kit this app can read.	الملف تالف أو ليس حزمة يستطيع هذا التطبيق قراءتها.
 It is too large.	حجمها كبير جدًا.
@@ -7027,3 +7026,20 @@ Its game.tsv lacks rows a new game needs: {}.	تنقص game.tsv أسطر تحت�
 Peanuts kit (.pnk {}), signature not checked	حزمة Peanuts (.pnk {})، لم يُتحقق من التوقيع
 This unsigned build kit was not used: its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them). Nothing was changed.	لم تُستخدم هذه الحزمة غير الموقعة: ملف patches.tsv فيها ليس ملف التطبيق (هذه الجداول تغيّر شيفرة اللعبة ولا تغيّرها إلا حزمة متحقق منها). لم يتغير شيء.
 This game could not be set up from its unsigned kit: {}	تعذر إعداد هذه اللعبة من حزمتها غير الموقعة: {}
+This app already brings this game, so it takes no kit of it.	يتضمن هذا التطبيق هذه اللعبة بالفعل، لذا لا يقبل حزمة لها.
+This app cannot add Switch 2 games with a kit file.	لا يستطيع هذا التطبيق إضافة ألعاب Switch 2 بملف حزمة.
+Kit files can add games	يمكن لملفات الحزم إضافة ألعاب
+Off, only the games the app brings	متوقف، الألعاب التي يتضمنها التطبيق فقط
+A game's build kit holds its shader list and fixes. A kit file can add a game this app does not bring.	تحتوي حزمة تجهيز اللعبة على قائمة المظللات وإصلاحاتها. يمكن لملف حزمة إضافة لعبة لا يتضمنها هذا التطبيق.
+A kit file that adds a game this app does not bring	ملف حزمة يضيف لعبة لا يتضمنها هذا التطبيق
+Off: only the games the app brings. {}	متوقف: الألعاب التي يتضمنها التطبيق فقط. {}
+A game only an unsigned kit adds is no longer listed from the next start. Builds stay.	اللعبة التي أضافتها حزمة غير موقعة فقط لن تظهر بدءا من التشغيل التالي. تبقى ملفات التجهيز.
+The unsigned kits stay on this phone, unused. A game only an unsigned kit adds is not supported from the next start of the app.	تبقى الحزم غير الموقعة على هذا الهاتف دون استخدام. اللعبة التي أضافتها حزمة غير موقعة فقط لن تكون مدعومة بدءا من التشغيل التالي للتطبيق.
+Added with an unsigned kit. Allow unsigned build kits is off: turn it on to play it	أضيفت بحزمة غير موقعة. السماح بالحزم غير الموقعة متوقف: شغله لتلعبها
+Unsigned kits off	الحزم غير الموقعة متوقفة
+{} needs unsigned kits on	{} تحتاج إلى تشغيل الحزم غير الموقعة
+It was added with an unsigned build kit, and Allow unsigned build kits is off. Turn it on again in Settings › App › Build kits. Nothing was deleted.	أضيفت بحزمة تجهيز غير موقعة، والسماح بالحزم غير الموقعة متوقف. شغله مرة أخرى من Settings › App › Build kits. لم يحذف شيء.
+{} was added with an unsigned build kit, which is off or was removed. Turn on Allow unsigned build kits in Settings › App › Build kits, or pick the kit file again.	{} أضيفت بحزمة تجهيز غير موقعة، وهي متوقفة أو أزيلت. شغل السماح من Settings › App › Build kits، أو اختر ملف الحزمة مرة أخرى.
+This build was made by another version of the app. Prepare it again.	صنع هذا التجهيز بإصدار آخر من التطبيق. جهز اللعبة مرة أخرى.
+A game's build kit holds its shader list and fixes. Allow unsigned build kits, off unless you turn it on, takes kit files from someone else or made by you, each only after you say yes to it; the project has not checked them.	تحتوي حزمة تجهيز اللعبة على قائمة المظللات وإصلاحاتها. السماح بالحزم غير الموقعة متوقف حتى تشغله، ويقبل ملفات حزم من شخص آخر أو من صنعك، كل ملف بعد موافقتك فقط؛ لم يتحقق المشروع منها.
+This unsigned build kit was not used. Nothing was changed.	لم تستخدم حزمة التجهيز غير الموقعة هذه. لم يتغير شيء.

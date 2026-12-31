@@ -7012,7 +7012,6 @@ This is a Peanuts kit (.pnk) of {} ({}), so it was not used. Nothing was changed
 This is a build kit of {} ({}), so it was not used. Nothing was changed.	Ini build kit untuk {} ({}), jadi tidak dipakai. Tidak ada yang diubah.
 This app version has no game with this number.	Versi aplikasi ini tidak punya game dengan nomor ini.
 To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.	Untuk memakainya, nyalakan Izinkan build kit tanpa tanda tangan di Pengaturan › Aplikasi › Build kit, lalu pilih file itu lagi.
-This version of the app brings its games inside it and does not take build kit files.	Versi aplikasi ini sudah membawa game-nya sendiri dan tidak menerima file build kit.
 This Peanuts kit was not used. Nothing was changed.	Kit Peanuts ini tidak dipakai. Tidak ada yang diubah.
 It is damaged or not a kit this app can read.	File ini rusak atau bukan kit yang bisa dibaca aplikasi ini.
 It is too large.	Ukurannya terlalu besar.
@@ -7026,3 +7025,20 @@ Its game.tsv lacks rows a new game needs: {}.	game.tsv-nya kurang baris yang dib
 Peanuts kit (.pnk {}), signature not checked	Kit Peanuts (.pnk {}), tanda tangan tidak dicek
 This unsigned build kit was not used: its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them). Nothing was changed.	Build kit tanpa tanda tangan ini tidak dipakai: patches.tsv-nya bukan milik aplikasi (tabel itu mengubah kode game, hanya kit yang sudah dicek yang boleh). Tidak ada yang diubah.
 This game could not be set up from its unsigned kit: {}	Game ini tidak bisa disiapkan dari kit tanpa tanda tangannya: {}
+This app already brings this game, so it takes no kit of it.	Aplikasi ini sudah membawa game ini, jadi tidak menerima kit untuknya.
+This app cannot add Switch 2 games with a kit file.	Aplikasi ini tidak bisa menambahkan game Switch 2 dengan file kit.
+Kit files can add games	File kit bisa menambahkan game
+Off, only the games the app brings	Mati, hanya game yang dibawa aplikasi
+A game's build kit holds its shader list and fixes. A kit file can add a game this app does not bring.	Build kit sebuah game berisi daftar shader dan perbaikannya. File kit bisa menambahkan game yang tidak dibawa aplikasi ini.
+A kit file that adds a game this app does not bring	File kit yang menambahkan game yang tidak dibawa aplikasi ini
+Off: only the games the app brings. {}	Mati: hanya game yang dibawa aplikasi. {}
+A game only an unsigned kit adds is no longer listed from the next start. Builds stay.	Game yang hanya ditambahkan oleh kit tanpa tanda tangan tidak muncul lagi mulai aplikasi dibuka berikutnya. Hasil build tetap ada.
+The unsigned kits stay on this phone, unused. A game only an unsigned kit adds is not supported from the next start of the app.	Kit tanpa tanda tangan tetap ada di ponsel ini, tidak dipakai. Game yang hanya ditambahkan oleh kit tanpa tanda tangan tidak didukung mulai aplikasi dibuka berikutnya.
+Added with an unsigned kit. Allow unsigned build kits is off: turn it on to play it	Ditambahkan dengan kit tanpa tanda tangan. Izin build kit tanpa tanda tangan mati: nyalakan untuk memainkannya
+Unsigned kits off	Kit tanpa tanda tangan mati
+{} needs unsigned kits on	{} perlu kit tanpa tanda tangan dinyalakan
+It was added with an unsigned build kit, and Allow unsigned build kits is off. Turn it on again in Settings › App › Build kits. Nothing was deleted.	Game ini ditambahkan dengan build kit tanpa tanda tangan, dan izinnya mati. Nyalakan lagi di Settings › App › Build kits. Tidak ada yang dihapus.
+{} was added with an unsigned build kit, which is off or was removed. Turn on Allow unsigned build kits in Settings › App › Build kits, or pick the kit file again.	{} ditambahkan dengan build kit tanpa tanda tangan, yang sedang mati atau sudah dihapus. Nyalakan izinnya di Settings › App › Build kits, atau pilih lagi file kitnya.
+This build was made by another version of the app. Prepare it again.	Hasil build ini dibuat oleh versi aplikasi yang lain. Siapkan lagi.
+A game's build kit holds its shader list and fixes. Allow unsigned build kits, off unless you turn it on, takes kit files from someone else or made by you, each only after you say yes to it; the project has not checked them.	Build kit sebuah game berisi daftar shader dan perbaikannya. Izin build kit tanpa tanda tangan, mati sampai kamu menyalakannya, menerima file kit dari orang lain atau buatanmu, masing-masing hanya setelah kamu setuju; proyek belum memeriksanya.
+This unsigned build kit was not used. Nothing was changed.	Build kit tanpa tanda tangan ini tidak dipakai. Tidak ada yang diubah.

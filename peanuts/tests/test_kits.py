@@ -102,7 +102,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('Kits.keep(this, r.titleId, pack)', s)
         p = read(APP / 'src/ondevice/java/dev/nxnative/android/PackService.java')
         self.assertIn('dev.peanuts.build.Kits.place(this, PackNative.repo(), j.titleId());', p)
-        self.assertIn('if (dev.peanuts.build.Kits.remote()) {', p)
+        self.assertIn('if (dev.peanuts.build.Kits.takesKit(this, j.titleId())) {', p)
         # program n of a multi-program game: its own kit, fetched with the game's (stepKit) and again before its job if it is not on the phone
         self.assertIn('for (String id : Kits.programs(this, r.titleId))', s)
         self.assertLess(p.index('dev.peanuts.build.Kits.fetch(this, j.titleId()'), p.index('dev.peanuts.build.Kits.place(this, PackNative.repo(), j.titleId());'))

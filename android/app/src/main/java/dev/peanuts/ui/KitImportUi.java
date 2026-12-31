@@ -25,8 +25,16 @@ public final class KitImportUi {
 
     public static void pick(Activity a, Runnable afterTaken) { pick(a, afterTaken, null); }
 
+    private static boolean games;   // the pick is for a kit that adds a game (a bundled APK's Build kits): no download is spoken of
+
+    static void pickGame(Activity a) {
+        pick(a, null, null);
+        games = true;
+    }
+
     static void pick(Activity a, Runnable afterTaken, Runnable atEnd) {
         ended = atEnd;
+        games = false;
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                 .putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"application/zip", "application/x-zip-compressed", "application/octet-stream"});
         try { after = afterTaken; a.startActivityForResult(i, REQ_KIT); }
@@ -53,7 +61,7 @@ public final class KitImportUi {
             } catch (RuntimeException e) {   // a provider's or a broken file's own failure: said, never the end of the app
                 error = "This file could not be read.";
             }
-            String why = error, file = displayName(a, u);
+            String why = games && Kits.NOT_MOD_KIT.equals(error) ? Kits.NOT_KIT : error, file = displayName(a, u);
             boolean checked = taken != null && taken.checked;
             Kits.Taken got = taken;
             dev.peanuts.build.ModKits.Kit mod = taken == null ? null : taken.mod;

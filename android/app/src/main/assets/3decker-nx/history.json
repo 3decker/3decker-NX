@@ -4983,9 +4983,9 @@
     "todas"
    ],
    "text": {
-    "es": "«Usar un archivo de kit» ahora explica qué es un kit .pnk y, si tu app tiene el ajuste de kits sin firma y lo enciendes, puede usarlo. No se aceptan los que cambian el código del juego. En prueba.",
-    "pt": "\"Usar um arquivo de kit\" agora explica o que é um kit .pnk e, se o seu app tiver o ajuste de kits não assinados e você o ativar, pode usá-lo. Os que mudam o código do jogo não são aceitos. Em teste.",
-    "en": "Use a kit file now says what a .pnk kit is and, when your app has the unsigned kits setting and you turn it on, can use it. Kits that change the game code are not accepted. Being tested."
+    "es": "Puedes agregar un juego que la app no trae con un archivo de kit (.pnk o .zip sin firma): actívalo en Ajustes › App › Kits de preparación. Lleva la marca Kit sin firma y el proyecto no lo revisó. No se aceptan los kits que cambian el código del juego. En prueba.",
+    "pt": "Você pode adicionar um jogo que o app não traz com um arquivo de kit (.pnk ou .zip sem assinatura): ative em Ajustes › App › Kits de preparação. Ele leva a marca Kit sem assinatura e o projeto não o verificou. Kits que mudam o código do jogo não são aceitos. Em teste.",
+    "en": "You can add a game the app does not bring with a kit file (.pnk or unsigned .zip): turn it on in Settings › App › Build kits. It is marked Unsigned kit and the project has not checked it. Kits that change the game code are not accepted. Being tested."
    },
    "area": "app"
   },

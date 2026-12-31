@@ -1313,9 +1313,9 @@ public final class BuildService extends Service {
         Kits.ahead(this, ids, line -> Log.i(TAG, line));
     }
 
-    /** A remote APK carries no shader tables: the game's build kit comes first (Kits), so a missing one stops the build in seconds, before anything is imported */
+    /** A remote APK carries no shader tables, a bundled one none of a game an unsigned kit added: the game's build kit comes first (Kits), so a missing one stops the build in seconds, before anything is imported */
     private void stepKit(BuildRequest r) throws IOException {
-        if (!Kits.remote()) return;
+        if (!Kits.takesKit(this, r.titleId)) return;
         progress("import", percent.hold(SystemClock.elapsedRealtime()), "Getting the build kit");
         Kits.fetch(this, r.titleId, name, (done, total) -> progress("import", percent.hold(SystemClock.elapsedRealtime()), "Getting the build kit, " + BuildLogBundle.size(done) + " of " + BuildLogBundle.size(total)), this::log);
         // PEANUTS: the kits of the game's other programs (Kits.programs), now, while downloads are allowed: program n's build runs after this one in the packer's

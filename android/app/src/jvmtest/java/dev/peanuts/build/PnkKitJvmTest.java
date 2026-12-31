@@ -71,17 +71,13 @@ public final class PnkKitJvmTest {
         Arrays.fill(cols, "");
         cols[0] = ID; cols[1] = "The APK's"; cols[4] = "1 @1.0.0 main=00";
         table = String.join("\t", cols);
+        dev.nxnative.android.BuildConfig.NX_PROFILES = table;
         apk = id -> { Map<String, byte[]> m = new LinkedHashMap<>(); m.put(Kits.KIT_GAMES + id + "/game.tsv", OWN.getBytes(StandardCharsets.UTF_8)); return m; };
         String newGame = "title_id\t" + NEW + "\nprogram_id\t" + NEW + "\nname\tA Made Up Game\nbuild\tv0\t1.0.0\tmain=00112233445566778899aabbccddeeff\n"
                 + "modules\tmain sdk\nromfs_marker\tData\nmem_reserve\t0x440000000\nmem_alias\t0x400000000\n";
         byte[] known = pnk(ID, toml(ID, ""), OWN.replace("The APK's", "Changed"));
         byte[] added = pnk(NEW, toml(NEW, "needs = [\n  \"kit.options\",\n]\n"), newGame);
-        if (args[0].equals("bundled")) {
-            refused(added, "does not take build kit files", "bundled, a .pnk");
-            check(said(added).contains("Peanuts kit") && said(added).contains(NEW) && !said(added).contains("Settings"), "no setting to point at: " + said(added));
-            System.out.println("ok");
-            return;
-        }
+        if (args[0].equals("bundled")) { bundled(root, known, added, newGame); return; }
 
         // the switch off: what it is, of which game, where the setting is; the same for an old .zip of a game the app lacks
         for (byte[] f : new byte[][] {known, added}) refused(f, "Settings › App › Build kits", "switch off");
@@ -154,6 +150,107 @@ public final class PnkKitJvmTest {
         check(Kits.kept(pack, Kits.PROFILE) != null && Kits.kept(pack, Kits.SEED) != null && Kits.builtUnsigned(pack), "the pack keeps the made profile and the seed");
         try { PnkKit.makeProfile(c, NEW, (name, argv, log) -> 1); check(false, "a tool that fails"); }
         catch (IOException e) { check(e.getMessage().startsWith("This game could not be set up from its unsigned kit:"), e.getMessage()); }
+        System.out.println("ok");
+    }
+
+    static final String NEW_G = Kits.KIT_GAMES + NEW + "/";
+
+    static byte[] zipKit(String id, String row, String game, String... more) throws IOException {
+        String[] all = new String[4 + more.length];
+        all[0] = "kit.tsv";
+        all[1] = "format\t1\ntitle_id\t" + id + "\nshader_inputs\tffffffffffff\n" + (row == null ? "" : "index\t" + row + "\n");
+        all[2] = Kits.KIT_GAMES + id + "/game.tsv";
+        all[3] = game;
+        System.arraycopy(more, 0, all, 4, more.length);
+        return KitsJvmTest.zip(all);
+    }
+
+    static String fetchSays() {
+        try { Kits.fetch(c, NEW, "A Made Up Game", null, s -> {}); return ""; } catch (IOException e) { return e.getMessage(); }
+    }
+
+    static void kept(byte[] file, String words) {
+        String s = said(file);
+        check(s.contains(words) && s.contains("Nothing was changed"), s);
+    }
+
+    /** An APK that brings its games (bundled): the switch off and on, a game it lacks, one it has, an app update that brings the game, the kit removed */
+    static void bundled(File root, byte[] known, byte[] added, String newGame) throws Exception {
+        check(!Kits.remote() && !Kits.unsignedAllowed(c) && Kits.index(table).equals(table) && Kits.unsignedState(c).isEmpty(), "as today with nothing");
+        check(!Kits.takesKit(c, ID) && !Kits.takesKit(c, NEW) && Kits.kit(c, ID) == null && Kits.mark(c, ID, null) == null, "no game takes a kit");
+        check(Kits.shareLine(c, ID, null).equals("bundled tables (no build kits)"), Kits.shareLine(c, ID, null));
+        byte[] newZip = zipKit(NEW, null, newGame), oldZip = zipKit(ID, null, OWN);
+
+        for (byte[] f : new byte[][] {added, newZip}) refused(f, "Settings › App › Build kits", "off, a new game");
+        for (byte[] f : new byte[][] {known, oldZip}) { refused(f, "already brings this game", "off, a known game"); check(!said(f).contains("Settings"), "no setting for a known game"); }
+
+        check(Kits.allowUnsigned(c, true), "on");
+        for (byte[] f : new byte[][] {known, oldZip}) refused(f, "already brings this game", "on, a known game");
+        String sibling = ID.substring(0, 15) + "1";
+        refused(zipKit(sibling, null, newGame.replace(NEW, sibling)), "already brings this game", "another program of a game it brings");
+        String s2 = "0400000000AAA000";
+        refused(zipKit(s2, null, newGame.replace(NEW, s2)), "Switch 2", "a Switch 2 game");
+        refused(zipKit(NEW, null, newGame + "cheats\tx\n"), "game's code: cheats", "a .zip with code rows");
+        refused(zipKit(NEW, null, newGame, NEW_G + "patches.tsv", "format\t1\n"), "patches.tsv is not the app's own", "a .zip with patch tables");
+        refused(zipKit(NEW, null, newGame, NEW_G + "patches.py", "x = 1\n"), "holds code", "a .zip with Python");
+        refused(zipKit(NEW, null, newGame.replace("mem_alias", "xx")), "lacks rows a new game needs", "a .zip without its memory");
+
+        // a .zip's own index row is not used: the row comes from its checked files
+        String forged = NEW + "\tFORGED" + table.substring(table.indexOf('\t', table.indexOf('\t') + 1));
+        byte[] withRow = zipKit(NEW, forged, newGame, "profiles/" + NEW + ".profile.bin", "FROMTHEKIT");
+        Kits.Taken z = take(withRow);
+        check(z.ask != null && z.ask.adds && !z.ask.row.contains("FORGED"), "its own row is not used");
+        Kits.declineUnsigned(c, z.ask.sha256);
+        check(!Kits.takesKit(c, NEW) && Kits.index(table).equals(table), "a no changes nothing");
+
+        PnkKit.Tool tool = (name, argv, log) -> {
+            try { Files.write(new File(argv[2]).toPath(), new byte[] {'P', 'N', 'P', 'R'}); } catch (IOException e) { return 1; }
+            return 0;
+        };
+        File pack = new File(root, "pack");
+        pack.mkdirs();
+        for (byte[] file : new byte[][] {added, withRow}) {
+            Kits.Taken a = take(file);
+            if (a.ask != null) Kits.acceptUnsigned(c, a.ask.sha256, table);
+            String index = Kits.index(table);
+            check(index.startsWith(table + "\n" + NEW + "\tA Made Up Game\t") && index.split("\n")[1].split("\t", -1).length == 59, "listed: " + index);
+            check(Kits.takesKit(c, NEW) && Kits.fromUnsignedKit(c, NEW) && !Kits.takesKit(c, ID) && Kits.kit(c, ID) == null, "the new game only");
+            check(Kits.kit(c, NEW).equals(Kits.unsigned(c, NEW)) && Kits.keyFiles(c, NEW).containsKey(Kits.TOOLS_GAMES + NEW + "/game.tsv"), "built from its kit");
+            check(Kits.fetch(c, NEW, "A Made Up Game", null, s -> {}).equals(Kits.unsigned(c, NEW)), "fetch takes it, nothing is downloaded");
+            File repo = new File(root, "repo");
+            Kits.place(c, repo, NEW);
+            check(new File(repo, Kits.TOOLS_GAMES + NEW + "/game.tsv").isFile(), "placed for the packer");
+            Kits.place(c, repo, ID);
+            check(!new File(repo, Kits.TOOLS_GAMES + ID).exists(), "a game of the app is not touched");
+            PnkKit.makeProfile(c, NEW, tool);
+            Kits.keep(c, NEW, pack);
+            check(new String(Files.readAllBytes(Kits.kept(pack, Kits.PROFILE).toPath()), StandardCharsets.UTF_8).equals("PNPR"), "the profile made here, never the kit's");
+            String record = new String(Files.readAllBytes(Kits.kept(pack, Kits.RECORD).toPath()), StandardCharsets.UTF_8);
+            check(Kits.builtUnsigned(pack) && !record.contains("shader_inputs"), "no kit's word on the shaders: " + record);
+            check(Kits.MARK.equals(Kits.mark(c, NEW, pack)) && Kits.fix(c, NEW, pack) == null, "marked, and no fix asks to prepare again");
+        }
+
+        Kits.allowUnsigned(c, false);
+        check(Kits.index(table).equals(table) && Kits.notAdded(NEW) != null, "off: not listed, and why");
+        check(Kits.MARK_KITS_OFF.equals(Kits.mark(c, NEW, pack)) && Kits.kit(c, NEW) == null && Kits.takesKit(c, NEW), "off: never built as one of the app's");
+        check(fetchSays().contains("added with an unsigned build kit"), fetchSays());
+        Kits.allowUnsigned(c, true);
+
+        // an app update brings the game: the app's wins and the kit is not used
+        String updated = table + "\n" + NEW + table.substring(table.indexOf('\t'));
+        dev.nxnative.android.BuildConfig.NX_PROFILES = updated;
+        check(!Kits.takesKit(c, NEW) && !Kits.isUnsigned(c, NEW) && Kits.kit(c, NEW) == null && Kits.mark(c, NEW, pack) == null, "the app's wins");
+        check(Kits.index(updated).equals(updated) && Kits.keyFiles(c, NEW) == null && Kits.fetch(c, NEW, "x", null, s -> {}) == null, "as any game of the app");
+        try { Kits.tables(c, NEW); check(false, "tables"); } catch (IOException e) { check(e.getMessage().contains("pack/tools.zip"), "the app's own tables: " + e.getMessage()); }
+        String old = table;
+        table = updated;   // the new app's table, which Use a kit file… reads
+        kept(added, "already brings this game");
+        table = old;
+        dev.nxnative.android.BuildConfig.NX_PROFILES = table;
+
+        check(Kits.removeUnsigned(c) == 1, "removed");
+        check(Kits.index(table).equals(table) && Kits.kit(c, NEW) == null && Kits.takesKit(c, NEW), "removed: not listed, still not one of the app's");
+        check(fetchSays().contains("was removed"), fetchSays());
         System.out.println("ok");
     }
 

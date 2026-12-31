@@ -41,7 +41,8 @@ import dev.nxnative.android.BuildConfig;
  * Build kits (peanuts-docs/development/BUILD-KITS.md). A remote APK (-PnxKits=remote) carries no game's shader tables: each game's build kit, a zip with what a bundled APK
  * carries for it (dm/games/&lt;title ID&gt;/ and its profiles/ files, at the same paths), is downloaded from the app's own releases when the game is built, checked
  * against the manifest's SHA-256 and kept in files/peanuts/kits/&lt;sha256&gt;.zip. The manifest of this app version comes with the APK (assets/kits/manifest.tsv);
- * a newer one from the releases (a fix) replaces it when it is for this app version. In a bundled APK every method here reads the APK's tools.zip, as before.
+ * a newer one from the releases (a fix) replaces it when it is for this app version. In a bundled APK every method here reads the APK's tools.zip, but for a
+ * game the app lacks and an unsigned kit brought (fromUnsignedKit): that one is built and played from its kit.
  */
 public final class Kits {
     private Kits() {}
@@ -74,6 +75,21 @@ public final class Kits {
     private static final int CONNECT_MS = 8000, READ_MS = 20000, MANIFEST_MS = 4000;
 
     public static boolean remote() { return "remote".equals(BuildConfig.NX_KITS); }
+
+    /** Whether this APK itself brings the game (its row in the APK's own game table) */
+    static boolean appHas(String titleId) { return BuildConfig.NX_PROFILES.startsWith(titleId + "\t") || BuildConfig.NX_PROFILES.contains("\n" + titleId + "\t"); }
+
+    /**
+     * 3DECKER-NX: whether a game of a bundled APK comes from an unsigned kit: the app does not bring it and the player took a kit of it (still on the phone,
+     * or removed since: the yes names it). Such a game has nothing in the APK: it is never built or played as one of the app's. Once an app version brings the
+     * game, this is false and the app's own is used
+     */
+    public static boolean fromUnsignedKit(Context c, String titleId) {
+        return !remote() && titleId != null && !appHas(titleId) && (unsigned(c, titleId).isFile() || readText(new File(dir(c), UNSIGNED_YES)).contains("\t" + titleId + "\n"));
+    }
+
+    /** Whether the game is built and played from a build kit: every game of a remote APK; in a bundled one only a game from an unsigned kit */
+    public static boolean takesKit(Context c, String titleId) { return remote() || fromUnsignedKit(c, titleId); }
 
     static final String ALLOWED = "allowed";
 
@@ -202,10 +218,10 @@ public final class Kits {
      * again without them when the merged table cannot be parsed, so an unsigned kit's row never costs the signed ones
      */
     public static String index(String apkTable, boolean unsignedToo) {
-        if (!remote() || app == null) return apkTable;
+        if (app == null) return apkTable;
         String t = apkTable;
         File f = new File(dir(app), INDEX);
-        if (f.isFile()) {
+        if (remote() && f.isFile()) {
             try { t = overlay(apkTable, new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8), BuildConfig.VERSION_NAME, NOT_ADDED::put); }
             catch (IOException e) { t = apkTable; }
         }
@@ -425,10 +441,10 @@ public final class Kits {
 
     /**
      * The game's kit in the cache: an unsigned kit the player accepted (while Allow unsigned build kits is on), else a kit file that is not checked, else the
-     * one its last build took (pinned), else the one the manifest names; null when it is not there (or in a bundled APK)
+     * one its last build took (pinned), else the one the manifest names; null when it is not there. In a bundled APK only the unsigned kit of a game it lacks
      */
     public static File kit(Context c, String titleId) {
-        if (!remote()) return null;
+        if (!remote()) return isUnsigned(c, titleId) ? unsigned(c, titleId) : null;
         if (isUnsigned(c, titleId)) return unsigned(c, titleId);   // an unsigned kit the player accepted, only while Allow unsigned build kits is on
         File own = unchecked(c, titleId);
         if (own.isFile()) return own;
@@ -461,7 +477,7 @@ public final class Kits {
 
     /** The game's tables as a zip with dm/games/&lt;title ID&gt;/ paths: its cached kit, or the APK's tools.zip in a bundled APK */
     public static InputStream tables(Context c, String titleId) throws IOException {
-        if (!remote()) return c.getAssets().open("pack/tools.zip");
+        if (!takesKit(c, titleId)) return c.getAssets().open("pack/tools.zip");
         File f = kit(c, titleId);
         if (f == null) throw new FileNotFoundException("no build kit for " + titleId + " on this phone");
         return new FileInputStream(f);
@@ -473,7 +489,7 @@ public final class Kits {
      * with {@link BuildListener#NO_KIT} and words for the card.
      */
     public static File fetch(Context c, String titleId, String name, Progress p, Log log) throws IOException {
-        if (!remote()) return null;
+        if (!takesKit(c, titleId)) return null;
         if (isUnsigned(c, titleId)) {
             // checked again before every build: a kit accepted under older rules (an app before its patches.tsv rule) is not used, and nothing is deleted
             try { unsignedInfo(c, unsigned(c, titleId), "", BuildConfig.NX_PROFILES); }
@@ -485,6 +501,8 @@ public final class Kits {
             log.line(UNSIGNED_LOG + unsignedWhat(c, titleId));
             return unsigned(c, titleId);
         }
+        if (!remote()) throw new BuildListener.Failure(name + " was added with an unsigned build kit, which is off or was removed. Turn on Allow unsigned build kits in "
+                + "Settings › App › Build kits, or pick the kit file again.", BuildListener.OTHER);
         if (unsigned(c, titleId).isFile()) log.line("build kit: an unsigned kit file of this game is on this phone, but Allow unsigned build kits is off: not used");
         if (unchecked(c, titleId).isFile()) { log.line("build kit: a kit file that is not checked (no code, the app's own game.tsv), picked on this phone"); return unchecked(c, titleId); }
         boolean reached = refresh(c, log);
@@ -831,15 +849,18 @@ public final class Kits {
         catch (Refused e) { part.delete(); throw new IOException("This Peanuts kit was not used. Nothing was changed.\n" + e.getMessage()); }
         if (pnk != null) return importPnk(c, part, sha, pnk, apkFiles, apkTable);
         String[] other = remote() && (unsignedAllowed(c) || match(c, sha) != null) ? null : buildKitOf(part);   // a game this app lacks, or an app that takes no kit files: the player is told what the file is
-        if (other != null && !remote()) {
+        if (other != null && !remote()) {   // a bundled APK: only a kit that adds a game the app lacks, as an unsigned kit
+            String why = cannotAdd(c, other[0], apkTable);
+            if (why == null && !unsignedAllowed(c)) why = TURN_UNSIGNED_ON;
+            if (why == null) return importUnsigned(c, part, sha, apkTable);
             part.delete();
-            throw new IOException("This is a build kit of " + other[1] + " (" + other[0] + "), so it was not used. Nothing was changed.\n" + NO_KIT_FILES);
+            throw new IOException("This is a build kit of " + other[1] + " (" + other[0] + "), so it was not used. Nothing was changed.\n" + why);
         }
         if (other != null && !knows(c, other[0], apkTable)) {
             part.delete();
             throw new IOException("This is a build kit of " + other[1] + " (" + other[0] + "), so it was not used. Nothing was changed.\nThis app version has no game with this number.\n" + TURN_UNSIGNED_ON);
         }
-        if (!remote()) { part.delete(); throw new IOException("This file is not a mod kit this app knows, so it was not used. Download it from the kits release page, or connect once so the app can check newer kits."); }
+        if (!remote()) { part.delete(); throw new IOException(NOT_MOD_KIT); }
         Kit match = match(c, sha);
         if (match != null) {
             Files.move(part.toPath(), cached(c, match).toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
@@ -869,7 +890,17 @@ public final class Kits {
     }
 
     static final String TURN_UNSIGNED_ON = "To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.";
-    static final String NO_KIT_FILES = "This version of the app brings its games inside it and does not take build kit files.";
+    /** 3DECKER-NX: Use a kit file…'s answer for a file it cannot tell; NOT_KIT in its place where no download is offered (Settings › App › Build kits of a bundled APK) */
+    public static final String NOT_MOD_KIT = "This file is not a mod kit this app knows, so it was not used. Download it from the kits release page, or connect once so the app can check newer kits.",
+            NOT_KIT = "This file is not a kit this app knows, so it was not used.";
+    static final String APP_HAS_IT = "This app already brings this game, so it takes no kit of it.";
+    static final String NO_SWITCH2 = "This app cannot add Switch 2 games with a kit file.";
+
+    /** Why a bundled APK takes no kit of this game, or null: it only adds Switch 1 games it lacks */
+    private static String cannotAdd(Context c, String titleId, String apkTable) {
+        String app = titleId.substring(0, 15);   // and no other program of a game it brings (the app ID + n): that game's build would take it in (programs)
+        return knows(c, titleId, apkTable) || apkTable.startsWith(app) || apkTable.contains("\n" + app) ? APP_HAS_IT : titleId.startsWith("01") ? null : NO_SWITCH2;
+    }
 
     /** {title ID, name} of a build kit .zip (its kit.tsv; the name of its index row or game.tsv), null when it is none */
     private static String[] buildKitOf(File f) {
@@ -898,7 +929,9 @@ public final class Kits {
     /** A .pnk kit (PnkKit): only as an unsigned kit, made into one and taken by the same path; with the switch off the player is only told what it is */
     private static Taken importPnk(Context c, File part, String sha, PnkKit.Head pnk, java.util.function.Function<String, Map<String, byte[]>> apkFiles, String apkTable) throws IOException {
         String what = "This is a Peanuts kit (.pnk) of " + pnk.name + " (" + pnk.titleId + "), so it was not used. Nothing was changed.\n";
-        if (!unsignedAllowed(c)) { part.delete(); throw new IOException(what + (remote() ? TURN_UNSIGNED_ON : NO_KIT_FILES)); }
+        String no = remote() ? null : cannotAdd(c, pnk.titleId, apkTable);
+        if (no == null && !unsignedAllowed(c)) no = TURN_UNSIGNED_ON;
+        if (no != null) { part.delete(); throw new IOException(what + no); }
         String made;
         try {
             byte[] zip = PnkKit.zip(c, part, sha, apkTable, apkFiles);
@@ -966,7 +999,7 @@ public final class Kits {
         return null;
     }
 
-    // ---- Unsigned build kits (BUILD-KITS.md, "Unsigned kits"): off by default; with Allow unsigned build kits on, a kit file no signed manifest names is
+    // ---- Unsigned build kits (BUILD-KITS.md, "Unsigned kits"; in a bundled APK only for games it lacks): off by default; with Allow unsigned build kits on, a kit file no signed manifest names is
     // used after the player's yes to that exact file (its SHA-256). Still data only: no code, the game's own files only, the app's own patches.tsv, game.tsv
     // read by the packer's strict reader at build time, so a bad row stops that game's build and nothing else. Neither the switch nor the yes has a way in from the
     // control interface (dev.peanuts.ctl): only Settings › App › Build kits and the dialog of Use a kit file… set them.
@@ -977,8 +1010,8 @@ public final class Kits {
     /** The longest version or source a kit.tsv may give an unsigned kit (shown in the question): longer is cut */
     static final int MAX_FIELD = 80;
 
-    /** Whether Allow unsigned build kits is on (Settings › App › Build kits); off by default, and always off in a bundled APK */
-    public static boolean unsignedAllowed(Context c) { return remote() && new File(dir(c), UNSIGNED_ALLOWED).isFile(); }
+    /** Whether Allow unsigned build kits is on (Settings › App › Build kits); off by default */
+    public static boolean unsignedAllowed(Context c) { return new File(dir(c), UNSIGNED_ALLOWED).isFile(); }
 
     /**
      * Turns Allow unsigned build kits on or off; whether it is on now. Only the Settings switch calls it. Off: unsigned kits stay on the phone, unused: a known
@@ -995,13 +1028,13 @@ public final class Kits {
 
     static File pending(Context c, String sha) { return new File(dir(c), PENDING + sha + ".zip"); }
 
-    /** Whether builds of the game use an unsigned kit the player accepted: the switch is on and the kit is on the phone */
-    public static boolean isUnsigned(Context c, String titleId) { return unsignedAllowed(c) && titleId != null && unsigned(c, titleId).isFile(); }
+    /** Whether builds of the game use an unsigned kit the player accepted: the switch is on, the kit is on the phone and a bundled APK does not bring the game */
+    public static boolean isUnsigned(Context c, String titleId) { return unsignedAllowed(c) && titleId != null && unsigned(c, titleId).isFile() && (remote() || !appHas(titleId)); }
 
     /** The games an unsigned kit on the phone is for, used or not (the switch), sorted */
     public static List<String> unsignedGames(Context c) {
         List<String> out = new java.util.ArrayList<>();
-        File[] l = remote() ? dir(c).listFiles((d, n) -> n.matches("unsigned-[0-9A-F]{16}\\.zip")) : null;
+        File[] l = dir(c).listFiles((d, n) -> n.matches("unsigned-[0-9A-F]{16}\\.zip"));
         if (l != null) for (File f : l) out.add(f.getName().substring(9, 25));
         java.util.Collections.sort(out);
         return out;
@@ -1017,7 +1050,8 @@ public final class Kits {
     /** What the player is asked about before an unsigned kit is used: the file's SHA-256, the game, kit.tsv's version and source ("" when it has none) */
     public static final class Unsigned {
         public final String sha256, titleId, name, version, source;
-        public final boolean adds;   // a game this app does not list, which the kit's own index row adds
+        public final boolean adds;   // a game this app does not list, which its index row adds
+        String row;   // that row, null when the game is listed
         Unsigned(String sha256, String titleId, String name, String version, String source, boolean adds) {
             this.sha256 = sha256; this.titleId = titleId; this.name = name; this.version = version; this.source = source; this.adds = adds;
         }
@@ -1029,7 +1063,9 @@ public final class Kits {
         try { u = unsignedInfo(c, part, sha, apkTable); }
         catch (IOException | IllegalArgumentException e) {
             part.delete();
-            throw new IOException("This unsigned build kit was not used: " + (e instanceof Refused ? e.getMessage() : "it is not a build kit") + ". Nothing was changed.");
+            String why = e instanceof Refused ? e.getMessage() : "it is not a build kit";
+            throw new IOException(why.endsWith(".") ? "This unsigned build kit was not used. Nothing was changed.\n" + why   // a whole sentence (PnkKit.check, cannotAdd)
+                    : "This unsigned build kit was not used: " + why + ". Nothing was changed.");
         }
         if (said(c, sha)) { take(c, part, u.titleId); return new Taken(u.titleId, false, null, true, null); }
         Files.move(part.toPath(), pending(c, sha).toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
@@ -1127,13 +1163,20 @@ public final class Kits {
             if ((key.equals("title_id") || key.equals("program_id")) && !value.equals(id)) throw new Refused("its game.tsv is of another game (" + key + " " + value + ")");
             if (key.equals("name") && name.isEmpty()) name = value;
         }
+        if (!remote()) {   // a bundled APK adds games only, from data with no row that writes into the game's code: the rules of a .pnk kit
+            String why = cannotAdd(c, id, apkTable);
+            if (why != null) throw new Refused(why);
+            PnkKit.check(c, id, game, true, null);
+        }
         byte[] tables = files.get(dirPrefix + "patches.tsv");
         if (tables != null) strictText(tables, "patches.tsv");
         String tablesWhy = tablesProblem(tables, ownTables(c, id));   // the rule of a kit file not checked: the player's yes never covers code
         if (tablesWhy != null) throw new Refused(tablesWhy);
         boolean adds = !knows(c, id, apkTable);
+        String row = null;
         if (adds) {
-            String row = head.get("index");
+            // a bundled APK makes the row itself from the files checked above: a kit's own row could say what its game.tsv may not
+            row = remote() ? head.get("index") : addedRow(id, files, dirPrefix);
             if (row == null) throw new Refused("this app version has no game " + id + ", and the kit has no index row that adds it");
             String[] cols = row.split("\t", -1);
             if (!cols[0].equals(id)) throw new Refused("its index row is of another game (" + cols[0] + ")");
@@ -1145,7 +1188,18 @@ public final class Kits {
             if (!rowParses(row)) throw new Refused("it cannot add " + id + ": this app cannot read its index row");
             if (name.isEmpty() && cols.length > 1) name = cols[1];
         }
-        return new Unsigned(sha, id, name.isEmpty() ? id : field(name), field(head.getOrDefault("version", "")), field(head.getOrDefault("source", "")), adds);
+        Unsigned u = new Unsigned(sha, id, name.isEmpty() ? id : field(name), field(head.getOrDefault("version", "")), field(head.getOrDefault("source", "")), adds);
+        u.row = row;
+        return u;
+    }
+
+    /** The index row of a game a kit adds, from its game folder's files (KitRow) */
+    private static String addedRow(String id, Map<String, byte[]> files, String dirPrefix) throws Refused {
+        Map<String, byte[]> game = new HashMap<>();
+        for (Map.Entry<String, byte[]> e : files.entrySet())
+            if (e.getKey().startsWith(dirPrefix) && e.getKey().indexOf('/', dirPrefix.length()) < 0) game.put(e.getKey().substring(dirPrefix.length()), e.getValue());
+        try { return KitRow.of(id, game); }
+        catch (IOException | RuntimeException e) { throw new Refused("Its game.tsv has rows this app cannot build with: " + e.getMessage() + "."); }
     }
 
     /** A kit's text file decoded as strict UTF-8, no NUL; Refused otherwise */
@@ -1166,8 +1220,8 @@ public final class Kits {
 
     /** Whether this app lists the game without any unsigned kit: its manifests, or the game table with the signed index (apkTable's rows when Kits has no app) */
     static boolean knows(Context c, String id, String apkTable) {
-        if (manifest(c).containsKey(id) || baked(c).containsKey(id)) return true;
-        String table = app != null ? index(apkTable, false) : apkTable;
+        if (remote() && (manifest(c).containsKey(id) || baked(c).containsKey(id))) return true;
+        String table = remote() && app != null ? index(apkTable, false) : apkTable;
         for (String l : table.split("\n")) if (l.startsWith(id + "\t")) return true;
         return false;
     }
@@ -1199,14 +1253,8 @@ public final class Kits {
             try {
                 File f = unsigned(c, id);
                 Unsigned u = unsignedInfo(c, f, "", apkTable);
-                String row = null;
-                try (ZipInputStream z = new ZipInputStream(new FileInputStream(f))) {
-                    for (ZipEntry e; (e = z.getNextEntry()) != null; ) if (e.getName().equals("kit.tsv")) {
-                        for (String l : new String(readAll(z, MAX_HELD), StandardCharsets.UTF_8).split("\n")) if (l.startsWith("index\t") && row == null) row = l.substring(6);
-                    }
-                }
-                if (!u.adds || row == null) continue;
-                out.append(out.length() > 0 ? "\n" : "").append(row);
+                if (u.row == null) continue;
+                out.append(out.length() > 0 ? "\n" : "").append(u.row);
             } catch (IOException | RuntimeException e) {
                 notAdded.accept(id, "its unsigned build kit cannot add it: " + e.getMessage());
             }
@@ -1231,28 +1279,29 @@ public final class Kits {
         return false;
     }
 
-    public static final String MARK = "Unsigned kit", MARK_OFF = "Needs a signed kit";
+    public static final String MARK = "Unsigned kit", MARK_OFF = "Needs a signed kit", MARK_KITS_OFF = "Unsigned kits off";
 
     /**
      * The game's mark on its card and page: {@link #MARK} while it builds with an unsigned kit or its pack was built with one and the switch is on;
      * {@link #MARK_OFF} when the switch is off and its pack was built with one, or the game is one only an unsigned kit adds; null otherwise (every game while
-     * no unsigned kit was ever used)
+     * no unsigned kit was ever used). In a bundled APK only a game it lacks has one, {@link #MARK_KITS_OFF} with the switch off: there is no signed kit
      */
     public static String mark(Context c, String titleId, File pack) {
-        if (!remote() || titleId == null) return null;
+        if (titleId == null) return null;
         boolean built = builtUnsigned(pack), here = unsigned(c, titleId).isFile();
-        if (!built && !here) return null;
+        if (!built && !here || !remote() && appHas(titleId)) return null;
         if (unsignedAllowed(c)) return MARK;
+        if (!remote()) return MARK_KITS_OFF;
         return built || !knows(c, titleId, BuildConfig.NX_PROFILES) ? MARK_OFF : null;   // a known game builds with its signed kit again: nothing to say until its pack was made so
     }
 
     /**
      * What {@link #mark} reads besides a pack's own kit record, as one short string: the switch and the games an unsigned kit on the phone is for. Home keeps
      * its covers while what they show is the same (Library.signature): this goes into that, so the switch, a yes or Remove unsigned kits draws them again.
-     * "" in a bundled APK
+     * "" in a bundled APK that has them off and has none
      */
     public static String unsignedState(Context c) {
-        if (!remote()) return "";
+        if (!remote() && !unsignedAllowed(c) && unsignedGames(c).isEmpty()) return "";
         return (unsignedAllowed(c) ? "on" : "off") + unsignedGames(c);
     }
 
@@ -1265,12 +1314,12 @@ public final class Kits {
 
     /** The shared build log's line (BuildLogShare summary.txt): the switch, and whether this game builds or was built with an unsigned kit */
     public static String shareLine(Context c, String titleId, File pack) {
-        if (!remote()) return "bundled tables (no build kits)";
+        if (!remote() && !unsigned(c, titleId).isFile() && !builtUnsigned(pack)) return "bundled tables (no build kits)";
         boolean uns = unsigned(c, titleId).isFile(), built = builtUnsigned(pack);
         return "Allow unsigned build kits " + (unsignedAllowed(c) ? "on" : "off")
                 + (uns ? "; UNSIGNED kit on this phone for this game, " + (isUnsigned(c, titleId) ? "used: " + unsignedWhat(c, titleId) : "not used") : "")
                 + (built ? "; its pack was built with an UNSIGNED kit" : "")
-                + (!uns && !built ? "; this game uses signed kits" : "");
+                + (!uns && !built ? remote() ? "; this game uses signed kits" : "; this game uses the app's own tables" : "");
     }
 
     /** The key under which apkFiles gives the SHA-256 (hex) of the APK's patches.tsv of a game, when its profile has one: no kit path, it has a space */
@@ -1328,11 +1377,11 @@ public final class Kits {
 
     /**
      * The game's game.tsv and patches.tsv as its kit on the phone has them (kit(): the one a build placed, Kits.place), by path; a file the kit lacks is not in
-     * the map. null in a bundled APK, without the kit on the phone, or when it cannot be read: a remote tools.zip has no patches.tsv, so then the launcher cannot
+     * the map. null for a game that takes no kit, without the kit on the phone, or when it cannot be read: a remote tools.zip has no patches.tsv, so then the launcher cannot
      * tell the pack's key (PackCheck.code: unknown, never "stale" by a table the build did not use)
      */
     public static Map<String, byte[]> keyFiles(Context c, String titleId) {
-        File f = remote() ? kit(c, titleId) : null;
+        File f = takesKit(c, titleId) ? kit(c, titleId) : null;
         if (f == null) return null;
         String kitPrefix = KIT_GAMES + titleId + "/", toolsPrefix = TOOLS_GAMES + titleId + "/";
         java.util.Set<String> want = new java.util.HashSet<>();
@@ -1363,7 +1412,7 @@ public final class Kits {
      * Code comes only with the APK: a kit that holds any .py is refused, and the folder's own patches.py (the APK's tools.zip) stays.
      */
     public static void place(Context c, File repo, String titleId) throws IOException {
-        if (!remote()) return;
+        if (!takesKit(c, titleId)) return;
         File kit = kit(c, titleId);
         if (kit == null) throw new IOException("The build kit for this game is not on this phone. Build the game again, so it is downloaded.");
         String prefix = KIT_GAMES + titleId + "/";
@@ -1398,7 +1447,7 @@ public final class Kits {
 
     /** After a build, and after a fix of the play files: the game's kit's play files into the pack */
     public static void keep(Context c, String titleId, File pack) throws IOException {
-        if (!remote() || pack == null) return;
+        if (pack == null || !takesKit(c, titleId)) return;
         Kit pin = pinned(c, titleId), k = pin != null && cached(c, pin).isFile() ? pin : manifest(c).get(titleId);   // the kit the build took (kit()), not a newer one a check brought
         File kit = kit(c, titleId);
         boolean uns = isUnsigned(c, titleId);   // an unsigned kit: a game it added has no manifest row
@@ -1415,7 +1464,9 @@ public final class Kits {
         }
         if (uns) {   // which unsigned kit it was (its SHA-256): the cover, the game's log and a shared build log say so (mark, runNote, shareLine)
             String[] has = stepKeys(kit, titleId);   // the shader inputs its kit.tsv names, when it does: the library built from its tables is current (Pack.libraryProblem)
-            String inputs = has == null || has[1] == null || !has[1].matches("[0-9a-f]{12}|(spirv|vulkan|dump):[0-9A-Za-z:,]+") ? "" : SHADER_INPUTS + "\t" + has[1] + "\n";
+            // a bundled APK's game from a kit: no digest of the kit's own word in the record, its library is compared with the row's (made from its tables), so a
+            // kit cannot ask for a new preparation forever, and once an app brings the game, the app's tables count
+            String inputs = !remote() || has == null || has[1] == null || !has[1].matches("[0-9a-f]{12}|(spirv|vulkan|dump):[0-9A-Za-z:,]+") ? "" : SHADER_INPUTS + "\t" + has[1] + "\n";
             write(new File(d, RECORD), ("title_id\t" + titleId + "\nversion\t\nsha256\t" + sha256(Files.readAllBytes(kit.toPath())) + "\nbuild\t\nplay\t\n" + UNSIGNED_ROW + "\t1\n" + inputs)
                     .getBytes(StandardCharsets.UTF_8));
             return;

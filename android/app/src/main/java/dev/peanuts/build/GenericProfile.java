@@ -48,6 +48,7 @@ public final class GenericProfile {
             override = null;   // the game's own pack: the app's profile, as for a pack without one
         }
         boolean kept = plays(c, titleId, packDir);
+        if (kept && madeForAnotherApp(c, titleId, packDir)) throw new IOException(Lang.format("This build was made by another version of the app. Prepare it again."));
         File[] kit = kept ? null : kitPlay(c, titleId, dir);   // PEANUTS: a game a build kit added (Kits.overlay), before its pack keeps the kit's: the APK has no play files of it
         File profile;
         if (override != null && override.isFile()) {
@@ -75,13 +76,13 @@ public final class GenericProfile {
     }
 
     /**
-     * Whether the game plays with the files its build kept from its kit (&lt;pack&gt;/kit/). Not in a bundled app, whose own files are the newer ones whenever it
-     * comes after a remote one. In a remote app only while the kept profile has the form this app's host reads (profile_rt.h: magic and schema, its first eight
+     * Whether the game plays with the files its build kept from its kit (&lt;pack&gt;/kit/). In a bundled app only a game it lacks (Kits.fromUnsignedKit): for its
+     * own games its files are the newer ones whenever it comes after a remote one. In a remote app only while the kept profile has the form this app's host reads (profile_rt.h: magic and schema, its first eight
      * bytes; the host refuses any other): a newer app plays with its own, which every APK carries, until the pack has the newer kit's.
      */
     private static boolean plays(Context c, String titleId, File packDir) throws IOException {
         File f = Kits.kept(packDir, Kits.PROFILE);
-        if (f == null || !Kits.remote()) return false;
+        if (f == null || !Kits.takesKit(c, titleId)) return false;
         byte[] own;
         try (InputStream in = c.getAssets().open("profiles/" + titleId + ".profile.bin")) { own = form(in); }
         catch (FileNotFoundException e) { return true; }   // nothing else to play with
@@ -90,11 +91,11 @@ public final class GenericProfile {
 
     /**
      * A game a build kit added (no profile.bin of it in the APK, Kits.overlay): its kit's profile.bin, seed and programs (null for one the kit lacks) as files, for the
-     * packer's steps (PackService) and a start before the pack keeps them (Kits.keep). null in a bundled APK, for a game the APK has, or without its kit (asset then
+     * packer's steps (PackService) and a start before the pack keeps them (Kits.keep). null for a game the APK has, or without its kit (asset then
      * says the file is missing, as before)
      */
     private static File[] kitPlay(Context c, String titleId, File dir) throws IOException {
-        if (!Kits.remote()) return null;
+        if (!Kits.takesKit(c, titleId)) return null;
         try (InputStream in = c.getAssets().open("profiles/" + titleId + ".profile.bin")) { return null; }   // the APK's own game: its assets, as before
         catch (FileNotFoundException e) { /* a game the APK lacks */ }
         File kit = Kits.kit(c, titleId);
@@ -126,6 +127,16 @@ public final class GenericProfile {
         if (m.getInt(0) != n.getInt(0)) return false;
         for (int[] o : OLDER) if (m.getInt(4) == o[0] && own.length() == o[1]) return true;
         return false;
+    }
+
+    /**
+     * 3DECKER-NX: whether the profile.bin a build made for a game from an unsigned kit is of a form this app's host no longer reads (an app update since): the
+     * APK has none of that game to fall back on, so it is prepared again. Compared as fits, with the APK's first game, whose form every game's shares
+     */
+    static boolean madeForAnotherApp(Context c, String titleId, File packDir) throws IOException {
+        File own = Kits.fromUnsignedKit(c, titleId) ? Kits.kept(packDir, Kits.PROFILE) : null;
+        int tab = BuildConfig.NX_PROFILES.indexOf('\t');
+        return own != null && tab > 0 && !fits(c, BuildConfig.NX_PROFILES.substring(0, tab), own, true);
     }
 
     /** 3DECKER-NX: the profiles of versions 1.7.2, 1.9.2, 2.0.0, 2.0.3 and 2.0.4 on, {schema, size}, which the host still reads: OLDER in dm/peanuts/profile/gen_runtime_profile.py */
@@ -172,7 +183,7 @@ public final class GenericProfile {
      * null in an APK without the packer's tools (-PnxPackEngine=fake). Empty when the profile has no pairs.
      */
     private static File pairs(Context c, File dest, long installed, String titleId, File packDir) throws IOException {
-        if (Kits.remote()) {   // a remote APK's tools.zip has no tables: the pairs its build kept in the pack, else the cached build kit's
+        if (Kits.takesKit(c, titleId)) {   // a remote APK's tools.zip has no tables (a bundled one none of a kit's game): the pairs its build kept in the pack, else the cached build kit's
             File kept = Kits.kept(packDir, Kits.PAIRS);
             if (kept != null) return kept;
             File kit = Kits.kit(c, titleId);
@@ -204,7 +215,7 @@ public final class GenericProfile {
      * tables: made from the cached build kit, else the list an earlier launch made is kept.
      */
     private static File manifest(Context c, File dest, long installed, String titleId) throws IOException {
-        if (Kits.remote()) {
+        if (Kits.takesKit(c, titleId)) {
             File kit = Kits.kit(c, titleId);
             if (kit == null) return dest.length() > 0 ? dest : null;
             try (FileInputStream in = new FileInputStream(kit)) {

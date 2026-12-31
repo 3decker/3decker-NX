@@ -7016,7 +7016,6 @@ This is a Peanuts kit (.pnk) of {} ({}), so it was not used. Nothing was changed
 This is a build kit of {} ({}), so it was not used. Nothing was changed.	นี่คือชุดบิลด์สำหรับ {} ({}) จึงไม่ได้ใช้ ไม่มีอะไรเปลี่ยนแปลง
 This app version has no game with this number.	แอปเวอร์ชันนี้ไม่มีเกมที่มีหมายเลขนี้
 To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.	หากต้องการใช้ ให้เปิด อนุญาตชุดบิลด์ที่ไม่ได้ลงนาม ใน การตั้งค่า › แอป › ชุดบิลด์ แล้วเลือกไฟล์อีกครั้ง
-This version of the app brings its games inside it and does not take build kit files.	แอปเวอร์ชันนี้มีข้อมูลเกมอยู่ในตัวและไม่รับไฟล์ชุดบิลด์
 This Peanuts kit was not used. Nothing was changed.	ไม่ได้ใช้ชุดของ Peanuts นี้ ไม่มีอะไรเปลี่ยนแปลง
 It is damaged or not a kit this app can read.	ไฟล์เสียหายหรือไม่ใช่ชุดที่แอปนี้อ่านได้
 It is too large.	ไฟล์มีขนาดใหญ่เกินไป
@@ -7030,3 +7029,20 @@ Its game.tsv lacks rows a new game needs: {}.	game.tsv ขาดแถวที�
 Peanuts kit (.pnk {}), signature not checked	ชุดของ Peanuts (.pnk {}) ไม่ได้ตรวจลายเซ็น
 This unsigned build kit was not used: its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them). Nothing was changed.	ไม่ได้ใช้ชุดบิลด์ที่ไม่ได้ลงนามนี้ เพราะ patches.tsv ไม่ตรงกับของแอป (ตารางนี้เปลี่ยนโค้ดของเกม มีเพียงชุดที่ตรวจแล้วเท่านั้นที่เปลี่ยนได้) ไม่มีอะไรเปลี่ยนแปลง
 This game could not be set up from its unsigned kit: {}	ตั้งค่าเกมนี้จากชุดที่ไม่ได้ลงนามไม่ได้: {}
+This app already brings this game, so it takes no kit of it.	แอปนี้มีเกมนี้อยู่แล้ว จึงไม่รับชุดคิตของเกมนี้
+This app cannot add Switch 2 games with a kit file.	แอปนี้เพิ่มเกม Switch 2 ด้วยไฟล์ชุดคิตไม่ได้
+Kit files can add games	ไฟล์ชุดคิตเพิ่มเกมได้
+Off, only the games the app brings	ปิดอยู่ มีเฉพาะเกมที่แอปให้มา
+A game's build kit holds its shader list and fixes. A kit file can add a game this app does not bring.	ชุดคิตของเกมมีรายการเชเดอร์และการแก้ไขของเกมนั้น ไฟล์ชุดคิตเพิ่มเกมที่แอปนี้ไม่มีได้
+A kit file that adds a game this app does not bring	ไฟล์ชุดคิตที่เพิ่มเกมที่แอปนี้ไม่มี
+Off: only the games the app brings. {}	ปิดอยู่: มีเฉพาะเกมที่แอปให้มา {}
+A game only an unsigned kit adds is no longer listed from the next start. Builds stay.	เกมที่เพิ่มด้วยชุดคิตไม่มีลายเซ็นเท่านั้นจะไม่อยู่ในรายการตั้งแต่เปิดครั้งถัดไป ผลการเตรียมยังอยู่
+The unsigned kits stay on this phone, unused. A game only an unsigned kit adds is not supported from the next start of the app.	ชุดคิตไม่มีลายเซ็นยังอยู่ในโทรศัพท์นี้แต่ไม่ถูกใช้ เกมที่เพิ่มด้วยชุดคิตไม่มีลายเซ็นเท่านั้นจะไม่รองรับตั้งแต่เปิดแอปครั้งถัดไป
+Added with an unsigned kit. Allow unsigned build kits is off: turn it on to play it	เพิ่มด้วยชุดคิตไม่มีลายเซ็น การอนุญาตชุดคิตไม่มีลายเซ็นปิดอยู่: เปิดเพื่อเล่นเกมนี้
+Unsigned kits off	ชุดคิตไม่มีลายเซ็นปิดอยู่
+{} needs unsigned kits on	{} ต้องเปิดชุดคิตไม่มีลายเซ็น
+It was added with an unsigned build kit, and Allow unsigned build kits is off. Turn it on again in Settings › App › Build kits. Nothing was deleted.	เกมนี้เพิ่มด้วยชุดคิตไม่มีลายเซ็น และการอนุญาตปิดอยู่ เปิดอีกครั้งใน Settings › App › Build kits ไม่มีอะไรถูกลบ
+{} was added with an unsigned build kit, which is off or was removed. Turn on Allow unsigned build kits in Settings › App › Build kits, or pick the kit file again.	{} เพิ่มด้วยชุดคิตไม่มีลายเซ็น ซึ่งปิดอยู่หรือถูกนำออกแล้ว เปิดการอนุญาตใน Settings › App › Build kits หรือเลือกไฟล์ชุดคิตอีกครั้ง
+This build was made by another version of the app. Prepare it again.	ผลการเตรียมนี้ทำด้วยแอปอีกเวอร์ชันหนึ่ง ให้เตรียมใหม่
+A game's build kit holds its shader list and fixes. Allow unsigned build kits, off unless you turn it on, takes kit files from someone else or made by you, each only after you say yes to it; the project has not checked them.	ชุดคิตของเกมมีรายการเชเดอร์และการแก้ไขของเกมนั้น การอนุญาตชุดคิตไม่มีลายเซ็นปิดอยู่จนกว่าคุณจะเปิด และรับไฟล์ชุดคิตจากคนอื่นหรือที่คุณทำเอง ทีละไฟล์หลังจากคุณตอบตกลงเท่านั้น โปรเจกต์ไม่ได้ตรวจสอบ
+This unsigned build kit was not used. Nothing was changed.	ไม่ได้ใช้ชุดคิตไม่มีลายเซ็นนี้ ไม่มีอะไรเปลี่ยนแปลง

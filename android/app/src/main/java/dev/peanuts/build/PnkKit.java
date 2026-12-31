@@ -240,7 +240,7 @@ public final class PnkKit {
     }
 
     /** game.tsv: of this game; the game's own rows of every CODE_KEYS key (none for a game the app lacks); nothing the packer stops at */
-    private static void check(Context c, String id, byte[] tsv, boolean adds, Function<String, Map<String, byte[]>> apkFiles) throws IOException {
+    static void check(Context c, String id, byte[] tsv, boolean adds, Function<String, Map<String, byte[]>> apkFiles) throws IOException {
         String text = strict(tsv);
         for (int i = 0; i < text.length(); i++) {   // game.py reads with splitlines(), which also ends a line at these
             char ch = text.charAt(i);
@@ -297,14 +297,14 @@ public final class PnkKit {
     static File made(Context c, String titleId) { return new File(Kits.dir(c), "made-" + titleId + ".profile.bin"); }
 
     /**
-     * PackService, after Kits.place: for a game the app has no profile.bin of, built with an unsigned kit that brings none, makes it (MAKER, a tool of the
-     * APK, from the placed game.tsv, which the checks above or unsignedInfo passed). Nothing for any other game
+     * PackService, after Kits.place: for a game the app has no profile.bin of, built with an unsigned kit, makes it (MAKER, a tool of the APK, from the placed
+     * game.tsv, which the checks above or unsignedInfo passed). In a remote APK a kit's own profile.bin is taken instead. Nothing for any other game
      */
     public static void makeProfile(Context c, String titleId, Tool tool) throws IOException {
         if (!Kits.isUnsigned(c, titleId)) return;
         try (InputStream in = c.getAssets().open("profiles/" + titleId + ".profile.bin")) { return; }
         catch (FileNotFoundException e) { /* a game the APK lacks */ }
-        if (Kits.playFiles(Kits.unsigned(c, titleId), titleId).containsKey(Kits.PROFILE)) return;
+        if (Kits.remote() && Kits.playFiles(Kits.unsigned(c, titleId), titleId).containsKey(Kits.PROFILE)) return;
         File out = made(c, titleId), log = new File(Kits.dir(c), "made-" + titleId + ".log");
         Files.deleteIfExists(out.toPath());
         Files.write(log.toPath(), new byte[0]);
@@ -314,9 +314,11 @@ public final class PnkKit {
         }
     }
 
-    /** got (Kits.playFiles) with the profile.bin made for an added game, when its unsigned kit brings none */
+    /** got (Kits.playFiles) with the profile.bin made for an added game: when its unsigned kit brings none, and always in a bundled APK, never the kit's */
     static void addMade(Context c, String titleId, Map<String, byte[]> got) throws IOException {
+        if (!Kits.isUnsigned(c, titleId)) return;
+        if (!Kits.remote()) got.remove(Kits.PROFILE);
         File f = made(c, titleId);
-        if (!got.containsKey(Kits.PROFILE) && Kits.isUnsigned(c, titleId) && f.isFile()) got.put(Kits.PROFILE, Files.readAllBytes(f.toPath()));
+        if (!got.containsKey(Kits.PROFILE) && f.isFile()) got.put(Kits.PROFILE, Files.readAllBytes(f.toPath()));
     }
 }
