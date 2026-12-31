@@ -5155,6 +5155,28 @@
    "area": "crash"
   },
   {
+   "id": "2.1.3-revision-shaders-motivo-switch-2",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 2, cuando la revisión de shaders queda en espera, la tarjeta del juego dice ahora por qué: el ahorro de batería, el teléfono caliente o poca memoria libre. Antes parecía trabada. En prueba.",
+    "pt": "Nos jogos de Switch 2, quando a revisão de shaders fica em espera, o cartão do jogo agora diz o motivo: a economia de bateria, o celular quente ou pouca memória livre. Antes parecia travada. Em teste.",
+    "en": "In Switch 2 games, when the shader check is waiting, the game card now says why: battery saver, a warm phone or little free memory. It looked stuck before. Being tested."
+   },
+   "area": "app",
+   "reports": [
+    6018
+   ]
+  },
+  {
    "id": "2.1.3-preparar-con-poca-memoria",
    "version": "2.1.3",
    "date": "-",
@@ -5800,6 +5822,29 @@
    "area": "app"
   },
   {
+   "id": "2.1.3-limite-fps-sin-efecto",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "01001C8016B4E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El límite de 30 FPS no hace nada en este juego, porque elige sus propios FPS. Ahora la app te lo dice en los ajustes del juego, en el panel y con un aviso al jugar. El límite sigue sin funcionar aquí. En prueba.",
+    "pt": "O limite de 30 FPS não faz nada neste jogo, porque ele escolhe a própria taxa de quadros. Agora o app avisa nas configurações do jogo, no painel e com um aviso ao jogar. O limite continua sem funcionar aqui. Em teste.",
+    "en": "The 30 fps limit does nothing in this game, because it sets its own frame rate. The app now tells you so in the game settings, in the panel and with a notice while you play. The limit still does not work here. Being tested."
+   },
+   "area": "app",
+   "reports": [
+    4669,
+    6590
+   ]
+  },
+  {
    "id": "2.1.3-lanzadores-comillas",
    "version": "2.1.3",
    "date": "-",
@@ -5921,6 +5966,28 @@
    ]
   },
   {
+   "id": "2.1.3-aviso-iniciando-switch-2",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 2, el aviso de que el juego está iniciando podía quedarse en pantalla mientras jugabas. Ahora se quita cuando el juego muestra su primera imagen. En prueba.",
+    "pt": "Nos jogos de Switch 2, o aviso de que o jogo está iniciando podia ficar na tela enquanto você jogava. Agora ele some quando o jogo mostra a primeira imagem. Em teste.",
+    "en": "In Switch 2 games, the notice that the game is starting could stay on screen while you played. It now goes away once the game shows its first picture. Being tested."
+   },
+   "area": "app",
+   "reports": [
+    6548
+   ]
+  },
+  {
    "id": "2.1.3-apoyar-el-proyecto-213",
    "version": "2.1.3",
    "date": "-",
@@ -5977,6 +6044,26 @@
     "en": "On Android 12, if the GPU driver already has Vulkan 1.3, a Switch 1 game can start with the standard APK if you choose to go on after the notice. For Android 12 we still recommend the Legacy APK. Being tested."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.3-actualizacion-rapida-repetida",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si preparas un juego de Switch 1 con una versión que la app no ha probado, Inicio ya no vuelve a pedir la actualización rápida cada vez que la haces. En prueba.",
+    "pt": "Se você prepara um jogo de Switch 1 com uma versão que o app não testou, o Início não pede mais a atualização rápida de novo cada vez que você a faz. Em teste.",
+    "en": "If you prepare a Switch 1 game with a version the app has not been tested with, Home no longer asks for the quick update again each time you do it. Being tested."
+   },
+   "area": "app",
+   "reports": [
+    5340
+   ]
   },
   {
    "id": "2.1.2-yoshi-switch-2",
