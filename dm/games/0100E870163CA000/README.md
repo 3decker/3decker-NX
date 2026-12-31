@@ -1,6 +1,8 @@
 # Batman: Arkham Asylum (`0100E870163CA000`)
 
 > **3decker-NX, 2026-12-27:** also takes 1.0.1 (`v65536`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.0 stays as it is. The 60 fps rows (`fps_memory`) are of 1.0.0's `main` alone: 1.0.1 keeps the game's own frame rate.
+>
+> **3decker-NX, 2026-12-31, not run on a phone:** 1.0.1 stores its shaders without their control sections, which 1.0.0 has ([the records](../../../peanuts-docs/reference/shaders.md#unreal-engine-3-records-without-a-stored-control-section)); the split reads them now. `Textures.tfc` was read as a package and named as a damaged file (reports 5634, 6153); it is left unread now.
 
 Base game 1.0.0 (v0), no update. SDK 14.3.0, the same `sdk` build as Batman: Arkham Knight's (`2aef2cff…`). Rocksteady's Unreal Engine 3 (package version 579, licensee 0x15) on NVN, with FMOD for the sound and Bink for the movies (`.bik`). Modules `main` and `sdk`.
 

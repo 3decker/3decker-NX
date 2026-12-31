@@ -117,6 +117,10 @@ The shader split's look through NXCX texture archives in pieces (dm/gfx/tools/ss
 The same reader's version 28 archives and the GPUCODEONLY reader (dm/gfx/tools/forge.py anvil_entries and anvil_blocks, ssr_forge.py,
 ssr_gpucode.py) with their test cases after Polar (https://github.com/hidayat077/Polar), under the MIT notice preserved below
 
+The shader split's reader of Unreal Engine 3 records without a stored control section (dm/gfx/tools/ssr_ue3.py compact_build, compact_shaders) and
+its test cases after nxnative (https://github.com/seedds/nxnative, commit d8470df7) by seedds, under the MIT notice preserved below (Copyright (c)
+2026 seedds), and the texture file caches it leaves unread after Polar (https://github.com/hidayat077/Polar, commit 34b4d85), under its MIT notice
+
 The readers of Firaxis's CIVBSF libraries (dm/gfx/tools/ssr_civbsf.py) and Hello Games' HGPAK archives (ssr_hgpak.py) with their test cases
 after Polar (https://github.com/hidayat077/Polar, commit 6853f41cb3a1; the first one itself after seedds/nxnative), and the Switch 2 split's
 reader of bare movie networks (s2/dm/gfx/tools/shader_split.py roulibr_table) after nxnative (https://github.com/seedds/nxnative), under the

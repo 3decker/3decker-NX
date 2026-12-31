@@ -1,0 +1,10 @@
+games	0100E870163CA000 01003F00163CE000
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	5634 6153 7049 6423 5823 4961 6578
+es	La app ya sabe leer los gráficos de la última actualización del juego, y no dice por error que tu copia está dañada. No lo hemos probado en un teléfono y puede quedar otro fallo después.
+pt	O app agora sabe ler os gráficos da última atualização do jogo e não diz por engano que sua cópia está danificada. Ainda não testamos em um celular e pode haver outra falha depois.
+en	The app can now read the graphics of the game's latest update, and no longer says by mistake that your copy is damaged. Not tested on a phone, and another fault may follow.
+source	test_ue3_cache.py; seedds/nxnative d8470df7; Polar 34b4d85

@@ -850,6 +850,13 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Reader:** `shader_split.py` `ue3_package` takes the whole-file form; `ue3_body` decodes each block through `_ue3_block_decode` (zlib, then LZ4 when it decodes to the block's raw size, else the Oodle decoder as before) and stops at a zero tail. `ue3_shaders` reads `DNBC` blocks first (`ue3_dnbc_shaders`, `_dnbc_at`, `_ue3_dnbc_extract`) and falls back to Batman's records when a cache holds none. Labels are `#UE3@<block offset>+<record offset>`, and the direct split reads them back (`DIRECT_FORMS`, `ue3_dnbc_direct`). `dm/gfx/tests/test_ue3_cache.py` covers each form.
 - **Found on:** BioShock Infinite: The Complete Edition (`0100D560102C8000`, update 1.0.1, no profile on `dev` yet): 34,367 shaders (13,909 vertex, 20,458 pixel) from 451 of its 15,938 RomFS files. Batman: Arkham Knight's split is byte for byte the same with this reader (its Oodle blocks fail the LZ4 try and go to the Oodle decoder).
 
+### Unreal Engine 3 records without a stored control section
+
+- **Symptom:** the split of an update reads every package and finds no shader, though the profile's tables, made from an older version, name those same files; `[RED] main control section @…: no code area` for the one the loader fills in.
+- **How it is stored:** {u32 region length, u32 metadata length (under 0x880), u32 0}, the region (code, constants, and a second vertex module where there is one) and the metadata. The game builds the 0x880-byte control section from a fixed template and the metadata, of version 1 (Batman: Arkham Asylum 1.0.1, `main+0xcc6194`) or 2 (Batman: Arkham City 1.0.2, `main+0xd88e58`).
+- **Reader:** `ssr_ue3.py` `compact_shaders`, after seedds/nxnative, asked only of a body with no other record and no control section. nxnative compared its records with those the two games make at run time; here only the tests in `dm/gfx/tests/test_ue3_cache.py` have run.
+- **Texture caches:** a `.tfc` starts with a chunk, as a package compressed whole does, and has padding between its mips. It holds no shader and is not read.
+
 ### The NDSR pack's record start
 
 - **Symptom:** `draw skipped: no render pipeline (vertex - fragment -)` in a game's final passes; shaders "not in the shader map", all from `agl_ndsr.pck`. A short synthetic pack found by fuzzing raised `struct.error: iterative unpacking requires a buffer of a multiple of 16 bytes` while choosing the record start.

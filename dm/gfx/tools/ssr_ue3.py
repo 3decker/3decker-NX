@@ -6,15 +6,24 @@ MAGICS = ((0, b'BMSG'), (0, bytes.fromhex('c1832a9e')))
 JOB = None
 
 
+def texture_cache(ss, rel, head):
+    """3DECKER-NX: a texture file cache (.tfc): the packages' chunks around texture mips, never a shader. Since a package compressed whole is read (it starts with a chunk too), these
+    were decoded as packages: more than 2 GB of memory for a large one, and the padding between two mips ended the file as damaged (Batman: Arkham Asylum, reports 5634, 6153). After Polar"""
+    return head[:4] == ss.UE3_TAG and rel.lower().endswith('.tfc')
+
+
 def takes(ss, path, rel, head, args):
-    return head[:4] == b'BMSG' or ss.ue3_package(head)   # a package: the tag and a positive file version (UE3)
+    return texture_cache(ss, rel, head) or head[:4] == b'BMSG' or ss.ue3_package(head)   # a package: the tag and a positive file version (UE3)
 
 
 def scan(ss, path, rel, head, args, found, trees):
+    if texture_cache(ss, rel, head): return rel, {}, set(), trees   # not even opened
     with ss.open(path, 'rb') as f: d = f.read()
     if d[:4] == ss.UE3_TAG and os.path.basename(path).startswith('UniShaderBuffer-') and path.endswith('.upk'): found += ue3_shared_cache(ss, ss.ue3_body(d, '/' + rel), path, rel)   # XCOM 2 Collection
     elif d[:4] == ss.UE3_TAG and (w := wide_body(ss, d, '/' + rel)) is not None: found += wide_shaders(ss, w, '/' + rel)
-    else: found += ss.ue3_shaders(ss.ue3_body(d, '/' + rel) if d[:4] == ss.UE3_TAG else d, '/' + rel)
+    else:
+        body = ss.ue3_body(d, '/' + rel) if d[:4] == ss.UE3_TAG else d
+        found += ss.ue3_shaders(body, '/' + rel) or compact_shaders(ss, body, '/' + rel)
     return rel, ss.uniq_keys(found), ss.var_pairs(found), trees
 
 
@@ -128,4 +137,102 @@ def ue3_shared_cache(ss, d, path, rel):
         body = ss.ue3_body(data, label) if ss.ue3_package(data) else data
         out.extend(ue3_shared_shaders(ss, body, label, controls, codes))
     if not out: ss.red(f'/{rel}: no UNIS references in the sibling shader caches')
+    return out
+
+
+# 3DECKER-NX: records without a stored control section (Batman: Arkham Asylum 1.0.1, Batman: Arkham City 1.0.2: the updates of games whose base stores it), from seedds/nxnative d8470df7's
+# shader_split.py (ue3_compact_build, ue3_compact_shaders; c6a187a5 and later, seedds, MIT, see NOTICE)
+COMPACT_CTL_LEN = 0x880
+COMPACT_HDR_LEN = 0x30
+# Match the 6 zero bytes spanning ml's high half (u16 0) and the trailing u32 0 right before a Maxwell SPH type/version byte (0x41..0x65).
+COMPACT_RE = re.compile(rb'\x00{6}[\x41-\x65]')
+
+
+def _compact_template():
+    """Fixed NVN control-section template built by UE3's compact shader loader (Batman: Arkham Asylum 1.0.1 main+0xcc6194) before per-shader metadata fields are written."""
+    ctl = bytearray(COMPACT_CTL_LEN)
+    ctl[:4] = bytes.fromhex('34127698')   # shader_split.CTL_MAGIC
+    struct.pack_into('<5I', ctl, 0x04, 1, 0x10, 0x120, 0xb, 0x878)
+    struct.pack_into('<I', ctl, 0x20, COMPACT_CTL_LEN)
+    struct.pack_into('<Q', ctl, 0x6f0, COMPACT_CTL_LEN)
+    struct.pack_into('<I', ctl, 0x708, COMPACT_HDR_LEN)
+    struct.pack_into('<I', ctl, 0x790, 0x2a0035)
+    struct.pack_into('<Q', ctl, 0x7c8, COMPACT_CTL_LEN)
+    struct.pack_into('<I', ctl, 0x7e8, COMPACT_CTL_LEN)
+    struct.pack_into('<I', ctl, 0x7f4, 0x0c)
+    return bytes(ctl)
+
+
+COMPACT_CTL = _compact_template()
+
+
+def compact_build(ss, region, meta):
+    """Expand a versioned UE3 record into the NVN control section and code area. Arkham Asylum 1.0.1 (main+0xcc6194) uses metadata v1.
+    Arkham City 1.0.2 (main+0xd88e58) also reads v2, which moves the stage and second-module fields and adds control fields at +0x71c, +0x72c and +0x828."""
+    a256 = lambda n: (n + 0xff) & ~0xff
+    version, csz, ksz, x0 = struct.unpack_from('<4I', meta)
+    if version not in (1, 2): return None
+    m = bytes(meta[:0x50]).ljust(0x50, b'\0')
+    ctl = bytearray(COMPACT_CTL)
+    ctl[0x70c:0x714] = m[0x0c:0x14]
+    if version == 1:
+        f724, gsz, x1, f794 = struct.unpack_from('<4I', m, 0x18)
+        mod_header = COMPACT_HDR_LEN
+        ctl[0x7d0:0x7e8] = m[0x28:0x40]
+        flags = 0x14
+    else:
+        f724, = struct.unpack_from('<I', m, 0x1c)
+        mod_header, gsz, x1, f794 = struct.unpack_from('<4I', m, 0x28)
+        if gsz and not COMPACT_HDR_LEN <= mod_header < 0x100: return None
+        ctl[0x71c:0x720] = m[0x14:0x18]
+        ctl[0x72c:0x734] = m[0x20:0x28]
+        ctl[0x7d0:0x7e8] = m[0x38:0x50]
+        ctl[0x828] = m[0x1b]
+        flags = 0x18
+    if csz < 0x50 or (gsz and gsz < 0x50) or csz + ksz + gsz != len(region): return None
+    c1_off = a256(csz)
+    if c1_off != a256(COMPACT_HDR_LEN + csz): return None
+    data_end = c1_off + a256(ksz)
+    if gsz:
+        mod1_off = data_end + mod_header
+        code_total = a256(mod1_off + gsz)
+        struct.pack_into('<6I', ctl, 0x748, mod_header, csz, x0, mod1_off, gsz, x1)
+    else:
+        code_total = data_end
+    struct.pack_into('<4I', ctl, 0x6f8, csz, ksz, c1_off, code_total)
+    struct.pack_into('<2I', ctl, 0x714, m[flags], 0x10000 if m[flags + 1] else 0)
+    struct.pack_into('<I', ctl, 0x724, f724)
+    struct.pack_into('<I', ctl, 0x734, m[flags + 2])
+    struct.pack_into('<I', ctl, 0x794, f794)
+    code = bytearray(code_total)
+    code[:4] = ss.GFX_MAGIC
+    code[COMPACT_HDR_LEN:COMPACT_HDR_LEN + csz] = region[:csz]
+    code[c1_off:c1_off + ksz] = region[csz:csz + ksz]
+    if gsz:
+        code[mod1_off:mod1_off + gsz] = region[csz + ksz:]
+    return bytes(ctl), bytes(code)
+
+
+def compact_shaders(ss, d, label):
+    """Compact Unreal Engine 3 shader records with no stored NVN control section: {u32 region_len, u32 meta_len (< 0x880), u32 0}, region (ins0 || c1 || ins1), meta.
+    Reconstructs each record through compact_build and skips lookalike non-shader data that lacks a valid graphics SPH or fails GLSLC's 256-byte code-end alignment. Nothing in a body that stores control sections"""
+    if ss.CTL_MAGIC in d: return []
+    out, end, n = [], 0, len(d)
+    view = memoryview(d)
+    for m in COMPACT_RE.finditer(d):
+        p = m.start() - 6
+        if p < end: continue
+        cl, ml = struct.unpack_from('<II', d, p)
+        mo = p + 12 + cl
+        if not (0x50 <= cl <= 0x100000 and 0x20 <= ml < COMPACT_CTL_LEN) or mo + ml > n: continue
+        built = compact_build(ss, view[p + 12:mo], view[mo:mo + ml])
+        if built is None: continue
+        ctl, code = built
+        st = ss.sph_stage(code)
+        if not st or ss.check(label, st, ctl, code): continue
+        mod1_off, = struct.unpack_from('<I', ctl, 0x754)
+        if mod1_off:
+            if st != 'vs' or ss.sph_stage(code[mod1_off - COMPACT_HDR_LEN:mod1_off + 4]) != 'vs': continue
+        out.append((f'{label}#UE3@{p:x}', st, ctl, code))
+        end = mo + ml
     return out
