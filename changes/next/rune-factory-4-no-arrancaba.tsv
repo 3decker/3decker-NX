@@ -3,7 +3,7 @@ area	crash
 kind	arreglo
 status	en prueba
 tier	todas
-es	El juego se cerraba al abrirlo, antes de mostrar nada, porque ped?a una funci?n que la app no ten?a. Ahora la app la pasa por alto y sigue arrancando. No lo hemos probado en un tel?fono y puede quedar otro fallo despu?s.
-pt	O jogo fechava ao abrir, antes de mostrar qualquer imagem, porque pedia uma fun??o que o app n?o tinha. Agora o app a ignora e continua iniciando. Ainda n?o testamos em um celular e pode haver outra falha depois.
+es	El juego se cerraba al abrirlo, antes de mostrar nada, porque pedía una función que la app no tenía. Ahora la app la pasa por alto y sigue arrancando. No lo hemos probado en un teléfono y puede quedar otro fallo después.
+pt	O jogo fechava ao abrir, antes de mostrar qualquer imagem, porque pedia uma função que o app não tinha. Agora o app a ignora e continua iniciando. Ainda não testamos em um celular e pode haver outra falha depois.
 en	The game closed while opening, before any picture, because it asked for a function the app did not have. The app now skips it and keeps starting. Not tested on a phone, and another fault may follow.
 source	test_a32_missing_name.py
