@@ -1312,6 +1312,7 @@ EXPECTED = {
     '0100E62024012000': ('Zumba - Galactic Marble Blast', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100E7B016778000': ('CRYSTAR', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100F5801190A000': ('Puyo Puyo Tetris 2', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100C2801CFB8000': ('PAC-MAN WORLD 2 Re-PAC', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

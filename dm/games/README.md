@@ -1152,6 +1152,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Zumba - Galactic Marble Blast](0100E62024012000/README.md) | `0100E62024012000` | 1.0 | 20 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
 | [CRYSTAR](0100E7B016778000/README.md) | `0100E7B016778000` | 1.0.2 | 12 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
 | [Puyo Puyo Tetris 2](0100F5801190A000/README.md) | `0100F5801190A000` | 1.3.1 | 10 | SEGA's Needle engine, CRIWARE; profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
+| [PAC-MAN WORLD 2 Re-PAC](0100C2801CFB8000/README.md) | `0100C2801CFB8000` | 1.0.4 | not recorded | Unity; profile from shellkit, untested here | NVN |
 
 ## Keys
 

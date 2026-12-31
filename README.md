@@ -604,6 +604,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Hermitage: Strange Case Files | `01008D10115C2000` | Profile from [zFitness/nx2arm](https://github.com/zFitness/nx2arm) (59abcce8, by linoooqwq; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
 | Sally Face | `0100BBF0122B4000` | Profile from [zFitness/nx2arm](https://github.com/zFitness/nx2arm) (59abcce8, by linoooqwq; GPL-3.0-or-later), not tested yet in this app; update 1.5.50 (v458752) |
 | BlazBlue Entropy Effect X | `01003DA0254A4000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (4e020844, by spark-hash; MIT), not tested yet in this app; update ~ion20250925.26 (v655360) |
+| PAC-MAN WORLD 2 Re-PAC | `0100C2801CFB8000` | Profile from [delusional-png/shellkit](https://github.com/delusional-png/shellkit) (715741a3, by a player, with ShellKit; GPL-3.0-only), not tested yet in this app; update 1.0.4 (v262144) |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -1489,7 +1490,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1067 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 17 higher than this table's, because 17 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1068 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 17 higher than this table's, because 17 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -2116,6 +2117,7 @@ This table has the 1067 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Overcooked! 2 | `01006FD0080B2000` | 1.0.19 | No |  |
 | Overcooked! All You Can Eat | `0100F28011892000` | 1.0.12 | No |  |
 | Overcooked! Special Edition | `01009B900401E000` | 1.1.1 | No |  |
+| PAC-MAN WORLD 2 Re-PAC | `0100C2801CFB8000` | 1.0.0, 1.0.4 | No |  |
 | Paper Mario: The Origami King | `0100A3900C3E2000` | 1.0.1 | No |  |
 | Paper Mario: The Thousand-Year Door | `0100ECD018EBE000` | 1.0.1 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | PARANORMASIGHT: The Mermaid's Curse | `0100FA801DB0A000` | 1.1.1 | No |  |

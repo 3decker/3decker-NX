@@ -1069,7 +1069,8 @@
     "0100D29019BE4000",
     "0100E62024012000",
     "0100E7B016778000",
-    "0100F5801190A000"
+    "0100F5801190A000",
+    "0100C2801CFB8000"
   ],
   "games": [
     {
@@ -14054,6 +14055,31 @@
       "aka": [],
       "profile": "dm/games/01009B900401E000/game.tsv",
       "note": "dm/games/01009B900401E000/README.md"
+    },
+    {
+      "title_id": "0100C2801CFB8000",
+      "name": "PAC-MAN WORLD 2 Re-PAC",
+      "profile_name": "PAC-MAN WORLD 2 Re-PAC",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": "1.0.4"
+        },
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0, 1.0.4",
+      "package": "v262144",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100C2801CFB8000/game.tsv",
+      "note": "dm/games/0100C2801CFB8000/README.md"
     },
     {
       "title_id": "0100A3900C3E2000",

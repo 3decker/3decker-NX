@@ -21,6 +21,8 @@ Sources:
   nxstudio, nxandroid, nxfifa, nxdw8, suryaplay   forks of nxnative with a repository of their own (RobiiAragon/NX-Port-Studio, triasbrata/nxnative-android, Jeb0978/fifa22-nxnative and
              ZerrionGao/nxnative, MIT; xyraport/SuryaPlay, GPL-3.0-or-later), each for the games only it has.
   polar, switchu   hidayat077/Polar (its branch experimental/fixes) and aidencantcode/SwitchUNative, dm/games/<id>/, for a game only they have a profile of: the same files, with their tables. MIT.
+  shellkit   a .pnk a player made from their own game with delusional-png/shellkit and gave us: no repository has it. <clone> is a local one with the unpacked file in kits/<id>/, and the
+             profile's "commit" is the file's SHA-256 (kits/<id>/sha256), its first 8 digits. GPL-3.0-only, as its kit.toml says.
 
 A profile is refused, with nothing written, when its game.tsv has a key no code here reads, its shader_map.tsv names a kind of source no reader here writes
 (peanuts/tests/test_profile_sources.py has both checks), or its folder has a file this tool does not know (a patches.py, a reader): those need a person. A patches.tsv (rows the packer checks against the
@@ -50,10 +52,11 @@ SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxn
            'polar': ('hidayat077/Polar', 'MIT', 'dm/games', 'experimental/fixes'), 'switchu': ('aidencantcode/SwitchUNative', 'MIT', 'dm/games', 'main'),
            'nx2arm': ('zFitness/nx2arm', 'GPL-3.0-or-later', 'nxnative/dm/games', 'main'), 'nxstudio': ('RobiiAragon/NX-Port-Studio', 'MIT', 'dm/games', 'main'),
            'nxandroid': ('triasbrata/nxnative-android', 'MIT', 'dm/games', 'main'), 'suryaplay': ('xyraport/SuryaPlay', 'GPL-3.0-or-later', 'dm/games', 'main'),
-           'nxfifa': ('Jeb0978/fifa22-nxnative', 'MIT', 'fifa-build-profile', 'main'), 'nxdw8': ('ZerrionGao/nxnative', 'MIT', 'Games/dw8/profile', 'main')}
+           'nxfifa': ('Jeb0978/fifa22-nxnative', 'MIT', 'fifa-build-profile', 'main'), 'nxdw8': ('ZerrionGao/nxnative', 'MIT', 'Games/dw8/profile', 'main'),
+           'shellkit': ('delusional-png/shellkit', 'GPL-3.0-only', 'kits', 'main')}
 APPS = ('nx2android', 'nx2arm')   # Android apps of their own, with an android.tsv a game
 MAC = {'nxnative': 'a Mac', 'nxstudio': 'a Mac', 'nxdw8': 'a Mac', 'nxfifa': 'an iPhone'}   # where the runs are of a source that has none on Android
-OWN = {'nxandroid': 'nxnative-android', 'suryaplay': 'SuryaPlay', 'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative'}   # where its authors run a source's profiles on Android
+OWN = {'nxandroid': 'nxnative-android', 'suryaplay': 'SuryaPlay', 'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative', 'shellkit': 'Peanuts Native'}   # where its authors run a source's profiles on Android
 TABLES = {'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_facts.tsv', 'shader_facts_manual.tsv', 'shader_pairs.tsv', 'shader_pairs_optional.tsv', 'pso_pairs.tsv',
           'pso_pairs_optional.tsv', 'pso_manifest.tsv', 'shader_files.tsv', 'shader_optional.tsv', 'bf_want.tsv', 'dual_want.tsv', 'geo_mesh.tsv', 'smoke.tsv', 'patches.tsv'}
 LEFT = {'kit.toml', 'NOTES.tsv', 'tests.toml', 'runtime.toml', 'shader_seen.tsv', 'readiness.tsv', 'gl_capture.tsv'}   # the kit's own packaging; nxnative's shader_seen.tsv and gl_capture.tsv are a Mac library's selections
@@ -241,6 +244,7 @@ def note(r, text, commit):
     repo, licence, root, branch, pull = origin(r)
     v, shown = package(text)
     link = f"[{repo}'s open pull request #{pull}](https://github.com/{repo}/pull/{pull})" if pull else f"[{repo}](https://github.com/{repo}/tree/{branch}/{root}/{r['id']})"
+    if kind(r) == 'shellkit': link = f"a kit file made with [{repo}](https://github.com/{repo}) from a player's own game"
     if forked(r): link = f"[{forked(r)}'s fork of {repo}](https://github.com/{repo}/tree/{commit}/{root}/{r['id']})"
     if kind(r) in APPS:   # an Android app: nothing is known of where a profile of it ran but what its page says
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's: {r['ran']}."]
@@ -252,6 +256,7 @@ def note(r, text, commit):
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. **It has never run on Android, in any app:** the runs below are its author's, {r['ran'] if r['ran'].startswith('on ') else 'on ' + MAC[kind(r)] + ': ' + r['ran']}."]
     out.append('>')
     out.append(f"> - Only {'the base game' if v == 'v0' else 'the update'} {shown}{'' if shown == v else f' (`{v}`)'} is accepted{', with no update' if v == 'v0' and r['switch'] == '1' else ''}.")
+    if kind(r) == 'shellkit': out[-1] = f"> - These versions are accepted: {', '.join(f'{b} (`{a}`)' for a, b in builds(text))}."
     if 'OpenGL' in r['engine']: out.append("> - It draws with OpenGL ES: the phone's own OpenGL driver runs it whatever Vulkan driver is chosen, and it has no save states yet.")
     if not opengl(r) and (bare(r) or not (folder(r) / 'shader_map.tsv').is_file() and 'left out: with the author' in text): out.append("> - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.")
     if '# 3DECKER-NX: fps_target left out: nxnative' in text: out.append("> - `fps_target` is left out: nxnative's rule for it is not in this app, so the game keeps its own frame rate.")
@@ -307,8 +312,9 @@ def files(clone, rev, r):
     have = blobs(clone, rev, root)
     if not have: raise SystemExit(f"{r['id']}: not in {rev}")
     if kind(r) in ('peanuts', 'peanuts-dm', 'polar', 'switchu'): paths = [root]
-    else: paths = [f'{root}/profile', f'{root}/shaders'] if kind(r) == 'kits' else [f'{root}/game.tsv']
+    else: paths = [f'{root}/profile', f'{root}/shaders'] if kind(r) in ('kits', 'shellkit') else [f'{root}/game.tsv']
     commit = git(clone, 'log', '-1', '--format=%h', '--abbrev=8', rev, '--', *paths).decode().strip()
+    if kind(r) == 'shellkit': commit = have.pop('sha256').decode()[:8]
     new, unknown, said, cut = {}, [], [], {row for _, row, _ in changes(r['id'], 'left')}
     text = next(lf(d).decode('utf-8-sig') for n, d in have.items() if n.rsplit('/', 1)[-1] == 'game.tsv')
     partial = any(tuple(l.split('\t')[:2]) in PARTIAL for l in text.splitlines())

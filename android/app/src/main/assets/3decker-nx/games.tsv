@@ -631,6 +631,7 @@ id	console	name	versions	status	why	added
 01006FD0080B2000	Switch 1	Overcooked! 2	1.0.19	untested	readme	1.7.3
 0100F28011892000	Switch 1	Overcooked! All You Can Eat	1.0.12	experimental	bring-up	1.4.5
 01009B900401E000	Switch 1	Overcooked! Special Edition	1.1.1	untested	readme	1.7.3
+0100C2801CFB8000	Switch 1	PAC-MAN WORLD 2 Re-PAC	1.0.0 1.0.4	untested	readme	2.1.3
 0100A3900C3E2000	Switch 1	Paper Mario: The Origami King	1.0.1	profile		1.7.1
 0100ECD018EBE000	Switch 1	Paper Mario: The Thousand-Year Door	1.0.1	tested	team	1.4.0-
 0100FA801DB0A000	Switch 1	PARANORMASIGHT: The Mermaid's Curse	1.1.1	untested	readme	2.0.4
