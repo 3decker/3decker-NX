@@ -42,6 +42,17 @@ class Cemu(unittest.TestCase):
                                             '_LatteDecompiler_Process(&shaderContext, programData, programSize);'])
 
 
+class Renamed(unittest.TestCase):
+    def test_the_originals_are_taken_out(self):
+        """A resource renamed wiiu_* whose original stays in the AAR still collides with the app's and the other consoles'"""
+        main = files(ANDROID / 'wiiulib/cemu-0.5-3decker.patch')
+        renamed = [n for n in main if '/res/' in n and '/wiiu_' in n]
+        self.assertGreaterEqual(len(renamed), 12)
+        for n in renamed:
+            old = n.replace('/wiiu_', '/')
+            self.assertIn('\ndeleted file mode', main.get(old, ''), old)
+
+
 class Pinned(unittest.TestCase):
     def test_applies(self):
         src = os.environ.get('NX_CEMU_SRC')

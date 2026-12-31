@@ -25,7 +25,8 @@ put in every APK (standard, Legacy and Mali; Cemu needs Android 11, so on Androi
    Then `cemu-0.5-fixes.patch` (this folder) on top of it: see [Later fixes from Cemu](#later-fixes-from-cemu).
 2. Its build needs JDK 17 or newer, Android SDK 36, NDK 29.0.14206865 and CMake 3.25 or newer. Its native libraries come from vcpkg, which also builds
    a few tools for the computer it runs on: on Windows without Visual Studio, put a MinGW-w64 GCC on `PATH` and set
-   `VCPKG_DEFAULT_HOST_TRIPLET=x64-mingw-static`. From `src/android`: `gradlew :app:assembleRelease` (the first build takes long: vcpkg compiles
+   `VCPKG_DEFAULT_HOST_TRIPLET=x64-mingw-static`. That GCC may be llvm-mingw's; if it brings no `pkg-config`, set `PKG_CONFIG` to the one vcpkg downloads
+   (`<vcpkg downloads>/tools/msys2/*/mingw64/bin/pkg-config.exe`): the configure stops at `Could NOT find PkgConfig` without one. From `src/android`: `gradlew :app:assembleRelease` (the first build takes long: vcpkg compiles
    boost, glslang, curl, OpenSSL and the rest).
 3. OpenSSL keeps the compiler's whole command line in the library, so the AAR says in whose home folder it was built. Take that out as the last step:
    `python tools/release/neutral_paths.py src/android/app/build/outputs/aar/app-release.aar android/wiiulib/cemu-wiiu.aar` (same length, nothing else
@@ -56,7 +57,7 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
   `NativeEmulation.setPadOnOwnScreen(true)`, Replace TV with PAD gives the pad window the TV's picture in place of the GamePad's on both, and a touch on that picture is none. Each
   window keeps its own picture's size, so a graphic pack that widens only the TV's picture does not move the GamePad's touch. `getPadImageArea()` says where the pad window's picture is.
 - Resources: `ic_add`, `ic_build`, `ic_close`, `ic_delete`, `ic_refresh`, `ic_save`, `ic_search`, `ic_settings`, `ic_launcher`, `ic_launcher_round`,
-  `app_name`, `backup_rules` and `data_extraction_rules` are `wiiu_*`.
+  `app_name`, `backup_rules` and `data_extraction_rules` are `wiiu_*`. The patch deletes the originals.
 
 ## Later fixes from Cemu
 
