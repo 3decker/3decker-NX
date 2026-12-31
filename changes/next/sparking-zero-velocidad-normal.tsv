@@ -1,0 +1,8 @@
+games	010035F022078000
+kind	rendimiento
+status	en prueba
+tier	gama baja, gama media
+es	Los combates pueden mantener su velocidad normal cuando el teléfono no llega a 60 FPS: pasan solos a 30 y vuelven a probar 60 a los pocos segundos. Solo en la versión 2.0.76. Por debajo de 30 FPS aún se frenan. No hay que preparar el juego otra vez.
+pt	As lutas podem manter a velocidade normal quando o celular não alcança 60 FPS: passam sozinhas para 30 e tentam 60 de novo em poucos segundos. Só na versão 2.0.76. Abaixo de 30 FPS ainda ficam mais lentas. Não é preciso preparar o jogo de novo.
+en	Fights can keep their normal speed when the phone does not reach 60 FPS: they switch to 30 by themselves and try 60 again after a few seconds. Version 2.0.76 only. Below 30 FPS they still slow down. No need to prepare the game again.
+source	dm/games/010035F022078000/README.md, Frame rate

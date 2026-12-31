@@ -29,7 +29,8 @@ fps_target	60
 fps_modes	30,60
 # PEANUTS: The 2.0.76 engine reads its fixed rate from GEngine+0x9c8. The GOT slot points to the global that holds GEngine.
 fps_limit	60
-fpslocker	68edafd68c7bc1a1af50b82aac838018	target_f32	0x8dbfb40/0x0/0x9c8	1	0
+# 3DECKER-NX: rate_owed_f32: the cap as before while the phone holds it; 30, the game's own step, while it does not hold 60 (README.md, Below the cap)
+fpslocker	68edafd68c7bc1a1af50b82aac838018	rate_owed_f32	0x8dbfb40/0x0/0x9c8	1	2
 # PEANUTS: rhi.SyncInterval is a TAutoConsoleVariable at main+0x99ab2d8. Its value pointer is at +0x10.
 fpslocker	68edafd68c7bc1a1af50b82aac838018	vsync_u32	0x99ab2e8	2	0
 ue_texture_pool	1000

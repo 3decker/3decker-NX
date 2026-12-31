@@ -270,6 +270,21 @@ Frame pacing: the host's frame step, engine frame limiters, present intervals an
 - **Limits:** needs no new Prepare. Not yet run on a phone. Each drawn frame is 1/30 s of game time and no more, so below 30 fps the game slows again, in proportion (25 fps: 83 %), where before it was half as fast at the same rate (42 %). Both steps of a frame see the same pad sample. At 60, and for a game's own 30 fps scenes there, nothing changes.
 - **Check:** `t_fpslock.c` `nrs_check` (`test_fps_lock_rows.py` runs it on Linux).
 
+### A game with a fixed step runs slow when the phone does not hold the cap (Android)
+
+<!-- 3DECKER-NX -->
+
+- **Symptom:** (Android) JUMP FORCE's and DRAGON BALL: Sparking! ZERO's fights run in slow motion on a phone that does not hold the frame rate cap: at a 60 cap and 45 fps, 75 % speed; JUMP FORCE at its 30 cap and 20 fps, 67 %.
+- **Cause:** these games step a fixed time a frame, and `fpslocker_tick` (`hle_fpslock.c`) gives the profile's memory rows the chosen cap, never the rate the phone reaches. A row that holds the game's step then names the cap's step for a frame that lasted longer.
+- **Fix:** two `fpslocker` kinds for the one row that is the step, whose factor is the most 1/60 s steps a frame (1 to 3; one such row a build): `vsync_owed_u32`, a count of steps the game runs one after the other, and `rate_owed_f32`, 60 / the count, a rate the engine also waits by. `fpw_owed.h` keeps the real time between presents as a debt in 1/60 s and gives the coming frame the cap's steps plus the whole ones owed. At the cap's own count the values are those of `vsync_u32` and `target_f32`, bit for bit; every other kind is as it was, so limiters and present intervals stay at the cap.
+- **A count:** the debt is paid back exactly (extra steps have nothing to wait for). At the most steps and still slow for 120 frames, 8 frames at the cap's steps measure what the extra ones bring; under a tenth more speed, they are left out for 10 s (doubled up to 2 minutes): steps that are themselves the long part of the frame only lower the frame rate.
+- **A rate:** a frame of two steps lasts two vsyncs at least, so nothing can be paid back. The count goes up once the cap is not held (more than 3 % slow for good: under 58 fps at 60), stays 4 s, then tries fewer steps again (doubled up to 32 s). So between 30 and 58 fps the game runs at 30 fps and full speed.
+- **Reset:** a frame over 0.25 s (a pause, a load), a new cap, a movie, a loading screen without a limit, online play the game declared (`pn_online_session`) and local wireless to another device start again from the cap's steps with no debt. What the most steps cannot pay is dropped, so after a hitch at most two extra steps follow.
+- **Limits:** under 20 fps at 3 steps, 30 fps at 2, the game still slows, in proportion. The most must not pass the game's own 30 fps step when it is one long step: PokeZ-ARecomp measured hits that pass through their target in Pokémon Legends: Z-A at three ticks. Its accumulator is the model here (NOTICE). A game's own online flag that the host does not know is not seen. Not yet run on a phone.
+- **In a run:** `main: the phone does not hold 60 fps: 2 steps of 1/60 s in a frame, so the game keeps its speed`, and each minute `main: game speed 99.8 % over a minute (…)`, the steps given against the clock.
+- **Check:** `dm/host/tests/t_fpw_owed.c` (a simulated phone at 60, 45, 30, 25 and 20 fps, uneven frames within 1 % of full speed, a 2 s stall, live caps, online play, steps that cost more than they bring; `test_fpw_owed.py` also builds it with the cap's steps alone, which fails) and `t_fpslock.c` `owed_check` (through the present's own path).
+- **Found on:** [JUMP FORCE](../../dm/games/0100183010F12000/README.md#below-the-cap-3decker-nx-not-tried-on-a-phone) and [DRAGON BALL: Sparking! ZERO](../../dm/games/010035F022078000/README.md#below-the-cap-3decker-nx-not-tried-on-a-phone).
+
 ### A framework's own mode drops to 30 fps at the first long frame (Android)
 
 - **Symptom:** (Android) at a 60 fps cap Mario Kart World runs 60 in races but locks to 30 in free roam where it could hold 50-55: one frame that runs a little long and it presents at 30. Players asked for a way to turn it off.

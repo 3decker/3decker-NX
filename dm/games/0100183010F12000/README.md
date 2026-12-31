@@ -25,6 +25,15 @@ Bring-up on Android: boots to the menus, Create Avatar and fights on the New Yor
 
 - **Resolved: 60 fps fights ran twice as fast.** The J5 engine's Tick (`main+0xb4e00`) steps the battle (Bandai's CS framework, `CS::CSTickInfo` with a float step at +4) in fixed 1/60 s steps, as many a frame as the byte at engine+0x3d1 says: 2 in the shipped mode (the game's own 30/60 switch at `main+0x78150` writes 2 with a 30 limit, 1 with 60). Menus run on Unreal's delta time and were right. The profile's `fpslocker_plan` replaces the mode test (`main+0xb4f24`..`0xb4f38`) by a load of 60 / fps (`vsync_u32` row on the plan's data page) into the step count, and a `target_f32` row writes `t.MaxFPS` (the host's own write is off with rows). The rows follow the limiter, so `fps_limit 30` is the default and 60 a choice. Tablet: 59.7 fps, fights at normal speed and smooth; 30 keeps two steps a frame. 20 and 15 would take three and four steps; 45 and 40 are not offered by these rows (whole vsyncs only). 120 does not work: one 1/120 s step a frame (the data page held 120 / fps and 1 / fps, checked with `peek`) still ran fights twice as fast, since their move frames advance once a step whatever its length.
 
+### Below the cap (3decker-NX, not tried on a phone)
+
+The step count row is `vsync_owed_u32` with at most 3 steps: a phone that does not hold the cap gives a late frame the steps it owes, so fights keep their speed down to 20 fps instead of slowing with the frame rate ([how](../../../peanuts-docs/reference/frame-rate.md#a-game-with-a-fixed-step-runs-slow-when-the-phone-does-not-hold-the-cap-android)). While the cap is held the row writes what it wrote before.
+
+- **This row is the step, not a limiter:** the plan's `ldr w10, [x9]` replaces the test of the engine's mode byte (`ldrb w8, [x22, #0x3d1]` … `cinc w10, w10, eq`), whose result is the number of 1/60 s battle steps the Tick runs. At the same 60 fps two steps ran fights twice as fast and one at normal speed (above). The limiter is the other row, `t.MaxFPS`, which stays at the cap.
+- **Three steps:** each is the game's own 1/60 s step, run one after the other as its 30 fps mode runs two, so a hit is still checked every 1/60 s. The 20 fps cap already ran three.
+- **Under 20 fps** (half of the slow reports) fights still slow down: at 16 fps and the 30 cap 80 % speed, where it was 53 %.
+- **To check on a phone:** the fight's timer against a stopwatch at 60 on a phone that gives 30 to 50; that a button press is not taken twice in a frame of three steps.
+
 ## Rendering
 
 - **Resolved: black floors, streets and props, black blotches on characters.** Its streamed ASTC textures carry the SPARSE flag in ordinary CPU-uncached pools and get mip levels from the CPU after their first use; they were filled once and the later levels stayed zero blocks, which Adreno decodes as NaN ([SPARSE-flagged textures in ordinary pools](https://github.com/igawa6/peanuts-native/blob/e3e6310a/docs/reference/nvn-objects.md#sparse-flagged-textures-in-ordinary-pools-vulkan-replay)). Profile keys `tex_flush_upload` and `tex_dirty_upload` cover the textures still empty at first use.

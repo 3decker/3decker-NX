@@ -31,12 +31,14 @@ A game can combine methods: Demon Slayer 2 uses an Unreal limiter by name plus W
 | G | **sead dynamic interval, decoupled** | Nintendo sead framework that steps by 60/interval; found by code shape in any build | `fps_decouple sead` | DK Bananza `040074A01BF12000`, Splatoon Raiders `0400380020056000` |
 | H | **Fixed steps per frame** | the framework runs N fixed steps per frame from a mode field | `fps_steps <build> <global> <members> <mode> <count>` | Mario Kart World `0400C3F00006E000` |
 | I | **The game's own 30 fps mode, forced** | a fixed 1/60 s game that also ships a 30 fps mode (cinematics) which runs two logic steps a frame, with one byte or variable that forces it | `fps_lock <build> nrs_mode_u8 @<byte> 1 <code> <name>` and `fps_lock <build> nrs_online_u8 <global>/<field> 1 0 <name>` | Mortal Kombat 1 `01006560184E6000` 1.0.0 (by disassembly, not measured yet) |
+| K | **Steps owed below the cap** (with D or E) | a fixed-step game whose step (a count of 1/60 s steps, or a rate) is a memory row, for phones that do not hold the cap | in the row that IS the step: `vsync_owed_u32 … 1 <most>` or `rate_owed_f32 … 1 <most>`; most = 60 / the shipped rate, 3 only for several short steps | JUMP FORCE `0100183010F12000`, DRAGON BALL: Sparking! ZERO `010035F022078000` 2.0.76 (neither measured on a phone yet) |
 | J | **Game owned only** | the timestep is baked in and nothing above works safely | no rows; record the evidence in the note | MK8D 4.0.1 (1/60 literal at 17 sites, no Warehouse entry), FINAL FANTASY TACTICS - The Ivalice Chronicles `010038B015560000` (counts frames: a UI animation's period doubled at a 30 cap) |
 
 ## Traps already met
 
 - A frame limit on a frame-counting game without a frame step runs it **slow** (frame-rate.md, "A frame limit on a game with a frame step ran it slow").
 - A present cap does nothing without a frame step or an engine limit the host writes (frame-rate.md, "A present cap applies only…").
+- A cap under the shipped rate that lengthens one single step (Pokémon Legends: Z-A at 20 fps, three ticks) can let hits pass through their target. `step_ticks_least_u32 <ticks a second>:<least fps>` holds the step at the least rate's; the game then runs slower under it.
 - Movies hold 30 fps under a frame step. That is expected, not a bug.
 - `fps_limit_min 30` is for when timing fixes don't hold up below 30 rendered fps.
 - Warehouse and community rows are **exact build only**. A different build ID needs new rows or a by-name method.

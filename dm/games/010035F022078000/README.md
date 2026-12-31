@@ -47,6 +47,15 @@ With the base NUP, a separate save and Turnip T30, the same APK loaded the v0 li
 - Cutting all 11 bit-6 checks routes both `UpdateTimeAndHandleMaxTickRate` (elapsed `DeltaTime`) and Spike Chunsoft's `1.0f / 60.0f` battle step (`0x17dbc84`, `0x17ea0b4`) onto the 60 Hz path; `fps_modes 60` restricted the Android launcher selector to 60 fps (and `Game owned`) so the fixed 60 Hz battle step does not run fast at higher caps; 1.0.0 still gets only those two (the 30 above is for 2.0.76).
 - Measured on Xiaomi `25053RT47C` (Adreno 825, Turnip `26.3.0-T30`, Android 17): `60.0` fps (`16.7 ms` frame time), `0` audio underruns across 62,000+ callbacks, and 1.00× battle clock speed (`180 → 171` in `00:09` real time).
 
+### Below the cap (3decker-NX, not tried on a phone)
+
+On 2.0.76 the rate row is `rate_owed_f32` with at most 2 steps: when the phone does not hold 60 (under about 58 fps) the row writes 30, the step the game ships with, so the fight runs at 30 fps and full speed instead of slower than the clock; it tries 60 again after 4 s, then 8, 16 and 32 ([how](../../../peanuts-docs/reference/frame-rate.md#a-game-with-a-fixed-step-runs-slow-when-the-phone-does-not-hold-the-cap-android)). While 60 holds, and at the 30 cap, it writes what it wrote before.
+
+- **This row is the step:** 2.0.76 has no code cut, and between 60 and 30 the host changes only this value and the present interval. The live switch above, in one match, took 11 s of battle clock in 10.992 s at 60 and 18 s in 18.015 s at 30: normal speed at both. A battle step that did not follow the value would run at half or double speed at one of the two. It is also the engine's wait, which is why the host treats it as such (a frame of two steps lasts two vsyncs). `rhi.SyncInterval`, the other row, is only a present interval and stays at the cap. That same switch shows the value may change in a fight.
+- **Two at most:** one step of 1/30 s is the longest the game was made for. Under 30 fps, and at the 30 cap, it slows as before.
+- 1.0.0 has no row: its battle step is a 1/60 constant, so nothing changes there.
+- **To check on a phone:** the battle clock against a stopwatch at the 60 cap on a phone that gives 40 to 50, and whether the tries at 60 are felt.
+
 ### Slow motion after a few minutes (3decker-NX, sin probar en 3decker-NX)
 
 Upstream issue [#2585](https://github.com/igawa6/peanuts-native/issues/2585): after about two minutes, or from the second match, the game drops to 40 to 48 fps and runs in slow motion. Its frame work grows with texture follow's `registered` count (past 35,000 within minutes; a `TextureInitialize` on a still-live object registers it again without removing the old entry), while the GPU time stays flat. Three players' runs with `DM_VK_TEX_FOLLOW=0` held 59 to 60 fps for 7 to 10 minutes, and the rule had taken nothing in this game (`flushes marked 0.00`).

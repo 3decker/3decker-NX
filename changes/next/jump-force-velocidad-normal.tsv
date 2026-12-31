@@ -1,0 +1,8 @@
+games	0100183010F12000
+kind	rendimiento
+status	en prueba
+tier	gama baja, gama media
+es	Los combates pueden mantener su velocidad normal aunque el teléfono no llegue al límite de FPS. Antes iban a cámara lenta. Funciona hasta unos 20 FPS; por debajo aún se frenan, pero menos. No hay que preparar el juego otra vez.
+pt	As lutas podem manter a velocidade normal mesmo quando o celular não alcança o limite de FPS. Antes ficavam em câmera lenta. Funciona até uns 20 FPS; abaixo disso ainda ficam mais lentas, mas menos. Não é preciso preparar o jogo de novo.
+en	Fights can keep their normal speed even when the phone does not reach the frame rate limit. Before, they ran in slow motion. It works down to about 20 FPS; below that they still slow down, but less. No need to prepare the game again.
+source	dm/games/0100183010F12000/README.md, Frame rate
