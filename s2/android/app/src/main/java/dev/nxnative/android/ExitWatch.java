@@ -237,6 +237,7 @@ final class ExitWatch {
     private static Runnable poll;
     private static int waits;
     private static AlertDialog showing;
+    private static android.app.Activity showingOn;   // the screen the notice is on
     private static boolean digesting;   // a notice's digest is being made (off the main thread): no second check meanwhile
 
     /** MainActivity.onResume: a check now, and every 2 s while it shows and a game runs */
@@ -257,9 +258,16 @@ final class ExitWatch {
         poll = null;
     }
 
+    /** Whether a notice is up on this screen. One left on a screen made again (folding, the dark theme) went with it, though its isShowing() stays true:
+     *  it is forgotten, or no later notice would show (peanuts-native #4167) */
+    private static boolean noticeUp(android.app.Activity a) {
+        if (showingOn != a) { showing = null; showingOn = null; }
+        return showing != null && showing.isShowing();
+    }
+
     /** One check; true: look again later (a game runs, or its end is not known to Android yet) */
     private static boolean check(MainActivity a) {
-        if (showing != null && showing.isShowing() || digesting) return false;
+        if (noticeUp(a) || digesting) return false;
         Map<String, String> rec = read(a);
         if (!ExitNotice.pending(rec)) return false;
         int pid = (int) num(rec.get("pid"));
@@ -311,10 +319,10 @@ final class ExitWatch {
                                 .setPositiveButton(android.R.string.ok, null);
                         FixOffer.add(a, mb, fix, rec);
                         if (url != null) mb.setNegativeButton(Tx.s(R.string.err_more_details), (d2, w2) -> a.openLink(url));
-                        showing = mb.show();
+                        showing = mb.show(); showingOn = a;
                     });
                 }
-                showing = self[0] = b.show();
+                showing = self[0] = b.show(); showingOn = a;
             });
         }, "exit-digest").start();
     }

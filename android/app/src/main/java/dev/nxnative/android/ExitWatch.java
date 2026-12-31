@@ -281,6 +281,7 @@ public final class ExitWatch {
     private static Runnable poll;
     private static int waits;
     private static AlertDialog showing;
+    private static android.app.Activity showingOn;   // the screen the notice is on
     private static boolean digesting;   // a notice's digest is being made (off the main thread): no second check meanwhile
 
     /** 3DECKER-NX: the launcher's file and process look-ups that need no screen (this watch's 2 s look, Home's list on resume), one after another */
@@ -296,7 +297,7 @@ public final class ExitWatch {
         poll = new Runnable() {
             @Override public void run() {
                 if (a.isFinishing() || a.isDestroyed() || poll != this) return;
-                if (showing != null && showing.isShowing() || digesting) return;   // as check(): no second look while a notice shows or is made
+                if (noticeUp(a) || digesting) return;   // as check(): no second look while a notice shows or is made
                 Runnable me = this;
                 BG.execute(() -> {
                     int look = look(a);
@@ -331,9 +332,16 @@ public final class ExitWatch {
         poll = null;
     }
 
+    /** Whether a notice is up on this screen. One left on a screen made again (folding, the dark theme) went with it, though its isShowing() stays true:
+     *  it is forgotten, or no later notice would show (peanuts-native #4167) */
+    private static boolean noticeUp(android.app.Activity a) {
+        if (showingOn != a) { showing = null; showingOn = null; }
+        return showing != null && showing.isShowing();
+    }
+
     /** One check; true: look again later (a game runs, or its end is not known to Android yet) */
     private static boolean check(MainActivity a) {
-        if (showing != null && showing.isShowing() || digesting) return false;
+        if (noticeUp(a) || digesting) return false;
         if (DriverGuard.check(a)) return false;   // a picked GPU driver took its process down: the offer of the System driver instead (it marks this notice shown)
         if (DriverGuard.pending(a)) return true;   // its process is still ending
         Map<String, String> rec = read(a);
@@ -441,10 +449,10 @@ public final class ExitWatch {
                                 .setPositiveButton("OK", null);
                         FixOffer.add(a, mb, fix, rec);
                         if (url != null) mb.setNegativeButton("More details", (d2, w2) -> a.openLink(url));
-                        showing = mb.show();
+                        showing = mb.show(); showingOn = a;
                     });
                 }
-                showing = self[0] = b.show();
+                showing = self[0] = b.show(); showingOn = a;
             });
         }, "exit-digest").start();
     }

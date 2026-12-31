@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	El aviso de que un juego se cerró vuelve a salir aunque pliegues el teléfono o cambies a tema oscuro mientras había uno en pantalla. Antes dejaba de salir hasta cerrar la app. En prueba.
+pt	O aviso de que um jogo fechou volta a aparecer mesmo se você dobrar o celular ou mudar para o tema escuro com um aviso na tela. Antes ele parava de aparecer até fechar o app. Em teste.
+en	The notice that a game closed shows again after you fold the phone or switch to the dark theme while one was on screen. Before, it stopped showing until the app was closed. Being tested.
+source	peanuts-native #4167; test_exit_notice_remade.py
