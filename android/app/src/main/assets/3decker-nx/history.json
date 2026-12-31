@@ -5644,6 +5644,25 @@
    "area": "crash"
   },
   {
+   "id": "2.1.3-mortal-kombat-1-30-fps",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "gama baja",
+    "gama media"
+   ],
+   "text": {
+    "es": "Los combates pueden ir a velocidad normal a 30 fps, sin cámara lenta. Es experimental y solo para la versión 1.0.0: elige 30 en Límite de FPS, en Gráficos del juego. Si tu teléfono baja de 30, el combate aún se frena un poco. En línea no se usa.",
+    "pt": "As lutas podem rodar na velocidade normal a 30 fps, sem câmera lenta. É experimental e só para a versão 1.0.0: escolha 30 em Limite de FPS, em Gráficos do jogo. Se o seu celular cair abaixo de 30, a luta ainda fica um pouco mais lenta. Não é usado online.",
+    "en": "Fights can run at normal speed at 30 fps, with no slow motion. Experimental, and only for version 1.0.0: choose 30 in Frame rate cap, in the game's Graphics. If your phone drops below 30, the fight still slows a little. Not used online."
+   }
+  },
+  {
    "id": "2.1.3-lanzadores-comillas",
    "version": "2.1.3",
    "date": "-",

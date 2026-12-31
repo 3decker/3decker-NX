@@ -158,6 +158,10 @@ HOST_BINDING = [
      'why': "Visual Concepts engine display object present-interval field set by VCScreen_SetFrameLock",
      'blocked': 'one Visual Concepts title and build on hand'}),
     # PEANUTS end
+    ('fps_lock', 'NetherRealm', '', {'what': "NetherRealm's forced frame rate mode and online play bytes at fixed addresses (Mortal Kombat 1)", 'now': 'build', 'goal': 'engine', 'purpose': 'frame rate',
+     'checked': 'main 08e8842919224d63 (1.0.0), by disassembly; not run on a phone',
+     'why': "the studio's own frame rate controller: the fight's step count reads the byte with a code shape a function fingerprint could find",
+     'blocked': 'one build on hand'}),   # 3DECKER-NX
 ]
 # NieR:Automata 1.0.3's frame interval (fps_lock interval rows) and dynamic-resolution floor (drs_floor rows), formerly hle_fpslock.c k_nier_dr: one entry, as before
 NIER = {'what': "NieR's frame interval and dynamic-resolution floor at fixed addresses", 'now': 'build', 'goal': 'game', 'purpose': 'frame rate',

@@ -51,6 +51,26 @@ it showed them right on an AYN Thor (Turnip) with version 1.29.0; this profile i
 the same. No preparation is needed again. To check: a story fight with it on and off,
 and that no other picture gained holes.
 
+## Frame rate (1.0.0, by disassembly; not yet run on a phone)
+
+What sets the game's speed: a fixed time step a drawn frame, never the time that passed. The game's own controller (`UNRSFrameRateCustomTimeStep`, `UpdateTimeStep` at `main+0x21010a8`) gives Unreal 1/60 s or 1/30 s a frame by its mode, and the engine then does not wait (`main+0x144077c`): only the present interval holds the real speed. There is no clamp and no catching up, so a late frame is lost time.
+
+| | Mode | Unreal's step | Fight steps a frame | Interval | Speed at a real 30 fps |
+|---|---|---|---|---|---|
+| Fights | 1 (60 fps) | 1/60 s | 1 of 1/60 s | 1 | half |
+| Intros, menus, Fatal Blows, Fatalities | 3 (30 fps) | 1/30 s | 2 of 1/60 s | 2 | full |
+
+- The mode: one byte that forces it (`main+0x9aec2cc`, 0 = not forced, read first by every reader), then a request word per mode (`+0x9aec2d0` 60 fps, `2d4` 30 fps paused, `2d8` 30 fps, `2dc` unlocked). The begin-frame handler (`main+0x51f7564`) takes a changed mode at once: step, `rhi.SyncInterval`, frame budget and a few quality variables (cloth, kinematic bones, occluders, lights).
+- The fight: `main+0x121bf60` runs int(max(speed × (2 in the 30 fps modes, else 1), 1)) steps a frame, each a constant 1/60 s (the factor at `main+0x121c06c`, the loop from `0x121c0b4`). The step is the one the online resimulation repeats, so its hits, moves and frame counts do not depend on the drawing rate. `speed` is the game's own fight speed (float at `[main+0x9b98670]+0x43c`, 1.0; scripted scenes set it).
+
+**A cap of 30** (Game settings › Frame rate cap, or the in-game panel) holds the byte at 3 (`fps_lock` rows, `hle_fpslock.c` `nrs_tick`): a phone that draws a fight at 30 fps then plays it at full speed. The default cap stays 60, where nothing changes. Not used in online play (`[main+0x9af7078]+0xa20`). No new Prepare.
+
+- **Below 30 fps** each frame is still 1/30 s, so 25 fps is 83 % of the speed (42 % without the mode). A third step is possible with the game's own `speed` at 1.5 (int(1.5 × 2) = 3), but Unreal's step would stay at 1/30 s for what is not in the fight step (effects, cloth, perhaps the camera). Not done: the phone has to show first that the mode works.
+- **Sound:** Wwise plays in real time whatever the frame rate; the game only starts sounds, from its steps. At half speed the music and voices run ahead of the fight; at full speed they agree again.
+- **Input:** read once a drawn frame as far as the code shows, so both steps see the same buttons, and a press takes up to one 30 fps frame longer.
+- **Seen in the logs, not fixed:** at the cap of 60 the host writes `rhi.SyncInterval` 1 in the 30 fps scenes too, and menus presented at 60 fps with a 1/30 s step: by the code that is double speed on a phone that reaches 60. To check on a phone.
+- Version 1.29.0 has no rows: its addresses are others.
+
 ## Open
 
 - First boot, memory keys, frame rate cap and game speed (fighting games usually step by frame), Bink movies, both drivers.
