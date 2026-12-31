@@ -42,9 +42,6 @@ class Profiles(unittest.TestCase):
         self.assertEqual(self.kinds('0100183010F12000'), [('target_f32', '0x6a41cf0', '0'), ('vsync_owed_u32', '%0x0', '3')])
         self.assertEqual(self.kinds('010035F022078000'), [('rate_owed_f32', '0x8dbfb40/0x0/0x9c8', '2'), ('vsync_u32', '0x99ab2e8', '0')])
 
-    def test_legends_za_two_ticks_at_most(self):
-        self.assertEqual(self.kinds('0100F43008C44000'), [('step_ticks_least_u32', '%0x30', '1000000000:30')])
-
     def test_mua3_thirty_is_the_shipped_mode(self):
         k = self.kinds('010060700AC50000')
         self.assertEqual([x[0] for x in k], ['target_f32', 'vsync_u32', 'vsync_u32', 'vsync_u32'])

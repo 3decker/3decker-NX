@@ -109,11 +109,9 @@ selecting mode 1 for steps from 1.5 to 2 ticks, including two-tick ladder update
 steps. Each update writes the period to the selected entry and restores the unused one. The last three
 entries remain stock. The copy of the two-tick period at +0x3c is independent of the selected entry.
 
-### The 20 fps cap (3decker-NX, not tried on a phone)
+### The 20 fps cap: to check on a phone (3decker-NX)
 
-A 20 fps cap gave each frame three ticks: the host wrote 50,000,000 ns, the plan's cave found it longer than two ticks, put it in entry 0 and picked mode 0, so every clock channel got 50 ms. [PokeZ-ARecomp](https://github.com/Hexveil404/PokeZ-ARecomp) (MIT) found on PC that the game checks a move's hit once a frame, and that at three ticks a dash passes through its target (its #222: Flame Wheel did no damage at about 22 fps). Two ticks, the game's own 30 fps frame, is the most it was made for.
-
-The row is now `step_ticks_least_u32 1000000000:30`: caps of 30 and over write what they wrote before, and a cap of 20 writes the 30 fps period, 33,333,333 ns. **So at 20 the game runs slower, about two thirds of its speed.** Before, 20 ran at full speed (the walk on the Thor below); the price was the longer step. The missed hits were not reproduced here. The same rule is why this game does not take the owed steps JUMP FORCE has: below 30 fps it slows down.
+At a 20 fps cap each frame gets three ticks (50 ms), which keeps the game at full speed. [PokeZ-ARecomp](https://github.com/Hexveil404/PokeZ-ARecomp) (MIT) found on PC that a move's hit is checked once a frame and that at three ticks a dash passes through its target (its #222: Flame Wheel at about 22 fps). Not reproduced here, and no player has reported it, so the cap stays as it is. To check: dash moves such as Flame Wheel against a target at 20 and at 30. If they miss at 20, `step_ticks_least_u32 %0x30 1 1000000000:30` in place of the `step_ticks_u32` row holds the step at two ticks; the game then runs at about two thirds of its speed at 20.
 
 ## Tested on
 

@@ -38,7 +38,7 @@ A game can combine methods: Demon Slayer 2 uses an Unreal limiter by name plus W
 
 - A frame limit on a frame-counting game without a frame step runs it **slow** (frame-rate.md, "A frame limit on a game with a frame step ran it slow").
 - A present cap does nothing without a frame step or an engine limit the host writes (frame-rate.md, "A present cap applies only…").
-- A cap under the shipped rate that lengthens one single step (Pokémon Legends: Z-A at 20 fps, three ticks) can let hits pass through their target. `step_ticks_least_u32 <ticks a second>:<least fps>` holds the step at the least rate's; the game then runs slower under it.
+- A cap under the shipped rate that lengthens one single step may let hits pass through their target (PokeZ-ARecomp, on PC, Pokémon Legends: Z-A at three ticks; not reproduced here). `step_ticks_least_u32 <ticks a second>:<least fps>` can hold the step at the least rate's; the game then runs slower under it. No profile uses it.
 - Movies hold 30 fps under a frame step. That is expected, not a bug.
 - `fps_limit_min 30` is for when timing fixes don't hold up below 30 rendered fps.
 - Warehouse and community rows are **exact build only**. A different build ID needs new rows or a by-name method.

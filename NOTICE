@@ -27,7 +27,7 @@ keyboard's native wait (s2/dm/host/android/input_android.c) after #4183, all by 
 The C decompressor of CRI CPK archives and one open reader for a range of their files (dm/gfx/tools/cpk_crilayla.c, cpk.py and the same two of s2/dm, dm/tools/tests/test_split_cpk.py) from
 Asterwake #150 (Senooy), GPL-3.0
 The whole 1/60 s steps a late frame owes (dm/host/fpw_owed.h) follow the step accumulator of PokeZ-ARecomp (https://github.com/Hexveil404/PokeZ-ARecomp, runtime/hle/framepace.c) by Peiikai
-and its contributors (mgt1309 for the least of one step a frame), MIT (the notice's text below, Copyright (c) 2026 Peiikai); its finding on steps of three ticks sets Pokémon Legends: Z-A's limit
+and its contributors (mgt1309 for the least of one step a frame), MIT (the notice's text below, Copyright (c) 2026 Peiikai); its finding on steps of three ticks is why a row names its most steps
 More of peanuts-native's open pull requests, GPL-3.0: a movie's last pictures (dm/host/hle_codec_video.c, peanuts/tests/test_codec_last_pictures.py) from #4185, the folders read again
 once file access is given and the library's scans (Library.java, LibrarySettings.java) from #4178 and #4188, how a copy into the app ended (GameCopy.java of both apps) from #4175, all by
 thehobbit85; local wireless with any SecurityMode (dm/peanuts/coop/coop_ldn.c, coop_int.h, its tests) from #4163 (judacedi)
