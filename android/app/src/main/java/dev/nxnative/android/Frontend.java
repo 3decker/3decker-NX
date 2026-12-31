@@ -17,6 +17,13 @@ final class Frontend {
     private static final String PRIMARY = "/storage/emulated/0";
     private static final String[] ALIASES = {"/sdcard", "/mnt/sdcard", "/storage/self/primary", "/mnt/user/0/primary", "/storage/emulated/legacy"};
 
+    /** A path some frontends send wrapped in quotes ("…" or '…') → without that one pair; a quote inside the name, or a lone one, stays */
+    static String unquote(String s) {
+        if (s == null || s.length() < 2) return s;
+        char q = s.charAt(0);
+        return (q == '"' || q == '\'') && s.charAt(s.length() - 1) == q ? s.substring(1, s.length() - 1) : s;
+    }
+
     /** %XX escapes (UTF-8) decoded; '+' stays (a URI path, not a form). A bad escape is kept as it is */
     static String decode(String s) {
         if (s == null || s.indexOf('%') < 0) return s;

@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si un lanzador como ES-DE o Beacon manda la ruta del juego entre comillas, ahora el juego se abre igual. En prueba.
+pt	Se um launcher como o ES-DE ou o Beacon manda o caminho do jogo entre aspas, o jogo agora abre normalmente. Em teste.
+en	A game now opens even when a launcher such as ES-DE or Beacon sends its path wrapped in quotes. Being tested.
+source	test_android_frontend.py

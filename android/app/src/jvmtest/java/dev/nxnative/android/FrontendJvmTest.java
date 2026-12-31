@@ -28,6 +28,18 @@ public final class FrontendJvmTest {
         eq(null, Frontend.fileUri("content://x/y"), "not a file URI");
         eq(null, Frontend.fileUri("file:relative.nup"), "relative path");
         eq(null, Frontend.fileUri(null), "null");
+        // a path sent in quotes: one matching pair at both ends goes
+        eq("/sdcard/Games/x.nup", Frontend.unquote("\"/sdcard/Games/x.nup\""), "double quotes");
+        eq("/sdcard/Games/x.nup", Frontend.unquote("'/sdcard/Games/x.nup'"), "single quotes");
+        eq("/sdcard/Rita's Rewind.nup", Frontend.unquote("\"/sdcard/Rita's Rewind.nup\""), "a quote inside the name stays");
+        eq("/sdcard/Rita's Rewind.nup", Frontend.unquote("/sdcard/Rita's Rewind.nup"), "no quotes around");
+        eq("\"/sdcard/x.nup", Frontend.unquote("\"/sdcard/x.nup"), "a lone opening quote");
+        eq("/sdcard/x'", Frontend.unquote("/sdcard/x'"), "a lone closing quote");
+        eq("\"/sdcard/x.nup'", Frontend.unquote("\"/sdcard/x.nup'"), "two different quotes");
+        eq("'/sdcard/x.nup'", Frontend.unquote("\"'/sdcard/x.nup'\""), "one pair only");
+        eq("\"", Frontend.unquote("\""), "a single quote alone");
+        eq("", Frontend.unquote("\"\""), "an empty pair");
+        eq(null, Frontend.unquote(null), "null path to unquote");
         // provider URIs (their decoded path): a FileProvider root path carries the file's path; SAF ids do not
         eq("/storage/emulated/0/ROMs/x.nup", Frontend.embeddedPath("/root/storage/emulated/0/ROMs/x.nup"), "FileProvider root");
         eq("/sdcard/ROMs/x.nup", Frontend.embeddedPath("/files/sdcard/ROMs/x.nup"), "sdcard root");

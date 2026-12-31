@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "2.1.3",
+   "date": "-"
+  },
+  {
    "version": "2.1.2",
    "date": "2026-12-31"
   },
@@ -4912,6 +4916,23 @@
   }
  },
  "entries": [
+  {
+   "id": "2.1.3-lanzadores-comillas",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un lanzador como ES-DE o Beacon manda la ruta del juego entre comillas, ahora el juego se abre igual. En prueba.",
+    "pt": "Se um launcher como o ES-DE ou o Beacon manda o caminho do jogo entre aspas, o jogo agora abre normalmente. Em teste.",
+    "en": "A game now opens even when a launcher such as ES-DE or Beacon sends its path wrapped in quotes. Being tested."
+   },
+   "area": "app"
+  },
   {
    "id": "2.1.2-yoshi-switch-2",
    "version": "2.1.2",

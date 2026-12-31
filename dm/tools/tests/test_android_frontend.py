@@ -25,6 +25,13 @@ class FrontendJvm(unittest.TestCase):
             self.assertTrue(r.stdout.startswith('ok '), r.stdout)
 
 
+class FrontendQuotes(unittest.TestCase):
+    def test_game_extra_is_unquoted_before_it_is_read(self):
+        s = (SRC / 'FrontendLaunch.java').read_text(encoding='utf-8')
+        at = s.index('i.putExtra("game", Frontend.unquote(sent))')
+        self.assertLess(at, s.index('FrontendFolder.titleIdOf(this, i)'))
+
+
 class FrontendManifest(unittest.TestCase):
     def test_aliases(self):
         m = MANIFEST.read_text(encoding='utf-8')
