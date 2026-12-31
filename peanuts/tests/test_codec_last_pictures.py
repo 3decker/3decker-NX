@@ -168,7 +168,7 @@ int main(int c, char **a) {   // codec, pace, late, key packet in hex, pictures[
     (void)c; h264 = !strcmp(a[1], "h264"); ahead = !strcmp(a[2], "ahead"); late = atoi(a[3]); int n = atoi(a[5]);
     for (const char *p = a[4]; *p; p += 2) { unsigned v; sscanf(p, "%2x", &v); key[nkey++] = (uint8_t)v; }
     static _Alignas(16) uint8_t pool[4][0x20]; cv_pref pref = h_cv_pref(W, H, 3, 0); uint32_t i; cv_sync s;
-    if (h264 ? h_cv_h264init2(dec, 0x10000, W, H, 1, 1, 3) : h_cv_av1init2(dec, 0x10000, W, H, 1, 1, 3)) return 2;
+    if (h264 ? h_cv_h264init2(dec, 0x10000, W, H, 1, 1, 3, NULL, 0) : h_cv_av1init2(dec, 0x10000, W, H, 1, 1, 3)) return 2;
     for (i = 0; i < 4; i++) if (h_cv_pool(pool[i], NULL, 0, &pref, 1, 0) || SDK(reg)(dec, i, pool[i], 0)) return 2;
     if (SDK(start)(dec)) return 2;
     for (int k = 0; k < 4; k++) { if (SDK(acq)(&i, &s, dec)) return 2; SDK(rel)(dec, i, s); }   // the four buffers go to the decoder to be filled
