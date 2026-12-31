@@ -191,6 +191,16 @@ int main(void) {
     assert(!fpw_apply_bytes(&r,base,0,60,read_guest,NULL));
     assert(fpw_parse("9fe60a212cff9b9a3656ab63d4f882e5,zero_u8,@0xa17,1,1:1",bid,&r)==-1);   // no factors
     assert(fpw_parse("9fe60a212cff9b9a3656ab63d4f882e5,zero_i32,@0xa17,1,0",bid,&r)==-1);   // the word kinds keep their alignment
+    // A load_f32 row is its first factor on a loading screen without a frame limit and its second otherwise, 0 included, whatever the frame rate. No other writer takes it
+    assert(fpw_parse("9fe60a212cff9b9a3656ab63d4f882e5,load_f32,%0x4,1,0:1",bid,&r)==1);
+    memset(mem+0xa20,0x5a,12);oldw=writes32;
+    assert(!fpw_apply_context_storage(&r,base,base+0xa20,60,.02,.02,read_guest,write_guest,write_guest16,write_guest64) && writes32==oldw);
+    assert(fpw_apply_loads(&r,base,base+0xa20,0,read_guest,write_guest)==1 && val(0xa24)==1);
+    assert(fpw_apply_loads(&r,base,base+0xa20,1,read_guest,write_guest)==1 && val(0xa24)==0);
+    assert(fpw_apply_loads(&r,base,base+0xa20,1,read_guest,write_guest)==0);   // already there: no write
+    assert(mem[0xa23]==0x5a && mem[0xa28]==0x5a);
+    assert(fpw_apply_loads(&r,base,0,1,read_guest,write_guest)==0);   // no code plan, so no word of its own
+    assert(fpw_parse("9fe60a212cff9b9a3656ab63d4f882e5,load_f32,%0x4,1,0:0",bid,&r)==-1);   // play keeps a wait
     // One atomic pair publishes coherent ratio/seconds without touching its
     // neighbors. A fast elapsed sample must not be floored to the chosen cap.
     const char *pair = "9fe60a212cff9b9a3656ab63d4f882e5,time_step_pair_f32,%0x0,1,60:0.066666667";

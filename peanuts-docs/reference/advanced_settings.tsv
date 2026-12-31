@@ -110,6 +110,7 @@ DM_DRS_FLOOR_ROWS	developer	Graphics			text			both
 DM_DYNAMIC_RESOLUTION	developer	Game			text			both						
 DM_EOS_STANDIN	developer	Game			text			both						
 DM_FASTBOOT	developer	Game			text			both						
+DM_FAST_LOADS	developer	Performance		a game with heavy 3D scenes stays long on its loading screens (not for simple 2D games)	text			both						
 DM_FD_LOG	developer	Diagnostics			text			both						
 DM_FG_ENGINE	developer	Performance			text			both						
 DM_FG_MODE	developer	Performance			text			both						
