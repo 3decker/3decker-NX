@@ -1,0 +1,21 @@
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 43690365 (delusional-png, GPL-3.0-only). Not run in this app yet.
+title_id	0100CD301354E000
+program_id	0100CD301354E000
+name	Sam & Max Save the World
+app_category	public.app-category.action-games
+screen_mode	default
+pad_layout	full
+build	v0	1.0.0	main=4fbe0b4d08d5393439d64ac494d0f0c9
+build	v851968	2.2.0	main=38c26ff16b0a719e3ab55f0ae4b1e4bb
+package	v851968
+shader_versions	v0 v851968
+modules	main sdk
+romfs_marker	SM1_nx_Boot_compressed.ttarch2
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x2000000
+address_space	39
+shader_groups	/Shader/=shaders
+shader_note	Sam & Max Save the World shaders (custom)

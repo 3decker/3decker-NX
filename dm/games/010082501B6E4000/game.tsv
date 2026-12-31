@@ -1,0 +1,39 @@
+# Star Wars: Dark Forces Remaster (010082501B6E4000), SDK 16.2.6
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 5ffb4abc (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	010082501B6E4000
+program_id	010082501B6E4000
+
+# ---- App ----
+name	Star Wars: Dark Forces Remaster
+
+# ---- Versions ----
+build	v131072	1.0.4	main=2540e3f2af08139b0cb159d990ab41c7	subsdk2=bce6101a72fa2200cc078a8e48921c41	subsdk3=220d36873cbb6d5dc39a9a37127ea80d	sdk=a5cb2175cad2ca2afdd4c13577dbd079
+package	v131072
+shader_versions	v131072
+
+# ---- Files ----
+# not loaded, main takes nothing from them the host does not supply: subsdk0 (NintendoSDK_Vulkan), subsdk1 (NintendoSDK_OpenGL)
+modules	main subsdk2 subsdk3 sdk
+romfs_marker	DarkEX.kpf
+zip_store	.kpf:.mp4:.png
+
+# ---- Memory ----
+# guess: main sets a heap of at most the pool − 64 MB − 233 MB of bss (counted as used memory): a 3072 MB heap region
+mem_reserve	0xf0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon
+sys_resource	0x0
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Graphics ----
+# Confirmed KEX Engine depth mode on device (near=0).
+depth_mode	zero
+
+# ---- Shader split ----
+shader_groups	/movies/=movies /lfd/=lfd /localized/=localized
+shader_note	Star Wars: Dark Forces Remaster shaders

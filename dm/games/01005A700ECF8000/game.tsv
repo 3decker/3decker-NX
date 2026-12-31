@@ -1,0 +1,43 @@
+# Provisional game profile of Sunless Sea: Zubmariner Edition (Switch, update v131072 = 1.0.0.6), Unity 2018.4.16f1 IL2CPP with FMOD, SDK 9.4.1, NVN.
+# Made from a survey of the game files (scripts/build_ipa_from_nsp.py); run on a OnePlus 13s on Turnip: README.md
+# ---- Identity ----
+# 3DECKER-NX: profile of davdxpx/peanuts-kits cd7bbbea (boomerkuigi, GPL-3.0-only). Not run in this app yet.
+title_id	01005A700ECF8000
+program_id	01005A700ECF8000
+
+# ---- App ----
+name	Sunless Sea: Zubmariner Edition
+ipa	SunlessSea.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v131072	1.0.0.6	main=4489b63f8f7faa49a20f0eba38215715	subsdk0=fbb0b46fb4fdbf4be47b76f2285f53ed	sdk=290c9a04234847a176aa1c375c16af99
+package	v131072
+shader_versions	v131072
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	Data/globalgamemanagers
+zip_store	.assets:.dat:.resource:.ress
+
+# ---- Memory ----
+# The survey's values; the alias region was mapped up to +3.21 GB in 11 minutes (OnePlus 13s, 2026-12-31). The NPDM declares 32 MB of system resource and main sets a heap: a 5 GB block with a large alias region. The Unity 2018 profiles with a
+# system resource (Raging Loop, FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition, Monster Sanctuary with this very sdk and subsdk0) run with these four values
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 32 MB of system resource
+sys_resource	0x2000000
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Frame pacing ----
+# Memory pools given back on a worker thread. With sync, 63 of 210 long frames in play spent 12 ms or more in the give-back (median frame 29 ms;
+# OnePlus 13s, Turnip T30, 2026-12-31, kit 1.0.0). With async none did: 7 long frames a minute in play instead of 17
+pool_giveback	async
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Sunless Sea shaders

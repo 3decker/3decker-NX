@@ -1,0 +1,35 @@
+# Game profile of Peglin (Switch, update 2.0.12 = v851968)
+# Unity 2022.3.60f1 (IL2CPP), SDK 19.3.9, NVN; subsdk0 is NintendoSDK_movie.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 9b598b85 (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	01000A101E9DA000
+program_id	01000A101E9DA000
+
+# ---- App ----
+name	Peglin
+
+# ---- Versions ----
+build	v851968	2.0.12	main=df6e27b7d33f7693b6aea0465a5ad89b	subsdk0=e2970aa61f198ea32fbb247932d90406	sdk=d83a56a5558798414c78ec722867a7da
+package	v851968
+shader_versions	v851968
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/aa/Switch/defaultlocalgroup_scenes_all_24a409c1668109d2e2f47587b55eac23.bundle
+zip_store	.assets:.bundle:.dat:.resource:.ress
+
+# ---- Memory ----
+# the NPDM declares 16 MB of system resource (virtual address memory) and main sets a heap: a 5 GB block with a large alias region
+mem_reserve	0x140000000
+mem_alias	0x118000000
+# the NPDM declares 16 MB of system resource
+sys_resource	0x1000000
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Shader split ----
+depth_mode	zero
+shader_groups	/Data/=data
+shader_note	Peglin 2.0.12 (v851968) Unity 2022.3.60f1 shaders

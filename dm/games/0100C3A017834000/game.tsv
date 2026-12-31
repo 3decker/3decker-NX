@@ -1,0 +1,32 @@
+# Game profile of Prodeus (Switch, update v196608 / 1.0.0.9 over base v0), Unity 2020.3.27f1 IL2CPP with FMOD and Addressables, SDK 13.3.5, NVN.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 5c036cfb (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100C3A017834000
+program_id	0100C3A017834000
+name	Prodeus
+
+# ---- Versions ----
+build	v196608	1.0.0.9	main=33dafa23579cd575d21d02628ff5862b	subsdk0=d0f13015e5badf2243d60a2bc9b978dd	sdk=3644a6760469451cabc99f00c540acc2
+package	v196608
+shader_versions	v196608
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	Data/globalgamemanagers
+zip_store	.assets:.bundle:.dat:.jpg:.ogg:.png:.resource:.ress:.wav
+
+# ---- Memory ----
+# NPDM declares 16 MB system resource and 39-bit address space; mem_used computed from rewritten modules via profile_guess.mem_used() (main 72.59 MiB, subsdk0 7.08 MiB, sdk 14.31 MiB).
+sys_resource	0x1000000
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+mem_used	0x6400000
+address_space	39
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Prodeus shaders
+depth_mode	zero

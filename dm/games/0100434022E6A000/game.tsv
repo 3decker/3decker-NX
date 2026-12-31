@@ -1,0 +1,38 @@
+# Game profile for Mouthwashing (0100434022E6A000)
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 528c5ddd (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100434022E6A000
+program_id	0100434022E6A000
+
+# ---- App ----
+name	Mouthwashing
+
+# ---- Versions ----
+build	v131072	1.0.3416.20.134	main=6349470474f59808499b7a1a90d672d6	subsdk0=1e59dde5383b9cfb60f3e67e92add78b	sdk=a5813da32d12ef17099152ca79c9b24d
+package	v131072
+shader_versions	v131072
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	Data/resources.assets
+zip_store	.assets:.bank:.dat:.png:.resource:.ress
+
+# ---- Memory ----
+# guess: the NPDM declares 16 MB of system resource (virtual address memory) and main never sets a heap: a 5 GB block with a 4.375 GB alias region, where the game maps its memory itself
+mem_reserve	0x140000000
+# guess
+mem_alias	0x118000000
+# the NPDM declares 16 MB of system resource
+sys_resource	0x1000000
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Graphics ----
+# standard across Unity 6000.x kits; confirm [dm] [nvn] depth mode near=0 on first boot
+depth_mode	zero
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Mouthwashing shaders

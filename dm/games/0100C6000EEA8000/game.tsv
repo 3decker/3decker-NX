@@ -1,0 +1,36 @@
+# Game profile of Warhammer 40,000: Mechanicus (Switch, update 1.4.4 = v262144 over the base game), Unity 2017.4.30f1 IL2CPP / NVN / FMOD, SDK 8.3.3.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits fc05b634 (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100C6000EEA8000
+program_id	0100C6000EEA8000
+
+# ---- App ----
+name	Warhammer 40,000: Mechanicus
+
+# ---- Versions ----
+build	v262144	1.4.4	main=c37722471fd62741bbe19b1a1c4995bf	subsdk0=87a23da43d5578d6bbfe9051522bc961	sdk=b540b7722bf411f8d8a41e6c1457b73a
+package	v262144
+shader_versions	v262144
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/Anims_Perso.bank
+zip_store	.assets:.bank:.dat:.mp4:.ress
+
+# ---- Memory ----
+# main sets a heap of at most the pool - 64 MB: a 3328 MB heap region
+mem_reserve	0x100000000
+mem_alias	0x10000000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon
+sys_resource	0x0
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+# rewritten main + subsdk0 + sdk image footprint (profile_guess.mem_used)
+mem_used	0x7c00000
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Warhammer 40,000: Mechanicus shaders
+depth_mode	zero

@@ -1,0 +1,1266 @@
+# kind: evidence  BZZZT shaders (Unity Shader / GLSLC in RomFS + main) → control section + code area keys (dm/gfx/tools/shader_split.py)
+# column 5 records where each key first appears; no PC shader pairing supplied
+package	index	stage	dm_ctl_sha16	source
+vs_data.bin	0	vertex	3ea6f962e0a3d9e4	/Data/Resources/unity default resources#GUI/Text Shader#var19.3
+ps_data.bin	0	pixel	5405484cb9dbb659	/Data/Resources/unity default resources#GUI/Text Shader#var19.3
+vs_data.bin	1	vertex	98642889dd1162ab	/Data/Resources/unity default resources#GUI/Text Shader#var19.4
+ps_data.bin	1	pixel	f9168c52f0c69e23	/Data/Resources/unity default resources#GUI/Text Shader#var19.4
+ps_data.bin	2	pixel	2d2797511c7ddc9e	/Data/Resources/unity default resources#GUI/Text Shader#var19.5
+vs_data.bin	2	vertex	56ba0662a02aa531	/Data/Resources/unity default resources#GUI/Text Shader#var19.5
+vs_data.bin	3	vertex	53770c9b48102655	/Data/Resources/unity default resources#GUI/Text Shader#var19.6
+ps_data.bin	3	pixel	d47b6946583f1c1a	/Data/Resources/unity default resources#GUI/Text Shader#var19.6
+ps_data.bin	4	pixel	aca67c5fafc34884	/Data/Resources/unity default resources#Hidden/FrameDebuggerRenderTargetDisplay#var19.1
+vs_data.bin	4	vertex	f0649d5dff868fb6	/Data/Resources/unity default resources#Hidden/FrameDebuggerRenderTargetDisplay#var19.1
+vs_data.bin	5	vertex	aa31eb3c48d706a0	/Data/Resources/unity default resources#Hidden/FrameDebuggerRenderTargetDisplay#var19.2
+ps_data.bin	5	pixel	b8ed8125f6c35fba	/Data/Resources/unity default resources#Hidden/FrameDebuggerRenderTargetDisplay#var19.2
+ps_data.bin	6	pixel	655415d39081de65	/Data/Resources/unity default resources#Hidden/FrameDebuggerRenderTargetDisplay#var19.3
+vs_data.bin	6	vertex	efa55953713d6b6a	/Data/Resources/unity default resources#Hidden/FrameDebuggerRenderTargetDisplay#var19.3
+ps_data.bin	7	pixel	56bfd9fed6a15211	/Data/Resources/unity default resources#Hidden/Internal-Colored#var19.3
+vs_data.bin	7	vertex	cea1ffa02b92af4e	/Data/Resources/unity default resources#Hidden/Internal-Colored#var19.3
+vs_data.bin	8	vertex	0333093af1aac621	/Data/Resources/unity default resources#Hidden/Internal-Colored#var19.4
+ps_data.bin	8	pixel	e62be5d79325aa58	/Data/Resources/unity default resources#Hidden/Internal-Colored#var19.4
+vs_data.bin	9	vertex	4b0155b56d46fe66	/Data/Resources/unity default resources#Hidden/Internal-Colored#var19.5
+ps_data.bin	9	pixel	fc14499a6798cd9c	/Data/Resources/unity default resources#Hidden/Internal-Colored#var19.5
+vs_data.bin	10	vertex	cb65d92deea358e2	/Data/Resources/unity default resources#Hidden/Internal-Colored#var19.6
+ps_data.bin	10	pixel	fd9a841d4d84be2e	/Data/Resources/unity default resources#Hidden/Internal-Colored#var19.6
+ps_data.bin	11	pixel	16fba254570618a7	/Data/Resources/unity default resources#Hidden/Internal-Loading#var19.3
+vs_data.bin	11	vertex	e3cbc2b3ad50064f	/Data/Resources/unity default resources#Hidden/Internal-Loading#var19.3
+vs_data.bin	12	vertex	0646d42cbd4f5b0a	/Data/Resources/unity default resources#Hidden/Internal-Loading#var19.4
+ps_data.bin	12	pixel	4791e50a0912611d	/Data/Resources/unity default resources#Hidden/Internal-Loading#var19.4
+vs_data.bin	13	vertex	eb3191a90f14b797	/Data/Resources/unity default resources#Hidden/Internal-Loading#var19.5
+ps_data.bin	13	pixel	fcd19b7f5c70c4d8	/Data/Resources/unity default resources#Hidden/Internal-Loading#var19.5
+vs_data.bin	14	vertex	5c15910a7b2afdc6	/Data/Resources/unity default resources#Hidden/Internal-Loading#var19.6
+ps_data.bin	14	pixel	fbaa5e36e0b6fc23	/Data/Resources/unity default resources#Hidden/Internal-Loading#var19.6
+vs_data.bin	15	vertex	5d0e5c28d86b038e	/Data/Resources/unity default resources#Hidden/InternalClear#var19.10
+ps_data.bin	15	pixel	69a3c5de29bfc66c	/Data/Resources/unity default resources#Hidden/InternalClear#var19.10
+vs_data.bin	16	vertex	6143c3b5a275c553	/Data/Resources/unity default resources#Hidden/InternalClear#var19.11
+ps_data.bin	16	pixel	6a4bac1bc2a8d71f	/Data/Resources/unity default resources#Hidden/InternalClear#var19.11
+vs_data.bin	17	vertex	11a097834f135204	/Data/Resources/unity default resources#Hidden/InternalClear#var19.12
+ps_data.bin	17	pixel	68b0134e55f1fe31	/Data/Resources/unity default resources#Hidden/InternalClear#var19.12
+vs_data.bin	18	vertex	730d58eb9d7c562c	/Data/Resources/unity default resources#Hidden/InternalClear#var19.13
+ps_data.bin	18	pixel	857ad48130d2c0dc	/Data/Resources/unity default resources#Hidden/InternalClear#var19.13
+vs_data.bin	19	vertex	32be439163116624	/Data/Resources/unity default resources#Hidden/InternalClear#var19.14
+ps_data.bin	19	pixel	b7ee014550d23a0f	/Data/Resources/unity default resources#Hidden/InternalClear#var19.14
+vs_data.bin	20	vertex	ba4519fd0bac5cbe	/Data/Resources/unity default resources#Hidden/InternalClear#var19.15
+ps_data.bin	20	pixel	da7a0c4a94d95f10	/Data/Resources/unity default resources#Hidden/InternalClear#var19.15
+vs_data.bin	21	vertex	09adf26cb1466175	/Data/Resources/unity default resources#Hidden/InternalClear#var19.16
+ps_data.bin	21	pixel	2abf66bae200ae62	/Data/Resources/unity default resources#Hidden/InternalClear#var19.16
+vs_data.bin	22	vertex	88bd12e76c8d0dde	/Data/Resources/unity default resources#Hidden/InternalClear#var19.17
+ps_data.bin	22	pixel	8d7dd5fd1bd4477c	/Data/Resources/unity default resources#Hidden/InternalClear#var19.17
+ps_data.bin	23	pixel	286bb346227e044c	/Data/Resources/unity default resources#Hidden/InternalClear#var19.18
+vs_data.bin	23	vertex	e1928e1d574b3387	/Data/Resources/unity default resources#Hidden/InternalClear#var19.18
+ps_data.bin	24	pixel	8ccc927daf1e2ddb	/Data/Resources/unity default resources#Hidden/InternalClear#var19.19
+vs_data.bin	24	vertex	f709d87197a8c057	/Data/Resources/unity default resources#Hidden/InternalClear#var19.19
+vs_data.bin	25	vertex	a994675d85616d31	/Data/Resources/unity default resources#Hidden/InternalClear#var19.20
+ps_data.bin	25	pixel	db9d5bb0878f0c79	/Data/Resources/unity default resources#Hidden/InternalClear#var19.20
+vs_data.bin	26	vertex	359d5017fd5715f5	/Data/Resources/unity default resources#Hidden/InternalClear#var19.21
+ps_data.bin	26	pixel	8d597ca18be4d9ff	/Data/Resources/unity default resources#Hidden/InternalClear#var19.21
+ps_data.bin	27	pixel	48b80a62deaf7bf8	/Data/Resources/unity default resources#Hidden/InternalClear#var19.22
+vs_data.bin	27	vertex	739c3fd14f4b2c12	/Data/Resources/unity default resources#Hidden/InternalClear#var19.22
+ps_data.bin	28	pixel	29b9709cd1bdcb3e	/Data/Resources/unity default resources#Hidden/InternalClear#var19.23
+vs_data.bin	28	vertex	c4db8e0f26d6cc87	/Data/Resources/unity default resources#Hidden/InternalClear#var19.23
+ps_data.bin	29	pixel	18c52fbb85a6b30e	/Data/Resources/unity default resources#Hidden/InternalClear#var19.24
+vs_data.bin	29	vertex	e95b68f61cb3595b	/Data/Resources/unity default resources#Hidden/InternalClear#var19.24
+ps_data.bin	30	pixel	6aea9ceba9278277	/Data/Resources/unity default resources#Hidden/InternalClear#var19.25
+vs_data.bin	30	vertex	ec2cdc9523395c5d	/Data/Resources/unity default resources#Hidden/InternalClear#var19.25
+vs_data.bin	31	vertex	792f2b014cc3353b	/Data/Resources/unity default resources#Hidden/InternalClear#var19.26
+ps_data.bin	31	pixel	d5b2b269bed17bfe	/Data/Resources/unity default resources#Hidden/InternalClear#var19.26
+vs_data.bin	32	vertex	b0da7626811e7f10	/Data/Resources/unity default resources#Hidden/InternalClear#var19.27
+ps_data.bin	32	pixel	bba091c46af581e5	/Data/Resources/unity default resources#Hidden/InternalClear#var19.27
+ps_data.bin	33	pixel	44e722f5c70ff4d7	/Data/Resources/unity default resources#Hidden/InternalClear#var19.28
+vs_data.bin	33	vertex	613b8694b07b0307	/Data/Resources/unity default resources#Hidden/InternalClear#var19.28
+vs_data.bin	34	vertex	916c88d5bdfbd8bb	/Data/Resources/unity default resources#Hidden/InternalClear#var19.29
+ps_data.bin	34	pixel	e65b2bdcb7e8b684	/Data/Resources/unity default resources#Hidden/InternalClear#var19.29
+vs_data.bin	35	vertex	3e30533856776bd7	/Data/Resources/unity default resources#Hidden/InternalClear#var19.3
+ps_data.bin	35	pixel	dd27d6ea9b8297fe	/Data/Resources/unity default resources#Hidden/InternalClear#var19.3
+ps_data.bin	36	pixel	58d5aefb91775f56	/Data/Resources/unity default resources#Hidden/InternalClear#var19.30
+vs_data.bin	36	vertex	8a34918a8843aa1a	/Data/Resources/unity default resources#Hidden/InternalClear#var19.30
+vs_data.bin	37	vertex	73357d621e122d6c	/Data/Resources/unity default resources#Hidden/InternalClear#var19.31
+ps_data.bin	37	pixel	de06763cf7c51d88	/Data/Resources/unity default resources#Hidden/InternalClear#var19.31
+vs_data.bin	38	vertex	6041623c6e05b9db	/Data/Resources/unity default resources#Hidden/InternalClear#var19.32
+ps_data.bin	38	pixel	abbad0f86edaeef9	/Data/Resources/unity default resources#Hidden/InternalClear#var19.32
+ps_data.bin	39	pixel	37bff7a1058042c9	/Data/Resources/unity default resources#Hidden/InternalClear#var19.33
+vs_data.bin	39	vertex	9c9e378c9a19c926	/Data/Resources/unity default resources#Hidden/InternalClear#var19.33
+vs_data.bin	40	vertex	13458398403409bf	/Data/Resources/unity default resources#Hidden/InternalClear#var19.34
+ps_data.bin	40	pixel	d94dfc2dd2a13a21	/Data/Resources/unity default resources#Hidden/InternalClear#var19.34
+ps_data.bin	41	pixel	0413987c2607f7ef	/Data/Resources/unity default resources#Hidden/InternalClear#var19.4
+vs_data.bin	41	vertex	e8ab89eca0c23f52	/Data/Resources/unity default resources#Hidden/InternalClear#var19.4
+ps_data.bin	42	pixel	817d7cf521ef9b7d	/Data/Resources/unity default resources#Hidden/InternalClear#var19.5
+vs_data.bin	42	vertex	c4763a88cc8645cf	/Data/Resources/unity default resources#Hidden/InternalClear#var19.5
+ps_data.bin	43	pixel	919d3d1c4d33e1c6	/Data/Resources/unity default resources#Hidden/InternalClear#var19.6
+vs_data.bin	43	vertex	fb74c125a1d915ba	/Data/Resources/unity default resources#Hidden/InternalClear#var19.6
+ps_data.bin	44	pixel	737f846daec7386a	/Data/Resources/unity default resources#Hidden/InternalClear#var19.7
+vs_data.bin	44	vertex	dd1dcfcb1e7a6bf1	/Data/Resources/unity default resources#Hidden/InternalClear#var19.7
+ps_data.bin	45	pixel	067bb7fcc127a41e	/Data/Resources/unity default resources#Hidden/InternalClear#var19.8
+vs_data.bin	45	vertex	b069a76ebda1cdcb	/Data/Resources/unity default resources#Hidden/InternalClear#var19.8
+ps_data.bin	46	pixel	8aefb65c776ebf0f	/Data/Resources/unity default resources#Hidden/InternalClear#var19.9
+vs_data.bin	46	vertex	bf00056fbb3cc9aa	/Data/Resources/unity default resources#Hidden/InternalClear#var19.9
+ps_data.bin	47	pixel	1cec0b59cb2f5978	/Data/Resources/unity default resources#Hidden/InternalErrorShader#var19.3
+vs_data.bin	47	vertex	c729c8b87e3ea485	/Data/Resources/unity default resources#Hidden/InternalErrorShader#var19.3
+ps_data.bin	48	pixel	3dd80412ae138fbc	/Data/Resources/unity default resources#Hidden/InternalErrorShader#var19.4
+vs_data.bin	48	vertex	f429e35b6f3d60b8	/Data/Resources/unity default resources#Hidden/InternalErrorShader#var19.4
+ps_data.bin	49	pixel	a6dba14352363908	/Data/Resources/unity default resources#Hidden/InternalErrorShader#var19.5
+vs_data.bin	49	vertex	c69a4bcc2291dd56	/Data/Resources/unity default resources#Hidden/InternalErrorShader#var19.5
+vs_data.bin	50	vertex	3c5f891dd72a833a	/Data/Resources/unity default resources#Hidden/InternalErrorShader#var19.6
+ps_data.bin	50	pixel	75ea27ca9132e21f	/Data/Resources/unity default resources#Hidden/InternalErrorShader#var19.6
+cs_data.bin	0	compute	1ff47a1be8517c40	/Data/Resources/unity default resources#Internal-BlendShape#main.0
+cs_data.bin	1	compute	4834bbf5b1f1a4f5	/Data/Resources/unity default resources#Internal-BlendShape#main.0
+cs_data.bin	2	compute	4ee3369f5ffb02f0	/Data/Resources/unity default resources#Internal-BlendShape#main.0
+cs_data.bin	3	compute	561a9025971ce518	/Data/Resources/unity default resources#Internal-BlendShape#main.0
+cs_data.bin	4	compute	93cba607fc3a5495	/Data/Resources/unity default resources#Internal-BlendShape#main.0
+cs_data.bin	5	compute	d50be1885dd1635e	/Data/Resources/unity default resources#Internal-BlendShape#main.0
+cs_data.bin	6	compute	0682782f64ba10b7	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	7	compute	0c484845783e9592	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	8	compute	186ac5594ee12549	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	9	compute	1ad37e4e031668a6	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	10	compute	1f1fc2dec063ae67	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	11	compute	27facbaacd47d58d	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	12	compute	32fdfcb71e663ebf	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	13	compute	3bc3079300a73ac2	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	14	compute	3c0c16d5efe74538	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	15	compute	4237dede4278927f	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	16	compute	4317537b74888ded	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	17	compute	4db16d2739973836	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	18	compute	512a31c3f4687a40	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	19	compute	5f130d5c373d11ab	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	20	compute	6083d70ecf7a269b	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	21	compute	67301fa4e81a7913	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	22	compute	6dcf33ad07108c06	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	23	compute	75fc2acc91414349	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	24	compute	7b0147f3cd3cfb18	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	25	compute	86c0f0251798138f	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	26	compute	896b9ba7367b8f08	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	27	compute	8d0d7a65098c851b	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	28	compute	b2314b69b48522d4	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	29	compute	bad6621f9045da81	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	30	compute	cb2b5c5341fc0161	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	31	compute	d48fd811c52959c3	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	32	compute	d8c6cc3a735f47eb	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	33	compute	db84b792218d0450	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	34	compute	e38f41b5e3cecbd2	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	35	compute	eaf618467603f288	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	36	compute	fd62890863e2c251	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	37	compute	fde0f6bba46755df	/Data/Resources/unity default resources#Internal-Skinning#main.0
+cs_data.bin	38	compute	814fd9314a1fb010	/Data/Resources/unity default resources#Internal-VT-TranslationTableReplace#ReplaceTranslationTable.0
+cs_data.bin	39	compute	0aa49e37e3542cb6	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	40	compute	0b0f5f717727c7d3	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	41	compute	16fe98afe7b6bbd1	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	42	compute	1bc63d86290c21aa	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	43	compute	25e7cf40ef56229c	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	44	compute	2691fee937a7a591	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	45	compute	26d2b6d460df2cf9	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	46	compute	39774ebc06a50b9b	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	47	compute	4971dc491a14a589	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	48	compute	4e6152f99f756c57	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	49	compute	7f772fed275d9c31	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	50	compute	7fca6c3e55d82372	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	51	compute	a79fe6d8542e7277	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	52	compute	b3e69a14f374209c	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	53	compute	b76dea19a82ee4ab	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+cs_data.bin	54	compute	ee3d650fb0e6b7b0	/Data/Resources/unity default resources#Internal-VT-TranslationTableUpsample#Main.0
+vs_data.bin	51	vertex	555ff31b6303d91b	/Data/Resources/unity_builtin_extra#Hidden/BlitCopy#var19.1
+ps_data.bin	51	pixel	f6ee9318f6b303fb	/Data/Resources/unity_builtin_extra#Hidden/BlitCopy#var19.1
+ps_data.bin	52	pixel	7654f06c06af271d	/Data/Resources/unity_builtin_extra#Hidden/BlitCopyDepth#var19.1
+vs_data.bin	52	vertex	c6c10c0c318d3da6	/Data/Resources/unity_builtin_extra#Hidden/BlitCopyDepth#var19.1
+vs_data.bin	53	vertex	0993003debefe127	/Data/Resources/unity_builtin_extra#Hidden/BlitCopyHDRTonemap#var19.1
+ps_data.bin	53	pixel	f5df31f25e4fdc34	/Data/Resources/unity_builtin_extra#Hidden/BlitCopyHDRTonemap#var19.1
+ps_data.bin	54	pixel	2eb36e8a9b1e6cb6	/Data/Resources/unity_builtin_extra#Hidden/BlitCopyWithDepth#var19.1
+vs_data.bin	54	vertex	a33cacd5527c7f64	/Data/Resources/unity_builtin_extra#Hidden/BlitCopyWithDepth#var19.1
+vs_data.bin	55	vertex	3f9b5b3bb3a52f34	/Data/Resources/unity_builtin_extra#Hidden/BlitToDepth#var19.1
+ps_data.bin	55	pixel	510cc0d690bedc43	/Data/Resources/unity_builtin_extra#Hidden/BlitToDepth#var19.1
+vs_data.bin	56	vertex	da502967ca59179b	/Data/Resources/unity_builtin_extra#Hidden/BlitToDepth_MSAA#var19.1
+ps_data.bin	56	pixel	f3cee504e9695d86	/Data/Resources/unity_builtin_extra#Hidden/BlitToDepth_MSAA#var19.1
+vs_data.bin	57	vertex	4b004401534b59c2	/Data/Resources/unity_builtin_extra#Hidden/Compositing#var19.1
+ps_data.bin	57	pixel	d3b03cf55b6b410f	/Data/Resources/unity_builtin_extra#Hidden/Compositing#var19.1
+ps_data.bin	58	pixel	4733b1fc26269b4b	/Data/Resources/unity_builtin_extra#Hidden/ConvertTexture#var19.1
+vs_data.bin	58	vertex	9db5e807a0378c1d	/Data/Resources/unity_builtin_extra#Hidden/ConvertTexture#var19.1
+vs_data.bin	59	vertex	31baebe45fc5daa7	/Data/Resources/unity_builtin_extra#Hidden/Internal-CombineDepthNormals#var19.1
+ps_data.bin	59	pixel	9d0363fdcbe4a923	/Data/Resources/unity_builtin_extra#Hidden/Internal-CombineDepthNormals#var19.1
+vs_data.bin	60	vertex	ae9e401e1a3c2c8d	/Data/Resources/unity_builtin_extra#Hidden/Internal-CubemapToEquirect#var19.1
+ps_data.bin	60	pixel	eb083de8b2723ae5	/Data/Resources/unity_builtin_extra#Hidden/Internal-CubemapToEquirect#var19.1
+ps_data.bin	61	pixel	7983f4f098465e2f	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredReflections#var19.1
+vs_data.bin	61	vertex	e5e4d02f524e4e0d	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredReflections#var19.1
+vs_data.bin	62	vertex	6ea587fa4183610d	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredReflections#var19.3
+ps_data.bin	62	pixel	db256528fbcc42ef	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredReflections#var19.3
+vs_data.bin	63	vertex	3cc9c5a13934cf3f	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredReflections#var19.4
+ps_data.bin	63	pixel	7722085d065d0cff	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredReflections#var19.4
+ps_data.bin	64	pixel	0293030d779bea18	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.11
+vs_data.bin	64	vertex	0c1cd08a58631aad	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.11
+vs_data.bin	65	vertex	3f61e1c671d9c0e6	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.12
+ps_data.bin	65	pixel	52434d0e853ba132	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.12
+vs_data.bin	66	vertex	9c67f7dad5465557	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.13
+ps_data.bin	66	pixel	cd8dd3fe8e8a2f34	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.13
+ps_data.bin	67	pixel	86273a580d74f3d5	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.14
+vs_data.bin	67	vertex	c4f9ec34a27e0e9c	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.14
+vs_data.bin	68	vertex	07535cb20b5beea1	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.15
+ps_data.bin	68	pixel	8cd300f233d79e9d	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.15
+vs_data.bin	69	vertex	22d1cc37cbddc472	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.16
+ps_data.bin	69	pixel	63eb5ae2f55ac43a	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.16
+vs_data.bin	70	vertex	076e0244ee263680	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.17
+ps_data.bin	70	pixel	c8a82332dcdba3cf	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.17
+ps_data.bin	71	pixel	630a44c7d0c96a15	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.18
+vs_data.bin	71	vertex	eb6b298ea94c0cce	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.18
+vs_data.bin	72	vertex	0eb2023dd51f1a12	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.19
+ps_data.bin	72	pixel	108b9812a18b161d	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.19
+ps_data.bin	73	pixel	0478a854050d4937	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.20
+vs_data.bin	73	vertex	29a54666f4b43c86	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.20
+vs_data.bin	74	vertex	090f8d6c6cf10bc8	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.21
+ps_data.bin	74	pixel	09145735c3e0f8d9	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.21
+vs_data.bin	75	vertex	3fc65ad122b9b0cd	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.22
+ps_data.bin	75	pixel	b8e66681f67f3be8	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.22
+vs_data.bin	76	vertex	26c5c01c2c51a48a	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.23
+ps_data.bin	76	pixel	2ba7f08b4c8b8e99	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.23
+vs_data.bin	77	vertex	2e265eddef60e6a7	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.24
+ps_data.bin	77	pixel	360f7360505394d6	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.24
+vs_data.bin	78	vertex	49ef68c177b5004f	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.25
+ps_data.bin	78	pixel	f906bd2af03f45dd	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.25
+vs_data.bin	79	vertex	4b25465f00e93f01	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.26
+ps_data.bin	79	pixel	79fdd548c0bf728e	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.26
+ps_data.bin	80	pixel	41b7d6108a12884e	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.27
+vs_data.bin	80	vertex	9e9d7baa68c3728a	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.27
+ps_data.bin	81	pixel	21d8fb277bc50a17	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.28
+vs_data.bin	81	vertex	778cfba9771a1ea0	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.28
+vs_data.bin	82	vertex	24ee86ed1a693f70	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.29
+ps_data.bin	82	pixel	c21b0614ab31f7a0	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.29
+ps_data.bin	83	pixel	15bce9f05598ab46	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.30
+vs_data.bin	83	vertex	fc945adcc7f1c1b2	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.30
+ps_data.bin	84	pixel	506e994d8988a7f1	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.31
+vs_data.bin	84	vertex	74a7814cc90e71de	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.31
+vs_data.bin	85	vertex	83b229771e9905ad	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.32
+ps_data.bin	85	pixel	9d213088ab225451	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.32
+ps_data.bin	86	pixel	46a1a82fcb33ee65	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.33
+vs_data.bin	86	vertex	9ab7a5d2e7603dcf	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.33
+vs_data.bin	87	vertex	6661b6ce3b7c757c	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.34
+ps_data.bin	87	pixel	e7e8c091025a4ab5	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.34
+vs_data.bin	88	vertex	080794c48381606b	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.35
+ps_data.bin	88	pixel	1001f04825e2bfef	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.35
+ps_data.bin	89	pixel	1e328c37ae180b64	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.36
+vs_data.bin	89	vertex	c0f4bb2e33f71a07	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.36
+vs_data.bin	90	vertex	81c698264df29169	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.38
+ps_data.bin	90	pixel	8b2015c38d4e78b7	/Data/Resources/unity_builtin_extra#Hidden/Internal-DeferredShading#var19.38
+vs_data.bin	91	vertex	0523d129e8c7138d	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.1
+ps_data.bin	91	pixel	465fa616c8a736f9	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.1
+vs_data.bin	92	vertex	2598ad6eb7736af7	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.11
+ps_data.bin	92	pixel	e2e75d9e00ce1a4c	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.11
+ps_data.bin	93	pixel	a9e48b06361ed65f	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.12
+vs_data.bin	93	vertex	b8411861ccba9e8b	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.12
+vs_data.bin	94	vertex	5e59dc17cb55f665	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.14
+ps_data.bin	94	pixel	ababee786bf5ce92	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.14
+vs_data.bin	95	vertex	bc210b36a45ad171	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.15
+ps_data.bin	95	pixel	fa3f54f7e2ee4d29	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.15
+ps_data.bin	96	pixel	0ff542905dee13ee	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.17
+vs_data.bin	96	vertex	f69c9ae0607c2acb	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.17
+ps_data.bin	97	pixel	72dba40a67dfb216	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.3
+vs_data.bin	97	vertex	e1c9332ccb01b3be	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.3
+vs_data.bin	98	vertex	7cb83dd559946cdd	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.5
+ps_data.bin	98	pixel	acd327252737b4c0	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.5
+ps_data.bin	99	pixel	0d1684a0c068aa4e	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.7
+vs_data.bin	99	vertex	f71853f389ff6576	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.7
+ps_data.bin	100	pixel	2ecf2e353f5f2d09	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.9
+vs_data.bin	100	vertex	578080357c8658da	/Data/Resources/unity_builtin_extra#Hidden/Internal-DepthNormalsTexture#var19.9
+vs_data.bin	101	vertex	2bd8cd2c1f1102ba	/Data/Resources/unity_builtin_extra#Hidden/Internal-Flare#var19.1
+ps_data.bin	101	pixel	5bdf9d64a19fcec3	/Data/Resources/unity_builtin_extra#Hidden/Internal-Flare#var19.1
+ps_data.bin	102	pixel	15ec43a57fba6714	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUIRoundedRect#var19.1
+vs_data.bin	102	vertex	77b9a3ce86d70edf	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUIRoundedRect#var19.1
+ps_data.bin	103	pixel	0e1bdcaafa9d042d	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUIRoundedRect#var19.2
+vs_data.bin	103	vertex	b8e4c13e76034d7a	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUIRoundedRect#var19.2
+ps_data.bin	104	pixel	7e7a0ddb0e4228f8	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUIRoundedRectWithColorPerBorder#var19.1
+vs_data.bin	104	vertex	827422845ecff3ce	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUIRoundedRectWithColorPerBorder#var19.1
+ps_data.bin	105	pixel	3f4c773b393c216b	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUIRoundedRectWithColorPerBorder#var19.2
+vs_data.bin	105	vertex	5dcabd68015cccef	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUIRoundedRectWithColorPerBorder#var19.2
+ps_data.bin	106	pixel	d2858c6f12cd8763	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITexture#var19.1
+vs_data.bin	106	vertex	e32bda6ea3b1635d	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITexture#var19.1
+vs_data.bin	107	vertex	8f40f90de59f3da4	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITexture#var19.2
+ps_data.bin	107	pixel	94cb7ce0192d2ff9	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITexture#var19.2
+vs_data.bin	108	vertex	b2f944e348d1a314	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITextureBlit#var19.1
+ps_data.bin	108	pixel	e4613f0d918a52d0	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITextureBlit#var19.1
+vs_data.bin	109	vertex	77b7e41c80855dfc	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITextureBlit#var19.2
+ps_data.bin	109	pixel	ea13f52b9ce7eae2	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITextureBlit#var19.2
+ps_data.bin	110	pixel	619501ae5ce32810	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITextureClip#var19.1
+vs_data.bin	110	vertex	ad7e37be64bd7620	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITextureClip#var19.1
+vs_data.bin	111	vertex	8e5e3424123c9359	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITextureClip#var19.2
+ps_data.bin	111	pixel	d0870c8775e62e5e	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITextureClip#var19.2
+ps_data.bin	112	pixel	4de12767fb1ac344	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITextureClipText#var19.1
+vs_data.bin	112	vertex	d6898d81b71a25f8	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITextureClipText#var19.1
+ps_data.bin	113	pixel	1dc7f03f56e0aa99	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITextureClipText#var19.2
+vs_data.bin	113	vertex	e10623fc6d49b8fe	/Data/Resources/unity_builtin_extra#Hidden/Internal-GUITextureClipText#var19.2
+ps_data.bin	114	pixel	b1673da674304830	/Data/Resources/unity_builtin_extra#Hidden/Internal-Halo#var19.1
+vs_data.bin	114	vertex	dfeab60d4e29e79b	/Data/Resources/unity_builtin_extra#Hidden/Internal-Halo#var19.1
+ps_data.bin	115	pixel	78f1617ef971347c	/Data/Resources/unity_builtin_extra#Hidden/Internal-MotionVectors#var19.1
+vs_data.bin	115	vertex	dbcf669e65b8ab21	/Data/Resources/unity_builtin_extra#Hidden/Internal-MotionVectors#var19.1
+ps_data.bin	116	pixel	b3383cf64faf7304	/Data/Resources/unity_builtin_extra#Hidden/Internal-MotionVectors#var19.3
+vs_data.bin	116	vertex	b3be9f3cfe63f6c3	/Data/Resources/unity_builtin_extra#Hidden/Internal-MotionVectors#var19.3
+ps_data.bin	117	pixel	561d4d79d565cc6a	/Data/Resources/unity_builtin_extra#Hidden/Internal-MotionVectors#var19.4
+vs_data.bin	117	vertex	71c800cadcf621cc	/Data/Resources/unity_builtin_extra#Hidden/Internal-MotionVectors#var19.4
+ps_data.bin	118	pixel	1fc642037e552bd1	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.1
+vs_data.bin	118	vertex	cb469ff2deb83299	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.1
+ps_data.bin	119	pixel	54da322363bf83fd	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.11
+vs_data.bin	119	vertex	925cb69086cceab9	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.11
+ps_data.bin	120	pixel	5ba4822b246b924a	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.12
+vs_data.bin	120	vertex	e7367c35adb68910	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.12
+ps_data.bin	121	pixel	6f81b7d9db75d72f	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.13
+vs_data.bin	121	vertex	cf567bfac1af7747	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.13
+ps_data.bin	122	pixel	436dad452cbd9813	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.15
+vs_data.bin	122	vertex	e09121d22edd405b	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.15
+ps_data.bin	123	pixel	31ae133dbe92705d	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.17
+vs_data.bin	123	vertex	954b7c34ccc95ea0	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.17
+ps_data.bin	124	pixel	10b0f4bd0b308867	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.3
+vs_data.bin	124	vertex	bf0765a603c7cdc9	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.3
+vs_data.bin	125	vertex	550dcf8b1c63d57e	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.5
+ps_data.bin	125	pixel	55bf3d9f05a42cb2	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.5
+vs_data.bin	126	vertex	5fd795240eb26a08	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.7
+ps_data.bin	126	pixel	b59e157fd2eae792	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.7
+ps_data.bin	127	pixel	1414a7bbb26a9a63	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.9
+vs_data.bin	127	vertex	4ba1a0287de023ab	/Data/Resources/unity_builtin_extra#Hidden/Internal-ODSWorldTexture#var19.9
+vs_data.bin	128	vertex	f97e2908d0e2ff8a	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.11
+ps_data.bin	128	pixel	fd249a3a42ed86f5	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.11
+ps_data.bin	129	pixel	5b788c78fcc1730d	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.12
+vs_data.bin	129	vertex	84f5d16bdafad0ca	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.12
+ps_data.bin	130	pixel	1a1453cce970076f	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.13
+vs_data.bin	130	vertex	63d670c590ccb82d	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.13
+vs_data.bin	131	vertex	1f5e0f25ae8bb516	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.14
+ps_data.bin	131	pixel	7e74b5ffac2a935f	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.14
+ps_data.bin	132	pixel	2b4b9833fa91aa3f	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.15
+vs_data.bin	132	vertex	daee3dbc0a7e1f67	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.15
+vs_data.bin	133	vertex	99d876c0660a1773	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.16
+ps_data.bin	133	pixel	fbbaa61b7301a38c	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.16
+ps_data.bin	134	pixel	18227467c42bdb36	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.17
+vs_data.bin	134	vertex	5d149565d3415937	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.17
+vs_data.bin	135	vertex	efe6010381456326	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.18
+ps_data.bin	135	pixel	fe5c2ef5d1f6e24f	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.18
+ps_data.bin	136	pixel	35336395d4dcb1e2	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.19
+vs_data.bin	136	vertex	6ec8a54d6ae01e67	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.19
+ps_data.bin	137	pixel	0372e481ed2dcbcb	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.20
+vs_data.bin	137	vertex	9249c29250daf0bf	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.20
+ps_data.bin	138	pixel	a586ce4808856721	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.21
+vs_data.bin	138	vertex	ff1fd2d12e754b03	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.21
+ps_data.bin	139	pixel	25911da8b6400b0c	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.22
+vs_data.bin	139	vertex	5b7d8e20e5a8d3e7	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.22
+ps_data.bin	140	pixel	b726cfe4f0fce270	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.23
+vs_data.bin	140	vertex	d3d46e5c3e6113d7	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.23
+ps_data.bin	141	pixel	642ed50141c97214	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.24
+vs_data.bin	141	vertex	ce46db91553d1487	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.24
+ps_data.bin	142	pixel	97a6c42dcbded632	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.25
+vs_data.bin	142	vertex	ee5a93a1eab09a06	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.25
+vs_data.bin	143	vertex	5c4d3bd3be23fb77	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.26
+ps_data.bin	143	pixel	9d659bd69d486df2	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.26
+ps_data.bin	144	pixel	4ae21ee7962590d0	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.27
+vs_data.bin	144	vertex	bc472ae772e0ee73	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.27
+ps_data.bin	145	pixel	17b1f4bbc4ffdf72	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.28
+vs_data.bin	145	vertex	f95807c32e66225b	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.28
+vs_data.bin	146	vertex	584b0a037e00b593	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.29
+ps_data.bin	146	pixel	ea968ea447c84880	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.29
+vs_data.bin	147	vertex	9a4b4398fb5d8e89	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.30
+ps_data.bin	147	pixel	a1c822ab02ad837a	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.30
+vs_data.bin	148	vertex	59456e4d1efb2dda	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.31
+ps_data.bin	148	pixel	9bc35afccddc22b8	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.31
+ps_data.bin	149	pixel	222747d2e1644d73	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.32
+vs_data.bin	149	vertex	e3ddab9ea8e6a4a2	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.32
+vs_data.bin	150	vertex	626007062966823a	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.33
+ps_data.bin	150	pixel	929a745c799d66f9	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.33
+ps_data.bin	151	pixel	62f60b0ccf4c13b9	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.34
+vs_data.bin	151	vertex	98a50d7ac5562118	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.34
+ps_data.bin	152	pixel	8dc18b074518097c	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.35
+vs_data.bin	152	vertex	d47727cd4d9177fd	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.35
+vs_data.bin	153	vertex	9dbd95c73df68a90	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.36
+ps_data.bin	153	pixel	c5e323411421026f	/Data/Resources/unity_builtin_extra#Hidden/Internal-PrePassLighting#var19.36
+ps_data.bin	154	pixel	90c1f72dba080e97	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.10
+vs_data.bin	154	vertex	cc0df3b4c5cea959	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.10
+vs_data.bin	155	vertex	8f558371643cd734	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.11
+ps_data.bin	155	pixel	d951c6e35ea72d6a	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.11
+ps_data.bin	156	pixel	31e13b855f83687e	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.12
+vs_data.bin	156	vertex	77339eb119f0855a	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.12
+ps_data.bin	157	pixel	326a34a0a0bfb4a6	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.13
+vs_data.bin	157	vertex	fa330ebb230cd92b	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.13
+vs_data.bin	158	vertex	58022f61f2e70cec	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.17
+ps_data.bin	158	pixel	9441ed6125c4a84d	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.17
+vs_data.bin	159	vertex	8c2bbab69882e833	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.18
+ps_data.bin	159	pixel	be0c6b2b707d4b21	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.18
+ps_data.bin	160	pixel	672225f1fe3e53d9	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.19
+vs_data.bin	160	vertex	bd1ffd354d57e42c	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.19
+ps_data.bin	161	pixel	b914711a4d2a20e0	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.20
+vs_data.bin	161	vertex	c4008ebe1600e607	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.20
+ps_data.bin	162	pixel	7183337545ff5125	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.24
+vs_data.bin	162	vertex	f85911ac9418e051	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.24
+ps_data.bin	163	pixel	1868616c1f9a139d	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.25
+vs_data.bin	163	vertex	2077363a8e7db022	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.25
+vs_data.bin	164	vertex	402080e9a01d293a	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.26
+ps_data.bin	164	pixel	e606a841fc17e179	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.26
+vs_data.bin	165	vertex	285a194ad33df6ca	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.27
+ps_data.bin	165	pixel	d080dac3d6cedf4b	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.27
+ps_data.bin	166	pixel	44b7c6d4afac26fb	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.3
+vs_data.bin	166	vertex	b36edf4e1f45345a	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.3
+vs_data.bin	167	vertex	15656363bd24424c	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.4
+ps_data.bin	167	pixel	4d5637762d01c13a	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.4
+ps_data.bin	168	pixel	1b4836b63789f897	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.5
+vs_data.bin	168	vertex	ffba502b1b323f55	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.5
+ps_data.bin	169	pixel	a0370ee642235e67	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.6
+vs_data.bin	169	vertex	dfdfa14a79bee153	/Data/Resources/unity_builtin_extra#Hidden/Internal-ScreenSpaceShadows#var19.6
+ps_data.bin	170	pixel	b51daf93cc686fd8	/Data/Resources/unity_builtin_extra#Hidden/Internal-StencilWrite#var19.1
+vs_data.bin	170	vertex	f4d7bf5e713d434f	/Data/Resources/unity_builtin_extra#Hidden/Internal-StencilWrite#var19.1
+vs_data.bin	171	vertex	911aabb61f068087	/Data/Resources/unity_builtin_extra#Hidden/Internal-UIRAtlasBlitCopy#var19.1
+ps_data.bin	171	pixel	f6aeee340e9be080	/Data/Resources/unity_builtin_extra#Hidden/Internal-UIRAtlasBlitCopy#var19.1
+ps_data.bin	172	pixel	20b73762cea3a690	/Data/Resources/unity_builtin_extra#Hidden/Internal-UIRDefault#var19.1
+vs_data.bin	172	vertex	654dcefc002ed63a	/Data/Resources/unity_builtin_extra#Hidden/Internal-UIRDefault#var19.1
+vs_data.bin	173	vertex	01a42c76b80ea8d4	/Data/Resources/unity_builtin_extra#Hidden/Internal-UIRDefault#var19.3
+ps_data.bin	173	pixel	2f3709c9c8199c6b	/Data/Resources/unity_builtin_extra#Hidden/Internal-UIRDefault#var19.3
+ps_data.bin	174	pixel	9bf93107c9e3afaf	/Data/Resources/unity_builtin_extra#Hidden/Internal-UIRDefaultWorld#var19.1
+vs_data.bin	174	vertex	d1256574d425101f	/Data/Resources/unity_builtin_extra#Hidden/Internal-UIRDefaultWorld#var19.1
+ps_data.bin	175	pixel	34dfed8b2b40ed22	/Data/Resources/unity_builtin_extra#Hidden/Internal-UIRDefaultWorld#var19.3
+vs_data.bin	175	vertex	d5b8868fe7d29299	/Data/Resources/unity_builtin_extra#Hidden/Internal-UIRDefaultWorld#var19.3
+vs_data.bin	176	vertex	94203af2020c551a	/Data/Resources/unity_builtin_extra#Hidden/TextCore/Distance Field SSD#var19.1
+ps_data.bin	176	pixel	c862bafd105408ab	/Data/Resources/unity_builtin_extra#Hidden/TextCore/Distance Field SSD#var19.1
+gs_data.bin	0	geometry	016eac6a6ed94003	/Data/Resources/unity_builtin_extra#Hidden/VR/BlitFromTex2DToTexArraySlice#var19.1
+ps_data.bin	177	pixel	28adb2d5e7dd6a7c	/Data/Resources/unity_builtin_extra#Hidden/VR/BlitFromTex2DToTexArraySlice#var19.1
+vs_data.bin	177	vertex	dd84d319b72e9eea	/Data/Resources/unity_builtin_extra#Hidden/VR/BlitFromTex2DToTexArraySlice#var19.1
+ps_data.bin	178	pixel	9b3b75de8b568660	/Data/Resources/unity_builtin_extra#Hidden/VR/BlitTexArraySlice#var19.1
+vs_data.bin	178	vertex	c76ba733c1746838	/Data/Resources/unity_builtin_extra#Hidden/VR/BlitTexArraySlice#var19.1
+vs_data.bin	179	vertex	e8d4533e8aa56780	/Data/Resources/unity_builtin_extra#Hidden/VideoComposite#var19.1
+ps_data.bin	179	pixel	f7bb9da3aeb2771c	/Data/Resources/unity_builtin_extra#Hidden/VideoComposite#var19.1
+vs_data.bin	180	vertex	02cd9c6cee63f063	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.1
+ps_data.bin	180	pixel	dd7343916e58e479	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.1
+ps_data.bin	181	pixel	1a1ecff35b5db2ee	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.10
+vs_data.bin	181	vertex	fa762b380e377dbe	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.10
+vs_data.bin	182	vertex	6bbd17cd58a8edfd	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.12
+ps_data.bin	182	pixel	be62983b4c415bd3	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.12
+vs_data.bin	183	vertex	8917e8d6f0e0dbd3	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.13
+ps_data.bin	183	pixel	f7ede6004598b905	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.13
+ps_data.bin	184	pixel	a1d60419d61a410a	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.14
+vs_data.bin	184	vertex	d8db8e836e702dda	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.14
+vs_data.bin	185	vertex	0bdb7ae0583a40b0	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.15
+ps_data.bin	185	pixel	3628ebe830ad0ac5	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.15
+vs_data.bin	186	vertex	850d93c370a7d19c	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.16
+ps_data.bin	186	pixel	c0d6b387d2a6131d	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.16
+vs_data.bin	187	vertex	39669cec255ca597	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.2
+ps_data.bin	187	pixel	4613112598bef9ca	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.2
+vs_data.bin	188	vertex	239833675b7ccec3	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.3
+ps_data.bin	188	pixel	8e047963444038ec	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.3
+ps_data.bin	189	pixel	1222e8c3e2ca64c6	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.4
+vs_data.bin	189	vertex	b805165f25dc5407	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.4
+ps_data.bin	190	pixel	5a4cd4d6e6fed944	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.5
+vs_data.bin	190	vertex	6989135deb18e9dc	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.5
+ps_data.bin	191	pixel	20e55e1d874e343d	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.6
+vs_data.bin	191	vertex	4e092c3196aef793	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.6
+vs_data.bin	192	vertex	0b5a6da821bda0df	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.7
+ps_data.bin	192	pixel	5a0d595a1d628e64	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.7
+vs_data.bin	193	vertex	5258f970ce81e130	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.8
+ps_data.bin	193	pixel	f83e9d4ceb318b6f	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.8
+ps_data.bin	194	pixel	b79b3667ddb6e275	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.9
+vs_data.bin	194	vertex	cf1a3c2c4185208a	/Data/Resources/unity_builtin_extra#Hidden/VideoDecode#var19.9
+vs_data.bin	195	vertex	171bf7290c158a83	/Data/Resources/unity_builtin_extra#Sprites/Default#var19.2
+ps_data.bin	195	pixel	e24e7256b5bf642c	/Data/Resources/unity_builtin_extra#Sprites/Default#var19.2
+ps_data.bin	196	pixel	48263264f401747d	/Data/Resources/unity_builtin_extra#Sprites/Default#var19.3
+vs_data.bin	196	vertex	db2046505baf7ebf	/Data/Resources/unity_builtin_extra#Sprites/Default#var19.3
+vs_data.bin	197	vertex	33ca4870e84a6e52	/Data/Resources/unity_builtin_extra#Sprites/Mask#var19.2
+ps_data.bin	197	pixel	ec04ceaef0c96d50	/Data/Resources/unity_builtin_extra#Sprites/Mask#var19.2
+vs_data.bin	198	vertex	7aeb1a306652dd01	/Data/Resources/unity_builtin_extra#Sprites/Mask#var19.3
+ps_data.bin	198	pixel	b00fecdcdb4160f3	/Data/Resources/unity_builtin_extra#Sprites/Mask#var19.3
+vs_data.bin	199	vertex	643a6213bd53a2e4	/Data/Resources/unity_builtin_extra#UI/Default#var19.2
+ps_data.bin	199	pixel	ea0df899b1760752	/Data/Resources/unity_builtin_extra#UI/Default#var19.2
+ps_data.bin	200	pixel	26fdb524dcb59c49	/Data/Resources/unity_builtin_extra#UI/Default#var19.3
+vs_data.bin	200	vertex	4f5504a71b958a5b	/Data/Resources/unity_builtin_extra#UI/Default#var19.3
+ps_data.bin	201	pixel	4414807cf9db2c8f	/Data/Resources/unity_builtin_extra#UI/Default#var19.4
+vs_data.bin	201	vertex	96a4092d32f35ad0	/Data/Resources/unity_builtin_extra#UI/Default#var19.4
+ps_data.bin	202	pixel	1edb80688bd8756b	/Data/Resources/unity_builtin_extra#UI/Default#var19.5
+vs_data.bin	202	vertex	67610aab8e689c08	/Data/Resources/unity_builtin_extra#UI/Default#var19.5
+vs_data.bin	203	vertex	8d2d8f5ca6c2f0b6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.12
+ps_data.bin	203	pixel	c1e3a5e896c6299c	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.12
+ps_data.bin	204	pixel	0b2bcedf45441cf3	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.13
+vs_data.bin	204	vertex	f0d14fbb98d9052e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.13
+ps_data.bin	205	pixel	47f089d539e0476d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.14
+vs_data.bin	205	vertex	cc159a872ae2e069	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.14
+ps_data.bin	206	pixel	4130ff1e9d828922	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.15
+vs_data.bin	206	vertex	50a167efc34f2dc0	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.15
+vs_data.bin	207	vertex	6926fb6e9b0a3bbf	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.16
+ps_data.bin	207	pixel	884d4cdb682420f8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.16
+ps_data.bin	208	pixel	6a312b66af15c48b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.17
+vs_data.bin	208	vertex	ba6961ea7f491c77	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.17
+ps_data.bin	209	pixel	274caf2b0c84056c	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.18
+vs_data.bin	209	vertex	bc4f04bdbc895e37	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.18
+ps_data.bin	210	pixel	75be0b5df5216073	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.19
+vs_data.bin	210	vertex	768545ae308bbaa1	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.19
+ps_data.bin	211	pixel	903813813b36cced	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.20
+vs_data.bin	211	vertex	c11649590d10d39d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.20
+vs_data.bin	212	vertex	49fda0de9e6f9892	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.21
+ps_data.bin	212	pixel	caf99b6e0d8c62e3	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.21
+ps_data.bin	213	pixel	976d045a6405e79b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.22
+vs_data.bin	213	vertex	99e916b719bd1d80	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.22
+vs_data.bin	214	vertex	c47dfadb56914f2e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.23
+ps_data.bin	214	pixel	f387fe20a98cd2de	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.23
+vs_data.bin	215	vertex	f4e5ffff93eb3d16	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.24
+ps_data.bin	215	pixel	fdb39a2b12e9c8cb	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.24
+vs_data.bin	216	vertex	3860fc9022330ac2	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.25
+ps_data.bin	216	pixel	f11370f0f8bd03db	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.25
+ps_data.bin	217	pixel	47371359a7bd4d9b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.26
+vs_data.bin	217	vertex	53a7e8cf6ac1e17f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.26
+vs_data.bin	218	vertex	47fd1c258a01a644	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.27
+ps_data.bin	218	pixel	964b4849a791881f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.27
+vs_data.bin	219	vertex	2331c34b69392479	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.28
+ps_data.bin	219	pixel	74416225ee29cfab	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.28
+vs_data.bin	220	vertex	817bc5f9c29746f7	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.29
+ps_data.bin	220	pixel	bf5352a5567e9adf	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.29
+ps_data.bin	221	pixel	1c11a412498ef741	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.30
+vs_data.bin	221	vertex	59f09a405b3b989e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.30
+vs_data.bin	222	vertex	1fe4f1a61a2a660d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.31
+ps_data.bin	222	pixel	4ebfe25925f943ef	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.31
+vs_data.bin	223	vertex	1015a602b50711a7	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.32
+ps_data.bin	223	pixel	fd89afad4f1556f0	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.32
+vs_data.bin	224	vertex	618abdb5696b8a45	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.33
+ps_data.bin	224	pixel	882cd860793828dc	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.33
+ps_data.bin	225	pixel	57e63b5eb85a5433	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.34
+vs_data.bin	225	vertex	ab70ccfbb280b675	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.34
+ps_data.bin	226	pixel	1dfdf26c5bad314f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.35
+vs_data.bin	226	vertex	8c77c37d21e72397	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.35
+ps_data.bin	227	pixel	0d40852fc16e16ef	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.36
+vs_data.bin	227	vertex	84f053df354e94c7	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.36
+ps_data.bin	228	pixel	47d812c08aa088d5	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.37
+vs_data.bin	228	vertex	d58c3da0af337817	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.37
+vs_data.bin	229	vertex	25d2700d0de8eb9e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.38
+ps_data.bin	229	pixel	2e35f43a49a33abb	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.38
+ps_data.bin	230	pixel	a170dc5171fcf6c2	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.39
+vs_data.bin	230	vertex	d997b185299c9be6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.39
+vs_data.bin	231	vertex	c51ad90a3a87ad4f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.40
+ps_data.bin	231	pixel	d8f2dc17ef047e1f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.40
+ps_data.bin	232	pixel	6ce8bd686c15fae9	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.41
+vs_data.bin	232	vertex	83358ed8db376f2f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.41
+ps_data.bin	233	pixel	8aa4efdae2cf9b08	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.42
+vs_data.bin	233	vertex	b630baac451177f2	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.42
+ps_data.bin	234	pixel	883b5dfdb3ff8fcc	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.43
+vs_data.bin	234	vertex	d6ef817455f38f1a	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.43
+ps_data.bin	235	pixel	a909c07f8280ea57	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.60
+vs_data.bin	235	vertex	b49046892b52e262	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.60
+ps_data.bin	236	pixel	3590f3a5a0ec47bb	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.61
+vs_data.bin	236	vertex	c936dcec0fcfc583	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.61
+vs_data.bin	237	vertex	1923930dc9acb54f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.62
+ps_data.bin	237	pixel	997f0311c9262d54	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.62
+vs_data.bin	238	vertex	c12406b2a7174460	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.63
+ps_data.bin	238	pixel	c61b251a30a91403	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.63
+vs_data.bin	239	vertex	7768c100c1d22a84	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.64
+ps_data.bin	239	pixel	b1079622ff0a1cf7	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.64
+vs_data.bin	240	vertex	8d1a8b2dac7661c5	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.65
+ps_data.bin	240	pixel	cceff93d558594e7	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.65
+ps_data.bin	241	pixel	8a397e30c6007eba	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.66
+vs_data.bin	241	vertex	8c36a1ed8c288251	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.66
+ps_data.bin	242	pixel	14465ca8257b6c40	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.67
+vs_data.bin	242	vertex	d23c2284f56b907c	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.67
+vs_data.bin	243	vertex	a519e9e403f3f79d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.68
+ps_data.bin	243	pixel	c44740f4855cb853	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.68
+ps_data.bin	244	pixel	25e88ddc42057129	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.69
+vs_data.bin	244	vertex	82129ae9463011c2	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.69
+vs_data.bin	245	vertex	739d0e926ad3e83e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.70
+ps_data.bin	245	pixel	e8ca82f69746515a	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.70
+vs_data.bin	246	vertex	2a294eac32bc3ea8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.71
+ps_data.bin	246	pixel	cd9f33aa1a6a791f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.71
+vs_data.bin	247	vertex	5ac5ed834d231ce8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.72
+ps_data.bin	247	pixel	c9c0d8e614b292f6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.72
+ps_data.bin	248	pixel	2cab51ffcd0db5fc	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.73
+vs_data.bin	248	vertex	a11027a6fe88b331	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.73
+ps_data.bin	249	pixel	3c04952595262cab	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.74
+vs_data.bin	249	vertex	7afa8983ef6df204	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.74
+ps_data.bin	250	pixel	963c77bdf54185bc	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.75
+vs_data.bin	250	vertex	ade84fb18bd54d3c	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.75
+vs_data.bin	251	vertex	4271e9848d0ebb80	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.76
+ps_data.bin	251	pixel	8ab86063a7a1a77f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.76
+ps_data.bin	252	pixel	083a1358270f8d65	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.77
+vs_data.bin	252	vertex	f86235dca65ebf0e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.77
+vs_data.bin	253	vertex	498252bf6108725c	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.78
+ps_data.bin	253	pixel	ccfd9217f47e18bd	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.78
+vs_data.bin	254	vertex	7154dbfac7c01cd3	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.79
+ps_data.bin	254	pixel	7b699a87f0330073	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.79
+ps_data.bin	255	pixel	59ba71f878223f5f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.80
+vs_data.bin	255	vertex	b557b81f35f10124	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.80
+vs_data.bin	256	vertex	4e94c9760fcec94d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.81
+ps_data.bin	256	pixel	fb6239da9a112dbc	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.81
+ps_data.bin	257	pixel	17512dfda8c5a9e3	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.82
+vs_data.bin	257	vertex	25c66b5af32dd5d8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.82
+ps_data.bin	258	pixel	33d1fd11131232f3	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.83
+vs_data.bin	258	vertex	6eafaee61de8aa88	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.83
+vs_data.bin	259	vertex	2f77c75e80e00030	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.84
+ps_data.bin	259	pixel	fc08284a048535c1	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.84
+ps_data.bin	260	pixel	95a94ac718a21e45	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.85
+vs_data.bin	260	vertex	ff7f62d59c7696a8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.85
+ps_data.bin	261	pixel	24754f5bb600316f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.86
+vs_data.bin	261	vertex	e30f06ac2030f6da	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.86
+vs_data.bin	262	vertex	9992c996048912b3	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.87
+ps_data.bin	262	pixel	c48a7836e9dfb98b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.87
+vs_data.bin	263	vertex	2da2f7cd2efde582	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.88
+ps_data.bin	263	pixel	70e93483b6b932ac	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.88
+vs_data.bin	264	vertex	0f8ef0fca0572858	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.89
+ps_data.bin	264	pixel	5c2412217b5f3a62	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.89
+ps_data.bin	265	pixel	1b3eba1c30f20436	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.90
+vs_data.bin	265	vertex	4063eb569247fdd3	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.90
+ps_data.bin	266	pixel	c0d4a691a3fac9e4	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.91
+vs_data.bin	266	vertex	da50f68634da82d7	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.91
+vs_data.bin	267	vertex	1fcfb6861e8694c1	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.92
+ps_data.bin	267	pixel	32fb1b708563d350	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.92
+vs_data.bin	268	vertex	b7b9d33d75dc6ec1	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.93
+ps_data.bin	268	pixel	c2c8b617e405f3a0	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.93
+ps_data.bin	269	pixel	884b5e1e6cb6fa89	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.94
+vs_data.bin	269	vertex	e8063d10fa89875f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.94
+ps_data.bin	270	pixel	36236f41bf84ff25	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.95
+vs_data.bin	270	vertex	9db59d5186681dca	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.95
+ps_data.bin	271	pixel	3a31cf8bdb23093e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.96
+vs_data.bin	271	vertex	7acc812311fc2134	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.96
+vs_data.bin	272	vertex	1b97f5dcc8cdbd82	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.97
+ps_data.bin	272	pixel	af49bd1ba23228b7	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.97
+ps_data.bin	273	pixel	8ab299ee5795331a	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.98
+vs_data.bin	273	vertex	ff7e6b22e0218b0b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.98
+vs_data.bin	274	vertex	2175aa2537fcfc3d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.99
+ps_data.bin	274	pixel	e64b4633cbb12671	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Water#var19.99
+vs_data.bin	275	vertex	5511bd91e27f0ada	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.10
+ps_data.bin	275	pixel	89f238408e1154fb	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.10
+ps_data.bin	276	pixel	0780d4bb5d5a3f3f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.11
+vs_data.bin	276	vertex	414f603ffcdf2743	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.11
+ps_data.bin	277	pixel	253c44fb7c6b0c97	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.12
+vs_data.bin	277	vertex	b57d2280da7ae666	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.12
+vs_data.bin	278	vertex	b7e77d5df9eea6d6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.13
+ps_data.bin	278	pixel	fa5cde2971d3b8a1	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.13
+vs_data.bin	279	vertex	c77142c4a643e570	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.22
+ps_data.bin	279	pixel	f26b49dd184567a6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.22
+ps_data.bin	280	pixel	0e352f2abdd8b7c0	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.23
+vs_data.bin	280	vertex	935e7889c042f54f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.23
+ps_data.bin	281	pixel	2e1f90710ee90aa2	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.24
+vs_data.bin	281	vertex	551dc935993bed91	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.24
+ps_data.bin	282	pixel	1d769fe648b1ba13	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.25
+vs_data.bin	282	vertex	b69c37cfec2fa10b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.25
+vs_data.bin	283	vertex	f5a0f0849a5b9c4c	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.26
+ps_data.bin	283	pixel	fceb349fc3c9977a	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.26
+vs_data.bin	284	vertex	a23766f962afa205	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.27
+ps_data.bin	284	pixel	d00e66cb64855e63	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.27
+vs_data.bin	285	vertex	2cf296691df34f89	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.28
+ps_data.bin	285	pixel	66215506f1b4303a	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.28
+vs_data.bin	286	vertex	740f9c314dd7557e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.29
+ps_data.bin	286	pixel	b7f7f89bd406341e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.29
+ps_data.bin	287	pixel	2eaa05fc9435be5b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.30
+vs_data.bin	287	vertex	7e469f591e791833	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.30
+vs_data.bin	288	vertex	45bfeb6d2b78db94	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.31
+ps_data.bin	288	pixel	b4c5d7210f836d13	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.31
+ps_data.bin	289	pixel	88b5bd81dab758fc	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.6
+vs_data.bin	289	vertex	c1bc56a4930d5f05	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.6
+ps_data.bin	290	pixel	0f5eb1a7c4c8ac5f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.7
+vs_data.bin	290	vertex	f4ed3049285e6ad3	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.7
+ps_data.bin	291	pixel	a50902448b3b5306	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.8
+vs_data.bin	291	vertex	e0cf6051673aed89	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.8
+ps_data.bin	292	pixel	0e11ad3646cf85cc	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.9
+vs_data.bin	292	vertex	7300bd8ccfdacee6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/PixelLit (Supports Lightmaps)/Waterfall#var19.9
+vs_data.bin	293	vertex	e5a2bee5a03a85ee	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.20
+ps_data.bin	293	pixel	ff8d50f497ce54c5	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.20
+ps_data.bin	294	pixel	0a64d16fd7711cbc	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.21
+vs_data.bin	294	vertex	5fd99eed68a8dbf4	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.21
+ps_data.bin	295	pixel	aaf264fde3baf42f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.22
+vs_data.bin	295	vertex	fba5b7bcc38adc77	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.22
+ps_data.bin	296	pixel	44c09ceda755d61a	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.23
+vs_data.bin	296	vertex	ae3b83fdcaa9ae3e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.23
+vs_data.bin	297	vertex	17848acb4aac8f71	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.24
+ps_data.bin	297	pixel	74c839efef3cdf6a	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.24
+vs_data.bin	298	vertex	1f80e1feb8715bed	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.25
+ps_data.bin	298	pixel	771bb71122292dd8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.25
+ps_data.bin	299	pixel	2ea3553b1d743f73	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.26
+vs_data.bin	299	vertex	66b7d0aa4bc4cd01	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.26
+ps_data.bin	300	pixel	92aaa45bef2e8b95	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.27
+vs_data.bin	300	vertex	a6727dc4836036d8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.27
+ps_data.bin	301	pixel	06703805fafcab24	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.28
+vs_data.bin	301	vertex	c38f0812a74b1e97	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.28
+ps_data.bin	302	pixel	0fb99f025d662517	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.29
+vs_data.bin	302	vertex	be87c4780060528c	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.29
+vs_data.bin	303	vertex	5c09fe4803dbbbe4	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.30
+ps_data.bin	303	pixel	83a42c9720498ad7	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.30
+ps_data.bin	304	pixel	33de41be258cf060	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.31
+vs_data.bin	304	vertex	360858b9a23a2913	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.31
+ps_data.bin	305	pixel	739a323aa20349ff	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.32
+vs_data.bin	305	vertex	9efcac3f731bf456	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.32
+ps_data.bin	306	pixel	7a25c5b517fa0c70	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.33
+vs_data.bin	306	vertex	da5338b1c6262dc5	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.33
+ps_data.bin	307	pixel	388d0b555226b6e2	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.34
+vs_data.bin	307	vertex	a80b8910b510e562	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.34
+vs_data.bin	308	vertex	47f2b10ea12fe6ec	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.35
+ps_data.bin	308	pixel	9c7d3aa2a8fd2e7d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.35
+vs_data.bin	309	vertex	aa0050574ce37ef3	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.36
+ps_data.bin	309	pixel	ad3e0f0e7c09d181	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.36
+ps_data.bin	310	pixel	40f586804e74b979	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.37
+vs_data.bin	310	vertex	9b934f6d6a478738	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.37
+ps_data.bin	311	pixel	1d829517de0faa14	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.38
+vs_data.bin	311	vertex	4f85a2cac0fe349b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.38
+ps_data.bin	312	pixel	2dbcab8ec36b7b95	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.39
+vs_data.bin	312	vertex	bc557ceff3136bfc	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.39
+ps_data.bin	313	pixel	b38370f283866454	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.40
+vs_data.bin	313	vertex	bd3865aa68f39422	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.40
+vs_data.bin	314	vertex	91c88bc2e8a30ea4	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.41
+ps_data.bin	314	pixel	cca419c64edc77ae	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.41
+vs_data.bin	315	vertex	4b93ab65f647f912	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.42
+ps_data.bin	315	pixel	70a70bf94810d702	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.42
+vs_data.bin	316	vertex	471362ef9760cc99	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.43
+ps_data.bin	316	pixel	abaf33925f45a81b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Water#var19.43
+vs_data.bin	317	vertex	2e3a80bbd3e399d6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Waterfall#var19.2
+ps_data.bin	317	pixel	4348777f1a8359e2	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Waterfall#var19.2
+vs_data.bin	318	vertex	34f4be1489ede26b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Waterfall#var19.3
+ps_data.bin	318	pixel	8176153aab9a3233	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/Unlit/Waterfall#var19.3
+vs_data.bin	319	vertex	251f258e43110f7e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.10
+ps_data.bin	319	pixel	ce30154da90a0bbd	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.10
+ps_data.bin	320	pixel	77c7596a9e065f3e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.11
+vs_data.bin	320	vertex	d4439b64d8e2dc9a	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.11
+vs_data.bin	321	vertex	d8493abce50948cc	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.12
+ps_data.bin	321	pixel	de3fbb4d0b04940e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.12
+ps_data.bin	322	pixel	28ba8e6af374fbb1	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.13
+vs_data.bin	322	vertex	7d48905a42ed24ec	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.13
+vs_data.bin	323	vertex	014b7bd833e1c71f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.14
+ps_data.bin	323	pixel	49e5cfb3a9aa8155	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.14
+ps_data.bin	324	pixel	13e23f8d6934dc06	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.15
+vs_data.bin	324	vertex	dcb599d3a5d6b613	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.15
+ps_data.bin	325	pixel	90740853789525ce	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.16
+vs_data.bin	325	vertex	f81e7734dca25ff6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.16
+ps_data.bin	326	pixel	bd8008b7cffe78c0	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.17
+vs_data.bin	326	vertex	f33ba6e0253882f1	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.17
+ps_data.bin	327	pixel	825b46f69f51f7d0	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.18
+vs_data.bin	327	vertex	d97ce61a1c954f25	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.18
+ps_data.bin	328	pixel	e7bba76b25ea9313	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.19
+vs_data.bin	328	vertex	fc71eeb9bbbc4ca2	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.19
+ps_data.bin	329	pixel	1b9a414ec6c0a28c	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.20
+vs_data.bin	329	vertex	2313d3923131172d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.20
+ps_data.bin	330	pixel	7ed187f1c1f8e530	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.21
+vs_data.bin	330	vertex	82aa507324c76a97	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.21
+vs_data.bin	331	vertex	36c87d50d13e062e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.22
+ps_data.bin	331	pixel	a5ca0585ec02d537	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.22
+ps_data.bin	332	pixel	5341c88619db807d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.23
+vs_data.bin	332	vertex	a5e475b5030abb90	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.23
+ps_data.bin	333	pixel	5ad8b60260f2e9db	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.24
+vs_data.bin	333	vertex	5b0256348ef44d90	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.24
+ps_data.bin	334	pixel	22f16839eb08ad25	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.25
+vs_data.bin	334	vertex	87a5e6f778af3eca	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.25
+ps_data.bin	335	pixel	4f81a7bd69957570	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.26
+vs_data.bin	335	vertex	7f8ae52db216243f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.26
+vs_data.bin	336	vertex	3bff254a65fc211f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.27
+ps_data.bin	336	pixel	6339ac7779c1b14c	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.27
+vs_data.bin	337	vertex	3226bd2ac86e15f4	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.28
+ps_data.bin	337	pixel	426a31b60a7b9e34	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.28
+ps_data.bin	338	pixel	0af5dd6d9a59b343	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.29
+vs_data.bin	338	vertex	2466a1a2444e79a8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.29
+ps_data.bin	339	pixel	ce416773af136d85	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.30
+vs_data.bin	339	vertex	ef5925190b213d40	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.30
+ps_data.bin	340	pixel	4a681d17df92d325	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.31
+vs_data.bin	340	vertex	b46fb87cfcd5fabe	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.31
+ps_data.bin	341	pixel	9051f0d11ecb653e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.32
+vs_data.bin	341	vertex	eecb6811168e12d9	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.32
+vs_data.bin	342	vertex	0bece1168d3b77aa	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.33
+ps_data.bin	342	pixel	f16e209f256cc51f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.33
+ps_data.bin	343	pixel	13e16b6f80c2da9a	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.34
+vs_data.bin	343	vertex	f14ecc89c4b5ddf7	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.34
+ps_data.bin	344	pixel	c34aeac40cb453f2	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.35
+vs_data.bin	344	vertex	e12c2105a0284b58	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.35
+ps_data.bin	345	pixel	1840317fe723d634	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.4
+vs_data.bin	345	vertex	a5e01308bdafd0a6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.4
+vs_data.bin	346	vertex	1eb0a135a70382ce	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.5
+ps_data.bin	346	pixel	d0d890de19ccbad4	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.5
+ps_data.bin	347	pixel	403a5aa8cfc8f45b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.6
+vs_data.bin	347	vertex	fca4c7e721e8232b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.6
+ps_data.bin	348	pixel	22fad49d140f7d79	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.7
+vs_data.bin	348	vertex	6afea7475cea5cd1	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.7
+vs_data.bin	349	vertex	0bf926babf53b943	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.8
+ps_data.bin	349	pixel	18ac69b0c59bf2e9	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.8
+ps_data.bin	350	pixel	21e47d4e231a7bf1	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.9
+vs_data.bin	350	vertex	e65ac51b0f53fa49	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Water#var19.9
+vs_data.bin	351	vertex	100dba8788cb5fd3	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.2
+ps_data.bin	351	pixel	37281c8e9f2c583c	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.2
+ps_data.bin	352	pixel	abdd79a75bcbcb57	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.3
+vs_data.bin	352	vertex	e24808b964917aa7	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.3
+ps_data.bin	353	pixel	2733c4f48da0100b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.4
+vs_data.bin	353	vertex	f02efd4bf57384f6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.4
+vs_data.bin	354	vertex	723ba74a23aa6c1c	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.5
+ps_data.bin	354	pixel	b3b98ec5fdd0ee8d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.5
+ps_data.bin	355	pixel	874961ec3a5954ad	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.6
+vs_data.bin	355	vertex	8ba4cab42210a565	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.6
+vs_data.bin	356	vertex	0b85fe338d72bf52	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.7
+ps_data.bin	356	pixel	b2240e3cd98deb2f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.7
+vs_data.bin	357	vertex	370e7589ac17079e	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.8
+ps_data.bin	357	pixel	c48a758912e80269	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.8
+ps_data.bin	358	pixel	2c837bbf105f270b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.9
+vs_data.bin	358	vertex	e25f2a3fca400bb9	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Only Directional Lights, Supports Lightmaps)/Waterfall#var19.9
+vs_data.bin	359	vertex	2ebc34156b913485	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.12
+ps_data.bin	359	pixel	b05a16995bbcd3a3	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.12
+vs_data.bin	360	vertex	9a6414f1590f299f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.13
+ps_data.bin	360	pixel	a77461a934340435	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.13
+vs_data.bin	361	vertex	6bd3dbc663fd20be	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.14
+ps_data.bin	361	pixel	73db7c237bdfa85a	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.14
+vs_data.bin	362	vertex	0785be48c86e73b8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.15
+ps_data.bin	362	pixel	7efd75343f48888d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.15
+ps_data.bin	363	pixel	4eb9622808d387ca	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.16
+vs_data.bin	363	vertex	74271760d0621432	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.16
+ps_data.bin	364	pixel	006562b2b3eaeda8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.17
+vs_data.bin	364	vertex	02ec2e03f0b9014c	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.17
+ps_data.bin	365	pixel	0dad039e2a8506b1	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.18
+vs_data.bin	365	vertex	ab4a74e4ba9b99ab	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.18
+vs_data.bin	366	vertex	770f6c34233ee964	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.19
+ps_data.bin	366	pixel	fa084daca7c35490	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.19
+ps_data.bin	367	pixel	abe187b84144fe5b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.20
+vs_data.bin	367	vertex	fb51dd5c00c193c6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.20
+ps_data.bin	368	pixel	c3da434e52c93e6a	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.21
+vs_data.bin	368	vertex	e063ddd7498587e0	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.21
+ps_data.bin	369	pixel	08caf24f4fd63d9d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.22
+vs_data.bin	369	vertex	be7c5267cc87ac46	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.22
+ps_data.bin	370	pixel	441e94249c35a51c	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.23
+vs_data.bin	370	vertex	4c503c9836ae33f9	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.23
+vs_data.bin	371	vertex	0d5c2500f0f7dd9c	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.24
+ps_data.bin	371	pixel	f99570e163f35daf	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.24
+ps_data.bin	372	pixel	5ca082c5a1ca4603	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.25
+vs_data.bin	372	vertex	cdd98b10dbfc9292	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.25
+ps_data.bin	373	pixel	5183d0581dc1423d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.26
+vs_data.bin	373	vertex	9a37b9f1983b84c6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.26
+ps_data.bin	374	pixel	3caccc522954848f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.27
+vs_data.bin	374	vertex	c11f187ec8616858	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.27
+vs_data.bin	375	vertex	609257c19e4d593b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.28
+ps_data.bin	375	pixel	680340bce96cfa7b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.28
+vs_data.bin	376	vertex	8b49d45baa9b82b9	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.29
+ps_data.bin	376	pixel	8ead05480fac381d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.29
+ps_data.bin	377	pixel	068616e09e91b2f5	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.30
+vs_data.bin	377	vertex	55a94b7a40d973d6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.30
+vs_data.bin	378	vertex	5e8454a9b4571b83	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.31
+ps_data.bin	378	pixel	c97f4454e487736d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.31
+vs_data.bin	379	vertex	70814dc6e2324a50	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.32
+ps_data.bin	379	pixel	9168ab8c1264d890	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.32
+ps_data.bin	380	pixel	efda2869d1c3dfa0	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.33
+vs_data.bin	380	vertex	fc3b148597df6971	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.33
+vs_data.bin	381	vertex	e1159963e0ee1c64	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.34
+ps_data.bin	381	pixel	fe47964892ef9203	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.34
+vs_data.bin	382	vertex	f3016347624ffe10	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.35
+ps_data.bin	382	pixel	faf15d89d9f2b545	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.35
+ps_data.bin	383	pixel	0b09333058e9ebb6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.48
+vs_data.bin	383	vertex	acf6811a9c4c7903	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.48
+ps_data.bin	384	pixel	0a94d31c7c1318aa	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.49
+vs_data.bin	384	vertex	6d6cef12a8f19190	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.49
+ps_data.bin	385	pixel	a6dcb373c9d69173	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.50
+vs_data.bin	385	vertex	b1a0342224235f97	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.50
+vs_data.bin	386	vertex	46a6e30a0bf308d5	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.51
+ps_data.bin	386	pixel	c8d1ed4699ea01ff	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.51
+vs_data.bin	387	vertex	a81cb2e8e0d261f1	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.52
+ps_data.bin	387	pixel	d4790594125cc789	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.52
+vs_data.bin	388	vertex	347d07515c759108	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.53
+ps_data.bin	388	pixel	76c110a1f181a571	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.53
+vs_data.bin	389	vertex	176b87dbf2e8f558	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.54
+ps_data.bin	389	pixel	5faf31f391bbde7d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.54
+ps_data.bin	390	pixel	8c9ac9d54cdbc444	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.55
+vs_data.bin	390	vertex	b766531d6477a3db	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.55
+vs_data.bin	391	vertex	f0bc54d09c6349d9	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.56
+ps_data.bin	391	pixel	ff06c954fc5fcf49	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.56
+vs_data.bin	392	vertex	7496c7d3856bd047	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.57
+ps_data.bin	392	pixel	d00cf402595191bf	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.57
+vs_data.bin	393	vertex	6e00d25b62808d1b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.58
+ps_data.bin	393	pixel	87f34ab24909ec32	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.58
+vs_data.bin	394	vertex	5715df3aed0bc8f6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.59
+ps_data.bin	394	pixel	69eb28373ea6cffc	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.59
+ps_data.bin	395	pixel	a107de6d1453bb3f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.60
+vs_data.bin	395	vertex	e6e4a3db65543236	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.60
+vs_data.bin	396	vertex	1ad1de8ab7f9c240	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.61
+ps_data.bin	396	pixel	eb8b6b456afae495	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.61
+ps_data.bin	397	pixel	2562743c0a5bb5be	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.62
+vs_data.bin	397	vertex	3fa50d25b5cb81ba	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.62
+vs_data.bin	398	vertex	44444740a4e9e1d6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.63
+ps_data.bin	398	pixel	72e1cb83d411a840	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.63
+vs_data.bin	399	vertex	55f3087c8730b2a9	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.64
+ps_data.bin	399	pixel	ce8fcbb1ab1c5a88	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.64
+vs_data.bin	400	vertex	aa4873611ca751e9	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.65
+ps_data.bin	400	pixel	c19fd338d48c3ce8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.65
+vs_data.bin	401	vertex	1fd4a1d3359177ea	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.66
+ps_data.bin	401	pixel	512e23754e786fc0	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.66
+ps_data.bin	402	pixel	4ab90c1a29934a49	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.67
+vs_data.bin	402	vertex	e02b8d4da314d262	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.67
+vs_data.bin	403	vertex	375e59327b062f51	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.68
+ps_data.bin	403	pixel	624c6d2002feb92b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.68
+ps_data.bin	404	pixel	78c7f12d5c4536c8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.69
+vs_data.bin	404	vertex	8e281cc5a2069358	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.69
+ps_data.bin	405	pixel	bbebc08fc5f28cca	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.70
+vs_data.bin	405	vertex	bdcc687f073823f7	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.70
+ps_data.bin	406	pixel	a6a9ac212cc80d23	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.71
+vs_data.bin	406	vertex	bdbbe22555d97bd8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Water#var19.71
+ps_data.bin	407	pixel	22a0b67f3a4aa7a8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.10
+vs_data.bin	407	vertex	fde4abb1dd04858f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.10
+ps_data.bin	408	pixel	23989369d1752578	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.11
+vs_data.bin	408	vertex	535e22a47dee9dfa	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.11
+vs_data.bin	409	vertex	8e0ec3cbbefdaf3a	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.18
+ps_data.bin	409	pixel	9dbf864524b56b9d	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.18
+vs_data.bin	410	vertex	66942148bd118c11	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.19
+ps_data.bin	410	pixel	c684a03bb83bcfe7	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.19
+vs_data.bin	411	vertex	e2e9a168d80d7c24	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.20
+ps_data.bin	411	pixel	ffec64f4ae8c3886	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.20
+ps_data.bin	412	pixel	6934918b6d5a85bb	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.21
+vs_data.bin	412	vertex	a1caf95ffacc85b5	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.21
+vs_data.bin	413	vertex	787a00eae39259c7	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.22
+ps_data.bin	413	pixel	b127bbe42da50f59	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.22
+vs_data.bin	414	vertex	7a755d87df184db6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.23
+ps_data.bin	414	pixel	ccb7341383dd021b	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.23
+ps_data.bin	415	pixel	9f0932609d5df16f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.6
+vs_data.bin	415	vertex	fef5c75b939b3ce8	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.6
+vs_data.bin	416	vertex	524992a4130d73d7	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.7
+ps_data.bin	416	pixel	971c524fa1ad40d2	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.7
+ps_data.bin	417	pixel	60a6310e0d1e825f	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.8
+vs_data.bin	417	vertex	7e8a5a6c6832fa9a	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.8
+vs_data.bin	418	vertex	334df95441b620cb	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.9
+ps_data.bin	418	pixel	f724ff3f313321f6	/Data/resources.assets#Game2DWaterKit/Built-in Render Pipeline/VertexLit (Supports Lightmaps)/Waterfall#var19.9
+vs_data.bin	419	vertex	d2d380a142a6ebe9	/Data/resources.assets#Hidden/Game2DWaterKit-MeshMask#var19.1
+ps_data.bin	419	pixel	de7e4a204c181d84	/Data/resources.assets#Hidden/Game2DWaterKit-MeshMask#var19.1
+vs_data.bin	420	vertex	075b922733a21538	/Data/resources.assets#Hidden/Game2DWaterKit-RefractionMask#var19.1
+ps_data.bin	420	pixel	47ce74fa85a715d2	/Data/resources.assets#Hidden/Game2DWaterKit-RefractionMask#var19.1
+vs_data.bin	421	vertex	4fef87210d36b771	/Data/resources.assets#Legacy Shaders/Particles/Additive#var19.2
+ps_data.bin	421	pixel	c0a0fbb82f389746	/Data/resources.assets#Legacy Shaders/Particles/Additive#var19.2
+ps_data.bin	422	pixel	f052262f6526c0c2	/Data/resources.assets#Legacy Shaders/Particles/Additive#var19.3
+vs_data.bin	422	vertex	f5d71796ab625225	/Data/resources.assets#Legacy Shaders/Particles/Additive#var19.3
+vs_data.bin	423	vertex	21204bfc05df17f6	/Data/resources.assets#Legacy Shaders/Particles/Multiply (Double)#var19.2
+ps_data.bin	423	pixel	8d7b555e74aeef5c	/Data/resources.assets#Legacy Shaders/Particles/Multiply (Double)#var19.2
+ps_data.bin	424	pixel	24f1e36248eb3484	/Data/resources.assets#Legacy Shaders/Particles/Multiply (Double)#var19.3
+vs_data.bin	424	vertex	db8639a6a2d80455	/Data/resources.assets#Legacy Shaders/Particles/Multiply (Double)#var19.3
+vs_data.bin	425	vertex	cc298763b698a5c0	/Data/resources.assets#Legacy Shaders/Transparent/VertexLit#var19.3
+ps_data.bin	425	pixel	fc1594999393cc4b	/Data/resources.assets#Legacy Shaders/Transparent/VertexLit#var19.3
+ps_data.bin	426	pixel	3888fcee01f1660a	/Data/resources.assets#Legacy Shaders/Transparent/VertexLit#var19.4
+vs_data.bin	426	vertex	9575c142d967718d	/Data/resources.assets#Legacy Shaders/Transparent/VertexLit#var19.4
+ps_data.bin	427	pixel	51bfdac53faeb1a6	/Data/resources.assets#Legacy Shaders/Transparent/VertexLit#var19.5
+vs_data.bin	427	vertex	5d1cedb823a42062	/Data/resources.assets#Legacy Shaders/Transparent/VertexLit#var19.5
+vs_data.bin	428	vertex	bcea85c256286dd8	/Data/resources.assets#Legacy Shaders/Transparent/VertexLit#var19.7
+ps_data.bin	428	pixel	c94d3d01ac97eb24	/Data/resources.assets#Legacy Shaders/Transparent/VertexLit#var19.7
+ps_data.bin	429	pixel	7181c2b9c8e897e2	/Data/resources.assets#Legacy Shaders/VertexLit#var19.10
+vs_data.bin	429	vertex	d61afccbbd91c655	/Data/resources.assets#Legacy Shaders/VertexLit#var19.10
+ps_data.bin	430	pixel	3e8ea94723695cc8	/Data/resources.assets#Legacy Shaders/VertexLit#var19.3
+vs_data.bin	430	vertex	c3cd69beb854f938	/Data/resources.assets#Legacy Shaders/VertexLit#var19.3
+ps_data.bin	431	pixel	b6bbd02a6c0c725e	/Data/resources.assets#Legacy Shaders/VertexLit#var19.4
+vs_data.bin	431	vertex	c5cb471127b1c282	/Data/resources.assets#Legacy Shaders/VertexLit#var19.4
+ps_data.bin	432	pixel	7692c8bf4bcc0b97	/Data/resources.assets#Legacy Shaders/VertexLit#var19.5
+vs_data.bin	432	vertex	a49bb735601e7b53	/Data/resources.assets#Legacy Shaders/VertexLit#var19.5
+vs_data.bin	433	vertex	72a2dedf59ab72dc	/Data/resources.assets#Legacy Shaders/VertexLit#var19.7
+ps_data.bin	433	pixel	d379ae4febe79225	/Data/resources.assets#Legacy Shaders/VertexLit#var19.7
+vs_data.bin	434	vertex	133b22b251d21ad5	/Data/resources.assets#Legacy Shaders/VertexLit#var19.9
+ps_data.bin	434	pixel	a093a19ec2114fdc	/Data/resources.assets#Legacy Shaders/VertexLit#var19.9
+ps_data.bin	435	pixel	919088aa6365d7b4	/Data/resources.assets#Mobile/Particles/Additive#var19.1
+vs_data.bin	435	vertex	e558a2f02979ba57	/Data/resources.assets#Mobile/Particles/Additive#var19.1
+ps_data.bin	436	pixel	5b4ef911ec702507	/Data/resources.assets#Sprites/Diffuse#var19.10
+vs_data.bin	436	vertex	f310e3965d0ad1e9	/Data/resources.assets#Sprites/Diffuse#var19.10
+vs_data.bin	437	vertex	cd8f7c489d279e8d	/Data/resources.assets#Sprites/Diffuse#var19.11
+ps_data.bin	437	pixel	fa4622f3ab1badc1	/Data/resources.assets#Sprites/Diffuse#var19.11
+ps_data.bin	438	pixel	030faab633329dbc	/Data/resources.assets#Sprites/Diffuse#var19.12
+vs_data.bin	438	vertex	0f9640c5cb2fbdd9	/Data/resources.assets#Sprites/Diffuse#var19.12
+vs_data.bin	439	vertex	a9114b3b8a4a01f8	/Data/resources.assets#Sprites/Diffuse#var19.13
+ps_data.bin	439	pixel	fb5e67af44bb8bca	/Data/resources.assets#Sprites/Diffuse#var19.13
+ps_data.bin	440	pixel	4479f73978c055fc	/Data/resources.assets#Sprites/Diffuse#var19.14
+vs_data.bin	440	vertex	ba0f9bb34a17ca82	/Data/resources.assets#Sprites/Diffuse#var19.14
+vs_data.bin	441	vertex	2b641888cfe20d38	/Data/resources.assets#Sprites/Diffuse#var19.15
+ps_data.bin	441	pixel	86bb37ce5ae08c11	/Data/resources.assets#Sprites/Diffuse#var19.15
+ps_data.bin	442	pixel	4c44efbb0f29a65c	/Data/resources.assets#Sprites/Diffuse#var19.16
+vs_data.bin	442	vertex	e08c7861f42ffaf8	/Data/resources.assets#Sprites/Diffuse#var19.16
+ps_data.bin	443	pixel	07b440030783bc91	/Data/resources.assets#Sprites/Diffuse#var19.17
+vs_data.bin	443	vertex	1f7b6fb7bf5daa08	/Data/resources.assets#Sprites/Diffuse#var19.17
+ps_data.bin	444	pixel	3f7362eac37ec3a6	/Data/resources.assets#Sprites/Diffuse#var19.18
+vs_data.bin	444	vertex	4e9d258cea024a02	/Data/resources.assets#Sprites/Diffuse#var19.18
+ps_data.bin	445	pixel	34ae2da08ac96289	/Data/resources.assets#Sprites/Diffuse#var19.19
+vs_data.bin	445	vertex	ecbb5c17257177ca	/Data/resources.assets#Sprites/Diffuse#var19.19
+vs_data.bin	446	vertex	519b2b637bcce764	/Data/resources.assets#Sprites/Diffuse#var19.20
+ps_data.bin	446	pixel	525a1ad4083b1478	/Data/resources.assets#Sprites/Diffuse#var19.20
+ps_data.bin	447	pixel	118ff5684a9027c5	/Data/resources.assets#Sprites/Diffuse#var19.21
+vs_data.bin	447	vertex	e36624c9554898c3	/Data/resources.assets#Sprites/Diffuse#var19.21
+ps_data.bin	448	pixel	2f784a7b2a847b74	/Data/resources.assets#Sprites/Diffuse#var19.22
+vs_data.bin	448	vertex	eac615956b5690df	/Data/resources.assets#Sprites/Diffuse#var19.22
+vs_data.bin	449	vertex	e1c5c58667f995c3	/Data/resources.assets#Sprites/Diffuse#var19.23
+ps_data.bin	449	pixel	ec7ff8d4cf50fd2b	/Data/resources.assets#Sprites/Diffuse#var19.23
+vs_data.bin	450	vertex	942c7f69eed6a83a	/Data/resources.assets#Sprites/Diffuse#var19.32
+ps_data.bin	450	pixel	9cb8f3b6c8b3daf3	/Data/resources.assets#Sprites/Diffuse#var19.32
+vs_data.bin	451	vertex	8495e82e912ee5c6	/Data/resources.assets#Sprites/Diffuse#var19.33
+ps_data.bin	451	pixel	dc983ebda210166d	/Data/resources.assets#Sprites/Diffuse#var19.33
+vs_data.bin	452	vertex	383f39b8219d250a	/Data/resources.assets#Sprites/Diffuse#var19.34
+ps_data.bin	452	pixel	87728627aca12061	/Data/resources.assets#Sprites/Diffuse#var19.34
+vs_data.bin	453	vertex	0109fd715c705438	/Data/resources.assets#Sprites/Diffuse#var19.35
+ps_data.bin	453	pixel	4120da26f0ddd9c1	/Data/resources.assets#Sprites/Diffuse#var19.35
+ps_data.bin	454	pixel	c515c81169bda4b0	/Data/resources.assets#Sprites/Diffuse#var19.36
+vs_data.bin	454	vertex	f9f7ce3a321b992c	/Data/resources.assets#Sprites/Diffuse#var19.36
+ps_data.bin	455	pixel	a31a451f9450d649	/Data/resources.assets#Sprites/Diffuse#var19.37
+vs_data.bin	455	vertex	ecf0078eedf29397	/Data/resources.assets#Sprites/Diffuse#var19.37
+ps_data.bin	456	pixel	85c4ecb7d1c96aea	/Data/resources.assets#Sprites/Diffuse#var19.38
+vs_data.bin	456	vertex	f5754f79737bea23	/Data/resources.assets#Sprites/Diffuse#var19.38
+ps_data.bin	457	pixel	0c7bd207985b970a	/Data/resources.assets#Sprites/Diffuse#var19.39
+vs_data.bin	457	vertex	886ccbfbcc0f94bc	/Data/resources.assets#Sprites/Diffuse#var19.39
+ps_data.bin	458	pixel	95be4739622b53b7	/Data/resources.assets#Sprites/Diffuse#var19.40
+vs_data.bin	458	vertex	e9a781e9586896e8	/Data/resources.assets#Sprites/Diffuse#var19.40
+vs_data.bin	459	vertex	1af2ba39e801a6d5	/Data/resources.assets#Sprites/Diffuse#var19.41
+ps_data.bin	459	pixel	ad7d0fb2ce83a18e	/Data/resources.assets#Sprites/Diffuse#var19.41
+ps_data.bin	460	pixel	be6a18314674efee	/Data/resources.assets#Sprites/Diffuse#var19.44
+vs_data.bin	460	vertex	d004c94f46893992	/Data/resources.assets#Sprites/Diffuse#var19.44
+ps_data.bin	461	pixel	746509e69d61d6ed	/Data/resources.assets#Sprites/Diffuse#var19.45
+vs_data.bin	461	vertex	c9214316cd61331e	/Data/resources.assets#Sprites/Diffuse#var19.45
+ps_data.bin	462	pixel	1bb8c9bc0dbfc790	/Data/resources.assets#Sprites/Diffuse#var19.48
+vs_data.bin	462	vertex	de6c17436e580376	/Data/resources.assets#Sprites/Diffuse#var19.48
+ps_data.bin	463	pixel	6405a8e7d1819c09	/Data/resources.assets#Sprites/Diffuse#var19.49
+vs_data.bin	463	vertex	87a34d2201922526	/Data/resources.assets#Sprites/Diffuse#var19.49
+ps_data.bin	464	pixel	39a4d60ce02fe255	/Data/resources.assets#Sprites/Diffuse#var19.50
+vs_data.bin	464	vertex	c5410e1b6215a392	/Data/resources.assets#Sprites/Diffuse#var19.50
+ps_data.bin	465	pixel	ad22aede8c3ebe23	/Data/resources.assets#Sprites/Diffuse#var19.51
+vs_data.bin	465	vertex	bf19392215c46d48	/Data/resources.assets#Sprites/Diffuse#var19.51
+vs_data.bin	466	vertex	5afef4de1e36a555	/Data/resources.assets#Sprites/Diffuse#var19.52
+ps_data.bin	466	pixel	d4d962f3e7c7402b	/Data/resources.assets#Sprites/Diffuse#var19.52
+vs_data.bin	467	vertex	1cb57cd1ff9f4411	/Data/resources.assets#Sprites/Diffuse#var19.53
+ps_data.bin	467	pixel	43cc63e8deecfe86	/Data/resources.assets#Sprites/Diffuse#var19.53
+vs_data.bin	468	vertex	20f189d4baed71f2	/Data/resources.assets#Sprites/Diffuse#var19.54
+ps_data.bin	468	pixel	319a3503ea3abbcf	/Data/resources.assets#Sprites/Diffuse#var19.54
+ps_data.bin	469	pixel	3e70c9798c89bf30	/Data/resources.assets#Sprites/Diffuse#var19.55
+vs_data.bin	469	vertex	4338d0ee515a36c0	/Data/resources.assets#Sprites/Diffuse#var19.55
+vs_data.bin	470	vertex	d0bfb30233496138	/Data/resources.assets#Sprites/Diffuse#var19.58
+ps_data.bin	470	pixel	dbbaab79e7ed04ab	/Data/resources.assets#Sprites/Diffuse#var19.58
+vs_data.bin	471	vertex	14fa48090a7e70ea	/Data/resources.assets#Sprites/Diffuse#var19.59
+ps_data.bin	471	pixel	25461cc83fe06ca8	/Data/resources.assets#Sprites/Diffuse#var19.59
+ps_data.bin	472	pixel	1751f3a3bfc15edf	/Data/resources.assets#Sprites/Diffuse#var19.60
+vs_data.bin	472	vertex	869d06927c73b522	/Data/resources.assets#Sprites/Diffuse#var19.60
+vs_data.bin	473	vertex	3f810336de4f0de1	/Data/resources.assets#Sprites/Diffuse#var19.61
+ps_data.bin	473	pixel	48a1b76d0bb88cde	/Data/resources.assets#Sprites/Diffuse#var19.61
+ps_data.bin	474	pixel	d5a0d1fbd3558298	/Data/resources.assets#Sprites/Diffuse#var19.62
+vs_data.bin	474	vertex	ed548c4d660834ce	/Data/resources.assets#Sprites/Diffuse#var19.62
+ps_data.bin	475	pixel	15f32d1db2ecba7f	/Data/resources.assets#Sprites/Diffuse#var19.63
+vs_data.bin	475	vertex	8d78e2bac2b68fb2	/Data/resources.assets#Sprites/Diffuse#var19.63
+vs_data.bin	476	vertex	1cb81b762cc043f4	/Data/resources.assets#Sprites/Diffuse#var19.64
+ps_data.bin	476	pixel	9d6e4b9729749021	/Data/resources.assets#Sprites/Diffuse#var19.64
+vs_data.bin	477	vertex	148905bf60e415ab	/Data/resources.assets#Sprites/Diffuse#var19.65
+ps_data.bin	477	pixel	d8a6de8040faaec1	/Data/resources.assets#Sprites/Diffuse#var19.65
+vs_data.bin	478	vertex	e1b30e45839af42e	/Data/resources.assets#Sprites/Diffuse#var19.8
+ps_data.bin	478	pixel	ed6bf06934c82cc8	/Data/resources.assets#Sprites/Diffuse#var19.8
+vs_data.bin	479	vertex	582a0038c1aaf06a	/Data/resources.assets#Sprites/Diffuse#var19.9
+ps_data.bin	479	pixel	f6b762d7e780657e	/Data/resources.assets#Sprites/Diffuse#var19.9
+vs_data.bin	480	vertex	7f218f1deb8906d6	/Data/resources.assets#Standard#var19.10
+ps_data.bin	480	pixel	9dc09ba402e2d2f8	/Data/resources.assets#Standard#var19.10
+ps_data.bin	481	pixel	0320b8581fcbc6f4	/Data/resources.assets#Standard#var19.11
+vs_data.bin	481	vertex	40166a5f320f2c46	/Data/resources.assets#Standard#var19.11
+vs_data.bin	482	vertex	f06f8dd894660100	/Data/resources.assets#Standard#var19.12
+ps_data.bin	482	pixel	f3e7b1384b0faea7	/Data/resources.assets#Standard#var19.12
+vs_data.bin	483	vertex	069317978a36b591	/Data/resources.assets#Standard#var19.13
+ps_data.bin	483	pixel	6e06a54ff920f92d	/Data/resources.assets#Standard#var19.13
+ps_data.bin	484	pixel	036d0671feaf5f40	/Data/resources.assets#Standard#var19.24
+vs_data.bin	484	vertex	3e672e9907998aff	/Data/resources.assets#Standard#var19.24
+ps_data.bin	485	pixel	82e06ac9169311e5	/Data/resources.assets#Standard#var19.25
+vs_data.bin	485	vertex	86b595839c124d3c	/Data/resources.assets#Standard#var19.25
+ps_data.bin	486	pixel	615f7afb717bc2a2	/Data/resources.assets#Standard#var19.26
+vs_data.bin	486	vertex	6ca567b3c9cb0641	/Data/resources.assets#Standard#var19.26
+ps_data.bin	487	pixel	bdafa3608abd7917	/Data/resources.assets#Standard#var19.27
+vs_data.bin	487	vertex	e640fcdce0c280fa	/Data/resources.assets#Standard#var19.27
+vs_data.bin	488	vertex	e82d89dca361de49	/Data/resources.assets#Standard#var19.28
+ps_data.bin	488	pixel	f566f6c6e60990d0	/Data/resources.assets#Standard#var19.28
+vs_data.bin	489	vertex	7d44f5773eb62f5c	/Data/resources.assets#Standard#var19.29
+ps_data.bin	489	pixel	c95c46cf20e563ac	/Data/resources.assets#Standard#var19.29
+ps_data.bin	490	pixel	220ed7bdfe0817fe	/Data/resources.assets#Standard#var19.30
+vs_data.bin	490	vertex	f8f01d29d94622f4	/Data/resources.assets#Standard#var19.30
+vs_data.bin	491	vertex	75baff8217d1c161	/Data/resources.assets#Standard#var19.31
+ps_data.bin	491	pixel	ab183785f4e5073a	/Data/resources.assets#Standard#var19.31
+vs_data.bin	492	vertex	39e124c41de380e5	/Data/resources.assets#Standard#var19.32
+ps_data.bin	492	pixel	d88093f804b69998	/Data/resources.assets#Standard#var19.32
+vs_data.bin	493	vertex	027dd815c2ae0db7	/Data/resources.assets#Standard#var19.33
+ps_data.bin	493	pixel	0ddddf9743358bbd	/Data/resources.assets#Standard#var19.33
+vs_data.bin	494	vertex	a5cf2b183c55bf00	/Data/resources.assets#Standard#var19.34
+ps_data.bin	494	pixel	ea34e5c2c770e2b7	/Data/resources.assets#Standard#var19.34
+ps_data.bin	495	pixel	5e27b8be5e517bdf	/Data/resources.assets#Standard#var19.35
+vs_data.bin	495	vertex	bf64a1e46f53d0af	/Data/resources.assets#Standard#var19.35
+vs_data.bin	496	vertex	201c80294cacf1c6	/Data/resources.assets#Standard#var19.36
+ps_data.bin	496	pixel	436715a5e025c2a5	/Data/resources.assets#Standard#var19.36
+ps_data.bin	497	pixel	18f9d1891e83daa0	/Data/resources.assets#Standard#var19.38
+vs_data.bin	497	vertex	d8acde9f4abeb607	/Data/resources.assets#Standard#var19.38
+vs_data.bin	498	vertex	1a7957bac443ebad	/Data/resources.assets#Standard#var19.39
+ps_data.bin	498	pixel	588135121578ff74	/Data/resources.assets#Standard#var19.39
+vs_data.bin	499	vertex	aa20abc58f0dd4cf	/Data/resources.assets#Standard#var19.42
+ps_data.bin	499	pixel	af178ea3a7da5eaf	/Data/resources.assets#Standard#var19.42
+ps_data.bin	500	pixel	7e8ada7ea36da4bc	/Data/resources.assets#Standard#var19.43
+vs_data.bin	500	vertex	d160685cf2179808	/Data/resources.assets#Standard#var19.43
+ps_data.bin	501	pixel	647d56fa3f938a11	/Data/resources.assets#Standard#var19.44
+vs_data.bin	501	vertex	a067557d63254e5a	/Data/resources.assets#Standard#var19.44
+vs_data.bin	502	vertex	72e7f35dbc22cad1	/Data/resources.assets#Standard#var19.45
+ps_data.bin	502	pixel	b51832dc953fb2e6	/Data/resources.assets#Standard#var19.45
+vs_data.bin	503	vertex	478850a3ec5365fb	/Data/resources.assets#Standard#var19.52
+ps_data.bin	503	pixel	b89416fb569afd11	/Data/resources.assets#Standard#var19.52
+vs_data.bin	504	vertex	20c0d43238f5bd6d	/Data/resources.assets#Standard#var19.53
+ps_data.bin	504	pixel	22bcffb90a7ccdc2	/Data/resources.assets#Standard#var19.53
+ps_data.bin	505	pixel	46861ea16084135c	/Data/resources.assets#Standard#var19.54
+vs_data.bin	505	vertex	f9d6ff0a451c195c	/Data/resources.assets#Standard#var19.54
+ps_data.bin	506	pixel	031d2174cbef9040	/Data/resources.assets#Standard#var19.55
+vs_data.bin	506	vertex	7b3519a53efda0d2	/Data/resources.assets#Standard#var19.55
+ps_data.bin	507	pixel	6a11f496e2c783ef	/Data/resources.assets#Standard#var19.56
+vs_data.bin	507	vertex	9708c1978ce85f73	/Data/resources.assets#Standard#var19.56
+ps_data.bin	508	pixel	80b90e6d6ba197cc	/Data/resources.assets#Standard#var19.57
+vs_data.bin	508	vertex	8e475c091e4e95f3	/Data/resources.assets#Standard#var19.57
+vs_data.bin	509	vertex	8b95eed08576423c	/Data/resources.assets#Standard#var19.58
+ps_data.bin	509	pixel	9d5703c60113587f	/Data/resources.assets#Standard#var19.58
+ps_data.bin	510	pixel	0f645b74a7eefa9c	/Data/resources.assets#Standard#var19.59
+vs_data.bin	510	vertex	d7622b4ac37326a3	/Data/resources.assets#Standard#var19.59
+vs_data.bin	511	vertex	5c6cd180d91e5274	/Data/resources.assets#Standard#var19.6
+ps_data.bin	511	pixel	a881618bddaeae7e	/Data/resources.assets#Standard#var19.6
+ps_data.bin	512	pixel	99a66e7e71c4c021	/Data/resources.assets#Standard#var19.67
+vs_data.bin	512	vertex	a1270423903058e3	/Data/resources.assets#Standard#var19.67
+ps_data.bin	513	pixel	1fb80fb96952d2a4	/Data/resources.assets#Standard#var19.68
+vs_data.bin	513	vertex	f217f38ff655f649	/Data/resources.assets#Standard#var19.68
+ps_data.bin	514	pixel	2b344ffd6b394e0f	/Data/resources.assets#Standard#var19.69
+vs_data.bin	514	vertex	594d7653f94333fe	/Data/resources.assets#Standard#var19.69
+ps_data.bin	515	pixel	a9e460cbba0d5e70	/Data/resources.assets#Standard#var19.7
+vs_data.bin	515	vertex	e81806f4eb22d107	/Data/resources.assets#Standard#var19.7
+vs_data.bin	516	vertex	1391fb491a0601c2	/Data/resources.assets#Standard#var19.70
+ps_data.bin	516	pixel	1a836f16d9162c11	/Data/resources.assets#Standard#var19.70
+vs_data.bin	517	vertex	317521c194f079e0	/Data/resources.assets#Standard#var19.71
+ps_data.bin	517	pixel	f1b6920d4d16080b	/Data/resources.assets#Standard#var19.71
+vs_data.bin	518	vertex	9d63138bf5c91c34	/Data/resources.assets#Standard#var19.72
+ps_data.bin	518	pixel	f6f3b2001f427898	/Data/resources.assets#Standard#var19.72
+ps_data.bin	519	pixel	1e23759c33441b65	/Data/resources.assets#Standard#var19.73
+vs_data.bin	519	vertex	4dd0dd869011bc3d	/Data/resources.assets#Standard#var19.73
+vs_data.bin	520	vertex	9be19b4a1b90b458	/Data/resources.assets#Standard#var19.74
+ps_data.bin	520	pixel	bc36fd47bf6583ab	/Data/resources.assets#Standard#var19.74
+vs_data.bin	521	vertex	52da5e472f420cdc	/Data/resources.assets#Standard#var19.75
+ps_data.bin	521	pixel	67a4fe4d612ed8d6	/Data/resources.assets#Standard#var19.75
+vs_data.bin	522	vertex	8a56c5f7b4b30434	/Data/resources.assets#Standard#var19.76
+ps_data.bin	522	pixel	d1db29af483f083b	/Data/resources.assets#Standard#var19.76
+ps_data.bin	523	pixel	0083575e0172fe25	/Data/resources.assets#Standard#var19.77
+vs_data.bin	523	vertex	81cc0dc3f8c64bc3	/Data/resources.assets#Standard#var19.77
+vs_data.bin	524	vertex	59b275d5af64903d	/Data/resources.assets#Standard#var19.78
+ps_data.bin	524	pixel	ffab6375d7f4cef1	/Data/resources.assets#Standard#var19.78
+vs_data.bin	525	vertex	77260d630e99e2df	/Data/resources.assets#Standard#var19.8
+ps_data.bin	525	pixel	bf57dfc4721f44ad	/Data/resources.assets#Standard#var19.8
+vs_data.bin	526	vertex	686a9c7fa9835086	/Data/resources.assets#Standard#var19.9
+ps_data.bin	526	pixel	886d26e01ff0e134	/Data/resources.assets#Standard#var19.9
+vs_data.bin	527	vertex	09360ecfb0f2731d	/Data/resources.assets#StencilMask/SpriteAnimatedRow#var19.1
+ps_data.bin	527	pixel	6131bc12b1eec356	/Data/resources.assets#StencilMask/SpriteAnimatedRow#var19.1
+vs_data.bin	528	vertex	1ffe47141ba62927	/Data/resources.assets#StencilMask/SpriteLightenColor#var19.1
+ps_data.bin	528	pixel	a32f73728b967ee8	/Data/resources.assets#StencilMask/SpriteLightenColor#var19.1
+vs_data.bin	529	vertex	0eb2a875b3c2c432	/Data/resources.assets#StencilMask/SpriteMasking#var19.1
+ps_data.bin	529	pixel	32bfcdeb781f027e	/Data/resources.assets#StencilMask/SpriteMasking#var19.1
+ps_data.bin	530	pixel	8ccbffc20673415a	/Data/resources.assets#StencilMask/SpriteMaskingTransparent#var19.2
+vs_data.bin	530	vertex	b78c74499f92dbe0	/Data/resources.assets#StencilMask/SpriteMaskingTransparent#var19.2
+vs_data.bin	531	vertex	b5a7cdb9ceeef45b	/Data/resources.assets#StencilMask/SpriteMaskingTransparent#var19.3
+ps_data.bin	531	pixel	d916736c7833ca7f	/Data/resources.assets#StencilMask/SpriteMaskingTransparent#var19.3
+ps_data.bin	532	pixel	2b3bc0c8c3e647f9	/Data/resources.assets#StencilMask/SpriteOutlineAndAlphaBoost#var19.1
+vs_data.bin	532	vertex	6b279e5b96c8e7ae	/Data/resources.assets#StencilMask/SpriteOutlineAndAlphaBoost#var19.1
+vs_data.bin	533	vertex	0b4fb4078db2bdd5	/Data/resources.assets#StencilMask/SpriteRampAndBrightness#var19.1
+ps_data.bin	533	pixel	0e1d672f34e080c0	/Data/resources.assets#StencilMask/SpriteRampAndBrightness#var19.1
+ps_data.bin	534	pixel	a96db94e6f6c3558	/Data/resources.assets#StencilMask/SpriteRampAndBrightnessAnimated#var19.1
+vs_data.bin	534	vertex	d53c529df9e3e05f	/Data/resources.assets#StencilMask/SpriteRampAndBrightnessAnimated#var19.1
+ps_data.bin	535	pixel	55eedc0fce9bf454	/Data/resources.assets#StencilMask/SpriteRampColorShift#var19.1
+vs_data.bin	535	vertex	f89ab777c4dd8141	/Data/resources.assets#StencilMask/SpriteRampColorShift#var19.1
+vs_data.bin	536	vertex	09f4f920a2dea8cc	/Data/resources.assets#StencilMask/SpriteSolidColor#var19.1
+ps_data.bin	536	pixel	4ee2041d83964ebd	/Data/resources.assets#StencilMask/SpriteSolidColor#var19.1
+vs_data.bin	537	vertex	2df75f18d7bc6a80	/Data/resources.assets#TextMeshPro/Bitmap Custom Atlas#var19.2
+ps_data.bin	537	pixel	9613b1d50cfe57c4	/Data/resources.assets#TextMeshPro/Bitmap Custom Atlas#var19.2
+ps_data.bin	538	pixel	bff6a9e414d3cb4f	/Data/resources.assets#TextMeshPro/Bitmap Custom Atlas#var19.3
+vs_data.bin	538	vertex	eb3dfac7896f0dfd	/Data/resources.assets#TextMeshPro/Bitmap Custom Atlas#var19.3
+vs_data.bin	539	vertex	3cac93d9c12f21b6	/Data/resources.assets#TextMeshPro/Bitmap Custom Atlas#var19.4
+ps_data.bin	539	pixel	f2e83caedde0395e	/Data/resources.assets#TextMeshPro/Bitmap Custom Atlas#var19.4
+vs_data.bin	540	vertex	0f7f28294223a437	/Data/resources.assets#TextMeshPro/Bitmap Custom Atlas#var19.5
+ps_data.bin	540	pixel	cbc6a741ed3876ed	/Data/resources.assets#TextMeshPro/Bitmap Custom Atlas#var19.5
+vs_data.bin	541	vertex	14abef6c09330b7a	/Data/resources.assets#TextMeshPro/Bitmap#var19.2
+ps_data.bin	541	pixel	edc10bc26cb9e02c	/Data/resources.assets#TextMeshPro/Bitmap#var19.2
+ps_data.bin	542	pixel	1aad903f8e45813e	/Data/resources.assets#TextMeshPro/Bitmap#var19.3
+vs_data.bin	542	vertex	618f8f0fd43918da	/Data/resources.assets#TextMeshPro/Bitmap#var19.3
+vs_data.bin	543	vertex	8b0bcc0f23be2b75	/Data/resources.assets#TextMeshPro/Bitmap#var19.4
+ps_data.bin	543	pixel	bc62d5d977e79fe0	/Data/resources.assets#TextMeshPro/Bitmap#var19.4
+vs_data.bin	544	vertex	277634b938e4e87a	/Data/resources.assets#TextMeshPro/Bitmap#var19.5
+ps_data.bin	544	pixel	942a0599ce92e626	/Data/resources.assets#TextMeshPro/Bitmap#var19.5
+vs_data.bin	545	vertex	b82d4bf013d7510a	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.10
+ps_data.bin	545	pixel	b897cccb3668578f	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.10
+vs_data.bin	546	vertex	4b9fa77cf0f26c04	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.11
+ps_data.bin	546	pixel	91beb432db384c05	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.11
+ps_data.bin	547	pixel	cb0e34f97e38a630	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.12
+vs_data.bin	547	vertex	fad80dd9860cd7d0	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.12
+vs_data.bin	548	vertex	4c722ddfd3ef1590	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.13
+ps_data.bin	548	pixel	baa703ed04e4ebd9	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.13
+ps_data.bin	549	pixel	34f41a14009c33f6	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.15
+vs_data.bin	549	vertex	782c103fb0323e71	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.15
+ps_data.bin	550	pixel	22dfbbb1921b5237	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.16
+vs_data.bin	550	vertex	e91a93d83b43fb99	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.16
+vs_data.bin	551	vertex	139d739eea308b83	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.2
+ps_data.bin	551	pixel	301a324256395e17	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.2
+vs_data.bin	552	vertex	8310f43029e7d7bb	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.3
+ps_data.bin	552	pixel	872b62c006385543	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.3
+ps_data.bin	553	pixel	0e40f8452ac5aa18	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.4
+vs_data.bin	553	vertex	fb402a301b5a4b02	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.4
+vs_data.bin	554	vertex	11650f635d067a2b	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.9
+ps_data.bin	554	pixel	f0417c2b586a155e	/Data/resources.assets#TextMeshPro/Distance Field (Surface)#var19.9
+vs_data.bin	555	vertex	128e5344fe3cf779	/Data/resources.assets#TextMeshPro/Distance Field Overlay#var19.2
+ps_data.bin	555	pixel	4c8c46ffa7e7553e	/Data/resources.assets#TextMeshPro/Distance Field Overlay#var19.2
+vs_data.bin	556	vertex	7ef6010ddce21def	/Data/resources.assets#TextMeshPro/Distance Field Overlay#var19.3
+ps_data.bin	556	pixel	8e9ff94c316da923	/Data/resources.assets#TextMeshPro/Distance Field Overlay#var19.3
+ps_data.bin	557	pixel	16cd1d0b7bec3bd7	/Data/resources.assets#TextMeshPro/Distance Field Overlay#var19.4
+vs_data.bin	557	vertex	8723a10523486f26	/Data/resources.assets#TextMeshPro/Distance Field Overlay#var19.4
+vs_data.bin	558	vertex	407c9ab3513685bc	/Data/resources.assets#TextMeshPro/Distance Field Overlay#var19.5
+ps_data.bin	558	pixel	a5bdcd51472ec4ba	/Data/resources.assets#TextMeshPro/Distance Field Overlay#var19.5
+vs_data.bin	559	vertex	4013c7f0b842ee2a	/Data/resources.assets#TextMeshPro/Distance Field#var19.2
+ps_data.bin	559	pixel	ad5600f5e61b1cdd	/Data/resources.assets#TextMeshPro/Distance Field#var19.2
+vs_data.bin	560	vertex	a4349a42f8dbe416	/Data/resources.assets#TextMeshPro/Distance Field#var19.3
+ps_data.bin	560	pixel	d05e628f342d430b	/Data/resources.assets#TextMeshPro/Distance Field#var19.3
+ps_data.bin	561	pixel	0a32e28a66f904e0	/Data/resources.assets#TextMeshPro/Distance Field#var19.4
+vs_data.bin	561	vertex	b1c52f28e85d619c	/Data/resources.assets#TextMeshPro/Distance Field#var19.4
+ps_data.bin	562	pixel	1c24aea8f77766c7	/Data/resources.assets#TextMeshPro/Distance Field#var19.5
+vs_data.bin	562	vertex	4e4d6c51462a21fb	/Data/resources.assets#TextMeshPro/Distance Field#var19.5
+ps_data.bin	563	pixel	25d2ef0f546c2d8b	/Data/resources.assets#TextMeshPro/Mobile/Bitmap#var19.2
+vs_data.bin	563	vertex	6ce4905385979315	/Data/resources.assets#TextMeshPro/Mobile/Bitmap#var19.2
+ps_data.bin	564	pixel	4f9b91b2d6fc5bf0	/Data/resources.assets#TextMeshPro/Mobile/Bitmap#var19.3
+vs_data.bin	564	vertex	d30932ed7b8c878f	/Data/resources.assets#TextMeshPro/Mobile/Bitmap#var19.3
+vs_data.bin	565	vertex	6bbf81c6f43fa33d	/Data/resources.assets#TextMeshPro/Mobile/Bitmap#var19.4
+ps_data.bin	565	pixel	b895dc62a6ea42ed	/Data/resources.assets#TextMeshPro/Mobile/Bitmap#var19.4
+vs_data.bin	566	vertex	775d25a715222863	/Data/resources.assets#TextMeshPro/Mobile/Bitmap#var19.5
+ps_data.bin	566	pixel	ff597e88fb5cbbd5	/Data/resources.assets#TextMeshPro/Mobile/Bitmap#var19.5
+vs_data.bin	567	vertex	5881f062b92ffd8f	/Data/resources.assets#TextMeshPro/Mobile/Bitmap#var19.7
+ps_data.bin	567	pixel	d7681d97344d4971	/Data/resources.assets#TextMeshPro/Mobile/Bitmap#var19.7
+ps_data.bin	568	pixel	bfedf471d3b63458	/Data/resources.assets#TextMeshPro/Mobile/Distance Field (Surface)#var19.2
+vs_data.bin	568	vertex	dc947410a50ce071	/Data/resources.assets#TextMeshPro/Mobile/Distance Field (Surface)#var19.2
+ps_data.bin	569	pixel	75b0b3c471d62a05	/Data/resources.assets#TextMeshPro/Mobile/Distance Field (Surface)#var19.3
+vs_data.bin	569	vertex	cf301f78ea4c1758	/Data/resources.assets#TextMeshPro/Mobile/Distance Field (Surface)#var19.3
+ps_data.bin	570	pixel	52217f6a7c1fe7ab	/Data/resources.assets#TextMeshPro/Mobile/Distance Field (Surface)#var19.4
+vs_data.bin	570	vertex	e2b4eb0563af8e6d	/Data/resources.assets#TextMeshPro/Mobile/Distance Field (Surface)#var19.4
+vs_data.bin	571	vertex	24bee4436b0e05f7	/Data/resources.assets#TextMeshPro/Mobile/Distance Field (Surface)#var19.6
+ps_data.bin	571	pixel	ab242bfce7e12b79	/Data/resources.assets#TextMeshPro/Mobile/Distance Field (Surface)#var19.6
+vs_data.bin	572	vertex	5d3c59bb4feec150	/Data/resources.assets#TextMeshPro/Mobile/Distance Field (Surface)#var19.7
+ps_data.bin	572	pixel	93b88de285deffe5	/Data/resources.assets#TextMeshPro/Mobile/Distance Field (Surface)#var19.7
+vs_data.bin	573	vertex	54516515dbc32d5d	/Data/resources.assets#TextMeshPro/Mobile/Distance Field - Masking#var19.2
+ps_data.bin	573	pixel	7a945c82c9d27eeb	/Data/resources.assets#TextMeshPro/Mobile/Distance Field - Masking#var19.2
+ps_data.bin	574	pixel	004351b25b6c9dee	/Data/resources.assets#TextMeshPro/Mobile/Distance Field - Masking#var19.3
+vs_data.bin	574	vertex	b1a41c1f865a13e6	/Data/resources.assets#TextMeshPro/Mobile/Distance Field - Masking#var19.3
+vs_data.bin	575	vertex	74ffaddd2d45c3ee	/Data/resources.assets#TextMeshPro/Mobile/Distance Field - Masking#var19.4
+ps_data.bin	575	pixel	f8562afa085c901e	/Data/resources.assets#TextMeshPro/Mobile/Distance Field - Masking#var19.4
+ps_data.bin	576	pixel	089966e833021437	/Data/resources.assets#TextMeshPro/Mobile/Distance Field - Masking#var19.5
+vs_data.bin	576	vertex	4aa925e54ec4fbc5	/Data/resources.assets#TextMeshPro/Mobile/Distance Field - Masking#var19.5
+ps_data.bin	577	pixel	2e39c2ed89e115c8	/Data/resources.assets#TextMeshPro/Mobile/Distance Field Overlay#var19.2
+vs_data.bin	577	vertex	f92cddbf0fbd0563	/Data/resources.assets#TextMeshPro/Mobile/Distance Field Overlay#var19.2
+vs_data.bin	578	vertex	6c11f4cba7cd0864	/Data/resources.assets#TextMeshPro/Mobile/Distance Field Overlay#var19.3
+ps_data.bin	578	pixel	9d88a2d89c2d82a8	/Data/resources.assets#TextMeshPro/Mobile/Distance Field Overlay#var19.3
+vs_data.bin	579	vertex	1de8eb2a64b56a39	/Data/resources.assets#TextMeshPro/Mobile/Distance Field Overlay#var19.4
+ps_data.bin	579	pixel	6431544fd4c07aef	/Data/resources.assets#TextMeshPro/Mobile/Distance Field Overlay#var19.4
+vs_data.bin	580	vertex	43680a2204f88238	/Data/resources.assets#TextMeshPro/Mobile/Distance Field Overlay#var19.5
+ps_data.bin	580	pixel	b982303e95f1d1dd	/Data/resources.assets#TextMeshPro/Mobile/Distance Field Overlay#var19.5
+ps_data.bin	581	pixel	983937e502174fc2	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.10
+vs_data.bin	581	vertex	ae5f6d8f53eee2fb	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.10
+ps_data.bin	582	pixel	7127177ca97f5d66	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.11
+vs_data.bin	582	vertex	a14720765c0d02ec	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.11
+vs_data.bin	583	vertex	cc069b9f9b576b97	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.12
+ps_data.bin	583	pixel	f2471d7fbd8e75d4	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.12
+vs_data.bin	584	vertex	a4dcdfa22239e53b	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.13
+ps_data.bin	584	pixel	bac20d5e6326e3d3	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.13
+vs_data.bin	585	vertex	155ea1883f1506ef	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.14
+ps_data.bin	585	pixel	7de2a3b93e5b8d45	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.14
+vs_data.bin	586	vertex	178458656ad8c99f	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.15
+ps_data.bin	586	pixel	51038f0dc56973bd	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.15
+ps_data.bin	587	pixel	3f072a474423d5fd	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.4
+vs_data.bin	587	vertex	cd442789785309a0	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.4
+ps_data.bin	588	pixel	bff03350ec65981b	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.5
+vs_data.bin	588	vertex	d6d1e6fa5d75f9ec	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.5
+vs_data.bin	589	vertex	9a4f3b5415c37ce4	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.6
+ps_data.bin	589	pixel	ea43f47a81e3a40c	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.6
+ps_data.bin	590	pixel	0ac0a210485a6fe9	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.7
+vs_data.bin	590	vertex	60acdbf5f41f81db	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.7
+ps_data.bin	591	pixel	0f686a4e519b1a4c	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.8
+vs_data.bin	591	vertex	8509ddb527e68d74	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.8
+ps_data.bin	592	pixel	37589018670c957f	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.9
+vs_data.bin	592	vertex	bee7e8e0081f5921	/Data/resources.assets#TextMeshPro/Mobile/Distance Field#var19.9
+ps_data.bin	593	pixel	bde31ac7ce4f1cea	/Data/resources.assets#TextMeshPro/Sprite#var19.2
+vs_data.bin	593	vertex	d1ee7878daf35a50	/Data/resources.assets#TextMeshPro/Sprite#var19.2
+vs_data.bin	594	vertex	892ba6cdbe12c3ae	/Data/resources.assets#TextMeshPro/Sprite#var19.3
+ps_data.bin	594	pixel	f2980638d54fc293	/Data/resources.assets#TextMeshPro/Sprite#var19.3
+vs_data.bin	595	vertex	0e95c6ced808f1a0	/Data/resources.assets#TextMeshPro/Sprite#var19.4
+ps_data.bin	595	pixel	198b48f8b08ee72b	/Data/resources.assets#TextMeshPro/Sprite#var19.4
+vs_data.bin	596	vertex	a93de8aa4f174585	/Data/resources.assets#TextMeshPro/Sprite#var19.5
+ps_data.bin	596	pixel	b6d7f627b76565c9	/Data/resources.assets#TextMeshPro/Sprite#var19.5
+ps_data.bin	597	pixel	536650269b1c4878	/Data/sharedassets0.assets#StencilMask/CameraColoring.shader#var19.1
+vs_data.bin	597	vertex	5d99c819c2ea74ac	/Data/sharedassets0.assets#StencilMask/CameraColoring.shader#var19.1
+vs_main.bin	0	vertex	24e4cd391d993137	main#GLSLC@0x2bc90a8
+vs_main.bin	1	vertex	d19b47f9ea5c3cfe	main#GLSLC@0x2bc9c68
+ps_main.bin	0	pixel	17b082dfef30eba9	main#GLSLC@0x2bca928
+ps_main.bin	1	pixel	889465df59838dc0	main#GLSLC@0x2bcb5e8
+ps_main.bin	2	pixel	e46f75eec323df1d	main#GLSLC@0x2bcc3a8
+ps_main.bin	3	pixel	a23dda46c07f800d	main#GLSLC@0x2bcd268
+ps_main.bin	4	pixel	bf76784f461275c7	main#GLSLC@0x2bcdf28
+ps_main.bin	5	pixel	abcdb66b44f1313d	main#GLSLC@0x2bcece8
+vs_main.bin	2	vertex	f3a2af4f812f7366	main#GLSLC@0x2bcfba8
+ps_main.bin	6	pixel	987c069874bbe974	main#GLSLC@0x2bd0768
+cs_main.bin	0	compute	552bbc8ffc2459e4	main#GLSLC@0x2bd1328

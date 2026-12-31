@@ -35,6 +35,14 @@ class Import(unittest.TestCase):
         self.assertIn("[davdxpx/peanuts-kits's open pull request #94](https://github.com/davdxpx/peanuts-kits/pull/94) (abcdef12, by someone; GPL-3.0-only)", text)
         self.assertIn('[a](https://github.com/davdxpx/peanuts-kits/blob/abcdef12/docs/no-page.md#x)', text); self.assertNotIn('never run on Android', text)
 
+    def test_a_kit_nobody_ran_or_ran_in_another_app(self):
+        r = dict(ROW, source='kits#1', ran='none: its author has not run it')
+        text = t.readme(r, '# A game\n', GAME, 'abcdef12')
+        self.assertIn('Nobody says they ran the game with it, on any device:** its author has not run it.', text)
+        self.assertNotIn('on Peanuts Native', text)
+        text = t.readme(dict(ROW, source='kits#1', ran='a phone, in a Devnuts build: 1 minute'), '# A game\n', GAME, 'abcdef12')
+        self.assertIn("The runs below are its author's: a phone, in a Devnuts build: 1 minute.", text)
+
     def test_a_pull_request_of_peanuts_native(self):
         for source, root in (('peanuts#1', 'games'), ('peanuts-dm#1', 'dm/games')):
             text = t.readme(dict(ROW, source=source), '# A game\n\n[a](other.tsv)\n', GAME, 'abcdef12')

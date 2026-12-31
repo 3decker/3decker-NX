@@ -1,0 +1,34 @@
+# Game profile of Turbo Overkill (Switch, base v0 + update 1.2.0 = v196608)
+# Unity 2022.3.36f1 (IL2CPP) with FMOD and Addressables, SDK 18.3.2, NVN; subsdk0 is NintendoSDK_movie.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 951165c5 (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100D1A01D7BA000
+program_id	0100D1A01D7BA000
+
+# ---- App ----
+name	Turbo Overkill
+
+# ---- Versions ----
+build	v196608	1.2.0	main=dd0c5f59dcff0ab5d0151ffd5e5ea904	subsdk0=ca1378cdd05a63438ef12ee7fbd5ca9c	sdk=f118ae1c2e7728471aaf1a0d58484968
+package	v196608
+shader_versions	v196608
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	Data/globalgamemanagers
+zip_store	.assets:.bundle:.dat:.png:.resource:.ress
+
+# ---- Memory ----
+sys_resource	0x1000000
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+mem_used	0x6800000
+address_space	39
+
+# ---- Shader split ----
+depth_mode	zero
+shader_groups	/Data/=data
+shader_note	Turbo Overkill shaders

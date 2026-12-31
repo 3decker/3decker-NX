@@ -1,0 +1,34 @@
+# Game profile of Shadow Labyrinth (Switch, Japan 0100B4001E0E6000, update 1.1.0 = v327680)
+# Unity 6000.0.28f1 (IL2CPP) with Wwise/CRIWARE, SDK 18.3.5; subsdk0 is NintendoSDK_movie.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 30ce1f7f (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100B4001E0E6000
+program_id	0100B4001E0E6000
+
+# ---- App ----
+name	Shadow Labyrinth
+
+# ---- Versions ----
+build	v327680	1.1.0	main=a49d9df16d12b776ff642698fa7d30ad	subsdk0=6b29d0c7a23a7c0bf7fb98699cc8bcb7	sdk=6075151627016eef437c1312f2e3ed56
+package	v327680
+shader_versions	v327680
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	Data/globalgamemanagers
+zip_store	.assets:.bin:.bnk:.bundle:.dat:.ress:.usm
+
+# ---- Memory ----
+sys_resource	0x1000000
+mem_used	0x4000000
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+address_space	39
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Shadow Labyrinth shaders (1.1.0)
+depth_mode	zero

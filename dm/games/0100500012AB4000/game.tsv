@@ -1,0 +1,39 @@
+# Life is Strange: True Colors (Switch), update v262144 over the base game
+# Made from the owner's own dump: the survey (scripts/build_ipa_from_nsp.py, games/profile_guess.py), then checked by hand.
+# Unreal Engine 4 (one version 9 pak), Nintendo SDK 10.4.0, NVN, Wwise sound. Status: plays on a OnePlus CPH2771 (Adreno 829, Turnip Gen8 V41); README.md.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 6be9a705 (pwnguino, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100500012AB4000
+program_id	0100500012AB4000
+
+# ---- App ----
+name	Life is Strange: True Colors
+ipa	LifeIsStrangeTrueColors.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v262144	1.0.4	main=118aa7b71e824b3b964234d62c0c989a	subsdk0=2c35246689bc9c3d21b19cebedd74646	sdk=204eaef83fe5e5617d0787c8ef01a080
+package	v262144
+shader_versions	v262144
+
+# ---- Files ----
+# every module main imports from (subsdk0 = NintendoSDK_movie)
+modules	main subsdk0 sdk
+romfs_marker	Siren/Content/Paks/Siren-Switch.pak
+zip_store	.pak:.png:.ttf
+
+# ---- Memory ----
+# The survey's Unreal layout with a 640 MiB heap region in place of its 128 MiB: 256 MiB in front + alias + 256 MiB stack + heap.
+# The game asks for a heap of about 10 MiB (log: 0.01 GB), so the survey's 128 MiB would do as well; every run so far used 640 MiB.
+mem_reserve	0x1048000000
+mem_alias	0x1000000000
+# the NPDM declares 80 MB of system resource
+sys_resource	0x5000000
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Shader split ----
+# the decoded shader code archives: the engine's global shaders and the game's material shaders
+shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
+shader_note	Life is Strange: True Colors shaders

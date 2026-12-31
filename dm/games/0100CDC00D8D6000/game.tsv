@@ -1,0 +1,38 @@
+# Turok 2: Seeds of Evil (0100CDC00D8D6000), SDK 20.5.17
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 177891b9 (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100CDC00D8D6000
+program_id	0100CDC00D8D6000
+
+# ---- App ----
+name	Turok 2: Seeds of Evil
+
+# ---- Versions ----
+build	v524288	3.0.2	main=15717e4b68117e7e3f568885183f0a58	subsdk2=1a77de1d3848fe339cb82de632a012e1	subsdk3=ab62fe8edd07a6a293f885d54359e559	sdk=0023a1b06130cd795f7bc4613772af0a
+package	v524288
+shader_versions	v524288
+
+# ---- Files ----
+# not loaded, main takes nothing from them the host does not supply: subsdk0 (NintendoSDK_Vulkan), subsdk1 (NintendoSDK_OpenGL)
+modules	main subsdk2 subsdk3 sdk
+romfs_marker	game.kpf
+zip_store	.flac:.kpf:.mp4:.nro:.ogg
+
+# ---- Memory ----
+# guess: main sets a heap of at most the pool − 64 MB − 105 MB of bss (counted as used memory): a 3328 MB heap region
+mem_reserve	0x100000000
+# guess
+mem_alias	0x10000000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
+sys_resource	0x0
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Graphics ----
+# Confirmed KEX Engine depth convention (near = 0) on device.
+depth_mode	zero
+
+# ---- Shader split ----
+shader_groups	/music/=music /mprotation/=mprotation /movies/=movies /nro/=nro /.nrr/=nrr
+shader_note	Turok 2: Seeds of Evil shaders

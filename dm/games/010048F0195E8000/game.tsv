@@ -1,0 +1,38 @@
+# Quake II (010048F0195E8000), SDK 14.3.0
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 6ebbb4a4 (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	010048F0195E8000
+program_id	010048F0195E8000
+
+# ---- App ----
+name	Quake II
+
+# ---- Versions ----
+build	v196608	1.1.1	main=7c8300554b47a1ffe063da9fea2311b4	subsdk2=1da80b86dbec7b78d16ed8f10c688606	subsdk3=c781dd63daf0ddcdb9975da50a198f93	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
+package	v196608
+shader_versions	v196608
+
+# ---- Files ----
+# not loaded, main takes nothing from them the host does not supply: subsdk0 (NintendoSDK_Vulkan), subsdk1 (NintendoSDK_OpenGL)
+modules	main subsdk2 subsdk3 sdk
+romfs_marker	baseq2/pak0.pak
+zip_store	.kpf:.mp4:.nro:.ogg:.pak
+
+# ---- Memory ----
+# guess: main sets a heap of at most the pool − 64 MB − 262 MB of bss (counted as used memory): a 3072 MB heap region
+mem_reserve	0xf0000000
+# guess
+mem_alias	0x10000000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
+sys_resource	0x0
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Graphics ----
+# Confirmed KEX Engine depth convention (near = 0) on device.
+depth_mode	zero
+
+# ---- Shader split ----
+shader_groups	/baseq2/=baseq2 /nro/=nro /.nrr/=nrr
+shader_note	Quake II shaders

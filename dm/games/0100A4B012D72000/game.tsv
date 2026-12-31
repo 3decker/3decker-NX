@@ -1,0 +1,35 @@
+# Roguebook (0100A4B012D72000), Unity 2020.3.17f1 (IL2CPP), SDK 12.3.9 (provisional bring-up profile)
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 9cf92abd (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100A4B012D72000
+program_id	0100A4B012D72000
+
+# ---- App ----
+name	Roguebook
+
+# ---- Versions ----
+build	v131072	1.2.0	main=936ac45ef07b7085b94af256171d0c22	subsdk0=be1ee79a9968a35a6b63fc8f1036a6d4	sdk=e8cdceb1e77a8465fe20f21928e8d296
+package	v131072
+shader_versions	v131072
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	Data/data.unity3d
+zip_store	.bank:.bundle:.dat:.mp4:.png:.unity3d:.webm:.xlsm
+
+# ---- Memory ----
+# guess: the NPDM declares 16 MB of system resource (virtual address memory) and main sets a heap: a 5 GB block with a large alias region; the heap check sizes the heap region from the heap the game asks for
+mem_reserve	0x140000000
+# guess
+mem_alias	0x118000000
+# the NPDM declares 16 MB of system resource
+sys_resource	0x1000000
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	0100A4B012D72000 shaders (provisional profile)
+depth_mode	zero

@@ -450,3 +450,13 @@ Still out, with what each needs:
 - Kingdom Come: Deliverance Royal Edition, Monster Hunter Generations Ultimate, GYLT, FNAF: Secret of the Mimic and the demos of Resonance, Frostpunk and Belmont's Curse: host or code changes, or no notes at all.
 - Newer versions not taken: Cyberpunk 2077 v393216 (two modules more, and patches by build), Citizen Sleeper 2 1.2.26 (Unity 6000.3, whose shader layout is not read here), Xenoblade Chronicles 3 3.0.0 (rows by build), Absolum 1.2.1,
   LOLLIPOP CHAINSAW 1.21.1, Diablo II: Resurrected 1.0.35, DRAGON QUEST BUILDERS 2 1.7.3d, Tape to Tape 1.0.2 and FIFA 18 1.0.7 (another layout or patches by build).
+
+## Looked at on 2026-12-31 and left out (nxnative, `main` at 2b815c3 and two open pull requests)
+
+Judged from each profile's own notes and a search of the tools and host here; none was tried on a phone.
+
+- RAIDEN FIGHTERS REMIX COLLECTION (`0100C0B022B4E000`): its 5,948 shaders are compressed GLSL sources inside `main`, taken out by nxnative's `dxlib_shaders.py` and compiled
+  by the game's GLSLC in a serve mode. Neither is here, and compiling while it starts cannot list that many.
+- Wolfenstein: Youngblood (`01003BD00CAAE000`): IDCL version 13 archives. `ssr_idcl.py` reads version 12 only.
+- Asphalt 9: Legends (`01007B000C834000`, nxnative pull request #4749): offline play needs its `patches.py` (code that rows cannot say) when the save has no current `gamedb.bin`,
+  and its author's OpenGL blending and ASTC changes are not here.

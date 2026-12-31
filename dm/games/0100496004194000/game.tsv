@@ -1,0 +1,30 @@
+# The Mummy Demastered (0100496004194000), SDK 1_4_0, Unity 5.5.0p1 IL2CPP
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 1601c07e (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100496004194000
+program_id	0100496004194000
+
+# ---- App ----
+name	The Mummy Demastered
+
+# ---- Versions ----
+build	v131072	1.0.2	main=fe343c581ba5b49f696c5433ca5edff4	subsdk0=0b6bd1e9e81dfb72e744e26603025b7a	subsdk1=8b9c3b8f1799fb1b84dcb317bcffe1c9	subsdk2=85f01562f5fa8aa1cee70809786b6e5f	subsdk3=975b303e6d97d7515c192c3c58c0a144	sdk=46882af30774194a1c436e2a5cd3d909
+package	v131072
+shader_versions	v131072
+
+# ---- Files ----
+modules	main subsdk0 subsdk1 subsdk2 subsdk3 sdk
+romfs_marker	Data/resources.assets
+zip_store	.dat:.resource
+
+# ---- Memory ----
+mem_reserve	0x100000000
+mem_alias	0x10000000
+sys_resource	0x0
+address_space	39
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	The Mummy Demastered shaders
+depth_mode	gl

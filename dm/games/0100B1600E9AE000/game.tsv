@@ -1,0 +1,35 @@
+# Game profile of CARRION (Switch, update 1.0.12 = v720896; base v0).
+# MonoGame (XNB content) compiled to C++ into main, FMOD Studio sound (.bank), SDK 11.4.3.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits e07037e5 (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100B1600E9AE000
+program_id	0100B1600E9AE000
+
+# ---- App ----
+name	CARRION
+
+# ---- Versions ----
+build	v720896	1.0.12	main=8c63dc11b503ff7984c660e5b91d7c55	sdk=2d369d9999e3e10e665106f840ffff9b
+package	v720896
+shader_versions	v720896
+
+# ---- Files ----
+modules	main sdk
+romfs_marker	Content/Switch/MasterBank.bank
+zip_store	.bank:.png
+
+# ---- Memory ----
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+address_space	39
+# Computed from rewritten main + sdk modules via profile_guess.mem_used() (104 MiB) so SetHeapSize fits within app_pool
+mem_used	0x6800000
+
+# ---- Shader split (shader_split.py; MonoGame effects) ----
+shader_groups	/Content/=content
+shader_note	CARRION shaders
+depth_mode	gl

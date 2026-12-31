@@ -246,10 +246,12 @@ def note(r, text, commit):
     link = f"[{repo}'s open pull request #{pull}](https://github.com/{repo}/pull/{pull})" if pull else f"[{repo}](https://github.com/{repo}/tree/{branch}/{root}/{r['id']})"
     if kind(r) == 'shellkit': link = f"a kit file made with [{repo}](https://github.com/{repo}) from a player's own game"
     if forked(r): link = f"[{forked(r)}'s fork of {repo}](https://github.com/{repo}/tree/{commit}/{root}/{r['id']})"
-    if kind(r) in APPS:   # an Android app: nothing is known of where a profile of it ran but what its page says
+    if kind(r) in OWN and r['ran'].startswith('none: '):   # a kit its author built and never started: no runs to speak of
+        out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. **Nobody says they ran the game with it, on any device:** {r['ran'][6:]}."]
+    elif kind(r) in APPS:   # an Android app: nothing is known of where a profile of it ran but what its page says
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's: {r['ran']}."]
     elif kind(r) in OWN:
-        out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's, on {OWN[kind(r)]}: {r['ran']}."]
+        out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's{'' if 'Devnuts' in r['ran'] else ', on ' + OWN[kind(r)]}: {r['ran']}."]
     elif r['ran'].startswith('none: '):
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. **Nobody says they ran the game with it, on any device:** {r['ran'][6:]}."]
     else:

@@ -1153,6 +1153,28 @@ One row per profile; the notes are each profile's `README.md`.
 | [CRYSTAR](0100E7B016778000/README.md) | `0100E7B016778000` | 1.0.2 | 12 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
 | [Puyo Puyo Tetris 2](0100F5801190A000/README.md) | `0100F5801190A000` | 1.3.1 | 10 | SEGA's Needle engine, CRIWARE; profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
 | [PAC-MAN WORLD 2 Re-PAC](0100C2801CFB8000/README.md) | `0100C2801CFB8000` | 1.0.4 | not recorded | Unity; profile from shellkit, untested here | NVN |
+| [Skul: The Hero Slayer](0100ACF013E9A000/README.md) | `0100ACF013E9A000` | 1.9.2 | 17.5.6 | Unity 2022.3.25f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [I am an Airtraffic Controller AIRPORT HERO HANEDA ALLSTARS](01002EE01BAE0000/README.md) | `01002EE01BAE0000` | 1.0.10 | 15.3.2 | Unity 2021.3.20f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Sam & Max Save the World](0100CD301354E000/README.md) | `0100CD301354E000` | 2.2.0 | not recorded | Telltale Tool (Skunkape Games); profile from peanuts-kits, untested here | NVN |
+| [Sunless Sea: Zubmariner Edition](01005A700ECF8000/README.md) | `01005A700ECF8000` | 1.0.0.6 | 9.4.1 | Unity 2018.4.16f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [Life is Strange: True Colors](0100500012AB4000/README.md) | `0100500012AB4000` | 1.0.4 | 10.4.0 | Unreal Engine 4, Wwise; profile from peanuts-kits, untested here | NVN |
+| [Roguebook](0100A4B012D72000/README.md) | `0100A4B012D72000` | 1.2.0 | 12.3.9 | Unity 2020.3.17f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [BZZZT](010091201A3F2000/README.md) | `010091201A3F2000` | 1.326 | 17.5.3 | Unity 2021.3.34f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [CARRION](0100B1600E9AE000/README.md) | `0100B1600E9AE000` | 1.0.12 | 11.4.3 | MonoGame (XNB), FMOD; profile from peanuts-kits, untested here | NVN |
+| [Anomaly Agent](010004401BFDE000/README.md) | `010004401BFDE000` | 1.1.0.04 | 16.2.4 | Unity 2022.3.3f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [Assault Android Cactus+](0100DF200B24C000/README.md) | `0100DF200B24C000` | 1.0.2 | 5.5.0 | Unity 2017.4.11f1 IL2CPP; profile from peanuts-kits, untested here | NVN |
+| [The Mummy Demastered](0100496004194000/README.md) | `0100496004194000` | 1.0.2 | 1.4.0 | Unity 5.5.0p1 IL2CPP; profile from peanuts-kits, untested here | NVN |
+| [Star Wars: Dark Forces Remaster](010082501B6E4000/README.md) | `010082501B6E4000` | 1.0.4 | 16.2.6 | Nightdive's KEX Engine; profile from peanuts-kits, untested here | NVN |
+| [Shadow Labyrinth](0100B4001E0E6000/README.md) | `0100B4001E0E6000` | 1.1.0 | 18.3.5 | Unity 6000.0.28f1 IL2CPP, Wwise, CRIWARE; profile from peanuts-kits, untested here | NVN |
+| [Warhammer 40,000: Mechanicus](0100C6000EEA8000/README.md) | `0100C6000EEA8000` | 1.4.4 | 8.3.3 | Unity 2017.4.30f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [Peglin](01000A101E9DA000/README.md) | `01000A101E9DA000` | 2.0.12 | 19.3.9 | Unity 2022.3.60f1 IL2CPP; profile from peanuts-kits, untested here | NVN |
+| [Quake II](010048F0195E8000/README.md) | `010048F0195E8000` | 1.1.1 | 14.3.0 | Nightdive's KEX Engine; profile from peanuts-kits, untested here | NVN |
+| [Turok 2: Seeds of Evil](0100CDC00D8D6000/README.md) | `0100CDC00D8D6000` | 3.0.2 | 20.5.17 | Nightdive's KEX Engine; profile from peanuts-kits, untested here | NVN |
+| [Turok](010085500D5F6000/README.md) | `010085500D5F6000` | 3.2.0 | 20.5.17 | Nightdive's KEX Engine; profile from peanuts-kits, untested here | NVN |
+| [Prodeus](0100C3A017834000/README.md) | `0100C3A017834000` | 1.0.0.9 | 13.3.5 | Unity 2020.3.27f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [NeverAwake](0100DA30189CA000/README.md) | `0100DA30189CA000` | 1.2.2 | 14.3.1 | Unity 2021.3.5f1 IL2CPP; profile from peanuts-kits, untested here | NVN |
+| [Mouthwashing](0100434022E6A000/README.md) | `0100434022E6A000` | 1.0.3416.20.134 | 20.5.29 | Unity 6000.2.15f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [Turbo Overkill](0100D1A01D7BA000/README.md) | `0100D1A01D7BA000` | 1.2.0 | 18.3.2 | Unity 2022.3.36f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
 
 ## Keys
 
