@@ -97,7 +97,7 @@ id	console	name	versions	status	why	added
 0100ACD0163D0000	Switch 1	Batman: Arkham Knight	1.0.5	profile		1.4.0-
 0100E6300AA3A000	Switch 1	Batman: The Enemy Within	1.0.3	untested	readme	2.0.4
 0100C5000F294000	Switch 1	Battle Brothers	1.14.0	profile		1.4.0-
-010076F0049A2000	Switch 1	Bayonetta	1.1	profile		1.4.0-
+010076F0049A2000	Switch 1	Bayonetta	1.1	tested	team	1.4.0-
 01007960049A0000	Switch 1	Bayonetta 2	1.2	profile		1.4.0-
 01004A4010FEA000	Switch 1	Bayonetta 3	1.2.0	profile		1.4.0-
 0100CF5010FEC000	Switch 1	Bayonetta Origins: Cereza and the Lost Demon	1.0.0	untested	readme	1.5.2
