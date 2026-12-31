@@ -1188,6 +1188,7 @@ int vka_shader_lib_stage_keys(int stage, uint64_t *out, int max) {
     pthread_mutex_unlock(&g_mu);
     return ok ? n : -1;
 }
+int mtl_prog_keys_known(const uint8_t (*key)[8], unsigned n) { for (unsigned i = 0; i < n; i++) if (!vka_shader_lib_has(vka_shlib_key(key[i]))) return 0; return 1; }   // hle_nvn.c ps_bind
 int vka_shader_lib_has(uint64_t key) { pthread_mutex_lock(&g_mu); int ok = lib_load(); pthread_mutex_unlock(&g_mu); const vka_shlib *L; return ok && lib_find(key, &L) != NULL; }   // PEANUTS: lib_find
 // 3DECKER-NX: for the preparing step's guard (vka_psoguard.h vkpg_big)
 uint32_t vka_shader_spirv_max(uint64_t key) {

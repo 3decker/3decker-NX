@@ -1,0 +1,8 @@
+games	010074F013262000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	La memoria debería crecer un poco menos en partidas largas: el juego carga los mismos efectos una y otra vez, y la app guardaba una copia nueva cada vez. En prueba.
+pt	A memória deve crescer um pouco menos em partidas longas: o jogo carrega os mesmos efeitos várias vezes, e o app guardava uma cópia nova a cada vez. Em teste.
+en	Memory should grow a little less in long sessions: the game loads the same effects again and again, and the app kept a new copy each time. Being tested.
+source	AYN Thor, Turnip 26.2.6: 1,200 copies in 50 minutes, 11,600 in 20 without it; test_program_copies_shared.py

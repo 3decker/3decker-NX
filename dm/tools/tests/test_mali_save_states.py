@@ -139,7 +139,7 @@ int main(int argc, char **argv) {
     // A state has what the GPU wrote, in pieces and at odd addresses
     gpu(5000, 90000, 0xa1); gpu(70000, 200000, 0xb2); gpu(N - 100, 100, 0xc3); memcpy(WANT, C, N); CHECK(memcmp(G, WANT, N));
     CHECK(dm_state_save(path, m, sizeof m)); CHECK(has("idle", "bring") && has("bring", "regions") && has("regions", "images-save") && !memcmp(G, WANT, N));
-    uint8_t *f0 = slurp(path, &n0); CHECK(f0 && !memcmp(f0, "3DKSTATE", 8) && *(uint32_t *)(f0 + 8) == 8 && !there(tmp));
+    uint8_t *f0 = slurp(path, &n0); CHECK(f0 && !memcmp(f0, "3DKSTATE", 8) && *(uint32_t *)(f0 + 8) == 9 && !there(tmp));
     // The game goes on; a write of the GPU's is still to be brought back when the state is loaded: it is not brought back over the state later
     memset(G + 300000, 0x11, 50000); memcpy(C + 300000, G + 300000, 50000); gpu(400000, 100000, 0xd4); ev[0] = 0;
     CHECK(dm_state_load(path, m, sizeof m)); CHECK(has("idle", "bring-load") && has("bring-load", "map-load") && has("map-load", "pools") && has("pools", "send ") && has("sent", "images-load ") && !strstr(ev, "STALE") && has("images-load ", "threads-load"));
@@ -232,7 +232,7 @@ class MaliSaveStates(unittest.TestCase):
 
     def test_format_unchanged(self):
         c = read('dm/host/hle_savestate.c')
-        self.assertIn('enum { VER = 8, HDR = 16384 };', c); self.assertIn('#define MAGIC8 "3DKSTATE"', c)
+        self.assertIn('enum { VER = 9, HDR = 16384 };', c); self.assertIn('#define MAGIC8 "3DKSTATE"', c)
         self.assertIn('32-bit games', read('dm/host/hle_thread.c'))
         for m in re.finditer(r'^#ifdef NX_VK_MALI\b.*?^#endif', c, re.M | re.S): self.assertNotRegex(m[0], r'\bss_io|\bss_arr|hdr_t|fblk|\bVER\b')   # what the Mali app adds writes nothing into the file
         std, mali = (re.search(r'struct ss_vka \{[^}]*\};', read(f'dm/gfx/{t}/vka_tex.c'))[0] for t in ('vk_android', 'vk_android_mali'))

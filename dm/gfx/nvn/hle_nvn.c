@@ -2059,7 +2059,7 @@ NVN(nvnCommandBufferSetScissor, void, NVNcommandBuffer *c, int x, int y, int w, 
 NVN(nvnCommandBufferSetDepthRange, void, NVNcommandBuffer *c, float n, float f) {
     *REC(c, OP_DEPTH_RANGE, p_depth_range) = (p_depth_range){n, f}; }
 // The record binds a copy of the program and its keys (nvn_progsnap.h): the game may finalize the program and reuse its memory before the replay reads the record.
-// The copy is the host's, one per program serial (ps_bind), and the record is 16 bytes: a copy inside the record took the game's command memory, and DRAGON QUEST XI S's
+// The copy is the host's, one per set of shaders or per program serial (ps_bind), and the record is 16 bytes: a copy inside the record took the game's command memory, and DRAGON QUEST XI S's
 // pipeline command buffer, a fixed block whose memory callback asserts, ran out ("PSO CommandMemory OOM Event")
 static pthread_mutex_t g_ps_mu = PTHREAD_MUTEX_INITIALIZER; static plat_ptrmap_t *g_ps; static prog_snap_chunk *g_ps_chunks; static unsigned g_ps_n;
 // Save states: the copies' chunks come from the range at a fixed address, as records in the game's memory name them. (Out of room there: nvn_prog_snap_new's own, and such states load in the same run only)
@@ -2070,15 +2070,25 @@ static void ps_chunk_lent(void) {   // g_ps_mu held
     if (!in) { free(c); g_ps_out = 1; return; }
     memset(c, 0, sizeof *c); c->next = g_ps_chunks; g_ps_chunks = c;
 }
+// Whether the renderer's shader library has every one of these keys (vka_shader.c). A backend that does not say shares no copies
+__attribute__((weak)) int mtl_prog_keys_known(const uint8_t (*key)[8], unsigned n) { (void)key; (void)n; return 0; }
+static int ps_share_on(void) { static _Atomic int on = -1; int v = atomic_load_explicit(&on, memory_order_relaxed); if (v < 0) { const char *e = getenv("DM_NVN_PROG_SHARE"); atomic_store(&on, v = !(e && *e == '0')); } return v; }
 static const prog_t *ps_bind(const prog_t *g) {
     if (!g || g->magic != PROG_MAGIC) return g;
     uint8_t key[6][8]; uint8_t ok = pk_copy(g, key); const uint8_t (*kp)[8] = ok ? (const uint8_t (*)[8])key : NULL;
+    const void *sid = ps_share_on() && nvn_prog_share_may(g, ok) ? nvn_prog_share_id(kp, g->nstage) : NULL;
     pthread_mutex_lock(&g_ps_mu);
     if (!g_ps) g_ps = plat_ptrmap_create();
-    prog_snap_t *s = (prog_snap_t *)plat_ptrmap_get(g_ps, pk_id(g)); unsigned n = 0;
-    if (!s || !nvn_prog_snap_same(s, g, kp, ok)) {
+    prog_snap_t *s = sid ? (prog_snap_t *)plat_ptrmap_get(g_ps, sid) : NULL; unsigned n = 0;
+    if (s && !nvn_prog_share_same(s, kp, g->nstage)) s = NULL, sid = NULL;
+    if (!s && (s = (prog_snap_t *)plat_ptrmap_get(g_ps, pk_id(g))) && !nvn_prog_snap_same(s, g, kp, ok)) s = NULL;
+    if (!s) {
+        if (sid && !mtl_prog_keys_known(kp, g->nstage)) sid = NULL;   // asked once per program: this takes the renderer's lock
         if (dm_ss_on()) ps_chunk_lent();   // Save states
-        if ((s = nvn_prog_snap_new(&g_ps_chunks))) { nvn_prog_snap(s, g, kp, ok); plat_ptrmap_set(g_ps, pk_id(g), s); n = ++g_ps_n; }
+        if ((s = nvn_prog_snap_new(&g_ps_chunks))) {
+            if (sid) nvn_prog_share(s, kp, g->nstage); else nvn_prog_snap(s, g, kp, ok);
+            plat_ptrmap_set(g_ps, sid ? sid : pk_id(g), s); n = ++g_ps_n;
+        }
     }
     pthread_mutex_unlock(&g_ps_mu);
     if (n && (n & (n - 1)) == 0 && n >= 4096) LOG("[nvn] program copies for BindProgram records: %u so far (%.1f MiB)", n, n * sizeof(prog_snap_t) / 1048576.0);
@@ -2087,7 +2097,7 @@ static const prog_t *ps_bind(const prog_t *g) {
 NVN(nvnCommandBufferBindProgram, void, NVNcommandBuffer *c, const NVNprogram *p, int stages) {
     p_bind_program *r = REC(c, OP_BIND_PROGRAM, p_bind_program);
     const prog_t *g = (const prog_t *)p;
-    r->prog = ps_bind(g); r->stages = stages;
+    r->prog = ps_bind(g); r->stages = (unsigned)stages & 0xff; r->serial = r->prog != g ? g->serial : 0;
     if (g && r->prog == g) { static int red;
         if (red++ < 4) LOG("[RED] BindProgram of an object that is no initialized program (magic %08x): recorded as is; the replay skips its draws while it is not one", g->magic); }
 }
