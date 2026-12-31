@@ -117,6 +117,13 @@ int main(void) {
     pthread_create(&t[0], NULL, create_race, "save:/Race"); pthread_create(&t[1], NULL, create_race, "save:/race");
     pthread_join(t[0], &r0); pthread_join(t[1], &r1);
     CHECK(!r0 && !r1 && listed("save:/", "Race", ENT_FILE) && listed("save:/", "race", ENT_FILE), "concurrent creates of both case variants each publish separately");
+    // The committed save mounted read-only, then the game saves again in the same run: the new file is there for the read-only mount too
+    CHECK(h_fs_MountSaveRO("savero", 0, NULL) == RES_OK && content("savero:/LEGACY", "old"), "the committed save mounts read-only");
+    CHECK(h_fs_CreateDirectory("save:/Slot") == RES_OK && h_fs_CreateFile("save:/Slot/new", 0) == RES_OK && write_text("save:/Slot/new", "saved") && h_fs_CreateFile("save:/later", 0) == RES_OK
+          && write_text("save:/later", "after") && h_fs_Commit("save") == RES_OK, "save a new file and commit");
+    CHECK(content("savero:/later", "after") && content("savero:/Slot/new", "saved"), "a file committed after the first read-only look is found");
+    CHECK(h_fs_DeleteFile("save:/later") == RES_OK && h_fs_Commit("save") == RES_OK && h_fs_GetEntryType(&type, "savero:/later") == RES_PATH_NOT_FOUND, "a file deleted and committed is gone from the read-only mount");
+    CHECK(h_fs_CreateFile("savero:/x", 0) != RES_OK, "the read-only mount still takes no write");
     rm_tree(root);
     printf("== case: %d checks, %d failed ==\n", checks, fails); return fails != 0;
 }

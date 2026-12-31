@@ -68,6 +68,7 @@ typedef struct {
     // PEANUTS end
     int ro;
     int scratch;                     // owns an empty host directory for a RAM-disk mount
+    int live_ro;                     // the committed save mounted read-only: a Commit changes it, so no name index
     int txn_root;                    // canonical mount entry for this backing transaction, or -1
     int save;                        // mounted as save data (a transaction, or its read-only fallback): Unmount frees its name (h_fs_Unmount)
     int held;                        // a save the game has mounted and not unmounted since: another mount of its name fails (mount_rom_ex)
@@ -385,6 +386,7 @@ static int restore_left(const char *b) {
 }
 // soft: game files that cannot be opened answer "target not found" with a [RED] line instead of stopping the host (add-on content: the game runs without that DLC)
 // PEANUTS: the RomFS overlay is attached inside the RomFS mount
+// rom -1: the committed save, read-only (MountSaveDataReadOnly)
 // rom: the game's own RomFS (nn::fs::MountRom, under whatever name the game gives it: "rom", Trinity's "data", ...): the mods' folders (DM_ROMFS_OVERLAY) attach to it
 // PEANUTS: rom 2 is the SD card (h_fs_MountSdCard): the mods' SD card folders (DM_SDCARD_OVERLAY) attach to it the same way
 static Result mount_rom_ex(const char *name, const char *dir, int ro, int txn, int soft, int rom, int scratch) {
@@ -426,12 +428,12 @@ static Result mount_rom_ex(const char *name, const char *dir, int ro, int txn, i
     if (s == g_nmnt && g_nmnt >= MAX_MOUNT) die("mount table full");
     strlcpy(g_mnt[s].name, name, sizeof g_mnt[0].name);
     g_mnt[s].ro = ro; g_mnt[s].overlay[0] = 0; g_mnt[s].commit[0] = 0;
-    g_mnt[s].txn_root = -1; g_mnt[s].save = txn; g_mnt[s].scratch = scratch; g_mnt[s].held = txn;
+    g_mnt[s].txn_root = -1; g_mnt[s].save = txn; g_mnt[s].live_ro = rom < 0; g_mnt[s].scratch = scratch; g_mnt[s].held = txn;
     g_mnt[s].img_slot = -1; g_mnt[s].mount_refs = txn ? 0 : 1;   // PEANUTS: non-save mount refcount and detached image slot
     atomic_store(&g_mnt[s].poison, 0);
     atomic_store(&g_mnt[s].first_write_ns, 0);
     const char *ovl = getenv(rom == 2 ? "DM_SDCARD_OVERLAY" : "DM_ROMFS_OVERLAY");   // PEANUTS: rom 2, the SD card, takes the mods' SD card folders
-    if ((rom || !strcmp(name, "rom")) && ovl)   // PEANUTS: set before the mount is logged, so "(overlay first)" shows for every name the RomFS is mounted under
+    if ((rom > 0 || !strcmp(name, "rom")) && ovl)   // PEANUTS: set before the mount is logged, so "(overlay first)" shows for every name the RomFS is mounted under
         strlcpy(g_mnt[s].overlay, ovl, sizeof g_mnt[0].overlay);
     // The transaction directory cannot be set up (leftovers cannot be cleared / clone failed, which really happens on a full disk): do not exit; mount the committed directory read-only -- saves still read, every write fails, commits are no-ops, the committed version is untouched, and the front end is told
     // (each of these three failures used to call die: with the phone's storage full the game exited as soon as it mounted its saves)
@@ -684,7 +686,7 @@ static int host_path_ex(const char *p, char *out, size_t n, int *ro, int create)
             memcpy(part, rest, k); part[k] = 0;
             if (!strcmp(part, "..")) { errno = ENOENT; return 0; }
             const char *next = end; while (*next == '/') next++;
-            if (strcmp(part, ".") && !path_component(out, n, part, create == 1 && !*next, g_mnt[i].ro && !g_mnt[i].save)) return 0;
+            if (strcmp(part, ".") && !path_component(out, n, part, create == 1 && !*next, g_mnt[i].ro && !g_mnt[i].save && !g_mnt[i].live_ro)) return 0;
             rest = end;
         }
         return 1;
@@ -1121,7 +1123,7 @@ HLE_FORCE("_ZN2nn2fs21MountSaveDataReadOnlyEPKcNS_13ApplicationIdERKNS_7account3
     char dd[1024]; struct stat st;
     user_save_dir(uid, dd, sizeof dd);
     if (stat(dd, &st) || !S_ISDIR(st.st_mode)) return RES_TARGET_NOT_FOUND;
-    return mount_ex(name, dd, 1, 0, 1);
+    return mount_rom_ex(name, dd, 1, 0, 1, -1, 0);   // its files change at every Commit: no name index
 }
 HLE_FORCE("_ZN2nn2fs13MountSaveDataEPKcRKNS_7account3UidE", "fsp-srv; save data → the user's host directory (DM_SAVE for the first user)", Result, h_fs_MountSave, const char *name, const void *uid) { dm_thread_service_request();
     dm_thread_save_request();   // PEANUTS: #299

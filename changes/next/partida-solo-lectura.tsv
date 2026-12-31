@@ -1,0 +1,9 @@
+games	*switch1
+area	partidas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Un archivo guardado mientras juegas ya se encuentra cuando el juego vuelve a mirar la partida sin cerrarlo. Antes podía decir que no estaba hasta abrir el juego otra vez. En prueba.
+pt	Um arquivo salvo enquanto você joga já é encontrado quando o jogo olha o salvamento de novo sem fechar. Antes ele podia dizer que não existia até abrir o jogo outra vez. Em teste.
+en	A file saved while you play is now found when the game looks at the save again without closing. Before, it could be reported missing until the game was opened again. Being tested.
+source	peanuts-native #4177; t_fs_case
