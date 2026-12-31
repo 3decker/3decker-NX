@@ -1,5 +1,6 @@
 """check-publish.sh's base: upstream/android (the maintainer's clone), else upstream/main (a contributor's), else a message."""
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -54,6 +55,16 @@ class Base(unittest.TestCase):
         r = self.check()
         self.assertEqual(r.returncode, 1)
         self.assertIn('neither upstream/android nor upstream/main', r.stdout)
+
+    def test_mount_paths(self):
+        """3DECKER-NX: a PC's disk is private, Android's own name of the shared storage is not (built here from parts: this file is checked too)"""
+        with open(SCRIPT, encoding='utf-8') as f:
+            line = next(ln for ln in f if ln.startswith("PRIV='"))
+        priv, mnt = re.compile(line[6:line.rindex("'")]), '/' + 'mnt/'
+        for bad in ('sda/x', 'sdc1/x', 'sdc', 'nvme/x', 'data/x'):
+            self.assertRegex(mnt + bad, priv)
+        for fine in ('sdcard', 'sdcard/ROMs/x.nup'):
+            self.assertNotRegex(mnt + fine, priv)
 
 
 if __name__ == '__main__':
