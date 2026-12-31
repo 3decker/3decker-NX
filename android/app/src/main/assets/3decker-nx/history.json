@@ -5016,6 +5016,24 @@
    "area": "ajustes"
   },
   {
+   "id": "2.1.1-preparar-cpk-rapido",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010076F0049A2000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Prepararlo por primera vez debería tardar mucho menos: la app abre sus archivos comprimidos con un lector nuevo más rápido. En prueba.",
+    "pt": "Prepará-lo pela primeira vez deve demorar muito menos: o app abre seus arquivos comprimidos com um leitor novo e mais rápido. Em teste.",
+    "en": "Preparing it for the first time should take much less: the app opens its compressed files with a new, faster reader. Being tested."
+   }
+  },
+  {
    "id": "2.1.1-perfil-zumba-galactic-marble-blast",
    "version": "2.1.1",
    "date": "-",

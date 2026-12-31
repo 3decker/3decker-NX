@@ -25,6 +25,9 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 get_filename_component(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 set(HOST ${ROOT}/dm/host)
 set(GFX ${ROOT}/dm/gfx)
+# 3DECKER-NX: CRI's CRILAYLA decompressor for the shader split of CPK archives (dm/gfx/tools/cpk.py, and s2's, load it through ctypes)
+add_library(nxcpk SHARED ${GFX}/tools/cpk_crilayla.c)
+target_compile_options(nxcpk PRIVATE -O3 -Wall -Wextra -Werror)
 # 3DECKER-NX: -DNX_VK_MALI=ON (Gradle -PnxFlavor=mali) builds the Switch 1 replay from dm/gfx/vk_android_mali (MaliPeanutGPT's engine, MIT, as Cherry Native Mali
 # vendors it, for Arm Mali stock drivers) instead of dm/gfx/vk_android; the shared host files take their Mali-only paths under the NX_VK_MALI define. The standard
 # and Legacy APKs never compile either

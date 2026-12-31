@@ -1463,7 +1463,7 @@ def cpk_shaders(path, rel, ents, out):
     """A range of CPK entries (cpk_jobs), each decoded (CRILAYLA or stored) and scanned like a loose file → (the Unity bundles' pass pairs, Lost.extra)"""
     import cpk, unityfs
     pairs, lost = set(), Lost()
-    for e in ents:
+    for e in cpk.each(path, ents):
         label = f'/{rel}/{e[0]}'
         with lost.part(label):   # one that is damaged or packed in a way cpk.py does not decode costs itself, not the others of its range, and counts as not read
             d = cpk.read(path, e)

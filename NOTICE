@@ -22,6 +22,8 @@ A save folder that cannot be read for a moment is not taken for an empty one (Sa
 Controls from peanuts-native's open pull requests, GPL-3.0: a held button after a menu closed (InGamePanel.java, AmiiboWatch.java) from #4176, a controller unplugged with a button held
 (GameActivity.java of both apps) from #4179, touches after a mode change (dm/host/hle_touch.c, hle_oe.c, hle_hid.c, peanuts/tests/test_touch_after_mode_switch.py) from #4174 and the
 keyboard's native wait (s2/dm/host/android/input_android.c) after #4183, all by thehobbit85; single Joy-Cons (dm/host/hle_hid.c, tests/t_hid.c) from #4123 (indierawk2k2)
+The C decompressor of CRI CPK archives and one open reader for a range of their files (dm/gfx/tools/cpk_crilayla.c, cpk.py and the same two of s2/dm, dm/tools/tests/test_split_cpk.py) from
+Asterwake #150 (Senooy), GPL-3.0
 RGB5A1 textures on a driver without that format (vka_rbswap.h and its uses, dm/host/tests/t_android_rbswap.c) from peanuts-native #4022, GPL-3.0
 Draws into a copied-back compressed target not skipped (vka_psosync.h, vka_draw.c) from peanuts-native #3918, long frames in more parts (dm/gfx/vk_android/vka_exec.c part_draws) from #3958, a game's build variables not passed to the next (ToolEnv.java, PackEngine.java, dm/tools/tests/test_tool_env.py) from #4024, GPL-3.0
 The scratch pool that keeps the blocks a heavy frame needs (vka_sblk.h, vka_dev.c sblk_trim, dm/tools/tests/test_scratch_keep.py) from peanuts-native #3956 and the eviction of many images in one walk (vka_tex.c vka_ids_collect, dm/tools/tests/test_evict_one_walk.py) from #3962 (thehobbit85), GPL-3.0
