@@ -5714,6 +5714,23 @@
    "area": "controles"
   },
   {
+   "id": "2.1.3-apoyar-el-proyecto-213",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Inicio muestra una vez un aviso nuevo para apoyar el proyecto en Ko-fi. Donar es voluntario y no desbloquea nada: la app sigue gratis y completa.",
+    "pt": "O Início mostra uma vez um novo aviso para apoiar o projeto no Ko-fi. Doar é voluntário e não libera nada: o app continua grátis e completo.",
+    "en": "Home shows once a new window about supporting the project on Ko-fi. Donating is voluntary and unlocks nothing: the app stays free and complete."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.2-yoshi-switch-2",
    "version": "2.1.2",
    "date": "2026-12-31",

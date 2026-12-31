@@ -3,14 +3,14 @@ package dev.nxnative.android;
 import dev.peanuts.ui.Kofi;
 
 /**
- * 3DECKER-NX: a window that tells each installation once that the project can be supported on Ko-fi (asked by the owner, 2026-12-29). When: DonateRule. It counts as seen the
+ * 3DECKER-NX: a window that tells each installation once that the project can be supported on Ko-fi (asked by the owner, 2026-12-29; once more in 2.1.3). When: DonateRule. It counts as seen the
  * moment it shows, so a fold or a closed app does not bring it back; the page stays in Settings › About. Kofi.WINDOW turns off this window alone. The browser opens the
  * page: the app sends nothing.
  */
 final class DonateAsk {
     private DonateAsk() {}
 
-    private static final String SEEN = "donate_seen";
+    private static final String SEEN = "donate_seen_213";   // 2.1.3 asks once more, with new words: who saw the first window ("donate_seen") sees this one, once
     private static final long WAIT_MS = 2250;   // after the thank-you's and the tutorial's waits, before the language question's
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
     private static final DonateRule RULE = new DonateRule();
@@ -50,7 +50,7 @@ final class DonateAsk {
         FollowUp.windowIsShown();
         new dev.peanuts.ui.Sheet(a)
                 .setTitle("Support 3decker-NX")
-                .setMessage("3decker-NX is free and complete for everyone. If you want to, you can help pay for test phones, the server and tools. Donating is voluntary and gives nothing in return.\n\nYou can find this later in Settings › About.")
+                .setMessage("Thank you for playing with 3decker-NX. It is free and complete for everyone. If you want to, your support pays for the tools, the server and test phones, and helps us bring improvements more often. Donating is voluntary and unlocks nothing extra.\n\nYou can find this later in Settings › About.")
                 .setNegativeButton("Not now", null)
                 .setPositiveButton("Donate on Ko-fi", (d, w) -> a.openLink(Kofi.page(Kofi.USER)))
                 .show();
