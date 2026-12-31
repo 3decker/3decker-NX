@@ -1,5 +1,31 @@
 # Changelog de 3decker-NX
 
+## 2.1.1 (2026-12-31)
+
+**Resumen:** 71 juegos y ediciones más para probar, que no hemos ejecutado, y cambios en prueba para preparar Bayonetta, las partidas, la biblioteca, los mandos, la pantalla táctil y los vídeos. El modo de consola puede seguir la TV, apagado hasta que lo elijas. Abajo dice qué se probó en un teléfono.
+
+**Antes de actualizar:** instálala encima de la que tienes. Desinstalar borra partidas, juegos preparados y ajustes. Copia antes tus partidas. Desde la 2.1 no se puede volver a la 2.0 sin desinstalar.
+
+### Más juegos para probar
+- 71 juegos y ediciones más. No hemos ejecutado ninguno. La lista completa está al final.
+- **Hay 14 que nadie dice haber ejecutado:** CONERU -DIMENSION GIRL-, Yasha Legends of the Demon Blade, Kemono Teatime, CRYMACHINA, Natsuno-Kanata: Beyond Summer, Noctuary, Dragon Loop, Shady Part of Me, Death end re;Quest Code Z, GIRLS MADE PUDDING, Sixtar Gate: STARTRAIL, Zumba - Galactic Marble Blast, CRYSTAR, Puyo Puyo Tetris 2. Puede que no arranquen.
+- Una versión más nueva de cinco juegos: Axiom Verge (1.0.5), Horizon Chase Turbo (2.6.1), LIVE A LIVE (1.0.1), Taiko Risshiden V DX (v196608) y The Witcher 3 (4.05).
+
+### Cambios en prueba
+- **Bayonetta:** prepararlo tarda un poco menos: 38 segundos en lugar de 41 en nuestro Galaxy Z Fold 6, medido una vez.
+- **Partidas:** si el teléfono no puede leer una carpeta por un momento, la app ya no debería tomarla por vacía.
+- **Biblioteca:** al dar el permiso de archivos, tus juegos deberían aparecer solos. Un juego recién preparado ya no debería faltar en Inicio.
+- **Mandos y pantalla:** cambios para botones que se quedaban pulsados, mandos que se desconectan, un Joy-Con suelto y la pantalla táctil al pasar a portátil. En Switch 2, el juego ya no debería esperar mientras escribes.
+- **Vídeos de Switch 1:** deberían mostrar sus últimas imágenes.
+- **It Takes Two:** unirse a la partida local de otro dispositivo ya no debería ser rechazado.
+- **Seguir la TV,** en Modo de consola: pasa a Dock al conectar una TV y a Portátil al quitarla. Viene apagado.
+
+**Fallos conocidos:** si quitas un juego que copiaste a la app, puede que no te deje copiarlo otra vez. En Mario Kart World, la opción «Nitidez: misma resolución, 30 fps» de «Cuando se calienta el teléfono» baja a unos 23 fps con tirones. Mejor no usarla en ese juego por ahora.
+
+**Probado en un teléfono:** instalarla encima de la 2.1.0, con juegos y ajustes; cargar, guardar y restaurar partidas; los cambios de mandos y pantalla táctil, con un mando simulado; 10 minutos de Mario Kart World y de un juego de Switch 1; el final de los vídeos; preparar Bayonetta y jugar 10 minutos; los cambios de la biblioteca.
+
+**No se probó en un teléfono:** un mando Bluetooth de verdad; Seguir la TV; los 71 juegos añadidos, la partida local, el teclado en pantalla y un Joy-Con suelto. Tampoco Legacy ni Mali.
+
 ## 2.1.0 (2026-12-30)
 
 **Resumen:** copia antes tus partidas, porque no se puede volver a la 2.0 sin desinstalar. Motor nuevo para los juegos de Switch 2, con el que un juego puede ir mejor o peor, un ajuste para cuando se calienta el teléfono y actualizaciones y DLC en su propio .nup en Switch 1, en prueba. Abajo dice qué no se probó en un teléfono.
