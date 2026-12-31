@@ -1,0 +1,8 @@
+games	0100F43008C44000
+kind	arreglo
+status	en prueba
+tier	gama baja
+es	Con el límite de 20 FPS, los ataques ya no deberían atravesar al rival sin hacerle daño. A cambio, con ese límite el juego va más lento; con 30 o más no cambia nada.
+pt	Com o limite de 20 FPS, os ataques não devem mais atravessar o adversário sem causar dano. Em troca, com esse limite o jogo fica mais lento; com 30 ou mais nada muda.
+en	With the 20 FPS limit, attacks should no longer pass through the target without doing damage. In exchange, the game runs slower at that limit; at 30 or more nothing changes.
+source	dm/games/0100F43008C44000/README.md, Frame rate

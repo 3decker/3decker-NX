@@ -54,7 +54,8 @@ present_interval	display
 fps_limit_present	1
 fps_limit	30
 fps_limit_max	120
-fpslocker	b1f12fd919eae86ab8a978317677e64b	step_ticks_u32	%0x30	1	1000000000:1
+# 3DECKER-NX: never more than two ticks (33.3 ms) a frame: a cap of 20 gets the 30 fps period and the game runs slower there, as a Switch that drops to 20 does (README.md, The 20 fps cap)
+fpslocker	b1f12fd919eae86ab8a978317677e64b	step_ticks_least_u32	%0x30	1	1000000000:30
 # Ladder timing for 2.0.2 (PokeZ-ARecomp #384). Private data at +0x30 holds the cap period, +0x34 the remaining updates, +0x38 the remainder and +0x3c two ticks in ns.
 fpslocker_plan	b1f12fd919eae86ab8a978317677e64b	c0x0	-	p9:0x0
 fpslocker_plan	b1f12fd919eae86ab8a978317677e64b	c0x4	-	343540b9
