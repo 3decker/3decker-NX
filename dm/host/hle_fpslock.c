@@ -35,17 +35,22 @@
 // And a game's own present interval (1 = 60 fps, 2 = 30 fps) and its interval mode (vsyncs - 1), which the game sets itself (NieR:Automata's display object, its fps_lock
 // rows): written 60 / rate (and that - 1) only while the game holds one of its own two values, never put back at the game's own (the game sets them again), and
 // the interval's change logged as "<name> <was> → <now> (<rate> fps; <source>)" (the mode's not at all)
-enum { FPS_F32, VSYNCS_I32, MS_F32, FPS_I32, TICKS_U32, SECS_F32, MODE_U32, FPS_F64, MIN_VSYNCS_I32, STEPS_I32, EXTRA_VSYNCS_U8, INTERVAL_I32, INTERVAL_MODE_U32 };
+// 3DECKER-NX: NRS_MODE_U8: NetherRealm's frame rate controller (Mortal Kombat 1, dm/games/01006560184E6000/README.md, Frame rate). The game runs its fights at a fixed 1/60 s a
+// frame and its cinematics at 1/30 s, by a mode it picks itself; in its own 30 fps mode a fight runs two 1/60 s steps a frame and the game asks for present interval 2. One byte
+// forces the mode over the game's pick. A cap of 30 writes the 30 fps mode there, any other cap 0 (the game's own pick): nrs_tick. Never in online play (an NRS_ONLINE_U8 row
+// must name the byte that says so), and only when the words of the step count that reads the byte are the ones expected (nrs_find)
+enum { FPS_F32, VSYNCS_I32, MS_F32, FPS_I32, TICKS_U32, SECS_F32, MODE_U32, FPS_F64, MIN_VSYNCS_I32, STEPS_I32, EXTRA_VSYNCS_U8, INTERVAL_I32, INTERVAL_MODE_U32, NRS_MODE_U8, NRS_ONLINE_U8 };
 #define MS_MARGIN 0.5f
 #define WEB_PAGE_FPS 30   // PEANUTS: the most presents a second while a game's offline web page shows over it (fps_limit_wait)
 static float ms_want(int fps) { return 1000.0f / (float)fps - (fps == 60 ? MS_MARGIN : 0); }
 // deref: after [main + ptr_off], nderef more pointers, each at the object reached so far + deref[i] (an object behind a global, then members)
 typedef struct { const char *build, *what; uint64_t ptr_off; uint32_t field; uint8_t kind, copies; uint32_t scale; uint8_t nderef; uint16_t deref[3]; } lock_t;
-static int vsync_kind(int kind) { return kind == VSYNCS_I32 || kind == MIN_VSYNCS_I32 || kind == STEPS_I32 || kind == EXTRA_VSYNCS_U8 || kind == INTERVAL_I32 || kind == INTERVAL_MODE_U32; }   // PEANUTS: EXTRA_VSYNCS_U8 (see enum above)
-static int follows_game(int kind) { return kind == MIN_VSYNCS_I32 || kind == STEPS_I32 || kind == EXTRA_VSYNCS_U8; }   // the game still sets its present interval itself (dm_fps_lock_engine leaves these out) — PEANUTS: EXTRA_VSYNCS_U8
+static int nrs_kind(int kind) { return kind == NRS_MODE_U8 || kind == NRS_ONLINE_U8; }   // 3DECKER-NX: nrs_tick writes them, no other path does
+static int vsync_kind(int kind) { return kind == VSYNCS_I32 || kind == MIN_VSYNCS_I32 || kind == STEPS_I32 || kind == EXTRA_VSYNCS_U8 || kind == INTERVAL_I32 || kind == INTERVAL_MODE_U32 || nrs_kind(kind); }   // PEANUTS: EXTRA_VSYNCS_U8 (see enum above)
+static int follows_game(int kind) { return kind == MIN_VSYNCS_I32 || kind == STEPS_I32 || kind == EXTRA_VSYNCS_U8 || nrs_kind(kind); }   // the game still sets its present interval itself (dm_fps_lock_engine leaves these out) — PEANUTS: EXTRA_VSYNCS_U8
 // PEANUTS: TICKS_U32 too: the frame time it writes is any rate's, but the game presents in whole vsyncs (Pokemon Sword at a 45 or 40 cap: 33.4 ms frames, the same
 // as at 30; AYN Thor, 2026-11-24), so 45 and 40 were applied and shown as caps the game did not run at
-static int rate_ok(int kind, int target) { return !(vsync_kind(kind) || kind == TICKS_U32) || 60 % target == 0; }
+static int rate_ok(int kind, int target) { return nrs_kind(kind) ? target == 30 || target == 60 : !(vsync_kind(kind) || kind == TICKS_U32) || 60 % target == 0; }
 // The rows themselves are the profile's (game.tsv fps_lock rows, one set per main build; the launcher passes them as DM_FPS_LOCK_ROWS, parsed by fpslocker_rows.h
 // fpl_parse): each names its kind, its place (a field at main + offset, or behind a global pointer and up to three members), its copies, its scale (a ticks row's
 // ticks a second) and its name in the log. What a row's addresses are and how they were found is in its game's README.md
@@ -296,13 +301,33 @@ static pthread_once_t g_found = PTHREAD_ONCE_INIT;
 static struct fpl_rows g_fpl; static lock_t prof_lock[FPL_MAX_ROWS];   // the profile's rows (lock_find): their names stay in g_fpl
 _Static_assert(FPL_FPS_F32 == FPS_F32 && FPL_VSYNCS_I32 == VSYNCS_I32 && FPL_MS_F32 == MS_F32 && FPL_FPS_I32 == FPS_I32 && FPL_TICKS_U32 == TICKS_U32 && FPL_SECS_F32 == SECS_F32 &&
                FPL_MODE_U32 == MODE_U32 && FPL_FPS_F64 == FPS_F64 && FPL_MIN_VSYNCS_I32 == MIN_VSYNCS_I32 && FPL_STEPS_I32 == STEPS_I32 && FPL_EXTRA_VSYNCS_U8 == EXTRA_VSYNCS_U8 &&
-               FPL_INTERVAL_I32 == INTERVAL_I32 && FPL_INTERVAL_MODE_U32 == INTERVAL_MODE_U32,
+               FPL_INTERVAL_I32 == INTERVAL_I32 && FPL_INTERVAL_MODE_U32 == INTERVAL_MODE_U32 && FPL_NRS_MODE_U8 == NRS_MODE_U8 && FPL_NRS_ONLINE_U8 == NRS_ONLINE_U8,
                "fpslocker_rows.h fpl_parse numbers the kinds as lock_t does");
 static void lock_find(void);
 // The loader maps main before the other modules and relocates them all after: a scan then (the launcher's panel polls dm_fps_lock_rates over JNI as soon as main's build is known) read
 // main's name pointers unrelocated, missed Frostbite's fields and was never retried. Units without the loader (the unit tests) have their modules in place
 __attribute__((weak)) int dm_mods_ready = 1;
 static void lock_found(void) { if (__atomic_load_n(&dm_mods_ready, __ATOMIC_ACQUIRE)) pthread_once(&g_found, lock_find); }
+// 3DECKER-NX: the forced mode's row and the online byte's, both or none
+#define NRS_MODE_30 3    // the game's own 30 fps mode (its enum: 0 default, 1 60 fps, 2 30 fps paused, 3 30 fps, 4 unlocked)
+#define NRS_ASKED 0x7ff  // the bits of a mode's request word (the four after the byte, from +4) the game's readers test
+static struct { const lock_t *mode, *online; uint8_t in, held, asked; int nlog; } g_nrs;   // in: the byte is the host's; held: online play holds it off; asked: the game has asked for a mode
+// The step count's code at main + the row's scale: adrp x8 / ldrb w8 of the byte itself, then the two factors 1.0 and 2.0 and the test for the two 30 fps modes
+static int nrs_words(const lock_t *L) {
+    uint32_t w[17]; if (!rd((uint64_t)(uintptr_t)(base + L->scale), w, sizeof w)) return 0;
+    int64_t imm = (int64_t)(((uint64_t)((w[0] >> 5) & 0x7ffff) << 2 | ((w[0] >> 29) & 3)) << 43) >> 31;   // 21 bits of pages, signed
+    return (w[0] & 0x9F00001Fu) == 0x90000008u && (int64_t)(L->scale & ~0xfffu) + imm == (int64_t)(L->field & ~0xfffu) &&
+           w[1] == (0x39400108u | (L->field & 0xfff) << 10) && w[12] == 0x1E2E1001u && w[13] == 0x1E201002u && w[14] == 0x121F1908u && w[15] == 0x7100091Fu && w[16] == 0x1E210C42u;
+}
+static void nrs_find(void) {   // the rows of the profile are in: both kinds and the words, or neither row stays
+    int n = 0; const lock_t *mode = NULL, *online = NULL;
+    for (int r = 0; r < nrow; r++) { if (rows[r]->kind == NRS_MODE_U8) mode = rows[r]; if (rows[r]->kind == NRS_ONLINE_U8) online = rows[r]; }
+    if (!mode && !online) return;
+    if (mode && online && nrs_words(mode)) { g_nrs.mode = mode; g_nrs.online = online; return; }
+    LOG("[RED] main: %s: %s; the game keeps its own frame rate mode", mode ? mode->what : online->what, !mode || !online ? "its other row is missing (nrs_mode_u8 and nrs_online_u8 go together)" : "the code at its place is not the one expected");
+    for (int r = 0; r < nrow; r++) if (!nrs_kind(rows[r]->kind)) rows[n++] = rows[r];
+    nrow = n;
+}
 static void lock_find(void) {
     for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main")) {
         int nl = fpl_parse(getenv("DM_FPS_LOCK_ROWS"), g_mod[i].build_id, &g_fpl);   // the profile's rows of this build, in the profile's order
@@ -313,6 +338,7 @@ static void lock_find(void) {
             rows[nrow++] = &prof_lock[k]; base = g_mod[i].base;
         }
         if (nl > 0) LOG("main: %d engine frame-limit row%s of the profile for build %s (fps_lock)", nl, nl == 1 ? "" : "s", g_mod[i].build_id);
+        nrs_find();
         if (target_row(&g_mod[i], &target_lock)) { rows[nrow++] = &target_lock; base = g_mod[i].base; }
         int nue = ue_rows(&g_mod[i], ue, &ue_missing);
         for (int k = 0; k < nue; k++) { rows[nrow++] = &ue[k]; base = g_mod[i].base; }
@@ -329,7 +355,9 @@ static void lock_find(void) {
 // presenting at a cap the game does not step by runs a fixed-step game fast or slow (Tears of the Kingdom 1.4.2 at 2x with DM_FPS_TARGET=60)
 // A floor or a step count does not fix the rate on its own terms: the game still sets its present interval (at or above the floor; the step count, which at a cap below 60 is the cap's)
 static int floor_only(void) { for (int r = 0; r < nrow; r++) if (!follows_game(rows[r]->kind)) return 0; return nrow > 0 && !fb.n; }
-int dm_fps_lock_engine(void) { lock_found(); return (nrow || fb.n) && !floor_only(); }
+int dm_fps_target(void);
+// 3DECKER-NX: at a cap of 30 held by the game's own 30 fps mode the game sets its present interval itself (2, and its own again in online play): presentation follows it
+int dm_fps_lock_engine(void) { lock_found(); return (nrow || fb.n) && !floor_only() && !(g_nrs.mode && dm_fps_target() == 30); }
 // Whether main is an Unreal main (the rewriter found its variables). Unreal advances its world by the time between frames, so its game time is real time at any cap and
 // whatever the frame rate it presents (peanuts.c, the game's pace for the audio output)
 int dm_fps_lock_unreal(void) { lock_found(); return ue[0].what != NULL || ue_missing; }
@@ -766,6 +794,26 @@ static int rate_writable(const lock_t *L, int t) {
     return 0;
 }
 
+// 3DECKER-NX: the forced 30 fps mode (NRS_MODE_U8), every frame: in at a cap of 30 once the game has asked for a mode itself (its controller runs then) and outside online play; out
+// again, to 0, only when it is the host's. The game takes a changed mode at its next frame's start: time step, present interval and step count together
+static void nrs_tick(int target, const char *src) {
+    if (!g_nrs.mode) return;
+    uint64_t a = (uint64_t)(uintptr_t)(base + g_nrs.mode->field), obj = row_obj(g_nrs.online); uint8_t cur, online = 1; uint32_t ask[4];
+    if (!rd(a, &cur, sizeof cur) || !rd(a + 4, ask, sizeof ask)) return;
+    int known = obj && rd(obj + g_nrs.online->field, &online, sizeof online);
+    if ((ask[0] | ask[1] | ask[2] | ask[3]) & NRS_ASKED) g_nrs.asked = 1;
+    int want = target == 30 && g_nrs.asked && known && !online, held = target == 30 && known && online;
+    if (g_nrs.in && cur != NRS_MODE_30) g_nrs.in = 0;   // the game wrote its own over it
+    if (want && !cur) {
+        fpslocker_store8(a, NRS_MODE_30); g_nrs.in = 1;
+        if (g_nrs.nlog < 16) { g_nrs.nlog++; LOG("main: %s: the game's own 30 fps mode in (two 1/60 s fight steps a frame; %s)", g_nrs.mode->what, src); }
+    } else if (!want && g_nrs.in) {
+        fpslocker_store8(a, 0); g_nrs.in = 0;
+        if (g_nrs.nlog < 16) { g_nrs.nlog++; LOG("main: %s: back to the mode the game picks (%s)", g_nrs.mode->what, held ? "online play" : src); }
+    } else if (held && !g_nrs.held && g_nrs.nlog < 16) { g_nrs.nlog++; LOG("main: %s: not used in online play", g_nrs.mode->what); }
+    g_nrs.held = (uint8_t)held;
+}
+
 void dm_fps_lock_tick(void) {
     load_tick();
     fps_limit_wait();
@@ -790,6 +838,7 @@ void dm_fps_lock_tick(void) {
             if (first) { for (int r = 0; r < nrow; r++) LOG("main: %s left as the game sets it (%s)", rows[r]->what, src);
                          if (fb.n) LOG("main: Frostbite simulation rate left as the game sets it (%s)", src); }
             else for (int r = 0; r < nrow; r++) {   // back to the game's own: the values the game had before the host wrote them (the interval kinds and Frostbite keep the last cap until the game sets them again)
+                if (nrs_kind(rows[r]->kind)) continue;   // nrs_tick puts its own back
                 uint64_t obj = row_obj(rows[r]); if (!obj) continue;
                 // PEANUTS: EXTRA_VSYNCS_U8 restore path
                 if (rows[r]->kind == EXTRA_VSYNCS_U8) {   // the two bytes the game had (least 0, most 1 in play)
@@ -805,11 +854,12 @@ void dm_fps_lock_tick(void) {
                 }
             }
         }
-        else for (int r = 0; r < nrow; r++) if (!rate_writable(rows[r], t) && rows[r]->kind != STEPS_I32) LOG("main: %s cannot hold %d fps (whole vsyncs only): left as the game sets it (%s)", rows[r]->what, t, src);
+        else for (int r = 0; r < nrow; r++) if (!rate_writable(rows[r], t) && rows[r]->kind != STEPS_I32 && rows[r]->kind != NRS_ONLINE_U8) LOG("main: %s cannot hold %d fps (whole vsyncs only): left as the game sets it (%s)", rows[r]->what, t, src);
         target = t; start_cap = first && t;
         if (!first) for (int r = 0; r < NROWS; r++) nlog[r] = over[r] = 0;
     }
     for (int r = 0; r < nrow; r++) if (rows[r]->kind == STEPS_I32) steps_tick(rows[r], r, target, src);   // every frame: the frame limit counts too, without a cap
+    nrs_tick(target, src);
     if (!target) {   // no cap: the decoupling and the pin run in sead_rate, the controller's own gate
         // Without that gate in the pack (a pack the rewriter made before the profile opted in, or by a build that did not find the site) nothing else holds the pin, and the
         // controller flipped 1 <-> 2 under the host's tick: the 2x speed phases of #207 again. The floor row names the same controller, so the pin is held from here
@@ -831,7 +881,8 @@ void dm_fps_lock_tick(void) {
     }
     if (fb.n) fb_tick(target, src);
     for (int r = 0; r < nrow; r++) {
-        const lock_t *L = rows[r]; if (!rate_writable(L, target) || L->kind == STEPS_I32) continue;   // step counts: steps_tick
+        const lock_t *L = rows[r]; if (!rate_writable(L, target) || L->kind == STEPS_I32 || nrs_kind(L->kind)) continue;   // step counts: steps_tick; the forced mode: nrs_tick
+        if (g_nrs.mode && target == 30 && !g_nrs.in) continue;   // 3DECKER-NX: a 30 the forced mode does not hold (online play, before the controller runs): no half rate at full 1/60 s steps
         uint64_t obj = row_obj(L); if (!obj) continue;   // not created yet
         if (L->kind == MIN_VSYNCS_I32) { sead_pin(obj + L->field, 0); sead_ctl_tune(obj + L->field, target, src); }
         if (L->kind == FPS_F64) {

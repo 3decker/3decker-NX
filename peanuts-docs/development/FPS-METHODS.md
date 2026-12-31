@@ -11,10 +11,10 @@ sh peanuts/scripts/fps-survey.sh
 ## How to pick (try in this order: cheapest and most general first)
 
 1. **Survey the engine** (`survey.md`: engine, SDK, modules). Methods found *by name* work on any build of that engine, so check them first.
-2. **Test the game's timing**: at caps of 30 and 60, does a 3-second walk land in the same place? If it does, the game steps by elapsed time (method A). If movement halves at 30, it counts frames (methods C–H).
+2. **Test the game's timing**: at caps of 30 and 60, does a 3-second walk land in the same place? If it does, the game steps by elapsed time (method A). If movement halves at 30, it counts frames (methods C–I).
 3. **Exact build ID in FPSLocker Warehouse** → method D.
 4. **Emulator FPS-mod archive or community patch for this build** → method E.
-5. **Nothing published** → reverse-engineer the limiter (methods F, G, H), or settle for Game owned only (method J).
+5. **Nothing published** → reverse-engineer the limiter (methods F, G, H, I), or settle for Game owned only (method J).
 
 A game can combine methods: Demon Slayer 2 uses an Unreal limiter by name plus Warehouse rows, and Luigi's Mansion 3 uses display pacing plus memory rows.
 
@@ -30,6 +30,7 @@ A game can combine methods: Demon Slayer 2 uses an Unreal limiter by name plus W
 | F | **Rewriter frame step** (`FRAME_STEP`: `step_*` rows in `patches.tsv`) | the game counts frames and has no published patch; RE finds the frame function | `fps_target`, `fps_hold on/off`; `fps_step_elapsed 1` plus an elapsed clock for caps above 60 | TotK `0100F2C0115B6000`, ASTRAL CHAIN `01007300020FA000` (elapsed), Age of Calamity `01002B00111A2000` (hold off; `fps_modes 30,60`), Paper Mario TTYD `0100ECD018EBE000`, Ocarina of Time `0400486024DEC000`; combined with D in BotW, with E in Dread |
 | G | **sead dynamic interval, decoupled** | Nintendo sead framework that steps by 60/interval; found by code shape in any build | `fps_decouple sead` | DK Bananza `040074A01BF12000`, Splatoon Raiders `0400380020056000` |
 | H | **Fixed steps per frame** | the framework runs N fixed steps per frame from a mode field | `fps_steps <build> <global> <members> <mode> <count>` | Mario Kart World `0400C3F00006E000` |
+| I | **The game's own 30 fps mode, forced** | a fixed 1/60 s game that also ships a 30 fps mode (cinematics) which runs two logic steps a frame, with one byte or variable that forces it | `fps_lock <build> nrs_mode_u8 @<byte> 1 <code> <name>` and `fps_lock <build> nrs_online_u8 <global>/<field> 1 0 <name>` | none measured yet |
 | J | **Game owned only** | the timestep is baked in and nothing above works safely | no rows; record the evidence in the note | MK8D 4.0.1 (1/60 literal at 17 sites, no Warehouse entry), FINAL FANTASY TACTICS - The Ivalice Chronicles `010038B015560000` (counts frames: a UI animation's period doubled at a 30 cap) |
 
 ## Traps already met

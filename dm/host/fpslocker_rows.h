@@ -450,10 +450,12 @@ static inline unsigned fpw_apply(const struct fpw_rows *rows, uint64_t base,
 // The kind numbers are hle_fpslock.c's enum (checked there); 9, the framework step count, is the profile's fps_steps rows, not a row here.
 // interval_i32 and interval_mode_u32 (one copy each): a game's own present interval (1 or 2 vsyncs) and its interval mode (0 or 1, vsyncs - 1), which it sets
 // itself; the host writes them only while they hold one of those values, and never puts them back
+// 3DECKER-NX: nrs_mode_u8 (one copy, @0x<field>): NetherRealm's forced frame rate mode byte; its scale is the offset in main of the step count's code that reads it
+// (4-aligned), which the host checks word by word first. nrs_online_u8 (one copy): the byte that is not 0 in online play, where the mode is not forced
 #define FPL_MAX_ROWS 16
 #define FPL_WHAT 48
 enum { FPL_FPS_F32, FPL_VSYNCS_I32, FPL_MS_F32, FPL_FPS_I32, FPL_TICKS_U32, FPL_SECS_F32, FPL_MODE_U32, FPL_FPS_F64, FPL_MIN_VSYNCS_I32, FPL_STEPS_I32,
-       FPL_EXTRA_VSYNCS_U8, FPL_INTERVAL_I32, FPL_INTERVAL_MODE_U32, FPL_NKINDS };
+       FPL_EXTRA_VSYNCS_U8, FPL_INTERVAL_I32, FPL_INTERVAL_MODE_U32, FPL_NRS_MODE_U8, FPL_NRS_ONLINE_U8, FPL_NKINDS };
 struct fpl_row {
   char what[FPL_WHAT];
   uint64_t ptr_off;
@@ -466,12 +468,12 @@ struct fpl_rows {
   unsigned n;
 };
 static inline unsigned fpl_width(unsigned kind) {   // the bytes one copy of a kind's field takes (its alignment)
-  return kind == FPL_FPS_F64 ? 8 : kind == FPL_EXTRA_VSYNCS_U8 ? 2 : 4;
+  return kind == FPL_FPS_F64 ? 8 : kind == FPL_EXTRA_VSYNCS_U8 ? 2 : kind == FPL_NRS_MODE_U8 || kind == FPL_NRS_ONLINE_U8 ? 1 : 4;
 }
 // The rows of build in spec (0 when none is that build's), or -1 when any row of spec is malformed (then none applies)
 static inline int fpl_parse(const char *spec, const char *build, struct fpl_rows *out) {
   static const char *const kinds[FPL_NKINDS] = {"fps_f32", "vsyncs_i32", "ms_f32", "fps_i32", "ticks_u32", "secs_f32", "mode_u32", "fps_f64",
-                                                "min_vsyncs_i32", NULL, "extra_vsyncs_u8", "interval_i32", "interval_mode_u32"};
+                                                "min_vsyncs_i32", NULL, "extra_vsyncs_u8", "interval_i32", "interval_mode_u32", "nrs_mode_u8", "nrs_online_u8"};
   struct fpl_rows result = {0};
   char buf[FPW_SPEC_SIZE];
   if (!spec || !*spec) {
@@ -540,12 +542,14 @@ static inline int fpl_parse(const char *spec, const char *build, struct fpl_rows
       r.field = (uint32_t)v[nv - 1];
     }
     r.copies = !strcmp(f[3], "1") ? 1 : !strcmp(f[3], "2") ? 2 : 0;
-    if (!r.copies || ((kind == FPL_EXTRA_VSYNCS_U8 || kind == FPL_INTERVAL_I32 || kind == FPL_INTERVAL_MODE_U32) && r.copies != 1))
+    if (!r.copies || ((kind == FPL_EXTRA_VSYNCS_U8 || kind == FPL_INTERVAL_I32 || kind == FPL_INTERVAL_MODE_U32 || kind == FPL_NRS_MODE_U8 || kind == FPL_NRS_ONLINE_U8) && r.copies != 1))
+      return -1;
+    if (kind == FPL_NRS_MODE_U8 && !direct)
       return -1;
     if (!*f[4] || f[4][strspn(f[4], "0123456789")] || strlen(f[4]) > 10)
       return -1;
     unsigned long long scale = strtoull(f[4], NULL, 10);
-    if (kind == FPL_TICKS_U32 ? scale < 120 || scale > UINT32_MAX : scale != 0)
+    if (kind == FPL_TICKS_U32 ? scale < 120 || scale > UINT32_MAX : kind == FPL_NRS_MODE_U8 ? !scale || scale > UINT32_MAX || (scale & 3) : scale != 0)
       return -1;
     r.scale = (uint32_t)scale;
     size_t wn = strlen(f[5]);

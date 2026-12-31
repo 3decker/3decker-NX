@@ -259,6 +259,16 @@ Frame pacing: the host's frame step, engine frame limiters, present intervals an
 - **Found on:** [Mario Kart World](../../dm/games/0400C3F00006E000/README.md#frame-rate-cap-android-180) 1.8.0 (`main+0x69cbb0`, by disassembly, 2026-11-10). No rewrite, so packs need no new Prepare.
 - **Check:** `t_fpslock` (`steps_check`: a row of the test's own through its pointer chain; 30 writes mode 2, 20 the count 3 and the hold, 60 and 0 give back the game's mode, the game's own 2 kept, the game's mode set meanwhile given back, 15 at start not held, the frame limit at 30 and 45 held at 30 and the lower of cap and limit taken, another build: no row). Open: the phone check (lap timer against a stopwatch at 60, 30 and 20).
 
+### A game that has a 30 fps mode of its own runs slow under a 30 fps cap (Android)
+
+<!-- 3DECKER-NX -->
+
+- **Symptom:** Mortal Kombat 1's fights run in slow motion when the phone gives 30 fps, or at a frame rate cap of 30.
+- **Cause:** the game's frame rate controller gives Unreal a fixed time step, 1/60 s in fights and 1/30 s in cinematics and menus, by a mode the game asks for, and does not wait: the present interval alone sets the real speed. A cap of 30 wrote `rhi.SyncInterval` 2 under 1/60 s frames, half speed. In its own 30 fps mode the same game runs two 1/60 s fight steps a frame.
+- **Fix:** two `fps_lock` kinds (`hle_fpslock.c` `nrs_tick`): `nrs_mode_u8`, a byte that forces the controller's mode over the game's pick, holds the 30 fps mode at a cap of 30 and is given back at any other; `nrs_online_u8`, the byte that says online play, holds it off there. At 30 presentation follows the game's own interval (`dm_fps_lock_engine`). The words of the step count that reads the byte are checked once (`nrs_words`); a mismatch, or one row without the other, logs a `[RED]` line and leaves everything as before.
+- **Limits:** needs no new Prepare. Not yet run on a phone. Each drawn frame is 1/30 s of game time and no more, so below 30 fps the game slows again, in proportion (25 fps: 83 %), where before it was half as fast at the same rate (42 %). Both steps of a frame see the same pad sample. At 60, and for a game's own 30 fps scenes there, nothing changes.
+- **Check:** `t_fpslock.c` `nrs_check` (`test_fps_lock_rows.py` runs it on Linux).
+
 ### A framework's own mode drops to 30 fps at the first long frame (Android)
 
 - **Symptom:** (Android) at a 60 fps cap Mario Kart World runs 60 in races but locks to 30 in free roam where it could hold 50-55: one frame that runs a little long and it presents at 30. Players asked for a way to turn it off.

@@ -21,7 +21,7 @@ int g_nmod;
 int dm_movie_playing(void) { return 0; }
 static int writes;
 uint64_t now_ns(void) { return plat_clock_ns(CLOCK_MONOTONIC); }
-void dm_guest_write_prepare(void *p, size_t n) { (void)p; assert(n == 4 || n == 8); writes++; }
+void dm_guest_write_prepare(void *p, size_t n) { (void)p; assert(n == 1 || n == 4 || n == 8); writes++; }   // 1: a forced mode byte (nrs_check)
 static void (*g_sead_gate)(uint64_t *, int);
 void gate_obs_set(int id, void (*fn)(uint64_t *, int)) { if (id == OBS_SEAD_RATE) g_sead_gate = fn; }
 static int g_gate_present;
@@ -388,12 +388,52 @@ static void steps_check(int which) {
     munmap(base, len);
 }
 
+// 3DECKER-NX: NetherRealm's forced frame rate mode (nrs_tick): the byte at main+0x9aec2cc with the four request words after it, the step count's code that reads it, the online byte
+// behind [main+0x9af7078] and Unreal's present interval. 0: the cap of 30 and back; 1: another word in the code; 2: no online row; 3: another build
+#define NRS_BUILD "0b1d0b1d0b1d0b1d0b1d0b1d0b1d0b1d"
+#define NRS_MODE_ROW NRS_BUILD ",nrs_mode_u8,@0x9aec2cc,1,18989116,NetherRealm frame rate mode"
+#define NRS_ONLINE_ROW NRS_BUILD ",nrs_online_u8,0x9af7078/0xa20,1,0,NetherRealm online play"
+static void nrs_check(int which) {
+    size_t len = 0xb000000; uint8_t *b = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(b != MAP_FAILED);
+    g_nmod = 1; strcpy(g_mod[0].name, "main"); g_mod[0].base = b; strcpy(g_mod[0].build_id, which == 3 ? "0b1d0b1d0b1d0b1d0b1d0b1d0b1d0b1e" : NRS_BUILD);
+    setenv("DM_FPS_LOCK_ROWS", which == 2 ? NRS_MODE_ROW : NRS_MODE_ROW ";" NRS_ONLINE_ROW, 1); setenv("DM_FPS_LIMIT", "0", 1); setenv("DM_FPS_TARGET", "30", 1);
+    uint32_t *code = (uint32_t *)(b + 0x121c03c);   // adrp x8 / ldrb w8, [x8, #0x2cc] and, 12 words on, fmov s1, s2 / and / cmp / fcsel
+    code[0] = 0x90044688; code[1] = 0x394b3108; code[12] = 0x1e2e1001; code[13] = 0x1e201002; code[14] = which == 1 ? 0x121f1909 : 0x121f1908; code[15] = 0x7100091f; code[16] = 0x1e210c42;
+    static uint8_t object[0xa30]; int32_t itv[2] = {1, 1}; cvar("rhi.SyncInterval", 0xa000000); *(uintptr_t *)(b + 0xa000010) = (uintptr_t)itv;
+    uint8_t *mode = b + 0x9aec2cc, *online = object + 0xa20; uint32_t *ask = (uint32_t *)(b + 0x9aec2d0); writes = 0;
+    if (which) {   // no forced mode: Unreal's interval at the cap, as before the rows
+        ask[0] = 1; *(uintptr_t *)(b + 0x9af7078) = (uintptr_t)object;
+        dm_fps_lock_tick(); assert(*mode == 0 && itv[0] == 2 && itv[1] == 2 && writes == 2 && dm_fps_lock_engine() && !dm_fps_lock_floor());
+        munmap(b, len); return;
+    }
+    assert(!dm_fps_lock_engine() && dm_fps_lock_floor() && dm_fps_lock_unreal());   // presentation follows the game's own interval at 30
+    dm_fps_lock_tick(); assert(*mode == 0 && writes == 0);   // boot: no object, no mode asked for
+    *(uintptr_t *)(b + 0x9af7078) = (uintptr_t)object; dm_fps_lock_tick(); assert(*mode == 0 && writes == 0);
+    ask[0] = 0x800; dm_fps_lock_tick(); assert(*mode == 0 && writes == 0);   // a bit the game's readers do not test
+    ask[0] = 1; dm_fps_lock_tick(); assert(*mode == 3 && itv[0] == 2 && itv[1] == 2 && writes == 3 && ask[0] == 1);   // the fight's own 60 fps request stays under it
+    ask[0] = 0; dm_fps_lock_tick(); assert(*mode == 3 && writes == 3);   // between two requests: still in
+    ask[2] = 1; dm_fps_lock_tick(); assert(*mode == 3 && writes == 3);   // a scene of the game's own 30 fps: the same mode
+    *online = 1; dm_fps_lock_tick(); assert(*mode == 0 && writes == 4);   // online play: the game's own pick
+    itv[0] = itv[1] = 1; dm_fps_lock_tick(); assert(*mode == 0 && itv[0] == 1 && writes == 4);   // and its own interval
+    *online = 0; dm_fps_lock_tick(); assert(*mode == 3 && itv[0] == 2 && writes == 7);
+    dm_fps_target_set(60, "test"); assert(dm_fps_lock_engine()); dm_fps_lock_tick(); assert(*mode == 0 && itv[0] == 1 && itv[1] == 1 && writes == 10);   // 60: as without the rows
+    dm_fps_lock_tick(); assert(*mode == 0 && writes == 10);
+    dm_fps_target_set(20, "test"); dm_fps_lock_tick(); assert(*mode == 0 && itv[0] == 3);   // not a rate the mode has
+    dm_fps_target_set(30, "test"); dm_fps_lock_tick(); assert(*mode == 3 && itv[0] == 2);
+    *mode = 1; dm_fps_target_set(0, "test"); dm_fps_lock_tick(); assert(*mode == 1);   // a mode the game forced itself is never taken away
+    dm_fps_target_set(30, "test"); dm_fps_lock_tick(); assert(*mode == 1);
+    *mode = 0; dm_fps_lock_tick(); assert(*mode == 3);
+    dm_fps_target_set(0, "test"); dm_fps_lock_tick(); assert(*mode == 0);
+    munmap(b, len);
+}
+
 int main(void) {
     // These synthetic games use their own interval unless the case requests display pacing. A display-paced build
     // would otherwise cache its initial target in sead_rate_check before the child processes set DM_FPS_TARGET.
     setenv("DM_PRESENT_INTERVAL", "game", 1);
     setenv("DM_FPS_LIMIT", "0", 1);   // nor a frame limit of the profile this is built with (GAME); a case that wants one sets it
     for (int i = 0; i < 3; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { steps_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
+    for (int i = 0; i < 4; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { nrs_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     sead_rate_check();
     { pid_t p = fork(); assert(p >= 0); if (!p) { thermal_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // PEANUTS: thermal_check
     { pid_t p = fork(); assert(p >= 0); if (!p) { step_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }

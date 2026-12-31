@@ -6,6 +6,7 @@ global, field, kind, copies, scale, members), so the host's lock path (lock_find
 as before. Then the parser's refusals: a malformed row turns every row off, as the reviewed FPSLocker rows do."""
 import glob
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -16,7 +17,7 @@ import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 GRADLE = REPO / 'android/app/build.gradle'
-KINDS = ['FPS_F32', 'VSYNCS_I32', 'MS_F32', 'FPS_I32', 'TICKS_U32', 'SECS_F32', 'MODE_U32', 'FPS_F64', 'MIN_VSYNCS_I32', 'STEPS_I32', 'EXTRA_VSYNCS_U8', 'INTERVAL_I32', 'INTERVAL_MODE_U32']
+KINDS = ['FPS_F32', 'VSYNCS_I32', 'MS_F32', 'FPS_I32', 'TICKS_U32', 'SECS_F32', 'MODE_U32', 'FPS_F64', 'MIN_VSYNCS_I32', 'STEPS_I32', 'EXTRA_VSYNCS_U8', 'INTERVAL_I32', 'INTERVAL_MODE_U32', 'NRS_MODE_U8', 'NRS_ONLINE_U8']
 
 # The k_locks rows as hle_fpslock.c had them before the move (l2-p5r-lock-dedupe, after Persona 5 Royal's row left): (build, what, ptr_off, field, kind, copies, scale,
 # nderef, deref), with the game whose profile now holds each. Donkey Kong Bananza's floor row (e25c90c1c136638885659fd55bf8a03b) has no profile here (a Switch 2 game:
@@ -39,6 +40,17 @@ REMOVED = [
     ('0100C49025D3E000', '570dc9f1750fa7ea9df20b95b482d039', 'FIFA frame regulator', 0xda450d8, 0x8, 'FPS_F64', 2, 0, 0, ()),
     ('0100C49025D3E000', '464512b32a94dd3b6517a5b5d711d0d0', 'FIFA frame regulator', 0xda5d0f8, 0x8, 'FPS_F64', 2, 0, 0, ()),
 ]
+SHIM = r'''
+#define _GNU_SOURCE
+#include <stdint.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <unistd.h>
+int plat_mem_read(uint64_t a, void *o, size_t n) { struct iovec l = {o, n}, r = {(void *)(uintptr_t)a, n}; return process_vm_readv(getpid(), &l, 1, &r, 1, 0) == (ssize_t)n ? 0 : -1; }
+uint64_t plat_clock_ns(int c) { struct timespec t; clock_gettime(c, &t); return (uint64_t)t.tv_sec * 1000000000ull + (uint64_t)t.tv_nsec; }
+uint64_t plat_abs_time(void) { return plat_clock_ns(CLOCK_MONOTONIC); }
+void plat_wait_until(uint64_t t) { (void)t; }
+'''
 DUMP = r'''
 #include <stdio.h>
 #include "fpslocker_rows.h"
@@ -144,6 +156,12 @@ class ProfileLockRows(unittest.TestCase):
             f'{b},fps_i32,@0x100,1,0,' + 'x' * 48,
             f'{b},fps_i32,@0x100,1,0',
             f'{b.upper()},fps_i32,@0x100,1,0,x',
+            f'{b},nrs_mode_u8,@0x103,1,0,x',   # the forced mode without the code that reads it
+            f'{b},nrs_mode_u8,@0x103,1,4098,x',   # not an instruction's place
+            f'{b},nrs_mode_u8,@0x103,2,4096,x',
+            f'{b},nrs_mode_u8,0x1000/0x8,1,4096,x',   # a byte of main only
+            f'{b},nrs_online_u8,0x1000/0x8,1,4096,x',
+            f'{b},nrs_online_u8,0x1000/0x8,2,0,x',
         ]
         with tempfile.TemporaryDirectory() as d:
             parser = Parser(d)
@@ -151,11 +169,31 @@ class ProfileLockRows(unittest.TestCase):
             self.assertEqual(parser.rows(f'{b},min_vsyncs_i32,0x26cc208/0x0/0x218/0x0,1,0,sead floor', b),
                              (1, [('sead floor', 0x26cc208, 0, 'MIN_VSYNCS_I32', 1, 0, 2, (0, 0x218))]))
             self.assertEqual(parser.rows(f'{b},ticks_u32,@0x100,1,4294967295,t;' + ok, b)[0], 2)
+            self.assertEqual(parser.rows(f'{b},nrs_mode_u8,@0x103,1,4096,m;{b},nrs_online_u8,0x1000/0xa21,1,0,o', b),
+                             (2, [('m', 0, 0x103, 'NRS_MODE_U8', 1, 4096, 0, ()), ('o', 0x1000, 0xa21, 'NRS_ONLINE_U8', 1, 0, 0, ())]))
             self.assertEqual(parser.rows('', b), (0, []))
             for spec in bad:
                 with self.subTest(spec=spec):
                     self.assertEqual(parser.rows(spec + ';' + ok, b), (-1, []))   # one malformed row: none applies
             self.assertEqual(parser.rows(';'.join([ok] * 17), b), (-1, []))   # more rows for one build than the host holds
+
+
+    @unittest.skipUnless(platform.system() == 'Linux' and shutil.which('clang'), 'the Linux stand-in build')
+    def test_t_fpslock(self):
+        """dm/host/tests/t_fpslock.c (the host's lock rows against synthetic modules, NetherRealm's forced mode among them), built with stand-ins for the platform calls"""
+        game = '01006560184E6000'
+        with tempfile.TemporaryDirectory() as d:
+            gen = Path(d) / 'gen'
+            gen.mkdir()
+            r = subprocess.run(['python3', str(REPO / 'dm/games/game.py'), 'header', game, str(gen / 'game_profile.h')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr[-1000:])
+            (Path(d) / 'shim.c').write_text(SHIM, encoding='utf-8', newline='')
+            exe = Path(d) / 't_fpslock'
+            b = subprocess.run(['clang', '-O1', '-Wno-unused-function', '-D__ANDROID__=1', '-D__aarch64__=1', '-D_ASM_X86_SIGCONTEXT_H', '-I', str(gen), '-I', str(REPO / 'dm/games' / game),
+                                '-o', str(exe), str(REPO / 'dm/host/tests/t_fpslock.c'), str(Path(d) / 'shim.c'), '-lm', '-lpthread'], capture_output=True, text=True)
+            self.assertEqual(b.returncode, 0, b.stderr[-3000:])
+            r = subprocess.run([str(exe)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-3000:])
 
 
 if __name__ == '__main__':
