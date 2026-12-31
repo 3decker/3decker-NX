@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Builds the on-device packer's native side (android/ONDEVICE.md) on the Mac, the stage the APK takes (build.gradle -PnxPackStage=<work dir>/stage):
-#   python: the official CPython 3.14 Android build, Capstone 5 and python-lz4 built with the NDK, libnxpack.so (dm_pack.c), libzbicdec.so (dm/third_party/zstd-zbic)
+#   python: the official CPython 3.14 Android build with its _zstd, _lzma and _sha2 modules built again, optimized (build_pymods.sh), Capstone 5 and python-lz4 built with the NDK, libnxpack.so (dm_pack.c), libzbicdec.so (dm/third_party/zstd-zbic)
 #           and libcra.so (dm/gfx/tools/cra_unscramble.c)
 #   tools:  the translator (dm/gfx/tools/dmsh_xlate_android/build.sh lib: libdmsh_xlate.so, NativeAOT, .NET 10 SDK) and SPIRV-Tools' validator
 #           (build_spirv_tools.sh: libSPIRV-Tools-shared.so), which vk_android_build.py loads through ctypes on the phone
@@ -41,6 +41,8 @@ P=$W/py/prefix; INC=$P/include/python3.14; SFX=cpython-314-aarch64-linux-android
 S=$W/stage; rm -rf $S $W/build; mkdir -p $S/lib $S/bin $S/python/lib $W/build
 cp -R $P/lib/python3.14 $S/python/lib/
 rm -rf $S/python/lib/python3.14/{test,idlelib,tkinter,turtledemo,ensurepip,lib2to3} $S/python/lib/python3.14/lib-dynload/_ctypes_test.$SFX $S/python/lib/python3.14/lib-dynload/*test*.$SFX
+# _zstd, _lzma and _sha2 again, optimized: python.org's build has them several times slower (build_pymods.sh)
+ANDROID_NDK_HOME=$NDK sh $HERE/build_pymods.sh $W $S/python/lib/python3.14 $P
 SP=$S/python/lib/python3.14/site-packages; mkdir -p $SP
 # Capstone 5.0.7: the C library (AArch64 only: the rewriter disassembles nothing else) by CMake, the Python package as published (it loads capstone/lib/libcapstone.so with ctypes)
 cmake -S $W/src/capstone-5.0.7/src -B $W/build/capstone -G Ninja -DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-33 \

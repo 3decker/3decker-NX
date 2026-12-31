@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Preparar un juego en el teléfono podría tardar menos: descomprimir sus archivos ya va optimizado, con el mismo resultado de siempre. No hace falta volver a preparar nada. No lo hemos medido en un teléfono.
+pt	Preparar um jogo no celular pode demorar menos: a descompactação dos arquivos agora é otimizada, com o mesmo resultado de sempre. Não é preciso preparar nada de novo. Ainda não medimos em um celular.
+en	Preparing a game on the phone may take less time: unpacking its files is now optimized, with the same result as before. Nothing needs to be prepared again. Not measured on a phone.
+source	BananaNative 4f3f929b; test_ondevice_pymods.py
