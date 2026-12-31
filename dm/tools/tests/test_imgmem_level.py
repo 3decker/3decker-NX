@@ -6,6 +6,7 @@ filled first, so every block kept a few long-lived images and none emptied. The 
 LOOP is one round of that walk as recorded, the 25th of a four-hour run (AYN Thor, Turnip 26.2.6, docked): the images of 1 MiB to 4 MiB, in the order the game made them and let them go.
 """
 from pathlib import Path
+import os
 import shutil
 import subprocess
 import tempfile
@@ -94,7 +95,7 @@ class ImageMemoryLevel(unittest.TestCase):
 
     def rests(self, **env):
         """MiB held at rest before and after the recorded loop"""
-        r = subprocess.run([str(self.exe)], input=f'{AT_REST} rest {LOOP} rest', capture_output=True, text=True, timeout=60, env=env)
+        r = subprocess.run([str(self.exe)], input=f'{AT_REST} rest {LOOP} rest', capture_output=True, text=True, timeout=60, env={**os.environ, **env})   # Windows finds the C runtime through PATH
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         return [int(x) for x in r.stdout.split()]
 
