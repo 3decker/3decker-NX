@@ -1073,7 +1073,6 @@ id	console	name	versions	status	why	added
 010051D010FC2000	Switch 1	Yo-kai Gakuen Y: Waiwai Gakuen Seikatsu	4.0.0	untested	readme	1.9.1
 010086C00AF7C000	Switch 1	Yo-kai Watch 4++	2.2.0	untested	readme	1.8.0
 0100C2901153C000	Switch 1	Yoru, Tomosu	v0	profile		1.4.0-
-0400245021D2C000	Switch 1	Yoshi and the Mysterious Book	1.0.2	profile		1.4.0-
 01006000040C2000	Switch 1	Yoshi's Crafted World	1.0.1	profile		1.4.0-
 0100E390124D8000	Switch 1	Ys IX: Monstrum Nox	1.0.3	untested	readme	1.9.1
 0100F4001E3A0000	Switch 1	Ys Memoire: The Oath in Felghana	1.0.1	untested	readme	1.9.4
@@ -1137,3 +1136,4 @@ id	console	name	versions	status	why	added
 0400F2C0115B6001	Switch 2	The Legend of Zelda: Tears of the Kingdom – Nintendo Switch 2 Edition	1.4.3	experimental	bring-up	1.6.0
 040012F028BC2000	Switch 2	The Witcher 3: Wild Hunt — Nintendo Switch 2 Edition	5.01	experimental	bring-up	1.6.0
 0400E5502720C000	Switch 2	TRUXTON EXTREME	1.0.3	experimental	bring-up	1.9.3
+0400245021D2C000	Switch 2	Yoshi and the Mysterious Book	1.0.2	profile		1.4.0-

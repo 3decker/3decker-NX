@@ -48,7 +48,7 @@ class Hook(unittest.TestCase):
         self.assertLess(src.index('String tid = Frontend.titleId(i.getStringExtra("title_id"));'), at)
         for later in ('Game pg = tid == null ? pickedGame(i) : null;', 'if (!dev.nxnative.android.Compat.allFiles() && !copiedGame(tid))',   # 3DECKER-NX: Compat.allFiles (Android 10)
                      
-                      'if (tid != null) { byTitleId(tid); return; }', 'String path = pathOf(i);'):
+                      'if (tid != null) { if (!switch2(tid, null)) byTitleId(tid); return; }', 'String path = pathOf(i);'):
             self.assertLess(at, src.index(later), later)
 
     def test_listed_in_peanuts_md(self):

@@ -35,7 +35,7 @@ public final class FrontendLaunch extends Activity {
             home(null);
             return;
         }
-        if (tid != null) { byTitleId(tid); return; }
+        if (tid != null) { if (!switch2(tid, null)) byTitleId(tid); return; }
         String path = pathOf(i);
         if (path == null) {
             fail(i.getData() != null
@@ -55,10 +55,31 @@ public final class FrontendLaunch extends Activity {
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 if (ferr != null) fail(ferr);
+                else if (g == null && switch2(fid, game)) return;
                 else if (g != null) play(g);
                 else home(game);
             });
         }, "nx-frontend").start();
+    }
+
+    /**
+     * 3DECKER-NX (public issue 125): a Switch 2 game goes on to that side's own entry (dev.nxnative.android.s2.FrontendLaunch), which plays it or asks for what is
+     * missing. Its card on All consoles is used when it has one, so its pack is the one played there. False: a game of this side, or an APK with no Switch 2 side
+     */
+    private boolean switch2(String id, File game) {
+        if (!Frontend.switch2(id, Profile.of(id) != null) || !S2.present()) return false;
+        AllGamesActivity.S2Game card = null;
+        for (AllGamesActivity.S2Game g : AllGamesActivity.s2Games(this)) {
+            if (!g.titleId.equalsIgnoreCase(id)) continue;
+            if (game != null && !Frontend.same(g.game, game.getPath())) continue;
+            if (card == null || g.used > card.used) card = g;
+        }
+        Intent go = card != null ? card.start(this)
+                : new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.s2.FrontendLaunch");
+        if (card == null) { if (game != null) go.putExtra("game", game.getPath()); else go.putExtra("title_id", id); }
+        startActivity(go.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        finish();
+        return true;
     }
 
     /**

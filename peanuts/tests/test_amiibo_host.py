@@ -210,6 +210,17 @@ int main(int argc, char **argv) {
     CHECK(h_nfp_State(&dev) == ST_REMOVED && sig(1) == 2 && h_nfp_TagInfo(&ti, &dev) == NFP_RES(97), "taken off by the app");
     nxhost_peanuts_amiibo_status(st, sizeof st);
     CHECK(strstr(st, "search=2\n") != NULL, "two searches counted");
+
+    // the game looks at the UID and refuses the tag without a mount (used today): it leaves the stand on its own, and a new search does not find it
+    CHECK(h_nfp_Start(&dev) == RES_OK && nxhost_peanuts_amiibo_place(desc) == 1, "placed for a game that refuses it");
+    CHECK(h_nfp_TagInfo(&ti, &dev) == RES_OK && h_nfp_State(&dev) == ST_FOUND, "looked at, not mounted");
+    usleep(1500000);
+    CHECK(h_nfp_TagInfo(&ti, &dev) == RES_OK && h_nfp_Start(&dev) == RES_OK && h_nfp_State(&dev) == ST_FOUND, "still there for a slow game");
+    CHECK(wait_for(state_is_removed, 2500), "refused: lifted off, looking again does not put it off");
+    CHECK(h_nfp_Start(&dev) == RES_OK && h_nfp_State(&dev) == ST_SEARCH, "the new search starts with an empty stand");
+    CHECK(nxhost_peanuts_amiibo_place(desc) == 1 && h_nfp_TagInfo(&ti, &dev) == RES_OK && h_nfp_Mount(&dev, 0, 3) == RES_OK, "looked at, then mounted");
+    usleep(3300000);
+    CHECK(h_nfp_State(&dev) == ST_MOUNTED, "a mounted tag stays on");
     h_nfp_Fini();
     CHECK(h_nfp_LibState() == 0, "finalized");
     CHECK(nxhost_peanuts_amiibo_wait_lib(1, 10) == 0, "the app's wait: the library is closed");

@@ -57,6 +57,7 @@ enum { R_WRONG_SIZE = 68, R_WRONG_STATE = 73, R_TAG_GONE = 97, R_AREA_NONE = 128
 enum { ST_INIT = 0, ST_SEARCH = 1, ST_FOUND = 2, ST_REMOVED = 3, ST_MOUNTED = 4 };
 enum { MOUNT_ROM = 1, MOUNT_RAM = 2 };
 enum { AREA = 0xd8, AREAS = 16, WRITES = 8, FIND_NS = 300000000, LIFT_NS = 1000000000 };
+#define REFUSE_NS 3000000000ull   // 3DECKER-NX (public issue 138): a tag the game looked at and never mounted (already used today) leaves the stand this long after
 
 typedef struct { uint32_t id; uint8_t reserved[4]; } NfpDeviceHandle;
 typedef struct __attribute__((packed)) { uint8_t uid[10]; uint8_t uid_len; uint8_t r1[0x15]; uint32_t protocol, type; uint8_t r2[0x30]; } NfpTagInfo;
@@ -342,10 +343,13 @@ PN_FORCE("_ZN2nn3nfp14GetDeviceStateERKNS0_12DeviceHandleE", "device state: init
     (void)h; pthread_mutex_lock(&g_mu); int s = g_state; pthread_mutex_unlock(&g_mu); return s;
 }
 PN_FORCE("_ZN2nn3nfp10GetTagInfoEPNS0_7TagInfoERKNS0_12DeviceHandleE", "tag info of the amiibo on the stand (its UID)", Result, h_nfp_TagInfo, void *out, const NfpDeviceHandle *h) {
-    (void)h; Result r = RES_OK;
+    (void)h; Result r = RES_OK; ensure();
     pthread_mutex_lock(&g_mu);
     if (!g_has_on) r = tag_gone();
     else {
+        // 3DECKER-NX (public issue 138): a game that knows the UID may refuse the tag here, with no mount and so no unmount to lift it: it stayed on the stand and
+        // every new search found it again. The first look sets the time; Mount clears it, Unmount sets its own
+        if (g_state == ST_FOUND && !g_lift_at) { g_lift_at = mono_ns() + REFUSE_NS; pthread_cond_signal(&g_cv); }
         NfpTagInfo t; memset(&t, 0, sizeof t);
         memcpy(t.uid, g_on.uid, 7); t.uid_len = 7; t.protocol = 1; t.type = 2;   // NFC-A, type 2 (NTAG215)
         memcpy(out, &t, sizeof t);

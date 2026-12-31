@@ -4913,6 +4913,24 @@
  },
  "entries": [
   {
+   "id": "2.1.2-yoshi-switch-2",
+   "version": "2.1.2",
+   "date": "-",
+   "games": [
+    "0400245021D2C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La lista de juegos lo muestra ahora como juego de Switch 2.",
+    "pt": "A lista de jogos agora o mostra como jogo de Switch 2.",
+    "en": "The game list now shows it as a Switch 2 game."
+   }
+  },
+  {
    "id": "2.1.2-xenoblade-3-memoria-programas",
    "version": "2.1.2",
    "date": "-",
@@ -4948,6 +4966,40 @@
     "en": "Graphics memory grows much less in long sessions. It used to rise by up to about 100 MB an hour."
    },
    "driver": "Turnip"
+  },
+  {
+   "id": "2.1.2-lanzadores-switch-2",
+   "version": "2.1.2",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de Switch 2 también se abren desde ES-DE, Beacon y otros lanzadores, con la misma configuración que los de Switch 1. En prueba.",
+    "pt": "Os jogos de Switch 2 também abrem pelo ES-DE, Beacon e outros launchers, com a mesma configuração dos de Switch 1. Em teste.",
+    "en": "ES-DE, Beacon and other launchers can now open Switch 2 games too, with the setup you already use for Switch 1. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.2-amiibo-rechazado",
+   "version": "2.1.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un amiibo que el juego rechaza, por ejemplo porque ya lo usaste hoy, ahora se retira solo. Antes el juego podía intentarlo una y otra vez. En prueba.",
+    "pt": "Um amiibo que o jogo recusa, por exemplo porque você já o usou hoje, agora sai sozinho. Antes o jogo podia tentar sem parar. Em teste.",
+    "en": "An amiibo the game refuses, for example because you already used it today, now comes off by itself. The game could keep trying it over and over. Being tested."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.1-video-ultimas-imagenes",

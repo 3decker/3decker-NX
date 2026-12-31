@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Un amiibo que el juego rechaza, por ejemplo porque ya lo usaste hoy, ahora se retira solo. Antes el juego podía intentarlo una y otra vez. En prueba.
+pt	Um amiibo que o jogo recusa, por exemplo porque você já o usou hoje, agora sai sozinho. Antes o jogo podia tentar sem parar. Em teste.
+en	An amiibo the game refuses, for example because you already used it today, now comes off by itself. The game could keep trying it over and over. Being tested.
+source	issue #138; test_amiibo_host.py

@@ -108,6 +108,10 @@ user (no pack yet, Prepare, shaders to build, a missing key or firmware font, Al
 Home with that game instead of failing silently. A frontend never gets to choose the pack or save folder;
 only `adb` can (`peanuts-docs/development/android/TESTING.md`).
 
+**Switch 2 games** (3decker-NX) start by the same component and the same three forms: `FrontendLaunch` sees the title ID (`04…`) and
+hands the game to the Switch 2 side, which plays it or opens its own Home when something is missing. So one player template serves
+both consoles.
+
 For the test app, use `dev.nxnative.android` as the package before the `/`. For a `-PnxApp=peanuts` build,
 use `dev.nxnative.android.peanuts`.
 

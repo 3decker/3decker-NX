@@ -109,6 +109,9 @@ final class Frontend {
         return -1;
     }
 
+    /** 3DECKER-NX: whether this title ID is the Switch 2 side's: 04…, and no game of this side's (one Switch 2 game runs with the Switch 1 engine) */
+    static boolean switch2(String id, boolean profileHere) { return id != null && id.startsWith("04") && !profileHere; }
+
     /** A title ID as the cards keep it (16 hex digits, upper case), or null */
     static String titleId(String s) {
         if (s == null) return null;

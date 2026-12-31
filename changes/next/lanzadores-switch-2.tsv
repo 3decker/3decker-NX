@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Los juegos de Switch 2 también se abren desde ES-DE, Beacon y otros lanzadores, con la misma configuración que los de Switch 1. En prueba.
+pt	Os jogos de Switch 2 também abrem pelo ES-DE, Beacon e outros launchers, com a mesma configuração dos de Switch 1. Em teste.
+en	ES-DE, Beacon and other launchers can now open Switch 2 games too, with the setup you already use for Switch 1. Being tested.
+source	issue #125; test_android_frontend.py

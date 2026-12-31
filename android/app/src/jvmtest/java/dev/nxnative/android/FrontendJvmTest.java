@@ -67,6 +67,11 @@ public final class FrontendJvmTest {
         eq(null, Frontend.titleId("040074A01BF1200"), "15 digits");
         eq(null, Frontend.titleId("040074A01BF1200G"), "not hex");
         eq(null, Frontend.titleId(null), "null");
+        // the side a title ID is of
+        eq(true, Frontend.switch2("0400486024DEC000", false), "a Switch 2 game");
+        eq(false, Frontend.switch2("0400245021D2C000", true), "a Switch 2 game that runs with the Switch 1 engine");
+        eq(false, Frontend.switch2("0100F43008C44000", false), "a Switch 1 game with no profile");
+        eq(false, Frontend.switch2(null, false), "no title ID");
         System.out.println("ok " + n);
     }
 }

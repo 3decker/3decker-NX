@@ -174,10 +174,11 @@ def games(repo=REPO, team_path=None, history_path=None, added=None):
                 continue
             name = next((r[1].strip() for r in rows_of(d / 'game.tsv', 'name') if len(r) > 1), g)
             st, why = status(d, team, hist)
-            part.append({'id': g, 'console': console, 'name': cell(name), 'versions': ' '.join(cell(v) for v in versions(d / 'game.tsv')),
+            part.append({'id': g, 'console': 'Switch 2' if g.startswith('04') else console,   # the game's own console: a Switch 2 game may ship with the Switch 1 engine (public issue 153)
+                          'name': cell(name), 'versions': ' '.join(cell(v) for v in versions(d / 'game.tsv')),
                          'status': st, 'why': why, 'added': added.get(g, '?')})
-        out += sorted(part, key=lambda r: (r['name'].lower(), r['id']))
-    return out
+        out += part
+    return sorted(out, key=lambda r: (r['console'], r['name'].lower(), r['id']))
 
 
 def render(rows):
