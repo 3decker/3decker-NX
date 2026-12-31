@@ -50,7 +50,7 @@ class OnTheJvm(unittest.TestCase):
             self.assertFalse(said(cause, 'unfit=1\n', 1), 'closed in the background: the usual words')
         for cause in ('GAME_MEMORY', 'DRIVER', 'GAME', 'APP', 'SPACE_32', 'UNKNOWN', 'OTHER'):
             self.assertFalse(said(cause, 'unfit=1\n'), cause)
-        self.assertIn('if (triedAnyway) ExitWatch.unfit();', (SRC / 'GameActivity.java').read_text(encoding='utf-8'))
+        self.assertIn('if (triedAnyway && Readiness.failed(Readiness.of(rChecks, Readiness.Status.FAIL), "ram_gib")) ExitWatch.unfit();', (SRC / 'GameActivity.java').read_text(encoding='utf-8'))
         self.assertIn('if (unfit) text = ExitNotice.message(', (SRC / 'ExitWatch.java').read_text(encoding='utf-8'))
 
     def test_levels(self):

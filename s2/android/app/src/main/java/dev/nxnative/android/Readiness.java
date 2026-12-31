@@ -290,6 +290,12 @@ final class Readiness {
 
     static boolean any(List<Check> l, Status s) { for (Check c : l) if (c.status == s) return true; return false; }
 
+    /** 3DECKER-NX: whether one of the checks is about this fact */
+    static boolean failed(List<Check> fails, String fact) {
+        for (Check c : fails) if (fact.equals(c.fact)) return true;
+        return false;
+    }
+
     static List<Check> of(List<Check> l, Status s) {
         List<Check> out = new ArrayList<>();
         for (Check c : l) if (c.status == s) out.add(c);

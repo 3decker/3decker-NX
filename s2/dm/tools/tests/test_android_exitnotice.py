@@ -116,7 +116,7 @@ class ExitNotice(unittest.TestCase):
         self.assertFalse(said(RUN + 'unfit=1\n', kind='crashed'), 'another end')
         self.assertFalse(said(RUN + 'unfit=1\n', kind='-', why='It closed without saying why.'))
         self.assertFalse(said(RUN + 'unfit=1\n', bg=1), 'closed in the background')
-        self.assertIn('if (triedAnyway) ExitWatch.unfit();', SRC.with_name('GameActivity.java').read_text(encoding='utf-8'))
+        self.assertIn('if (triedAnyway && Readiness.failed(Readiness.of(rChecks, Readiness.Status.FAIL), "ram_gib")) ExitWatch.unfit();', SRC.with_name('GameActivity.java').read_text(encoding='utf-8'))
 
     def test_last_key_wins(self):
         self.assertIsNone(self.cause(RUN + 'state=native\nsig=11\nstate=stopped\n'))
