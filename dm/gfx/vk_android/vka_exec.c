@@ -30,6 +30,7 @@
 #include "vka_warmnote.h"   // PEANUTS
 #include "vka_rcgpu.h"   // PEANUTS: DM_VK_RC_GPU
 #include "vka_cbrenew.h"
+#include "vka_parteff.h"   // 3DECKER-NX: DM_VK_PART_EFFECTS
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,7 +55,7 @@ static int g_chunk_draws = -1, g_nx; static uint64_t g_chunk_d0;   // chunk(): d
 static int slot_cb_make(vka_cbr *c) { return vka_cbr_make(&(vka_cbr_fns){vk.vkCreateCommandPool, vk.vkAllocateCommandBuffers, vk.vkDestroyCommandPool}, V.dev, V.qf, c); }
 static VkCommandBuffer g_cb;   // the submission being recorded (NULL without a device)
 VkCommandBuffer vka_rp_cb(void) { return g_cb; }
-typedef struct { int kind; uint32_t mode, v, type; uint64_t addr, q0, q1; } pop;   // kind 1 event, 2 counter report, 3 frame span, 4 report marker (DM_VK_RC_LOG), 5 counted samples-passed report, 6 occlusion queries given back unread (q0..q1: their sequence numbers)
+typedef struct { int kind; uint32_t mode, v, type; uint64_t addr, q0, q1; } pop;   // kind 1 event, 2 counter report, 3 frame span, 4 report marker (DM_VK_RC_LOG), 5 counted samples-passed report, 6 occlusion queries given back unread (q0..q1: their sequence numbers), 7 the effects of the submission's parts up to number q0 come first (Part effects)
 static pop *g_post; static int g_npost, g_postcap;
 static uint64_t g_frame, g_stat_ops, g_stat_draws, g_stat_skipped;
 static int g_origin_ll = 1, g_queue_origin_ll = 1, g_depth_zero;
@@ -121,6 +122,7 @@ int vka_present_origin_ll(void) { int v = __atomic_load_n(&g_present_ll, __ATOMI
 // PEANUTS end
 void mtl_set_depth_zero(int on) { g_depth_zero = on != 0; }
 static void oq_stats(char *b, size_t n, double frames);   // (Occlusion queries)
+static void pe_stats(char *b, size_t n, double frames);   // (Part effects)
 // Replay statistics every 300 frames (DM_VK_STATS=0: none): what a frame costs the GPU in passes and barriers (each pass loads and stores its attachments on a tiler), and the
 // CPU per draw (recording: mtl_sub_begin to vkEndCommandBuffer)
 extern uint64_t vka_n_rp, vka_n_bar, vka_n_sbar; static uint64_t g_n_ub, g_n_sub, g_rec_ns, g_n_pclear, g_n_chunks;   // PEANUTS: vka_n_sbar
@@ -175,6 +177,7 @@ void mtl_set_frame(uint64_t f) {
           vka_rp_dfeed_stats(pb, sizeof pb, n); if (pb[0]) VLOG("%s", pb);   // PEANUTS
           vka_gbar_stats(pb, sizeof pb, n); if (pb[0]) VLOG("%s", pb);
           oq_stats(pb, sizeof pb, n); if (pb[0]) VLOG("%s", pb);
+          pe_stats(pb, sizeof pb, n); if (pb[0]) VLOG("%s", pb);
           { char rb[1400]; vka_rs_stats(rb, sizeof rb, n); if (rb[0]) VLOG("%s", rb); }   // PEANUTS: DM_RES_SCALE (vka_resscale.inc)
           { void vka_drv_memo_stats(char *b, size_t n); vka_drv_memo_stats(pb, sizeof pb); if (pb[0]) VLOG("%s", pb); }
           vka_memu_stats(pb, sizeof pb); if (pb[0]) VLOG("%s", pb);
@@ -435,9 +438,10 @@ static uint64_t sh_get(uint32_t qi, uint32_t use, PFN_vkGetQueryPoolResults get)
         return t; }
     return 0;
 }
+static void pe_after(uint64_t seq);   // (Part effects)
 static void post_run(void *ops_, int n) {   // the completion thread, in submission order, before the fence reads as done
     pop *ops = ops_;
-    for (int i = 0; i < n; i++) if (ops[i].kind < 1 || ops[i].kind > 6) {   // (diagnostic: an op array that is not one, see vka_dev.c's checks of the post records)
+    for (int i = 0; i < n; i++) if (ops[i].kind < 1 || ops[i].kind > 7) {   // (diagnostic: an op array that is not one, see vka_dev.c's checks of the post records)
         static _Atomic int k; if (atomic_fetch_add(&k, 1) < 8) VRED("completion effects: op %d of %d has kind %d (address %#llx): not an op array (freed or overwritten); its effects are dropped (not freed)",
                                                                    i, n, ops[i].kind, (unsigned long long)ops[i].addr);
         return;
@@ -463,6 +467,7 @@ static void post_run(void *ops_, int n) {   // the completion thread, in submiss
             if (shown < 4) { shown++; k += snprintf(b + k, sizeof b - (size_t)k, "%s", one); } snprintf(lb, sizeof lb, "%s", one); }
         if (nt && atomic_fetch_sub(&tslog, 1) > 0) VLOG("ts log: submission completes at %.2f ms, %d timestamp reports spanning %.2f ms (%s):%s ... last%s", fmod((double)g / 1e6, 100000.0), nt, (double)(last - first) / 1e6, g_sqp ? "segment" : "submission", b, lb); }
     for (int i = 0, q = 0; i < n; i++) {
+        if (ops[i].kind == 7) { pe_after(ops[i].q0); continue; }
         if (ops[i].kind == 4) { atomic_store(&g_rc_done, ops[i].addr); continue; }   // DM_VK_RC_LOG: this submission's reports up to here are written
         if (ops[i].kind == 5 || ops[i].kind == 6) { oq_done(&ops[i], ticks); continue; }   // a counted samples-passed report, queries given back (Occlusion queries)
         if (ops[i].kind == 3) {   // the frame's span to here (the adaptive GPU clock floor)
@@ -477,7 +482,8 @@ static void post_run(void *ops_, int n) {   // the completion thread, in submiss
             dm_guest_write_prepare((void *)(uintptr_t)ops[i].addr, sizeof rec); memcpy((void *)(uintptr_t)ops[i].addr, rec, sizeof rec); continue;
         }
         // every guest store below is announced first, as oq_done's is: unannounced, it faulted on a write-protected page and released the run of pages around it
-        if (ops[i].kind == 1) { volatile uint32_t *v = (volatile uint32_t *)(uintptr_t)ops[i].addr; dm_guest_write_prepare((void *)v, sizeof *v); if (ops[i].mode == NVN_EVENT_SIGNAL_MODE_ADD) *v += ops[i].v; else *v = ops[i].v;
+        if (ops[i].kind == 1) { atomic_thread_fence(memory_order_release);   // a game thread that sees the event reads the reports written before it (peanuts-native #3758)
+                                volatile uint32_t *v = (volatile uint32_t *)(uintptr_t)ops[i].addr; dm_guest_write_prepare((void *)v, sizeof *v); if (ops[i].mode == NVN_EVENT_SIGNAL_MODE_ADD) *v += ops[i].v; else *v = ops[i].v;
                                 vka_qtrace(QT_LAND, 0, vka_done(), 0, ops[i].mode, ops[i].v, *v, 0, v); }
         else {
             // A timestamp report's counter: the time, or 0 under render_cond (as on the GPU, nvn_mtl.m rc_value). Samples passed not counted (oq_report: DM_VK_OCCLUSION=0, no query
@@ -712,6 +718,7 @@ void vka_rp_sub_begin(uint64_t reserved) {   // PEANUTS: known before texture pr
     atomic_store_explicit(&g_rec_tid, gettid(), memory_order_relaxed); replay_nice();
     { uint64_t f = g_job_frame_set ? g_job_frame : g_frame; if (atomic_load(&g_fstart_f[f % 64]) != f) { atomic_store(&g_fstart[f % 64], now_ns()); atomic_store(&g_fstart_f[f % 64], f); } }
     g_npost = 0; g_rc_rec = 0; g_cb = VK_NULL_HANDLE;
+    vka_tex_gw_sub_begin(vka_parts_done());   // 3DECKER-NX: (Part effects)
     if (!vka_init()) return;
     vka_gpu_floor();
     if (vka_hung()) { VRED_ONCE("GPU hang: submissions from now on run their effects without the GPU"); return; }   // no command buffer: mtl_sub_commit takes the CPU path
@@ -774,11 +781,94 @@ void vka_rp_sub_begin(uint64_t reserved) {   // PEANUTS: known before texture pr
     g_t_begin += now_ns() - tb0;
 }
 
+// ---------- Part effects (DM_VK_PART_EFFECTS, live, 0 off by default) ----------
+// A submission's completion effects (post_run) run once all of its GPU work is done. On the Switch the GPU writes a report and signals an event where they stand in the
+// command list. A game that reads its last frame's occlusion results before it builds the next frame then waits for the rest of that frame too, and its CPU work, the replay's
+// recording and the GPU's work of a frame run one after another (BioShock Infinite, Unreal Engine 3: it polls the event behind each query's reports).
+// With 1, when a part of the submission goes to the queue (chunk), the counted samples-passed reports recorded so far and the events right behind them go with it (vka_parteff.h).
+// The part gets a fence, and the thread "vk-parts" runs them once it is reached. Timestamps recorded before them stay with the submission (vka_parteff_skip). The order of all
+// other effects is kept: a part's run after those of every earlier submission (after) and part, and before the rest of their own submission (kind 7).
+// With 2 an event on its own goes with its part too, and the part ends at most DM_VK_PART_EFFECTS_DRAWS draws after it (chunk_check): XCOM 2 signals one at the start of each
+// frame and its render thread polls it before it goes on with the next frame.
+// Not while effects of a commit without a signal wait in g_carry: nothing says when those have run. No event goes early while a texture's copy into its storage waits for the
+// submission's end (vka_tex_wb_pending): it may be the sign for that copy.
+// From igawa6/peanuts-native pull requests 3758 (murizada1) and 4101 (montotech), GPL-3.0-or-later
+static int g_ncarry;   // (below: commits without a signal whose effects wait)
+static vka_parteff_ring g_pe = VKA_PE_RING_INIT; static uint64_t g_sig_last;   // the last fence handed to the completion thread with its effects (replay thread)
+static VkFence g_pefree[VKA_PE_N]; static int g_npefree, g_pe_th; static pthread_mutex_t g_pemu = PTHREAD_MUTEX_INITIALIZER;   // reset fences; g_pe_th: 1 the thread runs, -1 it could not start (replay thread)
+static uint64_t g_pe_t[VKA_PE_N]; static _Thread_local int t_pe;   // when a part's effects had run (written before vka_parteff_finish); this is the parts' thread
+static uint64_t g_pes_parts, g_pes_ops, g_pes_held; static _Atomic uint64_t g_pes_lead, g_pes_nlead;   // statistics (pe_stats)
+static int g_pe_arm, g_pe_ncut; static uint64_t g_pe_d0;   // (replay thread) an event waits for its part's end, since draw g_pe_d0; parts this submission ended for one
+enum { PE_CUTS = 16 };   // such parts a submission: a game with an event every few draws would use up its parts (NCHUNK)
+uint64_t vka_parts_done(void) { return __atomic_load_n(&g_pe.gpu, __ATOMIC_ACQUIRE); }   // the parts with effects the GPU has done (vka_tex.c g_gw_pdone)
+static int pe_mode(void) { return VKA_ENV("DM_VK_PART_EFFECTS", 0); }
+static void pe_fence_put(VkFence f) {
+    pthread_mutex_lock(&g_pemu); if (g_npefree < VKA_PE_N) { g_pefree[g_npefree++] = f; f = VK_NULL_HANDLE; } pthread_mutex_unlock(&g_pemu);
+    if (f) vk.vkDestroyFence(V.dev, f, NULL);
+}
+static VkFence pe_fence_get(void) {
+    pthread_mutex_lock(&g_pemu); VkFence f = g_npefree ? g_pefree[--g_npefree] : VK_NULL_HANDLE; pthread_mutex_unlock(&g_pemu);
+    if (!f) { VkFenceCreateInfo fi = {VK_STRUCTURE_TYPE_FENCE_CREATE_INFO}; if (vk.vkCreateFence(V.dev, &fi, NULL, &f)) f = VK_NULL_HANDLE; }
+    return f;
+}
+static void pe_after(uint64_t seq) {   // post_run, a submission's effects: those of its parts first
+    if (t_pe) return;   // (an earlier part's marker in a part's own list: they run in order)
+    vka_parteff_wait(&g_pe, seq);
+    atomic_fetch_add(&g_pes_lead, now_ns() - g_pe_t[seq % VKA_PE_N]); atomic_fetch_add(&g_pes_nlead, 1);
+}
+static void *pe_main(void *arg) {
+    (void)arg; pthread_setname_np(pthread_self(), "vk-parts"); vka_fp_host("vk-parts"); void vka_perf_thread(int nice); vka_perf_thread(-8); t_pe = 1;
+    for (;;) {
+        vka_parteff_rec e = vka_parteff_next(&g_pe); VkFence f = (VkFence)e.fence;
+        if (f) {   // a wait with a timeout, no query: see "Host-signalled timelines" (vka_dev.c)
+            VkResult r; while ((r = vk.vkWaitForFences(V.dev, 1, &f, VK_TRUE, 500000000ull)) == VK_TIMEOUT && !vka_hung()) {}
+            if (!r && !vk.vkResetFences(V.dev, 1, &f)) pe_fence_put(f);
+        }
+        if (vka_done() < e.after) vka_after(e.after, vka_parteff_kick, &g_pe);   // (not vka_wait_done: a CPU thread's wait opens gates and moves parked queues on)
+        vka_parteff_behind(&g_pe, &e, vka_done);
+        post_run(e.ops, e.n);
+        g_pe_t[e.seq % VKA_PE_N] = now_ns(); vka_parteff_finish(&g_pe, e.seq);
+    }
+    return NULL;
+}
+static int pe_find(int *s, int *held) {   // how many effects the part in progress takes, from *s on; *held: an event stays behind for a texture's copy
+    *s = g_npost ? vka_parteff_skip(&g_post[0].kind, &g_post[0].type, sizeof *g_post, g_npost, NVN_COUNTER_TYPE_TIMESTAMP, NVN_COUNTER_TYPE_TIMESTAMP_TOP) : 0; *held = 0;
+    if (*s >= g_npost || g_ncarry || g_pe_th < 0) return 0;
+    int ev = pe_mode() >= 2 ? VKA_PE_EV_ALL : VKA_PE_EV_REPORT, n = g_npost - *s, k = vka_parteff_take(&g_post[*s].kind, sizeof *g_post, n, ev);
+    if (!k || !vka_tex_wb_pending()) return k;
+    int k0 = vka_parteff_take(&g_post[*s].kind, sizeof *g_post, n, VKA_PE_EV_NONE); *held = k0 < k;
+    return k0;
+}
+// The effects the part about to end takes with it (NULL: none): out of g_post, with the marker that keeps the rest behind them
+static pop *pe_part(int *n, uint64_t *seq, VkFence *fence) {
+    int s, held, k = pe_find(&s, &held); g_pes_held += (uint64_t)held;
+    if (!k) return NULL;
+    if (!g_pe_th) {
+        pthread_t th; g_pe_th = pthread_create(&th, NULL, pe_main, NULL) ? -1 : 1;
+        if (g_pe_th < 0) { VRED("part effects: no thread: they stay with the submission"); return NULL; }
+        pthread_detach(th); VLOG("part effects: counted samples-passed reports and the events behind them land when their part of the submission is done (DM_VK_PART_EFFECTS=%d)", pe_mode());
+    }
+    pop *ops = malloc((size_t)k * sizeof *ops); if (!ops) return NULL;
+    if (!(*fence = pe_fence_get())) { free(ops); return NULL; }
+    if (!(*seq = vka_parteff_number(&g_pe))) { pe_fence_put(*fence); *fence = VK_NULL_HANDLE; free(ops); return NULL; }
+    memcpy(ops, g_post + s, (size_t)k * sizeof *ops);
+    pop mark = {7, 0, 0, 0, 0, *seq, 0}; g_npost = vka_parteff_splice(g_post, sizeof *g_post, g_npost, s, k, &mark);
+    *n = k; g_pes_parts++; g_pes_ops += (uint64_t)k;
+    return ops;
+}
+static void pe_stats(char *b, size_t n, double frames) {
+    static uint64_t p0, o0, l0, m0, h0; uint64_t l = atomic_load(&g_pes_lead), m = atomic_load(&g_pes_nlead); b[0] = 0;
+    if (frames > 0 && (g_pes_parts != p0 || g_pes_held != h0))
+        snprintf(b, n, "part effects per frame (DM_VK_PART_EFFECTS): %.1f parts with %.1f effects of their own; the last of a submission landed %.2f ms before its end on average; %.1f parts held an event back for a texture's copy into its storage",
+                 (g_pes_parts - p0) / frames, (g_pes_ops - o0) / frames, m > m0 ? (l - l0) / 1e6 / (double)(m - m0) : 0.0, (g_pes_held - h0) / frames);
+    p0 = g_pes_parts; o0 = g_pes_ops; l0 = l; m0 = m; h0 = g_pes_held;
+}
+
 // A long submission goes to the queue in parts, so the GPU starts on its first passes while the rest is recorded: before the first pass after DM_VK_CHUNK draws (default
 // 150, PEANUTS: was 600; 0 = one part) of the part in progress, the part is ended and submitted without a signal, and the submission goes on in the slot's next command buffer. The parts run
 // in order on the one queue, and the barriers recorded in a part cover what later parts do (submission order); only the last part signals the submission's fence.
 // On the Adreno 840 phone, Donkey Kong Bananza's level recorded ~45 ms a frame before its GPU work (~30 ms) began, and the game waited for that frame's fence (@sync_ms ~64)
-typedef struct { VkCommandBuffer cb; uint32_t q; uint64_t gate; } part_arg;   // q: the part's bottom (part_submit) or top (part_begin) timestamp query, UINT32_MAX = none; gate: see g_gate_next
+typedef struct { VkCommandBuffer cb; uint32_t q; uint64_t gate; VkFence fence; pop *ops; int n; uint64_t seq, after; } part_arg;   // q: the part's bottom (part_submit) or top (part_begin) timestamp query, UINT32_MAX = none; gate: see g_gate_next; the rest: Part effects (ops NULL: none)
 // A gate (vka_qsched.h "Waits for the CPU", vka_dev.c "Gates"): the replay's next submission to the queue waits for this value of the gate semaphore (0: none)
 static uint64_t g_gate_next;
 static uint64_t gate_take(void) { uint64_t g = g_gate_next; g_gate_next = 0; return g; }
@@ -787,7 +877,8 @@ static void part_submit(const void *a) {   // the part ends and goes to the queu
     if (pa.q != UINT32_MAX) qf.write(cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, g_qp, pa.q);
     VkResult r = vk.vkEndCommandBuffer(cb);
     VkSemaphore gs = vka_gate_sem(); VkPipelineStageFlags gst = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
-    if (!r) r = vka_submit(cb, 0, pa.gate && gs ? 1 : 0, &gs, &pa.gate, &gst, VK_NULL_HANDLE);
+    if (!r) r = pa.ops ? vka_submit_fence(cb, 0, pa.fence, pa.gate) : vka_submit(cb, 0, pa.gate && gs ? 1 : 0, &gs, &pa.gate, &gst, VK_NULL_HANDLE);
+    if (pa.ops) { if (r) pe_fence_put(pa.fence); vka_parteff_push(&g_pe, (vka_parteff_rec){pa.seq, pa.after, r ? NULL : (void *)pa.fence, pa.ops, pa.n}); }   // (not submitted: nothing to wait for)
     if (r) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VRED("part of a submission: %d", r); vka_qtrace(QT_SUBMIT_ERR, 0, 0, 0, (uint32_t)r, 0, 0, 0, NULL); }
 }
 static void part_begin(const void *a) {
@@ -818,14 +909,21 @@ static void chunk(void) {
     if (g_nx >= NCHUNK) return;
     if (!g_slot[k].x[g_nx].cb && !slot_cb_make(&g_slot[k].x[g_nx])) { g_nx = NCHUNK; return; }
     part_end(g_stat_ops); VkCommandBuffer next = g_slot[k].x[g_nx++].cb; part_new(g_stat_ops);   // 3DECKER-NX: part_end, part_new
+    pop *eo = NULL; int en = 0; uint64_t es = 0; VkFence ef = VK_NULL_HANDLE; g_pe_arm = 0;   // (Part effects)
+    if (pe_mode()) eo = pe_part(&en, &es, &ef);
     // The part's bottom and the next part's top timestamps (the slot's queries were reset at the submission's start, in its first part)
     uint32_t part = g_slot_parts[k]; int ts = g_slot_ts[k] && part < NCHUNK + 1;
-    part_arg pe = {g_cb, ts ? k * QPS + 2 * (part - 1) + 1 : UINT32_MAX, gate_take()}, pb = {next, ts ? k * QPS + 2 * part : UINT32_MAX, 0};
+    part_arg pe = {g_cb, ts ? k * QPS + 2 * (part - 1) + 1 : UINT32_MAX, gate_take(), ef, eo, en, es, g_sig_last}, pb = {.cb = next, .q = ts ? k * QPS + 2 * part : UINT32_MAX};
     if (ts) g_slot_parts[k] = part + 1;
     if (VKA_ENV("DM_VK_PARTLOG", 0)) { char zb[400]; vka_rp_zstats(zb, sizeof zb);
         VLOG("part %u of the submission of frame %llu ended at %.3f s: %llu draws%s", part, (unsigned long long)g_frame, now_ns() / 1e9, (unsigned long long)(g_stat_draws - g_chunk_d0), zb); }
     vka_gbar_settle(g_cb);   // a game barrier left pending (vka_gbar.c), in this part: it covers the parts after it
     vka_ub_flush();          // PEANUTS: flush outside-pass deferred inline uniform updates before part submit
+    if (eo) {   // what the game may read once it sees such an event is visible to it (last in the part: the two lines above can still record GPU writes)
+        VkMemoryBarrier hb = {VK_STRUCTURE_TYPE_MEMORY_BARRIER, .srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT, .dstAccessMask = VK_ACCESS_HOST_READ_BIT};
+        vk.vkCmdPipelineBarrier(g_cb, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_HOST_BIT, 0, 1, &hb, 0, NULL, 0, NULL);
+        vka_tex_gw_part_seq(es);
+    }
     vka_up_flush(); vka_up_throttle();   // the upload batch goes first: the part may use what it made (vka_dev.c "Upload batches")
     vka_tex_gw_part();   // PEANUTS(upstream-candidate): the part's GPU writes are on the queue from here (vka_tex.c gw_src_overwritten)
     // With the encoder the part's end, its submit and the next part's reset and begin are made on its thread, in order with the calls before: the replay thread goes on
@@ -858,6 +956,10 @@ static inline void chunk_check(void) {
         } else ob = 1;
     }
     if (!g_cb || g_nx >= NCHUNK) return;   // no part left: chunk() would do nothing and leave the draw count, so every later draw would end its pass
+    if (g_pe_arm && g_stat_draws - g_pe_d0 >= (uint64_t)VKA_ENV("DM_VK_PART_EFFECTS_DRAWS", 48) && vka_rp_split_ok(&S.rt, S.has_rt)) {   // the event waits no longer (Part effects)
+        int s, held; g_pe_arm = 0;
+        if (g_pe_ncut < PE_CUTS && pe_find(&s, &held)) { g_pe_ncut++; vka_rp_end(); chunk(); return; }
+    }
     uint64_t in = g_stat_draws - g_chunk_d0;
     if (g_chunk_draws > 0 && in >= part_draws(g_chunk_draws) && vka_rp_split_ok(&S.rt, S.has_rt)) { vka_rp_end(); chunk(); return; }
     int cp = VKA_ENV("DM_VK_CHUNK_PASS", VKA_CHUNK_PASS_DEFAULT);   // PEANUTS: the default above
@@ -955,8 +1057,9 @@ static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
     if (g_cb && g_stat_draws > g_sub_draws0) { int vka_floor_tail_add(void); tail = vka_floor_tail_add(); post((pop){3, 0, (uint32_t)tail, 0, g_job_frame_set ? g_job_frame : g_frame}); }   // the frame's span at the end of this submission with draws (post_run)
     if (g_cb) { vka_rp_end(); oq_flush(); }   // close pass and post submission-end query flush before snapshotting g_post
     pop *ops = g_npost ? malloc((size_t)g_npost * sizeof *ops) : NULL; if (ops) memcpy(ops, g_post, (size_t)g_npost * sizeof *ops);
-    int n = g_npost; g_npost = 0;
+    int n = g_npost; g_npost = 0; g_pe_arm = g_pe_ncut = 0;
     ops = carry_take(fence, signal, ops, &n);
+    if (signal) g_sig_last = signal;   // (Part effects: every later part waits for it, and it is posted below in every case)
     if (!g_cb) { vka_enc_settle(); if (signal) vka_fence_cpu(signal, ops, n, post_run); else free(ops); return fence; }   // 3DECKER-NX: vka_enc_settle: the submissions before it post theirs first
     vka_ub_flush();   // PEANUTS: flush outside-pass deferred inline uniform updates before submission end
     if (VKA_ENV("DM_VK_PARTLOG", 0) && g_nx) { char zb[400]; vka_rp_zstats(zb, sizeof zb); VLOG("last part of the submission of frame %llu: %llu draws%s", (unsigned long long)g_frame, (unsigned long long)(g_stat_draws - g_chunk_d0), zb); }
@@ -2230,6 +2333,7 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
             else if (depth < 16) { g_xret[g_nxret++] = p + h.size; int pk = exec((const uint8_t *)(uintptr_t)t, depth + 1); g_nxret--; if (pk) return 1; } else VRED_ONCE("command lists nested deeper than 16");
             break; }
         case OP_SIGNAL_EVENT: { uint64_t val; uint32_t m, v; memcpy(&val, a, 8); memcpy(&m, (const uint8_t *)a + 8, 4); memcpy(&v, (const uint8_t *)a + 12, 4); post((pop){1, m, v, 0, val});
+            if (g_cb && !g_pe_arm && pe_mode() >= 2) { g_pe_arm = 1; g_pe_d0 = g_stat_draws; }   // (Part effects)
             vka_event_replayed((volatile uint32_t *)(uintptr_t)val, m, v); break; }
         case OP_WAIT_EVENT: case OP_WAIT_SYNC:
             if (g_pk && !vka_wait_pass(h.op, a, p)) {

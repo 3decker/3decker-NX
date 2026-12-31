@@ -22,6 +22,7 @@
 #include "vka_zshare.h"
 #include "vka_gml.h"
 #include "vka_texlimit.h"
+#include "vka_parteff.h"   // 3DECKER-NX: vka_parteff_landed
 #include "vka_linger.h"   // PEANUTS
 #include "vka_depthfollow.h"   // 3DECKER-NX
 #include "vka_spvpatch.h"
@@ -1112,7 +1113,7 @@ static uint64_t mem_hash(const uint8_t *p, uint64_t n) { uint64_t h = 1469598103
 //     know at recording (shader stores, texture → buffer copies), and images first used before the write
 // Images whose content is the GPU's (gpu_owned: render targets, copy destinations) keep it, as for CPU writes
 enum { GW_COPY, GW_FILL, GW_UPDATE, GW_OPAQUE };
-typedef struct { uint64_t lo, hi, src, seq, fence; uint32_t kind, value; uint8_t *data; uint8_t queued; } gw_t;   // PEANUTS: queued (vka_tex_gw_part)
+typedef struct { uint64_t lo, hi, src, seq, fence; uint32_t kind, value; uint8_t *data; uint8_t queued; uint64_t part; } gw_t;   // PEANUTS: queued (vka_tex_gw_part)   // 3DECKER-NX: part (vka_tex_gw_part_seq)
 static gw_t *g_gw; static int g_ngw, g_gwcap; static uint64_t g_gwseq = 1, g_gw_over, g_gw_late;
 static _Atomic uint64_t g_gwseq_atom = 1; static _Atomic int g_ngw_atom;   // PEANUTS: lock-free mirrors of g_gwseq and g_ngw (updated under g_tmu)
 // PEANUTS begin: lock-free 64-KiB chunk bloom filter + 16-entry wide-range table for g_gw (g_gwf) and storage-texel-buffer writes (g_gwtbf)
@@ -1192,7 +1193,7 @@ static void gw_add(int kind, uint64_t dst, uint64_t n, uint64_t src, uint32_t va
     if (kind == GW_OPAQUE)   // the same range again in this submission (a storage buffer bound by draw after draw): one entry, at the newest place
         for (int i = g_ngw - 1; i >= 0 && i >= g_ngw - 16 && !g_gw[i].fence; i--) if (g_gw[i].kind == GW_OPAQUE && g_gw[i].lo == dst && g_gw[i].hi == dst + n) {
             gwix_unindex_from(i);   // PEANUTS
-            gw_t w = g_gw[i]; memmove(&g_gw[i], &g_gw[i + 1], (size_t)(g_ngw - 1 - i) * sizeof *g_gw); w.seq = g_gwseq++; atomic_store_explicit(&g_gwseq_atom, g_gwseq, memory_order_release); /* PEANUTS */ if (value && !w.value) { atomic_fetch_add_explicit(&g_gw_tb, 1, memory_order_relaxed); gwf_add(&g_gwtbf, dst, dst + n); } w.value |= value; /* PEANUTS: a storage texel buffer's flag stays (vka_tex_gw_tbuf), counted in g_gw_tb */ g_gw[g_ngw - 1] = w;
+            gw_t w = g_gw[i]; memmove(&g_gw[i], &g_gw[i + 1], (size_t)(g_ngw - 1 - i) * sizeof *g_gw); w.seq = g_gwseq++; w.part = 0; atomic_store_explicit(&g_gwseq_atom, g_gwseq, memory_order_release); /* PEANUTS */ if (value && !w.value) { atomic_fetch_add_explicit(&g_gw_tb, 1, memory_order_relaxed); gwf_add(&g_gwtbf, dst, dst + n); } w.value |= value; /* PEANUTS: a storage texel buffer's flag stays (vka_tex_gw_tbuf), counted in g_gw_tb */ g_gw[g_ngw - 1] = w;
             gwix_index_from(i); pthread_mutex_unlock(&g_tmu); return; }   // PEANUTS: gwix_index_from
     if (kind == GW_UPDATE)   // the same inline update range again in this submission (Splatoon Raiders' 1,550 occlusion queries: 11,010 updates to 7 ranges): overwrite in place
         for (int i = g_ngw - 1; i >= 0 && i >= g_ngw - 16 && !g_gw[i].fence; i--) {
@@ -1200,7 +1201,7 @@ static void gw_add(int kind, uint64_t dst, uint64_t n, uint64_t src, uint32_t va
             if (g_gw[i].kind == GW_UPDATE && g_gw[i].lo == dst && g_gw[i].hi == dst + n && g_gw[i].data) {
                 memcpy(g_gw[i].data, data, (size_t)n);
                 gwix_unindex_from(i);   // PEANUTS
-                gw_t w = g_gw[i]; memmove(&g_gw[i], &g_gw[i + 1], (size_t)(g_ngw - 1 - i) * sizeof *g_gw); w.seq = g_gwseq++; atomic_store_explicit(&g_gwseq_atom, g_gwseq, memory_order_release); /* PEANUTS */ g_gw[g_ngw - 1] = w;
+                gw_t w = g_gw[i]; memmove(&g_gw[i], &g_gw[i + 1], (size_t)(g_ngw - 1 - i) * sizeof *g_gw); w.seq = g_gwseq++; w.part = 0; atomic_store_explicit(&g_gwseq_atom, g_gwseq, memory_order_release); /* PEANUTS */ g_gw[g_ngw - 1] = w;
                 gwix_index_from(i);   // PEANUTS
                 pthread_mutex_unlock(&g_tmu); return;
             }
@@ -1406,6 +1407,13 @@ void vka_tex_gw_part(void) {
     for (int i = g_ngw - 1; i >= 0 && !g_gw[i].fence && !g_gw[i].queued; i--) g_gw[i].queued = 1;
     pthread_mutex_unlock(&g_tmu);
 }
+// 3DECKER-NX: Part effects (vka_exec.c, DM_VK_PART_EFFECTS): the writes recorded so far are done once the part with this number is, whose effects the game sees before the submission's
+// fence is reached. After such an event the game may write that memory itself, for its next submission: an update or copy still kept as pending was then laid over the CPU's newer bytes.
+// g_gw_pdone: the parts done when the submission being recorded began (vka_parteff_landed). With the switch off no write has a part
+static uint64_t g_gw_pdone;   // (under g_tmu)
+void vka_tex_gw_part_seq(uint64_t seq) { pthread_mutex_lock(&g_tmu); for (int i = g_ngw - 1; i >= 0 && !g_gw[i].fence && !g_gw[i].part; i--) g_gw[i].part = seq; pthread_mutex_unlock(&g_tmu); }
+void vka_tex_gw_sub_begin(uint64_t pdone) { pthread_mutex_lock(&g_tmu); g_gw_pdone = pdone; pthread_mutex_unlock(&g_tmu); }
+static int gw_landed(const gw_t *w, uint64_t done) { return vka_parteff_landed(w->fence, done, w->part, g_gw_pdone); }
 // PEANUTS(upstream-candidate): whether the source [s, s + n) of the pending copy at i may already hold a later write's bytes: a write after it in recording order over its
 // source that is on the GPU (queued in a part, or in a submission not known done) may have run, and with it the copy, so the copy cannot be made again from memory
 // (it would move bytes twice). LEGO CITY UNDERCOVER's texture heap defragmenter moves a run of textures up in 16 KiB copies, highest first, each one's source the next
@@ -1414,7 +1422,7 @@ static int gw_src_overwritten(int i, uint64_t s, uint64_t n, uint64_t done) {
     const uint64_t *cand = gwix_query(GWIX_ALL, 1, s, s + n);   // PEANUTS: (gwix; called inside a walk of depth 0)
     for (int j = vksx_next(cand, g_ngw, i + 1); j >= 0; j = vksx_next(cand, g_ngw, j + 1)) {
         const gw_t *x = &g_gw[j];
-        if (x->fence ? x->fence <= done : !x->queued) continue;   // done (memory has it, and the copy before it too), or not on the GPU yet (memory has neither)
+        if (gw_landed(x, done) || (!x->fence && !x->queued)) continue;   // done (memory has it, and the copy before it too), or not on the GPU yet (memory has neither)
         if (x->lo < s + n && x->hi > s) return 1;
     }
     return 0;
@@ -1433,7 +1441,7 @@ static uint8_t *gw_content(const uint8_t *mem, uint64_t n, uint64_t *seen) {
     const uint64_t *cand = gwix_query(GWIX_ALL, 0, a, b);   // PEANUTS: (gwix)
     for (int i = vksx_next(cand, g_ngw, 0); i >= 0; i = vksx_next(cand, g_ngw, i + 1)) {
         gw_t *w = &g_gw[i];
-        if (w->fence && w->fence <= done) continue;   // landed: memory has it
+        if (gw_landed(w, done)) continue;   // landed: memory has it
         if (w->hi <= a || w->lo >= b) continue;
         if (w->kind == GW_OPAQUE) { if (w->seq - 1 < cap) cap = w->seq - 1; continue; }
         if (!c) { if (!(c = malloc(n))) { cap = 0; break; } dm_guest_read_mapped(c, (uintptr_t)mem, n); }
@@ -1442,7 +1450,7 @@ static uint8_t *gw_content(const uint8_t *mem, uint64_t n, uint64_t *seen) {
         else if (w->kind == GW_UPDATE) memcpy(c + (lo - a), w->data + (lo - w->lo), hi - lo);
         else {   // a copy: its source as the GPU will read it, which an earlier pending write over the source would change (then the write lands later: re-uploaded)
             const uint64_t *before = gwix_query(GWIX_ALL, 1, w->src + (lo - w->lo), w->src + (hi - w->lo));   // PEANUTS: (gwix)
-            for (int j = vksx_next(before, i, 0); j >= 0; j = vksx_next(before, i, j + 1)) { const gw_t *x = &g_gw[j]; if ((!x->fence || x->fence > done) && x->lo < w->src + (hi - w->lo) && x->hi > w->src + (lo - w->lo)) { if (w->seq - 1 < cap) cap = w->seq - 1; break; } }
+            for (int j = vksx_next(before, i, 0); j >= 0; j = vksx_next(before, i, j + 1)) { const gw_t *x = &g_gw[j]; if (!gw_landed(x, done) && x->lo < w->src + (hi - w->lo) && x->hi > w->src + (lo - w->lo)) { if (w->seq - 1 < cap) cap = w->seq - 1; break; } }
             // PEANUTS(upstream-candidate): its source maybe moved on already by a later write on the GPU: left as memory holds it, and uploaded again once the copy is done
             if (gw_src_overwritten(i, w->src + (lo - w->lo), hi - lo, done)) { if (w->seq - 1 < cap) cap = w->seq - 1; continue; }
             gw_put(w, c, a, lo, hi);   // (the source is a GPU address: a virtual pool's is not readable where it points)
@@ -1474,7 +1482,7 @@ int vka_tex_gw_overlay(uint64_t addr, uint64_t n, void *out) {
     g_gwcov.n = 0;
     for (int i = vksx_prev(cand, g_ngw - 1); i >= 0; i = vksx_prev(cand, i - 1)) {
         const gw_t *w = &g_gw[i];
-        if ((w->fence && w->fence <= done) || w->hi <= a || w->lo >= b) continue;
+        if (gw_landed(w, done) || w->hi <= a || w->lo >= b) continue;
         uint64_t lo = w->lo > a ? w->lo : a, hi = w->hi < b ? w->hi : b;
         if (vksx_covers(&g_gwcov, lo, hi)) continue;   // newer writes hide all of it
         if (w->kind == GW_OPAQUE) { ok = 0; break; }
@@ -1482,7 +1490,7 @@ int vka_tex_gw_overlay(uint64_t addr, uint64_t n, void *out) {
             const uint64_t *before = gwix_query(GWIX_ALL, 1, w->src + (lo - w->lo), w->src + (hi - w->lo));
             for (int j = vksx_next(before, i, 0); j >= 0; j = vksx_next(before, i, j + 1)) {
                 const gw_t *x = &g_gw[j];
-                if ((!x->fence || x->fence > done) && x->lo < w->src + (hi - w->lo) && x->hi > w->src + (lo - w->lo)) { ok = 0; break; }
+                if (!gw_landed(x, done) && x->lo < w->src + (hi - w->lo) && x->hi > w->src + (lo - w->lo)) { ok = 0; break; }
             }
             if (!ok || gw_src_overwritten(i, w->src + (lo - w->lo), hi - lo, done)) { ok = 0; break; }   // PEANUTS(upstream-candidate): (gw_src_overwritten)
         }
@@ -3807,6 +3815,10 @@ static void tiled_wb_place_locked(void) {
         pthread_mutex_lock(&g_tmu);
         if (!done && g_wb[i] == im) { im->wb_asked = 0; im->wb_later = 1; }
     }
+}
+int vka_tex_wb_pending(void) {   // 3DECKER-NX: copies into textures' storage that the open submission's end still has to make (vka_exec.c "Part effects"; from peanuts-native #4101)
+    pthread_mutex_lock(&g_tmu); int n = 0; for (int i = 0; i < g_nwb; i++) n += g_wb[i] != NULL;   // (NULL: cancelled)
+    pthread_mutex_unlock(&g_tmu); return n;
 }
 void vka_tex_writeback(VkCommandBuffer cb) {
     pthread_mutex_lock(&g_tmu);
