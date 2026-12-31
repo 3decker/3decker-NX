@@ -1,0 +1,13 @@
+diff --git a/libretrodroid/src/main/cpp/vfs/vfs.cpp b/libretrodroid/src/main/cpp/vfs/vfs.cpp
+index 493c5cd..eadf1dc 100644
+--- a/libretrodroid/src/main/cpp/vfs/vfs.cpp
++++ b/libretrodroid/src/main/cpp/vfs/vfs.cpp
+@@ -138,7 +138,7 @@ struct retro_vfs_file_handle* VFS::virtualOpen(const char *path, unsigned int mo
+ 
+     LOGV("VFS Virtual file size: %i", size);
+ 
+-    stream->fd = duplicateFD;
++    stream->fd = 0;
+     stream->hints = hints;
+     stream->size = size;
+     stream->buf = nullptr;

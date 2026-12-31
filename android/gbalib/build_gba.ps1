@@ -52,13 +52,17 @@ $patch = Join-Path $here 'patches\libretrodroid-sram-guard.patch'
 $stamp = Join-Path $lrd '.tdx-patch'
 # and the screen modes of the Picture settings, Stretch and Fill (gbalib's patches/libretrodroid-picture.patch), on top of it
 $picture = (Join-Path $here 'patches\libretrodroid-picture.patch')
-$want = ((Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $picture -Algorithm SHA256).Hash)
+# and one descriptor of a disc opened by documents closed once, not twice (gbalib's patches/libretrodroid-vfs-close.patch)
+$vfs = (Join-Path $here 'patches\libretrodroid-vfs-close.patch')
+$want = ((Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $picture -Algorithm SHA256).Hash + '+' + (Get-FileHash $vfs -Algorithm SHA256).Hash)
 if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
     git -C $lrd checkout -q -- .
     git -C $lrd apply --whitespace=nowarn $patch
     if ($LASTEXITCODE -ne 0) { throw 'the LibretroDroid guard patch does not apply' }
     git -C $lrd apply --whitespace=nowarn $picture
     if ($LASTEXITCODE -ne 0) { throw 'the LibretroDroid picture patch does not apply' }
+    git -C $lrd apply --whitespace=nowarn $vfs
+    if ($LASTEXITCODE -ne 0) { throw 'the LibretroDroid file close patch does not apply' }
     Set-Content -Path $stamp -Value $want -Encoding ascii
 }
 

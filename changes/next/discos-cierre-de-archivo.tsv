@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Arreglado un fallo al manejar los discos que se abren desde carpetas sin ruta directa: un mismo archivo se cerraba dos veces y eso podía cerrar el juego. No lo hemos probado en un teléfono.
+pt	Corrigido um erro com os discos abertos de pastas sem caminho direto: o mesmo arquivo era fechado duas vezes, o que podia fechar o jogo. Ainda não testamos em um celular.
+en	Fixed a fault with discs opened from folders without a direct path: the same file was closed twice, which could close the game. Not tested on a phone yet.
+source	LibretroDroid 7e3f6a728 (GPL-3.0)

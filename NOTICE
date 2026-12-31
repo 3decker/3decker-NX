@@ -335,6 +335,8 @@ GameCube and Wii: Dolphin 2609b (https://github.com/dolphin-emu/dolphin), GPL-2.
 Emulator Project, built as a library with the changes in android/gclib/dolphin-2609b-3decker.patch
 Wii U: Cemu's Android port 0.5 (https://github.com/SSimco/Cemu), MPL-2.0, by SSimco and the Cemu project,
 built as a library with the changes in android/wiiulib/cemu-0.5-3decker.patch
+LibretroDroid's file close fix (android/gbalib/patches/libretrodroid-vfs-close.patch): 7e3f6a728 of https://github.com/Swordfish90/LibretroDroid
+by Filippo Scognamiglio, GPL-3.0
 Nintendo 3DS: Azahar 2127.1.1 (https://github.com/azahar-emu/azahar), GPL-3.0, by the Azahar and Citra projects,
 built as a library with the changes in android/3dslib/azahar-2127.1.1-3decker.patch
 and azahar-2127.1.1-wake.patch: five commits of https://github.com/Oslosziz/azahar (branch stable-wakefix, GPL-3.0) by Oslosziz,
