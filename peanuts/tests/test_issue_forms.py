@@ -131,7 +131,10 @@ class Catalog(unittest.TestCase):
         self.assertNotRegex(head, r'includes \d+ games')
         rows = [ln.split('\t') for ln in (ROOT / 'android/app/src/main/assets/3decker-nx/games.tsv').read_text(encoding='utf-8').splitlines() if ln[:1] != '#']
         others = self.catalog['other_programs']
-        self.assertEqual(len(self.catalog['games']) + others, sum(r[1] == 'Switch 1' for r in rows), self.warnings)
+        here = {t.strip() for ln in (ROOT / 'android/app/gradle.properties').read_text(encoding='utf-8').splitlines() if ln.startswith('nxGames=') for t in ln[8:].split(',')}
+        s2 = {r[0] for r in rows if r[1] == 'Switch 2' and r[0] in here}   # a Switch 2 game that ships with the Switch 1 engine: listed as Switch 2 (issue #153)
+        self.assertEqual(s2, {'0400245021D2C000'})
+        self.assertEqual(len(self.catalog['games']) + others, sum(r[1] == 'Switch 1' for r in rows) + len(s2), self.warnings)
         self.assertIn(f'is {others} higher than this table', head)
         self.assertNotIn('higher than', catalog_mod.table({**self.catalog, 'other_programs': 0}).splitlines()[0])
 
