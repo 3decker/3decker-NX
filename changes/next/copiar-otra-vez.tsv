@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Un juego copiado dentro de la app que quitaste ya se puede volver a copiar. Antes la app decía que la copia seguía ahí. En prueba.
+pt	Um jogo copiado para dentro do app que você removeu já pode ser copiado de novo. Antes o app dizia que a cópia ainda estava lá. Em teste.
+en	A game copied into the app that you removed can be copied again. The app used to say the copy was still there. Being tested.
+source	test_android_copyplan.py

@@ -40,6 +40,33 @@ public final class CopyPlan {
     /** The copy's own name while it is written: &lt;name&gt;.part beside where it goes, renamed when every byte is in, so a cut copy never looks like a game */
     static File partOf(File dest) { return new File(dest.getParentFile(), dest.getName() + ".part"); }
 
+    /**
+     * 3DECKER-NX: whether the folder where a copy goes is only what stayed of a removed one: nothing in it but the work folders Prepare made (&lt;game&gt;-work). Such a
+     * folder refused every new copy of that game. The new copy goes in beside them; nothing of them is touched
+     */
+    static boolean leftover(File dest) {
+        File[] k = dest.listFiles();   // null: a file, or not there
+        if (k == null) return false;
+        for (File f : k) if (!f.isDirectory() || !f.getName().endsWith("-work")) return false;
+        return true;
+    }
+
+    /** The finished copy in its place: part renamed to dest, or, over a leftover, each of part's own entries moved into it; all or none. False: part is as it was */
+    static boolean place(File part, File dest) {
+        if (!dest.exists()) return part.renameTo(dest);
+        File[] k = leftover(dest) ? part.listFiles() : null;
+        if (k == null) return false;
+        for (File f : k) if (new File(dest, f.getName()).exists()) return false;
+        for (int i = 0; i < k.length; i++) {
+            if (k[i].renameTo(new File(dest, k[i].getName()))) continue;
+            while (--i >= 0) if (!new File(dest, k[i].getName()).renameTo(k[i])) return false;
+            return false;
+        }
+        //noinspection ResultOfMethodCallIgnored
+        part.delete();   // empty now
+        return true;
+    }
+
     /** null when total bytes fit in usable with RESERVE left, else what to tell the user */
     static String fits(long total, long usable) {
         if (total + RESERVE <= usable) return null;

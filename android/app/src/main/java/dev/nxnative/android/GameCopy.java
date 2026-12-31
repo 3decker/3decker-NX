@@ -106,7 +106,7 @@ final class GameCopy {
                 }
                 File dest = new File(games, name), part = CopyPlan.partOf(dest);
                 partF = part;
-                if (dest.exists()) throw new IOException("a copy named " + name + " is already in the app (" + dest + "): remove that game with its copy first, or pick it there");
+                if (dest.exists() && !(tree && CopyPlan.leftover(dest))) throw new IOException("a copy named " + name + " is already in the app (" + dest + "): remove that game with its copy first, or pick it there");
                 long total = 0; for (Item i : items) total += Math.max(0, i.size);
                 if (!games.isDirectory() && !games.mkdirs()) throw new IOException("cannot make " + games);
                 String fit = CopyPlan.fits(total, games.getUsableSpace());
@@ -127,7 +127,7 @@ final class GameCopy {
                         }
                     }
                 }
-                if (!part.renameTo(dest)) throw new IOException("cannot rename " + part + " to " + dest);
+                if (!CopyPlan.place(part, dest)) throw new IOException("cannot rename " + part + " to " + dest);
                 done = dest;
                 Prefs.of(a).edit().putString("copied_from_" + dest.getName(), u.toString()).commit();   // where the copy came from (a later copy can read it again)
             } catch (IOException | RuntimeException e) {
