@@ -27,7 +27,7 @@ public final class FrontendLaunch extends Activity {
         if (saved != null) { finish(); return; }   // recreated after it handed the game on
         Intent i = getIntent();
         String sent = i.getStringExtra("game");
-        if (sent != null) i.putExtra("game", Frontend.unquote(sent));   // 3DECKER-NX: a path in quotes; before anything reads it (FrontendFolder too)
+        if (sent != null) i.putExtra("game", Frontend.unquote(sent));   // 3DECKER-NX: a path in quotes; before anything reads it
         String tid = Frontend.titleId(i.getStringExtra("title_id"));
         if (tid == null) tid = dev.peanuts.launch.FrontendFolder.titleIdOf(this, i);   // PEANUTS: an entry of the Frontend folder (<name> [<title ID>].nutshell) starts as its title ID, as a shortcut (#475)
         Game pg = tid == null ? pickedGame(i) : null;   // a .nup used where it is, named by its document or by a path the app cannot open
