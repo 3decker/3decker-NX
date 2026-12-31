@@ -345,10 +345,13 @@ static void vka_tex_nomem_retry_locked(void) {
     if (++n <= 16 || !(n & (n - 1))) VLOG("texture serial %llu: no image for want of memory, made again at its next use (%zu more wait; %llu so far)", (unsigned long long)s, g_nomem.live, (unsigned long long)n);
 }
 
+static vkz_wrs g_zwr; static pthread_mutex_t g_zwrmu = PTHREAD_MUTEX_INITIALIZER;   // the targets of a moving resolution (vka_zshare.h)
+static void zwr_paid(vka_img *im) { if (!im->zwr) return; pthread_mutex_lock(&g_zwrmu); vkz_wr_paid(&g_zwr, im->zwr); pthread_mutex_unlock(&g_zwrmu); im->zwr = 0; }
 static void up_settle(vka_img *im, int keep);   // below: the upload a helper does for it (vka_upmt.h)
 static void img_destroy(void *arg) {
     vka_img *im = arg;
     up_settle(im, 0);
+    if (im->zwr) zwr_paid(im);   // (never written)
     free(im->vmins);
     if (im->par) {   // a level child: its views only (the image and its memory are its parent's)
         for (view_ent *v = im->views, *n; v; v = n) { n = v->next; vk.vkDestroyImageView(V.dev, v->v, NULL); free(v); }
@@ -1063,6 +1066,15 @@ static VkResult image_create_handle(const vka_img *im, VkImage *out) {
     VkImageCompressionControlEXT cc = {VK_STRUCTURE_TYPE_IMAGE_COMPRESSION_CONTROL_EXT, .flags = VK_IMAGE_COMPRESSION_DISABLED_EXT};
     return image_create_(im, &cc, im->cflags, out);
 }
+static vkz_wr zwr_of(const vka_img *im) { return (vkz_wr){.frame = vka_frame(), .fmt = im->d.format, .w = im->w, .h = im->h, .levels = im->levels, .layers = im->layers}; }
+static void zwr_note(const vka_img *im) { pthread_mutex_lock(&g_zwrmu); vkz_wr_note(&g_zwr, zwr_of(im)); pthread_mutex_unlock(&g_zwrmu); }
+static int zwr_take(vka_img *im, uint64_t storage) {   // (vka_zshare.h vkz_wr_take)
+    if (!VKA_ENV("DM_VK_ZSHARE_WRITTEN", 1)) return 0;
+    pthread_mutex_lock(&g_zwrmu); int r = vkz_wr_take(&g_zwr, zwr_of(im), storage); pthread_mutex_unlock(&g_zwrmu);
+    static _Atomic int n; if (r && atomic_fetch_add(&n, 1) < 8) VLOGQ(tex, "a %ux%u target of format %#x (%.1f MiB) follows a moving resolution: memory of its own at once", im->w, im->h, im->d.format, storage / 1048576.0);
+    if (r) im->zwr = storage;
+    return r;
+}
 // Zeros without memory (DM_VK_ZSHARE_BIND_MB, live: images made from then on): a zero-shared image of at least that many MiB of storage takes no zeroed allocation of its create
 // info's size either. It is a sparse-binding image whose every piece is bound to one 4 MiB block of zeros (vka_sparse.c vks_zero). Mario Kart World's three such allocations
 // (342, 341 and 172 MiB, zeroed by the kernel on the replay thread: 31 to 110 ms of a frame each) go: 1 GiB more
@@ -1170,6 +1182,7 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
     int zs = g_zwant && VKA_ENV("DM_VK_ZSHARE", 1) && vkz_candidate(t->L.size, (uint64_t)(VKA_ENVF("DM_VK_ZSHARE_MB", 4.0) * 1048576.0),
                                                                     vkz_max(f->kind >= 3, V.driver_id == VK_DRIVER_ID_MESA_TURNIP, (int64_t)VKA_ENVF("DM_VK_ZSHARE_MAX_MB", -1.0)), res, im->samples, is3d, compressed(f),
                                                                     (d->flags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET | NVN_TEXTURE_FLAGS_DISPLAY)) != 0);
+    if (zs && zwr_take(im, t->L.size)) zs = 0;   // (it will be written in a moment)
     if (zs) fl |= VK_IMAGE_CREATE_ALIAS_BIT;
     VkImageType it = is3d ? VK_IMAGE_TYPE_3D : VK_IMAGE_TYPE_2D;
     VkImageFormatProperties ip;
@@ -1188,12 +1201,12 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
     int zb = zs && img_zero_bound(im, t->L.size, &mr);
     VkResult r = zb ? VK_SUCCESS : image_create_handle(im, &im->img);
     if (r && res) { VRED_ONCE("sparse residency image of serial %llu: vkCreateImage %d: dense images instead", (unsigned long long)t->serial, r); *why = 2; free(im); return NULL; }
-    if (r) { if (img_failed(r)) VRED("texture serial %llu %ux%ux%u format %#x (VkFormat %d) levels %u layers %u samples %u: vkCreateImage %d", (unsigned long long)t->serial, im->w, im->h, im->depth, d->format, f->vk, im->levels, im->layers, im->samples, r); free(im); return NULL; }
+    if (r) { if (img_failed(r)) VRED("texture serial %llu %ux%ux%u format %#x (VkFormat %d) levels %u layers %u samples %u: vkCreateImage %d", (unsigned long long)t->serial, im->w, im->h, im->depth, d->format, f->vk, im->levels, im->layers, im->samples, r); zwr_paid(im); free(im); return NULL; }
     if (!zb) vk.vkGetImageMemoryRequirements(V.dev, im->img, &mr);
     uint32_t mt = vka_mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0); if (mt == UINT32_MAX) mt = vka_mem_type(mr.memoryTypeBits, 0, 0);
     if (g_ahead_probe) {   // (only the memory it will need is asked: big_ahead_probe)
         if (mt != UINT32_MAX) vka_imem_ahead_want(t->serial, im->img, mt, &mr);
-        vk.vkDestroyImage(V.dev, im->img, NULL); free(im); return NULL;
+        vk.vkDestroyImage(V.dev, im->img, NULL); zwr_paid(im); free(im); return NULL;
     }
     if (res) {   // no memory of its own: tiles bound as the page table maps them (vks_tile), the rest now (vks_new)
         int ok = mt != UINT32_MAX && mr.alignment && 0x10000 % mr.alignment == 0;
@@ -1223,7 +1236,7 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
     if (!zb && !im->m.dm && (r = vka_imem_bind_kind(im->img, mt, &mr, g_imkind, &im->m))) {   // a run of a shared block, or a dedicated allocation (vka_imgmem.c)
         if (img_failed(r)) VRED("texture serial %llu: %llu bytes of image memory not allocated (%d; %.0f MiB in %d images, %llu image allocations, at most %u allocations)", (unsigned long long)t->serial,
              (unsigned long long)mr.size, r, g_img_bytes / 1048576.0, g_nlive, (unsigned long long)vka_imem_allocations(), V.props.limits.maxMemoryAllocationCount);
-        vk.vkDestroyImage(V.dev, im->img, NULL); free(im); return NULL;
+        vk.vkDestroyImage(V.dev, im->img, NULL); zwr_paid(im); free(im); return NULL;
     }
     if (zs) {   // its bytes are the shared allocation's, counted once (vka_tex_mem)
         im->bytes = 0; if (fresh) vka_mem_grew(mr.size);
@@ -2873,6 +2886,9 @@ void vka_tex_big_stats(char *b, size_t n) {
 // image of the same texture, cleared to zero in the upload batch (nothing recorded before reads it), swapped in place as img_storage_upgrade does (every serial and view that
 // shares it follows; the recording memo and the texture IDs that name it are made again), the old one destroyed after the submission, or once its holders let it go.
 // A write that comes without it is logged [RED] (vka_img_written_at). DM_VK_ZSHARE=0 (live: images made from then on): every image has memory of its own, as before
+// A target of a moving dynamic resolution skips the sharing (DM_VK_ZSHARE_WRITTEN, live, default 1; vka_zshare.h vkz_wr_take). With the frame rate cap at 30, Mario Kart World makes its
+// targets again nearly every frame, and three of them over 4 MiB got zeros to share and then memory of their own a moment later: three allocations of 35 MiB in all, zeroed by
+// the kernel (16-25 ms on the recording thread, Adreno 750), and three times the whole memo of views (memo_flush below), 900 lookups a frame
 static uint64_t g_zown;
 // A depth / stencil image's first content (its zero clear at its first use, img_first_use, or with the memory of its own a zero-shared one gets, img_own) is recorded into
 // the submission being recorded when no pass is open there, not into the upload batch: a clear has no staging for the batch to retire. On Turnip (Adreno 840, Mainline
@@ -2899,7 +2915,7 @@ static int img_own(vka_img *im, VkCommandBuffer cb) {   // caller holds g_tmu; 1
     else { VkClearColorValue z = {{0}}; vk.vkCmdClearColorImage(rc, n->img, VK_IMAGE_LAYOUT_GENERAL, &z, 1, &rg); }
     vka_barrier(rc);
     if (ucb) vka_up_end();
-    n->inited = 1;
+    n->inited = 1; zwr_note(im);
     VkImage oi = im->img; vka_imem om = im->m; void *ov = im->views;
     im->img = n->img; im->m = n->m; im->views = NULL; im->usage = n->usage; im->bytes = n->bytes; im->fl = n->fl;
     // Moves recreate this handle from its flags and format list. The zero-shared image had different flags.
@@ -3016,6 +3032,7 @@ void vka_block_store(VkCommandBuffer cb, vka_img *rt, uint32_t lv, uint32_t l0, 
     pthread_mutex_unlock(&g_tmu);
 }
 void vka_tex_own(vka_img *im, VkCommandBuffer cb) {
+    if (im && im->zwr) { zwr_paid(im); zwr_note(im); }   // (its first write)
     if (!im || (!im->m.z && !im->block_writer)) return;
     if (!vka_up_on() && cb && cb == vka_rp_cb() && vka_rp_is_open()) vka_rp_end();   // (no upload batch: the clear goes into cb, outside a pass)
     pthread_mutex_lock(&g_tmu);

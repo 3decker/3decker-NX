@@ -741,6 +741,7 @@
     X(DM_VK_ZSHARE_BIND_MB,      VKS_AT_USE, live, tex, "", 0, "=<MiB> (32 on Turnip, 0 in its safe set and with other drivers): images DM_VK_ZSHARE shares take no memory from this much storage on (Turnip): bound to one block of zeros; 0 off") \
     X(DM_VK_ZSHARE_MAX_MB,       -1.0, live, tex, "", 0, "=<MiB>: the largest color image that may share zeroed memory (DM_VK_ZSHARE); 0 no limit; default no limit on...") \
     X(DM_VK_ZSHARE_MB,           4.0, live, tex, "", 0, "=<MiB>: the smallest storage of an image DM_VK_ZSHARE shares; 0 turns it off") \
+    X(DM_VK_ZSHARE_WRITTEN,      1, live, tex, "", 0, "0: a target the game makes again at each step of its dynamic resolution is made on shared zeros too (DM_VK_ZSHARE) and gets memory of its own at its first write, as before") \
     X(FD_DEV_FEATURES,           VKS_AT_USE, driver, driver, "", 0, "enable_tp_ubwc_flag_hint=0|1 on an Adreno 740 with Turnip (vka_driver.c ubwc_hint, DM_VK_TU_UBWC_HINT=0 leaves it); a value set already is kept") \
     X(FD_MESA_DEBUG,             VKS_AT_USE, driver, driver, "", 0, "fp16 with TU_DEBUG (Fast FP16 shader math); Mesa's freedreno debug flags, read when the first device is made") \
     X(NXHOST_VK_SELFTEST,        VKS_AT_USE, restart, present, "", 0, "1: runs the Vulkan self-test at start") \

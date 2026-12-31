@@ -562,6 +562,7 @@ typedef struct vka_img {
     struct vka_img *zold;    // the zero-shared image it left while a holder had it (vka_tex.c img_own): destroyed once holds drop to 0
     // Large images (DM_VK_BIGIMG_MB, vka_tex.c "Large images"): draws that bound it for sampling, other textures found over its storage (the first serials)
     uint32_t nsamp, novl; uint64_t ovl[4];
+    uint64_t zwr;            // given memory of its own at once as the next target of a moving resolution (vkz_wr_take): its storage bytes until its first write (vka_tex_own)
     uint8_t sup_again;       // made again for a texture whose image went as overwritten (vka_tex.c img_overwritten_out), and not drawn yet: sampled now, the rule was wrong (sup_regret)
     uint8_t gpu_again, gpu_pfb;   // the prune opener until redraw, then for delayed pool feedback only
     _Atomic uint8_t gpu_history;  // ever read before a frame's first write (DM_VK_IMG_LOAD_GPU)

@@ -62,6 +62,25 @@ int main(void) {
     vkz_stats(&t, &im, &al, NULL, NULL);
     CHECK(al == 1003 && im == 1003, "1000 more keys: %llu allocations", (unsigned long long)al);
     free(t.e);
+
+    // targets of a moving resolution: the next size skips the zeros once the size has moved three times in a row; others keep them
+    vkz_wrs w = {0}; vkz_wr a = {.frame = 100, .fmt = 7, .w = 1248, .h = 704, .levels = 1, .layers = 1}, b;
+    #define STEP(dw, dh) (a.frame++, a.w += (dw), a.h += (dh))
+    CHECK(!vkz_wr_take(&w, a, 8 * MIB), "nothing written yet: shared"); vkz_wr_note(&w, a);
+    for (int i = 0; i < 20; i++) { STEP(0, 0); vkz_wr_note(&w, a); } CHECK(!vkz_wr_take(&w, a, 8 * MIB), "the same size again and again: shared, as before");
+    for (int i = 0; i < 3; i++) { STEP(16, 8); CHECK(!vkz_wr_take(&w, a, 8 * MIB), "move %d: shared", i); vkz_wr_note(&w, a); vkz_wr_note(&w, a); }
+    STEP(16, 8); CHECK(vkz_wr_take(&w, a, 8 * MIB) && w.owed == 8 * MIB, "the fourth size: its own memory at once"); vkz_wr_paid(&w, 8 * MIB); vkz_wr_note(&w, a);
+    STEP(-240, -136); CHECK(vkz_wr_take(&w, a, 8 * MIB), "the drop after it too"); vkz_wr_paid(&w, 8 * MIB); vkz_wr_note(&w, a);
+    b = a; b.fmt = 8; CHECK(!vkz_wr_take(&w, b, 8 * MIB), "another format: shared"); b = a; b.layers = 4; CHECK(!vkz_wr_take(&w, b, 8 * MIB), "other layers: shared");
+    b = a; b.w *= 2; CHECK(!vkz_wr_take(&w, b, 8 * MIB), "another size: shared"); b = a; b.frame += VKZ_WR_NEAR + 1; CHECK(!vkz_wr_take(&w, b, 8 * MIB), "after a pause: shared");
+    b = a; b.frame = 5; CHECK(!vkz_wr_take(&w, b, 8 * MIB), "a frame before the note: shared"); CHECK(!vkz_wr_take(&w, a, VKZ_CAP + 1), "the giant ones always share");
+    // images made beside them and never written cost VKZ_WR_MOST at most, and give it back when they go
+    int took = 0; for (int i = 0; i < 100; i++) took += vkz_wr_take(&w, a, 16 * MIB);
+    CHECK(took == 4 && w.owed == VKZ_WR_MOST, "%d of 100 never written took memory", took); vkz_wr_paid(&w, 16 * MIB); CHECK(vkz_wr_take(&w, a, 16 * MIB), "one gone: room for the next");
+    for (int i = 0; i < 9; i++) vkz_wr_paid(&w, 16 * MIB);
+    CHECK(!w.owed, "never below nothing");
+    for (uint32_t i = 0; i < VKZ_WR_N; i++) vkz_wr_note(&w, (vkz_wr){.frame = a.frame + 1, .fmt = 100 + i, .w = 64, .h = 64, .levels = 1, .layers = 1});
+    CHECK(!vkz_wr_take(&w, a, 8 * MIB), "the oldest entry made room");
     printf("t_android_zshare: %s\n", fails ? "FAILED" : "ok");
     return fails != 0;
 }

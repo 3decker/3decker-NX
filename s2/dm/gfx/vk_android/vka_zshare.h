@@ -48,6 +48,38 @@ static inline int vkz_unref(vkz_tab *t, uint64_t h) {
     t->e[i] = t->e[--t->n];
     return 1;
 }
+// Targets of a moving dynamic resolution (DM_VK_ZSHARE_WRITTEN; vka_tex.c "Zero-shared images"): the game makes them again at every step and draws into them in the same frame, so zeros to
+// share are memory made and thrown away, and such an image gets memory of its own at once. Told by what the GPU wrote first lately: one format, levels and layers, whose size changed by
+// a quarter at most each way (vkz_near), VKZ_WR_MOVES times with no more than VKZ_WR_NEAR frames between. Anything looser takes in images made beside written ones and never written,
+// which the sharing is for: with "the same storage, or nearly the size, of one written lately" Mario Kart World held 500 MiB more from its start on and was killed for memory (12 GB).
+// Images over VKZ_CAP of storage always share, and at most VKZ_WR_MOST bytes of images may have skipped the sharing without a write yet (vkz_wr_take)
+#define VKZ_WR_MOST (64ull * 1024 * 1024)
+enum { VKZ_WR_N = 32, VKZ_WR_NEAR = 8, VKZ_WR_MOVES = 3 };
+typedef struct { uint64_t frame; uint32_t fmt, w, h, levels, layers, moves; } vkz_wr;   // w 0: none
+typedef struct { vkz_wr e[VKZ_WR_N]; uint64_t owed; } vkz_wrs;   // owed: the bytes of the images that skipped the sharing and are not written yet
+static inline int vkz_near(uint32_t a, uint32_t b) { uint32_t lo = a < b ? a : b, hi = a < b ? b : a; return hi - lo <= hi / 4; }
+static inline int vkz_wr_find(const vkz_wrs *t, const vkz_wr *x) {   // the entry x goes on: the one closest in width
+    int at = -1; uint32_t best = 0;
+    for (int i = 0; i < VKZ_WR_N; i++) {
+        const vkz_wr *e = &t->e[i];
+        if (!e->w || e->fmt != x->fmt || e->levels != x->levels || e->layers != x->layers || e->frame > x->frame || x->frame - e->frame > VKZ_WR_NEAR || !vkz_near(e->w, x->w) || !vkz_near(e->h, x->h)) continue;
+        uint32_t d = e->w > x->w ? e->w - x->w : x->w - e->w;
+        if (at < 0 || d < best) { at = i; best = d; }
+    }
+    return at;
+}
+static inline void vkz_wr_note(vkz_wrs *t, vkz_wr x) {   // x's image is written for the first time, in x.frame
+    int at = vkz_wr_find(t, &x);
+    if (at >= 0) x.moves = t->e[at].moves + (t->e[at].w != x.w || t->e[at].h != x.h);
+    else { x.moves = 0; at = 0; for (int i = 1; i < VKZ_WR_N; i++) if (t->e[at].w && (!t->e[i].w || t->e[i].frame < t->e[at].frame)) at = i; }   // (an empty one, else the oldest)
+    t->e[at] = x;
+}
+static inline int vkz_wr_take(vkz_wrs *t, vkz_wr x, uint64_t storage) {   // 1: x, made now, is the next of such targets: storage bytes owed until vkz_wr_paid
+    if (storage > VKZ_CAP || t->owed + storage > VKZ_WR_MOST) return 0;
+    int i = vkz_wr_find(t, &x); if (i < 0 || t->e[i].moves < VKZ_WR_MOVES) return 0;
+    t->owed += storage; return 1;
+}
+static inline void vkz_wr_paid(vkz_wrs *t, uint64_t storage) { t->owed -= storage < t->owed ? storage : t->owed; }   // it was written, or is gone
 static inline void vkz_note_own(vkz_tab *t) { t->owned++; }
 // The table now: images bound, allocations, their bytes, and the bytes they save (each image beyond an allocation's first would have had its own)
 static inline void vkz_stats(const vkz_tab *t, uint64_t *images, uint64_t *allocs, uint64_t *bytes, uint64_t *saved) {
