@@ -39,11 +39,28 @@ public final class PackCheck {
      * a job rewriting this pack's code now or stopped while it did (the job beside the dump, or the one the launcher shows), or code of another game build (build)
      */
     public static String blocking(Context c, Pack p, File game) {
+        String s = stopped(c, p, game);
+        return s != null ? s : build(p, game);
+    }
+
+    /**
+     * 3DECKER-NX: blocking, as a build of the game asks it: why the pack's code is to be made again, null when making it again gives the same. A version the app was not
+     * tested with (Try anyway) or another version's RomFS is the game file's: the next build has it too, so Home asked for a Quick update again after each one (report #5340).
+     * Play keeps its question for both (MainActivity.launch), and a profile that lists the version later changes the code's key (code)
+     */
+    public static String remake(Context c, Pack p, File game) {
+        String s = stopped(c, p, game);
+        if (s != null) return s;
+        BuildCheck.Result r = BuildCheck.build(p, game);
+        return BuildCheck.sameAfterBuild(r.kind) ? null : r.message;
+    }
+
+    private static String stopped(Context c, Pack p, File game) {
         String m = p.unfinishedModule();
         if (m != null) return "The pack's game code is unfinished (" + m + ".android.key is missing: an update of the pack was stopped part way). Prepare again finishes it (a few minutes; shaders are kept).";
         Job j = rewriting(c, p.dir, game, p.titleId);
         if (j != null) return "The pack's game code is being rewritten (" + j.name() + ": " + j.statusText(c) + "). Let preparing finish first.";
-        return build(p, game);
+        return null;
     }
 
     /**

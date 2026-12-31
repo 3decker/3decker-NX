@@ -246,7 +246,7 @@ final class Prepare {
             }
             Object pack = packDir == null ? null : Upstream.packRead(packDir);
             if (pack != null && !Upstream.packSimulated(pack) && id.equals(Upstream.packTitleId(pack))) {
-                String blocking = Upstream.packBlocking(c, pack, dumpR);
+                String blocking = Upstream.packRemake(c, pack, dumpR);   // 3DECKER-NX: as current asks: not for a version the app was not tested with
                 String shaders = Upstream.packShaders(packDir, id);
                 // The code is redone when it cannot be started (blocking) and also when it is another rewriter's: an app update with a changed rewriter or
                 // profile patch (PackCheck.code, the check Home's own Prepare makes: Metroid Dread's 60 fps patch never reached a pack built before it, 2026-11-14)
@@ -515,7 +515,7 @@ final class Prepare {
     private boolean current(File packDir, File dump, String id) throws IOException {
         try {
             Object pack = Upstream.packRead(packDir);
-            return pack != null && Upstream.packBlocking(c, pack, dump) == null && !Boolean.FALSE.equals(Upstream.packCode(c, pack, dump)) && Upstream.packShaders(packDir, id) == null && !needsShaderRepair(packDir, id)
+            return pack != null && Upstream.packRemake(c, pack, dump) == null && !Boolean.FALSE.equals(Upstream.packCode(c, pack, dump)) && Upstream.packShaders(packDir, id) == null && !needsShaderRepair(packDir, id)
                     && !GenericProfile.madeForAnotherApp(c, id, packDir)
                     && !Kits.asks(Kits.fix(c, id, packDir));   // a newer build kit that changes a step: not current
         } catch (RuntimeException e) { return true; }   // cannot judge: as before

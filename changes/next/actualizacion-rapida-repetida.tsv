@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	5340
+es	Si preparas un juego de Switch 1 con una versión que la app no ha probado, Inicio ya no vuelve a pedir la actualización rápida cada vez que la haces. En prueba.
+pt	Se você prepara um jogo de Switch 1 com uma versão que o app não testou, o Início não pede mais a atualização rápida de novo cada vez que você a faz. Em teste.
+en	If you prepare a Switch 1 game with a version the app has not been tested with, Home no longer asks for the quick update again each time you do it. Being tested.
+source	test_android_packcheck.py

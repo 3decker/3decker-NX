@@ -20,6 +20,7 @@ import java.util.Map;
  * Modes (the first argument):
  * <ul>
  * <li>{@code verdict}: Verdict, the verdict kept across launches</li>
+ * <li>{@code kinds}: BuildCheck.Kind, which findings a build of the same game files cannot change</li>
  * <li>{@code equal <file.nup>}: every file of every package: Nup.hashTo gives the digest of Nup.read(node, -1) (and the file's SHA-256 is checked)</li>
  * <li>{@code damaged <file.nup> <package selector> <path>}: a copy with 100 KB of the file's extent flipped: hashTo refuses it with an IOException naming the file</li>
  * <li>{@code stream <file.nup> <package selector> <path> <sha256 hex>}: run under a small -Xmx: hashTo gives the digest, its peak heap is printed, and the
@@ -49,6 +50,7 @@ public final class PackCheckJvmTest {
     public static void main(String[] a) throws Exception {
         switch (a[0]) {
             case "verdict": verdict(); break;
+            case "kinds": kinds(); break;
             case "equal": equal(new File(a[1])); break;
             case "damaged": damaged(new File(a[1]), a[2], a[3]); break;
             case "stream": stream(new File(a[1]), a[2], a[3], a[4]); break;
@@ -59,6 +61,13 @@ public final class PackCheckJvmTest {
             default: throw new IllegalArgumentException(a[0]);
         }
         System.out.println("ok " + n);
+    }
+
+    static void kinds() {
+        for (BuildCheck.Kind k : new BuildCheck.Kind[] {BuildCheck.Kind.OK, BuildCheck.Kind.UNSUPPORTED, BuildCheck.Kind.ROMFS})
+            check(BuildCheck.sameAfterBuild(k), k + ": of the game files, a build has it again");
+        for (BuildCheck.Kind k : new BuildCheck.Kind[] {BuildCheck.Kind.OTHER_BUILD, BuildCheck.Kind.MISSING, BuildCheck.Kind.UNREADABLE})
+            check(!BuildCheck.sameAfterBuild(k), k + ": the pack is made again");
     }
 
     // ---- A 32-bit game's pack (pack.tsv arch a32): its shader library is asked for as a 64-bit game's is ----

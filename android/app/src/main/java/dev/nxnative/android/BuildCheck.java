@@ -21,6 +21,9 @@ public final class BuildCheck {
     /** What {@link #build} found: OK, or the kind of problem, a sentence for the user (message) and the build IDs compared (detail, for the card and the log) */
     public enum Kind { OK, OTHER_BUILD, MISSING, UNREADABLE, UNSUPPORTED, ROMFS }
 
+    /** 3DECKER-NX: whether a build of these game files gives a pack of the same kind again: nothing to say, or something about the files themselves (PackCheck.remake) */
+    static boolean sameAfterBuild(Kind k) { return k == Kind.OK || k == Kind.UNSUPPORTED || k == Kind.ROMFS; }
+
     public static final class Result {
         public final Kind kind;
         public final String message, detail;

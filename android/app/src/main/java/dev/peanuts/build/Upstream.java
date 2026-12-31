@@ -191,6 +191,11 @@ final class Upstream {
         return PackCheck.blocking(c, (Pack) pack, dump);
     }
 
+    /** 3DECKER-NX: PackCheck.remake(c, pack, dump): why the pack's code is to be made again for this dump, null when a build would give the same */
+    static String packRemake(Context c, Object pack, File dump) {
+        return PackCheck.remake(c, (Pack) pack, dump);
+    }
+
     /** PackCheck.code(c, pack, dump): TRUE when the pack's rewritten code is this APK's rewriter's (its tools, the profile's patches.py and build rows), FALSE when it
      *  is out of date, null when it cannot be judged */
     static Boolean packCode(Context c, Object pack, File dump) {

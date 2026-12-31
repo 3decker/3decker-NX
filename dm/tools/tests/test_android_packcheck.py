@@ -53,6 +53,26 @@ def big_module(path, size=105 * MIB):
     return h.hexdigest()
 
 
+class NoUpdateLoop(unittest.TestCase):
+    """A game prepared with Try anyway from a version the profile does not list plays, but Home asked for a Quick update of it after every Quick update: its check
+    counted the version as code to make again, and the build it asked for has the same version (3decker report 5340)"""
+    def test_home_and_the_build_ask_the_same(self):
+        prepare = (SRC.parents[1] / 'peanuts/build/Prepare.java').read_text(encoding='utf-8')
+        current = prepare[prepare.index('private boolean current('):]
+        current = current[:current.index('catch (RuntimeException e)')]
+        self.assertIn('Upstream.packRemake(c, pack, dump) == null', current)
+        self.assertNotIn('packBlocking', current)
+        self.assertIn('Boolean.FALSE.equals(Upstream.packCode(c, pack, dump))', current)   # a profile that lists the version later, or a new rewriter: asked for
+        self.assertIn('String blocking = Upstream.packRemake(c, pack, dumpR);', prepare)
+
+    def test_play_still_asks(self):
+        check = (SRC / 'PackCheck.java').read_text(encoding='utf-8')
+        blocking = check[check.index('public static String blocking('):check.index('public static String remake(')]
+        self.assertIn('return s != null ? s : build(p, game);', blocking)
+        self.assertIn('return BuildCheck.sameAfterBuild(r.kind) ? null : r.message;', check)
+        self.assertIn('String bad = PackCheck.blocking(this, p, gd);', (SRC / 'MainActivity.java').read_text(encoding='utf-8'))
+
+
 @unittest.skipUnless(HAVE_JDK, 'no JDK')
 class Jvm(unittest.TestCase):
     @classmethod
@@ -75,6 +95,8 @@ class Jvm(unittest.TestCase):
         return r.stdout
 
     def test_verdict(self): self.java('verdict')
+
+    def test_what_a_build_cannot_change(self): self.java('kinds')
 
     def test_a32_pack_is_read_as_one(self): self.java('a32', self.t / 'A32Pack')
 
