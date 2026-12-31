@@ -1,0 +1,8 @@
+games	010060700AC50000
+kind	rendimiento
+status	en prueba
+tier	gama baja, gama media
+es	Ahora puedes elegir 30 FPS en Límite de FPS. Es para teléfonos que no mantienen 60. El juego sigue empezando a 60 si no lo cambias, y no hay que prepararlo otra vez.
+pt	Agora você pode escolher 30 FPS em Limite de FPS. É para celulares que não mantêm 60. O jogo continua começando em 60 se você não mudar, e não é preciso prepará-lo de novo.
+en	You can now choose 30 FPS in Frame rate cap. It is for phones that do not hold 60. The game still starts at 60 unless you change it, and there is no need to prepare it again.
+source	dm/games/010060700AC50000/README.md, Frame rate

@@ -455,7 +455,7 @@ EXPECTED = {
     '0100F28011892000': ('Overcooked! All You Can Eat', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
     '0100F4C009322000': ('Pikmin 3 Deluxe', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010048701995E000': ("Luigi's Mansion 2 HD", 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
-    '010060700AC50000': ('Marvel Ultimate Alliance 3: The Black Order', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
+    '010060700AC50000': ('Marvel Ultimate Alliance 3: The Black Order', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
     '0100CF5010FEC000': ('Bayonetta Origins: Cereza and the Lost Demon', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100C29017106000': ('LIVE A LIVE', 'target', '-', 'own', 'own', 'own', 'profile 30', '-'),
     '01002C0008E52000': ('Tales of Vesperia: Definitive Edition', 'target', '-', 'own', 'own', 'own', '60', '-'),
