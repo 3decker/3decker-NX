@@ -4,6 +4,7 @@
 // colour / depth-stencil / texture clears, buffer and texture copies, inline updates and fills, barriers, events, counters and fences. Draws and dispatches log once and are skipped
 // until the shader side lands. Every transfer op is followed by a full memory barrier: correct, not fast
 #if defined(__ANDROID__)
+#include "../../host/bt_region.h"
 #include "vka.h"
 #include "../../host/hle_savestate.h"
 #include "vka_retire.h"
@@ -1681,10 +1682,13 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
     vka_tex_soft_copy(im, to_tex ? (int)lv : -1, g_cb);   // (a soft texture copied from, or into at level 0: made whole first)
     unsigned lv_game = lv;   // PEANUTS(upstream-candidate): the game's level, for the storage mirror below (vka_img_lv maps it to the image's own)
     if (!vka_img_lv(im, &lv) || c->r.width <= 0 || c->r.height <= 0) return;
+    // the extent ends at the mip's edge (bt_region.h); the rows read from the buffer are the same blocks
+    const uint32_t mw = im->w >> lv ? im->w >> lv : 1, mh = im->h >> lv ? im->h >> lv : 1;
     int native_bw = f->bw, native_bh = f->bh, native_bpb = f->bpb;
     if (im->mali_bc_dec) {
         native_bpb = nvn_fmt_bpb(im->d.format, &native_bw, &native_bh);
     }
+    const uint32_t ew = bt_extent((uint32_t)c->r.xoffset, (uint32_t)c->r.width, mw, (uint32_t)native_bw), eh = bt_extent((uint32_t)c->r.yoffset, (uint32_t)c->r.height, mh, (uint32_t)native_bh);
     size_t row = S.copy_stride ? (size_t)S.copy_stride : (size_t)((c->r.width + native_bw - 1) / native_bw) * native_bpb, rows = (size_t)(c->r.height + native_bh - 1) / native_bh;
     size_t img = S.copy_img_stride ? (size_t)S.copy_img_stride : row * rows;
     int is3d = im->depth > 1 || c->tex->d.target == NVN_TEXTURE_TARGET_3D, nz = c->r.depth > 0 ? c->r.depth : 1;
@@ -1850,17 +1854,20 @@ decoded:
             }
         }
         if (!im->mali_astc_out || is3d) {
-            VkBufferImageCopy rg[64]; int n = 0;
-            for (int z = 0; z < (is3d ? 1 : nz) && n < 64; z++) {
-                VkDeviceSize off = s_dec.off + (size_t)z * ((size_t)c->r.width * c->r.height * dst_bpp);
-                rg[n++] = (VkBufferImageCopy){
-                    off, 0, 0,
-                    {asp, lv, is3d ? 0 : l0 + (uint32_t)c->r.zoffset + (uint32_t)z, 1},
-                    {c->r.xoffset, c->r.yoffset, is3d ? c->r.zoffset : 0},
-                    {(uint32_t)c->r.width, (uint32_t)c->r.height, is3d ? (uint32_t)nz : 1}
-                };
+            VkBufferImageCopy rg[BT_BATCH]; const int layers = is3d ? 1 : nz;
+            for (int z0 = 0; z0 < layers; z0 += BT_BATCH) {
+                int n = 0;
+                for (int z = z0; z < layers && n < BT_BATCH; z++) {
+                    VkDeviceSize off = s_dec.off + (size_t)z * ((size_t)c->r.width * c->r.height * dst_bpp);
+                    rg[n++] = (VkBufferImageCopy){
+                        off, (uint32_t)c->r.width, (uint32_t)c->r.height,   // the decoded rows are the region's, the extent the mip's
+                        {asp, lv, is3d ? 0 : l0 + (uint32_t)c->r.zoffset + (uint32_t)z, 1},
+                        {c->r.xoffset, c->r.yoffset, is3d ? c->r.zoffset : 0},
+                        {ew, eh, is3d ? (uint32_t)nz : 1}
+                    };
+                }
+                vk.vkCmdCopyBufferToImage(g_cb, s_dec.buf, im->img, VK_IMAGE_LAYOUT_GENERAL, (uint32_t)n, rg);
             }
-            vk.vkCmdCopyBufferToImage(g_cb, s_dec.buf, im->img, VK_IMAGE_LAYOUT_GENERAL, (uint32_t)n, rg);
         }
         vka_img_written(im);
         g_stat_ops++;
@@ -1879,11 +1886,11 @@ decoded:
         if (to_tex) mali_xfer_barrier(g_cb);
         row = wb; img = wb * rows;
     }
-    VkBufferImageCopy rg[64]; int n = 0;
-    for (int z = 0; z < (is3d ? 1 : nz) && n < 64; z++)
-        rg[n++] = (VkBufferImageCopy){(bounce ? s.off : o) + (is3d ? 0 : z * img), (uint32_t)(row / f->bpb * f->bw), (uint32_t)(img / row * f->bh),
-            {asp, lv, is3d ? 0 : l0 + (uint32_t)c->r.zoffset + (uint32_t)z, 1}, {c->r.xoffset, c->r.yoffset, is3d ? c->r.zoffset : 0}, {(uint32_t)c->r.width, (uint32_t)c->r.height, is3d ? (uint32_t)nz : 1}};
-    if (to_tex) { vk.vkCmdCopyBufferToImage(g_cb, bounce ? s.buf : b, im->img, VK_IMAGE_LAYOUT_GENERAL, (uint32_t)n, rg);
+    VkBufferImageCopy rg[BT_BATCH]; const int layers = is3d ? 1 : nz;
+    #define BT_REGIONS(z0) int n = 0; for (int z = (z0); z < layers && n < BT_BATCH; z++) \
+        rg[n++] = (VkBufferImageCopy){(bounce ? s.off : o) + (is3d ? 0 : z * img), (uint32_t)(row / f->bpb * f->bw), (uint32_t)(img / row * f->bh), \
+            {asp, lv, is3d ? 0 : l0 + (uint32_t)c->r.zoffset + (uint32_t)z, 1}, {c->r.xoffset, c->r.yoffset, is3d ? c->r.zoffset : 0}, {ew, eh, is3d ? (uint32_t)nz : 1}}
+    if (to_tex) { for (int z0 = 0; z0 < layers; z0 += BT_BATCH) { BT_REGIONS(z0); vk.vkCmdCopyBufferToImage(g_cb, bounce ? s.buf : b, im->img, VK_IMAGE_LAYOUT_GENERAL, (uint32_t)n, rg); }
         // 3DECKER-NX: the copied rectangle, as the texture copies below give it: a tile copied into a block-compressed atlas has only that tile decoded (vka_tex.c mali_bc_alias_sync_locked)
         if (VKA_ENV("DM_VK_MALI_BC_RECTS", 0) && !is3d && c->r.xoffset >= 0 && c->r.yoffset >= 0 && c->r.width > 0 && c->r.height > 0)
             vka_img_written_rect(im, lv, l0 + (uint32_t)c->r.zoffset, (uint32_t)nz, (uint32_t)c->r.xoffset, (uint32_t)c->r.yoffset, (uint32_t)c->r.width, (uint32_t)c->r.height);
@@ -1894,13 +1901,14 @@ decoded:
     }
     else {
         vka_tex_gw_opaque(c->src, span);
-        vk.vkCmdCopyImageToBuffer(g_cb, im->img, VK_IMAGE_LAYOUT_GENERAL, bounce ? s.buf : b, (uint32_t)n, rg);
+        for (int z0 = 0; z0 < layers; z0 += BT_BATCH) { BT_REGIONS(z0); vk.vkCmdCopyImageToBuffer(g_cb, im->img, VK_IMAGE_LAYOUT_GENERAL, bounce ? s.buf : b, (uint32_t)n, rg); }
         if (bounce) {
             mali_xfer_barrier(g_cb);
             size_t wb = row, srow = S.copy_stride ? (size_t)S.copy_stride : wb, simg = S.copy_img_stride ? (size_t)S.copy_img_stride : srow * rows;
             for (int z = 0; z < nz; z++) for (size_t y = 0; y < rows; y++) { VkBufferCopy bc = {s.off + (z * rows + y) * wb, o + z * simg + y * srow, wb}; vk.vkCmdCopyBuffer(g_cb, s.buf, b, 1, &bc); }
         }
     }
+    #undef BT_REGIONS
     g_stat_ops++;
     mali_xfer_barrier(g_cb);
 }

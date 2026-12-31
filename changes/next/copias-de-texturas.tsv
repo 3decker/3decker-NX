@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	Las copias de imágenes dentro de la memoria de la gráfica ya no se pasan del tamaño de la imagen ni se dejan capas fuera cuando hay más de 64. No lo hemos visto en un teléfono.
+pt	As cópias de imagens na memória gráfica não passam mais do tamanho da imagem nem deixam camadas de fora quando há mais de 64. Ainda não vimos em um celular.
+en	Image copies in graphics memory no longer run past the size of the image, and no layers are left out when there are more than 64. Not seen on a phone.
+source	BananaNative 7e66696f, c608ec26; test_vk_buffer_texture.py
