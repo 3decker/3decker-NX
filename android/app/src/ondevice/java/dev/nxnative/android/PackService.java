@@ -752,6 +752,7 @@ public final class PackService extends Service {
                 if (j.program() > 0 && dev.peanuts.build.Kits.kit(this, j.titleId()) == null)
                     dev.peanuts.build.Kits.fetch(this, j.titleId(), j.name(), (done, total) -> { }, line -> stepLog(j, line));
                 dev.peanuts.build.Kits.place(this, PackNative.repo(), j.titleId());   // PEANUTS: a remote APK's build kit, over the game's folder of the unpacked tools
+                if (!engine.simulated()) dev.peanuts.build.PnkKit.makeProfile(this, j.titleId(), engine::run);   // 3DECKER-NX: a game a .pnk kit added
             }
             if (!engine.simulated()) PackNative.game(j.titleId());   // 3DECKER-NX: its tables, before any step (a full storage is said here, not in the middle of one)
             // 3DECKER-NX: the app's own tables again after a dump of another version, or one with add-ons, took their place, unless this job goes on from that dump's split

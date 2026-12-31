@@ -4973,6 +4973,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.3-kits-peanuts",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "«Usar un archivo de kit» ahora explica qué es un kit .pnk y, si tu app tiene el ajuste de kits sin firma y lo enciendes, puede usarlo. No se aceptan los que cambian el código del juego. En prueba.",
+    "pt": "\"Usar um arquivo de kit\" agora explica o que é um kit .pnk e, se o seu app tiver o ajuste de kits não assinados e você o ativar, pode usá-lo. Os que mudam o código do jogo não são aceitos. Em teste.",
+    "en": "Use a kit file now says what a .pnk kit is and, when your app has the unsigned kits setting and you turn it on, can use it. Kits that change the game code are not accepted. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.3-botones-switch-2",
    "version": "2.1.3",
    "date": "-",

@@ -295,6 +295,24 @@ one kit file at a time, and data only.
   them: `app.unsigned_kits` (`allowed`, `games`) and each library row's `build_kit` (`signed`, `unsigned`, `needs_signed`). See
   [CONTROL.md](CONTROL.md).
 
+### Peanuts kits
+
+Peanuts Native 0.2.3 hands out its kits as `.pnk` files. **Use a kit file…** takes one as an **unsigned kit** only: `kit.sig` and `kit.cert` are not checked
+(`dev.peanuts.build.PnkKit`). With the switch off the player is told it is a Peanuts kit, of which game, and where the switch is; the same for a `.zip` kit of a
+game the app lacks. With the switch on, the phone makes the unsigned kit `.zip` of it (the same file gives the same bytes, so a yes is remembered) and every rule
+above applies.
+
+- **Placed:** `profile/*.tsv`, the tables of the one shader set `shaders/base/`, and `seeds/vk_prewarm.bin`. `runtime.toml`, a compiled `profile.bin`, licence
+  texts and screen layouts are left out: no build reads them.
+- **Refused, by name:** Python, `patches.toml`, `anchors.toml`, `compat`, `content`, `mods`, `readers`; a capability besides `runtime_tuning`; a `patches.tsv`
+  that is not the app's own; rows of `PnkKit.CODE_KEYS` that differ from the app's (none at all for a game the app lacks); `device_api`, a newer `baseline`;
+  an `[abi] needs` name (`kit.options` and `kit.recommend` only for an added game); shader tables split by game version.
+- **A game the app lacks:** its index row is made from data (`KitRow`, the columns of `build.gradle` `nxProfiles`; `test_pnk_kit.py` compares the two on real
+  games). Its `profile.bin` is made on the phone before the build by `gen_runtime_profile.py` (`PnkKit.makeProfile`).
+- **A game the app has:** it plays with the app's `profile.bin`, and prewarm seed: the kit's seed and the memory or runtime keys it changes have no effect.
+- **Limits:** each file at most 16 MB, as every unsigned kit (the pnk format allows a 64 MB shader table).
+- Only an APK that downloads kits (`-PnxKits=remote`) has the switch. A bundled APK says what the file is and that it takes no build kit files.
+
 ### An unsigned kit for a test
 
 1. `kits.py build --unsigned --only <title ID>` runs `nxKits` for that game and writes `android/app/build/nxkits-unsigned/kit-<title ID>-unsigned.zip`:

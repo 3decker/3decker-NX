@@ -51,7 +51,7 @@ class KitsJvm(unittest.TestCase):
             for name, code in STUBS.items():
                 (d / 'src' / name).parent.mkdir(parents=True, exist_ok=True)
                 (d / 'src' / name).write_text(code, encoding='utf-8', newline='')
-            src = [d / 'src' / n for n in STUBS] + [BUILD / n for n in ('Kits.java', 'ModKits.java', 'KitNotes.java', 'BuildListener.java', 'BuildLogBundle.java', 'BuildLog.java', 'ProfilePairs.java')]
+            src = [d / 'src' / n for n in STUBS] + [BUILD / n for n in ('Kits.java', 'ModKits.java', 'KitNotes.java', 'BuildListener.java', 'BuildLogBundle.java', 'BuildLog.java', 'ProfilePairs.java', 'PnkKit.java', 'KitRow.java')]
             src += [BUILD.parent / 'mods' / n for n in ('ModPort.java', 'PortInstall.java', 'ModStore.java', 'Bflan.java', 'Bflyt.java', 'Bntx.java', 'Msbt.java', 'Sarc.java')]
             src += [BUILD.parents[1] / 'nxnative/android' / n for n in ('CleanLog.java', 'Feedback.java', 'NewLines.java', 'SendOnce.java')]   # BuildLogBundle cleans what it packs
             src.append(APP / 'src/jvmtest/java/dev/peanuts/build/KitsJvmTest.java')

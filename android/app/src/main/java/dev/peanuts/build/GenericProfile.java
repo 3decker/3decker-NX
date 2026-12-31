@@ -100,6 +100,7 @@ public final class GenericProfile {
         File kit = Kits.kit(c, titleId);
         if (kit == null) return null;
         java.util.Map<String, byte[]> got = Kits.playFiles(kit, titleId);
+        PnkKit.addMade(c, titleId, got);   // 3DECKER-NX: a game a .pnk kit added: made on the phone before its build
         if (!got.containsKey(Kits.PROFILE)) return null;
         String[] names = {Kits.PROFILE, Kits.SEED, Kits.PROGRAMS};
         File[] out = new File[3];

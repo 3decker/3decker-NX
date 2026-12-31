@@ -7011,3 +7011,22 @@ Saves go apart from the pack. In Peanuts: the game's page › Saves › Back up 
 Before you start	Avant de commencer
 This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.	Ceci concerne les jeux Switch 1. Commencez par un petit jeu et vérifiez l'espace libre : le .zip et la nouvelle copie prennent chacun autant de place que le pack. Ne supprimez rien dans Peanuts tant que le jeu ne fonctionne pas ici.
 This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.	Cette préparation a été faite par le moteur simulé : ce n'est qu'un substitut et le jeu ne démarre pas. Jouer est activé parce que la préparation et ses shaders sont complets.
+# Peanuts kits (.pnk)
+This is a Peanuts kit (.pnk) of {} ({}), so it was not used. Nothing was changed.	C'est un kit Peanuts (.pnk) de {} ({}), il n'a donc pas été utilisé. Rien n'a été modifié.
+This is a build kit of {} ({}), so it was not used. Nothing was changed.	C'est un kit de préparation de {} ({}), il n'a donc pas été utilisé. Rien n'a été modifié.
+This app version has no game with this number.	Cette version de l'app n'a aucun jeu avec ce numéro.
+To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.	Pour l'utiliser, activez Autoriser les kits de préparation non signés dans Paramètres › App › Kits de préparation, puis choisissez à nouveau le fichier.
+This version of the app brings its games inside it and does not take build kit files.	Cette version de l'app contient déjà ses jeux et n'accepte pas les fichiers de kit de préparation.
+This Peanuts kit was not used. Nothing was changed.	Ce kit Peanuts n'a pas été utilisé. Rien n'a été modifié.
+It is damaged or not a kit this app can read.	Il est endommagé ou ce n'est pas un kit que cette app peut lire.
+It is too large.	Il est trop volumineux.
+It holds a file outside its folder.	Il contient un fichier en dehors de son dossier.
+It holds code or things this app does not have: {}.	Il contient du code ou des éléments que cette app n'a pas : {}.
+It needs app features this version does not have: {}.	Il a besoin de fonctions que cette version n'a pas : {}.
+Its shader tables are split by game version, which this app cannot read yet.	Ses tables de shaders sont séparées par version du jeu, ce que cette app ne sait pas encore lire.
+It is not signed and changes rows of game.tsv that write into the game's code: {}.	Il n'est pas signé et modifie des lignes de game.tsv qui écrivent dans le code du jeu : {}.
+Its game.tsv has rows this app cannot build with: {}.	Son game.tsv contient des lignes avec lesquelles cette app ne peut pas préparer le jeu : {}.
+Its game.tsv lacks rows a new game needs: {}.	Il manque dans son game.tsv des lignes nécessaires à un nouveau jeu : {}.
+Peanuts kit (.pnk {}), signature not checked	Kit Peanuts (.pnk {}), signature non vérifiée
+This unsigned build kit was not used: its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them). Nothing was changed.	Ce kit non signé n'a pas été utilisé : son patches.tsv n'est pas celui de l'app (ces tables modifient le code du jeu, seul un kit vérifié peut les changer). Rien n'a été modifié.
+This game could not be set up from its unsigned kit: {}	Impossible de configurer ce jeu avec son kit non signé : {}

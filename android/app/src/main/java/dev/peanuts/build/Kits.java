@@ -826,10 +826,21 @@ public final class Kits {
         try { mod = part.length() > ModKits.MAX_KIT ? null : ModKits.importBytes(c, Files.readAllBytes(part.toPath())); }
         catch (IOException e) { part.delete(); throw e; }
         if (mod != null) { part.delete(); return new Taken(mod.titleId, true, mod); }
+        PnkKit.Head pnk;
+        try { pnk = PnkKit.head(part); }
+        catch (Refused e) { part.delete(); throw new IOException("This Peanuts kit was not used. Nothing was changed.\n" + e.getMessage()); }
+        if (pnk != null) return importPnk(c, part, sha, pnk, apkFiles, apkTable);
+        String[] other = remote() && (unsignedAllowed(c) || match(c, sha) != null) ? null : buildKitOf(part);   // a game this app lacks, or an app that takes no kit files: the player is told what the file is
+        if (other != null && !remote()) {
+            part.delete();
+            throw new IOException("This is a build kit of " + other[1] + " (" + other[0] + "), so it was not used. Nothing was changed.\n" + NO_KIT_FILES);
+        }
+        if (other != null && !knows(c, other[0], apkTable)) {
+            part.delete();
+            throw new IOException("This is a build kit of " + other[1] + " (" + other[0] + "), so it was not used. Nothing was changed.\nThis app version has no game with this number.\n" + TURN_UNSIGNED_ON);
+        }
         if (!remote()) { part.delete(); throw new IOException("This file is not a mod kit this app knows, so it was not used. Download it from the kits release page, or connect once so the app can check newer kits."); }
-        Kit match = null;
-        for (Map<String, Kit> m : Arrays.asList(manifest(c), baked(c)))
-            for (Kit k : m.values()) if (k.sha256.equals(sha) && match == null) match = k;
+        Kit match = match(c, sha);
         if (match != null) {
             Files.move(part.toPath(), cached(c, match).toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             unchecked(c, match.titleId).delete();   // a checked kit of the game: the releases' kits again
@@ -848,6 +859,57 @@ public final class Kits {
         }
         Files.move(part.toPath(), unchecked(c, id[0]).toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         return new Taken(id[0], false);
+    }
+
+    /** The kit of a trusted manifest with this SHA-256, null when none names it */
+    private static Kit match(Context c, String sha) {
+        for (Map<String, Kit> m : Arrays.asList(manifest(c), baked(c)))
+            for (Kit k : m.values()) if (k.sha256.equals(sha)) return k;
+        return null;
+    }
+
+    static final String TURN_UNSIGNED_ON = "To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.";
+    static final String NO_KIT_FILES = "This version of the app brings its games inside it and does not take build kit files.";
+
+    /** {title ID, name} of a build kit .zip (its kit.tsv; the name of its index row or game.tsv), null when it is none */
+    private static String[] buildKitOf(File f) {
+        String id = null, name = null;
+        try (ZipInputStream z = new ZipInputStream(new FileInputStream(f))) {
+            long left = MAX_UNPACKED;
+            byte[] skip = new byte[1 << 16];
+            for (ZipEntry e; left >= 0 && (e = z.getNextEntry()) != null; ) {
+                boolean head = e.getName().equals("kit.tsv");
+                if (!head && !e.getName().matches("dm/games/[0-9A-F]{16}/game[.]tsv")) {
+                    for (int k; left >= 0 && (k = z.read(skip)) > 0; ) left -= k;   // a zip bomb: counted
+                    continue;
+                }
+                byte[] b = readAll(z, MAX_HELD);
+                if (b == null) return null;
+                Map<String, String> rows = rows(b);
+                if (head) id = rows.get("title_id");
+                String[] row = head && rows.containsKey("index") ? rows.get("index").split("\t") : null;
+                if (row != null && row.length > 1) name = row[1];
+                else if (!head && name == null) name = rows.get("name");
+            }
+        } catch (IOException | IllegalArgumentException e) { return null; }
+        return id == null || !id.matches("[0-9A-F]{16}") ? null : new String[] {id, name == null || name.isEmpty() ? id : field(name)};
+    }
+
+    /** A .pnk kit (PnkKit): only as an unsigned kit, made into one and taken by the same path; with the switch off the player is only told what it is */
+    private static Taken importPnk(Context c, File part, String sha, PnkKit.Head pnk, java.util.function.Function<String, Map<String, byte[]>> apkFiles, String apkTable) throws IOException {
+        String what = "This is a Peanuts kit (.pnk) of " + pnk.name + " (" + pnk.titleId + "), so it was not used. Nothing was changed.\n";
+        if (!unsignedAllowed(c)) { part.delete(); throw new IOException(what + (remote() ? TURN_UNSIGNED_ON : NO_KIT_FILES)); }
+        String made;
+        try {
+            byte[] zip = PnkKit.zip(c, part, sha, apkTable, apkFiles);
+            Files.write(part.toPath(), zip);
+            made = sha256(zip);
+        } catch (IOException | IllegalArgumentException e) {
+            part.delete();
+            String why = e instanceof Refused ? e.getMessage() : "It is damaged or not a kit this app can read.";
+            throw new IOException("This Peanuts kit was not used. Nothing was changed.\n" + pnk.name + " (" + pnk.titleId + ")\n" + why);
+        }
+        return importUnsigned(c, part, made, apkTable);
     }
 
     /**
@@ -1346,12 +1408,15 @@ public final class Kits {
         if (!d.isDirectory() && !d.mkdirs()) throw new IOException("cannot make " + d);
         try (FileInputStream in = new FileInputStream(kit)) { write(new File(d, PAIRS), ProfilePairs.fromZip(in.getChannel(), 0, kit.length(), titleId)); }
         Map<String, byte[]> got = playFiles(kit, titleId);
+        PnkKit.addMade(c, titleId, got);   // a game a .pnk kit added: its kit has no profile.bin
         for (String name : new String[] {PROFILE, SEED, PROGRAMS}) {
             File f = new File(d, name);
             if (got.containsKey(name)) write(f, got.get(name)); else f.delete();
         }
         if (uns) {   // which unsigned kit it was (its SHA-256): the cover, the game's log and a shared build log say so (mark, runNote, shareLine)
-            write(new File(d, RECORD), ("title_id\t" + titleId + "\nversion\t\nsha256\t" + sha256(Files.readAllBytes(kit.toPath())) + "\nbuild\t\nplay\t\n" + UNSIGNED_ROW + "\t1\n")
+            String[] has = stepKeys(kit, titleId);   // the shader inputs its kit.tsv names, when it does: the library built from its tables is current (Pack.libraryProblem)
+            String inputs = has == null || has[1] == null || !has[1].matches("[0-9a-f]{12}|(spirv|vulkan|dump):[0-9A-Za-z:,]+") ? "" : SHADER_INPUTS + "\t" + has[1] + "\n";
+            write(new File(d, RECORD), ("title_id\t" + titleId + "\nversion\t\nsha256\t" + sha256(Files.readAllBytes(kit.toPath())) + "\nbuild\t\nplay\t\n" + UNSIGNED_ROW + "\t1\n" + inputs)
                     .getBytes(StandardCharsets.UTF_8));
             return;
         }

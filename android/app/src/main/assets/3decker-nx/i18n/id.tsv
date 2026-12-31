@@ -7007,3 +7007,22 @@ Saves go apart from the pack. In Peanuts: the game's page › Saves › Back up 
 Before you start	Sebelum mulai
 This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.	Ini untuk game Switch 1. Mulai dengan game kecil dan periksa ruang kosong: .zip dan salinan baru masing-masing sebesar paketnya. Jangan hapus apa pun di Peanuts sampai game berjalan di sini.
 This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.	Build ini dibuat oleh mesin simulasi, jadi hanya pengganti sementara dan game tidak akan mulai. Tombol Main aktif karena build dan shadernya sudah lengkap.
+# Peanuts kits (.pnk)
+This is a Peanuts kit (.pnk) of {} ({}), so it was not used. Nothing was changed.	Ini kit Peanuts (.pnk) untuk {} ({}), jadi tidak dipakai. Tidak ada yang diubah.
+This is a build kit of {} ({}), so it was not used. Nothing was changed.	Ini build kit untuk {} ({}), jadi tidak dipakai. Tidak ada yang diubah.
+This app version has no game with this number.	Versi aplikasi ini tidak punya game dengan nomor ini.
+To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.	Untuk memakainya, nyalakan Izinkan build kit tanpa tanda tangan di Pengaturan › Aplikasi › Build kit, lalu pilih file itu lagi.
+This version of the app brings its games inside it and does not take build kit files.	Versi aplikasi ini sudah membawa game-nya sendiri dan tidak menerima file build kit.
+This Peanuts kit was not used. Nothing was changed.	Kit Peanuts ini tidak dipakai. Tidak ada yang diubah.
+It is damaged or not a kit this app can read.	File ini rusak atau bukan kit yang bisa dibaca aplikasi ini.
+It is too large.	Ukurannya terlalu besar.
+It holds a file outside its folder.	Ada file di luar foldernya.
+It holds code or things this app does not have: {}.	Berisi kode atau hal yang tidak ada di aplikasi ini: {}.
+It needs app features this version does not have: {}.	Perlu fitur yang tidak ada di versi ini: {}.
+Its shader tables are split by game version, which this app cannot read yet.	Tabel shader-nya dipisah per versi game, dan aplikasi ini belum bisa membacanya.
+It is not signed and changes rows of game.tsv that write into the game's code: {}.	Kit ini tanpa tanda tangan dan mengubah baris game.tsv yang menulis ke kode game: {}.
+Its game.tsv has rows this app cannot build with: {}.	game.tsv-nya punya baris yang tidak bisa dipakai aplikasi ini: {}.
+Its game.tsv lacks rows a new game needs: {}.	game.tsv-nya kurang baris yang dibutuhkan game baru: {}.
+Peanuts kit (.pnk {}), signature not checked	Kit Peanuts (.pnk {}), tanda tangan tidak dicek
+This unsigned build kit was not used: its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them). Nothing was changed.	Build kit tanpa tanda tangan ini tidak dipakai: patches.tsv-nya bukan milik aplikasi (tabel itu mengubah kode game, hanya kit yang sudah dicek yang boleh). Tidak ada yang diubah.
+This game could not be set up from its unsigned kit: {}	Game ini tidak bisa disiapkan dari kit tanpa tanda tangannya: {}

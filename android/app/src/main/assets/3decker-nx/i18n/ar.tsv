@@ -7008,3 +7008,22 @@ Saves go apart from the pack. In Peanuts: the game's page › Saves › Back up 
 Before you start	قبل أن تبدأ
 This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.	هذا لألعاب Switch 1. ابدأ بلعبة صغيرة وتحقق من المساحة الفارغة: كل من ملف .zip والنسخة الجديدة يشغل مساحة بقدر الحزمة. لا تحذف شيئًا في Peanuts حتى تعمل اللعبة هنا.
 This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.	أُنشئ هذا التجهيز بمحرك محاكاة، فهو مجرد عنصر مؤقت ولن تبدأ اللعبة. زر «العب» مفعل لأن التجهيز ومظللاته (shaders) مكتملة.
+# Peanuts kits (.pnk)
+This is a Peanuts kit (.pnk) of {} ({}), so it was not used. Nothing was changed.	هذه حزمة Peanuts (.pnk) للعبة {} ({})، لذا لم تُستخدم. لم يتغير شيء.
+This is a build kit of {} ({}), so it was not used. Nothing was changed.	هذه حزمة تجهيز للعبة {} ({})، لذا لم تُستخدم. لم يتغير شيء.
+This app version has no game with this number.	لا توجد في هذا الإصدار من التطبيق لعبة بهذا الرقم.
+To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.	لاستخدامها، فعّل «السماح بحزم التجهيز غير الموقعة» في الإعدادات › التطبيق › حزم التجهيز، ثم اختر الملف مرة أخرى.
+This version of the app brings its games inside it and does not take build kit files.	هذا الإصدار من التطبيق يتضمن ألعابه ولا يقبل ملفات حزم التجهيز.
+This Peanuts kit was not used. Nothing was changed.	لم تُستخدم حزمة Peanuts هذه. لم يتغير شيء.
+It is damaged or not a kit this app can read.	الملف تالف أو ليس حزمة يستطيع هذا التطبيق قراءتها.
+It is too large.	حجمها كبير جدًا.
+It holds a file outside its folder.	تحتوي على ملف خارج مجلدها.
+It holds code or things this app does not have: {}.	تحتوي على شيفرة أو أشياء لا يملكها هذا التطبيق: {}.
+It needs app features this version does not have: {}.	تحتاج إلى ميزات لا يملكها هذا الإصدار: {}.
+Its shader tables are split by game version, which this app cannot read yet.	جداول المظللات فيها مقسمة حسب إصدار اللعبة، وهذا ما لا يقرؤه التطبيق بعد.
+It is not signed and changes rows of game.tsv that write into the game's code: {}.	الحزمة غير موقعة وتغيّر أسطرًا في game.tsv تكتب في شيفرة اللعبة: {}.
+Its game.tsv has rows this app cannot build with: {}.	يحتوي game.tsv على أسطر لا يستطيع التطبيق التجهيز بها: {}.
+Its game.tsv lacks rows a new game needs: {}.	تنقص game.tsv أسطر تحتاجها لعبة جديدة: {}.
+Peanuts kit (.pnk {}), signature not checked	حزمة Peanuts (.pnk {})، لم يُتحقق من التوقيع
+This unsigned build kit was not used: its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them). Nothing was changed.	لم تُستخدم هذه الحزمة غير الموقعة: ملف patches.tsv فيها ليس ملف التطبيق (هذه الجداول تغيّر شيفرة اللعبة ولا تغيّرها إلا حزمة متحقق منها). لم يتغير شيء.
+This game could not be set up from its unsigned kit: {}	تعذر إعداد هذه اللعبة من حزمتها غير الموقعة: {}

@@ -6767,3 +6767,22 @@ Follow the TV	Seguir la TV
 Follow the TV: docked while a TV or monitor is connected, handheld without one	Seguir la TV: Dock mientras haya una TV o monitor conectado, Portátil sin uno
 Follow the TV (default)	Seguir la TV (predeterminado)
 This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.	Esta preparación la hizo el motor simulado, así que solo ocupa su lugar y el juego no arranca. Jugar está activado porque la preparación y sus shaders están completos.
+# Peanuts kits (.pnk)
+This is a Peanuts kit (.pnk) of {} ({}), so it was not used. Nothing was changed.	Es un kit de Peanuts (.pnk) de {} ({}), así que no se usó. No se cambió nada.
+This is a build kit of {} ({}), so it was not used. Nothing was changed.	Es un kit de preparación de {} ({}), así que no se usó. No se cambió nada.
+This app version has no game with this number.	Esta versión de la app no tiene ningún juego con ese número.
+To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.	Para usarlo, activa Permitir kits de preparación sin firma en Ajustes › App › Kits de preparación y elige otra vez el archivo.
+This version of the app brings its games inside it and does not take build kit files.	Esta versión de la app ya trae sus juegos dentro y no admite archivos de kit de preparación.
+This Peanuts kit was not used. Nothing was changed.	No se usó este kit de Peanuts. No se cambió nada.
+It is damaged or not a kit this app can read.	Está dañado o no es un kit que esta app pueda leer.
+It is too large.	Es demasiado grande.
+It holds a file outside its folder.	Tiene un archivo fuera de su carpeta.
+It holds code or things this app does not have: {}.	Lleva código o cosas que esta app no tiene: {}.
+It needs app features this version does not have: {}.	Necesita funciones que esta versión de la app no tiene: {}.
+Its shader tables are split by game version, which this app cannot read yet.	Sus tablas de shaders están separadas por versión del juego, algo que esta app todavía no sabe leer.
+It is not signed and changes rows of game.tsv that write into the game's code: {}.	No está firmado y cambia filas de game.tsv que escriben en el código del juego: {}.
+Its game.tsv has rows this app cannot build with: {}.	Su game.tsv tiene filas con las que esta app no puede preparar el juego: {}.
+Its game.tsv lacks rows a new game needs: {}.	A su game.tsv le faltan filas que un juego nuevo necesita: {}.
+Peanuts kit (.pnk {}), signature not checked	Kit de Peanuts (.pnk {}), firma sin comprobar
+This unsigned build kit was not used: its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them). Nothing was changed.	No se usó este kit sin firma: su patches.tsv no es el de la app (esas tablas cambian el código del juego y solo un kit comprobado puede cambiarlas). No se cambió nada.
+This game could not be set up from its unsigned kit: {}	No se pudo preparar este juego con su kit sin firma: {}

@@ -7011,3 +7011,22 @@ Saves go apart from the pack. In Peanuts: the game's page › Saves › Back up 
 Before you start	시작하기 전에
 This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.	Switch 1 게임용이에요. 작은 게임으로 시작하고 남은 저장 공간을 확인하세요. .zip과 새 복사본이 각각 팩만큼 공간을 써요. 여기에서 게임이 작동할 때까지 Peanuts에서는 아무것도 삭제하지 마세요.
 This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.	이 빌드는 시뮬레이션 엔진으로 만들어져서 자리만 채우는 것이고 게임은 시작되지 않아요. 빌드와 셰이더가 모두 있어서 플레이 버튼이 켜져 있어요.
+# Peanuts kits (.pnk)
+This is a Peanuts kit (.pnk) of {} ({}), so it was not used. Nothing was changed.	{}({})의 Peanuts 키트(.pnk)라서 사용하지 않았어요. 아무것도 바뀌지 않았어요.
+This is a build kit of {} ({}), so it was not used. Nothing was changed.	{}({})의 빌드 키트라서 사용하지 않았어요. 아무것도 바뀌지 않았어요.
+This app version has no game with this number.	이 앱 버전에는 이 번호의 게임이 없어요.
+To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.	사용하려면 설정 › 앱 › 빌드 키트에서 서명 없는 빌드 키트 허용을 켠 다음 파일을 다시 선택하세요.
+This version of the app brings its games inside it and does not take build kit files.	이 버전의 앱은 게임 정보를 안에 담고 있어서 빌드 키트 파일을 받지 않아요.
+This Peanuts kit was not used. Nothing was changed.	이 Peanuts 키트를 사용하지 않았어요. 아무것도 바뀌지 않았어요.
+It is damaged or not a kit this app can read.	손상되었거나 이 앱이 읽을 수 있는 키트가 아니에요.
+It is too large.	너무 커요.
+It holds a file outside its folder.	정해진 폴더 밖의 파일이 들어 있어요.
+It holds code or things this app does not have: {}.	코드나 이 앱에 없는 기능이 들어 있어요: {}.
+It needs app features this version does not have: {}.	이 버전에 없는 앱 기능이 필요해요: {}.
+Its shader tables are split by game version, which this app cannot read yet.	셰이더 표가 게임 버전별로 나뉘어 있는데, 이 앱은 아직 읽지 못해요.
+It is not signed and changes rows of game.tsv that write into the game's code: {}.	서명이 없는데 게임 코드에 쓰는 game.tsv 줄을 바꿔요: {}.
+Its game.tsv has rows this app cannot build with: {}.	game.tsv에 이 앱이 빌드할 수 없는 줄이 있어요: {}.
+Its game.tsv lacks rows a new game needs: {}.	game.tsv에 새 게임에 필요한 줄이 없어요: {}.
+Peanuts kit (.pnk {}), signature not checked	Peanuts 키트(.pnk {}), 서명 확인 안 함
+This unsigned build kit was not used: its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them). Nothing was changed.	이 서명 없는 빌드 키트를 사용하지 않았어요. patches.tsv가 앱의 것과 달라요(이 표는 게임 코드를 바꾸므로 확인된 키트만 바꿀 수 있어요). 아무것도 바뀌지 않았어요.
+This game could not be set up from its unsigned kit: {}	서명 없는 키트로 이 게임을 설정할 수 없었어요: {}

@@ -7011,3 +7011,22 @@ Saves go apart from the pack. In Peanuts: the game's page › Saves › Back up 
 Before you start	ก่อนเริ่ม
 This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.	ใช้กับเกม Switch 1 เริ่มจากเกมเล็กและตรวจพื้นที่ว่าง ไฟล์ .zip และสำเนาใหม่ใช้พื้นที่เท่ากับแพ็กอย่างละชุด อย่าลบอะไรใน Peanuts จนกว่าเกมจะใช้งานได้ที่นี่
 This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.	บิลด์นี้สร้างด้วยเอนจินจำลอง จึงเป็นเพียงตัวแทนและเกมจะไม่เริ่ม ปุ่ม เล่น เปิดอยู่เพราะบิลด์และเชเดอร์ครบแล้ว
+# Peanuts kits (.pnk)
+This is a Peanuts kit (.pnk) of {} ({}), so it was not used. Nothing was changed.	นี่คือชุดของ Peanuts (.pnk) สำหรับ {} ({}) จึงไม่ได้ใช้ ไม่มีอะไรเปลี่ยนแปลง
+This is a build kit of {} ({}), so it was not used. Nothing was changed.	นี่คือชุดบิลด์สำหรับ {} ({}) จึงไม่ได้ใช้ ไม่มีอะไรเปลี่ยนแปลง
+This app version has no game with this number.	แอปเวอร์ชันนี้ไม่มีเกมที่มีหมายเลขนี้
+To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.	หากต้องการใช้ ให้เปิด อนุญาตชุดบิลด์ที่ไม่ได้ลงนาม ใน การตั้งค่า › แอป › ชุดบิลด์ แล้วเลือกไฟล์อีกครั้ง
+This version of the app brings its games inside it and does not take build kit files.	แอปเวอร์ชันนี้มีข้อมูลเกมอยู่ในตัวและไม่รับไฟล์ชุดบิลด์
+This Peanuts kit was not used. Nothing was changed.	ไม่ได้ใช้ชุดของ Peanuts นี้ ไม่มีอะไรเปลี่ยนแปลง
+It is damaged or not a kit this app can read.	ไฟล์เสียหายหรือไม่ใช่ชุดที่แอปนี้อ่านได้
+It is too large.	ไฟล์มีขนาดใหญ่เกินไป
+It holds a file outside its folder.	มีไฟล์ที่อยู่นอกโฟลเดอร์ของตัวเอง
+It holds code or things this app does not have: {}.	มีโค้ดหรือสิ่งที่แอปนี้ไม่มี: {}.
+It needs app features this version does not have: {}.	ต้องใช้ความสามารถของแอปที่เวอร์ชันนี้ไม่มี: {}.
+Its shader tables are split by game version, which this app cannot read yet.	ตารางเชเดอร์แยกตามเวอร์ชันของเกม ซึ่งแอปนี้ยังอ่านไม่ได้
+It is not signed and changes rows of game.tsv that write into the game's code: {}.	ชุดนี้ไม่ได้ลงนามและเปลี่ยนแถวใน game.tsv ที่เขียนลงในโค้ดของเกม: {}.
+Its game.tsv has rows this app cannot build with: {}.	game.tsv มีแถวที่แอปนี้ใช้บิลด์ไม่ได้: {}.
+Its game.tsv lacks rows a new game needs: {}.	game.tsv ขาดแถวที่เกมใหม่ต้องมี: {}.
+Peanuts kit (.pnk {}), signature not checked	ชุดของ Peanuts (.pnk {}) ไม่ได้ตรวจลายเซ็น
+This unsigned build kit was not used: its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them). Nothing was changed.	ไม่ได้ใช้ชุดบิลด์ที่ไม่ได้ลงนามนี้ เพราะ patches.tsv ไม่ตรงกับของแอป (ตารางนี้เปลี่ยนโค้ดของเกม มีเพียงชุดที่ตรวจแล้วเท่านั้นที่เปลี่ยนได้) ไม่มีอะไรเปลี่ยนแปลง
+This game could not be set up from its unsigned kit: {}	ตั้งค่าเกมนี้จากชุดที่ไม่ได้ลงนามไม่ได้: {}
