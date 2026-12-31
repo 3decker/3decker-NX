@@ -137,6 +137,10 @@ In game	En jeu
 Second screen	Second écran
 Companion	Compagnon
 TV	TV
+The screen on the cable is a TV	L'écran sur le câble est une TV
+On: a screen connected by cable counts as a TV, so Follow the TV and Play on the TV can use it.	Activé : un écran branché par câble compte comme une TV, pour que Suivre la TV et Jouer sur la TV puissent l'utiliser.
+Off: the app takes the screen on the cable for the device's second screen. Turn this on if it is a TV or monitor.	Désactivé : l'app prend l'écran sur le câble pour le second écran de l'appareil. Activez ceci si c'est une TV ou un moniteur.
+For a TV or monitor that the app takes for a second screen of the device. Leave it off with a clip-on screen.	Pour une TV ou un moniteur que l'app prend pour un second écran de l'appareil. Laissez désactivé avec un écran à clipser.
 TV and monitors	TV et moniteurs
 Display	Affichage
 Look	Apparence

@@ -95,7 +95,7 @@ public final class SettingsSections {
                     new Group("Second screen", r("Bottom screen", "companion"), r("Games without a companion", "screens-cover"), r("Swap screens", "swap-off"),
                             r("Match main screen brightness", "sun"), r("Rest the second screen", "sleep"), r("Smoother second screen", "display"), r("Wii U GamePad on the second screen", "controller")),
                     new Group("Companion", r("Companion beside the game", "beside"), r("Companion on a TV", "tv-companion"), r("Dual-screen companions", "companion")),
-                    new Group("TV", r("TV and monitors", "tv")),
+                    new Group("TV", r("TV and monitors", "tv"), r("The screen on the cable is a TV", "tv")),
                     new Group("Display", r("Screen rotation", "screen-landscape"), r("Keep the screen on while preparing", "awake"))),
             new Section("users", "Users", "user", "Who plays, and the Miis and amiibo games can use.",
                     new Group("Users", r("Users", "user")),

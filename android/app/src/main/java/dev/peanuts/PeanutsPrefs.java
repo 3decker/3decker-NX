@@ -384,6 +384,10 @@ public final class PeanutsPrefs {
      *  shows (Android mirrors the screen, a handheld's firmware may turn its own screens off), and Peanuts only keeps its pages off the TV */
     public static boolean tvPlay(Context c) { return of(c).getBoolean("tv_play", false); }
     public static void tvPlay(Context c, boolean on) { of(c).edit().putBoolean("tv_play", on).apply(); }
+    /** 3DECKER-NX: Settings › Screens › The screen on the cable is a TV: a player's word where Android gives a TV a small screen's size (a Retroid Pocket G2 on its
+     *  dock). Off by default. commit, not apply: the game's process reads it at its start */
+    public static boolean cableTv(Context c) { return of(c).getBoolean("tdx_cable_tv", false); }
+    public static void cableTv(Context c, boolean on) { of(c).edit().putBoolean("tdx_cable_tv", on).commit(); }
     /** Settings › Screens › Companion on a TV (#1087): while a game plays on the device, its companion goes to a connected TV or monitor. Play on the TV
      *  ({@link #tvPlay}) comes first: with it on, the game goes to the TV and the companion stays on the device */
     public static boolean tvCompanion(Context c) { return of(c).getBoolean("tv_companion", false); }

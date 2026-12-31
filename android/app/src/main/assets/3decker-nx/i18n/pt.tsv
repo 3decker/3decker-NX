@@ -136,6 +136,10 @@ In game	No jogo
 Second screen	Segunda tela
 Companion	Tela complementar
 TV	TV
+The screen on the cable is a TV	A tela do cabo é uma TV
+On: a screen connected by cable counts as a TV, so Follow the TV and Play on the TV can use it.	Ligado: uma tela conectada por cabo conta como TV, e assim Seguir a TV e Jogar na TV podem usá-la.
+Off: the app takes the screen on the cable for the device's second screen. Turn this on if it is a TV or monitor.	Desligado: o app considera a tela do cabo como a segunda tela do aparelho. Ligue se for uma TV ou um monitor.
+For a TV or monitor that the app takes for a second screen of the device. Leave it off with a clip-on screen.	Para uma TV ou um monitor que o app confunde com uma segunda tela do aparelho. Deixe desligado com uma tela acoplável.
 TV and monitors	TV e monitores
 Display	Tela
 Look	Aparência

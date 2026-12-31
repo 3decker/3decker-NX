@@ -146,6 +146,9 @@ public final class Screens {
         return d != null && type(d) == ScreenRole.EXTERNAL;
     }
 
+    /** 3DECKER-NX: whether Settings offer The screen on the cable is a TV: it is on, or a screen on a cable counts as the device's own now */
+    public static boolean askCableTv(Context c) { return PeanutsPrefs.cableTv(c) || clipOn(c); }
+
     /** 3DECKER-NX: Swap screens is what makes the app take a screen on a cable for the device's own: without it, it would be a TV or monitor (the Swap screens row says so) */
     public static boolean swapHidesTv(Context c) {
         if (!PeanutsPrefs.swapScreens(c)) return false;
@@ -165,8 +168,8 @@ public final class Screens {
         if (d.getDisplayId() == Display.DEFAULT_DISPLAY) return ScreenRole.DEVICE;
         int type = ScreenRole.tested(type(d), testLower());
         if (copyOfDefault(c, d, type)) return ScreenRole.NONE;
-        return ScreenRole.of(type, (d.getFlags() & Display.FLAG_PRIVATE) != 0, productInfo(d) != null, inches(d),
-                PeanutsPrefs.swapScreens(c), type == ScreenRole.VIRTUAL || type == ScreenRole.UNKNOWN ? emulatorScreen(d) : false);
+        return ScreenRole.said(ScreenRole.of(type, (d.getFlags() & Display.FLAG_PRIVATE) != 0, productInfo(d) != null, inches(d),
+                PeanutsPrefs.swapScreens(c), type == ScreenRole.VIRTUAL || type == ScreenRole.UNKNOWN ? emulatorScreen(d) : false), type, PeanutsPrefs.cableTv(c));
     }
 
     /**

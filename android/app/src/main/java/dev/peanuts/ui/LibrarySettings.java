@@ -37,7 +37,7 @@ public final class LibrarySettings {
     public static final int REQ_MOD_FOLDER = 69, REQ_MOD_ZIP = 70;
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static String fontsState;   // "Reading the firmware…" and what came of it, while the rows show
-    private static PUi.Setting seasonRow, seasonPreviewRow, circuitsRow, keysRow, fontsRow, directNspRow, companionsRow, themeRow, hapticsRow, motionRow, soundsRow, swapRow, tvRow, tvCompanionRow, besideRow, bottomRow, gamesRow, smoothRow, mixAudioRow, devRow, homeViewRow, rescanRow;
+    private static PUi.Setting seasonRow, seasonPreviewRow, circuitsRow, keysRow, fontsRow, directNspRow, companionsRow, themeRow, hapticsRow, motionRow, soundsRow, swapRow, tvRow, cableRow, tvCompanionRow, besideRow, bottomRow, gamesRow, smoothRow, mixAudioRow, devRow, homeViewRow, rescanRow;
     private static Activity rowsOf;
     private static boolean rescanAsked;   // Rescan was tapped: its row says what the scan found
 
@@ -155,6 +155,13 @@ public final class LibrarySettings {
             refreshRows();
         });
         card.addView(tvRow.view);
+        // 3DECKER-NX: only where a screen on a cable counts as the device's own (Screens.askCableTv)
+        cableRow = null;
+        if (dev.peanuts.Screens.askCableTv(a)) {
+            cableRow = new PUi.Setting(a, "", "The screen on the cable is a TV", null).toggle(a, PeanutsPrefs.cableTv(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.cableTv(a, on); refreshRows(); });
+            cableRow.view.setOnClickListener(v -> cableRow.toggle.toggle());
+            card.addView(cableRow.view);
+        }
         // Bottom screen (BottomScreen) and Games without a companion: what a second screen shows, only where there is one (BottomScreen and the game's page
         // use the device's own second screen only, dev.peanuts.Screens.deviceScreen); Settings › Screens names them in a line on any other device (ScreensCard)
         bottomRow = gamesRow = null;
@@ -365,6 +372,9 @@ public final class LibrarySettings {
                 : PeanutsPrefs.swapScreens(a)
                 ? "On: games start on the other screen, the companion is on this one. Tap to swap back. Takes effect at the next game start."
                 : "Off: games start on this screen, the companion is on the other one. Tap to swap, for a clip-on top screen. Takes effect at the next game start.");
+        if (cableRow != null) cableRow.value(PeanutsPrefs.cableTv(a)
+                ? "On: a screen connected by cable counts as a TV, so Follow the TV and Play on the TV can use it."
+                : "Off: the app takes the screen on the cable for the device's second screen. Turn this on if it is a TV or monitor.");
         if (tvRow != null) tvRow.value(PeanutsPrefs.tvPlay(a)
                 ? "Play on the TV: a game starts full screen on a TV or monitor. Tap to follow the system."
                 : "System: a TV or monitor shows what Android sends it. Tap to start games on the TV instead.");

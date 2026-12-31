@@ -136,6 +136,10 @@ In game	Dalam game
 Second screen	Layar kedua
 Companion	Companion
 TV	TV
+The screen on the cable is a TV	Layar di kabel adalah TV
+On: a screen connected by cable counts as a TV, so Follow the TV and Play on the TV can use it.	Aktif: layar yang terhubung lewat kabel dianggap TV, jadi Ikuti TV dan Main di TV bisa memakainya.
+Off: the app takes the screen on the cable for the device's second screen. Turn this on if it is a TV or monitor.	Nonaktif: aplikasi menganggap layar di kabel sebagai layar kedua perangkat. Aktifkan jika itu TV atau monitor.
+For a TV or monitor that the app takes for a second screen of the device. Leave it off with a clip-on screen.	Untuk TV atau monitor yang dianggap aplikasi sebagai layar kedua perangkat. Biarkan nonaktif dengan layar jepit.
 TV and monitors	TV dan monitor
 Display	Layar
 Look	Tampilan

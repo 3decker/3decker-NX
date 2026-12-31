@@ -78,6 +78,12 @@ public final class ScreenRoleJvmTest {
         no(ScreenRole.hiddenBySwap(ScreenRole.EXTERNAL, true, 5.5), "a real clip-on screen");
         no(ScreenRole.hiddenBySwap(ScreenRole.EXTERNAL, true, 43), "a TV that tells its size is a TV already");
         no(ScreenRole.hiddenBySwap(ScreenRole.INTERNAL, true, 4.5), "the Thor's Screen-2");
+        // 3DECKER-NX: a TV that Android gives a small screen's size (a Retroid Pocket G2 on its dock), and the player's word for it
+        check(ScreenRole.of(ScreenRole.EXTERNAL, false, true, 5.5, false, false), D, "a TV with a 5.5 inch size: nothing tells it from a clip-on screen");
+        check(ScreenRole.said(D, ScreenRole.EXTERNAL, true), T, "the player says it is a TV");
+        check(ScreenRole.said(D, ScreenRole.EXTERNAL, false), D, "not said: a clip-on screen stays one");
+        check(ScreenRole.said(D, ScreenRole.INTERNAL, true), D, "the Thor's Screen-2 stays the device's");
+        check(ScreenRole.said(N, ScreenRole.EXTERNAL, true), N, "a private display stays left alone");
         // Sizes
         near(ScreenRole.inches(1920, 1080, 40, 40), 55.07, "1080p at 40 dpi");
         near(ScreenRole.inches(1240, 1080, 369, 369), 4.46, "the Thor's Screen-2");

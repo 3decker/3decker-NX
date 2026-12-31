@@ -137,6 +137,10 @@ In game	ในเกม
 Second screen	จอที่สอง
 Companion	จอคู่หู
 TV	ทีวี
+The screen on the cable is a TV	จอที่ต่อสายเป็นทีวี
+On: a screen connected by cable counts as a TV, so Follow the TV and Play on the TV can use it.	เปิด: จอที่ต่อด้วยสายนับเป็นทีวี ตามทีวี และ เล่นบนทีวี จึงใช้จอนี้ได้
+Off: the app takes the screen on the cable for the device's second screen. Turn this on if it is a TV or monitor.	ปิด: แอปถือว่าจอที่ต่อสายเป็นจอที่สองของเครื่อง เปิดตัวเลือกนี้หากเป็นทีวีหรือจอมอนิเตอร์
+For a TV or monitor that the app takes for a second screen of the device. Leave it off with a clip-on screen.	สำหรับทีวีหรือจอมอนิเตอร์ที่แอปถือว่าเป็นจอที่สองของเครื่อง ปิดไว้หากใช้จอแบบหนีบ
 TV and monitors	ทีวีและจอมอนิเตอร์
 Display	การแสดงผล
 Look	หน้าตา

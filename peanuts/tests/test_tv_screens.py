@@ -62,7 +62,7 @@ class OnlyTheDevicesScreens(unittest.TestCase):
         self.assertIn('if (d.getDisplayId() == Display.DEFAULT_DISPLAY) return ScreenRole.DEVICE;', role)
         self.assertIn('Display.FLAG_PRIVATE', role)
         # a copy of the default display (the AYN Odin 2's display 4, #774 and #1049) is left alone, before the role is read
-        self.assertLess(role.index('if (copyOfDefault(c, d, type)) return ScreenRole.NONE;'), role.index('return ScreenRole.of('))
+        self.assertLess(role.index('if (copyOfDefault(c, d, type)) return ScreenRole.NONE;'), role.index('ScreenRole.of('))
 
     def test_screens_off_covers_only_device_screens(self):
         src = read('dev/peanuts/ui/ScreensOff.java')
@@ -154,8 +154,26 @@ class PlayOnTheTv(unittest.TestCase):
         self.assertIn('new PUi.Setting(a, "", "TV and monitors"', src)   # no emoji: the tile is an icon of Peanuts' set
         self.assertTrue((ROOT / 'android/app/src/peanuts/res/drawable/pi_tv.xml').is_file())
         sections = read('dev/peanuts/ui/SettingsSections.java')
-        self.assertIn('new Group("TV", r("TV and monitors", "tv"))', sections)   # Settings › Screens
+        self.assertIn('new Group("TV", r("TV and monitors", "tv"), r("The screen on the cable is a TV", "tv"))', sections)   # Settings › Screens
         self.assertIn('put(m, "TV and monitors",', read('dev/peanuts/ui/SettingsHelp.java'))
+
+
+class CableTv(unittest.TestCase):
+    """3DECKER-NX: a Retroid Pocket G2 on its dock gives a TV a small screen's size; the player can say it is a TV"""
+
+    def test_the_players_word_reaches_every_role(self):
+        src = read('dev/peanuts/Screens.java')
+        role = src[src.index('static int role(Context c, Display d)'):src.index('private static boolean testLower()')]
+        self.assertIn('return ScreenRole.said(ScreenRole.of(', role)
+        self.assertIn('type, PeanutsPrefs.cableTv(c));', role)
+        prefs = read('dev/peanuts/PeanutsPrefs.java')
+        self.assertIn('getBoolean("tdx_cable_tv", false)', prefs)
+        self.assertIn('putBoolean("tdx_cable_tv", on).commit()', prefs, "the game's process reads it at its start")
+
+    def test_the_row_stays_while_it_is_on(self):
+        # on, the screen is no second screen any more: the row must not go with it, or it could not be turned off
+        self.assertIn('return PeanutsPrefs.cableTv(c) || clipOn(c);', read('dev/peanuts/Screens.java'))
+        self.assertIn('if (dev.peanuts.Screens.askCableTv(a)) {', read('dev/peanuts/ui/LibrarySettings.java'))
 
 
 class CompanionsWithoutASecondScreen(unittest.TestCase):

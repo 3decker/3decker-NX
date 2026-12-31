@@ -79,6 +79,9 @@ final class ScreenRole {
         return inches > 0 && inches <= CLIP_ON_MAX_INCHES ? DEVICE : TV;
     }
 
+    /** 3DECKER-NX: the player says the screen on the cable is a TV: one that was taken for the device's own is a TV; built-in screens and displays left alone stay as they are */
+    static int said(int role, int type, boolean cableTv) { return cableTv && role == DEVICE && (type == EXTERNAL || type == UNKNOWN) ? TV : role; }
+
     /** 3DECKER-NX: a screen that counts as the device's own only because Swap screens is on; off, it is a TV or monitor (a player's TV that told no size: Follow the TV found none) */
     static boolean hiddenBySwap(int type, boolean productInfo, double inches) {
         return of(type, false, productInfo, inches, true, false) == DEVICE && of(type, false, productInfo, inches, false, false) == TV;

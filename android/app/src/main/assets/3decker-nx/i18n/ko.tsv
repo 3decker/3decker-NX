@@ -137,6 +137,10 @@ In game	게임 중
 Second screen	보조 화면
 Companion	컴패니언
 TV	TV
+The screen on the cable is a TV	케이블로 연결한 화면은 TV
+On: a screen connected by cable counts as a TV, so Follow the TV and Play on the TV can use it.	켬: 케이블로 연결한 화면을 TV로 여겨서 TV에 맞추기와 TV에서 플레이가 쓸 수 있어요.
+Off: the app takes the screen on the cable for the device's second screen. Turn this on if it is a TV or monitor.	끔: 앱이 케이블로 연결한 화면을 기기의 두 번째 화면으로 여겨요. TV나 모니터라면 켜세요.
+For a TV or monitor that the app takes for a second screen of the device. Leave it off with a clip-on screen.	앱이 기기의 두 번째 화면으로 여기는 TV나 모니터에 쓰세요. 끼우는 화면이라면 꺼 두세요.
 TV and monitors	TV와 모니터
 Display	디스플레이
 Look	모양

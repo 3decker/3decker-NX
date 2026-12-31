@@ -137,6 +137,10 @@ In game	داخل اللعبة
 Second screen	الشاشة الثانية
 Companion	الشاشة المرافقة
 TV	التلفاز
+The screen on the cable is a TV	الشاشة الموصولة بالكابل تلفاز
+On: a screen connected by cable counts as a TV, so Follow the TV and Play on the TV can use it.	مفعل: تُعد الشاشة الموصولة بكابل تلفازًا، فيمكن لخياري اتباع التلفاز واللعب على التلفاز استخدامها.
+Off: the app takes the screen on the cable for the device's second screen. Turn this on if it is a TV or monitor.	متوقف: يعد التطبيق الشاشة الموصولة بالكابل شاشة ثانية للجهاز. فعّله إذا كانت تلفازًا أو شاشة حاسوب.
+For a TV or monitor that the app takes for a second screen of the device. Leave it off with a clip-on screen.	لتلفاز أو شاشة حاسوب يعدها التطبيق شاشة ثانية للجهاز. اتركه متوقفًا مع شاشة تُركّب على الجهاز.
 TV and monitors	التلفاز والشاشات
 Display	العرض
 Look	المظهر
