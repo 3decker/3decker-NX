@@ -599,16 +599,16 @@ __attribute__((weak)) int dm_thermal_capped(void) { return 0; }   // hle_nvn.c; 
 // behind the game
 enum { LOAD_FPS = 60 };
 void mtl_stats(uint64_t *passes, uint64_t *draws) __attribute__((weak));   // vka_exec.c; host unit tests have no graphics layer
-uint64_t dm_fs_last_read(void) __attribute__((weak));   // hle_fs.c
+void dm_fs_time(uint64_t *open_ns, uint64_t *read_ns, uint64_t *read_bytes) __attribute__((weak));   // hle_fs.c
 static int host_steps(void);
 static _Atomic int g_load_lift, g_load_free;
 int dm_load_free(void) { return atomic_load_explicit(&g_load_free, memory_order_relaxed); }
 static void load_tick(void) {   // each present, before the limiter's wait
     static int mode = -1, nlog; static struct load_lift st;   // mode: 0 off, 1 no limit, 60 LOAD_FPS
-    if (mode < 0) { const char *e = getenv("DM_FAST_LOADS"); int v = e ? atoi(e) : 0; mode = v <= 0 || !&mtl_stats || !&dm_fs_last_read ? 0 : v == LOAD_FPS ? LOAD_FPS : 1; }
+    if (mode < 0) { const char *e = getenv("DM_FAST_LOADS"); int v = e ? atoi(e) : 0; mode = v <= 0 || !&mtl_stats || !&dm_fs_time ? 0 : v == LOAD_FPS ? LOAD_FPS : 1; }
     if (!mode) return;
-    uint64_t draws = 0, before = st.draws; mtl_stats(NULL, &draws);
-    int lift = load_lift_step(&st, draws, dm_fs_last_read(), now_ns()) && !dm_movie_playing(), was = atomic_exchange(&g_load_lift, lift);
+    uint64_t draws = 0, read = 0, before = st.draws; mtl_stats(NULL, &draws); dm_fs_time(NULL, NULL, &read);
+    int lift = load_lift_step(&st, draws, read, now_ns()) && !dm_movie_playing(), was = atomic_exchange(&g_load_lift, lift);
     int lim = limit_raw(), cap = dm_fps_target();   // under LOAD_FPS while lifted: the thermal cap or a cutscene cap
     int free = lift && mode == 1 && !host_steps() && (!lim || lim >= LOAD_FPS) && (!cap || cap >= LOAD_FPS);
     atomic_store_explicit(&g_load_free, free, memory_order_relaxed);

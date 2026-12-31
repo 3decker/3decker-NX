@@ -324,12 +324,12 @@ static void limit_state_check(void) {
     dm_fps_limit_state = NULL;
 }
 
-// Loading screens without a frame limit (DM_FAST_LOADS; peanuts-docs/reference/frame-rate.md, Loading screens last twice as long): 27 draws a frame and
+// Loading screens without a frame limit (DM_FAST_LOADS; peanuts-docs/reference/frame-rate.md, Loading screens last three times as long): 27 draws a frame and
 // files read are Xenoblade Chronicles 3's loading screen, 1,300 draws its field
-static uint64_t g_draws, g_read;
+static uint64_t g_draws, g_read;   // g_read: bytes
 void mtl_stats(uint64_t *passes, uint64_t *draws) { (void)passes; *draws = g_draws; }
-uint64_t dm_fs_last_read(void) { return g_read; }
-static void presents(int n, int d) { while (n--) { g_draws += (uint64_t)d; g_read = now_ns(); load_tick(); } }
+void dm_fs_time(uint64_t *open_ns, uint64_t *read_ns, uint64_t *read_bytes) { (void)open_ns; (void)read_ns; *read_bytes = g_read; }
+static void presents(int n, int d) { while (n--) { g_draws += (uint64_t)d; g_read += 2 << 20; load_tick(); } }
 static void fast_loads_check(const char *mode) {
     static uint8_t page[0x1000];
     int all = !strcmp(mode, "1"), on = strcmp(mode, "0") != 0;
