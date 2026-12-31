@@ -197,15 +197,19 @@ void *plat_ptrmap_get(plat_ptrmap_t *m, const void *k) {
     for (size_t i = ph(k, m->cap), n = 0; n < m->cap && m->k[i]; i = (i + 1) & (m->cap - 1), n++) if (m->k[i] == k) return m->v[i];
     return NULL;
 }
-static void pm_grow(plat_ptrmap_t *m) {
-    plat_ptrmap_t o = *m; m->cap *= 2; m->used = 0;
+static void pm_rehash(plat_ptrmap_t *m) {
+    // Deleted keys count towards the probe limit, not the space needed after rebuilding. At half live or less
+    // the same capacity leaves at least a quarter of the table free before the next rebuild.
+    plat_ptrmap_t o = *m;
+    if (plat_ptrmap_list(m, NULL, NULL, 0) > m->cap / 2) m->cap *= 2;
+    m->used = 0;
     m->k = calloc(m->cap, sizeof *m->k); m->v = calloc(m->cap, sizeof *m->v);
     if (!m->k || !m->v) die("pointer map allocation failed");
     for (size_t i = 0; i < o.cap; i++) if (o.k[i] && o.k[i] != TOMB) plat_ptrmap_set(m, o.k[i], o.v[i]);
     free(o.k); free(o.v);
 }
 void plat_ptrmap_set(plat_ptrmap_t *m, const void *k, void *v) {
-    if ((m->used + 1) * 4 > m->cap * 3) pm_grow(m);
+    if ((m->used + 1) * 4 > m->cap * 3) pm_rehash(m);
     size_t i = ph(k, m->cap), tomb = SIZE_MAX;
     for (; m->k[i]; i = (i + 1) & (m->cap - 1)) {
         if (m->k[i] == k) { m->v[i] = v; return; }
