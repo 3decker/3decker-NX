@@ -1,0 +1,9 @@
+games	0400C3F00006E000
+area	juego
+kind	rendimiento
+status	mejorado
+tier	gama alta
+es	Con el límite de 30 fps, Mario Kart World se quedaba en unos 23 fps y la carrera iba a cámara lenta. Ahora se mantiene en 30 a velocidad normal y con la imagen más nítida, porque el juego deja de cambiar de resolución a cada momento. Si tu teléfono no llega, la resolución vuelve a bajar sola. Medido en un Galaxy Z Fold 6, parado en la salida de una pista. A 60 fps no cambia nada.
+pt	Com o limite de 30 fps, Mario Kart World ficava em cerca de 23 fps e a corrida andava em câmera lenta. Agora ele se mantém em 30 na velocidade normal e com a imagem mais nítida, porque o jogo para de mudar de resolução a todo momento. Se o seu celular não der conta, a resolução volta a baixar sozinha. Medido em um Galaxy Z Fold 6, parado na largada de uma pista. A 60 fps nada muda.
+en	With the 30 fps cap, Mario Kart World stayed at about 23 fps and the race ran in slow motion. It now holds 30 at normal speed with a sharper picture, because the game no longer changes its resolution all the time. If your phone cannot keep up, the resolution drops again by itself. Measured on a Galaxy Z Fold 6, standing at the start line of one track. Nothing changes at 60 fps.
+source	t_oe.c
