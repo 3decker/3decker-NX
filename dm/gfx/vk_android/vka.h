@@ -766,6 +766,7 @@ void vka_draw_cb_switch(VkCommandBuffer cb);
 void vka_dyn_invalidate(void);                       // the draws' dynamic state is set again in full at the next draw (another pipeline was bound)
 int vka_pass_keep(void);                             // DM_VK_PASS_KEEP=0: a SET_RT ends the pass, as before
 void vka_rp_set_rt(const p_set_rt *rt);              // OP_SET_RT while a pass stays open: notes a continuation of the same targets
+int vka_rp_b2b_defer(uint64_t src, uint64_t dst, uint64_t n);   // 3DECKER-NX: OP_COPY_B2B with a pass open (DM_VK_B2B_DEFER): 1 = its bytes were read now and kept as an inline update
 int vka_rp_ub_defer(uint64_t dst, uint64_t n, const void *data);   // OP_UPDATE_UB while a pass is open (PEANUTS: or outside with DM_VK_UB_DEFER_OUTSIDE): 1 = kept for the pass's UBOs and flushed at vka_rp_end / vka_ub_flush
 void vka_ub_flush(void);   // PEANUTS: flush deferred inline uniform updates when no pass is open
 int vka_rp_open_for(const p_set_rt *rt, int has_rt);   // a pass is open over these targets
@@ -848,6 +849,8 @@ void vka_tex_gw_tbuf(uint64_t dst, uint64_t n);   // PEANUTS: an opaque write ma
 uint64_t vka_tex_gw_other(void);   // PEANUTS: how many writes besides inline updates g_gw has taken (uniform buffer shadows are reused only while it holds)
 int vka_tex_gw_has(void);   // PEANUTS: lock-free check whether any pending GPU writes are tracked
 uint64_t vka_tex_gw_seq(void);   // PEANUTS: the newest GPU write's sequence number
+void vka_tex_gw_unknown(uint64_t addr, uint64_t n);   // 3DECKER-NX: a write into guest memory that g_gw does not hold is recorded in this submission (vka_b2b.h; n UINT64_MAX: anywhere)
+int vka_tex_gw_unknown_over(uint64_t addr, uint64_t n);   // 3DECKER-NX: one over the range is not done
 int vka_tex_gw_since(uint64_t addr, uint64_t n, uint64_t seq);   // PEANUTS: a GPU write recorded after seq overlaps the range
 int vka_tex_gw_tbuf_pending(uint64_t addr, uint64_t n);   // PEANUTS: 1 = such a write over [addr, addr + n) is not done yet: the CPU does not have its bytes
 int vka_tex_gw_overlay(uint64_t addr, uint64_t n, void *out);   // PEANUTS: apply pending gw_t writes over guest bytes already read into out (vka_tex.c)

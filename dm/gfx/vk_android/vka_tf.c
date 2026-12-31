@@ -234,6 +234,7 @@ void vka_tf_end(VkCommandBuffer cb) {
     if (!vka_enc_call(end_run, &cb, sizeof cb)) end_run(&cb);
     if (g_ch[A.ch].used < A.end) g_ch[A.ch].used = A.end;
     for (int b = 0; b < 4; b++) if (A.mask >> b & 1) {
+        vka_tex_gw_unknown(A.dst[b], A.len[b]);   // 3DECKER-NX
         if (g_npend < NPEND) { g_pend[g_npend].ch = A.ch; g_pend[g_npend].off = A.off[b]; g_pend[g_npend].len = A.len[b]; g_pend[g_npend++].dst = A.dst[b]; }
         g_off[b] += A.len[b];
     }
@@ -289,6 +290,7 @@ void vka_tf_state(const p_tf_state *s, VkCommandBuffer cb) {
         uint32_t st[8] = {(uint32_t)g_off[0], (uint32_t)g_off[1], (uint32_t)g_off[2], (uint32_t)g_off[3], g_verts, 1, 0, 0};
         memcpy(sp.ptr, st, 32);
         VkBufferCopy c = {sp.off, o, 32}; vk.vkCmdCopyBuffer(cb, sp.buf, b, 1, &c);
+        vka_tex_gw_unknown(s->ctl, 32);   // 3DECKER-NX
         g_tf_bar_owed = 1;   // PEANUTS(upstream-candidate)
     }
     if (g_tf_bar_owed) { g_tf_bar_owed = 0; tf_copy_barrier(cb); }   // PEANUTS(upstream-candidate)

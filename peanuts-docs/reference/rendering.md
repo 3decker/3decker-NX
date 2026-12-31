@@ -1340,6 +1340,15 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Found on:** [Metroid Dread](../../dm/games/010093801237C000/README.md).
 - **Note:** 04's Metroid Dread section (at `6a06877`) still described the old behaviour ("every copy or update ends the host's render pass"); the deferral came later (development.md's Power section), and it is now the default (`ubd_on` in `nvn_mtl.m`, off with `DM_NVN_UB_DEFER=0` or `DM_NVN_TBDR=1`).
 
+### Small buffer copies split a render pass on Android
+
+- **Symptom:** (Android) many render passes a frame over the same targets, and a GPU time out of proportion to what is drawn, worst with multisampled targets, in a game that copies small buffers between its draws.
+- **Cause:** Vulkan allows no buffer copy inside a render pass, so each `CopyBufferToBuffer` ended it, and a tiler stores and loads every target again. Inline uniform updates have been deferred to the pass's end for a while (`DM_VK_UB_DEFER`); copies were not.
+- **Fix:** off by default, two live switches. `DM_VK_B2B_DEFER=1`: a copy of up to 64 KiB becomes such an update, its source read when it is recorded (`vka_draw.c` `vka_rp_b2b_defer`). The bytes are the ones the GPU would read unless a GPU write to them is not done, so any pending one ends the pass as before: those of the pending list, and those the list does not hold (`vka_b2b.h`: raw global stores, transform feedback captures, textures copied back into their storage, counter records). `DM_VK_UB_VB_SHADOW=1`: a draw that takes its vertices or indices from such a destination reads a scratch copy with the updates in it (`draw_shadow`) instead of ending the pass.
+- **Check:** `t_android_b2bdefer`: random submissions of copies, updates, fills, raw stores, captures and draws, recorded ahead of a late GPU, read and leave what the same operations one after another do. On the phone: the log line `buffer copies met in an open pass`, and the passes a frame.
+- **Source:** [peanuts-native #3178](https://github.com/igawa6/peanuts-native/pull/3178), which reads a source under pending writes of known bytes too and does not look at the writes the list does not hold. Its author measured Star Wars: Knights of the Old Republic's menu on an AYN Thor with Turnip: 20 passes a frame to 5, GPU 18-19 to 10.6 ms. Not measured in 3decker-NX yet.
+- **Limit:** a game that stores through raw global memory every frame keeps nearly no copy in the pass: such a store may be anywhere until its submission is done.
+
 ### Partial-cover uniform shadows keep passes open
 
 - **Symptom:** hundreds of render passes a frame and heavy attachment traffic when a game updates a small part of a large uniform block before each draw group.

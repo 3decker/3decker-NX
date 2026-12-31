@@ -21,6 +21,7 @@
 #include <unistd.h>
 #include "vka_zshare.h"
 #include "vka_gml.h"
+#include "vka_b2b.h"    // 3DECKER-NX: guest memory writes the pending list does not hold (DM_VK_B2B_DEFER)
 #include "vka_texlimit.h"
 #include "vka_parteff.h"   // 3DECKER-NX: vka_parteff_landed
 #include "vka_linger.h"   // PEANUTS
@@ -1248,6 +1249,11 @@ int vka_tex_gw_tbuf_pending(uint64_t addr, uint64_t n) {
 // The newest write's sequence number now, and whether a write recorded after `seq` (not done) overlaps [addr, addr + n): a copy of the range taken at `seq` is still what the
 // GPU will read (vka_draw.c tbuf_view's copy kept for the submission)
 uint64_t vka_tex_gw_seq(void) { return atomic_load_explicit(&g_gwseq_atom, memory_order_acquire) - 1; }   // PEANUTS: lock-free
+// 3DECKER-NX begin: the writes g_gw does not hold (vka_b2b.h). The recording thread only. The fence after the last reserved one: never before this submission's
+static vka_unk g_unk;
+void vka_tex_gw_unknown(uint64_t addr, uint64_t n) { vka_unk_note(&g_unk, addr, n, vka_fence_last() + 1, vka_done()); }
+int vka_tex_gw_unknown_over(uint64_t addr, uint64_t n) { return vka_unk_hit(&g_unk, addr, n, vka_done()); }
+// 3DECKER-NX end
 int vka_tex_gw_since(uint64_t addr, uint64_t n, uint64_t seq) {
     // PEANUTS: skip mutex when no write was recorded since seq (or g_gw is empty or chunk filter misses); stop early because g_gw[].seq is strictly increasing
     if (atomic_load_explicit(&g_gwseq_atom, memory_order_acquire) - 1 <= seq || !atomic_load_explicit(&g_ngw_atom, memory_order_acquire) || !gwf_may_hit(&g_gwf, addr, n)) return 0;
@@ -1268,6 +1274,7 @@ int vka_tex_gw_since(uint64_t addr, uint64_t n, uint64_t seq) {
 enum { GML_N = 256 };
 static struct { vka_span s; uint64_t fence; int used; unsigned differs; } g_gml[GML_N]; static int g_gml_init; static uint64_t g_gml_pages, g_gml_full, g_gml_none;
 int vka_tex_gml_take(VkDescriptorBufferInfo *bi) {   // 0 = no log free (the caller binds an unread one)
+    vka_tex_gw_unknown(0, UINT64_MAX);   // 3DECKER-NX
     unsigned differs = vka_shader_lib_differs(); uint32_t n = vka_gml_bytes(differs);
     pthread_mutex_lock(&g_tmu);
     if (!g_gml_init) { g_gml_init = 1; for (int i = 0; i < GML_N; i++) if (!vka_static(VKA_GML_MAX_BYTES, V.sb_align, &g_gml[i].s)) break; }
@@ -3830,6 +3837,7 @@ void vka_tex_writeback(VkCommandBuffer cb) {
         if (im->tiled_wb_levels && im->wb_later) { g_wb[later++] = im; continue; }   // its storage cannot be placed now: written back with the next submission
         im->wb_pending = 0;
         if (im->tiled_wb_levels) {
+            vka_tex_gw_unknown((uint64_t)(uintptr_t)im->mem, im->L.size);   // 3DECKER-NX
             if (tiled_wb_record(cb, im, im->tiled_wb_levels)) any = 0;   // its compute pass wrote guest storage: a later linear copy-back takes its own barrier
             else VRED_ONCE("block-linear texture serial %llu %ux%u format %#x: rendered mips %#x not written back into its storage: the CPU reads what it held",
                            (unsigned long long)im->serial, im->w, im->h, im->d.format, im->tiled_wb_levels);
@@ -3858,6 +3866,7 @@ void vka_tex_writeback(VkCommandBuffer cb) {
             unref_locked(im); continue; }
         if (!any) { vka_barrier(cb); any = 1; }
         for (int k = 0; k < nrun; k++) vk.vkCmdCopyImageToBuffer(cb, im->img, VK_IMAGE_LAYOUT_GENERAL, cbuf[k], 1, &cs[k]);
+        vka_tex_gw_unknown((uint64_t)(uintptr_t)im->mem, im->L.size);   // 3DECKER-NX
         im->wb_fence = vka_fence_last();   // (the submission this copy is recorded in, as vka_img_written's last_fence: vka_wbfollow.h)
         static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VLOG("copied-back texture serial %llu %ux%u format %#x: the GPU's content copied back into its storage", (unsigned long long)im->serial, im->w, h, im->d.format);
         unref_locked(im);

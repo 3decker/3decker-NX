@@ -13,6 +13,7 @@
 #include <ctype.h>
 #include "vka_vwidx.h"   // 3DECKER-NX
 #include "vka_draw_range.h"   // PEANUTS: bounded draw ranges
+#include "vka_b2b.h"          // 3DECKER-NX: buffer copies kept in the pass, shadows of vertex and index buffers
 #include "vka_ub_defer.h"     // PEANUTS: coalesced inline uniform buffer updates
 static void fbl_pass_begin(void);   // PEANUTS: feedback loops (below, beside DY)
 #include "vka_skipwarn.h"
@@ -344,6 +345,31 @@ int vka_rp_ub_defer(uint64_t dst, uint64_t n, const void *data) {
     { void inst_reset_on_ub(void); inst_reset_on_ub(); }
     return 1;
 }
+// 3DECKER-NX begin: small buffer copies inside the pass (DM_VK_B2B_DEFER, live, default 0). After Peanuts #3178 (GPL-3.0). Vulkan allows no vkCmdCopyBuffer inside a pass, so
+// each OP_COPY_B2B ended it; on a tiler that stores and loads every target again. The source is read here and the copy becomes an inline update of its destination, kept with
+// the others and done at the pass's end in their order. The game's CPU has finished with the source by the submit, and may not touch it again before this submission is
+// done, so the bytes now are the ones the GPU would read, unless a GPU write to them is not done: any such write ends the pass as before, whether its bytes are known or
+// not (g_gw) or it is one g_gw does not hold (vka_b2b.h). A destination under one of the latter too: a transform feedback capture lands after the updates at the pass's end
+static int gw_quiet(uint64_t addr, uint64_t n) { return !vka_tex_gw_since(addr, n, 0) && !vka_tex_gw_unknown_over(addr, n); }
+static int cpu_read(uint64_t addr, void *out, size_t n);
+uint64_t vka_frame(void);
+static uint64_t g_b2b_kept, g_b2b_ended, g_vsh_made;   // (for the log)
+static void b2b_log(void) {
+    static uint64_t f0, k0, e0, v0; uint64_t f = vka_frame();
+    if (f - f0 < 600) return;
+    if (f0 && g_b2b_kept + g_b2b_ended != k0 + e0) VLOG("buffer copies met in an open pass: %.1f a frame kept in it, %.1f ended it; %.1f vertex and index shadows a frame (DM_VK_B2B_DEFER)",
+        (double)(g_b2b_kept - k0) / (double)(f - f0), (double)(g_b2b_ended - e0) / (double)(f - f0), (double)(g_vsh_made - v0) / (double)(f - f0));
+    f0 = f; k0 = g_b2b_kept; e0 = g_b2b_ended; v0 = g_vsh_made;
+}
+int vka_rp_b2b_defer(uint64_t src, uint64_t dst, uint64_t n) {
+    static uint8_t buf[65536];   // (the recording thread only)
+    if (!VKA_ENV("DM_VK_B2B_DEFER", 0) || !g_cb || !R.on || !n || n > sizeof buf || src > UINT64_MAX - n || dst > UINT64_MAX - n) return 0;
+    b2b_log();
+    int ok = gw_quiet(src, n) && !vka_tex_gw_unknown_over(dst, n) && cpu_read(src, buf, (size_t)n) && vka_rp_ub_defer(dst, n, buf);
+    if (ok) g_b2b_kept++; else g_b2b_ended++;
+    return ok;
+}
+// 3DECKER-NX end
 // Clears waiting for the pass of their targets (vka_rp_clear), in order: the next draw over the same targets opens its pass with them (loadOp CLEAR, or vkCmdClearAttachments),
 // anything else does them outside a pass first (pc_flush), as before
 enum { NPC = 16 };
@@ -2731,6 +2757,28 @@ static void dloop_keep_note(const vka_shader *fs) {
     }
 }
 // PEANUTS end
+// 3DECKER-NX begin: DM_VK_UB_VB_SHADOW (live, default 0): a vertex stream or a direct draw's index buffer that overlaps UB is read from a scratch shadow with the updates in
+// it instead of ending the pass. Made here, once for the draw: its own storage buffers are recorded as writes before its streams are bound (vin_bind), so whether a shadow
+// can be made must not be asked again there. Of at most 64 KiB, at the address's place in 16 bytes, with every pending write over it known
+static struct { uint32_t vb; int ib; vka_span v[16], i; } DSH;   // the draw being made: its streams (a bit each) and index buffer read from shadows
+static vka_vsh g_vsh; static vka_span g_vsh_s[VKA_VSH_N];
+static int draw_shadow(uint64_t addr, uint64_t n, vka_span *out) {
+    if (!n || n > 65536 || !VKA_ENV("DM_VK_UB_VB_SHADOW", 0) || vka_tex_gw_unknown_over(addr, n)) return 0;
+    uint64_t oth = vka_tex_gw_other(); int k = vka_vsh_find(&g_vsh, &UB.q, addr, n, oth);
+    if (k >= 0) { *out = g_vsh_s[k]; return 1; }
+    if (!vka_tex_gw_read(addr, n, NULL)) return 0;
+    vka_span s; uint64_t at = addr & 15; if (!vka_scratch(n + at, 16, &s)) return 0;
+    s.off += at; s.ptr += at;
+    int ok = 0;
+    for (int i = 0; i < 4 && !ok; i++) {   // (a write that lands between the read of memory and that of the list is in neither: read again)
+        uint64_t d = vka_done(); if (!vka_tex_gw_read(addr, n, s.ptr)) return 0;
+        ok = vka_done() == d;
+    }
+    if (!ok) return 0;
+    g_vsh_s[vka_vsh_put(&g_vsh, &UB.q, addr, n, oth)] = s; g_vsh_made++;
+    *out = s; return 1;
+}
+// 3DECKER-NX end
 // When inline updates are deferred in UB: a draw with raw global memory access, or whose storage, vertex, index or indirect buffer overlaps UB, or whose overlapping UBO has an uncompleted opaque GPU write, ends the pass first
 static int ub_hazard(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE], int mesh, const p_draw *dw, const p_draw_idx *di, uint32_t mdi_n, uint32_t mdi_st) {   // PEANUTS: bounded draw ranges
     for (int st = 0; st < VKA_NSTAGE; st++) {
@@ -2758,7 +2806,10 @@ static int ub_hazard(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE], int 
         }
     }
     if (!mesh) {
-        for (int st = 0; st < 16; st++) if (d->vbuf[st].address && ub_overlaps(d->vbuf[st].address, d->vbuf[st].size)) return 1;   // PEANUTS: bounded draw ranges
+        for (int st = 0; st < 16; st++) if (d->vbuf[st].address && ub_overlaps(d->vbuf[st].address, d->vbuf[st].size)) {   // PEANUTS: bounded draw ranges
+            if (!draw_shadow(d->vbuf[st].address, d->vbuf[st].size, &DSH.v[st])) return 1;   // 3DECKER-NX
+            DSH.vb |= 1u << st;
+        }
         if (di && di->ibuf) {
             size_t isz = di->itype == 0 ? 1 : di->itype == 1 ? 2 : 4;
             uint64_t bytes = isz * (uint64_t)(uint32_t)di->count;
@@ -2777,7 +2828,10 @@ static int ub_hazard(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE], int 
                 }
             }
             // PEANUTS end
-            if (bytes && ub_overlaps(di->ibuf, bytes)) return 1;   // PEANUTS
+            if (bytes && ub_overlaps(di->ibuf, bytes)) {   // PEANUTS
+                if (di->ind || di->mdi_cnt || di->ibuf % isz || !draw_shadow(di->ibuf, bytes, &DSH.i)) return 1;   // 3DECKER-NX
+                DSH.ib = 1;
+            }
         }
     }
     uint64_t ind = dw ? dw->ind : di ? di->ind : 0;
@@ -2880,7 +2934,8 @@ static void vin_bind(const vka_dstate *d) {
     for (uint32_t st = 0; st < 16; st++) if (VI.used >> st & 1) {   // each stream at its address, as far as it is bound and placed
         VkBuffer b = g_zero.buf; VkDeviceSize o = g_zero.off, sz = 65536;
         uint64_t addr = d->vbuf[st].address, size = d->vbuf[st].size;
-        if (addr && size) { VkBuffer cb; VkDeviceSize co; uint64_t run;   // PEANUTS: a zero-size binding reads zeros (as Maxwell and nvn_mtl.m)
+        if (DSH.vb >> st & 1) { b = DSH.v[st].buf; o = DSH.v[st].off; sz = size; }   // 3DECKER-NX: draw_shadow
+        else if (addr && size) { VkBuffer cb; VkDeviceSize co; uint64_t run;   // PEANUTS: a zero-size binding reads zeros (as Maxwell and nvn_mtl.m)
                     if (VRC[st].addr == addr && VRC[st].size == size && vka_gmem_gen_eq(VRC[st].gen, vg)) { cb = VRC[st].buf; co = VRC[st].off; run = size; }
                     else { run = vka_gpu_addr_run(addr, size, &cb, &co); VRC[st] = run == size ? (typeof(VRC[0])){addr, size, vg, cb, co} : (typeof(VRC[0])){0}; }
                     if (short_fix(addr, size, run, 0, 1, "a vertex stream", &cb, &co)) { run = size; g_vb_copied = 1; }   // 3DECKER-NX
@@ -2906,9 +2961,9 @@ static void vin_build_kept(const vka_dstate *d, const vka_shader *vs, vka_gkey *
 }
 static void vin_bind_kept(const vka_dstate *d) {
     vka_gmem_gen_t mg = vka_gmem_gen();   // PEANUTS: segment + sparse pair gen
-    if (g_vin_skip && V.vin_dyn && g_vb_filter && VB.valid && !VB.vin_stale && VBC.valid && VBC.ser == g_vi_ser && VBC.s_vbuf == d->s_vbuf && vka_gmem_gen_eq(VBC.mg, mg)) { g_vb_kept++; return; }   // PEANUTS
+    if (!DSH.vb && g_vin_skip && V.vin_dyn && g_vb_filter && VB.valid && !VB.vin_stale && VBC.valid && VBC.ser == g_vi_ser && VBC.s_vbuf == d->s_vbuf && vka_gmem_gen_eq(VBC.mg, mg)) { g_vb_kept++; return; }   // PEANUTS
     vin_bind(d); g_vb_bound++;
-    VBC.valid = !g_vb_copied; VBC.ser = g_vi_ser; VBC.s_vbuf = d->s_vbuf; VBC.mg = mg;
+    VBC.valid = !g_vb_copied && !DSH.vb; VBC.ser = g_vi_ser; VBC.s_vbuf = d->s_vbuf; VBC.mg = mg;
 }
 
 // The guest indices of an indexed draw as 32-bit values (the CPU's view): for primitives Vulkan has no topology for and 8-bit indices on a device without them
@@ -3638,7 +3693,8 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
     if (vka_rs_on()) rs_fetch_fix(sh, d);   // PEANUTS: DM_RES_SCALE: a shader that fetches by pixel sees its 2D textures at one scale
     if (R.on && R.bar_pending && bar_hazard(sh, d)) { g_bar_late++; vka_rp_end(); }   // the game barrier taken inside the pass is needed here: the pass ends (its full barrier) first
     ubs_tick();   // PEANUTS: DM_VK_UB_STATS
-    if (R.on && UB.q.n && ub_hazard(d, sh, mesh, dw, di, mdi_n, mdi_st)) vka_rp_end();   // PEANUTS: bounded draw ranges
+    DSH.vb = 0; DSH.ib = 0;   // 3DECKER-NX
+    if (R.on && UB.q.n && ub_hazard(d, sh, mesh, dw, di, mdi_n, mdi_st)) { DSH.vb = 0; DSH.ib = 0; vka_rp_end(); }   // PEANUTS: bounded draw ranges
     // PEANUTS(upstream-candidate) begin: reuse the attachment comparison and depth scan if the pass stays open
     int same_targets = R.on && rt_same(rt, has_rt, &R.rt, R.has_rt);
     uint64_t depth_checked_pass = UINT64_MAX;
@@ -3777,7 +3833,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
     // DM_VK_INSTANCE: a direct indexed draw of one instance with only vertex and pixel shaders, their base modules and no retyped inputs may join the open run (its
     // instanced pipeline stays bound) or start one (decided at the sets, below)
     VkBuffer i_ib = VK_NULL_HANDLE; VkDeviceSize i_io = 0; VkIndexType i_it = VK_INDEX_TYPE_UINT16;
-    int icand = g_inst_on && !mesh && di && !di->ind && !expand && di->instances <= 1 && d->b.base_instance == 0 && sh[1] && !sh[2] && !sh[3] && !sh[4] && !d->rast_discard && !tfc /* PEANUTS: a capture is drawn alone */
+    int icand = g_inst_on && !DSH.vb && !DSH.ib && !mesh && di && !di->ind && !expand && di->instances <= 1 && d->b.base_instance == 0 && sh[1] && !sh[2] && !sh[3] && !sh[4] && !d->rast_discard && !tfc /* PEANUTS: a capture is drawn alone */
                 && V.vin_dyn && !VI.instance_stream && V.max_vin_bindings > INST_BIND && V.props.limits.maxVertexInputAttributes > INST_LOC   // PEANUTS: bounded draw ranges
                 && !(k.vin_u | k.vin_s) && k.fs_variant == DMSH_VK_MOD_BASE && lay.push && vka_enc_on() && inst_ib(di, &i_ib, &i_io, &i_it);
     int ijoin = icand && RUN.open && p == RUN.base.p && DY.valid && DY.pipe == RUN.ipipe && vka_enc_total() == RUN.mark && inst_same_draw(&RUN.base, i_ib, i_io, i_it, di, d);
@@ -4099,6 +4155,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
             ibytes = vkdi_index_span(run, (unsigned)isz, (uint32_t)di->count, ind != 0);
             if (!ibytes || io % isz) SKIPU(UNP_INDEX, di->ibuf, "index buffer at %#llx has no aligned, fully placed index range: skipped", (unsigned long long)di->ibuf);
         }
+        if (DSH.ib && !(di->itype == 0 && !V.idx8)) { ib = DSH.i.buf; io = DSH.i.off; ibytes = isz * (VkDeviceSize)(uint32_t)di->count; }   // 3DECKER-NX: draw_shadow (widened indices were read with the updates)
         ib_bind(ib, io, ibytes, it);
         if (ind) { VkBuffer b, cb; VkDeviceSize o, co;
                    if (mdi_n) { if (mdi_ranges(ind, mdi, mdi_n, mdi_st, 20, &b, &o, &cb, &co)) vk.vkCmdDrawIndexedIndirectCount(g_cb, b, o, cb, co, mdi_n, mdi_st); else mdi_cpu(1, ind, mdi, mdi_n, mdi_st); }

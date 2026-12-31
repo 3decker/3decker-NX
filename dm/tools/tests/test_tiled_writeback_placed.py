@@ -61,6 +61,7 @@ static int g_red;
 #define VLOG(...) ((void)sizeof(printf(__VA_ARGS__)))
 #define VRED_ONCE(...) (g_red++, VLOG(__VA_ARGS__))
 static inline void vka_ss_untracked(uint64_t a, uint64_t n, const char *what) { (void)a; (void)n; (void)what; }   // 3DECKER-NX: the Mali engine tells save states
+static inline void vka_tex_gw_unknown(uint64_t a, uint64_t n) { (void)a; (void)n; }   // 3DECKER-NX: noted for DM_VK_B2B_DEFER (peanuts/tests/test_b2b_defer.py)
 #define CHECK(c, ...) do { if (!(c)) { fprintf(stderr, "line %d: %s: ", __LINE__, #c); fprintf(stderr, __VA_ARGS__); fprintf(stderr, "\n"); exit(2); } } while (0)
 
 typedef struct { VkFormat vk, view; uint8_t kind, srgb, bpb, bw, bh; } vka_fmt;
