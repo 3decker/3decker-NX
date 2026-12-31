@@ -1215,5 +1215,55 @@ class ReplacedCheck(unittest.TestCase):
         self.assertTrue(a.exists())
 
 
+class FailedKeys(Base):
+    """3DECKER-NX: the build's log names the shaders that did not build, by status, with nothing else of theirs (World War Z's 40 were only counted)"""
+    BAD = [f'{0xabc0 + i:016x}' for i in range(40)]
+    WHY = "error: line 9: OpLoad Result Type does not match /storage/emulated/0/Games/Some game.nsp"
+
+    def run_with(self, code, statuses=None, results=None):
+        def build(argv, env):
+            if results is not None:
+                self.res.mkdir(parents=True, exist_ok=True)
+                for k, st in results:
+                    h = json.dumps({'key': k, 'stage': 'cs', 'st': st, 'err': self.WHY}, separators=(',', ':')).encode()
+                    (self.res / (k + '.r')).write_bytes(b'DMVKRES1' + struct.pack('<I', len(h)) + h)
+            if statuses is not None:
+                v = self.out / f'v-{VERSION}'; v.mkdir(parents=True, exist_ok=True)
+                (v / '_vk_build.json').write_text(json.dumps([{'key': k, 'st': st, 'err': self.WHY if st != 'ok' else ''} for k, st in statuses]), encoding='utf-8', newline='')
+            return code
+        saved, out = sr.run_build, io.StringIO()
+        sr.run_build = build
+        try:
+            with contextlib.redirect_stdout(out): got = sr.main(['--target', 'vulkan', str(self.pkg), str(self.out)])
+        finally: sr.run_build = saved
+        self.assertEqual(got, code)
+        self.assertNotIn('nsp', out.getvalue()); self.assertNotIn('OpLoad', out.getvalue())
+        return [l for l in out.getvalue().splitlines() if 'did not build' in l]
+
+    def test_a_library_without_them_names_each(self):
+        self.profile(4, 4)
+        lines = self.run_with(0, [(k, 'ok') for k in self.vs] + [(k, 'spirv-val failed') for k in self.BAD] + [(self.ps[0], 'translation failed')])
+        self.assertEqual([l.split(': ')[0] for l in lines], ['did not build, spirv-val failed'] * 2 + ['did not build, translation failed'])
+        self.assertEqual(' '.join(l.split(': ')[1] for l in lines[:2]).split(), self.BAD)
+        self.assertTrue(all(len(l) < 500 for l in lines))
+
+    def test_a_run_without_a_library_names_them_from_the_results(self):
+        self.profile(4, 4)
+        lines = self.run_with(1, None, [(self.vs[0], 'ok'), (self.BAD[0], 'spirv-val failed')])
+        self.assertEqual(lines, [f'did not build, spirv-val failed: {self.BAD[0]}'])
+
+    def test_nothing_failed_says_nothing_and_an_old_file_is_not_read(self):
+        self.profile(4, 4)
+        self.assertEqual(self.run_with(0, [(k, 'ok') for k in self.vs]), [])
+        self.assertEqual(len(self.run_with(0, [(self.BAD[0], 'spirv-val failed')])), 1)
+        self.assertEqual(self.run_with(0), [])   # the file of the run before
+
+    def test_many_are_counted(self):
+        self.profile(4, 4)
+        lines = self.run_with(0, [(f'{i:016x}', 'spirv-val failed') for i in range(1000)])
+        self.assertEqual(lines[-1], f'did not build, spirv-val failed: and {1000 - sr.FAILED_MAX} more')
+        self.assertEqual(len(lines), sr.FAILED_MAX // sr.FAILED_ROW + 1)
+
+
 if __name__ == '__main__':
     unittest.main()

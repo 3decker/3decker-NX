@@ -64,6 +64,7 @@ RECORDS_DIR = 'shaders'   # <PN_REUSE_DIR>/shaders/<library id>.tsv: the records
 SPLIT_DIR = 'split'    # <PN_REUSE_DIR>/split/: the split's kept results (split_reuse.py), the first to go when a copy needs room (room)
 KEEP_TOTAL_MB = 4096   # every title's copies together (the library's, the modules', the split's results), at most (PN_REUSE_KEEP_MB)
 KEEP_FREE_MB = 2048    # and no copy that would leave less than this free
+FAILED_MAX, FAILED_ROW = 96, 24   # the keys of the shaders that did not build that the log names for each status, and in one line (a report cuts a line at 500 characters)
 
 
 def say(text): print(text, flush=True)
@@ -792,9 +793,56 @@ def full_check(argv):
     return DIFFER
 
 
+def failed_results(res):
+    """[(key, status)] of the results that are not good ones: a run that writes no library (DMSH_VK_REQUIRE_ALL=1) leaves no _vk_build.json. The head's start holds both, as the app's
+    ShaderResults.java reads it, which removes the failed ones before each run"""
+    out = []
+    try: names = [n for n in os.listdir(res) if n.endswith('.r')]
+    except OSError: return out
+    for n in names:
+        try:
+            with open(os.path.join(res, n), 'rb') as f: head = f.read(4096)
+        except OSError: continue
+        st = re.search(rb'"st": ?"([^"\\]*)"', head)
+        if head[:8] == b'DMVKRES1' and st: out.append((n[:-2], st[1].decode('ascii', 'replace')))
+    return out
+
+
+def stamp(p):
+    try: st = os.stat(p); return st.st_mtime_ns, st.st_size, st.st_ino
+    except OSError: return None
+
+
+def failed_keys(found):
+    """3DECKER-NX: the lines that name the shaders that did not build, by status, from [(key, status)]. vk_android_build.py's summary counts them by reason without naming them, and the
+    game's log names a shader the library lacks by its key alone (World War Z, #6645 and #5705). Only a status and keys, never the reason or a file: a report may carry the end of this log"""
+    by, out = {}, []
+    for k, st in found:
+        if st != 'ok' and KEY.fullmatch(k): by.setdefault(re.sub(r'[^a-z0-9 -]', '', st)[:40], []).append(k)
+    for st, ks in sorted(by.items()):
+        ks.sort()
+        for i in range(0, min(len(ks), FAILED_MAX), FAILED_ROW): out.append(f'did not build, {st}: ' + ' '.join(ks[i:min(i + FAILED_ROW, FAILED_MAX)]))
+        if len(ks) > FAILED_MAX: out.append(f'did not build, {st}: and {len(ks) - FAILED_MAX} more')
+    return out
+
+
+def named(argv):
+    """The build, then the lines of failed_keys for what this run did not build"""
+    if len(argv) < 4 or argv[:2] != ['--target', 'vulkan']: return reuse(argv)
+    out_dir = os.path.join(argv[3], 'v-' + vk_version()); path = os.path.join(out_dir, '_vk_build.json')
+    before = stamp(path)
+    code = reuse(argv)
+    try:
+        if stamp(path) != before: found = [(str(r['key']), str(r['st'])) for r in json.loads(Path(path).read_text(encoding='utf-8'))]   # written by this run, not left by an earlier one
+        else: found = failed_results(results_dir(out_dir)) if code else []
+        for l in failed_keys(found): say(l)
+    except (OSError, ValueError, KeyError, TypeError) as e: say(f'the shaders that did not build cannot be named ({type(e).__name__})')
+    return code
+
+
 def main(argv):
     saved = os.environ.get('DMSH_VK_DELTA_FROM')
-    try: return full_check(argv[1:]) if argv[:1] == ['--check'] else reuse(argv)
+    try: return full_check(argv[1:]) if argv[:1] == ['--check'] else named(argv)
     finally:   # the app runs the tools in its own process: the next step finds the environment as the app set it
         if saved is None: os.environ.pop('DMSH_VK_DELTA_FROM', None)
         else: os.environ['DMSH_VK_DELTA_FROM'] = saved
