@@ -1090,7 +1090,7 @@ Restart the game to apply Fill.	أعد تشغيل اللعبة لتطبيق «م
 Restart the game to leave Fill.	أعد تشغيل اللعبة للخروج من «ملء».
 Text size	حجم النص
 The game runs on behind this panel. Changes apply now, except those marked for the next start, and are kept for this game, except the sections marked All games.	تستمر اللعبة خلف هذه اللوحة. تطبق التغييرات الآن، عدا المعلَّمة للتشغيل التالي، وتُحفظ لهذه اللعبة، عدا أقسام «كل الألعاب».
-This game picks its own frame rate.	تختار هذه اللعبة معدل إطاراتها بنفسها.
+A frame rate limit does nothing in this game: it sets its own frame rate.	حد معدل الإطارات لا يؤثر في هذه اللعبة: فهي تختار معدل إطاراتها بنفسها.
 None of its pictures can be read.	تعذرت قراءة أي من صورها.
 Adding such a game again would need Prepare again.	إضافة لعبة كهذه مجددًا ستتطلب إعادة التجهيز.
 Build caches	ذاكرة التجهيز المؤقتة

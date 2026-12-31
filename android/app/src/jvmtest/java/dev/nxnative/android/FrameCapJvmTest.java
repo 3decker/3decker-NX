@@ -123,6 +123,12 @@ public final class FrameCapJvmTest {
         check(FrameRateCaps.modelEdits(file, ids::get).isEmpty(), "a second move changes nothing");
         System.out.println("file\t" + new java.util.TreeMap<>(file));
 
+        // 3DECKER-NX: a limit the running game goes over because the host holds none of its rates is said (FIFA 23, reports #4669 and #6590); nothing else is
+        check(FrameRateCaps.limitIgnored(false, false, 30, 0, 60) && FrameRateCaps.limitIgnored(false, false, 20, 0, 30), "a limit that does nothing");
+        check(!FrameRateCaps.limitIgnored(false, false, 30, 0, 30) && !FrameRateCaps.limitIgnored(false, false, 30, 0, 0), "a game within the limit, or not presenting yet");
+        check(!FrameRateCaps.limitIgnored(false, false, 60, 0, 60) && !FrameRateCaps.limitIgnored(false, false, 0, 0, 60) && !FrameRateCaps.limitIgnored(false, false, -1, 0, 60), "no limit under 60 set");
+        check(!FrameRateCaps.limitIgnored(false, false, 30, 4, 60) && !FrameRateCaps.limitIgnored(true, false, 30, 0, 60) && !FrameRateCaps.limitIgnored(false, true, 30, 0, 60), "a game the host limits");
+
         System.out.println("targetBase\t" + Arrays.toString(FrameCap.targetBase()));
         System.out.println("paceBase\t" + Arrays.toString(FrameCap.paceBase()));
         System.out.println("targetMenu\t" + Arrays.toString(FrameCap.targetMenu()));

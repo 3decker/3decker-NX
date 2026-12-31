@@ -1089,7 +1089,7 @@ Restart the game to apply Fill.	Reinicie o jogo para aplicar Preencher.
 Restart the game to leave Fill.	Reinicie o jogo para sair de Preencher.
 Text size	Tamanho do texto
 The game runs on behind this panel. Changes apply now, except those marked for the next start, and are kept for this game, except the sections marked All games.	O jogo continua rodando atrás deste painel. As mudanças valem na hora, exceto as marcadas para o próximo início, e ficam salvas para este jogo, exceto as seções marcadas com «Todos os jogos».
-This game picks its own frame rate.	Este jogo escolhe a própria taxa de quadros.
+A frame rate limit does nothing in this game: it sets its own frame rate.	O limite de FPS não faz nada neste jogo: ele escolhe a própria taxa de quadros.
 None of its pictures can be read.	Nenhuma das imagens dele pode ser lida.
 Adding such a game again would need Prepare again.	Adicionar esse jogo de novo exigiria Preparar de novo.
 Build caches	Caches de preparação

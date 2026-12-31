@@ -1090,7 +1090,7 @@ Restart the game to apply Fill.	'채우기'를 적용하려면 게임을 다시 
 Restart the game to leave Fill.	'채우기'를 해제하려면 게임을 다시 시작하세요.
 Text size	글자 크기
 The game runs on behind this panel. Changes apply now, except those marked for the next start, and are kept for this game, except the sections marked All games.	이 패널 뒤에서 게임이 계속 실행돼요. 변경은 '다음 실행'으로 표시된 것을 제외하면 바로 적용되고, '모든 게임' 섹션을 제외하면 이 게임에 유지돼요.
-This game picks its own frame rate.	이 게임은 프레임 레이트를 스스로 정해요.
+A frame rate limit does nothing in this game: it sets its own frame rate.	이 게임에서는 프레임 제한이 적용되지 않아요. 게임이 프레임 레이트를 스스로 정해요.
 None of its pictures can be read.	읽을 수 있는 이미지가 없어요.
 Adding such a game again would need Prepare again.	이런 게임을 다시 추가하면 '다시 준비'가 필요해요.
 Build caches	빌드 캐시

@@ -1,6 +1,7 @@
 """3DECKER-NX: FrameCap.java, the one frame rate cap model (one stored meaning per value, one list of rates), and Prefs.capModel's one-time move of the
 launcher file to it (FrameRateCaps.modelEdits). FrameCapJvmTest runs every value model 1 could have stored through both readers (the frame limit list's
 Prefs.paceCap, the fps_target list's Prefs.fpsCap), for a game's own value and the main screen's, before and after the move. Skipped without a JDK."""
+import re
 import shutil
 import tempfile
 import unittest
@@ -68,6 +69,23 @@ class Sources(unittest.TestCase):
         self.assertEqual(prefs.count('putInt(gameKey("fps_cap"'), 1)
         self.assertIn('SettingsCode.stored(v.getKey(), v.getValue(), limitList)', (JAVA / 'CommunitySettings.java').read_text(encoding='utf-8'))
         self.assertIn('FrameRateCaps.savedIn(xml, key, Prefs.storedCapOf(id, v))', (JAVA / 'GameActivity.java').read_text(encoding='utf-8'))
+
+    def test_a_limit_that_does_nothing_is_said(self):
+        """A game the host holds no rate of ran on at its own with the player's 30 saved, and only the in-game panel's line hinted at it (FIFA 23, reports #4669 and
+        #6590): Game settings, the panel, the stats page and one notice in the game say it, in every language of the app"""
+        read = lambda n: (JAVA / n).read_text(encoding='utf-8')
+        said = re.search(r'String NO_LIMIT = "([^"]+)";', read('FrameRateCaps.java')).group(1)
+        self.assertIn('if (Prefs.ownRate(a, id)) cap.status(FrameRateCaps.NO_LIMIT);', read('GameSettings.java'))
+        self.assertIn('own ? FrameRateCaps.NO_LIMIT', read('SidePanel.java'))
+        game = read('GameActivity.java')
+        self.assertIn('return Prefs.ownRate(act, titleId()) ? FrameRateCaps.NO_LIMIT : null;', game)
+        note = game[game.index('private void noteOwnRate()'):]
+        note = note[:note.index('catch (RuntimeException e)')]
+        self.assertLess(note.index('FrameRateCaps.limitIgnored('), note.index('Prefs.ownRate(this, titleId(), '))   # asked before own_rate is written: once a game
+        self.assertIn('if (ignored) notice(FrameRateCaps.NO_LIMIT, null, null);', note)
+        tables = sorted((REPO / 'android/app/src/main/assets/3decker-nx/i18n').glob('*.tsv'))
+        self.assertTrue(tables)
+        for t in tables: self.assertIn('\n' + said + '\t', t.read_text(encoding='utf-8'), t.name)
 
     def test_main_screen_one_reader(self):
         """The main screen's fps_cap is read in one place with one default (FrameCap.GLOBAL_DEFAULT): never a second getInt or contains on the key"""

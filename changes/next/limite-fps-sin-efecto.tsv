@@ -1,0 +1,10 @@
+games	01001C8016B4E000
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	4669 6590
+es	El límite de 30 FPS no hace nada en este juego, porque elige sus propios FPS. Ahora la app te lo dice en los ajustes del juego, en el panel y con un aviso al jugar. El límite sigue sin funcionar aquí. En prueba.
+pt	O limite de 30 FPS não faz nada neste jogo, porque ele escolhe a própria taxa de quadros. Agora o app avisa nas configurações do jogo, no painel e com um aviso ao jogar. O limite continua sem funcionar aqui. Em teste.
+en	The 30 fps limit does nothing in this game, because it sets its own frame rate. The app now tells you so in the game settings, in the panel and with a notice while you play. The limit still does not work here. Being tested.
+source	test_android_frame_cap.py

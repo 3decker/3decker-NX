@@ -128,6 +128,14 @@ final class FrameRateCaps {
         for (int i = 0; i < menu.length; i++) if (on[i]) out[k++] = menu[i];
         return out;
     }
+    /** 3DECKER-NX: said where the player set or looks for a limit (Game settings, the in-game panel, the stats page, a notice) in a game the host holds no rate of */
+    static final String NO_LIMIT = "A frame rate limit does nothing in this game: it sets its own frame rate.";
+    /**
+     * 3DECKER-NX: whether the running game goes faster than the limit the player set because the host holds no rate of it (reports #4669, #6590): a game on the
+     * fps_target list (neither limited nor steps), rates 0 while it presents (now > 0), a limit under 60 and a rate clearly above it. A game that runs at or
+     * under the limit by itself is told nothing
+     */
+    static boolean limitIgnored(boolean limited, boolean steps, int cap, int rates, int now) { return !limited && !steps && rates == 0 && cap > 0 && cap < 60 && now > cap + 3; }
     static final int VSYNC_RATES = 1 | 2 | 4 | 32, ALL_RATES = 63;   // 60, 30, 20 and 15 (divisors of 60); all six
     /** The fps_lock kinds that hold only divisors of 60 (hle_fpslock.c rate_ok: the vsync kinds and ticks_u32); every other kind holds any rate */
     private static final java.util.Set<String> VSYNC_KINDS = new java.util.HashSet<>(java.util.Arrays.asList(

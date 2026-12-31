@@ -1288,7 +1288,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private void noteOwnRate() {
         try {
             String[] f = Native.fpsCapStatus().split(" ");
+            // 3DECKER-NX: said once a game, the first time it is known (before own_rate is written below); a saved limit did nothing and nothing said so
+            boolean ignored = Integer.parseInt(f[0]) >= 0 && !Prefs.ownRate(this, titleId())
+                    && FrameRateCaps.limitIgnored(Prefs.limited(titleId()), Prefs.steps(titleId()), Prefs.fpsCap(this, titleId()), Integer.parseInt(f[1]), Integer.parseInt(f[2]));
             if (Integer.parseInt(f[0]) >= 0 && Integer.parseInt(f[2]) > 0) { Prefs.ownRate(this, titleId(), Integer.parseInt(f[1]) == 0); Prefs.hostRates(this, titleId(), Integer.parseInt(f[1])); }   // presenting: main is loaded; PEANUTS: the rates too, for the launcher (Prefs.offeredCaps)
+            if (ignored) notice(FrameRateCaps.NO_LIMIT, null, null);
         } catch (RuntimeException e) { /* no answer: left as it was */ }
     }
 
@@ -2255,7 +2259,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             @Override public void paused(boolean p) { if (p) pause(); else unpause(); }
             @Override public String capNote() {
                 if (heldForHeat()) return Prefs.HEAT_TEXT;   // PEANUTS: the thermal cap holds the rate, whatever was picked
-                if (!Prefs.limited(titleId())) return null;
+                if (!Prefs.limited(titleId())) return Prefs.ownRate(act, titleId()) ? FrameRateCaps.NO_LIMIT : null;   // 3DECKER-NX: why every choice but Game owned is grey
                 int v = cap();
                 boolean pending = fpsRestartRequired(v) || (v == FrameRateCaps.GAME_OWNED) != gameOwnedAtStart();
                 String restart = pending ? dev.peanuts.ui.Lang.format(act, "Restart the game to apply {}.", dev.peanuts.ui.Lang.any(act, Prefs.paceLabel(v))) + " " : "";   // 3DECKER-NX: each sentence in the app's language

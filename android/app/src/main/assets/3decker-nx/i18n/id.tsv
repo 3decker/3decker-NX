@@ -1089,7 +1089,7 @@ Restart the game to apply Fill.	Mulai ulang game untuk menerapkan Penuhi.
 Restart the game to leave Fill.	Mulai ulang game untuk keluar dari Penuhi.
 Text size	Ukuran teks
 The game runs on behind this panel. Changes apply now, except those marked for the next start, and are kept for this game, except the sections marked All games.	Game tetap berjalan di belakang panel ini. Perubahan berlaku sekarang, kecuali yang ditandai untuk start berikutnya, dan disimpan untuk game ini, kecuali bagian bertanda Semua game.
-This game picks its own frame rate.	Game ini memilih laju frame-nya sendiri.
+A frame rate limit does nothing in this game: it sets its own frame rate.	Batas FPS tidak berpengaruh di game ini: game ini memilih laju frame-nya sendiri.
 None of its pictures can be read.	Tidak ada gambarnya yang bisa dibaca.
 Adding such a game again would need Prepare again.	Menambahkan game seperti itu lagi akan perlu Siapkan ulang.
 Build caches	Cache persiapan
