@@ -1069,7 +1069,7 @@ static VkResult image_create_handle(const vka_img *im, VkImage *out) {
 static vkz_wr zwr_of(const vka_img *im) { return (vkz_wr){.frame = vka_frame(), .fmt = im->d.format, .w = im->w, .h = im->h, .levels = im->levels, .layers = im->layers}; }
 static void zwr_note(const vka_img *im) { pthread_mutex_lock(&g_zwrmu); vkz_wr_note(&g_zwr, zwr_of(im)); pthread_mutex_unlock(&g_zwrmu); }
 static int zwr_take(vka_img *im, uint64_t storage) {   // (vka_zshare.h vkz_wr_take)
-    if (!VKA_ENV("DM_VK_ZSHARE_WRITTEN", 1)) return 0;
+    if (!VKA_ENV("DM_VK_ZSHARE_WRITTEN", 0)) return 0;
     pthread_mutex_lock(&g_zwrmu); int r = vkz_wr_take(&g_zwr, zwr_of(im), storage); pthread_mutex_unlock(&g_zwrmu);
     static _Atomic int n; if (r && atomic_fetch_add(&n, 1) < 8) VLOGQ(tex, "a %ux%u target of format %#x (%.1f MiB) follows a moving resolution: memory of its own at once", im->w, im->h, im->d.format, storage / 1048576.0);
     if (r) im->zwr = storage;
@@ -2886,7 +2886,7 @@ void vka_tex_big_stats(char *b, size_t n) {
 // image of the same texture, cleared to zero in the upload batch (nothing recorded before reads it), swapped in place as img_storage_upgrade does (every serial and view that
 // shares it follows; the recording memo and the texture IDs that name it are made again), the old one destroyed after the submission, or once its holders let it go.
 // A write that comes without it is logged [RED] (vka_img_written_at). DM_VK_ZSHARE=0 (live: images made from then on): every image has memory of its own, as before
-// A target of a moving dynamic resolution skips the sharing (DM_VK_ZSHARE_WRITTEN, live, default 1; vka_zshare.h vkz_wr_take). With the frame rate cap at 30, Mario Kart World makes its
+// A target of a moving dynamic resolution skips the sharing (DM_VK_ZSHARE_WRITTEN=1, live, default 0 until measured on its own; vka_zshare.h vkz_wr_take). With the frame rate cap at 30, Mario Kart World makes its
 // targets again nearly every frame, and three of them over 4 MiB got zeros to share and then memory of their own a moment later: three allocations of 35 MiB in all, zeroed by
 // the kernel (16-25 ms on the recording thread, Adreno 750), and three times the whole memo of views (memo_flush below), 900 lookups a frame
 static uint64_t g_zown;

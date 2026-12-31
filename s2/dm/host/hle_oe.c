@@ -442,7 +442,7 @@ int dm_auto_hold(void) {   // the game's own dynamic resolution: 0 left alone, 1
 // The scene held while the frame rate cap keeps a framework of fixed steps at 30 fps (hle_fpslock.c steps_tick; DM_CAP_HOLD, read once, default 1), unless the player chose (DM_SCENE_HOLD).
 // Mario Kart World's dynamic resolution keeps aiming at its own GPU time at 30: it moved nearly every frame between 1248 and 1920 pixels, and each move makes its targets again (23.7 fps;
 // 30.1 held, Adreno 750). At 30 a frame has twice the time, so the full size fits. Where it does not (OE_CAP_SLOW windows of play in a row with the GPU's own time over 32 ms of the
-// 33.3), the size goes back to the game until the cap is left. 
+// 33.3), the size goes back to the game until the cap is left.
 enum { OE_CAP_SLOW = 2 };
 int dm_steps_cap30(void);   // hle_fpslock.c
 static _Atomic int g_cap_on = -1;   // (asked at every timestamp report, so the switches are read once)
