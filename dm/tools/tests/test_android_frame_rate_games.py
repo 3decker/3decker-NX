@@ -1335,6 +1335,7 @@ EXPECTED = {
     '0100DA30189CA000': ('NeverAwake', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100434022E6A000': ('Mouthwashing', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100D1A01D7BA000': ('Turbo Overkill', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01001C100E772000': ('LEGO® Jurassic World™', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

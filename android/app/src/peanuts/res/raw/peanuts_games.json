@@ -1092,7 +1092,8 @@
     "0100C3A017834000",
     "0100DA30189CA000",
     "0100434022E6A000",
-    "0100D1A01D7BA000"
+    "0100D1A01D7BA000",
+    "01001C100E772000"
   ],
   "games": [
     {
@@ -10658,6 +10659,26 @@
       "aka": [],
       "profile": "dm/games/010073C01AF34000/game.tsv",
       "note": "dm/games/010073C01AF34000/README.md"
+    },
+    {
+      "title_id": "01001C100E772000",
+      "name": "LEGO® Jurassic World™",
+      "profile_name": "LEGO® Jurassic World™",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.0.1"
+        }
+      ],
+      "readme_update": "1.0.1",
+      "package": "v65536",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01001C100E772000/game.tsv",
+      "note": "dm/games/01001C100E772000/README.md"
     },
     {
       "title_id": "010042D00D900000",

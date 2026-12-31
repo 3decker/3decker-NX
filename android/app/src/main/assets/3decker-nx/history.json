@@ -770,6 +770,10 @@
    "console": "Switch 1",
    "name": "Flight Simulator 2026"
   },
+  "01001C100E772000": {
+   "console": "Switch 1",
+   "name": "LEGO® Jurassic World™"
+  },
   "01001C500E72E000": {
    "console": "Switch 1",
    "name": "Dragon Quest Builders 2"
@@ -5385,6 +5389,24 @@
     "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
     "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.3-perfil-lego-jurassic-world",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "01001C100E772000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Su autor lo juega con sonido a 30 fps en un teléfono con Snapdragon 870; faltan por probar partidas largas, los vídeos y el contenido adicional.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O autor o joga com som a 30 fps em um celular com Snapdragon 870; falta testar partidas longas, os vídeos e o conteúdo adicional.",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game». Its author plays it with sound at 30 fps on a Snapdragon 870 phone; longer play, the movies and the DLC are not checked."
    }
   },
   {

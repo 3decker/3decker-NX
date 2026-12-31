@@ -1175,6 +1175,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [NeverAwake](0100DA30189CA000/README.md) | `0100DA30189CA000` | 1.2.2 | 14.3.1 | Unity 2021.3.5f1 IL2CPP; profile from peanuts-kits, untested here | NVN |
 | [Mouthwashing](0100434022E6A000/README.md) | `0100434022E6A000` | 1.0.3416.20.134 | 20.5.29 | Unity 6000.2.15f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
 | [Turbo Overkill](0100D1A01D7BA000/README.md) | `0100D1A01D7BA000` | 1.2.0 | 18.3.2 | Unity 2022.3.36f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [LEGO® Jurassic World™](01001C100E772000/README.md) | `01001C100E772000` | 1.0.1 | 7.3.2 | Traveller's Tales' engine; profile from Polar, untested here | NVN |
 
 ## Keys
 
