@@ -78,6 +78,10 @@ public final class S2Hooks {
      *  Asterwake's own build: change nothing */
     public static volatile Function<Context, Integer> heatMode;
 
+    /** The app's Button mapping for every game as the player saved it (DM_PAD_MAP's form), null when the player saved none; Prefs.padMap uses it while this side
+     *  has none of its own. Null in Asterwake's own build */
+    public static volatile Function<Context, String> padMap;
+
     /** The guide of the app's Windows program that prepares a game on a PC, in the browser: a row on a game's Storage tab. Null in Asterwake's own build, and until the app
      *  announces the program: no row */
     public static volatile Consumer<android.app.Activity> pcGuide;

@@ -104,6 +104,10 @@ final class S2 {
             java.util.function.Function<android.content.Context, Integer> heat = HeatMode::global;
             Class.forName(HOOKS).getField("heatMode").set(null, heat);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no heat mode hook: " + e); }
+        try {   // Controllers' Button mapping for every game, as the player saved it, for its games while its own Settings has none; a module made before it has no such field
+            java.util.function.Function<android.content.Context, String> map = Prefs::savedPadMap;
+            Class.forName(HOOKS).getField("padMap").set(null, map);
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no button mapping hook: " + e); }
         try {   // Its settings search matches as this app's own (SettingsSearch: any order, no accents, no case); a module made before it has no such field, and no search
             java.util.function.BiFunction<java.util.List<String[]>, String, java.util.List<Integer>> search = (rows, query) -> {
                 java.util.List<String> titles = new java.util.ArrayList<>(), texts = new java.util.ArrayList<>();

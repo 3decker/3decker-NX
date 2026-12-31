@@ -26,6 +26,19 @@ class Names(unittest.TestCase):
         self.assertEqual(names(j, 'SWITCH'), names(c, 'nxin_switch_names'))
 
 
+class Switch2TakesTheAppsMap(unittest.TestCase):
+    def test_wired(self):
+        def read(p):
+            return (REPO / p).read_text(encoding='utf-8')
+        app, s2 = 'android/app/src/main/java/dev/nxnative/android/', 's2/android/app/src/main/java/dev/nxnative/android/'
+        # only what the player saved: never the app's own default, so a player who touched nothing keeps the Switch 2 side's
+        self.assertIn('static String savedPadMap(Context c) { return of(c).getString("pad_map", null); }', read(app + 'Prefs.java'))
+        self.assertIn('Prefs::savedPadMap', read(app + 'S2.java'))
+        self.assertIn('getField("padMap")', read(app + 'S2.java'))
+        self.assertIn('Function<Context, String> padMap;', read(s2 + 'S2Hooks.java'))
+        self.assertIn('PadMap.forEveryGame(of(c).getString("pad_map", null)', read(s2 + 'Prefs.java'))
+
+
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
 class PadMapJvm(unittest.TestCase):
     def test_jvm(self):

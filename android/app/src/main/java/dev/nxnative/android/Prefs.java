@@ -86,6 +86,8 @@ public final class Prefs {
     static String appPadMap() { return !BuildConfig.NX_PEANUTS_ID.isEmpty() ? PEANUTS_PAD_MAP : ""; }
     /** PEANUTS: the Peanuts app's default Button mapping: the face buttons by name (A=A, B=B, X=X, Y=Y), i.e. A/B and X/Y swapped from the positional default; the editor changes it */
     static final String PEANUTS_PAD_MAP = "BUTTON_A=A,BUTTON_B=B,BUTTON_X=X,BUTTON_Y=Y";
+    /** 3DECKER-NX: the mapping the player saved for every game, null when none: what the Switch 2 side takes (S2.init) */
+    static String savedPadMap(Context c) { return of(c).getString("pad_map", null); }
     static void padMapDefault(Context c, String spec) { of(c).edit().putString("pad_map", spec == null ? "" : spec).commit(); }
     /** PEANUTS: "Reset to default" forgets the saved mapping, so the app's own default applies again (the Peanuts app's named map; "" elsewhere, as before) */
     static void padMapReset(Context c) { of(c).edit().remove("pad_map").commit(); }

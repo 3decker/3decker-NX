@@ -185,8 +185,14 @@ final class Prefs {
     static void padFirst(Context c, String key) { of(c).edit().putString("pad_first", key == null ? "" : key).commit(); }
 
     /** Button mapping (PadMap, DM_PAD_MAP): Settings' default ("" = none: the host's default), then each game's own (unset = Settings'; "" = none for this game) */
-    static String padMap(Context c) { return of(c).getString("pad_map", ""); }
-    static void padMapDefault(Context c, String spec) { of(c).edit().putString("pad_map", spec == null ? "" : spec).commit(); }
+    static String padMap(Context c) {
+        java.util.function.Function<Context, String> app = S2Hooks.padMap;   // 3DECKER-NX: the app's Button mapping for every game, while this side has none
+        return PadMap.forEveryGame(of(c).getString("pad_map", null), app == null ? null : app.apply(c));
+    }
+    /** 3DECKER-NX: none ("", null: Reset to default) is forgotten, so the app's mapping applies again */
+    static void padMapDefault(Context c, String spec) {
+        if (spec == null || spec.isEmpty()) of(c).edit().remove("pad_map").commit(); else of(c).edit().putString("pad_map", spec).commit();
+    }
     static String padMap(Context c, String titleId) { return of(c).getString(gameKey("pad_map", titleId), padMap(c)); }
     static boolean ownPadMap(Context c, String titleId) { return of(c).contains(gameKey("pad_map", titleId)); }
     /** null: back to Default (follows Settings) */

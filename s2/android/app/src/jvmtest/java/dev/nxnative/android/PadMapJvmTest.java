@@ -48,6 +48,10 @@ public final class PadMapJvmTest {
         check(PadMap.gameLabel(false, "", 0).equals("As in Settings: no buttons moved")
                 && PadMap.gameLabel(false, "BUTTON_A=A,BUTTON_B=B", 0).equals("As in Settings: Custom (2 buttons moved)")
                 && PadMap.gameLabel(true, "", 0).equals("Default"), "a game's row names where its mapping comes from, never Default · Default");
+        check(PadMap.forEveryGame(null, null).isEmpty(), "nothing saved: no map, as before");
+        check(PadMap.forEveryGame(null, "BUTTON_A=A").equals("BUTTON_A=A"), "the app's saved map");
+        check(PadMap.forEveryGame("BUTTON_A=B", "BUTTON_A=A").equals("BUTTON_A=B"), "this side's own wins");
+        check(PadMap.forEveryGame("", "BUTTON_A=A").isEmpty(), "an empty one saved before stays");
         System.out.println("ok");
     }
 }

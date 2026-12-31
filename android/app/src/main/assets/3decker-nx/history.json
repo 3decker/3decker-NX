@@ -4934,6 +4934,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.3-botones-switch-2",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "controles",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El mapeo de botones que guardas para todos los juegos en Mandos vale ahora también en los de Switch 2, si no guardaste otro en sus ajustes. En prueba.",
+    "pt": "O mapeamento de botões que você salva para todos os jogos em Controles agora vale também nos de Switch 2, se você não salvou outro nas configurações deles. Em teste.",
+    "en": "The button mapping you save for every game in Controllers now applies to Switch 2 games too, unless you saved another one in their settings. Being tested."
+   },
+   "area": "controles"
+  },
+  {
    "id": "2.1.2-yoshi-switch-2",
    "version": "2.1.2",
    "date": "2026-12-31",

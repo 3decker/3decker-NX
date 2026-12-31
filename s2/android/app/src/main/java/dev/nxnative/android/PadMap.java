@@ -31,6 +31,9 @@ final class PadMap {
     final int[] target = new int[SOURCES.length];
     final boolean[] set = new boolean[SOURCES.length];
 
+    /** The map of a game without its own: this side's saved one, else the one the player saved in the app around it (S2Hooks.padMap), else none */
+    static String forEveryGame(String own, String app) { return own != null ? own : app != null ? app : ""; }
+
     /** The Thor's built-in Odin controller reports Android face keys by their printed labels. */
     static boolean thorByLabel(String model, int vendor, int product) {
         return "AYN Thor".equals(model) && vendor == 0x2020 && product == 0x0111;
