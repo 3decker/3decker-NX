@@ -5136,6 +5136,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.3-sensores-fuera-de-imagen",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app lee la temperatura y la velocidad del teléfono sin parar la imagen. Podría quitar algún tirón suelto cada pocos segundos; no lo hemos medido en un teléfono.",
+    "pt": "O app lê a temperatura e a velocidade do celular sem parar a imagem. Pode tirar algum engasgo solto a cada poucos segundos; ainda não medimos em um celular.",
+    "en": "The app now reads the phone's temperature and clock speeds without holding up the picture. It may remove an occasional hitch every few seconds; not measured on a phone."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.3-rune-factory-4-no-arrancaba",
    "version": "2.1.3",
    "date": "-",

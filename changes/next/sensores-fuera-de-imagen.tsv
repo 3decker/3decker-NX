@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	La app lee la temperatura y la velocidad del teléfono sin parar la imagen. Podría quitar algún tirón suelto cada pocos segundos; no lo hemos medido en un teléfono.
+pt	O app lê a temperatura e a velocidade do celular sem parar a imagem. Pode tirar algum engasgo solto a cada poucos segundos; ainda não medimos em um celular.
+en	The app now reads the phone's temperature and clock speeds without holding up the picture. It may remove an occasional hitch every few seconds; not measured on a phone.
+source	BananaNative e8acfecc, 02ed79f1; test_pace_sensors_off_frame.py
