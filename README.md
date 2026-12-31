@@ -604,7 +604,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Hermitage: Strange Case Files | `01008D10115C2000` | Profile from [zFitness/nx2arm](https://github.com/zFitness/nx2arm) (59abcce8, by linoooqwq; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
 | Sally Face | `0100BBF0122B4000` | Profile from [zFitness/nx2arm](https://github.com/zFitness/nx2arm) (59abcce8, by linoooqwq; GPL-3.0-or-later), not tested yet in this app; update 1.5.50 (v458752) |
 | BlazBlue Entropy Effect X | `01003DA0254A4000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (4e020844, by spark-hash; MIT), not tested yet in this app; update ~ion20250925.26 (v655360) |
-| PAC-MAN WORLD 2 Re-PAC | `0100C2801CFB8000` | Profile from [delusional-png/shellkit](https://github.com/delusional-png/shellkit) (715741a3, by a player, with ShellKit; GPL-3.0-only), not tested yet in this app; update 1.0.4 (v262144) |
+| PAC-MAN WORLD 2 Re-PAC | `0100C2801CFB8000` | Profile from [delusional-png/shellkit](https://github.com/delusional-png/shellkit) (715741a3, by Enyel, with ShellKit; GPL-3.0-only), not tested yet in this app; update 1.0.4 (v262144) |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
