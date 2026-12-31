@@ -2727,6 +2727,20 @@ static struct { uint64_t *w; size_t n, cap; } g_pd[2];
 // drew a compressed texture's blocks: bcrt_flush; a copy; a texture given back from ASTC) they left push_same with a set that is no longer bound: the next dispatch with the same
 // descriptors was skipped its push, or pushed only what changed, and ran on the decoder's buffers. Most uploads record in a command buffer of their own: nothing is lost there
 void vka_dyn_push_lost(VkCommandBuffer cb) { if (cb == g_cb) g_pd[1].n = 0; }
+// 3DECKER-NX: the descriptors of those decoders bound in cb: pushed, or without push descriptors (Huawei's Maleoon, old drivers) in a set of the slot's pools, after Cherry Native bf23d784
+// (GPL-3.0). A block-compressed texture the game draws into has no other decoder (bcrt_flush): there its picture never arrived. The set lives until the slot's submission is done, so cb is the
+// submission's own or the open upload batch's (it goes to the queue before the submission); 0 = another one, or no set: not bound
+int vka_helper_bind(VkCommandBuffer cb, VkPipelineLayout lay, VkDescriptorSetLayout l, uint32_t n, VkWriteDescriptorSet *w) {
+    if (V.push_desc) vk.vkCmdPushDescriptorSetKHR(cb, VK_PIPELINE_BIND_POINT_COMPUTE, lay, 0, n, w);
+    else {
+        VkDescriptorSet set = cb == g_cb || vka_scr_up ? set_alloc(l) : VK_NULL_HANDLE; if (!set) return 0;
+        for (uint32_t i = 0; i < n; i++) w[i].dstSet = set;
+        vk.vkUpdateDescriptorSets(V.dev, n, w, 0, NULL);
+        vk.vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_COMPUTE, lay, 0, 1, &set, 0, NULL);
+    }
+    vka_dyn_push_lost(cb);
+    return 1;
+}
 static uint64_t g_pd_skip, g_pd_push, g_pd_skip_all, g_pd_push_all, g_pd_delta_w, g_pd_delta_all;
 // The replay statistics' line: driver segments bound again (DM_VK_DRV_MEMO) and pushes skipped since the last line
 void vka_drv_memo_stats(char *b, size_t n) {

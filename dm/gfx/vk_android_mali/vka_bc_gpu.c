@@ -82,7 +82,7 @@ VkFormat vka_bc_gpu_dst_vkfmt(int nf) {
 
 int vka_bc_gpu_supported(int nf) {
     int p = -1;
-    if (!V.dev || !V.pd || !V.push_desc || !vk.vkCmdPushDescriptorSetKHR) return 0;
+    if (!V.dev || !V.pd) return 0;
     if (nvn_to_vk_bcn(nf, &p) == VK_FORMAT_UNDEFINED) return 0;
     if (V.props.limits.maxComputeWorkGroupCount[0] < 1 || V.props.limits.maxComputeWorkGroupCount[1] < 1) return 0;
     VkFormat dst = vka_bc_gpu_dst_vkfmt(nf);
@@ -115,7 +115,7 @@ int vka_bc_gpu_init(void) {
         pthread_mutex_unlock(&g_bc_gpu_mu);
         return ok;
     }
-    if (!V.dev || !V.push_desc || !vk.vkCmdPushDescriptorSetKHR) {
+    if (!V.dev) {
         g_bc_gpu_inited = -1;
         pthread_mutex_unlock(&g_bc_gpu_mu);
         return 0;
@@ -126,7 +126,7 @@ int vka_bc_gpu_init(void) {
     };
     VkDescriptorSetLayoutCreateInfo dli = {
         VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
-        .flags = VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT_KHR,
+        .flags = V.push_desc ? VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT_KHR : 0,   // 3DECKER-NX: vka_helper_bind
         .bindingCount = 2,
         .pBindings = b,
     };
@@ -193,9 +193,8 @@ int vka_bc_gpu_dispatch(VkCommandBuffer cb, int nvn_format,
         .offsetX = 0,
         .offsetY = 0,
     };
+    if (!vka_helper_bind(cb, g_bc_lay, g_bc_dsl, 2, wr)) return 0;   // 3DECKER-NX
     vk.vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_bc_pipe[pipe_idx]);
-    vk.vkCmdPushDescriptorSetKHR(cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_bc_lay, 0, 2, wr);
-    vka_dyn_push_lost(cb);   // 3DECKER-NX
     vk.vkCmdPushConstants(cb, g_bc_lay, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof pc, &pc);
     vk.vkCmdDispatch(cb, (width + 7u) / 8u, (height + 7u) / 8u, depth);
 
@@ -364,6 +363,7 @@ static void ref_rgtc_snorm_block(const uint8_t *blk, int8_t out[16]) {
 }
 
 int vka_bc_gpu_selftest(void) {
+    if (!V.push_desc) { VRED("M9B-1 selftest: not run without push descriptors (it runs outside a submission)"); return 1; }   // 3DECKER-NX
     if (!vka_bc_gpu_init()) { VRED("M9B-1 selftest: vka_bc_gpu_init failed"); return 1; }
     PFN_vkCreateQueryPool p_create_qp = (PFN_vkCreateQueryPool)vk.vkGetDeviceProcAddr(V.dev, "vkCreateQueryPool");
     PFN_vkDestroyQueryPool p_destroy_qp = (PFN_vkDestroyQueryPool)vk.vkGetDeviceProcAddr(V.dev, "vkDestroyQueryPool");

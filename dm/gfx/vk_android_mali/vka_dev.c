@@ -844,7 +844,7 @@ static int init_once(void) {
         extern int vka_classic_rp(void);
         int astc_avail = vka_astc_gpu_supported();
         int astc_active = (eff_tex == 1 && astc_avail && vka_bc_emulate());
-        const char *astc_fb = (eff_tex <= 0) ? "off" : !vka_bc_emulate() ? "not_mali" : !V.astc_ldr ? "no_astc_ldr" : !(V.astc_caps & VKA_ASTC_4X4) ? "no_astc_4x4" : !V.push_desc ? "no_push_desc" : (eff_tex > 1) ? "unsupported_block_size" : "none";
+        const char *astc_fb = (eff_tex <= 0) ? "off" : !vka_bc_emulate() ? "not_mali" : !V.astc_ldr ? "no_astc_ldr" : !(V.astc_caps & VKA_ASTC_4X4) ? "no_astc_4x4" : (eff_tex > 1) ? "unsupported_block_size" : "none";
         int crp = vka_classic_rp();
         int conv_fb = crp && (!V.imageless || VKA_ENV("DM_VK_CONV_FB", 0));
         VLOG("[mali-diag] policy=%s (%s) req_pol=%d ovr_src=%s", k_pol_names[V.mali_policy], V.mali_policy_auto ? "auto" : "override", req_pol, ovr_src);

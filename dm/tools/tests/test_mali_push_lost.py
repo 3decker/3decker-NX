@@ -1,6 +1,7 @@
 """Mali: the texture decoders' own push descriptors and the replay's memo of its last push (vk_android_mali vka_draw.c push_same, vka_dyn_push_lost). A decode recorded between two dispatches
 of the game with the same descriptors: the second one skipped its push and ran on the decoder's two buffers. Here push_same and sets_push, cut from the source, and the decoders themselves
-(vka_bc_gpu.c, vka_astc_gpu.c) record into a model of a command buffer's set 0, where a push through another layout leaves only what it pushed."""
+(vka_bc_gpu.c, vka_astc_gpu.c) record into a model of a command buffer's set 0, where a push through another layout leaves only what it pushed.
+And the decoders on a driver without push descriptors (vka_helper_bind): each decode has a set of its own with its two buffers, from the submission's pools."""
 from pathlib import Path
 import re
 import shutil
@@ -28,6 +29,7 @@ typedef struct { VkBuffer buf; uint8_t *ptr; VkDeviceSize off; } vka_span;
 int vka_scratch(VkDeviceSize n, VkDeviceSize align, vka_span *out);
 uint32_t vka_mem_type(uint32_t bits, VkMemoryPropertyFlags want, VkMemoryPropertyFlags avoid);
 void vka_dyn_push_lost(VkCommandBuffer cb);
+int vka_helper_bind(VkCommandBuffer cb, VkPipelineLayout lay, VkDescriptorSetLayout l, uint32_t n, VkWriteDescriptorSet *w);
 #define VLOG(...) ((void)(printf(__VA_ARGS__), puts("")))
 #define VRED(...) VLOG(__VA_ARGS__)
 #define VRED_ONCE(...) VLOG(__VA_ARGS__)
@@ -66,8 +68,17 @@ static VKAPI_ATTR void VKAPI_CALL fmtp(VkPhysicalDevice p, VkFormat f, VkFormatP
 static VkCommandBuffer g_cb = (VkCommandBuffer)(uintptr_t)1;
 enum { VKA_DESC_MAX = 16 };
 static struct { uint32_t n; VkWriteDescriptorSet w[VKA_DESC_MAX]; VkDescriptorBufferInfo bi[VKA_DESC_MAX]; } g_w;
+static _Thread_local int vka_scr_up; static int g_sets;
+static VkDescriptorSet set_alloc(VkDescriptorSetLayout l) { (void)l; return H(VkDescriptorSet, ++g_sets); }
 @MEMO@
 @PUSH@
+// Without push descriptors: what a set was given, and the set bound in each command buffer
+static uint32_t g_dsl_flags; static VkBuffer g_sb[64][2]; static int g_bound[3];
+static VKAPI_ATTR VkResult VKAPI_CALL mk_dslf(VkDevice d, const VkDescriptorSetLayoutCreateInfo *i, const VkAllocationCallbacks *a, VkDescriptorSetLayout *o) { g_dsl_flags |= i->flags; return mk_dsl(d, i, a, o); }
+static VKAPI_ATTR void VKAPI_CALL upd(VkDevice d, uint32_t n, const VkWriteDescriptorSet *w, uint32_t nc, const VkCopyDescriptorSet *c) { (void)d; (void)nc; (void)c; for (uint32_t i = 0; i < n; i++) if (w[i].pBufferInfo) g_sb[(uintptr_t)w[i].dstSet][w[i].dstBinding] = w[i].pBufferInfo->buffer; }
+static VKAPI_ATTR void VKAPI_CALL binds(VkCommandBuffer c, VkPipelineBindPoint b, VkPipelineLayout l, uint32_t f, uint32_t n, const VkDescriptorSet *s, uint32_t nd, const uint32_t *dy) { (void)b; (void)l; (void)nd; (void)dy; assert(!f && n == 1); g_bound[(uintptr_t)c] = (int)(uintptr_t)s[0]; }
+#define GONE(name, type) static VKAPI_ATTR void VKAPI_CALL name(VkDevice d, type o, const VkAllocationCallbacks *a) { (void)d; (void)o; (void)a; }
+GONE(no_p, VkPipeline) GONE(no_pl, VkPipelineLayout) GONE(no_dsl, VkDescriptorSetLayout) GONE(no_smp, VkSampler)
 static void game(int second) {   // what bind_sets leaves: three storage buffers, the last one the dispatch's own
     g_w.n = 3;
     for (uint32_t i = 0; i < 3; i++) { g_w.bi[i] = (VkDescriptorBufferInfo){H(VkBuffer, 0x1000 + i + (i == 2 ? second : 0)), 0, 256};
@@ -93,6 +104,18 @@ int main(void) {
     }
     // in a command buffer of its own (an upload) nothing is lost: no push again
     game(0); g_pushes = 0; decode(0, H(VkCommandBuffer, 2)); game(0); if (g_pushes != 1 || !right(0)) { printf("FAIL: %d pushes with the decode elsewhere\n", g_pushes); bad = 1; }
+    // no push descriptors: the decoders are made again for ordinary sets
+    vk.vkDestroyPipeline = no_p; vk.vkDestroyPipelineLayout = no_pl; vk.vkDestroyDescriptorSetLayout = no_dsl; vk.vkDestroySampler = no_smp; vka_bc_gpu_destroy(); vka_astc_gpu_destroy();
+    V.push_desc = 0; vk.vkCmdPushDescriptorSetKHR = NULL; vk.vkCreateDescriptorSetLayout = mk_dslf; vk.vkUpdateDescriptorSets = upd; vk.vkCmdBindDescriptorSets = binds;
+    if (!vka_bc_gpu_supported(0x42) || !vka_astc_gpu_supported()) { puts("FAIL: no decoder without push descriptors"); bad = 1; }
+    for (int w = 0; w < 3; w++) for (int up = 0; up < 2; up++) {   // in the submission, and in an upload batch
+        int cb = 1 + up, n = g_sets; vka_scr_up = up; int ok = decode(w, H(VkCommandBuffer, cb)); vka_scr_up = 0;
+        if (!ok || g_sets != n + 1 || g_bound[cb] != g_sets) { printf("FAIL: %s without push descriptors: recorded %d, %d sets, %d bound\n", nm[w], ok, g_sets - n, g_bound[cb]); bad = 1; continue; }
+        VkBuffer s = H(VkBuffer, 0x2000), o = H(VkBuffer, 0x2001), *b = g_sb[g_sets];   // the decoders' binding 0 is what they write; the ASTC decode reads an image and writes binding 1
+        if (w == 2 ? b[1] != o : b[0] != o || b[1] != s) { printf("FAIL: %s without push descriptors: other buffers\n", nm[w]); bad = 1; }
+    }
+    if (g_dsl_flags) { puts("FAIL: a push descriptor layout on a driver without them"); bad = 1; }
+    { int n = g_sets; if (decode(0, H(VkCommandBuffer, 2)) || g_sets != n) { puts("FAIL: a set of this submission in another command buffer"); bad = 1; } }
     if (!bad) puts("push ok");
     return bad;
 }
@@ -113,7 +136,7 @@ class MaliPushLost(unittest.TestCase):
         memo = cut(draw, 'static struct { uint64_t *w; size_t n, cap; } g_pd[2];', "// The replay statistics' line:")
         push = cut(draw, 'static VkWriteDescriptorSet g_dw[VKA_DESC_MAX]', 'static int g_sets_dry')
         srcs = [MALI / 'vka_bc_gpu.c', MALI / 'vka_astc_gpu.c']
-        fns = sorted(set(re.findall(r'vk\.(vk\w+)', push + ''.join(s.read_text(encoding='utf-8') for s in srcs) + MAIN)))
+        fns = sorted(set(re.findall(r'vk\.(vk\w+)', memo + push + ''.join(s.read_text(encoding='utf-8') for s in srcs) + MAIN)))
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
             (d / 'vka.h').write_text(STUB.replace('@VKFNS@', 'typedef struct { ' + ' '.join(f'PFN_{f} {f};' for f in fns) + ' } vkfns;'), encoding='utf-8')

@@ -43,7 +43,7 @@ static uint64_t astc_now_ns(void) {
 }
 
 int vka_astc_gpu_supported(void) {
-    if (!V.dev || !V.pd || !V.push_desc || !vk.vkCmdPushDescriptorSetKHR) return 0;
+    if (!V.dev || !V.pd) return 0;
     if (!V.astc_ldr || !(V.astc_caps & VKA_ASTC_4X4)) return 0;
     if (V.props.limits.maxComputeWorkGroupCount[0] < 1 || V.props.limits.maxComputeWorkGroupCount[1] < 1) return 0;
     return 1;
@@ -82,7 +82,7 @@ int vka_astc_gpu_init(void) {
     };
     VkDescriptorSetLayoutCreateInfo dli = {
         VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
-        .flags = VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT_KHR,
+        .flags = V.push_desc ? VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT_KHR : 0,   // 3DECKER-NX: vka_helper_bind
         .bindingCount = 2,
         .pBindings = b,
     };
@@ -105,7 +105,7 @@ int vka_astc_gpu_init(void) {
         };
         VkDescriptorSetLayoutCreateInfo ddli = {
             VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
-            .flags = VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT_KHR,
+            .flags = V.push_desc ? VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT_KHR : 0,
             .bindingCount = 2,
             .pBindings = db,
         };
@@ -180,9 +180,8 @@ int vka_astc_gpu_encode_4x4(VkCommandBuffer cb,
         {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstBinding = 1, .descriptorCount = 1, .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, .pBufferInfo = &src_info},
     };
     astc_gpu_pc_t pc = {width, height, stride, 0u};
+    if (!vka_helper_bind(cb, g_astc_lay, g_astc_dsl, 2, wr)) return 0;   // 3DECKER-NX
     vk.vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_astc_pipe);
-    vk.vkCmdPushDescriptorSetKHR(cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_astc_lay, 0, 2, wr);
-    vka_dyn_push_lost(cb);   // 3DECKER-NX
     vk.vkCmdPushConstants(cb, g_astc_lay, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof pc, &pc);
     vk.vkCmdDispatch(cb, (bx + 7u) >> 3u, (by + 7u) >> 3u, 1u);
 
@@ -217,9 +216,8 @@ int vka_astc_gpu_decode_2d(VkCommandBuffer cb,
          .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, .pBufferInfo = &bi},
     };
     astc_sample_pc_t pc = {width, height};
+    if (!vka_helper_bind(cb, g_dec_lay, g_dec_dsl, 2, wr)) return 0;   // 3DECKER-NX
     vk.vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_dec_pipe);
-    vk.vkCmdPushDescriptorSetKHR(cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_dec_lay, 0, 2, wr);
-    vka_dyn_push_lost(cb);   // 3DECKER-NX
     vk.vkCmdPushConstants(cb, g_dec_lay, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof pc, &pc);
     vk.vkCmdDispatch(cb, (width + 7u) >> 3u, (height + 7u) >> 3u, 1u);
 
@@ -531,6 +529,7 @@ done:
 }
 
 int vka_astc_gpu_selftest(void) {
+    if (!V.push_desc) { VRED("M9C-C ASTC_SELFTEST: not run without push descriptors (it runs outside a submission)"); return 1; }   // 3DECKER-NX
     if (!vka_astc_gpu_init()) {
         VRED("M9C-C ASTC_SELFTEST: vka_astc_gpu_init failed (astc_ldr=%d astc_caps=0x%x)", V.astc_ldr, V.astc_caps);
         return 1;

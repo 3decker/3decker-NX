@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+driver	Mali
+es	En algunos teléfonos Huawei y con drivers Mali antiguos ya no deberían faltar las texturas comprimidas que el propio juego dibuja. La app no tenía cómo convertirlas en esos equipos. En prueba.
+pt	Em alguns celulares Huawei e com drivers Mali antigos não devem mais faltar as texturas comprimidas que o próprio jogo desenha. O app não tinha como convertê-las nesses aparelhos. Em teste.
+en	On some Huawei phones and with old Mali drivers, compressed textures the game itself draws should no longer be missing. The app had no way to convert them on those devices. Being tested.
+source	vka_draw.c vka_helper_bind (Mali), after Cherry Native bf23d784 (skoghostz, GPL-3.0; its issue 54, Huawei's Maleoon). test_mali_push_lost, test_mali_bc_copy (lavapipe). Not run on a phone

@@ -30,7 +30,7 @@ STUB = r'''
     X(vkDestroyPipelineLayout) X(vkDestroyPipeline) X(vkCmdBindPipeline) X(vkCmdPushDescriptorSetKHR) X(vkCmdPushConstants) X(vkCmdDispatch) X(vkCmdPipelineBarrier) X(vkCreateBuffer) \
     X(vkDestroyBuffer) X(vkGetBufferMemoryRequirements) X(vkAllocateMemory) X(vkFreeMemory) X(vkBindBufferMemory) X(vkMapMemory) X(vkUnmapMemory) X(vkAllocateCommandBuffers) X(vkBeginCommandBuffer) \
     X(vkEndCommandBuffer) X(vkResetFences) X(vkQueueSubmit) X(vkWaitForFences) X(vkCreateCommandPool) X(vkDestroyCommandPool) X(vkCreateFence) X(vkDestroyFence) X(vkCmdCopyBuffer) \
-    X(vkCmdCopyBufferToImage) X(vkCmdCopyImageToBuffer) X(vkGetDeviceQueue) X(vkCreateImage) X(vkGetImageMemoryRequirements) X(vkBindImageMemory) X(vkDeviceWaitIdle)
+    X(vkCmdCopyBufferToImage) X(vkCmdCopyImageToBuffer) X(vkGetDeviceQueue) X(vkUpdateDescriptorSets) X(vkCmdBindDescriptorSets) X(vkCreateDescriptorPool) X(vkAllocateDescriptorSets) X(vkResetDescriptorPool) X(vkCreateImage) X(vkGetImageMemoryRequirements) X(vkBindImageMemory) X(vkDeviceWaitIdle)
 #define DECL(f) PFN_##f f;
 typedef struct { FNS(DECL) DFNS(DECL) } vkfns;
 extern vkfns vk;
@@ -38,6 +38,7 @@ extern struct vkv { VkDevice dev; VkPhysicalDevice pd; VkQueue q; uint32_t qf; i
 typedef struct { VkBuffer buf; uint8_t *ptr; VkDeviceSize off; } vka_span;
 int vka_scratch(VkDeviceSize n, VkDeviceSize align, vka_span *out);
 void vka_dyn_push_lost(VkCommandBuffer cb);
+int vka_helper_bind(VkCommandBuffer cb, VkPipelineLayout lay, VkDescriptorSetLayout l, uint32_t n, VkWriteDescriptorSet *w);
 uint32_t vka_mem_type(uint32_t bits, VkMemoryPropertyFlags want, VkMemoryPropertyFlags avoid);
 #define VLOG(...) ((void)(printf("[vk] " __VA_ARGS__), puts("")))
 #define VRED(...) VLOG(__VA_ARGS__)
@@ -126,6 +127,13 @@ static void vka_bc_prof_gpu_note(int a, uint64_t b, int c, uint32_t d, uint32_t 
 static int vka_astc_encode_and_copy(VkCommandBuffer c, vka_img *i, const vka_span *s, uint32_t l, uint32_t y, uint32_t w, uint32_t h, uint32_t d, int x0, int y0, int z0, int n, uint64_t *b) { (void)c; (void)i; (void)s; (void)l; (void)y; (void)w; (void)h; (void)d; (void)x0; (void)y0; (void)z0; (void)n; (void)b; return 0; }
 static int vka_tex_demote_astc(vka_img *i, VkCommandBuffer c) { (void)i; (void)c; return 0; }
 static void vka_img_written(vka_img *i) { (void)i; g_written++; } void vka_dyn_push_lost(VkCommandBuffer cb) { g_inval += cb == g_cb; } static void mali_xfer_barrier(VkCommandBuffer c) { (void)c; bar(); }
+static int vka_scr_up; static VkDescriptorPool g_dp;
+static VkDescriptorSet set_alloc(VkDescriptorSetLayout l) {
+    VkDescriptorPoolSize ps = {VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 256}; VkDescriptorPoolCreateInfo pi = {VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO, .maxSets = 128, .poolSizeCount = 1, .pPoolSizes = &ps};
+    if (!g_dp) OK(vk.vkCreateDescriptorPool(V.dev, &pi, NULL, &g_dp));
+    VkDescriptorSetAllocateInfo ai = {VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO, .descriptorPool = g_dp, .descriptorSetCount = 1, .pSetLayouts = &l}; VkDescriptorSet s; OK(vk.vkAllocateDescriptorSets(V.dev, &ai, &s)); return s;
+}
+@HELPER@
 @COPY@
 }
 
@@ -147,7 +155,7 @@ static int frame(const job *jobs, int n, uint32_t seed) {
     static VkBuffer out; static uint8_t *op; if (!out) out = mkbuf(64 << 20, &op);
     static uint8_t want[8 << 20]; vka_img im[NCOPY]; VkDeviceSize src[NCOPY], at = 256, outo[NCOPY], oo = 0; int worst = 0;
     for (int i = 0; i < GUEST; i++) { seed = seed * 1103515245u + 12345u; g_game_p[i] = (uint8_t)(seed >> 16); g_guest[i] = 0xEE; g_shadow_p[i] = 0xDD; }
-    g_so = 0; g_waits = g_inval = g_written = 0; run_cb();
+    g_so = 0; g_waits = g_inval = g_written = 0; run_cb(); if (g_dp) OK(vk.vkResetDescriptorPool(V.dev, g_dp, 0));
     for (int i = 0; i < n; i++) im[i] = (vka_img){.serial = (uint64_t)i, .d.format = jobs[i].fmt, .f = {0, 4, 4, 0, jobs[i].fmt == 0x4A || jobs[i].fmt == 0x4C ? VK_FORMAT_R8G8B8A8_UNORM : vka_bc_gpu_dst_vkfmt(jobs[i].fmt)}, .w = jobs[i].w + 8, .h = jobs[i].h + 8, .layers = jobs[i].nz, .depth = 1, .samples = 1, .mali_bc_dec = 1},
         im[i].img = mkimg(im[i].f.vk, im[i].w, im[i].h, im[i].layers);
     uint64_t t0 = now_ns();
@@ -181,8 +189,8 @@ static int frame(const job *jobs, int n, uint32_t seed) {
     }
     return worst;
 }
-int main(void) {
-    void *lib = dlopen("libvulkan.so.1", RTLD_NOW); if (!lib) { puts("skipped: no libvulkan"); return 0; }
+int main(int argc, char **argv) {   // an argument: as on a driver without push descriptors
+    (void)argv; void *lib = dlopen("libvulkan.so.1", RTLD_NOW); if (!lib) { puts("skipped: no libvulkan"); return 0; }
     PFN_vkGetInstanceProcAddr gip = (PFN_vkGetInstanceProcAddr)dlsym(lib, "vkGetInstanceProcAddr"); PFN_vkCreateInstance ci = (PFN_vkCreateInstance)gip(NULL, "vkCreateInstance");
     VkInstance inst; VkApplicationInfo app = {VK_STRUCTURE_TYPE_APPLICATION_INFO, .apiVersion = VK_API_VERSION_1_1}; VkInstanceCreateInfo ii = {VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, .pApplicationInfo = &app};
     if (ci(&ii, NULL, &inst)) { puts("skipped: no instance"); return 0; }
@@ -200,7 +208,7 @@ int main(void) {
     OK(vk.vkCreateDevice(V.pd, &di, NULL, &V.dev));
 #define D(f) vk.f = (PFN_##f)vk.vkGetDeviceProcAddr(V.dev, #f); if (!vk.f) { puts("skipped: no " #f); return 0; }
     DFNS(D) vk.vkGetDeviceQueue(V.dev, 0, 0, &V.q);
-    V.push_desc = V.mali_staging = 1; V.sb_align = V.props.limits.minStorageBufferOffsetAlignment; V.sb_range = V.props.limits.maxStorageBufferRange; printf("device: %s\n", V.props.deviceName);
+    V.push_desc = argc < 2; V.mali_staging = 1; V.sb_align = V.props.limits.minStorageBufferOffsetAlignment; V.sb_range = V.props.limits.maxStorageBufferRange; printf("device: %s\n", V.props.deviceName);
     VkCommandPoolCreateInfo pi = {VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO}; OK(vk.vkCreateCommandPool(V.dev, &pi, NULL, &g_cp)); VkFenceCreateInfo fi = {VK_STRUCTURE_TYPE_FENCE_CREATE_INFO}; OK(vk.vkCreateFence(V.dev, &fi, NULL, &g_fence));
     g_shadow = mkbuf(GUEST, &g_shadow_p); g_game = mkbuf(GUEST, &g_game_p); g_sb = mkbuf(SCR, &g_sp); cb_begin();
     // sizes that are not whole blocks, rows with a gap, two layers, an offset into the image, more rows than one vkCmdCopyBuffer holds; and FIFA 23's: 17 of about 60 KB
@@ -237,10 +245,11 @@ class MaliBcCopy(unittest.TestCase):
             self.skipTest('no C and C++ compiler for this system')
         src = (MALI / 'vka_exec.c').read_text(encoding='utf-8')
         copy = cut(src, 'static int bc_copy_on_gpu(', '    if (to_tex) vka_tex_gw_sync_cpu_to_gpu_src(c->src, span, 1, M6E_SRC_EXEC_COPY);\n    VkBuffer b;')
+        helper = cut((MALI / 'vka_draw.c').read_text(encoding='utf-8'), 'int vka_helper_bind(', 'static uint64_t g_pd_skip')
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
             (d / 'vka.h').write_text(STUB, encoding='utf-8')
-            (d / 't.c').write_text(MAIN.replace('@COPY@', copy), encoding='utf-8')
+            (d / 't.c').write_text(MAIN.replace('@COPY@', copy).replace('@HELPER@', helper), encoding='utf-8')
             shutil.copy(MALI / 'vka_bc_gpu.c', d)   # (its "vka.h" is the one above)
             fl = ['-O1', '-w', '-D__ANDROID__', '-include', 'stddef.h', '-I', str(d), '-I', str(MALI), '-I', str(BCN), '-I', str(ROOT / 'dm/gfx/nvn'), '-I', str(ROOT / 'dm/gfx/nvn/include'),
                   '-I', str(ROOT / 'dm/third_party/vulkan-headers/include')]
@@ -251,12 +260,13 @@ class MaliBcCopy(unittest.TestCase):
             fl.remove('-D__ANDROID__')
             p = subprocess.run([cxx, '-std=c++17', *fl, str(d / 't.c.o'), str(d / 'vka_bc_gpu.c.o'), str(MALI / 'vka_bc_dec.cpp'), str(BCN / 'bc_decoder.cpp'), '-ldl', '-lm', '-lpthread', '-o', exe], capture_output=True, text=True)
             self.assertEqual(p.returncode, 0, p.stderr[-4000:])
-            p = subprocess.run([exe], capture_output=True, text=True)
-            self.assertEqual(p.returncode, 0, p.stdout[-3000:] + p.stderr[-3000:])
-            if 'skipped' in p.stdout:
-                self.skipTest(p.stdout.strip())
-            self.assertIn('bc copy ok', p.stdout)
-            print(p.stdout.strip())
+            for sets in ([], ['sets']):   # with push descriptors, and without (vka_helper_bind: a set each)
+                p = subprocess.run([exe, *sets], capture_output=True, text=True)
+                self.assertEqual(p.returncode, 0, p.stdout[-3000:] + p.stderr[-3000:])
+                if 'skipped' in p.stdout:
+                    self.skipTest(p.stdout.strip())
+                self.assertIn('bc copy ok', p.stdout)
+                print(p.stdout.strip())
 
     def test_which_games_have_it(self):
         """off by default; the app turns it on in the games whose reports show the waits, before the player's own lines"""
