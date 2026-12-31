@@ -364,6 +364,7 @@ Nintendo 3DS: Azahar 2127.1.1 (https://github.com/azahar-emu/azahar), GPL-3.0, b
 built as a library with the changes in android/3dslib/azahar-2127.1.1-3decker.patch
 and azahar-2127.1.1-wake.patch: five commits of https://github.com/Oslosziz/azahar (branch stable-wakefix, GPL-3.0) by Oslosziz,
 after Azahar's own by NovaChild
+and azahar-2127.1.1-fixes.patch: Azahar's own later c074078d4 (Danele Murua) and 16e95a47b (PabloMK7), GPL-3.0
 Switch 2: the Switch 2 engine (s2/, built into the APK as the android/s2lib module) is Asterwake
 (https://github.com/Link-248/asterwake) 2.0.1 (930afcfbb), GPL-3.0, by Link-248 and the Asterwake contributors, with its own
 notices in s2/android/NOTICE.md and its licence texts in s2/LICENSE and s2/LICENSE-MIT

@@ -1,0 +1,325 @@
+diff --git a/src/android/app/src/main/jni/native.cpp b/src/android/app/src/main/jni/native.cpp
+index 46b5288..90ac946 100644
+--- a/src/android/app/src/main/jni/native.cpp
++++ b/src/android/app/src/main/jni/native.cpp
+@@ -422,13 +422,12 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
+                 }
+             }
+         } else {
+-            // Ensure no audio bleeds out while game is paused
+-            const float volume = Settings::values.volume.GetValue();
+-            SCOPE_EXIT({ Settings::values.volume = volume; });
+-            Settings::values.volume = 0;
+-
+-            std::unique_lock pause_lock{paused_mutex};
+-            running_cv.wait(pause_lock, [] { return !pause_emulation || stop_run; });
++            system.DSP().SetOutputPaused(true);
++            {
++                std::unique_lock pause_lock{paused_mutex};
++                running_cv.wait(pause_lock, [] { return !pause_emulation || stop_run; });
++            }
++            system.DSP().SetOutputPaused(false);
+             window->PollEvents();
+         }
+     }
+diff --git a/src/audio_core/cubeb_sink.cpp b/src/audio_core/cubeb_sink.cpp
+index 2756624..7a8a51b 100644
+--- a/src/audio_core/cubeb_sink.cpp
++++ b/src/audio_core/cubeb_sink.cpp
+@@ -122,6 +122,19 @@ void CubebSink::SetCallback(std::function<void(s16*, std::size_t)> cb) {
+     impl->cb = cb;
+ }
+ 
++void CubebSink::SetPaused(bool paused) {
++    if (!impl->stream) {
++        return;
++    }
++    if (paused) {
++        if (cubeb_stream_stop(impl->stream) != CUBEB_OK) {
++            LOG_ERROR(Audio_Sink, "Error stopping cubeb stream");
++        }
++    } else if (cubeb_stream_start(impl->stream) != CUBEB_OK) {
++        LOG_ERROR(Audio_Sink, "Error starting cubeb stream");
++    }
++}
++
+ long CubebSink::Impl::DataCallback(cubeb_stream* stream, void* user_data, const void* input_buffer,
+                                    void* output_buffer, long num_frames) {
+     auto* impl = static_cast<Impl*>(user_data);
+diff --git a/src/audio_core/cubeb_sink.h b/src/audio_core/cubeb_sink.h
+index 9cf3896..c45b05c 100644
+--- a/src/audio_core/cubeb_sink.h
++++ b/src/audio_core/cubeb_sink.h
+@@ -1,6 +1,6 @@
+-// Copyright 2018 Citra Emulator Project
+-// Licensed under GPLv2 or any later version
+-// Refer to the misc/licenses/gplv2.txt file included.
++// Copyright 2018-2026 Citra Emulator Project / Azahar Emulator Project
++// Licensed under GPLv3 or any later version
++// Refer to the LICENSE.txt file included.
+ 
+ #pragma once
+ 
+@@ -20,6 +20,8 @@ public:
+ 
+     void SetCallback(std::function<void(s16*, std::size_t)> cb) override;
+ 
++    void SetPaused(bool paused) override;
++
+ private:
+     struct Impl;
+     std::unique_ptr<Impl> impl;
+diff --git a/src/audio_core/dsp_interface.cpp b/src/audio_core/dsp_interface.cpp
+index 03bf4d3..6d4830d 100644
+--- a/src/audio_core/dsp_interface.cpp
++++ b/src/audio_core/dsp_interface.cpp
+@@ -32,6 +32,8 @@ DspInterface::DspInterface(Core::System& system_) : system(system_) {}
+ DspInterface::~DspInterface() = default;
+ 
+ void DspInterface::SetSink(AudioCore::SinkType sink_type, std::string_view audio_device) {
++    std::scoped_lock lock{sink_mutex};
++
+     // Dispose of the current sink first to avoid contention.
+     sink.reset();
+ 
+@@ -39,6 +41,9 @@ void DspInterface::SetSink(AudioCore::SinkType sink_type, std::string_view audio
+     sink->SetCallback(
+         [this](s16* buffer, std::size_t num_frames) { OutputCallback(buffer, num_frames); });
+     time_stretcher.SetOutputSampleRate(sink->GetNativeSampleRate());
++    if (output_paused) {
++        sink->SetPaused(true);
++    }
+ }
+ 
+ Sink& DspInterface::GetSink() {
+@@ -50,6 +55,17 @@ void DspInterface::EnableStretching(bool enable) {
+     enable_time_stretching = enable;
+ }
+ 
++void DspInterface::SetOutputPaused(bool paused) {
++    std::scoped_lock lock{sink_mutex};
++    if (output_paused == paused) {
++        return;
++    }
++    output_paused = paused;
++    if (sink) {
++        sink->SetPaused(paused);
++    }
++}
++
+ void DspInterface::OutputFrame(StereoFrame16 frame) {
+     std::scoped_lock lock{csnd_mutex};
+     MixCsnd(frame);
+diff --git a/src/audio_core/dsp_interface.h b/src/audio_core/dsp_interface.h
+index beb5e3c..9529aa2 100644
+--- a/src/audio_core/dsp_interface.h
++++ b/src/audio_core/dsp_interface.h
+@@ -104,6 +104,8 @@ public:
+     Sink& GetSink();
+     /// Enable/Disable audio stretching.
+     void EnableStretching(bool enable);
++    /// Pauses the sink's output stream.
++    void SetOutputPaused(bool paused);
+ 
+     /**
+      * Adds one frame of CSND output. On hardware CSND and the DSP reach the codec chip on separate
+@@ -133,7 +135,9 @@ private:
+     std::size_t fifo_low_fill = std::numeric_limits<std::size_t>::max();
+     std::size_t backlog_window_frames = 0;
+     TimeStretcher time_stretcher;
++    std::mutex sink_mutex;
+     std::unique_ptr<Sink> sink;
++    bool output_paused = false;
+ 
+     std::mutex csnd_mutex;
+     StereoBuffer16 csnd_pending;
+diff --git a/src/audio_core/openal_sink.cpp b/src/audio_core/openal_sink.cpp
+index 5234c22..3703754 100644
+--- a/src/audio_core/openal_sink.cpp
++++ b/src/audio_core/openal_sink.cpp
+@@ -1,6 +1,6 @@
+-// Copyright 2023-2024 Citra Emulator Project / Azahar Emulator Project
+-// Licensed under GPLv2 or any later version
+-// Refer to the misc/licenses/gplv2.txt file included.
++// Copyright 2023-2026 Citra Emulator Project / Azahar Emulator Project
++// Licensed under GPLv3 or any later version
++// Refer to the LICENSE.txt file included.
+ 
+ #include <vector>
+ #include <AL/al.h>
+@@ -143,6 +143,21 @@ void OpenALSink::SetCallback(std::function<void(s16*, std::size_t)> cb) {
+     impl->cb = cb;
+ }
+ 
++void OpenALSink::SetPaused(bool paused) {
++    if (!impl->source) {
++        return;
++    }
++    if (paused) {
++        alSourcePause(impl->source);
++    } else {
++        alSourcePlay(impl->source);
++    }
++    if (const ALenum error = alGetError(); error != AL_NO_ERROR) {
++        LOG_ERROR(Audio_Sink, "Error {} the OpenAL source, {}", paused ? "pausing" : "resuming",
++                  static_cast<int>(error));
++    }
++}
++
+ ALsizei OpenALSink::Impl::Callback(void* impl_, void* buffer, ALsizei buffer_size_in_bytes) {
+     auto impl = reinterpret_cast<Impl*>(impl_);
+     if (!impl || !impl->cb) {
+diff --git a/src/audio_core/openal_sink.h b/src/audio_core/openal_sink.h
+index 8547c1b..419b843 100644
+--- a/src/audio_core/openal_sink.h
++++ b/src/audio_core/openal_sink.h
+@@ -1,6 +1,6 @@
+-// Copyright 2023 Citra Emulator Project
+-// Licensed under GPLv2 or any later version
+-// Refer to the misc/licenses/gplv2.txt file included.
++// Copyright 2023-2026 Citra Emulator Project / Azahar Emulator Project
++// Licensed under GPLv3 or any later version
++// Refer to the LICENSE.txt file included.
+ 
+ #pragma once
+ 
+@@ -20,6 +20,8 @@ public:
+ 
+     void SetCallback(std::function<void(s16*, std::size_t)> cb) override;
+ 
++    void SetPaused(bool paused) override;
++
+ private:
+     struct Impl;
+     std::unique_ptr<Impl> impl;
+diff --git a/src/audio_core/sdl2_sink.cpp b/src/audio_core/sdl2_sink.cpp
+index 1eca31d..c559c28 100644
+--- a/src/audio_core/sdl2_sink.cpp
++++ b/src/audio_core/sdl2_sink.cpp
+@@ -1,6 +1,6 @@
+-// Copyright 2016 Citra Emulator Project
+-// Licensed under GPLv2 or any later version
+-// Refer to the misc/licenses/gplv2.txt file included.
++// Copyright 2016-2026 Citra Emulator Project / Azahar Emulator Project
++// Licensed under GPLv3 or any later version
++// Refer to the LICENSE.txt file included.
+ 
+ #include <string>
+ #include <vector>
+@@ -78,6 +78,13 @@ void SDL2Sink::SetCallback(std::function<void(s16*, std::size_t)> cb) {
+     impl->cb = cb;
+ }
+ 
++void SDL2Sink::SetPaused(bool paused) {
++    if (impl->audio_device_id <= 0) {
++        return;
++    }
++    SDL_PauseAudioDevice(impl->audio_device_id, paused ? 1 : 0);
++}
++
+ void SDL2Sink::Impl::Callback(void* impl_, u8* buffer, int buffer_size_in_bytes) {
+     Impl* impl = reinterpret_cast<Impl*>(impl_);
+     if (!impl || !impl->cb)
+diff --git a/src/audio_core/sdl2_sink.h b/src/audio_core/sdl2_sink.h
+index 391b6fe..95e1eca 100644
+--- a/src/audio_core/sdl2_sink.h
++++ b/src/audio_core/sdl2_sink.h
+@@ -1,6 +1,6 @@
+-// Copyright 2016 Citra Emulator Project
+-// Licensed under GPLv2 or any later version
+-// Refer to the misc/licenses/gplv2.txt file included.
++// Copyright 2016-2026 Citra Emulator Project / Azahar Emulator Project
++// Licensed under GPLv3 or any later version
++// Refer to the LICENSE.txt file included.
+ 
+ #pragma once
+ 
+@@ -19,6 +19,8 @@ public:
+ 
+     void SetCallback(std::function<void(s16*, std::size_t)> cb) override;
+ 
++    void SetPaused(bool paused) override;
++
+ private:
+     struct Impl;
+     std::unique_ptr<Impl> impl;
+diff --git a/src/audio_core/sink.h b/src/audio_core/sink.h
+index 87e4c13..ec38f34 100644
+--- a/src/audio_core/sink.h
++++ b/src/audio_core/sink.h
+@@ -1,6 +1,6 @@
+ // Copyright 2016-2026 Citra Emulator Project / Azahar Emulator Project
+-// Licensed under GPLv2 or any later version
+-// Refer to the misc/licenses/gplv2.txt file included.
++// Licensed under GPLv3 or any later version
++// Refer to the LICENSE.txt file included.
+ 
+ #pragma once
+ 
+@@ -47,6 +47,9 @@ public:
+      * @param num_samples Number of stereo samples
+      */
+     virtual void PushSamples(const void* data, std::size_t num_samples) {}
++
++    /// Stops or restarts the host output stream, so that the host audio device can idle.
++    virtual void SetPaused(bool paused) {}
+ };
+ 
+ } // namespace AudioCore
+diff --git a/src/common/polyfill_thread.h b/src/common/polyfill_thread.h
+index c0d2e7f..709899f 100644
+--- a/src/common/polyfill_thread.h
++++ b/src/common/polyfill_thread.h
+@@ -1,3 +1,7 @@
++// Copyright 2026 Citra Emulator Project / Azahar Emulator Project
++// Licensed under GPLv3 or any later version
++// Refer to the LICENSE.txt file included.
++
+ // Copyright 2022 yuzu Emulator Project
+ // Licensed under GPLv2 or any later version
+ // Refer to the misc/licenses/gplv2.txt file included.
+@@ -338,14 +342,42 @@ private:
+ 
+ namespace Common {
+ 
++template <typename Lock>
++struct StopWaitLock {
++    Lock& user;
++    std::mutex& stop;
++
++    void lock() {
++        user.lock();
++        stop.lock();
++    }
++    void unlock() {
++        stop.unlock();
++        user.unlock();
++    }
++};
++
+ template <typename Condvar, typename Lock, typename Pred>
+ void CondvarWait(Condvar& cv, Lock& lock, std::stop_token token, Pred pred) {
+     if (token.stop_requested()) {
+         return;
+     }
+ 
+-    std::stop_callback callback(token, [&] { cv.notify_all(); });
+-    cv.wait(lock, [&] { return pred() || token.stop_requested(); });
++    // Hold stop_mutex across the stopped check and cv.wait so a stop notification isn't missed.
++    std::mutex stop_mutex;
++    bool stopped = false;
++    std::stop_callback callback(token, [&] {
++        {
++            std::scoped_lock stop_lock{stop_mutex};
++            stopped = true;
++        }
++        cv.notify_all();
++    });
++
++    StopWaitLock<Lock> both{lock, stop_mutex};
++    stop_mutex.lock();
++    cv.wait(both, [&] { return stopped || pred(); });
++    stop_mutex.unlock();
+ }
+ 
+ template <typename Rep, typename Period>

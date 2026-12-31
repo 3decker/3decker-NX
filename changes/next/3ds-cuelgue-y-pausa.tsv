@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Cambios en 3DS para que no se quede colgado al cargar un estado o al cerrar, y para que el sonido se detenga del todo en pausa. No lo hemos probado en un teléfono.
+pt	Mudanças no 3DS para não travar ao carregar um estado ou ao fechar, e para o som parar de vez na pausa. Ainda não testamos em um celular.
+en	Changes on 3DS so it does not hang when loading a state or closing, and so sound output stops while paused. Not tested on a phone yet.
+source	Azahar c074078d4, 16e95a47b (GPL-3.0); needs a rebuilt 3DS library

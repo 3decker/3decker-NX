@@ -24,6 +24,7 @@ opens Azahar's own game list (`N3ds.java`). Azahar asks for its user folder the 
 1. Azahar at tag `2127.1.1` with its submodules, and `azahar-2127.1.1-3decker.patch` (this folder) applied, the part under
    `externals/libadrenotools` inside that submodule (`git apply` from the top of the checkout does both: the patch names those paths).
    Then `azahar-2127.1.1-wake.patch` (this folder) on top of it: see [After the handheld sleeps](#after-the-handheld-sleeps).
+   Then `azahar-2127.1.1-fixes.patch` (this folder), last: see [Later fixes from Azahar](#later-fixes-from-azahar).
 2. Its build needs JDK 17, Android SDK 37, NDK 27.3.13750724 and CMake 3.25 or newer. From `src/android`:
    `gradlew :app:assembleRelease -x verifyReleaseResources` (the resource check of a library build does not see its navigation graphs, which the
    AAR does carry).
@@ -62,6 +63,16 @@ The app's `build.gradle` adds it, with the libraries Azahar's own build has, whe
 GPL-3.0), Oslosziz's port to 2127.1.1 of Azahar's own a77d5f521 and d114a544a by NovaChild. On a handheld with two screens the emulator could close when it woke up: the game's
 windows were drawn to after Android took them away, and a second window was made while the display was still off. The `azahar-3ds.aar` built on
 2026-12-28 has it: Super Mario 3D Land starts and draws on a Fold 6; waking up a two-screen handheld was not tried.
+
+## Later fixes from Azahar
+
+`azahar-2127.1.1-fixes.patch` holds two fixes of azahar-emu/azahar (GPL-3.0), made after 2127.1.1. Neither changes what a saved state holds.
+
+- `c074078d4` (Danele Murua): a stop signal is no longer lost while a thread starts to wait, which hung the emulator when a state was loaded or the game closed.
+- `16e95a47b` (PabloMK7): the sound output stops while the game is paused. Its part for frame advance (`core.cpp`, `perf_stats.cpp/.h`) is left out: the
+  Android app has no frame advance.
+
+The AAR has these fixes only once it is built again.
 
 ## Speed
 
