@@ -406,6 +406,7 @@ static void nrs_check(int which) {
     if (which) {   // no forced mode: Unreal's interval at the cap, as before the rows
         ask[0] = 1; *(uintptr_t *)(b + 0x9af7078) = (uintptr_t)object;
         dm_fps_lock_tick(); assert(*mode == 0 && itv[0] == 2 && itv[1] == 2 && writes == 2 && dm_fps_lock_engine() && !dm_fps_lock_floor());
+        ask[2] = 1; dm_fps_target_set(60, "test"); dm_fps_lock_tick(); assert(itv[0] == 1 && itv[1] == 1 && !dm_fps_lock_scene());   // the words of no known controller: the cap's interval, as ever
         munmap(b, len); return;
     }
     assert(!dm_fps_lock_engine() && dm_fps_lock_floor() && dm_fps_lock_unreal());   // presentation follows the game's own interval at 30
@@ -418,8 +419,24 @@ static void nrs_check(int which) {
     *online = 1; dm_fps_lock_tick(); assert(*mode == 0 && writes == 4);   // online play: the game's own pick
     itv[0] = itv[1] = 1; dm_fps_lock_tick(); assert(*mode == 0 && itv[0] == 1 && writes == 4);   // and its own interval
     *online = 0; dm_fps_lock_tick(); assert(*mode == 3 && itv[0] == 2 && writes == 7);
-    dm_fps_target_set(60, "test"); assert(dm_fps_lock_engine()); dm_fps_lock_tick(); assert(*mode == 0 && itv[0] == 1 && itv[1] == 1 && writes == 10);   // 60: as without the rows
-    dm_fps_lock_tick(); assert(*mode == 0 && writes == 10);
+    #define AT(m, i, s) (*mode == (m) && itv[0] == (i) && itv[1] == (i) && dm_fps_lock_scene() == (s))
+    ask[2] = 0; dm_fps_lock_tick(); assert(AT(3, 2, 0) && writes == 7);   // at 30: fight, scene, fight: the forced mode and interval 2 throughout, nothing written
+    ask[2] = 1; dm_fps_lock_tick(); assert(AT(3, 2, 0) && writes == 7);
+    ask[2] = 0; dm_fps_lock_tick(); assert(AT(3, 2, 0) && writes == 7);
+    dm_fps_target_set(60, "test"); assert(dm_fps_lock_engine()); ask[0] = 1; dm_fps_lock_tick(); assert(AT(0, 1, 0) && writes == 10);   // a fight at 60: as without the rows
+    dm_fps_lock_tick(); assert(AT(0, 1, 0) && writes == 10);
+    ask[2] = 4; dm_fps_lock_tick(); assert(AT(0, 2, 1) && writes == 12);   // a scene over the fight's own request: 1/30 s a frame, so interval 2
+    itv[0] = itv[1] = 2; dm_fps_lock_tick(); assert(AT(0, 2, 1) && writes == 12);   // the game's own 2 stays
+    ask[2] = 0; itv[0] = itv[1] = 2; dm_fps_lock_tick(); assert(AT(0, 1, 0) && writes == 14);   // and the fight again
+    ask[1] = 1; dm_fps_lock_tick(); assert(AT(0, 2, 1)); ask[1] = 0; dm_fps_lock_tick(); assert(AT(0, 1, 0));   // its paused 30 fps mode
+    ask[2] = 0x800; dm_fps_lock_tick(); assert(AT(0, 1, 0));   // a bit the game's readers do not test
+    ask[2] = 1; ask[3] = 1; dm_fps_lock_tick(); assert(AT(0, 1, 0)); ask[3] = 0;   // its unlocked mode goes before the scene's
+    *mode = 1; dm_fps_lock_tick(); assert(AT(1, 1, 0)); *mode = 0;   // a mode the game forces itself goes before every request
+    *online = 1; dm_fps_lock_tick(); assert(AT(0, 2, 1)); *online = 0;   // online play too: it is the game's own pick
+    dm_fps_target_set(30, "test"); dm_fps_lock_tick(); assert(AT(3, 2, 0));   // the cap changed in a scene, and back
+    dm_fps_target_set(60, "test"); dm_fps_lock_tick(); assert(AT(0, 2, 1));
+    ask[2] = 0; dm_fps_lock_tick(); assert(AT(0, 1, 0));
+    #undef AT
     dm_fps_target_set(20, "test"); dm_fps_lock_tick(); assert(*mode == 0 && itv[0] == 3);   // not a rate the mode has
     dm_fps_target_set(30, "test"); dm_fps_lock_tick(); assert(*mode == 3 && itv[0] == 2);
     *mode = 1; dm_fps_target_set(0, "test"); dm_fps_lock_tick(); assert(*mode == 1);   // a mode the game forced itself is never taken away

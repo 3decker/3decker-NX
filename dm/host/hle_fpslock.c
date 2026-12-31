@@ -37,7 +37,8 @@
 // the interval's change logged as "<name> <was> → <now> (<rate> fps; <source>)" (the mode's not at all)
 // 3DECKER-NX: NRS_MODE_U8: NetherRealm's frame rate controller (Mortal Kombat 1, dm/games/01006560184E6000/README.md, Frame rate). The game runs its fights at a fixed 1/60 s a
 // frame and its cinematics at 1/30 s, by a mode it picks itself; in its own 30 fps mode a fight runs two 1/60 s steps a frame and the game asks for present interval 2. One byte
-// forces the mode over the game's pick. A cap of 30 writes the 30 fps mode there, any other cap 0 (the game's own pick): nrs_tick. Never in online play (an NRS_ONLINE_U8 row
+// forces the mode over the game's pick. A cap of 30 writes the 30 fps mode there, any other cap 0 (the game's own pick): nrs_tick. At a cap of 60 the host holds present interval 1
+// except while the game is in a 30 fps mode of its own pick (its cinematics: 1/30 s a frame), where it is 2: at 1 they ran almost twice as fast (dm_fps_lock_scene). The byte is never in online play (an NRS_ONLINE_U8 row
 // must name the byte that says so), and only when the words of the step count that reads the byte are the ones expected (nrs_find)
 enum { FPS_F32, VSYNCS_I32, MS_F32, FPS_I32, TICKS_U32, SECS_F32, MODE_U32, FPS_F64, MIN_VSYNCS_I32, STEPS_I32, EXTRA_VSYNCS_U8, INTERVAL_I32, INTERVAL_MODE_U32, NRS_MODE_U8, NRS_ONLINE_U8 };
 #define MS_MARGIN 0.5f
@@ -334,8 +335,11 @@ __attribute__((weak)) int dm_mods_ready = 1;
 static void lock_found(void) { if (__atomic_load_n(&dm_mods_ready, __ATOMIC_ACQUIRE)) pthread_once(&g_found, lock_find); }
 // 3DECKER-NX: the forced mode's row and the online byte's, both or none
 #define NRS_MODE_30 3    // the game's own 30 fps mode (its enum: 0 default, 1 60 fps, 2 30 fps paused, 3 30 fps, 4 unlocked)
+#define NRS_PAUSED_30 2  // the same step and interval, asked for by menus
 #define NRS_ASKED 0x7ff  // the bits of a mode's request word (the four after the byte, from +4) the game's readers test
-static struct { const lock_t *mode, *online; uint8_t in, held, asked; int nlog; } g_nrs;   // in: the byte is the host's; held: online play holds it off; asked: the game has asked for a mode
+static struct { const lock_t *mode, *online; uint8_t in, held, asked; int nlog, nscene; } g_nrs;   // in: the byte is the host's; held: online play holds it off; asked: the game has asked for a mode
+static _Atomic int g_nrs_scene;   // a cap of 60 and the game in its own 30 fps mode: read by the present, on another thread
+int dm_fps_lock_scene(void) { return atomic_load_explicit(&g_nrs_scene, memory_order_relaxed); }
 // The step count's code at main + the row's scale: adrp x8 / ldrb w8 of the byte itself, then the two factors 1.0 and 2.0 and the test for the two 30 fps modes
 static int nrs_words(const lock_t *L) {
     uint32_t w[17]; if (!rd((uint64_t)(uintptr_t)(base + L->scale), w, sizeof w)) return 0;
@@ -820,10 +824,16 @@ static int rate_writable(const lock_t *L, int t) {
 
 // 3DECKER-NX: the forced 30 fps mode (NRS_MODE_U8), every frame: in at a cap of 30 once the game has asked for a mode itself (its controller runs then) and outside online play; out
 // again, to 0, only when it is the host's. The game takes a changed mode at its next frame's start: time step, present interval and step count together
+// The mode the game runs in, as its begin-frame handler picks it (main+0x51f758c): the forced byte, else the first request in this order: unlocked, 30 fps, 30 fps paused, 60 fps
+static int nrs_mode(uint8_t forced, const uint32_t *ask) { return forced ? forced : ask[3] & NRS_ASKED ? 4 : ask[2] & NRS_ASKED ? NRS_MODE_30 : ask[1] & NRS_ASKED ? NRS_PAUSED_30 : (ask[0] & NRS_ASKED) != 0; }
+static void nrs_scene_set(int on, const char *src) {
+    if (atomic_exchange_explicit(&g_nrs_scene, on, memory_order_relaxed) == on || g_nrs.nscene >= 8) return;
+    g_nrs.nscene++; LOG("main: %s: %s (%s)", g_nrs.mode->what, on ? "a scene of the game's own 30 fps: present interval 2" : "the scene is over: the cap's own present interval", src);
+}
 static void nrs_tick(int target, const char *src) {
     if (!g_nrs.mode) return;
     uint64_t a = (uint64_t)(uintptr_t)(base + g_nrs.mode->field), obj = row_obj(g_nrs.online); uint8_t cur, online = 1; uint32_t ask[4];
-    if (!rd(a, &cur, sizeof cur) || !rd(a + 4, ask, sizeof ask)) return;
+    if (!rd(a, &cur, sizeof cur) || !rd(a + 4, ask, sizeof ask)) { nrs_scene_set(0, src); return; }
     int known = obj && rd(obj + g_nrs.online->field, &online, sizeof online);
     if ((ask[0] | ask[1] | ask[2] | ask[3]) & NRS_ASKED) g_nrs.asked = 1;
     int want = target == 30 && g_nrs.asked && known && !online, held = target == 30 && known && online;
@@ -836,6 +846,8 @@ static void nrs_tick(int target, const char *src) {
         if (g_nrs.nlog < 16) { g_nrs.nlog++; LOG("main: %s: back to the mode the game picks (%s)", g_nrs.mode->what, held ? "online play" : src); }
     } else if (held && !g_nrs.held && g_nrs.nlog < 16) { g_nrs.nlog++; LOG("main: %s: not used in online play", g_nrs.mode->what); }
     g_nrs.held = (uint8_t)held;
+    int m = target == 60 && rd(a, &cur, sizeof cur) ? nrs_mode(cur, ask) : 0;   // the byte as it is now: the host's own 3 is gone at 60
+    nrs_scene_set(m == NRS_MODE_30 || m == NRS_PAUSED_30, src);
 }
 
 void dm_fps_lock_tick(void) {
@@ -959,6 +971,7 @@ void dm_fps_lock_tick(void) {
             } else {
                 int fps = L->kind == FPS_I32;
                 want = fps ? (uint32_t)target : 60 / (uint32_t)target;
+                if (L->kind == VSYNCS_I32 && dm_fps_lock_scene()) want = 2;   // 3DECKER-NX: nrs_tick, at a cap of 60 only
                 if (cur == want || cur < (fps ? 10u : 1u) || cur > (fps ? 120u : 4u)) continue;
                 if (L->kind == MIN_VSYNCS_I32) {   // never above the controller's own maximum (row_holds)
                     int mx = floor_max(L); if (!mx) continue;   // not set yet

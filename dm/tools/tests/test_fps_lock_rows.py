@@ -178,6 +178,25 @@ class ProfileLockRows(unittest.TestCase):
             self.assertEqual(parser.rows(';'.join([ok] * 17), b), (-1, []))   # more rows for one build than the host holds
 
 
+    @unittest.skipUnless(shutil.which('clang') or shutil.which('gcc'), 'a C compiler')
+    def test_scene_present_interval(self):
+        """hle_nvn.c present_itv: at a cap of 60 a game in its own 30 fps mode (dm_fps_lock_scene) is shown every second vsync, any other game and cap as before"""
+        line = [x for x in (REPO / 'dm/gfx/nvn/hle_nvn.c').read_text(encoding='utf-8').splitlines() if x.startswith('static int present_itv(const win_t *o) {')]
+        self.assertEqual(len(line), 1)
+        code = '''#include <stdatomic.h>
+#include <stdio.h>
+typedef struct { int interval; } win_t; static _Atomic int g_fs_k; static int cap, scene, step, g_display_mode;
+static int fps_present_cap(void) { return cap; } static int fstep_on(void) { return step; } static int dm_fps_lock_scene(void) { return scene; }
+''' + line[0] + '''
+int main(void) { static const int caps[] = {60, 30, 20, 0}; win_t w = {1};
+    for (scene = 0; scene < 2; scene++) for (int i = 0; i < 4; i++) { cap = caps[i]; printf("%d ", present_itv(&w)); }
+    cap = 60; step = 1; atomic_store(&g_fs_k, 1); printf("%d\\n", present_itv(&w)); return 0; }
+'''
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'p.c').write_text(code, encoding='utf-8')
+            subprocess.run([shutil.which('clang') or shutil.which('gcc'), '-o', str(Path(d) / 'p.exe'), str(Path(d) / 'p.c')], check=True, capture_output=True)
+            self.assertEqual(subprocess.run([str(Path(d) / 'p.exe')], capture_output=True, text=True).stdout.split(), '1 2 3 1 2 2 3 1 1'.split())
+
     @unittest.skipUnless(platform.system() == 'Linux' and shutil.which('clang'), 'the Linux stand-in build')
     def test_t_fpslock(self):
         """dm/host/tests/t_fpslock.c (the host's lock rows against synthetic modules, NetherRealm's forced mode among them), built with stand-ins for the platform calls"""
