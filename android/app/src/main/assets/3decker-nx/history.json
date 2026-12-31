@@ -5029,6 +5029,26 @@
  },
  "entries": [
   {
+   "id": "2.1.3-texturas-escritas-a-tiempo",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se corrige un caso raro en el que una textura podía quedarse con la imagen anterior si el juego la cambiaba justo mientras se cargaba. En prueba.",
+    "pt": "Corrigido um caso raro em que uma textura podia ficar com a imagem anterior se o jogo a mudasse bem na hora em que ela era carregada. Em teste.",
+    "en": "Fixed a rare case where a texture could keep its old picture if the game changed it just while it was being loaded. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.3-textos-traducidos",
    "version": "2.1.3",
    "date": "-",

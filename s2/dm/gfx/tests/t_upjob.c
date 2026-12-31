@@ -133,8 +133,6 @@ int main(int argc, char **argv) {   // any argument: without the racing writers 
         up_batch_wait();
         for (int k = 0; k < NT; k++) {
             int eq = !memcmp(g_stage + (size_t)k * g_tex, j[k]->mem, g_tex), d = nvn_dirty_since_span(j[k]->span, j[k]->mem, g_tex, j[k]->stamp);   // (compare first: a write after it is seen by the check)
-            // (a fault handler makes a run of pages writable before it stamps them: another thread's write in between is seen a moment later)
-            for (int i = 0; !eq && !d && i < 200; i++) { usleep(500); d = nvn_dirty_since_span(j[k]->span, j[k]->mem, g_tex, j[k]->stamp); }
             if (!eq && !d) { printf("FAIL: round %d texture %d differs from its storage and counts as clean\n", r, k); return 1; }
             same += eq && !d; seen += d;
             up_job_drop(j[k]);

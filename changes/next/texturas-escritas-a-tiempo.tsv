@@ -1,0 +1,9 @@
+games	*switch1 *switch2
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	Se corrige un caso raro en el que una textura podía quedarse con la imagen anterior si el juego la cambiaba justo mientras se cargaba. En prueba.
+pt	Corrigido um caso raro em que uma textura podia ficar com a imagem anterior se o jogo a mudasse bem na hora em que ela era carregada. Em teste.
+en	Fixed a rare case where a texture could keep its old picture if the game changed it just while it was being loaded. Being tested.
+source	asterwake 20def210; dm and s2 nvn_dirty.c; t_nvn_dirty_shared.c written_before_open

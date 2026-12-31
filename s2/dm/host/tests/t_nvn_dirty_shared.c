@@ -43,9 +43,11 @@ static void nap(void) { struct timespec t = {0, 100000}; nanosleep(&t, NULL); }
 
 int t_pagesize(void) { return PG; }
 static _Atomic int g_race, g_released;
+static void t_opened(size_t p, size_t n);
 int t_mprotect(void *a, size_t n, int prot) {
     size_t p = (size_t)((uint8_t *)a - M) / PG;
     for (size_t i = 0; i < n / PG; i++) atomic_store(&g_ro[p + i], prot == PROT_READ);
+    if (prot != PROT_READ) t_opened(p, n / PG);
     if (prot != PROT_READ && atomic_exchange(&g_race, 0)) { atomic_store(&g_released, 1); for (int i = 0; i < 300 && atomic_load(&g_released) != 2 && !PROTECTING(); i++) nap(); }
     return 0;
 }
@@ -113,6 +115,25 @@ static void run_over_small(void) {   // a small pool inside a large one: the run
 #endif
     nvn_dirty_remove_range(M + 8 * PG); nvn_dirty_remove_range(M);
     CHECK(!SHARED_OF(big), "nothing shared is left");
+}
+// The moment mprotect has opened the pages and nothing after it has run: another thread can write to them without a fault, and an upload that read the write asks whether they changed
+static struct { range_t *r; uint64_t s; int opened, clean; } g_open;
+static void t_opened(size_t p, size_t n) {
+    for (size_t i = p; g_open.r && i < p + n; i++) { g_open.opened++; g_open.clean += !nvn_dirty_since_span(g_open.r, M + i * PG, PG, g_open.s); }
+}
+static void written_before_open(void) {
+    nvn_dirty_add_range(M, 200 * PG);
+    for (int how = 0; how < 3; how++) {   // a fault with its run (over more than one group of 64 pages), a host write over many pages, one page alone
+        nvn_dirty_protect(M, 200 * PG);
+        g_open.s = nvn_dirty_now(); g_open.opened = g_open.clean = 0; g_open.r = of(0, 200 * PG);
+        CHECK(!nvn_dirty_since(M, 200 * PG, g_open.s), "how %d: clean before", how);
+        if (how == 0) CHECK(w(100) == 1, "one fault"); else if (how == 1) prep_write(M + 10 * PG, 150 * PG); else release_page(g_open.r, 7, NULL);
+        g_open.r = NULL;
+        CHECK(how == 2 ? g_open.opened == 1 : g_open.opened > 64, "how %d: %d pages opened", how, g_open.opened);
+        CHECK(!g_open.clean, "how %d: %d of %d pages could be written and looked clean", how, g_open.clean, g_open.opened);
+        sane("open");
+    }
+    nvn_dirty_remove_range(M);
 }
 static void *protector(void *arg) {
     while (atomic_load(&g_released) != 1) nap();
@@ -327,7 +348,7 @@ int main(void) {
 #ifdef S2
     swap_copy(1);
 #endif
-    late_faults(); never_works();
+    late_faults(); never_works(); written_before_open();
     kept_handle(); run_over_small(); race(0); race(1); model();
 #ifndef TEST_OLD
     whole_picture();

@@ -41,6 +41,7 @@ Protections of Switch 2 saves (s2/dm/host/hle_fs.c and their tests), after Aster
 The forced vibration session, the console's motion sensor and the accessory bus (dm and s2 host/hle_hid.c) after nxnative, under the MIT notice preserved below (Copyright (c) 2026 seedds)
 The states of controllers the host never presents and the hid settings with nothing to change (the same files) after Asterwake by Link-248 and the Asterwake contributors, GPL-3.0
 Protections of Switch 1 saves (dm/host/hle_fs.c and their tests), after Asterwake by Link-248 and the Asterwake contributors, GPL-3.0: b69dc68ba (a rename into a save that is read-only), the host half of c4f85230f (a save whose restore was left unfinished is not written), 6406c8fdd (saves committed together)
+A tracked page counted as written before it becomes writable (dm and s2/dm gfx/nvn/nvn_dirty.c stamp_pages, s2/dm/gfx/tests/t_upjob.c) after asterwake 20def210 (Link-248), GPL-3.0
 The lower screen of Switch 2 games on handhelds other than the AYN Thor (s2 ThorLowerScreen.java, S2Hooks.java, their test) after asterwake #76 (ranger-blue), GPL-3.0
 The Nintendo DS's lower screen on the second display (NdsSecond.java, NdsTwo.java): the idea of melonDS Android (Rafael Caetano), GPL-3.0, no code of it
 The Wii U GamePad on the second screen (WiiUPad.java): the idea of WatermelonU (SapphireRhodonite), MPL-2.0, no code of it

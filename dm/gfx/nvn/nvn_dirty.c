@@ -128,14 +128,11 @@ static void block_bounds(const range_t *r, uintptr_t *p, uintptr_t *q) {
     if (b >= r->end) b = r->end - 1;
     *p = (a - r->base) >> g_shift; *q = (b - r->base) >> g_shift;
 }
-static void stamp_page(range_t *r, uintptr_t p) {
-#ifndef NX_VK_MALI   // 3DECKER-NX
-    atomic_store(&r->gen[p], atomic_fetch_add(&g_now, 1) + 1);
-#else /* NX_VK_MALI */
+static void stamp_pages(range_t *r, uintptr_t p, uintptr_t end) {   // p..end-1, one generation
     uint64_t g = atomic_fetch_add(&g_now, 1) + 1;
-    atomic_store(&r->gen[p], g);
-    if (r->cgen) {
-        uintptr_t ci = p >> 6;
+    for (uintptr_t k = p; k < end; k++) atomic_store(&r->gen[k], g);
+#ifdef NX_VK_MALI   // 3DECKER-NX
+    for (uintptr_t ci = p >> 6; r->cgen && ci <= (end - 1) >> 6; ci++) {
         uint64_t cg = atomic_load_explicit(&r->cgen[ci], memory_order_relaxed);
         while (g > cg && !atomic_compare_exchange_weak_explicit(&r->cgen[ci], &cg, g, memory_order_release, memory_order_relaxed)) {}
     }
@@ -146,9 +143,14 @@ static void stamp_page(range_t *r, uintptr_t p) {
     // must invalidate that cached clock, as the page stays writable until the next upload protects it again.
     atomic_fetch_add(&g_now, 1);
 }
+static void stamp_page(range_t *r, uintptr_t p) { stamp_pages(r, p, p + 1); }
+// Pages are stamped before they become writable and again afterwards (asterwake 20def210). Before: another thread may write as soon as mprotect returns, without a fault of its own, and an
+// upload that read that write must not find the page clean. Afterwards: an upload whose stamp was taken in between must see it as written. A run takes one generation, so the second
+// pass costs a run two steps of the shared clock in place of two for each page
 // The caller has already changed the state from PROT to BUSY. 0 = done; else the errno: the page is still read-only, so it stays PROT (NONE is always writable) and the caller
 // reports it as not released (a fault on it then reaches the crash handler, which says what it is, instead of re-executing the write forever)
 static int unprotect_page(range_t *r, uintptr_t p) {
+    stamp_page(r, p);
     if (mp(r->base + (p << g_shift), g_pg, PROT_READ | PROT_WRITE)) { atomic_store(&r->state[p], PG_PROT); return 1; }
     stamp_page(r, p);
     atomic_store(&r->state[p], PG_NONE);
@@ -365,6 +367,7 @@ static void release_pages(range_t *r, uintptr_t p, uintptr_t q, _Atomic uint64_t
         int took = st == PG_PROT && atomic_compare_exchange_strong(&r->state[i], &st, PG_BUSY);
         if (took) { if (!open) { run = i; open = 1; } continue; }
         if (open) {
+            stamp_pages(r, run, i);
             if (mp(r->base + (run << g_shift), (i - run) << g_shift, PROT_READ | PROT_WRITE)) {
                 // Linux changes protection mapping by mapping, so part of the run may have become writable: page by page, each page's state as it ends up
                 for (uintptr_t k = run; k < i; k++) {
@@ -372,7 +375,7 @@ static void release_pages(range_t *r, uintptr_t p, uintptr_t q, _Atomic uint64_t
                     stamp_page(r, k); atomic_store(&r->state[k], PG_NONE); if (count) atomic_fetch_add(count, 1);   // PEANUTS(upstream-candidate)
                 }
             } else {
-                for (uintptr_t k = run; k < i; k++) { stamp_page(r, k); atomic_store(&r->state[k], PG_NONE); }
+                stamp_pages(r, run, i); for (uintptr_t k = run; k < i; k++) atomic_store(&r->state[k], PG_NONE);
                 if (count) atomic_fetch_add(count, i - run);
             }
             open = 0;
