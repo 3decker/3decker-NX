@@ -19,6 +19,23 @@ _sys.path.append(str(REPO / 'tools/pc-prep'))
 import packed_table  # noqa: E402
 
 
+class SharedEngine(unittest.TestCase):
+    """3DECKER-NX: Koei Tecmo's engine compiles the same 7 GLSL sources at boot in each of these games; A.O.T. 2's map lacked them and its screen stayed black"""
+    def test_profiles_name_the_boot_shaders(self):
+        def rows(title):
+            text = (REPO / 'dm/games' / title / 'shader_map.tsv').read_text(encoding='utf-8')
+            return {tuple(l.split('\t')[2:5]) for l in text.splitlines() if '\t/glslc_capture/' in l}
+        def groups(title):
+            text = (REPO / 'dm/games' / title / 'game.tsv').read_text(encoding='utf-8')
+            return next(l for l in text.splitlines() if l.startswith('shader_groups\t'))
+        want = rows('0100AE00096EA000')   # Hyrule Warriors: Definitive Edition: the same sdk and GLSLC builds as A.O.T. 2
+        self.assertEqual(len(want), 7)
+        for title in ('0100F15003E64000', '0100F6C00641C000'):
+            self.assertEqual(rows(title), want, title)
+            self.assertIn('/glslc_capture/=runtime', groups(title), title)
+        self.assertLessEqual({'8f8eab868b7515ae', '4a9827c6eb662959', '24344858e2453d06'}, {k for _, k, _ in want})   # the ones the players' logs name
+
+
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
 class RuntimeShaderMap(unittest.TestCase):
     @classmethod

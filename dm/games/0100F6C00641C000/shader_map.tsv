@@ -740,3 +740,10 @@ cs_main.bin	35	compute	b49fe52da282a61b	main#GLSLC@0x1468b7c
 cs_main.bin	36	compute	45d3b8460ee6ad8a	main#GLSLC@0x1469c64
 cs_main.bin	37	compute	3ef32f2b67ce0eae	main#GLSLC@0x146d90c
 ps_main.bin	2	pixel	3d793798a022d788	main#GLSLC@0x1471f50
+vs_runtime.bin	0	vertex	8f8eab868b7515ae	/glslc_capture/919ce6709763ff7b.glslc#GLSLC@0x0
+ps_runtime.bin	0	pixel	801a8242326d37fd	/glslc_capture/08db26f46593f4d5.glslc#GLSLC@0x0
+ps_runtime.bin	1	pixel	4ebb90a8d0ce4166	/glslc_capture/13861ef4f6ee2266.glslc#GLSLC@0x0
+ps_runtime.bin	2	pixel	325f8767a56be739	/glslc_capture/1aa9bf45c2e704b5.glslc#GLSLC@0x0
+ps_runtime.bin	3	pixel	4a9827c6eb662959	/glslc_capture/4d2dd1df8e5ab937.glslc#GLSLC@0x0
+ps_runtime.bin	4	pixel	cc9d85b6133b41e5	/glslc_capture/aa164522ccfe3d59.glslc#GLSLC@0x0
+ps_runtime.bin	5	pixel	24344858e2453d06	/glslc_capture/b5e42b30f34be321.glslc#GLSLC@0x0

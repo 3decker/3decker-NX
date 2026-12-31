@@ -5877,6 +5877,30 @@
    "area": "app"
   },
   {
+   "id": "2.1.3-aot-2-pantalla-negra",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "0100F6C00641C000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se veía la pantalla negra con sonido porque faltaban gráficos que el juego crea al arrancar. Ahora la app los guarda al prepararlo: hay que prepararlo de nuevo. No lo hemos probado en un teléfono y puede quedar otro fallo.",
+    "pt": "A tela ficava preta com som porque faltavam gráficos que o jogo cria ao iniciar. Agora o app os salva ao prepará-lo: é preciso preparar de novo. Ainda não testamos em um celular e pode haver outra falha.",
+    "en": "The screen stayed black with sound because graphics the game makes when it starts were missing. The app now saves them while preparing it: it has to be prepared again. Not tested on a phone, and another fault may remain."
+   },
+   "reports": [
+    7028,
+    5936,
+    5934,
+    4640
+   ]
+  },
+  {
    "id": "2.1.2-yoshi-switch-2",
    "version": "2.1.2",
    "date": "2026-12-31",

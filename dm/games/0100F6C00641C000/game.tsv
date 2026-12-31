@@ -32,6 +32,7 @@ app_pool	0xCD500000
 sys_resource	0x0
 
 # ---- Shader split ----
-shader_groups	/File/=file /Linkdata/=linkdata
+# /glslc_capture/: the 7 shaders the game compiles at its start, saved by Build (README.md)
+shader_groups	/File/=file /Linkdata/=linkdata /glslc_capture/=runtime
 shader_note	A.O.T. 2: Final Battle shaders (provisional profile)
 mem_used	0x4800000
