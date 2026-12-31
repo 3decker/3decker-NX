@@ -33,6 +33,7 @@ native	libnxadreno_s2.so	This project; its parts are in NOTICE.txt, android-NOTI
 native	libnxaccelerator.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
 native	libnxaes.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
 native	libnximport.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	libnxcpk.so	CRI CPK archive decompressor, by Senooy (Asterwake)	GPL-3.0	@GPL-3.0.txt	https://github.com/Link-248/asterwake	
 native	libnxlaunch.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
 native	libnxlaunch_generic.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
 native	libnxpack.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
