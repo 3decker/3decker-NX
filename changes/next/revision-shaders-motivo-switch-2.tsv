@@ -1,0 +1,10 @@
+games	*switch2
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	6018
+es	En los juegos de Switch 2, cuando la revisión de shaders queda en espera, la tarjeta del juego dice ahora por qué: el ahorro de batería, el teléfono caliente o poca memoria libre. Antes parecía trabada. En prueba.
+pt	Nos jogos de Switch 2, quando a revisão de shaders fica em espera, o cartão do jogo agora diz o motivo: a economia de bateria, o celular quente ou pouca memória livre. Antes parecia travada. Em teste.
+en	In Switch 2 games, when the shader check is waiting, the game card now says why: battery saver, a warm phone or little free memory. It looked stuck before. Being tested.
+source	test_android_samplequeue.py

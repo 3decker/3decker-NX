@@ -156,6 +156,21 @@ final class SampleQueue {
         return null;
     }
 
+    /** 3DECKER-NX: the card's words for why the line waits (holdReason, LayerGuard.checkPause), "" for a wait of seconds and for none. Every reason that can last as long
+     *  as the phone stays as it is has words: a card with none looked stuck */
+    static String holdText(String why) {
+        if (why == null) return "";
+        switch (why) {
+            case "a game runs": return "Waits for the game to end";
+            case "the battery is low": return "Waits for the battery";
+            case "the packer is busy": return "Waits for the other job";
+            case "battery saver": return "Waits for battery saver to be turned off";
+            case "warm": return "Waits for the phone to cool down";
+            case "memory": return "Waits for more free memory";
+            default: return "";
+        }
+    }
+
     // ---- what outlives the process (android/SHADERS.md "Sampled keep", Resume, skip and backoff) ----
 
     /** A check that was interrupted (Play stopped it, the app was closed or killed) waits this long after the interruption before it runs again (it resumes: shader_sample.py) */

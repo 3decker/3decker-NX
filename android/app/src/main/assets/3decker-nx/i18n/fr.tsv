@@ -4089,6 +4089,12 @@ Waiting to check shaders ({} ahead)	En attente de vérification des shaders ({} 
 Waiting to resume shader check (next)	En attente de reprise de la vérification des shaders (le suivant)
 Waiting to resume shader check ({} ahead)	En attente de reprise de la vérification des shaders ({} avant)
 Resumes in about {} min	Reprend dans environ {} min
+Waits for the game to end	Attend la fin du jeu
+Waits for the battery	Attend que la batterie se recharge
+Waits for the other job	Attend la fin de l'autre tâche
+Waits for battery saver to be turned off	Attend la désactivation de l'économie de batterie
+Waits for the phone to cool down	Attend que le téléphone refroidisse
+Waits for more free memory	Attend plus de mémoire libre
 Shaders checked	Shaders vérifiés
 Shader build paused ({})	Préparation des shaders en pause ({})
 Unsupported game version	Version du jeu non prise en charge

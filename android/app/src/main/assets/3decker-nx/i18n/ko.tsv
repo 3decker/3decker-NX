@@ -4089,6 +4089,12 @@ Waiting to check shaders ({} ahead)	셰이더 확인 대기 중(앞에 {}개)
 Waiting to resume shader check (next)	셰이더 확인 재개 대기 중(다음)
 Waiting to resume shader check ({} ahead)	셰이더 확인 재개 대기 중(앞에 {}개)
 Resumes in about {} min	약 {}분 뒤 재개
+Waits for the game to end	게임이 끝나기를 기다리는 중
+Waits for the battery	배터리가 충전되기를 기다리는 중
+Waits for the other job	다른 작업이 끝나기를 기다리는 중
+Waits for battery saver to be turned off	절전 모드가 꺼지기를 기다리는 중
+Waits for the phone to cool down	휴대폰이 식기를 기다리는 중
+Waits for more free memory	여유 메모리가 늘어나기를 기다리는 중
 Shaders checked	셰이더 확인 완료
 Shader build paused ({})	셰이더 빌드 일시중지({})
 Unsupported game version	지원하지 않는 게임 버전

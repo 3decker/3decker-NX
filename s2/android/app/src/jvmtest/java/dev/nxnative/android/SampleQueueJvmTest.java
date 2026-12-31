@@ -72,6 +72,11 @@ public final class SampleQueueJvmTest {
         check(SampleQueue.holdReason(s, false, false, false, 100, 0) != null, "not calm");
         check(SampleQueue.holdReason(s, false, false, true, 100, 101) != null, "cooling");
 
+        // 3DECKER-NX: a wait that lasts as long as the phone stays as it is says why; one of seconds says nothing
+        for (String why : new String[] {"a game runs", "the packer is busy", "the battery is low", "battery saver", "warm", "memory"})
+            check(SampleQueue.holdText(why).startsWith("Waits for "), "no words for: " + why);
+        check(SampleQueue.holdText(null).isEmpty() && SampleQueue.holdText("the app has just started").isEmpty(), "no words for a short wait");
+
         // the card's words
         check(SampleQueue.waitingText(0).equals("Waiting to check shaders (next)"), "next");
         check(SampleQueue.waitingText(3).equals("Waiting to check shaders (3 ahead)"), "ahead text");

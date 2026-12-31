@@ -30,6 +30,23 @@ class Wiring(unittest.TestCase):
         self.assertIn('static void sampleSkip', o)
         self.assertIn('EXTRA_STOP', o)
 
+    def test_every_lasting_wait_says_why(self):
+        """A check held by battery saver, heat or memory said only "Waiting to check shaders (next)" for as long as it lasted (3decker report 6018). Every reason
+        LayerGuard.checkPause gives for this check has words (screen off: nobody reads the card; unplugged: the idle verify's only), in every language of the app"""
+        g = text('android/app/src/main/java/dev/nxnative/android/LayerGuard.java')
+        body = g[g.index('static String checkPause('):]
+        reasons = set(re.findall(r'return "([^"]+)"', body[:body.index('return null;')])) - {'screen off', 'unplugged'}
+        self.assertTrue(reasons)
+        q = SRC.read_text(encoding='utf-8')
+        words = dict(re.findall(r'case "([^"]+)": return "([^"]+)"', q))
+        self.assertEqual(reasons - set(words), set())
+        self.assertIn('sampleHold = SampleQueue.holdText(why);', text('android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java'))
+        tables = sorted((REPO.parent / 'android/app/src/main/assets/3decker-nx/i18n').glob('*.tsv'))
+        self.assertTrue(tables)
+        for t in tables:
+            rows = {ln.split('\t')[0] for ln in t.read_text(encoding='utf-8').splitlines()}
+            self.assertEqual(set(words.values()) - rows, set(), t.name)
+
     def test_play_takes_the_lead(self):
         m = text('android/app/src/main/java/dev/nxnative/android/MainActivity.java')
         start = m[m.index('private void start(Game g, Game artCard)'):]

@@ -267,7 +267,7 @@ final class Ondevice {
             why = LayerWatch.checkPause(c, false, false);
             if ("battery low".equals(why)) why = "the battery is low";
         }
-        sampleHold = why == null ? "" : holdText(why);
+        sampleHold = SampleQueue.holdText(why);
         if (why != null) return;
         long now = System.currentTimeMillis();
         String key = SAMPLES.startNext(k -> {   // a check interrupted (Play, the app closed) waits BACKOFF_MS after it; the others of the line go on meanwhile
@@ -282,10 +282,6 @@ final class Ondevice {
     }
 
     private static boolean busyNow() { return panel != null && panel.alive(); }
-
-    private static String holdText(String why) {
-        return why.equals("a game runs") ? "Waits for the game to end" : why.equals("the battery is low") ? "Waits for the battery" : why.equals("the packer is busy") ? "Waits for the other job" : "";
-    }
 
     private static void startSample(Context c, String key, SampleItem it, File old) {
         File work = sampleWork(it.pack);

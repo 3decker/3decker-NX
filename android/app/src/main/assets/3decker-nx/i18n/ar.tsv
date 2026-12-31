@@ -4089,6 +4089,12 @@ Waiting to check shaders ({} ahead)	في انتظار فحص المظللات (�
 Waiting to resume shader check (next)	في انتظار استئناف فحص المظللات (التالية)
 Waiting to resume shader check ({} ahead)	في انتظار استئناف فحص المظللات (قبلها {})
 Resumes in about {} min	يستأنف بعد نحو {} دقيقة
+Waits for the game to end	ينتظر انتهاء اللعبة
+Waits for the battery	ينتظر شحن البطارية
+Waits for the other job	ينتظر انتهاء المهمة الأخرى
+Waits for battery saver to be turned off	ينتظر إيقاف وضع توفير البطارية
+Waits for the phone to cool down	ينتظر أن يبرد الهاتف
+Waits for more free memory	ينتظر توفر ذاكرة أكبر
 Shaders checked	تم فحص المظللات
 Shader build paused ({})	توقف تجهيز المظللات مؤقتًا ({})
 Unsupported game version	إصدار لعبة غير مدعوم

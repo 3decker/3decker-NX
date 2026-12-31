@@ -4088,6 +4088,12 @@ Waiting to check shaders ({} ahead)	Menunggu untuk mengecek shader ({} di depan)
 Waiting to resume shader check (next)	Menunggu melanjutkan pengecekan shader (berikutnya)
 Waiting to resume shader check ({} ahead)	Menunggu melanjutkan pengecekan shader ({} di depan)
 Resumes in about {} min	Lanjut sekitar {} mnt lagi
+Waits for the game to end	Menunggu game selesai
+Waits for the battery	Menunggu baterai terisi
+Waits for the other job	Menunggu tugas lain selesai
+Waits for battery saver to be turned off	Menunggu penghemat baterai dimatikan
+Waits for the phone to cool down	Menunggu ponsel mendingin
+Waits for more free memory	Menunggu lebih banyak memori kosong
 Shaders checked	Shader sudah dicek
 Shader build paused ({})	Pembuatan shader dijeda ({})
 Unsupported game version	Versi game tidak didukung

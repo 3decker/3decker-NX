@@ -4089,6 +4089,12 @@ Waiting to check shaders ({} ahead)	กำลังรอตรวจเชเ�
 Waiting to resume shader check (next)	กำลังรอตรวจเชเดอร์ต่อ (ถัดไป)
 Waiting to resume shader check ({} ahead)	กำลังรอตรวจเชเดอร์ต่อ (มี {} อันข้างหน้า)
 Resumes in about {} min	จะทำต่อในประมาณ {} นาที
+Waits for the game to end	รอให้เกมจบ
+Waits for the battery	รอให้แบตเตอรี่ชาร์จ
+Waits for the other job	รอให้งานอื่นเสร็จ
+Waits for battery saver to be turned off	รอให้ปิดโหมดประหยัดแบตเตอรี่
+Waits for the phone to cool down	รอให้โทรศัพท์เย็นลง
+Waits for more free memory	รอให้มีหน่วยความจำว่างมากขึ้น
 Shaders checked	ตรวจเชเดอร์แล้ว
 Shader build paused ({})	บิลด์เชเดอร์พักอยู่ ({})
 Unsupported game version	เกมเวอร์ชันที่ไม่รองรับ
