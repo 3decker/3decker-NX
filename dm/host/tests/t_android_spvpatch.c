@@ -215,6 +215,80 @@ static const uint32_t tab_frag[] = {   // glslang 16.6.0, vulkan1.1, of the GLSL
     0x00000000, 0x00050081, 0x00000007, 0x0000002b, 0x00000020, 0x0000002a, 0x0003003e, 0x00000009, 0x0000002b, 0x000100fd, 0x00010038};
 // PEANUTS end
 // Whether a variable is decorated Location loc (*var: the first one), and a global variable's storage class (-1: none)
+// vka_spv_ubo_vec: spirv-as --target-env vulkan1.1 of a pixel shader that reads five floats of a vec4 uniform array as data[word >> 2][word & 3], i a flat input: the words
+// (i * 96 + 12) >> 2, (72 + i * 96) >> 2, ((i * 96) >> 2) + 1 and (i << 2) + 2, each at one component for every i, and (i * 20 + 4) >> 2, which is not
+static const uint32_t UBOVEC_FRAG[] = {
+    0x07230203, 0x00010300, 0x00070000, 0x0000004b, 0x00000000, 0x00020011, 0x00000001, 0x0003000e, 0x00000000, 0x00000001, 0x0007000f, 0x00000004,
+    0x00000001, 0x6e69616d, 0x00000000, 0x00000002, 0x00000003, 0x00030010, 0x00000001, 0x00000007, 0x00040005, 0x00000004, 0x656d616e, 0x00000064,
+    0x00040047, 0x00000002, 0x0000001e, 0x00000000, 0x00030047, 0x00000002, 0x0000000e, 0x00040047, 0x00000003, 0x0000001e, 0x00000000, 0x00040047,
+    0x00000005, 0x00000006, 0x00000010, 0x00050048, 0x00000006, 0x00000000, 0x00000023, 0x00000000, 0x00030047, 0x00000006, 0x00000002, 0x00040047,
+    0x00000007, 0x00000022, 0x00000000, 0x00040047, 0x00000007, 0x00000021, 0x00000000, 0x00020013, 0x00000008, 0x00030021, 0x00000009, 0x00000008,
+    0x00040015, 0x0000000a, 0x00000020, 0x00000001, 0x00040015, 0x0000000b, 0x00000020, 0x00000000, 0x00030016, 0x0000000c, 0x00000020, 0x00040017,
+    0x0000000d, 0x0000000c, 0x00000004, 0x0004002b, 0x0000000b, 0x0000000e, 0x00001000, 0x0004001c, 0x00000005, 0x0000000d, 0x0000000e, 0x0003001e,
+    0x00000006, 0x00000005, 0x00040020, 0x0000000f, 0x00000002, 0x00000006, 0x00040020, 0x00000010, 0x00000002, 0x0000000c, 0x00040020, 0x00000011,
+    0x00000001, 0x0000000a, 0x00040020, 0x00000012, 0x00000003, 0x0000000c, 0x0004003b, 0x0000000f, 0x00000007, 0x00000002, 0x0004003b, 0x00000011,
+    0x00000002, 0x00000001, 0x0004003b, 0x00000012, 0x00000003, 0x00000003, 0x0004002b, 0x0000000a, 0x00000013, 0x00000000, 0x0004002b, 0x0000000a,
+    0x00000014, 0x00000001, 0x0004002b, 0x0000000a, 0x00000015, 0x00000002, 0x0004002b, 0x0000000a, 0x00000016, 0x00000003, 0x0004002b, 0x0000000a,
+    0x00000017, 0x00000004, 0x0004002b, 0x0000000a, 0x00000018, 0x0000000c, 0x0004002b, 0x0000000a, 0x00000019, 0x00000014, 0x0004002b, 0x0000000a,
+    0x0000001a, 0x00000048, 0x0004002b, 0x0000000a, 0x0000001b, 0x00000060, 0x00050036, 0x00000008, 0x00000001, 0x00000000, 0x00000009, 0x000200f8,
+    0x0000001c, 0x0004003d, 0x0000000a, 0x0000001d, 0x00000002, 0x00050084, 0x0000000a, 0x0000001e, 0x0000001d, 0x0000001b, 0x00050080, 0x0000000a,
+    0x0000001f, 0x0000001e, 0x00000018, 0x000500c2, 0x0000000a, 0x00000020, 0x0000001f, 0x00000015, 0x000500c2, 0x0000000a, 0x00000021, 0x00000020,
+    0x00000015, 0x0004007c, 0x0000000b, 0x00000022, 0x00000020, 0x0004007c, 0x0000000a, 0x00000023, 0x00000022, 0x000500c7, 0x0000000a, 0x00000024,
+    0x00000023, 0x00000016, 0x00070041, 0x00000010, 0x00000004, 0x00000007, 0x00000013, 0x00000021, 0x00000024, 0x0004003d, 0x0000000c, 0x00000025,
+    0x00000004, 0x00050080, 0x0000000a, 0x00000026, 0x0000001a, 0x0000001e, 0x000500c2, 0x0000000a, 0x00000027, 0x00000026, 0x00000015, 0x000500c2,
+    0x0000000a, 0x00000028, 0x00000027, 0x00000015, 0x0004007c, 0x0000000b, 0x00000029, 0x00000027, 0x0004007c, 0x0000000a, 0x0000002a, 0x00000029,
+    0x000500c7, 0x0000000a, 0x0000002b, 0x0000002a, 0x00000016, 0x00070041, 0x00000010, 0x0000002c, 0x00000007, 0x00000013, 0x00000028, 0x0000002b,
+    0x0004003d, 0x0000000c, 0x0000002d, 0x0000002c, 0x00050081, 0x0000000c, 0x0000002e, 0x00000025, 0x0000002d, 0x000500c2, 0x0000000a, 0x0000002f,
+    0x0000001e, 0x00000015, 0x00050080, 0x0000000a, 0x00000030, 0x0000002f, 0x00000014, 0x000500c2, 0x0000000a, 0x00000031, 0x00000030, 0x00000015,
+    0x0004007c, 0x0000000b, 0x00000032, 0x00000030, 0x0004007c, 0x0000000a, 0x00000033, 0x00000032, 0x000500c7, 0x0000000a, 0x00000034, 0x00000033,
+    0x00000016, 0x00070041, 0x00000010, 0x00000035, 0x00000007, 0x00000013, 0x00000031, 0x00000034, 0x0004003d, 0x0000000c, 0x00000036, 0x00000035,
+    0x00050081, 0x0000000c, 0x00000037, 0x0000002e, 0x00000036, 0x000500c4, 0x0000000a, 0x00000038, 0x0000001d, 0x00000015, 0x00050080, 0x0000000a,
+    0x00000039, 0x00000038, 0x00000015, 0x000500c2, 0x0000000a, 0x0000003a, 0x00000039, 0x00000015, 0x0004007c, 0x0000000b, 0x0000003b, 0x00000039,
+    0x0004007c, 0x0000000a, 0x0000003c, 0x0000003b, 0x000500c7, 0x0000000a, 0x0000003d, 0x0000003c, 0x00000016, 0x00070041, 0x00000010, 0x0000003e,
+    0x00000007, 0x00000013, 0x0000003a, 0x0000003d, 0x0004003d, 0x0000000c, 0x0000003f, 0x0000003e, 0x00050081, 0x0000000c, 0x00000040, 0x00000037,
+    0x0000003f, 0x00050084, 0x0000000a, 0x00000041, 0x0000001d, 0x00000019, 0x00050080, 0x0000000a, 0x00000042, 0x00000041, 0x00000017, 0x000500c2,
+    0x0000000a, 0x00000043, 0x00000042, 0x00000015, 0x000500c2, 0x0000000a, 0x00000044, 0x00000043, 0x00000015, 0x0004007c, 0x0000000b, 0x00000045,
+    0x00000043, 0x0004007c, 0x0000000a, 0x00000046, 0x00000045, 0x000500c7, 0x0000000a, 0x00000047, 0x00000046, 0x00000016, 0x00070041, 0x00000010,
+    0x00000048, 0x00000007, 0x00000013, 0x00000044, 0x00000047, 0x0004003d, 0x0000000c, 0x00000049, 0x00000048, 0x00050081, 0x0000000c, 0x0000004a,
+    0x00000040, 0x00000049, 0x0003003e, 0x00000003, 0x0000004a, 0x000100fd, 0x00010038
+};
+// Any module's float reads of the buffers vka_spv_ubo_vec rewrites, before and after: the vec4 index and the component each load takes, its integers computed for made-up
+// values of everything that is not integer arithmetic (loads, phis, conversions, by id: a rewritten module keeps the ids). seed picks the values
+typedef struct { const uint32_t *w; uint32_t bound, *def; } uvm;
+static uvm uvm_open(const uint32_t *w, size_t n) {
+    uvm m = {w, w[3], calloc(w[3], 4)};
+    for (size_t i = 5, fn = 0; i < n && w[i] >> 16; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16; fn |= op == 54;
+        if (len >= 3 && (op == 43 || (fn && op != 62 && op != 247 && op != 250 && op != 251)) && w[i + 2] < m.bound && w[i + 1] < m.bound) m.def[w[i + 2]] = (uint32_t)i;
+    }
+    return m;
+}
+static uint32_t uvm_val(const uvm *m, uint32_t id, uint32_t seed, int depth) {
+    uint32_t made = (id * 2654435761u) ^ (seed * 0x9e3779b9u); made ^= made >> 15; made *= 0x85ebca6bu; made ^= made >> 13;
+    if (id >= m->bound || !m->def[id] || depth > 60) return made;
+    const uint32_t *x = m->w + m->def[id];
+    #define V_(k) uvm_val(m, x[k], seed, depth + 1)
+    switch (x[0] & 0xffff) {
+    case 43: return x[3]; case 124: case 83: return V_(3); case 126: return 0u - V_(3);
+    case 128: return V_(3) + V_(4); case 130: return V_(3) - V_(4); case 132: return V_(3) * V_(4);
+    case 194: { uint32_t k = V_(4); return k < 32 ? V_(3) >> k : 0; } case 196: { uint32_t k = V_(4); return k < 32 ? V_(3) << k : 0; }
+    case 197: return V_(3) | V_(4); case 199: return V_(3) & V_(4); case 169: return uvm_val(m, x[3], seed, 0) & 1 ? V_(4) : V_(5);
+    default: return made; }
+    #undef V_
+}
+static long ubovec_same(const uint32_t *a, size_t an, const uint32_t *b, size_t bn, int rounds) {   // reads rewritten and the same in every round; -1: one is not
+    uvm A = uvm_open(a, an), B = uvm_open(b, bn); long k = 0;
+    for (size_t i = 5; i < an && k >= 0; i += a[i] >> 16) {
+        if ((a[i] & 0xffff) != 61 || a[i + 2] >= A.bound) continue;
+        const uint32_t *c = a + A.def[a[i + 3] < A.bound ? a[i + 3] : 0], *n = b + B.def[a[i + 2]];
+        if (c == a || ((c[0] & 0xffff) != 65 && (c[0] & 0xffff) != 66) || c[0] >> 16 != 7 || (n[0] & 0xffff) != 81) continue;   // still a load: not rewritten
+        const uint32_t *l = b + B.def[n[3]], *d = b + B.def[l[3]];
+        if ((l[0] & 0xffff) != 61 || l[3] != a[i + 3] || d[0] >> 16 != 6 || d[3] != c[3] || d[4] != c[4] || n[1] != a[i + 1]) { k = -1; break; }
+        for (int r = 0; r < rounds; r++) if (uvm_val(&A, c[5], (uint32_t)r, 0) != uvm_val(&B, d[5], (uint32_t)r, 0) || uvm_val(&A, c[6], (uint32_t)r, 0) != n[4]) { k = -1; break; }
+        if (k >= 0) k++;
+    }
+    free(A.def); free(B.def); return k;
+}
 // PEANUTS begin: vka_spv_quad_shfl: spirv-as --target-env vulkan1.3 of a pixel shader with the translator's ShuffleXor and Shuffle helpers (their 64-lane form) called
 // with BFLY 1, BFLY 2 and IDX 0 under the mask 0x1c03 (inside a quad) and BFLY 4 under 0x1f (across quads), each call's result into one output component
 static const uint32_t QSHFL_FRAG[] = {
@@ -888,10 +962,28 @@ int main(void) {
         }
         CHECK(!vka_spv_quad_shfl(tab_frag, sizeof tab_frag / 4, &qo, &sites, err, sizeof err) && !err[0] && !sites, "a module without shuffles is left alone, with no error");
     }   // PEANUTS end
+    {   // vka_spv_ubo_vec: four of the five reads become vec4 loads with components 3, 2, 1 and 2; i * 20 + 4 moves through the components and stays
+        size_t un = sizeof UBOVEC_FRAG / 4, uo = 0; int sites = 0; err[0] = 0;
+        uint32_t *x = vka_spv_ubo_vec(UBOVEC_FRAG, un, &uo, &sites, err, sizeof err);
+        CHECK(x && sites == 4, "uniform reads: %d made vec4 loads (%s)", sites, err);
+        if (x) {
+            uint32_t comp[8] = {9, 9, 9, 9, 9, 9, 9, 9}; int nc = 0;
+            for (size_t i = 5; i < uo && (x[i] >> 16); i += x[i] >> 16) if ((x[i] & 0xffff) == 81 && nc < 8) comp[nc++] = x[i + 4];
+            CHECK(nc == 4 && comp[0] == 3 && comp[1] == 2 && comp[2] == 1 && comp[3] == 2, "their components: %u %u %u %u (%d)", comp[0], comp[1], comp[2], comp[3], nc);
+            CHECK(count_op(x, uo, 65) == 5 && count_op(x, uo, 61) == count_op(UBOVEC_FRAG, un, 61), "as many access chains and loads as before");
+            if (val) CHECK(validate(x, uo, "uniform reads"), "valid SPIR-V");
+            CHECK(ubovec_same(UBOVEC_FRAG, un, x, uo, 4096) == 4, "the same vec4 and component for every offset, one that wraps too");
+            size_t u2 = 0; int s2 = 0; uint32_t *y = vka_spv_ubo_vec(x, uo, &u2, &s2, err, sizeof err);
+            CHECK(!y && !err[0] && !s2, "a rewritten module is left alone"); free(y);
+            free(x);
+        }
+        for (size_t cut = 5; cut < un; cut += 7) { uint32_t *y = vka_spv_ubo_vec(UBOVEC_FRAG, cut, &uo, &sites, err, sizeof err); free(y); }   // cut short: refused or untouched, nothing read past it
+        CHECK(!vka_spv_ubo_vec(tab_frag, sizeof tab_frag / 4, &uo, &sites, err, sizeof err) && !err[0] && !sites, "a module without such reads is left alone, with no error");
+    }
     // DM_VK_SPV_DIR=<folder of .spv modules>: each one that reads the pool rewritten (vertex-pipeline stores allowed, early tests asked for) and validated
     const char *pd = getenv("DM_VK_SPV_DIR");
     if (pd) {
-        DIR *dir = opendir(pd); int nmod = 0, nrw = 0;
+        DIR *dir = opendir(pd); int nmod = 0, nrw = 0, nuv = 0; long nus = 0;
         struct dirent *de;
         while (dir && (de = readdir(dir))) {
             size_t l = strlen(de->d_name); if (l < 5 || strcmp(de->d_name + l - 4, ".spv")) continue;
@@ -905,10 +997,14 @@ int main(void) {
             uint32_t *x = vka_spv_pool_fb(w, nw, 1, 0, 2, 0, VKA_PFB_VTX_STORES | VKA_PFB_EARLY, 1, &on, &sites, &early, err, sizeof err);
             CHECK(x || !err[0], "%s: pool reads refused: %s", path, err);
             if (x) { nrw++; if (val) CHECK(validate(x, on, path), "%s pool reads valid", path); free(x); }
+            int us = 0; x = vka_spv_ubo_vec(w, nw, &on, &us, err, sizeof err);   // its uniform reads (vka_spv_ubo_vec), against the module as it was
+            CHECK(x || !err[0], "%s: uniform reads refused: %s", path, err);
+            if (x) { nuv++; nus += us; CHECK(ubovec_same(w, nw, x, on, 12) >= us, "%s: another vec4 or component", path); if (val) CHECK(validate(x, on, path), "%s uniform reads valid", path); free(x); }
             free(w);
         }
         if (dir) closedir(dir);
         printf("t_android_spvpatch: %d of %d modules in %s read the pool and were rewritten\n", nrw, nmod, pd);
+        printf("t_android_spvpatch: %ld uniform reads in %d of them made vec4 loads, each the same vec4 and component\n", nus, nuv);
     }
     // PEANUTS begin: vka_spv_img_floatize: binding 7 raw over RGBA16F (the halves packed on read, unpacked on write), binding 9 formatted (bit-cast); refusals
     {

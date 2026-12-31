@@ -524,6 +524,16 @@ static void quad_shfl(uint64_t key, int stage, uint32_t **w, size_t *nb) {
     free(*w); *w = o; *nb = on * 4;
 }
 // PEANUTS end
+// 3DECKER-NX: uniform buffer reads of one float at a time at a component that is the same for every offset, as vec4 loads (vka_spv_ubo_vec has the why: XCOM 2's tiled lights and its
+// characters' bones). DM_VK_UBO_VEC (restart, 0): 1 for a game whose profile or player asks for it. The values read are the same. Counted, the first few shaders logged
+static void ubo_vec(uint64_t key, int stage, uint32_t **w, size_t *nb) {
+    if (!VKA_ENV("DM_VK_UBO_VEC", 0)) return;
+    size_t on = 0; int sites = 0; char e[200] = ""; uint32_t *o = vka_spv_ubo_vec(*w, *nb / 4, &on, &sites, e, sizeof e);
+    if (!o) { if (e[0]) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("shader %016llx: uniform reads not made vec4 loads: %s", (unsigned long long)key, e); } return; }
+    static _Atomic int n; int k = atomic_fetch_add(&n, 1) + 1;
+    if (k <= 4 || !(k & (k - 1))) VLOG("%s shader %016llx: %d uniform reads made vec4 loads (DM_VK_UBO_VEC; %d modules so far)", stage_name(stage), (unsigned long long)key, sites, k);
+    free(*w); *w = o; *nb = on * 4;
+}
 // 3DECKER-NX: a pixel module's halfway output constants rounded as the Switch does (vka_unorm_tie.h), for a profile with unorm_tie_rtne on (Sonic Frontiers). DM_VK_UNORM_TIE (restart): 0 / 1
 static void unorm_tie(uint32_t *w, size_t nw, uint32_t raw_locs) {
     if (!VKA_ENV("DM_VK_UNORM_TIE", (int)DM_GAME_UNORM_TIE_RTNE)) return;
@@ -541,6 +551,7 @@ static void prep_words_raw(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, s
     if (e->flags & DMSH_VK_F_SUBGROUP) single_lane(key, e->stage, w, nb);
     if (e->flags & DMSH_VK_F_SUBGROUP) quad_shfl(key, e->stage, w, nb);   // PEANUTS: quad shuffles keep their helper lanes
     gs_fill(key, e->stage, w, nb);
+    ubo_vec(key, e->stage, w, nb);   // 3DECKER-NX
     vka_tf_prep(key, w, nb);   // PEANUTS: a transform feedback capture variant's words get their capture (vka_tf.c; a key of no variant, every library key among them: untouched)
     if (e->stage == DMSH_VK_STAGE_FS) unorm_tie(*w, *nb / 4, raw_locs);   // every pixel module, the derived ones too
 }
