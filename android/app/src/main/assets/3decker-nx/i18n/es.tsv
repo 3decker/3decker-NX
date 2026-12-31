@@ -5396,7 +5396,7 @@ Open on GitHub	Abrir en GitHub
 Supported now: add it	Ya tiene soporte: agrégalo
 A folder (with your .nup, or with base/, and updates/ if any)	Una carpeta (con tu .nup, o con base/, y updates/ si hay)
 A .nup file, or an NSP Box .nsp file	Un archivo .nup, o un .nsp de NSP Box
-The app could not read the shaders of {}, but your copy is not the problem. Close other apps, then tap Retry. If it stops again, share the build log with a bug report.	La app no pudo leer los shaders de {}, pero tu copia no es el problema. Cierra otras apps y toca Reintentar. Si se detiene de nuevo, comparte el registro de preparación con un reporte.
+The app could not read the shaders of {}. Retrying will not fix it, and your copy of the game is not necessarily the problem. Send the log with Report this game.	La app no pudo leer los sombreadores de {}. Reintentar no lo arregla, y tu copia del juego no es necesariamente el problema. Envía el registro con «Reportar este juego».
 {} draws with its own Vulkan or OpenGL shaders, and this app version cannot build that kind of game for Android yet. Retrying will not help: a later app version will say when it can.	{} dibuja con sus propios shaders de Vulkan u OpenGL, y esta versión de la app todavía no puede preparar ese tipo de juego para Android. Reintentar no va a ayudar: una versión futura de la app dirá cuándo se pueda.
 # Nintendo DS (1.7.0)
 Nintendo DS games folders	Carpetas de juegos de Nintendo DS

@@ -6624,7 +6624,7 @@ Rebuild sideways motion	สร้างการเคลื่อนไหว�
 Try this if motion aim hardly moves to the side though up and down works (a gyroscope without that axis, as an AYN Thor's).	ลองอันนี้ถ้าการเล็งด้วยการเคลื่อนไหวแทบไม่ไปด้านข้าง แต่ขึ้นลงได้ (ไจโรที่ไม่มีแกนนั้น เช่น AYN Thor)
 A roll of the handheld then moves the aim too. Hold it tilted up, not flat.	การเอียงเครื่องจะขยับการเล็งด้วย ถือเอียงขึ้น ไม่แบน
 Off: the gyroscope reports every turn	ปิด: ไจโรรายงานทุกการหัน
-The app could not read the shaders of {}, but your copy is not the problem. Close other apps, then tap Retry. If it stops again, share the build log with a bug report.	แอปอ่านเชเดอร์ของ {} ไม่ได้ แต่สำเนาของคุณไม่ใช่ปัญหา ปิดแอปอื่นแล้วแตะ ลองใหม่ ถ้าหยุดอีก แชร์ log บิลด์พร้อมรายงานบั๊ก
+The app could not read the shaders of {}. Retrying will not fix it, and your copy of the game is not necessarily the problem. Send the log with Report this game.	แอปอ่านเชเดอร์ของ {} ไม่ได้ การลองใหม่ไม่ช่วยแก้ และสำเนาเกมของคุณอาจไม่ใช่ปัญหา ส่ง log ด้วย «รายงานเกมนี้»
 A mod in this game changes the same code as the app's frame rate patch, so the game runs at its own frame rate. To choose the frame rate, prepare the game again without that mod.	ม็อดในเกมนี้เปลี่ยนโค้ดเดียวกับแพตช์เฟรมเรตของแอป เกมจึงทำงานที่เฟรมเรตของตัวเอง ถ้าจะเลือกเฟรมเรต เตรียมเกมใหม่โดยไม่มีม็อดนั้น
 The GPU driver in use lacks a memory feature that this APK draws with (placed memory maps): the screen would stay black.	ไดรเวอร์ GPU ที่ใช้อยู่ขาดความสามารถหน่วยความจำที่ APK นี้ใช้วาด (การแมปหน่วยความจำแบบกำหนดตำแหน่ง): จอจะดำอยู่
 This APK needs Vulkan 1.3, and the GPU driver in use has Vulkan {}: the game would close at the start.	APK นี้ต้องใช้ Vulkan 1.3 และไดรเวอร์ GPU ที่ใช้อยู่มี Vulkan {}: เกมจะปิดตอนเริ่ม

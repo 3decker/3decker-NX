@@ -51,6 +51,15 @@ class AppSide(unittest.TestCase):
         match = src[src.index('private String splitMatchesProfile('):src.index('private String emptySplit(')]
         self.assertIn('if (unread != null) return unread;', match, 'the same words when the tables differ')
 
+    def test_read_failure_words_only_when_the_files_are_in_the_dump(self):
+        src = PACK.read_text(encoding='utf-8')
+        empty = src[src.index('private String emptySplit('):]
+        empty = empty[:empty.index('\n    }\n')]
+        there = empty.index('if (lack != null && lack.missing > lack.absent) {')
+        here, gone = empty.index('PrepareText.noShadersReadHere('), empty.index('PrepareText.noShadersRead(')
+        self.assertTrue(there < here < empty.index('return ', here) < gone, 'files there: read failure; files missing: the other words')
+        self.assertEqual(src.count('PrepareText.noShadersReadHere('), 1)
+
     def test_the_rewrite_comes_before_the_decoder(self):
         src = PACK.read_text(encoding='utf-8')
         m = src[src.index('private String splitUnread('):src.index('static List<String> splitSkipped(')]
