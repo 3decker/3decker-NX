@@ -619,6 +619,7 @@ enum { SEGQ = 128 };   // queries per submission slot
 // without a limit let frames above 53 ms through: Ocarina of Time dropped to 569x320 while running through Hyrule Field)
 enum { HOLD_PCT = 10, HOLD_MS = 4 };
 int vka_scene_plain(void);
+__attribute__((weak)) int dm_cap_hold(void) { return 0; }    // hle_oe.c, as below
 __attribute__((weak)) int dm_auto_hold(void) { return 0; }   // hle_oe.c; the weak default is for the replay tools
 static VkQueryPool g_sqp; static int g_sq_n, g_sq_base, g_seg = -1;
 static PFN_vkGetQueryPoolResults g_sq_get; static double g_sq_ns;
@@ -642,7 +643,7 @@ static uint64_t seg_time(uint64_t done, uint64_t back, uint64_t floor) {
 static uint64_t report_ns(uint32_t frame, uint64_t t) {
     static struct { uint64_t t; uint32_t frame; } first[8]; static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
     int pct = VKA_ENV("DM_VK_TS_PCT", 100), held = pct == 100 ? dm_auto_hold() : 0; uint64_t most = UINT64_MAX;
-    if (held == 3 || (held && !vka_scene_plain())) { pct = HOLD_PCT; most = HOLD_MS * 1000000ull; }
+    if (held == 3 || (pct == 100 && dm_cap_hold()) || (held && !vka_scene_plain())) { pct = HOLD_PCT; most = HOLD_MS * 1000000ull; }
     if (pct < 0 || pct >= 100) return t;
     pthread_mutex_lock(&mu);
     unsigned k = frame % 8; if (first[k].frame != frame || !first[k].t || t > first[k].t + 1000000000ull) { first[k].frame = frame; first[k].t = t; }

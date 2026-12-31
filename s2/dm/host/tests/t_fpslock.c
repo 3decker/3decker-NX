@@ -491,12 +491,13 @@ static void steps_check(int which) {
     *(uintptr_t *)(base + 0x100000) = (uintptr_t)holder; *(uintptr_t *)(holder + 8) = (uintptr_t)fw; *mode = 0; *count = 1;
     assert(dm_fps_lock_rates() == (2 | 4 | 32) && !dm_fps_lock_engine() && dm_fps_lock_floor());   // 20, 30, 60 (no more than 3 steps); the game's own interval stays
     if (which == 1) { dm_fps_lock_tick(); dm_fps_lock_tick(); assert(dm_fps_target() == 0 && *mode == 0 && writes == 0); return; }   // 15 at start: not held, the game's own
-    dm_fps_lock_tick(); assert(*mode == 2 && *count == 1 && writes == 1);   // 30: the game's own two-step mode (its pick writes the 2)
+    assert(!dm_steps_cap30());
+    dm_fps_lock_tick(); assert(*mode == 2 && *count == 1 && writes == 1 && dm_steps_cap30());   // 30: the game's own two-step mode (its pick writes the 2)
     dm_fps_lock_tick(); assert(writes == 1);
     *mode = 1; dm_fps_lock_tick(); assert(*mode == 2 && writes == 2);   // the game set its own (a scene's setup): the cap goes in again
     dm_fps_target_set(20, "test"); dm_fps_lock_tick(); assert(*mode == STEPS_HOLD && *count == 3 && writes == 4);   // 20: 3 steps, held
-    dm_fps_lock_tick(); assert(writes == 4);
-    dm_fps_target_set(60, "test"); dm_fps_lock_tick(); assert(*mode == 1 && writes == 5);   // 60: the game's own mode, the one it set last
+    dm_fps_lock_tick(); assert(writes == 4 && !dm_steps_cap30());
+    dm_fps_target_set(60, "test"); dm_fps_lock_tick(); assert(*mode == 1 && writes == 5 && !dm_steps_cap30());   // 60: the game's own mode, the one it set last
     dm_fps_target_set(0, "test"); dm_fps_lock_tick(); assert(*mode == 1 && writes == 5);
     // The game's own 30 fps mode (three or four players): nothing to write at 30, and it comes back after 20
     *mode = 2; *count = 2; dm_fps_target_set(30, "test"); dm_fps_lock_tick(); assert(*mode == 2 && writes == 5);

@@ -439,6 +439,29 @@ int dm_auto_hold(void) {   // the game's own dynamic resolution: 0 left alone, 1
     }
     return v;
 }
+// The scene held while the frame rate cap keeps a framework of fixed steps at 30 fps (hle_fpslock.c steps_tick; DM_CAP_HOLD, read once, default 1), unless the player chose (DM_SCENE_HOLD).
+// Mario Kart World's dynamic resolution keeps aiming at its own GPU time at 30: it moved nearly every frame between 1248 and 1920 pixels, and each move makes its targets again (23.7 fps;
+// 30.1 held, Adreno 750). At 30 a frame has twice the time, so the full size fits. Where it does not (OE_CAP_SLOW windows of play in a row with the GPU's own time over 32 ms of the
+// 33.3), the size goes back to the game until the cap is left. 
+enum { OE_CAP_SLOW = 2 };
+int dm_steps_cap30(void);   // hle_fpslock.c
+static _Atomic int g_cap_on = -1;   // (asked at every timestamp report, so the switches are read once)
+static _Atomic int g_cap_state;   // 0 not at the cap, 1 held, 2 given back
+int dm_cap_hold(void) {
+    int on = g_cap_on;
+    if (on < 0) { const char *e = getenv("DM_SCENE_HOLD"), *c = getenv("DM_CAP_HOLD"); g_cap_on = on = !(e && *e) && !(c && *c == '0'); }
+    if (!on || !dm_steps_cap30()) { atomic_store(&g_cap_state, 0); return 0; }
+    int was = 0;
+    if (atomic_compare_exchange_strong(&g_cap_state, &was, 1)) { LOG("oe: 30 fps cap: the 3D scene held at its full size (DM_CAP_HOLD)"); return 1; }
+    return was == 1;
+}
+void dm_cap_window(double gpu_ms) {   // a window of play (vka_perf.c pace_tick): the median of the GPU's time a frame
+    static int slow;
+    slow = atomic_load(&g_cap_state) == 1 && gpu_ms > 32 ? slow + 1 : 0;
+    if (slow < OE_CAP_SLOW) return;
+    slow = 0; atomic_store(&g_cap_state, 2);
+    LOG("oe: 30 fps cap: the graphics chip needs %.1f ms at the full size: the 3D scene's size left to the game", gpu_ms);
+}
 // The GPU does not keep up with a scene: clear 1 by more than 30 % (vka_pace.h vkpace_heavy), scene_low 1 when the game's upscaler starts from a small scene, -1 when it has none.
 // A little too slow gives the scene back to the game's dynamic resolution once; if that does not do, or the gap is clear, the scene is held for good. 1 = changed
 int dm_auto_hold_judge(int clear, int scene_low) {

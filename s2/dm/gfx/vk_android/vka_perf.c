@@ -435,6 +435,7 @@ void vka_split_sub(int begin) {   // the replay thread
 static _Atomic int g_plain;   // a window of a 3D scene went by without an upscaler that shows its size (agl's)
 int vka_scene_plain(void) { return atomic_load_explicit(&g_plain, memory_order_relaxed) && !nxhost_ndsr_status(); }
 __attribute__((weak)) void dm_auto_window(double gpu_ms, double asked_ms) { (void)gpu_ms; (void)asked_ms; }   // hle_oe.c too: the automatic picture size
+__attribute__((weak)) void dm_cap_window(double gpu_ms) { (void)gpu_ms; }   // hle_oe.c, as below
 __attribute__((weak)) int dm_auto_hold_judge(int clear, int scene_low) { (void)clear; (void)scene_low; return 0; }   // hle_oe.c; the weak default is for the replay tools, which have no console mode
 // The switches in force that make frames slower than a player sees, at the end of every pace line: PRAGMATA was measured for days with GPU diagnostics on (2026-12-24)
 static void pace_diag(char *b, size_t n) {
@@ -468,6 +469,7 @@ static void pace_tick(double period_s) {
     pace_cost(f, nf, draws - P.draws0, nf ? (rec - P.rec0) / 1e6 / nf : 0.0);
     double per = nf ? (draws - P.draws0) / nf : 0; if (per >= VKP_SCENE_DRAWS && !nxhost_ndsr_status()) atomic_store_explicit(&g_plain, 1, memory_order_relaxed);
     static int heavy; int hv = th >= 2 ? 0 : vkpace_heavy(&heavy, &P, vkpace_pct(P.gpu_us, P.ng, 50), per); if (hv) dm_auto_hold_judge(hv == 2, vka_scene_plain() ? -1 : vka_scene_low());   // (a phone that throttles from heat says nothing about the game)
+    if (per >= VKP_SCENE_DRAWS) dm_cap_window(vkpace_pct(P.gpu_us, P.ng, 50));   // (throttled from heat too: what it can do now counts)
     if (th < 2 && per >= VKP_SCENE_DRAWS) dm_auto_window(vkpace_pct(P.gpu_us, P.ng, 50), vkpace_asked(&P));
     vkpace_reset(&P, now, f, draws, rec, cpu);
 }

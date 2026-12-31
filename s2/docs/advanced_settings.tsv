@@ -48,6 +48,7 @@ DM_AV1_SLOW_DAV1D	developer	Game			text			both
 DM_BOOTPROF	internal	Diagnostics			text			both						Mac or iOS only	
 DM_BUILD_COMMIT	developer	Diagnostics			text			both							
 DM_BUNDLE_ID	internal	Game			text			both						Mac or iOS only	
+DM_CAP_HOLD	developer	Game			text			both							
 DM_CHEATS	developer	Diagnostics			text			both							
 DM_CHEATS_ANY_BUILD	developer	Packing			text			both							
 DM_CHEATS_DEBUG	developer	Diagnostics			text			both							
