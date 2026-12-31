@@ -5085,6 +5085,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.3-sonido-pila-pequena",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Evita un cierre a los pocos segundos en juegos que preparan su propio sonido con muy poca memoria reservada para ello. En prueba.",
+    "pt": "Evita um fechamento após alguns segundos em jogos que preparam o próprio som com muito pouca memória reservada para isso. Em teste.",
+    "en": "Avoids a close after a few seconds in games that prepare their own sound with very little memory set aside for it. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.3-sombreadores-no-leidos",
    "version": "2.1.3",
    "date": "-",
@@ -5703,6 +5720,59 @@
    }
   },
   {
+   "id": "2.1.3-mali-texturas-sin-push",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En algunos teléfonos Huawei y con drivers Mali antiguos ya no deberían faltar las texturas comprimidas que el propio juego dibuja. La app no tenía cómo convertirlas en esos equipos. En prueba.",
+    "pt": "Em alguns celulares Huawei e com drivers Mali antigos não devem mais faltar as texturas comprimidas que o próprio jogo desenha. O app não tinha como convertê-las nesses aparelhos. Em teste.",
+    "en": "On some Huawei phones and with old Mali drivers, compressed textures the game itself draws should no longer be missing. The app had no way to convert them on those devices. Being tested."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
+   "id": "2.1.3-mali-cierres-al-preparar",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Menos cierres seguidos al empezar un juego en teléfonos Mali: si el driver falla dos veces con el mismo sombreador, la app deja de usarlo. Puede faltar algún objeto en la imagen. En prueba.",
+    "pt": "Menos fechamentos seguidos ao iniciar um jogo em celulares Mali: se o driver falha duas vezes com o mesmo shader, o app deixa de usá-lo. Pode faltar algum objeto na imagem. Em teste.",
+    "en": "Fewer closes in a row when starting a game on Mali phones: if the driver fails twice on the same shader, the app stops using it. Some object may be missing from the picture. Being tested."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
+   "id": "2.1.3-luz-ambiente-negra-primera-vez",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos con luz ambiental calculada al cargar cada zona ya no deberían verse a oscuras la primera vez que se juegan. La app se saltaba ese cálculo, que el juego no repite, mientras preparaba sus sombreadores. En prueba.",
+    "pt": "Jogos com luz ambiente calculada ao carregar cada área não devem mais ficar escuros na primeira vez que se joga. O app pulava esse cálculo, que o jogo não repete, enquanto preparava seus shaders. Em teste.",
+    "en": "Games that work out their ambient light as each area loads should no longer look dark the first time you play. The app skipped that work, which the game does not repeat, while it prepared its shaders. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.3-lanzadores-comillas",
    "version": "2.1.3",
    "date": "-",
@@ -5786,6 +5856,23 @@
     "es": "Inicio muestra una vez un aviso nuevo para apoyar el proyecto en Ko-fi. Donar es voluntario y no desbloquea nada: la app sigue gratis y completa.",
     "pt": "O Início mostra uma vez um novo aviso para apoiar o projeto no Ko-fi. Doar é voluntário e não libera nada: o app continua grátis e completo.",
     "en": "Home shows once a new window about supporting the project on Ko-fi. Donating is voluntary and unlocks nothing: the app stays free and complete."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.3-android12-driver-vulkan13",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Android 12, si el driver de la GPU ya tiene Vulkan 1.3, un juego de Switch 1 puede empezar con la APK estándar si eliges seguir tras el aviso. Para Android 12 seguimos recomendando la APK Legacy. En prueba.",
+    "pt": "No Android 12, se o driver da GPU já tem Vulkan 1.3, um jogo de Switch 1 pode começar com o APK padrão se você escolher continuar após o aviso. Para Android 12 ainda recomendamos o APK Legacy. Em teste.",
+    "en": "On Android 12, if the GPU driver already has Vulkan 1.3, a Switch 1 game can start with the standard APK if you choose to go on after the notice. For Android 12 we still recommend the Legacy APK. Being tested."
    },
    "area": "app"
   },
