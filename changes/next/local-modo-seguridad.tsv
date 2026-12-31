@@ -1,0 +1,9 @@
+games	010092A0172E4000
+area	online
+kind	arreglo
+status	en prueba
+tier	todas
+es	Unirse a la partida local de otro dispositivo ya no debería ser rechazado. En prueba.
+pt	Entrar na partida local de outro aparelho não deve mais ser recusado. Em teste.
+en	Joining another device's local game should no longer be refused. Being tested.
+source	peanuts-native #4163; test_local_wireless_security.py

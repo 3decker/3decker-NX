@@ -4909,6 +4909,25 @@
  },
  "entries": [
   {
+   "id": "2.1.1-video-ultimas-imagenes",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los vídeos de los juegos deberían mostrar sus últimas imágenes en vez de cortarse justo antes del final. En prueba.",
+    "pt": "Os vídeos dos jogos devem mostrar suas últimas imagens em vez de cortar logo antes do fim. Em teste.",
+    "en": "Videos in games should show their last pictures instead of cutting off just before the end. Being tested."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.1-version-0100c29017106000",
    "version": "2.1.1",
    "date": "-",
@@ -6331,6 +6350,42 @@
    "area": "partidas"
   },
   {
+   "id": "2.1.1-local-modo-seguridad",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [
+    "010092A0172E4000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Unirse a la partida local de otro dispositivo ya no debería ser rechazado. En prueba.",
+    "pt": "Entrar na partida local de outro aparelho não deve mais ser recusado. Em teste.",
+    "en": "Joining another device's local game should no longer be refused. Being tested."
+   },
+   "area": "online"
+  },
+  {
+   "id": "2.1.1-copia-pantalla-nueva",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si la pantalla cambia mientras copias un juego a la app, al terminar se añade igual y se te avisa. En prueba.",
+    "pt": "Se a tela mudar enquanto você copia um jogo para o app, ele é adicionado do mesmo jeito e você é avisado. Em teste.",
+    "en": "If the screen changes while you copy a game into the app, it is still added at the end and you are told. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.1-controles-un-joycon",
    "version": "2.1.1",
    "date": "-",
@@ -6420,6 +6475,40 @@
     "en": "Holding the button that closes a menu should no longer leave it pressed inside the game. Being tested."
    },
    "area": "controles"
+  },
+  {
+   "id": "2.1.1-biblioteca-tras-permiso",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al dar el permiso de archivos, la app lee tus carpetas sola: los juegos aparecen sin tocar nada más. En prueba.",
+    "pt": "Ao dar a permissão de arquivos, o app lê suas pastas sozinho: os jogos aparecem sem tocar em mais nada. Em teste.",
+    "en": "Once you allow file access, the app reads your folders by itself: games show up without a Rescan. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.1-biblioteca-busquedas",
+   "version": "2.1.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un juego recién preparado o añadido ya no debería faltar en Inicio cuando coincide con otra búsqueda o al plegar el teléfono. En prueba.",
+    "pt": "Um jogo recém-preparado ou adicionado não deve mais faltar no Início quando coincide com outra busca ou ao dobrar o telefone. Em teste.",
+    "en": "A game just prepared or added should no longer be missing on Home when another search was running or you folded the phone. Being tested."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.0-volver-rapido-segunda-pantalla",

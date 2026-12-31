@@ -801,6 +801,7 @@ public final class MainActivity extends Activity {
         Ondevice.resume(this);
         OpinionForm.resume(this);   // 3DECKER-NX: as the next one
         OtherEmuReport.resume(this);   // 3DECKER-NX: its form again after a fold made this screen anew
+        GameCopy.resume(this);   // how a copy into the app ended, when the screen that started it is gone
         Updater.resume(this);   // back from "Install unknown apps" with an update download waiting
         dev.peanuts.ui.LibrarySettings.resume(this);   // PEANUTS: back from Android's All files access page: a firmware folder picked before the access is read now (GitHub issue #42)
         ExitWatch.resume(this);

@@ -1,0 +1,9 @@
+games	*switch1
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Los vídeos de los juegos deberían mostrar sus últimas imágenes en vez de cortarse justo antes del final. En prueba.
+pt	Os vídeos dos jogos devem mostrar suas últimas imagens em vez de cortar logo antes do fim. Em teste.
+en	Videos in games should show their last pictures instead of cutting off just before the end. Being tested.
+source	peanuts-native #4185; test_codec_last_pictures.py
