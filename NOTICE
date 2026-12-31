@@ -380,6 +380,8 @@ Later changes of Asterwake after 2.0.1 (https://github.com/Link-248/asterwake, u
 shader parts (40f2392a8) and the replacement of an installed GPU driver (de823b11b, android/app DriverZip)
 Every frame thread joining the performance hint session, its functions looked up once (dm and s2/dm gfx/vk_android/vka_perf.c avail): Peanuts Native ebbdace43
 (pull request #3487) by igawa6, GPL-3.0
+A pooled gather's sources before its coordinates counted with the sampler's index (dm/third_party/ryujinx/src/Ryujinx.Graphics.Shader/Translation/Transforms/TexturePass.cs)
+after Asterwake 2.0 (its copy of the same file) by Link-248 and the Asterwake contributors, GPL-3.0
 The Switch 2 engine's images moved between memory blocks only when the GPU work before is done, each texture slot following its image
 (s2/dm/gfx/vk_android/vka_tex.c, test_vka_texture_replay.py): from Asterwake 99f62c302 (pull request 109) by Kevin Hester (geeksville), GPL-3.0,
 with Link-248's corrections

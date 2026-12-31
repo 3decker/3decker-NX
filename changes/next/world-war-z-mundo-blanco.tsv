@@ -1,0 +1,9 @@
+games	010099F013898000
+kind	gráficos
+status	en prueba
+tier	todas
+reports	6645 5705
+es	Arreglo para el mundo en blanco, gris o vacío: al preparar el juego se quedaban fuera 40 shaders, y creemos que uno decide qué se dibuja. Vuelve a preparar el juego para notarlo. Aún no lo hemos probado en un teléfono.
+pt	Correção para o mundo branco, cinza ou vazio: ao preparar o jogo, 40 shaders ficavam de fora, e achamos que um deles decide o que é desenhado. Prepare o jogo de novo para notar a diferença. Ainda não testamos em um celular.
+en	A fix for the white, grey or empty world: 40 shaders were left out when the game was prepared, and we think one of them decides what is drawn. Prepare the game again to get it. Not tested on a phone yet.
+source	test_gather_pool.py

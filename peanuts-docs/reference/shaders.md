@@ -1541,6 +1541,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Found on:** [Splatoon Raiders](../../dm/games/0400380020056000/README.md#found-on-this-game): 175 effect vertex shaders (`/Effect/*.esetb`).
 - **Check:** `dm/gfx/tests/test_vk_image_ops.py` `TxqComponents`; the 178 shaders that failed in `v-39c415842121` all build.
 
+### A gather from the pools with the gather bias in the Vulkan library
+
+- **Symptom:** (Vulkan library build) `spirv-val failed`: `OpLoad Result Type <id> does not match Pointer <id>'s type`; the shader is not in the library and its draws or dispatches are skipped; or a white, grey or empty world in World War Z on a phone, where what a compute shader does not mark as visible is not drawn.
+- **Cause:** a gather (`TLD4.B`) whose handle the shader computes reads the texture and the sampler from two pool arrays, and its sources are the texture's index, the sampler's index, then the coordinates. `InsertCoordGatherBias` (`Transforms/TexturePass.cs`), which only the Android build asks for (`gather_bias` 8), asked the texture's size without the sampler, so the code generator loaded the plain image as a combined one, and it added the bias to the sampler's index and the first coordinate.
+- **Fix:** the size query has the gather's sampler, and the bias starts past both indices. In the translator's source, so the phone's translator has it; the compiled one in `dmsh_xlate_bin` not yet (`dm/third_party/ryujinx/README.md`). The library version did not move: only modules that were refused change.
+- **Found on:** [World War Z](../../dm/games/010099F013898000/README.md#found-on-this-game): 40 of 845 compute shaders in a phone's build log.
+- **Check:** `dm/tools/tests/test_gather_pool.py`. Of 25,000 random shaders of one instruction (compute and pixel, texture instructions mostly; 23,434 translate) before and after, only `TLD4.B` ones differ, and each of them was refused before. The game's own shaders were not at hand.
+
 ### Non-constant texel offsets on samples in the Vulkan library
 
 - **Symptom:** (Vulkan library build) `spirv-val failed`: `[VUID-RuntimeSpirv-Offset-10213] Image Operand Offset can only be used with OpImage*Gather operations` on `OpImageSampleImplicitLod … Offset %v`.

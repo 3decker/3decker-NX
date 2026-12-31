@@ -229,6 +229,12 @@ namespace Ryujinx.Graphics.Shader.Translation.Transforms
             int coordsCount = texOp.Type.Dimensions;
             int coordsIndex = isBindless || isIndexed ? 1 : 0;
 
+            // The index of a separate, indexed sampler comes after the texture's and before the coordinates.
+            if (texOp.SamplerBinding >= 0 && resourceManager.IsArrayOfTexturesOrImages(texOp.SamplerBinding, isImage: false))
+            {
+                coordsIndex++;
+            }
+
             int normCoordsCount = (texOp.Type & SamplerType.Mask) == SamplerType.TextureCube ? 2 : coordsCount;
 
             for (int index = 0; index < normCoordsCount; index++)
@@ -237,18 +243,17 @@ namespace Ryujinx.Graphics.Shader.Translation.Transforms
                 Operand scaledSize = Local();
                 Operand bias = Local();
 
-                Operand[] texSizeSources;
+                // The handle or indices before the coordinates, then the level.
+                Operand[] texSizeSources = new Operand[coordsIndex + 1];
 
-                if (isBindless || isIndexed)
+                for (int srcIndex = 0; srcIndex < coordsIndex; srcIndex++)
                 {
-                    texSizeSources = [texOp.GetSource(0), Const(0)];
-                }
-                else
-                {
-                    texSizeSources = [Const(0)];
+                    texSizeSources[srcIndex] = texOp.GetSource(srcIndex);
                 }
 
-                node.List.AddBefore(node, new TextureOperation(
+                texSizeSources[coordsIndex] = Const(0);
+
+                TextureOperation sizeOp = new(
                     Instruction.TextureQuerySize,
                     texOp.Type,
                     texOp.Format,
@@ -257,7 +262,15 @@ namespace Ryujinx.Graphics.Shader.Translation.Transforms
                     texOp.Binding,
                     index,
                     [coordSize],
-                    texSizeSources));
+                    texSizeSources);
+
+                if (texOp.SamplerBinding >= 0)
+                {
+                    // The texture is declared without a sampler: the query must know, or it loads the texture as a combined one.
+                    sizeOp.TurnIntoArray(new SetBindingPair(texOp.Set, texOp.Binding), new SetBindingPair(texOp.SamplerSet, texOp.SamplerBinding));
+                }
+
+                node.List.AddBefore(node, sizeOp);
 
                 node.List.AddBefore(node, new Operation(
                     Instruction.FP32 | Instruction.Multiply,
