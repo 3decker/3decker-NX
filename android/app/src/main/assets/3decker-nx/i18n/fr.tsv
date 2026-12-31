@@ -4332,6 +4332,13 @@ The app needs All files access to copy the saves into {} and play them from ther
 The save was not copied: {}	La sauvegarde n'a pas été copiée : {}
 Bottom screen, Games without a companion, Swap screens and Match main screen brightness are for a second screen built into the device. This {} has none.	Écran inférieur, Jeux sans compagnon, Échanger les écrans et Suivre la luminosité de l'écran principal concernent un second écran intégré à l'appareil. Cet appareil ({}) n'en a pas.
 While you play, the game is on {} and its companion on the TV.	Pendant que vous jouez, le jeu est sur {} et son compagnon sur la TV.
+While you play, the game is on the top screen and its companion on the bottom one.	Pendant que vous jouez, le jeu est sur l'écran du haut et son compagnon sur l'écran du bas.
+While you play, the game is on the bottom screen and its companion on the top one.	Pendant que vous jouez, le jeu est sur l'écran du bas et son compagnon sur l'écran du haut.
+While you play, the game is on the top screen and its companion on the TV.	Pendant que vous jouez, le jeu est sur l'écran du haut et son compagnon sur la TV.
+While you play, the game is on the bottom screen and its companion on the TV.	Pendant que vous jouez, le jeu est sur l'écran du bas et son compagnon sur la TV.
+While you play, the game is on the TV and its companion on the bottom screen. The top screen is off.	Pendant que vous jouez, le jeu est sur la TV et son compagnon sur l'écran du bas. L'écran du haut est éteint.
+While you play, the game is on the TV and its companion on the top screen. The bottom screen is off.	Pendant que vous jouez, le jeu est sur la TV et son compagnon sur l'écran du haut. L'écran du bas est éteint.
+On: games start on the other screen, the companion is on this one. If the other screen is a TV or monitor, turn this off so that Follow the TV can see it. Takes effect at the next game start.	Activé : les jeux démarrent sur l'autre écran, le compagnon est sur celui-ci. Si l'autre écran est une TV ou un moniteur, désactivez ceci pour que Suivre la TV le détecte. Prend effet au prochain lancement du jeu.
 While you play, the game is on the {} screen and its companion on the {} one.	Pendant que vous jouez, le jeu est sur l'écran {} et son compagnon sur l'écran {}.
 While you play, the game is on the {} screen and its companion on the TV.	Pendant que vous jouez, le jeu est sur l'écran {} et son compagnon sur la TV.
 While you play, the game is on the TV and its companion on {}.	Pendant que vous jouez, le jeu est sur la TV et son compagnon sur {}.

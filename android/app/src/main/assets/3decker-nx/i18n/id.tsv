@@ -4331,6 +4331,13 @@ The app needs All files access to copy the saves into {} and play them from ther
 The save was not copied: {}	Simpanan tidak disalin: {}
 Bottom screen, Games without a companion, Swap screens and Match main screen brightness are for a second screen built into the device. This {} has none.	Layar bawah, Game tanpa companion, Tukar layar, dan Samakan kecerahan layar utama untuk layar kedua bawaan perangkat. {} ini tidak punya.
 While you play, the game is on {} and its companion on the TV.	Saat kamu main, game ada di {} dan companion di TV.
+While you play, the game is on the top screen and its companion on the bottom one.	Saat kamu main, game ada di layar atas dan companion di layar bawah.
+While you play, the game is on the bottom screen and its companion on the top one.	Saat kamu main, game ada di layar bawah dan companion di layar atas.
+While you play, the game is on the top screen and its companion on the TV.	Saat kamu main, game ada di layar atas dan companion di TV.
+While you play, the game is on the bottom screen and its companion on the TV.	Saat kamu main, game ada di layar bawah dan companion di TV.
+While you play, the game is on the TV and its companion on the bottom screen. The top screen is off.	Saat kamu main, game ada di TV dan companion di layar bawah. Layar atas mati.
+While you play, the game is on the TV and its companion on the top screen. The bottom screen is off.	Saat kamu main, game ada di TV dan companion di layar atas. Layar bawah mati.
+On: games start on the other screen, the companion is on this one. If the other screen is a TV or monitor, turn this off so that Follow the TV can see it. Takes effect at the next game start.	Aktif: game mulai di layar lain, companion di layar ini. Jika layar lain itu TV atau monitor, matikan ini agar Ikuti TV mendeteksinya. Berlaku saat game dimulai berikutnya.
 While you play, the game is on the {} screen and its companion on the {} one.	Saat kamu main, game ada di layar {} dan companion di layar {}.
 While you play, the game is on the {} screen and its companion on the TV.	Saat kamu main, game ada di layar {} dan companion di TV.
 While you play, the game is on the TV and its companion on {}.	Saat kamu main, game ada di TV dan companion di {}.

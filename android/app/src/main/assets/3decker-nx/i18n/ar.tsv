@@ -4332,6 +4332,13 @@ The app needs All files access to copy the saves into {} and play them from ther
 The save was not copied: {}	لم يُنسخ الحفظ: {}
 Bottom screen, Games without a companion, Swap screens and Match main screen brightness are for a second screen built into the device. This {} has none.	«الشاشة السفلية» و«ألعاب بلا شاشة مرافقة» و«تبديل الشاشتين» و«مطابقة سطوع الشاشة الرئيسية» مخصصة لشاشة ثانية مدمجة في الجهاز. {} هذا بلا شاشة ثانية.
 While you play, the game is on {} and its companion on the TV.	أثناء اللعب، تكون اللعبة على {} وشاشتها المرافقة على التلفاز.
+While you play, the game is on the top screen and its companion on the bottom one.	أثناء اللعب، تكون اللعبة على الشاشة العلوية وشاشتها المرافقة على الشاشة السفلية.
+While you play, the game is on the bottom screen and its companion on the top one.	أثناء اللعب، تكون اللعبة على الشاشة السفلية وشاشتها المرافقة على الشاشة العلوية.
+While you play, the game is on the top screen and its companion on the TV.	أثناء اللعب، تكون اللعبة على الشاشة العلوية وشاشتها المرافقة على التلفاز.
+While you play, the game is on the bottom screen and its companion on the TV.	أثناء اللعب، تكون اللعبة على الشاشة السفلية وشاشتها المرافقة على التلفاز.
+While you play, the game is on the TV and its companion on the bottom screen. The top screen is off.	أثناء اللعب، تكون اللعبة على التلفاز وشاشتها المرافقة على الشاشة السفلية. الشاشة العلوية متوقفة.
+While you play, the game is on the TV and its companion on the top screen. The bottom screen is off.	أثناء اللعب، تكون اللعبة على التلفاز وشاشتها المرافقة على الشاشة العلوية. الشاشة السفلية متوقفة.
+On: games start on the other screen, the companion is on this one. If the other screen is a TV or monitor, turn this off so that Follow the TV can see it. Takes effect at the next game start.	مفعل: تبدأ الألعاب على الشاشة الأخرى، والشاشة المرافقة على هذه. إذا كانت الشاشة الأخرى تلفازًا أو شاشة حاسوب، فأوقف هذا الخيار ليتعرف عليها اتباع التلفاز. يطبق عند تشغيل اللعبة التالي.
 While you play, the game is on the {} screen and its companion on the {} one.	أثناء اللعب، تكون اللعبة على الشاشة {} وشاشتها المرافقة على الشاشة {}.
 While you play, the game is on the {} screen and its companion on the TV.	أثناء اللعب، تكون اللعبة على الشاشة {} وشاشتها المرافقة على التلفاز.
 While you play, the game is on the TV and its companion on {}.	أثناء اللعب، تكون اللعبة على التلفاز وشاشتها المرافقة على {}.

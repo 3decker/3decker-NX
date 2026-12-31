@@ -146,6 +146,13 @@ public final class Screens {
         return d != null && type(d) == ScreenRole.EXTERNAL;
     }
 
+    /** 3DECKER-NX: Swap screens is what makes the app take a screen on a cable for the device's own: without it, it would be a TV or monitor (the Swap screens row says so) */
+    public static boolean swapHidesTv(Context c) {
+        if (!PeanutsPrefs.swapScreens(c)) return false;
+        Display d = second(c);
+        return d != null && ScreenRole.hiddenBySwap(type(d), productInfo(d) != null, inches(d));
+    }
+
     /** Whether the activity is on a TV or monitor (a game Play on the TV started there) */
     public static boolean onTv(Activity a) { return role(a, dev.nxnative.android.Compat.display(a)) == ScreenRole.TV; }
 

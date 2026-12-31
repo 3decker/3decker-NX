@@ -72,6 +72,12 @@ public final class ScreenRoleJvmTest {
         no(ScreenRole.copyOfDefault(ScreenRole.EXTERNAL, "Built-in Screen", 1080, 1920, "Built-in Screen", 1080, 1920), "a screen on a cable is never a copy");
         no(ScreenRole.copyOfDefault(ScreenRole.INTERNAL, null, 1080, 1920, null, 1080, 1920), "no name");
         no(ScreenRole.copyOfDefault(ScreenRole.INTERNAL, "Built-in Screen", 0, 0, "Built-in Screen", 0, 0), "no size");
+        // 3DECKER-NX: Swap screens on hides a TV that tells no size: the row says so
+        yes(ScreenRole.hiddenBySwap(ScreenRole.EXTERNAL, true, 0), "a TV without a size");
+        yes(ScreenRole.hiddenBySwap(ScreenRole.EXTERNAL, true, 13.8), "a TV at the fallback density");
+        no(ScreenRole.hiddenBySwap(ScreenRole.EXTERNAL, true, 5.5), "a real clip-on screen");
+        no(ScreenRole.hiddenBySwap(ScreenRole.EXTERNAL, true, 43), "a TV that tells its size is a TV already");
+        no(ScreenRole.hiddenBySwap(ScreenRole.INTERNAL, true, 4.5), "the Thor's Screen-2");
         // Sizes
         near(ScreenRole.inches(1920, 1080, 40, 40), 55.07, "1080p at 40 dpi");
         near(ScreenRole.inches(1240, 1080, 369, 369), 4.46, "the Thor's Screen-2");

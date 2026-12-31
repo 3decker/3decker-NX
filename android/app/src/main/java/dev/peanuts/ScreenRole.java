@@ -79,6 +79,11 @@ final class ScreenRole {
         return inches > 0 && inches <= CLIP_ON_MAX_INCHES ? DEVICE : TV;
     }
 
+    /** 3DECKER-NX: a screen that counts as the device's own only because Swap screens is on; off, it is a TV or monitor (a player's TV that told no size: Follow the TV found none) */
+    static boolean hiddenBySwap(int type, boolean productInfo, double inches) {
+        return of(type, false, productInfo, inches, true, false) == DEVICE && of(type, false, productInfo, inches, false, false) == TV;
+    }
+
     /** The diagonal in inches from the size in pixels and the dots per inch on each axis; 0 when the dots per inch are not real (below 20, a missing EDID size) */
     static double inches(int width, int height, float xdpi, float ydpi) {
         if (width <= 0 || height <= 0 || xdpi < 20 || ydpi < 20) return 0;

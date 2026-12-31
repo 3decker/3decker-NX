@@ -360,7 +360,9 @@ public final class LibrarySettings {
                 : "Off: starting a game pauses music or a video.");
         if (devRow != null) devRow.value(dev.peanuts.smooth.DevView.on(a) ? "On: messages for testers and the in-game menu's tool words show. Tap to turn them off."
                 : "Off: no messages for testers, and the in-game menu in plain words. The log keeps them. Tap to show them.");
-        if (swapRow != null) swapRow.value(PeanutsPrefs.swapScreens(a)
+        if (swapRow != null) swapRow.value(dev.peanuts.Screens.swapHidesTv(a)
+                ? "On: games start on the other screen, the companion is on this one. If the other screen is a TV or monitor, turn this off so that Follow the TV can see it. Takes effect at the next game start."
+                : PeanutsPrefs.swapScreens(a)
                 ? "On: games start on the other screen, the companion is on this one. Tap to swap back. Takes effect at the next game start."
                 : "Off: games start on this screen, the companion is on the other one. Tap to swap, for a clip-on top screen. Takes effect at the next game start.");
         if (tvRow != null) tvRow.value(PeanutsPrefs.tvPlay(a)

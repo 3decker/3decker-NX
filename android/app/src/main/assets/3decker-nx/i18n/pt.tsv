@@ -4442,6 +4442,13 @@ The app needs All files access to copy the saves into {} and play them from ther
 The save was not copied: {}	O salvamento não foi copiado: {}
 Bottom screen, Games without a companion, Swap screens and Match main screen brightness are for a second screen built into the device. This {} has none.	Tela inferior, Jogos sem complemento, Trocar telas e Igualar o brilho da tela principal são para uma segunda tela integrada ao dispositivo. Este {} não tem.
 While you play, the game is on {} and its companion on the TV.	Enquanto você joga, o jogo fica em {} e o complemento na TV.
+While you play, the game is on the top screen and its companion on the bottom one.	Enquanto você joga, o jogo fica na tela de cima e o complemento na de baixo.
+While you play, the game is on the bottom screen and its companion on the top one.	Enquanto você joga, o jogo fica na tela de baixo e o complemento na de cima.
+While you play, the game is on the top screen and its companion on the TV.	Enquanto você joga, o jogo fica na tela de cima e o complemento na TV.
+While you play, the game is on the bottom screen and its companion on the TV.	Enquanto você joga, o jogo fica na tela de baixo e o complemento na TV.
+While you play, the game is on the TV and its companion on the bottom screen. The top screen is off.	Enquanto você joga, o jogo fica na TV e o complemento na tela de baixo. A tela de cima fica desligada.
+While you play, the game is on the TV and its companion on the top screen. The bottom screen is off.	Enquanto você joga, o jogo fica na TV e o complemento na tela de cima. A tela de baixo fica desligada.
+On: games start on the other screen, the companion is on this one. If the other screen is a TV or monitor, turn this off so that Follow the TV can see it. Takes effect at the next game start.	Ligado: os jogos iniciam na outra tela, o companion fica nesta. Se a outra tela for uma TV ou um monitor, desligue isto para que Seguir a TV a detecte. Vale no próximo início de jogo.
 While you play, the game is on the {} screen and its companion on the {} one.	Enquanto você joga, o jogo fica na tela {} e o complemento na {}.
 While you play, the game is on the {} screen and its companion on the TV.	Enquanto você joga, o jogo fica na tela {} e o complemento na TV.
 While you play, the game is on the TV and its companion on {}.	Enquanto você joga, o jogo fica na TV e o complemento em {}.
