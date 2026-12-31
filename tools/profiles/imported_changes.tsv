@@ -130,3 +130,11 @@ id	what	row	why
 0100E62024012000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
 0100E7B016778000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
 0100F5801190A000	left	shader_map.tsv	its tables were made by another version of the tools: Prepare takes the dump's own
+04007D1024268000	left	mem_reserve	replaced at the end of this file
+04007D1024268000	added	mem_reserve | 0x1828000000	96 GiB of addresses: the game reserves up to alias +89.17 GiB when it starts, which its author's Mac gives by itself and Android does not (not tried on a phone)
+04007D1024268000	left	mem_alias	replaced at the end of this file
+04007D1024268000	added	mem_alias | 0x1800000000	96 GiB of addresses: the game reserves up to alias +89.17 GiB when it starts, which its author's Mac gives by itself and Android does not (not tried on a phone)
+0400322024480000	left	mem_reserve	replaced at the end of this file
+0400322024480000	added	mem_reserve | 0x1028000000	64 GiB of addresses: the game reserves up to alias +34.52 GiB when it starts, which its author's Mac gives by itself and Android does not (not tried on a phone)
+0400322024480000	left	mem_alias	replaced at the end of this file
+0400322024480000	added	mem_alias | 0x1000000000	64 GiB of addresses: the game reserves up to alias +34.52 GiB when it starts, which its author's Mac gives by itself and Android does not (not tried on a phone)

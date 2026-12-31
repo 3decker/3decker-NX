@@ -249,6 +249,8 @@ One row per profile; the notes are each profile's `README.md`.
 | [EA SPORTS FC 26](0400C460219B2000/README.md) | `0400C460219B2000` | 1.8b.4f9d (Switch 2; from nxnative, untested here) | 20.5.8 (Ounce) (Ounce) | Frostbite 2024.1.2 (its NVN2 renderer in an NRO) | NVN2 |
 | [Clive Barker's Hellraiser: Revival](04001A3028890000/README.md) | `04001A3028890000` | 1.6 (Switch 2; from nxnative, untested here) | 22.2.4 (Ounce) | Unreal Engine 5.6.1, Wwise | NVN2 |
 | [SHINOBI: Art of Vengeance](04008D30269A4000/README.md) | `04008D30269A4000` | 1.0.0 (Switch 2; from nxnative, untested here) | 20.5.14 (Ounce) | Unity 6000.0.56f2 (IL2CPP), Wwise | NVN2 |
+| [Yakuza Kiwami 2](04007D1024268000/README.md) | `04007D1024268000` | 2.13 (Switch 2; from nxnative, untested here) | 20.5.14 (Ounce) | Dragon Engine, NVN2, CRIWARE, DLSS | NVN2 |
+| [Virtua Fighter 5 R.E.V.O. World Stage](0400322024480000/README.md) | `0400322024480000` | 1.12 (Switch 2; from nxnative, untested here) | 20.5.14 (Ounce) | Dragon Engine, NVN2, CRIWARE, DLSS | NVN2 |
 
 ## Keys
 

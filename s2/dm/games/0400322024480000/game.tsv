@@ -1,0 +1,46 @@
+# Virtua Fighter 5 R.E.V.O. World Stage 1.12 (Switch 2, NUP v0 + 7 DLC, SDK 20.5.14, Dragon Engine, NVN2, CRIWARE, DLSS).
+# 3DECKER-NX: profile of seedds/nxnative 2b815c3a (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	0400322024480000
+program_id	0400322024480000
+
+# ---- App ----
+name	Virtua Fighter 5 R.E.V.O. World Stage
+ipa	VirtuaFighter5REVOWorldStage.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v0	1.12	main=052087894c12a5cf6a4365775b36e414	subsdk2=03d74164c82e09504dcc218ae4493f62	sdk=dfb937c3d3e764f8393c5ce38dd276bf
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+# subsdk2 is NintendoSDK_movie. subsdk0 and subsdk1 are not loaded (host supplies libc).
+modules	main subsdk2 sdk
+romfs_marker	vf5fs/vf5fs_data.par
+zip_store	.adx:.bmp:.dds:.farc:.nro:.nrs:.par:.usm
+
+# ---- Memory ----
+# The NPDM declares 64 MiB of system resource on the Switch 2's 9 GiB application pool.
+# Boot regions (1 GiB + 1.35 GiB + 32 GiB) reach alias +34.52 GiB; Mac uses the 128 GiB Switch 2 alias floor automatically.
+# Keep the standard VAM layout for iOS; iOS virtual address space compatibility remains unverified.
+# 3DECKER-NX: mem_reserve left out: replaced at the end of this file
+# 3DECKER-NX: mem_alias left out: replaced at the end of this file
+mem_stack	0x10000000
+app_pool	0x240000000
+sys_resource	0x4000000
+
+# ---- Shader split ----
+shader_groups	/vf5fs/=vf5fs /data/=data /.nrr/=nrr
+shader_note	Virtua Fighter 5 R.E.V.O. World Stage shaders
+
+# ---- Graphics ----
+# Match the near-zero depth mode the game selects at boot.
+depth_mode	zero
+
+# 3DECKER-NX: 64 GiB of addresses: the game reserves up to alias +34.52 GiB when it starts, which its author's Mac gives by itself and Android does not (not tried on a phone)
+mem_reserve	0x1028000000
+
+# 3DECKER-NX: 64 GiB of addresses: the game reserves up to alias +34.52 GiB when it starts, which its author's Mac gives by itself and Android does not (not tried on a phone)
+mem_alias	0x1000000000

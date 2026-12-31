@@ -457,8 +457,6 @@ Judged from each profile's own notes and a search of the tools and host here; no
 
 - RAIDEN FIGHTERS REMIX COLLECTION (`0100C0B022B4E000`): its 5,948 shaders are compressed GLSL sources inside `main`, taken out by nxnative's `dxlib_shaders.py` and compiled
   by the game's GLSLC in a serve mode. Neither is here, and compiling while it starts cannot list that many.
-- Virtua Fighter 5 R.E.V.O. World Stage (`0400322024480000`, Switch 2): 1,061 of its 1,140 shaders are in SLLZ-compressed PARC archives. The Switch 2 split has no PARC reader.
-- Yakuza Kiwami 2 (`04007D1024268000`, Switch 2): the same, 1,656 of 1,838 shaders.
 - Clubhouse Games: 51 Worldwide Classics (`040047700D540000`, Switch 2, nxnative pull request #4743): its author's run crashed leaving golf until the host answered
   `nn::chat::ClearScreenSharingDisallowList`, which the Switch 2 host here does not. The author also needed two changes to the shader chain (for Metal; whether Android needs any is not known).
 - Asphalt 9: Legends (`01007B000C834000`, nxnative pull request #4749): offline play needs its `patches.py` (code that rows cannot say) when the save has no current `gamedb.bin`,

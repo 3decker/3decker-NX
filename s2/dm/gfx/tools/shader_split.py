@@ -743,6 +743,54 @@ def holds(d, magic):
     if len(d) < LARGE_FILE or not hasattr(getattr(d, 'mapping', d), 'madvise'): return magic in d
     return find_magic(d, magic, 0, len(d)) >= 0
 
+def parc_shaders(data, label):
+    """3DECKER-NX: a shader file of an RGG Studio game (parc.py), after nxnative (seedds, MIT). A GSFX4 / GSFX5 effect holds one program in up to four GLSLC outputs, named by
+    four offset/size pairs at +0x30, so its stages share one variation; any other file is read as GLSLC outputs"""
+    import parc
+    if not data.startswith(parc.EFFECT_MAGICS):
+        return glslc_shaders(data, label)
+    magic = data[:5].decode('ascii')
+    if len(data) < 0x50 or struct.unpack_from('<I', data, 0x0c)[0] != len(data):
+        red(f'{label}: invalid {magic} size')
+    stages = {}
+    end = 0x50
+    for start, size in struct.iter_unpack('<II', data[0x30:0x50]):
+        if not size:
+            continue
+        if start < end or size > len(data) - start:
+            red(f'{label}: invalid {magic} stage bounds')
+        end = start + size
+        entries = glslc_shaders(data[start:end], f'{label}@{start:#x}')
+        if len(entries) != 1 or entries[0][1] in stages:
+            red(f'{label}: invalid {magic} program stages')
+        _, stage, ctl, code = entries[0]
+        stages[stage] = (f'{label}#GLSLC@0x0#var', stage, ctl, code)
+    if not stages:
+        red(f'{label}: empty {magic} program')
+    return list(stages.values())
+
+def parc_archive(stream, rel, found):
+    """3DECKER-NX: the shaders of a version 2 PARC archive (.par), of which the tables and the shader members alone are read. False: another kind of file, scanned as before"""
+    import parc
+    stream.seek(0)
+    header = stream.read(32)
+    if parc.archive_endian(header) is None:
+        return False
+    for name, offset, data in parc.shader_members(stream, header):
+        found.extend(parc_shaders(data, f'/{rel}/{name}@{offset:#x}'))
+    return True
+
+def parc_main_shaders(img, label):
+    """3DECKER-NX: the SLLZ-compressed shader files linked into main (parc.embedded_shaders). One that does not read is named and left out"""
+    if img.find(b'SLLZ') < 0:
+        return []
+    import parc
+    out = []
+    for offset, data in parc.embedded_shaders(img):
+        try: out += parc_shaders(data, f'{label}#SLLZ@{offset:#x}')
+        except SystemExit as e: print(e, flush=True)
+    return out
+
 def glslc_shaders(d, label, need=True, skip=(), sink=None):
     """GLSLC compiler outputs (838 in 13 Sentinels' main read-only segment, one stage each): from the magic 0x19866891, +0x44 = the whole output's length; an output of one stage holds exactly one control section with the code area right after it (control +0x20 = control length),
     one of several stages is read by its section headers (glslc_program).
@@ -5559,6 +5607,9 @@ def scan_open(args, ext, stream):
     head = stream.read(16)
     if len(args) > 2: stream.close()   # archive ranges have their own readers
     found = Shaders(); trees = {}
+    # 3DECKER-NX: RGG Studio's archives (Yakuza Kiwami 2, Virtua Fighter 5). Only a .par: a PDAT archive's assets.cat has this magic too
+    if len(args) == 2 and head[:4] == b'PARC' and rel.lower().endswith('.par') and parc_archive(stream, rel, found):
+        return rel, uniq_keys(found), var_pairs(found), trees
     if head and ext.lower() == '.ucas' and len(args) == 2:
         # A physical partition may start with a block from any member. Keep its offsets and map its bytes.
         return scan_buffer(map_file(path, split_limit=WORKER_FILE), path, rel, head, found, trees)
@@ -6353,6 +6404,7 @@ def split(require_complete):
             found = []; scan_blob(img, 'main' + ('@' + tag if tag else ''), found)
             found += glslc_shaders(img, 'main' + ('@' + tag if tag else ''), need=False)
             found += tfxo_streams(img, 'main' + ('@' + tag if tag else ''))   # YEBIS's effect file, a zlib stream in main (Pokémon Sword)
+            found += parc_main_shaders(img, 'main' + ('@' + tag if tag else ''))   # 3DECKER-NX: RGG Studio's SLLZ shader files
             found += retro_main_forms(img, 'main' + ('@' + tag if tag else ''))   # Retro's startup material archive, LZSS in main (Donkey Kong Country: Tropical Freeze)
             found += raw_shaders(img, 'main' + ('@' + tag if tag else ''), {c if nvn2_ctl(c) else c[:struct.unpack_from('<I', c, 0x20)[0]] for _, _, c, _ in found})   # compared at their own length, as raw_shaders reads them
             if GENERIC:   # main's streams (generic_programs; raw_shaders paired its loose control sections)
