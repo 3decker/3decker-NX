@@ -207,6 +207,7 @@ def av1_key():
 
 
 @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler')
+@unittest.skipIf(sys.platform == 'win32', "needs POSIX's headers (ucontext.h)")
 class CodecLastPictures(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
