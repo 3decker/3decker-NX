@@ -1899,6 +1899,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             String text = new String(b, StandardCharsets.UTF_8);
             if (text.contains("[nvn] frame ") || text.contains("[longframe]") || text.contains("window frame rate")) drawing = true;   // the host logs these once frames are presented
             if (text.contains("CRASH sig=") || text.contains("FATAL")) failed = true;
+            if (!drawing && Native.gamePresent() > 0) drawing = true;   // 3DECKER-NX: those lines can scroll past the last 2 KB between two looks: the host counts a presented frame
             overlay.setVisibility(logOverlayVisible() ? View.VISIBLE : View.GONE);
             String[] lines = text.split("\n");
             StringBuilder s = new StringBuilder();

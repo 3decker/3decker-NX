@@ -1,0 +1,10 @@
+games	*switch2
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	6548
+es	En los juegos de Switch 2, el aviso de que el juego está iniciando podía quedarse en pantalla mientras jugabas. Ahora se quita cuando el juego muestra su primera imagen. En prueba.
+pt	Nos jogos de Switch 2, o aviso de que o jogo está iniciando podia ficar na tela enquanto você jogava. Agora ele some quando o jogo mostra a primeira imagem. Em teste.
+en	In Switch 2 games, the notice that the game is starting could stay on screen while you played. It now goes away once the game shows its first picture. Being tested.
+source	test_android_start_notice.py
