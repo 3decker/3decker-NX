@@ -11,4 +11,5 @@
     X("DM_VK_GUEST_SURFACE_CAPS", 4u, 0) \
     X("DM_VK_PRESENT_CATCH_UP", 4u, 0) \
     X("DM_VK_UBO_NONUNIFORM", 4u, 0) \
-    X("DM_VK_GUEST_PASS_COPY", 5u, 0)
+    X("DM_VK_GUEST_PASS_COPY", 5u, 0) \
+    X("DM_VK_IMGMEM_PACK", 6u, 0)
