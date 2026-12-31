@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "2.1.2",
-   "date": "-"
+   "date": "2026-12-31"
   },
   {
    "version": "2.1.1",
@@ -4915,7 +4915,7 @@
   {
    "id": "2.1.2-yoshi-switch-2",
    "version": "2.1.2",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0400245021D2C000"
    ],
@@ -4933,7 +4933,7 @@
   {
    "id": "2.1.2-xenoblade-3-memoria-programas",
    "version": "2.1.2",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010074F013262000"
    ],
@@ -4951,7 +4951,7 @@
   {
    "id": "2.1.2-tele-por-cable",
    "version": "2.1.2",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4968,7 +4968,7 @@
   {
    "id": "2.1.2-memoria-graficos-crece",
    "version": "2.1.2",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010074F013262000"
    ],
@@ -4987,7 +4987,7 @@
   {
    "id": "2.1.2-lanzadores-switch-2",
    "version": "2.1.2",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5004,7 +5004,7 @@
   {
    "id": "2.1.2-copiar-otra-vez",
    "version": "2.1.2",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5021,7 +5021,7 @@
   {
    "id": "2.1.2-amiibo-rechazado",
    "version": "2.1.2",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
