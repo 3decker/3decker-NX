@@ -28,6 +28,8 @@ final class ExitNotice {
     static final String FATAL = "The game reached something the app cannot handle yet, so it was stopped.";
     static final String GPU = "The GPU driver stopped responding, so the game had to close.";
     static final String MEMORY = "Android closed it: the phone ran out of memory. Closing other apps before playing can help.";
+    /** 3DECKER-NX: a memory end on a phone that failed the readiness check (ExitCause.tooLittleMemory) */
+    static final String TOO_LITTLE = "This phone does not have enough memory for this game. Changing the GPU driver or preparing the game again will not fix it.";
     static final String MEMORY_BG = "Android closed it while it was in the background: the phone ran out of memory. Unsaved progress is lost.";
     static final String LIMIT = "Android closed it: this app went over the memory Android allows one app. Closing other apps does not help. Turn on RAM saver or lower the resolution, and do not prepare a game while you play.";
     static final String LIMIT_BG = "Android closed it while it was in the background, where it allows an app less memory. Unsaved progress is lost. Save in the game before you switch to another app.";

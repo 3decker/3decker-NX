@@ -971,6 +971,7 @@
     <string name="err_android_closed_it_without_saying">Android đã đóng mà không nêu lý do. Nguyên nhân thường là thiếu bộ nhớ. Đóng các ứng dụng khác trước khi chơi có thể giúp ích.</string>
     <string name="err_android_closed_it_while_it">Android đã đóng trò chơi khi chạy nền vì điện thoại hết bộ nhớ. Tiến trình chưa lưu đã mất.</string>
     <string name="err_android_closed_it_the_phone">Android đã đóng trò chơi vì điện thoại hết bộ nhớ. Đóng các ứng dụng khác trước khi chơi có thể giúp ích.</string>
+    <string name="err_this_phone_too_little_memory">Điện thoại này không đủ bộ nhớ cho trò chơi này. Đổi trình điều khiển GPU hoặc chuẩn bị lại trò chơi sẽ không khắc phục được.</string>
     <string name="err_android_app_memory_limit">Android đã đóng trò chơi: ứng dụng này vượt quá bộ nhớ mà Android cho phép một ứng dụng dùng. Đóng các ứng dụng khác không giúp ích. Hãy bật Tiết kiệm RAM hoặc giảm độ phân giải, và đừng chuẩn bị trò chơi trong khi đang chơi.</string>
     <string name="err_android_app_memory_limit_bg">Android đã đóng trò chơi khi chạy nền, nơi ứng dụng được dùng ít bộ nhớ hơn. Tiến trình chưa lưu đã mất. Hãy lưu trong trò chơi trước khi chuyển sang ứng dụng khác.</string>
     <string name="err_the_gpu_driver_stopped_responding">Trình điều khiển GPU ngừng phản hồi nên trò chơi phải đóng.</string>

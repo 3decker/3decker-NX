@@ -17,6 +17,11 @@ enum ExitCause {
     UNKNOWN("Why: we don't know. The log does not say enough."),
     OTHER("");
 
+    /** 3DECKER-NX: the player chose Try anyway on a failed readiness check (the record's unfit=1) and the game ended for memory while on screen */
+    boolean tooLittleMemory(java.util.Map<String, String> rec, boolean background) {
+        return !background && "1".equals(rec.get("unfit")) && (this == PHONE_MEMORY || this == APP_LIMIT || this == APP_MEMORY);
+    }
+
     final String line;
     ExitCause(String line) { this.line = line; }
 

@@ -7046,3 +7046,4 @@ It was added with an unsigned build kit, and Allow unsigned build kits is off. T
 This build was made by another version of the app. Prepare it again.	다른 버전의 앱에서 만든 빌드예요. 다시 준비하세요.
 A game's build kit holds its shader list and fixes. Allow unsigned build kits, off unless you turn it on, takes kit files from someone else or made by you, each only after you say yes to it; the project has not checked them.	게임의 빌드 키트에는 셰이더 목록과 수정 사항이 들어 있어요. 서명 없는 빌드 키트 허용은 켜기 전까지 꺼져 있고, 다른 사람이 만들었거나 직접 만든 키트 파일을 하나씩 동의를 받은 뒤에만 사용해요. 프로젝트에서 확인한 파일이 아니에요.
 This unsigned build kit was not used. Nothing was changed.	서명 없는 빌드 키트를 사용하지 않았어요. 바뀐 것은 없어요.
+This phone does not have enough memory for this game. Changing the GPU driver or preparing the game again will not fix it.	이 휴대폰은 이 게임을 하기에 메모리가 부족해요. GPU 드라이버를 바꾸거나 게임을 다시 준비해도 해결되지 않아요.

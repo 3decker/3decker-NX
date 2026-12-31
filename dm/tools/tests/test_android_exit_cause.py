@@ -42,6 +42,17 @@ class OnTheJvm(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout.splitlines()
 
+    def test_too_little_memory_only_after_try_anyway_and_a_memory_end(self):
+        said = lambda cause, rec, bg=0: self.java('ExitCauseJvmTest', 'unfit', cause, rec, bg)[0] == 'true'
+        for cause in ('PHONE_MEMORY', 'APP_LIMIT', 'APP_MEMORY'):
+            self.assertTrue(said(cause, 'state=running\nunfit=1\n'), cause)
+            self.assertFalse(said(cause, 'state=running\n'), 'the check passed: the usual words')
+            self.assertFalse(said(cause, 'unfit=1\n', 1), 'closed in the background: the usual words')
+        for cause in ('GAME_MEMORY', 'DRIVER', 'GAME', 'APP', 'SPACE_32', 'UNKNOWN', 'OTHER'):
+            self.assertFalse(said(cause, 'unfit=1\n'), cause)
+        self.assertIn('if (triedAnyway) ExitWatch.unfit();', (SRC / 'GameActivity.java').read_text(encoding='utf-8'))
+        self.assertIn('if (unfit) text = ExitNotice.message(', (SRC / 'ExitWatch.java').read_text(encoding='utf-8'))
+
     def test_levels(self):
         out = self.java('MemLevelJvmTest')
         self.assertEqual(out[-1], 'ok')

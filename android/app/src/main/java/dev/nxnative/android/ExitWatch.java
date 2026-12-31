@@ -78,6 +78,9 @@ public final class ExitWatch {
      *  came at the last step of a preparation that had finished, and read as if the game could not run) */
     static void preparing() { if (owned && recordFile != null) append(recordFile, "prep=1\n"); }
 
+    /** 3DECKER-NX: the readiness check failed and the player chose Try anyway (ExitCause.tooLittleMemory). Stays on the phone */
+    static void unfit() { if (owned && recordFile != null) append(recordFile, "unfit=1\n"); }
+
     private static synchronized void begin() {
         owned = true;
         try {
@@ -370,7 +373,8 @@ public final class ExitWatch {
                 if (err != null && Errors.fallback(err.id)) err = null;   // a fallback row: ExitNotice's sentence from Android's reason is more exact
                 String url = err != null && !err.doc.isEmpty() ? LogDigest.DOCS_BASE + err.doc : v == null ? null : v.docUrl();
                 String likely = LogDigest.likely(v, end.why);
-                FixFinder.Fix fix = apk != null ? null : FixOffer.find(a, v, rec);   // "Try: <row>" for this end (FixFinder), on the notice and on What it means
+                boolean unfit = cause.tooLittleMemory(rec, end.background);   // 3DECKER-NX: then no driver or setting to try
+                FixFinder.Fix fix = apk != null || unfit ? null : FixOffer.find(a, v, rec);   // "Try: <row>" for this end (FixFinder), on the notice and on What it means
                 String because = cause.line.isEmpty() ? "" : "\n\n" + dev.peanuts.ui.Lang.any(a, cause.line);
                 String text = cause == ExitCause.GAME_MEMORY ? ExitNotice.errorMessage(rec.get("name"), dev.peanuts.ui.Lang.any(a, ExitCause.GAME_MEMORY_TEXT) + because,
                                 dev.peanuts.ui.Lang.any(a, open == ExitCause.Fix.MEMORY ? "In Memory, pick More room for the game and start it again." : "Share log helps fix it."), err != null ? err.id : "game-memory")
@@ -379,7 +383,8 @@ public final class ExitWatch {
                 // 3DECKER-NX: a preparation's start short of 32-bit memory: say where it happened and what it means for the game, not the game's advice
                 boolean prepShort = "1".equals(rec.get("prep")) && cause == ExitCause.SPACE_32;
                 if (prepShort) text = dev.peanuts.ui.Lang.format(a, PREP_SHORT_32, String.valueOf(rec.get("name")));
-                String tip = turnipTip(a, rec, end);   // 3DECKER-NX: a crash after a while on Turnip (Mesa issue 7033: closes every 15-20 min, not on the system driver)
+                if (unfit) text = ExitNotice.message(rec.get("name"), dev.peanuts.ui.Lang.any(a, ExitNotice.TOO_LITTLE));
+                String tip = unfit ? null : turnipTip(a, rec, end);   // 3DECKER-NX: a crash after a while on Turnip (Mesa issue 7033: closes every 15-20 min, not on the system driver)
                 if (tip != null) text = text + "\n\n" + tip;
                 if (room != null) text = text + "\n\n" + dev.peanuts.ui.Lang.any(a, room);
                 AlertDialog.Builder b = new dev.peanuts.ui.Sheet(a).setTitle(ExitNotice.TITLE).setMessage(text)
@@ -395,7 +400,7 @@ public final class ExitWatch {
                     if (report != null) both.addView(report);
                     report = both;
                 }
-                if (open != ExitCause.Fix.NONE) {   // 3DECKER-NX: the setting that can help, one tap away
+                if (open != ExitCause.Fix.NONE && !unfit) {   // 3DECKER-NX: the setting that can help, one tap away
                     String tid = rec.get("title");
                     boolean mem = open == ExitCause.Fix.MEMORY;
                     android.widget.LinearLayout box = new android.widget.LinearLayout(a);
@@ -419,7 +424,7 @@ public final class ExitWatch {
                 }
                 FixOffer.add(a, b, fix, rec, report);
                 if (log != null) b.setNeutralButton("Share log", (d, w) -> dev.peanuts.ui.BuildLogUi.shareLog(a, rec.get("title"), rec.get("name"), log, () -> a.shareLog(log, dg != null && dg.isFile() ? dg : null)));   // PEANUTS: asks between this run and the game's build when it has one (dev.peanuts.ui.BuildLogUi.shareLog)
-                if (!prepShort && v != null && (v.rule != null || err != null)) {   // the catalogue's words there are about playing
+                if (!prepShort && !unfit && v != null && (v.rule != null || err != null)) {   // the catalogue's words there are about playing
                     // What it means: the catalogue's cause with the technical line below it (small), or the log rule's meaning with its cause
                     String meaning = dev.peanuts.ui.Lang.any(a, err != null ? err.cause : v.meaning), detail = err != null ? err.tech : dev.peanuts.ui.Lang.any(a, v.cause);   // 3DECKER-NX: in the app's language (a styled text: the walk leaves it)
                     b.setNegativeButton("What it means", (d, w) -> {

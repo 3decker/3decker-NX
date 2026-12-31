@@ -962,6 +962,7 @@
     <string name="err_android_closed_it_without_saying">أغلقها Android دون ذكر السبب. غالبًا يكون السبب الذاكرة: قد يفيد إغلاق التطبيقات الأخرى قبل اللعب.</string>
     <string name="err_android_closed_it_while_it">أغلقها Android وهي في الخلفية: نفدت ذاكرة الهاتف. يضيع التقدم غير المحفوظ.</string>
     <string name="err_android_closed_it_the_phone">أغلقها Android: نفدت ذاكرة الهاتف. قد يفيد إغلاق التطبيقات الأخرى قبل اللعب.</string>
+    <string name="err_this_phone_too_little_memory">ذاكرة هذا الهاتف لا تكفي لهذه اللعبة. تغيير تعريف GPU أو تجهيز اللعبة من جديد لن يحل المشكلة.</string>
     <string name="err_android_app_memory_limit">أغلقها Android: تجاوز هذا التطبيق الذاكرة التي يسمح بها Android لتطبيق واحد. إغلاق التطبيقات الأخرى لا يفيد. فعّل «توفير الذاكرة» أو خفّض الدقة، ولا تُحضّر لعبة أثناء اللعب.</string>
     <string name="err_android_app_memory_limit_bg">أغلقها Android وهي في الخلفية، حيث يسمح للتطبيق بذاكرة أقل. يضيع التقدم غير المحفوظ. احفظ داخل اللعبة قبل الانتقال إلى تطبيق آخر.</string>
     <string name="err_the_gpu_driver_stopped_responding">توقف تعريف GPU عن الاستجابة، فاضطُرت اللعبة إلى الإغلاق.</string>

@@ -28,6 +28,8 @@ final class ExitNotice {
     static String FATAL() { return Words.s("err_the_game_reached_something_the", "The game reached something the app cannot handle yet, so it was stopped."); }
     static String GPU() { return Words.s("err_the_gpu_driver_stopped_responding", "The GPU driver stopped responding, so the game had to close."); }
     static String MEMORY() { return Words.s("err_android_closed_it_the_phone", "Android closed it: the phone ran out of memory. Closing other apps before playing can help."); }
+    /** 3DECKER-NX: a memory end on a phone that failed the readiness check (tooLittleMemory) */
+    static String TOO_LITTLE() { return Words.s("err_this_phone_too_little_memory", "This phone does not have enough memory for this game. Changing the GPU driver or preparing the game again will not fix it."); }
     static String MEMORY_BG() { return Words.s("err_android_closed_it_while_it", "Android closed it while it was in the background: the phone ran out of memory. Unsaved progress is lost."); }
     static String LIMIT() { return Words.s("err_android_app_memory_limit", "Android closed it: this app went over the memory Android allows one app. Closing other apps does not help. Turn on RAM saver or lower the resolution, and do not prepare a game while you play."); }
     static String LIMIT_BG() { return Words.s("err_android_app_memory_limit_bg", "Android closed it while it was in the background, where it allows an app less memory. Unsaved progress is lost. Save in the game before you switch to another app."); }
@@ -84,6 +86,13 @@ final class ExitNotice {
     static boolean swipedAway(String desc) {
         String d = desc == null ? "" : desc.toLowerCase(Locale.ROOT);
         return d.contains("swipeupclean") || d.contains("swipupclean") || d.contains("swipe-up clean");
+    }
+
+    /** 3DECKER-NX: the player chose Try anyway on a failed readiness check (the record's unfit=1) and the game ended for memory while on screen.
+     *  kind: the log digest's, null without one; why: cause()'s sentence */
+    static boolean tooLittleMemory(Map<String, String> rec, boolean background, String kind, String why) {
+        if (background || !"1".equals(rec.get("unfit"))) return false;
+        return kind != null ? kind.equals("out_of_memory") : MEMORY().equals(why) || LIMIT().equals(why);
     }
 
     /** An end Android reports as for memory: its low-memory reason, its limit for each app, or a kill whose description names the low-memory killer */

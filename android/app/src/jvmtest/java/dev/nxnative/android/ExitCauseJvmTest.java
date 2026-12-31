@@ -27,6 +27,9 @@ public final class ExitCauseJvmTest {
             case "fix":   // category choice otherFamily level roomFits aligned maybeMemory
                 System.out.println(ExitCause.valueOf(a[1]).fix(a[2].equals("1"), a[3].equals("1"), Integer.parseInt(a[4]), a[5].equals("1"), a[6].equals("1"), a[7].equals("1")));
                 break;
+            case "unfit":   // category record background
+                System.out.println(ExitCause.valueOf(a[1]).tooLittleMemory(ExitNotice.parse(a[2]), a[3].equals("1")));
+                break;
             case "tombstone": System.out.println(ExitCause.tombstone(a[1])); break;
             case "lines": for (ExitCause c : ExitCause.values()) if (!c.line.isEmpty()) System.out.println(c.line); System.out.println(ExitCause.GAME_MEMORY_TEXT); break;
             default: throw new IllegalArgumentException(a[0]);

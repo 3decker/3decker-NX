@@ -68,6 +68,9 @@ final class ExitWatch {
         if (fresh && !owned) begin();
     }
 
+    /** 3DECKER-NX: the readiness check failed and the player chose Try anyway (ExitNotice.tooLittleMemory). Stays on the phone */
+    static void unfit() { if (owned && recordFile != null) append(recordFile, "unfit=1\n"); }
+
     private static synchronized void begin() {
         owned = true;
         try {
@@ -285,13 +288,14 @@ final class ExitWatch {
                 File dg = log == null ? null : digestOf(log);
                 String url = v == null ? null : v.docUrl();
                 String likely = LogDigest.likely(v, end.why);
-                FixFinder.Fix fix = FixOffer.find(a, v, rec);   // "Try: <row>" for this end (FixFinder), on the notice and on What it means
-                AlertDialog.Builder b = new PadFocus.Builder(a).setTitle(ExitNotice.TITLE()).setMessage(S2Hooks.t(a, ExitNotice.message(rec.get("name"), end.why, likely)) + (room == null ? "" : "\n\n" + S2Hooks.t(a, room)))   // 3DECKER-NX: "Likely cause: " and the rule's sentence in the app's language
+                boolean unfit = ExitNotice.tooLittleMemory(rec, end.background, v == null ? null : v.kind, end.why);   // 3DECKER-NX
+                FixFinder.Fix fix = unfit ? null : FixOffer.find(a, v, rec);   // "Try: <row>" for this end (FixFinder), on the notice and on What it means
+                AlertDialog.Builder b = new PadFocus.Builder(a).setTitle(ExitNotice.TITLE()).setMessage(S2Hooks.t(a, unfit ? ExitNotice.message(rec.get("name"), ExitNotice.TOO_LITTLE()) : ExitNotice.message(rec.get("name"), end.why, likely)) + (room == null ? "" : "\n\n" + S2Hooks.t(a, room)))   // 3DECKER-NX: "Likely cause: " and the rule's sentence in the app's language
                         .setPositiveButton(android.R.string.ok, null);
                 AlertDialog[] self = new AlertDialog[1];
                 FixOffer.add(a, b, fix, rec, reportButton(a, rec, end, v, log, () -> { if (self[0] != null) self[0].dismiss(); }));   // 3DECKER-NX: Send a report (S2Hooks.report), Share log stays
                 if (log != null) b.setNeutralButton(Tx.s(R.string.common_share_log), (d, w) -> a.shareLog(log, dg != null && dg.isFile() ? dg : null));
-                if (v != null && v.rule != null) {
+                if (!unfit && v != null && v.rule != null) {
                     b.setNegativeButton(Tx.s(R.string.err_what_it_means), (d, w) -> {
                         String meaning = S2Hooks.t(a, v.meaning), cause = S2Hooks.t(a, v.cause);   // 3DECKER-NX: in the app's language (a styled text: the walk leaves it)
                         CharSequence msg = ExitNotice.meaningMessage(meaning, cause);

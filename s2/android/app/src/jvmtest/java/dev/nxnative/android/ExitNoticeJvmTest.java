@@ -27,6 +27,7 @@ public final class ExitNoticeJvmTest {
             case "pending": System.out.println("pending " + ExitNotice.pending(ExitNotice.parse(file(a[1])))); break;
             case "running": System.out.println("running " + ExitNotice.runningPid(ExitNotice.parse(file(a[1])), a[2].equals("-") ? null : a[2])); break;
             case "message": System.out.println("message " + esc(a.length > 3 ? ExitNotice.message(a[1], a[2], a[3]) : ExitNotice.message(a[1], a[2]))); break;
+            case "unfit": System.out.println("unfit " + ExitNotice.tooLittleMemory(ExitNotice.parse(file(a[1])), a[2].equals("1"), a[3].equals("-") ? null : a[3], a[4])); break;
             case "restored": System.out.println("restored " + esc(ExitNotice.restored(a[1].equals("-") ? null : a[1]))); break;
             case "meaning": System.out.println("meaning " + esc(a.length > 2 && !a[2].equals("-") ? ExitNotice.meaningMessage(a[1], a[2]) : ExitNotice.meaningMessage(a[1]))); break;
             case "block": System.out.println("block " + esc(ExitNotice.crashBlock(a[1], file(a[2]), Integer.parseInt(a[3])))); break;

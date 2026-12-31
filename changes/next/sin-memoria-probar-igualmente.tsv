@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Si el teléfono no pasa la revisión, tocas «Probar de todos modos» y el juego se cierra por memoria, la app ahora dice que no hay memoria suficiente y que cambiar el driver o volver a prepararlo no lo arregla. En prueba.
+pt	Se o celular não passa na verificação, você toca em «tentar mesmo assim» e o jogo fecha por memória, o app agora diz que não há memória suficiente e que trocar o driver ou preparar de novo não resolve. Em teste.
+en	If the phone fails the check, you tap Try anyway and the game closes for memory, the app now says there is not enough memory and that another driver or preparing again will not fix it. Being tested.
+source	test_android_exit_cause.py

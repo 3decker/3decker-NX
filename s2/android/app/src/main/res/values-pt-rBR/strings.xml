@@ -987,6 +987,7 @@
     <string name="err_android_closed_it_without_saying">O Android fechou o jogo sem informar o motivo. Uma causa comum é a falta de memória. Fechar outros apps antes de jogar pode ajudar.</string>
     <string name="err_android_closed_it_while_it">O Android fechou o jogo em segundo plano porque o celular ficou sem memória. O progresso não salvo foi perdido.</string>
     <string name="err_android_closed_it_the_phone">O Android fechou o jogo porque o celular ficou sem memória. Fechar outros apps antes de jogar pode ajudar.</string>
+    <string name="err_this_phone_too_little_memory">Este celular não tem memória suficiente para este jogo. Trocar o driver da GPU ou preparar o jogo de novo não resolve.</string>
     <string name="err_android_app_memory_limit">O Android fechou o jogo: este app passou da memória que o Android permite a um só app. Fechar outros apps não ajuda. Ative Economia de RAM ou baixe a resolução, e não prepare um jogo enquanto joga.</string>
     <string name="err_android_app_memory_limit_bg">O Android fechou o jogo em segundo plano, onde permite menos memória a um app. O progresso não salvo foi perdido. Salve no jogo antes de mudar para outro app.</string>
     <string name="err_the_gpu_driver_stopped_responding">O driver da GPU parou de responder e foi preciso fechar o jogo.</string>

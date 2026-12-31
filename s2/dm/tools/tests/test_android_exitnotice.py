@@ -107,6 +107,17 @@ class ExitNotice(unittest.TestCase):
         self.assertEqual(self.cause(RUN), 'It closed without saying why.')                       # no exit info at all
         self.assertEqual(self.cause(RUN + 'state=native\nsig=6\n', log='[RED] mmap: out of memory\n[dm] CRASH sig=6\n'), mem)
 
+    def test_too_little_memory_only_after_try_anyway_and_a_memory_end(self):
+        mem = 'Android closed it: the phone ran out of memory. Closing other apps before playing can help.'
+        said = lambda rec, kind='out_of_memory', bg=0, why=mem: self.java('unfit', self.file(rec), bg, kind, why) == 'true'
+        self.assertTrue(said(RUN + 'unfit=1\n'))
+        self.assertTrue(said(RUN + 'unfit=1\n', kind='-'), 'no log: the cause sentence tells')
+        self.assertFalse(said(RUN), 'the check passed: the usual words')
+        self.assertFalse(said(RUN + 'unfit=1\n', kind='crashed'), 'another end')
+        self.assertFalse(said(RUN + 'unfit=1\n', kind='-', why='It closed without saying why.'))
+        self.assertFalse(said(RUN + 'unfit=1\n', bg=1), 'closed in the background')
+        self.assertIn('if (triedAnyway) ExitWatch.unfit();', SRC.with_name('GameActivity.java').read_text(encoding='utf-8'))
+
     def test_last_key_wins(self):
         self.assertIsNone(self.cause(RUN + 'state=native\nsig=11\nstate=stopped\n'))
         self.assertEqual(self.cause(RUN.replace('state=running', 'state=stopped') + 'state=java\n'), 'The app ran into an error and had to close the game.')

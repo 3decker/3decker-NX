@@ -952,6 +952,7 @@
     <string name="err_android_closed_it_without_saying">Android zamknął ją bez podania powodu. Często chodzi o pamięć: pomaga zamknięcie innych aplikacji przed grą.</string>
     <string name="err_android_closed_it_while_it">Android zamknął ją w tle: telefonowi zabrakło pamięci. Niezapisany postęp przepada.</string>
     <string name="err_android_closed_it_the_phone">Android ją zamknął: telefonowi zabrakło pamięci. Pomaga zamknięcie innych aplikacji przed grą.</string>
+    <string name="err_this_phone_too_little_memory">Ten telefon ma za mało pamięci dla tej gry. Zmiana sterownika GPU ani ponowne przygotowanie gry nie pomoże.</string>
     <string name="err_android_app_memory_limit">Android ją zamknął: ta aplikacja przekroczyła pamięć, na którą Android pozwala jednej aplikacji. Zamykanie innych aplikacji nie pomaga. Włącz Oszczędzanie RAM lub obniż rozdzielczość i nie przygotowuj gry podczas grania.</string>
     <string name="err_android_app_memory_limit_bg">Android zamknął ją w tle, gdzie pozwala aplikacji na mniej pamięci. Niezapisany postęp przepada. Zapisz w grze, zanim przejdziesz do innej aplikacji.</string>
     <string name="err_the_gpu_driver_stopped_responding">Sterownik GPU przestał odpowiadać, więc gra musiała się zamknąć.</string>
