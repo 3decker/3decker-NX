@@ -118,6 +118,10 @@ class Rows(unittest.TestCase):
     def test_fire_emblem(self):
         self.assertEqual(recommend.column(game.load(FE)), 'driver.id=8,driver.version&0xffc00000=0x80000000,driver.version&0x3ff000<0x320000|driver=18;any|upscaler=fsr3')
 
+    def test_demon_slayer_2(self):
+        """3DECKER-NX: occlusion queries off on PowerVR's driver (VkDriverId 7) alone (issue #154); the JVM test reads the same column per driver"""
+        self.assertEqual(recommend.column(game.load('0100AD80208A8000')), 'driver.id=8|driver=18;driver.id=7|option.DM_VK_NO_OCCLUSION=on')
+
     def test_refusals(self):
         g = game.load(OOT)   # Ocarina of Time: presets, options, vegetation, skip_layers, a frame step (PEANUTS: the fixture)
         ok = lambda *w: recommend.check_row(g, list(w))
@@ -157,7 +161,8 @@ class RecommendJvm(unittest.TestCase):
             r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *map(str, srcs), str(TEST), str(d / 'stub/BuildConfig.java')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.RecommendJvmTest', str(FACTS), recommend.column(game.load(FE)), recommend.column(game.load(OOT))], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.RecommendJvmTest', str(FACTS), recommend.column(game.load(FE)), recommend.column(game.load(OOT)),
+                             recommend.column(game.load('0100AD80208A8000'))], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

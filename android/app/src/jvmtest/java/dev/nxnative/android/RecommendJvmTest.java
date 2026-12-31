@@ -180,6 +180,13 @@ public final class RecommendJvmTest {
         // Profile's column 24 (build.gradle recommendOf)
         String[] c = new String[25];
         Arrays.fill(c, "");
+        // 3DECKER-NX: Demon Slayer 2's column (args[3]): occlusion queries off on PowerVR's driver (7) alone, and never over the player's own value
+        List<Recommend.Row> ds = Recommend.parse(args[3]);
+        check("on".equals(Recommend.values(ds, facts("gpu.vendor", "0x1010", "driver.id", "7")).get("option.DM_VK_NO_OCCLUSION")), "PowerVR's driver: " + args[3]);
+        for (String id : new String[]{"8", "9", "18"})
+            check(Recommend.values(ds, facts("gpu.vendor", "0x5143", "driver.id", id)).isEmpty(), "driver " + id + " keeps the queries");
+        check(Recommend.values(ds, null).isEmpty() && Recommend.driver(ds, facts("gpu.vendor", "0x1010", "driver.id", "7")) == null, "no facts, and no driver change on PowerVR");
+        check("off".equals(Recommend.effective("off", "on", "off")), "the player's own value wins");
         c[0] = "04007EF01F8AE000"; c[1] = "x"; c[2] = "0"; c[3] = "u"; c[4] = "131072 main=aa"; c[24] = args[1];
         check(Profile.parse(String.join("\t", c)).get(0).recommend.equals(args[1]), "profile column 24");
         check(Profile.parse("04007EF01F8AE000\tx\t0\tu\t131072 main=aa").get(0).recommend.isEmpty(), "an older line has none");

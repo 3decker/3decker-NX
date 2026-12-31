@@ -1,0 +1,9 @@
+games	0100AD80208A8000
+kind	gráficos
+status	en prueba
+tier	todas
+reports	6511 6404
+es	En móviles con GPU PowerVR, Zenitsu desaparecía y volvía en los combates. Ahora «Object flicker fix» viene activado ahí. A un jugador le funcionó ese ajuste puesto a mano; esta versión aún no la hemos probado en un teléfono y puede ir algo más lenta.
+pt	Em celulares com GPU PowerVR, Zenitsu sumia e voltava nas lutas. Agora «Object flicker fix» já vem ativado neles. Esse ajuste, feito à mão, funcionou para um jogador; ainda não testamos esta versão em um celular e pode ficar um pouco mais lenta.
+en	Zenitsu kept vanishing and coming back in fights on phones with a PowerVR GPU. “Object flicker fix” is now on by default there. That setting, set by hand, worked for one player; this version is not tested on a phone yet and may run slightly slower.
+source	test_android_recommend.py

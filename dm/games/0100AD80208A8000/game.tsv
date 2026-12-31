@@ -48,6 +48,11 @@ fpslocker_plan	dadf52c97d951fbcc95f1a7468a7fd3e	m0x5fd0178	0409231e	c408231e
 # Adreno 840 (issue #177 of the reports repo); Turnip plays it: the launcher suggests Turnip there
 recommend	driver.id=8	driver=18
 
+option	DM_VK_NO_OCCLUSION	Object flicker fix	Counts every object as visible so characters and enemies do not vanish for a frame. Restart the game to apply.	restart
+# PowerVR's own driver (VkDriverId 7) only: with the queries counted one character kept vanishing in fights, and stayed with them off,
+# on one player's BXM-8-256 (README.md, "Android verification"). Every other driver keeps counting them
+recommend	driver.id=7	option.DM_VK_NO_OCCLUSION=on
+
 shader_groups	GlobalShaderCache=global #Engine/=engine #APK2/=game
 shader_note	Demon Slayer: The Hinokami Chronicles 2 1.80 shaders
 # PEANUTS begin: picture shapes, untested candidates (aspect_plan, dm/host/aspect_plan.h): Game settings > Display > Fill
