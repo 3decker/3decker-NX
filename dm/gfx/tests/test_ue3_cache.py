@@ -8,6 +8,8 @@ import tempfile
 import unittest
 import zlib
 
+import lz4.block
+
 os.environ.setdefault('DM_GAME', '010015100B514000')
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import shader_split
@@ -186,6 +188,20 @@ class ScanTests(unittest.TestCase):
         for name in ('Textures.tfc', 'CHARTEXTURES.TFC'):
             self.assertEqual(self.scan(name, mips), ('Game/Cooked/' + name, {}, set(), {}))
         self.assertEqual(self.scan('Startup.xxx', mips)[3][0], 'unreadable')   # a package like that still is one
+
+    def test_lz4_records_in_a_package_compressed_whole(self):
+        """Outlast: each record is an LZ4 block of its own, and Engine.xxx, OLGame.xxx and Startup.xxx are one chunk of 0x80000-byte blocks from their first byte; the split found no shader"""
+        def rec(seed, extra=3):
+            code, ctl = shader(seed); ctl = bytearray(ctl[:0x848]); struct.pack_into('<I', ctl, 0x20, 0x848)
+            return bytes(ctl), code, struct.pack('<4H', len(code), len(ctl), 1, extra) + bytes(2 * extra) + lz4.block.compress(code + bytes(ctl), store_size=False)
+        recs = [rec(i, i) for i in range(3)]
+        body = shader_split.UE3_TAG + struct.pack('<HH', 864, 0) + b'names' + b''.join(struct.pack('<I', len(r)) + r for _, _, r in recs) + b'\x48\x08' * 20
+        want = {shader_split.skey(ctl, code) for ctl, code, _ in recs}
+        for data in (lz4_chunk(body, 0x80000) + bytes(0x4000), package(body, compress=zlib.compress)[0]):
+            _, keys, _, extra = self.scan('Startup.xxx', data)
+            self.assertEqual((set(keys), extra), (want, {}))
+        broken = bytearray(body); broken[body.index(recs[1][2]) + 2 * 1 + 8] ^= 0xff   # a record that does not decode is left out, the others stay
+        self.assertEqual(set(self.scan('Startup.xxx', lz4_chunk(bytes(broken), 0x80000))[1]), want - {shader_split.skey(*recs[1][:2])})
 
     def test_package_of_compact_records(self):
         """Batman: Arkham City 1.0.2: packages whose records store no control section; the split found no shader in the whole game"""

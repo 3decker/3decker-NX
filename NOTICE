@@ -121,6 +121,9 @@ The shader split's reader of Unreal Engine 3 records without a stored control se
 its test cases after nxnative (https://github.com/seedds/nxnative, commit d8470df7) by seedds, under the MIT notice preserved below (Copyright (c)
 2026 seedds), and the texture file caches it leaves unread after Polar (https://github.com/hidayat077/Polar, commit 34b4d85), under its MIT notice
 
+The same reader's records compressed one by one with LZ4 (dm/gfx/tools/ssr_ue3.py lz4_shaders, shader_split.py ue3_chunk; Outlast) from Polar
+(https://github.com/hidayat077/Polar, commit 34b4d85) by hidayat077, under the MIT notice preserved below
+
 The readers of Firaxis's CIVBSF libraries (dm/gfx/tools/ssr_civbsf.py) and Hello Games' HGPAK archives (ssr_hgpak.py) with their test cases
 after Polar (https://github.com/hidayat077/Polar, commit 6853f41cb3a1; the first one itself after seedds/nxnative), and the Switch 2 split's
 reader of bare movie networks (s2/dm/gfx/tools/shader_split.py roulibr_table) after nxnative (https://github.com/seedds/nxnative), under the

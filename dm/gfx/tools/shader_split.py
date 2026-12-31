@@ -3715,7 +3715,12 @@ def trinity_shaders(path, rel, packs, out):
     return ('unreadable', first, lost) if lost else None
 
 UE3_TAG = bytes.fromhex('c1832a9e')   # an Unreal package's tag; Unreal Engine 3 has a positive file version after it (u16, Batman: Arkham Knight 0x360), or a whole-file chunk block size (0x10000/0x20000/0x40000, BioShock Infinite Startup.xxx); Unreal Engine 4 has a negative legacy version (i32)
-def ue3_package(head): return head[:4] == UE3_TAG and len(head) >= 8 and (0 < struct.unpack_from('<H', head, 4)[0] < 0x8000 or struct.unpack_from('<I', head, 4)[0] in (0x10000, 0x20000, 0x40000))
+def ue3_package(head): return head[:4] == UE3_TAG and len(head) >= 8 and (0 < struct.unpack_from('<H', head, 4)[0] < 0x8000 or struct.unpack_from('<I', head, 4)[0] in (0x10000, 0x20000, 0x40000) or ue3_chunk(head, False))
+def ue3_chunk(d, full=True):
+    """3DECKER-NX: whether d starts with a compressed chunk: the tag, a power-of-two block size (4 KB to 4 MB; Outlast's is 0x80000) and the chunk's two sizes, inside d (full). After Polar"""
+    if len(d) < 16 or d[:4] != UE3_TAG: return False
+    bs, cs, us = struct.unpack_from('<III', d, 4)
+    return 0x1000 <= bs <= 0x400000 and not bs & (bs - 1) and cs > 0 and 0 < us < 0x40000000 and (not full or 16 + 8 * ((us + bs - 1) // bs) + cs <= len(d))
 
 def _ue3_block_decode(blk, u):
     """Decode one UE3 compressed chunk block (zlib, LZ4 block as in BioShock Infinite, else Oodle)."""
@@ -3735,7 +3740,7 @@ def ue3_body(d, label):
     compressed and raw size} and the blocks (Batman: Arkham Knight: blocks of 0x20000 bytes, Oodle Mermaid, 8C 0A; BioShock Infinite: LZ4 blocks, including whole-file compressed packages
     whose first chunk sits at offset 0 and 32 KB zero-padded tails; a block stored whole has its two sizes equal). Zlib and LZ4 blocks are decoded here,
     the others go to the game's own decoder (oodle). A package without chunks is returned as it is"""
-    whole = len(d) >= 16 and d[:4] == UE3_TAG and struct.unpack_from('<I', d, 4)[0] in (0x10000, 0x20000, 0x40000)
+    whole = len(d) >= 16 and d[:4] == UE3_TAG and (struct.unpack_from('<I', d, 4)[0] in (0x10000, 0x20000, 0x40000) or ue3_chunk(d))
     i = 0 if whole else d.find(UE3_TAG, 4)
     if i < 0: return d
     out = [] if whole else [d[:i]]

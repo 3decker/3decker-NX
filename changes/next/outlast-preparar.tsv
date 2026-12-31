@@ -1,0 +1,10 @@
+games	01008D4007A1E000 0100DE70085E8000
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	6137 5463 5460 4750 5611
+es	La preparación se paraba porque la app no sabía leer los gráficos de este juego. Ahora sabe leerlos. No lo hemos probado en un teléfono y puede quedar otro fallo después.
+pt	A preparação parava porque o app não sabia ler os gráficos deste jogo. Agora ele sabe. Ainda não testamos em um celular e pode haver outra falha depois.
+en	Preparing stopped because the app could not read this game's graphics. Now it can. Not tested on a phone, and another fault may follow.
+source	test_ue3_cache.py; Polar 34b4d85

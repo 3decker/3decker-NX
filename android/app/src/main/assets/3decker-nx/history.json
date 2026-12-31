@@ -5682,6 +5682,33 @@
    }
   },
   {
+   "id": "2.1.3-outlast-preparar",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "01008D4007A1E000",
+    "0100DE70085E8000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación se paraba porque la app no sabía leer los gráficos de este juego. Ahora sabe leerlos. No lo hemos probado en un teléfono y puede quedar otro fallo después.",
+    "pt": "A preparação parava porque o app não sabia ler os gráficos deste jogo. Agora ele sabe. Ainda não testamos em um celular e pode haver outra falha depois.",
+    "en": "Preparing stopped because the app could not read this game's graphics. Now it can. Not tested on a phone, and another fault may follow."
+   },
+   "area": "app",
+   "reports": [
+    6137,
+    5463,
+    5460,
+    4750,
+    5611
+   ]
+  },
+  {
    "id": "2.1.3-motogp-24-no-arrancaba",
    "version": "2.1.3",
    "date": "-",

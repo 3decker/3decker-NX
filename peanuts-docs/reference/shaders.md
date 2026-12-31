@@ -857,6 +857,13 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Reader:** `ssr_ue3.py` `compact_shaders`, after seedds/nxnative, asked only of a body with no other record and no control section. nxnative compared its records with those the two games make at run time; here only the tests in `dm/gfx/tests/test_ue3_cache.py` have run.
 - **Texture caches:** a `.tfc` starts with a chunk, as a package compressed whole does, and has padding between its mips. It holds no shader and is not read.
 
+### Unreal Engine 3 records compressed one by one
+
+- **Symptom:** the split of an SDK 4 Unreal Engine 3 game reads its packages and finds no shader, or stops on a package that starts with a chunk of 0x80000-byte blocks.
+- **How it is stored:** u32 array length, then {u16 code length, u16 control length (0x848), u16 flags, u16 extra count}, 2 bytes for each extra and one LZ4 block that decodes to the code area followed by the control section.
+- **Reader:** `ssr_ue3.py` `lz4_shaders`, from Polar; `shader_split.py` `ue3_chunk` takes a package compressed whole with any power-of-two block size from 4 KB to 4 MB. `dm/gfx/tests/test_ue3_cache.py` covers both.
+- **Found on:** [Outlast](../../dm/games/01008D4007A1E000/README.md) and [Outlast 2](../../dm/games/0100DE70085E8000/README.md), whose tables were made with this reader in Polar.
+
 ### The NDSR pack's record start
 
 - **Symptom:** `draw skipped: no render pipeline (vertex - fragment -)` in a game's final passes; shaders "not in the shader map", all from `agl_ndsr.pck`. A short synthetic pack found by fuzzing raised `struct.error: iterative unpacking requires a buffer of a multiple of 16 bytes` while choosing the record start.

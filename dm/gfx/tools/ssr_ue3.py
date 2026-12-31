@@ -23,7 +23,8 @@ def scan(ss, path, rel, head, args, found, trees):
     elif d[:4] == ss.UE3_TAG and (w := wide_body(ss, d, '/' + rel)) is not None: found += wide_shaders(ss, w, '/' + rel)
     else:
         body = ss.ue3_body(d, '/' + rel) if d[:4] == ss.UE3_TAG else d
-        found += ss.ue3_shaders(body, '/' + rel) or compact_shaders(ss, body, '/' + rel)
+        got = ss.ue3_shaders(body, '/' + rel) + lz4_shaders(ss, body, '/' + rel)
+        found += got or compact_shaders(ss, body, '/' + rel)
     return rel, ss.uniq_keys(found), ss.var_pairs(found), trees
 
 
@@ -235,4 +236,29 @@ def compact_shaders(ss, d, label):
             if st != 'vs' or ss.sph_stage(code[mod1_off - COMPACT_HDR_LEN:mod1_off + 4]) != 'vs': continue
         out.append((f'{label}#UE3@{p:x}', st, ctl, code))
         end = mo + ml
+    return out
+
+
+# 3DECKER-NX: Outlast and Outlast 2 (Red Barrels, SDK 4), from hidayat077/Polar's shader_split.py (ue3_shaders, commit 34b4d85, MIT, see NOTICE)
+LZ4_CTL_RE = re.compile(rb'[\x48\x50\x80\x8c]\x08')   # u16 control length 0x848 / 0x850 / 0x880 / 0x88c inside a record's header
+
+
+def lz4_shaders(ss, d, label):
+    """Records compressed one by one: u32 array length, then in it {u16 code length, u16 control length, u16 flags, u16 extra count}, 2 * extra count bytes and an LZ4 block of the code area
+    followed by the control section. Only a block that decodes to exactly those two, with their magics and a matching code length, is one"""
+    import lz4.block
+    out, end, size = [], 0, len(d)
+    for m in LZ4_CTL_RE.finditer(d):
+        off = m.start() - 2
+        if off < end or off < 4 or off + 8 > size: continue
+        array, nk, nc, _, extra = struct.unpack_from('<I4H', d, off - 4)
+        head = 8 + 2 * extra
+        if not 0x80 <= nk <= 0xf800 or extra >= 512 or not head < array < 0x10000 or off + array > size: continue
+        try: raw = lz4.block.decompress(d[off + head:off + array], uncompressed_size=nk + nc)
+        except lz4.block.LZ4BlockError: continue
+        code, ctl = raw[:nk], raw[nk:]
+        if len(raw) != nk + nc or code[:4] not in (ss.GFX_MAGIC, ss.CS_MAGIC) or ctl[:4] != ss.CTL_MAGIC: continue
+        st = 'cs' if code[:4] == ss.CS_MAGIC else ss.sph_stage(code)
+        if not st or ss.check(label, st, ctl, code): continue
+        out.append((f'{label}#UE3@{off:x}', st, ctl, code)); end = off + array
     return out
