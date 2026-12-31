@@ -84,6 +84,9 @@ int main(void) {
     CHECK(!vkpg_import_slots(7, 6144, 2048, 32765, 65530, 0) &&
           !vkpg_import_slots(7, 2047, 2048, 0, 65530, 0) &&
           !vkpg_import_slots(7, 6144, 2048, -1, 0, 0), "yield before exhausting memory or maps");
+    CHECK(vkpg_import_reserve(11265) == 2048 && vkpg_import_reserve(15000) == 2048 && vkpg_import_reserve(10240) == 2048 && vkpg_import_reserve(0) == 2048, "12 GB or more, or not known: 2 GiB stay free");
+    CHECK(vkpg_import_reserve(7393) == 1478 && vkpg_import_reserve(5500) == 1100 && vkpg_import_reserve(3620) == 768, "a smaller phone: a fifth, 768 MiB at least");
+    CHECK(vkpg_import_slots(7, 1900, vkpg_import_reserve(7393), 3000, 65530, 0) == 1 && !vkpg_import_slots(7, 1400, vkpg_import_reserve(7393), 3000, 65530, 0), "8 GB with 1.9 GB free: one compile at a time; with 1.4: none");
     // Speculative compiles hold from half the memory maps' limit (the frame's never: the caller does not ask); unknown counts hold nothing
     CHECK(vkpg_spec_ok(11645, 65530, 50) && vkpg_spec_ok(32764, 65530, 50), "speculative compiles start under half of the limit (a compile adds up to 28,000 maps: 43 %%)");
     CHECK(!vkpg_spec_ok(32765, 65530, 50) && !vkpg_spec_ok(57807, 65530, 50) && !vkpg_spec_ok(66276, 65530, 50) && !vkpg_spec_ok(11645, 65530, 10), "and not from half of it on (#338 ran prewarm on at 57,807 and 64,529)");

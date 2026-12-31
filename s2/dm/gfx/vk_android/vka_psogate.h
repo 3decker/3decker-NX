@@ -43,6 +43,12 @@ static inline int vkpg_slots(uint64_t avail_mb, long maps, long maps_max, int ca
 // Headless import can yield at the reserve, unlike a draw. Keep compilers with a history
 // of device loss or map exhaustion at serial compiles at once (DM_VK_IMPORT_SLOTS, 1; 0: another driver). Elsewhere, start cutting back at a quarter
 // of the map limit and stop before half, even when Android reports ample free RAM.
+// The memory an import leaves free (after asterwake 0e10ecc4): a fifth of the phone's, 2 GiB at most and 768 MiB at least. With 2 GiB for all, a phone of 8 GB or less stopped before
+// its first compile at every try. total_mb 0: not known. Under 2 GiB vkpg_slots lets one compile run at a time
+static inline int vkpg_import_reserve(uint64_t total_mb) {
+    if (!total_mb || total_mb / 5 >= VKPG_MEM_FREE_MB) return VKPG_MEM_FREE_MB;
+    return total_mb / 5 < 768 ? 768 : (int)(total_mb / 5);
+}
 static inline int vkpg_import_slots(int limit, uint64_t mb, int reserve, int maps, int max, int serial) {
     if (limit <= 0 || !mb || (reserve > 0 && mb < (uint64_t)reserve) || maps < 0 || max <= 0 || maps >= max / 2) return 0;
     if (serial > 0 && limit > serial) limit = serial;

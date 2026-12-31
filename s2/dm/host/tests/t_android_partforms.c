@@ -65,7 +65,8 @@ static int mock_pick(vka_shader *const *sh, const vka_layout *lay, const vka_gke
 #include <stdatomic.h>
 #include "gfx/vk_android/vka_partshdr.h"
 #include "gfx/vk_android/vka_cachefile.h"
-enum { VKPB_MAX = 256, VKPG_CAP_MAX = 8, TYPED_PASS, TYPED_PLAY, VK_SUCCESS = 0,
+#include "gfx/vk_android/vka_psogate.h"
+enum { VKPB_MAX = 256, TYPED_PASS, TYPED_PLAY, VK_SUCCESS = 0,
        VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO, PART_CACHED, PART_STORE, A_COMBINED };
 enum { LATE_TIME, LATE_ABSENT, LATE_OTHER, LATE_PROBE, LATE_N };
 typedef uint64_t VkShaderModule, VkPipeline, *VkPipelineCache;
@@ -97,6 +98,7 @@ static void quiet(const char *fmt, ...) { (void)fmt; }
 #define vka_load_sink_on() 0
 #define plat_maps_count(max) 0
 #define mem_avail_mb() 0
+#define vka_mem_total() 0
 #define vka_shader_lib_path() "./lib"
 #define now_ns() 0ull
 #define pre_layout_on() 1

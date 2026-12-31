@@ -1,0 +1,9 @@
+games	*switch2
+area	app
+kind	arreglo
+status	en prueba
+tier	gama baja, gama media
+es	La preparación de los gráficos ya puede avanzar en teléfonos de 8 GB de RAM o menos. Antes pedía 2 GB libres en cualquier teléfono y ahí podía detenerse sin empezar. En prueba.
+pt	A preparação dos gráficos agora pode avançar em celulares com 8 GB de RAM ou menos. Antes ela pedia 2 GB livres em qualquer celular e ali podia parar sem começar. Em teste.
+en	Preparing the graphics can now continue on phones with 8 GB of RAM or less. It used to ask for 2 GB free on every phone, and there it could stop before it began. Being tested.
+source	asterwake 0e10ecc4; vkpg_import_reserve; test_vka_import_reserve.py

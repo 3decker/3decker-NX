@@ -2809,7 +2809,7 @@ int vka_pso_prep_slots(int limit) {
         serial = VKA_ENV("DM_VK_IMPORT_SLOTS", 0);
         if (serial < 1) serial = !VKA_ENV("DM_VK_CS_PARALLEL", V.driver_id == VK_DRIVER_ID_MESA_TURNIP);
     }
-    return vkpg_import_slots(limit, mem_avail_mb(), VKA_ENV("DM_VK_PREWARM_MEM_MB", 2048), maps, max, serial);
+    return vkpg_import_slots(limit, mem_avail_mb(), VKA_ENV("DM_VK_PREWARM_MEM_MB", vkpg_import_reserve(vka_mem_total() >> 20)), maps, max, serial);
 }
 static _Atomic uint64_t g_pw_memwait_ns, g_pw_heavywait_ns;
 // A record of a run that drew mesh draws through compute (vka_memu.c): a compute form or a vertex shader of a task / mesh shader, whose keys are no library keys
