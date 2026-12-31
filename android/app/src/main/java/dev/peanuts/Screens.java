@@ -182,6 +182,13 @@ public final class Screens {
         catch (ReflectiveOperationException | RuntimeException | LinkageError e) { return false; }
     }
 
+    /** 3DECKER-NX, the test app only, as testLower: with debug.tdx.cablescreen at 1 a simulated display counts as one on a cable (a Retroid's dock with a TV of a false size) */
+    private static boolean testCable() {
+        if (!dev.nxnative.android.BuildConfig.NX_TEST) return false;
+        try { return "1".equals(Class.forName("android.os.SystemProperties").getMethod("get", String.class, String.class).invoke(null, "debug.tdx.cablescreen", "")); }
+        catch (ReflectiveOperationException | RuntimeException | LinkageError e) { return false; }
+    }
+
     /** How long the second screen waits before it rests (IdleGuard): {still page, moving page} in ms. The test app takes seconds from debug.tdx.rest ("10": 10 s and 30 s) */
     public static long[] restTimes() {
         if (dev.nxnative.android.BuildConfig.NX_TEST) {
@@ -205,7 +212,7 @@ public final class Screens {
             if (!typeLooked) { typeLooked = true; getType = Display.class.getMethod("getType"); }
             if (getType != null) {
                 int t = (Integer) getType.invoke(d);
-                return t >= ScreenRole.INTERNAL && t <= ScreenRole.VIRTUAL ? t : ScreenRole.UNKNOWN;
+                return t >= ScreenRole.INTERNAL && t <= ScreenRole.VIRTUAL ? ScreenRole.cabled(t, testCable()) : ScreenRole.UNKNOWN;
             }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             if (getType != null) Log.w(Companion.TAG, "display type not readable: " + e);

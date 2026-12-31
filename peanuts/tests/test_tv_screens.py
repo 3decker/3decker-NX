@@ -170,6 +170,11 @@ class CableTv(unittest.TestCase):
         self.assertIn('getBoolean("tdx_cable_tv", false)', prefs)
         self.assertIn('putBoolean("tdx_cable_tv", on).commit()', prefs, "the game's process reads it at its start")
 
+    def test_the_simulated_cable_is_the_test_apps_only(self):
+        src = read('dev/peanuts/Screens.java')
+        cable = src[src.index('private static boolean testCable()'):]
+        self.assertTrue(cable.split('\n')[1].strip().startswith('if (!dev.nxnative.android.BuildConfig.NX_TEST) return false;'))
+
     def test_the_row_stays_while_it_is_on(self):
         # on, the screen is no second screen any more: the row must not go with it, or it could not be turned off
         self.assertIn('return PeanutsPrefs.cableTv(c) || clipOn(c);', read('dev/peanuts/Screens.java'))

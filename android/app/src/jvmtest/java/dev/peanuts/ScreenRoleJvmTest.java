@@ -83,6 +83,9 @@ public final class ScreenRoleJvmTest {
         check(ScreenRole.said(D, ScreenRole.EXTERNAL, true), T, "the player says it is a TV");
         check(ScreenRole.said(D, ScreenRole.EXTERNAL, false), D, "not said: a clip-on screen stays one");
         check(ScreenRole.said(D, ScreenRole.INTERNAL, true), D, "the Thor's Screen-2 stays the device's");
+        check(ScreenRole.of(ScreenRole.cabled(ScreenRole.OVERLAY, true), false, false, 5.5, false, false), D, "the test app's cable switch: a simulated display as that TV");
+        check(ScreenRole.cabled(ScreenRole.OVERLAY, false), ScreenRole.OVERLAY, "without the switch: simulated");
+        check(ScreenRole.cabled(ScreenRole.INTERNAL, true), ScreenRole.INTERNAL, "a built-in screen stays built in");
         check(ScreenRole.said(N, ScreenRole.EXTERNAL, true), N, "a private display stays left alone");
         // Sizes
         near(ScreenRole.inches(1920, 1080, 40, 40), 55.07, "1080p at 40 dpi");

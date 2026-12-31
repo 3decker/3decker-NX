@@ -156,6 +156,7 @@ import android.content.Context;
 public class PeanutsPrefs {
     public static boolean swap;
     public static boolean swapScreens(Context c) { return swap; }
+    public static boolean cableTv(Context c) { return false; }
     public static boolean tv;
     public static boolean tvPlay(Context c) { return tv; }
     public static boolean tvCompanion(Context c) { return false; }
