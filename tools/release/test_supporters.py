@@ -37,6 +37,9 @@ class Supporters(unittest.TestCase):
         self.assertEqual(S.wrong(self.root), [])
         return self.text(S.README).split(S.BEGIN + '\n')[1].split(S.END)[0]
 
+    def shown(self, part):
+        return part.rsplit('<p align="center">\n', 1)[1].split('\n</p>')[0]
+
     def test_the_repository_says_one_thing(self):
         self.assertEqual(S.wrong(S.ROOT), [])
         self.assertFalse([n for n in S.names(S.ROOT) if re.search('(?i)example', n)], 'no made-up name is published')
@@ -54,9 +57,9 @@ class Supporters(unittest.TestCase):
         empty = self.put([])
         for people in (SIXTY[:1], SIXTY):
             part = self.put(people)
-            self.assertEqual(part.count('### Supporters'), 1)
+            self.assertEqual(part.count('<h3 align="center">Supporters</h3>'), 1)
             self.assertIn('Donating is voluntary and unlocks no extra features', part)
-            shown = re.search(r'<p>\n(.*)\n</p>', part, re.S)[1]
+            shown = self.shown(part)
             self.assertEqual([html.unescape(x) for x in shown.split(' &middot;\n')], people)
             self.assertEqual(self.text(S.ASSET).splitlines(), people)
         self.assertEqual(self.put([]), empty)
@@ -67,11 +70,13 @@ class Supporters(unittest.TestCase):
         part = self.put(SIXTY)
         self.assertEqual(self.text(S.README), before + S.BEGIN + '\n' + part + S.END + after)
         self.assertNotIn('igawa6', part)
-        about, peanuts = was.index('## About this fork'), was.index('<h1 align="center">Peanuts Native</h1>')
-        self.assertTrue(about < was.index(S.BEGIN) < peanuts < was.index('https://ko-fi.com/igawa6'), "in 3decker's part, away from igawa6's Ko-fi")
+        self.assertEqual(was.count(S.BEGIN), 1)
+        self.assertEqual(was.split(kofi.END)[1].split(S.BEGIN)[0].strip(), '', "right under 3decker's Ko-fi button and its note")
+        self.assertTrue(was.index(S.BEGIN) < was.index("## What's new") < was.index('https://ko-fi.com/igawa6'), "at the top, away from igawa6's Ko-fi")
+        self.assertIn('''>3decker's Ko-fi</a>''', part)
 
     def test_names_are_text(self):
-        shown = re.search(r'<p>\n(.*)\n</p>', self.put(ODD), re.S)[1]
+        shown = self.shown(self.put(ODD))
         self.assertNotRegex(re.sub(r'&(?:#\d+|middot);', '', shown), r'[<>*_`\[\]()#|~&]')
         self.assertEqual([html.unescape(x).strip('\u2068\u2069') for x in shown.split(' &middot;\n')], ODD)
         self.assertEqual(self.text(S.ASSET).splitlines(), ODD)

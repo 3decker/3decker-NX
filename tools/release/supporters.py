@@ -3,7 +3,7 @@
   python -I tools/release/supporters.py write   writes the two places from docs/supporters.txt (add or delete a line there first)
   python -I tools/release/supporters.py check   the two places say what docs/supporters.txt says (exit code 1 if not)
 
-The places: README.md between its supporters marks, and the app's asset 3decker-nx/supporters.txt (Settings > About > Licenses). Without names README.md has no section and
+The places: README.md between its supporters marks (near the top, under 3decker's Ko-fi button), and the app's asset 3decker-nx/supporters.txt (Settings > About > Licenses). Without names README.md has no section and
 the asset is empty, so the app has no card. A name is plain text: what would be a link, an e-mail, an amount of money or invisible is refused, and in README.md
 every sign that Markdown or HTML could read is written as a character reference.
 """
@@ -67,12 +67,14 @@ def plain(name):
 def block(people, user):
     if not people:
         return ''
-    where = 'Ko-fi' if user == kofi.UNSET else f'[3decker\'s Ko-fi](https://ko-fi.com/{user})'
-    return f'''### Supporters
+    where = 'Ko-fi' if user == kofi.UNSET else f'<a href="https://ko-fi.com/{user}">3decker\'s Ko-fi</a>'
+    return f'''<h3 align="center">Supporters</h3>
 
-Thank you to the people who support 3decker-NX on {where} and chose to appear here. Donating is voluntary and unlocks no extra features: the app is the same for everyone.
+<p align="center">
+  Thank you to the people who support 3decker-NX on {where} and chose to appear here. Donating is voluntary and unlocks no extra features.
+</p>
 
-<p>
+<p align="center">
 {' &middot;{0}'.format(chr(10)).join(plain(p) for p in people)}
 </p>
 
