@@ -251,6 +251,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [SHINOBI: Art of Vengeance](04008D30269A4000/README.md) | `04008D30269A4000` | 1.0.0 (Switch 2; from nxnative, untested here) | 20.5.14 (Ounce) | Unity 6000.0.56f2 (IL2CPP), Wwise | NVN2 |
 | [Yakuza Kiwami 2](04007D1024268000/README.md) | `04007D1024268000` | 2.13 (Switch 2; from nxnative, untested here) | 20.5.14 (Ounce) | Dragon Engine, NVN2, CRIWARE, DLSS | NVN2 |
 | [Virtua Fighter 5 R.E.V.O. World Stage](0400322024480000/README.md) | `0400322024480000` | 1.12 (Switch 2; from nxnative, untested here) | 20.5.14 (Ounce) | Dragon Engine, NVN2, CRIWARE, DLSS | NVN2 |
+| [Clubhouse Games: 51 Worldwide Classics](040047700D540000/README.md) | `040047700D540000` | 2.0.1 (Switch 2; from nxnative, untested here) | 20.5.3 (Ounce) | NintendoWare Bezel Engine 1.44.0, NVN2 | NVN2 |
 
 ## Keys
 

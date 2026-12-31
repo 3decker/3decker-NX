@@ -1,0 +1,9 @@
+games	040047700D540000
+area	consolas
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ya se puede preparar desde la app, con la versión base 2.0.1, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Sus autores lo probaron en una Mac; en Android nadie lo ha probado. Tiene unos 171.000 sombreadores, así que prepararlo podría tardar muchísimo, y falta un arreglo que sus autores necesitaron para algunas luces (no sabemos si Android lo necesita): podrían verse mal o detener el juego.
+pt	Já pode ser preparado pelo app, com a versão base 2.0.1, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Os autores testaram em um Mac; no Android ninguém testou. Tem cerca de 171.000 shaders, então prepará-lo pode demorar muito, e falta uma correção que os autores precisaram para algumas luzes (não sabemos se o Android precisa): podem aparecer erradas ou parar o jogo.
+en	It can now be prepared in the app, with the base version 2.0.1, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». Its authors tried it on a Mac; nobody has tried it on Android. It has about 171,000 shaders, so preparing it could take very long, and one fix its authors needed for some lights is not here (we do not know whether Android needs it): they might look wrong or stop the game.
+source	seedds/nxnative 8e3e5c11 (MIT)

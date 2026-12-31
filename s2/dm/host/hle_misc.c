@@ -268,6 +268,8 @@ HLE_FORCE("_ZN2nn10streamplay18GetGuestJcmsStatesEPNS0_14GuestJcmsStateEiRKNS0_1
 HLE_FORCE("_ZN2nn4chat10InitializeEv", "GameChat (chat:u): ready, no chat", void, h_chat_Init, void) {}
 HLE_FORCE("_ZN2nn4chat10IsChattingEv", "GameChat: not chatting", unsigned, h_chat_IsChatting, void) { return 0; }
 HLE_FORCE("_ZN2nn4chat20SetScreenSharingModeENS0_17ScreenSharingModeE", "GameChat screen sharing mode: no chat to share with", void, h_chat_ShareMode, int mode) { (void)mode; }
+// 3DECKER-NX: after nxnative (seedds, MIT): Clubhouse Games clears its list of members not to share the screen with when golf is left (sdk+0x634618 read a null service object)
+HLE_FORCE("_ZN2nn4chat30ClearScreenSharingDisallowListEv", "GameChat members not to share the screen with, cleared (no chat)", void, h_chat_ClearDisallow, void) {}
 // Mario Kart World 1.8.0 also attaches the room-info change event at boot (the SDK reads the service object Initialize would have made: a null read at sdk+0x6bc148) and sets its
 // sharing key: no room ever changes (the event is bound, never signalled), and a key has nobody to share with (0: success, for a void or a Result return alike)
 HLE_FORCE("_ZN2nn4chat28AttachToRoomInfoChangedEventEPNS_2os11SystemEventE", "GameChat room info change event: bound, never signalled (no chat)", uint32_t, h_chat_RoomEv, void *ev) { hle_bind_system_event(ev, 0); return RES_OK; }

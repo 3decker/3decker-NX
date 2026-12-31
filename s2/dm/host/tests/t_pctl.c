@@ -80,6 +80,9 @@ int main(void) {
         CHECK(h_chat_LocalCamMode(mode) == RES_OK && mode[0] == 0 && mode[1] == 0xa5, "the camera mode is one byte");
         CHECK(h_chat_GetZoom() == 1.0f && h_chat_SetZoom(2.5f) == RES_OK && h_chat_GetZoom() == 2.5f, "the zoom is kept");
         CHECK(h_chat_ReadAudio(&got, NULL, 0, NULL) == RES_OK && got == 0, "no member's audio");
+        void (*clear)(void) = hook("_ZN2nn4chat30ClearScreenSharingDisallowListEv");
+        CHECK(clear, "the screen sharing disallow list takeover");
+        if (clear) clear();
     }
     {   // The shop accessor offline: Initialize succeeds, a request fails, a response is complete and empty
         uint8_t acc[0x40]; size_t n = 7;

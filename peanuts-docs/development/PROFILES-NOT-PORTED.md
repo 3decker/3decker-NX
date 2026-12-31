@@ -457,7 +457,14 @@ Judged from each profile's own notes and a search of the tools and host here; no
 
 - RAIDEN FIGHTERS REMIX COLLECTION (`0100C0B022B4E000`): its 5,948 shaders are compressed GLSL sources inside `main`, taken out by nxnative's `dxlib_shaders.py` and compiled
   by the game's GLSLC in a serve mode. Neither is here, and compiling while it starts cannot list that many.
-- Clubhouse Games: 51 Worldwide Classics (`040047700D540000`, Switch 2, nxnative pull request #4743): its author's run crashed leaving golf until the host answered
-  `nn::chat::ClearScreenSharingDisallowList`, which the Switch 2 host here does not. The author also needed two changes to the shader chain (for Metal; whether Android needs any is not known).
 - Asphalt 9: Legends (`01007B000C834000`, nxnative pull request #4749): offline play needs its `patches.py` (code that rows cannot say) when the save has no current `gamedb.bin`,
   and its author's OpenGL blending and ASTC changes are not here.
+
+## Brought on 2026-12-31 without the shader chain changes
+
+- Clubhouse Games (`040047700D540000`, Switch 2): the profile and `nn::chat::ClearScreenSharingDisallowList` are here; nxnative's two shader chain fixes are not.
+  - A vertex shader that never finished compiling in Metal's front end: a Metal compiler problem, not brought.
+  - 80 pixel shaders (spot, box, point and directional lights among them) hold NVN2's fragment shader interlock inline, waiting on a driver counter at `c[0][0x650]`. The fix there
+    (`AmpereInterlock.cs`) orders them with Metal's raster order groups, and a search found nothing here that fills the counter the shader waits on, so Android may need its own form:
+    wrong lights or a GPU hang (not checked, no game files). It needs the decoder to note `SR_ORDERING_TICKET`, the pass in `s2`'s translator (Vulkan has
+    `VK_EXT_fragment_shader_interlock`, not on every GPU), a rebuilt translator and the full chain procedure with a byte comparison; every Switch 2 game would translate again.

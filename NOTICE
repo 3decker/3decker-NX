@@ -121,6 +121,8 @@ reader of bare movie networks (s2/dm/gfx/tools/shader_split.py roulibr_table) af
 MIT notice preserved below (Copyright (c) 2026 seedds)
   The Switch 2 split's reader of Ryu Ga Gotoku's PARC archives and SLLZ shader files (s2/dm/gfx/tools/parc.py, shader_split.py parc_shaders; for 04007D1024268000 and 0400322024480000, whose profiles are from there too) and its
   test cases after nxnative (https://github.com/seedds/nxnative, commit 2b815c3) by seedds, under the MIT notice preserved below (Copyright (c) 2026 seedds)
+  Clubhouse Games' profile (s2/dm/games/040047700D540000, pull request #4743) and nn::chat::ClearScreenSharingDisallowList (s2/dm/host/hle_misc.c and its test) after
+  nxnative (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
 The Joy-Con IR camera's service and the shared memory it hands out (dm/host/hle_irs.c, hle_svc.c shmem_map), the reader of L.A. Noire's
 shader archive (dm/gfx/tools/ssr_noire.py) and its test cases after nxnative (https://github.com/seedds/nxnative), under the MIT notice
