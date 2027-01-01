@@ -1117,6 +1117,7 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
     const nvn_texdesc *d = &t->d;
     if (d->target == NVN_TEXTURE_TARGET_BUFFER) { VRED_ONCE("texture buffers are not images yet (first: serial %llu)", (unsigned long long)t->serial); return NULL; }
     vka_img *im = calloc(1, sizeof *im);
+    if (!im) { if (why) *why = 2; return NULL; }
     im->serial = t->serial; im->mem = t->mem; im->d = *d; im->L = t->L; im->f = *f; im->refs = 1;
     im->last_frame = vka_frame();
     img_used(im);
@@ -2082,13 +2083,16 @@ const char *vka_tex_index_read(uint64_t addr, size_t n, void *out) {
 // Storage the guest has not mapped (all or part of it): its content as zeros, in a copy (NULL: all mapped). A memory pool is placed memory only once the GPU gets an address
 // in it (vka_mem.c mtl_pool_need); before, placing mapped the whole pool read-write, and Mario Kart World 1.8.0 uploads a texture of a CPU_NO_ACCESS pool whose pages its
 // SDK has not mapped (SIGSEGV in the deswizzle at 0x4074003000, phone m22)
-static uint8_t *unmapped_content(const tex_t *t) {
-    uint64_t u = dm_guest_unmapped((uintptr_t)t->mem, t->L.size); if (!u) return NULL;
-    uint8_t *c = malloc(t->L.size); if (!c) return NULL;
+// 3DECKER-NX: from asterwake 857f1636 (GPL-3.0): 0 when there is no memory for the copy. That is no leave to read the storage itself: its missing pages end the game
+static int unmapped_content(const tex_t *t, uint8_t **copy) {
+    *copy = NULL;
+    uint64_t u = dm_guest_unmapped((uintptr_t)t->mem, t->L.size); if (!u) return 1;
+    uint8_t *c = malloc(t->L.size);
+    if (!c) { static _Atomic int no; if (atomic_fetch_add(&no, 1) < 8) VRED("texture serial %llu: no memory for a copy of its %llu bytes, which the guest has not mapped whole: not uploaded", (unsigned long long)t->serial, (unsigned long long)t->L.size); return 0; }
     dm_guest_read_mapped(c, (uintptr_t)t->mem, t->L.size);
     static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("texture serial %llu: %llu of its %llu storage pages at %p are not mapped by the guest: read as zeros", (unsigned long long)t->serial,
                                                               (unsigned long long)u, (unsigned long long)((t->L.size + 4095) >> 12), (const void *)t->mem);
-    return c;
+    *copy = c; return 1;
 }
 static uint64_t ft_hash(uintptr_t lo, uintptr_t hi) {
     const uint8_t *p = (const uint8_t *)lo; size_t n = hi - lo, i = 0; uint64_t h = 0x9e3779b97f4a7c15ull ^ n, w;
@@ -2263,7 +2267,7 @@ static void upload_tracked(vka_img *im, const tex_t *t, VkCommandBuffer cb, int 
         img_edges_take(im);
         if (first) atomic_fetch_add_explicit(&g_first_edge_ns, now_ns() - start, memory_order_relaxed);
     }
-    if (!c && !im->vpool) c = unmapped_content(t);
+    if (!c && !im->vpool && !unmapped_content(t, &c)) { img_edges_forget(im); return; }
     if (vka_grid_enabled) grid_source(im, t, c, overlay, first);
     int direct = !c;
     if (c) { tex_t tc = *t; tc.mem = c; upload(im, &tc, cb); free(c); g_gw_over++; } else upload(im, t, cb);
@@ -2274,7 +2278,7 @@ static void upload_tracked(vka_img *im, const tex_t *t, VkCommandBuffer cb, int 
 static int upload_fill(vka_img *im, const tex_t *t, VkCommandBuffer cb) {   // the same without tracking (ST_FILL)
     if (over_skip(im, t)) return 1;   // 3DECKER-NX: the copy being recorded writes all of it
     uint8_t *c = im->vpool ? NULL : gw_content(t->mem, t->L.size, &im->gw_seen);
-    if (!c && !im->vpool) c = unmapped_content(t);
+    if (!c && !im->vpool && !unmapped_content(t, &c)) return 0;
     if (c) { tex_t tc = *t; tc.mem = c; int ok = upload(im, &tc, cb); free(c); g_gw_over++; return ok; }
     return upload(im, t, cb);
 }

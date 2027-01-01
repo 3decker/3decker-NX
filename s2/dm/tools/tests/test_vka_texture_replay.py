@@ -202,7 +202,7 @@ static void *allocate(size_t n) { allocated+=n; return malloc(n); }
         code += "static struct { void (*vkCmdCopyBufferToImage)(VkCommandBuffer,VkBuffer,VkImage,VkImageLayout,int,const VkBufferImageCopy *); } vk;\n"
         code += section("enum { GW_COPY,", "static _Atomic uint64_t g_ub_write_epoch;")
         code += section("static uint8_t *gw_content(", "// A raw store's address")
-        code += section("static uint8_t *unmapped_content(", "static uint64_t ft_hash(")
+        code += section("static int unmapped_content(", "static uint64_t ft_hash(")
         code += section("static uint64_t g_st_up[", "// New images (vka_tex_get:")
         code += section("void mtl_pkg_stats(", "// The CPU wrote the texture's storage:")
         code += section("static int upload_rows_tracked(", "// A dense block-linear 2D texture")
@@ -235,7 +235,7 @@ int main(int argc, char **argv) {
         t.d.flags=NVN_TEXTURE_FLAGS_LINEAR;
         t.L.size=im.L.size=3*page;
         im.h=6; t.d.stride=page/2;
-        uint8_t *ref=unmapped_content(&t);
+        uint8_t *ref; assert(unmapped_content(&t,&ref));
         assert(ref && ref[0]==0x35 && !ref[page] && ref[2*page]==0x79);
         uint64_t total=0, first, again;
         g_reup=3;  // whole or band uploads already recorded
@@ -2441,7 +2441,7 @@ static int mip_restore(vka_img *im, VkCommandBuffer cb) {
     memcpy(gpu,&(float){1.0f},4); im->gw_seen=1; return 1;
 }
 #define grid_source(...) ((void)0)
-#define unmapped_content(t) NULL
+#define unmapped_content(t, copy) 1
 #define g_over_now 0   // 3DECKER-NX: no copy recorded over a new texture
 #define over_skip(im, t) 0
 #define nvn_tex_linear_stride(d, l, fallback) ((d)->stride ? (d)->stride : (fallback))

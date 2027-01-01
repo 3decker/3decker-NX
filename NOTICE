@@ -54,6 +54,7 @@ A Switch 2 game's sound outputs: two opens for the last place, a stream that doe
 The game's sound after a phone call that was on when the player came back (GameActivity.java in both launchers, test_call_focus.py) after asterwake 307ed6d1 (Link-248), GPL-3.0
 Answers of the Switch 2 kernel's address arbiter and CreateEvent (hle_thread.c, t_thread_answers.c, t_thread_close.c) after asterwake 33a4d2a1 and bc1d03df (Link-248), GPL-3.0
 An error for a RomFS image that ends early (s2 hle_fs.c, t_fs.c) after asterwake 6c461ef3 (Link-248), GPL-3.0
+A texture upload without memory for its copy, and its barrier after an upload batch that cannot start again (vka_tex.c, vka_dev.c, test_vka_upload_edges.py) after asterwake 857f1636 and f4b02a39 (Link-248), GPL-3.0
 Prepare's compression level for a Switch 2 game's shaders (s2 PackService.java, test_vk_android_results.py) after asterwake f875e9a2 (Link-248), GPL-3.0: the level only
 The lower screen of Switch 2 games on handhelds other than the AYN Thor (s2 ThorLowerScreen.java, S2Hooks.java, their test) after asterwake #76 (ranger-blue), GPL-3.0
 The Nintendo DS's lower screen on the second display (NdsSecond.java, NdsTwo.java): the idea of melonDS Android (Rafael Caetano), GPL-3.0, no code of it
