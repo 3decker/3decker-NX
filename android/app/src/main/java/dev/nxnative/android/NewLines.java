@@ -411,6 +411,7 @@ final class NewLines {
         "list recorded over: none of the last %llu pieces of command memory, the game's and the host's, covers it",
         "load sink: %llu vertex modules with their memory reads next to their uses (DM_VK_LOAD_SINK=0 leaves them)",
         "lock %#llx not lent: its owner %#x has only yielded, but it is no nn::os::Mutex (state %#x, count %d, owner %#llx) (DM_LOCK_LEND)",
+        "long submissions: %s (the driver takes %.1f ms for each submit)",
         "low bits: %llu modules with integer results made constant (%d in this one; DM_VK_LOW_BITS=0 leaves them)",
         "main %.8s: the profile's ue_malloc row needs the gate on GMalloc's store and main has none: the allocator has no vtable",
         "main guest thread QoS %#x (priority %d, core %d)",
