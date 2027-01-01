@@ -135,7 +135,21 @@ final class OtherGames {
             Collections.sort(one, (a, b) -> a.name.compareToIgnoreCase(b.name));
             sorted.addAll(one);
         }
+        tidyCovers(c, ext, sorted, unread);
         return sorted;
+    }
+
+    /**
+     * 3DECKER-NX (issue #123): the player's own covers of games that are on no list any more go (OwnCover.tidy). At once when the console's folders were read whole;
+     * after a while when that is not known: a folder inside that did not read, or a list its emulator keeps (Wii U, 3DS, GameCube without Dolphin's settings), which
+     * can be empty for a moment. Never for a console whose folder could not be read: its card may be out
+     */
+    private static void tidyCovers(Context c, File ext, List<Game> games, java.util.Set<String> unread) {
+        java.util.Set<String> keys = new java.util.HashSet<>();
+        for (Game g : games) keys.add(ShortcutKeys.otherKey(g.console, g.path));
+        OwnCover.tidy(c.getFilesDir(), keys, k -> !AllGamesActivity.has(k) || unread.contains(k),
+                k -> !WIIU.equals(k) && !N3DS.equals(k) && !unread.contains(k + PARTLY) && (!GC.equals(k) || ext != null && new File(ext, "dolphin/Config/Dolphin.ini").isFile()),
+                System.currentTimeMillis());
     }
 
     /** 3DECKER-NX: the discs an .m3u beside them names, and the .iso a .cue names, are that one game: they are not listed again by themselves */
@@ -197,6 +211,9 @@ final class OtherGames {
         try { return f.isFile() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : null; } catch (IOException e) { return null; }
     }
 
+    /** In unread after a console: its folders were read, but not one inside them, or not to the end (MAX). Only the covers' tidying asks (tidyCovers) */
+    private static final String PARTLY = "/partly";
+
     private static final int MAX = 2000;   // games of one folder: more is a folder picked by mistake
 
     /** A folder (a document tree's URI or a plain path), two levels down at most */
@@ -207,20 +224,21 @@ final class OtherGames {
             try {
                 Uri tree = Uri.parse(folder);
                 String doc = DocumentsContract.isDocumentUri(c, tree) ? DocumentsContract.getDocumentId(tree) : DocumentsContract.getTreeDocumentId(tree);
-                ok = walkTree(c, tree, doc, console, exts, out, 0);
+                ok = walkTree(c, tree, doc, console, exts, out, 0, unread);
                 if (!ok) {   // once more, a moment later
                     out.clear();
                     try { Thread.sleep(400); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-                    ok = walkTree(c, tree, doc, console, exts, out, 0);
+                    ok = walkTree(c, tree, doc, console, exts, out, 0, unread);
                 }
             } catch (RuntimeException e) { /* a folder no longer granted or gone: skipped */ }
             if (!ok) unread.add(console);
-        } else if (!walkFile(c, new File(folder), console, exts, out, 0)) unread.add(console);
+        } else if (!walkFile(c, new File(folder), console, exts, out, 0, unread)) unread.add(console);
+        if (out.size() >= MAX) unread.add(console + PARTLY);
         all.addAll(out);
     }
 
     /** false when the folder itself could not be read; one inside it that cannot is only skipped */
-    private static boolean walkTree(Context c, Uri tree, String doc, String console, String[] exts, List<Game> out, int depth) {
+    private static boolean walkTree(Context c, Uri tree, String doc, String console, String[] exts, List<Game> out, int depth, java.util.Set<String> unread) {
         Uri kids = DocumentsContract.buildChildDocumentsUriUsingTree(tree, doc);
         try (Cursor q = c.getContentResolver().query(kids, new String[] {DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME,
                 DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_SIZE, DocumentsContract.Document.COLUMN_LAST_MODIFIED}, null, null, null)) {
@@ -228,7 +246,7 @@ final class OtherGames {
             while (q.moveToNext() && out.size() < MAX) {
                 String id = q.getString(0), name = q.getString(1), mime = q.getString(2);
                 if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
-                    if (depth < 2) walkTree(c, tree, id, console, exts, out, depth + 1);
+                    if (depth < 2 && !walkTree(c, tree, id, console, exts, out, depth + 1, unread)) unread.add(console + PARTLY);
                     continue;
                 }
                 String e = name == null ? null : ext(name, exts);
@@ -241,12 +259,12 @@ final class OtherGames {
         } catch (RuntimeException e) { return false; }
     }
 
-    private static boolean walkFile(Context c, File dir, String console, String[] exts, List<Game> out, int depth) {
+    private static boolean walkFile(Context c, File dir, String console, String[] exts, List<Game> out, int depth, java.util.Set<String> unread) {
         File[] l = dir.listFiles();
         if (l == null) return false;
         for (File f : l) {
             if (out.size() >= MAX) return true;
-            if (f.isDirectory()) { if (depth < 2) walkFile(c, f, console, exts, out, depth + 1); continue; }
+            if (f.isDirectory()) { if (depth < 2 && !walkFile(c, f, console, exts, out, depth + 1, unread)) unread.add(console + PARTLY); continue; }
             String e = ext(f.getName(), exts);
             if (e == null) continue;
             Looks.seen(f.getPath(), f.length(), f.lastModified());

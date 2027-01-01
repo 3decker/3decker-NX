@@ -530,6 +530,8 @@ final class GameArt {
      * than maxPx on its short side needs (sampled(): All consoles' tile, not the box's full size)
      */
     static Bitmap picture(Context c, OtherGames.Game g, Facts f, int maxPx) {
+        File own = OwnCover.file(c.getFilesDir(), ShortcutKeys.otherKey(g.console, g.path));   // 3DECKER-NX: the cover the player chose (issue #123) before any other
+        if (own != null && own.isFile()) { Bitmap b = sampled(own, null, maxPx); if (b != null) return b; }
         if (OtherGames.GBA.equals(g.console) || OtherGames.NDS.equals(g.console) || OtherGames.N64K.equals(g.console)
                 || OtherGames.NES.equals(g.console) || OtherGames.SNES.equals(g.console) || OtherGames.SEGA.equals(g.console) || OtherGames.PS1.equals(g.console) || OtherGames.DC.equals(g.console)) return gbaPicture(c, g, maxPx);
         if (Small.of(g.console) != null) return gbaPicture(c, g, maxPx);
@@ -743,6 +745,18 @@ final class GameArt {
         BitmapFactory.Options d = new BitmapFactory.Options();
         d.inSampleSize = dev.peanuts.ui.IconSize.sample(o.outWidth, o.outHeight, maxPx);
         return f != null ? BitmapFactory.decodeFile(f.getPath(), d) : BitmapFactory.decodeByteArray(b, 0, b.length, d);
+    }
+
+    /** 3DECKER-NX: a picture the player picked, kept as the game's cover (OwnCover) no larger than a cover needs; IOException when it is not one. Off the main thread */
+    static void keepOwn(Context c, String key, InputStream in) throws IOException {
+        File f = OwnCover.file(c.getFilesDir(), key);
+        if (f == null) throw new IOException("no game");
+        Bitmap b = sampled(null, OwnCover.read(in), OwnCover.PX);
+        if (b == null) throw new IOException("not a picture");
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        if (!b.compress(b.hasAlpha() ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG, 92, out)) throw new IOException("the picture could not be made");
+        f.getParentFile().mkdirs();
+        if (!keep(f, out.toByteArray())) throw new IOException("the picture could not be kept");
     }
 
     /** Whether the last fetch reached GameTDB: a miss is remembered only then, never for a phone that is offline */

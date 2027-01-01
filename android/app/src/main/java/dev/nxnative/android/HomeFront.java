@@ -119,6 +119,17 @@ public final class HomeFront {
         if (f.heroKey.equals(key + "falsefalse") || f.heroKey.equals(key + "truefalse")) f.lastPlayed();   // drawn with the letter
     }
 
+    /** 3DECKER-NX: another console's game has another cover (the player chose one or took it off, AllGamesActivity); null: none, its letter. Main thread */
+    static void coverChanged(OtherGames.Game g, Bitmap b) {
+        String key = g.console + ":" + g.path;
+        if (b != null) PICTURES.put(key, b); else PICTURES.remove(key);
+        HomeFront f = current;
+        if (f == null) return;
+        f.heroKey = "";   // Continue is drawn again with it
+        f.lastPlayed();
+        if (!AllGamesActivity.SWITCH.equals(f.chosen)) f.games();
+    }
+
     /** The consoles on Home: those of this APK the player shows (HiddenConsoles) */
     private static List<String> consoles(Context c) {
         List<String> out = HiddenConsoles.present(c);

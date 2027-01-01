@@ -307,7 +307,7 @@ public final class AllGamesActivity extends Activity {
 
     // ---- 3DECKER-NX: Add game here: one button for every console; the file says which console it is for ----
 
-    private static final int PICK_ANY = 41, PICK_GBA = 42, PICK_NDS = 43, PICK_N64 = 44, PICK_NES = 45, PICK_SNES = 46, PICK_SEGA = 47, PICK_PS1 = 48, PICK_PSP = 49, PICK_DC = 50, PICK_TEX = 52;
+    private static final int PICK_ANY = 41, PICK_GBA = 42, PICK_NDS = 43, PICK_N64 = 44, PICK_NES = 45, PICK_SNES = 46, PICK_SEGA = 47, PICK_PS1 = 48, PICK_PSP = 49, PICK_DC = 50, PICK_TEX = 52, PICK_COVER = 53;
 
     private View addButton() {
         ImageView b = new ImageView(this);
@@ -341,6 +341,7 @@ public final class AllGamesActivity extends Activity {
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (request == PICK_TEX) { TexPackUi.picked(this, result == RESULT_OK && data != null ? data.getData() : null); return; }   // 3DECKER-NX: a game's texture pack
+        if (request == PICK_COVER) { coverPicked(result == RESULT_OK && data != null ? data.getData() : null); return; }   // 3DECKER-NX: a game's own cover
         if (request == PICK_N64) {   // 3DECKER-NX: a Nintendo 64 games folder (prototype)
             if (result == RESULT_OK && data != null && data.getData() != null) { N64.addFolder(this, data.getData()); filter = OtherGames.N64K; scan(); }
             return;
@@ -1054,6 +1055,12 @@ public final class AllGamesActivity extends Activity {
             hl.topMargin = Ui.dp(this, 8);
             box.addView(home, hl);
         }
+        if (ShortcutKeys.otherKey(it.console, it.other.path) != null) {   // 3DECKER-NX: issue #123
+            Button cover = Ui.button(this, Lang.any(this, "Choose a cover"), Ui.Kind.TONAL, v -> { if (shown[0] != null) shown[0].dismiss(); chooseCover(it); });
+            LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            vl.topMargin = Ui.dp(this, 8);
+            box.addView(cover, vl);
+        }
         if (RetroRestore.has(this, it.other)) {   // 3DECKER-NX: Game Boy, Nintendo DS and Nintendo 64: the copies their screens keep (RetroSave)
             Button back = Ui.button(this, Lang.any(this, "Restore an earlier save"), Ui.Kind.TONAL, v -> { if (shown[0] != null) shown[0].dismiss(); RetroRestore.open(this, it.other); });
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -1079,6 +1086,63 @@ public final class AllGamesActivity extends Activity {
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.addView(box);
         shown[0] = new dev.peanuts.ui.Sheet(this).setTitle(it.name).setView(sv).setNegativeButton(Lang.any(this, "Close"), null).show();
+    }
+
+    // ---- 3DECKER-NX: the player's own cover for another console's game (OwnCover, issue #123) ----
+
+    private static final String COVER_FOR = "cover_for";   // prefs: whose cover the picker is open for (Android may make the app anew meanwhile)
+
+    /** A picture from the phone; with one chosen before, also the way back to the usual cover */
+    private void chooseCover(Item it) {
+        java.io.File own = OwnCover.file(getFilesDir(), ShortcutKeys.otherKey(it.console, it.other.path));
+        if (own == null) return;
+        if (!own.isFile()) { pickCover(it); return; }
+        new dev.peanuts.ui.Sheet(this).setTitle(it.name).setItems(new String[] {Lang.any(this, "Choose a picture…"), Lang.any(this, "Use the usual cover")}, (d, w) -> {
+            if (w == 0) { pickCover(it); return; }
+            new Thread(() -> {
+                boolean gone = own.delete();
+                if (!gone) android.util.Log.w("nxnative", "own cover of a " + it.console + " game not deleted");
+                coverNow(it.other);
+            }, "all-games-cover").start();
+        }).setNegativeButton(Lang.any(this, "Close"), null).show();
+    }
+
+    private void pickCover(Item it) {
+        prefs(this).edit().putString(COVER_FOR, ShortcutKeys.encode(new ShortcutKeys.Record(it.console, it.other.path, it.name, it.other.file, it.other.sub, it.other.azahar))).apply();
+        try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PICK_COVER); }
+        catch (android.content.ActivityNotFoundException e) { dev.peanuts.ui.Toasts.makeText(this, Lang.any(this, "No app on this device can pick a picture."), android.widget.Toast.LENGTH_LONG).show(); }
+    }
+
+    private void coverPicked(android.net.Uri picture) {
+        ShortcutKeys.Record r = ShortcutKeys.decode(prefs(this).getString(COVER_FOR, null));
+        prefs(this).edit().remove(COVER_FOR).apply();
+        if (picture == null || r == null) return;
+        OtherGames.Game g = ConsoleShortcuts.game(r);
+        new Thread(() -> {
+            try (java.io.InputStream in = getContentResolver().openInputStream(picture)) {
+                if (in == null) throw new java.io.IOException("no stream");
+                GameArt.keepOwn(getApplicationContext(), ShortcutKeys.otherKey(g.console, g.path), in);
+            } catch (java.io.IOException | RuntimeException e) {
+                android.util.Log.w("nxnative", "own cover: " + e);
+                runOnUiThread(() -> dev.peanuts.ui.Toasts.makeText(this, Lang.any(this, "That file is not a picture this phone can read."), android.widget.Toast.LENGTH_LONG).show());
+                return;
+            }
+            coverNow(g);
+        }, "all-games-cover").start();
+    }
+
+    /** The game's cover read again and shown wherever it is: here, on Home and on its home-screen icon. Off the main thread */
+    private void coverNow(OtherGames.Game g) {
+        android.content.Context c = getApplicationContext();
+        Bitmap b;
+        try { b = GameArt.picture(c, g, GameArt.facts(c, g), tilePx); } catch (RuntimeException e) { b = null; }
+        Bitmap now = b;
+        ConsoleShortcuts.coverChanged(c, g, now);
+        runOnUiThread(() -> {
+            HomeFront.coverChanged(g, now);
+            String key = g.console + ":" + g.path;
+            for (Item it : items) if (it.key.equals(key)) { it.picture = now; Tile t = tiles.get(key); if (now == null) render(); else if (t != null) t.show(it); break; }   // none: its letter again
+        });
     }
 
     /** The emulator's own settings: Dolphin's and Azahar's settings screens; Cemu's list, where its settings are */
