@@ -1693,6 +1693,17 @@ static uint8_t *cmdwin_take(size_t n) {   // g_hostseg_mu held
 }
 int nvn_ss_ranges(ss_range *r, int max) { if (!g_cmdwin_top) return 0; if (max < 1) return -1; r[0] = (ss_range){(uintptr_t)g_cmdwin, g_cmdwin_top}; return 1; }
 // (save states end)
+// 3DECKER-NX: DM_NVN_CMD_OVERFLOW_HOST=1 (restart; a profile option: Sniper Elite 4), after SwitchUNative (aidencantcode, MIT): a recording that outgrows the memory it began in goes on
+// in a host segment without asking the game. That game records its G-buffer pass setup once at load into a 1 KB slot sized for the console's commands and submits the handle every
+// frame. Our records are larger, and its callback answered with memory of its per-frame ring: a few frames later the ring was recorded over behind the slot's JUMP, and the geometry drew
+// with depth only. The segment hangs off the slot's bytes and goes back when the game gives those out again (hostseg_release).
+// =2, or DM_NVN_CMD_OVERFLOW_ALL=1 (an option row can only pass 1): a list's first record too, so the callback is never asked once the game has given memory. FIFA 19's and FIFA 22's
+// callback adds none: it writes to address 6 to stop the game. With 1 a game that takes each list's first memory from its callback still does
+static int g_cmd_ovh = -1;
+static int cmd_overflow_host(void) {
+    if (g_cmd_ovh < 0) { const char *e = getenv("DM_NVN_CMD_OVERFLOW_HOST"), *a = getenv("DM_NVN_CMD_OVERFLOW_ALL"); int v = e ? atoi(e) : 0; g_cmd_ovh = v > 1 || (a && atoi(a) > 0) ? 2 : v > 0; }
+    return g_cmd_ovh;
+}
 static size_t hostseg_size(const cmd_t *o, int empty_pool, size_t want) {
     (void)o; if (empty_pool) return HOSTSEG_SZ;   // PEANUTS: #807, the small grants outside a recording take a room (cmdarena_grant)
     return want + 16 > HOSTSEG_SZ ? (want + 16 + 0xfff) & ~(size_t)0xfff : HOSTSEG_SZ;   // 16: room for the next JUMP (want holds OP_RESERVE already, this is slack for the alignment)
@@ -1719,6 +1730,8 @@ static uint8_t *hostseg_take(const cmd_t *o, size_t *pn, size_t want) {   // *pn
     int in_seg = 0;   // by the segment's end too: a small segment can end where another one starts
     for (int i = 0; i < g_nhostseg && cur; i++) if (cur >= (uintptr_t)g_hostseg[i].mem && o->end == g_hostseg[i].mem + g_hostseg[i].n) { lo = g_hostseg[i].org_lo; hi = g_hostseg[i].org_hi; in_seg = 1; from = g_hostseg[i].n; break; }
     if (!in_seg && o) nvn_hostseg_origin(DM_GAME_CMD_RECLAIM_WRITE, o->recording, (uintptr_t)o->begin, cur, o->used, &lo, &hi);   // 3DECKER-NX: moved to nvn_hostseg.h
+    // 3DECKER-NX: a list's first record lent at the very end of the game's memory: cur is past it, and giving it out again would never meet the range. The END before cur does
+    if (!in_seg && o && o->recording == 2 && lo && o->cur == o->end && o->used >= 8 && cmd_overflow_host() == 2) lo -= 8, hi = lo + 8;
     int cb = o && o->in_cb;
     if (cb) for (int i = 0; i < g_nhostseg; i++) if (g_hostseg[i].busy && nvn_cmd_cbseg_old(g_hostseg[i].cb, g_hostseg[i].org_hi, g_hostseg[i].frame, f)) g_hostseg[i].busy = 0;
     if (n == HOSTSEG_SZ && hi && g_hostseg_bytes >= (roomy_mb >= 0 ? (uint64_t)roomy_mb << 20 : HOSTSEG_ROOMY)) {   // 3DECKER-NX: only a list with a guest range, and only when no full one is free
@@ -1863,18 +1876,12 @@ static int cmd_cb_call(cmd_t *o, NVNcommandBufferMemoryEvent ev, uint32_t need) 
             m ? m->name : "?", m ? (unsigned long long)((uint8_t *)(uintptr_t)o->cb - m->base) : (unsigned long long)(uintptr_t)o->cb, need); }
     return null_call;
 }
-// 3DECKER-NX: DM_NVN_CMD_OVERFLOW_HOST=1 (restart; a profile option: Sniper Elite 4), after SwitchUNative (aidencantcode, MIT): a recording that outgrows the memory it began in goes on
-// in a host segment without asking the game. That game records its G-buffer pass setup once at load into a 1 KB slot sized for the console's commands and submits the handle every
-// frame. Our records are larger, and its callback answered with memory of its per-frame ring: a few frames later the ring was recorded over behind the slot's JUMP, and the geometry drew
-// with depth only. The segment hangs off the slot's bytes and goes back when the game gives those out again (hostseg_release)
-static int g_cmd_ovh = -1;
-static int cmd_overflow_host(void) { if (g_cmd_ovh < 0) { const char *e = getenv("DM_NVN_CMD_OVERFLOW_HOST"); g_cmd_ovh = e && atoi(e) > 0; } return g_cmd_ovh; }
 // Get space for one record and keep `keep` bytes after it (OP_RESERVE, 0 for the END); if not enough, call back into the game per the NVN convention to add command memory
 static uint8_t *cmd_alloc_keep(cmd_t *o, uint32_t size, uint32_t keep) {
     size = (size + 7) & ~7u;
     for (int tries = 0, declined = 0; !o->cur || o->cur + size + keep > o->end; tries++) {
         // The game's callback cannot supply enough (newer-SDK games hand out small chunks sized for real-device commands, or disable the callback and manage memory themselves): continue recording in a host segment instead of aborting
-        int ovh = o->recording == 1 && o->cur && cmd_overflow_host();
+        int ovh = o->cur && (o->recording == 1 ? cmd_overflow_host() : o->recording == 2 && cmd_overflow_host() == 2);
         int lend = !o->cb || o->in_cb || tries == 2 || declined || ovh;   // in_cb: the callback itself records on this buffer (nvn_cmdmem.h)
         if (lend && size + keep <= HOSTSEG_SMALL && cmdarena_reopen(o)) break;   // PEANUTS: #807
         if (lend) {

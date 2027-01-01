@@ -88,6 +88,36 @@ static void t_overflow(void) {
     }
     g_cmd_ovh = 0;
 }
+// FIFA 19 and 22: a frame gets its memory once and is made of many lists, and the callback for more stops the game. Value 2 (DM_NVN_CMD_OVERFLOW_ALL) never asks, also when the memory
+// ends between two lists, the lists stay whole, and the segments go back when the frame's memory is given out again. With 1 a list's first record still asks
+static int g_asked, g_asked_first; static void stop_cb(NVNcommandBuffer *c, NVNcommandBufferMemoryEvent e, size_t need, void *d) { (void)e; (void)need; (void)d; g_asked++; g_asked_first += CB(c)->recording == 2; }
+static void t_overflow_first(void) {
+    static uint64_t big[(2u << 20) / 8]; static const uint8_t *lists[1 << 17]; pool_t was = g_pool; int nf; g_pool.mem = (uint8_t *)big; g_pool.size = sizeof big;
+    for (int v = 1; v <= 2; v++) for (size_t mem = 512 << 10; mem <= 2u << 20; mem *= 4) for (int per = 1; per <= 8; per *= 8) {
+        uint64_t lent = 0; int want = (int)(mem * 5 / 4 / 48); g_cmd_ovh = v; g_asked = g_asked_first = 0;
+        for (int f = 0; f < 40; f++) {   // one draw more each frame, and an empty list now and then (an END alone): the memory ends at every place of a list
+            NVNcommandBuffer o; int n = 0, k = 0; memset(&o, 0, sizeof o); CB(&o)->cb = stop_cb; add(&o, 0, mem);
+            for (int i = 0; i < f % 6; i++) { h_nvnCommandBufferBeginRecording(&o); lists[n++] = (const uint8_t *)(uintptr_t)h_nvnCommandBufferEndRecording(&o); }
+            for (; k < want;) { h_nvnCommandBufferBeginRecording(&o); for (int i = 0; i < per; i++, k++) rec(&o, OP_DRAW); lists[n++] = (const uint8_t *)(uintptr_t)h_nvnCommandBufferEndRecording(&o); }
+            int seen = 0; for (int i = 0; i < n; i++) { int d = walk(lists[i], &nf); if (i >= f % 6 ? d != per : d != 0) { CHECK(0, "value %d, %zu KB, %d a list, frame %d: list %d has %d draws", v, mem >> 10, per, f, i, d); break; } seen += d; }
+            CHECK(seen == k, "value %d, %zu KB, %d a list, frame %d: %d draws of %d", v, mem >> 10, per, f, seen, k);
+            if (f == 11) lent = g_hostseg_bytes;   // every place of the end was met once
+        }
+        CHECK(g_hostseg_bytes == lent, "value %d, %zu KB, %d a list: the lent memory grows, %llu then %llu KB", v, mem >> 10, per, (unsigned long long)(lent >> 10), (unsigned long long)(g_hostseg_bytes >> 10));
+        if (v == 2) CHECK(!g_asked, "value 2, %zu KB, %d a list: the callback ran %d times", mem >> 10, per, g_asked);
+        else CHECK(g_asked == g_asked_first && (g_asked > 0 || per == 8), "value 1, %zu KB, %d a list: the callback ran %d times, %d at a first record", mem >> 10, per, g_asked, g_asked_first);
+    }
+    // empty lists (an END alone) take the memory's last bytes: the next list's segment has no byte of its own there, and still goes back with the frame's memory
+    uint64_t lent = 0; g_cmd_ovh = 2; g_asked = 0;
+    for (int f = 0; f < 40; f++) {
+        NVNcommandBuffer o; memset(&o, 0, sizeof o); CB(&o)->cb = stop_cb; add(&o, 0, 4096);
+        while (CB(&o)->cur < CB(&o)->end) { h_nvnCommandBufferBeginRecording(&o); h_nvnCommandBufferEndRecording(&o); }
+        h_nvnCommandBufferBeginRecording(&o); rec(&o, OP_DRAW); const uint8_t *l = (const uint8_t *)(uintptr_t)h_nvnCommandBufferEndRecording(&o); CHECK(walk(l, &nf) == 1, "frame %d: the list after the last byte", f);
+        if (!f) lent = g_hostseg_bytes;
+    }
+    CHECK(g_hostseg_bytes == lent && !g_asked, "full to the last byte: %llu then %llu KB lent, the callback ran %d times", (unsigned long long)(lent >> 10), (unsigned long long)(g_hostseg_bytes >> 10), g_asked);
+    g_cmd_ovh = 0; g_pool = was;
+}
 // SnowRunner: an empty list in a buffer with 64 KB of command memory and no control memory, as its crash reports show it. With DM_NVN_CTL_MEM the game's callback is asked for control
 // memory and the list counts nothing; a list with commands stays the same in both
 static int g_ask_cmd, g_ask_ctl, g_give; static uint64_t g_ctl[64];
@@ -113,7 +143,7 @@ static void t_control(void) {
 int main(void) {
     int nf; g_pool.mem = (uint8_t *)g_mem; g_pool.size = sizeof g_mem; t_end();
 #ifndef S2
-    t_overflow(); t_control();
+    t_overflow(); t_overflow_first(); t_control();
 #endif
     memset(g_mem, 0xff, sizeof g_mem);
     // the callback records on its own buffer
