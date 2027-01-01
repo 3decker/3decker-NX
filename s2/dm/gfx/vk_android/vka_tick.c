@@ -24,6 +24,13 @@ int mtl_link_active(void) {
     static _Atomic int told; if (on && !atomic_exchange(&told, 1)) VLOG("present link: the game's frames follow the panel's vsyncs, %.2f Hz (DM_PRESENT_LINK=0: the host's own 60 Hz)", 1000 / ms);
     return on;
 }
+// vka_tick_show for a frame shown for period_ns; 0: not for this frame (the link is off, or it is shown for one vsync)
+int64_t vka_tick_ask(uint64_t period_ns, int lead) {
+    static uint64_t last;
+    if (lead <= 0 || !mtl_link_active()) return 0;
+    pthread_mutex_lock(&g_mu); long k = lround((double)period_ns / 1e6 / g_t.ms); int64_t at = k >= 2 ? vka_tick_show(&g_t, &last, (int)k, lead, (int64_t)now_ns()) : 0; pthread_mutex_unlock(&g_mu);
+    return at;
+}
 static int wait_vsync(uint64_t *last, int steps, int skip) {
     if (!mtl_link_active()) return 0;
     pthread_mutex_lock(&g_mu); if (skip) { steps += g_skip; g_skip = 0; } int64_t now = (int64_t)now_ns(), at = vka_tick_next(&g_t, last, steps, now); pthread_mutex_unlock(&g_mu);
