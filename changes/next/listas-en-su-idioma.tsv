@@ -3,7 +3,7 @@ area	app
 kind	arreglo
 status	arreglado
 tier	todas
-es	La lista de Restaurar partidas, las de los ajustes de cada juego y las de jugar en la misma red ya salen enteras en tu idioma: antes se mezclaban con inglés.
-pt	A lista de Restaurar salvamentos, as dos ajustes de cada jogo e as de jogar na mesma rede agora aparecem inteiras no seu idioma: antes se misturavam com inglês.
-en	The list in Restore saves, those in each game's settings and those for playing on the same network now show whole in your language: parts of them were in English before.
+es	La lista de Restaurar partidas, las de los ajustes de cada juego y las de jugar en la misma red ya salen enteras en tu idioma: antes se mezclaban con inglés. También los detalles de los trucos, y su etiqueta en la lista del juego ya no debería salir cortada.
+pt	A lista de Restaurar salvamentos, as dos ajustes de cada jogo e as de jogar na mesma rede agora aparecem inteiras no seu idioma: antes se misturavam com inglês. Também os detalhes das trapaças, e a etiqueta delas na lista do jogo não deve mais aparecer cortada.
+en	The list in Restore saves, those in each game's settings and those for playing on the same network now show whole in your language: parts of them were in English before. So do the details of a cheat, and its label in the in-game list should no longer be cut.
 source	tools/i18n/check_sentences.py; peanuts/tests/test_i18n_sentences.py

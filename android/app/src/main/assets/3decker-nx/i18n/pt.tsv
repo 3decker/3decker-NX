@@ -7851,3 +7851,32 @@ window {} · 3D about {}	janela {} · 3D cerca de {}
 window {} · 3D dynamic, at least {}	janela {} · 3D dinâmica, pelo menos {}
 window {} · 3D dynamic, at least about {}	janela {} · 3D dinâmica, pelo menos cerca de {}
 {}  ·  games start with this user	{}  ·  os jogos começam com este usuário
+Changes {} places in the game's code. Off puts the original code back.	Muda {} lugares no código do jogo. Desativado devolve o código original.
+Changes 1 place in the game's code. Off puts the original code back.	Muda 1 lugar no código do jogo. Desativado devolve o código original.
+While you hold {}, it changes {} places in the game's code. Let go and the original code is back.	Enquanto você segura {}, muda {} lugares no código do jogo. Ao soltar, o código original volta.
+While you hold {} or {}, it changes {} places in the game's code. Let go and the original code is back.	Enquanto você segura {} ou {}, muda {} lugares no código do jogo. Ao soltar, o código original volta.
+While you hold {}, it changes 1 place in the game's code. Let go and the original code is back.	Enquanto você segura {}, muda 1 lugar no código do jogo. Ao soltar, o código original volta.
+While you hold {} or {}, it changes 1 place in the game's code. Let go and the original code is back.	Enquanto você segura {} ou {}, muda 1 lugar no código do jogo. Ao soltar, o código original volta.
+Changes the game's data. No code is changed.	Muda os dados do jogo. Nenhum código é alterado.
+While you hold {}, it changes the game's data. No code is changed.	Enquanto você segura {}, muda os dados do jogo. Nenhum código é alterado.
+While you hold {} or {}, it changes the game's data. No code is changed.	Enquanto você segura {} ou {}, muda os dados do jogo. Nenhum código é alterado.
+Writes one number into the game's data: {}. No code is changed.	Escreve um número nos dados do jogo: {}. Nenhum código é alterado.
+While you hold {}, it writes one number into the game's data: {}. No code is changed.	Enquanto você segura {}, escreve um número nos dados do jogo: {}. Nenhum código é alterado.
+While you hold {} or {}, it writes one number into the game's data: {}. No code is changed.	Enquanto você segura {} ou {}, escreve um número nos dados do jogo: {}. Nenhum código é alterado.
+Changes the game's data through a chain of pointers. No code is changed.	Muda os dados do jogo por uma cadeia de ponteiros. Nenhum código é alterado.
+While you hold {}, it changes the game's data through a chain of pointers. No code is changed.	Enquanto você segura {}, muda os dados do jogo por uma cadeia de ponteiros. Nenhum código é alterado.
+While you hold {} or {}, it changes the game's data through a chain of pointers. No code is changed.	Enquanto você segura {} ou {}, muda os dados do jogo por uma cadeia de ponteiros. Nenhum código é alterado.
+Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Escreve um número nos dados do jogo, encontrado por uma cadeia de ponteiros: {}. Nenhum código é alterado.
+While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Enquanto você segura {}, escreve um número nos dados do jogo, encontrado por uma cadeia de ponteiros: {}. Nenhum código é alterado.
+While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Enquanto você segura {} ou {}, escreve um número nos dados do jogo, encontrado por uma cadeia de ponteiros: {}. Nenhum código é alterado.
+From {}	De {}
+From {}. In {}.	De {}. Em {}.
+From {}, your zip	De {}, seu zip
+From {}, your zip.	De {}, seu zip.
+From {}, your zip. In {}.	De {}, seu zip. Em {}.
+From {}, your folder	De {}, sua pasta
+From {}, your folder.	De {}, sua pasta.
+From {}, your folder. In {}.	De {}, sua pasta. Em {}.
+From {}, your file	De {}, seu arquivo
+From {}, your file.	De {}, seu arquivo.
+From {}, your file. In {}.	De {}, seu arquivo. Em {}.

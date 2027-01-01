@@ -102,16 +102,18 @@ public final class LangTextJvmTest {
 
     /** The lists the player picks from: their lines are joined from pieces (a backup's date, why it was made, its files, its folder), and no English word stays in them */
     private static void lists(String file, Map<String, String> m) {
-        Pattern left = Pattern.compile("\\b(?:automatic|before|restore|start|new|build|files?,|with|the|device|save|saves? |from|last|saved|newest|unavailable|screen|shows|window|about|least|own)\\b(?!/)");
+        Pattern left = Pattern.compile("\\b(?:automatic|before|restore|start|new|build|files?,|with|the|device|save|saves? |from|last|saved|newest|unavailable|screen|shows|window|about|least|own|places?|[Cc]hanges?|writes|While|hold|data|From|In|your|number)\\b(?!/)");
         for (String s : new String[] {
                 "2026-12-31 20:15:09 (automatic, before a restore)\n2 files, 6.1 MB\nfrom saves/0100F2200C984000",
                 "Ana's save\n2026-12-31 20:15:09 (automatic, before the first start of a new build)\n12 files, 1.4 MB (with the device save)\nfrom saves/0100F2200C984000",
                 "User 12AB34CD\u2026\n1 file, 6.1 MB, last saved 2026-12-30 10:11", "Save\n3 files, 6.1 MB, last saved 2026-12-30 10:11", "Save\n1 file, 812 KB",
                 "2026-12-16 16:32 (before a restore) (newest)", "2026-12-16 16:32 (newest)", "90 fps (experimental), this screen shows up to 60 fps", "45 fps, unavailable for this game",
-                "Ultra (recommended)\nwindow 1920x1080 \u00b7 3D dynamic, at least about 960x540", "Ultra (the game's own)\nwindow the game's own \u00b7 3D the game's own dynamic resolution"}) {
+                "Ultra (recommended)\nwindow 1920x1080 \u00b7 3D dynamic, at least about 960x540", "Ultra (the game's own)\nwindow the game's own \u00b7 3D the game's own dynamic resolution",
+                "Changes 3 places in the game's code. Off puts the original code back. It is in the game from the next start.", "From Downloaded cheats.", "From Downloaded cheats, your zip. In Items.",
+                "While you hold ZL or ZR, it changes the game's data through a chain of pointers. No code is changed.", "Writes one number into the game's data: 999. No code is changed."}) {
             String e = Lang.text(s, m);
             if (e == null) throw new AssertionError(file + ": in English: " + s);
-            java.util.regex.Matcher w = left.matcher(file.endsWith("id.tsv") ? e.replace(" file,", "") : e);   // Indonesian says "file" too
+            java.util.regex.Matcher w = left.matcher(file.endsWith("id.tsv") ? e.replace(" file,", "").replace("data game", "").replace("start berikutnya", "") : e);   // Indonesian says "file" too
             if (w.find()) throw new AssertionError(file + ": \"" + w.group() + "\" left in: " + e);
             if (e.split("\n").length != s.split("\n").length || s.contains("0100") && !e.contains("saves/0100F2200C984000") || s.contains("Ana") && !e.contains("Ana")) throw new AssertionError(file + ": " + e);
         }

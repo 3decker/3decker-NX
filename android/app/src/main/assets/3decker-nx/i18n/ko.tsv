@@ -7946,3 +7946,32 @@ window {} · 3D about {}	창 {} · 3D 약 {}
 window {} · 3D dynamic, at least {}	창 {} · 3D 동적, 최소 {}
 window {} · 3D dynamic, at least about {}	창 {} · 3D 동적, 최소 약 {}
 {}  ·  games start with this user	{}  ·  게임을 이 사용자로 시작해요
+Changes {} places in the game's code. Off puts the original code back.	게임 코드의 {}곳을 바꿔요. 끄면 원래 코드로 되돌려요.
+Changes 1 place in the game's code. Off puts the original code back.	게임 코드의 1곳을 바꿔요. 끄면 원래 코드로 되돌려요.
+While you hold {}, it changes {} places in the game's code. Let go and the original code is back.	{}을(를) 누르고 있는 동안 게임 코드의 {}곳을 바꿔요. 놓으면 원래 코드로 돌아와요.
+While you hold {} or {}, it changes {} places in the game's code. Let go and the original code is back.	{} 또는 {}을(를) 누르고 있는 동안 게임 코드의 {}곳을 바꿔요. 놓으면 원래 코드로 돌아와요.
+While you hold {}, it changes 1 place in the game's code. Let go and the original code is back.	{}을(를) 누르고 있는 동안 게임 코드의 1곳을 바꿔요. 놓으면 원래 코드로 돌아와요.
+While you hold {} or {}, it changes 1 place in the game's code. Let go and the original code is back.	{} 또는 {}을(를) 누르고 있는 동안 게임 코드의 1곳을 바꿔요. 놓으면 원래 코드로 돌아와요.
+Changes the game's data. No code is changed.	게임 데이터를 바꿔요. 코드는 바뀌지 않아요.
+While you hold {}, it changes the game's data. No code is changed.	{}을(를) 누르고 있는 동안 게임 데이터를 바꿔요. 코드는 바뀌지 않아요.
+While you hold {} or {}, it changes the game's data. No code is changed.	{} 또는 {}을(를) 누르고 있는 동안 게임 데이터를 바꿔요. 코드는 바뀌지 않아요.
+Writes one number into the game's data: {}. No code is changed.	게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
+While you hold {}, it writes one number into the game's data: {}. No code is changed.	{}을(를) 누르고 있는 동안 게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
+While you hold {} or {}, it writes one number into the game's data: {}. No code is changed.	{} 또는 {}을(를) 누르고 있는 동안 게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
+Changes the game's data through a chain of pointers. No code is changed.	포인터 체인을 거쳐 게임 데이터를 바꿔요. 코드는 바뀌지 않아요.
+While you hold {}, it changes the game's data through a chain of pointers. No code is changed.	{}을(를) 누르고 있는 동안 포인터 체인을 거쳐 게임 데이터를 바꿔요. 코드는 바뀌지 않아요.
+While you hold {} or {}, it changes the game's data through a chain of pointers. No code is changed.	{} 또는 {}을(를) 누르고 있는 동안 포인터 체인을 거쳐 게임 데이터를 바꿔요. 코드는 바뀌지 않아요.
+Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	포인터 체인으로 찾은 게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
+While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	{}을(를) 누르고 있는 동안 포인터 체인으로 찾은 게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
+While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	{} 또는 {}을(를) 누르고 있는 동안 포인터 체인으로 찾은 게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
+From {}	출처: {}
+From {}. In {}.	출처: {}. 위치: {}.
+From {}, your zip	출처: {}, 내 zip
+From {}, your zip.	출처: {}, 내 zip.
+From {}, your zip. In {}.	출처: {}, 내 zip. 위치: {}.
+From {}, your folder	출처: {}, 내 폴더
+From {}, your folder.	출처: {}, 내 폴더.
+From {}, your folder. In {}.	출처: {}, 내 폴더. 위치: {}.
+From {}, your file	출처: {}, 내 파일
+From {}, your file.	출처: {}, 내 파일.
+From {}, your file. In {}.	출처: {}, 내 파일. 위치: {}.

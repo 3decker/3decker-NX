@@ -7946,3 +7946,32 @@ window {} · 3D about {}	หน้าต่าง {} · 3D ประมาณ {}
 window {} · 3D dynamic, at least {}	หน้าต่าง {} · 3D ไดนามิก อย่างน้อย {}
 window {} · 3D dynamic, at least about {}	หน้าต่าง {} · 3D ไดนามิก อย่างน้อยประมาณ {}
 {}  ·  games start with this user	{}  ·  เกมเริ่มด้วยผู้ใช้นี้
+Changes {} places in the game's code. Off puts the original code back.	เปลี่ยน {} จุดในโค้ดของเกม ปิดจะใส่โค้ดเดิมกลับ
+Changes 1 place in the game's code. Off puts the original code back.	เปลี่ยน 1 จุดในโค้ดของเกม ปิดจะใส่โค้ดเดิมกลับ
+While you hold {}, it changes {} places in the game's code. Let go and the original code is back.	ขณะคุณกดค้าง {} จะเปลี่ยน {} จุดในโค้ดของเกม ปล่อยแล้วโค้ดเดิมกลับมา
+While you hold {} or {}, it changes {} places in the game's code. Let go and the original code is back.	ขณะคุณกดค้าง {} หรือ {} จะเปลี่ยน {} จุดในโค้ดของเกม ปล่อยแล้วโค้ดเดิมกลับมา
+While you hold {}, it changes 1 place in the game's code. Let go and the original code is back.	ขณะคุณกดค้าง {} จะเปลี่ยน 1 จุดในโค้ดของเกม ปล่อยแล้วโค้ดเดิมกลับมา
+While you hold {} or {}, it changes 1 place in the game's code. Let go and the original code is back.	ขณะคุณกดค้าง {} หรือ {} จะเปลี่ยน 1 จุดในโค้ดของเกม ปล่อยแล้วโค้ดเดิมกลับมา
+Changes the game's data. No code is changed.	เปลี่ยนข้อมูลของเกม ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {}, it changes the game's data. No code is changed.	ขณะคุณกดค้าง {} จะเปลี่ยนข้อมูลของเกม ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {} or {}, it changes the game's data. No code is changed.	ขณะคุณกดค้าง {} หรือ {} จะเปลี่ยนข้อมูลของเกม ไม่มีโค้ดใดถูกเปลี่ยน
+Writes one number into the game's data: {}. No code is changed.	เขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม: {} ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {}, it writes one number into the game's data: {}. No code is changed.	ขณะคุณกดค้าง {} จะเขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม: {} ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {} or {}, it writes one number into the game's data: {}. No code is changed.	ขณะคุณกดค้าง {} หรือ {} จะเขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม: {} ไม่มีโค้ดใดถูกเปลี่ยน
+Changes the game's data through a chain of pointers. No code is changed.	เปลี่ยนข้อมูลของเกม ผ่านสายพอยน์เตอร์ ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {}, it changes the game's data through a chain of pointers. No code is changed.	ขณะคุณกดค้าง {} จะเปลี่ยนข้อมูลของเกม ผ่านสายพอยน์เตอร์ ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {} or {}, it changes the game's data through a chain of pointers. No code is changed.	ขณะคุณกดค้าง {} หรือ {} จะเปลี่ยนข้อมูลของเกม ผ่านสายพอยน์เตอร์ ไม่มีโค้ดใดถูกเปลี่ยน
+Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	เขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม ที่พบ ผ่านสายพอยน์เตอร์: {} ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	ขณะคุณกดค้าง {} จะเขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม ที่พบ ผ่านสายพอยน์เตอร์: {} ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	ขณะคุณกดค้าง {} หรือ {} จะเขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม ที่พบ ผ่านสายพอยน์เตอร์: {} ไม่มีโค้ดใดถูกเปลี่ยน
+From {}	จาก {}
+From {}. In {}.	จาก {} ใน {}
+From {}, your zip	จาก {} zip ของคุณ
+From {}, your zip.	จาก {} zip ของคุณ
+From {}, your zip. In {}.	จาก {} zip ของคุณ ใน {}
+From {}, your folder	จาก {} โฟลเดอร์ของคุณ
+From {}, your folder.	จาก {} โฟลเดอร์ของคุณ
+From {}, your folder. In {}.	จาก {} โฟลเดอร์ของคุณ ใน {}
+From {}, your file	จาก {} ไฟล์ของคุณ
+From {}, your file.	จาก {} ไฟล์ของคุณ
+From {}, your file. In {}.	จาก {} ไฟล์ของคุณ ใน {}

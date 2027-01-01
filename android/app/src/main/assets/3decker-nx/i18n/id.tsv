@@ -7942,3 +7942,32 @@ window {} · 3D about {}	jendela {} · 3D sekitar {}
 window {} · 3D dynamic, at least {}	jendela {} · 3D dinamis, minimal {}
 window {} · 3D dynamic, at least about {}	jendela {} · 3D dinamis, minimal sekitar {}
 {}  ·  games start with this user	{}  ·  game dimulai dengan pengguna ini
+Changes {} places in the game's code. Off puts the original code back.	Mengubah {} tempat di kode game. Mati mengembalikan kode asli.
+Changes 1 place in the game's code. Off puts the original code back.	Mengubah 1 tempat di kode game. Mati mengembalikan kode asli.
+While you hold {}, it changes {} places in the game's code. Let go and the original code is back.	Selama kamu menahan {}, ia mengubah {} tempat di kode game. Lepaskan dan kode asli kembali.
+While you hold {} or {}, it changes {} places in the game's code. Let go and the original code is back.	Selama kamu menahan {} atau {}, ia mengubah {} tempat di kode game. Lepaskan dan kode asli kembali.
+While you hold {}, it changes 1 place in the game's code. Let go and the original code is back.	Selama kamu menahan {}, ia mengubah 1 tempat di kode game. Lepaskan dan kode asli kembali.
+While you hold {} or {}, it changes 1 place in the game's code. Let go and the original code is back.	Selama kamu menahan {} atau {}, ia mengubah 1 tempat di kode game. Lepaskan dan kode asli kembali.
+Changes the game's data. No code is changed.	Mengubah data game. Tidak ada kode yang diubah.
+While you hold {}, it changes the game's data. No code is changed.	Selama kamu menahan {}, ia mengubah data game. Tidak ada kode yang diubah.
+While you hold {} or {}, it changes the game's data. No code is changed.	Selama kamu menahan {} atau {}, ia mengubah data game. Tidak ada kode yang diubah.
+Writes one number into the game's data: {}. No code is changed.	Menulis satu angka ke data game: {}. Tidak ada kode yang diubah.
+While you hold {}, it writes one number into the game's data: {}. No code is changed.	Selama kamu menahan {}, ia menulis satu angka ke data game: {}. Tidak ada kode yang diubah.
+While you hold {} or {}, it writes one number into the game's data: {}. No code is changed.	Selama kamu menahan {} atau {}, ia menulis satu angka ke data game: {}. Tidak ada kode yang diubah.
+Changes the game's data through a chain of pointers. No code is changed.	Mengubah data game lewat rantai pointer. Tidak ada kode yang diubah.
+While you hold {}, it changes the game's data through a chain of pointers. No code is changed.	Selama kamu menahan {}, ia mengubah data game lewat rantai pointer. Tidak ada kode yang diubah.
+While you hold {} or {}, it changes the game's data through a chain of pointers. No code is changed.	Selama kamu menahan {} atau {}, ia mengubah data game lewat rantai pointer. Tidak ada kode yang diubah.
+Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Menulis satu angka ke data game, ditemukan lewat rantai pointer: {}. Tidak ada kode yang diubah.
+While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Selama kamu menahan {}, ia menulis satu angka ke data game, ditemukan lewat rantai pointer: {}. Tidak ada kode yang diubah.
+While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Selama kamu menahan {} atau {}, ia menulis satu angka ke data game, ditemukan lewat rantai pointer: {}. Tidak ada kode yang diubah.
+From {}	Dari {}
+From {}. In {}.	Dari {}. Di {}.
+From {}, your zip	Dari {}, zip kamu
+From {}, your zip.	Dari {}, zip kamu.
+From {}, your zip. In {}.	Dari {}, zip kamu. Di {}.
+From {}, your folder	Dari {}, folder kamu
+From {}, your folder.	Dari {}, folder kamu.
+From {}, your folder. In {}.	Dari {}, folder kamu. Di {}.
+From {}, your file	Dari {}, file kamu
+From {}, your file.	Dari {}, file kamu.
+From {}, your file. In {}.	Dari {}, file kamu. Di {}.

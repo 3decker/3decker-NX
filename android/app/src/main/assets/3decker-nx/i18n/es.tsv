@@ -7707,3 +7707,32 @@ window {} · 3D about {}	ventana {} · 3D unos {}
 window {} · 3D dynamic, at least {}	ventana {} · 3D dinámica, al menos {}
 window {} · 3D dynamic, at least about {}	ventana {} · 3D dinámica, al menos unos {}
 {}  ·  games start with this user	{}  ·  los juegos empiezan con este usuario
+Changes {} places in the game's code. Off puts the original code back.	Cambia {} lugares del código del juego. Desactivado vuelve a poner el código original.
+Changes 1 place in the game's code. Off puts the original code back.	Cambia 1 lugar del código del juego. Desactivado vuelve a poner el código original.
+While you hold {}, it changes {} places in the game's code. Let go and the original code is back.	Mientras mantienes {}, cambia {} lugares del código del juego. Al soltar vuelve el código original.
+While you hold {} or {}, it changes {} places in the game's code. Let go and the original code is back.	Mientras mantienes {} o {}, cambia {} lugares del código del juego. Al soltar vuelve el código original.
+While you hold {}, it changes 1 place in the game's code. Let go and the original code is back.	Mientras mantienes {}, cambia 1 lugar del código del juego. Al soltar vuelve el código original.
+While you hold {} or {}, it changes 1 place in the game's code. Let go and the original code is back.	Mientras mantienes {} o {}, cambia 1 lugar del código del juego. Al soltar vuelve el código original.
+Changes the game's data. No code is changed.	Cambia los datos del juego. No se cambia ningún código.
+While you hold {}, it changes the game's data. No code is changed.	Mientras mantienes {}, cambia los datos del juego. No se cambia ningún código.
+While you hold {} or {}, it changes the game's data. No code is changed.	Mientras mantienes {} o {}, cambia los datos del juego. No se cambia ningún código.
+Writes one number into the game's data: {}. No code is changed.	Escribe un número en los datos del juego: {}. No se cambia ningún código.
+While you hold {}, it writes one number into the game's data: {}. No code is changed.	Mientras mantienes {}, escribe un número en los datos del juego: {}. No se cambia ningún código.
+While you hold {} or {}, it writes one number into the game's data: {}. No code is changed.	Mientras mantienes {} o {}, escribe un número en los datos del juego: {}. No se cambia ningún código.
+Changes the game's data through a chain of pointers. No code is changed.	Cambia los datos del juego a través de una cadena de punteros. No se cambia ningún código.
+While you hold {}, it changes the game's data through a chain of pointers. No code is changed.	Mientras mantienes {}, cambia los datos del juego a través de una cadena de punteros. No se cambia ningún código.
+While you hold {} or {}, it changes the game's data through a chain of pointers. No code is changed.	Mientras mantienes {} o {}, cambia los datos del juego a través de una cadena de punteros. No se cambia ningún código.
+Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Escribe un número en los datos del juego, encontrado a través de una cadena de punteros: {}. No se cambia ningún código.
+While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Mientras mantienes {}, escribe un número en los datos del juego, encontrado a través de una cadena de punteros: {}. No se cambia ningún código.
+While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Mientras mantienes {} o {}, escribe un número en los datos del juego, encontrado a través de una cadena de punteros: {}. No se cambia ningún código.
+From {}	De {}
+From {}. In {}.	De {}. En {}.
+From {}, your zip	De {}, tu zip
+From {}, your zip.	De {}, tu zip.
+From {}, your zip. In {}.	De {}, tu zip. En {}.
+From {}, your folder	De {}, tu carpeta
+From {}, your folder.	De {}, tu carpeta.
+From {}, your folder. In {}.	De {}, tu carpeta. En {}.
+From {}, your file	De {}, tu archivo
+From {}, your file.	De {}, tu archivo.
+From {}, your file. In {}.	De {}, tu archivo. En {}.

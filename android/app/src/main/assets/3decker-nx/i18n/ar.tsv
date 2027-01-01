@@ -7943,3 +7943,32 @@ window {} · 3D about {}	النافذة {} · 3D نحو {}
 window {} · 3D dynamic, at least {}	النافذة {} · 3D ديناميكية، {} على الأقل
 window {} · 3D dynamic, at least about {}	النافذة {} · 3D ديناميكية، نحو {} على الأقل
 {}  ·  games start with this user	{}  ·  تبدأ الألعاب بهذا المستخدم
+Changes {} places in the game's code. Off puts the original code back.	يغير مواضع في برمجة اللعبة، عددها {}. «متوقف» يعيد البرمجة الأصلية.
+Changes 1 place in the game's code. Off puts the original code back.	يغير موضعًا واحدًا في برمجة اللعبة. «متوقف» يعيد البرمجة الأصلية.
+While you hold {}, it changes {} places in the game's code. Let go and the original code is back.	أثناء ضغطك على {}، يغير مواضع في برمجة اللعبة، عددها {}. أفلت فتعود البرمجة الأصلية.
+While you hold {} or {}, it changes {} places in the game's code. Let go and the original code is back.	أثناء ضغطك على {} أو {}، يغير مواضع في برمجة اللعبة، عددها {}. أفلت فتعود البرمجة الأصلية.
+While you hold {}, it changes 1 place in the game's code. Let go and the original code is back.	أثناء ضغطك على {}، يغير موضعًا واحدًا في برمجة اللعبة. أفلت فتعود البرمجة الأصلية.
+While you hold {} or {}, it changes 1 place in the game's code. Let go and the original code is back.	أثناء ضغطك على {} أو {}، يغير موضعًا واحدًا في برمجة اللعبة. أفلت فتعود البرمجة الأصلية.
+Changes the game's data. No code is changed.	يغير بيانات اللعبة. لا يتغيّر أي كود.
+While you hold {}, it changes the game's data. No code is changed.	أثناء ضغطك على {}، يغير بيانات اللعبة. لا يتغيّر أي كود.
+While you hold {} or {}, it changes the game's data. No code is changed.	أثناء ضغطك على {} أو {}، يغير بيانات اللعبة. لا يتغيّر أي كود.
+Writes one number into the game's data: {}. No code is changed.	يكتب رقمًا واحدًا في بيانات اللعبة: {}. لا يتغيّر أي كود.
+While you hold {}, it writes one number into the game's data: {}. No code is changed.	أثناء ضغطك على {}، يكتب رقمًا واحدًا في بيانات اللعبة: {}. لا يتغيّر أي كود.
+While you hold {} or {}, it writes one number into the game's data: {}. No code is changed.	أثناء ضغطك على {} أو {}، يكتب رقمًا واحدًا في بيانات اللعبة: {}. لا يتغيّر أي كود.
+Changes the game's data through a chain of pointers. No code is changed.	يغير بيانات اللعبة عبر سلسلة من المؤشرات. لا يتغيّر أي كود.
+While you hold {}, it changes the game's data through a chain of pointers. No code is changed.	أثناء ضغطك على {}، يغير بيانات اللعبة عبر سلسلة من المؤشرات. لا يتغيّر أي كود.
+While you hold {} or {}, it changes the game's data through a chain of pointers. No code is changed.	أثناء ضغطك على {} أو {}، يغير بيانات اللعبة عبر سلسلة من المؤشرات. لا يتغيّر أي كود.
+Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	يكتب رقمًا واحدًا في بيانات اللعبة، عُثر عليه عبر سلسلة من المؤشرات: {}. لا يتغيّر أي كود.
+While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	أثناء ضغطك على {}، يكتب رقمًا واحدًا في بيانات اللعبة، عُثر عليه عبر سلسلة من المؤشرات: {}. لا يتغيّر أي كود.
+While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	أثناء ضغطك على {} أو {}، يكتب رقمًا واحدًا في بيانات اللعبة، عُثر عليه عبر سلسلة من المؤشرات: {}. لا يتغيّر أي كود.
+From {}	من {}
+From {}. In {}.	من {}. في {}.
+From {}, your zip	من {}، ملف zip الخاص بك
+From {}, your zip.	من {}، ملف zip الخاص بك.
+From {}, your zip. In {}.	من {}، ملف zip الخاص بك. في {}.
+From {}, your folder	من {}، مجلدك
+From {}, your folder.	من {}، مجلدك.
+From {}, your folder. In {}.	من {}، مجلدك. في {}.
+From {}, your file	من {}، ملفك
+From {}, your file.	من {}، ملفك.
+From {}, your file. In {}.	من {}، ملفك. في {}.
