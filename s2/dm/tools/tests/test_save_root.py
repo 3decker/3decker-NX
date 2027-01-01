@@ -3,6 +3,7 @@ Commit, neither a delete that fails in the middle nor a file the storage failed 
 stop or a full storage at any single change to the disk leaves the old save or the new one, whole. The host's own code, built for this computer
 (dm/tools/tests/save_root_harness.py, with the tests)."""
 import os
+import random
 import shutil
 import sys
 import unittest
@@ -24,6 +25,24 @@ class SaveRoot(TraceTests, SaveRootTests, unittest.TestCase):
     def test_a_commit_syncs_only_what_it_changed(self):
         n = lambda t: sum(w == 'sync' for w, _ in t); few, many = n(self.trace('edit')), n(self.trace('edit', 'folders'))
         self.assertEqual(few, many, 'thirty more folders cost nothing'); self.assertEqual(n(self.trace('same', 'folders')), 0)
+
+    @unittest.skipIf(sys.platform == 'win32', 'files have no number of their own there')
+    def test_a_random_play_cut_off_anywhere(self):
+        """The power goes at random points of a random play (what was not synced is lost): the next start finds the last save committed, or the one being committed, whole. No Commit is
+        refused but where the storage was made to fail, and one that says it succeeded left what the game had"""
+        def one(seed, fault, cuts=24):
+            bad, steps = [], 0
+            for k in range(cuts + 1):
+                s = self.d / f'fuzz_{seed}_{fault}_{k}' / 'save'; s.parent.mkdir()
+                n = random.Random(seed * 1000 + k).randrange(1, steps + 1) if k else -1; r = self.run_('fuzz', s, seed, n, fault)
+                if r.returncode != (77 if k else 0): bad.append((seed, fault, n, r.returncode, r.stderr[-900:])); break
+                if not k: steps = int(r.stdout)
+                log = [l.split() for l in s.with_name('save.log').read_text().splitlines()]; last = max(i for i, l in enumerate(log) if l[0] == 'ok')
+                good = {log[last][1]} | {h for w, h in log[last:] if w == 'try' and (fault or log[-1][0] == 'try')}; look = self.run_('fuzzlook', s)
+                if look.returncode or look.stdout.strip() not in good: bad.append((seed, fault, n, 'start', look.returncode, look.stdout, log[last:], look.stderr[-900:]))
+                shutil.rmtree(s.parent)
+            return bad
+        self.assertEqual(sum(self.each(one, [(seed, fault) for seed in range(1, 5) for fault in (0, 1, 2)]), []), [])
 
 
 class Exchange:

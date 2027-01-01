@@ -690,10 +690,16 @@ static int swap_marker(const char *m, const char *a) {
     int fd = open(m, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600); if (fd < 0) return -1;
     size_t n = strlen(a); int r = write(fd, a, n) == (ssize_t)n ? fsync(fd) : -1; int e = errno; close(fd); errno = e; return r;
 }
-// The folder holding b synced: a marker's unlink is on the storage before the stage it guards runs
-static void swap_dir_sync(const char *b) {
+// The folder holding b synced: a marker's unlink is on the storage before the stage it guards runs. -1: the storage failed (one without fsync for a folder is taken as it is)
+static int swap_dir_sync(const char *b) {
     char d[4200]; snprintf(d, sizeof d, "%s", b); char *s = strrchr(d, '/'); if (s) { if (s == d) s[1] = 0; else *s = 0; } else strcpy(d, ".");
-    int fd = open(d, O_RDONLY | O_DIRECTORY | O_CLOEXEC); if (fd >= 0) { fsync(fd); close(fd); }
+    int fd = open(d, O_RDONLY | O_DIRECTORY | O_CLOEXEC); if (fd < 0) return 0;
+    int r = fsync(fd), e = errno; close(fd); errno = e; return r && e != EINVAL && e != EROFS && e != ENOSYS && e != ENOTSUP ? -1 : 0;
+}
+// b's marker m and its name are on the storage before b changes. -1: no marker is left and b is as it was (half written, on a full disk, it would name no folder and block every later commit)
+static int swap_begin(const char *m, const char *a, const char *b) {
+    if (!swap_marker(m, a) && !swap_dir_sync(b)) return 0;
+    int e = errno; unlink(m); swap_dir_sync(b); errno = e; return -1;
 }
 // Whether a folder holds a file anywhere below it (-1: it cannot be read; folders alone do not count): stage 2 leaves a as empty folders
 static int swap_has_files(const char *a) {
@@ -734,8 +740,7 @@ int plat_rename_swap(const char *a, const char *b) {
         char k[4200]; if (snprintf(k, sizeof k, "%s/.dm-keep", a) >= (int)sizeof k) { errno = ENAMETOOLONG; return -1; }
         if (swap_marker(k, "")) return -1;
     }
-    if (swap_marker(m1, a)) { int e = errno; unlink(m1); errno = e; return -1; }   // half written (a full disk) it would name no folder and block every later commit
-    swap_dir_sync(b);                                                   // from here on the commit is rolled forward, also after a crash: its name on the storage before stage 1 deletes
+    if (swap_begin(m1, a, b)) return -1;                                // from here on the commit is rolled forward, also after a crash
     return swap_apply(a, b, 1);
 }
 // Stage 2 for a delta: each folder of b that got something is synced, the inner ones first, and a keeps its empty folders until the marker is gone: a stop anywhere leaves the
@@ -757,8 +762,7 @@ static int delta_move(const char *a, const char *b) {
 }
 int plat_delta_swap(const char *a, const char *b) {   // a's files are on the storage (the caller). -1: with a marker of b left, the next plat_swap_recover finishes it; without, b is unchanged
     char m[4200]; if (snprintf(m, sizeof m, "%s.pend2", b) >= (int)sizeof m) { errno = ENAMETOOLONG; return -1; }
-    if (swap_marker(m, a)) { int e = errno; unlink(m); errno = e; return -1; }
-    swap_dir_sync(b);   // the marker's name on the storage before the save changes
+    if (swap_begin(m, a, b)) return -1;
     if (delta_move(a, b)) return -1;
     if (unlink(m)) return -1;
     swap_dir_sync(b); return 0;
