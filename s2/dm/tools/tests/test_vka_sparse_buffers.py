@@ -43,6 +43,7 @@ static int g_crumb_lv;
 #define VLOG(...) ((void)0)
 static uint64_t vka_frame(void) { return 0; }
 static void ssbo_unplaced(uint64_t a, uint64_t n, int mapped) { errors++; }
+static int nvn_pool_missed(uint64_t a) { return 0; }
 static void prefix_dropped(uint64_t a, uint64_t n, const char *op, unsigned missing) {}
 static void prefix_transfer_note(VkBuffer b, VkDeviceSize o, VkDeviceSize n, const char *op) {}
 static void prefix_update_drop(uint64_t a, uint64_t n, uint64_t issued, const char *op) {}

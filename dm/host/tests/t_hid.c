@@ -1029,7 +1029,7 @@ static void t_sideways(void) {
     dm_input_set(DM_BTN_A | DM_BTN_R, 20000, 0, 0, 0); next_frame(); fill(&s, 0, STYLE_JOYRIGHT);
     CHECK((s.buttons & 0xffff) == (DM_BTN_A | DM_BTN_R) && !(s.buttons >> 24) && s.rx == 20000 && !s.ry && h_hid_GetJoyAssign(&no1) == 0 && h_hid_GetHold() == 1, "switched off: a single Joy-Con is not turned, the hold is only noted");
     h_hid_SetStyles(STYLE_JOYDUAL | STYLE_JOYLEFT | STYLE_JOYRIGHT); CHECK(h_hid_GetStyle(&no1) == STYLE_JOYDUAL && h_hid_GetJoyAssign(&no1) == 0, "switched off: a pad stays a pair");
-    atomic_store(&g_sideways, 1); h_hid_JoyDual(&no1);
+    atomic_store(&g_sideways, 1); h_hid_JoyDual(&no1); h_hid_SetStyles(STYLE_JOYRIGHT);
     h_hid_HoldType(0); dm_input_set(DM_BTN_A, 0, 0, 0, 0); CHECK((next_frame(), fill(&s, 0, STYLE_JOYRIGHT), s.buttons) == DM_BTN_A, "upright again: A is A");
     dm_input_set(0, 0, 0, 0, 0); fill(&s, 0, STYLE_JOYRIGHT); h_hid_SetStyles(0xffffffffu); dm_pad_players(1);
 }
