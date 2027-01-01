@@ -70,6 +70,16 @@ On a Mali-G1-Ultra (app 2.0.1, system driver), after nine minutes, frame after f
 - **What changed:** the option **Faster large textures (Mali)** (`DM_VK_MALI_BC_RECTS`, off here until a Mali phone has run it; on in [Biomutant](../01004BA017CD6000/README.md)) decodes only the tiles written. The Adreno engine has always copied only those rectangles, from the same records, in every game. **Not run on a phone.**
 - **What is not known:** which kind of write fills the caches. A copy or a draw names its rectangle; a compute shader's store names none, and then the whole cache is still decoded and the option changes nothing. The log line now says it, with the option on or off: `written: 3 rectangles, 3468 blocks`, or `written: no rectangle: vka_tex.c:<line>` with the write's place in the source.
 
+## Open: closes and GPU hangs in players' reports
+
+No cause is proven for either, so nothing was changed.
+
+- **PowerVR BXM-8-256 (12 GB, system driver 25.1@6715691, app 2.1.0 Mali, game 2.0.76, mods and 4 cheats on; report #6474):** SIGSEGV inside the phone's driver (`vulkan.mtk.so+0x149fe0`, fault address 0x592) about 90 s in. The command encoder's last record is number 24, `vkCmdDrawIndexed`: the driver failed on an ordinary draw, so which state it misread is not in the log.
+  - In this report **Faster large textures (Mali)** was On. The same phone's other report (#6468) had it Off and ran some four minutes without a close, with wrong colors at 11 fps. That is one run of each, with another resolution scale: not proof, and the option stays off here.
+  - Missing: two runs on that phone with no mods or cheats and the same resolution scale, the option On in one and Off in the other.
+- **Adreno 650 (Xiaomi M2012K11AG, #92, #4339 and #6286; a Xiaomi 22021211RG, #2126), game 1.0.0, several Turnip builds:** device lost after about three minutes, each time in the frame's main graphics submission (266 to 272 draws). One player says it is the tutorial fight of Goku against Vegeta. No log names the pass or the draw.
+  - Missing: a log with `DM_VK_CRUMBS=2`, which names the last draw the GPU reached, and a run with the "older chips" driver (it has Mesa's later fixes for this family).
+
 ## Shaders
 
 - **13,769 shaders** (`1,215` compute, `2` geometry, `9,271` pixel, `3,281` vertex) extracted from `ShaderArchive-Global-` and `ShaderArchive-` IoStore archives (`dm/gfx/tools/shader_split.py`, Oodle-compressed).
