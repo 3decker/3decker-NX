@@ -1722,7 +1722,9 @@ static inline __attribute__((always_inline)) int scratch_span(VkDeviceSize n, Vk
         if (!b) { uint64_t t0 = now_ns(); b = sblk_new(bytes, indices);
                   if (b) { atomic_fetch_add_explicit(&g_scr_made, 1, memory_order_relaxed); atomic_fetch_add_explicit(&g_scr_made_ns, now_ns() - t0, memory_order_relaxed); } }
         if (!b && !(b = sblk_again(n, indices))) { pthread_mutex_unlock(&g_smu); return 0; }
-        b->used = 0; b->up = c; b->next = g_open[c]; g_open[c] = b; o = 0;
+        // A block the request fills goes behind the open one while that has room, or the next small request would take another (asterwake 97c2fa70). Both retire at the same value
+        sblk **link = n == b->size && g_open[c] && g_open[c]->used < g_open[c]->size ? &g_open[c]->next : &g_open[c];
+        b->up = c; b->next = *link; *link = b; o = 0;
     }
     b->used = o + n; *out = (vka_span){b->buf, b->ptr + o, o};
     if (c) g_ubytes += n;

@@ -841,3 +841,4 @@ Divinity: Original Sin 2 asks for UDP between its own sockets and for the networ
 A vibration ends while a box of the launcher is over the game (hle_haptics.h DM_HAPTICS_DIALOG and android/input_android.c input_hold of both engines, and their tests): after droidplay-core 683e3f8f (enjoyerofslop), MIT (notice above)
 Luigi's Mansion 3's check of a skeleton handle before its glow is drawn (dm/games/0100DCA0064A6000/patches.py, dm/tools/tests/test_luigis_mansion_3.py): from seedds/nxnative 089c1e5b (seedds, Eduard Rotaru), MIT (notice above)
 The log line on draws that start past instance 0 with an instance divisor (vka_divfirst.h of both engines): the driver limit was found by droidplay-core 5f13253f (enjoyerofslop), MIT (notice above)
+Staging and static memory keep the block that still has room (s2 vka_dev.c scratch_span, vka_shader.c vka_static, test_staging_tail.py) after asterwake 97c2fa70 and ebcd0dde (Link-248), GPL-3.0

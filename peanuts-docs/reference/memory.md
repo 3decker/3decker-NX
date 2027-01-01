@@ -558,6 +558,14 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Check:** `make -C dm/gfx/tex/tests run` (N: each band deswizzled from its own bytes only equals the whole level). On the phone, the `DM_VK_MEMLOG` lines: Mario Kart World 1.8.0's scratch peaked at 256 MiB and was 96-144 MiB when its run ended (1,488 MiB before). Donkey Kong Bananza ran unchanged: 30 fps, the same `[RED]` lines, the same PSS.
 - **Found on:** [Mario Kart World](../../dm/games/0400C3F00006E000/README.md) 1.8.0 at boot: 1,488 MiB of scratch in flight, next to 4,494 MiB of placed pools and 3,204 MiB of images (sparse images counted at their full size). The 16 GB phone stopped it 14 s in.
 
+### A whole block hides the room left in the one before it (Switch 2, Android)
+
+- **Symptom:** small copies between whole texture levels each take another staging block within one submission, and a small shader constant takes another 4 MiB static buffer right after an allocation that filled one.
+- **Cause:** `scratch_span` (`vka_dev.c`) and `vka_static` (`vka_shader.c`) hand out memory only from their current block. A request that fills a block of its own made that one current, so the room left in the block before it was not used again: until the submission ended, or for the life of the process.
+- **Fix:** a block filled by one request does not become the current one while the block before it has room. Staging blocks still retire together at the same value. After asterwake 97c2fa70 and ebcd0dde.
+- **Check:** `test_staging_tail.py` and the static block case of `test_vka_texture_replay.py`. Not run on a phone; how much memory a game saves is not measured.
+- **Found on:** synthetic cases; no game failure is claimed.
+
 ### Command buffers keep the memory of their largest recording (Android)
 
 - **Symptom:** (Android, Turnip) graphics memory rises by 1 to 2 MB a minute for hours while a game plays the same places again and again, though the replay's own pools, pipelines, scratch and descriptor sets all stay level. The growth is in the driver's own memory (`Gfx dev` in `dumpsys meminfo`), mostly in 512 kB blocks.
