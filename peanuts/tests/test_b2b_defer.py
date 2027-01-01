@@ -19,7 +19,7 @@ class B2BDefer(unittest.TestCase):
     def test_a_copy_not_kept_goes_the_old_way(self):
         i = EXEC.index('case OP_COPY_B2B: vka_state_op(&S.d, h.op, a);')
         self.assertIn('if (!b2b_kept) vka_rp_end();', EXEC[i:i + 600])
-        self.assertIn('case OP_COPY_B2B: mdx_write(); if (g_cb && !b2b_kept) {', EXEC)
+        self.assertIn('mdx_write_at(w[1], w[2]); } if (g_cb && !b2b_kept) {', EXEC)
 
     def test_the_source_is_read_only_when_no_write_to_it_is_pending(self):
         b = body(DRAW, 'int vka_rp_b2b_defer(')

@@ -2118,8 +2118,13 @@ enum { MDX_MAX = 1024 };
 static struct { uint64_t ind; VkBuffer buf; VkDeviceSize off; } g_mdx[MDX_MAX];
 static int g_mdx_n; static uint64_t g_mdx_ep = 1, g_mdx_scan_ep, g_mdx_sub = ~0ull, g_mdx_copies, g_mdx_splits, g_mdx_scans;
 static const uint8_t *g_xret[17]; static int g_nxret;   // exec's return points (the records after each OP_CALL being run), for the look-ahead
-static void mdx_write(void) { if (g_mdx_n || g_mdx_scan_ep == g_mdx_ep) { g_mdx_ep++; g_mdx_n = 0; } }
-static void mdx_sub(void) { if (g_mdx_sub != g_n_sub) { g_mdx_sub = g_n_sub; g_mdx_ep++; g_mdx_n = 0; } }
+// 3DECKER-NX: indirect quads on the GPU
+#define QIX_DEFAULT 1
+#define QIX_SYNC(a) ((void)0)
+#include "vka_quadind.inc"
+static void mdx_write_at(uint64_t d, uint64_t n) { if (g_mdx_n || g_qix_n || g_mdx_scan_ep == g_mdx_ep) { g_mdx_ep++; g_mdx_n = 0; } qix_drop(d, n); }   // 3DECKER-NX: the quads' records only where [d, d + n) overwrites them
+static void mdx_write(void) { mdx_write_at(0, ~0ull); }
+static void mdx_sub(void) { if (g_mdx_sub != g_n_sub) { g_mdx_sub = g_n_sub; g_mdx_ep++; g_mdx_n = 0; g_qix_n = 0; } }
 static int mdx_find(uint64_t ind) { for (int i = 0; i < g_mdx_n; i++) if (g_mdx[i].ind == ind) return i; return -1; }
 static int mdx_on(void) { return vka_mesh_on(); }
 static void mdx_copy(const uint64_t *inds, int n) {
@@ -2143,30 +2148,46 @@ static void mdx_copy(const uint64_t *inds, int n) {
 }
 // The indirect mesh draws from record p on (this list, then the lists that called it) up to the next write that could change a record; the copies made
 static void mdx_scan(const uint8_t *p) {
-    enum { QMAX = 256 }; uint64_t q[QMAX]; int nq = 0;
+    enum { QMAX = 256, QPAST = 4096 }; uint64_t q[QMAX]; int nq = 0;
+    uint64_t qq[QMAX]; int nqq = 0, mon = mdx_on(), qon = qix_on(), past = -1;   // 3DECKER-NX: the quads' records (vka_quadind.inc)
     const uint8_t *ret[17]; int nret = g_nxret; memcpy(ret, g_xret, sizeof(ret[0]) * (size_t)nret);
-    for (int guard = 0; guard < 200000 && nq < QMAX; guard++) {
+    for (int guard = 0; guard < 200000 && nq < QMAX && nqq < QMAX; guard++) {
         op_hdr h; memcpy(&h, p, sizeof h); const void *a = p + 8;
         if (h.op == OP_END) { if (!nret) break; p = ret[--nret]; continue; }
         if (vka_rec_bad(h.op, h.size, OP_COUNT_)) break;   // 3DECKER-NX: exec ends the list there
         if (h.op == OP_JUMP) { memcpy(&p, a, 8); if (vka_cmd_bad(p)) break; continue; }   // a target that names no record: exec ends the list there (vka_cmdhandle.h)
         if (h.op == OP_CALL) { if (nret == 17) break; ret[nret++] = p + h.size; memcpy(&p, a, 8); if (vka_cmd_bad(p)) break; continue; }
-        if (h.op == OP_DISPATCH || h.op == OP_COPY_B2B || h.op == OP_CLEAR_BUF || h.op == OP_COPY_T2B || h.op == OP_UPDATE_UB) break;
+        if (h.op == OP_DISPATCH || h.op == OP_CLEAR_BUF || h.op == OP_COPY_T2B) break;
+        // 3DECKER-NX: the mesh draws stop at an inline update or a buffer copy; the quads go on, a bounded way, unless it overwrites a record met: a pass that updates uniforms
+        // between its quad draws is not split for each one. One that writes a record met later drops that conversion when it is replayed (mdx_write_at)
+        if (h.op == OP_UPDATE_UB || h.op == OP_COPY_B2B) {
+            if (!qon) break;
+            if (past < 0) past = guard; else if (guard - past > QPAST) break;
+            uint64_t w[3] = {0}; memcpy(w, a, h.op == OP_COPY_B2B ? 24 : 16); int c = h.op == OP_COPY_B2B, hit = 0;
+            for (int k = 0; k < nqq && !hit; k++) hit = qix_hit(qq[k], w[c], w[c + 1]);
+            if (hit) break;
+            mon = 0;
+        }
+        if (qon && (h.op == OP_WAIT_EVENT || h.op == OP_WAIT_SYNC || h.op == OP_TF_STATE)) { if (!mon) break; qon = 0; }   // 3DECKER-NX: what comes after may be written by another queue or a capture
         if (h.op == OP_DRAW) { p_draw t; const p_draw *d = draw_rec(a, h.size, &t);
-            if (d->prim == NVN_PRIM_MESH && d->ind && mdx_find(d->ind) < 0) { int dup = 0; for (int k = 0; k < nq && !dup; k++) dup = q[k] == d->ind; if (!dup) q[nq++] = d->ind; } }
+            if (qon && qix_draw(d) && qix_find(d->ind) < 0) { int dup = 0; for (int k = 0; k < nqq && !dup; k++) dup = qq[k] == d->ind; if (!dup) qq[nqq++] = d->ind; }   // 3DECKER-NX
+            if (mon && d->prim == NVN_PRIM_MESH && d->ind && mdx_find(d->ind) < 0) { int dup = 0; for (int k = 0; k < nq && !dup; k++) dup = q[k] == d->ind; if (!dup) q[nq++] = d->ind; } }
         if (h.size < 8) break;
         p += h.size;
     }
     g_mdx_scan_ep = g_mdx_ep;
     if (nq) { g_mdx_scans++; mdx_copy(q, nq); }
+    if (nqq) qix_convert(qq, nqq);   // 3DECKER-NX
 }
 // Before a draw record: the look-ahead when a pass is about to open, a pass split for an indirect mesh draw it did not cover
 static void mdx_before_draw(const uint8_t *p, const p_draw *d) {
-    if (!mdx_on()) return;
+    if (!g_qix_seen && qix_draw(d)) g_qix_seen = 1;   // 3DECKER-NX: nothing looks for quads before a game's first such draw
+    int mon = mdx_on(), qon = qix_on();
+    if (!mon && !qon) return;
     mdx_sub();
-    int ind_mesh = d && d->prim == NVN_PRIM_MESH && d->ind;
-    if (!vka_rp_on()) { if (g_mdx_scan_ep != g_mdx_ep || (ind_mesh && mdx_find(d->ind) < 0)) mdx_scan(p); return; }
-    if (ind_mesh && mdx_find(d->ind) < 0) { vka_rp_end_why(VKPE_MESH); g_mdx_splits++; mdx_scan(p); }
+    int need = (mon && d && d->prim == NVN_PRIM_MESH && d->ind && mdx_find(d->ind) < 0) || (qon && qix_draw(d) && qix_find(d->ind) < 0);
+    if (!vka_rp_on()) { if (g_mdx_scan_ep != g_mdx_ep || need) mdx_scan(p); return; }
+    if (need) { vka_rp_end_why(VKPE_MESH); g_mdx_splits++; mdx_scan(p); }
 }
 int vka_mdx_args(uint64_t ind, VkBuffer *b, VkDeviceSize *o) {
     if (!mdx_on()) return vka_gpu_addr(ind, 12, b, o) && !(*o & 3);   // PEANUTS: virtual pool indirect mesh
@@ -2342,6 +2363,7 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
             if (g_cb && !g_pe_arm && pe_mode() >= 2) { g_pe_arm = 1; g_pe_d0 = g_stat_draws; }   // (Part effects)
             vka_event_replayed((volatile uint32_t *)(uintptr_t)val, m, v); break; }
         case OP_WAIT_EVENT: case OP_WAIT_SYNC:
+            g_qix_n = 0;   // 3DECKER-NX: another queue may write the quads' records before what comes after
             if (g_pk && !vka_wait_pass(h.op, a, p)) {
                 if (g_nxret > QS_NRET) { VRED_ONCE("a wait inside command lists nested deeper than %d: passed", QS_NRET); break; }
                 g_pk->p = p + h.size; g_pk->nret = g_nxret; memcpy(g_pk->ret, g_xret, sizeof(g_xret[0]) * (size_t)g_nxret);
@@ -2373,8 +2395,8 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
             break; }
         case OP_RESET_COUNTER: { uint64_t t; memcpy(&t, a, 8); if (t == NVN_COUNTER_TYPE_SAMPLES_PASSED) oq_reset(); break; }
         case OP_CLEAR_BUF: mdx_write(); if (g_cb) { const p_clear_buf *cb = a; vka_rw_pre(g_cb); buf_fill(cb->addr, cb->size, cb->value); vka_barrier(g_cb); vka_rw_point(g_cb, 'f', 0, cb->value, cb->addr); } break;
-        case OP_COPY_B2B: mdx_write(); if (g_cb && !b2b_kept) { uint64_t s_, d, n; memcpy(&s_, a, 8); memcpy(&d, (const uint8_t *)a + 8, 8); memcpy(&n, (const uint8_t *)a + 16, 8); vka_rw_pre(g_cb); buf_copy(s_, d, n); vka_barrier(g_cb); vka_rw_point(g_cb, 'c', 0, s_, d); } break;
-        case OP_UPDATE_UB: mdx_write(); g_n_ub++; if (g_cb) { uint64_t d, n; memcpy(&d, a, 8); memcpy(&n, (const uint8_t *)a + 8, 8); if (!n) break; /* PEANUTS */ if (!vka_rp_ub_defer(d, n, (const uint8_t *)a + 16)) { vka_rp_end(); vka_ub_flush(); vka_disp_settle(g_cb); /* PEANUTS: flush outside-pass UBs and settle dispatches before fallback */ vka_rw_pre(g_cb); buf_update((const uint8_t *)a + 16, d, n); vka_barrier(g_cb); vka_rw_point(g_cb, 'u', 0, n, d); } } break;
+        case OP_COPY_B2B: { uint64_t w[3]; memcpy(w, a, 24); mdx_write_at(w[1], w[2]); } if (g_cb && !b2b_kept) { uint64_t s_, d, n; memcpy(&s_, a, 8); memcpy(&d, (const uint8_t *)a + 8, 8); memcpy(&n, (const uint8_t *)a + 16, 8); vka_rw_pre(g_cb); buf_copy(s_, d, n); vka_barrier(g_cb); vka_rw_point(g_cb, 'c', 0, s_, d); } break;
+        case OP_UPDATE_UB: { uint64_t w[2]; memcpy(w, a, 16); mdx_write_at(w[0], w[1]); } g_n_ub++; if (g_cb) { uint64_t d, n; memcpy(&d, a, 8); memcpy(&n, (const uint8_t *)a + 8, 8); if (!n) break; /* PEANUTS */ if (!vka_rp_ub_defer(d, n, (const uint8_t *)a + 16)) { vka_rp_end(); vka_ub_flush(); vka_disp_settle(g_cb); /* PEANUTS: flush outside-pass UBs and settle dispatches before fallback */ vka_rw_pre(g_cb); buf_update((const uint8_t *)a + 16, d, n); vka_barrier(g_cb); vka_rw_point(g_cb, 'u', 0, n, d); } } break;
         case OP_SET_RT: S.rt = *(const p_set_rt *)a; S.has_rt = 1; break;
         case OP_SCISSOR: S.sc = *(const p_scissor *)a; S.has_sc = 1; break;
         case OP_COPY_STRIDE: { const p_copy_stride *cs = a; if (cs->image) S.copy_img_stride = cs->stride; else S.copy_stride = cs->stride; break; }
@@ -2393,7 +2415,7 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
                           if (!draw_skip() && g_cb) { p_draw_idx t; g_stat_draws++; mdx_before_draw(p, NULL); memu_before_draw(p, NULL); uint64_t sk = 0; if (g_oq_count) vka_draw_stats(NULL, &sk, NULL, NULL);
                           rcg_draw_begin(); vka_draw(&S.d, &S.rt, S.has_rt, &S.sc, S.has_sc, NULL, draw_idx_rec(a, h.size, &t)); rcg_draw_end(); oq_lost(sk); } else if (!draw_skip() && g_oq_count) g_oq_lost++; break;
         case OP_DISPATCH: mdx_write(); rcg_settle(); { int sk = draw_skip(), go = !sk && g_cb; if (go) rcg_draw_begin(); vka_dispatch_op(&S.d, a, sk); if (go) rcg_draw_end(); } break;
-        case OP_TF_STATE: vka_tf_state(a, g_cb); break;   // PEANUTS: transform feedback's byte counts, and what was captured copied out at End / Pause (vka_tf.c); the state itself: vka_state_op above
+        case OP_TF_STATE: g_qix_n = 0; vka_tf_state(a, g_cb); break;   // PEANUTS: transform feedback's byte counts, and what was captured copied out at End / Pause (vka_tf.c); the state itself: vka_state_op above
         case OP_DRAW_TEX: if (!draw_skip()) { if (g_cb) draw_tex(a); if (g_oq_count) { g_oq_lost++; g_oqs_skip++; } } else vka_draw_cond(); break;   // 3DECKER-NX: drawn (vka_drawtex.inc); an occlusion count over it stays "not known"
         default: break;   // state: taken by vka_state_op above
         }
