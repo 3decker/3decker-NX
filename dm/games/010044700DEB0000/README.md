@@ -40,5 +40,6 @@ OPPO OPD2409 (Snapdragon 8 Elite, SM8750P, Adreno 830v1, 15.1 GiB RAM, Android 1
 
 ## Open
 
+- **Shadows missing:** reported with Turnip on the Adreno 825 (#2141, #2609, #5237, #8164) and, in Rogue, on the Adreno 730 (#4617), so not one GPU alone. No report says that shadows are seen. The logs show the depth formats every other phone has, no failed pipeline with Turnip and the same shader library; the cause is not known. Next: a phone run with a dump of the shadow pass.
 - The 20 fps cap and the heap-check measurement have not been recorded yet. The boot-only smoke route is in `smoke.tsv`; the presses into gameplay were not recorded with `DM_KEYS`, so it checks boot and presentation, not the menus. Game speed was normal at every tested cap (30, 40, 45, 60 fps).
 - The add-on mount layout and input on Android have not been fully tested.
