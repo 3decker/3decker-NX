@@ -8366,3 +8366,41 @@ Installed, {}	Terpasang, {}
 You ticked {}	Anda mencentang {}
 Nothing changed. Connect to download {}.	Tidak ada yang berubah. Sambungkan internet untuk mengunduh {}.
 You free up {}. Your saves and your games stay.	Anda mengosongkan {}. Simpanan dan game Anda tetap ada.
+# Switch 2 games' own options (s2/dm/games/*/game.tsv)
+Defer texture edge checks	Periksa tepi tekstur nanti
+Checks the edges of newly uploaded compressed textures after their first copy.	Memeriksa tepi tekstur terkompresi yang baru setelah salinan pertamanya.
+Direct mesh payload reads	Baca data mesh langsung
+Mesh shader reads the translator can resolve go straight to the payload	Shader mesh membaca datanya langsung bila penerjemah bisa menentukannya
+Faster shader memory reads	Pembacaan memori shader lebih cepat
+Reuses the shader's last memory range lookup. The first launch builds updated pipelines.	Memakai ulang area memori terakhir yang dicari shader. Start pertama membuat ulang pipeline.
+GPU occlusion culling	GPU melewati objek tersembunyi
+Lets the GPU skip drawing hidden objects.	Membuat GPU tidak menggambar objek yang tersembunyi.
+Keep cave walls (Qualcomm)	Pertahankan dinding gua (Qualcomm)
+Restores missing cave walls on Qualcomm drivers. Can slow down other areas. No effect on Turnip.	Mengembalikan dinding gua yang hilang pada driver Qualcomm. Area lain bisa lebih lambat. Tidak berpengaruh pada Turnip.
+Limit background read-ahead	Batasi pembacaan awal di latar belakang
+Limits file-backed pool read-ahead to 8 MiB/s for steadier frame timing (Turnip)	Membatasi pembacaan awal memori yang disimpan di file ke 8 MiB/s agar jeda antar-frame lebih stabil (Turnip)
+Max resolution	Resolusi maksimal
+Keeps the 3D scene at full size: sharper, more GPU work. Best with Resolution › Quality	Menjaga adegan 3D tetap ukuran penuh: lebih tajam, GPU bekerja lebih berat. Paling cocok dengan Resolusi › Kualitas
+One background compile at a time	Satu kompilasi latar belakang dalam satu waktu
+Pipelines compile one at a time while the game runs (Turnip lost the device with more)	Pipeline dikompilasi satu per satu saat game berjalan (dengan lebih banyak, Turnip kehilangan GPU)
+One prewarm thread after the hold	Satu thread persiapan grafis setelah game berjalan
+One background thread makes the remaining recorded pipelines once the game runs (Turnip)	Satu thread latar belakang membuat sisa pipeline yang tercatat setelah game berjalan (Turnip)
+Online events	Event online
+Tells the game it is online so events that need a connection, such as Apples to Applin, can start. Nothing is sent. Experimental	Memberi tahu game bahwa ada koneksi agar event yang membutuhkannya, seperti Apples to Applin, bisa dimulai. Tidak ada yang dikirim. Eksperimental
+Pipeline libraries off	Tanpa pustaka pipeline
+A missing pipeline is built whole and optimized instead of linked quickly from parts (slower to build, faster to draw)	Pipeline yang belum ada dibuat utuh dan dioptimalkan, bukan dirangkai cepat dari bagian-bagian (lebih lama dibuat, lebih cepat menggambar)
+Rain and smoke textures	Tekstur hujan dan asap
+Loads effect textures the game fills late, if rain or smoke is missing. Untested. Restart the game after changing it.	Memuat tekstur efek yang diisi game belakangan, jika hujan atau asap tidak tampil. Belum diuji. Mulai ulang game setelah mengubahnya.
+Reuse freed textures	Pakai ulang tekstur yang dilepas
+Holds freed textures briefly so the game can reuse them.	Menahan sebentar tekstur yang dilepas agar game bisa memakainya lagi.
+Shader edits	Perubahan shader
+Applies shader optimizations for this game.	Menerapkan optimasi shader untuk game ini.
+Skip occlusion counts	Lewati hitungan objek tersembunyi
+Treats all objects as visible. May draw hidden objects.	Menganggap semua objek terlihat. Objek tersembunyi bisa ikut digambar.
+Submission parts of 96 draws	Kiriman per 96 gambar
+A long frame goes to the GPU in parts of 96 draws instead of 600, so the GPU starts sooner	Frame yang panjang dikirim ke GPU per 96 gambar, bukan 600, agar GPU mulai lebih awal
+Texture pool ×2	Memori tekstur ×2
+Twice the game's starting graphics memory. Max resolution needs it	Dua kali memori grafis awal game. Resolusi maksimal membutuhkannya
+Unlocked frame rate	FPS tanpa batas
+Game logic follows real time, so speed holds when fps changes. Does not raise fps	Game mengikuti waktu nyata, jadi kecepatannya tetap saat FPS berubah. Tidak menaikkan FPS
+Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. For Turnip drivers. The first start takes several minutes longer. Untested. Restart the game to apply	Saat mulai, membuat paling banyak dua program grafis sekaligus agar game tidak kehabisan peta memori Android lalu tertutup. Untuk driver Turnip. Start pertama beberapa menit lebih lama. Belum diuji. Mulai ulang game untuk menerapkan

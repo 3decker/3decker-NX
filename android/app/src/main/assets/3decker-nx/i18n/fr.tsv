@@ -8370,3 +8370,41 @@ Installed, {}	Installée, {}
 You ticked {}	Vous en avez coché {}
 Nothing changed. Connect to download {}.	Rien n'a changé. Connectez-vous pour télécharger {}.
 You free up {}. Your saves and your games stay.	Vous libérez {}. Vos sauvegardes et vos jeux restent.
+# Switch 2 games' own options (s2/dm/games/*/game.tsv)
+Defer texture edge checks	Vérifier plus tard les bords des textures
+Checks the edges of newly uploaded compressed textures after their first copy.	Vérifie les bords des nouvelles textures compressées après leur première copie.
+Direct mesh payload reads	Lecture directe des données de maillage
+Mesh shader reads the translator can resolve go straight to the payload	Les shaders de maillage lisent leurs données directement quand le traducteur peut les résoudre
+Faster shader memory reads	Lecture mémoire plus rapide dans les shaders
+Reuses the shader's last memory range lookup. The first launch builds updated pipelines.	Réutilise la dernière zone mémoire cherchée par le shader. Le premier lancement recrée les pipelines.
+GPU occlusion culling	Élimination des objets cachés par le GPU
+Lets the GPU skip drawing hidden objects.	Laisse le GPU ne pas dessiner les objets cachés.
+Keep cave walls (Qualcomm)	Garder les parois des grottes (Qualcomm)
+Restores missing cave walls on Qualcomm drivers. Can slow down other areas. No effect on Turnip.	Rétablit les parois de grotte manquantes avec les pilotes Qualcomm. Peut ralentir d'autres zones. Sans effet avec Turnip.
+Limit background read-ahead	Limiter la lecture anticipée en arrière-plan
+Limits file-backed pool read-ahead to 8 MiB/s for steadier frame timing (Turnip)	Limite à 8 MiB/s la lecture anticipée de la mémoire gardée dans un fichier, pour un rythme d'images plus stable (Turnip)
+Max resolution	Résolution maximale
+Keeps the 3D scene at full size: sharper, more GPU work. Best with Resolution › Quality	Garde la scène 3D en taille réelle : plus nette, plus de travail pour le GPU. Idéal avec Résolution › Qualité
+One background compile at a time	Une seule compilation en arrière-plan à la fois
+Pipelines compile one at a time while the game runs (Turnip lost the device with more)	Les pipelines sont compilés un par un pendant le jeu (avec plus, Turnip perdait le GPU)
+One prewarm thread after the hold	Un seul fil pour préparer les graphismes une fois le jeu lancé
+One background thread makes the remaining recorded pipelines once the game runs (Turnip)	Un fil en arrière-plan crée les pipelines enregistrés restants une fois le jeu lancé (Turnip)
+Online events	Événements en ligne
+Tells the game it is online so events that need a connection, such as Apples to Applin, can start. Nothing is sent. Experimental	Indique au jeu qu'il est en ligne pour que les événements qui demandent une connexion, comme Apples to Applin, puissent commencer. Rien n'est envoyé. Expérimental
+Pipeline libraries off	Sans bibliothèques de pipelines
+A missing pipeline is built whole and optimized instead of linked quickly from parts (slower to build, faster to draw)	Un pipeline manquant est créé en entier et optimisé au lieu d'être assemblé vite par morceaux (plus lent à créer, plus rapide à dessiner)
+Rain and smoke textures	Textures de pluie et de fumée
+Loads effect textures the game fills late, if rain or smoke is missing. Untested. Restart the game after changing it.	Charge les textures d'effets que le jeu remplit tard, si la pluie ou la fumée manque. Non testé. Redémarrez le jeu après l'avoir changé.
+Reuse freed textures	Réutiliser les textures libérées
+Holds freed textures briefly so the game can reuse them.	Garde un court instant les textures libérées pour que le jeu puisse les réutiliser.
+Shader edits	Modifications des shaders
+Applies shader optimizations for this game.	Applique des optimisations de shaders faites pour ce jeu.
+Skip occlusion counts	Ne pas compter les objets cachés
+Treats all objects as visible. May draw hidden objects.	Traite tous les objets comme visibles. Peut dessiner des objets cachés.
+Submission parts of 96 draws	Envois par lots de 96 dessins
+A long frame goes to the GPU in parts of 96 draws instead of 600, so the GPU starts sooner	Une image longue part au GPU par lots de 96 dessins au lieu de 600, pour que le GPU commence plus tôt
+Texture pool ×2	Mémoire de textures ×2
+Twice the game's starting graphics memory. Max resolution needs it	Double la mémoire graphique de départ du jeu. Résolution maximale en a besoin
+Unlocked frame rate	FPS sans limite
+Game logic follows real time, so speed holds when fps changes. Does not raise fps	Le jeu suit le temps réel et garde sa vitesse quand les FPS changent. N'augmente pas les FPS
+Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. For Turnip drivers. The first start takes several minutes longer. Untested. Restart the game to apply	Au démarrage, crée au plus deux programmes graphiques à la fois, pour que le jeu n'épuise pas les zones mémoire d'Android et ne se ferme pas. Pour les pilotes Turnip. Le premier démarrage prend plusieurs minutes de plus. Non testé. Redémarrez le jeu pour l'appliquer

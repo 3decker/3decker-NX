@@ -8370,3 +8370,41 @@ Installed, {}	설치됨, {}
 You ticked {}	{}개 선택함
 Nothing changed. Connect to download {}.	바뀐 것은 없습니다. {}을(를) 다운로드하려면 인터넷에 연결하세요.
 You free up {}. Your saves and your games stay.	{}의 공간이 생깁니다. 세이브와 게임은 그대로 남습니다.
+# Switch 2 games' own options (s2/dm/games/*/game.tsv)
+Defer texture edge checks	텍스처 가장자리 나중에 확인
+Checks the edges of newly uploaded compressed textures after their first copy.	새로 올린 압축 텍스처의 가장자리를 첫 복사 후에 확인해요.
+Direct mesh payload reads	메시 데이터 직접 읽기
+Mesh shader reads the translator can resolve go straight to the payload	변환기가 알아낼 수 있으면 메시 셰이더가 데이터를 직접 읽어요
+Faster shader memory reads	셰이더 메모리 더 빠르게 읽기
+Reuses the shader's last memory range lookup. The first launch builds updated pipelines.	셰이더가 마지막으로 찾은 메모리 범위를 다시 써요. 첫 실행 때 파이프라인을 새로 만들어요.
+GPU occlusion culling	GPU에서 가려진 물체 제외
+Lets the GPU skip drawing hidden objects.	GPU가 가려진 물체를 그리지 않게 해요.
+Keep cave walls (Qualcomm)	동굴 벽 유지 (Qualcomm)
+Restores missing cave walls on Qualcomm drivers. Can slow down other areas. No effect on Turnip.	Qualcomm 드라이버에서 사라진 동굴 벽을 되살려요. 다른 지역이 느려질 수 있어요. Turnip에서는 효과가 없어요.
+Limit background read-ahead	백그라운드 미리 읽기 제한
+Limits file-backed pool read-ahead to 8 MiB/s for steadier frame timing (Turnip)	파일에 둔 메모리의 미리 읽기를 8 MiB/s로 제한해 프레임 간격을 더 고르게 해요 (Turnip)
+Max resolution	최대 해상도
+Keeps the 3D scene at full size: sharper, more GPU work. Best with Resolution › Quality	3D 장면을 원래 크기로 유지해요. 더 선명하지만 GPU 부담이 커져요. 해상도 › 품질과 함께 쓰면 가장 좋아요
+One background compile at a time	백그라운드 컴파일을 한 번에 하나씩
+Pipelines compile one at a time while the game runs (Turnip lost the device with more)	게임 중에는 파이프라인을 하나씩 컴파일해요 (더 많으면 Turnip에서 GPU 연결이 끊겼어요)
+One prewarm thread after the hold	게임 시작 후 그래픽 준비 스레드 하나
+One background thread makes the remaining recorded pipelines once the game runs (Turnip)	게임이 시작되면 백그라운드 스레드 하나가 남은 저장된 파이프라인을 만들어요 (Turnip)
+Online events	온라인 이벤트
+Tells the game it is online so events that need a connection, such as Apples to Applin, can start. Nothing is sent. Experimental	Apples to Applin처럼 연결이 필요한 이벤트가 시작되도록 게임에 온라인 상태라고 알려요. 아무것도 전송하지 않아요. 실험적 기능
+Pipeline libraries off	파이프라인 라이브러리 끄기
+A missing pipeline is built whole and optimized instead of linked quickly from parts (slower to build, faster to draw)	없는 파이프라인을 조각으로 빠르게 잇지 않고 통째로 최적화해 만들어요 (만들기는 느리고 그리기는 빨라요)
+Rain and smoke textures	비와 연기 텍스처
+Loads effect textures the game fills late, if rain or smoke is missing. Untested. Restart the game after changing it.	비나 연기가 보이지 않을 때 게임이 늦게 채우는 효과 텍스처를 불러와요. 테스트 전이에요. 바꾼 뒤 게임을 다시 시작하세요.
+Reuse freed textures	해제된 텍스처 재사용
+Holds freed textures briefly so the game can reuse them.	해제된 텍스처를 잠시 보관해 게임이 다시 쓸 수 있게 해요.
+Shader edits	셰이더 수정
+Applies shader optimizations for this game.	이 게임용 셰이더 최적화를 적용해요.
+Skip occlusion counts	가려짐 계산 건너뛰기
+Treats all objects as visible. May draw hidden objects.	모든 물체를 보이는 것으로 처리해요. 가려진 물체도 그릴 수 있어요.
+Submission parts of 96 draws	96개씩 나누어 전송
+A long frame goes to the GPU in parts of 96 draws instead of 600, so the GPU starts sooner	긴 프레임을 600개 대신 96개씩 나누어 GPU로 보내 GPU가 더 빨리 시작하게 해요
+Texture pool ×2	텍스처 메모리 ×2
+Twice the game's starting graphics memory. Max resolution needs it	게임이 시작할 때 쓰는 그래픽 메모리를 두 배로 늘려요. 최대 해상도에 필요해요
+Unlocked frame rate	프레임 속도 제한 해제
+Game logic follows real time, so speed holds when fps changes. Does not raise fps	게임이 실제 시간을 따라 FPS가 바뀌어도 속도가 유지돼요. FPS를 높이지는 않아요
+Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. For Turnip drivers. The first start takes several minutes longer. Untested. Restart the game to apply	시작할 때 그래픽 프로그램을 한 번에 최대 두 개만 만들어 Android 메모리 맵이 모자라 게임이 종료되지 않게 해요. Turnip 드라이버용이에요. 첫 시작이 몇 분 더 걸려요. 테스트 전이에요. 적용하려면 게임을 다시 시작하세요
