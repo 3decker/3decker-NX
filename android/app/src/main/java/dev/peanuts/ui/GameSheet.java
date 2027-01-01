@@ -1440,7 +1440,7 @@ public final class GameSheet {
      *  profile does not know, or the one picked on the game's page: found in review). anyway: the player said Build anyway to its version */
     static void importAgain(Activity a, Library lib, LibraryScanner.Title t, CompanionPort.Item companion, Runnable started, UpdateFound.Found named, boolean anyway) {
         if (t == null || t.base == null || !t.base.canReimport() || lib == null) return;
-        dev.nxnative.android.ApkGate.ask(a, t.titleId, () -> importAgainAsked(a, lib, t, companion, started, named, anyway));   // 3DECKER-NX: as startBuild
+        dev.nxnative.android.ApkGate.ask(a, t.titleId, "import", () -> importAgainAsked(a, lib, t, companion, started, named, anyway));   // 3DECKER-NX: as startBuild
     }
 
     private static void importAgainAsked(Activity a, Library lib, LibraryScanner.Title t, CompanionPort.Item companion, Runnable started, UpdateFound.Found named, boolean anyway) {
@@ -1583,7 +1583,7 @@ public final class GameSheet {
      * Build, or Build anyway: for an UNSUPPORTED version (P1) this always asks first (Prepare never relaxes the check on its own any more, so without this
      * question the build would just stop and ask again from its stopped card)
      */
-    private void startBuild() { if (title != null && probing == null) dev.nxnative.android.ApkGate.ask(a, titleId, this::startBuildAsked); }   // 3DECKER-NX: this phone cannot run it with this APK: said first (ApkGate)
+    private void startBuild() { if (title != null && probing == null) dev.nxnative.android.ApkGate.ask(a, titleId, "build", this::startBuildAsked); }   // 3DECKER-NX: this phone cannot run it with this APK: said first (ApkGate)
 
     private void startBuildAsked() {
         if (title == null || probing != null) return;   // probing: the picked update is still being read, and its version decides the request
@@ -1610,7 +1610,7 @@ public final class GameSheet {
             long version = up != null ? up.version : LibraryScanner.baseVersion(t);
             boolean again = differs(a, t);   // the .nup that is there does not hold what is chosen: made again first, as the page's Build and Resume do
             if (again && up != null && t.supportedBuilds.containsKey(version)) { importAgain(a, lib, t, CompanionPort.forTitle(Library.catalogNow(), t.titleId), null); return; }   // nothing untested goes in
-            dev.nxnative.android.ApkGate.ask(a, t.titleId, () -> askAnyway(a, t, version, () -> {
+            dev.nxnative.android.ApkGate.ask(a, t.titleId, "anyway", () -> askAnyway(a, t, version, () -> {
                 BuildWarn.answered(a, t.titleId, version);
                 if (again) importAgain(a, lib, t, CompanionPort.forTitle(Library.catalogNow(), t.titleId), null, null, true); else lib.tryAnyway(t);
             }));

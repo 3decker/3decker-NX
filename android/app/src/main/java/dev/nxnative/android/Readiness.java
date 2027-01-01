@@ -413,10 +413,10 @@ final class Readiness {
         return s.toString();
     }
 
-    /** The facts as a report tells them. start.* (the functions an engine cannot start without, for ApkFit.lacks) stay on the phone: nobody agreed to send them */
+    /** The facts as a report tells them. start.* (the functions an engine cannot start without, for ApkFit.lacks) stay on the phone, and so does the build of its system (Prefs.factsHere): nobody agreed to send them */
     static String told(Map<String, String> f) {
         StringBuilder s = new StringBuilder();
-        for (Map.Entry<String, String> e : f.entrySet()) if (!e.getKey().startsWith("start.")) s.append(e.getKey()).append('=').append(e.getValue()).append('\n');
+        for (Map.Entry<String, String> e : f.entrySet()) if (!e.getKey().startsWith("start.") && !e.getKey().startsWith("vk_build")) s.append(e.getKey()).append('=').append(e.getValue()).append('\n');
         return s.toString();
     }
 }

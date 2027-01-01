@@ -47,7 +47,7 @@ STANDINS = {
  'dev.peanuts.ui.Lang': 'public class Lang { public static String any(android.content.Context c,String s){return s;} public static String format(android.content.Context c,String s,String v){return s.replace("{}",v);} }',
  'dev.peanuts.ui.Sheet': 'public class Sheet extends android.app.AlertDialog.Builder { public Sheet(android.app.Activity a){super(a);} }',
  'dev.peanuts.ui.MaliDriver': 'public class MaliDriver { public static boolean arm(java.util.Map<String,String> f){ return "0x13b5".equals(f.get("gpu.vendor")); } }',
- 'dev.peanuts.ui.DriverActivity': 'public class DriverActivity { public static void openNeeded(android.app.Activity a,String need){ sim.S.log("driver page "+need); } }',
+ 'dev.peanuts.ui.DriverActivity': 'public class DriverActivity { public static void openNeeded(android.app.Activity a,String need,String game){ sim.S.log("driver page "+need+" "+game); } }',
  'dev.nxnative.android.MainActivity': 'public class MainActivity extends android.app.Activity { void openLink(String s){} }',
  'dev.nxnative.android.Updater': 'class Updater { static void switchFlavor(Object a,String f,Runnable r){} }',
  'dev.nxnative.android.GpuGl': 'class GpuGl { static String name(){return null;} }',
@@ -56,8 +56,8 @@ STANDINS = {
  'dev.nxnative.android.Profile': 'class Profile { String titleId; static Profile first(){return new Profile();} }',
  'dev.nxnative.android.Native': 'class Native { static void load(String s){} static String readiness(String[] s){return null;} }',
  'dev.nxnative.android.GpuDriver': '''public class GpuDriver { public static class Info { public java.io.File dir; public String name; Info(String n){name=n;dir=new java.io.File(n);} } static Info pick; static String line; static java.util.List<Info> inst=new java.util.ArrayList<>(); static java.util.List<Info> installed(Object c){return inst;}
-  static Info selected(Object c){return pick;} static Info selected(Object c,String t){return pick;} static String lineDriver(Object c,String t){return DriverLaunch.line(line==null?java.util.List.of():java.util.List.of(line));} static String gpu(android.content.Context c){return Prefs.of(c).getString("gpu",null);} static String madeForOther(Object c,Info i){return null;} }''',
- 'dev.nxnative.android.BuildConfig': 'public final class BuildConfig { public static final String NX_FLAVOR="mali"; public static final int VERSION_CODE=1; }',
+  static Info selected(Object c){return pick;} static java.util.Map<String,Info> game=new java.util.HashMap<>(); static Info selected(Object c,String t){return game.containsKey(t)?game.get(t):pick;} static String choice(Object c,String t){return !game.containsKey(t)?null:game.get(t)==null?"":game.get(t).name;} static boolean needsAndroid11(Info i){return android.os.Build.VERSION.SDK_INT<30&&!i.name.startsWith("Mesa-PanVK");} static String lineDriver(Object c,String t){return DriverLaunch.line(line==null?java.util.List.of():java.util.List.of(line));} static String gpu(android.content.Context c){return Prefs.of(c).getString("gpu",null);} static String madeForOther(Object c,Info i){return null;} }''',
+ 'dev.nxnative.android.BuildConfig': 'public final class BuildConfig { public static final String NX_FLAVOR=System.getProperty("flavor","mali"); public static final int VERSION_CODE=1; }',
  'sim.S': '''public class S { public static long now; public static int binds; public static boolean okBind=true; public static java.util.List<Object[]> q=new java.util.ArrayList<>(); public static android.app.AlertDialog.Builder last; public static android.content.ServiceConnection c; public static StringBuilder out=new StringBuilder();
   public static void log(String s){ out.append(out.length()==0?"":", ").append(s); }
   public static void run(long to){ while(true){ Object[] b=null; for(Object[] x:q) if((Long)x[0]<=to&&(b==null||(Long)x[0]<(Long)b[0])) b=x; if(b==null) break; q.remove(b); now=(Long)b[0]; ((Runnable)b[1]).run(); } now=to; }
@@ -69,13 +69,27 @@ import sim.S; import android.app.Activity; import java.util.*;
 public class GateTest {
   static String facts(String v,String gpu,String api,int t,int d,int e){ return "gpu.name="+gpu+"\ngpu.vendor="+v+"\nvk.api="+api+"\nmemory.placedUsable=0\nstart.timelineSemaphore="+t+"\nstart.dynamicRendering="+d+"\nstart.extendedDynamicState="+e+"\n"; }
   static final String G57="Mali-G57 MC2", BAD=facts("0x13b5",G57,"1.1.177",1,0,0), GOOD=facts("0x13b5",G57,"1.3.277",1,1,1);
-  static void reset(String gpu,String old) throws Exception { S.now=0; S.q.clear(); S.binds=0; S.okBind=true; S.last=null; S.out.setLength(0); android.os.Build.FINGERPRINT="phone/1"; android.content.SharedPreferences.m.clear(); GpuDriver.pick=null; GpuDriver.line=null; GpuDriver.inst.clear();
+  static void reset(String gpu,String old) throws Exception { S.now=0; S.q.clear(); S.binds=0; S.okBind=true; S.last=null; S.out.setLength(0); android.os.Build.FINGERPRINT="phone/1"; android.content.SharedPreferences.m.clear(); GpuDriver.pick=null; GpuDriver.line=null; GpuDriver.inst.clear(); GpuDriver.game.clear(); android.os.Build.VERSION.SDK_INT=35;
     android.content.SharedPreferences.m.put("gpu",gpu); if(old!=null) Prefs.rememberFacts(null,Recommend.SYSTEM,old);
     try { var f=ApkGate.class.getDeclaredField("silent"); f.setAccessible(true); f.set(null,false); } catch(NoSuchFieldException x){} }
   static Runnable go(String n){ return () -> S.log(n); }
   static int bad; static void is(String what,Object have,Object want){ if(!Objects.equals(""+have,""+want)){ bad++; System.out.println("FAIL "+what+": "+have+" instead of "+want); } }
   static void anyway(){ S.last.on.get("Prepare anyway").onClick(null,0); }
+  static void press(String b){ S.last.on.get(b).onClick(null,0); }
+  /** The standard and Legacy APK on a Mali phone, and every Adreno: the notice and the driver page say the same */
+  static void others(String fl) throws Exception {
+    String own=facts("0x13b5","Mali-G715","1.3.277",1,1,1), pan=own.replace("placedUsable=0","placedUsable=1")+"ext.VK_EXT_map_memory_placed=1\nfeature.memoryMapPlaced=1\n";
+    for (String fp : new String[]{"phone/1","phone/2"}) for (int k=0;k<2;k++) { reset("Mali-G715",own); GpuDriver.inst.add(new GpuDriver.Info("PanVK Mali x")); Prefs.rememberFacts(null,"PanVK Mali x",pan); android.os.Build.FINGERPRINT=fp;
+      ApkGate.ask(new Activity(),null,go("all")); if(!S.q.isEmpty()) { if(k==0) S.answer(own); else S.run(9000); } is(fl+" a driver with maps for some games, "+fp+" "+k,S.out.toString().endsWith("all")&&S.last==null,true); }
+    for (int n : new int[]{540,610,618,642,650,660,710,725,735,740,750,810,812,825,829,830,840,850}) for (int sdk : new int[]{29,30,35}) { String g="Adreno (TM) "+n, w=fl+" "+g+" sdk "+sdk;
+      String need=ApkFit.forPhone("driver",g,sdk,fl); var page=dev.peanuts.ui.DriverAdvice.needed(need,g,sdk,fl); if(page==null) page=dev.peanuts.ui.DriverAdvice.advise(g,sdk,fl);
+      is(w+" "+page.en,page.system,"driver-none".equals(need)); if(sdk<30) is(w,need,"driver-none".equals(need)||n==830||n==840||n==825?need:"driver-none"); else if(n==810||n==812||n==829||n==850) is(w+" "+page.en,need+" "+page.en.startsWith("Turnip Gen8"),"driver true"); }
+    reset("Adreno (TM) 650",null); android.os.Build.VERSION.SDK_INT=29; ApkGate.ask(new Activity(),"g",go("g")); S.answer(facts("0x5143","Adreno (TM) 650","1.1.128",0,0,0));
+    if(fl.equals("legacy")) { is("650 on Android 10",S.last.on.keySet(),"[Prepare anyway, Back]"); is("names no driver",S.last.m.contains("Turnip"),false);
+      reset("Adreno (TM) 650",null); android.os.Build.VERSION.SDK_INT=29; GpuDriver.inst.add(new GpuDriver.Info("Turnip 27.0.0-R2")); ApkGate.ask(new Activity(),"g",go("g")); S.answer(facts("0x5143","Adreno (TM) 650","1.1.128",0,0,0)); is("one that cannot load is no help",S.last.m.contains("already on this phone"),false); }
+  }
   public static void main(String[] x) throws Exception {
+    if (!BuildConfig.NX_FLAVOR.equals("mali")) { others(BuildConfig.NX_FLAVOR); System.out.println(bad==0?"ok":bad+" wrong"); if(bad>0) System.exit(1); return; }
     // an old "no" is not today's when this check got no answer
     reset(G57,BAD); ApkGate.ask(new Activity(),"g",go("g")); S.answer(GOOD); is("good answer",S.out,"toast, g");
     reset(G57,BAD); ApkGate.ask(new Activity(),"g",go("g")); S.run(9000); is("too late",S.out,"toast, g");
@@ -104,6 +118,17 @@ public class GateTest {
     reset(G57,null); GpuDriver.inst.add(new GpuDriver.Info("FristOneRR v4.0.1")); Prefs.rememberFacts(null,"FristOneRR v4.0.1",GOOD.replace("placedUsable=0","placedUsable=1")); ApkGate.ask(a,"g",go("g")); S.answer(BAD);
     is("pick",S.last.on.keySet(),"[Pick a GPU driver, Prepare anyway, Back]"); is("words",S.last.m.contains("already on this phone"),true);
     reset(G57,null); GpuDriver.inst.add(new GpuDriver.Info("FristOneRR v4.0.1")); Prefs.rememberFacts(null,"FristOneRR v4.0.1",BAD); ApkGate.ask(a,"g",go("g")); S.answer(BAD); is("one that lacks it too",S.last.on.containsKey("Get the driver"),true);
+    // Android 10: only the driver whose library loads there is named, and one that cannot load is not "already on this phone"
+    for (String gpu : new String[]{G57,"Mali-G78","Mali-G710"}) for (int k=0;k<3;k++) { reset(gpu,null); android.os.Build.VERSION.SDK_INT=29; if(k==1) { GpuDriver.inst.add(new GpuDriver.Info("FristOneRR v4.0.1")); GpuDriver.inst.add(new GpuDriver.Info("PanVK Mali x")); } if(k==2) GpuDriver.inst.add(new GpuDriver.Info("Mesa-PanVK-27.0.0-devel"));
+      ApkGate.ask(a,"g",go("g")); S.answer(BAD.replace(G57,gpu)); String w="Android 10 "+gpu+" "+k; is(w,S.last.m.contains("FristOneRR")||S.last.m.contains("JimVulkan"),false); is(w+" words",S.last.m.contains(k==2?"already on this phone":"zenithblue"),true);
+      press(k==2?"Pick a GPU driver":"Get the driver"); is(w+" page",S.out,"toast, DIALOG, driver page panvk-10 null");
+      for (String t : new String[]{ApkFit.driverDo("panvk-10"),dev.peanuts.ui.DriverAdvice.advise(gpu,29,"mali").altEn}) is(w+" "+t,t.contains("zenithblue")&&!t.contains("FristOneRR")&&!t.contains("JimVulkan"),true); }
+    is("its source",dev.peanuts.ui.DriverAdvice.needed("panvk-10").repo,"zenithblue-oss/panvk-kbase-android");
+    // another button of the same game is another tap
+    reset(G57,null); ApkGate.ask(a,"g","build",go("build")); ApkGate.ask(a,"g","mods",go("mods")); ApkGate.ask(a,"g","mods",go("mods")); S.answer(GOOD); is("build, then build with mods",S.out,"toast, toast, toast, build, mods");
+    // the page of the game that has a pick of its own; the driver of all games would change nothing there
+    for (int k=0;k<3;k++) { reset(G57,null); GpuDriver.Info d=new GpuDriver.Info("FristOneRR v4.0.1"); GpuDriver.inst.add(d); if(k<2) { GpuDriver.pick=d; GpuDriver.game.put("g",null); GpuDriver.game.put("h",null); } ApkGate.ask(a,"g",go("g")); if(k==1) ApkGate.ask(a,"h",go("h")); S.answer(BAD);
+      press("Pick a GPU driver"); is("own pick "+k,S.out.toString().replace("toast, ",""),"DIALOG, driver page panvk-57 "+(k==0?"g":k==1?"h":"null")); }
     // "no other APK changes that" only where it is true; the notices agree with each other
     String[][] p={{"0x5143","Adreno (TM) 540"},{"0x19e5","Maleoon 910"},{"0x13b5","Mali-T880"},{"0x13b5",G57},{"0x1010","PowerVR BXM-8-256"},{"0x5143","Adreno (TM) 618"}};
     for (String[] g : p) for (String fl : new String[]{"standard","legacy","mali"}) for (int s=0;s<8;s++) {
@@ -117,6 +142,8 @@ public class GateTest {
     // what is sent
     Map<String,String> f=Readiness.merge(BAD,7.2,33); String r=Readiness.report("head",f,new ArrayList<>());
     is("start.* in the report",r.contains("start."),false); is("the older facts stay",r.contains("vk.api=1.1.177\n"),true);
+    f=new HashMap<>(f); f.put("vk_build@0x1","phone/1"); f.put("vk_build@","phone/1"); String t=Readiness.told(f), rr=Readiness.report("head",f,new ArrayList<>());
+    is("what stays on the phone",t.contains("start.")||t.contains("vk_build")||rr.contains("start.")||rr.contains("vk_build"),false); is("the rest is told",t.contains("vk.api=1.1.177"),true);
     is("driver line",DriverLaunch.line(List.of("A=1"))+DriverLaunch.line(List.of("DM_VK_DRIVER="))+DriverLaunch.line(List.of("DM_VK_DRIVER=/a","DM_VK_DRIVER = /b")),"nullsystem/b");
     System.out.println(bad==0?"ok":bad+" wrong"); if(bad>0) System.exit(1);
   } }
@@ -146,8 +173,10 @@ class GpuCheckTest(unittest.TestCase):
             (d / 'args').write_text('\n'.join('"' + str(f).replace('\\', '/') + '"' for f in files), encoding='utf-8')
             r = javarun.run(['javac', '-nowarn', '-d', str(d / 'out'), '@' + str(d / 'args')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr[-3000:])
-            r = javarun.run(['java', '-cp', str(d / 'out'), 'dev.nxnative.android.GateTest'], capture_output=True, text=True)
-            self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stdout[-3000:] + r.stderr[-2000:])
+            for flavor in ('mali', 'standard', 'legacy'):
+                with self.subTest(flavor):
+                    r = javarun.run(['java', '-Dflavor=' + flavor, '-cp', str(d / 'out'), 'dev.nxnative.android.GateTest'], capture_output=True, text=True)
+                    self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stdout[-3000:] + r.stderr[-2000:])
 
     def test_reports(self):
         """Every list of facts that leaves the phone goes through Readiness.told; the system's build is read where the facts are kept and compared, nowhere else; the check's process is not in a build's exit list"""

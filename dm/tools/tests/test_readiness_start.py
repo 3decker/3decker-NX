@@ -61,7 +61,11 @@ class Facts(unittest.TestCase):
             src = (REPO / 'dm/gfx' / engine / 'vka_readiness.c').read_text(encoding='utf-8')
             for k in re.findall(r'start\.\w+', src.split('vkGetPhysicalDeviceFeatures2)\n' if engine == 'vk_android' else 'vkGetPhysicalDeviceFeatures2) put', 1)[-1]):
                 self.assertIn(f'"{k}"', rec)
-        self.assertIn('GpuCheck.run(a, ask)', (JAVA / 'ApkGate.java').read_text(encoding='utf-8'))
+        gate = (JAVA / 'ApkGate.java').read_text(encoding='utf-8')   # every tap that waits starts the check, and its answer leads to the notice
+        self.assertRegex(gate, r'WAITING\.add\(new Tap\(a, titleId, action, go\)\);\s*if \(WAITING\.size\(\) == 1\) GpuCheck\.run\(a, ApkGate::answered\);')
+        answered = gate.split('void answered(boolean ok) {', 1)[1].split('\n    }\n', 1)[0]
+        self.assertIn('ask(a, game, false, false, ok ? driverFacts(a, null, any) : null, () ->', answered)
+        self.assertIn('t.go.run()', answered)
         man = (REPO / 'android/app/src/main/AndroidManifest.xml').read_text(encoding='utf-8')
         self.assertIn('<service android:name=".GpuCheck" android:exported="false" android:process=":gpucheck" />', man)
 

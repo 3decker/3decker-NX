@@ -117,10 +117,12 @@ public final class DriverActivity extends Activity {
 
     public static void open(Activity a) { a.startActivity(new Intent(a, DriverActivity.class)); }
 
-    /** 3DECKER-NX: the page for the driver a notice names (ApkFit.driverNeed): a PanVK one's own downloads at once, the page with its advice first for the rest. Back leads to the page */
-    public static void openNeeded(Activity a, String need) {
+    /** 3DECKER-NX: the page for the driver a notice names (ApkFit.driverNeed): a PanVK one's own downloads at once, the page with its advice first for the rest. Back leads to the page.
+     *  game: the title ID of a game with a pick of its own, whose page it is then; null for the driver of all games */
+    public static void openNeeded(Activity a, String need, String game) {
         DriverAdvice.Advice ad = DriverAdvice.needed(need);
         Intent i = new Intent(a, DriverActivity.class);
+        if (game != null) i.putExtra("title_id", game).putExtra("game_name", dev.nxnative.android.CheatsBridge.name(game));
         if (ad != null) {
             boolean here = false;   // one that is installed is picked on the page (Use), not downloaded again
             try { for (DriverPort.Driver d : DriverPort.installed(a)) here |= DriverAdvice.fits(ad, d.name); } catch (RuntimeException e) { Log.w(TAG, "gpu drivers: " + e); }

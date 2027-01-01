@@ -18,7 +18,8 @@ public final class FirstSteps {
 
     /** The same for one Switch game: its own driver where players' reports name one */
     public static dev.peanuts.ui.DriverAdvice.Advice advice(android.content.Context c, String titleId) {
-        dev.peanuts.ui.DriverAdvice.Advice needed = dev.peanuts.ui.DriverAdvice.needed(ApkFit.driverNeed(BuildConfig.NX_FLAVOR, Prefs.factsHere(c, Recommend.SYSTEM), GpuDriver.gpu(c)));
+        String gpu = GpuDriver.gpu(c), need = ApkFit.forPhone(ApkFit.driverNeed(BuildConfig.NX_FLAVOR, Prefs.factsHere(c, Recommend.SYSTEM), gpu), gpu, Build.VERSION.SDK_INT, BuildConfig.NX_FLAVOR);
+        dev.peanuts.ui.DriverAdvice.Advice needed = dev.peanuts.ui.DriverAdvice.needed(need, gpu, Build.VERSION.SDK_INT, BuildConfig.NX_FLAVOR);
         if (needed != null) return needed;   // a check read that no game opens with the phone's own
         return dev.peanuts.ui.DriverAdvice.advise(GpuGl.name(), Build.VERSION.SDK_INT, BuildConfig.NX_FLAVOR, titleId);
     }

@@ -6642,7 +6642,14 @@ This phone's own driver lacks functions that the app needs to draw, so Switch ga
 If a game fails, try another PanVK driver for that game.	ถ้าเกมไหนใช้ไม่ได้ ให้ลองไดรเวอร์ PanVK ตัวอื่นกับเกมนั้น
 PanVK for Mali (JimVulkan)	PanVK for Mali (JimVulkan)
 PanVK (FristOneRR)	PanVK (FristOneRR)
+Mesa PanVK (zenithblue)	Mesa PanVK (zenithblue)
+Turnip Gen8 V41 (StevenMXZ)	Turnip Gen8 V41 (StevenMXZ)
+Turnip Gen8 (StevenMXZ)	Turnip Gen8 (StevenMXZ)
+Many PanVK drivers cannot load on Android 10. You can try zenithblue's Mesa PanVK driver, and go back to the system driver if it goes worse.	ไดรเวอร์ PanVK จำนวนมากโหลดบน Android 10 ไม่ได้ ลองไดรเวอร์ Mesa PanVK ของ zenithblue ได้ และกลับไปใช้ไดรเวอร์ระบบถ้าแย่ลง
+No driver is known to help this phone with this app.	ยังไม่พบไดรเวอร์ที่ช่วยโทรศัพท์นี้กับแอปนี้ได้
+If a game fails, try another Turnip for that game.	ถ้าเกมไหนใช้ไม่ได้ ให้ลอง Turnip ตัวอื่นกับเกมนั้น
 FristOneRR's PanVK driver can bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	ไดรเวอร์ PanVK ของ FristOneRR ช่วยเพิ่มให้ได้ รับและเลือกก่อนเตรียมเกม เพราะการเตรียมใช้เวลานาน ไม่ใช่ทุกเกมที่ใช้กับมันได้
+On Android 10, zenithblue's Mesa PanVK driver may bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	บน Android 10 ไดรเวอร์ Mesa PanVK ของ zenithblue อาจช่วยเพิ่มให้ได้ รับและเลือกก่อนเตรียมเกม เพราะการเตรียมใช้เวลานาน ไม่ใช่ทุกเกมที่ใช้กับมันได้
 The PanVK for Mali driver (JimVulkan) can bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	ไดรเวอร์ PanVK for Mali (ของ JimVulkan) ช่วยเพิ่มให้ได้ รับและเลือกก่อนเตรียมเกม เพราะการเตรียมใช้เวลานาน ไม่ใช่ทุกเกมที่ใช้กับมันได้
 A driver made for this GPU, for example Turnip, can draw Switch games. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	ไดรเวอร์ที่ทำมาสำหรับ GPU นี้ เช่น Turnip วาดเกม Switch ได้ รับและเลือกก่อนเตรียมเกม เพราะการเตรียมใช้เวลานาน ไม่ใช่ทุกเกมที่ใช้กับมันได้
 The Mali APK asks less of the graphics driver, so games may open with it on this phone. They may also draw wrongly or not at all. It installs over this app: your games and saves stay.	APK Mali ต้องการจากไดรเวอร์กราฟิกน้อยกว่า เกมจึงอาจเปิดได้บนโทรศัพท์นี้ แต่ภาพอาจผิดเพี้ยนหรือไม่ขึ้นเลย ติดตั้งทับแอปนี้ได้: เกมและเซฟของคุณยังอยู่
@@ -6650,6 +6657,7 @@ Switch games will not open with this APK	เกม Switch จะเปิดไ�
 A driver that can help is already on this phone. Pick it before you prepare the game: preparing takes a long time. Not every game works with it.	ไดรเวอร์ที่อาจช่วยได้มีอยู่ในโทรศัพท์นี้แล้ว เลือกก่อนเตรียมเกม เพราะการเตรียมใช้เวลานาน ไม่ใช่ทุกเกมที่ใช้กับมันได้
 This phone's graphics driver lacks functions that the app needs to draw: the game would close at the start.	ไดรเวอร์กราฟิกของโทรศัพท์นี้ขาดฟังก์ชันที่แอปต้องใช้ในการวาด: เกมจะปิดตอนเริ่ม
 FristOneRR's PanVK driver can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	ไดรเวอร์ PanVK ของ FristOneRR ช่วยเพิ่มให้ได้ รับได้ที่ การตั้งค่า › ไดรเวอร์ GPU › เพิ่มไดรเวอร์ แล้วเลือกก่อนเตรียมเกม ไม่ใช่ทุกเกมที่ใช้กับมันได้
+On Android 10, zenithblue's Mesa PanVK driver may bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	บน Android 10 ไดรเวอร์ Mesa PanVK ของ zenithblue อาจช่วยเพิ่มให้ได้ รับได้ที่ การตั้งค่า › ไดรเวอร์ GPU › เพิ่มไดรเวอร์ แล้วเลือกก่อนเตรียมเกม ไม่ใช่ทุกเกมที่ใช้กับมันได้
 The PanVK for Mali driver (JimVulkan) can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	ไดรเวอร์ PanVK for Mali (ของ JimVulkan) ช่วยเพิ่มให้ได้ รับได้ที่ การตั้งค่า › ไดรเวอร์ GPU › เพิ่มไดรเวอร์ แล้วเลือกก่อนเตรียมเกม ไม่ใช่ทุกเกมที่ใช้กับมันได้
 No driver that the app can install is for this GPU, and no other APK changes that.	ไม่มีไดรเวอร์ที่แอปติดตั้งได้สำหรับ GPU นี้ และ APK อื่นก็ไม่ช่วย
 Switch games will not open on this phone	เกม Switch จะเปิดไม่ได้บนโทรศัพท์นี้

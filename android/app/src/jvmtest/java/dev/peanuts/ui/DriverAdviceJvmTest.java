@@ -116,6 +116,12 @@ public final class DriverAdviceJvmTest {
         eq(true, DriverAdvice.fits(first, "FristOneRR v4.0.1 (Mesa 27.0.0)")); eq(false, DriverAdvice.fits(first, "PanVK faux123 universal v2.0.0")); eq(false, DriverAdvice.fits(first, null));
         eq(true, DriverAdvice.fits(all, "PanVK Mali Bifrost and Valhall (kbase)")); eq(false, DriverAdvice.fits(all, "Mesa-PanVK-27.0.0-devel-521d5e60aa")); eq(false, DriverAdvice.fits(all, "Turnip 27.0.0-R2"));
         for (String need : new String[] {"no-start", "driver", "mali-gpu", "no-driver", null}) eq(null, DriverAdvice.needed(need));
+        // Android 10: the one whose library loads there, and the Mali page names no other. An Adreno whose own driver cannot draw: the page's own second choice, or nothing
+        DriverAdvice.Advice ten = DriverAdvice.needed("panvk-10");
+        eq(DriverAdvice.ZENITH, ten.repo); eq(DriverAdvice.LOW, ten.confidence); eq(true, DriverAdvice.fits(ten, "Mesa-PanVK-27.0.0-devel-521d5e60aa")); eq(false, DriverAdvice.fits(ten, "FristOneRR v4.0.1 (Mesa 27.0.0)"));
+        eq("Turnip Gen8 V41 (StevenMXZ)", DriverAdvice.needed("driver", "Adreno 810", 35, "standard").en); eq(true, DriverAdvice.fits(DriverAdvice.needed("driver", "Adreno 850", 35, "standard"), "Turnip Gen8 V41"));
+        for (String gpu : new String[] {"Adreno 540", "Adreno 830", "Mali-G57"}) eq(null, DriverAdvice.needed("driver", gpu, 35, "standard"));
+        eq(null, DriverAdvice.needed("driver", "Adreno 810", 29, "legacy")); eq(true, DriverAdvice.advise("Adreno 650", 29, "legacy").system);
         eq(true, of("Mali-G57 MC2").system); eq(true, of("Mali-G57 MC2").altEn.contains("FristOneRR") && of("Mali-G57").altEs.contains("FristOneRR"));
         for (String gpu : new String[] {"Mali-G52 MC2", "Mali-G77 MC9", "Mali-G1-Ultra MC12", "Mali-G610 MC6"}) eq(true, of(gpu).altEn.startsWith("Almost no player"));
         eq(false, DriverAdvice.advise("PowerVR B-Series BXM-8-256", 34, "mali").whyEn.contains("not been tested"));
