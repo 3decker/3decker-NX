@@ -4,6 +4,8 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| Mario Kart World | Switch 2 | 30 fps cap | Fifteen minutes and a whole race with no closes; its save loaded and saved again after a restart, with a test build of 2.1.3 | 2.1.3 |
+| Super Mario Odyssey | Switch | as the game is set | Ten minutes at 60 fps and no closes; its saves were there after a restart, with a test build of 2.1.3 | 2.1.3 |
 | Mario Kart World | Switch 2 | as the game is set | Ten minutes and a whole race with no closes; its save loaded and saved again after a restart, with a test build of 2.1.2 | 2.1.2 |
 | Super Mario Odyssey | Switch | as the game is set | Ten minutes at 60 fps with two area changes and no closes; its saves were there after a restart, with a test build of 2.1.2 | 2.1.2 |
 | Mario Kart World | Switch 2 | as the game is set | Ten minutes and a whole race with no closes; its save from 2.1.0 loaded, saved and opened again, with a test build of 2.1.1 | 2.1.1 |

@@ -1,5 +1,30 @@
 # Changelog de 3decker-NX
 
+## 2.1.3 (2026-12-31)
+
+**Resumen:** Mario Kart World y Mortal Kombat 1 (1.0.0) a 30 fps a velocidad normal. En prueba: arreglos para varios juegos, para teléfonos Mali y PowerVR, sonido, vibración, 3DS y Wii U, y kits de preparación sin firma. Abajo dice qué se probó en un teléfono.
+
+**Antes de actualizar:** instálala encima de la que tienes. Desinstalar borra partidas, juegos preparados y ajustes. Copia antes tus partidas. Desde la 2.1 no se puede volver a la 2.0 sin desinstalar.
+
+### 30 fps a velocidad normal
+- **Mario Kart World:** con el límite de 30 fps ya no va a cámara lenta y la imagen es más nítida. Antes se quedaba en unos 23 fps. Si el teléfono se calienta mucho, baja de 30 y el juego va más lento: en un Galaxy Z Fold 6 pasó tras unos 7 minutos seguidos, hasta unos 20 fps.
+- **Mortal Kombat 1, versión 1.0.0:** los combates van a velocidad normal con el límite en 30. Con el límite en 60, las escenas como los Fatal Blow ya no deberían ir casi al doble.
+- **En prueba:** JUMP FORCE y Sparking! ZERO (2.0.76) pueden mantener la velocidad aunque el teléfono no llegue a 60. Marvel Ultimate Alliance 3 permite elegir 30.
+
+### Cambios en prueba
+- **Juegos que fallaban:** World War Z (mundo blanco), Batman: Arkham y Outlast (preparación), A.O.T. 2 (pantalla negra), Avatar Legends, Rune Factory 4 y MotoGP 24 (no arrancaban) y Luigi's Mansion 2 HD (sin sonido en equipos con poca memoria). World War Z y A.O.T. 2 hay que prepararlos otra vez.
+- **Mali y PowerVR:** menos cierres seguidos al empezar, texturas que faltaban y Zenitsu en Demon Slayer 2.
+- **Preparar juegos:** ya no se detiene por memoria en teléfonos de 8 GB o menos, y podría tardar menos.
+- **Sonido, vibración y partidas:** sonido que se quedaba colgado, vibración que no paraba y archivos guardados que el juego no encontraba.
+- **Mandos:** tus botones guardados para todos los juegos valen también en los de Switch 2.
+- **Kits de preparación:** puedes agregar juegos con un archivo .pnk o .zip sin firma en Ajustes › App. El proyecto no los revisa.
+- **3DS y Wii U:** arreglos para cuelgues y cierres.
+- **Reportes:** si un juego no encuentra uno de sus propios archivos, el reporte que envías dice cuál. Lo ves antes de enviarlo.
+
+**Probado en un teléfono:** instalarla encima de la versión anterior, con tus juegos en su sitio; guardar, cerrar y volver a abrir; Mario Kart World a 30 fps: una carrera entera y 15 minutos; 10 minutos de Super Mario Odyssey; Mortal Kombat 1: una pelea a 30 fps y un Fatal Blow a 60.
+
+**No se probó en un teléfono:** los demás cambios en prueba, los juegos nuevos, y los Fatalities y la historia de Mortal Kombat 1. Tampoco Legacy ni Mali.
+
 ## 2.1.2 (2026-12-31)
 
 **Resumen:** Cambios en prueba: una opción para cuando la app toma tu TV por una segunda pantalla, juegos de Switch 2 desde lanzadores, amiibo rechazados, volver a copiar un juego y memoria en partidas largas. Abajo dice qué se probó en un teléfono.
