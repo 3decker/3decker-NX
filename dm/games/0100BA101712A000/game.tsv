@@ -1,0 +1,42 @@
+# Game profile of Ooblets (Switch, update 1.4.45 = v1376256)
+# Unity 2020.3.25f1 (IL2CPP) with FMOD and Addressables, SDK 13.3.5, NVN; subsdk0 is the movie module.
+# The shaders are Shader objects in the bundles of Data/StreamingAssets/aa and in Data, with 56 ComputeShader kernels, and 11 of Unity's own in main.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits c10ed270 (mrsnicoleahall, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100BA101712A000
+program_id	0100BA101712A000
+
+# ---- App ----
+name	Ooblets
+ipa	Ooblets.ipa
+app_category	public.app-category.simulation-games
+
+# ---- Versions ----
+build	v1376256	1.4.45	main=11e2a6b6068c7f7ee9f863c9299f6e04	subsdk0=d0f13015e5badf2243d60a2bc9b978dd	sdk=3644a6760469451cabc99f00c540acc2
+package	v1376256
+shader_versions	v1376256
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	Data/globalgamemanagers
+zip_store	.assets:.bundle:.dat:.ress
+
+# ---- Memory ----
+# The layout of the other Unity 2020.3.25f1 and SDK 13.3.5 kits: a 16 GB alias region, address space only on Android.
+mem_reserve	0x428000000
+mem_alias	0x400000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# The modules are about 84 MB
+mem_used	0x5800000
+sys_resource	0x1000000
+address_space	39
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Ooblets shaders
+depth_mode	zero
+fps_limit	60
+fps_limit_present	1
+fps_modes	30,60

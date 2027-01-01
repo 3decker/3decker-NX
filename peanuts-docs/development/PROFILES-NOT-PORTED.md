@@ -95,7 +95,7 @@ nxnative at `31ea80c62`, peanuts-kits' `dev` at `de5d1dd` and `main`, peanuts-na
 - Mario Strikers: Battle League 1.3.2, with nxnative's reader of its archives (`nlg4_shaders`), SONIC PICO PARK 1.0.1a, SONIC FORCES 1.1.0 (both releases) and, for Switch 2, Sonic Racing: CrossWorlds 2.01. Only run on a Mac.
 
 A folder in nxnative's `dm/games` is not always a profile: about 30 of the games asked for have only a `pso_manifest.tsv.gz` there (pipelines its players recorded), with no build IDs, modules or memory layout.
-Sniper Elite 4 (`010007B010FCC000`) and DYNASTY WARRIORS 8 (`0100E9A00CB30000`) are two of them: no open project has a profile.
+Sniper Elite 4 (`010007B010FCC000`) and DYNASTY WARRIORS 8 (`0100E9A00CB30000`) were two of them; both came in later from other projects.
 
 | Game | Title ID | What it needs |
 |---|---|---|
@@ -506,3 +506,10 @@ Left out:
 - Metro: Last Light (`0100F0400E850000`): its name does not fit the profile whose program it would share. Piczle Colors (`010002A00D168000`): a demo.
 - No source gives the name of `010016C00F474000`, `01009EB00EBAA000` and `01002E800E9D4000` (programs of The Witcher 3), `01003B701D174000` and `0100FCC01CC40000` (THE KING OF FIGHTERS XIII) and `0100787024044000` (Trails beyond the Horizon).
 - Every edition whose build IDs are of versions no profile here takes, one of them The Witcher 3 (`0100BFE00E9CA000`, one request).
+
+## For 2.1.9, a third look (2027-01-01)
+
+The forks and projects above were read again for what changed since the last round: 177 branches of 157 commits, and new repositories with a licence this app can take.
+
+- Brought, untested: DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition (`0100E9A00CB30000`) and WARRIORS OROCHI 4 Ultimate (`010016A00AEC0000`), from QuinaPort (quinaaa/quinaport-android, GPL-3.0-or-later), an Android app for these two games; and Ooblets (`0100BA101712A000`, peanuts-kits #700).
+- From QuinaPort's graphics code only the compare fix they need is here (`DM_VK_DENORM_CMP`). Left there: its resolution, camera, filter, shadow and cheat code, and its changes to clears on Mali, which its author says mend dark ground in WARRIORS OROCHI 4 on a Mali-G615.

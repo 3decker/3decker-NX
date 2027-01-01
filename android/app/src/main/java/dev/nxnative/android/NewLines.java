@@ -16,6 +16,7 @@ final class NewLines {
         "%s inside a render pass of several subpasses: given to the driver as it is",
         "%s inside a render pass: the pass is split there",
         "%s of a packed depth-stencil texture (format %#x) needs push descriptors: left out",
+        "%s shader %016llx: %d compares of a flushed value made one compare each (DM_VK_DENORM_CMP; %d modules so far)",
         "%s shader %016llx: %d draws in one dispatch (DM_VK_MEMU_MANY)",
         "%s shader %016llx: %d uniform reads made vec4 loads (DM_VK_UBO_VEC; %d modules so far)",
         "%s shader %016llx: a workgroup that draws nothing stops early (DM_VK_EARLY_OUT; %d so far)",

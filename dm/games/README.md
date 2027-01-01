@@ -1279,6 +1279,9 @@ One row per profile; the notes are each profile's `README.md`.
 | [FIFA 19](0100FFA0093E8000/README.md) | `0100FFA0093E8000` | 1.0.6 | 5.3.0 | EA's FIFA engine; our own profile, prepared on a PC, untested on a phone | NVN |
 | [LEGO Harry Potter Collection](010052A00B5D2000/README.md) | `010052A00B5D2000` | 1.0.1, 1.0.2 | 5.4.0 | TT Games and Double Eleven (the launcher and both games in NROs); profile from nxnative, untested here | NVN |
 | [EA SPORTS FC 24](0100BDB01A0E6000/README.md) | `0100BDB01A0E6000` | 1.53.dd6d | 15.3.2 | Frostbite (its NVN renderer in an NRO); profile from FC24iOS, untested here | NVN |
+| [DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition](0100E9A00CB30000/README.md) | `0100E9A00CB30000` | 1.0.0 | 5.6.0 | KTGL (Koei Tecmo, Omega Force) on NVN; profile from quinaport-android, untested here | NVN |
+| [WARRIORS OROCHI 4 Ultimate](010016A00AEC0000/README.md) | `010016A00AEC0000` | 1.0.13 | 7.3.2 | KTGL (Koei Tecmo, Omega Force) on NVN, its code in NROs; profile from quinaport-android, untested here | NVN |
+| [Ooblets](0100BA101712A000/README.md) | `0100BA101712A000` | 1.4.45 | 13.3.5 | Unity 2020.3.25f1 (IL2CPP), FMOD; profile from peanuts-kits, untested here | NVN |
 
 ## Keys
 

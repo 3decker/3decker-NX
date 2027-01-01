@@ -82,6 +82,11 @@ class Linkdata(unittest.TestCase):
             with open(os.path.join(t, 'DATA1.bin'), 'wb') as f: f.write(data)
             with open(os.path.join(t, 'DATA0.bin'), 'wb') as f: f.write(b''.join(struct.pack('<QQQQ', *e) for e in ents) + b'part')   # a partial entry at the end is not read
             self.assertEqual(self.scan(os.path.join(t, 'DATA1.bin'), 'DATA1.bin'), [('/DATA1.bin#0', stored), ('/DATA1.bin#1', b'plain entry')])   # as stored: kt_shaders inflates
+            for bin_, idx in (('LINKDATA.BIN', 'LINKDATA.IDX'), ('LINKDATA_U.BIN', 'LINKDATA_U.IDX')):   # 3DECKER-NX: WARRIORS OROCHI 4 Ultimate and its add-on
+                os.rename(os.path.join(t, 'DATA1.bin'), os.path.join(t, bin_)); self.assertIsNone(ss.linkdata_jobs(os.path.join(t, bin_), bin_))   # no index beside it
+                os.rename(os.path.join(t, 'DATA0.bin'), os.path.join(t, idx))
+                self.assertEqual(self.scan(os.path.join(t, bin_), bin_), [(f'/{bin_}#0', stored), (f'/{bin_}#1', b'plain entry')])
+                os.rename(os.path.join(t, bin_), os.path.join(t, 'DATA1.bin')); os.rename(os.path.join(t, idx), os.path.join(t, 'DATA0.bin'))
             with open(os.path.join(t, 'DATA0.bin'), 'wb'): pass
             self.assertEqual(ss.linkdata_jobs(os.path.join(t, 'DATA1.bin'), 'DATA1.bin'), [])   # an empty index plans no job, and the file is scanned whole
 

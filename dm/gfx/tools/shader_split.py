@@ -1069,6 +1069,7 @@ def linkdata_index(path):
     idx = ('DATA0.bin' if name == 'DATA1.bin'
            else 'LI_' + name[3:-4] + '.IDX' if name.startswith('LD_') and name.endswith('.BIN')
            else 'LINKDATA.IDX' if name == 'LINKDATA.BIN'   # PEANUTS: Dark Souls Remastered's LINKDATA.BIN beside its LINKDATA.IDX
+           else name[:-4] + '.IDX' if name.startswith('LINKDATA_') and name.endswith('.BIN')   # 3DECKER-NX: WARRIORS OROCHI 4 Ultimate's add-on, LINKDATA_U.BIN beside LINKDATA_U.IDX (after QuinaPort)
            else None)
     idx = idx and os.path.join(os.path.dirname(path), idx)
     return idx if idx and os.path.exists(idx) else None

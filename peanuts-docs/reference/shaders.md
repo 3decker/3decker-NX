@@ -1891,6 +1891,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Check:** `dm/tools/tests/test_ubo_component.py`: a made-up pixel shader, its rewritten module under `spirv-val`, and the other reads left alone. No phone run of 3decker-NX yet.
 - **Source:** nx2android's `nxnative/` folder at `5d008963` and [#850](https://github.com/shirai91/nx2android/pull/850) (rospec14, ElHereward), MIT. They compared Violet on an AYN Odin 2 and LUNAR on an AYN Thor with and without it; no GPU cost measured.
 
+### A compare of a flushed value that drivers get wrong
+
+- **Symptom:** (Android) every character stands in its bind pose, arms out, while the rest of the picture is right (DYNASTY WARRIORS 8, seen by QuinaPort on Mesa's PanVK with a Mali-G615 and on Snapdragon drivers).
+- **Cause:** the translator writes the console's compare with denormals flushed as `0.0 < (abs(x) < FLT_MIN ? 0.0 : x)`. Those drivers compile it wrongly in the game's skinning vertex shaders: the switch they read from a uniform comes out as zero.
+- **Fix:** at load time, off by default (`DM_VK_DENORM_CMP=1`, restart; `vka_denormcmp.h` `vka_spv_denorm_cmp`, `vka_shader.c` `denorm_cmp` of both engines): that form becomes `x >= FLT_MIN`, in place. The answer is the same for every value, NaN and infinity included. It is an option, on, in DYNASTY WARRIORS 8 and WARRIORS OROCHI 4 Ultimate.
+- **Check:** `dm/tools/tests/test_denorm_cmp.py`: a made-up vertex shader, its rewritten module under `spirv-val`, seven compares that only look like it left alone, and both forms compared over a million values. No phone run of 3decker-NX yet.
+- **Source:** [QuinaPort](https://github.com/quinaaa/quinaport-android) (Quina), GPL-3.0-or-later, which has it on for every game.
+
 ### Warp gathers of the Ampere tensor instructions in a 64-lane subgroup
 
 - **Symptom:** (Android, Vulkan) the picture pixelated or smeared in blocks: the upscaled 3D image in strips about 16 pixels wide, each stretched from one column, on both the System driver and Turnip; the HUD and the scene before the upscaler (`--dump-gpu` of a frame replay) clean. Worse in dark scenes (Donkey Kong Bananza's opening, "smeared in blocks of about 8 pixels").

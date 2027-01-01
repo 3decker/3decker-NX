@@ -1492,6 +1492,9 @@ EXPECTED = {
     '0100FFA0093E8000': ('FIFA 19', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010052A00B5D2000': ('LEGO Harry Potter Collection', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100BDB01A0E6000': ('EA SPORTS FC 24', 'target', '-', 'own,60,45,40,30,20,15', 'own,60,45,40,30,20,15', 'own,60,45,40,30,20,15', 'profile 30', '-'),
+    '0100E9A00CB30000': ('DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '010016A00AEC0000': ('WARRIORS OROCHI 4 Ultimate', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '0100BA101712A000': ('Ooblets', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
 }
 
 if __name__ == '__main__':

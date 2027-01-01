@@ -738,6 +738,10 @@
    "console": "Switch 1",
    "name": "The House in Fata Morgana - Dreams of the Revenants Edition"
   },
+  "010016A00AEC0000": {
+   "console": "Switch 1",
+   "name": "WARRIORS OROCHI 4 Ultimate"
+  },
   "010016E004796000": {
    "console": "Switch 1",
    "name": "Bridge Constructor Portal"
@@ -3854,6 +3858,10 @@
    "console": "Switch 1",
    "name": "Picross S"
   },
+  "0100BA101712A000": {
+   "console": "Switch 1",
+   "name": "Ooblets"
+  },
   "0100BA4026E94000": {
    "console": "Switch 1",
    "name": "Castlevania: Belmont's Curse"
@@ -4810,6 +4818,10 @@
    "console": "Switch 1",
    "name": "Bad North"
   },
+  "0100E9A00CB30000": {
+   "console": "Switch 1",
+   "name": "DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition"
+  },
   "0100EA001813A000": {
    "console": "Switch 1",
    "name": "Dungeon Village 2"
@@ -5688,6 +5700,45 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-perfil-warriors-orochi-4-ultimate",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010016A00AEC0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.13. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Crea algunos shaders al arrancar: la app los guarda la primera vez y luego termina de prepararlo. Las versiones anteriores a la 1.0.13 no se aceptan.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.13. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ele cria alguns shaders ao iniciar: o app os guarda na primeira vez e depois termina de prepará-lo. Versões anteriores à 1.0.13 não são aceitas.",
+    "en": "It can now be prepared in the app, with update 1.0.13. We have not tested it on a phone yet: tell us how it goes with «Report this game». It makes a few shaders when it starts: the app saves them the first time and then finishes preparing. Versions older than 1.0.13 are not accepted."
+   },
+   "reports": [
+    824
+   ]
+  },
+  {
+   "id": "2.1.8-perfil-ooblets",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100BA101712A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.4.45. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo se ha jugado con un driver Turnip.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.4.45. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Só foi jogado com um driver Turnip.",
+    "en": "It can now be prepared in the app, with update 1.4.45. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has only been played with a Turnip driver."
+   }
+  },
+  {
    "id": "2.1.8-perfil-lego-harry-potter-collection",
    "version": "2.1.8",
    "date": "-",
@@ -5724,6 +5775,27 @@
    },
    "reports": [
     159
+   ]
+  },
+  {
+   "id": "2.1.8-perfil-dynasty-warriors-8-xtreme-legends-definitive-edition",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100E9A00CB30000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Crea algunos shaders al arrancar: la app los guarda la primera vez y luego termina de prepararlo.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ele cria alguns shaders ao iniciar: o app os guarda na primeira vez e depois termina de prepará-lo.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». It makes a few shaders when it starts: the app saves them the first time and then finishes preparing."
+   },
+   "reports": [
+    788
    ]
   },
   {
