@@ -120,10 +120,10 @@ enum { VKTS_WATCH, VKTS_STATIC, VKTS_DYNAMIC };
 #define VKTS_REQUIET 64
 // gseq: the GPU writes' sequence number at its last binding (vka_tex.c vka_tex_gw_seq): a GPU write recorded since then over the range counts as a write (vka_draw.c tbuf_static)
 // sent: the submission that sent it to copies last; back: how many times it was sent there (0 = never)
-typedef struct { uint64_t addr, n, stamp, sub, gseq, sent; uint16_t quiet; uint8_t writes, state, back; } vktb_static;
+typedef struct { uint64_t addr, n, stamp, sub, gseq, sent; uint16_t quiet; uint8_t writes, state, back; const void *span; } vktb_static;   // 3DECKER-NX: span: the dirty tracker's range (nvn_dirty_span), so a look does not search every pool
 // A range seen for the first time in submission sub: watched from now on. 1 = the caller stamps it and protects its pages
 static inline int vktb_static_start(vktb_static *e, uint64_t addr, uint64_t n, uint64_t sub) {
-    e->addr = addr; e->n = n; e->stamp = 0; e->sub = sub; e->gseq = 0; e->sent = 0; e->quiet = 0; e->writes = 0; e->state = VKTS_WATCH; e->back = 0;
+    e->addr = addr; e->n = n; e->stamp = 0; e->sub = sub; e->gseq = 0; e->sent = 0; e->quiet = 0; e->writes = 0; e->state = VKTS_WATCH; e->back = 0; e->span = 0;
     return 1;
 }
 static inline int vktb_static_send_back(vktb_static *e, uint64_t sub) { e->state = VKTS_DYNAMIC; e->sent = sub; if (e->back <= VKTS_HOLDS) e->back++; return 0; }   // (0: copied)

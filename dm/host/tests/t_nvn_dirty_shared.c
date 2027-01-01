@@ -343,7 +343,46 @@ static void own_ranges_only(void) {   // a pool registered over the page while i
     if (o) { CHECK(atomic_load(&o->state[0]) == PG_BUSY, "the other pool's page is still its own (%d)", atomic_load(&o->state[0])); atomic_store(&o->state[0], PG_NONE); }
     nvn_dirty_remove_range(M + PG); nvn_dirty_remove_range(M); sane("own ranges");
 }
+#if !defined S2 && !defined TEST_OLD
+// DM_DIRTY_MAX: a range nobody wrote to since the stamp is answered without a look at its pages, and no answer is another one than the pages give
+static int same(const range_t *r, size_t at, size_t n, uint64_t s) {   // the answer, or -1: the two ways differ
+    size_t lo[2], hi[2]; int a[2], b[2];
+    for (int on = 0; on < 2; on++) { g_max_on = on; a[on] = nvn_dirty_since_span(r, M + at, n, s); b[on] = nvn_dirty_bounds_since(r, M + at, n, s, &lo[on], &hi[on]); }
+    return a[0] == a[1] && b[0] == b[1] && lo[0] == lo[1] && hi[0] == hi[1] && a[0] == b[0] ? a[0] : -1;
+}
+static void clean_at_once(void) {
+    nvn_dirty_add_range(M, 200 * PG); range_t *r = of(0, 200 * PG);
+    nvn_dirty_protect(M, 200 * PG); uint64_t s = nvn_dirty_now();
+    CHECK(same(r, 0, 200 * PG, s) == 0, "clean");
+    atomic_store(&r->gen[3], s + 1);   // a generation the maximum does not know of: only a look at the page finds it
+#ifdef NX_VK_MALI
+    atomic_store(&r->cgen[0], s + 1);
+#endif
+    size_t lo, hi;
+    g_max_on = 1; CHECK(!nvn_dirty_since_span(r, M, 200 * PG, s) && !nvn_dirty_bounds_since(r, M, 200 * PG, s, &lo, &hi), "on: no page looked at");
+    g_max_on = 0; CHECK(nvn_dirty_since_span(r, M, 200 * PG, s) && nvn_dirty_bounds_since(r, M, 200 * PG, s, &lo, &hi), "off: every page looked at");
+    g_max_on = 1; nvn_dirty_remove_range(M);
+    // random writes and protections, old and new stamps
+    nvn_dirty_add_range(M, 200 * PG); uint64_t st[32]; for (int i = 0; i < 32; i++) st[i] = nvn_dirty_now();
+    int clean = 0, dirty = 0;
+    for (int k = 0; k < 20000 && !g_fail; k++) {
+        size_t p = rnd(200), n = 1 + rnd((unsigned)(200 - p));
+        unsigned op = rnd(8); if (op == 0) w(p); else if (op == 1) prep_write(M + p * PG, 1 + rnd(3)); else if (op < 4) { nvn_dirty_protect(M + p * PG, n * PG); st[rnd(32)] = nvn_dirty_now(); }
+        r = of(0, 200 * PG); int a = same(r, p * PG, n * PG, st[rnd(32)]);
+        CHECK(a >= 0, "step %d: the two ways differ", k); if (a) dirty++; else clean++;
+        if (op == 7 && !rnd(200)) { nvn_dirty_remove_range(M); nvn_dirty_add_range(M, 200 * PG); }   // the same memory again: older stamps count as written
+    }
+    CHECK(clean > 100 && dirty > 100, "both answers seen: %d, %d", clean, dirty);
+    // a page whose protection failed is written at every question, whatever the stamp, and so is the range's maximum
+    gen_unprot(of(0, 200 * PG), 5); s = nvn_dirty_now();
+    CHECK(same(of(0, 200 * PG), 5 * PG, PG, s) == 1, "unprotected page"); CHECK(same(of(0, 200 * PG), 9 * PG, PG, s) == 0, "its neighbour");
+    g_max_on = 1; nvn_dirty_remove_range(M); sane("max");
+}
+#endif
 int main(void) {
+#if !defined S2 && !defined TEST_OLD
+    clean_at_once();
+#endif
     never_ending(); own_ranges_only(); swap_copy(0);
 #ifdef S2
     swap_copy(1);

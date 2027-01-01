@@ -2207,7 +2207,7 @@ void vka_tbuf_stats(char *b, size_t n, double frames) {   // since the last line
 // PEANUTS begin: static texel buffers (DM_VK_TBUF_STATIC, live, default 1 for every game since the owner decision of 2026-12-07, 0 the old copies; vka_tbuf.h vktb_static_step2). A read-only texel buffer tbuf_view would copy although it can be
 // viewed in place is watched with the dirty tracker; once neither the CPU nor the GPU has written it for VKTS_QUIET submissions it is viewed in place, until a write sends
 // it back to copies for a while (vktb_static_again; DM_VK_TBUF_STATIC=2: for good). The table is the recording thread's (as g_tbc), rebuilt without stale and refilled ranges when full (vktb_static_get)
-static void tbs_protect(vktb_static *e) { e->stamp = nvn_dirty_now(); nvn_dirty_protect((const void *)(uintptr_t)e->addr, (size_t)e->n); }   // stamp, then protect (nvn_dirty.h)
+static void tbs_protect(vktb_static *e) { e->stamp = nvn_dirty_now(); nvn_dirty_protect((const void *)(uintptr_t)e->addr, (size_t)e->n); e->span = nvn_dirty_span((const void *)(uintptr_t)e->addr, (size_t)e->n); }   // stamp, then protect (nvn_dirty.h)
 static void tbs_note(const vktb_static *e, const char *what) {
     static _Atomic int nl; if (atomic_fetch_add(&nl, 1) >= 24) return;
     uint64_t vka_frame(void);
@@ -2227,7 +2227,7 @@ static int tbuf_static(uint64_t addr, uint64_t n) {   // 1 = view it in place
     e->gseq = gs;
     if (gpu) g_tbs_gpu++;
     int was = e->state, protect = 0;
-    int wrote = e->sub != g_tbs_sub && nvn_dirty_since((const void *)(uintptr_t)addr, (size_t)n, e->stamp);
+    int wrote = e->sub != g_tbs_sub && e->state != VKTS_DYNAMIC && nvn_dirty_since_span(e->span, (const void *)(uintptr_t)addr, (size_t)n, e->stamp);
     int place = vktb_static_step2(e, g_tbs_sub, wrote, gpu, &protect);
     if (protect) tbs_protect(e);
     if (e->state != was) {
