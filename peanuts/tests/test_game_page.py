@@ -119,6 +119,21 @@ class Wiring(unittest.TestCase):
         missing = sorted(i for i in icons if not (DRAWABLE / f'pi_{i.replace("-", "_")}.xml').is_file())
         self.assertEqual([], missing, 'every icon the page names is a drawable of the app')
 
+    def test_no_row_of_ours_is_left_under_more(self):
+        # 3DECKER-NX: every row GameSettings builds in Picture, Speed and Controls has its place in the table: under More nobody finds it
+        src = (UI / 'GameAreas.java').read_text(encoding='utf-8')
+        known = {t for t, _ in re.findall(r'"([A-Z0-9][^"]*)", "([a-z][a-z0-9-]*)"', src[src.index('static {'):src.index('/** The headings upstream builds')])}
+        gs = (UP / 'GameSettings.java').read_text(encoding='utf-8')
+        gs = gs[gs.index('// ---- Picture ----'):gs.index('// ---- Game options: the profile')] + gs[gs.index('// ---- Controls ----'):gs.index('// ---- Advanced: for testers')]
+        titles = set(re.findall(r'new Ui\.Setting\(a, "[^"]+", "([^"]+)"', gs))
+        for f in ('ScreenMode', 'ResScale', 'PictureFx', 'BatterySaver', 'HeatMode', 'TiltButtons'):
+            self.assertIn(f + '.', gs)
+            java = (UP / f'{f}.java').read_text(encoding='utf-8')
+            for m in re.finditer(r'static Ui\.Setting (?:row|texRow|tryRow)\(.*?\n    \}', java, re.S):
+                titles |= set(re.findall(r'new Ui\.Setting\(a, "[^"]+", "([^"]+)"', m.group(0)))
+        self.assertGreater(len(titles), 20)
+        self.assertEqual([], sorted(titles - known))
+
     def test_a_phone_gets_the_areas_too(self):
         page = (UI / 'GamePage.java').read_text(encoding='utf-8')
         self.assertIn('public static boolean used(Context c) { return true; }', page)

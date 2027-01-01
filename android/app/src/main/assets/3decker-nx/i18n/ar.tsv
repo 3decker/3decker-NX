@@ -7079,3 +7079,19 @@ By {}	من {}
 Changes the game's code	يغيّر شيفرة اللعبة
 Only replaces the game's files	يستبدل ملفات اللعبة فقط
 Bigger textures can make the game slower, heat the phone or close the game.	قد تجعل الخامات الأكبر اللعبة أبطأ أو تسخّن الهاتف أو تغلق اللعبة.
+Draws the picture with the lines of an old TV. It changes at once in a running game.	يرسم الصورة بخطوط تلفاز قديم. يتغير فورًا في لعبة تعمل.
+Cooler and longer on the battery, with the graphics chip held back. From the next start.	حرارة أقل وبطارية تدوم أطول، مع الحد من شريحة الرسوميات. من التشغيل التالي.
+What this game does shortly before the phone slows down. It goes back once the phone has cooled.	ما تفعله هذه اللعبة قبيل أن يبطئ الهاتف. تعود كما كانت عندما يبرد الهاتف.
+How the Turnip driver draws this game. Change it only if the picture looks wrong. From the next start.	كيف يرسم تعريف Turnip هذه اللعبة. غيّره فقط إذا بدت الصورة خاطئة. من التشغيل التالي.
+Turns the motion controls around, for the phone and for controllers. From the next start.	يعكس التحكم بالحركة، للهاتف ولأذرع التحكم. من التشغيل التالي.
+Improve graphics	تحسين الرسوميات
+Crisp	حاد
+Pretty	جميل
+Fast	سريع
+One tap changes how this game looks. Off puts everything back as you had it.	لمسة واحدة تغيّر شكل هذه اللعبة. «متوقف» يعيد كل شيء كما كان لديك.
+Sharper picture and sharper ground and walls further away. Uses a little more of the graphics chip.	صورة أوضح، وأرض وجدران أوضح في البعيد. يستخدم شريحة الرسوميات أكثر قليلًا.
+Drawn larger, with smoother edges and sharp distance. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	يُرسم بحجم أكبر، بحواف أنعم وبعيد أوضح. يعمل الهاتف بجهد أكبر: قد تفقد اللعبة سرعتها، وقد يسخن الهاتف وتدوم البطارية أقل.
+Drawn smaller: more speed and less heat, with a softer picture.	يُرسم بحجم أصغر: سرعة أكبر وحرارة أقل، بصورة أنعم.
+If the game is open, close it and open it again to see it all.	إذا كانت اللعبة مفتوحة، فأغلقها وافتحها من جديد لترى كل شيء.
+You changed some of it by hand since: Off leaves that as you set it.	غيّرت بعضها بيدك بعد ذلك: «متوقف» يترك ذلك كما ضبطته.
+This game draws with its own engine: these do nothing in it.	ترسم هذه اللعبة بمحركها الخاص: هذه لا تفعل شيئًا فيها.

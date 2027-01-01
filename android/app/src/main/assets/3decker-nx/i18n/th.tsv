@@ -7082,3 +7082,19 @@ By {}	โดย {}
 Changes the game's code	เปลี่ยนโค้ดของเกม
 Only replaces the game's files	แทนที่เฉพาะไฟล์ของเกม
 Bigger textures can make the game slower, heat the phone or close the game.	พื้นผิวที่ใหญ่ขึ้นอาจทำให้เกมช้าลง เครื่องร้อน หรือเกมปิดตัว
+Draws the picture with the lines of an old TV. It changes at once in a running game.	วาดภาพให้มีเส้นแบบทีวีรุ่นเก่า เปลี่ยนทันทีในเกมที่เปิดอยู่
+Cooler and longer on the battery, with the graphics chip held back. From the next start.	เครื่องเย็นลงและแบตเตอรี่อยู่ได้นานขึ้น โดยจำกัดชิปกราฟิก มีผลเมื่อเปิดครั้งถัดไป
+What this game does shortly before the phone slows down. It goes back once the phone has cooled.	สิ่งที่เกมนี้ทำก่อนที่โทรศัพท์จะช้าลง และกลับเป็นเหมือนเดิมเมื่อเครื่องเย็นลง
+How the Turnip driver draws this game. Change it only if the picture looks wrong. From the next start.	วิธีที่ไดรเวอร์ Turnip วาดเกมนี้ เปลี่ยนเฉพาะเมื่อภาพผิดปกติ มีผลเมื่อเปิดครั้งถัดไป
+Turns the motion controls around, for the phone and for controllers. From the next start.	กลับทิศการควบคุมด้วยการเคลื่อนไหว ทั้งของโทรศัพท์และจอย มีผลเมื่อเปิดครั้งถัดไป
+Improve graphics	ปรับภาพให้สวยขึ้น
+Crisp	คมชัด
+Pretty	สวย
+Fast	เร็ว
+One tap changes how this game looks. Off puts everything back as you had it.	แตะครั้งเดียวเพื่อเปลี่ยนภาพของเกมนี้ ปิดเพื่อให้ทุกอย่างกลับเป็นเหมือนเดิม
+Sharper picture and sharper ground and walls further away. Uses a little more of the graphics chip.	ภาพคมขึ้น พื้นและผนังที่อยู่ไกลก็คมขึ้น ใช้ชิปกราฟิกเพิ่มเล็กน้อย
+Drawn larger, with smoother edges and sharp distance. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	วาดภาพใหญ่ขึ้น ขอบเรียบขึ้น และภาพไกลคมชัด โทรศัพท์ทำงานหนักขึ้น เกมอาจช้าลง เครื่องอาจร้อน และแบตเตอรี่หมดเร็วขึ้น
+Drawn smaller: more speed and less heat, with a softer picture.	วาดภาพเล็กลง เร็วขึ้นและร้อนน้อยลง แต่ภาพจะนุ่มลง
+If the game is open, close it and open it again to see it all.	ถ้าเกมเปิดอยู่ ให้ปิดแล้วเปิดใหม่เพื่อดูผลทั้งหมด
+You changed some of it by hand since: Off leaves that as you set it.	คุณปรับบางอย่างเองภายหลัง เมื่อปิด ค่านั้นจะยังเป็นตามที่คุณตั้งไว้
+This game draws with its own engine: these do nothing in it.	เกมนี้วาดภาพด้วยเอนจินของตัวเอง ตัวเลือกเหล่านี้จึงไม่มีผล

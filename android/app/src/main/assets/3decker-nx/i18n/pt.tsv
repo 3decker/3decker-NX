@@ -6984,3 +6984,19 @@ By {}	De {}
 Changes the game's code	Muda o código do jogo
 Only replaces the game's files	Só troca arquivos do jogo
 Bigger textures can make the game slower, heat the phone or close the game.	Texturas maiores podem deixar o jogo mais lento, esquentar o celular ou fechar o jogo.
+Draws the picture with the lines of an old TV. It changes at once in a running game.	Desenha a imagem com as linhas de uma TV antiga. Muda na hora em um jogo aberto.
+Cooler and longer on the battery, with the graphics chip held back. From the next start.	Menos calor e mais bateria, com o chip gráfico contido. A partir da próxima vez que iniciar.
+What this game does shortly before the phone slows down. It goes back once the phone has cooled.	O que este jogo faz pouco antes de o celular ficar lento. Volta ao que era quando o celular esfria.
+How the Turnip driver draws this game. Change it only if the picture looks wrong. From the next start.	Como o driver Turnip desenha este jogo. Mude só se a imagem ficar errada. A partir da próxima vez que iniciar.
+Turns the motion controls around, for the phone and for controllers. From the next start.	Inverte os controles de movimento, do celular e dos controles. A partir da próxima vez que iniciar.
+Improve graphics	Melhorar gráficos
+Crisp	Nítido
+Pretty	Bonito
+Fast	Rápido
+One tap changes how this game looks. Off puts everything back as you had it.	Um toque muda a aparência deste jogo. Desligado deixa tudo como você tinha.
+Sharper picture and sharper ground and walls further away. Uses a little more of the graphics chip.	Imagem mais nítida, e chão e paredes mais nítidos ao longe. Usa um pouco mais o chip gráfico.
+Drawn larger, with smoother edges and sharp distance. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	Desenhado maior, com bordas mais suaves e o fundo nítido. O celular trabalha mais: o jogo pode perder velocidade, o celular pode esquentar e a bateria dura menos.
+Drawn smaller: more speed and less heat, with a softer picture.	Desenhado menor: mais velocidade e menos calor, com a imagem mais suave.
+If the game is open, close it and open it again to see it all.	Se o jogo estiver aberto, feche e abra de novo para ver tudo.
+You changed some of it by hand since: Off leaves that as you set it.	Depois você mudou algo à mão: Desligado deixa como você colocou.
+This game draws with its own engine: these do nothing in it.	Este jogo desenha com seu próprio motor: isto não faz nada nele.

@@ -189,6 +189,20 @@ scene or their next start.
 A few games are fixed to Handheld because they need the touch screen or the pointer: their row says **Handheld: this game needs it (touch or
 pointer)**. Games whose own **Resolution** sets the mode have no Console mode row.
 
+### Can I make a game look better with one tap?
+
+Yes. Open the game's page, then **Graphics**. At the top, **Improve graphics** has four choices for that game:
+
+- **Crisp**: a sharper picture, and sharper ground and walls further away. Uses a little more of the graphics chip.
+- **Pretty**: the game is drawn larger, with smoother edges. The phone works harder: the game can lose speed, the phone can get hot and the
+  battery lasts less.
+- **Fast**: the game is drawn smaller, for more speed and less heat, with a softer picture.
+- **Off**: everything back as you had it. This is how every game starts.
+
+They change settings the page already has (**Resolution scale**, **Picture touch-ups** and **Distant textures**), so nothing is prepared
+again. If you change one of those by hand afterwards, Off leaves it as you set it. Close the game and open it again to see it all. A game
+that draws with its own engine, or that stays at its own size, shows only the choices that do something in it, or says that none does.
+
 ### Can I make a game sharper, or lighter, than its own resolution?
 
 Yes. **Resolution scale** is in Settings › Graphics and in the game's **Graphics** area. It draws the game's picture at a multiple of the size

@@ -7082,3 +7082,19 @@ By {}	제작: {}
 Changes the game's code	게임의 코드를 바꿔요
 Only replaces the game's files	게임의 파일만 바꿔요
 Bigger textures can make the game slower, heat the phone or close the game.	텍스처가 커지면 게임이 느려지거나 휴대폰이 뜨거워지거나 게임이 종료될 수 있어요.
+Draws the picture with the lines of an old TV. It changes at once in a running game.	화면을 옛날 TV처럼 줄무늬로 그려요. 실행 중인 게임에서 바로 바뀌어요.
+Cooler and longer on the battery, with the graphics chip held back. From the next start.	그래픽 칩을 아껴 써서 덜 뜨겁고 배터리가 오래가요. 다음 시작부터 적용돼요.
+What this game does shortly before the phone slows down. It goes back once the phone has cooled.	휴대폰이 느려지기 직전에 이 게임이 하는 일이에요. 휴대폰이 식으면 원래대로 돌아가요.
+How the Turnip driver draws this game. Change it only if the picture looks wrong. From the next start.	Turnip 드라이버가 이 게임을 그리는 방식이에요. 화면이 이상할 때만 바꾸세요. 다음 시작부터 적용돼요.
+Turns the motion controls around, for the phone and for controllers. From the next start.	휴대폰과 컨트롤러의 모션 조작을 뒤집어요. 다음 시작부터 적용돼요.
+Improve graphics	그래픽 개선
+Crisp	선명
+Pretty	예쁘게
+Fast	빠르게
+One tap changes how this game looks. Off puts everything back as you had it.	한 번 누르면 이 게임의 모습이 바뀌어요. 끄면 모두 원래대로 돌아가요.
+Sharper picture and sharper ground and walls further away. Uses a little more of the graphics chip.	화면이 더 선명해지고 먼 곳의 바닥과 벽도 또렷해져요. 그래픽 칩을 조금 더 써요.
+Drawn larger, with smoother edges and sharp distance. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	더 크게 그리고 가장자리는 부드럽게, 먼 곳은 선명하게 보여 줘요. 휴대폰이 더 일하므로 게임이 느려지거나 휴대폰이 뜨거워질 수 있고 배터리가 빨리 닳아요.
+Drawn smaller: more speed and less heat, with a softer picture.	더 작게 그려요. 더 빠르고 덜 뜨겁지만 화면은 부드러워져요.
+If the game is open, close it and open it again to see it all.	게임이 열려 있다면 닫았다가 다시 열어야 모두 보여요.
+You changed some of it by hand since: Off leaves that as you set it.	이후 직접 바꾼 설정이 있어요. 꺼도 그 설정은 그대로 둬요.
+This game draws with its own engine: these do nothing in it.	이 게임은 자체 엔진으로 그리므로 이 설정이 효과가 없어요.
