@@ -145,6 +145,8 @@ static struct { uint64_t tl_queued; pthread_mutex_t qmu; } V = {.qmu = PTHREAD_M
 #define vka_late_check(v) ((void)0)
 #define vka_hung() hung
 static int vka_worker_cpu_wait(uint64_t f, int how) { return 0; }
+enum { QT_CPU_WAIT = 12 };
+#define vka_qtrace(...) ((void)0)
 static void vka_worker_cpu_wait_end(int was) {}
 #define VLOG(...) logged++
 static int logged;

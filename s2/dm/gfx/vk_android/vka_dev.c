@@ -1124,6 +1124,7 @@ static inline int wait_done(uint64_t fence, uint64_t timeout_ns, int how) {   //
     }
     pthread_mutex_unlock(&g_fmu);
     if (more >= limit) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VLOG("the game's wait for fence %llu had %.1f s more than its %.1f s: the replay was still recording the work", (unsigned long long)fence, more / 1e9, limit / 1e9); }
+    if (!ok && cw) vka_qtrace(QT_CPU_WAIT, 0, fence, limit, 2, 0, 0, 0, NULL);   // 3DECKER-NX: the game goes on with the work not done
     vka_worker_cpu_wait_end(cw);
     return ok;
 }

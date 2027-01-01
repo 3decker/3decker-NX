@@ -4419,6 +4419,7 @@ int main(void) {
 #define mtl_addr(...) 1
 #define vka_tex_raw_pending(...) raw
 #define vka_as_note(...) ((void)0)
+#define vka_copy_rec(c) (c)
 #define VKA_ENV(k,d) (d)
 #define VLOG(...) ((void)0)
 #define VRED_ONCE(...) assert(0)

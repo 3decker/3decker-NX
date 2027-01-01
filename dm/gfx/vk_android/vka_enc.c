@@ -200,6 +200,8 @@ static void VKAPI_CALL e_vkCmdPipelineBarrier(VkCommandBuffer cb, VkPipelineStag
     END();
 }
 static void VKAPI_CALL e_vkCmdCopyBuffer(VkCommandBuffer cb, VkBuffer s, VkBuffer d, uint32_t n, const VkBufferCopy *rg) {
+    // 3DECKER-NX: the driver reads the buffer's record without a check and the app closes (vka_recsnap.h). The address: who asked for it
+    if (__builtin_expect(!s || !d || !n, 0)) { VRED_ONCE("a buffer copy with %s, asked for at %p, is left out", !s ? "no source" : !d ? "no target" : "no region", __builtin_return_address(0)); return; }
     DIRECT(vkCmdCopyBuffer, cb, s, d, n, rg);
     BEGIN(r_cpb, E_vkCmdCopyBuffer, A8(n * sizeof *rg)); r->s = s; r->d = d; r->n = n; r->r = (void *)cpy(&at, rg, n * sizeof *rg); END();
 }

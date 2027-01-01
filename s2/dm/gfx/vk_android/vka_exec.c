@@ -5,6 +5,7 @@
 // until the shader side lands. Every transfer op is followed by a full memory barrier: correct, not fast
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_recsnap.h"   // 3DECKER-NX
 #include "vka_split.h"
 #include "vka_mlfg.h"
 #include "vka_tf.h"
@@ -3006,6 +3007,11 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
     vka_barrier(g_cb);
 }
 // 3DECKER-NX: a copy into a texture says which texels it writes before it asks for the image, so a new one does not take its old content first (vka_tex.c "a copy that fills the whole")
+// 3DECKER-NX: an upload's record is taken once with what follows it, the texture's snapshot and the kept bytes' description (copy_kept). The texture is still read where the game recorded it:
+// its address may be what the texture tables know it by. The submit's own copy of the source is found by the record's address (vka_staging_kept, through vka_copy_rec)
+static struct { _Alignas(8) uint8_t b[((sizeof(p_copy_b2t) + 7) & ~(size_t)7) + sizeof(tex_t) + sizeof(p_copy_kept)]; const void *rec; } g_ct;
+static const p_copy_b2t *copy_taken(const void *a, uint32_t size) { size_t n = size - 8; if (n < sizeof g_ct.b) memset(g_ct.b + n, 0, sizeof g_ct.b - n); else n = sizeof g_ct.b; vka_rec_take(g_ct.b, a, n); g_ct.rec = a; return (const p_copy_b2t *)g_ct.b; }
+const void *vka_copy_rec(const void *c) { return c == (const void *)g_ct.b ? g_ct.rec : c; }
 static void copy_b2t(const p_copy_b2t *c) {
     if (c->tex) vka_tex_over_begin(c->tex, c->has_view && c->view.set_levels ? c->view.base_level : 0, c->has_view && c->view.set_layers ? c->view.min_layer : 0, &c->r);
     copy_bt(c, 1);
@@ -4401,7 +4407,7 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         if (g_cb && vka_hung()) abandon_recording();
         op_hdr h; memcpy(&h, p, sizeof h);
         const void *a = p + 8;
-        if (h.op != OP_END && vka_rec_bad(h.op, h.size, OP_COUNT_)) { VRED_ONCE("replay: %p in a command list (%d calls deep) is not a record (op %#x, size %#x): the list ends there", (const void *)p, depth, h.op, h.size); return 0; }
+        if (h.op != OP_END && vka_rec_bad(h.op, h.size, OP_COUNT_)) { VRED_ONCE("replay: %p in a command list (%d calls deep) is not a record (op %#x, size %#x): the list ends there", (const void *)p, depth, h.op, h.size); vka_list_damage(p); return 0; }
         if (__builtin_expect(vka_split_on, 0)) vka_split_to(split_part(h.op, a, h.size));
         if (unseen_op(h.op, a)) { p += h.size; continue; }
         if (h.op == OP_DRAW || h.op == OP_DRAW_IDX) {
@@ -4582,9 +4588,9 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
             break;
         case OP_CLEAR_DS: if (!S.rc_skip && g_cb) clear_ds(a); break;
         case OP_CLEAR_TEX: if (vka_grid_enabled) grid_clear_request(NULL, a); if (!S.rc_skip && g_cb) clear_tex(a); break;
-        case OP_COPY_B2T: if (g_cb && !S.copy_skip) copy_b2t(a); break;
-        case OP_COPY_T2B: mdx_write(); qdx_write(); if (g_cb && !S.copy_skip) { vka_rw_pre(g_cb); copy_bt(a, 0); vka_rw_point(g_cb, 't', 0, 0, 0); } break;
-        case OP_COPY_T2T: if (g_cb && !S.copy_skip) copy_t2t_over(a); break;
+        case OP_COPY_B2T: if (g_cb && !S.copy_skip) copy_b2t(copy_taken(a, h.size)); break;   // 3DECKER-NX: each record once (vka_recsnap.h)
+        case OP_COPY_T2B: mdx_write(); qdx_write(); if (g_cb && !S.copy_skip) { p_copy_b2t r; vka_rec_take(&r, a, sizeof r); vka_rw_pre(g_cb); copy_bt(&r, 0); vka_rw_point(g_cb, 't', 0, 0, 0); } break;
+        case OP_COPY_T2T: if (g_cb && !S.copy_skip) { p_copy_t2t r; vka_rec_take(&r, a, sizeof r); copy_t2t_over(&r); } break;
         case OP_DLSS: if (!compute_skipped() && g_cb) dlss_eval(a); break;
         case OP_AS_BUILD: mdx_write(); qdx_write(); if (!compute_skipped() && g_cb) as_build(g_cb, a); break;
         case OP_AS_COPY: mdx_write(); qdx_write(); if (!compute_skipped() && g_cb) as_copy(g_cb, a); break;
@@ -4606,7 +4612,7 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         case OP_DRAW_TEX:
             if (vka_grid_enabled) grid_target_request("draw_tex_request");
             if (!VKA_ENV("DM_VK_DRAW_TEXTURE", VKA_ENV("DM_VK_DRAW_TEX", 1))) not_yet(h.op);
-            else if (!S.rc_skip && g_cb) { if (dtx_needed()) draw_tex_plain(a); else draw_tex(a); }
+            else if (!S.rc_skip && g_cb) { p_draw_tex r; vka_rec_take(&r, a, sizeof r); if (dtx_needed()) draw_tex_plain(&r); else draw_tex(&r); }
             if (!S.rc_skip && g_oq_count) { g_oq_lost++; g_oqs_skip++; }
             if (S.rc_skip) vka_draw_cond();   // 3DECKER-NX
             break;
