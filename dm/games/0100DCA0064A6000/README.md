@@ -31,14 +31,16 @@ The ring has 8000 slots, then the positions of reading (+0x38), writing (+0x40) 
 
 | Side | Code | Order |
 |---|---|---|
-| Puts a batch in (`main+0x7a9730`; `main+0x7a9880` ends the same way) | the jobs' addresses are copied into the slots; `+0x7a982c stlr x20, [x8]`, the write position; then, called at `+0x7a9874`, `main+0x7a9f60`: `+0x7a9f6c str x8, [x0, #0x10]`, the limit | a plain store may be seen before an earlier store-release: the limit before the jobs |
+| Puts a batch in (`main+0x7a9730`; `main+0x7a9880` ends the same way) | the jobs' addresses are copied into the slots; `+0x7a982c stlr x20, [x8]`, the write position; `SignalLightEvent` on the ring's events (`+0x7a9840`); then, called at `+0x7a9874`, `main+0x7a9f60`: `+0x7a9f6c str x8, [x0, #0x10]`, the limit | a plain store may be seen before an earlier store-release: the limit before the jobs |
 | A worker that waits at the batch (`main+0x7a91e0`) | `+0x7a9344` asks `main+0x7aa1b0`, which reads the count (`ldar`) and then the limit, `+0x7aa1d4 ldr x0, [x8, #0x10]`; then `+0x7a93f0 ldar x23, [x22]`, the read position, compared with the limit only; `+0x7a9418 ldr x21, [x8, w23, uxtw #3]`, the job | on this path the write position is never read, and a later load may be done before the plain one: the job before the limit |
 
-So the worker can take what the slot held a lap before. The ring's other paths read the write position with `ldar` and are in order.
+So the worker can take what the slot held a lap before. The ring's other paths read the write position with `ldar` and are in order. The signal between the two stores does not help: a worker that already waits at the batch reads the limit without waiting for it.
+
+The limit has a second store, `+0x7a9e2c str x8, [x19, #0x10]`, done as a batch is set up, before its own jobs go in. It stays plain: it stores the write position that `+0x7a9e24 ldar` has just read, or the mark of a batch that is over, so every job it counts was in the ring before, and with the worker's new `ldar` that is in order.
 
 All three logs are on that path: `lr` is `main+0x7a9348` (the return of that question), `x19` is 5, and `x8` still holds the limit's low half, shifted by 3. In #7725 the limit was place 0x420 and the worker held 0x400, the first of 32; in #7128, 0x9dd and 0x9db. (`x8` of #409 was overwritten by the next load.)
 
-`lm3_job_ring` stores the limit with `stlr` and reads it with `ldar`, and changes nothing else. It is placed only where the two functions, the worker's and the one that puts a batch in match by fingerprint; the log of the preparation then says `stub 'job ring': a batch's limit is stored at 0x7a9f6c and read at 0x7aa1d4`, and the pack's `main.cuts.tsv` has two `job ring` rows; else `[RED] stub 'job ring' left out` and the code stays as it is. The Ghost Gallery's fix is placed or left out by itself. Only the code is written again; the shaders are kept.
+`lm3_job_ring` stores the limit with `stlr` and reads it with `ldar`, and changes nothing else. It is placed only where the two functions, the worker's and the one that puts a batch in match by fingerprint; the log of the preparation then says `stub 'job ring': a batch's limit is stored at 0x7a9f6c and read at 0x7aa1d4`, and the pack's `main.cuts.tsv` has two `job ring` rows; else `[RED] stub 'job ring' left out` and the code stays as it is. The Ghost Gallery's fix is placed or left out by itself. Only the code is written again; the shaders are kept. While that step runs, once and for a few minutes, the game cannot be started (`PackCheck.blocking`).
 
 ## Frame rate
 

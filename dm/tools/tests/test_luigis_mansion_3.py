@@ -27,7 +27,7 @@ STORE, LOAD, COUNT = SET_LIMIT + 0xC, LIMIT + 0x24, 0x246930
 DONE = 0x1fffffffffffffff   # what the reader gives for a batch that is over
 
 
-def text(table=TABLE, free_table=TABLE, minus_one=0x1280001c, store=0xf9000808):
+def text(table=TABLE, free_table=TABLE, minus_one=0x1280001c, store=0xf9000808, take_first=NOP, put_first=0xaa0003e0):
     frame, free = [NOP] * (SIZE // 4 - 1) + [RET], [NOP] * (0xE0 // 4 - 1) + [RET]
     def put(words, at, *new): words[at // 4:at // 4 + len(new)] = new
     at = LOOKUP - FRAME
@@ -37,7 +37,7 @@ def text(table=TABLE, free_table=TABLE, minus_one=0x1280001c, store=0xf9000808):
     set_limit = [0x3100043f, 0x92fc0008, 0x9a880048, store, RET]   # cmn w1, #1; mov x8, #DONE; csel x8, x2, x8, eq; str x8, [x0, #0x10]
     limit = [0xf9400408, 0x91002109, nso_asm.ADRP(10, LIMIT + 8, COUNT), 0x88dffd29, nso_asm.LDRX(10, 10, (COUNT & 0xfff) // 8), 0xb940014a, 0x5100054a, 0x6b0a013f,
              0x54000069, 0xf9400900, RET, 0x92fc0000, RET]   # the batch's count (ldar) against the workers - 1; above: ldr x0, [x8, #0x10], its limit; else DONE
-    take, put_batch = [NOP] * (0x398 // 4 - 1) + [RET], [0xaa0003e0] + [NOP] * (0x148 // 4 - 2) + [RET]
+    take, put_batch = [take_first] + [NOP] * (0x398 // 4 - 2) + [RET], [put_first] + [NOP] * (0x148 // 4 - 2) + [RET]
     return stubs.text_with_functions(0x20000, {FREE: free, FRAME: frame, SET_LIMIT: set_limit, LIMIT: limit, TAKE: take, PUT: put_batch})
 
 
@@ -64,7 +64,8 @@ class LuigisMansion3(stubs.StubRewrite):
                 _, img, cuts, log = self.rewrite('0100deadbeef6001', bytes.fromhex('55' * 16), bad, source(bad))
                 self.assertIn("[RED] stub 'billboard skeleton lookup' left out", log); self.assertNotIn('skeleton', cuts)
                 self.assertEqual(struct.unpack_from('<I', img, LOOKUP)[0], 0xb9400008); self.assertEqual(cuts.count('job ring:'), 2)   # the other fix still goes in
-        for name, bad, src in (('another store', text(store=0xf9000c08), None), ("the game's fingerprints", t, text(store=0xf9000c08))):   # str x8, [x0, #0x18]
+        for name, bad, src in (('another store', text(store=0xf9000c08), None), ("the game's fingerprints", t, text(store=0xf9000c08)),   # str x8, [x0, #0x18]
+                               ("another worker's function", text(take_first=0xaa0103e0), t), ('another function that puts a batch in', text(put_first=0xaa0103e0), t)):   # mov x0, x1
             with self.subTest(name):
                 _, img, cuts, log = self.rewrite('0100deadbeef6002', bytes.fromhex('77' * 16), bad, source(src or bad))
                 self.assertIn("[RED] stub 'job ring' left out", log); self.assertNotIn('job ring', cuts); self.assertEqual(cuts.count('billboard skeleton lookup'), 3)
