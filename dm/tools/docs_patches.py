@@ -688,6 +688,8 @@ OPTION_LEDGER = [   # (title ID, row, entry)
     ('0100CBF022E18000', 'DM_VK_EAGER_TEX', {'class': 'repair', 'what': "a texture pool slot makes and uploads its texture when the slot is written (vka_tex.c write_tex), offered as an option and recommended on every driver",
      'why': "the arena's one-time light-probe bake samples bindless texture pool slots on their first frame; without the uploads they read empty black and the players and crowd stay unlit",
      'retire': "replay: an image made and uploaded for a pool slot before the first draw or dispatch that samples it, for every game, so no profile needs every registered texture made"}),
+    ('010019D01D736000', 'DM_ROTK8_60FPS', {'class': 'choice', 'what': "option_patch words that pick the 60 Hz entry of the game's own 30/60 timing table and one refresh a picture",
+     'why': "a player option, off by default: the console runs it at 30 (from peanuts-kits; untested here)"}),
     ('0100CBF022E18000', 'DM_NBA_MYCAREER_OFFLINE', {'class': 'choice', 'what': "option_patch words that keep MyCAREER on the game's own offline code: the menu, save, build editor and save-load stops go through, and the chapter that would enter the online City plays the career's next scheduled game instead (MyCareer_PlayNextGame)",
      'why': "a player option, off by default: without a network the game refuses MyCAREER and a loaded career waits for the City's world server for good; the option trades the City, its story scenes and online rewards for an offline season"}),  # PEANUTS
 ]
@@ -706,6 +708,8 @@ PATCH_LEDGER = [   # (title ID, the BINDING entry's 'what', entry {'class', 'why
     ('01008DB008C2C000', 'interned file paths: a path whose last owner has begun to free it is not taken again', {'class': 'compat', 'why': "the game's own race, after nxnative: its file loader can take a path that is being freed (seen by its author on Sword on a Mac; untested here)"}),
     ('01000A10041EA000', 'keep startup input and file I/O outside the Havok router table', {'class': 'compat', 'why': "the game's own race: two helper threads start before the game's Havok listener is there, and take places in its table for good (from nxnative; untested here)"}),
     ('010003402954C000', 'First-run license loads before the inactive menu scene', {'class': 'compat', 'why': "the game's own start-up coroutines can each wait for the other (from nxnative; untested here)"}),
+    ('0100C6F01C4F8001', 'render-thread synchronization', {'class': 'compat', 'why': "the game's own race: its render thread is woken before the frame it draws is complete (from nxnative; untested here)"}),
+    ('010099801C4FA001', 'render-thread synchronization', {'class': 'compat', 'why': "the game's own race: its render thread is woken before the frame it draws is complete (from nxnative; untested here)"}),
     ('01001A5014220000', 'boot scene does not wait for the system-data message', {'class': 'compat', 'why': "the game's own start waits for the timer of a message that opens only when its save loads slowly (from nxnative; untested here)"}),
     ('0100FE701475A000', 'character selection without online lobby updates', {'class': 'compat', 'why': "the game's own character select uses an online lobby it could not make (from nxnative; untested here)"}),
     ('0100D2F00D5C0000', 'letter cache height 16384', {'class': 'repair', 'why': "the game's letter cache is 32,768 high and many GPUs stop at 16,384 (from nxnative; untested here)", 'retire': 'a texture higher than the GPU allows is kept in parts'}),

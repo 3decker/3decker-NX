@@ -174,7 +174,7 @@ id	console	name	versions	status	why	added
 010001000EB0C000	Switch 1	Circuit Superstars	1.6.0	untested	readme	1.5.2
 0100D8800B87C000	Switch 1	Cities: Skylines - Nintendo Switch Edition	1.0.3.37670	untested	readme	1.8.5
 0100A650179CA000	Switch 1	Citizen Sleeper	1.4.9	untested	readme	1.9.1
-0100B4001F81C000	Switch 1	Citizen Sleeper 2: Starward Vector	1.1.14	untested	readme	1.9.1
+0100B4001F81C000	Switch 1	Citizen Sleeper 2: Starward Vector	1.1.14 1.2.26	untested	readme	1.9.1
 0100ABA02501A000	Switch 1	CloverPit	1.4.2	untested	readme	1.9.1
 010008A021BF4000	Switch 1	CONERU -DIMENSION GIRL-	1.6.0	untested	readme	2.1.1
 010030B01DC52000	Switch 1	Constance	1.1.2.18259	untested	readme	1.8.2
@@ -193,6 +193,7 @@ id	console	name	versions	status	why	added
 01003D90058FC000	Switch 1	CrossCode	1.0.19	untested	readme	2.0.4
 0100B41013C82000	Switch 1	Cruis'n Blast	1.07	untested	readme	1.9.1
 01001AD01ABE8000	Switch 1	CRYMACHINA	1.2.0	untested	readme	2.1.1
+0100CEA007D08000	Switch 1	Crypt of the NecroDancer	v720896	untested	readme	2.1.4
 0100582010AE0000	Switch 1	Crysis 2 Remastered	1.3.0	untested	readme	1.9.4
 0100CD3010AE2000	Switch 1	Crysis 3 Remastered	1.3.0	untested	readme	1.9.4
 0100E66010ADE000	Switch 1	Crysis Remastered	1.8.0	untested	readme	1.9.4
@@ -294,12 +295,13 @@ id	console	name	versions	status	why	added
 010054E01D878000	Switch 1	EA SPORTS FC 25	v1703936	untested	readme	1.8.5
 01004FF021942000	Switch 1	EA SPORTS FC 26	v1835008	untested	readme	1.8.5
 0100C49025D3E000	Switch 1	EA SPORTS FC 27	v458752 v524288 v655360	profile		1.4.0-
+010071B00F63A000	Switch 1	Eastward	1.0.0	untested	readme	2.1.4
 0100ED9018F3E000	Switch 1	Eiyuden Chronicle: Hundred Heroes	1.0.7	untested	readme	2.1.4
 0100A9501759E000	Switch 1	Emio – The Smiling Man: Famicom Detective Club	1.0.0	untested	readme	1.9.1
 0100CCF012E9A000	Switch 1	ENDER LILIES: Quietus of the Knights	v458752	untested	readme	1.7.1
 0100EF901E552000	Switch 1	ENDER MAGNOLIA: Bloom in the Mist	1.1.1	untested	readme	1.8.5
 010067B017588000	Switch 1	Endless Ocean Luminous	1.0.0	untested	readme	1.9.4
-01009D60076F6000	Switch 1	Enter the Gungeon	2.1.92	untested	readme	1.8.2
+01009D60076F6000	Switch 1	Enter the Gungeon	2.1.92 2.1.93	untested	readme	1.8.2
 0100D11013E6A000	Switch 1	ESCHATOS	1.0.0	untested	readme	2.1.1
 0100F9600E746000	Switch 1	ESP Ra.De. Ψ	1.4.1	untested	readme	1.8.5
 0100BC402704C000	Switch 1	Eternal Palace Sakura	1.0.1	untested	readme	1.9.1
@@ -533,7 +535,12 @@ id	console	name	versions	status	why	added
 0100C1301A9C2000	Switch 1	METAL GEAR SOLID - Master Collection Version	3.0.0	untested	readme	1.9.4
 0100A4301AA0C001	Switch 1	METAL GEAR SOLID 2: Sons of Liberty	2.1.0	untested	readme	2.1.4
 0100A4301AA0C000	Switch 1	METAL GEAR SOLID 2: Sons of Liberty - Master Collection Version	2.1.0	untested	readme	1.9.3
-0100D0B01C4F4002	Switch 1	METAL GEAR SOLID 4: Guns of the Patriots	v0 1.4.1	untested	readme	1.9.1
+0100D0B01C4F4002	Switch 1	METAL GEAR SOLID 4: Guns of the Patriots	v0 1.4.1 1.4.4	untested	readme	1.9.1
+0100D0B01C4F4003	Switch 1	METAL GEAR SOLID 4: Guns of the Patriots (MGS1 flashback)	1.4.4	untested	readme	2.1.4
+010099801C4FA001	Switch 1	METAL GEAR SOLID: Peace Walker	1.3.0	untested	readme	2.1.4
+0100C6F01C4F8001	Switch 1	METAL GEAR SOLID: Peace Walker (Japan)	1.3.0	untested	readme	2.1.4
+010099801C4FA000	Switch 1	METAL GEAR SOLID: Peace Walker - Master Collection Version	1.3.0	untested	readme	2.1.4
+0100C6F01C4F8000	Switch 1	METAL GEAR SOLID: Peace Walker - Master Collection Version (Japan)	1.3.0	untested	readme	2.1.4
 0100BE6015772000	Switch 1	Metal Slug Tactics	1.0.4	untested	readme	2.1.1
 01009DE014D6E000	Switch 1	Metallic Child	1.3.0.10	untested	readme	2.1.1
 0100D4900E82C000	Switch 1	Metro 2033 Redux	1.0.0	untested	readme	1.5.3
@@ -613,10 +620,12 @@ id	console	name	versions	status	why	added
 0100921006A04000	Switch 1	Night in the Woods	1.0.2	untested	readme	2.0.5
 0100D810170D0000	Switch 1	Nine Sols	1.5	untested	readme	1.5.2
 01002AF014F4C000	Switch 1	NINJA GAIDEN 3: Razor's Edge	1.0.1	untested	readme	1.8.0
+0100B250133B0000	Switch 1	NINJA GAIDEN 3: Razor's Edge	1.0.1	untested	readme	2.1.4
 0100E2F014F46000	Switch 1	NINJA GAIDEN Σ	1.0.4	untested	readme	2.0.4
 0100696014F4A000	Switch 1	NINJA GAIDEN Σ2	1.0.2	untested	readme	1.8.5
 0100781020710000	Switch 1	NINJA GAIDEN: Ragebound	1.0.7	untested	readme	1.8.2
 0100C9A00ECE6000	Switch 1	Nintendo 64 – Nintendo Switch Online	4.2.0	tested	team	1.5.5
+0100D870045B6000	Switch 1	Nintendo Entertainment System – Nintendo Classics	9.1.0	untested	readme	2.1.4
 0100D2F00D5C0000	Switch 1	Nintendo Switch Sports	1.5.0	untested	readme	1.9.4
 0100AD10185F8000	Switch 1	Nintendo World Championships: NES Edition	1.1.1	untested	readme	1.8.5
 0100853015E86000	Switch 1	No Man's Sky	7.10.0	untested	readme	1.5.3
@@ -715,6 +724,8 @@ id	console	name	versions	status	why	added
 01009440095FE000	Switch 1	Pode	2.0.0	untested	readme	1.9.1
 0100B3F000BE2000	Switch 1	POKKÉN TOURNAMENT DX	1.3.3	untested	readme	2.0.4
 0100000011D90000	Switch 1	Pokémon Brilliant Diamond	1.3.0	profile		1.4.0-
+0100554023408000	Switch 1	Pokémon FireRed Version	1.0.0	untested	readme	2.1.4
+010034D02340E000	Switch 1	Pokémon LeafGreen Version	1.0.0	untested	readme	2.1.4
 01001F5010DFA000	Switch 1	Pokémon Legends: Arceus	1.1.1	profile		1.4.0-
 0100F43008C44000	Switch 1	Pokémon Legends: Z-A	2.0.2	profile		1.4.0-
 01003D200BAA2000	Switch 1	Pokémon Mystery Dungeon: Rescue Team DX	1.0.0 1.0.2	profile		1.4.0-
@@ -735,6 +746,7 @@ id	console	name	versions	status	why	added
 0100C3A017834000	Switch 1	Prodeus	1.0.0.9	untested	readme	2.1.3
 01007E301AA90000	Switch 1	Professor Layton and the New World of Steam	1.0.1	profile		1.4.0-
 0100EC100A790000	Switch 1	PSYVARIAR DELTA	1.3	untested	readme	2.1.1
+01007BA01B9B2000	Switch 1	Pummel Party	v65536	untested	readme	2.1.4
 0100A2B013C4E000	Switch 1	Puppy Cross	1.0.2	untested	readme	1.7.1
 010038E011940000	Switch 1	Puyo Puyo Tetris 2	1.3.2	untested	readme	1.8.2
 0100F5801190A000	Switch 1	Puyo Puyo Tetris 2	1.3.1	untested	readme	2.1.1
@@ -747,6 +759,7 @@ id	console	name	versions	status	why	added
 01002D601ADBA000	Switch 1	RAIDOU Remastered: The Mystery of the Soulless Army	1.10	untested	readme	1.8.2
 0100E6701DF4E000	Switch 1	Ravenswatch	1.20.0	untested	readme	2.0.1
 01005FF002E2A000	Switch 1	Rayman Legends: Definitive Edition	1.2	tested	team	1.5.3
+01000B20117B8000	Switch 1	Re:ZERO -Starting Life in Another World- The Prophecy of the Throne	1.0.0	untested	readme	2.1.4
 0100D800117F4000	Switch 1	Re:ZERO -Starting Life in Another World- The Prophecy of the Throne	1.0.2	untested	readme	1.5.3
 01007820196A6000	Switch 1	Red Dead Redemption	1.0.7	profile		1.4.0-
 01007A800D520000	Switch 1	Refunct	11.1	untested	readme	1.7.1
@@ -758,6 +771,7 @@ id	console	name	versions	status	why	added
 01002A000CD48000	Switch 1	Resident Evil 6	2.0.0	profile		1.4.0-
 0100643002136000	Switch 1	Resident Evil Revelations	1.0.1	untested	readme	2.0.4
 010032E00E6E2000	Switch 1	Return of the Obra Dinn	1.0.1	untested	readme	1.7.1
+010021101831E000	Switch 1	Return to Monkey Island	v458752	untested	readme	2.1.4
 0100D9F01D474000	Switch 1	Rhythm Heaven Groove	1.0.0	profile		1.4.0-
 0100C1E01666E000	Switch 1	RichMan 10	1.0.0	untested	readme	2.0.4
 010068B0185E8000	Switch 1	Richman 4 Fun	1.8	untested	readme	1.9.1
@@ -774,6 +788,7 @@ id	console	name	versions	status	why	added
 0100F3B010F56000	Switch 1	Rogue Robots	1.0.1	untested	readme	1.9.1
 0100A4B012D72000	Switch 1	Roguebook	1.2.0	untested	readme	2.1.3
 0100C2A01A730000	Switch 1	ROMANCE OF THE THREE KINGDOMS 8 REMAKE	1.1.3	untested	readme	1.7.1
+010019D01D736000	Switch 1	ROMANCE OF THE THREE KINGDOMS 8 REMAKE (Asia)	1.1.3	untested	readme	2.1.4
 01006C5012DCE000	Switch 1	Romance of the Three Kingdoms XIV with Power Up Kit (KR)	1.0.8	profile		1.7.1
 0100ED7012DB2000	Switch 1	ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack	1.0.10	experimental	bring-up	1.4.5
 0100CD4012DCA000	Switch 1	ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack Bundle (Asian version)	1.1.1	untested	readme	1.7.1
@@ -793,6 +808,7 @@ id	console	name	versions	status	why	added
 0100BBF0122B4000	Switch 1	Sally Face	1.5.50	untested	readme	2.1.1
 0100D250083B4000	Switch 1	Salt and Sanctuary	1.0.0 1.0.3	untested	readme	1.5.2
 0100CD301354E000	Switch 1	Sam & Max Save the World	1.0.0 2.2.0	untested	readme	2.1.3
+0100855015500000	Switch 1	Sam & Max: Beyond Time and Space	1.0.0 2.0.0	untested	readme	2.1.4
 0100D5501857E000	Switch 1	Sam & Max: The Devil's Playhouse	1.8.0	untested	readme	1.5.3
 01006C600E46E000	Switch 1	Samurai Jack: Battle Through Time	1.0.0 1.0.3	untested	readme	1.9.4
 01003CE018AF6000	Switch 1	SAMURAI MAIDEN	1.60	untested	readme	1.9.3
@@ -973,9 +989,11 @@ id	console	name	versions	status	why	added
 0100449011506000	Switch 1	The Last Campfire	1.0.5	untested	readme	2.1.1
 0100AC800D022000	Switch 1	THE LAST REMNANT Remastered	1.0.1	untested	readme	1.8.5
 01007B102141A000	Switch 1	The Legend of Heroes: Trails beyond the Horizon	1.0.6	profile		1.4.0-
+01001920156C2000	Switch 1	The Legend of Heroes: Trails from Zero	1.5.8	untested	readme	2.1.4
 01008CB0156BC000	Switch 1	The Legend of Heroes: Trails into Reverie	1.0.4	untested	readme	1.5.3
 010040C01D248000	Switch 1	The Legend of Heroes: Trails through Daybreak	1.0.1	untested	readme	1.9.3
 0100F6701FED4000	Switch 1	The Legend of Heroes: Trails through Daybreak II	1.0.0	experimental	bring-up	1.4.0-
+0100FBE015910000	Switch 1	The Legend of Heroes: Trails to Azure	1.2.8	untested	readme	2.1.4
 01007EF00011E000	Switch 1	The Legend of Zelda: Breath of the Wild	1.9.0 1.6.0	tested	team	1.4.0-
 01008CF01BAAC000	Switch 1	The Legend of Zelda: Echoes of Wisdom	1.1.0	profile		1.4.0-
 01006BB00C6F0000	Switch 1	The Legend of Zelda: Link's Awakening	1.1.0	profile		1.4.0-
@@ -1000,6 +1018,7 @@ id	console	name	versions	status	why	added
 01003B4015BE4000	Switch 1	The Sokoban	1.0.0	untested	readme	1.9.1
 010029300E5C4000	Switch 1	The Stanley Parable: Ultra Deluxe	1.10	untested	readme	1.8.5
 0100AA400A238000	Switch 1	The Stretchers	1.0.0	profile		1.7.1
+010092A00D43C000	Switch 1	The Talos Principle	1.0.2	untested	readme	2.1.4
 010029200B6AA000	Switch 1	The Walking Dead: The Complete First Season	1.0.1	profile		1.7.1
 010060F00AA70000	Switch 1	The Walking Dead: The Final Season	1.0.3	untested	readme	2.0.4
 0100276019E96000	Switch 1	The War of Genesis: Remnants of Gray	1.0.0 1.1.0	untested	readme	1.5.2
@@ -1015,6 +1034,7 @@ id	console	name	versions	status	why	added
 0100E910103B4000	Switch 1	Thronebreaker: The Witcher Tales	1.0.2	untested	readme	1.9.1
 010081D01E246000	Switch 1	Ticket To Ride	1.10.0	untested	readme	1.8.5
 010008301AA96000	Switch 1	Tiebreak: Official Game of the ATP and WTA	1.5.0	profile		1.4.0-
+0100DD300CF3A000	Switch 1	Timespinner	1.0.2	untested	readme	2.1.4
 0100A73016576000	Switch 1	Tinykin	1.1.1	untested	readme	1.8.5
 0100092021C80000	Switch 1	Tomb Raider: Definitive Edition	1.0.1 1.0.4	untested	readme	1.8.2
 010051F0207B2000	Switch 1	Tomodachi Life: Living the Dream	1.0.4	profile		1.4.0-
@@ -1046,6 +1066,7 @@ id	console	name	versions	status	why	added
 01008E0019388000	Switch 1	Ultra Kaiju Monster Rancher	1.0.1	untested	readme	1.7.1
 01007330027EE000	Switch 1	ULTRA STREET FIGHTER II: The Final Challengers	1.1.1	untested	readme	1.5.3
 01006A300BA2C000	Switch 1	Umineko When They Cry Saku: Symphony of Catbox and Dreams	1.0.3	untested	readme	2.0.4
+0100C18014DC0000	Switch 1	Unavowed	1.1.0	untested	readme	2.1.4
 0100F0E0136BE000	Switch 1	Uncharted Waters IV with Power-Up Kit HD Version	1.0.2	untested	readme	1.9.4
 010038C00EC34000	Switch 1	UNDER NIGHT IN-BIRTH Exe:Late[cl-r]	1.0.3	untested	readme	1.7.1
 0100BD401D18A000	Switch 1	UNDER NIGHT IN-BIRTH II Sys:Celes	1.42	untested	readme	1.7.1
@@ -1055,6 +1076,7 @@ id	console	name	versions	status	why	added
 01008F4014A74000	Switch 1	UnMetal	1.2.0	untested	readme	1.5.3
 0100701015846000	Switch 1	Unpacking	2.01	untested	readme	1.7.1
 0100E5D00CC0C000	Switch 1	Unravel Two	1.0.1	experimental	bring-up	1.5.3
+010019C023004000	Switch 1	Until Then	1.0.7 1.0.9	untested	readme	2.1.4
 010082400BCC6000	Switch 1	Untitled Goose Game	v458752	tested	playable	1.4.0-
 0100304027592000	Switch 1	Urban Jungle	1.0.1	untested	readme	1.7.1
 0100B2401D2A8000	Switch 1	Urban Myth Dissolution Center	1.3.0	untested	readme	2.1.1

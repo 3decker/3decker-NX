@@ -1,0 +1,28 @@
+# MGS4, program 3. subsdk0 provides GLSLC for the runtime shaders.
+# 3DECKER-NX: profile of seedds/nxnative e6854355 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+title_id	0100D0B01C4F4003
+program_id	0100D0B01C4F4003
+
+# 3DECKER-NX: `program_of 0100D0B01C4F4000` left out: how the Mac packs a collection in one app: here each program has its own profile and pack
+name	METAL GEAR SOLID 4: Guns of the Patriots (MGS1 flashback)
+ipa	MetalGearSolid4GunsOfThePatriotsMasterCollectionMGS1.ipa
+app_category	public.app-category.games
+
+build	v393216	1.4.4	main=38497a8eea0b5ea4ae295e225829f0ad	subsdk0=7b324425378e10cf513a280b6461c190	sdk=f118ae1c2e7728471aaf1a0d58484968
+package	v393216
+shader_versions	v393216
+
+modules	main subsdk0 sdk
+romfs_marker	mgs4mgs1_us.img
+zip_store	.img
+
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+shader_groups	/=romfs
+shader_note	METAL GEAR SOLID 4: Guns of the Patriots - Master Collection Version shaders
+# 3DECKER-NX: from the author's notes
+glslc_outputs	2

@@ -1,7 +1,7 @@
 {
   "about": "Written by peanuts/scripts/games_catalog.py from peanuts/release-titles.txt, dm/games/<title ID>/game.tsv and peanuts/games.tsv. Do not edit by hand.",
   "app_version": "0.2.2.1",
-  "other_programs": 20,
+  "other_programs": 22,
   "readme_order": [
     "01006BB00C6F0000",
     "01008CF01BAAC000",
@@ -1106,7 +1106,27 @@
     "0100277011F1A000",
     "01000AE025452000",
     "010059100D928000",
-    "0100DCD01E9EE000"
+    "0100DCD01E9EE000",
+    "01000B20117B8000",
+    "01001920156C2000",
+    "010019C023004000",
+    "010019D01D736000",
+    "010021101831E000",
+    "010034D02340E000",
+    "0100554023408000",
+    "010071B00F63A000",
+    "01007BA01B9B2000",
+    "0100855015500000",
+    "010092A00D43C000",
+    "010099801C4FA000",
+    "0100B250133B0000",
+    "0100C18014DC0000",
+    "0100C6F01C4F8000",
+    "0100CEA007D08000",
+    "0100D0B01C4F4003",
+    "0100D870045B6000",
+    "0100DD300CF3A000",
+    "0100FBE015910000"
   ],
   "games": [
     {
@@ -4516,13 +4536,18 @@
       "profile_name": "Citizen Sleeper 2: Starward Vector",
       "builds": [
         {
+          "version": "v786432",
+          "number": 786432,
+          "display": "1.2.26"
+        },
+        {
           "version": "v196608",
           "number": 196608,
           "display": "1.1.14"
         }
       ],
-      "readme_update": "1.1.14",
-      "package": "v196608",
+      "readme_update": "1.1.14, 1.2.26",
+      "package": "v786432",
       "companion": false,
       "since": null,
       "contributors": [],
@@ -4920,6 +4945,26 @@
       "aka": [],
       "profile": "dm/games/01001AD01ABE8000/game.tsv",
       "note": "dm/games/01001AD01ABE8000/README.md"
+    },
+    {
+      "title_id": "0100CEA007D08000",
+      "name": "Crypt of the NecroDancer",
+      "profile_name": "Crypt of the NecroDancer",
+      "builds": [
+        {
+          "version": "v720896",
+          "number": 720896,
+          "display": "4.2.1-b5668"
+        }
+      ],
+      "readme_update": "4.2.1-b5668",
+      "package": "v720896",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100CEA007D08000/game.tsv",
+      "note": "dm/games/0100CEA007D08000/README.md"
     },
     {
       "title_id": "0100582010AE0000",
@@ -7020,6 +7065,26 @@
       "note": "dm/games/0100C49025D3E000/README.md"
     },
     {
+      "title_id": "010071B00F63A000",
+      "name": "Eastward",
+      "profile_name": "Eastward",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010071B00F63A000/game.tsv",
+      "note": "dm/games/010071B00F63A000/README.md"
+    },
+    {
       "title_id": "0100ED9018F3E000",
       "name": "Eiyuden Chronicle: Hundred Heroes",
       "profile_name": "Eiyuden Chronicle: Hundred Heroes",
@@ -7125,13 +7190,18 @@
       "profile_name": "Enter the Gungeon",
       "builds": [
         {
+          "version": "v1048576",
+          "number": 1048576,
+          "display": "2.1.93"
+        },
+        {
           "version": "v983040",
           "number": 983040,
           "display": "2.1.92"
         }
       ],
-      "readme_update": "2.1.92",
-      "package": "v983040",
+      "readme_update": "2.1.92, 2.1.93",
+      "package": "v1048576",
       "companion": false,
       "since": null,
       "contributors": [],
@@ -11949,6 +12019,11 @@
       "profile_name": "METAL GEAR SOLID 4: Guns of the Patriots",
       "builds": [
         {
+          "version": "v393216",
+          "number": 393216,
+          "display": "1.4.4"
+        },
+        {
           "version": "v262144",
           "number": 262144,
           "display": "1.4.1"
@@ -11959,14 +12034,74 @@
           "display": null
         }
       ],
-      "readme_update": "v0, 1.4.1",
-      "package": "v262144",
+      "readme_update": "v0, 1.4.1, 1.4.4",
+      "package": "v393216",
       "companion": false,
       "since": null,
       "contributors": [],
       "aka": [],
       "profile": "dm/games/0100D0B01C4F4002/game.tsv",
       "note": "dm/games/0100D0B01C4F4002/README.md"
+    },
+    {
+      "title_id": "0100D0B01C4F4003",
+      "name": "METAL GEAR SOLID 4: Guns of the Patriots (MGS1 flashback)",
+      "profile_name": "METAL GEAR SOLID 4: Guns of the Patriots (MGS1 flashback)",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": "1.4.4"
+        }
+      ],
+      "readme_update": "1.4.4",
+      "package": "v393216",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100D0B01C4F4003/game.tsv",
+      "note": "dm/games/0100D0B01C4F4003/README.md"
+    },
+    {
+      "title_id": "010099801C4FA000",
+      "name": "METAL GEAR SOLID: Peace Walker - Master Collection Version",
+      "profile_name": "METAL GEAR SOLID: Peace Walker - Master Collection Version",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.3.0"
+        }
+      ],
+      "readme_update": "1.3.0",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010099801C4FA000/game.tsv",
+      "note": "dm/games/010099801C4FA000/README.md"
+    },
+    {
+      "title_id": "0100C6F01C4F8000",
+      "name": "METAL GEAR SOLID: Peace Walker - Master Collection Version (Japan)",
+      "profile_name": "METAL GEAR SOLID: Peace Walker - Master Collection Version (Japan)",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.3.0"
+        }
+      ],
+      "readme_update": "1.3.0",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100C6F01C4F8000/game.tsv",
+      "note": "dm/games/0100C6F01C4F8000/README.md"
     },
     {
       "title_id": "0100BE6015772000",
@@ -13643,6 +13778,26 @@
       "note": "dm/games/01002AF014F4C000/README.md"
     },
     {
+      "title_id": "0100B250133B0000",
+      "name": "NINJA GAIDEN 3: Razor's Edge",
+      "profile_name": "NINJA GAIDEN 3: Razor's Edge",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.1"
+        }
+      ],
+      "readme_update": "1.0.1",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100B250133B0000/game.tsv",
+      "note": "dm/games/0100B250133B0000/README.md"
+    },
+    {
       "title_id": "0100E2F014F46000",
       "name": "NINJA GAIDEN Σ",
       "profile_name": "NINJA GAIDEN Σ",
@@ -13721,6 +13876,26 @@
       "aka": [],
       "profile": "dm/games/0100C9A00ECE6000/game.tsv",
       "note": "dm/games/0100C9A00ECE6000/README.md"
+    },
+    {
+      "title_id": "0100D870045B6000",
+      "name": "Nintendo Entertainment System – Nintendo Classics",
+      "profile_name": "Nintendo Entertainment System – Nintendo Classics",
+      "builds": [
+        {
+          "version": "v2621440",
+          "number": 2621440,
+          "display": "9.1.0"
+        }
+      ],
+      "readme_update": "9.1.0",
+      "package": "v2621440",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100D870045B6000/game.tsv",
+      "note": "dm/games/0100D870045B6000/README.md"
     },
     {
       "title_id": "0100D2F00D5C0000",
@@ -15776,6 +15951,46 @@
       "note": "dm/games/0100000011D90000/README.md"
     },
     {
+      "title_id": "0100554023408000",
+      "name": "Pokémon FireRed Version",
+      "profile_name": "Pokémon FireRed Version",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100554023408000/game.tsv",
+      "note": "dm/games/0100554023408000/README.md"
+    },
+    {
+      "title_id": "010034D02340E000",
+      "name": "Pokémon LeafGreen Version",
+      "profile_name": "Pokémon LeafGreen Version",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010034D02340E000/game.tsv",
+      "note": "dm/games/010034D02340E000/README.md"
+    },
+    {
       "title_id": "01001F5010DFA000",
       "name": "Pokémon Legends: Arceus",
       "profile_name": "Pokémon Legends: Arceus",
@@ -16201,6 +16416,26 @@
       "note": "dm/games/0100EC100A790000/README.md"
     },
     {
+      "title_id": "01007BA01B9B2000",
+      "name": "Pummel Party",
+      "profile_name": "Pummel Party",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.14.1i"
+        }
+      ],
+      "readme_update": "1.14.1i",
+      "package": "v65536",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01007BA01B9B2000/game.tsv",
+      "note": "dm/games/01007BA01B9B2000/README.md"
+    },
+    {
       "title_id": "0100A2B013C4E000",
       "name": "Puppy Cross",
       "profile_name": "Puppy Cross",
@@ -16441,6 +16676,26 @@
       "note": "dm/games/0100D800117F4000/README.md"
     },
     {
+      "title_id": "01000B20117B8000",
+      "name": "Re:ZERO -Starting Life in Another World- The Prophecy of the Throne",
+      "profile_name": "Re:ZERO -Starting Life in Another World- The Prophecy of the Throne",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01000B20117B8000/game.tsv",
+      "note": "dm/games/01000B20117B8000/README.md"
+    },
+    {
       "title_id": "01007820196A6000",
       "name": "Red Dead Redemption",
       "profile_name": "Red Dead Redemption",
@@ -16641,6 +16896,26 @@
       "aka": [],
       "profile": "dm/games/010032E00E6E2000/game.tsv",
       "note": "dm/games/010032E00E6E2000/README.md"
+    },
+    {
+      "title_id": "010021101831E000",
+      "name": "Return to Monkey Island",
+      "profile_name": "Return to Monkey Island",
+      "builds": [
+        {
+          "version": "v458752",
+          "number": 458752,
+          "display": "1.1.1a"
+        }
+      ],
+      "readme_update": "1.1.1a",
+      "package": "v458752",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010021101831E000/game.tsv",
+      "note": "dm/games/010021101831E000/README.md"
     },
     {
       "title_id": "0100D9F01D474000",
@@ -16963,6 +17238,26 @@
       "aka": [],
       "profile": "dm/games/0100C2A01A730000/game.tsv",
       "note": "dm/games/0100C2A01A730000/README.md"
+    },
+    {
+      "title_id": "010019D01D736000",
+      "name": "ROMANCE OF THE THREE KINGDOMS 8 REMAKE (Asia)",
+      "profile_name": "ROMANCE OF THE THREE KINGDOMS 8 REMAKE (Asia)",
+      "builds": [
+        {
+          "version": "v851968",
+          "number": 851968,
+          "display": "1.1.3"
+        }
+      ],
+      "readme_update": "1.1.3",
+      "package": "v851968",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010019D01D736000/game.tsv",
+      "note": "dm/games/010019D01D736000/README.md"
     },
     {
       "title_id": "01006C5012DCE000",
@@ -17353,6 +17648,31 @@
       "aka": [],
       "profile": "dm/games/0100CD301354E000/game.tsv",
       "note": "dm/games/0100CD301354E000/README.md"
+    },
+    {
+      "title_id": "0100855015500000",
+      "name": "Sam & Max: Beyond Time and Space",
+      "profile_name": "Sam & Max: Beyond Time and Space",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": "2.0.0"
+        },
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0, 2.0.0",
+      "package": "v393216",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100855015500000/game.tsv",
+      "note": "dm/games/0100855015500000/README.md"
     },
     {
       "title_id": "0100D5501857E000",
@@ -21006,6 +21326,26 @@
       "note": "dm/games/01007B102141A000/README.md"
     },
     {
+      "title_id": "01001920156C2000",
+      "name": "The Legend of Heroes: Trails from Zero",
+      "profile_name": "The Legend of Heroes: Trails from Zero",
+      "builds": [
+        {
+          "version": "v458752",
+          "number": 458752,
+          "display": "1.5.8"
+        }
+      ],
+      "readme_update": "1.5.8",
+      "package": "v458752",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01001920156C2000/game.tsv",
+      "note": "dm/games/01001920156C2000/README.md"
+    },
+    {
       "title_id": "01008CB0156BC000",
       "name": "The Legend of Heroes: Trails into Reverie",
       "profile_name": "The Legend of Heroes: Trails into Reverie",
@@ -21068,6 +21408,26 @@
       ],
       "profile": "dm/games/0100F6701FED4000/game.tsv",
       "note": "dm/games/0100F6701FED4000/README.md"
+    },
+    {
+      "title_id": "0100FBE015910000",
+      "name": "The Legend of Heroes: Trails to Azure",
+      "profile_name": "The Legend of Heroes: Trails to Azure",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": "1.2.8"
+        }
+      ],
+      "readme_update": "1.2.8",
+      "package": "v393216",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100FBE015910000/game.tsv",
+      "note": "dm/games/0100FBE015910000/README.md"
     },
     {
       "title_id": "01007EF00011E000",
@@ -21560,6 +21920,26 @@
       "note": "dm/games/0100AA400A238000/README.md"
     },
     {
+      "title_id": "010092A00D43C000",
+      "name": "The Talos Principle",
+      "profile_name": "The Talos Principle",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.0.2"
+        }
+      ],
+      "readme_update": "1.0.2",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010092A00D43C000/game.tsv",
+      "note": "dm/games/010092A00D43C000/README.md"
+    },
+    {
       "title_id": "010029200B6AA000",
       "name": "The Walking Dead: The Complete First Season",
       "profile_name": "The Walking Dead: The Complete First Season",
@@ -21873,6 +22253,26 @@
       "aka": [],
       "profile": "dm/games/010008301AA96000/game.tsv",
       "note": "dm/games/010008301AA96000/README.md"
+    },
+    {
+      "title_id": "0100DD300CF3A000",
+      "name": "Timespinner",
+      "profile_name": "Timespinner",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.0.2"
+        }
+      ],
+      "readme_update": "1.0.2",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100DD300CF3A000/game.tsv",
+      "note": "dm/games/0100DD300CF3A000/README.md"
     },
     {
       "title_id": "0100A73016576000",
@@ -22521,6 +22921,26 @@
       "note": "dm/games/01006A300BA2C000/README.md"
     },
     {
+      "title_id": "0100C18014DC0000",
+      "name": "Unavowed",
+      "profile_name": "Unavowed",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.1.0"
+        }
+      ],
+      "readme_update": "1.1.0",
+      "package": "v65536",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100C18014DC0000/game.tsv",
+      "note": "dm/games/0100C18014DC0000/README.md"
+    },
+    {
       "title_id": "0100F0E0136BE000",
       "name": "Uncharted Waters IV with Power-Up Kit HD Version",
       "profile_name": "Uncharted Waters IV with Power-Up Kit HD Version",
@@ -22699,6 +23119,31 @@
       "aka": [],
       "profile": "dm/games/0100E5D00CC0C000/game.tsv",
       "note": "dm/games/0100E5D00CC0C000/README.md"
+    },
+    {
+      "title_id": "010019C023004000",
+      "name": "Until Then",
+      "profile_name": "Until Then",
+      "builds": [
+        {
+          "version": "v589824",
+          "number": 589824,
+          "display": "1.0.9"
+        },
+        {
+          "version": "v458752",
+          "number": 458752,
+          "display": "1.0.7"
+        }
+      ],
+      "readme_update": "1.0.7, 1.0.9",
+      "package": "v589824",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010019C023004000/game.tsv",
+      "note": "dm/games/010019C023004000/README.md"
     },
     {
       "title_id": "010082400BCC6000",

@@ -166,3 +166,27 @@ id	what	row	why
 0100DCD01E9EE001	added	recommend | driver.id=18 | option.DM_VK_UBO_COMPONENT=on	on by default with Turnip alone, whose reads it corrects (README.md, peanuts-docs/reference/shaders.md)
 0100DCD01E9EE002	added	option | DM_VK_UBO_COMPONENT | Holes in letters and hair fix | Stops letters with holes and white steps along hair with the Turnip driver. Restart the game to apply. | restart	its text shader picks each glyph's page by a component it computes, which Turnip reads wrongly: letters with holes (nx2android's notes; README.md)
 0100DCD01E9EE002	added	recommend | driver.id=18 | option.DM_VK_UBO_COMPONENT=on	on by default with Turnip alone, whose reads it corrects (README.md, peanuts-docs/reference/shaders.md)
+010071B00F63A000	left	shader_map.tsv	its 115 shaders are all made by the game as it starts (57 programs): Prepare saves them on the phone and makes the tables from them
+010071B00F63A000	left	shader_map.tsv.conflicts.tsv	its 115 shaders are all made by the game as it starts (57 programs): Prepare saves them on the phone and makes the tables from them
+010071B00F63A000	left	shader_pairs.tsv	its 115 shaders are all made by the game as it starts (57 programs): Prepare saves them on the phone and makes the tables from them
+010071B00F63A000	left	shader_facts.tsv	its 115 shaders are all made by the game as it starts (57 programs): Prepare saves them on the phone and makes the tables from them
+010071B00F63A000	left	bf_want.tsv	its 115 shaders are all made by the game as it starts (57 programs): Prepare saves them on the phone and makes the tables from them
+010071B00F63A000	left	pso_pairs.tsv	its 115 shaders are all made by the game as it starts (57 programs): Prepare saves them on the phone and makes the tables from them
+010071B00F63A000	left	pso_manifest.tsv	its 115 shaders are all made by the game as it starts (57 programs): Prepare saves them on the phone and makes the tables from them
+0100DD300CF3A000	added	guest_vulkan | 08790f50dc7f9d9e17602ae4e5134828	the game draws with Vulkan: on Android its calls go to the phone's own driver (the author ran it on a Mac's Vulkan layer alone)
+0100DD300CF3A000	added	shader_note | Timespinner has no NVN shaders (its SPIR-V shaders go through the Vulkan layer)	Prepare splits nothing for it
+0100CEA007D08000	added	guest_vulkan | 92c31d164da408747cf225f94caee42e	the game draws with Vulkan: on Android its calls go to the phone's own driver (the author ran it on a Mac's Vulkan layer alone)
+010021101831E000	added	guest_vulkan | c4bbbd8b4a7480d6dfb119e59d51905d	the game draws with Vulkan: on Android its calls go to the phone's own driver (the author ran it on a Mac's Vulkan layer alone)
+010021101831E000	added	shader_note | Return to Monkey Island has no NVN shaders (its SPIR-V shaders go through the Vulkan layer)	Prepare splits nothing for it
+01000B20117B8000	added	guest_vulkan | 1ef665d78f3de35c86c26f7b91d92784	the game draws with Vulkan: on Android its calls go to the phone's own driver (the author ran it on a Mac's Vulkan layer alone)
+0100C18014DC0000	added	guest_vulkan | aa1f1000e2ff5a5dc781f4c54abf2e7b	the game draws with Vulkan: on Android its calls go to the phone's own driver (the author ran it on a Mac's Vulkan layer alone)
+0100C18014DC0000	added	shader_note | Unavowed has no NVN shaders (its SPIR-V shaders go through the Vulkan layer)	Prepare splits nothing for it
+010092A00D43C000	added	guest_vulkan | 74562dd37142f8ebd7244bb63c4be6fa	the game draws with Vulkan: on Android its calls go to the phone's own driver (the author ran it on a Mac's Vulkan layer alone)
+010092A00D43C000	added	shader_note | The Talos Principle has no NVN shaders (its SPIR-V shaders go through the Vulkan layer)	Prepare splits nothing for it
+010019C023004000	added	guest_vulkan | b4f859ba44751f262ea66c4d5c5784a2,53e2366a73ef1a06f185c5d80c13d642	the game draws with Vulkan: on Android its calls go to the phone's own driver (its author ran it on an iPhone's and a Mac's Vulkan layer)
+010019C023004000	added	shader_note | Until Then has no NVN shaders (its SPIR-V shaders go through the Vulkan layer)	Prepare splits nothing for it
+010019C023004000	left	shader_note	the row below says what Prepare needs to know
+01007BA01B9B2000	left	shader_map.tsv	its author's list is over the kit's size limit and is not in it: Prepare takes the game's own
+0100B250133B0000	added	sys_resource | 0x0	as the other release of the game, whose programs are the same
+0100B250133B0000	added	depth_mode | zero	as the other release of the game, whose programs are the same
+0100B250133B0000	left	shader_map.tsv	its author's tables are empty: Prepare takes the game's own

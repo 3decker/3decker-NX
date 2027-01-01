@@ -7,7 +7,9 @@ ipa	EnterTheGungeon.ipa
 app_category	public.app-category.games
 
 build	v983040	2.1.92	main=69b592d46012e54982277568bcd980c8	subsdk0=73f98f5f7a34d4c520bda7c1a19cd9bd	sdk=d95547528dcd684e2813ec83d338a472
-package	v983040
+# 3DECKER-NX: 2.1.93 from romeperotti2990/peanuts-native (460f0afb, GPL-3.0-or-later), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+build	v1048576	2.1.93	main=69b592d46012e54982277568bcd980c8	subsdk0=73f98f5f7a34d4c520bda7c1a19cd9bd	sdk=d95547528dcd684e2813ec83d338a472
+package	v1048576
 shader_versions	v983040
 
 modules	main subsdk0 sdk
