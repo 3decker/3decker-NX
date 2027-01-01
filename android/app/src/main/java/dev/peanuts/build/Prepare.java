@@ -295,6 +295,7 @@ final class Prepare {
             Upstream.jobSave(job);
         }
         File file = Upstream.jobFile(job);
+        Upstream.again(c, job);   // 3DECKER-NX: its game was removed from the list since: its end adds it again
         log("prepare: job " + file + " (" + (job == existing ? "resumed, it was " + Upstream.jobState(job) : "new") + "), pack " + Upstream.jobPack(job));
         BuildLogShare.remember(c, id, file.getParentFile() == null ? null : file.getParentFile().getParentFile());
         percent.before(stepStates(job));   // a resumed or adopted job's steps done before count with their time (BuildPercent)

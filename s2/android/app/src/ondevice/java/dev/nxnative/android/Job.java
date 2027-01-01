@@ -951,43 +951,10 @@ final class Job {
         Prefs.open(c, "ondevice").edit().putString("job", jobFile == null ? null : jobFile.getPath()).commit();
     }
 
-    static File completedDir(Context c) { return new File(c.getFilesDir(), "prepare-completed"); }
-
-    /** Keep the finished pack discoverable when the next job takes over before Home sees it. */
-    static void rememberCompleted(Context c, Job job) {
-        if (!("done".equals(job.state()) || job.gpuPhase()) || job.apkChanged() || !job.publishedPack()) return;
-        String entry = job.created() + "\n" + job.file.getPath();
-        byte[] bytes = entry.getBytes(StandardCharsets.UTF_8);
-        android.util.AtomicFile receipt = new android.util.AtomicFile(
-                new File(completedDir(c), java.util.UUID.nameUUIDFromBytes(bytes) + ".job"));
-        FileOutputStream out = null;
-        try {
-            out = receipt.startWrite();
-            out.write(bytes);
-            receipt.finishWrite(out);
-        } catch (IOException e) {
-            receipt.failWrite(out);
-            android.util.Log.e("nxpack", "Could not record finished Prepare", e);
-        }
-    }
-
     /** 3DECKER-NX (public issue 28): a cleared build's job is no longer the one the launcher shows, nor a finished one Home has still to see */
     static void forget(Context c, File jobFile) {
         if (jobFile.equals(remembered(c))) remember(c, null);
-        File[] receipts = completedDir(c).listFiles((dir, name) -> name.endsWith(".job"));
-        if (receipts != null) for (File f : receipts) try {
-            String[] entry = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8).split("\n", 2);
-            if (entry.length == 2 && jobFile.getPath().equals(entry[1])) Files.deleteIfExists(f.toPath());
-        } catch (IOException e) { android.util.Log.w("nxpack", "receipt: " + e.getMessage()); }
-    }
-
-    static Job readCompleted(File receipt) throws IOException {
-        String[] entry = new String(Files.readAllBytes(receipt.toPath()), StandardCharsets.UTF_8).split("\n", 2);
-        if (entry.length != 2) return null;
-        File file = new File(entry[1]);
-        if (!file.isFile()) return null;
-        Job job = read(file);
-        return Long.toString(job.created()).equals(entry[0]) ? job : null;
+        FinishedJobs.drop(c, jobFile);
     }
 
     /** Build from the selected dump in the packer's process. Publish only a complete variant. */

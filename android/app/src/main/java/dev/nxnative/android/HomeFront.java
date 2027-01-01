@@ -625,6 +625,7 @@ public final class HomeFront {
             List<Entry> found = new ArrayList<>();
             Set<String> not = new HashSet<>();
             try {
+                S2.finished(c);
                 List<AllGamesActivity.S2Game> s2 = AllGamesActivity.s2Games(c);
                 for (AllGamesActivity.S2Game g : s2) found.add(new Entry(g));
                 Map<String, AllGamesPlay.Entry> played = AllGamesPlay.all(c);

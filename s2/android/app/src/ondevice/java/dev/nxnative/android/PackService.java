@@ -285,7 +285,7 @@ public final class PackService extends Service {
         }
         if (!go) {
             if (fromQueue || intent == null && !waiting.isEmpty()) {
-                if (j != null) Job.rememberCompleted(this, j);
+                FinishedJobs.record(this, j);
                 if (startNext()) return restartWithQueue();
             }
             // startForegroundService must be answered by startForeground even when there is nothing to do
@@ -788,6 +788,7 @@ public final class PackService extends Service {
 
     /** Only an acknowledged native success completes the optional pass. The published pack stays playable through every outcome. */
     private boolean finishGpu(Job j) throws InterruptedException {
+        FinishedJobs.record(this, j);   // 3DECKER-NX: the pack is published and plays; this pass may wait for hours or end with the process
         int again = 0;
         File scope = GpuCacheLease.scope(getNoBackupFilesDir(), j.titleId(), j.buildKey());
         while (waitWhileAuto(j)) {
@@ -846,8 +847,8 @@ public final class PackService extends Service {
     private void finished() {
         Job j = job;
         publish(j, true);
+        FinishedJobs.record(this, j);   // 3DECKER-NX: always, not only when another job waits: the app may be closed
         if (!"timeout".equals(stopReason) && !queued(this).isEmpty()) {
-            if (j != null) Job.rememberCompleted(this, j);
             if (recheckReply != null) { recheckReply.send(0, null); recheckReply = null; }
             if (startNext()) return;
         }
