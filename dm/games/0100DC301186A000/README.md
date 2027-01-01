@@ -2,7 +2,15 @@
 
 > **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3317, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
 
-> **3decker-NX, 2026-12-27:** also takes 1.0.1 (`v65536`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.0 stays as it is.
+> **3decker-NX, 2026-12-27:** also takes 1.0.1 (`v65536`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game.
+
+> **3decker-NX, in 2.1.7 (in test, not tried on a phone):** characters and sky drawn black, without colour, and a log that asks for shaders that are missing (#4545, #4601, both 1.0.0).
+>
+> - **Most likely cause:** this profile's list of shaders was made from `pakchunk0-Switch.pak` alone. With a 1.0.0 game, Prepare opened only the files the list names, so it never looked in `pakchunk1-Switch.pak` (5.7 GB).
+> - **The change:** the profile ships no list now, and Prepare reads every file of the player's game. `shader_pairs.tsv` stays, for the "Preparing shaders" step.
+> - **Packs made before:** they go on playing. The cover offers an update, which makes the shaders again. It is offered by app version, so packs of 1.0.1 get the offer too, and those already read every file: they can leave it.
+> - **Longer Prepare:** about 12.5 GB is read instead of 6.8. From the logs of other Unreal games, some 5 to 20 minutes more, by phone: an estimate, not measured. The files are read where they are, with no copy of `pakchunk1`; the free space needed grows only by the new shaders.
+> - **Going back:** a game prepared again in 2.1.7 does not serve in 2.1.6, which asks for its old list.
 
 <!-- PEANUTS: Peanuts-only profile (Banana Native has none for this title) -->
 
@@ -25,7 +33,7 @@ Provisional (2026-12-15). Profile created from the owner's own dump (base game, 
 
 ## Shaders
 
-The RomFS is six Unreal paks under `LIS/Content/Paks/` (`pakchunk0-Switch.pak` 6.8 GB, `pakchunk1-Switch.pak` 5.7 GB, `pakchunk2..5` small). `pakchunk0` is a version 8 pak (Zlib) with no shader code archives: the shaders are inline in the cooked packages plus `Engine/GlobalShaderCache-GLSL_SWITCH.bin`, as OCTOPATH TRAVELER II. The split of `pakchunk0` alone found 12,151 shaders (1,700 vertex, 10,043 pixel, 384 compute, 24 geometry; groups game 10,153, global 1,308, engine 690) and 1,700 variation pairs. Whether `pakchunk1` holds more shaders is open until a device run asks for one the library does not have.
+The RomFS is six Unreal paks under `LIS/Content/Paks/` (`pakchunk0-Switch.pak` 6.8 GB, `pakchunk1-Switch.pak` 5.7 GB, `pakchunk2..5` small). `pakchunk0` is a version 8 pak (Zlib) with no shader code archives: the shaders are inline in the cooked packages plus `Engine/GlobalShaderCache-GLSL_SWITCH.bin`, as OCTOPATH TRAVELER II. The split of `pakchunk0` alone found 12,151 shaders (1,700 vertex, 10,043 pixel, 384 compute, 24 geometry; groups game 10,153, global 1,308, engine 690) and 1,700 variation pairs. Two players' logs of 1.0.0 then asked for shaders that list lacks, so 3decker-NX ships no list since 2.1.7 and reads every pak (top of this page).
 
 ## Memory
 
@@ -35,7 +43,7 @@ The No More Heroes 3 keys for Unreal 4.26 / 4.27 with an 80 MB system resource (
 
 - Save writing and later episodes.
 - OnlineSuite (Square Enix telemetry/account) imports `nn::account`/`ec`/`socket`/`ssl` heavily; it did not block the first boot, longer offline behaviour untested.
-- Shaders in `pakchunk1`, loose movies, DLC (outfits are in the base paks on Switch).
+- How many shaders `pakchunk1` adds (the next Prepare log of 1.0.0 says it), loose movies, DLC (outfits are in the base paks on Switch).
 - Frame rate caps: the profile offers only the game's own 30 fps cap, confirmed locked on the POCO F7. No 60 fps cap is offered; it was not measured.
 - `smoke.tsv` is written from the 2026-12-16 clean video and log; the harness has not run it yet.
 - No `shader_files.tsv` (Fast Prepare): generating it needs a full split of the 6.8 GB `pakchunk0`, which the owner no longer has at hand; Prepare scans slower without it, as the runs above already did.

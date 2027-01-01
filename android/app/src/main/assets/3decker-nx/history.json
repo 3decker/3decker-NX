@@ -5445,6 +5445,46 @@
  },
  "entries": [
   {
+   "id": "2.1.7-reporte-driver-que-corrio",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si cambiabas de driver después de jugar, el reporte nombraba el nuevo y no el que usó el juego. Ahora nombra el que usó el juego. No se envía ningún dato nuevo.",
+    "pt": "Se você trocava de driver depois de jogar, o relatório dizia o novo e não o que o jogo usou. Agora diz o que o jogo usou. Nenhum dado novo é enviado.",
+    "en": "If you changed the driver after playing, the report named the new one and not the one the game had used. Now it names the one the game used. No new data is sent."
+   },
+   "area": "app",
+   "reports": [
+    7919
+   ]
+  },
+  {
+   "id": "2.1.7-preparar-dice-archivos-sin-leer",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si al preparar un juego de Switch la app no pudo leer alguno de sus archivos al reunir los shaders, ahora te lo dice al terminar, con cuántos fueron. Lo verás en la notificación y en Preparaciones, en el historial. El juego queda listo igual y no hay que hacer nada. Los nombres de los archivos no salen de tu teléfono. No lo hemos probado en un teléfono.",
+    "pt": "Se, ao preparar um jogo de Switch, o app não conseguiu ler algum dos arquivos ao reunir os shaders, agora ele avisa no final e diz quantos foram. O aviso aparece na notificação e em Preparações, no histórico. O jogo fica pronto do mesmo jeito e não é preciso fazer nada. Os nomes dos arquivos não saem do seu celular. Ainda não testamos em um celular.",
+    "en": "If the app could not read some of a Switch game's files while it collected the shaders, it now says so when it finishes, with how many there were. You see it in the notification and in Preparations, under History. The game is ready all the same and there is nothing to do. The names of the files do not leave your phone. Not tested on a phone."
+   },
+   "area": "app",
+   "reports": [
+    6633
+   ]
+  },
+  {
    "id": "2.1.7-perfil-fifa-19",
    "version": "2.1.7",
    "date": "-",
@@ -5485,6 +5525,73 @@
     6724,
     6118
    ]
+  },
+  {
+   "id": "2.1.7-naruto-storm-30",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "01005A20190A6000",
+    "0100D010190A8000",
+    "0100D2D0190A4000",
+    "0100FA10190A0000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Naruto x Boruto Storm Connections, el límite de 30 FPS ahora deja el juego tal como es, sin nuestro cambio de velocidad. Eso puede evitar los cierres durante los combates: es la causa más probable, pero no lo hemos probado en un teléfono. Si eliges 20, 40, 45 o 60, la app avisa de que puede cerrarse.",
+    "pt": "Em Naruto x Boruto Storm Connections, o limite de 30 FPS agora deixa o jogo como ele é, sem a nossa mudança de velocidade. Isso pode evitar que ele feche durante as lutas: é a causa mais provável, mas não testamos em um celular. Se você escolher 20, 40, 45 ou 60, o app avisa que ele pode fechar.",
+    "en": "In Naruto x Boruto Storm Connections, the 30 fps cap now leaves the game as it is, without our frame rate change. That may prevent the game from closing during fights: it is the most likely cause, but not tested on a phone. If you pick 20, 40, 45 or 60, the app says that it may close."
+   },
+   "area": "crash",
+   "reports": [
+    804,
+    827,
+    1855,
+    7883
+   ]
+  },
+  {
+   "id": "2.1.7-life-is-strange-sin-color",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "0100DC301186A000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Life is Strange Remastered 1.0.0, los personajes y el cielo se dibujaban en negro, sin color. Lo más probable es que la app no leyera todos los archivos del juego y le faltaran shaders; ahora los lee todos, así que ya deberían verse con su color. Preparar tardará más que antes. No lo hemos probado en un teléfono. Si ya lo tienes preparado, puedes seguir jugando igual o aceptar la actualización que ofrece su portada. Si lo preparaste con la 1.0.1, no la necesitas.",
+    "pt": "Em Life is Strange Remastered 1.0.0, os personagens e o céu eram desenhados em preto, sem cor. O mais provável é que o app não lesse todos os arquivos do jogo e faltassem shaders; agora ele lê todos, então já devem aparecer com sua cor. Preparar vai demorar mais do que antes. Não testamos em um celular. Se ele já está preparado, você pode continuar jogando assim ou aceitar a atualização que a capa oferece. Se você o preparou com a 1.0.1, não precisa dela.",
+    "en": "In Life is Strange Remastered 1.0.0, characters and sky were drawn black, without colour. Most likely the app did not read all of the game's files and missed some shaders; it now reads them all, so they should be drawn with their colour. Preparing takes longer than before. We have not tested it on a phone. If you already have it prepared, you can go on playing as it is or accept the update its cover offers. If you prepared it with 1.0.1, you do not need it."
+   },
+   "reports": [
+    4545,
+    4601
+   ]
+  },
+  {
+   "id": "2.1.7-gamecube-wii-memoria-texturas",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los paquetes de texturas de GameCube y Wii usan menos memoria: puede evitar cierres al jugar con ellos. Con uno muy grande, una textura puede tardar un momento en verse nítida al volver a un lugar. No lo hemos probado en un teléfono.",
+    "pt": "Os pacotes de texturas de GameCube e Wii usam menos memória: pode evitar fechamentos ao jogar com eles. Com um muito grande, uma textura pode levar um instante para ficar nítida ao voltar a um lugar. Ainda não testamos em um celular.",
+    "en": "GameCube and Wii texture packs use less memory: this may avoid closings when playing with them. With a very large one, a texture can take a moment to look sharp when you return to a place. Not tested on a phone yet."
+   },
+   "area": "consolas"
   },
   {
    "id": "2.1.7-fifa-22-memoria-de-comandos",
@@ -5740,26 +5847,6 @@
    "area": "app"
   },
   {
-   "id": "2.1.6-reporte-driver-que-corrio",
-   "version": "2.1.6",
-   "date": "-",
-   "games": [],
-   "kind": "arreglo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Si cambiabas de driver después de jugar, el reporte nombraba el nuevo y no el que usó el juego. Ahora nombra el que usó el juego. No se envía ningún dato nuevo.",
-    "pt": "Se você trocava de driver depois de jogar, o relatório dizia o novo e não o que o jogo usou. Agora diz o que o jogo usou. Nenhum dado novo é enviado.",
-    "en": "If you changed the driver after playing, the report named the new one and not the one the game had used. Now it names the one the game used. No new data is sent."
-   },
-   "area": "app",
-   "reports": [
-    7919
-   ]
-  },
-  {
    "id": "2.1.6-quitar-de-la-lista",
    "version": "2.1.6",
    "date": "2027-01-01",
@@ -5775,26 +5862,6 @@
     "en": "A game you remove from the list no longer leaves its preparation card behind: it came back with “100%” the next time the app opened. Only the list entry goes: the prepared game, your saves and the game file stay, and adding it again does not prepare it from zero. Not tested on a phone yet."
    },
    "area": "app"
-  },
-  {
-   "id": "2.1.6-preparar-dice-archivos-sin-leer",
-   "version": "2.1.6",
-   "date": "-",
-   "games": [],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Si al preparar un juego de Switch la app no pudo leer alguno de sus archivos al reunir los shaders, ahora te lo dice al terminar, con cuántos fueron. Lo verás en la notificación y en Preparaciones, en el historial. El juego queda listo igual y no hay que hacer nada. Los nombres de los archivos no salen de tu teléfono. No lo hemos probado en un teléfono.",
-    "pt": "Se, ao preparar um jogo de Switch, o app não conseguiu ler algum dos arquivos ao reunir os shaders, agora ele avisa no final e diz quantos foram. O aviso aparece na notificação e em Preparações, no histórico. O jogo fica pronto do mesmo jeito e não é preciso fazer nada. Os nomes dos arquivos não saem do seu celular. Ainda não testamos em um celular.",
-    "en": "If the app could not read some of a Switch game's files while it collected the shaders, it now says so when it finishes, with how many there were. You see it in the notification and in Preparations, under History. The game is ready all the same and there is nothing to do. The names of the files do not leave your phone. Not tested on a phone."
-   },
-   "area": "app",
-   "reports": [
-    6633
-   ]
   },
   {
    "id": "2.1.6-portada-propia-consolas",
@@ -6014,23 +6081,6 @@
     "en": "If you play without cheats or mods after a crash, a local room no longer treats your game as if the mods were on: you can play with another phone that uses no mods. Not tested on a phone yet."
    },
    "area": "app"
-  },
-  {
-   "id": "2.1.6-gamecube-wii-memoria-texturas",
-   "version": "2.1.6",
-   "date": "-",
-   "games": [],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Los paquetes de texturas de GameCube y Wii usan menos memoria: puede evitar cierres al jugar con ellos. Con uno muy grande, una textura puede tardar un momento en verse nítida al volver a un lugar. No lo hemos probado en un teléfono.",
-    "pt": "Os pacotes de texturas de GameCube e Wii usam menos memória: pode evitar fechamentos ao jogar com eles. Com um muito grande, uma textura pode levar um instante para ficar nítida ao voltar a um lugar. Ainda não testamos em um celular.",
-    "en": "GameCube and Wii texture packs use less memory: this may avoid closings when playing with them. With a very large one, a texture can take a moment to look sharp when you return to a place. Not tested on a phone yet."
-   },
-   "area": "consolas"
   },
   {
    "id": "2.1.6-driver-de-prueba-a735",
