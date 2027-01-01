@@ -160,20 +160,7 @@ The test app (`dev.nxnative.android`) takes switches from `env.txt` in its files
 
 ## Players' issues and logs
 
-`dm/tools/log_digest.py <log>`, then the raw log only around named lines.
-
-**Were cheats or mods running in this start?** Read the log of that start, not the report's `cheats_on` and `mods_on`: those say what is switched on when the report is made, also when the start skipped it. No single number decides it:
-
-| In the log of the start | What it says |
-|---|---|
-| `env DM_CHEATS=` | The launcher gave the game its cheats. The line `cheats: … N on` has how many; a master code runs with 0 on. Without `DM_CHEATS` the launcher gave it none (the host then looks in its default folder and says `no file for build …`) |
-| `env DM_FS_MISSING=0` | The start takes files of a mod (app 2.1.3 and later). Without it, from 2.1.3 on, no mod was loaded. A player can type the line too |
-| `env DM_ROMFS_OVERLAY=`, `DM_AOC_OVERLAY_<n>=`, `DM_SDCARD_OVERLAY=`, `DM_VK_SHLIB_MODS=` | Files over the game's own: a mod's, in every version. `DM_ROMFS_OVERLAY` is also used for a resolution preset or a frame rate variant. A mod of code alone has none of them, so before 2.1.3 their absence proves nothing by itself |
-| `env DM_COOP_MODS=` | Sixteen zeros: nothing was on. Another value does not prove that a mod was loaded: it is made from the mods that are switched on, also in a start that skips them, and from cheats and a frame rate variant |
-
-**A start made with "Play without cheats or mods"** (the button offered after a stop) has no `DM_CHEATS`, no `DM_FS_MISSING=0` and no overlay of a mod, while `DM_COOP_MODS` is not zero and the report can still say `cheats_on: 9` and `mods_on: yes`. The log says it in words, `this start is without mods and cheats (asked for after the last run stopped)`, but that line comes after the first 80 and is often among the lines not sent. A crash in such a start happened without mods and cheats. #4451 has both the line and the value; #7757 has the same pattern with the line cut.
-
-Two reports with the same registers and addresses are one crash sent twice, not two phones.
+`dm/tools/log_digest.py <log>`, then the raw log around named lines ([cheats, mods](../reference/cheats.md#were-cheats-or-mods-running)).
 
 ## On-device diagnostics (iOS)
 
