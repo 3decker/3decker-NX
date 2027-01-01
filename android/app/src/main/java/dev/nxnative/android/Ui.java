@@ -645,6 +645,14 @@ public final class Ui {
         }
         /** The muted line under the value (null: none) */
         private String plain;
+        /** 3DECKER-NX: the short line of this setting (SettingWords.brief) in place of none, its usual one or one of these */
+        Setting brief(java.util.List<String> usual) {
+            String b = SettingWords.brief(dev.peanuts.ui.SettingsSections.key(title, title.getText().toString())), now = note.getText().toString();
+            if (b == null || toggle == null && !view.hasOnClickListeners()) return this;   // a row that only says something keeps its words
+            boolean own = now.length() > 0 && !now.equals(plain) && !usual.contains(now);
+            plain = b;
+            return own ? this : note(null);
+        }
         Setting note(CharSequence s) { if (s == null || s.length() == 0) s = plain; note.setText(s); note.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
 
         private CharSequence onText, offText;

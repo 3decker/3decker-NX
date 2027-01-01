@@ -87,6 +87,8 @@ public final class GamePage {
     /** The page's own "make it again", for a result that comes back after a picker (GamePictures); null while no game page shows */
     static Runnable again() { Facts f = facts; return f == null ? null : f.again; }
     private static LinearLayout pane;  // the right side (the page's column)
+    private static boolean moreOpen;   // 3DECKER-NX: Graphics' More options are open, for the game that shows
+    private static View foldedBox, foldRow;
     private static View play, paneLast, panelView, modsBody, buildBody;
     private static String playLabel = "Play";   // what Y does on the page: Play, or a game without a build's Build / Add to queue / Add keys
     private static Got got;
@@ -108,6 +110,10 @@ public final class GamePage {
 
     /** The game in a panel at the left of the page (else at the top of the tiles, each area a page of its own) */
     static boolean wide(Context c) { return c.getResources().getConfiguration().screenWidthDp >= WIDE_DP; }
+
+    /** 3DECKER-NX: Graphics in two columns (GameAreas.columns), and whether they take the whole window, the game's panel too */
+    private static boolean columns(Context c) { android.content.res.Configuration k = c.getResources().getConfiguration(); return GameAreas.columns(k.screenWidthDp, k.smallestScreenWidthDp); }
+    private static boolean alone(Context c) { android.content.res.Configuration k = c.getResources().getConfiguration(); return GameAreas.GRAPHICS.equals(area) && GameAreas.alone(k.screenWidthDp, k.smallestScreenWidthDp); }
 
     /** The area the page shows for this title (or opens at next), null: the tiles */
     public static String area(String titleId) {
@@ -154,6 +160,8 @@ public final class GamePage {
         pane = null;
         play = null;
         paneLast = null;
+        foldedBox = foldRow = null;
+        moreOpen = false;
     }
 
     private static void leaveArea(String next) {
@@ -167,7 +175,7 @@ public final class GamePage {
     public static void lay(Activity a, LinearLayout content, Facts f) {
         owner = a;
         facts = f;
-        if (!f.titleId.equals(areaFor)) { areaFor = f.titleId; area = null; cameFrom = null; }
+        if (!f.titleId.equals(areaFor)) { areaFor = f.titleId; area = null; cameFrom = null; moreOpen = false; }
         if (pending != null) { area = pending; pending = null; entering = true; }
         tileLines.clear();
         modsBody = null;
@@ -190,8 +198,9 @@ public final class GamePage {
         content.addView(p, PUi.fill());
         pane = p;
         paneLast = null;
-        boolean wide = wide(a);
+        boolean wide = wide(a) && !alone(a);
         play = null;
+        foldedBox = foldRow = null;
         if (wide) panel(a, content, f);
         if (area == null) {
             if (!wide) phoneTop(a, p, f);
@@ -882,9 +891,10 @@ public final class GamePage {
         TextView title = PUi.text(a, ar.label, wide ? 20 : 22, R.color.bn_text, 800);
         title.setAccessibilityHeading(true);
         t.addView(title);
-        if (!wide) {
-            TextView game = PUi.text(a, f.name, 12, R.color.bn_text_2, 400);
-            game.setSingleLine(true);
+        boolean graphics = GameAreas.GRAPHICS.equals(key);   // 3DECKER-NX: it says under its name that it is for this game only
+        if (!wide || graphics) {
+            TextView game = PUi.text(a, !graphics ? f.name : wide ? "For this game only" : Lang.any(a, "{}, for this game only").replace("{}", f.name), 12, R.color.bn_text_2, 400);
+            if (graphics) game.setMaxLines(2); else game.setSingleLine(true);
             game.setEllipsize(android.text.TextUtils.TruncateAt.END);
             t.addView(game);
         }
@@ -894,7 +904,7 @@ public final class GamePage {
         LinearLayout body = new LinearLayout(a);
         body.setOrientation(LinearLayout.VERTICAL);
         PUi.add(p, body, 4);
-        if (GameAreas.ownSettings(key)) PUi.add(body, PUi.small(a, GameAreas.THIS_GAME_ONLY), 2);   // 3DECKER-NX: this game's own, the rest is Settings'
+        if (GameAreas.ownSettings(key) && !graphics) PUi.add(body, PUi.small(a, GameAreas.THIS_GAME_ONLY), 2);   // 3DECKER-NX: this game's own, the rest is Settings'
         switch (key) {
             case GameAreas.MODS:
                 modsBody = body;   // its rows explain themselves on the second screen (CheatsPage)
@@ -918,7 +928,8 @@ public final class GamePage {
             case GameAreas.GRAPHICS:
                 if (f.missing == null) PUi.add(body, PageGuard.part(a, () -> dev.nxnative.android.PicturePresetUi.card(a, f.titleId, f.again)), 4);   // 3DECKER-NX: Improve graphics
                 if (got.recommend != null) PUi.add(body, detach(got.recommend), f.missing == null ? 10 : 4);
-                break;
+                graphics(a, body, got);
+                return;
             case GameAreas.BUILD:
                 buildBody = body;   // its cards and rows explain themselves on the second screen (GameSheet.explain)
                 Lang.asWritten(body);   // 3DECKER-NX: the page's own words stay (Build, Rebuild), also in what it shares with other pages
@@ -957,17 +968,86 @@ public final class GamePage {
         for (String g : order) {
             List<View> rows = gs.get(g);
             if (rows == null || rows.isEmpty()) continue;
-            boolean named = filled > 1 || !g.equals(label) && !g.equals(GameAreas.MORE);
-            if (named) PUi.add(body, PUi.section(a, g), body.getChildCount() == 0 ? 6 : 18);
-            LinearLayout card = PUi.add(body, PUi.listCard(a), named ? 6 : (body.getChildCount() == 0 ? 4 : 12));
-            for (View r : inOrder(got, rows)) card.addView(detach(r));
-            String info = got.info.get(g);
-            if (info != null) {
-                TextView t = PUi.add(body, PUi.small(a, info), 6);
-                t.setTextSize(12);
-                t.setPadding(PUi.dp(a, 4), 0, PUi.dp(a, 4), 0);
-            }
+            group(a, body, got, g, rows, filled > 1 || !g.equals(label) && !g.equals(GameAreas.MORE), got.info.get(g));
         }
+    }
+
+    private static void group(Activity a, LinearLayout body, Got got, String g, List<View> rows, boolean named, String info) {
+        if (named) PUi.add(body, PUi.section(a, g), body.getChildCount() == 0 ? 6 : 18);
+        LinearLayout card = PUi.add(body, PUi.listCard(a), named ? 6 : (body.getChildCount() == 0 ? 4 : 12));
+        for (View r : inOrder(got, rows)) card.addView(detach(r));
+        if (info != null && !info.isEmpty()) {
+            TextView t = PUi.add(body, PUi.small(a, info), 6);
+            t.setTextSize(12);
+            t.setPadding(PUi.dp(a, 4), 0, PUi.dp(a, 4), 0);
+        }
+    }
+
+    /**
+     * 3DECKER-NX: Graphics' rows. What players change most is first; on a phone the rest is behind More options, on an unfolded one or a tablet everything is open,
+     * in two columns. Every row upstream built is in one of the groups, one the table does not know too (More)
+     */
+    private static void graphics(Activity a, LinearLayout body, Got got) {
+        Map<String, List<View>> gs = got.rows.get(GameAreas.GRAPHICS);
+        if (gs == null) return;
+        boolean two = columns(a);
+        LinearLayout first = body, second = body;
+        if (two) {
+            LinearLayout both = PUi.add(body, PUi.row(a), 12);
+            both.setGravity(Gravity.TOP);
+            first = column(a, both, 0);
+            second = column(a, both, 14);
+        }
+        String speed = got.info.get("Speed"), cap = speed != null && speed.startsWith(GameAreas.SPEED_LINE) ? speed.substring(GameAreas.SPEED_LINE.length()).trim() : null;   // what a game adds there is about its cap
+        int rest = 0;
+        for (String g : GameAreas.groups(GameAreas.GRAPHICS)) {
+            List<View> rows = gs.get(g);
+            if (rows == null || rows.isEmpty()) continue;
+            if (g.equals(GameAreas.MOST_USED)) { group(a, first, got, g, rows, true, cap); continue; }
+            for (View r : rows) if (SettingsPage.title(r) != null) rest++;
+        }
+        if (rest == 0) return;
+        if (!two) {
+            LinearLayout box = new LinearLayout(a);
+            box.setOrientation(LinearLayout.VERTICAL);
+            PUi.add(body, fold(a, rest), 14);
+            PUi.add(body, box, 12);
+            foldedBox = box;
+            first = second = box;
+            unfold(moreOpen);
+        }
+        for (String g : GameAreas.groups(GameAreas.GRAPHICS)) {
+            List<View> rows = gs.get(g);
+            if (rows == null || rows.isEmpty() || g.equals(GameAreas.MOST_USED)) continue;
+            group(a, g.equals("Picture") ? second : first, got, g, rows, true, g.equals(GameAreas.SPEED) ? cap == null ? speed : GameAreas.SPEED_LINE : got.info.get(g));
+        }
+    }
+
+    private static LinearLayout column(Activity a, LinearLayout in, int startDp) {
+        LinearLayout c = new LinearLayout(a);
+        c.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams p = PUi.weight();
+        p.setMarginStart(PUi.dp(a, startDp));
+        in.addView(c, p);
+        return c;
+    }
+
+    /** More options: how many, and Show or Hide at its end; open or not stays while this game's page shows */
+    private static View fold(Activity a, int n) {
+        LinearLayout card = PUi.listCard(a);
+        PUi.Setting s = new PUi.Setting(a, "", "More options", v -> { moreOpen = !moreOpen; unfold(moreOpen); }).value(Lang.any(a, "{} options: picture, battery, heat…").replace("{}", String.valueOf(n)));
+        if (s.view.getChildAt(0) instanceof TextView) Icons.tile((TextView) s.view.getChildAt(0), "settings");
+        s.view.addView(PUi.text(a, "", 14, R.color.bn_accent, 700), PUi.wrap());
+        foldRow = s.view;
+        card.addView(s.view);
+        return card;
+    }
+
+    private static void unfold(boolean open) {
+        if (foldedBox == null || !(foldRow instanceof ViewGroup)) return;
+        foldedBox.setVisibility(open ? View.VISIBLE : View.GONE);
+        TextView t = (TextView) ((ViewGroup) foldRow).getChildAt(((ViewGroup) foldRow).getChildCount() - 1);
+        t.setText(Lang.any(t.getContext(), open ? "Hide" : "Show") + (open ? " \u25b4" : " \u25be"));
     }
 
     /**
@@ -1101,6 +1181,18 @@ public final class GamePage {
         LinearLayout p = pane;
         if (p == null || !p.isAttachedToWindow() || p.getParent() == null || !(p.getParent().getParent() instanceof ScrollView)) return;
         View r = rowOf(p, title);
+        if (r == null && foldedBox != null && !moreOpen) {   // 3DECKER-NX: the search found it under More options: open, and shown once it has its place
+            View box = foldedBox;
+            box.setVisibility(View.VISIBLE);
+            moreOpen = rowOf(box, title) != null;
+            unfold(moreOpen);
+            if (moreOpen) {
+                box.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                    @Override public void onLayoutChange(View v, int l, int t, int e, int b, int ol, int ot, int oe, int ob) { v.removeOnLayoutChangeListener(this); v.post(() -> { if (foldedBox == v) reveal(title); }); }
+                });
+                return;
+            }
+        }
         if (r == null) r = pressed(p, title, Lang.any(p.getContext(), title));
         if (r == null) return;
         SearchSheet.show((ScrollView) p.getParent().getParent(), r);

@@ -30,6 +30,13 @@ public final class ScreenMode {
     /** Handheld in the profile for speed only, not because the game needs it: the player may choose (screen_mode_free 1) */
     private static boolean free(String id) { Profile p = Profile.of(id); return p != null && p.screenModeFree; }
     /** What a mode costs in a game, said under its row (screen_mode_note), null without one */
+    private static final String WHEN = "From the next start; while the game runs, its in-game panel changes it at once.";
+    static final String NOTE = "The picture size the game draws at, as on a Switch. Handheld also turns on the game's touch screen. " + WHEN;
+    /** The sheet's words, each sentence in the app's language: a game's own line, then when it applies */
+    private static String said(Context c, String id) {
+        String n = note(id);
+        return n == null ? NOTE : dev.peanuts.ui.Lang.any(c, n) + " " + dev.peanuts.ui.Lang.any(c, WHEN);
+    }
     private static String note(String id) { Profile p = Profile.of(id); return p == null || p.screenModeNote.isEmpty() ? null : p.screenModeNote; }
     /** Handheld by default although the profile says docked (screen_mode_handheld always), or only on a phone of 12 GB or less without a built-in gamepad
      *  (screen_mode_handheld low_ram: Prefs.lowRam, builtInPad; a 12 GB handheld reports about the same total memory as a 12 GB phone, so no RAM cutoff tells them apart) */
@@ -101,14 +108,14 @@ public final class ScreenMode {
         if (fx != null) return new Ui.Setting(a, "📺", "Console mode", null).value(fx);
         Ui.Setting s = new Ui.Setting(a, "📺", "Console mode", v -> {
             String[] labels = {"Default (" + (BatterySaver.on(a, id) ? "Battery saver: Handheld" : global(a) < 0 ? "this game: " + SHORT[ownMode(a, id)] /* PEANUTS: ownMode */ : "Settings: " + SHORT[global(a)]) + ")", NAMES[0], NAMES[1], NAMES[TV]};
-            new dev.peanuts.ui.Sheet(a).setTitle("Console mode \u00b7 " + g.name).setSingleChoiceItems(labels, own(a, id) ? choice(a, id) + 1 : 0, (x, w) -> {
+            new dev.peanuts.ui.Sheet(a).setTitle("Console mode \u00b7 " + g.name).setMessage(said(a, id)).setSingleChoiceItems(labels, own(a, id) ? choice(a, id) + 1 : 0, (x, w) -> {
                 set(a, id, w == 0 ? null : w - 1);
                 x.dismiss();
                 done.run();
             }).setNegativeButton("Cancel", null).show();
         }).value(SHORT[choice(a, id)] + (own(a, id) ? "" : " (default)")).chevron(a);
         String n = note(id);
-        return s.note((n != null ? n + " " : "The picture size the game draws at, as on a Switch. Handheld also turns on the game's touch screen. ") + "From the next start; while the game runs, its in-game panel changes it at once.");
+        return s.note(n != null ? n : NOTE);   // when it applies is in the sheet
     }
 
     /** Settings › Performance and picture */
