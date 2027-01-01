@@ -52,6 +52,7 @@ param(
   [ValidateRange(1, 20)][int]$PatchVersions = 3,   # how many earlier versions get a small update, of those whose app takes them (2.1.7 on); an APK that is missing only leaves out its own
   [string]$Bsdiff = $env:NX_BSDIFF,            # the folder bsdiff4 was installed in (pip install --target <folder> bsdiff4); without it the small updates are about twice as big
   [switch]$Pieces,      # 3DECKER-NX: the standard app lets the player choose consoles (-PnxPieces=true), and the release carries each as an APK of its own beside the whole ones (cut_pieces.py, make_piece_patches.py)
+  [switch]$KeepOldPatches,   # 3DECKER-NX: with -Pieces, only lists the small updates of older releases; without it they are removed from GitHub once the new release is out (the owner's standing yes, 2027-01-01)
   [switch]$SkipBuild,   # check APKs already in android/app/out instead of building them
   [switch]$Force        # a dry run on a work tree with changes, a used tag or an unreleased changelog (for trying this script); never with -Publish
 )
@@ -216,7 +217,7 @@ if (Test-Path (Join-Path $root 'android\s2lib\src\main\AndroidManifest.xml')) {
 # ---- 2. Tests
 Step 'Tests'
 # 3DECKER-NX: these run here, on this PC, before every release: GitHub Actions is not used for this fork's checks (no Actions minutes)
-foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py', 'tools/release/test_added_games.py', 'tools/release/test_check_engine_notes.py', 'tools/release/test_public_pages.py', 'tools/release/test_make_patches.py', 'peanuts/tests/test_app_update.py', 'peanuts/tests/test_update_states.py', 'tools/compat/test_compat_table.py',
+foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py', 'tools/release/test_added_games.py', 'tools/release/test_check_engine_notes.py', 'tools/release/test_public_pages.py', 'tools/release/test_make_patches.py', 'tools/release/test_release_list.py', 'peanuts/tests/test_app_update.py', 'peanuts/tests/test_update_states.py', 'tools/compat/test_compat_table.py',
                'peanuts/tests/test_i18n_tables.py', 'peanuts/tests/test_mod_zip_limits.py', 'peanuts/tests/test_mod_author_declines.py', 'peanuts/tests/test_mods_faq.py', 'peanuts/tests/test_mod_list.py', 'peanuts/tests/test_check_untranslated.py', 'peanuts/tests/test_check_sentences.py', 'tools/history/test_history.py', 'tools/parity/test_one_copy.py',
                'dm/tools/tests/test_android_compat_list.py', 'peanuts/tests/test_check_apk_libs.py', 'peanuts/tests/test_check_apk_names.py', 'peanuts/tests/test_core_notices.py', 'dm/tools/tests/test_android_retro_save.py', 'dm/tools/tests/test_android_retro_play.py', 'dm/tools/tests/test_android_nes_snes.py', 'dm/tools/tests/test_android_sega_ps1.py', 'dm/tools/tests/test_android_psp.py', 'dm/tools/tests/test_android_texpacks.py', 'dm/tools/tests/test_android_picture_preset.py', 'dm/tools/tests/test_android_dc.py', 'dm/tools/tests/test_android_small.py', 'dm/tools/tests/test_android_auto_backup.py',
                'dm/tools/tests/test_android_feedback.py', 'dm/tools/tests/test_android_update.py', 'dm/tools/tests/test_android_updatesaves.py') {   # the saves, what a report sends, the updater, the newer Android calls
@@ -347,6 +348,14 @@ if ($Pieces) {
   Ok "$($pieceFiles.Count) pieces"
 }
 
+# 3DECKER-NX: every installed app stops finding updates when the list of releases passes 4 MB, and each file of a release is in it: nothing goes public that brings it near
+Step 'The list of releases that the apps read'
+$la = @('-u', '-I', 'tools/release/release_list.py', '--repo', $Repo)
+if ($Notes -and (Test-Path $Notes)) { $la += @('--notes', $Notes) }
+$la += @('--files') + @($apks + $pieceFiles + $patches | ForEach-Object { Split-Path $_ -Leaf })
+& $py @la
+if ($LASTEXITCODE -ne 0) { Fail 'the list of releases would be too large, or it could not be read (above)' }
+
 if (-not $Publish) {
   Write-Host "`nDry run done: everything checks out. Nothing was tagged, pushed or uploaded. Add -Publish -Notes <file> to publish $Version." -ForegroundColor Yellow
   exit 0
@@ -391,6 +400,25 @@ if ($patches.Count) {
       if ($LASTEXITCODE -eq 0) { Ok "uploaded $(Split-Path $f -Leaf)" } else { Write-Host "  not uploaded: $(Split-Path $f -Leaf). Again: gh release upload $tag `"$f`" --repo $Repo --clobber" -ForegroundColor Yellow }
     } catch { Write-Host "  not uploaded: $(Split-Path $f -Leaf): $_" -ForegroundColor Yellow }
   }
+  $ErrorActionPreference = $keep
+}
+
+# 3DECKER-NX: the small updates of older releases bring nobody up to date and weigh in the list every app reads (release_list.py): with the new release out and checked above, they are listed and then go (not with -KeepOldPatches).
+# Only the .patch files that --old names, never an APK, a .split, notes or a tag; the list is printed first. One that does not go is tried again at the next release
+if ($Pieces) {
+  Step 'Small updates of older releases'
+  $keep = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  $old = @(& $py -u -I tools/release/release_list.py --repo $Repo --old | Where-Object { $_ })
+  if ($LASTEXITCODE -ne 0) { Write-Host '  the list could not be read: nothing was removed' -ForegroundColor Yellow; $old = @() }
+  $old | ForEach-Object { Write-Host "  $_" }
+  if ($old.Count -and $KeepOldPatches) { Write-Host '  only listed: nothing was removed (-KeepOldPatches)' -ForegroundColor Yellow }
+  if (-not $KeepOldPatches) { foreach ($l in $old) {
+    $t, $f = $l -split "`t"
+    if ($t -eq $tag -or $t -notmatch '^v\d+\.\d+\.\d+' -or $f -notmatch '^update-[\w.-]+\.patch$') { Write-Host "  left: $l" -ForegroundColor Yellow; continue }
+    & gh release delete-asset $t $f --repo $Repo --yes 2>&1 | ForEach-Object { Write-Host "$_" }
+    if ($LASTEXITCODE -ne 0) { Write-Host "  not removed: $t $f" -ForegroundColor Yellow }
+  } }
+  Ok "$($old.Count) listed"
   $ErrorActionPreference = $keep
 }
 
