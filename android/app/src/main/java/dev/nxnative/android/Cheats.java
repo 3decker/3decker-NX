@@ -332,9 +332,6 @@ final class Cheats {
 
     // ---- Export / import as one .zip ----
 
-    /** The export's name: &lt;title ID&gt;-cheats-&lt;stamp&gt;.zip */
-    static String zipName(String titleId, String stamp) { return titleId + "-cheats-" + stamp + ".zip"; }
-
     private static String jsonStr(String s) {
         StringBuilder sb = new StringBuilder("\"");
         for (char c : s.toCharArray()) {
