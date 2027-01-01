@@ -73,11 +73,22 @@ Tested on an AYN Thor (Turnip 27.0.0-R2) with the US release: the plan applied (
 <!-- 3DECKER-NX begin -->
 **Starts at the game's own 30 since the version after 1.8.1** (`recommend any fps_cap=own`; the caps stay a choice). Likely, not proven, and not run on a phone here:
 
-- Reports 804 and 827 (one player, Adreno 740, cap 60): SIGSEGV at `main+0x11df10c` in `PARTICLE_DRAW_MANAGER_THREAD`, after 10 and 4 minutes. The first word of the object it reads is garbage (`0x3db1fc2c00000000`, `0xfe979e8100000000`).
-- The game ran at 25.3 and 20.4 fps there, so the plan ran two or three logic steps before most frames. In the extra steps it returns at once from the layer-job wait (`main+0x11c1a7c`) and leaves out the deferred particle task (`main+0x87fd60`). It also filters doubles out of the particle delete queue (`main+0x11e4cec`), in the code beside the crash. An effect freed while the draw thread still holds it would look like this.
-- Every cap uses the plan, 30 too (two steps a frame): only Game owned leaves the game's code as it is.
-- The run that tested the plan held 59.6 to 59.8 fps, so it hardly ever ran an extra step. The 11 minutes on an Adreno 740 with no crash were at the game's own rate.
-- What would settle it: the same player at the game's own rate for more than 10 minutes of fights.
+- **The crash:** SIGSEGV at `main+0x11df10c`, from `main+0x11d5948`, in `PARTICLE_DRAW_MANAGER_THREAD`, always on 1.70. The first word of the object in `x0`, where its vtable should be, is garbage, and the read is at that word + 0x40.
+
+| Report | Cap | Frames a second | After | GPU |
+|---|---|---|---|---|
+| #804 (1.8.0) | 60, the default then | 25.3 | 10 min | Adreno 740, Turnip |
+| #827 (1.8.0, likely the same player) | 60, the default then | 20.4 | 4 min | Adreno 740, Turnip |
+| #1855 (1.8.3) | 30, picked | 17.7 | 2 min | Mali-G615 MC2 |
+| #7883 (2.1.3, the Japanese release) | 60, picked | 29.9 | 1 min | Adreno 810, Turnip |
+
+- **Every one ran with the plan and below 60 frames a second**, so the plan ran two to four logic steps before a frame (#1855 and #7883 came after the default changed, with a cap the player had picked). Of the 30 other reports of this game read on 2027-01-01, none has this crash: 11 at the game's own rate and 19 at a cap. So the plan fits, but these are few reports, and a cap does not always end in the crash. Peanuts Native's #2999 is the same crash, in a version that started this game at 60 ("nothing changed" in its settings).
+- **The object looks freed, and its memory used again.** In #804 and #1855 it holds four letters of text (`ect/`), in #1855, #7883 and #2999 the float 0.99, beside good heap addresses. No null pointer, no answer of a host call. Two GPU makers and both engines, so no driver.
+- **Where the plan could do that:** in each extra step it empties the particle delete queue (`main+0x11e3c30`, `main+0x11e5698`), which the game does once, after a drawn frame, and it returns at once from the layer-job wait (`main+0x11c1a7c`). It also filters doubles out of that queue (`main+0x11e4cec`), in the code beside the crash. An effect freed while the draw thread still holds it would look like this. **Not proven:** the game's code was not at hand.
+- The addresses of the port were compared again with the plan for 1.7.1 (FPSLocker-Warehouse, by aglrm): the calls are all 0x300 below, as they should be. The plan's author tested it on the console, where extra steps are few.
+- Every cap uses the plan, 30 too (two steps a frame): only Game owned leaves the game's code as it is. The 11 minutes on an Adreno 740 with no crash were at the game's own rate.
+- **No guard in the code:** leaving the queue for the drawn frame, or waiting in the extra steps, may bring back the crashes those lines were written against, or stop the game for good, and a check of the object needs the instructions around it.
+- What would settle it: a report of this crash with "Frame rate cap: the game's own" in its settings line, which would clear the plan, or the same player with no crash there.
 <!-- 3DECKER-NX end -->
 
 ## Found on this game
