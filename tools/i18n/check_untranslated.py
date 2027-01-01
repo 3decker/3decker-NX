@@ -49,8 +49,8 @@ SKIP_METHODS = {
     'getDeclaredMethod', 'getDeclaredField', 'putExtra', 'getStringExtra', 'getIntExtra', 'getBooleanExtra', 'hasExtra', 'setAction', 'Intent',
     'File', 'open', 'openFd', 'resolve', 'exec', 'nativeCall', 'call', 'env', 'arg', 'flag', 'json', 'field', 'tag',
 }
-# 3DECKER-NX: made by dm/tools/report_lines.py: copies of log lines that keep a report short, never on the screen. A text the app shows is checked where it is written
-NOT_SHOWN = {'NewLines.java'}
+# 3DECKER-NX: made by dm/tools/report_lines.py: copies of log lines that keep a report short, never on the screen. A text the app shows is checked where it is written. WiiULog holds the shapes of the Wii U engine's own log lines, compared and never shown
+NOT_SHOWN = {'NewLines.java', 'WiiULog.java'}
 SKIP_RECEIVERS = {'Log', 'System', 'Native', 'Pattern', 'Matcher', 'Uri', 'Os', 'Runtime', 'Thread'}
 
 TOKEN = re.compile(r'''
