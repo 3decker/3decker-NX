@@ -1060,8 +1060,8 @@ static int rate_writable(const lock_t *L, int t) {
 }
 
 // 3DECKER-NX: why a NetherRealm game is in its own 30 fps mode or out of it, for reports: one line when that changes, with the second since the first present. Mortal Kombat 11: its
-// own word of reasons, the host's bit left out (fights that stay at 30 fps, report #8176). Mortal Kombat 1: nrs_why (a cap of 30 in slow motion, report #8227). At most one each SKIP_SAY_S seconds, each SKIP_SAY_LATE_S after SKIP_SAY_N lines, and then the word as it is at that moment, so the last one always gets its line.
-// The word is known each present anyway; the clock only while it differs from the last line
+// own word of reasons, the host's bit left out (fights that stay at 30 fps, report #8176). Mortal Kombat 1: nrs_why (a cap of 30 in slow motion, report #8227).
+// At most one each SKIP_SAY_S seconds, each SKIP_SAY_LATE_S after SKIP_SAY_N lines, and then the word as it is at that moment, so the last one always gets its line. The word is known each present anyway; the clock only while it differs from the last line
 #define SKIP_SAY_S 2
 #define SKIP_SAY_LATE_S 30
 #define SKIP_SAY_N 200
