@@ -74,9 +74,9 @@ final class AutoBackup {
             if (why == null || Prefs.of(a).getBoolean("auto_backup_said_" + g.titleId, false)) continue;
             Prefs.of(a).edit().putBoolean("auto_backup_said_" + g.titleId, true).apply();
             if (why.endsWith("\n" + UNREACHABLE)) Ui.explain(a, "No automatic backup made", dev.peanuts.ui.Lang.format(a, "The app cannot reach the folder with the save of {}, so there is no new copy. The save was not changed, and your earlier backups stay. Allow file access in Settings › Library, or put its SD card back: the copy is made the next time you open the app.", g.name),
-                    dev.peanuts.ui.Lang.format(a, "The save is in: {}", why.substring(0, why.indexOf('\n')))).setPositiveButton("OK", null).show();
+                    dev.peanuts.ui.Lang.format(a, "The save is in: {}", why.substring(0, why.indexOf('\n')))).setPositiveButton("OK", null).show().setCanceledOnTouchOutside(false);   // said once: a tap meant for Home as it opened does not close it unread
             else Ui.explain(a, "No automatic backup made", dev.peanuts.ui.Lang.format(a, "The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. "
-                    + "The app tries again after the next session.", g.name), dev.peanuts.ui.Lang.format(a, "Copies go to: {}", why)).setPositiveButton("OK", null).show();
+                    + "The app tries again after the next session.", g.name), dev.peanuts.ui.Lang.format(a, "Copies go to: {}", why)).setPositiveButton("OK", null).show().setCanceledOnTouchOutside(false);
             return true;
         }
         return false;

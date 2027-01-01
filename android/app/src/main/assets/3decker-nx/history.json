@@ -7735,6 +7735,23 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.4-aviso-tapaba-jugar",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El aviso de que un juego se cerró solo, o de que no se pudo copiar una partida, ya no desaparece si tocas fuera de él. Podía salir justo cuando tocabas Jugar: el toque lo cerraba sin que lo leyeras y el juego no empezaba. Ahora espera a que lo cierres. No lo hemos probado en un teléfono.",
+    "pt": "O aviso de que um jogo fechou sozinho, ou de que um save não pôde ser copiado, não some mais se você tocar fora dele. Ele podia aparecer bem quando você tocava em Jogar: o toque o fechava sem você ler e o jogo não começava. Agora ele espera até você fechá-lo. Ainda não testamos em um celular.",
+    "en": "The notice that a game closed by itself, or that a save could not be copied, no longer goes away when you tap outside it. It could open just as you tapped Play: the tap closed it before you read it and the game did not start. Now it waits until you close it. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.4-arceus-titulo-y-fabricar",
    "version": "2.1.4",
    "date": "-",

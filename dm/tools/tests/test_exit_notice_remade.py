@@ -31,6 +31,14 @@ class NoticeAfterRemade(unittest.TestCase):
             self.assertIn('noticeUp(a) || digesting', s, p)
             self.assertEqual(s.count('.show(); showingOn = a;'), 2, p)
 
+    def test_notices_stay_under_a_tap_outside(self):
+        """A notice that opens by itself over Home or a game's page: a tap meant for Play does not close it unread (the game then did not start, without a word)"""
+        for p in SOURCES:
+            s = p.read_text(encoding='utf-8')
+            self.assertRegex(s, r'showing = self\[0\] = b\.show\(\); showingOn = a;\s*showing\.setCanceledOnTouchOutside\(false\);', p)
+            b = p.with_name('AutoBackup.java')
+            self.assertEqual(method(b.read_text(encoding='utf-8'), 'static boolean say(').count('.show().setCanceledOnTouchOutside(false);'), 2, b)
+
     def test_notice_up(self):
         for p in SOURCES:
             with self.subTest(p=p), tempfile.TemporaryDirectory() as td:

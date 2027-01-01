@@ -82,9 +82,9 @@ final class AutoBackup {
         p.edit().putBoolean("auto_backup_said_" + first.titleId, true).apply();
         String why = failed(a, first.titleId);
         if (why.endsWith("\n" + UNREACHABLE)) Ui.explain(a, S2Hooks.t(a, "No automatic backup made"), fill(S2Hooks.t(a, "The app cannot reach the folder with the save of {}, so there is no new copy. The save was not changed, and your earlier backups stay. Allow file access in Settings › Library, or put its SD card back: the copy is made the next time you open the app."),
-                first.name), fill(S2Hooks.t(a, "The save is in: {}"), why.substring(0, why.indexOf('\n')))).setPositiveButton(android.R.string.ok, null).show();
+                first.name), fill(S2Hooks.t(a, "The save is in: {}"), why.substring(0, why.indexOf('\n')))).setPositiveButton(android.R.string.ok, null).show().setCanceledOnTouchOutside(false);   // said once: a tap meant for Home as it opened does not close it unread
         else Ui.explain(a, S2Hooks.t(a, "No automatic backup made"), fill(S2Hooks.t(a, "The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session."),
-                first.name), fill(S2Hooks.t(a, "Copies go to: {}"), why)).setPositiveButton(android.R.string.ok, null).show();
+                first.name), fill(S2Hooks.t(a, "Copies go to: {}"), why)).setPositiveButton(android.R.string.ok, null).show().setCanceledOnTouchOutside(false);
         return true;
     }
 
