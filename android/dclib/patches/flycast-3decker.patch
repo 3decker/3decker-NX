@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 19bdfee..d5b756b 100644
+index 19bdfee..03c13fc 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -206,13 +206,13 @@ elseif(LIBRETRO)
+@@ -206,19 +206,22 @@ elseif(LIBRETRO)
  			set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--no-undefined")
  		endif()
  	endif()
@@ -19,6 +19,15 @@ index 19bdfee..d5b756b 100644
  	if(APPLE)
  		find_library(FOUNDATION Foundation)
  		target_link_libraries(${PROJECT_NAME} PRIVATE ${FOUNDATION})
+ 	endif()
+ 	if(ANDROID OR USE_GLES)
+ 		target_compile_definitions(${PROJECT_NAME} PRIVATE GLES GLES3 HAVE_OPENGLES HAVE_OPENGLES3 HAVE_OIT)
++		if(ANDROID)
++			target_link_libraries(${PROJECT_NAME} PRIVATE android)   # 3DECKER-NX: its ASharedMemory_create is a weak name here, and without it nvmem is always off
++		endif()
+     elseif(IOS)
+ 		target_compile_definitions(${PROJECT_NAME} PRIVATE GLES GLES3 HAVE_OPENGLES HAVE_OPENGLES3)
+ 		find_library(OPENGLES OpenGLES)
 diff --git a/core/emulator.cpp b/core/emulator.cpp
 index e913f61..f8a00e9 100644
 --- a/core/emulator.cpp
@@ -106,6 +115,77 @@ index 9402444..a6b380c 100755
  							{
  								ERROR_LOG(MAPLE, "Failed to save VMU %s: I/O error", logical_port);
  								return MDRE_FileError; // I/O error
+diff --git a/core/hw/mem/addrspace.cpp b/core/hw/mem/addrspace.cpp
+index c08cb8e..bd61d2c 100644
+--- a/core/hw/mem/addrspace.cpp
++++ b/core/hw/mem/addrspace.cpp
+@@ -391,8 +391,6 @@ static void termMappings()
+ {
+ 	if (ram_base == nullptr)
+ 	{
+-		free_pages(p_sh4rcb);
+-		p_sh4rcb = nullptr;
+ 		mem_b.free();
+ 		vram.free();
+ 		aica::aica_ram.free();
+@@ -401,25 +399,36 @@ static void termMappings()
+ 	}
+ }
+ 
++// 3DECKER-NX: the sizes of the buffers taken without nvmem
++static size_t heapSizes[4];
++
+ void initMappings()
+ {
+-	termMappings();
+ 	// Fallback to statically allocated buffers, this results in slow-ops being generated.
+ 	if (ram_base == nullptr)
+ 	{
+ 		WARN_LOG(VMEM, "Warning! nvmem is DISABLED (due to failure or not being built-in");
+ 
+-		// Allocate it all and initialize it.
+-		p_sh4rcb = (Sh4RCB*)malloc_pages(sizeof(Sh4RCB));
++		// 3DECKER-NX: this runs again when a game loads, after the recompiler, the interpreter, its caches and the sound chip's compiled
++		// program have kept these addresses. As with nvmem, they stay the same: the context until release(), the buffers while their size does
++		if (p_sh4rcb == nullptr)
++		{
++			p_sh4rcb = (Sh4RCB*)malloc_pages(sizeof(Sh4RCB));
+ #if FEAT_SHREC != DYNAREC_NONE
+-		bm_vmem_pagefill((void**)p_sh4rcb->fpcb, sizeof(p_sh4rcb->fpcb));
++			bm_vmem_pagefill((void**)p_sh4rcb->fpcb, sizeof(p_sh4rcb->fpcb));
+ #endif
+-		memset(&p_sh4rcb->cntx, 0, sizeof(p_sh4rcb->cntx));
+-
+-		mem_b.alloc(RAM_SIZE);
+-		vram.alloc(VRAM_SIZE);
+-		aica::aica_ram.alloc(ARAM_SIZE);
+-		elan::RAM = (u8*)malloc_pages(elan::ERAM_SIZE);
++			memset(&p_sh4rcb->cntx, 0, sizeof(p_sh4rcb->cntx));
++		}
++		const size_t sizes[4] = { RAM_SIZE, VRAM_SIZE, ARAM_SIZE, elan::ERAM_SIZE };
++		if (memcmp(sizes, heapSizes, sizeof(sizes)) != 0)
++		{
++			termMappings();
++			mem_b.alloc(RAM_SIZE);
++			vram.alloc(VRAM_SIZE);
++			aica::aica_ram.alloc(ARAM_SIZE);
++			elan::RAM = (u8*)malloc_pages(elan::ERAM_SIZE);
++			memcpy(heapSizes, sizes, sizeof(sizes));
++		}
+ 	}
+ 	else {
+ 		NOTICE_LOG(VMEM, "Info: nvmem is enabled");
+@@ -472,7 +481,10 @@ void release()
+ 	{
+ 		unprotectVram(0, VRAM_SIZE);
+ 		termMappings();
++		memset(heapSizes, 0, sizeof(heapSizes));
++		free_pages(p_sh4rcb);
+ 	}
++	p_sh4rcb = nullptr;	// 3DECKER-NX: with nvmem too, its memory is gone
+ }
+ 
+ void protectVram(u32 addr, u32 size)
 diff --git a/core/hw/naomi/CMakeLists.txt b/core/hw/naomi/CMakeLists.txt
 index d9f2051..d0167b0 100644
 --- a/core/hw/naomi/CMakeLists.txt
