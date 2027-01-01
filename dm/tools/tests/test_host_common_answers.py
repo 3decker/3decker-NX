@@ -107,6 +107,43 @@ int main(void) {
 }'''
         self.assertEqual(run(code, '-pthread', '-DDM_GAME_MOVIE_FRAME_RATE=0'), '2 48000 1280x720')
 
+    def test_movie_inputs(self):
+        # an H.264 decoder that fills the game's own buffers has the inputs its profile asks for, every other decoder and every other game 4
+        s = text('dm/host/hle_movie.c'); line = re.search(r'^    d->nin = type == .*$', s, re.M)[0]; struct = s[s.rindex('typedef struct {', 0, s.index('fmt_sent')):s.index('} mdec_t;') + 9]
+        code = '''#include <pthread.h>
+#include <assert.h>
+#include <stdatomic.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+typedef struct mavc mavc; typedef struct maac maac; typedef struct stb_vorbis stb_vorbis; typedef struct { int x; } vpx_codec_ctx_t;
+#define PLAT_APPLE 0
+#define MD_TRACE(...) ((void)0)
+#define LOG(...) ((void)0)
+#define HLE_FORCE(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__)
+#define dm_host_mutex_lock pthread_mutex_lock
+''' + '\n'.join(re.findall(r'^#define MD_(?!TRACE)\w+(?:\(d\))? .*$', s, re.M)) + '\n' + struct + '''
+static int dm_guest_ptr4; static mdec_t D; static mdec_t *md_of(void *s) { (void)s; return &D; }
+static uint64_t now_ns(void) { return 1; } static void md_defer_at(void *d, int e, uint64_t t) { (void)d; (void)e; (void)t; }
+static void set_data(void *b, void *p, size_t n) { (void)b; (void)p; (void)n; } static void set_range(void *b, int o, int n) { (void)b; (void)o; (void)n; }
+static struct { void (*set_data)(void *, void *, size_t); void (*set_range)(void *, int, int); } G = {set_data, set_range};
+static int inputs(int type, int mode) { mdec_t *d = &D;
+''' + line + '''
+ return d->nin; }
+''' + body('dm/host/hle_movie.c', 'HLE_FORCE("_ZN5movie7Decoder23AcquireInputBufferIndexE') + body('dm/host/hle_movie.c', 'HLE_FORCE("_ZN5movie7Decoder14GetInputBufferE') + '''
+int main(void) {
+    pthread_mutex_init(&D.mu, 0);
+    printf("%d %d %d %d ", inputs(MD_TYPE_AVC, MD_MODE_TEX), inputs(MD_TYPE_VP9, 1), inputs(MD_TYPE_AAC, 1), (dm_guest_ptr4 = 1, inputs(MD_TYPE_AVC, 1)));
+    dm_guest_ptr4 = 0; D.ninfree = inputs(MD_TYPE_AVC, 1); D.started = 1; for (int i = 0; i < D.nin; i++) D.infree[i] = i;
+    int n = 0, i, left, got = 0; char b[8]; while (n < 99 && !h_movie_AcqIn(&D, &i, &left)) { assert(!h_movie_GetIn(&D, i, b)); got |= 1 << i; n++; }
+    assert(h_movie_GetIn(&D, D.nin, b) == 0x100b);   // no buffer past the last one
+    printf("%d %x", n, got); return 0;
+}'''
+        self.assertEqual(run(code, '-pthread', '-w', '-DDM_GAME_MOVIE_VIDEO_INPUTS=0'), '4 4 4 4 4 f')
+        self.assertEqual(run(code, '-pthread', '-w', '-DDM_GAME_MOVIE_VIDEO_INPUTS=10'), '4 4 4 4 10 3ff')
+        self.assertLessEqual(10, int(re.search(r'#define MD_NIN_MAX (\d+)', s)[1]))   # game.py's most
+        self.assertEqual([p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if re.search(r'^movie_video_inputs\t', p.read_text(encoding='utf-8'), re.M)], [])
+
     def test_movie_frame_rate(self):
         # the output format names the stream's frame-rate (Luca System's player divides by it) only for a game whose profile asks; every other game gets the keys it had
         code = '''#include <pthread.h>

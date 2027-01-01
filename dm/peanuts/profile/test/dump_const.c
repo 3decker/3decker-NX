@@ -85,6 +85,7 @@ int main(void) {
     printf("offline_pages=%d\n", (int)DM_GAME_OFFLINE_PAGES);
     printf("unorm_tie_rtne=%d\n", (int)DM_GAME_UNORM_TIE_RTNE);
     printf("movie_frame_rate=%d\n", (int)DM_GAME_MOVIE_FRAME_RATE);
+    printf("movie_video_inputs=%d\n", (int)DM_GAME_MOVIE_VIDEO_INPUTS);
     printf("gpu_floor_fixed=%d\n", (int)DM_GAME_GPU_FLOOR_FIXED);
 // END GENERATED: scalar-dump
     { static const char *mods[] = DM_GAME_MODULES; for (int i = 0; i < DM_GAME_NMOD; i++) printf("modules[%d]=%s\n", i, mods[i]); }

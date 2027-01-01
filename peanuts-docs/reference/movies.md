@@ -169,6 +169,14 @@ A decoder hands out as many outputs as it has slots, and while every slot is tak
 - **Fix:** a video decoder now has 16 (`MD_NOUT_VIDEO`); a slot is allocated when first used, so the 8 more cost 24 MB of NV12 at 1080p only in a player that holds them all.
 - **Found on:** [Animal Crossing: New Horizons](../../dm/games/01006F8002326000/README.md) (the in-flight movie `Movie/OpeningMovie.webm`, VP9 1080p and Vorbis through `movie::Extractor`).
 
+### More input buffers for a player that holds them all (`movie_video_inputs`)
+
+- **Symptom:** the publisher's logo movie stands on a picture while the game goes on presenting it, and its sound runs dry.
+- **Cause:** the player of Shantae: Risky's Revenge reads its MP4 in packet order. It held all 16 pictures with four video packets waiting, so `AcquireInputBufferIndex` had none left, and the sound behind the next video packet, whose clock moves the movie on, was never read. The SDK's H.264 component begins with ten inputs (`subsdk0+0x2a0058` in SDK 8.2.0, `+0x47c88` in 9.3.1).
+- **Fix:** the profile's `movie_video_inputs` (4 to 10) for an H.264 decoder that fills the game's own buffers; every other decoder, and every other game, has `MD_NIN` 4. Six more reserve 24 MB of addresses, and use memory only where a packet is written.
+- **Found on:** Shantae: Risky's Revenge, by [nxnative](https://github.com/seedds/nxnative) `5ddd359fe7` on a Mac, where every H.264 movie has ten. Not run here.
+- **Check:** `test_host_common_answers`.
+
 ### AAC decoders offer at most 32 outputs
 
 - **Symptom:** a crash in the game's heap free (`sead::ExpHeap`) on a movie thread, a second into the first movie, at the same address every boot (`pc=main+0x42f980`, a free-list unlink through a link of 0x3f, `addr=0x47`).
