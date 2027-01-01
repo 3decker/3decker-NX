@@ -319,7 +319,7 @@ public final class MainActivity extends Activity {
     private String poppedLine(long n) { return "Circuits lit: " + java.text.NumberFormat.getIntegerInstance().format(dev.peanuts.ui.Cracked.total(this)); }
 
     /** The player wiki (its pages are written and kept up to date on the project's site, so the app links to it and keeps no copy) */
-    static final String WIKI_URL = "https://github.com/3decker/3decker-NX";   // 3DECKER-NX: this app's page (was Peanuts' FAQ folder)   // PEANUTS: this fork's questions and answers, a folder of topic pages whose README is the index (upstream: Banana Native's player wiki, which describes that app's screens and games)
+    static final String WIKI_URL = "https://github.com/3decker/3decker-NX/blob/main/peanuts-docs/players/faq/README.md";   // 3DECKER-NX: the answers themselves (was the project's first page)   // PEANUTS: this fork's questions and answers, a folder of topic pages whose README is the index (upstream: Banana Native's player wiki, which describes that app's screens and games)
 
     // PEANUTS begin: FAQ, Settings and the user playing now end Home's bar (dev.peanuts.ui.HomeBar)
     private void headerButtons(LinearLayout bar) {
