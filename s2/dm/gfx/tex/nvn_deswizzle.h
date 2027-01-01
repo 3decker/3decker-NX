@@ -11,6 +11,9 @@
 int nvn_deswizzle(const nvn_texdesc *d, unsigned level, unsigned layer, const void *src_storage, void *dst_linear, size_t dst_pitch);
 // The same for block rows [y0, y1) of every slice only, each at its place in dst_linear (several threads can decode one level in parts: the Vulkan replay's uploads)
 int nvn_deswizzle_rows(const nvn_texdesc *d, unsigned level, unsigned layer, const void *src_storage, void *dst_linear, size_t dst_pitch, uint32_t y0, uint32_t y1);
+// 3DECKER-NX: a rectangle of a 2D level (or of one layer of an array's): block rows [y0, y1) of its GOB columns [g0, g1), 64 bytes each. Row y goes to dst_linear + y * dst_pitch, column
+// g0 at its start; whole columns are written (the level's last one with its padding), so dst_pitch >= (g1 - g0) * 64. Only those columns' bytes are read
+int nvn_deswizzle_rect(const nvn_texdesc *d, unsigned level, unsigned layer, const void *src_storage, void *dst_linear, size_t dst_pitch, uint32_t g0, uint32_t g1, uint32_t y0, uint32_t y1);
 // Block rows of a level (one slice), or -1 where nvn_deswizzle refuses the texture
 int nvn_deswizzle_block_rows(const nvn_texdesc *d, unsigned level);
 // A level's bands (not 3D): band k is block rows [k * band_rows, (k + 1) * band_rows) (one row of GOB blocks), stored in bytes [k * band_bytes, (k + 1) * band_bytes) from the level

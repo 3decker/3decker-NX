@@ -5286,6 +5286,93 @@ cut:;
     *nbytes = bytes;
     return bytes == total ? 1 : -1;
 }
+// ---------- Copies straight from a texture's storage (3DECKER-NX; DM_VK_COPY_DIRECT, live, default 0) ----------
+// A game that streams textures reads a sheet from its files into a texture and copies it once, or in parts, into the texture it draws with. The replay made an image of the whole
+// sheet for that: its memory, every level deswizzled, the copy on the GPU, and the image thrown away (Mario Kart World's terrain: sheets of up to 57 MiB). With this only the copied
+// part is deswizzled into staging and copied from there. After TheRealBeaw's switch of this name (3c47a74, 30ff1e0; GPL-3.0-or-later), on this tree's upload helpers.
+// Only for a block-compressed, block-linear source of at least 1 MiB with no image of its own, none over its storage that it would share or that the GPU wrote, no GPU write to
+// it pending, and content that its first use would upload (first_mode); every other copy goes as before. The storage is read before the submission goes, as for an upload, so the
+// game's fence still comes after it. The regions and when a texture gets its image after all: vka_copydirect.h
+#include "vka_copydirect.h"
+static cd_seen g_cd_seen[CD_SEEN];   // under g_tmu, as the counts
+static uint64_t g_cd_n, g_cd_bytes, g_cd_ns, g_cd_max, g_cd_saved, g_cd_refused;
+static int gw_over(uint64_t a, uint64_t n);
+static int level_over(const tex_t *t) {   // t lies over a mip level of a live image (level_child would take that level). Caller holds g_tmu
+    for (unsigned k = 1; t->d.target == NVN_TEXTURE_TARGET_2D && k <= 4; k++) {
+        uint64_t off = nvn_tex_parent_off(&t->d, k); int lk; unsigned kk;
+        if (!off || off > (uintptr_t)t->mem) continue;
+        for (vka_img *p = live_first(t->mem - off, &lk); p; p = live_next(p, t->mem - off, &lk)) if (nvn_tex_level_of(&p->d, &t->d, off, &kk)) return 1;
+    }
+    return 0;
+}
+int vka_tex_direct_kind(const tex_t *t) {   // could be such a source, by its description alone
+    const nvn_texdesc *d = &t->d; vka_fmt f;
+    return VKA_ENV("DM_VK_COPY_DIRECT", 0) && t->serial && t->mem && t->pool && t->L.size >= CD_MIN && d->samples <= 1 && (d->target == NVN_TEXTURE_TARGET_2D || d->target == NVN_TEXTURE_TARGET_2D_ARRAY)
+        && !(d->flags & (NVN_TEXTURE_FLAGS_SPARSE | NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET)) && vka_fmt_of(d->format, &f) && compressed(&f) && f.kind < 3
+        && !vka_nan_on() && !vka_grid_enabled && !vka_atlas_on();   // (those diagnostics follow every image)
+}
+static int direct_source(const tex_t *t, const vka_fmt *f) {   // its storage is its content now. Caller holds g_tmu and nvn_pool_use
+    int sp = 0, k; unsigned pf = 0;
+    if (!nvn_pool_live(t->pool, &pf, &sp) || sp || (pf & NVN_MEMORY_POOL_FLAGS_VIRTUAL) || dm_codec_is_video_mem(t->mem, t->L.size, NULL)) return 0;
+    for (vka_img *o = live_first(t->mem, &k); o; o = live_next(o, t->mem, &k))   // an image vka_tex_get would take for it, or one the GPU wrote there
+        if ((o->gpu_owned && !img_pool_dead(o)) || (same_shape(o, t, f, 0) && (o->gpu_owned || !img_pool_dead(o)))) return 0;
+    if (level_over(t) || gpu_drawn_over(t->mem, t->L.size, NULL) || gw_over((uint64_t)(uintptr_t)t->mem, t->L.size)) return 0;
+    int mode = first_mode(t, f, vksm_get(&g_cpuw, t->serial) != NULL);   // (the mark stays: an image made later still finds it)
+    return mode == ST_TRACK || mode == ST_FILL;
+}
+// Region s (texels) of level lv, layers [ly, ly + nz) of t into image level dl, layers from dly of d at (dx, dy), recorded into cb: 1 = done, 0 = not such a copy, nothing recorded
+// (it goes through t's image). The caller has made d ready for the write and follows with what any copy into it needs
+int vka_tex_copy_direct(const tex_t *t, uint32_t lv, uint32_t ly, uint32_t nz, uint32_t sx, uint32_t sy, uint32_t w, uint32_t h, vka_img *d, uint32_t dl, uint32_t dly, uint32_t dx, uint32_t dy, VkCommandBuffer cb) {
+    vka_fmt f; cd_plan p; enum { MAXP = 256 };
+    if (!vka_tex_direct_kind(t) || !vka_fmt_of(t->d.format, &f) || !cb || d->aspect != VK_IMAGE_ASPECT_COLOR_BIT || d->samples > 1 || d->depth > 1 || d->half || d->is_video || d->f.bpb != f.bpb || d->f.bw != f.bw || d->f.bh != f.bh ||
+        dl >= d->levels || (uint64_t)dly + nz > d->layers) return 0;
+    uint32_t dw = d->w >> dl ? d->w >> dl : 1, dh = d->h >> dl ? d->h >> dl : 1;
+    if (!cd_make(&t->d, t->L.layers ? t->L.layers : 1, f.bw, f.bh, f.bpb, lv, ly, nz, (cd_rect){sx, sy, w, h}, dx, dy, dw, dh, &p)) return 0;
+    uint32_t np = 0; for (uint32_t y = p.y0; y < p.y1; y = cd_next(&p, y, f.bw, f.bh, f.bpb, 0, 0).y1) np++;
+    if ((uint64_t)np * nz > MAXP) return 0;
+    np *= nz;
+    int ok = 0; uint64_t t0 = now_ns(); up_part *parts = NULL; uint32_t n = 0, cap = 0;
+    nvn_pool_use(1); pthread_mutex_lock(&g_tmu);   // (as vka_tex_prepare: the storage is read under the pools' lock)
+    if (map_get(t->serial)) goto out;   // (it has its image)
+    if (cd_again(g_cd_seen, t->serial, t->L.size, lv, &p) || !direct_source(t, &f)) goto no;
+    for (uint32_t z = 0; z < nz; z++) {   // (the rows read: a copy per tile of a sheet must not look at all of it each time)
+        uint64_t o, e; cd_range(&p, &o, &e); o += z * t->L.layer_size; e += z * t->L.layer_size; if (e > t->L.size) e = t->L.size;
+        if (o >= e || dm_guest_unmapped((uintptr_t)t->mem + o, e - o)) goto no;
+    }
+    vka_span s[MAXP]; uint32_t k = 0, per = (uint32_t)((65536 + p.pitch - 1) / p.pitch); _Atomic int bad = 0; int fail = 0;
+    for (uint32_t z = 0; z < nz; z++) for (uint32_t y = p.y0, e; y < p.y1; y = e, k++) {   // all the staging, then the texels, then the copies: a refusal leaves nothing half done
+        e = cd_next(&p, y, f.bw, f.bh, f.bpb, 0, 0).y1;
+        if (!vka_scratch((size_t)(e - y) * p.pitch, 64, &s[k])) goto no;
+        for (uint32_t a = y, b; a < e; a = b) {
+            b = ((a + per + 7) & ~7u) < e ? (a + per + 7) & ~7u : e;
+            if (n == cap) { cap = cap ? 2 * cap : 64; up_part *q = realloc(parts, cap * sizeof *q); if (!q) goto no; parts = q; }
+            parts[n++] = (up_part){&t->d, t->mem, s[k].ptr - (size_t)y * p.pitch, p.pitch, lv, ly + z, a, b, &bad, p.g0, p.g1};
+        }
+    }
+    if (p.bytes < 256u << 10 || !up_parallel(parts, n, p.bytes, &fail))
+        for (uint32_t i = 0; i < n && !fail; i++) fail = nvn_deswizzle_rect(&t->d, lv, parts[i].ly, t->mem, parts[i].dst, p.pitch, p.g0, p.g1, parts[i].y0, parts[i].y1) != 0;
+    if (fail) goto no;
+    k = 0;
+    for (uint32_t z = 0; z < nz; z++) for (uint32_t y = p.y0; y < p.y1; k++) {
+        cd_piece c = cd_next(&p, y, f.bw, f.bh, f.bpb, dx, dy); y = c.y1;
+        VkBufferImageCopy r = {s[k].off + p.xoff, c.row_length, 0, {VK_IMAGE_ASPECT_COLOR_BIT, dl, dly + z, 1}, {(int32_t)c.x, (int32_t)c.y, 0}, {c.w, c.h, 1}};
+        vk.vkCmdCopyBufferToImage(cb, s[k].buf, d->img, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
+    }
+    if (cd_note(g_cd_seen, t->serial, lv, &p)) g_cd_saved += t->L.size;
+    atomic_fetch_add_explicit(&g_up_bytes, p.bytes, memory_order_relaxed);
+    ok = 1;
+    {   uint64_t ns = now_ns() - t0, c = ++g_cd_n; g_cd_ns += ns; g_cd_bytes += p.bytes; if (ns > g_cd_max) g_cd_max = ns;
+        if (c <= 24 || !(c & (c - 1))) VLOG("texture copy straight from storage #%llu (frame %llu): serial %llu %ux%u format %#x (%.1f MiB), level %u layer %u+%u at %u,%u %ux%u -> serial %llu level %u layer %u: %.1f MiB in %.2f ms; so far %.1f MiB in "
+            "%.1f ms, longest %.1f, %.1f MiB of images not made, %llu copies through an image (DM_VK_COPY_DIRECT)", (unsigned long long)c, (unsigned long long)vka_frame(), (unsigned long long)t->serial, t->d.width, t->d.height, t->d.format,
+            t->L.size / 1048576.0, lv, ly, nz, sx, sy, w, h, (unsigned long long)d->serial, dl, dly, p.bytes / 1048576.0, ns / 1e6, g_cd_bytes / 1048576.0, g_cd_ns / 1e6, g_cd_max / 1e6, g_cd_saved / 1048576.0, (unsigned long long)g_cd_refused); }
+    goto out;
+no:
+    g_cd_refused++;
+out:
+    pthread_mutex_unlock(&g_tmu); nvn_pool_use(0);
+    free(parts);
+    return ok;
+}
 void vka_tex_first_stats(uint64_t out[9]) {   // vka_perf.c's long-frame line: first contents' write protection, edge hashes, upload batch; new images' minor faults; upload_mt's wait; late edges (count, wall ns, CPU us, major faults)
     out[0] = atomic_load_explicit(&g_first_prot_ns, memory_order_relaxed); out[1] = atomic_load_explicit(&g_first_edge_ns, memory_order_relaxed);
     out[2] = atomic_load_explicit(&g_first_batch_ns, memory_order_relaxed); out[3] = atomic_load_explicit(&g_new_min, memory_order_relaxed);

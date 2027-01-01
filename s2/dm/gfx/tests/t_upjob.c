@@ -50,6 +50,8 @@ static int edge_take(const uint8_t *mem, size_t len, const void *span, uint64_t 
     h[0] = s; h[1] = 0;
     return !nvn_dirty_since_span(span, mem, len, stamp);
 }
+static int nvn_deswizzle_rect(const nvn_texdesc *d, unsigned lv, unsigned ly, const void *s, void *o, size_t pitch, uint32_t g0, uint32_t g1, uint32_t y0, uint32_t y1) {
+    (void)d; (void)lv; (void)ly; (void)s; (void)o; (void)pitch; (void)g0; (void)g1; (void)y0; (void)y1; return -1; }   // (no part here asks for columns)
 #include "../vk_android/vka_upmt.h"
 
 enum { NT = 24, ROWS = 8 };

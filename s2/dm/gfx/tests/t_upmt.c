@@ -38,6 +38,8 @@ static void nvn_dirty_protect(const void *a, size_t n) { (void)a; (void)n; }
 static uint64_t dm_guest_unmapped(uintptr_t a, size_t n) { (void)a; (void)n; return 0; }
 static size_t dm_guest_read_mapped(void *d, uintptr_t a, size_t n) { (void)d; (void)a; return n; }
 static int edge_take(const uint8_t *m, size_t n, const void *sp, uint64_t st, int ch, uint64_t h[2]) { (void)m; (void)n; (void)sp; (void)st; (void)ch; (void)h; return 0; }
+static int nvn_deswizzle_rect(const nvn_texdesc *d, unsigned lv, unsigned ly, const void *s, void *o, size_t pitch, uint32_t g0, uint32_t g1, uint32_t y0, uint32_t y1) {
+    (void)d; (void)lv; (void)ly; (void)s; (void)o; (void)pitch; (void)g0; (void)g1; (void)y0; (void)y1; return -1; }   // (no part here asks for columns)
 #include "../vk_android/vka_upmt.h"
 static int run(uint64_t bytes, int stall) {
     up_part p[8] = {0}; _Atomic int bad = 0; int fail = 0;

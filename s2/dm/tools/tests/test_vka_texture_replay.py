@@ -4491,6 +4491,7 @@ typedef int nvn_texdesc;
 static _Atomic uint64_t g_ra_helper_maj, g_ra_helper_min;
 static _Atomic int visits[8];
 #define nvn_deswizzle_rows(d, lv, ly, src, dst, pitch, y0, y1) (atomic_fetch_add(&visits[y0], 1), 0)
+#define nvn_deswizzle_rect(...) -1
 """
         code += (DM / "gfx/vk_android/vka_upmt.h").read_text(encoding='utf-8')
         code += r"""

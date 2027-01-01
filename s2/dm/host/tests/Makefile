@@ -145,6 +145,7 @@ run: $(B)/t_android_share $(B)/t_android_used $(B)/t_oodle_stream $(B)/t_languag
 	$(B)/t_android_abortnote
 	$(B)/t_android_driverpath
 	$(B)/t_android_rsslog
+	$(B)/t_android_copydirect
 	$(B)/t_android_hostmem
 	$(B)/t_android_devalloc
 	$(B)/t_android_psogate
@@ -712,7 +713,7 @@ coverage:
 	LLVM_PROFILE_FILE="$(call cov_profile,$(B)/cov)" $(MAKE) -i B=$(B)/cov SAN="$(COV_FLAGS)" run
 	@$(call cov_export,$(B)/cov)
 # The Android host's pure parts (dm/host/android): resampler, channel map, SPS size, MediaCodec picture layouts; gamepad / touch / sensor mapping
-run: $(B)/t_android_av1_slow $(B)/t_android_codec_lost $(B)/t_android_aac_lost $(B)/t_android_staging $(B)/t_android_av $(B)/t_android_input $(B)/t_android_joypair $(B)/t_android_shlib $(B)/t_android_spvpatch $(B)/t_android_imgmem $(B)/t_android_hwm $(B)/t_android_zshare $(B)/t_android_texlimit $(B)/t_android_tstick $(B)/t_android_present_handoff $(B)/t_android_lowram $(B)/t_android_livemap $(B)/t_android_smap $(B)/t_android_mapbudget $(B)/t_android_rsslog $(B)/t_android_hostmem $(B)/t_android_psogate $(B)/t_android_hangparts $(B)/t_android_wbfollow $(B)/t_android_pckeep $(B)/t_android_pwlist $(B)/t_android_placesoon $(B)/t_android_bigahead $(B)/t_android_fmtlist $(B)/t_android_place $(B)/t_android_ovl $(B)/t_android_pace $(B)/t_android_tick $(B)/t_lse_unaligned $(B)/t_android_skipwarn $(B)/t_android_gmem $(B)/t_android_vdef $(B)/t_android_fpenv $(B)/t_android_soft $(B)/t_android_chunk $(B)/t_android_qsched $(B)/t_android_poolslot $(B)/t_android_prepass $(B)/t_android_tlsig $(B)/t_android_texown $(B)/t_android_gbar $(B)/t_android_memu $(B)/t_android_memu_occ $(B)/t_android_auto $(B)/t_log_groups $(B)/t_android_layerreq $(B)/t_android_driverpath $(B)/t_android_placefail $(B)/t_android_rplist $(B)/t_android_quad_ind $(B)/t_android_putback $(B)/t_android_abortnote $(B)/t_android_devalloc $(B)/t_android_vwin $(B)/t_android_mapring $(B)/t_android_cores $(B)/t_android_written $(B)/t_exit_over $(B)/t_queue_exit $(B)/t_android_passbar
+run: $(B)/t_android_av1_slow $(B)/t_android_codec_lost $(B)/t_android_aac_lost $(B)/t_android_staging $(B)/t_android_av $(B)/t_android_input $(B)/t_android_joypair $(B)/t_android_shlib $(B)/t_android_spvpatch $(B)/t_android_imgmem $(B)/t_android_hwm $(B)/t_android_zshare $(B)/t_android_texlimit $(B)/t_android_tstick $(B)/t_android_present_handoff $(B)/t_android_lowram $(B)/t_android_livemap $(B)/t_android_smap $(B)/t_android_mapbudget $(B)/t_android_rsslog $(B)/t_android_copydirect $(B)/t_android_hostmem $(B)/t_android_psogate $(B)/t_android_hangparts $(B)/t_android_wbfollow $(B)/t_android_pckeep $(B)/t_android_pwlist $(B)/t_android_placesoon $(B)/t_android_bigahead $(B)/t_android_fmtlist $(B)/t_android_place $(B)/t_android_ovl $(B)/t_android_pace $(B)/t_android_tick $(B)/t_lse_unaligned $(B)/t_android_skipwarn $(B)/t_android_gmem $(B)/t_android_vdef $(B)/t_android_fpenv $(B)/t_android_soft $(B)/t_android_chunk $(B)/t_android_qsched $(B)/t_android_poolslot $(B)/t_android_prepass $(B)/t_android_tlsig $(B)/t_android_texown $(B)/t_android_gbar $(B)/t_android_memu $(B)/t_android_memu_occ $(B)/t_android_auto $(B)/t_log_groups $(B)/t_android_layerreq $(B)/t_android_driverpath $(B)/t_android_placefail $(B)/t_android_rplist $(B)/t_android_quad_ind $(B)/t_android_putback $(B)/t_android_abortnote $(B)/t_android_devalloc $(B)/t_android_vwin $(B)/t_android_mapring $(B)/t_android_cores $(B)/t_android_written $(B)/t_exit_over $(B)/t_queue_exit $(B)/t_android_passbar
 $(B)/t_android_av: t_android_av.c ../android/av_android.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. $(WEAK_HOST) -o $@ t_android_av.c
 $(B)/t_stack_text: t_stack_text.c ../stack_text.h | $(B)   # 3DECKER-NX
@@ -898,6 +899,8 @@ $(B)/t_android_crash_trace: t_android_crash_trace.c $(VKA)/vka_crash_trace.inc |
 # The driver host memory and Vulkan object counts of the memory maps diagnostics (vka_hostmem.h; vka_hostmem.c)
 $(B)/t_android_devalloc: t_android_devalloc.c $(VKA)/vka_devalloc.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_devalloc.c
+$(B)/t_android_copydirect: t_android_copydirect.c $(VKA)/vka_copydirect.h ../../gfx/tex/nvn_deswizzle.c ../../gfx/tex/nvn_deswizzle.h ../../gfx/nvn/nvn_tex.c | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I../../gfx/nvn -o $@ t_android_copydirect.c ../../gfx/tex/nvn_deswizzle.c ../../gfx/nvn/nvn_tex.c
 $(B)/t_android_hostmem: t_android_hostmem.c $(VKA)/vka_hostmem.h $(VKA)/vka_alloctime.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_hostmem.c
 # Speculative compiles that did not finish: the busy and unfinished sets and their files (vka_pwbusy.h; vka_pso.c spec_begin / spec_end / unf_load)

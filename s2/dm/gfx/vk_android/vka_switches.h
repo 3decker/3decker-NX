@@ -101,6 +101,7 @@
     X(DM_VK_COARSE_SURFACES,     0, live, draw, "", 0, "1: depth tested draws run the pixel shader once for 2x1 pixels, 2: for 2x2; edges, depth and shaders that discard keep every pixel") \
     X(DM_VK_COARSE,              0, restart, draw, "", 0, "1 / 2: chosen pixel shaders run once for 2x1 / 2x2 pixels (PRAGMATA's lighting pass, or DM_VK_COARSE_PS), softer edges there") \
     X(DM_VK_COARSE_PS,           VKS_AT_USE, restart, draw, "", 0, "=<key,key...>: the pixel shaders DM_VK_COARSE acts on instead of its own list, 16 at most") \
+    X(DM_VK_COPY_DIRECT,         0, live, tex, "", 0, "1: a texture copy out of a block-compressed texture of at least 1 MiB that has no image of its own reads the copied part straight from its storage, and no image is made for the whole texture") \
     X(DM_VK_COPY_FMT,            1, live, tex, "", 0, "Use the texture formats for copies and convert between linear and sRGB colour") \
     X(DM_VK_COPY_OVER,           1, live, tex, "", 0, "0: a new texture's old content is uploaded also when the copy recorded right after writes all of it") \
     X(DM_VK_COPY_SLICES,         1, live, tex, "", 0, "Honor Z mirrors and copy all slices of layered textures") \

@@ -656,6 +656,7 @@ DM_VK_COALESCE_PCT	developer	Graphics			text			both
 DM_VK_COARSE	developer	Diagnostics			text			both							
 DM_VK_COARSE_PS	developer	Diagnostics			text			both							
 DM_VK_COARSE_SURFACES	developer	Graphics			text		Off	both							
+DM_VK_COPY_DIRECT	developer	Graphics			text			both							
 DM_VK_COPY_FMT	developer	Graphics			text		1	both							
 DM_VK_COPY_HOLES	developer	Graphics			text		1	both							
 DM_VK_COPY_OVER	developer	Graphics			text			both							

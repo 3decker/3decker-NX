@@ -1,6 +1,6 @@
 // Large texture uploads deswizzled on several threads, and whole first uploads beside the recording: vka_tex.c's parts, jobs and helper threads (included there once, and by
 // dm/gfx/tests/t_upmt.c and t_upjob.c)
-typedef struct { const nvn_texdesc *d; const uint8_t *src; uint8_t *dst; size_t pitch; uint32_t lv, ly, y0, y1; _Atomic int *bad; } up_part;   // bad: its piece's flag
+typedef struct { const nvn_texdesc *d; const uint8_t *src; uint8_t *dst; size_t pitch; uint32_t lv, ly, y0, y1; _Atomic int *bad; uint32_t g0, g1; } up_part;   // bad: its piece's flag; g1 (3DECKER-NX): not 0, only these columns of 64 bytes (nvn_deswizzle_rect)
 // Publish, claim and retire under mu so a late helper always takes its part and completion count from the same batch.
 static struct { pthread_mutex_t mu; pthread_cond_t cv, done_cv; up_part *p; uint32_t n, next; _Atomic uint32_t done; _Atomic int fail; uint64_t gen; int nth; } UP = {PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, PTHREAD_COND_INITIALIZER};
 static pthread_mutex_t g_up_one = PTHREAD_MUTEX_INITIALIZER;   // one parallel upload at a time (another thread's upload runs on its own thread)
@@ -26,7 +26,7 @@ static void up_run(int helper) {   // take parts until none is left
         // only if it takes work, once per run of parts. Replay already counts its own faults.
         if (helper && !timed && touch_active()) timed = !getrusage(RUSAGE_THREAD, &a);
         uint64_t t0 = now_ns(), c0 = up_cpu_ns();
-        if (nvn_deswizzle_rows(q->d, q->lv, q->ly, q->src, q->dst, q->pitch, q->y0, q->y1)) { atomic_store(&UP.fail, 1); atomic_store(q->bad, 1); }
+        if (q->g1 ? nvn_deswizzle_rect(q->d, q->lv, q->ly, q->src, q->dst, q->pitch, q->g0, q->g1, q->y0, q->y1) : nvn_deswizzle_rows(q->d, q->lv, q->ly, q->src, q->dst, q->pitch, q->y0, q->y1)) { atomic_store(&UP.fail, 1); atomic_store(q->bad, 1); }
         uint64_t c1 = up_cpu_ns(), t1 = now_ns();
         if (t1 - t0 > 1000000) {   // (before the count: the caller may retire the batch right after it)
             pthread_mutex_lock(&UP.mu);
