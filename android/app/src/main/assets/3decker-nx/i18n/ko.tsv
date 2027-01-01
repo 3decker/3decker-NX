@@ -6836,6 +6836,59 @@ Things change to a simpler shape much sooner, and you can see it happen. Experim
 No ambient occlusion	주변광 차폐 없음
 Turns off the soft shade in corners. The picture is flatter and lighter to draw. Experimental	구석의 부드러운 음영을 꺼요. 화면이 더 평평해 보이고 그리기 가벼워요. 실험 기능
 No motion blur	모션 블러 없음
+G-buffer fix	표면 표시 수정
+Keeps the scene data the lighting pass reads from being lost after the first frames, so surfaces render correctly. Restart the game to apply.	조명에 쓰이는 장면 데이터가 처음 몇 프레임 뒤에 사라지지 않게 해서 표면이 제대로 보여요. 게임을 다시 시작하면 적용돼요.
+Magenta texture fix	자홍색 텍스처 수정
+Starts each batch of texture copies with clean row settings, so textures do not turn magenta. Restart the game to apply.	텍스처를 묶음으로 복사할 때마다 설정을 새로 시작해서 텍스처가 자홍색으로 변하지 않게 해요. 게임을 다시 시작하면 적용돼요.
+Object flicker fix	물체 깜빡임 수정
+Counts every object as visible so characters and enemies do not vanish for a frame. Restart the game to apply.	모든 물체를 보이는 것으로 처리해서 캐릭터와 적이 순간적으로 사라지지 않게 해요. 게임을 다시 시작하면 적용돼요.
+60 FPS (experimental)	60 FPS (실험적)
+Use the game's 60 Hz timing mode instead of 30 FPS. Restart the game to apply.	30 FPS 대신 게임 자체의 60Hz 모드를 써요. 게임을 다시 시작하면 적용돼요.
+Characters fix	캐릭터 표시 수정
+Lets the game mark which characters are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	Switch에서처럼 게임이 화면에 보이는 캐릭터를 표시하게 해요. 아직 테스트하지 않았어요. 화면이 깜빡이거나 게임이 멈추면 끄세요.
+Reflections fix	반사 수정
+Lets reflections the game draws reach the surfaces that show them. Untested. Restart the game to apply.	게임이 그린 반사가 그것을 보여 주는 표면에 나타나게 해요. 아직 테스트하지 않았어요. 게임을 다시 시작하면 적용돼요.
+More free memory (test)	여유 메모리 늘리기 (시험)
+Only with "Fit in 32-bit memory" on, and only on phones short of 32-bit memory: moves part of the graphics memory out of the game's own, so the game has more left. Try it if sound is missing. Untested. Restart the game to apply.	'32비트 메모리에 맞추기'가 켜져 있고 32비트 메모리가 부족한 휴대폰에서만: 그래픽 메모리 일부를 게임 메모리 밖으로 옮겨 게임이 쓸 메모리를 늘려요. 소리가 안 나면 켜 보세요. 아직 테스트하지 않았어요. 게임을 다시 시작하면 적용돼요.
+Blending fix	색 혼합 수정
+Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	게임이 화면 일부를 섞을 때 쓰는 두 번째 색을 줘요. 아직 테스트하지 않았어요. 화면이 더 나빠지거나 게임이 멈추면 끄세요.
+Prepare shaders from gameplay	플레이에서 나온 셰이더 준비
+Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	모든 조합 대신 플레이 중에 실제로 쓰인 셰이더만 준비해요. 그래서 시작할 때 메모리가 부족해지지 않아요. 새 효과는 처음 나타날 때 잠깐 멈출 수 있어요. 게임을 다시 시작하면 적용돼요.
+Faster loading screens	더 빠른 로딩 화면
+Takes the frame limit off while a loading screen is on, so loads end sooner. Play keeps its frame rate. Does nothing with the frame rate set to Game owned. Restart the game to apply.	로딩 화면 동안 프레임 제한을 풀어 로딩이 더 빨리 끝나요. 플레이 중의 프레임 레이트는 그대로예요. 프레임 레이트가 '게임 자체 방식'이면 효과가 없어요. 게임을 다시 시작하면 적용돼요.
+Present without CPU wait	CPU 대기 없이 표시
+Hands each frame to the screen without waiting on the CPU for it first, when the host signals the GPU's timelines. Faster on the tested Adreno 650 Turnip build. Restart the game to apply.	드라이버가 지원하면 CPU가 먼저 기다리지 않고 각 프레임을 화면으로 보내요. 테스트한 Adreno 650과 Turnip에서는 더 빨랐어요. 게임을 다시 시작하면 적용돼요.
+Gives the game the second colour its fog is blended with. Without it, near things are drawn black, without colour. Untested. If the picture looks worse or the game stops, turn it off. It changes nothing in a game first prepared with 2.1.6 or later.	게임이 안개를 섞을 때 쓰는 두 번째 색을 줘요. 없으면 가까운 것이 색 없이 검게 보여요. 아직 테스트하지 않았어요. 화면이 더 나빠지거나 게임이 멈추면 끄세요. 2.1.6 이상에서 처음 준비한 게임에서는 달라지는 것이 없어요.
+Bloom and water flash fix	빛 번짐과 물 번쩍임 수정
+Flushes the GPU's caches after every draw, preventing white bloom orbs and NaN flashes on water and effects. Turnip only. Restart the game to apply.	그릴 때마다 GPU의 캐시를 비워서 하얀 빛 덩어리와 물·효과의 번쩍임을 막아요. Turnip 전용. 게임을 다시 시작하면 적용돼요.
+Water blink fix	물 깜빡임 수정
+Stops water blinking for a frame, as on the fountains in the Somniel. Turnip only. Costs some GPU time. Restart the game to apply.	솜니엘의 분수처럼 물이 순간적으로 깜빡이지 않게 해요. Turnip 전용. GPU 작업이 조금 늘어요. 게임을 다시 시작하면 적용돼요.
+Road tiles fix	도로 표시 수정
+Runs the tile shaders one lane at a time so roads draw without grey squares. Restart the game to apply.	바닥을 하나씩 차례로 계산해서 도로에 회색 사각형이 나타나지 않게 해요. 게임을 다시 시작하면 적용돼요.
+Road markings fix	도로 표시선 수정
+Flushes the GPU's caches after every draw, so road markings and decals draw without dark blocks. Turnip only. Restart the game to apply.	그릴 때마다 GPU의 캐시를 비워서 도로 표시선과 무늬에 어두운 블록이 생기지 않게 해요. Turnip 전용. 게임을 다시 시작하면 적용돼요.
+Decal blinking fix	무늬 깜빡임 수정
+Counts every object as visible so road markings and decals stop blinking. Restart the game to apply.	모든 물체를 보이는 것으로 처리해서 도로 표시선과 무늬가 깜빡이지 않게 해요. 게임을 다시 시작하면 적용돼요.
+GPU timing for dynamic resolution	동적 해상도용 GPU 시간 측정
+Lets the game measure its GPU time, so its dynamic resolution lowers the resolution when the GPU falls behind. Restart the game to apply.	게임이 GPU 시간을 재게 해서, GPU가 따라가지 못하면 동적 해상도가 해상도를 낮춰요. 게임을 다시 시작하면 적용돼요.
+No occlusion queries	가려진 물체 검사 안 함
+Counts every object as visible instead of testing each one on the GPU. Faster on the tested Adreno 740 with Turnip. Restart the game to apply.	GPU에서 하나씩 검사하는 대신 모든 물체를 보이는 것으로 처리해요. 테스트한 Adreno 740과 Turnip에서는 더 빨랐어요. 게임을 다시 시작하면 적용돼요.
+No shader preambles	셰이더 사전 단계 없음
+Builds shaders without Turnip's preambles, which cost more than they save in this game's many short draws. Turnip only. Restart the game to apply.	Turnip의 사전 단계 없이 셰이더를 만들어요. 짧은 그리기가 많은 이 게임에서는 그 단계가 아끼는 것보다 더 많은 시간을 써요. Turnip 전용. 게임을 다시 시작하면 적용돼요.
+Less copying for each draw	그리기마다 복사 줄이기
+Copies only the part of the game's graphics data that each draw reads, which frees the processor in large scenes. Untested by us. Turn it off if something looks wrong. Restart the game to turn it on.	그리기마다 실제로 읽는 그래픽 데이터만 복사해서 큰 장면에서 프로세서 부담을 줄여요. 저희가 테스트하지 않았어요. 이상하게 보이면 끄세요. 켜려면 게임을 다시 시작하세요.
+Adreno 840 vertical lines fix	Adreno 840 세로줄 수정
+Removes the thin vertical lines on Adreno 840 with the Turnip driver by storing the game's images without compression. Uses more memory and may be a little slower. Turnip only. Untested by us. Restart the game to apply.	Turnip 드라이버를 쓰는 Adreno 840에서 게임 이미지를 압축 없이 저장해 가는 세로줄을 없애요. 메모리를 더 쓰고 조금 느려질 수 있어요. Turnip 전용. 저희가 테스트하지 않았어요. 게임을 다시 시작하면 적용돼요.
+Arena lighting fix	경기장 조명 수정
+Uploads texture pool entries on registration so the arena light-probe bake does not read empty slots on its first frame.	게임이 텍스처를 등록하자마자 올려서, 경기장 조명 계산이 첫 프레임에 빈 자리를 읽지 않게 해요.
+Offline MyCAREER	오프라인 MyCAREER
+Plays MyCAREER without a connection: build a player, the draft, then the season's games one after another. The City, MyTEAM and online rewards stay off.	연결 없이 MyCAREER를 플레이해요: 선수 만들기, 드래프트, 그다음 시즌 경기를 차례로 진행해요. The City, MyTEAM, 온라인 보상은 꺼져 있어요.
+Fixed docked resolution	독 모드 해상도 고정
+Always renders at full resolution: the game never lowers its resolution. Meant to stop the doubled picture after a lift or room change. Uses more GPU time and less memory.	항상 전체 해상도로 그리고, 게임이 해상도를 낮추지 않아요. 엘리베이터나 방 이동 뒤에 화면이 겹쳐 보이는 것을 막기 위한 설정이에요. GPU 시간은 더 쓰고 메모리는 덜 써요.
+Draws the corners of buttons, dialogs and plates right. Turnip only. Restart the game to apply.	버튼, 대화 창, 명판의 모서리를 제대로 그려요. Turnip 전용. 게임을 다시 시작하면 적용돼요.
+No depth of field	피사계 심도 없음
+Keeps the picture sharp near and far: the blur before and behind the captain is not drawn. Restart the game to apply.	가까운 곳도 먼 곳도 선명하게 유지해요. 캡틴 앞뒤의 흐림 효과를 그리지 않아요. 게임을 다시 시작하면 적용돼요.
+Flushes the GPU's caches after every draw, so the game does not stop with "the GPU driver stopped responding". Turnip only. Restart the game to apply.	그릴 때마다 GPU의 캐시를 비워서, GPU 드라이버가 응답하지 않아 게임이 멈추는 일을 막아요. Turnip 전용. 게임을 다시 시작하면 적용돼요.
 Turns off the blur of fast movement. The picture is sharper and lighter to draw. Experimental	빠른 움직임의 흐림을 꺼요. 화면이 더 또렷하고 그리기 가벼워요. 실험 기능
 Lighter fog	가벼운 안개
 Draws the fog of the races with less detail. Experimental	레이스의 안개를 덜 자세하게 그려요. 실험 기능

@@ -6747,6 +6747,59 @@ Things change to a simpler shape much sooner, and you can see it happen. Experim
 No ambient occlusion	Sem oclusão de ambiente
 Turns off the soft shade in corners. The picture is flatter and lighter to draw. Experimental	Desliga a sombra suave dos cantos. A imagem fica mais plana e mais leve de desenhar. Experimental
 No motion blur	Sem desfoque de movimento
+G-buffer fix	Correção das superfícies
+Keeps the scene data the lighting pass reads from being lost after the first frames, so surfaces render correctly. Restart the game to apply.	Evita que os dados da cena usados pela iluminação se percam depois dos primeiros quadros, para que as superfícies apareçam corretamente. Reinicie o jogo para aplicar.
+Magenta texture fix	Correção de texturas magenta
+Starts each batch of texture copies with clean row settings, so textures do not turn magenta. Restart the game to apply.	Começa cada grupo de cópias de texturas com os ajustes limpos, para que as texturas não fiquem magenta. Reinicie o jogo para aplicar.
+Object flicker fix	Correção de objetos que piscam
+Counts every object as visible so characters and enemies do not vanish for a frame. Restart the game to apply.	Conta todos os objetos como visíveis, para que personagens e inimigos não sumam por um instante. Reinicie o jogo para aplicar.
+60 FPS (experimental)	60 FPS (experimental)
+Use the game's 60 Hz timing mode instead of 30 FPS. Restart the game to apply.	Usa o modo de 60 Hz do próprio jogo em vez de 30 FPS. Reinicie o jogo para aplicar.
+Characters fix	Correção dos personagens
+Lets the game mark which characters are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	Deixa o jogo marcar quais personagens estão à vista, como no Switch. Não testado. Desligue se a imagem piscar ou o jogo parar.
+Reflections fix	Correção dos reflexos
+Lets reflections the game draws reach the surfaces that show them. Untested. Restart the game to apply.	Faz os reflexos que o jogo desenha chegarem às superfícies que os mostram. Não testado. Reinicie o jogo para aplicar.
+More free memory (test)	Mais memória livre (teste)
+Only with "Fit in 32-bit memory" on, and only on phones short of 32-bit memory: moves part of the graphics memory out of the game's own, so the game has more left. Try it if sound is missing. Untested. Restart the game to apply.	Só com «Ajustar à memória de 32 bits» ligado, e só em celulares com pouca memória de 32 bits: tira parte da memória gráfica da memória do jogo, para sobrar mais para ele. Tente se faltar som. Não testado. Reinicie o jogo para aplicar.
+Blending fix	Correção da mistura de cores
+Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	Dá ao jogo a segunda cor com que ele mistura algumas partes da imagem. Não testado. Desligue se a imagem piorar ou o jogo parar.
+Prepare shaders from gameplay	Preparar os shaders pelo que foi jogado
+Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	Prepara só os shaders que o jogo já usou durante a partida, em vez de todas as combinações. Assim a memória não acaba ao iniciar. Efeitos novos podem causar uma pausa na primeira vez que aparecem. Reinicie o jogo para aplicar.
+Faster loading screens	Telas de carregamento mais rápidas
+Takes the frame limit off while a loading screen is on, so loads end sooner. Play keeps its frame rate. Does nothing with the frame rate set to Game owned. Restart the game to apply.	Tira o limite de FPS enquanto há uma tela de carregamento, para que ela termine antes. Ao jogar, os FPS continuam iguais. Não faz nada se o limite de FPS estiver em «O jogo decide». Reinicie o jogo para aplicar.
+Present without CPU wait	Mostrar sem esperar o processador
+Hands each frame to the screen without waiting on the CPU for it first, when the host signals the GPU's timelines. Faster on the tested Adreno 650 Turnip build. Restart the game to apply.	Manda cada quadro para a tela sem o processador esperar por ele antes, se o driver permitir. Mais rápido no Adreno 650 com Turnip que foi testado. Reinicie o jogo para aplicar.
+Gives the game the second colour its fog is blended with. Without it, near things are drawn black, without colour. Untested. If the picture looks worse or the game stops, turn it off. It changes nothing in a game first prepared with 2.1.6 or later.	Dá ao jogo a segunda cor com que ele mistura a neblina. Sem ela, as coisas próximas aparecem em preto, sem cor. Não testado. Se a imagem piorar ou o jogo parar, desligue. Não muda nada em um jogo preparado pela primeira vez com a 2.1.6 ou mais nova.
+Bloom and water flash fix	Correção de clarões de luz e água
+Flushes the GPU's caches after every draw, preventing white bloom orbs and NaN flashes on water and effects. Turnip only. Restart the game to apply.	Esvazia a memória rápida da GPU depois de cada desenho, para não surgirem bolas de luz brancas nem clarões na água e nos efeitos. Só com Turnip. Reinicie o jogo para aplicar.
+Water blink fix	Correção da água que pisca
+Stops water blinking for a frame, as on the fountains in the Somniel. Turnip only. Costs some GPU time. Restart the game to apply.	Evita que a água pisque por um instante, como nas fontes do Somniel. Só com Turnip. Dá um pouco mais de trabalho à GPU. Reinicie o jogo para aplicar.
+Road tiles fix	Correção das estradas
+Runs the tile shaders one lane at a time so roads draw without grey squares. Restart the game to apply.	Calcula o chão passo a passo, para que as estradas apareçam sem quadrados cinza. Reinicie o jogo para aplicar.
+Road markings fix	Correção das marcas da estrada
+Flushes the GPU's caches after every draw, so road markings and decals draw without dark blocks. Turnip only. Restart the game to apply.	Esvazia a memória rápida da GPU depois de cada desenho, para que as marcas da estrada e os adesivos apareçam sem blocos escuros. Só com Turnip. Reinicie o jogo para aplicar.
+Decal blinking fix	Correção de adesivos que piscam
+Counts every object as visible so road markings and decals stop blinking. Restart the game to apply.	Conta todos os objetos como visíveis, para que as marcas da estrada e os adesivos parem de piscar. Reinicie o jogo para aplicar.
+GPU timing for dynamic resolution	Tempo de GPU para a resolução dinâmica
+Lets the game measure its GPU time, so its dynamic resolution lowers the resolution when the GPU falls behind. Restart the game to apply.	Deixa o jogo medir o tempo da GPU, para que a resolução dinâmica dele baixe quando a GPU não der conta. Reinicie o jogo para aplicar.
+No occlusion queries	Sem verificar o que está escondido
+Counts every object as visible instead of testing each one on the GPU. Faster on the tested Adreno 740 with Turnip. Restart the game to apply.	Conta todos os objetos como visíveis, em vez de verificar cada um na GPU. Mais rápido no Adreno 740 com Turnip que foi testado. Reinicie o jogo para aplicar.
+No shader preambles	Shaders sem etapa prévia
+Builds shaders without Turnip's preambles, which cost more than they save in this game's many short draws. Turnip only. Restart the game to apply.	Cria os shaders sem a etapa prévia do Turnip, que nos muitos desenhos curtos deste jogo custa mais do que economiza. Só com Turnip. Reinicie o jogo para aplicar.
+Less copying for each draw	Menos cópias em cada desenho
+Copies only the part of the game's graphics data that each draw reads, which frees the processor in large scenes. Untested by us. Turn it off if something looks wrong. Restart the game to turn it on.	Copia só a parte dos dados gráficos do jogo que cada desenho usa, e assim alivia o processador em cenas grandes. Nós não testamos. Desligue se algo aparecer errado. Reinicie o jogo para ligar.
+Adreno 840 vertical lines fix	Correção de linhas verticais no Adreno 840
+Removes the thin vertical lines on Adreno 840 with the Turnip driver by storing the game's images without compression. Uses more memory and may be a little slower. Turnip only. Untested by us. Restart the game to apply.	Tira as linhas verticais finas no Adreno 840 com o driver Turnip, guardando as imagens do jogo sem compressão. Usa mais memória e pode ficar um pouco mais lento. Só com Turnip. Nós não testamos. Reinicie o jogo para aplicar.
+Arena lighting fix	Correção da luz da arena
+Uploads texture pool entries on registration so the arena light-probe bake does not read empty slots on its first frame.	Carrega as texturas assim que o jogo as anuncia, para que o cálculo da luz da arena não encontre espaços vazios no primeiro quadro.
+Offline MyCAREER	MyCAREER sem conexão
+Plays MyCAREER without a connection: build a player, the draft, then the season's games one after another. The City, MyTEAM and online rewards stay off.	Permite jogar MyCAREER sem conexão: criar um jogador, o draft e depois os jogos da temporada, um após o outro. The City, MyTEAM e as recompensas on-line ficam desligados.
+Fixed docked resolution	Resolução fixa do modo TV
+Always renders at full resolution: the game never lowers its resolution. Meant to stop the doubled picture after a lift or room change. Uses more GPU time and less memory.	Desenha sempre na resolução completa: o jogo nunca a baixa. É para evitar a imagem dupla depois de um elevador ou de uma troca de sala. Dá mais trabalho à GPU e usa menos memória.
+Draws the corners of buttons, dialogs and plates right. Turnip only. Restart the game to apply.	Desenha corretamente os cantos dos botões, diálogos e placas. Só com Turnip. Reinicie o jogo para aplicar.
+No depth of field	Sem desfoque de profundidade
+Keeps the picture sharp near and far: the blur before and behind the captain is not drawn. Restart the game to apply.	Mantém a imagem nítida de perto e de longe: o desfoque na frente e atrás do capitão não é desenhado. Reinicie o jogo para aplicar.
+Flushes the GPU's caches after every draw, so the game does not stop with "the GPU driver stopped responding". Turnip only. Restart the game to apply.	Esvazia a memória rápida da GPU depois de cada desenho, para que o jogo não pare porque o driver de GPU deixou de responder. Só com Turnip. Reinicie o jogo para aplicar.
 Turns off the blur of fast movement. The picture is sharper and lighter to draw. Experimental	Desliga o desfoque dos movimentos rápidos. A imagem fica mais nítida e mais leve de desenhar. Experimental
 Lighter fog	Névoa mais leve
 Draws the fog of the races with less detail. Experimental	Desenha a névoa das corridas com menos detalhes. Experimental

@@ -6836,6 +6836,59 @@ Things change to a simpler shape much sooner, and you can see it happen. Experim
 No ambient occlusion	ไม่มีเงาตามซอกมุม
 Turns off the soft shade in corners. The picture is flatter and lighter to draw. Experimental	ปิดเงานุ่มตามซอกมุม ภาพจะดูแบนลงและวาดเบาขึ้น ทดลองใช้
 No motion blur	ไม่มีภาพเบลอจากการเคลื่อนไหว
+G-buffer fix	แก้การแสดงพื้นผิว
+Keeps the scene data the lighting pass reads from being lost after the first frames, so surfaces render correctly. Restart the game to apply.	ป้องกันไม่ให้ข้อมูลฉากที่แสงใช้หายไปหลังเฟรมแรก ๆ เพื่อให้พื้นผิวแสดงถูกต้อง รีสตาร์ตเกมเพื่อให้มีผล
+Magenta texture fix	แก้เท็กซ์เจอร์สีม่วงแดง
+Starts each batch of texture copies with clean row settings, so textures do not turn magenta. Restart the game to apply.	เริ่มการคัดลอกเท็กซ์เจอร์แต่ละชุดด้วยค่าที่ล้างใหม่ เพื่อไม่ให้เท็กซ์เจอร์กลายเป็นสีม่วงแดง รีสตาร์ตเกมเพื่อให้มีผล
+Object flicker fix	แก้วัตถุกะพริบ
+Counts every object as visible so characters and enemies do not vanish for a frame. Restart the game to apply.	นับวัตถุทุกชิ้นว่ามองเห็นได้ เพื่อไม่ให้ตัวละครและศัตรูหายไปชั่วขณะ รีสตาร์ตเกมเพื่อให้มีผล
+60 FPS (experimental)	60 FPS (ทดลอง)
+Use the game's 60 Hz timing mode instead of 30 FPS. Restart the game to apply.	ใช้โหมด 60 Hz ของเกมเองแทน 30 FPS รีสตาร์ตเกมเพื่อให้มีผล
+Characters fix	แก้การแสดงตัวละคร
+Lets the game mark which characters are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	ให้เกมทำเครื่องหมายตัวละครที่อยู่ในสายตาเหมือนบน Switch ยังไม่ได้ทดสอบ ปิดถ้าภาพกะพริบหรือเกมหยุด
+Reflections fix	แก้เงาสะท้อน
+Lets reflections the game draws reach the surfaces that show them. Untested. Restart the game to apply.	ทำให้เงาสะท้อนที่เกมวาดไปถึงพื้นผิวที่แสดงมัน ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+More free memory (test)	หน่วยความจำว่างมากขึ้น (ทดสอบ)
+Only with "Fit in 32-bit memory" on, and only on phones short of 32-bit memory: moves part of the graphics memory out of the game's own, so the game has more left. Try it if sound is missing. Untested. Restart the game to apply.	ใช้ได้เฉพาะเมื่อเปิด ให้พอดีหน่วยความจำ 32 บิต และเฉพาะโทรศัพท์ที่หน่วยความจำ 32 บิตไม่พอ: ย้ายหน่วยความจำกราฟิกบางส่วนออกจากของเกม เพื่อให้เกมเหลือมากขึ้น ลองใช้ถ้าเสียงหาย ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+Blending fix	แก้การผสมสี
+Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	ให้สีที่สองที่เกมใช้ผสมบางส่วนของภาพ ยังไม่ได้ทดสอบ ปิดถ้าภาพแย่ลงหรือเกมหยุด
+Prepare shaders from gameplay	เตรียมเชเดอร์จากการเล่น
+Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	เตรียมเฉพาะเชเดอร์ที่เกมใช้แล้วตอนเล่น แทนทุกชุดที่เป็นไปได้ หน่วยความจำจึงไม่หมดตอนเริ่ม เอฟเฟกต์ใหม่อาจทำให้หยุดชั่วครู่เมื่อปรากฏครั้งแรก รีสตาร์ตเกมเพื่อให้มีผล
+Faster loading screens	หน้าจอโหลดเร็วขึ้น
+Takes the frame limit off while a loading screen is on, so loads end sooner. Play keeps its frame rate. Does nothing with the frame rate set to Game owned. Restart the game to apply.	ปลดเพดานเฟรมเรตระหว่างหน้าจอโหลด เพื่อให้โหลดเสร็จเร็วขึ้น ตอนเล่นเฟรมเรตยังเท่าเดิม ไม่มีผลถ้าตั้งเฟรมเรตเป็น เกมกำหนดเอง รีสตาร์ตเกมเพื่อให้มีผล
+Present without CPU wait	แสดงภาพโดยไม่รอ CPU
+Hands each frame to the screen without waiting on the CPU for it first, when the host signals the GPU's timelines. Faster on the tested Adreno 650 Turnip build. Restart the game to apply.	ส่งแต่ละเฟรมไปที่หน้าจอโดยที่ CPU ไม่ต้องรอก่อน ถ้าไดรเวอร์รองรับ เร็วขึ้นบน Adreno 650 กับ Turnip ที่ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+Gives the game the second colour its fog is blended with. Without it, near things are drawn black, without colour. Untested. If the picture looks worse or the game stops, turn it off. It changes nothing in a game first prepared with 2.1.6 or later.	ให้สีที่สองที่เกมใช้ผสมหมอก ถ้าไม่มี สิ่งที่อยู่ใกล้จะเป็นสีดำ ไม่มีสี ยังไม่ได้ทดสอบ ถ้าภาพแย่ลงหรือเกมหยุด ให้ปิด ไม่เปลี่ยนอะไรในเกมที่เตรียมครั้งแรกด้วย 2.1.6 หรือใหม่กว่า
+Bloom and water flash fix	แก้แสงฟุ้งและน้ำวาบ
+Flushes the GPU's caches after every draw, preventing white bloom orbs and NaN flashes on water and effects. Turnip only. Restart the game to apply.	ล้างแคชของ GPU หลังการวาดทุกครั้ง เพื่อไม่ให้เกิดก้อนแสงขาวและแสงวาบบนน้ำและเอฟเฟกต์ Turnip เท่านั้น รีสตาร์ตเกมเพื่อให้มีผล
+Water blink fix	แก้น้ำกะพริบ
+Stops water blinking for a frame, as on the fountains in the Somniel. Turnip only. Costs some GPU time. Restart the game to apply.	ป้องกันไม่ให้น้ำกะพริบชั่วขณะ เช่นที่น้ำพุใน Somniel Turnip เท่านั้น ใช้เวลา GPU เพิ่มเล็กน้อย รีสตาร์ตเกมเพื่อให้มีผล
+Road tiles fix	แก้การแสดงถนน
+Runs the tile shaders one lane at a time so roads draw without grey squares. Restart the game to apply.	คำนวณพื้นทีละส่วน เพื่อให้ถนนแสดงโดยไม่มีสี่เหลี่ยมสีเทา รีสตาร์ตเกมเพื่อให้มีผล
+Road markings fix	แก้เส้นบนถนน
+Flushes the GPU's caches after every draw, so road markings and decals draw without dark blocks. Turnip only. Restart the game to apply.	ล้างแคชของ GPU หลังการวาดทุกครั้ง เพื่อให้เส้นบนถนนและลวดลายแสดงโดยไม่มีบล็อกสีเข้ม Turnip เท่านั้น รีสตาร์ตเกมเพื่อให้มีผล
+Decal blinking fix	แก้ลวดลายกะพริบ
+Counts every object as visible so road markings and decals stop blinking. Restart the game to apply.	นับวัตถุทุกชิ้นว่ามองเห็นได้ เพื่อให้เส้นบนถนนและลวดลายหยุดกะพริบ รีสตาร์ตเกมเพื่อให้มีผล
+GPU timing for dynamic resolution	เวลา GPU สำหรับความละเอียดแบบไดนามิก
+Lets the game measure its GPU time, so its dynamic resolution lowers the resolution when the GPU falls behind. Restart the game to apply.	ให้เกมวัดเวลา GPU เพื่อให้ความละเอียดแบบไดนามิกลดลงเมื่อ GPU ทำงานไม่ทัน รีสตาร์ตเกมเพื่อให้มีผล
+No occlusion queries	ไม่ตรวจสิ่งที่ถูกบัง
+Counts every object as visible instead of testing each one on the GPU. Faster on the tested Adreno 740 with Turnip. Restart the game to apply.	นับวัตถุทุกชิ้นว่ามองเห็นได้ แทนการตรวจทีละชิ้นบน GPU เร็วขึ้นบน Adreno 740 กับ Turnip ที่ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+No shader preambles	เชเดอร์ไม่มีขั้นตอนนำ
+Builds shaders without Turnip's preambles, which cost more than they save in this game's many short draws. Turnip only. Restart the game to apply.	สร้างเชเดอร์โดยไม่มีขั้นตอนนำของ Turnip ซึ่งในเกมนี้ที่มีการวาดสั้น ๆ จำนวนมาก เสียเวลามากกว่าที่ประหยัดได้ Turnip เท่านั้น รีสตาร์ตเกมเพื่อให้มีผล
+Less copying for each draw	คัดลอกน้อยลงในการวาดแต่ละครั้ง
+Copies only the part of the game's graphics data that each draw reads, which frees the processor in large scenes. Untested by us. Turn it off if something looks wrong. Restart the game to turn it on.	คัดลอกเฉพาะข้อมูลกราฟิกส่วนที่การวาดแต่ละครั้งอ่าน ช่วยลดภาระหน่วยประมวลผลในฉากใหญ่ เรายังไม่ได้ทดสอบ ปิดถ้ามีอะไรดูผิดปกติ รีสตาร์ตเกมเพื่อเปิดใช้
+Adreno 840 vertical lines fix	แก้เส้นแนวตั้งบน Adreno 840
+Removes the thin vertical lines on Adreno 840 with the Turnip driver by storing the game's images without compression. Uses more memory and may be a little slower. Turnip only. Untested by us. Restart the game to apply.	ลบเส้นแนวตั้งบาง ๆ บน Adreno 840 กับไดรเวอร์ Turnip โดยเก็บภาพของเกมแบบไม่บีบอัด ใช้หน่วยความจำมากขึ้นและอาจช้าลงเล็กน้อย Turnip เท่านั้น เรายังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+Arena lighting fix	แก้แสงในสนาม
+Uploads texture pool entries on registration so the arena light-probe bake does not read empty slots on its first frame.	โหลดเท็กซ์เจอร์ทันทีที่เกมลงทะเบียน เพื่อไม่ให้การคำนวณแสงในสนามอ่านเจอช่องว่างในเฟรมแรก
+Offline MyCAREER	MyCAREER แบบออฟไลน์
+Plays MyCAREER without a connection: build a player, the draft, then the season's games one after another. The City, MyTEAM and online rewards stay off.	เล่น MyCAREER โดยไม่ต้องเชื่อมต่อ: สร้างผู้เล่น ดราฟต์ แล้วแข่งในฤดูกาลทีละนัด The City, MyTEAM และรางวัลออนไลน์ยังปิดอยู่
+Fixed docked resolution	ความละเอียดโหมดด็อกแบบคงที่
+Always renders at full resolution: the game never lowers its resolution. Meant to stop the doubled picture after a lift or room change. Uses more GPU time and less memory.	วาดที่ความละเอียดเต็มเสมอ เกมจะไม่ลดความละเอียด มีไว้เพื่อป้องกันภาพซ้อนหลังใช้ลิฟต์หรือเปลี่ยนห้อง ใช้เวลา GPU มากขึ้นและใช้หน่วยความจำน้อยลง
+Draws the corners of buttons, dialogs and plates right. Turnip only. Restart the game to apply.	วาดมุมของปุ่ม กล่องข้อความ และป้ายให้ถูกต้อง Turnip เท่านั้น รีสตาร์ตเกมเพื่อให้มีผล
+No depth of field	ไม่มีภาพเบลอตามระยะ
+Keeps the picture sharp near and far: the blur before and behind the captain is not drawn. Restart the game to apply.	ภาพคมชัดทั้งใกล้และไกล: ไม่วาดภาพเบลอด้านหน้าและด้านหลังกัปตัน รีสตาร์ตเกมเพื่อให้มีผล
+Flushes the GPU's caches after every draw, so the game does not stop with "the GPU driver stopped responding". Turnip only. Restart the game to apply.	ล้างแคชของ GPU หลังการวาดทุกครั้ง เพื่อไม่ให้เกมหยุดเพราะไดรเวอร์ GPU ไม่ตอบสนอง Turnip เท่านั้น รีสตาร์ตเกมเพื่อให้มีผล
 Turns off the blur of fast movement. The picture is sharper and lighter to draw. Experimental	ปิดภาพเบลอเมื่อเคลื่อนที่เร็ว ภาพจะคมขึ้นและวาดเบาขึ้น ทดลองใช้
 Lighter fog	หมอกแบบเบา
 Draws the fog of the races with less detail. Experimental	วาดหมอกในการแข่งด้วยรายละเอียดน้อยลง ทดลองใช้

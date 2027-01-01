@@ -6832,6 +6832,59 @@ Things change to a simpler shape much sooner, and you can see it happen. Experim
 No ambient occlusion	Tanpa oklusi ambien
 Turns off the soft shade in corners. The picture is flatter and lighter to draw. Experimental	Mematikan bayangan halus di sudut. Gambar tampak lebih datar dan lebih ringan digambar. Eksperimental
 No motion blur	Tanpa kabur gerakan
+G-buffer fix	Perbaikan permukaan
+Keeps the scene data the lighting pass reads from being lost after the first frames, so surfaces render correctly. Restart the game to apply.	Mencegah data adegan yang dipakai pencahayaan hilang setelah beberapa frame pertama, agar permukaan tampil dengan benar. Mulai ulang game untuk menerapkan.
+Magenta texture fix	Perbaikan tekstur magenta
+Starts each batch of texture copies with clean row settings, so textures do not turn magenta. Restart the game to apply.	Memulai tiap kelompok salinan tekstur dengan pengaturan bersih, agar tekstur tidak menjadi magenta. Mulai ulang game untuk menerapkan.
+Object flicker fix	Perbaikan objek berkedip
+Counts every object as visible so characters and enemies do not vanish for a frame. Restart the game to apply.	Menganggap semua objek terlihat, agar karakter dan musuh tidak hilang sekejap. Mulai ulang game untuk menerapkan.
+60 FPS (experimental)	60 FPS (eksperimental)
+Use the game's 60 Hz timing mode instead of 30 FPS. Restart the game to apply.	Memakai mode 60 Hz milik game, bukan 30 FPS. Mulai ulang game untuk menerapkan.
+Characters fix	Perbaikan karakter
+Lets the game mark which characters are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	Membiarkan game menandai karakter yang terlihat, seperti di Switch. Belum diuji. Matikan jika gambar berkedip atau game berhenti.
+Reflections fix	Perbaikan pantulan
+Lets reflections the game draws reach the surfaces that show them. Untested. Restart the game to apply.	Membuat pantulan yang digambar game sampai ke permukaan yang menampilkannya. Belum diuji. Mulai ulang game untuk menerapkan.
+More free memory (test)	Lebih banyak memori bebas (uji coba)
+Only with "Fit in 32-bit memory" on, and only on phones short of 32-bit memory: moves part of the graphics memory out of the game's own, so the game has more left. Try it if sound is missing. Untested. Restart the game to apply.	Hanya jika «Muat dalam memori 32-bit» aktif, dan hanya di HP yang kekurangan memori 32-bit: memindahkan sebagian memori grafis keluar dari memori game, agar game punya lebih banyak sisa. Coba jika suara hilang. Belum diuji. Mulai ulang game untuk menerapkan.
+Blending fix	Perbaikan pencampuran warna
+Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	Memberi game warna kedua untuk mencampur beberapa bagian gambar. Belum diuji. Matikan jika gambar lebih buruk atau game berhenti.
+Prepare shaders from gameplay	Siapkan shader dari permainan
+Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	Hanya menyiapkan shader yang sudah dipakai saat bermain, bukan semua kombinasi. Dengan begitu memori tidak habis saat memulai. Efek baru bisa menyebabkan jeda saat pertama kali muncul. Mulai ulang game untuk menerapkan.
+Faster loading screens	Layar pemuatan lebih cepat
+Takes the frame limit off while a loading screen is on, so loads end sooner. Play keeps its frame rate. Does nothing with the frame rate set to Game owned. Restart the game to apply.	Melepas batas laju frame selama layar pemuatan, agar pemuatan lebih cepat selesai. Saat bermain, laju frame tetap sama. Tidak berpengaruh jika batas laju frame diatur ke «Ditentukan game». Mulai ulang game untuk menerapkan.
+Present without CPU wait	Tampilkan tanpa menunggu prosesor
+Hands each frame to the screen without waiting on the CPU for it first, when the host signals the GPU's timelines. Faster on the tested Adreno 650 Turnip build. Restart the game to apply.	Mengirim tiap frame ke layar tanpa prosesor menunggunya dulu, jika driver mendukung. Lebih cepat di Adreno 650 dengan Turnip yang diuji. Mulai ulang game untuk menerapkan.
+Gives the game the second colour its fog is blended with. Without it, near things are drawn black, without colour. Untested. If the picture looks worse or the game stops, turn it off. It changes nothing in a game first prepared with 2.1.6 or later.	Memberi game warna kedua untuk mencampur kabutnya. Tanpa ini, benda yang dekat tampil hitam, tanpa warna. Belum diuji. Jika gambar lebih buruk atau game berhenti, matikan. Tidak mengubah apa pun pada game yang pertama kali disiapkan dengan 2.1.6 atau lebih baru.
+Bloom and water flash fix	Perbaikan kilatan cahaya dan air
+Flushes the GPU's caches after every draw, preventing white bloom orbs and NaN flashes on water and effects. Turnip only. Restart the game to apply.	Mengosongkan memori cepat GPU setelah tiap gambar, agar tidak muncul bola cahaya putih dan kilatan pada air dan efek. Hanya dengan Turnip. Mulai ulang game untuk menerapkan.
+Water blink fix	Perbaikan air berkedip
+Stops water blinking for a frame, as on the fountains in the Somniel. Turnip only. Costs some GPU time. Restart the game to apply.	Mencegah air berkedip sekejap, seperti pada air mancur di Somniel. Hanya dengan Turnip. Menambah sedikit kerja GPU. Mulai ulang game untuk menerapkan.
+Road tiles fix	Perbaikan jalan
+Runs the tile shaders one lane at a time so roads draw without grey squares. Restart the game to apply.	Menghitung permukaan tanah satu per satu, agar jalan tampil tanpa kotak abu-abu. Mulai ulang game untuk menerapkan.
+Road markings fix	Perbaikan marka jalan
+Flushes the GPU's caches after every draw, so road markings and decals draw without dark blocks. Turnip only. Restart the game to apply.	Mengosongkan memori cepat GPU setelah tiap gambar, agar marka jalan dan stiker tampil tanpa blok gelap. Hanya dengan Turnip. Mulai ulang game untuk menerapkan.
+Decal blinking fix	Perbaikan stiker berkedip
+Counts every object as visible so road markings and decals stop blinking. Restart the game to apply.	Menganggap semua objek terlihat, agar marka jalan dan stiker berhenti berkedip. Mulai ulang game untuk menerapkan.
+GPU timing for dynamic resolution	Waktu GPU untuk resolusi dinamis
+Lets the game measure its GPU time, so its dynamic resolution lowers the resolution when the GPU falls behind. Restart the game to apply.	Membiarkan game mengukur waktu GPU, agar resolusi dinamisnya turun saat GPU kewalahan. Mulai ulang game untuk menerapkan.
+No occlusion queries	Tanpa memeriksa yang tersembunyi
+Counts every object as visible instead of testing each one on the GPU. Faster on the tested Adreno 740 with Turnip. Restart the game to apply.	Menganggap semua objek terlihat, bukan memeriksa satu per satu di GPU. Lebih cepat di Adreno 740 dengan Turnip yang diuji. Mulai ulang game untuk menerapkan.
+No shader preambles	Shader tanpa langkah awal
+Builds shaders without Turnip's preambles, which cost more than they save in this game's many short draws. Turnip only. Restart the game to apply.	Membuat shader tanpa langkah awal Turnip, yang pada banyak gambar singkat di game ini lebih banyak memakan daripada menghemat waktu. Hanya dengan Turnip. Mulai ulang game untuk menerapkan.
+Less copying for each draw	Lebih sedikit salinan untuk tiap gambar
+Copies only the part of the game's graphics data that each draw reads, which frees the processor in large scenes. Untested by us. Turn it off if something looks wrong. Restart the game to turn it on.	Hanya menyalin bagian data grafis game yang dibaca tiap gambar, sehingga meringankan prosesor di adegan besar. Belum kami uji. Matikan jika ada yang terlihat salah. Mulai ulang game untuk mengaktifkannya.
+Adreno 840 vertical lines fix	Perbaikan garis vertikal Adreno 840
+Removes the thin vertical lines on Adreno 840 with the Turnip driver by storing the game's images without compression. Uses more memory and may be a little slower. Turnip only. Untested by us. Restart the game to apply.	Menghilangkan garis vertikal tipis di Adreno 840 dengan driver Turnip, dengan menyimpan gambar game tanpa kompresi. Memakai lebih banyak memori dan bisa sedikit lebih lambat. Hanya dengan Turnip. Belum kami uji. Mulai ulang game untuk menerapkan.
+Arena lighting fix	Perbaikan pencahayaan arena
+Uploads texture pool entries on registration so the arena light-probe bake does not read empty slots on its first frame.	Memuat tekstur begitu game mendaftarkannya, agar perhitungan cahaya arena tidak menemukan tempat kosong di frame pertamanya.
+Offline MyCAREER	MyCAREER offline
+Plays MyCAREER without a connection: build a player, the draft, then the season's games one after another. The City, MyTEAM and online rewards stay off.	Memainkan MyCAREER tanpa koneksi: membuat pemain, draft, lalu pertandingan musim satu demi satu. The City, MyTEAM, dan hadiah online tetap nonaktif.
+Fixed docked resolution	Resolusi tetap mode Docked
+Always renders at full resolution: the game never lowers its resolution. Meant to stop the doubled picture after a lift or room change. Uses more GPU time and less memory.	Selalu menggambar pada resolusi penuh: game tidak pernah menurunkannya. Ditujukan untuk mencegah gambar ganda setelah naik lift atau pindah ruangan. Menambah kerja GPU dan memakai lebih sedikit memori.
+Draws the corners of buttons, dialogs and plates right. Turnip only. Restart the game to apply.	Menggambar sudut tombol, dialog, dan pelat dengan benar. Hanya dengan Turnip. Mulai ulang game untuk menerapkan.
+No depth of field	Tanpa kabur kedalaman
+Keeps the picture sharp near and far: the blur before and behind the captain is not drawn. Restart the game to apply.	Menjaga gambar tetap tajam di dekat dan jauh: kabur di depan dan belakang kapten tidak digambar. Mulai ulang game untuk menerapkan.
+Flushes the GPU's caches after every draw, so the game does not stop with "the GPU driver stopped responding". Turnip only. Restart the game to apply.	Mengosongkan memori cepat GPU setelah tiap gambar, agar game tidak berhenti karena driver GPU tidak merespons. Hanya dengan Turnip. Mulai ulang game untuk menerapkan.
 Turns off the blur of fast movement. The picture is sharper and lighter to draw. Experimental	Mematikan kabur pada gerakan cepat. Gambar lebih tajam dan lebih ringan digambar. Eksperimental
 Lighter fog	Kabut lebih ringan
 Draws the fog of the races with less detail. Experimental	Menggambar kabut balapan dengan detail lebih sedikit. Eksperimental
