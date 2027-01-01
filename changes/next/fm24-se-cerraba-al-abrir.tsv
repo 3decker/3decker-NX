@@ -1,0 +1,9 @@
+games	01008B101B87A000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	6910 6924
+es	Podía cerrarse al abrir, antes de mostrar nada: la app cambiaba sus gráficos para el teléfono de una forma que los estropeaba. No lo hemos probado en un teléfono.
+pt	Podia fechar ao abrir, antes de mostrar qualquer coisa: o app alterava os gráficos dele para o celular de um jeito que os estragava. Ainda não testamos em um celular.
+en	It could close on opening, before showing anything: the app changed its graphics for the phone in a way that broke them. Not tested on a phone yet.
+source	vkgs_own_frag_color (vka_glsl_fix.h)

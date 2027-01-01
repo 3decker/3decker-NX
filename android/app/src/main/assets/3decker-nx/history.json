@@ -7596,6 +7596,28 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.5-fm24-se-cerraba-al-abrir",
+   "version": "2.1.5",
+   "date": "-",
+   "games": [
+    "01008B101B87A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Podía cerrarse al abrir, antes de mostrar nada: la app cambiaba sus gráficos para el teléfono de una forma que los estropeaba. No lo hemos probado en un teléfono.",
+    "pt": "Podia fechar ao abrir, antes de mostrar qualquer coisa: o app alterava os gráficos dele para o celular de um jeito que os estragava. Ainda não testamos em um celular.",
+    "en": "It could close on opening, before showing anything: the app changed its graphics for the phone in a way that broke them. Not tested on a phone yet."
+   },
+   "reports": [
+    6910,
+    6924
+   ]
+  },
+  {
    "id": "2.1.5-fc-26-switch-2-preparar",
    "version": "2.1.5",
    "date": "-",
