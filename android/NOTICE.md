@@ -250,6 +250,10 @@ PPSSPP's own font files are not carried. The complete source is the pinned commi
 `assets/licenses/dc-libraries.txt`. Nothing of the console is in it: Flycast's own replacement stands in for the BIOS, and its letters come from three free fonts. The complete source is the
 pinned commit with the patch and the script here.
 
+**PlayStation 2** <!-- 3DECKER-NX --> (`android/ps2lib`, a proof in no published APK, built from source by `android/ps2lib/build_ps2.ps1` at the commits its README pins) runs on the libretro core of
+[ARMSX2](https://github.com/ARMSX2/ARMSX2) by the ARMSX2 and PCSX2 teams, GPL-3.0-or-later, with `android/ps2lib/patches/armsx2-3decker.patch`. The notices of the libraries inside it are in
+`assets/licenses/ps2-libraries.txt`, in an APK that has it. Nothing of the console is in it: it needs the BIOS of the player's own. The complete source is the pinned commits with the patch and the script here.
+
 **The small consoles** <!-- 3DECKER-NX --> (`android/smalllib`, built from source by `android/smalllib/build_small.ps1` at the commits its README pins) run on libretro cores of their own, on the
 same LibretroDroid and RadialGamePad. The notices of the code inside them are in `assets/licenses/small-consoles-libraries.txt`. None carries, or asks for, a console's BIOS.
 WonderSwan and WonderSwan Color: [Beetle WonderSwan](https://github.com/libretro/beetle-wswan-libretro), Mednafen's module by the Mednafen and libretro teams, from Cygne by Dox, GPL-2.0-or-later

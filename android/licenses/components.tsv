@@ -79,6 +79,7 @@ native	libblastem_libretro_android.so	BlastEm, a libretro core	GPL-3.0-or-later	
 native	libswanstation_libretro_android.so	SwanStation, a libretro core	GPL-3.0	@swanstation-GPL-3.0.txt	https://github.com/libretro/swanstation	
 native	libppsspp_libretro_android.so	PPSSPP, a libretro core	GPL-2.0-or-later	@ppsspp-GPL-2.0.txt	https://github.com/hrydgard/ppsspp	
 native	libflycast_libretro_android.so	Flycast, a libretro core	GPL-2.0-or-later	@flycast-GPL-2.0.txt	https://github.com/flyinghead/flycast	
+native	libarmsx2_libretro_android.so	ARMSX2, a libretro core	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/ARMSX2/ARMSX2	Its libraries are in ps2-libraries.txt
 native	libmednafen_wswan_libretro_android.so	Beetle WonderSwan, a libretro core	GPL-2.0-or-later	@beetle-GPL-2.0.txt	https://github.com/libretro/beetle-wswan-libretro	
 native	libmednafen_ngp_libretro_android.so	Beetle NeoPop, a libretro core	GPL-2.0-or-later	@beetle-GPL-2.0.txt	https://github.com/libretro/beetle-ngp-libretro	
 native	libmednafen_pce_fast_libretro_android.so	Beetle PCE Fast, a libretro core	GPL-2.0-or-later	@beetle-GPL-2.0.txt	https://github.com/libretro/beetle-pce-fast-libretro	
