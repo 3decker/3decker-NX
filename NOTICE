@@ -833,3 +833,4 @@ Game profiles (dm/games/<ID>) brought on 2026-12-31 from CowKillers/heaven-dust-
 nn::account::AsyncContext is built by the SDK's own constructor (dm/host/hle_account.c, and its test): from shirai91/nx2android 912eac5d (Sean) and seedds/nxnative c0401e92 (seedds, CatPawPrint), MIT (notices above)
 Divinity: Original Sin 2 asks for UDP between its own sockets and for the network clock (dm/games/010027400CDC6000): the causes are from droidplay-core e5e972d0 and ec8f451f (enjoyerofslop), MIT (notice above)
 A vibration ends while a box of the launcher is over the game (hle_haptics.h DM_HAPTICS_DIALOG and android/input_android.c input_hold of both engines, and their tests): after droidplay-core 683e3f8f (enjoyerofslop), MIT (notice above)
+Luigi's Mansion 3's check of a skeleton handle before its glow is drawn (dm/games/0100DCA0064A6000/patches.py, dm/tools/tests/test_luigis_mansion_3.py): from seedds/nxnative 089c1e5b (seedds, Eduard Rotaru), MIT (notice above)

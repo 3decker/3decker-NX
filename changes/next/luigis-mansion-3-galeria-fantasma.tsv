@@ -1,0 +1,9 @@
+games	0100DCA0064A6000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	4636
+es	Corregimos un cierre en la Galería fantasma. Este juego pide una actualización rápida: solo su código, los shaders no se preparan otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Corrigimos um fechamento na Galeria Fantasma. Este jogo pede uma atualização rápida: só o código, os shaders não são preparados de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	We fixed a crash in the Ghost Gallery. This game asks for a quick update: only its code, the shaders are not prepared again. We have not tested it on a phone: tell us how it goes with «Report this game».
+source	nxnative 089c1e5b (MIT); dm/games/0100DCA0064A6000/patches.py; reports 409 and 7128 are another crash
