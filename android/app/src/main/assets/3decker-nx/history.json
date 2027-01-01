@@ -5671,6 +5671,31 @@
    ]
   },
   {
+   "id": "2.1.8-aviso-trucos-que-danan",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100F43008C44000",
+    "0100000011D90000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app avisa antes de activar un truco que puede dañar tu partida, y te ofrece respaldarla. No bloquea ninguno: tú decides. Por ahora conoce unos pocos, como el que pone 999 de cada objeto en Leyendas Pokémon: Z-A. No lo hemos probado en un teléfono.",
+    "pt": "O app avisa antes de ativar uma trapaça que pode danificar o seu salvamento, e oferece fazer o backup. Não bloqueia nenhuma: você decide. Por enquanto conhece poucas, como a que põe 999 de cada item em Pokémon Legends: Z-A. Ainda não testamos em um celular.",
+    "en": "The app warns you before you turn on a cheat that can damage your save, and offers to back it up. It blocks none: you decide. For now it knows a few, such as the one that sets every item to 999 in Pokémon Legends: Z-A. Not tested on a phone."
+   },
+   "reports": [
+    3948,
+    7755,
+    7757,
+    8004
+   ]
+  },
+  {
    "id": "2.1.7-zelda-dos-acompanantes",
    "version": "2.1.7",
    "date": "2027-01-02",

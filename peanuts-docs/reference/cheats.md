@@ -265,6 +265,21 @@ For a player's report about a Switch 1 game. Read the log of that start, not the
 
 Two reports with the same registers and addresses are one crash sent twice, not two phones.
 
+## Cheats that can damage a save
+
+`CheatHarm.java` (`dev.peanuts.mods`) is a short list of cheats known to damage a save. When one is turned on, the game's page asks first: **Turn on**, **Back up saves** (the cheat stays off) or **Cancel**. The in-game tab asks too, without the backup, because the running game holds its save. No cheat is blocked, and its row carries "Can damage the save". The plain list in the panel's General page, which shows only when the Mods tab is off, does not ask.
+
+A cheat is known by its code, not by its name. A row has the title ID, main's build (empty: any), the reason and the code words that must follow one another. Add one only with a source:
+
+| Game | Cheat | Source |
+|---|---|---|
+| Pokémon Legends: Z-A, 2.0.2 and the same code in other versions | Max Item Quantity (On Access/Gain) | The game's code. The cheat hooks `main+0xa5a2c4`, in the one function that writes a whole bag entry, and puts 999 over the count; the pocket stays as it was. Replayed in an emulator of that code, an item never had (pocket −1, count 0) becomes pocket −1, count 999: the value in the logs of #3948 and #7755. Two callers write an entry back without asking whether the item was ever had: `main+0x2d504d0` clears flag bit 3, and `main+0x4904ac` changes bit 4 before an item of pocket 7 is gained. Which one ran on a player's phone is not known |
+| Pokémon Legends: Z-A | Mega Shards x900, 999 MEGA SHARDS | The cheat's own words: it writes the count and not the pocket. One copy of the first is named "Item needs to be in bag or it crashes your save" |
+| Pokémon Legends: Z-A, builds `7222E13E…` and `8A1C86C4…` | All items 900 + Key Items, All Pokémon Shiny temp, all mod, Unlock All Items Bag | Its author's warning in the name ("BACKUP SAVE FILE FIRST", "save corrupting"); not looked up in the game's code |
+| Pokémon Brilliant Diamond, builds `EA058A06…` and `F87FC607…` | Get All items | Its author's warning ("Beware! Game may damage!"); not looked up in the game's code |
+
+Not in the list, because nobody has looked: "Max Items" of Z-A, and the 999-item cheats of Pokémon Scarlet, Violet, Sword, Shield and Legends: Arceus. What a damaged Z-A bag does: [the game's notes](../../dm/games/0100F43008C44000/README.md#the-bag-and-an-item-without-a-pocket).
+
 ## Sources
 
 All read on 2026-10-26 at Atmosphère commit [`6b0c077b4c608a3a2ee712b8dc35fee87ceb62e8`](https://github.com/Atmosphere-NX/Atmosphere/tree/6b0c077b4c608a3a2ee712b8dc35fee87ceb62e8) (2026-10-15), identical to tag 1.12.1 and to `master` that day. Files under `https://raw.githubusercontent.com/Atmosphere-NX/Atmosphere/6b0c077b4c608a3a2ee712b8dc35fee87ceb62e8/`:
