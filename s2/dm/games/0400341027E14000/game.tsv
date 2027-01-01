@@ -35,3 +35,8 @@ shader_note	0400341027E14000 shaders
 # and its page offers the new ones (remake_offer). No other game's library moves.
 shader_uniform_handles	spilled
 remake_offer	older
+
+# ---- 3decker-NX ----
+option	DM_VK_CRUMBS	Note where the graphics stop	Writes down each step of the graphics chip, so a report can say what stopped it. A little slower. Restart the game to apply	restart	value=2
+# DM_VK_CRUMBS=2: the GPU writes a number before each dispatch and after each pass; after a lost device the log names the last one. Off unless the player turns it on.
+# See README.md, "the GPU hang in the opening".
