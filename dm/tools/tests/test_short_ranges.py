@@ -30,7 +30,8 @@ def pieces(host):
     d = REPO / HOSTS[host]
     draw, mem = ((d / f).read_text(encoding='utf-8') for f in ('vka_draw.c', 'vka_mem.c'))
     out = ['#include "%s"\n' % (d / 'vka_short.h').as_posix()]
-    out.append('static inline int nvn_pool_missed(uint64_t a) { (void)a; return 0; }\n')   # 3DECKER-NX: a pool not registered, which only the log asks for
+    out.append('static uint64_t g_late_left; static inline int nvn_pool_missed(uint64_t a, uint64_t *left) { (void)a; (void)left; (void)g_late_left; return 0; }\n' if host == 's2' else
+               'static inline int nvn_pool_missed(uint64_t a) { (void)a; return 0; }\n')   # 3DECKER-NX: a pool not registered, which only the log asks for; Switch 2's also places it late (DM_VK_PLACE_LATE, off)
     out.append(re.search(r'^static struct \{ int n, at; struct .*\} g_srt;[^\n]*\n', draw, re.M)[0])
     out += [function(draw, h) for h in (r'static void short_reset\(void\) ', r'static int short_copy\(', r'static int short_fix\(')]
     out.append(function(draw, r'static int ssbo_desc\('))
