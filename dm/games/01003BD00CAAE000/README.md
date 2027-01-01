@@ -37,3 +37,7 @@ On an Apple M6 Mac with macOS 27.2.1 and Xcode 27.2 (Metal compiler 32023.928), 
 
 - [id Tech IDCL v13 shader archives](https://github.com/seedds/nxnative/blob/main/docs/reference/shaders.md#id-tech-idcl-v13-shader-archives) — standard `0x78`-byte IDCL v13 header layout alongside Motor's `0x88`-byte v13 layout in `dm/gfx/tools/idcl.py`.
 - [Pre-fragment depth self-feedback snapshots and `trst_prescan` reuse](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#pre-fragment-depth-self-feedback-snapshots-and-trst_prescan-reuse) — id Tech 6's Pre-Z geometry culling (`rpf_gcull`) samples the active depth attachment in stage 2 while writing depth with no barrier between ~531 draws, splitting the pass per draw and triggering quadratic `trst_prescan()` re-scans.
+
+## The GPU hang when the first cutscene is skipped (3decker-NX, cause not proven)
+
+Report #8051 (app 2.1.3, Adreno 725, Turnip git-2648b2059f): the device is lost at frame 4958, in the first submission (205 draws) of the first frame with the 3D scene after the skipped cutscene. The same player saw it in The New Colossus too, and two more reports on an Adreno 725 show it there at the same moment: see [its note](../01009040091E0000/README.md), with what to ask for. A player with an Adreno 830 plays Youngblood for 39 minutes (#7509).
