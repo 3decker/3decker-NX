@@ -150,6 +150,7 @@ static int fs_utoc_bad(uint64_t h) {
 // the bytes it may read, and a larger file stays unchecked. Mortal Kombat 11 (player reports #8143, #3048): "Please recook: (../Asset/X.xxx)", TeamFourCC 0: the copy had zeros there.
 // Unreal's "I/O Error ' (Not Found)'" names none: a part is in no container it could open, and it says nothing when it leaves one out. Mortal Kombat 1 1.29.0 (#3126, #3716): the first part
 // it looks for, the name table, is in global.utoc. Then the tables it opened are looked at (four at most), by their SHA-256 and by how they begin: a game read from its dump has no SHA-256.
+// A table that matches and still began with other bytes is not damage here: our read went wrong, or the original was bad already, and importing again would change nothing.
 // A damaged file gets the line of fs_reads_dump, which the launcher reads (LogDigest). 1: one was found
 static int fs_stop_check(const char *said, int64_t budget, fs_info_fn info, FILE *out) {
     static const char *const word[] = {"not checked: ", "as it was imported (its SHA-256 matches)", "damaged", "not readable"};
@@ -169,12 +170,13 @@ static int fs_stop_check(const char *said, int64_t budget, fs_info_fn info, FILE
     int bad = 0;
     for (int i = 0; i < n; i++) {
         fs_file_info f = {0}; if (!info(pick[i], &budget, &f)) continue;
-        if (look && f.state < FS_FILE_DAMAGED && fs_is_utoc(&f) && fs_utoc_bad(pick[i])) { bad = 1;
+        const int start = look && fs_is_utoc(&f) && fs_utoc_bad(pick[i]);
+        if (start && f.state == FS_FILE_UNCHECKED) { bad = 1;
             fprintf(out, "[dm] [RED] fs: the game file %.*s is damaged on this phone: its first bytes are not those of an Unreal container\n", f.nlen, f.name); continue; }
         if (f.state >= FS_FILE_DAMAGED) { bad = 1;
             fprintf(out, "[dm] [RED] fs: the game file %.*s is damaged on this phone: its %llu bytes %s\n", f.nlen, f.name, (unsigned long long)f.size,
                     f.state == FS_FILE_DAMAGED ? "do not match the SHA-256 stored with them" : "cannot be read"); }
-        else fprintf(out, "[dm] fs: the game stopped; %s: %s%s\n", named ? "the file it names" : look && fs_is_utoc(&f) ? "a container's table" : "a file whose first bytes it read as zeros", word[f.state & 3], f.state ? "" : f.why ? f.why : "?");
+        else fprintf(out, "[dm] fs: the game stopped; %s: %s%s\n", named ? "the file it names" : look && fs_is_utoc(&f) ? "a container's table" : "a file whose first bytes it read as zeros", word[f.state & 3], f.state ? start ? ", but the game got other first bytes than a container's" : "" : f.why ? f.why : "?");
     }
     return bad;
 }

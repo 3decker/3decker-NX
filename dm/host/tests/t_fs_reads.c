@@ -89,6 +89,9 @@ int main(void) {
     STOP("out of memory"); CHECK(!found && !text[0], "another error: the tables are not looked at");
     u[0] = 7; fs_read_note(6, 0, u, sizeof u); STOP(io);
     CHECK(found && !strcmp(text, "[dm] [RED] fs: the game file x/global.utoc is damaged on this phone: its first bytes are not those of an Unreal container\n[dm] fs: the game stopped; a container's table: as it was imported (its SHA-256 matches)\n"), "a table without a stored hash that begins with other bytes is damaged, and it alone");
+    u[0] = '-'; fs_read_note(6, 0, u, sizeof u); u[0] = 7; fs_read_note(5, 0, u, sizeof u); STOP(io);
+    CHECK(!found && !strstr(text, "damaged") && strstr(text, "a container's table: as it was imported (its SHA-256 matches), but the game got other first bytes than a container's\n"), "a table that matches its SHA-256 and was read with other bytes: no damage, and the log says so");
+    u[0] = '-'; fs_read_note(5, 0, u, sizeof u); u[0] = 7; fs_read_note(6, 0, u, sizeof u);
     fs_open_note(4); fs_read_note(4, 0, u, sizeof u); STOP(io); CHECK(!strstr(text, "last.bin"), "a file that is no container's table is not looked at");
     file[F[4].off + 9] ^= 1; u[0] = '-'; fs_read_note(6, 0, u, sizeof u); STOP(io);
     CHECK(found && strstr(text, "MK12-Switch.utoc is damaged on this phone: its 256 bytes do not match") && !strstr(text, "global.utoc is"), "a table that begins well and does not match its SHA-256 is damaged");
