@@ -375,6 +375,8 @@ static inline int vktl_park_expired(uint64_t cur, uint64_t parked, int park_fram
 // not one of those a game makes again each frame, so those go, the one parked longest first, while what is parked is over the cap. cap 0: no cap. Kept ones (vktl_park_keep) never
 enum { VKTL_PARK_YOUNG = 4 };
 static inline int vktl_park_over(uint64_t cur, uint64_t parked, int keep, uint64_t bytes, uint64_t cap) { return cap && bytes > cap && !keep && cur >= parked + VKTL_PARK_YOUNG; }
+// Which of two goes first: one another image was drawn over since (vka_tex.c park_mark_over), then the one parked longest
+static inline int vktl_park_before(int over_a, uint64_t parked_a, int over_b, uint64_t parked_b) { return over_a != over_b ? over_a : parked_a < parked_b; }
 // Whether two storage ranges share a byte (a parked image drawn once goes when a new image is made over any of its storage)
 static inline int vktl_ranges_overlap(uintptr_t a, uint64_t an, uintptr_t b, uint64_t bn) { return an && bn && a < b + bn && b < a + an; }
 static inline int vktl_pack_visits(uint32_t *left, uint32_t sampled, uint32_t storage) {

@@ -36,6 +36,7 @@ static int env(const char *n, int d) { return !strcmp(n, "DM_VK_IMG_PARK_MB") ? 
 #define dm_guest_read_mapped(o, a, n) 1
 static void unref_locked(vka_img *im) { assert(im->refs == 1); im->refs = 0; im->gone = 1; freed += im->bytes; }
 enum { PARK_N = 256 };
+static vka_img *live[16]; static vka_img **g_live = live; static int g_nlive;
 PARK
 enum { FRAMES = 400, FIXED = 10, MOVING = 22 };
 static vka_img fixed[FIXED], moving[FRAMES + 2][MOVING];
@@ -71,6 +72,16 @@ int main(void) {
     g_npark = g_npark_keep = 0; now_frame = 50;
     vka_img once = {.bytes = 200 << 20, .wr_frame = 10, .last_frame = 40, .wr_run = 1, .gpu_owned = 1, .mem = (uint8_t *)16}; assert(park_add(&once) && g_park[0].keep == 1);
     now_frame = 70; g_ram_total = 64ull << 30; park_expire(now_frame); assert(g_npark == 1 && !once.gone);
+    // one drawn over goes before one parked longer whose storage is still its own; with room for both, neither goes
+    for (int room = 0; room < 2; room++) {
+        g_npark = g_npark_keep = g_nlive = 0; cap_mb = room ? 256 : 96; uint8_t *at = (uint8_t *)0x100000;
+        vka_img mine = {.bytes = 60 << 20, .wr_frame = 100, .last_frame = 100, .wr_run = 50, .gpu_owned = 1, .mem = at, .L = {4096}}, old = mine, next = mine, young = mine;
+        old.mem = young.mem = at + 65536; next.mem = at + 65536 + 2048; next.wr_frame = 104; next.refs = 1;
+        live[g_nlive++] = &mine; live[g_nlive++] = &old; live[g_nlive++] = &next; live[g_nlive++] = &young;
+        now_frame = 100; assert(park_add(&mine)); now_frame = 101; assert(park_add(&old));
+        now_frame = 104; young.bytes = 1 << 20; assert(park_add(&young));   // (drawn over too, parked just now: not yet)
+        park_expire(105); assert(!mine.gone && old.gone == !room && !young.gone);
+    }
     return 0;
 }
 '''
@@ -83,7 +94,7 @@ class ParkCap(unittest.TestCase):
             cut('static int park_frames(void)', '// Its content is nowhere else'), cut('static int park_drawn_once(', 'static int mem_any_mapped('),
             cut('static void park_take(int i)', 'static void unref_locked'), cut('static int park_drop_locked(', '\n}\n') + '\n}\n',
             'static void unref_(vka_img *im) { im->refs = 1; unref_locked(im); }',
-            cut('// 3DECKER-NX: DM_VK_IMG_PARK_MB', 'static int park_once_stale('), cut('static void park_expire(uint64_t cur) {', '\n}\n') + '\n}\n'])
+            cut('// 3DECKER-NX: which parked images another', 'static int park_once_stale('), cut('static void park_expire(uint64_t cur) {', '\n}\n') + '\n}\n'])
         with tempfile.TemporaryDirectory() as t:
             c = Path(t) / 'park.c'; exe = Path(t) / 'park'
             c.write_text(CODE.replace('PARK\nenum', src + '\nenum'), encoding='utf-8')

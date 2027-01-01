@@ -420,7 +420,7 @@ static int zomb_keep_locked(vka_img *im) {
 // DM_VK_IMG_PARK_DRAWN_ONCE (live, default 1): a parked GPU-written image the game read long after it drew it (vktl_park_keep) stays parked until a new image is made over its
 // storage or its pool goes, not DM_VK_IMG_PARK frames (vktl_park_expired), and the PARK_N entries (the cap on the others) do not refuse it; 0 = every one expires, as before
 enum { PARK_N = 256 };
-static struct park_ent { vka_img *im; uint64_t frame, stamp, sample; int keep, prot, sampled; } *g_park;   // keep: 1 read after drawing (vktl_park_keep), 2 drawn once and small (vktl_park_keep_once)
+static struct park_ent { vka_img *im; uint64_t frame, stamp, sample; int keep, prot, sampled, over; } *g_park;   // keep: 1 read after drawing (vktl_park_keep), 2 drawn once and small (vktl_park_keep_once)
 static uint64_t g_park_pressure;   // extra keeps already replaced in storage, released first by Strong
 static uint64_t g_park_once_bytes;   // the bytes of the keep 2 entries (under g_tmu)   // prot, stamp: a drawn-once one's storage protected once it was parked DM_VK_IMG_PARK frames (park_expire, park_cpu_wrote)
 static uint64_t g_ram_total, g_ram_avail;   // MemTotal and MemAvailable at the image cache's last limit update (0: not read)
@@ -720,22 +720,40 @@ static void park_reused_locked(const uint8_t *mem, uint64_t size) {
         if (g_park[i].keep && vktl_ranges_overlap((uintptr_t)im->mem, im->L.size, (uintptr_t)mem, size) && park_drop_locked(im)) g_park_reused++;
     }
 }
+// 3DECKER-NX: which parked images another one was drawn over since (the idea of mkw-recomp PR 468, AngeloAscheri, MIT: vk_tex_evict.c drop_overwritten): the console would hold the new
+// picture there, so no texture can want the old one back, and the cap lets these go first. Only looked at over the cap
+static uint64_t g_park_over;
+static void park_mark_over(uint64_t cur) {
+    uint64_t first = UINT64_MAX;
+    for (int i = 0; i < g_npark; i++) {
+        struct park_ent *e = &g_park[i]; if (e->keep || e->over || !e->im->wr_frame || cur < e->frame + VKTL_PARK_YOUNG) continue;
+        if (e->im->wr_frame < first) first = e->im->wr_frame;
+    }
+    for (int k = 0; first != UINT64_MAX && k < g_nlive; k++) {
+        const vka_img *w = g_live[k]; if (!w->gpu_owned || !w->mem || w->wr_frame <= first) continue;
+        for (int i = 0; i < g_npark; i++) {
+            struct park_ent *e = &g_park[i];
+            if (!e->over && e->im->wr_frame && e->im->wr_frame < w->wr_frame && vktl_ranges_overlap((uintptr_t)e->im->mem, e->im->L.size, (uintptr_t)w->mem, w->L.size)) e->over = 1;
+        }
+    }
+}
 // 3DECKER-NX: DM_VK_IMG_PARK_MB (vktl_park_over), and a line when what is parked reaches a new most, by 256 MiB, so a log says it without a switch
 static void park_cap(uint64_t cur) {
     static uint64_t most = 256ull << 20; static uint64_t let_go;
     uint64_t bytes = 0, cap = (uint64_t)(VKA_ENV("DM_VK_IMG_PARK_MB", 0) > 0 ? VKA_ENV("DM_VK_IMG_PARK_MB", 0) : 0) << 20;
     for (int i = 0; i < g_npark; i++) if (!g_park[i].keep) bytes += g_park[i].im->bytes;
+    if (cap && bytes > cap) park_mark_over(cur);
     while (cap && bytes > cap) {
         int old = -1;
-        for (int i = 0; i < g_npark; i++) if (vktl_park_over(cur, g_park[i].frame, g_park[i].keep, bytes, cap) && (old < 0 || g_park[i].frame < g_park[old].frame)) old = i;
+        for (int i = 0; i < g_npark; i++) if (vktl_park_over(cur, g_park[i].frame, g_park[i].keep, bytes, cap) && (old < 0 || vktl_park_before(g_park[i].over, g_park[i].frame, g_park[old].over, g_park[old].frame))) old = i;
         if (old < 0) break;
-        uint64_t b = g_park[old].im->bytes; if (!park_drop_locked(g_park[old].im)) break;
-        bytes -= b; let_go++;
+        int over = g_park[old].over; uint64_t b = g_park[old].im->bytes; if (!park_drop_locked(g_park[old].im)) break;
+        bytes -= b; let_go++; g_park_over += over;
     }
     if (bytes < most) return;
     most = bytes + (256ull << 20);
-    VLOG("parked images: %.0f MiB in %d that no texture names any more, each for up to %d frames (DM_VK_IMG_PARK; %llu parked so far, %llu taken again; %llu let go for DM_VK_IMG_PARK_MB %llu)",
-         bytes / 1048576.0, g_npark - g_npark_keep, park_frames(), (unsigned long long)g_park_n, (unsigned long long)g_park_revived, (unsigned long long)let_go, (unsigned long long)(cap >> 20));
+    VLOG("parked images: %.0f MiB in %d that no texture names any more, each for up to %d frames (DM_VK_IMG_PARK; %llu parked so far, %llu taken again; %llu let go for DM_VK_IMG_PARK_MB %llu, %llu of them painted over)",
+         bytes / 1048576.0, g_npark - g_npark_keep, park_frames(), (unsigned long long)g_park_n, (unsigned long long)g_park_revived, (unsigned long long)let_go, (unsigned long long)(cap >> 20), (unsigned long long)g_park_over);
 }
 // Take only an extra keep a new texture would already refuse. A clean or all-zero slot still needs the painted copy.
 static int park_once_stale(const vka_img *im, uint64_t cur, int pf) {
