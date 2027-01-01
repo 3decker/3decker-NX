@@ -1,0 +1,10 @@
+games	01006D0017F7A000
+area	crash
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	4217 4801 7869
+es	El juego podía cerrarse de repente al cabo de un rato. Ahora la app guarda un poco más la memoria que el juego acaba de soltar, como hace la consola, y eso puede evitarlo. Viene encendido y puedes apagarlo en Ajustes del juego. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	O jogo podia fechar de repente depois de um tempo. Agora o app guarda por mais um pouco a memória que o jogo acabou de soltar, como o console faz, e isso pode evitar o problema. Vem ligado e você pode desligar nos Ajustes do jogo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	The game could close suddenly after a while. The app now keeps the memory the game has just let go for a little longer, as the console does, which may prevent it. It is on from the start and you can turn it off in Game settings. We have not tested it on a phone yet: tell us how it goes with «Report this game».
+source	nxnative #3265 and #3761 (thehobbit85, kencalx, LNPANDY, seedds; MIT); 3decker-NX

@@ -32,6 +32,7 @@
 // (game.tsv ue_malloc, passed as DM_UE_MALLOC: ue_malloc_row.h) runs only on the main build it was found in (AGENTS.md), and comes first where both are there
 #include "hle.h"
 #include <sys/mman.h>
+#include <pthread.h>
 #include <stdatomic.h>
 #include <stdbool.h>   // PEANUTS: bool (k_lay's size32, the flags below) came only through plat_apple.h's CoreFoundation, so clang-tidy could not read the file elsewhere (#2029)
 #include "ue_malloc_row.h"   // PEANUTS: the layouts by name, and a profile's fixed-address row (DM_UE_MALLOC)
@@ -121,13 +122,42 @@ static void check_freed(void *p, const char *how) {
     if (dm_map_source_overlap((uint64_t)(uintptr_t)p, sz, &s, &n)) { static _Atomic int k; if (atomic_fetch_add(&k, 1) < 32)
         LOG("[RED] Unreal heap: block %p +%#llx %s while it holds the source of a live MapMemory (%#llx +%#llx): its UnmapMemory will copy a stack over it", p, (unsigned long long)sz, how, (unsigned long long)s, (unsigned long long)n); }
 }
-static void release(void *p) { if (p) { check_freed(p, "freed"); used(-(int64_t)z_size(p)); z_free(p); } }
+// 3DECKER-NX: DM_UE_KEEP_FREED=1 (at start, off; on in Mario & Luigi: Brothership's profile): a freed block of up to 32 KB is kept as it was for a while before the host's malloc gets it. On the
+// Switch FMallocBinned3 holds freed small blocks in lists of each thread and size, where most of their bytes last until the block is handed out again; the phone's malloc may give one out, or its
+// pages back, at once. A game that reads a block just after freeing it, or writes one late, gets away with it there and not here. From nxnative #3265 and #3761 (thehobbit85, kencalx, LNPANDY,
+// seedds; MIT): each thread has a ring per power of two (512 blocks up to 16 bytes, 8 KB per ring up to 512 bytes, 16 blocks up to 4 KB, 8 up to 32 KB: at most 608 KB in all), and a block that
+// comes in sends the oldest of its ring to malloc. A thread's rings go with the thread. Not with the heap of the save states (g_ueh): a state puts that heap back and not these rings
+enum { KEPT_MAX = 32 << 10, KEPT_RINGS = 12, KEPT_SLOTS = 1080 };
+static const struct { uint16_t off, n; } k_kept[KEPT_RINGS] = { { 0, 512 }, { 512, 256 }, { 768, 128 }, { 896, 64 }, { 960, 32 }, { 992, 16 }, { 1008, 16 }, { 1024, 16 }, { 1040, 16 }, { 1056, 8 }, { 1064, 8 }, { 1072, 8 } };
+typedef struct { void *slot[KEPT_SLOTS]; uint32_t next[KEPT_RINGS]; } kept_t;
+static bool g_keep;   // set in fill(), before any guest code
+static pthread_key_t g_kept_key;
+static void kept_drop(void *arg) { kept_t *k = arg; for (int i = 0; i < KEPT_SLOTS; i++) if (k->slot[i]) z_free(k->slot[i]); free(k); }   // the thread ends
+static void kept_init(void) { const char *e = getenv("DM_UE_KEEP_FREED"); g_keep = e && *e == '1' && !g_ueh && !pthread_key_create(&g_kept_key, kept_drop); }
+static int kept_ring(size_t n) { return n <= 16 ? 0 : 28 - __builtin_clz((unsigned)(n - 1)); }   // n: up to KEPT_MAX
+static void *keep(void *p, size_t n) {   // the block that goes to malloc instead of p, or NULL
+    kept_t *k = pthread_getspecific(g_kept_key);
+    if (!k) { if (!(k = calloc(1, sizeof *k))) return p; if (pthread_setspecific(g_kept_key, k)) { free(k); return p; } }
+    int c = kept_ring(n); void **s = &k->slot[k_kept[c].off + k->next[c]++ % k_kept[c].n], *old = *s;
+    *s = p; return old;
+}
+static void release(void *p) {
+    if (!p) return;
+    check_freed(p, "freed"); size_t n = z_size(p); used(-(int64_t)n);
+    if (g_keep && n <= KEPT_MAX) p = keep(p, n);
+    if (p) z_free(p);
+}
 static void *realloc_aligned(void *p, size_t n, uint32_t a) {
     if (!p) return alloc(n, a);
     if (!n) { release(p); return NULL; }
     size_t old = z_size(p);
     if (free_check()) check_freed(p, "reallocated");
     a = align_of(n, a);   // PEANUTS: #236
+    if (g_keep && old <= KEPT_MAX) {   // 3DECKER-NX: malloc's realloc would free the old block at once. It stays where it is when it fits and gives little back, else moves by hand
+        if (!((uintptr_t)p & (a - 1)) && old >= n && (n > old / 2 || z_good(n) >= old)) return p;
+        void *q = alloc(n, a); if (!q) return NULL;
+        memcpy(q, p, old < n ? old : n); release(p); return q;
+    }
     if (a == 16) { void *q = z_realloc(p, malloc16_size(n)); if (q) used((int64_t)z_size(q) - (int64_t)old); return q; }   // PEANUTS(upstream-candidate): #455
     if (!((uintptr_t)p & (a - 1)) && old >= n) return p;
     void *q = alloc(n, a); if (!q) return NULL;
@@ -226,6 +256,7 @@ static void fill(const uint8_t *vtable, int L, const char *what) {
     g_vt[k_lay[L].quantize] = s32 ? (void *)m_QuantizeSize32 : (void *)m_QuantizeSize; g_vt[k_lay[L].get_size] = s32 ? (void *)m_GetAllocationSize32 : (void *)m_GetAllocationSize;
     for (int s = 0; s < 6 && k_lay[L].nothing[s]; s++) g_vt[k_lay[L].nothing[s]] = (void *)m_Nothing;
     g_zone = plat_zone_create("guest Unreal heap"); g_what = what; ueh_use();   // Save states: ueh_use
+    kept_init();   // 3DECKER-NX: after ueh_use
 }
 
 // PEANUTS: the profile's ue_malloc row of this main build (DM_UE_MALLOC), installed when it parses, fits main and finds the allocator's cut there: 1; else 0, with a [RED] line for a row that is there

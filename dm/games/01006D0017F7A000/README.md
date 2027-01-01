@@ -37,6 +37,7 @@ No rewriter cuts of its own and no `patches.py`.
 | 3.75 GB guest block: `mem_reserve 0xF0000000`, `mem_alias 0xC8000000`, `mem_stack 0x10000000`, `app_pool 0xCD500000` | `game.tsv` | the layout of the other Unreal 4.27 games, in place of the provisional 64 GB alias region |
 | `sys_resource 0x5000000` | `game.tsv` | the NPDM declares 80 MB of system resource |
 | `shader_groups GlobalShaderCache=global #Engine/=engine #Vermillion/=game` | `game.tsv` | the global shader cache, the engine's materials and the game's |
+| `DM_UE_KEEP_FREED`, on by default | `game.tsv` `option`, `recommend` | freed small blocks stay as they were for a while: [The crash in the clean-up of meshes](#the-crash-in-the-clean-up-of-meshes-3decker-nx) |
 | `fps_target 60`, `present_interval display`, `fps_limit 60`, `fps_modes 20,30,40,45,60`, two `fpslocker` rows | `game.tsv` | the 1.0.1 frame rate caps; see [Frame rate](#frame-rate) |
 
 ## Frame rate
@@ -73,6 +74,22 @@ Off, 8.5 % of game frames were held for 1 or 3 refreshes; on, 0.4 % (A1) and 1.5
 ### Frame generation on Android (`fg_compositor_rotate`)
 
 `fg_compositor_rotate on` (PR #961): while frame generation is on, the swapchain is made in the window's orientation and the compositor turns the picture to the panel, instead of the present drawing it pre-rotated into a swapchain in the panel's portrait orientation. On the AYN Thor above, pre-rotated, a black bar flashed along the picture's left edge (the portrait panel's first scanned rows), most where water filled the left of the picture, with frame generation on only and with `fg_grid` on or off. The frames themselves were clean: the generated frames (`DM_LSFG_DUMP`), a 60 fps screen recording (361 frames) and screenshots showed no dark left edge; the panel stayed at 60 Hz. With the compositor rotating (`DM_VK_PRETRANSFORM=0` live, then the profile switch; the layer still composed by the display hardware, transform 90), the bar was gone, and 59.4 and 59.9 of 60 frames a second reached the screen in two 2 s windows. Without frame generation the game is drawn pre-rotated as before.
+
+## The crash in the clean-up of meshes (3decker-NX)
+
+Reports #7869 (2.1.4, AYN Thor, Adreno 740, Turnip T31v2, after 820 s), #4217 (two logs: 2.0.3 after 384 s, 2.0.4 after 69 s) and #4801 (2.0.4, after 107 s; both on a Retroid Pocket Duo, Adreno 722), all on 1.0.1 and with no mod in the log. All four stop on the game thread in the same pass over a list, `main+0x2a06954` (called from `main+0x2a255c8`, from the engine's world tick):
+
+| Report | Where | What it read |
+|---|---|---|
+| #7869 | `main+0x37bbc44`, from `main+0x3804620` | `x0 + 8` with `x0` = `0x6fba83126e` |
+| #4217, first log, and #4801 | `sdk+0x340054` (a mutex's lock), from `main+0x37bbc50`, from `main+0x3804620` | a null mutex |
+| #4217, second log | `main+0x2a06948`, the pass itself | a list entry `0x00000000ba83126f` |
+
+**Shown by the logs:** `0xba83126f` is the float -0.001. The list of #4217's second log holds it four times, one per 8 bytes, where pointers should be, and the low half of #7869's pointer is the float beside it. So numbers were written over the game's own pointers. Memory was not short in #7869 (10.7 GB free), and #4217 and #4801 also crash without frame generation.
+
+**Likely, from the layout of the objects and not from the game's code, which was not at hand:** the object in `x1` is a PhysX convex mesh whose last reference was just given back, and the pass is Unreal's late clean-up of PhysX resources. Who writes the numbers is **not known**: a read of memory the game has already freed, a late write into it, or a write past the end of a block would all look like this.
+
+**Tried here, not run on a phone:** `DM_UE_KEEP_FREED` (`option` "Fix for random crashes" and `recommend` in `game.tsv`, on by default) keeps freed small blocks as they were for a while, as Unreal's own allocator mostly does on the console ([Freed Unreal blocks reused at once](../../../peanuts-docs/reference/memory.md#freed-unreal-blocks-reused-at-once)). It helps in the first two cases and not in the third. A new report of this crash with the option on means the third, or a block that stays freed for longer than the rings hold it.
 
 ## Memory
 
