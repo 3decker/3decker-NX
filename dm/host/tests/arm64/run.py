@@ -24,6 +24,10 @@ KNOWN = {
     't_android_guestmap': ('qemu', 'its /proc/self/maps shows 100 adjacent maps with the same flags as 101 lines where the kernel shows 2, and the test counts lines; it passes built for the PC'),
 }
 
+# Programs that need the phone's 39 bits of addresses (qemu hands out 47), as guest addresses travel in fields of that width. Not all: with -R qemu keeps the whole range reserved, so memory
+# given back still looks mapped (t_android_unreserve), and a sanitizer's shadow memory does not fit beside it (t_svc_memory_16k stays at 47)
+BITS39 = ('t_svc_memory', 't_svc_memory_unlimited', 't_svc_memory_stacks', 't_svc_memory_dirty', 't_sf')
+
 
 def tools():
     missing = [p for p, c in (('clang', 'clang'), ('lld', 'ld.lld'), ('make', 'make'), ('qemu-user', 'qemu-aarch64')) if not shutil.which(c)]
@@ -85,8 +89,9 @@ def wrap():
         with open(p, 'rb') as f:
             h = f.read(20)
         if h[:4] == b'\x7fELF' and h[18] == 183:   # EM_AARCH64
+            space = '-R 0x8000000000 ' if p.name in BITS39 else ''
             p.rename(f'{p}.elf')
-            p.write_text(f'#!/bin/sh\nexec qemu-aarch64 -L /usr/aarch64-linux-gnu -0 "$0" "$0.elf" "$@"\n')
+            p.write_text(f'#!/bin/sh\nexec qemu-aarch64 {space}-L /usr/aarch64-linux-gnu -0 "$0" "$0.elf" "$@"\n')
             p.chmod(0o755)
 
 

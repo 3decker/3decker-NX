@@ -219,7 +219,9 @@ static void ownership(void) {
     assert(!pages(1, alias + 15 * P, 2 * P));
     expect(alias + P, alias + P, 2 * P, 5, 1, 0);
     assert(*(uint8_t *)(alias + P) == 0x34);
-    expect(UINTPTR_MAX, 1ull << 39, 0 - (1ull << 39), 0x10, 0, 0);
+    // The end of the address space: 39 bits, as on the phone; 48 where the system put the guest's block higher (a sanitizer build under qemu: its shadow memory leaves no room below 39)
+    uint64_t end = (uint64_t)g_as >> 39 ? 1ull << 48 : 1ull << 39;
+    expect(UINTPTR_MAX, end, 0 - end, 0x10, 0, 0);
     assert(call(2, alias + P, P, 3) == BAD && call(3, alias + P, P, 0) == BAD);
     assert(unmap(stack + P, alias + P, P) == BAD);
     assert(unmap(stack + P, alias + 4 * P, 2 * P) == BAD);
