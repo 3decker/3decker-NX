@@ -898,6 +898,7 @@ DM_VK_VIN_DYN	developer	Graphics			text		On where the device has it; off with Qu
 DM_VK_VIN_KEEP	developer	Graphics			text			both						
 DM_VK_VIN_SCALED_CVT	developer	Graphics			text		1 with Qualcomm's driver, 0 with others	both						
 DM_VK_VIN_SKIP	developer	Graphics			text			both						
+DM_VK_VS_FRAG	developer	Graphics			text			both						
 DM_VK_VS_LAYERS	developer	Graphics			text			both						
 DM_VK_VS_NOCLIP	developer	Diagnostics			text			both						
 DM_VK_VS_NOPAD	developer	Diagnostics			text			both						

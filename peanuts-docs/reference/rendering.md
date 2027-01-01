@@ -1237,6 +1237,20 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Found on:** [Xenoblade Chronicles 3](../../dm/games/010074F013262000/README.md#files-and-shaders); its note tracks the gameplay verification.
 - **Also found on:** [Metroid Prime Remastered](../../dm/games/010012101468C000/README.md): image stores only. Its volumetric fog fills a 100×57×64 RGBA16F froxel volume with `1cbc19f806a08166`, 5,700 points with rasterization off that each write the 3D image; a full-screen pass (`1b17e5a457135e3b`) then samples the volume at each pixel's depth and blends it over the scene (colour × alpha + inscatter). Only storage buffer writes counted, so the draw was skipped, the volume stayed zero, and every scene (the Frigate's hull, the gunship in the opening) came out black while the HUD drew over it. Neither the CPU nor any other GPU operation writes the volume (its guest memory stays zero, pool flags `0x22`); `DM_NVN_TEXSNAP` showed the scene intact until the fog pass.
 
+### Arm's vertex stage writes no memory: characters skinned by a vertex shader are missing
+
+- **Platforms:** Android on a GPU without `vertexPipelineStoresAndAtomics` (Arm's Mali drivers).
+- **Symptom:** characters are missing while the scenery is there. Xenoblade Chronicles 2 does it with every character (reported for a Mali-G715, driver 0xd803000, by the author of the fix).
+- **Cause:** the game skins each character with a draw under rasterizer discard whose vertex shader writes the posed vertices to a storage buffer, and later draws read them. Arm's driver
+  has no storage writes or atomics in the vertex stage (it has them in the fragment stage), so the buffer keeps its old bytes.
+- **Fix:** `DM_VK_VS_FRAG=1` (restart, default 0 = off), Mali engine: such a draw is made as points instead (`vka_draw.c` `vsf_pre`). The whole vertex shader runs as a fragment shader,
+  once per vertex, each point on a pixel of its own in a 1024x1024 pass without targets, behind a small vertex shader that hands on its inputs (`vka_vsfrag.h`). `2` does it also on a
+  device that has both, to compare.
+- **Check:** the log says `its memory writes are made in the fragment stage`, once per shader. `dm/tools/tests/test_vs_frag.py` runs both modules on Mesa's lavapipe. Not run on a phone here.
+- **Limits:** a vertex an index buffer names twice runs twice. Draws with a geometry or tessellation stage, transform feedback or an indirect count, and draws whose indices or
+  indirect record the CPU cannot read, are sent as they are, with a `[RED]` line. Indices and records the GPU writes in the same submission read stale.
+- **Found on:** Xenoblade Chronicles 2 (0100E95004038000).
+
 ### Primitive barriers order vertex storage writes
 
 - **Symptom:** exploding meshes and displaced model parts after vertex-only work; native post-vertex captures can contain valid positions for some meshes while other palettes are incorrect.
