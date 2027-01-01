@@ -99,7 +99,7 @@ class Engines(unittest.TestCase):
                 self.assertIn(f'#define QIX_DEFAULT {default}\n', t)
                 before = func(t, 'static void mdx_before_draw(')
                 self.assertLess(before.index('g_qix_seen = 1'), before.index('qix_on()'))   # the first such draw is converted too
-                self.assertIn('if (need) { vka_rp_end();', before)
+                self.assertIn('if (need) { vka_rp_end_why(VKPE_MESH);' if tree == STD else 'if (need) { vka_rp_end();', before)
                 scan = func(t, 'static void mdx_scan(')
                 self.assertIn('qix_convert(qq, nqq)', scan)
                 self.assertRegex(scan, r'OP_DISPATCH \|\| h\.op == OP_CLEAR_BUF \|\| h\.op == OP_COPY_T2B\) break;')
