@@ -1060,12 +1060,21 @@ def rewrite_a32(srcs, out, in_process=False, thumb=False):
     if in_process: print('progress 1000 1000 code', flush=True)
 
 
+def rewrite_share(sizes):
+    """3DECKER-NX: {module: its rewrite workers (DM_REWRITE_J)}: the PC's threads, or the DM_REWRITE_J this script was given (pc-prep's -RewriteJ: each worker holds the whole
+    analysis, gigabytes for a large game), by the modules' share of the code. Before, a given number was replaced by the PC's threads"""
+    asked = os.environ.get('DM_REWRITE_J') or ''
+    if asked and not (asked.isdecimal() and int(asked)): raise SystemExit('[RED] DM_REWRITE_J must be a positive integer')
+    workers = int(asked or os.cpu_count() or 4)
+    return {m: max(1, round(workers * n / max(1, sum(sizes.values())))) for m, n in sizes.items()}
+
+
 def rewrite(py, srcs, out, jobs, g, in_process=False, xmod=None):
     """patch_nso.py --target android on each module into out (each its own <module>.* files); a module whose key file matches is kept. Each module is
     rewritten into a staging folder; when all are complete they are swapped in together (swap_all), so a run stopped part way never leaves new code with old tables.
     in_process: each in this process (run_in_process) with one worker, one module after the other.
     PEANUTS: xmod = {module: layout file} (cross_module, a build with code mods): those modules are rewritten with --xmod and keyed with the file (xmod_keys)"""
-    env = child_env(DM_GAME=g.id, DM_REWRITE_J=str(max(1, (os.cpu_count() or 4) // max(1, len(srcs)))))
+    env = child_env(DM_GAME=g.id)
     todo = {}
     xmod = xmod or {}; xargs = lambda m: ['--xmod', str(xmod[m])] if m in xmod else []   # PEANUTS
     for m, src in srcs.items():
@@ -1114,7 +1123,7 @@ def rewrite(py, srcs, out, jobs, g, in_process=False, xmod=None):
     # (LEGO 2K Drive: 98 of 106 MB), and an even split gave it 2 of 8 threads while sdk and subsdk0, done in seconds, held the rest
     files = {m: rewriter_src(todo[m][0], out, m) for m in todo}
     sizes = {m: max(1, os.path.getsize(files[m])) for m in todo}
-    share = {m: max(1, round((os.cpu_count() or 4) * sizes[m] / max(1, sum(sizes.values())))) for m in todo}
+    share = rewrite_share(sizes)
     procs = {}
     try:
         pending = [m for m in todo if not is_staged(out, m, todo[m][1])]

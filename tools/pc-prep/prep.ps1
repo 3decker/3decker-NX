@@ -16,7 +16,7 @@ so the phone takes the pack as one of its own. See README.md.
   -DryRun     with -Push: print the adb commands, change nothing on the phone.
   -CodeOnly   the pack without its shader library (the code only): for a game whose shaders cannot be split on Windows (Oodle); the phone builds them.
   -Shards, -Threads, -J  how the shader translation is spread (default: auto; 6 threads a shard; -J = logical CPUs - 4).
-  -RewriteJ   how many modules are rewritten at once (default 6; each may hold several GB).
+  -RewriteJ   how many processes rewrite a Switch 1 game's code (default 6; each may hold several GB: fewer on a PC with little memory).
   -Adb, -Dotnet, -Translators  for the Windows program (tools/pc-app), which brings its own: adb.exe, the folder of dotnet.exe, and a folder of translators built
               before (<tree digest>\dmsh_xlate.exe). With -Translators the .NET 10 runtime is enough: nothing is built here.
 #>

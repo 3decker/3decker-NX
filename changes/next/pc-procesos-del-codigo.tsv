@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Preparar en una PC con Windows, juegos de Switch 1: la opción -RewriteJ, que limita los procesos que convierten el código, no hacía nada. Ahora se respeta, y así una PC con poca memoria puede usar menos. Sin ella son unos 6. No hay que volver a preparar ningún juego.
+pt	Preparar em um PC com Windows, jogos de Switch 1: a opção -RewriteJ, que limita os processos que convertem o código, não fazia nada. Agora ela é respeitada, e assim um PC com pouca memória pode usar menos. Sem ela são cerca de 6. Não é preciso preparar nenhum jogo de novo.
+en	Preparing on a Windows PC, Switch 1 games: the -RewriteJ option, which limits the processes that convert the code, did nothing. Now it is followed, so a PC with little memory can use fewer. Without it there are about 6. No game has to be prepared again.
+source	scripts/pack_android.py rewrite_share; tools/pc-prep/prep.ps1
