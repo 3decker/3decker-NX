@@ -558,6 +558,37 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Check:** `make -C dm/gfx/tex/tests run` (N: each band deswizzled from its own bytes only equals the whole level). On the phone, the `DM_VK_MEMLOG` lines: Mario Kart World 1.8.0's scratch peaked at 256 MiB and was 96-144 MiB when its run ended (1,488 MiB before). Donkey Kong Bananza ran unchanged: 30 fps, the same `[RED]` lines, the same PSS.
 - **Found on:** [Mario Kart World](../../dm/games/0400C3F00006E000/README.md) 1.8.0 at boot: 1,488 MiB of scratch in flight, next to 4,494 MiB of placed pools and 3,204 MiB of images (sparse images counted at their full size). The 16 GB phone stopped it 14 s in.
 
+### Texture IDs nobody registered hold memory (Switch 2, Android)
+
+- **Symptom:** the host's own memory rises by up to tens of MiB when a game makes a second texture pool, and the walks over the registered textures take longer from then on.
+- **Cause:** the table of registered textures (`vka_tex.c` `g_treg`, 160 bytes an ID) goes by texture ID. A high ID cleared it up to the next power of two (131,072 IDs: 20 MiB), and each walk read all of it, so the IDs between two pools were resident memory.
+- **Fix:** `vka_treg.h`: the address range for 1M IDs is reserved once and takes memory only where an ID is registered; the walks skip groups of 256 IDs never registered. IDs and order are the same. With no address range the table grows as before. After asterwake 428730d2.
+- **Check:** `test_vka_texture_replay.py` `test_rotating_direct_pools` (with and without the reservation; `mincore` shows that the gap has no memory). `event parts` counts the IDs really looked at. Not run on a phone; what a game saves is not measured.
+- **Found on:** synthetic cases; no game failure is claimed.
+
+### A whole block hides the room left in the one before it (Switch 2, Android)
+
+- **Symptom:** small copies between whole texture levels each take another staging block within one submission, and a small shader constant takes another 4 MiB static buffer right after an allocation that filled one.
+- **Cause:** `scratch_span` (`vka_dev.c`) and `vka_static` (`vka_shader.c`) hand out memory only from their current block. A request that fills a block of its own made that one current, so the room left in the block before it was not used again: until the submission ended, or for the life of the process.
+- **Fix:** a block filled by one request does not become the current one while the block before it has room. Staging blocks still retire together at the same value. After asterwake 97c2fa70 and ebcd0dde.
+- **Check:** `test_staging_tail.py` and the static block case of `test_vka_texture_replay.py`. Not run on a phone; how much memory a game saves is not measured.
+- **Found on:** synthetic cases; no game failure is claimed.
+
+### Small images the GPU drew over come back empty (Switch 2, Android, behind a switch)
+
+- **Symptom:** with RAM saver on, or with less than a quarter of RAM available, a half or quarter size target the game reads again later is empty.
+- **Cause:** `img_overwritten_out` (`vka_tex.c`, `DM_VK_IMG_SUPERSEDE`) lets a GPU-written image go once the GPU drew over its storage. For images under 2 MiB that frees next to nothing, and asterwake saw games read some of them again.
+- **Fix:** `DM_VK_IMG_SMALL_KEEP=1` (live, default 0) keeps those under 2 MiB, the latest used first, up to a 128th of RAM together. The bound matters: asterwake kept them without one for a day and Ocarina of Time's grew to 475 MiB on 8 GB until Android closed it (d879ab18). That failure was never in this engine, which lets every one of them go. After asterwake 13298e062 and d879ab18.
+- **Check:** `test_vka_img_resized.py` `test_small_images_drawn_over_stay_up_to_a_bound`. Not run on a phone, so it is off.
+
+### A large pool of textures is locked in GPU memory for its address alone (Switch 2, Android, behind a switch)
+
+- **Symptom:** on 8 GB with RAM saver Strong, a pool of hundreds of MiB that only holds textures is placed GPU memory from the first seconds on, which Android cannot take back.
+- **Cause:** an engine asks a pool for its address when it makes it, whatever goes in, and the host places the whole pool for that (`nvnMemoryPoolGetBufferAddress`), though it reads textures with the CPU. Asterwake measured 202 MiB for 86 MiB of textures in Ocarina of Time.
+- **Fix:** `DM_VK_PLACE_LATE=1` (read at each pool, default 0; only RAM saver Strong on 8 GB or less, pools of 64 MiB or more) only notes the ask (`nvn_latepool.h`). The pool is placed whole when a buffer is made in it or a command names it. An address only the game's own data holds is found at the first draw that misses it: here the replay only notes the miss and a game thread places the pool at its next recorded address, as the replay's thread could wait there for its own submissions. After asterwake c59c0ce2 and cd9e8087.
+- **Open:** that first draw goes without its storage buffer, and a raw pointer to such a pool reads the sink and is not noticed. Not run on a phone, so it is off.
+- **Check:** `t_nvn_latepool`, `t_android_lowram`.
+
 ### Command buffers keep the memory of their largest recording (Android)
 
 - **Symptom:** (Android, Turnip) graphics memory rises by 1 to 2 MB a minute for hours while a game plays the same places again and again, though the replay's own pools, pipelines, scratch and descriptor sets all stay level. The growth is in the driver's own memory (`Gfx dev` in `dumpsys meminfo`), mostly in 512 kB blocks.

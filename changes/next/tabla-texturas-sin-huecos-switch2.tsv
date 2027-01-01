@@ -1,0 +1,9 @@
+games	*switch2
+area	consolas
+kind	rendimiento
+status	en prueba
+tier	todas
+es	En los juegos de Switch 2, la lista de texturas ya no gasta memoria en los huecos que el juego no usa. No hemos medido cuánta memoria ahorra. No lo hemos probado en un teléfono.
+pt	Nos jogos de Switch 2, a lista de texturas não gasta mais memória nos espaços que o jogo não usa. Não medimos quanta memória isso economiza. Ainda não testamos em um celular.
+en	In Switch 2 games, the list of textures no longer spends memory on gaps the game does not use. We have not measured how much memory it saves. Not tested on a phone yet.
+source	Asterwake 428730d2 (Link-248), GPL-3.0; test_vka_texture_replay

@@ -58,6 +58,8 @@ typedef struct vka_img {
 } vka_img;
 typedef struct { tex_t t; view_t v; uint8_t has_v, img; } treg_ent;
 #define VKA_SMAP_IM vka_img
+#define VKA_GROW_RED(w, n, s) ((void)0)
+#include "vka_treg.h"
 #include "vka_smap.h"
 static vksm_epochs g_map_epochs;
 static vksm g_smap;

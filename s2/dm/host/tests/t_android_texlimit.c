@@ -690,6 +690,7 @@ int main(void) {
     CHECK(!vktl_aged(20000, 1000, 4000, 0, 0) && vktl_aged(34000, 1000, 4000, 0, 0), "age with RAM to spare: in use for long stays ten times as long");
     CHECK(!vktl_aged(900000, 1000, 1400, 0, 1) && !vktl_aged(1400, 1000, 1400, 0, 0), "age with RAM to spare: what came back once stays, and what is in use");
     CHECK(vktl_aged(5800, 1000, 4000, 1800, 1) && !vktl_aged(5799, 1000, 4000, 1800, 0), "age while RAM is short: by the frames alone");
+    CHECK(vktl_small_keep_max(8 * GIB) == 64 * MIB && vktl_small_keep_max(16 * GIB) == 128 * MIB && vktl_small_keep_max(0) == 64 * MIB, "small images drawn over: a 128th of RAM");
     CHECK(vktl_park_keep_max(16 * GIB) == 256 * MIB && vktl_park_keep_max(8 * GIB) == 128 * MIB && vktl_park_keep_max(0) == 256 * MIB, "kept parked images: a 64th of RAM");
     CHECK(vktl_image_cap(8 * GIB, 0, GIB) == 8 * GIB && vktl_image_cap(8 * GIB, 2 * GIB, GIB) == 2 * GIB, "image cap: off, and over a small scene");
     CHECK(vktl_image_cap(8 * GIB, GIB, 2 * GIB) == 2 * GIB + 256 * MIB, "image cap: a scene that needs more keeps it, with room to load");

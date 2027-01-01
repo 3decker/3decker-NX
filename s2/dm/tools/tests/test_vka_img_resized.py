@@ -15,8 +15,10 @@ PRELUDE = r'''
 #include <stdlib.h>
 #include <string.h>
 #include "vka_texlimit.h"
-static int e_resized, e_dead, e_super = -1; static uint64_t avail = 8ull << 30;
-static int env(const char *k, int d) { return !strcmp(k, "DM_VK_IMG_RESIZED") ? e_resized : !strcmp(k, "DM_VK_IMG_DEAD") ? e_dead : !strcmp(k, "DM_VK_IMG_SUPERSEDE") ? e_super : d; }
+#define VKA_GROW_RED(w, n, s) ((void)0)
+#include "vka_treg.h"
+static int e_small, e_resized, e_dead, e_super = -1; static uint64_t avail = 8ull << 30;
+static int env(const char *k, int d) { return !strcmp(k, "DM_VK_IMG_SMALL_KEEP") ? e_small : !strcmp(k, "DM_VK_IMG_RESIZED") ? e_resized : !strcmp(k, "DM_VK_IMG_DEAD") ? e_dead : !strcmp(k, "DM_VK_IMG_SUPERSEDE") ? e_super : d; }
 #define VKA_ENV(k, d) env(k, d)
 static char line[1024]; static int lines;
 #define VLOG(...) (lines++, snprintf(line, sizeof line, __VA_ARGS__))
@@ -52,7 +54,18 @@ static vka_img *add(int at, int size, uint64_t last) {
 }
 #define T(c) do { if (!(c)) { printf("line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static void frames(uint64_t from, uint64_t to, vka_img *now) { for (uint64_t f = from; f < to; f++) { if (now) now->last_frame = now->wr_frame = f; img_resize_tick(f); img_overwritten_out(f); img_orphans_out(f); } }
+// DM_VK_IMG_SMALL_KEEP: eight small images drawn over, RAM short, in a device with room for five of them
+static int small_keep(int on) {
+    e_small = on; e_super = 1; g_ram_total = 128 * 5 * 1024 + 127; avail = 0;
+    for (int i = 0; i < 8; i++) add(i * 1024, 1024, (uint64_t)(900 - 10 * i));
+    vka_img *now = add(0, 8192, 1000);
+    frames(1000, 1030, now);
+    for (int i = 0; i < 8; i++) T(I[i].gone == (on ? i >= 5 : 1));   // the latest used stay; without the switch none does, as before
+    T(!now->gone); frames(1030, 1100, now); T(g_nlive == (on ? 6 : 1));
+    puts("ok"); return 0;
+}
 int main(int argc, char **argv) {
+    if (argc > 1 && argv[1][0] == 's') return small_keep(argv[1][1] == '1');
     e_resized = argc > 1 && atoi(argv[1]); int change = argc > 2 && atoi(argv[2]); g_tex_own.klen = 8;
     vka_img *over = add(0, 4096, 990), *grace = add(4096, 4096, 1100), *alone = add(16384, 4096, 990), *orphan = add(24576, 4096, 990), *named = add(28672, 4096, 990), *pool = add(4096, 2048, 990),
             *part = add(6144, 8192, 990), *held = add(0, 2048, 990), *busy = add(2048, 1024, 990);
@@ -101,6 +114,18 @@ class ImgResized(unittest.TestCase):
                     with self.subTest(switch=on, change=change):
                         r = subprocess.run([str(x), on, change], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
                         self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr[:3000])
+
+    def test_small_images_drawn_over_stay_up_to_a_bound(self):
+        self.assertIn('X(DM_VK_IMG_SMALL_KEEP,      0, live', (VKA / 'vka_switches.h').read_text(encoding='utf-8'))
+        cc = shutil.which('cc') or shutil.which('gcc')
+        if not cc: raise unittest.SkipTest('needs a C compiler')
+        with tempfile.TemporaryDirectory() as tmp:
+            c, x = Path(tmp) / 't.c', Path(tmp) / 't'
+            c.write_text(program(), encoding='utf-8', newline='')
+            subprocess.run([cc, '-std=gnu11', '-O1', '-g', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-I', str(VKA), str(c), '-o', str(x)], check=True, capture_output=True)
+            for arg in ('s0', 's1'):
+                r = subprocess.run([str(x), arg], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
+                self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), arg + r.stderr[:3000])
 
     def test_off_by_default_and_wired(self):
         self.assertIn('X(DM_VK_IMG_RESIZED,         0, live', (VKA / 'vka_switches.h').read_text(encoding='utf-8'))

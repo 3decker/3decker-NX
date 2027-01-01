@@ -2080,6 +2080,7 @@ static __attribute__((cold, noinline)) void ssbo_origin(const vka_shader *sh, in
          !!(res->flags & DMSH_VK_BF_RW), V.null_desc ? "null" : "sink");
 }
 #endif
+__attribute__((weak)) int nvn_pool_missed(uint64_t a) { (void)a; return 0; }   // hle_nvn.c; the weak default is for the replay tools
 static __attribute__((cold, noinline)) void ssbo_unplaced(uint64_t addr, uint64_t size, int mapped) {
     static _Atomic int once;
     if (atomic_exchange(&once, 1)) return;
@@ -2220,7 +2221,7 @@ static int ssbo_desc(uint64_t addr, uint64_t size, int cs, int writes, VkDescrip
         VRED_ONCE("storage buffer at %#llx spans separate physical ranges: it is not bound", (unsigned long long)addr);
         return 0;
     }
-    if (!run) { ssbo_unplaced(addr, size, *physical != addr); return 0; }
+    if (!run) { nvn_pool_missed(addr); ssbo_unplaced(addr, size, *physical != addr); return 0; }   // (a pool left unplaced is placed soon after)
     if (size && short_fix(addr, want, run, writes, 0, "a storage buffer", &b, &o)) run = want;   // 3DECKER-NX
     *bi = (VkDescriptorBufferInfo){b, o, run}; return 1;
 }

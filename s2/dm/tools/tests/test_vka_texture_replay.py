@@ -45,7 +45,7 @@ def run_fixture(code, *sources, args=((),)):
 """ + code)
         exe = source.with_suffix("")
         hostcc.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined",
-                        "-DVKA_GROW_RED(w,n,s)=((void)0)", "-Ddie(...)=abort()", "-include", "vka_grow.h", "-I", DM / "gfx/vk_android", "-I", DM / "gfx/nvn", "-I", DM / "gfx/nvn/include",
+                        "-DVKA_GROW_RED(w,n,s)=((void)0)", "-Ddie(...)=abort()", "-include", "vka_replay/treg_map.h", "-include", "vka_treg.h", "-I", DM / "gfx/vk_android", "-I", DM / "gfx/nvn", "-I", DM / "gfx/nvn/include",
                         "-I", DM / "third_party/vulkan-headers/include", "-I", Path(__file__).resolve().parent,
                         source, *sources, "-o", exe], check=True)
         for argv in args:
@@ -1483,6 +1483,58 @@ int vka_counter_source(uint64_t);
     + block("static void rc_side(", "// OP_RENDER_COND on two counter records")
     + block("static int rc_cond(", "static void rc_draw_count(")
     + draw[draw.index("static int gmem_log("):draw.index("// Placeholders for unbound images")] + main)
+
+    def test_completed_counter_results_control_the_next_block(self):
+        src = (DM / "gfx/vk_android/vka_exec.c").read_text(encoding='utf-8')
+        at = src.index("\n", src.index("            if (q) g_slot_nq[")) + 1
+        self.run_counter_fixture(r"""
+#include "nvn.h"
+static int g_tfc_on, enable_tf, enable_stats, g_cb = 1, measured;
+#undef VKA_ENV
+#define VKA_ENV(k,d) (!strcmp(k, "DM_VK_RC_MEASURED") ? measured : (d))
+#undef vka_tf_enabled
+#define vka_tf_enabled() enable_tf
+#define ps_mark(t,ad) (enable_stats && (t) == NVN_COUNTER_TYPE_INPUT_VERTICES)
+#define ps_value(t) 0
+#define VRED(...) ((void)0)
+#define post(...) ((void)0)
+""" + "".join(src[src.index(k):src.index("\n", src.index(k)) + 1] for k in ("static int tfc_type(", "typedef struct { uint64_t q0, q1; uint32_t lost, fresh; } oq_seg;")) + r"""
+static void report(uint64_t t, uint64_t ad) {
+    int counted = t == NVN_COUNTER_TYPE_SAMPLES_PASSED;
+    oq_seg sg = {.fresh=1};
+""" + src[at:src.index("            if (atomic_load_explicit(&g_synclog,", at)] + r"""
+}
+int main(void) {
+    uint64_t pair[4] = {0};
+    p_render_cond rc = {.addr=(uintptr_t)pair, .mode=1};
+    measured = enable_tf = enable_stats = gpu = G.buf = 1;
+    g_rc_rec = 1;
+    int types[] = {NVN_COUNTER_TYPE_INPUT_VERTICES, NVN_COUNTER_TYPE_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN,
+                   NVN_COUNTER_TYPE_PRIMITIVES_GENERATED};
+    for (int i=0; i<3; i++) {
+        unsigned sub = ++g_n_sub;
+        report(types[i], rc.addr);
+        assert(!rc_cond(&rc, NULL) && S.rc_cat == RCG_UNKNOWN);
+        g_rc_subf[sub].sub = sub; g_rc_subf[sub].fence = ++done + 1; g_n_sub++;
+        assert(!rc_cond(&rc, NULL) && S.rc_cat == RCG_UNKNOWN);
+        pair[0] = pair[2] = i + 1; done++;
+        assert(rc_cond(&rc, NULL) && S.rc_cat == RCG_CPU_SKIP);
+        pair[2]++;
+        assert(!rc_cond(&rc, NULL) && S.rc_cat == RCG_CPU_DRAW);
+        enable_tf = enable_stats = 0;
+        report(types[i], rc.addr);
+        g_n_sub++;
+        pair[0] = pair[2] = 0;
+        assert(!rc_cond(&rc, NULL) && S.rc_cat == RCG_UNKNOWN);
+        enable_tf = enable_stats = 1;
+        // Without the switch a measured report stays a constant: its blocks are drawn
+        measured = 0; report(types[i], rc.addr); g_n_sub++; done += 9;
+        assert(!rc_cond(&rc, NULL) && S.rc_cat == RCG_UNKNOWN);
+        measured = 1;
+    }
+    free(g_rcm);
+}
+""")
 
     def test_depth_resolve_preserves_gpu_render_conditions(self):
         self.run_counter_fixture(r"""
@@ -3017,7 +3069,7 @@ static uint8_t data[128];
 #define vka_mem_type(...) (fail == 2 ? UINT32_MAX : 0u)
 // Failed calls may overwrite output handles. A handle is owned only on success.
 static VkResult create(VkDevice d, const VkBufferCreateInfo *b, const VkAllocationCallbacks *a, VkBuffer *out) {
-    *out = (VkBuffer)(uintptr_t)9;
+    *out = (VkBuffer)(uintptr_t)(9 + buffers);
     if (fail == 1) return VK_ERROR_OUT_OF_HOST_MEMORY;
     ++buffers; return VK_SUCCESS;
 }
@@ -3055,7 +3107,12 @@ int main(void) {
         assert(vka_static(16, 16, &span) && span.ptr == data + fail * 16);
     }
     fail = 0;
+    VkBuffer first = span.buf;
     assert(vka_static(4u<<20, 16, &span) && buffers == 2 && allocations == 2);
+    assert(!span.off && span.buf != first);
+    // A buffer used in full has no room for the next shader constant.
+    assert(vka_static(16, 32, &span) && span.buf == first && span.off == 96);
+    assert(buffers == 2 && allocations == 2);
 }
 """)
 
@@ -5352,6 +5409,7 @@ int main(void) {
     def test_rotating_direct_pools(self):
         code = r"""
 #include <assert.h>
+#include <unistd.h>
 #include <pthread.h>
 #include <stdatomic.h>
 #include <stdlib.h>
@@ -5377,7 +5435,7 @@ static int g_nsreg, g_nsres;
 #define VLOG(...) ((void)0)
 #define VRED_ONCE(...) ((void)0)
 """
-        code += section("typedef struct { tex_t t; view_t v; uint8_t has_v, img;", "static void mark_video_entries")
+        code += section("typedef struct { tex_t t; view_t v; uint8_t has_v, img;", "// The image made again from texture level base")
         code += section("static void dirty(int **list, int *n, int *cap, uint8_t **flag, int nslots, int id) {",
                         "void mtl_set_tex_pool_n")
         code += section("static int capture_id(", "int vka_cap_cpuw")
@@ -5393,7 +5451,8 @@ static struct { int tex_base, samp_base; } pools = {TEX_IDS, SAMP_IDS};
 """
         code += hle[start:hle.index("\n}", start) + 2]
         code += r"""
-int main(void) {
+int main(int argc, char **argv) {
+    no_reservation = argc > 1;
     vka_bstate state = {0};
     dmsh_vk_entry shader = {.bind_count = 3};
     dmsh_vk_bind binds[] = {{.kind=DMSH_VK_KIND_TEX_C2A, .off=DMSH_C2_TEX, .skind=DMSH_VK_KIND_SAMP_C2A, .soff=DMSH_C2_SAMP},
@@ -5436,9 +5495,30 @@ int main(void) {
     state.tex[1][0] = local; state.samp[1][0] = 4u << 20;
     assert(vka_walk(&state, 1, &shader, binds, 0, 0, NULL, NULL, out, 3, NULL, NULL, 0) == 3);
     assert(out[0].tid == 7 && out[0].sid == 6);
+    // A second pool may start well above the first pool's last written slot.
+    const int id = (1 << 17) - 1;
+    t.serial = 5; mtl_reg_image(id, &t, &v);
+    assert(g_ntreg == id + 1 && direct_texture(7)->t.serial == 1);
+    video_registrations(5, 640);
+    assert(direct_texture(id)->t.d.stride == 640 && !direct_texture(7)->t.d.stride);
+    if (!no_reservation) {   // nothing in between took memory
+        size_t pg = (size_t)sysconf(_SC_PAGESIZE); unsigned char resident;
+        assert(!mincore((void *)((uintptr_t)&g_treg[id / 2] & ~(pg - 1)), pg, (void *)&resident) && !(resident & 1));
+    }
+    assert(!vka_cap_treg(0, id / 2, &actual, &t, &v, &hv, &img, &n) && n == id + 1);
+    assert(vka_cap_treg(0, id, &actual, &t, &v, &hv, &img, &n) && actual == id && t.serial == 5 && img);
+    // The walk keeps the order of the IDs, across groups side by side and gaps, and a break ends it.
+    mtl_reg_tex(REG_PAGE, &t, NULL); mtl_reg_tex(REG_PAGE - 1, &t, NULL);
+    int expected[] = {7, REG_PAGE - 1, REG_PAGE, id}, seen = 0, looked = 0;
+    TREG_EACH(i) { looked++; if (g_treg[i].t.serial) assert(seen < 4 && i == expected[seen++]); }
+    assert(seen == 4 && looked == 3 * REG_PAGE - 1);
+    TREG_EACH(i) if (g_treg[i].t.serial) { seen--; break; }
+    assert(seen == 3);
+    mtl_reg_tex(TEX_IDS - 1, &t, NULL);
+    assert(g_ntreg == TEX_IDS && direct_texture(TEX_IDS - 1)->t.serial == 5 && direct_texture(TEX_IDS + 7)->t.serial == 2);
 }
 """
-        run_fixture(code, DM / "gfx/vk_android/vka_bind.c")
+        run_fixture(code, DM / "gfx/vk_android/vka_bind.c", args=((), ("fragmented",)))
 
 
     def test_keep_windows_follow_out_of_ram(self):   # VKA_ENV keeps a call site's first value until a live env line, so a default that follows g_img_tight never changed (e8v, 484)

@@ -1227,6 +1227,7 @@ public final class PackService extends Service {
         }
         Log.i(TAG, s + ": exit " + code);
         if (code == PackEngine.INTERRUPTED) return "interrupted";
+        if (s.equals("shaders")) shaderCounts(j, pack, tail.counts.text(), code == 0);
         // 3DECKER-NX: split_android.py stops with STALE_SURVEY too (the app changed after the code step): without this every Retry ran the search alone and stopped again
         if ((code == STALE_SURVEY && (i == Job.PACK || s.equals("split")) || code == STALE_CODE && i == Job.PACK) && !retriedRewrite) {
             retriedRewrite = true;
@@ -1264,6 +1265,14 @@ public final class PackService extends Service {
         long t = j.stepTotal(i);
         j.stepProgress(s, t > 0 ? t : 1, t > 0 ? t : 1, "");
         return null;
+    }
+
+    /** 3DECKER-NX: the shaders the step refused, where a player's report takes them from: the end of this step's log, and with the library made, the pack (GameActivity's log) */
+    private void shaderCounts(Job j, File pack, String counts, boolean made) {
+        if (counts != null) stepLog(j, counts);
+        if (!made) return;
+        try { ShaderCounts.write(pack, counts); }
+        catch (IOException e) { Log.w(TAG, "shader counts: " + e); }   // never a reason to stop a Prepare
     }
 
     /** The steps that finished in this run of the job (work()): a step whose outputs are already gone again is not run a third time */
@@ -1537,6 +1546,7 @@ public final class PackService extends Service {
         private String rewriteModule;
         private final StringBuilder partial = new StringBuilder();
         private final PrepareText.StopReason stop = new PrepareText.StopReason();
+        final ShaderCounts counts = new ShaderCounts();   // read once the thread is done (finish)
 
         Tail(Job j, String step, File log) {
             super("nxpack-tail");
@@ -1584,6 +1594,7 @@ public final class PackService extends Service {
             while ((nl = partial.indexOf("\n", start)) >= 0) {
                 String line = partial.substring(start, nl).trim();
                 start = nl + 1;
+                if (step.equals("shaders")) counts.line(line);
                 PrepareProgress.Line progress = PrepareProgress.parse(line);
                 Matcher st = STAGE.matcher(line);
                 if (progress != null) {

@@ -240,7 +240,7 @@ class PoolSlotRetire(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             c, x = Path(tmp) / 't.c', Path(tmp) / 't'
             c.write_text(program(), encoding='utf-8', newline='')
-            b = subprocess.run([self.cc, '-std=gnu11', '-O1', '-g', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-pthread', f'-DRETIRE={retire}', f'-DNULLD={null}', '-DVKA_GROW_RED(w,n,s)=((void)0)', '-include', 'vka_grow.h', '-I', str(VKA), str(c), '-o', str(x)], capture_output=True, text=True)
+            b = subprocess.run([self.cc, '-std=gnu11', '-O1', '-g', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-pthread', f'-DRETIRE={retire}', f'-DNULLD={null}', '-DVKA_GROW_RED(w,n,s)=((void)0)', '-include', 'vka_treg.h', '-I', str(VKA), str(c), '-o', str(x)], capture_output=True, text=True)
             self.assertEqual(b.returncode, 0, b.stderr[:6000])
             out = []
             # texture objects finalized; pools finalized; images evicted; image-table slots; level children; all of it with swapped images and put-off writes;

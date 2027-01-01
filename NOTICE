@@ -84,6 +84,9 @@ MAILBOX among a Vulkan game's present modes (s2 vka_guestvk.c, test_vka_guest_mo
 Prepare's compression level for a Switch 2 game's shaders (s2 PackService.java, test_vk_android_results.py) after asterwake f875e9a2 (Link-248), GPL-3.0: the level only
 A thread moved to another core leaves its handoff, and one kernel event for two first requests (hle_thread.c, both engines, and their tests) after asterwake 6778103e and 8d98c577 (Link-248), GPL-3.0
 A preparation that always ends: a shader the driver exits on, one it refuses, and a step that stands still (s2 vka_pso.c, vka_shader.c, GpuPrepareService.java, and their tests) after asterwake 612cf7e7, 450b6c5a and 6003591c (Link-248), GPL-3.0
+GPU waits released only for threads that still wait (s2 vka_worker.c, test_vka_completion.py) after asterwake 4d27db9a (Link-248), GPL-3.0
+The same allocator at both ends of a Vulkan game's objects (s2 vka_guestvk.c, vka_guestonce.h, vka_guestlate.h, test_guest_alloc.py) after asterwake a375fe43 (Link-248), GPL-3.0
+Render conditions on measured counters, off by default (s2 vka_exec.c, test_vka_texture_replay.py) after asterwake 00e521d2 (Link-248), GPL-3.0
 The lower screen of Switch 2 games on handhelds other than the AYN Thor (s2 ThorLowerScreen.java, S2Hooks.java, their test) after asterwake #76 (ranger-blue), GPL-3.0
 The Nintendo DS's lower screen on the second display (NdsSecond.java, NdsTwo.java): the idea of melonDS Android (Rafael Caetano), GPL-3.0, no code of it
 The Wii U GamePad on the second screen (WiiUPad.java): the idea of WatermelonU (SapphireRhodonite), MPL-2.0, no code of it
@@ -843,3 +846,6 @@ The log line on draws that start past instance 0 with an instance divisor (vka_d
 A game's thread that waits for the GPU gives its core up (dm/gfx/nvn/nvn_natwait.h, DM_NVN_NATIVE_WAIT, off by default): after seedds/nxnative fd7f2164 (seedds), MIT (notice above)
 A draw again over its own depth may get its pipeline at once (vka_psosync.h vkps_redraw of both engines, DM_VK_PSO_EQUAL, off by default): after droidplay-core 2fd8209e (enjoyerofslop), MIT (notice above)
 Hyrule Warriors: Age of Calamity's room for texture uploads (dm/games/01002B00111A2000/patches.py, dm/tools/tests/test_age_of_calamity_loads.py): from seedds/nxnative 678b7ebe (seedds, Rob Young), MIT (notice above)
+The table of registered textures without memory for its gaps (s2 gfx/vk_android/vka_treg.h, vka_tex.c, test_vka_texture_replay.py) after asterwake 428730d2 (Link-248), GPL-3.0
+Staging and static memory keep the block that still has room (s2 vka_dev.c scratch_span, vka_shader.c vka_static, test_staging_tail.py) after asterwake 97c2fa70 and ebcd0dde (Link-248), GPL-3.0
+Small images drawn over that stay up to a bound (s2 vka_tex.c img_overwritten_out, DM_VK_IMG_SMALL_KEEP) after asterwake 13298e062 and d879ab18, and large pools not placed for their address alone (s2 gfx/nvn/nvn_latepool.h, DM_VK_PLACE_LATE) after c59c0ce2 and cd9e8087 (Link-248), GPL-3.0
