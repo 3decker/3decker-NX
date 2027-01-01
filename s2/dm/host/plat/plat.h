@@ -196,6 +196,7 @@ PLAT_FN int plat_fd_path(int fd, char *out, size_t n);   // the path an open des
 PLAT_FN int plat_clone_tree(const char *from, const char *to);   // copy-on-write copy of a tree (clonefile); -1 with errno
 PLAT_FN int plat_rename_swap(const char *a, const char *b);      // swap two paths atomically (RENAME_SWAP / RENAME_EXCHANGE); -1 with errno
 // Whether a folder beside the save b can be exchanged with it in one step (asked once a volume, with two empty folders in tmp, which must not exist)
+PLAT_FN int plat_save_grouped(const char *b);   // all of the save b has the group of the folder that holds it (Android's shared storage; elsewhere always)
 PLAT_FN int plat_can_exchange(const char *b, const char *tmp);
 // to becomes what from is, writing only what differs; sync: that is on the storage when it returns (the rest of to was before). -1 with errno: to is no whole copy any more
 PLAT_FN int plat_tree_update(const char *from, const char *to, int sync);
