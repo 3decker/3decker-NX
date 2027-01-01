@@ -59,6 +59,18 @@ Seven players sent the same thing from seven phones (Adreno 650, 732, 740 and 82
 - **Text:** the letters are in a 1024x1024 R8 texture with the `IMAGE` flag in a virtual pool, which the CPU fills. `DM_VK_VPOOL_IMAGE` (after peanuts-native #2453) reads it from there. Its testers saw every label appear with it.
 - **Not run on a phone here.** To check: the intro movie, the title, the menu's text and the first street.
 
+## Vertical lines (3decker-NX)
+
+On the Adreno 840 with Turnip, thin vertical lines stand about every 32 pixels.
+
+- **Cause:** not known. `TU_DEBUG=noubwc` removes them with every Turnip build its reporter tried (peanuts-native #3845).
+- **Workaround:** the option `DM_VK_TU_NOUBWC`, which is that flag, recommended there only. It uses more memory.
+- **Not run on a phone here.** To find the cause: whether `DM_VK_UBWC=0` (no compression for the images the replay makes) removes the lines without the option, and then which image.
+
+## Dark blocks near lights (3decker-NX)
+
+On the same phone, clusters of lights go dark for a frame when the dynamic resolution changes. `DM_VK_POOL_FB_NOW=2` (off; an advanced setting, not run on a phone here) is the fix its reporter measured: [A target's pool slots read as zeros until the read is reported](../../../peanuts-docs/reference/rendering.md#a-targets-pool-slots-read-as-zeros-until-the-read-is-reported-android).
+
 ## Builds
 
 - `v983040` (1.15): `main=3aaa4d3e5a1a0f88aebdb473568ed36d`, `sdk=2217a4a3c1f3c883278de72f8b008224`.

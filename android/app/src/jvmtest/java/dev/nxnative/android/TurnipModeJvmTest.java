@@ -32,6 +32,10 @@ public final class TurnipModeJvmTest {
         env = new ArrayList<>(List.of("DM_VK_TU_SYSMEM=1", "TU_DEBUG=sysmem"));
         TurnipMode.merge(env, "gmem");
         check(env.equals(List.of("DM_VK_TU_SYSMEM=1", "TU_DEBUG=gmem")), "gmem replaces the option's sysmem: " + env);
+        // DOOM Eternal's (DM_VK_TU_NOUBWC, recommended on the Adreno 840) stays beside the mode the player picks
+        env = new ArrayList<>(List.of("DM_VK_TU_NOUBWC=1", "TU_DEBUG=noubwc"));
+        TurnipMode.merge(env, "sysmem");
+        check(env.equals(List.of("DM_VK_TU_NOUBWC=1", "TU_DEBUG=noubwc,sysmem")), "sysmem beside the option's noubwc: " + env);
         env = new ArrayList<>(List.of("TU_DEBUG=flushall,sysmem"));
         TurnipMode.merge(env, "noubwc");
         check(env.equals(List.of("TU_DEBUG=flushall,sysmem,noubwc")), "another mode keeps it: " + env);

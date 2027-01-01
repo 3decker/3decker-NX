@@ -120,6 +120,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_mali_astcmode
 	$(B)/t_android_vprange
 	$(B)/t_android_linger   # PEANUTS
+	$(B)/t_android_poolread
 	$(B)/t_android_depthfollow   # 3DECKER-NX: small depth targets over one storage (vka_depthfollow.h)
 	$(B)/t_android_texown
 # PEANUTS(upstream-candidate): the NVN1 first-sample storage test joins the run
@@ -769,6 +770,9 @@ $(B)/t_android_vprange: t_android_vprange.c ../../gfx/nvn/nvn_vprange.h | $(B)
 run: $(B)/t_android_devalloc
 $(B)/t_android_devalloc: t_android_devalloc.c $(VKA)/vka_devalloc.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_devalloc.c
+run: $(B)/t_android_poolread   # 3DECKER-NX: the texture IDs read through the pool, by serial (vka_poolread.h)
+$(B)/t_android_poolread: t_android_poolread.c $(VKA)/vka_poolread.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_poolread.c
 run: $(B)/t_android_linger   # PEANUTS (a prerequisite of run; its line in the recipe above runs it)
 $(B)/t_android_linger: t_android_linger.c $(VKA)/vka_linger.h | $(B)   # PEANUTS
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_linger.c

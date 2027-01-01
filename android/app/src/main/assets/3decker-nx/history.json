@@ -7733,6 +7733,25 @@
    "area": "gráficos"
   },
   {
+   "id": "2.1.5-doom-eternal-rayas",
+   "version": "2.1.5",
+   "date": "-",
+   "games": [
+    "0100B1A00D8CE000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En el Adreno 840 con Turnip salían rayas verticales finas. Una opción del juego las quita, y en ese teléfono viene encendida. Gasta algo más de memoria. Falta que alguien lo confirme en un teléfono.",
+    "pt": "No Adreno 840 com Turnip apareciam linhas verticais finas. Uma opção do jogo as remove, e nesse celular ela já vem ligada. Usa um pouco mais de memória. Falta alguém confirmar em um celular.",
+    "en": "Thin vertical lines showed on the Adreno 840 with Turnip. A game option removes them, and it is on by default on that phone. It uses a little more memory. Someone still has to confirm it on a phone."
+   },
+   "area": "gráficos"
+  },
+  {
    "id": "2.1.5-cuadros-indirectos-leidos-por-la-gpu",
    "version": "2.1.5",
    "date": "-",
