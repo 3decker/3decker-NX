@@ -1,0 +1,8 @@
+games	0100F2200C984000
+kind	rendimiento
+status	en prueba
+tier	gama baja, gama media
+es	Los combates deberían ir a velocidad normal a 30 fps, sin cámara lenta. Sin probar en un teléfono y solo para la versión 1.0.26. Elige 30 en Límite de FPS, en Gráficos del juego. Si tu teléfono baja de 30, el combate aún se frena un poco. En línea no se usa.
+pt	As lutas devem rodar na velocidade normal a 30 fps, sem câmera lenta. Não testado em um celular e só para a versão 1.0.26. Escolha 30 em Limite de FPS, em Gráficos do jogo. Se o seu celular cair abaixo de 30, a luta ainda fica um pouco mais lenta. Não é usado online.
+en	Fights should run at normal speed at 30 fps, with no slow motion. Not tested on a phone, and only for version 1.0.26. Choose 30 in Frame rate cap, in the game's Graphics. If your phone drops below 30, the fight still slows a little. Not used online.
+source	dm/games/0100F2200C984000/README.md, Frame rate

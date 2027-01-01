@@ -158,6 +158,14 @@ HOST_BINDING = [
      'why': "Visual Concepts engine display object present-interval field set by VCScreen_SetFrameLock",
      'blocked': 'one Visual Concepts title and build on hand'}),
     # PEANUTS end
+    ('fps_lock', 'NetherRealm frame skipping', '', {'what': "the word of reasons for which NetherRealm's Unreal Engine 3 draws every second 1/60 s step only, at a fixed address (Mortal Kombat 11)", 'now': 'build', 'goal': 'engine', 'purpose': 'frame rate',
+     'checked': 'main 4f7ab1a3eefc7eb2 (1.0.26): the code read and its two functions run on a PC; not run on a phone',
+     'why': "the studio's own frame skipping: the word has a symbol name in main (GT_GSkippingFrameBitField)",
+     'blocked': 'one build on hand'}),   # 3DECKER-NX
+    ('fps_lock', 'NetherRealm online state', '', {'what': "NetherRealm's online state at a fixed address, which holds the frame skipping row off in online play (Mortal Kombat 11)", 'now': 'build', 'goal': 'engine', 'purpose': 'frame rate',
+     'checked': 'main 4f7ab1a3eefc7eb2 (1.0.26): the code read and its online test run on a PC; not run on a phone',
+     'why': "the studio's own online state: its object has a symbol name in main (GFGOnline)",
+     'blocked': 'one build on hand'}),   # 3DECKER-NX
     ('fps_lock', 'NetherRealm', '', {'what': "NetherRealm's forced frame rate mode and online play bytes at fixed addresses (Mortal Kombat 1)", 'now': 'build', 'goal': 'engine', 'purpose': 'frame rate',
      'checked': 'main 08e8842919224d63 (1.0.0): fights at full speed at a cap of 30 on one phone (Adreno 750)',
      'why': "the studio's own frame rate controller: the fight's step count reads the byte with a code shape a function fingerprint could find",
