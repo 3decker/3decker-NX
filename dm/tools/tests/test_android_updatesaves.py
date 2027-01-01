@@ -23,5 +23,16 @@ class UpdateSavesJvm(unittest.TestCase):
             self.assertEqual(r.stdout.strip(), 'ok')
 
 
+class Folders(unittest.TestCase):
+    def test_dolphin_s_saves(self):
+        """Every folder where Dolphin keeps saves, each under its own name in the .zip; Clear data counts the same ones before it deletes them"""
+        ui = (SRC.parent / 'UpdateSavesUi.java').read_text(encoding='utf-8')
+        clear = (REPO / 'android/app/src/main/java/dev/peanuts/ui/ClearDataPage.java').read_text(encoding='utf-8')
+        self.assertIn('UpdateSaves.triforce(l, new File(root, "dolphin/Triforce"));', ui)
+        for d in ('dolphin/GC', 'dolphin/Triforce', 'dolphin/Wii/title', 'dolphin/StateSaves'):
+            if not d.endswith('Triforce'): self.assertIn(f'new UpdateSaves.Source("{d}/", new File(root, "{d}"))', ui)
+            self.assertIn(f'new File(root, "{d.removesuffix("/title")}")', clear)
+
+
 if __name__ == '__main__':
     unittest.main()

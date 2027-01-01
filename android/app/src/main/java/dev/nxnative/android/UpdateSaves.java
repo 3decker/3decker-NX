@@ -157,6 +157,17 @@ final class UpdateSaves {
         return !expected || l.size() > before;
     }
 
+    /**
+     * Dolphin's folder of the arcade (Triforce) games (its D_TRIUSER_IDX): each game's card (tricard_), its board's memory with records and settings (backup_, tridimm_) and the network
+     * settings, file by file. Not segaboot.gcm: a system disc the player puts there, no save, and large enough to keep every save of the console out of the .zip ({@link #CAP})
+     */
+    static void triforce(List<Source> l, File dir) {
+        File[] fs = dir.listFiles();
+        if (fs == null) { if (dir.isDirectory()) l.add(new Source("dolphin/Triforce/", dir)); return; }   // cannot be listed: the copy then says so
+        Arrays.sort(fs);
+        for (File f : fs) if (f.isFile() && !Files.isSymbolicLink(f.toPath()) && !f.getName().equalsIgnoreCase("segaboot.gcm")) l.add(new Source("dolphin/Triforce/" + f.getName(), f));
+    }
+
     /** Bytes and files of the sources (symbolic links not followed); [0] bytes, [1] files, [2] folders that cannot be listed */
     static long[] size(List<Source> sources) {
         long[] r = new long[3];

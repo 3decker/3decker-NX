@@ -154,6 +154,36 @@ public final class UpdateSavesJvmTest {
         check(UpdateSaves.room(50 * mb, 435 * mb) == 0, "full");
         r = UpdateSaves.run(all, dir, "1.5.8", "20261223-101504", 100, UpdateSaves.room(450 * mb, 435 * mb), null);
         check(r.outcome == UpdateSaves.Outcome.DONE && r.left.isEmpty(), "a few saves with under 1 GB free are copied");
+        // the arcade (Triforce) cards beside the other consoles' saves: a copy made before they went in and one made after differ in those files alone, and the older one stays as it was
+        File home = new File(t, "home"), copies = new File(t, "copies");
+        for (String n : new String[] {"GC/USA/Card A/01-GZLE-gczelda.gci", "Wii/title/00010000/524d4745/data/save.bin", "StateSaves/GZLE01.s01"}) write(new File(home, "dolphin/" + n), "of " + n);
+        write(new File(home, "cemu/mlc01/usr/save/00050000/101c9500/user/80000001/a.dat"), "zelda");
+        List<UpdateSaves.Source> before = new ArrayList<>();
+        for (String n : new String[] {"dolphin/GC/", "dolphin/Wii/title/", "dolphin/StateSaves/", "cemu/mlc01/usr/save/"}) before.add(new UpdateSaves.Source(n, new File(home, n)));
+        File old = UpdateSaves.run(before, copies, "2.1.7", "20270101-101500", UpdateSaves.CAP, null).zip;
+        byte[] oldBytes = Files.readAllBytes(old.toPath());
+        List<UpdateSaves.Source> after = new ArrayList<>(before);
+        UpdateSaves.triforce(after, new File(home, "dolphin/Triforce"));
+        r = UpdateSaves.run(after, copies, "2.1.8", "20270102-101500", UpdateSaves.CAP, null);
+        check(names(r.zip).equals(names(old)) && r.left.isEmpty(), "no arcade game played: the same copy as before");
+        byte[] card = new byte[207];   // a magnetic card's bytes, not text
+        for (int i = 0; i < card.length; i++) card[i] = (byte) (i * 37);
+        String one = "dolphin/Triforce/tricard_SBKJ.bin";
+        new File(home, "dolphin/Triforce").mkdirs();
+        Files.write(new File(home, one).toPath(), card);
+        write(new File(home, "dolphin/Triforce/backup_SBKJ.bin"), "records");
+        write(new File(home, "dolphin/Triforce/segaboot.gcm"), "a system disc");
+        after = new ArrayList<>(before);
+        UpdateSaves.triforce(after, new File(home, "dolphin/Triforce"));
+        r = UpdateSaves.run(after, copies, "2.1.8", "20270103-101500", UpdateSaves.CAP, null);
+        List<String> now = names(r.zip);
+        check(now.remove(one) && now.remove("dolphin/Triforce/backup_SBKJ.bin") && now.equals(names(old)), "the card and the records go in, the system disc does not, and the rest is where it was: " + now);
+        try (ZipFile a = new ZipFile(old); ZipFile b = new ZipFile(r.zip)) {
+            check(Arrays.equals(b.getInputStream(b.getEntry(one)).readAllBytes(), card), "the card as it is, byte for byte");
+            for (String n : now) check(Arrays.equals(a.getInputStream(a.getEntry(n)).readAllBytes(), b.getInputStream(b.getEntry(n)).readAllBytes()), "the same save: " + n);
+        }
+        check(Arrays.equals(Files.readAllBytes(old.toPath()), oldBytes) && UpdateSaves.list(copies).contains(old), "the older copy is listed and untouched");
+        check(Arrays.equals(Files.readAllBytes(new File(home, one).toPath()), card), "the card on the phone is only read");
         System.out.println("ok");
     }
 }

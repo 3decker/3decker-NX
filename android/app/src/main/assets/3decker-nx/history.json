@@ -6006,6 +6006,23 @@
    "area": "juego"
   },
   {
+   "id": "2.1.8-copia-con-tarjetas-de-triforce",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La copia de tus partidas que la app hace antes de actualizarse lleva ahora también las tarjetas y los récords de los juegos de Triforce (Mario Kart Arcade GP, F-Zero AX). Empieza con la actualización que instales desde esta versión. Las copias anteriores siguen igual. No lo hemos probado en un teléfono.",
+    "pt": "A cópia dos seus jogos salvos que o app faz antes de atualizar agora também leva os cartões e os recordes dos jogos de Triforce (Mario Kart Arcade GP, F-Zero AX). Começa com a atualização que você instalar a partir desta versão. As cópias anteriores continuam iguais. Ainda não testamos em um celular.",
+    "en": "The copy of your saves that the app makes before it updates now also has the cards and records of Triforce games (Mario Kart Arcade GP, F-Zero AX). It starts with the update you install from this version. Earlier copies stay as they are. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-carpeta-de-juegos-switch-2",
    "version": "2.1.8",
    "date": "-",
