@@ -949,11 +949,14 @@ static const struct { uint64_t program, key; } g_guarded[] = {
     {0x0400C76024710000ull, 0x33a2d21b25f43392ull},
     // 3DECKER-NX: Resident Evil Requiem (#2597): the GPU stopped in a dispatch of the first one, whose lists had no memory (vka_re_pools gives it to them); the others work on the same lists
     {0x0400A58024718000ull, 0xcc1baed32a8ed2e1ull}, {0x0400A58024718000ull, 0x80d9e67517c9dc1full}, {0x0400A58024718000ull, 0x214b4079422772c2ull}, {0x0400A58024718000ull, 0x3c5dde027a045df7ull},
-    {0x0400A58024718000ull, 0x1b16be7a9ee2c490ull}, {0x0400A58024718000ull, 0x91dc70802786de8aull}, {0x0400A58024718000ull, 0xbea118b662592711ull},
+    {0x0400A58024718000ull, 0x6e9beab8951c1c7full}, {0x0400A58024718000ull, 0x91dc70802786de8aull}, {0x0400A58024718000ull, 0xbea118b662592711ull},
     // and where the GPU stopped in #3760 with all of those done (2.0.2, Adreno 825). Whether it has loops is not known: the log says so when it is loaded
     {0x0400A58024718000ull, 0x0d9d7953d2910767ull},
     // the same in #4193 (2.0.3, Adreno 840), the only one of six that stopped somewhere else
-    {0x0400A58024718000ull, 0xf0fccfe78c982edaull}};
+    {0x0400A58024718000ull, 0xf0fccfe78c982edaull},
+    // and where the GPU stopped in #6055 (2.0.8, Adreno 825), with the ones above done. #5735 (Adreno 830) stopped in 6e9beab8951c1c7f: it has the place of 1b16be7a9ee2c490, which has no
+    // loops (every log says so), because the words for each shader's loops end here
+    {0x0400A58024718000ull, 0xedd5044bf86ad0a2ull}};
 enum { GUARDED = sizeof g_guarded / sizeof *g_guarded };
 static _Atomic int g_guard_loops[GUARDED];   // 3DECKER-NX: what loop_guard found in each: 0 not loaded yet, 1 + its loops, -2 refused
 static uint64_t g_guard_keys[VKA_GUARD_KEYS]; static _Atomic uint32_t g_guard_n; static pthread_mutex_t g_guard_mu = PTHREAD_MUTEX_INITIALIZER;   // (mode 2's shaders by bit)
@@ -997,10 +1000,19 @@ static void loop_guard(uint64_t key, uint32_t **w, size_t *nb) {
     if (atomic_fetch_add(&k, 1) < 24) VLOG("compute shader %016llx: limits on its %d loops, %d of them with barriers (DM_VK_LOOP_GUARD)", (unsigned long long)key, loops, bl);
     free(*w); *w = o; *nb = on * 4;
 }
-// The first four of g_guarded share work through a queue: a warp without any waits a bounded time for the others, and a pop looks for a filled slot (vka_spv_queue_exit; how long, or
+// The first four of g_guarded share work through a queue (and Requiem's: vka_guard_queue): a warp without any waits a bounded time for the others, and a pop looks for a filled slot (vka_spv_queue_exit; how long, or
 // as the game has it: DM_VK_QUEUE_EXIT, vka_draw.c wq_step). Only with the loop limits on: the word it reads is in their buffer. After them, so the pop's own loop is not counted
+// 3DECKER-NX: Resident Evil Requiem has the same engine, and three of its shaders have the loops of three of PRAGMATA's (11 with 3 barriers, 17 with 4, 9 with 4) and meet their limit in the
+// same one (0, 6 and 1: reports #4963, #5877 and #5735), the queue's. 6e9beab8951c1c7f may be the fourth. One without the queue's shape stays as it is, and the log says so
+int vka_guard_queue(uint64_t key) {
+    static const uint64_t requiem[] = {0xcc1baed32a8ed2e1ull, 0xf0fccfe78c982edaull, 0x0d9d7953d2910767ull, 0x6e9beab8951c1c7full};
+    int at = guard_listed(key); if (at < 0) return 0;
+    if (at < 4) return 1;
+    for (size_t i = 0; i < sizeof requiem / sizeof *requiem; i++) if (requiem[i] == key && (uint64_t)DM_GAME_PROGRAM_ID == 0x0400A58024718000ull) return 1;
+    return 0;
+}
 static void queue_exit(uint64_t key, uint32_t **w, size_t *nb) {
-    int at = guard_listed(key); if (at < 0 || at > 3 || !vka_guard_on(key)) return;
+    if (!vka_guard_queue(key) || !vka_guard_on(key)) return;
     size_t on = 0; char e[200] = ""; static _Atomic int k;
     uint32_t *o = vka_spv_queue_exit(*w, *nb / 4, VKA_QUEUE_CTL, VKA_POOL_FB_SET, VKA_POOL_FB_BINDING, &on, e, sizeof e);
     if (!o) { if (atomic_fetch_add(&k, 1) < 24) VRED("compute shader %016llx: its work queue is left as it is: %s", (unsigned long long)key, e); return; }

@@ -5449,6 +5449,36 @@
  },
  "entries": [
   {
+   "id": "2.1.8-requiem-espera-de-sombreadores",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0400A58024718000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El chip gráfico debería dejar de quedarse parado al cargar. Una parte del dibujo esperaba sin fin a que otra terminara; ahora esa espera tiene un límite y no se pierde trabajo. El mismo cambio funcionó en un teléfono con otro juego del mismo motor. Con este juego no está probado y no arregla los cierres por falta de memoria.",
+    "pt": "O chip gráfico deve parar de travar ao carregar. Uma parte do desenho esperava sem fim que outra terminasse; agora essa espera tem um limite e nenhum trabalho se perde. A mesma mudança funcionou em um celular com outro jogo do mesmo motor. Com este jogo não foi testada e não resolve os fechamentos por falta de memória.",
+    "en": "The graphics chip should no longer get stuck while loading. One part of the drawing waited forever for another to finish; that wait now has a limit and no work is lost. The same change worked on a phone with another game of the same engine. It is not tested with this game and does not fix the closes for lack of memory."
+   },
+   "reports": [
+    3760,
+    4162,
+    4165,
+    4171,
+    4174,
+    4193,
+    4963,
+    5735,
+    5877,
+    6055
+   ]
+  },
+  {
    "id": "2.1.8-graficos-mas-corto",
    "version": "2.1.8",
    "date": "-",
@@ -5464,6 +5494,29 @@
     "en": "Each game's Graphics page is shorter: what is changed most is at the top (resolution, frame rate cap and driver) and the rest opens with More options. On an unfolded phone or a tablet everything shows in two columns."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.8-escritura-durante-cambio-de-memoria",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Corregimos un cierre poco frecuente: el juego escribía en su memoria justo cuando la app la cambiaba de sitio, y la app lo tomaba por un error. Ahora espera. Lo vimos en un reporte de EA SPORTS FC 27. No lo hemos probado en un teléfono.",
+    "pt": "Corrigimos um fechamento pouco frequente: o jogo escrevia na memória bem quando o app a mudava de lugar, e o app entendia isso como um erro. Agora ele espera. Vimos isso em um relatório do EA SPORTS FC 27. Ainda não testamos em um celular.",
+    "en": "We fixed a rare close: the game wrote to its memory just as the app was moving it, and the app took that for an error. Now it waits. We saw it in a report of EA SPORTS FC 27. Not tested on a phone yet."
+   },
+   "area": "consolas",
+   "reports": [
+    7427
+   ]
   },
   {
    "id": "2.1.8-demon-slayer-memoria-mali",
