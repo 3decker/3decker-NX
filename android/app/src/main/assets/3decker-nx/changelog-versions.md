@@ -1,5 +1,44 @@
 # Changelog de 3decker-NX
 
+## 2.1.5 (2027-01-01)
+
+**Resumen:** Mejorar gráficos con un toque, mods con fotos y paquetes de texturas. En prueba: más juegos y ediciones, copias más completas de las partidas de Switch 2, y arreglos para DOOM Eternal (prepáralo otra vez), los Crysis, Portal 2 y otros. Abajo dice qué se probó en un teléfono.
+
+**Antes de actualizar:** instálala encima de la que tienes. Desinstalar borra partidas, juegos preparados y ajustes. Copia antes tus partidas. Desde la 2.1 no se puede volver a la 2.0 sin desinstalar.
+
+**La copia de tus partidas al actualizar:** hasta ahora, si esperabas en la página de la actualización a que terminara la descarga, no se hacía la copia de seguridad de tus partidas. Desde la 2.1.5 se hace antes de instalar. Este paso a la 2.1.5 todavía lo da la versión que tienes, así que para tener la copia toca «Actualizar», sal enseguida de esa página, antes de que termine la descarga. Cuando termine, vuelve por Ajustes › App › Buscar actualizaciones y toca «Instalar». De todos modos, Android conserva las partidas al actualizar.
+
+### Lo que tienes que hacer
+- **DOOM Eternal:** prepáralo otra vez para que deje de verse en verde y luego en negro.
+- **Mortal Kombat 1, solo la versión 1.0.0:** prepáralo otra vez; es un posible arreglo del cierre al cargar un escenario.
+- **Hyrule Warriors: La era del cataclismo:** acepta la actualización rápida que te pide; cambia solo su código.
+- **Stellar Blade:** si ya lo preparaste, su página te ofrece «Actualizar shaders». Puedes seguir jugando mientras tanto. No sabemos si ya se puede jugar.
+- Los demás juegos no piden nada.
+
+### Nuevo
+- **Mejorar gráficos:** un toque en la página del juego, o en el panel mientras juegas, lo pone Nítido, Bonito o Rápido; Apagado deja todo como lo tenías. Viene apagado. Bonito hace trabajar más al teléfono.
+- **Mods con fotos:** la lista de mods de GameBanana muestra la foto, el autor, el tamaño y la fecha de cada uno, y «Gráficos» deja solo los que cambian cómo se ve el juego.
+- **Paquetes de texturas:** en PSP, Dreamcast, GameCube y Wii puedes agregar un .zip que ya tengas, y apagarlo o encenderlo con un toque.
+
+### Cambios en prueba
+- **30 juegos más y 57 ediciones de otras regiones o con otro contenido:** no hemos ejecutado ninguno.
+- **Partidas guardadas:** las copias antes de actualizar incluyen las partidas de Switch 2 que tienes en otra carpeta, y un juego ya no debería cerrarse porque el teléfono no le deja abrir su propia partida.
+- **Juegos que fallaban:** los tres Crysis Remastered, Assassin's Creed: The Ezio Collection, Portal 2, Fire Emblem Warriors, Atelier Ryza 3, Super Mario Party, Plants vs. Zombies: La Batalla de Neighborville, EA SPORTS FC 25, FM24 Touch y, al preparar, EA SPORTS FC 26. El historial de cada juego lo explica.
+- **Driver Turnip de la app:** corrige objetos mal colocados en algunos juegos con Adreno 750 y 8xx, y datos dañados en Adreno 740.
+- **Otras consolas:** arreglos pequeños en Dreamcast, GameCube, Wii y Wii U.
+- **Todas las consolas:** un juego que termina de prepararse con la app cerrada ya no falta en la lista.
+- **La app:** la descarga pesa unos 60 MB menos, los ajustes de Gráficos están en su grupo y no en «Más», y el aviso de que un juego se cerró espera a que lo leas y ya no culpa por error al driver de gráficos.
+
+### Problemas conocidos
+- Algunas partidas de Switch 2 no aparecen al conectar el teléfono a una PC por cable. También pasa en la 2.1.4. En el teléfono la partida está bien. Usa «Respaldar partidas» en la página del juego y copia ese respaldo.
+- Al quitar de la lista un juego de Switch 2, su tarjeta «Listo para jugar» puede volver a salir cuando abres la app otra vez. No se pierde nada. Para quitarla: Detalles › Gestionar › Olvidar esta tarea.
+
+**Probado en un teléfono:** instalarla encima de la 2.1.4, con la copia de las partidas; preparar un juego nuevo; preparar un juego de Switch 2 con la app cerrada; Mario Kart World con el Turnip nuevo y con el anterior; Mejorar gráficos en un juego de Switch y en uno de Switch 2; cortes a medio guardado en Switch 2; abrir las partidas de la 2.1.4 en esta versión y al revés; Super Mario Odyssey con los dos drivers; la lista de mods, con y sin conexión; Dreamcast, con un disco de prueba nuestro; algo de GameCube o Wii; algo de Wii U.
+
+**Todavía no se probó en un teléfono:** los arreglos de juegos concretos; los juegos y las ediciones nuevos; los paquetes de texturas; el Turnip nuevo con juegos de Unreal Engine; Trails from Zero y Trails to Azure; la vuelta desde el permiso de instalación de Android justo después de darlo (la copia de las partidas ya está hecha antes de esa pantalla); los demás cambios en prueba. Tampoco Android 10, Legacy ni Mali.
+
+**Mortal Kombat 11 (1.0.26), de la 2.1.4:** ya lo probamos en un Galaxy Z Fold 6, un combate en cada uno de dos arranques. Con el límite de 30 fps va a velocidad normal; con 60, en un teléfono que solo llega a 30, sigue a la mitad. Si el tuyo no llega a 60, elige 30. El sonido no se revisó. Un jugador también nos dijo que el juego le funciona en la 2.1.4.
+
 ## 2.1.4 (2027-01-01)
 
 **Resumen:** En prueba: un arreglo para la app que se cerraba en Android 10 (Legacy y Mali), 12 juegos más, Pokémon Espada y Escudo (prepáralos otra vez), Mortal Kombat 11 a 30 fps, y cambios para partidas largas, mandos, sonido y otras consolas. Abajo dice qué se probó en un teléfono.
