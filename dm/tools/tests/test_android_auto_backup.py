@@ -73,7 +73,7 @@ class SaveUi {
     static File target(Context c, Game g) { return new File(access ? "Switch2" : "app", "save-backups/" + g.titleId); }
     static String stamp() { return String.format("20261228-1000%02d", k++); }
 }
-class Sheet { Sheet setPositiveButton(String s, Object l) { return this; } void show() { T.shown++; } }
+class Sheet { Sheet setPositiveButton(String s, Object l) { return this; } Sheet show() { T.shown++; return this; } void setCanceledOnTouchOutside(boolean b) { } }
 class Ui { static Sheet explain(Context a, String t, String m, String d) { T.said = t + "|" + m + "|" + d; return new Sheet(); } }
 class MainActivity extends Context { boolean gone; boolean isFinishing() { return gone; } boolean isDestroyed() { return gone; } boolean hasWindowFocus() { return true; } void runOnUiThread(Runnable r) { r.run(); } }
 class T {
