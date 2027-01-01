@@ -31,7 +31,7 @@ final class Gba {
     static final String FOLDERS = "gba_folders";
 
     static boolean present() {
-        return BuildConfig.NX_GBA;
+        return BuildConfig.NX_GBA && Pieces.has("libmgba_libretro_android.so");
     }
 
     /** The games folders picked (document tree URIs), in the order they were added */

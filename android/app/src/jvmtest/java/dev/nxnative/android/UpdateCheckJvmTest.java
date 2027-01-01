@@ -394,6 +394,22 @@ public final class UpdateCheckJvmTest {
         eq("3decker-nx-1.8.6.apk", UpdateCheck.apk(sm).name, "the whole APK is found beside them");
         eq(0, UpdateCheck.patches(rel("v1.8.6", false, false, three), "standard").size(), "a release without");
 
+        // 3DECKER-NX: the consoles as pieces, listed before the APK: every flavor still takes its own whole APK, and only the standard one the pieces
+        List<UpdateCheck.Asset> many = new java.util.ArrayList<>();
+        String host = "https://github.com/a/b/releases/download/v2.1.9/", sum = "sha256:" + "ab".repeat(32), tail = "-0123456789abcdef.patch";
+        for (String n : new String[] {"3decker-nx-2.1.9-base.split", "3decker-nx-2.1.9-piece-3ds.split", "update-piece-3ds-2.1.8-to-2.1.9" + tail, "update-piece-base-2.1.8-to-2.1.9" + tail, "update-2.1.8-to-2.1.9" + tail,
+                "3decker-nx-2.1.9.apk", "3decker-nx-legacy-2.1.9.apk", "3decker-nx-mali-2.1.9.apk"}) many.add(new UpdateCheck.Asset(n, host + n, 10, sum));
+        many.add(new UpdateCheck.Asset("3decker-nx-2.1.9-piece-psp.split", host + "x", 10, null));
+        many.add(new UpdateCheck.Asset("3decker-nx-2.1.9-piece-gc.split", "https://elsewhere.example/x", 10, sum));
+        UpdateCheck.Release pr = new UpdateCheck.Release("v2.1.9", false, false, "", many, UpdateCheck.github(UpdateCheck.REPO));
+        for (String[] f : new String[][] {{"standard", "3decker-nx-2.1.9.apk"}, {"legacy", "3decker-nx-legacy-2.1.9.apk"}, {"mali", "3decker-nx-mali-2.1.9.apk"}})
+            eq(f[1], UpdateCheck.pickFlavor(java.util.Arrays.asList(java.util.Arrays.asList(pr)), new int[] {2, 1, 8, 0}, f[0]).apk.name, "the whole APK beside the pieces");
+        eq(4, UpdateCheck.pieces(pr, "standard").size(), "the pieces with a digest, on the source's hosts");
+        eq(0, UpdateCheck.pieces(pr, "mali").size(), "no pieces for the other flavors");
+        eq(1, UpdateCheck.patches(pr, "standard").size(), "the whole APK's small update only");
+        eq("v2.1.9", UpdateCheck.own(java.util.Arrays.asList(pr), new int[] {2, 1, 9, 0}).tag(), "this version's own release");
+        eq(null, UpdateCheck.own(java.util.Arrays.asList(pr), new int[] {2, 1, 8, 0}), "not another's");
+
         // 3DECKER-NX: the own GPU driver's releases are no version of the app, in any channel or flavor, even as a full release, the newest and with an APK
         for (String t : new String[] {"turnip-2026.12.28", "turnip-2026.12.28.2", "turnip-9.9.9", "Turnip-2030.01.01"}) eq(null, UpdateCheck.tagVersion(t), t);
         for (boolean pre : new boolean[] {true, false}) {

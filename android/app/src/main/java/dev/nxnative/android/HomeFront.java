@@ -87,11 +87,16 @@ public final class HomeFront {
 
     // ---- On or off ----
 
+    /** This app has Switch 1 (Pieces) */
+    public static boolean switch1() { return Pieces.switch1(); }
     static boolean on(Context c) { return Prefs.of(c).getBoolean(ON, true); }
     static void on(Context c, boolean yes) { Prefs.of(c).edit().putBoolean(ON, yes).apply(); }
 
-    /** Whether Home has it: turned on, and this APK has a console beside Switch 1 */
-    public static boolean shows(Context c) { return on(c) && HiddenConsoles.present(c).size() > 1; }
+    /** Whether Home has it: turned on, and this app has a console beside Switch 1; always without Switch 1, whose library Home is otherwise (Pieces) */
+    public static boolean shows(Context c) {
+        List<String> here = HiddenConsoles.present(c);
+        return here.contains(AllGamesActivity.SWITCH) ? on(c) && here.size() > 1 : !here.isEmpty();
+    }
     static boolean wide(Context c) { return c.getResources().getConfiguration().screenWidthDp >= 600; }
     /** What the consoles' column takes of the screen's width, in dp */
     public static int railDp(Context c) { return shows(c) && wide(c) ? RAIL_DP : 0; }
@@ -458,8 +463,10 @@ public final class HomeFront {
 
     /** Home's + adds to the console it shows: its games folders, or its own page, which has the button for its files; false: Switch 1's (All: too, it knows a Switch 2 file) */
     boolean add() {
-        if (AllGamesActivity.SWITCH.equals(chosen) || ALL.equals(chosen)) return false;
-        if (AllGamesActivity.folders(chosen)) AllGamesActivity.openFolders(a, chosen); else open(chosen);
+        String k = chosen;
+        if (ALL.equals(k) && !Pieces.switch1()) for (String c : HiddenConsoles.present(a)) if (!HiddenConsoles.hidden(a, c)) { k = c; break; }   // without Switch 1, the first console there is
+        if (AllGamesActivity.SWITCH.equals(k) || ALL.equals(k)) return false;
+        if (AllGamesActivity.folders(k)) AllGamesActivity.openFolders(a, k); else open(k);
         return true;
     }
 
@@ -848,7 +855,7 @@ public final class HomeFront {
 
     static String label(String k) { return ALL.equals(k) ? "All" : AllGamesActivity.consoleLabel(k); }
 
-    private static int color(String k) {
+    static int color(String k) {
         switch (k) {
             case AllGamesActivity.SWITCH: return 0xFFFF7A6E;
             case AllGamesActivity.SWITCH2: return 0xFF7AB4FF;
@@ -864,11 +871,11 @@ public final class HomeFront {
             case OtherGames.PS1: return 0xFF8C9BB5;
             case OtherGames.PSP: return 0xFF5FB3A8;
             case OtherGames.DC: return 0xFFF08A3C;
-            default: return Small.of(k) != null ? Small.of(k).color : 0xFF5AD18A;   // 3DECKER-NX: android/smalllib
+            default: return Small.row(k) != null ? Small.row(k).color : 0xFF5AD18A;   // 3DECKER-NX: android/smalllib
         }
     }
 
-    private static int icon(String k) {
+    static int icon(String k) {
         switch (k) {
             case AllGamesActivity.SWITCH: return R.drawable.ic_switch1;
             case AllGamesActivity.SWITCH2: return R.drawable.ic_switch2;
@@ -884,7 +891,7 @@ public final class HomeFront {
             case OtherGames.PS1: return R.drawable.ic_ps1;
             case OtherGames.PSP: return R.drawable.ic_psp;
             case OtherGames.DC: return R.drawable.ic_dc;
-            default: return Small.of(k) != null ? Small.of(k).icon : R.drawable.ic_all_consoles;
+            default: return Small.row(k) != null ? Small.row(k).icon : R.drawable.ic_all_consoles;
         }
     }
 

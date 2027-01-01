@@ -50,6 +50,12 @@ pushed or uploaded.
    It first checks the `-Notes` file with `lint_notes.py` as well, then tags `v<version>`, pushes the branch and tag to the private repo and to the public one, makes the release "3decker-NX <version>" with the standard
    APK first, then Legacy and Mali, and checks that GitHub calls it the latest with all three APKs. Last, it updates the public pages (below).
 
+## Consoles to choose
+
+`-Pieces` (dry run and publish alike) builds the standard app so that the player chooses which consoles to have, cuts it by `android/app/pieces.tsv` into a base and one `.split` per console
+(`cut_pieces.py`), makes their small updates (`make_piece_patches.py`; from earlier versions when `android/app/out/pieces-<version>` is still there: keep those folders) and uploads all of it beside the
+three whole APKs, which stay for everyone who wants one file. Use it for every version after the first one that had it: an app in pieces updates only from a release that has them.
+
 ## The list of added games
 
 Every version's GitHub notes end with the full list of the games it adds, folded, in English and Spanish, and a second list of the games already there that

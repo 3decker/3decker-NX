@@ -12,6 +12,9 @@ public final class Offer {
     /** 3DECKER-NX: the release's small updates to this APK, each from one earlier APK (SmallUpdate.pick) */
     public final java.util.List<ApkDownload.Want> patches;
 
+    /** The release's consoles as APKs of their own, and the small updates to them (PieceList); empty when it has none */
+    public java.util.List<ApkDownload.Want> pieces = java.util.Collections.emptyList();
+
     /** GitHub's own storage, where github.com sends a release's file today; only for the APK, never for a picture of the notes */
     static final String GITHUB_FILES = "https://release-assets.githubusercontent.com/";
 

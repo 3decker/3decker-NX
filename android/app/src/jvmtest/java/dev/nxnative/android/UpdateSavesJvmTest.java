@@ -44,6 +44,11 @@ public final class UpdateSavesJvmTest {
         List<File> extra = UpdateSaves.extra(dir, 3);
         check(extra.size() == 1 && extra.get(0).getName().contains("1.5.1"), "the oldest goes");
         check(UpdateSaves.extra(dir, 5).isEmpty(), "few enough");
+        File same = new File(t, "one-version");
+        check(same.mkdir(), "made");
+        for (String s : new String[] {"2.1.7-20270101-100000", "2.1.8-20270102-100000", "2.1.8-20270103-100000", "2.1.8-20270104-100000", "2.1.8-20270105-100000"}) Files.write(new File(same, "saves-" + s + ".zip").toPath(), new byte[1]);
+        List<File> past = UpdateSaves.extra(same, 3, 3);
+        check(past.size() == 2 && past.stream().noneMatch(f -> f.getName().contains("2.1.7") || f.getName().contains("0105") || f.getName().contains("0104")), "the copy from before this version stays: " + past);
         check(UpdateSaves.extra(dir, 3, 3).size() == 1 && UpdateSaves.extra(dir, 3, 2).size() == 2 && UpdateSaves.extra(dir, 3, 0).size() == 3, "large ones: fewer stay, the newest always");
 
         File root = new File(t, "files");

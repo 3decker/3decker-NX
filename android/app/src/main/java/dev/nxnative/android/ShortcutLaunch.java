@@ -48,6 +48,7 @@ public final class ShortcutLaunch extends Activity {
     private Runnable resolve(String key, String console) {
         String tid = ShortcutKeys.titleIdOf(key);
         if (ShortcutKeys.SWITCH.equals(console)) {
+            if (!Pieces.switch1()) return () -> gone(null, console, WHY_NO_CONSOLE);
             Intent i = new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.FrontendLaunch").putExtra("title_id", tid)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             return guarded(console, false, () -> handOn(i));
@@ -184,6 +185,7 @@ public final class ShortcutLaunch extends Activity {
 
     /** The game is not there any more (or its console is not in this app): All consoles on its console, with a note that says why */
     private void gone(String name, String console, String why) {
+        if (WHY_NO_CONSOLE.equals(why) && ConsolesPage.need(this, console, this::finish)) return;   // 3DECKER-NX: it can be added
         Intent i = new Intent(this, AllGamesActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(GONE, name == null ? "" : name).putExtra(GONE_WHY, why);
         if (console != null && WHY_GONE.equals(why) && !ShortcutKeys.SWITCH.equals(console)) i.putExtra(AllGamesActivity.CONSOLE, console);
         startActivity(i);

@@ -59,12 +59,12 @@ class NewConsoles(unittest.TestCase):
     def test_saves_of_one_that_left_are_still_copied(self):
         """Whether this APK has the console or not, and each folder once: a second time the .zip is refused, with every console's saves"""
         u = read(NX / 'UpdateSavesUi.java')
-        self.assertIn('NEW_CONSOLES = {SmallFiles.PS2, SmallFiles.SATURN, SmallFiles.X360}', u)
-        loop = u[u.index('for (String k : NEW_CONSOLES)'):][:500]
+        self.assertIn('MAY_BE_AWAY = {SmallFiles.WS, SmallFiles.NGP, SmallFiles.LYNX, SmallFiles.PCE, SmallFiles.PS2, SmallFiles.SATURN, SmallFiles.X360}', u)
+        loop = u[u.index('for (String k : MAY_BE_AWAY)'):][:500]
         self.assertIn('if (f.isDirectory()) l.add(', loop)
         for d in ('"saves"', '"states"', '"resume"', '"system/pcsx2/memcards"', '"system/Xenia-Edge/content"'):
             self.assertIn(d, loop)
-        self.assertIn('if (!java.util.Arrays.asList(NEW_CONSOLES).contains(s.key))', u)
+        self.assertNotIn('Small.all()', u, 'an app without the small consoles (Pieces) would copy none of their saves')
         self.assertNotRegex(u, r'(Ps2|Saturn|X360)\.(present|ROW|content)')
 
 

@@ -91,6 +91,7 @@ public final class MainActivity extends Activity {
         GpuGl.probe(this, () -> { if (!isFinishing() && settingsGame != null) gameSettingsAgain(); });   // the GPU's name and, before any readiness check, the system driver's facts for the recommendations
         dev.peanuts.ui.Seasonal.splash(this);   // 3DECKER-NX: the launch screen's icon for the next start in the season (Android 13+)
         Updater.onStart(this);   // the release app: a newer release on GitHub opens the update popup (once per process start: not on a resume or a rotation)
+        ConsolesPage.start(this);   // 3DECKER-NX: the consoles to have, on a first start or after a change
         if (FollowUp.fromNotification(getIntent())) FollowUp.checkNow(this); else FollowUp.onStart(this);   // 3DECKER-NX: a question from the developer about a report this phone sent (the notification's tap: at once)
         dev.peanuts.ctl.Ctl.attach(this);   // PEANUTS: control commands that waited for this screen run now (they come from dev.peanuts.ctl's own queue, never from this intent)
     }
@@ -390,6 +391,7 @@ public final class MainActivity extends Activity {
         gameBox.setOrientation(LinearLayout.VERTICAL);
         Ui.add(content, gameBox, HomeFront.shows(this) ? 10 : 16);
         if (HomeFront.shows(this)) front = new HomeFront(this, (FrameLayout) bananas.getParent(), content, gameBox);   // 3DECKER-NX: the consoles and the game played last over the games
+        if (HiddenConsoles.present(this).isEmpty()) { gameBox.setVisibility(View.GONE); Ui.add(content, ConsolesPage.empty(this), 16); }   // 3DECKER-NX: no console at all (Pieces)
         content.addView(new View(this), new LinearLayout.LayoutParams(1, dp(88)));   // 3DECKER: room under the last row for the floating Add game
         refresh();
     }
@@ -561,6 +563,7 @@ public final class MainActivity extends Activity {
         Ui.Setting shown = new Ui.Setting(this, "🎮", "Consoles to show", null).chevron(this);
         shown.view.setOnClickListener(v -> HiddenConsoles.sheet(this, () -> shown.value(HiddenConsoles.words(this))));
         sys.addView(shown.value(HiddenConsoles.words(this)).view);
+        if (ConsolesPage.here()) sys.addView(new Ui.Setting(this, "🧩", "Installed consoles", v -> ConsolesPage.open(this)).value("Add the ones you want, and free the space of those you do not use").chevron(this).view);   // 3DECKER-NX
         // 3DECKER-NX: the app's icon opens Consoles › All consoles (AllGamesActivity) over Home
         sys.addView(new Ui.Setting(this, "🏠", "Open on All consoles", null).toggle(this, AllGamesActivity.openHere(this), (b, on) -> AllGamesActivity.openHere(this, on))
                 .value("The app's icon opens every console's games; Back goes to Home").view);
@@ -1279,7 +1282,13 @@ public final class MainActivity extends Activity {
     }
 
     /** Add game: the dump is a folder (base/, updates/) or one .nup file (NUP.md); the user says which, then the system picker opens for it */
-    void addGame() { ConsoleIntro.open(this, ConsoleIntro.SWITCH, this::addGameNow); }   // 3DECKER-NX: the first time, which files a game can be and the .nup's update
+    void addGame() {
+        if (!Pieces.switch1() && ConsolesPage.need(this, AllGamesActivity.SWITCH, () -> { })) return;
+        if (!Pieces.switch1()) { new dev.peanuts.ui.Sheet(this).setMessage(dev.peanuts.ui.Lang.any(this, Pieces.NO_SWITCH1)).setPositiveButton(android.R.string.ok, null).show(); return; }
+        addSwitchGame();
+    }
+
+    private void addSwitchGame() { ConsoleIntro.open(this, ConsoleIntro.SWITCH, this::addGameNow); }   // 3DECKER-NX: the first time, which files a game can be and the .nup's update
 
     private void addGameNow() {
         if (!dev.nxnative.android.Compat.allFiles()) { addWithoutAccess(); return; }

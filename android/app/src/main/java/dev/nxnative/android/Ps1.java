@@ -24,7 +24,7 @@ final class Ps1 {
     static final String FOLDERS = "ps1_folders";
 
     static boolean present() {
-        return BuildConfig.NX_PS1;
+        return BuildConfig.NX_PS1 && Pieces.has("libswanstation_libretro_android.so");
     }
 
     static List<String> folders(Context c) { return Gba.folders(c, FOLDERS); }
