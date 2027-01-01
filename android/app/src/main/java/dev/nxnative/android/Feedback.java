@@ -600,7 +600,7 @@ final class Feedback {
     }
 
     /** A line without the names a player typed (the app's users, a game's keyboard, a co-op partner, another emulator's user or nickname); how many users stays */
-    static String names(String l) { return secrets(who(l)); }
+    static String names(String l) { return secrets(who(queueEnd(l))); }
 
     private static String who(String l) {
         java.util.regex.Matcher u = USERS.matcher(l);
@@ -1265,12 +1265,27 @@ final class Feedback {
             {"unsignaled fence", "input timed out, the picture waits for the GPU"}, {"does not have a focused window", "input timed out, no focused window"}, {"for focusevent", "input timed out at a focus change"},
             {"for motionevent", "input timed out at a touch"}, {"for keyevent", "input timed out at a button"}, {"input dispatching timed out", "input timed out"}};
 
+    // The preparation log's line on a run that Android ended (BuildService): its description goes the same way. Older logs have it too, so it is done here and not where it is written
+    private static final Pattern QUEUE_END = Pattern.compile("(queue: the last run of .*? step \\([a-z_0-9 ]+, status -?\\d+), (.*?)((?:, in the thread [^,()]*)?\\); start \\d+ of \\d+.*)$");
+
+    private static String queueEnd(String l) {
+        if (!l.contains("queue: the last run of ")) return l;
+        Matcher m = QUEUE_END.matcher(l);
+        return m.find() ? l.substring(0, m.start()) + m.group(1) + saysEnd(m.group(2)) + m.group(3) : l;
+    }
+
+    private static final Pattern OOM = Pattern.compile("(?<![a-z])oom(?![a-z])");   // the word alone, not in "zoom" or "room"
+
     static String crashAndroid(String line) {
         Matcher m = ANDROID_END.matcher(line == null ? "" : line.trim());
         if (!m.find()) return "";
-        String d = m.group(4) == null ? "" : m.group(4).toLowerCase(java.util.Locale.ROOT), said = "";
-        for (String[] s : SAYS_END) if (d.contains(s[0]) || d.equalsIgnoreCase(s[1])) { said = ", " + s[1]; break; }   // (its own words again: the same)
-        return "reason " + m.group(1) + ", status " + m.group(2) + (m.group(3) == null ? "" : m.group(3)) + said;
+        return "reason " + m.group(1) + ", status " + m.group(2) + (m.group(3) == null ? "" : m.group(3)) + saysEnd(m.group(4));
+    }
+
+    private static String saysEnd(String android) {   // ", " and our words for Android's description, or "" when it is not a known one
+        String d = android == null ? "" : android.toLowerCase(java.util.Locale.ROOT), said = "";
+        for (String[] s : SAYS_END) if ((s[0].equals("oom") ? OOM.matcher(d).find() : d.contains(s[0])) || d.equalsIgnoreCase(s[1])) { said = ", " + s[1]; break; }   // (its own words again: the same)
+        return said;
     }
 
     /** A report without these lines, nor why the app itself stopped (AppStop): the player left the log out */
