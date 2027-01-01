@@ -17,9 +17,9 @@ MAX_ITEMS = '080A0000 03163FF8 1763D8B3 F9000102\n080A0000 03163FF0 B3607D42 528
 SHARDS = '580F0000 041F0B00\n580F1000 000002A8\n580F1000 00000010\n780F0000 0000A3E4\n640F0000 00000008 00000384'
 
 CASES = [   # title, build, code, the answer
-    (ZA, V202, MAX_ITEMS, 'BAG'),
-    (ZA.lower(), V202.lower(), MAX_ITEMS.lower(), 'BAG'),
-    (ZA, '8A1C86C437394B69', '080A0000 0315EFF8 1763EB13 F9000102\n080A0000 0315EFF0 B3607D42 52807CEA\n040A0000 00A59C44 149C14EB', 'BAG'),   # the same code in another version
+    (ZA, V202, MAX_ITEMS, 'NEW_ITEMS'),
+    (ZA.lower(), V202.lower(), MAX_ITEMS.lower(), 'NEW_ITEMS'),
+    (ZA, '8A1C86C437394B69', '080A0000 0315EFF8 1763EB13 F9000102\n080A0000 0315EFF0 B3607D42 52807CEA\n040A0000 00A59C44 149C14EB', 'NEW_ITEMS'),   # the same code in another version
     (ZA, V100, SHARDS, 'BAG'),
     (ZA, V100, '58000000 041F0A60\n78000000 0000A3BC\n64000000 00000008 000003E7', 'BAG'),
     (ZA, V100, '040A0000 00152794 14B9D2B0\n040A0000 02FC7254 52807094', 'AUTHOR'),
@@ -79,9 +79,9 @@ class Asks(unittest.TestCase):
 
     def test_every_sentence_in_every_language(self):
         src = (MODS / 'CheatHarm.java').read_text(encoding='utf-8')
-        said = re.findall(r'(?:BAG|AUTHOR)\("([^"]+)"\)|static final String (?:CHIP|TITLE|AFTER|BACK_UP|IN_GAME) = "([^"]+)"', src)
+        said = re.findall(r'(?:NEW_ITEMS|BAG|AUTHOR)\("([^"]+)"\)|static final String (?:CHIP|TITLE|AFTER|BACK_UP|IN_GAME) = "([^"]+)"', src)
         said = [a or b for a, b in said]
-        self.assertEqual(len(said), 7)
+        self.assertEqual(len(said), 8)
         for lang in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar'):
             rows = (APP / f'main/assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8').splitlines()
             have = {r.split('\t', 1)[0] for r in rows if '\t' in r}

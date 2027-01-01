@@ -13,6 +13,7 @@ public final class CheatHarm {
 
     /** Why a cheat is in the list. why: the sentence the player reads */
     public enum Why {
+        NEW_ITEMS("Items you already have are usually fine. One you do not have yet, as when you visit a shop or get a Mega Stone, can end up in your bag in a way the game does not accept. Then the game closes each time it loads that save."),
         BAG("It can leave an item in your bag in a way the game does not accept. Then the game closes each time it loads that save."),
         AUTHOR("The person who made this cheat warns that it can damage the save.");
         public final String why;
@@ -29,7 +30,7 @@ public final class CheatHarm {
 
     /** title ID, main's build ("" any: the words hold no address, or only one build has them), why, code words */
     private static final Object[][] KNOWN = {
-        {ZA, "", Why.BAG, "B3607D42 52807CEA"},                                      // Max Item Quantity (On Access/Gain): 999 into any entry the game writes
+        {ZA, "", Why.NEW_ITEMS, "B3607D42 52807CEA"},                                      // Max Item Quantity (On Access/Gain): 999 into any entry the game writes
         {ZA, "", Why.BAG, "0000A3E4 640F0000 00000008 00000384"},                    // Mega Shards x900: the count alone
         {ZA, "7222E13ECF6ADB32", Why.BAG, "0000A3BC 64000000 00000008 000003E7"},    // 999 MEGA SHARDS: the count alone
         {ZA, "7222E13ECF6ADB32", Why.AUTHOR, "00152794 14B9D2B0"},                   // All items 900 + Key Items
