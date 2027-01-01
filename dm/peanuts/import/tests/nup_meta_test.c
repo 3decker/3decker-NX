@@ -9,8 +9,10 @@
 //   a NACP whose only title is French, without a display version, beside an "icon" that is no image: the French title, no icon, no version
 //   an update without its base: the first package carries the application's records
 //   a base and its update by default (no nximport_set_keep_base): the base package is left out, the update is standalone and carries the application's records
+//   the same on storage that refuses to cut a file (3DECKER-NX, report 7829): the .nup is made, verifies and ends with its blocks; any other error stops it
 //   a base, its update and 100 add-ons (102 inputs, more than the 64 the writer once took, #570): every add-on is a package of the .nup, which verifies
 #define _GNU_SOURCE
+#include <errno.h>
 #include <ftw.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -22,6 +24,7 @@
 #include "nx_internal.h"
 #include "nsp_fixture.h"
 
+void nx_test_cut_refused(int err, int times);   // 3DECKER-NX: nximport.c, NX_TEST_HOOKS
 static int fails, checks;
 #define CHECK(c, ...) do { checks++; if (!(c)) { fails++; printf("  FAIL "); } else printf("  ok   "); printf(__VA_ARGS__); printf("\n"); } while (0)
 
@@ -195,6 +198,28 @@ int main(int argc, char **argv) {
     { size_t len; uint8_t *b = extract(nup, "update/131072/romfs/b.txt", dir, &len);
       CHECK(b && len == 5 && !memcmp(b, "hello", 5), "a file of the update's RomFS reads"); free(b); }
     free(v.b);
+
+    // ---- 3DECKER-NX: storage that refuses to cut a file. The update is the base's twin, so the last file is written twice and its second copy stays behind the last extent
+    printf("a base and its update on storage that refuses to cut a file\n");
+    { char twb[640], twu[640], t2[17]; const uint64_t at = fx_state, T = TID + 0x30000;
+      snprintf(twb, sizeof twb, "%s/twin-base.nsp", dir); snprintf(twu, sizeof twu, "%s/twin-update.nsp", dir); snprintf(t2, sizeof t2, "%016llx", (unsigned long long)T);
+      dump(&k, twb, T, T, 0, 0, NULL); fx_state = at; dump(&k, twu, T + 0x800, T, 1, 0x10000, NULL);
+      const char *in[2] = { twb, twu }; char cut[700]; View w; snprintf(cut, sizeof cut, "%s/twin-cut.nup", dir); snprintf(nup, sizeof nup, "%s/twin-uncut.nup", dir);
+      nximport_set_keep_base(1);
+      CHECK(!nximport_write_nup(cut, in, 2, t2, NULL, NULL), "the .nup is made where the storage cuts (%s)", nximport_last_error());
+      nx_test_cut_refused(EPERM, -1); int bad = nximport_write_nup(nup, in, 2, t2, NULL, NULL); nx_test_cut_refused(0, 0);
+      CHECK(!bad, "and where it does not (%s)", nximport_last_error());
+      CHECK(!nximport_verify_nup(nup, NULL, NULL), "it verifies (%s)", nximport_last_error());
+      CHECK(!view(cut, &w) && !view(nup, &v) && v.fsize == v.n && v.npk == w.npk && v.ext_end == w.ext_end && v.n > w.n, "the same packages and extents, and its own size in the superblock (%zu bytes, %zu when cut)", v.n, w.n);
+      uint64_t hi = 0; for (uint32_t i = 0; i < v.npk; i++) { Pkg p = pkg(&v, i); if (p.moff + p.msize > hi) hi = p.moff + p.msize; }
+      CHECK(hi == v.fsize, "the file ends with the meta blocks");
+      size_t len; uint8_t *b = extract(nup, "base/romfs/data/a.bin", dir, &len); CHECK(b && len == 3000, "a file of the base reads"); free(b); free(v.b);
+      static const int other[] = { EIO, ENOSPC, EROFS, EINVAL };   // not a refusal: the import stops, at the cut inside the blob and not only at the last one
+      for (size_t i = 0; i < sizeof other / sizeof *other; i++) for (int times = -1; times <= 1; times += 2) {
+          nx_test_cut_refused(other[i], times); int r = nximport_write_nup(nup, in, 2, t2, NULL, NULL); nx_test_cut_refused(0, 0);
+          CHECK(r && strstr(nximport_last_error(), "truncate failed"), "a cut that fails otherwise stops the import, %s: %s (%s)", times < 0 ? "every cut" : "the first cut", strerror(other[i]), nximport_last_error()); }
+      nx_test_cut_refused(EINTR, 3); int r = nximport_write_nup(nup, in, 2, t2, NULL, NULL); nx_test_cut_refused(0, 0); nximport_set_keep_base(0);
+      CHECK(!r && !view(nup, &v) && v.n == w.n, "an interrupted cut is asked again (%s)", nximport_last_error()); free(v.b); free(w.b); }
 
     // ---- many add-ons: more inputs and packages than the writer's old fixed arrays held (#570)
     printf("a base, its update and 100 add-ons\n");

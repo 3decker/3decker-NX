@@ -5661,6 +5661,26 @@
    "area": "gráficos"
   },
   {
+   "id": "2.1.6-copia-se-detiene-al-final",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En algunos equipos, preparar un juego se detenía casi al final de copiar sus archivos, porque el almacenamiento no deja recortar un archivo, y al reintentar volvía a pasar. Ahora la app sigue adelante sin ese recorte. Si te pasaba, toca Reintentar. No lo hemos probado en un teléfono.",
+    "pt": "Em alguns aparelhos, preparar um jogo parava quase no fim da cópia dos arquivos, porque o armazenamento não deixa cortar um arquivo, e ao tentar de novo acontecia outra vez. Agora o app continua sem esse corte. Se acontecia com você, toque em Tentar de novo. Ainda não testamos em um celular.",
+    "en": "On some devices, preparing a game stopped almost at the end of copying its files, because the storage does not let a file be cut shorter, and it happened again on every try. The app now goes on without that cut. If it happened to you, tap Retry. Not tested on a phone."
+   },
+   "area": "app",
+   "reports": [
+    7829
+   ]
+  },
+  {
    "id": "2.1.6-aviso-antes-de-preparar",
    "version": "2.1.6",
    "date": "-",

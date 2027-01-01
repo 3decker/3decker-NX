@@ -408,6 +408,24 @@ static int write_all(int fd, const void *p, size_t n, uint64_t off) {
     const uint8_t *b = p; while (n) { ssize_t w = pwrite(fd, b, n, (off_t)off); if (w < 0) { if (errno == EINTR) continue; nx_err("write failed: %s", strerror(errno)); return -1; } b += w; n -= (size_t)w; off += (uint64_t)w; } return 0;
 }
 
+// 3DECKER-NX: the .nup cut at `at`, where what is not kept begins. Some phones' storage refuses to cut a file it writes without a complaint (report 7829: "Operation not permitted", after
+// the whole game was in). Nothing needs the cut: the next write goes over those bytes, and what is left behind the last one stays inside the file, which then ends later (write_nup).
+// Only a refusal is passed over; any other error stops the import (EINVAL too: no storage was seen to answer a cut with it). Gives where the file ends, 0: failed
+#ifdef NX_TEST_HOOKS
+static int t_cut_errno, t_cut_times;   // the next `times` cuts fail with this errno (times < 0: all)
+void nx_test_cut_refused(int err, int times) { t_cut_errno = err; t_cut_times = err ? times : 0; }
+#define CUT(fd, at) (t_cut_times && (t_cut_times < 0 || t_cut_times--) ? (errno = t_cut_errno, -1) : ftruncate(fd, at))
+#else
+#define CUT(fd, at) ftruncate(fd, at)
+#endif
+static uint64_t cut_at(int fd, uint64_t at) {
+    struct stat st; int r, e; do r = CUT(fd, (off_t)at); while (r && errno == EINTR);
+    if (!r) return at;
+    e = errno; int refused = e == EPERM || e == EACCES || e == ENOTSUP || e == EOPNOTSUPP || e == ENOSYS;
+    if (!refused || fstat(fd, &st) || (uint64_t)st.st_size < at) { nx_err("truncate failed: %s", strerror(e)); return 0; }
+    return (uint64_t)st.st_size;
+}
+
 static void report(Job *j, const char *step) { if (j->progress) { j->cur_step = step; j->progress(j->user, step, j->done, j->total); } }   // once per MiB
 static void advance(Job *j, const char *step, uint64_t n) { while (n) { uint64_t k = n > NX_CHUNK ? NX_CHUNK : n; j->done += (long long)k; n -= k; report(j, step); } }
 
@@ -574,7 +592,7 @@ static int write_blob(Job *j, int fd, uint64_t *pos, const char **steps) {
             if (nx_behind(&behind, start + g->off + g->len, f->nca->fd)) { nx_err("write failed: %s", strerror(errno)); goto out; }   // 3DECKER-NX
             if (g->last) {
                 NxNode *same = sha_lookup(j, f);
-                if (same) { f->ext_off = same->ext_off; f->ext_stored = same->ext_stored; f->codec = same->codec; f->shared = 1; if (ftruncate(fd, (off_t)start)) { nx_err("truncate failed: %s", strerror(errno)); goto out; } }
+                if (same) { f->ext_off = same->ext_off; f->ext_stored = same->ext_stored; f->codec = same->codec; f->shared = 1; if (!cut_at(fd, start)) goto out; }   // 3DECKER-NX: cut_at
                 else { f->ext_off = start; *pos = (start + f->size + 15) & ~15ull; sha_insert(j, f); }
             }
         }
@@ -624,7 +642,7 @@ static int write_nup(Job *j, const char *out) {
     if (write_blob(j, fd, &pos, steps)) goto out;
     if (atomic_load(&nx_stop)) NX_FAIL("the import was stopped");   // a Stop while the last files went in: the .nup is not finished
     uint64_t end = blob; for (uint32_t i = 0; i < j->nf; i++) if (j->files[i]->size && j->files[i]->ext_off + j->files[i]->ext_stored > end) end = j->files[i]->ext_off + j->files[i]->ext_stored;
-    if (ftruncate(fd, (off_t)end)) NX_FAIL("truncate failed: %s", strerror(errno));
+    if (!(end = cut_at(fd, end))) goto out;   // 3DECKER-NX: later than the last extent where the storage does not cut
     for (int p = 0; p < j->npk; p++) {   // the meta blocks, one after the other behind the last extent (where the nup packer puts them); the file ends with them
         Pkg *k = &j->pk[p]; if (!k->meta_n) continue;
         if (write_all(fd, k->meta, k->meta_n, end)) goto out;
