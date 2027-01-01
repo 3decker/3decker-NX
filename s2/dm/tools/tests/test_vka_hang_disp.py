@@ -145,6 +145,7 @@ class HangDispatches(unittest.TestCase):
 
     def test_games(self):
         self.assertIn("the last the GPU began", self.report("0x0400DD301A686001ull", 2))
+        self.assertIn("the last the GPU began", self.report("0x0400341027E14000ull", 2))
         self.assertEqual(self.report("0x0100000000010000ull", 2), "off\n", "every other game: off, as before")
 
     def test_listed_after_the_queue_shaders(self):

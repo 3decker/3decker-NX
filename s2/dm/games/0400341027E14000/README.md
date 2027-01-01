@@ -73,3 +73,12 @@ One phone (Adreno 735, 12 GB). First an `nn::diag` abort on the 62 GiB reservati
 ## Preparing stops at one stream (3decker-NX)
 
 Reports #1660 (1.8.3) and #2948 (1.9.1), the same phone: Prepare stops in the split with `decoder request 6336 (2589 → 263071 bytes) timed out`, the same request both times, after 6,335 good answers. The game's own Oodle never comes back from that stream, so Retry cannot help; why is not known (no copy of the game here). Since then the ooz decoder in the app reads a stream the game's decoder does not answer or ends on, and the split goes on with a new game decoder (`shader_split.py` `second_decoder`, at most 24 streams); split.log says each. What it decodes is checked as the game's is. Not run with this game.
+
+## The GPU hang in the opening (3decker-NX, cause not known)
+
+Reports #7936, #7940 and #8019 (one phone model, Adreno 825, Turnip v27 R4, app 2.1.4): the device is lost when the opening cutscene lands on the planet, at frames 5308, 5050 and 5064. asterwake's public issue 154 has the same thing on an Adreno 840 with another Turnip (frames 4987, 4996 and 5372), so it is neither one phone nor one driver.
+
+- **What the logs say:** the submission that does not end is the frame's main graphics one each time: 242 to 249 draws, handed over in two parts. In asterwake's log, which goes on after a hang, submissions 11240, 11244, 11248 and 11256 hang, which is that same one in the frames that follow (11252 is not reported). So it looks like the scene's work does it again and again, not a rare race. No log names the pass or the dispatch.
+- **Different settings changed nothing:** the three reports have different ones.
+- **What may matter, not proven:** until 2.1.5 most of its compute shaders were refused and their dispatches skipped (Compute shaders refused, above), so later work can read buffers nothing filled. No log from a copy prepared with them exists yet.
+- **What is needed:** a report from 2.1.5 or later, prepared again with the new shaders, with **Note where the graphics stop** on (`DM_VK_CRUMBS=2`; on by default in this game until the cause is fixed, and the player can turn it off: it costs two barriers a dispatch and pass). The engine then names the last pass or dispatch the GPU began, and keeps the dispatches that got no memory for a buffer (`DM_VK_HANG_DISP`, on with few lines in this game).

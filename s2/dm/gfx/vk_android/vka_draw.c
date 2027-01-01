@@ -2119,14 +2119,15 @@ static void ssbo_miss(uint64_t key, int st, const vka_res *r) {
 // 3DECKER-NX: on without the switch in Resident Evil Requiem (reports #3047, #3238, #3244, #3264: the device is lost and nothing names the dispatch), with few lines, so a player's report
 // (about 50 KB) still holds the rest: the dispatches that got no memory for a buffer and those with limited loops (vka_guard_on), HD_FEW of them; and always the dispatch the breadcrumbs
 // say the GPU was in (HD_NEAR before it too), with every buffer and, for an indirect one, the group counts memory holds. Report #3760 stopped in 0d9d7953d2910767, which had every
-// buffer and no limit, so the list left it out. LOLLIPOP CHAINSAW too (#3905, #3004: the device lost in one graphics submission of 2,400 and 2,900 draws, nothing else named)
+// buffer and no limit, so the list left it out. LOLLIPOP CHAINSAW too (#3905, #3004: the device lost in one graphics submission of 2,400 and 2,900 draws, nothing else named).
+// Stellar Blade too (#7936, #7940, #8019: lost in the same scene each time, in a graphics submission of about 245 draws)
 enum { HD_N = 4096, HD_MISS = 6, HD_BUF = 24, HD_FEW = 40, HD_NEAR = 2 };
 typedef struct { uint64_t fence, key, ind; uint32_t draws, part, crumb; int x, y, z; uint8_t nmiss, nbuf, raw; struct { uint64_t addr, size; uint16_t binding; uint8_t what, why, rw; } m[HD_MISS];
                  struct { uint64_t addr, size, range; uint16_t binding; uint8_t rw; } b[HD_BUF]; } hd_rec;
 static hd_rec *g_hd, g_hdc; static uint32_t g_hd_n; static int g_hd_lv = -1, g_hd_few;
 uint32_t vka_rp_part(void);
 static int hd_on(void) {
-    if (g_hd_lv < 0) { g_hd_few = ((uint64_t)DM_GAME_PROGRAM_ID == 0x0400A58024718000ull || (uint64_t)DM_GAME_PROGRAM_ID == 0x0400DD301A686001ull) && !getenv("DM_VK_HANG_DISP"); int lv = VKA_ENV("DM_VK_HANG_DISP", g_hd_few); if (lv > 0 && !(g_hd = calloc(HD_N, sizeof *g_hd))) lv = 0; g_hd_lv = lv > 0 ? lv : 0;
+    if (g_hd_lv < 0) { g_hd_few = ((uint64_t)DM_GAME_PROGRAM_ID == 0x0400A58024718000ull || (uint64_t)DM_GAME_PROGRAM_ID == 0x0400DD301A686001ull || (uint64_t)DM_GAME_PROGRAM_ID == 0x0400341027E14000ull) && !getenv("DM_VK_HANG_DISP"); int lv = VKA_ENV("DM_VK_HANG_DISP", g_hd_few); if (lv > 0 && !(g_hd = calloc(HD_N, sizeof *g_hd))) lv = 0; g_hd_lv = lv > 0 ? lv : 0;
                        if (g_hd_lv) VLOG("DM_VK_HANG_DISP=%d: the last %d dispatches and groups of draws are kept for a GPU hang's report", g_hd_lv, HD_N); }
     return g_hd_lv;
 }
