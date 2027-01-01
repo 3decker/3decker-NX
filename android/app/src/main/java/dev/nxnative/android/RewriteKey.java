@@ -328,7 +328,7 @@ final class RewriteKey {
     }
 
     /** Raised when RewriteKey's formula changes: a kept key of the earlier formula is then never read (KeyCache) */
-    static final String FORMULA = "rewrite keys 3";
+    static final String FORMULA = "rewrite keys 4";
 
     /**
      * What {@link #keys} reads, as one SHA-256 (KeyCache's stamp): the formula, the REWRITER files and their earlier equivalents, the module's name, the
