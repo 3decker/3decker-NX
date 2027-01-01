@@ -1,0 +1,35 @@
+diff --git a/src/freedreno/ir3/ir3_compiler.c b/src/freedreno/ir3/ir3_compiler.c
+index 2db51f8c..22a5f02b 100644
+--- a/src/freedreno/ir3/ir3_compiler.c
++++ b/src/freedreno/ir3/ir3_compiler.c
+@@ -38,2 +38,3 @@ static const struct debug_named_value shader_debug_options[] = {
+    {"unroll2",    IR3_DBG_UNROLL2,    "Unroll counted loops with an even trip count by two, flattening their simple ifs"},
++   {"unroll4",    IR3_DBG_UNROLL4,    "Unroll counted loops whose trip count is a multiple of four by four, flattening their simple ifs"},
+    {"expandrpt",  IR3_DBG_EXPANDRPT,  "Expand rptN instructions"},
+diff --git a/src/freedreno/ir3/ir3_compiler.h b/src/freedreno/ir3/ir3_compiler.h
+index d25c025c..0165dc21 100644
+--- a/src/freedreno/ir3/ir3_compiler.h
++++ b/src/freedreno/ir3/ir3_compiler.h
+@@ -328,2 +328,3 @@ enum ir3_shader_debug {
+    IR3_DBG_UNROLL2 = BITFIELD_BIT(27),
++   IR3_DBG_UNROLL4 = BITFIELD_BIT(28),
+ 
+diff --git a/src/freedreno/ir3/ir3_context.c b/src/freedreno/ir3/ir3_context.c
+index c6c26ab4..44b90be4 100644
+--- a/src/freedreno/ir3/ir3_context.c
++++ b/src/freedreno/ir3/ir3_context.c
+@@ -108,2 +108,5 @@ ir3_context_init(struct ir3_compiler *compiler, struct ir3_shader *shader,
+ 
++   /* Before unroll2: a loop is unrolled once, by the first factor that fits. */
++   if (ir3_shader_debug & IR3_DBG_UNROLL4)
++      NIR_PASS(_, ctx->s, ir3_nir_opt_unroll, 4);
+    if (ir3_shader_debug & IR3_DBG_UNROLL2)
+diff --git a/src/freedreno/vulkan/tu_shader.cc b/src/freedreno/vulkan/tu_shader.cc
+index 8d6bc3d5..20912f0a 100644
+--- a/src/freedreno/vulkan/tu_shader.cc
++++ b/src/freedreno/vulkan/tu_shader.cc
+@@ -1090,3 +1090,3 @@ lower_tex_impl(nir_builder *b, nir_tex_instr *tex, struct tu_device *dev,
+    if (!descriptor_valid ||
+-       (!sampler_valid && (ir3_shader_debug & IR3_DBG_UNROLL2)))
++       (!sampler_valid && (ir3_shader_debug & (IR3_DBG_UNROLL2 | IR3_DBG_UNROLL4))))
+       tex->can_speculate = false;
