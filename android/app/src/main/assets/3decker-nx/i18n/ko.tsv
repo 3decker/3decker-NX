@@ -7992,3 +7992,300 @@ Items you already have are usually fine. One you do not have yet, as when you vi
 No backup was made. Use Back up saves on the game's Saves tab.	백업하지 못했어요. 게임의 세이브 탭에서 세이브 백업을(를) 사용하세요.
 The other saves are in {}	다른 저장 데이터는 {}에 있습니다
 No room on the phone for:\n{}\n\nThe other saves are in {}	휴대폰에 공간이 부족해 백업하지 못함:\n{}\n\n다른 저장 데이터는 {}에 있습니다
+{} (automatic, before a restore)	{} (자동, 복원 전)
+{} (automatic, before the first start of a new build)	{} (자동, 새 준비의 첫 실행 전)
+{} files, {}	파일 {}개, {}
+{} files, {} (with the device save)	파일 {}개, {} (기기 세이브 포함)
+{} file, {}	파일 {}개, {}
+{} file, {}, last saved {}	파일 {}개, {}, 마지막 저장: {}
+{} files, {}, last saved {}	파일 {}개, {}, 마지막 저장: {}
+from {}	위치: {}
+{}'s save	{}의 세이브
+User {}…	사용자 {}…
+{} (before a restore)	{} (복원 전)
+{} (newest)	{} (가장 최근)
+{} (before a restore) (newest)	{} (복원 전) (가장 최근)
+{}'s current save	{}의 현재 세이브
+Removed user {}	삭제된 사용자 {}
+{}: a backup or restore of it is working	{}: 백업이나 복원이 진행 중이에요
+{}: it is running	{}: 실행 중이에요
+{}: only the emulator's device save, or an empty folder	{}: 에뮬레이터의 기기 세이브만 있거나 빈 폴더예요
+{}: its Saves tab shows a removed user's save	{}: 세이브 탭에 삭제된 사용자의 세이브가 표시되고 있어요
+{}  ·  current	{}  ·  현재
+{} users · games start with {}	사용자 {}명 · 게임 시작 사용자: {}
+Exporting {}'s pack…	{}의 팩을 내보내는 중…
+Importing {}'s pack…	{}의 팩을 가져오는 중…
+{} (recommended)	{} (권장)
+{} (default)	{} (기본값)
+Game default ({})	게임 기본값 ({})
+{} axes	축 {}개
+{}'s room	{}의 방
+Couldn't reach {}'s room	{}의 방에 연결할 수 없어요
+{}, on this Wi-Fi	{}, 이 Wi-Fi에서
+{} rooms nearby	근처에 방 {}개
+1 room nearby: {}'s room	근처에 방 1개: {}의 방
+{}'s room needs a newer 3decker-NX	{}의 방에는 더 새로운 3decker-NX가 필요해요
+{}'s room runs an older 3decker-NX	{}의 방은 이전 버전의 3decker-NX를 써요
+{} is not in your games	내 게임에 없음: {}
+{}'s room plays a game you don't have	{}의 방에서는 나에게 없는 게임을 하고 있어요
+{}'s room plays version {}	{}의 방 게임 버전: {}
+{}'s room plays another version	{}의 방은 다른 버전을 플레이해요
+{}'s room has other mods on	{}의 방에는 다른 MOD가 켜져 있어요
+{}'s room is full	{}의 방이 가득 찼어요
+Build {} first	먼저 준비할 게임: {}
+{} isn't connected yet	아직 연결되지 않음: {}
+{}'s flag beside your name	이름 옆에 {} 국기
+Version {}, downloading, {}	버전 {}, 다운로드 중, {}
+Version {}, paused at {}	버전 {}, 일시정지됨: {}
+Version {} is downloaded and ready to install	버전 {} 다운로드가 끝나 설치할 수 있어요
+Version {} is being installed	버전 {} 설치 중이에요
+{} versions	버전 {}개
+{}, ready	{}, 준비됨
+{} games build with one	게임 {}개가 이것으로 준비돼요
+{} games have one	게임 {}개에 있어요
+{}, tested	{}, 테스트됨
+{} tested mods	테스트된 MOD {}개
+{}. What's new	{}. 새로운 기능
+{}, needs a newer version of 3decker-NX	{}, 더 새로운 버전의 3decker-NX가 필요해요
+{} game options of its own	이 게임만의 옵션 {}개
+{} Miis, shared by every user	Mii {}개, 모든 사용자가 함께 써요
+{} across {} games	{}, 게임 {}개
+{} across {} game	{}, 게임 {}개
+{}: {} this time	{}: 이번에 {}
+{}: {} this time, {} in all	{}: 이번에 {}, 총 {}
+{} fit this game	이 게임에 맞는 것 {}개
+{} of yours fit	내 것 중 {}개가 맞아요
+{} is on the stand	받침대 위: {}
+{}, made for {}	{}, 대상: {}
+{} images	이미지 {}개
+1 game builds with one	게임 1개가 이것으로 준비돼요
+1 game has one	게임 1개에 있어요
+A game option of its own	이 게임만의 옵션 1개
+1 Mii, shared by every user	Mii 1개, 모든 사용자가 함께 써요
+1 room nearby	근처에 방 1개
+Save\n{} file, {}	세이브\n파일 {}개, {}
+Save\n{} files, {}	세이브\n파일 {}개, {}
+Save\n{} file, {}, last saved {}	세이브\n파일 {}개, {}, 마지막 저장: {}
+Save\n{} files, {}, last saved {}	세이브\n파일 {}개, {}, 마지막 저장: {}
+Restore {}'s save of {} from	{}의 {} 세이브를 복원할 백업:
+{} (3D view follows it; HUD and menus keep their 16:9 layout)	{}(3D 화면은 이 비율을 따르고, HUD와 메뉴는 16:9 배치를 유지해요)
+{} (native: cameras and menus laid out for {})	{}(네이티브: 카메라와 메뉴가 {}에 맞춰져 있어요)
+{}, this screen shows up to {} fps	{}, 이 화면은 최대 {} fps까지 표시해요
+{} (experimental), this screen shows up to {} fps	{}(실험적), 이 화면은 최대 {} fps까지 표시해요
+{}, unavailable for this game	{}, 이 게임에서는 쓸 수 없어요
+{} (experimental), unavailable for this game	{}(실험적), 이 게임에서는 쓸 수 없어요
+{} fps (experimental)	{} fps(실험적)
+The base game, {}	기본 게임, {}
+{}, with the game	{}, 게임과 함께 있음
+{}  (the app's gpu_drivers folder)	{}  (앱의 gpu_drivers 폴더)
+{} (the game's own)	{}(게임 자체 설정)
+the game's own	게임 자체 설정
+the game's own dynamic resolution	게임 자체 동적 해상도
+about {}x{}	약 {}x{}
+dynamic, at least {}	동적, 최소 {}
+window {} · 3D {}	창 {} · 3D {}
+window {} · 3D about {}	창 {} · 3D 약 {}
+window {} · 3D dynamic, at least {}	창 {} · 3D 동적, 최소 {}
+window {} · 3D dynamic, at least about {}	창 {} · 3D 동적, 최소 약 {}
+{}  ·  games start with this user	{}  ·  게임을 이 사용자로 시작해요
+Changes {} places in the game's code. Off puts the original code back.	게임 코드의 {}곳을 바꿔요. 끄면 원래 코드로 되돌려요.
+Changes 1 place in the game's code. Off puts the original code back.	게임 코드의 1곳을 바꿔요. 끄면 원래 코드로 되돌려요.
+While you hold {}, it changes {} places in the game's code. Let go and the original code is back.	{}을(를) 누르고 있는 동안 게임 코드의 {}곳을 바꿔요. 놓으면 원래 코드로 돌아와요.
+While you hold {} or {}, it changes {} places in the game's code. Let go and the original code is back.	{} 또는 {}을(를) 누르고 있는 동안 게임 코드의 {}곳을 바꿔요. 놓으면 원래 코드로 돌아와요.
+While you hold {}, it changes 1 place in the game's code. Let go and the original code is back.	{}을(를) 누르고 있는 동안 게임 코드의 1곳을 바꿔요. 놓으면 원래 코드로 돌아와요.
+While you hold {} or {}, it changes 1 place in the game's code. Let go and the original code is back.	{} 또는 {}을(를) 누르고 있는 동안 게임 코드의 1곳을 바꿔요. 놓으면 원래 코드로 돌아와요.
+Changes the game's data. No code is changed.	게임 데이터를 바꿔요. 코드는 바뀌지 않아요.
+While you hold {}, it changes the game's data. No code is changed.	{}을(를) 누르고 있는 동안 게임 데이터를 바꿔요. 코드는 바뀌지 않아요.
+While you hold {} or {}, it changes the game's data. No code is changed.	{} 또는 {}을(를) 누르고 있는 동안 게임 데이터를 바꿔요. 코드는 바뀌지 않아요.
+Writes one number into the game's data: {}. No code is changed.	게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
+While you hold {}, it writes one number into the game's data: {}. No code is changed.	{}을(를) 누르고 있는 동안 게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
+While you hold {} or {}, it writes one number into the game's data: {}. No code is changed.	{} 또는 {}을(를) 누르고 있는 동안 게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
+Changes the game's data through a chain of pointers. No code is changed.	포인터 체인을 거쳐 게임 데이터를 바꿔요. 코드는 바뀌지 않아요.
+While you hold {}, it changes the game's data through a chain of pointers. No code is changed.	{}을(를) 누르고 있는 동안 포인터 체인을 거쳐 게임 데이터를 바꿔요. 코드는 바뀌지 않아요.
+While you hold {} or {}, it changes the game's data through a chain of pointers. No code is changed.	{} 또는 {}을(를) 누르고 있는 동안 포인터 체인을 거쳐 게임 데이터를 바꿔요. 코드는 바뀌지 않아요.
+Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	포인터 체인으로 찾은 게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
+While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	{}을(를) 누르고 있는 동안 포인터 체인으로 찾은 게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
+While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	{} 또는 {}을(를) 누르고 있는 동안 포인터 체인으로 찾은 게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
+From {}	출처: {}
+From {}. In {}.	출처: {}. 위치: {}.
+From {}, your zip	출처: {}, 내 zip
+From {}, your zip.	출처: {}, 내 zip.
+From {}, your zip. In {}.	출처: {}, 내 zip. 위치: {}.
+From {}, your folder	출처: {}, 내 폴더
+From {}, your folder.	출처: {}, 내 폴더.
+From {}, your folder. In {}.	출처: {}, 내 폴더. 위치: {}.
+From {}, your file	출처: {}, 내 파일
+From {}, your file.	출처: {}, 내 파일.
+From {}, your file. In {}.	출처: {}, 내 파일. 위치: {}.
+This layout cannot be used: {}.	이 배치는 쓸 수 없어요: {}.
+its screens are not a list of screens	화면 항목이 화면 목록이 아니에요
+a screen has no size ({})	크기가 없는 화면이 있어요 ({})
+screen {} has no controls	{} 화면에 컨트롤이 없어요
+a colour is not a colour ({})	올바르지 않은 색이 있어요 ({})
+a colour is for a control it does not have ({})	없는 컨트롤에 색이 지정돼 있어요 ({})
+the opacity is outside 10 to 100 %	불투명도가 10~100 % 범위를 벗어나요
+the overall size is outside 60 to 150 %	전체 크기가 60~150 % 범위를 벗어나요
+button {} presses a button the Switch does not have ({})	{} 버튼이 Switch에 없는 버튼을 눌러요 ({})
+button {}'s macro does not have 1 to {} steps	{} 버튼의 매크로가 1~{}단계가 아니에요
+button {}'s macro has a step that presses nothing	{} 버튼의 매크로에 아무것도 누르지 않는 단계가 있어요
+button {}'s macro holds a step outside {} to {} ms	{} 버튼의 매크로에 누르는 시간이 {}~{} ms를 벗어난 단계가 있어요
+button {}'s macro has a pause outside 0 to {} ms	{} 버튼의 매크로에 0~{} ms를 벗어난 멈춤이 있어요
+screen {} has something that is not a control	{} 화면에 컨트롤이 아닌 것이 있어요
+it has a control this version does not know ({})	이 버전이 모르는 컨트롤이 있어요 ({})
+control {} is there twice on one screen	{} 컨트롤이 한 화면에 두 번 있어요
+control {} is of the wrong kind	{} 컨트롤의 종류가 잘못됐어요
+control {} is placed outside the screen	{} 컨트롤이 화면 밖에 있어요
+control {} has a size outside 0.5 to 4.0	{} 컨트롤의 크기가 0.5~4.0 범위를 벗어나요
+control {} is neither shown nor hidden	{} 컨트롤의 표시 여부가 정해져 있지 않아요
+button {} presses nothing	{} 버튼이 아무것도 누르지 않아요
+button {} counts its turbo over a time outside 1 to {} seconds	{} 버튼의 연사 시간이 1~{}초를 벗어나요
+button {} has a turbo outside 0 to {} presses a second	{} 버튼의 연사가 초당 0~{}회를 벗어나요
+button {} neither stays on after a tap nor does not	{} 버튼이 탭한 뒤 눌린 채로 있는지 정해져 있지 않아요
+stick {} has a mode it cannot have ({})	{} 스틱에 쓸 수 없는 모드가 있어요 ({})
+control {} has a colour that is not a colour ({})	{} 컨트롤의 색이 올바르지 않아요 ({})
+control {} has an opacity outside 10 to 100 %	{} 컨트롤의 불투명도가 10~100 % 범위를 벗어나요
+screen {} has more than {} controls	{} 화면에 컨트롤이 {}개보다 많아요
+its picture places are not a list of screens	그림 위치가 화면 목록이 아니에요
+the picture's place on screen {} is not one	{} 화면의 그림 위치가 올바르지 않아요
+the picture's place on screen {} is outside the screen	{} 화면의 그림 위치가 화면 밖이에요
+a picture that fills no control ({})	어느 컨트롤에도 맞지 않는 그림 ({})
+{} pictures that fill no control	어느 컨트롤에도 맞지 않는 그림 {}개
+its other profiles ({})	다른 프로필 ({})
+1 game's own layout (by PlayStation 2 serial)	게임 1개의 전용 배치 (PlayStation 2 시리얼 기준)
+{} games' own layouts (by PlayStation 2 serial)	게임 {}개의 전용 배치 (PlayStation 2 시리얼 기준)
+{} more named layouts of a game ({} are kept)	한 게임의 이름 있는 배치 {}개 더 ({}개는 보관)
+tap to hold on {}	{}의 탭하여 누르고 있기
+rapid fire on {}	{}의 연사
+not removed ({})	삭제하지 않음 ({})
+not removed (a build of the game uses them now, or they cannot be locked): {}	삭제하지 않음 (게임 준비에서 쓰고 있거나 잠글 수 없어요): {}
+not all of {} could be removed: {}	{}을(를) 모두 삭제하지는 못했어요: {}
+not all of {} could be deleted: {}	{}을(를) 모두 삭제하지는 못했어요: {}
+not deleted ({}): {}	삭제하지 않음 ({}): {}
+the empty folder {} stays	빈 폴더 {}은(는) 남아 있어요
+a copy that is being written now	지금 쓰고 있는 복사본
+a copy that is being written now: {}	지금 쓰고 있는 복사본: {}
+cannot resolve {}	{} 경로를 찾을 수 없어요
+an app folder itself	앱 자체의 폴더
+an app folder itself: {}	앱 자체의 폴더: {}
+outside the app's folders	앱 폴더 밖에 있음
+outside the app's folders: {}	앱 폴더 밖에 있음: {}
+a save folder cannot be resolved: {}	세이브 폴더를 찾을 수 없어요: {}
+a save	세이브
+a save: {}	세이브: {}
+holds a save	세이브가 들어 있음
+holds a save: {}	세이브가 들어 있음: {}
+beside a save, named after it	세이브 옆에 있고 이름이 같음
+beside a save, named after it: {}	세이브 옆에 있고 이름이 같음: {}
+the update picked on the game page ({})	게임 페이지에서 고른 업데이트 ({})
+the update the .nup has ({})	.nup에 있는 업데이트 ({})
+an update as new as the one the .nup has ({}; {} is {})	.nup에 있는 것만큼 새로운 업데이트 ({}; {} 버전: {})
+{} of the DLC the .nup has	.nup에 있는 DLC 중 {}개
+{} of the DLC the .nup has ({})	.nup에 있는 DLC 중 {}개 ({})
+the base game ({})	기본 게임 ({})
+update {} ({})	업데이트 {} ({})
+no update	업데이트 없음
+no DLC	DLC 없음
+it is not a build kit	준비 키트가 아니에요
+it is not a build kit of a format this app knows	이 앱이 아는 형식의 준비 키트가 아니에요
+its {} is too large	{} 파일이 너무 커요
+its {} is too large, or it unpacks to more than {} MB	{} 파일이 너무 크거나 압축을 풀면 {} MB를 넘어요
+it unpacks to more than {} MB	압축을 풀면 {} MB를 넘어요
+this app version has no game {}	이 앱 버전에는 {} 게임이 없어요
+this app version has no game {}, and the kit has no index row that adds it	이 앱 버전에는 {} 게임이 없고, 키트에도 추가하는 색인 행이 없어요
+it holds code ({})	코드가 들어 있어요 ({})
+it holds code ({}). An unsigned kit may hold only data: code comes only with an app update	코드가 들어 있어요 ({}). 서명 없는 준비 키트에는 데이터만 있을 수 있어요. 코드는 앱 업데이트로만 제공돼요
+it holds {} twice	{}이(가) 두 번 들어 있어요
+it holds a file of another game ({})	다른 게임의 파일이 들어 있어요 ({})
+it holds a file outside its folder ({})	폴더 밖의 파일이 들어 있어요 ({})
+it holds a file that is not its game's ({})	해당 게임의 것이 아닌 파일이 들어 있어요 ({})
+it holds no game.tsv of {}	{}의 game.tsv가 없어요
+its game.tsv has a row that is not a key and its values (line {})	game.tsv에 키와 값이 아닌 행이 있어요 ({}번째 줄)
+its game.tsv is of another game ({})	game.tsv가 다른 게임의 것이에요 ({})
+its index row is of another game ({})	색인 행이 다른 게임의 것이에요 ({})
+it cannot add {}: {}	{}을(를) 추가할 수 없어요: {}
+this app cannot read its index row	이 앱이 색인 행을 읽을 수 없어요
+its build kit index row is of another app build ({} columns, this app's rows have {})	색인 행이 다른 앱 버전의 것이에요 (열 {}개, 이 앱은 {}개)
+its profile has code (patches.py), which comes only with an app update, never with a build kit	프로필에 코드(patches.py)가 있어요. 코드는 키트가 아니라 앱 업데이트로만 제공돼요
+its index row has {} rows, which write into the game's code: only a signed kit may bring them	색인 행에 게임 코드에 쓰는 {} 행이 있어요. 서명된 키트만 가져올 수 있어요
+its index row has an option with code words (option_patch {}): only a signed kit may bring them	색인 행에 코드가 든 옵션(option_patch {})이 있어요. 서명된 키트만 가져올 수 있어요
+it lacks the app's patches.tsv	앱의 patches.tsv가 없어요
+its {} is not the app's own	{} 파일이 앱의 것과 달라요
+it adds {}	{}을(를) 추가해요
+it comes from an unsigned build kit, and Allow unsigned build kits is off (Settings › App › Build kits)	서명 없는 준비 키트의 게임인데, '서명 없는 준비 키트 허용'이 꺼져 있어요 (설정 › 앱 › 준비 키트)
+its unsigned build kit cannot add it: {}	서명 없는 준비 키트로 추가할 수 없어요: {}
+it is not a mod kit	MOD 키트가 아니에요
+it is not a zip this app reads	이 앱이 읽을 수 있는 zip이 아니에요
+it holds more than its recipe ({})	레시피 외의 것이 들어 있어요 ({})
+its kit.tsv is not of {}	kit.tsv가 {}의 것이 아니에요
+Failed while {}	{} 중 실패
+{} percent	{}퍼센트
+{}, tab	{}, 탭
+{}, tab, selected	{}, 탭, 선택됨
+Top screen	위쪽 화면
+This handheld	이 휴대용 기기
+This tablet	이 태블릿
+This foldable	이 폴더블
+the game	게임
+the companion	컴패니언
+Android's own screen	Android 화면
+off while the game is on the TV	게임이 TV에 있는 동안 꺼짐
+the companion beside the game, with a controller	컨트롤러 연결 시 게임 옆의 컴패니언
+what Android sends it	Android가 보내는 화면
+{}. By touch: swipe in from the left edge, or the right edge for the quick menu, or Back	{}. 터치: 왼쪽 가장자리에서 밀거나, 빠른 메뉴는 오른쪽 가장자리에서 밀거나, 뒤로
+{} and {} are one inside the other	{}와(과) {} 중 하나가 다른 하나 안에 있어요
+{} holds files already: nothing is written over	{}에 이미 파일이 있어요. 아무것도 덮어쓰지 않아요
+the save in {} has an unfinished commit or restore: start the game once, which finishes it	{}의 세이브에 끝나지 않은 저장이나 복원이 있어요. 게임을 한 번 실행하면 끝나요
+{} holds another save ({}): nothing is written over	{}에 다른 세이브가 있어요 ({}). 아무것도 덮어쓰지 않아요
+nothing was copied into {}	{}에 아무것도 복사되지 않았어요
+this phone	이 휴대폰
+this handheld	이 휴대용 기기
+this tablet	이 태블릿
+this foldable	이 폴더블
+checking the game files	게임 파일 확인
+converting the game's code	게임 코드 변환
+finding the shaders	셰이더 찾기
+making shaders for this phone	이 휴대폰용 셰이더 만들기
+finishing up	마무리
+finishing graphics setup	그래픽 설정 마무리
+building the game	게임 준비
+importing the game files	게임 파일 가져오기
+Found: {}. These files must stay in their folders until the import is done.	찾음: {}. 가져오기가 끝날 때까지 이 파일들은 제자리에 있어야 해요.
+Left out, as there is no place for them here: {}.	여기에 넣을 자리가 없어 제외됨: {}.
+Left out, as you chose on the game page: {}.	게임 페이지에서 고른 대로 제외됨: {}.
+· the split's kept progress and the translated shaders kept in the app's own storage with the pack inside it	· 앱 자체 저장 공간에 보관한 분할 진행 상황과 변환한 셰이더, 그 안의 팩 포함
+Kept: your dump ({}) and your saves. Saves are never deleted here.	유지: 내 게임 덤프 ({})와 세이브. 세이브는 여기서 절대 삭제하지 않아요.
+Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	유지: 내 게임 덤프 ({})와 세이브 ({}). 세이브는 여기서 절대 삭제하지 않아요.
+Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	유지: 내 게임 덤프 ({}), 세이브, 팩 ({}). 세이브는 여기서 절대 삭제하지 않아요.
+Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	유지: 내 게임 덤프 ({}), 세이브 ({}), 팩 ({}). 세이브는 여기서 절대 삭제하지 않아요.
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	내 게임 파일과 지금 찾은 DLC로 {}의 .nup을 다시 만들고 게임을 다시 준비해요. 백그라운드에서 약 25분 걸려요.
+Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	삭제: 지금 있는 .nup ({}). 새 파일이 완성된 뒤에만 바뀌어요. 가져오기가 실패하거나 중지되면 게임은 그대로 있어요.
+Kept: your saves, mods and settings, and the built game until the new build replaces it.	유지: 세이브, MOD, 설정, 그리고 새 준비가 끝날 때까지 지금 준비된 게임.
+The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	모든 게임의 배치와 색, 설정이 파일의 것으로 바뀌고, 게임 {}개의 전용 배치와 설정도 바뀌어요.
+The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	모든 게임의 배치와 색, 설정이 파일의 것으로 바뀌고, 게임 1개의 전용 배치와 설정도 바뀌어요.
+{}, build kit	{}, 준비 키트
+{} lit	{}개 켜짐
+{} accent, from your picture	{} 강조색, 내 사진에서
+{} accent	{} 강조색
+installed {}	설치됨 {}
+{} update and {} DLC	업데이트 {}개, DLC {}개
+{} updates and {} DLC	업데이트 {}개, DLC {}개
+DLC {} files	DLC {} 파일
+{} (imported {})	{} (가져옴 {})
+the backup of {} in {}	{} 백업 ({})
+the save of {} found in {}	{} 세이브 (찾은 곳: {})
+the folder holds this game's folder ({}) only as the emulator's device save or empty, and no user's save of it: pick the folder named {}, in the emulator's folder of the user who played it	이 게임의 폴더 ({})가 에뮬레이터의 기기 세이브로만 있거나 비어 있고 사용자 세이브가 없어요: 플레이한 사용자의 에뮬레이터 폴더에서 이름이 {}인 폴더를 고르세요
+the folder holds the saves of {} other game and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	폴더에 다른 게임 {}개의 세이브만 있고 이 게임 ({})의 세이브는 없어요: 플레이한 사용자의 에뮬레이터 폴더에서 이름이 {}인 폴더를 고르세요
+the folder holds the saves of {} other games and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	폴더에 다른 게임 {}개의 세이브만 있고 이 게임 ({})의 세이브는 없어요: 플레이한 사용자의 에뮬레이터 폴더에서 이름이 {}인 폴더를 고르세요
+game {} on your list uses it too	목록에 있는 게임 {}도 사용 중
+holds a game or key file ({})	게임 또는 키 파일이 들어 있음 ({})
+{}: kept, because something before it could not be removed	{}: 앞의 항목을 지우지 못해서 유지함
+its build did not finish: {}	준비가 끝나지 않음: {}
+a removed user ({})	삭제된 사용자 ({})
+In {}, open {}	{}에서 {} 열기
+{} needs a newer 3decker-NX	{}: 더 새로운 3decker-NX가 필요해요
+{} runs an older 3decker-NX	{}: 더 오래된 3decker-NX를 사용 중이에요
+{} plays a game you don't have	{}: 내게 없는 게임을 플레이 중이에요
+{} plays version {}	{}: 버전 {} 플레이 중
+{} plays another version	{}: 다른 버전 플레이 중
+{} has other mods on	{}: 다른 모드가 켜져 있어요
+not plugged in with {} % or more	배터리 {} % 이상으로 충전 중이 아님

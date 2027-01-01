@@ -6,6 +6,9 @@ String.format text, a text kept in a field and shown later, and the note of a ga
 covered when a table has it as its own row, as part of a longer row, or through a row with {}. A log line is not read, nor a sentence whose Spanish and
 Portuguese stand next to it in the code only for those two languages: the other five still need their row.
 
+A list the player picks from (Sheet.setItems and the like) is read by the line, with or without a full stop: its labels are often joined from pieces ("2 files, 6.1 MB",
+"(automatic, before a restore)"), also in another method or class. Each line with words in it needs its row, whole, with {} for what changes (choices()).
+
 What is left and is right as it is goes in sentences_not_shown.tsv, one row each: FILE<TAB>SENTENCE<TAB>WHY (SENTENCE * = the whole file).
 
   python3 -I tools/i18n/check_sentences.py          fails when a sentence has no row and no exception, or an exception is not needed any more
@@ -63,7 +66,15 @@ class Rows:
         keys = [holes(k) for k in m]
         self.keys = set(keys)
         self.all = '\0'.join(keys)
+        self.labels = [re.compile('(.+?)'.join(re.escape(b) for b in k.split('{}'))) for k in keys if '{}' in k and LINE_WORD.search(k)]
         self.patterns = [re.compile('.+?'.join(re.escape(b) for b in k.split('{}')), re.S) for k in keys if '{}' in k and len(k.replace('{}', '').strip()) > 14]
+
+    def line(self, s: str) -> bool:
+        """A whole line of a label: a row of its own, a longer row with {}, or its parts each side of a middle dot. "(recommended)" stands after a name, and a {} at the
+        end may hold another line. A {} of a row never stands for English words here: "{}, {} game" is no row for "{}, with the game\""""
+        if s.startswith('('):
+            s = '{} ' + s
+        return any(t in self.keys or any(m and not LINE_WORD.search(' '.join(m.groups())) for m in (p.fullmatch(t) for p in self.labels)) for t in {s, re.sub(r'(?<=\))\{\}$', '', s)}) or ' \u00b7 ' in s and all(self.line(p) for p in s.split(' \u00b7 ') if LINE_WORD.search(p))
 
     def has(self, s: str) -> bool:
         return s in self.keys or s in self.all or any(p.fullmatch(s) or p.fullmatch(s.replace('{}', '7')) for p in self.patterns)
@@ -81,6 +92,89 @@ def texts(src: str):
             yield t.replace(cu.PT, ''), stmt[0][2], cu.PT in t
 
 
+CHOOSERS = re.compile(r'^set(?:SingleChoice|MultiChoice)?Items$')
+LINE_WORD = re.compile(r"(?<![\w./-])(?!(?:fps|bytes)\b)[a-z]{3,}(?![\w./=-])")   # not a unit alone: "60 fps" is the same in the seven languages
+
+
+def _value(toks, i, ends):
+    """The tokens from i up to the first of ends outside every bracket"""
+    depth, out = 0, []
+    for t in toks[i:]:
+        if depth == 0 and t[1] in ends:
+            break
+        depth += (t[1] in '([{') - (t[1] in ')]}') if len(t[1]) == 1 else 0
+        if depth < 0:
+            break
+        out.append(t)
+    return out
+
+
+class Sources:
+    """The app's classes, for a label made elsewhere: what a method returns and what a variable holds"""
+
+    def __init__(self, files: dict[str, str]):
+        self.toks = {name: list(cu.tokens(src)) for name, src in files.items()}
+        self.methods, self.values = {}, {}
+        for name, toks in self.toks.items():
+            method = None
+            for i, (_kind, text, _line) in enumerate(toks[:-2]):
+                if text in ('String', ']') and re.match(r'[A-Za-z_]\w*$', toks[i + 1][1]):   # String name( ... ), String name = ..., String[] name
+                    if toks[i + 2][1] == '(':
+                        method = (name, toks[i + 1][1])
+                    elif text == 'String' and toks[i + 2][1] == '=':
+                        self.values.setdefault((name, toks[i + 1][1]), []).append(_value(toks, i + 3, ';,'))
+                elif text in ('void', 'boolean', 'int', 'long', 'float', 'File', 'class') and toks[i + 2][1] in '({':
+                    method = None
+                elif text == 'return' and method:
+                    self.methods.setdefault(method, []).append(_value(toks, i + 1, ';'))
+
+    def made(self, name, toks, seen):
+        """(file, template) of every text these tokens can be made of, one step into each variable and each method they name"""
+        out = [(name, t, toks[0][2]) for t in cu.templates(toks)] if toks else []
+        for i, (_kind, text, _line) in enumerate(toks):
+            if not re.match(r'[A-Za-z_]\w*$', text):
+                continue
+            if i + 1 < len(toks) and toks[i + 1][1] == '(':
+                owner = toks[i - 2][1] + '.java' if i >= 2 and toks[i - 1][1] == '.' else name
+                key, where = (owner if owner in self.toks else name, text), self.methods   # p.detail(): a class of the same file
+            else:
+                key, where = (name, text), self.values
+            if key in where and (key, where is self.methods) not in seen:
+                seen.add((key, where is self.methods))
+                for v in where[key]:
+                    out += self.made(key[0], v, seen)
+        return out
+
+
+def choices(files: dict[str, str]):
+    """(file, template, line) of the labels of every list the player picks from: the array or list given to setItems, and what its entries are made of"""
+    srcs = Sources(files)
+    for name, toks in srcs.toks.items():
+        lists = {toks[i + 2][1] for i, t in enumerate(toks[:-2]) if CHOOSERS.match(t[1]) and toks[i + 1][1] == '('}
+        seen = set()
+        for i, (_kind, text, _line) in enumerate(toks[:-4]):
+            if text not in lists or not re.match(r'[A-Za-z_]\w*$', text):
+                continue
+            v = []
+            if toks[i + 1][1] == '[':   # labels[i] = ...
+                j = next((j for j in range(i + 2, min(i + 20, len(toks))) if toks[j][1] == ']'), None)
+                v = _value(toks, j + 2, ';') if j and toks[j + 1][1] == '=' else []
+            elif toks[i + 1][1] == '.' and toks[i + 2][1] == 'add' and toks[i + 3][1] == '(':   # labels.add(...)
+                v = _value(toks, i + 4, ')')
+            if v:
+                yield from srcs.made(name, v, seen)
+
+
+def lines(text: str) -> list[str]:
+    """The lines of a label that say something: words, with a part that changes or in brackets; a sentence is sentences()'s"""
+    out = []
+    for q in holes(text).split('\n'):
+        q = q.strip()
+        if ('{}' in q or q.startswith('(')) and q[-1:] not in '.!?' and LINE_WORD.search(q) and not cu.SPANISH.search(q) and not OTHERS.search(q):
+            out.append(q)
+    return out
+
+
 def scan(sources=SOURCES, games: pathlib.Path | None = ROOT / 'dm/games', i18n: pathlib.Path = cu.I18N):
     """{(file name, sentence): (line, [languages with no row])}"""
     tables = {lang: Rows(cu.table(lang, i18n)) for lang in cu.LANGS}
@@ -91,11 +185,18 @@ def scan(sources=SOURCES, games: pathlib.Path | None = ROOT / 'dm/games', i18n: 
             if (name, s) not in found:
                 found[name, s] = (line, [la for la in cu.LANGS if not (given and la == 'es') and la not in OWN_WORDS.get(name, ()) and not tables[la].has(s)])
 
+    files = {}
     for root in sources:
         for path in sorted(root.rglob('*.java')):
             if path.name not in cu.NOT_SHOWN:
-                for text, line, given in texts(path.read_text(encoding='utf-8', errors='replace')):
+                src = path.read_text(encoding='utf-8', errors='replace')
+                files[path.name] = src
+                for text, line, given in texts(src):
                     look(path.name, text, line, given)
+    for name, text, line in choices(files):
+        for q in lines(text.replace(cu.PT, '')):
+            if (name, q) not in found:
+                found[name, q] = (line, [la for la in cu.LANGS if not (cu.PT in text and la == 'es') and la not in OWN_WORDS.get(name, ()) and not tables[la].line(q)])
     for path in sorted(games.glob('*/game.tsv')) if games else ():
         for n, row in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
             cells = row.split('\t')

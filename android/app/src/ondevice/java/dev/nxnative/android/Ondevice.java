@@ -843,7 +843,7 @@ public final class Ondevice {
             m.append("\n\nKept: your dump (" + j.dump() + ") and your saves").append(save != null ? " (" + save + ")" : "")
                     .append(pk == null ? ", and the pack (" + j.pack() + ")" : "").append(". Saves are never deleted here.");
             m.append(pk != null ? "\n\nThe game will not start until it is prepared again (about 30-45 minutes)." : "\n\nA new Prepare starts from the beginning.");
-            Ui.confirmDanger(a, pk != null ? "Delete the prepared pack?" : "Delete working files?", m, "Delete", () -> {
+            Ui.confirmDanger(a, pk != null ? "Delete the prepared pack?" : "Delete working files?", dev.peanuts.ui.Lang.any(a, m.toString()), "Delete", () -> {
                 android.app.AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Deleting…").setCancelable(false).show();
                 new Thread(() -> {
                     for (File g : gone) Job.deleteTree(g);

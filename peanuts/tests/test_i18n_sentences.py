@@ -81,6 +81,12 @@ class Sentences(unittest.TestCase):
         self.assertNotRegex(card, r'Ui\.text\(a, (?:tb\[0\]|rest),')
         self.assertIn('measuredText(t.getText()); if (m != null) t.setText(m);', (MAIN / 'java/dev/peanuts/ui/Rtl.java').read_text(encoding='utf-8'))
 
+    def test_cheat_chip_in_its_width(self):
+        """The cheat rows of the in-game tab are set twice a second: in the app's language at once, or the chip keeps the width of its English word"""
+        tab = (MAIN / 'java/dev/peanuts/mods/ModsTab.java').read_text(encoding='utf-8')
+        self.assertIn('say(b.chip, CheatStatus.chip(', tab)
+        self.assertNotRegex(tab, r'b\.(?:chip|desc)\.setText\((?:CheatStatus|b\.field)')
+
 
 if __name__ == '__main__':
     unittest.main()

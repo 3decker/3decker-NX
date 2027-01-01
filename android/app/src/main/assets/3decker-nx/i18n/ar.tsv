@@ -7989,3 +7989,300 @@ Items you already have are usually fine. One you do not have yet, as when you vi
 No backup was made. Use Back up saves on the game's Saves tab.	لم تُنشأ أي نسخة احتياطية. استخدم نسخ الحفظ احتياطيًا في تبويب الحفظ الخاص باللعبة.
 The other saves are in {}	الحفظات الأخرى في {}
 No room on the phone for:\n{}\n\nThe other saves are in {}	لا توجد مساحة كافية على الهاتف لـ:\n{}\n\nالحفظات الأخرى في {}
+{} (automatic, before a restore)	{} (تلقائية، قبل استعادة)
+{} (automatic, before the first start of a new build)	{} (تلقائية، قبل أول تشغيل لتجهيز جديد)
+{} files, {}	{} ملف، {}
+{} files, {} (with the device save)	{} ملف، {} (مع حفظ الجهاز)
+{} file, {}	{} ملف، {}
+{} file, {}, last saved {}	{} ملف، {}، آخر حفظ: {}
+{} files, {}, last saved {}	{} ملف، {}، آخر حفظ: {}
+from {}	من {}
+{}'s save	حفظ {}
+User {}…	المستخدم {}…
+{} (before a restore)	{} (قبل استعادة)
+{} (newest)	{} (الأحدث)
+{} (before a restore) (newest)	{} (قبل استعادة) (الأحدث)
+{}'s current save	حفظ {} الحالي
+Removed user {}	مستخدم أُزيل {}
+{}: a backup or restore of it is working	{}: يجري نسخه احتياطيًا أو استعادته
+{}: it is running	{}: قيد التشغيل
+{}: only the emulator's device save, or an empty folder	{}: حفظ جهاز المحاكي فقط، أو مجلد فارغ
+{}: its Saves tab shows a removed user's save	{}: يعرض تبويب الحفظ حفظ مستخدم أُزيل
+{}  ·  current	{}  ·  الحالي
+{} users · games start with {}	عدد المستخدمين: {} · تبدأ الألعاب بالمستخدم {}
+Exporting {}'s pack…	جارٍ تصدير حزمة {}…
+Importing {}'s pack…	جارٍ استيراد حزمة {}…
+{} (recommended)	{} (موصى به)
+{} (default)	{} (افتراضي)
+Game default ({})	افتراضي اللعبة ({})
+{} axes	عدد المحاور: {}
+{}'s room	غرفة {}
+Couldn't reach {}'s room	تعذّر الوصول إلى غرفة {}
+{}, on this Wi-Fi	{}، على شبكة Wi-Fi هذه
+{} rooms nearby	غرف قريبة: {}
+1 room nearby: {}'s room	غرفة قريبة واحدة: غرفة {}
+{}'s room needs a newer 3decker-NX	غرفة {} تحتاج إلى إصدار أحدث من 3decker-NX
+{}'s room runs an older 3decker-NX	غرفة {} تستخدم إصدارًا أقدم من 3decker-NX
+{} is not in your games	{} ليست ضمن ألعابك
+{}'s room plays a game you don't have	غرفة {} تلعب لعبة ليست لديك
+{}'s room plays version {}	غرفة {} تلعب الإصدار {}
+{}'s room plays another version	غرفة {} تلعب إصدارًا آخر
+{}'s room has other mods on	غرفة {} تُشغّل تعديلات أخرى
+{}'s room is full	غرفة {} ممتلئة
+Build {} first	جهّز {} أولًا
+{} isn't connected yet	{} غير متصل بعد
+{}'s flag beside your name	علم {} بجانب اسمك
+Version {}, downloading, {}	الإصدار {}، جارٍ التنزيل، {}
+Version {}, paused at {}	الإصدار {}، متوقف مؤقتًا عند {}
+Version {} is downloaded and ready to install	تم تنزيل الإصدار {} وهو جاهز للتثبيت
+Version {} is being installed	يجري تثبيت الإصدار {}
+{} versions	عدد الإصدارات: {}
+{}, ready	{}، جاهز
+{} games build with one	ألعاب تُجهَّز بملف كهذا: {}
+{} games have one	ألعاب لديها حزمة كهذه: {}
+{}, tested	{}، مُختبَر
+{} tested mods	تعديلات مختبَرة: {}
+{}. What's new	{}. ما الجديد
+{}, needs a newer version of 3decker-NX	{}، يحتاج إلى إصدار أحدث من 3decker-NX
+{} game options of its own	خيارات خاصة باللعبة: {}
+{} Miis, shared by every user	عدد شخصيات Mii: {}، مشتركة بين كل المستخدمين
+{} across {} games	{} في {} من الألعاب
+{} across {} game	{} في {} من الألعاب
+{}: {} this time	{}: {} هذه المرة
+{}: {} this time, {} in all	{}: {} هذه المرة، {} إجمالًا
+{} fit this game	المناسب لهذه اللعبة: {}
+{} of yours fit	المناسب مما لديك: {}
+{} is on the stand	{} على الحامل
+{}, made for {}	{}، مصنوع من أجل {}
+{} images	عدد الصور: {}
+1 game builds with one	لعبة واحدة تُجهَّز بملف كهذا
+1 game has one	لعبة واحدة لديها حزمة كهذه
+A game option of its own	خيار خاص باللعبة
+1 Mii, shared by every user	شخصية Mii واحدة، مشتركة بين كل المستخدمين
+1 room nearby	غرفة قريبة واحدة
+Save\n{} file, {}	الحفظ\n{} ملف، {}
+Save\n{} files, {}	الحفظ\n{} ملف، {}
+Save\n{} file, {}, last saved {}	الحفظ\n{} ملف، {}، آخر حفظ: {}
+Save\n{} files, {}, last saved {}	الحفظ\n{} ملف، {}، آخر حفظ: {}
+Restore {}'s save of {} from	استعادة حفظ {} في {} من
+{} (3D view follows it; HUD and menus keep their 16:9 layout)	{} (يتبعها العرض ثلاثي الأبعاد؛ وتحتفظ الواجهة والقوائم بتخطيط 16:9)
+{} (native: cameras and menus laid out for {})	{} (أصلي: الكاميرات والقوائم مهيأة لـ {})
+{}, this screen shows up to {} fps	{}، تعرض هذه الشاشة حتى {} fps
+{} (experimental), this screen shows up to {} fps	{} (تجريبي)، تعرض هذه الشاشة حتى {} fps
+{}, unavailable for this game	{}، غير متاح لهذه اللعبة
+{} (experimental), unavailable for this game	{} (تجريبي)، غير متاح لهذه اللعبة
+{} fps (experimental)	{} fps (تجريبي)
+The base game, {}	اللعبة الأساسية، {}
+{}, with the game	{}، مع اللعبة
+{}  (the app's gpu_drivers folder)	{}  (مجلد gpu_drivers الخاص بالتطبيق)
+{} (the game's own)	{} (الخاصة باللعبة)
+the game's own	الخاصة باللعبة
+the game's own dynamic resolution	دقة اللعبة الديناميكية
+about {}x{}	نحو {}x{}
+dynamic, at least {}	ديناميكية، {} على الأقل
+window {} · 3D {}	النافذة {} · 3D {}
+window {} · 3D about {}	النافذة {} · 3D نحو {}
+window {} · 3D dynamic, at least {}	النافذة {} · 3D ديناميكية، {} على الأقل
+window {} · 3D dynamic, at least about {}	النافذة {} · 3D ديناميكية، نحو {} على الأقل
+{}  ·  games start with this user	{}  ·  تبدأ الألعاب بهذا المستخدم
+Changes {} places in the game's code. Off puts the original code back.	يغير مواضع في برمجة اللعبة، عددها {}. «متوقف» يعيد البرمجة الأصلية.
+Changes 1 place in the game's code. Off puts the original code back.	يغير موضعًا واحدًا في برمجة اللعبة. «متوقف» يعيد البرمجة الأصلية.
+While you hold {}, it changes {} places in the game's code. Let go and the original code is back.	أثناء ضغطك على {}، يغير مواضع في برمجة اللعبة، عددها {}. أفلت فتعود البرمجة الأصلية.
+While you hold {} or {}, it changes {} places in the game's code. Let go and the original code is back.	أثناء ضغطك على {} أو {}، يغير مواضع في برمجة اللعبة، عددها {}. أفلت فتعود البرمجة الأصلية.
+While you hold {}, it changes 1 place in the game's code. Let go and the original code is back.	أثناء ضغطك على {}، يغير موضعًا واحدًا في برمجة اللعبة. أفلت فتعود البرمجة الأصلية.
+While you hold {} or {}, it changes 1 place in the game's code. Let go and the original code is back.	أثناء ضغطك على {} أو {}، يغير موضعًا واحدًا في برمجة اللعبة. أفلت فتعود البرمجة الأصلية.
+Changes the game's data. No code is changed.	يغير بيانات اللعبة. لا يتغيّر أي كود.
+While you hold {}, it changes the game's data. No code is changed.	أثناء ضغطك على {}، يغير بيانات اللعبة. لا يتغيّر أي كود.
+While you hold {} or {}, it changes the game's data. No code is changed.	أثناء ضغطك على {} أو {}، يغير بيانات اللعبة. لا يتغيّر أي كود.
+Writes one number into the game's data: {}. No code is changed.	يكتب رقمًا واحدًا في بيانات اللعبة: {}. لا يتغيّر أي كود.
+While you hold {}, it writes one number into the game's data: {}. No code is changed.	أثناء ضغطك على {}، يكتب رقمًا واحدًا في بيانات اللعبة: {}. لا يتغيّر أي كود.
+While you hold {} or {}, it writes one number into the game's data: {}. No code is changed.	أثناء ضغطك على {} أو {}، يكتب رقمًا واحدًا في بيانات اللعبة: {}. لا يتغيّر أي كود.
+Changes the game's data through a chain of pointers. No code is changed.	يغير بيانات اللعبة عبر سلسلة من المؤشرات. لا يتغيّر أي كود.
+While you hold {}, it changes the game's data through a chain of pointers. No code is changed.	أثناء ضغطك على {}، يغير بيانات اللعبة عبر سلسلة من المؤشرات. لا يتغيّر أي كود.
+While you hold {} or {}, it changes the game's data through a chain of pointers. No code is changed.	أثناء ضغطك على {} أو {}، يغير بيانات اللعبة عبر سلسلة من المؤشرات. لا يتغيّر أي كود.
+Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	يكتب رقمًا واحدًا في بيانات اللعبة، عُثر عليه عبر سلسلة من المؤشرات: {}. لا يتغيّر أي كود.
+While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	أثناء ضغطك على {}، يكتب رقمًا واحدًا في بيانات اللعبة، عُثر عليه عبر سلسلة من المؤشرات: {}. لا يتغيّر أي كود.
+While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	أثناء ضغطك على {} أو {}، يكتب رقمًا واحدًا في بيانات اللعبة، عُثر عليه عبر سلسلة من المؤشرات: {}. لا يتغيّر أي كود.
+From {}	من {}
+From {}. In {}.	من {}. في {}.
+From {}, your zip	من {}، ملف zip الخاص بك
+From {}, your zip.	من {}، ملف zip الخاص بك.
+From {}, your zip. In {}.	من {}، ملف zip الخاص بك. في {}.
+From {}, your folder	من {}، مجلدك
+From {}, your folder.	من {}، مجلدك.
+From {}, your folder. In {}.	من {}، مجلدك. في {}.
+From {}, your file	من {}، ملفك
+From {}, your file.	من {}، ملفك.
+From {}, your file. In {}.	من {}، ملفك. في {}.
+This layout cannot be used: {}.	لا يمكن استخدام هذا التخطيط: {}.
+its screens are not a list of screens	شاشاته ليست قائمة شاشات
+a screen has no size ({})	شاشة بلا مقاس ({})
+screen {} has no controls	الشاشة {} بلا أزرار تحكم
+a colour is not a colour ({})	لون غير صالح ({})
+a colour is for a control it does not have ({})	لون لزر تحكم غير موجود فيه ({})
+the opacity is outside 10 to 100 %	الشفافية خارج المدى من 10 إلى 100 %
+the overall size is outside 60 to 150 %	الحجم العام خارج المدى من 60 إلى 150 %
+button {} presses a button the Switch does not have ({})	الزر {} يضغط زرًا غير موجود في Switch ({})
+button {}'s macro does not have 1 to {} steps	ماكرو الزر {} لا يحوي من 1 إلى {} خطوة
+button {}'s macro has a step that presses nothing	في ماكرو الزر {} خطوة لا تضغط شيئًا
+button {}'s macro holds a step outside {} to {} ms	ماكرو الزر {} يُبقي خطوة خارج المدى من {} إلى {} ms
+button {}'s macro has a pause outside 0 to {} ms	في ماكرو الزر {} توقف خارج المدى من 0 إلى {} ms
+screen {} has something that is not a control	في الشاشة {} شيء ليس زر تحكم
+it has a control this version does not know ({})	فيه زر تحكم لا يعرفه هذا الإصدار ({})
+control {} is there twice on one screen	زر التحكم {} مكرر مرتين في شاشة واحدة
+control {} is of the wrong kind	نوع زر التحكم {} غير صحيح
+control {} is placed outside the screen	زر التحكم {} خارج الشاشة
+control {} has a size outside 0.5 to 4.0	حجم زر التحكم {} خارج المدى من 0.5 إلى 4.0
+control {} is neither shown nor hidden	زر التحكم {} ليس ظاهرًا ولا مخفيًا
+button {} presses nothing	الزر {} لا يضغط شيئًا
+button {} counts its turbo over a time outside 1 to {} seconds	تيربو الزر {} محسوب على مدة خارج المدى من 1 إلى {} ثانية
+button {} has a turbo outside 0 to {} presses a second	تيربو الزر {} خارج المدى من 0 إلى {} ضغطة في الثانية
+button {} neither stays on after a tap nor does not	الزر {} لا يحدد هل يبقى مضغوطًا بعد النقر
+stick {} has a mode it cannot have ({})	للعصا {} وضع لا يمكن أن يكون لها ({})
+control {} has a colour that is not a colour ({})	لزر التحكم {} لون غير صالح ({})
+control {} has an opacity outside 10 to 100 %	شفافية زر التحكم {} خارج المدى من 10 إلى 100 %
+screen {} has more than {} controls	في الشاشة {} أزرار تحكم أكثر من {}
+its picture places are not a list of screens	مواضع صورته ليست قائمة شاشات
+the picture's place on screen {} is not one	موضع الصورة في الشاشة {} غير صالح
+the picture's place on screen {} is outside the screen	موضع الصورة في الشاشة {} خارج الشاشة
+a picture that fills no control ({})	صورة لا تملأ أي زر تحكم ({})
+{} pictures that fill no control	صور لا تملأ أي زر تحكم، عددها {}
+its other profiles ({})	ملفاته الشخصية الأخرى ({})
+1 game's own layout (by PlayStation 2 serial)	تخطيط خاص بلعبة واحدة (حسب رقم PlayStation 2 التسلسلي)
+{} games' own layouts (by PlayStation 2 serial)	تخطيطات خاصة بألعاب، عددها {} (حسب رقم PlayStation 2 التسلسلي)
+{} more named layouts of a game ({} are kept)	تخطيطات مسماة أخرى للعبة، عددها {} (يُحتفظ بـ {})
+tap to hold on {}	النقر للتثبيت على {}
+rapid fire on {}	الضغط السريع على {}
+not removed ({})	لم يُحذف ({})
+not removed (a build of the game uses them now, or they cannot be locked): {}	لم يُحذف (يستخدمه تجهيز للعبة الآن، أو لا يمكن قفله): {}
+not all of {} could be removed: {}	تعذّر حذف كل محتوى {}: {}
+not all of {} could be deleted: {}	تعذّر حذف كل محتوى {}: {}
+not deleted ({}): {}	لم يُحذف ({}): {}
+the empty folder {} stays	يبقى المجلد الفارغ {}
+a copy that is being written now	نسخة تُكتب الآن
+a copy that is being written now: {}	نسخة تُكتب الآن: {}
+cannot resolve {}	تعذّر تحديد المسار {}
+an app folder itself	مجلد التطبيق نفسه
+an app folder itself: {}	مجلد التطبيق نفسه: {}
+outside the app's folders	خارج مجلدات التطبيق
+outside the app's folders: {}	خارج مجلدات التطبيق: {}
+a save folder cannot be resolved: {}	تعذّر تحديد مجلد حفظ: {}
+a save	ملف حفظ
+a save: {}	ملف حفظ: {}
+holds a save	يحوي حفظًا
+holds a save: {}	يحوي حفظًا: {}
+beside a save, named after it	بجانب حفظ ويحمل اسمه
+beside a save, named after it: {}	بجانب حفظ ويحمل اسمه: {}
+the update picked on the game page ({})	التحديث المختار في صفحة اللعبة ({})
+the update the .nup has ({})	التحديث الموجود في ملف .nup ({})
+an update as new as the one the .nup has ({}; {} is {})	تحديث بحداثة الموجود في ملف .nup ({}؛ {} هو {})
+{} of the DLC the .nup has	{} من محتويات DLC الموجودة في ملف .nup
+{} of the DLC the .nup has ({})	{} من محتويات DLC الموجودة في ملف .nup ({})
+the base game ({})	اللعبة الأساسية ({})
+update {} ({})	تحديث {} ({})
+no update	بلا تحديث
+no DLC	بلا DLC
+it is not a build kit	ليس حزمة تجهيز
+it is not a build kit of a format this app knows	ليس حزمة تجهيز بصيغة يعرفها هذا التطبيق
+its {} is too large	ملف {} فيه كبير جدًا
+its {} is too large, or it unpacks to more than {} MB	ملف {} فيه كبير جدًا، أو يتجاوز {} MB بعد فك الضغط
+it unpacks to more than {} MB	يتجاوز {} MB بعد فك الضغط
+this app version has no game {}	هذا الإصدار من التطبيق لا يحوي اللعبة {}
+this app version has no game {}, and the kit has no index row that adds it	هذا الإصدار من التطبيق لا يحوي اللعبة {}، وليس في الحزمة صف فهرس يضيفها
+it holds code ({})	يحوي برمجة ({})
+it holds code ({}). An unsigned kit may hold only data: code comes only with an app update	يحوي برمجة ({}). الحزمة غير الموقعة لا تحوي إلا بيانات: البرمجة تأتي مع تحديث التطبيق فقط
+it holds {} twice	يحوي {} مرتين
+it holds a file of another game ({})	يحوي ملفًا من لعبة أخرى ({})
+it holds a file outside its folder ({})	يحوي ملفًا خارج مجلده ({})
+it holds a file that is not its game's ({})	يحوي ملفًا لا يخص لعبته ({})
+it holds no game.tsv of {}	لا يحوي game.tsv الخاص بـ {}
+its game.tsv has a row that is not a key and its values (line {})	في game.tsv صف ليس مفتاحًا وقيمه (السطر {})
+its game.tsv is of another game ({})	ملف game.tsv فيه يخص لعبة أخرى ({})
+its index row is of another game ({})	صف الفهرس فيه يخص لعبة أخرى ({})
+it cannot add {}: {}	لا يمكنه إضافة {}: {}
+this app cannot read its index row	لا يستطيع هذا التطبيق قراءة صف الفهرس فيه
+its build kit index row is of another app build ({} columns, this app's rows have {})	صف الفهرس فيه من إصدار آخر للتطبيق (أعمدته {}، وأعمدة هذا التطبيق {})
+its profile has code (patches.py), which comes only with an app update, never with a build kit	في ملفه برمجة (patches.py)، وهي تأتي مع تحديث التطبيق فقط لا مع حزمة
+its index row has {} rows, which write into the game's code: only a signed kit may bring them	في صف الفهرس صفوف {} تكتب في برمجة اللعبة: لا تجلبها إلا حزمة موقعة
+its index row has an option with code words (option_patch {}): only a signed kit may bring them	في صف الفهرس خيار يحوي برمجة (option_patch {}): لا تجلبه إلا حزمة موقعة
+it lacks the app's patches.tsv	ينقصه patches.tsv الخاص بالتطبيق
+its {} is not the app's own	ملف {} فيه ليس ملف التطبيق
+it adds {}	يضيف {}
+it comes from an unsigned build kit, and Allow unsigned build kits is off (Settings › App › Build kits)	يأتي من حزمة غير موقعة، و«السماح بحزم التجهيز غير الموقعة» متوقف (الإعدادات › التطبيق › حزم التجهيز)
+its unsigned build kit cannot add it: {}	لا تستطيع حزمته غير الموقعة إضافته: {}
+it is not a mod kit	ليس حزمة تعديل
+it is not a zip this app reads	ليس ملف zip يقرؤه هذا التطبيق
+it holds more than its recipe ({})	يحوي أكثر من وصفته ({})
+its kit.tsv is not of {}	ملف kit.tsv فيه لا يخص {}
+Failed while {}	فشل أثناء {}
+{} percent	{} بالمئة
+{}, tab	{}، علامة تبويب
+{}, tab, selected	{}، علامة تبويب، محددة
+Top screen	الشاشة العلوية
+This handheld	هذا الجهاز المحمول
+This tablet	هذا الجهاز اللوحي
+This foldable	هذا الجهاز القابل للطي
+the game	اللعبة
+the companion	الشاشة المرافقة
+Android's own screen	شاشة Android نفسها
+off while the game is on the TV	متوقفة ما دامت اللعبة على التلفاز
+the companion beside the game, with a controller	الشاشة المرافقة بجانب اللعبة، مع يد تحكم
+what Android sends it	ما يرسله Android إليه
+{}. By touch: swipe in from the left edge, or the right edge for the quick menu, or Back	{}. باللمس: اسحب من الحافة اليسرى، أو اليمنى للقائمة السريعة، أو زر الرجوع
+{} and {} are one inside the other	{} و{} أحدهما داخل الآخر
+{} holds files already: nothing is written over	{} يحوي ملفات بالفعل: لا يُكتب فوق شيء
+the save in {} has an unfinished commit or restore: start the game once, which finishes it	في حفظ {} حفظ أو استعادة لم يكتملا: شغّل اللعبة مرة ليكتمل
+{} holds another save ({}): nothing is written over	{} يحوي حفظًا آخر ({}): لا يُكتب فوق شيء
+nothing was copied into {}	لم يُنسخ شيء إلى {}
+this phone	هذا الهاتف
+this handheld	هذا الجهاز المحمول
+this tablet	هذا الجهاز اللوحي
+this foldable	هذا الجهاز القابل للطي
+checking the game files	فحص ملفات اللعبة
+converting the game's code	تحويل برمجة اللعبة
+finding the shaders	البحث عن المظللات
+making shaders for this phone	صنع المظللات لهذا الهاتف
+finishing up	اللمسات الأخيرة
+finishing graphics setup	إنهاء إعداد الرسومات
+building the game	تجهيز اللعبة
+importing the game files	استيراد ملفات اللعبة
+Found: {}. These files must stay in their folders until the import is done.	عُثر على: {}. يجب أن تبقى هذه الملفات في مجلداتها حتى ينتهي الاستيراد.
+Left out, as there is no place for them here: {}.	استُبعد لعدم وجود مكان له هنا: {}.
+Left out, as you chose on the game page: {}.	استُبعد كما اخترت في صفحة اللعبة: {}.
+· the split's kept progress and the translated shaders kept in the app's own storage with the pack inside it	· التقدم المحفوظ للتقسيم والمظللات المترجمة المحفوظة في تخزين التطبيق، مع الحزمة التي بداخله
+Kept: your dump ({}) and your saves. Saves are never deleted here.	يبقى: نسخة لعبتك ({}) وملفات حفظك. لا يُحذف الحفظ هنا أبدًا.
+Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	يبقى: نسخة لعبتك ({}) وملفات حفظك ({}). لا يُحذف الحفظ هنا أبدًا.
+Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	يبقى: نسخة لعبتك ({}) وملفات حفظك والحزمة ({}). لا يُحذف الحفظ هنا أبدًا.
+Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	يبقى: نسخة لعبتك ({}) وملفات حفظك ({}) والحزمة ({}). لا يُحذف الحفظ هنا أبدًا.
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	يعيد هذا صنع ملف .nup الخاص بـ {} من ملفات لعبتك، مع محتويات DLC الموجودة الآن، ثم يجهّز اللعبة من جديد. يستغرق نحو 25 دقيقة في الخلفية.
+Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	يُحذف: ملف .nup الموجود الآن ({}). لا يُستبدل إلا بعد اكتمال الجديد: إن فشل الاستيراد أو توقف، تبقى اللعبة كما هي.
+Kept: your saves, mods and settings, and the built game until the new build replaces it.	يبقى: حفظك وتعديلاتك وإعداداتك، واللعبة المجهزة حتى يحل محلها التجهيز الجديد.
+The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	يصبح تخطيط كل الألعاب والألوان والإعدادات كما في الملف، وكذلك التخطيطات والإعدادات الخاصة بألعاب، عددها {}.
+The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	يصبح تخطيط كل الألعاب والألوان والإعدادات كما في الملف، وكذلك التخطيط والإعدادات الخاصة بلعبة واحدة.
+{}, build kit	{}، حزمة التجهيز
+{} lit	{} مضاءة
+{} accent, from your picture	لون {}، من صورتك
+{} accent	لون {}
+installed {}	مثبّت {}
+{} update and {} DLC	{} تحديث و{} DLC
+{} updates and {} DLC	{} تحديثات و{} DLC
+DLC {} files	ملفات DLC {}
+{} (imported {})	{} (مستورد {})
+the backup of {} in {}	النسخة الاحتياطية {} في {}
+the save of {} found in {}	حفظ {} الموجود في {}
+the folder holds this game's folder ({}) only as the emulator's device save or empty, and no user's save of it: pick the folder named {}, in the emulator's folder of the user who played it	مجلد هذه اللعبة ({}) موجود هناك كحفظ لجهاز المحاكي فقط أو فارغ، دون حفظ لأي مستخدم: اختر المجلد المسمى {} داخل مجلد المحاكي الخاص بالمستخدم الذي لعبها
+the folder holds the saves of {} other game and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	يحتوي المجلد على حفظ {} لعبة أخرى ولا شيء من هذه اللعبة ({}): اختر المجلد المسمى {} داخل مجلد المحاكي الخاص بالمستخدم الذي لعبها
+the folder holds the saves of {} other games and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	يحتوي المجلد على حفظ {} ألعاب أخرى ولا شيء من هذه اللعبة ({}): اختر المجلد المسمى {} داخل مجلد المحاكي الخاص بالمستخدم الذي لعبها
+game {} on your list uses it too	تستخدمه أيضًا اللعبة {} في قائمتك
+holds a game or key file ({})	يحتوي على ملف لعبة أو مفاتيح ({})
+{}: kept, because something before it could not be removed	{}: أُبقي عليه لأن شيئًا قبله تعذّر حذفه
+its build did not finish: {}	لم يكتمل تجهيزها: {}
+a removed user ({})	مستخدم محذوف ({})
+In {}, open {}	في {}، افتح {}
+{} needs a newer 3decker-NX	{}: يلزم إصدار أحدث من 3decker-NX
+{} runs an older 3decker-NX	{}: يُستخدم إصدار أقدم من 3decker-NX
+{} plays a game you don't have	{}: تُلعب لعبة ليست لديك
+{} plays version {}	{}: تُلعب النسخة {}
+{} plays another version	{}: تُلعب نسخة أخرى
+{} has other mods on	{}: تعديلات أخرى مفعّلة
+not plugged in with {} % or more	غير موصول بالشاحن ببطارية {} % أو أكثر

@@ -570,6 +570,7 @@ public final class Lang {
                 if (e == null && i > 1 && i == to.length - 1 && !g.equals(l) && g.endsWith(".") && ((boolean[]) p[3])[i - 1] && prose(g)) {   // 3DECKER-NX: "{} is ready to play. {}": the sentences after it, when all are known
                     e = sentences(g, m); if (e == null) e = sentence(g, m);
                 }
+                if (e == null && !g.equals(l) && ((boolean[]) p[5])[i - 1]) e = reason(g, m);   // 3DECKER-NX: "This layout cannot be used: {}.": why, with its own row
                 if (e == null) { e = g; if (i <= x.groupCount() && !((boolean[]) p[3])[i - 1] && prose(g)) { fits = false; break; } }
                 b.append(arabic ? ArabicText.isolate(e) : e).append(to[i]);
             }
@@ -611,6 +612,45 @@ public final class Lang {
     }
     private static final java.util.regex.Pattern SMALL = java.util.regex.Pattern.compile("[a-z][a-z'\u2019]*");
 
+    /** The {} of a row that stand after ": " or " (", where a reason or a list goes ("Not restored: {}.", "not removed ({})") */
+    private static boolean[] reasons(String[] bits) {
+        boolean[] r = new boolean[bits.length - 1];
+        for (int i = 0; i < r.length; i++) r[i] = bits[i].endsWith(": ") || bits[i].endsWith(" (");
+        return r;
+    }
+
+    /** A reason inside a sentence, by its own row: one, or several with "; " or ", " between them that are all known. Only what starts in lower case or with a count, so a name stays as it is; null otherwise */
+    private static String reason(String g, Map<String, String> m) {
+        if (g.isEmpty() || !Character.isLowerCase(g.charAt(0)) && !Character.isDigit(g.charAt(0)) || g.indexOf(' ') < 0) return null;
+        for (String sep : new String[] {"; ", ", "}) {
+            List<String> parts = outside(g, sep);
+            if (parts.size() < 2) continue;
+            List<String> said = new ArrayList<>();
+            boolean known = false, all = true;
+            for (String one : parts) {
+                String e = m.get(one);
+                if (e == null) e = pattern(one, m);
+                if (e != null) known = true; else if (NAME.matcher(one).find()) { all = false; break; }   // (a name or a count needs no row: "2 DLC")
+                said.add(e != null ? e : one);
+            }
+            if (known && all) return String.join(!ArabicText.has(String.join("", said)) ? sep : sep.equals(", ") ? "\u060C " : "\u061B ", said);
+        }
+        return pattern(g, m);
+    }
+
+    /** s cut at sep, not inside brackets */
+    private static List<String> outside(String s, String sep) {
+        List<String> out = new ArrayList<>();
+        int depth = 0, from = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '(') depth++; else if (c == ')') depth--;
+            else if (depth == 0 && s.startsWith(sep, i)) { out.add(s.substring(from, i)); from = i + sep.length(); i = from - 1; }
+        }
+        out.add(s.substring(from));
+        return out;
+    }
+
     private static volatile Map<String, String> patternsOf;
     private static volatile List<Object[]> patterns = new ArrayList<>();
 
@@ -623,7 +663,7 @@ public final class Lang {
             StringBuilder r = new StringBuilder();
             String[] bits = k.split("\\{\\}", -1);
             for (int i = 0; i < bits.length; i++) { if (i > 0) r.append(optional(bits, i) ? "(.*?)" : "(.+?)"); r.append(java.util.regex.Pattern.quote(bits[i])); }
-            out.add(new Object[] {java.util.regex.Pattern.compile(r.toString(), java.util.regex.Pattern.DOTALL), e.getValue(), k.length(), whole(bits), k.indexOf('\n') >= 0});
+            out.add(new Object[] {java.util.regex.Pattern.compile(r.toString(), java.util.regex.Pattern.DOTALL), e.getValue(), k.length(), whole(bits), k.indexOf('\n') >= 0, reasons(bits)});
         }
         out.sort((a, b) -> Integer.compare((Integer) b[2], (Integer) a[2]));   // the longest (most specific) English first
         patterns = out;

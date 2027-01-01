@@ -344,7 +344,7 @@ public final class ModsTab {
         b.sw.setOnCheckedChangeListener((v, x) -> { if (!s.updating) switched(s, b, x); });
         r.setOnClickListener(v -> { if (b.sw.isEnabled()) b.sw.toggle(); else details(s, b); });
         r.setOnLongClickListener(v -> { details(s, b); return true; });
-        r.setOnFocusChangeListener((v, has) -> { b.desc.setText(line(b)); b.desc.setVisibility(has ? View.VISIBLE : View.GONE); if (has) inView(v); });
+        r.setOnFocusChangeListener((v, has) -> { say(b.desc, line(b)); b.desc.setVisibility(has ? View.VISIBLE : View.GONE); if (has) inView(v); });
         show(b);
         return r;
     }
@@ -455,7 +455,9 @@ public final class ModsTab {
             case RUNNING: fg = YELLOW; bg = CHIP; break;
             default: fg = QUIET; bg = CHIP;
         }
-        b.chip.setText(CheatStatus.chip(look, b.cheat));
+        // in the app's language at once, and only when it changed: poll() comes here twice a second, and an English word put back each time kept its own width for the longer one
+        // the page's translation then drew in it ("Code" and "Código", cut to "Códig")
+        say(b.chip, CheatStatus.chip(look, b.cheat));
         b.chip.setTextColor(fg);
         GradientDrawable d = (GradientDrawable) b.chip.getBackground();
         d.setColor(bg);
@@ -463,7 +465,7 @@ public final class ModsTab {
         b.sw.setEnabled(!bad);
         if (b.field != null) { b.field.setEnabled(!bad); b.field.setFocusable(!bad); }
         b.row.setAlpha(bad ? 0.75f : 1f);
-        b.desc.setText(b.field != null && b.field.isFocused() ? FIELD_LINE : line(b));
+        say(b.desc, b.field != null && b.field.isFocused() ? FIELD_LINE : line(b));
     }
 
     /** Refused or never run by the host, or given no key by the merge: no switch */
@@ -543,7 +545,7 @@ public final class ModsTab {
         b.field.right = () -> step(s, b, 1);
         b.field.setOnClickListener(v -> type(s, b));
         b.field.setOnFocusChangeListener((v, has) -> {
-            b.desc.setText(has ? FIELD_LINE : line(b));
+            say(b.desc, has ? FIELD_LINE : line(b));
             b.desc.setVisibility(has || b.row.isFocused() ? View.VISIBLE : View.GONE);
             if (has) inView(v);
         });
@@ -878,6 +880,12 @@ public final class ModsTab {
     }
 
     // ---- Small views in the panel's look ----
+
+    /** A text in the app's language, set only when it is another than the one shown */
+    private static void say(TextView t, String en) {
+        String s = dev.peanuts.ui.Lang.any(t.getContext(), en);
+        if (!s.contentEquals(t.getText())) t.setText(s);
+    }
 
     private static TextView chip(Context c, String s) {
         float dp = c.getResources().getDisplayMetrics().density;
