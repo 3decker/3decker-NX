@@ -6040,6 +6040,7 @@ Most of the stutters came from the processor: it had too much to do.	جاءت م
 The stutter_ lines say how the game stuttered after its first minute: how many long frames, the longest one (ms), the seconds lost, and how much of that came from preparing graphics (shaders), textures, the graphics chip (gpu), files, the processor (cpu) or an unknown cause, in percent.	تقول أسطر stutter_ كيف تقطعت اللعبة بعد دقيقتها الأولى: كم إطارًا طويلًا، وأطولها (ms)، والثواني الضائعة، وكم من ذلك جاء من تجهيز الرسوميات (shaders) أو الخامات أو GPU (gpu) أو الملفات أو المعالج (cpu) أو سبب مجهول، بالنسبة المئوية.
 The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.	يحتوي سطر missing_files على أسماء ملفات اللعبة نفسها التي طلبتها ولم تجدها، 5 كحد أقصى.
 No other file names are in it, and no folders of your phone or accounts.	ليس فيه أي أسماء ملفات أخرى، ولا مجلدات من هاتفك، ولا حسابات.
+These lines come from the game's log, and do not go if you leave the log out: last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find; graphics_memory, how much graphics memory was used, free and allowed.	تأتي هذه الأسطر من سجل اللعبة ولا تُرسل إذا لم ترفق السجل: last_files ملفات اللعبة نفسها التي قرأتها قبل إغلاقها مباشرة؛ not_drawn ما لم يُرسم من الصورة؛ missing_shaders الرسوميات (shaders) التي لم تجدها اللعبة؛ graphics_memory مقدار ذاكرة الرسوميات المستخدمة والمتبقية والمسموح بها.
 # The save folder of a game of a collection (Folders.question, SavePick)
 You picked a save folder for {}, but the app kept playing the save in another folder. That is corrected now, so choose which save plays.	اخترت مجلد حفظ لـ {}، لكن التطبيق ظل يشغل الحفظ الذي في مجلد آخر. صُحح ذلك الآن، فاختر أي حفظ يُلعب.
 The folder you picked for {} holds a save, and so does the one the game plays now. Choose which save plays.	المجلد الذي اخترته لـ {} فيه حفظ، وكذلك الذي تلعبه اللعبة الآن. اختر أي حفظ يُلعب.
@@ -7291,3 +7292,67 @@ Use the usual cover	استخدام الغلاف المعتاد
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	لعبة Switch 2: هذه المجلدات لألعاب Switch 1. افتح قسم Switch 2 واضغط + واختر هذا الملف هناك.
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	تعذرت قراءة أحد ملفات اللعبة أثناء جمع المظللات، لذلك قد ينقص شيء من الصورة. يمكنك لعبها. إذا لاحظت ذلك، فأرسل بلاغًا.
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	تعذرت قراءة عدد من ملفات اللعبة ({}) أثناء جمع المظللات، لذلك قد ينقص شيء من الصورة. يمكنك لعبها. إذا لاحظت ذلك، فأرسل بلاغًا.
+No log is sent with it.	لا يُرسَل معه أي سجل.
+Handheld turns off this game's motion moves.	الوضع المحمول يوقف حركات الاستشعار في هذه اللعبة.
+Its start was cut short, so some of its shaders may be missing. Tap Prepare again to make the rest.	توقف بدء تشغيلها قبل أن يكتمل، لذلك قد تنقص بعض المظللات. المس «إعادة التجهيز» لإنشاء الباقي.
+{} of the shaders it makes while it runs were not made in the build, so some effects may not show.	لم يُنشأ عدد من المظللات التي تنشئها اللعبة أثناء تشغيلها ({})، لذلك قد لا تظهر بعض المؤثرات.
+The game closes by itself while its shaders are collected, so some may be missing. Preparing it again would end the same way; the next app version tries once more.	تُغلق اللعبة من تلقاء نفسها أثناء جمع مظللاتها، لذلك قد ينقص بعضها. تجهيزها مرة أخرى سينتهي بالنتيجة نفسها؛ وسيحاول الإصدار التالي من التطبيق مرة أخرى.
+{} of its shaders were not found in its game files. If its screen stays black, please send a report.	لم يُعثر على عدد من مظللاتها ({}) في ملفات اللعبة. إذا بقيت الشاشة سوداء، فأرسل بلاغًا.
+{} of its {} shaders could not be made, so some effects may not show. Its build log lists them.	تعذر إنشاء {} من أصل {} من مظللاتها، لذلك قد لا تظهر بعض المؤثرات. تجد قائمتها في سجل التجهيز.
+Finishing graphics setup stopped with {} shaders still missing, so some text or graphics may not show.	توقف إنهاء إعداد الرسوميات وما زال ينقص عدد من المظللات ({})، لذلك قد لا تظهر بعض النصوص أو الرسومات.
+Finishing graphics setup stopped before it got any of the {} shaders it needs.	توقف إنهاء إعداد الرسوميات قبل الحصول على أي من المظللات التي يحتاجها ({}).
+The app could not read your keys. Add them again in Settings › Console, then tap Retry.	لم يتمكن التطبيق من قراءة مفاتيحك. أضفها مجددًا من الإعدادات › الجهاز، ثم المس «إعادة المحاولة».
+The game's update file is missing.	ملف تحديث اللعبة غير موجود.
+The game's base NSP/XCI file is missing.	ملف NSP/XCI الأساسي للعبة غير موجود.
+The game's build folder cannot be reached. Connect its storage again, or pick another Build destination, then tap Retry.	لا يمكن الوصول إلى المجلد الذي تُجهز فيه اللعبة. أعد توصيل وحدة التخزين أو اختر وجهة تجهيز أخرى من «وجهة التجهيز»، ثم المس «إعادة المحاولة».
+Installing the dual-screen companion stopped. {} is ready to play without it. Tap Retry to try the companion again.	توقف تثبيت الشاشة المرافقة. {} جاهزة للعب بدونها. المس «إعادة المحاولة» لتجربة تثبيتها مجددًا.
+A mod is being installed, changed or deleted now. Try again when that has ended.	يجري الآن تثبيت تعديل أو تغييره أو حذفه. حاول مجددًا عند انتهاء ذلك.
+Docked is 1080p and runs below 60 fps on some devices.	وضع التلفاز بدقة 1080p ويعمل بأقل من 60 fps على بعض الأجهزة.
+Docked is 1080p and dips below 60 fps on some devices.	وضع التلفاز بدقة 1080p وينخفض أحيانًا عن 60 fps على بعض الأجهزة.
+Docked is 1080p; the course editor's touch controls need handheld.	وضع التلفاز بدقة 1080p؛ أما التحكم باللمس في محرر المراحل فيحتاج إلى الوضع المحمول.
+Docked: the game may ask for a TV latency check first (press A on every fourth beat).	وضع التلفاز: قد تطلب اللعبة أولًا فحص تأخر التلفاز (اضغط A عند كل نبضة رابعة).
+Its update file beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	لم يُضف ملف التحديث الموجود بجانبها: اللعبة المجهزة من مجلد نسخة لا تحتوي إلا على ما في المجلد. للعب به، جهز اللعبة من ملف NSP أو XCI مع هذا الملف.
+Its DLC files beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	لم تُضف ملفات DLC الموجودة بجانبها: اللعبة المجهزة من مجلد نسخة لا تحتوي إلا على ما في المجلد. للعب بها، جهز اللعبة من ملف NSP أو XCI مع هذه الملفات.
+Its update and DLC files beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	لم تُضف ملفات التحديث وDLC الموجودة بجانبها: اللعبة المجهزة من مجلد نسخة لا تحتوي إلا على ما في المجلد. للعب بها، جهز اللعبة من ملف NSP أو XCI مع هذه الملفات.
+Built with an unsigned build kit.	جُهزت بحزمة تجهيز غير موقعة.
+Built with a build kit that is not checked.	جُهزت بحزمة تجهيز لم يجرِ التحقق منها.
+Built with the previous build kit. The newer one could not be downloaded.	جُهزت بحزمة التجهيز السابقة. تعذر تنزيل الأحدث.
+It plays from one .nup because it holds other games too, which playing its NSP directly leaves out.	تُلعب من ملف .nup واحد لأنها تضم ألعابًا أخرى أيضًا، وهذه لا تظهر عند لعب ملف NSP مباشرة.
+It plays from one .nup of about {} because it holds other games too, which playing its NSP directly leaves out.	تُلعب من ملف .nup واحد حجمه نحو {} لأنها تضم ألعابًا أخرى أيضًا، وهذه لا تظهر عند لعب ملف NSP مباشرة.
+It took {}, and {} game file were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: ملفات اللعبة: {}.
+It took {}, and {} game files were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: ملفات اللعبة: {}.
+It took {}, and {} part of the game's code were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: أجزاء كود اللعبة: {}.
+It took {}, and {} part of the game's code and {} game file were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: أجزاء كود اللعبة: {} وملفات اللعبة: {}.
+It took {}, and {} part of the game's code and {} game files were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: أجزاء كود اللعبة: {} وملفات اللعبة: {}.
+It took {}, and {} parts of the game's code were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: أجزاء كود اللعبة: {}.
+It took {}, and {} parts of the game's code and {} game file were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: أجزاء كود اللعبة: {} وملفات اللعبة: {}.
+It took {}, and {} parts of the game's code and {} game files were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: أجزاء كود اللعبة: {} وملفات اللعبة: {}.
+It took {}, and {} shaders were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: المظللات: {}.
+It took {}, and {} shaders and {} game file were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: المظللات: {} وملفات اللعبة: {}.
+It took {}, and {} shaders and {} game files were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: المظللات: {} وملفات اللعبة: {}.
+It took {}, and {} shaders and {} part of the game's code were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: المظللات: {} وأجزاء كود اللعبة: {}.
+It took {}, and {} shaders, {} part of the game's code and {} game file were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: المظللات: {}, أجزاء كود اللعبة: {} وملفات اللعبة: {}.
+It took {}, and {} shaders, {} part of the game's code and {} game files were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: المظللات: {}, أجزاء كود اللعبة: {} وملفات اللعبة: {}.
+It took {}, and {} shaders and {} parts of the game's code were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: المظللات: {} وأجزاء كود اللعبة: {}.
+It took {}, and {} shaders, {} parts of the game's code and {} game file were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: المظللات: {}, أجزاء كود اللعبة: {} وملفات اللعبة: {}.
+It took {}, and {} shaders, {} parts of the game's code and {} game files were kept from before.	استغرق ذلك {}، واحتُفظ مما سبق بما يلي: المظللات: {}, أجزاء كود اللعبة: {} وملفات اللعبة: {}.
+Finishing graphics setup: open the app to go on	إنهاء إعداد الرسوميات: افتح التطبيق للمتابعة
+The app could not open the game for the last step, so some graphics may be missing. You can play it. To complete it, tap Prepare again and keep the app on the screen.	لم يتمكن التطبيق من فتح اللعبة للخطوة الأخيرة، لذلك قد تنقص بعض الرسومات. يمكنك لعبها. لإكمالها، المس «إعادة التجهيز» وأبقِ التطبيق على الشاشة.
+For game version {}, yours is {}	لإصدار اللعبة {}، وإصدارك هو {}
+For game version {}	لإصدار اللعبة {}
+This companion is made for game version {}. Yours is {}.	هذه الشاشة المرافقة مخصصة لإصدار اللعبة {}. إصدارك هو {}.
+This companion is not made for your version of the game.	هذه الشاشة المرافقة ليست مخصصة لإصدار لعبتك.
+Not for your game version	ليست لإصدار لعبتك
+Its pages may stay empty. The game and its saves work the same.	قد تبقى صفحاتها فارغة. اللعبة وملفات الحفظ تعمل كما هي.
+Change the companion?	تغيير الشاشة المرافقة؟
+A game shows one companion at a time. {} takes the place of {}, which stays on this device so you can change back.	تعرض اللعبة شاشة مرافقة واحدة في كل مرة. {} تحل محل {}، التي تبقى على هذا الجهاز لتتمكن من الرجوع إليها.
+On this device, not in use: version {}	على هذا الجهاز، غير مستخدمة: الإصدار {}
+The internet list could not be read. This is the one saved on {}.	تعذرت قراءة القائمة من الإنترنت. هذه هي القائمة المحفوظة في {}.
+Updating {}, {} of {}	جارٍ تحديث {}، {} من {}
+Companions updated: {}.	الشاشات المرافقة المحدثة: {}.
+Left as they are, because the new one is for another game version: {}.	تُركت كما هي، لأن الجديدة لإصدار آخر من اللعبة: {}.
+Not updated:	لم يتم تحديثها:
+Update all	تحديث الكل
+Updates: {}	التحديثات: {}
+For the companions you have installed.	للشاشات المرافقة المثبتة لديك.
+The companion is for another game version, so it was not installed	الشاشة المرافقة لإصدار آخر من اللعبة، لذلك لم تُثبت

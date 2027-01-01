@@ -6165,6 +6165,7 @@ Most of the stutters came from the processor: it had too much to do.	A maioria d
 The stutter_ lines say how the game stuttered after its first minute: how many long frames, the longest one (ms), the seconds lost, and how much of that came from preparing graphics (shaders), textures, the graphics chip (gpu), files, the processor (cpu) or an unknown cause, in percent.	As linhas stutter_ dizem como foram os engasgos depois do primeiro minuto: quantos quadros demoraram demais, o mais longo (ms), os segundos perdidos e quanto veio de preparar gráficos (shaders), texturas (textures), o chip gráfico (gpu), arquivos (files), o processador (cpu) ou uma causa desconhecida (unknown), em porcentagem.
 The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.	A linha missing_files tem os nomes dos arquivos do próprio jogo que ele pediu e não encontrou, 5 no máximo.
 No other file names are in it, and no folders of your phone or accounts.	Não inclui outros nomes de arquivos, nem pastas do seu celular, nem contas.
+These lines come from the game's log, and do not go if you leave the log out: last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find; graphics_memory, how much graphics memory was used, free and allowed.	Estas linhas saem do registro (log) do jogo e não são enviadas se você não o anexar: last_files, os arquivos do próprio jogo que ele leu logo antes de fechar; not_drawn, o que ficou sem desenhar; missing_shaders, os gráficos (shaders) que o jogo não encontrou; graphics_memory, quanta memória gráfica foi usada, estava livre e era permitida.
 # The save folder of a game of a collection (Folders.question, SavePick)
 You picked a save folder for {}, but the app kept playing the save in another folder. That is corrected now, so choose which save plays.	Você escolheu uma pasta de salvamento para {}, mas o app continuava usando o salvamento de outra pasta. Isso já foi corrigido: escolha com qual quer jogar.
 The folder you picked for {} holds a save, and so does the one the game plays now. Choose which save plays.	A pasta que você escolheu para {} tem um salvamento, e a que o jogo usa agora também. Escolha com qual quer jogar.
@@ -7196,3 +7197,67 @@ Use the usual cover	Usar a capa de sempre
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Um jogo de Switch 2: estas pastas são para jogos de Switch 1. Abra a seção de Switch 2, toque em + e escolha este arquivo lá.
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	Não foi possível ler um dos arquivos do jogo ao reunir os shaders, então pode faltar algo na imagem. Você pode jogar. Se notar, envie um relatório.
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	Não foi possível ler {} arquivos do jogo ao reunir os shaders, então pode faltar algo na imagem. Você pode jogar. Se notar, envie um relatório.
+No log is sent with it.	Nenhum registro é enviado.
+Handheld turns off this game's motion moves.	O modo Portátil desativa os gestos de movimento deste jogo.
+Its start was cut short, so some of its shaders may be missing. Tap Prepare again to make the rest.	A inicialização dele foi interrompida antes do fim, então podem faltar alguns shaders. Toque em Preparar de novo para fazer o resto.
+{} of the shaders it makes while it runs were not made in the build, so some effects may not show.	Faltam {} dos shaders que o jogo cria enquanto roda, então alguns efeitos podem não aparecer.
+The game closes by itself while its shaders are collected, so some may be missing. Preparing it again would end the same way; the next app version tries once more.	O jogo fecha sozinho enquanto os shaders são reunidos, então podem faltar alguns. Preparar de novo terminaria do mesmo jeito; a próxima versão do app tenta mais uma vez.
+{} of its shaders were not found in its game files. If its screen stays black, please send a report.	Não foram encontrados {} dos shaders nos arquivos do jogo. Se a tela ficar preta, envie um relatório.
+{} of its {} shaders could not be made, so some effects may not show. Its build log lists them.	Não foi possível fazer {} dos {} shaders, então alguns efeitos podem não aparecer. O log da preparação diz quais são.
+Finishing graphics setup stopped with {} shaders still missing, so some text or graphics may not show.	A configuração gráfica final parou quando ainda faltavam {} shaders, então alguns textos ou gráficos podem não aparecer.
+Finishing graphics setup stopped before it got any of the {} shaders it needs.	A configuração gráfica final parou antes de obter qualquer um dos {} shaders de que precisa.
+The app could not read your keys. Add them again in Settings › Console, then tap Retry.	O app não conseguiu ler suas chaves. Adicione-as de novo em Configurações › Console e toque em Tentar de novo.
+The game's update file is missing.	O arquivo de atualização do jogo não foi encontrado.
+The game's base NSP/XCI file is missing.	O arquivo NSP/XCI base do jogo não foi encontrado.
+The game's build folder cannot be reached. Connect its storage again, or pick another Build destination, then tap Retry.	Não é possível acessar a pasta onde o jogo é preparado. Conecte o armazenamento dela de novo, ou escolha outro Destino da preparação, e toque em Tentar de novo.
+Installing the dual-screen companion stopped. {} is ready to play without it. Tap Retry to try the companion again.	A instalação da tela complementar parou. {} está pronto para jogar sem ela. Toque em Tentar de novo para tentar instalar outra vez.
+A mod is being installed, changed or deleted now. Try again when that has ended.	Um mod está sendo instalado, alterado ou apagado agora. Tente de novo quando isso terminar.
+Docked is 1080p and runs below 60 fps on some devices.	No modo Dock a imagem é 1080p e, em alguns aparelhos, fica abaixo de 60 fps.
+Docked is 1080p and dips below 60 fps on some devices.	No modo Dock a imagem é 1080p e, em alguns aparelhos, cai às vezes abaixo de 60 fps.
+Docked is 1080p; the course editor's touch controls need handheld.	No modo Dock a imagem é 1080p; os controles de toque do editor de fases precisam do modo Portátil.
+Docked: the game may ask for a TV latency check first (press A on every fourth beat).	Dock: o jogo pode pedir antes um teste de atraso da TV (aperte A a cada quarta batida).
+Its update file beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	O arquivo de atualização que estava ao lado não foi incluído: um jogo preparado de uma pasta de dump só tem o que há na pasta. Para jogar com ele, prepare o jogo a partir do NSP ou XCI junto com esse arquivo.
+Its DLC files beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	Os arquivos de DLC que estavam ao lado não foram incluídos: um jogo preparado de uma pasta de dump só tem o que há na pasta. Para jogar com eles, prepare o jogo a partir do NSP ou XCI junto com esses arquivos.
+Its update and DLC files beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	Os arquivos de atualização e DLC que estavam ao lado não foram incluídos: um jogo preparado de uma pasta de dump só tem o que há na pasta. Para jogar com eles, prepare o jogo a partir do NSP ou XCI junto com esses arquivos.
+Built with an unsigned build kit.	Preparado com um kit de preparação sem assinatura.
+Built with a build kit that is not checked.	Preparado com um kit de preparação não verificado.
+Built with the previous build kit. The newer one could not be downloaded.	Preparado com o kit de preparação anterior. Não foi possível baixar o mais novo.
+It plays from one .nup because it holds other games too, which playing its NSP directly leaves out.	Ele roda a partir de um único .nup porque também traz outros jogos, que ficariam de fora ao jogar o NSP diretamente.
+It plays from one .nup of about {} because it holds other games too, which playing its NSP directly leaves out.	Ele roda a partir de um único .nup de cerca de {} porque também traz outros jogos, que ficariam de fora ao jogar o NSP diretamente.
+It took {}, and {} game file were kept from before.	Levou {}, e foi aproveitado de antes: {} arquivo do jogo.
+It took {}, and {} game files were kept from before.	Levou {}, e foi aproveitado de antes: {} arquivos do jogo.
+It took {}, and {} part of the game's code were kept from before.	Levou {}, e foi aproveitado de antes: {} parte do código do jogo.
+It took {}, and {} part of the game's code and {} game file were kept from before.	Levou {}, e foi aproveitado de antes: {} parte do código do jogo e {} arquivo do jogo.
+It took {}, and {} part of the game's code and {} game files were kept from before.	Levou {}, e foi aproveitado de antes: {} parte do código do jogo e {} arquivos do jogo.
+It took {}, and {} parts of the game's code were kept from before.	Levou {}, e foi aproveitado de antes: {} partes do código do jogo.
+It took {}, and {} parts of the game's code and {} game file were kept from before.	Levou {}, e foi aproveitado de antes: {} partes do código do jogo e {} arquivo do jogo.
+It took {}, and {} parts of the game's code and {} game files were kept from before.	Levou {}, e foi aproveitado de antes: {} partes do código do jogo e {} arquivos do jogo.
+It took {}, and {} shaders were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders.
+It took {}, and {} shaders and {} game file were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders e {} arquivo do jogo.
+It took {}, and {} shaders and {} game files were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders e {} arquivos do jogo.
+It took {}, and {} shaders and {} part of the game's code were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders e {} parte do código do jogo.
+It took {}, and {} shaders, {} part of the game's code and {} game file were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders, {} parte do código do jogo e {} arquivo do jogo.
+It took {}, and {} shaders, {} part of the game's code and {} game files were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders, {} parte do código do jogo e {} arquivos do jogo.
+It took {}, and {} shaders and {} parts of the game's code were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders e {} partes do código do jogo.
+It took {}, and {} shaders, {} parts of the game's code and {} game file were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders, {} partes do código do jogo e {} arquivo do jogo.
+It took {}, and {} shaders, {} parts of the game's code and {} game files were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders, {} partes do código do jogo e {} arquivos do jogo.
+Finishing graphics setup: open the app to go on	Finalizando a configuração gráfica: abra o app para continuar
+The app could not open the game for the last step, so some graphics may be missing. You can play it. To complete it, tap Prepare again and keep the app on the screen.	O app não conseguiu abrir o jogo para a última etapa, então podem faltar alguns gráficos. Você pode jogar. Para completar, toque em Preparar de novo e deixe o app na tela.
+For game version {}, yours is {}	Para a versão {} do jogo, a sua é a {}
+For game version {}	Para a versão {} do jogo
+This companion is made for game version {}. Yours is {}.	Este complemento é para a versão {} do jogo. A sua é a {}.
+This companion is not made for your version of the game.	Este complemento não é para a sua versão do jogo.
+Not for your game version	Não é para a sua versão do jogo
+Its pages may stay empty. The game and its saves work the same.	As páginas dele podem ficar vazias. O jogo e seus saves funcionam igual.
+Change the companion?	Trocar o complemento?
+A game shows one companion at a time. {} takes the place of {}, which stays on this device so you can change back.	Um jogo mostra um complemento por vez. {} entra no lugar de {}, que continua neste dispositivo para você poder voltar.
+On this device, not in use: version {}	Neste dispositivo, sem uso: versão {}
+The internet list could not be read. This is the one saved on {}.	Não foi possível ler a lista da internet. Esta é a salva em {}.
+Updating {}, {} of {}	Atualizando {}, {} de {}
+Companions updated: {}.	Complementos atualizados: {}.
+Left as they are, because the new one is for another game version: {}.	Ficaram como estavam, porque o novo é para outra versão do jogo: {}.
+Not updated:	Não atualizados:
+Update all	Atualizar todos
+Updates: {}	Atualizações: {}
+For the companions you have installed.	Dos complementos que você tem instalados.
+The companion is for another game version, so it was not installed	O complemento é para outra versão do jogo, por isso não foi instalado

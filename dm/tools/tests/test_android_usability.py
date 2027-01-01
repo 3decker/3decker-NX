@@ -118,7 +118,7 @@ class Wiring(unittest.TestCase):
     def test_the_report_is_what_the_sheet_shows(self):
         src = (SRC / 'FeedbackFlow.java').read_text(encoding='utf-8')
         self.assertEqual(src.count('Feedback.url(k, title, report.get())'), 2)
-        self.assertIn('withElsewhere(report.get(), other[0]', src)
+        self.assertIn('return withElsewhere(ReportHints.with(', src)
 
 
 if __name__ == '__main__':

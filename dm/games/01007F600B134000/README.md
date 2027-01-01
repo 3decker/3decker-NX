@@ -4,6 +4,7 @@
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
+> - **Black after the Ubisoft logo (2.1.7, not run on a phone):** the page where you pick Assassin's Creed III or Liberation is a page of the game itself. The app answered it without showing it, and the launcher asked for it again every frame (ten reports, Adreno and Mali). The app should now show it, with the controller or with touch. Android System WebView has to be turned on. It needs no new Prepare. The page comes with the game's file when 1.6.1 or later added it; if the file is older, or the game is read from a folder, add the game again from the original file.
 > - The game makes shaders when it starts (2 programs by the author's count): Prepare starts it once to save them, then finishes.
 
 Switch 1 base version 1.0.0 (`v0`), Nintendo SDK 5.4.0, NVN 53.209 and Ubisoft's Scimitar / Anvil engine. The launcher and the two games load as separate NROs. The launcher displays an offline HTML page. `subsdk1` supplies GLSLC, and `subsdk2` supplies the SDK movie player.

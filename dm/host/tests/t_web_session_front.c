@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <unistd.h>
 
-int g_page, g_shown, g_closed; char g_doc[0xc01], g_how[16];
+int g_page, g_shown, g_closed; char g_doc[0xc01], g_how[0x440];
 void nxhost_web_event(int kind, int reason, const char *data);
 int hle_web_page_shows(void);
 
@@ -16,6 +16,7 @@ static void *launcher(void *x) {   // from a thread of its own, as the WebView's
     if (g_page == P_URL) nxhost_web_event(1, 4, "http://localhost/?id=2");
     if (g_page == P_BACK) nxhost_web_event(1, 2, "");
     if (g_page == P_APPLET) nxhost_web_event(1, 0, "");
+    if (g_page == P_CLOSED) nxhost_web_event(1, 5, "");
     if (g_page == P_BREAKS) nxhost_web_event(2, 0, "the renderer ended");
     return NULL;
 }

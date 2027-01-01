@@ -170,6 +170,12 @@ if(PEANUTS_RT_TEST)
   target_include_directories(limits_test PRIVATE ${PNRT_DIR}/shim ${PNRT_INC_ROOT} ${PNRT_THIRD_PARTY})
   target_compile_definitions(limits_test PRIVATE PNRT=1 EDEN_DSMOD_BUILD_DEV_TOOLS=0)
   add_test(NAME limits_test COMMAND limits_test)
+  # Which maps are still pictures, so that an idle map page is not redrawn 15 times a second (Eden Duo pull request #57)
+  add_executable(still_map_test test/still_map_test.cpp)
+  target_link_libraries(still_map_test PRIVATE peanuts_rt)
+  target_include_directories(still_map_test PRIVATE ${PNRT_DIR}/shim ${PNRT_INC_ROOT} ${PNRT_THIRD_PARTY})
+  target_compile_definitions(still_map_test PRIVATE PNRT=1 EDEN_DSMOD_BUILD_DEV_TOOLS=0)
+  add_test(NAME still_map_test COMMAND still_map_test)
   # R6: the host's .nup RomFS provider (dm/peanuts/peanuts_nup.c over dm/host/nup_image.h) read on this PC. nup_image.h
   # includes dm/host/plat/plat.h, which refuses any target but Apple / Android arm64: the provider unit alone is compiled
   # as if for Android (declarations only; nothing of plat.h is called but plat_sha256, which nup_test defines over the

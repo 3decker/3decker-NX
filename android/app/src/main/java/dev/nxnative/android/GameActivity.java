@@ -119,6 +119,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        if (!dev.peanuts.build.ShaderCapture.begin(this, hostRunning)) return;   // 3DECKER-NX: a preparation start that came after the build stopped waiting
         activeInstance = this;
         dev.peanuts.ui.GameControls.host(controlsHost = peanutsControls());   // PEANUTS: the stats page's console mode and frame rate cap pop-ups
         peanutsCtl = dev.peanuts.ctl.GameLink.register(this);   // PEANUTS: the same controls for the adb control's game command, from the launcher's process

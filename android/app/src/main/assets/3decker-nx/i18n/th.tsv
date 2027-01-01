@@ -6042,6 +6042,7 @@ Most of the stutters came from the processor: it had too much to do.	กระ�
 The stutter_ lines say how the game stuttered after its first minute: how many long frames, the longest one (ms), the seconds lost, and how much of that came from preparing graphics (shaders), textures, the graphics chip (gpu), files, the processor (cpu) or an unknown cause, in percent.	บรรทัด stutter_ บอกว่าเกมกระตุกอย่างไรหลังนาทีแรก: มีเฟรมยาวกี่เฟรม เฟรมที่ยาวสุด (ms) วินาทีที่เสียไป และเท่าไรมาจากการเตรียมกราฟิก (เชเดอร์) เท็กซ์เจอร์ ชิปกราฟิก (gpu) ไฟล์ โปรเซสเซอร์ (cpu) หรือสาเหตุที่ไม่ทราบ เป็นเปอร์เซ็นต์
 The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.	บรรทัด missing_files มีชื่อไฟล์ของตัวเกมเองที่เกมเรียกหาแต่ไม่พบ สูงสุด 5 ชื่อ
 No other file names are in it, and no folders of your phone or accounts.	ไม่มีชื่อไฟล์อื่น โฟลเดอร์ในโทรศัพท์ของคุณ หรือบัญชีอยู่ในนั้น
+These lines come from the game's log, and do not go if you leave the log out: last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find; graphics_memory, how much graphics memory was used, free and allowed.	บรรทัดเหล่านี้มาจากบันทึก (log) ของเกม และจะไม่ถูกส่งหากคุณไม่แนบบันทึก: last_files คือไฟล์ของตัวเกมเองที่อ่านก่อนเกมปิด; not_drawn คือส่วนของภาพที่ไม่ได้วาด; missing_shaders คือกราฟิก (เชเดอร์) ที่เกมหาไม่พบ; graphics_memory คือหน่วยความจำกราฟิกที่ใช้ ที่ว่าง และที่อนุญาต
 # The save folder of a game of a collection (Folders.question, SavePick)
 You picked a save folder for {}, but the app kept playing the save in another folder. That is corrected now, so choose which save plays.	คุณเลือกโฟลเดอร์เซฟสำหรับ {} แต่แอปยังเล่นเซฟในโฟลเดอร์อื่น ตอนนี้แก้แล้ว เลือกว่าจะเล่นเซฟไหน
 The folder you picked for {} holds a save, and so does the one the game plays now. Choose which save plays.	โฟลเดอร์ที่เลือกสำหรับ {} มีเซฟ และอันที่เกมเล่นอยู่ก็มี เลือกว่าจะเล่นเซฟไหน
@@ -7294,3 +7295,67 @@ Use the usual cover	ใช้ภาพปกเดิม
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	เกม Switch 2: โฟลเดอร์เหล่านี้ใช้สำหรับเกม Switch 1 เปิดส่วน Switch 2 แตะ + แล้วเลือกไฟล์นี้ที่นั่น
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	อ่านไฟล์เกมหนึ่งไฟล์ไม่ได้ตอนรวบรวมเชเดอร์ ภาพจึงอาจขาดบางส่วน ยังเล่นได้ ถ้าเห็นว่าขาด โปรดส่งรายงาน
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	อ่านไฟล์เกม {} ไฟล์ไม่ได้ตอนรวบรวมเชเดอร์ ภาพจึงอาจขาดบางส่วน ยังเล่นได้ ถ้าเห็นว่าขาด โปรดส่งรายงาน
+No log is sent with it.	ไม่มีการส่ง log ไปด้วย
+Handheld turns off this game's motion moves.	โหมดเครื่องพกพาจะปิดท่าควบคุมด้วยการเคลื่อนไหวของเกมนี้
+Its start was cut short, so some of its shaders may be missing. Tap Prepare again to make the rest.	การเริ่มเกมถูกตัดก่อนจบ เชเดอร์บางส่วนจึงอาจขาด แตะ เตรียมใหม่ เพื่อสร้างส่วนที่เหลือ
+{} of the shaders it makes while it runs were not made in the build, so some effects may not show.	เชเดอร์ที่เกมสร้างระหว่างทำงานยังขาดอยู่ {} ตัว เอฟเฟกต์บางอย่างจึงอาจไม่แสดง
+The game closes by itself while its shaders are collected, so some may be missing. Preparing it again would end the same way; the next app version tries once more.	เกมปิดเองระหว่างรวบรวมเชเดอร์ เชเดอร์บางส่วนจึงอาจขาด เตรียมอีกครั้งก็จะจบเหมือนเดิม แอปเวอร์ชันถัดไปจะลองอีกครั้ง
+{} of its shaders were not found in its game files. If its screen stays black, please send a report.	ไม่พบเชเดอร์ {} ตัวในไฟล์เกม ถ้าหน้าจอยังดำ โปรดส่งรายงาน
+{} of its {} shaders could not be made, so some effects may not show. Its build log lists them.	สร้างเชเดอร์ไม่ได้ {} ตัวจากทั้งหมด {} ตัว เอฟเฟกต์บางอย่างจึงอาจไม่แสดง ดูรายการได้ใน log การเตรียม
+Finishing graphics setup stopped with {} shaders still missing, so some text or graphics may not show.	การตั้งค่ากราฟิกขั้นสุดท้ายหยุดขณะที่ยังขาดเชเดอร์ {} ตัว ข้อความหรือกราฟิกบางส่วนจึงอาจไม่แสดง
+Finishing graphics setup stopped before it got any of the {} shaders it needs.	การตั้งค่ากราฟิกขั้นสุดท้ายหยุดก่อนได้เชเดอร์ที่ต้องใช้ {} ตัวแม้แต่ตัวเดียว
+The app could not read your keys. Add them again in Settings › Console, then tap Retry.	แอปอ่านคีย์ของคุณไม่ได้ เพิ่มใหม่ใน การตั้งค่า › คอนโซล แล้วแตะ ลองใหม่
+The game's update file is missing.	ไม่พบไฟล์อัปเดตของเกม
+The game's base NSP/XCI file is missing.	ไม่พบไฟล์ NSP/XCI หลักของเกม
+The game's build folder cannot be reached. Connect its storage again, or pick another Build destination, then tap Retry.	เข้าถึงโฟลเดอร์ที่ใช้เตรียมเกมไม่ได้ ต่อที่เก็บข้อมูลอีกครั้ง หรือเลือก ปลายทางของบิลด์ อื่น แล้วแตะ ลองใหม่
+Installing the dual-screen companion stopped. {} is ready to play without it. Tap Retry to try the companion again.	การติดตั้งจอคู่หูหยุดลง {} พร้อมเล่นโดยไม่มีจอคู่หู แตะ ลองใหม่ เพื่อลองติดตั้งอีกครั้ง
+A mod is being installed, changed or deleted now. Try again when that has ended.	กำลังติดตั้ง เปลี่ยน หรือลบม็อดอยู่ ลองใหม่เมื่อเสร็จแล้ว
+Docked is 1080p and runs below 60 fps on some devices.	โหมดด็อกแสดงภาพ 1080p และทำงานต่ำกว่า 60 fps ในบางเครื่อง
+Docked is 1080p and dips below 60 fps on some devices.	โหมดด็อกแสดงภาพ 1080p และบางครั้งตกต่ำกว่า 60 fps ในบางเครื่อง
+Docked is 1080p; the course editor's touch controls need handheld.	โหมดด็อกแสดงภาพ 1080p ส่วนการสัมผัสในตัวสร้างด่านต้องใช้โหมดเครื่องพกพา
+Docked: the game may ask for a TV latency check first (press A on every fourth beat).	โหมดด็อก: เกมอาจขอตรวจความหน่วงของทีวีก่อน (กด A ทุกจังหวะที่สี่)
+Its update file beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	ไม่ได้รวมไฟล์อัปเดตที่อยู่ข้างกัน: เกมที่เตรียมจากโฟลเดอร์ดัมป์มีเฉพาะสิ่งที่อยู่ในโฟลเดอร์ หากต้องการเล่นพร้อมไฟล์นั้น ให้เตรียมเกมจาก NSP หรือ XCI พร้อมกับไฟล์นั้น
+Its DLC files beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	ไม่ได้รวมไฟล์ DLC ที่อยู่ข้างกัน: เกมที่เตรียมจากโฟลเดอร์ดัมป์มีเฉพาะสิ่งที่อยู่ในโฟลเดอร์ หากต้องการเล่นพร้อมไฟล์เหล่านั้น ให้เตรียมเกมจาก NSP หรือ XCI พร้อมกับไฟล์เหล่านั้น
+Its update and DLC files beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	ไม่ได้รวมไฟล์อัปเดตและ DLC ที่อยู่ข้างกัน: เกมที่เตรียมจากโฟลเดอร์ดัมป์มีเฉพาะสิ่งที่อยู่ในโฟลเดอร์ หากต้องการเล่นพร้อมไฟล์เหล่านั้น ให้เตรียมเกมจาก NSP หรือ XCI พร้อมกับไฟล์เหล่านั้น
+Built with an unsigned build kit.	เตรียมด้วยชุดบิลด์ที่ไม่ได้ลงชื่อ
+Built with a build kit that is not checked.	เตรียมด้วยชุดบิลด์ที่ยังไม่ได้ตรวจสอบ
+Built with the previous build kit. The newer one could not be downloaded.	เตรียมด้วยชุดบิลด์ก่อนหน้า ดาวน์โหลดชุดที่ใหม่กว่าไม่ได้
+It plays from one .nup because it holds other games too, which playing its NSP directly leaves out.	เล่นจาก .nup ไฟล์เดียวเพราะมีเกมอื่นอยู่ด้วย ซึ่งจะหายไปถ้าเล่นจาก NSP โดยตรง
+It plays from one .nup of about {} because it holds other games too, which playing its NSP directly leaves out.	เล่นจาก .nup ไฟล์เดียวขนาดประมาณ {} เพราะมีเกมอื่นอยู่ด้วย ซึ่งจะหายไปถ้าเล่นจาก NSP โดยตรง
+It took {}, and {} game file were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: ไฟล์เกม {} ไฟล์
+It took {}, and {} game files were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: ไฟล์เกม {} ไฟล์
+It took {}, and {} part of the game's code were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: โค้ดเกม {} ส่วน
+It took {}, and {} part of the game's code and {} game file were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: โค้ดเกม {} ส่วน และไฟล์เกม {} ไฟล์
+It took {}, and {} part of the game's code and {} game files were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: โค้ดเกม {} ส่วน และไฟล์เกม {} ไฟล์
+It took {}, and {} parts of the game's code were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: โค้ดเกม {} ส่วน
+It took {}, and {} parts of the game's code and {} game file were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: โค้ดเกม {} ส่วน และไฟล์เกม {} ไฟล์
+It took {}, and {} parts of the game's code and {} game files were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: โค้ดเกม {} ส่วน และไฟล์เกม {} ไฟล์
+It took {}, and {} shaders were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: เชเดอร์ {} ตัว
+It took {}, and {} shaders and {} game file were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: เชเดอร์ {} ตัว และไฟล์เกม {} ไฟล์
+It took {}, and {} shaders and {} game files were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: เชเดอร์ {} ตัว และไฟล์เกม {} ไฟล์
+It took {}, and {} shaders and {} part of the game's code were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: เชเดอร์ {} ตัว และโค้ดเกม {} ส่วน
+It took {}, and {} shaders, {} part of the game's code and {} game file were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: เชเดอร์ {} ตัว, โค้ดเกม {} ส่วน และไฟล์เกม {} ไฟล์
+It took {}, and {} shaders, {} part of the game's code and {} game files were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: เชเดอร์ {} ตัว, โค้ดเกม {} ส่วน และไฟล์เกม {} ไฟล์
+It took {}, and {} shaders and {} parts of the game's code were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: เชเดอร์ {} ตัว และโค้ดเกม {} ส่วน
+It took {}, and {} shaders, {} parts of the game's code and {} game file were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: เชเดอร์ {} ตัว, โค้ดเกม {} ส่วน และไฟล์เกม {} ไฟล์
+It took {}, and {} shaders, {} parts of the game's code and {} game files were kept from before.	ใช้เวลา {} และใช้ของเดิมต่อ: เชเดอร์ {} ตัว, โค้ดเกม {} ส่วน และไฟล์เกม {} ไฟล์
+Finishing graphics setup: open the app to go on	กำลังตั้งค่ากราฟิกให้เสร็จ: เปิดแอปเพื่อทำต่อ
+The app could not open the game for the last step, so some graphics may be missing. You can play it. To complete it, tap Prepare again and keep the app on the screen.	แอปเปิดเกมสำหรับขั้นตอนสุดท้ายไม่ได้ กราฟิกบางส่วนจึงอาจขาด ยังเล่นได้ หากต้องการทำให้ครบ แตะ เตรียมใหม่ แล้วเปิดแอปค้างไว้บนหน้าจอ
+For game version {}, yours is {}	สำหรับเกมเวอร์ชัน {} ของคุณคือ {}
+For game version {}	สำหรับเกมเวอร์ชัน {}
+This companion is made for game version {}. Yours is {}.	จอคู่หูนี้ทำมาสำหรับเกมเวอร์ชัน {} ของคุณคือ {}
+This companion is not made for your version of the game.	จอคู่หูนี้ไม่ได้ทำมาสำหรับเวอร์ชันเกมของคุณ
+Not for your game version	ไม่ใช่สำหรับเวอร์ชันเกมของคุณ
+Its pages may stay empty. The game and its saves work the same.	หน้าของมันอาจว่างเปล่า เกมและเซฟยังทำงานเหมือนเดิม
+Change the companion?	เปลี่ยนจอคู่หูไหม
+A game shows one companion at a time. {} takes the place of {}, which stays on this device so you can change back.	เกมแสดงจอคู่หูได้ครั้งละหนึ่งแบบ {} จะมาแทน {} ซึ่งยังอยู่บนเครื่องนี้ คุณจึงเปลี่ยนกลับได้
+On this device, not in use: version {}	อยู่บนเครื่องนี้ ไม่ได้ใช้: เวอร์ชัน {}
+The internet list could not be read. This is the one saved on {}.	อ่านรายการจากอินเทอร์เน็ตไม่ได้ นี่คือรายการที่บันทึกไว้เมื่อ {}
+Updating {}, {} of {}	กำลังอัปเดต {} {} จาก {}
+Companions updated: {}.	จอคู่หูที่อัปเดตแล้ว: {}
+Left as they are, because the new one is for another game version: {}.	ปล่อยไว้เหมือนเดิม เพราะตัวใหม่สำหรับเกมเวอร์ชันอื่น: {}
+Not updated:	ไม่ได้อัปเดต:
+Update all	อัปเดตทั้งหมด
+Updates: {}	อัปเดต: {}
+For the companions you have installed.	สำหรับจอคู่หูที่คุณติดตั้งไว้
+The companion is for another game version, so it was not installed	จอคู่หูนี้สำหรับเกมเวอร์ชันอื่น จึงไม่ได้ติดตั้ง

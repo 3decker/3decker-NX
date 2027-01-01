@@ -287,13 +287,19 @@ public final class FollowUp {
         attach.setText(t(a, build ? "Attach the preparation log (its first and last lines and some from between, without file names, folders or keys): it shows where it stopped"
                 : "Attach the game's newest log (without file names, folders or keys): play until the problem happens again first, then answer"));
         attach.setChecked(true);
-        if (log != null) box.group(attach);
+        SentLog sent = SentLog.of(log);
+        if (log != null) {
+            box.group(attach);
+            SentLogUi logPart = new SentLogUi(a, sent);   // 3DECKER-NX: the very text that goes, as a report's window shows it
+            box.under(logPart);
+            attach.setOnCheckedChangeListener((v, on) -> logPart.show(on ? sent : null));
+        }
         box.note(t(a, i.still ? "Your answer and the app's version are added to the public report on GitHub." : "Your answer is added to the public report on GitHub."));
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
         sh.setTitle(t(a, i.still ? "Still happens" : ReportList.title(i.kind, i.text))).setView(box);
         sh.setPositiveButton("Send", (d, w) -> {
             String words = Feedback.scrubWords(answer.getText().toString().trim(), i.still ? 2900 : 3000);   // no paths, file names or e-mail, as a report
-            send(a, n, key, id, i.still ? ReportList.still(BuildConfig.VERSION_NAME, words) : words, words, log != null && attach.isChecked() ? log : null, false);
+            send(a, n, key, id, i.still ? ReportList.still(BuildConfig.VERSION_NAME, words) : words, words, attach.isChecked() ? sent : null, false);
         });
         sh.setNeutralButton("Don't ask again", (d, w) -> seen(a, n, id));
         sh.setNegativeButton("Later", (d, w) -> prefs(a).edit().putLong("asked_at", 0).apply());   // asked again at the next start
@@ -344,18 +350,18 @@ public final class FollowUp {
      *  window shows (Unsent.withAnswer); gone once sent or put away */
     private static final String UNSENT = "unsent_answers";
 
-    private static void send(MainActivity a, String n, String key, String id, String text, java.io.File log, boolean answer) { send(a, n, key, id, text, text, log, answer); }
+    private static void send(MainActivity a, String n, String key, String id, String text, SentLog log, boolean answer) { send(a, n, key, id, text, text, log, answer); }
 
     /** answer: a reply to the developer's answer to the player's question (Ask the developer); words: what the player wrote of the text, kept when it cannot be sent */
-    private static void send(MainActivity a, String n, String key, String id, String text, String words, java.io.File log, boolean answer) {
+    private static void send(MainActivity a, String n, String key, String id, String text, String words, SentLog log, boolean answer) {
         if (text.isEmpty() && log == null) { dev.peanuts.ui.Toasts.makeText(a, t(a, "Write an answer or attach the log."), android.widget.Toast.LENGTH_LONG).show(); return; }
         dev.peanuts.ui.Toasts.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
-        String once = SendOnce.key("followup", n, id, text, String.valueOf(log));
+        String once = SendOnce.key("followup", n, id, text, log == null ? "null" : log.name);
         if (!SendOnce.begin(once)) return;   // 3DECKER-NX: on its way already
         new Thread(() -> {
-            String excerpt = Feedback.logExcerpt(log);
+            String excerpt = log == null ? null : log.text();
             int code = post(body(n, key, text, excerpt));
-            if (code == 413 && excerpt != null) code = post(body(n, key, text, Feedback.logExcerpt(log, 16_000)));
+            if (code == 413 && excerpt != null) code = post(body(n, key, text, Unsent.part(excerpt, 16_000)));
             int got = code;
             SendOnce.end(once);
             if (got / 100 != 2 && got != 409)   // here, not on the screen: it may be gone

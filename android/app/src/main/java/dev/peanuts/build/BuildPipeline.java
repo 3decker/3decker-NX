@@ -580,6 +580,8 @@ public final class BuildPipeline {
     private static volatile boolean front;
     /** The library tells whether one of the app's own screens is resumed (dev.peanuts.ui.Library, activity lifecycle callbacks of this process) */
     public static void front(boolean on) { front = on; }
+    /** 3DECKER-NX: what it told last */
+    static boolean inFront() { return front; }
 
     /**
      * The channel for a build's end notification. The progress channel is LOW (silent) and its importance cannot be raised once it exists, so a build that

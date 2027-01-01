@@ -46,4 +46,6 @@ shader_note	FIFA 19 shaders
 # A frame has 2 MB of command memory, and 512 KB for its texture copies (main+0x134f5d4). The callback for more (main+0x1259350) prints "FATAL: out of command memory"
 # and writes to address 6 on purpose. A host's records are larger than the console's commands: memory of the host's goes on in its place (README.md)
 option	DM_NVN_CMD_OVERFLOW_ALL	Extra command memory	Lends the game memory when a frame needs more drawing commands than it set aside, instead of letting it close. Restart the game to apply.	restart
+
+# On: the sizes and the callback that stops the game were read in its code (README.md, Command memory). That this game reaches the limit was not seen; FIFA 22, with the same callback, did
 recommend	any	option.DM_NVN_CMD_OVERFLOW_ALL=on

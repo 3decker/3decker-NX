@@ -87,7 +87,8 @@ public final class BuildService extends Service {
     private int notInFiles;    // 3DECKER-NX: of a game that makes shaders while it runs: those of its files that its pack lacks
     private boolean startCloses;   // 3DECKER-NX: the same, twice at the same point: this app version does not start the game for it again
     private boolean startCut;  // 3DECKER-NX: the start that saves those was cut short: its pack may lack some that no list counts
-    private String filesUnread = "";   // 3DECKER-NX: the ready message's last line when the split left game files out (BuildReuse.unreadText)
+    private String filesUnread = "";   // 3DECKER-NX: the ready message's last lines: a last step that could not open the game (ShaderCapture.NOT_OPENED), game files the split left out (BuildReuse.unreadText)
+    private boolean notOpened;   // 3DECKER-NX: the first of them
     private int notCaptured;   // PEANUTS: run-time shaders the capture start did not reach, left out of this build's pack (stepRuntimeShaders)
     private long runStart;
     private String logKey = "";
@@ -588,6 +589,7 @@ public final class BuildService extends Service {
         runStart = System.currentTimeMillis();
         notCaptured = notInFiles = 0;   // PEANUTS
         filesUnread = "";   // 3DECKER-NX
+        notOpened = false;
         startCut = startCloses = false;
         logKey = "";
         logBucket = -1;
@@ -762,7 +764,7 @@ public final class BuildService extends Service {
             String nupNote = nupForPrograms == null ? "" : " It plays from one .nup" + (nupForProgramsBytes > 0 ? " of about " + Reimport.size(nupForProgramsBytes) : "")
                     + " because it holds other games too, which playing its NSP directly leaves out.";   // #2603: why it is not played directly
             ok = true;
-            filesUnread = unread(r, dump);
+            filesUnread = (notOpened ? ShaderCapture.NOT_OPENED : "") + unread(r, dump);
             message = name + " is ready to play." + reused(r, dump) + shadersLeftOut(r, dump) + r.leftOutNote() + Kits.builtWith(this, r.titleId) + nupNote + filesUnread;
             progress("done", 100, message);
             dev.peanuts.ui.CrackedCount.never(() -> cracked(r, dump, startedAt), e -> Log.w(TAG, "peanuts cracked: the build is not counted: " + e));   // after done; a failure in it is logged, never the build's
@@ -1253,6 +1255,8 @@ public final class BuildService extends Service {
         return NUP_WITHOUT_UPDATE + "\nUpdate found, not in the .nup: " + r.update;
     }
 
+    private static final String GAME_NOT_OPENED = "Android did not let graphics setup start. Open the app and tap Retry.";   // 3DECKER-NX: a pack that cannot draw without this step
+
     /**
      * (b2) the shaders the game compiles at run time ({@link RuntimeShaders}): when the finished job still misses some, the game is started once to capture them
      * and the job is run again from its split; the pack of the second run is returned (the same folder)
@@ -1281,23 +1285,28 @@ public final class BuildService extends Service {
         if (all) need = RuntimeShaders.ALL;
         // 3DECKER-NX end
         if (!all) log("runtime shaders: " + need + " missing from the pack of " + name + ": capturing");
-        boolean enough = next == RuntimeShaderMap.RERUN || new RuntimeShaders(this).capture(r.titleId, work, dump, pack, need, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
+        RuntimeShaders start = new RuntimeShaders(this);   // 3DECKER-NX
+        boolean enough = next == RuntimeShaderMap.RERUN || start.capture(r.titleId, work, dump, pack, need, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
         if (cancelled) throw new IOException("Build cancelled.");
         // 3DECKER-NX: a start that saved none is tried once more, and the game's last lines go into this log (Luigi's Mansion 2 HD on a Mali phone, report #3172: four Retries, each
         // ending after 18 s, and nothing said why). The pack is kept then when it has the shaders of the game files: two missing of thousands are no reason to refuse it
         if (!enough && RuntimeShaders.captured(RuntimeShaders.captureDir(work)) == 0) {
-            for (String l : RuntimeShaders.lastWords(this, r.titleId)) log("  game: " + l);
-            log("runtime shaders: none captured; starting the game once more");
-            enough = new RuntimeShaders(this).capture(r.titleId, work, dump, pack, need, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
+            if (start.notOpened()) log("capture start: the game did not open" + (start.away() ? ": the app was not on the screen" : ""));
+            else for (String l : RuntimeShaders.lastWords(this, r.titleId)) log("  game: " + l);
+            if (!start.away()) log("runtime shaders: none captured; starting the game once more");
+            if (!start.away()) enough = start.capture(r.titleId, work, dump, pack, need, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
             if (cancelled) throw new IOException("Build cancelled.");
             if (!enough && RuntimeShaders.captured(RuntimeShaders.captureDir(work)) == 0 && RuntimeShaders.inPack(pack) > 0) {
-                for (String l : RuntimeShaders.lastWords(this, r.titleId)) log("  game: " + l);
+                notOpened = start.notOpened();
+                if (!notOpened) for (String l : RuntimeShaders.lastWords(this, r.titleId)) log("  game: " + l);
                 log("runtime shaders: " + name + " made none in two starts; the pack is kept with the shaders of the game files");
                 return keptPack(r, work, jobFile, pack, runtimeNeed);   // 3DECKER-NX: with what it lacks
             }
         }
+        notOpened = start.notOpened();
         if (!enough) {
             int have = RuntimeShaders.captured(RuntimeShaders.captureDir(work));
+            if (have == 0 && notOpened) throw new IOException(GAME_NOT_OPENED);
             if (have == 0) throw new IOException(String.format(Locale.ROOT, "Finishing graphics setup stopped before it got any of the %,d shaders it needs. ", all ? runtimeNeed : need) + Prepare.RETRY_SHARE);
             if (!all) log("runtime shaders: only " + have + " of " + need + " captured; re-running the job with those");
         }
@@ -1325,7 +1334,7 @@ public final class BuildService extends Service {
         RuntimeShaderMap.Start s = RuntimeShaderMap.Start.read(RuntimeShaders.startFile(work));
         boolean cut = (runtimeLeft > 0 || RuntimeShaders.keepAll(this, r.titleId) >= 0) && s.end.equals(RuntimeShaderMap.CUT);
         startCloses = cut && s.alwaysCloses(dev.nxnative.android.BuildConfig.VERSION_NAME);
-        startCut = cut && !startCloses;
+        startCut = cut && !startCloses && !notOpened;   // not opened: ShaderCapture.NOT_OPENED says it
         log("capture start: the pack lacks " + runtimeLeft + " of the run-time list and " + notInFiles + " of the game files; its start [" + s.end + "], closed " + s.closed);
         return pack;
     }
@@ -1339,14 +1348,22 @@ public final class BuildService extends Service {
         if (RuntimeShaders.fed(work, jobFile)) return pack;
         int need = RuntimeShaders.outputs(this, r.titleId);
         log("runtime shaders: " + name + " compiles about " + need + " programs at its start: capturing");
-        new RuntimeShaders(this).capture(r.titleId, work, dump, pack, need, true, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
-        if (cancelled) throw new IOException("Build cancelled.");
+        RuntimeShaders start = new RuntimeShaders(this);
+        for (int i = 0; i < 2; i++) {   // a game that did not open is tried once more
+            start.capture(r.titleId, work, dump, pack, need, true, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
+            if (cancelled) throw new IOException("Build cancelled.");
+            if (!start.notOpened()) break;
+            log("capture start: the game did not open" + (start.away() ? ": the app was not on the screen" : ""));
+            if (start.away()) break;
+        }
+        notOpened = start.notOpened();
         int have = RuntimeShaders.captured(RuntimeShaders.captureDir(work));
         if (have == 0 && RuntimeShaders.inPack(pack) > 0) {   // the game files gave the others: the game can draw most things
             notCaptured = need;
             log("runtime shaders: " + name + " made none in its start; the pack is kept with the shaders of the game files");
             return pack;
         }
+        if (have == 0 && notOpened) throw new IOException(GAME_NOT_OPENED);
         if (have == 0) throw new IOException(String.format(Locale.ROOT, "Finishing graphics setup stopped before it got any of the %,d shaders it needs. ", need) + Prepare.RETRY_SHARE);
         log("runtime shaders: " + have + " captured (the profile's author counted " + need + "); running the job again with them");
         RuntimeShaders.rerun(work, jobFile);
@@ -1389,11 +1406,22 @@ public final class BuildService extends Service {
         File root = companionRoot(pack, dumpWork(r, pack));
         log("companion " + r.companionPackage + " for " + r.titleId + " into " + root);
         progress("companion", percent.at(BuildPercent.COMPANION, 0, SystemClock.elapsedRealtime()), "Looking up the dual-screen companion");
-        Companions.Item item = Companions.find(Companions.fetch(), r.titleId);
+        java.util.List<Companions.Item> catalog = Companions.fetch();
+        // 3DECKER-NX: an earlier app may have left one companion in the other's folder: each goes to its own first, or the wrong one would count as in use and be
+        // put over it. No Context, as for the install below: the game being built is not the one playing
+        dev.peanuts.Installer.settle(root, r.titleId, dev.peanuts.CompanionLines.names(dev.peanuts.CompanionLines.ofTitle(catalog, r.titleId)), null);
+        Companions.Item item = Companions.find(catalog, r.titleId, root, r.companionPackage);
         if (item == null) throw new BuildListener.Failure("No dual-screen companion is available for " + name + " now. The game is ready to play without one.", BuildListener.OTHER);
         String have = Companions.installedVersion(root, item.packageName);
         if (have != null && Companions.compareVersions(have, item.version) >= 0) { log("companion: " + Companions.label(item.packageName, have) + " installed already"); progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), name + "'s dual-screen companion is installed already, version " + have); return; }
-        Companions.install(item, root, getCacheDir(), (what, done, total) -> progress("companion", percent.at(BuildPercent.COMPANION, BuildPercent.companionFraction(what, done, total), SystemClock.elapsedRealtime()), companionStep(what)));
+        try {
+            Companions.install(item, root, getCacheDir(), (what, done, total) -> progress("companion", percent.at(BuildPercent.COMPANION, BuildPercent.companionFraction(what, done, total), SystemClock.elapsedRealtime()), companionStep(what)),
+                    dev.peanuts.ui.CompanionGame.of(this, r.titleId).build, false, null);
+        } catch (dev.peanuts.Installer.OtherGameVersion e) {   // 3DECKER-NX: never put in by itself; the game's page installs it when the player wants it anyway
+            log("companion: " + Companions.label(item.packageName, item.version) + " is not made for this version of the game: not installed");
+            progress("companion", percent.skip(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), "The companion is for another game version, so it was not installed");
+            return;
+        }
         log("companion: " + Companions.label(item.packageName, item.version) + " installed");
         progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), name + "'s dual-screen companion is installed, version " + item.version);
     }

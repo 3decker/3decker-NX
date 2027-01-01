@@ -122,7 +122,7 @@ public final class CtlPort {
         if (!anyway && GameSheet.wouldAsk(a, t))
             return new String[] {"wrong_version", "This version is not one of this app's versions of " + t.name + ": the game page asks \"Build anyway?\" first. The job command's try_anyway with this title_id gives that answer."};
         if (GameSheet.differs(a, t)) return new String[] {"refused", "The .nup of " + t.name + " does not hold what was chosen on its page: the reimport command makes it again."};
-        GameSheet.State s = GameSheet.resumeState(a, t, CompanionPort.forTitle(Library.catalogNow(), t.titleId));
+        GameSheet.State s = GameSheet.resumeState(a, t, CompanionPort.forTitle(Library.catalogNow(), t));
         s.buildAnyway = anyway;
         String why = lib.startBuild(s);
         return why == null ? null : new String[] {"refused", why};
@@ -163,7 +163,7 @@ public final class CtlPort {
         data.put("delete_first", first);
         if (!confirm) return new String[] {"needs_confirm", (first ? dev.peanuts.build.Reimport.deleteFirst(p, t.name) + " Found: " + dev.peanuts.build.Reimport.found(p) + "."
                 : dev.peanuts.build.Reimport.confirm(p, t.name)) + " Add -e confirm true."};
-        String why = GameSheet.reimport(a, lib, t, CompanionPort.forTitle(Library.catalogNow(), t.titleId), p, first, false);
+        String why = GameSheet.reimport(a, lib, t, CompanionPort.forTitle(Library.catalogNow(), t), p, first, false);
         return why == null ? null : new String[] {"refused", why};
     }
 

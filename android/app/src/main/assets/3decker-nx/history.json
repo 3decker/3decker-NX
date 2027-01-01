@@ -5445,6 +5445,25 @@
  },
  "entries": [
   {
+   "id": "2.1.7-zelda-dos-acompanantes",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "0100F2C0115B6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ahora puedes elegir entre sus dos acompañantes: el de siempre y Purah Pad. Cada uno tiene su fila y sus actualizaciones. Al cambiar, el otro se queda en tu equipo para volver a él sin descargarlo. Aún no lo hemos probado en un teléfono.",
+    "pt": "Agora você pode escolher entre os dois complementos dele: o de sempre e o Purah Pad. Cada um tem sua linha e suas atualizações. Ao trocar, o outro fica no seu aparelho para você voltar sem baixar de novo. Ainda não testamos em um celular.",
+    "en": "You can now choose between its two companions: the usual one and the Purah Pad. Each has its own row and its own updates. When you change, the other one stays on your device, so you can go back without a download. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.7-wiiu-registro",
    "version": "2.1.7",
    "date": "-",
@@ -5513,6 +5532,23 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.7-reportes-datos",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes llevan más datos técnicos para encontrar los fallos: los archivos del propio juego que se leían antes de un cierre, lo que no se dibujó, los gráficos que faltaban y la memoria gráfica. Nada de tu teléfono, tus partidas ni tus mods. Los ves antes de enviar y, si no adjuntas el registro, no se mandan. «Ver todo lo que se envía» enseña ahora también el texto exacto del registro. No lo hemos probado en un teléfono.",
+    "pt": "Os relatórios levam mais dados técnicos para encontrar as falhas: os arquivos do próprio jogo que eram lidos antes de fechar, o que não foi desenhado, os gráficos que faltavam e a memória gráfica. Nada do seu celular, dos seus saves nem dos seus mods. Você os vê antes de enviar e, se não anexar o registro, eles não são enviados. «Ver tudo o que é enviado» agora também mostra o texto exato do registro. Ainda não testamos em um celular.",
+    "en": "Reports carry more technical data to find faults: the game's own files being read before it closed, what was not drawn, the graphics that were missing and the graphics memory. Nothing of your phone, your saves or your mods. You see them before sending and, if you do not attach the log, they are not sent. \"See everything that is sent\" now also shows the exact text of the log. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.7-reporte-que-hace-con-el-amiibo",
    "version": "2.1.7",
    "date": "-",
@@ -5547,6 +5583,26 @@
    "area": "app",
    "reports": [
     7919
+   ]
+  },
+  {
+   "id": "2.1.7-preparar-no-se-pierde-al-final",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al preparar un juego de Switch, el último paso, «Terminando la configuración gráfica», abre el juego un momento. Si no se abría en 30 segundos, se perdía toda la preparación, aunque solo faltaran dos shaders. Ahora la app lo intenta otra vez y, si tampoco se abre, deja el juego listo para jugar. Te avisa de que pueden faltar algunos gráficos y de cómo completarlo. Si estás en otra app o con la pantalla apagada, espera a que vuelvas, hasta 30 minutos, o 2 minutos si hay más juegos en la cola. Aún no lo hemos probado en un teléfono.",
+    "pt": "Ao preparar um jogo de Switch, a última etapa, «Finalizando a configuração gráfica», abre o jogo por um momento. Se ele não abrisse em 30 segundos, toda a preparação se perdia, mesmo que só faltassem dois shaders. Agora o app tenta de novo e, se o jogo ainda não abrir, ele fica pronto para jogar. O app avisa que podem faltar alguns gráficos e como completar. Se você estiver em outro app ou com a tela desligada, ele espera você voltar, por até 30 minutos, ou 2 minutos se houver mais jogos na fila. Ainda não testamos em um celular.",
+    "en": "When you prepare a Switch game, the last step, \"Finishing graphics setup\", opens the game for a moment. If it did not open within 30 seconds, the whole preparation was lost, even when only two shaders were missing. Now the app tries once more and, if the game still does not open, leaves it ready to play. It tells you that some graphics may be missing and how to complete them. If you are in another app or the screen is off, it waits for you to come back, up to 30 minutes, or 2 minutes when more games are in the queue. Not tested on a phone yet."
+   },
+   "area": "app",
+   "reports": [
+    7938
    ]
   },
   {
@@ -5655,6 +5711,46 @@
     1855,
     7883
    ]
+  },
+  {
+   "id": "2.1.7-minecraft-story-mode-arranque",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "010059C002AC2000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego se cerraba al arrancar, y el cambio de la 2.1.4 no lo arregló. Ahora la app le da la versión gráfica que pide, y con eso debería arrancar. No tienes que prepararlo de nuevo. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "O jogo fechava ao iniciar, e a mudança da 2.1.4 não resolveu. Agora o app informa a versão gráfica que ele pede, e com isso deve iniciar. Não é preciso preparar de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "The game closed at the start, and the change in 2.1.4 did not fix it. The app now gives it the graphics version it asks for, so it should start. You do not have to prepare it again. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    6184,
+    7316,
+    7952
+   ]
+  },
+  {
+   "id": "2.1.7-memoria-fuera-reportes",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes de un cierre ya no llevan trozos de la memoria del juego, donde podía quedar un nombre o un texto escrito por ti. Dicen en qué parte del juego falló y de qué tipo era cada valor. El registro completo sigue en tu teléfono. No lo hemos probado en un teléfono.",
+    "pt": "Os relatórios de um fechamento não levam mais pedaços da memória do jogo, onde podia ficar um nome ou um texto escrito por você. Eles dizem em que parte do jogo falhou e de que tipo era cada valor. O registro completo continua no seu celular. Ainda não testamos em um celular.",
+    "en": "Crash reports no longer carry pieces of the game's memory, where a name or a text you typed could be. They say in which part of the game it failed and what kind of value each one was. The full log stays on your phone. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.7-life-is-strange-sin-color",
@@ -5802,6 +5898,54 @@
    ]
   },
   {
+   "id": "2.1.7-avisos-en-su-idioma",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Varios avisos que salían en inglés ya están en los siete idiomas: lo que dice la app al terminar de preparar un juego (shaders que pueden faltar, cuánto tardó), por qué se detuvo, y las notas del modo de consola de cinco juegos.",
+    "pt": "Vários avisos que apareciam em inglês agora estão nos sete idiomas: o que o app diz ao terminar de preparar um jogo (shaders que podem faltar, quanto demorou), por que parou, e as notas do modo do console de cinco jogos.",
+    "en": "Several notices that showed in English are now in the seven languages: what the app says when a game has been prepared (shaders that may be missing, how long it took), why it stopped, and the console mode notes of five games."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.7-assassins-creed-3-pagina-de-inicio",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "01007F600B134000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Assassin's Creed III Remastered se quedaba en negro después del logo de Ubisoft. La pantalla donde eliges entre Assassin's Creed III y Liberation es una página del propio juego, y la app la respondía sin mostrarla. Ahora debería aparecer, y se usa con el mando o tocando la pantalla. No hace falta prepararlo otra vez. Si sigue en negro, añade el juego otra vez desde tu archivo original. Necesita «Android System WebView» activado. Aún no lo hemos probado en un teléfono.",
+    "pt": "Assassin's Creed III Remastered ficava em preto depois do logo da Ubisoft. A tela em que você escolhe entre Assassin's Creed III e Liberation é uma página do próprio jogo, e o app respondia sem mostrá-la. Agora ela deve aparecer, e dá para usar o controle ou o toque. Não é preciso preparar de novo. Se continuar em preto, adicione o jogo outra vez a partir do seu arquivo original. Precisa do «Android System WebView» ativado. Ainda não testamos em um celular.",
+    "en": "Assassin's Creed III Remastered stayed black after the Ubisoft logo. The screen where you pick Assassin's Creed III or Liberation is a page of the game itself, and the app answered it without showing it. It should now appear, and works with the controller or by touch. There is no need to prepare the game again. If it stays black, add the game again from your original file. Android System WebView has to be turned on. Not tested on a phone yet."
+   },
+   "area": "gráficos",
+   "reports": [
+    4899,
+    4921,
+    5468,
+    5946,
+    6010,
+    6346,
+    6365,
+    6807,
+    7553,
+    7946
+   ]
+  },
+  {
    "id": "2.1.7-amiibo-que-se-queda",
    "version": "2.1.7",
    "date": "-",
@@ -5841,6 +5985,25 @@
    "reports": [
     6491
    ]
+  },
+  {
+   "id": "2.1.7-acompanantes-menos-redibujos",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El acompañante de la segunda pantalla dibuja menos veces su página cuando tiene un mapa quieto, cuando mueves el mapa y al cambiar de página. Así le deja más tiempo del procesador al juego. Aún no lo hemos probado en un teléfono.",
+    "pt": "O complemento da segunda tela desenha a página menos vezes quando o mapa está parado, quando você move o mapa e ao trocar de página. Assim sobra mais processador para o jogo. Ainda não testamos em um celular.",
+    "en": "The second-screen companion draws its page fewer times when its map is still, while you drag the map and when you change pages. That leaves more of the processor to the game. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.6-world-war-z-sin-color",

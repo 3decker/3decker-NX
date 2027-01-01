@@ -616,8 +616,133 @@ final class Feedback {
     /** 3DECKER-NX: the same of an engine of before 2.1.3, which named a save's or an SD card's file too */
     private static final String OLD_MISSED = "before the abort: files it asked for that are not there";
 
-    /** 3DECKER-NX: peanuts_amiibo.c and AmiiboStand name the amiibo placed by its ID and UID, or its name */
-    private static final Pattern AMIIBO = Pattern.compile("(\\bamiibo: ).+?( placed \\()");
+    /**
+     * 3DECKER-NX: what a game had in its memory does not go in a report. A crash's registers and the words of its stack are the game's memory: eight letters fit in one (a player's name, what
+     * was typed), and reports are public. In a dump's line a place in a module stays as it is (main+0x12ab), a register's number stays up to 0xffff, and everything else is said by its
+     * kind: null, small, low (under 16 MB), data (as an address of the game's data), code (an address in a library), other. Of the stack only the places in modules stay. Any other line loses the numbers that
+     * read as text. The log on the phone keeps everything. Running it again on its own result changes nothing
+     */
+    static final class NoMemory {
+        private NoMemory() {}
+        private static final long SMALL = 0xFFFF, PLACE = 0x1FFFFFFFL;   // a module is under 512 MB, and four letters are 0x20202020 or more
+        /** The lines that are words of the stack or of an object and nothing else: they do not go */
+        private static final Pattern RAW = Pattern.compile("^(?:.*\\[dm\\])?\\s*(?:(?:[0-9a-f]{1,16}|\\?)\\s+){1,}(?:[0-9a-f]{1,16}|\\?)\\s*$|\\bstack sp\\+0x\\S+:|\\bbytes below sp:|\\bwaited-for object, \\d+ bytes from ");
+        /** An object's words after its first lines: cut there */
+        private static final Pattern BYTES = Pattern.compile("(\\u2192 \\d+ bytes from ).*?( \\(first 8 bytes = [^)]*\\))?:.*");
+        /** A line of memory: no number of it stays, not even a small one (several in a row may spell a word) */
+        private static final Pattern WORDS = Pattern.compile("\\*x\\d+:|\\bnull write, object |\\bfile read: |\\bstack scan |\\bpeek\\b|\\block \\S+ not lent|\\bholds (?:0x[0-9a-f]+ ){2}");
+        private static final Pattern DUMP = Pattern.compile("\\bCRASH\\b|\\bcrash (?:first|thread|again)|\\[dm\\] (?:fault|bt:|fp=|code |null |nvn last|state dump|WATCH|POLL|x\\d)|\\bhost thread 0x|\\[dm\\] thread 0x|\\[dm\\]   0x[0-9a-f]+ |\\bguest stack:"
+                + "|\\b[xX]\\d{1,2}\\s*[=:]\\s*(?:0x)?[0-9a-fA-F]+\\b|\\b(?:x\\d{1,2}|lr|sp|pst)\\s+[0-9a-f]{16}\\b|\\bsvc 0x[0-9a-f]+\\(|\\bfault addr(?:ess)?\\b"
+                + "|\\ba32: (?:guest |Break\\(|the fault |GetInfo\\(|svc |0x| *\\w+\\(0x|the game called |a game thread |stopped )|\\bUNIMPL |\\block word |\\bowner \\S+ word |\\[dm\\] +mutex |\\binvalid handle |\\br\\d{1,2}\\s*[=:]");   // the last: a 32-bit game's
+        private static final Pattern TEXT = Pattern.compile("(\\[dm\\] x\\d+ text: )\".*"), QUOTED = Pattern.compile("(\\[(?:0x)?[0-9a-f]+\\])\"[^\"]*\"?");
+        private static final Pattern SAYS = Pattern.compile("(?i)assert|abort|corrupt|detected|fail|error|invalid|fatal|panic|exception|overflow|out of memory");
+        /** 3DECKER-NX: Unreal's own fatal error, copied from the stack (stack_text.h): where it stopped in the engine's source, and its words of a fault */
+        private static final Pattern FATAL = Pattern.compile("(the game's fatal error: )(.*)"), SOURCE = Pattern.compile("LowLevelFatalError|\\[Line: ?\\d{1,6}\\]|\\[File: ?(?:[^\\]]*[/\\\\])?(Unknown|\\w+\\.(?:cpp|h|inl))\\]");
+        private static final Pattern MAP = Pattern.compile("(\\bfault maps: [> ]*)([0-9a-f]{6,16})-([0-9a-f]{6,16}) ([rwxps-]{4})\\b(?: [0-9a-f]+ \\S+ \\d+)?");
+        private static final Pattern RUN = Pattern.compile("\\b(?:[0-9a-fA-F]{2} ){5,}[0-9a-fA-F]{2}\\b");
+        /** name+0x12 | +0x12= | 0x12 | a bare word of 8 to 16 digits | a long decimal number */
+        private static final Pattern NUMBER = Pattern.compile("([A-Za-z_][\\w.$:~<>-]*)\\+(0x[0-9a-fA-F]+)|(\\+0x[0-9a-fA-F]{1,4}=)|(-?)0x([0-9a-fA-F]+)|(?<![\\w.+-])([0-9a-fA-F]{8,16})(?![\\w.])|(?<![\\w.+-])((?=[a-f]*\\d)[0-9a-f]{1,7})(?![\\w.:%-])");
+        /** Not a pipeline's or a shader's identifier: the app and the driver make them */
+        private static final Pattern HEX = Pattern.compile("(?<!\\bpipeline |\\bshader )(?<!\\w)0x([0-9a-fA-F]{6,16})(?![0-9a-zA-Z])");
+
+        /** One line; null: nothing of it goes */
+        static String line(String l) {
+            if (l.isEmpty() || l.indexOf("x") < 0 && l.indexOf("[dm]") < 0 && l.indexOf("pst ") < 0 && !RUN.matcher(l).find()) return RAW.matcher(l).find() && letters(l) ? null : l;
+            if (RAW.matcher(l).find()) return null;
+            l = RUN.matcher(l).replaceAll("<bytes>");
+            l = BYTES.matcher(l).replaceFirst("$1data$2");
+            Matcher t = TEXT.matcher(l);
+            if (t.find()) {   // the game's own message may name the player: its words of a fault alone
+                return l.substring(0, t.end(1)) + says(l.substring(t.end(1)));
+            }
+            t = FATAL.matcher(l);
+            if (t.find()) {
+                StringBuilder b = new StringBuilder(); String rest = t.group(2);
+                for (Matcher s = SOURCE.matcher(rest); s.find(); ) b.append(s.group(1) != null ? "[File:" + s.group(1) + "]" : s.group()).append(' ');
+                return l.substring(0, t.end(1)) + (b + says(SOURCE.matcher(rest).replaceAll(" "))).trim();
+            }
+            l = QUOTED.matcher(l).replaceAll("$1<text>");
+            Matcher m = MAP.matcher(l);
+            if (m.find()) l = l.substring(0, m.end(1)) + kib(m.group(2), m.group(3)) + " " + m.group(4) + l.substring(m.end());
+            boolean words = WORDS.matcher(l).find(), dump = words || DUMP.matcher(l).find();
+            return dump ? numbers(l, words) : texts(l);
+        }
+
+        /** The same of several lines (a report kept from before, a tombstone's) */
+        static String text(String s) {
+            if (s == null) return null;
+            StringBuilder b = new StringBuilder(); boolean first = true;
+            for (String l : s.split("\n", -1)) { String c = line(l); if (c == null) continue; if (!first) b.append('\n'); b.append(c); first = false; }
+            return b.toString();
+        }
+
+        private static String says(String l) {
+            java.util.Set<String> had = new java.util.LinkedHashSet<>();
+            for (Matcher s = SAYS.matcher(l); s.find(); ) had.add(s.group().toLowerCase(java.util.Locale.ROOT));
+            return String.join(", ", had);
+        }
+
+        private static boolean letters(String l) { return l.trim().length() > 8; }
+
+        private static String kib(String lo, String hi) {
+            try { return ((Long.parseUnsignedLong(hi, 16) - Long.parseUnsignedLong(lo, 16)) >>> 10) + " KiB"; } catch (NumberFormatException e) { return "other"; }
+        }
+
+        private static String numbers(String l, boolean words) {
+            StringBuilder b = new StringBuilder(); int at = 0; Matcher m = NUMBER.matcher(l);
+            while (m.find()) {
+                String s = m.group(), to = s;
+                if (m.group(1) != null) to = value(m.group(2).substring(2)) > PLACE || value(m.group(2).substring(2)) < 0 ? m.group(1) + "+other" : s;
+                else if (m.group(3) != null) to = s;
+                else if (m.group(7) != null) to = !words || !value(l, m.start()) ? s : s.equals("0") ? "null" : "small";   // a small number of an object's words, written without 0x
+                else {
+                    String h = m.group(5) != null ? m.group(5) : m.group(6); long v = value(h);
+                    String before = l.substring(0, m.start());
+                    if (m.group(5) != null && !words && (v >= 0 && v <= SMALL || v >= 0xFFFF0000L && v <= 0xFFFFFFFFL || v < 0 && v >= -0x10000 && h.length() == 16)) to = s;   // a count that went under zero is small too: -1, of 32 or 64 bits
+                    else if (m.group(5) != null && !words && block(v)) to = s;
+                    else if (m.group(5) != null && handle(before, v)) to = s;
+                    else if (m.group(5) == null && before.matches(".*#\\d+ +pc ") && v > 0 && v <= PLACE) to = s;   // a tombstone's frame: a place in its library
+                    else if (before.endsWith("esr ") && v >>> 31 == 1) to = s;   // the processor's own word of a fault: its first byte is no letter
+                    else if (l.startsWith(" (", m.end()) && NUMBER.matcher(l).region(m.end() + 2, l.length()).lookingAt() && !l.startsWith("first", m.end() + 2)) to = "code";
+                    else to = v == 0 ? "null" : v > 0 && v <= SMALL ? "small" : v > 0 && v < 0x1000000 ? "low" : v >= 0x100000000L && v < 0x8000000000L ? "data" : "other";
+                }
+                b.append(l, at, m.start()).append(to); at = m.end();
+            }
+            return b.append(l, at, l.length()).toString();
+        }
+
+        /** A block's size, or the place of its last header when the block came back null (0xffffe0: Unity's allocator in a dozen games): a single bit, or that less 0x20. No text reads so */
+        private static boolean block(long v) { return v > 0 && v <= 0x100000000L && ((v & v - 1) == 0 || (v + 0x20 & v + 0x1F) == 0); }
+
+        /** Whether a number without 0x is one of an object's words, not the line's own (a count, a name's digits) */
+        private static boolean value(String l, int i) { int c = l.indexOf(':', l.indexOf("[dm]") + 4); return c >= 0 && i > c || i > 0 && l.charAt(i - 1) == '='; }
+
+        private static long value(String h) {
+            try { return h.length() > 16 ? Long.MIN_VALUE : Long.parseUnsignedLong(h, 16); } catch (NumberFormatException e) { return Long.MIN_VALUE; }
+        }
+
+        /** A thread's handle, where the engine says one: the engine makes them, and none of them has a letter in its second byte (handle_table.h: 0x1000 to 0x1fff in the low 15 bits) */
+        private static final Pattern OF = Pattern.compile("(?:\\bthread |\\[dm\\]\\s+|\\bowner |\\block word |\\bhandle |\\bhandoff of |\\bwaits for |\\bwaited for |\\bended by |\\bby )$");
+        private static boolean handle(String before, long v) { return v > 0 && v < 0x80000000L && (v & 0x7FFF) >= 0x1000 && (v & 0x7FFF) < 0x2000 && OF.matcher(before).find(); }
+
+        /** Any other line: a number that reads as four letters or more, or as two of 16 bits, is not said */
+        private static String texts(String l) {
+            StringBuilder b = null; int at = 0;
+            for (Matcher m = HEX.matcher(l); m.find(); ) {
+                if (!readable(value(m.group(1)))) continue;
+                if (b == null) b = new StringBuilder();
+                b.append(l, at, m.start()).append("other"); at = m.end();
+            }
+            return b == null ? l : b.append(l, at, l.length()).toString();
+        }
+
+        static boolean readable(long v) {
+            int run = 0, wide = 0;
+            for (int i = 0; i < 8; i++) { int c = (int) (v >>> 8 * i) & 0xFF; run = c >= 0x20 && c < 0x7F ? run + 1 : 0; if (run >= 4) return true; }
+            for (int i = 0; i < 4; i++) { int c = (int) (v >>> 16 * i) & 0xFFFF; wide = c < 0x250 && Character.isLetterOrDigit(c) ? wide + 1 : 0; if (wide >= 2) return true; }
+            return false;
+        }
+    }
 
     private static void clean(String l, StringBuilder out) {
         if (!java.util.Arrays.asList(logKinds.split(" ")).contains("engine2")) l = withoutPieces(l);
@@ -633,8 +758,8 @@ final class Feedback {
      */
     static String cleanLine(String l, int max, Folders folders) {
         boolean share = folders != null;
-        if (!share) l = AMIIBO.matcher(l).replaceAll("$1<amiibo>$2");   // 3DECKER-NX: that one was placed, never which (PRIVACY.md)
         if (!share && (l.contains(GAME_FILES) || l.contains(OLD_MISSED))) return null;   // 3DECKER-NX: the report's missing_files line has them
+        if (!share && (l = NoMemory.line(l)) == null) return null;   // 3DECKER-NX: not in Share log's copy
         Needs n = share ? new Needs(l) : null;   // a report's line: every pattern
         if (!share || n.words) l = who(l);
         if (!share || n.secret) l = secrets(l);   // first: a name may hold anything the patterns below look for
@@ -991,6 +1116,121 @@ final class Feedback {
         return b.toString();
     }
 
+    // ---- 3DECKER-NX: what the owner agreed on 2027-01-01 that a report may say of the run's log, as lines of the report, which the player reads before sending.
+    // The log's own lines (kinds reads, parts, shaders) still stay on the phone: each line here is made again from the numbers and the words that its pattern knows, so nothing
+    // else of a log's line can come with it. Not when the player leaves the log out (withoutLog)
+
+    /** The game's own files read just before it closed and where in them; what was left out of the picture; the shaders the game did not find; the graphics memory */
+    static final String LAST_FILES = "last_files", NOT_DRAWN = "not_drawn", MISSING_SHADERS = "missing_shaders", GRAPHICS_MEMORY = "graphics_memory";
+    static final java.util.List<String> FROM_LOG = java.util.Collections.unmodifiableList(java.util.Arrays.asList(LAST_FILES, NOT_DRAWN, MISSING_SHADERS, GRAPHICS_MEMORY));
+    static final int FILES_MAX = 6, PARTS_MAX = 5, SHADERS_MAX = 32;   // FS_READS_last's six; the engine names a run's first 32 missing shaders
+    // None of them is an address of the phone's memory or a value that could hold what is in the game's: four letters in 32 bits are 0x20202020 or more, and no number here reaches that
+    // (N, F: counts, sizes, MiB; D: a picture's side; L: its levels; X: its format; AT: a place in a module of the game, not in memory). Another number: its item is left out.
+    // The place and the length of a read (POS, LEN) are those of a read that the host cut to the file's own size. A shader's identifier is a hash
+    private static final String N = "(\\d{1,8})", F = "(-?\\d{1,7}(?:\\.\\d{1,2})?)", D = "(\\d{1,5})", L = "(\\d{1,2})", X = "(0|0x[0-9a-f]{1,3})", AT = "0x1?[0-9a-f]{1,7}";
+    private static final String POS = "(0|0x[0-9a-f]{1,10})", LEN = "(0|0x[0-9a-f]{1,8})";
+    private static final String READS_HEAD = "[dm] last reads of game files, the newest first: ";
+    /** One file of fs_reads.h's line: its name (the last part, as it is in the game's data), the place and the length read */
+    private static final Pattern READ = Pattern.compile("\\G(.{1,60}?) \\+" + POS + " " + LEN + "(?:, |$)");
+    private static final Pattern PLAIN_NAME = Pattern.compile("[A-Za-z0-9_(\\[][A-Za-z0-9 _.+()\\[\\]#~-]{0,59}");
+    /** A name as a player's own files have: never said, wherever the line got it */
+    private static final Pattern PLAYERS = Pattern.compile("(?i)\\.(?:nsp|nsz|xci|xcz|nup|nca|ncz|nro|keys|sav|srm|zip|rar|7z|log)\\b");
+    private static final Pattern RC = Pattern.compile("\\] render conditions per frame: " + F + " asked, " + F + " said no: " + F + " draws left out[;,] ");
+    private static final Pattern OVER = Pattern.compile("\\] texture serial \\d+ " + D + "x" + D + " format " + X + " \\(" + L + " levels\\) begins where serial \\d+ does \\(" + L + " levels");
+    private static final Pattern EMPTY_READ = Pattern.compile("\\] pool read of a null slot: seen at frame \\d+, texture ID \\d+ serial \\d+ " + D + "x" + D + "x" + D + " format " + X + " ");
+    private static final Pattern AT_ONCE = Pattern.compile("\\] pool slots at once: \\d+ written .{1,80}; " + N + " null reads with an image there");
+    private static final Pattern NO_SHADER = Pattern.compile("\\bshader ([0-9a-f]{16}) \\(program stage (\\d)\\) is not in the shader library");
+    private static final String WHERE = "(?:(\\S{1,60})\\+(" + AT + "|0)|none|0x[0-9a-f]+ \\(in no module\\)|0 \\(in no module\\))";
+    private static final Pattern SHADER = Pattern.compile("\\[vk\\] missing shader ([0-9a-f]{16}): (?:(\\?|vertex|hull|domain|geometry|pixel|compute|task|mesh), control " + N + " bytes at " + WHERE + ", code " + N + " bytes at " + WHERE
+            + "|control at .{1,90} cannot be read, code at .{1,90}); key made (at SetShaders|at the first draw|when is not known)(?:, its bytes now (cannot be read|give the same key|give another key))?$");
+    private static final Pattern MEMORY = Pattern.compile("\\] image cache limit " + N + " MiB\\b.*?\\bimages " + N + " MiB(?:.*?\\bimage heap " + N + " MiB, budget " + N + " MiB, usage " + N + " MiB)?");
+    /** What each of these lines may hold, item by item: asked again of the finished report, whoever made the line */
+    private static final Map<String, Pattern> ITEM = new LinkedHashMap<>();
+    static {
+        ITEM.put(LAST_FILES, Pattern.compile("(" + PLAIN_NAME.pattern() + "|[A-Za-z0-9 _.+()\\[\\]#~-]{0,60}…[A-Za-z0-9 _.+()\\[\\]#~-]{0,60}) \\+" + POS + " " + LEN));
+        ITEM.put(NOT_DRAWN, Pattern.compile("render conditions: " + F + " asked, " + F + " said no, " + F + " draws left out per frame|texture " + D + "x" + D + " format " + X + " levels " + L + " over one of levels " + L
+                + "|texture " + D + "x" + D + "x" + D + " format " + X + " read empty|" + N + " textures read empty with a picture made"));
+        ITEM.put(MISSING_SHADERS, Pattern.compile("[0-9a-f]{16}(?: stage \\d)?(?: (?:\\?|vertex|hull|domain|geometry|pixel|compute|task|mesh) control " + N + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+" + AT + ")? code " + N
+                + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+" + AT + ")?)?(?: made (?:set|draw|\\?))?(?: now (?:unread|same|other))?|at least"));
+        ITEM.put(GRAPHICS_MEMORY, Pattern.compile("images " + N + " of " + N + " MiB(?:, used " + N + ", free " + N + ", limit " + N + ", heap " + N + " MiB)?"));
+    }
+
+    /** These lines of a run's log, the ones it has; none for no log */
+    static Map<String, String> fromLog(java.io.File log) {
+        Map<String, String> m = new LinkedHashMap<>();
+        if (log == null || !log.isFile()) return m;
+        String reads = null, rc = null, atOnce = null, memory = null; boolean noMods = false, mods = false;
+        java.util.Set<String> parts = new java.util.LinkedHashSet<>(); Map<String, String> keys = new LinkedHashMap<>(), made = new LinkedHashMap<>();
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
+            for (String l; (l = r.readLine()) != null; ) {
+                if (l.length() > 2000) continue;
+                if (l.startsWith(READS_HEAD)) { reads = l.substring(READS_HEAD.length()); continue; }
+                if (l.contains(STARTED)) { if (l.contains(STARTED + "off")) noMods = true; else mods = true; continue; }
+                if (l.contains("render conditions per frame: ")) { Matcher x = RC.matcher(l); if (x.find()) rc = "render conditions: " + x.group(1) + " asked, " + x.group(2) + " said no, " + x.group(3) + " draws left out per frame"; }
+                else if (l.contains(" begins where serial ")) { Matcher x = OVER.matcher(l); if (x.find() && parts.size() < PARTS_MAX - 2) parts.add("texture " + x.group(1) + "x" + x.group(2) + " format " + x.group(3) + " levels " + x.group(4) + " over one of levels " + x.group(5)); }
+                else if (l.contains("] pool read of a null slot: ")) { Matcher x = EMPTY_READ.matcher(l); if (x.find() && parts.size() < PARTS_MAX - 2) parts.add("texture " + x.group(1) + "x" + x.group(2) + "x" + x.group(3) + " format " + x.group(4) + " read empty"); }
+                else if (l.contains("] pool slots at once: ")) { Matcher x = AT_ONCE.matcher(l); if (x.find() && !x.group(1).equals("0")) atOnce = x.group(1) + " textures read empty with a picture made"; }
+                else if (l.contains(" is not in the shader library")) { Matcher x = NO_SHADER.matcher(l); if (x.find()) keys.putIfAbsent(x.group(1), " stage " + x.group(2)); }
+                else if (l.contains("[vk] missing shader ")) { Matcher x = SHADER.matcher(l); if (x.find()) { keys.putIfAbsent(x.group(1), ""); made.putIfAbsent(x.group(1), shader(x)); } }
+                else if (l.contains("] image cache limit ")) {
+                    Matcher x = MEMORY.matcher(l);
+                    if (x.find()) memory = "images " + x.group(2) + " of " + x.group(1) + " MiB" + (x.group(3) == null || x.group(4).equals("0") ? "" : ", used " + x.group(5) + ", free "
+                            + Math.max(0, Integer.parseInt(x.group(4)) - Integer.parseInt(x.group(5))) + ", limit " + x.group(4) + ", heap " + x.group(3) + " MiB");
+                }
+            }
+        } catch (java.io.IOException | RuntimeException e) { return new LinkedHashMap<>(); }
+        // only when the log says that the run took no mod: with one, a file may be the mod's, and its name its maker's or the player's
+        String files = reads == null || !noMods || mods ? "" : lastFiles(reads);
+        if (!files.isEmpty()) m.put(LAST_FILES, files);
+        java.util.List<String> p = new java.util.ArrayList<>(); if (rc != null) p.add(rc); if (atOnce != null) p.add(atOnce); p.addAll(parts);
+        if (!p.isEmpty()) m.put(NOT_DRAWN, String.join(" | ", p));
+        if (!keys.isEmpty()) {
+            java.util.List<String> k = new java.util.ArrayList<>(); if (keys.size() >= SHADERS_MAX) k.add("at least");   // the engine stops naming them there
+            for (Map.Entry<String, String> e : keys.entrySet()) if (k.size() < SHADERS_MAX + 1) k.add(e.getKey() + e.getValue() + made.getOrDefault(e.getKey(), ""));
+            m.put(MISSING_SHADERS, String.join(" | ", k));
+        }
+        if (memory != null) m.put(GRAPHICS_MEMORY, memory);
+        return m;
+    }
+
+    private static String shader(Matcher x) {
+        String at = x.group(2) == null ? "" : " " + x.group(2) + " control " + x.group(3) + " at " + where(x.group(4), x.group(5)) + " code " + x.group(6) + " at " + where(x.group(7), x.group(8));
+        String now = x.group(10);
+        return at + " made " + (x.group(9).equals("at SetShaders") ? "set" : x.group(9).equals("at the first draw") ? "draw" : "?") + (now == null ? "" : " now " + (now.equals("cannot be read") ? "unread" : now.equals("give the same key") ? "same" : "other"));
+    }
+
+    /** The console's own names for a game's modules; any other one is "module" (a mod may bring it); an address in none is not said */
+    private static String where(String module, String at) {
+        if (module == null) return "none";
+        return (module.matches("main|rtld|sdk|subsdk\\d") ? module : "module") + "+" + (at.equals("0") ? "0x0" : at);
+    }
+
+    /** The names of fs_reads.h's line that are plain names and have nothing a player could be known by: the others are left out, and all of them from where the line is not as the host writes it */
+    private static String lastFiles(String line) {
+        StringBuilder b = new StringBuilder(); int n = 0, end = 0; Matcher x = READ.matcher(line);
+        while (x.find() && n < FILES_MAX) {
+            end = x.end(); String f = x.group(1).trim();
+            if (!PLAIN_NAME.matcher(f).matches() || !f.equals(names(f)) || PLAYERS.matcher(f).find() || MAIL.matcher(f).find() || IP.matcher(f).find() || MAC.matcher(f).find()) continue;
+            for (Matcher h; (h = HEX32.matcher(f)).find(); ) f = f.substring(0, h.start() + 8) + "…" + f.substring(h.end());   // a bundle's name by its hash: its start tells it
+            b.append(n++ > 0 ? " | " : "").append(f).append(" +").append(x.group(2)).append(' ').append(x.group(3));
+        }
+        return b.toString();
+    }
+
+    /** One of these lines' value, with only the items that have its form */
+    private static String known(String key, String v) {
+        StringBuilder b = new StringBuilder(); int n = 0;
+        for (String s : String.valueOf(v).split(" \\| ")) if (n <= SHADERS_MAX && ITEM.get(key).matcher(s).matches()) b.append(n++ > 0 ? " | " : "").append(s);
+        return b.toString();
+    }
+
+    /** A report without these lines: the player left the log out */
+    static String withoutLog(String report) {
+        StringBuilder b = new StringBuilder();
+        for (String l : report.split("\n")) { int i = l.indexOf(": "); if (i < 0 || !FROM_LOG.contains(l.substring(0, i))) b.append(b.length() > 0 ? "\n" : "").append(l); }
+        return b.toString();
+    }
+
     /** The report's lines: format, category and rating first, then each fact (empty ones left out), each scrubbed */
     static String report(Kind k, int rating, Map<String, String> facts) {
         Map<String, String> m = new LinkedHashMap<>();
@@ -1003,9 +1243,10 @@ final class Feedback {
         for (Map.Entry<String, String> e : m.entrySet()) {
             // a version of four numbers (1.0.26.0) looks like an address on its own (report #1129): scrub knows it by the words before it
             String at = e.getKey().equals("game_version") ? "game_version: " : "";
-            String v = scrub(at + e.getValue(), e.getKey().equals("settings") ? 1200 : 300);
+            String v = scrub(at + (e.getKey().startsWith("crash_") ? NoMemory.text(e.getValue()) : e.getValue()), e.getKey().equals("settings") ? 1200 : 300);
             v = v.startsWith(at) ? v.substring(at.length()) : v;
             if (e.getKey().equals(MISSING)) v = names(missing(String.valueOf(e.getValue())));   // 3DECKER-NX: names of the game's own files: scrub takes any file's name out
+            if (FROM_LOG.contains(e.getKey())) v = known(e.getKey(), e.getValue());
             if (!v.isEmpty()) s.append(e.getKey()).append(": ").append(v).append('\n');
         }
         return s.toString().trim();

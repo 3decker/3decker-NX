@@ -1,0 +1,9 @@
+games	0100F2C0115B6000
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ahora puedes elegir entre sus dos acompañantes: el de siempre y Purah Pad. Cada uno tiene su fila y sus actualizaciones. Al cambiar, el otro se queda en tu equipo para volver a él sin descargarlo. Aún no lo hemos probado en un teléfono.
+pt	Agora você pode escolher entre os dois complementos dele: o de sempre e o Purah Pad. Cada um tem sua linha e suas atualizações. Ao trocar, o outro fica no seu aparelho para você voltar sem baixar de novo. Ainda não testamos em um celular.
+en	You can now choose between its two companions: the usual one and the Purah Pad. Each has its own row and its own updates. When you change, the other one stays on your device, so you can go back without a download. Not tested on a phone yet.
+source	eden-duo e20bd2574b; CompanionLines, Installer.activate

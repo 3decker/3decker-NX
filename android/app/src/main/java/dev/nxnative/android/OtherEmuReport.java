@@ -385,18 +385,13 @@ final class OtherEmuReport {
         if (a.isFinishing() || a.isDestroyed()) return;
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         box.text(t(a, "Reports are public: they help others with your phone and help improve the settings."));
-        TextView lines = box.group(Ui.small(a, d.title + "\n\n" + d.report));
+        TextView lines = box.group(Ui.small(a, dev.peanuts.ui.Lang.exact(d.title + "\n\n" + d.report)));
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
-        if (!d.what.trim().isEmpty()) box.group(Ui.small(a, Feedback.scrubWords(d.what.trim(), 3000)));
+        if (!d.what.trim().isEmpty()) box.group(Ui.small(a, dev.peanuts.ui.Lang.exact(Feedback.scrubWords(d.what.trim(), 3000))));
         if (!d.log.isEmpty()) {
             box.group(Ui.small(a, t(a, "Logs: {} KB of text, without folders, file names or keys").replace("{}", String.valueOf(Math.max(1, d.log.length() / 1024)))));
-            box.under(Ui.button(a, t(a, "See the logs"), Ui.Kind.QUIET, v -> {
-                TextView l = Ui.small(a, d.log.length() > 30_000 ? d.log.substring(0, 30_000) + "\n…" : d.log);
-                l.setTypeface(android.graphics.Typeface.MONOSPACE);
-                l.setTextIsSelectable(true);
-                new dev.peanuts.ui.Sheet(a).setTitle(t(a, "The logs as they will be sent")).setView(l).setPositiveButton("OK", null).show();
-            }));
+            box.under(SentLogUi.button(a, d.log));   // all of it, also a long one
         }
         if (!d.thumbs.isEmpty()) {
             LinearLayout row = new LinearLayout(a);

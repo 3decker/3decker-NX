@@ -43,7 +43,7 @@ final class Unsent {
             this.kind = kind; this.title = title; this.report = report; this.what = what; this.log = log; this.cont = cont; this.at = at; this.tried = tried; this.sending = sending; this.file = file;
         }
 
-        boolean same(String title, String report, String what) { return this.title.equals(title) && this.report.equals(report) && this.what.equals(words(what)); }
+        boolean same(String title, String report, String what) { return this.title.equals(title) && Feedback.withoutLog(this.report).equals(Feedback.withoutLog(report)) && this.what.equals(words(what)); }
     }
 
     private static String words(String what) { return Feedback.scrubWords(what == null ? "" : what.trim(), 3000); }
@@ -93,7 +93,8 @@ final class Unsent {
             String kind = p.getProperty("kind", ""), title = p.getProperty("title"), report = p.getProperty("report");
             Feedback.Kind.valueOf(kind);
             if (title == null || report == null) return null;
-            return new One(kind, title, report, p.getProperty("what", ""), p.getProperty("log"), Integer.parseInt(p.getProperty("continues", "0")),
+            // 3DECKER-NX: one kept by a version of before 2.1.6 still has the game's memory in its log
+            return new One(kind, title, Feedback.NoMemory.text(report), p.getProperty("what", ""), Feedback.NoMemory.text(p.getProperty("log")), Integer.parseInt(p.getProperty("continues", "0")),
                     Long.parseLong(p.getProperty("at")), Long.parseLong(p.getProperty("tried")), Boolean.parseBoolean(p.getProperty("sending")), f);
         } catch (IOException | IllegalArgumentException e) { return null; }
     }

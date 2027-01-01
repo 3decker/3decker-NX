@@ -1,0 +1,9 @@
+games	010059C002AC2000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	6184 7316 7952
+es	El juego se cerraba al arrancar, y el cambio de la 2.1.4 no lo arregló. Ahora la app le da la versión gráfica que pide, y con eso debería arrancar. No tienes que prepararlo de nuevo. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	O jogo fechava ao iniciar, e a mudança da 2.1.4 não resolveu. Agora o app informa a versão gráfica que ele pede, e com isso deve iniciar. Não é preciso preparar de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	The game closed at the start, and the change in 2.1.4 did not fix it. The app now gives it the graphics version it asks for, so it should start. You do not have to prepare it again. We have not tested it on a phone yet: tell us how it goes with «Report this game».
+source	igawa6/peanuts-native #2883 and #1402 (Filip722, broxlighters; GPL-3.0-or-later): the version the game takes

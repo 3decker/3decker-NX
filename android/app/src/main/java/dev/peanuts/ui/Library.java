@@ -733,6 +733,7 @@ public final class Library {
             if (!catalogFetched) {
                 List<CompanionPort.Item> c = CompanionPort.fetch();
                 UI.post(() -> {
+                    if (c.isEmpty()) return;   // 3DECKER-NX: no connection and no list on the device yet: what was known stays, and the next scan asks again
                     catalog = c; catalogFetched = true;
                     Library l = current;
                     if (l == null) return;
@@ -1548,7 +1549,7 @@ public final class Library {
                     List<LibraryScanner.Title> all = new ArrayList<>(need);
                     all.addAll(stale);
                     List<GameSheet.State> states = new ArrayList<>();
-                    for (LibraryScanner.Title t : all) states.add(GameSheet.resumeState(a, t, CompanionPort.forTitle(catalog, t.titleId)));
+                    for (LibraryScanner.Title t : all) states.add(GameSheet.resumeState(a, t, CompanionPort.forTitle(catalog, t)));
                     int queued = startBuilds(states);   // all at once: one write of the queue, one redraw of Home (a refusal says why in its own dialog)
                     Haptics.play(anchor(), queued > 0 ? Haptics.Word.HEAVY : Haptics.Word.REJECT);
                     if (queued > 0) {
@@ -3685,7 +3686,7 @@ public final class Library {
         AlertDialog.Builder d = new Sheet(a).setTitle(UpdateFound.what(f, updateName(r, f))).setMessage(UpdateFound.ask(f, r.name()))
                 .setPositiveButton("Prepare", (x, w) -> {
                     if (f.ready) { GameSheet.takeFound(a, r.id(), f); resumeBuild(r.title); }   // 3DECKER-NX: a .nup beside the game's: no import
-                    else GameSheet.importAgain(a, this, r.title, CompanionPort.forTitle(catalog, r.id()), null, f, false);
+                    else GameSheet.importAgain(a, this, r.title, CompanionPort.forTitle(catalog, r.title), null, f, false);
                 })
                 .setNegativeButton("Not now", (x, w) -> { PeanutsPrefs.foundSeen(a, r.id(), f.key()); render(); });
         if (r.game != null) d.setNeutralButton("Play", (x, w) -> play(r));
@@ -3769,8 +3770,8 @@ public final class Library {
     private boolean companionInstalled(Row r) {
         Boolean c = companions.get(r.id());
         if (c == null) {
-            CompanionPort.Item it = CompanionPort.forTitle(catalog, r.id());
             File root = companionRoot(r);
+            CompanionPort.Item it = CompanionPort.forTitle(catalog, r.id(), root);   // 3DECKER-NX: the one in use, when the game has two
             c = it != null && root != null && CompanionPort.installedVersion(root, it.packageName) != null;
             companions.put(r.id(), c);
         }
@@ -3928,8 +3929,8 @@ public final class Library {
         if (!companionInstalled(r)) return null;
         String v = fresh ? null : companionVersions.get(r.id());
         if (v == null) {
-            CompanionPort.Item it = CompanionPort.forTitle(catalog, r.id());
             File root = companionRoot(r);
+            CompanionPort.Item it = CompanionPort.forTitle(catalog, r.id(), root);   // 3DECKER-NX: the one in use, when the game has two
             v = it == null || root == null ? null : CompanionPort.installedVersion(root, it.packageName);
             if (v == null) v = "";
             companionVersions.put(r.id(), v);
@@ -4003,7 +4004,7 @@ public final class Library {
                     if (nup && PeanutsPrefs.addonDirs(a).isEmpty() && !GameSheet.dlcFound(t))
                         left = PUi.button(a, "Add a DLC folder", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> LibraryFolders.pick(a, dev.peanuts.folders.FolderKinds.ADDONS, false)));
                     else if (nup && GameSheet.dlcFound(t))
-                        left = PUi.button(a, "Import again with DLC", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> GameSheet.importAgain(a, this, t, CompanionPort.forTitle(catalog, t.titleId), null)));
+                        left = PUi.button(a, "Import again with DLC", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> GameSheet.importAgain(a, this, t, CompanionPort.forTitle(catalog, t), null)));
                     else left = PUi.button(a, "Open the game page", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> openSheet.run()));
                     right = PUi.button(a, "Try anyway", PUi.Kind.SOFT, v -> PUi.confirmDanger(a, "Try anyway?", "This builds " + name + " without the shaders that come with its DLC. "
                             + "The base game runs, and what the DLC adds is drawn without them. Import again with DLC makes them later. "
@@ -4255,8 +4256,8 @@ public final class Library {
     }
 
     private void resumeBuildAsked(LibraryScanner.Title t) {
-        if (GameSheet.differs(a, t)) { GameSheet.importAgain(a, this, t, CompanionPort.forTitle(catalog, t.titleId), null); return; }   // what goes in was changed since (issue #867)
-        GameSheet.State s = GameSheet.resumeState(a, t, CompanionPort.forTitle(catalog, t.titleId));
+        if (GameSheet.differs(a, t)) { GameSheet.importAgain(a, this, t, CompanionPort.forTitle(catalog, t), null); return; }   // what goes in was changed since (issue #867)
+        GameSheet.State s = GameSheet.resumeState(a, t, CompanionPort.forTitle(catalog, t));
         String why = startBuild(s);
         if (why != null) { Haptics.play(anchor(), Haptics.Word.REJECT); new Sheet(a).setTitle("Prepare").setMessage(why).setPositiveButton("OK", null).show(); }
         else if (building(t.titleId)) Haptics.play(anchor(), Haptics.Word.HEAVY);   // it started (a refusal by the pipeline says so in its own dialog)
@@ -4268,7 +4269,7 @@ public final class Library {
      */
     void tryAnyway(LibraryScanner.Title t) {
         if (t == null) { Haptics.play(anchor(), Haptics.Word.REJECT); Toasts.makeText(a, "Open the game from Home to try it anyway.", Toast.LENGTH_LONG).show(); return; }
-        GameSheet.State s = GameSheet.resumeState(a, t, CompanionPort.forTitle(catalog, t.titleId));
+        GameSheet.State s = GameSheet.resumeState(a, t, CompanionPort.forTitle(catalog, t));
         s.buildAnyway = true;
         String why = startBuild(s);
         if (why != null) { Haptics.play(anchor(), Haptics.Word.REJECT); new Sheet(a).setTitle("Prepare").setMessage(why).setPositiveButton("OK", null).show(); }

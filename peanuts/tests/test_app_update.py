@@ -1,5 +1,6 @@
 """The app's own update (dev.peanuts.update, peanuts-docs/development/UPDATES.md): the download that goes on where it stopped and hands out only the release's bytes, what an
 APK must be before Android's installer gets it, and the words of every failure (UpdateJvmTest on the JVM, no Android classes). Skipped without a JDK."""
+import re
 import shutil
 import subprocess
 import tempfile
@@ -81,6 +82,31 @@ class Wiring(unittest.TestCase):
         self.assertLess(body.index('Install.free(app)'), body.index('Install.commit('))
         self.assertLess(body.index('Install.check(app, apk)'), body.index('Install.commit('))
         self.assertIn('if (resumed && !gone(a)) Updates.ask(a); else waiting = true;', up, 'the question waits for the app to be in front')
+
+    def test_no_way_to_the_installer_without_the_save_backup(self):
+        """3DECKER-NX: a download that ended on its page, and the way back from Android's permission page, went to the installer without the backup of the saves (2.0.8 to 2.1.4).
+        The hand-over has one caller, the backup's end; a new session or a new call to it must come through there too"""
+        code = {f: re.sub(r'/\*.*?\*/', '', re.sub(r'(?<!:)//[^\n]*', '', read(f)), flags=re.S) for f in (APP / 'main/java').rglob('*.java')}
+        up, old = code[UPDATE / 'Updates.java'], code[self.UPDATER]
+        self.assertEqual(sorted(f.name for f, s in code.items() if 'createSession(' in s), ['Install.java', 'Updater.java'])
+        # dev.peanuts.update: Install.commit only in handOver, handOver only from the end of the backup, for the release asked for
+        self.assertEqual([f.name for f, s in code.items() for _ in re.findall(r'\bInstall\.commit\(', s)], ['Updates.java'])
+        self.assertEqual(up.count('handOver('), 2, 'its declaration and one call')
+        self.assertIn('private static void handOver(Activity a) {', up)
+        body = up[up.index('public static void install(Activity a) {'):up.index('private static void handOver(')]
+        self.assertRegex(body, r'UpdateSavesUi\.beforeInstall\(a, offer\.version, \(\) -> \{ if \(offer != null && offer\.tag\.equals\(tag\)\) handOver\(a\); \}\);')
+        self.assertLess(up.index('private static void handOver('), up.index('Install.commit('))
+        # the older path, which still installs the Mali version over this one
+        self.assertEqual(len(re.findall(r'(?<![\w.])commit\(', old)), 2, 'its declaration and one call')
+        self.assertRegex(old, r'UpdateSavesUi\.beforeInstall\(a, apk\.getName\(\), \(\) -> \{\s*try \{ commit\(a, apk\); \}')
+
+    def test_one_save_backup_at_a_time(self):
+        """Its page turned or closed meanwhile: no second backup, a backup that is whole counts for the next Install, and nothing is installed from a screen that is gone"""
+        s = read(APP / 'main/java/dev/nxnative/android/UpdateSavesUi.java')
+        s = s[s.index('public static void beforeInstall('):s.index('private static final String FAILED')]
+        steps = ['version.equals(doneFor)) { install.run(); return; }', 'if (running) {', '.show();\n        running = true;', 'UpdateSaves.run(', 'running = false;', 'doneFor = version;', 'if (SaveUi.closed(a, d)) return;', 'switch (r.outcome)']
+        at = [s.replace('\r\n', '\n').index(x) for x in steps]
+        self.assertEqual(at, sorted(at))
 
     def test_every_next_step_has_its_button(self):
         p, page = read(UPDATE / 'Problem.java'), read(self.UI / 'UpdatePage.java')

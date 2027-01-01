@@ -62,20 +62,24 @@ final class UnsentOffer {
         String when = dev.peanuts.ui.Lang.translated(a) ? dev.peanuts.ui.Lang.date(a, o.at) + ", " + dev.peanuts.ui.Lang.time(a, o.at)   // 3DECKER-NX: the app's language, not the phone's
                 : android.text.format.DateUtils.formatDateTime(a, o.at, android.text.format.DateUtils.FORMAT_SHOW_DATE | android.text.format.DateUtils.FORMAT_SHOW_TIME);
         box.text(dev.peanuts.ui.Lang.format(a, "Your report of {} could not be sent. It is only on this phone, and nothing is sent until you press Send.", when));
-        box.under(Ui.small(a, o.title));
+        box.under(Ui.small(a, dev.peanuts.ui.Lang.exact(o.title)));
         if (!o.what.isEmpty()) {
             box.note(t(a, "You wrote:"));
-            box.under(Ui.small(a, o.what)).setTextIsSelectable(true);
+            box.under(Ui.small(a, dev.peanuts.ui.Lang.exact(o.what))).setTextIsSelectable(true);
         }
         android.widget.CheckBox attach = new android.widget.CheckBox(a);
         attach.setText(t(a, Feedback.Kind.BUILD.name().equals(o.kind) ? "Attach the preparation log (its first and last lines and some from between, without file names, folders or keys): it shows where it stopped"
                 : "Attach the game's log (its first and last lines and some from between, without file names, folders or keys): it shows what went wrong"));
         attach.setChecked(true);
         if (o.log != null) box.group(attach);
-        android.widget.TextView lines = Ui.small(a, o.report);
+        android.widget.TextView lines = Ui.small(a, dev.peanuts.ui.Lang.exact(o.report));
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
-        FeedbackFlow.fold(a, box, "See everything that is sent", lines);
+        SentLog log = SentLog.kept(o.log);
+        SentLogUi logPart = new SentLogUi(a, log);
+        if (o.log != null) attach.setOnCheckedChangeListener((b, on) -> { lines.setText(dev.peanuts.ui.Lang.exact(on ? o.report : Feedback.withoutLog(o.report))); logPart.show(on ? log : null); });   // 3DECKER-NX: what came from the log goes only with it
+        else lines.setText(dev.peanuts.ui.Lang.exact(Feedback.withoutLog(o.report)));   // as sendKept sends it
+        FeedbackFlow.fold(a, box, "See everything that is sent", lines, logPart);
         box.note(t(a, "Reports are public. This one is deleted from the phone when it is sent, or after 14 days."));
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
         sh.setTitle(t(a, "A report was not sent")).setView(box);

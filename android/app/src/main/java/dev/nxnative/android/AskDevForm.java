@@ -82,18 +82,13 @@ final class AskDevForm {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         box.text(t(a, "Questions are public on GitHub, so others with the same doubt find the answer too."));
         box.group(Ui.small(a, d.topicWords));
-        TextView q = box.group(Ui.small(a, d.question));
+        TextView q = box.group(Ui.small(a, dev.peanuts.ui.Lang.exact(d.question)));
         q.setTextIsSelectable(true);
-        TextView dev = box.group(Ui.small(a, d.device));
-        dev.setTypeface(android.graphics.Typeface.MONOSPACE);
+        TextView device = box.group(Ui.small(a, dev.peanuts.ui.Lang.exact(d.device)));
+        device.setTypeface(android.graphics.Typeface.MONOSPACE);
         if (!d.log.isEmpty()) {
             box.group(Ui.small(a, t(a, "Logs: {} KB of text, without folders, file names or keys").replace("{}", String.valueOf(Math.max(1, d.log.length() / 1024)))));
-            box.under(Ui.button(a, t(a, "See the logs"), Ui.Kind.QUIET, v -> {
-                TextView l = Ui.small(a, d.log);
-                l.setTypeface(android.graphics.Typeface.MONOSPACE);
-                l.setTextIsSelectable(true);
-                new dev.peanuts.ui.Sheet(a).setTitle(t(a, "The logs as they will be sent")).setView(l).setPositiveButton("OK", null).show();
-            }));
+            box.under(SentLogUi.button(a, d.log));
         }
         box.note(t(a, "The developer's answer shows here when you open the app."));
         boolean[] kept = {false};

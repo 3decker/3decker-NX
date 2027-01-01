@@ -13,7 +13,9 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
+import dev.peanuts.CompanionLines;
 import dev.peanuts.build.Companions;
+import dev.peanuts.ui.CompanionGame;
 
 /**
  * The Companion section of a game's page (its Game tab, GameSettings.build; a PEANUTS hook, HOOKS.md): the installed companion and the catalog's version, Install /
@@ -49,8 +51,21 @@ public final class CompanionSection {
         return null;
     }
 
+    /** 3DECKER-NX: every package folder of this title, in the same order: more than one only when two companions were left in place at once (Installer.settle) */
+    public static List<String> packagesFor(File root, String titleId) {
+        List<String> out = new java.util.ArrayList<>();
+        long want;
+        try { want = Long.parseUnsignedLong(titleId == null ? "" : titleId.trim(), 16); } catch (NumberFormatException e) { return out; }
+        String[] names = root == null ? null : root.list();
+        if (names == null || want == 0) return out;
+        java.util.Arrays.sort(names);
+        for (String n : names)
+            if (!n.startsWith(".") && !n.endsWith(".new") && !n.endsWith(".old") && manifestTitle(new File(new File(root, n), "dualscreen/manifest.json")) == want) out.add(n);
+        return out;
+    }
+
     /** The title a package's manifest names (the hex digits of its first "title_id"), 0 when it names none or does not read */
-    static long manifestTitle(File manifest) {
+    public static long manifestTitle(File manifest) {
         byte[] b = new byte[4095];
         int n = 0;
         try (java.io.InputStream in = new java.io.FileInputStream(manifest)) {
@@ -105,17 +120,20 @@ public final class CompanionSection {
         List<Companions.Item> catalog;
         String catalogError;
         boolean busy;
-        String busyText = "";
+        String busyText = "", busyPkg;   // busyPkg: the companion that is being changed, for a game with two
         final LinearLayout body;
         View buttonsRow;   // the row of Install / Update / Remove / Versions of the last render (null: none)
         // The installed-state cache (found in review): stale until refreshInstalled() runs, which render() asks for only on its first call and after fetch/install/remove finish
         boolean installedKnown;
         String installedPkg, installedVersion;
         boolean installedVerified;
+        final java.util.Map<String, String> kept = new java.util.HashMap<>();   // package → the newest version kept on this device, of a companion not in use
+        final CompanionGame game;
         String[] packNotice;   // {title, sentence} when the pack lacks what the installed companion needs of it (dev.peanuts.pack.PackUpgrade.notice), else null
 
         Rows(Context c, SectionUi ui, String titleId, File root, LinearLayout box) {
             this.c = c; this.ui = ui; this.titleId = titleId; this.root = root; this.box = box;
+            game = CompanionGame.of(c, titleId);
             body = new LinearLayout(c);
             body.setOrientation(LinearLayout.VERTICAL);
             box.addView(body, SectionUi.lp(0, 0));
@@ -125,7 +143,10 @@ public final class CompanionSection {
         void fetch() {
             new Thread(() -> {
                 List<Companions.Item> it = null; String err = null;
-                try { it = Companions.fetch(); } catch (IOException | RuntimeException e) { err = e.getMessage() == null ? e.toString() : e.getMessage(); }
+                try {
+                    it = Companions.fetch();
+                    dev.peanuts.Installer.settle(root, titleId, CompanionLines.names(CompanionLines.ofTitle(it, titleId)), c);   // 3DECKER-NX: each companion in its own folder, one in use
+                } catch (IOException | RuntimeException e) { err = e.getMessage() == null ? e.toString() : e.getMessage(); }
                 final List<Companions.Item> fit = it; final String ferr = err;
                 main.post(() -> {
                     catalog = fit; catalogError = ferr; installedKnown = false;
@@ -139,44 +160,36 @@ public final class CompanionSection {
         /** The one place that touches disk for the installed package's state (found in review): a directory scan (packageFor) plus installed.json's version
          * and verified flag. Called from render() only when installedKnown is false - set true right after, so a busy install's progress ticks (which call render()
          * every update) reuse the cached values instead of re-scanning. */
-        void refreshInstalled(Companions.Item item) {
+        void refreshInstalled(List<Companions.Item> lines) {
             // Self-heal before reading anything: a killed install/switch is completed or rolled back here, never left with no active companion. The package
             // name to repair can only come from the catalog item at this point (a fully-vanished active folder has no manifest for packageFor to find).
-            if (item != null) Companions.repair(root, item.packageName, c);   // ctx = c: skips while the game is running (the lock alone does not cover that; found in review)
-            installedPkg = item != null ? item.packageName : packageFor(root, titleId);   // without the catalog: the package of this title, not the first of the shared folder (another game's, with its Remove)
+            for (Companions.Item item : lines) Companions.repair(root, item.packageName, c);   // ctx = c: skips while the game is running (the lock alone does not cover that; found in review)
+            installedPkg = dev.peanuts.Installer.inUse(root, CompanionLines.names(lines));
+            if (installedPkg == null) installedPkg = packageFor(root, titleId);   // without the catalog, or one the catalog does not name: the package of this title, not the first of the shared folder (another game's, with its Remove)
             installedVersion = installedPkg == null ? null : Companions.installedVersion(root, installedPkg);
             installedVerified = installedPkg != null && installedVersion != null && Companions.installedVerified(root, installedPkg);
+            kept.clear();   // 3DECKER-NX: what the companion not in use has on this device: it goes back in without a download
+            if (lines.size() > 1) for (Companions.Item item : lines) {
+                List<String> v = item.packageName.equals(installedPkg) ? null : Companions.localVersions(root, item.packageName);
+                if (v != null && !v.isEmpty()) kept.put(item.packageName, v.get(0));
+            }
             packNotice = installedPkg == null || installedVersion == null || root == null ? null : dev.peanuts.pack.PackUpgrade.notice(c, titleId, new File(root, installedPkg));
             installedKnown = true;
         }
 
         void render() {
             body.removeAllViews();
-            Companions.Item item = catalog == null ? null : Companions.find(catalog, titleId);
-            if (!installedKnown) refreshInstalled(item);
-            String pkg = installedPkg, have = installedVersion;
-            boolean update = item != null && have != null && Companions.compareVersions(item.version, have) > 0;
-            CharSequence value;
-            if (busy) value = busyText;
-            else if (have != null) value = dev.peanuts.ui.PUi.joined("Installed: version " + have, !installedVerified ? "unverified" : null,
-                    item == null ? (catalog == null && catalogError == null ? "checking the catalog…" : null) : update ? "update " + item.version + " available" : "up to date");
-            else if (item != null) value = dev.peanuts.ui.PUi.joined("Available: version " + item.version, root == null ? "build the game first" : null);
-            else if (catalog == null && catalogError == null) value = "Checking the catalog…";
-            else if (catalogError != null) value = "Catalog not loaded. Check the connection.";
-            else value = "No dual-screen companion for this game yet";
-            boolean hasVersions = root != null && (item != null || have != null) && c instanceof Activity;
-            View.OnClickListener openVersions = !hasVersions ? null : v -> dev.peanuts.ui.CompanionVersions.open((Activity) c, titleId, () -> { installedKnown = false; render(); });
-            body.addView(ui.setting("🖥️", "Dual-screen companion", value, openVersions), SectionUi.lp(0, 0));
-            LinearLayout buttons = SectionUi.buttons(c);
-            if (have == null && item != null) SectionUi.add(buttons, ui.button("Install", SectionUi.PRIMARY, v -> install(item)), !busy && root != null);
-            if (update) SectionUi.add(buttons, ui.button("Update", SectionUi.PRIMARY, v -> install(item)), !busy);
-            if (have != null) SectionUi.add(buttons, ui.button("Remove", SectionUi.DANGER, v -> remove(pkg)), !busy);
-            if (hasVersions) SectionUi.add(buttons, ui.button("Versions", SectionUi.QUIET, v -> dev.peanuts.ui.CompanionVersions.open((Activity) c, titleId, () -> { installedKnown = false; render(); })), !busy);
-            buttonsRow = buttons.getChildCount() > 0 ? buttons : null;
-            if (buttonsRow != null) body.addView(buttons, SectionUi.lp(0, 0));
+            List<Companions.Item> lines = catalog == null ? java.util.Collections.emptyList() : CompanionLines.ofTitle(catalog, titleId);
+            if (!installedKnown) refreshInstalled(lines);
+            buttonsRow = null;
+            if (lines.size() < 2) line(lines.isEmpty() ? null : lines.get(0), null, installedPkg, installedVersion, null);
+            else for (Companions.Item item : lines) {   // 3DECKER-NX: a game with two companions: one row each, the first published first, compared only with itself
+                boolean used = item.packageName.equals(installedPkg);
+                line(item, CompanionLines.label(item.packageName, lines.get(0).packageName), used ? installedPkg : null, used ? installedVersion : null, kept.get(item.packageName));
+            }
             if (root != null && c instanceof Activity) body.addView(ui.setting("📦", "Install from file", "A .dsmod.zip on this device. No internet needed.", busy ? null : v -> installFromFile()), SectionUi.lp(0, 0));
             // A pack built before the app kept the game's original code, which the last start could not add: the companion works with less, and only this row says so
-            if (have != null && packNotice != null) body.addView(ui.setting("⚠️", packNotice[0], packNotice[1], null), SectionUi.lp(0, 0));
+            if (installedVersion != null && packNotice != null) body.addView(ui.setting("⚠️", packNotice[0], packNotice[1], null), SectionUi.lp(0, 0));
             String ss = secondScreen(c, titleId);
             body.addView(ui.setting("📱", "Second screen", ss.equals(OFF) ? "Off: the companion does not load" : dev.peanuts.Companion.hasSecondDisplay(c) ? "On: the companion shows on the second screen" : "On: Companion in the in-game menu opens it",
                     v -> new dev.peanuts.ui.Sheet(c).setTitle("Second screen").setSingleChoiceItems(new String[] {"On", "Off"}, ss.equals(OFF) ? 1 : 0, (d, w) -> {
@@ -187,21 +200,60 @@ public final class CompanionSection {
                     }).setNegativeButton("Cancel", null).show()), SectionUi.lp(0, 0));
         }
 
-        void install(Companions.Item item) {
+        /** One companion's row and buttons. label: its name when the game has two, else null; have: its installed version when it is the one in use; keptVersion: one kept on this device */
+        void line(Companions.Item item, String label, String pkg, String have, String keptVersion) {
+            boolean update = item != null && CompanionLines.update(item, have);
+            CharSequence value;
+            if (busy && (label == null || item.packageName.equals(busyPkg))) value = busyText;
+            else if (have != null) value = dev.peanuts.ui.PUi.joined("Installed: version " + have, !installedVerified ? "unverified" : null,
+                    item == null ? (catalog == null && catalogError == null ? "checking the catalog…" : null) : update ? "update " + item.version + " available" : "up to date");
+            else if (item != null) value = dev.peanuts.ui.PUi.joined(keptVersion != null ? dev.peanuts.ui.Lang.format(c, "On this device, not in use: version {}", keptVersion) : "Available: version " + item.version,
+                    game.line(c, item.notes), root == null ? "build the game first" : null);
+            else if (catalog == null && catalogError == null) value = "Checking the catalog…";
+            else if (catalogError != null) value = "Catalog not loaded. Check the connection.";
+            else value = "No dual-screen companion for this game yet";
+            boolean hasVersions = root != null && (item != null || have != null) && c instanceof Activity;
+            View.OnClickListener openVersions = !hasVersions ? null : v -> dev.peanuts.ui.CompanionVersions.open((Activity) c, titleId, item == null ? null : item.packageName, () -> { installedKnown = false; render(); });
+            body.addView(ui.setting("🖥️", label == null ? "Dual-screen companion" : label, value, openVersions), SectionUi.lp(0, 0));
+            LinearLayout buttons = SectionUi.buttons(c);
+            if (have == null && keptVersion != null) SectionUi.add(buttons, ui.button("Use", SectionUi.PRIMARY, v -> ask(item, label, keptVersion)), !busy && root != null);
+            else if (have == null && item != null) SectionUi.add(buttons, ui.button("Install", SectionUi.PRIMARY, v -> ask(item, label, null)), !busy && root != null);
+            if (update) SectionUi.add(buttons, ui.button("Update", SectionUi.PRIMARY, v -> install(item, null, false)), !busy);
+            if (have != null) SectionUi.add(buttons, ui.button("Remove", SectionUi.DANGER, v -> remove(pkg)), !busy);
+            if (hasVersions) SectionUi.add(buttons, ui.button("Versions", SectionUi.QUIET, openVersions), !busy);
+            if (buttons.getChildCount() == 0) return;
+            if (buttonsRow == null) buttonsRow = buttons;
+            body.addView(buttons, SectionUi.lp(0, 0));
+        }
+
+        /** Install or Use: with the game's other companion in use, that is asked first */
+        void ask(Companions.Item item, String label, String keptVersion) {
+            List<String> names = CompanionLines.names(CompanionLines.ofTitle(catalog, titleId));
+            if (installedVersion == null || label == null) install(item, keptVersion, false);
+            else CompanionGame.askChange(c, CompanionLines.label(installedPkg, names.get(0)), label, () -> install(item, keptVersion, false), null);
+        }
+
+        /** keptVersion: that version from this device (no download), null: the catalog's; anyway: also when it is not made for the game's version */
+        void install(Companions.Item item, String keptVersion, boolean anyway) {
             if (root == null) { dev.peanuts.ui.Feel.refused(c); dev.peanuts.ui.Toasts.makeText(c, "Build the game first. Its companion is installed next to the build.", Toast.LENGTH_LONG).show(); return; }
-            busy = true; busyText = "Downloading version " + item.version + "…";
+            String version = keptVersion != null ? keptVersion : item.version;
+            busyPkg = item.packageName;
+            busy = true; busyText = keptVersion != null ? "Installing" : "Downloading version " + item.version + "…";
             render();
             new Thread(() -> {
-                String err = null;
+                String err = null; boolean other = false;
                 try {
-                    Companions.install(item, root, c.getCacheDir(), (what, done, total) -> main.post(() -> { busyText = what + (total > 0 ? " " + (done * 100 / total) + " %" : ""); render(); }), c);   // ctx = c: refuses with "close the game first" while the game is running (found in review)
+                    if (keptVersion != null) Companions.activateLocal(root, item.packageName, keptVersion, game.build, anyway, c);
+                    else Companions.install(item, root, c.getCacheDir(), (what, done, total) -> main.post(() -> { busyText = what + (total > 0 ? " " + (done * 100 / total) + " %" : ""); render(); }), game.build, anyway, c);   // ctx = c: refuses with "close the game first" while the game is running (found in review)
+                } catch (dev.peanuts.Installer.OtherGameVersion e) { other = true;
                 } catch (IOException | RuntimeException e) { err = e.getMessage() == null ? e.toString() : e.getMessage(); }
-                final String ferr = err;
+                final String ferr = err; final boolean fother = other;
                 main.post(() -> {
                     busy = false;
+                    if (fother) { render(); if (box.isAttachedToWindow()) game.askOtherVersion(c, keptVersion != null && !keptVersion.equals(item.version) ? "" : item.notes, () -> install(item, keptVersion, true), null); return; }
                     installedKnown = false;   // Found in review: the one point this cache is invalidated - an install actually finished, not merely ticked
                     if (ferr == null) dev.peanuts.ui.Feel.accepted(c); else dev.peanuts.ui.Feel.refused(c);   // the install ended: done, or refused
-                    dev.peanuts.ui.Toasts.makeText(c, ferr == null ? "Installed version " + item.version + ". It shows on the second screen the next time the game starts." : "Not installed: " + ferr, Toast.LENGTH_LONG).show();
+                    dev.peanuts.ui.Toasts.makeText(c, ferr == null ? "Installed version " + version + ". It shows on the second screen the next time the game starts." : "Not installed: " + ferr, Toast.LENGTH_LONG).show();
                     render();
                 });
             }, "peanuts-install").start();
@@ -226,6 +278,7 @@ public final class CompanionSection {
                     .setPositiveButton("Remove", dev.peanuts.ui.Feel.confirm((d, w) -> {
                         // off the UI thread: the delete walks shared storage and waits for the package's lock (an install of it may be downloading).
                         // Meanwhile the row says so and its buttons rest, as for an install (it showed nothing, and Remove could be tapped again)
+                        busyPkg = pkg;
                         busy = true; busyText = "Removing the companion…";
                         render();
                         Handler mainUi = new Handler(Looper.getMainLooper());

@@ -34,8 +34,8 @@ class SharedInstaller(unittest.TestCase):
         for step in ('lockFor(pkg)', 'refuseIfGameRunning(ctx)', 'repairLocked(root, pkg)', 'CompanionFile.decide(', 'extractAndActivate(zip, info.titleId, pkg, info.version, "file"'):
             self.assertIn(step, f)
         self.assertLess(f.index('CompanionFile.decide('), f.index('extractAndActivate('))
-        self.assertIn(', false, root, null, ctx, progress)', f, 'a file is installed as unverified')
-        self.assertIn('item.tag, item.url, true, root, knownBuildId, ctx, progress)', body(inst, 'public static String install(Catalog.Item item, File root, File cacheDir, Progress progress, String knownBuildId, Context ctx)'))
+        self.assertIn(', false, root, knownBuildId, anyway, ctx, progress)', f, 'a file is installed as unverified')
+        self.assertIn('item.tag, item.url, true, root, knownBuildId, anyway, ctx, progress)', body(inst, 'public static String install(Catalog.Item item, File root, File cacheDir, Progress progress, String knownBuildId, boolean anyway, Context ctx)'))
         self.assertIn('put("verified", verified)', inst)
 
     def test_no_second_installer(self):
@@ -45,7 +45,7 @@ class SharedInstaller(unittest.TestCase):
                 self.assertNotIn(word, s, f'{name} has its own {word}')
         imp = read(PKG / 'CompanionImport.java')
         self.assertIn('CompanionFile.read(zip, fileName)', imp)
-        self.assertIn('Installer.installFile(zip, info, t.root, wantTitle, wantName, allowOlder, c, progress)', imp)
+        self.assertIn('Installer.installFile(zip, info, t.root, wantTitle, wantName, allowOlder, lines(info.titleId), dev.peanuts.ui.CompanionGame.of(c, info.titleId).build, anyway, change, c, progress)', imp)
 
     def test_the_page_the_section_and_the_command_go_through_it(self):
         cat = read(PKG / 'CatalogActivity.java')
@@ -66,7 +66,7 @@ class SharedInstaller(unittest.TestCase):
         self.assertIn('"Install from file"', sec)
         self.assertIn('dev.peanuts.CatalogActivity.EXTRA_TITLE, titleId', sec)
         cmd = read(PKG / 'ctl/CompanionCmd.java')
-        self.assertIn('CompanionImport.install(c, f, f.getName(), id, confirm, null)', cmd)
+        self.assertIn('CompanionImport.install(c, f, f.getName(), id, confirm, confirm, confirm, null)', cmd)
 
     def test_one_rule_for_names_and_versions(self):
         cat = read(PKG / 'Catalog.java')

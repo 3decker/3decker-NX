@@ -100,15 +100,18 @@ public final class CompanionImport {
     /**
      * Checks zip and installs it for its game (wantTitle: only for that game, null: any). fileName: the file's own name (its package name when it is named
      * as the catalog names them). Throws CompanionFile.Refused with a code (not_companion, damaged, wrong_title, needs_newer_app, older: ask first, then
-     * again with allowOlder), or an IOException with the installer's reason (a game runs, no room).
+     * again with allowOlder), Installer.OtherGameVersion (ask first, then again with anyway), Installer.OtherInUse (ask first, then again with change), or an IOException with the installer's reason (a game runs, no room).
      */
-    public static Done install(Context c, File zip, String fileName, String wantTitle, boolean allowOlder, Installer.Progress progress) throws IOException {
+    public static Done install(Context c, File zip, String fileName, String wantTitle, boolean allowOlder, boolean anyway, boolean change, Installer.Progress progress) throws IOException {
         CompanionFile.Info info = CompanionFile.read(zip, fileName);
         Target t = target(c, info.titleId);
         String wantName = wantTitle == null ? null : wantTitle.equalsIgnoreCase(info.titleId) ? t.name : target(c, wantTitle).name;
-        Installer.FileInstall r = Installer.installFile(zip, info, t.root, wantTitle, wantName, allowOlder, c, progress);
+        Installer.FileInstall r = Installer.installFile(zip, info, t.root, wantTitle, wantName, allowOlder, lines(info.titleId), dev.peanuts.ui.CompanionGame.of(c, info.titleId).build, anyway, change, c, progress);
         return new Done(info, t, r);
     }
+
+    /** 3DECKER-NX: the game's companions by name, from the list on the device (no network here: this is for when there is none) */
+    private static List<String> lines(String titleId) { return CompanionLines.names(CompanionLines.ofTitle(Catalog.kept(), titleId)); }
 
     private static String cap(String s) { return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1); }
 }

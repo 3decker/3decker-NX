@@ -17,16 +17,20 @@ public final class Companions {
     public interface Progress { void on(String what, long done, long total); }
 
     /** One catalog entry: the newest release of a title's companion */
-    public static final class Item {
-        public final String titleId, packageName, version, url, tag, gameName;
+    public static final class Item implements dev.peanuts.CompanionLines.Release {
+        public final String titleId, packageName, version, url, tag, gameName, date, notes;
         public final long size;
         final dev.peanuts.Catalog.Item raw;   // the catalog entry behind it, for Installer.install
 
         Item(dev.peanuts.Catalog.Item raw) {
             this.raw = raw;
-            titleId = str(raw.titleId); packageName = str(raw.packageName); version = str(raw.version); url = str(raw.url); tag = str(raw.tag); gameName = str(raw.gameName);
+            titleId = str(raw.titleId); packageName = str(raw.packageName); version = str(raw.version); url = str(raw.url); tag = str(raw.tag); gameName = str(raw.gameName); date = str(raw.date); notes = str(raw.notes);
             size = raw.size;
         }
+        @Override public String title() { return titleId; }
+        @Override public String line() { return packageName; }
+        @Override public String number() { return version; }
+        @Override public String day() { return date; }
     }
 
     private Companions() {}
@@ -45,9 +49,10 @@ public final class Companions {
         return out;
     }
 
-    public static Item find(List<Item> items, String titleId) {
-        for (Item i : items) if (i.titleId.equalsIgnoreCase(titleId)) return i;
-        return null;
+    /** 3DECKER-NX: the game's companion to put in: the one in use (a game can have two, and a build never changes one for the other), else the wanted one, else the first */
+    public static Item find(List<Item> items, String titleId, File root, String wanted) {
+        List<Item> lines = dev.peanuts.CompanionLines.ofTitle(items, titleId);
+        return dev.peanuts.CompanionLines.pick(lines, dev.peanuts.Installer.inUse(root, dev.peanuts.CompanionLines.names(lines)), wanted);
     }
 
     /** The installed version of a package in root, or null */
@@ -96,8 +101,19 @@ public final class Companions {
 
     /** As above, plus ctx (nullable): refuses with "close the game first" if this app's own game process is running (Installer.gameRunning) -
      * CompanionSection's Install/Update can run while a different companion's game session is live, same hazard as CompanionVersions' Switch to. */
-    public static void install(Item item, File root, File cacheDir, Progress progress, Context ctx) throws IOException {
-        dev.peanuts.Installer.install(item.raw, root, cacheDir, (what, done, total) -> { if (progress != null) progress.on(what, done, total); }, null, ctx);
+    public static void install(Item item, File root, File cacheDir, Progress progress, Context ctx) throws IOException { install(item, root, cacheDir, progress, null, false, ctx); }
+
+    /** 3DECKER-NX: build: the game's build (ui.CompanionGame.build, null: not known); without anyway a companion for another build is not put in (Installer.OtherGameVersion) */
+    public static void install(Item item, File root, File cacheDir, Progress progress, String build, boolean anyway, Context ctx) throws IOException {
+        dev.peanuts.Installer.install(item.raw, root, cacheDir, (what, done, total) -> { if (progress != null) progress.on(what, done, total); }, build, anyway, ctx);
+    }
+
+    /** 3DECKER-NX: the versions of a package on this device, newest first (Installer.localVersions) */
+    public static List<String> localVersions(File root, String packageName) { return root == null ? new ArrayList<>() : dev.peanuts.Installer.localVersions(root, packageName); }
+
+    /** 3DECKER-NX: a version kept on this device put in place, without a download (Installer.activateLocalVersion) */
+    public static void activateLocal(File root, String packageName, String version, String build, boolean anyway, Context ctx) throws IOException {
+        dev.peanuts.Installer.activateLocalVersion(root, packageName, version, build, anyway, ctx);
     }
 
     /** ctx (nullable): refuses ("close the game first") while the game is running - see install()'s overload */
