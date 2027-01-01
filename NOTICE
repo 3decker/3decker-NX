@@ -774,3 +774,4 @@ Game profiles (dm/games/<ID>) brought on 2026-12-31 from davdxpx/peanuts-kits (h
 
 Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-31 from hidayat077/Polar (https://github.com/hidayat077/Polar, its branches, forks and open pull requests), under the MIT notice preserved below: 01001C100E772000 (82bb42da, hidayat077)
 Game profiles (dm/games/<ID>) brought on 2026-12-31 from seedds/nxnative (https://github.com/seedds/nxnative), MIT (notice above): 01003BD00CAAE000 (2b815c3a, seedds).
+The time of shader compiles left out of a game's fence wait (DM_VK_SYNC_COMPILE, dm/gfx/nvn/nvn_compwait.h and its copy in s2/) follows the idea of Eglantine commit 3760276429 (https://github.com/Eglantine-Community/Eglantine, snowstormxd), GPL-3.0-or-later; the code here was written anew.

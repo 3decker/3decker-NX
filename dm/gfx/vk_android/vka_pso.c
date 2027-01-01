@@ -747,10 +747,19 @@ static void build_explain(void *addr) {
 void crash_set_wait_dump(void (*fn)(void));
 void dm_fault_explain_register(void (*fn)(void *addr));
 static void build_reg(void) { crash_set_wait_dump(vka_pso_wait_dump); dm_fault_explain_register(build_explain); }
+#include "../nvn/nvn_compwait.h"
+// 3DECKER-NX begin: what the replay thread waits for the driver's compiler, or for another thread's compile, for the game's fence waits (nvn_compwait.h; hle_nvn.c nvnSyncWait). Only that
+// thread's: a compile in the background holds no frame back. DM_VK_SYNC_COMPILE=1 (live, off by default)
+static ncw_clock g_cwait = NCW_CLOCK_INIT;
+static int cwait_mine(void) { static _Thread_local signed char r = -1; if (r < 0) { char n[16] = ""; pthread_getname_np(pthread_self(), n, sizeof n); r = !strcmp(n, "vk-replay"); } return r; }
+static void cwait_enter(void) { if (cwait_mine()) ncw_enter(&g_cwait, now_ns()); }
+static void cwait_leave(void) { if (cwait_mine()) ncw_leave(&g_cwait, now_ns()); }
+uint64_t vka_compile_wait_ns(void) { return VKA_ENV("DM_VK_SYNC_COMPILE", 0) ? ncw_elapsed(&g_cwait, now_ns()) : NCW_OFF; }
+// 3DECKER-NX end
 static int build_begin(const char *what, uint64_t vs, uint64_t fs) {
     static pthread_once_t o = PTHREAD_ONCE_INIT; pthread_once(&o, build_reg);
     for (int i = 0; i < NBUILD; i++) { pid_t z = 0; if (atomic_compare_exchange_strong(&g_build[i].tid, &z, -1)) {
-        atomic_store(&g_build[i].what, what); atomic_store(&g_build[i].vs, vs); atomic_store(&g_build[i].fs, fs); atomic_store(&g_build[i].px, 0); atomic_store(&g_build[i].cc, 0); atomic_store(&g_build[i].t0, now_ns()); atomic_store(&g_build[i].tid, gettid()); return i; } }
+        atomic_store(&g_build[i].what, what); atomic_store(&g_build[i].vs, vs); atomic_store(&g_build[i].fs, fs); atomic_store(&g_build[i].px, 0); atomic_store(&g_build[i].cc, 0); atomic_store(&g_build[i].t0, now_ns()); atomic_store(&g_build[i].tid, gettid()); cwait_enter(); return i; } }
     return -1;
 }
 // Shaders (pre-rasterization or compute keys) whose build took a second (VKPG_HEAVY_MS) or more on this driver, kept beside its pipeline cache (<cache file>.heavy, a hex key
@@ -781,6 +790,7 @@ static void heavy_load(void) {
 }
 static void build_end(int i) {
     if (i < 0) return;
+    cwait_leave();   // 3DECKER-NX
     uint64_t vs = atomic_load(&g_build[i].vs), fs = atomic_load(&g_build[i].fs), age = now_ns() - atomic_load(&g_build[i].t0);
     const char *what = atomic_load(&g_build[i].what);
     atomic_store(&g_build[i].tid, 0);
@@ -943,7 +953,7 @@ static VkPipeline lib_make(int kind, const void *key, size_t klen, VkGraphicsPip
         sl = km_slot(&g_lib[kind], key, h); hit = sl ? *sl : NULL;
         if (hit != LIB_BUSY) break;
         if (how == LM_FETCH) { pthread_mutex_unlock(&g_mu); return VK_NULL_HANDLE; }
-        pthread_cond_wait(&g_lib_cv, &g_mu);
+        cwait_enter(); pthread_cond_wait(&g_lib_cv, &g_mu); cwait_leave();
     }
     if (!hit) { if (sl) *sl = LIB_BUSY; else km_put(&g_lib[kind], key, h, LIB_BUSY); }   // (an entry a fetch left free is taken again)
     pthread_mutex_unlock(&g_mu);
@@ -1996,7 +2006,7 @@ static void pw_start(int wait) {
 static void busy_wait(gval *g) {
     uint64_t t0 = now_ns();
     if (g->pw && g->tid > 0) { errno = 0; int me = getpriority(PRIO_PROCESS, 0); if (!(me == -1 && errno)) setpriority(PRIO_PROCESS, (id_t)g->tid, me); }
-    while (g->busy) pthread_cond_wait(&g_busy_cv, &g_mu);
+    cwait_enter(); while (g->busy) pthread_cond_wait(&g_busy_cv, &g_mu); cwait_leave();
     atomic_fetch_add(&g_pw_wait_ns, now_ns() - t0);
 }
 // DM_VK_PSO_ASYNC=N (restart; default 0 = off): a stopgap for frame-path pipelines on slow compilers (Turnip on the Adreno 740 made Donkey Kong Bananza's fragment shader
@@ -3111,7 +3121,7 @@ VkPipeline vka_gfx_pipeline_now(vka_shader *const sh[VKA_NSTAGE], int why, long 
         if (g->busy) {
             waited = 1;
             if (g->tid > 0) { errno = 0; int me = getpriority(PRIO_PROCESS, 0); if (!(me == -1 && errno)) setpriority(PRIO_PROCESS, (id_t)g->tid, me); }
-            while (g->busy) pthread_cond_wait(&g_busy_cv, &g_mu);
+            cwait_enter(); while (g->busy) pthread_cond_wait(&g_busy_cv, &g_mu); cwait_leave();
         }
         pthread_mutex_unlock(&g_mu);
     }

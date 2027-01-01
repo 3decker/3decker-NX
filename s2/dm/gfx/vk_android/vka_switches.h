@@ -649,6 +649,7 @@
     X(DM_VK_SUP_DIAG,            0, live, tex, "", 1, "1: log supersede coverage, and the writers of images sampled again before a redraw") \
     X(DM_VK_SWAP_RB,             VKS_AT_USE, env, present, "", 0, "=<n>: the present's red/blue swap (vka_present.c vka_swap_rb; default the profile's DM_GAME_SWAP_RB, else 0)") \
     X(DM_VK_SYNCLOG,             0, live, sync, "64", 0, "=<n>: logs the game's next n waits together with each submission's recording and queueing times and timestamp...") \
+    X(DM_VK_SYNC_COMPILE,        0, live, sync, "", 0, "1: the time the replay waits for a shader compile does not count in a game's fence wait with a limit of a second or more") \
     X(DM_VK_TAKEOVER_LOG,        64, live, tex, "64", 1, "=<n> (default 64, so on in play): lines for each texture that takes over a GPU-drawn image") \
     X(DM_VK_TBUF,                1, restart, tex, "", 0, "0: binds no buffer texture (as before 2026-11-13: texel buffers and buffer textures read as images are null,...") \
     X(DM_VK_TBUF_IMAGES,         4096, live, tex, "", 0, "=<n>: the most images of buffer textures kept, 1 to 4096 (256 before); none read in the current frame goes") \

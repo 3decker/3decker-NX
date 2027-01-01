@@ -1070,11 +1070,20 @@ static void pipe_code_write(VkPipeline p, uint64_t key) {
 }
 static _Thread_local uint64_t g_build_cpu;   // the thread's processor time when its build began: against the time by the clock it tells a slow core from a wait
 static uint64_t thread_cpu_ns(void) { struct timespec t; return clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t) ? 0 : (uint64_t)t.tv_sec * 1000000000ull + (uint64_t)t.tv_nsec; }
+#include "../nvn/nvn_compwait.h"
+// 3DECKER-NX begin: what the replay thread waits for the driver's compiler, or for another thread's compile, for the game's fence waits (nvn_compwait.h; hle_nvn.c nvnSyncWait). Only that
+// thread's: a compile in the background holds no frame back. DM_VK_SYNC_COMPILE=1 (live, off by default)
+static ncw_clock g_cwait = NCW_CLOCK_INIT;
+static int cwait_mine(void) { static _Thread_local signed char r = -1; if (r < 0) { char n[16] = ""; pthread_getname_np(pthread_self(), n, sizeof n); r = !strcmp(n, "vk-replay"); } return r; }
+static void cwait_enter(void) { if (cwait_mine()) ncw_enter(&g_cwait, now_ns()); }
+static void cwait_leave(void) { if (cwait_mine()) ncw_leave(&g_cwait, now_ns()); }
+uint64_t vka_compile_wait_ns(void) { return VKA_ENV("DM_VK_SYNC_COMPILE", 0) ? ncw_elapsed(&g_cwait, now_ns()) : NCW_OFF; }
+// 3DECKER-NX end
 static int build_begin(const char *what, uint64_t vs, uint64_t fs, const uint64_t *id) {   // id: crash_ids' two, NULL = none
     static pthread_once_t o = PTHREAD_ONCE_INIT; pthread_once(&o, build_reg);
     g_build_cpu = thread_cpu_ns();
     for (int i = 0; i < NBUILD; i++) { pid_t z = 0; if (atomic_compare_exchange_strong(&g_build[i].tid, &z, -1)) {
-        atomic_store(&g_build[i].what, what); atomic_store(&g_build[i].vs, vs); atomic_store(&g_build[i].fs, fs); for (int q = 0; q < 2; q++) atomic_store(&g_build[i].id[q], id ? id[q] : 0); atomic_store(&g_build[i].t0, now_ns()); atomic_store(&g_build[i].tid, gettid()); return i; } }
+        atomic_store(&g_build[i].what, what); atomic_store(&g_build[i].vs, vs); atomic_store(&g_build[i].fs, fs); for (int q = 0; q < 2; q++) atomic_store(&g_build[i].id[q], id ? id[q] : 0); atomic_store(&g_build[i].t0, now_ns()); atomic_store(&g_build[i].tid, gettid()); cwait_enter(); return i; } }
     return -1;
 }
 // Shaders (pre-rasterization or compute keys) whose build took DM_VK_PREWARM_HEAVY_MS or more on this driver, kept beside its pipeline cache (<cache file>.long, a hex key
@@ -1310,6 +1319,7 @@ static inline void unf_retry_finish(uint64_t k, int success) {
 }
 static void build_end(int i) {
     if (i < 0) return;
+    cwait_leave();   // 3DECKER-NX
     uint64_t vs = atomic_load(&g_build[i].vs), fs = atomic_load(&g_build[i].fs), age = now_ns() - atomic_load(&g_build[i].t0);
     const char *what = atomic_load(&g_build[i].what);
     atomic_store(&g_build[i].tid, 0);
@@ -1508,7 +1518,7 @@ static VkPipeline lib_make(int kind, const void *key, size_t klen, VkGraphicsPip
         while ((hit = km_get(&g_lib[kind], key, h)) == LIB_BUSY) {
             if (cached && !t_part_wait) { pthread_mutex_unlock(&g_mu); return VK_NULL_HANDLE; }
             if (!g_la_self) la_raise(kind, h);
-            pthread_cond_wait(&g_lib_cv, &g_mu);
+            cwait_enter(); pthread_cond_wait(&g_lib_cv, &g_mu); cwait_leave();
         }   // (looked up again: an adaptation may have emptied the map meanwhile)
         if (!hit && t_known && kind != L_VI && kind != L_FO) { pthread_mutex_unlock(&g_mu); return VK_NULL_HANDLE; }   // (emptied since parts_known: there is no module to make it from)
         if (!hit) { void **s = km_slot(&g_lib[kind], key, h); if (s) *s = LIB_BUSY; else km_put(&g_lib[kind], key, h, LIB_BUSY);   // (s: a try without a compile left the key without a part)
@@ -3603,7 +3613,7 @@ __attribute__((visibility("default"))) int nxhost_vk_prepare_logged(int (*limit)
 static void busy_wait(gval *g) {
     uint64_t t0 = now_ns();
     if (g->pw && g->tid > 0) { errno = 0; int me = getpriority(PRIO_PROCESS, 0); if (!(me == -1 && errno)) setpriority(PRIO_PROCESS, (id_t)g->tid, me); }
-    while (g->busy) pthread_cond_wait(&g_busy_cv, &g_mu);
+    cwait_enter(); while (g->busy) pthread_cond_wait(&g_busy_cv, &g_mu); cwait_leave();
     atomic_fetch_add(&g_pw_wait_ns, now_ns() - t0);
 }
 // DM_VK_PSO_ASYNC=N (restart; default 0 = off; without it DM_VK_PSO_ASYNC_BLEND, below, still sends the draws that can come late here): a stopgap for frame-path pipelines on slow compilers (Turnip on the Adreno 740 made Donkey Kong Bananza's fragment shader
@@ -4136,8 +4146,8 @@ static int csw_wait(gval *g, uint64_t key, int ms) {
     if (g->pw && g->tid > 0) { errno = 0; int me = getpriority(PRIO_PROCESS, 0); if (!(me == -1 && errno)) setpriority(PRIO_PROCESS, (id_t)g->tid, me); }   // (as busy_wait)
     struct timespec dl; clock_gettime(CLOCK_REALTIME, &dl);
     dl.tv_sec += ms / 1000; dl.tv_nsec += ms % 1000 * 1000000l; if (dl.tv_nsec >= 1000000000l) { dl.tv_sec++; dl.tv_nsec -= 1000000000l; }
-    while (g->busy) if (pthread_cond_timedwait(&g_busy_cv, &g_mu, &dl)) break;
-    int done = !g->busy; g->late = !done;
+    cwait_enter(); while (g->busy) if (pthread_cond_timedwait(&g_busy_cv, &g_mu, &dl)) break;
+    cwait_leave(); int done = !g->busy; g->late = !done;
     uint64_t dt = now_ns() - t0;
     g_create_ns += dt;   // (the frame's time: the [longframe] line's pipelines)
     atomic_fetch_add(&g_csw_n, 1); atomic_fetch_add(&g_csw_ns, dt);

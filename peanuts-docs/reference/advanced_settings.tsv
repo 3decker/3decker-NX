@@ -820,6 +820,7 @@ DM_VK_SUBMIT_SLOTS	developer	Graphics			text			both
 DM_VK_SUB_MERGE	developer	Graphics			text			both						
 DM_VK_SWAP_RB	developer	Diagnostics			text			both						
 DM_VK_SYNCLOG	developer	Diagnostics			text			both						
+DM_VK_SYNC_COMPILE	developer	Graphics			text			both						
 DM_VK_T2T_MIRROR_ANY	developer	Graphics			text			both						
 DM_VK_TABLE_POOL	developer	Memory			text			both						
 DM_VK_TABLE_PREMAKE	developer	Graphics			text			both						

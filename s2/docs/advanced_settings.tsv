@@ -1199,6 +1199,7 @@ DM_VK_SUBGROUP_PIN	developer	Performance			text			both
 DM_VK_SUP_DIAG	developer	Diagnostics			text			both							
 DM_VK_SWAP_RB	developer	Diagnostics			text			both							
 DM_VK_SYNCLOG	developer	Diagnostics			text			both							
+DM_VK_SYNC_COMPILE	developer	Graphics			text			both							
 DM_VK_TAKEOVER_LOG	developer	Diagnostics			text			both							
 DM_VK_TBUF	developer	Graphics			text			both							
 DM_VK_TBUF_DIRECT	developer	Graphics			text			both							

@@ -2284,6 +2284,15 @@ static void poll_explain(void *addr) {
                 (unsigned long long)g_poll_ring[k].fence, (unsigned long long)g_poll_ring[k].pres_n, (unsigned long long)g_poll_ring[k].pres1, (unsigned long long)g_poll_ring[k].pres0,
                 (unsigned long long)g_poll_ring[k].last, g_poll_ring[k].waited_ns / 1e6); }
 }
+#include "nvn_compwait.h"
+__attribute__((weak)) uint64_t vka_compile_wait_ns(void) { return NCW_OFF; }   // 3DECKER-NX: vka_pso.c (DM_VK_SYNC_COMPILE); none in the graphics unit tests
+// 3DECKER-NX: a fence wait whose limit does not count the replay's shader compiles (nvn_compwait.h)
+static int sync_wait_limit(int (*w)(uint64_t, uint64_t), uint64_t fence, uint64_t timeout) {
+    uint64_t added; int ok = ncw_wait(w, fence, timeout, vka_compile_wait_ns, &added);
+    static _Atomic unsigned n; if (added && atomic_fetch_add_explicit(&n, 1, memory_order_relaxed) < 32)
+        LOG("[nvn] SyncWait: a limit of %.0f ms grew by %.0f ms, the time shaders took to compile meanwhile (DM_VK_SYNC_COMPILE): %s", timeout / 1e6, added / 1e6, ok ? "the GPU's work was done in it" : "not done, the game is told so");
+    return ok;
+}
 NVN(nvnSyncWait, NVNsyncWaitResult, const NVNsync *s, uint64_t timeout) {
     const sync_t *o = (const sync_t *)s;
     { static _Atomic int reg; if (!atomic_load_explicit(&reg, memory_order_relaxed) && !atomic_exchange(&reg, 1)) dm_fault_explain_register(poll_explain); }
@@ -2314,7 +2323,7 @@ NVN(nvnSyncWait, NVNsyncWaitResult, const NVNsync *s, uint64_t timeout) {
         if (o->fence <= atomic_load_explicit(&g_pres_fence[0], memory_order_relaxed)) poll_note(o, 'n', 0);
         return NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;
     }
-    uint64_t t0 = now_ns(); int ok = w(o->fence, timeout); uint64_t waited = now_ns() - t0; atomic_fetch_add(&g_sync_ns, waited);   // the frame's blocked SyncWait time (@sync_ms)
+    uint64_t t0 = now_ns(); int ok = sync_wait_limit(w, o->fence, timeout); uint64_t waited = now_ns() - t0; atomic_fetch_add(&g_sync_ns, waited);   // the frame's blocked SyncWait time (@sync_ms)
     atomic_fetch_add_explicit(&nvn_sync_wait_n[ok ? 1 : 2], 1, memory_order_relaxed);
     if (!ok) poll_note(o, poll ? 'w' : 'b', waited);
     return ok ? NVN_SYNC_WAIT_RESULT_CONDITION_SATISFIED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;

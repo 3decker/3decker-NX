@@ -172,6 +172,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 # PEANUTS: uncompressed SPARSE plain-pool tracking and 2D_ARRAY mip mirroring (profile sparse_plain_all)
 	$(B)/t_android_sparse_plain
 	$(B)/t_nvn_levelof
+	$(B)/t_nvn_compwait
 	$(B)/t_nvn_syncrec
 	$(B)/t_android_pckeep
 	$(B)/t_android_pwlist
@@ -915,6 +916,11 @@ $(B)/t_nvn_levelof: t_nvn_levelof.c ../../gfx/nvn/nvn_tex.c ../../gfx/nvn/nvn_te
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_levelof.c ../../gfx/nvn/nvn_tex.c
 run: $(B)/t_nvn_levelof
 
+# A game's fence wait does not count the replay's shader compiles (nvn_compwait.h; hle_nvn.c sync_wait_limit), the same header in both engines. 3DECKER-NX
+$(B)/t_nvn_compwait: t_nvn_compwait.c ../../gfx/nvn/nvn_compwait.h ../../../s2/dm/gfx/nvn/nvn_compwait.h | $(B)
+	cmp ../../gfx/nvn/nvn_compwait.h ../../../s2/dm/gfx/nvn/nvn_compwait.h
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -o $@ t_nvn_compwait.c -lpthread
+run: $(B)/t_nvn_compwait
 # A sync fenced in a command list that was not submitted yet (nvn_syncrec.h; hle_nvn.c nvnSyncWait)
 $(B)/t_nvn_syncrec: t_nvn_syncrec.c ../../gfx/nvn/nvn_syncrec.h ../../gfx/nvn/nvn_obj.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I../../gfx/nvn/include -o $@ t_nvn_syncrec.c -lpthread

@@ -1513,6 +1513,15 @@ static NVNsyncWaitResult sync_poll_unfenced(const void *s) {
     static _Atomic int once; if (!atomic_exchange(&once, 1)) LOG("[nvn] SyncWait: a sync polled for %llu ms and never fenced now reads as signaled (later cases not logged)", SYNC_POLL_GRACE_NS / 1000000);
     return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED;
 }
+#include "nvn_compwait.h"
+__attribute__((weak)) uint64_t vka_compile_wait_ns(void) { return NCW_OFF; }   // 3DECKER-NX: vka_pso.c (DM_VK_SYNC_COMPILE); none in the graphics unit tests
+// 3DECKER-NX: a fence wait whose limit does not count the replay's shader compiles (nvn_compwait.h)
+static int sync_wait_limit(int (*w)(uint64_t, uint64_t), uint64_t fence, uint64_t timeout) {
+    uint64_t added; int ok = ncw_wait(w, fence, timeout, vka_compile_wait_ns, &added);
+    static _Atomic unsigned n; if (added && atomic_fetch_add_explicit(&n, 1, memory_order_relaxed) < 32)
+        LOG("[nvn] SyncWait: a limit of %.0f ms grew by %.0f ms, the time shaders took to compile meanwhile (DM_VK_SYNC_COMPILE): %s", timeout / 1e6, added / 1e6, ok ? "the GPU's work was done in it" : "not done, the game is told so");
+    return ok;
+}
 NVN(nvnSyncWait, NVNsyncWaitResult, const NVNsync *s, uint64_t timeout) {
     if (sync_low("nvnSyncWait", s, 2, (uint64_t)__builtin_return_address(0))) return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED;   // PEANUTS(upstream-candidate): a NULL sync is already signaled
     const sync_t *o = (const sync_t *)s;
@@ -1523,7 +1532,7 @@ NVN(nvnSyncWait, NVNsyncWaitResult, const NVNsync *s, uint64_t timeout) {
     if (o->fenced == 3) return nvn_gl_sync_wait(o->fence, timeout) ? NVN_SYNC_WAIT_RESULT_CONDITION_SATISFIED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;   // PEANUTS: a GL fence (GL interop)
     int (*w)(uint64_t, uint64_t) = o->fenced == 2 ? mtl_wait_acq : mtl_wait;
     if (w(o->fence, 0)) { atomic_fetch_add_explicit(&nvn_sync_wait_n[0], 1, memory_order_relaxed); return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED; }
-    uint64_t t0 = now_ns(); int ok = w(o->fence, timeout); uint64_t t1 = now_ns(); atomic_fetch_add(&g_sync_ns, t1 - t0);   // the frame's blocked SyncWait time (@sync_ms)
+    uint64_t t0 = now_ns(); int ok = sync_wait_limit(w, o->fence, timeout); uint64_t t1 = now_ns(); atomic_fetch_add(&g_sync_ns, t1 - t0);   // the frame's blocked SyncWait time (@sync_ms)
     { uint64_t q = vka_fence_queued_at(o->fence); if (!ok && !q) q = t1;   // 3DECKER-NX: a timeout with the work still not queued is all recording
       atomic_fetch_add_explicit(&g_syncw_ns, t1 - t0, memory_order_relaxed); if (q > t0) atomic_fetch_add_explicit(&g_syncw_rec_ns, (q < t1 ? q : t1) - t0, memory_order_relaxed); }
     atomic_fetch_add_explicit(&nvn_sync_wait_n[ok ? 1 : 2], 1, memory_order_relaxed);
