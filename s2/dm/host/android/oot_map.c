@@ -4,6 +4,7 @@
 #include "wide_shape.h"
 #include "oot_map.h"
 #include "mkw_pic.h"
+#include <time.h>
 
 static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;   // over the two below
 static oot_maps *g_maps;
@@ -35,7 +36,8 @@ __attribute__((visibility("default"))) int nxhost_oot_area(const char *name, cha
     if (max < 1) return 0;
     out[0] = 0; if (!name || !known() || !ws_main_base()) return 0;
     pthread_mutex_lock(&g_mu);
-    if (!g_maps && (g_maps = calloc(1, sizeof *g_maps))) { load(g_maps); if (!g_maps->nareas) { free(g_maps); g_maps = NULL; } }   // (nothing could be read: the next ask tries again)
+    static int failed; static time_t next; struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);   // nothing could be read: the next asks try again, after three of them once in 30 s
+    if (!g_maps && t.tv_sec >= next && (g_maps = calloc(1, sizeof *g_maps))) { load(g_maps); if (!g_maps->nareas) { free(g_maps); g_maps = NULL; if (++failed >= 3) next = t.tv_sec + 30; } }
     int n = 0;
     if (g_maps) {
         uint64_t m = manager(); oot_live v = {0}; if (m) oot_look(rd, m, &v);
