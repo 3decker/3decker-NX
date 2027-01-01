@@ -2668,7 +2668,7 @@ static int g_mdx_n; static uint64_t g_mdx_ep = 1, g_mdx_scan_ep, g_mdx_sub = ~0u
 static const uint8_t *g_xret[17]; static int g_nxret;   // exec's return points (the records after each OP_CALL being run), for the look-ahead
 // 3DECKER-NX: indirect quads on the GPU
 #define QIX_DEFAULT 0
-#define QIX_SYNC(a) vka_tex_gw_sync_cpu_to_gpu_src(a, 16, 0, M6E_SRC_INDIRECT)   // Mali staging: as for the indirect draws (vka_draw.c)
+#define QIX_SYNC(a, n) vka_tex_gw_sync_cpu_to_gpu_src(a, n, 0, M6E_SRC_INDIRECT)   // Mali staging: as for the indirect draws (vka_draw.c)
 #include "../vk_android/vka_quadind.inc"
 static void mdx_write_at(uint64_t d, uint64_t n) { if (g_mdx_n || g_qix_n || g_mdx_scan_ep == g_mdx_ep) { g_mdx_ep++; g_mdx_n = 0; } qix_drop(d, n); }   // 3DECKER-NX: the quads' records only where [d, d + n) overwrites them
 static void mdx_write(void) { mdx_write_at(0, ~0ull); }
@@ -2697,7 +2697,7 @@ static void mdx_copy(const uint64_t *inds, int n) {
 // The indirect mesh draws from record p on (this list, then the lists that called it) up to the next write that could change a record; the copies made
 static void mdx_scan(const uint8_t *p) {
     enum { QMAX = 256, QPAST = 4096 }; uint64_t q[QMAX]; int nq = 0;
-    uint64_t qq[QMAX]; int nqq = 0, mon = mdx_on(), qon = qix_on(), past = -1;   // 3DECKER-NX: the quads' records (vka_quadind.inc)
+    qix_rec qq[QMAX]; int nqq = 0, mon = mdx_on(), qon = qix_on(), past = -1;   // 3DECKER-NX: the quads' records (vka_quadind.inc)
     const uint8_t *ret[17]; int nret = g_nxret; memcpy(ret, g_xret, sizeof(ret[0]) * (size_t)nret);
     for (int guard = 0; guard < 200000 && nq < QMAX && nqq < QMAX; guard++) {
         op_hdr h; memcpy(&h, p, sizeof h); const void *a = p + 8;
@@ -2712,13 +2712,13 @@ static void mdx_scan(const uint8_t *p) {
             if (!qon) break;
             if (past < 0) past = guard; else if (guard - past > QPAST) break;
             uint64_t w[3] = {0}; memcpy(w, a, h.op == OP_COPY_B2B ? 24 : 16); int c = h.op == OP_COPY_B2B, hit = 0;
-            for (int k = 0; k < nqq && !hit; k++) hit = qix_hit(qq[k], w[c], w[c + 1]);
+            for (int k = 0; k < nqq && !hit; k++) hit = qix_hit(qq[k].ind, qq[k].cnt, w[c], w[c + 1]);
             if (hit) break;
             mon = 0;
         }
         if (qon && (h.op == OP_WAIT_EVENT || h.op == OP_WAIT_SYNC || h.op == OP_TF_STATE)) { if (!mon) break; qon = 0; }   // 3DECKER-NX: what comes after may be written by another queue or a capture
         if (h.op == OP_DRAW) { p_draw t; const p_draw *d = draw_rec(a, h.size, &t);
-            if (qon && qix_draw(d) && qix_find(d->ind) < 0) { int dup = 0; for (int k = 0; k < nqq && !dup; k++) dup = qq[k] == d->ind; if (!dup) qq[nqq++] = d->ind; }   // 3DECKER-NX
+            if (qon && qix_draw(d) && qix_find(d->ind, d->mdi_cnt) < 0) { int dup = 0; for (int k = 0; k < nqq && !dup; k++) dup = qq[k].ind == d->ind && qq[k].cnt == d->mdi_cnt; if (!dup) qq[nqq++] = qix_of(d); }   // 3DECKER-NX
             if (mon && d->prim == NVN_PRIM_MESH && d->ind && mdx_find(d->ind) < 0) { int dup = 0; for (int k = 0; k < nq && !dup; k++) dup = q[k] == d->ind; if (!dup) q[nq++] = d->ind; } }
         if (h.size < 8) break;
         p += h.size;
@@ -2733,7 +2733,7 @@ static void mdx_before_draw(const uint8_t *p, const p_draw *d) {
     int mon = mdx_on(), qon = qix_on();
     if (!mon && !qon) return;
     mdx_sub();
-    int need = (mon && d && d->prim == NVN_PRIM_MESH && d->ind && mdx_find(d->ind) < 0) || (qon && qix_draw(d) && qix_find(d->ind) < 0);
+    int need = (mon && d && d->prim == NVN_PRIM_MESH && d->ind && mdx_find(d->ind) < 0) || (qon && qix_draw(d) && qix_find(d->ind, d->mdi_cnt) < 0);
     if (!vka_rp_on()) { if (g_mdx_scan_ep != g_mdx_ep || need) mdx_scan(p); return; }
     if (need) { vka_rp_end(); g_mdx_splits++; mdx_scan(p); }
 }

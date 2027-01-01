@@ -124,6 +124,7 @@ typedef struct thr {
     uint64_t w_t0, w_dur; int64_t w_ns; uint32_t held_by, nmade;
     struct { uint64_t t, a0, a1, dur; uint32_t res, by; uint16_t svc, n; } hist[8]; unsigned nhist;
     // PEANUTS end
+    uint64_t wseq_keep;        // 3DECKER-NX: lock_wait_lend: the place in the wait queue the next block takes instead of a new one
     // Save states (dm_ss_*): in_svc: the thread system call being served (0: none, or another kind); svc_done: served, its results are in the frame; at_leave: held at its exit by a stop; slots: the thread's own slots;
     // rst: the state this thread has to take up as soon as it may (under G), rst_go: it asked for it itself and is in the signal handler for that
     int in_svc, svc_done, at_leave; void *slots, *own_tls; struct ss_thr *_Atomic rst; int rst_go;
@@ -596,7 +597,7 @@ void dm_core_lock_back(void) {
 // Suspend until woken or timed out (ns<0 infinite, 0 immediate timeout); returns wres or R_TIMEOUT
 static int64_t block_wait(thr_t *t, int kind, int64_t ns);
 static int64_t block(thr_t *t, int kind, int64_t ns) {
-    t->wkind = kind; t->woke = 0; t->wseq = ++g_wseq;
+    t->wkind = kind; t->woke = 0; t->wseq = t->wseq_keep ? t->wseq_keep : ++g_wseq;   // wseq_keep: a wait cut in pieces keeps its place (lock_wait_lend)
     t->next = g_wait; t->wait_link = &g_wait;
     if (t->next) t->next->wait_link = &t->next;
     g_wait = t;
@@ -639,8 +640,10 @@ static inline uint64_t ld64(uint64_t a) { return __atomic_load_n((uint64_t *)a, 
 static inline void st32(uint64_t a, uint32_t v) { __atomic_store_n((uint32_t *)a, v, __ATOMIC_SEQ_CST); }
 static inline int cas32(uint64_t a, uint32_t *exp, uint32_t v) { return __atomic_compare_exchange_n((uint32_t *)a, exp, v, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST); }
 
+static int lock_lend_back(uint64_t addr);
 // Release the lock at addr: hand it to the first thread waiting on it, or clear it to zero (holding G)
 static void lock_handoff(uint64_t addr) {
+    if (lock_lend_back(addr)) return;   // 3DECKER-NX: DM_LOCK_LEND, a lock lent goes back to its owner
     thr_t *w = pick(1, addr); int more = 0;
     if (!w) { st32(addr, 0); return; }
     for (thr_t *t = g_wait; t; t = t->next) if (t != w && t->wkind == 1 && t->waddr == addr) { more = 1; break; }
@@ -697,6 +700,71 @@ static void lock_spin_report(uint64_t now) {
         (now - n + 10000000000ull) / 1e9, (unsigned long long)d[LS_CALLS], (unsigned long long)d[LS_SLEPT], (unsigned long long)d[LS_SPINS], (unsigned long long)d[LS_HITS],
         (unsigned long long)d[LS_STOPPED], (unsigned long long)d[LS_TIMEOUTS], d[LS_NS] / 1e6);
 }
+static thr_t *lock_owner(uint32_t tag);
+static const char *thr_name(thr_t *t, char *buf, size_t n);
+// 3DECKER-NX begin: a mutex lent (DM_LOCK_LEND=1 at start, off by default; on in the three Crysis Remastered profiles). Their CryEngine port stops for good when the main thread, holding
+// a mutex, asks the render thread for a flush and polls for its end with yields, while the render thread wants that mutex (thread lists of #4701 and #5738: RenderThread in ArbitrateLock with
+// no timeout, its owner the main thread, and that one only yielding). Nothing in the host can end that: each waits for the other. So a waiter looks every now and then whether the owner
+// of its nn::os::Mutex has done nothing but yield since the last look, and then takes the mutex over from it until it unlocks; the owner gets it back as it was, before anyone else. The owner
+// is inside its critical section meanwhile, so this is not what the console does: it is for games that stop without it, and the log names each one.
+// nn::os::MutexType around its lock word A: the state byte at A-0x18 (1: initialized), the nesting count at A-0x10, the owner's ThreadType * at A-8. A word without that
+// around it is left alone
+#define LEND_FIRST_NS 250000000ll    // the first look; then once a second
+#define LEND_NEXT_NS 1000000000ll
+#define LEND_YIELDS 50               // yields between two looks that make the owner a poller
+static struct { uint64_t addr, owner_type; uint32_t owner, borrower; int32_t nest; int released; } g_lend[4];   // under G; addr 0: free
+static int lock_lend_on(void) {
+    static _Atomic int on = -1; int v = atomic_load_explicit(&on, memory_order_relaxed);
+    if (v < 0) { const char *e = getenv("DM_LOCK_LEND"); v = e && atoi(e) > 0; atomic_store(&on, v); }
+    return v;
+}
+// Holding G: the lock at addr is being unlocked through the kernel. 1: it was lent, and this was its borrower's unlock (the owner has it again) or the owner's own, made early
+static int lock_lend_back(uint64_t addr) {
+    for (int i = 0; i < 4; i++) {
+        if (!addr || g_lend[i].addr != addr) continue;
+        thr_t *me = pthread_getspecific(g_keythr), *b = lock_owner(g_lend[i].borrower), *o = lock_owner(g_lend[i].owner);
+        if (me && me == o && me != b && b) {   // the owner went on and unlocked what it thinks it holds: the borrower keeps it, and unlocks it for both
+            __atomic_store_n((int32_t *)(addr - 0x10), 1, __ATOMIC_SEQ_CST); g_lend[i].released = 1; return 1;
+        }
+        int gone = g_lend[i].released || !o; uint64_t ty = g_lend[i].owner_type; int32_t nest = g_lend[i].nest; uint32_t tag = g_lend[i].owner;
+        g_lend[i].addr = 0;
+        if (gone) return 0;   // nobody to give it back to: on to the next waiter
+        __atomic_store_n((int32_t *)(addr - 0x10), nest, __ATOMIC_SEQ_CST); __atomic_store_n((uint64_t *)(addr - 8), ty, __ATOMIC_SEQ_CST);
+        int own = o->wkind == 1 && o->waddr == addr, more = 0;   // own: the owner asked for it again meanwhile, one level deeper
+        for (thr_t *t = g_wait; t; t = t->next) if (t != o && t->wkind == 1 && t->waddr == addr) { more = 1; break; }
+        st32(addr, tag | (more ? WAITERS_BIT : 0));
+        if (own) wake(o, 0);
+        return 1;
+    }
+    return 0;
+}
+// Holding G: wait for the lock at addr as block(t, 1, -1) does, and take it over from an owner that only polls
+static int64_t lock_wait_lend(thr_t *t, uint64_t addr) {
+    uint64_t seq = 0; int64_t ns = LEND_FIRST_NS;
+    for (;;) {
+        uint32_t w = ld32(addr), tag = w & ~WAITERS_BIT; thr_t *o = lock_owner(tag); unsigned calls = o ? o->nhist : 0; uint64_t yields = o ? o->nyield : 0;
+        t->wseq_keep = seq; int64_t r = block(t, 1, ns); seq = t->wseq; t->wseq_keep = 0;
+        if (r != R_TIMEOUT) return r;
+        ns = LEND_NEXT_NS;
+        // Every one of these still as it was: the same owner, alive, in no wait, with nothing but yields behind it, and the word one whose unlock comes through the kernel
+        if (!o || o == t || lock_owner(tag) != o || ld32(addr) != (tag | WAITERS_BIT) || o->nhist != calls || o->nyield - yields < LEND_YIELDS || o->wkind || o->native_wait) continue;
+        if (*(uint8_t *)(addr - 0x18) != 1 || *(int32_t *)(addr - 0x10) < 1 || !ld64(addr - 8)) {   // not an nn::os::Mutex that is held: left alone, and said once, as the stop stays
+            static int said; if (!said++) LOG("lock %#llx not lent: its owner %#x has only yielded, but it is no nn::os::Mutex (state %#x, count %d, owner %#llx) (DM_LOCK_LEND)", (unsigned long long)addr,
+                o->handle, *(uint8_t *)(addr - 0x18), *(int32_t *)(addr - 0x10), (unsigned long long)ld64(addr - 8));
+            continue;
+        }
+        int k = -1; for (int i = 0; i < 4; i++) { if (g_lend[i].addr == addr) { k = -1; break; } if (k < 0 && !g_lend[i].addr) k = i; }
+        if (k < 0) continue;
+        g_lend[k].addr = addr; g_lend[k].owner = tag; g_lend[k].borrower = t->wtag; g_lend[k].released = 0;
+        g_lend[k].nest = *(int32_t *)(addr - 0x10); g_lend[k].owner_type = ld64(addr - 8);
+        __atomic_store_n((int32_t *)(addr - 0x10), 0, __ATOMIC_SEQ_CST); __atomic_store_n((uint64_t *)(addr - 8), 0, __ATOMIC_SEQ_CST);   // as an unlock leaves it; the borrower fills them in
+        st32(addr, t->wtag | WAITERS_BIT);   // with the waiters bit whoever waits: the borrower's unlock has to come through the kernel
+        static uint64_t n; char tn[48], on[48]; if (++n <= 8 || !(n & (n - 1))) LOG("mutex %#llx lent to %#x '%s': its owner %#x '%s' has only yielded for %lld ms and may wait for it (DM_LOCK_LEND, %llu so far)",
+            (unsigned long long)addr, t->handle, thr_name(t, tn, sizeof tn), o->handle, thr_name(o, on, sizeof on), (long long)((now_ns() - t->w_t0) / 1000000), (unsigned long long)n);
+        return 0;
+    }
+}
+// 3DECKER-NX end
 static inline void cpu_relax(void) {   // the unit tests build this file on x86 with __aarch64__ defined (Makefile PN_ASIF)
 #if defined(__aarch64__) && !defined(__x86_64__)
     __asm__ volatile("yield");
@@ -2574,7 +2642,7 @@ static int svc_thread_impl(int num, uint64_t *regs) {
             // waiter is never held up by a utility-class owner on a slow core
             thr_t *o = g_qos_map ? h_peek((uint32_t)regs[0], O_THREAD) : NULL;
             void *ov = o && o->pt && !o->exited && t->qos > o->qos ? plat_qos_override_start(o->pt, (plat_qos_t)t->qos) : NULL;
-            r = block(t, 1, -1);
+            r = lock_lend_on() ? lock_wait_lend(t, addr) : block(t, 1, -1);   // 3DECKER-NX: DM_LOCK_LEND
             if (ov) plat_qos_override_end(ov); }
         pthread_mutex_unlock(&G);
         regs[0] = (uint64_t)r; return 1;

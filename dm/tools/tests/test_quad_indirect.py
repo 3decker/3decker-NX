@@ -2,6 +2,7 @@
 (vka_draw_range.h vkdi_quad_args) and, for every record that can be drawn, the vertices the CPU expansion gives; the SPIR-V is the one of that text; both engines look for the
 records before the pass and take the arguments."""
 import hashlib
+import os
 import pathlib
 import re
 import shutil
@@ -11,6 +12,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 STD, MALI = ROOT / 'dm/gfx/vk_android', ROOT / 'dm/gfx/vk_android_mali'
+RUN = ROOT / 'dm/tools/tests/vk_compute_run.c'
 CC = shutil.which('clang') or shutil.which('cc')
 
 MAIN = r'''
@@ -20,9 +22,9 @@ MAIN = r'''
 #include <string.h>
 #include "vka_draw_range.h"
 typedef uint32_t uint;
-static struct { uint w[9 * 128]; } b;
+static struct { uint w[11 * 128]; } b;
 static struct { uint over, count, inst; } note;
-static struct { uint n, cap, dst, work; } g;
+static struct { uint n, cap, dst, work, lim; } g;
 static struct { uint x; } gl_GlobalInvocationID;
 #define atomicAdd(m, v) ((m) += (v))
 static void shader(void) {
@@ -31,20 +33,25 @@ static void shader(void) {
 enum { CAP = VKDI_IND_QUADS * 6 };
 static uint ix(uint i) { static const uint t[6] = {0, 1, 2, 0, 2, 3}; return 4 * (i / 6) + t[i % 6]; }   // the shared index buffer
 static uint seed = 1; static uint rnd(void) { seed = seed * 1664525u + 1013904223u; return seed ^ seed >> 15; }
-int main(void) {
+static void dump(const char *p, const void *d, size_t n) { FILE *f = fopen(p, "wb"); assert(f && fwrite(d, 1, n, f) == n); fclose(f); }
+int main(int argc, char **argv) {
     static const uint edge[] = {0, 1, 3, 4, 5, 7, 8, 12, 4096, 1u << 18, (1u << 20) - 4, 1u << 20, (1u << 20) + 4, 1u << 24, 1u << 26, 454696479, 454827292, 0x3F800000, 0x7FFFFFFF, 0x80000000u, 0xFFFFFFFCu, 0xFFFFFFFFu};
     enum { E = sizeof edge / sizeof *edge };
-    uint drawn = 0, refused = 0, based = 0;
+    uint drawn = 0, refused = 0, based = 0, past = 0;
     for (uint round = 0; round < 4000; round++) {
         uint n = 1 + rnd() % 128, want_over = 0; memset(&b, 0xAA, sizeof b); memset(&note, 0, sizeof note);
-        g.n = n; g.cap = CAP; g.dst = 4 * n; g.work = VKDI_IND_WORK / 4;
+        g.n = n; g.cap = CAP; g.dst = 4 * n; g.work = VKDI_IND_WORK / 4; g.lim = 9 * n;
+        if (argc > 1) { n = 128; g.n = n; g.dst = 4 * n; g.lim = 9 * n; }
         for (uint i = 0; i < 4 * n; i++) b.w[i] = rnd() & 1 ? edge[rnd() % E] : rnd() >> (rnd() % 32);
-        uint in[4 * 128]; memcpy(in, b.w, 16 * n);
+        for (uint i = 0; i < n; i++) { int alone = rnd() & 1; b.w[g.lim + 2 * i] = alone ? 0 : rnd() % 40; b.w[g.lim + 2 * i + 1] = alone ? 1 : rnd() % 8 ? rnd() % 40 : rnd(); }
+        uint in[11 * 128]; memcpy(in, b.w, sizeof in);
+        if (argc > 1) dump(argv[1], in, sizeof in);
         for (uint i = 0; i < 128; i++) { gl_GlobalInvocationID.x = i; shader(); }   // the whole workgroup, past n as well
-        assert(!memcmp(in, b.w, 16 * n));
-        for (uint i = 9 * n; i < 9 * 128; i++) assert(b.w[i] == 0xAAAAAAAAu);
+        if (argc > 1) { dump(argv[2], b.w, sizeof in); dump(argv[3], &note, 4); return 0; }
+        assert(!memcmp(in, b.w, 16 * n) && !memcmp(in + 9 * n, b.w + 9 * n, sizeof in - 36 * n));   // the records, the counts and what follows are not touched
         for (uint i = 0; i < n; i++) {
             const uint *r = in + 4 * i, *o = b.w + 4 * n + 5 * i; uint w[5]; int ok = vkdi_quad_args(r, CAP, w);
+            if (in[9 * n + 2 * i] >= in[9 * n + 2 * i + 1]) { assert(!o[0] && !o[1]); past++; continue; }   // past its multi-draw's count, whatever the record holds
             assert(!memcmp(o, w, 20));
             if (!ok) { want_over++; refused++; assert(!o[0] && !o[1]); continue; }
             assert((uint64_t)o[0] / 6 * 4 * o[1] <= VKDI_IND_WORK);
@@ -55,7 +62,7 @@ int main(void) {
         }
         assert(note.over == want_over);
     }
-    assert(drawn > 1000 && refused > 1000 && based > 100);
+    assert(drawn > 1000 && refused > 1000 && based > 100 && past > 1000);
     puts("ok"); return 0;
 }
 '''
@@ -87,6 +94,24 @@ class Shader(unittest.TestCase):
             r = subprocess.run([str(exe)], capture_output=True, text=True)
         self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
 
+    @unittest.skipUnless(CC and os.name == 'posix', 'needs a C compiler and dlopen')
+    def test_on_a_driver(self):
+        """the module itself, on the machine's Vulkan driver: the same words as its text as C"""
+        text = (STD / 'quad_indirect.comp').read_text(encoding='utf-8')
+        body = text[text.index('void main() {') + len('void main() {'):text.rindex('}')]
+        words = re.findall(r'0x([0-9a-f]{8}),', (STD / 'vka_quad_indirect_spv.h').read_text(encoding='utf-8'))
+        with tempfile.TemporaryDirectory() as tmp:
+            t = pathlib.Path(tmp); (t / 'q.c').write_text(MAIN.replace('@BODY@', body), encoding='utf-8'); (t / 'q.spv').write_bytes(b''.join(bytes.fromhex(w)[::-1] for w in words))
+            subprocess.run([CC, '-std=gnu11', '-O1', '-I', str(STD), str(t / 'q.c'), '-o', str(t / 'q')], check=True)
+            subprocess.run([CC, '-I', str(ROOT / 'dm/third_party/vulkan-headers/include'), str(RUN), '-ldl', '-o', str(t / 'run')], check=True)
+            subprocess.run([str(t / 'q'), str(t / 'b'), str(t / 'want'), str(t / 'over')], check=True); (t / 'note').write_bytes(bytes(16))
+            r = subprocess.run([str(t / 'run'), str(t / 'q.spv'), '2', f'128,{6 << 18},512,{1 << 24},{9 * 128}', str(t / 'b'), str(t / 'note')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            if 'skipped' in r.stdout: self.skipTest(r.stdout.strip())
+            print(r.stdout.strip())
+            self.assertEqual((t / 'b').read_bytes(), (t / 'want').read_bytes())
+            self.assertEqual((t / 'note').read_bytes()[:4], (t / 'over').read_bytes())
+
 
 class Engines(unittest.TestCase):
     def test_same_rule_file(self):
@@ -105,6 +130,16 @@ class Engines(unittest.TestCase):
                 self.assertRegex(scan, r'OP_DISPATCH \|\| h\.op == OP_CLEAR_BUF \|\| h\.op == OP_COPY_T2B\) break;')
                 self.assertIn('OP_WAIT_EVENT || h.op == OP_WAIT_SYNC || h.op == OP_TF_STATE', scan)
 
+    def test_a_render_condition_still_leaves_them_out(self):
+        # each record of a multi-draw is a draw of its own: one a condition leaves out is neither converted nor drawn, and the GPU's own answer is asked for after the conversion
+        for tree, skip in ((STD, 'draw_skip()'), (MALI, 'S.rc_skip')):
+            with self.subTest(tree.name):
+                t = exec_c(tree); at = t.index('case OP_DRAW: ' + ('rcg_settle();' if tree == STD else 'if (S.rc_skip)')); op = t[at:t.index('break;', at)]
+                i = op.index(f'if (!rc_out({skip}) && g_cb) {{')
+                self.assertNotIn('vka_draw(&S.d', op[:i]); self.assertNotIn('mdx_before_draw', op[:i])
+                self.assertLess(op.index('mdx_before_draw(p, d)'), op.index('vka_draw(&S.d'))
+                if tree == STD: self.assertLess(op.index('mdx_before_draw(p, d)'), op.index('rcg_draw_begin()'))
+
     def test_writes_drop_conversions(self):
         for tree in (STD, MALI):
             with self.subTest(tree.name):
@@ -121,9 +156,10 @@ class Engines(unittest.TestCase):
         for tree in (STD, MALI):
             with self.subTest(tree.name):
                 t = (tree / 'vka_draw.c').read_text(encoding='utf-8')
-                self.assertIn('int qx = expand == 1 && ind && dw && !dw->mdi_cnt && vka_qix_args(ind, &qx_b, &qx_o);', t)
+                self.assertIn('int qx = expand == 1 && ind && dw && vka_qix_args(ind, dw->mdi_cnt, &qx_b, &qx_o);', t)
                 self.assertLess(t.index('} else if (qx) {'), t.index('} else if (expand) {   // quads or a line loop'))
                 self.assertIn('vkCmdDrawIndexedIndirect(g_cb, qx_b, qx_o, 1, 20);', t)
+                self.assertIn('} else if (mdi && !(dw && dw->prim == NVN_DRAW_PRIMITIVE_QUADS && vka_qix_args(dw->ind, mdi, ', t)   # its count is not read on the CPU either
                 self.assertIn('if (!vkdi_ind_sane(r[0], r[1])) SKIP(', t)
 
 

@@ -3993,7 +3993,8 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
         if (mdi_i) return;   // (vka_exec.c passes the later records over)
         mdi_n = dw ? dw->mdi_n : di->mdi_n; mdi_st = dw ? dw->mdi_stride : di->mdi_stride;
         static _Atomic int logged; if (!atomic_exchange(&logged, 1)) VLOG("indirect-count multi-draws: each made whole at its first record, its count read by the GPU (vkCmdDraw*IndirectCount; DM_VK_MDI_GPU=0: read on the CPU at replay)");
-    } else if (mdi) { uint32_t cnt = 0; if (!cpu_read(mdi, &cnt, 4) || (uint32_t)mdi_i >= cnt) { vka_rtlog_skip(rt, has_rt, d, "not drawn: past its multi-draw's count as the CPU reads it"); return; }   // past the multi-draw's count (read now: a count the GPU writes in this submission is not seen)
+    } else if (mdi && !(dw && dw->prim == NVN_DRAW_PRIMITIVE_QUADS && vka_qix_args(dw->ind, mdi, &(VkBuffer){0}, &(VkDeviceSize){0}))) { uint32_t cnt = 0;   // 3DECKER-NX: not quads the GPU counts (vka_quadind.inc)
+        if (!cpu_read(mdi, &cnt, 4) || (uint32_t)mdi_i >= cnt) { vka_rtlog_skip(rt, has_rt, d, "not drawn: past its multi-draw's count as the CPU reads it"); return; }   // past the multi-draw's count (read now: a count the GPU writes in this submission is not seen)
                VRED_ONCE("indirect-count multi-draws read their count on the CPU at replay (no native multi-draw for the topology, device, stride or settings)"); }   // PEANUTS: bounded draw ranges
     d->b.base_instance = (uint32_t)(dw ? dw->base_instance : di->base_instance);
     vka_shader *sh[VKA_NSTAGE] = {0}; unsigned bad = 0;
@@ -4094,7 +4095,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
     // writes in this same submission reads stale: logged once). Fire Emblem: Three Houses' KTGL 2D path draws some frames this way; the draws were skipped
     // 3DECKER-NX: quads without indices: the GPU reads the record (vka_quadind.inc), made into arguments before the pass; the CPU reads it only where that was not possible
     p_draw dwc; p_draw_idx dic; VkBuffer qx_b = VK_NULL_HANDLE; VkDeviceSize qx_o = 0;
-    int qx = expand == 1 && ind && dw && !dw->mdi_cnt && vka_qix_args(ind, &qx_b, &qx_o);
+    int qx = expand == 1 && ind && dw && vka_qix_args(ind, dw->mdi_cnt, &qx_b, &qx_o);
     if (expand && ind && !qx) {
         uint32_t r[5] = {0};
         if (!cpu_read(ind, r, di ? 20 : 16)) SKIP("indirect draw of quads or a line loop: its record at %#llx is not readable: skipped", (unsigned long long)ind);

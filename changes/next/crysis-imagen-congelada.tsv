@@ -1,0 +1,9 @@
+games	0100CD3010AE2000 0100E66010ADE000 0100582010AE0000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	3144 3168 3339 3434 3516 4145 4254 4701 5019 5040 5389 5729 5738 6008 6014 6017 7210
+es	Arreglo experimental para la imagen que se queda congelada, por ejemplo al elegir el idioma: dos partes del juego se esperaban una a la otra para siempre, y ahora la app deja pasar a una. Viene encendido y puedes apagarlo en Ajustes del juego. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Correção experimental para a imagem que fica congelada, por exemplo ao escolher o idioma: duas partes do jogo esperavam uma pela outra para sempre, e agora o app deixa uma passar. Vem ligado e você pode desligar nos Ajustes do jogo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	An experimental fix for the picture that stays frozen, for example when choosing the language: two parts of the game waited for each other for good, and the app now lets one through. It is on from the start and you can turn it off in Game settings. We have not tested it on a phone yet: tell us how it goes with «Report this game».
+source	3decker-NX; the pair of waits first seen by seedds/nxnative (MIT)

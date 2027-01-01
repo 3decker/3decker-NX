@@ -31,6 +31,6 @@ Update 1.1.0 (v65536; the title screen says "Ver. 1.01"), SDK 18.3.2. Gust's eng
 
 ## Open
 
-- (Android) Two players' logs end in a GPU hang after indirect quad draws with counts from stale bytes (3decker-NX-reports #7421, #7443). 3decker-NX 2.1.5 lets the GPU read those records ([Indirect quads whose record the GPU writes](../../../peanuts-docs/reference/rendering.md#indirect-quads-whose-record-the-gpu-writes-android), `DM_VK_QUAD_IND`); not yet run with this game, and that the hangs come from those draws is not proved.
+- (Android) Two players' logs end in a GPU hang after indirect quad draws with counts from stale bytes (3decker-NX-reports #7421, #7443). 3decker-NX 2.1.4 leaves the impossible counts out and 2.1.5 lets the GPU read those records ([Indirect quads whose record the GPU writes](../../../peanuts-docs/reference/rendering.md#indirect-quads-whose-record-the-gpu-writes-android), `DM_VK_QUAD_IND`); not yet run with this game, and that the hangs come from those draws is not proved.
 - Verified on Mac through boot, autosave notice, title screen and the New Game opening beach sequence; prologue battle, field movement, synthesis, audio listening, final `.app` / `.ipa` packaging and iOS remain untested.
 - Only update 1.1.0 (v65536) is registered. Other versions use a derived profile.

@@ -1,0 +1,9 @@
+games	01006560184E6000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	460 1919 2922 7200
+es	Solo para la versión 1.0.0: un posible arreglo del cierre al cargar un escenario. Todo apunta a que dos partes del juego se quedaban con la misma pieza de memoria y la borraban dos veces, pero no está demostrado. Hay que preparar el juego otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Só para a versão 1.0.0: uma possível correção do fechamento ao carregar um cenário. Tudo indica que duas partes do jogo ficavam com o mesmo pedaço de memória e o apagavam duas vezes, mas isso não está provado. É preciso preparar o jogo de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	For version 1.0.0 only: a possible fix for the close when a stage loads. Everything points to two parts of the game ending up with the same piece of memory and deleting it twice, but that is not proven. The game has to be prepared again. We have not tested it on a phone yet: tell us how it goes with «Report this game».
+source	3decker-NX

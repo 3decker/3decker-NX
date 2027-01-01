@@ -5,16 +5,18 @@
 // A first vertex that is a multiple of 4 becomes a first index, so the base vertex stays 0, as the CPU expansion (vka_draw.c) has it; any other first, or one whose first index
 // would run past the shared buffer's g.cap indices, goes into the vertex offset. A record of more quads than the buffer has, or of more than g.work quads in all its
 // instances, holds no counts: it draws nothing and is noted for the log. The same rule in C: vka_draw_range.h vkdi_quad_args (test_quad_indirect.py compares them).
+// Words g.lim + i * 2: the record's index in its multi-draw and that one's count (nvnCommandBufferMultiDrawArraysIndirectCount), 0 and 1 for a draw alone: past the count it draws nothing.
 // vka_quad_indirect_spv.h is made with: glslc -O --target-env=vulkan1.1
 #version 450
 layout(local_size_x = 64) in;
 layout(set = 0, binding = 0, std430) buffer Records { uint w[]; } b;
 layout(set = 0, binding = 1, std430) buffer Note { uint over, count, inst; } note;
-layout(push_constant) uniform Args { uint n, cap, dst, work; } g;
+layout(push_constant) uniform Args { uint n, cap, dst, work, lim; } g;
 void main() {
     uint i = gl_GlobalInvocationID.x;
     if (i >= g.n) return;
     uint count = b.w[i * 4u], inst = b.w[i * 4u + 1u], first = b.w[i * 4u + 2u], binst = b.w[i * 4u + 3u];
+    if (b.w[g.lim + i * 2u] >= b.w[g.lim + i * 2u + 1u]) { count = 0u; inst = 0u; }
     uint q = count >> 2, ic = 0u, fi = 0u, vo = first;
     if (q > g.cap / 6u || (q != 0u && inst > g.work / q)) { inst = 0u; atomicAdd(note.over, 1u); note.count = count; note.inst = b.w[i * 4u + 1u]; }
     else ic = q * 6u;

@@ -54,6 +54,8 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_condvar
 	$(B)/t_condvar_old
 	$(B)/t_pollwait
+	$(B)/t_locklend
+	$(B)/t_locklend --off
 	$(B)/t_preempt
 	$(B)/t_preempt --all-peers
 	$(B)/t_pctl
@@ -548,6 +550,14 @@ $(B)/t_condvar_old: t_condvar.c t_condvar_stub.c ../hle_thread.c ../dm.h $(GAME_
 # PEANUTS: ArbitrateLock's spin (PN_LOCK_SPIN, issue #392): guest threads through dm_thread_enter (DM_TEST_THREAD_ENTER)
 $(B)/t_lockspin: t_lockspin.c t_condvar_stub.c ../hle_thread.c ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wno-unused-function -DDM_TEST_HOOKS -DDM_TEST_THREAD_ENTER -I.. $(GINC) -o $@ t_lockspin.c t_condvar_stub.c ../hle_thread.c
+# 3DECKER-NX: a mutex lent by an owner that only polls (DM_LOCK_LEND): guest threads through dm_thread_enter, as t_lockspin; --off: without the switch the two stay stopped
+$(B)/t_locklend: t_locklend.c t_condvar_stub.c ../hle_thread.c ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -DDM_TEST_THREAD_ENTER -I.. $(GINC) -o $@ t_locklend.c t_condvar_stub.c
+.PHONY: locklend
+locklend: $(B)/t_locklend
+	$(B)/t_locklend
+	$(B)/t_locklend --off
+run: $(B)/t_locklend
 $(B)/t_pollwait: t_pollwait.c t_condvar_stub.c ../hle_thread.c ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_pollwait.c t_condvar_stub.c
 $(B)/t_preempt: t_preempt.c t_condvar_stub.c ../hle_thread.c ../dm.h $(GAME_H) | $(B)

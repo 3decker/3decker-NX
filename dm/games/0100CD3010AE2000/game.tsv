@@ -38,6 +38,13 @@ option	DM_NET_LOCAL_UDP	Local network stand-in	Lets the game's own threads talk 
 # its author's choice, not measured by us: README.md
 recommend	any	option.DM_NET_LOCAL_UDP=on
 
+# 3DECKER-NX: the main thread holds a mutex and polls for the render thread, which waits for that mutex (README.md, The stopped picture)
+option	DM_LOCK_LEND	Fix for the frozen picture	For a picture that stops for good while the sound goes on: when two parts of the game wait for each other, one is let through. Untested. Restart the game to apply.	restart
+
+# 3DECKER-NX: the option above, on by default for this game
+# reports #4701, #5738 and #3144 show the two threads; not yet confirmed by a player: README.md, The stopped picture
+recommend	any	option.DM_LOCK_LEND=on
+
 # 3DECKER-NX: report #3160: the game stopped itself inside its own callback for more command memory, which the host asks for where the console never would (README.md, Command memory)
 option	DM_NVN_CMD_OVERFLOW_HOST	Host command overflow	Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply.	restart
 

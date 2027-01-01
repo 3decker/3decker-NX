@@ -47,6 +47,20 @@ Reports #3168 (1.9.4), #3339 (1.9.5), #3434 and #3516 (2.0.1): the picture stops
 
 Corrected: that call makes the socket, `GetLastErrno` gives the real error while the option is on ("try again" on an empty socket, no longer "the network is down"), and `Shutdown` takes such a socket. `test_net_local_udp.py` repeats the engine's start through these calls. **Not run on a phone**, and whether it also ends each stopped picture in the reports is not known: the freeze under Open or the one below can be behind some. A new log should have `own UDP socket` in `[asked]`, no `socket call refused (plain)`, and `Network` far from 1000 ms/s. The option "Local network stand-in" turned off gives the earlier behaviour back.
 
+## The stopped picture (3decker-NX)
+
+15 reports stop at a picture that no longer changes, most of them once the language is chosen: #3168, #3339, #3434, #3516, #4145, #4701, #5019, #5040, #5389, #5729, #5738, #6008, #6014, #6017 and #7210 (1.9.4 to 2.1.2, with Turnip and with Qualcomm's driver). The cause is two threads of the game that wait for each other:
+
+- `RenderThread` waits, with no timeout, for a mutex owned by `0x1001`, the main thread (the thread lists of #4701 and #5738): from `main+0x12690dc`, called from `main+0x13541c8`, `main+0x1429de0`, `main+0x1428d74`.
+- The main thread is in no wait. It yields from `main+0x14329cc` (`main+0x1354fe0`, `main+0x1b2f86c`, `main+0x1b27264`, `main+0x1277d74`), and has made no call that locks, unlocks or signals since the picture stopped (20 s in #5738, 50 s in #4701).
+- #5389 and #7210 have the same two places in their `no new picture` lines.
+- The threads that decode the menu's video are created about 0.7 s before the stop. So it happens as the first video inside the menu starts. That the main thread is in the menu movie's update and asks the renderer for a flush there is read from CryEngine's design, not from names in this file.
+- It is not the sockets above: #5729 and #5738 have `own UDP socket` and no refused call, and stop all the same. It is not the driver either.
+
+The profile's author saw the same two places once in three new saves on a Mac, so a fast phone is not what it takes. Why the console does not stop is not known.
+
+**Tried here, not run on a phone:** `DM_LOCK_LEND` (`option` "Fix for the frozen picture" and `recommend` in `game.tsv`, on by default). Once the owner of the mutex has done nothing but yield for 250 ms, the render thread takes it over until it unlocks, and the main thread gets it back as it was ([A mutex whose owner polls for the thread that waits for it](../../../peanuts-docs/reference/threads.md#a-mutex-whose-owner-polls-for-the-thread-that-waits-for-it)). The console does not do this, and whether the render thread may draw that movie while the main thread stands in the middle of its update is not known: a close or a wrong picture there is possible where it only stopped before. To compare: a new save, choose the language, go on to the first mission; the option on and off. With it on, the log has `mutex ... lent to` once for each stop it ended, or `not lent` with the reason.
+
 ## Command memory (3decker-NX)
 
 Report #3168 (1.9.4, Adreno 750): the picture stops after the menu, with no error, `main thread` and `RenderLoadingThread` polling. No thread list came with it, so its cause is not known (the freeze under Open, seen by the profile's author on a Mac, is another candidate). Crysis 2 Remastered, the same engine, stopped itself inside its callback for more command memory (#3160). The option is on here for that reason alone.
@@ -55,6 +69,6 @@ The host's command records are larger than the console's, so a list that fits th
 
 ## Open
 
-- One fresh save stopped at frame 1098 on confirming English. The main thread waited for a renderer flush (`main+0x14329cc` via `main+0x1354fe0`) while RenderThread waited at `main+0x12690dc` on a mutex owned by the main thread. Two further fresh saves reached training, including one with confirmation at frame 1095. The trigger remains unknown.
-- The same pair of waits is in the thread list of Crysis Remastered's report #3144 (the owner is the main thread there too) and fits Crysis 2 Remastered's #4254; see [their](../0100E66010ADE000/README.md) [pages](../0100582010AE0000/README.md). This game's own reports (#3168, #3339, #3434, #3516, and #4145 on 2.0.3) stop at the language menu with the main thread yielding, but none lists the threads, so the refused sockets and this are both open for them.
+- One fresh save stopped at frame 1098 on confirming English. The main thread waited for a renderer flush (`main+0x14329cc` via `main+0x1354fe0`) while RenderThread waited at `main+0x12690dc` on a mutex owned by the main thread. Two further fresh saves reached training, including one with confirmation at frame 1095. The trigger remains unknown. On phones this is what stops the game: The stopped picture, above.
+- The same pair of waits is in the thread list of Crysis Remastered's report #3144 (the owner is the main thread there too) and fits Crysis 2 Remastered's #4254; see [their](../0100E66010ADE000/README.md) [pages](../0100582010AE0000/README.md). This game's own reports are read under The stopped picture.
 - The host reported `nvnDeviceApplyDeferredFinalizes` at startup and [conservative rasterization](../../../peanuts-docs/reference/rendering.md#conservative-rasterization-remains-unimplemented) (`nvnCommandBufferSetConservativeRasterDilate`) in training. Neither blocked that run. Later missions, including the Canyon tile, and iOS remain untested.

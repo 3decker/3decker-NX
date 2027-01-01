@@ -1,9 +1,0 @@
-games	0100EAE003A5A000 0100F15003E64000 0100A4C023B34000
-kind	estabilidad
-status	en prueba
-tier	todas
-reports	6708 6759 6766 6774 6814 7421 7443
-es	En algunos efectos, como los ataques especiales, la app leía unas cantidades antes de que estuvieran listas y descartaba esos dibujos. Ahora las lee el propio chip gráfico cuando ya están, así que el efecto debería verse y el teléfono no debería dejar de dibujar. En teléfonos con chip Mali no cambia nada por ahora. Aún no lo hemos probado en un teléfono.
-pt	Em alguns efeitos, como os ataques especiais, o app lia algumas quantidades antes de estarem prontas e descartava esses desenhos. Agora o próprio chip gráfico as lê quando já estão prontas, então o efeito deve aparecer e o celular não deve parar de desenhar. Em celulares com chip Mali nada muda por enquanto. Ainda não testamos em um celular.
-en	In some effects, such as special attacks, the app read some amounts before they were ready and left those drawings out. The graphics chip now reads them itself once they are there, so the effect should show and the phone should not stop drawing. Nothing changes for now on phones with a Mali chip. Not tested on a phone yet.
-source	igawa6/peanuts-native 8503a32025, PR 3781 (GPL-3.0)
