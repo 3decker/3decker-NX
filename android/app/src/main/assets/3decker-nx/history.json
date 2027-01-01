@@ -5719,6 +5719,23 @@
    ]
   },
   {
+   "id": "2.1.7-memoria-fuera-reportes",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes de un cierre ya no llevan trozos de la memoria del juego, donde podía quedar un nombre o un texto escrito por ti. Dicen en qué parte del juego falló y de qué tipo era cada valor. El registro completo sigue en tu teléfono. No lo hemos probado en un teléfono.",
+    "pt": "Os relatórios de um fechamento não levam mais pedaços da memória do jogo, onde podia ficar um nome ou um texto escrito por você. Eles dizem em que parte do jogo falhou e de que tipo era cada valor. O registro completo continua no seu celular. Ainda não testamos em um celular.",
+    "en": "Crash reports no longer carry pieces of the game's memory, where a name or a text you typed could be. They say in which part of the game it failed and what kind of value each one was. The full log stays on your phone. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.7-life-is-strange-sin-color",
    "version": "2.1.7",
    "date": "-",
