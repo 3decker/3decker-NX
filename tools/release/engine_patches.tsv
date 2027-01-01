@@ -1,0 +1,8 @@
+# 3decker-NX: notes that are true only with an engine library made with our patches (tools/release/check_engine_notes.py; release.ps1 runs it before the build and on every APK).
+# An engine's AAR is built by hand and is not in git, so an APK can carry the last version's library while the notes tell what the new patches do.
+# Columns: engine; its AAR; the library in it; the patches, with * (the folder's README says how to build it with them); the changes/ fragments that need it, separated by spaces;
+# the build ID of the library that lacks them; then what `check_engine_notes.py record <engine>` writes once the new AAR is in place: its build ID and the patches' SHA-256 (- until then).
+# A patch that changes after that makes the record old: the library has to be built and recorded again.
+engine	aar	library	patches	fragments	without	build_id	patches_sha256
+gamecube-wii	android/gclib/dolphin-gc.aar	libmain.so	android/gclib/dolphin-2609b-textures.patch	gamecube-wii-memoria-texturas	c99e2a329e65781818bf9bbe5d6847273d50e42b	-	-
+wiiu	android/wiiulib/cemu-wiiu.aar	libCemuAndroid.so	android/wiiulib/fixes-217/*.patch	wiiu-idioma wiiu-juegos-estables wiiu-menos-tirones	b2cc3c5847878b5563b50507b4e55229e444ec86	-	-

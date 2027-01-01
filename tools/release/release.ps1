@@ -212,7 +212,7 @@ if (Test-Path (Join-Path $root 'android\s2lib\src\main\AndroidManifest.xml')) {
 # ---- 2. Tests
 Step 'Tests'
 # 3DECKER-NX: these run here, on this PC, before every release: GitHub Actions is not used for this fork's checks (no Actions minutes)
-foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py', 'tools/release/test_added_games.py', 'tools/release/test_public_pages.py', 'tools/compat/test_compat_table.py',
+foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py', 'tools/release/test_added_games.py', 'tools/release/test_check_engine_notes.py', 'tools/release/test_public_pages.py', 'tools/compat/test_compat_table.py',
                'peanuts/tests/test_i18n_tables.py', 'peanuts/tests/test_mod_zip_limits.py', 'peanuts/tests/test_mod_author_declines.py', 'peanuts/tests/test_mods_faq.py', 'peanuts/tests/test_mod_list.py', 'peanuts/tests/test_check_untranslated.py', 'tools/history/test_history.py', 'tools/parity/test_one_copy.py',
                'dm/tools/tests/test_android_compat_list.py', 'peanuts/tests/test_check_apk_libs.py', 'peanuts/tests/test_check_apk_names.py', 'peanuts/tests/test_core_notices.py', 'dm/tools/tests/test_android_retro_save.py', 'dm/tools/tests/test_android_retro_play.py', 'dm/tools/tests/test_android_nes_snes.py', 'dm/tools/tests/test_android_sega_ps1.py', 'dm/tools/tests/test_android_psp.py', 'dm/tools/tests/test_android_texpacks.py', 'dm/tools/tests/test_android_picture_preset.py', 'dm/tools/tests/test_android_dc.py', 'dm/tools/tests/test_android_small.py', 'dm/tools/tests/test_android_auto_backup.py',
                'dm/tools/tests/test_android_feedback.py', 'dm/tools/tests/test_android_update.py', 'dm/tools/tests/test_android_updatesaves.py') {   # the saves, what a report sends, the updater, the newer Android calls
@@ -244,6 +244,9 @@ if (-not $SkipBuild) {
   if (($Flavors -contains 'standard') -and -not (Test-Path (Join-Path $root 'android\s2lib\src\main\AndroidManifest.xml'))) {
     Fail 'android/s2lib is not generated: the standard APK would ship without Switch 2 (python android/s2lib/import_s2.py)'
   }
+  # 3DECKER-NX: an engine library built with our patches, when the notes tell what they do (tools/release/engine_patches.tsv)
+  cmd /c "`"$py`" -I tools/release/check_engine_notes.py check --version $Version 2>&1"
+  if ($LASTEXITCODE -ne 0) { Fail "the notes of $Version tell of a change that is not in an engine's library (above): build it and record it, or take those notes out" }
   Step 'Building the APKs'
   if (-not $PackStage -or -not (Test-Path $PackStage)) { Fail 'give -PackStage (the builder stage folder) or set NX_PACK_STAGE' }
   if (Test-Path $SignFile) {
@@ -291,6 +294,8 @@ foreach ($fl in $Flavors) {
   # 3DECKER-NX: every engine's native libraries, and no dead bytes from an earlier output file
   cmd /c "`"$py`" -I tools/release/check_apk_libs.py `"$f`" $fl 2>&1"
   if ($LASTEXITCODE -ne 0) { Fail "$(Split-Path $f -Leaf) lacks an engine's native libraries (above)" }
+  cmd /c "`"$py`" -I tools/release/check_engine_notes.py check --version $Version `"$f`" 2>&1"
+  if ($LASTEXITCODE -ne 0) { Fail "$(Split-Path $f -Leaf) does not carry an engine's library that the notes of $Version tell of (above)" }
   cmd /c "`"$py`" -I peanuts/scripts/check-apk-holes.py `"$f`" 2>&1" | Select-Object -Last 3
   if ($LASTEXITCODE -ne 0) { Fail "$(Split-Path $f -Leaf) has dead bytes between its entries (above): build it again from a clean output" }
   cmd /c "`"$py`" -I tools/release/check_apk_names.py `"$f`" 2>&1"
