@@ -281,6 +281,7 @@ def header(g):
     pgb = g.get('pool_giveback', 'sync')   # Android: where a finalized pool's placed memory is given back (vka_mem.c mtl_pool_del; DM_VK_GIVEBACK_ASYNC overrides): sync on the game's thread, async on a worker
     if pgb not in ('sync', 'async'): sys.exit(f"{g.id}: pool_giveback must be sync or async: {pgb}")
     if g.get('shader_nested_zstd', 'off') not in ('on', 'off'): sys.exit(f"{g.id}: shader_nested_zstd must be on or off: {g.get('shader_nested_zstd')}")   # 3DECKER-NX: shader_split.py NESTED_ZSTD
+    if g.get('shader_type2_ubo', 'off') not in ('on', 'off'): sys.exit(f"{g.id}: shader_type2_ubo must be on or off: {g.get('shader_type2_ubo')}")   # 3DECKER-NX: vk_android_build.py classify
     if g.get('shader_viewport_private', 'off') not in ('on', 'off'): sys.exit(f"{g.id}: shader_viewport_private must be on or off: {g.get('shader_viewport_private')}")   # 3DECKER-NX: vk_android_build.py finish_with
     if g.get('shader_coverage_one', 'off') not in ('on', 'off'): sys.exit(f"{g.id}: shader_coverage_one must be on or off: {g.get('shader_coverage_one')}")   # 3DECKER-NX: shader_split.py covered_code
     if g.get('shader_seadprim', 'off') not in ('on', 'off'): sys.exit(f"{g.id}: shader_seadprim must be on or off: {g.get('shader_seadprim')}")   # 3DECKER-NX: shader_split.py SEADPRIM

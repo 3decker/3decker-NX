@@ -1936,6 +1936,13 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** `vk_android_spv.py nonuniform_arrays` (in `vk_android_build.py finish`): every access chain into an image, sampler or sampled-image array at a non-constant index, its load and what is made of it (`OpCopyObject`, `OpImage`, `OpSampledImage`) are decorated `NonUniform`, with `ShaderNonUniform`, `SampledImageArrayNonUniformIndexing` (and the storage-image one when needed) and, before SPIR-V 1.5, `SPV_EXT_descriptor_indexing`; the replay enables the device's Vulkan 1.2 features it reports. A Vulkan chain change, so the Metal output stays as it was. Checked with the one module swapped (`DM_VK_SPV_OVERRIDE`, valid for `spirv-val --target-env vulkan1.3`): the blocks went at the cliff in the opening, Turnip Gen8 V38 on the Odin 2, at 30 fps. `test_vk_android_nonuniform.py`.
 - **Found on:** [Hogwarts Legacy](../../dm/games/0100F7E00C70E000/README.md).
 
+### A texture and its separate sampler ID both in uniform buffers (handle type 2, `shader_type2_ubo`)
+
+- **Symptom:** (Android) a green picture where an intro movie should play, then black menus and levels with sound, with every driver and GPU; the shader library builds with no `[RED]` line, and its summary counts shaders with a binding whose slot was not decoded.
+- **Cause:** `type2_sampler` reads a type-2 handle only where the texture's word is in the driver table c2, and `decode_ubo_tex` leaves type 2 out. id Tech 7 keeps both words in its own uniform buffers (`fp_t_cb393221_2165C594`: texture handle at c[5] byte 0x1650, sampler ID at c[5] byte 0x165c), so 16,789 bindings of 3,980 of DOOM Eternal's 8,409 shaders had no slot and read as zeros. A movie's four planes as zeros are green.
+- **Fix:** `vk_android_build.py` `ubo_type2_tex` gives both slots: the texture as `KIND_TEX_UBO`, the sampler as `KIND_SAMP_UBO` with `DMSH_VK_BF_SAMP_RAW`. By the profile key `shader_type2_ubo`, so that every other game's library keeps its version. After peanuts-native pull request 1371.
+- **Found on:** DOOM Eternal (`0100B1A00D8CE000`, 1.15). Not run on a phone here.
+
 ### A separate sampler ID in a uniform buffer on Vulkan (handle type 2)
 
 <!-- PEANUTS: an entry of this fork; nxnative ca26ef65 is the Metal side. -->
