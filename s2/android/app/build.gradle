@@ -274,7 +274,7 @@ def nxFpsPlans = (new File(repo, 'dm/games').listFiles() ?: []).findAll { it.isD
     def g = d.name
     [g, fpsProfileCapsOf(g), tsvRows(g, 'fps_plan').collect { it[1..-1]*.trim().join(',') }.join(';'), tsvRows(g, 'fps_memory').collect { it[1..-1]*.trim().join(',') }.join(';')].join('\\t')
 }.join('\\n')
-def remakeOfferOf = { String game -> tsvRows(game, 'remake_offer').collectMany { it.drop(1) }*.trim().findAll { it ==~ /[0-9a-f]{12}|older/ }.join(' ') }   // 3DECKER-NX: Profile.remakeOffer
+def remakeOfferOf = { String game -> tsvRows(game, 'remake_offer').collectMany { it.drop(1).toList() }*.trim().findAll { it ==~ /[0-9a-f]{12}|older/ }.join(' ') }   // 3DECKER-NX: Profile.remakeOffer
 def nxProfiles = nxGames.collect { g -> [g, nameOf(g).replaceAll(/[\t\n\\"]/, ' '), shaderTotalOf(g), shaderInputsOf(g), buildsOf(g), reqsOf(g), statusOf(g), deltaOf(g), stampOf(g), resolutionOf(g), romfsChecksOf(g), gpuTsOf(g), windowOf(g), decoupleOf(g), drsOf(g), fpsLimitOf(g), dlssOf(g), presentOnlyOf(g), stepsOf(g), tsvRows(g, 'mesh_vegetation_cut').isEmpty() ? '' : '1', optionsOf(g), sceneOf(g), presetsOf(g), skipLayersOf(g), recommendOf(g), variantsOf(g), presetFromOf(g), linkPlayOf(g), aspectsOf(g), timeOfDayOf(g), cheatsOf(g), handheldOf(g), fpsProfileCapsOf(g), texSoftOf(g), ramSaverOf(g), optionGroupsOf(g), remakeOfferOf(g)].join('\\t') }.join('\\n')
 def lockOf = { String key -> def f = new File(repo, 'dm/gfx/tools/dmsh_chain.lock'); f.isFile() ? (f.readLines().find { it.startsWith(key + '\t') }?.split('\t')?.getAt(1) ?: 'unknown') : 'unknown' }
 // 3DECKER-NX: the older translator source this one's output is byte-identical to (dmsh_chain_same.tsv), so a job made with it is not translated again (Job.apkChanged)
