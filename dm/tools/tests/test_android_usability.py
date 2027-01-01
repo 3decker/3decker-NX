@@ -64,6 +64,45 @@ class Wiring(unittest.TestCase):
         self.assertIn('ModRuntime.skipStart) return;', body[:body.index('Cheats.builds16')])
         self.assertLess(src.index('ModRuntime.skipStart = getIntent()'), src.index('cheatsEnv(id, pack, packDir, env);'))
 
+    def test_the_mods_value_of_a_start_without_mods(self):
+        """DM_COOP_MODS (the same mods on both phones of a local room): "none" for a start that skips the mods that are on, as for a phone that has none; the same mods still match; a typed cheats
+        folder still counts. The app's own modLines, modsValue, ModsFingerprint and ModStore, with the mods' folder in place of a phone"""
+        main = REPO / 'android/app/src/main/java/dev/peanuts'
+        game = (SRC / 'GameActivity.java').read_text(encoding='utf-8')
+        self.assertLess(game.index('ModRuntime.skipStart = getIntent()'), game.index('PlayMode.hold(this, id'))   # hold reads the mods
+        local = (main / 'local/LocalStart.java').read_text(encoding='utf-8')
+        def cut(head):
+            at = local.index(head); return local[at:local.index('\n    }\n', at) + 7]
+        java = {
+            'android/content/Context': 'public class Context {}',
+            'dev/peanuts/build/NspDirect': 'public class NspDirect { public static java.io.File gameHome(java.io.File g) { return g; } }',
+            'dev/peanuts/mods/ModRuntime': 'public class ModRuntime { public static volatile boolean skipStart; public static java.util.List<ModStore.Mod> mods(java.io.File home, String id) { return ModStore.list(new java.io.File(home, "mods"), id); } }',
+            'dev/peanuts/local/LocalStart': 'import android.content.Context; import dev.peanuts.mods.*; import java.io.File; import java.util.*;\npublic final class LocalStart {\n    static File at;\n    private static File hashes(Context c, String id) { return new File(at, "hashes.tsv"); }\n'
+                + cut('    private static List<ModStore.Mod> contributing(') + cut('    public static List<String> modLines(') + cut('    public static String modsValue(') + '''
+    static String value(File home, boolean skip, String... env) { at = home; ModRuntime.skipStart = skip; return modsValue(modLines(null, "0100000000000000", home, null), Arrays.asList(env)); }
+    public static void main(String[] a) {
+        File one = new File(a[0], "one"), two = new File(a[0], "two"), none = new File(a[0], "none"); String cheats = "DM_CHEATS=" + new File(a[0], "cheats");
+        System.out.println(ModsFingerprint.NONE.equals(value(one, false)) + " " + value(one, false).equals(value(two, false)) + " " + value(one, true).equals(ModsFingerprint.NONE) + " "
+                + value(one, true).equals(value(none, false)) + " " + value(one, true, cheats).equals(value(none, false, cheats)) + " " + value(one, true, cheats).equals(ModsFingerprint.NONE));
+    }
+}
+'''}
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); files = [main / 'mods/ModStore.java', main / 'local/ModsFingerprint.java', main / 'local/ArmedStart.java', main / 'local/RoomCode.java']
+            for name, body in java.items():
+                f = d / 'src' / f'{name}.java'; f.parent.mkdir(parents=True, exist_ok=True); files.append(f)
+                f.write_text(f'package {name.rpartition("/")[0].replace("/", ".")};\n{body}\n', encoding='utf-8', newline='')
+            for phone in ('one', 'two'):
+                mod = d / phone / 'mods' / 'Any'; (mod / 'romfs').mkdir(parents=True); (mod / 'romfs/a.bin').write_bytes(b'alpha')
+                (mod / 'mod.json').write_text('{"name": "Any", "version": "1", "enabled": true, "order": 0, "kind": "files"}', encoding='utf-8')
+            (d / 'none').mkdir(); (d / 'cheats').mkdir()
+            (d / 'cheats/0123456789ABCDEF.txt').write_text('[Coins]\n04000000 00002000 0000270F\n', encoding='utf-8'); (d / 'cheats/0123456789ABCDEF.enabled').write_text('Coins\n', encoding='utf-8')
+            r = javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(d / 'out'), *map(str, files)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            r = javarun.run(['java', '-cp', str(d / 'out'), 'dev.peanuts.local.LocalStart', str(d)], capture_output=True, text=True)
+            # the mod counts; two phones with it match; a start without mods says none, as a phone without any; its typed cheats folder still counts
+            self.assertEqual((r.stdout.strip(), r.stderr), ('false true true true true false', ''))
+
     def test_notifications_are_in_the_language(self):
         """No layout pass translates a notification: a text given to its builder or channel goes through Lang"""
         import re

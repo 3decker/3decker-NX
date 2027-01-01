@@ -1362,6 +1362,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             String romfs = pack.romfsPath(game);   // a folder's RomFS folder, or <file>.nup:<selector>/romfs (NUP.md)
             if (romfs == null) throw new IOException(Nup.isNup(game) ? game.getName() + " has no " + pack.romfsSelector() + " with a RomFS" : "no RomFS in " + game);
             if (readinessHold(id, pack)) return;   // after the pack's own checks (a missing pack says so first), before the save is locked or anything is written (PEANUTS: pack build)
+            dev.peanuts.mods.ModRuntime.skipStart = getIntent().getBooleanExtra("no_mods", false);   // 3DECKER-NX: Play without mods (ExitWatch, after a crash with mods on); before hold, whose mods value tells other phones what this start runs
             if (dev.peanuts.play.PlayMode.hold(this, id, overlay, this::start)) return;   // PEANUTS: a Local start, or one that may go online, reads its mods' files first, off this thread; then start() again (PlayMode)
             // A .nup used where it is (PickedNup): the host gets a descriptor of it, fd:<n>/<name>, wherever it would get the file's path (DM_ROMFS, the add-on links);
             // it stays open for this process's life, and the host duplicates it for each image it opens (nup_image.h)
@@ -1435,7 +1436,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (!dev.peanuts.build.ShaderCapture.active(this)) AutoBackup.started(this, id);   // 3DECKER-NX: its save is looked at on Home, however short the session
             if (!dev.peanuts.build.ShaderCapture.active(this)) SessionStats.started(this, id);   // 3DECKER-NX: the drivers tried with this game (a report asks for 3 first)
             cheatsMerged = false;   // PEANUTS: decided anew at each start (this screen's object may start a game again)
-            dev.peanuts.mods.ModRuntime.skipStart = getIntent().getBooleanExtra("no_mods", false);   // 3DECKER-NX: Play without mods (ExitWatch, after a crash with mods on)
             if (dev.peanuts.mods.ModRuntime.skipStart) quietNotes.add("this start is without mods and cheats (asked for after the last run stopped)");
             File modHome = dev.peanuts.build.NspDirect.gameHome(game);   // PEANUTS: mods beside direct/, .nup, or inside folder dump
             cheatMods = dev.peanuts.mods.ModRuntime.cheatsDirs(modHome, id, packDir);   // PEANUTS: for cheatsEnv (ModCheats)
