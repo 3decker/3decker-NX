@@ -91,6 +91,8 @@ enum { DMSH_VK_STAGE_CS = 5, DMSH_VK_MOD_BASE = 0, DMSH_VK_MOD_UINT_MIXED = 2, V
 typedef struct { int unused; } vka_shlib;
 typedef struct { int stage; } dmsh_vk_entry;
 typedef struct { int variant; } dmsh_vk_module;
+typedef struct { int unused; } vkue_tab;   /* 3DECKER-NX: DM_VK_UB_EXTENT (vka_ubext.h), off here */
+static void vkue_spv_scan(const uint32_t *w, size_t n, vkue_tab *t) { (void)w; (void)n; (void)t; }
 typedef struct vka_shader {
     uint64_t key; const dmsh_vk_entry *e; const vka_shlib *lib; VkShaderModule mods[VKA_MOD_TERRAIN_NORMAL + 1];
     void *vin, *fout, *img, *tex, *gslink, *clip; VkShaderModule gs_claim, frz[2]; int held, pins;
@@ -114,7 +116,7 @@ static vka_shader *shader_get(uint32_t i) {
     pthread_mutex_lock(&g_mu); vka_shader *s = g_sh[i].sh; pthread_mutex_unlock(&g_mu);
     if (s) return s;
     static const dmsh_vk_entry e; static const vka_shlib L; const char *why = NULL; char err[256];
-    s = calloc(1, sizeof *s); s->key = i + 1; s->e = &e; s->lib = &L; s->mods[0] = spv_module(&L, &e, &g_base, s->key, &why, err, sizeof err, NULL, DMSH_VK_MOD_BASE);
+    s = calloc(1, sizeof *s); s->key = i + 1; s->e = &e; s->lib = &L; s->mods[0] = spv_module(&L, &e, &g_base, s->key, &why, err, sizeof err, NULL, DMSH_VK_MOD_BASE, NULL);
     pthread_mutex_lock(&g_mu);
     if (g_sh[i].sh) { vk.vkDestroyShaderModule(V.dev, s->mods[0], NULL); free(s); s = g_sh[i].sh; }
     else { g_sh[i].sh = s; g_sh[i].key = s->key; g_shn++; }

@@ -1445,6 +1445,7 @@ static uint64_t g_gw_pdone;   // (under g_tmu)
 void vka_tex_gw_part_seq(uint64_t seq) { pthread_mutex_lock(&g_tmu); for (int i = g_ngw - 1; i >= 0 && !g_gw[i].fence && !g_gw[i].part; i--) g_gw[i].part = seq; pthread_mutex_unlock(&g_tmu); }
 void vka_tex_gw_sub_begin(uint64_t pdone) { pthread_mutex_lock(&g_tmu); g_gw_pdone = pdone; pthread_mutex_unlock(&g_tmu); }
 static int gw_landed(const gw_t *w, uint64_t done) { return vka_parteff_landed(w->fence, done, w->part, g_gw_pdone); }
+static int gw_landed_part(const gw_t *w, uint64_t done) { return w->part && !(w->fence && w->fence <= done) && gw_landed(w, done); }   // 3DECKER-NX: landed with its part only: its fence is not done yet
 // PEANUTS(upstream-candidate): whether the source [s, s + n) of the pending copy at i may already hold a later write's bytes: a write after it in recording order over its
 // source that is on the GPU (queued in a part, or in a submission not known done) may have run, and with it the copy, so the copy cannot be made again from memory
 // (it would move bytes twice). LEGO CITY UNDERCOVER's texture heap defragmenter moves a run of textures up in 16 KiB copies, highest first, each one's source the next
@@ -1516,7 +1517,7 @@ int vka_tex_gw_overlay(uint64_t addr, uint64_t n, void *out) {
     for (int i = vksx_prev(cand, g_ngw - 1); i >= 0; i = vksx_prev(cand, i - 1)) {
         const gw_t *w = &g_gw[i]; g_ubs_ov_step++;
         // 3DECKER-NX: done with its part, maybe before the fences of the older writes it took out of this index: all over again with every write (what was put so far is put again the same)
-        if (ix == GWIX_TOP && w->part && w->lo < b && w->hi > a && !(w->fence && w->fence <= done) && gw_landed(w, done)) {
+        if (ix == GWIX_TOP && w->lo < b && w->hi > a && gw_landed_part(w, done)) {
             g_ubs_ov_again++; ix = GWIX_ALL; cand = gwix_query(ix, 0, a, b); g_gwcov.n = 0; i = g_ngw; continue;
         }
         if (gw_landed(w, done) || w->hi <= a || w->lo >= b) continue;
