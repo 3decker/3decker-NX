@@ -1329,7 +1329,7 @@
     <string name="err_the_pack_is_for">"El paquete es de "</string>
     <string name="err_its_code_would_crash_with">"). Su código se bloquearía con este juego: Preparar de nuevo reescribe el código del juego a partir de este volcado (unos minutos; los shaders se conservan).\n\nIDs de compilación que difieren: "</string>
     <string name="err_than_the_one_in_the">"…) que el del juego "</string>
-    <string name="err_the_pack_was_made_from">"El paquete se hizo a partir de otra compilación de "</string>
+    <string name="err_the_pack_was_made_from">"El paquete se hizo con otra versión de "</string>
     <string name="err_cannot_be_read_2">" no se puede leer: "</string>
     <string name="err_pick_the_dump_that_has">. Elige el volcado que tenga esa actualización, o usa Preparar de nuevo desde este.</string>
     <string name="err_but_the_game">", pero el juego "</string>

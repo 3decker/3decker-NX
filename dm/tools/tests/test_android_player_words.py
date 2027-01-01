@@ -44,6 +44,12 @@ class PlayerWords(unittest.TestCase):
         self.assertEqual([k for k, _ in self.rows(ASSETS / 'english.tsv') if k in words], [])
         self.assertIn('Build anyway', words)
 
+    def test_spanish_first_page_prepares(self):
+        """A game is prepared in Spanish too: compilar is left for shaders, drivers and the app itself"""
+        intro = (JAVA / 'dev/nxnative/android/ConsoleIntro.java').read_text(encoding='utf-8')
+        self.assertIn('3decker-NX prepara cada juego de Switch', intro)
+        self.assertNotIn('ompila', intro)
+
     def test_first_pages_in_every_language(self):
         """A console's first page is longer than the 600 characters Lang translates on the screen: both places that show it ask for its words, and each paragraph has its row"""
         app = JAVA / 'dev/nxnative/android'

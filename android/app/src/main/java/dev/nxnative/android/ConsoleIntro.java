@@ -42,8 +42,8 @@ final class ConsoleIntro {
      */
     static String switchText(boolean two, boolean es) {
         String head = two
-                ? (es ? "Los juegos de Switch 2 corren en su propia sección de 3decker-NX, con su lista, ajustes y compilaciones." : "Switch 2 games run in their own part of 3decker-NX, with their own list, settings and builds.")
-                : (es ? "3decker-NX compila cada juego de Switch para tu teléfono la primera vez, y luego lo juega." : "3decker-NX builds each Switch game for your phone the first time, then plays it.");
+                ? (es ? "Los juegos de Switch 2 corren en su propia sección de 3decker-NX, con su lista, sus ajustes y sus preparaciones." : "Switch 2 games run in their own part of 3decker-NX, with their own list, settings and builds.")
+                : (es ? "3decker-NX prepara cada juego de Switch para tu teléfono la primera vez, y luego lo juega." : "3decker-NX builds each Switch game for your phone the first time, then plays it.");
         String files = es ? "Un juego puede ser un .nsp, .nsz, .xci, .xcz, un .nup o una carpeta de dump."
                 : "A game can be an .nsp, .nsz, .xci or .xcz, a .nup, or a dump folder.";
         String folder = two
