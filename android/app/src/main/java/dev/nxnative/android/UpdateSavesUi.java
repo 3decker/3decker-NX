@@ -87,6 +87,17 @@ public final class UpdateSavesUi {
             if (!base.getAbsolutePath().startsWith(app2) && seen.add(base.getAbsolutePath())) picked(c, l, "switch2/folders/" + id + "/", base,
                     games2.toUpperCase(Locale.ROOT).contains(id.substring(2, 15)) ? missed : new ArrayList<>());   // (a game no longer in the list: a card that is out is no news)
         }
+        // A save of the first versions, beside the game, that the game's next start copies into app storage (that side's Prefs.oldSaveDefault and SaveMigrate)
+        for (AllGamesActivity.S2Game g : AllGamesActivity.s2Games(c)) {
+            File up = g.game.isEmpty() ? null : new File(g.game).getAbsoluteFile().getParentFile();
+            String app = !g.titleId.matches("0[0-9A-F]{15}") || g.titleId.endsWith("0") ? g.titleId : "01" + g.titleId.substring(2, 15) + "0";   // a program of an application may play its save (SavePick.application)
+            for (String id : app.equals(g.titleId) ? new String[] {app} : new String[] {g.titleId, app}) for (String d : new String[] {"saves", "saves-test"}) {
+                File old = up == null ? null : new File(up, d + "/" + id);
+                if (old == null || seen.contains(old.getAbsolutePath()) || !SaveMigrate.needed(old, new File(root, "s2/saves/" + id))) continue;
+                seen.add(old.getAbsolutePath());
+                picked(c, l, "switch2/beside/" + d + "/", old, missed);
+            }
+        }
         return l;
     }
 
@@ -116,7 +127,7 @@ public final class UpdateSavesUi {
                 if (SaveUi.closed(a, d)) return;
                 doneFor = version;
                 if (!missed.isEmpty() && (r.outcome == UpdateSaves.Outcome.DONE || r.outcome == UpdateSaves.Outcome.EMPTY)) {   // never an update without a copy of them that does not say so
-                    notAll(a, version, "Out of reach:\n" + String.join("\n", missed) + (r.zip == null ? "" : "\n\nThe other saves are in " + r.zip), install);
+                    notAll(a, version, FAILED, "Out of reach:\n" + String.join("\n", missed) + (r.zip == null ? "" : "\n\nThe other saves are in " + r.zip), install);
                     return;
                 }
                 switch (r.outcome) {
@@ -128,20 +139,23 @@ public final class UpdateSavesUi {
                         install.run();
                         break;
                     case TOO_BIG:
-                        dev.peanuts.ui.Toasts.makeText(a, dev.peanuts.ui.Lang.any(a, "Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.").replace("{}", UpdateSaves.size(r.bytes)), Toast.LENGTH_LONG).show();
-                        install.run();
+                        notAll(a, version, dev.peanuts.ui.Lang.any(a, "Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.").replace("{}", UpdateSaves.size(r.bytes)),
+                                missed.isEmpty() ? null : "Out of reach:\n" + String.join("\n", missed), install);
                         break;
                     default:
-                        notAll(a, version, r.detail, install);
+                        notAll(a, version, FAILED, r.detail, install);
                         break;
                 }
             });
         }, "nx-update-saves").start();
     }
 
-    private static void notAll(Activity a, String version, String detail, Runnable install) {
+    private static final String FAILED = "The copy of your saves could not be written. Your saves were only read, never changed.";
+
+    /** The update waits for the player: what was not copied, Install anyway or Cancel */
+    private static void notAll(Activity a, String version, String what, String detail, Runnable install) {
         doneFor = null;
-        Ui.explain(a, "Saves not backed up", "The copy of your saves could not be written. Your saves were only read, never changed.", detail)
+        Ui.explain(a, "Saves not backed up", what, detail)
                 .setPositiveButton("Install anyway", (x, w) -> { doneFor = version; install.run(); })
                 .setNegativeButton("Cancel", null).setCancelable(false).show();
     }
