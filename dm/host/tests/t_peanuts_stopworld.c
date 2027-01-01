@@ -13,6 +13,7 @@
 //   8. a pause of the game's own that is still under way is waited for (the stop returned at once with that thread running, and nobody left to stop it);
 //   9. a thread that exits while a stop waits for it does not hold the stop up;
 //  10. two stoppers at once: one at a time, the second waits for the first within its bound, and is told "busy" (-2) when the bound is too short;
+//  12. a suspended app (DM_SUSPEND_HOLD=1): a thread that never leaves game code is held until the suspend ends; without the switch it runs on;
 //  11. where the threads stand: a return address on a thread's stack and a thread in a native wait are found in a code range, not only a pc.
 // Build and run (Linux): make GAME=<id> peanuts-host in dm/host/tests (target peanuts-host in its Makefile)
 #define _GNU_SOURCE
@@ -34,21 +35,31 @@ static __uint128_t g_no_v[32];
 #undef PLAT_UC_V
 #undef PLAT_UC_FPSR
 #undef PLAT_UC_FPCR
-#define PLAT_UC_X(uc, i) ((uint64_t)((uc) != NULL) * 0 + (uint64_t)(i) * 0)
-#define PLAT_UC_FP(uc) 0
-#define PLAT_UC_LR(uc) 0
-#define PLAT_UC_SP(uc) ((uint64_t)(uc)->uc_mcontext.gregs[REG_RSP])
-#define PLAT_UC_PC(uc) ((uint64_t)(uc)->uc_mcontext.gregs[REG_RIP])
-#define PLAT_UC_CPSR(uc) 0
+static uint64_t g_no_x[32]; static uint32_t g_no_w[3];   // 3DECKER-NX: to be written too (save states)
+#define PLAT_UC_X(uc, i) g_no_x[(void)(uc), i]
+#define PLAT_UC_FP(uc) g_no_x[29]
+#define PLAT_UC_LR(uc) g_no_x[30]
+#define PLAT_UC_SP(uc) (*(uint64_t *)&(uc)->uc_mcontext.gregs[REG_RSP])
+#define PLAT_UC_PC(uc) (*(uint64_t *)&(uc)->uc_mcontext.gregs[REG_RIP])
+#define PLAT_UC_CPSR(uc) g_no_w[0]
 #define PLAT_UC_V(uc) g_no_v
-#define PLAT_UC_FPSR(uc) 0
-#define PLAT_UC_FPCR(uc) 0
+#define PLAT_UC_FPSR(uc) g_no_w[1]
+#define PLAT_UC_FPCR(uc) g_no_w[2]
 #endif
 #undef dm_slot_get
 #define dm_slot_get(s) ((void *)0)
+plat_slots_t *plat_slots_own(void) { static __thread plat_slots_t s; return &s; }   // 3DECKER-NX: the slots a save state keeps
+#define plat_slots() plat_slots_own()
+static _Atomic int g_suspended; int dm_guest_suspended(void) { return atomic_load(&g_suspended); }   // hle_os.c's
 #include "../hle_thread.c"
 
 // ---- the host services hle_thread.c takes from other files ----
+// 3DECKER-NX: those of a save state, which no case here makes
+void *guest_thread_own_tls(void) { static __thread char b[16]; return b; }
+__thread int guest_tls_want; int guest_tls_slot_of(const void *p) { (void)p; return 0; }
+void dm_gate_finish(uint64_t *frame) { (void)frame; abort(); } void dm_call_on(void (*f)(void), void *sp) { (void)f; (void)sp; abort(); }
+int dm_guest_as_contains(uintptr_t a) { (void)a; return 0; } int dm_guest_ptr4; uint64_t dm_gate_top[1]; const uint8_t dm_gate_stubs[1];
+void *plat_map_at(uint64_t at, size_t n, int prot) { (void)at; (void)n; (void)prot; return NULL; } int plat_main_stack(uint64_t *top, uint64_t *size) { (void)top; (void)size; return 0; }
 struct dm_flags g_flag;
 uint64_t g_t0_ns;
 void crash_thread_init(void) {}
@@ -316,6 +327,21 @@ int main(void) {
     check(in2 == 3, "so is a thread in a native wait that was called from the range");
     check(pc1 >= NSPIN, "and the threads standing in game code are still counted there");
     atomic_store(&g_outer_wait.in_host, 0); until_moving(&g_outer_wait);
+
+    // 12: 3DECKER-NX
+    { int hold = getenv("DM_SUSPEND_HOLD") != NULL, kept = 0; uint64_t at[NSPIN];
+      atomic_store(&g_suspended, 1); dm_guest_suspend_threads(1);
+      for (int try = 0; try < (hold ? 20 : 5) && !kept; try++) {   // 4 s: with more threads than cores one may get its turn, and the signal, late
+          usleep(100000); for (int i = 0; i < NSPIN; i++) at[i] = sum(&g_spin[i]);
+          usleep(100000); kept = 1; for (int i = 0; i < NSPIN; i++) kept &= sum(&g_spin[i]) == at[i]; }
+      check(kept == hold, hold ? "suspended: threads that never leave game code are held soon after" : "suspended without DM_SUSPEND_HOLD: they run on, as before");
+      { uint64_t o = sum(&g_owned); usleep(100000); check(sum(&g_owned) != o, "a thread the host made for itself runs on"); }
+      r = dm_guest_stop_all(200000000ull); if (r == 0) dm_guest_resume_all();
+      check(r == 0 && (!hold || still(g_spin, NSPIN)), "a stop and resume of all threads meanwhile works and lets none of them run");
+      atomic_store(&g_suspended, 0); dm_guest_suspend_threads(0); for (int i = 0; i < NSPIN; i++) until_moving(&g_spin[i]);
+      check(1, "after the suspend they run again");
+      atomic_store(&g_suspended, 1); dm_guest_suspend_threads(1); atomic_store(&g_suspended, 0); dm_guest_suspend_threads(0); usleep(900000);
+      check(!still(g_spin, NSPIN), "a suspend that ends at once holds nobody"); }
 
     // 6
     int bad = 0, gave_up = 0;

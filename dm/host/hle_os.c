@@ -137,6 +137,7 @@ void dm_guest_suspend(int on) {
     atomic_store(&g_gs, on != 0);
     if (!on) pthread_cond_broadcast(&g_gs_cv);
     pthread_mutex_unlock(&g_gs_mu);
+    if (dm_guest_suspend_threads) dm_guest_suspend_threads(on != 0);   // 3DECKER-NX: those that never come to such a place (hle_thread.c, DM_SUSPEND_HOLD)
 }
 int dm_guest_suspended(void) { return atomic_load(&g_gs); }
 // Only guest threads stop: a host thread that runs guest code (the movie decoder calling the game's operator delete, hle_movie.c) is no guest thread of the suspended app.

@@ -1,0 +1,8 @@
+games	*switch1
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Nuevo ajuste avanzado, apagado de fábrica: al salir de la app o pausar un juego de Switch 1, también se detienen las partes del juego que seguían calculando sin parar. Debería gastar menos batería y calentar menos mientras no juegas. Falta medirlo en un teléfono.
+pt	Novo ajuste avançado, desligado de fábrica: ao sair do app ou pausar um jogo de Switch 1, também param as partes do jogo que continuavam calculando sem parar. Deve gastar menos bateria e esquentar menos enquanto você não joga. Falta medir em um celular.
+en	New advanced setting, off by default: when you leave the app or pause a Switch 1 game, the parts of the game that kept computing stop too. It should use less battery and run cooler while you are away. Not measured on a phone yet.
+source	Switch 2 engine; t_peanuts_stopworld

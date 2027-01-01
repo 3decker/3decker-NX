@@ -1483,6 +1483,7 @@ PN_ASIF = -D__ANDROID__=1 -D__aarch64__=1 -D_ASM_X86_SIGCONTEXT_H -include stdbo
 .PHONY: peanuts-host
 peanuts-host: $(B)/t_peanuts_stopworld $(B)/t_peanuts_padgate $(B)/t_peanuts_host $(B)/t_peanuts_frametime $(B)/t_peanuts_graph $(B)/t_peanuts_audiosync $(B)/t_peanuts_gpufloor
 	$(B)/t_peanuts_stopworld
+	DM_SUSPEND_HOLD=1 $(B)/t_peanuts_stopworld
 	TMPDIR="$(abspath $(B))" $(B)/t_peanuts_padgate
 	TMPDIR="$(abspath $(B))" DM_PAD_TABLETOP=1 $(B)/t_peanuts_padgate
 	$(B)/t_peanuts_host "$(abspath $(B))"

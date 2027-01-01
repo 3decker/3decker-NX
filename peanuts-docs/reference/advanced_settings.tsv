@@ -366,6 +366,7 @@ DM_SPLIT_WORKER	developer	Diagnostics			text			both
 DM_SS_CHECK	developer	Diagnostics			text			both						
 DM_STACK_SIZE	developer	Diagnostics			text			both						
 DM_STALL_DUMP	developer	Diagnostics			text			both						
+DM_SUSPEND_HOLD	developer	Performance			text			both						
 DM_SVC	developer	Diagnostics			text			both						
 DM_SWKBD_INLINE_DELAY	developer	Game			text			both						
 DM_SWKBD_INLINE_ECHO	developer	Game			text			both						
