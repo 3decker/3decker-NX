@@ -89,6 +89,7 @@ static class SwshXlate
         // Apple jobs (no "ssbo_align"): the Metal host binds storage buffers from bindless constant buffer handles and pushed addresses (NVN_RB_SBUFU / SBUFQ); Android's does not
         public bool QueryHostStorageHandles() => _job["ssbo_align"] == null;
         public bool QueryUniformHandleWords() => _job["uniform_handles"] is JsonNode uh && (bool)uh;   // 3DECKER-NX: profile key shader_uniform_handles
+        public bool QuerySpilledHandleWords() => _job["spilled_handles"] is JsonNode sh && (bool)sh;   // 3DECKER-NX: the same key's value spilled
         public uint ConstantBuffer1Read(int offset) { if (offset >= 0 && offset + 4 <= _c1.Length) return BitConverter.ToUInt32(_c1, offset); Notes.Add($"c1 read out of bounds +{offset:X} (c1 length {_c1.Length})"); return 0; }
         // All resources go into set 0, each with a distinct binding number (spirv-cross emits them as one argument buffer); the translator's convention of giving the buffer of constant segment number index binding = index+1 is not relied on
         // The translator's own messages (a bindless read it resolved, or could not and removed, its result 0; an invalid encoding) go into the notes, marked, which dmsh_build.py counts apart
