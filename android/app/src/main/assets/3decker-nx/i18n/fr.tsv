@@ -7359,3 +7359,12 @@ Update all	Tout mettre à jour
 Updates: {}	Mises à jour : {}
 For the companions you have installed.	Pour les compagnons que vous avez installés.
 The companion is for another game version, so it was not installed	Le compagnon est pour une autre version du jeu, il n'a donc pas été installé
+Only what changed is downloaded; the whole version is {}.	Seul ce qui a changé est téléchargé ; la version complète fait {}.
+The whole version is downloaded: a small update does not fit the app as it is installed here.	La version complète est téléchargée : la petite mise à jour ne convient pas à l'app installée ici.
+Putting the update together	Assemblage de la mise à jour
+From the app you have and what was downloaded. Nothing more is downloaded, and your app stays as it is until you install.	À partir de l'app que vous avez et de ce qui a été téléchargé. Rien de plus n'est téléchargé, et votre app reste telle quelle jusqu'à l'installation.
+Download the whole version	Télécharger la version complète
+The small update did not work	La petite mise à jour n'a pas fonctionné
+Nothing was installed. The whole version can be downloaded instead.	Rien n'a été installé. Vous pouvez télécharger la version complète.
+Nothing was installed. The whole version can be downloaded instead: {}.	Rien n'a été installé. Vous pouvez télécharger la version complète : {}.
+Version {}, putting it together	Version {}, assemblage en cours

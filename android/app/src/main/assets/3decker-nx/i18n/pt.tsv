@@ -7261,3 +7261,12 @@ Update all	Atualizar todos
 Updates: {}	Atualizações: {}
 For the companions you have installed.	Dos complementos que você tem instalados.
 The companion is for another game version, so it was not installed	O complemento é para outra versão do jogo, por isso não foi instalado
+Only what changed is downloaded; the whole version is {}.	Só o que mudou é baixado; a versão completa tem {}.
+The whole version is downloaded: a small update does not fit the app as it is installed here.	A versão completa será baixada: a atualização pequena não serve para o app instalado aqui.
+Putting the update together	Montando a atualização
+From the app you have and what was downloaded. Nothing more is downloaded, and your app stays as it is until you install.	Com o app que você tem e o que foi baixado. Nada mais é baixado, e seu app continua igual até você instalar.
+Download the whole version	Baixar a versão completa
+The small update did not work	A atualização pequena não funcionou
+Nothing was installed. The whole version can be downloaded instead.	Nada foi instalado. Você pode baixar a versão completa.
+Nothing was installed. The whole version can be downloaded instead: {}.	Nada foi instalado. Você pode baixar a versão completa: {}.
+Version {}, putting it together	Versão {}, montando

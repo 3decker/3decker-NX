@@ -380,6 +380,20 @@ public final class UpdateCheckJvmTest {
         eq(null, UpdateCheck.pickFlavor(Arrays.asList(Arrays.asList(rel("v1.8.6", false, false, three[0], three[1]))), own, "mali"), "a release without it");
         eq("v1.8.7", UpdateCheck.pickFlavor(Arrays.asList(Arrays.asList(rel("v1.8.6", false, false, three), rel("v1.8.7", false, false, three))), own, "mali").tag(), "the newest one");
 
+        // 3DECKER-NX: the small updates of a release: this flavor's, from the source's hosts, with a digest, and never taken for an APK
+        String dig = "sha256:" + String.format("%064d", 7), hash = "-0123456789abcdef.patch";
+        java.util.function.BiFunction<String, String, UpdateCheck.Asset> up = (f, d) -> new UpdateCheck.Asset(f, "https://github.com/3decker/3decker-NX/releases/download/x/" + f, 5, d);
+        UpdateCheck.Release sm = rel("v1.8.7", false, false, up.apply("update-1.8.6-to-1.8.7" + hash, dig), up.apply("update-legacy-1.8.6-to-1.8.7" + hash, dig), up.apply("update-mali-1.8.6-to-1.8.7" + hash, dig),
+                up.apply("update-1.8.5-to-1.8.7" + hash, null), up.apply("update-1.8.4-to-1.8.7" + hash, "sha256:12"), up.apply("update-1.8.6-to-1.8.7.patch", dig), up.apply("x.apk.patch", dig),
+                new UpdateCheck.Asset("update-1.8.3-to-1.8.7" + hash, "https://evil.example/update-1.8.3-to-1.8.7" + hash, 5, dig), three[0], three[1], three[2]);
+        for (String[] f : new String[][] {{"standard", ""}, {"legacy", "legacy-"}, {"mali", "mali-"}}) {
+            List<UpdateCheck.Asset> l = UpdateCheck.patches(sm, f[0]);
+            eq(1, l.size(), "one small update, " + f[0]);
+            eq("update-" + f[1] + "1.8.6-to-1.8.7" + hash, l.get(0).name, f[0]);
+        }
+        eq("3decker-nx-1.8.6.apk", UpdateCheck.apk(sm).name, "the whole APK is found beside them");
+        eq(0, UpdateCheck.patches(rel("v1.8.6", false, false, three), "standard").size(), "a release without");
+
         // 3DECKER-NX: the own GPU driver's releases are no version of the app, in any channel or flavor, even as a full release, the newest and with an APK
         for (String t : new String[] {"turnip-2026.12.28", "turnip-2026.12.28.2", "turnip-9.9.9", "Turnip-2030.01.01"}) eq(null, UpdateCheck.tagVersion(t), t);
         for (boolean pre : new boolean[] {true, false}) {

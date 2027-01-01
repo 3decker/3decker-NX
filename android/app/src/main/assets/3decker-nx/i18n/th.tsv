@@ -7359,3 +7359,12 @@ Update all	อัปเดตทั้งหมด
 Updates: {}	อัปเดต: {}
 For the companions you have installed.	สำหรับจอคู่หูที่คุณติดตั้งไว้
 The companion is for another game version, so it was not installed	จอคู่หูนี้สำหรับเกมเวอร์ชันอื่น จึงไม่ได้ติดตั้ง
+Only what changed is downloaded; the whole version is {}.	ดาวน์โหลดเฉพาะส่วนที่เปลี่ยน เวอร์ชันเต็มมีขนาด {}
+The whole version is downloaded: a small update does not fit the app as it is installed here.	จะดาวน์โหลดเวอร์ชันเต็ม เพราะอัปเดตขนาดเล็กใช้กับแอปที่ติดตั้งอยู่นี้ไม่ได้
+Putting the update together	กำลังประกอบอัปเดต
+From the app you have and what was downloaded. Nothing more is downloaded, and your app stays as it is until you install.	จากแอปที่คุณมีและสิ่งที่ดาวน์โหลดแล้ว ไม่มีการดาวน์โหลดเพิ่ม และแอปของคุณยังเหมือนเดิมจนกว่าจะติดตั้ง
+Download the whole version	ดาวน์โหลดเวอร์ชันเต็ม
+The small update did not work	อัปเดตขนาดเล็กใช้ไม่ได้
+Nothing was installed. The whole version can be downloaded instead.	ไม่มีการติดตั้งใด ๆ ดาวน์โหลดเวอร์ชันเต็มแทนได้
+Nothing was installed. The whole version can be downloaded instead: {}.	ไม่มีการติดตั้งใด ๆ ดาวน์โหลดเวอร์ชันเต็มแทนได้: {}
+Version {}, putting it together	เวอร์ชัน {} กำลังประกอบ
