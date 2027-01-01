@@ -583,6 +583,8 @@ final class NewLines {
         "texture copy slices out of range or unequal",
         "texture copy straight from storage #%llu (frame %llu): serial %llu %ux%u format %#x (%.1f MiB), level %u layer %u+%u at %u,%u %ux%u -> serial %llu level %u layer %u: %.1f MiB in %.2f ms; so far %.1f MiB in %.1f ms, longest %.1f, %.1f MiB of images not made, %llu copies through an image (DM_VK_COPY_DIRECT)",
         "texture pool reads: %llu readbacks (%llu put off, every slot waiting), %llu IDs read in them, %llu slots made for a read (%llu images made, %.1f MiB, %llu of them for an ID made before: evicted and read again); %llu slots named the image of their storage at once, %llu when it was made, %llu drawn too long ago and %llu drawn once left out (DM_VK_POOL_SHARE); %llu images made at their registration (%.1f MiB, %.1f MiB of them not used yet; DM_VK_TEX_AHEAD)",
+        "texture pools cooled by themselves (RAM saver Strong, out of RAM): %s, MemAvailable %lld MiB, %llu MiB given to storage in this run",
+        "texture pools cooled by themselves: ended for this run after %llu MiB, %s (MemAvailable %lld MiB)",
         "texture serial %llu %ux%u format %#x (VkFormat %d) flags %#x: %s, remade with storage use%s (content copied, %d texture IDs rewritten)",
         "texture serial %llu %ux%u format %#x flags %#x: the game flushed its storage after its first use: uploaded again, and followed (DM_VK_FLUSH_FOLLOW)",
         "texture serial %llu %ux%u format %#x: the CPU wrote its storage after the GPU drew it, uploaded",
