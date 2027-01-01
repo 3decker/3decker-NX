@@ -1915,12 +1915,12 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### Pokémon Legends: Z-A
 
-[Pokémon Legends: Z-A](../../dm/games/0100F43008C44000/README.md), `0100F43008C44000`, [patches.py](../../dm/games/0100F43008C44000/patches.py).
+[Pokémon Legends: Z-A](../../dm/games/0100F43008C44000/README.md), `0100F43008C44000`, [patches.tsv](../../dm/games/0100F43008C44000/patches.tsv), [patches.py](../../dm/games/0100F43008C44000/patches.py).
 
 - **`game`**, runtime, at goal, checked: the code of 2.0.2 read, three crash logs that fit it, and the placed code replayed; not run on a phone here: the bag's lists leave out an item without a pocket. The game takes an item's pocket as a list number without checking it, and a save with a count and no pocket closes it at every start (reports 3948, 7755, 7757)
 - **`build`**, runtime, at goal, checked: not run on a phone here: the count of the items left out, for the log. One line in the log says that the save has such items; without the gate the game runs the same
 
-- **2.0.2 `main`** `b1f12fd9…` ([patches.py:44](../../dm/games/0100F43008C44000/patches.py#L44))
+- **2.0.2 `main`** `b1f12fd9…` ([patches.tsv:3](../../dm/games/0100F43008C44000/patches.tsv#L3))
   - gate 45 at `+0xbba580`: the bag's lists are made: how many items were left out, in x22's upper half
 
 ### Pokémon Mystery Dungeon: Rescue Team DX

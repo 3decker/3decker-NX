@@ -6,7 +6,7 @@ one is had (main+0x489b20). Each of the three logs holds an item with 999 and po
 lies before the nine, where its end reads as null, and the game closes while the save loads, at every start from then on.
 
 3DECKER-NX: such an item is left out of the lists, and only that: the entry, its count, the bag and the save stay as they are. Having one more of it makes the game write its pocket, and
-the next lists have it. Placed by the whole function's fingerprint; a main that does not match keeps its code, with a red line. The gate at the function's end lets the host say it once in
+the next lists have it. Placed by the whole function's fingerprint; a main that does not match keeps its code, with a red line. The gate at the function's end (patches.tsv) lets the host say it once in
 the log (dm/host/android/za_bag.c): the stub counts what it left out in the upper half of x22, whose lower half alone (w22, the number of items) the function reads.
 """
 from nso_asm import B, BEQ
@@ -14,7 +14,6 @@ from nso_match import MatchError
 
 _LISTS = (0x2F8, ['d013d9a3386d34535ea6cb1f965b6cf0b47762536a8534b3a67cb87356912395'])
 _SHIFT, _NEXT, _END = 0x138, 0x158, 0x2B4   # lsl x8, x27, #0x20 (the pocket, past the test of the count); the way on to the next item; the epilogue's first load
-_ZA_BAG = 45   # OBS_ZA_BAG in dm/host/dm.h
 
 
 def _locate(module):
@@ -39,10 +38,6 @@ def no_pocket(ctx):
 
 MATCH_STUBS = {'main': [
     {'name': "the bag's lists leave out an item without a pocket", 'locate': _locate, 'stub': no_pocket, 'reviewed': [{'lists': 0xbba2cc}]},   # 2.0.2
-]}
-
-OBS = {'b1f12fd919eae86ab8a978317677e64b': [   # 2.0.2
-    (0xbba580, _ZA_BAG, 'a9464ff4', "the bag's lists are made: how many items were left out, in x22's upper half"),
 ]}
 
 BINDING = [

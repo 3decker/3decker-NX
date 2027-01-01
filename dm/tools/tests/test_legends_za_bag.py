@@ -9,7 +9,7 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(TOOLS), str(TOOLS / 'tests')]
 import test_match_stubs as stubs   # noqa: E402
-from nso_match import Image   # noqa: E402
+from nso_match import Image, read_patch_table   # noqa: E402
 
 try: uc = importlib.import_module('unicorn')
 except ImportError: uc = None
@@ -17,6 +17,7 @@ except ImportError: uc = None
 GAME = TOOLS.parent / 'games/0100F43008C44000/patches.py'
 BUILDS = [r.split('\t') for r in (GAME.parent / 'game.tsv').read_text(encoding='utf-8').splitlines() if r.startswith('build\t')]
 BUILD = 'b1f12fd919eae86ab8a978317677e64b'
+GATE, = read_patch_table(GAME.with_name('patches.tsv'))['OBS'][BUILD]   # (offset, number, the site's word, why)
 F, SIZE, NOP, RET = 0x1000, 0x2F8, stubs.NOP, stubs.RET
 SITE, NEXT, END = F + 0x138, F + 0x158, F + 0x2B4
 
@@ -40,7 +41,7 @@ def text(shift=0xd3607f68):
 
 def source(t, build=None, gate=False):
     im = Image(bytes(t), len(t), traps=True)
-    return GAME.read_text(encoding='utf-8') + f'\n_LISTS = ({SIZE}, [{im.fingerprint(F)!r}])\n' + (f'OBS = {{{build!r}: [({END:#x}, *OBS[{BUILD!r}][0][1:])]}}\n' if gate else '')
+    return GAME.read_text(encoding='utf-8') + f'\n_LISTS = ({SIZE}, [{im.fingerprint(F)!r}])\n' + (f'OBS = {{{build!r}: [{(END, *GATE[1:])!r}]}}\n' if gate else '')
 
 
 class LegendsZaBag(stubs.StubRewrite):
