@@ -67,3 +67,8 @@ the system driver, and the heap request behind the survey memory rows (the
   recorded here; the 2026-12-24 phone run's library was not measured into the repo).
 - On-device shader prep (`scripts/test_ondevice_shaders.py`) is checked against a built Android shader
   library; the audit passes against this profile, but no library built from the phone run is recorded here.
+
+## Mali phones of 8 GB: memory
+
+- **Closed by Android for memory (#6688, Mali-G615 MC2, 1.9.1, `lmkd`, after 28 minutes: 1,365 MiB of images).** In #6722, on the same phone model, they went from 1,876 to 2,480 MiB. Its textures are BC with the `SPARSE` flag (#7744: format 0x45, flags 0x20), which the Mali engine unpacks. No log of an Adreno phone as far into the game to compare with. Android phones with more memory, or with an Adreno GPU, are as before.
+  - Since 2.1.8 the app keeps its colour textures as ASTC on Mali phones of 8 GB or less (`MemLevel.maliTextures`, `DM_VK_MALI_TEX_OUTPUT=1`; why it needs 2.1.8's engine: [Demon Slayer](../0100309016E7A000/README.md)). Nothing has to be prepared again. Normal maps and HDR textures stay unpacked, so the saving is not known. **Not run on a phone:** check the `memory:` line ("N textures as ASTC: X MiB instead of Y"), the picture, and how long a load takes. `DM_VK_MALI_TEX_OUTPUT=0` in Extra environment turns it off.

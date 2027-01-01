@@ -46,3 +46,8 @@ On Thor with Turnip R5, the rooftop tutorial ran at about 20 and 59–60 rendere
 <!-- PEANUTS end -->
 
 - <!-- PEANUTS --> The [targeted shader split](../../../peanuts-docs/development/android/SHADERS.md#targeted-split) uses [3 observed RomFS files](shader_files.tsv) out of 43 on 1.80. A full split took 29.6 s and the targeted one 21.5 s on a PC; the targeted tables match the full scan's and the profile's byte for byte.
+
+## Mali phones of 8 GB: memory
+
+- **Closed by Android for memory (#6453, Mali-G615 MC2, 2.1.0, `lmkd`): 2,850 MiB of images and 0 MiB of the phone's memory left.** #6714 (Mali-G68: 2,386 MiB of images, 0 left) and #2868 (3,088 MiB) show the same climb; on Adreno the game has 361 to 399 MiB (#4594, #5069). The Mali engine unpacks BC textures. Android phones with more memory, or with an Adreno GPU, are as before.
+  - Since 2.1.8 the app keeps its colour textures as ASTC on Mali phones of 8 GB or less (`MemLevel.maliTextures`, `DM_VK_MALI_TEX_OUTPUT=1`; why it needs 2.1.8's engine: [Demon Slayer](../0100309016E7A000/README.md)). Nothing has to be prepared again. Normal maps and HDR textures stay unpacked, so the saving is not known. **Not run on a phone:** check the `memory:` line ("N textures as ASTC: X MiB instead of Y"), the picture, and how long a load takes. `DM_VK_MALI_TEX_OUTPUT=0` in Extra environment turns it off.

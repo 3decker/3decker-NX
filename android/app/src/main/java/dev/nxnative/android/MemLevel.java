@@ -40,7 +40,12 @@ final class MemLevel {
 
     /** Games Android closed for memory on Mali phones of 8 GB or less while their unpacked textures took most of it (maliTextures) */
     static final Set<String> MALI_TEXTURES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "0100309016E7A000", "0100285016010000", "01004B2016E7C000")));   // Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles, and its Japanese and Korean releases
+            "0100309016E7A000", "0100285016010000", "01004B2016E7C000",   // Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles, and its Japanese and Korean releases
+            "0100AD80208A8000", "01001080208AA000",   // the second one, and its Korean release (#6453, #6714, #2868)
+            "0100F2200C984000",    // Mortal Kombat 11 (#6047)
+            "01006560184E6000",    // Mortal Kombat 1 (#4698, #6602)
+            "01001040220E8000",    // Troublemaker (#6688, #6722)
+            "010093C01F256000")));   // MOBILE SUIT GUNDAM SEED BATTLE DESTINY REMASTERED (#7264, #7269, #7277)
 
     static final long SMALL_RAM = 17L << 29;   // 8.5 GiB: what an 8 GB phone reports is under 8
 
