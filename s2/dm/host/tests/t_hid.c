@@ -22,7 +22,8 @@ static int hid_usleep(useconds_t usec) { (void)usec; if (script_hold) script_hol
 #define CHECK(c, msg) do { checks++; if (!(c)) { fails++; fprintf(stderr, "FAIL: %s (line %d)\n", msg, __LINE__); } } while (0)
 int dm_opmode(void) { return g_mode; }
 void dm_hid_opmode_changed(void); void dm_set_opmode(int m) { g_mode = m; dm_hid_opmode_changed(); }
-uint64_t guest_ns(void) { return 1000000000ull; }
+static uint64_t guest_now = 1000000000ull;
+uint64_t guest_ns(void) { return guest_now; }
 uint64_t now_ns(void) { return motion_now; }
 static uint64_t test_frame;   // presented frames (t_rec moves it)
 uint64_t dm_guest_frame(void) { return test_frame; }
@@ -59,8 +60,10 @@ static int applet_depth, applet_opens, applet_closes_at_depth0;   // hle_oe.c: t
 void dm_applet_enter(const char *name) { (void)name; applet_depth++; applet_opens++; }
 void dm_applet_leave(void) { applet_closes_at_depth0 += --applet_depth == 0; }
 
-static uint64_t buttons_of(uint32_t id, uint32_t style) { NpadState s; fill(&s, id, style); return s.attributes ? s.buttons & 0xffff : 0; }
-static int32_t lx_of(uint32_t id) { NpadState s; fill(&s, id, STYLE_FULLKEY); return s.lx; }
+// The helpers read as a game does, one read a frame (60 Hz): a controller's press stays shown for 15 ms from the read that first saw it (press_min)
+static void next_frame(void) { guest_now += 16666667ull; }
+static uint64_t buttons_of(uint32_t id, uint32_t style) { NpadState s; next_frame(); fill(&s, id, style); return s.attributes ? s.buttons & 0xffff : 0; }
+static int32_t lx_of(uint32_t id) { NpadState s; next_frame(); fill(&s, id, STYLE_FULLKEY); return s.lx; }
 static void ids(const uint32_t *v, uint64_t n) { h_hid_SetIds(v, n); }
 
 // The range touches and gestures come in: the console's own, or the one the game asks for
@@ -1086,6 +1089,41 @@ static void t_not_presented(void) {   // 3DECKER-NX: the kinds of controller the
     h_hid_VibForceBegin(); h_hid_VibForceEnd(); h_hid_VibForceEnd();
 }
 
+// A controller's press is shown to every read for 15 ms from the first read that saw it: Tears of the Kingdom (Switch 2) reads player 1 twice a frame, 2 to 5 ms apart, and acts
+// on the second read; a press and its release that both came before the first read went to that read only
+static uint64_t read_at(uint64_t t, uint32_t id) { guest_now = t; NpadState s; fill(&s, id, STYLE_FULLKEY); return s.attributes ? s.buttons & 0xffff : 0; }
+static void t_press_window(void) {
+    g_mode = 1; ids((uint32_t[]){0, NPAD_HANDHELD}, 2); dm_pad_players(1); h_hid_SetStyles(0xffffffffu);
+    dm_input_set(0, 0, 0, 0, 0); script_set(0, 0, 0, 0, 0); dm_pad_set(0, 0, 0, 0, 0);
+    uint64_t t = guest_now + 1000000000ull; read_at(t, 0);
+    dm_pad_set(DM_BTN_PLUS, 0, 0, 0, 0); dm_pad_set(0, 0, 0, 0, 0);   // pressed and let go before any read
+    t += 8333333;
+    CHECK(read_at(t, 0) == DM_BTN_PLUS, "press window: the first read after a controller tap sees it (the latch)");
+    CHECK(read_at(t + 2500000, 0) == DM_BTN_PLUS, "press window: a second read 2.5 ms later sees it too");
+    CHECK(read_at(t + 14900000, 0) == DM_BTN_PLUS, "press window: still shown just under 15 ms after the first read");
+    CHECK(read_at(t + 15000000, 0) == 0 && read_at(t + 16000000, 0) == 0, "press window: let go 15 ms after the first read, and stays let go");
+    t += 100000000;   // a press held longer than the window ends when it is let go, not later
+    dm_pad_set(DM_BTN_A, 0, 0, 0, 0);
+    CHECK(read_at(t, 0) == DM_BTN_A && read_at(t + 20000000, 0) == DM_BTN_A, "press window: a held press is shown");
+    dm_pad_set(0, 0, 0, 0, 0);
+    CHECK(read_at(t + 20000001, 0) == 0, "press window: a press held past the window ends at once when let go");
+    t += 100000000;   // two taps a frame apart at 60 Hz stay two presses
+    dm_pad_set(DM_BTN_B, 0, 0, 0, 0); dm_pad_set(0, 0, 0, 0, 0);
+    CHECK(read_at(t, 0) == DM_BTN_B && read_at(t + 16666667, 0) == 0, "press window: tap 1, let go a frame later at 60 Hz");
+    dm_pad_set(DM_BTN_B, 0, 0, 0, 0); dm_pad_set(0, 0, 0, 0, 0);
+    CHECK(read_at(t + 33333333, 0) == DM_BTN_B, "press window: tap 2 is a second press");
+    t += 100000000;   // the touch gamepad, the keyboard and scripted presses keep their exact timing: read once
+    dm_input_set(DM_BTN_X, 0, 0, 0, 0); dm_input_set(0, 0, 0, 0, 0);
+    CHECK(read_at(t, 0) == DM_BTN_X && read_at(t + 2500000, 0) == 0, "press window: a keyboard tap is read once");
+    script_set(DM_BTN_Y, 0, 0, 0, 0); script_set(0, 0, 0, 0, 0);
+    CHECK(read_at(t + 50000000, 0) == DM_BTN_Y && read_at(t + 52500000, 0) == 0, "press window: a scripted tap is read once");
+    t += 100000000;   // the window is per controller: player 2's tap is shown on player 2's npad only
+    ids((uint32_t[]){0, 1, NPAD_HANDHELD}, 3); dm_pad_players(3);
+    dm_pad_set_player(1, DM_BTN_R, 0, 0, 0, 0); dm_pad_set_player(1, 0, 0, 0, 0, 0);
+    CHECK(read_at(t, 1) == DM_BTN_R && read_at(t + 2500000, 1) == DM_BTN_R, "press window: player 2's tap reaches both of player 2's reads");
+    CHECK(read_at(t + 3000000, 0) == 0, "press window: and not player 1");
+    dm_pad_players(1);
+}
 int main(void) {
     t_touch_dock();
     t_keyboard();
@@ -1098,6 +1136,7 @@ int main(void) {
     t_npads();
     t_player_one_ids();
     t_script();
+    t_press_window();
     t_vibration(); t_six_settings(); t_absent_styles();
     t_rumble_log();
     t_motion_threads();
@@ -1105,7 +1144,7 @@ int main(void) {
     t_motion_hid();
     t_motion_accel();
     t_motion_tilt();
-    t_rec();
+    t_rec(); guest_now += 1000000000ull;   // the shake it recorded is over
     t_fill();
     t_ranges();
     t_join();

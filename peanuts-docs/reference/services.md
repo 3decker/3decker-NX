@@ -802,6 +802,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Fix:** the IR camera (`irsensor`) answers every camera unconnected, and processors cannot run.
 - **Found on:** [Big Brain Academy: Brain vs. Brain](../../dm/games/0100620012D6E000/README.md) (SDK 11.4.3, NintendoWare Bezel Engine).
 
+### Short controller taps reach only the first read
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** with a controller, a quick tap sometimes does nothing, at any frame rate, while held presses work.
+- **Cause:** the game reads player 1 twice a frame, 2 to 5 ms apart, and acts on the second read. A press that came and went between two reads waits for the next one and was handed to that one alone.
+- **Fix:** `hle_hid.c` (`press_min`, both engines) shows a controller's press to every read for 15 ms from the first read that saw it, about one Bluetooth report; a press held longer ends when it is let go. The touch gamepad's and scripted presses keep their exact timing (nxnative a344dea6). Test `t_hid` (`t_press_window`).
+- **Found on:** The Legend of Zelda: Tears of the Kingdom (Switch 2, `0400F2C0115B6001`), by nxnative on a Mac; not tried on a phone here.
+
 ## Software keyboard and applets
 
 ### System applets opened by `Show…` calls
