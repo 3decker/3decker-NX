@@ -86,6 +86,18 @@ public final class PUi {
         return t;
     }
 
+    /** The size of the smallest letters, in px, from what 11 sp and 12 sp are on this phone: 12 sp, but no more than 13.2 dp, or 11 sp where that is already more.
+     *  So with a system font of 1.2 or larger they are as large as they always were, and no line that fitted is cut */
+    static float smallest(float sp11, float sp12, float density) { return Math.max(sp11, Math.min(sp12, 13.2f * density)); }
+
+    /** Gives a view the smallest letters the app uses (the labels of Statistics and of the Mods panel) */
+    public static TextView smallest(TextView t) {
+        android.util.DisplayMetrics m = t.getResources().getDisplayMetrics();
+        int sp = android.util.TypedValue.COMPLEX_UNIT_SP;
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, smallest(android.util.TypedValue.applyDimension(sp, 11, m), android.util.TypedValue.applyDimension(sp, 12, m), m.density));
+        return t;
+    }
+
     public static TextView title(Context c, CharSequence s) {
         TextView t = text(c, s, 24, R.color.bn_text, 800);
         t.setLetterSpacing(-0.01f);

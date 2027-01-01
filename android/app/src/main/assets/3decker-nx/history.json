@@ -5324,6 +5324,23 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.4-tailandes-switch-2",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La parte de Switch 2 de la app también está en tailandés. Es una traducción automática que todavía no ha revisado nadie que hable el idioma: si ves algo mal, dínoslo y lo corregimos.",
+    "pt": "A parte de Switch 2 do app também está em tailandês. É uma tradução automática que ninguém que fale o idioma revisou ainda: se você vir algo errado, avise e corrigimos.",
+    "en": "The Switch 2 side of the app is also in Thai. It is a machine translation that no Thai speaker has reviewed yet: if you see something wrong, tell us and we correct it."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.4-switch-2-preparar-comprime-rapido",
    "version": "2.1.4",
    "date": "-",
@@ -6136,6 +6153,23 @@
     "pt": "Não fecha mais quando o Android chega ao limite de zonas de memória do app: solta as que pode e tenta de novo, como os jogos de Switch 2 já faziam. Ainda não testamos em um celular.",
     "en": "No longer closes when Android reaches its limit of memory areas for the app: it frees the ones it can and tries again, as Switch 2 games already did. Not tested on a phone yet."
    }
+  },
+  {
+   "id": "2.1.4-letras-pequenas",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las letras más pequeñas de Mods y de las estadísticas son un poco más grandes. Si ya usas la letra grande del teléfono, se ven igual que antes.",
+    "pt": "As letras menores de Mods e das estatísticas são um pouco maiores. Se você já usa a letra grande do celular, ficam como antes.",
+    "en": "The smallest letters in Mods and in the statistics are a little larger. If your phone already uses a large font size, they look as before."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.4-juegos-de-lanzamiento-sin-actualizar",

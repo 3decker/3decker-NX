@@ -22,7 +22,7 @@ EN = RES / 'values/strings.xml'
 QUANTITIES = {'en': ['one', 'other'], 'es': ['one', 'many', 'other'], 'fr': ['one', 'many', 'other'], 'pl': ['one', 'few', 'many', 'other'],
               'tr': ['one', 'other'], 'zh-rCN': ['other'], 'zh-rTW': ['other'], 'ar': ['zero', 'one', 'two', 'few', 'many', 'other'],
               'ko': ['other'], 'uk': ['one', 'few', 'many', 'other'], 'de': ['one', 'other'], 'it': ['one', 'many', 'other'],
-              'pt-rBR': ['one', 'many', 'other'], 'ja': ['other'], 'ru': ['one', 'few', 'many', 'other'], 'in': ['other'], 'vi': ['other']}
+              'pt-rBR': ['one', 'many', 'other'], 'ja': ['other'], 'ru': ['one', 'few', 'many', 'other'], 'in': ['other'], 'vi': ['other'], 'th': ['other']}
 HEADER = '<!-- machine translated, unreviewed: the English res/values/strings.xml is the source; see android/README.md, Languages -->'
 
 
@@ -35,6 +35,7 @@ def unescape(x):
 
 
 def esc(t):
+    if re.fullmatch(r'@string/\w+', t): return t   # a reference to another text, not a text
     s = escape(t).replace('\\', '\\\\').replace('\n', '\\n').replace('\t', '\\t').replace('"', '\\"').replace("'", "\\'")
     if s[:1] in '@?':
         s = '\\' + s

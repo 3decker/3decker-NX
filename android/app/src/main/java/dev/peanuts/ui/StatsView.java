@@ -362,7 +362,7 @@ public final class StatsView extends FrameLayout {
         if (shown.contains(StatsConfig.GRAPH)) {
             gbox = column(c);
             gbox.addView(graph, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PUi.dp(c, 66)));
-            graphNote = PUi.text(c, "", 11, R.color.bn_text_2, 400);
+            graphNote = PUi.smallest(PUi.text(c, "", 12, R.color.bn_text_2, 400));
             graphNote.setSingleLine(true);
             graphNote.setTextColor(labelCol);
             PUi.add(gbox, graphNote, 3, PUi.wrap());
@@ -1353,7 +1353,7 @@ public final class StatsView extends FrameLayout {
         }
         head.addView(PUi.spacer(c));
         TextView h = label(c, title);
-        h.setTextSize(11);
+        PUi.smallest(h);
         head.addView(h, PUi.wrap());
         t.addView(head, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         t.addView(new View(c), new LinearLayout.LayoutParams(1, 0, 1f));
@@ -1395,7 +1395,7 @@ public final class StatsView extends FrameLayout {
     }
 
     private TextView label(Context c, String s) {
-        TextView l = PUi.text(c, s, 11, R.color.bn_text_2, 400);
+        TextView l = PUi.smallest(PUi.text(c, s, 12, R.color.bn_text_2, 400));
         l.setSingleLine(true);
         l.setTextColor(labelCol);
         return l;
@@ -1411,7 +1411,7 @@ public final class StatsView extends FrameLayout {
     }
 
     private TextView pillText(Context c, String s) {
-        TextView t = PUi.text(c, s, 11, R.color.bn_text_2, 400);
+        TextView t = PUi.smallest(PUi.text(c, s, 12, R.color.bn_text_2, 400));
         t.setSingleLine(true);
         t.setTextColor(text2);   // the pills change, so not dimmed with the fixed labels
         return t;

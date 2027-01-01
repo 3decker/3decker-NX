@@ -18,4 +18,5 @@
     <string name="lang_ru" translatable="false">Русский</string>
     <string name="lang_id" translatable="false">Bahasa Indonesia</string>
     <string name="lang_vi" translatable="false">Tiếng Việt</string>
+    <string name="lang_th" translatable="false">ไทย</string>
 </resources>
