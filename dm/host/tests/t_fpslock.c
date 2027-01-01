@@ -447,6 +447,55 @@ static void nrs_check(int which) {
     munmap(b, len);
 }
 
+// 3DECKER-NX: the host's reason in Mortal Kombat 11's word of reasons (skip_tick): the word at main+0xac66ad8 and its present interval at main+0xa6e78e8, both behind the pointers the
+// game's own function loads, and the online state at main+0xbe5a9a8. 0: the cap of 30 and back; 1: another word in the function; 2: the function loads another word; 3: no online
+// row; 4: another build; 5: the game's thread changes its own reasons at the same time; 6: a cap of 60 only
+#define SKIP_ROW NRS_BUILD ",nrs_skip_u32,@0xac66ad8,1,8787272,NetherRealm frame skipping"
+#define STATE_ROW NRS_BUILD ",nrs_state_u32,@0xbe5a9a8,1,39683740,NetherRealm online state"
+static void skip_game(uint32_t *word, uint32_t *itv, int on, uint32_t bits) {   // the game's own function (main+0x861548), its read and its write apart
+    uint32_t old = __atomic_load_n(word, __ATOMIC_RELAXED), now = on ? old | bits : old & ~bits; __atomic_store_n(word, now, __ATOMIC_RELAXED);
+    if (!old && now) __atomic_store_n(itv, 2, __ATOMIC_RELAXED); else if (old && !now) __atomic_store_n(itv, 1, __ATOMIC_RELAXED);
+}
+static uint32_t *g_skip_w; static _Atomic int g_skip_stop;
+static void *skip_scenes(void *o) { for (int i = 0; i < 200000; i++) skip_game(g_skip_w, o, i & 1, 8); atomic_store(&g_skip_stop, 1); return NULL; }
+static void skip_check(int which) {
+    size_t len = 0xbe60000; uint8_t *b = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(b != MAP_FAILED);
+    g_nmod = 1; strcpy(g_mod[0].name, "main"); g_mod[0].base = b; strcpy(g_mod[0].build_id, which == 4 ? "0b1d0b1d0b1d0b1d0b1d0b1d0b1d0b1e" : NRS_BUILD);
+    setenv("DM_FPS_LOCK_ROWS", which == 3 ? SKIP_ROW : SKIP_ROW ";" STATE_ROW, 1); setenv("DM_FPS_LIMIT", "0", 1); setenv("DM_FPS_TARGET", "30", 1);
+    static const uint32_t a[] = {0xf00518d3, 0xf946a273, 0xb9400274, 0x7100001f, 0x0a210288, 0x2a010289, 0x1a890115, 0x7100029f, 0x7a400aa4, 0xb9000275},   // the game's words, branches left out
+                          i[] = {0xf00518c8, 0xf9469d08, 0x320003e9, 0xb9000109}, s[] = {0xb0042ee8, 0xf9413508, 0xb9406908, 0x51000909, 0x32000108, 0x71001d1f, 0x1a9f17e8, 0x7100113f, 0x1a9f27e9, 0x2a080120};
+    memcpy(b + 0x86155c, a, sizeof a); memcpy(b + 0x8615f0, i, sizeof i); memcpy(b + 0x25d869c, s, sizeof s); if (which == 1) b[0x861570]++;
+    *(uintptr_t *)(b + 0xab7cd40) = (uintptr_t)b + (which == 2 ? 0xac66adc : 0xac66ad8); *(uintptr_t *)(b + 0xab7cd38) = (uintptr_t)b + 0xa6e78e8; *(uintptr_t *)(b + 0xabb5268) = (uintptr_t)b + 0xbe5a940;
+    uint32_t *word = (uint32_t *)(b + 0xac66ad8), *itv = (uint32_t *)(b + 0xa6e78e8), *net = (uint32_t *)(b + 0xbe5a9a8); *itv = 2; writes = 0;
+    #define AT(w, n) (dm_fps_lock_tick(), *word == (w) && *itv == (n))
+    if (which >= 1 && which <= 4) { skip_game(word, itv, 1, 8); skip_game(word, itv, 0, 8); assert(AT(0, 1) && writes == 0 && dm_fps_lock_rates() == 0 && !dm_fps_lock_floor()); munmap(b, len); return; }
+    assert(dm_fps_lock_rates() == (4 | 32) && !dm_fps_lock_engine() && dm_fps_lock_floor());   // 30 and 60; presentation follows the game's own interval at both
+    assert(AT(0, 2) && writes == 0);   // the start: the game has set no interval yet
+    if (which == 6) {   // a cap of 60 from the start: nothing is ever written, whatever the game does
+        dm_fps_target_set(60, "test"); for (uint32_t r = 1; r < 0x4000; r <<= 1) { skip_game(word, itv, 1, r); assert(AT(r, 2)); skip_game(word, itv, 0, r); assert(AT(0, 1)); }
+        assert(writes == 0); munmap(b, len); return;
+    }
+    if (which == 5) {
+        skip_game(word, itv, 1, 8); skip_game(word, itv, 0, 8); g_skip_w = word; pthread_t t; assert(!pthread_create(&t, NULL, skip_scenes, itv));
+        for (int n = 0; !atomic_load(&g_skip_stop); n++) { if (n % 64 == 0) dm_fps_target_set(n & 64 ? 60 : 30, "test"); dm_fps_lock_tick(); }
+        pthread_join(t, NULL); dm_fps_target_set(30, "test"); assert(AT(0x208, 2)); skip_game(word, itv, 0, 8); assert(AT(0x200, 2));
+        dm_fps_target_set(60, "test"); assert(AT(0, 1)); skip_game(word, itv, 1, 8); assert(AT(8, 2)); munmap(b, len); return;   // every change of the game's stayed
+    }
+    skip_game(word, itv, 1, 0x1000); assert(AT(0x1200, 2) && writes == 1);   // a loading screen
+    skip_game(word, itv, 0, 0x1000); assert(*word == 0x200 && *itv == 2 && AT(0x200, 2) && writes == 1);   // the fight: still in, nothing written
+    skip_game(word, itv, 1, 8); assert(AT(0x208, 2) && writes == 1); skip_game(word, itv, 0, 8); assert(AT(0x200, 2) && writes == 1);   // a Fatality and the fight again
+    *itv = 1; assert(AT(0x200, 2) && writes == 2);
+    skip_game(word, itv, 0, ~0u); assert(*word == 0 && *itv == 1 && AT(0x200, 2) && writes == 4);   // the game clears every reason
+    for (uint32_t n = 2; n < 8; n++) { *net = n; assert(AT(0, 1)); *net = n & 1; assert(AT(0x200, 2)); }   // online play, its menus and its entry: the game's own; back outside it
+    *net = 7; assert(AT(0, 1)); skip_game(word, itv, 1, 8); assert(AT(8, 2)); skip_game(word, itv, 0, 8); assert(AT(0, 1)); *net = 1; assert(AT(0x200, 2));
+    dm_fps_target_set(60, "test"); assert(AT(0, 1) && !dm_fps_lock_engine() && !dm_fps_lock_scene());   // 60: the fight draws every step; the game keeps its own 30 fps scenes at 1/30 s itself
+    *word = 0x200; assert(AT(0, 1)); *word = 0x208; *itv = 1; assert(AT(8, 2));   // the release crossed with a change of the game's: put right
+    skip_game(word, itv, 0, 8); int w = writes; assert(AT(0, 1) && writes == w); dm_fps_target_set(30, "test"); assert(AT(0x200, 2));
+    dm_fps_target_set(20, "test"); assert(AT(0, 1)); dm_fps_target_set(30, "test"); assert(AT(0x200, 2)); dm_fps_target_set(0, "test"); assert(AT(0, 1));   // not a rate it has; the game's own
+    #undef AT
+    munmap(b, len);
+}
+
 // 3DECKER-NX: an owed-steps row through the present's own path: JUMP FORCE's kind (a count, 3 at most) and Sparking! ZERO's (a rate, 2 at most) with its present interval's row. The time is the
 // test's own: in the Android build the tick first sleeps to the 60 fps cap (fps_limit_wait), and on the real clock that sleep came on top of each present's own time
 static void owed_present(double seconds) { g_fpw_last = g_held_ns; g_held_ns += (uint64_t)(seconds * 1e9); dm_fps_lock_tick(); }
@@ -490,6 +539,7 @@ int main(void) {
     setenv("DM_FPS_LIMIT", "0", 1);   // nor a frame limit of the profile this is built with (GAME); a case that wants one sets it
     for (int i = 0; i < 3; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { steps_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     for (int i = 0; i < 4; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { nrs_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
+    for (int i = 0; i < 7; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { skip_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     for (int i = 0; i < 2; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { owed_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     sead_rate_check();
     { pid_t p = fork(); assert(p >= 0); if (!p) { thermal_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // PEANUTS: thermal_check

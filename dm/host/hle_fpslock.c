@@ -40,13 +40,16 @@
 // forces the mode over the game's pick. A cap of 30 writes the 30 fps mode there, any other cap 0 (the game's own pick): nrs_tick. At a cap of 60 the host holds present interval 1
 // except while the game is in a 30 fps mode of its own pick (its cinematics: 1/30 s a frame), where it is 2: at 1 they ran almost twice as fast (dm_fps_lock_scene). The byte is never in online play (an NRS_ONLINE_U8 row
 // must name the byte that says so), and only when the words of the step count that reads the byte are the ones expected (nrs_find)
-enum { FPS_F32, VSYNCS_I32, MS_F32, FPS_I32, TICKS_U32, SECS_F32, MODE_U32, FPS_F64, MIN_VSYNCS_I32, STEPS_I32, EXTRA_VSYNCS_U8, INTERVAL_I32, INTERVAL_MODE_U32, NRS_MODE_U8, NRS_ONLINE_U8 };
+// 3DECKER-NX: NRS_SKIP_U32: the same studio's Unreal Engine 3 (Mortal Kombat 11, dm/games/0100F2200C984000/README.md, Frame rate). Every step is 1/60 s; while a word of reasons is
+// not 0 the game draws every second step only and keeps each drawn frame 1/30 s on screen by itself (its menus, Fatalities, Fatal Blows). A cap of 30 adds a reason of the host's:
+// skip_tick. Never in online play (NRS_STATE_U32, the game's online state), and only when the words of the functions that use both are the ones expected (skip_find)
+enum { FPS_F32, VSYNCS_I32, MS_F32, FPS_I32, TICKS_U32, SECS_F32, MODE_U32, FPS_F64, MIN_VSYNCS_I32, STEPS_I32, EXTRA_VSYNCS_U8, INTERVAL_I32, INTERVAL_MODE_U32, NRS_MODE_U8, NRS_ONLINE_U8, NRS_SKIP_U32, NRS_STATE_U32 };
 #define MS_MARGIN 0.5f
 #define WEB_PAGE_FPS 30   // PEANUTS: the most presents a second while a game's offline web page shows over it (fps_limit_wait)
 static float ms_want(int fps) { return 1000.0f / (float)fps - (fps == 60 ? MS_MARGIN : 0); }
 // deref: after [main + ptr_off], nderef more pointers, each at the object reached so far + deref[i] (an object behind a global, then members)
 typedef struct { const char *build, *what; uint64_t ptr_off; uint32_t field; uint8_t kind, copies; uint32_t scale; uint8_t nderef; uint16_t deref[3]; } lock_t;
-static int nrs_kind(int kind) { return kind == NRS_MODE_U8 || kind == NRS_ONLINE_U8; }   // 3DECKER-NX: nrs_tick writes them, no other path does
+static int nrs_kind(int kind) { return kind == NRS_MODE_U8 || kind == NRS_ONLINE_U8 || kind == NRS_SKIP_U32 || kind == NRS_STATE_U32; }   // 3DECKER-NX: nrs_tick and skip_tick write them, no other path does
 static int vsync_kind(int kind) { return kind == VSYNCS_I32 || kind == MIN_VSYNCS_I32 || kind == STEPS_I32 || kind == EXTRA_VSYNCS_U8 || kind == INTERVAL_I32 || kind == INTERVAL_MODE_U32 || nrs_kind(kind); }   // PEANUTS: EXTRA_VSYNCS_U8 (see enum above)
 static int follows_game(int kind) { return kind == MIN_VSYNCS_I32 || kind == STEPS_I32 || kind == EXTRA_VSYNCS_U8 || nrs_kind(kind); }   // the game still sets its present interval itself (dm_fps_lock_engine leaves these out) — PEANUTS: EXTRA_VSYNCS_U8
 // PEANUTS: TICKS_U32 too: the frame time it writes is any rate's, but the game presents in whole vsyncs (Pokemon Sword at a 45 or 40 cap: 33.4 ms frames, the same
@@ -359,6 +362,38 @@ static void nrs_find(void) {   // the rows of the profile are in: both kinds and
     for (int r = 0; r < nrow; r++) if (!nrs_kind(rows[r]->kind)) rows[n++] = rows[r];
     nrow = n;
 }
+// 3DECKER-NX: Mortal Kombat 11's word of reasons (NRS_SKIP_U32). The game's own function that sets it is the row's scale: its words, and that the two pointers it loads are the row's
+// word and, for the present interval that goes with it, a word of main (g_skip.itv)
+#define SKIP_REASON 0x200u   // a reason no code of the game's main gives, and one its own 30 fps picture quality leaves out, as it does a loading screen's (main+0x8617f0)
+static struct { const lock_t *skip, *state; uint64_t itv; uint8_t in, used, up, held; int nlog; } g_skip;   // in: the host's reason is in; used: it has been, so that bit is the host's from then on; up: the game has set an interval itself
+static uint64_t got_at(uint32_t at) {   // adrp xN / ldr xN, [xN, #imm] at main + at: the pointer it loads, 0 when it is not that pair
+    uint32_t w[2]; uint64_t v; if (!rd((uint64_t)(uintptr_t)(base + at), w, sizeof w)) return 0;
+    uint32_t n = w[0] & 31; if ((w[0] & 0x9F000000u) != 0x90000000u || (w[1] & 0xFFC003FFu) != (0xF9400000u | n << 5 | n)) return 0;
+    int64_t imm = (int64_t)(((uint64_t)((w[0] >> 5) & 0x7ffff) << 2 | ((w[0] >> 29) & 3)) << 43) >> 31;   // 21 bits of pages, signed
+    return rd((uint64_t)(uintptr_t)base + (uint64_t)((int64_t)(at & ~0xfffu) + imm) + ((w[1] >> 10) & 0xfff) * 8, &v, sizeof v) ? v : 0;
+}
+static int words_at(uint32_t at, const uint32_t *want, int n) {
+    for (int i = 0; i < n; i++) { uint32_t w; if (!rd((uint64_t)(uintptr_t)(base + at + 4 * (uint32_t)i), &w, sizeof w) || w != want[i]) return 0; }
+    return 1;
+}
+static int skip_words(const lock_t *L, const lock_t *S) {
+    static const uint32_t set[] = {0xB9400274, 0x7100001F, 0x0A210288, 0x2A010289, 0x1A890115, 0x7100029F, 0x7A400AA4, 0xB9000275},   // old = *word; new = on ? old | bits : old & ~bits; *word = new
+                          one[] = {0x320003E9, 0xB9000109},   // the interval is 1 when no reason is left
+                          net[] = {0xB9406908, 0x51000909, 0x32000108, 0x71001D1F, 0x1A9F17E8, 0x7100113F, 0x1A9F27E9, 0x2A080120};   // online: a state from 2 to 7, at +0x68 of its object
+    uint64_t m = (uint64_t)(uintptr_t)base, itv = got_at(L->scale + 0xA8);
+    if (!words_at(L->scale + 0x1C, set, 8) || !words_at(L->scale + 0xB0, one, 2) || !words_at(S->scale + 8, net, 8)) return 0;
+    if (got_at(L->scale + 0x14) != m + L->field || got_at(S->scale) + 0x68 != m + S->field || itv <= m || (itv & 3)) return 0;
+    g_skip.itv = itv; return 1;
+}
+static void skip_find(void) {   // both rows and the words, or neither row stays
+    int n = 0; const lock_t *skip = NULL, *state = NULL;
+    for (int r = 0; r < nrow; r++) { if (rows[r]->kind == NRS_SKIP_U32) skip = rows[r]; if (rows[r]->kind == NRS_STATE_U32) state = rows[r]; }
+    if (!skip && !state) return;
+    if (skip && state && skip_words(skip, state)) { g_skip.skip = skip; g_skip.state = state; return; }
+    LOG("[RED] main: %s: %s; the game keeps its own frame rate mode", skip ? skip->what : state->what, !skip || !state ? "its other row is missing (nrs_skip_u32 and nrs_state_u32 go together)" : "the code at its place is not the one expected");
+    for (int r = 0; r < nrow; r++) if (rows[r]->kind != NRS_SKIP_U32 && rows[r]->kind != NRS_STATE_U32) rows[n++] = rows[r];
+    nrow = n;
+}
 static void lock_find(void) {
     for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main")) {
         int nl = fpl_parse(getenv("DM_FPS_LOCK_ROWS"), g_mod[i].build_id, &g_fpl);   // the profile's rows of this build, in the profile's order
@@ -369,7 +404,7 @@ static void lock_find(void) {
             rows[nrow++] = &prof_lock[k]; base = g_mod[i].base;
         }
         if (nl > 0) LOG("main: %d engine frame-limit row%s of the profile for build %s (fps_lock)", nl, nl == 1 ? "" : "s", g_mod[i].build_id);
-        nrs_find();
+        nrs_find(); skip_find();
         if (target_row(&g_mod[i], &target_lock)) { rows[nrow++] = &target_lock; base = g_mod[i].base; }
         int nue = ue_rows(&g_mod[i], ue, &ue_missing);
         for (int k = 0; k < nue; k++) { rows[nrow++] = &ue[k]; base = g_mod[i].base; }
@@ -860,6 +895,35 @@ static void nrs_tick(int target, const char *src) {
     nrs_scene_set(m == NRS_MODE_30 || m == NRS_PAUSED_30, src);
 }
 
+// 3DECKER-NX: the host's reason in Mortal Kombat 11's word (NRS_SKIP_U32), every present: in at a cap of 30 outside online play, once the game has set an interval itself (at the start
+// it has none), out at any other. The game's thread changes the other reasons meanwhile, so only this bit is changed, on the word as it is at that moment; what the game's own
+// read and write loses or brings back is put right at the next present. The interval goes with the word as in the game's own function: 2 with any reason, 1 with none
+static uint32_t skip_put(uint64_t a, int on) {   // the word after it
+    uint32_t *p = (uint32_t *)(uintptr_t)a, cur = __atomic_load_n(p, __ATOMIC_RELAXED), now; dm_guest_write_prepare(p, sizeof *p);
+    do now = on ? cur | SKIP_REASON : cur & ~SKIP_REASON; while (!__atomic_compare_exchange_n(p, &cur, now, 0, __ATOMIC_RELAXED, __ATOMIC_RELAXED));
+    return now;
+}
+static void skip_tick(int target, const char *src) {
+    if (!g_skip.skip) return;
+    uint64_t a = (uint64_t)(uintptr_t)(base + g_skip.skip->field); uint32_t word, itv, state = 2;
+    if (!rd(a, &word, sizeof word) || !rd(g_skip.itv, &itv, sizeof itv) || (itv != 1 && itv != 2)) return;
+    int known = rd((uint64_t)(uintptr_t)(base + g_skip.state->field), &state, sizeof state);
+    if (word || itv == 1) g_skip.up = 1;
+    int want = target == 30 && g_skip.up && known && state <= 1, held = target == 30 && known && state > 1;
+    if (want && !(word & SKIP_REASON)) {
+        word = skip_put(a, 1);
+        if (!g_skip.in && g_skip.nlog < 16) { g_skip.nlog++; LOG("main: %s: the game's own 30 fps form in (two 1/60 s steps a drawn frame; %s)", g_skip.skip->what, src); }
+        g_skip.in = g_skip.used = 1;
+    } else if (!want && g_skip.in) {
+        g_skip.in = 0;
+        if (g_skip.nlog < 16) { g_skip.nlog++; LOG("main: %s: back to what the game picks (%s)", g_skip.skip->what, held ? "online play" : src); }
+    } else if (held && !g_skip.held && g_skip.nlog < 16) { g_skip.nlog++; LOG("main: %s: not used in online play", g_skip.skip->what); }
+    g_skip.held = (uint8_t)held;
+    if (!g_skip.used) return;   // never at a cap of 30: nothing is written
+    if (!want && word & SKIP_REASON) word = skip_put(a, 0);
+    if (itv != (word ? 2u : 1u)) fpslocker_store(g_skip.itv, word ? 2 : 1);
+}
+
 void dm_fps_lock_tick(void) {
     load_tick();
     fps_limit_wait();
@@ -900,12 +964,12 @@ void dm_fps_lock_tick(void) {
                 }
             }
         }
-        else for (int r = 0; r < nrow; r++) if (!rate_writable(rows[r], t) && rows[r]->kind != STEPS_I32 && rows[r]->kind != NRS_ONLINE_U8) LOG("main: %s cannot hold %d fps (whole vsyncs only): left as the game sets it (%s)", rows[r]->what, t, src);
+        else for (int r = 0; r < nrow; r++) if (!rate_writable(rows[r], t) && rows[r]->kind != STEPS_I32 && rows[r]->kind != NRS_ONLINE_U8 && rows[r]->kind != NRS_STATE_U32) LOG("main: %s cannot hold %d fps (whole vsyncs only): left as the game sets it (%s)", rows[r]->what, t, src);
         target = t; start_cap = first && t;
         if (!first) for (int r = 0; r < NROWS; r++) nlog[r] = over[r] = 0;
     }
     for (int r = 0; r < nrow; r++) if (rows[r]->kind == STEPS_I32) steps_tick(rows[r], r, target, src);   // every frame: the frame limit counts too, without a cap
-    nrs_tick(target, src);
+    nrs_tick(target, src); skip_tick(target, src);
     if (!target) {   // no cap: the decoupling and the pin run in sead_rate, the controller's own gate
         // Without that gate in the pack (a pack the rewriter made before the profile opted in, or by a build that did not find the site) nothing else holds the pin, and the
         // controller flipped 1 <-> 2 under the host's tick: the 2x speed phases of #207 again. The floor row names the same controller, so the pin is held from here

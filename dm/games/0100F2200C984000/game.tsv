@@ -48,6 +48,12 @@ option	DM_NET_CLOCK	Clock answer without internet	For a game that stays on "Upda
 # README.md of this game: why it is on (a guess, not run on a phone)
 recommend	any	option.DM_NET_CLOCK=on
 
+# ---- Frame rate ----
+# 3DECKER-NX: at a cap of 30 the game draws every second of its 1/60 s steps, as in its own menus and Fatalities, so a phone that gives 30 fps plays at normal speed. Never in online
+# play. README.md, Frame rate. Not run on a phone
+fps_lock	4f7ab1a3eefc7eb20413936e8e37c2e9	nrs_skip_u32	@0xac66ad8	1	8787272	NetherRealm frame skipping
+fps_lock	4f7ab1a3eefc7eb20413936e8e37c2e9	nrs_state_u32	@0xbe5a9a8	1	39683740	NetherRealm online state
+
 # ---- Shader split ----
 shader_groups	/Asset/=asset /Movies/=movies /MKScript/=mkscript /Localization/=localization /Config/=config /misc/=misc /Server/=server
 shader_note	Mortal Kombat 11 shaders

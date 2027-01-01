@@ -8,6 +8,23 @@
 - Builds: 1.0.26 (`v1703936`). The preparation takes these versions only.
 - Reported there as **playable**. In 3decker-NX one player (Adreno 732) reached the title and no further; we have not run it.
 
+## Frame rate
+
+Normal speed on a phone that gives 30 fps (1.0.26 only, asked for in report #127). **Not run on a phone.** Read in main's code (it has its symbols); the two functions that matter were also run on a PC.
+
+- Every step of the game is 1/60 s and no real time is measured, so a phone that draws 40 fps plays at two thirds of the speed. Only the Krypt uses 1/30 s (`appGetFPS`, float main+0xa6e78f0).
+- The game has a 30 fps form of its own, "frame skipping": while the word `GT_GSkippingFrameBitField` (main+0xac66ad8, one bit a reason) is not 0, it draws every second step only (`ComputeFrameRenderingSkip`, main+0x1274c28).
+  `appEnableFrameSkipping` (main+0x861548) sets a reason and, with the first and the last one, the interval `GT_GFramePresentInterval` (main+0xa6e78e8) to 2 or 1.
+  - Reasons seen: 0x8 main menu, Fatalities, Fatal Blows and cinematics; 0x40 Krypt; 0x2040 character customization; 0x1000 loading screens.
+- **A frame rate cap of 30** adds a reason of the host's, 0x200 (`hle_fpslock.c` `skip_tick`, two `fps_lock` rows): a fight then runs two 1/60 s steps a drawn frame. No code of main gives 0x200, and the game leaves it out when it picks its heavier 30 fps picture, as it does a loading screen's.
+- **Never in online play**: the game's online state (main+0xbe5a9a8) is above 1 from entering online to leaving it.
+- Both rows apply only when the words of the game's two functions, and the pointers they load, are the ones expected.
+- **At a cap of 60** nothing is written. The game does not set NVN's present interval: it waits in its own end of frame (main+0xa90ea0) until 1/30 s has passed, so its 30 fps scenes should not run double at 60 as Mortal Kombat 1's did.
+- Each drawn frame is two steps and no more: under 30 drawn fps the game slows again, in proportion.
+- Likely, not measured: some effects and the interface's resolution follow the interval, so a fight's frame can cost a little more at 30 than at 60. The `.mko` scripts can set reasons too, and were not read.
+
+To check on a phone: a fight's clock against real time at a cap of 30 and at 60, the sound in step, a Fatal Blow and a Fatality at both caps, the cap changed in a fight, and an online menu (the log says `not used in online play`).
+
 ## Patches
 
 - 1280x1080 preview textures take the uncompressed path: the static preview textures of exactly 1280x1080 draw corrupted through the compressed path of RHICreateTexture2DFromDecompressedImage.

@@ -139,7 +139,7 @@ final class FrameRateCaps {
     static final int VSYNC_RATES = 1 | 2 | 4 | 32, ALL_RATES = 63;   // 60, 30, 20 and 15 (divisors of 60); all six
     /** The fps_lock kinds that hold only divisors of 60 (hle_fpslock.c rate_ok: the vsync kinds and ticks_u32); every other kind holds any rate */
     private static final java.util.Set<String> VSYNC_KINDS = new java.util.HashSet<>(java.util.Arrays.asList(
-            "vsyncs_i32", "min_vsyncs_i32", "extra_vsyncs_u8", "interval_i32", "interval_mode_u32", "ticks_u32", "nrs_mode_u8", "nrs_online_u8"));
+            "vsyncs_i32", "min_vsyncs_i32", "extra_vsyncs_u8", "interval_i32", "interval_mode_u32", "ticks_u32", "nrs_mode_u8", "nrs_online_u8", "nrs_skip_u32", "nrs_state_u32"));
     /**
      * Before a game's first run (no answer from the host yet): the rates the host will hold (the mask above), from what it reads at the start (hle_fpslock.c lock_find,
      * dm_fps_lock_rates). fixups: the header of the pack's main.fixups.tsv (dev.peanuts.mods.MncfMain.header, names upper case), null without a pack. With it: the profile's
