@@ -19,6 +19,25 @@ void dm_motion_clear(int p) { cleared[p]++; }
 void dm_motion_set(int p, const float a[3], const float w[3]) { (void)a; (void)w; left_n[p]++; }
 void dm_motion_set_right(int p, const float a[3], const float w[3]) { (void)a; (void)w; right_n[p]++; }
 
+// The phone's own sensors, the mouse, the keyboard and the picture's taps: no case here uses them
+void dm_motion_set_accel(int p, const float a[3], const float w[3]) { (void)p; (void)a; (void)w; abort(); }
+void dm_motion_set_switch_at(int p, const float a[3], const float w[3], uint64_t t) { (void)p; (void)a; (void)w; (void)t; abort(); }
+void dm_motion_tilt(int p, float amount) { (void)p; if (amount) abort(); }   // back to level only
+void dm_motion_sens(float f) { (void)f; abort(); }
+void dm_mouse(float dx, float dy, unsigned b) { (void)dx; (void)dy; (void)b; abort(); }
+int dm_mouse_wanted(void) { return 0; }
+int dm_key(int code, int down, unsigned locks) { (void)code; (void)down; (void)locks; abort(); }
+int dm_keyboard_wanted(void) { return 0; }
+void dm_touch_tapped(void) { abort(); }
+int g_swkbd_kind;
+ALooper *ALooper_prepare(int o) { (void)o; abort(); } int ALooper_pollOnce(int ms, int *fd, int *ev, void **d) { (void)ms; (void)fd; (void)ev; (void)d; abort(); } void ALooper_wake(ALooper *l) { (void)l; abort(); }
+ASensorManager *ASensorManager_getInstanceForPackage(const char *n) { (void)n; abort(); } const ASensor *ASensorManager_getDefaultSensor(ASensorManager *m, int t) { (void)m; (void)t; abort(); }
+ASensorEventQueue *ASensorManager_createEventQueue(ASensorManager *m, ALooper *l, int i, void *c, void *d) { (void)m; (void)l; (void)i; (void)c; (void)d; abort(); }
+int ASensorManager_destroyEventQueue(ASensorManager *m, ASensorEventQueue *q) { (void)m; (void)q; abort(); }
+int ASensorEventQueue_registerSensor(ASensorEventQueue *q, const ASensor *s, int us, long long b) { (void)q; (void)s; (void)us; (void)b; abort(); }
+int ASensorEventQueue_disableSensor(ASensorEventQueue *q, const ASensor *s) { (void)q; (void)s; abort(); }
+ssize_t ASensorEventQueue_getEvents(ASensorEventQueue *q, ASensorEvent *e, size_t n) { (void)q; (void)e; (void)n; abort(); }
+
 static _Atomic float shown[2 * DM_PLAYERS];
 static void vibrate(void *ctx, int player, float intensity, float sharpness) { (void)ctx; (void)sharpness; atomic_store(&shown[player], intensity); }
 static int settles(int i, int on) { for (int k = 0; k < 400; k++) { if ((atomic_load(&shown[i]) > 0) == on) return 1; usleep(5000); } return 0; }
@@ -27,18 +46,31 @@ static void motors(int p, float left, float right) {
 }
 
 // The host's side of nxhost_lifecycle: what is suspended, and a game that answers the exit request
-static int guest_susp, audio_susp, exit_section, exit_asked, ran_in_exit, silent_in_exit;
+static _Atomic int guest_susp, audio_susp, ran_in_exit, silent_in_exit; static int exit_section, exit_asked, exit_leaves;
 void dm_guest_suspend(int on) { guest_susp = on; }
 void dm_audio_suspend(int on) { audio_susp = on; }
 void dm_gfx_suspend(int on) { (void)on; }
 void crash_watch_hold(int on) { (void)on; }
 void dm_focus_set(int f) { (void)f; }
 void guest_clock_freeze_for(int why, int on) { (void)why; (void)on; }
-void vka_pso_clean_exit(void) {} void vka_sup_report(void) {} void vka_atlas_report(void) {}
+void vka_pso_clean_exit(void) {} int vka_pso_save_wait(int ms) { (void)ms; return 1; } void vka_sup_report(void) {} void vka_atlas_report(void) {}
 void dm_input_set(uint64_t b, int32_t lx, int32_t ly, int32_t rx, int32_t ry) { (void)b; (void)lx; (void)ly; (void)rx; (void)ry; }
 void dm_touch_set(const dm_touch *t, int n) { (void)t; (void)n; }
-int dm_exit_section(void) { return exit_section; }
-int dm_exit_request(int ms) { (void)ms; exit_asked++; ran_in_exit = !guest_susp; silent_in_exit = audio_susp; exit_section = 0; return 1; }
+// The game's side of message 4 (hle_oe.c, whose own test is t_oe): on a thread of its own it sees whether it runs and has sound, and leaves the section or stays in it
+static void (*exit_done)(void); static pthread_t exit_thread;
+static void *exit_game(void *p) {
+    for (int k = 0; k < 400 && (guest_susp || !audio_susp); k++) usleep(5000);
+    ran_in_exit = !guest_susp; silent_in_exit = audio_susp;
+    if (exit_leaves) exit_done();
+    return p;
+}
+int pn_oe_request_exit(void (*done)(void)) {
+    if (!exit_section) return 0;
+    exit_asked++; ran_in_exit = silent_in_exit = 0; exit_done = done;
+    if (pthread_create(&exit_thread, NULL, exit_game, NULL)) abort();
+    return 1;
+}
+static int exit_over; void crash_exit_over(void) { exit_over++; }
 
 int main(void) {
     enum { LEAD = 7, OTHER = 9 };
@@ -70,12 +102,20 @@ int main(void) {
     int before = cleared[0];
     nxhost_input_device_pair(LEAD, false); CHECK(players == 3 && pairs == 0 && pad_b[0] == 0 && cleared[0] > before, "one half left: still player 1, nothing held, motion starts again");
     nxhost_input_device_removed(LEAD); CHECK(players == 2 && pairs == 0, "the last half left");
-    // Swiped out of Recents: a game in an exit request section runs until it has finished, without sound, and is then suspended again; any other stays suspended
+    // Stop (nxhost_request_exit, then the background step): a game in an exit request section runs until it has left it or the time is over, without sound, and the step suspends it again;
+    // any other stays as it is
     nxhost_lifecycle(1); CHECK(guest_susp && audio_susp, "in the background");
-    exit_asked = 0; exit_section = 0; nxhost_lifecycle(7); CHECK(!exit_asked && guest_susp, "outside a section: not run again");
-    exit_section = 1; nxhost_lifecycle(7); CHECK(exit_asked == 1 && ran_in_exit && silent_in_exit, "inside: the game runs, silent, while it is asked");
-    CHECK(guest_susp && audio_susp, "and is suspended afterwards");
-    nxhost_lifecycle(2); exit_section = 1; nxhost_lifecycle(7); CHECK(exit_asked == 2 && ran_in_exit && !silent_in_exit && !guest_susp, "Stop with the screen there: with sound, as before");
+    CHECK(nxhost_request_exit(2000) == 0 && !exit_asked && guest_susp && audio_susp, "outside a section: not run again");
+    nxhost_lifecycle(2); CHECK(!guest_susp && !audio_susp, "on the screen again, with sound");
+    CHECK(nxhost_request_exit(2000) == 0 && !guest_susp && !audio_susp, "outside a section with the screen there: nothing changes");
+    exit_section = 1;
+    CHECK(nxhost_request_exit(300) == 2 && exit_asked == 1 && !exit_over, "with the screen there, a game that stays in its section: the wait ends with the time");
+    pthread_join(exit_thread, NULL); CHECK(ran_in_exit && silent_in_exit, "it ran, silent");
+    nxhost_lifecycle(1); nxhost_lifecycle(7); CHECK(guest_susp && audio_susp, "and the background step suspends it");
+    exit_leaves = 1;
+    CHECK(nxhost_request_exit(5000) == 1 && exit_asked == 2 && exit_over == 1, "from the background, a game that leaves its section: the wait ends with it");
+    pthread_join(exit_thread, NULL); CHECK(ran_in_exit && silent_in_exit, "it ran, silent, while it was asked");
+    nxhost_lifecycle(1); nxhost_lifecycle(7); CHECK(guest_susp && audio_susp, "and is suspended afterwards");
     printf("t_android_joypair: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }
