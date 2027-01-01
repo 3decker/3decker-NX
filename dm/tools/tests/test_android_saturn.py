@@ -78,6 +78,17 @@ class Library(unittest.TestCase):
         added = '\n'.join(l[1:] for l in read(LIB / 'patches/saturn-3decker.patch').split('\n') if l.startswith('+'))
         self.assertIn('if (strstr(full_path, "://") && frontend_vfs.iface)', added)
 
+    def test_closing(self):
+        """LibretroDroid closes with no GL context: the picture's core is not started again, and the save is written before anything is freed"""
+        patch = read(LIB / 'patches/saturn-3decker.patch').replace('\r', '')
+        self.assertIn('-      VIDCore->Init();\n+      VIDCore = NULL;\n    YabauseDeInit();\n', patch)
+        for start, end in (('static void context_destroy(void)', 'VIDCore->DeInit();'), ('void retro_unload_game(void)', 'YabauseDeInit();')):
+            body = patch.split(' ' + start + '\n {\n')[1].split(end)[0]
+            self.assertIn('YabauseSaveBackup();', body)
+        self.assertIn('+  return msync(p, mmapsize, MS_SYNC);', patch)
+        thread = patch.split(' void VIDOGLDeInit(void)\n')[1]
+        self.assertLess(thread.index('YabThreadWait('), thread.index('+  YglDeInit();'))
+
     def test_licences(self):
         notes = read(LIB / 'project/saturn/src/main/assets/licenses/saturn-libraries.txt')
         self.assertNotIn('@', notes)

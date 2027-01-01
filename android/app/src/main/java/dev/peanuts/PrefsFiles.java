@@ -96,5 +96,6 @@ public final class PrefsFiles {
     public static final String GC_BUTTONS = "tdx_gc_buttons";   // 3DECKER-NX: GcButtonPlaces (the GameCube and Wii process): the touch buttons' places on the device's other screens
     public static final String GC_PADS = "gc_pads";   // 3DECKER-NX: what GcPads wrote for a connected controller
     public static final String PHONE_ROOM = "phone_room";   // 3DECKER-NX: MainActivity: what the storage check of Play already said for a game
+    public static final String PREPARE_STRIP = "prepare_strip";   // 3DECKER-NX: PrepareStrip: the last stop it told the player about
     public static final String PIECES = "pieces";   // 3DECKER-NX: PieceStore: the consoles asked for in the last step, and the installed APKs' SHA-256
 }
