@@ -221,6 +221,9 @@ public final class Prefs {
     static int hostRates(Context c, String titleId) { return limited(titleId) ? -1 : of(c).getInt(gameKey("host_rates", titleId), -1); }
     static void hostRates(Context c, String titleId, int mask) { if (of(c).getInt(gameKey("host_rates", titleId), -1) != mask) of(c).edit().putInt(gameKey("host_rates", titleId), mask).commit(); }
     // PEANUTS end
+    /** 3DECKER-NX: whether the last run's host holds a 30 fps form that runs at full speed (FrameRateCaps.full30); GameActivity.noteOwnRate writes it, each start clears it */
+    static boolean full30(Context c, String titleId) { return of(c).getBoolean(gameKey("full_30", titleId), false); }
+    static void full30(Context c, String titleId, boolean v) { if (full30(c, titleId) != v) of(c).edit().putBoolean(gameKey("full_30", titleId), v).commit(); }
     static boolean paced(String titleId) { Profile p = Profile.of(titleId); return p != null && p.decoupled; }
     /** Games the host's frame limiter caps (hle_fpslock.c fps_limit_wait, DM_FPS_LIMIT): the paced ones, and those whose profile sets a default limit (game.tsv fps_limit, a game
      *  with no limiter of its own the host can write). Both get a frame limit (PACE_CAPS) in place of 60 / 30 / 20 locking */

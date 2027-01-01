@@ -483,8 +483,8 @@ static void look_check(int which) {
     static uint8_t object[0xb60]; int32_t itv[2] = {1, 1}; cvar("rhi.SyncInterval", 0xa000000); *(uintptr_t *)(b + 0xa000010) = (uintptr_t)itv;
     uint8_t *mode = b + 0x8d10b40, *online = object + 0xb40; uint32_t *ask = (uint32_t *)(mode + 4); ask[0] = 1; *(uintptr_t *)(b + 0x8d21338) = (uintptr_t)object; writes = 0;
     dm_fps_lock_tick();
-    if (which && which != 5) { assert(*mode == 0 && itv[0] == 2 && writes == 2 && dm_fps_lock_engine() && !dm_fps_lock_floor()); munmap(b, len); return; }   // as without the row
-    assert(*mode == 3 && itv[0] == 2 && writes == 3 && dm_fps_lock_floor() && dm_fps_lock_rates() & 4);
+    if (which && which != 5) { assert(*mode == 0 && itv[0] == 2 && writes == 2 && dm_fps_lock_engine() && !dm_fps_lock_floor() && !dm_fps_full30()); munmap(b, len); return; }   // as without the row
+    assert(*mode == 3 && itv[0] == 2 && writes == 3 && dm_fps_lock_floor() && dm_fps_lock_rates() & 4 && dm_fps_full30());
     *online = 1; dm_fps_lock_tick(); assert(*mode == 0); *online = 0; dm_fps_lock_tick(); assert(*mode == 3);
     dm_fps_target_set(60, "test"); dm_fps_lock_tick(); assert(*mode == 0 && itv[0] == 1);
     int w = writes; ask[2] = 1; dm_fps_lock_tick(); assert(*mode == 0 && itv[0] == 1 && !dm_fps_lock_scene() && writes == w);   // at 60 a place looked for changes nothing
@@ -512,9 +512,9 @@ static void skip_check(int which) {
     *(uintptr_t *)(b + 0xab7cd40) = (uintptr_t)b + (which == 2 ? 0xac66adc : 0xac66ad8); *(uintptr_t *)(b + 0xab7cd38) = (uintptr_t)b + 0xa6e78e8; *(uintptr_t *)(b + 0xabb5268) = (uintptr_t)b + 0xbe5a940;
     uint32_t *word = (uint32_t *)(b + 0xac66ad8), *itv = (uint32_t *)(b + 0xa6e78e8), *net = (uint32_t *)(b + 0xbe5a9a8); *itv = 2; writes = 0;
     #define AT(w, n) (dm_fps_lock_tick(), *word == (w) && *itv == (n))
-    if (which >= 1 && which <= 4) { skip_game(word, itv, 1, 8); skip_game(word, itv, 0, 8); assert(AT(0, 1) && writes == 0 && dm_fps_lock_rates() == 0 && !dm_fps_lock_floor()); munmap(b, len); return; }
+    if (which >= 1 && which <= 4) { skip_game(word, itv, 1, 8); skip_game(word, itv, 0, 8); assert(AT(0, 1) && writes == 0 && dm_fps_lock_rates() == 0 && !dm_fps_full30() && !dm_fps_lock_floor()); munmap(b, len); return; }
     assert(dm_fps_lock_rates() == (4 | 32) && !dm_fps_lock_engine() && dm_fps_lock_floor());   // 30 and 60; presentation follows the game's own interval at both
-    assert(AT(0, 2) && writes == 0);   // the start: the game has set no interval yet
+    assert(dm_fps_full30()); assert(AT(0, 2) && writes == 0);   // the start: the game has set no interval yet
     if (which == 6) {   // a cap of 60 from the start: nothing is ever written, whatever the game does
         dm_fps_target_set(60, "test"); for (uint32_t r = 1; r < 0x4000; r <<= 1) { skip_game(word, itv, 1, r); assert(AT(r, 2)); skip_game(word, itv, 0, r); assert(AT(0, 1)); }
         assert(writes == 0); munmap(b, len); return;
@@ -574,7 +574,33 @@ static void check_frostbite_bss(void) {
     fb_find(); assert(!fb.n);
     munmap(base, len);
 }
-int main(void) {
+// 3DECKER-NX: the same search over a whole real main of Mortal Kombat 1 1.0.0, by hand: t_fpslock --look <its text from address 0>. One place in all of it, the one in our notes; none with
+// any of the words it rests on changed; two with the code there twice
+static void look_real(const char *path) {
+    size_t len = 0xb000000; uint8_t *b = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(b != MAP_FAILED);
+    FILE *f = fopen(path, "rb"); assert(f); size_t got = fread(b, 1, len, f); fclose(f); assert(got > 0x5b510d0);
+    g_mod[0].base = base = b; g_mod[0].text_end = 0x5b510d0; g_mod[0].size = len; lock_t m, o; uint64_t ands = 0;
+    for (size_t i = 0; i < 0x5b510d0 / 4; i++) ands += (((uint32_t *)b)[i] & 0xFFFFFC00u) == 0x121F1800u;
+    struct timespec t0, t1; clock_gettime(CLOCK_MONOTONIC, &t0); int n = nrs_look(&g_mod[0], &m, &o); clock_gettime(CLOCK_MONOTONIC, &t1);
+    printf("the whole main: %d place(s) of %llu with the mask, mode main+%#x, online [main+%#llx]+%#x, %.0f ms\n", n, (unsigned long long)ands, n ? m.field : 0, n ? (unsigned long long)o.ptr_off : 0, n ? o.field : 0,
+           (t1.tv_sec - t0.tv_sec) * 1e3 + (t1.tv_nsec - t0.tv_nsec) / 1e6);
+    assert(n == 1 && m.field == 0x9aec2cc && o.ptr_off == 0x9af7078 && o.field == 0xa20);
+    uint32_t *w = (uint32_t *)b; const uint32_t a = m.scale / 4; int refused = 0;   // the "and"
+    static const struct { int at; uint32_t flip; const char *what; } k[] = {{-13, 1 << 10, "the mode's byte"}, {-10, 1 << 10, "the free request"}, {-9, 1 << 10, "its mask"}, {-6, 1 << 10, "the 30 request"}, {-5, 1 << 10, "its mask"},
+        {-3, 1 << 5, "the 3"}, {-2, 1 << 13, "1.0"}, {-1, 1 << 13, "2.0"}, {1, 1 << 10, "the 2 it is compared with"}};
+    for (size_t i = 0; i < sizeof k / sizeof *k; i++) { lock_t x, y; w[a + k[i].at] ^= k[i].flip; int r = nrs_look(&g_mod[0], &x, &y); w[a + k[i].at] ^= k[i].flip; printf("  %s changed: %d\n", k[i].what, r); assert(r == 0); refused++; }
+    int bl = -1; for (int i = 1; i < LOOK_AHEAD; i++) if ((w[a + i] & 0xFC000000u) == 0x94000000u && (w[a + i - 1] & 0xFFC00000u) == 0xB9000000u) { bl = i; break; }
+    assert(bl > 0); uint32_t *h = &w[a + bl + ((int32_t)(w[a + bl] << 6) >> 6)]; for (int q = 0; q < 11 && (h[0] & 0xFFFFFFE0u) != (0x39400000u | (uint32_t)o.field << 10); q++) h++;
+    { lock_t x, y; uint32_t was = h[0], cnt = w[a + bl - 2]; h[0] ^= 1 << 10; assert(nrs_look(&g_mod[0], &x, &y) == 0); h[0] = was;
+        w[a + bl - 2] ^= 1 << 10; assert(nrs_look(&g_mod[0], &x, &y) == 0); w[a + bl - 2] = cnt; refused += 2; }
+    const uint32_t d = 0x1000000 / 4;   // the same code again 16 MiB on, its pages and its call put right
+    for (int i = -LOOK_BACK; i < LOOK_AHEAD; i++) { uint32_t v = w[a + i]; if ((v & 0x9F000000u) == 0x90000000u) { uint32_t im = (((v >> 5) & 0x7ffff) << 2 | ((v >> 29) & 3)) - 0x1000; v = (v & 0x9F00001Fu) | (im & 3) << 29 | ((im >> 2) & 0x7ffff) << 5; }
+        if ((v & 0xFC000000u) == 0x94000000u) v = 0x94000000u | ((v - d) & 0x3FFFFFFu); w[a + d + i] = v; }
+    lock_t x, y; n = nrs_look(&g_mod[0], &x, &y); printf("refused %d changed copies; the code twice: %d\n", refused, n); assert(n == 2);
+}
+
+int main(int argc, char **argv) {
+    if (argc > 2 && !strcmp(argv[1], "--look")) { look_real(argv[2]); return 0; }
     { pid_t bss = fork(); assert(bss >= 0); if (!bss) { check_frostbite_bss(); _exit(0); }
       int st; assert(waitpid(bss, &st, 0) == bss && WIFEXITED(st) && WEXITSTATUS(st) == 0); }
     // These synthetic games use their own interval unless the case requests display pacing. A display-paced build
