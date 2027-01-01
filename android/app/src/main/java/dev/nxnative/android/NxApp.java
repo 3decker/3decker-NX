@@ -24,6 +24,7 @@ public final class NxApp extends Application {
         S2.init(this);   // 3DECKER-NX: the Switch 2 side's own setup (Asterwake's NxApp), when this APK has it
         dev.peanuts.ui.AppScreens.install(this);   // PEANUTS: the app's pages in other processes keep the second display's page (dev.peanuts.ui.AppScreens)
         dev.peanuts.build.Kits.attach(this);   // PEANUTS: build kits: every process reads a fix release's game index (Kits.index), the packer's version check too
+        dev.peanuts.Catalog.attach(this);   // 3DECKER-NX: where the last good list of companions is kept, for when there is no internet
         dev.peanuts.ui.SystemBars.install(this);
         AllGamesPlay.install(this);   // 3DECKER-NX: the emulators' screens count a game's play time for the All consoles page
         EmuMenus.install(this);   // 3DECKER-NX: Report this game in the GameCube/Wii and 3DS emulators' pause menus (their processes only)

@@ -264,7 +264,7 @@ class CtlTest(unittest.TestCase):
         self.assertEqual(self.request('cmd=companion', 'do=remove', f, 'title_id=' + TITLE, 'confirm=true'), 'bad bad_args')
         self.assertEqual(self.request('cmd=companion', 'do=install', f, 'title_id=12'), 'bad bad_args')
         cmd = (CTL / 'CompanionCmd.java').read_text(encoding='utf-8')
-        self.assertIn('CompanionImport.install(c, f, f.getName(), id, confirm, null)', cmd)   # the screen's own install, not a second one
+        self.assertIn('CompanionImport.install(c, f, f.getName(), id, confirm, confirm, confirm, null)', cmd)   # the screen's own install, not a second one
         self.assertIn('new Request.Bad("no_file"', cmd)
         self.assertIn('new Request.Bad("needs_confirm", e.getMessage() + " Add -e confirm true to install it anyway.")', cmd)
         doc = (REPO / 'peanuts-docs/development/CONTROL.md').read_text(encoding='utf-8')

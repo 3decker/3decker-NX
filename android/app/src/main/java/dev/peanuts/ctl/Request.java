@@ -166,7 +166,8 @@ public final class Request {
                 String a = action();
                 if (str("path") != null && !a.equals("install")) throw new Bad("bad_args", "path is for do=install only: a companion from a file on the device");
                 titleId(!a.equals("list") && str("path") == null);   // a file names its game; title_id with it must be that game
-                if (str("path") != null) flag("confirm");   // an older version than the installed one wants confirm (CompanionCmd: needs_confirm)
+                if (str("package") != null && (str("path") != null || !a.equals("install"))) throw new Bad("bad_args", "package is for do=install from the catalog only: one of a game's two companions");
+                flag("confirm");   // an older version than the installed one wants confirm (CompanionCmd: needs_confirm)
                 if (a.equals("remove") && !on("confirm")) throw new Bad("needs_confirm", "companion remove deletes the game's companion package: add -e confirm true");
                 break;
             }

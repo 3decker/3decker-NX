@@ -16,8 +16,9 @@ It needs:
 
 - a built game: the companion is installed next to the game's build. Before the first build the app says "Build the
   game first. Its companion is installed next to the build."
-- a game update the companion supports: a companion module lists the game builds it was made for. With another
-  update the app warns that it "may fail to load".
+- a game update the companion supports: a companion module lists the game builds it was made for. Its row says
+  "For game version" and the version, with yours when it is another. With a game version it was not made for, the app
+  asks before it installs it ([more](#what-if-a-companion-is-for-another-game-version)).
 - a place to show it: on a device with a second screen of its own, such as the AYN Thor, that screen. On a device
   with one screen, beside the game while a controller is connected, or over the game from the in-game menu
   ([how](#can-i-use-a-companion-on-a-phone-with-one-screen)). A TV or monitor can show it too
@@ -34,7 +35,23 @@ companion or "No dual-screen companion for this game yet", then **For games you 
 column of the [supported games](../../../README.md#supported-games) table says which games are in the catalog.
 
 The catalog is read from the internet each time you open the page (**Refresh** reads it again), so it can change
-without an app update.
+without an app update. Without the internet the page shows the last list it read, with its date. Test versions are not
+in it.
+
+### Can a game have two companions?
+
+Yes, by different authors. The Legend of Zelda: Tears of the Kingdom has two: its first companion and the **Purah Pad**.
+Each has its own row, its own versions and its own updates, and a game shows one at a time. **Install** or **Use** on the
+other one asks **Change the companion?** first. The one that was in use stays on the device, and **Use** brings it back
+without a download. **Rebuild** updates the one in use and never changes one for the other.
+
+### What if a companion is for another game version?
+
+The row says both versions, such as "For game version 2.0.76, yours is 1.0.0". The words come from the companion's
+release notes, which can leave a version out, so the app also checks the companion's own list after the download and
+before it goes in. When your version is not in it, the app says **Not for your game version** and leaves everything as it
+was. **Install anyway** puts it in: its pages may stay empty, and the game and its saves work the same. A build and
+**Update all** never install such a companion by themselves.
 
 ### What can I do on a companion's pages?
 
@@ -115,7 +132,10 @@ See the version:
   or "update" and the version "available", with "unverified" for one from a file.
 - The game's sheet: the companion row says the version installed and the one available.
 
-Update: tap **Update** in Settings › Screens › **Dual-screen companions** or on the game's page under **Companion**.
+Update all of them: when some are behind, Settings › Screens › **Dual-screen companions** shows **Updates** with their
+number at the top, and **Update all**.
+
+Update one: tap **Update** in Settings › Screens › **Dual-screen companions** or on the game's page under **Companion**.
 **Rebuild** updates it too: it "makes again what no longer fits this app version, and updates the dual-screen
 companion" ([building](building.md)).
 

@@ -7234,3 +7234,21 @@ Remove {} data?	ลบข้อมูลของ {} ไหม
 Choose a cover	เลือกภาพปก
 Use the usual cover	ใช้ภาพปกเดิม
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	เกม Switch 2: โฟลเดอร์เหล่านี้ใช้สำหรับเกม Switch 1 เปิดส่วน Switch 2 แตะ + แล้วเลือกไฟล์นี้ที่นั่น
+For game version {}, yours is {}	สำหรับเกมเวอร์ชัน {} ของคุณคือ {}
+For game version {}	สำหรับเกมเวอร์ชัน {}
+This companion is made for game version {}. Yours is {}.	จอคู่หูนี้ทำมาสำหรับเกมเวอร์ชัน {} ของคุณคือ {}
+This companion is not made for your version of the game.	จอคู่หูนี้ไม่ได้ทำมาสำหรับเวอร์ชันเกมของคุณ
+Not for your game version	ไม่ใช่สำหรับเวอร์ชันเกมของคุณ
+Its pages may stay empty. The game and its saves work the same.	หน้าของมันอาจว่างเปล่า เกมและเซฟยังทำงานเหมือนเดิม
+Change the companion?	เปลี่ยนจอคู่หูไหม
+A game shows one companion at a time. {} takes the place of {}, which stays on this device so you can change back.	เกมแสดงจอคู่หูได้ครั้งละหนึ่งแบบ {} จะมาแทน {} ซึ่งยังอยู่บนเครื่องนี้ คุณจึงเปลี่ยนกลับได้
+On this device, not in use: version {}	อยู่บนเครื่องนี้ ไม่ได้ใช้: เวอร์ชัน {}
+The internet list could not be read. This is the one saved on {}.	อ่านรายการจากอินเทอร์เน็ตไม่ได้ นี่คือรายการที่บันทึกไว้เมื่อ {}
+Updating {}, {} of {}	กำลังอัปเดต {} {} จาก {}
+Companions updated: {}.	จอคู่หูที่อัปเดตแล้ว: {}
+Left as they are, because the new one is for another game version: {}.	ปล่อยไว้เหมือนเดิม เพราะตัวใหม่สำหรับเกมเวอร์ชันอื่น: {}
+Not updated:	ไม่ได้อัปเดต:
+Update all	อัปเดตทั้งหมด
+Updates: {}	อัปเดต: {}
+For the companions you have installed.	สำหรับจอคู่หูที่คุณติดตั้งไว้
+The companion is for another game version, so it was not installed	จอคู่หูนี้สำหรับเกมเวอร์ชันอื่น จึงไม่ได้ติดตั้ง

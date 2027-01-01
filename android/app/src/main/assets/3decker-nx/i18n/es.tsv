@@ -6992,3 +6992,21 @@ Remove {} data?	¿Quitar los datos de {}?
 Choose a cover	Elegir portada
 Use the usual cover	Usar la portada de siempre
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Un juego de Switch 2: estas carpetas son para juegos de Switch 1. Abre la sección de Switch 2, toca + y elige ahí este archivo.
+For game version {}, yours is {}	Para la versión {} del juego, la tuya es la {}
+For game version {}	Para la versión {} del juego
+This companion is made for game version {}. Yours is {}.	Este acompañante es para la versión {} del juego. La tuya es la {}.
+This companion is not made for your version of the game.	Este acompañante no es para tu versión del juego.
+Not for your game version	No es para tu versión del juego
+Its pages may stay empty. The game and its saves work the same.	Sus páginas pueden quedar vacías. El juego y tus partidas funcionan igual.
+Change the companion?	¿Cambiar el acompañante?
+A game shows one companion at a time. {} takes the place of {}, which stays on this device so you can change back.	Un juego muestra un solo acompañante a la vez. {} toma el lugar de {}, que se queda en este equipo para que puedas volver a él.
+On this device, not in use: version {}	En este equipo, sin usar: versión {}
+The internet list could not be read. This is the one saved on {}.	No se pudo leer la lista de internet. Esta es la guardada el {}.
+Updating {}, {} of {}	Actualizando {}, {} de {}
+Companions updated: {}.	Acompañantes actualizados: {}.
+Left as they are, because the new one is for another game version: {}.	Quedaron como estaban, porque el nuevo es para otra versión del juego: {}.
+Not updated:	Sin actualizar:
+Update all	Actualizar todos
+Updates: {}	Actualizaciones: {}
+For the companions you have installed.	De los acompañantes que tienes instalados.
+The companion is for another game version, so it was not installed	El acompañante es para otra versión del juego, así que no se instaló

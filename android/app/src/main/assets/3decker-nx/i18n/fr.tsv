@@ -7234,3 +7234,21 @@ Remove {} data?	Supprimer les données de {} ?
 Choose a cover	Choisir une jaquette
 Use the usual cover	Reprendre la jaquette habituelle
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Un jeu Switch 2 : ces dossiers sont pour les jeux Switch 1. Ouvrez la section Switch 2, touchez + et choisissez-y ce fichier.
+For game version {}, yours is {}	Pour la version {} du jeu, la vôtre est la {}
+For game version {}	Pour la version {} du jeu
+This companion is made for game version {}. Yours is {}.	Ce compagnon est fait pour la version {} du jeu. La vôtre est la {}.
+This companion is not made for your version of the game.	Ce compagnon n'est pas fait pour votre version du jeu.
+Not for your game version	Pas pour votre version du jeu
+Its pages may stay empty. The game and its saves work the same.	Ses pages peuvent rester vides. Le jeu et vos sauvegardes fonctionnent comme avant.
+Change the companion?	Changer de compagnon ?
+A game shows one companion at a time. {} takes the place of {}, which stays on this device so you can change back.	Un jeu montre un seul compagnon à la fois. {} prend la place de {}, qui reste sur cet appareil pour que vous puissiez y revenir.
+On this device, not in use: version {}	Sur cet appareil, non utilisé : version {}
+The internet list could not be read. This is the one saved on {}.	La liste sur Internet n'a pas pu être lue. Voici celle enregistrée le {}.
+Updating {}, {} of {}	Mise à jour de {}, {} sur {}
+Companions updated: {}.	Compagnons mis à jour : {}.
+Left as they are, because the new one is for another game version: {}.	Laissés tels quels, car le nouveau est pour une autre version du jeu : {}.
+Not updated:	Non mis à jour :
+Update all	Tout mettre à jour
+Updates: {}	Mises à jour : {}
+For the companions you have installed.	Pour les compagnons que vous avez installés.
+The companion is for another game version, so it was not installed	Le compagnon est pour une autre version du jeu, il n'a donc pas été installé

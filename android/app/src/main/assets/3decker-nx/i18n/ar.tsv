@@ -7231,3 +7231,21 @@ Remove {} data?	إزالة بيانات {}؟
 Choose a cover	اختيار غلاف
 Use the usual cover	استخدام الغلاف المعتاد
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	لعبة Switch 2: هذه المجلدات لألعاب Switch 1. افتح قسم Switch 2 واضغط + واختر هذا الملف هناك.
+For game version {}, yours is {}	لإصدار اللعبة {}، وإصدارك هو {}
+For game version {}	لإصدار اللعبة {}
+This companion is made for game version {}. Yours is {}.	هذه الشاشة المرافقة مخصصة لإصدار اللعبة {}. إصدارك هو {}.
+This companion is not made for your version of the game.	هذه الشاشة المرافقة ليست مخصصة لإصدار لعبتك.
+Not for your game version	ليست لإصدار لعبتك
+Its pages may stay empty. The game and its saves work the same.	قد تبقى صفحاتها فارغة. اللعبة وملفات الحفظ تعمل كما هي.
+Change the companion?	تغيير الشاشة المرافقة؟
+A game shows one companion at a time. {} takes the place of {}, which stays on this device so you can change back.	تعرض اللعبة شاشة مرافقة واحدة في كل مرة. {} تحل محل {}، التي تبقى على هذا الجهاز لتتمكن من الرجوع إليها.
+On this device, not in use: version {}	على هذا الجهاز، غير مستخدمة: الإصدار {}
+The internet list could not be read. This is the one saved on {}.	تعذرت قراءة القائمة من الإنترنت. هذه هي القائمة المحفوظة في {}.
+Updating {}, {} of {}	جارٍ تحديث {}، {} من {}
+Companions updated: {}.	الشاشات المرافقة المحدثة: {}.
+Left as they are, because the new one is for another game version: {}.	تُركت كما هي، لأن الجديدة لإصدار آخر من اللعبة: {}.
+Not updated:	لم يتم تحديثها:
+Update all	تحديث الكل
+Updates: {}	التحديثات: {}
+For the companions you have installed.	للشاشات المرافقة المثبتة لديك.
+The companion is for another game version, so it was not installed	الشاشة المرافقة لإصدار آخر من اللعبة، لذلك لم تُثبت

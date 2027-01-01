@@ -25,7 +25,7 @@ import java.util.Map;
  */
 public final class CompanionVersions {
     private final Activity act;
-    private final String titleId;
+    private final String titleId, line;   // line: one of a game's two companions (its package name), null for the one in use
     private final Runnable onClose;
     private final Handler main = new Handler(Looper.getMainLooper());
     private AlertDialog dialog;
@@ -37,6 +37,8 @@ public final class CompanionVersions {
     private String gameName;
     private File root;
     private String packageName;
+    private CompanionGame game;
+    private String otherInUse, lineName;   // 3DECKER-NX: the game's other companion when that is the one in use (its name in words), and this one's
     private String knownBuildId;   // PN_BUILD_ID for this title, when the game's env has set one; null when not known
     private List<CompanionPort.Item> versions = new ArrayList<>();
     private List<String> localVersions = new ArrayList<>();
@@ -47,13 +49,13 @@ public final class CompanionVersions {
     private String busyText = "";
     private long lastProgressRenderAt;   // throttles a download/verify's progress re-renders to ~4 Hz (found in review)
 
-    private CompanionVersions(Activity act, String titleId, Runnable onClose) { this.act = act; this.titleId = titleId; this.onClose = onClose; }
+    private CompanionVersions(Activity act, String titleId, String line, Runnable onClose) { this.act = act; this.titleId = titleId; this.line = line; this.onClose = onClose; }
 
     /** Opens the sheet for a title; onClose: called when the sheet is dismissed, so a caller with its own installed-state cache (CompanionSection's installedKnown,
      * CatalogActivity's render()) can invalidate it and redraw - a switch made in here otherwise leaves that caller showing a stale version until something
      * else happens to refresh it (found in review). */
-    public static void open(Activity act, String titleId, Runnable onClose) {
-        CompanionVersions s = new CompanionVersions(act, titleId, onClose);
+    public static void open(Activity act, String titleId, String line, Runnable onClose) {
+        CompanionVersions s = new CompanionVersions(act, titleId, line, onClose);
         s.show();
     }
 
@@ -75,7 +77,8 @@ public final class CompanionVersions {
 
     private void load() {
         new Thread(() -> {
-            String name = titleId; File r = null; String pkg = null; String buildId = null;
+            String name = titleId; File r = null; String pkg = null, other = null, label = null;
+            CompanionGame g = CompanionGame.of(act, titleId);
             List<CompanionPort.Item> v = new ArrayList<>();
             List<String> lv = new ArrayList<>();
             String active = null; boolean verified = false; String err = null;
@@ -88,15 +91,20 @@ public final class CompanionVersions {
                 for (LibraryScanner.Title t : titles) {
                     if (t.titleId.equalsIgnoreCase(titleId)) { name = t.name.isEmpty() ? titleId : t.name; r = t.companionRoot(); break; }
                 }
-                buildId = runningBuildId(titleId);
                 String[] errOut = new String[1];
                 Map<String, List<CompanionPort.Item>> all = CompanionPort.fetchVersions(errOut);
                 err = errOut[0];   // Found in review: surfaced, not swallowed into a misleading empty "No companion" state
                 v = CompanionPort.forTitle(all, titleId);
                 if (!v.isEmpty()) {
-                    pkg = v.get(0).packageName;
-                    // Should-fix: a release under a different package name for the same title (e.g. the legacy <TITLEID>.dsmod.zip naming) would otherwise
-                    // create a second active folder and the host would load one of the two at random; keep only the current package name's releases.
+                    // 3DECKER-NX: a game's companions are lines of their own (CompanionLines): this sheet is one line's history, and putting a version of it in place
+                    // files the other companion away (Installer.activate), so the host never finds two
+                    List<String> names = dev.peanuts.CompanionLines.names(v);
+                    dev.peanuts.Installer.settle(r, titleId, names, act);
+                    String used = dev.peanuts.Installer.inUse(r, names);
+                    pkg = line != null && names.contains(line) ? line : used != null ? used : names.get(0);
+                    label = dev.peanuts.CompanionLines.label(pkg, names.get(0));
+                    if (used != null && !used.equals(pkg)) other = dev.peanuts.CompanionLines.label(used, names.get(0));
+                    if (names.size() > 1) name = name + ", " + label;
                     String fpkg = pkg;
                     List<CompanionPort.Item> filtered = new ArrayList<>();
                     for (CompanionPort.Item it : v) if (it.packageName.equals(fpkg)) filtered.add(it);
@@ -110,29 +118,15 @@ public final class CompanionVersions {
                     verified = active != null && CompanionPort.installedVerified(r, pkg);
                 }
             } catch (RuntimeException e) { if (err == null) err = e.getMessage() == null ? e.toString() : e.getMessage(); }
-            final String fname = name; final File fr = r; final String fpkg2 = pkg; final String fbuild = buildId; final List<CompanionPort.Item> fv = v; final List<String> flv = lv;
+            final String fname = name; final File fr = r; final String fpkg2 = pkg; final String fother = other, flabel = label; final List<CompanionPort.Item> fv = v; final List<String> flv = lv;
             final String factive = active; final boolean fverified = verified; final String ferr = err;
             main.post(() -> {
-                gameName = fname; root = fr; packageName = fpkg2; knownBuildId = fbuild; versions = fv; localVersions = flv; activeVersion = factive; activeVerified = fverified; loadError = ferr;
+                gameName = fname; root = fr; packageName = fpkg2; game = g; knownBuildId = g.build; otherInUse = fother; lineName = flabel; versions = fv; localVersions = flv; activeVersion = factive; activeVerified = fverified; loadError = ferr;
                 loading = false;
                 if (dialog != null) Sheet.title(dialog, PUi.joined("Versions", gameName));
                 render();
             });
         }, "peanuts-companion-versions").start();
-    }
-
-    /** PN_BUILD_ID set for this title (dev.peanuts.build.GameEnv.ensureBuildId writes it into the game's env; dev.nxnative.android.Prefs.gameEnv holds the
-     * text), or null when none is set yet (the game has never been built, or the line was never written). */
-    private String runningBuildId(String titleId) {
-        try {
-            String env = dev.nxnative.android.Prefs.gameEnv(act, titleId);
-            if (env == null) return null;
-            for (String line : env.split("\n")) {
-                String l = line.trim();
-                if (l.startsWith("PN_BUILD_ID=")) { String id = l.substring("PN_BUILD_ID=".length()).trim(); return id.isEmpty() ? null : id; }
-            }
-        } catch (Throwable ignored) {}
-        return null;
     }
 
     /** Re-reads only the installed/local state after an install/switch/forget finishes - never on a progress tick (the same fix as the settings section's cache) */
@@ -177,6 +171,8 @@ public final class CompanionVersions {
         String summary = CompanionNotes.summary(item.notes);
         PUi.Setting s = new PUi.Setting(act, "", item.version, v -> showVersion(item));
         Icons.tile((android.widget.TextView) s.view.getChildAt(0), "companion");
+        String forGame = game == null ? null : game.line(act, item.notes);
+        if (forGame != null) line = line + "\n" + forGame + ".";
         s.value(summary.isEmpty() ? line : line + "\n" + summary);
         if (!isActive) {
             PUi.Kind kind = !isLocal ? PUi.Kind.PRIMARY : PUi.Kind.TONAL;
@@ -245,31 +241,40 @@ public final class CompanionVersions {
 
     private void install(CompanionPort.Item item, boolean isLocal) {
         if (busy) return;
+        if (otherInUse != null) { CompanionGame.askChange(act, otherInUse, lineName, () -> install(item, isLocal, false), null); return; }
+        install(item, isLocal, false);
+    }
+
+    private void install(CompanionPort.Item item, boolean isLocal, boolean anyway) {
+        if (busy) return;
         busy = true; busyText = isLocal ? "Switching to " + item.version + "…" : "Downloading " + item.version + "…";
         lastProgressRenderAt = 0;
         render();
         new Thread(() -> {
-            String err = null; String warning = null;
+            String err = null; String warning = null; boolean otherVersion = false;
             try {
                 // ctx = act (found in review): refuses with "close the game first" if this app's own ":game" process is alive -
                 // swapping the active folder out from under a host that has it open breaks anything it loads lazily by path afterwards.
-                if (isLocal) warning = CompanionPort.activateLocalVersion(root, packageName, item.version, knownBuildId, act);
+                if (isLocal) warning = CompanionPort.activateLocalVersion(root, packageName, item.version, knownBuildId, anyway, act);
                 else warning = CompanionPort.install(item, root, act.getCacheDir(), (what, done, total) -> {
                     long now = System.currentTimeMillis();
                     boolean last = total > 0 && done >= total;
                     if (!last && now - lastProgressRenderAt < 250) return;   // Found in review: throttle to ~4 Hz, not every single chunk
                     lastProgressRenderAt = now;
                     main.post(() -> { busyText = (what.equals("download") ? "Downloading " : what.equals("verify") ? "Verifying " : "Installing ") + item.version + (total > 0 ? " " + (done * 100 / total) + " %" : "") + "…"; render(); });
-                }, knownBuildId, act);
+                }, knownBuildId, anyway, act);
+            } catch (dev.peanuts.Installer.OtherGameVersion e) { otherVersion = true;
             } catch (IOException | RuntimeException e) { err = e.getMessage() == null ? e.toString() : e.getMessage(); }
-            final String ferr = err; final String fwarning = warning;
+            final String ferr = err; final String fwarning = warning; final boolean fother = otherVersion;
             main.post(() -> {
                 if (act.isFinishing() || act.isDestroyed()) { busy = false; return; }   // the screen closed during the work: no dialog on a gone window
                 busy = false;
                 refreshLocalState();
+                if (fother) { render(); game.askOtherVersion(act, item.notes, () -> install(item, isLocal, true), null); return; }
+                if (ferr == null) otherInUse = null;
                 Haptics.play(act.getWindow().getDecorView(), ferr != null ? Haptics.Word.REJECT : Haptics.Word.CLICK);   // the install or switch ended: refused, or done
                 if (ferr != null) Toasts.makeText(act, "Failed: " + ferr, Toast.LENGTH_LONG).show();
-                else if (fwarning != null) new Sheet(act).setTitle(item.version + " is active").setMessage(fwarning).setPositiveButton("OK", null).show();
+                else if (fwarning != null && !anyway) new Sheet(act).setTitle(item.version + " is active").setMessage(fwarning).setPositiveButton("OK", null).show();
                 else Toasts.makeText(act, item.version + " is active. It loads at the game's next start.", Toast.LENGTH_LONG).show();
                 render();
             });
