@@ -38,12 +38,14 @@
 
 // Slot layouts: which slots the host fills and which do nothing (up to 6; 0 ends the list); the others keep the guest's own functions (the enum UE5 ... UE4_20 is in ue_malloc_row.h)
 // name: the slot of the name getter, which the rewriter reports (UE_MALLOC_SLOT); size32: the size arguments and results are 32-bit (UE3); try_malloc / try_realloc 0: no such slot
+// UE4_20, UE 4.24 included: the 19th word is OnMallocInitialized in some builds (GCreateMalloc of FINAL FANTASY VII REMAKE INTERGRADE calls it: nxnative 9b9b8212), else the next vtable's
+// offset to top, 0, which nobody calls
 static const struct { int name, nslot, malloc_, try_malloc, realloc_, try_realloc, free_, quantize, get_size, nothing[6]; bool size32; } k_lay[] = {
     [UE5] = { 22, 26, 6, 7, 8, 9, 10, 11, 12, { 13, 14, 15, 19 } },      // Trim, the TLS cache setup and teardown, DumpAllocatorStats
     [UE4_27] = { 19, 21, 3, 4, 5, 6, 7, 8, 9, { 10, 11, 12, 16 } },
     [UE5_6] = { 26, 32, 6, 7, 8, 9, 10, 13, 14, { 15, 16, 17, 18, 19, 23 } },   // Trim, the four TLS cache calls, DumpAllocatorStats
     [UE3] = { -1, 25, 4, 0, 5, 0, 6, 3, 20, { 13, 21, 22 }, true },   // the TLS cache flush and setup, Trim
-    [UE4_20] = { 17, 18, 3, 0, 4, 0, 5, 6, 7, { 8, 9, 10, 14 } },   // PEANUTS(upstream-candidate): Trim, the two TLS cache calls, DumpAllocatorStats; no TryMalloc / TryRealloc
+    [UE4_20] = { 17, 19, 3, 0, 4, 0, 5, 6, 7, { 8, 9, 10, 14 } },   // PEANUTS(upstream-candidate): Trim, the two TLS cache calls, DumpAllocatorStats; no TryMalloc / TryRealloc
 };
 _Static_assert(sizeof k_lay / sizeof k_lay[0] == UE_NLAYOUT, "ue_malloc_row.h names every slot layout");   // PEANUTS
 enum { NSLOT = 32 };
