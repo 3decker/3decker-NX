@@ -300,10 +300,10 @@ static void *sdk_sym(const char *name) {
     return NULL;
 }
 
-// What a Commit leaves beside the save: where two folders can be exchanged, .new holds the version it took out, whole (a = its text), for the next Commit; with DM_SAVE_DELTA=0, nothing
-// A test folder that cannot exchange two folders, or with less than SPARE_ROOM free, keeps none either: said in a [!] line (main), and .new must then be gone as with DM_SAVE_DELTA=0
+// What a Commit leaves beside the save: where two folders can be exchanged, .new holds the version it took out, whole (a = its text), for the next Commit, with DM_SAVE_DELTA=1; without it, nothing
+// A test folder that cannot exchange two folders, or with less than SPARE_ROOM free, keeps none either: said in a [!] line (main), and .new must then be gone as without DM_SAVE_DELTA
 static int no_spare_here;
-static int spare_on(void) { const char *e = getenv("DM_SAVE_DELTA"); return !no_spare_here && (!e || !*e || atoi(e)); }
+static int spare_on(void) { const char *e = getenv("DM_SAVE_DELTA"); return !no_spare_here && e && atoi(e); }
 static int spare_is(const char *save, const char *text) {
     char n[1200], a[1300]; snprintf(n, sizeof n, "%s.new", save); snprintf(a, sizeof a, "%s/a", n);
     return spare_on() ? g_mnt[0].spare > 0 && same(a, text) : g_mnt[0].spare <= 0 && access(n, F_OK) != 0;
@@ -471,7 +471,7 @@ int main(void) {
     snprintf(p, sizeof p, "%s/a", save); CHECK(same(p, "old"), "before Commit the committed directory is still old");
     CHECK(h_fs_Commit("save") == RES_OK, "Commit");
     CHECK(same(p, "new"), "after Commit the committed directory is new");
-    CHECK(spare_is(save, "old"), "the swapped-out old version is kept whole in .new for the next Commit (DM_SAVE_DELTA=0: no .new left)");
+    CHECK(spare_is(save, "old"), "no .new left (DM_SAVE_DELTA=1: it keeps the swapped-out old version whole for the next Commit)");
 
     printf("④ DM_TEST_FS_FAIL=write:5:28\n");
     CHECK(write_save("save:/b", "4") == RES_PATH_NOT_FOUND, "(b does not exist: open fails, not counted as a write)");
@@ -612,7 +612,7 @@ int main(void) {
         // at a commit: the same leftover appears while the save is mounted
         mkdir(neu, 0755); mkdir(sub, 0755); put(f, "foreign"); chmod(sub, 0555);
         CHECK(write_save("save:/a", "again") == RES_OK && h_fs_Commit("save") == RES_OK && same(p, "again"), "a commit that finds one goes through (a = again)");
-        CHECK(spare_is(save, "after") && access(sub, F_OK) != 0, "and .new holds the version before it and nothing of the leftover (DM_SAVE_DELTA=0: no .new left)");
+        CHECK(spare_is(save, "after") && access(sub, F_OK) != 0, "and no .new left (DM_SAVE_DELTA=1: it holds the version before it and nothing of the leftover)");
         snprintf(cmd2, sizeof cmd2, "chmod -R u+w '%s'.new.stale-* 2>/dev/null; ls -d '%s'.new.stale-* >/dev/null 2>&1", save, save);
         CHECK(system(cmd2) == 0, "the leftovers are kept beside the save as .new.stale-<n>");
     }

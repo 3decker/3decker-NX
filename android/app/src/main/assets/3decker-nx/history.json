@@ -7544,24 +7544,6 @@
    }
   },
   {
-   "id": "2.1.5-guardado-mas-rapido-switch-2",
-   "version": "2.1.5",
-   "date": "-",
-   "games": [
-    "*switch2"
-   ],
-   "kind": "rendimiento",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Guardar en los juegos de Switch 2 escribe solo lo que cambió, no la partida entera, desde el segundo guardado de cada sesión: la espera debería ser menor en partidas grandes. El formato es el mismo y un corte a medias no la daña. No lo hemos probado en un teléfono.",
-    "pt": "Salvar nos jogos de Switch 2 escreve só o que mudou, não o save inteiro, a partir do segundo salvamento de cada sessão: a espera deve ser menor em saves grandes. O formato é o mesmo e uma interrupção no meio não o danifica. Ainda não testamos em um celular.",
-    "en": "Saving in Switch 2 games writes only what changed, not the whole save, from the second save of each session on: the wait should be shorter with large ones. The format is the same and a stop half way does not damage it. Not tested on a phone yet."
-   }
-  },
-  {
    "id": "2.1.5-gamecube-wii-numero-invalido",
    "version": "2.1.5",
    "date": "-",
