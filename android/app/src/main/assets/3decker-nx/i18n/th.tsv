@@ -7128,3 +7128,11 @@ Drawn larger where the game allows it, with smoother edges and clearer ground an
 Drawn smaller where the game allows it, with a softer picture: less work for the graphics chip, so it can run faster and cooler.	วาดภาพเล็กลงเมื่อเกมรองรับ ภาพจะนุ่มลง ชิปกราฟิกทำงานน้อยลง จึงอาจเร็วขึ้นและร้อนน้อยลง
 Smoother edges, and clearer ground and walls further away where the game allows it. Small letters get a little softer. Uses a little more of the graphics chip.	ขอบเรียบขึ้น และพื้นกับผนังที่อยู่ไกลดูชัดขึ้นเมื่อเกมรองรับ ตัวอักษรเล็กจะนุ่มลงเล็กน้อย ใช้ชิปกราฟิกเพิ่มเล็กน้อย
 Most of it changes now. The ground and walls further away change the next time you open the game.	ส่วนใหญ่เปลี่ยนทันที พื้นและผนังที่อยู่ไกลจะเปลี่ยนเมื่อเปิดเกมครั้งถัดไป
+Text in the menus	ข้อความในเมนู
+Draws the game's letters, which the processor writes into memory the app took for the GPU's. Without it, menus and numbers have no text. Restart the game to apply.	วาดตัวอักษรของเกม ซึ่งโปรเซสเซอร์เขียนลงในหน่วยความจำที่แอปคิดว่าเป็นของชิปกราฟิก หากไม่เปิด เมนูและตัวเลขจะไม่มีข้อความ รีสตาร์ตเกมเพื่อให้มีผล
+Fix for the frozen picture	แก้ภาพค้าง
+For a picture that stops for good while the sound goes on: when two parts of the game wait for each other, one is let through. Untested. Restart the game to apply.	สำหรับภาพที่หยุดนิ่งถาวรขณะที่เสียงยังเล่นอยู่: เมื่อสองส่วนของเกมรอกันและกัน จะปล่อยส่วนหนึ่งผ่านไป ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+Scene fix	แก้ฉาก
+Lets the game mark which walls, floors and objects are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	ให้เกมทำเครื่องหมายว่าผนัง พื้น และวัตถุใดอยู่ในสายตา เหมือนบน Switch ยังไม่ได้ทดสอบ ปิดหากภาพกะพริบหรือเกมหยุด
+Fix for the black picture	แก้ภาพดำ
+Gives the game's graphics all the data they read, so that the picture does not go black for a moment while the battery gauge stays. Untested. Turn it off if the picture looks wrong.	ให้ข้อมูลทั้งหมดที่กราฟิกของเกมอ่าน เพื่อไม่ให้ภาพดำไปชั่วขณะขณะที่ตัวบอกแบตเตอรี่ยังอยู่ ยังไม่ได้ทดสอบ ปิดหากภาพดูผิดปกติ

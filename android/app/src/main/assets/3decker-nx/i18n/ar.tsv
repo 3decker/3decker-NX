@@ -7125,3 +7125,11 @@ Drawn larger where the game allows it, with smoother edges and clearer ground an
 Drawn smaller where the game allows it, with a softer picture: less work for the graphics chip, so it can run faster and cooler.	يُرسم بحجم أصغر حيث تسمح اللعبة بذلك، بصورة أنعم: عمل أقل لشريحة الرسوميات، لذا قد تكون أسرع وأقل حرارة.
 Smoother edges, and clearer ground and walls further away where the game allows it. Small letters get a little softer. Uses a little more of the graphics chip.	حواف أنعم، وأرض وجدران أوضح في البعيد حيث تسمح اللعبة بذلك. تصبح الحروف الصغيرة أنعم قليلًا. يستخدم شريحة الرسوميات أكثر قليلًا.
 Most of it changes now. The ground and walls further away change the next time you open the game.	يتغيّر معظمه الآن. تتغيّر الأرض والجدران البعيدة في المرة القادمة التي تفتح فيها اللعبة.
+Text in the menus	النص في القوائم
+Draws the game's letters, which the processor writes into memory the app took for the GPU's. Without it, menus and numbers have no text. Restart the game to apply.	يرسم حروف اللعبة التي يكتبها المعالج في ذاكرة ظنّها التطبيق خاصة بشريحة الرسومات. بدونه تظهر القوائم والأرقام بلا نص. أعد تشغيل اللعبة للتطبيق.
+Fix for the frozen picture	إصلاح الصورة المتجمدة
+For a picture that stops for good while the sound goes on: when two parts of the game wait for each other, one is let through. Untested. Restart the game to apply.	لصورة تتوقف نهائيًا بينما يستمر الصوت: عندما ينتظر جزءان من اللعبة أحدهما الآخر، يُسمح لأحدهما بالمرور. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Scene fix	إصلاح المشهد
+Lets the game mark which walls, floors and objects are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	يتيح للعبة تحديد الجدران والأرضيات والأشياء الظاهرة، كما على Switch. لم يُختبر. أوقفه إذا ومضت الصورة أو توقفت اللعبة.
+Fix for the black picture	إصلاح الصورة السوداء
+Gives the game's graphics all the data they read, so that the picture does not go black for a moment while the battery gauge stays. Untested. Turn it off if the picture looks wrong.	يعطي رسومات اللعبة كل البيانات التي تقرؤها، كي لا تسودّ الصورة للحظة بينما يبقى مؤشر البطارية. لم يُختبر. أوقفه إذا بدت الصورة خاطئة.
