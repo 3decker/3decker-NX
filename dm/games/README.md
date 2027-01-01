@@ -1209,6 +1209,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Until Then](010019C023004000/README.md) | `010019C023004000` | 1.0.9 | 19.3.9 | Godot 4, guest Vulkan; profile from nxnative, untested here | Vulkan |
 | [ROMANCE OF THE THREE KINGDOMS 8 REMAKE (Asia)](010019D01D736000/README.md) | `010019D01D736000` | 1.1.3 | 17.5.3 | Koei Tecmo's KTGL, NVN; profile from peanuts-kits, untested here | NVN |
 | [Pummel Party](01007BA01B9B2000/README.md) | `01007BA01B9B2000` | 1.14.1i | 16.2.4 | Unity 2021.3.30f1 IL2CPP; profile from peanuts-kits, untested here | NVN |
+| [NINJA GAIDEN 3: Razor's Edge](0100B250133B0000/README.md) | `0100B250133B0000` | 1.0.1 | 10.4.1 | Team Ninja's engine, NVN; profile from nxnative, untested here | NVN |
 
 ## Keys
 

@@ -1015,6 +1015,7 @@ Only run on a Mac (Switch 1):
 | Unavowed | `0100C18014DC0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.0 (v65536) |
 | The Talos Principle | `010092A00D43C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
 | Until Then | `010019C023004000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (32959294, by Mian Muhammad; MIT), not tested yet in this app and never run on Android; update 1.0.9 (v589824). After Start it prepares its effects for a minute or two before each scene. The Afterimages DLC does not open |
+| NINJA GAIDEN 3: Razor's Edge | `0100B250133B0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (3efb7c8a, by andyshaw2028; MIT), not tested yet in this app and never run on Android; base version 1.0.1 (v0) |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):
@@ -1550,7 +1551,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1119 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 22 higher than this table's, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1120 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 22 higher than this table's, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -2160,6 +2161,7 @@ This table has the 1119 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | NINJA GAIDEN Σ | `0100E2F014F46000` | 1.0.4 | No |  |
 | NINJA GAIDEN Σ2 | `0100696014F4A000` | 1.0.2 | No |  |
 | NINJA GAIDEN 3: Razor's Edge | `01002AF014F4C000` | 1.0.1 | No |  |
+| NINJA GAIDEN 3: Razor's Edge | `0100B250133B0000` | 1.0.1 | No |  |
 | NINJA GAIDEN: Ragebound | `0100781020710000` | 1.0.7 | No |  |
 | Nintendo 64 – Nintendo Switch Online | `0100C9A00ECE6000` | 4.2.0 | No |  |
 | Nintendo Entertainment System – Nintendo Classics | `0100D870045B6000` | 9.1.0 | No |  |

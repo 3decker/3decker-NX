@@ -1121,7 +1121,8 @@
     "010092A00D43C000",
     "010019C023004000",
     "010019D01D736000",
-    "01007BA01B9B2000"
+    "01007BA01B9B2000",
+    "0100B250133B0000"
   ],
   "games": [
     {
@@ -13731,6 +13732,26 @@
       "aka": [],
       "profile": "dm/games/01002AF014F4C000/game.tsv",
       "note": "dm/games/01002AF014F4C000/README.md"
+    },
+    {
+      "title_id": "0100B250133B0000",
+      "name": "NINJA GAIDEN 3: Razor's Edge",
+      "profile_name": "NINJA GAIDEN 3: Razor's Edge",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.1"
+        }
+      ],
+      "readme_update": "1.0.1",
+      "package": "v0",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100B250133B0000/game.tsv",
+      "note": "dm/games/0100B250133B0000/README.md"
     },
     {
       "title_id": "0100E2F014F46000",

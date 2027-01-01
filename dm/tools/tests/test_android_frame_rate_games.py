@@ -1369,6 +1369,7 @@ EXPECTED = {
     '010019C023004000': ('Until Then', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010019D01D736000': ('ROMANCE OF THE THREE KINGDOMS 8 REMAKE (Asia)', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01007BA01B9B2000': ('Pummel Party', 'limit', '-', 'own,60,45,40,30', 'own,90,60,45,40,30', 'own,120,90,60,45,40,30', '-', 'high'),
+    '0100B250133B0000': ("NINJA GAIDEN 3: Razor's Edge", 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

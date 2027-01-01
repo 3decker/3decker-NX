@@ -186,3 +186,6 @@ id	what	row	why
 010019C023004000	added	shader_note | Until Then has no NVN shaders (its SPIR-V shaders go through the Vulkan layer)	Prepare splits nothing for it
 010019C023004000	left	shader_note	the row below says what Prepare needs to know
 01007BA01B9B2000	left	shader_map.tsv	its author's list is over the kit's size limit and is not in it: Prepare takes the game's own
+0100B250133B0000	added	sys_resource | 0x0	as the other release of the game, whose programs are the same
+0100B250133B0000	added	depth_mode | zero	as the other release of the game, whose programs are the same
+0100B250133B0000	left	shader_map.tsv	its author's tables are empty: Prepare takes the game's own

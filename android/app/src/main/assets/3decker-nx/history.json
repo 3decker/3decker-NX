@@ -3506,6 +3506,10 @@
    "console": "Switch 1",
    "name": "Urban Myth Dissolution Center"
   },
+  "0100B250133B0000": {
+   "console": "Switch 1",
+   "name": "NINJA GAIDEN 3: Razor's Edge"
+  },
   "0100B28014132000": {
    "console": "Switch 1",
    "name": "Samurai Warriors 5"
@@ -5967,6 +5971,24 @@
    "reports": [
     1947
    ]
+  },
+  {
+   "id": "2.1.4-perfil-ninja-gaiden-3-razors-edge",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100B250133B0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.1, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.1, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.1, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
   },
   {
    "id": "2.1.4-perfil-metal-gear-solid-peace-walker-master-collection-version-japan",

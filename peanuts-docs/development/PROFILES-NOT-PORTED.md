@@ -494,3 +494,4 @@ Still out, with what each needs:
 - PAYDAY 2 (`0100274004052000`): a reader of its bundles, and 16 GiB of address space.
 - Plants vs. Zombies: Replanted (peanuts-kits #658) and Life is Strange 2 (#663): nothing in them that the profiles here lack.
 - STAR OCEAN THE SECOND STORY R (`0100C5601A2E2000`, two requests), KAMEN RIDER CLIMAX SCRAMBLE (`0100BDC00A664000`, 22), Winning Post 10 2026 (`01000AE025452000`) and Heaven Dust (`010059100D928000`): what exists for them has no licence.
+- Newer versions not taken: Absolum 1.2.1 (as above) and Kill la Kill - IF 1.20 (`0100A3F00C536000`, its repository has no licence).
