@@ -5749,28 +5749,6 @@
    "area": "juego"
   },
   {
-   "id": "2.1.8-mortal-kombat-1-129-escenario",
-   "version": "2.1.8",
-   "date": "-",
-   "games": [
-    "01006560184E6000"
-   ],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Versión 1.29.0: el mismo arreglo que ya tenía la 1.0.0 contra un cierre al cargar escenarios, cuando dos partes del juego se quedan con la misma pieza de memoria. Hay que preparar el juego otra vez, sea cual sea su versión. No lo hemos probado en un teléfono.",
-    "pt": "Versão 1.29.0: a mesma correção que a 1.0.0 já tinha contra um fechamento ao carregar cenários, quando duas partes do jogo ficam com o mesmo pedaço de memória. É preciso preparar o jogo de novo, seja qual for a versão. Ainda não testamos em um celular.",
-    "en": "Version 1.29.0: the same fix version 1.0.0 already had against a close while a stage loads, when two parts of the game end up with the same piece of memory. The game has to be prepared again, whatever its version. We have not tested it on a phone."
-   },
-   "area": "juego",
-   "reports": [
-    6671
-   ]
-  },
-  {
    "id": "2.1.8-memoria-texturas-mali",
    "version": "2.1.8",
    "date": "-",

@@ -238,7 +238,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Metroid Prime 4: Beyond](#metroid-prime-4-beyond) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Mighty Morphin Power Rangers: Rita's Rewind](#mighty-morphin-power-rangers-ritas-rewind) | 1 | 0 | 0 | 1 | 0 | `game` |
 | [Monster Hunter Rise](#monster-hunter-rise) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
-| [Mortal Kombat 1](#mortal-kombat-1) | 0 | 0 | 14 | 0 | 4 | `build` → `game`, `build` → `engine` |
+| [Mortal Kombat 1](#mortal-kombat-1) | 0 | 0 | 7 | 0 | 4 | `build` → `game`, `build` → `engine` |
 | [Mortal Kombat 11](#mortal-kombat-11) | 2 | 0 | 0 | 0 | 2 | `build` → `game`, `build` → `engine` ×2 |
 | [MY HERO ONE'S JUSTICE 2](#my-hero-ones-justice-2) | 0 | 0 | 0 | 0 | 0 | `build` → unreviewed |
 | [NARUTO SHIPPUDEN: Ultimate Ninja STORM TRILOGY](#naruto-shippuden-ultimate-ninja-storm-trilogy) | 0 | 8 | 0 | 0 | 0 | `build` → unreviewed |
@@ -1612,7 +1612,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`build` → `game`**, race, gap, judgement: uniform buffer pool: its lock is given back after a barrier. The game gives a spin lock back with a plain store and no barrier, which every Arm core may let other threads see too early; an update needs its addresses again
 - **`build` → `engine`**, frame rate, blocked: one build on hand, checked: main 08e8842919224d63 (1.0.0): fights at full speed at a cap of 30 on one phone (Adreno 750): NetherRealm's forced frame rate mode and online play bytes at fixed addresses (Mortal Kombat 1). The studio's own frame rate controller: the fight's step count reads the byte with a code shape a function fingerprint could find
 
-- **1.0.0 `main`** `08e88429…` ([patches.tsv:9](../../dm/games/01006560184E6000/patches.tsv#L9))
+- **1.0.0 `main`** `08e88429…` ([patches.tsv:8](../../dm/games/01006560184E6000/patches.tsv#L8))
   - stub `+0xf313c0`: uniform buffer pool lock given back after a barrier: take a buffer of this size from the pool
   - stub `+0xf31884`: uniform buffer pool lock given back after a barrier: the pool has none of this size
   - stub `+0x139b320`: uniform buffer pool lock given back after a barrier: NVNSynchronizeUniformBuffer: the buffers left unused are given up
@@ -1622,14 +1622,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - stub `+0x49b4824`: uniform buffer pool lock given back after a barrier: the pool has none (third copy)
   - profile [game.tsv:31](../../dm/games/01006560184E6000/game.tsv#L31): engine frame limit set to fps_target (profile fps_lock row): NetherRealm frame rate mode
   - profile [game.tsv:32](../../dm/games/01006560184E6000/game.tsv#L32): engine frame limit set to fps_target (profile fps_lock row): NetherRealm online play
-- **1.29.0 `main`** `6e3d5f5c…` ([patches.tsv:51](../../dm/games/01006560184E6000/patches.tsv#L51))
-  - stub `+0x1417604`: uniform buffer pool lock given back after a barrier: take a buffer of this size from the pool
-  - stub `+0x1417b08`: uniform buffer pool lock given back after a barrier: the pool has none of this size
-  - stub `+0x1872d48`: uniform buffer pool lock given back after a barrier: NVNSynchronizeUniformBuffer: the buffers left unused are given up
-  - stub `+0x1ed9e80`: uniform buffer pool lock given back after a barrier: a deleted buffer goes back to the pool, or is freed
-  - stub `+0x2817d38`: uniform buffer pool lock given back after a barrier: take a buffer (second copy of the code)
-  - stub `+0x507d110`: uniform buffer pool lock given back after a barrier: take a buffer (third copy)
-  - stub `+0x507d520`: uniform buffer pool lock given back after a barrier: the pool has none (third copy)
+- **1.29.0 `main`** `6e3d5f5c…`
   - profile [game.tsv:34](../../dm/games/01006560184E6000/game.tsv#L34): engine frame limit set to fps_target (profile fps_lock row): NetherRealm frame rate mode
   - profile [game.tsv:35](../../dm/games/01006560184E6000/game.tsv#L35): engine frame limit set to fps_target (profile fps_lock row): NetherRealm online play
 

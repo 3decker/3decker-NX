@@ -1,11 +1,10 @@
 format	1
-# Mortal Kombat 1 (01006560184E6000): patches of this game's own builds 1.0.0 and 1.29.0, as rows (dm/games/README.md, patches.tsv).
+# Mortal Kombat 1 (01006560184E6000): patches of this game's own build 1.0.0, as rows (dm/games/README.md, patches.tsv).
 # PEANUTS: 3decker-NX's own, found by disassembly (README.md, "The jump in RHIThread"). Not run on a phone yet.
 # The pool of uniform buffers NetherRealm's NVN port of Unreal Engine 4 keeps by size (main+0xb8f21f0) has a spin lock (main+0xb8f21e8). Taking it is ordered (ldaxr), giving it back is a
 # plain store of 0 with no barrier before it, at the seven places below; it is the only one of the 238 locks at a fixed address in this main that is given back so. Armv8 lets that store be seen
 # before the stores made while the lock was held, the count of free buffers among them: the next thread then takes the lock, reads the old count and gets the buffer the last one got.
-# Each stub puts dmb ish before the same store. Nothing else changes, and every version has other addresses.
-# 1.29.0 (build 6e3d5f5c, from the update) has the same pool (main+0xcf6c1c0), lock (main+0xcf6c1b8) and seven stores without a barrier: its rows come second
+# Each stub puts dmb ish before the same store. Nothing else changes, and an update has other addresses (1.29.0 has no rows)
 step_site	08e8842919224d63e3b0e27c8cbcdb8f	0xf313c0	1fe901b9
 step_site	08e8842919224d63e3b0e27c8cbcdb8f	0xf31884	1fe901b9
 step_site	08e8842919224d63e3b0e27c8cbcdb8f	0x139b320	1fe901b9
@@ -48,46 +47,4 @@ step_put	08e8842919224d63e3b0e27c8cbcdb8f	0x19a6848	b:unlock_4	uniform buffer po
 step_put	08e8842919224d63e3b0e27c8cbcdb8f	0x21b8dc8	b:unlock_5	uniform buffer pool lock given back after a barrier: take a buffer (second copy of the code)
 step_put	08e8842919224d63e3b0e27c8cbcdb8f	0x49b4458	b:unlock_6	uniform buffer pool lock given back after a barrier: take a buffer (third copy)
 step_put	08e8842919224d63e3b0e27c8cbcdb8f	0x49b4824	b:unlock_7	uniform buffer pool lock given back after a barrier: the pool has none (third copy)
-step_site	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1417604	1fb901b9
-step_site	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1417b08	1fb901b9
-step_site	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1872d48	1fb901b9
-step_site	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1ed9e80	1fb901b9
-step_site	6e3d5f5c37d6ab858d2fd8bab6946bee	0x2817d38	3fb901b9
-step_site	6e3d5f5c37d6ab858d2fd8bab6946bee	0x507d110	1fb901b9
-step_site	6e3d5f5c37d6ab858d2fd8bab6946bee	0x507d520	1fb901b9
-step_label	6e3d5f5c37d6ab858d2fd8bab6946bee	unlock_1
-step_word	6e3d5f5c37d6ab858d2fd8bab6946bee	d5033bbf	dmb ish                        what was written under the lock is seen first
-step_word	6e3d5f5c37d6ab858d2fd8bab6946bee	b901b91f	str wzr,[x8,#0x1b8]           the lock given back, as shipped
-step_b	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1417608	back
-step_label	6e3d5f5c37d6ab858d2fd8bab6946bee	unlock_2
-step_word	6e3d5f5c37d6ab858d2fd8bab6946bee	d5033bbf	dmb ish                        what was written under the lock is seen first
-step_word	6e3d5f5c37d6ab858d2fd8bab6946bee	b901b91f	str wzr,[x8,#0x1b8]           the lock given back, as shipped
-step_b	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1417b0c	back
-step_label	6e3d5f5c37d6ab858d2fd8bab6946bee	unlock_3
-step_word	6e3d5f5c37d6ab858d2fd8bab6946bee	d5033bbf	dmb ish                        what was written under the lock is seen first
-step_word	6e3d5f5c37d6ab858d2fd8bab6946bee	b901b91f	str wzr,[x8,#0x1b8]           the lock given back, as shipped
-step_b	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1872d4c	back
-step_label	6e3d5f5c37d6ab858d2fd8bab6946bee	unlock_4
-step_word	6e3d5f5c37d6ab858d2fd8bab6946bee	d5033bbf	dmb ish                        what was written under the lock is seen first
-step_word	6e3d5f5c37d6ab858d2fd8bab6946bee	b901b91f	str wzr,[x8,#0x1b8]           the lock given back, as shipped
-step_b	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1ed9e84	back
-step_label	6e3d5f5c37d6ab858d2fd8bab6946bee	unlock_5
-step_word	6e3d5f5c37d6ab858d2fd8bab6946bee	d5033bbf	dmb ish                        what was written under the lock is seen first
-step_word	6e3d5f5c37d6ab858d2fd8bab6946bee	b901b93f	str wzr,[x9,#0x1b8]           the lock given back, as shipped
-step_b	6e3d5f5c37d6ab858d2fd8bab6946bee	0x2817d3c	back
-step_label	6e3d5f5c37d6ab858d2fd8bab6946bee	unlock_6
-step_word	6e3d5f5c37d6ab858d2fd8bab6946bee	d5033bbf	dmb ish                        what was written under the lock is seen first
-step_word	6e3d5f5c37d6ab858d2fd8bab6946bee	b901b91f	str wzr,[x8,#0x1b8]           the lock given back, as shipped
-step_b	6e3d5f5c37d6ab858d2fd8bab6946bee	0x507d114	back
-step_label	6e3d5f5c37d6ab858d2fd8bab6946bee	unlock_7
-step_word	6e3d5f5c37d6ab858d2fd8bab6946bee	d5033bbf	dmb ish                        what was written under the lock is seen first
-step_word	6e3d5f5c37d6ab858d2fd8bab6946bee	b901b91f	str wzr,[x8,#0x1b8]           the lock given back, as shipped
-step_b	6e3d5f5c37d6ab858d2fd8bab6946bee	0x507d524	back
-step_put	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1417604	b:unlock_1	uniform buffer pool lock given back after a barrier: take a buffer of this size from the pool
-step_put	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1417b08	b:unlock_2	uniform buffer pool lock given back after a barrier: the pool has none of this size
-step_put	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1872d48	b:unlock_3	uniform buffer pool lock given back after a barrier: NVNSynchronizeUniformBuffer: the buffers left unused are given up
-step_put	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1ed9e80	b:unlock_4	uniform buffer pool lock given back after a barrier: a deleted buffer goes back to the pool, or is freed
-step_put	6e3d5f5c37d6ab858d2fd8bab6946bee	0x2817d38	b:unlock_5	uniform buffer pool lock given back after a barrier: take a buffer (second copy of the code)
-step_put	6e3d5f5c37d6ab858d2fd8bab6946bee	0x507d110	b:unlock_6	uniform buffer pool lock given back after a barrier: take a buffer (third copy)
-step_put	6e3d5f5c37d6ab858d2fd8bab6946bee	0x507d520	b:unlock_7	uniform buffer pool lock given back after a barrier: the pool has none (third copy)
 binding	what=uniform buffer pool: its lock is given back after a barrier	now=build	goal=game	purpose=race	why=the game gives a spin lock back with a plain store and no barrier, which every Arm core may let other threads see too early; an update needs its addresses again
