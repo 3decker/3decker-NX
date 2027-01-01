@@ -9,7 +9,17 @@ import unittest
 PRESENT = Path(__file__).resolve().parents[2] / 'gfx/vk_android/vka_present.c'
 
 
-@unittest.skipUnless(shutil.which('cc'), 'C compiler required')
+def compiler_works():
+    """A cc whose programs build and run here: on Windows one can be found that cannot (the test's own code is not what is tried)"""
+    if not shutil.which('cc'): return False
+    with tempfile.TemporaryDirectory() as tmp:
+        src, exe = Path(tmp) / 'try.c', Path(tmp) / 'try'
+        src.write_text('#include <stdlib.h>\nint main(void) { return setenv("A", "1", 1); }\n', encoding='utf-8')
+        try: return not subprocess.run(['cc', '-std=gnu11', '-o', str(exe), str(src)], capture_output=True).returncode and not subprocess.run([str(exe)]).returncode
+        except OSError: return False
+
+
+@unittest.skipUnless(compiler_works(), 'a working C compiler with setenv is required')
 class PresentLead(unittest.TestCase):
     def test_only_a_game_that_asks_in_a_60_hz_mode(self):
         s = PRESENT.read_text(encoding='utf-8')
