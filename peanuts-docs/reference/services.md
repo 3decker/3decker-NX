@@ -4,6 +4,19 @@ SDK calls and system services the host answers (`dm/host/hle_*.c`). Each entry: 
 
 ## Service connections
 
+### A game built with SDK 0 is a version of its own, not an unknown one
+
+- **Symptom:** launch games without their update stop at the start or on the first loading screen. Minecraft: Story Mode gives up in its graphics start, and Ultra Street Fighter II
+  reads 0xb8f45004 in the audio renderer's first update.
+- **Cause:** the host kept 0 for "no SDK version found", so a game of `nnSdk-0_12_*` was given what the newest SDKs get: NVN API 55.15 where its own driver says 53, 0x40 bytes of
+  graphics memory figures in a 0x20-byte record, and more languages than it has room for. SDK 0 is also a 36-bit process, and its requests to services leave the address bits from
+  36 up out of their buffers, while the host's memory for the game is above them.
+- **Fix:** `dm_sdk_major()` (`loader.c`) says -1 for unknown, and 0 follows the rules for SDK 10 and older. `hle_sf.c` `sf_whole` puts the missing bits back from the memory the game
+  has at that address (`hle_svc.c` `dm_guest_low36`). A buffer that could be in two places, or is in none, has its request refused with a `[RED]` line.
+- **Switch:** `DM_SDK_ZERO=0` (restart) takes SDK 0 for an unknown version again.
+- **Check:** the log says `(major 0)` and `device API 53.313 (SDK 0)`. `t_symbols.c`, `t_sf.c`, `t_svc_memory.c`, `t_nv.c`, `t_language.c`. Not run on a phone.
+- **See also:** [the legacy thread-stack allocator](memory.md#relocate-the-legacy-sdk-thread-stack-allocator), which the same games need.
+
 ### SDK calls that open a system service through sm
 
 - **Symptom:** `sm::Initialize` aborts right after `ConnectToNamedPort` (SVC 0x1F) and `SendSyncRequest` (0x21); abort inside `nn::sm::Initialize`, the log showing `SVC 0x1f` (ConnectToNamedPort, port name `sm:`) and `SVC 0x21` answered by placeholders, then an `nn::diag` abort; abort with no message at start-up in a service call the host has no hook for (`Break` from `sdk+…` with an `nn::diag` backtrace).

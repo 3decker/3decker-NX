@@ -80,7 +80,20 @@ static void expect_abort(int duplicate) {
     assert(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT);
 }
 
+// 3DECKER-NX: the version in the sdk's read-only data: SDK 0.12 is a version of its own (-1 is unknown), and DM_SDK_ZERO=0 takes it for unknown
+static void check_sdk(const char *text, const char *env, int want) {
+    pid_t pid = fork(); assert(pid >= 0);
+    if (!pid) {
+        static uint8_t ro[128]; static module_t sdk = {.name = "sdk", .base = ro, .ro_off = 8, .key_page_off = sizeof ro, .size = sizeof ro};
+        strcpy((char *)ro + 16, text); g_mod = &sdk; g_nmod = 1;
+        if (env) setenv("DM_SDK_ZERO", env, 1);
+        _exit(dm_sdk_major() == want && dm_sdk_major() == want ? 0 : 1);
+    }
+    int st = 0; assert(waitpid(pid, &st, 0) == pid && WIFEXITED(st) && !WEXITSTATUS(st));
+}
 int main(void) {
+    check_sdk("NintendoSDK_nnSdk-0_12_17-Release", NULL, 0); check_sdk("NintendoSDK_nnSdk-0_12_17-Release", "1", 0); check_sdk("NintendoSDK_nnSdk-0_12_17-Release", "0", -1);
+    check_sdk("NintendoSDK_nnSdk-10_4_0", "0", 10); check_sdk("no version here", NULL, -1);
     test_module_init_order();
 
     // Empty/missing sections must still give misses after lazy initialization.

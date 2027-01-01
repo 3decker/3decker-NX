@@ -19,6 +19,9 @@ typedef struct a32_os {
 int a32_os_init(a32_os *os, a32_rt *rt, uint32_t heap_max, uint32_t stack_size, uint32_t alias_size);
 /* serves svc #num from c's registers: 1 if served (results in c), 0 if neither the OS layer nor the host knows it */
 int a32_os_svc(a32_os *os, a32_ctx *c, uint32_t num);
+/* 3DECKER-NX: an SDK 0 game's sdk places thread stacks between fixed bounds (../guest_layout.h guest_legacy_stack32) where the host has no stack region: they become the
+   host's region. Returns how many places in the sdk's image held them. Called once, when a MapMemory first asks for an address outside the region */
+int a32_os_legacy_stack(a32_os *os);
 /* serves an instruction the translator left (the word at c->next_pc): 1 and c->next_pc advanced, or 0 */
 int a32_os_undef(a32_os *os, a32_ctx *c, uint32_t word);
 /* 3DECKER-NX: the top of the heap region for the host's own memory below 4 GB, when no free range has room: at least size bytes (at least min, whole 2 MB

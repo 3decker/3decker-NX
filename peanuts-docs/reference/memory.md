@@ -819,6 +819,18 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Fix:** After Horizon startup, use the host stack reservation only if the exported resource manager lies in writable SDK data and the initialized page bounds and guard match the legacy layout.
 - **Found on:** Minecraft: Story Mode - The Complete Adventure 1.0.0.
 
+### A 32-bit launch game places its first thread's stack outside the stack region
+
+- **Platforms:** Android.
+- **Symptom:** Mario Kart 8 Deluxe without an update (SDK 0.12.16) stops at the start: `svcMapMemory` is refused (0xcc01) about 64 times, each for another address between
+  0x200000 and 0x40000000, and the game breaks.
+- **Cause:** SDK 0 does not ask for the stack region. Its sdk holds fixed bounds, `0x200` and `0x40004` in pages with 4 guard pages, and picks addresses at random between them.
+- **Fix:** the first such refused call of an SDK 0 game writes the host's stack region into those bounds (`a32_os.c` `a32_os_legacy_stack`), and the SDK's next try lands in it.
+  `DM_SDK_ZERO=0` turns it off with the rest of what follows SDK 0.
+- **Check:** `a32: SDK 0 places thread stacks between fixed bounds: moved to the host's stack region (1)` in the log. `dm/host/a32/test/a32_os_test.c`, `t_guest_layout.c`. Not run
+  on a phone.
+- **Found on:** reports 5656, 5291, 5256, 5252 and 5251.
+
 ### A 32-bit game crashes at the start on a phone with little free space below 4 GB
 
 - **Platforms:** Android.

@@ -689,6 +689,7 @@ The build row of BioShock Remastered 1.0.3 in dm/games/0100AD10102B2000: from ig
 dm/games/010022201229A000 is a copy of 0100ECB0129BE000, from shirai91/nx2android's nxnative folder (Raymond Liang), under the MIT notice preserved below.
 
 The host's answers to nn::oe::EnableGamePlayRecording and the reading of big-endian SARC archives and agl's .sharcfb files (dm/host/hle_oe.c, dm/gfx/tools/shader_split.py): from seedds/nxnative, under the MIT notice preserved below. Its answer to nn::notification::GetNotificationSystemEvent: from zFitness/nx2arm, GPL-3.0-or-later.
+SDK 0 as a version of its own, its 36-bit buffers in service requests and the refusal of an address that could be in two places (dm/host/loader.c, hle_sf.c, hle_svc.c, guest_layout.h): adapted from seedds/nxnative c2bfd3d84, 23cbb7212 and 7933fa7eb (seedds, th0mcat), under the MIT notice preserved below.
 
 The option that runs the modules' constructors from sdk to main (dm/host/loader.c, DM_INIT_ORDER_REVERSE) and its test: from igawa6/peanuts-native pull request 2851 (CerberusRev), GPL-3.0-or-later.
 

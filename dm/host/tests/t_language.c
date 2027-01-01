@@ -9,7 +9,8 @@ uint64_t g_t0_ns;
 uint64_t now_ns(void) { return 0; }
 uint64_t guest_ns(void) { return 0; }
 void guest_clock_read_wait(void) {}
-int dm_sdk_major(void) { return 20; }
+static int sdk_major = 20;
+int dm_sdk_major(void) { return sdk_major; }
 int dm_sdk_ounce(void) { return 0; }
 int dm_game_imports(const char *prefix) { (void)prefix; return 1; }
 module_t *module_of(const void *p) { (void)p; return NULL; }
@@ -66,6 +67,11 @@ int main(void) {
     }
     const unsigned char *tail = (const unsigned char *)available + 20 * 8;
     for (int i = 0; i < 8; i++) CHECK(tail[i] == 0xa5, "available language list leaves the unused entry alone");
+    // 3DECKER-NX: SDK 0's own list ends with Latin American Spanish; an SDK of no known version has the whole one
+    sdk_major = 0; memset(available, 0xa5, sizeof available);
+    CHECK(h_set_AvailLangN() == 15 && h_set_AvailLang(available, 21) == 15, "SDK 0 has 15 languages");
+    CHECK(!memcmp(available + 14 * 8, "es-419\0", 8) && (unsigned char)available[15 * 8] == 0xa5 && h_set_AvailLang(available, 3) == 3, "SDK 0's list ends with es-419 and writes no more");
+    sdk_major = -1; CHECK(h_set_AvailLangN() == 20, "unknown SDK: the whole list");
     printf("language: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }

@@ -6,6 +6,7 @@
 #include <sys/mman.h>
 #include "a32_os.h"
 #include "a32_svcabi.h"
+#include "../guest_layout.h"   /* 3DECKER-NX: guest_legacy_stack32 */
 
 enum { MS_FREE = 0, MS_CODE = 3, MS_NORMAL = 5, MS_ALIAS = 7, MS_STACK = 0xB, MS_THREAD_LOCAL = 0xC };
 enum { PERM_NONE = 0, PERM_RW = 3, PERM_RX = 5 };
@@ -53,6 +54,16 @@ uint32_t a32_os_tlr_new(a32_os *os) {
     uint32_t t = os->tlr_next; os->tlr_next += TLR_SIZE;
     memset((void *)(uintptr_t)t, 0, TLR_SIZE);
     return t;
+}
+
+int a32_os_legacy_stack(a32_os *os) {
+    int k = 0;
+    for (int i = 0; i < os->rt->n_mods; i++) {
+        if (strcmp(os->rt->mods[i].name, "sdk")) continue;
+        uint32_t *w = (uint32_t *)(uintptr_t)os->rt->mods[i].base, *e = w + os->rt->mods[i].size / 4;
+        for (uint32_t *s = w; (s = guest_legacy_stack32(s, (size_t)(e - s))); s += 3, k++) { s[0] = os->stack_lo >> 12; s[1] = s[0] + (os->stack_size >> 12) + s[2]; }
+    }
+    return k;
 }
 
 typedef struct { uint64_t addr, size; uint32_t state, attr, perm, ipc, dev, pad; } memory_info;
