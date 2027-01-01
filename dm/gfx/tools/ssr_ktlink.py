@@ -41,7 +41,7 @@ def scan(ss, path, rel, head, args, found, trees):
         for i, (at, high, stored, size) in enumerate(struct.iter_unpack('<4I', index)):
             at *= align
             if high or at + stored > total: return None
-            if not stored: continue
+            if stored < 8: continue   # empty, or a 4-byte placeholder (LINKDATA_B.BIN): no room for a shader or a compressed entry's two lengths
             f.seek(at); d = f.read(stored)
             if size:
                 body = inflated(d, size)

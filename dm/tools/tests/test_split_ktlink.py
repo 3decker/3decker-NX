@@ -50,6 +50,10 @@ class KtLink(unittest.TestCase):
         res, rows, said = scan(archive([(cut, len(self.ps)), (self.vs, len(self.vs) + 1), (packed(self.ps), len(self.ps))]))
         self.assertEqual([r[0] for r in rows], [f'/{NAME}#1#GLSLC@0x0', f'/{NAME}#2#GLSLC@0x0']); self.assertIn('2 compressed entries of 3', said)
 
+    def test_a_placeholder_is_no_unknown_form(self):
+        res, rows, said = scan(archive([(b'\1\1\1\1', 64), (self.vs, 0)]))
+        self.assertEqual([r[0] for r in rows], [f'/{NAME}#1#GLSLC@0x0']); self.assertEqual(said, '')
+
     def test_lengths_that_lie(self):
         d = packed(self.ps)
         for what, bad, n in (('long', d, len(self.ps) + 1), ('short', d, len(self.ps) - 1), ('no end', d[:10], len(self.ps)), ('empty', b'', 5), ('bomb', struct.pack('<2I', 10, 64) + zlib.compress(bytes(50000)).ljust(64, b'\0'), 10)):
