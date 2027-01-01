@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Cambio en GameCube y Wii: convertir un número no válido da el mismo resultado que en la consola. No lo hemos probado en un teléfono.
+pt	Mudança no GameCube e Wii: converter um número inválido dá o mesmo resultado que no console. Ainda não testamos em um celular.
+en	Change on GameCube and Wii: converting an invalid number gives the same result as on the console. Not tested on a phone yet.
+source	Dolphin 1e9c7b403e (GPL-2.0-or-later); needs a rebuilt GameCube and Wii library

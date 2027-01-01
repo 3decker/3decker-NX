@@ -5795,6 +5795,23 @@
    "area": "crash"
   },
   {
+   "id": "2.1.4-gamecube-wii-numero-invalido",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambio en GameCube y Wii: convertir un número no válido da el mismo resultado que en la consola. No lo hemos probado en un teléfono.",
+    "pt": "Mudança no GameCube e Wii: converter um número inválido dá o mesmo resultado que no console. Ainda não testamos em um celular.",
+    "en": "Change on GameCube and Wii: converting an invalid number gives the same result as on the console. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-ds-raiz-cuadrada",
    "version": "2.1.4",
    "date": "-",

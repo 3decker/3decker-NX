@@ -1,5 +1,5 @@
 """The fixes brought one by one from the later history of the consoles' cores (android/*lib/patches/<core>-fixes.patch) hold the intended lines, and each build script applies
-them. NX_CORES_SRC (a folder with the pinned swanstation, flycast, ppsspp and melonds-src checkouts, our own patch applied and the fixes not) makes it a dry run of git
+them. NX_CORES_SRC (a folder with the pinned swanstation, flycast, ppsspp, melonds-src and dolphin checkouts, our own patch applied and the fixes not) makes it a dry run of git
 apply too, and runs the fixed functions that stand by themselves."""
 import os
 import re
@@ -160,6 +160,30 @@ class Flycast(Core, unittest.TestCase):
         part = files(self.patch)['core/hw/mem/addrspace.cpp']
         self.assertEqual(lines(part, '-'), [])
         self.assertLess(part.index(' \t\telan::RAM = nullptr;'), part.index('+\t\tmemset(memInfo_ptr, 0, sizeof(memInfo_ptr));'))
+
+
+class Dolphin(unittest.TestCase):
+    patch = 'gclib/dolphin-2609b-fixes.patch'
+
+    def test_documented(self):
+        for doc in (ANDROID / 'gclib/README.md', ANDROID.parent / 'NOTICE'):
+            self.assertIn('dolphin-2609b-fixes.patch', read(doc))
+
+    def test_not_a_number_on_both_paths(self):
+        f = files(self.patch)
+        name = 'Source/Core/Core/PowerPC/JitArm64/JitArm64_FloatingPoint.cpp'
+        self.assertEqual(list(f), [name])
+        self.assertEqual(lines(f[name], '-'), [])
+        added = [l for l in lines(f[name], '+') if not l.startswith('//')]
+        self.assertEqual(added, ['m_float_emit.FCMP(EncodeRegToSingle(VB));', 'm_float_emit.MOVI(32, EncodeRegToSingle(V0), 0x80, 24);',
+                                 'm_float_emit.FCSEL(EncodeRegToSingle(VD), EncodeRegToSingle(V0), EncodeRegToSingle(VD), CC_VS);', 'const auto WB = gpr.GetScopedReg();',
+                                 'm_float_emit.FCMP(EncodeRegToDouble(VB));', 'MOVI2R(WB, 0x80000000);', 'CSEL(WA, WB, WA, CC_VS);'])
+
+    def test_applies_on_the_pinned_source(self):
+        if not SRC:
+            self.skipTest('NX_CORES_SRC not set')
+        r = subprocess.run(['git', '-C', str(Path(SRC) / 'dolphin'), 'apply', '--check', str(ANDROID / self.patch)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
 
 class Ppsspp(Core, unittest.TestCase):
