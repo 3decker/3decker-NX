@@ -554,12 +554,12 @@ DM_VK_GSR2_TUNE	developer	Diagnostics			text			both
 DM_VK_GS_CLAIM	developer	Graphics			text			both						
 DM_VK_GS_FILL	developer	Graphics			text		1 with Qualcomm's driver, 0 with others	both						
 DM_VK_GS_SPV	internal	Diagnostics			text			both						test harness
+DM_VK_GUEST_DEVS	developer	Memory			text			both						
 DM_VK_GUEST_FPCR	developer	Diagnostics			text			both						
 DM_VK_GUEST_IDENTITY	developer	Graphics			text			both						
 DM_VK_GUEST_LATE_CMDS	developer	Graphics			text			both						
 DM_VK_GUEST_NONUNIFORM	developer	Graphics			text			both						
 DM_VK_GUEST_PASS_COPY	developer	Graphics			text			both						
-DM_VK_GUEST_DEVS	developer	Memory			text			both						
 DM_VK_GUEST_PCACHE	developer	Memory			text			both						
 DM_VK_GUEST_POOL_FREE	developer	Memory			text			both						
 DM_VK_GUEST_QUEUES	developer	Graphics			text			both						
