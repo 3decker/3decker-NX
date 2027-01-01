@@ -724,12 +724,13 @@ static void sparse_buffer_address(uint64_t, uint64_t);
 // Pools whose address alone does not place them (nvn_latepool.h). vka_pool_late: RAM saver Strong, 8 GB, a large pool, DM_VK_PLACE_LATE=1
 static nvn_lates g_pool_late = {.mu = PTHREAD_MUTEX_INITIALIZER};
 __attribute__((weak)) int vka_pool_late(uint64_t size);
-__attribute__((weak)) int vka_pool_need_now(uint64_t a, uint64_t n, const char *why);
-int nvn_pool_missed(uint64_t a) {   // vka_draw.c ssbo_desc: 1 = the pool at a is placed now
-    uint64_t lo, n; return nvn_late_missed(&g_pool_late, a, &lo, &n) && vka_pool_need_now && vka_pool_need_now(lo, n, "a storage buffer whose address only the game's data holds");
+__attribute__((weak)) int vka_pool_need_now(uint64_t a, uint64_t n, const char *why, uint64_t *left);
+int nvn_pool_missed(uint64_t a, uint64_t *left) {   // vka_draw.c ssbo_desc, late_buffers: 1 = the pool at a is placed now. left: the ns the draw may still wait
+    uint64_t lo, n; return nvn_late_missed(&g_pool_late, a, &lo, &n) && vka_pool_need_now && vka_pool_need_now(lo, n, "a storage buffer whose address only the game's data holds", left);
 }
-void nvn_pools_raw(void) {   // vka_draw.c gmem_map
-    uint64_t lo, n; while (nvn_late_next(&g_pool_late, &lo, &n)) if (vka_pool_need_now) vka_pool_need_now(lo, n, "a shader that reads addresses from memory");
+int nvn_pools_raw(uint64_t *left) {   // vka_draw.c gmem_map: 1 = pools are listed still
+    uint64_t lo, n; while (nvn_late_next(&g_pool_late, &lo, &n)) if (vka_pool_need_now) vka_pool_need_now(lo, n, "a shader that reads addresses from memory", left);
+    return atomic_load_explicit(&g_pool_late.n, memory_order_relaxed) != 0;
 }
 static void late_place(uint64_t lo, uint64_t size) { mtl_pool_need((const void *)(uintptr_t)lo, size, "the pool's address, now that a buffer or a command uses the pool"); }
 static __attribute__((noinline)) void late_use_slow(uint64_t a, uint64_t n) { nvn_late_use(&g_pool_late, a, n, late_place); }

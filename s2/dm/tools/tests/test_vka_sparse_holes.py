@@ -58,7 +58,7 @@ static struct { uint64_t sb_range; int dev, sparse_buf; uint32_t guest_type; int
 static int errors, copies, g_cb = 1;
 static uint64_t ssbo_piece; static int g_crumb_lv;
 static void ssbo_unplaced(uint64_t a, uint64_t n, int mapped) { errors++; }
-static int nvn_pool_missed(uint64_t a) { return 0; }
+static uint64_t g_late_left; static int nvn_pool_missed(uint64_t a, uint64_t *left) { return 0; }
 static void prefix_dropped(uint64_t a, uint64_t n, const char *op, unsigned missing) {}
 static void prefix_transfer_note(VkBuffer b, VkDeviceSize o, VkDeviceSize n, const char *op) {}
 static void prefix_update_drop(uint64_t a, uint64_t n, uint64_t issued, const char *op) {}

@@ -2738,6 +2738,7 @@ static void *ps_main(void *unused) {
     return NULL;
 }
 static void ps_start(void) { pthread_t th; if (!pthread_create(&th, NULL, ps_main, NULL)) { pthread_detach(th); g_ps_up = 1; } }
+static pthread_once_t g_ps_once = PTHREAD_ONCE_INIT;   // one for every way to ask: a second vk-place would take the same asks
 void vka_pool_need_soon(const void *addr, uint64_t len, const char *why) {
     uintptr_t a = (uintptr_t)addr, e = a + (len ? len : 1), p0 = 0, p1 = 0; int one = 0;
     if (!atomic_load_explicit(&g_nlazy, memory_order_relaxed)) return;
@@ -2747,8 +2748,8 @@ void vka_pool_need_soon(const void *addr, uint64_t len, const char *why) {
         for (int i = 0; i < g_npool; i++) if (g_pool[i].mem < e && a < g_pool[i].mem + g_pool[i].size) { one = one || g_pool[i].lazy != 1 || g_pool[i].part ? 2 : 1; p0 = g_pool[i].mem; p1 = p0 + g_pool[i].size; }
         pthread_mutex_unlock(&g_pmu);
         // A range still being given back waits for the GPU to finish submissions the replay may have parked: the replay must not wait for the helper there
-        uintptr_t al = pg_align(); static pthread_once_t once = PTHREAD_ONCE_INIT;
-        if (one == 1) pthread_once(&once, ps_start);
+        uintptr_t al = pg_align();
+        if (one == 1) pthread_once(&g_ps_once, ps_start);
         pthread_mutex_lock(&g_pendmu);   // (the ask is the whole pool's, which is what is placed: a lookup anywhere in it waits)
         int soon = one == 1 && g_ps_up && !pend_overlaps(p0 & ~(al - 1), (p1 + al - 1) & ~(al - 1)) && vkps_push(&g_ps, p0, p1, why);
         pthread_mutex_unlock(&g_pendmu);
@@ -2770,15 +2771,17 @@ static void ps_wait(uint64_t seq, uintptr_t a, uintptr_t e) {
     uint64_t m = atomic_load(&g_ps_wait_max); while (t > m && !atomic_compare_exchange_weak(&g_ps_wait_max, &m, t)) ;
 }
 // The replay needs a pool placed before it goes on with this draw (DM_VK_PLACE_LATE; hle_nvn.c nvn_pool_missed, nvn_pools_raw). vk-place does it: a placement may wait for a give-back,
-// which waits for submissions only the replay can finish, and then the wait ends after half a second (vkps_stuck) and the draw goes on as it would have. 1 = [a, a + n) is placed
-int vka_pool_need_now(uint64_t a, uint64_t n, const char *why) {
-    static pthread_once_t once = PTHREAD_ONCE_INIT;
+// which waits for submissions only the replay can finish, and then the draw goes on as it would have. *left: the ns this draw may still wait, less what was waited here; at 0 the pool is asked for all the same. 1 = [a, a + n) is placed
+int vka_pool_need_now(uint64_t a, uint64_t n, const char *why, uint64_t *left) {
     if (!n || t_ps) return 0;
     if (!vka_addr(a, n, NULL, NULL, NULL)) {
-        pthread_once(&once, ps_start);
+        pthread_once(&g_ps_once, ps_start);
         if (!g_ps_up || !vkps_push(&g_ps, (uintptr_t)a, (uintptr_t)(a + n), why)) return 0;
-        uint64_t seq = vkps_seq(&g_ps), t0 = mono_ns();   // (tens of ms for hundreds of MiB. The helper may itself wait for a game thread that is placing this pool: half a second for that)
-        while (!vkps_wait(&g_ps, seq, (uintptr_t)a, (uintptr_t)(a + n), 1) && mono_ns() - t0 < 500000000ull) ;
+        // (tens of ms for hundreds of MiB. A helper that is stuck ends a wait early, though it may only wait for a game thread that is placing this pool: asked again while there is time)
+        for (uint64_t seq = vkps_seq(&g_ps); *left >= 1000000;) {
+            uint64_t t0 = mono_ns(); int there = vkps_wait_ms(&g_ps, seq, (uintptr_t)a, (uintptr_t)(a + n), (long)(*left / 1000000)); uint64_t t = mono_ns() - t0;
+            *left -= t < *left ? t : *left; if (there) break;
+        }
     }
     int ok = vka_addr(a, 1, NULL, NULL, NULL) && vka_addr(a + n - 1, 1, NULL, NULL, NULL);   // (parts placed earlier stay pieces of their own)
     if (!ok) { static _Atomic int nr; if (atomic_fetch_add(&nr, 1) < 8) VLOGQ(mem, "a pool not placed for its address (DM_VK_PLACE_LATE) is not there in time for %s: this draw goes without it", why); }

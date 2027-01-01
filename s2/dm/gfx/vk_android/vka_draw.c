@@ -2080,8 +2080,11 @@ static __attribute__((cold, noinline)) void ssbo_origin(const vka_shader *sh, in
          !!(res->flags & DMSH_VK_BF_RW), V.null_desc ? "null" : "sink");
 }
 #endif
-__attribute__((weak)) int nvn_pool_missed(uint64_t a) { (void)a; return 0; }   // hle_nvn.c; the weak defaults are for the replay tools
-__attribute__((weak)) void nvn_pools_raw(void) {}
+__attribute__((weak)) int nvn_pool_missed(uint64_t a, uint64_t *left) { (void)a; (void)left; return 0; }   // hle_nvn.c; the weak defaults are for the replay tools
+__attribute__((weak)) int nvn_pools_raw(uint64_t *left) { (void)left; return 0; }
+enum { LATE_NS = 500000000 };
+static uint64_t g_late_left = LATE_NS;   // DM_VK_PLACE_LATE: the ns this draw or dispatch may still wait for pools, all of them together (walk_all)
+static void late_buffers(void);
 static __attribute__((cold, noinline)) void ssbo_unplaced(uint64_t addr, uint64_t size, int mapped) {
     static _Atomic int once;
     if (atomic_exchange(&once, 1)) return;
@@ -2201,7 +2204,7 @@ static int ssbo_desc(uint64_t addr, uint64_t size, int cs, int writes, VkDescrip
     uint64_t want = size && size < V.sb_range ? size : V.sb_range;
     const int use = cs ? VKA_VP_CS_SSBO : VKA_VP_SSBO, window = vka_vp_maybe(addr) && vka_vp_on(use); int whole = 1;   // (DM_VK_VPOOL: shown whole by a window)
     uint64_t run = window ? vka_buffer_range(addr, want, use, !size, &b, &o, physical, &whole) : vka_buffer_run(addr, want, &b, &o, physical);
-    if (!window && run < want && nvn_pool_missed(addr)) run = vka_buffer_run(addr, want, &b, &o, physical);   // (DM_VK_PLACE_LATE: its pool was not placed, or only in part; it is now)
+    if (!window && run < want && nvn_pool_missed(addr, &g_late_left)) run = vka_buffer_run(addr, want, &b, &o, physical);   // (DM_VK_PLACE_LATE: its pool was not placed, or only in part; it is now)
     ssbo_piece = run;
     if (window && run && !whole) {
         VRED_ONCE("storage buffer at %#llx spans separate physical ranges that no window shows whole: it is not bound", (unsigned long long)addr);
@@ -2330,7 +2333,7 @@ static int drv_seg(const vka_dstate *d, int st, int bank, int pool, VkDescriptor
 // (kept while no segment comes or goes and no virtual pool is mapped anew: vka_map_gen, and DM_VK_DRV_MEMO)
 static int gmem_map(VkDescriptorBufferInfo *bi) {
     size_t n = (size_t)DMSH_GMEM_MAP_ENTRIES * DMSH_GMEM_MAP_ENTRY;
-    nvn_pools_raw();   // (DM_VK_PLACE_LATE: before the table, which has only what is placed)
+    if (nvn_pools_raw(&g_late_left)) late_buffers();   // (DM_VK_PLACE_LATE: before the table, which has only what is placed)
     uint64_t gen = vka_map_gen();
     if (g_drv_memo && g_gm.valid && g_gm.gen == gen) { *bi = (VkDescriptorBufferInfo){g_gm.s.buf, g_gm.s.off, n}; return 1; }
     SPL(SPL_TABLE);
@@ -2951,6 +2954,14 @@ static void stage_writer_init(void) { stage_writes = vka_samp_filter ? stage_wri
 
 // Each stage's bindings, walked once a draw or dispatch (walk_all): the images first used are made from them (make_images), then set 0 is written from them (bind_sets)
 static struct { int n[VKA_NSTAGE], pool[VKA_NSTAGE]; char why[VKA_NSTAGE][200]; vka_res r[VKA_NSTAGE][512]; } g_wk;
+// DM_VK_PLACE_LATE: the draw's storage buffers in pools not placed, before its raw global memory's table is made. ssbo_desc would place them after it, and the table would lack them
+static __attribute__((cold, noinline)) void late_buffers(void) {
+    for (int st = 0; st < VKA_NSTAGE; st++) for (int i = 0; i < g_wk.n[st]; i++) {
+        const vka_res *r = &g_wk.r[st][i]; VkBuffer b; VkDeviceSize o; uint64_t p, want = r->size && r->size < V.sb_range ? r->size : V.sb_range;
+        if (r->what != VKA_R_BUF || r->desc != VK_DESCRIPTOR_TYPE_STORAGE_BUFFER || !r->addr || (vka_vp_maybe(r->addr) && vka_vp_on(st == 5 ? VKA_VP_CS_SSBO : VKA_VP_SSBO))) continue;
+        if (vka_buffer_run(r->addr, want, &b, &o, &p) < want) nvn_pool_missed(r->addr, &g_late_left);
+    }
+}
 int vka_walk_stage(const vka_bstate *, int, const dmsh_vk_entry *, const dmsh_vk_bind *, uint32_t, uint64_t, vka_read_fn, void *,
                    vka_res *, int, int *, char *, size_t, uint64_t, int);
 static int draw_walk(const vka_dstate *d, int st, const dmsh_vk_entry *e, const dmsh_vk_bind *b, uint32_t align, uint64_t dev_align,
@@ -2962,6 +2973,7 @@ static void walk_all(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE]) {
     SPLS(SPS_BINDW);
     uint64_t t0_ = g_prof ? cntvct() : 0;
     vka_texu_elem = VKA_ENV("DM_VK_TEXU_ELEM", 1);   // see vka_bind.h (live, A/B)
+    g_late_left = LATE_NS;
     for (int st = 0; st < VKA_NSTAGE; st++) {
         vka_shader *s = sh[st]; g_wk.n[st] = 0; g_wk.pool[st] = 0; if (!s) continue;
         g_wk.n[st] = draw_walk(stage_bindings(d, st), st, s->e, s->b, s->lib->h->ssbo_align, V.sb_align, rd_cb, NULL, g_wk.r[st], 512, &g_wk.pool[st], g_wk.why[st], sizeof g_wk.why[st]);
