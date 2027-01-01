@@ -1,12 +1,38 @@
 # LEGO MARVEL Super Heroes 2 (`01007690040A0000`)
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #2358](https://github.com/igawa6/peanuts-native/pull/2358) (10fddcb8, by kikamitrsh22; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Odin3 (Snapdragon 8 Elite), Turnip Gen8 V39: 18 minutes in three runs, up to the start of the first level, 30 fps and 60 with the frame limit.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #2358](https://github.com/igawa6/peanuts-native/pull/2358) (10fddcb8, by kikamitrsh22; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin3 (Snapdragon 8 Elite), Turnip Gen8 V39: 18 minutes in three runs, up to the start of the first level, 30 fps and 60 with the frame limit.
 >
 > - Only the update 1.0.7 (`v458752`) is accepted.
 
 <!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). -->
 
 Update 1.0.7 (v458752) over the base game 1.0.0 (v0), SDK 4.4.0. TT Games' own engine (Nu2: DAT archives, NuUbershader), the engine of [LEGO MARVEL Super Heroes](../01006F600FFC8000/README.md) and [LEGO CITY UNDERCOVER](../010085500130A000/README.md#for-the-next-tt-games-title), on NVN. Modules `main`, `subsdk0` (GLSLC, NVN's run-time GLSL compiler), `subsdk1` (NintendoSDK_movie) and `sdk`.
+
+## What players report (3decker-NX)
+
+Counted on 2027-01-01, all with update 1.0.7 but #7565. **None of these runs is ours.**
+
+**It works: 7 reports from 5 phone models**, all Adreno with Turnip. None is of 2.1.3 or 2.1.4, and none is on Mali.
+
+| Report | App | GPU | Minutes | Average fps | The player says |
+|---|---|---|---:|---:|---|
+| #3318 | 1.9.5 | Adreno 640 | 2 | 29.5 (cap 30) | - |
+| #3586 | 2.0.0 | Adreno 830 | 2 | 41.8 | not steady |
+| #3831 | 2.0.0 | Adreno 750 | 37 | 21.7 | - |
+| #5796 | 2.0.0 | Adreno 619 | 50 | 22.9 (cap 30) | flickers now and then |
+| #3658 | 2.0.2 | Adreno 640 | 4 | 41.3 | - |
+| #7117 | 2.1.2 | Adreno 810 | 2 | 29.6 | - |
+| #7286 | 2.1.2 | Adreno 810 | 3 | 29.4 (cap 30) | - |
+
+**It does not: 7 reports.** Only #7565 is of 2.1.3 or later; whether the others still happen is not known.
+
+- **#3813 (2.0.0, Mali-G720, Arm's driver), sent as a crash: open.** The log shows no crash. The game runs at 60 frames a second and draws 22 things with a single pipeline, from frame 3,900 to 5,000 at least: a screen that does not move on, with no sound. No DLC, and a new save, where the other five logs of these problems have an old one: the game may be waiting for a button at its first start, or be stuck there. Not known which.
+- **#5532 (2.0.6, Mali-G615, PanVK), sent as a crash: no crash in the log.** The player stopped it ("stopped by the user") 99 s in, while it loaded at 19 fps.
+- **#4245 (2.0.3, Mali-G710, Arm's driver), objects or characters missing: probably pipelines still being made.** By frame 3,300 the log counts 7,163 draws skipped while their pipelines were made in the background, 17 s of work in all and up to 5 s of wait for one. Settings › Background pipelines off draws them at the cost of pauses. Not confirmed by the player.
+- **#5808 (2.0.8, Mali-G57, a community driver), wrong colours: open.** The log has no error line for it. The phone is hot (thermal 3) and takes up to 1.4 s a frame.
+- **#5484 (2.0.4, Mali-G615, PanVK), slow: the GPU.** About 27 fps with the GPU busy 28 to 33 ms a frame.
+- **#5722 (2.0.8, Adreno 810), "locked at 30": not locked.** The log shows 37 to 42 fps with the GPU busy 18 to 22 ms a frame and the phone hot (thermal 3).
+- **#7565 (2.1.3, Adreno 825), Prepare never ends: the update was not added.** From 1.0.0 alone 4,487 of the 14,148 shaders are missing, so the app searches all the files again.
 
 ## Status
 
