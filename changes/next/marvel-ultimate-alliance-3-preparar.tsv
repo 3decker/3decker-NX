@@ -2,7 +2,7 @@ games	010060700AC50000
 kind	arreglo
 status	en prueba
 tier	todas
-reports	1690,1881,2476
+reports	1690 1881 2476
 es	Prepararlo ya no debería detenerse porque faltan 50 shaders: son shaders que no están en los archivos del juego. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
 pt	O preparo não deve mais parar porque faltam 50 shaders: são shaders que não estão nos arquivos do jogo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
 en	Preparing it should no longer stop because 50 shaders are missing: those shaders are in none of the game's files. We have not tested it on a phone: tell us how it goes with «Report this game».

@@ -1,7 +1,7 @@
 {
   "about": "Written by peanuts/scripts/games_catalog.py from peanuts/release-titles.txt, dm/games/<title ID>/game.tsv and peanuts/games.tsv. Do not edit by hand.",
   "app_version": "0.2.2.1",
-  "other_programs": 17,
+  "other_programs": 18,
   "readme_order": [
     "01006BB00C6F0000",
     "01008CF01BAAC000",
@@ -1094,7 +1094,8 @@
     "0100434022E6A000",
     "0100D1A01D7BA000",
     "01001C100E772000",
-    "01003BD00CAAE000"
+    "01003BD00CAAE000",
+    "01000BD00CE64000"
   ],
   "games": [
     {
@@ -22736,6 +22737,26 @@
       "note": "dm/games/010089A0197E4000/README.md"
     },
     {
+      "title_id": "01000BD00CE64000",
+      "name": "Vampyr",
+      "profile_name": "Vampyr",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "0.4"
+        }
+      ],
+      "readme_update": "0.4",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01000BD00CE64000/game.tsv",
+      "note": "dm/games/01000BD00CE64000/README.md"
+    },
+    {
       "title_id": "010002800B818000",
       "name": "Velocity 2X",
       "profile_name": "Velocity 2X",
@@ -23337,13 +23358,18 @@
       "profile_name": "Xenoblade Chronicles 2",
       "builds": [
         {
+          "version": "v1114112",
+          "number": 1114112,
+          "display": "3.0.1"
+        },
+        {
           "version": "v983040",
           "number": 983040,
           "display": "2.1.0"
         }
       ],
-      "readme_update": "2.1.0",
-      "package": "v983040",
+      "readme_update": "2.1.0, 3.0.1",
+      "package": "v1114112",
       "companion": false,
       "since": "0.1.10",
       "contributors": [

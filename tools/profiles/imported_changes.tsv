@@ -138,3 +138,4 @@ id	what	row	why
 0400322024480000	added	mem_reserve | 0x1028000000	64 GiB of addresses: the game reserves up to alias +34.52 GiB when it starts, which its author's Mac gives by itself and Android does not (not tried on a phone)
 0400322024480000	left	mem_alias	replaced at the end of this file
 0400322024480000	added	mem_alias | 0x1000000000	64 GiB of addresses: the game reserves up to alias +34.52 GiB when it starts, which its author's Mac gives by itself and Android does not (not tried on a phone)
+0100A4301AA0C001	left	patches.py	its 60 fps code is not taken, as its author did not compare the game's speed with the console's; the game keeps the console's frame rate

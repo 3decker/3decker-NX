@@ -525,6 +525,7 @@ id	console	name	versions	status	why	added
 010012301932A000	Switch 1	Melatonin	v720896	profile		1.4.0-
 01001E30126A0000	Switch 1	MELTY BLOOD: TYPE LUMINA	1.4.6	untested	readme	1.9.4
 0100C1301A9C2000	Switch 1	METAL GEAR SOLID - Master Collection Version	3.0.0	untested	readme	1.9.4
+0100A4301AA0C001	Switch 1	METAL GEAR SOLID 2: Sons of Liberty	2.1.0	untested	readme	2.1.4
 0100A4301AA0C000	Switch 1	METAL GEAR SOLID 2: Sons of Liberty - Master Collection Version	2.1.0	untested	readme	1.9.3
 0100D0B01C4F4002	Switch 1	METAL GEAR SOLID 4: Guns of the Patriots	v0 1.4.1	untested	readme	1.9.1
 0100BE6015772000	Switch 1	Metal Slug Tactics	1.0.4	untested	readme	2.1.1
@@ -1055,6 +1056,7 @@ id	console	name	versions	status	why	added
 0100C11009378000	Switch 1	Valkyria Chronicles 4	1.0.1	untested	readme	2.1.1
 010040502453E000	Switch 1	Vampire Crawlers	v262144	untested	readme	1.8.5
 010089A0197E4000	Switch 1	Vampire Survivors	1.14.111	untested	readme	1.8.2
+01000BD00CE64000	Switch 1	Vampyr	0.4	untested	readme	2.1.4
 010002800B818000	Switch 1	Velocity 2X	1.0.10	untested	readme	1.9.1
 0100F9D023176000	Switch 1	Viewfinder	1.0.0	profile		1.4.0-
 0100254027E50000	Switch 1	Village in the Shade	1.0.0 1.3.1	profile		1.7.1
@@ -1086,7 +1088,7 @@ id	console	name	versions	status	why	added
 0100D0B00FB74000	Switch 1	XCOM 2 Collection	1.0.3	untested	readme	1.9.4
 0100D0B00FB74002	Switch 1	XCOM 2 Collection: War of the Chosen	1.0.1	untested	readme	1.9.4
 0100D0B00FB74001	Switch 1	XCOM 2 Collection: XCOM 2	1.0.3	untested	readme	1.9.4
-0100E95004038000	Switch 1	Xenoblade Chronicles 2	2.1.0	profile		1.4.0-
+0100E95004038000	Switch 1	Xenoblade Chronicles 2	2.1.0 3.0.1	profile		1.4.0-
 0100F3400332C000	Switch 1	Xenoblade Chronicles 2 (Japan)	3.0.1	profile		1.7.1
 0100C9F009F7A000	Switch 1	Xenoblade Chronicles 2: Torna - The Golden Country	2.0.1	untested	readme	1.9.4
 010074F013262000	Switch 1	Xenoblade Chronicles 3	2.2.1	tested	history	1.4.0-

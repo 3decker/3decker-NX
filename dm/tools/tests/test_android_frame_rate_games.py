@@ -1136,7 +1136,7 @@ EXPECTED = {
     '0100A9800E9B4000': ('Disgaea 4 Complete+', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010078D000F88000': ('DRAGON BALL XENOVERSE 2 FOR NINTENDO SWITCH', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100B28014132000': ('Samurai Warriors 5', 'target', '-', 'own', 'own', 'own', '60', '-'),
-    '01000BF0152FA000': ('Zombie Army 4: Dead War', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01000BF0152FA000': ('Zombie Army 4: Dead War', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
     '010017A0128C4000': ("JoJo's Bizarre Adventure: All-Star Battle R", 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100D2F00D5C0000': ('Nintendo Switch Sports', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100E66010ADE000': ('Crysis Remastered', 'target', '-', 'own', 'own', 'own', '60', '-'),
@@ -1337,6 +1337,8 @@ EXPECTED = {
     '0100D1A01D7BA000': ('Turbo Overkill', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01001C100E772000': ('LEGO® Jurassic World™', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01003BD00CAAE000': ('Wolfenstein: Youngblood', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01000BD00CE64000': ('Vampyr', 'target', '-', 'own', 'own', 'own', 'profile 30', '-'),
+    '0100A4301AA0C001': ('METAL GEAR SOLID 2: Sons of Liberty', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

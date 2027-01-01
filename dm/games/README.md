@@ -1177,6 +1177,8 @@ One row per profile; the notes are each profile's `README.md`.
 | [Turbo Overkill](0100D1A01D7BA000/README.md) | `0100D1A01D7BA000` | 1.2.0 | 18.3.2 | Unity 2022.3.36f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
 | [LEGO® Jurassic World™](01001C100E772000/README.md) | `01001C100E772000` | 1.0.1 | 7.3.2 | Traveller's Tales' engine; profile from Polar, untested here | NVN |
 | [Wolfenstein: Youngblood](01003BD00CAAE000/README.md) | `01003BD00CAAE000` | 1.6 | 8.2.0 | id Tech 6 (GLSLC), Havok, Wwise, Bink 2; profile from nxnative, untested here | NVN |
+| [Vampyr](01000BD00CE64000/README.md) | `01000BD00CE64000` | 0.4 | 8.2.0 | Unreal Engine 4 (version 3 paks), Wwise, CRIWARE; profile from peanuts-kits, untested here | NVN |
+| [METAL GEAR SOLID 2: Sons of Liberty](0100A4301AA0C001/README.md) | `0100A4301AA0C001` | 2.1.0 | 14.3.0 | Konami engine on NVN; profile from nxhost, untested here | NVN |
 
 ## Keys
 

@@ -387,6 +387,8 @@ OPTION_LEDGER = [   # (title ID, row, entry)
      'why': _PSO_ASYNC + ': daylit walls left black with white edges; the player may still turn them on'}),
     ('01001BE01908C000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
      'why': _PSO_ASYNC + ': black sections on tracks and cars; the player may still turn them on'}),
+    ('0100B2301F4A8000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
+                                          'why': "Max's camera draws its photo once and keeps it: in a run on a phone in another app the first photo came out black, its one draw skipped while its pipeline was made (peanuts-kits, pwnguino; not run here)"}),
     ('010032B015D66000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
      'why': _PSO_ASYNC + ': a cold start may skip draws the game keeps (from TRIANGLE STRATEGY, not seen in this game); the player may still turn them on'}),
     ('010067B017588000', 'DM_VK_BEZEL_SSBO_FAST', {'class': 'repair', 'what': 'DM_VK_SB_GW=0 and DM_VK_SB_UNBOUNDED=0 together (GameActivity), recommended on every driver',

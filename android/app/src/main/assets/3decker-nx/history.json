@@ -498,6 +498,10 @@
    "console": "Switch 1",
    "name": "Touhou Mystia's Izakaya"
   },
+  "01000BD00CE64000": {
+   "console": "Switch 1",
+   "name": "Vampyr"
+  },
   "01000BF0152FA000": {
    "console": "Switch 1",
    "name": "Zombie Army 4: Dead War"
@@ -3194,6 +3198,10 @@
    "console": "Switch 1",
    "name": "METAL GEAR SOLID 2: Sons of Liberty - Master Collection Version"
   },
+  "0100A4301AA0C001": {
+   "console": "Switch 1",
+   "name": "METAL GEAR SOLID 2: Sons of Liberty"
+  },
   "0100A4B012D72000": {
    "console": "Switch 1",
    "name": "Roguebook"
@@ -5029,6 +5037,24 @@
  },
  "entries": [
   {
+   "id": "2.1.3-zombie-army-4-60-fps",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "01000BF0152FA000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ahora va a 60 FPS, con límites de hasta 120, y en pantallas anchas el mundo 3D llena la pantalla sin estirarse (versión 1.1.0). Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora roda a 60 FPS, com limites de até 120, e em telas largas o mundo 3D preenche a tela sem esticar (versão 1.1.0). Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now runs at 60 fps, with caps up to 120, and on wide screens the 3D world fills the screen without stretching (version 1.1.0). We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.1.3-world-war-z-mundo-blanco",
    "version": "2.1.3",
    "date": "-",
@@ -5085,6 +5111,24 @@
     "en": "Rumble should no longer stay on when you switch between TV and handheld mode while playing. Being tested."
    },
    "area": "controles"
+  },
+  {
+   "id": "2.1.3-version-0100e95004038000",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "0100E95004038000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 3.0.1, con su límite de 60 FPS. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 3.0.1, com seu limite de 60 FPS. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 3.0.1 too, with its 60 fps cap. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
   },
   {
    "id": "2.1.3-texturas-escritas-a-tiempo",
@@ -5228,6 +5272,24 @@
     "en": "If the phone fails the memory check, you tap Try anyway and the game closes for memory, the app now says there is not enough memory and that another driver or preparing again will not fix it. Being tested."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.3-shovel-knight-dig-partidas-largas",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "0100B62017E68000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Más espacio de direcciones, para que las partidas largas no terminen en un cierre. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Mais espaço de endereços, para que as partidas longas não acabem em um fechamento. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "More address space, so long sessions do not end in a crash. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
   },
   {
    "id": "2.1.3-sensores-fuera-de-imagen",
@@ -5421,6 +5483,24 @@
     "en": "It can now be prepared in the app, with the base version 1.12, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». Its authors tried it on a Mac; nobody has tried it on Android."
    },
    "area": "consolas"
+  },
+  {
+   "id": "2.1.3-perfil-vampyr",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "01000BD00CE64000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Al cargar, la imagen puede pararse unos segundos, y a 60 FPS el teléfono se calienta mucho.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ao carregar, a imagem pode parar por alguns segundos, e a 60 FPS o celular esquenta muito.",
+    "en": "It can now be prepared in the app, with update 0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game». Loading can stop the picture for a few seconds, and 60 fps makes the phone very hot."
+   }
   },
   {
    "id": "2.1.3-perfil-turok-2-seeds-of-evil",
@@ -5711,6 +5791,24 @@
    }
   },
   {
+   "id": "2.1.3-perfil-metal-gear-solid-2-sons-of-liberty",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "0100A4301AA0C001"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es parte de una colección: ábrelo desde la primera pantalla de la colección, que le dice en qué idioma va.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Faz parte de uma coleção: abra-o na primeira tela da coleção, que informa o idioma.",
+    "en": "It can now be prepared in the app, with update 2.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game». It is part of a collection: start it from the collection's first screen, which tells it its language."
+   }
+  },
+  {
    "id": "2.1.3-perfil-life-is-strange-true-colors",
    "version": "2.1.3",
    "date": "-",
@@ -5958,6 +6056,29 @@
    }
   },
   {
+   "id": "2.1.3-marvel-ultimate-alliance-3-preparar",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "010060700AC50000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Prepararlo ya no debería detenerse porque faltan 50 shaders: son shaders que no están en los archivos del juego. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "O preparo não deve mais parar porque faltam 50 shaders: são shaders que não estão nos arquivos do jogo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "Preparing it should no longer stop because 50 shaders are missing: those shaders are in none of the game's files. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1690,
+    1881,
+    2476
+   ]
+  },
+  {
    "id": "2.1.3-marvel-ultimate-alliance-3-30-fps",
    "version": "2.1.3",
    "date": "-",
@@ -6066,6 +6187,27 @@
     "en": "On handhelds and phones with little memory for 32-bit games, the sound could be missing. The setting that brought it back for one player, \"More free memory (test)\", is now on from the start. Nothing changes on other devices."
    },
    "area": "sonido"
+  },
+  {
+   "id": "2.1.3-lis-double-exposure-arranque",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "0100B2301F4A8000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambios para que no se cierre al arrancar, y para que la primera foto con la cámara de Max no salga negra. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Mudanças para não fechar ao iniciar, e para a primeira foto com a câmera da Max não sair preta. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "Changes so it does not close while starting, and so the first photo taken with Max's camera does not come out black. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    7125
+   ]
   },
   {
    "id": "2.1.3-limite-fps-sin-efecto",
@@ -6221,6 +6363,24 @@
    "area": "controles"
   },
   {
+   "id": "2.1.3-bomberman-r2-partidas-largas",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "0100B87017D94000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Más espacio de direcciones para las partidas largas, y menos tirones cortos cuando el juego libera memoria. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Mais espaço de endereços para as partidas longas, e menos engasgos curtos quando o jogo libera memória. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "More address space for long sessions, and fewer short hitches when the game frees memory. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.1.3-batman-arkham-preparar",
    "version": "2.1.3",
    "date": "-",
@@ -6306,6 +6466,24 @@
     "en": "The game closed while opening because the app did not leave it enough memory space. It now gets the same as on a Switch. Not tested on a phone, and another fault may follow."
    },
    "area": "crash"
+  },
+  {
+   "id": "2.1.3-arceus-titulo-y-fabricar",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "01001F5010DFA000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con un límite de FPS elegido, a veces el botón A no hacía nada en la pantalla de título y el juego se quedaba congelado al fabricar objetos. Está corregido para la versión 1.1.1, sin preparar los shaders otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Com um limite de FPS escolhido, às vezes o botão A não fazia nada na tela de título e o jogo congelava ao fabricar itens. Está corrigido para a versão 1.1.1, sem preparar os shaders de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "With a frame rate cap selected, A sometimes did nothing on the title screen and the game froze while crafting items. Fixed for version 1.1.1, with no shaders to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
   },
   {
    "id": "2.1.3-apoyar-el-proyecto-213",

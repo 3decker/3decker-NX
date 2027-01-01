@@ -626,6 +626,8 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Mouthwashing | `0100434022E6A000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (528c5ddd, by marcinsz89; GPL-3.0-only), not tested yet in this app; update 1.0.3416.20.134 (v131072) |
 | Turbo Overkill | `0100D1A01D7BA000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (951165c5, by marcinsz89; GPL-3.0-only), not tested yet in this app; update 1.2.0 (v196608) |
 | LEGO® Jurassic World™ | `01001C100E772000` | Profile from [hidayat077/Polar](https://github.com/hidayat077/Polar) (82bb42da, by hidayat077; MIT), not tested yet in this app; update 1.0.1 (v65536). Its author plays it with sound at 30 fps on a Snapdragon 870 phone; longer play, the movies and the DLC are not checked |
+| Vampyr | `01000BD00CE64000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (d22eb522, by pwnguino; GPL-3.0-only), not tested yet in this app; update 0.4 (v131072). Loading can stop the picture for a few seconds, and 60 fps makes the phone very hot |
+| METAL GEAR SOLID 2: Sons of Liberty | `0100A4301AA0C001` | Profile from [NamelessSaint8/nxhost](https://github.com/NamelessSaint8/nxhost) (d86b0f5b, by NamelessSaint8; MIT), not tested yet in this app; update 2.1.0 (v720896). It is part of a collection: start it from the collection's first screen, which tells it its language |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -1517,7 +1519,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1092 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 17 higher than this table's, because 17 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1093 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 18 higher than this table's, because 18 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -2563,6 +2565,7 @@ This table has the 1092 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Valkyria Chronicles 4 | `0100C11009378000` | 1.0.1 | No |  |
 | Vampire Crawlers | `010040502453E000` | v1.5.1 | No |  |
 | Vampire Survivors | `010089A0197E4000` | 1.14.111 | No |  |
+| Vampyr | `01000BD00CE64000` | 0.4 | No |  |
 | Velocity 2X | `010002800B818000` | 1.0.10 | No |  |
 | Viewfinder | `0100F9D023176000` | 1.0.0 | No | <a href="https://github.com/dnyan007"><img src="https://img.shields.io/badge/dnyan007-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dnyan007"></a> |
 | Village in the Shade | `0100254027E50000` | 1.0.0, 1.3.1 | No |  |
@@ -2592,7 +2595,7 @@ This table has the 1092 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | World War Z | `010099F013898000` | 1.0.8 | No |  |
 | Wreckfest | `0100DC0012E48000` | 1.0.2 | No |  |
 | XCOM 2 Collection | `0100D0B00FB74000` | 1.0.3 | No |  |
-| Xenoblade Chronicles 2 | `0100E95004038000` | 2.1.0 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
+| Xenoblade Chronicles 2 | `0100E95004038000` | 2.1.0, 3.0.1 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | Xenoblade Chronicles 2 (Japan) | `0100F3400332C000` | 3.0.1 | No |  |
 | Xenoblade Chronicles 2: Torna - The Golden Country | `0100C9F009F7A000` | 2.0.1 | No |  |
 | Xenoblade Chronicles 3 | `010074F013262000` | 2.2.1 | Yes | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
