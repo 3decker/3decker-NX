@@ -5458,6 +5458,30 @@
    "area": "reportes"
   },
   {
+   "id": "2.1.4-reportes-lista-vacia",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100DD301A686000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Sigue pudiendo cerrarse en el título en algunas partidas. Si pasa, el reporte dice ahora de dónde salió la lista vacía que lo cierra, el dato que nos falta para arreglarlo. El juego va igual.",
+    "pt": "Ainda pode fechar no título em algumas partidas. Se acontecer, o relatório agora diz de onde veio a lista vazia que o fecha, o dado que falta para corrigirmos. O jogo funciona igual.",
+    "en": "It can still close at the title in some runs. If it does, the report now says where the empty list that closes it came from, the piece we lack to fix it. The game runs the same."
+   },
+   "reports": [
+    6425,
+    6136,
+    5697,
+    5809
+   ]
+  },
+  {
    "id": "2.1.4-reportes-limite-del-driver",
    "version": "2.1.4",
    "date": "-",

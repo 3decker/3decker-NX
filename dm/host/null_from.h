@@ -138,6 +138,19 @@ static inline int nf_value(const null_from *f, int from, int r, int deep, uint64
     if (d.kind == NF_LOAD) return !f->rd(b, out, 8);
     *out = b; return 1;
 }
+// The address of an item of a list: base + number * size (MADD, SMADDL, UMADDL) or base + (number << shift) (ADD with a shifted or extended register). 1 with the registers, sh -1 for a size in
+// register rs. A plain sum of two registers does not say which one is the list, so it is not one. A list that is null or empty gives a small address that is not 0, so "was computed at" was all
+// the line said: LOLLIPOP CHAINSAW RePOP (#388, #6425 and nine more) reads item 3 of a list of 88-byte items that is null
+static inline int nf_item(uint32_t w, int r, int *base, int *num, int *rs, int *sh) {
+    *num = (int)((w >> 16) & 31); *rs = -1; *sh = -1;
+    if ((int)(w & 31) != r) return 0;
+    if ((w & 0xffe08000u) == 0x9b000000u || (w & 0xff608000u) == 0x9b200000u) {
+        *base = (int)((w >> 10) & 31); *num = (int)((w >> 5) & 31); *rs = (int)((w >> 16) & 31); return *base != 31; }
+    *base = (int)((w >> 5) & 31);
+    if ((w & 0xffe00000u) == 0x8b000000u) { *sh = (int)((w >> 10) & 63); return *sh > 0 && *base != 31; }
+    if ((w & 0xffe00000u) == 0x8b200000u) { *sh = (int)((w >> 10) & 7); return *base != 31; }
+    return 0;
+}
 // The function behind an import stub (ADRP x16; LDR x17, [x16, #]; ...; BR x17), or to itself
 static inline uint64_t nf_import(const null_from *f, uint64_t to) {
     uint32_t s[4]; uint64_t v = 0;
@@ -174,6 +187,14 @@ static inline int null_from_text(null_from *f, uint64_t pc, int call, char *out,
             if (known) { f->name(b + (uint64_t)d.imm, c, sizeof c); NF_PUT("%s%s, which %s now", d.rn >= 0 ? " = " : "", c, f->rd(b + (uint64_t)d.imm, &v, 8) ? "cannot be read" : v ? "is not 0" : "holds 0"); }
             links++; if (d.rn < 0 || d.rn == 31) break;
             r = d.rn; from = j + 1; continue; }
+        int ba, nu, rs, sh;
+        if (d.kind == NF_OTHER && nf_item(f->w[f->path[j]], r, &ba, &nu, &rs, &sh)) {
+            uint64_t v = 0;
+            NF_PUT("; x%d = x%d + item x%d", r, ba, nu);
+            if (nf_value(f, j + 1, nu, 0, &v)) NF_PUT(" (%llu)", (unsigned long long)v);
+            if (sh >= 0) NF_PUT(" of %u bytes", 1u << sh); else if (nf_value(f, j + 1, rs, 0, &v)) NF_PUT(" of %llu bytes", (unsigned long long)v); else NF_PUT(" times x%d", rs);
+            NF_PUT(" at %s", a);
+            r = ba; from = j + 1; continue; }
         if (d.kind == NF_CALL) {
             uint32_t q = f->w[f->path[j]];
             NF_PUT("; x%d %s the call at %s", r, r ? "was left by" : "is the answer of", a);

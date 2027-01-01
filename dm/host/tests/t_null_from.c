@@ -82,6 +82,23 @@ int main(void) {
         CHECK(say(w, N(w), 11, 0, sizeof t)); HAS("x8 was read at main+0x1028 from [x19+0] = 0x5000, which holds 0 now; x19: not set in the 1 instructions before");   // the RET ends another function
         CHECK(!say(w, N(w), 0, 0, sizeof t) && !say(w, N(w), 40, 0, sizeof t) && !say(w, N(w), -400, 0, sizeof t));
         CHECK(say(w, N(w), 11, 0, 20) && strlen(t) == 19 && t[20] == '#'); }   // never past the buffer
+    {   // an item of a list that is null: the address is small and not 0, and the line goes on to the list (LOLLIPOP CHAINSAW RePOP)
+        static const uint32_t w[] = {
+            0xf9401a6a,   // ldr x10, [x19, #0x30]
+            0x52800b0c,   // mov w12, #0x58
+            0x9bac296a,   // umaddl x10, w11, w12, x10
+            0xb9409d49,   // ldr w9, [x10, #0x9c]
+            0x8b0b1148,   // add x8, x10, x11, lsl #4
+            0xf9400108,   // ldr x8, [x8]
+            0x8b0b0148,   // add x8, x10, x11
+            0xf9400108,   // ldr x8, [x8]
+            0x9b0c7d6a,   // mul x10, x11, x12
+            0xb9409d49};  // ldr w9, [x10, #0x9c]
+        fresh(); x[19] = 0x5000; x[10] = 0x108; x[11] = 3; x[12] = 0x58; put(0x5030, 0);
+        CHECK(say(w, N(w), 3, 0, sizeof t)); HAS("main+0x100c uses [x10+156] with x10=0x108; x10 = x10 + item x11 (3) of 88 bytes at main+0x1008; x10 was read at main+0x1000 from [x19+48] = 0x5030, which holds 0 now"); NOT("computed");
+        x[8] = 0x30; CHECK(say(w, N(w), 5, 0, sizeof t)); HAS("x8 = x10 + item x11 (3) of 16 bytes at main+0x1010; x10 = x10 + item x11 (3) of 88 bytes at main+0x1008; x10 was read at");
+        CHECK(say(w, N(w), 7, 0, sizeof t)); HAS("; x8 was computed at main+0x1018"); NOT("item");    // which of the two is the list is not known
+        CHECK(say(w, N(w), 9, 0, sizeof t)); HAS("; x10 was computed at main+0x1020"); NOT("item"); }   // no list in it
     srand(1);   // any words at all: it ends, inside its buffer
     for (int i = 0; i < 20000; i++) {
         static uint32_t w[2 * NF_SIDE + 1];
