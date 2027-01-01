@@ -136,7 +136,7 @@
     <string name="home_ready_game_code_update_stopped">準備完了 · ゲームコードの更新が停止しました。タップで再試行</string>
     <string name="home_ready_shaders_need_one_update">準備完了 · シェーダーの更新が一度必要です</string>
     <string name="home_ready_update">準備完了 · 更新</string>
-    <string name="home_ready_updating_game_code">準備完了 · ゲームコードを更新中</string>
+    <string name="home_ready_updating_game_code">数分で準備完了 · ゲームコードを更新中</string>
     <string name="home_ready_updating_shaders">準備完了 · シェーダーを更新中</string>
     <string name="home_remakes_what_does_not_fit">互換性のない部分を作り直します</string>
     <string name="home_remove">削除</string>

@@ -938,7 +938,7 @@ Ready · game code update waits	Prêt · mise à jour du code du jeu en attente
 Ready · shader update starting	Prêt · mise à jour des shaders au démarrage
 Ready · shader update waits for the other game's preparing	Prêt · la mise à jour des shaders attend la préparation de l'autre jeu
 Ready · shaders need one update	Prêt · les shaders ont besoin d'une mise à jour
-Ready · updating game code	Prêt · mise à jour du code du jeu
+Ready in a few minutes · updating game code	Prêt dans quelques minutes · mise à jour du code du jeu
 Ready · updating shaders	Prêt · mise à jour des shaders
 Reverse landscape (fixed): the game window keeps the other landscape side and never flips	Paysage inversé (fixe) : la fenêtre du jeu garde l'autre côté paysage et ne se retourne jamais
 Shaders need one update	Les shaders ont besoin d'une mise à jour
@@ -946,6 +946,7 @@ Shaders needed	Shaders nécessaires
 Shaders up to date: nothing to translate.	Shaders à jour : rien à traduire.
 Showing the rows made for testing: Advanced resolution, Upscaler and Dynamic resolution	Affichage des lignes faites pour les tests : résolution avancée, Upscaler et Résolution dynamique
 This game cannot start yet	Ce jeu ne peut pas encore démarrer
+The game plays with the shaders in its pack. This app version can make better ones: Update shaders on the game's page.	Le jeu tourne avec les shaders de son pack. Cette version de l'app peut en faire de meilleurs : Mettre à jour les shaders sur la page du jeu.
 The pack has no shaders for this app version.	Le pack n'a pas de shaders pour cette version de l'app.
 The pack is for another update of this game. Prepare again rewrites the game's code (a few minutes; shaders are kept).	Le pack est pour une autre mise à jour de ce jeu. Préparer à nouveau réécrit le code du jeu (quelques minutes ; les shaders sont conservés).
 This app version needs new shaders. Prepare shaders translates them from your dump (the game's code is kept).	Cette version de l'app a besoin de nouveaux shaders. Préparer les shaders les traduit depuis votre dump (le code du jeu est conservé).

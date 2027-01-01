@@ -867,7 +867,7 @@ public final class MainActivity extends Activity {
                 if (!key.equals(updateDone)) { updateDone = key; done = true; }
                 continue;
             }
-            if (j.currentStep().equals("rewrite")) { Ui.status(e.getKey(), s.equals("running") ? "Ready · updating game code" : "Ready · game code update paused", R.color.bn_leaf); continue; }   // (its progress once the rewrite step reports one)
+            if (j.currentStep().equals("rewrite")) { Ui.status(e.getKey(), s.equals("running") ? "Ready in a few minutes · updating game code" : "Ready · game code update paused", R.color.bn_leaf); continue; }   // (its progress once the rewrite step reports one)
             Ui.status(e.getKey(), ShaderLibs.updatingText(java.util.Locale.getDefault(), j.shadersDone(), j.shadersTotal(), Job.etaText(j.shadersEta()), !s.equals("running")), R.color.bn_leaf);
         }
         if (done) { refresh(); return; }   // the new library is in: the cards' states are checked again ("Ready")
@@ -1135,7 +1135,7 @@ public final class MainActivity extends Activity {
                 // the card says so like a shader update. Play stays on: the new code is swapped in only when the rewrite is complete
                 if (own) {
                     if (Ondevice.autoCodeUpdate(this, new File(g.gameDir), new File(g.packDir))) {
-                        Ui.status(st, "Ready · updating game code", R.color.bn_leaf);
+                        Ui.status(st, "Ready in a few minutes · updating game code", R.color.bn_leaf);
                         updating.put(st, g); updateTick();
                     } else Ui.status(st, "Ready · game code update waits", R.color.bn_leaf);   // a game or another job runs (or it was tried this run): the next check starts it
                     return;

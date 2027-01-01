@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Cuando la app actualiza el código de un juego ya preparado, su tarjeta dice ahora que estará listo en unos minutos. Antes decía «Listo», pero Jugar todavía no lo abría.
+pt	Quando o app atualiza o código de um jogo já preparado, o cartão agora diz que ele fica pronto em alguns minutos. Antes dizia «Pronto», mas Jogar ainda não o abria.
+en	When the app updates the code of a game that is already prepared, its card now says that it will be ready in a few minutes. It used to say “Ready”, but Play did not open it yet.
+source	android/app/src/main/java/dev/nxnative/android/MainActivity.java updateTick; PackCheck.blocking

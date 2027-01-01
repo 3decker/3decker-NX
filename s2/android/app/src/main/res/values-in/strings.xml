@@ -135,7 +135,7 @@
     <string name="home_ready_game_code_update_stopped">Siap · pembaruan kode game terhenti, ketuk untuk mencoba lagi</string>
     <string name="home_ready_shaders_need_one_update">Siap · shader perlu diperbarui sekali</string>
     <string name="home_ready_update">Siap · pembaruan</string>
-    <string name="home_ready_updating_game_code">Siap · memperbarui kode game</string>
+    <string name="home_ready_updating_game_code">Siap dalam beberapa menit · memperbarui kode game</string>
     <string name="home_ready_updating_shaders">Siap · memperbarui shader</string>
     <string name="home_remakes_what_does_not_fit">Membuat ulang bagian yang tidak cocok</string>
     <string name="home_remove">Hapus</string>
