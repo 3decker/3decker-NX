@@ -301,7 +301,7 @@ public final class UpdatePage extends Activity {
         if (notesOnly || isFinishing()) return;
         Offer o = Updates.offer();
         Problem p = Updates.problem();
-        String sig = Updates.phase() + "|" + (o == null ? "" : o.tag) + "|" + (p == null ? "" : p.text) + "|" + Updates.asks() + "|" + Updates.building();
+        String sig = Updates.phase() + "|" + (o == null ? "" : o.tag) + "|" + (p == null ? "" : p.text) + "|" + Updates.asks() + "|" + Updates.building() + "|" + Updates.small();
         if (!sig.equals(shown)) { shown = sig; state(o, p); }
         numbers();
         if (headTitle != null && !wide) {

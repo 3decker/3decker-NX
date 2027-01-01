@@ -292,6 +292,7 @@ public final class Updates {
             try {
                 ApkDownload.Web web = TestRelease.on != null ? TestRelease.on : new HttpWeb();
                 Phone phone = new Phone(app, metered, mine);
+                if (small != null && o.tag.equals(prefs(app).getString("whole", null))) throw Problem.patch(o.apk.size, "it did not work before");   // the job before this one found out after the tap
                 ApkDownload.Progress p = (n, all) -> UI.post(() -> {
                     if (phase != Phase.RUNNING || job != mine) return;
                     if (n < done) { started = n; startedAt = SystemClock.elapsedRealtime(); }   // from the start again
@@ -321,7 +322,8 @@ public final class Updates {
                 ApkDownload.clear(patchDir(app));
             }
             UI.post(() -> {
-                if (job != mine || phase != Phase.RUNNING) return;   // paused, deleted or started again meanwhile
+                boolean useless = p != null && p.why == Problem.Why.PATCH && phase == Phase.PAUSED && offer != null && offer.tag.equals(o.tag);   // paused just as the small update failed: there is nothing to go on with
+                if ((job != mine || phase != Phase.RUNNING) && !useless) return;   // paused, deleted or started again meanwhile
                 built = -1;
                 if (p == null || p.why == Problem.Why.PATCH) patch = null;   // the whole APK is here, or is to be
                 total = size();
@@ -345,10 +347,21 @@ public final class Updates {
     public static void discard(Context c) {
         if (phase == Phase.INSTALLING) return;
         Context app = c.getApplicationContext();
+        Offer o = offer;
         job.set(true);
-        WORK.execute(() -> clear(app));
+        WORK.execute(() -> {
+            clear(app);
+            ApkDownload.Want less = fit(app, o);   // a finished download left none to ask for; the next one may be small again
+            UI.post(() -> {
+                if (offer != o || phase != Phase.FOUND) return;
+                patch = less;
+                total = size();
+                for (Runnable r : LISTENERS) r.run();
+            });
+        });
         built = -1;
         done = 0;
+        total = size();
         set(offer == null ? Phase.NONE : Phase.FOUND, null);
     }
 
