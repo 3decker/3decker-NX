@@ -761,6 +761,17 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Fix:** keep the same probe limits, but count live entries before deciding whether to double. Rebuild at the same size up to half live in `plat_android.c` (`pm_rehash`, limit three quarters) and up to three eighths live in both Android versions of `vka_shader.c` (`pr_put`, limit one half). This leaves room for more insertions before the next rebuild. The separate copies that keep earlier commands replayable are unchanged. `test_program_table_churn.py` checks both replays with 32,000 program replacements.
 - **Found on:** Xenoblade Chronicles 3 v2.2.1 (AYN Thor, Turnip Mesa 26.2.6, docked). In 3decker 2.1.0, over four trips through Erythia Sea the key table went from 32,768 slots to 65,536 with 7,763 then 7,756 live keys, and the resolved table from 8,192 to 16,384 with 638 then 661 live programs. With the fix on the same version, all twelve stops had 16,384 key slots and 4,096 resolved slots (1.69 MiB less at stop four). The native heap still grew: from stop two to twelve the driver added 171 command buffers and the host kept copies for new program versions and their index. A repeated bind of an unchanged program reuses its copy.
 
+### How much driver memory each pipeline holds on Qualcomm's driver (Android)
+
+- **Symptom:** Android closes the game for lack of memory on Qualcomm's own driver, with a few GB of graphics memory that the replay's own allocations do not explain.
+- **Cause (to be measured here):** Qualcomm's driver gives a pipeline whose shaders need any scratch memory a block of its own for every fiber the GPU runs at once, held until the pipeline
+  is destroyed. The author of droidplay-core measured 12 MiB (compute) and 24 MiB (graphics) for a few spilled bytes on an Adreno 740, and 98 such pipelines at Ocarina of Time's title.
+- **Fix:** none yet. `DM_VK_PIPE_MEM=1` (restart, default 0; Qualcomm's own driver only) only logs it (`vka_pipemem.h`), from `VK_EXT_device_memory_report`.
+- **Check:** `[pipe-mem]` lines: one for each of the first 200 pipelines with a block of 4 MiB or more (its vertex / pixel or compute shader keys, when they are known, its size, how long it took), and a
+  summary every 64 pipelines with the blocks the driver holds now. `2` gives every pipeline a line. `dm/tools/tests/test_pipe_mem.py`. Not run on a phone.
+- **Open:** if the blocks are many, the fix is to destroy such a pipeline while no draw uses it and to make it again from the driver's cache.
+- **Found on:** not measured here yet.
+
 ### Pipeline cache of earlier shader libraries (Android)
 
 - **Symptom:** on Turnip (`DM_VK_DRIVER`), the game process vanishes 35-53 s after launch, before the first 3D frames, with no error line in the log; on Qualcomm's driver the same run plays. `dumpsys activity exit-info dev.nxnative.android` gives `reason=3 (LOW_MEMORY)`, logcat `lowmemorykiller: Kill 'dev.nxnative.android:game' … device is low on swap … thrashing`. `dumpsys meminfo <pid>` of the game shows `GL mtrack` at about 5.2 GB from the first seconds (Qualcomm's driver: under 1 MB), and `MemAvailable` drops by as much while the pipeline cache line (`[vk] pipeline cache …: N bytes read`) is logged.

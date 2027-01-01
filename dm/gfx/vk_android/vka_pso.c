@@ -747,7 +747,9 @@ static void build_explain(void *addr) {
 void crash_set_wait_dump(void (*fn)(void));
 void dm_fault_explain_register(void (*fn)(void *addr));
 static void build_reg(void) { crash_set_wait_dump(vka_pso_wait_dump); dm_fault_explain_register(build_explain); }
+void vka_pipemem_tag(uint64_t vs, uint64_t fs);   // 3DECKER-NX: vka_pipemem.h
 static int build_begin(const char *what, uint64_t vs, uint64_t fs) {
+    vka_pipemem_tag(vs, fs);   // 3DECKER-NX
     static pthread_once_t o = PTHREAD_ONCE_INIT; pthread_once(&o, build_reg);
     for (int i = 0; i < NBUILD; i++) { pid_t z = 0; if (atomic_compare_exchange_strong(&g_build[i].tid, &z, -1)) {
         atomic_store(&g_build[i].what, what); atomic_store(&g_build[i].vs, vs); atomic_store(&g_build[i].fs, fs); atomic_store(&g_build[i].px, 0); atomic_store(&g_build[i].cc, 0); atomic_store(&g_build[i].t0, now_ns()); atomic_store(&g_build[i].tid, gettid()); return i; } }

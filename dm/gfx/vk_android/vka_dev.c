@@ -17,6 +17,7 @@
 #include "vk_android.h"   // PEANUTS: vka_guest_enabled
 #include "vka_auto.h"
 #include "vka_psoguard.h"   // 3DECKER-NX: vkpg_big_driver
+#include "vka_pipemem.h"    // 3DECKER-NX: DM_VK_PIPE_MEM
 _Static_assert(VKA_DRV_QCOM == VK_DRIVER_ID_QUALCOMM_PROPRIETARY && VKA_DRV_TURNIP == VK_DRIVER_ID_MESA_TURNIP && VKA_DRV_RADV == VK_DRIVER_ID_MESA_RADV && VKA_DRV_SAMSUNG == VK_DRIVER_ID_SAMSUNG_PROPRIETARY, "vka_auto.h driver IDs");
 
 // One "[auto] KEY=value because driver_id=N (name)" line for each automatic default by driver this device takes (vka_auto.h), once per run at device creation; a switch
@@ -317,6 +318,10 @@ static int init_once(void) {
     const char *fault_env = getenv("DM_VK_DEVICE_FAULT");
     int x_fault = has_ext(de, nde, VK_EXT_DEVICE_FAULT_EXTENSION_NAME) && !(fault_env && !strcmp(fault_env, "0"));
     if (x_fault) dext[ndext++] = VK_EXT_DEVICE_FAULT_EXTENSION_NAME;
+    // 3DECKER-NX: DM_VK_PIPE_MEM (restart, default 0; a diagnostic, Qualcomm's own driver only): the driver memory of each pipeline in the log (vka_pipemem.h)
+    g_pm.level = pdr0.driverID == VK_DRIVER_ID_QUALCOMM_PROPRIETARY ? VKA_ENV("DM_VK_PIPE_MEM", 0) : 0;
+    int x_pm = g_pm.level > 0 && has_ext(de, nde, VK_EXT_DEVICE_MEMORY_REPORT_EXTENSION_NAME);
+    if (x_pm) dext[ndext++] = VK_EXT_DEVICE_MEMORY_REPORT_EXTENSION_NAME;
     // PEANUTS: VK_EXT_transform_feedback for NVN transform feedback (vka_tf.c). DM_VK_XFB=0 (restart) leaves it off: such draws are then skipped or drawn without capture, as before
     const char *xfb_env = getenv("DM_VK_XFB");
     int x_xfb = has_ext(de, nde, VK_EXT_TRANSFORM_FEEDBACK_EXTENSION_NAME) && !(xfb_env && !strcmp(xfb_env, "0"));
@@ -392,6 +397,7 @@ static int init_once(void) {
 #define LINK(on, st) if (on) { (st).pNext = chain; chain = &(st); }
     struct { VkStructureType sType; void *pNext; VkBool32 queuePerfHint; } fph = {(VkStructureType)1000302001};   // VkPhysicalDeviceQueuePerfHintFeaturesQCOM (not in the NDK's headers yet)
     LINK(x_vin, fvin) LINK(x_rob, frob) LINK(x_i8, fi8) LINK(x_div, fdiv) LINK(x_ph, fph) LINK(x_gpl, fgpl) LINK(x_mesh, fmesh) LINK(x_fault, ffault)
+    VkPhysicalDeviceDeviceMemoryReportFeaturesEXT fpm = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_MEMORY_REPORT_FEATURES_EXT}; LINK(x_pm, fpm)   // 3DECKER-NX: DM_VK_PIPE_MEM
     LINK(core_m5 || x_m5, fm5)   // PEANUTS: bounded draw ranges
     LINK(x_xfb, fxfb)   // PEANUTS: transform feedback (vka_tf.c)
     LINK(x_fbl, ffbl) LINK(x_fbl, ffbd)   // PEANUTS: feedback loops (vka_draw.c)
@@ -447,12 +453,16 @@ static int init_once(void) {
     float prio = 1.f;
     VkDeviceQueueCreateInfo qci = {VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO, .queueFamilyIndex = V.qf, .queueCount = 1, .pQueuePriorities = &prio};
     VkDeviceCreateInfo dci = {VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, .pNext = &f2, .queueCreateInfoCount = 1, .pQueueCreateInfos = &qci, .enabledExtensionCount = ndext, .ppEnabledExtensionNames = dext};
+    VkDeviceDeviceMemoryReportCreateInfoEXT pmi = {VK_STRUCTURE_TYPE_DEVICE_DEVICE_MEMORY_REPORT_CREATE_INFO_EXT, &f2, 0, pm_report, NULL};   // 3DECKER-NX: DM_VK_PIPE_MEM
+    x_pm = x_pm && fpm.deviceMemoryReport; if (x_pm) dci.pNext = &pmi;
     void vka_kgsl_before(int has_ext, int driver_id), vka_kgsl_after(int has_hint); vka_kgsl_before(x_ph, (int)pdr0.driverID);   // the kernel contexts the device's queue gets (the KGSL floor below)
     const VkAllocationCallbacks *dac = VKA_ENV("DM_VK_DEV_ALLOC", pdr0.driverID == VK_DRIVER_ID_MESA_TURNIP) ? &g_dev_alloc : NULL;   // zero-size allocations (g_dev_alloc)
     if ((r = vk.vkCreateDevice(V.pd, &dci, dac, &V.dev))) VSTOP("vkCreateDevice %d", r);
 #define D(f) vk.f = (PFN_##f)vk.vkGetDeviceProcAddr(V.dev, #f);
     VKA_DEVICE_FNS(D)
 #undef D
+    if (x_pm) { g_pm.gfx = vk.vkCreateGraphicsPipelines; g_pm.cs = vk.vkCreateComputePipelines; vk.vkCreateGraphicsPipelines = pm_graphics; vk.vkCreateComputePipelines = pm_compute; }   // 3DECKER-NX
+    if (g_pm.level > 0) VLOG("[pipe-mem] the driver memory of each pipeline: %s (DM_VK_PIPE_MEM)", x_pm ? "logged" : "the driver has no VK_EXT_device_memory_report");
     if ((lack = need_device())) VSTOP("the driver has no %s", lack);
 #ifdef NX_VK_LEGACY
     if (!dev_v13) {   // 3DECKER-NX Legacy: the extensions' entry points under the core names the replay calls (Cherry Native Legacy; MaliPeanutGPT's fallbacks, MIT)
