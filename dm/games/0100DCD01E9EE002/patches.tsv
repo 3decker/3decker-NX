@@ -1,0 +1,7 @@
+format	1
+# LUNAR 2 Eternal Blue (0100DCD01E9EE002): the rewriter's patches of this game's own build, from nxnative's games/lunar commit (d7b8ee5f, seedds, MIT).
+# 1.0.3 main: both command buffers get 1 MiB of control memory, but the first takes its 1 KiB from the cursor the game also gives its persistent blend states from, without moving it,
+# so the end of each recording writes over a live blend state (a black picture). The first buffer now takes the second KiB of the other buffer's block, which holds control memory alone.
+cut	339936de341db6d2b7af51796e455c0d	0x159330	08e943f9	08f143f9	load the control-only cursor instead of the state cursor
+cut	339936de341db6d2b7af51796e455c0d	0x15934c	010100f9	21001091	add x1, x1, #0x400 instead of storing the aligned cursor back
+binding	what=separate NVN control memory from persistent blend states	now=build	goal=game	purpose=rendering	checked=1.0.3 allocation and recording disassembly and a write watch on the overwritten blend state, by its author	why=the game passes overlapping ranges; the recording function alone does not show the size and exclusive use of the second allocation

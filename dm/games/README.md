@@ -1189,6 +1189,9 @@ One row per profile; the notes are each profile's `README.md`.
 | [Super Mario Bros. 35](0100277011F1A000/README.md) | `0100277011F1A000` | 1.0.2 | 9 | its own engine (.bea archives), NVN; profile from nx2a-config-packages, untested here | NVN |
 | [Winning Post 10 2026](01000AE025452000/README.md) | `01000AE025452000` | 1.0.4 | 20 | Koei Tecmo engine, NVN; profile from nx2a-config-packages, untested here | NVN |
 | [Heaven Dust](010059100D928000/README.md) | `010059100D928000` | 1.0.2 | 9 | Unity 2019.2, NVN; profile from heaven-dust-nx2android, untested here | NVN |
+| [LUNAR Remastered Collection](0100DCD01E9EE000/README.md) | `0100DCD01E9EE000` | 1.0.3 | 18.3.2 | Custom engine, CRIWARE, NVN; profile from nxnative, untested here | NVN |
+| [LUNAR: Silver Star Story Complete (Remastered Collection)](0100DCD01E9EE001/README.md) | `0100DCD01E9EE001` | 1.0.3 | 18.3.2 | Custom engine, CRIWARE, NVN; profile from nxnative, untested here | NVN |
+| [LUNAR 2: Eternal Blue Complete (Remastered Collection)](0100DCD01E9EE002/README.md) | `0100DCD01E9EE002` | 1.0.3 | 18.3.2 | Custom engine, CRIWARE, NVN; profile from nxnative, untested here | NVN |
 
 ## Keys
 

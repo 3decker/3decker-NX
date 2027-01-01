@@ -1,6 +1,6 @@
 # Life is Strange 2 (`0100FD101186C000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100FD101186C000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100FD101186C000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on a Mac. [pwnguino's kit](https://github.com/davdxpx/peanuts-kits/pull/663) played the same version for 61 minutes at 30 fps on a OnePlus CPH2771 (Adreno 829, Turnip), cutscenes, saving and loading included, with the `-nothreadtimeout` this profile sets; without it all 8 starts stopped after the logos.
 >
 > - Only the update 1.1.0 (`v65536`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.

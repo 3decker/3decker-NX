@@ -1,6 +1,6 @@
 # Plants vs. Zombies: Replanted (`01008C50239BE000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01008C50239BE000) (0dfd81e4, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the first lawn, 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01008C50239BE000) (0dfd81e4, by seedds; MIT), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on a Mac. [iTriedGit's kit](https://github.com/davdxpx/peanuts-kits/pull/658) played the same version at 60 fps on an AYN Thor (Adreno 740, Turnip): menus, saves and about 15 minutes of levels up to 5-10.
 >
 > - Only the update 1.5.1 (`v393216`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.

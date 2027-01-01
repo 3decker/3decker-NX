@@ -1349,6 +1349,9 @@ EXPECTED = {
     '0100277011F1A000': ('Super Mario Bros. 35', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01000AE025452000': ('Winning Post 10 2026', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010059100D928000': ('Heaven Dust', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100DCD01E9EE000': ('LUNAR Remastered Collection', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100DCD01E9EE001': ('LUNAR: Silver Star Story Complete (Remastered Collection)', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100DCD01E9EE002': ('LUNAR 2: Eternal Blue Complete (Remastered Collection)', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

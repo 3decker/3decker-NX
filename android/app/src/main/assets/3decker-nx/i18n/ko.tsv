@@ -686,6 +686,8 @@ Split buffer fix	분할 버퍼 수정
 Copies buffer textures whose memory lies in several pieces one piece at a time, so meshes and characters that read them are not left without data. Untested. Restart the game to apply.	메모리가 여러 조각으로 나뉜 버퍼 텍스처를 조각별로 복사해서, 이를 읽는 메시와 캐릭터에 데이터가 빠지지 않게 해요. 테스트 전이에요. 적용하려면 게임을 다시 시작하세요.
 Missing letters fix	빠진 글자 수정
 For menus with missing letters: keeps the letters the game draws into its text image. On by default for this game. Still to be checked in this app. Restart the game to apply.	글자가 빠진 메뉴용: 게임이 글자 이미지에 그린 글자를 유지해요. 이 게임은 기본으로 켜져 있어요. 이 앱에서는 아직 확인 중이에요. 적용하려면 게임을 다시 시작하세요.
+Holes in letters and hair fix	글자와 머리카락 구멍 수정
+Stops letters with holes and white steps along hair with the Turnip driver. Restart the game to apply.	Turnip 드라이버에서 글자에 구멍이 나거나 머리카락 가장자리에 흰 계단이 생기는 것을 막습니다. 적용하려면 게임을 다시 시작하세요.
 Meter bar fix	게이지 막대 수정
 For a black or flashing background behind the bars at the bottom: reads the transparent parts of some compressed textures as transparent. On by default for this game. Still to be checked in this app. Restart the game to apply.	하단 막대 뒤의 배경이 검거나 깜빡일 때: 일부 압축 텍스처의 투명한 부분을 투명하게 읽어요. 이 게임은 기본으로 켜져 있어요. 이 앱에서는 아직 확인 중이에요. 적용하려면 게임을 다시 시작하세요.
 Black blotches fix	검은 얼룩 수정

@@ -1530,7 +1530,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1103 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 18 higher than this table's, because 18 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1104 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 20 higher than this table's, because 20 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -2021,6 +2021,7 @@ This table has the 1103 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Love Is All Around 2 | `0100D2C024D06000` | 1.16.0.223 | No |  |
 | Luigi's Mansion 2 HD | `010048701995E000` | 1.0.0 | No |  |
 | Luigi's Mansion 3 | `0100DCA0064A6000` | 1.4.0 | No |  |
+| LUNAR Remastered Collection | `0100DCD01E9EE000` | 1.0.3 | No |  |
 | LUNARiA -Virtualized Moonchild- | `010020901D47E000` | 1.0.0 | No |  |
 | Lyrica | `010008000C8F6000` | 1.4.0 | No |  |
 | Lyrica2 Stars align | `0100A9C0134DE000` | 1.4.0 | No |  |

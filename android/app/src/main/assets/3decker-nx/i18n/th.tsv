@@ -686,6 +686,8 @@ Split buffer fix	แก้บัฟเฟอร์ที่แยกส่วน
 Copies buffer textures whose memory lies in several pieces one piece at a time, so meshes and characters that read them are not left without data. Untested. Restart the game to apply.	คัดลอกเท็กซ์เจอร์บัฟเฟอร์ที่หน่วยความจำอยู่หลายชิ้นทีละชิ้น เพื่อให้โมเดลและตัวละครที่อ่านมันไม่ขาดข้อมูล ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 Missing letters fix	แก้ตัวอักษรหาย
 For menus with missing letters: keeps the letters the game draws into its text image. On by default for this game. Still to be checked in this app. Restart the game to apply.	สำหรับเมนูที่ตัวอักษรหาย: เก็บตัวอักษรที่เกมวาดลงในภาพข้อความของมัน เปิดเป็นค่าเริ่มต้นสำหรับเกมนี้ ยังต้องตรวจในแอปนี้ รีสตาร์ตเกมเพื่อให้มีผล
+Holes in letters and hair fix	แก้รูในตัวอักษรและเส้นผม
+Stops letters with holes and white steps along hair with the Turnip driver. Restart the game to apply.	ป้องกันตัวอักษรเป็นรูและขั้นบันไดสีขาวตามขอบผมเมื่อใช้ไดรเวอร์ Turnip รีสตาร์ทเกมเพื่อใช้งาน
 Meter bar fix	แก้แถบมาตรวัด
 For a black or flashing background behind the bars at the bottom: reads the transparent parts of some compressed textures as transparent. On by default for this game. Still to be checked in this app. Restart the game to apply.	สำหรับพื้นหลังดำหรือกะพริบหลังแถบด้านล่าง: อ่านส่วนโปร่งใสของเท็กซ์เจอร์บีบอัดบางอย่างให้เป็นโปร่งใส เปิดเป็นค่าเริ่มต้นสำหรับเกมนี้ ยังต้องตรวจในแอปนี้ รีสตาร์ตเกมเพื่อให้มีผล
 Black blotches fix	แก้จุดดำเป็นหย่อม

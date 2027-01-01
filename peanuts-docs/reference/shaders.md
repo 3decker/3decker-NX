@@ -1839,6 +1839,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Source:** [peanuts-native #4312](https://github.com/igawa6/peanuts-native/pull/4312) (montotech), whose author measured on an AYN Thor with Turnip: XCOM 2's lighting pass 9.6 to 6.8 ms, BioShock Infinite's frame 16.6 to 15.1 ms. Not measured in 3decker-NX yet.
 - **Open:** a uniform buffer whose bound range ends inside a vec4: that vec4 is now read whole. Adreno reads it whole either way.
 
+### A uniform vector's component picked per pixel reads another pixel's on Turnip
+
+- **Symptom:** (Android, Turnip) letters or sprites with holes and noise that changes every frame in a still picture (LUNAR Remastered Collection), or white 8-row steps where hair meets skin or the background (Pokémon Violet 4.0.0). Whole with Qualcomm's driver.
+- **Cause:** the translator reads a constant buffer at a computed byte offset as `data[offset >> 4][(offset >> 2) & 3]`. Both indices may differ between the pixels of a draw. Turnip (Mesa's Gen8 V39 and the 25.99.99 build, on an Adreno 740) does not give each pixel its own component then. LUNAR's font shader picks its glyph page that way; Violet's lighting shader `8bc9341cecc2ce7d` its material row, and a wave that held both hair and skin took one component for both.
+- **Fix:** at load time, off by default (`DM_VK_UBO_COMPONENT=1`, restart; `vka_ubocomp.h` `vka_spv_ubo_component`, `vka_shader.c` `ubo_comp` in `prep_words`): in a pixel shader, an access chain into a uniform block whose last index picks a vector's component and is no constant, loaded once right after, becomes a load of the vector and `OpVectorExtractDynamic`. The profiles of LUNAR and of Pokémon Scarlet and Violet turn it on for Turnip.
+- **Check:** `dm/tools/tests/test_ubo_component.py`: a made-up pixel shader, its rewritten module under `spirv-val`, and the other reads left alone. No phone run of 3decker-NX yet.
+- **Source:** nx2android's `nxnative/` folder at `5d008963` and [#850](https://github.com/shirai91/nx2android/pull/850) (rospec14, ElHereward), MIT. They compared Violet on an AYN Odin 2 and LUNAR on an AYN Thor with and without it; no GPU cost measured.
+
 ### Warp gathers of the Ampere tensor instructions in a 64-lane subgroup
 
 - **Symptom:** (Android, Vulkan) the picture pixelated or smeared in blocks: the upscaled 3D image in strips about 16 pixels wide, each stretched from one column, on both the System driver and Turnip; the HUD and the scene before the upscaler (`--dump-gpu` of a frame replay) clean. Worse in dark scenes (Donkey Kong Bananza's opening, "smeared in blocks of about 8 pixels").

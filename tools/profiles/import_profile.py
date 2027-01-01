@@ -66,6 +66,7 @@ SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxn
            'shellkit': ('delusional-png/shellkit', 'GPL-3.0-only', 'kits', 'main')}
 APPS = ('nx2android', 'nx2arm', 'nxhost')   # Android apps of their own, with an android.tsv a game
 MAC = {'nxnative': 'a Mac', 'nxstudio': 'a Mac', 'nxdw8': 'a Mac', 'nxfifa': 'an iPhone'}   # where the runs are of a source that has none on Android
+TOO = 'on Android too: '   # how `ran` starts when another app ran the same build on Android from a profile of its own
 OWN = {'nxandroid': 'nxnative-android', 'suryaplay': 'SuryaPlay', 'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative', 'shellkit': 'Peanuts Native', 'zn51': 'Peanuts Native', 'peanuts-mit': 'Peanuts Native'}   # where its authors run a source's profiles on Android
 TABLES = {'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_facts.tsv', 'shader_facts_manual.tsv', 'shader_pairs.tsv', 'shader_pairs_optional.tsv', 'pso_pairs.tsv',
           'pso_pairs_optional.tsv', 'pso_manifest.tsv', 'shader_files.tsv', 'shader_optional.tsv', 'bf_want.tsv', 'dual_want.tsv', 'geo_mesh.tsv', 'smoke.tsv', 'patches.tsv'}
@@ -267,6 +268,8 @@ def note(r, text, commit):
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's{'' if 'Devnuts' in r['ran'] else ', on ' + OWN[kind(r)]}: {r['ran']}."]
     elif r['ran'].startswith('none: '):
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. **Nobody says they ran the game with it, on any device:** {r['ran'][6:]}."]
+    elif r['ran'].startswith(TOO):
+        out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's, on {MAC[kind(r)]}. {r['ran'][len(TOO)].upper() + r['ran'][len(TOO) + 1:]}."]
     else:
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. **It has never run on Android, in any app:** the runs below are its author's, {r['ran'] if r['ran'].startswith('on ') else 'on ' + MAC[kind(r)] + ': ' + r['ran']}."]
     out.append('>')
@@ -427,7 +430,7 @@ def lists(which):
         else:
             edit('s2/android/app/gradle.properties', lambda t: add_games(t, i))
             edit('s2/dm/games/README.md', lambda t: table_row(t, i, f"| [{name}]({i}/README.md) | `{i}` | {shown} (Switch 2; from {repo.split('/')[1]}, untested here) | {r['sdk']} (Ounce) | {r['engine']} | NVN2 |", '| Game | Title ID'))
-        never = ' and never run on Android' if kind(r) in MAC else ''
+        never = ' and never run on Android' if kind(r) in MAC and not r['ran'].startswith(TOO) else ''
         status = f"Profile from [{repo}](https://github.com/{repo}) ({commit}, by {r['authors']}; {licence}), not tested yet in this app{never}; {'base version' if base else 'update'} {what}"
         if r['en']: status += '. ' + r['en'].rstrip('.')
         anchor = ('<a id="games-183-nx"></a>' if kind(r) == 'nxnative' else '<a id="games-183"></a>') if r['switch'] == '1' else '<a id="games-183-s2"></a>'

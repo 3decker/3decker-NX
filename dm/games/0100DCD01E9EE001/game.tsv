@@ -1,0 +1,34 @@
+# LUNAR Remastered Collection, Silver Star Story. Switch 1.0.3, SDK 18.3.2, NVN.
+# 3DECKER-NX: profile of seedds/nxnative e6854355 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+title_id	0100DCD01E9EE001
+program_id	0100DCD01E9EE001
+# 3DECKER-NX: `program_of 0100DCD01E9EE000` left out: how the Mac packs a collection in one app: here each program has its own profile and pack
+name	LUNAR: Silver Star Story Complete (Remastered Collection)
+ipa	LunarRemasteredCollection.ipa
+app_category	public.app-category.games
+
+build	v196608	1.0.3	main=13ce09432baf2ce0930f29201cd2556f	subsdk0=14765b1d77b12d8654ea87a61c65e2b1	sdk=f118ae1c2e7728471aaf1a0d58484968
+package	v196608
+shader_versions	v196608
+
+# The game imports NintendoSDK_movie from subsdk0.
+modules	main subsdk0 sdk
+romfs_marker	data.cpk
+zip_store	.cpk
+
+# The heap shares the application pool with 559 MiB of main BSS.
+mem_reserve	0xe0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+shader_groups	/=romfs
+shader_note	LUNAR Remastered Collection shaders
+
+# 3DECKER-NX: its text shader picks each glyph's page by a component it computes, which Turnip reads wrongly: letters with holes (nx2android's notes; README.md)
+option	DM_VK_UBO_COMPONENT	Holes in letters and hair fix	Stops letters with holes and white steps along hair with the Turnip driver. Restart the game to apply.	restart
+
+# 3DECKER-NX: on by default with Turnip alone, whose reads it corrects (README.md, peanuts-docs/reference/shaders.md)
+recommend	driver.id=18	option.DM_VK_UBO_COMPONENT=on
