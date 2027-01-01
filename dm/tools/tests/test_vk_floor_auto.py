@@ -44,7 +44,7 @@ static int VKA_ENV(const char *k, int d) {
 }
 #define VLOG(...) ((void)0)
 
-''' + dev_block + r'''
+''' + (ROOT / 'dm/gfx/vk_android/vka_caphold.h').read_text(encoding='utf-8') + dev_block + r'''
 
 static void feed_frames(uint64_t from, uint64_t to, double span_ms, double gpu_ms, double pres_ms, int *last_floor) {
     g_gpu_ms = gpu_ms;

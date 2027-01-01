@@ -46,11 +46,12 @@ enum { BLK_SHIFT = 10, BLK = 1 << BLK_SHIFT, NBLK = 256, MAX_RANGE = BLK * NBLK 
 // although the game wrote there in between without a fault: a stamp older than born counts as written (nvn_dirty_since_span, nvn_dirty_bounds_since)
 // shared: how many other live ranges hold a page of this one (kept by add / remove)
 #ifndef NX_VK_MALI   // 3DECKER-NX: per-64-page chunk generations and the range's max generation (Cherry Native Mali; vk_android_mali's shadow-copy mode)
-typedef struct { uintptr_t base, end, mem; _Atomic uint8_t *state; _Atomic uint64_t *gen; uint8_t *ever; _Atomic uint8_t *edge; size_t ecap, cap; _Atomic int live, red, shared; _Atomic uint64_t born; } range_t;   // PEANUTS(upstream-candidate): red: a write protection in it failed (logged once)
+typedef struct { uintptr_t base, end, mem; _Atomic uint8_t *state; _Atomic uint64_t *gen; uint8_t *ever; _Atomic uint8_t *edge; size_t ecap, cap; _Atomic int live, red, shared; _Atomic uint64_t born, max_gen; } range_t;   // PEANUTS(upstream-candidate): red: a write protection in it failed (logged once)
 #else /* NX_VK_MALI */
 typedef struct { uintptr_t base, end, mem; _Atomic uint8_t *state; _Atomic uint64_t *gen, *cgen; uint8_t *ever; _Atomic uint8_t *edge; size_t ecap, cap, ccap; _Atomic int live, red, shared; _Atomic uint64_t born, max_gen; } range_t;   // PEANUTS(upstream-candidate): red: a write protection in it failed (logged once)
 static int g_chunk_on = 1;   // DM_DIRTY_CHUNK=0 turns the chunk generations off
 #endif /* NX_VK_MALI */
+static int g_max_on = 1;   // 3DECKER-NX: DM_DIRTY_MAX=0: every question looks at the pages, as before
 static _Atomic(range_t *) g_blk[NBLK];
 static inline range_t *rg(int i) { return &atomic_load_explicit(&g_blk[i >> BLK_SHIFT], memory_order_acquire)[i & (BLK - 1)]; }
 static _Atomic int g_nr;
@@ -128,16 +129,23 @@ static void block_bounds(const range_t *r, uintptr_t *p, uintptr_t *q) {
     if (b >= r->end) b = r->end - 1;
     *p = (a - r->base) >> g_shift; *q = (b - r->base) >> g_shift;
 }
+// 3DECKER-NX (Ganupi-Peanut 17ca025d): max_gen is never below any page generation of this registration, so a question with a stamp at or past it has no page to look at
+// (nvn_dirty_since_span, nvn_dirty_bounds_since). Raised before the pages' own generations, so a page that reads as written is never under a maximum that says clean; and
+// only ever raised, since faults on different pages end in any order. A failed protection (GEN_UNPROT) keeps the whole range on the page scan until it is registered again
+static void max_raise(range_t *r, uint64_t g) {
+    uint64_t m = atomic_load(&r->max_gen);
+    while (m < g && !atomic_compare_exchange_weak(&r->max_gen, &m, g)) {}
+}
+static inline int max_clean(range_t *r, uint64_t stamp) { return g_max_on && atomic_load(&r->max_gen) <= stamp; }
 static void stamp_pages(range_t *r, uintptr_t p, uintptr_t end) {   // p..end-1, one generation
     uint64_t g = atomic_fetch_add(&g_now, 1) + 1;
+    max_raise(r, g);
     for (uintptr_t k = p; k < end; k++) atomic_store(&r->gen[k], g);
 #ifdef NX_VK_MALI   // 3DECKER-NX
     for (uintptr_t ci = p >> 6; r->cgen && ci <= (end - 1) >> 6; ci++) {
         uint64_t cg = atomic_load_explicit(&r->cgen[ci], memory_order_relaxed);
         while (g > cg && !atomic_compare_exchange_weak_explicit(&r->cgen[ci], &cg, g, memory_order_release, memory_order_relaxed)) {}
     }
-    uint64_t mg = atomic_load_explicit(&r->max_gen, memory_order_relaxed);
-    while (g > mg && !atomic_compare_exchange_weak_explicit(&r->max_gen, &mg, g, memory_order_release, memory_order_relaxed)) {}
 #endif /* NX_VK_MALI */
     // Publish completion after the generation: a checker may have cached "clean" using the incremented clock before the generation store. Both fault and host-write paths
     // must invalidate that cached clock, as the page stays writable until the next upload protects it again.
@@ -450,6 +458,7 @@ void nvn_dirty_add_range(const void *mem, size_t size) {
 #ifdef NX_VK_MALI   // 3DECKER-NX
         { const char *e = getenv("DM_DIRTY_CHUNK"); g_chunk_on = !(e && !strcmp(e, "0")); }
 #endif /* NX_VK_MALI */
+        { const char *e = getenv("DM_DIRTY_MAX"); g_max_on = !(e && !strcmp(e, "0")); }   // 3DECKER-NX
         { const char *e = getenv("DM_DIRTY_BLOCK_KB"); size_t kb = e ? strtoul(e, NULL, 0) : DIRTY_BLOCK_KB; size_t b = kb << 10;   // a power of two of at least a page, else by the page
           g_bwant = b > g_pg && !(b & (b - 1)) ? b - 1 : 0;
           e = getenv("DM_DIRTY_BLOCK_AT"); g_block_at = e ? strtoull(e, NULL, 0) : 8192;
@@ -515,8 +524,8 @@ void nvn_dirty_add_range(const void *mem, size_t size) {
     r->base = base; r->end = end; r->mem = (uintptr_t)mem; r->state = state; r->gen = gen; r->ever = ever; atomic_store(&r->red, 0);
 #else /* NX_VK_MALI */
     r->base = base; r->end = end; r->mem = (uintptr_t)mem; r->state = state; r->gen = gen; r->cgen = cgen; r->ever = ever; atomic_store(&r->red, 0);
-    atomic_store_explicit(&r->max_gen, 0, memory_order_relaxed);
 #endif /* NX_VK_MALI */
+    atomic_store(&r->max_gen, 0);   // 3DECKER-NX
     if (g_fwhole) {   // 3DECKER-NX: the marks of fault_run
         if (r->ecap < r->cap) { r->edge = calloc(r->cap, 1); r->ecap = r->edge ? r->cap : 0; }   // (the old one is not freed, as above; none: no run passes the cap)
         else memset((void *)r->edge, 0, np);
@@ -546,11 +555,11 @@ int nvn_dirty_tracked(const void *addr, size_t len) {
 // The tracked range holding [addr, addr+len), as a handle a caller keeps (packaged textures: the scan over every range ran twice per texture lookup). NULL = untracked
 const void *nvn_dirty_span(const void *addr, size_t len) { return len ? find_span((uintptr_t)addr, len) : NULL; }
 #ifndef NX_VK_MALI   // 3DECKER-NX
-static void gen_unprot(range_t *r, uintptr_t p) { atomic_store(&r->gen[p], GEN_UNPROT); }
+static void gen_unprot(range_t *r, uintptr_t p) { max_raise(r, GEN_UNPROT); atomic_store(&r->gen[p], GEN_UNPROT); }
 #else /* NX_VK_MALI */
 static void gen_unprot(range_t *r, uintptr_t p) {
+    max_raise(r, GEN_UNPROT);
     atomic_store(&r->gen[p], GEN_UNPROT); if (r->cgen) atomic_store_explicit(&r->cgen[p >> 6], GEN_UNPROT, memory_order_release);
-    atomic_store_explicit(&r->max_gen, GEN_UNPROT, memory_order_release);
 }
 #endif /* NX_VK_MALI */
 // Set [lo, hi) read-only in every live range over it (pages two pools share: caller holds g_slot_mu). Protected through one range only, the page's writes were stamped only
@@ -643,11 +652,7 @@ void nvn_dirty_protect(const void *addr, size_t len) {
                 int rerr = mp(ra, rn, PROT_READ | PROT_WRITE);
                 for (uintptr_t k = run; k < i; k++) {
                     int w = !rerr || !mp(r->base + (k << g_shift), g_pg, PROT_READ | PROT_WRITE);
-#ifndef NX_VK_MALI   // 3DECKER-NX
-                    atomic_store(&r->gen[k], GEN_UNPROT); atomic_store(&r->state[k], w ? PG_NONE : PG_PROT); nstuck += !w;
-#else /* NX_VK_MALI */
-                    atomic_store(&r->gen[k], GEN_UNPROT); if (r->cgen) atomic_store_explicit(&r->cgen[k >> 6], GEN_UNPROT, memory_order_release); atomic_store_explicit(&r->max_gen, GEN_UNPROT, memory_order_release); atomic_store(&r->state[k], w ? PG_NONE : PG_PROT); nstuck += !w;
-#endif /* NX_VK_MALI */
+                    gen_unprot(r, k); atomic_store(&r->state[k], w ? PG_NONE : PG_PROT); nstuck += !w;
                 }
                 atomic_fetch_add(&g_now, 1);
                 if (!nfail++) { fa = ra; fn = rn; ferr = err; }
@@ -728,9 +733,7 @@ int nvn_dirty_since_span(const void *span, const void *addr, size_t len, uint64_
     if (!r || !atomic_load_explicit(&r->live, memory_order_acquire) || a0 < r->base || a0 + len > r->end) r = find_span(a0, len);
     if (!r) return 1;   // When untracked, conservatively treat as dirty: better to upload more than to show stale content
     if (stamp < atomic_load_explicit(&r->born, memory_order_relaxed)) return 1;   // PEANUTS: checked before this pool was registered over the memory (born)
-#ifdef NX_VK_MALI   // 3DECKER-NX
-    if (atomic_load_explicit(&r->max_gen, memory_order_acquire) <= stamp) return 0;
-#endif /* NX_VK_MALI */
+    if (max_clean(r, stamp)) return 0;   // 3DECKER-NX: nothing in the whole range was written since
     uintptr_t a = (uintptr_t)addr, p = (a - r->base) >> g_shift, q = (a + len - 1 - r->base) >> g_shift;
 #ifdef NX_VK_MALI   // 3DECKER-NX
     if (g_chunk_on && r->cgen) {
@@ -755,9 +758,7 @@ int nvn_dirty_bounds_since(const void *span, const void *addr, size_t len, uint6
     if (!r || !atomic_load_explicit(&r->live, memory_order_acquire) || a < r->base || a + len > r->end) r = find_span(a, len);
     if (!r) return 1;
     if (stamp < atomic_load_explicit(&r->born, memory_order_relaxed)) return 1;   // PEANUTS: every page counts (born); *lo, *hi are the whole of it already
-#ifdef NX_VK_MALI   // 3DECKER-NX
-    if (atomic_load_explicit(&r->max_gen, memory_order_acquire) <= stamp) return 0;
-#endif /* NX_VK_MALI */
+    if (max_clean(r, stamp)) return 0;   // 3DECKER-NX: nothing in the whole range was written since
     uintptr_t p = (a - r->base) >> g_shift, q = (a + len - 1 - r->base) >> g_shift, f = UINTPTR_MAX, l = 0;
 #ifndef NX_VK_MALI   // 3DECKER-NX
     for (uintptr_t i = p; i <= q; i++) if (atomic_load(&r->gen[i]) > stamp) { if (f == UINTPTR_MAX) f = i; l = i; }

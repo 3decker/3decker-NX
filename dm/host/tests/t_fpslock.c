@@ -22,7 +22,8 @@ static int g_movie, g_online;   // 3DECKER-NX: owed_check
 int dm_movie_playing(void) { return g_movie; }
 int pn_online_session(void) { return g_online; }
 static int writes;
-uint64_t now_ns(void) { return plat_clock_ns(CLOCK_MONOTONIC); }
+static uint64_t g_held_ns;   // 3DECKER-NX: the time owed_check holds (0: the real clock)
+uint64_t now_ns(void) { return g_held_ns ? g_held_ns : plat_clock_ns(CLOCK_MONOTONIC); }
 void dm_guest_write_prepare(void *p, size_t n) { (void)p; assert(n == 1 || n == 4 || n == 8); writes++; }   // 1: a forced mode byte (nrs_check)
 static void (*g_sead_gate)(uint64_t *, int);
 void gate_obs_set(int id, void (*fn)(uint64_t *, int)) { if (id == OBS_SEAD_RATE) g_sead_gate = fn; }
@@ -446,14 +447,16 @@ static void nrs_check(int which) {
     munmap(b, len);
 }
 
-// 3DECKER-NX: an owed-steps row through the present's own path: JUMP FORCE's kind (a count, 3 at most) and Sparking! ZERO's (a rate, 2 at most) with its present interval's row
-static void owed_present(double seconds) { g_fpw_last = now_ns() - (uint64_t)(seconds * 1e9); dm_fps_lock_tick(); }
+// 3DECKER-NX: an owed-steps row through the present's own path: JUMP FORCE's kind (a count, 3 at most) and Sparking! ZERO's (a rate, 2 at most) with its present interval's row. The time is the
+// test's own: in the Android build the tick first sleeps to the 60 fps cap (fps_limit_wait), and on the real clock that sleep came on top of each present's own time
+static void owed_present(double seconds) { g_fpw_last = g_held_ns; g_held_ns += (uint64_t)(seconds * 1e9); dm_fps_lock_tick(); }
 static void owed_check(int rate) {
     #define OWED_B "1667568420912c733119f8ed92a52794"
     static uint8_t b[0x1000] __attribute__((aligned(16))); g_nmod = 1; strcpy(g_mod[0].name, "main"); g_mod[0].base = b; strcpy(g_mod[0].build_id, OWED_B);
     setenv("DM_FPSLOCKER", rate ? OWED_B ",rate_owed_f32,@0x100,1,2;" OWED_B ",vsync_u32,@0x104,1,0" : OWED_B ",vsync_owed_u32,@0x100,1,3;" OWED_B ",vsync_u32,@0x104,1,0", 1); setenv("DM_FPS_LIMIT", "60", 1);
     float *f = (float *)(b + 0x100); int32_t *n = (int32_t *)(b + 0x100), *itv = (int32_t *)(b + 0x104);
     #define STEPS (rate ? (int)(60 / *f + .5f) : *n)
+    g_held_ns = 1000000000000ull;
     dm_fps_lock_tick(); assert(STEPS == 1 && *itv == 1);
     for (int i = 0; i < 60; i++) { owed_present(1 / 60.); assert(STEPS == 1 && *itv == 1); }
     int most = 0; double steps = 0; for (int i = 0; i < 120; i++) { steps += STEPS; owed_present(1 / 30.); if (STEPS > most) most = STEPS; assert(*itv == 1); }

@@ -42,3 +42,11 @@ option	DM_NVN_CMD_OVERFLOW_HOST	Host command overflow	Keeps static command slots
 # 3DECKER-NX: the option above, on by default for this game
 # report #3160, still to be confirmed by a player: README.md, Command memory
 recommend	any	option.DM_NVN_CMD_OVERFLOW_HOST=on
+
+# 3DECKER-NX: the picture goes black for some frames while the HUD stays: in them the game binds 64 bytes of its colour grading's constants and the shader reads 128. With the sizes in
+# the console's 256-byte units the shader finds them (peanuts-docs/reference/rendering.md, A uniform buffer bound smaller than the shader reads; README.md). Not run on a phone here
+option	DM_VK_UB_ROUND	Fix for the black picture	Gives the game's graphics all the data they read, so that the picture does not go black for a moment while the battery gauge stays. Untested. Turn it off if the picture looks wrong.	live
+
+# 3DECKER-NX: the option above, on by default for this game
+# its author's runs, not measured by us: README.md, The black picture
+recommend	any	option.DM_VK_UB_ROUND=on

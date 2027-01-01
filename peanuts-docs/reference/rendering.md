@@ -962,6 +962,14 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Found on:** [Untitled Goose Game](../../dm/games/010082400BCC6000/README.md) (`010082400BCC6000`, v458752) and [Sea of Stars](../../dm/games/01008C0016544000/README.md) (`01008C0016544000`, v983040, #888), OnePlus 13R (Snapdragon 8 Gen 3, Adreno 750), 2026-11-27; [Hollow Knight: Silksong](../../dm/games/010013C00E930000/README.md) (AYN Odin 2, 512.676) and [TRIANGLE STRATEGY](../../dm/games/0100CC80140F8000/README.md) (AYN Thor, 512.676.53), 2026-11-29. Turnip was not affected.
 <!-- PEANUTS(upstream-candidate) end -->
 
+### A draw takes the textures of a later draw on Qualcomm's driver (Android)
+
+- **Symptom:** (Qualcomm's own driver) clothes flip to another plain colour and back as the view moves, a whole part at a time and steady while the view is still; in the same scenes meshes with a long spike or a huge flat triangle. No `[RED]` line.
+- **Cause:** the driver keeps the set pushed last at a bind point. When an ordinary descriptor set was bound at set 0 since (a layout past `maxPushDescriptors`, 32 there), the next push of the **same** layout goes into the same memory, though a draw already recorded still reads it. So push A, draw, bind a set, draw, push A, draw: the first draw reads the third one's textures and buffers. Found by Toakhorizone (Ganupi-Peanut `e536ff70`), who showed it without a game in a small test program on 512.842.31 (Adreno 840).
+- **Fix:** `DM_VK_PUSH_SPLIT` (on with Qualcomm's driver, off elsewhere): in exactly that case one sampler is pushed first with a layout no shader has, and the driver takes new memory (`vka_pushsplit.h`, `vka_dev.c` `push_split_install`). It sits under the command encoder, so it sees the calls in the driver's order, with a state for each command buffer. An empty push that is not needed is not harmless: a push of only the changed descriptors (`DM_VK_PUSH_DELTA`) would lose the rest. After a set the replay always pushes them all (`vka_draw.c` `sets_push`), so the two do not meet.
+- **Open:** not run on a phone here; other versions of the driver are unknown. To compare: the same still view with `DM_VK_PUSH_SPLIT` 0 and 1, live, on the phone's own driver. Candidates: reports of wrong colours on the system driver (Mortal Kombat 11, 1769 and 1386).
+- **Found on:** Ocarina of Time (a Switch 2 game, on the author's tablet: wrong with 0, right with 1).
+
 ## Vertex input and draws
 
 ### Integer vertex inputs
@@ -1824,6 +1832,33 @@ Digimon Story Cyber Sleuth: Complete Edition (Media.Vision's MVGL engine, SDK 6.
 - **Check:** Odin 2 (Adreno 740), Turnip 27.0.0-R2 and the system driver: title, menus and a training fight show the 3D frame under the UI over many frames, at 30 fps (SurfaceFlinger); a docked → handheld → docked switch mid-fight shares the recreated texture each time (1600x900, 1120x630, 1600x900).
 - **Found on:** [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS](../../dm/games/01005A20190A6000/README.md) (1.70: `main+0x972cc4` and `main+0x973824`). <!-- PEANUTS -->
 
+### Constants rewritten all through a frame: every read walks every pending write (Android)
+
+- **Symptom:** a game with few draws is slow on the replay thread, in `vka_tex_gw_overlay`. `DM_VK_UB_STATS` shows thousands of overlay calls a frame, each with many entries walked.
+- **Cause:** a buffer read while GPU writes into it are pending takes the newest write over each byte. The index finds the writes near the range, but a game that rewrites the same few KiB all frame keeps hundreds in the same cells, nearly all covered by newer ones. Ori and the Will of the Wisps: 3.0 million entries a frame, 16,500 with only the uncovered ones, and from 48 to 60 fps together with another change (Ganupi-Peanut's figures, Adreno 840; not measured here).
+- **Fix:** `DM_VK_GW_TOP=1` (live, off by default): a second index keeps the writes no single newer one covers (`vka_gwtop.h`, `vka_tex.c` `GWIX_TOP`), and the overlay walks that. After Ganupi-Peanut `7c0fa219`.
+- **Different here:** with `DM_VK_PART_EFFECTS` a write can be done with its part while older ones still wait for their fences, and a store log can come in between writes without a fence. In both cases the walk goes over every write, so the answer is always the one of before.
+- **Mali:** its engine has no index at all: every read walks the whole list. It needs the two indexes of the standard engine first (`vka_spanix.h`; `gw_add`, the compaction in `vka_tex_prepare`, and the overlay newest first), and then this one. Nobody has measured what that gives.
+- **Check:** `t_android_spanix` compares both walks over random writes, parts, commits and store logs. To compare: one still view, `DM_VK_GW_TOP` 0 and 1, live, with `DM_VK_UB_STATS=2000`, and the replay's ms.
+- **Found on:** [Ori and the Will of the Wisps](../../dm/games/01008DD013200000/README.md).
+
+### Uniform buffers of 64 KiB copied for shaders that read a few hundred bytes (Android)
+
+- **Symptom:** a scene of thousands of draws is slow on the CPU: `DM_VK_UB_STATS` counts many shadows of up to 64 KiB each. In DOOM Eternal the replay took 116 ms for a frame of some 4,200 draws.
+- **Cause:** inline uniform updates are deferred to the end of the render pass, and a draw whose uniform buffer they lie over gets a copy of it (a shadow). The copy had the whole size the game bound, 64 KiB, and an update anywhere in it made one necessary, whatever the shader reads.
+- **Fix:** with `DM_VK_UB_EXTENT=1` the shader's SPIR-V is read once, when it is made: a block that is one array, read only with constant indices, has a known end (`vka_ubext.h` `vkue_spv_scan`). The overlap check and the shadow take that many bytes (`vka_draw.c` `ub_clamp`, both engines). A block read with a computed index, or passed on whole, keeps the full size. From peanuts-native pull request 2454 (g0giberry).
+- **Measured by others:** DOOM Eternal, AYN Odin 2 (Adreno 740, Turnip 27.0.0-R2), same view: 8.1 to 12.5 fps, the replay's CPU 116 to 70 ms, 30 minutes played. Breath of the Wild ran with it on an AYN Odin 3, with Turnip and with Qualcomm's driver. Not run on a phone here, and never on a Mali.
+- **Different here:** off for every game but the profiles that turn it on; two variables at one binding count together; no clamp with `DM_VK_INSTANCE`; and in the Mali engine a buffer bound in place for a shader that reads little is not kept for one that reads more.
+- **Check:** `t_android_ubext`, `test_ub_extent`. To compare: one still view, `DM_VK_UB_EXTENT` 1 and 0, live, the replay's ms in the pace line and `DM_VK_UB_STATS=2000`.
+- **Found on:** [DOOM Eternal](../../dm/games/0100B1A00D8CE000/README.md).
+
+### A uniform buffer bound smaller than the shader reads (Android)
+
+- **Symptom:** Crysis Remastered's 3D picture goes black for a frame or several while the HUD stays: first dark palm crowns, then the whole screen, more often the longer the game runs.
+- **Cause:** the game sometimes binds the constant buffer of its colour-grading pass (pixel shader `007291a16bcf796e`, which reads 128 bytes) with 64 bytes. Maxwell sizes a constant buffer in 256-byte units (`CB_SIZE`), so on the Switch the shader still reads the game's bytes past 64; Vulkan's robust access gives zeros, the colour table comes out black and the picture with it. Found by Shape6253 in peanuts-native's pull request 2670: 0x80 bytes bound in all 365 good tables of a trace, 0x40 in all 17 black ones.
+- **Fix:** `DM_VK_UB_ROUND=1` (live, default 0): `vka_draw.c` `ub_grow` rounds the bound size up to 256 bytes (`vka_ubround.h`) where those bytes are in the same piece of memory, or the CPU can read them for a copy; else the game's size stays. Both engines. The pull request made it a default gate; here it is a switch the profile turns on, so that the game does not take the other gates' new defaults with it.
+- **Found on:** [Crysis Remastered](../../dm/games/0100E66010ADE000/README.md). Its author's count on an Adreno 750 with Turnip 27.0.0-R2: 0 black tables in 16,341 frames with it, 20 in 3,620 without. Not run here yet.
+
 ### Games that draw with OpenGL on Android
 
 <!-- 3DECKER-NX -->
@@ -1831,6 +1866,7 @@ Digimon Story Cyber Sleuth: Complete Edition (Media.Vision's MVGL engine, SDK 6.
 - **Who:** a game that imports `eglCreateWindowSurface`, or no `nvnBootstrapLoader` (`gl_game`, `vka_glwin.inc`). Every other game gets the same functions as before, those with an OpenGL UI under NVN included.
 - **How:** the phone's own OpenGL ES driver draws into a pbuffer. `eglSwapBuffers` copies it, turned upright, into one of three textures over AHardwareBuffers, and `nvn_glwin_show` (`hle_nvn.c`) copies that into a window texture and presents it. Aspect, filters, overlay, frame limit, frame generation and screenshots are the NVN presenter's. The chosen Vulkan driver (Turnip) only presents, and it must import AHardwareBuffers: `[RED] [gl]` says when it does not, and the picture is black.
 - **Changed for OpenGL ES:** desktop GLSL and what only NVIDIA's compiler takes (`vka_glsl_fix.h`, `vka_gl150.h`), desktop upload formats, BC textures where the driver has none (`vka_glbc.h`), ALPHA and LUMINANCE storage, underscored imports. Multisampling of the window is dropped, and a window that converts to sRGB is not supported.
+- **Context version:** a game that bound the desktop API and names no version, or one below 3, gets an OpenGL ES 3.0 context, for which the system gives its newest 3.x (`vka_glattr.h` `vkg_context_attrs`). Until 2.1.4 the first got OpenGL ES 1.1, with no shader calls (Layton's Mystery Journey: crash at pc=0), and 2.1 was refused (`0x3009`, Slay the Spire). `GL_VERSION` then reads `3.0.0 ...` for the versions that were refused, `vkg_desktop_text`. `DM_GL_LOW_ES3=0` asks the system for what the game asked, to compare. Not run on a phone.
 - **Log:** `[gl] the game's window`, then `[RED] [gl] shader N does not compile` for the first six shaders the driver refuses.
 - **Profile:** `shader_note` says "no NVN shaders", and the shader tables are headers alone, all six (the library build opens each).
 - **Save states:** refused (`vka_gl_used`): the textures live in the driver.

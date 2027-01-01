@@ -741,6 +741,13 @@ int dm_fps_cap_get(void) {
     }
     return cap;
 }
+// 3DECKER-NX: whether the cap dm_fps_cap_get names is the player's (the launcher's setting, the in-game panel, a line of their own) and not the game profile's
+// (vka_dev.c vka_cap_holds: a profile's own cap keeps the reports it was checked with). The lower of the two holds; the limit when they are alike
+int dm_fps_cap_chosen(void) {
+    int cap = dm_fps_cap_get(), lim = nxhost_fps_limit_get();
+    const char *src = cap <= 0 ? NULL : lim > 0 && lim <= cap ? g_fps_limit_src : g_target_src;
+    return src && strncmp(src, "game profile", 12);
+}
 // Whether the game's speed follows its measured frame rate (the rewriter gated sead's controller in this main, DM_FPS_DECOUPLE not 0): frame generation's pacer then takes any base rate
 // above its floor (a slower base does not slow the game), where a game held by the limiter alone steps as it would at that rate
 int nxhost_fps_decoupled(void) {

@@ -431,6 +431,7 @@ _Static_assert(sizeof(void *) != 8 || (sizeof(vka_imem) == 40 && sizeof(vka_img)
 // PEANUTS begin: resolution scale (DM_RES_SCALE, live: vka_rs_live): vka_resscale.h the arithmetic, vka_resscale.inc (in vka_tex.c) the images and what the rest is for
 #include "vka_resscale.h"
 #include "vka_imgdecl.h"   // PEANUTS: the formats its shader images declare (vka_shader.c, vka_draw.c)
+#include "vka_ubext.h"   // 3DECKER-NX: how much of each uniform block a shader reads (vka_shader.c, vka_draw.c)
 extern uint32_t vka_rs_q;   // the factor in quarters (VKRS_ONE = 1x: off), set by vka_rs_init before anything is replayed and by vka_rs_live at a frame boundary (recording thread)
 extern int vka_rs_seen;     // the factor was not 1x at some time in this run: scaled images may exist, so the hooks run (set once, never cleared)
 static inline int vka_rs_on(void) { return vka_rs_seen; }
@@ -656,6 +657,7 @@ typedef struct vka_shader {
     vkrs_fb rs_fb;                      // PEANUTS: the 2D textures it fetches from or sizes by pixel (vkrs_spv_scan, #703): the ones rs_fetch_fix brings to one scale
     vkid_tab idecl;                     // PEANUTS: its set 0 shader images that declare a format (vka_imgdecl.h): viewed in that format (vka_draw.c)
     uint8_t idecl_views;                // its idecl formats are also the views of those images (DM_VK_IMG_DECL); without, idecl only tells img_retype what each access is; 2: only of textures made with NVN's IMAGE flag (vkid_views)
+    vkue_tab ubext;                     // 3DECKER-NX: how many bytes of its uniform blocks it can read (vka_ubext.h), where DM_VK_UB_EXTENT was on when it was made
     uint8_t rs_fetch;                   // PEANUTS: it reads the support buffer's render_scale[1 + i] (a fetch by pixel or a size query of a 2D texture: vka_resscale.h vkrs_spv_scan), read only while DM_RES_SCALE is on
 } vka_shader;
 // An instanced variant's key (vka_draw.c's instanced runs): its base shader's key XOR this. It is no key of the shader library, and the variant depends on the uniform
@@ -801,6 +803,7 @@ void vka_draw_force(int on);   // draws on whatever the memory (the selftest, wh
 int vka_nan_on(void);
 // The command encoder thread (vka_enc.c, DM_VK_ENC): the replay thread's vkCmd* calls into its command buffer, made on a thread of their own
 extern int vka_desc_lock_on; extern _Atomic uint64_t vka_desc_lock_calls, vka_desc_lock_waits;   // PEANUTS: DM_VK_DESC_LOCK (vka_dev.c desc_lock_install)
+extern int vka_push_split_on; extern _Atomic uint64_t vka_push_splits;   // 3DECKER-NX: DM_VK_PUSH_SPLIT (vka_dev.c push_split_install)
 void vka_enc_install(void);                 // vka_dev.c: the vk table's vkCmd* entries go through the encoder
 // The game's barriers between compute dispatches (vka_gbar.c): a compute-to-compute barrier instead of a full one where only dispatches follow (DM_VK_BAR_NARROW)
 void vka_gbar_install(void);                // vka_dev.c, after vka_enc_install: the vk table's work commands go through it

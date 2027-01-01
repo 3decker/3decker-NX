@@ -53,12 +53,15 @@ audio_clock	own
 option	DM_NVN_REPORT_VALUE_TS	GPU timing for dynamic resolution	Lets the game measure its GPU time, so its dynamic resolution lowers the resolution when the GPU falls behind. Restart the game to apply.	restart
 option	DM_VK_NO_OCCLUSION	No occlusion queries	Counts every object as visible instead of testing each one on the GPU. Faster on the tested Adreno 740 with Turnip. Restart the game to apply.	restart
 option	DM_VK_IR3_NOPREAMBLE	No shader preambles	Builds shaders without Turnip's preambles, which cost more than they save in this game's many short draws. Turnip only. Restart the game to apply.	restart
+# 3DECKER-NX: each draw copied uniform buffers of 64 KiB of which its shaders read a few hundred bytes (peanuts-docs/reference/rendering.md; README.md, "Uniform buffers"). Not run on a phone here
+option	DM_VK_UB_EXTENT	Less copying for each draw	Copies only the part of the game's graphics data that each draw reads, which frees the processor in large scenes. Untested by us. Turn it off if something looks wrong. Restart the game to turn it on.	restart
 # every phone: a correctness fix (the game's own GPU timing), README.md "Dynamic resolution"
 recommend	any	option.DM_NVN_REPORT_VALUE_TS=on
 # Snapdragon 8 Gen 2 (Adreno 740): 30 fps by default, 60 stays selectable; occlusion queries off and no preambles on Turnip (README.md, "Adreno 740")
 recommend	gpu.vendor=0x5143,gpu.device=0x43050a01	fps_cap=30
 # Turnip on the Adreno 740 only: the measured speed options (README.md, "Adreno 740")
-recommend	driver.id=18,gpu.vendor=0x5143,gpu.device=0x43050a01	option.DM_VK_NO_OCCLUSION=on option.DM_VK_IR3_NOPREAMBLE=on
+# 3DECKER-NX: and DM_VK_UB_EXTENT, measured there by others (README.md, "Uniform buffers")
+recommend	driver.id=18,gpu.vendor=0x5143,gpu.device=0x43050a01	option.DM_VK_NO_OCCLUSION=on option.DM_VK_IR3_NOPREAMBLE=on option.DM_VK_UB_EXTENT=on
 
 # ---- Shader split ----
 shader_groups	/base/gameresources.resources/=base /base/gameresources_patch1.resources/=patch1 /base/gameresources_patch2.resources/=patch2

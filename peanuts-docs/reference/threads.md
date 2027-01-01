@@ -296,6 +296,15 @@ The yield back-off (`DM_SPIN=backoff=`), yield pacing (`DM_SPIN=pace=0`) and the
 - **Found on:** [Breath of the Wild](../../dm/games/01007EF00011E000/README.md) 1.6.0 (peanuts-native #3906, #2627), from two players' logs (789 of 790 and 36 of 36 frames over 100 ms with both workers busy; in the logs of 1.9.0 there were two such frames in all, on two very slow phones). **Open:** the full body of 1.6.0's poll was not seen (no game files), so another word in it may still keep the loop out of the search; and it was not run on a phone.
 - **Check:** `peanuts/tests/test_spin_short_lock.py` rewrites two such polls and runs the code before and after on a small model. In a rewrite with `DM_SPIN_LIST=1`, the poll's head is a line `main spin wait ...`.
 
+### A thread that only reads the clock holds a whole core
+
+- **Symptom:** the phone runs hot and one guest thread uses a whole core for the entire session (the `guest thread CPU` line), with few SVCs and no spin passes. The log has `clock polls: thread 0x… '…' read the clock in a loop for 100% of the last 30 s, at sdk+0x…`.
+- **Cause:** the thread waits for a time to come by reading the system counter again and again, without a sleep. On the Switch that fills only its own core. The spin wait search leaves such loops alone, because the counter can end them.
+- **Fix:** none yet: here the line only names the thread, the place and its caller (`DM_CLOCK_POLLS`, default 50 %; `dm/host/clock_poll.h`), so that reports show which games do it. A short sleep in the loop for the games named is [igawa6/peanuts-native #3975](https://github.com/igawa6/peanuts-native/pull/3975) (montotech, GPL-3.0: XCOM 2 went from 100 % of a core to about 26 %, by its author's measure) and nx2android #866. Read the caller from the pair the gate block pushed (`regs[99]`), not from `regs[30]`, which is the gate's own return point.
+- **Note:** a loop that also calls host functions between two reads counts too, since only SVCs and spin gates are seen; a loop through the GetSystemTick SVC (`0x1E`) does not. What the count costs a game that reads the clock very often is not measured on a phone; `0` takes it away.
+- **Check:** `make -C dm/host/tests clock-poll` (arm64): a pure wait, 70 % and 40 % of the time, short waits, two places in turn, loops with an SVC or a spin gate, a clock that goes back.
+- **Found on:** no game of ours yet; XCOM 2 in #3975.
+
 ### Yields that make progress return at once (`thr_yield`)
 
 - **Symptom:** a loading screen sits for a minute with the CPU nearly idle; one thread yields thousands of times a second, every yield a back-off sleep (the power line's top yielder, with as many back-off sleeps).

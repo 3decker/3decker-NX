@@ -73,6 +73,7 @@ static inline int vka_auto_rules(const vka_auto_in *in, vka_auto_rule *o, int ma
     VKA_AUTO_ADD(t, "DM_VK_CB_RENEW", 32, NULL);                                                             // vka_exec.c vka_rp_sub_begin
     VKA_AUTO_ADD(t && in->rgba8ui_ubwc_bad, "DM_VK_RGBA8UI_PLAIN", 1, "Adreno 735 or 750");                  // vka_tex.c img_create_
     VKA_AUTO_ADD(t || q, "DM_VK_PUSH_DELTA", 1, NULL);                                                    // vka_draw.c partial pushes (PEANUTS: #503)
+    VKA_AUTO_ADD(q, "DM_VK_PUSH_SPLIT", 1, NULL);                                                            // vka_dev.c push_split_install, vka_pushsplit.h (3DECKER-NX)
     VKA_AUTO_ADD(t && in->a8xx, "DM_VK_KGSL_PRIO", 1, "Adreno 8xx");                                         // vka_dev.c kg_ioctl (3DECKER-NX; Cherry Native PR #50)
     VKA_AUTO_ADD(q && in->prof_one_lane, "DM_VK_ONE_LANE", 1, "the profile's subgroup_one_lane");            // vka_shader.c one_lane_env
     VKA_AUTO_ADD(q, "DM_VK_GS_FILL", 1, NULL);                                                               // vka_shader.c gs_fill

@@ -24,6 +24,8 @@ Unity steps the game by the time that passed (a fixed loop plus delta time; this
 
 Measured on the AYN Thor (Snapdragon 8 Gen 2), Android 13, Turnip 27.0.0-R2, 2026-11-30, in a new game with a short walk from the start on the log. Rendered fps: 20.0 at 20, 29.9 at 30, 59.3 at 60, 90-119 at 120; 40, 45 and 90 were not run. Game speed held at 30, 60 and 120: Ori walked the same distance. At 20 Ori walked about half the distance, so 20 is not offered (`fps_limit_min 30`). Loading follows the frame rate: from launch to the title took about 5 times as long at 30 and 7 times at 20. The panel ran at 118.5 to 120 Hz, so 90 and 120 were shown.
 
+**3decker-NX, 2.1.4:** the game rewrites the same constants all through a frame, and the replay thread walks every pending write at each read. `DM_VK_GW_TOP=1` (live, off by default, standard engine) walks only the writes no newer one covers: [Constants rewritten all through a frame](../../../peanuts-docs/reference/rendering.md#constants-rewritten-all-through-a-frame-every-read-walks-every-pending-write-android). Not measured here. To compare: a still view of Inkwater Marsh, 0 and 1.
+
 ## Builds
 
 | Version | Display | `main` | `subsdk0` | `sdk` |

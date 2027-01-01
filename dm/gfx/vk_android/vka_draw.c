@@ -28,6 +28,7 @@ static void fbl_pass_begin(void);   // PEANUTS: feedback loops (below, beside DY
 #include "vka_tbuf.h"   // PEANUTS: how a texel buffer is read: in place, through the CPU's copy or through a copy the GPU makes (tbuf_view)
 #include "../nvn/nvn_dirty.h"   // PEANUTS: static texel buffers (tbuf_static): the CPU's writes as the dirty tracker sees them
 #include "vka_wbfollow.h"
+#include "vka_ubround.h"   // 3DECKER-NX: ub_grow
 #include "vka_dispmiss.h"   // 3DECKER-NX
 #include "vka_bindprog.h"   // PEANUTS: the stages a BindProgram record replaces (vka_state_op)
 #include "vka_csalias.h"   // PEANUTS: cross-format compute storage image aliasing
@@ -1342,6 +1343,7 @@ int vka_mesh_on(void) { return V.mesh && !V.memu; }
 // scans for them (calls, entries looked at). On the replay thread
 static uint64_t g_ubs_n, g_ubs_bytes, g_ubs_memo, g_ubs_place, g_ubs_copy, g_ubs_b[6], g_ubs_inc, g_ubs_hz_skip;
 uint64_t g_ubs_ov_calls, g_ubs_ov_scan;   // (vka_tex.c vka_tex_gw_overlay)
+uint64_t g_ubs_ov_step, g_ubs_ov_again;   // 3DECKER-NX: the entries its walks looked at, and the walks made again over every entry (DM_VK_GW_TOP)
 static void ubs_note(uint64_t sz) { g_ubs_n++; g_ubs_bytes += sz; g_ubs_b[sz <= 256 ? 0 : sz <= 1024 ? 1 : sz <= 4096 ? 2 : sz <= 16384 ? 3 : sz <= 65536 ? 4 : 5]++; }
 uint64_t now_ns(void); uint64_t vka_frame(void);
 static void ubs_tick(void) {
@@ -1349,10 +1351,10 @@ static void ubs_tick(void) {
     static uint64_t t0, f0; uint64_t now = now_ns(), f = vka_frame(); if (!t0) { t0 = now; f0 = f; return; }
     if (now - t0 < (uint64_t)ms * 1000000ull) return;
     double nf = f > f0 ? (double)(f - f0) : 1;
-    VLOG("ub stats (DM_VK_UB_STATS, a frame over %.0f frames): shadows %.0f, %.2f MB (<=256 B %.0f, <=1 KiB %.0f, <=4 KiB %.0f, <=16 KiB %.0f, <=64 KiB %.0f, more %.0f), memo reuses %.0f, built from the previous shadow %.0f, hazard checks skipped %.0f; in place %.0f, copies %.0f; overlay calls %.0f, entries scanned %.0f",
+    VLOG("ub stats (DM_VK_UB_STATS, a frame over %.0f frames): shadows %.0f, %.2f MB (<=256 B %.0f, <=1 KiB %.0f, <=4 KiB %.0f, <=16 KiB %.0f, <=64 KiB %.0f, more %.0f), memo reuses %.0f, built from the previous shadow %.0f, hazard checks skipped %.0f; in place %.0f, copies %.0f; overlay calls %.0f, entries pending %.0f, walked %.0f, walks made again %.0f",
          nf, g_ubs_n / nf, g_ubs_bytes / nf / 1e6, g_ubs_b[0] / nf, g_ubs_b[1] / nf, g_ubs_b[2] / nf, g_ubs_b[3] / nf, g_ubs_b[4] / nf, g_ubs_b[5] / nf, g_ubs_memo / nf, g_ubs_inc / nf, g_ubs_hz_skip / nf, g_ubs_place / nf, g_ubs_copy / nf,
-         g_ubs_ov_calls / nf, g_ubs_ov_scan / nf);
-    g_ubs_n = g_ubs_bytes = g_ubs_memo = g_ubs_place = g_ubs_copy = g_ubs_ov_calls = g_ubs_ov_scan = g_ubs_inc = g_ubs_hz_skip = 0; memset(g_ubs_b, 0, sizeof g_ubs_b); t0 = now; f0 = f;
+         g_ubs_ov_calls / nf, g_ubs_ov_scan / nf, g_ubs_ov_step / nf, g_ubs_ov_again / nf);   // 3DECKER-NX: walked, again
+    g_ubs_n = g_ubs_bytes = g_ubs_memo = g_ubs_place = g_ubs_copy = g_ubs_ov_calls = g_ubs_ov_scan = g_ubs_ov_step = g_ubs_ov_again = g_ubs_inc = g_ubs_hz_skip = 0; memset(g_ubs_b, 0, sizeof g_ubs_b); t0 = now; f0 = f;
 }
 // 3DECKER-NX begin: a range the GPU is given that is not whole in one segment (vka_short.h): run of its want bytes are. 1 = a copy of the CPU's bytes stands for it (*b, *o), the
 // bytes no memory is mapped for as zeros; 0 = bound as far as it goes, as before. The copy is made once a submission, and again when a GPU write recorded since is over
@@ -1384,15 +1386,33 @@ static int short_fix(uint64_t addr, uint64_t want, uint64_t run, int writes, int
     return 1;
 }
 // 3DECKER-NX end
+// 3DECKER-NX: DM_VK_UB_ROUND (live, default 0; Crysis Remastered's profile has it on): a uniform buffer's size as Maxwell reads it, in units of 256 bytes (vka_ubround.h). Crysis
+// Remastered binds its colour grading's 128 bytes with 64 in some frames; the rest read zero and the whole picture went black. ubo_desc binds this size and ub_hazard tests it
+static uint64_t ub_grow(uint64_t addr, uint64_t size) {
+    if (!(size & 255) || !VKA_ENV("DM_VK_UB_ROUND", 0)) return size;
+    uint64_t r = vka_ub_round(size, V.ub_range); if (r == size) return size;
+    VkBuffer b; VkDeviceSize o; uint8_t t[256]; uint64_t run = vka_gpu_addr_run(addr, r, &b, &o);
+    return vka_ub_bound(size, r, run, !run && cpu_read(addr + size, t, (size_t)(r - size)));
+}
+// 3DECKER-NX: DM_VK_UB_EXTENT (live where it was on when the shader was made, default 0; DOOM Eternal's profile has it on): of a uniform buffer that inline updates are deferred
+// over, only the bytes the shader can read count and are copied (vka_ubext.h). DOOM Eternal declares 64 KiB for each, some 4,200 draws a frame. Not with instanced runs
+// (DM_VK_INSTANCE): their variants read the block of every draw of the run through the first one's descriptor
+static uint64_t ub_clamp(const vka_shader *sh, uint32_t binding, uint64_t size) {
+    if (!sh || !sh->ubext.n || sh->inst_bind || !VKA_ENV("DM_VK_UB_EXTENT", 0) || VKA_ENV("DM_VK_INSTANCE", 0)) return size;
+    uint32_t e = vkue_find(&sh->ubext, binding);
+    return e && e < size ? e : size;
+}
 // A uniform buffer: bound in place when Vulkan's offset alignment allows (and no inline update is deferred over it in the open pass), else a scratch copy
-static int ubo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {
+static int ubo_desc(const vka_shader *sh, uint32_t binding, uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {   // 3DECKER-NX: sh, binding
     int decl = size != 0;   // 3DECKER-NX
+    size = ub_grow(addr, size);   // 3DECKER-NX
     if (!size || size > V.ub_range) size = size ? V.ub_range : 65536 < V.ub_range ? 65536 : V.ub_range;
     VkBuffer b; VkDeviceSize o;
     uint64_t run = vka_gpu_addr_run(addr, size, &b, &o);   // PEANUTS: resolve virtual pool UBOs
     if (decl && short_fix(addr, size, run, 0, 0, "a uniform buffer", &b, &o)) { *bi = (VkDescriptorBufferInfo){b, o, size}; return 1; }   // 3DECKER-NX
-    if (UB.q.n && ub_overlaps(addr, run ? run : size)) {   // PEANUTS
-        uint64_t sz = run && run < size ? run : size;
+    uint64_t ext = UB.q.n ? ub_clamp(sh, binding, size) : size;   // 3DECKER-NX
+    if (UB.q.n && ub_overlaps(addr, run && run < ext ? run : ext)) {   // PEANUTS
+        uint64_t sz = run && run < ext ? run : ext;
         // PEANUTS: a shadow made earlier in this pass is reused while no update since touched its range and no other write was recorded (vka_ub_defer.h memo)
         uint64_t oth = vka_tex_gw_other();
         UB.q.m_hash = VKA_ENV("DM_VK_UBM_HASH", 1);   // (live: a slot made either way is checked whole by its key)
@@ -1936,7 +1956,7 @@ void vka_tbuf_stats(char *b, size_t n, double frames) {   // since the last line
 // PEANUTS begin: static texel buffers (DM_VK_TBUF_STATIC, live, default 1 for every game since the owner decision of 2026-12-07, 0 the old copies; vka_tbuf.h vktb_static_step2). A read-only texel buffer tbuf_view would copy although it can be
 // viewed in place is watched with the dirty tracker; once neither the CPU nor the GPU has written it for VKTS_QUIET submissions it is viewed in place, until a write sends
 // it back to copies for a while (vktb_static_again; DM_VK_TBUF_STATIC=2: for good). The table is the recording thread's (as g_tbc), rebuilt without stale and refilled ranges when full (vktb_static_get)
-static void tbs_protect(vktb_static *e) { e->stamp = nvn_dirty_now(); nvn_dirty_protect((const void *)(uintptr_t)e->addr, (size_t)e->n); }   // stamp, then protect (nvn_dirty.h)
+static void tbs_protect(vktb_static *e) { e->stamp = nvn_dirty_now(); nvn_dirty_protect((const void *)(uintptr_t)e->addr, (size_t)e->n); e->span = nvn_dirty_span((const void *)(uintptr_t)e->addr, (size_t)e->n); }   // stamp, then protect (nvn_dirty.h)
 static void tbs_note(const vktb_static *e, const char *what) {
     static _Atomic int nl; if (atomic_fetch_add(&nl, 1) >= 24) return;
     uint64_t vka_frame(void);
@@ -1956,7 +1976,7 @@ static int tbuf_static(uint64_t addr, uint64_t n) {   // 1 = view it in place
     e->gseq = gs;
     if (gpu) g_tbs_gpu++;
     int was = e->state, protect = 0;
-    int wrote = e->sub != g_tbs_sub && nvn_dirty_since((const void *)(uintptr_t)addr, (size_t)n, e->stamp);
+    int wrote = e->sub != g_tbs_sub && e->state != VKTS_DYNAMIC && nvn_dirty_since_span(e->span, (const void *)(uintptr_t)addr, (size_t)n, e->stamp);
     int place = vktb_static_step2(e, g_tbs_sub, wrote, gpu, &protect);
     if (protect) tbs_protect(e);
     if (e->state != was) {
@@ -2206,7 +2226,7 @@ static int stage_writes(const vka_dstate *d, int st, const vka_shader *sh, const
         case VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER: case VK_DESCRIPTOR_TYPE_STORAGE_BUFFER: {
             int storage = r[i].desc == VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
             switch (r[i].what) {
-            case VKA_R_BUF: ok = storage ? ssbo_desc(r[i].addr, r[i].size, (r[i].flags & DMSH_VK_BF_RW) != 0, bi) : ubo_desc(r[i].addr, r[i].size, bi);
+            case VKA_R_BUF: ok = storage ? ssbo_desc(r[i].addr, r[i].size, (r[i].flags & DMSH_VK_BF_RW) != 0, bi) : ubo_desc(sh, r[i].binding, r[i].addr, r[i].size, bi);
                 // A storage buffer bound shorter than the game bound it (a range of a virtual pool cut at the first run of physical memory, ssbo_desc): the shader's reads past what is bound are undefined
                 if (ok && storage && r[i].size && bi->range < r[i].size) {
                     static struct { uint64_t key, addr, size; unsigned binding; } seen[64]; static int ns; int dup = 0;   // (render thread only) each distinct shader, binding and buffer once
@@ -2439,6 +2459,11 @@ void vka_drv_memo_stats(char *b, size_t n) {
         static uint64_t c0, w0; uint64_t c = atomic_load_explicit(&vka_desc_lock_calls, memory_order_relaxed), w = atomic_load_explicit(&vka_desc_lock_waits, memory_order_relaxed);
         size_t l = strlen(b); if (l < n) snprintf(b + l, n - l, "; descriptor writes one at a time (DM_VK_DESC_LOCK): %llu, %llu waited for the other thread", (unsigned long long)(c - c0), (unsigned long long)(w - w0));
         c0 = c; w0 = w;
+    }
+    if (vka_push_split_on) {   // 3DECKER-NX: DM_VK_PUSH_SPLIT (vka_pushsplit.h): empty pushes since the last line
+        static uint64_t e0; uint64_t e = atomic_load_explicit(&vka_push_splits, memory_order_relaxed); size_t l = strlen(b);
+        if (l < n) snprintf(b + l, n - l, "; empty pushes after an allocated set (DM_VK_PUSH_SPLIT): %llu", (unsigned long long)(e - e0));
+        e0 = e;
     }
 }
 static VkWriteDescriptorSet g_dw[VKA_DESC_MAX] /* PEANUTS */; static uint32_t g_dwn;   // the writes that changed (push_same returns 2)
@@ -2796,7 +2821,8 @@ static int ub_hazard(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE], int 
             if (r[i].desc == VK_DESCRIPTOR_TYPE_STORAGE_BUFFER) {
                 if (ub_overlaps(r[i].addr, r[i].size ? r[i].size : V.sb_range)) return 1;
             } else if (r[i].desc == VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER) {
-                uint64_t sz = !r[i].size || r[i].size > V.ub_range ? (r[i].size ? V.ub_range : (65536 < V.ub_range ? 65536 : V.ub_range)) : r[i].size;
+                uint64_t sz = !r[i].size || r[i].size > V.ub_range ? (r[i].size ? V.ub_range : (65536 < V.ub_range ? 65536 : V.ub_range)) : ub_grow(r[i].addr, r[i].size);   // 3DECKER-NX: the size ubo_desc binds
+                sz = ub_clamp(sh[st], r[i].binding, sz);   // 3DECKER-NX: and what it copies
                 if (ub_overlaps(r[i].addr, sz)) {
                     // PEANUTS: DM_VK_UB_INC: a clean shadow of this range made in the pass with no other write since says no pending opaque write or copy is over it
                     if (VKA_ENV("DM_VK_UB_INC", 1) && vka_ub_memo_prev(&UB.q, r[i].addr, sz, vka_tex_gw_other()) >= 0) { g_ubs_hz_skip++; continue; }

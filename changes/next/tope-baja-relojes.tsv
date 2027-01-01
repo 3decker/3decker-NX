@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	La app ya sabe avisar al teléfono de cuánto tiempo sobra en cada imagen cuando pones un límite de 30 fps, para que baje la velocidad del procesador y gaste menos batería. Está apagado hasta comprobar en un teléfono que el juego sigue igual de fluido.
+pt	O app já sabe avisar o celular de quanto tempo sobra em cada imagem quando você põe um limite de 30 fps, para ele baixar a velocidade do processador e gastar menos bateria. Está desligado até confirmarmos em um celular que o jogo continua igualmente fluido.
+en	The app can now tell the phone how much time is left in each picture when you set a 30 fps limit, so that it lowers the processor's speed and uses less battery. It is off until a phone test shows the game stays just as smooth.
+source	Ganupi-Peanut e1b29391; vka_caphold.h; DM_VK_ADPF_CAP

@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	La app revisa más rápido las texturas que el juego no ha cambiado, y eso deja algo de trabajo libre al procesador en escenas cargadas. Aún no hemos medido cuánto se gana en nuestros teléfonos.
+pt	O app confere mais rápido as texturas que o jogo não mudou, e isso alivia um pouco o processador em cenas pesadas. Ainda não medimos quanto se ganha nos nossos celulares.
+en	The app checks textures the game has not changed faster, which takes some work off the processor in heavy scenes. We have not measured the gain on our phones yet.
+source	Ganupi-Peanut 17ca025d; nvn_dirty.c max_clean; DM_DIRTY_MAX

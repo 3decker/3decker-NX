@@ -60,6 +60,7 @@ DM_CHEATS	developer	Diagnostics			text			both
 DM_CHEATS_ANY_BUILD	developer	Packing			text			both						
 DM_CHEATS_DEBUG	developer	Diagnostics			text			both						
 DM_CHEATS_ON	developer	Packing			text			both						
+DM_CLOCK_POLLS	developer	Diagnostics			text			both						
 DM_CODEC_STATS	developer	Diagnostics			text			both						
 DM_CODEC_STOP_FENCES	developer	Game			text			both						
 DM_CODEC_THREAD	developer	Performance			text			both						
@@ -104,6 +105,7 @@ DM_DIRTY_CHUNK	developer	Memory			text			both
 DM_DIRTY_FAULT_RUN_KB	developer	Game			text			both						
 DM_DIRTY_FAULT_SITES	developer	Diagnostics			text			both						
 DM_DIRTY_FAULT_WHOLE_KB	developer	Game			text			both						
+DM_DIRTY_MAX	developer	Memory			text			both						
 DM_DISPLAY_SLOW	developer	Graphics			text			both						
 DM_DRS	developer	Graphics			text			both						
 DM_DRS_FLOOR_ROWS	developer	Graphics			text			both						
@@ -143,6 +145,7 @@ DM_GAME_ENV	developer	Game			text			both
 DM_GLSLC_CAPTURE	developer	Diagnostics			text			both						
 DM_GL_CAPTURE	developer	Diagnostics			text			both						
 DM_GL_FIXED	developer	Graphics			text			both						
+DM_GL_LOW_ES3	developer	Graphics			text			both						
 DM_GRAPHICS_SCALE	developer	Game			text			both						
 DM_GUEST_BASE	developer	Diagnostics			text			both						
 DM_GUEST_SPAWN_TEST	developer	Diagnostics			text			both						
@@ -187,6 +190,7 @@ DM_MEM_FILEBACK_KEEP_MB	developer	Memory			text			both
 DM_MEM_FILEBACK_KINDS	developer	Memory			text			both						
 DM_MEM_FILEBACK_RAM_GB	developer	Memory			text			both						
 DM_MEM_FILEBACK_RESERVE_MB	developer	Memory			text			both						
+DM_MEM_FILEBACK_WAIT_MS	developer	Memory			text			both						
 DM_MEM_MAP_LIMIT	developer	Memory			text			both						
 DM_MEM_RSSLOG	developer	Memory			text			both						
 DM_METAL_HUD	internal	Game			text			both						Mac or iOS only
@@ -398,6 +402,7 @@ DM_USERS	developer	Game			text			both
 DM_USER_IMAGES	developer	Game			text			both						
 DM_VK_ADPF	developer	Graphics			text			both						
 DM_VK_ADPF_BG	developer	Graphics			text			both						
+DM_VK_ADPF_CAP	developer	Graphics			text			both						
 DM_VK_ADPF_EFFICIENT	developer	Graphics			text			both						
 DM_VK_ADPF_GPU	developer	Graphics			text			both						
 DM_VK_ADPF_PIPELINE	developer	Graphics			text			both						
@@ -553,6 +558,7 @@ DM_VK_GUEST_SURFACE_CAPS	developer	Graphics			text			both
 DM_VK_GUEST_VIEW_H	developer	Graphics			text			both						
 DM_VK_GUEST_VIEW_W	developer	Graphics			text			both						
 DM_VK_GW_SORT_KEEP	developer	Graphics			text			both						
+DM_VK_GW_TOP	developer	Graphics			text			both						
 DM_VK_HANG_EXIT	developer	Graphics			text			both						
 DM_VK_HANG_S	developer	Graphics			text			both						
 DM_VK_HOOKDIR	developer	Diagnostics			text			both						
@@ -756,6 +762,7 @@ DM_VK_PSO_SLOTS	developer	Performance			text		1 with Turnip, 4 with other driver
 DM_VK_PUSH_DEDUP	developer	Graphics			text			both						
 DM_VK_PUSH_DELTA	developer	Diagnostics			text		1 on Turnip and Qualcomm, 0 on other drivers	both						
 DM_VK_PUSH_DESC	developer	Diagnostics			text		Per profile: 0 (off) with Qualcomm's driver before 512.800 when the game profile asks for it, 1 (on) otherwise	both						
+DM_VK_PUSH_SPLIT	developer	Diagnostics			text		1 on Qualcomm, 0 on other drivers	both						
 DM_VK_QS_TRACE	developer	Diagnostics			text			both						
 DM_VK_QUAD_SHFL	developer	Graphics			text		1 with Turnip, 0 with other drivers	both						
 DM_VK_R16_LOG	developer	Diagnostics			text			both						
@@ -874,8 +881,10 @@ DM_VK_UBWC	developer	Graphics			text			both
 DM_VK_UBWC_RAWVIEW	developer	Graphics			text			both						
 DM_VK_UB_DEFER	developer	Graphics			text			both						
 DM_VK_UB_DEFER_OUTSIDE	developer	Graphics			text			both						
+DM_VK_UB_EXTENT	developer	Graphics			text			both						
 DM_VK_UB_INC	developer	Graphics			text			both						
 DM_VK_UB_PEEK	developer	Diagnostics			text			both						
+DM_VK_UB_ROUND	developer	Graphics			text			both						
 DM_VK_UB_STATS	developer	Diagnostics			text			both						
 DM_VK_UB_VB_SHADOW	developer	Graphics			text			both						
 DM_VK_UNORM_TIE	developer	Graphics			text			both						

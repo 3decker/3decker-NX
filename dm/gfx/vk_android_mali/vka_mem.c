@@ -66,6 +66,7 @@ static void logq_flush(void) {
 #include "vka_rsslog.h"   // the [mem] rss: line (rss_log, below)
 #include "vka_fd_alias.h"
 #include "vka_fileback.h"
+#include "../vk_android/vka_filewait.h"   // 3DECKER-NX: pools that wait before they go to the file
 #include <sys/statvfs.h>
 #include "vka_holes.h"   // PEANUTS: ranges given back inside a placed segment
 #include "vka_pend.h"
@@ -81,6 +82,8 @@ void nvn_sparse_protect(const void *pool, uint64_t a, uint64_t n);
 
 static void fb_placed(uintptr_t lo, uintptr_t hi);           // File-backed pools (below): a placement took [lo, hi) from the file
 static void fb_gone(uintptr_t lo, uintptr_t hi, int back);   // a pool's range finalized (back 1: its pieces go back to anonymous memory) or released (0: dropped)
+static void fb_unwait(uintptr_t lo, uintptr_t hi);           // 3DECKER-NX: [lo, hi) no longer waits for its move to the file (caller holds g_pl)
+static _Atomic int g_fbw_n;                                  // 3DECKER-NX: pools that wait for it (read without a lock)
 typedef struct { uintptr_t lo, hi; VkDeviceMemory mem; VkBuffer buf; VkDeviceAddress bda; int refs, fd_alias;
                  VkDeviceSize boff, mem_size;
                  void *mali_mapped;
@@ -1162,6 +1165,7 @@ int vka_mem_release(uintptr_t lo, uintptr_t hi) {
     struct { uintptr_t lo, hi, slo, shi; int whole; } part[4]; int npart = 0, nholes = 0; uint64_t hbytes = 0;   // PEANUTS: the holes this call made (the first 4, for its lines)
     pthread_mutex_lock(&g_pl);
     while (pend_wait_as(lo, hi, "before the host gives the range back")) {}   // (detach runs under g_pl: none starts over the range after this but ours)
+    fb_unwait(lo, hi);   // 3DECKER-NX: nor a move to the file (fb_gone below drops what was moved)
     pthread_rwlock_wrlock(&g_rw);
     int k = sg_find(lo); if (k < 0 || g_sg[k].hi <= lo) k++;
     while (k < g_nsg && g_sg[k].lo < hi) {
@@ -2961,11 +2965,17 @@ void mtl_pool_del(const void *mem) {
         if (e.segs.n > 0 || vka_addr((uintptr_t)mem, 1, NULL, NULL, NULL))
             vka_mali_auth_clear_range((uint64_t)(uintptr_t)mem, e.size);
     }
-    if (!e.segs.n) { free(e.segs.lo); fb_gone((uintptr_t)mem, (uintptr_t)mem + e.size, 1); return; }
+    if (!e.segs.n) {
+        free(e.segs.lo);
+        if (atomic_load(&g_fbw_n)) { pthread_mutex_lock(&g_pl); fb_unwait((uintptr_t)mem, (uintptr_t)mem + e.size); pthread_mutex_unlock(&g_pl); }   // 3DECKER-NX
+        fb_gone((uintptr_t)mem, (uintptr_t)mem + e.size, 1); return;
+    }
     segvec v = {0}; uint64_t t0 = mono_ns();
     // Asynchronous: the pool's whole range becomes pending too, in the same step as its segments (under g_pl), and stays so until the worker is done with the job,
     // its file-backed pieces included (fb_gone runs after the segments' own entries end)
-    pthread_mutex_lock(&g_pl); pthread_rwlock_wrlock(&g_rw); uncover(&e.segs, &v);
+    pthread_mutex_lock(&g_pl);
+    fb_unwait((uintptr_t)mem, (uintptr_t)mem + e.size);   // 3DECKER-NX: here and not on the worker: a new pool may wait at this address by then
+    pthread_rwlock_wrlock(&g_rw); uncover(&e.segs, &v);
     int job = v.n && giveback_async() && pend_add((uintptr_t)mem, (uintptr_t)mem + e.size);   // (no memory to note the range: given back here)
     pthread_rwlock_unlock(&g_rw); pthread_mutex_unlock(&g_pl);
     if (job && giveback_queue(&v, (uintptr_t)mem, (uintptr_t)mem + e.size)) { atomic_fetch_add(&g_give_ns, mono_ns() - t0); return; }   // (fb_gone and the entry's end on the worker)
@@ -3624,10 +3634,22 @@ int vka_mod_off(uint64_t addr, const char **name, uint64_t *off) {
 // CPU only (keys_hash), so its flash writes are about the game's shader code a boot. A failure
 // leaves the range anonymous with its bytes ([RED] line), never half moved. Logged: each pool moved and given back (the first 8, then every 64th), the MiB moved and read
 // back, the file's blocks on disk, the process's write_bytes since the first move (all of its writes to storage, not only these), the failures
+// 3DECKER-NX (thehobbit85, igawa6/peanuts-native #3940): when a pool goes. One of 64 MiB or more at nvnMemoryPoolInitialize. A smaller one (shader code only) waits first
+// (vka_filewait.h) and goes once it has lived DM_MEM_FILEBACK_WAIT_MS (read once; 0, the default until an 8 GB phone has run it: at Initialize too, as before; 5000 is the value meant) and was not placed, finalized or released meanwhile:
+// Unreal Engine makes and finalizes several such pools a frame for data the GPU reads, and each was copied to flash and back for nothing on the game's thread. A thread of its
+// own moves what is due (fb_mover), at most FB_SLICE bytes for each hold of g_pl, without waiting for flash. A range leaves the waiting pools under g_pl (fb_unwait: fb_placed,
+// mtl_pool_del, vka_mem_release), so a slice being moved there ends first, and none starts on memory that is finalized or given back
 static pthread_mutex_t g_fbmu = PTHREAD_MUTEX_INITIALIZER;   // the table and the file's size; lock order g_pl, then g_fbmu (never held across a swap)
 static vkfb_tab g_fb; static _Atomic int g_fb_n;            // pieces still mapped from the file (g_fb_n: their count, read without the lock)
+static vkfw_tab g_fbw;                                      // 3DECKER-NX: pools that wait for their move; a range leaves only with g_pl held too, or for a new pool over it
+static pthread_cond_t g_fbcv; static int g_fbm_up;          // 3DECKER-NX: the mover sleeps here (on the monotonic clock: fb_mover_start); 1 = it runs
+enum { FB_LARGE = 64 << 20, FB_SLICE = 4 << 20 };           // 3DECKER-NX: a pool of this size does not wait; the most moved for one hold of g_pl
 static int g_fb_fd = -2, g_fb_pm = -2, g_fb_err; static uint64_t g_fb_next;
-static struct { uint64_t pools, moved, back, cut, fails, back_fails, gone; int64_t wb0; } g_fbs;
+static struct { uint64_t pools, moved, back, cut, fails, back_fails, gone, never; int64_t wb0; } g_fbs = {.wb0 = -1};   // never: pools that went while they waited
+static uint64_t fb_wait_ns(void) {   // 3DECKER-NX: how long a small pool lives before it goes to the file; 0 (the default) = moved at Initialize
+    static int64_t v = -1; if (v < 0) { const char *e = getenv("DM_MEM_FILEBACK_WAIT_MS"); long long ms = e && *e ? atoll(e) : 0; v = ms > 0 ? ms * 1000000ll : 0; }
+    return (uint64_t)v;
+}
 // Bytes of the pools mapped from the file now. Their pages sit in the page cache, which /proc/meminfo counts in MemAvailable, but the game reads them every area load:
 // the texture cache's RAM rule takes them out of MemAvailable (vka_tex.c img_limit_update), or it grows into memory the low-memory killer sees as used
 uint64_t vka_fb_bytes(void) {
@@ -3701,13 +3723,13 @@ static int64_t proc_write_bytes(void) {   // /proc/self/io write_bytes, -1 unkno
 }
 static void fb_line(char *b, size_t n) {   // (caller holds g_fbmu) the state for the log lines
     int64_t d = g_fb_fd >= 0 ? vkfb_disk(g_fb_fd) : -1, wb = proc_write_bytes();
-    snprintf(b, n, "%d pieces, %.1f MiB file-backed; moved %.1f MiB in %llu pools, read back %.1f MiB, %.1f MiB cut by placements or releases; file blocks %.1f MiB (reserved at each move, written or not); process write_bytes %.1f MiB since the first; %llu failures; kept in RAM at the move %.1f MiB (DM_MEM_FILEBACK_KEEP_MB)",
+    snprintf(b, n, "%d pieces, %.1f MiB file-backed; moved %.1f MiB in %llu pools, read back %.1f MiB, %.1f MiB cut by placements or releases; file blocks %.1f MiB (reserved at each move, written or not); process write_bytes %.1f MiB since the first; %llu failures; %d small pools wait for their move, %llu went before it; kept in RAM at the move %.1f MiB (DM_MEM_FILEBACK_KEEP_MB)",
              g_fb.n, vkfb_tab_bytes(&g_fb) / 1048576.0, g_fbs.moved / 1048576.0, (unsigned long long)g_fbs.pools, g_fbs.back / 1048576.0, g_fbs.cut / 1048576.0, d >= 0 ? d / 1048576.0 : -1.0,
-             wb >= 0 && g_fbs.wb0 >= 0 ? (wb - g_fbs.wb0) / 1048576.0 : -1.0, (unsigned long long)(g_fbs.fails + g_fbs.back_fails), g_fbs_kept / 1048576.0);
+             wb >= 0 && g_fbs.wb0 >= 0 ? (wb - g_fbs.wb0) / 1048576.0 : -1.0, (unsigned long long)(g_fbs.fails + g_fbs.back_fails), g_fbw.n, (unsigned long long)g_fbs.never, g_fbs_kept / 1048576.0);
 }
-int dm_gfx_fileback_line(char *b, size_t n) {   // hle_nvn.c shp_report: the totals line (0: no pool was moved and none failed)
+int dm_gfx_fileback_line(char *b, size_t n) {   // hle_nvn.c shp_report: the totals line (0: no pool was moved, none failed and none waited)
     pthread_mutex_lock(&g_fbmu);
-    int any = g_fbs.pools || g_fbs.fails; if (any) fb_line(b, n);
+    int any = g_fbs.pools || g_fbs.fails || g_fbs.never || g_fbw.n; if (any) fb_line(b, n);
     pthread_mutex_unlock(&g_fbmu);
     return any;
 }
@@ -3718,15 +3740,19 @@ static int fb_runs(uintptr_t lo, uintptr_t hi, prun *pr, int *npr, vkfb_run *rr,
     for (int i = 0; i < *npr; i++) if (pr[i].prot & PROT_READ) rr[(*nrr)++] = (vkfb_run){pr[i].lo, pr[i].hi};
     return 1;
 }
-void dm_gfx_pool_fileback(const void *mem, uint64_t size, int kind) {   // hle_nvn.c nvnMemoryPoolInitialize, after mtl_pool_add; kind 1 shader code, 2 other
-    int k = fb_kinds(); if (!(k & kind) || !size) return;
-    if (kind == 2 && size < (64ull << 20)) return;
-    uintptr_t lo = (uintptr_t)mem, hi = lo + size; const char *what = kind == 1 ? "shader code" : "texture";
-    if ((lo | size) & (VKFB_PG - 1)) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VLOG("file-backed pools: pool %#lx+%#llx is not page aligned: stays anonymous", (unsigned long)lo, (unsigned long long)size); return; }
+// 3DECKER-NX begin: one move, of a whole pool or of a slice of one that waited (#3940)
+// Moves [lo, hi) to the file; waited: the next slice of the pools that waited instead (0 = none is due), which stays in their list until it is a piece of the file
+static int fb_move(uintptr_t lo, uintptr_t hi, const char *what, int waited) {
     uint64_t t0 = mono_ns();
-    pthread_mutex_lock(&g_pl);   // no placement over it meanwhile
-    int si = sg_find(hi - 1), placed = si >= 0 && g_sg[si].hi > lo;   // (the last segment starting below hi: segments are disjoint and sorted)
+    pthread_mutex_lock(&g_pl);   // no placement over it meanwhile, and no Finalize or release of a range that waits
     pthread_mutex_lock(&g_fbmu);
+    if (waited) {
+        int due = vkfw_slice(&g_fbw, t0, FB_SLICE, &lo, &hi), busy = due && vkpd_busy(&g_pend, lo, hi);
+        if (busy) vkfw_later(&g_fbw, lo, hi, t0 + 1000000000ull);   // (the placed memory a finalized pool had there is still being given back: looked at again in a second)
+        if (!due || busy) { pthread_mutex_unlock(&g_fbmu); pthread_mutex_unlock(&g_pl); return due; }
+    }
+    uint64_t size = hi - lo;
+    int si = sg_find(hi - 1), placed = si >= 0 && g_sg[si].hi > lo;   // (the last segment starting below hi: segments are disjoint and sorted)
     int over = 0; for (int i = 0; i < g_fb.n; i++) over |= g_fb.p[i].lo < hi && lo < g_fb.p[i].hi;
     if (g_fb_fd == -2) {
         const char *dir = getenv("TMPDIR"); g_fb_fd = dir && *dir ? vkfb_open(dir, &g_fb_err) : (g_fb_err = ENOENT, -1);
@@ -3736,23 +3762,25 @@ void dm_gfx_pool_fileback(const void *mem, uint64_t size, int kind) {   // hle_n
     }
     int full = g_fb_fd >= 0 && !placed && !over && !fb_room(g_fb_fd, size);
     int64_t off = g_fb_fd < 0 || placed || over || full ? -1 : vkfb_alloc(g_fb_fd, &g_fb_next, size);
-    pthread_mutex_unlock(&g_fbmu);
     if (off < 0) {
-        pthread_mutex_unlock(&g_pl);
+        if (g_fb_fd >= 0 && !placed && !over && !full) g_fbs.fails++;
+        if (waited) { g_fbs.never += (uint64_t)vkfw_cut(&g_fbw, lo, hi); atomic_store(&g_fbw_n, g_fbw.n); }
+        pthread_mutex_unlock(&g_fbmu); pthread_mutex_unlock(&g_pl);
         if (full) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VLOG("file-backed pools: pool %#lx+%#llx (%s): the storage is nearly full (DM_MEM_FILEBACK_RESERVE_MB): stays in RAM", (unsigned long)lo, (unsigned long long)size, what); }
         else if (g_fb_fd >= 0 && (placed || over)) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VLOG("file-backed pools: pool %#lx+%#llx (%s) %s: stays as it is", (unsigned long)lo, (unsigned long long)size, what,
                                                                                      placed ? "is placed memory already" : "overlaps a file-backed piece"); }
-        else if (g_fb_fd >= 0) { g_fbs.fails++; static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("file-backed pools: pool %#lx+%#llx (%s): the file did not grow (%s): stays anonymous memory", (unsigned long)lo, (unsigned long long)size, what, strerror((int)-off)); }
-        return;
+        else if (g_fb_fd >= 0) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("file-backed pools: pool %#lx+%#llx (%s): the file did not grow (%s): stays anonymous memory", (unsigned long)lo, (unsigned long long)size, what, strerror((int)-off)); }
+        return 1;
     }
-    nvn_dirty_hold(mem, size);   // (as place: the tracker's protections must not change under the swap)
+    pthread_mutex_unlock(&g_fbmu);
+    nvn_dirty_hold((const void *)lo, size);   // (as place: the tracker's protections must not change under the swap)
     prun pr[MAXRUN]; vkfb_run rr[MAXRUN]; int npr, nrr, r = -EFAULT, lost = 0; uint64_t copied = 0;
     int known = fb_runs(lo, hi, pr, &npr, rr, &nrr), exact = known;
     if (known) {
         swap_begin(lo, hi);
         prot_readonly(pr, npr);   // writers wait in the fault hook from here
-        int64_t kav = -1; int keep = fb_keep(size, &kav);
-        r = vkfb_to_file_keep(g_fb_fd, (uint64_t)off, lo, size, rr, nrr, g_fb_pm, &copied, &lost, keep);
+        int64_t kav = -1; int keep = fb_keep(size, &kav);   // (a slice that waited is never waited for)
+        r = vkfb_to_file_keep(g_fb_fd, (uint64_t)off, lo, size, rr, nrr, g_fb_pm, &copied, &lost, keep || waited);
         if (keep) g_fbs_kept += copied;
         if (lost > 0) plat_mem_name_guest((void *)lo, size);   // (mapped again as anonymous memory from the copy)
         if (!r || lost > 0) prot_apply(pr, npr);   // the new mapping is read-write: the protections the range had
@@ -3761,20 +3789,28 @@ void dm_gfx_pool_fileback(const void *mem, uint64_t size, int kind) {   // hle_n
         swap_end();
     }
     nvn_dirty_unhold();
-    pthread_mutex_unlock(&g_pl);
-    char st[400];
     pthread_mutex_lock(&g_fbmu);
-    if (!r && !vkfb_tab_add(&g_fb, lo, hi, (uint64_t)off)) r = -ENOMEM;   // (not in the table: it would never go back; a table that cannot grow is a failure, the pool is moved back below)
-    int nlog = 0; if (!r) { g_fbs.pools++; g_fbs.moved += copied; atomic_store(&g_fb_n, g_fb.n); nlog = g_fbs.pools <= 8 || !(g_fbs.pools & 63); } else g_fbs.fails++;
+    int notab = !r && !vkfb_tab_add(&g_fb, lo, hi, (uint64_t)off);   // (not in the table: it would never go back; a table that cannot grow is a failure, the range is moved back now.
+                                                                     //  Its own flag: a move that failed with ENOMEM was taken for this, and its bytes were read back from a file that held none)
     // From BananaNative 76ec7bba3 (MIT): a failed move that left the range unmapped (lost < 0) has its only copy in the file: the range stays recorded, never punched
-    if (r && lost < 0 && vkfb_tab_add(&g_fb, lo, hi, (uint64_t)off)) atomic_store(&g_fb_n, g_fb.n);
-    if (r && r != -ENOMEM && lost >= 0) vkfb_punch(g_fb_fd, (uint64_t)off, size);
-    fb_line(st, sizeof st);
+    if (r && lost < 0) vkfb_tab_add(&g_fb, lo, hi, (uint64_t)off);
+    else if (r) vkfb_punch(g_fb_fd, (uint64_t)off, size);
+    atomic_store(&g_fb_n, g_fb.n);
     pthread_mutex_unlock(&g_fbmu);
-    if (r == -ENOMEM && known) {   // moved, but not recorded: back to anonymous memory now
-        pthread_mutex_lock(&g_pl); swap_begin(lo, hi); prot_readonly(pr, npr); uint64_t c2; int l2;
-        int r2 = vkfb_to_anon(g_fb_fd, (uint64_t)off, lo, size, rr, nrr, &c2, &l2); if (!r2 || l2 > 0) plat_mem_name_guest((void *)lo, size); if (l2 >= 0) prot_apply(pr, npr); swap_end_ok(0); swap_end(); pthread_mutex_unlock(&g_pl);
-        if (!r2 || l2 > 0) { pthread_mutex_lock(&g_fbmu); vkfb_punch(g_fb_fd, (uint64_t)off, size); pthread_mutex_unlock(&g_fbmu); }
+    int r2 = 0, l2 = 0;
+    if (notab) {   // moved, but not recorded: back to anonymous memory now
+        uint64_t c2; nvn_dirty_hold((const void *)lo, size); swap_begin(lo, hi); prot_readonly(pr, npr);
+        r2 = vkfb_to_anon(g_fb_fd, (uint64_t)off, lo, size, rr, nrr, &c2, &l2); if (!r2 || l2 > 0) plat_mem_name_guest((void *)lo, size); if (l2 >= 0) prot_apply(pr, npr); swap_end_ok(0); swap_end(); nvn_dirty_unhold();
+        if (!r2 || l2 > 0) vkfb_punch(g_fb_fd, (uint64_t)off, size);
+    }
+    pthread_mutex_lock(&g_fbmu);
+    int first = 1, ok = !r && !notab;
+    if (waited) { if (ok) first = vkfw_done(&g_fbw, lo, hi); else g_fbs.never += (uint64_t)vkfw_cut(&g_fbw, lo, hi); atomic_store(&g_fbw_n, g_fbw.n); }   // (after g_fb_n: a Finalize that sees no pool wait sees the piece)
+    if (ok) { g_fbs.pools += (uint64_t)first; g_fbs.moved += copied; } else g_fbs.fails++;
+    int nlog = ok && first && (g_fbs.pools <= 8 || !(g_fbs.pools & 63));
+    pthread_mutex_unlock(&g_fbmu); pthread_mutex_unlock(&g_pl);
+    char st[560] = ""; if (nlog || r) { pthread_mutex_lock(&g_fbmu); fb_line(st, sizeof st); pthread_mutex_unlock(&g_fbmu); }
+    if (notab) {
         VRED("file-backed pools: pool %#lx+%#llx (%s): no room in the table: %s", (unsigned long)lo, (unsigned long long)size, what, !r2 || l2 > 0 ? "moved back to anonymous memory" :
              l2 < 0 ? "UNMAPPED after a failed move back (its bytes stay in the file)" : "STAYS FILE-BACKED, not in the table");
     } else if (r && lost < 0) { VRED("file-backed pools: pool %#lx+%#llx (%s): a failed move took the range down and it could not be mapped again (%s): its bytes stay in the file, kept", (unsigned long)lo, (unsigned long long)size, what, strerror(-r));
@@ -3782,10 +3818,54 @@ void dm_gfx_pool_fileback(const void *mem, uint64_t size, int kind) {   // hle_n
         VRED("file-backed pools: pool %#lx+%#llx (%s) not moved: %s%s; it stays anonymous memory with its bytes. %s", (unsigned long)lo, (unsigned long long)size, what,
              known ? strerror(-r) : "its protections were not read or a page of it is not mapped", lost ? " (the range was taken down by the failed mremap and mapped again from the copy)" : "", st); }
     else if (nlog) VLOG("file-backed pools: pool %#lx+%.1f MiB (%s): %.1f MiB of data moved to the file (%.1f ms); %s", (unsigned long)lo, size / 1048576.0, what, copied / 1048576.0, (mono_ns() - t0) / 1e6, st);
-    if (!r) sync_file_range(g_fb_fd, off, (off64_t)size, SYNC_FILE_RANGE_WRITE);   // its dirty pages start to go to flash now (no wait), so they are clean, and droppable, sooner
+    if (ok) sync_file_range(g_fb_fd, off, (off64_t)size, SYNC_FILE_RANGE_WRITE);   // its dirty pages start to go to flash now (no wait), so they are clean, and droppable, sooner
+    return 1;
 }
+static void *fb_mover(void *arg) {   // moves the pools whose wait is over
+    (void)arg;
+    for (;;) {
+        pthread_mutex_lock(&g_fbmu);
+        for (int i; (i = vkfw_first(&g_fbw)) < 0 || g_fbw.p[i].due > mono_ns();) {
+            if (i < 0) { pthread_cond_wait(&g_fbcv, &g_fbmu); continue; }
+            uint64_t d = g_fbw.p[i].due; struct timespec ts = {(time_t)(d / 1000000000ull), (long)(d % 1000000000ull)};
+            pthread_cond_timedwait(&g_fbcv, &g_fbmu, &ts);
+        }
+        pthread_mutex_unlock(&g_fbmu);
+        if (fb_move(0, 0, "shader code, after its wait, by slices of 4 MiB", 1)) usleep(2000);   // (a game thread that waits for g_pl gets it between two slices)
+    }
+    return NULL;
+}
+static void fb_mover_start(void) {
+    pthread_condattr_t ca; pthread_condattr_init(&ca); pthread_condattr_setclock(&ca, CLOCK_MONOTONIC); pthread_cond_init(&g_fbcv, &ca); pthread_condattr_destroy(&ca);
+    pthread_t t; int r = pthread_create(&t, NULL, fb_mover, NULL); g_fbm_up = !r;
+    if (r) VRED("file-backed pools: the thread that moves them did not start (error %d): small shader-code pools are moved at Initialize", r);
+    else { pthread_setname_np(t, "vk-fileback"); pthread_detach(t); }
+}
+void dm_gfx_pool_fileback(const void *mem, uint64_t size, int kind) {   // hle_nvn.c nvnMemoryPoolInitialize, after mtl_pool_add; kind 1 shader code, 2 other
+    int k = fb_kinds(); if (!(k & kind) || !size) return;
+    if (kind == 2 && size < FB_LARGE) return;
+    uintptr_t lo = (uintptr_t)mem, hi = lo + size;
+    if ((lo | size) & (VKFB_PG - 1)) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VLOG("file-backed pools: pool %#lx+%#llx is not page aligned: stays anonymous", (unsigned long)lo, (unsigned long long)size); return; }
+    if (size < FB_LARGE && fb_wait_ns()) {
+        static pthread_once_t once = PTHREAD_ONCE_INIT; pthread_once(&once, fb_mover_start);
+        if (g_fbm_up) {
+            pthread_mutex_lock(&g_fbmu);
+            int idle = !g_fbw.n, never; vkfw_add(&g_fbw, lo, hi, mono_ns() + fb_wait_ns(), &never); g_fbs.never += (uint64_t)never; atomic_store(&g_fbw_n, g_fbw.n);
+            if (idle) pthread_cond_signal(&g_fbcv);   // (else the mover wakes for a pool that is due before this one)
+            pthread_mutex_unlock(&g_fbmu);
+            return;
+        }
+    }
+    fb_move(lo, hi, kind == 1 ? "shader code" : "texture", 0);
+}
+static void fb_unwait(uintptr_t lo, uintptr_t hi) {
+    if (!atomic_load(&g_fbw_n)) return;
+    pthread_mutex_lock(&g_fbmu); g_fbs.never += (uint64_t)vkfw_cut(&g_fbw, lo, hi); atomic_store(&g_fbw_n, g_fbw.n); pthread_mutex_unlock(&g_fbmu);
+}
+// 3DECKER-NX end
 // A placement replaced [lo, hi) (caller holds g_pl): file-backed pieces there are no longer mapped; their file ranges are punched (the bytes went into the placed memory)
 static void fb_placed(uintptr_t lo, uintptr_t hi) {
+    fb_unwait(lo, hi);   // 3DECKER-NX
     if (!atomic_load_explicit(&g_fb_n, memory_order_relaxed)) return;
     pthread_mutex_lock(&g_fbmu);
     vkfb_piece cut[16]; int k = vkfb_cut(&g_fb, lo, hi, cut, 16);
@@ -3833,7 +3913,7 @@ static void fb_gone(uintptr_t lo, uintptr_t hi, int back) {
     if (back) pthread_mutex_unlock(&g_pl);
     if (cut != cut16) free(cut);
     if (!k) return;
-    char st[400]; pthread_mutex_lock(&g_fbmu); g_fbs.back += rb; g_fbs.back_fails += (uint64_t)failed; g_fbs.gone++; uint64_t ng = g_fbs.gone; fb_line(st, sizeof st); pthread_mutex_unlock(&g_fbmu);
+    char st[560]; pthread_mutex_lock(&g_fbmu); g_fbs.back += rb; g_fbs.back_fails += (uint64_t)failed; g_fbs.gone++; uint64_t ng = g_fbs.gone; fb_line(st, sizeof st); pthread_mutex_unlock(&g_fbmu);
     if (failed) VRED("file-backed pools: %#lx-%#lx: %d of %d pieces did not go back to anonymous memory (a mapping or the protections failed): they stay file-backed with their bytes. %s", (unsigned long)lo, (unsigned long)hi, failed, k, st);
     else if (ng <= 8 || !(ng & 63) || lostn) VLOG("file-backed pools: %#lx-%#lx %s: %d piece%s, %.1f MiB read back (%.1f ms)%s; %s", (unsigned long)lo, (unsigned long)hi, back ? "finalized, back to anonymous memory" : "released (dropped)",
                                                   k, k == 1 ? "" : "s", rb / 1048576.0, (mono_ns() - t0) / 1e6, lostn ? " (a failed mremap took a range down: mapped again from the copy)" : "", st);

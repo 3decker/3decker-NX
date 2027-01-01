@@ -37,7 +37,10 @@ static inline int vkg_config_attrs(const int32_t *in, int32_t *out, int cap) {
 // The game's context attributes without the desktop ones: the profile mask goes, the flags lose forward compatibility. The version: OpenGL ES ends at 3.2, so a desktop version
 // past it becomes the ES version with its features (4.x: 3.2, which has what GL 4.3 to 4.5 add over 3.3 that a game can ask of ES: compute, images, tessellation; 3.3: 3.0).
 // The system's EGL refuses a version ES does not have (EGL_BAD_MATCH: Digimon Story Cyber Sleuth asks 4.5 core). The rest as the game gave it
-static inline int vkg_context_attrs(const int32_t *in, int32_t *out, int cap) {
+// 3DECKER-NX: desktop: the game bound the desktop API. Without a version there, NVIDIA's driver gives its newest, and the system's OpenGL ES 1.1, which has no shader calls (Layton's
+// Mystery Journey: glCreateShader is null, pc=0); 2.1 and 1.x are versions ES lacks or a fixed pipeline (Slay the Spire asks 2.1: EGL_BAD_MATCH). Both become ES 3.0,
+// for which the system gives the newest 3.x it has. A game that bound OpenGL ES keeps what it asked
+static inline int vkg_context_attrs(const int32_t *in, int32_t *out, int cap, int desktop) {
     int k = 0, major = -1, minor = -1;
     for (int i = 0; in && in[i] != VKG_NONE; i += 2) {
         if (in[i] == VKG_CONTEXT_MAJOR_VERSION) major = in[i + 1];
@@ -46,6 +49,8 @@ static inline int vkg_context_attrs(const int32_t *in, int32_t *out, int cap) {
     int es_major = major, es_minor = minor;
     if (major >= 4) { es_major = 3; es_minor = 2; }
     else if (major == 3 && minor > 2) es_minor = 0;
+    else if (desktop && major < 3) { es_major = 3; if (minor >= 0) es_minor = 0; }   // 3DECKER-NX
+    int add_major = es_major >= 0 && major < 0;   // 3DECKER-NX
     int add_minor = es_minor >= 0 && minor < 0;   // the game named no minor version but its desktop major needs one
     for (int i = 0; in && in[i] != VKG_NONE && k + 2 < cap; i += 2) {
         if (in[i] == VKG_CONTEXT_PROFILE_MASK) continue;
@@ -53,9 +58,18 @@ static inline int vkg_context_attrs(const int32_t *in, int32_t *out, int cap) {
         out[k + 1] = in[i] == VKG_CONTEXT_FLAGS ? in[i + 1] & ~VKG_FORWARD_COMPATIBLE_BIT : in[i] == VKG_CONTEXT_MAJOR_VERSION ? es_major : in[i] == VKG_CONTEXT_MINOR_VERSION ? es_minor : in[i + 1];
         k += 2;
     }
+    if (add_major && k + 2 < cap) { out[k] = VKG_CONTEXT_MAJOR_VERSION; out[k + 1] = es_major; k += 2; }   // 3DECKER-NX
     if (add_minor && k + 2 < cap) { out[k] = VKG_CONTEXT_MINOR_VERSION; out[k + 1] = es_minor; k += 2; }
     out[k] = VKG_NONE;
     return k / 2;
+}
+// 3DECKER-NX: the desktop version glGetString(GL_VERSION) tells a game that asked major.minor of the desktop API: 4 and up what it asked; a version below 3 that OpenGL ES never had (2.1,
+// 1.2 to 1.5: refused until 3decker-NX 2.1.4) 3.0, as NVIDIA's driver answers with a newer compatible one (MonoGame's public source reads the first characters as a number, takes any other text for 1.1, and needs 3 for its framebuffer calls). 0: the
+// system's own text stays (none named, 2.0, 3.x: see vka_glwin.inc). Returns whether to change it
+static inline int vkg_desktop_text(int major, int minor, int *tmajor, int *tminor) {
+    if (major >= 4) { *tmajor = major; *tminor = minor; return 1; }
+    if ((major == 2 && minor > 0) || (major == 1 && minor > 1)) { *tmajor = 3; *tminor = 0; return 1; }
+    return 0;
 }
 
 // GL_VERSION for a game that made a desktop context (eglBindAPI EGL_OPENGL_API, a version named): desktop GL's form, "<major>.<minor>.0 <vendor text>", with the version the game

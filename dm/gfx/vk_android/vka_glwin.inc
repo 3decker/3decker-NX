@@ -78,14 +78,13 @@ GLW(eglChooseConfig, EGLBoolean, EGLDisplay d, const EGLint *attr, EGLConfig *cf
 }
 // The desktop version a game asked for, past 3.3: its loader reads the version's text and wants that one (glGetString). A 3.x request keeps the system's text, by which engines that
 // know OpenGL ES (LÖVE, GameMaker) take their ES paths
-static _Atomic int g_desktop_api, g_desk_major = -1, g_desk_minor = -1;
-GLW(eglBindAPI, EGLBoolean, uint32_t api) { EGLBoolean ok = h_eglBindAPI(api); if (ok) g_desktop_api = api == EGL_OPENGL_API; return ok; }
+static _Atomic int g_desk_major = -1, g_desk_minor = -1;
 GLW(eglCreateContext, EGLContext, EGLDisplay d, EGLConfig cfg, EGLContext share, const EGLint *attr) {
     int maj = -1, min = -1;
     for (int i = 0; attr && attr[i] != EGL_NONE; i += 2) { if (attr[i] == VKG_CONTEXT_MAJOR_VERSION) maj = attr[i + 1]; if (attr[i] == VKG_CONTEXT_MINOR_VERSION) min = attr[i + 1]; }
     EGLContext c = h_eglCreateContext(d, cfg, share, attr);
     GLOG("eglCreateContext: the game asked %s %d.%d (-1: not named)%s", g_desktop_api ? "OpenGL" : "OpenGL ES", maj, min, c == EGL_NO_CONTEXT ? ": refused" : "");
-    if (c != EGL_NO_CONTEXT && g_desktop_api && maj >= 4) { g_desk_major = maj; g_desk_minor = min; }
+    int tma, tmi; if (c != EGL_NO_CONTEXT && g_desktop_api && (maj >= 4 || gl_low_es3()) && vkg_desktop_text(maj, min, &tma, &tmi)) { g_desk_major = tma; g_desk_minor = tmi; }
     return c;
 }
 GLW(eglDestroyContext, EGLBoolean, EGLDisplay d, EGLContext c) {
@@ -519,7 +518,7 @@ GLW(glMapBuffer, void *, GLenum t, GLenum access) {
 
 #define E(n) {#n, w_##n##_bs}
 static const glw_ent g_glw[] = {
-    E(eglChooseConfig), E(eglBindAPI), E(eglCreateContext), E(eglDestroyContext), E(eglCreateWindowSurface), E(eglDestroySurface), E(eglQuerySurface), E(eglSurfaceAttrib), E(eglSwapInterval), E(eglSwapBuffers),
+    E(eglChooseConfig), E(eglCreateContext), E(eglDestroyContext), E(eglCreateWindowSurface), E(eglDestroySurface), E(eglQuerySurface), E(eglSurfaceAttrib), E(eglSwapInterval), E(eglSwapBuffers),
     E(glGetString), E(glShaderSource), E(glCompileShader), E(glTexImage2D), E(glTexSubImage2D), E(glPixelTransferi), E(glColorTable), E(glTexEnvi), E(glClearDepth), E(glDepthRange),
     E(glEnableVertexArrayAttrib), E(glDrawBuffer), E(glMapBuffer), E(glTexStorage2D), E(glTexParameteriv), E(glCompressedTexImage2D), E(glCompressedTexSubImage2D), E(glPolygonMode), E(glFrameTerminatorGREMEDY),
     E(glStringMarkerGREMEDY),

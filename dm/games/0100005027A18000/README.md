@@ -4,6 +4,8 @@
 
 > **3decker-NX, 2026-12-27:** also takes 1.0.5 (`v327680`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.4 stays as it is.
 
+> **3decker-NX, 2.1.4:** a player's game ended after 64 minutes (report 7206, 1.0.5, two cheats and mods on): `[mem] address region refused (inferred): 0.02 GB asked`, then the game's own abort. The profile now asks for the Switch's 64 GB alias region ([`address_space 39`](../../../peanuts-docs/reference/memory.md#the-switchs-alias-region-for-a-39-bit-address-space)). Likely the cause; a session of over an hour without cheats is what would show it.
+
 ## Status
 
 - Unity 6000.3.9f1 IL2CPP, Nintendo SDK 21.4.4, NVN.

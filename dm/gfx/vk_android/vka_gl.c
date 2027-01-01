@@ -117,9 +117,13 @@ HOOK(eglTerminate, EGLBoolean, EGLDisplay d) { REAL(eglTerminate); if (!r_) retu
 HOOK(eglReleaseThread, EGLBoolean, void) { REAL(eglReleaseThread); if (!r_) return EGL_FALSE; FP_IN; EGLBoolean ok = r_(); FP_OUT; return ok; }
 HOOK(eglGetError, EGLint, void) { REAL(eglGetError); return r_ ? r_() : EGL_NOT_INITIALIZED; }
 // NVIDIA's driver takes the desktop GL API with ES shaders; the system's takes ES
+static _Atomic int g_desktop_api;   // 3DECKER-NX: the API the game bound last is desktop OpenGL (eglCreateContext)
+static int gl_low_es3(void) { return VKA_ENV("DM_GL_LOW_ES3", 1) != 0; }   // 3DECKER-NX: a desktop context of no version, or below 3, as OpenGL ES 3.0 (vkg_context_attrs); 0: asked of the system as the game did
 HOOK(eglBindAPI, EGLBoolean, uint32_t api) {
     REAL(eglBindAPI); if (!r_) return EGL_FALSE;
-    FP_IN; EGLBoolean ok = r_(vkg_api(api)); FP_OUT; return ok;
+    FP_IN; EGLBoolean ok = r_(vkg_api(api)); FP_OUT;
+    if (ok) g_desktop_api = api == EGL_OPENGL_API;
+    return ok;
 }
 // The game's attributes with the renderable type's (and conformance's) desktop OpenGL bit replaced by the OpenGL ES 3 bit (vka_glattr.h)
 HOOK(eglChooseConfig, EGLBoolean, EGLDisplay d, const EGLint *attr, EGLConfig *cfg, EGLint n, EGLint *num) {
@@ -134,7 +138,7 @@ _Atomic int vka_gl_used;   // a context was made: such a game's textures, buffer
 HOOK(eglCreateContext, EGLContext, EGLDisplay d, EGLConfig cfg, EGLContext share, const EGLint *attr) {
     atomic_store_explicit(&vka_gl_used, 1, memory_order_relaxed);
     REAL(eglCreateContext); if (!r_) return EGL_NO_CONTEXT;
-    EGLint a[64]; vkg_context_attrs(attr, a, 64);
+    EGLint a[64]; vkg_context_attrs(attr, a, 64, g_desktop_api && gl_low_es3());
     FP_IN; EGLContext c = r_(d, cfg, share, a); FP_OUT;
     if (c == EGL_NO_CONTEXT) GRED("eglCreateContext failed (%#x)", h_eglGetError());
     return c;

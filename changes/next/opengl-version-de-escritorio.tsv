@@ -1,0 +1,9 @@
+games	0100FB700D224000 010026300BA4A000
+area	crash
+kind	arreglo
+status	en prueba
+tier	todas
+es	El juego se cerraba al abrirlo porque pedía los gráficos de una forma que la app no entendía. Ahora recibe los que necesita. No lo hemos probado en un teléfono y puede quedar otro fallo después.
+pt	O jogo fechava ao abrir porque pedia os gráficos de um jeito que o app não entendia. Agora recebe os que precisa. Ainda não testamos em um celular e pode haver outra falha depois.
+en	The game closed while opening because it asked for graphics in a way the app did not understand. It now gets what it needs. Not tested on a phone, and another fault may follow.
+source	reports 7223, 5243; vka_glattr.h vkg_context_attrs

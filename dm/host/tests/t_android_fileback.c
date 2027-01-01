@@ -32,7 +32,8 @@ static void on_segv(int sig, siginfo_t *si, void *uc) {
 static uint8_t pat(int page, int i) { return (uint8_t)(page * 31 + i * 7 + 1); }
 static void *writer(void *arg) { (void)arg; while (!atomic_load(&g_swap)) sched_yield(); g_lo[5 * PG + 100] = 0xAB; return NULL; }
 
-int main(void) {
+int main(int argc, char **argv) {
+    int keep_cached = argc > 1 && !strcmp(argv[1], "keep"); (void)argv;   // 3DECKER-NX: the move of a slice that waited (its copies start to go to flash, and are not waited for)
     const char *dir = getenv("TMPDIR"); if (!dir || !*dir) dir = "/tmp";
     struct sigaction sa = {0}; sa.sa_sigaction = on_segv; sa.sa_flags = SA_SIGINFO; sigaction(SIGSEGV, &sa, NULL);
     int pm = open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC);
@@ -53,7 +54,7 @@ int main(void) {
     for (int i = 0; i < 2000 && !atomic_load(&g_faults); i++) usleep(100);   // (the writer is held in the handler)
     vkfb_run run = {(uintptr_t)g_lo, (uintptr_t)g_lo + NP * PG};
     uint64_t copied = 0; int lost = 0;
-    int r = vkfb_to_file(fd, (uint64_t)off, (uintptr_t)g_lo, NP * PG, &run, 1, pm, &copied, &lost);
+    int r = vkfb_to_file_keep(fd, (uint64_t)off, (uintptr_t)g_lo, NP * PG, &run, 1, pm, &copied, &lost, keep_cached);
     CHECK(r == 0 && !lost, "to file: %d lost %d", r, lost);
     CHECK(copied == 30 * PG, "copied %llu bytes, want 30 pages (zero and untouched pages skipped)", (unsigned long long)copied);
     mprotect(g_lo, NP * PG, PROT_READ | PROT_WRITE);   // (the moved mapping is read-write already; the caller puts the range's protections back)
@@ -118,6 +119,9 @@ int main(void) {
     CHECK(u.n == 2 && u.p[0].hi == 0x18000 && u.p[1].lo == 0x34000 && u.p[1].off == 0x104000, "their rests");
     CHECK(vkfb_cut(&u, 0x12000, 0x13000, o, 4) == 1 && u.n == 3 && u.p[1].lo == 0x13000 && u.p[1].off == 0x3000, "a middle cut splits: n %d", u.n);
     CHECK(vkfb_cut(&u, 0, 0x100000, o, 4) == 3 && u.n == 0, "everything");
+    // 3DECKER-NX: slices end to end in memory and in the file are one piece; end to end in memory only, two
+    vkfb_tab_add(&u, 0x10000, 0x20000, 0x5000); vkfb_tab_add(&u, 0x20000, 0x28000, 0x15000); vkfb_tab_add(&u, 0x28000, 0x30000, 0x50000);
+    CHECK(u.n == 2 && u.p[0].hi == 0x28000 && u.p[0].off == 0x5000 && u.p[1].lo == 0x28000 && u.p[1].off == 0x50000, "slices: %d pieces", u.n);
     free(u.p); free(tab.p);
     close(fd); if (pm >= 0) close(pm);
     printf("t_android_fileback: %s (%d failures)\n", fails ? "FAIL" : "ok", fails);

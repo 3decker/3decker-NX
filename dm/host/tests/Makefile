@@ -87,6 +87,8 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_pack_modules
 	$(B)/t_game_args
 	$(B)/t_symbols
+	$(B)/t_clock_poll
+	DM_CLOCK_POLLS=0 $(B)/t_clock_poll off
 	$(B)/t_android_av
 	$(B)/t_android_mavc $(QUIET)
 	$(B)/t_android_input
@@ -148,6 +150,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_nvn_cmdmem
 	$(B)/t_nvn_cmdlast
 	$(B)/t_nvn_dirty_shared
+	$(B)/t_nvn_dirty_shared_mali
 	$(B)/t_android_rtown
 	$(B)/t_android_again
 	$(B)/t_hle_note
@@ -209,6 +212,10 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_place
 	$(B)/t_android_ovl
 	$(B)/t_android_pace
+	$(B)/t_android_caphold
+	$(B)/t_android_ubround
+	$(B)/t_android_ubext
+	$(B)/t_android_pushsplit
 	$(B)/t_android_skipwarn
 	$(B)/t_android_gmem
 	$(B)/t_android_cbrenew
@@ -233,6 +240,14 @@ $(B)/t_symbols: t_symbols.c ../hle.c ../loader.c ../hle.h ../dm.h $(GAME_H) | $(
 .PHONY: symbols
 symbols: $(B)/t_symbols
 	$(B)/t_symbols
+# 3DECKER-NX: the threads that only read the clock (clock_poll.h, hle.c gate_dispatch; DM_CLOCK_POLLS)
+run: $(B)/t_clock_poll
+$(B)/t_clock_poll: t_clock_poll.c ../clock_poll.h ../hle.c ../loader.c ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-deprecated-declarations -I.. $(GINC) -o $@ t_clock_poll.c
+.PHONY: clock-poll
+clock-poll: $(B)/t_clock_poll
+	$(B)/t_clock_poll
+	DM_CLOCK_POLLS=0 $(B)/t_clock_poll off
 run: $(B)/t_system_event
 run: $(B)/t_audren_work
 $(B)/t_audren_work: t_audren_work.c ../hle_audren.c ../hle.h ../dm.h $(GAME_H) | $(B)
@@ -814,6 +829,10 @@ $(B)/t_nvn_dirty_shared: t_nvn_dirty_shared.c ../../gfx/nvn/nvn_dirty.c ../../gf
 	sed '/^#include "..\/..\/host\/dm.h"/d' ../../gfx/nvn/nvn_dirty.c > $(B)/dirtyshared/dirty_body.h
 	$(CLANG) -O1 -g -Wall -Wno-unused-function -fsanitize=address,undefined -D_GNU_SOURCE -I$(B)/dirtyshared -I../../gfx/nvn -o $@ t_nvn_dirty_shared.c -lpthread
 run: $(B)/t_nvn_dirty_shared
+# 3DECKER-NX: and as the Mali build has it (generations of 64 pages too)
+$(B)/t_nvn_dirty_shared_mali: t_nvn_dirty_shared.c $(B)/t_nvn_dirty_shared
+	$(CLANG) -O1 -g -Wall -Wno-unused-function -DNX_VK_MALI -fsanitize=address,undefined -D_GNU_SOURCE -I$(B)/dirtyshared -I../../gfx/nvn -o $@ t_nvn_dirty_shared.c -lpthread
+run: $(B)/t_nvn_dirty_shared_mali
 # 3DECKER-NX: a queue's render targets kept between submissions as copies of its own (vka_rtown.h; DM_VK_RT_OWN)
 $(B)/t_android_rtown: t_android_rtown.c $(VKA)/vka_rtown.h ../../gfx/nvn/nvn_obj.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_android_rtown.c
@@ -1184,7 +1203,7 @@ android-tbstatic: $(B)/t_android_tbstatic
 # PEANUTS begin: the address index over the pending GPU writes (vka_spanix.h; vka_tex.c g_gw): its lookups against the linear scans they replace, over random runs of
 # the list's changes. Built with run; android-spanix builds and runs it
 run: $(B)/t_android_spanix
-$(B)/t_android_spanix: t_android_spanix.c $(VKA)/vka_spanix.h $(VKA)/vka_tbuf.h | $(B)
+$(B)/t_android_spanix: t_android_spanix.c $(VKA)/vka_spanix.h $(VKA)/vka_tbuf.h $(VKA)/vka_gwtop.h $(VKA)/vka_parteff.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_spanix.c
 .PHONY: android-spanix
 android-spanix: $(B)/t_android_spanix
@@ -1236,6 +1255,7 @@ android-imglife: $(B)/t_android_imglife
 .PHONY: fileback
 fileback: $(B)/t_android_fileback
 	TMPDIR="$(abspath $(B))" $(B)/t_android_fileback
+	TMPDIR="$(abspath $(B))" $(B)/t_android_fileback keep
 ifeq ($(shell uname -s),Linux)
 run: fileback
 endif
@@ -1279,6 +1299,22 @@ $(B)/t_android_gmem: t_android_gmem.c $(VKA)/vka_gmem.h ../../gfx/nvn/dmsh_abi.h
 # The pace line's parts (vka_pace.h)
 $(B)/t_android_pace: t_android_pace.c $(VKA)/vka_pace.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_pace.c -lm
+# 3DECKER-NX: the empty push between an allocated set and the next pushed one on Qualcomm's driver (vka_pushsplit.h)
+run: $(B)/t_android_pushsplit
+$(B)/t_android_pushsplit: t_android_pushsplit.c $(VKA)/vka_pushsplit.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_pushsplit.c
+# 3DECKER-NX: the bytes of a uniform block a shader can read (vka_ubext.h)
+run: $(B)/t_android_ubext
+$(B)/t_android_ubext: t_android_ubext.c $(VKA)/vka_ubext.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_ubext.c
+# 3DECKER-NX: the bound size of a uniform buffer (vka_ubround.h)
+run: $(B)/t_android_ubround
+$(B)/t_android_ubround: t_android_ubround.c $(VKA)/vka_ubround.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_ubround.c
+# 3DECKER-NX: whether a frame cap holds the game below its own rate (vka_caphold.h)
+run: $(B)/t_android_caphold
+$(B)/t_android_caphold: t_android_caphold.c $(VKA)/vka_caphold.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_caphold.c
 # The skipped-work warning's window logic (vka_skipwarn.h)
 $(B)/t_android_skipwarn: t_android_skipwarn.c $(VKA)/vka_skipwarn.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_skipwarn.c
