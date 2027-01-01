@@ -492,6 +492,12 @@ class ErrorCatalogue(unittest.TestCase):
         # a game the host did not start on such a phone (a32_host_app.c too_short_stop, report #3841): the same words
         self.assertEqual(L.match_error(self.rows, 'end kind=host_fatal rule=a32-too-short android=crash_native status=6 bg=0')['id'], 'crash-a32-heap-short')
 
+    def test_no_memory_to_unpack_is_no_damage(self):
+        """3DECKER-NX: the line of a shader that does not unpack for want of memory (vka_shlib.c) is not a damaged file's"""
+        line = '[dm] [RED] vk: shader 80a7289ace814b35 (vertex): %s; its draws are skipped'
+        self.assertTrue(L.PACK_DAMAGED_RX.search(line % 'zstd: Error strings stripped (0 of 4932 bytes)'))
+        for why in ('no memory to unpack it (4932 bytes)', '4932 bytes for a module'): self.assertIsNone(L.PACK_DAMAGED_RX.search(line % why))
+
     def test_a_damaged_prepared_game(self):
         """3DECKER-NX: a prepared shader that does not unpack (JUMP FORCE #6550, #7046) names the prepared files at a stop or a crash; a mod's crash, a driver that was lost or a phone out of memory keep their own words"""
         def of(fact): return L.match_error(self.rows, fact)

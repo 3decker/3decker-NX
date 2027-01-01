@@ -276,7 +276,7 @@ class LauncherDigest(unittest.TestCase):
         crash = ['[dm] CRASH sig=11 addr=0x18 pc=main+0x40 lr=main+0x10 sp=0x1']
         red = '[dm] [RED] vk: shader 80a7289ace814b35 (vertex): %s; its draws are skipped'
         for why, want in (('zstd: Error strings stripped (0 of 4932 bytes)', 'pack-damaged'), ('not SPIR-V (first word 0)', 'pack-damaged'),
-                          ('vkCreateShaderModule -3 (variant 0 of 80a7289ace814b35)', 'crash-game-null')):
+                          ('no memory to unpack it (4932 bytes)', 'crash-game-null'), ('vkCreateShaderModule -3 (variant 0 of 80a7289ace814b35)', 'crash-game-null')):
             with self.subTest(why=why):
                 e = self.error([red % why] + crash)
                 self.assertTrue(e[1].startswith(f'  {want}: '), e)

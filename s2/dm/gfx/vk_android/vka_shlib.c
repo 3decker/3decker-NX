@@ -40,6 +40,7 @@ extern const uint8_t nx_shader_edits_optional[], nx_shader_edits_optional_end[];
 size_t ZSTD_decompress(void *dst, size_t dst_cap, const void *src, size_t src_size);
 unsigned ZSTD_isError(size_t code);
 const char *ZSTD_getErrorName(size_t code);
+int ZSTD_getErrorCode(size_t code);   // 3DECKER-NX: zstd_errors.h (an enum there)
 
 static int fail(char *err, size_t n, const char *fmt, ...) {
     if (err && n) { va_list ap; va_start(ap, fmt); vsnprintf(err, n, fmt, ap); va_end(ap); }
@@ -315,6 +316,7 @@ uint32_t *vka_shlib_spirv(const vka_shlib *L, const dmsh_vk_module *m, size_t *n
     if (m->codec == DMSH_VK_CODEC_RAW) memcpy(w, src, m->size);
     else {
         size_t r = ZSTD_decompress(w, m->size, src, m->stored);
+        if (ZSTD_isError(r) && ZSTD_getErrorCode(r) == 64) { fail(err, errn, "no memory to unpack it (%u bytes)", m->size); free(w); return NULL; }   // 3DECKER-NX: ZSTD_error_memory_allocation: the phone's, not a damaged file ("zstd: ", vka_skipwarn.h)
         if (ZSTD_isError(r) || r != m->size) { fail(err, errn, "zstd: %s (%zu of %u bytes)", ZSTD_isError(r) ? ZSTD_getErrorName(r) : "short frame", ZSTD_isError(r) ? 0 : r, m->size); free(w); return NULL; }
     }
     if (w[0] != 0x07230203u) { fail(err, errn, "not SPIR-V (first word %#x)", w[0]); free(w); return NULL; }

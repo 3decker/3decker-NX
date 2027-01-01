@@ -61,6 +61,7 @@ int main(void) {
     // 3DECKER-NX: a module the pack holds damaged is the pack's fault too (JUMP FORCE #6550, #7046); what the driver or the device refuses is not
     CHECK(vks_pack_fault("zstd: Data corruption detected (0 of 4932 bytes)") && vks_pack_fault("not SPIR-V (first word 0)") && vks_pack_fault("no base module"), "a damaged module is the pack's");
     CHECK(vks_pack_damaged("zstd: short frame (12 of 4932 bytes)") && !vks_pack_damaged("no base module") && !vks_pack_damaged("not in the shader library"), "damaged is not absent");
+    CHECK(!vks_pack_damaged("no memory to unpack it (4932 bytes)") && !vks_pack_fault("no memory to unpack it (4932 bytes)") && !vks_pack_fault("4932 bytes for a module"), "a phone short of memory is no damage");
     CHECK(!vks_pack_fault("vkCreateShaderModule: VK_ERROR_OUT_OF_HOST_MEMORY") && !vks_pack_fault("needs a feature the device lacks") && !vks_pack_fault(NULL), "a driver's refusal is not");
 
     // off

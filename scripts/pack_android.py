@@ -1530,6 +1530,7 @@ def pack_shaders(a, g, work, out, vdir, parts=None, aoc=()):
         if f == VK_LIB: copy_counted(s_, tmp, 'copying the shaders into the build')  # PEANUTS: build text in the player's words (0.1.8)
         else: shutil.copyfile(s_, tmp); copy_time(s_, tmp)   # PEANUTS(upstream-candidate): not copy2, whose copystat stops on a microSD card (copy_time, #495)
         os.replace(tmp, d_)   # replace: Windows' rename does not take an existing name
+        if f == VK_LIB: d_.with_name(f + '.damaged').unlink(missing_ok=True)   # 3DECKER-NX: the engine's note on the library before this one (vka_shader.c lib_mark_damaged): a run of it may have ended after this one was built
     others = sorted(o.name for o in (out / 'shaders').iterdir() if o.name != name and o.name.startswith(VK_PREFIX) and o.is_dir())
     if others:   # kept: another APK (the test and the play app, an older build) may load one of them from this pack; delete by hand to save the space
         print(f'shaders: kept the libraries of other versions in {out / "shaders"}: {", ".join(others)} (about 350 MB each)')
