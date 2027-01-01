@@ -30,3 +30,6 @@ sys_resource	0x5000000
 depth_mode	zero
 shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
 shader_note	0400341027E14000 shaders
+# Its compute shaders load an image's handle from a uniform buffer, at an offset kept in the shader's own constants: without this nearly all of them are refused and their dispatches
+# skipped (README.md, Compute shaders). Changes this game's shaders: it must be prepared again. No other game's library moves.
+shader_uniform_handles	on

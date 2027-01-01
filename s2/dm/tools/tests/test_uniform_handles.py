@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A compute shader's image handle loaded from a uniform buffer's address (c[0] + 0x210) is resolved to that buffer's word with the job's uniform_handles, and only with it
 (BindlessElimination.cs UniformHandleWord; the profile key shader_uniform_handles). A synthetic shader, no game file. Needs DMSH_TEST_XLATE (dmsh_xlate) or a dotnet on PATH"""
-import json, os, re, shutil, struct, subprocess, tempfile, unittest
+import json, os, re, shutil, struct, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 DM = Path(__file__).resolve().parents[2]
@@ -53,6 +53,60 @@ class UniformHandles(unittest.TestCase):
     def test_a_job_without_such_a_load_is_the_same(self):
         plain = struct.pack('<2Q', 0, 0xe30000000007000f)
         self.assertEqual(self.run_job(plain)[1], self.run_job(plain, uniform_handles=True)[1])
+
+
+def ampere(op, rd=255, ra=255, *fields):
+    """One Switch 2 (Ampere) instruction with its unconditional predicate and a plain scheduling word"""
+    sys.path.insert(0, str(DM / 'gfx/tests'))
+    from test_dmsh_indexed_interp import ampere_inst
+    return ampere_inst(op, rd, ra, fields)
+
+
+@unittest.skipUnless(XLATE, 'set DMSH_TEST_XLATE to the offline translator, or put dotnet on PATH')
+class Switch2Forms(unittest.TestCase):
+    """The forms Unreal Engine 4 has on the Switch 2. Stellar Blade keeps the handle's offset in the shader's own constants, c[1]: by asterwake's count (742896d0) 11,765 of its 13,011
+    compute shaders need that one. 111 more park the slot's address in local or shared memory first (0392e47e): those are not followed here"""
+    SLOT = 1
+
+    def images(self, body, **extra):
+        code = ampere(0xab9, 4, 255, (38, 16, 0x10 + 16 * self.SLOT), (73, 3, 5)) + body + ampere(0x94d, 255, 255, (87, 3, 7))   # ULDC.64 UR4, c[0][the slot's entry] ... EXIT
+        with tempfile.TemporaryDirectory(prefix='uniform_handles_') as d:
+            work = Path(d); (work / 'k.bin').write_bytes(code)
+            (work / 'jobs.json').write_text(json.dumps([dict(key='k', stage='cs', arch='sm86', code=str(work / 'k.bin'), tex={}, img={}, attr={}, fout={}, local=[8, 8, 1], shared=64, debug=True,
+                                                             ssbo_align=64, nvn2_cs=[2, 0, 0, 0x30, 0, 0, 0, 0], c1=struct.pack('<2I', 0x40, 0).hex(), **extra)]))
+            r = subprocess.run([*XLATE, str(work / 'jobs.json'), d], capture_output=True, text=True)
+            spv = work / 'k.spv'
+            return set(re.findall(rb'cp_i[0-9a-z]*_cb\d+_[0-9a-f]+', spv.read_bytes())) if spv.exists() else None, r.stdout + r.stderr
+
+    # LDG R12, [UR4 + 0x20]; R6 = c[1][0] (0x40), LDG R12, [R6 + UR4 - 0x20]: the same word of the slot's buffer
+    PLAIN = property(lambda _: ampere(0x981, 12, 255, (32, 6, 4), (40, 24, 0x20), (72, 1, 1), (73, 3, 4), (91, 1, 1)))
+    OWN_CONSTANT = property(lambda _: ampere(0xa02, 6, 0, (38, 16, 0), (54, 5, 1), (72, 4, 15)) + ampere(0x981, 12, 6, (32, 6, 4), (40, 24, -0x20 & 0xffffff), (72, 1, 1), (73, 3, 4), (91, 1, 1)))
+
+    def test_the_offset_in_the_shaders_own_constants(self):
+        atomic = [ampere(0x394, 8, 2, (32, 8, 4), (64, 8, 12), (61, 3, dim), (81, 3, 7)) for dim in (1, 3)]   # on a buffer, on a 2D image
+        store = [ampere(0x99c, 0, 2, (32, 8, 4), (64, 8, 12), (61, 3, dim), (72, 4, 15), (81, 3, 7)) for dim in (1, 3)]
+        want = b'cp_i_cb%d_8' % (3 + self.SLOT)
+        for load in (self.PLAIN, self.OWN_CONSTANT):
+            for op in atomic + store:
+                with self.subTest(own=load != self.PLAIN, op=op[:2].hex()):
+                    names, log = self.images(load + op, uniform_handles=True)
+                    self.assertEqual(names, {want}, log)
+                    self.assertNotEqual(self.images(load + op)[0], {want})   # without the key: as before
+
+
+class OnlyTheGamesThatAsk(unittest.TestCase):
+    """A game that turns the key on is prepared again, so each one here is a decision. The key is an input of that game's library alone (dmsh_chain.py profile_rows); the version
+    every game shares does not move with it"""
+    def test_which_games_have_it_on(self):
+        on = {p.parent.name for p in (DM / 'games').glob('*/game.tsv') if re.search(r'^shader_uniform_handles\ton\b', p.read_text(encoding='utf-8'), re.M)}
+        self.assertEqual(on, {'040091C0232EE000', '0400341027E14000'})   # Persona 3 Reload, Stellar Blade
+
+    def test_the_shared_version_does_not_read_profiles(self):
+        sys.path.insert(0, str(DM / 'gfx/tools'))
+        import dmsh_chain
+        self.assertFalse([f for f in dmsh_chain.FILES if 'games/' in f])
+        rows = type('G', (), {'rows': [('name', ['x']), ('shader_uniform_handles', ['on'])]})
+        self.assertEqual(dmsh_chain.profile_rows(rows), b'shader_uniform_handles\ton\n')
 
 
 if __name__ == '__main__':

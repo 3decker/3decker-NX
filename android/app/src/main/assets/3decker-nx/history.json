@@ -5410,6 +5410,24 @@
    "area": "app"
   },
   {
+   "id": "2.1.4-stellar-blade-sombreadores",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0400341027E14000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Faltaba casi todo lo que el juego calcula con el chip gráfico, y eso estropeaba la imagen. Ahora debería prepararse hasta el final y mostrar la imagen correcta. No lo hemos visto en un teléfono ni sabemos si ya se puede jugar. Hay que preparar el juego otra vez, una sola vez. Cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Faltava quase tudo o que o jogo calcula com o chip gráfico, e isso estragava a imagem. Agora ele deve ser preparado até o fim e mostrar a imagem correta. Não vimos isso em um celular nem sabemos se já dá para jogar. É preciso preparar o jogo de novo, uma única vez. Conte como foi em «Reportar este jogo».",
+    "en": "Almost everything the game works out on the graphics chip was missing, and that spoiled the picture. It should now prepare to the end and show the right picture. We have not seen it on a phone, and we do not know if it can be played yet. The game has to be prepared again, once. Tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.1.4-sonido-despues-de-una-llamada",
    "version": "2.1.4",
    "date": "-",

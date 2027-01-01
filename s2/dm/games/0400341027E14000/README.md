@@ -33,6 +33,15 @@ After the [retired buffer-texture ownership and TextureBuffer pool-patching fix]
 - The host's normal 1920×1080 DLSS substitute uses temporal MetalFX. It falls back to bilinear scaling for the separate 1920×2048 output for which MetalFX refuses a scaler.
 - **Open.** Native RT execution remains unsupported: all eight stock UE4 global RT modules advertise 64 bytes at module scope and zero per-entry stack bytes, `4852fee9e18ea003` is a kind-5 any-hit callback (`RET.ABS.NODEC R6` at `+0xe0`, whereas the current scheduler's bodies return through `R4:R5`), and both ray-generation shaders load the scene address indirectly via `c[3][0x420]` with nonzero flags/SBT parameters in `R37`. Full shader builds now skip `rt_library_b` with `[RED]` instead of stopping on these modules ([Unsupported ray-tracing modules in full shader builds](../../../docs/reference/shaders.md#unsupported-ray-tracing-modules-in-full-shader-builds)). The opening test covers the selected raster and compute library.
 
+### Compute shaders refused for their image handles (3decker-NX)
+
+The phone's translator refused most of this game's compute shaders: it could not tell which image they use, because Unreal Engine 4 adds an offset kept in the shader's own constants (`c[1]`) to a uniform buffer's address before it loads the handle. Since 2.1.5 the profile turns `shader_uniform_handles` on, which follows that form.
+
+- **Counted by asterwake, not by us** (742896d0 and 0392e47e, GPL-3.0; its own translator): of 13,011 compute shaders 11,876 were refused; 11,765 have this form, and 111 more keep the address in local or shared memory first.
+- **Measured here:** on made-up shaders with the same instructions, our translator names the right image with the key and does not without it (`dm/tools/tests/test_uniform_handles.py`). No shader of the game went through it: there is no copy of the game here.
+- **Not done:** the 111. Following a parked address is a change of the shared translator, which needs a whole library of another game compared byte for byte first. Their dispatches are still skipped.
+- **Expected, not seen:** Prepare should go to the end and the picture should be closer to right than the washed out white asterwake describes. Nobody has run it with this change, and it says nothing about whether the game can be played. Every copy prepared before has to be prepared again, once.
+
 ## Driving it on the Mac
 
 Build the development host and the recorded opening shaders with `scripts/build_ipa_from_nsp.py <game folder> --platform mac --seen-shaders`, then use its printed run command. Accept the first-run settings with A and close the reward cards with B where indicated. At the title, choose New Game and a difficulty. Hold ZR when prompted in the pod.
