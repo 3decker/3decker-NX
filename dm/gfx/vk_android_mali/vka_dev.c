@@ -16,6 +16,7 @@
 #include "vk_android.h"   // PEANUTS: vka_guest_enabled
 #include "vka_auto.h"
 #include "../vk_android/vka_caphold.h"   // 3DECKER-NX: vka_cap_holds
+#include "../vk_android/vka_divfirst.h"   // 3DECKER-NX: vka_div_first
 #include "vka_crumb.h"
 _Static_assert(VKA_DRV_QCOM == VK_DRIVER_ID_QUALCOMM_PROPRIETARY && VKA_DRV_TURNIP == VK_DRIVER_ID_MESA_TURNIP, "vka_auto.h driver IDs");
 
@@ -727,6 +728,7 @@ static int init_once(void) {
          "uniform alignment %llu (range %llu), storage alignment %llu, subgroups %u (%u-%u)",
          V.push_desc ? "yes" : "no", V.max_push, V.vin_dyn ? "yes" : "no", V.null_desc ? "yes" : "no", V.idx8 ? "yes" : "no", V.divisor ? "yes" : "no", V.logic_op ? "yes" : "no",
          V.dual_src ? "yes" : "no", V.geom ? "yes" : "no", V.tess ? "yes" : "no", (unsigned long long)V.ub_align, (unsigned long long)V.ub_range, (unsigned long long)V.sb_align, V.subgroup_size, V.subgroup_min, V.subgroup_max);
+    if (V.divisor) VLOG("instance divisors: a draw may start past instance 0: %s (%s)", vka_div_first(x_div, vk.vkGetPhysicalDeviceProperties2, V.pd), x_div);   // 3DECKER-NX: said only
     if (!V.placed && !V.fd_alias) {
         char mt[512]; size_t mtn = 0; mt[0] = 0;
         for (uint32_t i = 0; i < V.memp.memoryTypeCount && mtn < sizeof mt; i++)

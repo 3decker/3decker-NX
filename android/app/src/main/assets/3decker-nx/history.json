@@ -5404,6 +5404,23 @@
    }
   },
   {
+   "id": "2.1.4-reportes-limite-del-driver",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes dicen ahora un límite más del driver del teléfono, que puede poner objetos repetidos, como hierba o personas, fuera de su sitio. Nos sirve para saber si hay que arreglarlo; los juegos van igual.",
+    "pt": "Os relatórios agora dizem mais um limite do driver do celular, que pode colocar objetos repetidos, como grama ou pessoas, fora do lugar. Serve para sabermos se é preciso corrigir; os jogos rodam igual.",
+    "en": "Reports now say one more limit of the phone's driver, which can put repeated objects, such as grass or people, out of place. It tells us if it needs a fix; games run the same."
+   },
+   "area": "reportes"
+  },
+  {
    "id": "2.1.4-pulsaciones-cortas-mando",
    "version": "2.1.4",
    "date": "-",

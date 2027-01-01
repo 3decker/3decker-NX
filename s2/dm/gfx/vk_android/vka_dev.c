@@ -16,6 +16,7 @@
 #include "vka_auto.h"
 #include "vka_hangset.h"
 #include "vka_kgsl_fault.h"
+#include "vka_divfirst.h"   // 3DECKER-NX: vka_div_first
 _Static_assert(VKA_DRV_QCOM == VK_DRIVER_ID_QUALCOMM_PROPRIETARY && VKA_DRV_ARM == VK_DRIVER_ID_ARM_PROPRIETARY && VKA_DRV_TURNIP == VK_DRIVER_ID_MESA_TURNIP && VKA_DRV_RADV == VK_DRIVER_ID_MESA_RADV && VKA_DRV_SAMSUNG == VK_DRIVER_ID_SAMSUNG_PROPRIETARY, "vka_auto.h driver IDs");
 
 // One "[auto] KEY=value because driver_id=N (name)" line for each automatic default by driver this device takes (vka_auto.h), once per run at device creation; a switch
@@ -758,6 +759,7 @@ static int init_once(void) {
          V.push_desc ? "yes" : "no", V.max_push, V.vin_dyn ? "yes" : "no", V.null_desc ? "yes" : "no", V.idx8 ? "yes" : "no", V.divisor ? "yes" : "no", V.logic_op ? "yes" : "no",
          V.dual_src ? "yes" : "no", V.geom ? "yes" : "no", V.tess ? "yes" : "no", (unsigned long long)V.ub_align, (unsigned long long)V.ub_range, (unsigned long long)V.sb_align, V.subgroup_size, V.subgroup_min, V.subgroup_max,
          V.props.limits.maxVertexInputAttributes, V.max_vin_bindings);
+    if (V.divisor) VLOGQ(dev, "instance divisors: a draw may start past instance 0: %s (%s)", vka_div_first(x_div, vk.vkGetPhysicalDeviceProperties2, V.pd), x_div);   // 3DECKER-NX: said only
     if (placed && V.placed && VKA_ENV("DM_VK_PLACED_PROBE", 1)) { vka_placed_probe_n(64 << 10, 1); vka_placed_probe_n(32 << 20, 1); }   // (diagnostic only: V.placed stays as advertised)
     void vka_driver_notes(void); vka_driver_notes();   // what driver_open did before the log was open (the Turnip UBWC hint)
     if (!V.placed && !V.fd_alias) VRED("no placed maps or exported guest memory alias: guest memory stays anonymous and the GPU sees no memory pool");
