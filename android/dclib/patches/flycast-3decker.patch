@@ -73,6 +73,21 @@ index e913f61..f8a00e9 100644
  	SetMemoryHandlers();
  	if (config::GGPOEnable && config::ThreadedRendering)
  		// Not supported with GGPO
+diff --git a/core/deps/libretro-common/glsm/glsm.c b/core/deps/libretro-common/glsm/glsm.c
+index b7b7f9e..b7cbafd 100644
+--- a/core/deps/libretro-common/glsm/glsm.c
++++ b/core/deps/libretro-common/glsm/glsm.c
+@@ -2940,6 +2940,10 @@ static void glsm_state_unbind(void)
+ #ifdef CORE
+    glBindVertexArray(0);
+ #endif
++   /* 3DECKER-NX: nor a buffer of the core's: LibretroDroid draws the picture from plain memory,
++      and with one bound GLES takes its addresses as places inside that buffer: a black screen */
++   glBindBuffer(GL_ARRAY_BUFFER, 0);
++   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+    for (i = 0; i < SGL_CAP_MAX; i ++)
+    {
+       if (gl_state.cap_state[i])
 diff --git a/core/hw/maple/maple_devs.cpp b/core/hw/maple/maple_devs.cpp
 index 9402444..a6b380c 100755
 --- a/core/hw/maple/maple_devs.cpp

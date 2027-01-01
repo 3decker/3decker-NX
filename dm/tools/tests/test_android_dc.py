@@ -152,6 +152,13 @@ class Wired(unittest.TestCase):
         self.assertLess(init.index('if (memcmp(sizes, heapSizes, sizeof(sizes)) != 0)'), init.index('termMappings();'))
         self.assertLess(release.index('free_pages(p_sh4rcb);'), release.index('p_sh4rcb = nullptr;'))
 
+    def test_the_screen_is_drawn_without_a_buffer_of_the_core(self):
+        """LibretroDroid draws from plain memory: a vertex buffer the core leaves bound makes every game black"""
+        gl = patch()['core/deps/libretro-common/glsm/glsm.c']
+        self.assertRegex(read(LIB / 'patches/flycast-3decker.patch'), r'b/core/deps/libretro-common/glsm/glsm\.c\n@@ .*static void glsm_state_unbind\(void\)')
+        for name in ('GL_ARRAY_BUFFER', 'GL_ELEMENT_ARRAY_BUFFER'):
+            self.assertIn(f'glBindBuffer({name}, 0);', gl)
+
     def test_the_patch(self):
         p = patch()
         self.assertIn('audio_taken.wait(', p['shell/libretro/audiostream.cpp'])
