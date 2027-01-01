@@ -46,10 +46,10 @@ static inline void vkps_cancel(vkps *p, uintptr_t a, uintptr_t e) {
     pthread_mutex_unlock(&p->mu);
 }
 static inline void vkps_in(struct timespec *t, long ms) { clock_gettime(CLOCK_REALTIME, t); t->tv_nsec += ms % 1000 * 1000000; t->tv_sec += ms / 1000 + t->tv_nsec / 1000000000; t->tv_nsec %= 1000000000; }
-// Until the first seq asks are placed; with e > a only until those among them that touch [a, e) are. 0 = not within secs, or VKPS_STUCK_MS once the helper is stuck (the caller goes on without them)
-static inline int vkps_wait(vkps *p, uint64_t seq, uintptr_t a, uintptr_t e, int secs) {
+// Until the first seq asks are placed; with e > a only until those among them that touch [a, e) are. 0 = not within ms, or VKPS_STUCK_MS once the helper is stuck (the caller goes on without them)
+static inline int vkps_wait_ms(vkps *p, uint64_t seq, uintptr_t a, uintptr_t e, long ms) {
     if (atomic_load_explicit(&p->out, memory_order_acquire) >= seq) return 1;
-    struct timespec t, s; vkps_in(&t, secs * 1000L);
+    struct timespec t, s; vkps_in(&t, ms);
     int ok = 1, was = 0;
     pthread_mutex_lock(&p->mu);
     for (;;) {
@@ -63,4 +63,5 @@ static inline int vkps_wait(vkps *p, uint64_t seq, uintptr_t a, uintptr_t e, int
     pthread_mutex_unlock(&p->mu);
     return ok;
 }
+static inline int vkps_wait(vkps *p, uint64_t seq, uintptr_t a, uintptr_t e, int secs) { return vkps_wait_ms(p, seq, a, e, secs * 1000L); }
 #endif

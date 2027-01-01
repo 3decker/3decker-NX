@@ -19,6 +19,7 @@ static inline void nvn_late_drop(nvn_lates *t, nvn_late *e) {
 static inline void nvn_late_add(nvn_lates *t, uint64_t mem, uint64_t size) {   // (none free: placed for its address, as without this)
     pthread_mutex_lock(&t->mu);
     for (int i = 0; i < NVN_NLATE; i++) if (!atomic_load(&t->e[i].lo)) {
+        if (atomic_exchange(&t->e[i].missed, 0)) atomic_fetch_sub(&t->missed, 1);   // (nvn_late_take for a pool that was gone by then)
         t->e[i].asked = 0; atomic_store(&t->e[i].hi, mem + size); atomic_store(&t->e[i].lo, mem); atomic_fetch_add(&t->n, 1);
         break;
     }
@@ -60,7 +61,10 @@ static inline void nvn_late_all(nvn_lates *t, void (*place)(uint64_t lo, uint64_
 static inline int nvn_late_take(nvn_lates *t, nvn_late *e, uint64_t lo, uint64_t *at, uint64_t *size) {   // the replay's: 1 the first time only, so one wait a pool
     uint64_t hi = atomic_load_explicit(&e->hi, memory_order_relaxed);
     if (atomic_load_explicit(&e->missed, memory_order_relaxed) || atomic_exchange(&e->missed, 1)) return 0;
-    atomic_fetch_add(&t->missed, 1); *at = lo; *size = hi - lo; return 1;
+    atomic_fetch_add(&t->missed, 1);
+    // No lock is held: the pool may have gone since lo was read, and another may have its place (or the same address and another size). The mark is then not that one's
+    if (atomic_load(&e->lo) != lo || atomic_load(&e->hi) != hi) { if (atomic_exchange(&e->missed, 0)) atomic_fetch_sub(&t->missed, 1); return 0; }
+    *at = lo; *size = hi - lo; return 1;
 }
 // The replay found no placed memory at a, or too little: 1 = it is in such a pool, [*at, *at + *size), to place now. The entry stays: the next nvn_late_use finds the pool placed,
 // or places it. Takes no lock (a pool let go meanwhile is at worst placed for nothing)

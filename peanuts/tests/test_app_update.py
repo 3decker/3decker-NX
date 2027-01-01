@@ -27,6 +27,19 @@ class Jvm(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 
+    def test_a_release_in_a_folder_is_for_test_apps_only(self):
+        """TestRelease with each app's BuildConfig: the published one (and Peanuts' own) takes no folder, whatever update.txt says; the test app and a debug build do"""
+        main = ('import dev.peanuts.update.TestRelease; public class M { public static void main(String[] a) throws Exception { java.util.Map<String, String> o = new java.util.HashMap<>(); o.put("dir", a[0]); '
+                'System.out.print(TestRelease.list(o)); } }')
+        for release, app, taken in ((True, 'dev.threedecker.nx', False), (True, 'dev.threedecker.nx.v21', False), (True, 'dev.threedecker.nxtest', False), (True, 'dev.threedecker.nx.test', True), (False, 'dev.threedecker.nx', True)):
+            with self.subTest(app=app, release=release), tempfile.TemporaryDirectory(prefix='testrelease_') as t:
+                t = Path(t); (t / 'dev/nxnative/android').mkdir(parents=True); (t / 'releases.json').write_text('[]', encoding='utf-8'); (t / 'M.java').write_text(main, encoding='utf-8')
+                (t / 'dev/nxnative/android/BuildConfig.java').write_text(f'package dev.nxnative.android; public final class BuildConfig {{ public static final boolean NX_RELEASE = {str(release).lower()}; public static final String APPLICATION_ID = "{app}"; }}', encoding='utf-8')
+                c = javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(t), str(t / 'M.java'), str(t / 'dev/nxnative/android/BuildConfig.java')] + [str(UPDATE / f'{n}.java') for n in ('TestRelease', 'ApkDownload', 'Problem')], capture_output=True, text=True)
+                self.assertEqual(c.returncode, 0, c.stderr)
+                r = javarun.run(['java', '-cp', str(t), 'M', str(t)], capture_output=True, text=True, timeout=60)
+                self.assertEqual((r.returncode, r.stdout), (0, '[]' if taken else 'null'), r.stderr)
+
 
 def read(p): return p.read_text(encoding='utf-8')
 
@@ -38,7 +51,7 @@ class Wiring(unittest.TestCase):
     def test_the_release_takes_no_test_source(self):
         """update.txt and a release in a folder name where an update comes from: never in the release"""
         self.assertIn('if (BuildConfig.NX_RELEASE && !BuildConfig.APPLICATION_ID.endsWith(".test")) return m;', read(self.UPDATER), 'only the side-by-side test app (never published) reads update.txt')
-        self.assertIn('on = BuildConfig.NX_RELEASE || !o.containsKey("dir") ? null', read(UPDATE / 'TestRelease.java'))
+        self.assertIn('on = BuildConfig.NX_RELEASE && !BuildConfig.APPLICATION_ID.endsWith(".test") || !o.containsKey("dir") ? null', read(UPDATE / 'TestRelease.java'))
         self.assertIn('if (BuildConfig.NX_RELEASE) return true;', read(self.UI / 'UpdatePage.java'))
         self.assertIn('!BuildConfig.NX_RELEASE', [l for l in read(APP / 'main/java/dev/nxnative/android/MainActivity.java').splitlines() if 'release_page_sample' in l][0])
         self.assertIn('HttpWeb() { this("https"); }', read(UPDATE / 'HttpWeb.java'))
