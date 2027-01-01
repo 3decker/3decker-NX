@@ -1184,6 +1184,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Found on:** [Mario Kart 8 Deluxe](../../dm/games/0100152000022000/README.md) 4.0.1, local play between two Android devices (2026-11-29).
 - **Check:** `t_net_coop` and `t_net_eventfd` (`dm/host/tests`).
 
+### A game ends because the shop service does not start offline
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** a game that uses `nn::ec::ShopServiceAccessor` ends itself at start (Minecraft Dungeons II: its store code aborts).
+- **Cause:** the Switch 1 engine answered `Initialize` with a failure and had no `Finalize`, `IsAvailable`, `AsyncResponse::Finalize`, `Wait` or `GetEvent`. On a console `Initialize` only makes a local object and succeeds offline; `Request` is what fails.
+- **Fix:** `dm/host/hle_misc.c` answers as the Switch 2 engine did already: `Initialize` succeeds, `Request` gives 0x70a4 (no internet request accepted), a response is complete and empty. Test `t_pctl`.
+- **Found on:** nxnative 67f11afa; no game tried here.
+
 ## Settings, languages and fonts
 
 ### Language codes

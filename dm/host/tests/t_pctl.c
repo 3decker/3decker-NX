@@ -9,7 +9,13 @@ void dm_applet_leave(void) {}
 static int unexpected, checks, fails;
 void *guest_sym(const char *name) { (void)name; unexpected++; return NULL; }
 module_t *module_of(const void *p) { (void)p; unexpected++; return NULL; }
+static void *signalled;
 void hle_bind_system_event(void *g, int autoclear) { (void)g; (void)autoclear; unexpected++; }
+void hle_signal_system_event(void *g) { signalled = g; }
+static const void *om_k; static void *om_v;   // one object is enough here
+void *objmap_get(const void *k) { return k == om_k ? om_v : NULL; }
+void objmap_put(const void *k, void *v) { om_k = k; om_v = v; }
+void *objmap_del(const void *k) { void *v = objmap_get(k); if (v) om_k = om_v = NULL; return v; }
 uint32_t dm_sf_host_session(const char *name) { (void)name; unexpected++; return 0; }   // hle_sf.c: the camera library's context (h_cam_Context), not reached here
 // hle_fs.c: whether an add-on's DM_AOC_DIR entry opens; here index 2 does not (a .nup without that add-on, a cut-off image), the rest do
 static int usable_calls;
@@ -75,6 +81,17 @@ int main(void) {
         }
         for (int i = 0; i < 4; i++) { snprintf(p, sizeof p, "%s/%s", dir, names[i]); i ? unlink(p) : rmdir(p); }
         rmdir(dir); unsetenv("DM_AOC_DIR");
+    }
+    {   // The shop accessor offline: Initialize succeeds, a request fails, a response is complete and empty
+        uint8_t acc[0x40]; size_t n = 7;
+        h_ec_SsaCtor(acc);
+        CHECK(!h_ec_SsaAvail(acc), "a new accessor is not available");
+        CHECK(h_ec_SsaInit(acc, NULL) == RES_OK && h_ec_SsaAvail(acc), "Initialize succeeds offline");
+        CHECK(h_ec_SsaRequest(acc, NULL, NULL, 0, "", NULL, 0) == 0x70a4, "a request is refused: no internet");
+        CHECK(h_ec_ArTryWait(acc) == 1 && h_ec_ArEvent(acc) == signalled && signalled, "a response is complete, its event signalled");
+        CHECK(h_ec_ArGetSize(acc, &n) == 0x190a4 && n == 0, "and has no data");
+        CHECK(h_ec_SsaFini(acc) == RES_OK && !h_ec_SsaAvail(acc), "Finalize ends it");
+        h_ec_SsaDtor(acc);
     }
     CHECK(unexpected == 0, "no guest symbol lookup or event binding");
     printf("pctl: %d checks, %d failed\n", checks, fails);

@@ -772,3 +772,4 @@ The Idle entry after a changed finger count cancels a gesture (hle_touch.c gestu
 Taps made docked are forgotten when the operation mode changes (s2/dm/host/hle_touch.c touch_opmode_changing and its call in hle_oe.c): after seedds/nxnative 8a117eb32b (seedds), MIT (notice above).
 The add-on content folder read once when several threads ask (hle_misc.c aoc_load, both engines): from seedds/nxnative 685b7007d6 (Eliran Zach and seedds), MIT (notice above).
 A controller's press shown to every read for 15 ms (hle_hid.c press_min, both engines, and its tests): from seedds/nxnative a344dea6 (quarrel07), MIT (notice above).
+The shop service accessor that initializes offline (dm/host/hle_misc.c h_ec_Ssa*, h_ec_Ar*; the Switch 2 engine's own form of it): after seedds/nxnative 67f11afa (pflab and seedds), MIT (notice above).
