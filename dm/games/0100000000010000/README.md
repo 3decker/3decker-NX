@@ -56,6 +56,15 @@ No `patches.py`. `op_mode` stays docked: Odyssey only takes its motion moves in 
 - 27,984 shaders: agl `sharcb` and `bfsha` in `ShaderData`, particles in `EffectData`; groups per RomFS folder in `game.tsv`.
 - The spin-wait rewrite leaves its modules byte for byte as before the lock and store rules.
 
+## Open: an 8 GB AYN Thor, closed by Android as the first level starts
+
+Reports #6967 (app 2.1.1, T30), #7058 (2.1.2), #8217 and #8219 (2.1.7, T31v2), all 1.3.0, the standard app, `reason 3` (the low-memory killer). Cause not proven.
+
+- **What the logs show:** the last lines are at frames 802 to about 1,300, 16 to 28 s in (#6967 spent 34 s more making pipelines), in a loading screen, the opening scene and its movie. Three of the four end within seconds of a `[mem] rss:` line with 1.9 to 2.3 GiB of RSS and 2.3 to 2.4 GiB of MemAvailable, with images at 0.4 to 0.7 GiB of a limit of 3.4 GiB or more and about 4,400 of 65,530 memory maps. So not the map count, not the image cache's limit, and no steady climb: more than 2 GiB went in the last seconds, or Android closed it with memory left.
+- **Not every 8 GB device:** 8 GB phones with an Adreno 710, 730, 735 and 825 played 7 to 16 minutes (#1095, #4151, #6048, #6867, #7158), three of them with T31v2. The same model with 8 GB played 40 minutes in 1.8.3 (#2034), and #2011 13 minutes, in the legacy app with Turnip 27.0.0-R2: app, variant and driver all differ, so they do not say which one matters. 12 and 16 GB Thors play with T31v2.
+- **Suspects, none proven:** the 3.3 MB shader above, if the opening draws with it (T30 and T31v2 lack the `[ir3-mem]` fix; no recorded program has it); memory of the GPU driver or of another process, which the RSS does not count; the companion, loaded in all four (and in #2011).
+- **Next:** the `[mem] rss:` line is now also written when MemAvailable falls 1 GiB, with the pipelines being made then. "other anon" up = a compile; MemAvailable down with the RSS still = the GPU driver or another process. To try by a player, one at a time: the 3decker-NX Turnip 2026.12.29 (it has `[ir3-mem]`), then the game without its companion.
+
 <!-- PEANUTS begin: picture shapes -->
 ## Open: the game without its update, and pictures on Mali (Android)
 
