@@ -254,6 +254,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Pikmin 3 Deluxe](#pikmin-3-deluxe) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Pokémon Brilliant Diamond](#pokémon-brilliant-diamond) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Pokémon Legends: Arceus](#pokémon-legends-arceus) | 2 | 0 | 0 | 0 | 0 | `build` → `game` |
+| [Pokémon Legends: Z-A](#pokémon-legends-z-a) | 0 | 1 | 0 | 0 | 0 | `game`, `build` |
 | [Pokémon Mystery Dungeon: Rescue Team DX](#pokémon-mystery-dungeon-rescue-team-dx) | 0 | 0 | 0 | 0 | 0 | `game` |
 | [Pokémon Shield](#pokémon-shield) | 4 | 0 | 0 | 0 | 1 | `build` → `game` ×2, `game` → `engine` |
 | [Pokémon Shining Pearl](#pokémon-shining-pearl) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
@@ -1903,6 +1904,16 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - cut `+0x1e916bc`: lock loop at main+0x1e916b8: str x9,[sp,#0xa0] moved after the loop; stlxr status in w10
   - cut `+0x1a5aea8`: lock loop at main+0x1a5aea4: str x8,[sp,#0x88] moved after the loop; stlxr status in w9
 
+### Pokémon Legends: Z-A
+
+[Pokémon Legends: Z-A](../../dm/games/0100F43008C44000/README.md), `0100F43008C44000`, [patches.py](../../dm/games/0100F43008C44000/patches.py).
+
+- **`game`**, runtime, at goal, checked: the code of 2.0.2 read, three crash logs that fit it, and the placed code replayed; not run on a phone here: the bag's lists leave out an item without a pocket. The game takes an item's pocket as a list number without checking it, and a save with a count and no pocket closes it at every start (reports 3948, 7755, 7757)
+- **`build`**, runtime, at goal, checked: not run on a phone here: the count of the items left out, for the log. One line in the log says that the save has such items; without the gate the game runs the same
+
+- **2.0.2 `main`** `b1f12fd9…` ([patches.py:44](../../dm/games/0100F43008C44000/patches.py#L44))
+  - gate 45 at `+0xbba580`: the bag's lists are made: how many items were left out, in x22's upper half
+
 ### Pokémon Mystery Dungeon: Rescue Team DX
 
 [Pokémon Mystery Dungeon: Rescue Team DX](../../dm/games/01003D200BAA2000/README.md), `01003D200BAA2000`, [patches.tsv](../../dm/games/01003D200BAA2000/patches.tsv).
@@ -3152,7 +3163,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | party follow above 30 fps: arrive speed-cut cap | enhance | party members follow at 60 fps as they do at 30: the console runs it at 30 | — |
 
-### Profile code, the game's own defects: 53 compat
+### Profile code, the game's own defects: 55 compat
 
 Patches of a defect in the game's own code that the console's scheduling or load timing makes rare and another device can lose. No host, translator or rewriter work retires them; their only open work is their binding (a build's offsets to a fingerprint of the game's function). Not repairs: they are not counted toward the repair target.
 
@@ -3209,5 +3220,7 @@ Patches of a defect in the game's own code that the console's scheduling or load
 | [Xenoblade Chronicles 2](../../dm/games/0100E95004038000/README.md) | Monolith memory regions keep their lock | the engine's own regions made without a lock and filled by four loader threads that share one core on the console (from nxnative; not run here) |
 | [NARUTO SHIPPUDEN: Ultimate Ninja STORM TRILOGY](../../dm/games/0100EC800800C000/README.md) | NUCC upload command buffer lock | the game's own missing lock: two of the four functions that share one command buffer do not take its mutex (from peanuts-native #3575; untested here) |
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | screen-pick model finalization lifetime | the game frees a model while its own screen picker still reads it back, by its own frame counts (from nxnative; not run here) |
+| [Pokémon Legends: Z-A](../../dm/games/0100F43008C44000/README.md) | the bag's lists leave out an item without a pocket | a save with a count and no pocket, as a cheat of counts leaves it, closes the game at every start (reports 3948, 7755, 7757; not run here) |
+| [Pokémon Legends: Z-A](../../dm/games/0100F43008C44000/README.md) | the count of the items left out, for the log | the log says once that the save has such items; it only reads |
 | [Teenage Mutant Ninja Turtles: Shredder's Revenge (0100FE701475A000)](../../dm/games/0100FE701475A000/README.md) | character selection without online lobby updates | the game's own character select uses an online lobby it could not make (from nxnative; untested here) |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | Monolith memory regions keep their lock | the engine's own regions made without a lock and filled by four loader threads that share one core on the console (from nxnative; not run here) |

@@ -158,7 +158,8 @@ enum { OBS_UE_MALLOC = 21,                                       // Unreal's FMa
        OBS_UNR_WIDE = 41,                                              // Unravel Two (main 1.0.1): the projection builder's entry and the camera aspect stores (android/unravel_wide.c, from Polar)
        OBS_YSX_WIDE = 42,                                              // Ys X: Nordics (main 1.0.3): the perspective camera's aspect store (android/ysx_wide.c, from Polar)
        OBS_OL2_WIDE = 44,                                              // Outlast 2 (main 1.0.0): the view aspect division and the constrained camera's horizontal scale division (android/ol2_wide.c, from Polar)
-       OBS_MAX = 45 };   // PEANUTS: 28-34 have no callback here (the Switch 2 games' gates, above)
+       OBS_ZA_BAG = 45,                                                // 3DECKER-NX: Pokémon Legends: Z-A (main 2.0.2): the end of the function that makes the bag's lists (android/za_bag.c)
+       OBS_MAX = 46 };   // PEANUTS: 28-34 have no callback here (the Switch 2 games' gates, above)
 // A gate number's bits from 8 up are a parameter for its callback (OBS_REGION_GOT: the register that holds the address). Callbacks read the registers; a write to x0–x29 takes
 // effect when the gate returns (entry.S restores them from the frame), which OBS_STDALLOC_INIT and OBS_UE_REGION do
 void gate_obs_set(int id, void (*fn)(uint64_t *regs, int param));

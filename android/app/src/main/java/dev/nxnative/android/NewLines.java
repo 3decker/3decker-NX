@@ -630,6 +630,7 @@ final class NewLines {
         "window test: no thread",
         "window test: program %d did not start, the game goes on",
         "word indices: %llu modules, %llu storage buffer words with their neighbours in sight (DM_VK_WORDIDX=%d, signed; 0 off)",
+        "za bag: %u items have a count and no pocket: left out of the bag's lists, the save is not changed",
     };
 
     /** Pieces that older lines have now: the line goes without them */
@@ -745,12 +746,20 @@ final class NewLines {
         "kick_render: wait+clear done event (+%s) before writing frame state, defer kick (+%s)",
         "missing unique nn::os event thunks for Peace Walker handshake",
         "not reported, needs %s)",
+        "not run on a phone here",
         "note: %s build %s was not compared: the profile names no build of it",
         "nxnative: 10 of 10 starts under load on a Mac with 1.3.0 and 6 of 6 with the Japanese release; not run in this app",
         "nxnative: run on a Mac with 1.4.1 up to the battle that did not load; not run on a phone here, and 1.3.0 not known",
+        "one line in the log says that the save has such items; without the gate the game runs the same",
         "render-thread synchronization",
         "shaders refused in Prepare:",
+        "the bag's lists are made: how many items were left out, in x22's upper half",
+        "the bag's lists leave out an item without a pocket",
+        "the bag's lists: an item with a count and no pocket is left out",
+        "the code of 2.0.2 read, three crash logs that fit it, and the placed code replayed; not run on a phone here",
+        "the count of the items left out, for the log",
         "the engine reads files ahead without a limit, and storage faster than the console's fills the heap its texture uploads need; the texture is dropped and its reader waits for ever",
+        "the game takes an item's pocket as a list number without checking it, and a save with a count and no pocket closes it at every start (reports 3948, 7755, 7757)",
         "the last Prepare:",
         "two data races in the game's own render-thread handshake (the thread is woken before its resolve target is set, and a start-up frame nobody waits for), not a host or SDK bug",
         "wait_render: keep done event (+%s) signaled while RenderThread is idle",
