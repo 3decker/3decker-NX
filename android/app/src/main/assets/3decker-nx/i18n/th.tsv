@@ -7142,3 +7142,5 @@ Sideways Joy-Con	Joy-Con แนวนอน
 Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	หมุนปุ่ม แท่งควบคุม และการเคลื่อนไหวตามที่เกมคาดหวังจาก Joy-Con ที่ถือแนวนอน โดยใช้ L และ R เป็น SL และ SR ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้
 Out of reach:\n{}	เข้าถึงไม่ได้:\n{}
 Out of reach:\n{}\n\nThe other saves are in {}	เข้าถึงไม่ได้:\n{}\n\nเซฟอื่นอยู่ใน {}
+Two graphics devices	อุปกรณ์กราฟิกสองตัว
+Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	แยกอุปกรณ์กราฟิกสองตัวที่เกมนี้สร้างออกจากกัน เพื่อให้การปิดตัวหนึ่งไม่ทำให้อีกตัวหยุด ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้

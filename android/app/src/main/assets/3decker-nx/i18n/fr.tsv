@@ -7142,3 +7142,5 @@ Sideways Joy-Con	Joy-Con à l'horizontale
 Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	Tourne les boutons, le stick et les mouvements comme le jeu les attend d'un Joy-Con tenu à l'horizontale, avec L et R comme SL et SR. Non testé. Redémarrez le jeu pour l'appliquer.
 Out of reach:\n{}	Inaccessible :\n{}
 Out of reach:\n{}\n\nThe other saves are in {}	Inaccessible :\n{}\n\nLes autres sauvegardes sont dans {}
+Two graphics devices	Deux périphériques graphiques
+Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	Garde séparés les deux périphériques graphiques que ce jeu crée, pour que la fermeture de l’un n’arrête pas l’autre. Non testé. Redémarrez le jeu pour appliquer.

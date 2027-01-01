@@ -7139,3 +7139,5 @@ Sideways Joy-Con	Joy-Con بالعرض
 Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	يدير الأزرار والعصا والحركة كما تتوقعها اللعبة من Joy-Con ممسوك بالعرض، مع L و R بدل SL و SR. لم يُختبر. أعد تشغيل اللعبة لتطبيقه.
 Out of reach:\n{}	تعذر الوصول إلى:\n{}
 Out of reach:\n{}\n\nThe other saves are in {}	تعذر الوصول إلى:\n{}\n\nالحفظات الأخرى في {}
+Two graphics devices	جهازا رسومات
+Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	يُبقي جهازي الرسومات اللذين تنشئهما هذه اللعبة منفصلين، حتى لا يوقف إغلاق أحدهما الآخر. غير مختبر. أعد تشغيل اللعبة للتطبيق.

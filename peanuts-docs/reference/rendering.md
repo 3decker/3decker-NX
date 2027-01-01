@@ -1807,7 +1807,7 @@ A game that renders with Vulkan (a profile's `guest_vulkan` or `guest_spirv` row
 
 - **Symptom:** a game that draws with Direct3D 11 through DXVK stops as it starts, or leaves its next pipelines uncached: it makes one `VkDevice` to look at the GPU, makes the one it draws with, and destroys the first.
 - **Cause:** `vka_guest.c` kept one device and one physical device for the whole run. The swapchain of the second device was made with what the host remembered of the other, and the end of either closed the pipeline cache both used.
-- **Fix:** `vka_guest_devs.h` keeps every live device with the physical device it was made on. A swapchain asks for its own device's, the pipeline cache changes hands under a lock when a device goes, and one thread saves it. After Peanuts Native's fix (ydorb-design, pull request #1691).
+- **Fix (`DM_VK_GUEST_DEVS`, at start; off, an option of the two games below, on there):** `vka_guest_devs.h` keeps every live device with the physical device it was made on. A swapchain asks for its own device's, the pipeline cache changes hands under a lock when a device goes, and one thread saves it. After Peanuts Native's fix (ydorb-design, pull request #1691). Off, every other guest Vulkan game keeps the one device and the plain `vkDestroyDevice` of before.
 - **Seen on:** [Trails from Zero](../../dm/games/01001920156C2000/README.md) and [Trails to Azure](../../dm/games/0100FBE015910000/README.md), by that author on an AYN Thor; not run in this app.
 
 ### The window went away under a guest swapchain (Android)

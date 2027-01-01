@@ -7044,3 +7044,5 @@ Sideways Joy-Con	Joy-Con de lado
 Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	Gira os botões, o analógico e o movimento como o jogo espera de um Joy-Con de lado, com L e R como SL e SR. Não testado. Reinicie o jogo para aplicar.
 Out of reach:\n{}	Não foi possível acessar:\n{}
 Out of reach:\n{}\n\nThe other saves are in {}	Não foi possível acessar:\n{}\n\nOs outros jogos salvos estão em {}
+Two graphics devices	Dois dispositivos gráficos
+Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	Mantém separados os dois dispositivos gráficos que este jogo cria, para que fechar um não pare o outro. Não testado. Reinicie o jogo para aplicar.

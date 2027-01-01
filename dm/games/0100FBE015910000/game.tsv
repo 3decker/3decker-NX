@@ -39,3 +39,8 @@ sys_resource	0x1000000
 # ---- Shader split ----
 shader_note	Trails to Azure has no NVN shaders (DXVK makes SPIR-V at run time, through the Vulkan layer)
 shader_groups	/=romfs
+
+# 3DECKER-NX: it makes two Vulkan devices and destroys the first (peanuts-docs/reference/rendering.md, "A game that keeps two Vulkan devices"). Off for other games
+option	DM_VK_GUEST_DEVS	Two graphics devices	Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	restart
+# peanuts-docs/reference/rendering.md, the same entry: the profile's author needed it on an AYN Thor (not run on a phone of ours)
+recommend	any	option.DM_VK_GUEST_DEVS=on

@@ -40,12 +40,24 @@ class GuestDevs(unittest.TestCase):
             src = (ROOT / 'dm/gfx' / e / 'vka_guest.c').read_text(encoding='utf-8')
             body = lambda head: src[src.index(head):src.index('\n}\n', src.index(head))]
             for head in ('static int swap_window(GSwap *s) {', 'static VkResult guest_vkCreateSwapchainKHR(VkDevice d', 'static VkResult copy_submit(GSwap *s', 'static int fg_chain(GSwap *s'):
-                self.assertIn('guest_devs_phys(', body(head), head); self.assertNotIn('last_physical', body(head), head)
+                self.assertIn('phys_of(', body(head), head); self.assertNotIn('last_physical', body(head), head)
             gone = body('static void gone_vkDestroyDevice(void *d, const void *a) {')   # the host's cache goes before its device, and another device takes it
             self.assertLess(gone.index('drop((VkDevice)d, GPC.pc, NULL)'), gone.index('gpc_open('))
             self.assertLess(gone.index('gpc_open('), gone.index('na_real_vkDestroyDevice(d, NULL)'))
             w = body('static void *wrapped(const char *name) {')
             self.assertLess(w.index('gone_vkDestroyDevice_bs'), w.index('NA_DESTROY_SELF(NA_W)'))
+            # DM_VK_GUEST_DEVS off (every game but the two below): the one device of before, no lock, no list, the plain vkDestroyDevice
+            self.assertIn('devs_on() ? (VkPhysicalDevice)guest_devs_phys(d) : last_physical;', src)
+            self.assertEqual(src.count('guest_devs_phys('), 1, 'only through phys_of')
+            self.assertIn('if (!devs_on()) { gpc_save(); continue; }', body('static void *gpc_main(void *arg) {'))
+            self.assertIn('if (!(devs_on() && started) && !pthread_create(', src)
+            self.assertRegex(src, r'if \(devs_on\(\)\) \{ guest_devs_add\(\*out, p\);[^\n]*\n\s*else gpc_open\(p, \*out\);')
+            self.assertIn('if (devs_on() && !strcmp(name, "vkDestroyDevice"))', w)
+            self.assertIn('v = e && atoi(e) > 0', src)
+
+    def test_games(self):
+        on = {p.parent.name for p in (ROOT / 'dm/games').glob('*/game.tsv') if 'option.DM_VK_GUEST_DEVS=on' in p.read_text(encoding='utf-8')}
+        self.assertEqual(on, {'01001920156C2000', '0100FBE015910000'})
 
 
 if __name__ == '__main__':
