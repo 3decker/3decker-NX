@@ -32,6 +32,8 @@
 
 **Descargas.** Las actualizaciones de la app, los drivers de GPU, los mods y los kits se descargan de GitHub, GameBanana u otros sitios públicos solo cuando tú lo pides (o cuando la app busca actualizaciones). Esos sitios ven tu dirección IP.
 
+**La lista de mods.** Cuando abres *Descargar mods*, la app pide la lista a GameBanana con el nombre del juego y, si buscas, las palabras que escribes. Mientras la lista está abierta también pide las fotos pequeñas de los mods que ves, solo al servidor de imágenes de GameBanana. No envía cookies, tu cuenta, un identificador tuyo ni nada de tus archivos. GameBanana ve tu dirección IP. Las fotos se guardan en la caché de la app (8 MB como máximo).
+
 **Tus datos en el equipo.** Tus juegos, claves, firmware y partidas guardadas se quedan en tu equipo. La app no los sube a ningún sitio.
 
 **Borrar tus datos.** Para pedir que se borre un reporte o un contacto que enviaste, abre un issue en https://github.com/3decker/3decker-NX/issues indicando el reporte (sin escribir datos personales en el issue).
@@ -65,6 +67,8 @@
 **Covers and icons.** To show covers, the app asks game-art sites (for example GameTDB) and GitHub for them using the game's ID (title ID or disc ID) or, for Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation, Dreamcast and the small consoles (WonderSwan, Neo Geo Pocket, Atari Lynx, PC Engine), the game's name in that cover collection. Those sites see your IP address, as with any download. You can turn this off on the All consoles page (Download covers).
 
 **Downloads.** App updates, GPU drivers, mods and kits are downloaded from GitHub, GameBanana or other public sites only when you ask (or when the app checks for updates). Those sites see your IP address.
+
+**The list of mods.** When you open *Download mods*, the app asks GameBanana for the list with the game's name and, if you search, the words you type. While the list is open it also asks for the small photos of the mods you see, only from GameBanana's picture server. It sends no cookies, no account, no identifier of yours and nothing of your files. GameBanana sees your IP address. The photos are kept in the app's cache (8 MB at most).
 
 **Your data on the device.** Your games, keys, firmware and saves stay on your device. The app does not upload them anywhere.
 

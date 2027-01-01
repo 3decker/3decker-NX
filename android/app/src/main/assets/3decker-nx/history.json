@@ -5992,6 +5992,23 @@
    ]
   },
   {
+   "id": "2.1.4-lista-de-mods-con-fotos",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La lista de mods de GameBanana ahora tiene fotos: cada mod muestra su foto, quién lo hizo, su tamaño, su fecha, si cambia el código del juego y un enlace a su página. “Gráficos” deja solo los que cambian cómo se ve el juego sin tocar su código. Está en Mods y trucos, en la lista de mods. No la hemos probado en un teléfono.",
+    "pt": "A lista de mods do GameBanana agora tem fotos: cada mod mostra a foto, quem fez, o tamanho, a data, se muda o código do jogo e um link para a página dele. “Gráficos” deixa só os que mudam a aparência do jogo sem mexer no código. Fica em Mods e trapaças, na lista de mods. Ainda não testamos em um celular.",
+    "en": "The list of mods from GameBanana now has photos: each mod shows its photo, who made it, its size, its date, whether it changes the game's code and a link to its page. “Graphics” keeps those that change how the game looks without touching its code. It is in Mods & Cheats, in the list of mods. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.4-lis-double-exposure-arranque",
    "version": "2.1.4",
    "date": "-",

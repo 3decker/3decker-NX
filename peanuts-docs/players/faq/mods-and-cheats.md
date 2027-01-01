@@ -45,8 +45,10 @@ A mod that a mod kit knows, such as CTGP Deluxe for Mario Kart 8 Deluxe, install
 
 Yes, when you ask for it. In the game's **Mods & Cheats**, **Add** has two downloads:
 
-- **Download mods** lists the game's mods from GameBanana, the most downloaded first, with who made each one and its size. Pick one
-  and tap **Download**: the app installs it. **Open page** shows the mod's own page in your browser.
+- **Download mods** lists the game's mods from GameBanana, the most downloaded first, each with its photo, who made it, its size, its date
+  and whether it changes the game's code. **Graphics** at the top keeps those that change how the game looks by replacing its files,
+  without touching its code. Tap a mod, then **Download**: the app installs it. **Open page** shows the mod's own page in your browser.
+  The same list opens from **Download mods** in the **Mods** list.
 - **Download cheats** looks for cheats made for your version of the game.
 
 Good to know about the mods in that list:
@@ -60,6 +62,7 @@ Good to know about the mods in that list:
 - A zip that unpacks to more than 16 GB or 200,000 files, or that would leave the device almost full, is not installed. What had been
   unpacked is deleted.
 
+The photos come from GameBanana too, only while the list is open. Without them, or without a connection for them, the list works the same.
 The app contacts GameBanana or the cheat databases only when you tap one of the two. They then see your IP address, as any page you
 visit does: [the privacy page](../../../PRIVACY.md).
 

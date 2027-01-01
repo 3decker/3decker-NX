@@ -165,12 +165,20 @@ public final class CheatFetch {
 
     private static int count(Map<String, Map<String, String>> m) { int n = 0; for (Map<String, String> v : m.values()) n += v.size(); return n; }
 
+    /** An answer that is not 200: its code, and the seconds it asks to wait (Retry-After; 0 when it does not say) */
+    static final class Http extends IOException {
+        private static final long serialVersionUID = 1;
+        final int code, retry;
+        Http(int code, int retry) { super("HTTP " + code); this.code = code; this.retry = retry; }
+        static Http of(HttpURLConnection c) throws IOException { return new Http(c.getResponseCode(), Math.max(0, c.getHeaderFieldInt("Retry-After", 0))); }
+    }
+
     static byte[] get(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(10000); c.setReadTimeout(20000);
         c.setRequestProperty("User-Agent", "3decker-NX");
         try {
-            if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
+            if (c.getResponseCode() != 200) throw Http.of(c);
             try (InputStream in = c.getInputStream()) {
                 ByteArrayOutputStream o = new ByteArrayOutputStream();
                 byte[] b = new byte[16384];

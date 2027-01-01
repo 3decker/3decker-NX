@@ -7071,3 +7071,14 @@ There is not enough free space to unpack it. What had been unpacked was deleted.
 Could not extract the zip: There is not enough free space to unpack it. What had been unpacked was deleted. Free up space and try again.	แตก zip ไม่ได้: พื้นที่ว่างไม่พอสำหรับแตกไฟล์ ลบสิ่งที่แตกออกมาแล้ว เพิ่มพื้นที่ว่างแล้วลองใหม่
 Only on its page, as its author asks	ดูได้ในหน้าของมันเท่านั้น ตามที่ผู้สร้างขอ
 The author of this mod asks apps not to download it. Download it on its page, then add the zip with “A file”.	ผู้สร้างม็อดนี้ขอให้แอปไม่ดาวน์โหลด ดาวน์โหลดในหน้าของมัน แล้วเพิ่ม zip ด้วย “A file”
+Cheats or a mod for this game: from this device, or cheats downloaded from the community databases.	สูตรโกงหรือม็อดสำหรับเกมนี้: จากอุปกรณ์นี้ หรือดาวน์โหลดสูตรโกงจากฐานข้อมูลของชุมชน
+With “{}” in the name.	ที่มี “{}” ในชื่อ
+They change how the game looks by replacing its files, not its code.	เปลี่ยนหน้าตาของเกมโดยแทนที่ไฟล์ ไม่ใช่โค้ด
+The most downloaded first.	เรียงจากที่ดาวน์โหลดมากที่สุด
+GameBanana is not answering now. Try again in {} seconds.	ตอนนี้ GameBanana ไม่ตอบกลับ ลองใหม่ในอีก {} วินาที
+Looking for more mods…	กำลังหาม็อดเพิ่ม…
+GameBanana has no graphics mod for {} that this app can install.	GameBanana ไม่มีม็อดกราฟิกสำหรับ {} ที่แอปนี้ติดตั้งได้
+By {}	โดย {}
+Changes the game's code	เปลี่ยนโค้ดของเกม
+Only replaces the game's files	แทนที่เฉพาะไฟล์ของเกม
+Bigger textures can make the game slower, heat the phone or close the game.	พื้นผิวที่ใหญ่ขึ้นอาจทำให้เกมช้าลง เครื่องร้อน หรือเกมปิดตัว

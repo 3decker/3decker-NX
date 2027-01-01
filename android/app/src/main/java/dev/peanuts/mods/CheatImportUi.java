@@ -28,7 +28,7 @@ import dev.peanuts.ui.Sheet;
  * Mods &amp; Cheats › Add (SPEC-mod-menu.md, Package B 2): a file (.zip or .txt) or a folder from this device, read off the UI thread
  * (CheatImport), then one dialog in the app's AlertDialog look: the cheats for the game's version ("Add cheats"), or why not (another version, another game, no
  * build named, nothing found). A pick with romfs or exefs folders is a mod: it goes to the mod import (ModsSection) on the page's Mods tab. Download cheats (CheatFetch) and
- * Download mods (ModFetch, GameBanana) come from Cherry Native 1.2.0.
+ * Download mods (ModListUi: ModFetch, GameBanana) come from Cherry Native 1.2.0.
  * The pickers' results come back through MainActivity.onActivityResult → dev.peanuts.ui.LibrarySettings.result → {@link #result}.
  */
 public final class CheatImportUi {
@@ -37,7 +37,7 @@ public final class CheatImportUi {
     public static final int REQ_FILE = CheatsBridge.REQ_FILE, REQ_FOLDER = CheatsBridge.REQ_FOLDER;
     private static final int REQ_SAVE = 93;
     private static boolean waiting;   // a pick of this page is open (false after the app was killed under the picker: the result is left)
-    private static android.content.Context lang;   // for tx's templates
+    static android.content.Context lang;   // for tx's templates
     private static String saving;     // the source whose zip the open picker is for
 
     /** Add: a file or a folder */
@@ -45,7 +45,8 @@ public final class CheatImportUi {
         lang = a.getApplicationContext();
         Sheet.Body box = new Sheet.Body(a);
         AlertDialog[] d = new AlertDialog[1];
-        box.text("Cheats or a mod for this game: from this device, or downloaded from the community databases and GameBanana.");
+        box.text(ModFetch.GAMEBANANA ? "Cheats or a mod for this game: from this device, or downloaded from the community databases and GameBanana."
+                : "Cheats or a mod for this game: from this device, or cheats downloaded from the community databases.");
         PUi.Setting file = new PUi.Setting(a, "", "A file", Feel.row(v -> { d[0].dismiss(); pick(a, false); })).value("A .zip or a .txt").chevron(a);
         Icons.tile((TextView) file.view.getChildAt(0), "list");
         box.row(file.view);
@@ -55,16 +56,21 @@ public final class CheatImportUi {
         PUi.Setting web = new PUi.Setting(a, "", "Download cheats", Feel.row(v -> { d[0].dismiss(); download(a); })).value("From the community databases, for your version").chevron(a);
         Icons.tile((TextView) web.view.getChildAt(0), "list");
         box.row(web.view);
-        PUi.Setting mods = new PUi.Setting(a, "", "Download mods", Feel.row(v -> { d[0].dismiss(); downloadMod(a); })).value("From GameBanana, ready to install").chevron(a);
-        Icons.tile((TextView) mods.view.getChildAt(0), "folder");
-        box.row(mods.view);
+        if (ModFetch.GAMEBANANA) {
+            PUi.Setting mods = new PUi.Setting(a, "", "Download mods", Feel.row(v -> { d[0].dismiss(); ModListUi.open(a); })).value("From GameBanana, ready to install").chevron(a);
+            Icons.tile((TextView) mods.view.getChildAt(0), "folder");
+            box.row(mods.view);
+        }
         d[0] = PUi.sheet(a, "Add cheats or mods", box).setNegativeButton("Cancel", null).create();
         Feel.dialog(d[0]);
         d[0].show();
     }
 
+    /** The list of the game's mods on GameBanana (ModListUi), for the Mods section's row */
+    public static void downloadMods(Activity a) { if (ModFetch.GAMEBANANA) ModListUi.open(a); }
+
     /** An English text with its {} filled in order: dev.peanuts.ui.Lang translates it by the template */
-    private static String tx(String t, Object... args) {
+    static String tx(String t, Object... args) {
         android.content.Context c = lang;
         if (c != null) t = dev.peanuts.ui.Lang.t(c, t);   // the Spanish template when Spanish shows: a filled line no longer matches its row
         StringBuilder b = new StringBuilder(); int at = 0;
@@ -116,174 +122,6 @@ public final class CheatImportUi {
                 decide(a, g, ff, String.join(", ", got.sources), CheatSources.FROM_FILE, null, null, false);
             });
         }, "3decker-cheat-fetch").start();
-    }
-
-    // ---- Download mods (ModFetch: GameBanana) ----
-
-    private static void off(Activity a, CheatsPage.Game g, Runnable work, android.app.ProgressDialog wait, Runnable then) {
-        new Thread(() -> {
-            work.run();
-            a.runOnUiThread(() -> {
-                try { wait.dismiss(); } catch (RuntimeException ignored) { }
-                if (!a.isFinishing() && !a.isDestroyed()) then.run();
-            });
-        }, "3decker-mod-fetch").start();
-    }
-
-    private static android.app.ProgressDialog busy(Activity a, String text) { return android.app.ProgressDialog.show(a, "Download mods", text, true, false); }
-
-    private static void downloadMod(Activity a) {
-        CheatsPage.Game g = CheatsPage.shown();
-        if (g == null) { dev.peanuts.ui.Toasts.makeText(a, "Open the game's Mods & Cheats again to add them.", Toast.LENGTH_LONG).show(); return; }
-        mods(a, g, 0, 1, null, new ArrayList<>());
-    }
-
-    /** The list: page n of the game's mods joined to what the pages before gave; game 0: the game is looked up first */
-    private static void mods(Activity a, CheatsPage.Game g, long game, int n, String search, List<ModFetch.Mod> before) {
-        long[] id = {game}; ModFetch.Page[] got = {null}; int[] at = {n}; int[] code = {0};
-        off(a, g, () -> {
-            try {
-                if (id[0] == 0) {
-                    String name = CheatsBridge.name(g.titleId);
-                    id[0] = ModFetch.game(name != null ? name : g.name, g.titleId);
-                    if (id[0] == 0) id[0] = -1;
-                }
-                if (id[0] < 0) return;
-                for (int tries = 0; tries < 3; tries++) {   // a page with nothing for this game: the next ones, three in all
-                    got[0] = ModFetch.page(id[0], at[0], search, g.titleId);
-                    code[0] += got[0].code;
-                    if (!got[0].mods.isEmpty() || !got[0].more) break;
-                    if (tries < 2) at[0]++;
-                }
-            } catch (IOException | RuntimeException e) { got[0] = null; android.util.Log.w("peanuts", "mods: the list: " + e); }
-        }, busy(a, tx("Looking for mods for {}…", g.name)), () -> {
-            if (id[0] < 0) { message(a, "No mods found", tx("GameBanana has no page for {}. You can still add a zip or a folder you have.", g.name)); return; }
-            if (got[0] == null) { message(a, "No connection", "The site did not answer. Check the connection and try again."); return; }
-            List<ModFetch.Mod> all = new ArrayList<>(before);
-            all.addAll(got[0].mods);
-            boolean more = got[0].more;
-            if (all.isEmpty() && !more) {
-                message(a, "No mods found", tx(search != null ? "No mod for {} with those words can be installed here." : code[0] > 0 ? "The mods GameBanana has for {} change the game's code, which this app does not take for Switch 2 games yet." : "GameBanana has no mod for {} that this app can install (a zip with romfs, exefs or cheats folders).", g.name));
-                return;
-            }
-            CharSequence[] names = new CharSequence[all.size()];
-            for (int i = 0; i < names.length; i++) {
-                ModFetch.Mod m = all.get(i);
-                List<ModFetch.Download> ok = m.usable();
-                names[i] = android.text.TextUtils.concat(m.name, "\n", PUi.joined(m.author, m.declined() ? "Only on its page, as its author asks" : ok.isEmpty() ? "7z or RAR, only on its page" : size(a, ok.get(0).size)));
-            }
-            AlertDialog.Builder b = new Sheet(a).setTitle("Mods from GameBanana")
-                    .setNegativeButton("Cancel", null).setNeutralButton("Search", (x, w) -> search(a, g, id[0]));
-            if (names.length == 0) b.setMessage("Nothing here can be installed. There are more mods to look through."); else b.setItems(names, (x, i) -> pickMod(a, g, all.get(i)));
-            if (more) b.setPositiveButton("Show more", (x, w) -> mods(a, g, id[0], at[0] + 1, search, all));
-            AlertDialog d = b.create();
-            Feel.dialog(d);
-            d.show();
-            if (d.getListView() != null && !before.isEmpty()) d.getListView().setSelection(before.size());
-        });
-    }
-
-    /** 3DECKER-NX: ", 1.2 MB/s, about 3 min left" from the bytes got in ms since the download started; empty in its first two seconds */
-    private static String speed(Activity a, long got, long ms, long left) {
-        if (ms < 2000 || got <= 0) return "";
-        long perSecond = got * 1000 / ms;
-        String out = ", " + size(a, perSecond) + "/s";
-        if (left > 0 && perSecond > 0) {
-            long sec = left / perSecond;
-            out += ", " + (sec < 60 ? tx("about {} s left", Math.max(1, sec)) : tx("about {} min left", (sec + 59) / 60));
-        }
-        return out;
-    }
-
-    private static String size(Activity a, long n) { return android.text.format.Formatter.formatShortFileSize(a, n); }
-
-    private static void search(Activity a, CheatsPage.Game g, long game) {
-        android.widget.EditText e = new android.widget.EditText(a);
-        e.setSingleLine(true);
-        e.setHint("Words in the mod's name");
-        AlertDialog d = new Sheet(a).setTitle("Search").setView(e).setNegativeButton("Cancel", null)
-                .setPositiveButton("Search", (x, w) -> { String s = e.getText().toString().trim(); mods(a, g, game, 1, s.isEmpty() ? null : s, new ArrayList<>()); }).create();
-        Feel.dialog(d);
-        d.show();
-    }
-
-    /** A mod of the list: its files (and, in a zip with several mods or variants, its folders) to pick from when there is more than one */
-    private static void pickMod(Activity a, CheatsPage.Game g, ModFetch.Mod m) {
-        List<ModFetch.Download> files = new ArrayList<>(); List<ModFetch.Root> roots = new ArrayList<>(); List<CharSequence> names = new ArrayList<>();
-        for (ModFetch.Download d : m.usable()) {
-            if (d.judged.whole) { files.add(d); roots.add(null); names.add(android.text.TextUtils.concat(d.file, "\n", PUi.joined(size(a, d.size), d.note))); continue; }
-            for (ModFetch.Root r : d.judged.roots) {
-                files.add(d); roots.add(r);
-                names.add(android.text.TextUtils.concat(d.judged.roots.size() > 1 ? r.path.isEmpty() ? d.file : r.path : d.file, "\n", PUi.joined(size(a, d.size), d.note)));
-            }
-        }
-        if (files.isEmpty()) {
-            AlertDialog d = new Sheet(a).setTitle(m.name).setMessage(m.declined() ? "The author of this mod asks apps not to download it. Download it on its page, then add the zip with “A file”." : "This mod comes as 7z or RAR, which the app cannot open. Download it on its page, make a zip of it, and add the zip with “A file”.").setNegativeButton("Cancel", null)
-                    .setPositiveButton("Open page", (x, w) -> page(a, m)).create();
-            Feel.dialog(d);
-            d.show();
-            return;
-        }
-        if (files.size() == 1) { confirm(a, g, m, files.get(0), roots.get(0)); return; }
-        AlertDialog d = new Sheet(a).setTitle(m.name).setItems(names.toArray(new CharSequence[0]), (x, i) -> confirm(a, g, m, files.get(i), roots.get(i)))
-                .setNegativeButton("Cancel", null).create();
-        Feel.dialog(d);
-        d.show();
-    }
-
-    private static void page(Activity a, ModFetch.Mod m) {
-        try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(m.page))); } catch (android.content.ActivityNotFoundException e) { message(a, m.name, m.page); }
-    }
-
-    private static void confirm(Activity a, CheatsPage.Game g, ModFetch.Mod m, ModFetch.Download f, ModFetch.Root root) {
-        String build = CheatsBridge.builds(g.titleId, g.packDir).stream().findFirst().orElse(null), v = build == null ? null : CheatsBridge.version(g.titleId, build);
-        AlertDialog d = new Sheet(a).setTitle(m.name)
-                .setMessage(tx("By {}, on GameBanana. Download: {}.\n\nYour game is version {}. GameBanana does not say which version a mod is for: see its page if the game does not start or the mod does not show.\n\nMods are made by players. Turn one off if it gives problems.", m.author, size(a, f.size), v != null ? v : build == null ? "?" : "build " + CheatsPage.shortBuild(build)))
-                .setNegativeButton("Cancel", null).setNeutralButton("Open page", (x, w) -> page(a, m))
-                .setPositiveButton("Download", (x, w) -> fetchMod(a, g, m, f, root)).create();
-        Feel.dialog(d);
-        d.show();
-    }
-
-    private static void fetchMod(Activity a, CheatsPage.Game g, ModFetch.Mod m, ModFetch.Download f, ModFetch.Root root) {
-        File[] old = a.getCacheDir().listFiles((dir, n) -> n.startsWith("mod_dl_"));
-        if (old != null) for (File o : old) if (System.currentTimeMillis() - o.lastModified() > 3600_000L) o.delete();   // an earlier download, installed long since
-        File zip = new File(a.getCacheDir(), "mod_dl_" + System.nanoTime() + ".zip");
-        if (a.getCacheDir().getUsableSpace() < f.size * 2) { message(a, m.name, tx("Needs about {} free to download and unpack.", size(a, f.size * 2))); return; }
-        String[] err = {null}, much = {null};
-        boolean[] stop = {false}; int[] shown = {-1}; long[] seen = {0, 0, 0};   // 3DECKER-NX: when the line was last written; the speed's sample (time, bytes)
-        android.app.ProgressDialog wait = new android.app.ProgressDialog(a);
-        wait.setTitle("Download mods");
-        wait.setMessage(tx("Downloading {}…", m.name));
-        wait.setCancelable(false);
-        wait.setButton(android.content.DialogInterface.BUTTON_NEGATIVE, "Cancel", (x, w) -> stop[0] = true);
-        wait.show();
-        off(a, g, () -> {
-            try {
-                ModFetch.download(f, root, zip, n -> {
-                    int p = f.size <= 0 ? 0 : (int) Math.min(100, n * 100 / f.size);
-                    long now = android.os.SystemClock.elapsedRealtime();
-                    if (seen[1] == 0) { seen[1] = now; seen[2] = n; }
-                    if (p != shown[0] || now - seen[0] >= 1000) {
-                        shown[0] = p; seen[0] = now;
-                        String line = tx("Downloading {}…", m.name) + " " + p + "%" + speed(a, n - seen[2], now - seen[1], f.size - n);
-                        a.runOnUiThread(() -> { if (wait.isShowing()) wait.setMessage(line); });
-                    }
-                    return !stop[0];
-                });
-            } catch (ModImporter.TooMuch e) { much[0] = "Could not extract the zip: " + e.getMessage(); zip.delete(); }
-            catch (IOException | RuntimeException e) { err[0] = String.valueOf(e.getMessage()); zip.delete(); }
-        }, wait, () -> {
-            if (stop[0]) { zip.delete(); return; }
-            if (much[0] != null) { message(a, m.name, much[0]); return; }
-            if (err[0] != null) { message(a, m.name, tx("The download failed ({}). Nothing was installed.", err[0])); return; }
-            String name = m.name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").trim();
-            if (name.length() > 60) name = name.substring(0, 60).trim();
-            if (!CheatsPage.showMods() || !dev.peanuts.settings.ModsSection.installPicked(a, Uri.fromFile(zip), (name.isEmpty() ? "Mod" : name) + ".zip", false)) {
-                zip.delete();
-                dev.peanuts.ui.Toasts.makeText(a, "Open the game's Mods & Cheats again to install the mod.", Toast.LENGTH_LONG).show();
-            }
-        });
     }
 
     private static void pick(Activity a, boolean folder) {
@@ -429,7 +267,7 @@ public final class CheatImportUi {
 
     // ---- The dialogs, in the app's AlertDialog look ----
 
-    private static void message(Activity a, String title, String text) {
+    static void message(Activity a, String title, String text) {
         AlertDialog d = new dev.peanuts.ui.Sheet(a).setTitle(title).setMessage(text).setPositiveButton("OK", null).create();
         Feel.dialog(d);
         d.show();
