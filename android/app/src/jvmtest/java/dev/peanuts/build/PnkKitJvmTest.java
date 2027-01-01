@@ -67,7 +67,7 @@ public final class PnkKitJvmTest {
         c = new Context();
         c.files = new File(root, "files");
         Kits.attach(c);
-        String[] cols = new String[60];
+        String[] cols = new String[61];
         Arrays.fill(cols, "");
         cols[0] = ID; cols[1] = "The APK's"; cols[4] = "1 @1.0.0 main=00";
         table = String.join("\t", cols);
@@ -135,7 +135,7 @@ public final class PnkKitJvmTest {
         check(a.ask != null && a.ask.adds && a.ask.name.equals("A Made Up Game"), "a new game is asked about");
         Kits.acceptUnsigned(c, a.ask.sha256, table);
         String index = Kits.index(table);
-        check(index.startsWith(table + "\n" + NEW + "\tA Made Up Game\t1\t") && index.split("\n")[1].split("\t", -1).length == 60, "listed: " + index);
+        check(index.startsWith(table + "\n" + NEW + "\tA Made Up Game\t1\t") && index.split("\n")[1].split("\t", -1).length == 61, "listed: " + index);
         String[] ran = new String[2];
         PnkKit.Tool tool = (name, argv, log) -> {
             ran[0] = name; ran[1] = argv[1];
@@ -213,7 +213,7 @@ public final class PnkKitJvmTest {
             Kits.Taken a = take(file);
             if (a.ask != null) Kits.acceptUnsigned(c, a.ask.sha256, table);
             String index = Kits.index(table);
-            check(index.startsWith(table + "\n" + NEW + "\tA Made Up Game\t") && index.split("\n")[1].split("\t", -1).length == 60, "listed: " + index);
+            check(index.startsWith(table + "\n" + NEW + "\tA Made Up Game\t") && index.split("\n")[1].split("\t", -1).length == 61, "listed: " + index);
             check(Kits.takesKit(c, NEW) && Kits.fromUnsignedKit(c, NEW) && !Kits.takesKit(c, ID) && Kits.kit(c, ID) == null, "the new game only");
             check(Kits.kit(c, NEW).equals(Kits.unsigned(c, NEW)) && Kits.keyFiles(c, NEW).containsKey(Kits.TOOLS_GAMES + NEW + "/game.tsv"), "built from its kit");
             check(Kits.fetch(c, NEW, "A Made Up Game", null, s -> {}).equals(Kits.unsigned(c, NEW)), "fetch takes it, nothing is downloaded");
