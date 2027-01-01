@@ -2684,7 +2684,16 @@ Use a kit file	Utiliser un fichier de kit
 Use a kit file…	Utiliser un fichier de kit…
 Working	En cours
 Add a folder	Ajouter un dossier
-This folder is not there now (an SD card that is out, say). Its games come back when it is.	Ce dossier n'est pas accessible pour le moment (une carte SD retirée, par exemple). Ses jeux reviennent quand il l'est.
+This folder is in your phone's own storage, not on the SD card. If your games are on the card, choose the folder again there.	Ce dossier est dans la mémoire de ton téléphone, pas sur la carte SD. Si tes jeux sont sur la carte, choisis à nouveau le dossier sur celle-ci.
+This folder is on an SD card or USB drive that is not in your phone now. Its games come back when it is.	Ce dossier est sur une carte SD ou une clé USB qui n'est pas dans ton téléphone pour le moment. Ses jeux reviennent quand tu la remets.
+This folder is on an SD card or USB drive that is not in your phone now. Another one is in. If you changed or formatted the card, choose the folder again.	Ce dossier est sur une carte SD ou une clé USB qui n'est pas dans ton téléphone pour le moment. Une autre est insérée. Si tu as changé ou formaté la carte, choisis à nouveau le dossier.
+The SD card or USB drive is in your phone, but this folder is not where it was. If you moved it or changed its name, choose it again.	La carte SD ou la clé USB est dans ton téléphone, mais ce dossier n'est plus à sa place. Si tu l'as déplacé ou renommé, choisis-le à nouveau.
+This folder was in your phone's own storage, not on an SD card, and it is not there now. If you moved it or changed its name, choose it again.	Ce dossier était dans la mémoire de ton téléphone, pas sur une carte SD, et il n'y est plus. Si tu l'as déplacé ou renommé, choisis-le à nouveau.
+This folder is there, but the app cannot open it. Choose another folder.	Ce dossier est bien là, mais l'app ne peut pas l'ouvrir. Choisis un autre dossier.
+The SD card or USB drive is in your phone, but the app cannot open this folder. Take the card out and put it back, or restart the phone. Then check that you can open the folder in the Files app.	La carte SD ou la clé USB est dans ton téléphone, mais l'app ne peut pas ouvrir ce dossier. Retire la carte et remets-la, ou redémarre le téléphone. Vérifie ensuite que tu peux ouvrir le dossier dans l'app Fichiers.
+The card that is in has a folder with the same name: {}	La carte insérée a un dossier du même nom : {}
+Use that folder	Utiliser ce dossier
+Choose the folder again	Choisir à nouveau le dossier
 What is in the folder?	Que contient le dossier ?
 Allow alarms	Autoriser les alarmes
 Android has no Alarms & reminders page here	Android n'a pas de page Alarmes et rappels ici

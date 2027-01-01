@@ -2684,7 +2684,16 @@ Use a kit file	키트 파일 사용
 Use a kit file…	키트 파일 사용…
 Working	작업 중
 Add a folder	폴더 추가
-This folder is not there now (an SD card that is out, say). Its games come back when it is.	이 폴더는 지금 없어요(예: 빼 둔 SD 카드). 다시 생기면 게임도 돌아와요.
+This folder is in your phone's own storage, not on the SD card. If your games are on the card, choose the folder again there.	이 폴더는 SD 카드가 아니라 휴대폰 저장공간에 있어요. 게임이 카드에 있다면 카드에서 폴더를 다시 선택하세요.
+This folder is on an SD card or USB drive that is not in your phone now. Its games come back when it is.	이 폴더는 지금 휴대폰에 없는 SD 카드나 USB 드라이브에 있어요. 다시 꽂으면 게임도 돌아와요.
+This folder is on an SD card or USB drive that is not in your phone now. Another one is in. If you changed or formatted the card, choose the folder again.	이 폴더는 지금 휴대폰에 없는 SD 카드나 USB 드라이브에 있어요. 지금은 다른 것이 꽂혀 있어요. 카드를 바꾸거나 포맷했다면 폴더를 다시 선택하세요.
+The SD card or USB drive is in your phone, but this folder is not where it was. If you moved it or changed its name, choose it again.	SD 카드나 USB 드라이브는 휴대폰에 꽂혀 있지만 이 폴더가 원래 자리에 없어요. 폴더를 옮기거나 이름을 바꿨다면 다시 선택하세요.
+This folder was in your phone's own storage, not on an SD card, and it is not there now. If you moved it or changed its name, choose it again.	이 폴더는 SD 카드가 아니라 휴대폰 저장공간에 있었는데 지금은 없어요. 폴더를 옮기거나 이름을 바꿨다면 다시 선택하세요.
+This folder is there, but the app cannot open it. Choose another folder.	폴더는 있지만 앱이 열 수 없어요. 다른 폴더를 선택하세요.
+The SD card or USB drive is in your phone, but the app cannot open this folder. Take the card out and put it back, or restart the phone. Then check that you can open the folder in the Files app.	SD 카드나 USB 드라이브는 휴대폰에 꽂혀 있지만 앱이 이 폴더를 열 수 없어요. 카드를 뺐다가 다시 꽂거나 휴대폰을 다시 시작하세요. 그다음 파일 앱에서 폴더가 열리는지 확인하세요.
+The card that is in has a folder with the same name: {}	지금 꽂힌 카드에 이름이 같은 폴더가 있어요: {}
+Use that folder	그 폴더 사용
+Choose the folder again	폴더 다시 선택
 What is in the folder?	폴더에 무엇이 있나요?
 Allow alarms	알람 허용
 Android has no Alarms & reminders page here	Android에 '알람 및 리마인더' 페이지가 없어요

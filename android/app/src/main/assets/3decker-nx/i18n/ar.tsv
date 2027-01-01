@@ -2684,7 +2684,16 @@ Use a kit file	استخدام ملف حزمة
 Use a kit file…	استخدام ملف حزمة…
 Working	جارٍ العمل
 Add a folder	إضافة مجلد
-This folder is not there now (an SD card that is out, say). Its games come back when it is.	هذا المجلد غير موجود الآن (بطاقة SD أُخرجت مثلًا). تعود ألعابه عندما يعود.
+This folder is in your phone's own storage, not on the SD card. If your games are on the card, choose the folder again there.	هذا المجلد في ذاكرة هاتفك وليس على بطاقة SD. إذا كانت ألعابك على البطاقة، فاختر المجلد من جديد هناك.
+This folder is on an SD card or USB drive that is not in your phone now. Its games come back when it is.	هذا المجلد على بطاقة SD أو ذاكرة USB ليست في هاتفك الآن. تعود ألعابه عندما تعيدها.
+This folder is on an SD card or USB drive that is not in your phone now. Another one is in. If you changed or formatted the card, choose the folder again.	هذا المجلد على بطاقة SD أو ذاكرة USB ليست في هاتفك الآن. توجد أخرى مكانها. إذا غيّرت البطاقة أو هيّأتها، فاختر المجلد من جديد.
+The SD card or USB drive is in your phone, but this folder is not where it was. If you moved it or changed its name, choose it again.	بطاقة SD أو ذاكرة USB في هاتفك، لكن هذا المجلد ليس في مكانه السابق. إذا نقلته أو غيّرت اسمه، فاختره من جديد.
+This folder was in your phone's own storage, not on an SD card, and it is not there now. If you moved it or changed its name, choose it again.	كان هذا المجلد في ذاكرة هاتفك وليس على بطاقة SD، وهو غير موجود الآن. إذا نقلته أو غيّرت اسمه، فاختره من جديد.
+This folder is there, but the app cannot open it. Choose another folder.	هذا المجلد موجود، لكن التطبيق لا يستطيع فتحه. اختر مجلدًا آخر.
+The SD card or USB drive is in your phone, but the app cannot open this folder. Take the card out and put it back, or restart the phone. Then check that you can open the folder in the Files app.	بطاقة SD أو ذاكرة USB في هاتفك، لكن التطبيق لا يستطيع فتح هذا المجلد. أخرج البطاقة وأعدها، أو أعد تشغيل الهاتف. ثم تأكد من أنك تستطيع فتح المجلد في تطبيق الملفات.
+The card that is in has a folder with the same name: {}	في البطاقة الموجودة مجلد بالاسم نفسه: {}
+Use that folder	استخدام ذلك المجلد
+Choose the folder again	اختيار المجلد من جديد
 What is in the folder?	ماذا في المجلد؟
 Allow alarms	السماح بالمنبهات
 Android has no Alarms & reminders page here	ليس في Android هنا صفحة «المنبهات والتذكيرات»

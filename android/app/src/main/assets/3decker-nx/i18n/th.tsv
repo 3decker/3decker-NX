@@ -2684,7 +2684,16 @@ Use a kit file	ใช้ไฟล์ชุด
 Use a kit file…	ใช้ไฟล์ชุด…
 Working	กำลังทำงาน
 Add a folder	เพิ่มโฟลเดอร์
-This folder is not there now (an SD card that is out, say). Its games come back when it is.	โฟลเดอร์นี้ตอนนี้ไม่มี (เช่น SD card ที่ถอดอยู่) เกมจะกลับมาเมื่อมันกลับมา
+This folder is in your phone's own storage, not on the SD card. If your games are on the card, choose the folder again there.	โฟลเดอร์นี้อยู่ในพื้นที่เก็บข้อมูลของโทรศัพท์ ไม่ได้อยู่ใน SD card ถ้าเกมของคุณอยู่ในการ์ด ให้เลือกโฟลเดอร์ในการ์ดอีกครั้ง
+This folder is on an SD card or USB drive that is not in your phone now. Its games come back when it is.	โฟลเดอร์นี้อยู่ใน SD card หรือไดรฟ์ USB ที่ตอนนี้ไม่ได้เสียบอยู่ในโทรศัพท์ เกมจะกลับมาเมื่อเสียบกลับเข้าไป
+This folder is on an SD card or USB drive that is not in your phone now. Another one is in. If you changed or formatted the card, choose the folder again.	โฟลเดอร์นี้อยู่ใน SD card หรือไดรฟ์ USB ที่ตอนนี้ไม่ได้เสียบอยู่ในโทรศัพท์ มีอันอื่นเสียบอยู่ ถ้าคุณเปลี่ยนหรือฟอร์แมตการ์ด ให้เลือกโฟลเดอร์อีกครั้ง
+The SD card or USB drive is in your phone, but this folder is not where it was. If you moved it or changed its name, choose it again.	SD card หรือไดรฟ์ USB เสียบอยู่ในโทรศัพท์ แต่โฟลเดอร์นี้ไม่ได้อยู่ที่เดิม ถ้าคุณย้ายหรือเปลี่ยนชื่อ ให้เลือกอีกครั้ง
+This folder was in your phone's own storage, not on an SD card, and it is not there now. If you moved it or changed its name, choose it again.	โฟลเดอร์นี้เคยอยู่ในพื้นที่เก็บข้อมูลของโทรศัพท์ ไม่ใช่ใน SD card และตอนนี้ไม่อยู่แล้ว ถ้าคุณย้ายหรือเปลี่ยนชื่อ ให้เลือกอีกครั้ง
+This folder is there, but the app cannot open it. Choose another folder.	โฟลเดอร์นี้มีอยู่ แต่แอปเปิดไม่ได้ เลือกโฟลเดอร์อื่น
+The SD card or USB drive is in your phone, but the app cannot open this folder. Take the card out and put it back, or restart the phone. Then check that you can open the folder in the Files app.	SD card หรือไดรฟ์ USB เสียบอยู่ในโทรศัพท์ แต่แอปเปิดโฟลเดอร์นี้ไม่ได้ ถอดการ์ดแล้วเสียบใหม่ หรือรีสตาร์ทโทรศัพท์ จากนั้นลองดูว่าเปิดโฟลเดอร์ในแอปไฟล์ได้หรือไม่
+The card that is in has a folder with the same name: {}	การ์ดที่เสียบอยู่มีโฟลเดอร์ชื่อเดียวกัน: {}
+Use that folder	ใช้โฟลเดอร์นั้น
+Choose the folder again	เลือกโฟลเดอร์อีกครั้ง
 What is in the folder?	ในโฟลเดอร์มีอะไร
 Allow alarms	อนุญาตการปลุก
 Android has no Alarms & reminders page here	Android ที่นี่ไม่มีหน้า การปลุกและการช่วยเตือน

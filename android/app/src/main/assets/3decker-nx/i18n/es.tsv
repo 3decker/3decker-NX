@@ -2683,7 +2683,16 @@ Use a kit file	Usar un archivo de kit
 Use a kit file…	Usar un archivo de kit…
 Working	Trabajando
 Add a folder	Agregar una carpeta
-This folder is not there now (an SD card that is out, say). Its games come back when it is.	Esta carpeta no está ahora (por ejemplo, una tarjeta SD que se sacó). Sus juegos vuelven cuando esté.
+This folder is in your phone's own storage, not on the SD card. If your games are on the card, choose the folder again there.	Esta carpeta está en el almacenamiento de tu teléfono, no en la tarjeta SD. Si tus juegos están en la tarjeta, elige la carpeta otra vez ahí.
+This folder is on an SD card or USB drive that is not in your phone now. Its games come back when it is.	Esta carpeta está en una tarjeta SD o memoria USB que ahora no está en tu teléfono. Sus juegos vuelven cuando la pongas.
+This folder is on an SD card or USB drive that is not in your phone now. Another one is in. If you changed or formatted the card, choose the folder again.	Esta carpeta está en una tarjeta SD o memoria USB que ahora no está en tu teléfono. Hay otra puesta. Si cambiaste o formateaste la tarjeta, elige la carpeta otra vez.
+The SD card or USB drive is in your phone, but this folder is not where it was. If you moved it or changed its name, choose it again.	La tarjeta SD o memoria USB está en tu teléfono, pero esta carpeta ya no está donde estaba. Si la moviste o le cambiaste el nombre, elígela otra vez.
+This folder was in your phone's own storage, not on an SD card, and it is not there now. If you moved it or changed its name, choose it again.	Esta carpeta estaba en el almacenamiento de tu teléfono, no en una tarjeta SD, y ahora no está. Si la moviste o le cambiaste el nombre, elígela otra vez.
+This folder is there, but the app cannot open it. Choose another folder.	Esta carpeta está ahí, pero la app no puede abrirla. Elige otra carpeta.
+The SD card or USB drive is in your phone, but the app cannot open this folder. Take the card out and put it back, or restart the phone. Then check that you can open the folder in the Files app.	La tarjeta SD o memoria USB está en tu teléfono, pero la app no puede abrir esta carpeta. Saca la tarjeta y vuelve a ponerla, o reinicia el teléfono. Después comprueba que puedes abrir la carpeta en la app Archivos.
+The card that is in has a folder with the same name: {}	La tarjeta que está puesta tiene una carpeta con el mismo nombre: {}
+Use that folder	Usar esa carpeta
+Choose the folder again	Elegir la carpeta otra vez
 What is in the folder?	¿Qué hay en la carpeta?
 Allow alarms	Permitir alarmas
 Android has no Alarms & reminders page here	Android no tiene aquí una página de Alarmas y recordatorios
