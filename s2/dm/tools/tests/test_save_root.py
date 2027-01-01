@@ -15,7 +15,6 @@ from save_root_harness import OtherVersionTests, SaveRootTests
 @unittest.skipUnless(shutil.which('cc') and sys.platform != 'darwin', 'no C compiler, or a Mac (renamex_np in place of the journal)')
 class SaveRoot(SaveRootTests, unittest.TestCase):
     HOST = Path(__file__).resolve().parents[2] / 'host'
-    REFUSED = {1, 2}   # a failed copy or swap is answered to the game only; the player's notice comes with a failed write
 
     def test_a_delete_the_storage_refused_is_not_committed_as_done(self): self.own('deletes')
 

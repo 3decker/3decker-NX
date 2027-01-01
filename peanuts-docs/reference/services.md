@@ -298,6 +298,20 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Check:** `dm/tools/tests/test_android_saves.py` `test_case_folding_volume_copies_only_changes` (unchanged files keep their inodes on a simulated folding volume) and `test_name_differing_only_in_case_gets_a_full_copy` (the case-only rename keeps the file); each fails on the code before.
 - **Found on:** [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) 1.4.3 on a Retroid Pocket 6 (QCS8550, Android 13), its save in a picked folder on shared storage: 25.5 s per photo before, 1.1 to 1.4 s per commit after.
 
+### A leftover the app cannot delete made the save read-only
+
+- **Symptom:** (Android) the game plays but nothing is saved: `cannot clear the .new left over from last time` at the mount, or `save commit: cannot clear the …/<id>.new left over` at every Commit. Seen with a save copied in over adb, whose folders belong to another user.
+- **Cause:** a transaction needs the names `.work`, `.new` and `.re` free, and stopped when the folder that had the name could not be deleted.
+- **Fix:** `clear_leftover` (`hle_fs.c`, both hosts): a folder that cannot be deleted is renamed to `<path>.stale-<n>`; nothing uses it any more. A `.new` that belongs to an unfinished journal or restore is never touched.
+- **Check:** `test_save_root.py` `test_a_leftover_that_cannot_be_deleted_is_set_aside`; it fails on the Switch 1 code before. Not run on a phone.
+
+### A Switch 2 save refused by a full storage said nothing
+
+- **Symptom:** (Switch 2, Android) the storage fills while a game saves; the game goes on, no notice is shown, and the progress is not there at the next start.
+- **Cause:** `commit_mount_locked` told the front end about a failed write only. The copy made by the Commit, its fsync and its swap fail as often, and only the game was told.
+- **Fix:** every refused Commit hands its errno to `front_save_failed`, as on Switch 1.
+- **Check:** `s2/dm/tools/tests/test_save_root.py` with a full storage and a failing fsync at every step: a refused Commit the player was not told about is no longer accepted.
+
 ### A Commit waits for few fsyncs
 
 - **Symptom:** (Android) the picture stops for a moment when a game saves by itself; Peanuts Native's pull request #3796 measured 40 to 240 ms at most autosaves of Pokémon Legends: Z-A.

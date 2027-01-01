@@ -5774,6 +5774,24 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.4-partida-con-memoria-llena",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si la memoria se llena mientras guardas, ahora te avisa también en los juegos de Switch 2. Antes el juego seguía y la partida no quedaba guardada sin que lo supieras. La anterior se conserva. No lo hemos probado en un teléfono.",
+    "pt": "Se o armazenamento encher enquanto você salva, agora ele avisa também nos jogos de Switch 2. Antes o jogo continuava e o progresso não ficava salvo sem você saber. O save anterior é mantido. Ainda não testamos em um celular.",
+    "en": "If the storage fills up while you save, Switch 2 games now tell you too. Before, the game went on and the save was not made without you knowing. The earlier save is kept. Not tested on a phone yet."
+   }
+  },
+  {
    "id": "2.1.4-ori-constantes-repetidas",
    "version": "2.1.4",
    "date": "-",
@@ -6119,6 +6137,24 @@
     "en": "Add-on content can no longer be missing or listed twice when a game asks for it from two places at once as it starts. Not tested on a phone yet."
    },
    "area": "consolas"
+  },
+  {
+   "id": "2.1.4-carpeta-que-impedia-guardar",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se guarda también cuando queda una carpeta vieja que la app no puede borrar, por ejemplo tras copiar la partida desde una PC: la aparta con otro nombre, sin borrar nada tuyo. No lo hemos probado en un teléfono.",
+    "pt": "Salva também quando sobra uma pasta antiga que o app não pode apagar, por exemplo depois de copiar o save pelo PC: ele a separa com outro nome, sem apagar nada seu. Ainda não testamos em um celular.",
+    "en": "Saves also when an old folder is left that the app cannot delete, for example after copying the save from a PC: it is set aside under another name and nothing of yours is deleted. Not tested on a phone yet."
+   }
   },
   {
    "id": "2.1.4-bomberman-r2-partidas-largas",
