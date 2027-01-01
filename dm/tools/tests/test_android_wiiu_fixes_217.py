@@ -7,6 +7,7 @@ import struct
 import subprocess
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 WIIU = Path(__file__).resolve().parents[3] / 'android/wiiulib'
@@ -15,6 +16,25 @@ EARLIER = WIIU / 'cemu-0.5-fixes.patch'
 TRIALS = sorted((WIIU / 'trials').glob('*.patch'))
 SRC = os.environ.get('NX_CEMU_SRC')
 CXX = shutil.which('clang++') or shutil.which('g++')
+
+
+NDK, LOADER = os.environ.get('NX_NDK'), os.environ.get('NX_LINKERNSBYPASS')
+LIBDL = ['android_create_namespace', 'android_create_namespace_escape', 'android_get_exported_namespace', 'android_link_namespaces', 'android_link_namespaces_all_libs']
+
+
+def exported(elf):
+    """The names a 64-bit library gives to others: the defined ones of its .dynsym"""
+    at, = struct.unpack_from('<Q', elf, 40)
+    size, count = struct.unpack_from('<HH', elf, 58)
+    heads = [struct.unpack_from('<IIQQQQIIQQ', elf, at + i * size) for i in range(count)]
+    out = set()
+    for s in heads:
+        if s[1] != 11: continue   # SHT_DYNSYM
+        for o in range(s[4], s[4] + s[5], 24):
+            name, _, _, where = struct.unpack_from('<IBBH', elf, o)
+            a = heads[s[6]][4] + name
+            if where: out.add(elf[a:elf.index(b'\0', a)].decode())
+    return out
 
 
 def read(p):
@@ -36,7 +56,7 @@ def touched(text):
 class Patches(unittest.TestCase):
     def test_the_set(self):
         self.assertEqual([p.stem for p in SET], ['01-pipeline-state', '02-register-edge', '03-filecache', '04-memory-4gb', '05-truncate', '06-atomics64', '07-fiber-tls',
-                                                 '08-fetch-mask', '09-phone-language'])
+                                                 '08-fetch-mask', '09-phone-language', '10-loader-names'])
         self.assertEqual([p.stem for p in TRIALS], ['compile-threads', 'flush-to-zero'])
 
     def test_source_and_licence(self):
@@ -47,7 +67,7 @@ class Patches(unittest.TestCase):
             name = p.stem[3:] if p in SET else p.stem
             self.assertTrue(f'`{name}`' in readme, name)
             sha = re.search(r'commit ([0-9a-f]{40})', head)
-            if p in SET and p.stem != '09-phone-language':
+            if p in SET and p.stem not in ('09-phone-language', '10-loader-names'):   # ours
                 self.assertTrue(sha[1][:8] in notice, sha[1])
         for p in TRIALS:
             self.assertTrue(read(p).startswith('NOT APPLIED'))
@@ -65,6 +85,51 @@ class Patches(unittest.TestCase):
             mask = ~((int(m[1]) << 10) | (1 << 19)) & 0xFFFFFFFF
             sides.append([n for n in range(1, 17) if (0x01800000 | ((n - 1) & 7) << 10 | ((n - 1) >> 3) << 19) & mask != 0x01800000])
         self.assertEqual(sides, [[5, 6, 7, 8, 13, 14, 15, 16], []])
+
+    def test_the_loader_keeps_libdl_names_to_itself(self):
+        """The same five as the Switch engine's copy of the header, and nothing of the code"""
+        text = patch('loader-names')
+        self.assertEqual(touched(text), ['dependencies/libadrenotools/lib/linkernsbypass/android_linker_ns.h'])
+        added = [l for l in lines(text, '+') if l.startswith(('LINKERNSBYPASS_HIDDEN', 'extern'))]
+        self.assertEqual(sorted(l.replace('LINKERNSBYPASS_HIDDEN ', '') for l in added), sorted(lines(text, '-')))
+        self.assertEqual(sorted(re.search(r'(android_\w+)[(;]', l)[1] for l in added), LIBDL)
+        switch = read(WIIU.parents[1] / 'dm/third_party/libadrenotools/lib/linkernsbypass/android_linker_ns.h')
+        for l in added:
+            self.assertIn(l, switch)
+
+    @unittest.skipUnless(NDK and LOADER, 'NX_NDK (the NDK) and NX_LINKERNSBYPASS (the folder of liblinkernsbypass in Cemu, with or without the patch)')
+    def test_the_loader_built_for_a_phone_exports_none(self):
+        """liblinkernsbypass inside a shared library, as libhook_impl_wiiu.so has it: the five names before the patch, none after, and what Cemu calls still there"""
+        tools = next((Path(NDK) / 'toolchains/llvm/prebuilt').iterdir()) / 'bin'
+        exe = '.exe' if os.name == 'nt' else ''
+        with tempfile.TemporaryDirectory() as t:
+            got = []
+            for side in '-+':
+                d = Path(t, 'old' if side == '-' else 'new')
+                shutil.copytree(LOADER, d, ignore=shutil.ignore_patterns('.git'))
+                h = d / 'android_linker_ns.h'
+                text, want = read(h), 'LINKERNSBYPASS_HIDDEN' in read(h)
+                if want != (side == '+'):
+                    p = Path(t, 'p.patch')
+                    p.write_bytes(patch('loader-names').encode('utf-8'))
+                    h.write_bytes(text.encode('utf-8'))
+                    subprocess.run(['git', '-c', 'core.autocrlf=false', 'apply', '-p5', *(['-R'] if want else []), str(p)], cwd=d, check=True, env=dict(os.environ, GIT_CEILING_DIRECTORIES=t))
+                self.assertEqual('LINKERNSBYPASS_HIDDEN' in read(h), side == '+')
+                so = d / 'x.so'
+                subprocess.run([str(tools / f'clang++{exe}'), '--target=aarch64-linux-android30', '-std=c++20', '-O2', '-fPIC', '-shared', '-static-libstdc++', *map(str, d.glob('*.cpp')), '-I', str(d),
+                                '-llog', '-landroid', '-ldl', '-o', str(so)], check=True, capture_output=True)
+                got.append(exported(so.read_bytes()))
+        self.assertEqual(sorted(set(LIBDL) & got[0]), LIBDL)
+        self.assertEqual(got[0] - got[1], set(LIBDL))
+        self.assertIn('linkernsbypass_namespace_dlopen', got[1])
+
+    @unittest.skipUnless(os.environ.get('NX_WIIU_AAR'), 'NX_WIIU_AAR: a cemu-wiiu.aar built with the patches')
+    def test_the_library_exports_none(self):
+        with zipfile.ZipFile(os.environ['NX_WIIU_AAR']) as z:
+            libs = [n for n in z.namelist() if n.endswith('.so')]
+            self.assertGreaterEqual(len(libs), 5)
+            for n in libs:
+                self.assertEqual(sorted(set(LIBDL) & exported(z.read(n))), [], n)
 
     def test_flush_to_zero_leaves_the_thread_entry_alone(self):
         text = read(WIIU / 'trials/flush-to-zero.patch')
@@ -330,6 +395,7 @@ class Run(unittest.TestCase):
 
     def test_applies(self):
         for p, r in zip(SET, self.applied):
+            if p.stem == '10-loader-names' and not (Path(SRC) / touched(read(p))[0]).exists(): continue   # a source without its submodules: the loader's own test applies it
             self.assertEqual(r.returncode, 0, f'{p.name}: {r.stderr}')
         for p in TRIALS:
             r = self.git(p, '--check')
