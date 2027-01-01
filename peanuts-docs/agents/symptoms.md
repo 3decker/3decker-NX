@@ -260,6 +260,7 @@ One line per symptom in the [subsystem references](../reference/): what you see 
 - readiness passes, then a black picture with audio; `pool memory ... placed map -5`, missing placed RAM and skipped index-buffer draws. Issue #47's Pokémon Sword 1.3.2 log on Mali-G57/PanVK `58f2c55854` contains 375 placement failures. `-5` is `VK_ERROR_MEMORY_MAP_FAILED`; it does not establish why that driver rejected the map. <!-- PEANUTS: guest-memory probe --> → [Advertised placed maps reject guest-buffer remaps (Android)](../reference/memory.md#advertised-placed-maps-reject-guest-buffer-remaps-android)
 - The game aborts when its first worker thread tries to map a stack outside the Android guest reservation. → [Relocate the legacy SDK thread-stack allocator](../reference/memory.md#relocate-the-legacy-sdk-thread-stack-allocator)
 - a 32-bit game that runs on one phone stops on another within seconds, on a null pointer in the game's own code. New Super Mario Bros. U Deluxe 1.0.2 on an AYN → [A 32-bit game crashes at the start on a phone with little free space below 4 GB](../reference/memory.md#a-32-bit-game-crashes-at-the-start-on-a-phone-with-little-free-space-below-4-gb)
+- the first frame comes seconds late in a game whose `main` has gigabytes of `.bss`, and all of it is read. → [The first frame is seconds late in a game with a large .bss](../reference/memory.md#the-first-frame-is-seconds-late-in-a-game-with-a-large-bss)
 
 ## Threads
 
