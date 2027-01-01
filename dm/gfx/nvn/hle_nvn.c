@@ -892,7 +892,10 @@ NVN(nvnTextureBuilderGetSparseTileLayout, void, const NVNtextureBuilder *b, NVNt
 __attribute__((weak)) int nvn_tex_follow(void) { return 0; }
 __attribute__((weak)) void mtl_tex_flushed(const tex_t *t) { mtl_tex_cpu_written(t); }
 __attribute__((weak)) void mtl_tex_explicit_write(const tex_t *t, int mark, int whole) { (void)whole; if (mark) mtl_tex_cpu_written(t); }   // 3DECKER-NX: hosts other than Android
-static int tfu_key(void) { return DM_GAME_TEX_FLUSH_UPLOAD && nvn_tex_follow() < 2; }
+// 3DECKER-NX: DM_VK_TEX_FLUSH_KEY=1 puts the key in force for a run, whatever the profile says (a game option; read once). Football Manager 26 Touch: a player's log (#8169) has
+// 256x256 R8 textures the CPU filled and flushed, left out because an image the GPU had written lay over the same storage; their text is unreadable. That it is the cause is not proven
+static int tfu_env(void) { static int v = -1; if (v < 0) { const char *e = getenv("DM_VK_TEX_FLUSH_KEY"); v = e && atoi(e) > 0; } return v; }
+static int tfu_key(void) { return (DM_GAME_TEX_FLUSH_UPLOAD || tfu_env()) && nvn_tex_follow() < 2; }
 static int ft_on(void) { return tfu_key() || nvn_tex_follow(); }
 static _Atomic uint64_t g_ft_marks;   // flushes that marked a registered texture (either path): nvn_ft_stats
 typedef struct { const uint8_t *mem; uint64_t size; tex_t t; uint64_t stamp; const void *span; } flush_tex;   // stamp: dirty-page generation at registration (tex_dirty_upload); span: its tracked range (nvn_dirty_span), so a check needs no search over every pool

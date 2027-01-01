@@ -888,6 +888,7 @@ DM_VK_TEXEL_WB	developer	Graphics			text			both
 DM_VK_TEXU_ELEM	developer	Diagnostics			text			both						
 DM_VK_TEX_CPUW	developer	Graphics			text			both						
 DM_VK_TEX_DYN	developer	Diagnostics			text		the proof, for every game	both						
+DM_VK_TEX_FLUSH_KEY	developer	Graphics			text		1: flushed textures are always uploaded (a profile option)	both						
 DM_VK_TEX_FOLLOW	developer	Graphics			text		1: on for every game; 0 the profile keys alone	both						
 DM_VK_TEX_FOLLOW_OFF	developer	Graphics			text		1: texture follow off for this game (a profile option)	both						
 DM_VK_TEX_LINGER	developer	Graphics			text			both						
