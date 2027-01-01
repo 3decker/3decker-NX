@@ -53,6 +53,9 @@ class Folder(unittest.TestCase):
 
     def test_removed_stays_removed(self):
         self.assertIn('FoundGames.removed(c, gone);', body(read(S2 / 'Game.java'), 'static boolean remove(Context c'))
+        replaced = body(read(S2 / 'MainActivity.java'), '    private void removeEntries(List<String> gameDirs) {')   # Replace, in Add game: the new dump's card comes with its pack
+        self.assertLess(replaced.index('synchronized (Game.class)'), replaced.index('FoundGames.removed(this, gone);'))
+        self.assertLess(replaced.index('FoundGames.removed(this, gone);'), replaced.index('\n        }\n'), 'inside the lock')
 
     def test_the_screens(self):
         main = read(S2 / 'MainActivity.java')

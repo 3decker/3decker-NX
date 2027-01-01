@@ -2975,8 +2975,11 @@ public final class MainActivity extends Activity {
     private void removeEntries(List<String> gameDirs) {
         synchronized (Game.class) {
             List<Game> list = Game.load(this);
-            list.removeIf(x -> gameDirs.contains(x.gameDir) && !x.nxOnly(this));
+            List<String> gone = new ArrayList<>();
+            list.removeIf(x -> { boolean goes = gameDirs.contains(x.gameDir) && !x.nxOnly(this); if (goes) gone.add(x.titleId); return goes; });
             Game.save(this, list);
+            gone.removeIf(id -> list.stream().anyMatch(x -> x.titleId.equalsIgnoreCase(id)));
+            FoundGames.removed(this, gone);   // the replaced file, when it is in the app's game folders, gets no card again before the chosen one has its pack
         }
         refresh();
     }

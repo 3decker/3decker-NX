@@ -66,6 +66,7 @@ in the Switch 2 section. Nothing is prepared or copied by itself: tap **Prepare*
 - A file that has to be imported first (XCI, NSZ, XCZ or an encrypted NSP) gets no card. Tap **+** in the Switch 2 section: the
   app lists those files under **Found in your game folders**, and **Another file…** opens the file picker.
 - A game you remove from the Switch 2 list does not come back by itself. Add it with **+** if you want it again.
+  One you removed before 2.1.8 can come back once: remove it again and it stays away.
 - In the Switch 2 section, Settings › **Game folders** opens the same list of folders.
 
 A Switch 2 file that got no card is listed on Home, under "files not shown", with the reasons it can have.
