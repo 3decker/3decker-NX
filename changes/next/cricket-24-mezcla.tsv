@@ -1,0 +1,9 @@
+games	010026501B4C6000
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+es	Cricket 24: se corrigen partes de la imagen que podían faltar o verse oscuras en los partidos. Viene activado y se puede apagar en las opciones del juego. Lo que ya preparaste sigue igual. No lo hemos probado en un teléfono.
+pt	Cricket 24: corrige partes da imagem que podiam faltar ou ficar escuras nas partidas. Já vem ligado e pode ser desligado nas opções do jogo. O que você já preparou continua igual. Ainda não testamos em um celular.
+en	Cricket 24: parts of the picture that could be missing or dark in matches are corrected. It comes turned on and can be turned off in the game's options. What you already prepared stays as it is. Not tested on a phone.
+source	dm/games/010026501B4C6000/game.tsv; after ibuhs (MIT)
