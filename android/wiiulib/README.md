@@ -103,6 +103,7 @@ are written, apart from `truncate`, which makes a call work that stopped the gam
 `fixes-219/` goes after those, with one patch, also from Fractal (`a95f1b41`): `rect-block`. Cemu draws the console's rectangles with a geometry shader of its own, which declared no `gl_PerVertex`
 block, so it had the full one (position, point size, clip and cull distances), while the vertex shader before it declares the position alone. The two have to match. Both shaders are as
 told in 0.5's source and in the newer Cemu's. That Qualcomm's driver then draws nothing, and that Twilight Princess HD's minimap is black because of it, is what its author says: we have not seen it.
+A vertex shader that also writes the point size declares `gl_PointSize` too: with those the blocks still differ, as before.
 
 Not brought:
 
@@ -140,7 +141,13 @@ Each file of `src/` was only looked at by the compiler (`-fsyntax-only`), never 
 
 **Saves.** From reading both sources, the save folder and its files do not change, nor the format of the shader caches, and `settings.xml` only gains three names that 0.5 ignores. Since none of that is tried,
 `WiiUCopy` copies `mlc01/usr/save` and `settings.xml` to `backups/wiiu-before-<engine>/` of the app's storage before an engine with `wiiu-engine.txt` first starts. 0.5 has no such asset, so it does
-nothing today. Without room for the copy Cemu starts all the same, the log says so, and the next start tries again.
+nothing today. 
+**Before any library with `wiiu-engine.txt` goes into the app**, that copy still needs:
+
+1. The player told when it cannot be made, and asked, before Cemu starts. Today Cemu starts all the same and only the log says so; a copy made at a later start would have saves the new engine may
+   have changed, under a name that says "before".
+2. To be made from the app's own screen, with its progress, before `:wiiu` starts. Today it runs while the process begins: many or large saves could look like a frozen app.
+3. A way to see it and put it back. "Backups before updates" lists only its own `.zip` files.
 
 Left to do: build it (the steps above, from the new folder), raise `test_android_wiiu_log.py`'s list (three of its messages are gone in this Cemu), the texts for `cemu.po` (none is new), and compare both
 engines on a phone: the same scenes, a save of 0.5 opened, saved and opened again in both, and a `settings.xml` written by the new one read by 0.5.
