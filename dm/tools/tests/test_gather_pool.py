@@ -3,8 +3,7 @@
 The bias asks for the texture's size (TexturePass.cs InsertCoordGatherBias). It left the separate sampler out of the question and out of the count of sources before the coordinates, so the
 size query loaded the plain image as a combined one ("OpLoad Result Type does not match Pointer's type": spirv-val refuses the module and the library goes without the shader) and the bias went
 to the sampler's index, not to the first coordinate. World War Z: 40 compute shaders of a build log.
-Synthetic shaders only. Needs the translator built from this source (the one in dm/gfx/tools/dmsh_xlate_bin is from before the fix: dm/third_party/ryujinx/README.md):
-  dotnet publish dm/gfx/tools/dmsh_xlate/dmsh_xlate.csproj -c Release -o <folder outside the repo>
+Synthetic shaders only. The translator of the tree (dm/gfx/tools/dmsh_xlate_bin; tools/tests/run_all.py starts it) or one built from this source:
   DMSH_TEST_XLATE=<folder>/dmsh_xlate.dll python3 -m unittest discover -s dm/tools/tests -p test_gather_pool.py -v
 spirv-val, when it is on PATH, checks each module as well.
 """
@@ -98,14 +97,7 @@ class Module:
         return [self.value(x)[0] for x in a[2:]]
 
 
-def compiled_before():
-    """tools/tests/run_all.py starts the tree's compiled translator through a small script: that one is from before the fix"""
-    tool = os.environ.get('DMSH_TEST_XLATE', '')
-    return 'dmsh_xlate_bin' in tool or (bool(tool) and Path(tool).is_file() and b'dmsh_xlate_bin' in Path(tool).read_bytes()[:4096])
-
-
-@unittest.skipUnless(os.environ.get('DMSH_TEST_XLATE'), 'set DMSH_TEST_XLATE to the translator built from this source')
-@unittest.skipIf(compiled_before(), 'the compiled translator of the tree is from before the fix: build it from this source')
+@unittest.skipUnless(os.environ.get('DMSH_TEST_XLATE'), 'set DMSH_TEST_XLATE')
 class GatherPool(unittest.TestCase):
     def module(self, inst, bias=8):
         tool = os.environ['DMSH_TEST_XLATE']; cmd = ['dotnet', tool] if tool.endswith('.dll') else [tool]
