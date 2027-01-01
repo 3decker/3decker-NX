@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "2.1.3",
-   "date": "-"
+   "date": "2026-12-31"
   },
   {
    "version": "2.1.2",
@@ -5031,7 +5031,7 @@
   {
    "id": "2.1.3-world-war-z-mundo-blanco",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010099F013898000"
    ],
@@ -5053,7 +5053,7 @@
   {
    "id": "2.1.3-wiiu-fallos-sueltos",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5070,7 +5070,7 @@
   {
    "id": "2.1.3-vibracion-cambio-modo",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch1"
    ],
@@ -5089,7 +5089,7 @@
   {
    "id": "2.1.3-texturas-escritas-a-tiempo",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch1",
     "*switch2"
@@ -5109,7 +5109,7 @@
   {
    "id": "2.1.3-textos-traducidos",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5126,7 +5126,7 @@
   {
    "id": "2.1.3-switch-2-reintentar-shaders",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch2"
    ],
@@ -5145,7 +5145,7 @@
   {
    "id": "2.1.3-sparking-zero-velocidad-normal",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010035F022078000"
    ],
@@ -5164,7 +5164,7 @@
   {
    "id": "2.1.3-sonido-pila-pequena",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5181,7 +5181,7 @@
   {
    "id": "2.1.3-sonido-colgado",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5198,7 +5198,7 @@
   {
    "id": "2.1.3-sombreadores-no-leidos",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5215,7 +5215,7 @@
   {
    "id": "2.1.3-sin-memoria-probar-igualmente",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5232,7 +5232,7 @@
   {
    "id": "2.1.3-sensores-fuera-de-imagen",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch1"
    ],
@@ -5251,7 +5251,7 @@
   {
    "id": "2.1.3-rune-factory-4-no-arrancaba",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010051D00E3A4000"
    ],
@@ -5270,7 +5270,7 @@
   {
    "id": "2.1.3-revision-shaders-motivo-switch-2",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch2"
    ],
@@ -5292,7 +5292,7 @@
   {
    "id": "2.1.3-reporte-archivo-que-falta",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5312,7 +5312,7 @@
   {
    "id": "2.1.3-preparar-descomprime-optimizado",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch1"
    ],
@@ -5331,7 +5331,7 @@
   {
    "id": "2.1.3-preparar-con-poca-memoria",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch2"
    ],
@@ -5351,7 +5351,7 @@
   {
    "id": "2.1.3-perfil-yakuza-kiwami-2-ns2",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "04007D1024268000"
    ],
@@ -5370,7 +5370,7 @@
   {
    "id": "2.1.3-perfil-wolfenstein-youngblood",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01003BD00CAAE000"
    ],
@@ -5388,7 +5388,7 @@
   {
    "id": "2.1.3-perfil-warhammer-40-000-mechanicus",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100C6000EEA8000"
    ],
@@ -5406,7 +5406,7 @@
   {
    "id": "2.1.3-perfil-virtua-fighter-5-r-e-v-o-world-stage-ns2",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0400322024480000"
    ],
@@ -5425,7 +5425,7 @@
   {
    "id": "2.1.3-perfil-turok-2-seeds-of-evil",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100CDC00D8D6000"
    ],
@@ -5443,7 +5443,7 @@
   {
    "id": "2.1.3-perfil-turok",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010085500D5F6000"
    ],
@@ -5461,7 +5461,7 @@
   {
    "id": "2.1.3-perfil-turbo-overkill",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100D1A01D7BA000"
    ],
@@ -5479,7 +5479,7 @@
   {
    "id": "2.1.3-perfil-the-mummy-demastered",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100496004194000"
    ],
@@ -5497,7 +5497,7 @@
   {
    "id": "2.1.3-perfil-sunless-sea-zubmariner-edition",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01005A700ECF8000"
    ],
@@ -5515,7 +5515,7 @@
   {
    "id": "2.1.3-perfil-star-wars-dark-forces-remaster",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010082501B6E4000"
    ],
@@ -5533,7 +5533,7 @@
   {
    "id": "2.1.3-perfil-skul-the-hero-slayer",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100ACF013E9A000"
    ],
@@ -5551,7 +5551,7 @@
   {
    "id": "2.1.3-perfil-shadow-labyrinth",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100B4001E0E6000"
    ],
@@ -5569,7 +5569,7 @@
   {
    "id": "2.1.3-perfil-sam-max-save-the-world",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100CD301354E000"
    ],
@@ -5587,7 +5587,7 @@
   {
    "id": "2.1.3-perfil-roguebook",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100A4B012D72000"
    ],
@@ -5605,7 +5605,7 @@
   {
    "id": "2.1.3-perfil-quake-ii",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010048F0195E8000"
    ],
@@ -5623,7 +5623,7 @@
   {
    "id": "2.1.3-perfil-prodeus",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100C3A017834000"
    ],
@@ -5641,7 +5641,7 @@
   {
    "id": "2.1.3-perfil-peglin",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01000A101E9DA000"
    ],
@@ -5659,7 +5659,7 @@
   {
    "id": "2.1.3-perfil-pac-man-world-2-re-pac",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100C2801CFB8000"
    ],
@@ -5677,7 +5677,7 @@
   {
    "id": "2.1.3-perfil-neverawake",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100DA30189CA000"
    ],
@@ -5695,7 +5695,7 @@
   {
    "id": "2.1.3-perfil-mouthwashing",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100434022E6A000"
    ],
@@ -5713,7 +5713,7 @@
   {
    "id": "2.1.3-perfil-life-is-strange-true-colors",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100500012AB4000"
    ],
@@ -5731,7 +5731,7 @@
   {
    "id": "2.1.3-perfil-lego-jurassic-world",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01001C100E772000"
    ],
@@ -5749,7 +5749,7 @@
   {
    "id": "2.1.3-perfil-i-am-an-airtraffic-controller-airport-hero-haneda-allstars",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01002EE01BAE0000"
    ],
@@ -5767,7 +5767,7 @@
   {
    "id": "2.1.3-perfil-clubhouse-games-51-worldwide-classics-ns2",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "040047700D540000"
    ],
@@ -5786,7 +5786,7 @@
   {
    "id": "2.1.3-perfil-carrion",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100B1600E9AE000"
    ],
@@ -5804,7 +5804,7 @@
   {
    "id": "2.1.3-perfil-bzzzt",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010091201A3F2000"
    ],
@@ -5822,7 +5822,7 @@
   {
    "id": "2.1.3-perfil-assault-android-cactus",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100DF200B24C000"
    ],
@@ -5840,7 +5840,7 @@
   {
    "id": "2.1.3-perfil-anomaly-agent",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010004401BFDE000"
    ],
@@ -5858,7 +5858,7 @@
   {
    "id": "2.1.3-partida-solo-lectura",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch1"
    ],
@@ -5877,7 +5877,7 @@
   {
    "id": "2.1.3-outlast-preparar",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01008D4007A1E000",
     "0100DE70085E8000"
@@ -5904,7 +5904,7 @@
   {
    "id": "2.1.3-motogp-24-no-arrancaba",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010040401D564000"
    ],
@@ -5923,7 +5923,7 @@
   {
    "id": "2.1.3-mortal-kombat-1-escenas",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01006560184E6000"
    ],
@@ -5941,7 +5941,7 @@
   {
    "id": "2.1.3-mortal-kombat-1-30-fps",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01006560184E6000"
    ],
@@ -5960,7 +5960,7 @@
   {
    "id": "2.1.3-marvel-ultimate-alliance-3-30-fps",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010060700AC50000"
    ],
@@ -5979,7 +5979,7 @@
   {
    "id": "2.1.3-mario-kart-world-30-fps",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0400C3F00006E000"
    ],
@@ -5998,7 +5998,7 @@
   {
    "id": "2.1.3-mali-texturas-sin-push",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -6016,7 +6016,7 @@
   {
    "id": "2.1.3-mali-cierres-al-preparar",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -6034,7 +6034,7 @@
   {
    "id": "2.1.3-luz-ambiente-negra-primera-vez",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -6051,7 +6051,7 @@
   {
    "id": "2.1.3-luigi-2-sonido-memoria",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010048701995E000"
    ],
@@ -6070,7 +6070,7 @@
   {
    "id": "2.1.3-limite-fps-sin-efecto",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01001C8016B4E000"
    ],
@@ -6093,7 +6093,7 @@
   {
    "id": "2.1.3-lanzadores-comillas",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6110,7 +6110,7 @@
   {
    "id": "2.1.3-kits-peanuts",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -6127,7 +6127,7 @@
   {
    "id": "2.1.3-jump-force-velocidad-normal",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100183010F12000"
    ],
@@ -6146,7 +6146,7 @@
   {
    "id": "2.1.3-discos-cierre-de-archivo",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -6163,7 +6163,7 @@
   {
    "id": "2.1.3-demon-slayer-2-powervr",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100AD80208A8000"
    ],
@@ -6185,7 +6185,7 @@
   {
    "id": "2.1.3-copias-de-texturas",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch1"
    ],
@@ -6204,7 +6204,7 @@
   {
    "id": "2.1.3-botones-switch-2",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch2"
    ],
@@ -6223,7 +6223,7 @@
   {
    "id": "2.1.3-batman-arkham-preparar",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100E870163CA000",
     "01003F00163CE000"
@@ -6252,7 +6252,7 @@
   {
    "id": "2.1.3-aviso-juego-cerrado",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6269,7 +6269,7 @@
   {
    "id": "2.1.3-aviso-iniciando-switch-2",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch2"
    ],
@@ -6291,7 +6291,7 @@
   {
    "id": "2.1.3-avatar-legends-no-abria",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100CBB027BA4000"
    ],
@@ -6310,7 +6310,7 @@
   {
    "id": "2.1.3-apoyar-el-proyecto-213",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -6327,7 +6327,7 @@
   {
    "id": "2.1.3-aot-2-pantalla-negra",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100F6C00641C000"
    ],
@@ -6351,7 +6351,7 @@
   {
    "id": "2.1.3-android12-driver-vulkan13",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -6368,7 +6368,7 @@
   {
    "id": "2.1.3-adreno-8-turnip-cierres",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch2"
    ],
@@ -6388,7 +6388,7 @@
   {
    "id": "2.1.3-actualizacion-rapida-repetida",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6408,7 +6408,7 @@
   {
    "id": "2.1.3-3ds-cuelgue-y-pausa",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
