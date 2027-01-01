@@ -70,7 +70,7 @@ class OnTheJvm(unittest.TestCase):
             words |= set(re.findall(r'\bt\(a, "((?:[^"\\]|\\.)+)"\)', src)) | set(re.findall(r'set(?:Positive|Negative|Neutral)Button\("([^"]+)"', src)) | set(re.findall(r'fold\(a, box, "([^"]+)"', src))
         words |= {'Your reports', 'When the developer asks something or has news about a report you sent', "GitHub's page needs an account.", 'Send a report', 'The sound is wrong',
                   "GitHub's page needs an account and does not take the log: with Send it goes.", 'Still happens',
-                  'Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings.',
+                  'Attach the preparation log', "Attach the game's log",
                   'Report #{} was sent. It shows players with a phone like yours how this game runs.',
                   'Report #{} was sent. If the developer has a question or news about it, it shows here, in the app.',
                   "Your answer and the app's version are added to the public report on GitHub."}

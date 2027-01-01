@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: PlayStation 2's symbol (drawn for this app: a console standing on its foot, its disc drawer, the ribs of its side, a button and its light cut out), tinted in code; its word sits beside it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:fillType="evenOdd"
+        android:pathData="M8,2h8a1,1 0 0 1,1 1v15.500h-10v-15.500a1,1 0 0 1,1 -1zM5.500,19.500h13a0.800,0.800 0 0 1,0.800 0.800v0.900a0.800,0.800 0 0 1,-0.800 0.800h-13a0.800,0.800 0 0 1,-0.800 -0.800v-0.900a0.800,0.800 0 0 1,0.800 -0.800zM8.700,4v8.500h1.500v-8.500zM12,4v12.500h0.900v-12.500zM14.200,4v12.500h0.900v-12.500zM9.45,13.5a0.6,0.6 0 1,0 0.001,0zM9.45,15.5a0.6,0.6 0 1,0 0.001,0z" />
+</vector>

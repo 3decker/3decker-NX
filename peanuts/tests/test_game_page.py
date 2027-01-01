@@ -134,6 +134,33 @@ class Wiring(unittest.TestCase):
         self.assertGreater(len(titles), 20)
         self.assertEqual([], sorted(titles - known))
 
+    def test_graphics_shows_every_group(self):
+        # 3DECKER-NX: each group is drawn once: Most used on the page, every other behind More options or in the two columns; a row no table knows too (More)
+        page = (UI / 'GamePage.java').read_text(encoding='utf-8')
+        g = page[page.index('private static void graphics(Activity a'):page.index('private static LinearLayout column(')]
+        self.assertEqual(2, g.count('for (String g : GameAreas.groups(GameAreas.GRAPHICS)) {'))
+        self.assertIn('if (g.equals(GameAreas.MOST_USED)) { group(', g)
+        self.assertIn('if (rows == null || rows.isEmpty() || g.equals(GameAreas.MOST_USED)) continue;', g)
+        self.assertEqual(2, g.count('group(a, '))
+        self.assertIn('moreOpen = rowOf(box, title) != null;', page, 'a row the search finds under More options opens it')
+        main = (UP / 'MainActivity.java').read_text(encoding='utf-8')
+        size = main[main.index('public void onConfigurationChanged('):]
+        self.assertIn('build();', size[:size.index('\n    }')], 'folding or unfolding the phone draws the page again')
+        self.assertIn('columns(a)', g, 'for the window as it is at that moment')
+
+    def test_a_short_line_hides_no_warning(self):
+        # the short line takes the place of the usual long ones only, and those are said in the row's own sheet
+        words = (UP / 'SettingWords.java').read_text(encoding='utf-8')
+        brief = re.findall(r'BRIEF\.put\("([^"]+)"', words)
+        self.assertEqual(13, len(set(brief)))
+        ui = (UP / 'Ui.java').read_text(encoding='utf-8')
+        self.assertIn('boolean own = now.length() > 0 && !now.equals(plain) && !usual.contains(now);', ui)
+        gs = (UP / 'GameSettings.java').read_text(encoding='utf-8')
+        self.assertIn('Arrays.asList(ResScale.NOTE, ScreenMode.NOTE, PictureFx.NOTE, PictureFx.TEX_NOTE, BatterySaver.NOTE, HeatMode.NOTE)', gs)
+        for f, said in (('ResScale', '.setMessage(own(a, id, NOTE))'), ('ScreenMode', '.setMessage(said(a, id))'), ('PictureFx', '.setMessage(Pack.guestVulkan(id) ? GUEST : TEX_NOTE)'),
+                        ('BatterySaver', '.setMessage(NOTE)'), ('HeatMode', '.setMessage(note(a, id))')):
+            self.assertIn(said, (UP / f'{f}.java').read_text(encoding='utf-8'))
+
     def test_a_phone_gets_the_areas_too(self):
         page = (UI / 'GamePage.java').read_text(encoding='utf-8')
         self.assertIn('public static boolean used(Context c) { return true; }', page)

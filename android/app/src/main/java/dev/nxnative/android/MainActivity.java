@@ -811,7 +811,7 @@ public final class MainActivity extends Activity {
         // start would meet the backup). The session stays to be looked at the next time Home shows
         if (switchedStart) switchedStart = false;
         else AutoBackup.afterSession(this, games);
-        if (!AutoBackup.say(this, games) && !AfterPlay.ask(this, games) && !MaliApkTip.offer(this) && !ApkTip.offer(this) && !SamsungTips.offer(this)) OpinionForm.later(this); else OpinionForm.notNow();   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Mali or PowerVR GPU in another APK, the Mali APK once (MaliApkTip); else, on a Samsung, its game tools once
+        if (!AutoBackup.say(this, games) && !offerPlayed() && !AfterPlay.ask(this, games) && !MaliApkTip.offer(this) && !ApkTip.offer(this) && !SamsungTips.offer(this)) OpinionForm.later(this); else OpinionForm.notNow();   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Mali or PowerVR GPU in another APK, the Mali APK once (MaliApkTip); else, on a Samsung, its game tools once
     }
 
     public void onResumeViews() {
@@ -2024,6 +2024,13 @@ public final class MainActivity extends Activity {
         if (isFinishing() || isDestroyed()) return;
         if (dev.peanuts.build.ModShadersUi.before(this, g.titleId, new File(g.packDir), dev.peanuts.build.NspDirect.gameHome(gd), true, () -> launchShaders(g, gd, dump, pickPack))) return;   // PEANUTS: the mods' home (beside direct/ for a direct NSP/XCI game)
         launchShaders(g, gd, dump, pickPack);
+    }
+
+    /** 3DECKER-NX: graphics the last games lacked and saved, offered once (PlayedShadersUi) */
+    private boolean offerPlayed() {
+        java.util.List<dev.peanuts.build.PlayedShadersUi.Of> l = new ArrayList<>();
+        for (Game g : games) if (Prefs.playedShaders(this, g.titleId)) l.add(new dev.peanuts.build.PlayedShadersUi.Of(g.titleId, g.name, g.packDir, () -> Prefs.playedShaders(this, g.titleId, false)));
+        return dev.peanuts.build.PlayedShadersUi.offer(this, l);
     }
 
     /** PEANUTS: the profile's shader inputs for the in-place shader upgrade (ShaderUpgradeUi: a library of other shader tables gets none), null without a profile */

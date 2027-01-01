@@ -1,0 +1,10 @@
+games	*switch1 *switch2
+area	consolas
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	7427
+es	Corregimos un cierre poco frecuente: el juego escribía en su memoria justo cuando la app la cambiaba de sitio, y la app lo tomaba por un error. Ahora espera. Lo vimos en un reporte de EA SPORTS FC 27. No lo hemos probado en un teléfono.
+pt	Corrigimos um fechamento pouco frequente: o jogo escrevia na memória bem quando o app a mudava de lugar, e o app entendia isso como um erro. Agora ele espera. Vimos isso em um relatório do EA SPORTS FC 27. Ainda não testamos em um celular.
+en	We fixed a rare close: the game wrote to its memory just as the app was moving it, and the app took that for an error. Now it waits. We saw it in a report of EA SPORTS FC 27. Not tested on a phone yet.
+source	vka_mem.c in_swap in the three engines; test_swap_range_read.py

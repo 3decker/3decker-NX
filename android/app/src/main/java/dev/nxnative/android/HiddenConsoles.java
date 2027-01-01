@@ -96,6 +96,7 @@ final class HiddenConsoles {
                 dev.peanuts.ui.Toasts.makeText(a, Lang.any(a, "One console has to stay on."), android.widget.Toast.LENGTH_SHORT).show();
             }).view);
         }
+        if (X360.built() && !X360.present()) box.addView(new Ui.Setting(a, "🎮", "Xbox 360", v -> X360.notHere(a)).note(Lang.any(a, "Not for this phone")).chevron(a).view);
         dev.peanuts.ui.Sheet s = new dev.peanuts.ui.Sheet(a).setTitle(Lang.any(a, "Consoles to show")).setView(box).setPositiveButton(Lang.any(a, "Done"), null);
         s.setOnDismissListener(d -> done.run());
         s.show();

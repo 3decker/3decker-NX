@@ -44,6 +44,9 @@ public final class UpdateSavesUi {
     /** Where the backups go: &lt;app storage&gt;/backups (an update keeps it; an uninstall deletes it) */
     public static File folder(Context c) { return new File(AppStorage.root(c), "backups"); }
 
+    /** The consoles that may leave an APK again (new_consoles.tsv): their saves are copied whether this one has them or not, and no folder is made for one that was never here */
+    private static final String[] NEW_CONSOLES = {SmallFiles.PS2, SmallFiles.SATURN, SmallFiles.X360};
+
     /** Every save folder: the ones under app storage as whole folders, a game's own picked save folder (Folders; a Switch 2 game's in that side's preferences) on its own. missed: the picked ones out of reach */
     static List<UpdateSaves.Source> sources(Context c, List<String> missed) {
         File root = AppStorage.root(c), files = c.getFilesDir();
@@ -67,8 +70,13 @@ public final class UpdateSavesUi {
         l.add(new UpdateSaves.Source("psp/saves/PSP/SAVEDATA/", new File(psp, "saves/PSP/SAVEDATA")));
         l.add(new UpdateSaves.Source("psp/states/", new File(psp, "states")));
         l.add(new UpdateSaves.Source("psp/resume/", new File(psp, "resume")));
-        for (Small.Console s : Small.all()) for (String d : new String[] {"saves", "states", "resume"})   // 3DECKER-NX: android/smalllib's consoles
+        for (Small.Console s : Small.all()) if (!java.util.Arrays.asList(NEW_CONSOLES).contains(s.key)) for (String d : new String[] {"saves", "states", "resume"})   // 3DECKER-NX: android/smalllib's consoles
             l.add(new UpdateSaves.Source(s.key + "/" + d + "/", new File(s.dir(c), d)));
+        File own = Gba.dir(c).getParentFile();
+        for (String k : NEW_CONSOLES) for (String d : new String[] {"saves", "states", "resume", "system/pcsx2/memcards", "system/Xenia-Edge/content"}) {   // Saturn's memory is in saves; PlayStation 2's cards and Xbox 360's saves are in system
+            File f = new File(own, k + "/" + d);
+            if (f.isDirectory()) l.add(new UpdateSaves.Source(k + "/" + d + "/", f));
+        }
         Set<String> seen = new HashSet<>();
         String saves = new File(root, "saves").getAbsolutePath() + File.separator;
         try {

@@ -149,7 +149,7 @@ final class PictureFx {
         String[] labels = new String[TEX_NAMES.length + 1];
         labels[0] = "Default (Settings: " + TEX_NAMES[tex(a, null)] + ")";
         System.arraycopy(TEX_NAMES, 0, labels, 1, TEX_NAMES.length);
-        return new Ui.Setting(a, "🏔️", "Distant textures", v -> new Sheet(a).setTitle("Distant textures").setSingleChoiceItems(labels, ownTex(a, id) ? tex(a, id) + 1 : 0, (x, w) -> {
+        return new Ui.Setting(a, "🏔️", "Distant textures", v -> new Sheet(a).setTitle("Distant textures").setMessage(Pack.guestVulkan(id) ? GUEST : TEX_NOTE).setSingleChoiceItems(labels, ownTex(a, id) ? tex(a, id) + 1 : 0, (x, w) -> {
             tex(a, id, w == 0 ? null : w - 1);
             x.dismiss();
             done.run();

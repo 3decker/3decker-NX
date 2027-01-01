@@ -1,5 +1,11 @@
 package dev.peanuts.ui;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import dev.nxnative.android.BuildConfig;
+
 /**
  * What About › Licenses lists, with where each opens: its licence or notice text in the APK (LegalText.ASSET, shown without a connection), else its page. NOTICE,
  * android/NOTICE.md and dm/third_party/README.md are the source: the projects this app stands on, the parts it carries, the makers and up to ten contributors.
@@ -120,4 +126,27 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"AmiiboAPI", "Every amiibo's name, use and picture", "MIT", "https://github.com/N3evin/AmiiboAPI"},
             {"ACNH 60 FPS + SpeedFix", "tmouh's 60 fps for Animal Crossing", "CC BY-NC 4.0", T + "dm/games/01006F8002326000/speedfix60/NOTICE.md"},
     };
+
+    /** 3DECKER-NX: the emulators of the consoles of android/app/new_consoles.tsv, listed in an APK that has them (thirdParty). Their source and our patches: ANDROID_NOTICE */
+    private static final String[][] PS2 = {
+            {"ARMSX2", "PlayStation 2 games, by the ARMSX2 and PCSX2 teams", "GPL-3.0-or-later", GPL},
+            {"Libraries in ARMSX2", "SDL, FreeType, curl, shaderc, VIXL, SoundTouch, rcheevos and others", "LGPL-2.1-or-later", A + "ps2-libraries.txt"},
+    };
+    private static final String[][] SATURN = {
+            {"YabaSanshiro", "Sega Saturn games, by devMiyax, from Yabause by the Yabause team", "GPL-2.0-or-later", A + "beetle-GPL-2.0.txt"},
+            {"Libraries in YabaSanshiro", "Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common", "MIT / BSD / zlib", A + "saturn-libraries.txt"},
+    };
+    private static final String[][] X360 = {
+            {"Xenia Edge", "Xbox 360 games, by the Xenia, Xenia Canary and Xenia Edge projects, with the libretro core by WizzardSK", "BSD-3-Clause", A + "x360-libraries.txt"},
+            {"The libretro core of Xenia Edge", "What joins the emulator to the app", "GPL-2.0-or-later", A + "beetle-GPL-2.0.txt"},
+    };
+
+    /** THIRD_PARTY and the emulators of the new consoles this APK has */
+    static List<String[]> thirdParty() {
+        List<String[]> l = new ArrayList<>(Arrays.asList(THIRD_PARTY));
+        if (BuildConfig.NX_PS2) l.addAll(Arrays.asList(PS2));
+        if (BuildConfig.NX_SATURN) l.addAll(Arrays.asList(SATURN));
+        if (BuildConfig.NX_X360) l.addAll(Arrays.asList(X360));
+        return l;
+    }
 }

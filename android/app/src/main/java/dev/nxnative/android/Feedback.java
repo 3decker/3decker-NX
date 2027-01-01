@@ -1033,12 +1033,12 @@ final class Feedback {
     /** A report's category: its key (the summary's), the issue form, the title's word and the player's words for it */
     enum Kind {
         CRASH("crash", "1_crash.yml", "Crash", "It closed or froze"),
-        BUILD("build", "2_build.yml", "Build", "It did not build or import"),
+        BUILD("build", "2_build.yml", "Build", "It could not be prepared"),
         GRAPHICS("graphics", "3_graphics.yml", "Graphics", "It draws wrong"),
         PERFORMANCE("performance", "4_performance.yml", "Performance", "It runs slowly or stutters"),
         /** 3DECKER-NX: sent as the kind performance, which every reader of the reports knows, with the line "problem: sound" (the Worker adds the label sonido) */
         SOUND("performance", "4_performance.yml", "Sound", "The sound is wrong"),
-        WORKS("works", "5_works.yml", "Works", "It works well");
+        WORKS("works", "5_works.yml", "Works", "It works");
 
         final String key, form, word, words;
         Kind(String key, String form, String word, String words) { this.key = key; this.form = form; this.word = word; this.words = words; }
@@ -1064,7 +1064,7 @@ final class Feedback {
             + "|(?<![\\w.:])(?-i:/home/[^\\s/]+/|/Users/|/Volumes/)\\S*|(?<![\\w:\\\\])\\\\\\\\[\\w.$-]+\\\\\\S*|(?<![\\w.])/(?:storage|sdcard|data|mnt|system|vendor|apex|proc|odm|product)(?:/\\S*)?|\\b[a-z]:[\\\\/]\\S*");
     /** 3DECKER-NX: the extensions of the files a player has: every console's games (GameFiles, OtherGames, Gba, Nds, N64, Nes, Snes, Sega, Ps1, Psp, Dc), saves, keys and logs */
     private static final String FILE_EXT = "\\.(?:nsp|nsz|xci|xcz|nup|nca|ncz|nro|nso|npdm|rar|zip|7z|iso|cso|wbfs|rvz|gcz|gcm|ciso|wia|wad|tgc|nfs|dol|wua|wud|wux|wuhb|rpx|cia|zcia|3ds|3dsx|z3dsx|cci|zcci|cxi|zcxi"
-            + "|gb|gbc|gba|nds|dsi|z64|n64|v64|nes|unf|unif|sfc|smc|swc|fig|md|gen|smd|sms|gg|32x|ws|wsc|ngp|ngc|lnx|lyx|pce|cue|gdi|cdi|chd|pbp|m3u|srm|keys|log|tsv|txt|bin|dat|sav)\\b";
+            + "|gb|gbc|gba|nds|dsi|z64|n64|v64|nes|unf|unif|sfc|smc|swc|fig|md|gen|smd|sms|gg|32x|ws|wsc|ngp|ngc|lnx|lyx|pce|cue|gdi|cdi|chd|zso|zar|xex|pbp|m3u|srm|keys|log|tsv|txt|bin|dat|sav)\\b";
     private static final Pattern FILE = Pattern.compile("(?i)[^<>/\\\\:;=,\"'\\n]*" + FILE_EXT);
     /** 3DECKER-NX: a file name in the player's own words: one word ending in a game's or a log's extension ("FIFA23[v0].nsp"), never the words before it (report #128:
      *  FILE took a whole clause, from the comma before it to ".nsp", and the report read "problema,<file> solamente") */

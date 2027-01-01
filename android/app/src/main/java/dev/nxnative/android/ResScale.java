@@ -183,7 +183,7 @@ public final class ResScale {
         String id = g.titleId;
         if (fixed(a, id)) return new Ui.Setting(a, "🔍", "Resolution scale", null).value(value(a, id)).note(UNSCALED_NOTE);   // 3DECKER-NX: said, not offered
         Ui.Setting s = new Ui.Setting(a, "🔍", "Resolution scale", v -> {
-            new dev.peanuts.ui.Sheet(a).setTitle("Resolution scale for " + g.name).setSingleChoiceItems(labels(a, id), checked(a, id), (x, w) -> {
+            new dev.peanuts.ui.Sheet(a).setTitle("Resolution scale for " + g.name).setMessage(own(a, id, NOTE)).setSingleChoiceItems(labels(a, id), checked(a, id), (x, w) -> {
                 pick(a, id, w);
                 x.dismiss();
                 done.run();

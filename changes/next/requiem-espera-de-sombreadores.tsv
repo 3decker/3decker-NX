@@ -1,0 +1,9 @@
+games	0400A58024718000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	3760 4162 4165 4171 4174 4193 4963 5735 5877 6055
+es	Puede que el chip gráfico deje de quedarse parado al cargar. Creemos que una parte del dibujo esperaba sin fin a que otra terminara, y ahora esa espera tiene un límite. Lo dedujimos de los reportes: si no era eso, todo sigue como antes. El mismo cambio funcionó en un teléfono con otro juego del mismo motor. Con este juego no está probado y no arregla los cierres por falta de memoria.
+pt	O chip gráfico talvez pare de travar ao carregar. Acreditamos que uma parte do desenho esperava sem fim que outra terminasse, e agora essa espera tem um limite. Deduzimos isso dos relatórios: se não era isso, tudo continua como antes. A mesma mudança funcionou em um celular com outro jogo do mesmo motor. Com este jogo não foi testada e não resolve os fechamentos por falta de memória.
+en	The graphics chip may no longer get stuck while loading. We think one part of the drawing waited forever for another to finish, and that wait now has a limit. We worked this out from the reports: if it was something else, everything stays as before. The same change worked on a phone with another game of the same engine. It is not tested with this game and does not fix the closes for lack of memory.
+source	vka_shader.c vka_guard_queue, DM_VK_QUEUE_EXIT; PRAGMATA README (Adreno 750, 2026-12-24)

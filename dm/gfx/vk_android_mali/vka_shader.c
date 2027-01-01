@@ -31,6 +31,7 @@
 #include <time.h>
 
 static vka_shlib g_lib; static int g_lib_state;   // 0 not tried, 1 loaded, -1 none
+static _Atomic int g_lib_ready;                     // 3DECKER-NX: g_lib and the libraries after it are open (mtl_shader_lacks)
 static char g_lib_path[1024];                       // the library loaded (vka_shader_lib_path)
 static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
 
@@ -139,7 +140,8 @@ unsigned vka_shader_lib_differs(void) { return g_lib_state > 0 ? g_lib.differs :
 // opened when the game's library is, checked as it is (versions or ABI, game), and taken only when the replay reads them as it reads the game's (the same translator
 // answers and ABI differences); a key the game's library lacks is looked up in them in their order (lib_find)
 #define VKA_MOD_LIBS 8
-static vka_shlib g_mlib[VKA_MOD_LIBS]; static unsigned g_nmlib;
+#define VKA_PLAYED_LIBS 4   // 3DECKER-NX (played_shaders.py LIBS)
+static vka_shlib g_mlib[VKA_MOD_LIBS + VKA_PLAYED_LIBS]; static unsigned g_nmlib;
 static void mod_libs_load(void) {
     const char *env = getenv("DM_VK_SHLIB_MODS"); char *list = env && *env ? strdup(env) : NULL, *save = NULL;
     for (char *p = list ? strtok_r(list, ":", &save) : NULL; p; p = strtok_r(NULL, ":", &save)) {
@@ -154,6 +156,18 @@ static void mod_libs_load(void) {
         VLOG("mod shader library %s: %u shaders, %.1f MB, searched after the game's", p, L->h->entry_count, L->size / 1e6); g_nmlib++;
     }
     free(list);
+    // 3DECKER-NX begin: the shaders saved while this game was played (DM_VK_SHLIB_PLAYED, dev.peanuts.build.PlayedShaders: a library for each time the player added some, separated by ':'), after
+    // the mods', taken by the same rules. The lines say no path and stay on the phone (NewLines)
+    const char *pe = getenv("DM_VK_SHLIB_PLAYED"); char *pl = pe && *pe ? strdup(pe) : NULL; unsigned added = 0; save = NULL;
+    for (char *p = pl ? strtok_r(pl, ":", &save) : NULL; p && g_nmlib < VKA_MOD_LIBS + VKA_PLAYED_LIBS; p = strtok_r(NULL, ":", &save)) {
+        char err[256] = ""; vka_shlib *L = &g_mlib[g_nmlib];
+        if (!vka_shlib_open(L, p, DMSH_CHAIN, DMSH_VK_CHAIN, DM_GAME_ID, DMSH_VK_ABI, err, sizeof err)) { VRED("graphics added after playing left out: %s", err); continue; }
+        if (L->differs != g_lib.differs || L->h->subgroup_size != g_lib.h->subgroup_size || L->h->ssbo_align != g_lib.h->ssbo_align) { VRED("graphics added after playing left out: made for another ABI than the game's"); vka_shlib_close(L); continue; }
+        added += L->h->entry_count; g_nmlib++;
+    }
+    if (added) VLOG("graphics added after playing: %u, searched after the game's", added);
+    free(pl);
+    // 3DECKER-NX end
 }
 static const dmsh_vk_entry *lib_find(uint64_t key, const vka_shlib **L) {
     const dmsh_vk_entry *e = vka_shlib_find(&g_lib, key); *L = &g_lib;
@@ -217,6 +231,7 @@ static int lib_load(void) {
          g_lib.size / 1e6, DMSH_CHAIN, DMSH_VK_CHAIN, inputs, sg, sa ? sa : 1);
     g_lib_state = 1;
     mod_libs_load();   // PEANUTS: the mods' own shaders (above)
+    atomic_store_explicit(&g_lib_ready, 1, memory_order_release);   // 3DECKER-NX
     const char *ck = getenv("DM_VK_SHLIB_CHECK");
     if (ck && atoi(ck)) vka_shlib_check_all(&g_lib);
     return 1;
@@ -2072,6 +2087,8 @@ int vka_shader_lib_stage_keys(int stage, uint64_t *out, int max) {
 }
 int mtl_prog_keys_known(const uint8_t (*key)[8], unsigned n) { for (unsigned i = 0; i < n; i++) if (!vka_shader_lib_has(vka_shlib_key(key[i]))) return 0; return 1; }   // hle_nvn.c ps_bind
 int vka_shader_lib_has(uint64_t key) { pthread_mutex_lock(&g_mu); int ok = lib_load(); pthread_mutex_unlock(&g_mu); const vka_shlib *L; return ok && lib_find(key, &L) != NULL; }   // PEANUTS: lib_find
+// 3DECKER-NX: hle_nvn.c shs_note, at every program a game makes: no lock and no loading. The libraries do not change once g_lib_ready is set
+int mtl_shader_lacks(const uint8_t key[8]) { const vka_shlib *L; return !atomic_load_explicit(&g_lib_ready, memory_order_acquire) ? -1 : !lib_find(vka_shlib_key(key), &L); }
 int vka_shader_memu_key(uint64_t key) {
     pthread_mutex_lock(&g_mu); int ok = lib_load(); pthread_mutex_unlock(&g_mu);
     if (!ok || vka_shlib_find(&g_lib, key)) return 0;
@@ -2226,23 +2243,7 @@ int vka_prog_shaders(const prog_t *p, vka_progsh *out) {
                 VRED("shader %016llx (program stage %u) is not in the shader library", (unsigned long long)key, i);
                 missing_line(p, i, key, md);   // 3DECKER-NX
             }
-            static const char *shd; static int shd_init;
-            if (!shd_init) { shd = getenv("DM_NVN_SHDUMP"); shd_init = 1; if (shd && *shd) mkdir(shd, 0777); }
-            if (shd && p->sd[i].control) {
-                char path[1024]; FILE *f; uint32_t ncode = 0, nctl = 0;
-                nvn_ctl_lens(p->sd[i].control, &nctl, &ncode);
-                if (nctl == 0x48) nctl = 0xd8;
-                snprintf(path, sizeof path, "%s/%016llx.ctl", shd, (unsigned long long)key);
-                if ((f = fopen(path, "wb"))) { fwrite(p->sd[i].control, 1, nctl, f); fclose(f); }
-                snprintf(path, sizeof path, "%s/%016llx.code", shd, (unsigned long long)key);
-                if (p->sd[i].data && ncode && ncode < (1u << 24)) {
-                    void *code = malloc(ncode);
-                    if (code && mem_read(p->sd[i].data, code, ncode)) {
-                        if ((f = fopen(path, "wb"))) { fwrite(code, 1, ncode, f); fclose(f); }
-                    }
-                    free(code);
-                }
-            }
+            nvn_shader_save(p, i, md, mem_read);   // 3DECKER-NX: DM_NVN_SHDUMP
             continue;
         }
         int st = vka_nvn_stage(en->stage);

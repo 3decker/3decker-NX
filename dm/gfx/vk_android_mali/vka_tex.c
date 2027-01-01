@@ -8,6 +8,7 @@
 #if defined(__ANDROID__)
 #include "vka.h"
 #include "vka_astcmode.h"
+#include "vka_astcpick.h"   // 3DECKER-NX
 #include "vka_astc_gpu.h"
 #include "vka_capture.h"
 #include "vka_poolslot.h"
@@ -531,6 +532,7 @@ static int vl_learn(VkFormat a, VkFormat b, uint32_t w, uint32_t h);
 // PEANUTS: a pair a declared-format view learns (vka_tex_id_view_decl) holds for this run only: kept in the file, it made every image of that format take the word format in its
 // list under every driver, and on Qualcomm's driver, which takes no such view, the images lost UBWC and drew in strips (the file is the game's, whichever driver runs it)
 static _Thread_local int t_vl_run;
+static _Thread_local int t_astc_off;   // 3DECKER-NX: this thread makes the unpacked copy of an ASTC texture (vka_tex_demote_astc_locked)
 static pthread_mutex_t g_vlmu;
 static int nvn_bc_unorm_key(int nf) {
     switch (nf) {
@@ -7564,7 +7566,9 @@ static int vka_tex_demote_astc_locked(vka_img *im, VkCommandBuffer cb) {
     t.mem = (uint8_t *)(uintptr_t)im->mem;
     t.d = im->d;
     t.L = im->L;
+    t_astc_off = 1;   // 3DECKER-NX: unpacked whatever the list of addresses says (it holds ASTC_BL_CAP)
     vka_img *n = img_create(&t, &uf, im->base);
+    t_astc_off = 0;
     if (!n) return 0;
 
     vka_img_barrier(cb, n->img, n->aspect, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
@@ -7659,6 +7663,13 @@ uint64_t vka_astc_prof_made(uint64_t *astc_bytes, uint64_t *unpacked_bytes) {   
     *astc_bytes = atomic_load_explicit(&g_m9c_prof.alloc_bytes, memory_order_relaxed); *unpacked_bytes = atomic_load_explicit(&g_m9c_prof.uncomp_bytes, memory_order_relaxed);
     return atomic_load_explicit(&g_m9c_prof.eligible, memory_order_relaxed);
 }
+// 3DECKER-NX: the BC textures left unpacked with DM_VK_MALI_TEX_OUTPUT on, and why (made since the start): their use, the format (normal maps and HDR), their memory shared with a target, a shape or device without it
+uint64_t vka_astc_prof_left(uint64_t why[4]) {
+    #define M9C_N(r) atomic_load_explicit(&g_m9c_fb[r], memory_order_relaxed)
+    why[0] = M9C_N(M9C_FB_USAGE); why[1] = M9C_N(M9C_FB_HDR) + M9C_N(M9C_FB_DATA_SNORM); why[2] = M9C_N(M9C_FB_ALIASED); why[3] = M9C_N(M9C_FB_TARGET) + M9C_N(M9C_FB_NO_CAP) + M9C_N(M9C_FB_DISABLED);
+    #undef M9C_N
+    return atomic_load_explicit(&g_m9c_prof.ineligible, memory_order_relaxed);
+}
 
 static void m9c_peak_interm(uint64_t bytes) {
     uint64_t cur = atomic_load_explicit(&g_m9c_prof.interm_peak, memory_order_relaxed);
@@ -7677,6 +7688,9 @@ int vka_astc_encode_and_copy(VkCommandBuffer cb, vka_img *im,
         atomic_fetch_add_explicit(&g_m9c_fb[M9C_FB_USAGE], 1, memory_order_relaxed);
         return 0;
     }
+    // 3DECKER-NX: a game's copy into a mip of 2 or 1 texels may name the whole block: the extent ends at the mip's edge (as bt_region.h for the unpacked image)
+    const uint32_t cw = vka_astc_extent((uint32_t)ox, w, im->w >> lv ? im->w >> lv : 1u), ch = vka_astc_extent((uint32_t)oy, h, im->h >> lv ? im->h >> lv : 1u);
+    if (!cw || !ch) return 1;   // (nothing of it is in the mip)
     uint32_t bx = (w + 3u) >> 2u, by = (h + 3u) >> 2u;
     size_t astc_slice = (size_t)bx * by * 16u;
     size_t astc_total = astc_slice * z;
@@ -7710,7 +7724,7 @@ int vka_astc_encode_and_copy(VkCommandBuffer cb, vka_img *im,
     }
     atomic_fetch_add_explicit(&g_m9c_prof.rec_ns, now_ns() - rt0, memory_order_relaxed);
 
-    VkBufferImageCopy c = {s_astc.off, 0, 0, {im->aspect, lv, ly, 1}, {ox, oy, oz}, {w, h, z}};
+    VkBufferImageCopy c = {s_astc.off, bx * 4u, by * 4u, {im->aspect, lv, ly, 1}, {ox, oy, oz}, {cw, ch, z}};
     vk.vkCmdCopyBufferToImage(cb, s_astc.buf, im->img, VK_IMAGE_LAYOUT_GENERAL, 1, &c);
     if (bytes_out) *bytes_out += astc_total;
 
@@ -7766,10 +7780,7 @@ int vka_astc_eligible(const tex_t *t, int out_mode, int *fb_reason) {
     if ((d->target != NVN_TEXTURE_TARGET_2D && d->target != NVN_TEXTURE_TARGET_2D_ARRAY &&
          d->target != NVN_TEXTURE_TARGET_CUBEMAP && d->target != NVN_TEXTURE_TARGET_CUBEMAP_ARRAY) ||
         d->samples > 1) { r = M9C_FB_TARGET; goto no; }
-    if ((d->flags & (NVN_TEXTURE_FLAGS_DISPLAY | NVN_TEXTURE_FLAGS_IMAGE |
-                     NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET |
-                     NVN_TEXTURE_FLAGS_SPARSE | NVN_TEXTURE_FLAGS_COMPRESSIBLE)) ||
-        (t->pool && pool_sparse(t->pool))) { r = M9C_FB_USAGE; goto no; }
+    if (t_astc_off || !vka_astc_flags_ok((uint32_t)d->flags, !t->pool ? 0 : pool_sparse(t->pool) ? 2 : 1)) { r = M9C_FB_USAGE; goto no; }   // 3DECKER-NX: SPARSE in an ordinary pool is taken (vka_astcpick.h)
     int nf = d->format;
     if (nf == 0x4F || nf == 0x50) { r = M9C_FB_HDR; goto no; }
     if (nf >= 0x49 && nf <= 0x4C) { r = M9C_FB_DATA_SNORM; goto no; }

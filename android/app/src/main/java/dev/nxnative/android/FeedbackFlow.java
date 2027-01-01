@@ -10,13 +10,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 3DECKER-NX: "Send a report" for the reports repository (Feedback), in four steps a player without any debugging knowledge can follow:
+ * 3DECKER-NX: "Send a report" for the reports repository (Feedback), in two steps a player without any debugging knowledge can follow:
  * <ol>
- * <li>what happened (Feedback.Kind: it closed, it did not build, it draws wrong, it runs slowly, the sound is wrong, it works well); skipped when the caller knows it (a crash);</li>
- * <li>a rating of 1 to 5 stars (skipped for a crash);</li>
- * <li>one question with answers to tap, or Skip (ReportHints: when it closes, what is drawn wrong, when it is slow);</li>
- * <li>the report: what happened in the player's words, the log, whether it is the problem of an earlier report of theirs, and Send. Every line that goes is one tap away
- *     (See everything that is sent), and so is GitHub's own form (Other ways), which takes no log.</li>
+ * <li>how it went (Feedback.Kind: it works, it closed, it draws wrong, it runs slowly, the sound is wrong, it could not be prepared); skipped when the caller knows it (a crash);</li>
+ * <li>one sheet with all the rest: a question with answers to tap and one to write (ReportHints), the log, and Send. Only a game that works is rated, 1 to 5 stars. Every line
+ *     that goes is one tap away (See everything that is sent), and so are GitHub's own form, which takes no log, and the privacy text.</li>
  * </ol>
  * Called from the game page (Performance's "How did it run? Report it" and the page's "Report this game"), from the question after a session (AfterPlay) and from
  * the notice of a game that stopped unexpectedly (ExitWatch, with its cause). The app collects the facts; the player only answers and sends.
@@ -33,49 +31,50 @@ final class FeedbackFlow {
     /** Step 1: what happened, then the rest */
     static void pick(MainActivity a, Game g) { pick(a, g, true); }
 
-    static void pick(MainActivity a, Game g, boolean withWorks) { ask(a, g.name, withWorks, (k, r) -> preview(a, g, k, r, null)); }
+    static void pick(MainActivity a, Game g, boolean withWorks) { ask(a, g.name, withWorks ? KINDS : PROBLEMS, (k, back) -> preview(a, g, k, back, null)); }
 
-    /** Step 2: the rating, then the preview */
-    static void rate(MainActivity a, Game g, Feedback.Kind k) { stars(a, k, r -> preview(a, g, k, r, null)); }
+    /** Step 2 of a kind that is known */
+    static void rate(MainActivity a, Game g, Feedback.Kind k) { preview(a, g, k, null, null); }
 
-    /** Steps 1 and 2 for any screen: what happened, then the rating, then (kind, rating) to the caller */
-    private static void ask(Activity a, String name, boolean withWorks, java.util.function.BiConsumer<Feedback.Kind, Integer> then) {
-        Feedback.Kind[] all = Feedback.Kind.values();
-        ask(a, name, withWorks ? all : java.util.Arrays.copyOf(all, all.length - 1), then);   // WORKS is the last
+    /** What a report can be about, in the order shown */
+    private static final Feedback.Kind[] KINDS = {Feedback.Kind.WORKS, Feedback.Kind.CRASH, Feedback.Kind.GRAPHICS, Feedback.Kind.PERFORMANCE, Feedback.Kind.SOUND, Feedback.Kind.BUILD},
+            PROBLEMS = java.util.Arrays.copyOfRange(KINDS, 1, KINDS.length);
+
+    /** What the player has filled in so far, and the way back from the report to the first step (null: there was none): Go back, then any kind, finds it as it was left */
+    private static final class Back {
+        Runnable again;
+        String what = "";
+        final Map<String, String> answers = new LinkedHashMap<>();   // each kind's question has its own key
+        final int[] rating = {0};
+        final boolean[] low = new boolean[ReportList.REASONS.length];
+        boolean log = true;
     }
 
-    /** As ask, with the answers offered: all, in their order */
-    private static void ask(Activity a, String name, Feedback.Kind[] all, java.util.function.BiConsumer<Feedback.Kind, Integer> then) {
-        int n = all.length;
-        String[] items = new String[n];
-        for (int i = 0; i < n; i++) items[i] = t(a, all[i].words);
-        new dev.peanuts.ui.Sheet(a).setTitle(t(a, "What happened with {}?").replace("{}", name))
-                .setItems(items, (d, w) -> stars(a, all[w], r -> then.accept(all[w], r)))
+    /** Step 1 for any screen: how it went, with the answers offered, all, in their order; then (kind, the way back here) to the caller */
+    private static void ask(Activity a, String name, Feedback.Kind[] all, java.util.function.BiConsumer<Feedback.Kind, Back> then) {
+        Back back = new Back();
+        String[] items = new String[all.length];
+        for (int i = 0; i < items.length; i++) items[i] = t(a, all[i].words);
+        back.again = () -> new dev.peanuts.ui.Sheet(a).setTitle(t(a, "How did it go with {}?").replace("{}", name))
+                .setItems(items, (d, w) -> then.accept(all[w], back))
                 .setNegativeButton("Cancel", null).show();
-    }
-
-    private static void stars(Activity a, Feedback.Kind k, java.util.function.IntConsumer then) {
-        String[] items = new String[5];
-        for (int i = 0; i < 5; i++) items[i] = Feedback.stars(5 - i) + "  " + t(a, Feedback.STARS[4 - i]);
-        new dev.peanuts.ui.Sheet(a).setTitle(t(a, "How did it run overall?"))
-                .setItems(items, (d, w) -> then.accept(5 - w))
-                .setNegativeButton("Cancel", null).show();
+        back.again.run();
     }
 
     /**
-     * The in-game menu's Send a report (InGamePanel, in the game's own process over the paused game): the two questions, then the preview with this game's facts
+     * The in-game menu's Send a report (InGamePanel, in the game's own process over the paused game): how it went, then the report with this game's facts
      * (facts: Context only, no launcher state) and the running game's log (log: this run's file so far, its excerpt as for the game page; null: none offered)
      */
     static void inGame(Activity a, Game g, java.io.File log) {
         if (a == null || g == null || a.isFinishing() || a.isDestroyed()) return;
         java.io.File runLog = log != null && log.isFile() ? log : null;
-        ask(a, g.name, true, (k, r) -> show(a, g.titleId, g.name, k, r, facts(a, g),
+        ask(a, g.name, KINDS, (k, back) -> show(a, g.titleId, g.name, k, back, facts(a, g),
                 k == Feedback.Kind.BUILD ? buildLog(a, g.titleId) : withLog(k) ? runLog : null));
     }
 
     /**
-     * 3DECKER-NX: a preparation that stopped or failed (the failed build card on Home, Builds, the Help of a game page without a build): "It did not build" is
-     * known, so the rating, then the sheet with "What happened?" and the preparation's log. Reports #112/#128: there only Share build log was offered (a zip
+     * 3DECKER-NX: a preparation that stopped or failed (the failed build card on Home, Builds, the Help of a game page without a build): "It could not be prepared"
+     * is known, so the sheet with "What happened?" and the preparation's log. Reports #112/#128: there only Share build log was offered (a zip
      * file to send some other way), and a report sent from elsewhere carried no log of the preparation
      */
     static void build(Activity a, String titleId, String name) {
@@ -84,7 +83,7 @@ final class FeedbackFlow {
         try { for (Game x : Game.load(a)) if (x.titleId.equalsIgnoreCase(titleId)) { known = x; break; } }
         catch (RuntimeException e) { /* no library yet: the title alone */ }
         Game g = known != null ? known : new Game(titleId, name == null || name.trim().isEmpty() ? titleId : name, null, null);
-        stars(a, Feedback.Kind.BUILD, r -> show(a, g.titleId, g.name, Feedback.Kind.BUILD, r, facts(a, g), buildLog(a, titleId)));
+        show(a, g.titleId, g.name, Feedback.Kind.BUILD, null, facts(a, g), buildLog(a, titleId));
     }
 
     /** 3DECKER-NX: the game's preparation log (dev.peanuts.build.BuildLog: what the import and the build did, its last runs), or null when it has none */
@@ -100,7 +99,7 @@ final class FeedbackFlow {
     /**
      * A Switch 2 game's report (the Switch 2 side's S2Hooks.report: its crash notice and its game page). in: title, name, version, gpu, driver and log (the run's log,
      * a file of files/s2/logs: its excerpt goes as for Switch 1, the path itself is never sent), kind=crash for the notice with its crash_* lines (straight to the
-     * preview), else the two questions first. A preparation that failed adds prepare (the step and why) and prepare_log (that step's log, for "It did not build or import");
+     * preview), else how it went first. A preparation that failed adds prepare (the step and why) and prepare_log (that step's log, for "It could not be prepared");
      * kind=build, from its card, goes straight to the preview. The report says console: Switch 2
      */
     static void switch2(Activity a, Map<String, String> in) {
@@ -134,17 +133,17 @@ final class FeedbackFlow {
         java.io.File runLog = log != null && log.isFile() ? log : null;
         if (!"build".equals(in.get("kind"))) f.putAll(LongFrames.of(runLog).facts());   // what caused the stutters (stutter_*), as for Switch 1
         String shown = name + " (Switch 2)";
-        if ("crash".equals(in.get("kind"))) show(a, null, shown, Feedback.Kind.CRASH, 0, f, runLog);
-        else if ("build".equals(in.get("kind"))) show(a, null, shown, Feedback.Kind.BUILD, 0, f, stepLog);
-        else ask(a, name, true, (k, r) -> show(a, null, shown, k, r, f, k == Feedback.Kind.BUILD ? stepLog :
+        if ("crash".equals(in.get("kind"))) show(a, null, shown, Feedback.Kind.CRASH, null, f, runLog);
+        else if ("build".equals(in.get("kind"))) show(a, null, shown, Feedback.Kind.BUILD, null, f, stepLog);
+        else ask(a, name, KINDS, (k, back) -> show(a, null, shown, k, back, f, k == Feedback.Kind.BUILD ? stepLog :
                 withLog(k) ? runLog : null));
     }
 
-    /** 3DECKER-NX: what a GameCube, Wii, Wii U or 3DS report offers: no "It did not build or import" (those games are played as they are, never built) */
-    static final Feedback.Kind[] OTHER_KINDS = {Feedback.Kind.CRASH, Feedback.Kind.GRAPHICS, Feedback.Kind.PERFORMANCE, Feedback.Kind.SOUND, Feedback.Kind.WORKS};
+    /** 3DECKER-NX: what a GameCube, Wii, Wii U or 3DS report offers: no "It could not be prepared" (those games are played as they are, never built) */
+    static final Feedback.Kind[] OTHER_KINDS = {Feedback.Kind.WORKS, Feedback.Kind.CRASH, Feedback.Kind.GRAPHICS, Feedback.Kind.PERFORMANCE, Feedback.Kind.SOUND};
 
     /**
-     * 3DECKER-NX: a GameCube, Wii, Wii U or 3DS game's report (All consoles › the game's page › Report this game): the two questions, then the preview. console:
+     * 3DECKER-NX: a GameCube, Wii, Wii U or 3DS game's report (All consoles › the game's page › Report this game): how it went, then the report. console:
      * the console as the page names it ("GameCube / Wii", "Wii U", "Nintendo 3DS"); core: the emulator inside the app and its version. The game is named by its
      * name only (these games have no title ID the app reads, and the file's name is never sent). Their emulators keep their own driver and settings, and their
      * logs stay inside them, so the report carries neither; but a Wii U game's can carry a part of Cemu's log, by a list of the lines that may go (WiiULog), when
@@ -167,10 +166,13 @@ final class FeedbackFlow {
         f.put("driver", "Set in the emulator");
         String shown = name + " (" + console + ")";
         java.util.concurrent.FutureTask<java.io.File> log = OtherGames.consoleWord(OtherGames.WIIU).equals(console) ? wiiuLog(a, path) : null;
-        ask(a, name, OTHER_KINDS, (k, r) -> show(a, null, shown, k, r, f, log != null && withLog(k) ? ready(log) : null));
+        ask(a, name, OTHER_KINDS, (k, back) -> {
+            if (log == null || !withLog(k)) show(a, null, shown, k, back, f, null);
+            else whenReady(a, log, l -> show(a, null, shown, k, back, f, l));
+        });
     }
 
-    /** The Wii U game's log, cleaned while the player answers the two questions */
+    /** The Wii U game's log, cleaned while the player says how it went */
     private static java.util.concurrent.FutureTask<java.io.File> wiiuLog(Activity a, String path) {
         java.io.File ext = a.getExternalFilesDir(null), cache = a.getCacheDir();
         java.util.concurrent.FutureTask<java.io.File> t = new java.util.concurrent.FutureTask<>(() ->
@@ -179,13 +181,24 @@ final class FeedbackFlow {
         return t;
     }
 
-    /** It, or null (the report is offered without a log) when there is none, or it is still not ready */
-    private static java.io.File ready(java.util.concurrent.FutureTask<java.io.File> t) {
-        try { return t.get(1500, java.util.concurrent.TimeUnit.MILLISECONDS); }
-        catch (InterruptedException | java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) { return null; }
+    /** Then with the log, or with null (the report is offered without one) when there is none or it is still not ready after a few seconds. Not waited for on the screen's own
+     *  thread: with one question before it, the player can be here first */
+    private static void whenReady(Activity a, java.util.concurrent.FutureTask<java.io.File> log, java.util.function.Consumer<java.io.File> then) {
+        SENDING.incrementAndGet();   // EmuReportActivity stays meanwhile
+        android.app.AlertDialog[] wait = {null};
+        Runnable say = () -> { if (!log.isDone() && !a.isFinishing() && !a.isDestroyed()) wait[0] = new dev.peanuts.ui.Sheet(a).setMessage(t(a, "Reading the log…")).setCancelable(false).show(); };
+        android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
+        ui.postDelayed(say, 500);
+        new Thread(() -> {
+            java.io.File f = null;
+            try { f = log.get(4, java.util.concurrent.TimeUnit.SECONDS); }
+            catch (InterruptedException | java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) { /* without it */ }
+            java.io.File got = f;
+            a.runOnUiThread(() -> { SENDING.decrementAndGet(); ui.removeCallbacks(say); if (wait[0] != null && !a.isDestroyed()) wait[0].dismiss(); if (!a.isFinishing() && !a.isDestroyed()) then.accept(got); });
+        }, "report-wiiu-wait").start();
     }
 
-    /** A crash's report from the notice (ExitWatch): the game's facts and the cause the app found, straight to the preview */
+    /** A crash's report from the notice (ExitWatch): the game's facts and the cause the app found, straight to step 2 */
     static void crash(MainActivity a, Map<String, String> rec, ExitWatch.End end, LogDigest.Verdict v) {
         String id = rec.get("title");
         Game g = a.gameById(id);
@@ -204,7 +217,7 @@ final class FeedbackFlow {
         java.io.File ext = a.getExternalFilesDir(null), log = null;
         String name = rec.get("log");
         if (ext != null && name != null && !name.contains("/") && !name.contains("..")) log = new java.io.File(new java.io.File(ext, "logs"), name);
-        preview(a, g, Feedback.Kind.CRASH, 0, c, log != null && log.isFile() ? log : lastLog(a, g.titleId));
+        preview(a, g, Feedback.Kind.CRASH, null, c, log != null && log.isFile() ? log : lastLog(a, g.titleId));
     }
 
     /** The newest log of a play session of the game (files/logs/<title id>-<date>.log; none of a preparation boot: Feedback.preparationLog), or null */
@@ -222,116 +235,98 @@ final class FeedbackFlow {
         return Ui.button(a, "Send a report", Ui.Kind.TONAL, x -> { if (close != null) close.run(); crash(a, rec, end, v); });
     }
 
-    /** Step 3: every line that will be sent, then GitHub's form */
-    static void preview(MainActivity a, Game g, Feedback.Kind k, int rating, Map<String, String> extra) {
-        preview(a, g, k, rating, extra, k == Feedback.Kind.BUILD ? buildLog(a, g.titleId)   // 3DECKER-NX: a build report with the preparation's log (reports #112/#128)
+    /** Step 2 of a Switch game: its facts and its log. back: null when there was no first step */
+    static void preview(MainActivity a, Game g, Feedback.Kind k, Back back, Map<String, String> extra) {
+        preview(a, g, k, back, extra, k == Feedback.Kind.BUILD ? buildLog(a, g.titleId)   // 3DECKER-NX: a build report with the preparation's log (reports #112/#128)
                 : withLog(k) ? lastLog(a, g.titleId) : null);
     }
 
     /** log: the run's log a Send may carry (a part of it, cleaned: Feedback.logExcerpt), offered with "Attach the log", on by default; null: none offered */
-    static void preview(MainActivity a, Game g, Feedback.Kind k, int rating, Map<String, String> extra, java.io.File log) {
+    static void preview(MainActivity a, Game g, Feedback.Kind k, Back back, Map<String, String> extra, java.io.File log) {
         Map<String, String> f = facts(a, g);
         if (extra != null) f.putAll(extra);
         String ran = k == Feedback.Kind.BUILD ? null : RunDriver.of(log);   // 3DECKER-NX: of the run this log is of (a crash notice's)
         if (ran != null) f.put("driver", ran);
-        show(a, g.titleId, g.name, k, rating, f, log);
+        show(a, g.titleId, g.name, k, back, f, log);
     }
 
-    /** Step 3, the kind's first question with answers to tap (ReportHints; Skip leaves it out), then every line that will be sent. id: the Switch game, null for another
-     *  console's; f, every fact; name, the game's name in the title */
-    private static void show(Activity a, String id, String name, Feedback.Kind k, int rating, Map<String, String> f, java.io.File log) {
-        String missed = withLog(k) ? Feedback.missingFiles(log) : null;   // 3DECKER-NX: the game's own files it did not find (Mortal Kombat 1, report #3126)
-        if (missed != null) f.put(Feedback.MISSING, missed);
-        if (withLog(k)) f.putAll(Feedback.fromLog(log));   // 3DECKER-NX: the last, as the first ones to go from a link that is too long
-        if (triedFirst(a, id, name, k, f, () -> questions(a, id, name, k, rating, f, log))) return;
-        questions(a, id, name, k, rating, f, log);
-    }
-
-    /**
-     * 3DECKER-NX: before a report of a crash, a wrong picture or a slow game: many of those go away with another GPU driver, so the player is asked to try at least
-     * DriversTried.ENOUGH first. Never in the way: Send it anyway goes on, and is remembered for this game. True when it asks (send: the rest of the report).
-     * Switch 1 and Switch 2 only (the other consoles' emulators keep their own driver)
-     */
-    private static boolean triedFirst(Activity a, String id, String name, Feedback.Kind k, Map<String, String> f, Runnable send) {
+    /** Driver advice in one line, for what another GPU driver often changes, until DriversTried.ENOUGH were tried; a tap opens the drivers (not over a paused game: it cannot change
+     *  there). Switch 1 and Switch 2 only (the other consoles' emulators keep their own driver) */
+    private static void driverLine(Activity a, String id, String name, Feedback.Kind k, Map<String, String> f, dev.peanuts.ui.Sheet.Body box) {
         boolean s2 = id == null && "Switch 2".equals(f.get("console"));
-        if (id == null && !s2) return false;
-        String key = Prefs.gameKey("drivers_told", id != null ? id : String.valueOf(f.get("game")));
-        int tried = DriversTried.count(f.get("drivers_tried"));
-        if (!DriversTried.ask(k, tried, Prefs.of(a).getBoolean(key, false))) return false;
-        String text = t(a, "Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.");
-        if (tried > 0) text += "\n\n" + t(a, "Different drivers tried with this game: {}").replace("{}", String.valueOf(tried));
+        if (id == null && !s2) return;
+        if (!DriversTried.advise(k, DriversTried.count(f.get("drivers_tried")))) return;
         dev.peanuts.ui.DriverAdvice.Advice adv = s2 ? null : FirstSteps.advice(a, id);   // the advice comes from reports of Switch 1 games: none is named for Switch 2
-        if (adv != null && !SessionStats.triedAdvised(a, id, adv)) text += "\n\n" + t(a, "Recommended for this phone, and not tried with this game yet: {}").replace("{}", dev.peanuts.ui.Lang.pick(a, adv.en, adv.es));
-        dev.peanuts.ui.Sheet s = new dev.peanuts.ui.Sheet(a);
-        s.setTitle(t(a, "Did you try other drivers?")).setMessage(text)
-                .setNeutralButton(t(a, "Send it anyway"), (d, w) -> { Prefs.of(a).edit().putBoolean(key, true).apply(); send.run(); })
-                .setNegativeButton("Cancel", null);
-        if (!a.getClass().getSimpleName().endsWith("GameActivity"))   // over a paused game the driver cannot change
-            s.setPositiveButton(t(a, "Choose another driver"), (d, w) -> { if (s2) dev.peanuts.ui.DriverActivity.openForConsole(a, "s2"); else dev.peanuts.ui.DriverActivity.openForGame(a, id, name); });
-        s.show();
-        return true;
+        String text = adv != null && !SessionStats.triedAdvised(a, id, adv)
+                ? t(a, "Recommended for this phone, and not tried with this game yet: {}").replace("{}", dev.peanuts.ui.Lang.pick(a, adv.en, adv.es)) : t(a, "Another GPU driver may fix this.");
+        if (a.getClass().getSimpleName().endsWith("GameActivity")) { box.note(text); return; }
+        // a button, so a controller's focus shows on it
+        android.widget.Button line = Ui.button(a, text + "  ›", Ui.Kind.QUIET, v -> { if (s2) dev.peanuts.ui.DriverActivity.openForConsole(a, "s2"); else dev.peanuts.ui.DriverActivity.openForGame(a, id, name); });
+        line.setContentDescription(text);
+        line.setTextSize(13);
+        line.setSingleLine(false);
+        line.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.START);
+        box.row(line);   // its words on the sheet's edge
     }
 
-    private static void questions(Activity a, String id, String name, Feedback.Kind k, int rating, Map<String, String> f, java.io.File log) {
-        Map<String, String> answers = new LinkedHashMap<>();
-        java.util.List<ReportHints.Question> qs = ReportHints.questions(k);
-        if (qs.isEmpty()) { show(a, id, name, k, rating, f, log, answers); return; }
-        answer(a, qs.get(0), "Skip", v -> { if (v != null) answers.put(qs.get(0).key, v); show(a, id, name, k, rating, f, log, answers); });
-    }
-
-    /** One question, its answers in the app's language: then gets the English one, or null for the last button when it is Skip (Cancel: nothing happens) */
-    private static void answer(Activity a, ReportHints.Question q, String no, java.util.function.Consumer<String> then) {
-        String[] items = new String[q.answers.length];
-        for (int i = 0; i < items.length; i++) items[i] = t(a, q.answers[i]);
-        new dev.peanuts.ui.Sheet(a).setTitle(t(a, q.words)).setItems(items, (d, w) -> then.accept(q.answers[w]))
-                .setNegativeButton(no, (d, w) -> { if ("Skip".equals(no)) then.accept(null); }).show();
-    }
-
-    private static void show(Activity a, String id, String name, Feedback.Kind k, int rating, Map<String, String> f, java.io.File log, Map<String, String> answers) {
-        String base = Feedback.report(k, rating, f);
-        boolean[] low = new boolean[ReportList.REASONS.length];   // 3DECKER-NX: a game that works with 3 stars or fewer: what was wrong, to tap
+    /** Step 2: the whole report on one sheet. id: the Switch game, null for another console's; facts, every fact; name, the game's name in the title */
+    private static void show(Activity a, String id, String name, Feedback.Kind k, Back from, Map<String, String> facts, java.io.File log) {
+        Back back = from == null ? new Back() : from;
+        Map<String, String> f = new LinkedHashMap<>(facts);   // its own: Back can lead to another kind, without this one's lines
+        String missing = withLog(k) ? Feedback.missingFiles(log) : null;   // 3DECKER-NX: the game's own files it did not find (Mortal Kombat 1, report #3126)
+        if (missing != null) f.put(Feedback.MISSING, missing);
+        if (withLog(k)) f.putAll(Feedback.fromLog(log));   // 3DECKER-NX: the last, as the first ones to go from a link that is too long
+        Map<String, String> answers = back.answers;
+        int[] rating = k == Feedback.Kind.WORKS ? back.rating : new int[] {0};   // stars for a game that works only: a problem has none
+        boolean[] low = back.low;   // 3DECKER-NX: a game that works with 3 stars or fewer: what was wrong, to tap
         boolean[] noLog = {Feedback.SEND_URL.isEmpty()};   // 3DECKER-NX: the player left the log out, or there is no box to leave it out with (GitHub's form alone): nothing read from it goes
-        // 3DECKER-NX: whether the game works in another emulator (with its version and fps when it does): a lead to a fix; one report line, works_elsewhere
-        String[] other = {null};
-        android.widget.EditText otherVer = new android.widget.EditText(a), otherFps = new android.widget.EditText(a);
-        java.util.function.Supplier<String> report = () -> { String why = ReportList.reasons(low); return withElsewhere(ReportHints.with(noLog[0] ? Feedback.withoutLog(base) : base, k, answers)
-                + (why.isEmpty() ? "" : "\nlow_reasons: " + why), other[0], otherVer.getText().toString(), otherFps.getText().toString()); };
-        String title = Feedback.title(k, name, f.get("gpu"), f.get("driver"), rating);
+        java.util.function.Supplier<String> report = () -> {
+            String base = Feedback.report(k, rating[0], f), why = rating[0] > 0 && rating[0] <= ReportList.LOW ? ReportList.reasons(low) : "";
+            return ReportHints.with(noLog[0] ? Feedback.withoutLog(base) : base, k, answers) + (why.isEmpty() ? "" : "\nlow_reasons: " + why);
+        };
+        java.util.function.Supplier<String> title = () -> Feedback.title(k, name, f.get("gpu"), f.get("driver"), rating[0]);
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         boolean auto = !Feedback.SEND_URL.isEmpty();
-        box.text(t(a, auto ? "Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings."
-                : "GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings."));
+        if (!auto) box.text(t(a, "GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings."));
         android.widget.TextView lines = Ui.small(a, "");   // everything that goes, as it is now: the title, the lines and (logPart) the log
-        Runnable paint = () -> lines.setText(dev.peanuts.ui.Lang.exact(title + "\n\n" + report.get()));
+        Runnable paint = () -> lines.setText(dev.peanuts.ui.Lang.exact(title.get() + "\n\n" + report.get()));
         paint.run();
         SentLog sent = auto ? SentLog.of(log) : null;
         SentLogUi logPart = new SentLogUi(a, sent);
         newerVersion(a, k, box);
         fixesOff(a, id, k, box);
         WorksFor.hint(a, id, name, k, box);   // 3DECKER-NX: how it runs for others with this phone, before a report
-        for (ReportHints.Question q : ReportHints.questions(k)) {   // 3DECKER-NX: each can be answered or changed here too
-            String had = answers.get(q.key);
-            android.widget.Button b = Ui.button(a, t(a, had == null ? q.words : had), Ui.Kind.TONAL, null);
-            b.setOnClickListener(v -> answer(a, q, "Cancel", x -> { answers.put(q.key, x); b.setText(t(a, x)); paint.run(); }));
-            box.group(b);
+        driverLine(a, id, name, k, f, box);
+        for (ReportHints.Question q : ReportHints.questions(k)) {
+            box.group(dev.peanuts.ui.Sheet.heading(a, t(a, q.words)));
+            box.under(ReportForm.answers(a, q, answers, paint));
         }
-        if (auto && k == Feedback.Kind.WORKS && rating > 0 && rating <= ReportList.LOW) {
-            box.group(dev.peanuts.ui.Sheet.heading(a, t(a, "What could be better? (tap all that apply)")));
-            for (int i = 0; i < low.length; i++) {
+        android.app.AlertDialog[] self = {null};
+        if (k == Feedback.Kind.WORKS) {
+            java.util.List<View> why = new java.util.ArrayList<>();   // what was wrong, with few stars
+            box.group(ReportForm.stars(a, rating, () -> {
+                for (View v : why) v.setVisibility(rating[0] <= ReportList.LOW ? View.VISIBLE : View.GONE);
+                self[0].getButton(android.app.AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                paint.run();
+            }));
+            if (auto) why.add(box.group(dev.peanuts.ui.Sheet.heading(a, t(a, "What could be better? (tap all that apply)"))));
+            for (int i = 0; auto && i < low.length; i++) {
                 int n = i;
                 String word = t(a, ReportList.REASON_WORDS[i]);
-                android.widget.Button b = Ui.button(a, word, Ui.Kind.TONAL, null);
-                b.setOnClickListener(v -> { low[n] = !low[n]; b.setText(low[n] ? "✓ " + word : word); b.setContentDescription(word); b.setSelected(low[n]); paint.run(); });
-                box.under(b);
+                android.widget.Button b = Ui.button(a, "", Ui.Kind.TONAL, null);
+                ReportForm.picked(b, word, low[i]);
+                b.setOnClickListener(dev.peanuts.ui.Feel.button(v -> { low[n] = !low[n]; ReportForm.picked(b, word, low[n]); paint.run(); }));
+                why.add(box.under(b));
             }
+            for (View v : why) v.setVisibility(rating[0] > 0 && rating[0] <= ReportList.LOW ? View.VISIBLE : View.GONE);
         }
+        String[] write = ReportHints.write(k);
         android.widget.EditText what = new android.widget.EditText(a);
-        what.setHint(t(a, "What happened? (optional)"));
-        what.setMinLines(2);
+        what.setHint(t(a, write[1]));
         what.setMaxLines(5);
         what.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        if (auto) box.group(what);
-        if (auto) box.note(t(a, "Don't write personal data (email, phone) in the description."));   // 3DECKER-NX: the description is public
+        what.setText(back.what);
+        if (auto) { box.group(dev.peanuts.ui.Sheet.heading(a, t(a, write[0]))); box.under(what); }
         // 3DECKER-NX: this phone's earlier report of the same game (ReportList: the list stays on the phone): the Worker links the two, so the developer reads them together
         int[] cont = {0};
         java.util.regex.Matcher tid = java.util.regex.Pattern.compile("\\(([0-9A-Fa-f]{16})\\)$").matcher(String.valueOf(f.get("game")));
@@ -347,36 +342,14 @@ final class FeedbackFlow {
                     }).setNegativeButton("Cancel", null).show());
             box.group(same);
         }
-        if (auto && k != Feedback.Kind.WORKS) {
-            otherVer.setHint(t(a, "Its version (for example 1.2.0)")); otherVer.setSingleLine(true); otherVer.setVisibility(View.GONE);
-            otherFps.setHint(t(a, "fps there (optional)")); otherFps.setSingleLine(true); otherFps.setVisibility(View.GONE);
-            otherFps.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-            android.widget.Button pick = Ui.button(a, t(a, "Works in another emulator?"), Ui.Kind.TONAL, null);
-            pick.setOnClickListener(v -> {
-                String[] words = ELSEWHERE.clone();
-                for (int i = 0; i < words.length; i++) words[i] = t(a, words[i]);
-                new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Does it work in another emulator?")).setItems(words, (d, w) -> {
-                    other[0] = ELSEWHERE[w];
-                    pick.setText(words[w]);
-                    int there = w == 0 ? View.VISIBLE : View.GONE;   // version and fps only for "Yes"
-                    otherVer.setVisibility(there); otherFps.setVisibility(there);
-                    paint.run();
-                }).setNegativeButton("Cancel", null).show();
-            });
-            fold(a, box, "More details (optional)", pick, otherVer, otherFps);
-            for (android.widget.EditText e : new android.widget.EditText[] {otherVer, otherFps}) e.addTextChangedListener(new android.text.TextWatcher() {
-                @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
-                @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
-                @Override public void afterTextChanged(android.text.Editable s) { paint.run(); }
-            });
-        }
         android.widget.CheckBox attach = new android.widget.CheckBox(a);
-        attach.setText(t(a, k == Feedback.Kind.BUILD ? "Attach the preparation log (its first and last lines and some from between, without file names, folders or keys): it shows where it stopped"
-                : "Attach the game's log (its first and last lines and some from between, without file names, folders or keys): it shows what went wrong"));
+        attach.setText(t(a, k == Feedback.Kind.BUILD ? "Attach the preparation log" : "Attach the game's log"));
         attach.setChecked(true);
-        attach.setOnCheckedChangeListener((v, on) -> { noLog[0] = !on; paint.run(); logPart.show(on ? sent : null); });
+        attach.setOnCheckedChangeListener((v, on) -> { back.log = on; noLog[0] = !on; paint.run(); logPart.show(on ? sent : null); });
         if (auto && log != null) {
             box.group(attach);
+            if (!back.log) attach.setChecked(false);
+            box.note(t(a, "Without your file names, folders or keys."));
             android.widget.TextView marked = Ui.small(a, "");   // 3DECKER-NX: how many times the player marked a moment in this log
             marked.setVisibility(View.GONE);
             box.under(marked);
@@ -385,29 +358,38 @@ final class FeedbackFlow {
                 if (n > 0) a.runOnUiThread(() -> { marked.setText(t(a, "Marks in this log: {}").replace("{}", String.valueOf(n))); marked.setVisibility(View.VISIBLE); });
             }, "report-marks").start();
         }
+        if (auto) box.note(t(a, "The report is public: don't write personal data."));
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
         boolean missed = f.containsKey(Feedback.MISSING), more = auto && !java.util.Collections.disjoint(f.keySet(), Feedback.FROM_LOG);
         android.widget.TextView none = Ui.small(a, (more ? t(a, FROM_LOG_NOTE) + "\n" : "") + (missed ? t(a, MISSING_NOTE) + "\n" : "")
                 + (missed || auto && f.containsKey(Feedback.LAST_FILES) ? t(a, MISSING_NONE) : t(a, "No file names, folders or accounts are in it.")));
         android.widget.TextView stutter = f.containsKey("stutter_count") ? Ui.small(a, t(a, STUTTER_NOTE)) : null;
-        if (auto) fold(a, box, "See everything that is sent", stutter != null ? new View[] {lines, stutter, none, logPart} : new View[] {lines, none, logPart}); else { box.group(lines); if (stutter != null) box.under(stutter); box.under(none); }
-        android.app.AlertDialog[] self = {null};
+        // 3DECKER-NX: what is sent, kept and for how long (PRIVACY.md, in the APK)
+        android.widget.Button privacy = narrow(Ui.button(a, t(a, "Privacy"), Ui.Kind.QUIET, v -> dev.peanuts.ui.LegalText.privacy(a)));
+        java.util.List<View> all = new java.util.ArrayList<>(java.util.Arrays.asList(lines, stutter, none));
+        all.removeIf(java.util.Objects::isNull);
         if (auto) {   // 3DECKER-NX (reports #668, #702): GitHub's form takes no log, so it is not beside Send
             android.widget.TextView needs = Ui.small(a, t(a, log != null ? "GitHub's page needs an account and does not take the log: with Send it goes." : "GitHub's page needs an account."));
-            android.widget.Button github = Ui.button(a, t(a, "Open GitHub"), Ui.Kind.QUIET, v -> { if (self[0] != null) self[0].dismiss(); openLink(a, Feedback.url(k, title, report.get())); });
-            fold(a, box, "Other ways", needs, github);
-        }
-        // 3DECKER-NX: what is sent, kept and for how long (PRIVACY.md, in the APK)
-        android.widget.Button privacy = Ui.button(a, t(a, "Privacy"), Ui.Kind.QUIET, v -> dev.peanuts.ui.LegalText.privacy(a));
-        privacy.setLayoutParams(new android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
-        box.add(privacy, dev.peanuts.ui.Sheet.NOTE);
+            android.widget.Button github = narrow(Ui.button(a, t(a, "Open GitHub"), Ui.Kind.QUIET, v -> { if (self[0] != null) self[0].dismiss(); openLink(a, Feedback.url(k, title.get(), report.get())); }));
+            all.addAll(java.util.Arrays.asList(logPart, privacy, needs, github));
+            fold(a, box, "See everything that is sent", all.toArray(new View[0]));
+        } else { all.add(privacy); for (View v : all) box.under(v); }
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
-        sh.setTitle(t(a, auto ? "Send a report" : "This is what will be sent")).setView(box);
+        sh.setTitle(t(a, k.words)).setView(box);
         if (auto) {
-            sh.setPositiveButton("Send", (d, w) -> send(a, k, title, report.get(), what.getText().toString(), attach.isChecked() ? sent : null, cont[0]));
-        } else sh.setPositiveButton("Open GitHub", (d, w) -> openLink(a, Feedback.url(k, title, report.get())));
-        self[0] = sh.setNegativeButton("Cancel", null).show();
+            sh.setPositiveButton("Send", (d, w) -> send(a, k, title.get(), report.get(), what.getText().toString(), attach.isChecked() ? sent : null, cont[0]));
+        } else sh.setPositiveButton("Open GitHub", (d, w) -> openLink(a, Feedback.url(k, title.get(), report.get())));
+        if (from == null) sh.setNegativeButton("Cancel", null);
+        else sh.setNegativeButton(t(a, "Go back"), (d, w) -> { back.what = what.getText().toString(); back.again.run(); });
+        self[0] = sh.show();
+        if (k == Feedback.Kind.WORKS && rating[0] == 0) self[0].getButton(android.app.AlertDialog.BUTTON_POSITIVE).setEnabled(false);   // until a star is picked: the tables of what works read it
+    }
+
+    /** A button as wide as its words */
+    private static android.widget.Button narrow(android.widget.Button b) {
+        b.setLayoutParams(new android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        return b;
     }
 
     /** 3DECKER-NX: parts of a sheet behind one quiet line: a tap shows them, another hides them (a part made GONE later by its own rule stays so until the next tap) */
@@ -460,19 +442,6 @@ final class FeedbackFlow {
             on[0].setEnabled(false);
         });
         box.group(on[0]);
-    }
-
-    /** 3DECKER-NX: the answers to "Does it work in another emulator?", as the report line says them (the Worker reads them: worker.js, compat.js). No app names */
-    static final String[] ELSEWHERE = {"Yes, in another emulator", "No, it does not work in another emulator either", "I did not try"};
-
-    /** The report with its works_elsewhere line ("Yes, in another emulator 1.2.0, 60 fps"), or as it was when nothing was picked; version and fps only with Yes */
-    static String withElsewhere(String report, String app, String ver, String fps) {
-        if (app == null) return report;
-        if (!app.equals(ELSEWHERE[0])) return report + "\nworks_elsewhere: " + app;
-        String v = ver == null ? "" : ver.replaceAll("[\\r\\n|]", " ").trim(), f = fps == null ? "" : fps.replaceAll("[^0-9]", "");
-        if (v.length() > 40) v = v.substring(0, 40);
-        if (f.length() > 3) f = f.substring(0, 3);
-        return report + "\nworks_elsewhere: " + app + (v.isEmpty() ? "" : " " + v) + (f.isEmpty() ? "" : ", " + f + " fps");
     }
 
     /** Send: the report to the Worker off the main thread; then a thank-you with the report's number, or Open GitHub when it could not be sent */

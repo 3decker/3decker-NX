@@ -216,7 +216,7 @@ if (Test-Path (Join-Path $root 'android\s2lib\src\main\AndroidManifest.xml')) {
 Step 'Tests'
 # 3DECKER-NX: these run here, on this PC, before every release: GitHub Actions is not used for this fork's checks (no Actions minutes)
 foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py', 'tools/release/test_added_games.py', 'tools/release/test_check_engine_notes.py', 'tools/release/test_public_pages.py', 'tools/release/test_make_patches.py', 'peanuts/tests/test_app_update.py', 'peanuts/tests/test_update_states.py', 'tools/compat/test_compat_table.py',
-               'peanuts/tests/test_i18n_tables.py', 'peanuts/tests/test_mod_zip_limits.py', 'peanuts/tests/test_mod_author_declines.py', 'peanuts/tests/test_mods_faq.py', 'peanuts/tests/test_mod_list.py', 'peanuts/tests/test_check_untranslated.py', 'tools/history/test_history.py', 'tools/parity/test_one_copy.py',
+               'peanuts/tests/test_i18n_tables.py', 'peanuts/tests/test_mod_zip_limits.py', 'peanuts/tests/test_mod_author_declines.py', 'peanuts/tests/test_mods_faq.py', 'peanuts/tests/test_mod_list.py', 'peanuts/tests/test_check_untranslated.py', 'peanuts/tests/test_check_sentences.py', 'tools/history/test_history.py', 'tools/parity/test_one_copy.py',
                'dm/tools/tests/test_android_compat_list.py', 'peanuts/tests/test_check_apk_libs.py', 'peanuts/tests/test_check_apk_names.py', 'peanuts/tests/test_core_notices.py', 'dm/tools/tests/test_android_retro_save.py', 'dm/tools/tests/test_android_retro_play.py', 'dm/tools/tests/test_android_nes_snes.py', 'dm/tools/tests/test_android_sega_ps1.py', 'dm/tools/tests/test_android_psp.py', 'dm/tools/tests/test_android_texpacks.py', 'dm/tools/tests/test_android_picture_preset.py', 'dm/tools/tests/test_android_dc.py', 'dm/tools/tests/test_android_small.py', 'dm/tools/tests/test_android_auto_backup.py',
                'dm/tools/tests/test_android_feedback.py', 'dm/tools/tests/test_android_update.py', 'dm/tools/tests/test_android_updatesaves.py') {   # the saves, what a report sends, the updater, the newer Android calls
   $res = cmd /c "`"$py`" -I $t 2>&1"
@@ -243,6 +243,11 @@ if (-not $SkipBuild) {
                     'android\segalib\sega-blastem.aar', 'android\ps1lib\ps1-swanstation.aar', 'android\psplib\psp-ppsspp.aar', 'android\dclib\dc-flycast.aar', 'android\smalllib\small-consoles.aar') {   # 3DECKER-NX: Game Boy's three (android/gbalib/build_gba.ps1), Nintendo DS's (android/ndslib/build_nds.ps1), Nintendo 64's two (android/n64lib/build_n64.ps1), NES's and Super Nintendo's (android/neslib/build_nes.ps1), Sega's (android/segalib/build_sega.ps1), PlayStation's (android/ps1lib/build_ps1.ps1), PSP's (android/psplib/build_psp.ps1), Dreamcast's (android/dclib/build_dc.ps1), the small consoles' (android/smalllib/build_small.ps1)
     if (-not (Test-Path (Join-Path $root $aar))) { Fail "$aar is missing: that engine would be left out of every APK (its README says how to make it)" }
     Ok $aar
+  }
+  foreach ($l in Get-Content (Join-Path $root 'android\app\new_consoles.tsv') -Encoding utf8) {   # 3DECKER-NX: the consoles shown one at a time: each "yes"
+    if ($l -notmatch '^\w+\tyes\t([^\t]+)\t') { continue }
+    if (-not (Test-Path (Join-Path $root $Matches[1]))) { Fail "$($Matches[1]) is missing: android/app/new_consoles.tsv shows that console (its README says how to make it)" }
+    Ok $Matches[1]
   }
   if (($Flavors -contains 'standard') -and -not (Test-Path (Join-Path $root 'android\s2lib\src\main\AndroidManifest.xml'))) {
     Fail 'android/s2lib is not generated: the standard APK would ship without Switch 2 (python android/s2lib/import_s2.py)'

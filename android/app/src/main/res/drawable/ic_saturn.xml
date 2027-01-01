@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: Sega Saturn's symbol (drawn for this app: a console seen from above, the round lid of its disc, two buttons and a cartridge slot cut out), tinted in code; its word sits beside it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:fillType="evenOdd"
+        android:pathData="M4,3.500h16a2,2 0 0 1,2 2v13a2,2 0 0 1,-2 2h-16a2,2 0 0 1,-2 -2v-13a2,2 0 0 1,2 -2zM7.500,4.800v1h9v-1zM12,6.8a5.4,5.4 0 1,0 0.001,0zM12,8a4.2,4.2 0 1,0 0.001,0zM12,11a1.2,1.2 0 1,0 0.001,0zM4,17.600v1.200h2.800v-1.200zM17.200,17.600v1.200h2.800v-1.200z" />
+</vector>

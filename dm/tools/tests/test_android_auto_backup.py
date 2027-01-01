@@ -193,7 +193,7 @@ class Where(unittest.TestCase):
         self.assertIn('return exports(c, g) ? appBackups(c, g) : backups(g);', s)
         self.assertIn('l.addAll(SaveStore.list(appBackups(a, g)))', s)
         self.assertNotIn('ACTION_', read('AutoBackup.java'))   # no picker and no permission asked
-        self.assertIn('!AutoBackup.say(this, games) && !AfterPlay.ask', read('MainActivity.java'))
+        self.assertIn('!AutoBackup.say(this, games) && !offerPlayed() && !AfterPlay.ask', read('MainActivity.java'))
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')

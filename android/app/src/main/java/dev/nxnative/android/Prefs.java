@@ -703,6 +703,9 @@ public final class Prefs {
     /** Game settings › Instanced draws (DM_VK_INSTANCE): runs of draws that repeat one mesh drawn as one instanced draw. Off by default (a GPU loss on Adreno 830 with Turnip, open) */
     static boolean instancedDraws(Context c, String titleId) { return of(c).getBoolean(gameKey("vk_instance", titleId), false); }
     static void instancedDraws(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("vk_instance", titleId), on).commit(); }
+    /** 3DECKER-NX: Game settings › Missing graphics: saved while the game runs and offered afterwards (PlayedShaders). Switch 1 games only */
+    static boolean playedShaders(Context c, String titleId) { return dev.peanuts.build.PlayedShaders.covers(titleId) && of(c).getBoolean(gameKey("played_shaders", titleId), dev.peanuts.build.PlayedShaders.DEFAULT_ON); }
+    static void playedShaders(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("played_shaders", titleId), on).commit(); }
     /** Game settings › Background pipelines (DM_VK_PSO_ASYNC): a pipeline the cache doesn't have yet is made on two background threads instead of on the frame,
      *  so a cold cache gives a short pop-in instead of a freeze (Bananza's heaviest area with an empty cache: worst frame 8.1 s → 3.7 s). On by default */
     static boolean psoAsync(Context c, String titleId) { return of(c).getBoolean(gameKey("vk_pso_async", titleId), Recommend.bool(rec(c, titleId, Recommend.PSO_ASYNC), true)); }   // PEANUTS(upstream-candidate)
