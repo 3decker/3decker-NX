@@ -2964,7 +2964,8 @@ static void lazy_release_note(uintptr_t lo, uintptr_t hi) {
 typedef struct gb_job { struct gb_job *next; segvec v; uintptr_t lo, hi; } gb_job;
 static gb_job *g_gb_head, *g_gb_tail; static pthread_mutex_t g_gbmu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_gbcv = PTHREAD_COND_INITIALIZER;
 // 3DECKER-NX: what waits for the worker has a limit (vka_pend.h vkgq_*, under g_gbmu). Until its job runs a pool still holds its GPU memory, and Mortal Kombat 11 makes and finalizes some
-// 13,700 pools of 2 MiB while it starts (27 GB in all), faster than one thread gives them back: past the limit the thread that finalizes the pool gives it back itself, as without the worker
+// 13,700 pools of 2 MiB while it starts (27 GB in all), faster than one thread gives them back: past the limit the thread that finalizes the pool gives it back itself, as without the worker. Only where the
+// option turned the worker on: a game whose profile asks for it (pool_giveback async) has no limit, as before
 static uint64_t g_gb_bytes;
 static int giveback_async(void) {
     static int v = -1;
@@ -2998,7 +2999,7 @@ static int giveback_queue(segvec *v, uintptr_t lo, uintptr_t hi) {   // 1 = queu
     if (!g_gb_ok) return 0;
     gb_job *j = malloc(sizeof *j); if (!j) return 0;
     pthread_mutex_lock(&g_gbmu);
-    if (!vkgq_take(&g_gb_bytes, hi - lo)) {   // 3DECKER-NX: the worker is behind: v stays the caller's
+    if (!vkgq_take(&g_gb_bytes, hi - lo, DM_GAME_POOL_GIVEBACK_ASYNC ? 0 : VKGQ_MAX)) {   // 3DECKER-NX: the worker is behind: v stays the caller's. No limit for a profile that asks for the worker
         pthread_mutex_unlock(&g_gbmu); free(j);
         static _Atomic int nl; if (!atomic_fetch_add(&nl, 1)) VLOG("pool give-backs: %d MiB wait for the worker thread: the next ones are given back on the game's thread until it catches up", (int)(VKGQ_MAX >> 20));
         return 0;
