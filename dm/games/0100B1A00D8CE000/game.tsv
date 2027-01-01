@@ -1,4 +1,4 @@
-# Game profile of DOOM Eternal (Switch, update 1.15 = v983040 over base 1.0)
+# Game profile of DOOM Eternal (Switch, updates 1.14 = v917504 and 1.15 = v983040 over base 1.0)
 # Format: see dm/games/README.md
 # PEANUTS: a Peanuts Native profile (Banana Native has none for this title); whole file Peanuts' own
 # id Tech 7, SDK 12.3.1, NVN, Havok, Wwise; modules main + sdk (plus registered Party.nro via nn::ro).
@@ -14,6 +14,8 @@ ipa	DoomEternal.ipa
 app_category	public.app-category.games
 
 # ---- Versions ----
+# 1.14 is not in shader_versions, so a library of 1.15 keeps its inputs; its shaders are the same 8,409 (README.md, Builds)
+build	v917504	1.14	main=b059c2c77ad834b8a0a36b43b69d4b41	sdk=2217a4a3c1f3c883278de72f8b008224
 build	v983040	1.15	main=3aaa4d3e5a1a0f88aebdb473568ed36d	sdk=2217a4a3c1f3c883278de72f8b008224
 package	v983040
 shader_versions	v983040
@@ -44,6 +46,13 @@ fpslocker	3aaa4d3e5a1a0f88aebdb473568ed36d	inverse_f32	0x78da350/0xc	1	30:0.97
 fpslocker	3aaa4d3e5a1a0f88aebdb473568ed36d	frame_scaled_f32	0x78d9f78/0xc	1	0.96:1
 fpslocker	3aaa4d3e5a1a0f88aebdb473568ed36d	frame_scaled_f32	0x78d9f00/0xc	1	0.99:1
 fpslocker	3aaa4d3e5a1a0f88aebdb473568ed36d	target_i32	0x6a12f38/0x8	1	0
+# 1.14: the same six console variables at the same addresses (README.md, Builds)
+fpslocker	b059c2c77ad834b8a0a36b43b69d4b41	constant_i32	0x78dac38/0x8	1	1:1
+fpslocker	b059c2c77ad834b8a0a36b43b69d4b41	inverse_f32	0x78da3c8/0xc	1	30:0.948
+fpslocker	b059c2c77ad834b8a0a36b43b69d4b41	inverse_f32	0x78da350/0xc	1	30:0.97
+fpslocker	b059c2c77ad834b8a0a36b43b69d4b41	frame_scaled_f32	0x78d9f78/0xc	1	0.96:1
+fpslocker	b059c2c77ad834b8a0a36b43b69d4b41	frame_scaled_f32	0x78d9f00/0xc	1	0.99:1
+fpslocker	b059c2c77ad834b8a0a36b43b69d4b41	target_i32	0x6a12f38/0x8	1	0
 # PEANUTS: the game steps by measured time (adaptive tick from the OS tick, main+0xd3a4a4, clamped to [the cap, 15 Hz]), so the audio follower counts
 # real time between frames: counted by frames, it took the game for slowed below the cap and the sound ran up to 0.4 s ahead (README.md, "Game clock")
 audio_clock	own

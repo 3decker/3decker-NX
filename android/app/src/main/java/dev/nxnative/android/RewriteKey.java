@@ -107,6 +107,24 @@ final class RewriteKey {
         return false;
     }
 
+    /** patches.tsv without the cut rows of the builds that game.tsv now names and old does not (pack_android.py patch_rows_then says why it then counts) */
+    static byte[] patchRowsThen(byte[] tsv, byte[] old, byte[] now) {
+        java.util.Set<String> added = buildIds(now);
+        added.removeAll(buildIds(old));
+        List<String> out = new ArrayList<>();
+        for (String r : new String(tsv, StandardCharsets.ISO_8859_1).split("\n", -1)) if (!r.startsWith("cut\t") || !added.contains(r.split("\t", -1)[1])) out.add(r);
+        return String.join("\n", out).getBytes(StandardCharsets.ISO_8859_1);
+    }
+
+    private static java.util.Set<String> buildIds(byte[] gameTsv) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        for (String r : lines(buildRows(gameTsv))) {
+            String[] c = r.split("\t", -1);
+            if (c[0].equals("build")) for (int i = 3; i < c.length; i++) if (c[i].indexOf('=') >= 0) out.add(c[i].substring(c[i].indexOf('=') + 1));
+        }
+        return out;
+    }
+
     private static String[] lines(byte[] rows) { return rows.length == 0 ? new String[0] : new String(rows, StandardCharsets.ISO_8859_1).split("\n"); }
 
     /**
@@ -233,13 +251,20 @@ final class RewriteKey {
         byte[] pp = tools.get(gameDir + "patches.py");
         if (pp != null) part(all, "patches.py", pp);
         byte[] pt = tools.get(gameDir + "patches.tsv");
+        List<MessageDigest> before = pt == null || packGameTsv == null ? null : copies(hs);
         if (pt != null) part(all, "patches.tsv", pt);
         byte[] gt = tools.get(gameDir + "game.tsv");
         if (gt == null) throw new IOException("the APK's tools have no " + gameDir + "game.tsv");
         String id = buildId(head.bytes());
         List<String> out = keysWith(tools, module, id, copies(hs), legacy, legacyData, sdk, gt, packGameTsv);
-        if (packGameTsv != null && rowsSince(packGameTsv, gt, module, id))
+        if (packGameTsv != null && rowsSince(packGameTsv, gt, module, id)) {
             for (String k : keysWith(tools, module, id, hs, legacy, legacyData, sdk, packGameTsv, null)) if (!out.contains(k)) out.add(k);
+            byte[] then = before == null ? null : patchRowsThen(pt, packGameTsv, gt);
+            if (then != null && !Arrays.equals(then, pt)) {   // the profile also gained the added builds' cuts
+                part(new Tee(before), "patches.tsv", then);
+                for (String k : keysWith(tools, module, id, before, legacy, legacyData, sdk, packGameTsv, null)) if (!out.contains(k)) out.add(k);
+            }
+        }
         return out;
     }
 

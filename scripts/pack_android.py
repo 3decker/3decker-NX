@@ -272,6 +272,14 @@ def rows_since(old, new, name, bid):
     return at == len(a) and bool(added) and all(r.startswith(b'build\t') for r in added) and any(r.startswith(b'build\t') and want in r.split(b'\t')[3:] for r in a)
 
 
+def patch_rows_then(tsv, old, new):
+    """3DECKER-NX: patches.tsv without the cut rows of the builds that game.tsv bytes new names and old does not: the file as it was before the game gained them, when
+    those rows are all that it gained. A module of an older build is rewritten without reading them, and the key made with the file of that time proves the rest of it"""
+    ids = lambda t: {x.partition(b'=')[2] for r in build_rows(t).split(b'\n') if r.startswith(b'build\t') for x in r.split(b'\t')[3:]}
+    added = ids(new) - ids(old)
+    return b'\n'.join(r for r in tsv.split(b'\n') if not (r.startswith(b'cut\t') and r.split(b'\t')[1] in added))
+
+
 def rewrite_key(src, g):
     """The key a module rewritten now carries (the current formula, the current rewriter files)"""
     return rewrite_keys(src, g)[0]
@@ -361,12 +369,16 @@ def rewrite_keys(src, g, pack=None):
     pg = pack / 'game.tsv' if pack is not None else None
     pb = pg.read_bytes() if pg is not None and pg.is_file() else None
     out = keys_with(src, g, variants, legacy, mod, gt, pb)
-    if pb is not None and rows_since(pb, gt, src.name, module_build_id(mod[:0x60])): out += [k for k in keys_with(src, g, variants, legacy, mod, pb, None) if k not in out]
+    if pb is not None and rows_since(pb, gt, src.name, module_build_id(mod[:0x60])):
+        pt = g.dir / 'patches.tsv'
+        now = pt.read_bytes() if pt.is_file() else None
+        then = None if now is None else patch_rows_then(now, pb, gt)
+        for t in [None] + ([then] if then != now else []): out += [k for k in keys_with(src, g, variants, legacy, mod, pb, None, t) if k not in out]
     return out
 
 
-def keys_with(src, g, variants, legacy, mod, gt, pb):
-    """rewrite_keys for one game.tsv (gt: its bytes) over the rewriter's variants; pb: the pack's copy, or None"""
+def keys_with(src, g, variants, legacy, mod, gt, pb, pt=None):
+    """rewrite_keys for one game.tsv (gt: its bytes) over the rewriter's variants; pb: the pack's copy, or None; pt: patches.tsv's bytes in place of the profile's (patch_rows_then), or None"""
     if SDK_CODE in REWRITER:
         builds = sdk_builds(src.name, module_build_id(mod[:0x60]), gt)
         data = REPO / 'dm/tools' / SDK_DATA
@@ -377,7 +389,7 @@ def keys_with(src, g, variants, legacy, mod, gt, pb):
         h = hashlib.sha256()
         for name, b in v: part(h, name, b)
         hs.append((h, old))
-    for name, b in [(src.name, mod)] + [(p.name, p.read_bytes()) for p in (g.dir / 'patches.py', g.dir / 'patches.tsv') if p.is_file()]:
+    for name, b in [(src.name, mod)] + [(p.name, p.read_bytes() if pt is None or p.name != 'patches.tsv' else pt) for p in (g.dir / 'patches.py', g.dir / 'patches.tsv') if p.is_file()]:
         for h, _ in hs: part(h, name, b)
     if SDK_CODE in REWRITER:
         for h, old in hs:
