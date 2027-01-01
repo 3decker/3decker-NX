@@ -56,6 +56,46 @@ index 96b5143..45c5001 100644
  		if (Espresso::GetPrimaryOpcode(opcode) == Espresso::PrimaryOpcode::B)
  		{
  			uint32 LI;
+diff --git a/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.cpp b/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.cpp
+index 7b91ffc..7788931 100644
+--- a/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.cpp
++++ b/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.cpp
+@@ -607,6 +607,10 @@ void PPCRecompiler_invalidateTableRange(uint32 offset, uint32 size)
+ 		return;
+ 	for (uint32 i = 0; i < size / 4; i++)
+ 	{
++		// 3DECKER-NX: a function's further ranges come from scanned branches, which data read as code can send where no code was loaded: the tables have no memory there
++		const uint32 blockIndex = (offset + i * 4) / PPC_REC_ALLOC_BLOCK_SIZE;
++		if (blockIndex >= ppcRecompiler_reservedBlockMask.size() || !ppcRecompiler_reservedBlockMask[blockIndex])
++			continue;
+ 		ppcRecompilerInstanceData->ppcRecompilerFuncTable[offset / 4 + i] = nullptr;
+ 		ppcRecompilerInstanceData->ppcRecompilerDirectJumpTable[offset / 4 + i] = PPCRecompiler_leaveRecompilerCode_unvisited;
+ 	}
+diff --git a/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGen.cpp b/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGen.cpp
+index 89e805d..67bed4f 100644
+--- a/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGen.cpp
++++ b/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGen.cpp
+@@ -3283,12 +3283,14 @@ bool PPCRecompiler_generateIntermediateCode(ppcImlGenContext_t& ppcImlGenContext
+ 	if (!PPCRecompiler_GenerateIML(ppcImlGenContext, boundaryTracker, entryAddresses))
+ 		return false;
+ 
+-	// set range
+-	// todo - support non-continuous functions for the range tracking?
+-	ppcRecRange_t recRange;
+-	recRange.ppcAddress = ppcRecFunc->ppcAddress;
+-	recRange.ppcSize = ppcRecFunc->ppcSize;
+-	ppcRecFunc->list_ranges.push_back(recRange);
++	// track ranges covered by this recompiled function
++	for (auto& range : boundaryTracker.GetRanges())
++	{
++		ppcRecRange_t recRange{};
++		recRange.ppcAddress = range.startAddress;
++		recRange.ppcSize = range.length;
++		ppcRecFunc->list_ranges.push_back(recRange);
++	}
+ 
+ 	
+ 	return true;
 diff --git a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompiler.cpp b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompiler.cpp
 index 1318874..bf18f9d 100644
 --- a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompiler.cpp
@@ -91,3 +131,29 @@ index a681418..8ee53fc 100644
  		return;
  	}
  
+diff --git a/src/Cafe/OS/libs/coreinit/coreinit_Alarm.cpp b/src/Cafe/OS/libs/coreinit/coreinit_Alarm.cpp
+index be5e9a7..3c8bfd6 100644
+--- a/src/Cafe/OS/libs/coreinit/coreinit_Alarm.cpp
++++ b/src/Cafe/OS/libs/coreinit/coreinit_Alarm.cpp
+@@ -83,7 +83,7 @@ namespace coreinit
+ 			}
+ #endif
+ 			// debug end
+-			while (true)
++			while (!g_activeAlarmList.empty())
+ 			{
+ 				auto firstAlarm = g_activeAlarmList.begin();
+ 				if (currentTick >= (*firstAlarm)->m_nextFire)
+diff --git a/src/Cafe/OS/libs/gx2/GX2_Command.cpp b/src/Cafe/OS/libs/gx2/GX2_Command.cpp
+index d12bf21..3edefac 100644
+--- a/src/Cafe/OS/libs/gx2/GX2_Command.cpp
++++ b/src/Cafe/OS/libs/gx2/GX2_Command.cpp
+@@ -291,7 +291,7 @@ namespace GX2
+ 			else
+ 			{
+ 				// current buffer is empty so we dont need to queue it
+-				if (numU32sForNextBuffer > s_commandState->commandPoolSizeInU32s)
++				if (numU32sForNextBuffer > coreCBState.bufferSizeInU32s)
+ 					GX2Command_StartNewCommandBuffer(numU32sForNextBuffer);
+ 			}
+ 		}

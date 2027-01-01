@@ -61,16 +61,23 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
 
 ## Later fixes from Cemu
 
-`cemu-0.5-fixes.patch` holds three fixes of cemu-project/Cemu (MPL-2.0), made after 0.5:
+`cemu-0.5-fixes.patch` holds six fixes of cemu-project/Cemu (MPL-2.0), made after 0.5:
 
 - `feb7c7b07` (Exzap): while a pipeline is still compiling in the background, the rest of that draw sequence is skipped instead of drawn with no pipeline.
   0.5 has one draw function for the first and the following draws, so the one line covers upstream's two.
 - `d1ca2e987` (Crementif): the recompiler's function scan no longer reads unmapped memory.
 - `5a0430b75` (Exzap): an invalid geometry copy shader is an error of that shader, not a crash. Placed by hand in the geometry function (`git apply`
   of upstream's own diff puts half of it in the pixel one).
+- `922f61793c` (Exzap): a recompiled function is tracked in every piece of code it covers, not only the piece its start lies in. Code a game wrote over in another piece kept
+  running as it was: upstream names crashes in Mario Party 10 and Wii U Party. Ported by hand: 0.5's invalidation puts back the whole range in the tables where upstream's puts
+  back the function's own entries, and a piece can lie where no code was loaded, where the tables have no memory. `PPCRecompiler_invalidateTableRange` skips those
+  (marked `3DECKER-NX`).
+- `934329f93a` (Crementif): an empty GX2 command buffer too small for the next command is replaced by a bigger one. It was compared with the whole pool's size, so the command was written past its end.
+- `f38c013b18` (Crementif): the alarm list is not read once its last alarm has fired.
 
 Not brought: `278500f55` and `aa5032cc2` (ARM64 `stfs` truncation). They need the single-precision FTZ store mode and the store optimisation pass, which 0.5
-does not have.
+does not have. `0df18ba8cc` (no free in the system heap after the scheduler ended) either: it asks a function 0.5 lacks, and here the heap's lock is free then, so the free works, unless a
+thread was stopped while it held it. Only a title that starts another one gets there; leaving a game ends the process.
 
 The AAR has these fixes only once it is built again.
 

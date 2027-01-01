@@ -1,5 +1,5 @@
 """The fixes brought one by one from the later history of the consoles' cores (android/*lib/patches/<core>-fixes.patch) hold the intended lines, and each build script applies
-them. NX_CORES_SRC (a folder with the pinned swanstation, flycast, ppsspp and melonds-src checkouts, our own patch applied and the fixes not) makes it a dry run of git
+them. NX_CORES_SRC (a folder with the pinned swanstation, flycast, ppsspp, melonds-src and dolphin checkouts, our own patch applied and the fixes not) makes it a dry run of git
 apply too, and runs the fixed functions that stand by themselves."""
 import os
 import re
@@ -130,7 +130,7 @@ class Flycast(Core, unittest.TestCase):
 
     def test_sizes_are_checked_before_the_copy(self):
         f = files(self.patch)
-        self.assertEqual(sorted(f), ['core/hw/gdrom/gdromv3.cpp', 'core/hw/pvr/ta_ctx.cpp', 'core/serialize.cpp'])
+        self.assertEqual(sorted(f), ['core/hw/arm7/arm7_rec_arm64.cpp', 'core/hw/gdrom/gdromv3.cpp', 'core/hw/mem/addrspace.cpp', 'core/hw/pvr/ta_ctx.cpp', 'core/serialize.cpp'])
         drive = f['core/hw/gdrom/gdromv3.cpp']
         self.assertEqual(lines(drive, '-'), [])
         self.assertIn('+\t\tif (size > sizeof(cache))\n+\t\t\tthrow Deserializer::Exception("Invalid GD-ROM DMA buffer size");\n \t\tdeser.deserialize(&cache[0], size);', drive)
@@ -146,6 +146,45 @@ class Flycast(Core, unittest.TestCase):
         check = added.index('if (broadcast < 0 || broadcast > 4 || cable < 0 || cable > 3 || region < 0 || region > 3)')
         self.assertTrue(added[check + 1].startswith('throw Deserializer::Exception('))
         self.assertEqual(added[check + 2:], ['config::Broadcast.get() = broadcast;', 'config::Cable.get() = cable;', 'config::Region.get() = region;'])
+
+    def test_logical_operations_keep_the_overflow_flag(self):
+        part = files(self.patch)['core/hw/arm7/arm7_rec_arm64.cpp']
+        added = lines(part, '+')
+        self.assertEqual(added[0], 'if (set_carry_bit || logical_op_set_flags)')
+        keep = added.index('Ldr(w3, arm_reg_operand(RN_PSR_FLAGS));')   # what loadFlags read, still there: storeFlags comes after the operation
+        self.assertEqual([l.split(';')[0] for l in added[keep + 1:keep + 3]], ['Ubfx(w3, w3, 28, 1)', 'Bfi(x0, x3, 28, 1)'])
+        self.assertIn('if (set_carry_bit)', added)   # the carry only where there is one to put in
+        self.assertEqual(sum(l == '#ifdef STRICT_MODE' for l in lines(part, '-')), 4)
+
+    def test_the_memory_table_goes_with_the_memory(self):
+        part = files(self.patch)['core/hw/mem/addrspace.cpp']
+        self.assertEqual(lines(part, '-'), [])
+        self.assertLess(part.index(' \t\telan::RAM = nullptr;'), part.index('+\t\tmemset(memInfo_ptr, 0, sizeof(memInfo_ptr));'))
+
+
+class Dolphin(unittest.TestCase):
+    patch = 'gclib/dolphin-2609b-fixes.patch'
+
+    def test_documented(self):
+        for doc in (ANDROID / 'gclib/README.md', ANDROID.parent / 'NOTICE'):
+            self.assertIn('dolphin-2609b-fixes.patch', read(doc))
+
+    def test_not_a_number_on_both_paths(self):
+        f = files(self.patch)
+        name = 'Source/Core/Core/PowerPC/JitArm64/JitArm64_FloatingPoint.cpp'
+        self.assertEqual(list(f), [name])
+        self.assertEqual(lines(f[name], '-'), [])
+        added = [l for l in lines(f[name], '+') if not l.startswith('//')]
+        self.assertEqual(added, ['m_float_emit.FCMP(EncodeRegToSingle(VB));', 'm_float_emit.MOVI(32, EncodeRegToSingle(V0), 0x80, 24);',
+                                 'm_float_emit.FCSEL(EncodeRegToSingle(VD), EncodeRegToSingle(V0), EncodeRegToSingle(VD), CC_VS);', 'const auto WB = gpr.GetScopedReg();',
+                                 'm_float_emit.FCMP(EncodeRegToDouble(VB));', 'MOVI2R(WB, 0x80000000);', 'CSEL(WA, WB, WA, CC_VS);'])
+
+    def test_applies_on_the_pinned_source(self):
+        if not SRC:
+            self.skipTest('NX_CORES_SRC not set')
+        r = subprocess.run(['git', '-C', str(Path(SRC) / 'dolphin'), 'apply', '--check', str(ANDROID / self.patch)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
 
 class Ppsspp(Core, unittest.TestCase):
     lib, script, patch, src = 'psplib', 'build_psp.ps1', 'psplib/patches/ppsspp-fixes.patch', 'ppsspp'

@@ -1,0 +1,22 @@
+What: tu: a key of their own in the cache UUID for the GPUs whose shader code changed.
+GPUs: Adreno 740 family and all A8xx.
+From: none (3decker-NX)
+Author: 3decker-NX. Licence: MIT.
+Note: TU_SHADER_KEY is the hash of the two shader patches. Every other GPU keeps its caches.
+
+diff --git a/src/freedreno/vulkan/tu_device.cc b/src/freedreno/vulkan/tu_device.cc
+--- a/src/freedreno/vulkan/tu_device.cc
++++ b/src/freedreno/vulkan/tu_device.cc
+@@ -128,6 +128,12 @@ tu_device_get_cache_uuid(struct tu_physical_device *device, void *uuid)
+       const uint64_t key = TU_SYSMEM_KEY;
+       _mesa_blake3_update(&ctx, &key, sizeof(key));
+    }
++   /* Only these GPUs compile some shaders differently in this build. */
++   if (fd_dev_gen(&device->dev_id) >= 8 ||
++       device->info->quirks.QCTDD11168486_ep_ldc_k_sync) {
++      const uint64_t key = TU_SHADER_KEY;
++      _mesa_blake3_update(&ctx, &key, sizeof(key));
++   }
+    _mesa_blake3_final(&ctx, blake3);
+ 
+    memcpy(uuid, blake3, VK_UUID_SIZE);

@@ -5502,6 +5502,23 @@
    "driver": "Turnip"
   },
   {
+   "id": "2.1.4-wiiu-codigo-cambiado",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambio en Wii U para juegos que cambian su propio código mientras corren: puede evitar cierres en Mario Party 10 y Wii U Party. No lo hemos probado en un teléfono.",
+    "pt": "Mudança no Wii U para jogos que alteram o próprio código enquanto rodam: pode evitar fechamentos em Mario Party 10 e Wii U Party. Ainda não testamos em um celular.",
+    "en": "Change on Wii U for games that change their own code while they run: it may avoid crashes in Mario Party 10 and Wii U Party. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-vibracion-bajo-el-teclado",
    "version": "2.1.4",
    "date": "-",
@@ -8747,6 +8764,23 @@
    "area": "crash"
   },
   {
+   "id": "2.1.4-gamecube-wii-numero-invalido",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambio en GameCube y Wii: convertir un número no válido da el mismo resultado que en la consola. No lo hemos probado en un teléfono.",
+    "pt": "Mudança no GameCube e Wii: converter um número inválido dá o mesmo resultado que no console. Ainda não testamos em um celular.",
+    "en": "Change on GameCube and Wii: converting an invalid number gives the same result as on the console. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-fc-26-switch-2-preparar",
    "version": "2.1.4",
    "date": "-",
@@ -8839,6 +8873,40 @@
     "en": "With an Adreno phone's own driver, some parts could take another part's colours or textures for moments. That should not happen any more. It only changes with that driver, and we have not tested it on our phones yet."
    },
    "area": "drivers"
+  },
+  {
+   "id": "2.1.4-dreamcast-sonido-calculos",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambio en Dreamcast: el procesador de sonido hace bien una cuenta que podía llevarlo por el camino equivocado. No lo hemos probado en un teléfono.",
+    "pt": "Mudança no Dreamcast: o processador de som faz direito uma conta que podia levá-lo pelo caminho errado. Ainda não testamos em um celular.",
+    "en": "Change on Dreamcast: the sound processor does right a calculation that could send it the wrong way. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.4-dreamcast-imagen-movida",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Arreglo en Dreamcast para que algunas imágenes, como ciertos vídeos o pantallas de carga, no salgan movidas ni cortadas al subir la resolución. No lo hemos probado en un teléfono.",
+    "pt": "Correção no Dreamcast para que algumas imagens, como certos vídeos ou telas de carregamento, não apareçam deslocadas nem cortadas ao aumentar a resolução. Não testamos em um celular.",
+    "en": "Fix on Dreamcast so that some pictures, such as certain videos or loading screens, are not moved or cut when the resolution is raised. Not tried on a phone."
+   },
+   "area": "consolas"
   },
   {
    "id": "2.1.4-dreamcast-estado-danado",

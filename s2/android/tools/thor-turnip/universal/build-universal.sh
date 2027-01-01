@@ -1,18 +1,29 @@
 #!/bin/bash
-# build-universal.sh <clean mesa worktree> <work dir>: a Turnip for Adreno 6xx/7xx/8xx (the default driver).
+# build-universal.sh <clean mesa worktree> <work dir> [--shader-rebuild] [--older-chips] [--patch-only]: a Turnip for Adreno 6xx/7xx/8xx (the default driver).
 # Mesa c5ef4bd (the commit StevenMXZ/Adreno-Tools-Drivers v40 "Turnip v27.0.0-R3" was built from) with that repo's device-support
 # patches (PICK.txt: branch A8xx with four files from v40 that fit this Mesa; its later A8xx context recovery and Gen8 profiles), minus the two
 # Adreno 740 UBWC patches behind its open reports (#13 second-screen white lines on the Thor Max, #6 flicker on the Retroid Pocket 6,
 # #5 a candidate): a7xx/0001-oneui-ubwc-hint and common/tu-vauzi-mutable-ubwc.
 # Runtime changes keep the existing cache ID. Only forced sysmem omits a shader
 # variant, so that mode also hashes sysmem-binning into its cache UUID.
+# --shader-rebuild: also patches/shader-rebuild (one more cycle after an FP32 MAD on A8xx), with a cache UUID of their own for the A740 family and A8xx:
+#   those phones prepare their shaders once more, every other phone keeps its caches. Without it a7xx/ldc-k-sync only reaches shaders compiled from then on.
+# --older-chips: a second driver to pick by hand, turnip-c5ef-older-chips, with patches/older-chips (A6xx, 710, 720, 722, 725, 730) and a cache ID of its own.
+# --patch-only: patch the tree, print the IDs and stop. It needs no NDK.
 # Needs ANDROID_NDK_HOME (r28), meson, ninja and bison 3 or newer on PATH. A rebuild does not reproduce the zip byte for byte: put its SHA-256 in build.gradle.
 set -euo pipefail
 MESA_COMMIT=c5ef4bdfabf2e1a76d5e41ab8e5d75ddbc121275
 API=35
-src=$1 work=$2 here=$(cd "$(dirname "$0")" && pwd)
+src=$1 work=$2 rebuild= older= patch_only=
+for o in "${@:3}"; do
+  case $o in
+    --shader-rebuild) rebuild=1;; --older-chips) older=1;; --patch-only) patch_only=1;;
+    *) echo "unknown option $o" >&2; exit 2;;
+  esac
+done
+here=$(cd "$(dirname "$0")" && pwd)
 base=$here/patches ours=$here/..
-bin=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$(uname -s | tr '[:upper:]' '[:lower:]')-x86_64/bin
+[ -n "$patch_only" ] || bin=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$(uname -s | tr '[:upper:]' '[:lower:]')-x86_64/bin
 [ "$(git -C "$src" rev-parse HEAD)" = "$MESA_COMMIT" ] || { echo "mesa tree is not at $MESA_COMMIT" >&2; exit 1; }
 [ -z "$(git -C "$src" status --porcelain)" ] || { echo "mesa tree is not clean: make a fresh worktree" >&2; exit 1; }
 mkdir -p "$work/zip"
@@ -37,13 +48,25 @@ echo "patch anon-pages"; git -C "$src" apply "$ours/anon-pages.patch"   # image 
 echo "patch spill-memory"; git -C "$src" apply "$ours/spill-memory.patch"   # the register allocator's tables in far less memory (same code out): not in the build id
 echo "patch shader-memory"; git -C "$src" apply "$ours/shader-memory.patch"   # one copy of each shader's code in place of two: not in the build id
 echo "patch compute-state"; git -C "$src" apply "$ours/compute-state.patch"   # a compute program already bound is not emitted again: not in the build id
-for p in pcache-used-only cs-trim sysmem-binning query-waits a8xx/indexed-draw; do
+for p in pcache-used-only cs-trim sysmem-binning query-waits a8xx/indexed-draw indirect-draw-id a7xx/ldc-k-sync; do
   echo "patch $p"; git -C "$src" apply "$base/$p.patch"
 done
 sysmem_key=$(shasum -a 256 "$base/sysmem-binning.patch" | cut -c1-16)
+keys="-DTU_SYSMEM_KEY=0x${sysmem_key}ULL"
 name=turnip-c5ef-universal meta=meta-universal.json   # (the driver's own name keeps the test builds' _oq: players' picks and pipeline caches are stored under it)
+if [ -n "$rebuild" ]; then
+  for p in fp32-mad-delay cache-key; do echo "patch shader-rebuild/$p"; git -C "$src" apply "$base/shader-rebuild/$p.patch"; done
+  shader_key=$(cat "$base/a7xx/ldc-k-sync.patch" "$base/shader-rebuild/fp32-mad-delay.patch" | shasum -a 256 | cut -c1-16)
+  keys="$keys -DTU_SHADER_KEY=0x${shader_key}ULL"
+fi
+if [ -n "$older" ]; then
+  name=turnip-c5ef-older-chips meta=meta-older-chips.json
+  for p in a650-long-fs a710-a720-a722 a7xx-gen1-base a7xx-gen1-descriptors a6xx-indirect-multi a6xx-prede-sync; do ap "older-chips/$p" "$base/older-chips/$p.patch"; done
+fi
 build_id=$( { echo "$MESA_COMMIT"; cat "${ids[@]}"; } | shasum -a 1 | cut -d' ' -f1)
 echo "tu-build-id $build_id"
+echo "cache keys $keys"
+[ -z "$patch_only" ] || exit 0
 
 cat > "$work/cross.ini" <<EOF
 [binaries]
@@ -64,7 +87,7 @@ EOF
 meson setup "$work/build" "$src" --cross-file="$work/cross.ini" -Dbuildtype=release -Db_lto=false -Dstrip=false -Db_ndebug=true \
   -Dplatforms=android -Dplatform-sdk-version=$API -Dandroid-stub=true -Dandroid-libbacktrace=disabled -Dgallium-drivers= -Dvulkan-drivers=freedreno \
   -Dfreedreno-kmds=kgsl -Dvulkan-beta=true -Dllvm=disabled -Dgles1=disabled -Dgles2=disabled -Dopengl=false -Dglx=disabled -Degl=disabled -Dzstd=disabled \
-  -Dexpat=disabled -Dvalgrind=disabled -Dlibunwind=disabled -Dperfetto=false -Dvideo-codecs= -Dtu-build-id="$build_id" "-Dcpp_args=-Wno-c++11-narrowing -DTU_SYSMEM_KEY=0x${sysmem_key}ULL"
+  -Dexpat=disabled -Dvalgrind=disabled -Dlibunwind=disabled -Dperfetto=false -Dvideo-codecs= -Dtu-build-id="$build_id" "-Dcpp_args=-Wno-c++11-narrowing $keys"
 ninja -C "$work/build" src/freedreno/vulkan/libvulkan_freedreno.so
 "$bin/llvm-strip" -o "$work/zip/libvulkan_freedreno.so" "$work/build/src/freedreno/vulkan/libvulkan_freedreno.so"
 cp "$here/$meta" "$work/zip/meta.json"

@@ -26,12 +26,24 @@ library and put in every APK (standard, Legacy and Mali). Home's **GC / Wii** bu
    cd dolphin
    git apply --exclude='Externals/libadrenotools/*' <this folder>/dolphin-2609b-3decker.patch
    git -C Externals/libadrenotools apply -p3 --include='src/*' <this folder>/dolphin-2609b-3decker.patch
+   git apply <this folder>/dolphin-2609b-fixes.patch
    ```
+
+   The last one is Dolphin's own later fixes: see [Later fixes from Dolphin](#later-fixes-from-dolphin).
 2. Its Android build needs what its own README says (JDK 17, Android SDK 37, NDK 30.0.15729638, CMake 3.25 or newer), with `JAVA_HOME` and `ANDROID_HOME`
    set (or `sdk.dir` in `Source/Android/local.properties`): from `Source/Android`, `gradlew :app:assembleRelease`. The native build takes every core.
 3. Copy `Source/Android/app/build/outputs/aar/app-release.aar` here as `dolphin-gc.aar`.
 
 Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its libraries to each flavor's APK when the file is there.
+
+## Later fixes from Dolphin
+
+`dolphin-2609b-fixes.patch` holds one fix Dolphin made after 2609b (GPL-2.0-or-later), whole and as it was made:
+
+- `1e9c7b403e` (dok.slade): on arm64, `fctiw` and `fctiwz` turn a value that is not a number into 0x80000000, as the console, the interpreter and the PC's recompiler do. They gave 0
+  ([bug 14136](https://bugs.dolphin-emu.org/issues/14136)).
+
+The AAR has it only once it is built again.
 
 ## What the patch changes in Dolphin
 

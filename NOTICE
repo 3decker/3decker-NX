@@ -393,14 +393,15 @@ Built-in frame generation: ZeroFG 1.3 (https://github.com/ZeroFGLabs/ZeroFG), Co
 ZeroFG contributors, Apache-2.0 OR GPL-2.0-or-later (used under GPL-2.0-or-later), in dm/peanuts/third_party/zerofg
 GameCube and Wii: Dolphin 2609b (https://github.com/dolphin-emu/dolphin), GPL-2.0-or-later, by the Dolphin
 Emulator Project, built as a library with the changes in android/gclib/dolphin-2609b-3decker.patch
+and dolphin-2609b-fixes.patch: Dolphin's own later 1e9c7b403e (dok.slade), GPL-2.0-or-later
 Wii U: Cemu's Android port 0.5 (https://github.com/SSimco/Cemu), MPL-2.0, by SSimco and the Cemu project,
 built as a library with the changes in android/wiiulib/cemu-0.5-3decker.patch
-and cemu-0.5-fixes.patch: Cemu's own later feb7c7b07 and 5a0430b75 (Exzap) and d1ca2e987 (Crementif), MPL-2.0, from https://github.com/cemu-project/Cemu
+and cemu-0.5-fixes.patch: Cemu's own later feb7c7b07, 5a0430b75 and 922f61793c (Exzap) and d1ca2e987, 934329f93a and f38c013b18 (Crementif), MPL-2.0, from https://github.com/cemu-project/Cemu
 LibretroDroid's file close fix (android/gbalib/patches/libretrodroid-vfs-close.patch): 7e3f6a728 of https://github.com/Swordfish90/LibretroDroid
 by Filippo Scognamiglio, GPL-3.0
 PlayStation: a part of SwanStation's own later acbc7159b9 (android/ps1lib/patches/swanstation-fixes.patch), by the libretro team, GPL-3.0,
 from https://github.com/libretro/swanstation
-Dreamcast: Flycast's own later 2a57c9ffd9 (Acts1631) and a5dc811814 (Joe Mattiello) (android/dclib/patches/flycast-fixes.patch), GPL-2.0-or-later,
+Dreamcast: Flycast's own later 2a57c9ffd9 (Acts1631) and a5dc811814, 5eb52090ad and d207cd9198 (Joe Mattiello) (android/dclib/patches/flycast-fixes.patch), GPL-2.0-or-later,
 from https://github.com/flyinghead/flycast
 PSP: PPSSPP's own later 961248d03c (rawb0t), 8db0e69099, 2bd2e2b0d4, 08396c46ac and b9fe18bf84 (Henrik Rydgård)
 (android/psplib/patches/ppsspp-fixes.patch), GPL-2.0-or-later, from https://github.com/hrydgard/ppsspp
@@ -630,6 +631,9 @@ The steady clock's now() (dm/host/hle_time.c h_time_SteadyClockNow) after nxnati
 Turnip, Mesa's Vulkan driver for Adreno GPUs (https://gitlab.freedesktop.org/mesa/mesa), MIT, Copyright the Mesa
 authors: 3decker-NX Legacy carries Turnip 27.0.0-R2 (StevenMXZ/Adreno-Tools-Drivers release v39, Turnip_v27.0.0-R2.zip,
 SHA-256 8d30be022582d0c03b1918c019540491d00439e14e9e5e1359fe0bb19004f781); the Switch 2 engine carries its own builds
+Later fixes of Turnip ported into the recipe of the driver the app carries (s2/android/tools/thor-turnip/universal/patches: indirect-draw-id, a7xx/ldc-k-sync,
+shader-rebuild, older-chips), from Mesa merge requests 47671 (sergeymetallic), 47044, 47178, 45752, 47005 and 47684 (Danylo Piliaiev), 47871 (Minghao YU),
+47656 (sunshineinabox) and 47662 (Artem Peshkov), MIT; each patch names its source
 Some Switch 1 engine fixes in dm/gfx/vk_android, dm/gfx/vk_android_mali and dm/gfx/nvn, and their ports to the Switch 2 engine in
 s2/dm/gfx/vk_android, and some Android app code in android/app (the Button mapping's quick face layouts in PadMap and
 PadMapUi, AYN's built-in controller and Controller style in dev/peanuts/controllers), are ported from BananaNative
