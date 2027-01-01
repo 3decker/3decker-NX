@@ -18,7 +18,7 @@ public final class ReportLinesJvmTest {
         logs.mkdir();
         File log = new File(step ? logs : dir, step ? "rewrite.log" : "game.log");
         for (String l : in) {
-            Files.write(log.toPath(), ("[nxlaunch] build x\n" + l + "\n").getBytes(StandardCharsets.UTF_8));
+            Files.write(log.toPath(), ("[nxlaunch] build x\n" + l.replace("<CR>", "\r").replace("<LF>", "\n") + "\n").getBytes(StandardCharsets.UTF_8));
             String x = Feedback.logExcerpt(log);
             System.out.println(Feedback.kind(l) + "\t" + (x + "\n").substring(x.indexOf("build x") + 7).trim().replace('\n', '|'));
         }

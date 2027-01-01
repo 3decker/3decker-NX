@@ -359,8 +359,9 @@ final class Feedback {
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
             Repeats rep = new Repeats();   // 3DECKER-NX: runs of a repeated line or block (up to 8 lines) come as their first copy and a count
             java.util.List<String> got = new java.util.ArrayList<>();
+            Lines in = new Lines(r);   // 3DECKER-NX
             for (String raw; ; ) {
-                raw = r.readLine();
+                raw = in.read();
                 if (raw != null && stays(raw)) continue;   // 3DECKER-NX: logKinds
                 if (raw == null) rep.finish(got); else rep.add(raw, got);
                 for (String l : got) {
@@ -1268,10 +1269,50 @@ final class Feedback {
     // The preparation log's line on a run that Android ended (BuildService): its description goes the same way. Older logs have it too, so it is done here and not where it is written
     private static final Pattern QUEUE_END = Pattern.compile("(queue: the last run of .*? step \\([a-z_0-9 ]+, status -?\\d+), (.*?)((?:, in the thread [^,()]*)?\\); start \\d+ of \\d+.*)$");
 
+    private static final Pattern QUEUE_CUT = Pattern.compile("queue: the last run of .*? step \\([a-z_0-9 ]+, status -?\\d+(?=, )");   // the same line in a shape QUEUE_END does not know: nothing after the status goes
+    // Prepare's lines on the packer's end (PackerEnd.text), with the same description: after it only the crashes' number, where it crashed and the line's own end
+    private static final Pattern PACKER_END = Pattern.compile("(prepare: .*?(?:the packer's process ended at .*? since \\(|last end: )[a-z_0-9 ]+, status -?\\d+), (.*)$");
+    private static final Pattern PACKER_REST = Pattern.compile("(?:^|, )\\d+ crashes in this run|; (?:thread '|SIG|signal |fault |abort message: )|\\): (?:the job is kept as paused|starting it again)$");
+
     private static String queueEnd(String l) {
-        if (!l.contains("queue: the last run of ")) return l;
-        Matcher m = QUEUE_END.matcher(l);
-        return m.find() ? l.substring(0, m.start()) + m.group(1) + saysEnd(m.group(2)) + m.group(3) : l;
+        if (l.contains("queue: the last run of ")) {
+            Matcher m = QUEUE_END.matcher(l), cut = QUEUE_CUT.matcher(l);
+            return m.find() ? l.substring(0, m.start()) + m.group(1) + saysEnd(m.group(2)) + m.group(3) : cut.find() ? l.substring(0, cut.end()) : l;
+        }
+        Matcher p = l.contains("prepare: ") ? PACKER_END.matcher(l) : null;
+        if (p == null || !p.find()) return l;
+        String said = p.group(2);
+        Matcher r = PACKER_REST.matcher(said);
+        int at = r.find() ? r.start() : said.length();
+        String rest = said.substring(at);
+        return l.substring(0, p.start()) + p.group(1) + saysEnd(said.substring(0, at)) + (rest.isEmpty() || rest.startsWith(",") || rest.startsWith(";") || rest.startsWith(")") ? "" : ", ") + rest;
+    }
+
+    /** A log's lines, with the "queue: the last run of" one whole again when Android's description in it had a line break (logs written before 2.1.8): each part got the line's own time */
+    private static final class Lines {
+        private static final Pattern WHOLE = Pattern.compile("\\); start \\d+ of \\d+"), AT = Pattern.compile("^\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\.\\d{3} ");
+        private final java.io.BufferedReader r;
+        private String next;   // read, and not given yet
+
+        Lines(java.io.BufferedReader r) { this.r = r; }
+
+        String read() throws java.io.IOException {
+            String l = next != null ? next : r.readLine();
+            next = null;
+            if (l == null || !l.contains("queue: the last run of ") || WHOLE.matcher(l).find()) return l;
+            Matcher at = AT.matcher(l);
+            String time = at.find() ? at.group() : null;
+            StringBuilder b = new StringBuilder(l);
+            while ((next = r.readLine()) != null) {
+                boolean same = time != null && next.startsWith(time);
+                if (!same && AT.matcher(next).find()) break;   // the next line of the log
+                b.append(' ').append(same ? next.substring(time.length()) : next);
+                boolean whole = WHOLE.matcher(next).find();
+                next = null;
+                if (whole) break;
+            }
+            return b.toString();
+        }
     }
 
     private static final Pattern OOM = Pattern.compile("(?<![a-z])oom(?![a-z])");   // the word alone, not in "zoom" or "room"
