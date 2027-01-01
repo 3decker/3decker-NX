@@ -879,7 +879,7 @@ static void ubo_vec(uint64_t key, int stage, uint32_t **w, size_t *nb) {
     size_t on = 0; int sites = 0; char e[200] = ""; uint32_t *o = vka_spv_ubo_vec(*w, *nb / 4, &on, &sites, e, sizeof e);
     if (!o) { if (e[0]) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("shader %016llx: uniform reads not made vec4 loads: %s", (unsigned long long)key, e); } return; }
     static _Atomic int n; int k = atomic_fetch_add(&n, 1) + 1;
-    if (k <= 4 || !(k & (k - 1))) VLOGQ(shader, "%s shader %016llx: %d uniform reads made vec4 loads (DM_VK_UBO_VEC; %d modules so far)", stage_name(stage), (unsigned long long)key, sites, k);
+    if (k <= 4 || !(k & (k - 1))) VLOG("%s shader %016llx: %d uniform reads made vec4 loads (DM_VK_UBO_VEC; %d modules so far)", stage_name(stage), (unsigned long long)key, sites, k);
     free(*w); *w = o; *nb = on * 4;
 }
 static void prep_words(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_t *nb) {
