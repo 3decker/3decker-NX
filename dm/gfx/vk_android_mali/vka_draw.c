@@ -1648,7 +1648,7 @@ static int ubo_desc(const vka_shader *sh, uint32_t binding, uint64_t addr, uint6
     if (!size || size > V.ub_range) size = size ? V.ub_range : 65536 < V.ub_range ? 65536 : V.ub_range;
     int ro_opt = vka_mali_upload_opt_on() ? 1 : 0;
     uint64_t gw_ep = 0; uint32_t iv_gen = 0, seg_gen = 0; sw_buf_ent_t *ce = NULL;
-    vkul_key lk; const int local = g_lub_on;   // 3DECKER-NX: DM_VK_MALI_LOCAL_UBO, in the place of the table below
+    vkul_key lk; int local = g_lub_on;   // 3DECKER-NX: DM_VK_MALI_LOCAL_UBO, in the place of the table below
     if (local) {
         lk = (vkul_key){addr, size, g_sw_sub, vka_tex_gw_epoch(), vka_mali_iv_gen(), atomic_load_explicit(&vka_seg_gen, memory_order_relaxed), UB.q.seq};
         const uint64_t *v = vkul_find(&g_lub, &lk, g_lub_two);
@@ -1671,7 +1671,7 @@ static int ubo_desc(const vka_shader *sh, uint32_t binding, uint64_t addr, uint6
     uint64_t run = vka_gpu_addr_run(addr, size, &b, &o);   // PEANUTS: resolve virtual pool UBOs
     if (decl && short_fix(addr, size, run, 0, 0, "a uniform buffer", &b, &o)) { *bi = (VkDescriptorBufferInfo){b, o, size}; return 1; }   // 3DECKER-NX
     uint64_t ext = UB.q.n ? ub_clamp(sh, binding, size) : size;   // 3DECKER-NX
-    if (ext < size && ub_overlaps(addr, size)) ce = NULL;   // 3DECKER-NX: bound in place for what this shader reads; another shader of the same buffer may need the shadow
+    if (ext < size && ub_overlaps(addr, size)) { ce = NULL; local = 0; }   // 3DECKER-NX: kept in neither table: bound in place for what this shader reads; another shader of the same buffer may need the shadow
     if (UB.q.n && ub_overlaps(addr, run && run < ext ? run : ext)) {   // PEANUTS
         uint64_t sz = run && run < ext ? run : ext;
         // PEANUTS: a shadow made earlier in this pass is reused while no update since touched its range and no other write was recorded (vka_ub_defer.h memo)

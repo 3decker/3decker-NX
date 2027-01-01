@@ -22,10 +22,15 @@ PRELUDE = r'''
 #include <string.h>
 #include <vulkan/vulkan_core.h>
 #include "vka_mali_save.h"
+#include "../vk_android/vka_ubround.h"
+#include "../vk_android/vka_ubext.h"
 #define CHECK(c) do { if (!(c)) { fprintf(stderr, "line %d: %s\n", __LINE__, #c); exit(2); } } while (0)
 #define VRED_ONCE(...) ((void)0)
 #define UNPLACED(k, a) ((void)0)
 #define M6E_SRC_UBO 0
+static int extent;   // DM_VK_UB_EXTENT; every other switch at its default
+#define VKA_ENV(n, d) (!strcmp(n, "DM_VK_UB_EXTENT") ? extent : (d))
+typedef struct { vkue_tab ubext; int inst_bind; } vka_shader;
 #define VKA_DESC_MAX 64
 typedef struct { VkBuffer buf; VkDeviceSize off; uint8_t *ptr; } vka_span;
 static struct { uint64_t ub_range, ub_align; int null_desc; VkDevice dev; } V = {65536, 256, 1};
@@ -48,6 +53,7 @@ static int cpu_read(uint64_t a, void *o, size_t n) { memcpy(o, cpu + a, n); retu
 #include "vka_ub_defer.h"
 static struct { vka_span m_span[VKA_UBM_N]; vka_ub_q q; } UB;
 static int ub_overlaps(uint64_t a, uint64_t n) { return vka_ub_overlaps(&UB.q, a, n); }
+static void ub_apply(uint64_t a, void *o, size_t n) { vka_ub_apply(&UB.q, a, o, n); }
 static int vka_tex_gw_read(uint64_t a, uint64_t n, void *o) { memcpy(o, gpu + a, n); vka_ub_apply(&UB.q, a, o, n); return 1; }
 typedef struct { uint64_t addr, size, sub, gw_ep; uint32_t iv_gen, seg_gen, ub_seq; uint8_t storage, valid; VkDescriptorBufferInfo bi; } sw_buf_ent_t;
 static sw_buf_ent_t g_sw_buf[256]; static uint64_t g_sw_sub = 1, g_sw_hit, g_sw_miss; static int g_sw_cache_on = 1, g_sw_hash;
@@ -75,7 +81,7 @@ static struct { void (*vkUpdateDescriptorSets)(VkDevice, uint32_t, const VkWrite
 '''
 MAIN = r'''
 static const uint8_t *seen(uint64_t a, uint64_t n) {   // the bytes a draw binding the range reads
-    VkDescriptorBufferInfo bi; CHECK(ubo_desc(a, n, &bi) && bi.range == n);
+    VkDescriptorBufferInfo bi; CHECK(ubo_desc(NULL, 0, a, n, &bi) && bi.range == n);
     if (bi.buffer == (VkBuffer)2) return scr + bi.offset;
     CHECK(bi.buffer == (VkBuffer)(uintptr_t)(1 + 2 * g_move) && bi.offset == a); return gpu + a;
 }
@@ -95,6 +101,12 @@ int main(int argc, char **argv) {
     { int ch; CHECK(vka_ub_defer(&UB.q, A + 32, 16, up, &ch)); } { const uint8_t *p = seen(A, 256); CHECK(p[31] == 2 && p[32] == 9 && p[47] == 9 && p[48] == 2); }
     CHECK(copies == c + 1);
     memcpy(gpu + A + 32, up, 16); memcpy(cpu + A + 32, up, 16); vka_ub_reset(&UB.q); g_ep++; CHECK(seen(A, 256)[32] == 9);
+    // DM_VK_UB_EXTENT: a shader that reads 256 of the buffer's 512 bytes has it in place while an update waits over the rest; the next shader reads all of it and needs the update
+    vka_shader sh = {.ubext = {.b = {3}, .bytes = {256}, .n = 1}}; VkDescriptorBufferInfo bi; extent = 1; g_sw_sub++; g_ep++;
+    { int ch; memset(up, 8, 16); CHECK(vka_ub_defer(&UB.q, B + 300, 16, up, &ch)); }
+    CHECK(ubo_desc(&sh, 3, B, 512, &bi) && bi.buffer != (VkBuffer)2 && bi.offset == B);
+    { const uint8_t *p = seen(B, 512); CHECK(p[299] == 1 && p[300] == 8 && p[315] == 8 && p[316] == 1); }
+    CHECK(ubo_desc(&sh, 3, B, 512, &bi) && bi.buffer != (VkBuffer)2 && bi.offset == B); extent = 0;
     vka_ub_free(&UB.q);
     // sets
     vka_layout l = {0, (VkPipelineLayout)1, (VkDescriptorSetLayout)1}, l2 = {0, (VkPipelineLayout)2, (VkDescriptorSetLayout)2};
@@ -117,7 +129,7 @@ int main(int argc, char **argv) {
 
 
 def function(src, name):
-    m = re.search(r'^static int ' + name + r'\([^;{]*\) \{.*\n', src, re.M)
+    m = re.search(r'^static (?:int|uint64_t) ' + name + r'\([^;{]*\) \{.*\n', src, re.M)
     return src[m.start():src.index('\n}\n', m.start()) + 3]
 
 
@@ -125,7 +137,7 @@ class MaliSave(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler')
     def test_the_draws_read_the_same_off_and_on(self):
         src = (MALI / 'vka_draw.c').read_text(encoding='utf-8')
-        code = ''.join(function(src, f) for f in ('ubo_desc', 'set_words', 'sets_push'))
+        code = ''.join(function(src, f) for f in ('ub_grow', 'ub_clamp', 'ubo_desc', 'set_words', 'sets_push'))
         with tempfile.TemporaryDirectory() as d:
             c, exe = Path(d, 't.c'), Path(d, 't')
             c.write_text(PRELUDE + code + MAIN, encoding='utf-8')
