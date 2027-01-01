@@ -6,6 +6,7 @@
 
 void front_touch_mode(int in_hand) { (void)in_hand; }
 unsigned dm_touch_hand_reads(void) { return 0; }
+int dm_steps_cap30(void) { return 0; }   // hle_fpslock.c
 void dm_audio_suspend(int on) { (void)on; }
 void guest_clock_freeze_for(int reason, int on) { (void)reason; (void)on; }
 void dm_gfx_suspend(int on) { (void)on; }
@@ -93,6 +94,7 @@ static void run(int op) {
     r[0] = h; assert(svc_thread(0x16, r) && !r[0]);
     alarm(0);
 }
+extern pthread_key_t g_key18;   // t_condvar_stub.c, as loader.c in the host
 int main(int argc, char **argv) {
     unsetenv("DM_OE_SCRIPT");
     unsetenv("DM_NET_NATIVE_WAIT");

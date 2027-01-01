@@ -18,7 +18,9 @@
 #define die(...) do { printf("die: "); printf(__VA_ARGS__); printf("\n"); exit(1); } while (0)
 #define CB(c) ((cmd_t *)(c))
 #define NVN(name, ret, ...) static ret h_##name(__VA_ARGS__)
+#define NVN_NOPROTO NVN
 #define OP_RESERVE 16
+static _Atomic int g_control_records;   // DM_NVN_CONTROL_RECORDS: off
 typedef struct { const char *name; uint8_t *base; } module_t;
 static module_t *module_of(void *p) { (void)p; return NULL; }
 static int cmd_cb_fault(void *a, int w, void *u) { (void)a; (void)w; (void)u; return 0; }

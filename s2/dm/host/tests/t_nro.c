@@ -84,9 +84,9 @@ int main(void) {
     assert(g_mod[1].pristine && g_mod[2].pristine);
     uint64_t second = (uint64_t)&images[2].value, first = (uint64_t)&images[1].value;
     uintptr_t at = 1;   // LookupModuleSymbol by base: that module's own definition, whichever was loaded first
-    assert(h_ro_LookupModuleSymbolAtBase(&at, (uintptr_t)&images[1] + 1, "shared") == 0xa16 && h_ro_LookupModuleSymbolAtBase(&at, (uintptr_t)&images[1], "absent") == 0xa16 && at == 1);
-    assert(h_ro_LookupModuleSymbolAtBase(&at, (uintptr_t)&images[1], "shared") == 0 && at == first);
-    assert(h_ro_LookupModuleSymbolAtBase(&at, (uintptr_t)&images[2], "shared") == 0 && at == second);
+    assert(h_ro_LookupAtBase(&at, (uintptr_t)&images[1] + 1, "shared") == 0xa16 && h_ro_LookupAtBase(&at, (uintptr_t)&images[1], "absent") == 0xa16 && at == 1);
+    assert(h_ro_LookupAtBase(&at, (uintptr_t)&images[1], "shared") == 0 && at == first);
+    assert(h_ro_LookupAtBase(&at, (uintptr_t)&images[2], "shared") == 0 && at == second);
     assert((uint64_t)guest_sym("shared") == second);
     assert(images[0].slots[0] == second + 8 && images[1].slots[0] == second + 8);
     assert(images[0].slots[1] == first && images[2].slots[1] == first);
@@ -131,7 +131,7 @@ int main(void) {
     assert(handles[1].module == &g_mod[last] && &g_mod[1] == first_slot);
     assert(nro_find(g_mod[last].sha256) == &g_mod[last]);
     assert((uint64_t)guest_sym("shared") == second && images[0].slots[0] == second + 8);
-    uintptr_t at = 0, base = 0; size_t span = 0;
+    uintptr_t base = 0; size_t span = 0; at = 0;
     assert(h_ro_LookupNext(&at, "shared") == 0 && at == second && h_ro_LookupNext(&at, "none") == RO_SYMBOL_NOT_FOUND);
     assert(h_ro_LookupAtBase(&at, (uintptr_t)g_mod[last].base, "shared") == 0 && at == second && h_ro_LookupAtBase(&at, (uintptr_t)g_mod[last].base + 8, "shared") == RO_SYMBOL_NOT_FOUND);
     assert(h_ro_ModuleRange(&base, &span, second) && base == (uintptr_t)g_mod[last].base && span == g_mod[last].size && !h_ro_ModuleRange(&base, &span, 16));
