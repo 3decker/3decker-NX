@@ -54,7 +54,7 @@ VkBufferView vka_tbuf_view(int id, int writes) {
     if (vka_gpu_addr_run(t.addr, range, &buf, &off) < range) { not_placed(&t, "texel buffer"); return VK_NULL_HANDLE; }   // PEANUTS: resolve virtual pool texel buffers
     if (!writes)
         vka_tex_gw_sync_cpu_to_gpu_src(t.addr, range, 1, M6E_SRC_TBUF);
-    VkDeviceSize al = V.props.limits.minTexelBufferOffsetAlignment;
+    VkDeviceSize al = vka_tbuf_align(t.f.bpb);   // 3DECKER-NX: minTexelBufferOffsetAlignment unless DM_VK_TBUF_ALIGN=1
     if (al > 1 && off % al) {
         static _Atomic int k; if (atomic_fetch_add(&k, 1) < 8)
             VRED("buffer texture ID %d at %#llx: offset %#llx in its segment is not a multiple of the device's texel buffer alignment %llu: not bound", id, (unsigned long long)t.addr, (unsigned long long)off, (unsigned long long)al);

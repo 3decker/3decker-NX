@@ -1,0 +1,9 @@
+games	0100670014482000 0100670014482001 0100670014482002 0100670014482003
+kind	arreglo
+status	en prueba
+tier	todas
+reports	7491 6341 6335 6231 6201 3755
+es	La parte 3D que se quedaba negra debería verse. No hay que volver a prepararlo. Con un driver Turnip es donde más esperamos que funcione; en Mali puede que no baste. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	A parte 3D que ficava preta deve aparecer. Não é preciso preparar de novo. É com um driver Turnip que mais esperamos que funcione; em Mali pode não bastar. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	The 3D part that stayed black should now show. No need to prepare it again. We expect it to work best with a Turnip driver; on Mali it may not be enough. We have not tested it on a phone: tell us how it goes with «Report this game».
+source	dm/games/0100670014482000..3/game.tsv DM_VK_TBUF_ALIGN; dm/gfx/vk_android_mali/vka_dev.c vka_tbuf_align

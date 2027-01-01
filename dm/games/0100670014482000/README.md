@@ -5,6 +5,7 @@
 > - Only the update 1.3 (`v196608`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - It is a collection: Prepare also prepares the games it starts.
+> - Its profile turns `DM_VK_TBUF_ALIGN` on: the game's culling pass writes what is in view into texel buffers that do not start on a 64-byte boundary, and left unbound the scene is culled. Found by ddagent on Assassin's Creed II 1.3 (peanuts-native 34e0d091b, where it then played for 30 minutes on an Adreno 740). A driver that allows no such offset (Qualcomm's own, and maybe Mali's) still needs that author's second change, which is not here (#2035): use Turnip.
 
 Switch update 1.3 (`v196608`) includes four AArch64 programs. They share Nintendo SDK 11.4.3, NVN and the Ubisoft Scimitar engine. Program 0 starts the collection selector and relaunches itself with the launcher disabled for Assassin’s Creed II.
 

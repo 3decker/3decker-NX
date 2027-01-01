@@ -66,6 +66,12 @@ static int g_fault_on;   // VK_EXT_device_fault enabled (fault_report)
 static pthread_mutex_t g_init_mu = PTHREAD_MUTEX_INITIALIZER;
 
 
+// 3DECKER-NX: as the other engine's (vk_android/vka_dev.c): minTexelBufferOffsetAlignment unless DM_VK_TBUF_ALIGN=1 (live; a game's option), then Vulkan 1.3's own limits, where
+// the driver gives them. One that allows no single texel keeps its own bytes, and a storage texel buffer off them stays unbound
+#include "../vk_android/vka_tbuf_align.h"
+uint32_t vka_tbuf_align(uint32_t texel) {
+    return vka_tbuf_align_both((uint32_t)V.props.limits.minTexelBufferOffsetAlignment, V.tbuf_al[0], V.tbuf_one[0], V.tbuf_al[1], V.tbuf_one[1], texel, VKA_ENV("DM_VK_TBUF_ALIGN", 0) == 1);
+}
 uint32_t vka_mem_type(uint32_t bits, VkMemoryPropertyFlags want, VkMemoryPropertyFlags avoid) {
     for (uint32_t i = 0; i < V.memp.memoryTypeCount; i++)
         if ((bits >> i & 1) && (V.memp.memoryTypes[i].propertyFlags & want) == want && !(V.memp.memoryTypes[i].propertyFlags & avoid)) return i;
@@ -657,6 +663,9 @@ static int init_once(void) {
     V.fp16 = (dev_v12 && f12.shaderFloat16) ? 1 : 0;
     V.maint4 = (dev_v13 && f13.maintenance4) ? 1 : 0;
     V.cache_ctl = f13.pipelineCreationCacheControl;
+    // 3DECKER-NX: for vka_tbuf_align
+    V.tbuf_al[0] = (uint32_t)p13.uniformTexelBufferOffsetAlignmentBytes; V.tbuf_one[0] = p13.uniformTexelBufferOffsetSingleTexelAlignment;
+    V.tbuf_al[1] = (uint32_t)p13.storageTexelBufferOffsetAlignmentBytes; V.tbuf_one[1] = p13.storageTexelBufferOffsetSingleTexelAlignment;
     V.subgroup_req_stages = f13.subgroupSizeControl ? p13.requiredSubgroupSizeStages : 0;
     V.subgroup_size = p11.subgroupSize; V.subgroup_min = p13.minSubgroupSize ? p13.minSubgroupSize : p11.subgroupSize; V.subgroup_max = p13.maxSubgroupSize ? p13.maxSubgroupSize : p11.subgroupSize;
     if (!vk.vkCmdPushDescriptorSetKHR) vk.vkCmdPushDescriptorSetKHR = (PFN_vkCmdPushDescriptorSetKHR)vk.vkGetDeviceProcAddr(V.dev, "vkCmdPushDescriptorSet");   // core in 1.4

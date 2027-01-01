@@ -82,6 +82,20 @@ class TbufAlign(unittest.TestCase):
     def test_switch_off_restores_the_old_rule(self):
         self.assertEqual(self.rule(64, 64, 1, 4, on=0), 64)
 
+    def test_mali_engine_asks_the_same_rule(self):   # 3DECKER-NX
+        d = REPO / 'dm/gfx/vk_android_mali'
+        for f in ('vka_tbuf.c', 'vka_draw.c'):
+            s = (d / f).read_text(encoding='utf-8')
+            self.assertIn('al = vka_tbuf_align(', s, f)
+            self.assertNotIn('V.props.limits.minTexelBufferOffsetAlignment', s, f)
+        self.assertIn('V.tbuf_al[1] = (uint32_t)p13.storageTexelBufferOffsetAlignmentBytes', (d / 'vka_dev.c').read_text(encoding='utf-8'))
+
+    def test_ezio_collection_turns_it_on(self):   # 3DECKER-NX: its culling pass is the one the rule was found on
+        for k in range(4):
+            rows = [l.split('\t') for l in (REPO / f'dm/games/010067001448200{k}/game.tsv').read_text(encoding='utf-8').splitlines()]
+            self.assertTrue(any(r[:2] == ['option', 'DM_VK_TBUF_ALIGN'] for r in rows), k)
+            self.assertIn(['recommend', 'any', 'option.DM_VK_TBUF_ALIGN=on'], rows, k)
+
 
 if __name__ == '__main__':
     unittest.main()

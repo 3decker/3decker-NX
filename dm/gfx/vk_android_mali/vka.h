@@ -157,6 +157,7 @@ typedef struct {
     int cache_ctl;                                  // pipelineCreationCacheControl (core 1.3): a pipeline may be asked for with FAIL_ON_PIPELINE_COMPILE_REQUIRED (vka_pso.c cs_obtain's cache-only try)
     int gpl;                                        // graphics pipeline libraries with fast linking (VK_EXT_graphics_pipeline_library): a pipeline the cache lacks is linked from stage libraries at once, the optimized one made in the background (vka_pso.c)
     uint32_t max_push, max_vin_bindings, subgroup_size, subgroup_min, subgroup_max, subgroup_stages, subgroup_ops;   // subgroup_stages: VkShaderStageFlags with subgroup operations
+    uint32_t tbuf_al[2]; int tbuf_one[2];          // 3DECKER-NX: Vulkan 1.3's texel buffer offset limits, [0] uniform, [1] storage: bytes, and whether one texel suffices (vka_tbuf_align)
     uint32_t subgroup_req_stages;                   // VkShaderStageFlags a pipeline may pin the subgroup size in (requiredSubgroupSizeStages; 0 without subgroupSizeControl)
     int subgroup_quad;                              // PEANUTS: VK_SUBGROUP_FEATURE_QUAD_BIT (quad operations; in the fragment stage wherever it has subgroup operations)
     int sync2, ext_img_fmt, fp16, maint4;           // F1D: ZeroFG capability checks (Vulkan 1.3 synchronization2, shaderStorageImageExtendedFormats, shaderFloat16, maintenance4)
@@ -207,6 +208,7 @@ void vka_need_up(void);   // 3DECKER-NX: vka_init for a game that draws through 
 PFN_vkGetInstanceProcAddr vka_gipa(void);
 void vka_fb_forget_view(VkImageView v);   // M10B-2: invalidate conventional VkFramebuffers referencing a destroyed view
 struct AHardwareBuffer *vka_gl_ahb(uint64_t serial);   // PEANUTS: the AHardwareBuffer of an NVN texture made from a GL texture, acquired (the caller releases it); NULL for others (vka_gl.c)
+uint32_t vka_tbuf_align(uint32_t texel);   // 3DECKER-NX: the offset a texel buffer view of texel-byte elements must be a multiple of (vka_dev.c)
 uint32_t vka_mem_type(uint32_t bits, VkMemoryPropertyFlags want, VkMemoryPropertyFlags avoid);
 VkResult vka_submit(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, const VkSemaphore *wait, const uint64_t *wait_vals, const VkPipelineStageFlags *stages, VkSemaphore bin_signal);
 VkResult vka_submit_fence(VkCommandBuffer cb, uint64_t signal, VkFence fence, uint64_t gate);   // (vka_exec.c: an unsignalled commit's own fence; gate: the gate value it waits for, 0 = none)
