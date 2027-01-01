@@ -46,7 +46,7 @@ DM_AV1_SLOW_DAV1D	switch	`0` (Android, restart; on by default) a phone whose har
 DM_BOOTPROF	diagnostic	When set, logs boot timing: the loader's breakdown (mapping, relocation, probes), Metal library loading, pipeline creation, texture uploads and the first present
 DM_BUILD_COMMIT	path	The commit the build was made from, which the host logs at start-up; the Android launcher sets it from the commit Gradle stamped into the APK (the Apple apps read `DMCommit` from Info.plist instead)
 DM_BUNDLE_ID	switch	Overrides the iOS app's bundle ID in `build_ipa.sh` (default `org.nxnative.<title ID in lowercase>`)
-DM_CAP_HOLD	switch	`0` (read once at startup, on) while the frame rate cap or limit holds a framework of fixed steps (a profile's `fps_steps` rows: Mario Kart World) at 30 fps, its dynamic resolution moves as before; on, the 3D scene keeps its largest size there, as with `DM_SCENE_HOLD=1`, until the GPU needs over 32 ms a frame for two windows of play. A value of `DM_SCENE_HOLD` wins (`hle_oe.c` `dm_cap_hold`)
+DM_CAP_HOLD	switch	`0` (read once at startup, on) while the frame rate cap or limit holds a framework of fixed steps (a profile's `fps_steps` rows: Mario Kart World) at 30 fps, its dynamic resolution moves as before; on, the 3D scene keeps its largest size there, as with `DM_SCENE_HOLD=1`, until the GPU needs over 50 ms a frame for two windows of play. A value of `DM_SCENE_HOLD` wins (`hle_oe.c` `dm_cap_hold`)
 DM_CHEATS	path	Folder of Atmosphère cheat files: `<folder>/<build ID>.txt` or an SD-card layout (`atmosphere/contents/<title ID>/cheats/`) under it (default `<DM_ROOT>/cheats`); the Mac menu lists and toggles them; the Android launcher sets it to the game's merged folder while Game settings › Cheats is on
 DM_CHEATS_ANY_BUILD	switch	`1` loads a cheat file written for another build of the game when it is the only one (its addresses may not fit: for `cheat_anchor.py` checks)
 DM_CHEATS_DEBUG	diagnostic	Logs every memory write a cheat makes and the cheat file context the menu's "another version" rows come from
@@ -138,6 +138,7 @@ DM_FSLOG	diagnostic	`=<file>` writes one TSV line per ReadFile: seconds since bo
 DM_FSLOG_HASH	diagnostic	With `DM_FSLOG`, adds a column with the FNV-1a 64 hash of the bytes read
 DM_FSR4_DIR	path	Android private directory holding the shader and model files, DSP libraries and versioned graph caches
 DM_FSR4_NPU_UNAVAILABLE	diagnostic	Android launcher flag for an unavailable FSR accelerator. The overlay shows why Vulkan is active.
+DM_FS_MISSING	diagnostic	Set to anything (the Android app sets `0` for a start with a mod on): the log does not name the game's own files it asked for and did not get (`game files not found, the newest first:`, the last 5, when the game crashes, stops or shows an error; `hle_fs.c` `game_mount`), which a report carries. `DM_ROMFS_OVERLAY` has the same effect [3DECKER-NX]
 DM_FULLSCREEN	player	`1` (any value but `0`) starts the Mac window in fullscreen; `0` or unset, a window. The Mac settings window's Display mode
 DM_GAME	switch	Selects the game profile (a title ID under `dm/games` or `DM_GAMES_DIR`) for the Python tools and the rewriter; there is no default
 DM_GAMES_DIR	path	Profile folders outside the repository, separated by `:`, searched after `dm/games`; the NSP script points it at a provisional or derived profile

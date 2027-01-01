@@ -522,8 +522,9 @@ int main(void) {
     // The scene held at the 30 fps cap (dm_cap_hold): only there, given back when the GPU does not keep up, held anew at the next cap; the player's choice wins
     unsetenv("DM_SCENE_HOLD"); unsetenv("DM_CAP_HOLD"); g_test_cap30 = 0;
     CHECK(!dm_cap_hold(), "60 fps or no cap: the game's own"); g_test_cap30 = 1; CHECK(dm_cap_hold() && dm_cap_hold(), "30: held");
-    dm_cap_window(23); dm_cap_window(33); dm_cap_window(23); dm_cap_window(33); CHECK(dm_cap_hold(), "one slow window at a time: still held");
-    dm_cap_window(33); CHECK(!dm_cap_hold() && !dm_cap_hold(), "two in a row: given back, and it stays so"); dm_cap_window(15); CHECK(!dm_cap_hold(), "a light window does not take it again");
+    dm_cap_window(35); dm_cap_window(35); dm_cap_window(50); CHECK(dm_cap_hold(), "a hot GPU a little under 30 fps: still held");
+    dm_cap_window(23); dm_cap_window(51); dm_cap_window(23); dm_cap_window(51); CHECK(dm_cap_hold(), "one slow window at a time: still held");
+    dm_cap_window(51); CHECK(!dm_cap_hold() && !dm_cap_hold(), "two in a row: given back, and it stays so"); dm_cap_window(15); CHECK(!dm_cap_hold(), "a light window does not take it again");
     g_test_cap30 = 0; CHECK(!dm_cap_hold(), "the cap left"); g_test_cap30 = 1; CHECK(dm_cap_hold(), "30 again: held again");
     for (int k = 0; k < 4; k++) { fflush(stdout); pid_t p = fork(); int st = 0;   // (read once)
         if (!p) { g_cap_on = -1; setenv(k == 3 ? "DM_CAP_HOLD" : "DM_SCENE_HOLD", k == 1 ? "1" : k == 2 ? "auto" : "0", 1); _exit(dm_cap_hold()); }

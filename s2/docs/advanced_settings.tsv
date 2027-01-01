@@ -140,6 +140,7 @@ DM_FSLOG	developer	Diagnostics			text			both
 DM_FSLOG_HASH	developer	Diagnostics			text			both							
 DM_FSR4_DIR	internal	Graphics			text			both						set by the launcher	
 DM_FSR4_NPU_UNAVAILABLE	internal	Graphics			text			both						set by the launcher	
+DM_FS_MISSING	developer	Diagnostics			text			both							
 DM_FULLSCREEN	internal	Game			text			both						Mac or iOS only	
 DM_GAME	developer	Game			text			both							
 DM_GAMES_DIR	developer	Diagnostics			text			both							
