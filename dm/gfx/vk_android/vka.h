@@ -777,7 +777,7 @@ int vka_rp_on(void);                                 // a pass is open
 int vka_mesh_on(void);                               // VK_EXT_mesh_shader is on (and its draws are not drawn through compute)
 int vka_cpu_read(uint64_t addr, void *out, size_t n);   // guest bytes as the CPU sees them now (1 = read)
 int vka_mdi_gpu(int indexed, int prim, uint32_t n, uint32_t stride);   // 1 = this indirect-count draw can issue all n records as one native multi-draw   // PEANUTS: bounded draw ranges
-int vka_qix_args(uint64_t ind, VkBuffer *b, VkDeviceSize *o);   // 3DECKER-NX: an indirect quad draw's indexed arguments, made by the GPU (vka_quadind.inc); 0: none
+int vka_qix_args(uint64_t ind, uint64_t cnt, VkBuffer *b, VkDeviceSize *o);   // 3DECKER-NX: an indirect quad draw's indexed arguments (cnt: its multi-draw's count, or 0), made by the GPU (vka_quadind.inc); 0: none
 void vka_qix_ib(VkBuffer *b, VkDeviceSize *o, VkDeviceSize *n);   // the quad indices they are for
 int vka_mdx_args(uint64_t ind, VkBuffer *b, VkDeviceSize *o);   // an indirect mesh draw's {x, y, z} arguments: its record's {count, 1, 1} copy (vka_exec.c)
 int vka_rp_depth(uint32_t *w, uint32_t *h);   // the open pass has a depth / stencil attachment (*w, *h: its render area)
