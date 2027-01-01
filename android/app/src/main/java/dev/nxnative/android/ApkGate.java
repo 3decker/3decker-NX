@@ -15,17 +15,43 @@ public final class ApkGate {
 
     private static final String DAY = "apk_prepare_day", DAY2 = "apk_prepare_day_s2";
 
+    /** A tap that waits for the driver's answer */
+    private record Tap(Activity a, String titleId, Runnable go) {}
+    private static final java.util.List<Tap> WAITING = new java.util.ArrayList<>();   // main thread
+    private static boolean silent;   // the driver gave no answer in this run of the app: it is not asked again (a Resume that leads to an import asks twice), and nothing is said
+
     /** go at once, or after the message's Prepare anyway. titleId: the game, null for more than one */
     public static void ask(Activity a, String titleId, Runnable go) {
         GpuDriver.Info own = titleId == null ? GpuDriver.selected(a) : GpuDriver.selected(a, titleId);
-        java.util.Map<String, String> phone = Prefs.facts(a, Recommend.SYSTEM);
+        java.util.Map<String, String> phone = Prefs.factsHere(a, Recommend.SYSTEM);
         if (phones(own, phone)) own = null;
-        final GpuDriver.Info driver = own;
-        Runnable ask = () -> ask(a, driver != null, false, driverFacts(a, driver, titleId == null), go);
-        boolean known = ApkFit.startRead(phone) && ApkFit.driverNeed(BuildConfig.NX_FLAVOR, phone, GpuDriver.gpu(a)) == null;   // a system update can bring what lacked: a no is asked again
-        if (driver != null || known || !ApkFit.prepareDue(Prefs.of(a).getLong(DAY, -1), today())) ask.run();
-        else GpuCheck.run(a, ask);
+        String line = GpuDriver.lineDriver(a, titleId);   // the player's own line wins at the start
+        if ("system".equals(line)) own = null;
+        else if (line != null) { ask(a, true, false, null, go); return; }   // a driver of which nothing is known
+        boolean no = ApkFit.driverNeed(BuildConfig.NX_FLAVOR, phone, GpuDriver.gpu(a)) != null;
+        boolean known = ApkFit.startRead(phone) && !no;   // a system update can bring what lacked: a no is asked again
+        if (own != null || known || !ApkFit.prepareDue(Prefs.of(a).getLong(DAY, -1), today())) { ask(a, own != null, false, driverFacts(a, own, titleId == null), go); return; }
+        if (silent) { ask(a, false, false, null, go); return; }
+        for (Tap t : WAITING) if (t.a == a && titleId != null && titleId.equals(t.titleId)) { dev.peanuts.ui.Toasts.makeText(a, "Checking…", android.widget.Toast.LENGTH_SHORT).show(); return; }   // the same game again
+        WAITING.add(new Tap(a, titleId, go));
+        if (WAITING.size() == 1) GpuCheck.run(a, ApkGate::answered);
+        else dev.peanuts.ui.Toasts.makeText(a, "Checking…", android.widget.Toast.LENGTH_SHORT).show();
     }
+
+    /** One message for all the taps that waited, and Prepare anyway is for all of them. A page that is gone (Back, a fold, dark mode) neither asks nor prepares */
+    private static void answered(boolean ok) {
+        silent = !ok;
+        java.util.List<Tap> taps = new java.util.ArrayList<>(WAITING);
+        WAITING.clear();
+        taps.removeIf(t -> gone(t.a));
+        if (taps.isEmpty()) return;
+        Activity a = taps.get(taps.size() - 1).a;
+        boolean any = false;
+        for (Tap t : taps) any |= t.titleId == null;
+        ask(a, false, false, ok ? driverFacts(a, null, any) : null, () -> { for (Tap t : taps) if (!gone(t.a)) t.go.run(); });
+    }
+
+    private static boolean gone(Activity a) { return a.isFinishing() || a.isDestroyed(); }
 
     /** A PowerVR GPU: a driver picked there is for another GPU and cannot load, so the phone's own runs */
     private static boolean phones(GpuDriver.Info own, java.util.Map<String, String> phone) { return own != null && Readiness.maliApkFits(phone) && !dev.peanuts.ui.MaliDriver.arm(phone); }
@@ -36,10 +62,10 @@ public final class ApkGate {
     private static java.util.Map<String, String> driverFacts(Context c, GpuDriver.Info own, boolean any) {
         if (any) for (GpuDriver.Info i : GpuDriver.installed(c)) {
             if (GpuDriver.madeForOther(c, i) != null) continue;
-            java.util.Map<String, String> f = Prefs.facts(c, i.dir.getName());
+            java.util.Map<String, String> f = Prefs.factsHere(c, i.dir.getName());
             if (!f.containsKey("vk.api") || ApkFit.driverNeed(BuildConfig.NX_FLAVOR, f) == null) return null;
         }
-        return Prefs.facts(c, own == null ? Recommend.SYSTEM : own.dir.getName());
+        return Prefs.factsHere(c, own == null ? Recommend.SYSTEM : own.dir.getName());
     }
 
     /** ownDriver: the game would load a driver the player picked, not the phone's */
@@ -49,7 +75,7 @@ public final class ApkGate {
     private static void ask(Activity a, boolean ownDriver, boolean switch2, java.util.Map<String, String> facts, Runnable go) {
         String need = ApkFit.prepareNeed(BuildConfig.NX_FLAVOR, Build.VERSION.SDK_INT, mali(a), ownDriver || placed(a, switch2), switch2);
         String low = ApkFit.driverNeed(BuildConfig.NX_FLAVOR, facts, GpuDriver.gpu(a));   // the APK fits the phone, but the driver read there cannot draw
-        if (need != null && !"no-start".equals(low)) low = null;   // another APK first, unless the game does not open with that one either
+        if (need != null && !"no-start".equals(low) && !"mali-try".equals(low)) low = null;   // another APK first, unless the game does not open with that one either
         if (low != null) need = low;
         String key = switch2 ? DAY2 : DAY;
         long today = today();
@@ -59,10 +85,11 @@ public final class ApkGate {
         Runnable seen = () -> Prefs.of(a).edit().putLong(key, today).apply();
         if (!before) seen.run();   // the ones below come again until the player says Prepare anyway
         StringBuilder m = new StringBuilder(low == null ? "" : dev.peanuts.ui.Lang.format(a, ApkFit.driverWhy(BuildConfig.NX_FLAVOR, facts), ApkFit.vulkan(facts)));
-        for (String t : ApkFit.prepareText(need)) m.append(m.length() > 0 ? "\n\n" : "").append(dev.peanuts.ui.Lang.any(a, t));
+        boolean have = ApkFit.getDriver(need) && installed(a, need);
+        for (String t : have ? new String[] {ApkFit.INSTALLED} : ApkFit.prepareText(need)) m.append(m.length() > 0 ? "\n\n" : "").append(dev.peanuts.ui.Lang.any(a, t));
         android.app.AlertDialog.Builder b = new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Lang.any(a, ApkFit.prepareTitle(need))).setMessage(m.toString());
         String anyway = dev.peanuts.ui.Lang.any(a, "Prepare anyway"), back = dev.peanuts.ui.Lang.any(a, "Back");
-        if (ApkFit.getDriver(need)) b.setPositiveButton(dev.peanuts.ui.Lang.any(a, "Get the driver"), (d, w) -> dev.peanuts.ui.DriverActivity.openNeeded(a, driver))
+        if (ApkFit.getDriver(need)) b.setPositiveButton(dev.peanuts.ui.Lang.any(a, have ? "Pick a GPU driver" : "Get the driver"), (d, w) -> dev.peanuts.ui.DriverActivity.openNeeded(a, driver))
                 .setNegativeButton(anyway, (d, w) -> { seen.run(); go.run(); }).setNeutralButton(back, null);
         else if (before) b.setPositiveButton(back, null).setNegativeButton(anyway, (d, w) -> { seen.run(); go.run(); });
         else if (ApkFit.otherApk(need)) b.setPositiveButton(dev.peanuts.ui.Lang.any(a, "Open the release page"), (d, w) -> page(a))
@@ -71,9 +98,20 @@ public final class ApkGate {
         b.show();
     }
 
+    /** Whether a driver that can help is on the phone and only has to be picked: the one the notice names (PanVK), or for an Adreno any that is not for another GPU and not known to lack the same */
+    private static boolean installed(Context c, String need) {
+        dev.peanuts.ui.DriverAdvice.Advice named = dev.peanuts.ui.DriverAdvice.needed(need);
+        GpuDriver.Info now = GpuDriver.selected(c);
+        for (GpuDriver.Info i : GpuDriver.installed(c)) {
+            if (now != null && i.dir.equals(now.dir) || GpuDriver.madeForOther(c, i) != null || ApkFit.driverNeed(BuildConfig.NX_FLAVOR, Prefs.factsHere(c, i.dir.getName()), GpuDriver.gpu(c)) != null) continue;
+            if (named == null || dev.peanuts.ui.DriverAdvice.fits(named, i.name)) return true;
+        }
+        return false;
+    }
+
     private static boolean mali(Context c) {
         String gpu = GpuGl.name() != null ? GpuGl.name() : Prefs.of(c).getString(LightMode.GPU_KEY, null);
-        return gpu != null ? dev.peanuts.ui.DriverAdvice.maliApkFits(gpu) : Readiness.maliApkFits(Prefs.facts(c, Recommend.SYSTEM));
+        return gpu != null ? dev.peanuts.ui.DriverAdvice.maliApkFits(gpu) : Readiness.maliApkFits(Prefs.factsHere(c, Recommend.SYSTEM));
     }
 
     /**
@@ -81,8 +119,8 @@ public final class ApkGate {
      * for some games only, Build all and a Prepare whose game is not known yet have no driver to ask about, and those games run
      */
     private static boolean placed(Context c, boolean switch2) {
-        if (ApkFit.placedMaps(Prefs.facts(c, Recommend.SYSTEM))) return true;
-        if (!switch2) for (GpuDriver.Info i : GpuDriver.installed(c)) if (ApkFit.placedMaps(Prefs.facts(c, i.dir.getName()))) return true;
+        if (ApkFit.placedMaps(Prefs.factsHere(c, Recommend.SYSTEM))) return true;
+        if (!switch2) for (GpuDriver.Info i : GpuDriver.installed(c)) if (ApkFit.placedMaps(Prefs.factsHere(c, i.dir.getName()))) return true;
         return false;
     }
 

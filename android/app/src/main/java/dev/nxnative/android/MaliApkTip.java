@@ -21,7 +21,7 @@ final class MaliApkTip {
     static boolean offer(MainActivity a) {
         if (Prefs.of(a).getBoolean(NEVER, false) || Prefs.of(a).getInt(VERSION, 0) == BuildConfig.VERSION_CODE || !dev.peanuts.PeanutsPrefs.setupDone(a)) return false;
         String gpu = GpuGl.name();
-        if (!wanted(BuildConfig.NX_FLAVOR, gpu, Prefs.facts(a, Recommend.SYSTEM))) return false;
+        if (!wanted(BuildConfig.NX_FLAVOR, gpu, Prefs.factsHere(a, Recommend.SYSTEM))) return false;
         Prefs.of(a).edit().putInt(VERSION, BuildConfig.VERSION_CODE).apply();
         String page = UpdateCheck.SOURCES.get(0).page;
         new dev.peanuts.ui.Sheet(a)

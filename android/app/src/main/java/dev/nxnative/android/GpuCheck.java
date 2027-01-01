@@ -24,7 +24,7 @@ import android.util.Log;
 public final class GpuCheck extends Service {
     private static final String TAG = "nxnative", FACTS = "facts";
     private static final long WAIT_MS = 8000;
-    private static boolean running;   // main thread: a second tap while the driver is asked is dropped
+    private static boolean running;   // main thread
 
     private final Messenger door = new Messenger(new Handler(Looper.getMainLooper(), m -> {
         Messenger back = m.replyTo;
@@ -50,8 +50,9 @@ public final class GpuCheck extends Service {
         android.os.Process.killProcess(android.os.Process.myPid());   // the driver and the host's memory with it: the next check opens the driver again
     }
 
-    /** then runs once on the main thread: with the phone's own driver's facts kept, or without them (no answer, no process). Main thread */
-    static void run(Activity a, Runnable then) {
+    /** then runs once on the main thread: true with the phone's own driver's facts read now and kept, false without an answer (too late, no process, an error): what an earlier
+     *  check kept is then not today's. Main thread, and not while one runs (ApkGate keeps the taps) */
+    static void run(Activity a, java.util.function.Consumer<Boolean> then) {
         if (running) return;
         running = true;
         Context app = a.getApplicationContext();
@@ -63,9 +64,11 @@ public final class GpuCheck extends Service {
             ui.removeCallbacksAndMessages(null);
             try { app.unbindService(conn[0]); } catch (RuntimeException e) { /* not bound */ }
             conn[0] = null;
-            if (f != null) Prefs.rememberFacts(app, Recommend.SYSTEM, f);
-            Log.i(TAG, "GPU check before a Prepare: " + (f == null ? "no answer" : ApkFit.startRead(Readiness.facts(f)) ? "answered" : "nothing read"));
-            then.run();
+            java.util.Map<String, String> read = f == null ? null : Readiness.facts(f);
+            boolean ok = Recommend.known(read) && !read.containsKey("error") && !read.containsKey("unchecked");
+            if (ok) Prefs.rememberFacts(app, Recommend.SYSTEM, f);
+            Log.i(TAG, "GPU check before a Prepare: " + (f == null ? "no answer" : ok ? "answered" : "nothing read"));
+            then.accept(ok);
         };
         Messenger reply = new Messenger(new Handler(Looper.getMainLooper(), m -> { end.accept(m.getData().getString(FACTS)); return true; }));
         conn[0] = new ServiceConnection() {
@@ -78,7 +81,7 @@ public final class GpuCheck extends Service {
         };
         boolean bound;
         try { bound = app.bindService(new Intent(app, GpuCheck.class), conn[0], Context.BIND_AUTO_CREATE); }
-        catch (RuntimeException e) { Log.w(TAG, "GPU check: " + e); bound = false; }
+        catch (RuntimeException e) { Log.w(TAG, "GPU check before a Prepare did not start: " + e); bound = false; }
         if (!bound) { end.accept(null); return; }
         dev.peanuts.ui.Toasts.makeText(a, "Checking…", android.widget.Toast.LENGTH_SHORT).show();
         ui.postDelayed(() -> end.accept(null), WAIT_MS);

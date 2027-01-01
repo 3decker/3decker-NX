@@ -315,8 +315,9 @@ public final class Prefs {
         if (k.isEmpty()) return;
         String info = Readiness.facts(vulkan).getOrDefault("driver.info", "");
         SharedPreferences p = of(c);
-        if (!k.equals(p.getString("vk_facts@" + driverChoice, "")) || !info.equals(p.getString("vk_info@" + driverChoice, "")))
-            p.edit().putString("vk_facts@" + driverChoice, k).putString("vk_info@" + driverChoice, info).commit();
+        String build = android.os.Build.FINGERPRINT;   // 3DECKER-NX: the phone's system they were read on (factsHere); stays on the phone, in no report
+        if (!k.equals(p.getString("vk_facts@" + driverChoice, "")) || !info.equals(p.getString("vk_info@" + driverChoice, "")) || !build.equals(p.getString("vk_build@" + driverChoice, "")))
+            p.edit().putString("vk_facts@" + driverChoice, k).putString("vk_info@" + driverChoice, info).putString("vk_build@" + driverChoice, build).commit();
         // PEANUTS end
     }
     /** The phone's own driver's facts from GLES (Recommend.glFacts; GpuGl at the launcher's start), kept only while no readiness check has answered on that driver, so
@@ -326,6 +327,12 @@ public final class Prefs {
         if (!k.isEmpty() && of(c).getString("vk_facts@" + Recommend.SYSTEM, "").isEmpty()) of(c).edit().putString("vk_facts@" + Recommend.SYSTEM, k).commit();
     }
     static java.util.Map<String, String> facts(Context c, String driverChoice) { return Readiness.facts(of(c).getString("vk_facts@" + driverChoice, "")); }
+    /** 3DECKER-NX: facts() for what says that a game cannot open: none once the phone's system changed (an update can bring another driver) or when they came from another phone
+     *  (settings that were restored). Facts kept before 2.1.6 have no build beside them and do not have what those notices ask (ApkFit.startRead) */
+    static java.util.Map<String, String> factsHere(Context c, String driverChoice) {
+        String build = of(c).getString("vk_build@" + driverChoice, null);
+        return build == null || build.equals(android.os.Build.FINGERPRINT) ? facts(c, driverChoice) : Readiness.facts("");
+    }
     // PEANUTS begin: facts() with the driver's driverInfo (driver.info) when a check kept it, what KnownDrivers.find reads
     static java.util.Map<String, String> driverFacts(Context c, String driverChoice) {
         java.util.Map<String, String> f = facts(c, driverChoice);

@@ -191,7 +191,7 @@ public final class ReadinessActivity extends Activity {
         String last = lastReports(c);
         if (!last.isEmpty()) rep.append(last);
         rep.append("-- facts --\n");
-        for (Map.Entry<String, String> e : f.entrySet()) rep.append(e.getKey()).append('=').append(e.getValue()).append('\n');
+        rep.append(Readiness.told(f));
         r.report = rep.toString();
         int phoneFails = Readiness.of(phone, Readiness.Status.FAIL).size();
         int phoneWarns = Readiness.of(phone, Readiness.Status.WARNING).size();

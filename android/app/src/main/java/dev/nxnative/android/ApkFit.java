@@ -56,17 +56,18 @@ final class ApkFit {
      * whose player tried again and again. "mali-gpu": the Mali APK runs it (its engine takes Vulkan 1.1 and no placed maps); "driver": an Adreno, where another driver can
      * bring what lacks; "no-driver": no driver of the app and no other APK is known to draw there. null: it can draw, or no check has read this driver yet.
      * For a driver without a function its engine cannot start without (lacks): "panvk-57" / "panvk": an Arm GPU in the Mali APK, and the driver of the app's list that is
-     * made for it; "no-start": no driver of the list is for this GPU. gpu: its name, only to choose between drivers, null when not known
+     * made for it; "no-start": no driver of the list is for this GPU and the Mali APK's engine does not start either; "mali-try": the same, but that engine starts. gpu: its name, only to choose between drivers, null when not known
      */
     static String driverNeed(String flavor, java.util.Map<String, String> f, String gpu) {
         String api = f == null ? null : f.get("vk.api");
         if (api == null || f.containsKey("error") || f.containsKey("unchecked")) return null;
         long vendor = vendor(f);
-        if (vendor == Readiness.VENDOR_IMG && lacks("mali", f)) return "no-start";   // the Mali APK, the one made for it, does not start there either (reports 7686, 7688)
+        if (!"mali".equals(flavor) && Readiness.maliApkFits(f) && (lacks(flavor, f) || lacks("mali", f)))
+            return "no-start".equals(driverNeed("mali", f, gpu)) ? "no-start" : "mali-gpu";   // the APK made for it, unless that one does not start there either (reports 7686, 7688), as MaliApkTip
         if (lacks(flavor, f)) {
-            if (vendor == Readiness.VENDOR_ARM) return !"mali".equals(flavor) ? "mali-gpu" : gpu != null && NO_PANVK.matcher(gpu).find() ? "no-start"
-                    : gpu != null && FRISTONERR.matcher(gpu).find() ? "panvk-57" : "panvk";
-            return vendor == Readiness.VENDOR_QUALCOMM && !(gpu != null && NO_TURNIP.matcher(gpu).find()) ? "driver" : "no-start";
+            if (vendor == Readiness.VENDOR_ARM) return gpu != null && NO_PANVK.matcher(gpu).find() ? "no-start" : gpu != null && FRISTONERR.matcher(gpu).find() ? "panvk-57" : "panvk";
+            if (vendor == Readiness.VENDOR_QUALCOMM && !(gpu != null && NO_TURNIP.matcher(gpu).find())) return "driver";
+            return lacks("mali", f) || oldVulkan("mali", api) ? "no-start" : "mali-try";   // that engine asks for less: it starts there, and nobody knows how it draws
         }
         boolean mali = "mali".equals(flavor), oldVulkan = oldVulkan(flavor, api);
         if (!oldVulkan && (mali || placedMaps(f) || "1".equals(f.get("memory.fdAlias")) || !f.containsKey("memory.placedUsable"))) return null;   // placedUsable: not in facts kept before 1.9.3
@@ -121,6 +122,7 @@ final class ApkFit {
                 : "driver".equals(need) ? "Pick another driver (for example Turnip on an Adreno GPU, or PanVK on a Mali one) in Settings › GPU driver, or in the game's page › Graphics."
                 : "panvk-57".equals(need) ? "FristOneRR's PanVK driver can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it."
                 : "panvk".equals(need) ? "The PanVK for Mali driver (JimVulkan) can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it."
+                : "mali-try".equals(need) ? "The Mali APK asks less of the graphics driver, so games may open with it on this phone. They may also draw wrongly or not at all. It installs over this app: your games and saves stay."
                 : "no-start".equals(need) ? "No driver that the app can install is for this GPU, and no other APK changes that."
                 : "The drivers the app can install are not for this GPU, and no other APK is known to draw Switch games on it.";
     }
@@ -135,10 +137,13 @@ final class ApkFit {
     static boolean getDriver(String need) { return "driver".equals(need) || "panvk".equals(need) || "panvk-57".equals(need); }
 
     static String prepareTitle(String need) {
-        return "no-start".equals(need) ? "Switch games will not open on this phone" : before(need) ? "This phone needs another GPU driver for Switch games"
+        return "mali-try".equals(need) ? "Switch games will not open with this APK" : "no-start".equals(need) ? "Switch games will not open on this phone" : before(need) ? "This phone needs another GPU driver for Switch games"
                 : "driver".equals(need) ? "This GPU driver cannot draw Switch games" : "no-driver".equals(need) ? "This phone cannot draw Switch games yet"
                 : otherApk(need) ? title("mali-gpu".equals(need) ? "mali" : need) : "This phone cannot run Switch 2 games";
     }
+
+    /** In place of prepareText for getDriver's answers, when a driver that fits is installed and not picked */
+    static final String INSTALLED = "A driver that can help is already on this phone. Pick it before you prepare the game: preparing takes a long time. Not every game works with it.";
 
     static String[] prepareText(String need) {
         String go = "You can still prepare it, for another phone for example, but on this phone the game may not start.";
@@ -147,7 +152,7 @@ final class ApkFit {
                 : "panvk".equals(need) ? "The PanVK for Mali driver (JimVulkan) can bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it."
                 : "A driver made for this GPU, for example Turnip, can draw Switch games. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it."};
         if (before(need)) return new String[] {driverDo(need), "Preparing takes a long time. You can go back, or prepare it anyway, for another phone for example."};   // after driverWhy
-        if ("no-driver".equals(need)) return new String[] {driverDo(need), go};   // after driverWhy
+        if ("no-driver".equals(need) || "mali-try".equals(need)) return new String[] {driverDo(need), go};   // after driverWhy
         if ("android13".equals(need)) return new String[] {"This phone has Android 12. Switch 2 games need Android 13 or later, and no other APK changes that.", go};
         if ("snapdragon".equals(need)) return new String[] {"Switch 2 games need a Snapdragon (Adreno) GPU, and this phone has another one. No other APK changes that.", go};
         if ("mali-gpu".equals(need)) return new String[] {"The APK you have is made for Snapdragon (Adreno) GPUs. The Mali APK is the one made for this phone's GPU.", text("mali")[1], go};
