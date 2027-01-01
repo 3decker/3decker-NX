@@ -16,6 +16,7 @@ from save_root_harness import OtherVersionTests, SaveRootTests, TraceTests
 @unittest.skipUnless(shutil.which('cc') and sys.platform != 'darwin', 'no C compiler, or a Mac (renamex_np in place of the journal)')
 class SaveRoot(TraceTests, SaveRootTests, unittest.TestCase):
     HOST = Path(__file__).resolve().parents[2] / 'host'
+    ENV = {'DM_SAVE_DELTA': '1'}   # off as the app ships: WholeCopies, below
     ORDERED = ('edit',)   # one that deletes copies the save whole, and hle_fs.c syncs that
 
     def test_a_delete_the_storage_refused_is_not_committed_as_done(self): self.own('deletes')
@@ -47,7 +48,7 @@ class SaveRoot(TraceTests, SaveRootTests, unittest.TestCase):
 
 class Exchange:
     """The same on storage that exchanges two folders in one step: the save is never changed file by file there, and the version a Commit takes out is the next one's copy to write in"""
-    ENV = {'EXCHANGE': '1'}
+    ENV = {'DM_SAVE_DELTA': '1', 'EXCHANGE': '1'}
     KINDS = SaveRootTests.KINDS[:2] + (('edit2', SaveRootTests.KINDS[0][1]), ('mixed2', SaveRootTests.KINDS[1][1]), ('same2', SaveRootTests.KINDS[2][1]))
 
     def test_a_commit_copies_only_what_changed(self): self.own('spare')
@@ -78,6 +79,17 @@ class Exchange:
 class SaveRootExchange(Exchange, SaveRoot): pass
 
 
+class WholeCopies(SaveRoot):
+    """As the app ships, without DM_SAVE_DELTA: each Commit copies the whole save, as up to 2.1.4"""
+    ENV = {}
+    ORDERED = ()   # (of a whole copy, hle_fs.c syncs it)
+    test_a_commit_copies_only_what_changed = test_a_commit_syncs_only_what_it_changed = None
+
+
+@unittest.skipUnless(shutil.which('cc') and sys.platform == 'linux', 'renameat2 is Linux\'s')
+class WholeCopiesExchange(WholeCopies): ENV = {'EXCHANGE': '1'}
+
+
 OLD_HOST = os.environ.get('DM_OLD_HOST')   # the s2/dm/host folder of an earlier version (a checkout of its tag)
 
 
@@ -88,6 +100,10 @@ class OtherVersion(OtherVersionTests, SaveRoot):
 
 @unittest.skipUnless(OLD_HOST and SaveRoot.HOST.is_dir() and shutil.which('cc') and sys.platform == 'linux', 'DM_OLD_HOST names no earlier version')
 class OtherVersionExchange(Exchange, OtherVersion): pass
+
+
+@unittest.skipUnless(OLD_HOST and SaveRoot.HOST.is_dir() and shutil.which('cc') and sys.platform != 'darwin', 'DM_OLD_HOST names no earlier version')
+class OtherVersionWholeCopies(OtherVersionTests, WholeCopies): OLD = OLD_HOST
 
 
 if __name__ == '__main__':
