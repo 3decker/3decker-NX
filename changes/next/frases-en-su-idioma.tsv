@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	arreglado
+tier	todas
+es	Más de 400 frases que salían en inglés ya están en los siete idiomas: por qué se detuvo una preparación o una importación, los avisos de mods y trucos, las partidas, los skins y controles en pantalla, los amigos y las explicaciones de Ajustes.
+pt	Mais de 400 frases que apareciam em inglês agora estão nos sete idiomas: por que uma preparação ou importação parou, os avisos de mods e trapaças, os salvamentos, os skins e controles na tela, os amigos e as explicações das Configurações.
+en	More than 400 sentences that showed in English are now in the seven languages: why a preparation or an import stopped, the notices on mods and cheats, saves, skins and on-screen controls, friends, and the explanations in Settings.
+source	tools/i18n/check_sentences.py; peanuts/tests/test_check_sentences.py
