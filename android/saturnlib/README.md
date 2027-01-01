@@ -7,7 +7,7 @@ what is inside it.
 An APK has the console when its row in [new_consoles.tsv](../app/new_consoles.tsv) says `yes` (`-PnxSaturn=true` or `false` goes over it for one build) and the AAR is here, beside android/gbalib's and android/ps1lib's
 (`BuildConfig.NX_SATURN`). Each console of that list is turned on or off alone, and taking one out leaves its folder and its saves in the app's storage. Without that the AAR is not packed even when it is here, and no list of the app names the console.
 
-Status: the library builds and links. On a PC, with a console's BIOS, two games ran on the same core: Sonic R (title and character select, x86 and arm64 code) and Sonic 3D Blast (its first level, x86), with picture,
+Status: the library builds and links. On a PC two games ran on the same core: one to its character select (x86 and arm64 code), one in its first level (x86), with picture,
 buttons and sound. **Not run on a phone yet.**
 
 arm64 only, Android 10 and up, OpenGL ES 3.1 or later.
