@@ -7094,3 +7094,19 @@ Drawn smaller: more speed and less heat, with a softer picture.	Digambar lebih k
 If the game is open, close it and open it again to see it all.	Jika game sedang terbuka, tutup lalu buka lagi untuk melihat semuanya.
 You changed some of it by hand since: Off leaves that as you set it.	Sebagian sudah Anda ubah sendiri: Mati membiarkannya seperti yang Anda atur.
 This game draws with its own engine: these do nothing in it.	Game ini menggambar dengan mesinnya sendiri: ini tidak berpengaruh di dalamnya.
+Texture pack	Paket tekstur
+Add texture pack	Tambah paket tekstur
+Textures redrawn by other players, from a .zip you already have on the phone. You can turn it off whenever you want.	Tekstur yang digambar ulang oleh pemain lain, dari file .zip yang sudah ada di HP. Bisa dimatikan kapan saja.
+A large pack uses a lot of memory and the phone can get hotter. If the game closes or gets slow, turn it off. If the game is open, close it and open it again.	Paket besar memakai banyak memori dan HP bisa lebih panas. Jika game tertutup sendiri atau melambat, matikan. Jika game sedang terbuka, tutup lalu buka lagi.
+The pack could not be moved. Close the game and try again.	Paket tidak bisa dipindahkan. Tutup game lalu coba lagi.
+Delete this texture pack?	Hapus paket tekstur ini?
+The game goes back to its own textures. Your saves are not touched.	Game kembali ke teksturnya sendiri. Data simpanan Anda tidak disentuh.
+Adding the texture pack… A large one takes some minutes.	Menambahkan paket tekstur… Paket besar perlu beberapa menit.
+Texture pack added and on: {} textures, {}. Open the game again to see it.	Paket tekstur ditambahkan dan aktif: {} tekstur, {}. Buka lagi game untuk melihatnya.
+This pack is too large, or there is not enough free space for it. Nothing was added. Free up space and try again.	Paket ini terlalu besar, atau ruang kosong tidak cukup. Tidak ada yang ditambahkan. Kosongkan ruang lalu coba lagi.
+Only .zip packs can be added. Unpack this one on a computer and make a .zip of it.	Hanya paket .zip yang bisa ditambahkan. Ekstrak paket ini di komputer lalu jadikan .zip.
+This zip has no textures this console can use. Nothing was added.	Zip ini tidak berisi tekstur yang bisa dipakai konsol ini. Tidak ada yang ditambahkan.
+This zip has another compressed file inside. Unpack that one on a computer and make a .zip of its folder.	Zip ini berisi file terkompresi lain. Ekstrak file itu di komputer lalu jadikan foldernya .zip.
+This pack is for another game or region: it is for {}, and your game is {}. Nothing was added.	Paket ini untuk game atau wilayah lain: untuk {}, sedangkan game Anda {}. Tidak ada yang ditambahkan.
+Neither the game's file nor the pack says which game it is for. In the zip, put the textures in a folder named with the game's number, such as {}.	File game dan paket sama-sama tidak menyebut untuk game mana. Di dalam zip, taruh tekstur di folder bernama nomor game, misalnya {}.
+The zip could not be read: it may be damaged or half downloaded. Nothing was added.	Zip tidak bisa dibaca: mungkin rusak atau belum selesai diunduh. Tidak ada yang ditambahkan.

@@ -23,14 +23,37 @@ def read(p):
 class OnTheJvm(unittest.TestCase):
     def test_only_a_pack_counts(self):
         with tempfile.TemporaryDirectory(prefix='texpacks_') as t:
-            srcs = [NX / 'TexPacks.java', SRC / 'jvmtest' / PKG / 'TexPacksJvmTest.java']
-            c = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t] + [str(s) for s in srcs], capture_output=True, text=True)
+            srcs = [NX / 'TexPacks.java', NX / 'DcDisc.java', NX / 'DcNumber.java', NX / 'DriverStore.java', NX / 'DriverZip.java', NX / 'Streams.java', SRC / 'jvmtest' / PKG / 'TexPacksJvmTest.java']
+            c = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', t] + [str(s) for s in srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
             r = javarun.run(['java', '-cp', t, 'dev.nxnative.android.TexPacksJvmTest', str(Path(t) / 'files')], capture_output=True, text=True)
             self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
 
+    def test_a_zip_is_added_or_refused_with_a_reason(self):
+        with tempfile.TemporaryDirectory(prefix='texpackzip_') as t:
+            mods = SRC / 'main/java/dev/peanuts/mods'
+            c = javarun.run(['javac', '-encoding', 'UTF-8', '-sourcepath', str(SRC / 'main/java'), '-d', t, str(mods / 'TexPackZip.java'), str(mods / 'ModImporter.java'),
+                             str(SRC / 'jvmtest/java/dev/peanuts/mods/TexPackZipJvmTest.java')], capture_output=True, text=True)
+            self.assertEqual(c.returncode, 0, c.stderr)
+            r = javarun.run(['java', '-cp', t, 'dev.peanuts.mods.TexPackZipJvmTest', str(Path(t) / 'files')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertRegex(r.stdout, r'^ok \d+')
+
 
 class Wired(unittest.TestCase):
+    def test_on_the_games_page_and_only_for_three(self):
+        ui, page = read(NX / 'TexPackUi.java'), read(NX / 'AllGamesActivity.java')
+        self.assertIn('TexPackUi.part(this, it.other, PICK_TEX,', page)
+        self.assertIn('if (request == PICK_TEX) { TexPackUi.picked(this,', page)
+        has = ui[ui.index('static boolean has('):ui.index('private static TexPackZip.Kind kind(')]
+        self.assertEqual(re.findall(r'OtherGames\.(\w+)\.equals', has), ['PSP', 'DC', 'GC'])
+        self.assertIn('the phone can get hotter', ui)
+        self.assertNotIn('http', ui, 'the app names no place to get a pack')
+
+    def test_dolphins_switch_is_the_games_own(self):
+        ui = read(NX / 'TexPackUi.java')
+        self.assertIn('"GameSettings/" + id + ".ini"', ui)
+        self.assertNotIn('GFX.ini', ui)
     def test_the_cores_options(self):
         s = read(SRC / 'gba' / PKG / 'GbaActivity.java')
         psp = s[s.index('private Variable[] pspVariables()'):]
@@ -43,6 +66,8 @@ class Wired(unittest.TestCase):
         for x, times in (('backup_rules.xml', 1), ('data_extraction_rules.xml', 2)):   # the second: the account's backup and a move to another phone
             rules = read(SRC / 'main/res/xml' / x)
             self.assertEqual(rules.count('<exclude domain="external" path="psp/' + folder + '" />'), times, x)
+            for p in ('psp/' + folder, 'dolphin/Load/Textures'):
+                for more in ('', '.off', '.new'): self.assertEqual(rules.count(f'<exclude domain="external" path="{p}{more}" />'), times, x + ' ' + p + more)
             self.assertEqual(rules.count('<exclude domain="external" path="dc/system" />'), times, x)   # the Dreamcast's are in there
 
 

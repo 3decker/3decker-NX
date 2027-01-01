@@ -26,7 +26,7 @@ public final class ModImportHold extends Service {
     private static int holds;
     private static boolean pending, up;
 
-    static void hold(Context c) {
+    public static void hold(Context c) {
         holds++;
         if (pending || up) return;
         try {
@@ -36,7 +36,7 @@ public final class ModImportHold extends Service {
         }
     }
 
-    static void release(Context c) {
+    public static void release(Context c) {
         if (holds > 0) holds--;
         if (holds > 0 || pending || !up) return;
         up = false;

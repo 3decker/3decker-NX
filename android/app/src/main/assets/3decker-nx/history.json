@@ -5856,6 +5856,23 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.4-paquetes-de-texturas",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Paquetes de texturas en PSP, Dreamcast, GameCube y Wii: en la página del juego, Agregar paquete de texturas toma un .zip que ya tengas. Se apaga y se enciende con un toque sin borrarlo. Uno grande usa mucha memoria y puede calentar el teléfono. No lo hemos probado en un teléfono.",
+    "pt": "Pacotes de texturas no PSP, Dreamcast, GameCube e Wii: na página do jogo, Adicionar pacote de texturas usa um .zip que você já tenha. Liga e desliga com um toque, sem apagar. Um grande usa muita memória e pode esquentar o celular. Ainda não testamos em um celular.",
+    "en": "Texture packs on PSP, Dreamcast, GameCube and Wii: on the game's page, Add texture pack takes a .zip you already have. One tap turns it off and on without deleting it. A large one uses a lot of memory and can heat the phone. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-ori-constantes-repetidas",
    "version": "2.1.4",
    "date": "-",

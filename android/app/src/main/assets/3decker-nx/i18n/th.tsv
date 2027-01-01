@@ -7098,3 +7098,19 @@ Drawn smaller: more speed and less heat, with a softer picture.	วาดภา�
 If the game is open, close it and open it again to see it all.	ถ้าเกมเปิดอยู่ ให้ปิดแล้วเปิดใหม่เพื่อดูผลทั้งหมด
 You changed some of it by hand since: Off leaves that as you set it.	คุณปรับบางอย่างเองภายหลัง เมื่อปิด ค่านั้นจะยังเป็นตามที่คุณตั้งไว้
 This game draws with its own engine: these do nothing in it.	เกมนี้วาดภาพด้วยเอนจินของตัวเอง ตัวเลือกเหล่านี้จึงไม่มีผล
+Texture pack	ชุดพื้นผิว
+Add texture pack	เพิ่มชุดพื้นผิว
+Textures redrawn by other players, from a .zip you already have on the phone. You can turn it off whenever you want.	พื้นผิวที่ผู้เล่นคนอื่นวาดใหม่ จากไฟล์ .zip ที่มีอยู่ในโทรศัพท์แล้ว ปิดได้ทุกเมื่อ
+A large pack uses a lot of memory and the phone can get hotter. If the game closes or gets slow, turn it off. If the game is open, close it and open it again.	ชุดขนาดใหญ่ใช้หน่วยความจำมากและเครื่องอาจร้อนขึ้น ถ้าเกมปิดเองหรือช้าลง ให้ปิดชุดนี้ ถ้าเกมเปิดอยู่ ให้ปิดแล้วเปิดใหม่
+The pack could not be moved. Close the game and try again.	ย้ายชุดพื้นผิวไม่ได้ ปิดเกมแล้วลองใหม่
+Delete this texture pack?	ลบชุดพื้นผิวนี้ไหม
+The game goes back to its own textures. Your saves are not touched.	เกมจะกลับไปใช้พื้นผิวเดิม เซฟของคุณไม่ถูกแตะต้อง
+Adding the texture pack… A large one takes some minutes.	กำลังเพิ่มชุดพื้นผิว… ชุดใหญ่ใช้เวลาหลายนาที
+Texture pack added and on: {} textures, {}. Open the game again to see it.	เพิ่มและเปิดชุดพื้นผิวแล้ว: {} ภาพ, {} เปิดเกมใหม่เพื่อดูผล
+This pack is too large, or there is not enough free space for it. Nothing was added. Free up space and try again.	ชุดนี้ใหญ่เกินไปหรือพื้นที่ว่างไม่พอ ยังไม่ได้เพิ่มอะไร เพิ่มพื้นที่ว่างแล้วลองใหม่
+Only .zip packs can be added. Unpack this one on a computer and make a .zip of it.	เพิ่มได้เฉพาะชุดแบบ .zip แตกไฟล์นี้ในคอมพิวเตอร์แล้วทำเป็น .zip
+This zip has no textures this console can use. Nothing was added.	ไฟล์ zip นี้ไม่มีพื้นผิวที่เครื่องนี้ใช้ได้ ยังไม่ได้เพิ่มอะไร
+This zip has another compressed file inside. Unpack that one on a computer and make a .zip of its folder.	ไฟล์ zip นี้มีไฟล์บีบอัดอีกไฟล์อยู่ข้างใน แตกไฟล์นั้นในคอมพิวเตอร์แล้วทำโฟลเดอร์ของมันเป็น .zip
+This pack is for another game or region: it is for {}, and your game is {}. Nothing was added.	ชุดนี้เป็นของเกมหรือภูมิภาคอื่น: สำหรับ {} แต่เกมของคุณคือ {} ยังไม่ได้เพิ่มอะไร
+Neither the game's file nor the pack says which game it is for. In the zip, put the textures in a folder named with the game's number, such as {}.	ทั้งไฟล์เกมและชุดพื้นผิวไม่ได้บอกว่าเป็นของเกมใด ใน zip ให้ใส่พื้นผิวไว้ในโฟลเดอร์ที่ตั้งชื่อตามหมายเลขเกม เช่น {}
+The zip could not be read: it may be damaged or half downloaded. Nothing was added.	อ่านไฟล์ zip ไม่ได้ อาจเสียหายหรือดาวน์โหลดไม่ครบ ยังไม่ได้เพิ่มอะไร

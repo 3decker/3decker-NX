@@ -7098,3 +7098,19 @@ Drawn smaller: more speed and less heat, with a softer picture.	더 작게 그�
 If the game is open, close it and open it again to see it all.	게임이 열려 있다면 닫았다가 다시 열어야 모두 보여요.
 You changed some of it by hand since: Off leaves that as you set it.	이후 직접 바꾼 설정이 있어요. 꺼도 그 설정은 그대로 둬요.
 This game draws with its own engine: these do nothing in it.	이 게임은 자체 엔진으로 그리므로 이 설정이 효과가 없어요.
+Texture pack	텍스처 팩
+Add texture pack	텍스처 팩 추가
+Textures redrawn by other players, from a .zip you already have on the phone. You can turn it off whenever you want.	다른 플레이어가 다시 그린 텍스처를 휴대폰에 있는 .zip에서 추가해요. 언제든 끌 수 있어요.
+A large pack uses a lot of memory and the phone can get hotter. If the game closes or gets slow, turn it off. If the game is open, close it and open it again.	큰 팩은 메모리를 많이 쓰고 휴대폰이 더 뜨거워질 수 있어요. 게임이 꺼지거나 느려지면 팩을 끄세요. 게임이 열려 있다면 닫았다가 다시 여세요.
+The pack could not be moved. Close the game and try again.	팩을 옮길 수 없었어요. 게임을 닫고 다시 시도하세요.
+Delete this texture pack?	이 텍스처 팩을 삭제할까요?
+The game goes back to its own textures. Your saves are not touched.	게임이 원래 텍스처로 돌아가요. 저장 데이터는 그대로예요.
+Adding the texture pack… A large one takes some minutes.	텍스처 팩을 추가하는 중… 큰 팩은 몇 분 걸려요.
+Texture pack added and on: {} textures, {}. Open the game again to see it.	텍스처 팩을 추가하고 켰어요: 텍스처 {}개, {}. 게임을 다시 열면 보여요.
+This pack is too large, or there is not enough free space for it. Nothing was added. Free up space and try again.	팩이 너무 크거나 여유 공간이 부족해요. 아무것도 추가하지 않았어요. 공간을 비우고 다시 시도하세요.
+Only .zip packs can be added. Unpack this one on a computer and make a .zip of it.	.zip 팩만 추가할 수 있어요. 컴퓨터에서 압축을 풀고 .zip으로 만드세요.
+This zip has no textures this console can use. Nothing was added.	이 zip에는 이 콘솔에서 쓸 수 있는 텍스처가 없어요. 아무것도 추가하지 않았어요.
+This zip has another compressed file inside. Unpack that one on a computer and make a .zip of its folder.	이 zip 안에 다른 압축 파일이 있어요. 컴퓨터에서 그 파일을 풀고 폴더를 .zip으로 만드세요.
+This pack is for another game or region: it is for {}, and your game is {}. Nothing was added.	이 팩은 다른 게임이나 지역용이에요. 팩: {}, 내 게임: {}. 아무것도 추가하지 않았어요.
+Neither the game's file nor the pack says which game it is for. In the zip, put the textures in a folder named with the game's number, such as {}.	게임 파일에도 팩에도 어느 게임용인지 나와 있지 않아요. zip 안에서 텍스처를 {}처럼 게임 번호로 된 폴더에 넣으세요.
+The zip could not be read: it may be damaged or half downloaded. Nothing was added.	zip을 읽을 수 없어요. 손상되었거나 다운로드가 덜 되었을 수 있어요. 아무것도 추가하지 않았어요.

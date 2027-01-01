@@ -7000,3 +7000,19 @@ Drawn smaller: more speed and less heat, with a softer picture.	Desenhado menor:
 If the game is open, close it and open it again to see it all.	Se o jogo estiver aberto, feche e abra de novo para ver tudo.
 You changed some of it by hand since: Off leaves that as you set it.	Depois você mudou algo à mão: Desligado deixa como você colocou.
 This game draws with its own engine: these do nothing in it.	Este jogo desenha com seu próprio motor: isto não faz nada nele.
+Texture pack	Pacote de texturas
+Add texture pack	Adicionar pacote de texturas
+Textures redrawn by other players, from a .zip you already have on the phone. You can turn it off whenever you want.	Texturas redesenhadas por outros jogadores, de um .zip que você já tem no celular. Você pode desligar quando quiser.
+A large pack uses a lot of memory and the phone can get hotter. If the game closes or gets slow, turn it off. If the game is open, close it and open it again.	Um pacote grande usa muita memória e o celular pode esquentar mais. Se o jogo fechar ou ficar lento, desligue. Se o jogo estiver aberto, feche e abra de novo.
+The pack could not be moved. Close the game and try again.	Não foi possível mover o pacote. Feche o jogo e tente de novo.
+Delete this texture pack?	Apagar este pacote de texturas?
+The game goes back to its own textures. Your saves are not touched.	O jogo volta às próprias texturas. Seus saves não são tocados.
+Adding the texture pack… A large one takes some minutes.	Adicionando o pacote de texturas… Um grande leva alguns minutos.
+Texture pack added and on: {} textures, {}. Open the game again to see it.	Pacote de texturas adicionado e ligado: {} texturas, {}. Abra o jogo de novo para ver.
+This pack is too large, or there is not enough free space for it. Nothing was added. Free up space and try again.	Este pacote é grande demais ou não há espaço livre suficiente. Nada foi adicionado. Libere espaço e tente de novo.
+Only .zip packs can be added. Unpack this one on a computer and make a .zip of it.	Só dá para adicionar pacotes .zip. Descompacte este em um computador e faça um .zip dele.
+This zip has no textures this console can use. Nothing was added.	Este zip não tem texturas que este console possa usar. Nada foi adicionado.
+This zip has another compressed file inside. Unpack that one on a computer and make a .zip of its folder.	Este zip tem outro arquivo compactado dentro. Descompacte esse em um computador e faça um .zip da pasta dele.
+This pack is for another game or region: it is for {}, and your game is {}. Nothing was added.	Este pacote é de outro jogo ou região: é para {} e o seu jogo é {}. Nada foi adicionado.
+Neither the game's file nor the pack says which game it is for. In the zip, put the textures in a folder named with the game's number, such as {}.	Nem o arquivo do jogo nem o pacote dizem para qual jogo ele é. Dentro do zip, coloque as texturas em uma pasta com o número do jogo, como {}.
+The zip could not be read: it may be damaged or half downloaded. Nothing was added.	Não foi possível ler o zip: pode estar danificado ou baixado pela metade. Nada foi adicionado.

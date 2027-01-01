@@ -117,6 +117,7 @@ When something goes wrong, start at [Troubleshooting](../troubleshooting/README.
 - [Is there frame generation or upscaling?](playing.md#is-there-frame-generation-or-upscaling)
 - [Can I choose docked or handheld mode?](playing.md#can-i-choose-docked-or-handheld-mode)
 - [Can I make a game look better with one tap?](playing.md#can-i-make-a-game-look-better-with-one-tap)
+- [Can I add a texture pack to a PSP, Dreamcast, GameCube or Wii game?](playing.md#can-i-add-a-texture-pack-to-a-psp-dreamcast-gamecube-or-wii-game)
 - [Can I make a game sharper, or lighter, than its own resolution?](playing.md#can-i-make-a-game-sharper-or-lighter-than-its-own-resolution)
 - [What do Fit, Stretch and Fill the screen do?](playing.md#what-do-fit-stretch-and-fill-the-screen-do)
 - [Is there a CRT look?](playing.md#is-there-a-crt-look)
