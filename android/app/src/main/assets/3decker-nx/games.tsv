@@ -337,6 +337,7 @@ id	console	name	versions	status	why	added
 0100D2600736A000	Switch 1	Fe	1.0.0	untested	readme	1.8.5
 01008D900B984000	Switch 1	FEZ	1.0.2	untested	readme	1.7.4
 0100F7B002340000	Switch 1	FIFA 18	1.0.0	untested	readme	1.8.0
+0100FFA0093E8000	Switch 1	FIFA 19	1.0.6	profile		2.1.6
 01000A001171A000	Switch 1	FIFA 21 Legacy Edition	1.0.7	untested	readme	1.9.3
 0100216014472000	Switch 1	FIFA 22 Legacy Edition	1.0.5	untested	readme	1.9.4
 01001C8016B4E000	Switch 1	FIFA 23 Legacy Edition	1.0.3 1.0.0	tested	team	1.5.3

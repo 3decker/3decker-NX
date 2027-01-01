@@ -1436,6 +1436,7 @@ EXPECTED = {
     '0100F5101C890000': ('My Time at Sandrock (Asian release)', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
     '0100FA30239FA000': ('Until Then (Japanese release)', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100FF1011870000': ('Depixtion (another edition)', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100FFA0093E8000': ('FIFA 19', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':
