@@ -14,6 +14,7 @@ from pathlib import Path
 TABLE = Path(__file__).resolve().parents[2] / 'android/app/pieces.tsv'
 LIB = 'lib/arm64-v8a/'
 MARK = 'assets/3decker-nx/base.txt'   # PieceStore.MARK
+SPLIT = 'c_'   # PieceStore.SPLIT: Android's name for a piece cannot begin with a digit (3ds)
 SIGNED = re.compile(r'META-INF/([^/]+\.(SF|RSA|DSA|EC)|MANIFEST\.MF)')
 
 
@@ -93,7 +94,7 @@ def copy(src, out, infos, extra):
 
 
 def manifest(facts, key):
-    return f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{facts['package']}" split="{key}" android:versionCode="{facts['code']}" android:versionName="{facts['name']}" android:isFeatureSplit="true">
+    return f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{facts['package']}" split="{SPLIT}{key}" android:versionCode="{facts['code']}" android:versionName="{facts['name']}" android:isFeatureSplit="true">
 <uses-sdk android:minSdkVersion="{facts['min']}" android:targetSdkVersion="{facts['target']}" />
 <application android:hasCode="false" android:extractNativeLibs="false" />
 </manifest>'''

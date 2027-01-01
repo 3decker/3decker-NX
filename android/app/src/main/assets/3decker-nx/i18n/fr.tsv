@@ -7965,6 +7965,7 @@ Nothing was installed. The whole version can be downloaded instead.	Rien n'a ét
 Nothing was installed. The whole version can be downloaded instead: {}.	Rien n'a été installé. Vous pouvez télécharger la version complète : {}.
 Version {}, putting it together	Version {}, assemblage en cours
 # Installed consoles (ConsolesPage)
+Switch is not in your app. Add it in Settings, Installed consoles.	La Switch n'est pas dans votre app. Ajoutez-la dans Paramètres, Consoles installées.
 All the consoles	Toutes les consoles
 Android asks you and the app closes. Open it again from its icon.	Android vous demandera confirmation et l'app se fermera. Rouvrez-la depuis son icône.
 Apply changes	Appliquer

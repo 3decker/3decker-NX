@@ -7965,6 +7965,7 @@ Nothing was installed. The whole version can be downloaded instead.	ไม่ม
 Nothing was installed. The whole version can be downloaded instead: {}.	ไม่มีการติดตั้งใด ๆ ดาวน์โหลดเวอร์ชันเต็มแทนได้: {}
 Version {}, putting it together	เวอร์ชัน {} กำลังประกอบ
 # Installed consoles (ConsolesPage)
+Switch is not in your app. Add it in Settings, Installed consoles.	ไม่มี Switch ในแอปของคุณ เพิ่มได้ใน การตั้งค่า, คอนโซลที่ติดตั้ง
 All the consoles	คอนโซลทั้งหมด
 Android asks you and the app closes. Open it again from its icon.	Android จะถามคุณ แล้วแอปจะปิด เปิดอีกครั้งจากไอคอน
 Apply changes	ใช้การเปลี่ยนแปลง

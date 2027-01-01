@@ -45,12 +45,17 @@ public final class PieceStore {
     private static final String TABLE = "assets/3decker-nx/pieces.tsv";
     private static final Handler UI = new Handler(Looper.getMainLooper());
 
+    /** Before a console's key in Android's name for its piece, which cannot begin with a digit (cut_pieces.py writes it) */
+    private static final String SPLIT = "c_";
+
     // ---- What is installed
 
     /** The consoles installed as pieces; none in the full app */
     public static TreeSet<String> pieces(Context c) {
         ApplicationInfo i = info(c);
-        return new TreeSet<>(i.splitNames == null ? new ArrayList<>() : Arrays.asList(i.splitNames));
+        TreeSet<String> t = new TreeSet<>();
+        if (i.splitNames != null) for (String n : i.splitNames) if (n.startsWith(SPLIT)) t.add(n.substring(SPLIT.length()));
+        return t;
     }
 
     /** Asked anew: this process may be older than a piece */
@@ -83,7 +88,7 @@ public final class PieceStore {
             ZipEntry mark = z.getEntry(MARK);
             if (mark != null) {
                 Map<String, Long> all = PieceList.listed(text(z, mark));
-                if (i.splitNames != null) for (int k = 0; k < i.splitNames.length; k++) all.put(i.splitNames[k], new File(i.splitSourceDirs[k]).length());
+                if (i.splitNames != null) for (int k = 0; k < i.splitNames.length; k++) if (i.splitNames[k].startsWith(SPLIT)) all.put(i.splitNames[k].substring(SPLIT.length()), new File(i.splitSourceDirs[k]).length());
                 return new State(all, pieces(c), false);
             }
             ZipEntry table = z.getEntry(TABLE);
@@ -238,7 +243,9 @@ public final class PieceStore {
             List<Install.Part> parts = parts(app, items);
             prefs(app).edit().putString(ASKED, String.join(",", want)).putString(HAD, String.join(",", whole ? state(app).have : pieces(app))).commit();   // the process may end at the yes
             Log.i(TAG, (whole ? "from the full app: " : "") + "add " + plan.add + ", remove " + plan.remove);
-            Install.commit(app, whole, parts, new ArrayList<>(plan.remove), new Install.Told() {
+            List<String> gone = new ArrayList<>();
+            for (String k : plan.remove) gone.add(SPLIT + k);
+            Install.commit(app, whole, parts, gone, new Install.Told() {
                 @Override public void ask(Intent confirm) { Updates.ask(confirm, e -> fail(app, e)); }
                 @Override public void done() { Updates.answered(); set(Phase.IDLE, null); }   // only where Android leaves the app running
                 @Override public void failed(Problem p) { Updates.answered(); if (p.why == Problem.Why.ABORTED) { prefs(app).edit().remove(ASKED).remove(HAD).apply(); set(Phase.READY, p); } else fail(app, p); }

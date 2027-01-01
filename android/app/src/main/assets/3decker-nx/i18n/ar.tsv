@@ -7962,6 +7962,7 @@ Nothing was installed. The whole version can be downloaded instead.	لم يُث�
 Nothing was installed. The whole version can be downloaded instead: {}.	لم يُثبَّت شيء. يمكن تنزيل الإصدار الكامل بدلًا منه: {}.
 Version {}, putting it together	الإصدار {}، جارٍ تجميعه
 # Installed consoles (ConsolesPage)
+Switch is not in your app. Add it in Settings, Installed consoles.	‏Switch ليس في تطبيقك. أضفه من الإعدادات، الأجهزة المثبَّتة.
 All the consoles	كل الأجهزة
 Android asks you and the app closes. Open it again from its icon.	سيسألك Android ثم يُغلق التطبيق. افتحه مرة أخرى من أيقونته.
 Apply changes	تطبيق التغييرات

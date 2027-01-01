@@ -85,7 +85,10 @@ class App(unittest.TestCase):
         for k in [*ROWS, 'base']:
             for n in (f'3decker-nx-2.1.9-{"" if k == "base" else "piece-"}{k}.split', f'update-piece-{k}-2.1.8-to-2.1.9-{"0f" * 8}.patch'): self.assertTrue(re.fullmatch(java, n), n)
         self.assertFalse(re.fullmatch(java, '3decker-nx-2.1.9.apk') or re.fullmatch(java, 'update-2.1.8-to-2.1.9-0123456789abcdef.patch'))
-        self.assertIn(f'MARK = "{cut.MARK}"', (JAVA / 'peanuts/update/PieceStore.java').read_text(encoding='utf-8'))
+        store = (JAVA / 'peanuts/update/PieceStore.java').read_text(encoding='utf-8')
+        self.assertIn(f'MARK = "{cut.MARK}"', store)
+        self.assertIn(f'SPLIT = "{cut.SPLIT}"', store)
+        for k in ROWS: self.assertRegex(cut.SPLIT + k, r'^[A-Za-z][A-Za-z0-9_]*$')   # what Android and aapt2 take for a split's name
 
 
 if __name__ == '__main__':
