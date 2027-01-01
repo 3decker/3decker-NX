@@ -5437,7 +5437,7 @@
  },
  "entries": [
   {
-   "id": "2.1.6-world-war-z-personajes-negros",
+   "id": "2.1.6-world-war-z-sin-color",
    "version": "2.1.6",
    "date": "-",
    "games": [
@@ -5449,9 +5449,9 @@
     "todas"
    ],
    "text": {
-    "es": "Los personajes y las armas de World War Z salían negros: la niebla del juego tapaba la imagen en lugar de mezclarse con ella. Ahora debería mezclarse bien. En la mayoría de los teléfonos no hay que volver a prepararlo. Con un controlador de Qualcomm antiguo (anterior al 512.800) seguirá viéndose negro: prueba un controlador Turnip, o toca «Borrar esta preparación…» en la página del juego (Preparar) y prepáralo otra vez. «Preparar de nuevo» no basta. Tus partidas se quedan. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Os personagens e as armas de World War Z saíam pretos: a névoa do jogo cobria a imagem em vez de se misturar com ela. Agora deve se misturar bem. Na maioria dos celulares não é preciso preparar de novo. Com um driver antigo da Qualcomm (anterior ao 512.800) continuará preto: tente um driver Turnip, ou toque em «Limpar esta preparação…» na página do jogo (Preparar) e prepare-o outra vez. «Preparar de novo» não basta. Seus salvamentos ficam. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "Characters and weapons in World War Z were black: the game's fog covered the picture instead of blending with it. Now it should blend right. Most phones do not need to prepare it again. With an older Qualcomm driver (before 512.800) it will still look black: try a Turnip driver, or tap \"Clear this build…\" on the game's page (Build) and prepare it again. \"Prepare again\" is not enough. Your saves stay. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+    "es": "En World War Z, los personajes y las armas se veían en negro, sin color: la niebla del juego tapaba la imagen en lugar de mezclarse con ella. Ahora debería mezclarse bien. En la mayoría de los teléfonos no hay que volver a prepararlo. Con un controlador de Qualcomm antiguo (anterior al 512.800) seguirán viéndose en negro: prueba un controlador Turnip, o toca «Borrar esta preparación…» en la página del juego (Preparar) y prepáralo otra vez. «Preparar de nuevo» no basta. Tus partidas se quedan. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Em World War Z, os personagens e as armas apareciam em preto, sem cor: a névoa do jogo cobria a imagem em vez de se misturar com ela. Agora deve se misturar bem. Na maioria dos celulares não é preciso preparar de novo. Com um driver antigo da Qualcomm (anterior ao 512.800) eles continuarão em preto: tente um driver Turnip, ou toque em «Limpar esta preparação…» na página do jogo (Preparar) e prepare-o outra vez. «Preparar de novo» não basta. Seus salvamentos ficam. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "In World War Z, characters and weapons were drawn black, without colour: the game's fog covered the picture instead of blending with it. Now it should blend right. Most phones do not need to prepare it again. With an older Qualcomm driver (before 512.800) they will still be drawn black: try a Turnip driver, or tap \"Clear this build…\" on the game's page (Build) and prepare it again. \"Prepare again\" is not enough. Your saves stay. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    },
    "area": "gráficos",
    "reports": [
