@@ -28,11 +28,19 @@ Counted on 2027-01-01, all with update 1.0.7 but #7565. **None of these runs is 
 
 - **#3813 (2.0.0, Mali-G720, Arm's driver), sent as a crash: open.** The log shows no crash. The game runs at 60 frames a second and draws 22 things with a single pipeline, from frame 3,900 to 5,000 at least: a screen that does not move on, with no sound. No DLC, and a new save, where the other five logs of these problems have an old one: the game may be waiting for a button at its first start, or be stuck there. Not known which.
 - **#5532 (2.0.6, Mali-G615, PanVK), sent as a crash: no crash in the log.** The player stopped it ("stopped by the user") 99 s in, while it loaded at 19 fps.
-- **#4245 (2.0.3, Mali-G710, Arm's driver), objects or characters missing: probably pipelines still being made.** By frame 3,300 the log counts 7,163 draws skipped while their pipelines were made in the background, 17 s of work in all and up to 5 s of wait for one. Settings › Background pipelines off draws them at the cost of pauses. Not confirmed by the player.
+- **#4245 (2.0.3, Mali-G710, Arm's driver), objects or characters missing: two possible causes, neither confirmed.** The game had 3 of its DLC (3, 5 and 6), and the app read no DLC shaders before 2.0.6 ([Prepared on the PC](#prepared-on-the-pc-with-the-10-dlc)): what uses them could not be drawn. If that was it, adding the game again with a later version is enough. Also, by frame 3,300 the log counts 7,163 draws skipped while their pipelines were made in the background, 17 s of work in all and up to 5 s of wait for one. Settings › Background pipelines off draws them at the cost of pauses.
 - **#5808 (2.0.8, Mali-G57, a community driver), wrong colours: open.** The log has no error line for it. The phone is hot (thermal 3) and takes up to 1.4 s a frame.
 - **#5484 (2.0.4, Mali-G615, PanVK), slow: the GPU.** About 27 fps with the GPU busy 28 to 33 ms a frame.
 - **#5722 (2.0.8, Adreno 810), "locked at 30": not locked.** The log shows 37 to 42 fps with the GPU busy 18 to 22 ms a frame and the phone hot (thermal 3).
 - **#7565 (2.1.3, Adreno 825), Prepare never ends: the update was not added.** From 1.0.0 alone 4,487 of the 14,148 shaders are missing, so the app searches all the files again.
+
+### Prepared on the PC, with the 10 DLC
+
+2027-01-01, the app's own tools on a PC, from 1.0.0 with the update 1.0.7 and its 10 DLC. **Not run on a phone.**
+
+- The game and the update: all 14,148 shaders of the table are found, none missing, and the tables are the profile's byte for byte. 18,326 modules, every one valid for `spirv-val`.
+- The 10 DLC (`01007690040A1001` to `01007690040A100A`) are all taken. They hold **1,233 shaders that the table does not list** (1,078 pixel, 155 vertex), some in each DLC. The app finds them while it prepares the game (`DM_SPLIT_ADDONS`, since 2.0.6) and uses the longer list: 15,381 shaders, 19,959 modules, every one valid.
+- So a game prepared before 2.0.6, or before its DLC were added, lacks those shaders: add it again with all its files.
 
 ## Status
 
