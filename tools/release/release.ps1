@@ -48,7 +48,8 @@ param(
   [switch]$Publish,
   [switch]$Beta,      # 3DECKER-NX: with -Publish, a GitHub pre-release (Beta updates players only)
   [switch]$Promote,   # 3DECKER-NX: an earlier -Beta release of -Version becomes the latest release, for everyone (nothing built or tagged)
-  [string]$PatchCache = $(if ($env:NX_PATCH_CACHE) { $env:NX_PATCH_CACHE } else { Join-Path $PSScriptRoot '..\..\android\app\out\published' }),   # 3DECKER-NX: a folder for the last version's three APKs (about 1.3 GB, downloaded from GitHub): the small updates from that version are made and uploaded (make_patches.py)
+  [string]$PatchCache = $(if ($env:NX_PATCH_CACHE) { $env:NX_PATCH_CACHE } else { Join-Path $PSScriptRoot '..\..\android\app\out\published' }),   # 3DECKER-NX: a folder for the earlier versions' APKs (about 1.3 GB a version, downloaded from GitHub): the small updates from them are made and uploaded (make_patches.py)
+  [ValidateRange(1, 20)][int]$PatchVersions = 3,   # how many earlier versions get a small update, of those whose app takes them (2.1.7 on); an APK that is missing only leaves out its own
   [string]$Bsdiff = $env:NX_BSDIFF,            # the folder bsdiff4 was installed in (pip install --target <folder> bsdiff4); without it the small updates are about twice as big
   [switch]$SkipBuild,   # check APKs already in android/app/out instead of building them
   [switch]$Force        # a dry run on a work tree with changes, a used tag or an unreleased changelog (for trying this script); never with -Publish
@@ -307,13 +308,13 @@ foreach ($fl in $Flavors) {
   $apks += $f
 }
 
-# 3DECKER-NX: the small updates (only what changed since the last version). Extra: whatever fails here is said and the release goes on, the app then downloads the whole APK
+# 3DECKER-NX: the small updates (only what changed since each of the last -PatchVersions versions). Extra: whatever fails here is said and the release goes on, the app then downloads the whole APK
 $patches = @()
 Step 'Small updates'
 $keep = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
 try {
   $po = Join-Path $out "patches-$Version"
-  $pa = @('-u', '-I', 'tools/release/make_patches.py', 'release', '--version', $Version, '--repo', $Repo, '--cache', $PatchCache, '--out', $po)
+  $pa = @('-u', '-I', 'tools/release/make_patches.py', 'release', '--version', $Version, '--repo', $Repo, '--cache', $PatchCache, '--out', $po, '--last', $PatchVersions)
   if ($Bsdiff) { $pa += @('--bsdiff', $Bsdiff) }
   & $py @pa @apks 2>&1 | ForEach-Object { Write-Host "$_" }
   if ($LASTEXITCODE -in 0, 3) { $patches = @(Get-Content (Join-Path $po 'patches.txt') -ErrorAction Stop | Where-Object { $_ } | ForEach-Object { Join-Path $po $_ }) }

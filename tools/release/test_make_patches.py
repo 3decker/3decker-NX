@@ -79,6 +79,18 @@ class Make(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()): self.assertEqual(mp.release(a, [self.listed('v2.1.7')]), 0)
         self.assertEqual(len(self.release([self.listed('v2.1.7'), self.listed('v2.1.7.1')], last=2)[1]), 6)
 
+    def test_the_last_three(self):
+        """Three versions back by default, the newest first and none before 2.1.7; an old APK that is missing or does not come leaves out its own patch only"""
+        old = ['v2.1.6', 'v2.1.7', 'v2.1.7.1', 'v2.1.7.2', 'v2.1.7.3']
+        code, names, said, _ = self.release([self.listed(t) for t in old], ('standard',), last=3)
+        self.assertEqual((code, [n.split('-to-')[0] for n in names]), (0, ['update-2.1.7.3', 'update-2.1.7.2', 'update-2.1.7.1']), said)
+        self.assertEqual(len(self.release([self.listed(t) for t in old[:3]], ('standard',), last=3)[1]), 2, '2.1.6 does not fill a place')
+        gone = self.listed('v2.1.7.2', ('standard',)); gone['assets'][0]['browser_download_url'] = (self.dir / 'gone.apk').as_uri()
+        for what, r in (('not in the release', self.listed('v2.1.7.2', ())), ('does not download', gone)):
+            with self.subTest(what):
+                code, names, said, _ = self.release([self.listed('v2.1.7.1'), r, self.listed('v2.1.7.3')], ('standard',), last=3)
+                self.assertEqual((code, [n.split('-to-')[0] for n in names]), (3, ['update-2.1.7.3', 'update-2.1.7.1']), said)
+
     def test_what_cannot_be_made_is_left_out(self):
         code, names, said, _ = self.release([self.listed('v2.1.7', ('standard', 'mali'))])
         self.assertEqual((code, len(names)), (3, 2), said); self.assertIn('no such APK', said)
@@ -96,6 +108,7 @@ class Script(unittest.TestCase):
         for part in (made, sent):
             self.assertNotRegex(part, r'\b(Fail|Run|throw|exit)\b')
             self.assertIn("$ErrorActionPreference = 'Continue'", part); self.assertIn('catch', part)
+        self.assertRegex(s, r'\[int\]\$PatchVersions = 3,'); self.assertIn("'--last', $PatchVersions", made)
         self.assertLess(s.index("Step 'Checking the APKs'"), s.index("Step 'Small updates'"))
         self.assertLess(s.index('is published (branch'), s.index("Step 'Uploading the small updates'"), 'the APKs are out first')
 

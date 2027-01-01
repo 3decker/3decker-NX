@@ -1,7 +1,7 @@
 """The small updates of a release: one patch from each earlier version's APK to the new one, per flavor, so that a player downloads only what changed.
 
   python -I tools/release/make_patches.py make OLD.apk NEW.apk OUT.patch [--bsdiff DIR]
-  python -I tools/release/make_patches.py release --version X.Y.Z --cache DIR --out DIR APK...   [--last 1] [--bsdiff DIR]
+  python -I tools/release/make_patches.py release --version X.Y.Z --cache DIR --out DIR APK...   [--last 3] [--bsdiff DIR]
 
 `release` takes the last versions' APKs from GitHub (kept in --cache, each checked against GitHub's SHA-256), makes update-[flavor-]FROM-to-TO-HASH.patch for every APK given
 and writes the names that are good into OUT/patches.txt. Each patch is applied with the app's own class (dev.peanuts.update.Patch, through the jvmtest's PatchTool)
@@ -241,7 +241,7 @@ def main(argv=None):
     s = p.add_subparsers(dest='what', required=True)
     m = s.add_parser('make'); m.add_argument('old', type=Path); m.add_argument('new', type=Path); m.add_argument('out', type=Path); m.add_argument('--bsdiff', type=Path)
     r = s.add_parser('release'); r.add_argument('--version', required=True); r.add_argument('--repo', default='3decker/3decker-NX'); r.add_argument('--cache', type=Path, required=True)
-    r.add_argument('--out', type=Path, required=True); r.add_argument('--last', type=int, default=1); r.add_argument('--bsdiff', type=Path); r.add_argument('apks', type=Path, nargs='+')
+    r.add_argument('--out', type=Path, required=True); r.add_argument('--last', type=int, default=3); r.add_argument('--bsdiff', type=Path); r.add_argument('apks', type=Path, nargs='+')
     a = p.parse_args(argv)
     if a.what == 'release': return release(a)
     with tempfile.TemporaryDirectory(prefix='patchtool_') as t: print(make_file(a.old, a.new, a.out, load_bsdiff(a.bsdiff), compile_tool(Path(t))), f'{a.out.stat().st_size} bytes')
