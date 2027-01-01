@@ -6929,6 +6929,8 @@ This phone has {} free. With so little room a game can close or not save, and RA
 The phone's storage was full, so RAM saver had no room for its files. Free at least 3 GB, then start the game again.	พื้นที่เก็บข้อมูลของโทรศัพท์เต็ม “ประหยัดแรม” จึงไม่มีที่เก็บไฟล์ โปรดเพิ่มพื้นที่ว่างอย่างน้อย 3 GB แล้วเริ่มเกมอีกครั้ง
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	พื้นที่เก็บข้อมูลของโทรศัพท์เต็มขณะที่คุณเล่น โปรดเพิ่มพื้นที่ว่างอย่างน้อย 3 GB แล้วเริ่มเกมอีกครั้ง
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	โฟลเดอร์นี้มีข้อมูลสำรองหลายชุด ไม่ใช่เซฟเดียว เลือกข้อมูลสำรองหนึ่งชุด หรือโฟลเดอร์ที่มีข้อมูลสำรองของเกมนี้
+This is the copy the app makes before an update. It holds the saves of many games, so it cannot be imported whole. Nothing was changed. Unpack the .zip with a file manager. Then choose Import save › A save folder, and pick the folder {} inside the folder {}.	นี่คือสำเนาที่แอปสร้างก่อนอัปเดต ในนี้มีเซฟของหลายเกม จึงนำเข้าทั้งหมดไม่ได้ ไม่มีอะไรเปลี่ยน แตกไฟล์ .zip ด้วยตัวจัดการไฟล์ แล้วเลือก นำเข้าเซฟ › โฟลเดอร์เซฟ และเลือกโฟลเดอร์ {} ที่อยู่ในโฟลเดอร์ {}
+This holds the saves of more than one game, so it cannot be imported whole. Nothing was changed. If it is a .zip, unpack it with a file manager. Then choose Import save › A save folder, and pick only this game's folder ({}).	ในนี้มีเซฟของมากกว่าหนึ่งเกม จึงนำเข้าทั้งหมดไม่ได้ ไม่มีอะไรเปลี่ยน ถ้าเป็น .zip ให้แตกไฟล์ด้วยตัวจัดการไฟล์ แล้วเลือก นำเข้าเซฟ › โฟลเดอร์เซฟ และเลือกเฉพาะโฟลเดอร์ของเกมนี้ ({})
 newest	ล่าสุด
 When the phone gets hot	เมื่อโทรศัพท์ร้อน
 Change nothing	ไม่เปลี่ยนอะไร

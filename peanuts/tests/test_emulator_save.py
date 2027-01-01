@@ -54,7 +54,7 @@ class ImportGoesThroughIt(unittest.TestCase):
     def test_every_way_out_removes_the_staging_folder_once(self):
         body = self.src[self.src.index('private static void emulator('):self.src.index('// PEANUTS end', self.src.index('private static void emulator('))]
         self.assertEqual(body.count('confirm(a, g, '), 3)   # the save itself, the one found, the one picked: confirm runs `after`
-        self.assertEqual(body.count('after.run()'), 2)      # the refusal, and the list dismissed without a pick
+        self.assertEqual(body.count('after.run()'), 3)      # the two refusals (3DECKER-NX: several games' saves), and the list dismissed without a pick
 
     def test_a_copied_file_keeps_its_time(self):
         self.assertIn('DocumentsContract.Document.COLUMN_LAST_MODIFIED', self.src)

@@ -1,5 +1,6 @@
 """The save backup before an in-app update (UpdateSaves.java with android/app/src/jvmtest's UpdateSavesJvmTest; UpdateSavesUi runs it on the phone): the
 backup's name, which ones stay, the size cap, the .zip. The JVM part is skipped without a JDK."""
+import re
 import shutil
 import tempfile
 import unittest
@@ -33,6 +34,26 @@ class Folders(unittest.TestCase):
             if not d.endswith('Triforce'): self.assertIn(f'new UpdateSaves.Source("{d}/", new File(root, "{d}"))', ui)
             self.assertIn(f'new File(root, "{d.removesuffix("/title").removesuffix("/shared2")}")', clear)
         self.assertNotIn('"dolphin/Load', ui)   # WiiSD.raw: 128 MB when Dolphin makes it, more when the player's own
+
+    def test_import_save_knows_the_copy(self):
+        """Import save refuses the whole copy by its folders (SaveZip.updateCopy): every folder UpdateSavesUi writes is one it knows, on both sides, and both say so before a restore"""
+        ui = (SRC.parent / 'UpdateSavesUi.java').read_text(encoding='utf-8')
+        new = re.search(r'for \(String d : new String\[\] \{("saves", "states", "resume", "system/[^}]*)\}', ui).group(1)
+        kinds = {d.split('/')[0] for d in re.findall(r'"([^"]+)"', new)} | set(re.findall(r'd\.getName\(\) \+ "/(\w+)/"', ui))
+        pairs = {m for m in re.findall(r'"(switch2?|dolphin|cemu)/([\w-]+)/', ui)}
+        self.assertGreater(len(pairs), 10)
+        keys = set(re.findall(r'CONSOLE = "(\w+)"', ''.join((REPO / f'android/app/src/main/java/dev/nxnative/android/{n}.java').read_text(encoding='utf-8') for n in ('Nds', 'Nes', 'Snes', 'Sega', 'Ps1', 'Dc', 'Psp')))) | {'gba', 'n64'}
+        small = (REPO / 'android/app/src/main/java/dev/nxnative/android/SmallFiles.java').read_text(encoding='utf-8')
+        keys |= {re.search(rf'\b{n} = "(\w+)"', small).group(1) for n in ('WS', 'NGP', 'LYNX', 'PCE', 'PS2', 'SATURN', 'X360')}
+        for base in ('android', 's2/android'):
+            z = (REPO / base / 'app/src/main/java/dev/nxnative/android/SaveZip.java').read_text(encoding='utf-8')
+            table = {r[0]: set(r[1:]) for r in (re.findall(r'"([^"]+)"', x) for x in re.findall(r'\{("[^{}]*)\}', z[z.index('String[][] COPY = '):z.index('String[] COPY_CONSOLES')]))}
+            for top, d in pairs: self.assertIn(d, table[top], base)
+            self.assertEqual(set(re.findall(r'"(\w+)"', re.search(r'COPY_CONSOLES = (.*);', z).group(1))), keys, base)
+            self.assertLessEqual(kinds, set(re.findall(r'"(\w+)"', re.search(r'COPY_CONSOLE = (.*);', z).group(1))), base)
+            save = (REPO / base / 'app/src/main/java/dev/nxnative/android/SaveUi.java').read_text(encoding='utf-8')
+            self.assertIn('SaveZip.UPDATE_COPY.equals(err)', save)
+            self.assertIn('SaveZip.games(from) > 1', save)
 
 
 if __name__ == '__main__':

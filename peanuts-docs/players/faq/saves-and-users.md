@@ -20,7 +20,9 @@ the rows for it:
 `user/save/0000000000000000/<user>/<title ID>/`. Pick the game's own folder, the `<user>` folder, or the emulator's whole save folder: the app
 finds this game's folder in it and copies only that. When several of the emulator's users have a save of the game, it lists them, the newest
 first, each with its files, size and the time it was last saved, and you pick one. A folder that holds no save of this game, or only the
-emulator's device save of it, is refused, and nothing is changed. To import another user's save as well, add a user in Settings › **Users**,
+emulator's device save of it, is refused, and nothing is changed. So is the copy the app makes before an update (**Backups before updates**), and
+a `.zip` with the saves of several games in which the app does not find this one's: unpack the `.zip` with a file manager, then pick this game's
+folder with **A save folder**. In the copy it is `switch/saves/<title ID>`, or `switch2/saves/<title ID>` for a Switch 2 game. To import another user's save as well, add a user in Settings › **Users**,
 pick that user on the game's **Saves** tab, and import again.
 
 Stop the game first: while it runs it holds its save, and these rows say so instead of working. Before a restore, an import, a copy over a
