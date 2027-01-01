@@ -5437,6 +5437,78 @@
  },
  "entries": [
   {
+   "id": "2.1.6-version-0100b1a00d8ce000",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "0100B1A00D8CE000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la versión 1.14 del juego. Si ya lo tenías listo con la 1.15, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a versão 1.14 do jogo. Se você já o tinha pronto com a 1.15, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes version 1.14 of the game too. If you already had it ready with 1.15, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.6-turnip-inversion-de-bits",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El código de nuestro driver Turnip puede invertir bits con una sola instrucción de la GPU, para los juegos que lo hacen en muchos pasos. Es opcional y viene apagado: no cambian ni el driver que trae la app ni los ajustes de ningún juego.",
+    "pt": "O código do nosso driver Turnip pode inverter bits com uma única instrução da GPU, para os jogos que fazem isso em muitos passos. É opcional e vem desligado: não mudam nem o driver que vem com o app nem os ajustes de nenhum jogo.",
+    "en": "The source of our Turnip driver can reverse bits with a single GPU instruction, for games that do it in many steps. It is optional and off: neither the driver that comes with the app nor any game's settings change."
+   },
+   "area": "drivers",
+   "driver": "Turnip"
+  },
+  {
+   "id": "2.1.6-turnip-bucles-de-dos-en-dos",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El código de nuestro driver Turnip puede ejecutar de dos en dos las vueltas de los bucles cortos, para que la GPU espere menos. Es opcional y viene apagado: no cambian ni el driver que trae la app ni los ajustes de ningún juego.",
+    "pt": "O código do nosso driver Turnip pode executar de duas em duas as voltas dos laços curtos, para a GPU esperar menos. É opcional e vem desligado: não mudam nem o driver que vem com o app nem os ajustes de nenhum jogo.",
+    "en": "The source of our Turnip driver can run the passes of short loops two at a time, so the GPU waits less. It is optional and off: neither the driver that comes with the app nor any game's settings change."
+   },
+   "area": "drivers",
+   "driver": "Turnip"
+  },
+  {
+   "id": "2.1.6-turnip-bucles-de-cuatro-en-cuatro",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El código de nuestro driver Turnip puede ejecutar de cuatro en cuatro las vueltas de los bucles cortos, cuando el número de vueltas lo permite. Es opcional y viene apagado: no cambian ni el driver que trae la app ni los ajustes de ningún juego.",
+    "pt": "O código do nosso driver Turnip pode executar de quatro em quatro as voltas dos laços curtos, quando o número de voltas permite. É opcional e vem desligado: não mudam nem o driver que vem com o app nem os ajustes de nenhum jogo.",
+    "en": "The source of our Turnip driver can run the passes of short loops four at a time, where the number of passes allows it. It is optional and off: neither the driver that comes with the app nor any game's settings change."
+   },
+   "area": "drivers",
+   "driver": "Turnip"
+  },
+  {
    "id": "2.1.6-tarjeta-actualiza-codigo",
    "version": "2.1.6",
    "date": "-",
@@ -5522,6 +5594,61 @@
     "en": "A game you remove from the list no longer leaves its preparation card behind: it came back with “100%” the next time the app opened. Only the list entry goes: the prepared game, your saves and the game file stay, and adding it again does not prepare it from zero. Not tested on a phone yet."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.6-portada-propia-consolas",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Elige tu propia portada en los juegos de las otras consolas: está en la página del juego, en Todas las consolas. Sale también en Inicio y en el icono de la pantalla de inicio del teléfono. Si quitas el juego de la lista, su portada se borra. Aún no lo hemos probado en un teléfono.",
+    "pt": "Escolha sua própria capa nos jogos dos outros consoles: fica na página do jogo, em Todos os consoles. Ela aparece também no Início e no ícone da tela inicial do celular. Se você tirar o jogo da lista, a capa dele é apagada. Ainda não testamos em um celular.",
+    "en": "Choose your own cover for games of the other consoles: it is on the game's page, in All consoles. It also shows on Home and on the icon on the phone's home screen. If you take the game off the list, its cover is deleted. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.6-partidas-switch-2-visibles-en-el-pc",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La carpeta de la partida ya no debería desaparecer de la lista que ve la PC por USB después de guardar. La partida nunca se perdió: solo no salía en la lista. Aún no lo hemos probado en un teléfono.",
+    "pt": "A pasta do save não deve mais sumir da lista que o PC vê por USB depois de salvar. O save nunca se perdeu: só não aparecia na lista. Ainda não testamos em um celular.",
+    "en": "The save's folder should no longer vanish from the list a PC sees over USB after saving. The save was never lost: it was only missing from the list. Not tested on a phone yet."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "2.1.6-partidas-copiar-al-pc",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La PC ya debería poder copiar la partida completa por USB. En juegos que guardan en subcarpetas, algunos archivos no se dejaban copiar, aunque el juego los leía bien. Vale para lo que se guarde desde ahora. Aún no lo hemos probado en un teléfono.",
+    "pt": "O PC já deve conseguir copiar o save completo por USB. Em jogos que salvam em subpastas, alguns arquivos não se deixavam copiar, embora o jogo os lesse bem. Vale para o que for salvo a partir de agora. Ainda não testamos em um celular.",
+    "en": "A PC should now be able to copy the whole save over USB. In games that save in subfolders, some files refused to be copied, although the game read them. This is for what is saved from now on. Not tested on a phone yet."
+   },
+   "area": "partidas"
   },
   {
    "id": "2.1.6-outlast-no-abrian",
@@ -5625,6 +5752,52 @@
    "area": "crash"
   },
   {
+   "id": "2.1.6-luigis-mansion-3-trabajos-en-orden",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "0100DCA0064A6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Encontramos un fallo de orden entre los hilos del juego que podía cerrarlo en cualquier momento de la partida, y lo corregimos. Debería evitar esos cierres, pero aún no lo hemos comprobado en un teléfono. La app actualiza sola el código del juego, una vez y en unos minutos; mientras tanto no se puede abrir. Los shaders no se preparan otra vez. Cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Encontramos uma falha de ordem entre as threads do jogo que podia fechá-lo a qualquer momento da partida, e a corrigimos. Deve evitar esses fechamentos, mas ainda não confirmamos em um celular. O app atualiza sozinho o código do jogo, uma vez e em alguns minutos; enquanto isso não dá para abri-lo. Os shaders não são preparados de novo. Conte como foi em «Reportar este jogo».",
+    "en": "We found an ordering fault between the game's threads that could close it at any moment of play, and fixed it. It should prevent those crashes, but we have not confirmed it on a phone yet. The app updates the game's code by itself, once and in a few minutes; the game cannot be opened meanwhile. The shaders are not prepared again. Tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    409,
+    7128,
+    7725
+   ]
+  },
+  {
+   "id": "2.1.6-leyendas-za-objeto-sin-bolsillo",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "0100F43008C44000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Una partida que guardaba un objeto con cantidad pero sin bolsillo, algo que puede dejar un truco de objetos, cerraba el juego cada vez que se abría. Ahora la partida debería abrir, pero ese objeto no sale en la bolsa hasta que consigas otro igual, guardes y vuelvas a abrir el juego. Haz antes una copia en Partidas › Respaldar partidas: el juego podrá volver a guardar encima. La app no cambia nada de la partida. La app actualiza sola el código del juego, una vez y en unos minutos; mientras tanto no se puede abrir. Los shaders no se preparan otra vez. Aún no lo hemos probado en un teléfono.",
+    "pt": "Uma partida salva com um item que tinha quantidade mas não tinha bolso, algo que uma trapaça de itens pode deixar, fechava o jogo sempre que era aberta. Agora a partida deve abrir, mas esse item não aparece na bolsa até você conseguir outro igual, salvar e abrir o jogo de novo. Antes, faça uma cópia em Salvamentos › Fazer backup dos salvamentos: o jogo poderá voltar a salvar por cima. O app não muda nada no salvamento. O app atualiza sozinho o código do jogo, uma vez e em alguns minutos; enquanto isso não dá para abri-lo. Os shaders não são preparados de novo. Ainda não testamos em um celular.",
+    "en": "A save that held an item with a count but no pocket, which an item cheat can leave, closed the game every time it was opened. Now the save should open, but that item stays out of the bag until you get another one, save, and open the game again. Make a copy first in Saves › Back up saves: the game will be able to save over it again. The app changes nothing in the save. The app updates the game's code by itself, once and in a few minutes; the game cannot be opened meanwhile. The shaders are not prepared again. Not tested on a phone yet."
+   },
+   "reports": [
+    3948,
+    7755,
+    7757
+   ]
+  },
+  {
    "id": "2.1.6-jugar-sin-mods-sala-local",
    "version": "2.1.6",
    "date": "-",
@@ -5682,6 +5855,49 @@
    "area": "gráficos"
   },
   {
+   "id": "2.1.6-dlc-danado-se-puede-dejar-fuera",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un DLC está dañado, el mensaje dice ahora que puedes dejar fuera solo ese y preparar el juego con los demás. Aún no lo hemos probado en un teléfono.",
+    "pt": "Se um DLC está danificado, a mensagem agora diz que você pode deixar só esse de fora e preparar o jogo com os outros. Ainda não testamos em um celular.",
+    "en": "When a DLC is damaged, the message now says that you can leave out only that one and prepare the game with the others. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.6-crysis-objetos-parpadean",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "0100E66010ADE000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los objetos y personajes parpadeaban o desaparecían, seguramente porque al preparar el juego faltaba un shader. Ahora la app lo encuentra y deberían quedarse en su sitio. Hay que preparar el juego otra vez para tenerlo; la app te lo ofrece. Aún no lo hemos probado en un teléfono.",
+    "pt": "Os objetos e personagens piscavam ou sumiam, provavelmente porque faltava um shader na preparação do jogo. Agora o app o encontra e eles deveriam ficar no lugar. É preciso preparar o jogo de novo para tê-lo; o app oferece isso. Ainda não testamos em um celular.",
+    "en": "Objects and characters flickered or vanished, most likely because a shader was missing from the prepared game. The app now finds it and they should stay in place. The game has to be prepared again to get it; the app offers it. Not tested on a phone yet."
+   },
+   "area": "gráficos",
+   "reports": [
+    7814,
+    7821,
+    7826
+   ]
+  },
+  {
    "id": "2.1.6-copia-se-detiene-al-final",
    "version": "2.1.6",
    "date": "-",
@@ -5700,6 +5916,25 @@
    "reports": [
     7829
    ]
+  },
+  {
+   "id": "2.1.6-carpeta-con-juegos-switch-2",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un juego de Switch 2 en una carpeta de juegos de Switch 1 ya no desaparece sin aviso. Sale en «archivos no mostrados», con dónde agregarlo. Aún no lo hemos probado en un teléfono.",
+    "pt": "Um jogo de Switch 2 em uma pasta de jogos de Switch 1 não some mais sem aviso. Ele aparece em «arquivos não mostrados», com onde adicioná-lo. Ainda não testamos em um celular.",
+    "en": "A Switch 2 game in a folder of Switch 1 games no longer goes missing without a word. It shows under \"files not shown\", with where to add it. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.6-aviso-antes-de-preparar",
