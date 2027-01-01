@@ -38,7 +38,7 @@ So the worker can take what the slot held a lap before. The ring's other paths r
 
 All three logs are on that path: `lr` is `main+0x7a9348` (the return of that question), `x19` is 5, and `x8` still holds the limit's low half, shifted by 3. In #7725 the limit was place 0x420 and the worker held 0x400, the first of 32; in #7128, 0x9dd and 0x9db. (`x8` of #409 was overwritten by the next load.)
 
-`lm3_job_ring` stores the limit with `stlr` and reads it with `ldar`, and changes nothing else. It is placed only where the two functions, the worker's and the one that puts a batch in match by fingerprint; else the log of the preparation has `[RED] stub 'job ring' left out` and the code stays as it is. The Ghost Gallery's fix is placed or left out by itself. Only the code is written again; the shaders are kept.
+`lm3_job_ring` stores the limit with `stlr` and reads it with `ldar`, and changes nothing else. It is placed only where the two functions, the worker's and the one that puts a batch in match by fingerprint; the log of the preparation then says `stub 'job ring': a batch's limit is stored at 0x7a9f6c and read at 0x7aa1d4`, and the pack's `main.cuts.tsv` has two `job ring` rows; else `[RED] stub 'job ring' left out` and the code stays as it is. The Ghost Gallery's fix is placed or left out by itself. Only the code is written again; the shaders are kept.
 
 ## Frame rate
 

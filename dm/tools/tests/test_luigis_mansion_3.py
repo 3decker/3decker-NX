@@ -77,6 +77,7 @@ class LuigisMansion3(stubs.StubRewrite):
     def test_the_ring_s_limit_is_ordered(self):
         t = text(); fx, img, cuts, log = self.rewrite('0100deadbeef6004', bytes.fromhex('99' * 16), t, source(t))
         self.assertNotIn('[RED] stub', log); self.assertEqual(cuts.count('job ring:'), 2)
+        self.assertIn(f"stub 'job ring': a batch's limit is stored at {STORE:#x} and read at {LOAD:#x}", log)   # the preparation's log says that it is in
         area = int(fx['PATCH_OFF'], 16)
         for at, words in ((STORE, (0x91004009, 0xc89ffd28, RET)), (LOAD, (0x91004108, 0xc8dffd00, RET))):   # add x9, x0, #0x10; stlr x8, [x9]; ret - add x8, x8, #0x10; ldar x0, [x8]; ret
             to = stubs.branch_target(img, at); self.assertGreaterEqual(to, area); self.assertEqual(struct.unpack_from('<3I', img, to), words)

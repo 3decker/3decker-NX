@@ -119,6 +119,7 @@ def _locate_both(module):
     except MatchError as e:
         if frame is None: raise MatchError(f'skeleton lookup: {skeleton}; job ring: {e}') from e
         print(f"[RED] stub 'job ring' left out: {e}"); return frame, found, {}
+    print(f"stub 'job ring': a batch's limit is stored at {found['ring']['store']:#x} and read at {found['ring']['load']:#x}, both ordered now")
     if frame is None:
         print(f"[RED] stub 'billboard skeleton lookup' left out: {skeleton}"); frame = found['ring']['store'] - _STORE
     return frame, found, {}
