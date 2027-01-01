@@ -71,7 +71,7 @@ static int bad(const char *p, int how);
 static int t_rename(const char *a, const char *b) { step(); if (bad(b, 'r')) return -1; int r = rename(a, b); if (!r) did("from", a), did("to", b); return r; }
 static int t_exchange(const char *a, const char *b) {
 #if !defined(_WIN32) && defined(RENAME_EXCHANGE)
-    if (getenv("EXCHANGE")) { step(); if (bad(b, 'r') || bad(a, 'o')) return -1; int r = renameat2(AT_FDCWD, a, AT_FDCWD, b, RENAME_EXCHANGE); if (!r) did("swap", a), did("swap", b); step(); return r; }   // (a stop right after it too: it may be the last change there is)
+    if (getenv("EXCHANGE")) { step(); if (bad(b, 'r') || bad(a, 'r') || bad(a, 'o') || bad(b, 'o')) return -1; int r = renameat2(AT_FDCWD, a, AT_FDCWD, b, RENAME_EXCHANGE); if (!r) did("swap", a), did("swap", b); step(); return r; }   // (a stop right after it too: it may be the last change there is)
 #endif
     (void)a; (void)b; errno = ENOSYS; return -1;
 }
