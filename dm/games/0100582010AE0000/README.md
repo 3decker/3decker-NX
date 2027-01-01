@@ -52,6 +52,8 @@ CryEngine gives a lock back with a plain store, which a phone's cores may show t
 
 `DM_CRYENGINE_FIX` (`option` "Fix for crashes and endless loading" and `recommend` in `game.tsv`, on by default) puts a barrier before each of those stores as the game is loaded. The prepared game stays as it is. **Not run on a phone here.** With it on, the log says `lock releases in` with the two counts, or `the engine's locks are left as they are` with the reason.
 
+**The loading screen that stays for good.** The file threads have the same code as Crysis Remastered's (`main+0x2bd3720`), where level changes stayed on the loading screen ([its page](../0100E66010ADE000/README.md#the-engines-locks-3decker-nx)), and get the same correction. ibuhs did not see that hang in this game. The log says `file threads look again`.
+
 ## Command memory (3decker-NX)
 
 Report #3160 (1.9.4, Adreno 750) closed on loading the campaign with `nn::diag` abort. Its backtrace is `sdk+0x144f18` (the abort), `main+0x2f70574`, two host frames, `main+0x2e16b80`; the host frames are `cmd_cb_call` in `hle_nvn.c` (read in that version's library), so `main+0x2f70574` is inside the game's callback for more command memory. The callback slept for some time and then stopped the game.

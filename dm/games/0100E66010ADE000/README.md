@@ -53,6 +53,8 @@ CryEngine gives a lock back with a plain store, which a phone's cores may show t
 
 `DM_CRYENGINE_FIX` (`option` "Fix for crashes and endless loading" and `recommend` in `game.tsv`, on by default) puts a barrier before each of those stores as the game is loaded. The prepared game stays as it is. **Not run on a phone here.** With it on, the log says `lock releases in` with the two counts, or `the engine's locks are left as they are` with the reason.
 
+**The loading screen that stays for good.** The engine's file threads stop taking requests while more than 10 MB of read data waits to be unpacked, and sleep on an event that only the next request signals. The main thread waits for one of the requests left on the list and sends no other (`main+0x2620a1c`, `main+0x2628b10`). ibuhs saw 4 of 6 changes into Recovery stay there on a Mac, and none of 9 with the correction: with requests on its list the thread sleeps 5 ms and looks again. The log says `file threads look again`.
+
 ## Command memory (3decker-NX)
 
 Report #3144 (1.9.4, Adreno 750): the menu freezes on New Game, with sound, no error and the main thread polling (its thread list, sent later with 2.0.2, is read under The stopped picture below). The sequel has the same engine and its report names one: Crysis 2 Remastered (#3160) stopped itself inside its callback for more command memory. The option is on here for that reason alone.

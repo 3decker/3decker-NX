@@ -7,15 +7,16 @@
 #include <string.h>
 
 // One main build. fns, stores: how many functions take a lock and how many stores of zero they hold in the console's main, as ibuhs counted them; 0: not known. They are for the log: a
-// barrier only takes outcomes away, so a count that differs (the rewriter moved a word, a mod) is no reason to leave the locks as they are
-typedef struct { const char *build; unsigned fns, stores; } gfix_row;
+// barrier only takes outcomes away, so a count that differs (the rewriter moved a word, a mod) is no reason to leave the locks as they are.
+// The rest are places in this build alone, 0 for none: gfix_stream's
+typedef struct { const char *build; unsigned fns, stores; uint32_t stream, wait_event, sleep_thread; } gfix_row;
 static const gfix_row k_gfix[] = {
-    { "45ce2b6625a3577162a1015d9f358ab6", 228, 774 },   // Crysis Remastered 1.8.0
-    { "b3967105033acc08a1860971b3a914b2", 428, 393 },   // Crysis 2 Remastered 1.3.0
-    { "53ea0196a4aeb260900e812de7fb0121", 0, 0 },       // Crysis 3 Remastered 1.3.0 (ibuhs has 1.2.0: 132 and 341)
+    { "45ce2b6625a3577162a1015d9f358ab6", 228, 774, 0x2620a1c, 0x2a137e0, 0x2a13060 },   // Crysis Remastered 1.8.0
+    { "b3967105033acc08a1860971b3a914b2", 428, 393, 0x2bd3720, 0x2fed880, 0x2fed2f0 },   // Crysis 2 Remastered 1.3.0
+    { "53ea0196a4aeb260900e812de7fb0121", 0, 0, 0, 0, 0 },       // Crysis 3 Remastered 1.3.0 (ibuhs has 1.2.0: 132 and 341)
 };
-enum { GFIX_SIZE = 0x8000 };   // room for 2,700 stores
-typedef struct { unsigned fns, stores; const char *why; } gfix_out;   // why: what was left alone, or NULL
+enum { GFIX_SIZE = 0x8000, GFIX_CODE = 0x100 };   // the first GFIX_CODE bytes: the places' code; the rest: the locks' (2,700 stores)
+typedef struct { unsigned fns, stores; int stream; const char *why; } gfix_out;   // why: what kept the locks as they are, or NULL; stream: 1 changed, -1 other code there, 0 not this build's
 
 static const gfix_row *gfix_find(const char *build) {
     for (unsigned i = 0; i < sizeof k_gfix / sizeof *k_gfix; i++) if (!strcmp(k_gfix[i].build, build)) return &k_gfix[i];
@@ -82,8 +83,34 @@ static unsigned gfix_locks(uint8_t *b, uint64_t text_end, uint64_t image, uint64
 end: free(s); free(site); return used;
 }
 
+static uint32_t gfix_beq(uint64_t from, uint64_t to) { return 0x54000000u | ((uint32_t)((int64_t)(to - from) >> 2) & 0x7FFFFu) << 5; }
+// An import's stub in main (adrp x16; ldr x17, [x16, #n]; add x16, x16, #n; br x17)
+static int gfix_is_stub(const uint8_t *b, uint64_t text_end, uint32_t o) {
+    return o && o + 16ull <= text_end && (gfix_w(b, o) & 0x9F00001F) == 0x90000010 && (gfix_w(b, o + 4) & 0xFFC003FF) == 0xF9400211 && (gfix_w(b, o + 8) & 0xFFC003FF) == 0x91000210
+        && gfix_w(b, o + 12) == 0xD61F0220;
+}
+// Is the word at site the bl to want?
+static int gfix_calls(const uint8_t *b, uint64_t text_end, uint32_t site, uint32_t want) { return site + 4ull <= text_end && gfix_w(b, site) == (gfix_b(site, want) | 0x80000000u); }
+static void gfix_call(uint8_t *b, uint32_t site, uint64_t at) { uint32_t j = gfix_b(site, at) | 0x80000000u; memcpy(b + site, &j, 4); }
+
+// The loading screen that stays for good. CryEngine's file threads stop taking requests while more than sys_streaming_memory_budget (10 MB) of read data waits to be unpacked: the thread
+// puts the request back on its list and sleeps on its event. Nothing wakes it when that memory is free again, only the next request does, and a main thread that waits for one of the
+// requests on the list sends no other. With requests on its list (x19 + 0x198 / 0x1a0) the thread now sleeps 5 ms and looks again; with an empty list it waits for the event as before.
+// ibuhs saw 4 of 6 level changes of Crysis Remastered stay on the loading screen, and none of 9 with this; Crysis 2 Remastered has the same code, and its hang was not seen
+static int gfix_stream(const gfix_row *r, uint8_t *b, uint64_t text_end, uint64_t at) {
+    if (!r->stream) return 0;
+    if (!gfix_is_stub(b, text_end, r->wait_event) || !gfix_is_stub(b, text_end, r->sleep_thread) || !gfix_calls(b, text_end, r->stream, r->wait_event)
+        || !gfix_reach(r->stream, at) || !gfix_reach(at + 20, r->sleep_thread) || !gfix_reach(at + 24, r->wait_event)) return -1;
+    uint32_t w[7] = { 0xA959A668, 0xEB09011F, gfix_beq(at + 8, at + 24),                            // ldp x8, x9, [x19, #0x198]; cmp x8, x9 (both dead here); b.eq the event
+                      0xD2896800, 0xF2A00980, gfix_b(at + 20, r->sleep_thread),                     // x0 = 5,000,000 ns; SleepThread, which returns behind the site
+                      gfix_b(at + 24, r->wait_event) };
+    memcpy(b + at, w, sizeof w); gfix_call(b, r->stream, at); return 1;
+}
+
 // main's code [base, base + text_end) and its image (MOD0, the unwind table), still writable; area: the GFIX_SIZE bytes behind it, from base. → 1: something was changed
 static int gfix_apply(const gfix_row *r, uint8_t *base, uint64_t text_end, uint64_t image, uint64_t area, gfix_out *out) {
-    memset(out, 0, sizeof *out); (void)r;
-    return gfix_locks(base, text_end, image, area, GFIX_SIZE, out) != 0;
+    memset(out, 0, sizeof *out);
+    int n = gfix_locks(base, text_end, image, area + GFIX_CODE, GFIX_SIZE - GFIX_CODE, out) != 0;
+    out->stream = gfix_stream(r, base, text_end, area);
+    return n || out->stream > 0;
 }

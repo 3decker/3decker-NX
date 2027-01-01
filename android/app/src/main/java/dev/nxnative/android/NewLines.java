@@ -29,6 +29,7 @@ final class NewLines {
         "%s: the lock word %#x at %#llx names no thread: thread %#x gets %s, as on Horizon (called from %s+%#llx)",
         "%sDM_NVN_CAPTURE: frame %d: %u submits, %llu segments, %u regions, %u textures (%llu read back, %.1f MB; %llu not captured), %llu addresses outside the pools, %llu registered textures outside them (%llu texture records written without storage, %llu textures with neither storage nor an image); %.1f MB in %.0f ms → %s%s; live digest %s (%ux%u VkFormat %u)",
         "%salbum: picture %dx%d, orientation %d, %s %s",
+        "%smain: the engine's file threads %s (DM_CRYENGINE_FIX)",
         "%sthe game asks for ray tracing (device flags %#x): %s",
         ">>> %s (32-bit)",
         "Android's memory limit for the app: %.0f MiB, %.0f used, %.0f left; MemAvailable %.0f MiB (%s)",

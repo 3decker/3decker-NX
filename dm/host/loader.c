@@ -1006,6 +1006,7 @@ static void guest_fix_install(module_t *m) {
     int n = gfix_apply(r, m->base, m->text_end, m->guest_fix_off, m->guest_fix_off, &o);
     if (o.why) LOG("[RED] main: the engine's locks are left as they are: %s (DM_CRYENGINE_FIX)", o.why);
     else LOG("main: %u lock releases in %u functions run behind a barrier (known from the console's: %u in %u) (DM_CRYENGINE_FIX)", o.stores, o.fns, r->stores, r->fns);
+    if (o.stream) LOG("%smain: the engine's file threads %s (DM_CRYENGINE_FIX)", o.stream > 0 ? "" : "[RED] ", o.stream > 0 ? "look again while requests wait for memory" : "are left as they are: other code stands there");
     if (n) plat_icache_invalidate(m->base, m->text_end);
     if (mprotect(m->base + m->guest_fix_off, GFIX_SIZE, PROT_READ | PROT_EXEC)) die("main mprotect added code");
     plat_icache_invalidate(m->base + m->guest_fix_off, GFIX_SIZE);

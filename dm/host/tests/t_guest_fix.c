@@ -49,8 +49,38 @@ static void locks(void) {
 #endif
 }
 
+enum { STUB_WAIT = 0x40, STUB_SLEEP = 0x60 };
+static void stub(uint32_t a) { w32(a, 0x90000010); w32(a + 4, 0xF9400211); w32(a + 8, 0x91000210); w32(a + 12, 0xD61F0220); }   // adrp x16; ldr x17, [x16]; add x16, x16, #0; br x17
+#ifdef __aarch64__
+// Runs the function at f (x0 its argument). The two imports become code that notes the call in x20 (1 the event, 2 the sleep) and its x0 in x21
+static void go(uint32_t f, void *arg, long *which, long *val) {
+    w32(STUB_WAIT, 0xD2800034); w32(STUB_WAIT + 4, 0xAA0003F5); w32(STUB_WAIT + 8, 0xD65F03C0);    // mov x20, #1; mov x21, x0; ret
+    w32(STUB_SLEEP, 0xD2800054); w32(STUB_SLEEP + 4, 0xAA0003F5); w32(STUB_SLEEP + 8, 0xD65F03C0);
+    __builtin___clear_cache((char *)t, (char *)t + IMAGE + GFIX_SIZE);
+    register long x0 __asm__("x0") = (long)arg; register long x16 __asm__("x16") = (long)(t + f); register long x20 __asm__("x20") = 0; register long x21 __asm__("x21") = 0;
+    __asm__ volatile("blr x16" : "+r"(x0), "+r"(x16), "+r"(x20), "+r"(x21) :: "x1", "x2", "x8", "x9", "x17", "x19", "x22", "x30", "memory", "cc");
+    *which = x20; *val = x21;
+}
+#endif
+static void stream(void) {
+    gfix_row r = k_gfix[0]; r.wait_event = STUB_WAIT; r.sleep_thread = STUB_SLEEP;
+    for (int k = 0; k < 4; k++) {
+        fresh(); stub(STUB_WAIT); stub(STUB_SLEEP);
+        uint32_t f = FN(0xAA1E03F6, 0xAA0003F3, 0x9108B000, NOP, 0xAA1603FE, RET); r.stream = f + 12;   // mov x22, x30; mov x19, x0; add x0, x0, #0x22c; the call; mov x30, x22; ret
+        w32(r.stream, gfix_b(r.stream, k == 2 ? STUB_SLEEP : STUB_WAIT) | 0x80000000u); if (k == 1) w32(STUB_SLEEP + 12, NOP);
+        memcpy(was, t, IMAGE); int n = gfix_apply(k == 3 ? &k_gfix[2] : &r, t, TEXT, IMAGE, IMAGE, &o);
+        if (k) { CHECK(n == 0 && o.stream == (k == 3 ? 0 : -1) && !changed(), "no import's stub, another call, or a build without the place: nothing is written"); continue; }
+        CHECK(n == 1 && o.stream == 1 && changed() == 1 && !o.stores, "one word of main changes");
+#ifdef __aarch64__
+        uint64_t th[0x40] = {0}; long which, val; th[0x198 / 8] = th[0x1a0 / 8] = 0x735b50d5c0;
+        go(f, th, &which, &val); CHECK(which == 1 && val == (long)th + 0x22c, "an empty list: waits for the event");
+        th[0x1a0 / 8] += 8; go(f, th, &which, &val); CHECK(which == 2 && val == 5000000, "a request on the list: sleeps 5 ms");
+#endif
+    }
+}
+
 int main(void) {
     CHECK(gfix_find("45ce2b6625a3577162a1015d9f358ab6") == &k_gfix[0] && !gfix_find("") && !gfix_find("45ce"), "only the builds of the table");
-    locks();
+    locks(); stream();
     puts("ok"); return 0;
 }

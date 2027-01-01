@@ -261,6 +261,14 @@ Under the scheduler lock, each waiter keeps the link that points to it in the wa
 - **Check:** `dm/host/tests/t_guest_fix.c` (made-up code, run on arm64 under qemu). The log's counts against ibuhs's: 228 functions and 774 stores in Crysis Remastered 1.8.0, 428 and 393 in Crysis 2 Remastered 1.3.0. **Not run with a game.**
 - **Found on:** [Crysis Remastered](../../dm/games/0100E66010ADE000/README.md#the-engines-locks-3decker-nx), [Crysis 2 Remastered](../../dm/games/0100582010AE0000/README.md#the-engines-locks-3decker-nx) and [Crysis 3 Remastered](../../dm/games/0100CD3010AE2000/README.md#the-engines-locks-3decker-nx), by ibuhs (MIT).
 
+### CryEngine's file threads sleep with requests left on their list
+
+- **Symptom:** a level change stays on the loading screen for good. A file thread waits for its light event with requests on its list and no streaming memory in use; the main thread waits for one of those requests (`CReadStream::Wait`).
+- **Cause:** the game's own. While more than `sys_streaming_memory_budget` (10 MB) of read data waits to be unpacked, the thread puts a request back on its list and sleeps on its event. Freeing that memory does not signal it; only a new request does.
+- **Fix:** `DM_CRYENGINE_FIX` (the section above): the call to `WaitLightEvent` at the build's place goes to a few instructions that sleep 5 ms instead while the list holds requests.
+- **Check:** `t_guest_fix.c` runs them on arm64 under qemu with an empty and a filled list. ibuhs's runs on a Mac: 4 of 6 level changes stayed without it, none of 9 with it. **Not run on a phone here.**
+- **Found on:** [Crysis Remastered](../../dm/games/0100E66010ADE000/README.md#the-engines-locks-3decker-nx) 1.8.0 (`main+0x2620a1c`), by ibuhs (MIT). [Crysis 2 Remastered](../../dm/games/0100582010AE0000/README.md#the-engines-locks-3decker-nx) 1.3.0 has the same code (`main+0x2bd3720`).
+
 ### Job vectors emptied by a tidy while workers take from them
 
 - **Symptom:** the picture stops (sound goes on) a few minutes in, at random places, or a job worker crashes on a null job (`CRASH sig=11 addr=0x378`, a store into the job). The thread dump shows the pool's workers `running/not waiting` with millions of mutex lock and unlock SVCs each, the pool's count of jobs not done above 0 and its job vectors empty, and the main thread waiting for the pool to go idle.
