@@ -36,7 +36,7 @@ final class GameRequest {
         Entry(String titleId, String console, String name, String version, String file, long added, boolean requested) {
             this.titleId = baseId(titleId == null ? "" : titleId);
             this.part = !this.titleId.equalsIgnoreCase(titleId == null ? "" : titleId);
-            this.console = SWITCH2.equals(console) || this.titleId.startsWith("04") ? SWITCH2 : SWITCH1;
+            this.console = this.titleId.startsWith("04") || SWITCH2.equals(console) && !this.titleId.startsWith("01") ? SWITCH2 : SWITCH1;   // the title ID says it: the Switch 2 side asks for a Switch 1 game too (one tried there)
             this.name = field(name);
             this.version = field(version);
             this.file = field(file);

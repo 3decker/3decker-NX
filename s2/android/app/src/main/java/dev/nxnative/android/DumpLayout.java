@@ -378,6 +378,9 @@ final class DumpLayout {
     }
 
     /** What {@link #find} found: the game and the version Prepare starts from with its modules' build IDs, or why there is none (error, a sentence) */
+    /** 3DECKER-NX: the game's program is 32-bit: the generic host takes AArch64 only */
+    private static final class Bits32 extends IOException { Bits32(String m) { super(m); } }
+
     static final class Found {
         String titleId, error;
         Profile profile;
@@ -388,6 +391,7 @@ final class DumpLayout {
         boolean otherBuild;   // refused only because no version is one of the profile's builds: Try anyway (find with anyBuild) can prepare it untested
         boolean untested;     // found with anyBuild: the newest version, of a build the profile does not list
         boolean alsoBuild;    // 3DECKER-NX: found by a game.tsv also_build row (Mario Kart World 1.9.0): a listed build whose shader tables are not the build row's
+        boolean bits32;       // 3DECKER-NX: refused because its program is 32-bit (Bits32)
         String detail = "";   // the technical part of error (build IDs, what this app supports), for Details
     }
 
@@ -472,7 +476,7 @@ final class DumpLayout {
                     f.dlc = dlc == null ? 0 : dlc.length;
                 }
                 return null;
-            } catch (IOException e) { return e.getMessage(); }
+            } catch (IOException e) { f.bits32 = e instanceof Bits32; return e.getMessage(); }
         }
         if (prof == null) {
             // a dump whose program n > 0 this APK runs (Pack.playableIdOf) holds that program: Profile.missing's sentence for a Switch 1-only dump does not apply
@@ -678,8 +682,8 @@ final class DumpLayout {
         if (!Pack.checkedProgramId(npdm, "main.npdm").equals(id)) throw new IOException("The selected version belongs to another title.");
         // 3DECKER-NX: a Switch 1 game added under Switch 2 (title ID 01...): Switch 1 games, 32-bit ones too (from 1.4.3), are added under Consoles › Switch 1
         if ((npdm[0xc] & 1) == 0 && id.toUpperCase(java.util.Locale.ROOT).startsWith("01"))
-            throw new IOException("This is a Switch 1 game. Add it under Consoles › Switch 1: that side runs Switch 1 games, 32-bit ones too.");
-        if ((npdm[0xc] & 1) == 0) throw new IOException("This program uses 32-bit instructions. The Android host requires AArch64.");
+            throw new Bits32("This is a Switch 1 game. Add it under Consoles › Switch 1: that side runs Switch 1 games, 32-bit ones too.");
+        if ((npdm[0xc] & 1) == 0) throw new Bits32("This program uses 32-bit instructions. The Android host requires AArch64.");
         if (label == null) {
             int end = 0x20;
             while (end < 0x30 && npdm[end] != 0) end++;

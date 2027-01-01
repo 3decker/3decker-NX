@@ -12,6 +12,7 @@ import java.util.List;
  * its sheet: what is missing, how many players already asked for it (the Worker's /request/count, only when it answers), Request this game (sent with no
  * account to the Worker's /request; the prefilled GitHub form, AboutData.requestGame, when there is no Worker or the send fails), what the request carries,
  * and, on a card, Remove. A card whose game has a profile now (an update brought it) offers Add it now: the file the player picked goes through Add game again.
+ * A Switch 1 game can also be tried without a profile, on the Switch 2 side (canTry), after a warning.
  * Used by Home's Add game (MainActivity.wrongConsole) and, through S2Hooks.requestGame, by the Switch 2 side.
  */
 public final class GameRequestUi {
@@ -90,18 +91,25 @@ public final class GameRequestUi {
             sh.setNegativeButton(t(a, "Close"), null).show();
             return;
         }
-        box.text(dev.peanuts.ui.Lang.any(a, e.shown() + " (" + e.titleId + ") does not have a profile in 3decker-NX yet, so it cannot be played for now."));
+        boolean tryIt = canTry(a, e);
+        if (tryIt) box.text(dev.peanuts.ui.Lang.format(a, "{} does not have a profile in 3decker-NX yet. Without one we do not know if it works.", e.shown()));
+        else box.text(dev.peanuts.ui.Lang.any(a, e.shown() + " (" + e.titleId + ") does not have a profile in 3decker-NX yet, so it cannot be played for now."));
         if (extra != null && !extra.isEmpty()) box.text(extra);
         if (!card && kept(a, e.titleId)) box.text(t(a, "It stays in All consoles as Not supported yet. When an update brings its profile, you can add it from there."));
         TextView count = box.text("");
         count.setVisibility(View.GONE);
         box.note(t(a, "Request this game sends its name, title ID, version and console, the app's version, your phone's model and its GPU. Never your game files, keys or folders."));
         if (e.requested) box.note(t(a, "You already requested it from this phone."));
+        android.app.AlertDialog[] open = new android.app.AlertDialog[1];
+        if (tryIt) {   // the request stays the first button, Try without a profile under it
+            box.add(Ui.button(a, t(a, "Request this game"), Ui.Kind.PRIMARY, v -> { open[0].dismiss(); send(a, e, changed); }), 14);
+            box.add(Ui.button(a, t(a, "Try without a profile"), Ui.Kind.TONAL, v -> { open[0].dismiss(); tryAsk(a, e); }), 8);
+        }
         box.add(Ui.button(a, t(a, "See compatible games"), Ui.Kind.TONAL, v -> GameFinder.open(a)), 8);   // 3DECKER-NX: the list of games with a profile (GameFinder)
         sh.setTitle(card ? e.shown() : t(a, "No profile yet")).setView(box);
-        sh.setPositiveButton(t(a, "Request this game"), (d, w) -> send(a, e, changed));
+        if (!tryIt) sh.setPositiveButton(t(a, "Request this game"), (d, w) -> send(a, e, changed));
         if (card) sh.setNeutralButton(t(a, "Remove"), (d, w) -> { remove(a, e.titleId); if (changed != null) changed.run(); });
-        sh.setNegativeButton(t(a, "Close"), null).show();
+        open[0] = sh.setNegativeButton(t(a, "Close"), null).show();
         askCount(a, e.titleId, n -> {
             if (n <= 0) return;
             count.setText(dev.peanuts.ui.Lang.any(a, n == 1 ? "Already requested by 1 player" : "Already requested by " + n + " players"));
@@ -109,10 +117,39 @@ public final class GameRequestUi {
         });
     }
 
-    /** Home's Library card of a game with no profile (its game page, GameSheet: the Library keeps that card itself): the request sheet, Switch 1 */
-    public static void forLibrary(Activity a, String titleId, String name, long version) {
+    // ---- Try without a profile: a Switch 1 game on the Switch 2 side, whose engine prepares a game from its files alone ----
+
+    /** Whether the sheet offers it: a Switch 1 game with a file to start from, in an app that has the Switch 2 side or can add it (never Legacy or Mali) */
+    static boolean canTry(Activity a, GameRequest.Entry e) {
+        return GameRequest.SWITCH1.equals(e.console) && !e.part && !e.file.isEmpty() && S2.code() && (S2.present() || dev.peanuts.update.PieceStore.inPieces(a));
+    }
+
+    /** The warning, every time: nothing starts before the player's yes */
+    private static void tryAsk(Activity a, GameRequest.Entry e) {
+        dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
+        box.text(dev.peanuts.ui.Lang.format(a, "The app will try to prepare {} from its files alone, with no settings made for it.", e.shown()));
+        android.widget.LinearLayout card = dev.peanuts.ui.PUi.inner(a, R.color.bn_warn_tint);
+        card.addView(dev.peanuts.ui.PUi.text(a, t(a, "Before you try"), 14, R.color.bn_text, 700));
+        for (String s : new String[] {"It may not open, may close, look wrong or run slowly.", "Preparing it can take long and use several GB.",
+                "Its save is kept apart. If it gets a profile one day, the save may not move over by itself."})
+            dev.peanuts.ui.PUi.add(card, dev.peanuts.ui.PUi.text(a, "\u2022 " + t(a, s), 14, R.color.bn_text, 400), 6);
+        box.group(card);
+        box.group(dev.peanuts.ui.PUi.text(a, t(a, "Your other games and saves do not change. This game will show in the Switch 2 list, because it uses that engine."), 13, R.color.bn_text_2, 400));
+        new dev.peanuts.ui.Sheet(a).setTitle(t(a, "It may not open")).setView(box)
+                .setPositiveButton(t(a, "Try it anyway"), (d, w) -> tryNow(a, e))
+                .setNegativeButton(t(a, "Cancel"), null).show();
+    }
+
+    private static void tryNow(Activity a, GameRequest.Entry e) {
+        if (S2.present()) { S2.tryHere(a, e.titleId, e.shown(), e.file); return; }
+        if (ConsolesPage.need(a, AllGamesActivity.SWITCH2, t(a, "A game without a profile uses the Switch 2 engine. Once it is installed, add the game again to try it."), () -> { })) return;
+        new dev.peanuts.ui.Sheet(a).setMessage(t(a, "Switch 2 is not in your app. Add it in Settings, Installed consoles.")).setPositiveButton("OK", null).show();
+    }
+
+    /** Home's Library card of a game with no profile (its game page, GameSheet: the Library keeps that card itself): the request sheet, Switch 1. file: its base game's, to try it from */
+    public static void forLibrary(Activity a, String titleId, String name, long version, java.io.File file) {
         if (!GameRequest.validId(titleId)) return;
-        sheet(a, new GameRequest.Entry(titleId, GameRequest.SWITCH1, name, version > 0 ? "v" + version : "", "", 0, false), false, null, null, null);
+        sheet(a, new GameRequest.Entry(titleId, GameRequest.SWITCH1, name, version > 0 ? "v" + version : "", file == null ? "" : file.getAbsolutePath(), 0, false), false, null, null, null);
     }
 
     /** Add game (Home's, or the Switch 2 side's): a game with no profile: kept as a card, then its sheet (extra: a line more, such as another region's release) */

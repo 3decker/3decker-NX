@@ -19,8 +19,24 @@ final class S2 {
             HOOKS = "dev.nxnative.android.s2.S2Hooks";
     private S2() {}
 
-    static boolean present() {
-        try { Class.forName(MAIN); return Pieces.has("libnxhost_generic.so"); } catch (ClassNotFoundException e) { return false; }
+    static boolean present() { return code() && Pieces.has("libnxhost_generic.so"); }
+
+    /** Whether this app can have the Switch 2 side: its code stays in the base when its engine is a piece that can be added (Pieces); never in the Legacy and Mali apps */
+    static boolean code() {
+        try { Class.forName(MAIN); return true; } catch (ClassNotFoundException e) { return false; }
+    }
+
+    /**
+     * Try without a profile (GameRequestUi): its Add game takes this Switch 1 game, and does not offer the Switch 1 side again, which has just said that it has no profile. That
+     * word goes by a call (its tryHere), not in the intent: its activity is exported, so an intent's extras could come from any app. file: a path or a picked document
+     */
+    static void tryHere(Activity from, String titleId, String name, String file) {
+        try { Class.forName(MAIN).getMethod("tryHere", String.class, String.class).invoke(null, titleId, name); }
+        catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side asks about a Switch 1 game again: " + e); }
+        Intent i = new Intent().setClassName(from, MAIN);
+        if (file.startsWith("content:")) i.putExtra("tdx_add_switch2_uri", file).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        else i.putExtra("tdx_add_switch2_path", file);
+        from.startActivity(i);
     }
 
     /** Asterwake's Application setup, in every process (its components run in this app's processes and in its own :*_s2 ones) */

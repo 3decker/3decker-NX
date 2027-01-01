@@ -127,7 +127,10 @@ public final class ConsolesPage extends Activity {
     static void open(Activity a) { a.startActivity(new Intent(a, ConsolesPage.class)); }
 
     /** A game whose console is not in the app: offers it. False: this app has no pieces to add, and the caller says so. closed runs when the player is done with the sheet */
-    static boolean need(Activity a, String console, Runnable closed) {
+    static boolean need(Activity a, String console, Runnable closed) { return need(a, console, null, closed); }
+
+    /** why: a line of the caller's over the console, null for none */
+    static boolean need(Activity a, String console, String why, Runnable closed) {
         if (!PieceStore.inPieces(a)) return false;
         PieceStore.State s;
         try { s = PieceStore.state(a); } catch (java.io.IOException | RuntimeException e) { return false; }
@@ -137,6 +140,7 @@ public final class ConsolesPage extends Activity {
         TreeSet<String> want = new TreeSet<>(s.have);
         want.add(k);
         Sheet.Body b = new Sheet.Body(a);
+        if (why != null) b.group(PUi.body(a, why));
         LinearLayout r = row(a, k, mb(size), true, null);
         r.setPadding(0, 0, 0, 0);
         b.group(r);

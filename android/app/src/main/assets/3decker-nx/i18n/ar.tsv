@@ -8363,3 +8363,20 @@ Installed, {}	مثبَّت، {}
 You ticked {}	حدّدت {}
 Nothing changed. Connect to download {}.	لم يتغير شيء. اتصل بالإنترنت لتنزيل {}.
 You free up {}. Your saves and your games stay.	ستوفّر {}. تبقى حفظاتك وألعابك.
+{} does not have a profile in 3decker-NX yet. Without one we do not know if it works.	لا يوجد ملف تعريف للعبة {} في 3decker-NX بعد. وبدونه لا نعرف إن كانت تعمل.
+Try without a profile	جرّبها بدون ملف تعريف
+The app will try to prepare {} from its files alone, with no settings made for it.	سيحاول التطبيق تجهيز {} من ملفاتها فقط، بدون إعدادات مخصصة لها.
+Before you try	قبل أن تجرّب
+It may not open, may close, look wrong or run slowly.	قد لا تفتح، أو تُغلق، أو تظهر بشكل خاطئ، أو تعمل ببطء.
+Preparing it can take long and use several GB.	قد يستغرق تجهيزها وقتًا طويلًا ويشغل عدة غيغابايت.
+Its save is kept apart. If it gets a profile one day, the save may not move over by itself.	يُحفظ تقدمك فيها على حدة. إذا توفر لها ملف تعريف يومًا ما، فقد لا ينتقل التقدم تلقائيًا.
+Your other games and saves do not change. This game will show in the Switch 2 list, because it uses that engine.	لا تتغير ألعابك الأخرى ولا ملفات حفظها. ستظهر هذه اللعبة في قائمة Switch 2 لأنها تستخدم ذلك المحرك.
+It may not open	قد لا تفتح
+Try it anyway	جرّبها على أي حال
+A game without a profile uses the Switch 2 engine. Once it is installed, add the game again to try it.	اللعبة التي بلا ملف تعريف تستخدم محرك Switch 2. بعد تثبيته، أضف اللعبة مرة أخرى لتجربتها.
+Switch 2 is not in your app. Add it in Settings, Installed consoles.	‏Switch 2 ليس في تطبيقك. أضفه من الإعدادات، الأجهزة المثبَّتة.
+This game cannot be tried	لا يمكن تجربة هذه اللعبة
+{} is a 32-bit game, and without a profile the app cannot prepare it.	‏{} لعبة 32 بت، وبدون ملف تعريف لا يستطيع التطبيق تجهيزها.
+You can request it: that tells us how many players are waiting for it.	يمكنك طلبها: هكذا نعرف كم لاعبًا ينتظرها.
+No profile · not tested	بلا ملف تعريف · غير مختبرة
+The report will say “no profile”, so it is not mixed with the games that have one.	سيذكر التقرير «بلا ملف تعريف»، حتى لا يختلط بالألعاب التي لها ملف.
