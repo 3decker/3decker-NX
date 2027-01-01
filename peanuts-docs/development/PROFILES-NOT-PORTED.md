@@ -406,7 +406,7 @@ Still out:
 - LEGO Harry Potter Collection (`010052A00B5D2000`, two requests): a decoder of LZHAM, native code in the app, and a depth mode that outlives a second `nvnDeviceInitialize`. Here since 2.1.8 with the decoder, untested. So is EA SPORTS FC 24 (`0100BDB01A0E6000`), from ibuhs/FC24iOS, whose patches are MIT by its README.
 - Kingdom Come: Deliverance (`0100650018FE0000`, one request): a reader of its Oodle ZIPs, a 39-bit memory layout and host changes.
 - Wargroove (`01000F0002BB6000`) and Wargroove 2 (`0100AD401A2F0000`), one request each: their asset packs are encrypted with a key taken from the game's code. Not done here on purpose.
-- Sniper Elite V2 Remastered and Crypt Custodian (one request each), and the most asked for of the rest (FIFA 19, Attack on Titan 2, NARUTO Storm 2 and 4, EARTH DEFENSE FORCE 4.1, Capcom Fighting Collection 2): no open project has a profile. The build IDs, the module list and the memory layout can only be read from the game: a player's own survey is needed first.
+- Sniper Elite V2 Remastered and Crypt Custodian (one request each), and the most asked for of the rest (FIFA 19, Attack on Titan 2 (here since 2.1.9), NARUTO Storm 2 and 4, EARTH DEFENSE FORCE 4.1, Capcom Fighting Collection 2): no open project has a profile. The build IDs, the module list and the memory layout can only be read from the game: a player's own survey is needed first.
 - Pokémon Friends (account and add-on calls), DOOM (2016), Clubhouse Games, Street Fighter 30th, Tomb Raider I-III and IV-VI: host or rewriter work, not started.
 - Older versions of games we have in a newer one (Atelier Ryza 1.0.0, Bayonetta 1.0, Metroid Dread 1.0.0, NieR 1.0.2, High On Life 1.0.0, It Takes Two 1.0.2 in peanuts-kits; 16 more in nxnative): the free update is the version our tables were made from.
 - Borderlands: Game of the Year Edition 1.0.2: peanuts-kits and nxnative give `main` build IDs that differ in one digit (`...7868078d...` and `...7860078d...`). Ours is nxnative's, whose author ran the game; no dump here to settle it.
@@ -506,3 +506,26 @@ Left out:
 - Metro: Last Light (`0100F0400E850000`): its name does not fit the profile whose program it would share. Piczle Colors (`010002A00D168000`): a demo.
 - No source gives the name of `010016C00F474000`, `01009EB00EBAA000` and `01002E800E9D4000` (programs of The Witcher 3), `01003B701D174000` and `0100FCC01CC40000` (THE KING OF FIGHTERS XIII) and `0100787024044000` (Trails beyond the Horizon).
 - Every edition whose build IDs are of versions no profile here takes, one of them The Witcher 3 (`0100BFE00E9CA000`, one request).
+
+## 2.1.9 (2027-01-01)
+
+Looked at: the 161 forks and related repositories changed that day, for profiles this app lacks, and the most asked for of the requests still open.
+
+Taken, untested here: Attack on Titan 2 (`010034500641A000`, peanuts-kits #681, with the LINKDATA reader of peanuts-native #4403), Eiyuden Chronicle: Rising (#685, whose 60 fps cap is the corrected one), Super Meat Boy (#697) and BUNNY GARDEN 2 (#683).
+
+Left out:
+
+- RIICHI MAHJONG (`0400BD002562A000`, Switch 2), nxnative 6448b16d (MIT): its notes count on a shared correction of that commit for Unity 6000.0 (FMOD's output stream started twice), which is not here. The correction changes
+  how other Unity 6000.0 games are prepared, so it needs a decision of its own.
+- Worldless (`01005B801A82E000`), a fork of peanuts-native (branch `worldless-pr`, GPL-3.0-or-later): nobody has run it.
+
+Asked for and without a profile in any open project. The build IDs, the module list and the memory layout can only be read from the game with its last update:
+
+- Jujutsu Kaisen Cursed Clash (`01002FC012548000`, 32 players, and `010085401A454000`), Unreal Engine 4. A closed iOS app lists the second as playable; its profile is not public.
+- Cricket 19 (`010022D00D4F0000`, 32 players).
+- LEGO Marvel Super Heroes 2 (`0100D3A00409E000`, 24 players).
+- DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition (`0100E9A00CB30000`, 23 players). The Japanese release is here; its program is another one.
+- EARTH DEFENSE FORCE 4.1 (`0100C7B013D18000`, 11 players), sold in Japan only.
+
+`0100DAF710194000` and `0100523ACE3CE000`, asked for as Persona 3 Reload, are not Nintendo title IDs: they are packages a PC tool made from the Switch 2 game for the original Switch. The app plays the Switch 2 game
+(`040091C0232EE000`), and a request for one of them now says so (`GameRequest.java` `CONVERTED`).

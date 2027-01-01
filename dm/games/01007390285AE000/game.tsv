@@ -1,0 +1,47 @@
+# Game profile of BUNNY GARDEN 2 (Switch, base game v0 = 1.0.4), Unity 6000.0.61f1 IL2CPP with FMOD, SDK 20.5.19, NVN.
+# Made from a survey of the game files: README.md
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 88a60591 (boomerkuigi, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	01007390285AE000
+program_id	01007390285AE000
+
+# ---- App ----
+name	BUNNY GARDEN 2
+
+# ---- Versions ----
+build	v0	1.0.4	main=284aead26d3090262739d2c34a1b6a39	subsdk0=b1b31ebc17b9417164a4f5fea049367e	sdk=8bfebccd6f5c1392597b364b9ab22a8d
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	Data/globalgamemanagers
+zip_store	.assets:.bin:.bundle:.dat:.resource:.ress
+
+# ---- Memory ----
+# The layout of the other Unity 6000.0 games (BALL x PIT has this very sdk): main never sets a heap, a 5 GB block with a 4.375 GB alias region, where the game maps its memory itself
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 16 MB of system resource
+sys_resource	0x1000000
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Rendering ----
+# the mode the run's log shows (depth mode near=0)
+depth_mode	zero
+
+# ---- Frame pacing ----
+# Memory pools given back on a worker thread, as in Disney Dreamlight Valley (Unity 6000.0)
+pool_giveback	async
+
+# ---- Frame rate ----
+# No rows: the game paces itself at 30 fps (present interval 2), as played. The launcher's default cap of 60 is not applied to it (README.md)
+
+# ---- Shader split ----
+shader_groups	/Resources/=engine /StreamingAssets/=assets /Data/=data
+shader_note	BUNNY GARDEN 2 shaders

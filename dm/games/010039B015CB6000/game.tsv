@@ -1,0 +1,54 @@
+# Game profile of Eiyuden Chronicle: Rising (Switch, update v131072 = 1.02), Unity 2020.3.25f1 IL2CPP with FMOD, SDK 13.3.2, NVN.
+# Played on one phone: README.md
+# 3DECKER-NX: profile of davdxpx/peanuts-kits b250a1c0 (boomerkuigi, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	010039B015CB6000
+program_id	010039B015CB6000
+
+# ---- App ----
+name	Eiyuden Chronicle: Rising
+
+# ---- Versions ----
+build	v131072	1.02	main=39dc785d9073c22bd0379d979532ee1a	subsdk0=a8cb97803f7f442a3b6cce1c7cd4ee4a	sdk=357efc198e728cb5d55265aff304f03c
+package	v131072
+shader_versions	v131072
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	Data/globalgamemanagers
+zip_store	.assets:.dat:.png:.resource:.ress
+
+# ---- Memory ----
+# The layout of THE HOUSE OF THE DEAD: Remake and AI: THE SOMNIUM FILES - nirvanA Initiative (both Unity 2020.3): a 16 GB alias region, address space only.
+# The game mapped its alias region up to +8.25 GB (OnePlus 13s, 2027-01-01, kit 1.0.0), so the survey's 4.375 GB would have run out
+mem_reserve	0x428000000
+mem_alias	0x400000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the rewritten modules (84 MB) are over the default 64 MB (profile_guess.mem_used on the pack)
+mem_used	0x5800000
+# the NPDM declares 16 MB of system resource
+sys_resource	0x1000000
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Rendering ----
+# the depth mode the game sets, from the run's log (depth mode near=0)
+depth_mode	zero
+
+# ---- Frame pacing ----
+# Memory pools given back on a worker thread, as in Eiyuden Chronicle: Hundred Heroes
+pool_giveback	async
+
+# ---- Frame rate ----
+# Display-paced 30 and 60 fps caps, starting at 60. About 12 minutes at 60 ran at 59.0 fps, and the player found the game's speed normal, by eye.
+# Game owned keeps the game's own pacing (present interval 2, 30 fps). The 30 cap has not run
+# No fps_limit: app 0.2.3 then starts at 60 and paces by the display. With fps_limit 60 and no present_interval display (kit 1.0.1) it does not, and no cap is applied
+fps_limit_present	1
+fps_modes	30,60
+
+# ---- Shader split ----
+shader_groups	/Resources/=engine /Data/=data
+shader_note	Eiyuden Chronicle: Rising shaders

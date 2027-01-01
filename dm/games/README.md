@@ -1279,6 +1279,10 @@ One row per profile; the notes are each profile's `README.md`.
 | [FIFA 19](0100FFA0093E8000/README.md) | `0100FFA0093E8000` | 1.0.6 | 5.3.0 | EA's FIFA engine; our own profile, prepared on a PC, untested on a phone | NVN |
 | [LEGO Harry Potter Collection](010052A00B5D2000/README.md) | `010052A00B5D2000` | 1.0.1 | 5.4.0 | TT Games and Double Eleven (the launcher and both games in NROs); profile from nxnative, untested here | NVN |
 | [EA SPORTS FC 24](0100BDB01A0E6000/README.md) | `0100BDB01A0E6000` | 1.53.dd6d | 15.3.2 | Frostbite (its NVN renderer in an NRO); profile from FC24iOS, untested here | NVN |
+| [Attack on Titan 2](010034500641A000/README.md) | `010034500641A000` | 1.0.14 | 3.5.1 | KTGL (Koei Tecmo) on NVN; profile from peanuts-kits, untested here | NVN |
+| [Eiyuden Chronicle: Rising](010039B015CB6000/README.md) | `010039B015CB6000` | 1.02 | 13.3.2 | Unity 2020.3.25f1 (IL2CPP), FMOD; profile from peanuts-kits, untested here | NVN |
+| [Super Meat Boy](01004F8006A78000/README.md) | `01004F8006A78000` | 1.0.0 | 3.5.1 | its own engine, NVN; profile from peanuts-kits, untested here | NVN |
+| [BUNNY GARDEN 2](01007390285AE000/README.md) | `01007390285AE000` | 1.0.4 | 20.5.19 | Unity 6000.0.61f1 (IL2CPP), FMOD; profile from peanuts-kits, untested here | NVN |
 
 ## Keys
 

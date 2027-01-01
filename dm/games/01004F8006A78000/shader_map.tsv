@@ -1,0 +1,19 @@
+# kind: evidence  Super Meat Boy experimental shader profile (GLSLC in RomFS + main) → control section + code area keys (dm/gfx/tools/shader_split.py)
+# column 5 records where each key first appears; no PC shader pairing supplied
+package	index	stage	dm_ctl_sha16	source
+vs_romfs.bin	0	vertex	ebb5b47298c02b7e	/resources/ShaderDump/nx/CombinedShader_104.vsh#GLSLC@0x0
+ps_romfs.bin	0	pixel	a7e065055aada027	/resources/ShaderDump/nx/CombinedShader_180.psh#GLSLC@0x0
+vs_romfs.bin	1	vertex	ddabba3f33078c1b	/resources/ShaderDump/nx/CombinedShader_220.vsh#GLSLC@0x0
+ps_romfs.bin	1	pixel	fe4dc05ce11e4b05	/resources/ShaderDump/nx/CombinedShader_223.psh#GLSLC@0x0
+vs_romfs.bin	2	vertex	4774ee5051967857	/resources/ShaderDump/nx/CombinedShader_228.vsh#GLSLC@0x0
+ps_romfs.bin	2	pixel	27df20e7addcda58	/resources/ShaderDump/nx/CombinedShader_263.psh#GLSLC@0x0
+ps_romfs.bin	3	pixel	228c676ad35fa2a8	/resources/ShaderDump/nx/CombinedShader_328.psh#GLSLC@0x0
+ps_romfs.bin	4	pixel	550009e7ba2fa256	/resources/ShaderDump/nx/CombinedShader_367.psh#GLSLC@0x0
+ps_romfs.bin	5	pixel	1f0a6fdac6a76a34	/resources/ShaderDump/nx/CombinedShader_397.psh#GLSLC@0x0
+vs_romfs.bin	3	vertex	523bab56c976c552	/resources/ShaderDump/nx/CombinedShader_442.vsh#GLSLC@0x0
+ps_romfs.bin	6	pixel	e77341d5199f7e59	/resources/ShaderDump/nx/CombinedShader_446.psh#GLSLC@0x0
+ps_romfs.bin	7	pixel	c0f69812b980014e	/resources/ShaderDump/nx/CombinedShader_456.psh#GLSLC@0x0
+ps_romfs.bin	8	pixel	94accd476ac6f52b	/resources/ShaderDump/nx/CombinedShader_485.psh#GLSLC@0x0
+ps_romfs.bin	9	pixel	2aac7c24f550136d	/resources/ShaderDump/nx/CombinedShader_582.psh#GLSLC@0x0
+ps_romfs.bin	10	pixel	299c3613d08878c9	/resources/ShaderDump/nx/CombinedShader_631.psh#GLSLC@0x0
+ps_romfs.bin	11	pixel	26f2e50176d5ead3	/resources/ShaderDump/nx/CombinedShader_686.psh#GLSLC@0x0

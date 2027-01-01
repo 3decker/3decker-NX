@@ -704,6 +704,10 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Depixtion (another edition) | `0100FF1011870000` | Another edition of a game already here (same program as `0100C9100FAE2000`), not tested yet in this app; update 1.5 |
 | FIFA 19 | `0100FFA0093E8000` | Our own profile, prepared on a PC and not tested yet on a phone; update 1.0.6 (v393216) only |
 | EA SPORTS FC 24 | `0100BDB01A0E6000` | Profile from [ibuhs/FC24iOS](https://github.com/ibuhs/FC24iOS) (45358c1d, by ibuhs; MIT), not tested yet in this app and never run on Android; update 1.53.dd6d (v131072). We do not have this game: it has never run in this app |
+| Attack on Titan 2 | `010034500641A000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (e9a071cd, by marcinsz89; GPL-3.0-only), not tested yet in this app; update 1.0.14 (v917504). It has only been played with a Turnip driver. The Final Battle DLC has not been tried |
+| Eiyuden Chronicle: Rising | `010039B015CB6000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b250a1c0, by boomerkuigi; GPL-3.0-only), not tested yet in this app; update 1.02 (v131072). It has only been played with a Turnip driver |
+| Super Meat Boy | `01004F8006A78000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (a558aff5, by Moyka009; GPL-3.0-only), not tested yet in this app; base version 1.0.0 (v0). It has only been played with a Turnip driver |
+| BUNNY GARDEN 2 | `01007390285AE000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (88a60591, by boomerkuigi; GPL-3.0-only), not tested yet in this app; base version 1.0.4 (v0). It has only been played with a Turnip driver |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -1621,7 +1625,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1188 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The table also lists 1 Switch 2 game that the same engine plays, not counted here: Yoshi and the Mysterious Book. The count of Switch 1 profiles is 22 higher than that number, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1192 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The table also lists 1 Switch 2 game that the same engine plays, not counted here: Yoshi and the Mysterious Book. The count of Switch 1 profiles is 22 higher than that number, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -1704,6 +1708,7 @@ This table has the 1188 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Atelier Sophie: The Alchemist of the Mysterious Book DX | `0100D8701421C000` | 1.0.3 | No |  |
 | Atelier Yumia: The Alchemist of Memories & the Envisioned Land | `0100544020572000` | 1.7.0 | No |  |
 | Atelier Yumia: The Alchemist of Memories & the Envisioned Land (Japanese version) | `010054A020574000` | 1.0.1 | No |  |
+| Attack on Titan 2 | `010034500641A000` | 1.0.14 | No |  |
 | Avatar Legends™: The Fighting Game | `0100CBB027BA4000` | 1.0.5 | No |  |
 | Axiom Verge | `0100052004384000` | 1.0.3, 1.0.5 | No |  |
 | Baba Is You | `01002CD00A51C000` | 1.0.12 | No |  |
@@ -1764,6 +1769,7 @@ This table has the 1188 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Brotato | `01002EF01A316000` | 1.1.14.5a, 1.1.15.4 | No | <a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
 | Brothers: A Tale of Two Sons | `01000D500D08A000` | 1.0.02 | No |  |
 | Bulletstorm: Duke of Switch Edition | `01003DD00D658000` | 1.0.0 | No |  |
+| BUNNY GARDEN 2 | `01007390285AE000` | 1.0.4 | No |  |
 | Burnout Paradise Remastered | `0100DBF01000A000` | 1.0.0 | No | <a href="https://github.com/murizada1"><img src="https://img.shields.io/badge/murizada1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="murizada1"></a> |
 | BUSTAFELLOWS | `0100A9101418C000` | 1.0.3 | No |  |
 | BUSTAFELLOWS season2 | `0100F6F0207CC000` | 1.0.3 | No |  |
@@ -1928,6 +1934,7 @@ This table has the 1188 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | EA Sports FC 27 | `0100C49025D3E000` | 1.8c.cab1, 1.8d.6523, 1.8d.f570, 1.8f.2caf | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
 | Eastward | `010071B00F63A000` | 1.0.0 | No |  |
 | Eiyuden Chronicle: Hundred Heroes | `0100ED9018F3E000` | 1.0.7 | No |  |
+| Eiyuden Chronicle: Rising | `010039B015CB6000` | 1.02 | No |  |
 | Emio – The Smiling Man: Famicom Detective Club | `0100A9501759E000` | 1.0.0 | No |  |
 | ENDER LILIES: Quietus of the Knights | `0100CCF012E9A000` | 1.1.5c | No |  |
 | ENDER MAGNOLIA: Bloom in the Mist | `0100EF901E552000` | 1.1.1 | No |  |
@@ -2589,6 +2596,7 @@ This table has the 1188 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Super Mario Party | `010036B0034E4000` | 1.1.0 | No |  |
 | Super Mario Party Jamboree | `0100965017338000` | 2.3.0, 2.4.0 | No |  |
 | Super Mario RPG | `0100BC0018138000` | 1.0.1 | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
+| Super Meat Boy | `01004F8006A78000` | 1.0.0 | No |  |
 | Super Monkey Ball Banana Mania | `010001701248C000` | 1.0.4 | No |  |
 | Super Monkey Ball Banana Rumble | `010031F019294000` | 2.20 | No |  |
 | Super Nintendo Entertainment System – Nintendo Classics | `01008D300C50C000` | 6.0.0 | No |  |

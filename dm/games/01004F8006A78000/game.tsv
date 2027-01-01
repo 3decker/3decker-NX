@@ -1,0 +1,19 @@
+# Experimental: untested, generated from this game.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits a558aff5 (Moyka009, GPL-3.0-only). Not run in this app yet.
+title_id	01004F8006A78000
+program_id	01004F8006A78000
+name	Super Meat Boy
+ipa	01004F8006A78000.ipa
+build	v0	1.0.0	main=18bafde1b12b11be09e80000fa811172	sdk=8bb65519bc6399ab432e0ba7cdb16e2b
+package	v0
+shader_versions	v0
+romfs_marker	stream_music_files/audio/ch5.wav
+modules	main sdk
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+address_space	39
+sys_resource	0x0
+shader_groups	/nvn_shdump/=runtime /glslc_capture/=runtime /=romfs
+shader_note	Super Meat Boy experimental shader profile
