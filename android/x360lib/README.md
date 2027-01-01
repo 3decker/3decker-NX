@@ -7,7 +7,7 @@ Xbox 360 games on Xenia Edge's libretro core, built from source, on the Game Boy
 **No published APK has it.** An APK has the console only when it is asked for, `-PnxX360=true` on Gradle's line, with the AAR here beside android/gbalib's, android/ps1lib's and android/n64lib's
 (`BuildConfig.NX_X360`). Without that the AAR is not packed even when it is here. In an APK that has it, only the phones below are shown it.
 
-Status: see "What was checked". **No game was run with it, on a phone or a PC.**
+Status: the library builds and links; it shows only libretro's entry points and asks Android 10 for nothing it lacks. **No game was run with it, on a phone or a PC.**
 
 arm64 only, Android 10 and up, Vulkan 1.1 or later.
 

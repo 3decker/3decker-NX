@@ -103,7 +103,7 @@ if (-not (Test-Path $vh) -or [IO.File]::ReadAllText($vh) -ne $text) { [IO.File]:
     -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON -DCMAKE_BUILD_TYPE=Release -DXENIA_ENABLE_LTO=OFF `
     "-DXENIA_HOST_SHADER_CC=$(& $fwd $tool)"
 if ($LASTEXITCODE -ne 0) { throw 'the core configure failed' }
-& $cmake --build (& $fwd $out) --parallel $Jobs --target xenia-libretro
+& $cmake --build (& $fwd $out) --parallel $Jobs --target xenia-libretro -- -k 30   # every error of a new toolchain at once
 if ($LASTEXITCODE -ne 0) { throw 'the core build failed' }
 $so = Get-ChildItem $out -Recurse -Filter '*xenia_edge_libretro_android.so' | Select-Object -First 1
 if (-not $so) { throw 'the build made no xenia_edge_libretro_android.so' }
