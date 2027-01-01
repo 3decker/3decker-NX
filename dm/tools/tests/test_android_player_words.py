@@ -44,6 +44,21 @@ class PlayerWords(unittest.TestCase):
         self.assertEqual([k for k, _ in self.rows(ASSETS / 'english.tsv') if k in words], [])
         self.assertIn('Build anyway', words)
 
+    def test_first_pages_in_every_language(self):
+        """A console's first page is longer than the 600 characters Lang translates on the screen: both places that show it ask for its words, and each paragraph has its row"""
+        app = JAVA / 'dev/nxnative/android'
+        intro = (app / 'ConsoleIntro.java').read_text(encoding='utf-8')
+        self.assertEqual(intro.count('.setMessage(shown(a, '), 2)
+        self.assertEqual(intro.count('.setMessage('), 2)
+        self.assertIn('Lang.any(c, text(key, false))', intro)
+        self.assertIn('.setMessage(es ? msg : dev.peanuts.ui.Lang.any(a, msg))', (app / 'GameFileScan.java').read_text(encoding='utf-8'))   # as long with three damaged files
+        pages = intro[intro.index('static String switchText('):intro.index('static String gbaText(')] + intro[intro.index('static String text('):intro.index('static void guide(')]
+        english = {p for said in re.findall(r'(?<!case) : ?"((?:[^"\\]|\\.)*)"', re.sub(r'"\s*\+\s*"', '', re.sub(r'\s*\n\s*:', ' :', pages))) for p in said.split('\\n\\n') if p}
+        self.assertEqual(len(english), 16, sorted(english))   # Switch 1 and 2, GameCube and Wii, Wii U, 3DS
+        for lang in ('pt', 'fr', 'id', 'ko', 'th', 'ar'):
+            rows = dict(r[:2] for r in self.rows(TABLES / (lang + '.tsv')))
+            self.assertEqual([p for p in sorted(english) if not rows.get(p) or rows[p] == p], [], lang)
+
 
 if __name__ == '__main__':
     unittest.main()

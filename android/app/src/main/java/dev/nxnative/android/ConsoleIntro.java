@@ -268,10 +268,13 @@ final class ConsoleIntro {
         String[] names = new String[keys.size()];
         for (int i = 0; i < names.length; i++) names[i] = SWITCH.equals(keys.get(i)) ? "Switch 1" : title(keys.get(i), es);
         new dev.peanuts.ui.Sheet(a).setTitle(es ? "Archivos de cada consola" : "Files each console reads")
-                .setItems(names, (d, w) -> new dev.peanuts.ui.Sheet(a).setTitle(names[w]).setMessage(text(keys.get(w), es))
+                .setItems(names, (d, w) -> new dev.peanuts.ui.Sheet(a).setTitle(names[w]).setMessage(shown(a, keys.get(w)))
                         .setPositiveButton("OK", null).show())
                 .setNegativeButton(es ? "Cerrar" : "Close", null).show();
     }
+
+    /** A console's page in the app's language. Asked for here: Lang leaves a text over 600 characters on the screen as it is, and most of these are longer */
+    static String shown(android.content.Context c, String key) { return Lang.spanish(c) ? text(key, true) : Lang.any(c, text(key, false)); }
 
     private static String pref(String key) { return "console_intro_" + key; }
 
@@ -279,7 +282,7 @@ final class ConsoleIntro {
     static void open(Activity a, String key, Runnable go) {
         if (Prefs.of(a).getBoolean(pref(key), false)) { go.run(); return; }
         boolean es = Lang.spanish(a);
-        new dev.peanuts.ui.Sheet(a).setTitle(title(key, es)).setMessage(es ? text(key, true) : Lang.any(a, text(key, false)))   // asked for here: Lang leaves a text this long on the screen as it is
+        new dev.peanuts.ui.Sheet(a).setTitle(title(key, es)).setMessage(shown(a, key))
                 .setPositiveButton(es ? "Continuar" : "Continue", (d, w) -> { Prefs.of(a).edit().putBoolean(pref(key), true).apply(); go.run(); })
                 .setNegativeButton(es ? "Ahora no" : "Not now", null)
                 .show();
