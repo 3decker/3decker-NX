@@ -29,6 +29,7 @@ typedef struct {
     uint64_t pos;                      // Bytes already played of the current block
     _Atomic uint64_t played;           // 3DECKER-NX: bytes of the game's blocks played since the open (an underrun's silence is not counted)
     _Atomic int peak;                  // 3DECKER-NX: the loudest sample since the last statistics line
+    _Atomic uint32_t over_n;           // 3DECKER-NX: the stereo samples past full scale that the six-channel downmix made since the last statistics line
     au_t au;
     int backend;                       // BK_*: the running consumer. Start, Stop and the background suspend change it only under g_aos_lock and act on it rather than re-deriving it from state and g_suspended
     pthread_t null_th; _Atomic int null_run;
@@ -161,11 +162,25 @@ static uint64_t pull_y(aout *a, uint8_t *dst, uint64_t n, int pad) {   // PEANUT
 // in blocks through a stack buffer (no allocation in the real-time callback)
 static void pull(aout *a, uint8_t *dst, uint64_t n) { pull_x(a, dst, n, 1); }   // PEANUTS
 static int device_channels(const aout *a) { return a->ch == 6 ? 2 : a->ch; }
+// 3DECKER-NX: DM_AUDIO_SOFT_CLIP=1 (off by default; an option of the two Super Mario Galaxy games): a loud stereo sample is bent towards full scale instead of cut off there. The downmix adds up to
+// 2.66 times full scale and a flat top crackles; the players' logs of those games have the six channels at the game's own ceiling (32512) for minutes. Up to SOFT_T (-2.5 dB) nothing
+// changes; above, |y| = T + R d / (R + d), d = |x| - T and R = 32767 - T: no step, the same slope at T, never past full scale
+enum { SOFT_T = 24576, SOFT_R = 32767 - SOFT_T };
+static int audio_soft(void) {
+    static _Atomic int on = -1; int v = atomic_load_explicit(&on, memory_order_relaxed);
+    if (v < 0) { const char *e = getenv("DM_AUDIO_SOFT_CLIP"); v = e && atoi(e); atomic_store_explicit(&on, v, memory_order_relaxed); }
+    return v;
+}
+static int16_t mix_out(int64_t x, int soft) {
+    int64_t m = x < 0 ? -x : x;
+    if (soft && m > SOFT_T) { m -= SOFT_T; m = SOFT_T + SOFT_R * m / (SOFT_R + m); return (int16_t)(x < 0 ? -m : m); }
+    return (int16_t)(x > 32767 ? 32767 : x < -32768 ? -32768 : x);
+}
 static uint64_t pull_device_x(aout *a, uint8_t *dst, uint64_t bytes, int pad) {   // PEANUTS: pad as pull_x; returns the device bytes made (whole frames)
     if (a->ch != 6) return pull_x(a, dst, bytes, pad);
     enum { BLOCK = 128, CF = 32768, CC = 23167, CL = 8224, CB = 23167 };
     int16_t scratch[BLOCK * 6], *out = (int16_t *)dst;
-    uint64_t frames = bytes / (2 * sizeof *out), done = 0;
+    uint64_t frames = bytes / (2 * sizeof *out), done = 0; const int soft = audio_soft(); uint32_t over = 0;   // 3DECKER-NX: soft, over
     while (frames) {
         uint64_t n = frames < BLOCK ? frames : BLOCK;
         uint64_t got = pull_x(a, (uint8_t *)scratch, n * 6 * sizeof *scratch, pad) / (6 * sizeof *scratch);   // PEANUTS: frames taken
@@ -175,12 +190,13 @@ static uint64_t pull_device_x(aout *a, uint8_t *dst, uint64_t bytes, int pad) { 
             int64_t c = (int64_t)p[2] * CC + (int64_t)p[3] * CL;
             int64_t l = ((int64_t)p[0] * CF + c + (int64_t)p[4] * CB) >> 15;
             int64_t r = ((int64_t)p[1] * CF + c + (int64_t)p[5] * CB) >> 15;
-            *out++ = (int16_t)(l > 32767 ? 32767 : l < -32768 ? -32768 : l);
-            *out++ = (int16_t)(r > 32767 ? 32767 : r < -32768 ? -32768 : r);
+            over += (l > 32767 || l < -32768) + (r > 32767 || r < -32768);   // 3DECKER-NX
+            *out++ = mix_out(l, soft); *out++ = mix_out(r, soft);            // 3DECKER-NX: was cut off at full scale
         }
         frames -= n; done += n;
         if (short_) break;
     }
+    if (over) atomic_fetch_add_explicit(&a->over_n, over, memory_order_relaxed);   // 3DECKER-NX
     return done * 2 * sizeof *out;
 }
 static void pull_device(aout *a, uint8_t *dst, uint64_t bytes) { pull_device_x(a, dst, bytes, 1); }   // PEANUTS
@@ -477,11 +493,11 @@ static uint64_t wd_stall_ns(void) {
 }
 // From BananaNative 3e035ece (MIT): the watchdog itself did not run for the stall time, so the whole process stood still and its callbacks with it, which says nothing about a stream
 static int wd_late(uint64_t last, uint64_t now) { return last && now > last && now - last > wd_stall_ns(); }
-typedef struct { audio_stats stats; int id, ch, peak; } audio_report;
+typedef struct { audio_stats stats; int id, ch, peak; uint32_t over; } audio_report;   // 3DECKER-NX: over
 // Both consumers hold g_aos_lock. A local copy owns every log argument, so a slow log cannot hold up registry changes or retain a closed output.
 static int stats_take(aout *a, audio_report *r) {
     if (!atomic_load_explicit(&a->st_pending, memory_order_acquire)) return 0;
-    *r = (audio_report){a->st_report, a->id, a->ch, atomic_exchange_explicit(&a->peak, 0, memory_order_relaxed)};
+    *r = (audio_report){a->st_report, a->id, a->ch, atomic_exchange_explicit(&a->peak, 0, memory_order_relaxed), atomic_exchange_explicit(&a->over_n, 0, memory_order_relaxed)};
     atomic_store_explicit(&a->st_pending, 0, memory_order_release);
     return 1;
 }
@@ -490,6 +506,7 @@ static void stats_log(const audio_report *r) {
     LOG("audio #%d device callbacks %llu: %u–%u frames each, %.1f blocks queued on average at callback; in these %llu, %llu underruns, %.1f ms zero-padded; most asked at once %u frames, burst %d, ring %u; loudest sample since the last such line %d of 32767", r->id,
         (unsigned long long)s->calls, s->fmin, s->fmax, (double)s->qsum / s->count, (unsigned long long)s->count,
         (unsigned long long)s->underruns, s->zero_bytes / (2.0 * r->ch) / (RATE / 1000.0), s->most, s->burst, s->ring, r->peak);   // 3DECKER-NX: most, burst, ring (reports lost the line of the stream's start)
+    if (r->over) LOG("audio #%d: the stereo mix of the six channels went past full scale in %u samples since the last such line (%s)", r->id, r->over, audio_soft() ? "softened: DM_AUDIO_SOFT_CLIP" : "cut off");   // 3DECKER-NX
 }
 static void stats_drain(void) {
     audio_report reports[AOMAX]; int n = 0;

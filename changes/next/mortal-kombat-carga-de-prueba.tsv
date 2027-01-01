@@ -1,0 +1,9 @@
+games	0100F2200C984000 01006560184E6000
+area	juego
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Mortal Kombat 11 y Mortal Kombat 1: nueva opción «Prueba de carga más rápida», para menús y cargas muy lentos. Viene apagada. No hay que preparar nada otra vez. No la hemos probado en un teléfono.
+pt	Mortal Kombat 11 e Mortal Kombat 1: nova opção «Teste de carregamento mais rápido», para menus e carregamentos muito lentos. Vem desligada. Não é preciso preparar nada de novo. Ainda não testamos em um celular.
+en	Mortal Kombat 11 and Mortal Kombat 1: new option “Faster loading test”, for very slow menus and loads. It comes turned off. Nothing has to be prepared again. Not tested on a phone.
+source	dm/gfx/vk_android/vka_mem.c giveback_queue, dm/gfx/vk_android/vka_pend.h; dm/games/0100F2200C984000/README.md

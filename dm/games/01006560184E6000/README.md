@@ -101,6 +101,10 @@ Changing the cap in the middle of a fight took effect at once both ways. The sou
 
 - First boot, memory keys, frame rate cap and game speed (fighting games usually step by frame), Bink movies, both drivers.
 
+## Pools given back during fights (3decker-NX)
+
+Players' logs (52 of them) count 1,000 to 7,700 memory pools of about 2.5 MiB finalized in a session, 2 to 7 ms each where the game finalizes them; in #7114 (Xclipse 530) 7,680 in 44,356 frames, 5.7 ms each. The option **Faster loading test** (`DM_VK_GIVEBACK_ASYNC`, off) gives them back on a worker thread. **Not run on a phone with this game.** To check: the same fight with it off and on, the `[longframe]` lines' `give-back` and the lows.
+
 ## Stops at the start or before a fight (3decker-NX)
 
 - **1.29.0, #3126 (1.9.4), #2166 and #2177 (1.8.4):** the game stops itself in its first second. #3126's text is Unreal's `I/O Error ' (Not Found)'`: a chunk that is in none of the containers it opened; another player runs the same version and DLC. It has no name in it, so the log now lists the last of its own files the game asked for and did not get (`game files not found`, dm/host/fs_missing.h), which a report carries as `missing_files`, and the containers it opened (`before the abort:`). A chunk missing inside the containers is not a file, so it still has no name; the line says whether a whole `.utoc`, `.ucas` or `.pak` was asked for and was not there.

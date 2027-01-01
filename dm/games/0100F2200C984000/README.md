@@ -61,6 +61,15 @@ Tested on RedMagic 11 Pro with PR #723 (`bbe108ab2c1c9d5fbd1e87171a852ee9abe8185
 
 ## Open
 
+- **Slow loads and a very slow customize menu (3decker-NX; a player with an Adreno 732 and 8 GB says the whole game then stays slow until it is opened again).** Two things, and only the first has logs.
+  - **Seen in the logs:** for each piece it loads the game makes a memory pool of 2 MiB and finalizes it. The 13 logs of players that count them past the start have about 13,700 before the title (1.2 to 3.1 ms each, 17 to 42 s in all on Adreno) and about a thousand more in 20 s when characters load (#2635: 34,112 to 35,072, 2 fps meanwhile). Each give-back waits for the GPU, copies the 2 MiB and frees it on the thread that finalized the pool.
+  - **The change:** the option **Faster loading test** (`DM_VK_GIVEBACK_ASYNC`, off) gives them back on a worker, as `pool_giveback async` does for DRAGON BALL FighterZ. At most 128 MiB wait for the worker, in both engines and for every game that uses it; past that the game's thread gives its own pool back, so a start with 27 GB of pools cannot fill the memory. **Not run on a phone.** Which thread of the game finalizes them is not in the logs, so how much a menu gains is not known.
+  - **Not known:** why it stays slow afterwards. No log shows that menu followed by a fight. What would tell, in one log with a fight, the customize menu and the same fight again:
+    - `pace up to frame N`: 29.9 or 30.0 fps in the second fight with a low `GPU busy` means the game stayed in its own 30 fps mode, which the gear menu turns on (reasons 0x2000 and 0x40, [Frame rate](#frame-rate)). Uneven figures mean something else.
+    - `[mem] rss:` and `MemAvailable`: memory near its end, with the game's pages `in swap` and `major` page faults in the `[longframe]` lines. #2635 (8 GB) ended so after half an hour: 1,143 MiB free, 1 to 4 fps.
+    - `placed memory: N give-backs`: still growing during the second fight means the pools never stop.
+    - `memory: placed pools … images …`: larger in the second fight than in the first means something is kept.
+
 - **Flicker (report #561, Adreno 732): confirmed gone by one player** with 1.7.3, on a Turnip driver. The game writes a screen image from a compute shader, and the replay did not remake a texture that presents hold (`texture ID 559 has no view of shape 0x1 (storage): reads as unbound`, 1920x1080 RGBA8, flags 0x9). `DM_VK_IMG_UPGRADE_HELD` (on by default for this game) lets it. No other GPU has been reported.
 - **Stages flicker with Background pipelines on (reports #809 and #822, one player, Adreno 732, Turnip T31v2, 1.8.0): right with them off**, so they are off by default for this game (`recommend any pso_async=off`).
   - A draw or a compute dispatch whose pipeline is not made yet is left out until it is. The game has many: a log of the same phone with them on (#561, 1.7.1) counts 22,963 draws left out by frame 2700, with one pipeline 23.7 s in the queue. That is a flicker of many seconds in each new stage, not of one frame.

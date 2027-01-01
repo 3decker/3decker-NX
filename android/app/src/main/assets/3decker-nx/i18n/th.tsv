@@ -714,6 +714,10 @@ Replay on game thread	เล่นซ้ำบนเธรดเกม
 Replays the graphics on the game's own thread instead of a separate one, against hangs where the screen freezes and the game stops. Slower. Untested. Restart the game to apply.	เล่นคำสั่งกราฟิกซ้ำบนเธรดของเกมเองแทนเธรดแยก เพื่อกันอาการจอค้างและเกมหยุด ช้าลง ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 Cutscene speed fix	แก้ความเร็วคัตซีน
 Stops the sound from holding the game's frames, so cutscenes do not drop to about 20 fps. Untested. Restart the game to apply.	กันไม่ให้เสียงหน่วงเฟรมของเกม เพื่อให้คัตซีนไม่ตกไปประมาณ 20 fps ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+Faster loading test	ทดสอบการโหลดที่เร็วขึ้น
+For menus and loads that are very slow: gives back used graphics memory on another thread, so the game does not wait for it. Untested. Turn it off if the picture breaks or the game closes. Restart the game to apply.	สำหรับเมนูและการโหลดที่ช้ามาก: คืนหน่วยความจำกราฟิกที่ใช้แล้วบนเธรดอื่น เพื่อให้เกมไม่ต้องรอ ยังไม่ได้ทดสอบ ปิดหากภาพเสียหรือเกมปิดเอง เริ่มเกมใหม่เพื่อใช้การตั้งค่านี้
+Softer loud sounds	เสียงดังนุ่มขึ้น
+For crackles when the sound is loud: the loudest parts are rounded off instead of cut. Untested. Restart the game to apply.	สำหรับเสียงแตกเมื่อเสียงดัง: ทำส่วนที่ดังที่สุดให้มนแทนการตัด ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้การตั้งค่านี้
 Sound effects fix	แก้เสียงเอฟเฟกต์
 Keeps sound effects and voices from being cut off after a short audio stall, as Peach's letter at the start. Untested. Restart the game to apply.	กันเสียงเอฟเฟกต์และเสียงพูดถูกตัดหลังเสียงสะดุดสั้นๆ เช่น จดหมายของ Peach ตอนเริ่ม ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 Audio thread priority	ลำดับความสำคัญของเธรดเสียง

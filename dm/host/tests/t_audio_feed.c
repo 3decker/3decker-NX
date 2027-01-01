@@ -183,7 +183,19 @@ static void grown_live(void) {
     assert(atomic_load(&O.fon) == 1); aa_feed_stop(&O); atomic_store(&game_run, 0); pthread_join(g, NULL); free(O.ring);
     printf("audio feed: a ring made and made larger while the stream plays: %d wrong samples\n", wrong); fflush(stdout); assert(!wrong);
 }
+static void soft_mix(void) {   // 3DECKER-NX: DM_AUDIO_SOFT_CLIP: nothing changes up to SOFT_T, then no step, never down as the input goes up, never past full scale, the same on both sides
+    int last = 0;
+    for (int64_t x = 0; x <= 3 * 32768; x++) {
+        int y = mix_out(x, 1), n = mix_out(-x, 1), h = mix_out(x, 0);
+        assert(n == -y && y >= last && y - last <= 1 && y <= 32767 && h == (x > 32767 ? 32767 : x));
+        if (x <= SOFT_T) assert(y == x);
+        last = y;
+    }
+    assert(mix_out(-40000, 0) == -32768 && last < 32767);
+    printf("audio soft clip: %d at full scale, %d at the most the six channels add up to\n", mix_out(32767, 1), mix_out(87343, 1));
+}
 int main(void) {
+    soft_mix();
     {   // an output that refuses to stop is closed: a callback still coming would read the queue beside the silent sink
         static struct aa_out o; int n = n_closed; o.s = (AAudioStream *)&o; stop_answer = AAUDIO_ERROR_TIMEOUT;
         au_stop(&o); stop_answer = 0;
@@ -209,7 +221,7 @@ int main(void) {
     for (int f = 0; f < NB * BF; f++) assert(out[f * 2] == 10000 + 7070 && out[f * 2 + 1] == 7070);
     for (int f = NB * BF; f < BURST; f++) assert(out[f * 2] == 0 && out[f * 2 + 1] == 0);
     assert(atomic_load(&A.under_n) >= 1 && atomic_load(&A.under_b) == (BURST - NB * BF) * 12);   // the shortfall in the guest's 6-channel bytes (one underrun per 128-frame pull that found the queue empty)
-    assert(atomic_load(&A.rel_tail) == NB);
+    assert(atomic_load(&A.rel_tail) == NB && !atomic_load(&A.over_n));
     int bad; unsigned plain = run(0, &bad), fed = run(1, &bad);
     printf("audio feed: burst of %d frames, %d-frame blocks queued x%d: %u underruns without the ring, %u with it (%d wrong samples)\n", BURST, BF, NB, plain, fed, bad);
     fflush(stdout); assert(plain >= 20);   // a callback comes up short each time: the shallow queue, as in the report

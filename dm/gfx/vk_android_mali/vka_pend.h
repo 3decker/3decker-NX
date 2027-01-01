@@ -47,4 +47,9 @@ static inline void vkpd_wait(vkpd_tab *t, uint64_t lo, uint64_t hi) {
     while (vkpd_over_locked(t, lo, hi)) pthread_cond_wait(&t->cv, &t->mu);
     pthread_mutex_unlock(&t->mu);
 }
+// 3DECKER-NX: the bytes of the pools that wait for the give-back worker (vka_mem.c giveback_queue, gb_worker), and their limit. Each keeps its GPU memory until its turn. The caller holds
+// the queue's lock. vkgq_take: 1 = there is room and n is counted, 0 = over the limit and nothing changed. An empty queue takes a pool of any size
+#define VKGQ_MAX ((uint64_t)128 << 20)
+static inline int vkgq_take(uint64_t *q, uint64_t n) { if (*q && (*q >= VKGQ_MAX || n > VKGQ_MAX - *q)) return 0; *q += n; return 1; }
+static inline void vkgq_end(uint64_t *q, uint64_t n) { *q = *q > n ? *q - n : 0; }
 #endif
