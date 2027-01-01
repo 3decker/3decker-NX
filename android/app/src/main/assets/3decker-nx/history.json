@@ -5506,9 +5506,9 @@
     "todas"
    ],
    "text": {
-    "es": "La APK Mali tiene una opción nueva por juego, apagada: «Mejoras de velocidad Mali» (Ajustes del juego > Avanzado). Debería ahorrar trabajo del procesador en cada dibujo, pero nadie la ha medido todavía en un teléfono. Si tienes un Mali, prueba la misma escena con ella apagada y encendida y cuéntanos los FPS.",
-    "pt": "O APK Mali tem uma opção nova por jogo, desligada: «Melhorias de velocidade Mali» (Ajustes do jogo > Avançado). Deveria poupar trabalho do processador em cada desenho, mas ninguém a mediu ainda em um telefone. Se você tem um Mali, teste a mesma cena com ela desligada e ligada e conte os FPS.",
-    "en": "The Mali APK has a new option for each game, off: \"Mali speed-ups\" (Game settings > Advanced). It should save processor work on each draw, but nobody has measured it on a phone yet. If you have a Mali phone, try the same scene with it off and on and tell us the frame rate."
+    "es": "La APK Mali tiene una opción nueva por juego, apagada: «Mejoras de velocidad Mali» (Ajustes del juego > Avanzado). Debería ahorrar trabajo del procesador en cada dibujo, pero nadie la ha medido todavía en un teléfono. Si tienes un Mali, prueba la misma escena con ella apagada y encendida y cuéntanos los FPS. En algunos juegos la imagen puede verse mal: si pasa, apágala.",
+    "pt": "O APK Mali tem uma opção nova por jogo, desligada: «Melhorias de velocidade Mali» (Ajustes do jogo > Avançado). Deveria poupar trabalho do processador em cada desenho, mas ninguém a mediu ainda em um telefone. Se você tem um Mali, teste a mesma cena com ela desligada e ligada e conte os FPS. Em alguns jogos a imagem pode ficar errada: se acontecer, desligue.",
+    "en": "The Mali APK has a new option for each game, off: \"Mali speed-ups\" (Game settings > Advanced). It should save processor work on each draw, but nobody has measured it on a phone yet. If you have a Mali phone, try the same scene with it off and on and tell us the frame rate. Some games may show a wrong picture: turn it off then."
    },
    "area": "app",
    "driver": "Mali"
