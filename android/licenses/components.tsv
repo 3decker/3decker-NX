@@ -81,6 +81,7 @@ native	libppsspp_libretro_android.so	PPSSPP, a libretro core	GPL-2.0-or-later	@p
 native	libflycast_libretro_android.so	Flycast, a libretro core	GPL-2.0-or-later	@flycast-GPL-2.0.txt	https://github.com/flyinghead/flycast	
 native	libarmsx2_libretro_android.so	ARMSX2, a libretro core	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/ARMSX2/ARMSX2	Its libraries are in ps2-libraries.txt
 native	libyabasanshiro_libretro_android.so	YabaSanshiro, a libretro core	GPL-2.0-or-later	@GPL-3.0.txt	https://github.com/libretro/yabause	Its libraries are in saturn-libraries.txt
+native	libxenia_edge_libretro_android.so	Xenia Edge, a libretro core	GPL-2.0-or-later	@GPL-3.0.txt	https://github.com/WizzardSK/xenia-libretro	The emulator in it is BSD-3-Clause; that and its libraries are in x360-libraries.txt
 native	libmednafen_wswan_libretro_android.so	Beetle WonderSwan, a libretro core	GPL-2.0-or-later	@beetle-GPL-2.0.txt	https://github.com/libretro/beetle-wswan-libretro	
 native	libmednafen_ngp_libretro_android.so	Beetle NeoPop, a libretro core	GPL-2.0-or-later	@beetle-GPL-2.0.txt	https://github.com/libretro/beetle-ngp-libretro	
 native	libmednafen_pce_fast_libretro_android.so	Beetle PCE Fast, a libretro core	GPL-2.0-or-later	@beetle-GPL-2.0.txt	https://github.com/libretro/beetle-pce-fast-libretro	
