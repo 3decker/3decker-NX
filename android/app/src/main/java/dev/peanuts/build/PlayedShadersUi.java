@@ -29,7 +29,7 @@ public final class PlayedShadersUi {
         String chain = dev.nxnative.android.BuildConfig.NX_DMSH_VK_CHAIN;
         for (Of g : games) {
             File saved = PlayedShaders.saved(a.getNoBackupFilesDir(), a.getExternalFilesDir(null), g.id), lib = PlayedShaders.lib(a.getNoBackupFilesDir(), g.id);
-            if (g.pack == null || !saved.isDirectory()) continue;
+            if (!PlayedShaders.current(g.pack, chain) || !saved.isDirectory()) continue;
             if (RuntimeShaderMap.PLAY.contains(g.id) && !RuntimeShaderMap.newerSaved(saved, new File(g.pack, "shaders/v-" + chain + "/dmsh_vk.lib"))) continue;   // the last Prepare took them
             int n = PlayedShaders.offer(saved, lib, chain);
             if (n == 0) continue;

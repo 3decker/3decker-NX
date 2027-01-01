@@ -52,7 +52,7 @@ class Played(unittest.TestCase):
         bad = self.save(tm.ps(3), '0123456789abcdef'); cut = self.save(tm.vs(4)); p = self.saved / f'{cut}.code'; p.write_bytes(p.read_bytes()[:40])
         self.assertEqual(self.run_tool(), 0)
         self.assertEqual(self.built, [sorted([a, b])])
-        self.assertEqual(self.seen(), {a: 'added', b: 'added', had: 'game', bad: 'bad', cut: 'bad'})
+        self.assertEqual(self.seen(), {a: 'added', b: 'added', had: 'game', bad: 'retry', cut: 'retry'})
         self.assertEqual(self.libs(), {1: {a, b}})
         self.assertEqual(sorted(os.listdir(self.out / '1')), [f'v-{CHAIN}'])
 
@@ -83,6 +83,29 @@ class Played(unittest.TestCase):
         a = self.save(tm.vs(1)); old = self.out / '1/v-000000000000'; old.mkdir(parents=True); (old / 'dmsh_vk.lib').write_bytes(b'old')
         self.assertEqual(self.run_tool(), 0)
         self.assertEqual(self.libs(), {2: {a}}); self.assertFalse((self.out / '1').exists())
+
+    def test_a_damaged_one_may_come_again_once(self):   # cut by a power loss: the engine saves it whole in a later run of the game
+        k = self.save(tm.vs(4)); p = self.saved / f'{k}.code'; whole = p.read_bytes(); p.write_bytes(bytes(len(whole)))
+        self.assertEqual(self.run_tool(), 0)
+        self.assertEqual(self.seen(), {k: 'retry'}); self.assertEqual(os.listdir(self.saved), [])   # the same length: the engine would take it as saved
+        other = self.save(tm.vs(5)); self.assertEqual(self.run_tool(), 0); self.assertEqual(self.seen(), {k: 'retry', other: 'added'})
+        self.save(tm.vs(4)); self.assertEqual(self.run_tool(), 0); self.assertEqual(self.seen(), {k: 'added', other: 'added'})
+        bad = self.save(tm.ps(3), '0123456789abcdef'); self.run_tool(); self.save(tm.ps(3), bad); self.run_tool()
+        self.assertEqual(self.seen()[bad], 'bad'); self.assertTrue((self.saved / f'{bad}.code').is_file())   # twice: not asked about again
+
+    def test_stopped_before_the_joined_ones_are_deleted(self):   # five libraries, and the host opens four
+        keys = [self.save(tm.vs(i)) for i in range(1, 6)]
+        for n, k in enumerate(keys[:4], 1): tsr.write_lib(self.out / str(n) / f'v-{CHAIN}/dmsh_vk.lib', [(k, tsr.spirv_of(k))], 'played', CHAIN, tm.GAME)
+        tsr.write_lib(self.out / f'5/v-{CHAIN}/dmsh_vk.lib', [(k, tsr.spirv_of(k)) for k in keys], 'played', CHAIN, tm.GAME)
+        self.assertEqual(self.run_tool(), 0)
+        self.assertEqual(self.built, []); self.assertEqual(self.libs(), {5: set(keys)}); self.assertEqual(set(self.seen().values()), {'added'})
+        new = self.save(tm.vs(6)); self.assertEqual(self.run_tool(), 0)
+        self.assertEqual(self.built, [[new]]); self.assertEqual(self.libs(), {5: set(keys), 6: {new}})   # one more, not all again
+
+    def test_a_game_of_another_version_is_left_alone(self):   # the host would leave the added ones out
+        self.save(tm.vs(1)); tsr.write_lib(self.game, [(tm.key(tm.vs(9)), tsr.spirv_of('g'))], 'game', '000000000000', tm.GAME); self.before = self.game.read_bytes()
+        with self.assertRaises(SystemExit) as e: self.run_tool()
+        self.assertIn('another version', str(e.exception)); self.assertEqual(self.built, []); self.assertFalse((self.out / f'seen-{CHAIN}.tsv').exists())
 
     def test_numbers_agree_with_the_engine(self):
         for e in ('vk_android', 'vk_android_mali'): self.assertIn(f'#define VKA_PLAYED_LIBS {ps.LIBS} ', (REPO / 'dm/gfx' / e / 'vka_shader.c').read_text(encoding='utf-8'))

@@ -25,8 +25,8 @@ public final class PlayedShadersJvmTest {
 
         for (int n : new int[] {10, 2}) put(new File(lib, n + "/v-" + V + "/dmsh_vk.lib"), 1);
         put(new File(lib, "3/v-000000000000/dmsh_vk.lib"), 1);
-        String want = PlayedShaders.ENV + "=" + new File(lib, "2/v-" + V + "/dmsh_vk.lib") + ":" + new File(lib, "10/v-" + V + "/dmsh_vk.lib");
-        check(PlayedShaders.env(nb, ext, G, V, false).equals(List.of(want)), "what was added stays used when saving is off, oldest first, this version's only: " + PlayedShaders.env(nb, ext, G, V, false));
+        String want = PlayedShaders.ENV + "=" + new File(lib, "10/v-" + V + "/dmsh_vk.lib") + ":" + new File(lib, "2/v-" + V + "/dmsh_vk.lib");
+        check(PlayedShaders.env(nb, ext, G, V, false).equals(List.of(want)), "what was added stays used when saving is off, newest first, this version's only: " + PlayedShaders.env(nb, ext, G, V, false));
 
         check(PlayedShaders.offer(saved, lib, V) == 0, "nothing saved");
         save(saved, "00000000000000aa"); save(saved, "00000000000000bb"); put(new File(saved, "00000000000000cc.ctl"), 3); put(new File(saved, "x.code"), 3);
@@ -35,9 +35,15 @@ public final class PlayedShadersJvmTest {
         check(PlayedShaders.offer(saved, lib, V) == 0, "not now: not again");
         save(saved, "00000000000000dd");
         check(PlayedShaders.offer(saved, lib, V) == 3, "until there are more");
-        Files.write(new File(lib, "seen-" + V + ".tsv").toPath(), "00000000000000aa\tadded\n00000000000000bb\tfailed\n".getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(lib, "seen-" + V + ".tsv").toPath(), "00000000000000aa\tadded\n00000000000000bb\tfailed\n00000000000000dd\tretry\n".getBytes(StandardCharsets.UTF_8));
         PlayedShaders.asked(lib, 0);
         check(PlayedShaders.offer(saved, lib, V) == 1 && PlayedShaders.added(lib, V) == 1, "what the tool saw is not offered again");
+
+        File pack = new File(root, "pack");
+        put(new File(pack, "shaders/v-000000000000/dmsh_vk.lib"), 1);
+        check(!PlayedShaders.current(pack.getPath(), V) && !PlayedShaders.current(null, V), "an older library that still plays: nothing is offered yet");
+        put(new File(pack, "shaders/v-" + V + "/dmsh_vk.lib"), 1);
+        check(PlayedShaders.current(pack.getPath(), V), "this version's");
 
         for (int i = 2; i <= 5; i++) put(new File(nb, "played/0100F00DF00D000" + i + "/saved/x.code"), 32L << 20);
         check(!PlayedShaders.room(new File(nb, "played"), G) && PlayedShaders.env(nb, ext, G, V, true).equals(List.of(want)), "full in all: nothing more is saved, what was added is used");

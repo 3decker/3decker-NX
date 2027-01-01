@@ -37,7 +37,7 @@ public final class PlayedShaders {
     /** Only Switch 1 games: Switch 2's engine has its own way (Shaders while playing) */
     public static boolean covers(String titleId) { return titleId != null && titleId.startsWith("01"); }
 
-    /** The start's lines: where to save, when on and there is room in all, and the libraries added so far, oldest first (also when saving is off) */
+    /** The start's lines: where to save, when on and there is room in all, and the libraries added so far, newest first: a joined one before those it takes the place of (also when saving is off) */
     public static List<String> env(File noBackup, File ext, String titleId, String chain, boolean on) {
         List<String> out = new ArrayList<>();
         if (!covers(titleId)) return out;
@@ -49,7 +49,7 @@ public final class PlayedShaders {
         }
         File[] libs = lib(noBackup, titleId).listFiles((d, n) -> n.matches("\\d{1,6}") && new File(d, n + "/v-" + chain + "/dmsh_vk.lib").isFile());
         if (libs == null || libs.length == 0) return out;
-        java.util.Arrays.sort(libs, java.util.Comparator.comparingInt(f -> Integer.parseInt(f.getName())));
+        java.util.Arrays.sort(libs, java.util.Comparator.comparingInt((File f) -> -Integer.parseInt(f.getName())));
         StringBuilder b = new StringBuilder(ENV + "=");
         for (File l : libs) b.append(b.length() > ENV.length() + 1 ? ":" : "").append(new File(l, "v-" + chain + "/dmsh_vk.lib").getPath());
         out.add(b.toString());
@@ -72,13 +72,16 @@ public final class PlayedShaders {
         return n;
     }
 
-    /** What the tool said of each saved shader at this version: key to added, game, bad or failed */
+    /** Whether the game's library is this version's own. Beside an older one that still plays, the host may leave the added ones out: nothing is offered until it is updated */
+    static boolean current(String pack, String chain) { return pack != null && new File(pack, "shaders/v-" + chain + "/dmsh_vk.lib").isFile(); }
+
+    /** What the tool said of each saved shader at this version: key to added, game, bad or failed (retry: it was damaged and may be saved again, so not seen) */
     static Map<String, String> seen(File lib, String chain) {
         Map<String, String> out = new HashMap<>();
         File f = new File(lib, "seen-" + chain + ".tsv");
         if (!f.isFile()) return out;
         try (BufferedReader r = Files.newBufferedReader(f.toPath(), StandardCharsets.UTF_8)) {
-            for (String l; (l = r.readLine()) != null; ) { String[] c = l.split("\t"); if (c.length == 2) out.put(c[0], c[1]); }
+            for (String l; (l = r.readLine()) != null; ) { String[] c = l.split("\t"); if (c.length == 2 && !c[1].equals("retry")) out.put(c[0], c[1]); }
         } catch (IOException | RuntimeException e) { out.clear(); }   // not readable: the tool looks at them again
         return out;
     }

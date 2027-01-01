@@ -813,6 +813,7 @@ final class NewLines {
         "played shaders: %s saved, %s whole, %s to add",
         "played shaders: %s: %s",
         "played shaders: the build wrote no %s",
+        "played shaders: the game's library is of another version: its shaders are updated first",
         "played shaders: the joined library lacks some of the earlier ones: they stay",
         "render-thread synchronization",
         "shaders refused in Prepare:",
