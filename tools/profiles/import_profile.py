@@ -25,6 +25,7 @@ Sources:
              ZerrionGao/nxnative, MIT; xyraport/SuryaPlay, GPL-3.0-or-later), each for the games only it has.
   polar, switchu   hidayat077/Polar (its branch experimental/fixes) and aidencantcode/SwitchUNative, dm/games/<id>/, for a game only they have a profile of: the same files, with their tables. MIT.
   zfconfigs  zFitness/nx2a-config-packages, configs/<id>/: included with the author's permission, for the games listed here alone (its games came by hand, not with `files`).
+  cowkillers CowKillers/heaven-dust-nx2android, profile/<id>/: included with the author's permission, for the games listed here alone (its games came by hand, not with `files`).
   shellkit   a .pnk a player made from their own game with delusional-png/shellkit and gave us: no repository has it. <clone> is a local one with the unpacked file in kits/<id>/, and the
              profile's "commit" is the file's SHA-256 (kits/<id>/sha256), its first 8 digits. GPL-3.0-only, as its kit.toml says.
 
@@ -61,6 +62,7 @@ SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxn
            'nxandroid': ('triasbrata/nxnative-android', 'MIT', 'dm/games', 'main'), 'suryaplay': ('xyraport/SuryaPlay', 'GPL-3.0-or-later', 'dm/games', 'main'),
            'nxfifa': ('Jeb0978/fifa22-nxnative', 'MIT', 'fifa-build-profile', 'main'), 'nxdw8': ('ZerrionGao/nxnative', 'MIT', 'Games/dw8/profile', 'main'),
            'zfconfigs': ('zFitness/nx2a-config-packages', "included with the author's permission", 'configs', 'main'),
+           'cowkillers': ('CowKillers/heaven-dust-nx2android', "included with the author's permission", 'profile', 'main'),
            'shellkit': ('delusional-png/shellkit', 'GPL-3.0-only', 'kits', 'main')}
 APPS = ('nx2android', 'nx2arm', 'nxhost')   # Android apps of their own, with an android.tsv a game
 MAC = {'nxnative': 'a Mac', 'nxstudio': 'a Mac', 'nxdw8': 'a Mac', 'nxfifa': 'an iPhone'}   # where the runs are of a source that has none on Android

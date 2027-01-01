@@ -1104,7 +1104,8 @@
     "010022400BE5A000",
     "0100BDC00A664000",
     "0100277011F1A000",
-    "01000AE025452000"
+    "01000AE025452000",
+    "010059100D928000"
   ],
   "games": [
     {
@@ -9075,6 +9076,26 @@
       "aka": [],
       "profile": "dm/games/01000CA019236000/game.tsv",
       "note": "dm/games/01000CA019236000/README.md"
+    },
+    {
+      "title_id": "010059100D928000",
+      "name": "Heaven Dust",
+      "profile_name": "Heaven Dust",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.2"
+        }
+      ],
+      "readme_update": "1.0.2",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010059100D928000/game.tsv",
+      "note": "dm/games/010059100D928000/README.md"
     },
     {
       "title_id": "010044500CF8E000",

@@ -446,7 +446,7 @@ Still out, with what each needs:
 - The Long Dark (`01007A700A87C000`, RibhuNoodleBoodle, experimental): a pool and a memory switch of another host. Game Builder Garage (`0100FA5010788000`, abossard): geometry shaders and its own host code.
 - Rocket League 1.0.0 (`01005EE0036EC000`, user99672223): no picture was ever drawn. Toy Story: Retro Roundup! (`0100F98025BC0000`, jsbonsai): a computer's OpenGL 4.5 and a libretro core.
 - Pillars of Eternity (`0100D6200E130000`, Desm0nt, MIT; plays on two Xiaomi): it runs inside the stock Unity player, another way of porting. Baldo (`0100A75005E92000`, CowKillers): its textures break.
-- Heaven Dust (`010059100D928000`, CowKillers): the repository has no licence.
+- Heaven Dust (`010059100D928000`, CowKillers): the repository has no licence. Here since 2.1.4, untested, with the author's permission (below).
 - Kingdom Come: Deliverance Royal Edition, Monster Hunter Generations Ultimate, GYLT, FNAF: Secret of the Mimic and the demos of Resonance, Frostpunk and Belmont's Curse: host or code changes, or no notes at all.
 - Newer versions not taken: Cyberpunk 2077 v393216 (two modules more, and patches by build), Citizen Sleeper 2 1.2.26 (Unity 6000.3, whose shader layout is not read here), Xenoblade Chronicles 3 3.0.0 (rows by build), Absolum 1.2.1,
   LOLLIPOP CHAINSAW 1.21.1, Diablo II: Resurrected 1.0.35, DRAGON QUEST BUILDERS 2 1.7.3d, Tape to Tape 1.0.2 and FIFA 18 1.0.7 (another layout or patches by build).
@@ -487,3 +487,4 @@ ONE PIECE: Pirate Warriors 4 and SWORD ART ONLINE Fractured Daydream. Left out:
 - Parts of newer profiles of games already here, left out: `shader_key_skip` of Alien: Isolation (it changes the shader keys, so every player would prepare again, and players say it works), and
   `d16_pass_end` and `centroid_input` of Trails in the Sky 1st and 2nd Chapter and Trails through Daybreak II (no code here reads them).
 - Included with the author's permission, untested: KAMEN RIDER CLIMAX SCRAMBLE (`0100BDC00A664000`), Super Mario Bros. 35 (`0100277011F1A000`), Winning Post 10 2026 (`01000AE025452000`), from zFitness/nx2a-config-packages fd79cae9. The permission covers these profiles alone, nothing else of that repository.
+- Included with the author's permission, untested: Heaven Dust (`010059100D928000`), from CowKillers/heaven-dust-nx2android a652055a. The permission covers these profiles alone, nothing else of that repository.

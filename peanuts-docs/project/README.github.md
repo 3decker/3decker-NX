@@ -32,7 +32,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1102 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 18 higher than this table's, because 18 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1103 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 18 higher than this table's, because 18 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -420,6 +420,7 @@ This table has the 1102 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Hauntii | `0100BB801B79C000` | 1.0.1 | No |  |
 | Haven | `0100E2600DBAA000` | v0 | No |  |
 | Hazelnut Hex | `01000CA019236000` | 1.1.0 | No |  |
+| Heaven Dust | `010059100D928000` | 1.0.2 | No |  |
 | Hellblade: Senua's Sacrifice | `010044500CF8E000` | 1.1.0 | No |  |
 | Hello Kitty Party Land | `01001340271EC000` | 1.0.2 | No |  |
 | Hermitage: Strange Case Files | `01008D10115C2000` | 1.0.0 | No |  |

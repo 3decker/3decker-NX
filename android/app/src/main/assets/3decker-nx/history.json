@@ -1822,6 +1822,10 @@
    "console": "Switch 1",
    "name": "Mecha Ritz: Steel Rondo"
   },
+  "010059100D928000": {
+   "console": "Switch 1",
+   "name": "Heaven Dust"
+  },
   "0100599012F08000": {
    "console": "Switch 1",
    "name": "Steven Universe: Unleash the Light"
@@ -5637,6 +5641,24 @@
    "reports": [
     1196
    ]
+  },
+  {
+   "id": "2.1.4-perfil-heaven-dust",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010059100D928000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.2, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Nadie ha visto todavía correr el juego con este perfil. Perfil de CowKillers (https://github.com/CowKillers/heaven-dust-nx2android), incluido con su permiso.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.2, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ninguém viu ainda o jogo rodar com este perfil. Perfil de CowKillers (https://github.com/CowKillers/heaven-dust-nx2android), incluído com a permissão do autor.",
+    "en": "It can now be prepared in the app, with the base version 1.0.2, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». Nobody has seen the game run with this profile yet. Profile by CowKillers (https://github.com/CowKillers/heaven-dust-nx2android), included with the author's permission."
+   }
   },
   {
    "id": "2.1.4-perfil-eiyuden-chronicle-hundred-heroes",

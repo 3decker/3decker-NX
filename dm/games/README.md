@@ -1188,6 +1188,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [KAMEN RIDER CLIMAX SCRAMBLE](0100BDC00A664000/README.md) | `0100BDC00A664000` | 1.2.0 | 4 | Unity, NVN; profile from nx2a-config-packages, untested here | NVN |
 | [Super Mario Bros. 35](0100277011F1A000/README.md) | `0100277011F1A000` | 1.0.2 | 9 | its own engine (.bea archives), NVN; profile from nx2a-config-packages, untested here | NVN |
 | [Winning Post 10 2026](01000AE025452000/README.md) | `01000AE025452000` | 1.0.4 | 20 | Koei Tecmo engine, NVN; profile from nx2a-config-packages, untested here | NVN |
+| [Heaven Dust](010059100D928000/README.md) | `010059100D928000` | 1.0.2 | 9 | Unity 2019.2, NVN; profile from heaven-dust-nx2android, untested here | NVN |
 
 ## Keys
 
