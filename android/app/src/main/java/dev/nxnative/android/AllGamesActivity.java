@@ -676,7 +676,7 @@ public final class AllGamesActivity extends Activity {
             case OtherGames.PS1: return "PlayStation";
             case OtherGames.PSP: return "PSP";
             case OtherGames.DC: return "Dreamcast";
-            default: return Small.of(k) != null ? Small.of(k).word : k;
+            default: Small.Console s = Small.row(k); return s != null ? s.word : k;   // 3DECKER-NX: also of a console this app does not have now: its saves are still named (UpdateSavesUi)
         }
     }
 
