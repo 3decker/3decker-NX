@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	arreglado
+tier	todas
+es	Tres avisos que salían en inglés ya están en los siete idiomas: los dos que dicen que pueden faltar shaders al terminar de preparar un juego, y la nota del modo de consola sobre los movimientos por sensor.
+pt	Três avisos que apareciam em inglês agora estão nos sete idiomas: os dois que dizem que podem faltar shaders ao terminar de preparar um jogo, e a nota do modo do console sobre os gestos de movimento.
+en	Three notices that showed in English are now in the seven languages: the two that say shaders may be missing when a game has been prepared, and the console mode note about motion moves.
+source	Lang.pattern; peanuts/tests/test_i18n_sentences.py

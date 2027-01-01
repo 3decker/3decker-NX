@@ -7294,3 +7294,6 @@ Use the usual cover	원래 커버 사용
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Switch 2 게임이에요: 이 폴더는 Switch 1 게임용이에요. Switch 2 섹션을 열고 +를 눌러 이 파일을 선택하세요.
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	셰이더를 모으는 동안 게임 파일 하나를 읽을 수 없어서 화면에 빠진 부분이 있을 수 있어요. 게임은 플레이할 수 있어요. 빠진 부분이 보이면 신고를 보내 주세요.
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	셰이더를 모으는 동안 게임 파일 {}개를 읽을 수 없어서 화면에 빠진 부분이 있을 수 있어요. 게임은 플레이할 수 있어요. 빠진 부분이 보이면 신고를 보내 주세요.
+Handheld turns off this game's motion moves.	휴대 모드에서는 이 게임의 모션 조작이 꺼져요.
+Its start was cut short, so some of its shaders may be missing. Tap Prepare again to make the rest.	게임 시작이 도중에 끊겨서 일부 셰이더가 빠져 있을 수 있어요. 나머지를 만들려면 '다시 준비'를 탭하세요.
+{} of the shaders it makes while it runs were not made in the build, so some effects may not show.	게임이 실행 중에 만드는 셰이더 중 {}개가 빠져 있어서 일부 효과가 보이지 않을 수 있어요.

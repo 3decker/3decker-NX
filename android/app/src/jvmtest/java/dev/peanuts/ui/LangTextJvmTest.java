@@ -39,6 +39,11 @@ public final class LangTextJvmTest {
                 String last = q == null ? "" : q.substring(q.indexOf('\n') + 1);
                 if (last.isEmpty() || last.contains("could not be read") || n.equals("2") && !last.contains("2") || n.equals("1,234") && !last.contains("234")) throw new AssertionError(a[i] + ": " + q);
             }
+            // BuildService.shadersLeftOut: both sentences after the first, and the note of a game's console mode
+            String left = Lang.text("Pikmin 4 is ready to play. 1,234 of the shaders it makes while it runs were not made in the build, so some effects may not show. Its start was cut short, so some of its shaders"
+                    + " may be missing. Tap Prepare again to make the rest.", m);
+            if (left == null || !left.contains("Pikmin 4") || !left.contains("234") || left.contains("shaders it makes") || left.contains("cut short")) throw new AssertionError(a[i] + ": " + left);
+            if (Lang.text("Handheld turns off this game's motion moves.", m) == null) throw new AssertionError(a[i] + ": the console mode's note");
             library(a[i], m);
             dates(a[i], m);
             prepare(a[i], m);

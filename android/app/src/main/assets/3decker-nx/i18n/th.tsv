@@ -7294,3 +7294,6 @@ Use the usual cover	ใช้ภาพปกเดิม
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	เกม Switch 2: โฟลเดอร์เหล่านี้ใช้สำหรับเกม Switch 1 เปิดส่วน Switch 2 แตะ + แล้วเลือกไฟล์นี้ที่นั่น
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	อ่านไฟล์เกมหนึ่งไฟล์ไม่ได้ตอนรวบรวมเชเดอร์ ภาพจึงอาจขาดบางส่วน ยังเล่นได้ ถ้าเห็นว่าขาด โปรดส่งรายงาน
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	อ่านไฟล์เกม {} ไฟล์ไม่ได้ตอนรวบรวมเชเดอร์ ภาพจึงอาจขาดบางส่วน ยังเล่นได้ ถ้าเห็นว่าขาด โปรดส่งรายงาน
+Handheld turns off this game's motion moves.	โหมดเครื่องพกพาจะปิดท่าควบคุมด้วยการเคลื่อนไหวของเกมนี้
+Its start was cut short, so some of its shaders may be missing. Tap Prepare again to make the rest.	การเริ่มเกมถูกตัดก่อนจบ เชเดอร์บางส่วนจึงอาจขาด แตะ เตรียมใหม่ เพื่อสร้างส่วนที่เหลือ
+{} of the shaders it makes while it runs were not made in the build, so some effects may not show.	เชเดอร์ที่เกมสร้างระหว่างทำงานยังขาดอยู่ {} ตัว เอฟเฟกต์บางอย่างจึงอาจไม่แสดง

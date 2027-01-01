@@ -567,6 +567,9 @@ public final class Lang {
                 if (e == null && g.startsWith("about ")) e = pattern(g, m);   // 3DECKER-NX: "It takes about 1 hour 5 minutes."
                 if (e == null && g.startsWith(" ")) { String v = m.get(g.substring(1)); if (v != null) e = " " + v; }   // 3DECKER-NX: "The build stopped.{}": a note after its space
                 if (e == null && !g.equals(l)) e = ProgressWords.text(g, k -> { String v = m.get(k); return v != null ? v : k.matches("still working.*|.*\\d.*") ? pattern(k, m) : null; });   // 3DECKER-NX: "Stopped at {}. Tap Resume…"
+                if (e == null && i > 1 && i == to.length - 1 && !g.equals(l) && g.endsWith(".") && ((boolean[]) p[3])[i - 1] && prose(g)) {   // 3DECKER-NX: "{} is ready to play. {}": the sentences after it, when all are known
+                    e = sentences(g, m); if (e == null) e = sentence(g, m);
+                }
                 if (e == null) { e = g; if (i <= x.groupCount() && !((boolean[]) p[3])[i - 1] && prose(g)) { fits = false; break; } }
                 b.append(arabic ? ArabicText.isolate(e) : e).append(to[i]);
             }
