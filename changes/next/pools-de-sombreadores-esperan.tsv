@@ -3,7 +3,7 @@ area	gráficos
 kind	rendimiento
 status	en prueba
 tier	gama baja, gama media
-es	En teléfonos con menos de 9 GB de memoria, la app copiaba al almacenamiento bloques pequeños de sombreadores que el juego borra enseguida, y eso podía dar tirones. Ahora espera 5 segundos y solo copia los que siguen en uso. No lo hemos medido en un teléfono.
-pt	Em celulares com menos de 9 GB de memória, o app copiava para o armazenamento blocos pequenos de sombreadores que o jogo apaga logo em seguida, e isso podia causar engasgos. Agora espera 5 segundos e só copia os que continuam em uso. Ainda não medimos em um celular.
-en	On phones with less than 9 GB of memory, the app copied small shader blocks to storage that the game deletes right away, which could cause stutter. It now waits 5 seconds and copies only the ones still in use. Not measured on a phone.
+es	En teléfonos con menos de 9 GB de memoria, la app copia al almacenamiento bloques pequeños de sombreadores que el juego borra enseguida, y eso puede dar tirones. Preparamos una mejora que espera 5 segundos y solo copia los que siguen en uso. Está apagada hasta probarla en un teléfono de 8 GB, así que por ahora el juego va igual.
+pt	Em celulares com menos de 9 GB de memória, o app copia para o armazenamento blocos pequenos de sombreadores que o jogo apaga logo em seguida, e isso pode causar engasgos. Preparamos uma melhoria que espera 5 segundos e só copia os que continuam em uso. Está desligada até ser testada em um celular de 8 GB, então por enquanto o jogo roda igual.
+en	On phones with less than 9 GB of memory, the app copies small shader blocks to storage that the game deletes right away, which can cause stutter. We prepared a change that waits 5 seconds and copies only the ones still in use. It is off until it is tested on an 8 GB phone, so for now the game runs the same.
 source	igawa6/peanuts-native #3940 (57fbf268, GPL-3.0); vka_filewait.h; DM_MEM_FILEBACK_WAIT_MS

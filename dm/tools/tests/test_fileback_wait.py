@@ -171,13 +171,13 @@ static void t_placed(void) {   // over memory another pool has placed already: s
 static void t_full(void) {   // no room on the disk: the pool stays anonymous memory and is not tried again
     uintptr_t a = A(100); g_full = 1; init(a, MB(2)); go(5100); for (int i = 0; i < 5000 && !g_red; i++) usleep(1000); g_full = 0; go(60000); CHECK(g_nmv == 0 && g_fbs.fails == 1 && g_red == 1, "%d moves, %llu failures", g_nmv, (unsigned long long)g_fbs.fails); g_red = 0;
 }
-static void t_zero(void) {   // DM_MEM_FILEBACK_WAIT_MS=0: at Initialize, whole, on the game's thread, with the wait for flash, as before
+static void t_zero(void) {   // DM_MEM_FILEBACK_WAIT_MS=0, the default: at Initialize, whole, on the game's thread, with the wait for flash, as before
     uintptr_t a = A(100); init(a, MB(10)); CHECK(g_nmv == 1 && g_mv[0].game && g_mv[0].hi - g_mv[0].lo == MB(10) && !g_fbm_up && !g_kept, "%d moves", g_nmv);
     placed(a, a + MB(1)); fini(a); CHECK(g_fb.n == 0 && atomic_load(&g_back) == MB(9), "%.1f MiB back", atomic_load(&g_back) / 1048576.0);
 }
 static void t_enomem(void) {   // a move that fails with ENOMEM leaves the range as it was: nothing is read back from the file, and the pool is not tried again
     uintptr_t a = A(100); g_enomem = 1; init(a, MB(64)); CHECK(g_fb.n == 0 && !atomic_load(&g_back) && atomic_load(&g_punched) == MB(64) && g_fbs.fails == 1, "at Initialize: %.1f MiB read back from the file", atomic_load(&g_back) / 1048576.0);
-    init(a + MB(64), MB(2)); go(5100); for (int i = 0; i < 5000 && g_fbs.fails < 2; i++) usleep(1000); CHECK(g_fb.n == 0 && !atomic_load(&g_back) && g_fbs.fails == 2 && !g_fbw.n, "after its wait: %llu failures", (unsigned long long)g_fbs.fails); g_red = 0;
+    init(a + MB(64), MB(2)); if (!fb_wait_ns()) CHECK(g_fbs.fails == 2 && !g_fbm_up, "not at Initialize with the wait off"); go(5100); for (int i = 0; i < 5000 && g_fbs.fails < 2; i++) usleep(1000); CHECK(g_fb.n == 0 && !atomic_load(&g_back) && g_fbs.fails == 2 && !g_fbw.n, "the small pool: %llu failures", (unsigned long long)g_fbs.fails); g_red = 0;
 }
 static void t_line(void) {   // the totals line tells the pools that were spared
     char b[512]; uintptr_t a = A(100); CHECK(!dm_gfx_fileback_line(b, sizeof b), "a line with no pool"); init(a, MB(2)); init(a + MB(2), MB(2)); init(a + MB(4), MB(2)); go(100); fini(a); fini(a + MB(2));
@@ -228,7 +228,8 @@ class FilebackWait(unittest.TestCase):
         cls.tmp.cleanup()
 
     def run_case(self, name, **env):
-        e = {k: v for k, v in os.environ.items() if not k.startswith('DM_')} | {'DM_MEM_FILEBACK': '1', 'TMPDIR': self.tmp.name} | env
+        e = {k: v for k, v in os.environ.items() if not k.startswith('DM_')} | {'DM_MEM_FILEBACK': '1', 'DM_MEM_FILEBACK_WAIT_MS': '5000', 'TMPDIR': self.tmp.name} | env
+        e = {k: v for k, v in e.items() if v is not None}   # (None: the switch is not set)
         r = subprocess.run([str(self.bin), name], capture_output=True, text=True, env=e, timeout=60)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
@@ -266,10 +267,14 @@ class FilebackWait(unittest.TestCase):
         self.run_case('line')
 
     def test_wait_of_zero_moves_at_initialize(self):
-        self.run_case('zero', DM_MEM_FILEBACK_WAIT_MS='0', DM_MEM_FILEBACK_KEEP_MB='0')
+        for wait in (None, '0'):   # the default is 0
+            with self.subTest(wait=wait):
+                self.run_case('zero', DM_MEM_FILEBACK_WAIT_MS=wait, DM_MEM_FILEBACK_KEEP_MB='0')
 
     def test_move_that_fails_with_enomem(self):
-        self.run_case('enomem')
+        for wait in (None, '0', '5000'):   # with the wait off (the default) the small pool fails at Initialize too
+            with self.subTest(wait=wait):
+                self.run_case('enomem', DM_MEM_FILEBACK_WAIT_MS=wait)
 
     def test_release_takes_it_off_under_the_lock(self):   # vka_mem_release: the host maps fresh pages there when it returns
         f = re.search(r'^int vka_mem_release\(uintptr_t lo, uintptr_t hi\) \{\n.*?^\}\n', self.mem, re.S | re.M)[0]

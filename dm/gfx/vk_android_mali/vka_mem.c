@@ -3635,7 +3635,7 @@ int vka_mod_off(uint64_t addr, const char **name, uint64_t *off) {
 // leaves the range anonymous with its bytes ([RED] line), never half moved. Logged: each pool moved and given back (the first 8, then every 64th), the MiB moved and read
 // back, the file's blocks on disk, the process's write_bytes since the first move (all of its writes to storage, not only these), the failures
 // 3DECKER-NX (thehobbit85, igawa6/peanuts-native #3940): when a pool goes. One of 64 MiB or more at nvnMemoryPoolInitialize. A smaller one (shader code only) waits first
-// (vka_filewait.h) and goes once it has lived DM_MEM_FILEBACK_WAIT_MS (read once, 5000; 0 = at Initialize too, as before) and was not placed, finalized or released meanwhile:
+// (vka_filewait.h) and goes once it has lived DM_MEM_FILEBACK_WAIT_MS (read once; 0, the default until an 8 GB phone has run it: at Initialize too, as before; 5000 is the value meant) and was not placed, finalized or released meanwhile:
 // Unreal Engine makes and finalizes several such pools a frame for data the GPU reads, and each was copied to flash and back for nothing on the game's thread. A thread of its
 // own moves what is due (fb_mover), at most FB_SLICE bytes for each hold of g_pl, without waiting for flash. A range leaves the waiting pools under g_pl (fb_unwait: fb_placed,
 // mtl_pool_del, vka_mem_release), so a slice being moved there ends first, and none starts on memory that is finalized or given back
@@ -3646,8 +3646,8 @@ static pthread_cond_t g_fbcv; static int g_fbm_up;          // 3DECKER-NX: the m
 enum { FB_LARGE = 64 << 20, FB_SLICE = 4 << 20 };           // 3DECKER-NX: a pool of this size does not wait; the most moved for one hold of g_pl
 static int g_fb_fd = -2, g_fb_pm = -2, g_fb_err; static uint64_t g_fb_next;
 static struct { uint64_t pools, moved, back, cut, fails, back_fails, gone, never; int64_t wb0; } g_fbs = {.wb0 = -1};   // never: pools that went while they waited
-static uint64_t fb_wait_ns(void) {   // 3DECKER-NX: how long a small pool lives before it goes to the file; 0 = moved at Initialize
-    static int64_t v = -1; if (v < 0) { const char *e = getenv("DM_MEM_FILEBACK_WAIT_MS"); long long ms = e && *e ? atoll(e) : 5000; v = ms > 0 ? ms * 1000000ll : 0; }
+static uint64_t fb_wait_ns(void) {   // 3DECKER-NX: how long a small pool lives before it goes to the file; 0 (the default) = moved at Initialize
+    static int64_t v = -1; if (v < 0) { const char *e = getenv("DM_MEM_FILEBACK_WAIT_MS"); long long ms = e && *e ? atoll(e) : 0; v = ms > 0 ? ms * 1000000ll : 0; }
     return (uint64_t)v;
 }
 // Bytes of the pools mapped from the file now. Their pages sit in the page cache, which /proc/meminfo counts in MemAvailable, but the game reads them every area load:
