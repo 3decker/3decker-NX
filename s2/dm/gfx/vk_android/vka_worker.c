@@ -502,9 +502,11 @@ uint64_t vka_worker_cpu_blocked(void) { return atomic_load(&g_cpu_want); }   // 
 // The same for the gates (vka_dev.c gate_poll_locked): a game's own sync wait (VKA_WAIT_SYNC) counts one fence back, so the gate on the submission it waits for stays shut
 static _Atomic uint64_t g_cpu_want_gate;
 uint64_t vka_worker_cpu_blocked_gate(void) { return atomic_load(&g_cpu_want_gate); }
+static _Atomic uint64_t g_cpu_want_gate_old;
+uint64_t vka_worker_cpu_blocked_gate_old(void) { return atomic_load(&g_cpu_want_gate_old); }   // as the rule before would have it (below), for the count of the gates it would have opened (vka_dev.c)
 // The waits going on now, one a blocked thread, linked under g_mu; the worker and the gate thread read only the two highest fences, made anew as each wait ends. Kept as a
 // maximum that fell only with the last waiter, a wait that had ended went on counting while another lasted: that other one, the game's SyncWait, then opened its own gate
-// before the game had written the event (asterwake 4d27db9a)
+// before the game had written the event (asterwake 4d27db9a). DM_VK_CPU_WAIT_LIVE=0 (live, default 1): as before
 typedef struct cpu_wait { struct cpu_wait *next; uint64_t fence, all, gate; pthread_t thread; void *site; } cpu_wait;
 static cpu_wait *g_waits; static _Thread_local cpu_wait t_wait;
 // Who raised the CPU wait a gate opened on (vka_dev.c gate_poll_locked, sync log): the thread and the code that waited (vka_wait_done's caller, else this one's)
@@ -518,7 +520,12 @@ void vka_worker_cpu_who(void **ra, uint64_t *fence, char name[16]) {
 static void cpu_wait_max_locked(void) {
     uint64_t all = 0, gate = 0;
     for (const cpu_wait *p = g_waits; p; p = p->next) { if (p->all > all) all = p->all; if (p->gate > gate) gate = p->gate; }
-    atomic_store(&g_cpu_want, all); atomic_store(&g_cpu_want_gate, gate);
+    static uint64_t all_old, gate_old;   // (they fall with the last waiter alone)
+    if (!g_waits) all_old = gate_old = 0;
+    if (all > all_old) all_old = all;
+    if (gate > gate_old) gate_old = gate;
+    const int live = VKA_ENV("DM_VK_CPU_WAIT_LIVE", 1) != 0;
+    atomic_store(&g_cpu_want, live ? all : all_old); atomic_store(&g_cpu_want_gate, live ? gate : gate_old); atomic_store(&g_cpu_want_gate_old, gate_old);
 }
 int vka_worker_cpu_wait(uint64_t fence, int how) {
     if (t_worker || g_qs_on <= 0) return 0;
@@ -566,6 +573,10 @@ static void qs_stats(uint64_t ticket) {
                                    (gw - gw0 + gc - gc0 + gt - gt0) ? (gi - gi0) / 1e6 / (double)(gw - gw0 + gc - gc0 + gt - gt0) : 0.0,
                                    (unsigned long long)(gw - gw0), (unsigned long long)(gc - gc0), (unsigned long long)(gt - gt0));
     }
+    { uint64_t n, late, longest; vka_gate_kept_stats(&n, &late, &longest); static uint64_t n0, l0;
+      if (n - n0) VLOGQ(sync, "GPU waits for the CPU that a wait already ended would have let go up to present %llu: %llu waited for their event, %llu of them until their time ran out; the longest %.1f ms with the GPU idle (DM_VK_CPU_WAIT_LIVE=0: let go)",
+                        (unsigned long long)ticket, (unsigned long long)(n - n0), (unsigned long long)(late - l0), longest / 1e6);
+      n0 = n; l0 = late; }
     static uint64_t k0;
     if (g_hold.n_kept - k0) VLOGQ(sync, "GPU waits a CPU wait would have given up after 2 ms up to present %llu: %llu kept until their producer (the GPU was still busy), the longest %.1f ms (DM_VK_PARK_CPU_MS)",
                                   (unsigned long long)ticket, (unsigned long long)(g_hold.n_kept - k0), g_hold.longest / 1e6);

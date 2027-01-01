@@ -1181,7 +1181,7 @@ int vka_after_copy(uint64_t fence, void (*fn)(void *), const void *data, size_t 
 // writes in its first access scope (vkCmdWaitEvents, HOST stage, HOST_WRITE), which makes them visible to what the GPU runs after the gate. By then the event is set:
 // the GPU passed the semaphore. The event is destroyed once the gated submission is done. DM_VK_GATE_EVENT=0 (restart): no event, as before
 enum { NGATE = 64, NGBAN = 32 };
-typedef struct { volatile uint32_t *w; uint32_t mode, value; uint64_t g, fence, t0, park, pre, t_idle, t_cpu; VkEvent ev; } gate_t;   // pre: the last tick handed to the queue before it; t_idle: when the GPU had done it
+typedef struct { volatile uint32_t *w; uint32_t mode, value; uint64_t g, fence, t0, park, pre, t_idle, t_cpu; VkEvent ev; uint64_t t_old; int kept; } gate_t;   // pre: the last tick handed to the queue before it; t_idle: when the GPU had done it
 static gate_t g_gate[NGATE]; static uint64_t g_gate_in, g_gate_out, g_gate_val;
 static VkSemaphore g_gate_sem; static int g_gate_up;   // (g_gate_up: -1 no semaphore)
 static const volatile uint32_t *g_gban[NGBAN]; static int g_ngban;
@@ -1192,6 +1192,7 @@ typedef struct { uint64_t gate, fence, idle, start, end; const char *reason; } g
 static gate_release g_gate_release;
 static uint64_t g_gate_cleanup;
 static _Atomic uint64_t g_gate_nw, g_gate_nc, g_gate_nt, g_gate_ns, g_gate_idle_ns;   // g_gate_ns: from each gate's making to its opening; g_gate_idle_ns: the part of that after the GPU had done the work before it (to the gate thread's millisecond)
+static uint64_t g_gate_kept, g_gate_kept_late, g_gate_kept_ns;   // (g_gmu) gates that only a CPU wait already ended would have opened: how many, those opened by their time, the longest GPU idle time since the last statistics
 static _Atomic int g_gate_hold;   // the host's own stalls of the present path under way (vka_gate_host_stall, below)
 static _Atomic uint64_t g_gate_call_t, g_gate_last_g, g_gate_last_t; static _Atomic int g_gate_last_why;   // an opening inside the driver's calls since (0: none); the last opened
 static int gate_pred(uint32_t cur, uint32_t mode, uint32_t target) { return mode == 0 ? cur == target : (uint32_t)(cur - target) < 0x80000000u; }
@@ -1213,6 +1214,7 @@ static void gate_open_locked(int why) {   // the oldest gate opens (why: 0 its w
     if (r) VRED_ONCE("gate semaphore signal %llu: %d", (unsigned long long)x->g, r);
     uint64_t t = now_ns(); g_gate_ns += t > x->t0 ? t - x->t0 : 0; atomic_store(&g_gate_call_t, 0);
     if (x->t_idle && t > x->t_idle) g_gate_idle_ns += t - x->t_idle;
+    if (x->kept) { g_gate_kept++; g_gate_kept_late += why == 2; if (t - x->t_idle > g_gate_kept_ns) g_gate_kept_ns = t - x->t_idle; }
     // The GPU-wait trace (vka_worker.c): which rule opened it, how long it held, since when the GPU had done the work before it, the driver calls' time
     vka_qtrace(QT_GATE_OPEN, (uint64_t)why, x->fence, x->g, (uint32_t)((tc - x->t0) / 1000), x->t_idle ? (uint32_t)((tc - x->t_idle) / 1000) : UINT32_MAX, (uint32_t)((t - tc) / 1000), *x->w, x->w);
     atomic_store(&g_gate_last_g, x->g); atomic_store(&g_gate_last_t, t); atomic_store(&g_gate_last_why, why);
@@ -1247,12 +1249,15 @@ static void gate_poll_locked(void) {
                           di.dli_fname ? strrchr(di.dli_fname, '/') ? strrchr(di.dli_fname, '/') + 1 : di.dli_fname : "?", (unsigned long)((uintptr_t)ra - (uintptr_t)di.dli_fbase), di.dli_sname ? di.dli_sname : "?"); }
                 gate_open_locked(1); continue; }
         } else x->t_cpu = 0;
+        // Shut only because a CPU wait that has ended no longer counts (vka_worker.c DM_VK_CPU_WAIT_LIVE): counted, to see on a phone what that costs
+        if (!x->kept && x->t_idle && !x->t_cpu && vka_worker_cpu_blocked_gate_old() >= x->fence) { if (!x->t_old) x->t_old = now_ns(); else if (now_ns() - x->t_old >= cpu_ns) x->kept = 1; }
         // The host holds the CPU (vka_gate_host_stall): its time stands still and starts again after. Only the time: a CPU wait above still opens it (the host's own
         // waits for the queue during the stall are such waits, vka_queue_idle), which a stop placed before that rule turned into a deadlock
         if (atomic_load(&g_gate_hold) > 0) { if (x->t_idle) x->t_idle = now_ns(); break; }
         if (x->park && x->t_idle && now_ns() - x->t_idle > x->park) {
-            VRED("a GPU wait for the CPU (event %p: wants %s %u, holds %u; submission %llu) waited %.0f ms with the GPU idle (%.0f ms in all): opened, and its event parks the replay from now on",
-                 (const void *)x->w, x->mode ? ">=" : "==", x->value, *x->w, (unsigned long long)x->fence, (now_ns() - x->t_idle) / 1e6, (now_ns() - x->t0) / 1e6);
+            VRED("a GPU wait for the CPU (event %p: wants %s %u, holds %u; submission %llu) waited %.0f ms with the GPU idle (%.0f ms in all): opened, and its event parks the replay from now on%s",
+                 (const void *)x->w, x->mode ? ">=" : "==", x->value, *x->w, (unsigned long long)x->fence, (now_ns() - x->t_idle) / 1e6, (now_ns() - x->t0) / 1e6,
+                 x->kept ? "; a CPU wait that had already ended would have opened it before (DM_VK_CPU_WAIT_LIVE=0)" : "");
             gate_open_locked(2); continue;
         }
         break;
@@ -1360,6 +1365,9 @@ void vka_gate_extra(char *out, size_t n, uint64_t end_ns) {
     if (r.reason && used < n) snprintf(out + used, n - used, " last=%s gate=%llu fence=%llu idle_ns=%llu signal_ns=%llu done_ns=%llu",
         r.reason, (unsigned long long)r.gate, (unsigned long long)r.fence, (unsigned long long)r.idle,
         (unsigned long long)r.start, (unsigned long long)r.end);
+}
+void vka_gate_kept_stats(uint64_t *n, uint64_t *late, uint64_t *longest_ns) {   // longest_ns: since the last call
+    pthread_mutex_lock(&g_gmu); *n = g_gate_kept; *late = g_gate_kept_late; *longest_ns = g_gate_kept_ns; g_gate_kept_ns = 0; pthread_mutex_unlock(&g_gmu);
 }
 void vka_gate_stats(uint64_t *n_word, uint64_t *n_cpu, uint64_t *n_time, uint64_t *wait_ns, uint64_t *idle_ns) { *n_word = g_gate_nw; *n_cpu = g_gate_nc; *n_time = g_gate_nt; *wait_ns = g_gate_ns; *idle_ns = g_gate_idle_ns; }
 // A present while a gate is pending, on a driver that emulates timeline semaphores (Turnip on KGSL): its queue holds back a submission that waits for a value the host has

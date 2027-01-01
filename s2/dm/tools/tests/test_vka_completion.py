@@ -30,6 +30,8 @@ class CompletionOrder(unittest.TestCase):
 #define vka_hung() 0
 #define vka_tick_done() 1
 #define VKA_ENVF(name, def) (def)
+#define VKA_ENV(name, def) set_live
+static int set_live = 1;
 #define VLOGQ(...) ((void)0)
 #define VRED(...) ((void)0)
 typedef struct { const char *dli_fname, *dli_sname; void *dli_fbase; } Dl_info;   // (dlfcn.h: not on Windows)
@@ -47,7 +49,7 @@ static _Thread_local int t_worker; static _Atomic uint64_t g_cpu_want; static _A
 """
         code += worker[worker.index('uint64_t vka_worker_cpu_blocked('):worker.index('static void qs_step(')]
         code += part(dev, "typedef struct { volatile uint32_t *w; uint32_t mode, value; uint64_t g,", "static VkSemaphore g_gate_sem") + "\n" + part(dev, "static int gate_pred(", "\n") + "\n"
-        code += 'static void gate_open_locked(int why) { g_gate_out++; }\n'
+        code += 'static int opened, kept;\nstatic void gate_open_locked(int why) { opened = why; kept = g_gate[g_gate_out % NGATE].kept; g_gate_out++; }\n'
         code += part(dev, "static void gate_poll_locked(void) {", "\n}\n") + "\n}\n"
         code += r"""
 static void *brief_wait(void *which) {
@@ -79,10 +81,28 @@ int main(void) {
         // The larger wait ended. SyncWait(10) alone must not open its own gate.
         gate_poll_locked(); now += 3000000; gate_poll_locked();
         assert(!g_gate_out && !vka_worker_cpu_blocked() && vka_worker_cpu_blocked_gate() == 9);
-        word = 1; gate_poll_locked(); assert(g_gate_out == 1);
+        assert(g_gate[0].kept);   // counted: the rule before would have opened it
+        word = 1; gate_poll_locked(); assert(g_gate_out == 1 && !opened && kept);
         vka_worker_cpu_wait_end(was);
         assert(!vka_worker_cpu_blocked_gate() && !vka_worker_cpu_blocked());
     }
+    // DM_VK_CPU_WAIT_LIVE=0: the ended wait goes on counting until the last one leaves, as before
+    for (set_live = 0; set_live < 2; set_live++) {
+        uint32_t word = 0; int how = VKA_WAIT_ALL;
+        g_gate[0] = (gate_t){.fence = 10, .w = &word, .value = 1, .park = 200000000};
+        g_gate_in = 1; g_gate_out = 0;
+        int was = vka_worker_cpu_wait(10, VKA_WAIT_SYNC);
+        int a = vka_worker_cpu_blocked_gate(); assert(a == 9);
+        pthread_t t;
+        if (set_live) { assert(!pthread_create(&t, NULL, brief_wait, &how)); assert(!pthread_join(t, NULL)); }
+        else { cpu_wait w = {.fence = 17, .all = 17, .gate = 17}; pthread_mutex_lock(&g_mu); w.next = g_waits; g_waits = &w; cpu_wait_max_locked(); g_waits = w.next; cpu_wait_max_locked(); pthread_mutex_unlock(&g_mu); }
+        gate_poll_locked(); now += 3000000; gate_poll_locked();
+        assert(set_live ? !g_gate_out : g_gate_out == 1 && opened == 1 && !kept);
+        if (set_live) { now += 250000000; gate_poll_locked(); assert(g_gate_out == 1 && opened == 2 && kept); }   // its time still ends it
+        vka_worker_cpu_wait_end(was);
+        assert(!vka_worker_cpu_blocked_gate() && !vka_worker_cpu_blocked_gate_old());
+    }
+    set_live = 1;
     // The oldest waiter can leave first. Its park release must disappear
     // while the acquire still holds the larger gate threshold.
     _Atomic int stage = 0; pthread_t t;

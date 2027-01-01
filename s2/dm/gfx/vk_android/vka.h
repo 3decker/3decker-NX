@@ -242,6 +242,7 @@ int vka_gate_banned(const volatile uint32_t *w);
 void vka_gate_host_stall(int on);   // 1 / 0 around the host's own long work on the present path (the game's thread waits behind it): the gates' time stands still
 void vka_gate_extra(char *out, size_t n, uint64_t end_ns);   // slow-frame snapshot at entry to present
 void vka_gate_stats(uint64_t *n_word, uint64_t *n_cpu, uint64_t *n_time, uint64_t *wait_ns, uint64_t *idle_ns);   // cumulative: opened by their word, by a CPU wait, by their time; time armed; the part of it with the GPU idle
+void vka_gate_kept_stats(uint64_t *n, uint64_t *late, uint64_t *longest_ns);   // gates that only a CPU wait already ended would have opened
 int vka_gate_pending(void); int vka_gate_drain(uint64_t start_ns, uint64_t timeout_ns);   // gates not yet opened; wait until none is (the present on a driver that holds submissions back behind a gate: vka_dev.c)
 int vka_gate_unsignalled(uint64_t g);
 void vka_signal_failed(uint64_t signal);   // a failed submission's timeline value could not be signalled in queue order: a GPU hang is declared (vka_dev.c)
@@ -305,6 +306,7 @@ int vka_wait_acquire(uint64_t fence, uint64_t timeout_ns);   // the same for a w
 extern _Atomic uint64_t vka_recording_fence;   // the submission the replay records now, 0 none
 enum { VKA_WAIT_ALL = 1, VKA_WAIT_SYNC, VKA_WAIT_ACQ };   // every fence up to it (opens gates and parks); a game's sync (neither, but gates before it); an acquire (gates)
 int vka_worker_cpu_wait(uint64_t fence, int how);    // vka_worker.c: a CPU thread is about to block on fence
+uint64_t vka_worker_cpu_blocked_gate_old(void);   // the same by the rule before DM_VK_CPU_WAIT_LIVE, for a count
 uint64_t vka_worker_cpu_blocked_gate(void);   // vka_worker.c: the fence CPU threads block on, for the gates (the game's own sync waits count one fence back; 0: none)
 void vka_worker_cpu_wait_end(int was);      // ... and is no longer blocked (was: what vka_worker_cpu_wait returned)
 uint64_t vka_worker_cpu_blocked(void);       // the highest fence CPU threads block on now (0: none)
