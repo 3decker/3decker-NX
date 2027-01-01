@@ -1,0 +1,42 @@
+diff --git a/yabause/src/libretro/libretro.c b/yabause/src/libretro/libretro.c
+index bf18f1f..8edd8a2 100644
+--- a/yabause/src/libretro/libretro.c
++++ b/yabause/src/libretro/libretro.c
+@@ -15,6 +15,7 @@
+ #include <libretro.h>
+ 
+ #include <file/file_path.h>
++#include <streams/file_stream.h>
+ 
+ #include "vdp1.h"
+ #include "vdp2.h"
+@@ -37,6 +38,8 @@ yabauseinit_struct yinit;
+ static char g_save_dir[PATH_MAX];
+ static char g_system_dir[PATH_MAX];
+ static char full_path[PATH_MAX];
++/* 3DECKER-NX: the frontend's file interface, for a disc given by a name only the frontend can open ("disc://..."). See retro_load_game */
++static struct retro_vfs_interface_info frontend_vfs;
+ static char bios_path[PATH_MAX];
+ static char bup_path[PATH_MAX];
+ static int system_language = 0;
+@@ -147,7 +150,10 @@ void retro_set_environment(retro_environment_t cb)
+    vfs_iface_info.required_interface_version = PATH_REQUIRED_VFS_VERSION;
+    vfs_iface_info.iface                      = NULL;
+    if (cb(RETRO_ENVIRONMENT_GET_VFS_INTERFACE, &vfs_iface_info))
++   {
+       path_vfs_init(&vfs_iface_info);
++      frontend_vfs = vfs_iface_info;   /* 3DECKER-NX */
++   }
+ }
+ void retro_set_video_refresh(retro_video_refresh_t cb) { video_cb = cb; }
+ void retro_set_audio_sample(retro_audio_sample_t cb) { (void)cb; }
+@@ -1071,6 +1077,9 @@ bool retro_load_game(const struct retro_game_info *info)
+    }
+ 
+    snprintf(full_path, sizeof(full_path), "%s", info->path);
++   /* 3DECKER-NX: then the disc code's file streams go through it too; a plain path keeps libretro-common's own */
++   if (strstr(full_path, "://") && frontend_vfs.iface)
++      filestream_vfs_init(&frontend_vfs);
+    join_path(bios_path, sizeof(bios_path), g_system_dir, "saturn_bios.bin");
+    if (does_file_exist(bios_path) != 1)
+    {
