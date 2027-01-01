@@ -237,6 +237,7 @@ public final class PieceStore {
 
     /** Off the UI thread */
     private static void step(Context app) {
+        try { Install.free(app); } catch (Problem p) { UI.post(() -> set(Phase.READY, p)); return; }   // again: a game may have been opened while the saves were copied
         Problem bad = null;
         try {
             PieceList.Plan plan = new PieceList.Plan(whole, pieces(app), want);

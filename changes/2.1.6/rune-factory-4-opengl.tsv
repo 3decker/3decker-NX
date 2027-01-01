@@ -1,9 +1,9 @@
 games	010051D00E3A4000
 area	crash
 kind	arreglo
-status	en prueba
+status	problema conocido
 tier	todas
-es	Se cerraba al arrancar porque pedía OpenGL y la app no se lo daba a los juegos de 32 bits. Ahora se lo da. No hace falta prepararlo otra vez. Falta que alguien confirme en un teléfono hasta dónde llega.
-pt	Fechava ao abrir porque pedia OpenGL e o app não o oferecia aos jogos de 32 bits. Agora oferece. Não é preciso preparar o jogo outra vez. Falta alguém confirmar em um celular até onde ele chega.
-en	It closed at the start because it asked for OpenGL, which the app did not give to 32-bit games. Now it does. There is no need to prepare it again. Someone still has to confirm on a phone how far it gets.
+es	Todavía no funciona. Pedía OpenGL y la app no se lo daba a los juegos de 32 bits: ahora se lo da y llega un poco más lejos, pero en nuestra prueba en un teléfono se detiene antes de mostrar una imagen. No lo prepares otra vez por este cambio.
+pt	Ainda não funciona. Ele pedia OpenGL e o app não o oferecia aos jogos de 32 bits: agora oferece e ele vai um pouco mais longe, mas no nosso teste em um celular ele para antes de mostrar uma imagem. Não o prepare outra vez por causa desta mudança.
+en	It still does not work. It asked for OpenGL, which the app did not give to 32-bit games: now it does and the game gets a little further, but in our test on a phone it stops before showing a picture. Do not prepare it again for this change.
 source	3decker-NX-reports #7590 #6790; dm/host/a32/a32_gl.c; DM_A32_GL

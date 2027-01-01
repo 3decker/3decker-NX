@@ -305,7 +305,9 @@ final class UpdateSaves {
             }
             if (out.exists() && !out.delete() || !part.renameTo(out)) throw new IOException("cannot name " + out);
             List<File> past = extra(dir, KEEP, ALL);
-            past.removeAll(only(dir, out, left, away));
+            List<String> without = new ArrayList<>(away);   // and each folder left out on its own: an earlier copy may have others of its console and not this one
+            for (Source s : all) if (!sources.contains(s)) without.add(s.prefix);
+            past.removeAll(only(dir, out, left, without));
             for (File f : past) if (!f.delete()) f.deleteOnExit();
             Result r = new Result(Outcome.DONE, out, sz[0], (int) done[0], null);
             r.left.addAll(left);

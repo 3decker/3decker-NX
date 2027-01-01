@@ -4,6 +4,10 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| Mario Kart World | Switch 2 | the app's Turnip | A whole race with no closes and nothing out of place: 33.5 fps on average in one run, at the low end of what the same race gave in 2.1.4 and 2.1.5 (33.4 to 36.1); 31.9 with the phone already hot. Its 2.1.5 save opened, and it saved four times and loaded again, with a test build of 2.1.6 | 2.1.6 |
+| Super Mario Odyssey | Switch | Turnip | Five minutes at 60 fps and no closes. Its 2.1.5 save opened, and it saved twice and went on where it was, with a test build of 2.1.6 | 2.1.6 |
+| Mario Kart World | Switch 2 | the app's Turnip, the earlier one and the new one | The same race: the same frame rate as 2.1.4, nothing out of place, no closes, with a test build of 2.1.5 | 2.1.5 |
+| Super Mario Odyssey | Switch | Turnip and the phone's own driver | It starts and looks as in 2.1.4 with both, with a test build of 2.1.5 | 2.1.5 |
 | Mario Kart World | Switch 2 | as the game is set | Ten minutes against 2.1.3: the same frame rate and no new stutter, with a test build of 2.1.4 | 2.1.4 |
 | Mario Kart World | Switch 2 | 30 fps cap | Fifteen minutes and a whole race with no closes; its save loaded and saved again after a restart, with a test build of 2.1.3 | 2.1.3 |
 | Super Mario Odyssey | Switch | as the game is set | Ten minutes at 60 fps and no closes; its saves were there after a restart, with a test build of 2.1.3 | 2.1.3 |

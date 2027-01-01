@@ -1,51 +1,51 @@
 # The opinions players sent from the app up to 2027-01-01, by stars and by "Would you recommend it to a friend?" (tools/release/stars.py)
-5	1357
-4	274
-3	71
-2	20
-1	40
-yes	885
-maybe	204
-no	62
-gpu adreno 5	403
+5	1485
+4	304
+3	79
+2	21
+1	46
+yes	974
+maybe	225
+no	68
+gpu adreno 5	435
 app 1.8.0 5	84
-gpu mali 5	358
-gpu fast 5	552
-gpu adreno 4	95
+gpu mali 5	398
+gpu fast 5	606
+gpu adreno 4	104
 app 1.8.0 4	8
-gpu fast 4	89
-gpu fast 3	16
+gpu fast 4	102
+gpu fast 3	17
 app 1.8.0 3	2
-gpu other 5	44
-gpu fast 1	5
+gpu other 5	46
+gpu fast 1	6
 app 1.8.0 1	1
-gpu other 3	5
+gpu other 3	6
 app 1.8.1 5	17
 app 1.8.1 4	6
-gpu mali 4	78
-gpu mali 1	22
+gpu mali 4	84
+gpu mali 1	25
 app 1.8.1 1	1
 app 1.8.2 5	30
 app 1.8.2 4	1
 gpu adreno 2	6
 app 1.8.2 2	1
 app 1.8.2 1	1
-gpu mali 3	31
+gpu mali 3	35
 app 1.8.2 3	1
 app 1.8.3 1	3
 app 1.8.3 5	104
-gpu adreno 3	19
-app 1.8.3 3	8
+gpu adreno 3	21
+app 1.8.3 3	9
 app 1.8.3 2	3
 app 1.8.3 4	23
 gpu fast 2	6
 app 1.8.4 5	101
-gpu other 1	4
+gpu other 1	5
 app 1.8.4 1	8
 app 1.8.4 3	10
 app 1.8.4 4	15
-gpu adreno 1	9
-gpu mali 2	8
+gpu adreno 1	10
+gpu mali 2	9
 app 1.8.4 2	1
 app 1.8.5 5	28
 app 1.8.5 4	5
@@ -53,30 +53,30 @@ app 1.8.6 5	41
 app 1.8.6 4	3
 app 1.8.5 1	1
 app 1.8.6 2	2
-why picture	13
+why picture	16
 app 1.8.6 1	1
 why hard	8
 app 1.8.6 3	2
-gpu other 4	12
+gpu other 4	14
 app 1.9.0 4	5
 app 1.9.0 5	19
 app 1.9.0 2	1
-why other	12
+why other	13
 app 1.9.1 5	18
 app 1.9.1 4	3
 app 1.9.1 2	1
-why slow	25
+why slow	27
 app 1.9.2 5	11
 app 1.9.2 3	1
 app 1.9.2 4	2
 app 1.9.3 4	5
-app 1.9.3 5	12
+app 1.9.3 5	13
 app 1.9.4 5	19
 app 1.9.4 2	1
-why crash	13
+why crash	17
 app 1.9.4 4	3
 app 1.9.4 1	1
-why start	19
+why start	23
 app 1.9.5 5	38
 app 1.9.5 4	7
 app 1.9.5 3	1
@@ -113,25 +113,33 @@ app 2.0.6 3	2
 app 2.0.7 5	11
 app 2.0.7 4	6
 app 2.0.7 3	1
-app 2.0.8 5	85
+app 2.0.8 5	86
 app 2.0.8 3	7
 app 2.0.8 4	20
 app 2.0.8 2	1
-app 2.1.0 5	118
+app 2.1.0 5	119
 app 2.1.0 4	26
 app 2.1.0 3	10
 app 2.1.0 1	4
 app 2.1.0 2	1
 app 2.1.1 4	17
-app 2.1.1 5	71
+app 2.1.1 5	72
 app 2.1.1 1	3
-app 2.1.2 5	80
+app 2.1.2 5	82
 app 2.1.2 4	14
 app 2.1.2 3	6
 app 2.1.2 1	2
 app 2.1.2 2	2
-app 2.1.3 5	73
-app 2.1.3 4	15
+app 2.1.3 5	80
+app 2.1.3 4	16
 app 2.1.3 3	5
 app 2.1.3 2	1
 app 2.1.3 1	2
+app 2.1.4 5	98
+app 2.1.4 4	25
+app 2.1.4 3	5
+app 2.1.4 1	6
+app 2.1.4 2	1
+app 2.1.5 5	17
+app 2.1.5 4	4
+app 2.1.5 3	2
