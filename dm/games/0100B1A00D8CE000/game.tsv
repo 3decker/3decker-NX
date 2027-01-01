@@ -57,6 +57,7 @@ option	DM_VK_IR3_NOPREAMBLE	No shader preambles	Builds shaders without Turnip's 
 option	DM_VK_UB_EXTENT	Less copying for each draw	Copies only the part of the game's graphics data that each draw reads, which frees the processor in large scenes. Untested by us. Turn it off if something looks wrong. Restart the game to turn it on.	restart
 # 3DECKER-NX: the letters are in a virtual pool's IMAGE texture that the CPU fills (README.md, "Green, then black")
 option	DM_VK_VPOOL_IMAGE	Text in the menus	Draws the game's letters, which the processor writes into memory the app took for the GPU's. Without it, menus and numbers have no text. Restart the game to apply.	restart
+# every phone: without it no text is drawn (README.md, "Green, then black")
 recommend	any	option.DM_VK_VPOOL_IMAGE=on
 # every phone: a correctness fix (the game's own GPU timing), README.md "Dynamic resolution"
 recommend	any	option.DM_NVN_REPORT_VALUE_TS=on
