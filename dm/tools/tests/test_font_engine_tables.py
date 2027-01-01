@@ -33,6 +33,7 @@ int dm_thread_core_excl_wait(uint64_t owner);
 void dm_thread_describe(uint64_t id, char *buf, size_t n);
 void dm_thread_native_wait(int entering);
 void *guest_sym(const char *name);
+extern int dm_guest_ptr4; extern void *(*dm_guest_low_try)(size_t size);   /* a 32-bit game: what its engine reads lies below 4 GB */
 #ifdef __APPLE__   /* no clock of its own for a condition variable: a wait of the time that is left */
 #define pthread_condattr_setclock(a, c) ((void)(a), (void)(c))
 static inline int until(pthread_cond_t *c, pthread_mutex_t *m, const struct timespec *t) {
@@ -51,6 +52,8 @@ HARNESS = r'''
 static pthread_mutex_t font_mu = PTHREAD_MUTEX_INITIALIZER;
 static int g_buffers;   /* how much work memory the host took: 512 KB each */
 static void *count_malloc(size_t n) { if (n >= 0x80000) g_buffers++; return malloc(n); }
+int dm_guest_ptr4; void *(*dm_guest_low_try)(size_t size);
+static void *g_low; static void *low_try(size_t n) { return n == 0x80000 ? g_low : NULL; }
 #define malloc count_malloc
 #include "font_work.inc"
 #undef malloc
@@ -64,10 +67,10 @@ void dm_thread_describe(uint64_t id, char *buf, size_t n) { snprintf(buf, n, "%d
 void dm_thread_native_wait(int entering) { (void)entering; }
 
 /* The SDK's engine, as far as this goes: the work buffer of its Initialize, which Finalize leaves there */
-typedef struct { void *work; _Atomic int inside; } engine;
+typedef struct { void *work; unsigned size; _Atomic int inside; } engine;
 static _Atomic int g_beside, g_slow;   /* calls that ran beside another in one engine; a call lasts 50 ms */
 static void body(engine *e) { if (atomic_fetch_add(&e->inside, 1)) atomic_fetch_add(&g_beside, 1); if (g_slow) usleep(50000); atomic_fetch_sub(&e->inside, 1); }
-static void sdk_Initialize(void *self, void *buf, unsigned size) { (void)size; body(self); ((engine *)self)->work = buf; }
+static void sdk_Initialize(void *self, void *buf, unsigned size) { body(self); ((engine *)self)->work = buf; ((engine *)self)->size = size; }
 static void *sdk_GetPointerToWorkBuffer(void *self) { return ((engine *)self)->work; }
 static uint64_t sdk_call(void *self, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7) {
     (void)a1; (void)a2; (void)a3; (void)a4; (void)a5; (void)a6; (void)a7; body(self); return 0;
@@ -75,8 +78,8 @@ static uint64_t sdk_call(void *self, uint64_t a1, uint64_t a2, uint64_t a3, uint
 void *guest_sym(const char *name) {
     return strstr(name, "10InitializeEPvj") ? (void *)sdk_Initialize : strstr(name, "GetPointerToWorkBuffer") ? (void *)sdk_GetPointerToWorkBuffer : (void *)sdk_call;
 }
-static void *finalize_thread(void *e) { h_fontll_Finalize(e, 0, 0, 0, 0, 0, 0, 0); return NULL; }
-static void *error_thread(void *e) { h_fontll_GetError(e, 0, 0, 0, 0, 0, 0, 0); return NULL; }
+static void *finalize_thread(void *e) { h_fontll_Finalize(e); return NULL; }
+static void *error_thread(void *e) { h_fontll_GetError(e); return NULL; }
 
 enum { N = 200, SMALL = 50 * 1024, BIG = 0x80000 };
 static void check(const char *what, int ok) { printf("%s: %s\n", what, ok ? "ok" : "FAILED"); }
@@ -105,6 +108,13 @@ int main(void) {
     h_font_Initialize(&one, &game[1], SMALL); pthread_join(t, NULL); g_slow = 0;
     h_font_Initialize(&two, &other, SMALL);
     check("Finalize does not free the memory of an engine that is initialized while it runs", one.work != two.work && h_font_WorkBuffer(&one) == &game[1] && !g_beside);
+    /* A 32-bit game: memory below 4 GB, and the game's own buffer when there is no room there; no memory of the process's heap, which its engine cannot read */
+    static engine three, four; static char low[BIG]; int had = g_buffers; dm_guest_ptr4 = 1; dm_guest_low_try = low_try;
+    h_font_Initialize(&three, &other, SMALL);
+    check("a 32-bit game's engine without room below 4 GB keeps the game's buffer and its size", three.work == &other && three.size == SMALL && h_font_WorkBuffer(&three) == &other);
+    finalize_thread(&three); g_low = low;
+    h_font_Initialize(&four, &game[2], SMALL);
+    check("... with room it gets that memory", four.work == low && four.size == BIG && h_font_WorkBuffer(&four) == &game[2] && h_font_WorkBuffer(&three) == &other && g_buffers == had);
     return 0;
 }
 '''
@@ -131,9 +141,9 @@ class FontEngineTables(unittest.TestCase):
             self.assertEqual(build.returncode, 0, build.stderr)
             run = subprocess.run([str(d / 'h')], capture_output=True, text=True, timeout=60)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertNotIn('[RED]', run.stderr)
+        self.assertEqual(run.stderr.count('[RED]'), 1, run.stderr)   # the engine without room below 4 GB
         self.assertEqual([l for l in run.stdout.splitlines() if not l.endswith(': ok')], [])
-        self.assertEqual(len(run.stdout.splitlines()), 8, run.stdout)
+        self.assertEqual(len(run.stdout.splitlines()), 10, run.stdout)
 
 
 if __name__ == '__main__':

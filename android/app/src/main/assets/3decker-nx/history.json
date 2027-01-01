@@ -5476,6 +5476,28 @@
    "area": "juego"
   },
   {
+   "id": "2.1.8-rune-factory-4-letras",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010051D00E3A4000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Rune Factory 4 Special: se paraba antes de mostrar nada, al preparar las letras. Ese paso está corregido. No hay que preparar nada otra vez. No lo hemos probado en un teléfono, y puede que se pare más adelante.",
+    "pt": "Rune Factory 4 Special: parava antes de mostrar qualquer coisa, ao preparar as letras. Esse passo foi corrigido. Não é preciso preparar nada de novo. Ainda não testamos em um celular, e pode ser que pare mais adiante.",
+    "en": "Rune Factory 4 Special: it stopped before showing anything, while setting up its fonts. That step is fixed. Nothing has to be prepared again. Not tested on a phone, and it may stop further on."
+   },
+   "area": "juego",
+   "reports": [
+    7590
+   ]
+  },
+  {
    "id": "2.1.8-requiem-espera-de-sombreadores",
    "version": "2.1.8",
    "date": "-",

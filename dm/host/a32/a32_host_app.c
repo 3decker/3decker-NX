@@ -1176,8 +1176,8 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     guest_thread_enter_hook = thread_enter; guest_thread_dump_hook = thread_dump; guest_code_hook = code_pc; guest_callers_hook = host_callers;
     guest_thread_stack_hook = low_stack; guest_thread_stack_free_hook = low_stack_free;
     dm_guest_ptr4 = 1; dm_guest_code = guest_code;
-    extern void *(*dm_guest_low_alloc)(size_t), *(*dm_guest_low_map)(size_t), *(*dm_guest_low_try)(size_t); extern void (*dm_guest_low_free)(void *); extern void *(*dm_guest_entry_hook)(void (*)(void *));
-    dm_guest_low_alloc = guest_malloc; dm_guest_low_map = low_stack; dm_guest_low_try = low_try; dm_guest_low_free = guest_free; dm_guest_entry_hook = guest_entry;
+    extern void *(*dm_guest_low_alloc)(size_t), *(*dm_guest_low_map)(size_t), *(*dm_guest_low_try)(size_t); extern void (*dm_guest_low_free)(void *), (*dm_guest_low_put)(void *, size_t); extern void *(*dm_guest_entry_hook)(void (*)(void *));
+    dm_guest_low_alloc = guest_malloc; dm_guest_low_map = low_stack; dm_guest_low_try = low_try; dm_guest_low_put = low_stack_free; dm_guest_low_free = guest_free; dm_guest_entry_hook = guest_entry;
     /* The largest that fits, up to the 2 GB a 32-bit game's heap region has on a console: a game sizes its heaps by what GetInfo says it has (Pikmin 3 Deluxe asks 0x60900000
        + 0x3400000; Luigi's Mansion 2 HD all of it, and needs more than 1,664 MB for the clips of its guide) */
     /* 3DECKER-NX: DM_A32_HEAP_MB=<MB> caps it for a test, so a phone with room for 2 GB starts as one with less does (an AYN Thor's 1,548 MB: reports 260, 263, 266) */
