@@ -73,7 +73,8 @@ class Launcher(unittest.TestCase):
         return out[1:]
 
     def test_other_format_refused(self):   # the format check itself is unchanged
-        self.assertTrue(self.read(OLD.replace('format\t1', 'format\t2'))[0].startswith('refused pack format 2'))
+        out = self.read(OLD.replace('format\t1', 'format\t2'))[0]
+        self.assertTrue(out.startswith('refused ') and '(pack format 2, this app reads 1)' in out, out)
 
     def test_old_pack(self):   # no contract rows: empty facts, no error
         self.assertEqual(self.read(OLD), ['chain ', 'packer 0123456789ab'])
