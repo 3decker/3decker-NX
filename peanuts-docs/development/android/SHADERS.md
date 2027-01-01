@@ -180,7 +180,7 @@ A files mod laid over the game's RomFS (`DM_ROMFS_OVERLAY`) can bring models and
 | `dmsh_build.py` `job_for`: NVN / NVN2 control sections, c1, VertexA + B merge, compute header, transform feedback layout, early fragment tests | kept, the same functions | |
 | `dmsh_xlate` (Ryujinx, `TargetApi.Vulkan`, SPIR-V 1.3) | kept, the same binary and jobs, plus three device answers | [Translator answers](#translator-answers) |
 | FP64 retry with `softfloat64` (`Program.cs`) | kept | the phone has no `shaderFloat64`; DKB declares no double |
-| `int_inputs`: vertex inputs used only as integer bits translated again as `uint` | kept, read from the SPIR-V (`integer_only_inputs`) | a vertex input's numeric class must match its format |
+| `int_inputs`: vertex inputs used only as integer bits translated again as `uint` | kept, read from the SPIR-V (`integer_only_inputs`); it never reports an input (found 2027-01-01): `value_uses` counts the variable's own declaration as a use. Fixing it may change libraries | a vertex input's numeric class must match its format |
 | `precise`: NaN results of min / max / clamp | kept as `FMin` / `FMax` / `FClamp` → `NMin` / `NMax` / `NClamp` | GLSL.std.450 leaves the F forms' NaN result to the device |
 | `vs_init`, `vs_pad`: outputs start (0, 0, 0, 1); outputs the paired pixel shaders read | kept, in SPIR-V (`init_outputs`) | an unmatched pixel input is undefined in Vulkan too |
 | `vs_depth`: two entry points for the depth convention | changed: one module, a bool specialization constant | see [Depth and Y](#depth-and-y) |
