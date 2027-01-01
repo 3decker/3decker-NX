@@ -53,10 +53,13 @@ final class WebApplet {
     private static final class Page {
         final String url; WebView view; boolean loaded, shown, ended;
         final boolean plain, clear;                        // a page the game waits for (WebNx.PLAIN); over the game's picture, not on white
+        final boolean footer; final String callback;       // the console's footer under it; the callback URL the game gave ("": http://localhost/ only)
         final List<String> pending = new ArrayList<>();   // the game's messages before the page loaded
         boolean noFontSaid;
         long padBits;                                      // a real controller's buttons held, as WebNx.PAD_NAMES bits (its stick and hat as the D-pad)
-        Page(String url, boolean plain, boolean clear) { this.url = url; this.plain = plain; this.clear = clear; }
+        Page(String url, boolean plain, String how) {
+            this.url = url; this.plain = plain; clear = !plain || WebNx.says(how, "clear"); footer = !WebNx.says(how, "nofooter"); callback = WebNx.callback(how);
+        }
     }
 
     /** Called by nxlaunch.c on a thread of its own (front.h front_web): 1 taken, -1 refused. Never waits on the page */
@@ -66,8 +69,8 @@ final class WebApplet {
             String url = WebNx.pageUrl(sa);
             if (url == null) { Native.note("[RED] web page: the document path cannot be served: " + sa); return -1; }
             if (screen == null) return -1;
-            boolean clear = "clear".equals(b == null ? null : new String(b, StandardCharsets.UTF_8));
-            if (op == PAGE) UI.post(() -> { load(url, true, clear); appear(); }); else UI.post(() -> load(url, false, true));
+            String how = b == null || op != PAGE ? "" : new String(b, StandardCharsets.UTF_8);
+            if (op == PAGE) UI.post(() -> { load(url, true, how); appear(); }); else UI.post(() -> load(url, false, how));
             return 1;
         }
         switch (op) {
@@ -81,11 +84,11 @@ final class WebApplet {
 
     // ---- the page's life (UI thread) ----
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
-    private static void load(String url, boolean plain, boolean clear) {
+    private static void load(String url, boolean plain, String how) {
         close();
         GameActivity a = screen;
         if (a == null || a.isFinishing() || a.isDestroyed()) { failed(null, "no game screen"); return; }
-        Page p = new Page(url, plain, clear);
+        Page p = new Page(url, plain, how);
         WebView w;
         try { w = new PageView(a); }
         catch (Throwable t) { failed(null, "no WebView on this device: " + t); return; }   // the system WebView missing or being updated
@@ -101,7 +104,7 @@ final class WebApplet {
         s.setUseWideViewPort(true);   // the page's viewport (WebNx.VIEWPORT, 1280 CSS pixels) fitted to the view's width
         s.setLoadWithOverviewMode(true);
         s.setTextZoom(100);           // the phone's font size does not resize a page made for 1280x720
-        w.setBackgroundColor(!plain ? Color.TRANSPARENT : clear ? 0xC0101010 : Color.WHITE);
+        w.setBackgroundColor(!plain ? Color.TRANSPARENT : p.clear ? 0xC0101010 : Color.WHITE);
         w.setVerticalScrollBarEnabled(plain); w.setHorizontalScrollBarEnabled(false);
         w.setOverScrollMode(View.OVER_SCROLL_NEVER);
         w.addJavascriptInterface(new Bridge(p), WebNx.BRIDGE);
@@ -200,6 +203,8 @@ final class WebApplet {
         @JavascriptInterface public void endApplet() { UI.post(() -> end(p, WebNx.EXIT_NO_CHOICE, "")); }
         /** The footer's Back of a page the game waits for (WebNx.PLAIN), when the page gave it no job */
         @JavascriptInterface public void back() { UI.post(() -> { if (p.plain) end(p, WebNx.EXIT_BACK, ""); }); }
+        /** window.close() in a page the game waits for (WebNx.PLAIN) */
+        @JavascriptInterface public void closed() { UI.post(() -> { if (p.plain) end(p, WebNx.EXIT_WINDOW_CLOSED, ""); }); }
         @JavascriptInterface public void log(String s) { Native.note("web page: " + s); }
     }
 
@@ -208,7 +213,7 @@ final class WebApplet {
         Client(Page p) { this.p = p; }
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {   // the WebView's own thread
             String url = r.getUrl().toString();
-            if (WebNx.isCallback(url)) {
+            if (WebNx.isCallback(url, p.callback)) {
                 if (r.isForMainFrame()) UI.post(() -> end(p, WebNx.EXIT_CALLBACK_URL, url));
                 return empty();
             }
@@ -222,7 +227,7 @@ final class WebApplet {
             }
             if (b == null) { Native.note("web page: no file " + rel); return empty(); }
             String mime = WebNx.mime(rel);
-            if (mime.equals("text/html")) b = WebNx.inject(b, p.plain);
+            if (mime.equals("text/html")) b = WebNx.inject(b, p.plain, p.footer);
             if (p.plain) return new WebResourceResponse(mime, WebNx.isText(mime) ? "utf-8" : null, 200, "OK", Collections.singletonMap("Content-Security-Policy", WebNx.POLICY), new ByteArrayInputStream(b));
             return new WebResourceResponse(mime, WebNx.isText(mime) ? "utf-8" : null, new ByteArrayInputStream(b));
         }
@@ -243,7 +248,7 @@ final class WebApplet {
 
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             String url = r.getUrl().toString();
-            if (WebNx.isCallback(url)) { if (r.isForMainFrame()) end(p, WebNx.EXIT_CALLBACK_URL, url); return true; }
+            if (WebNx.isCallback(url, p.callback)) { if (r.isForMainFrame()) end(p, WebNx.EXIT_CALLBACK_URL, url); return true; }
             return WebNx.relPath(url) == null;   // only the page's own files open
         }
         @Override public void onPageFinished(WebView v, String url) {
@@ -255,7 +260,7 @@ final class WebApplet {
             Native.note("web page: loaded " + url);
         }
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-            if (r.isForMainFrame() && page == p && !p.ended && !WebNx.isCallback(r.getUrl().toString())) failed(p, "cannot load " + r.getUrl() + ": " + e.getDescription());
+            if (r.isForMainFrame() && page == p && !p.ended && !WebNx.isCallback(r.getUrl().toString(), p.callback)) failed(p, "cannot load " + r.getUrl() + ": " + e.getDescription());
         }
         @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
             if (page == p) failed(p, "the WebView's renderer ended" + (d.didCrash() ? " (crashed)" : ""));

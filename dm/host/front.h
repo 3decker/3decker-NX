@@ -43,7 +43,7 @@ int front_controller_support(const void *arg, int *count);   // arg: a const ctr
 // without a choice: the page loads hidden; APPEAR shows it; SEND a = a message to the page; EXIT asks the page to end (it ends as RequestExit); CLOSE hides and
 // drops it (the session is over). What the page does comes back through nxhost_web_event. 1 taken, -1 refused, -2 when the front end shows no pages (the host
 // then answers on its own, as before); never blocks on the page. PAGE is LOAD for a page the game waits for (ShowOfflineHtmlPage, a profile's offline_pages): it shows at
-// once, on white or with b = "clear" over the darkened game, and the front end gives it what the console's browser does (the controller over its links, the footer's buttons).
+// once, with b = how the game wants it, a line each: "clear" over the darkened game (else on white), "nofooter", "callback <URL>" another URL that ends it; and the front end gives it what the console's browser does (the controller over its links, the footer's buttons).
 // Android: the launcher's WebView (front_android.c); elsewhere a weak default returns -2
 enum { FRONT_WEB_LOAD = 0, FRONT_WEB_APPEAR = 1, FRONT_WEB_SEND = 2, FRONT_WEB_EXIT = 3, FRONT_WEB_CLOSE = 4, FRONT_WEB_PAGE = 5 };
 int front_web(int op, const char *a, const char *b);

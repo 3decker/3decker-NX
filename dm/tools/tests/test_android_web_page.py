@@ -84,13 +84,44 @@ class Sources(unittest.TestCase):
         self.assertIn('if (DM_GAME_OFFLINE_PAGES && rv && arg && hle_web_show_page && hle_web_show_page(rv, arg)) return RES_OK;', body)
         self.assertLess(body.index('DM_GAME_OFFLINE_PAGES'), body.index('*(uint32_t *)rv = 4;'), 'every other game: accepted at once, as before')
         j = (PKG / 'WebApplet.java').read_text(encoding='utf-8')
-        self.assertIn('WebNx.inject(b, p.plain)', j)
+        self.assertIn('WebNx.inject(b, p.plain, p.footer)', j)
         self.assertIn('"Content-Security-Policy", WebNx.POLICY', j)
         on = {p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if re.search(r'^offline_pages\ton', p.read_text(encoding='utf-8'), re.M)}
-        self.assertEqual(on, {'0100E5600D446000'}, 'only the game that reads its answer from the page')
+        self.assertEqual(on, {'0100E5600D446000', '01007F600B134000'}, 'only the games that read their answer from the page')
 
     def test_credit(self):
         self.assertIn('yuzu Emulator Project, GPL-2.0-or-later', (PKG / 'WebNx.java').read_text(encoding='utf-8'))
+
+
+# A page for the browser: what each kind of page does with the presses. __nxHost is the launcher's bridge; the last line of #out is the result
+PAGE_TEST = r'''<script>
+var did = []; window.__nxHost = {log: function () {}, back: function () { did.push('back'); }, closed: function () { did.push('closed'); }, endApplet: function () {}, sendMessage: function () {}};
+function say() { document.documentElement.setAttribute('data-did', did.join(' ')); }
+function tap(k) { window.__nxPad(k, true); window.__nxPad(k, false); }
+</script>@BODY@'''
+PAGES = {
+    # links only (Ni no Kuni): the focus moves over them and A presses; B, with no job of the page's, is not taken (WebApplet ends the page)
+    'links': ('<a href="#1" onclick="did.push(1)">a</a><a href="#2" onclick="did.push(2)">b</a>',
+              "tap('A'); tap('DOWN'); tap('A'); tap('UP'); tap('A'); did.push('B' + window.__nxBack()); setTimeout(say, 900);", '1 2 1 Bfalse'),
+    # the page reads the pad every frame and has no links: A reaches it, and B, which it ignores, ends the page after a moment
+    'pad': ('<div>x</div><script>var was = false; function f() { var b = navigator.getGamepads()[0].buttons, a = b[1].pressed; if (a && !was) did.push("pad"); was = a; setTimeout(f, 16); } f();</script>',
+            "tap('A'); setTimeout(function () { did.push('B' + window.__nxBack()); }, 300); setTimeout(say, 1200);", 'pad Btrue back'),
+    # the page listens for keys, moves the focus itself and takes A: nothing happens twice
+    'keys': ('<button id="p" onclick="did.push(\'p\')">p</button><button id="q" onclick="did.push(\'q\')">q</button><button id="r" onclick="did.push(\'r\')">r</button>'
+             '<script>document.addEventListener("keydown", function (e) { did.push(e.keyCode); if (e.keyCode === 39) document.getElementById("r").focus();'
+             ' if (e.keyCode === 32 && document.activeElement.id === "r") { e.preventDefault(); did.push("own"); } });</script>',
+             "tap('RIGHT'); tap('A'); tap('LEFT'); tap('A'); window.close(); say();", '39 32 own 37 32 q closed'),
+    # the page gave B a job: it runs, and the page stays
+    'footer': ('<div tabindex="0" onfocus="did.push(\'focus\')">z</div>',
+               "window.nx.footer.setAssign('B', 'x', function () { did.push('job'); }); did.push('B' + window.__nxBack()); setTimeout(say, 900);", 'focus job Btrue'),
+}
+
+
+def browser():
+    for n in ('google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'msedge', 'microsoft-edge'):
+        if shutil.which(n): return shutil.which(n)
+    e = Path(os.environ.get('ProgramFiles(x86)', 'C:/none')) / 'Microsoft/Edge/Application/msedge.exe'
+    return str(e) if e.is_file() else None
 
 
 BACK_HARNESS = r"""
@@ -133,6 +164,29 @@ class Jvm(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+
+    @unittest.skipUnless(browser(), 'no Chrome, Chromium or Edge')
+    def test_presses_in_a_browser(self):
+        """The stand-in and PLAIN in a real page: links, a page that reads the pad, one that listens for keys, one that uses the footer"""
+        tmp = Path(tempfile.mkdtemp(prefix='webpages_'))
+        try:
+            (tmp / 'W.java').write_text('package dev.nxnative.android; public class W { public static void main(String[] a) throws Exception { '
+                                        'java.nio.file.Path p = java.nio.file.Paths.get(a[0]); java.nio.file.Files.write(p, WebNx.inject(java.nio.file.Files.readAllBytes(p), true)); } }', encoding='utf-8')
+            javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(tmp), str(PKG / 'WebNx.java'), str(tmp / 'W.java')], check=True, capture_output=True, text=True)
+            for name, (body, run, want) in PAGES.items():
+                f = tmp / (name + '.html')
+                f.write_text('<!doctype html><html><head></head><body>' + PAGE_TEST.replace('@BODY@', body)
+                             + "<script>window.addEventListener('load', function () { setTimeout(function () { " + run + ' }, 50); });</script></body></html>', encoding='utf-8')
+                javarun.run(['java', '-cp', str(tmp), 'dev.nxnative.android.W', str(f)], check=True, capture_output=True, text=True)
+                # the bridge first: the app adds it before the page's own scripts
+                s = f.read_text(encoding='utf-8'); k = s.index('<script>\nvar did'); e = s.index('</script>', k) + 9
+                f.write_text(s[:k].replace('<head>', '<head>' + s[k:e], 1) + s[e:], encoding='utf-8')
+                r = subprocess.run([browser(), '--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run', f'--user-data-dir={tmp / "profile"}', '--virtual-time-budget=4000', '--dump-dom', f.as_uri()],
+                                   capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=90)
+                m = re.search(r'data-did="([^"]*)"', r.stdout)
+                self.assertEqual(m and m.group(1), want, name + ': ' + r.stdout[-500:] + r.stderr[-500:])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
     def test_back_without_an_answer(self):
         """WebApplet.back() itself, over stand-ins: a page that never answers ends after BACK_WAIT_MS when the game waits for it, and only then"""
