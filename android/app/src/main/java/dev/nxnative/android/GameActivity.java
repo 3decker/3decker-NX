@@ -68,6 +68,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private final float[] displayFps = new float[6];   // 3DECKER-NX: Native.fps for runningDisplayMode's slow rule
     private Overlay.Block tagBlock, fpsBlock;   // the build tag and the items as pixels for the host's present (fpsTick)
     private String fpsShown;   // the text the top-right view has (Overlay.key): set again only when it changes
+    private static boolean padBatch;      // 3DECKER-NX: DM_PAD_BATCH=1 in env.txt or the game's own lines: sticks come once a frame, as Android batches them (static, as overlayEnv)
     private static Boolean overlayEnv;   // DM_OVERLAY in env.txt: overrides the setting for this run (static: a screen created again keeps it)
     private TouchControls controls;
     private SurfaceView gameSurface;   // its last frame is kept when the game pauses (GameCapture.keepFrame)
@@ -1521,7 +1522,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             int picSize = PictureFit.SIZE_MAX;
             float picAspect = 16f / 9f;
             String ctl = null;
+            padBatch = false;
             for (String kv : env) {   // the last line wins, as for the host
+                if (kv.startsWith("DM_PAD_BATCH=")) padBatch = envOn(kv.substring(13));
                 if (kv.startsWith("DM_OVERLAY=")) overlayEnv = !kv.substring(11).trim().equals("0");
                 if (kv.startsWith("DM_VK_STRETCH=")) stretch = envOn(kv.substring(14));
                 if (kv.startsWith("DM_VK_ZOOM=")) zoom = Math.max(0, Math.min(100, (int) envNum(kv.substring(11))));   // PEANUTS: the zoom's strength, %
@@ -1533,6 +1536,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 if (kv.startsWith("DM_CTL=")) ctl = kv.substring(7).trim();
                 if (kv.startsWith("DM_TEST_CRASH=")) testCrash = kv.substring(14).trim();
             }
+            if (padBatch) runOnUiThread(() -> Compat.unbufferedDispatch(getWindow().getDecorView(), 0));   // 3DECKER-NX: the window may have had the focus before the lines were read
             runCtl = ctl == null || ctl.isEmpty() ? null : ctl;
             runningDisplayMode.log = Native::note;   // 3DECKER-NX: the 60 Hz rule's lines go to the run's log
             controls.setAspect(picAspect);
@@ -2445,7 +2449,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // frame (Choreographer): up to one display refresh late (16.7 ms at 60 Hz), later when the main thread is busy then. Unbuffered, each reaches onGenericMotionEvent
         // and the host (Native.axes) as it arrives; the game reads it at its next input read. Button presses (key events) were never batched. Asked of the window's root
         // once it is attached (focus), so its ViewRootImpl takes it (View.requestUnbufferedDispatch(int), API 30)
-        if (hasFocus) Compat.unbufferedDispatch(getWindow().getDecorView(), InputDevice.SOURCE_CLASS_JOYSTICK);
+        if (hasFocus) Compat.unbufferedDispatch(getWindow().getDecorView(), padBatch ? 0 : InputDevice.SOURCE_CLASS_JOYSTICK);   // (0: none, Android's own way)
     }
 
     @Override public void onTopResumedActivityChanged(boolean top) { super.onTopResumedActivityChanged(top); topResumed = top; if (top) dev.peanuts.Companion.gameOnTop(this); else if (started) pinStart(); }   // PEANUTS: back in front (Recents may have moved it to another display): the game goes back to its display, the companion where it belongs (#183)

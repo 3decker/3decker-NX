@@ -1,0 +1,9 @@
+games	0100B1A00D8CE000
+area	gráficos
+kind	gráficos
+status	en prueba
+tier	todas
+es	Empezaba en verde y luego quedaba en negro, con cualquier driver: la app no encontraba las texturas del juego. Ahora las encuentra, y también las letras de los menús. Hay que preparar el juego otra vez para que haga de nuevo sus shaders. Falta que alguien lo confirme en un teléfono.
+pt	Começava em verde e depois ficava preto, com qualquer driver: o app não encontrava as texturas do jogo. Agora ele as encontra, e também as letras dos menus. É preciso preparar o jogo outra vez para que ele refaça os shaders. Falta alguém confirmar em um celular.
+en	It started green and then stayed black, with any driver: the app did not find the game's textures. Now it finds them, and the letters of the menus too. Prepare the game again so that its shaders are made anew. Someone still has to confirm it on a phone.
+source	3decker-NX-reports #7500 #7365 #7082 #6531 #6291 #6223 #2871; peanuts-native #3845 #1371 #2453; shader_type2_ubo; DM_VK_VPOOL_IMAGE

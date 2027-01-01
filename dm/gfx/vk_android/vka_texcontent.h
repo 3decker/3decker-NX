@@ -27,4 +27,10 @@ static inline int vka_tc_sampled_content(int nvn2, unsigned texflags, unsigned p
     if (nvn2) return !(texflags & NVN_TEXTURE_FLAGS_COMPRESSIBLE);
     return has_data;
 }
+// 3DECKER-NX (after peanuts-native pull request 2453, g0giberry): a virtual pool's texture with the IMAGE flag whose first use is a sample: the CPU filled the pages behind it (id Tech 7's
+// letters in DOOM Eternal, 1024x1024 R8), so it is read from them (ST_SPARSE); a GPU write to it later ends that (gpu_owned). DM_VK_VPOOL_IMAGE, off unless the profile asks
+static inline int vka_tc_vpool_sampled_image(unsigned texflags, int target, int sampled) {
+    return sampled && target != NVN_TEXTURE_TARGET_BUFFER && (texflags & NVN_TEXTURE_FLAGS_IMAGE)
+        && !(texflags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET | NVN_TEXTURE_FLAGS_COMPRESSIBLE | NVN_TEXTURE_FLAGS_SPARSE));
+}
 #endif

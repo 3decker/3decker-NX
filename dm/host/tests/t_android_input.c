@@ -1,6 +1,7 @@
 // The Android host's pure input part (android/input_map.c), on the Mac: gamepad key and axis mapping, the on-screen controls and touchscreen routing, the sensor frame, shakes
 #include "android/input_map.c"
 #include "../../gfx/vk_android/vka_present_fit.h"
+#include "android/stick_rate.h"
 #include <stdio.h>
 
 static int fails;
@@ -517,7 +518,32 @@ static void t_sensor_skew(void) {
       for (int i = 1; i < 4; i++) CHECK((t[i] + add) - (t[i - 1] + add) == 5 * (int64_t)ms, "spacing kept");
       CHECK((int64_t)now - (t[3] + add) == NXIN_SENSOR_LAG_OK_NS, "the newest 20 ms behind: %lld", (long long)((int64_t)now - (t[3] + add))); }
 }
+// 3DECKER-NX: the sticks' rate and cost: pauses are not late events, the lines are five and then one in six
+static void t_stick_rate(void) {
+    stick_rate r = {0}; stick_rate_line l = {0}; uint64_t t = 1, cpu = 0; int lines = 0;
+    for (int i = 0; i < 20001; i++) {   // 20 s at 1000 events a second, 50 us of CPU each, 5 us in the host
+        if (stick_rate_add(&r, t, cpu, 5000, &l)) lines++;
+        t += 1000000; cpu += 50000;
+    }
+    CHECK(lines == 2, "20 s gave %d lines", lines);
+    CHECK(l.hz > 999 && l.hz < 1001 && l.cpu_us > 49.9 && l.cpu_us < 50.1 && l.cpu_pct > 4.9 && l.cpu_pct < 5.1 && l.in_us > 4.9 && l.in_us < 5.1, "%.1f Hz %.1f us %.1f %% %.1f us", l.hz, l.cpu_us, l.cpu_pct, l.in_us);
+    r = (stick_rate){0}; t = 1; cpu = 0; lines = 0;
+    for (int i = 0; i < 2000; i++) {   // moved for 1 s in every 5 at 125 a second: the 4 s at rest count for nothing, nor the CPU used in them
+        int rest = i % 125 == 124;
+        if (stick_rate_add(&r, t, cpu, 1000, &l)) { lines++; CHECK(l.hz > 124 && l.hz < 126 && l.gap_ms < 9 && l.cpu_us < 11, "%.1f Hz, gap %.1f ms, %.1f us", l.hz, l.gap_ms, l.cpu_us); }
+        t += rest ? 4000000000ull : 8000000; cpu += rest ? 900000000 : 10000;
+    }
+    CHECK(lines >= 5, "%d lines with pauses", lines);
+    r = (stick_rate){0}; lines = 0; t = 1;
+    for (int i = 0; i < 10; i++) { lines += stick_rate_add(&r, t, 0, 0, &l); t += 20000000000ull; }   // a stick nudged now and then
+    CHECK(!lines, "single events gave a line");
+    r = (stick_rate){0}; lines = 0; t = 1;
+    for (int i = 0; i < 300000; i++) { lines += stick_rate_add(&r, t, 0, 0, &l); t += 4000000; }   // 20 minutes
+    CHECK(lines > 15 && lines < 30, "%d lines in 20 minutes", lines);
+}
+
 int main(void) {
+    t_stick_rate();
     t_sensor_skew();
     t_map(); t_map_over(); t_fit();
     t_keys(); t_pad(); t_anti_dz(); t_sticks(); t_touch(); t_layout(); t_motion(); t_shake();   // PEANUTS(upstream-candidate)

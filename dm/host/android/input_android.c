@@ -7,6 +7,7 @@
 #include "../pad_join.h"
 #include "input_android.h"
 #include "pad_motion.h"
+#include "stick_rate.h"
 #include <android/looper.h>
 #include <dirent.h>
 #include <stdio.h>
@@ -251,7 +252,18 @@ bool nxhost_input_key(int device, int keycode, bool down) {
     pthread_mutex_unlock(&g_mu);
     return true;
 }
-bool nxhost_input_axes(int device, const int *axes, const float *values, int n) {
+static uint64_t thread_cpu_ns(void) { struct timespec t; return clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t) ? 0 : (uint64_t)t.tv_sec * 1000000000ull + (uint64_t)t.tv_nsec; }   // 3DECKER-NX
+static bool input_axes(int device, const int *axes, const float *values, int n);
+bool nxhost_input_axes(int device, const int *axes, const float *values, int n) {   // 3DECKER-NX: with the sticks' rate and cost in the log (stick_rate.h)
+    static _Thread_local stick_rate r;   // (the screen's thread; a controller read over USB comes on it too)
+    uint64_t t = now_ns(), cpu = thread_cpu_ns(); stick_rate_line l;
+    bool took = input_axes(device, axes, values, n);
+    if (took && stick_rate_add(&r, t, cpu, now_ns() - t, &l))
+        LOG("input: sticks%s: %.0f events a second while they moved (%u), the longest space %.1f ms; the screen's thread used %.0f us of CPU for each, %.1f %% of its time; the host's part %.1f us, %.0f us at most",
+            getenv("DM_PAD_BATCH") ? " (DM_PAD_BATCH)" : "", l.hz, l.n, l.gap_ms, l.cpu_us, l.cpu_pct, l.in_us, l.in_max_us);
+    return took;
+}
+static bool input_axes(int device, const int *axes, const float *values, int n) {
     nxin_pad probe = {0};
     if (!nxin_pad_axes(&probe, axes, values, n)) return false;
     pthread_mutex_lock(&g_mu);

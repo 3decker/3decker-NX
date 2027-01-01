@@ -68,5 +68,50 @@ class Type2Sampler(unittest.TestCase):
         self.assertIn('DMSH_VK_BF_SAMP_RAW', BIND.read_text(encoding='utf-8'))
 
 
+class BothWordsInUniformBuffers(unittest.TestCase):
+    """3DECKER-NX: shader_type2_ubo, after peanuts-native #1371: a type-2 handle whose texture word is in a game uniform buffer too (DOOM Eternal)"""
+    def build(self, on):
+        """ubo_type2_tex, sampler_half and classify from the script's source, for a profile with the key on or off"""
+        import sys
+        sys.path.insert(0, str(REPO / 'dm/gfx/tools'))
+        import dmsh_abi as abi, vk_android_spv as spv
+        ns = functions(); src = BUILD.read_text(encoding='utf-8')
+        db = (REPO / 'dm/gfx/tools/dmsh_build.py').read_text(encoding='utf-8')
+        d = {'re': re, 'abi': abi, 'TEX_BASE': abi.C2_TEX, 'IMG_BASE': abi.C2_IMG, 'IMG_SLOTS': abi.C2_IMG_SLOTS, 'SEPTEX_BASE': abi.C2_SEPTEX, 'SEPTEX_SLOT0': abi.SEPTEX_SLOT0, 'SAMP_BASE': abi.C2_SAMP}
+        exec(db[db.index('def decode_tex'):db.index('def c2_array')], d); d['c2_array'] = lambda nm, ty: None
+        ns.update(spv=spv, NS=d, GAME={'shader_type2_ubo': 'on'} if on else {}, POOL_SUFFIX='_cb0_40000000', KIND_SAMP_DYN='samp_dyn', KIND_TEX_DYN='tex_dyn',
+                  VK={k: int(v) for k, v in re.findall(r'#define DMSH_VK_(BF_\w+)\s+(\d+)', HEADER.read_text(encoding='utf-8'))})
+        a = src.index('# 3DECKER-NX begin: a type-2 handle whose'); exec(src[a:src.index('\n\ndef storage_slots', a)], ns)
+        return ns, abi, spv
+
+    def record(self, name, on, desc=None):
+        ns, abi, spv = self.build(on)
+        r = {'name': name, 'desc': spv.VK_COMBINED if desc is None else getattr(spv, desc), 'count': 1, 'dim': None, 'id': 1, 'binding': 0}
+        return ns['classify']('ps', r, {}, None), ns, abi
+
+    def test_decode(self):
+        f = self.build(True)[0]['ubo_type2_tex']
+        self.assertEqual(f('fp_t_cb393221_2165C594'), ((2, 0x1650), (2, 0x165C)))
+        self.assertEqual(f('fp_t2d_cb458757_20010004'), ((2, 0x10), (3, 0x10)))
+        for other in ('fp_t_cb720898_2000005A', 'fp_t_cb131077_2165C594', 'fp_t2d_cb196615_10568000', 'fp_t_cb393221_3165C594', 'fp_i_cb393221_2165C594', 'fp_t_cb5_2A'):
+            self.assertIsNone(f(other), other)
+
+    def test_record(self):
+        e, ns, abi = self.record('fp_t_cb393221_2165C594', True)
+        self.assertEqual((e['kind'], e['reg'], e['off'], e['skind'], e['sreg'], e['soff'], e['flags']), (abi.KIND_TEX_UBO, 2, 0x1650, abi.KIND_SAMP_UBO, 2, 0x165C, ns['VK']['BF_SAMP_RAW']))
+        e, ns, abi = self.record('fp_t_cb393221_2165C594', True, 'VK_SAMPLER')
+        self.assertEqual((e['kind'], e['reg'], e['off'], e['flags']), (abi.KIND_SAMP_UBO, 2, 0x165C, ns['VK']['BF_SAMP_RAW']))
+
+    def test_off_is_what_it_was(self):
+        e, _, abi = self.record('fp_t_cb393221_2165C594', False)
+        self.assertEqual((e['kind'], e['reg'], e['flags']), (abi.KIND_TEX, None, 0))   # no slot: the green movie and the black menus
+        for n in ('fp_t_cb720898_2000005A', 'fp_t_cb7_2A', 'fp_t_cb65538_3041005C', 'fp_t2d_cb196615_10568000', 'fp_t_cb720898_2002807C'):
+            self.assertEqual(self.record(n, True)[0], self.record(n, False)[0], n)   # the key changes no other handle
+
+    def test_only_its_games(self):
+        on = {p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if '\nshader_type2_ubo\ton' in p.read_text(encoding='utf-8')}
+        self.assertEqual(on, {'0100B1A00D8CE000'})
+
+
 if __name__ == '__main__':
     unittest.main()

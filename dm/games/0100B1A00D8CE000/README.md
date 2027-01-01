@@ -50,6 +50,15 @@ So the heaviest views stay under 30 whatever the resolution or detail, and the l
 
 The game binds 64 KiB for every uniform buffer and its shaders read a few hundred bytes of each. With `DM_VK_UB_EXTENT` (an `option` in `game.tsv`, off on every phone until we have run it on one; the player can turn it on in the game's settings) only those are copied: [Uniform buffers of 64 KiB copied for shaders that read a few hundred bytes](../../../peanuts-docs/reference/rendering.md#uniform-buffers-of-64-kib-copied-for-shaders-that-read-a-few-hundred-bytes-android). A player's run on an AYN Odin 2 (Turnip 27.0.0-R2), at the street where Level 1 starts: 8.1 fps without, 12.5 with, the replay's CPU 116 and 70 ms, 30 minutes without a fault. Not run here. To compare: that view, standing still, with the option on and off.
 
+## Green, then black (3decker-NX)
+
+Seven players sent the same thing from seven phones (Adreno 650, 732, 740 and 825, Mali-G1; five Turnip builds, PanVK and the system driver; 1.9.1 to 2.1.3): a green screen at the start, then black with sound.
+
+- **Cause:** id Tech 7 keeps every material's texture handle and sampler ID as two words of its own uniform buffers (handle type 2, `fp_t_cb393221_2165C594`). The shader build read a type-2 handle only where the texture's word is in the driver's table, so 16,789 bindings of 3,980 of the 8,409 shaders had no slot and read as zeros. The intro movie's four planes as zeros are green (YUV 0, 0, 0), and the menus and levels are black. A player's log on a Mali shows it: 2,396 of the 2,396 textures of 599 frames of the intro named none.
+- **Fix:** `shader_type2_ubo on` (after peanuts-native #1371, which 0.2.2.1 took back because its library version had not moved; its author saw logo, panels, the menu's scene and the level with it, and black without it, on an AYN Odin 2). The shaders are made again on the next Prepare.
+- **Text:** the letters are in a 1024x1024 R8 texture with the `IMAGE` flag in a virtual pool, which the CPU fills. `DM_VK_VPOOL_IMAGE` (after peanuts-native #2453) reads it from there. Its testers saw every label appear with it.
+- **Not run on a phone here.** To check: the intro movie, the title, the menu's text and the first street.
+
 ## Builds
 
 - `v983040` (1.15): `main=3aaa4d3e5a1a0f88aebdb473568ed36d`, `sdk=2217a4a3c1f3c883278de72f8b008224`.

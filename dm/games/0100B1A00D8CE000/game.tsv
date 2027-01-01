@@ -55,6 +55,9 @@ option	DM_VK_NO_OCCLUSION	No occlusion queries	Counts every object as visible in
 option	DM_VK_IR3_NOPREAMBLE	No shader preambles	Builds shaders without Turnip's preambles, which cost more than they save in this game's many short draws. Turnip only. Restart the game to apply.	restart
 # 3DECKER-NX: each draw copied uniform buffers of 64 KiB of which its shaders read a few hundred bytes (peanuts-docs/reference/rendering.md; README.md, "Uniform buffers"). Not run on a phone here
 option	DM_VK_UB_EXTENT	Less copying for each draw	Copies only the part of the game's graphics data that each draw reads, which frees the processor in large scenes. Untested by us. Turn it off if something looks wrong. Restart the game to turn it on.	restart
+# 3DECKER-NX: the letters are in a virtual pool's IMAGE texture that the CPU fills (README.md, "Green, then black")
+option	DM_VK_VPOOL_IMAGE	Text in the menus	Draws the game's letters, which the processor writes into memory the app took for the GPU's. Without it, menus and numbers have no text. Restart the game to apply.	restart
+recommend	any	option.DM_VK_VPOOL_IMAGE=on
 # every phone: a correctness fix (the game's own GPU timing), README.md "Dynamic resolution"
 recommend	any	option.DM_NVN_REPORT_VALUE_TS=on
 # Snapdragon 8 Gen 2 (Adreno 740): 30 fps by default, 60 stays selectable; occlusion queries off and no preambles on Turnip (README.md, "Adreno 740")
@@ -66,6 +69,8 @@ recommend	driver.id=18,gpu.vendor=0x5143,gpu.device=0x43050a01	option.DM_VK_NO_O
 # ---- Shader split ----
 shader_groups	/base/gameresources.resources/=base /base/gameresources_patch1.resources/=patch1 /base/gameresources_patch2.resources/=patch2
 shader_note	DOOM Eternal shaders
+# 3DECKER-NX: id Tech 7 keeps every texture's handle and its sampler ID in uniform buffers; without their slots the intro movie is green and the menus and levels black (README.md, "Green, then black")
+shader_type2_ubo	on
 
 # PEANUTS: Qualcomm on the Thor (512.676) is not playable: Level 1 at about 9.5 fps and 5 compute pipelines fail; Turnip 27.0.0-R2 plays (README.md, Tested on). The launcher suggests Turnip there.
 recommend	driver.id=8,driver.version&0xffc00000=0x80000000,driver.version&0x3ff000<0x320000	driver=18
