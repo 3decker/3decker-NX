@@ -787,7 +787,7 @@ id	console	name	versions	status	why	added
 01007BA01B9B2000	Switch 1	Pummel Party	v65536	untested	readme	2.1.4
 0100A2B013C4E000	Switch 1	Puppy Cross	1.0.2	untested	readme	1.7.1
 010038E011940000	Switch 1	Puyo Puyo Tetris 2	1.3.2	untested	readme	1.8.2
-0100F5801190A000	Switch 1	Puyo Puyo Tetris 2	1.3.1	untested	readme	2.1.1
+0100F5801190A000	Switch 1	Puyo Puyo Tetris 2	1.3.1 1.3.2	untested	readme	2.1.1
 0100BA5012E54000	Switch 1	Quake	1.9	untested	readme	1.8.5
 010048F0195E8000	Switch 1	Quake II	1.1.1	untested	readme	2.1.3
 01003A8019D74000	Switch 1	R-Type Tactics I • II Cosmos	1.0.11	untested	readme	1.9.1

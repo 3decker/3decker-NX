@@ -1060,7 +1060,7 @@ Only run on a Mac (Switch 1):
 | Sixtar Gate: STARTRAIL | `0100D29019BE4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (98f28dab, by zxhzxhz; MIT), not tested yet in this app; **nobody says they have run it on any device**, its author included; update 1.0.018 (v1179648) |
 | Zumba - Galactic Marble Blast | `0100E62024012000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (98f28dab, by zxhzxhz; MIT), not tested yet in this app; **nobody says they have run it on any device**, its author included; base version 1.0 (v0) |
 | CRYSTAR | `0100E7B016778000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (98f28dab, by zxhzxhz; MIT), not tested yet in this app; **nobody says they have run it on any device**, its author included; update 1.0.2 (v131072) |
-| Puyo Puyo Tetris 2 | `0100F5801190A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (98f28dab, by zxhzxhz; MIT), not tested yet in this app; **nobody says they have run it on any device**, its author included; update 1.3.1 (v458752) |
+| Puyo Puyo Tetris 2 | `0100F5801190A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (98f28dab, by zxhzxhz; MIT), not tested yet in this app; **nobody says they have run it on any device**, its author included; update 1.3.1 (v458752) or 1.3.2 (v524288) |
 | Skul: The Hero Slayer | `0100ACF013E9A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (2b815c3a, by seedds; MIT), not tested yet in this app and never run on Android; update 1.9.2 (v1114112) |
 | I am an Airtraffic Controller AIRPORT HERO HANEDA ALLSTARS | `01002EE01BAE0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (2b815c3a, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.10 (v655360) |
 | Wolfenstein: Youngblood | `01003BD00CAAE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (2b815c3a, by seedds; MIT), not tested yet in this app and never run on Android; update 1.6 (v393216). Add the game's bundled DLC files (1 to 4) too: without them it stops at a message in the main menu |
@@ -2404,7 +2404,7 @@ This table has the 1192 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Pummel Party | `01007BA01B9B2000` | 1.14.1i | No |  |
 | Puppy Cross | `0100A2B013C4E000` | 1.0.2 | No |  |
 | Puyo Puyo Tetris 2 | `010038E011940000` | 1.3.2 | No |  |
-| Puyo Puyo Tetris 2 | `0100F5801190A000` | 1.3.1 | No |  |
+| Puyo Puyo Tetris 2 | `0100F5801190A000` | 1.3.1, 1.3.2 | No |  |
 | Quake | `0100BA5012E54000` | 1.9 | No |  |
 | Quake II | `010048F0195E8000` | 1.1.1 | No |  |
 | R-Type Tactics I • II Cosmos | `01003A8019D74000` | 1.0.11 | No |  |

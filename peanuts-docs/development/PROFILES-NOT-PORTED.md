@@ -524,7 +524,9 @@ Asked for and without a profile in any open project. The build IDs, the module l
 - Jujutsu Kaisen Cursed Clash (`01002FC012548000`, 32 players, and `010085401A454000`), Unreal Engine 4. A closed iOS app lists the second as playable; its profile is not public.
 - Cricket 19 (`010022D00D4F0000`, 32 players).
 - LEGO Marvel Super Heroes 2, **the other edition** (`0100D3A00409E000`, 24 players, newest update v393216). The one here (`01007690040A0000`) is another program, by the build IDs of `main` in
-  [blawar/titledb](https://github.com/blawar/titledb): `20cd49f2ba64744d89d3e44228401bb5` against `794534b11cf3be40a1bf048a62200a89` (1.0.7) and `e21eae8cb858104393cabdb54781452f` (v393216), so our rows do not fit it.
+  [blawar/titledb](https://github.com/blawar/titledb): `20cd49f2ba64744d89d3e44228401bb5` against `794534b11cf3be40a1bf048a62200a89` (1.0.7) and `e21eae8cb858104393cabdb54781452f` (v393216), so our rows do not fit it. What a profile of it needs is little, if its files are as the titledb data suggest (not checked with the files):
+  both are SDK 4.4.0, and our profile has no patch and no row tied to an address in `main`. So the memory, file and frame rate rows should serve as they are; the three other modules may be the same builds as ours (LEGO DC Super-Villains has the same three).
+  To do with the files: read the four build IDs; split its shaders (our tables are of 1.0.7, and 429 of the 14,148 come from `main`); see whether the DAT names and index version are the same; and a run on a phone.
 - DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition (`0100E9A00CB30000`, 23 players). The Japanese release is here; its program is another one.
 - EARTH DEFENSE FORCE 4.1 (`0100C7B013D18000`, 11 players), sold in Japan only.
 

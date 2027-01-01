@@ -1151,7 +1151,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Sixtar Gate: STARTRAIL](0100D29019BE4000/README.md) | `0100D29019BE4000` | 1.0.018 | 18 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
 | [Zumba - Galactic Marble Blast](0100E62024012000/README.md) | `0100E62024012000` | 1.0 | 20 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
 | [CRYSTAR](0100E7B016778000/README.md) | `0100E7B016778000` | 1.0.2 | 12 | Unity (IL2CPP); profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
-| [Puyo Puyo Tetris 2](0100F5801190A000/README.md) | `0100F5801190A000` | 1.3.1 | 10 | SEGA's Needle engine, CRIWARE; profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
+| [Puyo Puyo Tetris 2](0100F5801190A000/README.md) | `0100F5801190A000` | 1.3.1, 1.3.2 | 10 | SEGA's Needle engine, CRIWARE; profile from nxnative, untested here, and nobody says they ran it anywhere | NVN |
 | [PAC-MAN WORLD 2 Re-PAC](0100C2801CFB8000/README.md) | `0100C2801CFB8000` | 1.0.4 | not recorded | Unity; profile from shellkit, untested here | NVN |
 | [Skul: The Hero Slayer](0100ACF013E9A000/README.md) | `0100ACF013E9A000` | 1.9.2 | 17.5.6 | Unity 2022.3.25f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [I am an Airtraffic Controller AIRPORT HERO HANEDA ALLSTARS](01002EE01BAE0000/README.md) | `01002EE01BAE0000` | 1.0.10 | 15.3.2 | Unity 2021.3.20f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
