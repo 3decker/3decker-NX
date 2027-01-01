@@ -7055,3 +7055,43 @@ One of its game files could not be read while its shaders were collected, so som
 Handheld turns off this game's motion moves.	El modo Portátil desactiva los movimientos por sensor de este juego.
 Its start was cut short, so some of its shaders may be missing. Tap Prepare again to make the rest.	Su arranque se cortó antes de tiempo, así que pueden faltar algunos shaders. Toca Preparar de nuevo para hacer el resto.
 {} of the shaders it makes while it runs were not made in the build, so some effects may not show.	Faltan {} de los shaders que el juego crea mientras funciona, así que algunos efectos pueden no verse.
+The game closes by itself while its shaders are collected, so some may be missing. Preparing it again would end the same way; the next app version tries once more.	El juego se cierra solo mientras se reúnen sus shaders, así que pueden faltar algunos. Prepararlo otra vez terminaría igual; la próxima versión de la app lo intentará de nuevo.
+{} of its shaders were not found in its game files. If its screen stays black, please send a report.	No se encontraron {} de sus shaders en los archivos del juego. Si la pantalla se queda en negro, envíanos un reporte.
+{} of its {} shaders could not be made, so some effects may not show. Its build log lists them.	No se pudieron hacer {} de sus {} shaders, así que algunos efectos pueden no verse. Su registro de preparación dice cuáles son.
+Finishing graphics setup stopped with {} shaders still missing, so some text or graphics may not show.	La configuración gráfica final se detuvo cuando aún faltaban {} shaders, así que algunos textos o gráficos pueden no verse.
+Finishing graphics setup stopped before it got any of the {} shaders it needs.	La configuración gráfica final se detuvo antes de obtener alguno de los {} shaders que necesita.
+The app could not read your keys. Add them again in Settings › Console, then tap Retry.	La app no pudo leer tus claves. Agrégalas otra vez en Ajustes › Consola y toca Reintentar.
+The game's update file is missing.	Falta el archivo de actualización del juego.
+The game's base NSP/XCI file is missing.	Falta el archivo NSP/XCI base del juego.
+The game's build folder cannot be reached. Connect its storage again, or pick another Build destination, then tap Retry.	No se puede acceder a la carpeta donde se prepara el juego. Conecta otra vez su almacenamiento, o elige otro Destino de la preparación, y toca Reintentar.
+Installing the dual-screen companion stopped. {} is ready to play without it. Tap Retry to try the companion again.	Se detuvo la instalación del acompañante de doble pantalla. {} está listo para jugar sin él. Toca Reintentar para probar otra vez con el acompañante.
+A mod is being installed, changed or deleted now. Try again when that has ended.	Ahora mismo se está instalando, cambiando o borrando un mod. Inténtalo de nuevo cuando termine.
+Docked is 1080p and runs below 60 fps on some devices.	En modo Dock se ve a 1080p y en algunos dispositivos baja de 60 fps.
+Docked is 1080p and dips below 60 fps on some devices.	En modo Dock se ve a 1080p y en algunos dispositivos baja a ratos de 60 fps.
+Docked is 1080p; the course editor's touch controls need handheld.	En modo Dock se ve a 1080p; los controles táctiles del editor de niveles necesitan el modo Portátil.
+Docked: the game may ask for a TV latency check first (press A on every fourth beat).	Dock: el juego puede pedir antes una prueba de retraso de la TV (pulsa A cada cuarto tiempo).
+Its update file beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	No se incluyó el archivo de actualización que estaba al lado: un juego preparado desde una carpeta de dump solo lleva lo que hay en la carpeta. Para jugar con él, prepara el juego desde su NSP o XCI junto con ese archivo.
+Its DLC files beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	No se incluyeron los archivos de DLC que estaban al lado: un juego preparado desde una carpeta de dump solo lleva lo que hay en la carpeta. Para jugar con ellos, prepara el juego desde su NSP o XCI junto con esos archivos.
+Its update and DLC files beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	No se incluyeron los archivos de actualización y DLC que estaban al lado: un juego preparado desde una carpeta de dump solo lleva lo que hay en la carpeta. Para jugar con ellos, prepara el juego desde su NSP o XCI junto con esos archivos.
+Built with an unsigned build kit.	Preparado con un kit de preparación sin firmar.
+Built with a build kit that is not checked.	Preparado con un kit de preparación sin comprobar.
+Built with the previous build kit. The newer one could not be downloaded.	Preparado con el kit de preparación anterior. No se pudo descargar el más nuevo.
+It plays from one .nup because it holds other games too, which playing its NSP directly leaves out.	Se juega desde un solo .nup porque trae también otros juegos, que se quedarían fuera al jugar directamente su NSP.
+It plays from one .nup of about {} because it holds other games too, which playing its NSP directly leaves out.	Se juega desde un solo .nup de unos {} porque trae también otros juegos, que se quedarían fuera al jugar directamente su NSP.
+It took {}, and {} game file were kept from before.	Tardó {}, y de antes se conservó: {} archivo del juego.
+It took {}, and {} game files were kept from before.	Tardó {}, y de antes se conservó: {} archivos del juego.
+It took {}, and {} part of the game's code were kept from before.	Tardó {}, y de antes se conservó: {} parte del código del juego.
+It took {}, and {} part of the game's code and {} game file were kept from before.	Tardó {}, y de antes se conservó: {} parte del código del juego y {} archivo del juego.
+It took {}, and {} part of the game's code and {} game files were kept from before.	Tardó {}, y de antes se conservó: {} parte del código del juego y {} archivos del juego.
+It took {}, and {} parts of the game's code were kept from before.	Tardó {}, y de antes se conservó: {} partes del código del juego.
+It took {}, and {} parts of the game's code and {} game file were kept from before.	Tardó {}, y de antes se conservó: {} partes del código del juego y {} archivo del juego.
+It took {}, and {} parts of the game's code and {} game files were kept from before.	Tardó {}, y de antes se conservó: {} partes del código del juego y {} archivos del juego.
+It took {}, and {} shaders were kept from before.	Tardó {}, y de antes se conservó: {} shaders.
+It took {}, and {} shaders and {} game file were kept from before.	Tardó {}, y de antes se conservó: {} shaders y {} archivo del juego.
+It took {}, and {} shaders and {} game files were kept from before.	Tardó {}, y de antes se conservó: {} shaders y {} archivos del juego.
+It took {}, and {} shaders and {} part of the game's code were kept from before.	Tardó {}, y de antes se conservó: {} shaders y {} parte del código del juego.
+It took {}, and {} shaders, {} part of the game's code and {} game file were kept from before.	Tardó {}, y de antes se conservó: {} shaders, {} parte del código del juego y {} archivo del juego.
+It took {}, and {} shaders, {} part of the game's code and {} game files were kept from before.	Tardó {}, y de antes se conservó: {} shaders, {} parte del código del juego y {} archivos del juego.
+It took {}, and {} shaders and {} parts of the game's code were kept from before.	Tardó {}, y de antes se conservó: {} shaders y {} partes del código del juego.
+It took {}, and {} shaders, {} parts of the game's code and {} game file were kept from before.	Tardó {}, y de antes se conservó: {} shaders, {} partes del código del juego y {} archivo del juego.
+It took {}, and {} shaders, {} parts of the game's code and {} game files were kept from before.	Tardó {}, y de antes se conservó: {} shaders, {} partes del código del juego y {} archivos del juego.

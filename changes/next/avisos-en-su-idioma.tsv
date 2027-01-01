@@ -3,7 +3,7 @@ area	app
 kind	arreglo
 status	arreglado
 tier	todas
-es	Tres avisos que salían en inglés ya están en los siete idiomas: los dos que dicen que pueden faltar shaders al terminar de preparar un juego, y la nota del modo de consola sobre los movimientos por sensor.
-pt	Três avisos que apareciam em inglês agora estão nos sete idiomas: os dois que dizem que podem faltar shaders ao terminar de preparar um jogo, e a nota do modo do console sobre os gestos de movimento.
-en	Three notices that showed in English are now in the seven languages: the two that say shaders may be missing when a game has been prepared, and the console mode note about motion moves.
+es	Varios avisos que salían en inglés ya están en los siete idiomas: lo que dice la app al terminar de preparar un juego (shaders que pueden faltar, cuánto tardó), por qué se detuvo, y las notas del modo de consola de cinco juegos.
+pt	Vários avisos que apareciam em inglês agora estão nos sete idiomas: o que o app diz ao terminar de preparar um jogo (shaders que podem faltar, quanto demorou), por que parou, e as notas do modo do console de cinco jogos.
+en	Several notices that showed in English are now in the seven languages: what the app says when a game has been prepared (shaders that may be missing, how long it took), why it stopped, and the console mode notes of five games.
 source	Lang.pattern; peanuts/tests/test_i18n_sentences.py

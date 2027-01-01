@@ -43,6 +43,16 @@ public final class LangTextJvmTest {
             String left = Lang.text("Pikmin 4 is ready to play. 1,234 of the shaders it makes while it runs were not made in the build, so some effects may not show. Its start was cut short, so some of its shaders"
                     + " may be missing. Tap Prepare again to make the rest.", m);
             if (left == null || !left.contains("Pikmin 4") || !left.contains("234") || left.contains("shaders it makes") || left.contains("cut short")) throw new AssertionError(a[i] + ": " + left);
+            // every sentence that may follow it, together, and the stops with Retry after them
+            String retry = "Tap Retry. If it stops again, share the build log with a bug report.";
+            for (String q : new String[] {"Pikmin 4 is ready to play. It took 11 min 32 s, and 1,234 shaders, 2 parts of the game's code and 5 game files were kept from before. 2 of its 985 shaders could not be made, so some effects may not show. Its build log lists them. The game closes by itself while its shaders are"
+                    + " collected, so some may be missing. Preparing it again would end the same way; the next app version tries once more. 3 of its shaders were not found in its game files. If its screen stays"
+                    + " black, please send a report.", "Finishing graphics setup stopped with 3 shaders still missing, so some text or graphics may not show. " + retry,
+                    "Finishing graphics setup stopped before it got any of the 9 shaders it needs. " + retry,
+                    "Installing the dual-screen companion stopped. Pikmin 4 is ready to play without it. Tap Retry to try the companion again.\nHTTP 404"}) {
+                String e = Lang.text(q, m);
+                if (e == null || java.util.regex.Pattern.compile("\\b(?:shaders (?:could|were|still|it)|stopped|ready|build log|closes|kept|took)\\b").matcher(e).find()) throw new AssertionError(a[i] + ": " + e);
+            }
             if (Lang.text("Handheld turns off this game's motion moves.", m) == null) throw new AssertionError(a[i] + ": the console mode's note");
             library(a[i], m);
             dates(a[i], m);
