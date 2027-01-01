@@ -93,8 +93,8 @@ final class Unsent {
             String kind = p.getProperty("kind", ""), title = p.getProperty("title"), report = p.getProperty("report");
             Feedback.Kind.valueOf(kind);
             if (title == null || report == null) return null;
-            // 3DECKER-NX: one kept by a version of before 2.1.6 still has the game's memory in its log
-            return new One(kind, title, Feedback.NoMemory.text(report), p.getProperty("what", ""), Feedback.NoMemory.text(p.getProperty("log")), Integer.parseInt(p.getProperty("continues", "0")),
+            // 3DECKER-NX: one kept by a version of before 2.1.6 still has the game's memory in its log, and which amiibo was placed
+            return new One(kind, title, Feedback.NoMemory.text(Feedback.amiibo(report)), p.getProperty("what", ""), Feedback.NoMemory.text(Feedback.amiibo(p.getProperty("log"))), Integer.parseInt(p.getProperty("continues", "0")),
                     Long.parseLong(p.getProperty("at")), Long.parseLong(p.getProperty("tried")), Boolean.parseBoolean(p.getProperty("sending")), f);
         } catch (IOException | IllegalArgumentException e) { return null; }
     }
