@@ -186,6 +186,15 @@ public final class ShaderLibsJvmTest {
                 }
                 break;
             }
+            case "perhaps": {   // 3DECKER-NX
+                try {
+                    java.util.Set<String> k = ShaderLibs.perhapsNeeded(new File(a[1]), Long.parseLong(a[2]));
+                    System.out.println("perhaps " + String.join(",", new java.util.TreeSet<>(k)) + " | " + (k.isEmpty() ? "" : ShaderLibs.perhapsNeededLine(k, 9, Long.parseLong(a[2]))));
+                } catch (java.io.IOException e) {
+                    throw new RuntimeException(e);
+                }
+                break;
+            }
             default:
                 throw new IllegalArgumentException(a[0]);
         }

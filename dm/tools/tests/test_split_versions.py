@@ -166,4 +166,61 @@ class Versions(unittest.TestCase):
     def key(s): return ss.skey(*s)
 
 
+class ThreeVersions(Versions):   # 3DECKER-NX: a tag names the first version that has a key, so a middle version's says nothing of the newest (EA SPORTS FC 27's eight shaders)
+    MID = 'v32768'
+
+    def setUp(self):
+        super().setUp()
+        g = self.prof / 'game.tsv'; mid = bytes(range(0x40, 0x50))
+        g.write_text(g.read_text(encoding='utf-8').replace(f'shader_versions\t{OLD} {NEW}', f'build\t{self.MID}\t1.5.0\tmain={mid.hex()}\nshader_versions\t{OLD} {self.MID} {NEW}'), encoding='utf-8', newline='')
+        m = self.tmp / self.MID / 'exefs' / 'main'; m.parent.mkdir(parents=True); m.write_bytes(b'NSO0' + bytes(0x3c) + mid + bytes(0x100 - 0x50))
+        for v in (OLD, self.MID, NEW):   # the same game but for one file, which came with the middle version
+            self.write(v, 'Shader/a.bnsh', T.bnsh(T.vs(1), T.ps(1))); self.write(v, 'Effect/common.ptcl', at(0x1000, T.bnsh(T.vs(2), T.ps(2))))
+            for i in range(5): self.write(v, f'Model/m{i}.bin', b'no shaders here %d' % i)
+        self.write(self.MID, 'Patch/p.bnsh', T.bnsh(T.vs(7), T.ps(7)))
+
+    def union3(self):
+        full, _ = self.split('union', [OLD, self.MID, NEW], False)
+        for t in TABLES: shutil.copyfile(full / t, self.prof / t)
+        self.assertIn(f'/{self.MID}/Patch/p.bnsh#BNSH@', (self.prof / 'shader_map.tsv').read_text(encoding='utf-8'))
+
+    def both(self, v):
+        full, _ = self.split('full', [v], False); t, said = self.split('targeted', [v], True)
+        self.same(full, t)
+        return said, full
+
+    def test_the_file_is_there_too(self):
+        self.write(NEW, 'Patch/p.bnsh', T.bnsh(T.vs(7), T.ps(7))); self.union3()
+        said, full = self.both(NEW)
+        self.assertIn('targeted split: 3 of 8 RomFS files hold the shaders', said)
+        self.assertIn(self.key(T.ps(7)), (full / 'shader_map.tsv').read_text(encoding='utf-8'))
+        self.assertNotIn('not taken', said); self.assertNotIn('unreadable: ', said)
+
+    def test_the_shaders_moved(self):   # nothing says where: every file is read, and a complete game is told nothing
+        self.write(NEW, 'Patch/q.bnsh', T.bnsh(T.vs(7), T.ps(7))); self.union3()
+        said, full = self.both(NEW)
+        self.assertIn('every file is scanned', said); self.assertNotIn('unreadable: ', said)
+        self.assertIn(self.key(T.ps(7)), (full / 'shader_map.tsv').read_text(encoding='utf-8'))
+
+    def test_they_are_in_no_file(self):   # one line for the file, which the app's notice counts (BuildReuse.unread)
+        self.union3()
+        said, _ = self.both(NEW)
+        self.assertIn('every file is scanned', said)
+        self.assertEqual([l for l in said.splitlines() if l.startswith('unreadable: ')],
+                         [f'unreadable: /Patch/p.bnsh: 2 shader(s) the list has from it are not in these game files, and {NEW} may ask for them'])
+        (self.prof / 'shader_optional.tsv').write_text(''.join(f'{self.key(s)}\t({self.MID}) only\n' for s in (T.vs(7), T.ps(7))), encoding='utf-8', newline='')
+        said, _ = self.both(NEW)   # the profile says so: known, and nothing is said
+        self.assertNotIn('unreadable: ', said); self.assertNotIn('not taken', said)
+
+    def test_an_earlier_or_the_first_version_is_told_nothing(self):
+        self.write(NEW, 'Patch/new.bnsh', T.bnsh(T.vs(8), T.ps(8))); self.write(NEW, 'Patch/p.bnsh', T.bnsh(T.vs(7), T.ps(7))); self.union3()
+        for v in (OLD, self.MID):   # a later version's own shaders are known not to be in it
+            said, _ = self.both(v)
+            self.assertNotIn('unreadable: ', said); self.assertNotIn('not taken', said); self.assertIn(f'match the profile for {v}', said)
+
+
+# the two-version cases are Versions' own
+for _n in [n for n in dir(Versions) if n.startswith('test_')]: setattr(ThreeVersions, _n, None)
+
+
 if __name__ == '__main__': unittest.main()

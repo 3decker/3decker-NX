@@ -1360,10 +1360,19 @@ public final class PackService extends Service {
                     File prof = PackNative.game(j.titleId());
                     java.util.Set<String> theirs = ShaderLibs.otherVersionKeys(prof, j.version());
                     theirs.retainAll(absent);
+                    // 3DECKER-NX begin: those the dump's own version may ask for are not said to be unneeded; the split's log counts their files for the notice at the end (BuildReuse.unread)
+                    java.util.Set<String> perhaps = ShaderLibs.perhapsNeeded(prof, j.version());
+                    perhaps.retainAll(theirs);
+                    theirs.removeAll(perhaps);
+                    if (!perhaps.isEmpty()) {
+                        otherVersionsNote = ShaderLibs.perhapsNeededLine(perhaps, ShaderLibs.mapKeys(new File(prof, "shader_map.tsv")).size(), j.version());
+                        Log.i(TAG, "shaders: " + otherVersionsNote);
+                    }
+                    // 3DECKER-NX end
                     if (!theirs.isEmpty()) {
                         String line = ShaderLibs.otherVersionsLine(theirs.size(), ShaderLibs.mapKeys(new File(prof, "shader_map.tsv")).size(), ShaderLibs.otherVersions(prof, j.version()), j.version());
                         Log.i(TAG, "shaders: " + line);
-                        otherVersionsNote = line;
+                        otherVersionsNote = otherVersionsNote == null ? line : otherVersionsNote + "\nshaders: " + line;   // 3DECKER-NX: both
                         keysFrom = "shader_map.tsv without " + absent.size() + " shaders of other versions of the game";
                     }
                     // PEANUTS end

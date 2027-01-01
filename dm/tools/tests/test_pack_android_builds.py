@@ -161,6 +161,14 @@ class SplitAbsent(unittest.TestCase):
         self.assertEqual(pa.absent_optional(g, pkg, 100), {'k3', 'k4'}, 'the library is built without them, as for shader_optional.tsv')
         self.assertEqual(pa.absent_optional(g, pkg), set(), 'not without the dump\'s version')
 
+    def test_a_middle_versions_shaders_are_not_called_unneeded(self):   # 3DECKER-NX
+        g, split = self.union('v100 v200 v300')
+        _, said = split(['k1', 'k2'], 300)
+        self.assertIn("2 of 4 shaders in this app's table were first seen in an earlier version of the game and are not in this dump: v300 may ask for them (k3, k4)\n", said)
+        self.assertNotIn('not needed', said)
+        _, said = split(['k1', 'k2'], 100)
+        self.assertIn('not needed for v100', said); self.assertNotIn('may ask', said)
+
     def test_an_unlisted_version_is_refused_as_before(self):
         g, split = self.union()
         self.assertEqual(pa.other_version_keys(g, 300), set())

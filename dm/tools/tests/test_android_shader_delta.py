@@ -641,6 +641,30 @@ class Launcher(unittest.TestCase):
         (d / 'game.tsv').write_text('shader_versions\tv100 v2000\n', encoding='utf-8', newline='')   # v200 is not v2000
         self.assertEqual(self.java('versions', d, split, 100), 'none | v2000 |  | none')
 
+    def test_a_middle_versions_shaders_may_be_needed(self):   # 3DECKER-NX: three listed versions: the tag names the first that has the key
+        d = self.tmp / 'three'; d.mkdir(exist_ok=True)
+        (d / 'shader_map.tsv').write_text('package\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(f'cs_0.bin\t{i}\tcompute\t00000000000000{k}\t{s}\n' for i, (k, s) in enumerate(
+            (('aa', '/a#0'), ('bb', '/v200/a#0'), ('cc', 'main@v200#1'), ('dd', '/v300/a#0')))), encoding='utf-8', newline='')
+        (d / 'game.tsv').write_text('shader_versions\tv100 v200 v300\n', encoding='utf-8', newline='')
+        self.assertEqual(self.java('perhaps', d, 300), '00000000000000bb,00000000000000cc | 2 of 9 shaders in this app\'s table were first seen in an earlier version of the game and are not in '
+                         'this dump: v300 may ask for them (00000000000000bb, 00000000000000cc)')
+        for v in (100, 200, 400): self.assertEqual(self.java('perhaps', d, v).strip(), '|', v)
+        (d / 'shader_optional.tsv').write_text('00000000000000bb\t(v200) only\n', encoding='utf-8', newline='')
+        self.assertTrue(self.java('perhaps', d, 300).startswith('00000000000000cc | 1 of 9 '))
+
+    def test_profiles_with_open_rows(self):   # 3DECKER-NX: the profiles as they are, by the phone's rule and the PC's. A new one: read its newest version's files, or name the keys in shader_optional.tsv
+        sys.path.insert(0, str(REPO / 'scripts'))
+        import pack_android as pa
+        found = {}
+        for t in sorted((REPO / 'dm/games').glob('*/game.tsv')):
+            if 'shader_versions' not in (text := t.read_text(encoding='utf-8')): continue
+            vs = next((l.split('\t')[1].split() for l in text.splitlines() if l.startswith('shader_versions\t')), [])
+            if len(vs) < 3: continue
+            g = pa.game.load(t.parent.name)
+            for v in vs:
+                if k := pa.perhaps_needed(g, int(v[1:])): found[t.parent.name, v] = len(k); self.assertEqual(self.java('perhaps', t.parent, v[1:]).split(' | ')[0].split(','), sorted(k))
+        self.assertEqual(found, {('0100C49025D3E000', 'v655360'): 8})
+
     def test_mario_kart_8_deluxe_is_two_versions(self):   # PEANUTS: the profile as it is: 135 rows are 4.0.1's own, which a dump of 4.0.0 alone may lack
         prof = REPO / 'dm/games/0100152000022000'
         split = self.tmp / 'mk8_split.tsv'

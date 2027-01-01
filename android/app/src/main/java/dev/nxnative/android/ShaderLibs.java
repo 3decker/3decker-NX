@@ -384,10 +384,24 @@ final class ShaderLibs {
         return listed;
     }
 
-    /** The keys of the profile's map whose source is tagged with a listed version other than the dump's: shaders only those versions have */
-    static Set<String> otherVersionKeys(File profile, long version) throws IOException {
+    /** The keys of the profile's map whose source is tagged with a listed version other than the dump's: shaders only those versions have (but perhapsNeeded) */
+    static Set<String> otherVersionKeys(File profile, long version) throws IOException { return taggedKeys(profile, otherVersions(profile, version)); }
+
+    /**
+     * 3DECKER-NX: of otherVersionKeys, those tagged with a listed version between the first and the dump's: a tag names the first version that has the key, so the dump's may
+     * have it too (shader_split.py versions_between). None with two listed versions. Not those shader_optional.tsv says a build may lack
+     */
+    static Set<String> perhapsNeeded(File profile, long version) throws IOException {
+        List<String> listed = shaderVersions(profile);
+        int at = listed.indexOf("v" + version);
+        Set<String> keys = taggedKeys(profile, at < 2 ? new ArrayList<>() : listed.subList(1, at));
+        File opt = new File(profile, OPTIONAL);
+        if (!keys.isEmpty() && opt.isFile()) for (String l : Files.readAllLines(opt.toPath(), StandardCharsets.UTF_8)) if (!l.startsWith("#")) keys.remove(l.split("\t", 2)[0]);
+        return keys;
+    }
+
+    private static Set<String> taggedKeys(File profile, List<String> others) throws IOException {
         Set<String> keys = new HashSet<>();
-        List<String> others = otherVersions(profile, version);
         if (others.isEmpty()) return keys;
         try (BufferedReader r = Files.newBufferedReader(new File(profile, "shader_map.tsv").toPath(), StandardCharsets.UTF_8)) {
         for (String l; (l = r.readLine()) != null; ) {
@@ -408,6 +422,12 @@ final class ShaderLibs {
                 String.join(", ", others), version);
     }
     // PEANUTS end
+
+    /** 3DECKER-NX: the same log's line for what perhapsNeeded names and the dump lacks: the game may ask for them, and then its log names each ("missing shader") */
+    static String perhapsNeededLine(java.util.Collection<String> keys, int total, long version) {
+        return String.format(java.util.Locale.US, "%,d of %,d shaders in this app's table were first seen in an earlier version of the game and are not in this dump: v%d may ask for them (%s)",
+                keys.size(), total, version, String.join(", ", new ArrayList<>(new TreeSet<>(keys)).subList(0, Math.min(8, keys.size()))));
+    }
 
     /** PEANUTS: version, the dump's (-1: not given): the keys only another listed version has (otherVersionKeys) may be lacking too, with or without the file */
     static List<String> absentOptional(File profile, File splitMap, long version) throws IOException {

@@ -6240,6 +6240,7 @@ def save(out, paths):
     pkg, mapout, factsout, pairsout, psopairsout = paths
     stage('saving the shaders found')
     write_outputs(out, pkg, mapout, factsout, pairsout, psopairsout)
+    for why in perhaps_lacking(out['rows'], single_shader_version(path_list(sys.argv[2]))): print(f'unreadable: {why}', flush=True)   # 3DECKER-NX: counted with the files left out, for the one notice at Prepare's end (BuildReuse.unread)
     if d := os.environ.get('DM_SPLIT_DIFF_DIR'):   # PEANUTS: the tables written, kept as final.<name> (a profile regenerated from a device's full scan: the build deletes its own copies)
         import shutil
         os.makedirs(d, exist_ok=True)
@@ -6435,6 +6436,33 @@ def source_for_version(source, version):
     return source
 
 
+# 3DECKER-NX begin: a union map names a key by the first listed version that has it. Of three versions or more, a row tagged with one between the first and the dump's does
+# not say whether the dump's version has the key too. EA SPORTS FC 27 (v458752 v524288 v655360): eight shaders tagged v524288, which v655360 has and asks for, and whose
+# file the targeted scan passed over without a word (reports 2984, 4718, 7427, 7809)
+def versions_between(version):
+    """The listed versions after the first and before this one: their rows may be this version's too. With two listed versions, none"""
+    v = GAME.words('shader_versions', '') if version else []
+    return set(v[1:v.index(version)]) if version in v else set()
+
+def perhaps_needed(version):
+    """{key: its source without the tag} of the map's rows that versions_between leaves open; not those shader_optional.tsv says a build may lack"""
+    between = versions_between(version)
+    if not between or not os.path.isfile(GAME.table('shader_map.tsv')): return {}
+    known, out = optional_keys(), {}
+    with open(GAME.table('shader_map.tsv'), encoding='utf-8') as f:
+        for c in (ln.rstrip('\n').split('\t') for ln in f):
+            if len(c) > 4 and c[0].endswith('.bin') and c[3] not in known and (v := profile_source_version(c[4])) in between: out[c[3]] = source_for_version(c[4], v)
+    return out
+
+def perhaps_lacking(rows, version):
+    """The lines for what perhaps_needed names and a split does not have, one for each file: '<file>: <why>', as write_outputs' unreadable files"""
+    have, n = {r[3] for r in rows}, collections.Counter()
+    for key, source in perhaps_needed(version).items():
+        if key not in have: n[source.split('#')[0].split('@')[0]] += 1
+    return [f'{f}: {k} shader(s) the list has from it are not in these game files, and {version} may ask for them' for f, k in sorted(n.items())]
+# 3DECKER-NX end
+
+
 def version_map_rows(text):
     # The key already hashes the shader record. Its package index and source location can differ between the union scan and a single build.
     rows = []
@@ -6487,8 +6515,9 @@ def profile_files(files, main_v, version=None):
             if len(c) > 4 and c[0].endswith('.bin') and c[4].startswith('/') and not c[4].startswith(NOT_ROMFS):
                 required_sources[c[4]] = required_sources.get(c[4], False) or c[3] not in optional
     rels, want = {r for _, r in files}, set()
+    between = versions_between(version)   # 3DECKER-NX
     for source, required in required_sources.items():
-        s = source_for_version(source, version)[1:]
+        s = source_for_version(source, v if (v := profile_source_version(source)) in between else version)[1:]   # 3DECKER-NX: the file at the same path in this dump
         # Unity names a member after ':' and Diablo III records a CPK entry's offset as '@0x...'.
         boundaries = [m.start() for m in re.finditer(r'[/#:]|@0x[0-9a-f]+', s)] + [len(s)]
         r = next((s[:i] for i in reversed(boundaries) if s[:i] in rels), None)
@@ -6561,12 +6590,13 @@ def profile_differs(t, pairsout, psopairsout, version=None):
     absent = set()
     optional = optional_keys()
     other_versions = set(GAME.words('shader_versions')) - {version} if version else set()
+    perhaps = perhaps_needed(version)   # 3DECKER-NX: not known to be absent: without them the tables differ, and the full scan looks for them in every file
     if optional or other_versions:
         have = {r[3] for r in t['rows']}
         with open(GAME.table('shader_map.tsv'), encoding='utf-8') as f:
             for line in f:
                 c = line.split('\t')
-                if len(c) > 4 and c[0].endswith('.bin') and c[3] not in have and (c[3] in optional or profile_source_version(c[4]) in other_versions):
+                if len(c) > 4 and c[0].endswith('.bin') and c[3] not in have and c[3] not in perhaps and (c[3] in optional or profile_source_version(c[4]) in other_versions):
                     absent.add(c[3])
     for name, text in (('shader_map.tsv', t['map']), ('shader_facts.tsv', t['facts']), ('shader_pairs.tsv', t['pairs'] if pairsout else None), ('pso_pairs.tsv', t['pso'] if psopairsout else None)):
         p = GAME.table(name)
