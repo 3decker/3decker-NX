@@ -7056,3 +7056,5 @@ This unsigned build kit was not used. Nothing was changed.	لم تستخدم ح�
 This phone does not have enough memory for this game. Changing the GPU driver or preparing the game again will not fix it.	ذاكرة هذا الهاتف لا تكفي لهذه اللعبة. تغيير تعريف GPU أو تجهيز اللعبة من جديد لن يحل المشكلة.
 Keep this game at 30 fps	إبقاء هذه اللعبة على 30 إطارًا
 Keeps the game's normal speed. Without it, everything moves twice as fast. Untested. Restart the game to apply.	يحافظ على السرعة العادية للعبة. بدونه يتحرك كل شيء بضعف السرعة. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Lets the game talk to itself inside the phone, which a new game needs to finish loading. On by default for this game. Not tested yet. Restart the game to apply.	يدع اللعبة تتحدث مع نفسها داخل الهاتف، وتحتاج اللعبة الجديدة إلى ذلك لإنهاء التحميل. مفعّل افتراضيًا لهذه اللعبة. لم يُختبر بعد. أعد تشغيل اللعبة للتطبيق.
+Gives the game the phone's time for its saves, so that Continue opens the newest one. On by default for this game. Not tested yet. Restart the game to apply.	يعطي اللعبة وقت الهاتف لملفات الحفظ، فيفتح «متابعة» أحدثها. مفعّل افتراضيًا لهذه اللعبة. لم يُختبر بعد. أعد تشغيل اللعبة للتطبيق.

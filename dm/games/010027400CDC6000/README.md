@@ -6,7 +6,7 @@ Update 1.0.12 (v786432), SDK 9.3.0, NVN, Larian's engine and Wwise. Modules `mai
 
 ## What it needs
 
-The NSP script's provisional profile, with the memory split and depth mode measured by its Mac checks. No game-specific host code or rewriter cuts. The general [UDP loopback service](../../../peanuts-docs/reference/services.md) lets RakNet initialize offline; there is no networking profile flag.
+The NSP script's provisional profile, with the memory split and depth mode measured by its Mac checks. No game-specific host code or rewriter cuts. Offline it needs two host options, on by default here ([below](#the-network-it-needs-offline)).
 
 | Setting | Where | Why |
 |---|---|---|
@@ -15,6 +15,15 @@ The NSP script's provisional profile, with the memory split and depth mode measu
 | `sys_resource 0x200000` | `game.tsv` | the NPDM declares 2 MB of system resource, enabling virtual address memory |
 | `depth_mode zero` | `game.tsv` | the game sets near = 0 at boot; offline pipeline bases use the same convention |
 | `fps_target 60`, `present_interval display` | `game.tsv` | the general host present cap removes the game's interval-2 limit; the launcher's **Frame rate** offers 30 or 60 |
+
+## The network it needs offline
+
+3DECKER-NX, **not run on a phone**. The Mac and the other Android hosts this page speaks of answer both calls for every game; this one does it only where a profile asks, and until 2.1.4 this profile did not.
+
+- `option DM_NET_LOCAL_UDP` (`dm/host/net_localudp.h`): single player is a RakNet server and a client in one process. The server opens a UDP socket on 127.0.0.1 after New Game; while every socket call fails it never leaves its LoadSession state, and the loading artwork stays with an empty bar forever. With the option, datagrams go from socket to socket inside the process.
+- `option DM_NET_CLOCK` (`dm/host/hle_time.c`): the game dates its saves by the network clock. While that read fails, every save carries 31/12/1969 and Continue, which takes the newest, loads any of them. Reports #611 and #923 (1.7.2 and 1.8.0) show the game asking: `[asked] network clock 29` and `44`. Saves made before keep their wrong date.
+
+Causes and measurements: droidplay-core e5e972d0 and ec8f451f (enjoyerofslop, MIT), which ran update 1.0.3.1 on an Adreno 740; this profile is 1.0.12. To check on a phone: New Game up to the ship, save, close, Continue. The log says `a datagram socket inside this process` when the server gets its socket.
 
 ## Frame rate
 
@@ -66,8 +75,7 @@ After rebasing onto `f226affd`, the rebuilt Mac host reloads the autosave into t
 ## Found on this game
 
 - [Larian LSPK packages and BSHD programs](../../../peanuts-docs/reference/shaders.md): black rendering with the executable's shaders alone.
-- [UDP loopback works offline](../../../peanuts-docs/reference/services.md): New Game stayed on the loading artwork with an empty progress bar. Before the fix both socket attempts failed; afterward the first socket succeeded and the bind, send and receive calls executed, reaching the opening ship. On Android (host `a773ef8`) the same hang: the artwork drew at 60 fps for ~9,000 frames with no file reads after it appeared, because this host answered every socket with ENETDOWN; the in-process loopback service above is the fix, checked by `t_net_loopback` (on-device verification still open).
-- [Time zone rules, calendar conversion and the network clock](../../../peanuts-docs/reference/services.md#time-zone-rules-calendar-conversion-and-the-network-clock): found earlier on the Android host fork; the Mac host already has the general fix.
+- UDP between the game's own sockets and the network clock: [the network it needs offline](#the-network-it-needs-offline).
 - [Alpha-test comparisons without an alpha export](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#alpha-test-comparisons-without-an-alpha-export): the depth-pass warnings described below.
 
 ## Alpha-test warnings

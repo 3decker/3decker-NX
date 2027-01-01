@@ -103,7 +103,7 @@ HLE_FORCE("_ZN2nn4time23StandardUserSystemClock14GetCurrentTimeEPNS0_9PosixTimeE
 // GetCurrentTime reads the time service's shared memory, which the host never maps (an abort in MonotonicSystemClock::GetCurrentTime, sdk+0x4421cc on that build). On the host the user clock
 // is the host's own clock, so it is this one too; Adjust runs natively (it reads the user clock context, a host take-over) and only sets the SDK's copy
 HLE_FORCE("_ZN2nn4time25AdjustableUserSystemClock14GetCurrentTimeEPNS0_9PosixTimeE", "adjustable user clock → host time(), as the user clock", Result, h_time_AdjGetCurrentTime, int64_t *out) { return h_time_GetCurrentTime(out); }
-// The network clock: unavailable, as on a console that never went online. 3DECKER-NX: DM_NET_CLOCK=1 answers with the user clock, as a console that synced once does while offline
+// The network clock: unavailable, as on a console that never went online. 3DECKER-NX: DM_NET_CLOCK=1 answers with the user clock, as a console that synced once does while offline (Divinity: Original Sin 2 dates its saves by it)
 // (nx2android's answer for every game). For Mortal Kombat 11, which can stay on "Updating Game Data..." (reports #561, #688): whether the clock is why is not known
 static int net_clock_on(void) { static int on = -1; if (on < 0) { const char *e = getenv("DM_NET_CLOCK"); on = e && atoi(e) == 1; } return on; }
 HLE_FORCE("_ZN2nn4time26StandardNetworkSystemClock14GetCurrentTimeEPNS0_9PosixTimeE", "network clock (offline, unavailable; DM_NET_CLOCK=1: the user clock)", Result, h_time_NetNow, int64_t *out) {

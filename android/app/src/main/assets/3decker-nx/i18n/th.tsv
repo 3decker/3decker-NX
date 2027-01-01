@@ -7059,3 +7059,5 @@ This unsigned build kit was not used. Nothing was changed.	ไม่ได้ใ
 This phone does not have enough memory for this game. Changing the GPU driver or preparing the game again will not fix it.	โทรศัพท์เครื่องนี้มีหน่วยความจำไม่พอสำหรับเกมนี้ การเปลี่ยนไดรเวอร์ GPU หรือเตรียมเกมใหม่ไม่ช่วยแก้
 Keep this game at 30 fps	คงเกมนี้ไว้ที่ 30 fps
 Keeps the game's normal speed. Without it, everything moves twice as fast. Untested. Restart the game to apply.	รักษาความเร็วปกติของเกม ถ้าไม่เปิด ทุกอย่างจะเร็วขึ้นสองเท่า ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+Lets the game talk to itself inside the phone, which a new game needs to finish loading. On by default for this game. Not tested yet. Restart the game to apply.	ให้เกมคุยกับตัวเองภายในโทรศัพท์ ซึ่งการเริ่มเกมใหม่ต้องใช้เพื่อโหลดให้เสร็จ เปิดไว้เป็นค่าเริ่มต้นสำหรับเกมนี้ ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อให้มีผล
+Gives the game the phone's time for its saves, so that Continue opens the newest one. On by default for this game. Not tested yet. Restart the game to apply.	ให้เกมใช้เวลาของโทรศัพท์กับเซฟ เพื่อให้ Continue เปิดเซฟล่าสุด เปิดไว้เป็นค่าเริ่มต้นสำหรับเกมนี้ ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อให้มีผล

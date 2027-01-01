@@ -1,5 +1,5 @@
 // 3DECKER-NX: UDP sockets that stay inside the game's own process (DM_NET_LOCAL_UDP=1, off by default; a profile option). CryEngine's network thread (Crysis Remastered 1 to 3)
-// makes two datagram sockets on 127.0.0.1 to wake itself, offline too; without them its missions never finish loading. Nothing leaves the process: only 127.0.0.0/8 and the
+// makes two datagram sockets on 127.0.0.1 to wake itself, offline too; without them its missions never finish loading. Divinity: Original Sin 2's single player is a server and a client that talk the same way. Nothing leaves the process: only 127.0.0.0/8 and the
 // wildcard address are taken, no host socket is made. The idea is seedds/nxnative's (MIT, docs/reference/services.md); the code is ours. Included by hle_net.c.
 // A socket is an entry of the eventfd table (used == 2) whose count is its queued datagrams, so Poll, Select, Close and Fcntl serve both
 #include <stdlib.h>

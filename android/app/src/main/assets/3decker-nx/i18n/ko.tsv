@@ -7059,3 +7059,5 @@ This unsigned build kit was not used. Nothing was changed.	서명 없는 빌드 
 This phone does not have enough memory for this game. Changing the GPU driver or preparing the game again will not fix it.	이 휴대폰은 이 게임을 하기에 메모리가 부족해요. GPU 드라이버를 바꾸거나 게임을 다시 준비해도 해결되지 않아요.
 Keep this game at 30 fps	이 게임을 30 fps로 유지
 Keeps the game's normal speed. Without it, everything moves twice as fast. Untested. Restart the game to apply.	게임의 정상 속도를 유지해요. 이 설정이 없으면 모든 것이 두 배 빠르게 움직여요. 테스트 전이에요. 적용하려면 게임을 다시 시작하세요.
+Lets the game talk to itself inside the phone, which a new game needs to finish loading. On by default for this game. Not tested yet. Restart the game to apply.	게임이 휴대폰 안에서 자기 자신과 통신하게 해요. 새 게임 로딩을 끝내는 데 필요해요. 이 게임은 기본으로 켜져 있어요. 아직 테스트하지 않았어요. 게임을 다시 시작하면 적용돼요.
+Gives the game the phone's time for its saves, so that Continue opens the newest one. On by default for this game. Not tested yet. Restart the game to apply.	저장 데이터에 휴대폰 시간을 써서 '계속하기'가 가장 최근 것을 열어요. 이 게임은 기본으로 켜져 있어요. 아직 테스트하지 않았어요. 게임을 다시 시작하면 적용돼요.
