@@ -38,7 +38,7 @@ Reviewed FPSLocker Warehouse 2.2.1 (`82D187FE9EF9BE92`) rows in `game.tsv` (each
 
 ### Loading screens without a frame limit
 
-The game's loader advances once a frame, so a limit of 30 made every loading screen wait. The profile recommends `DM_FAST_LOADS` (the option "Faster loading screens"; [how it knows a loading screen](../../../peanuts-docs/reference/frame-rate.md)) and changes three things of the game's own, all through the factor that a `load_f32` row keeps at 0 on such a loading screen and 1 otherwise:
+The game's loader advances once a frame, so a limit of 30 made every loading screen wait. The profile recommends `DM_FAST_LOADS` on Turnip, the one driver it was measured on (on any other the player may turn it on; the option "Faster loading screens"; [how it knows a loading screen](../../../peanuts-docs/reference/frame-rate.md)) and changes three things of the game's own, all through the factor that a `load_f32` row keeps at 0 on such a loading screen and 1 otherwise:
 
 - **Its limiter** (`main+0x124fb04`) does not wait on a loading screen.
 - **Its frame time** (root update, `main+0xf3c0`) is not raised to 1 / fps there, so its timers go by real time.

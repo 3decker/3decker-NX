@@ -118,5 +118,5 @@ fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x84	-	0008211e
 fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x88	-	t0x10155d8
 fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	m0x10155d4	000c211e	b0x78
 option	DM_FAST_LOADS	Faster loading screens	Takes the frame limit off while a loading screen is on, so loads end sooner. Play keeps its frame rate. Does nothing with the frame rate set to Game owned. Restart the game to apply.	restart
-# measured on an AYN Thor (Turnip): README.md "Loading screens without a frame limit"
-recommend	any	option.DM_FAST_LOADS=on
+# measured on an AYN Thor with Turnip, the one driver it ran on: README.md "Loading screens without a frame limit"
+recommend	driver.id=18	option.DM_FAST_LOADS=on
