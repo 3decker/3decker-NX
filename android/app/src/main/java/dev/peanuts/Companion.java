@@ -554,7 +554,7 @@ public final class Companion {
         perDisplay = perDisplayFocus();
         Screens.log(game, "the game starts on display " + home);
         DisplayManager dm = (DisplayManager) game.getSystemService(Activity.DISPLAY_SERVICE);
-        if (home != Display.DEFAULT_DISPLAY && PeanutsPrefs.swapScreens(game) && Screens.ownScreen(game, game.getDisplay())) swapScreen = home;
+        if (home != Display.DEFAULT_DISPLAY && PeanutsPrefs.swapScreens(game) && Screens.ownScreen(game, dev.nxnative.android.Compat.display(game))) swapScreen = home;
         else if (swapScreen >= 0 && dm.getDisplay(swapScreen) == null) swapScreen = SCREEN_GONE;   // this screen of the game was made before the listener below heard of it
         listener = new DisplayManager.DisplayListener() {
             @Override public void onDisplayAdded(int id) {
