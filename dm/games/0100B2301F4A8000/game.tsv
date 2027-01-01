@@ -22,6 +22,9 @@ mem_stack	0x10000000
 app_pool	0xCD500000
 # main.npdm declares 20 MiB of system resources.
 sys_resource	0x1400000
+# 3DECKER-NX: the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit (peanuts-kits c690b7f4, pwnguino, GPL-3.0-only). The engine reserves
+# 62 GiB, and report #7125 stopped while starting, in the SDK's own reservation (sdk+0x13a684). Its kit plays with it on a OnePlus CPH2771 (Adreno 829, Turnip); not run here
+address_space	39
 
 # The shared Unreal matcher finds rhi.SyncInterval by name.
 fps_target	60
@@ -30,3 +33,8 @@ fps_target	60
 depth_mode	zero
 shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
 shader_note	Life is Strange: Double Exposure shaders
+
+# ---- Recommended settings ----
+# 3DECKER-NX: from the same kit, 1.0.1. Max's camera draws its photo once and keeps it: with pipelines made in the background the first photo came out black,
+# the one draw of that frame (vertex 18e4b85d36c115cd, pixel d232c91b4aad0cbc) skipped while its pipeline was made. README.md
+recommend	any	pso_async=off

@@ -1,0 +1,9 @@
+games	0100B2301F4A8000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	7125
+es	Cambios para que no se cierre al arrancar, y para que la primera foto con la cámara de Max no salga negra. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Mudanças para não fechar ao iniciar, e para a primeira foto com a câmera da Max não sair preta. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	Changes so it does not close while starting, and so the first photo taken with Max's camera does not come out black. We have not tested it on a phone: tell us how it goes with «Report this game».
+source	davdxpx/peanuts-kits c690b7f4 (pwnguino, GPL-3.0-only)

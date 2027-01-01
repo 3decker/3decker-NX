@@ -1,3 +1,6 @@
 # kit notes	format 1
+version	1.0.1	2026-12-31	0.2.2.1
+fixed	It gets the Switch's own address space, which its engine reserves when starting.	pwnguino
+fixed	The first photo taken with Max's camera is no longer black.	pwnguino
 version	1.0.0	2026-12-28	0.2.2.1
 new	Builds version 1.0.3.
