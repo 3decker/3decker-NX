@@ -184,6 +184,31 @@ public final class UpdateSavesJvmTest {
         }
         check(Arrays.equals(Files.readAllBytes(old.toPath()), oldBytes) && UpdateSaves.list(copies).contains(old), "the older copy is listed and untouched");
         check(Arrays.equals(Files.readAllBytes(new File(home, one).toPath()), card), "the card on the phone is only read");
+
+        // the last copy of saves that later ones leave out stays, until a copy has them again; and a copy cut off goes before the room is measured, also when nothing fits
+        File keep = new File(t, "keep");
+        r = UpdateSaves.run(all, keep, "2.1.7", "20270101-100000", 100, Long.MAX_VALUE, null);
+        File whole = r.zip;
+        for (int i = 1; i < 6; i++) r = UpdateSaves.run(all, keep, "2.1." + (7 + i), "2027010" + (1 + i) + "-100000", 9, Long.MAX_VALUE, null);
+        check(whole.isFile() && UpdateSaves.list(keep).size() == 4, "the only copy of the saves left out stays: " + UpdateSaves.list(keep));
+        r = UpdateSaves.run(all, keep, "2.1.13", "20270108-100000", 100, Long.MAX_VALUE, null);
+        check(!whole.isFile() && UpdateSaves.list(keep).size() == 3, "and goes once a copy has them again: " + UpdateSaves.list(keep));
+        write(new File(keep, "saves-2.1.13-20270109-100000.zip.part"), "cut off");
+        UpdateSaves.update(all, keep, "2.1.14", "20270110-100000", 1, 0, new ArrayList<>(), null);
+        check(!new File(keep, "saves-2.1.13-20270109-100000.zip.part").exists(), "a cut copy goes though nothing is written");
+
+        // the same for a folder the player picked that is out of reach (its card is out), though the console's other saves go in each time
+        File away = new File(t, "away"), card1 = new File(t, "card1/My save");
+        write(new File(card1, "a"), "1");
+        List<UpdateSaves.Source> home1 = new ArrayList<>(all.subList(0, 1));
+        List<UpdateSaves.Source> with = new ArrayList<>(home1);
+        check(UpdateSaves.add(with, "ps1/folders/1/", card1, true), "the card is in");
+        File has = UpdateSaves.run(with, away, "2.1.7", "20270101-100000", UpdateSaves.CAP, null).zip;
+        List<String> gone = Arrays.asList("ps1/folders/1/My save");
+        for (int i = 1; i < 6; i++) UpdateSaves.update(home1, away, "2.1." + (7 + i), "2027010" + (1 + i) + "-100000", UpdateSaves.CAP, 0, gone, null);
+        check(has.isFile() && UpdateSaves.list(away).size() == 4, "the last copy of the folder out of reach stays: " + UpdateSaves.list(away));
+        UpdateSaves.update(with, away, "2.1.13", "20270108-100000", UpdateSaves.CAP, 0, new ArrayList<>(), null);
+        check(!has.isFile() && UpdateSaves.list(away).size() == 3, "and goes once the card is back: " + UpdateSaves.list(away));
         System.out.println("ok");
     }
 }

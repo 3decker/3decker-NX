@@ -3978,7 +3978,12 @@ Interrupted at {}	ถูกขัดจังหวะที่ {}
 Copying your saves before the update	กำลังคัดลอกเซฟของคุณก่อนอัปเดต
 Backing up saves	กำลังสำรองเซฟ
 Saves backed up: {}	สำรองเซฟแล้ว: {}
-Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	ไม่ได้สำรองเซฟ: {} เกิน 2 GB ส่งออกใน การตั้งค่า, คลังเกม, เซฟของทุกเกม
+These saves are not in the copy: {}. They were only read, never changed.	เซฟเหล่านี้ไม่อยู่ในสำเนา: {} เซฟถูกอ่านอย่างเดียว ไม่ได้ถูกเปลี่ยน
+Export the Switch ones in Settings, Library, Saves of every game.	ส่งออกเซฟของ Switch ใน การตั้งค่า, คลังเกม, เซฟของทุกเกม
+Others were out of reach: see Details.	เข้าถึงเซฟอื่นบางส่วนไม่ได้ ดูที่รายละเอียด
+More than 2 GB:\n{}	เกิน 2 GB:\n{}
+No room on the phone for:\n{}	โทรศัพท์ไม่มีที่ว่างสำหรับ:\n{}
+The other saves are in {}	เซฟอื่นอยู่ใน {}
 Saves not backed up	ไม่ได้สำรองเซฟ
 The copy of your saves could not be written. Your saves were only read, never changed.	เขียนสำเนาเซฟของคุณไม่ได้ เซฟถูกอ่านอย่างเดียว ไม่ได้ถูกเปลี่ยน
 Install anyway	ติดตั้งต่อไป
@@ -7226,7 +7231,6 @@ Lets the graphics chip read for itself how much of an effect to draw, once that 
 Sideways Joy-Con	Joy-Con แนวนอน
 Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	หมุนปุ่ม แท่งควบคุม และการเคลื่อนไหวตามที่เกมคาดหวังจาก Joy-Con ที่ถือแนวนอน โดยใช้ L และ R เป็น SL และ SR ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้
 Out of reach:\n{}	เข้าถึงไม่ได้:\n{}
-Out of reach:\n{}\n\nThe other saves are in {}	เข้าถึงไม่ได้:\n{}\n\nเซฟอื่นอยู่ใน {}
 Two graphics devices	อุปกรณ์กราฟิกสองตัว
 Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	แยกอุปกรณ์กราฟิกสองตัวที่เกมนี้สร้างออกจากกัน เพื่อให้การปิดตัวหนึ่งไม่ทำให้อีกตัวหยุด ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้
 # 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes

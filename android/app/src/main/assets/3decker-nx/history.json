@@ -5474,6 +5474,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-ultima-copia-de-partidas",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Antes de actualizarse, la app copia tus partidas y guarda solo las últimas copias. Si una copia nueva deja fuera partidas muy grandes, o una carpeta que elegiste y no se encuentra, la última copia que las tenía ya no se borra. La app también te dice en un solo aviso todo lo que no se copió. No lo hemos probado en un teléfono.",
+    "pt": "Antes de atualizar, o app copia seus jogos salvos e guarda só as últimas cópias. Se uma cópia nova deixa de fora jogos salvos muito grandes, ou uma pasta que você escolheu e não foi encontrada, a última cópia que os tinha não é mais apagada. O app também diz em um único aviso tudo o que não foi copiado. Ainda não testamos em um celular.",
+    "en": "Before it updates, the app copies your saves and keeps only the latest copies. When a new copy leaves out very large saves, or a folder you picked that cannot be found, the last copy that had them is no longer deleted. The app also tells you in one message everything that was not copied. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-tmnt-video-inicio",
    "version": "2.1.8",
    "date": "-",

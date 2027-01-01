@@ -3977,7 +3977,12 @@ Interrupted at {}	Terputus di {}
 Copying your saves before the update	Menyalin simpananmu sebelum update
 Backing up saves	Mencadangkan simpanan
 Saves backed up: {}	Simpanan dicadangkan: {}
-Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	Simpanan tidak dicadangkan: {} lebih dari 2 GB. Ekspor di Pengaturan, Koleksi, Simpanan semua game.
+These saves are not in the copy: {}. They were only read, never changed.	Simpanan ini tidak ada di salinan: {}. Hanya dibaca, tidak pernah diubah.
+Export the Switch ones in Settings, Library, Saves of every game.	Ekspor simpanan Switch di Pengaturan, Koleksi, Simpanan semua game.
+Others were out of reach: see Details.	Yang lain tidak dapat dijangkau: lihat Detail.
+More than 2 GB:\n{}	Lebih dari 2 GB:\n{}
+No room on the phone for:\n{}	Tidak ada ruang di ponsel untuk:\n{}
+The other saves are in {}	Simpanan lainnya ada di {}
 Saves not backed up	Simpanan tidak dicadangkan
 The copy of your saves could not be written. Your saves were only read, never changed.	Salinan simpanan tidak bisa ditulis. Simpananmu hanya dibaca, tidak pernah diubah.
 Install anyway	Tetap pasang
@@ -7222,7 +7227,6 @@ Lets the graphics chip read for itself how much of an effect to draw, once that 
 Sideways Joy-Con	Joy-Con menyamping
 Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	Memutar tombol, stik, dan gerakan seperti yang diharapkan game dari Joy-Con yang dipegang menyamping, dengan L dan R sebagai SL dan SR. Belum diuji. Mulai ulang game untuk menerapkan.
 Out of reach:\n{}	Tidak dapat dijangkau:\n{}
-Out of reach:\n{}\n\nThe other saves are in {}	Tidak dapat dijangkau:\n{}\n\nSimpanan lainnya ada di {}
 Two graphics devices	Dua perangkat grafis
 Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	Memisahkan dua perangkat grafis yang dibuat game ini, agar menutup yang satu tidak menghentikan yang lain. Belum diuji. Mulai ulang game untuk menerapkannya.
 # 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes
