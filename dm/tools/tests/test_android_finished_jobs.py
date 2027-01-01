@@ -1,6 +1,7 @@
 """A game prepared while the app is closed is in the list when the app opens (public report: a Switch 2 game missing from All consoles): FinishedJobs of both sides on the JVM with
 FinishedJobsJvmTest (its header) and small stand-ins, a second JVM as the packer's process; and that the places it depends on call it. Skipped without a JDK."""
 import importlib.util
+import re
 import shutil
 import tempfile
 import unittest
@@ -44,6 +45,7 @@ public class SharedPreferences {
     'dev/nxnative/android/AppStorage.java': 'package dev.nxnative.android; final class AppStorage { static java.io.File pack(android.content.Context c, String id) { return new java.io.File("/packs/" + id); } }',
     'dev/nxnative/android/Ondevice.java': 'package dev.nxnative.android; final class Ondevice { static boolean watching() { return false; } }',
     'dev/nxnative/android/ImportOverJob.java': 'package dev.nxnative.android; final class ImportOverJob { static boolean working() { return false; } }',
+    'dev/nxnative/android/BuildConfig.java': 'package dev.nxnative.android; final class BuildConfig { static final String NX_PACK_ENGINE = "python"; }',
     'dev/nxnative/android/GameList.java': 'package dev.nxnative.android; final class GameList { static boolean samePath(String a, String b) { return a.equals(b); } }',
     'dev/nxnative/android/Pack.java': '''package dev.nxnative.android;
 final class Pack {
@@ -78,7 +80,7 @@ final class Job {
     static File last; final File file; private final String[] s;
     private Job(File f, String[] s) { file = f; this.s = s; }
     static Job read(File f) throws IOException { return new Job(f, Files.readString(f.toPath()).split("\\n")); }
-    static File remembered(android.content.Context c) { return last; }
+    static File remembered(android.content.Context c) { return last; } static void remember(android.content.Context c, File f) { last = f; }
     String name() { return s[0]; } String state() { return s[1]; } long created() { return Long.parseLong(s[2]); } int program() { return Integer.parseInt(s[3]); }
     String titleId() { return String.format("01%012X%02X", s[0].hashCode() & 0xffffffffL, program()); }
     File dump() { return new File("/dump/" + s[0]); } File pack() { return new File("/packs/" + titleId()); }
@@ -121,6 +123,16 @@ class Places(unittest.TestCase):
         for src in (APP, S2):
             for f in ('ondevice/%s/PackService.java', 'ondevice/%s/Job.java', 'main/%s/GameActivity.java'):
                 self.assertNotRegex(self.read(src / (f % J)), r'\bGame\.(put|save|touch|remove|rename|collapse)\(|FinishedJobs\.(add|mark|collect)\(', f)
+
+    def test_removing_a_game_forgets_its_finished_job(self):
+        """Every way a player's removal goes, and the card: the panel draws none for a job that is over"""
+        for src, n in ((APP, 1), (S2, 2)):
+            text = self.read(src / 'main' / J / 'MainActivity.java')
+            self.assertEqual(len(re.findall(r'\bGame\.remove\(this, [^\n]*\n\s*FinishedJobs\.removed\(this, g\.gameDir\);', text)), n)
+            self.assertEqual(text.count('Game.remove('), n)
+            self.assertIn('|| FinishedJobs.over(a, job)) { keepScreen(false); view.setVisibility(View.GONE);', self.read(src / 'ondevice' / J / 'Ondevice.java'))
+        self.assertIn('FinishedJobs.removed(a, g.gameDir);', self.read(S2 / 'main' / J / 'GameDelete.java'))
+        self.assertIn('FinishedJobs.removed(act, gameDir);', self.read(APP / 'main/java/dev/peanuts/ui/Library.java'))
 
     def test_read_where_the_list_is(self):
         m = APP / 'main' / J

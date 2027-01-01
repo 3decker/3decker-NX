@@ -165,6 +165,40 @@ public final class FinishedJobsJvmTest {
             eq(1, FinishedJobs.collect(c), "the pack is published, the GPU pass still waits");
         }
 
+        // removed from the list: its finished job has no card any more and is forgotten, its files stay; a job not finished keeps its card
+        Job r = ends("R", "done", 20, 0);
+        eq(false, FinishedJobs.over(c, r), "not in the list yet: it still waits for its turn");
+        FinishedJobs.collect(c);
+        eq(false, FinishedJobs.over(c, r), "listed");
+        removed("R");
+        eq(true, FinishedJobs.over(c, r), "removed by an older version, its job still remembered: no card");
+        for (String state : new String[] {"running", "paused", "failed", "pending"}) eq(false, FinishedJobs.over(c, job("R", state, 20, 0)), state + " keeps its card");
+        for (String state : new String[] {"running", "paused", "failed"}) {
+            Job.last = job("R", state, 20, 0).file;
+            FinishedJobs.removed(c, "/dump/R".replace('/', File.separatorChar));
+            eq(r.file, Job.last, state + " is not forgotten");
+        }
+        r = job("R", "done", 20, 0);
+        FinishedJobs.removed(c, new File("/dump/other").getPath());
+        eq(r.file, Job.last, "another game's removal");
+        FinishedJobs.removed(c, r.dump().getPath());
+        eq(null, Job.last, "forgotten");
+        eq(true, r.file.isFile(), "nothing deleted");
+        eq(0, FinishedJobs.collect(c), "and it does not come back");
+
+        // the same game added again, prepared again in part: its job has its card, and its end lists it
+        FinishedJobs.again(c, r.file, r.created());
+        eq(false, FinishedJobs.over(c, job("R", "running", 20, 0)), "added again: its card");
+        r = ends("R", "done", 20, 0);
+        eq(1, FinishedJobs.collect(c), "listed again");
+        eq(false, FinishedJobs.over(c, r), "listed again: over no more");
+
+        // removed before its new end was taken: the receipt does not bring it back
+        r = ends("R", "done", 21, 0);
+        removed("R");
+        FinishedJobs.removed(c, r.dump().getPath());
+        eq(0, FinishedJobs.collect(c), "a receipt not taken yet");
+
         // both processes at once: the packer's leaves receipts while the launcher's writes the list
         Job.last = null;
         int had = Game.load(c).size(), many = 150;

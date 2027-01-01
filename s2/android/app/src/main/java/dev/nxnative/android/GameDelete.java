@@ -64,6 +64,7 @@ final class GameDelete {
                 return;
             }
             Game.remove(a, x -> x.gameDir.equals(g.gameDir));   // 3DECKER-NX: the copy it had replaced comes back
+            FinishedJobs.removed(a, g.gameDir);   // its finished job too: its card came back at the next start
         }
         Covers.delete(g.orderId());   // the player's own cover picture goes with the game
         PickedNup.forget(a, new File(g.gameDir));   // a .nup used where it is: its read permission goes back (another entry of it keeps it)

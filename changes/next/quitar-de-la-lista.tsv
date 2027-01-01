@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Un juego que quitas de la lista ya no deja su tarjeta de preparación: volvía a salir con «100%» al abrir la app de nuevo. Solo se quita de la lista: el juego preparado, tus partidas y el archivo del juego siguen ahí, y si lo agregas otra vez no se prepara desde cero. No lo hemos probado en un teléfono.
+pt	Um jogo que você tira da lista não deixa mais o cartão de preparação: ele voltava a aparecer com “100%” ao abrir o app de novo. Só sai da lista: o jogo preparado, seus saves e o arquivo do jogo continuam lá, e se você o adicionar de novo ele não é preparado do zero. Ainda não testamos em um celular.
+en	A game you remove from the list no longer leaves its preparation card behind: it came back with “100%” the next time the app opened. Only the list entry goes: the prepared game, your saves and the game file stay, and adding it again does not prepare it from zero. Not tested on a phone yet.
+source	test_android_finished_jobs.py

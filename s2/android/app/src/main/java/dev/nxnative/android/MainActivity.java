@@ -3041,6 +3041,7 @@ public final class MainActivity extends Activity {
                 Tx.s(R.string.common_remove), () -> {
                     if (!NxPlayback.forget(this, g)) { error(Tx.s(R.string.nx_only_unavailable)); return; }
                     Game.remove(this, x -> x.gameDir.equals(g.gameDir));   // 3DECKER-NX: the copy it had replaced comes back
+                    FinishedJobs.removed(this, g.gameDir);   // its finished job too: its card came back at the next start
                     PickedNup.forget(this, new File(g.gameDir));   // a .nup used where it is: its read permission goes back (another entry of it keeps it)
                     refresh();
                 });
@@ -3051,6 +3052,7 @@ public final class MainActivity extends Activity {
         java.util.function.BooleanSupplier drop = () -> {
             if (!NxPlayback.forget(this, g)) { error(Tx.s(R.string.nx_only_unavailable)); return false; }
             Game.remove(this, x -> x.gameDir.equals(g.gameDir));   // 3DECKER-NX: the copy it had replaced comes back
+            FinishedJobs.removed(this, g.gameDir);   // its finished job too: its card came back at the next start
             refresh();
             return true;
         };
