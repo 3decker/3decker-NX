@@ -1406,7 +1406,11 @@ public final class BuildService extends Service {
         File root = companionRoot(pack, dumpWork(r, pack));
         log("companion " + r.companionPackage + " for " + r.titleId + " into " + root);
         progress("companion", percent.at(BuildPercent.COMPANION, 0, SystemClock.elapsedRealtime()), "Looking up the dual-screen companion");
-        Companions.Item item = Companions.find(Companions.fetch(), r.titleId, root, r.companionPackage);
+        java.util.List<Companions.Item> catalog = Companions.fetch();
+        // 3DECKER-NX: an earlier app may have left one companion in the other's folder: each goes to its own first, or the wrong one would count as in use and be
+        // put over it. No Context, as for the install below: the game being built is not the one playing
+        dev.peanuts.Installer.settle(root, r.titleId, dev.peanuts.CompanionLines.names(dev.peanuts.CompanionLines.ofTitle(catalog, r.titleId)), null);
+        Companions.Item item = Companions.find(catalog, r.titleId, root, r.companionPackage);
         if (item == null) throw new BuildListener.Failure("No dual-screen companion is available for " + name + " now. The game is ready to play without one.", BuildListener.OTHER);
         String have = Companions.installedVersion(root, item.packageName);
         if (have != null && Companions.compareVersions(have, item.version) >= 0) { log("companion: " + Companions.label(item.packageName, have) + " installed already"); progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), name + "'s dual-screen companion is installed already, version " + have); return; }

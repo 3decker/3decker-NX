@@ -235,6 +235,14 @@ public final class CompanionLinesJvmTest {
         folder(new File(root, ".peanuts-versions/" + MAIN + "/1.0.0-sickops.2"), "Tears of the Kingdom Purah Pad", "1.0.0-sickops.2", 500);
         eq(PAD, Installer.settle(root, ZELDA, LINES, null));
         eq("[" + PAD + "] [1.0.1] [1.0.0-sickops.3, 1.0.0-sickops.2]", state(root));
+        // Prepare over that folder (BuildService.stepCompanion: settle, then find): the Purah Pad stays the one to update, the usual one is not put over it
+        root = new File(d, "prepare");
+        folder(new File(root, MAIN), "Tears of the Kingdom Purah Pad", "1.0.0-sickops.3", 2000);
+        List<dev.peanuts.build.Companions.Item> all = dev.peanuts.build.Companions.fetch();
+        eq(MAIN, dev.peanuts.build.Companions.find(all, ZELDA, root, MAIN).packageName);   // what the lookup alone says
+        Installer.settle(root, ZELDA, CompanionLines.names(CompanionLines.ofTitle(all, ZELDA)), null);
+        eq(PAD, dev.peanuts.build.Companions.find(all, ZELDA, root, MAIN).packageName);
+        eq("[" + PAD + "] [] [1.0.0-sickops.3]", state(root));
         // both in place at once: the last installed stays
         root = new File(d, "b");
         folder(new File(root, MAIN), "Tears of the Kingdom companion", "1.0.1", 1000);
