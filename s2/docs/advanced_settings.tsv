@@ -883,6 +883,7 @@ DM_VK_IMG_SPARE_MB	developer	Memory			text			both
 DM_VK_IMG_SPARE_S	developer	Memory			text			both							
 DM_VK_IMG_SPARE_SMALL_MB	developer	Memory			text			both							
 DM_VK_IMG_SPARE_SMALL_S	developer	Memory			text			both							
+DM_VK_IMG_SPARSE_KEEP	developer	Memory			text			both							
 DM_VK_IMG_SPV	internal	Diagnostics			text			both						test harness	
 DM_VK_IMG_SUPERSEDE	developer	Memory			text			both							
 DM_VK_IMG_UPDATE_MS	developer	Memory			text			both							

@@ -109,6 +109,11 @@ static inline uint64_t vktl_keep_frames(const vktl_in *in, const vktl_cfg *c, in
 static inline int vktl_skip_keep(uint64_t keep_frames, uint64_t cur_frame, uint64_t last_frame) {
     return keep_frames && last_frame && cur_frame >= last_frame && cur_frame - last_frame <= keep_frames;
 }
+// 3DECKER-NX: a sparse residency image (vka_sparse.c) counts 0 bytes in the cache, as its tiles come from blocks of their own. Letting one go takes the cache no nearer its limit and
+// costs its whole content again: the ordinary prune keeps it this many unused frames (DM_VK_IMG_SPARSE_KEEP, default 0: none), unless memory is short. After TheRealBeaw 5621fb3
+static inline int vktl_sparse_keep(int frames, int sparse, int is_short, uint64_t cur_frame, uint64_t last_frame) {
+    return frames > 0 && sparse && !is_short && vktl_skip_keep((uint64_t)frames, cur_frame, last_frame);
+}
 static inline int vktl_saver_keep_frames(int frames) { return frames > VKTL_WS_FRAMES ? frames : VKTL_WS_FRAMES + 1; }
 enum { VKTL_GONE_BITS = 12, VKTL_GONE_N = 1 << VKTL_GONE_BITS, VKTL_SHIELD_WINDOW = 1800 };   // (the gone table and window: "Images the saver evicted" below)
 // The shared prune checks fences, references and pool slots separately.

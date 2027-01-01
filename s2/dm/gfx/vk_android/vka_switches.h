@@ -330,6 +330,7 @@
     X(DM_VK_IMG_RETYPE,          1, live, tex, "", 0, "0: a compute shader's float storage images bound to integer textures (an R32_UINT view of an RGB9E5 target)...") \
     X(DM_VK_IMG_SAMP_MEMO,       0, restart, tex, "", 0, "Reuse combined sampled image and sampler descriptors during recording.") \
     X(DM_VK_IMG_SPV,             VKS_AT_USE, env, host, "", 0, "(read outside vk_android) =<file>:<binding>[,…]: SPIR-V modules and the set 0 binding of a float storage image in each that...") \
+    X(DM_VK_IMG_SPARSE_KEEP,     0, live, mem, "", 0, "=<frames>: a sparse residency image unused for no longer than this is not evicted by the ordinary prune of the texture cache, where it counts 0 bytes, unless memory is short; 0: evicted as any other") \
     X(DM_VK_IMG_SUPERSEDE,      -1, live, tex, "", 0, "1 (default with RAM saver): a GPU-written image goes once the GPU drew over its storage after its last use. -1, without RAM saver: only one unused for 1800 frames, while less than a quarter of RAM is available. 0: kept") \
     X(DM_VK_IMG_UPDATE_MS,       0, live, tex, "", 0, "=<ms>: the texture cache limit is measured again once that much time went by, not only every 60 frames") \
     X(DM_VK_IMG_UPGRADE,         1, live, tex, "", 0, "0: a texture bound as a shader image without NVN's IMAGE flag is no longer remade with storage use, and an...") \

@@ -2121,8 +2121,9 @@ int main(void) {
 #include "vka_lowram.h"
 typedef struct {
     uint64_t last_frame, bytes, pool_frame, last_fence;
-    int holds, nkids, is_video, gpu_owned, refs, saver_recurs;
+    int holds, nkids, is_video, gpu_owned, refs, saver_recurs, gone;
     struct { void *blk; int z; } m;
+    void *rs;
 } vka_img;
 static vka_img images[96], *g_live[96];
 static int g_nlive = 10, scans, fail_alloc;
@@ -2131,11 +2132,12 @@ static int g_nlive = 10, scans, fail_alloc;
 static uint64_t frame, g_prune_dry, g_img_bytes, g_img_keep, g_img_base_lim, g_img_ws;
 static struct { uint64_t keep, cap, dry_bytes, dry_frame, keep_frames, made; } g_img_saver;
 static uint64_t g_img_made_b, pass_target;
+static int sparse_frames;
 static int keep, diag, level = 2, pressed = 1, g_img_tight, g_psi_shrink, pinned, psi = 1, trim;
 static struct { unsigned kept; } g_sd;
 static uint64_t g_ram_avail, g_ram_total = 15255 * VKTL_MIB, g_load_end_ns;
 static vktl_load g_img_load;
-#define VKA_ENV(key, def) (!strcmp(key, "DM_VK_RAM_SAVER_ROOM_KEEP") && keep >= 0 ? keep : !strcmp(key, "DM_VK_RAM_SAVER_DIAG") && diag >= 0 ? diag : (def))
+#define VKA_ENV(key, def) (!strcmp(key, "DM_VK_IMG_SPARSE_KEEP") ? sparse_frames : !strcmp(key, "DM_VK_RAM_SAVER_ROOM_KEEP") && keep >= 0 ? keep : !strcmp(key, "DM_VK_RAM_SAVER_DIAG") && diag >= 0 ? diag : (def))
 #define vka_imem_slack() 0
 #define vka_imem_spare_bytes() 0
 #define vka_imem_zbytes() 0
@@ -2165,7 +2167,7 @@ static vktl_load g_img_load;
         code += TEX[loop:TEX.index("        uint64_t before = g_img_bytes", loop)]
         code += r"""
         g_img_bytes -= bytes;
-        c[k].im->bytes = 0;
+        c[k].im->bytes = 0; c[k].im->gone = 1;
         total_bytes = g_img_bytes;
     }
     pass_target = target;
@@ -2261,8 +2263,19 @@ static void shared_room(void) {
         assert(g_sd.kept == 200);   // the diagnostic stayed off
     }
 }
+// A sparse residency image counts nothing in the cache: the oldest of all, it went first and took the cache no nearer its limit (DM_VK_IMG_SPARSE_KEEP)
+static void sparse_image(void) {
+    for (int test = 0; test < 4; test++) {   // off; kept; unused for longer; memory short
+        sparse_frames = test ? test == 2 ? 300 : 1800 : 0; pressed = test == 3; level = 0;
+        g_img_bytes = 900 * MB; g_img_ws = g_img_keep = 600 * MB; g_img_base_lim = 890 * MB; g_nlive = 3;
+        for (int i = 0; i < 3; i++) { g_live[i] = &images[i]; images[i] = (vka_img){.last_frame = 600 + i, .bytes = i ? 100 * MB : 0, .rs = i ? NULL : images}; }
+        prune(1000 + test, 0);
+        assert(images[0].gone == (test != 1) && images[1].gone && !images[0].bytes);
+    }
+}
 int main(int argc, char **argv) {
     if (argc > 1 && !strcmp(argv[1], "shared")) { shared_room(); return 0; }
+    if (argc > 1 && !strcmp(argv[1], "sparse")) { sparse_image(); return 0; }
     if (argc > 1 && !strcmp(argv[1], "start")) {
         // A miss before the first present must not cause a room pass at the next prepare.
         g_img_base_lim = 900 * MB; g_img_bytes = 800 * MB; g_nlive = 0;
@@ -2331,7 +2344,7 @@ int main(int argc, char **argv) {
     return 0;
 }
 """
-        run_fixture(code, args=((), ("dry",), ("oom",), ("start",), ("shared",), ("trim",)))
+        run_fixture(code, args=((), ("dry",), ("oom",), ("start",), ("shared",), ("trim",), ("sparse",)))
 
     def test_saver_returns(self):
         # A slot collision loses a note. Reuse of the same address and shape

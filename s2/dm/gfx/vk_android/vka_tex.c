@@ -4790,6 +4790,7 @@ static void vka_tex_prune_locked(uint64_t request) {   // bytes about to be made
         room_frames = vklr_keep_frames(cfg.saver, 0, g_img_saver.keep_frames);
         memset(hot, 0, sizeof hot);
     }
+    int sparse_keep = VKA_ENV("DM_VK_IMG_SPARSE_KEEP", 0), is_short = pressed || g_img_tight || g_psi_shrink || trim;
     for (int i = 0; i < g_nlive; i++) {
         vka_img *im = g_live[i];
         if (room_frames && im->m.blk && !im->m.z && vktl_keep_ws(cur_frame, im->last_frame)) hot[vklr_block_slot(im->m.blk)] = im->m.blk;
@@ -4798,7 +4799,8 @@ static void vka_tex_prune_locked(uint64_t request) {   // bytes about to be made
         // Only unreferenced, parked images can use the exception. Keep the saver's age and recurrence guards and the GPU fence and grace below.
         int once = once_pf && !im->refs && im->gpu_owned && !im->holds && !im->is_video && im->last_fence <= done_fence &&
                    !vktl_skip_keep(g_img_saver.keep_frames, cur_frame, im->last_frame) && !img_pool_dead(im) && park_once_stale(im, cur_frame, once_pf);
-        int base = !once && base_due && !vktl_skip_ws(&cfg, pinned, cur_frame, im->last_frame) && !vktl_skip_keep(g_img_keep_fr, cur_frame, im->last_frame);
+        int base = !once && base_due && !vktl_skip_ws(&cfg, pinned, cur_frame, im->last_frame) && !vktl_skip_keep(g_img_keep_fr, cur_frame, im->last_frame) &&
+                   !vktl_sparse_keep(sparse_keep, im->rs != NULL, is_short, cur_frame, im->last_frame);
         // Apart from these keeps only uploadable images can go to meet the process budget. The ordinary prune keeps its own eligibility and target.
         int saver = saver_due && vktl_saver_candidate((uint64_t)g_img_saver.keep_frames, cur_frame, im->last_frame, im->bytes, im->holds, im->gpu_owned && !once, im->is_video, im->saver_recurs);
         int room = room_due && vktl_saver_candidate(room_win, cur_frame, im->last_frame, im->bytes, im->holds, im->gpu_owned, im->is_video, im->saver_recurs);
@@ -4852,6 +4854,8 @@ static void vka_tex_prune_locked(uint64_t request) {   // bytes about to be made
         else if (c[k].gpu) gpu_gone(c[k].im, cur_frame, g_psi_shrink ? GPU_GATE : GPU_LOAD);
         if (!rd) rd = prune_ids_gather(c, nc) ? 1 : -1;
         if (rd > 0) { while (rd_at < g_nrdp && g_rdp[rd_at].k < (uint32_t)k) rd_at++; for (; rd_at < g_nrdp && g_rdp[rd_at].k == (uint32_t)k; rd_at++) redirty_id((int)g_rdp[rd_at].id); }
+        if (c[k].im->rs) { static int n; if (n++ < 24) VLOG("image cache: frame %llu let sparse texture serial %llu %ux%u layers %u go after %llu frames unused: it counted nothing in the cache (DM_VK_IMG_SPARSE_KEEP keeps it)",
+            (unsigned long long)cur_frame, (unsigned long long)c[k].im->serial, c[k].im->d.width, c[k].im->d.height, c[k].im->layers, (unsigned long long)(cur_frame - c[k].last)); }
         if (!base_ok) {   // (the saver alone took it)
             uint64_t key = vktl_gone_key(c[k].im->mem, c[k].im->d.width, c[k].im->d.height, c[k].im->d.format);
             vktl_gone_note(g_saver_gone, key, cur_frame);
