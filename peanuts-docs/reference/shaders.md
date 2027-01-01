@@ -2388,6 +2388,18 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Found on:** [Hogwarts Legacy](../../dm/games/0100F7E00C70E000/README.md) 1.0.5, 2 of 65,047 shaders (GitHub issue #1818).
 - **Also (3decker-NX 2.0.4):** the same loop for shaders that are not in the game files at all (`job.json` `shaders_missing`: "29 of its 739 shaders are missing"; Try anyway goes on without them). Each build said "29 required static shaders are absent" and asked for the next one. The note gets an `absent` row from that count, and the check allows both counts together (`PackNote.leftOut`). Seen in the build logs of A.O.T. 2: Final Battle (3decker-NX-reports #3657) and LEGO City Undercover (#3859: 331 of 24,393); LEGO Star Wars: The Skywalker Saga has the same symptom (#3798), and its runs lack shaders of the map (`f09e2f1235f909b1`, `9a6b21facc9b346d`), but no build log of it says so yet.
 
+### Prepare again leaves out shaders that a newer app can make (Android)
+
+- **Symptom:** a game still looks wrong after the app update that fixes its shaders: World War Z white or grey on 2.1.3 with a pack made by 2.0.1 or 2.0.3 (3decker-NX-reports #7414, #7444). Storage › Prepare again says "Its build fits these game files: nothing needs building", and the cover offers nothing.
+- **Cause:** the library's version is what says that a pack is out of date, and a fix that only adds shaders which were refused before does not move it, so that no other game translates its library again. The pack's `failed` row then counts as "left out, and a build leaves them out again" (`PackNote.leftOut`), which is true only for the app that failed them. World War Z also ships no shader tables, and `Prepare.needsShaderRepair` has nothing to compare such a pack with. The run-time shaders of A.O.T. 2: Final Battle (7, in its map since 2.1.3) are not counted by that check at all.
+- **Fix:** the pack's note gets a `shaders` row: the app version that ran its last shaders step (`PackNote.shadersBy`, from `PackService`).
+  - For every game, in a build the player starts: a pack with a `failed` row from another app version has its shaders made again, once for each version (`Prepare.failedElsewhere`). No cover changes for it.
+  - For a game whose profile has `remake_before <version>` in `game.tsv`: a pack whose shaders are of an older app counts as left behind by an app update (`Prepare.remakeDue`), so the cover and Build all offer the update. The game stays playable as it is. Without the `shaders` row, `pack.tsv`'s `made_by` says the version; a pack whose code a newer app updated counts too while it lacks shaders.
+- **Cost:** the library is another translator's, so the whole library may be translated again, not only what was missing.
+- **Not covered:** a pack made by other tools than the app is not judged.
+- **Check:** `peanuts/tests/test_reimport.py` (`test_shaders_an_older_app_could_not_make_are_tried_once_more`, `test_a_profile_offers_packs_from_before_a_version`, `test_remake_before_reaches_every_way_to_a_build`). Not run on a phone.
+- **Found on:** [World War Z](../../dm/games/010099F013898000/README.md) and [A.O.T. 2: Final Battle](../../dm/games/0100F6C00641C000/README.md), the two profiles with the row.
+
 ### An older library of another ABI plays while the update runs (Android)
 
 - **Symptom:** (Android) after an APK whose `DMSH_VK_ABI` moved, a pack that holds only an older library of the game (`shaders/v-d64f157175fd/` and older) cannot be played until the shader update has finished: the card waits for the update instead of "Ready · updating shaders", and a run logs `[RED] no shader library at … and none of another version with this host's ABI 228b73bd10f6: nothing is drawn`.

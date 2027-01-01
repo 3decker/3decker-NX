@@ -5378,6 +5378,26 @@
    "area": "app"
   },
   {
+   "id": "2.1.4-preparar-de-nuevo-juegos",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010099F013898000",
+    "0100F6C00641C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si preparaste el juego con una versión anterior a la 2.1.3, la portada te ofrece ahora actualizarlo para que reciba los gráficos que faltaban. Antes nada lo avisaba, y «Preparar de nuevo» decía que no hacía falta nada. Puedes seguir jugando sin hacerlo. Aún no lo hemos probado en un teléfono.",
+    "pt": "Se você preparou o jogo com uma versão anterior à 2.1.3, a capa agora oferece atualizá-lo para receber os gráficos que faltavam. Antes nada avisava, e «Preparar de novo» dizia que não era preciso fazer nada. Você pode continuar jogando sem isso. Ainda não testamos em um celular.",
+    "en": "If you prepared the game with a version older than 2.1.3, its cover now offers to update it, so that it gets the graphics that were missing. Nothing said so before, and «Prepare again» answered that nothing was needed. You can go on playing without it. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.4-pools-de-sombreadores-esperan",
    "version": "2.1.4",
    "date": "-",

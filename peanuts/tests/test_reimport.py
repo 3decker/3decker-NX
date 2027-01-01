@@ -16,7 +16,7 @@ import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 REPO = Path(__file__).resolve().parents[2]
 JAVA = REPO / 'android/app/src'
 BUILD = JAVA / 'main/java/dev/peanuts/build'
-SRC = [BUILD / n for n in ('AutoRelax.java', 'PackNote.java', 'Reimport.java', 'FileChoice.java')]
+SRC = [BUILD / n for n in ('AutoRelax.java', 'PackNote.java', 'Reimport.java', 'FileChoice.java')] + [BUILD.parent / 'CompanionFile.java']   # 3DECKER-NX: CompanionFile: compareVersions
 
 RUNNER = r'''package dev.peanuts.build;
 import java.io.File;
@@ -48,6 +48,9 @@ public final class ReimportTest {
                         long[] f = PackNote.failed(d); System.out.println(f == null ? "none" : f[0] + " of " + f[1]); break;
                     }
                     case "absent": PackNote.absent(d, Long.parseLong(a[3]), Long.parseLong(a[4])); break;
+                    case "shadersby": PackNote.shadersBy(d, a[3]); break;   // 3DECKER-NX
+                    case "elsewhere": System.out.println(PackNote.failedElsewhere(d, a[3])); break;
+                    case "before": System.out.println(PackNote.shadersBefore(d, a[3], a[4], a[5].equals("1"))); break;
                     case "leftout": System.out.println(PackNote.leftOut(d)); break;
                     default: throw new IllegalArgumentException(a[2]);
                 }
@@ -105,6 +108,36 @@ class Logic(unittest.TestCase):
                            capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.rstrip('\n')
+
+    # ---- shaders an older app left out ----
+
+    def test_shaders_an_older_app_could_not_make_are_tried_once_more(self):
+        """3DECKER-NX: World War Z (#7414, #7444): "Prepare again" answered that nothing needed building while the pack noted 40 shaders this app can make"""
+        with tempfile.TemporaryDirectory() as t:
+            d = str(Path(t))
+            def note(*a): return self.java('note', d, *a).strip()
+            self.assertEqual(note('elsewhere', '2.1.4'), 'false', 'a pack that lacks nothing')
+            note('failed', '40', '44040')
+            self.assertEqual(note('elsewhere', '2.1.4'), 'true', 'a pack from before the row')
+            note('shadersby', '2.1.4')
+            self.assertEqual(note('elsewhere', '2.1.4'), 'false', 'this app failed the same ones: not again (#1818)')
+            self.assertEqual(note('elsewhere', '2.1.5'), 'true', 'the next version tries once')
+
+    def test_a_profile_offers_packs_from_before_a_version(self):
+        """3DECKER-NX: game.tsv remake_before"""
+        with tempfile.TemporaryDirectory() as t:
+            d = str(Path(t))
+            def before(since, made, lacks=0): return self.java('note', d, 'before', since, made, str(lacks)).strip() == 'true'
+            self.assertFalse(before('', 'app 2.0.3', 1), 'a game without the row is never marked')
+            self.assertTrue(before('2.1.3', 'app 2.0.3'))
+            self.assertFalse(before('2.1.3', 'app 2.1.3'), 'made by the version with the fix')
+            self.assertFalse(before('2.1.3', 'app 2.1.10'), 'versions are numbers')
+            self.assertTrue(before('2.1.3', 'app 2.1.3', 1), 'its code updated by 2.1.3, its shaders not')
+            self.assertFalse(before('2.1.3', '', 1), 'a pack of other tools')
+            self.java('note', d, 'shadersby', '2.1.4')
+            self.assertFalse(before('2.1.3', 'app 2.1.4', 1), 'once: what this app still cannot make is not asked for again')
+            self.java('note', d, 'shadersby', '2.0.3')
+            self.assertTrue(before('2.1.3', 'app 2.1.4'), 'the code is newer, the shaders are not')
 
     # ---- which failure is tried anyway for the player ----
 
@@ -368,6 +401,23 @@ class Wiring(unittest.TestCase):
         kept, rebuild = repair.index('if (missing > 0 && missing <= left) {'), repair.index('": rebuilding shaders");')
         self.assertLess(repair.index('long left = PackNote.leftOut(pack);'), kept)
         self.assertLess(kept, rebuild, 'the shaders the last build could not make are not asked for again (#1818)')
+
+    def test_remake_before_reaches_every_way_to_a_build(self):
+        gradle = (REPO / 'android/app/build.gradle').read_text(encoding='utf-8')
+        self.assertIn('openNotesOf(g), remakeBeforeOf(g)].join', gradle)
+        self.assertIn('p.remakeBefore = c.length > 59 ? c[59] : "";', (JAVA / 'main/java/dev/nxnative/android/Profile.java').read_text(encoding='utf-8'))
+        src = (BUILD / 'Prepare.java').read_text(encoding='utf-8')
+        cur = src[src.index('private boolean current('):src.index('private void startProgramDue(')]
+        self.assertIn('!remakeDue(c, packDir, id)', cur, "the cover's update and Build all")
+        self.assertNotIn('failedElsewhere', cur, 'a game without the row is not offered a build for it')
+        self.assertIn('|| remakeDue(c, packDir, id);', src)
+        self.assertIn('if (!code && !sh) sh = addonsUnread(c, packDir, id) || failedElsewhere(packDir);', src)
+        self.assertIn('&& !failedElsewhere(Upstream.jobPack(existing))', src, 'no "Already built" for it')
+        panel = (JAVA / 'ondevice/java/dev/nxnative/android/Ondevice.java').read_text(encoding='utf-8')
+        self.assertIn('again && dev.peanuts.build.BuildPipeline.failedElsewhere(pd)', panel, 'Storage, Prepare again')
+        self.assertIn('PackNote.shadersBy(j.pack(), BuildConfig.VERSION_NAME)', (JAVA / 'ondevice/java/dev/nxnative/android/PackService.java').read_text(encoding='utf-8'))
+        rows = {p.parent.name: l.split('\t')[1] for p in (REPO / 'dm/games').glob('*/game.tsv') for l in p.read_text(encoding='utf-8').splitlines() if l.startswith('remake_before\t')}
+        self.assertEqual(rows, {'010099F013898000': '2.1.3', '0100F6C00641C000': '2.1.3'}, 'the games it marks')
 
     def test_the_old_file_is_replaced_only_by_a_complete_one(self):
         src = (BUILD / 'BuildService.java').read_text(encoding='utf-8')

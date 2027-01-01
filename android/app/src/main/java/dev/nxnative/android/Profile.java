@@ -64,6 +64,7 @@ public final class Profile {
     boolean code;   // PEANUTS: the profile has a patches.py (build.gradle codeOf): such a game comes only with an APK (Kits.overlay refuses a kit row that would add it)
     boolean kitAdded;   // PEANUTS: a game of the build kit index that the APK's own table (BuildConfig.NX_PROFILES) lacks (Kits.overlay, all)
     public String onlinePlay = "";   // game.tsv online_play (build.gradle onlinePlayOf): "tested ...", another word (offered, not tested yet) or "" (no online play); read by dev.peanuts.online.Nextendo
+    public String remakeBefore = "";   // 3DECKER-NX: game.tsv remake_before: the app version whose Prepare first makes this game's shaders right (dev.peanuts.build.Prepare.remakeDue)
     boolean androidUntested;   // 3DECKER-NX: build.gradle androidUntestedOf, column 57: the game's note says it was never run on Android
     String openNotes = "";   // 3DECKER-NX: build.gradle openNotesOf, column 58: the note's first open points, ';' between them
     public String localPlay = "";   // PEANUTS: game.tsv local_play (build.gradle localPlayOf): "0", "tested <hints>" or "<hints>", "" without the row; read by dev.peanuts.local.LdnGames
@@ -576,6 +577,7 @@ public final class Profile {
             p.onlinePlay = c.length > 56 ? c[56] : "";   // online_play (Nextendo)
             p.androidUntested = c.length > 57 && c[57].equals("1");   // 3DECKER-NX: the note says it was never run on Android (GameAbout)
             p.openNotes = c.length > 58 ? c[58] : "";   // 3DECKER-NX: the note's "## Open" points (GameAbout)
+            p.remakeBefore = c.length > 59 ? c[59] : "";   // 3DECKER-NX: remake_before
             out.add(p);
         }
         return Collections.unmodifiableList(out);

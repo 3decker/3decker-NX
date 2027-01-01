@@ -220,7 +220,7 @@ final class Prepare {
             }
             if (same && (s.equals("running") || s.equals("paused") || s.equals("failed") || s.equals("pending"))) job = existing;   // resumed where it stopped
             else if (same && s.equals("done") && Upstream.jobPack(existing).isDirectory() && Upstream.packRead(Upstream.jobPack(existing)) != null
-                    && current(Upstream.jobPack(existing), dumpR, id) && !noOrig(Upstream.jobPack(existing)) && !addonsUnread(c, Upstream.jobPack(existing), id)
+                    && current(Upstream.jobPack(existing), dumpR, id) && !noOrig(Upstream.jobPack(existing)) && !addonsUnread(c, Upstream.jobPack(existing), id) && !failedElsewhere(Upstream.jobPack(existing))
                     && without.containsAll(Upstream.addonsBeside(Upstream.packRead(Upstream.jobPack(existing)), dumpR))) {   // (a pack an app update left behind is redone below: step 3; so is one without main.orig.bin)
                 // already prepared by an earlier run: the game only needs listing
                 p.on(percent.prepared(SystemClock.elapsedRealtime()), "Already built");
@@ -260,8 +260,8 @@ final class Prepare {
                 // the new kit, and the step keeps what did not change (rewrite_reuse, shader_reuse); a kit that changes neither is only kept with the pack
                 String fix = Kits.fix(c, id, packDir);
                 boolean kitFix = Kits.asks(fix), kitCode = Kits.FIX_BUILD.equals(fix) || Kits.FIX_CODE.equals(fix), kitShaders = Kits.FIX_BUILD.equals(fix) || Kits.FIX_SHADERS.equals(fix);
-                boolean code = blocking != null || noOrig(packDir) || Boolean.FALSE.equals(Upstream.packCode(c, pack, dumpR)) || kitCode, sh = shaders != null || stale || needsShaderRepair(packDir, id) || kitShaders;
-                if (!code && !sh) sh = addonsUnread(c, packDir, id);   // 3DECKER-NX: not beside a code update: its cover said how short it is (BuildEstimate)
+                boolean code = blocking != null || noOrig(packDir) || Boolean.FALSE.equals(Upstream.packCode(c, pack, dumpR)) || kitCode, sh = shaders != null || stale || needsShaderRepair(packDir, id) || kitShaders || remakeDue(c, packDir, id);   // 3DECKER-NX: remakeDue
+                if (!code && !sh) sh = addonsUnread(c, packDir, id) || failedElsewhere(packDir);   // 3DECKER-NX: not beside a code update: its cover said how short it is (BuildEstimate)
                 if (program == 0 && Upstream.packMoves(pack, dumpR, version)) code = sh = true;   // 3DECKER-NX: to an update beside the game, or back from it: another version, made whole
                 if (program == 0 && !without.containsAll(Upstream.addonsBeside(pack, dumpR))) sh = true;   // 3DECKER-NX: a DLC beside the game goes in, with its shaders
                 job = Upstream.jobAdopt(r, packDir, code, sh);
@@ -512,10 +512,27 @@ final class Prepare {
         } catch (IOException | RuntimeException e) { return false; }   // no kit or pack to read: the build's own checks say it
     }
 
+    /** 3DECKER-NX: PackNote.failedElsewhere for this app. As addonsUnread: only for a build the player starts, never a reason to offer one */
+    static boolean failedElsewhere(File packDir) { return PackNote.failedElsewhere(packDir, dev.nxnative.android.BuildConfig.VERSION_NAME); }
+
+    /**
+     * 3DECKER-NX: whether the profile says that packs made before some app version need their shaders made again (game.tsv remake_before) and this pack is one. The
+     * library's version cannot say it: World War Z's 40 shaders were refused before 2.1.3, so the version stayed and its packs went on fitting; A.O.T. 2's 7 come from
+     * a start of the game its older Build never made. Such a pack still plays: the cover and Build all offer the update, as for one an app update left behind
+     */
+    public static boolean remakeDue(Context c, File packDir, String id) {
+        try {
+            dev.nxnative.android.Profile p = dev.nxnative.android.Profile.of(id);
+            if (p == null || p.remakeBefore.isEmpty() || ModdedBuild.isVariantPack(packDir)) return false;
+            Object pack = Upstream.packRead(packDir);
+            return pack != null && PackNote.shadersBefore(packDir, p.remakeBefore, Upstream.packMadeBy(pack), PackNote.failed(packDir) != null || RuntimeShaders.missingInPack(c, id, packDir) > 0);
+        } catch (IOException | RuntimeException e) { return false; }   // no pack or kit to read: the build's own checks say it
+    }
+
     private boolean current(File packDir, File dump, String id) throws IOException {
         try {
             Object pack = Upstream.packRead(packDir);
-            return pack != null && Upstream.packRemake(c, pack, dump) == null && !Boolean.FALSE.equals(Upstream.packCode(c, pack, dump)) && Upstream.packShaders(packDir, id) == null && !needsShaderRepair(packDir, id)
+            return pack != null && Upstream.packRemake(c, pack, dump) == null && !Boolean.FALSE.equals(Upstream.packCode(c, pack, dump)) && Upstream.packShaders(packDir, id) == null && !needsShaderRepair(packDir, id) && !remakeDue(c, packDir, id)
                     && !GenericProfile.madeForAnotherApp(c, id, packDir)
                     && !Kits.asks(Kits.fix(c, id, packDir));   // a newer build kit that changes a step: not current
         } catch (RuntimeException e) { return true; }   // cannot judge: as before

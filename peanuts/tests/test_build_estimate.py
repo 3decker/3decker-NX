@@ -24,6 +24,8 @@ STUBS = {
                                        ' static int deltaShaders(File d, String id) { return -1; } static File libraryOf(File d) { return null; }'
                                        ' String[] modules = {}; static Pack read(File d) throws java.io.IOException { return new Pack(); } }'),
     'dev/nxnative/android/PackCheck.java': ('package dev.nxnative.android; final class PackCheck { static Boolean code(android.content.Context c, Pack p, java.io.File game) { return null; } }'),
+    'dev/peanuts/build/BuildPipeline.java': ('package dev.peanuts.build; public final class BuildPipeline { public static boolean remakeDue(android.content.Context c, java.io.File d, String id) { return false; }'
+                                             ' public static int shadersIn(java.io.File d) { return 0; } }'),   # 3DECKER-NX
     'dev/peanuts/build/BuildLogShare.java': 'package dev.peanuts.build; public final class BuildLogShare { public static java.io.File dir(android.content.Context c) { return new java.io.File("."); } }',
 }
 
