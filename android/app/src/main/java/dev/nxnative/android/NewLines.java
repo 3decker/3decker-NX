@@ -734,6 +734,7 @@ final class NewLines {
         "FristOneRR's PanVK driver can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.",
         "GPU check before a Prepare did not start:",
         "GPU check before a Prepare:",
+        "In this game it may close during fights. If it does, choose the game's own rate.",
         "KIDS read-ahead: room for texture uploads is left in the heap (%s MiB, a third of it at most)",
         "KTGL read-ahead leaves room for texture uploads",
         "KTGL texture upload buffer: asked for again every 1 ms, %s times at most",
