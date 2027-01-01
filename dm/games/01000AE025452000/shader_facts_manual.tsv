@@ -1,0 +1,7 @@
+# Hand-written translation facts for Winning Post 10 2026 (01000AE025452000)
+# Merged over generated shader_facts.tsv by shader_split.py
+931abafd2f30d13c	{"tex":{"0":"buffer","1":"buffer"}}
+f8da6e98553e6b61	{"tex":{"0":"buffer","1":"buffer","2":"buffer","3":"buffer"}}
+a8b0d325562a5fd0	{"tex":{"0":"buffer"}}
+51eb1d8a72c2d7ae	{"tex":{"17":"buffer","18":"buffer"}}
+3876c49457113d09	{"tex":{"16":"buffer","17":"buffer","18":"buffer","19":"buffer","20":"buffer","21":"buffer"}}

@@ -32,7 +32,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1099 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 18 higher than this table's, because 18 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1102 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 18 higher than this table's, because 18 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -460,6 +460,7 @@ This table has the 1099 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | JoJo's Bizarre Adventure: All-Star Battle R | `010017A0128C4000` | 2.3.3 | No |  |
 | JUMP FORCE - Deluxe Edition | `0100183010F12000` | 1.08 | No |  |
 | K-Pop Rising - Dream to Shine | `0100C9302832C000` | 1.0.6962 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
+| KAMEN RIDER CLIMAX SCRAMBLE | `0100BDC00A664000` | 1.2.0 | No |  |
 | Kao the Kangaroo | `0100956016464000` | 1.3, 1.5 | No |  |
 | Katamari Damacy REROLL | `0100D7000C2C6000` | 1.2 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | Katana ZERO | `010029600D56A000` | 1.0.5 | No |  |
@@ -923,6 +924,7 @@ This table has the 1099 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | SUPER BOMBERMAN R 2 | `0100B87017D94000` | 1.3.1, 1.3.2 | No |  |
 | Super Mario 3D All-Stars | `010049900F546000` | 1.1.4 | No |  |
 | Super Mario 3D World + Bowser's Fury | `010028600EBDA000` | 1.1.0, 1.2.2 | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
+| Super Mario Bros. 35 | `0100277011F1A000` | 1.0.2 | No |  |
 | Super Mario Bros. Wonder | `010015100B514000` | 1.2.0, 1.2.1 | Yes |  |
 | Super Mario Galaxy | `010099C022B96000` | 1.3.1 | No |  |
 | Super Mario Galaxy 2 | `0100FD8022DAA000` | 1.4.0 | No |  |
@@ -1103,6 +1105,7 @@ This table has the 1099 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Wife Quest | `010082D014B98000` | 1.0.2 | No |  |
 | Windswept | `0100B3202490A000` | 1.0.2 | No |  |
 | Wingspan | `0100E05011350000` | 1.7.723 | No |  |
+| Winning Post 10 2026 | `01000AE025452000` | 1.0.4 | No |  |
 | WITCH ON THE HOLY NIGHT | `010012A017F18000` | 1.0.3 | No |  |
 | WITCH ON THE HOLY NIGHT | `0100751018DBA000` | 1.0.3 | No |  |
 | Wolfenstein II: The New Colossus | `01009040091E0000` | 1.2 | No |  |

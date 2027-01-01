@@ -1345,6 +1345,9 @@ EXPECTED = {
     '010089C00DA6A000': ('ONE PIECE: Pirate Warriors 4 (Asia)', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100478018A0E000': ('SWORD ART ONLINE Fractured Daydream', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010022400BE5A000': ('Yu-Gi-Oh! Legacy of the Duelist : Link Evolution', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100BDC00A664000': ('KAMEN RIDER CLIMAX SCRAMBLE', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100277011F1A000': ('Super Mario Bros. 35', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01000AE025452000': ('Winning Post 10 2026', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

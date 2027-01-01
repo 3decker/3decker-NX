@@ -376,7 +376,7 @@ Still out:
 - Not run on Android by its author's own word: ONE PIECE: Grand Gourmet (`01008BF025F34000`).
 - Its patches are cheats and options: ONE PIECE: Pirate Warriors 4, the Asian release (`010089C00DA6A000`). The release we have is another ID.
 - Its reader decrypts the game's files with a key taken from the game: Wargroove (`01000F0002BB6000`).
-- Its patch skips a network check and opens locked courses: Super Mario Bros. 35 (`0100277011F1A000`), whose service has ended.
+- Its patch skips a network check and opens locked courses: Super Mario Bros. 35 (`0100277011F1A000`), whose service has ended. Here since 2.1.4, untested, from another profile without that patch (below).
 - A repackaged copy of the Switch 2 game, which we have: Donkey Kong Bananza (`01001CD475D56000`).
 - OpenGL, or one program of a collection: FINAL FANTASY VII, Galleria CN, Windswept, Five Nights at Freddy's, Demon Throttle; METAL GEAR SOLID 2 and 3, GRANDIA. Other work of this version.
 
@@ -389,7 +389,7 @@ the updates Grindstone 1.1.36, BioShock Remastered 1.0.3 and DRAGON BALL XENOVER
 
 Still out:
 - HOT WHEELS INFINITE RUSH (Switch 2, `0400DBB02626E000`, nxnative 76d0dcd3, Unreal 5.7.4): this engine cuts the constructor of Unreal's allocator, and since 5.7 that constructor also stores two addresses the game reads later. nxnative writes them after the cut (`publication` in `ue_malloc.py`, 4f4e737c, with 386e3e315 for constructors that end in `retab`); `s2/dm/tools/ue_malloc.py` is an older one without any of it, so the one-line fix alone does nothing. It needs that part in the rewriter, a new Switch 2 module and a check of the other Unreal games' prepared code.
-- KAMEN RIDER CLIMAX SCRAMBLE (`0100BDC00A664000`) and Winning Post 10 2026 (`01000AE025452000`): only in zFitness/nx2a-config-packages, which has no licence.
+- KAMEN RIDER CLIMAX SCRAMBLE (`0100BDC00A664000`) and Winning Post 10 2026 (`01000AE025452000`): only in zFitness/nx2a-config-packages, which has no licence. Here since 2.1.4, untested, with the author's permission (below).
 - FAST RMX's rectangle textures (Peanuts Native #3805): about 400 lines in the Vulkan replay, a rewrite of every shader that samples one. Its shader reader and music are in.
 - Aeterna Noctis's glow above 1x (Peanuts Native #3139): about 250 lines in the shared resolution scale; at 1x nothing changes.
 - FIFA 22's seven shaders with bindings chosen at run time: they need the translator, which would move the shader library of every game.
@@ -486,3 +486,4 @@ ONE PIECE: Pirate Warriors 4 and SWORD ART ONLINE Fractured Daydream. Left out:
 - Yu-Gi-Oh! Legacy of the Duelist (`010022400BE5A000`), nx2arm: as in 2.0.4, two OpenGL switches were missing here. Here since 2.1.4 (see above).
 - Parts of newer profiles of games already here, left out: `shader_key_skip` of Alien: Isolation (it changes the shader keys, so every player would prepare again, and players say it works), and
   `d16_pass_end` and `centroid_input` of Trails in the Sky 1st and 2nd Chapter and Trails through Daybreak II (no code here reads them).
+- Included with the author's permission, untested: KAMEN RIDER CLIMAX SCRAMBLE (`0100BDC00A664000`), Super Mario Bros. 35 (`0100277011F1A000`), Winning Post 10 2026 (`01000AE025452000`), from zFitness/nx2a-config-packages fd79cae9. The permission covers these profiles alone, nothing else of that repository.

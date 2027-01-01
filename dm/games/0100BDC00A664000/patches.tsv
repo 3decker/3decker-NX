@@ -1,0 +1,6 @@
+format	1
+# KAMEN RIDER CLIMAX SCRAMBLE (0100BDC00A664000) 1.2.0: a missing null check in the boot asset loader, by zFitness (patches.py of the same folder, as rows)
+cut	1ead461aba0f154a9041a41d9f0a2624	0x8ec21c	621e40f9	22f61a14	boot asset-loader completion: ldr x2,[x19,#0x38] -> b 0xfa9aa4 (null-check trampoline)
+cut	1ead461aba0f154a9041a41d9f0a2624	0xfa9aa4	000000000000000000000000	621e40f9e20300b4dd09e517	cave A: ldr x2,[x19,#0x38]; cbz x2,0xfa9b24; b 0x8ec220 (non-null path unchanged)
+cut	1ead461aba0f154a9041a41d9f0a2624	0xfa9b24	00000000	5c0ae517	cave B: b 0x8ec494 (null provider -> the state machine exit, skip the interface call and the field clear)
+binding	what=a null check before the boot asset loader's completion call	now=build	goal=game	purpose=runtime	why=the completion step runs with its provider already null, and the game calls through it	blocked=the game's own code

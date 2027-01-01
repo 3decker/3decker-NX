@@ -1,0 +1,9 @@
+games	0100277011F1A000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	5746
+es	Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Su servicio en línea ya terminó, así que no sabemos cuánto se puede jugar. Perfil de zFitness (https://github.com/zFitness/nx2a-config-packages), incluido con su permiso.
+pt	Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O serviço online dele já acabou, então não sabemos quanto dá para jogar. Perfil de zFitness (https://github.com/zFitness/nx2a-config-packages), incluído com a permissão do autor.
+en	It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». Its online service has ended, so we do not know how much of it can be played. Profile by zFitness (https://github.com/zFitness/nx2a-config-packages), included with the author's permission.
+source	zFitness/nx2a-config-packages fd79cae9 (included with the author's permission)

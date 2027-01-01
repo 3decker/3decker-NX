@@ -1101,7 +1101,10 @@
     "010009800203E000",
     "010089C00DA6A000",
     "0100478018A0E000",
-    "010022400BE5A000"
+    "010022400BE5A000",
+    "0100BDC00A664000",
+    "0100277011F1A000",
+    "01000AE025452000"
   ],
   "games": [
     {
@@ -9928,6 +9931,26 @@
       "aka": [],
       "profile": "dm/games/0100C9302832C000/game.tsv",
       "note": "dm/games/0100C9302832C000/README.md"
+    },
+    {
+      "title_id": "0100BDC00A664000",
+      "name": "KAMEN RIDER CLIMAX SCRAMBLE",
+      "profile_name": "KAMEN RIDER CLIMAX SCRAMBLE",
+      "builds": [
+        {
+          "version": "v1",
+          "number": 1,
+          "display": "1.2.0"
+        }
+      ],
+      "readme_update": "1.2.0",
+      "package": "v1",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100BDC00A664000/game.tsv",
+      "note": "dm/games/0100BDC00A664000/README.md"
     },
     {
       "title_id": "0100956016464000",
@@ -19537,6 +19560,26 @@
       "note": "dm/games/010028600EBDA000/README.md"
     },
     {
+      "title_id": "0100277011F1A000",
+      "name": "Super Mario Bros. 35",
+      "profile_name": "Super Mario Bros. 35",
+      "builds": [
+        {
+          "version": "v1",
+          "number": 1,
+          "display": "1.0.2"
+        }
+      ],
+      "readme_update": "1.0.2",
+      "package": "v1",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100277011F1A000/game.tsv",
+      "note": "dm/games/0100277011F1A000/README.md"
+    },
+    {
       "title_id": "010015100B514000",
       "name": "Super Mario Bros. Wonder",
       "profile_name": "Super Mario Bros. Wonder",
@@ -23257,6 +23300,26 @@
       "aka": [],
       "profile": "dm/games/0100E05011350000/game.tsv",
       "note": "dm/games/0100E05011350000/README.md"
+    },
+    {
+      "title_id": "01000AE025452000",
+      "name": "Winning Post 10 2026",
+      "profile_name": "Winning Post 10 2026",
+      "builds": [
+        {
+          "version": "v1",
+          "number": 1,
+          "display": "1.0.4"
+        }
+      ],
+      "readme_update": "1.0.4",
+      "package": "v1",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01000AE025452000/game.tsv",
+      "note": "dm/games/01000AE025452000/README.md"
     },
     {
       "title_id": "010012A017F18000",

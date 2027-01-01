@@ -433,6 +433,7 @@ id	console	name	versions	status	why	added
 010017A0128C4000	Switch 1	JoJo's Bizarre Adventure: All-Star Battle R	2.3.3	untested	readme	1.9.4
 0100183010F12000	Switch 1	JUMP FORCE - Deluxe Edition	1.08	untested	readme	1.8.3
 0100C9302832C000	Switch 1	K-Pop Rising - Dream to Shine	1.0.6962	profile		1.4.0-
+0100BDC00A664000	Switch 1	KAMEN RIDER CLIMAX SCRAMBLE	1.2.0	untested	readme	2.1.4
 0100956016464000	Switch 1	Kao the Kangaroo	1.3 1.5	untested	readme	1.9.4
 0100D7000C2C6000	Switch 1	Katamari Damacy REROLL	1.2	profile		1.4.0-
 010029600D56A000	Switch 1	Katana ZERO	1.0.5	untested	readme	1.9.3
@@ -900,6 +901,7 @@ id	console	name	versions	status	why	added
 010049900F546001	Switch 1	Super Mario 3D All-Stars: Super Mario 64	1.1.4	tested	team	1.5.5
 010049900F546002	Switch 1	Super Mario 3D All-Stars: Super Mario Sunshine	1.1.4	tested	team	1.5.5
 010028600EBDA000	Switch 1	Super Mario 3D World + Bowser's Fury	1.1.0 1.2.2	tested	team	1.4.0-
+0100277011F1A000	Switch 1	Super Mario Bros. 35	1.0.2	untested	readme	2.1.4
 010015100B514000	Switch 1	Super Mario Bros. Wonder	1.2.0 1.2.1	tested	team	1.4.0-
 010099C022B96000	Switch 1	Super Mario Galaxy	1.3.1	tested	team	1.4.0-
 0100FD8022DAA000	Switch 1	Super Mario Galaxy 2	1.4.0	tested	team	1.4.0-
@@ -1081,6 +1083,7 @@ id	console	name	versions	status	why	added
 010082D014B98000	Switch 1	Wife Quest	1.0.2	untested	readme	1.7.1
 0100B3202490A000	Switch 1	Windswept	1.0.2	untested	readme	1.9.3
 0100E05011350000	Switch 1	Wingspan	1.7.723	untested	readme	1.8.5
+01000AE025452000	Switch 1	Winning Post 10 2026	1.0.4	untested	readme	2.1.4
 010012A017F18000	Switch 1	WITCH ON THE HOLY NIGHT	1.0.3	untested	readme	1.9.3
 0100751018DBA000	Switch 1	WITCH ON THE HOLY NIGHT	1.0.3	untested	readme	2.0.4
 01009040091E0000	Switch 1	Wolfenstein II: The New Colossus	1.2	untested	readme	1.9.1
