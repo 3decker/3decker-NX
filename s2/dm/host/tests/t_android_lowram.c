@@ -28,7 +28,7 @@ static void strong_checks(void) {   // RAM saver: Strong is the level alone (DM_
     CHECK(vklr_place_part_mb(0, 2) == VKLR_STRONG_PLACE_PART_MB && vklr_place_part_mb(128, 2) == VKLR_STRONG_PLACE_PART_MB && vklr_place_part_mb(32, 2) == 32, "Strong: its part size unless the profile's is smaller");
 }
 static void cool_checks(void) {   // texture pools cooled by themselves: Strong on 8 GB, out of RAM only
-    CHECK(vklr_cool_auto(2, 7475 * MIB) && !vklr_cool_auto(1, 7475 * MIB) && !vklr_cool_auto(0, 7475 * MIB) && !vklr_cool_auto(2, 11265 * MIB) && !vklr_cool_auto(2, 0), "Strong on 8 GB only");
+    CHECK(vklr_cool_auto(1, 2, 7475 * MIB) && !vklr_cool_auto(0, 2, 7475 * MIB) && !vklr_cool_auto(1, 1, 7475 * MIB) && !vklr_cool_auto(1, 2, 11265 * MIB) && !vklr_cool_auto(1, 2, 0), "asked for, and Strong on 8 GB only");
     CHECK(vklr_cool_below_mb(0) == 350 && vklr_cool_below_mb(1) == 700, "on under 350 MiB, off again over 700");
 }
 static void late_checks(void) {

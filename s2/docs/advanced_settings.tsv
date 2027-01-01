@@ -223,6 +223,7 @@ DM_MEMSTAT_DUMP	developer	Diagnostics			text			both
 DM_MEM_ALIAS_TRIAL	developer	Memory			text			both							
 DM_MEM_ASK_BACK	developer	Memory			text			both							
 DM_MEM_CAP_GB	internal	Memory			text			both						Mac or iOS only	
+DM_MEM_COOL_AUTO	advanced	Memory	Free texture memory early	the game is closed for memory on an 8 GB phone with RAM saver on Strong	toggle	Off=0;On=1	Off	both	Not measured yet. It writes up to 2 GiB to storage in a session and can stutter.						
 DM_MEM_COOL_BELOW_MB	developer	Memory			text			both							
 DM_MEM_COOL_MB	developer	Memory			text			both							
 DM_MEM_FILEBACK	advanced	Memory	RAM saver		toggle			game		Game settings > RAM saver					

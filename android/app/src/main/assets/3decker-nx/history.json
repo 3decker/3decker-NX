@@ -5437,25 +5437,6 @@
  },
  "entries": [
   {
-   "id": "2.1.6-zelda-ocarina-memoria-8gb",
-   "version": "2.1.6",
-   "date": "-",
-   "games": [
-    "0400486024DEC000"
-   ],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "En teléfonos de 8 GB, Android podía cerrar el juego por falta de memoria en las primeras escenas. Con el ahorro de RAM en Fuerte, la app ahora intenta liberar memoria de texturas cuando casi no queda, y lo deja si no sirve. Puede que no baste en todos los teléfonos, y en esos momentos puede ir algo más lento. No hace falta prepararlo otra vez.",
-    "pt": "Em celulares de 8 GB, o Android podia fechar o jogo por falta de memória nas primeiras cenas. Com a Economia de RAM em Intensa, o app agora tenta liberar memória de texturas quando quase não resta, e para se não adiantar. Pode não bastar em todos os celulares, e nesses momentos pode ficar um pouco mais lento. Não é preciso preparar o jogo outra vez.",
-    "en": "On 8 GB phones, Android could close the game for lack of memory in the first scenes. With RAM saver on Strong, the app now tries to free texture memory when almost none is left, and stops if it does not help. It may not be enough on every phone, and it can run a little slower at those moments. There is no need to prepare it again."
-   },
-   "area": "crash"
-  },
-  {
    "id": "2.1.6-switch2-detalle-texturas-fuerte",
    "version": "2.1.6",
    "date": "-",
