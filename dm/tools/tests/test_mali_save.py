@@ -200,6 +200,9 @@ class MaliSave(unittest.TestCase):
         self.assertIn('DM_VK_CHUNK_COST', known)
         self.assertIn('getBoolean(Prefs.gameKey("mali_try", id), false)', t)
         self.assertIn('!on ? Collections.<String>emptyList()', t)
+        self.assertIn('wrong picture', t); self.assertIn('turn it off', t)   # the row and its help say what to do
+        h = next(x for x in (ROOT / 'android/app/src/main/java/dev/peanuts/ui/GameHelp.java').read_text(encoding='utf-8').splitlines() if 'm.put("Mali speed-ups"' in x)
+        self.assertIn('wrong picture: turn it off', h)
         g = (app / 'GameActivity.java').read_text(encoding='utf-8')
         block = g[g.index('if ("mali".equals(BuildConfig.NX_FLAVOR) && id != null && id.startsWith("01")) {'):]
         self.assertIn('MaliTry.lines(', block[:block.index('\n        }\n')])   # the Mali APK alone, before the player's lines
