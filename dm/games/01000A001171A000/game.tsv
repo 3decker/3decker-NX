@@ -37,3 +37,6 @@ sys_resource	0x800000
 # ---- Shader split ----
 shader_groups	/data/=data
 shader_note	FIFA 21 Legacy Edition shaders (provisional profile)
+# 3DECKER-NX: no shader_map.tsv is shipped (the pairs are, for the preparing step): the one this profile came with had a wrong key for the compute shader that lights the players (README.md). Prepare takes the shaders of the player's file
+# 3DECKER-NX: packs made before 2.1.7 lack that compute shader (3d0b2d91c6de51fc): they are offered the update, and play as they are
+remake_before	2.1.7

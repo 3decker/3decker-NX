@@ -5441,6 +5441,98 @@
  },
  "entries": [
   {
+   "id": "2.1.7-ocarina-lista-reescrita",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "0400486024DEC000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego ya no debería cerrarse al entrar por primera vez en una zona con muchos efectos nuevos. Si vuelve a pasar lo mismo, la imagen puede verse mal un momento; el juego debería seguir abierto. No hay que volver a prepararlo. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "O jogo não deve mais fechar ao entrar pela primeira vez em uma área com muitos efeitos novos. Se acontecer de novo, a imagem pode falhar por um momento; o jogo deve continuar aberto. Não é preciso preparar de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "The game should no longer close when you first enter an area with many new effects. If it happens again, the picture may look wrong for a moment; the game should stay open. No need to prepare it again. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "gráficos",
+   "reports": [
+    7877,
+    6724,
+    6118
+   ]
+  },
+  {
+   "id": "2.1.7-fifa-21-iluminacion",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "01000A001171A000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los jugadores y el balón ya no deberían verse en negro, sin luz. Lo más probable es que la app dejara fuera el shader que los ilumina; ahora toma los shaders de tu propio archivo del juego. No lo hemos probado en un teléfono ni con un archivo real de este juego. Si ya lo tienes preparado, puedes seguir jugando igual o aceptar la actualización que ofrece su portada.",
+    "pt": "Os jogadores e a bola não devem mais aparecer pretos, sem luz. O mais provável é que o app deixasse de fora o shader que os ilumina; agora ele usa os shaders do seu próprio arquivo do jogo. Não testamos em um celular nem com um arquivo real deste jogo. Se ele já está preparado, você pode continuar jogando assim ou aceitar a atualização que a capa oferece.",
+    "en": "Players and the ball should no longer be drawn black, without light. Most likely the app left out the shader that lights them; it now takes the shaders from your own game file. We have not tested this on a phone, nor with a real file of this game. If you already have it prepared, you can go on playing as it is or accept the update its cover offers."
+   },
+   "reports": [
+    6844,
+    6324
+   ]
+  },
+  {
+   "id": "2.1.7-brothership-cierres",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "01006D0017F7A000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego podía cerrarse de repente al cabo de un rato. Ahora la app guarda un poco más la memoria que el juego acaba de soltar, como hace la consola, y eso puede evitarlo. Viene encendido y puedes apagarlo en Ajustes del juego. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "O jogo podia fechar de repente depois de um tempo. Agora o app guarda por mais um pouco a memória que o jogo acabou de soltar, como o console faz, e isso pode evitar o problema. Vem ligado e você pode desligar nos Ajustes do jogo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "The game could close suddenly after a while. The app now keeps the memory the game has just let go for a little longer, as the console does, which may prevent it. It is on from the start and you can turn it off in Game settings. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "crash",
+   "reports": [
+    4217,
+    4801,
+    7869
+   ]
+  },
+  {
+   "id": "2.1.7-adreno-610-memoria-compartida",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "01001C8016B4E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con Adreno 610, tres programas que comprimen texturas en FIFA 23 no se usaban porque piden más memoria compartida de la que tiene esa GPU. Ahora usan otra memoria. Otros juegos en esos teléfonos también pueden cambiar: pueden aparecer efectos que faltaban, y alguno puede ir más lento o pararse un momento la primera vez. No hay que preparar nada otra vez. No lo hemos probado en un teléfono. Si un juego va peor, cuéntanoslo con un reporte desde la app y te diremos cómo dejarlo como antes.",
+    "pt": "Em celulares com Adreno 610, três programas que comprimem texturas no FIFA 23 não eram usados porque pedem mais memória compartilhada do que essa GPU tem. Agora usam outra memória. Outros jogos nesses celulares também podem mudar: podem aparecer efeitos que faltavam, e algum pode ficar mais lento ou parar um instante na primeira vez. Não é preciso preparar nada de novo. Ainda não testamos em um celular. Se um jogo piorar, conte para nós com um relato pelo app e diremos como deixá-lo como antes.",
+    "en": "On phones with an Adreno 610, three programs that compress textures in FIFA 23 were not used because they need more shared memory than that GPU has. Now they use other memory. Other games on those phones may change too: missing effects may appear, and some may run slower or stop for a moment the first time. Nothing has to be prepared again. Not tested on a phone. If a game gets worse, tell us with a report from the app and we will tell you how to put it back as it was."
+   },
+   "area": "gráficos",
+   "reports": [
+    6491
+   ]
+  },
+  {
    "id": "2.1.6-world-war-z-sin-color",
    "version": "2.1.6",
    "date": "2027-01-01",
