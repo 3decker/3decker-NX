@@ -1,6 +1,5 @@
-"""PEANUTS: the native post-passes (vk_android_spvn.py, libdmsh_spvn from vk_android_spv_native/spvn.c) write the same modules as vk_android_spv.py. Real translated
-modules (peanuts/tests/fixtures/spvn: Yoshi's Crafted World, Trails in the Sky 1st Chapter, Hyrule Warriors: Age of Calamity; every stage the builds have and the
-rewrites that fire on them) go through finish()'s steps with both, and every step's result and the module's bytes after it must be equal; the steps the library
+"""PEANUTS: the native post-passes (vk_android_spvn.py, libdmsh_spvn from vk_android_spv_native/spvn.c) write the same modules as vk_android_spv.py. Modules
+of shaders written for this test, in the shape of the translator's (peanuts/tests/fixtures/spvn, each with its source beside it; make.py builds them) go through finish()'s steps with both, and every step's result and the module's bytes after it must be equal; the steps the library
 does not make raise Fallback (finish() then makes the shader with the Python), and DMSH_VK_SPVN=0 turns the library off."""
 import os
 import struct
@@ -140,9 +139,12 @@ class NativeSameAsPython(unittest.TestCase):
             for s, v, after in log:
                 if after != before or (v and s not in ('resources', 'io', 'outputs', 'facts', 'block_rows')): fired.add(s)
                 before = after
-        for s in ('strip_unused_caps', 'formatless_storage_caps', 'precise_minmax', 'promote_locals', 'set_binding', 'init_outputs', 'gl_depth', 'alpha_test',
-                  'retype_outputs', 'retype_outputs mixed'):
+        for s in ('strip_unused_caps', 'formatless_storage_caps', 'extended_format_caps', 'precise_minmax', 'promote_locals', 'buffer_textures_split', 'set_binding',
+                  'init_outputs', 'gl_depth', 'alpha_test', 'retype_outputs', 'retype_outputs mixed', 'dual_source'):
             self.assertIn(s, fired)
+
+    def test_every_fixture_has_its_source(self):   # 3DECKER-NX: none is taken from a game
+        self.assertEqual(sorted(f.name[:-4] for f in FIXTURES.glob('*.spv')), sorted(f.name[:-5] for f in FIXTURES.glob('*.glsl')))
 
     def test_synthetic(self):
         """The rewrites no fixture needs, on the other tests' modules: a descriptor array at a computed index (test_vk_android_nonuniform)"""
