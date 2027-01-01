@@ -88,8 +88,8 @@ public final class UpdateSavesUi {
                         Folders.goneSave(c, g) != null || Folders.savesFolderProblem(c, g) != null, missed);   // gone as the game's start says it; a game without a save yet is no news
             }
         } catch (RuntimeException e) { Log.w(TAG, "save backup: the games' own save folders: " + e); missed.add(e.toString()); }
-        @SuppressWarnings("deprecation") android.content.SharedPreferences s2 = c.getSharedPreferences(dev.peanuts.PrefsFiles.S2_LAUNCHER, Context.MODE_MULTI_PROCESS);
-        @SuppressWarnings("deprecation") String games2 = c.getSharedPreferences("s2_games", Context.MODE_MULTI_PROCESS).getString("list", "");
+        android.content.SharedPreferences s2 = Prefs.open(c, dev.peanuts.PrefsFiles.S2_LAUNCHER);
+        String games2 = Prefs.open(c, "s2_games").getString("list", "");
         String app2 = new File(root, "s2/saves").getAbsolutePath() + File.separator;
         for (java.util.Map.Entry<String, ?> e : new java.util.TreeMap<>(s2.getAll()).entrySet()) {
             if (!e.getKey().matches("folder_save_[0-9A-Fa-f]{16}") || !(e.getValue() instanceof String)) continue;   // the Switch 2 side's Folders.pickedSave

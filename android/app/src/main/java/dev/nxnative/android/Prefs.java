@@ -14,7 +14,13 @@ public final class Prefs {
      * here, and writes use commit(): written before the call returns, so Stop (which ends the game's process) cannot drop one still queued by apply().
      */
     @SuppressWarnings("deprecation")
-    public static SharedPreferences open(Context c, String name) { return c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS); }
+    public static SharedPreferences open(Context c, String name) { return lock(c).open(() -> c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS)); }
+    private static PrefsLock lock;   // 3DECKER-NX: the processes' turns at the files
+    private static synchronized PrefsLock lock(Context c) {
+        Context app = c.getApplicationContext() == null ? c : c.getApplicationContext();
+        if (lock == null) lock = new PrefsLock(() -> new java.io.File(app.getDataDir(), "no_backup/prefs.lock"));
+        return lock;
+    }
     static SharedPreferences of(Context c) { return open(c, "launcher"); }
 
     /** The overlay over the game (master switch: the frame rate and the other items top right, Overlay; the build tag top left is always shown); on by default. DM_OVERLAY=0 / 1 in env.txt overrides it for a run. */

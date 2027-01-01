@@ -95,7 +95,7 @@ class EveryProcess(unittest.TestCase):
         stored = re.search(r'private static Stored<Game> stored\(Context c\) \{\n(.*?)\n    \}', game, re.S)[1]
         self.assertTrue(stored.strip().startswith('String text = prefs(c).getString("list", "[]");'), stored)
         self.assertIn('private static SharedPreferences prefs(Context c) { return Prefs.open(c, "games"); }', game)
-        self.assertIn('return c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS); }', (MAIN / 'Prefs.java').read_text(encoding='utf-8'))
+        self.assertIn('return lock(c).open(() -> c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS)); }', (MAIN / 'Prefs.java').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

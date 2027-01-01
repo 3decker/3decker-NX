@@ -41,7 +41,7 @@ class Opens(unittest.TestCase):
         pp = (JAVA / 'dev/peanuts/PeanutsPrefs.java').read_text(encoding='utf-8')
         self.assertIn('static SharedPreferences of(Context c) { return dev.nxnative.android.Prefs.open(c, PrefsFiles.PEANUTS); }', pp)
         self.assertIn('public static SharedPreferences panel(Context c) { return dev.nxnative.android.Prefs.open(c, PrefsFiles.PANEL); }', pp)
-        self.assertIn('public static SharedPreferences open(Context c, String name) { return c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS); }',
+        self.assertIn('public static SharedPreferences open(Context c, String name) { return lock(c).open(() -> c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS)); }',
                       (JAVA / 'dev/nxnative/android/Prefs.java').read_text(encoding='utf-8'))
 
 

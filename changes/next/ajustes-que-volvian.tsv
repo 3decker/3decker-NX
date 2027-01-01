@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Lo que cambias en el panel del juego ya no puede volver solo a como estaba. A veces, al apagar «Mejorar gráficos» mientras jugabas, la página del juego seguía diciendo «Rápido» la próxima vez. Podía pasar con cualquier ajuste del panel. Aún no lo hemos probado en un teléfono.
+pt	O que você muda no painel do jogo não pode mais voltar sozinho a como estava. Às vezes, ao desligar «Melhorar gráficos» enquanto jogava, a página do jogo continuava dizendo «Rápido» na próxima vez. Podia acontecer com qualquer ajuste do painel. Ainda não testamos em um celular.
+en	What you change in the in-game panel can no longer go back by itself. Sometimes, after you turned Improve graphics off while playing, the game's page still said Fast the next time. It could happen with any setting in the panel. Not tested on a phone yet.
+source	PrefsLock.java; dm/tools/tests/test_android_prefs_lock.py; seen in the phone checks of 2.1.5

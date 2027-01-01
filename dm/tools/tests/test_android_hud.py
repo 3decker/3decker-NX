@@ -193,7 +193,7 @@ class Wiring(unittest.TestCase):
         m = re.search(r'static SharedPreferences of\(Context c\) \{ return open\(c, "(\w+)"\); \}', p)
         self.assertIsNotNone(m)
         self.assertIn('PREFS = "%s";' % m.group(1), (OV / 'Hud.java').read_text(encoding='utf-8'))
-        self.assertIn('return c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS)', p)
+        self.assertIn('return lock(c).open(() -> c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS))', p)
         self.assertIn('"overlay_" + key', p)
 
 

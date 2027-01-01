@@ -130,7 +130,7 @@ def convert_java(t, names, fname):
     if fname == 'ThorProfile.java':   # the shared store: a retired bundled build stays while any console picks it (3decker-NX's own picks too, S2DriverKeep)
         old = 'java.util.Set<Object> keep = new java.util.HashSet<>(Prefs.of(c).getAll().values());'
         if old not in t: fail('ThorProfile.java: no dropRetired keep line')
-        t = t.replace(old, old + '\n        keep.addAll(S2DriverKeep.picks(Prefs.of(c).getAll(), c.getSharedPreferences("launcher", android.content.Context.MODE_MULTI_PROCESS).getAll()));', 1)
+        t = t.replace(old, old + '\n        keep.addAll(S2DriverKeep.picks(Prefs.of(c).getAll(), dev.nxnative.android.Prefs.open(c, "launcher").getAll()));', 1)
     if fname == 'DriverZip.java':   # in the shared store its unfinished installs have names of their own: neither side's clean-up (recover) takes the other's
         old = 'static final String INSTALLING = ".installing", REPLACED = ".replaced-";'
         if old not in t: fail('DriverZip.java: no INSTALLING / REPLACED line')

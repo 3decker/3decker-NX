@@ -155,7 +155,7 @@ final class S2 {
     }
 
     /** The Switch 2 games whose last automatic save backup failed, by name (the module's AutoBackup.TROUBLE in its settings file); "" for none */
-    static String backupTrouble(android.content.Context c) { return c.getSharedPreferences("s2_launcher", android.content.Context.MODE_MULTI_PROCESS).getString("auto_backup_trouble", ""); }
+    static String backupTrouble(android.content.Context c) { return Prefs.open(c, "s2_launcher").getString("auto_backup_trouble", ""); }
 
     /**
      * The games whose preparation ended while no Switch 2 page showed go into its list (its FinishedJobs.collect; launcher's process only). Reads files: off the main
