@@ -604,6 +604,13 @@ The guest address space, heaps, pools, virtual address memory and the allocators
   3. `dm/gfx/vk_android/vka_mem.c` & `dm/gfx/nvn/nvn_dirty.c`: allocate unplaced memory with `sw_mmap_fixed` to preserve matching virtual page offsets for `vma_merge`; when over the maps budget with >2,000 guest anonymous maps, call `nvn_dirty_release_all()` to unprotect dirty-tracked pages back to `PROT_READ | PROT_WRITE`, enabling kernel `vma_merge` to collapse thousands of split anonymous VMAs into contiguous mappings. (The fixed maps among them never merged until they took the block's flags: [Fixed maps in the guest block never merged with their neighbours](#fixed-maps-in-the-guest-block-never-merged-with-their-neighbours-android).)
 - **Found on:** [The Legend of Zelda: Ocarina of Time](../../dm/games/0400486024DEC000/README.md#found-on-this-game) (issues #127 and #132).
 
+### A guest memory call refused at vm.max_map_count stops the app (Android)
+
+- **Symptom:** (Android) after long play the app closes with a FATAL line of `SetHeapSize`, `MapMemory`, `MapPhysicalMemory` or `MapSharedMemory` and `errno=12`, with memory still free.
+- **Cause:** the process was at `vm.max_map_count`. The Switch 1 host took the first `ENOMEM` as final; the Switch 2 host already waited and tried again.
+- **Fix:** `maps_again` (`hle_svc.c`): on `ENOMEM` only, the renderer gives back the write tracking of the guest block (`dm_gfx_maps_relief`, whose split mappings then merge) and the call is tried again every 10 ms for up to 3 s. Memory the guest gives back at the limit is emptied with `MADV_DONTNEED` in place of a new mapping.
+- **Check:** `t_heap_size` refuses the first calls, or all of them; it fails on the code before. Not run on a phone.
+
 ### Write faults made writable page by page split GPU memory past vm.max_map_count (Android)
 
 - **Symptom:** (Android, Turnip) a game that overwrites large write-protected texture storage while it loads an area crashes during or right after the load, in any of several ways: `CRASH sig=11` on a write into placed pool memory (`fault: code 2 (SEGV_ACCERR …)`, the page `r--s` on `/dev/kgsl-3d0`, `fault dirty: … page state 1 …`), `[RED] vk: pool memory …: placed map 0 at 0x0`, `FATAL MapMemory mprotect errno=12`, or `java.lang.OutOfMemoryError: pthread_create (1040KB stack) failed: Try again`. The packaged-textures line's `write-protection faults` jumps by tens of thousands between two lines; the last `memory maps:` line is far below the limit (the burst passes between two counts).

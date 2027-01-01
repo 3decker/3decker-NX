@@ -1031,20 +1031,19 @@ static Result commit_mount_locked(int i, int *notify_error) {
         return RES_FAIL;
     }
     char neu[1100]; snprintf(neu, sizeof neu, "%s.new", g_mnt[i].commit);
-    Result r = RES_OK;
+    Result r = RES_OK; int ce = 0;   // ce: the errno of a refused commit, for the front end's notice (a full storage fails here, in the copy, as often as in a write), as the Switch 1 host
     if (swap_journal_left(g_mnt[i].commit)) plat_swap_recover(g_mnt[i].commit);   // a swap an earlier commit of this run left part way: finished first, never its .new cleared
-    if (swap_journal_left(g_mnt[i].commit)) { LOG("[RED] save commit: an unfinished save swap journal is left beside %s: refused, the save and its .new are kept for the next start's recovery", g_mnt[i].commit); r = RES_FAIL; }
-    else if (clear_leftover(neu)) { commit_err_log(neu, COMMIT_ERR_CLEAR, errno); r = RES_FAIL; }
-    else if (plat_clone_tree(g_mnt[i].dir, neu)) { commit_err_log(neu, COMMIT_ERR_CLONE, errno); r = RES_FAIL; }
-    else if (dm_fs_test_fail("commitsync") || sync_tree(neu)) { LOG("[RED] save commit: the new version %s could not be written to the storage (fsync errno=%d; committed version unchanged)", neu, errno); rm_tree(neu); r = RES_FAIL; }
+    if (swap_journal_left(g_mnt[i].commit)) { LOG("[RED] save commit: an unfinished save swap journal is left beside %s: refused, the save and its .new are kept for the next start's recovery", g_mnt[i].commit); ce = EIO; }
+    else if (clear_leftover(neu)) { ce = errno ? errno : EIO; commit_err_log(neu, COMMIT_ERR_CLEAR, ce); }
+    else if (plat_clone_tree(g_mnt[i].dir, neu)) { ce = errno ? errno : EIO; commit_err_log(neu, COMMIT_ERR_CLONE, ce); }
+    else if (dm_fs_test_fail("commitsync") || sync_tree(neu)) { ce = errno ? errno : EIO; LOG("[RED] save commit: the new version %s could not be written to the storage (fsync errno=%d; committed version unchanged)", neu, ce); rm_tree(neu); }
     else if (plat_rename_swap(neu, g_mnt[i].commit)) {
-        int e = errno;
-        if (swap_journal_left(g_mnt[i].commit)) LOG("[RED] save commit: the file-level swap stopped part way errno=%d: %s and its journal are kept, the next start (or commit) finishes it", e, neu);
-        else { commit_err_log(neu, COMMIT_ERR_SWAP, e); rm_tree(neu); }
-        r = RES_FAIL;
+        ce = errno ? errno : EIO;
+        if (swap_journal_left(g_mnt[i].commit)) LOG("[RED] save commit: the file-level swap stopped part way errno=%d: %s and its journal are kept, the next start (or commit) finishes it", ce, neu);
+        else { commit_err_log(neu, COMMIT_ERR_SWAP, ce); rm_tree(neu); }
     } else { sync_dir_of(g_mnt[i].commit); sync_one(g_mnt[i].commit); clear_leftover(neu); }   // the swap on the storage before the old version (swapped out into .new) goes (renamed aside if it cannot be deleted)
     // Timing readouts (integer microseconds, no floating point): how long the clone + atomic swap took; how long in total from this transaction's first save write to the end of the commit (the game writing files + the commit; 0 = no save write in this transaction)
-    if (r == RES_OK) g_mnt[txn].emptied = 0;
+    if (ce) { r = RES_FAIL; *notify_error = ce; } else g_mnt[txn].emptied = 0;
     static int n; if (r == RES_OK) { commit_err_clear(neu); uint64_t tc2 = plat_clock_ns(CLOCK_MONOTONIC);
         ++n; LOGQ(save, "save commit #%d: %s swapped atomically into %s (%d save writes so far) (clone + swap %llu us, since this transaction's first write %llu us)", n, g_mnt[i].dir, g_mnt[i].commit, atomic_load(&g_save_writes),
             (unsigned long long)((tc2 - tc1) / 1000), (unsigned long long)(tw0 ? (tc2 - tw0) / 1000 : 0)); atomic_fetch_add(&g_save_commits, 1);

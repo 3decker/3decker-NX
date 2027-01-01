@@ -2585,6 +2585,9 @@ static void rss_start_once(void) { pthread_t th; if (!pthread_create(&th, NULL, 
 static void rss_start(void) { static pthread_once_t o = PTHREAD_ONCE_INIT; pthread_once(&o, rss_start_once); }
 
 // The hook hle_svc.c calls when it gives guest memory back (weak no-op there for the Apple builds; its region and open hooks stay the weak no-ops)   // PEANUTS: the open hook is below
+// hle_svc.c, at the limit of memory maps: the tracker's protections go, so the pieces they made of the guest's anonymous memory join again (their textures upload again). The
+// host holds its map lock here; this takes the tracker's own lock alone
+void dm_gfx_maps_relief(void) { nvn_dirty_block_at_least((size_t)4 << 20); nvn_dirty_release_all(); }
 int dm_gfx_guest_release(uintptr_t lo, uintptr_t hi) { return vka_mem_release(lo, hi); }
 // PEANUTS begin: the open hook (hle_svc.c calls it before it makes [lo, lo + n) accessible: MapPhysicalMemory, a growing heap). A range given back inside a placed
 // segment that the game maps again under a pool that is still live becomes placed again here: that pool counts as placed, so no ask of mtl_pool_need would do it,
