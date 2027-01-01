@@ -35,18 +35,22 @@ real game (1.0.3); no phone has run a preparation since.
   were made by another app's reader: its sources are named
   `datax.big#…#x.fxo#NXSHADER@<program offset>`, this app's split names them
   `/datax.big/…/x.fxo#GLSLC@<offset>`, and the package indices follow each reader's
-  order. The phone compares the split's map with the profile's byte for byte
-  (`PackService.splitMatchesProfile`), so even with every key found it says the
-  shaders differ; **Try anyway** builds by key (`vk_android_build.py` reads each
-  record where its hash is). The keys do match; on the PC the three texture
-  compression programs were found that way and built.
-- **The pairs are placeholders.** `shader_pairs.tsv` pairs all 187 vertex shaders
-  with one pixel shader, `02272ae66bc21088` (the "cover pairs" below). This app's
-  split pairs each with the pixel shader of its own `.fxo`: 186 of the 187 differ.
-  What that changes in the picture is not known.
-- **Needed to close it:** a split of the whole game by this app to regenerate the
-  three tables, which players who already prepared it may have to follow with a new
-  preparation, and a player's preparation log (`split.log`: the `shaders:` total
+  order. The phone first compares the maps row by row, which fails here, and then
+  by their keys alone (`ShaderLibs.sameKeys`, in the app since 1.9.3). That second
+  check passes on the real game's split, so the preparation goes on without **Try
+  anyway**; the build finds each record by its hash.
+- **The pairs are right as they are.** `shader_pairs.tsv` pairs all 187 vertex
+  shaders with one pixel shader, `02272ae66bc21088`. It is a cover, not a mistake:
+  that shader reads inputs 0 to 7, which is every input any of the 187 pixel
+  shaders reads, so each vertex shader is given a value for all of them whatever
+  it is drawn with. This app's split pairs each vertex shader with the pixel
+  shader of its own `.fxo`; no such pair lacks an input, so both tables give the
+  same picture for them, but the cover also serves a mix of two `.fxo` files.
+- **Do not replace the three tables.** They are part of the digest a prepared game
+  is checked against: with new ones, a game prepared before says its shaders are
+  of another list and asks to be prepared again before it plays. They would fix
+  nothing: the keys and the compute rows are the same and the pairs are safer.
+- **Still missing:** a player's preparation log (`split.log`: the `shaders:` total
   and any `EA BIG4` red line).
 
 ## 3decker-NX: the crash after the controller setup (resolved)
