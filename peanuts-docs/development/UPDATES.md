@@ -51,7 +51,7 @@ app reads its own installed APK once (the sum is kept), and takes the patch made
 - A patch is untrusted input: each length and offset is checked before its use, nothing but the build file is written, and the buffers have a fixed size.
 - The whole version is used when there is no patch for the installed APK (another build, an older version, one installed in parts). When a patch does not work (gone, damaged, an
   APK that is not the release's) the page says so with the whole version's size, and its button downloads that; nothing more is downloaded before the player says so, and this release is not
-  tried small again. No network, no space and a stop are as for a whole download: what came is kept, and an APK half put together is made again from the patch.
+  tried small again. The same when it failed just as the player paused. A download that is deleted is looked at again: the next one is small when it fits. No network, no space and a stop are as for a whole download: what came is kept, and an APK half put together is made again from the patch.
 - Space: the patch, the APK it makes, Android's copy and 64 MB, asked before the download.
 
 The format is in `tools/release/make_patches.py`, which makes the patches; `release.ps1` runs it after the APKs' checks, for each flavor from each of the last 3 versions
@@ -87,4 +87,4 @@ as GitHub's API gives it (a tag, `assets[]` with `name`, `size`, `digest`, `brow
 A small update needs the patch beside the APK in that folder and as a second asset in `releases.json` (name, size, digest, a github.com link ending in its name).
 `adb shell am start -n <app>/dev.nxnative.android.MainActivity --ez release_page_sample true` opens the page with a sample.
 
-Tests: `peanuts/tests/test_app_update.py`, `tools/release/test_make_patches.py`, `test_github_text.py`, `dm/tools/tests/test_android_update.py`.
+Tests: `peanuts/tests/test_app_update.py`, `test_update_states.py` (the states, with taps between a job's end and its word), `tools/release/test_make_patches.py`, `test_github_text.py`, `dm/tools/tests/test_android_update.py`.
