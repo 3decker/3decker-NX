@@ -16,6 +16,12 @@ Rows appear only when the game's profile has them. If this app has no profile fo
 ### Time of day
 - **What it does:** for a game whose day and night cycle follows its clock, **Pick a date and time…** gives the game that time at its next start, or **The phone's clock** (default). The phone's own clock is never changed. It is one setting for the app, in Settings > System as well as on the game's page.
 
+### Missing graphics
+- **Where:** Switch 1 games only, in the game's Advanced section. Not tested on a phone yet.
+- **What it does:** keeps the graphics the game asks for that its preparation lacks. When you come back to Home, the app offers to add them; they show from the next start, and the game is not prepared again. They stay on this phone: no backup and no report takes them.
+- **When to toggle:** if parts of the picture are missing, such as a character, an effect or the ground. Turn it off again if the game runs slower with it.
+- **Default:** off.
+
 ## Controls on this tab
 
 Rumble, Button mapping, Motion sensitivity, Tilt with buttons and Xbox button labels are described in [Settings: Controls](Settings-Controls.md).
