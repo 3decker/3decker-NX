@@ -19,14 +19,16 @@ static int acquire(void) {
     return i;
 }
 static void begin_frame(void) { if (__atomic_load_n(&g_frame, __ATOMIC_ACQUIRE) < 0) __atomic_store_n(&g_frame, acquire(), __ATOMIC_RELEASE); }
+static int g_first;   // the loading thread comes first
 static void *loader(void *a) {
-    while (!g_in) ms(1);
-    ms(10);   // the main thread is inside its acquire
+    if (!g_first) { while (!g_in) ms(1); ms(10); }   // the main thread is inside its acquire
     g_bound = "movie"; begin_frame(); *(const char **)a = g_bound; return NULL;
 }
 static const char *run(int share) {
     const char *seen = "?"; pthread_t t; g_share = share; g_next = g_waits = 0; g_in = 0; g_frame = -1; g_bound = "screen";
+    if (share) nvn_acqshare_present(&g, &g_win);
     pthread_create(&t, NULL, loader, &seen);
+    if (g_first) { while (!g_in) ms(1); ms(10); }
     begin_frame(); g_bound = NULL;   // the main thread's present begins the next frame, then its draw binds the screen: SetRenderTarget(null)
     pthread_join(t, NULL); return seen;
 }
@@ -34,8 +36,12 @@ int main(void) {
     CHECK(run(0) == NULL && g_waits == 2 && g_next == 2, "not shared: the loading thread should find its target cleared (the game's crash)");
     const char *s = run(1);
     CHECK(s && *s == 'm' && g_waits == 1 && g_next == 1 && g.hits == 1, "shared: seen %s, %d waits, %d turns, %u hits", s ? s : "null", g_waits, g_next, g.hits);
+    g_first = 1;   // the other order works without sharing, and sharing must not break it
+    for (int k = 0; k < 2; k++) { s = run(k); CHECK(s && *s == 'm' && g_waits == 2 && g.hits == 1, "loading thread first, share %d: seen %s, %d waits, %u hits", k, s ? s : "null", g_waits, g.hits); }
+    g_first = 0;
     CHECK(!g.win, "the wait is still noted after it ended");
-    int other; CHECK(nvn_acqshare_begin(&g, &g_win, 1) && nvn_acqshare_take(&g, &g_win) < 0, "a thread does not share its own wait");
+    int other; static nvn_acqshare n = NVN_ACQSHARE_INIT; CHECK(!nvn_acqshare_begin(&n, &g_win, 0), "shared before the first present");
+    CHECK(nvn_acqshare_begin(&g, &g_win, 1) && nvn_acqshare_take(&g, &g_win) < 0, "a thread does not share its own wait");
     CHECK(!nvn_acqshare_begin(&g, &other, 0) && nvn_acqshare_take(&g, &other) < 0, "another window waits by itself");
     nvn_acqshare_end(&g);
     if (!fails) printf("PASS: a second acquire during the first's wait (nvn_acqshare.h)\n");
