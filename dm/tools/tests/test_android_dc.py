@@ -138,6 +138,20 @@ class Wired(unittest.TestCase):
         away = s[s.index('private void letGo()'):][:900]   # the menu opens with a trigger held: it is put at rest
         self.assertIn('\n        view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, 0, 0, 0);', away)
 
+    def test_the_memory_stays_where_it_was(self):
+        """The library has Android's shared memory (a weak name in Flycast: only the link brings it); without it, a game that loads does not move what the recompiler keeps the address of"""
+        text = read(LIB / 'patches/flycast-3decker.patch')
+        part = {x.split(' b/')[1].split('\n')[0]: x for x in text.split('diff --git ')[1:]}
+        cmake = part['CMakeLists.txt']
+        self.assertIn('+\t\tif(ANDROID)\n+\t\t\ttarget_link_libraries(${PROJECT_NAME} PRIVATE android)', cmake)
+        mem = [l[1:] for l in part['core/hw/mem/addrspace.cpp'].split('\n') if l[:1] in ('+', ' ') and not l.startswith('+++')]
+        term, rest = '\n'.join(mem).split('void initMappings()')
+        init, release = rest.split('virtmem::destroy', 1) if 'virtmem::destroy' in rest else rest.split('unprotectVram(0, VRAM_SIZE);', 1)
+        self.assertNotIn('p_sh4rcb', term)   # freed only by release()
+        self.assertLess(init.index('if (p_sh4rcb == nullptr)'), init.index('p_sh4rcb = (Sh4RCB*)malloc_pages'))
+        self.assertLess(init.index('if (memcmp(sizes, heapSizes, sizeof(sizes)) != 0)'), init.index('termMappings();'))
+        self.assertLess(release.index('free_pages(p_sh4rcb);'), release.index('p_sh4rcb = nullptr;'))
+
     def test_the_patch(self):
         p = patch()
         self.assertIn('audio_taken.wait(', p['shell/libretro/audiostream.cpp'])
